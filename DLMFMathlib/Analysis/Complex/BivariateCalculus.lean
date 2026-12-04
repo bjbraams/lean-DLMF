@@ -6,11 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import DLMFMathlib.Analysis.Complex.ParameterContinuity
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
@@ -31,10 +33,12 @@ integrals give joint analyticity of divided differences and removable sine quoti
   evaluations of the Fréchet derivative.
 * `Complex.analyticAt_deriv_fst`, `Complex.analyticAt_deriv_snd`: coordinate partial
   derivatives of jointly analytic functions are jointly analytic.
+* `Complex.analyticAt_iteratedDeriv_fst`: iterated first partials of a jointly analytic function.
 * `Complex.deriv_snd_deriv_fst_comm`: the mixed partial derivatives commute.
 * `Complex.analyticOnNhd_prod_of_continuous_of_differentiable`: joint analyticity from
   continuity and separate differentiability, via TauCeti's Osgood theorem.
-* `Complex.analyticOnNhd_dslope_snd`: joint analyticity of divided differences.
+* `Complex.analyticOnNhd_dslope_snd`, `Complex.analyticAt_dslope_joint`: joint analyticity of
+  divided differences.
 * `Complex.analyticOnNhd_div_sin_mul_pi_extension`: joint analyticity across integer orders.
 -/
 
@@ -67,6 +71,14 @@ lemma analyticAt_deriv_fst {F : ℂ × ℂ → ℂ} {x y : ℂ}
   filter_upwards [hF.eventually_analyticAt] with p hp
   rcases p with ⟨u, v⟩
   exact (deriv_fst_eq_fderiv hp.differentiableAt).symm
+
+/-- Iterated partial differentiation in the first coordinate preserves joint analyticity. -/
+theorem analyticAt_iteratedDeriv_fst {F : ℂ × ℂ → ℂ} {x y : ℂ}
+    (hF : AnalyticAt ℂ F (x, y)) (n : ℕ) :
+    AnalyticAt ℂ (fun p : ℂ × ℂ => iteratedDeriv n (fun u => F (u, p.2)) p.1) (x, y) := by
+  induction n with
+  | zero => simpa only [iteratedDeriv_zero, Prod.eta] using hF
+  | succ n ih => simpa only [iteratedDeriv_succ] using analyticAt_deriv_fst ih
 
 /-- The second coordinate partial derivative of a jointly analytic function is jointly analytic. -/
 lemma analyticAt_deriv_snd {F : ℂ × ℂ → ℂ} {x y : ℂ}
@@ -142,12 +154,13 @@ theorem analyticOnNhd_prod_of_continuous_of_differentiable {E : Type*}
     ((ContinuousLinearEquiv.finTwoArrow ℂ ℂ).symm.analyticAt p)
 
 
-/-- The divided difference of a jointly entire family is jointly entire in its parameter and
-its second argument, with the derivative as its value at the base point. -/
-theorem analyticOnNhd_dslope_snd {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-    [FiniteDimensional ℂ V] {F : V × ℂ → ℂ} (hF : AnalyticOnNhd ℂ F univ) (c : ℂ) :
-    AnalyticOnNhd ℂ (fun p : V × ℂ => dslope (fun z => F (p.1, z)) c p.2) univ := by
-  intro p _
+/-- A divided difference in the second variable preserves joint analyticity on a product
+of an open parameter domain and the complex plane. -/
+theorem analyticOnNhd_dslope_snd_of_isOpen {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    [FiniteDimensional ℂ V] {U : Set V} {F : V × ℂ → ℂ} (hU : IsOpen U)
+    (hF : AnalyticOnNhd ℂ F (U ×ˢ univ)) (c : ℂ) :
+    AnalyticOnNhd ℂ (fun p : V × ℂ => dslope (fun z => F (p.1, z)) c p.2) (U ×ˢ univ) := by
+  intro p hp
   let R : ℝ := ‖p.2 - c‖ + 1
   have hR : 0 < R := by dsimp [R]; positivity
   have hpR : p.2 ∈ ball c R := by simp [R, mem_ball, dist_eq_norm]
@@ -172,22 +185,84 @@ theorem analyticOnNhd_dslope_snd {V : Type*} [NormedAddCommGroup V] [NormedSpace
         analyticAt_snd.sub (analyticAt_snd.comp analyticAt_fst)
       have h₂ : AnalyticAt ℂ (fun q : (V × ℂ) × ℂ =>
           F (q.1.1, q.2) - F (q.1.1, c)) (p, z) :=
-        ((hF (p.1, z) (mem_univ _)).comp_of_eq
+        ((hF (p.1, z) ⟨hp.1, trivial⟩).comp_of_eq
           ((analyticAt_fst.comp analyticAt_fst).prod analyticAt_snd) rfl).fun_sub
-        ((hF (p.1, c) (mem_univ _)).comp_of_eq
+        ((hF (p.1, c) ⟨hp.1, trivial⟩).comp_of_eq
           ((analyticAt_fst.comp analyticAt_fst).prod analyticAt_const) rfl)
       exact (h₁.inv hzp).fun_mul (h₂.fun_div (analyticAt_snd.fun_sub analyticAt_const) hzc)
     exact hCircle.fun_const_smul
   apply hA.congr
-  filter_upwards [(continuous_snd.continuousAt.preimage_mem_nhds
-    (isOpen_ball.mem_nhds hpR))] with q hq
+  filter_upwards [continuous_snd.continuousAt.preimage_mem_nhds
+      (isOpen_ball.mem_nhds hpR),
+    continuous_fst.continuousAt.preimage_mem_nhds (hU.mem_nhds hp.1)] with q hq hqU
   have hline : Differentiable ℂ (fun z => F (q.1, z)) :=
-    fun z => ((hF _ (mem_univ _)).comp (analyticAt_const.prod analyticAt_id)).differentiableAt
+    fun z => ((hF (q.1, z) ⟨hqU, trivial⟩).comp
+      (analyticAt_const.prod analyticAt_id)).differentiableAt
   rw [dslope_eq_circleIntegral hline c hq, circleIntegral]
   congr 1
   apply intervalIntegral.integral_congr
   intro θ _
   simp only [deriv_circleMap, smul_eq_mul]
+
+/-- The divided difference of a jointly entire family is jointly entire in its parameter and
+its second argument, with the derivative as its value at the base point. -/
+theorem analyticOnNhd_dslope_snd {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    [FiniteDimensional ℂ V] {F : V × ℂ → ℂ} (hF : AnalyticOnNhd ℂ F univ) (c : ℂ) :
+    AnalyticOnNhd ℂ (fun p : V × ℂ => dslope (fun z => F (p.1, z)) c p.2) univ := by
+  simpa only [univ_prod_univ] using
+    analyticOnNhd_dslope_snd_of_isOpen isOpen_univ
+      (by simpa only [univ_prod_univ] using hF) c
+
+/-- A divided difference is jointly analytic near the diagonal, including its derivative value. -/
+theorem analyticAt_dslope_joint {g : ℂ → ℂ} {c : ℂ} (hg : AnalyticAt ℂ g c) :
+    AnalyticAt ℂ (fun p : ℂ × ℂ => dslope g p.2 p.1) (c, c) := by
+  obtain ⟨R, hR, hA⟩ := Metric.eventually_nhds_iff_ball.mp hg.eventually_analyticAt
+  let r := R / 2
+  have hr : 0 < r := by dsimp only [r]; linarith
+  have hsub : closedBall c r ⊆ ball c R := closedBall_subset_ball (by dsimp only [r]; linarith)
+  let F (p : ℂ × ℂ) := (2 * π * I : ℂ)⁻¹ •
+    ∮ z in C(c, r), (z - p.1)⁻¹ * ((g z - g p.2) / (z - p.2))
+  have hF : AnalyticAt ℂ F (c, c) := by
+    refine AnalyticAt.fun_const_smul (TauCeti.analyticAt_circleIntegral
+      (p₀ := (c, c)) (f := fun q : (ℂ × ℂ) × ℂ => (q.2 - q.1.1)⁻¹ *
+        ((g q.2 - g q.1.2) / (q.2 - q.1.2))) ?_)
+    intro z hz
+    have hz' : z ∈ sphere c r := by simpa only [abs_of_pos hr] using hz
+    have hne : z - c ≠ 0 := sub_ne_zero.mpr (ne_of_mem_sphere hz' hr.ne')
+    have hzA : AnalyticAt ℂ g z := hA _ (hsub (sphere_subset_closedBall hz'))
+    have hp₁ : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => q.1.1) ((c, c), z) :=
+      analyticAt_fst.comp analyticAt_fst
+    have hp₂ : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => q.1.2) ((c, c), z) :=
+      analyticAt_snd.comp analyticAt_fst
+    have hz' : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => q.2) ((c, c), z) := analyticAt_snd
+    have hzg : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => g q.2) ((c, c), z) := hzA.comp hz'
+    have hpg : AnalyticAt ℂ (fun q : (ℂ × ℂ) × ℂ => g q.1.2) ((c, c), z) := hg.comp hp₂
+    exact ((hz'.fun_sub hp₁).inv hne).fun_mul
+      ((hzg.fun_sub hpg).fun_div (hz'.fun_sub hp₂) hne)
+  apply hF.congr
+  have hmem : ball c r ∈ 𝓝 c := ball_mem_nhds c hr
+  filter_upwards [continuous_fst.continuousAt.preimage_mem_nhds
+      (show ball c r ∈ 𝓝 ((c, c) : ℂ × ℂ).1 from hmem),
+    continuous_snd.continuousAt.preimage_mem_nhds
+      (show ball c r ∈ 𝓝 ((c, c) : ℂ × ℂ).2 from hmem)] with p hp₁ hp₂
+  change p.2 ∈ ball c r at hp₂
+  have hd : DifferentiableOn ℂ (dslope g p.2) (closedBall c r) := fun z hz =>
+    ((hA z (hsub hz)).dslope p.2).differentiableAt.differentiableWithinAt
+  have hdc : DiffContOnCl ℂ (dslope g p.2) (ball c r) :=
+    (hd.mono closure_ball_subset_closedBall).diffContOnCl
+  have hC := hdc.two_pi_i_inv_smul_circleIntegral_sub_inv_smul hp₁
+  rw [← hC]
+  apply congrArg ((2 * π * I : ℂ)⁻¹ • ·)
+  apply circleIntegral.integral_congr hr.le
+  intro z hz
+  have hne : z ≠ p.2 := by
+    intro he
+    have h₁ := mem_sphere.mp hz
+    have h₂ := mem_ball.mp hp₂
+    change dist p.2 c < r at h₂
+    rw [he] at h₁
+    exact h₂.ne h₁
+  simp only [smul_eq_mul, dslope_of_ne _ hne, slope_def_field]
 
 /-- The integer-order limit completion of a sine quotient equals a quotient of divided
 differences wherever the latter denominator is nonzero. -/

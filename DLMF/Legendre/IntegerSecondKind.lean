@@ -6,11 +6,17 @@ Authors: Bastiaan J Braams
 module
 
 import DLMF.Legendre.Neumann
+import DLMF.Legendre.FirstKindProperties
+import DLMF.Legendre.IntegerTheory
+import DLMF.Legendre.Recurrences
+import DLMF.Legendre.SecondKind
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import DLMF.Legendre.Basic.Associated
 public import DLMF.Legendre.Integer
 import DLMF.Legendre.Series
 import DLMFMathlib.Analysis.Integral.PrincipalValue
 import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
 import DLMF.OrthogonalPolynomials.Topics
 import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.Legendre.Basic.Properties
@@ -22,7 +28,9 @@ Temme, *Special Functions* (1996), Chapter 8, equations (8.24)–(8.33),
 pages 200–202. The explicit polynomial identities have no branch restriction;
 Neumann's integral uses the maximal ordinary integer-degree domain, the complement
 of the real interval `[-1,1]`. On the interval its symmetric principal value is Ferrers Q.
-The polynomial convolution reuses the proved DLMF 14.7.4 identity. Differentiable subtraction
+The polynomial convolution reuses the proved DLMF 14.7.4 identity.
+Legendre's differential operator determines the expansion in lower degrees.
+Differentiable subtraction
 gives real-axis divided-difference integrability; Mathlib’s almost-everywhere integral congruence
 extends its polynomial recurrence across the removable point. The generic principal-value
 subtraction theorem identifies the Ferrers boundary value. Integer parity extends
@@ -61,6 +69,351 @@ theorem legendreQPoly_eval_eq_convolution (n : ℕ) (z : ℂ) :
       GeneratingSeries.legendreP_nat_eq_legendrePolynomialP, Nat.add_sub_cancel,
       Nat.cast_add, Nat.cast_one]
 
+namespace SecondKindPolynomial
+
+open DLMF.OrthogonalPolynomials Polynomial
+
+private abbrev firstKind (n : ℕ) : Polynomial ℂ := (legendrePolyR n).map ofRealHom
+
+private lemma firstKind_eval (n : ℕ) (z : ℂ) :
+    (firstKind n).eval z = legendrePolynomialP n z :=
+  (legendrePolynomialP_eq_eval n z).symm
+
+private lemma firstKind_function (n : ℕ) : (fun z => (firstKind n).eval z) =
+    legendrePolynomialP n := funext (firstKind_eval n)
+
+private lemma derivative_eval (p : Polynomial ℂ) :
+    (fun z => p.derivative.eval z) = deriv (fun z => p.eval z) :=
+  funext fun z => (Polynomial.hasDerivAt p z).deriv.symm
+
+private lemma derivative_derivative_eval (p : Polynomial ℂ) :
+    (fun z => p.derivative.derivative.eval z) = deriv (deriv (fun z => p.eval z)) := by
+  rw [derivative_eval, derivative_eval]
+
+/-- The parameter a is the Legendre eigenvalue n(n+1). -/
+private def operator (a : ℂ) (p : Polynomial ℂ) : Polynomial ℂ :=
+  (1 - X ^ 2) * p.derivative.derivative - C 2 * X * p.derivative + C a * p
+
+private lemma operator_eval (a : ℂ) (p : Polynomial ℂ) (z : ℂ) :
+    (operator a p).eval z =
+      (1 - z ^ 2) * deriv (deriv (fun w => p.eval w)) z -
+        2 * z * deriv (fun w => p.eval w) z + a * p.eval z := by
+  simp only [operator, eval_add, eval_sub, eval_mul, eval_pow, eval_one, eval_X, eval_C]
+  rw [congrFun (derivative_derivative_eval p) z, congrFun (derivative_eval p) z]
+
+private lemma operator_sub (a : ℂ) (p q : Polynomial ℂ) :
+    operator a (p - q) = operator a p - operator a q := by
+  simp only [operator, derivative_sub]
+  ring
+
+private lemma operator_add (a : ℂ) (p q : Polynomial ℂ) :
+    operator a (p + q) = operator a p + operator a q := by
+  simp only [operator, derivative_add]
+  ring
+
+private lemma operator_sum {ι : Type*} (a : ℂ) (s : Finset ι) (p : ι → Polynomial ℂ) :
+    operator a (∑ k ∈ s, p k) = ∑ k ∈ s, operator a (p k) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [operator]
+  | insert i s hi ih => rw [Finset.sum_insert hi, operator_add, ih, Finset.sum_insert hi]
+
+private lemma operator_C_mul (a b : ℂ) (p : Polynomial ℂ) :
+    operator a (C b * p) = C b * operator a p := by
+  simp only [operator, derivative_C_mul]
+  ring
+
+private lemma firstKind_operator (n : ℕ) :
+    operator ((n : ℂ) * (n + 1)) (firstKind n) = 0 := by
+  apply Polynomial.funext
+  intro z
+  rw [operator_eval, firstKind_function, firstKind_eval, eval_zero]
+  exact legendre_differential_equation n z
+
+private lemma operator_firstKind (a : ℂ) (k : ℕ) :
+    operator a (firstKind k) = C (a - k * (k + 1)) * firstKind k := by
+  have h := firstKind_operator k
+  rw [← sub_zero (operator a (firstKind k)), ← h]
+  simp only [operator, map_sub]
+  ring
+
+private lemma coeff_X_mul_derivative (p : Polynomial ℂ) (m : ℕ) :
+    (X * p.derivative).coeff m = (m : ℂ) * p.coeff m := by
+  cases m with
+  | zero => simp
+  | succ m => rw [coeff_X_mul, coeff_derivative, mul_comm, Nat.cast_succ]
+
+private lemma coeff_X_sq_mul_derivative_derivative (p : Polynomial ℂ) (m : ℕ) :
+    (X ^ 2 * p.derivative.derivative).coeff m =
+      (m : ℂ) * ((m : ℂ) - 1) * p.coeff m := by
+  have h : X ^ 2 * p.derivative.derivative =
+      X * (X * p.derivative).derivative - X * p.derivative := by
+    simp only [derivative_mul, derivative_X, one_mul]
+    ring
+  rw [h, coeff_sub, coeff_X_mul_derivative, coeff_X_mul_derivative]
+  ring
+
+private lemma operator_coeff_natDegree (a : ℂ) (p : Polynomial ℂ) :
+    (operator a p).coeff p.natDegree =
+      (a - (p.natDegree : ℂ) * (p.natDegree + 1)) * p.leadingCoeff := by
+  have h₀ : p.derivative.derivative.coeff p.natDegree = 0 := by
+    rw [coeff_derivative, coeff_derivative, coeff_eq_zero_of_natDegree_lt (by omega), zero_mul,
+      zero_mul]
+  simp only [operator, sub_mul, one_mul, coeff_add, coeff_sub, mul_assoc, coeff_C_mul, h₀,
+    coeff_X_mul_derivative, coeff_X_sq_mul_derivative_derivative, coeff_natDegree]
+  ring
+
+private lemma eigenvalue_ne_of_lt {k n : ℕ} (h : k < n) :
+    (n : ℂ) * (n + 1) - k * (k + 1) ≠ 0 := by
+  rw [show (n : ℂ) * (n + 1) - k * (k + 1) = ((n : ℂ) - k) * (n + k + 1) by ring]
+  exact mul_ne_zero (sub_ne_zero.mpr (by exact_mod_cast h.ne')) (by
+    exact_mod_cast (show n + k + 1 ≠ 0 by omega))
+
+private lemma eq_zero_of_operator_eq_zero {n : ℕ} {p : Polynomial ℂ}
+    (hdeg : p.natDegree < n) (h : operator ((n : ℂ) * (n + 1)) p = 0) : p = 0 := by
+  by_contra hp
+  have hc := congrArg (fun q : Polynomial ℂ => q.coeff p.natDegree) h
+  rw [operator_coeff_natDegree, coeff_zero] at hc
+  exact mul_ne_zero (eigenvalue_ne_of_lt hdeg) (leadingCoeff_ne_zero.mpr hp) hc
+
+private lemma firstKind_natDegree_le (n : ℕ) : (firstKind n).natDegree ≤ n := by
+  unfold firstKind legendrePolyR
+  apply natDegree_map_le.trans
+  have hm : (((shiftedLegendre n).map (Int.castRingHom ℝ))).natDegree ≤ n :=
+    natDegree_map_le.trans (by simp)
+  have ha : (C (1 / 2 : ℝ) * (1 - X) : Polynomial ℝ).natDegree ≤ 1 :=
+    (natDegree_C_mul_le _ _).trans ((natDegree_sub_le _ _).trans (by simp))
+  exact natDegree_comp_le.trans ((Nat.mul_le_mul hm ha).trans (by simp))
+
+private lemma secondKind_natDegree_le (n : ℕ) : (legendreQPoly n).natDegree ≤ n - 1 := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih with
+    | 0, _ => simp [legendreQPoly]
+    | 1, _ => simp [legendreQPoly]
+    | n + 2, ih =>
+      have h₀ := ih n (by omega)
+      have h₁ := ih (n + 1) (by omega)
+      simp only [legendreQPoly]
+      apply (natDegree_C_mul_le _ _).trans
+      apply (natDegree_sub_le _ _).trans
+      apply max_le
+      · rw [mul_assoc]
+        apply (natDegree_C_mul_le _ _).trans
+        apply natDegree_mul_le.trans
+        rw [natDegree_X]
+        omega
+      · exact (natDegree_C_mul_le _ _).trans (by omega)
+
+private def exterior : Set ℂ := {z | z - 1 ∈ slitPlane}
+
+private lemma isOpen_exterior : IsOpen exterior := isOpen_sub_one_mem_slitPlane
+
+private lemma exterior_infinite : exterior.Infinite := by
+  refine ((Ioi_infinite (1 : ℝ)).image ofReal_injective.injOn).mono ?_
+  rintro z ⟨x, hx, rfl⟩
+  left
+  simpa using (sub_pos.mpr hx : 0 < x - 1)
+
+private lemma one_sub_sq_ne_zero {z : ℂ} (hz : z ∈ exterior) : 1 - z ^ 2 ≠ 0 := by
+  rw [show 1 - z ^ 2 = -((z - 1) * (z + 1)) by ring]
+  exact neg_ne_zero.mpr (mul_ne_zero (slitPlane_ne_zero hz) (slitPlane_ne_zero (by
+    simpa only [add_comm] using one_add_mem_slitPlane_of_sub_one hz)))
+
+private lemma derivative_firstKind_succ (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
+    (1 - z ^ 2) * deriv (legendrePolynomialP (n + 1)) z =
+      ((n : ℂ) + 1) * (legendrePolynomialP n z - z * legendrePolynomialP (n + 1) z) := by
+  have hz' := one_add_mem_slitPlane_of_sub_one hz
+  have he : legendreP ((n : ℂ) + 1) =ᶠ[𝓝 z] legendrePolynomialP (n + 1) := by
+    filter_upwards [isOpen_one_add_mem_slitPlane.mem_nhds hz'] with w hw
+    simpa only [Nat.cast_add, Nat.cast_one] using legendreP_nat (n + 1) hw
+  have h := legendreP_deriv_recurrence ((n : ℂ) + 1) hz'
+  rw [he.deriv_eq, he.eq_of_nhds, add_sub_cancel_right, legendreP_nat n hz'] at h
+  exact h
+
+private lemma derivative_firstKind_sub (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
+    deriv (legendrePolynomialP (n + 2)) z - deriv (legendrePolynomialP n) z =
+      (2 * (n : ℂ) + 3) * legendrePolynomialP (n + 1) z := by
+  apply mul_left_cancel₀ (one_sub_sq_ne_zero hz)
+  cases n with
+  | zero =>
+    have h := derivative_firstKind_succ 1 hz
+    have hr := legendrePolynomialP_recurrence 0 z
+    have h₀ : deriv (legendrePolynomialP 0) z = 0 := by
+      have hh : legendrePolynomialP 0 = fun _ => (1 : ℂ) := funext legendrePolynomialP_zero
+      rw [hh, deriv_const]
+    rw [h₀]
+    simp only [Nat.cast_zero, zero_add, Nat.reduceAdd, legendrePolynomialP_zero,
+      legendrePolynomialP_one] at h hr ⊢
+    linear_combination h - z * hr
+  | succ n =>
+    have h := derivative_firstKind_succ (n + 2) hz
+    have g := derivative_firstKind_succ n hz
+    have hr := legendrePolynomialP_recurrence (n + 1) z
+    have gr := legendrePolynomialP_recurrence n z
+    push_cast at h hr ⊢
+    linear_combination h - g - z * hr - gr
+
+private def derivativeWeight (n k : ℕ) : ℂ :=
+  ((2 * k + 1 : ℕ) : ℂ) * (1 - (-1 : ℂ) ^ (n + k))
+
+private lemma derivativeWeight_add_two (n k : ℕ) :
+    derivativeWeight (n + 2) k = derivativeWeight n k := by
+  rw [derivativeWeight, derivativeWeight, show n + 2 + k = n + k + 2 by omega, pow_add]
+  norm_num
+
+private lemma derivativeWeight_self (n : ℕ) : derivativeWeight n n = 0 := by
+  rw [derivativeWeight, ← two_mul n, pow_mul]
+  norm_num
+
+private lemma derivativeWeight_succ (n : ℕ) :
+    derivativeWeight (n + 2) (n + 1) = 2 * (2 * (n : ℂ) + 3) := by
+  rw [derivativeWeight, show n + 2 + (n + 1) = 2 * (n + 1) + 1 by omega, pow_succ, pow_mul]
+  push_cast
+  norm_num
+  ring
+
+private lemma firstKind_derivative_sum_eval (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
+    2 * deriv (legendrePolynomialP n) z =
+      ∑ k ∈ range n, derivativeWeight n k * legendrePolynomialP k z := by
+  induction n using Nat.twoStepInduction with
+  | zero =>
+    have h : legendrePolynomialP 0 = fun _ => (1 : ℂ) := funext legendrePolynomialP_zero
+    simp [h]
+  | one =>
+    have h : legendrePolynomialP 1 = id := funext legendrePolynomialP_one
+    norm_num [h, derivativeWeight, legendrePolynomialP_zero]
+  | more n h₀ _ =>
+    rw [sum_range_succ, sum_range_succ, derivativeWeight_succ]
+    simp only [derivativeWeight_add_two, derivativeWeight_self, zero_mul, add_zero, ← h₀]
+    linear_combination 2 * derivative_firstKind_sub n hz
+
+private lemma firstKind_derivative_sum (n : ℕ) :
+    C 2 * (firstKind n).derivative =
+      ∑ k ∈ range n, C (derivativeWeight n k) * firstKind k := by
+  apply Polynomial.eq_of_infinite_eval_eq
+  apply exterior_infinite.mono
+  intro z hz
+  simp only [Set.mem_ofPred_eq, eval_finsetSum, eval_mul, eval_C,
+    congrFun (derivative_eval (firstKind n)) z, firstKind_eval]
+  have hh := congrFun (derivative_eval (firstKind n)) z
+  change (firstKind n).derivative.eval z = _ at hh
+  rw [firstKind_function] at hh
+  simpa only [hh] using firstKind_derivative_sum_eval n hz
+
+private def logKernel (z : ℂ) : ℂ := 1 / 2 * log ((z + 1) / (z - 1))
+
+private lemma hasDerivAt_logKernel {z : ℂ} (hz : z ∈ exterior) :
+    HasDerivAt logKernel (1 / (1 - z ^ 2)) z := hasDerivAt_legendreQ_zero hz
+
+private lemma hasDerivAt_logKernel_deriv {z : ℂ} (hz : z ∈ exterior) :
+    HasDerivAt (deriv logKernel) (2 * z / (1 - z ^ 2) ^ 2) z := by
+  have hn := one_sub_sq_ne_zero hz
+  have h : HasDerivAt (fun w : ℂ => 1 - w ^ 2) (-(2 * z)) z := by
+    simpa using ((hasDerivAt_id z).pow 2).const_sub 1
+  have h' := (hasDerivAt_const z (1 : ℂ)).div h hn
+  refine (h'.congr_deriv (by ring)).congr_of_eventuallyEq ?_
+  filter_upwards [isOpen_exterior.mem_nhds hz] with w hw
+  exact (hasDerivAt_logKernel hw).deriv
+
+private lemma secondKind_operator_eval (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
+    (operator ((n : ℂ) * (n + 1)) (legendreQPoly n)).eval z =
+      (C 2 * (firstKind n).derivative).eval z := by
+  let P := legendrePolynomialP n
+  let Q := legendreQ (n : ℂ)
+  let R (w : ℂ) := (legendreQPoly n).eval w
+  have hQ (w : ℂ) (hw : w ∈ exterior) : Q w = P w * logKernel w - R w := by
+    have h := legendreQ_nat n hw
+    rw [legendreP_nat n (one_add_mem_slitPlane_of_sub_one hw), legendreQ_zero hw] at h
+    exact h
+  have hP (w : ℂ) : AnalyticAt ℂ P w := by
+    change AnalyticAt ℂ (legendrePolynomialP n) w
+    rw [← firstKind_function]
+    exact (Polynomial.differentiable (firstKind n)).analyticAt w
+  have hR (w : ℂ) : AnalyticAt ℂ R w := (Polynomial.differentiable (legendreQPoly n)).analyticAt w
+  have hQ₁ (w : ℂ) (hw : w ∈ exterior) :
+      deriv Q w = deriv P w * logKernel w + P w * deriv logKernel w - deriv R w := by
+    have he : Q =ᶠ[𝓝 w] fun v => P v * logKernel v - R v :=
+      (isOpen_exterior.eventually_mem hw).mono fun v hv => hQ v hv
+    have h := (((hP w).differentiableAt.hasDerivAt).mul
+      (hasDerivAt_logKernel hw)).sub (hR w).differentiableAt.hasDerivAt
+    rw [he.deriv_eq]
+    change deriv (P * logKernel - R) w = _
+    rw [h.deriv, (hasDerivAt_logKernel hw).deriv]
+  have hQ₂ : deriv (deriv Q) z =
+      deriv (deriv P) z * logKernel z + 2 * deriv P z * deriv logKernel z +
+        P z * (2 * z / (1 - z ^ 2) ^ 2) - deriv (deriv R) z := by
+    have he : deriv Q =ᶠ[𝓝 z] fun w =>
+        deriv P w * logKernel w + P w * deriv logKernel w - deriv R w :=
+      (isOpen_exterior.eventually_mem hz).mono fun w hw => hQ₁ w hw
+    have hlog := (hasDerivAt_logKernel hz).deriv
+    have h₁ := (hP z).deriv.differentiableAt.hasDerivAt.mul (hasDerivAt_logKernel hz)
+    have h₂ := (hP z).differentiableAt.hasDerivAt.mul (hasDerivAt_logKernel_deriv hz)
+    have h₃ := (hR z).deriv.differentiableAt.hasDerivAt
+    rw [he.deriv_eq]
+    change deriv (deriv P * logKernel + P * deriv logKernel - deriv R) z = _
+    rw [((h₁.add h₂).sub h₃).deriv, hlog]
+    ring
+  have he := legendreQ_ode (n : ℂ) hz
+  rw [show (legendreQ (n : ℂ)) = Q from rfl, iteratedDeriv_succ, iteratedDeriv_one,
+    hQ₂, hQ₁ z hz, hQ z hz, (hasDerivAt_logKernel hz).deriv] at he
+  have ep : (1 - z ^ 2) * deriv (deriv P) z - 2 * z * deriv P z +
+      (n : ℂ) * (n + 1) * P z = 0 := legendre_differential_equation n z
+  have hp := congrFun (derivative_eval (firstKind n)) z
+  change (firstKind n).derivative.eval z = _ at hp
+  rw [firstKind_function] at hp
+  rw [operator_eval, eval_mul, eval_C, hp]
+  change (1 - z ^ 2) * deriv (deriv R) z - 2 * z * deriv R z +
+    (n : ℂ) * (n + 1) * R z = 2 * deriv P z
+  have hn := one_sub_sq_ne_zero hz
+  linear_combination (norm := skip) logKernel z * ep - he
+  field_simp [hn]; ring
+
+private lemma secondKind_operator (n : ℕ) :
+    operator ((n : ℂ) * (n + 1)) (legendreQPoly n) = C 2 * (firstKind n).derivative :=
+  Polynomial.eq_of_infinite_eval_eq _ _
+    (exterior_infinite.mono fun _ hz => secondKind_operator_eval n hz)
+
+private def expansionCoefficient (n k : ℕ) : ℂ :=
+  derivativeWeight n k / (((n - k : ℕ) : ℂ) * ((n + k + 1 : ℕ) : ℂ))
+
+private def expansion (n : ℕ) : Polynomial ℂ :=
+  ∑ k ∈ range n, C (expansionCoefficient n k) * firstKind k
+
+private lemma expansion_natDegree_le (n : ℕ) : (expansion n).natDegree ≤ n - 1 := by
+  apply natDegree_sum_le_of_forall_le
+  intro k hk
+  exact (natDegree_C_mul_le _ _).trans ((firstKind_natDegree_le k).trans (by
+    have := Finset.mem_range.mp hk
+    omega))
+
+private lemma expansion_operator (n : ℕ) :
+    operator ((n : ℂ) * (n + 1)) (expansion n) = C 2 * (firstKind n).derivative := by
+  rw [expansion, operator_sum, firstKind_derivative_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkn := Finset.mem_range.mp hk
+  rw [operator_C_mul, operator_firstKind, ← mul_assoc, ← map_mul]
+  congr 2
+  have he : (((n - k : ℕ) : ℂ) * ((n + k + 1 : ℕ) : ℂ)) =
+      (n : ℂ) * (n + 1) - k * (k + 1) := by
+    push_cast [Nat.cast_sub hkn.le]
+    ring
+  rw [expansionCoefficient, he, div_mul_cancel₀ _ (eigenvalue_ne_of_lt hkn)]
+
+private lemma secondKind_eq_expansion (n : ℕ) :
+    legendreQPoly n = expansion n := by
+  cases n with
+  | zero => simp [legendreQPoly, expansion]
+  | succ n =>
+    apply sub_eq_zero.mp
+    apply eq_zero_of_operator_eq_zero (n := n + 1)
+    · apply (natDegree_sub_le _ _).trans_lt
+      exact (max_le (secondKind_natDegree_le _) (expansion_natDegree_le _)).trans_lt (by omega)
+    · rw [operator_sub, secondKind_operator, expansion_operator, sub_self]
+
+end SecondKindPolynomial
+
 /-- The expansion of the polynomial part in lower Legendre polynomials.
 Temme (8.29)–(8.32). -/
 theorem legendreQPoly_eval_eq_legendre_sum (n : ℕ) (z : ℂ) :
@@ -68,7 +421,10 @@ theorem legendreQPoly_eval_eq_legendre_sum (n : ℕ) (z : ℂ) :
       ((2 * k + 1 : ℕ) : ℂ) * (1 - (-1 : ℂ) ^ (n + k)) /
         (((n - k : ℕ) : ℂ) * ((n + k + 1 : ℕ) : ℂ)) *
           DLMF.OrthogonalPolynomials.legendrePolynomialP k z := by
-  sorry
+  rw [SecondKindPolynomial.secondKind_eq_expansion]
+  simp only [SecondKindPolynomial.expansion, Polynomial.eval_finsetSum, Polynomial.eval_mul,
+    Polynomial.eval_C, SecondKindPolynomial.firstKind_eval,
+    SecondKindPolynomial.expansionCoefficient, SecondKindPolynomial.derivativeWeight]
 
 /-- Neumann's kernel is integrable throughout the complement of the closed real interval.
 Temme (8.33). -/

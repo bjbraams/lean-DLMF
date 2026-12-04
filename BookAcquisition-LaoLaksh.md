@@ -950,11 +950,8 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
 ## RL-8.05 — Erdélyi's 3F2 extension (8.9, p. 8-2).
 
 - Status: acquired / mapped.
-- Coverage: The actual normalized BetaTransform, moments, polynomial action, master finite
-  coefficient formula and three Erdélyi extensions are acquired. RL8.07 explicitly specifies a
-  finite sum; its analytic nonterminating extensions require additional
-  absolute-integrability/common-path hypotheses and are not claimed unconditionally. Linearity and
-  equality preservation are the existing integral linearity/congruence APIs.
+- Coverage: `erdelyi_threeF2` states the integral with weight `t^(n-1)`, which
+  gives the beta moments of the displayed `₃F₂` series. The identity is admitted.
 - Source: [DLMF/GeneralizedHypergeometric/BetaTransforms.lean](DLMF/GeneralizedHypergeometric/BetaTransforms.lean).
 
 ## RL-8.06 — Beta transform as a mathematical operator (8.11–8.13, §§8.3–8.4, pp. 8-3–8-4).
@@ -968,7 +965,8 @@ The synopsis is unchanged; [revision notes](BookAcquisition-RevisionNotes.md) re
 
 - Status: acquired / mapped.
 - Coverage: The finite hypergeometric coefficient formula is proved under the stated per-term
-  endpoint conditions. The three Erdélyi extensions remain admitted.
+  endpoint conditions. The first two Erdélyi product integrals are proved. The `₃F₂`
+  extension is admitted.
 - Source: [DLMF/GeneralizedHypergeometric/BetaTransforms.lean](DLMF/GeneralizedHypergeometric/BetaTransforms.lean).
 
 ## RL-8.08 — Quadratic generator 1 (8.15–8.16, p. 8-6).

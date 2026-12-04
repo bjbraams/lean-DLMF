@@ -9,6 +9,7 @@ public import DLMF.Spheroidal.Basic.Ferrers
 public import DLMF.Legendre.Basic.Associated
 import DLMF.Spheroidal.FerrersSeries.RecurrencesAndConvergence
 import DLMF.Spheroidal.FerrersSeries.Recurrences
+import DLMF.Spheroidal.FerrersSeries.SecondKindBoundary
 import DLMF.Spheroidal.Angular.FirstKind
 import DLMF.Spheroidal.FerrersTools
 import DLMF.Spheroidal.Existence
@@ -609,18 +610,8 @@ theorem spheroidalCoeff_recurrence {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
         simp [spheroidalFwd]
     · rw [show (-(R : ℤ) + N + 1).toNat = N - R + 1 by omega]
       field_simp
-  -- `C_k` vanishes at `k = -N - 1`
-  have hC : spheroidalRecurrenceC n m γ2 (-(N : ℤ) - 1) = 0 := by
-    unfold spheroidalRecurrenceC
-    have hpar := Nat.div_add_mod (n + m) 2
-    have hnum : ((n : ℝ) + m + 2 * ((-(N : ℤ) - 1 : ℤ) : ℝ) + 1) *
-        ((n : ℝ) + m + 2 * ((-(N : ℤ) - 1 : ℤ) : ℝ) + 2) = 0 := by
-      have hc : (n : ℝ) + m = 2 * N + ((n + m) % 2 : ℕ) := by
-        exact_mod_cast (by omega : n + m = 2 * N + (n + m) % 2)
-      push_cast
-      rw [hc]
-      rcases Nat.mod_two_eq_zero_or_one (n + m) with h | h <;> rw [h] <;> push_cast <;> ring
-    rw [hnum]; ring
+  have hC : spheroidalRecurrenceC n m γ2 (-(N : ℤ) - 1) = 0 :=
+    spheroidalRecurrenceC_below_secondKind n m γ2
   rcases lt_trichotomy k (-(R : ℤ)) with hk | hk | hk
   · -- `k < -R`
     rcases lt_or_ge k (-(N : ℤ) - 1) with hk1 | hk1

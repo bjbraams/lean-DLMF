@@ -8,6 +8,9 @@ module
 public import DLMF.AsymptoticApproximations.ODE.RealBesselExpansion
 public import DLMF.Legendre.Basic.Associated
 public import Mathlib.Analysis.RCLike.Sqrt
+import DLMF.Legendre.Associated.ConjugationAndValues
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Large-degree Legendre expansions with canonical simple-pole coefficients
@@ -179,6 +182,130 @@ theorem exists_uniform_coefficient_variation_bound
         (Ici (-((Real.pi - ε) ^ 2)))).toReal ≤ C := by
   sorry
 
+private lemma sin_ne_zero_of_abs_lt_pi {y : ℝ} (hy : |y| < π) (hne : y ≠ 0) :
+    Real.sin y ≠ 0 := by
+  rcases lt_or_gt_of_ne hne with h | h
+  · have hh := Real.sin_pos_of_pos_of_lt_pi (neg_pos.mpr h) (by linarith [(abs_lt.mp hy).1])
+    rw [Real.sin_neg] at hh
+    exact (neg_pos.mp hh).ne
+  · exact (Real.sin_pos_of_pos_of_lt_pi h (abs_lt.mp hy).2).ne'
+
+private lemma sinh_cartesian (z : ℂ) :
+    sinh z = (Real.sinh z.re * Real.cos z.im : ℝ) +
+      (Real.cosh z.re * Real.sin z.im : ℝ) * I := by
+  nth_rw 1 [← Complex.re_add_im z]
+  simp only [Complex.sinh_add, Complex.sinh_mul_I, Complex.cosh_mul_I,
+    Complex.ofReal_sinh, Complex.ofReal_cosh, Complex.ofReal_cos, Complex.ofReal_sin,
+    Complex.ofReal_mul]
+  ring
+
+private lemma cosh_cartesian (z : ℂ) :
+    cosh z = (Real.cosh z.re * Real.cos z.im : ℝ) +
+      (Real.sinh z.re * Real.sin z.im : ℝ) * I := by
+  nth_rw 1 [← Complex.re_add_im z]
+  simp only [Complex.cosh_add, Complex.sinh_mul_I, Complex.cosh_mul_I,
+    Complex.ofReal_sinh, Complex.ofReal_cosh, Complex.ofReal_cos, Complex.ofReal_sin,
+    Complex.ofReal_mul]
+  ring
+
+private lemma sinh_mem_slitPlane_of_strip {z : ℂ} (hz : 0 < z.re) (hy : |z.im| < π) :
+    sinh z ∈ slitPlane := by
+  rw [mem_slitPlane_iff, sinh_cartesian]
+  by_cases h : z.im = 0
+  · left
+    simpa only [h, Real.cos_zero, mul_one, Real.sin_zero, mul_zero, Complex.ofReal_zero,
+      zero_mul, add_zero, ofReal_re] using Real.sinh_pos_iff.mpr hz
+  · right
+    simp only [add_im, ofReal_im, mul_im, I_re, I_im, ofReal_re, mul_one, mul_zero, add_zero,
+      zero_add]
+    exact mul_ne_zero (Real.cosh_pos _).ne' (sin_ne_zero_of_abs_lt_pi hy h)
+
+private lemma cosh_sub_one_mem_slitPlane_of_strip {z : ℂ} (hz : 0 < z.re) (hy : |z.im| < π) :
+    cosh z - 1 ∈ slitPlane := by
+  rw [mem_slitPlane_iff, cosh_cartesian]
+  by_cases h : z.im = 0
+  · left
+    simpa [h, Complex.mul_re, sub_pos] using Real.one_lt_cosh.mpr hz.ne'
+  · right
+    simp only [sub_im, one_im, sub_zero, add_im, ofReal_im, mul_im, I_re, I_im, ofReal_re,
+      mul_one, mul_zero, add_zero, zero_add]
+    exact mul_ne_zero (Real.sinh_pos_iff.mpr hz).ne' (sin_ne_zero_of_abs_lt_pi hy h)
+
+private def sinhWeight (t : ℂ) : ℂ := (sinh t) ^ (1 / 2 : ℂ)
+
+private lemma hasDerivAt_sinhWeight {t : ℂ} (ht : sinh t ∈ slitPlane) :
+    HasDerivAt sinhWeight (sinhWeight t * (cosh t / sinh t) / 2) t := by
+  have h := (Complex.hasDerivAt_sinh t).cpow_const (c := (1 / 2 : ℂ)) ht
+  rw [Complex.cpow_sub _ _ (slitPlane_ne_zero ht), Complex.cpow_one] at h
+  exact h.congr_deriv (by rw [sinhWeight]; ring)
+
+private lemma hasDerivAt_cosh_div_sinh {t : ℂ} (ht : sinh t ≠ 0) :
+    HasDerivAt (fun v => cosh v / sinh v) (-1 / sinh t ^ 2) t := by
+  have h := (Complex.hasDerivAt_cosh t).div (Complex.hasDerivAt_sinh t) ht
+  refine h.congr_deriv ?_
+  field_simp [ht]
+  linear_combination -(Complex.cosh_sq_sub_sinh_sq t)
+
+private lemma hasDerivAt_deriv_sinhWeight {t : ℂ} (ht : sinh t ∈ slitPlane) :
+    HasDerivAt (deriv sinhWeight)
+      (sinhWeight t * (1 / 4 - 1 / (4 * sinh t ^ 2))) t := by
+  have he : deriv sinhWeight =ᶠ[𝓝 t] fun v => sinhWeight v * (cosh v / sinh v) / 2 := by
+    filter_upwards [Complex.continuous_sinh.continuousAt.preimage_mem_nhds
+      (isOpen_slitPlane.mem_nhds ht)] with v hv
+    exact (hasDerivAt_sinhWeight hv).deriv
+  have hne := slitPlane_ne_zero ht
+  have h := ((hasDerivAt_sinhWeight ht).mul (hasDerivAt_cosh_div_sinh hne)).div_const 2
+  refine (h.congr_deriv ?_).congr_of_eventuallyEq he
+  field_simp [hne]
+  linear_combination 4 * sinhWeight t * Complex.cosh_sq_sub_sinh_sq t
+
+private lemma cosh_weighted_second_derivative {f : ℂ → ℂ} {t : ℂ}
+    (ht : sinh t ∈ slitPlane) (hf : AnalyticAt ℂ f (cosh t)) :
+    deriv (deriv (fun v => sinhWeight v * f (cosh v))) t =
+      sinhWeight t * (sinh t ^ 2 * deriv (deriv f) (cosh t) + 2 * cosh t * deriv f (cosh t) +
+        (1 / 4 - 1 / (4 * sinh t ^ 2)) * f (cosh t)) := by
+  have hFd (v : ℂ) (hs : sinh v ∈ slitPlane) (ha : AnalyticAt ℂ f (cosh v)) :
+      HasDerivAt (fun w => sinhWeight w * f (cosh w))
+        (sinhWeight v * (cosh v / sinh v) / 2 * f (cosh v) +
+          sinhWeight v * (deriv f (cosh v) * sinh v)) v := by
+    exact (hasDerivAt_sinhWeight hs).mul (ha.differentiableAt.hasDerivAt.comp v
+      (Complex.hasDerivAt_cosh v))
+  have he : deriv (fun v => sinhWeight v * f (cosh v)) =ᶠ[𝓝 t] fun v =>
+      deriv sinhWeight v * f (cosh v) + sinhWeight v * (deriv f (cosh v) * sinh v) := by
+    filter_upwards [Complex.continuous_sinh.continuousAt.preimage_mem_nhds
+      (isOpen_slitPlane.mem_nhds ht), Complex.continuous_cosh.continuousAt.preimage_mem_nhds
+        hf.eventually_analyticAt] with v hv ha
+    rw [(hFd v hv ha).deriv, (hasDerivAt_sinhWeight hv).deriv]
+  have h1 := (hasDerivAt_deriv_sinhWeight ht).mul
+    (hf.differentiableAt.hasDerivAt.comp t (Complex.hasDerivAt_cosh t))
+  have h2 := (hasDerivAt_sinhWeight ht).mul
+    ((hf.deriv.differentiableAt.hasDerivAt.comp t (Complex.hasDerivAt_cosh t)).mul
+      (Complex.hasDerivAt_sinh t))
+  have hne := slitPlane_ne_zero ht
+  rw [he.deriv_eq]
+  change deriv (deriv sinhWeight * (f ∘ cosh) +
+    sinhWeight * ((deriv f ∘ cosh) * sinh)) t = _
+  rw [(h1.add h2).deriv, (hasDerivAt_sinhWeight ht).deriv]
+  simp only [Pi.mul_apply, Function.comp_apply]
+  field_simp [hne]
+  ring
+
+private lemma cosh_normal_equation {f : ℂ → ℂ} {u m t : ℂ}
+    (ht : sinh t ∈ slitPlane) (hf : AnalyticAt ℂ f (cosh t))
+    (hode : (1 - cosh t ^ 2) * iteratedDeriv 2 f (cosh t) -
+      2 * cosh t * deriv f (cosh t) + ((u - 1 / 2) * (u - 1 / 2 + 1) -
+        m ^ 2 / (1 - cosh t ^ 2)) * f (cosh t) = 0) :
+    deriv (deriv (fun v => sinhWeight v * f (cosh v))) t =
+      (u ^ 2 + (m ^ 2 - 1 / 4) / sinh t ^ 2) * (sinhWeight t * f (cosh t)) := by
+  rw [cosh_weighted_second_derivative ht hf]
+  have hh : 1 - cosh t ^ 2 = -(sinh t ^ 2) := by
+    linear_combination -(Complex.cosh_sq_sub_sinh_sq t)
+  rw [iteratedDeriv_succ, iteratedDeriv_one, hh, div_neg] at hode
+  linear_combination (norm := (field_simp [slitPlane_ne_zero ht]; ring))
+    -sinhWeight t * hode
+
+-- The transformed equation also holds when the Gamma multiplier vanishes.
+set_option linter.unusedVariables false in
 /-- The actual principal Legendre functions pull back to the normal action
 ODE, on the principal `cosh` chart. Analytic continuation of this identity along
 paths avoiding the nonzero `pi*i` poles gives the comparison equation used in
@@ -191,6 +318,24 @@ theorem principal_cosh_normal_equation {u m ξ : ℂ}
     let Q := fun t : ℂ => (sinh t) ^ (1 / 2 : ℂ) * associatedQ (u - 1 / 2) m (cosh t)
     deriv (deriv P) ξ = (u ^ 2 + (m ^ 2 - 1 / 4) / sinh ξ ^ 2) * P ξ ∧
       deriv (deriv Q) ξ = (u ^ 2 + (m ^ 2 - 1 / 4) / sinh ξ ^ 2) * Q ξ := by
-  sorry
+  have hS := sinh_mem_slitPlane_of_strip hξ hξim
+  have hC := cosh_sub_one_mem_slitPlane_of_strip hξ hξim
+  have hP := associatedP_ode (u - 1 / 2) (-m) hC
+  rw [neg_sq] at hP
+  refine ⟨cosh_normal_equation hS (associatedP_analytic _ _ _ hC) hP, ?_⟩
+  let c := cexp (m * π * I) * Gamma (u - 1 / 2 + m + 1)
+  have he : (fun t : ℂ => sinhWeight t * associatedQ (u - 1 / 2) m (cosh t)) =
+      fun t => c * (sinhWeight t * olverQ (u - 1 / 2) m (cosh t)) := by
+    funext t
+    rw [associatedQ_def]
+    dsimp [c]
+    ring
+  change deriv (deriv (fun t : ℂ => sinhWeight t * associatedQ _ m (cosh t))) ξ =
+    _ * (fun t : ℂ => sinhWeight t * associatedQ _ m (cosh t)) ξ
+  rw [he, deriv_const_mul_field', deriv_const_mul_field]
+  have hQ := cosh_normal_equation hS (olverQ_analytic _ _ _ hC)
+    (olverQ_ode (u - 1 / 2) m hC)
+  rw [hQ]
+  ring
 
 end DLMF.Legendre.SimplePole

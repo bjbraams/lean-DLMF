@@ -12,6 +12,8 @@ public import DLMF.Painleve.Basic.Solutions
 public import DLMF.OrthogonalPolynomials.Basic.NormsAndKernels
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
 # Orthogonal polynomials for the Freud weight (DLMF §32.15)
@@ -33,6 +35,7 @@ three-term recurrence of the symmetric weight with the integration-by-parts iden
 * `DLMF.Painleve.FreudWeight.freudRecurrenceSq_succ`: the Hankel-determinant `u_{m+1}` equals
   `h_{m+1}/h_m`.
 * `DLMF.Painleve.FreudWeight.discretePainleveI`: DLMF 32.15.3.
+* `DLMF.Painleve.FreudWeight.painleveIV`: the differential equation for `u_n` in §32.15.
 
 
 ## Upstream results
@@ -524,5 +527,249 @@ theorem discretePainleveI (z : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     field_simp
     push_cast
     ring
+
+/-- Differentiating a fixed polynomial moment inserts `-X²` in the Freud integral. -/
+private theorem hasDerivAt_functional (q : ℝ[X]) (z : ℝ) :
+    HasDerivAt (fun t => functional t q) (-functional z (X ^ 2 * q)) z := by
+  let w (t x : ℝ) := Real.exp (-(x ^ 4 / 4) - t * x ^ 2)
+  let F (t x : ℝ) := w t x * q.eval x
+  let F' (t x : ℝ) := -(w t x * (X ^ 2 * q).eval x)
+  have fw (t : ℝ) (r : ℝ[X]) : Integrable fun x => w t x * r.eval x :=
+    (integrable_measure_iff t _).mp (integrable_eval_of_forall_integrable_pow (integrable_pow t) r)
+  have he (t : ℝ) (r : ℝ[X]) : functional t r = ∫ x, w t x * r.eval x := by
+    change (∫ x, r.eval x ∂measure t) = _
+    exact integral_measure _ _
+  have hd : HasDerivAt (fun t => ∫ x, F t x) (∫ x, F' z x) z := by
+    refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (s := Set.Ioi (z - 1)) (bound := fun x => ‖w (z - 1) x * (X ^ 2 * q).eval x‖)
+      (Ioi_mem_nhds (by linarith)) (Filter.Eventually.of_forall fun t => (fw t q).1) (fw z q)
+      ((fw z (X ^ 2 * q)).neg.1) ?_ (fw (z - 1) (X ^ 2 * q)).norm ?_).2
+    · filter_upwards with x t ht
+      have hw : w t x ≤ w (z - 1) x := by
+        simp only [w, Real.exp_le_exp]
+        exact sub_le_sub_left (mul_le_mul_of_nonneg_right ht.le (sq_nonneg _)) _
+      change ‖-(w t x * (X ^ 2 * q).eval x)‖ ≤ ‖w (z - 1) x * (X ^ 2 * q).eval x‖
+      rw [norm_neg, norm_mul, norm_mul,
+        Real.norm_of_nonneg (show 0 ≤ w t x from (Real.exp_pos _).le),
+        Real.norm_of_nonneg (show 0 ≤ w (z - 1) x from (Real.exp_pos _).le)]
+      exact mul_le_mul_of_nonneg_right hw (norm_nonneg _)
+    · filter_upwards with x t _
+      have h := (hasDerivAt_const t (-(x ^ 4 / 4))).sub ((hasDerivAt_id t).mul_const (x ^ 2))
+      refine (h.exp.mul_const (q.eval x)).congr_deriv ?_
+      change w t x * (0 - 1 * x ^ 2) * q.eval x = -(w t x * (X ^ 2 * q).eval x)
+      simp only [eval_mul, eval_pow, eval_X]
+      ring
+  simpa only [he, F, F', integral_neg] using hd
+
+/-- At a diagonal matrix, only the diagonal entries contribute to the first derivative
+of the determinant. -/
+private theorem hasDerivAt_det_of_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : ℝ → Matrix ι ι ℝ} {D : Matrix ι ι ℝ} {z : ℝ}
+    (hd : ∀ i j, HasDerivAt (fun t => A t i j) (D i j) z)
+    (hz : ∀ i j, i ≠ j → A z i j = 0) :
+    HasDerivAt (fun t => (A t).det)
+      (∑ i : ι, (∏ j ∈ Finset.univ.erase i, A z j j) * D i i) z := by
+  classical
+  let d (σ : Equiv.Perm ι) :=
+    ∑ i : ι, (∏ j ∈ Finset.univ.erase i, A z (σ j) j) * D (σ i) i
+  have hσ (σ : Equiv.Perm ι) : HasDerivAt (fun t => ∏ i : ι, A t (σ i) i) (d σ) z := by
+    exact HasDerivAt.fun_finsetProd (fun i _ => hd (σ i) i)
+  have hzσ (σ : Equiv.Perm ι) (hσ : σ ≠ 1) : d σ = 0 := by
+    apply Finset.sum_eq_zero
+    intro i _
+    have hm : ∃ j, σ j ≠ j := by
+      by_contra! h
+      exact hσ (Equiv.ext h)
+    obtain ⟨j, hj⟩ := hm
+    have hm' : ∃ k, k ≠ i ∧ σ k ≠ k := by
+      by_cases hji : j = i
+      · subst j
+        refine ⟨σ i, hj, ?_⟩
+        exact fun h => hj (σ.injective h)
+      · exact ⟨j, hji, hj⟩
+    obtain ⟨k, hki, hk⟩ := hm'
+    have hp : ∏ j ∈ Finset.univ.erase i, A z (σ j) j = 0 :=
+      Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hki, Finset.mem_univ _⟩) (hz _ _ hk)
+    rw [hp, zero_mul]
+  simp_rw [Matrix.det_apply']
+  have h := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Equiv.Perm ι)))
+    (fun σ _ => (hσ σ).const_mul ((↑↑(Equiv.Perm.sign σ) : ℤ) : ℝ))
+  convert h using 1
+  rw [Finset.sum_eq_single (1 : Equiv.Perm ι)]
+  · simp [d]
+  · intro σ _ hne
+    rw [hzσ σ hne, mul_zero]
+  · simp
+
+/-- The Hankel determinant is unchanged in any monic polynomial basis of exact degrees. -/
+private theorem freudHankel_eq_det_functional {p : ℕ → ℝ[X]}
+    (hdeg : ∀ i, (p i).natDegree = i) (hmon : ∀ i, (p i).Monic) (z : ℝ) (n : ℕ) :
+    freudHankel z n = (Matrix.of fun i j : Fin n => functional z (p i * p j)).det := by
+  let P : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => (p j).coeff i
+  let A : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j =>
+    functional z (X ^ (i : ℕ) * X ^ (j : ℕ))
+  have hP : P.det = 1 := Matrix.det_matrixOfPolynomials _ (fun i => hdeg i) (fun i => hmon i)
+  have hA : freudHankel z n = A.det := by
+    unfold freudHankel
+    congr 1
+    ext i j
+    change freudMoment z (i.val + j.val) = functional z (X ^ i.val * X ^ j.val)
+    rw [← pow_add, freudMoment_def]
+    change (∫ x, x ^ (i.val + j.val) * Real.exp (-(x ^ 4 / 4) - z * x ^ 2)) =
+      ∫ x, (X ^ (i.val + j.val) : ℝ[X]).eval x ∂measure z
+    simp only [eval_pow, eval_X, integral_measure, mul_comm]
+  have hp (i : Fin n) : ∑ k : Fin n, C ((p i).coeff k) * X ^ (k : ℕ) = p i := by
+    rw [Fin.sum_univ_eq_sum_range (fun k : ℕ => C ((p i).coeff k) * X ^ k),
+      ← Polynomial.sum_over_range' (p i) (f := fun k a => C a * X ^ k)
+        (fun k => by simp) n (by rw [hdeg]; exact i.isLt),
+      Polynomial.sum_C_mul_X_pow_eq]
+  have hGram : (Matrix.of fun i j : Fin n => functional z (p i * p j)) = P.transpose * A * P := by
+    ext i j
+    change functional z (p i * p j) = (P.transpose * A * P) i j
+    conv_lhs => rw [← hp i, ← hp j]
+    simp only [Finset.sum_mul, Finset.mul_sum, map_sum, Matrix.mul_apply,
+      Matrix.transpose_apply, P, A, Matrix.of_apply]
+    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+    rw [show (C ((p i).coeff l) * X ^ (l : ℕ)) * (C ((p j).coeff k) * X ^ (k : ℕ)) =
+        (((p i).coeff l) * ((p j).coeff k)) • (X ^ (l : ℕ) * X ^ (k : ℕ)) by
+      rw [smul_eq_C_mul, C_mul]; ring, map_smul, smul_eq_mul]
+    ring
+  rw [hGram, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, hP, one_mul, mul_one, hA]
+
+/-- The three-term recurrence gives the second moment in the state `p_i`. -/
+private theorem functional_X_sq_norm {z : ℝ} {p : ℕ → ℝ[X]}
+    (hp : IsOrthogonalPolynomials (measure z) p) (hmon : ∀ i, (p i).Monic) (i : ℕ) :
+    functional z (X ^ 2 * (p i * p i)) =
+      (freudRecurrenceSq z i + freudRecurrenceSq z (i + 1)) * functional z (p i * p i) := by
+  rw [show X ^ 2 * (p i * p i) = X * p i * (X * p i) by ring]
+  cases i with
+  | zero =>
+    rw [functional_X_mul_sq_zero hp hmon, freudRecurrenceSq_succ hp hmon]
+    rw [show freudRecurrenceSq z 0 = 0 by simp [freudRecurrenceSq], zero_add,
+      div_mul_cancel₀ _ (functional_pos hp 0).ne']
+  | succ i =>
+    rw [functional_X_mul_sq_succ hp hmon, freudRecurrenceSq_succ hp hmon i,
+      freudRecurrenceSq_succ hp hmon (i + 1), add_mul,
+      div_mul_cancel₀ _ (functional_pos hp (i + 1)).ne']
+    ring
+
+/-- The Hankel determinant of the Freud measure is positive. -/
+private theorem freudHankel_pos (z : ℝ) (n : ℕ) : 0 < freudHankel z n := by
+  obtain ⟨p, hp, _⟩ :=
+    exists_monic_isOrthogonalPolynomials (integrable_pow z) (fun q hq => integral_sq_pos z hq)
+  rw [freudHankel_eq]
+  exact hankelDeterminant_pos hp n
+
+/-- In a basis orthogonal at `z`, the logarithmic derivative of the Hankel determinant
+is the sum of those of the diagonal entries. -/
+private theorem hasDerivAt_freudHankel (z : ℝ) (n : ℕ) :
+    HasDerivAt (fun t => freudHankel t n)
+      (freudHankel z n * ∑ i : Fin n,
+        -(freudRecurrenceSq z i + freudRecurrenceSq z (i + 1))) z := by
+  classical
+  obtain ⟨p, hp, hmon⟩ :=
+    exists_monic_isOrthogonalPolynomials (integrable_pow z) (fun q hq => integral_sq_pos z hq)
+  let A (t : ℝ) : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => functional t (p i * p j)
+  let D : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => -functional z (X ^ 2 * (p i * p j))
+  have he (t : ℝ) : freudHankel t n = (A t).det :=
+    freudHankel_eq_det_functional hp.1 hmon t n
+  have hz (i j : Fin n) (h : i ≠ j) : A z i j = 0 :=
+    functional_orth hp (fun hij => h (Fin.ext hij))
+  have hA : A z = Matrix.diagonal fun i : Fin n => functional z (p i * p i) := by
+    ext i j
+    by_cases h : i = j
+    · subst j; simp [A]
+    · rw [hz i j h, Matrix.diagonal_apply_ne _ h]
+  have hd := hasDerivAt_det_of_diagonal (D := D)
+    (fun i j => hasDerivAt_functional (p i * p j) z) hz
+  refine (hd.congr_of_eventuallyEq (Filter.Eventually.of_forall he)).congr_deriv ?_
+  rw [he z, hA, Matrix.det_diagonal, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  simp only [D, Matrix.of_apply, functional_X_sq_norm hp hmon]
+  rw [← Finset.prod_erase_mul Finset.univ (fun j : Fin n => functional z (p j * p j)) hi]
+  ring
+
+/-- All positive-index squared Freud recurrence coefficients are positive. -/
+private theorem freudRecurrenceSq_pos (z : ℝ) {n : ℕ} (hn : 1 ≤ n) :
+    0 < freudRecurrenceSq z n := by
+  simp only [freudRecurrenceSq, show n ≠ 0 by omega, ↓reduceIte]
+  exact div_pos (mul_pos (freudHankel_pos _ _) (freudHankel_pos _ _))
+    (pow_pos (freudHankel_pos _ _) _)
+
+/-- The squared Freud recurrence coefficients obey the first-order differential recurrence
+`u_n' = u_n (u_{n-1} - u_{n+1})`. -/
+private theorem hasDerivAt_freudRecurrenceSq (z : ℝ) (n : ℕ) :
+    HasDerivAt (fun t => freudRecurrenceSq t n)
+      (freudRecurrenceSq z n * (freudRecurrenceSq z (n - 1) - freudRecurrenceSq z (n + 1))) z := by
+  cases n with
+  | zero => simpa [freudRecurrenceSq] using hasDerivAt_const z (0 : ℝ)
+  | succ n =>
+    let S (i : ℕ) : ℝ := ∑ j : Fin i, -(freudRecurrenceSq z j + freudRecurrenceSq z (j + 1))
+    have hS (i : ℕ) : S (i + 1) = S i - (freudRecurrenceSq z i + freudRecurrenceSq z (i + 1)) := by
+      simp [S, Fin.sum_univ_castSucc, sub_eq_add_neg]
+    have hT : S n + S (n + 2) - 2 * S (n + 1) =
+        freudRecurrenceSq z n - freudRecurrenceSq z (n + 2) := by
+      linear_combination hS (n + 1) - hS n
+    have hD (i) := hasDerivAt_freudHankel z i
+    have hne := (freudHankel_pos z (n + 1)).ne'
+    have hf (t) : freudRecurrenceSq t (n + 1) =
+        freudHankel t n * freudHankel t (n + 2) / freudHankel t (n + 1) ^ 2 := by
+      simp [freudRecurrenceSq]
+    simp only [hf, Nat.succ_sub_one, ← hT]
+    refine (((hD n).mul (hD (n + 2))).div ((hD (n + 1)).pow 2)
+      (pow_ne_zero _ hne)).congr_deriv ?_
+    change ((freudHankel z n * S n * freudHankel z (n + 2) +
+        freudHankel z n * (freudHankel z (n + 2) * S (n + 2))) *
+        freudHankel z (n + 1) ^ 2 -
+        freudHankel z n * freudHankel z (n + 2) *
+          ((2 : ℝ) * freudHankel z (n + 1) ^ 1 * (freudHankel z (n + 1) * S (n + 1)))) /
+        (freudHankel z (n + 1) ^ 2) ^ 2 = _
+    field_simp
+
+/-- The differential recurrence and the string equation give `PIV` for the squared
+Freud recurrence coefficients. -/
+theorem painleveIV {n : ℕ} (hn : 1 ≤ n) :
+    (∀ z, 0 < freudRecurrenceSq z n) ∧
+      IsRealODE2SolutionOn (realPainleveIVRhs (-(n : ℝ) / 2) (-(n : ℝ) ^ 2 / 2))
+        (fun z => freudRecurrenceSq z n) Set.univ := by
+  refine ⟨fun z => freudRecurrenceSq_pos z hn,
+    ⟨fun z _ => (hasDerivAt_freudRecurrenceSq z n).differentiableAt, ?_⟩⟩
+  intro z _
+  have hd (t) := (hasDerivAt_freudRecurrenceSq t n).deriv
+  have h2 := (hasDerivAt_freudRecurrenceSq z n).mul
+    ((hasDerivAt_freudRecurrenceSq z (n - 1)).sub (hasDerivAt_freudRecurrenceSq z (n + 1)))
+  rw [hd z]
+  refine (h2.congr_of_eventuallyEq (Filter.Eventually.of_forall hd)).congr_deriv ?_
+  let u := freudRecurrenceSq z n
+  let v := freudRecurrenceSq z (n - 1)
+  let w := freudRecurrenceSq z (n + 1)
+  have hu : 0 < u := freudRecurrenceSq_pos z hn
+  have hv : v * (freudRecurrenceSq z (n - 1 - 1) - freudRecurrenceSq z (n - 1 + 1)) =
+      (n : ℝ) - 1 - v ^ 2 - 2 * (z + u) * v := by
+    rcases eq_or_lt_of_le hn with h | h
+    · subst n; simp [v, freudRecurrenceSq]
+    · have h' := discretePainleveI z (n := n - 1) (by omega)
+      have hn' : n - 1 + 1 = n := by omega
+      rw [hn', Nat.cast_sub hn, Nat.cast_one] at h'
+      rw [hn']
+      change (u + v + freudRecurrenceSq z (n - 1 - 1)) * v = (n : ℝ) - 1 - 2 * z * v at h'
+      change v * (freudRecurrenceSq z (n - 1 - 1) - u) = _
+      linear_combination h'
+  have hw : w * (freudRecurrenceSq z (n + 1 - 1) - freudRecurrenceSq z (n + 1 + 1)) =
+      2 * (z + u) * w + w ^ 2 - ((n : ℝ) + 1) := by
+    have h' := discretePainleveI z (n := n + 1) (by omega)
+    simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h' ⊢
+    change (freudRecurrenceSq z (n + 1 + 1) + w + u) * w = (n : ℝ) + 1 - 2 * z * w at h'
+    change w * (u - freudRecurrenceSq z (n + 1 + 1)) = _
+    linear_combination -h'
+  have hN : (n : ℝ) = (w + u + v) * u + 2 * z * u := by
+    have h := discretePainleveI z hn
+    change (w + u + v) * u = (n : ℝ) - 2 * z * u at h
+    linarith
+  change u * (v - w) * (v - w) + u * (_ - _) =
+    realPainleveIVRhs (-(n : ℝ) / 2) (-(n : ℝ) ^ 2 / 2) z u (u * (v - w))
+  rw [hv, hw, realPainleveIVRhs_def, hN]
+  field_simp [hu.ne']
+  ring
 
 end DLMF.Painleve.FreudWeight

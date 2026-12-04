@@ -906,6 +906,45 @@ def rhombic (a b : ℝ) (ha : 0 < a) (hb : 0 < b) : HalfPeriods :=
   ⟨a, a / 2 + b * I, by exact_mod_cast ha.ne', by
     rw [Complex.div_ofReal_im]; simpa using div_pos hb ha⟩
 
+open DLMF.Elliptic DLMF.Theta in
+/-- The real root of a rhombic lattice is minus twice the middle root of the rectangular
+lattice with twice the imaginary half-period. -/
+private lemma rhombic_e_one_eq_neg_two_mul_rectangular_e_two
+    (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    (rhombic a b ha hb).e 1 = -2 * (rectangular a (2 * b) ha (by positivity)).e 2 := by
+  let R := rhombic a b ha hb
+  let S := rectangular a (2 * b) ha (by positivity)
+  have hτ : 2 * R.tau = S.tau + 1 := by
+    change 2 * (((a : ℂ) / 2 + b * I) / a) = ((2 * b : ℝ) : ℂ) * I / a + 1
+    have ha' : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+    push_cast
+    field_simp
+    ring
+  have h₃ := jacobiThetaThreeTau_mul_jacobiThetaThreeTau 0 0 R.tau R.tau_im_pos
+  simp only [zero_add, sub_zero, ← pow_two] at h₃
+  have h₄ := jacobiThetaThreeTau_mul_jacobiThetaThreeTau (π / 2) (π / 2) R.tau R.tau_im_pos
+  rw [← zero_add (π / 2 : ℂ), jacobiThetaThreeTau_add_half_pi,
+    show (0 : ℂ) + π / 2 + (0 + π / 2) = 0 + π by ring, sub_self,
+    jacobiThetaThreeTau_add_pi, jacobiThetaTwoTau_add_pi, neg_mul, ← pow_two, ← pow_two,
+    ← pow_two, ← sub_eq_add_neg] at h₄
+  have hJ := jacobiThetaNull_fourth_power R.tau R.tau_im_pos
+  simp only [jacobiThetaThreeNullTau, jacobiThetaFourNullTau, jacobiThetaTwoNullTau] at hJ
+  have phase : cexp (π * I / 4) ^ 4 = -1 := by
+    rw [← Complex.exp_nat_mul, show ((4 : ℕ) : ℂ) * (π * I / 4) = π * I by push_cast; ring,
+      Complex.exp_pi_mul_I]
+  have squares : jacobiThetaThreeTau 0 R.tau ^ 4 + jacobiThetaFourTau 0 R.tau ^ 4 =
+      2 * (jacobiThetaThreeTau 0 (2 * R.tau) ^ 4 + jacobiThetaTwoTau 0 (2 * R.tau) ^ 4) := by
+    linear_combination
+      (jacobiThetaThreeTau 0 R.tau ^ 2 + jacobiThetaThreeTau 0 (2 * R.tau) ^ 2 +
+        jacobiThetaTwoTau 0 (2 * R.tau) ^ 2) * h₃ +
+      (jacobiThetaFourTau 0 R.tau ^ 2 + jacobiThetaThreeTau 0 (2 * R.tau) ^ 2 -
+        jacobiThetaTwoTau 0 (2 * R.tau) ^ 2) * h₄
+  rw [hτ, jacobiThetaThreeTau_add_one, jacobiThetaTwoTau_add_one, mul_pow, phase] at squares
+  change R.e 1 = -2 * S.e 2
+  rw [R.e_one_eq_theta, S.e_two_eq_theta]
+  change (π ^ 2 / (12 * (a : ℂ) ^ 2)) * _ = -2 * ((π ^ 2 / (12 * (a : ℂ) ^ 2)) * _)
+  linear_combination (π ^ 2 / (12 * (a : ℂ) ^ 2)) * (squares - hJ)
+
 /-- DLMF §23.5(iv): for rhombic lattices with fixed `ω₁ = a`, the real root `e₁` is a strictly
 increasing function of `b = ℑω₃`.
 
@@ -917,7 +956,12 @@ function of `ℑe₃`"; the monotonicity holds in `ℑω₃`. -/
 theorem rhombic_e_one_monotone (a b₁ b₂ : ℝ) (ha : 0 < a) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
     (hb : b₁ < b₂) :
     ((rhombic a b₁ ha hb₁).e 1).re < ((rhombic a b₂ ha hb₂).e 1).re := by
-  sorry
+  rw [rhombic_e_one_eq_neg_two_mul_rectangular_e_two,
+    rhombic_e_one_eq_neg_two_mul_rectangular_e_two]
+  have h := (rectangular_roots_monotone a (2 * b₁) (2 * b₂) ha (by positivity)
+    (by positivity) (by linarith)).2.1
+  simp [neg_mul, mul_re]
+  linarith
 
 /-- DLMF 23.5.6: for an equianharmonic lattice `η₁ = e^{πi/3}η₃ = π/(2√3 ω₁)`. -/
 @[dlmf 23.5.E6]

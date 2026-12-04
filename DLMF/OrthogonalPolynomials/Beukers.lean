@@ -59,7 +59,61 @@ theorem beukers_quotient_le {x y z : ℝ} (hx : x ∈ Set.Icc 0 1)
     (hy : y ∈ Set.Icc 0 1) (hz : z ∈ Set.Icc 0 1) :
     x * (1 - x) * y * (1 - y) * z * (1 - z) /
       (1 - (1 - x * y) * z) ≤ (Real.sqrt 2 - 1) ^ 4 := by
-  sorry
+  let u := Real.sqrt (x * y)
+  let d := 1 - (1 - x * y) * z
+  have hx0 : 0 ≤ x := hx.1
+  have hy0 : 0 ≤ y := hy.1
+  have hz0 : 0 ≤ z := hz.1
+  have hx1 : x ≤ 1 := hx.2
+  have hy1 : y ≤ 1 := hy.2
+  have hz1 : z ≤ 1 := hz.2
+  have hu0 : 0 ≤ u := Real.sqrt_nonneg _
+  have hu2 : u ^ 2 = x * y := Real.sq_sqrt (mul_nonneg hx0 hy0)
+  have hu1 : u ≤ 1 := by
+    have H : x * y ≤ 1 := mul_le_one₀ hx1 hy0 hy1
+    dsimp [u]
+    simpa using Real.sqrt_le_sqrt H
+  have hxy : 2 * u ≤ x + y := by
+    have hs : (2 * u) ^ 2 ≤ (x + y) ^ 2 := by nlinarith only [hu2, sq_nonneg (x - y)]
+    have H := Real.sqrt_le_sqrt hs
+    rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq_eq_abs, abs_of_nonneg (by positivity),
+      abs_of_nonneg (add_nonneg hx0 hy0)] at H
+  have hD : 0 ≤ d := by
+    dsimp [d]
+    nlinarith only [sub_nonneg.mpr hz1, mul_nonneg (mul_nonneg hx0 hy0) hz0]
+  have hc : 0 ≤ Real.sqrt 2 - 1 := by
+    have H := Real.sqrt_le_sqrt (by norm_num : (1 : ℝ) ≤ 2)
+    simpa using sub_nonneg.mpr H
+  have hc2 : (Real.sqrt 2 - 1) ^ 2 + 2 * (Real.sqrt 2 - 1) = 1 := by
+    nlinarith only [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  rcases hD.eq_or_lt with hD | hD
+  · rw [show (1 - (1 - x * y) * z) = 0 from hD.symm, div_zero]
+    positivity
+  have hZ : (1 + u) ^ 2 * (z * (1 - z)) ≤ d := by
+    unfold d
+    rw [← hu2]
+    nlinarith only [sq_nonneg ((1 + u) * z - 1)]
+  have hXY : (1 - x) * (1 - y) ≤ (1 - u) ^ 2 := by
+    nlinarith only [hu2, hxy]
+  have hS : u * (1 - u) ≤ (Real.sqrt 2 - 1) ^ 2 * (1 + u) := by
+    nlinarith only [hc2, congrArg (fun t : ℝ => t * u) hc2,
+      sq_nonneg (u - (Real.sqrt 2 - 1))]
+  have hSq : (u * (1 - u)) ^ 2 ≤ ((Real.sqrt 2 - 1) ^ 2 * (1 + u)) ^ 2 :=
+    pow_le_pow_left₀ (mul_nonneg hu0 (sub_nonneg.mpr hu1)) hS 2
+  have hT : 0 ≤ z * (1 - z) := mul_nonneg hz0 (sub_nonneg.mpr hz1)
+  have hBound : (u * (1 - u)) ^ 2 * (z * (1 - z)) ≤ (Real.sqrt 2 - 1) ^ 4 * d := by
+    calc
+      _ ≤ ((Real.sqrt 2 - 1) ^ 2 * (1 + u)) ^ 2 * (z * (1 - z)) :=
+        mul_le_mul_of_nonneg_right hSq hT
+      _ = (Real.sqrt 2 - 1) ^ 4 * ((1 + u) ^ 2 * (z * (1 - z))) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hZ (by positivity)
+  apply (div_le_iff₀ hD).mpr
+  calc x * (1 - x) * y * (1 - y) * z * (1 - z) =
+      (x * y * ((1 - x) * (1 - y))) * (z * (1 - z)) := by ring
+    _ ≤ (x * y * (1 - u) ^ 2) * (z * (1 - z)) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hXY (mul_nonneg hx0 hy0)) hT
+    _ = (u * (1 - u)) ^ 2 * (z * (1 - z)) := by rw [← hu2, mul_pow]
+    _ ≤ _ := hBound
 
 /-- Beukers's integrals are nonzero integer linear forms divided by `lcm(1,...,n)^3`,
 with a geometric bound. Andrews–Askey–Roy, *Special Functions*, Lemmas 7.7.4–7.7.5. -/

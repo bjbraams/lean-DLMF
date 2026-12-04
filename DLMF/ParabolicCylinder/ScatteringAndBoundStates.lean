@@ -11,6 +11,9 @@ import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.Calculus.Deriv.Star
 import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.ParabolicCylinder.AsymptoticsZeros
+import DLMF.ParabolicCylinder.Basic.Wronskians
+import DLMF.ParabolicCylinder.WronskiansAndConnections
 
 /-!
 # Exact Weber scattering and two-end bound states
@@ -25,7 +28,7 @@ outgoing modes and the incoming mode.
 
 public noncomputable section
 open Complex Filter
-open scoped Topology Real ComplexConjugate
+open scoped Topology Real ComplexConjugate ContDiff
 namespace DLMF.Confluent.WeberScattering
 
 /-- The unit-flux outgoing-right solution of w''=(a²-x²)w.
@@ -480,11 +483,186 @@ theorem transmission_and_reflection {a : ℝ} (ha : 0 < a) :
     ring
   · field_simp
 
+/-- The recessive real Weber mode, in the coordinates of the bound-state equation. -/
+private def boundMode (a x : ℝ) : ℝ :=
+  (parabolicCylinderU (↑(-(a ^ 2) / 2 : ℝ)) (↑(Real.sqrt 2 * x : ℝ))).re
+
+/-- The first derivative of the recessive real Weber mode. -/
+private def boundModeDeriv (a x : ℝ) : ℝ :=
+  Real.sqrt 2 * (parabolicCylinderUDeriv (↑(-(a ^ 2) / 2 : ℝ)) (↑(Real.sqrt 2 * x : ℝ))).re
+
+/-- Derivatives of the recessive mode in the bound-state coordinates. -/
+private theorem boundMode_jet (a x : ℝ) :
+    HasDerivAt (boundMode a) (boundModeDeriv a x) x ∧
+      HasDerivAt (boundModeDeriv a) ((x ^ 2 - a ^ 2) * boundMode a x) x := by
+  let c : ℝ := Real.sqrt 2
+  let p : ℝ := -(a ^ 2) / 2
+  have hc : HasDerivAt (fun t : ℝ => c * t) c x := by
+    simpa using (hasDerivAt_id x).const_mul c
+  constructor
+  · have h := (CylinderRealZeros.hasDerivAt_re p (c * x)).comp x hc
+    exact h.congr_deriv (mul_comm _ _)
+  · have h := ((CylinderRealZeros.hasDerivAt_deriv_re p (c * x)).comp x hc).const_mul c
+    refine h.congr_deriv ?_
+    have hs : c ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    change c * (((c * x) ^ 2 / 4 + p) * boundMode a x * c) = _
+    rw [show c * (((c * x) ^ 2 / 4 + p) * boundMode a x * c) =
+      (c ^ 2 * (c ^ 2 * x ^ 2 / 4 + p)) * boundMode a x by ring, hs]
+    dsimp [p]
+    ring
+
+/-- The recessive Weber mode is twice continuously differentiable. -/
+private theorem boundMode_contDiff (a : ℝ) : ContDiff ℝ 2 (boundMode a) := by
+  rw [show (2 : ℕ∞ω) = 1 + 1 from rfl, contDiff_succ_iff_deriv]
+  refine ⟨fun x => (boundMode_jet a x).1.differentiableAt, by simp, ?_⟩
+  have hd : deriv (boundMode a) = boundModeDeriv a := funext fun x => (boundMode_jet a x).1.deriv
+  rw [hd, contDiff_one_iff_deriv]
+  refine ⟨fun x => (boundMode_jet a x).2.differentiableAt, ?_⟩
+  have hd' : deriv (boundModeDeriv a) = fun x => (x ^ 2 - a ^ 2) * boundMode a x :=
+    funext fun x => (boundMode_jet a x).2.deriv
+  rw [hd']
+  exact (by fun_prop : Continuous (fun x : ℝ => x ^ 2 - a ^ 2)).mul
+    (continuous_iff_continuousAt.mpr fun x => (boundMode_jet a x).1.continuousAt)
+
+/-- Decay of the recessive real Weber mode at positive infinity. -/
+private theorem boundMode_tendsto_atTop (a : ℝ) : Tendsto (boundMode a) atTop (𝓝 0) := by
+  have h := (CylinderRealZeros.tendsto_parabolicCylinderU (-(a ^ 2) / 2)).comp
+    (tendsto_id.const_mul_atTop (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)))
+  change Tendsto (fun x : ℝ => (parabolicCylinderU (↑(-(a ^ 2) / 2 : ℝ))
+    (↑(Real.sqrt 2 * x : ℝ))).re) atTop (𝓝 0)
+  simpa only [Function.comp_def, id_eq, zero_re] using (Complex.continuous_re.tendsto 0).comp h
+
+/-- A real Weber solution whose initial value and slope vanish is the zero solution. -/
+private theorem weber_eq_zero_of_initial {a x : ℝ} {f f' : ℝ → ℝ}
+    (hf : ∀ t, HasDerivAt f (f' t) t ∧ HasDerivAt f' ((t ^ 2 - a ^ 2) * f t) t)
+    (h₀ : f x = 0) (h₁ : f' x = 0) : f = 0 ∧ f' = 0 := by
+  exact ODE.eq_of_linear_ode (p := fun _ => (0 : ℝ)) (q := fun t => t ^ 2 - a ^ 2)
+    (g := 0) (g' := 0) continuous_const (by fun_prop)
+    (fun t => by simpa only [smul_eq_mul, zero_mul, zero_add] using hf t)
+    (fun t => by simp)
+    h₀ h₁
+
+/-- Two decaying real Weber solutions have zero Wronskian, by nonoscillation past the
+turning point. -/
+private theorem weber_wronskian_zero_of_decay {a : ℝ} (ha : 0 ≤ a)
+    {f f' g g' : ℝ → ℝ}
+    (hf : ∀ t, HasDerivAt f (f' t) t ∧ HasDerivAt f' ((t ^ 2 - a ^ 2) * f t) t)
+    (hg : ∀ t, HasDerivAt g (g' t) t ∧ HasDerivAt g' ((t ^ 2 - a ^ 2) * g t) t)
+    (hfl : Tendsto f atTop (𝓝 0)) (hgl : Tendsto g atTop (𝓝 0)) :
+    f 0 * g' 0 - f' 0 * g 0 = 0 := by
+  let W := fun x => f x * g' x - f' x * g x
+  have hW (x : ℝ) : HasDerivAt W 0 x := by
+    refine (((hf x).1.mul (hg x).2).sub ((hf x).2.mul (hg x).1)).congr_deriv ?_
+    ring
+  change W 0 = 0
+  rw [is_const_of_deriv_eq_zero (fun x => (hW x).differentiableAt) (fun x => (hW x).deriv) 0 a]
+  by_contra hW₀
+  let y := fun x => f a * g x - g a * f x
+  let y' := fun x => f a * g' x - g a * f' x
+  have hy (x : ℝ) : HasDerivAt y (y' x) x ∧ HasDerivAt y' ((x ^ 2 - a ^ 2) * y x) x := by
+    refine ⟨((hg x).1.const_mul (f a)).sub ((hf x).1.const_mul (g a)), ?_⟩
+    refine (((hg x).2.const_mul (f a)).sub ((hf x).2.const_mul (g a))).congr_deriv ?_
+    dsimp [y]
+    ring
+  have hlim : Tendsto y atTop (𝓝 0) := by
+    simpa [y] using (hgl.const_mul (f a)).sub (hfl.const_mul (g a))
+  have hs : ∀ x, a ≤ x → y x = 0 → y' x ≠ 0 := by
+    intro x _ h₀ h₁
+    apply hW₀
+    have h := congrFun (weber_eq_zero_of_initial hy h₀ h₁).2 a
+    change f a * g' a - g a * f' a = 0 at h
+    simpa only [W, mul_comm (g a) (f' a)] using h
+  have hq : ∀ x, a ≤ x → 0 ≤ x ^ 2 - a ^ 2 := fun x hx =>
+    sub_nonneg.mpr (pow_le_pow_left₀ ha hx 2)
+  exact (CylinderRealZeros.no_zero_of_decay (fun x _ => (hy x).1) (fun x _ => (hy x).2)
+    hq hlim hs a le_rfl) (by dsimp [y]; ring)
+
+/-- The initial value and slope of the recessive mode give the Gamma Wronskian. -/
+private theorem boundMode_initial_product_eq_zero {a : ℝ}
+    (h : boundMode a 0 * boundModeDeriv a 0 = 0) :
+    Gamma (1 / 2 + ↑(-(a ^ 2) / 2 : ℝ)) = 0 := by
+  let p : ℝ := -(a ^ 2) / 2
+  have hreal : (parabolicCylinderU p 0).re * (parabolicCylinderUDeriv p 0).re = 0 := by
+    apply mul_left_cancel₀ (Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2))
+    simpa only [boundMode, boundModeDeriv, mul_zero, ofReal_zero, p, mul_left_comm] using h
+  have hc : parabolicCylinderU p 0 * parabolicCylinderUDeriv p 0 = 0 := by
+    have hu := CylinderRealZeros.eq_re p 0
+    have hd := CylinderRealZeros.deriv_eq_re p 0
+    simp only [ofReal_zero] at hu hd
+    calc
+      _ = (↑((parabolicCylinderU p 0).re * (parabolicCylinderUDeriv p 0).re) : ℂ) := by
+        rw [Complex.ofReal_mul, ← hu, ← hd]
+      _ = 0 := by rw [hreal, ofReal_zero]
+  have hw := parabolicCylinderU_wronskian_neg (p : ℂ) 0
+  rw [(hasDerivAt_parabolicCylinderU_neg _ _).deriv, deriv_parabolicCylinderU, neg_zero] at hw
+  have hzero : (↑(Real.sqrt (2 * π)) : ℂ) / Gamma (1 / 2 + p) = 0 := by
+    rw [← hw, mul_neg, mul_comm (parabolicCylinderUDeriv _ _), hc, neg_zero, sub_self]
+  exact (div_eq_zero_iff.mp hzero).resolve_left (ofReal_ne_zero.mpr (by positivity))
+
 /-- A real Weber bound state exists precisely at an odd positive square energy.
 Olver, Chapter 13, §15, pp. 513–516. -/
 theorem isBoundState_iff_odd_square {a : ℝ} (ha : 0 < a) :
     ODE.ConfiningPotential.IsBoundState (fun x : ℝ => x ^ 2) a ↔
       ∃ n : ℕ, a ^ 2 = 2 * n + 1 := by
-  sorry
+  constructor
+  · rintro ⟨w, hw, hwne, hode, htop, hbot⟩
+    have hj (x : ℝ) : HasDerivAt w (deriv w x) x ∧
+        HasDerivAt (deriv w) ((x ^ 2 - a ^ 2) * w x) x := by
+      refine ⟨(hw.differentiable (by norm_num) x).hasDerivAt, ?_⟩
+      have hcd : ContDiff ℝ 1 (deriv w) := hw.deriv'
+      have h := (hcd.differentiable one_ne_zero x).hasDerivAt
+      rw [← hode x, show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
+      exact h
+    have hr (x : ℝ) : HasDerivAt (fun t => w (-t)) (-deriv w (-x)) x ∧
+        HasDerivAt (fun t => -deriv w (-t)) ((x ^ 2 - a ^ 2) * w (-x)) x := by
+      refine ⟨?_, ?_⟩
+      · simpa [Function.comp_def] using (hj (-x)).1.comp x (hasDerivAt_neg' (x := x))
+      · simpa [Function.comp_def] using
+          (((hj (-x)).2.comp x (hasDerivAt_neg' (x := x))).const_mul (-1 : ℝ))
+    have h₁ := weber_wronskian_zero_of_decay ha.le hj (boundMode_jet a) htop
+      (boundMode_tendsto_atTop a)
+    have h₂ := weber_wronskian_zero_of_decay ha.le hr (boundMode_jet a)
+      (hbot.comp tendsto_neg_atTop_atBot) (boundMode_tendsto_atTop a)
+    simp only [neg_zero] at h₂
+    have hp : w 0 * boundModeDeriv a 0 = 0 := by linear_combination (h₁ + h₂) / 2
+    have hq : deriv w 0 * boundMode a 0 = 0 := by linear_combination (h₂ - h₁) / 2
+    have hg : boundMode a 0 * boundModeDeriv a 0 = 0 := by
+      by_cases hw₀ : w 0 = 0
+      · have hw₁ : deriv w 0 ≠ 0 := fun h => hwne (weber_eq_zero_of_initial hj hw₀ h).1
+        exact mul_eq_zero_of_left ((mul_eq_zero.mp hq).resolve_left hw₁) _
+      · exact mul_eq_zero_of_right _ ((mul_eq_zero.mp hp).resolve_left hw₀)
+    obtain ⟨n, hn⟩ := (Complex.Gamma_eq_zero_iff _).1 (boundMode_initial_product_eq_zero hg)
+    refine ⟨n, ?_⟩
+    have he := congrArg Complex.re hn
+    norm_num [Complex.add_re, Complex.div_re, ← Complex.ofReal_pow] at he
+    linarith
+  · rintro ⟨n, hn⟩
+    have hparam : (↑(-(a ^ 2) / 2 : ℝ) : ℂ) = -(n : ℂ) - 1 / 2 := by
+      rw [hn]
+      push_cast
+      ring
+    have hparity (x : ℝ) : boundMode a (-x) = (-1 : ℝ) ^ n * boundMode a x := by
+      unfold boundMode
+      rw [mul_neg, ofReal_neg, hparam, parabolicCylinderU_neg_nat_sub_half_neg]
+      have hcast : (↑((-1 : ℝ) ^ n) : ℂ) = (-1 : ℂ) ^ n := by push_cast; rfl
+      rw [← hcast, Complex.re_ofReal_mul]
+    have hnz : boundMode a ≠ 0 := by
+      intro hzero
+      have h₀ : (parabolicCylinderU (↑(-(a ^ 2) / 2 : ℝ)) 0).re = 0 := by
+        simpa [boundMode] using congrFun hzero 0
+      have h₁ := (boundMode_jet a 0).1.deriv
+      rw [hzero, show deriv (0 : ℝ → ℝ) 0 = 0 from deriv_const _ _] at h₁
+      apply CylinderRealZeros.zero_simple (-(a ^ 2) / 2) 0 h₀
+      apply mul_left_cancel₀ (Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2))
+      simpa only [boundModeDeriv, mul_zero, ofReal_zero, mul_zero] using h₁.symm
+    refine ⟨boundMode a, boundMode_contDiff a, hnz, fun x => ?_, boundMode_tendsto_atTop a, ?_⟩
+    · have hD : deriv (boundMode a) = boundModeDeriv a :=
+        funext fun t => (boundMode_jet a t).1.deriv
+      rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, hD]
+      exact (boundMode_jet a x).2.deriv
+    · have h := ((boundMode_tendsto_atTop a).comp tendsto_neg_atBot_atTop).const_mul ((-1 : ℝ) ^ n)
+      refine (by simpa only [mul_zero, Function.comp_apply] using h : Tendsto
+        (fun x => (-1 : ℝ) ^ n * boundMode a (-x)) atBot (𝓝 0)).congr fun x => ?_
+      exact (hparity (-x)).symm.trans (by rw [neg_neg])
 
 end DLMF.Confluent.WeberScattering

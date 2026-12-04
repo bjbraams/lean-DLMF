@@ -35,6 +35,7 @@ public import DLMFMathlib.Analysis.Fourier.PeriodicMean
 public import DLMFMathlib.Analysis.Fourier.PoissonBoundedVariation
 public import DLMFMathlib.Analysis.Fourier.PoissonKernel
 public import DLMFMathlib.Analysis.Fourier.PoissonSummation
+public import DLMFMathlib.Analysis.Fourier.PositiveDefiniteGaussian
 public import DLMFMathlib.Analysis.Fourier.RadianInversion
 public import DLMFMathlib.Analysis.Fourier.ShiftedPoisson
 public import DLMFMathlib.Analysis.Fourier.Sign
@@ -88,6 +89,8 @@ Umbrella module of `DLMFMathlib/Analysis/Fourier/`.
   integral of a function of bounded variation.
 * `DLMFMathlib.Analysis.Fourier.PoissonKernel`: the Poisson kernel of the half-plane and its
   jump limit `(g₊ + g₋)/2`.
+* `DLMFMathlib.Analysis.Fourier.PositiveDefiniteGaussian`:
+  Fourier transforms of real positive-definite quadratic Gaussians.
 * `DLMFMathlib.Analysis.Fourier.GaussianSeries`: absolute convergence of complex Gaussian sums.
 * `DLMFMathlib.Analysis.Fourier.L1Inversion`: almost-everywhere inversion and `L¹` Parseval.
 * `DLMFMathlib.Analysis.Fourier.L2Compatibility`: agreement of integral and unitary `L²` transforms.

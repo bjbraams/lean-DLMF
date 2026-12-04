@@ -8,6 +8,10 @@ module
 import DLMF.Hypergeometric.ArgumentContinuation
 public import DLMF.Hypergeometric.KummerPermutations
 import DLMF.Hypergeometric.Basic.CutPlane
+import DLMF.Hypergeometric.Solutions.LogarithmicOperator
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # The literal six-seed Kummer generator
@@ -38,7 +42,8 @@ finite expressions. The infinity seeds use `(-z)^(-a)`, normalized on negative r
 
 public noncomputable section
 
-open Complex Set
+open Complex Filter Set
+open scoped Topology
 
 namespace DLMF.Hypergeometric.KummerSeedForms
 
@@ -147,6 +152,218 @@ theorem expression_eq_first (a b c : ℂ) (i : Fin 6) (j : Fin 4) {z : ℂ}
 vanishing at exceptional parameters. Rao–Lakshminarayanan table 3.1. -/
 theorem card_indices : Fintype.card (Fin 6 × Fin 4) = 24 := by decide
 
+private def seedPermutation : Fin 6 → Equiv.Perm (Fin 3) :=
+  ![Equiv.refl _, Equiv.refl _, Equiv.swap 0 1, Equiv.swap 0 1, Equiv.swap 0 2, Equiv.swap 0 2]
+
+private def seedExponent : Fin 6 → Bool := ![false, true, false, true, false, true]
+
+private theorem coordinate_seedPermutation (i : Fin 6) (z : ℂ) :
+    KummerPermutations.coordinate (seedPermutation i) z = argument i z := by
+  fin_cases i <;>
+    simp [seedPermutation, KummerPermutations.coordinate, argument, Equiv.swap_apply_def]
+
+private theorem parameters_seedPermutation (a b c : ℂ) (i : Fin 6) :
+    let p := parameters a b c i
+    let P := KummerPermutations.parameters a b c (seedPermutation i) (seedExponent i) false
+    p.2.2 = P.2.2 ∧ ((p.1 = P.1 ∧ p.2.1 = P.2.1) ∨ (p.1 = P.2.1 ∧ p.2.1 = P.1)) := by
+  fin_cases i <;> simp [parameters, KummerPermutations.parameters, KummerPermutations.exponents,
+    seedPermutation, seedExponent, Equiv.swap_apply_def, KummerPermutations.selectedExponent]
+  all_goals ring_nf
+  all_goals simp
+
+private def halfPlane (upper : Bool) : Set ℂ :=
+  {z | if upper then 0 < z.im else z.im < 0}
+
+private theorem im_ne_zero_of_mem_halfPlane {upper : Bool} {z : ℂ} (hz : z ∈ halfPlane upper) :
+    z.im ≠ 0 := by
+  cases upper
+  · exact (show z.im < 0 from hz).ne
+  · exact (show 0 < z.im from hz).ne'
+
+private theorem isOpen_halfPlane (upper : Bool) : IsOpen (halfPlane upper) := by
+  cases upper
+  · exact isOpen_lt Complex.continuous_im continuous_const
+  · exact isOpen_lt continuous_const Complex.continuous_im
+
+private def infinityPhase (upper : Bool) (a : ℂ) : ℂ :=
+  cexp ((if upper then 1 else -1) * (Real.pi : ℂ) * I * a)
+
+private theorem neg_cpow_eq_phase_mul {upper : Bool} {z : ℂ} (hz : z ∈ halfPlane upper) (a : ℂ) :
+    (-z) ^ (-a) = infinityPhase upper a * (1 / z) ^ a := by
+  have him := im_ne_zero_of_mem_halfPlane hz
+  have hslit : z ∈ slitPlane := Or.inr him
+  have hzero := slitPlane_ne_zero hslit
+  have hlog : log (-z) = log z - (if upper then (1 : ℂ) else -1) * (Real.pi : ℂ) * I := by
+    cases upper
+    · have h : z.im < 0 := hz
+      apply Complex.ext <;> simp [log_re, log_im, arg_neg_eq_arg_add_pi_of_im_neg h]
+    · have h : 0 < z.im := hz
+      apply Complex.ext <;> simp [log_re, log_im, arg_neg_eq_arg_sub_pi_of_im_pos h]
+  rw [cpow_def_of_ne_zero (neg_ne_zero.mpr hzero), one_div,
+    cpow_def_of_ne_zero (inv_ne_zero hzero), log_inv _ (slitPlane_arg_ne_pi hslit), hlog,
+    infinityPhase, ← exp_add]
+  congr 1
+  ring
+
+private def seedPhase (a b c : ℂ) (i : Fin 6) (upper : Bool) : ℂ :=
+  if 4 ≤ i.val then infinityPhase upper (parameters a b c i).1 else 1
+
+private theorem seedPhase_ne_zero (a b c : ℂ) (i : Fin 6) (upper : Bool) :
+    seedPhase a b c i upper ≠ 0 := by
+  unfold seedPhase
+  split_ifs
+  · exact exp_ne_zero _
+  · exact one_ne_zero
+
+private theorem prefactor_eq_seedPhase_mul (a b c : ℂ) (i : Fin 6) {upper : Bool} {z : ℂ}
+    (hz : z ∈ halfPlane upper) :
+    prefactor a b c z i = seedPhase a b c i upper *
+      KummerPermutations.gauge a b c (seedPermutation i) (seedExponent i) false z := by
+  fin_cases i <;> simp [prefactor, seedPhase, parameters, KummerPermutations.gauge, seedPermutation,
+    seedExponent, KummerPermutations.exponents, KummerPermutations.coordinate, Equiv.swap_apply_def,
+    KummerPermutations.selectedExponent, neg_cpow_eq_phase_mul hz]
+
+private theorem argument_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) (i : Fin 6) :
+    (argument i z).im ≠ 0 := by
+  have h : z ≠ 0 := slitPlane_ne_zero (Or.inr hz)
+  unfold argument
+  split_ifs
+  · exact hz
+  · simpa only [sub_im, one_im, zero_sub, neg_ne_zero] using hz
+  · rw [one_div, inv_im]
+    exact div_ne_zero (neg_ne_zero.mpr hz) (by simpa only [Ne, normSq_eq_zero] using h)
+
+private theorem mem_domain_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) (i : Fin 6) :
+    z ∈ domain i := by
+  refine ⟨slitPlane_ne_zero (Or.inr hz), ?_, Or.inr ?_, fun _ => Or.inr hz,
+    fun _ => Or.inr ?_, fun _ => Or.inr ?_⟩
+  · exact fun he => hz (he ▸ one_im)
+  · simpa only [sub_im, one_im, zero_sub, neg_ne_zero] using argument_im_ne_zero hz i
+  · simpa only [sub_im, one_im, zero_sub, neg_ne_zero] using hz
+  · simpa only [neg_im, neg_ne_zero] using hz
+
+private theorem analyticAt_argument (i : Fin 6) {z : ℂ} (hz : z ≠ 0) :
+    AnalyticAt ℂ (argument i) z := by
+  unfold argument
+  by_cases h : i.val < 2
+  · simp only [ite_eq_left h]
+    exact analyticAt_id
+  · by_cases h' : i.val < 4
+    · simp only [ite_eq_right h, ite_eq_left h']
+      exact analyticAt_const.sub analyticAt_id
+    · simp only [ite_eq_right h, ite_eq_right h']
+      exact analyticAt_const.div analyticAt_id hz
+
+private theorem isOpen_domain (i : Fin 6) : IsOpen (domain i) := by
+  apply isOpen_iff_mem_nhds.mpr
+  intro z hz
+  have harg := (analyticAt_argument i hz.1).continuousAt.tendsto.eventually
+    (isOpen_cutPlane.mem_nhds hz.2.2.1)
+  have h₀ : ∀ᶠ u in 𝓝 z, i = 1 → u ∈ slitPlane := by
+    by_cases h : i = 1
+    · have h' : ∀ᶠ u in 𝓝 z, u ∈ slitPlane := isOpen_slitPlane.mem_nhds (hz.2.2.2.1 h)
+      exact h'.mono fun _ hw _ => hw
+    · simp [h]
+  have h₁ : ∀ᶠ u in 𝓝 z, i = 3 → 1 - u ∈ slitPlane := by
+    by_cases h : i = 3
+    · have h' : ∀ᶠ u in 𝓝 z, 1 - u ∈ slitPlane :=
+        (isOpen_slitPlane.preimage (continuous_const.sub continuous_id)).mem_nhds
+          (hz.2.2.2.2.1 h)
+      exact h'.mono fun _ hw _ => hw
+    · simp [h]
+  have hinf : ∀ᶠ u in 𝓝 z, 4 ≤ i.val → -u ∈ slitPlane := by
+    by_cases h : 4 ≤ i.val
+    · have h' : ∀ᶠ u in 𝓝 z, -u ∈ slitPlane :=
+        (isOpen_slitPlane.preimage continuous_neg).mem_nhds (hz.2.2.2.2.2 h)
+      exact h'.mono fun _ hw _ => hw
+    · simp [h]
+  filter_upwards [eventually_ne_nhds hz.1, eventually_ne_nhds hz.2.1, harg, h₀, h₁, hinf]
+    with u hu₀ hu₁ hu hc₀ hc₁ hcInf
+  exact ⟨hu₀, hu₁, hu, hc₀, hc₁, hcInf⟩
+
+private theorem analyticAt_prefactor (a b c : ℂ) (i : Fin 6) {z : ℂ} (hz : z ∈ domain i) :
+    AnalyticAt ℂ (fun u => prefactor a b c u i) z := by
+  fin_cases i
+  · exact analyticAt_const
+  · exact analyticAt_id.cpow analyticAt_const (hz.2.2.2.1 rfl)
+  · exact analyticAt_const
+  · exact (analyticAt_const.sub analyticAt_id).cpow analyticAt_const (hz.2.2.2.2.1 rfl)
+  · exact analyticAt_id.neg.cpow analyticAt_const (hz.2.2.2.2.2 (by decide))
+  · exact analyticAt_id.neg.cpow analyticAt_const (hz.2.2.2.2.2 (by decide))
+
+
+private theorem expression_eq_seed_representation (a b c : ℂ) (i : Fin 6) (j : Fin 4)
+    {upper : Bool} {z : ℂ} (hz : z ∈ halfPlane upper) :
+    expression a b c i j z =
+      (Gamma (parameters a b c i).2.2 * seedPhase a b c i upper) *
+        KummerPermutations.solution a b c (seedPermutation i) (seedExponent i) false z := by
+  have hd := mem_domain_of_im_ne_zero (im_ne_zero_of_mem_halfPlane hz) i
+  rw [expression_eq_first a b c i j hd]
+  let p := parameters a b c i
+  let P := KummerPermutations.parameters a b c (seedPermutation i) (seedExponent i) false
+  let w := argument i z
+  have hc : w ∈ cutPlane := hd.2.2.1
+  obtain ⟨hC, hAB⟩ := parameters_seedPermutation a b c i
+  have hC' : p.2.2 = P.2.2 := hC
+  have hPQ : regularizedGaussHypergeometric p.1 p.2.1 p.2.2 w =
+      regularizedGaussHypergeometric P.1 P.2.1 P.2.2 w := by
+    change (p.1 = P.1 ∧ p.2.1 = P.2.1) ∨ (p.1 = P.2.1 ∧ p.2.1 = P.1) at hAB
+    rcases hAB with ⟨hA, hB⟩ | ⟨hA, hB⟩
+    · rw [hC', hA, hB]
+    · rw [hC', hA, hB]
+      exact regularizedGaussHypergeometric_symm _ _ _ hc
+  change prefactor a b c z i * Gamma p.2.2 * regularizedGaussHypergeometric p.1 p.2.1 p.2.2 w =
+    (Gamma p.2.2 * seedPhase a b c i upper) *
+      (KummerPermutations.gauge a b c (seedPermutation i) (seedExponent i) false z *
+        regularizedGaussHypergeometric P.1 P.2.1 P.2.2
+          (KummerPermutations.coordinate (seedPermutation i) z))
+  rw [prefactor_eq_seedPhase_mul a b c i hz, hPQ, coordinate_seedPermutation]
+  dsimp only [w]
+  ring
+
+private theorem analyticOnNhd_expression (a b c : ℂ) (i : Fin 6) (j : Fin 4) :
+    AnalyticOnNhd ℂ (expression a b c i j) (domain i) := by
+  intro z hz
+  let p := parameters a b c i
+  have hF : AnalyticAt ℂ (expression a b c i 0) z := by
+    change AnalyticAt ℂ (fun u => prefactor a b c u i * Gamma p.2.2 *
+      regularizedGaussHypergeometric p.1 p.2.1 p.2.2 (argument i u)) z
+    exact ((analyticAt_prefactor a b c i hz).mul analyticAt_const).mul
+      ((analyticOnNhd_regularizedGaussHypergeometric p.1 p.2.1 p.2.2 _ hz.2.2.1).comp
+        (analyticAt_argument i hz.1))
+  refine hF.congr ?_
+  filter_upwards [(isOpen_domain i).mem_nhds hz] with u hu
+  exact (expression_eq_first a b c i j hu).symm
+
+private theorem gaussOperator_expression_of_im_ne_zero (a b c : ℂ) (i : Fin 6) (j : Fin 4)
+    {z : ℂ} (hz : z.im ≠ 0) :
+    gaussOperator a b c (expression a b c i j) z = 0 := by
+  obtain ⟨upper, hu⟩ : ∃ upper : Bool, z ∈ halfPlane upper := by
+    rcases lt_or_gt_of_ne hz with hm | hp
+    · exact ⟨false, hm⟩
+    · exact ⟨true, hp⟩
+  let F := KummerPermutations.solution a b c (seedPermutation i) (seedExponent i) false
+  let d := Gamma (parameters a b c i).2.2 * seedPhase a b c i upper
+  have he : expression a b c i j =ᶠ[𝓝 z] fun u => d * F u := by
+    filter_upwards [(isOpen_halfPlane upper).mem_nhds hu] with u h
+    exact expression_eq_seed_representation a b c i j h
+  have hd := mem_domain_of_im_ne_zero hz i
+  have harg := argument_im_ne_zero hz i
+  have harg₀ : KummerPermutations.coordinate (seedPermutation i) z ∈ slitPlane := by
+    rw [coordinate_seedPermutation]
+    exact Or.inr harg
+  have harg₁ : 1 - KummerPermutations.coordinate (seedPermutation i) z ∈ slitPlane := by
+    rw [coordinate_seedPermutation]
+    exact hd.2.2.1
+  have h := KummerPermutations.gaussOperator_solution a b c (seedPermutation i)
+    (seedExponent i) false hd.1 hd.2.1 harg₀ harg₁
+  rw [gaussOperator_congr he]
+  suffices hh : gaussOperator a b c (fun u => d * F u) z = d * gaussOperator a b c F z by
+    rw [hh, show gaussOperator a b c F z = 0 from h, mul_zero]
+  unfold gaussOperator
+  rw [iteratedDeriv_const_mul_field d F, deriv_const_mul_field]
+  ring
+
 /-- Every literal seed form is an analytic solution of the original complex Gauss
 ODE on its actual branch domain, including the negative-axis infinity germs.
 Ordinary lower parameters are regular; independently terminating exceptional cases
@@ -156,7 +373,36 @@ theorem analyticOnNhd_and_gaussOperator_expression (a b c : ℂ) (i : Fin 6) (j 
     (hC : ∀ n : ℕ, (parameters a b c i).2.2 ≠ -(n : ℂ)) :
     AnalyticOnNhd ℂ (expression a b c i j) (domain i) ∧
       ∀ z ∈ domain i, gaussOperator a b c (expression a b c i j) z = 0 := by
-  sorry
+  refine ⟨analyticOnNhd_expression a b c i j, ?_⟩
+  intro z hz
+  by_cases h : z.im = 0
+  swap
+  · exact gaussOperator_expression_of_im_ne_zero a b c i j h
+  let F := expression a b c i j
+  have ha := analyticOnNhd_expression a b c i j z hz
+  have hd : AnalyticAt ℂ (deriv F) z := ha.deriv
+  have hdd : AnalyticAt ℂ (iteratedDeriv 2 F) z := by
+    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one]
+    exact ha.deriv.deriv
+  have hG : AnalyticAt ℂ (gaussOperator a b c F) z := by
+    unfold gaussOperator
+    fun_prop
+  let μ (t : ℝ) : ℂ := z + (t : ℂ) * I
+  have hμ : Tendsto μ (𝓝[>] 0) (𝓝 z) := by
+    have hc : Continuous μ := continuous_const.add (continuous_ofReal.mul continuous_const)
+    have ht : Tendsto μ (𝓝 0) (𝓝 (μ 0)) := hc.continuousAt.tendsto
+    have he : μ 0 = z := by simp [μ]
+    rw [he] at ht
+    exact ht.mono_left nhdsWithin_le_nhds
+  change gaussOperator a b c F z = 0
+  refine tendsto_nhds_unique (hG.continuousAt.tendsto.comp hμ) ?_
+  refine (tendsto_const_nhds :
+    Tendsto (fun _ : ℝ => (0 : ℂ)) (𝓝[>] 0) (𝓝 0)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have ht' : 0 < t := ht
+  have him : (μ t).im ≠ 0 := by
+    simpa [μ, mul_im, h] using ht'.ne'
+  exact (gaussOperator_expression_of_im_ne_zero a b c i j him).symm
 
 /-- On either half-plane the literal source normalization agrees with one expression of
 the permutation algorithm up to a nonzero constant phase and Gamma normalization.
@@ -167,6 +413,9 @@ theorem expression_eq_const_mul_permutation_solution (a b c : ℂ) (i : Fin 6) (
     ∃ σ : Equiv.Perm (Fin 3), ∃ first second : Bool, ∃ d : ℂ, d ≠ 0 ∧
       ∀ z : ℂ, (if upper then 0 < z.im else z.im < 0) →
         expression a b c i j z = d * KummerPermutations.solution a b c σ first second z := by
-  sorry
+  refine ⟨seedPermutation i, seedExponent i, false,
+    Gamma (parameters a b c i).2.2 * seedPhase a b c i upper,
+    mul_ne_zero (Gamma_ne_zero hC) (seedPhase_ne_zero a b c i upper), ?_⟩
+  exact fun z hz => expression_eq_seed_representation a b c i j hz
 
 end DLMF.Hypergeometric.KummerSeedForms

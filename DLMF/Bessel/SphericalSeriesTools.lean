@@ -40,7 +40,6 @@ telescopes to `g₀`, which is the derivative of the left-hand side.
 * `mul_sphericalJ_zero`, `sphericalJ_zero_sub`: `z j₀(z) = sin z` and
   `j₀(z) - z j₁(z) = cos z`; `mul_sphericalI_zero`, `sphericalI_zero_add`
   give the hyperbolic analogues.
-* `sphericalJ_neg`: the parity `j_n(-z) = (-1)ⁿ j_n(z)`.
 -/
 
 public noncomputable section
@@ -655,12 +654,6 @@ theorem hasSum_of_euler {f f' g : ℕ → ℂ → ℂ} {F : ℂ → ℂ} (a : �
   have : ∑' n, f n z = F z := by linear_combination hz'
   rw [← this]
   exact hs.hasSum
-
-/-- Parity `j_n(-z) = (-1)ⁿ j_n(z)`. -/
-theorem sphericalJ_neg (n : ℕ) (z : ℂ) :
-    sphericalJ n (-z) = (-1) ^ n * sphericalJ n z := by
-  simp only [sphericalJ, neg_pow z, even_two.neg_pow, one_pow, one_mul]
-  ring
 
 /-- The bounding sequence of `norm_sphericalJ_le` gains a factor
 `R²/(4(n+3/2)(n+5/2))` when the order rises by two. -/

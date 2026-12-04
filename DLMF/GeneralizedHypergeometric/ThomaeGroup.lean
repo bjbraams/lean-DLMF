@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.TransformationGroups
+import Mathlib.GroupTheory.Perm.Closure
+import Mathlib.GroupTheory.Perm.Cycle.Concrete
 
 /-!
 # The actual linear group of Thomae parameter transformations
@@ -85,15 +87,138 @@ def linearGroup : Subgroup (Equiv.Perm (Fin 5 → ℂ)) :=
 /-- The generating description of the Thomae linear group. -/
 theorem linearGroup_def : linearGroup = Subgroup.closure (Set.range linearGenerator) := rfl
 
+private def parameterCoordinateEquiv : (Fin 5 → ℂ) ≃ (Fin 5 → ℂ) where
+  toFun := parameters
+  invFun v :=
+    let u := v 0 + v 1 + v 2
+    let s := (2 * u - 1 - v 3 - v 4) / 3
+    let t := u - 3 / 2 - 2 * s
+    ![v 0 - 1 / 2 - s, v 1 - 1 / 2 - s, v 2 - 1 / 2 - s, v 3 - 1 - t, v 4 - 1 - t]
+  left_inv x := by ext i; fin_cases i <;> norm_num [parameters, Fin.sum_univ_succ] <;> ring
+  right_inv x := by ext i; fin_cases i <;> norm_num [parameters, Fin.sum_univ_succ] <;> ring
+
+private def thomaeConjugatePerm (σ : Equiv.Perm (Fin 5)) : Equiv.Perm (Fin 5 → ℂ) :=
+  parameterCoordinateEquiv.symm.trans
+    ((Equiv.arrowCongr σ (Equiv.refl ℂ)).trans parameterCoordinateEquiv)
+
+private theorem thomaeConjugatePerm_apply (σ : Equiv.Perm (Fin 5)) (x : Fin 5 → ℂ) :
+    thomaeConjugatePerm σ (parameters x) = parameters (x ∘ σ.symm) := by
+  change parameterCoordinateEquiv ((Equiv.arrowCongr σ (Equiv.refl ℂ))
+    (parameterCoordinateEquiv.symm (parameterCoordinateEquiv x))) = _
+  rw [parameterCoordinateEquiv.symm_apply_apply]
+  rfl
+
+private theorem thomaeConjugatePerm_mul (σ τ : Equiv.Perm (Fin 5)) :
+    thomaeConjugatePerm (σ * τ) = thomaeConjugatePerm σ * thomaeConjugatePerm τ := by
+  apply Equiv.ext
+  intro v
+  obtain ⟨x, rfl⟩ := parameterCoordinateEquiv.surjective v
+  rw [show parameterCoordinateEquiv x = parameters x from rfl, Equiv.Perm.mul_apply,
+    thomaeConjugatePerm_apply, thomaeConjugatePerm_apply, thomaeConjugatePerm_apply]
+  rfl
+
+private def thomaeConjugate : Equiv.Perm (Fin 5) →* Equiv.Perm (Fin 5 → ℂ) where
+  toFun := thomaeConjugatePerm
+  map_one' := by
+    apply Equiv.ext
+    intro v
+    obtain ⟨x, rfl⟩ := parameterCoordinateEquiv.surjective v
+    exact thomaeConjugatePerm_apply 1 x
+  map_mul' := thomaeConjugatePerm_mul
+
+private theorem thomaeConjugate_injective : Function.Injective thomaeConjugate := by
+  intro σ τ h
+  let x (i : Fin 5) := (i.val : ℂ)
+  have he : thomaeConjugatePerm σ (parameters x) = thomaeConjugatePerm τ (parameters x) :=
+    congrArg (fun e : Equiv.Perm (Fin 5 → ℂ) => e (parameters x)) h
+  rw [thomaeConjugatePerm_apply, thomaeConjugatePerm_apply] at he
+  have hx : x ∘ σ.symm = x ∘ τ.symm := parameterCoordinateEquiv.injective he
+  suffices hh : σ.symm = τ.symm by
+    simpa only [Equiv.symm_symm] using congrArg Equiv.symm hh
+  apply Equiv.ext
+  intro i
+  have H : ((σ.symm i).val : ℂ) = (τ.symm i).val := congrFun hx i
+  exact Fin.ext (by exact_mod_cast H)
+
+private def thomaeCycle : Equiv.Perm (Fin 5) := ([0, 2, 4, 1, 3] : List (Fin 5)).formPerm
+
+
+private def thomaeCoordinateGenerator : Fin 4 → Equiv.Perm (Fin 5) :=
+  ![Equiv.swap 0 1, Equiv.swap 1 2, Equiv.swap 3 4, thomaeCycle]
+
+private theorem thomaeCoordinateGenerator_conjugate (i : Fin 4) :
+    thomaeConjugate (thomaeCoordinateGenerator i) = linearGenerator i := by
+  apply Equiv.ext
+  intro v
+  obtain ⟨x, rfl⟩ := parameterCoordinateEquiv.surjective v
+  change thomaeConjugatePerm (thomaeCoordinateGenerator i) (parameters x) =
+    linearGenerator i (parameters x)
+  rw [thomaeConjugatePerm_apply]
+  fin_cases i
+  · funext j
+    fin_cases j <;> norm_num [thomaeCoordinateGenerator, linearGenerator, parameters,
+      Equiv.arrowCongr, Equiv.swap_apply_def, Fin.sum_univ_succ] <;> ring
+  · funext j
+    fin_cases j <;> norm_num [thomaeCoordinateGenerator, linearGenerator, parameters,
+      Equiv.arrowCongr, Equiv.swap_apply_def, Fin.sum_univ_succ] <;> ring
+  · funext j
+    fin_cases j <;> norm_num [thomaeCoordinateGenerator, linearGenerator, parameters,
+      Equiv.arrowCongr, Equiv.swap_apply_def, Fin.sum_univ_succ] <;> ring
+  · change parameters (x ∘ thomaeCycle.symm) = thomaeEquiv (parameters x)
+    rw [thomaeEquiv_parameters]
+    congr 1
+    funext j
+    fin_cases j <;> rfl
+
+private theorem thomaeConjugate_mem_linearGroup (σ : Equiv.Perm (Fin 5)) :
+    thomaeConjugate σ ∈ linearGroup := by
+  let H := linearGroup.comap thomaeConjugate
+  have hc : thomaeCycle.IsCycle := List.isCycle_formPerm (by decide) (by decide)
+  have hs : thomaeCycle.support = Finset.univ := by decide
+  have hswap : (Equiv.swap (0 : Fin 5) 1).IsSwap := ⟨0, 1, by decide, rfl⟩
+  have htop := Equiv.Perm.closure_prime_cycle_swap (by decide : (Fintype.card (Fin 5)).Prime)
+    hc hs hswap
+  have hgen : ∀ i : Fin 4, thomaeCoordinateGenerator i ∈ H := by
+    intro i
+    change thomaeConjugate (thomaeCoordinateGenerator i) ∈ linearGroup
+    rw [thomaeCoordinateGenerator_conjugate]
+    exact Subgroup.subset_closure ⟨i, rfl⟩
+  have hLe : Subgroup.closure {thomaeCycle, Equiv.swap (0 : Fin 5) 1} ≤ H := by
+    rw [Subgroup.closure_le]
+    intro g hg
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
+    rcases hg with rfl | rfl
+    · exact hgen 3
+    · exact hgen 0
+  rw [htop] at hLe
+  exact hLe (Subgroup.mem_top σ)
+
 /-- Conjugating the parameter action by the affine coordinate map gives the full
 five-coordinate permutation group, Rao–Lakshminarayanan RL-4.12. -/
 theorem exists_linearGroup_mulEquiv_perm_five :
     ∃ e : linearGroup ≃* Equiv.Perm (Fin 5),
       ∀ g x, g.val (parameters x) = parameters (x ∘ (e g).symm) := by
-  sorry
+  let ψ := thomaeConjugate.codRestrict linearGroup thomaeConjugate_mem_linearGroup
+  have hi : Function.Injective ψ := fun _ _ he =>
+    thomaeConjugate_injective (congrArg Subtype.val he)
+  have hLe : linearGroup ≤ thomaeConjugate.range := by
+    rw [linearGroup_def, Subgroup.closure_le]
+    rintro g ⟨i, rfl⟩
+    exact ⟨thomaeCoordinateGenerator i, thomaeCoordinateGenerator_conjugate i⟩
+  have hs : Function.Surjective ψ := by
+    intro g
+    obtain ⟨σ, hσ⟩ := hLe g.property
+    exact ⟨σ, Subtype.ext hσ⟩
+  let e := (MulEquiv.ofBijective ψ ⟨hi, hs⟩).symm
+  refine ⟨e, fun g x => ?_⟩
+  have he : ψ (e g) = g := e.symm_apply_apply g
+  have he' : g.val = thomaeConjugatePerm (e g) := congrArg Subtype.val he.symm
+  rw [he', thomaeConjugatePerm_apply]
 
 /-- The Thomae group has order 120, Rao–Lakshminarayanan RL-4.12. -/
 theorem card_linearGroup : Nat.card linearGroup = 120 := by
-  sorry
+  obtain ⟨e, -⟩ := exists_linearGroup_mulEquiv_perm_five
+  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+  rfl
 
 end DLMF.Hypergeometric.ThomaeCoordinates

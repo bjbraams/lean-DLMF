@@ -15,6 +15,8 @@ import DLMF.Spheroidal.Existence
 import DLMF.Legendre.IntegerTheory
 import DLMF.Legendre.IntegralTools.Orthogonality
 import DLMF.Legendre.Associated.Wronskians
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Continuation.BoundaryValues
 import DLMF.Spheroidal.Basic.Equation
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
@@ -484,13 +486,6 @@ theorem spheroidalQsC_im_eq_zero {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
     (spheroidalQsC n m x γ2).im = 0 := by
   sorry
 
-/-- **The Legendre limits** (DLMF 30.6.2): `𝑃s^m_n(z, 0) = P^m_n(z)` and
-`𝑄s^m_n(z, 0) = Q^m_n(z)` on `ℂ ∖ (-∞, 1]`. -/
-@[dlmf 30.6.E2]
-theorem spheroidalPsC_gamma_zero {n m : ℕ} (hmn : m ≤ n) {z : ℂ} (hz : z ∈ spheroidalCutPlane) :
-    spheroidalPsC n m z 0 = associatedP n m z ∧ spheroidalQsC n m z 0 = associatedQ n m z := by
-  sorry
-
 /-- Boundary limits of `𝑃s` along a filter on `ε` approaching `0`, given the limit of
 `log(x + εi - 1)`. -/
 private lemma tendsto_spheroidalPsC_of_tendsto_log {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) {x : ℝ}
@@ -588,6 +583,125 @@ theorem tendsto_spheroidalPsC_boundary {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) {
       Complex.exp_neg, Complex.exp_pi_div_two_mul_I, ← mul_pow]
     rw [inv_I]
     ring_nf
+
+/-- The nondivergence form at zero parameter gives a spheroidal solution. -/
+private theorem isSpheroidalSolutionOn_zero_of_legendreEquation {f : ℂ → ℂ} (n m : ℕ)
+    (hf : AnalyticOnNhd ℂ f spheroidalCutPlane)
+    (he : ∀ z ∈ spheroidalCutPlane,
+      (1 - z ^ 2) * iteratedDeriv 2 f z - 2 * z * deriv f z +
+        ((n : ℂ) * (n + 1) - (m : ℂ) ^ 2 / (1 - z ^ 2)) * f z = 0) :
+    IsSpheroidalSolutionOn ((n : ℂ) * (n + 1)) 0 m spheroidalCutPlane f := by
+  refine ⟨fun z hz => (hf z hz).differentiableAt, fun z hz => ?_⟩
+  have hd : HasDerivAt (deriv f) (iteratedDeriv 2 f z) z := by
+    simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using
+      (hf z hz).deriv.differentiableAt.hasDerivAt
+  have hh : HasDerivAt (fun t : ℂ => 1 - t ^ 2) (-(2 * z)) z := by
+    simpa using ((hasDerivAt_id z).pow 2).const_sub 1
+  refine (hh.mul hd).congr_deriv ?_
+  simp only [zero_mul, add_zero]
+  linear_combination he z hz
+
+/-- Two cut-plane solutions with the same upper boundary limits agree on the cut plane. -/
+private theorem eqOn_cutPlane_of_upper_limits {lam γ2 μ : ℂ} {f g : ℂ → ℂ}
+    (hf : IsSpheroidalSolutionOn lam γ2 μ spheroidalCutPlane f)
+    (hg : IsSpheroidalSolutionOn lam γ2 μ spheroidalCutPlane g) {L : ℝ → ℂ}
+    (hb : ∀ x ∈ Ioo (-1 : ℝ) 1, Tendsto (fun ε : ℝ => f (x + ε * I)) (𝓝[>] 0) (𝓝 (L x)))
+    (hc : ∀ x ∈ Ioo (-1 : ℝ) 1, Tendsto (fun ε : ℝ => g (x + ε * I)) (𝓝[>] 0) (𝓝 (L x))) :
+    EqOn f g spheroidalCutPlane := by
+  classical
+  have he (v : ℂ → ℂ) : EqOn v (spheroidalCutPlane.piecewise v 0) spheroidalCutPlane :=
+    fun z hz => (Set.piecewise_eq_of_mem _ _ _ hz).symm
+  have hlim (x : ℝ) (v : ℂ → ℂ) : (fun ε : ℝ => v (x + ε * I)) =ᶠ[𝓝[>] 0]
+      (fun ε : ℝ => spheroidalCutPlane.piecewise v 0 (x + ε * I)) := by
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    exact he v (mem_spheroidalCutPlane_iff'.2 (Or.inl (by simpa using (ne_of_gt hε))))
+  have hzero (v : ℂ → ℂ) (z : ℂ) (hz : z ∉ spheroidalCutPlane) :
+      spheroidalCutPlane.piecewise v 0 z = 0 := by simp [hz]
+  have h := eq_of_isSpheroidalSolutionOn_cutPlane_boundary
+    (hf.congr isOpen_spheroidalCutPlane (he f)) (hg.congr isOpen_spheroidalCutPlane (he g))
+    (hzero f) (hzero g)
+    (fun x hx => (hb x hx).congr' (hlim x f)) (fun x hx => (hc x hx).congr' (hlim x g))
+  intro z hz
+  simpa only [Set.piecewise_eq_of_mem _ _ _ hz] using congrFun h z
+
+/-- The integer-order phase on the upper side of the Legendre cut. -/
+private theorem exp_neg_natCast_pi_mul_I_div_two (m : ℕ) :
+    Complex.exp (-((m : ℂ) * π * I / 2)) = (-I) ^ m := by
+  rw [show -((m : ℂ) * π * I / 2) = m * -(π / 2 * I) by ring, Complex.exp_nat_mul,
+    Complex.exp_neg, Complex.exp_pi_div_two_mul_I, Complex.inv_I]
+
+/-- At zero spheroidal parameter the upper boundary data of the Legendre second kind
+agree with the normalization fixing the complex spheroidal function. -/
+private theorem tendsto_associatedQ_upper_natCast (n m : ℕ) {x : ℝ}
+    (hx : x ∈ Ioo (-1 : ℝ) 1) :
+    Tendsto (fun ε : ℝ => associatedQ n m (x + ε * I)) (𝓝[>] 0)
+      (𝓝 ((-I) ^ m * (ferrersQ n m x - I * π / 2 * ferrersP n m x))) := by
+  have hreg : LegendreQRegular (n : ℂ) m := by
+    intro k hk
+    have := congrArg Complex.re hk
+    simp only [add_re, natCast_re, neg_re, one_re] at this
+    linarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) m,
+      Nat.cast_nonneg (α := ℝ) k]
+  have hGamma : Complex.Gamma ((n : ℂ) + m + 1) ≠ 0 := by
+    rw [← Nat.cast_add, Complex.Gamma_nat_eq_factorial]
+    exact_mod_cast Nat.factorial_ne_zero (n + m)
+  have h := (olverQ_boundary_value (n : ℂ) m hreg 1 (Or.inl rfl) hx).const_mul
+    (Complex.exp ((m : ℂ) * π * I) * Complex.Gamma ((n : ℂ) + m + 1))
+  have hphase : Complex.exp ((m : ℂ) * π * I) * Complex.exp ((m : ℂ) * π * I / 2) =
+      (-I) ^ m := by
+    rw [← Complex.exp_add, show (m : ℂ) * π * I + m * π * I / 2 =
+      -(m * π * I / 2) + (2 * m : ℕ) * (π * I) by push_cast; ring]
+    rw [Complex.exp_add, exp_neg_natCast_pi_mul_I_div_two, Complex.exp_nat_mul,
+      Complex.exp_pi_mul_I]
+    simp [pow_mul]
+  have heq : Complex.exp ((m : ℂ) * π * I) * Complex.Gamma ((n : ℂ) + m + 1) *
+      (Complex.exp ((m : ℂ) * π * I / 2) / Complex.Gamma ((n : ℂ) + m + 1) *
+        (ferrersQ n m x - π * I / 2 * ferrersP n m x)) =
+      (-I) ^ m * (ferrersQ n m x - I * π / 2 * ferrersP n m x) := by
+    rw [show (π : ℂ) * I / 2 = I * π / 2 by ring]
+    rw [← hphase]
+    field_simp [hGamma]
+  simpa only [associatedQ, ofReal_one, one_mul, mul_comm I, heq] using h
+
+/-- **The Legendre limits** (DLMF 30.6.2): `𝑃s^m_n(z, 0) = P^m_n(z)` and
+`𝑄s^m_n(z, 0) = Q^m_n(z)` on `ℂ ∖ (-∞, 1]`. -/
+@[dlmf 30.6.E2]
+theorem spheroidalPsC_gamma_zero {n m : ℕ} (hmn : m ≤ n) {z : ℂ} (hz : z ∈ spheroidalCutPlane) :
+    spheroidalPsC n m z 0 = associatedP n m z ∧ spheroidalQsC n m z 0 = associatedQ n m z := by
+  have he := spheroidalEigenvalue_gamma_zero hmn
+  have hP := isSpheroidalSolutionOn_spheroidalPsC hmn 0
+  have hQ := (spheroidalQsC_spec' hmn 0).ode
+  rw [he] at hP hQ
+  push_cast at hP hQ
+  constructor
+  · have hb (x : ℝ) (hx : x ∈ Ioo (-1 : ℝ) 1) := (tendsto_spheroidalPsC_boundary hmn 0 hx).1
+    have hPb (x : ℝ) (hx : x ∈ Ioo (-1 : ℝ) 1) :
+        Tendsto (fun ε : ℝ => associatedP n m (x + ε * I)) (𝓝[>] 0)
+          (𝓝 ((-I) ^ m * (spheroidalPs n m x 0 : ℂ))) := by
+      have h := associatedP_boundary_upper (n : ℂ) m hx
+      rw [spheroidalPs_gamma_zero hmn hx]
+      simpa only [one_mul, mul_comm I, show -(1 : ℂ) * m * π * I / 2 =
+        -((m : ℂ) * π * I / 2) by ring, exp_neg_natCast_pi_mul_I_div_two] using h
+    exact eqOn_cutPlane_of_upper_limits hP
+      (isSpheroidalSolutionOn_zero_of_legendreEquation n m (associatedP_analytic n m)
+        (fun _ hw => associatedP_ode n m hw)) hb hPb hz
+  · have hQa : AnalyticOnNhd ℂ (associatedQ n m) spheroidalCutPlane := by
+      intro w hw
+      exact analyticAt_const.mul (olverQ_analytic n m w hw)
+    have hQode (w : ℂ) (hw : w ∈ spheroidalCutPlane) :
+        (1 - w ^ 2) * iteratedDeriv 2 (associatedQ n m) w - 2 * w * deriv (associatedQ n m) w +
+          ((n : ℂ) * (n + 1) - (m : ℂ) ^ 2 / (1 - w ^ 2)) * associatedQ n m w = 0 := by
+      have hform : associatedQ n m = fun y =>
+          Complex.exp ((m : ℂ) * π * I) * Complex.Gamma ((n : ℂ) + m + 1) * olverQ n m y :=
+        funext (associatedQ_def n m)
+      rw [hform, iteratedDeriv_const_mul_field, deriv_const_mul_field]
+      linear_combination (Complex.exp ((m : ℂ) * π * I) *
+        Complex.Gamma ((n : ℂ) + m + 1)) * olverQ_ode n m hw
+    have hQb (x : ℝ) (hx : x ∈ Ioo (-1 : ℝ) 1) := (spheroidalQsC_spec' hmn 0).boundary x hx
+    refine eqOn_cutPlane_of_upper_limits hQ
+      (isSpheroidalSolutionOn_zero_of_legendreEquation n m hQa hQode) hQb (fun x hx => ?_) hz
+    rw [spheroidalQs_gamma_zero hmn hx, spheroidalPs_gamma_zero hmn hx]
+    exact tendsto_associatedQ_upper_natCast n m hx
 
 /-- **Boundary values of `𝑄s` from above** (DLMF 30.6.5, upper signs):
 `𝑄s^m_n(x + i0, γ²) = (-i)^m (𝖰s^m_n(x, γ²) - (iπ/2) 𝖯s^m_n(x, γ²))`. Proved from the

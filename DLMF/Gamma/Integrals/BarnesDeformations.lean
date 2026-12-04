@@ -7,6 +7,7 @@ module
 
 public import DLMFMathlib.Analysis.Complex.BarnesContour
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Gamma.Integrals.BarnesSecondContour
 
 /-!
 # Barnes summations on deformed separating contours
@@ -35,7 +36,7 @@ theorem barnes_second_lemma_contour (a b c d e : ℂ)
       Gamma (a + d) * Gamma (b + d) * Gamma (c + d) *
         Gamma (a + e) * Gamma (b + e) * Gamma (c + e) /
         (Gamma (a + b + d + e) * Gamma (a + c + d + e) * Gamma (b + c + d + e)) := by
-  sorry
+  exact BarnesSecond.evaluation a b c d e C
 
 /-- The seven-Gamma Barnes summation on any separating deformation.
 Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.1, pp. 150–152. The canceled factor is `a/2+s`,

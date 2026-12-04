@@ -8,6 +8,10 @@ module
 public import DLMF.Struve.Basic.Functions
 public import DLMF.Core.Basic
 import DLMF.Struve.Representations.BarnesAndSonine
+import DLMF.Struve.Representations.ProductFourier
+import DLMF.Struve.Asymptotics.Watson
+import DLMF.Core.SectorLimits
+import DLMF.Core.ImproperIntegrals
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMFMathlib.Analysis.Integral.Improper
 import DLMF.Struve.Properties
@@ -46,6 +50,9 @@ Poisson-weighted integrals.
 
 DLMF 11.7.12 states only `Re(μ+ν) > 0`, under which the integral may diverge;
 `struveH_integral_product` adds the hypotheses `-3/2 < Re μ` and `-3/2 < Re ν`.
+Fourier convolution evaluates the product in the absolute-convergence range
+`Re μ, Re ν > -1/2`. The order recurrence and integration by parts extend the formula
+to the remaining stated range.
 -/
 
 public noncomputable section
@@ -727,6 +734,307 @@ theorem struveH_integral_mellin {μ ν : ℂ} (hμ : |μ.re| < 1) (hν : μ.re -
   exact ⟨fun _ hR => MellinTransform.intervalIntegrable_struveH h0 ν hR,
     MellinTransform.tendsto h0 h1 hν⟩
 
+/-! ### The product integral (DLMF 11.7.12) -/
+
+/-- The normalized Struve function extended continuously to the origin by its core series. -/
+private def weightedStruveH (ν : ℂ) (t : ℝ) : ℂ :=
+  (t : ℂ) * ((1 / 2 : ℂ) ^ (ν + 1) * struveHCore ν t)
+
+private theorem weightedStruveH_eq (ν : ℂ) {t : ℝ} (ht : 0 < t) :
+    weightedStruveH ν t = (t : ℂ) ^ (-ν) * struveH ν t := by
+  rw [MellinTransform.cpow_mul_struveH _ _ ht,
+    show -ν + ν + 1 = 1 by ring, cpow_one]
+  rfl
+
+private theorem continuous_weightedStruveH (ν : ℂ) : Continuous (weightedStruveH ν) :=
+  continuous_ofReal.mul
+    (continuous_const.mul ((entire_struveHCore ν).continuous.comp continuous_ofReal))
+
+private theorem weightedStruveH_product_eq (μ ν : ℂ) {t : ℝ} (ht : 0 < t) :
+    weightedStruveH μ t * weightedStruveH ν t =
+      (t : ℂ) ^ (-μ - ν) * struveH μ t * struveH ν t := by
+  rw [weightedStruveH_eq _ ht, weightedStruveH_eq _ ht, sub_eq_add_neg, cpow_add _ _
+    (ofReal_ne_zero.mpr ht.ne')]
+  ring
+
+private theorem struveK_isBigO_positiveAxis (ν : ℂ) :
+    (fun t : ℝ => struveK ν t) =O[atTop] (fun t : ℝ => t ^ (ν.re - 1)) := by
+  have h := (struveK_asymptotic ν (δ := π / 2) (by linarith [Real.pi_pos])
+    (by linarith [Real.pi_pos]) 0).comp_tendsto
+      (tendsto_ofReal_atTop_sector (α := π - π / 2) (by linarith [Real.pi_pos]))
+  simp only [Finset.range_zero, Finset.sum_empty, sub_zero, Nat.cast_zero, mul_zero] at h
+  obtain ⟨C, hC⟩ := isBigO_iff.mp h
+  refine IsBigO.of_bound C ?_
+  filter_upwards [hC, eventually_gt_atTop (0 : ℝ)] with t ht ht₀
+  simp only [Function.comp_apply] at ht
+  rw [norm_cpow_eq_rpow_re_of_pos ht₀, sub_re, one_re] at ht
+  simpa only [Real.norm_of_nonneg (Real.rpow_nonneg ht₀.le _)] using ht
+
+private theorem cpow_mul_isBigO_rpow {s : ℝ} (a : ℂ) {f : ℝ → ℂ}
+    (h : f =O[atTop] (fun t : ℝ => t ^ s)) :
+    (fun t : ℝ => (t : ℂ) ^ a * f t) =O[atTop] (fun t : ℝ => t ^ (a.re + s)) := by
+  obtain ⟨C, hC⟩ := isBigO_iff.mp h
+  refine IsBigO.of_bound C ?_
+  filter_upwards [hC, eventually_gt_atTop (0 : ℝ)] with t ht ht₀
+  rw [norm_mul, norm_cpow_eq_rpow_re_of_pos ht₀,
+    Real.norm_of_nonneg (Real.rpow_nonneg ht₀.le _)] at *
+  rw [Real.rpow_add ht₀]
+  exact (mul_le_mul_of_nonneg_left ht (Real.rpow_nonneg ht₀.le _)).trans_eq (by ring)
+
+private theorem struveWeighted_isBigO (ν : ℂ) :
+    weightedStruveH ν =O[atTop] (fun t : ℝ => t ^ (-ν.re - 1 / 2) + t ^ (-1 : ℝ)) := by
+  have hY := cpow_mul_isBigO_rpow (-ν) (MellinTransform.besselY_isBigO ν)
+  have hK := cpow_mul_isBigO_rpow (-ν) (struveK_isBigO_positiveAxis ν)
+  have hE : (-ν).re + (ν.re - 1) = -1 := by rw [neg_re]; ring
+  rw [hE] at hK
+  simp only [neg_re, ← sub_eq_add_neg] at hY
+  have ha : (fun t : ℝ => t ^ (-ν.re - 1 / 2)) =O[atTop]
+      (fun t : ℝ => t ^ (-ν.re - 1 / 2) + t ^ (-1 : ℝ)) := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    have hb := Real.rpow_nonneg ht.le (-ν.re - 1 / 2)
+    have hc := Real.rpow_nonneg ht.le (-1 : ℝ)
+    rw [Real.norm_of_nonneg hb, Real.norm_of_nonneg (add_nonneg hb hc), one_mul]
+    linarith
+  have hb : (fun t : ℝ => t ^ (-1 : ℝ)) =O[atTop]
+      (fun t : ℝ => t ^ (-ν.re - 1 / 2) + t ^ (-1 : ℝ)) := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    have hb := Real.rpow_nonneg ht.le (-ν.re - 1 / 2)
+    have hc := Real.rpow_nonneg ht.le (-1 : ℝ)
+    rw [Real.norm_of_nonneg hc, Real.norm_of_nonneg (add_nonneg hb hc), one_mul]
+    linarith
+  refine (((hY.trans ha).add (hK.trans hb)).congr' ?_ EventuallyEq.rfl)
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  rw [weightedStruveH_eq _ ht, struveK]
+  ring
+
+private def struveProductBound (μ ν : ℂ) (s t : ℝ) : ℝ :=
+  t ^ (s - μ.re - ν.re - 1) + t ^ (s - μ.re - 3 / 2) +
+    t ^ (s - ν.re - 3 / 2) + t ^ (s - 2)
+
+private theorem weightedStruveProduct_isBigO (μ ν : ℂ) (s : ℝ) :
+    (fun t : ℝ => (t : ℂ) ^ (s : ℂ) * (weightedStruveH μ t * weightedStruveH ν t)) =O[atTop]
+      struveProductBound μ ν s := by
+  have h := (struveWeighted_isBigO μ).mul (struveWeighted_isBigO ν)
+  have hh : (fun t : ℝ => (t : ℂ) ^ (s : ℂ)) =O[atTop] (fun t : ℝ => t ^ s) := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    rw [norm_cpow_eq_rpow_re_of_pos ht, ofReal_re,
+      Real.norm_of_nonneg (Real.rpow_nonneg ht.le _), one_mul]
+  refine (hh.mul h).congr' EventuallyEq.rfl ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  unfold struveProductBound
+  simp only [mul_add, add_mul, ← Real.rpow_add ht]
+  ring_nf
+
+private theorem integrableOn_weightedStruveProduct {μ ν : ℂ} (hμ : -1 / 2 < μ.re)
+    (hν : -1 / 2 < ν.re) (h : 0 < (μ + ν).re) :
+    IntegrableOn (fun t => weightedStruveH μ t * weightedStruveH ν t) (Ioi 0) := by
+  let f := fun t => weightedStruveH μ t * weightedStruveH ν t
+  have hfc : Continuous f := (continuous_weightedStruveH μ).mul (continuous_weightedStruveH ν)
+  have hf : f =O[atTop] struveProductBound μ ν 0 := by
+    simpa only [ofReal_zero, cpow_zero, one_mul, f] using weightedStruveProduct_isBigO μ ν 0
+  obtain ⟨C, hC⟩ := isBigO_iff.mp hf
+  obtain ⟨T, hT⟩ := eventually_atTop.mp hC
+  let R := max 1 T
+  have hR : 0 < R := zero_lt_one.trans_le (le_max_left _ _)
+  have he : IntegrableOn (struveProductBound μ ν 0) (Ioi R) := by
+    have hsum : 0 < μ.re + ν.re := by simpa only [add_re] using h
+    unfold struveProductBound
+    exact (((((integrableOn_Ioi_rpow_iff hR).mpr (by linarith : 0 - μ.re - ν.re - 1 < -1)).add
+      ((integrableOn_Ioi_rpow_iff hR).mpr (by linarith : 0 - μ.re - 3 / 2 < -1))).add
+      ((integrableOn_Ioi_rpow_iff hR).mpr (by linarith : 0 - ν.re - 3 / 2 < -1))).add
+      ((integrableOn_Ioi_rpow_iff hR).mpr (by norm_num : (0 : ℝ) - 2 < -1)))
+  have hn : IntegrableOn f (Ioi R) := by
+    refine (he.const_mul C).mono' hfc.aestronglyMeasurable
+      (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => ?_)
+    have ht₀ : 0 < t := hR.trans ht
+    have h := hT t ((le_max_right _ _).trans ht.le)
+    have hp : 0 ≤ struveProductBound μ ν 0 t := by unfold struveProductBound; positivity
+    simpa only [Real.norm_of_nonneg hp] using h
+  rw [← Ioc_union_Ioi_eq_Ioi hR.le]
+  exact (hfc.continuousOn.integrableOn_Icc.mono_set Ioc_subset_Icc_self).union hn
+
+private theorem tendsto_weightedStruveProduct_boundary {μ ν : ℂ} (hμ : -1 / 2 < μ.re)
+    (hν : -1 / 2 < ν.re) (h : 0 < (μ + ν).re) :
+    Tendsto (fun t : ℝ => (t : ℂ) * (weightedStruveH μ t * weightedStruveH ν t)) atTop (𝓝 0) := by
+  have hsum : 0 < μ.re + ν.re := by simpa only [add_re] using h
+  have hb : Tendsto (struveProductBound μ ν 1) atTop (𝓝 0) := by
+    have ht {s : ℝ} (hs : s < 0) : Tendsto (fun t : ℝ => t ^ s) atTop (𝓝 0) := by
+      simpa only [neg_neg] using tendsto_rpow_neg_atTop (neg_pos.mpr hs)
+    have h := (((ht (by linarith : 1 - μ.re - ν.re - 1 < 0)).add
+      (ht (by linarith : 1 - μ.re - 3 / 2 < 0))).add
+      (ht (by linarith : 1 - ν.re - 3 / 2 < 0))).add
+      (ht (by norm_num : (1 : ℝ) - 2 < 0))
+    unfold struveProductBound
+    simpa only [add_zero] using h
+  simpa only [ofReal_one, cpow_one] using (weightedStruveProduct_isBigO μ ν 1).trans_tendsto hb
+
+private theorem hasDerivAt_weightedStruveH (ν : ℂ) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (weightedStruveH ν)
+      ((weightedStruveH (ν - 1) t - 2 * ν * weightedStruveH ν t) / (t : ℂ)) t := by
+  have hz : (t : ℂ) ∈ slitPlane := ofReal_mem_slitPlane.mpr ht
+  have hne : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
+  have hφ := (hasDerivAt_cpow_mul_struveH ν hz).comp_ofReal
+  simp only [one_mul] at hφ
+  have hψ : HasDerivAt (fun x : ℝ => (x : ℂ) ^ (-2 * ν))
+      ((-2 * ν) * (t : ℂ) ^ (-2 * ν - 1)) t := by
+    simpa using ((hasDerivAt_id (t : ℂ)).cpow_const (c := -2 * ν) hz).comp_ofReal
+  have hprod := hψ.mul hφ
+  have he : (fun x : ℝ => (x : ℂ) ^ (-2 * ν) * ((x : ℂ) ^ ν * struveH ν x))
+      =ᶠ[𝓝 t] weightedStruveH ν := by
+    filter_upwards [Ioi_mem_nhds ht] with x hx
+    have hn : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
+    rw [weightedStruveH_eq _ hx, ← mul_assoc, ← cpow_add _ _ hn,
+      show -2 * ν + ν = -ν by ring]
+  refine (hprod.congr_of_eventuallyEq he.symm).congr_deriv ?_
+  have h1 : (t : ℂ) ^ (-2 * ν - 1) * ((t : ℂ) ^ ν * struveH ν t) =
+      weightedStruveH ν t / (t : ℂ) := by
+    rw [weightedStruveH_eq _ ht, ← mul_assoc, ← cpow_add _ _ hne,
+      show -2 * ν - 1 + ν = -ν + -1 by ring, cpow_add _ _ hne, cpow_neg_one]
+    ring
+  have h2 : (t : ℂ) ^ (-2 * ν) * ((t : ℂ) ^ ν * struveH (ν - 1) t) =
+      weightedStruveH (ν - 1) t / (t : ℂ) := by
+    rw [weightedStruveH_eq _ ht, ← mul_assoc, ← cpow_add _ _ hne,
+      show -2 * ν + ν = -(ν - 1) + -1 by ring, cpow_add _ _ hne, cpow_neg_one]
+    ring
+  linear_combination (-2 * ν) * h1 + h2
+
+private theorem integral_weightedStruveProduct_lower_order (μ ν : ℂ) {R : ℝ} (hR : 0 ≤ R) :
+    (∫ t in (0 : ℝ)..R, weightedStruveH μ t * weightedStruveH ν t) =
+      (R : ℂ) * (weightedStruveH (μ + 1) R * weightedStruveH ν R) +
+        (2 * (μ + ν) + 1) * (∫ t in (0 : ℝ)..R, weightedStruveH (μ + 1) t * weightedStruveH ν t) -
+        (∫ t in (0 : ℝ)..R, weightedStruveH (μ + 1) t * weightedStruveH (ν - 1) t) := by
+  let P (a b : ℂ) (t : ℝ) := weightedStruveH a t * weightedStruveH b t
+  let F (t : ℝ) := (t : ℂ) * P (μ + 1) ν t
+  let D (t : ℝ) := P μ ν t + P (μ + 1) (ν - 1) t - (2 * (μ + ν) + 1) * P (μ + 1) ν t
+  have hc (a b : ℂ) : Continuous (P a b) :=
+    (continuous_weightedStruveH a).mul (continuous_weightedStruveH b)
+  have hF : Continuous F := continuous_ofReal.mul (hc _ _)
+  have hD (t : ℝ) (ht : t ∈ Ioo 0 R) : HasDerivAt F (D t) t := by
+    have hp : 0 < t := ht.1
+    have h := (ofRealCLM.hasDerivAt).fun_mul
+      ((hasDerivAt_weightedStruveH (μ + 1) hp).fun_mul (hasDerivAt_weightedStruveH ν hp))
+    refine (show HasDerivAt F _ t from h).congr_deriv ?_
+    simp only [D, P, add_sub_cancel_right, ofRealCLM_apply, ofReal_one, one_mul]
+    field_simp [ofReal_ne_zero.mpr hp.ne']
+    ring
+  have h0 : F 0 = 0 := by simp only [F, ofReal_zero, zero_mul]
+  have hC := (hc (μ + 1) ν).intervalIntegrable (μ := volume) (a := 0) (b := R)
+  have hA := (hc μ ν).intervalIntegrable (μ := volume) (a := 0) (b := R)
+  have hB := (hc (μ + 1) (ν - 1)).intervalIntegrable (μ := volume) (a := 0) (b := R)
+  have hi : IntervalIntegrable D volume 0 R := (hA.add hB).sub (hC.const_mul _)
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hR hF.continuousOn hD hi
+  rw [h0, sub_zero, show D = fun t => P μ ν t + P (μ + 1) (ν - 1) t -
+    (2 * (μ + ν) + 1) * P (μ + 1) ν t from rfl,
+    intervalIntegral.integral_sub (hA.add hB) (hC.const_mul _),
+    intervalIntegral.integral_add hA hB, intervalIntegral.integral_const_mul] at h
+  unfold P F at h
+  linear_combination h
+
+private def struveProductValue (μ ν : ℂ) : ℂ :=
+  Real.sqrt π * Gamma (μ + ν) /
+    (2 ^ (μ + ν) * Gamma (μ + ν + 1 / 2) * Gamma (μ + 1 / 2) * Gamma (ν + 1 / 2))
+
+private theorem struveProductValue_symmetric (μ ν : ℂ) :
+    struveProductValue μ ν = struveProductValue ν μ := by
+  unfold struveProductValue
+  rw [add_comm ν μ]
+  ring
+
+private theorem struveProductValue_lower_order (μ ν : ℂ) (h : 0 < (μ + ν).re) :
+    (2 * (μ + ν) + 1) * struveProductValue (μ + 1) ν - struveProductValue (μ + 1) (ν - 1) =
+      struveProductValue μ ν := by
+  let s := μ + ν
+  let A (z : ℂ) := (2 : ℂ) ^ z * Gamma (z + 1 / 2)
+  let U := (Gamma (μ + 1 + 1 / 2))⁻¹
+  let V := (Gamma (ν + 1 / 2))⁻¹
+  let B := (Real.sqrt π : ℂ) * Gamma s * (A s)⁻¹ * U * V
+  have hμ : (Gamma (μ + 1 / 2))⁻¹ = (μ + 1 / 2) * U := by
+    have H := one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (μ + 1 / 2)
+    rw [show μ + 1 / 2 + 1 = μ + 1 + 1 / 2 by ring] at H
+    exact H
+  have hν : (Gamma (ν - 1 + 1 / 2))⁻¹ = (ν - 1 / 2) * V := by
+    have H := one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (ν - 1 + 1 / 2)
+    rw [show ν - 1 + 1 / 2 = ν - 1 / 2 by ring,
+      show ν - 1 / 2 + 1 = ν + 1 / 2 by ring] at H
+    rw [show ν - 1 + 1 / 2 = ν - 1 / 2 by ring]
+    exact H
+  have he : A (s + 1) = (2 * s + 1) * A s := by
+    have hs : s + 1 / 2 ≠ 0 := by
+      apply ne_of_apply_ne Complex.re
+      simp only [add_re, div_ofNat_re, one_re, zero_re]
+      linarith
+    unfold A
+    rw [cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0), cpow_one,
+      show s + 1 + 1 / 2 = (s + 1 / 2) + 1 by ring, Gamma_add_one _ hs]
+    ring
+  have hp : (2 * s + 1) ≠ 0 := by
+    apply ne_of_apply_ne Complex.re
+    norm_num [add_re, mul_re]
+    change 0 < s.re at h
+    linarith
+  have hs₀ : s ≠ 0 := by apply ne_of_apply_ne Complex.re; simpa only [zero_re] using h.ne'
+  have h₁ : (2 * s + 1) * struveProductValue (μ + 1) ν = s * B := by
+    unfold struveProductValue B
+    rw [show μ + 1 + ν = s + 1 by unfold s; ring, Gamma_add_one _ hs₀]
+    rw [div_eq_mul_inv, mul_inv, mul_inv]
+    change (2 * s + 1) * ((Real.sqrt π : ℂ) * (s * Gamma s) * ((A (s + 1))⁻¹ * U * V)) = _
+    rw [he, mul_inv]
+    calc
+      _ = ((2 * s + 1) * (2 * s + 1)⁻¹) *
+          (s * ((Real.sqrt π : ℂ) * Gamma s * (A s)⁻¹ * U * V)) := by ring
+      _ = _ := by rw [mul_inv_cancel₀ hp, one_mul]
+  have h₂ : struveProductValue (μ + 1) (ν - 1) = (ν - 1 / 2) * B := by
+    unfold struveProductValue B
+    rw [show μ + 1 + (ν - 1) = s by unfold s; ring, div_eq_mul_inv, mul_inv, mul_inv, hν]
+    change (Real.sqrt π : ℂ) * Gamma s * ((A s)⁻¹ * U * ((ν - 1 / 2) * V)) = _
+    ring
+  have h₃ : struveProductValue μ ν = (μ + 1 / 2) * B := by
+    unfold struveProductValue B
+    rw [div_eq_mul_inv, mul_inv, mul_inv, hμ]
+    change (Real.sqrt π : ℂ) * Gamma s * ((A s)⁻¹ * ((μ + 1 / 2) * U) * V) = _
+    ring
+  change (2 * s + 1) * struveProductValue (μ + 1) ν - _ = _
+  rw [h₁, h₂, h₃]
+  unfold s
+  ring
+
+private theorem hasIntegralAtTop_weightedStruveProduct {μ ν : ℂ}
+    (hμ : -1 / 2 < μ.re) (hν : -1 / 2 < ν.re) (h : 0 < (μ + ν).re) :
+    HasIntegralAtTop (fun t : ℝ => weightedStruveH μ t * weightedStruveH ν t) 0
+      (struveProductValue μ ν) := by
+  have hi := integrableOn_weightedStruveProduct hμ hν h
+  have hi' := hi.congr_fun (fun t ht => weightedStruveH_product_eq μ ν ht) measurableSet_Ioi
+  have he : (∫ t in Ioi (0 : ℝ), weightedStruveH μ t * weightedStruveH ν t) =
+      ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (-μ - ν) * struveH μ t * struveH ν t :=
+    setIntegral_congr_fun measurableSet_Ioi fun t ht => weightedStruveH_product_eq μ ν ht
+  have hcont := (continuous_weightedStruveH μ).mul (continuous_weightedStruveH ν)
+  refine ⟨fun R _ => hcont.intervalIntegrable 0 R, ?_⟩
+  have hL := intervalIntegral_tendsto_integral_Ioi 0 hi tendsto_id
+  rw [he, integral_struveH_product_of_integrable hμ hν h hi'] at hL
+  exact hL
+
+private theorem hasIntegralAtTop_weightedStruveProduct_lower_order {μ ν : ℂ} (hμ : -3 / 2 < μ.re)
+    (hμ₁ : μ.re ≤ -1 / 2) (h : 0 < (μ + ν).re) :
+    HasIntegralAtTop (fun t : ℝ => weightedStruveH μ t * weightedStruveH ν t) 0
+      (struveProductValue μ ν) := by
+  have hμ' : -1 / 2 < (μ + 1).re := by simp only [add_re, one_re]; linarith
+  have hν' : -1 / 2 < (ν - 1).re := by simp only [add_re, sub_re, one_re] at *; linarith
+  have hν : -1 / 2 < ν.re := by simp only [sub_re, one_re] at hν'; linarith
+  have h₁ : 0 < (μ + 1 + ν).re := by simp only [add_re, one_re] at *; linarith
+  have h₂ : 0 < (μ + 1 + (ν - 1)).re := by simp only [add_re, sub_re, one_re] at *; linarith
+  have hAB := hasIntegralAtTop_weightedStruveProduct hμ' hν h₁
+  have hCD := hasIntegralAtTop_weightedStruveProduct hμ' hν' h₂
+  have he := tendsto_weightedStruveProduct_boundary hμ' hν h₁
+  have hf := (he.add (hAB.tendsto.const_mul (2 * (μ + ν) + 1))).sub hCD.tendsto
+  rw [zero_add, struveProductValue_lower_order μ ν h] at hf
+  have hcont := (continuous_weightedStruveH μ).mul (continuous_weightedStruveH ν)
+  refine ⟨fun R _ => hcont.intervalIntegrable 0 R, hf.congr' ?_⟩
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
+  exact (integral_weightedStruveProduct_lower_order μ ν hR).symm
+
 /-- Product integral for the Struve functions `H`. DLMF 11.7.12 states only `Re(μ+ν) > 0`; the
 integral then
 diverges, e.g. at `μ = 3`, `ν = -2` the integrand grows like `t^(1/2) cos(...)`. The cross terms
@@ -736,7 +1044,25 @@ theorem struveH_integral_product {μ ν : ℂ} (h : 0 < (μ + ν).re) (hμ : -3 
     (hν : -3 / 2 < ν.re) :
     HasIntegralAtTop (fun t : ℝ => (t:ℂ) ^ (-μ - ν) * struveH μ t * struveH ν t) 0
         (Real.sqrt π*Gamma (μ+ν)/(2^(μ+ν)*Gamma (μ+ν+1/2)*Gamma (μ+1/2)*Gamma (ν+1/2))) := by
-  sorry
+  have hW : HasIntegralAtTop (fun t : ℝ => weightedStruveH μ t * weightedStruveH ν t) 0
+      (struveProductValue μ ν) := by
+    by_cases hμ₁ : -1 / 2 < μ.re
+    · by_cases hν₁ : -1 / 2 < ν.re
+      · exact hasIntegralAtTop_weightedStruveProduct hμ₁ hν₁ h
+      · have h' : 0 < (ν + μ).re := by rwa [add_comm]
+        have hW := hasIntegralAtTop_weightedStruveProduct_lower_order hν (le_of_not_gt hν₁) h'
+        rw [struveProductValue_symmetric ν μ] at hW
+        exact hW.congr (fun t _ => mul_comm _ _)
+    · exact hasIntegralAtTop_weightedStruveProduct_lower_order hμ (le_of_not_gt hμ₁) h
+  refine hW.congr fun t ht => ?_
+  rcases ht.eq_or_lt with rfl | ht₀
+  · have hne : -μ - ν ≠ 0 := by
+      apply ne_of_apply_ne Complex.re
+      simp only [sub_re, neg_re, zero_re] at *
+      rw [add_re] at h
+      linarith
+    simp only [weightedStruveH, ofReal_zero, zero_mul, zero_cpow hne]
+  · exact weightedStruveH_product_eq μ ν ht₀
 
 /-- Fubini for the Laplace transform of a Poisson-weighted integral. -/
 theorem laplace_poissonWeight {a : ℂ} {β : ℝ} (hβ : β < a.re) {k : ℝ → ℝ → ℂ}

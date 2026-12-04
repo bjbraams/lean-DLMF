@@ -765,26 +765,26 @@ theorem ProductIntegral.product_inner_term {α c d K : ℂ} {x : ℝ} (m n : ℕ
         (1 - (x : ℂ) * t) ^ (-(α + n))) = J
   field_simp
 
-/-- Erdélyi's product integral, DLMF 15.6.9, for real `0 ≤ x < 1` and `0 < re d < re c`:
-`𝐅(a, b; c; x) = ∫₀¹ t^(d-1) (1 - t)^(c-d-1) (1 - x t)^(λ-a-b) 𝐅(λ - a, λ - b; d; x t)
-𝐅(a + b - λ, λ - d; c - d; (1 - t) x/(1 - x t)) dt`. -/
-@[dlmf 15.6.E9]
-theorem product_integral {a b c d : ℂ} (l : ℂ) {x : ℝ}
-    (hd : 0 < d.re) (hcd : 0 < (c - d).re) (hx0 : 0 ≤ x) (hx1 : x < 1) :
-    regularizedGaussHGFun a b c (x : ℂ) =
+/-- Evaluate a product beta integral when the outer coefficient convolution is known.
+The inner convolution is the binomial theorem for rising factorials. -/
+theorem ProductIntegral.regularized_eq_of_coeff {c d : ℂ} (A B p q α u : ℂ)
+    (hcoef : ∀ N, ∑ m ∈ range (N + 1), pochhammer p m * pochhammer q m / m ! *
+      (pochhammer (u + d + m) (N - m) * pochhammer α (N - m) / (N - m)!) =
+        pochhammer A N * pochhammer B N / N !)
+    {x : ℝ} (hd : 0 < d.re) (hcd : 0 < (c - d).re) (hx0 : 0 ≤ x) (hx1 : x < 1) :
+    regularizedGaussHGFun A B c (x : ℂ) =
       ∫ t : ℝ in (0 : ℝ)..1,
-        (t : ℂ) ^ (d - 1) * (1 - (t : ℂ)) ^ (c - d - 1) / (1 - (x : ℂ) * t) ^ (a + b - l) *
-          regularizedGaussHGFun (l - a) (l - b) d ((x : ℂ) * t) *
-          regularizedGaussHGFun (a + b - l) (l - d) (c - d)
-              ((1 - (t : ℂ)) * x / (1 - (x : ℂ) * t)) := by
-  set α := a + b - l with hα
+        (t : ℂ) ^ (d - 1) * (1 - (t : ℂ)) ^ (c - d - 1) / (1 - (x : ℂ) * t) ^ α *
+          regularizedGaussHGFun p q d ((x : ℂ) * t) *
+          regularizedGaussHGFun α u (c - d)
+            ((1 - (t : ℂ)) * x / (1 - (x : ℂ) * t)) := by
   have hc0 : 0 < c.re := by
     rw [sub_re] at hcd; linarith
   have hxn : ‖(x : ℂ)‖ < 1 := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hx0]; exact hx1
   set W : ℝ → ℂ := fun t => (1 - (t : ℂ)) * x / (1 - (x : ℂ) * t) with hW
   set h : ℝ → ℂ := fun t => ((1 - (x : ℂ) * t) ^ α)⁻¹ with hh
-  set F2 := regularizedGaussHGFun α (l - d) (c - d) with hF2
+  set F2 := regularizedGaussHGFun α u (c - d) with hF2
   have hpos : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < 1 - x * t := fun t ht => by nlinarith [ht.1, ht.2]
   have hcast : ∀ t : ℝ, (1 - (x : ℂ) * t) = ((1 - x * t : ℝ) : ℂ) := fun t => by push_cast; ring
   have hX : ∀ t ∈ Set.Icc (0 : ℝ) 1, (1 - (x : ℂ) * t) ≠ 0 := fun t ht => by
@@ -815,37 +815,37 @@ theorem product_integral {a b c d : ℂ} (l : ℂ) {x : ℝ}
     congr 1
     simp only [pochhammer]
     ring
-  set cA : ℕ → ℂ := fun m => pochhammer (l - a) m * pochhammer (l - b) m /
+  set cA : ℕ → ℂ := fun m => pochhammer p m * pochhammer q m /
       (m ! * Gamma (d + m)) with hcA
-  set cB : ℕ → ℂ := fun n => pochhammer α n * pochhammer (l - d) n /
+  set cB : ℕ → ℂ := fun n => pochhammer α n * pochhammer u n /
       (n ! * Gamma (c - d + n)) with hcB
   have hw0 := betaIntegral_convergent hd hcd
   -- Step 1: expand the first factor.
   have hS1 := ProductIntegral.hasSum_integral (u := fun t => h t * F2 (W t))
       (v := fun t => (x : ℂ) * t)
-    (c := cA) (ρ := x) (S := fun t => regularizedGaussHGFun (l - a) (l - b) d ((x : ℂ) * t))
+    (c := cA) (ρ := x) (S := fun t => regularizedGaussHGFun p q d ((x : ℂ) * t))
     hw0 (hhc.mul hF2c) (by fun_prop)
     (fun t ht => by
       rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
         abs_of_nonneg hx0, abs_of_nonneg ht.1]
       nlinarith [ht.1, ht.2])
-    (hsumm (l - a) (l - b) d)
-    (fun t ht => hasSum_regularizedGaussHypergeometricFun_coeff (l - a) (l - b) d (by
+    (hsumm p q d)
+    (fun t ht => hasSum_regularizedGaussHypergeometricFun_coeff p q d (by
       rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
         abs_of_nonneg hx0, abs_of_nonneg ht.1]
       nlinarith [ht.1, ht.2]))
   have hR : (∫ t : ℝ in (0 : ℝ)..1,
         (t : ℂ) ^ (d - 1) * (1 - (t : ℂ)) ^ (c - d - 1) / (1 - (x : ℂ) * t) ^ α *
-          regularizedGaussHGFun (l - a) (l - b) d ((x : ℂ) * t) * F2 (W t)) =
+          regularizedGaussHGFun p q d ((x : ℂ) * t) * F2 (W t)) =
       ∫ t in (0 : ℝ)..1, (t : ℂ) ^ (d - 1) * (1 - (t : ℂ)) ^ (c - d - 1) *
-        ((h t * F2 (W t)) * regularizedGaussHGFun (l - a) (l - b) d ((x : ℂ) * t)) := by
+        ((h t * F2 (W t)) * regularizedGaussHGFun p q d ((x : ℂ) * t)) := by
     congr 1; funext t; simp only [hh]; ring
   rw [hR]
   -- Step 2 and 3: each term.
   have hterm (m : ℕ) : (∫ t in (0 : ℝ)..1, (t : ℂ) ^ (d - 1) * (1 - (t : ℂ)) ^ (c - d - 1) *
       ((h t * F2 (W t)) * (cA m * ((x : ℂ) * t) ^ m))) =
-      pochhammer (l - a) m * pochhammer (l - b) m / m ! * (x : ℂ) ^ m *
-        regularizedGaussHGFun (l + m) α (c + m) (x : ℂ) := by
+      pochhammer p m * pochhammer q m / m ! * (x : ℂ) ^ m *
+        regularizedGaussHGFun (u + d + m) α (c + m) (x : ℂ) := by
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
     have hdm : 0 < (d + m).re := by
       have : (d + m).re = d.re + m := by simp
@@ -865,15 +865,15 @@ theorem product_integral {a b c d : ℂ} (l : ℂ) {x : ℝ}
       ring
     have hwm := betaIntegral_convergent hdm hcd
     have hS2 := ProductIntegral.hasSum_integral (u := h) (v := W) (c := cB) (ρ := x)
-      (S := fun t => F2 (W t)) hwm hhc hWc hWle (hsumm α (l - d) (c - d))
-      (fun t ht => hasSum_regularizedGaussHypergeometricFun_coeff α (l - d) (c - d) (hWn t ht))
+      (S := fun t => F2 (W t)) hwm hhc hWc hWle (hsumm α u (c - d))
+      (fun t ht => hasSum_regularizedGaussHypergeometricFun_coeff α u (c - d) (hWn t ht))
     have hcm : 0 < (c + m).re := by
       have : (c + m).re = c.re + m := by simp
       rw [this]; linarith
-    have hGL := (ProductIntegral.hasSum_shift_series α (l - d) (d + m) α (c + m) α
-        ((l - d) + (d + m))
-      hcm hxn (ProductIntegral.coeff_inner α (l - d) (d + m))).mul_left (Gamma (d + m))
-    have hS2' : HasSum (fun n : ℕ => Gamma (d + m) * (pochhammer α n * pochhammer (l - d) n / n ! *
+    have hGL := (ProductIntegral.hasSum_shift_series α u (d + m) α (c + m) α
+        (u + (d + m))
+      hcm hxn (ProductIntegral.coeff_inner α u (d + m))).mul_left (Gamma (d + m))
+    have hS2' : HasSum (fun n : ℕ => Gamma (d + m) * (pochhammer α n * pochhammer u n / n ! *
         (x : ℂ) ^ n * regularizedGaussHGFun (α + n) (d + m) (c + m + n) (x : ℂ)))
         (∫ t in (0 : ℝ)..1, (t : ℂ) ^ (d + m - 1) * (1 - (t : ℂ)) ^ (c - d - 1) *
           (h t * F2 (W t))) := by
@@ -887,14 +887,28 @@ theorem product_integral {a b c d : ℂ} (l : ℂ) {x : ℝ}
       rw [this]
       simp only [hcB]
       field_simp
-    rw [h2, hS2'.unique hGL, show l - d + (d + m) = l + m by ring,
-      regularizedGaussHGFun_symm α (l + m)]
+    rw [h2, hS2'.unique hGL, ← add_assoc, regularizedGaussHGFun_symm α (u + d + m)]
     simp only [hcA]
     field_simp
-  have hOut := ProductIntegral.hasSum_shift_series (l - a) (l - b) α l c a b hc0 hxn
-    (ProductIntegral.coeff_outer a b l)
+  have hOut := ProductIntegral.hasSum_shift_series p q α (u + d) c A B hc0 hxn hcoef
   rw [funext hterm] at hS1
   exact (hS1.unique hOut).symm
+
+/-- Erdélyi's product integral, DLMF 15.6.9, for real `0 ≤ x < 1` and `0 < re d < re c`:
+`𝐅(a, b; c; x) = ∫₀¹ t^(d-1) (1 - t)^(c-d-1) (1 - x t)^(λ-a-b) 𝐅(λ - a, λ - b; d; x t)
+𝐅(a + b - λ, λ - d; c - d; (1 - t) x/(1 - x t)) dt`. -/
+@[dlmf 15.6.E9]
+theorem product_integral {a b c d : ℂ} (l : ℂ) {x : ℝ}
+    (hd : 0 < d.re) (hcd : 0 < (c - d).re) (hx0 : 0 ≤ x) (hx1 : x < 1) :
+    regularizedGaussHGFun a b c (x : ℂ) =
+      ∫ t : ℝ in (0 : ℝ)..1,
+        (t : ℂ) ^ (d - 1) * (1 - (t : ℂ)) ^ (c - d - 1) / (1 - (x : ℂ) * t) ^ (a + b - l) *
+          regularizedGaussHGFun (l - a) (l - b) d ((x : ℂ) * t) *
+          regularizedGaussHGFun (a + b - l) (l - d) (c - d)
+              ((1 - (t : ℂ)) * x / (1 - (x : ℂ) * t)) := by
+  refine ProductIntegral.regularized_eq_of_coeff a b (l - a) (l - b) (a + b - l) (l - d)
+    (fun N => ?_) hd hcd hx0 hx1
+  simpa only [sub_add_cancel] using ProductIntegral.coeff_outer a b l N
 
 end ProductIntegral
 

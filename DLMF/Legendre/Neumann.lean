@@ -51,6 +51,21 @@ theorem sub_ofReal_mem_slitPlane {z : ℂ} (hz : z - 1 ∈ slitPlane) {t : ℝ} 
   · left; simp at h ⊢; linarith
   · right; simpa using h
 
+/-- Analytic functions on the principal Legendre domain agree if they agree for real x > 1. -/
+theorem eq_of_eqOn_real_ray {f g : ℂ → ℂ}
+    (hf : AnalyticOnNhd ℂ f {z | z - 1 ∈ slitPlane})
+    (hg : AnalyticOnNhd ℂ g {z | z - 1 ∈ slitPlane})
+    (hreal : ∀ x : ℝ, 1 < x → f x = g x) {z : ℂ} (hz : z - 1 ∈ slitPlane) :
+    f z = g z := by
+  have h2 : ((2 : ℝ) : ℂ) ∈ {z : ℂ | z - 1 ∈ slitPlane} := by
+    norm_num [Complex.mem_slitPlane_iff]
+  refine hf.eqOn_of_preconnected_of_frequently_eq hg isPreconnected_sub_one_mem_slitPlane
+    h2 ?_ hz
+  apply (Complex.tendsto_ofReal_nhdsNE 2).frequently
+  apply Eventually.frequently
+  filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (by norm_num : (1 : ℝ) < 2))] with x hx
+  exact hreal x hx
+
 /-- `log(z+1) - log(z-1) = log((z+1)/(z-1))` off `(-∞, 1]`. -/
 theorem log_add_one_sub_log_sub_one {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     log (z + 1) - log (z - 1) = log ((z + 1) / (z - 1)) := by

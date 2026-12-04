@@ -113,41 +113,61 @@ private lemma abs_sub_one_lt_five_thirds_of_mem_Icc {x : ℝ} (hx : x ∈ Icc (0
     1| < 5 / 3 := by
   rw [abs_lt]; constructor <;> linarith [hx.1, hx.2]
 
-/-- **Green's identity in the parameter**:
-`Y₁(0) Y₂'(0) - Y₂(0) Y₁'(0) = (λ₂ - λ₁) ∫₀¹ (1-x²)^m y₁ y₂ dx`. -/
+/-- The weighted product integral of two regular Frobenius solutions. -/
+@[expose] def frobeniusRealGreenIntegral (m k : ℕ) (γ₁ l₁ γ₂ l₂ : ℝ) : ℝ :=
+  ∫ x in (0 : ℝ)..1, (1 - x ^ 2) ^ k * frobeniusSolutionReal m γ₁ l₁ x *
+    frobeniusSolutionReal m γ₂ l₂ x
+
+/-- The real Frobenius solution is continuous on the right half-interval. -/
+private theorem continuousOn_frobeniusReal_half (m : ℕ) (γ l : ℝ) :
+    ContinuousOn (frobeniusSolutionReal m γ l) (uIcc (0 : ℝ) 1) := by
+  intro x hx
+  rw [uIcc_of_le zero_le_one] at hx
+  exact (hasDerivAt_frobeniusReal m γ l
+    (abs_sub_one_lt_five_thirds_of_mem_Icc hx)).continuousAt.continuousWithinAt
+
+/-- Green's identity for two values of the spheroidal parameters. -/
+theorem frobeniusReal_green_identity_params (m : ℕ) (γ₁ l₁ γ₂ l₂ : ℝ) :
+    frobeniusSolutionReal m γ₁ l₁ 0 * frobeniusSolutionRealDeriv m γ₂ l₂ 0 -
+        frobeniusSolutionReal m γ₂ l₂ 0 * frobeniusSolutionRealDeriv m γ₁ l₁ 0 =
+      (l₂ - l₁) * frobeniusRealGreenIntegral m m γ₁ l₁ γ₂ l₂ +
+        (γ₂ - γ₁) * frobeniusRealGreenIntegral m (m + 1) γ₁ l₁ γ₂ l₂ := by
+  let y₁ := frobeniusSolutionReal m γ₁ l₁
+  let y₂ := frobeniusSolutionReal m γ₂ l₂
+  let A (k : ℕ) (x : ℝ) := (1 - x ^ 2) ^ k * y₁ x * y₂ x
+  let W : ℝ → ℝ := fun x => y₁ x * ((1 - x ^ 2) ^ (m + 1) * frobeniusSolutionRealDeriv m γ₂ l₂ x) -
+    y₂ x * ((1 - x ^ 2) ^ (m + 1) * frobeniusSolutionRealDeriv m γ₁ l₁ x)
+  have hW (x : ℝ) (hx : x ∈ uIcc (0 : ℝ) 1) :
+      HasDerivAt W ((l₁ - l₂) * A m x + (γ₁ - γ₂) * A (m + 1) x) x := by
+    rw [uIcc_of_le zero_le_one] at hx
+    have hb := abs_sub_one_lt_five_thirds_of_mem_Icc hx
+    have h := ((hasDerivAt_frobeniusReal m γ₁ l₁ hb).mul
+      (hasDerivAt_frobeniusReal_flux m γ₂ l₂ hb)).sub
+      ((hasDerivAt_frobeniusReal m γ₂ l₂ hb).mul (hasDerivAt_frobeniusReal_flux m γ₁ l₁ hb))
+    exact h.congr_deriv (by simp only [A, y₁, y₂, pow_succ]; ring)
+  have hA (k : ℕ) : ContinuousOn (A k) (uIcc 0 1) :=
+    (((by fun_prop : Continuous fun x : ℝ => (1 - x ^ 2) ^ k).continuousOn.mul
+      (continuousOn_frobeniusReal_half m γ₁ l₁)).mul (continuousOn_frobeniusReal_half m γ₂ l₂))
+  have h₁ := ((hA m).const_mul (l₁ - l₂)).intervalIntegrable (μ := volume)
+  have h₂ := ((hA (m + 1)).const_mul (γ₁ - γ₂)).intervalIntegrable (μ := volume)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hW (h₁.add h₂)
+  rw [intervalIntegral.integral_add h₁ h₂, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul] at hftc
+  simp only [W, zero_mul, mul_zero, sub_self, zero_pow (Nat.succ_ne_zero m),
+    zero_pow (by decide : (2 : ℕ) ≠ 0), sub_zero, one_pow, one_mul] at hftc
+  change (l₁ - l₂) * frobeniusRealGreenIntegral m m γ₁ l₁ γ₂ l₂ +
+      (γ₁ - γ₂) * frobeniusRealGreenIntegral m (m + 1) γ₁ l₁ γ₂ l₂ = _ at hftc
+  dsimp only [y₁, y₂] at hftc
+  linear_combination hftc
+
+/-- Green's identity with the spheroidal parameter fixed. -/
 private lemma frobeniusReal_green_identity (m : ℕ) (γr l₁ l₂ : ℝ) :
     frobeniusSolutionReal m γr l₁ 0 * frobeniusSolutionRealDeriv m γr l₂ 0 -
         frobeniusSolutionReal m γr l₂ 0 * frobeniusSolutionRealDeriv m γr l₁ 0 =
       (l₂ - l₁) * ∫ x in (0 : ℝ)..1, (1 - x ^ 2) ^ m * frobeniusSolutionReal m γr l₁ x *
           frobeniusSolutionReal m γr l₂ x := by
-  set y₁ := frobeniusSolutionReal m γr l₁
-  set y₂ := frobeniusSolutionReal m γr l₂
-  set W : ℝ → ℝ := fun x => y₁ x * ((1 - x ^ 2) ^ (m + 1) * frobeniusSolutionRealDeriv m γr l₂ x) -
-    y₂ x * ((1 - x ^ 2) ^ (m + 1) * frobeniusSolutionRealDeriv m γr l₁ x)
-  have hW : ∀ x ∈ uIcc (0 : ℝ) 1, HasDerivAt W ((l₁ - l₂) * ((1 - x ^ 2) ^ m * y₁ x * y₂ x)) x := by
-    intro x hx
-    rw [uIcc_of_le zero_le_one] at hx
-    have h := ((hasDerivAt_frobeniusReal m γr l₁ (abs_sub_one_lt_five_thirds_of_mem_Icc hx)).mul
-      (hasDerivAt_frobeniusReal_flux m γr l₂ (abs_sub_one_lt_five_thirds_of_mem_Icc hx))).sub
-      ((hasDerivAt_frobeniusReal m γr l₂ (abs_sub_one_lt_five_thirds_of_mem_Icc hx)).mul
-      (hasDerivAt_frobeniusReal_flux m γr l₁ (abs_sub_one_lt_five_thirds_of_mem_Icc hx)))
-    exact h.congr_deriv (by simp only [y₁, y₂]; ring)
-  have hc : ContinuousOn (fun x => (l₁ - l₂) * ((1 - x ^ 2) ^ m * y₁ x * y₂ x)) (uIcc 0 1) := by
-    have c1 : ContinuousOn y₁ (uIcc 0 1) := fun x hx => by
-      rw [uIcc_of_le zero_le_one] at hx
-      exact (hasDerivAt_frobeniusReal m γr l₁
-          (abs_sub_one_lt_five_thirds_of_mem_Icc hx)).continuousAt.continuousWithinAt
-    have c2 : ContinuousOn y₂ (uIcc 0 1) := fun x hx => by
-      rw [uIcc_of_le zero_le_one] at hx
-      exact (hasDerivAt_frobeniusReal m γr l₂
-          (abs_sub_one_lt_five_thirds_of_mem_Icc hx)).continuousAt.continuousWithinAt
-    exact continuousOn_const.mul (((by fun_prop : Continuous fun x : ℝ =>
-      (1 - x ^ 2) ^ m).continuousOn.mul c1).mul c2)
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hW hc.intervalIntegrable
-  rw [intervalIntegral.integral_const_mul] at hftc
-  simp only [W] at hftc
-  norm_num at hftc
-  linear_combination hftc
+  simpa only [frobeniusRealGreenIntegral, sub_self, zero_mul, add_zero] using
+    frobeniusReal_green_identity_params m γr l₁ γr l₂
 
 /-- Clamping to `[0, 1]`. -/
 @[expose]
@@ -174,28 +194,37 @@ private lemma unitIntervalClamp_eq_self {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     unitIntervalClamp x = x := by
   simp [unitIntervalClamp, hx.1, hx.2]
 
-/-- The Green integral is continuous in the second parameter. -/
-private lemma continuous_frobeniusReal_greenIntegral (m : ℕ) (γr l₁ : ℝ) :
-    Continuous fun l₂ =>
-      ∫ x in (0 : ℝ)..1, (1 - x ^ 2) ^ m * frobeniusSolutionReal m γr l₁ x *
-          frobeniusSolutionReal m γr l₂ x := by
-  have hY : Continuous fun p : ℝ × ℝ => frobeniusSolutionReal m γr p.1 (unitIntervalClamp p.2) :=
-    (continuousOn_frobeniusReal_and_deriv m γr).1.comp_continuous
-      (continuous_fst.prodMk (continuous_unitIntervalClamp.comp continuous_snd))
-      (fun p => ⟨mem_univ _, unitIntervalClamp_mem_Ioo _⟩)
-  set F : ℝ → ℝ → ℝ := fun l x => (1 - unitIntervalClamp x ^ 2) ^ m *
-      frobeniusSolutionReal m γr l₁ (unitIntervalClamp x) *
-    frobeniusSolutionReal m γr l (unitIntervalClamp x)
-  have hF : Continuous (Function.uncurry F) := by
-    have h1 : Continuous fun p : ℝ × ℝ => frobeniusSolutionReal m γr l₁ (unitIntervalClamp p.2) :=
-      hY.comp (continuous_const.prodMk continuous_snd)
-    exact ((continuous_const.sub ((continuous_unitIntervalClamp.comp continuous_snd).pow 2)).pow m
-      |>.mul h1).mul hY
+/-- The Green integral is continuous in the parameters of its second solution. -/
+theorem continuous_frobeniusRealGreenIntegral (m k : ℕ) (γ₁ l₁ : ℝ) :
+    Continuous fun p : ℝ × ℝ => frobeniusRealGreenIntegral m k γ₁ l₁ p.1 p.2 := by
+  let y := frobeniusSolutionReal m
+  let X : (ℝ × ℝ) × ℝ → ℝ := fun p => unitIntervalClamp p.2
+  have hX : Continuous X := continuous_unitIntervalClamp.comp continuous_snd
+  have h₁ : Continuous fun p : (ℝ × ℝ) × ℝ => y γ₁ l₁ (X p) :=
+    (continuousOn_frobeniusReal_and_deriv_joint m).1.comp_continuous
+      ((continuous_const (y := γ₁)).prodMk ((continuous_const (y := l₁)).prodMk hX))
+      (fun p => ⟨mem_univ _, mem_univ _, unitIntervalClamp_mem_Ioo _⟩)
+  have h₂ : Continuous fun p : (ℝ × ℝ) × ℝ => y p.1.1 p.1.2 (X p) :=
+    (continuousOn_frobeniusReal_and_deriv_joint m).1.comp_continuous
+      (continuous_fst.fst.prodMk (continuous_fst.snd.prodMk hX))
+      (fun p => ⟨mem_univ _, mem_univ _, unitIntervalClamp_mem_Ioo _⟩)
+  let F : (ℝ × ℝ) → ℝ → ℝ := fun p x => (1 - unitIntervalClamp x ^ 2) ^ k *
+    y γ₁ l₁ (unitIntervalClamp x) * y p.1 p.2 (unitIntervalClamp x)
+  have hF : Continuous (Function.uncurry F) :=
+    ((continuous_const.sub (hX.pow 2)).pow k |>.mul h₁).mul h₂
   refine (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
     hF 0 1).congr fun l => ?_
   refine intervalIntegral.integral_congr fun x hx => ?_
   rw [uIcc_of_le zero_le_one] at hx
-  simp only [F, unitIntervalClamp_eq_self hx]
+  simp only [F, unitIntervalClamp_eq_self hx, y]
+
+/-- The Green integral with the spheroidal parameter fixed is continuous in the second eigenvalue
+parameter. -/
+private lemma continuous_frobeniusReal_greenIntegral (m : ℕ) (γr l₁ : ℝ) :
+    Continuous fun l₂ =>
+      ∫ x in (0 : ℝ)..1, (1 - x ^ 2) ^ m * frobeniusSolutionReal m γr l₁ x *
+          frobeniusSolutionReal m γr l₂ x :=
+  (continuous_frobeniusRealGreenIntegral m m γr l₁).comp (continuous_const.prodMk continuous_id)
 
 /-- Positivity of the integral of a continuous nonnegative function that is nonzero at an
 interior point. -/
@@ -217,26 +246,61 @@ private lemma intervalIntegral_pos_of_nonneg_of_ne_zero {f : ℝ → ℝ} {a b x
     ⟨hx.2, Ioo_subset_Ioc_self hx.1⟩
   exact (hU.measure_pos volume ⟨x₀, hx₀, hne⟩).trans_le (measure_mono hsub)
 
-/-- The diagonal Green integral is positive. -/
-private lemma frobeniusReal_greenIntegral_self_pos (m : ℕ) (γr lam : ℝ) :
-    0 < ∫ x in (0 : ℝ)..1, (1 - x ^ 2) ^ m * frobeniusSolutionReal m γr lam x *
-        frobeniusSolutionReal m γr lam x := by
-  have hy1 : ContinuousAt (frobeniusSolutionReal m γr lam) 1 :=
-    (hasDerivAt_frobeniusReal m γr lam (by norm_num)).continuousAt
-  have hev : ∀ᶠ x in 𝓝[<] (1 : ℝ), frobeniusSolutionReal m γr lam x ≠ 0 ∧ x ∈ Ioo (0 : ℝ) 1 :=
-    ((hy1.eventually_ne (by rw [frobeniusReal_one]; norm_num)).filter_mono nhdsWithin_le_nhds).and
-      (Ioo_mem_nhdsLT (by norm_num))
-  obtain ⟨x₀, hx₀, hx₀'⟩ := hev.exists
-  have hc : ContinuousOn (frobeniusSolutionReal m γr lam) (Icc 0 1) := fun x hx =>
-    (hasDerivAt_frobeniusReal m γr lam
-        (abs_sub_one_lt_five_thirds_of_mem_Icc hx)).continuousAt.continuousWithinAt
+/-- The regular solution is nonzero at some point strictly between the midpoint and endpoint. -/
+private theorem exists_ne_zero_frobeniusReal_half (m : ℕ) (γ l : ℝ) :
+    ∃ x ∈ Ioo (0 : ℝ) 1, frobeniusSolutionReal m γ l x ≠ 0 := by
+  have hy : ContinuousAt (frobeniusSolutionReal m γ l) 1 :=
+    (hasDerivAt_frobeniusReal m γ l (by norm_num)).continuousAt
+  have hne : frobeniusSolutionReal m γ l 1 ≠ 0 := by rw [frobeniusReal_one]; norm_num
+  obtain ⟨x, hne, hx⟩ := (((hy.eventually_ne hne).filter_mono nhdsWithin_le_nhds).and
+    (Ioo_mem_nhdsLT zero_lt_one : Ioo (0 : ℝ) 1 ∈ 𝓝[<] (1 : ℝ))).exists
+  exact ⟨x, hx, hne⟩
+
+/-- A diagonal Green integral is positive. -/
+theorem frobeniusRealGreenIntegral_pos (m k : ℕ) (γ l : ℝ) :
+    0 < frobeniusRealGreenIntegral m k γ l γ l := by
+  obtain ⟨x, hx, hne⟩ := exists_ne_zero_frobeniusReal_half m γ l
+  have hp : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
+  have hc := continuousOn_frobeniusReal_half m γ l
+  rw [uIcc_of_le zero_le_one] at hc
   refine intervalIntegral_pos_of_nonneg_of_ne_zero zero_lt_one
-    (((by fun_prop : Continuous fun x : ℝ => (1 - x ^ 2) ^ m).continuousOn.mul hc).mul hc)
-    (fun x hx => ?_) hx₀' ?_
-  · have : 0 ≤ 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
-    rw [mul_assoc]; exact mul_nonneg (pow_nonneg this m) (mul_self_nonneg _)
-  · have : 0 < 1 - x₀ ^ 2 := by nlinarith [hx₀'.1, hx₀'.2]
-    exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ this.ne') hx₀) hx₀
+    (((by fun_prop : Continuous fun t : ℝ => (1 - t ^ 2) ^ k).continuousOn.mul hc).mul hc)
+    (fun t ht => ?_) hx (mul_ne_zero (mul_ne_zero (pow_ne_zero _ hp.ne') hne) hne)
+  have ht' : 0 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
+  rw [mul_assoc]
+  exact mul_nonneg (pow_nonneg ht' k) (mul_self_nonneg _)
+
+/-- A diagonal Green integral strictly decreases when multiplied by another factor of `1-x²`. -/
+theorem frobeniusRealGreenIntegral_succ_lt (m k : ℕ) (γ l : ℝ) :
+    frobeniusRealGreenIntegral m (k + 1) γ l γ l < frobeniusRealGreenIntegral m k γ l γ l := by
+  let Y := frobeniusSolutionReal m γ l
+  let F (k : ℕ) (x : ℝ) := (1 - x ^ 2) ^ k * Y x * Y x
+  let G (x : ℝ) := x ^ 2 * F k x
+  have hF (k : ℕ) : ContinuousOn (F k) (uIcc 0 1) :=
+    (((by fun_prop : Continuous fun x : ℝ => (1 - x ^ 2) ^ k).continuousOn.mul
+      (continuousOn_frobeniusReal_half m γ l)).mul (continuousOn_frobeniusReal_half m γ l))
+  have hC : ContinuousOn G (uIcc 0 1) := (continuous_id.pow 2).continuousOn.mul (hF k)
+  have hdiff :
+      frobeniusRealGreenIntegral m k γ l γ l - frobeniusRealGreenIntegral m (k + 1) γ l γ l =
+        ∫ x in (0 : ℝ)..1, G x := by
+    change (∫ x in (0 : ℝ)..1, F k x) - (∫ x in (0 : ℝ)..1, F (k + 1) x) = _
+    rw [← intervalIntegral.integral_sub (hF k).intervalIntegrable (hF (k + 1)).intervalIntegrable]
+    apply intervalIntegral.integral_congr
+    intro x _
+    simp only [F, G, pow_succ]
+    ring
+  obtain ⟨x, hx, hne⟩ := exists_ne_zero_frobeniusReal_half m γ l
+  have hp : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
+  have hneq : G x ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ hx.1.ne') (mul_ne_zero (mul_ne_zero (pow_ne_zero _ hp.ne') hne) hne)
+  have hpG : 0 < ∫ x in (0 : ℝ)..1, G x := by
+    rw [uIcc_of_le zero_le_one] at hC
+    refine intervalIntegral_pos_of_nonneg_of_ne_zero zero_lt_one hC (fun t ht => ?_) hx hneq
+    have ht' : 0 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
+    dsimp only [G, F]
+    rw [mul_assoc ((1 - t ^ 2) ^ k)]
+    exact mul_nonneg (sq_nonneg t) (mul_nonneg (pow_nonneg ht' k) (mul_self_nonneg _))
+  linarith
 
 /-- **The Wronskian in `λ` is positive**: `Y(0) ∂_λY'(0) - Y'(0) ∂_λY(0) > 0`. -/
 private lemma frobeniusReal_paramWronskian_pos (m : ℕ) (γr lam : ℝ) :
@@ -263,7 +327,7 @@ private lemma frobeniusReal_paramWronskian_pos (m : ℕ) (γr lam : ℝ) :
     rw [slope_def_field, hfe, hfe, sub_self, zero_mul, sub_zero]
     field_simp [sub_ne_zero.2 hμ]
   have e := hf.unique hg
-  have hpos := frobeniusReal_greenIntegral_self_pos m γr lam
+  have hpos : 0 < Φ lam := frobeniusRealGreenIntegral_pos m m γr lam
   linarith
 
 /-- For `λ - m(m+1) < -|γ²|`, `Y(0) Y'(0) < 0`. -/
@@ -307,7 +371,7 @@ private lemma frobeniusReal_mul_deriv_zero_neg (m : ℕ) (γr lam : ℝ)
   simpa [ψ] using this
 
 /-- Membership in the spectrum: `λ ∈ spec ↔ Y(0) Y'(0) = 0`. -/
-private lemma mem_factorSpectrum_iff (m : ℕ) (γr lam : ℝ) :
+theorem mem_factorSpectrum_iff (m : ℕ) (γr lam : ℝ) :
     lam ∈ factorSpectrum m γr ↔ frobeniusSolutionReal m γr lam 0 *
         frobeniusSolutionRealDeriv m γr lam 0 = 0 := by
   constructor
@@ -317,6 +381,23 @@ private lemma mem_factorSpectrum_iff (m : ℕ) (γr lam : ℝ) :
   · intro h
     refine exists_entire_factorSolution ?_
     rw [frobeniusSolution_mul_deriv_zero_eq_ofReal, h, Complex.ofReal_zero]
+
+/-- The zeros of the spectral characteristic function are simple. -/
+theorem deriv_frobeniusReal_mul_deriv_zero_ne_zero (m : ℕ) (γr lam : ℝ)
+    (hz : frobeniusSolutionReal m γr lam 0 * frobeniusSolutionRealDeriv m γr lam 0 = 0) :
+    deriv (fun l =>
+      frobeniusSolutionReal m γr l 0 * frobeniusSolutionRealDeriv m γr l 0) lam ≠ 0 := by
+  have hd := ((hasDerivAt_frobeniusReal_zero_param m γr lam).mul
+    (hasDerivAt_frobeniusRealDeriv_zero_param m γr lam)).deriv
+  have hW := frobeniusReal_paramWronskian_pos m γr lam
+  change deriv (fun l =>
+    frobeniusSolutionReal m γr l 0 * frobeniusSolutionRealDeriv m γr l 0) lam = _ at hd
+  rw [hd]
+  rcases mul_eq_zero.mp hz with h₀ | h₁
+  · simp only [h₀, zero_mul, add_zero, zero_sub] at hW ⊢
+    exact ne_of_lt (by linarith)
+  · simp only [h₁, zero_mul, mul_zero, zero_add, sub_zero] at hW ⊢
+    exact ne_of_gt hW
 
 /-- **The lowest eigenvalue is even**: at the smallest element of the spectrum, `Y'(0) = 0`. -/
 private lemma frobeniusRealDeriv_zero_eq_zero_of_lowest (m : ℕ) (γr lam : ℝ)

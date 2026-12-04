@@ -8,6 +8,8 @@ module
 public import DLMF.Statistical.Basic.IncompleteGamma
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.IncompleteGamma.SeriesRecurrences
+import DLMF.IncompleteGamma.ParameterZeroConvexity
+import DLMF.IncompleteGamma.ParameterZeroContinuation
 import DLMF.IncompleteGamma.IncrementSeries
 import DLMF.IncompleteGamma.ContinuedProperties
 import DLMF.Statistical.IncompleteGamma
@@ -15,6 +17,8 @@ import DLMF.Confluent.Regularized
 import DLMF.Hypergeometric.Basic.RealPochhammer
 import DLMF.Confluent.Basic.KummerProperties
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # Real and parameter zeros of the incomplete Gamma function, DLMF §8.13
@@ -50,7 +54,7 @@ opposite endpoint signs this proves the exact negative-argument parameter-zero c
 public noncomputable section
 open Complex
 open Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
-open scoped Real Topology Nat
+open scoped Real Topology Nat ComplexConjugate
 namespace DLMF.Confluent
 
 open DLMF.Statistical
@@ -840,6 +844,207 @@ theorem IncompleteGammaZeros.existsUnique_parameter_zero_negative_x (m : ℕ) {x
   refine ⟨a, ⟨ha.1, ha.2, hza⟩, fun b hb => ?_⟩
   exact IncompleteGammaZeros.unique_parameter_zero_negative_x m hx ⟨hb.1, hb.2.1⟩ ha hb.2.2 hza
 
+/-! ### Positive-argument parameter zeros -/
+
+private def parameterZeroGap (n : ℕ) : Set ℝ :=
+  Ioo (-2 * (n : ℝ)) (1 - 2 * n)
+
+private theorem parameterZeroGap_nonInteger {n : ℕ} {a : ℝ} (ha : a ∈ parameterZeroGap n) :
+    ∀ k : ℤ, a ≠ k :=
+  IncompleteGammaZeros.nonInteger_of_Ioo (m := -2 * n)
+    (by push_cast; linarith [ha.1]) (by push_cast; linarith [ha.2])
+
+private theorem parameterZeroGap_gamma_pos {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
+    (ha : a ∈ parameterZeroGap n) : 0 < Real.Gamma a := by
+  have h := IncompleteGammaZeros.Gamma_sign (2 * n - 1) (x := a)
+    (by rw [Nat.cast_sub (by omega)]; push_cast; linarith [ha.1])
+    (by rw [Nat.cast_sub (by omega)]; push_cast; linarith [ha.2])
+  rw [show 2 * n - 1 + 1 = 2 * n by omega, pow_mul] at h
+  norm_num at h
+  linarith
+
+private def realParameterValue (a x : ℝ) : ℝ := (tricomiIncompleteGamma a x).re
+
+private theorem tricomiIncompleteGamma_eq_realParameterValue (a x : ℝ) :
+    tricomiIncompleteGamma a x = (realParameterValue a x : ℂ) := by
+  have h : tricomiIncompleteGamma a x =
+      ((Real.exp (-x) * IncompleteGammaZeros.expScaled a x : ℝ) : ℂ) := by
+    rw [IncompleteGammaZeros.tricomiIncompleteGamma_eq_exp_mul,
+      ← ofReal_neg, ← ofReal_exp, ← ofReal_mul]
+  simp only [realParameterValue, h, ofReal_re]
+
+private theorem realParameterValue_continuous (x : ℝ) :
+    Continuous (fun a : ℝ => realParameterValue a x) :=
+  continuous_re.comp ((continuous_tricomiIncompleteGamma_param x).comp continuous_ofReal)
+
+private theorem realParameterValue_on_parameter_pole (m : ℕ) (x : ℝ) :
+    realParameterValue (-(m : ℝ)) x = x ^ m := by
+  unfold realParameterValue
+  rw [ofReal_neg, ofReal_natCast, tricomiIncompleteGamma_neg_nat, ← ofReal_pow, ofReal_re]
+
+private theorem deriv_parameter_eq_zero_of_localMin {a x : ℝ}
+    (hmin : IsLocalMin (fun b => realParameterValue b x) a) :
+    deriv (fun b : ℂ => tricomiIncompleteGamma b x) a = 0 := by
+  have hA := IncompleteGammaZeros.analyticAt_tricomiIncompleteGamma_parameter x a
+  have h := hA.differentiableAt.hasDerivAt
+  have hre := h.real_of_complex.deriv
+  change deriv (fun b => realParameterValue b x) a = _ at hre
+  rw [hmin.deriv_eq_zero] at hre
+  have him := (h.const_mul I).real_of_complex.deriv
+  have hz : (fun b : ℝ => (I * tricomiIncompleteGamma b x).re) = fun _ => 0 := by
+    funext b
+    rw [tricomiIncompleteGamma_eq_realParameterValue b x]
+    simp
+  rw [hz, deriv_const, Complex.mul_re, I_re, I_im, zero_mul, one_mul, zero_sub] at him
+  exact Complex.ext (by simpa using hre.symm) (by rw [zero_im]; linarith)
+
+private theorem realParameterValue_sign {n : ℕ} (hn : 1 ≤ n) {a x : ℝ}
+    (ha : a ∈ parameterZeroGap n) (hx : 0 < x) :
+    (0 < realParameterValue a x ↔ Real.scIncGammaPositiveZero a < x) ∧
+      (realParameterValue a x < 0 ↔ x < Real.scIncGammaPositiveZero a) := by
+  let z := Real.scIncGammaPositiveZero a
+  obtain ⟨_, hz, hziff⟩ := tricomiIncompleteGamma_two_real_zeros hn ha.1 ha.2
+  have hz0 : tricomiIncompleteGamma a z = 0 := (hziff z).mpr (Or.inr rfl)
+  let g : ℝ → ℝ := fun t => Real.Gamma a * (t ^ a * realParameterValue a t)
+  have hg : StrictMonoOn g (Ioi 0) := by
+    have hg' := IncompleteGammaZeros.mono_pos (parameterZeroGap_nonInteger ha)
+    have he (t : ℝ) : g t =
+        Real.Gamma a * (t ^ a * Real.exp (-t) * IncompleteGammaZeros.expScaled a t) := by
+      unfold g realParameterValue
+      rw [IncompleteGammaZeros.tricomiIncompleteGamma_eq_exp_mul,
+        ← ofReal_neg, ← ofReal_exp, ← ofReal_mul, ofReal_re]
+      ring
+    exact fun u hu v hv huv => by rw [he, he]; exact hg' hu hv huv
+  have hgz : g z = 0 := by simp [g, realParameterValue, hz0]
+  have hgx : g x = (Real.Gamma a * x ^ a) * realParameterValue a x := by unfold g; ring
+  have hpos : 0 < Real.Gamma a * x ^ a :=
+    mul_pos (parameterZeroGap_gamma_pos hn ha) (Real.rpow_pos_of_pos hx _)
+  have he₁ : 0 < g x ↔ z < x := by
+    rw [← hgz]
+    exact hg.lt_iff_lt hz hx
+  have he₂ : g x < 0 ↔ x < z := by
+    rw [← hgz]
+    exact hg.lt_iff_lt hx hz
+  rw [hgx, mul_pos_iff_of_pos_left hpos] at he₁
+  rw [hgx] at he₂
+  refine ⟨he₁, ?_⟩
+  rw [← he₂]
+  exact ⟨mul_neg_of_pos_of_neg hpos, fun h =>
+    lt_of_not_ge (fun hh => (not_lt_of_ge (mul_nonneg hpos.le hh)) h)⟩
+
+private theorem exists_parameter_double_zero {n : ℕ} (hn : 1 ≤ n) :
+    ∃ a x : ℝ, a ∈ parameterZeroGap n ∧ 0 < x ∧
+      tricomiIncompleteGamma a x = 0 ∧ deriv (fun b : ℂ => tricomiIncompleteGamma b x) a = 0 := by
+  classical
+  let L : ℝ := -2 * (n : ℝ)
+  let H : ℝ := 1 - 2 * (n : ℝ)
+  let q : ℝ → ℝ := fun a => if a ∈ parameterZeroGap n then Real.scIncGammaPositiveZero a else 0
+  have L_lt_H : L < H := by unfold L H; linarith
+  have hL : L = -((2 * n : ℕ) : ℝ) := by dsimp [L]; push_cast; ring
+  have hH : H = -((2 * n - 1 : ℕ) : ℝ) := by
+    dsimp [H]
+    rw [Nat.cast_sub (by omega)]
+    push_cast
+    ring
+  have hq_eq {a : ℝ} (ha : a ∈ parameterZeroGap n) :
+      q a = Real.scIncGammaPositiveZero a := ite_eq_left ha
+  have hq_nonneg (b : ℝ) : 0 ≤ q b := by
+    by_cases hb : b ∈ parameterZeroGap n
+    · rw [hq_eq hb]
+      exact (tricomiIncompleteGamma_two_real_zeros hn hb.1 hb.2).2.1.le
+    · simp [q, hb]
+  have hq_pos {b : ℝ} (hb : b ∈ parameterZeroGap n) : 0 < q b := by
+    rw [hq_eq hb]
+    exact (tricomiIncompleteGamma_two_real_zeros hn hb.1 hb.2).2.1
+  have hends {b : ℝ} (hb : b ∈ Icc L H) (hbi : b ∉ parameterZeroGap n) :
+      b = L ∨ b = H := by
+    by_contra! h
+    exact hbi ⟨lt_of_le_of_ne hb.1 (Ne.symm h.1), lt_of_le_of_ne hb.2 h.2⟩
+  have hq_cont : ContinuousOn q (Icc L H) := by
+    intro b hb
+    change Tendsto q (𝓝[Icc L H] b) (𝓝 (q b))
+    refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+    have hupper : ∀ᶠ c in 𝓝[Icc L H] b, q c < q b + ε := by
+      let x := q b + ε
+      have hx : 0 < x := by unfold x; linarith [hq_nonneg b]
+      have hval : 0 < realParameterValue b x := by
+        by_cases hbi : b ∈ parameterZeroGap n
+        · apply (realParameterValue_sign hn hbi hx).1.mpr
+          simp only [x, q, hbi, ↓reduceIte]
+          linarith
+        · rcases hends hb hbi with h | h
+          · rw [h, hL, realParameterValue_on_parameter_pole]
+            positivity
+          · rw [h, hH, realParameterValue_on_parameter_pole]
+            positivity
+      have hbCt : Tendsto (fun c : ℝ => realParameterValue c x) (𝓝[Icc L H] b)
+          (𝓝 (realParameterValue b x)) :=
+        (realParameterValue_continuous x).continuousAt.continuousWithinAt
+      have hnear := (tendsto_order.1 hbCt).1 0 hval
+      filter_upwards [hnear] with c hc
+      by_cases hci : c ∈ parameterZeroGap n
+      · change q c < x
+        rw [hq_eq hci]
+        exact (realParameterValue_sign hn hci hx).1.mp hc
+      · simp only [q, hci, ↓reduceIte]
+        exact hx
+    have hlower : ∀ᶠ c in 𝓝[Icc L H] b, q b - ε < q c := by
+      by_cases hbi : b ∈ parameterZeroGap n
+      · let x := max (q b - ε / 2) (q b / 2)
+        have hx : 0 < x :=
+          (half_pos (hq_pos hbi)).trans_le (le_max_right _ _)
+        have hxl : x < q b := by
+          exact max_lt_iff.mpr ⟨by linarith, half_lt_self (hq_pos hbi)⟩
+        have hval : realParameterValue b x < 0 := (realParameterValue_sign hn hbi hx).2.mpr
+          (by simpa only [q, hbi, ↓reduceIte] using hxl)
+        have hbCt : Tendsto (fun c : ℝ => realParameterValue c x) (𝓝[Icc L H] b)
+            (𝓝 (realParameterValue b x)) :=
+          (realParameterValue_continuous x).continuousAt.continuousWithinAt
+        have hnear := (tendsto_order.1 hbCt).2 0 hval
+        have hinner : ∀ᶠ c in 𝓝[Icc L H] b, c ∈ parameterZeroGap n :=
+          nhdsWithin_le_nhds (isOpen_Ioo.mem_nhds hbi)
+        filter_upwards [hnear, hinner] with c hc hci
+        have hlt : x < q c := by
+          rw [hq_eq hci]
+          exact (realParameterValue_sign hn hci hx).2.mp hc
+        exact (show q b - ε < x from (by linarith : q b - ε < q b - ε / 2).trans_le
+          (le_max_left _ _)).trans hlt
+      · refine Eventually.of_forall fun c => ?_
+        have hb0 : q b = 0 := ite_eq_right hbi
+        rw [hb0]
+        linarith [hq_nonneg c]
+    filter_upwards [hupper, hlower] with c hc hd
+    rw [Real.dist_eq, abs_lt]
+    exact ⟨by linarith, by linarith⟩
+  obtain ⟨a, _, haMax⟩ := isCompact_Icc.exists_isMaxOn
+    (nonempty_Icc.mpr L_lt_H.le) hq_cont
+  let b₀ := (L + H) / 2
+  have hb₀ : b₀ ∈ parameterZeroGap n := by
+    change L < b₀ ∧ b₀ < H
+    constructor <;> unfold b₀ <;> linarith
+  have hqMax : 0 < q a := (hq_pos hb₀).trans_le (haMax (Ioo_subset_Icc_self hb₀))
+  have haI : a ∈ parameterZeroGap n := by
+    by_contra ha
+    simp [q, ha] at hqMax
+  let x := q a
+  have hxa : x = Real.scIncGammaPositiveZero a := by simp [x, q, haI]
+  have hzero : tricomiIncompleteGamma a x = 0 :=
+    (tricomiIncompleteGamma_two_real_zeros hn haI.1 haI.2).2.2 x |>.mpr (Or.inr hxa)
+  have hmin : IsLocalMin (fun b => realParameterValue b x) a := by
+    change ∀ᶠ b in 𝓝 a, realParameterValue a x ≤ realParameterValue b x
+    filter_upwards [isOpen_Ioo.mem_nhds haI] with b hb
+    have hle : q b ≤ x := haMax (Ioo_subset_Icc_self hb)
+    change realParameterValue a x ≤ realParameterValue b x
+    have hza : realParameterValue a x = 0 := by simp [realParameterValue, hzero]
+    rw [hza]
+    rcases hle.lt_or_eq with hlt | he
+    · apply ((realParameterValue_sign hn hb hqMax).1.mpr _).le
+      exact (hq_eq hb).symm.trans_lt hlt
+    · have hxb : x = Real.scIncGammaPositiveZero b := he.symm.trans (hq_eq hb)
+      have hz := (tricomiIncompleteGamma_two_real_zeros hn hb.1 hb.2).2.2 x |>.mpr (Or.inr hxb)
+      simp [realParameterValue, hz]
+  exact ⟨a, x, haI, hqMax, hzero, deriv_parameter_eq_zero_of_localMin hmin⟩
+
 /-- The double parameter zero `(a_n*, x_n*)` of DLMF 8.13(ii): a point with
 `-2n < a_n* < 1 - 2n` and `x_n* > 0` at which `γ*(a, x)` and `∂γ*(a, x)/∂a` both vanish, so that
 the two real `a`-zeros of `γ*(·, x)` in `(-2n, 2 - 2n)` coalesce. It is chosen by
@@ -885,6 +1090,108 @@ theorem tricomiIncompleteGamma_two_parameter_zeros_negative_x {n : ℕ} (hn : 1 
   rw [hs]
   exact Set.ncard_pair hab
 
+private theorem scIncGammaDoubleZero_spec {n : ℕ} (hn : 1 ≤ n) :
+    let p := scIncGammaDoubleZero n
+    p.1 ∈ parameterZeroGap n ∧ 0 < p.2 ∧ tricomiIncompleteGamma p.1 p.2 = 0 ∧
+      deriv (fun a : ℂ => tricomiIncompleteGamma a p.2) p.1 = 0 := by
+  obtain ⟨a, x, ha, hx, hz, hd⟩ := exists_parameter_double_zero hn
+  have hp := Classical.epsilon_spec (p := fun p : ℝ × ℝ =>
+    -2 * (n : ℝ) < p.1 ∧ p.1 < 1 - 2 * n ∧ 0 < p.2 ∧ tricomiIncompleteGamma p.1 p.2 = 0 ∧
+      deriv (fun a : ℂ => tricomiIncompleteGamma a p.2) p.1 = 0)
+    ⟨(a, x), ha.1, ha.2, hx, hz, hd⟩
+  exact ⟨⟨hp.1, hp.2.1⟩, hp.2.2.1, hp.2.2.2⟩
+
+private theorem parameterZeroPotential_eq_zero {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
+    (ha : a ∈ parameterZeroGap n) (x : ℝ) :
+    IncompleteGammaZeros.parameterZeroPotential x a = 0 ↔ tricomiIncompleteGamma a x = 0 := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hpos : 0 < -a * Real.Gamma a * Real.exp x :=
+    mul_pos (mul_pos (by linarith [ha.2]) (parameterZeroGap_gamma_pos hn ha)) (Real.exp_pos _)
+  rw [tricomiIncompleteGamma_eq_realParameterValue, ofReal_eq_zero,
+    IncompleteGammaZeros.parameterZeroPotential, mul_eq_zero, or_iff_right hpos.ne']
+  rfl
+
+private theorem parameterZeroCount_below {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 < x)
+    (hx1 : x < (scIncGammaDoubleZero n).2) :
+    ({a : ℝ | -2 * (n : ℝ) < a ∧ a < 1 - 2 * n ∧ tricomiIncompleteGamma a x = 0} :
+      Set ℝ).ncard = 2 := by
+  let p := scIncGammaDoubleZero n
+  let L : ℝ := -2 * (n : ℝ)
+  let H : ℝ := 1 - 2 * (n : ℝ)
+  let f : ℝ → ℝ := fun a => realParameterValue a x
+  obtain ⟨hp, hp₂, hzero, _⟩ := scIncGammaDoubleZero_spec hn
+  have hpz : p.2 = Real.scIncGammaPositiveZero p.1 := by
+    obtain ⟨hneg, -, hz⟩ := tricomiIncompleteGamma_two_real_zeros hn hp.1 hp.2
+    exact ((hz _).mp hzero).resolve_left (fun h => by rw [h] at hp₂; linarith)
+  have hfp : f p.1 < 0 := (realParameterValue_sign hn hp hx).2.mpr (hpz ▸ hx1)
+  have hfL : 0 < f L := by
+    unfold f
+    rw [show L = -((2 * n : ℕ) : ℝ) by dsimp [L]; push_cast; ring,
+      realParameterValue_on_parameter_pole]
+    positivity
+  have hfH : 0 < f H := by
+    unfold f
+    rw [show H = -((2 * n - 1 : ℕ) : ℝ) by
+      dsimp [H]
+      rw [Nat.cast_sub (by omega)]
+      push_cast
+      ring, realParameterValue_on_parameter_pole]
+    positivity
+  have hf : Continuous f := realParameterValue_continuous x
+  obtain ⟨a, ha, hfa⟩ := intermediate_value_Ioo' hp.1.le hf.continuousOn ⟨hfp, hfL⟩
+  obtain ⟨b, hb, hfb⟩ := intermediate_value_Ioo hp.2.le hf.continuousOn ⟨hfp, hfH⟩
+  have haI : a ∈ parameterZeroGap n := ⟨ha.1, ha.2.trans hp.2⟩
+  have hbI : b ∈ parameterZeroGap n := ⟨hp.1.trans hb.1, hb.2⟩
+  have hab : a < b := ha.2.trans hb.1
+  let G := IncompleteGammaZeros.parameterZeroPotential x
+  have hG : StrictConvexOn ℝ (parameterZeroGap n) G :=
+    IncompleteGammaZeros.parameterZeroPotential_strictConvexOn hn hx
+      (fun a ha => IncompleteGammaZeros.nonInteger (parameterZeroGap_nonInteger ha))
+  have hbetween {c d e : ℝ} (hc : c ∈ parameterZeroGap n) (he : e ∈ parameterZeroGap n)
+      (hcd : c < d) (hde : d < e) (hzc : G c = 0) (hze : G e = 0) : G d < 0 := by
+    let u := (e - d) / (e - c)
+    let v := (d - c) / (e - c)
+    have hpos : 0 < e - c := sub_pos.mpr (hcd.trans hde)
+    have hu : 0 < u := div_pos (sub_pos.mpr hde) hpos
+    have hv : 0 < v := div_pos (sub_pos.mpr hcd) hpos
+    have huv : u + v = 1 := by
+      dsimp [u, v]
+      rw [← add_div, sub_add_sub_cancel, div_self hpos.ne']
+    have hcd' : u * c + v * e = d := by
+      dsimp [u, v]
+      field_simp [hpos.ne']
+      ring
+    have hg := hG.2 hc he (hcd.trans hde).ne hu hv huv
+    simp only [smul_eq_mul, hcd', hzc, hze, mul_zero, add_zero] at hg
+    exact hg
+  have hza : tricomiIncompleteGamma a x = 0 := by
+    rw [tricomiIncompleteGamma_eq_realParameterValue]
+    exact ofReal_eq_zero.mpr hfa
+  have hzb : tricomiIncompleteGamma b x = 0 := by
+    rw [tricomiIncompleteGamma_eq_realParameterValue]
+    exact ofReal_eq_zero.mpr hfb
+  have hgza : G a = 0 := (parameterZeroPotential_eq_zero hn haI x).mpr hza
+  have hgzb : G b = 0 := (parameterZeroPotential_eq_zero hn hbI x).mpr hzb
+  have hset : ({c : ℝ | -2 * (n : ℝ) < c ∧ c < 1 - 2 * n ∧ tricomiIncompleteGamma c x = 0}
+      : Set ℝ) = {a, b} := by
+    ext c
+    constructor
+    · rintro ⟨hc₁, hc₂, hc₀⟩
+      have hcI : c ∈ parameterZeroGap n := ⟨hc₁, hc₂⟩
+      have hzc : G c = 0 := (parameterZeroPotential_eq_zero hn hcI x).mpr hc₀
+      rcases lt_trichotomy c a with hca | rfl | hac
+      · exact ((hbetween hcI hbI hca hab hzc hgzb).ne hgza).elim
+      · simp
+      · rcases lt_trichotomy c b with hcb | rfl | hbc
+        · exact ((hbetween haI hbI hac hcb hgza hgzb).ne hzc).elim
+        · simp
+        · exact ((hbetween haI hcI hab hbc hgza hzc).ne hgzb).elim
+    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]
+      rintro (rfl | rfl)
+      · exact ⟨haI.1, haI.2, hza⟩
+      · exact ⟨hbI.1, hbI.2, hzb⟩
+  rw [hset, Set.ncard_pair hab.ne]
+
 /-- DLMF 8.13(ii): for `n ≥ 1` and `0 < x < x_n*`, where `x_n*` is the second component of the
 double zero `scIncGammaDoubleZero n`, the function `a ↦ γ*(a, x)` has exactly two real zeros in
 `(-2n, 1 - 2n)`. -/
@@ -893,7 +1200,7 @@ theorem tricomiIncompleteGamma_two_parameter_zeros_positive_x {n : ℕ} (hn : 1 
     (hx1 : x < (scIncGammaDoubleZero n).2) :
     ({a : ℝ | -2*(n : ℝ) < a ∧ a < 1-2*(n : ℝ) ∧ tricomiIncompleteGamma a x=0} : Set
         ℝ).ncard=2 := by
-  sorry
+  exact parameterZeroCount_below hn hx hx1
 
 /-- At coalescence the two zeros are counted with multiplicity, not as distinct points. -/
 theorem tricomiIncompleteGamma_double_parameter_zero {n : ℕ} (hn : 1 ≤ n) :
@@ -902,7 +1209,40 @@ theorem tricomiIncompleteGamma_double_parameter_zero {n : ℕ} (hn : 1 ≤ n) :
         iteratedDeriv 2 (fun a : ℂ => tricomiIncompleteGamma a p.2) p.1 ≠ 0 ∧
         ({a : ℝ | -2*(n : ℝ) < a ∧ a < 1-2*(n : ℝ) ∧ tricomiIncompleteGamma a p.2=0} : Set
             ℝ).ncard=1 := by
-  sorry
+  let p := scIncGammaDoubleZero n
+  obtain ⟨hp, hx, hz, hd⟩ := scIncGammaDoubleZero_spec hn
+  let G := IncompleteGammaZeros.parameterZeroPotential p.2
+  have hnoPole : ∀ a ∈ parameterZeroGap n, ∀ k : ℕ, (a : ℂ) ≠ -(k : ℂ) :=
+    fun a ha => IncompleteGammaZeros.nonInteger (parameterZeroGap_nonInteger ha)
+  have hG := IncompleteGammaZeros.parameterZeroPotential_strictConvexOn hn hx hnoPole
+  obtain ⟨hstat, hsecond⟩ :=
+    IncompleteGammaZeros.parameterZeroPotential_stationary hn hx hnoPole hp hz hd
+  have hsecond' : iteratedDeriv 2 (fun a : ℂ => tricomiIncompleteGamma a p.2) p.1 ≠ 0 := by
+    intro he
+    rw [he, zero_re] at hsecond
+    exact (lt_irrefl _ hsecond).elim
+  refine ⟨hp.1, hp.2, hx, hz, hd, hsecond', ?_⟩
+  have hGp : G p.1 = 0 := (parameterZeroPotential_eq_zero hn hp p.2).mpr hz
+  have he : ({a : ℝ | -2 * (n : ℝ) < a ∧ a < 1 - 2 * n ∧
+      tricomiIncompleteGamma a p.2 = 0} : Set ℝ) = {p.1} := by
+    ext a
+    constructor
+    · rintro ⟨ha₀, ha₁, haz⟩
+      have ha : a ∈ parameterZeroGap n := ⟨ha₀, ha₁⟩
+      have hGa : G a = 0 := (parameterZeroPotential_eq_zero hn ha p.2).mpr haz
+      rcases lt_trichotomy a p.1 with hlt | heq | hgt
+      · have hb := hG.slope_lt_deriv ha hp hlt hstat.differentiableAt
+        change slope G a p.1 < deriv G p.1 at hb
+        rw [slope_def_field, hGp, hGa, sub_self, zero_div, hstat.deriv] at hb
+        exact (lt_irrefl _ hb).elim
+      · exact heq
+      · have hb := hG.deriv_lt_slope hp ha hgt hstat.differentiableAt
+        change deriv G p.1 < slope G p.1 a at hb
+        rw [slope_def_field, hGp, hGa, sub_self, zero_div, hstat.deriv] at hb
+        exact (lt_irrefl _ hb).elim
+    · rintro rfl
+      exact ⟨hp.1, hp.2, hz⟩
+  rw [he, Set.ncard_singleton]
 
 /-- DLMF 8.13(ii): at `x = 0`, `γ*(a, 0) = 1/Γ(a + 1)` vanishes exactly at `a = -1, -2, -3, …`. -/
 theorem tricomiIncompleteGamma_parameter_zeros_at_x_zero (a : ℝ) :
@@ -935,7 +1275,47 @@ theorem tricomiIncompleteGamma_conjugate_zero_trajectories {n : ℕ} (hn : 1 ≤
         f (scIncGammaDoubleZero n).2=(scIncGammaDoubleZero n).1 ∧ ∀ x ∈
         Ioo (scIncGammaDoubleZero n).2 ((scIncGammaDoubleZero n).2+δ), 0 < (f x).im ∧
         tricomiIncompleteGamma (f x) x=0 ∧ tricomiIncompleteGamma (star (f x)) x=0 := by
-  sorry
+  let p := scIncGammaDoubleZero n
+  let F : ℂ → ℂ := fun b => tricomiIncompleteGamma b p.2
+  obtain ⟨hp, hx, hz, hd⟩ := scIncGammaDoubleZero_spec hn
+  have ha := IncompleteGammaZeros.nonInteger (parameterZeroGap_nonInteger hp)
+  have hnoPole : ∀ a ∈ parameterZeroGap n, ∀ k : ℕ, (a : ℂ) ≠ -(k : ℂ) :=
+    fun a ha => IncompleteGammaZeros.nonInteger (parameterZeroGap_nonInteger ha)
+  have h₂ := (IncompleteGammaZeros.parameterZeroPotential_stationary hn hx hnoPole hp hz hd).2
+  have hreal_deriv {G : ℂ → ℂ}
+      (hG : ∀ b : ℝ, (G (b : ℂ)).im = 0) {b : ℝ} (hb : DifferentiableAt ℂ G b) :
+      (deriv G (b : ℂ)).im = 0 := by
+    have hh := (hb.hasDerivAt.const_mul I).real_of_complex.deriv
+    have hfun : (fun b : ℝ => (I * G (b : ℂ)).re) = fun _ => 0 := by
+      funext t
+      simp only [Complex.mul_re, I_re, I_im, zero_mul, one_mul, zero_sub, hG t, neg_zero]
+    rw [hfun, deriv_const, Complex.mul_re, I_re, I_im, zero_mul, one_mul, zero_sub] at hh
+    linarith
+  have hF (b : ℝ) : AnalyticAt ℂ F b :=
+    IncompleteGammaZeros.analyticAt_tricomiIncompleteGamma_parameter p.2 b
+  have hFreal (b : ℝ) : (F (b : ℂ)).im = 0 := by
+    change (tricomiIncompleteGamma b p.2).im = 0
+    rw [tricomiIncompleteGamma_eq_realParameterValue, ofReal_im]
+  have hD1 (b : ℝ) : (deriv F (b : ℂ)).im = 0 := hreal_deriv hFreal (hF b).differentiableAt
+  have hD2 : (iteratedDeriv 2 F p.1).im = 0 := by
+    rw [iteratedDeriv_succ' (n := 1), iteratedDeriv_one]
+    exact hreal_deriv hD1 (hF p.1).deriv.differentiableAt
+  have hReal : iteratedDeriv 2 F p.1 = ↑(iteratedDeriv 2 F p.1).re :=
+    Complex.ext (by rw [ofReal_re]) (by rw [ofReal_im, hD2])
+  obtain ⟨δ, hδ, f, hf, hf₀, htraj⟩ := IncompleteGammaZeros.exists_upper_parameter_zero_branch
+    hx (parameterZeroGap_gamma_pos hn hp) ha hz hd h₂ hReal
+  have hconj (a : ℂ) (z : ℝ) :
+      tricomiIncompleteGamma (conj a) z = conj (tricomiIncompleteGamma a z) := by
+    have hs := Complex.hasSum_conj'.mpr (tricomiIncompleteGamma_hasSum_exponential a (z : ℂ))
+    refine (tricomiIncompleteGamma_hasSum_exponential (conj a) (z : ℂ)).unique
+      (hs.congr_fun fun k => ?_)
+    simp only [map_div₀, map_mul, map_pow, ← Complex.exp_conj, map_neg, Complex.conj_ofReal,
+      ← Complex.Gamma_conj, map_add, map_natCast, map_one]
+  refine ⟨δ, hδ, f, hf, hf₀, fun y hy => ?_⟩
+  have ht := htraj y (Ioo_subset_Ioc_self hy)
+  refine ⟨ht.1, ht.2, ?_⟩
+  change tricomiIncompleteGamma (conj (f y)) y = 0
+  rw [hconj, ht.2, map_zero]
 
 
 end DLMF.Confluent

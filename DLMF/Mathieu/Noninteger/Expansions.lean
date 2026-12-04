@@ -9,6 +9,9 @@ public import DLMF.Mathieu.Noninteger.Basic
 public import DLMF.Mathieu.Basic.ContinuedFractions
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Mathieu.Noninteger.Fourier
+import all DLMF.Mathieu.Noninteger.SmallQEigenvalue
+import all DLMF.Mathieu.Noninteger.SmallQFunction
+import all DLMF.Mathieu.Noninteger.StripExpansion
 import DLMF.Mathieu.ContinuedFractionTails
 import DLMF.Mathieu.Noninteger.Properties
 import DLMF.Mathieu.Noninteger.Eigenfunctions
@@ -76,7 +79,10 @@ theorem mathieuLambda_isBigO_zero (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
         (9 * ν ^ 4 + 58 * ν ^ 2 + 29) * q ^ 6 /
           (64 * (ν ^ 2 - 1) ^ 5 * (ν ^ 2 - 4) * (ν ^ 2 - 9))))
       =O[𝓝 0] (fun q : ℂ => q ^ 8) := by
-  sorry
+  refine (mathieuEigenvalueShift_sub_explicit_isBigO_zero hν).congr_left fun q => ?_
+  rw [mathieuEigenvalueShift, mathieuResolventPowerSum_one_eq hν,
+    mathieuShiftQuarticCoeff_eq hν, mathieuShiftSexticCoeff_eq hν]
+  ring
 
 /-- The approximants `mathieuContFrac` are the negatives of the tails
 `mathieuContinuedFractionTail`. -/
@@ -183,7 +189,12 @@ theorem mathieuMe_isBigO_zero (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (z : ℂ) :
           Complex.exp (I * (ν - 4) * z) / ((ν - 1) * (ν - 2)) -
           2 * (ν ^ 2 + 1) / (ν ^ 2 - 1) ^ 2 * Complex.exp (I * ν * z))))
       =O[𝓝 0] (fun q : ℂ => q ^ 3) := by
-  sorry
+  refine (mathieuMe_sub_fourier_quadratic_isBigO_zero hν z).congr_left fun q => ?_
+  rw [mathieuFourierLinearCoeff_eq hν, mathieuFourierQuadraticCoeff_eq hν,
+    mathieuResolventPowerSum_two_eq hν]
+  norm_num [mathieuFourierMode, sub_eq_add_neg]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
 
 /-! ### §28.16 Asymptotic expansions for large `q` -/
 
@@ -745,7 +756,8 @@ theorem hasSum_mathieuMe_expansion (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) {q : �
       TendstoLocallyUniformlyOn
         (fun (s : Finset ℤ) (z : ℂ) => ∑ n ∈ s, fn n * mathieuMe (ν + 2 * n) z q) f atTop
         {z | a < z.im ∧ z.im < b} := by
-  sorry
+  obtain ⟨hp, hu⟩ := mathieuStrip_hasSumExpansion hν hq ha hb hf (fun z hz => hper z hz.1 hz.2)
+  exact ⟨fun z hza hzb => hp z ⟨hza, hzb⟩, hu⟩
 
 /-- **Example** (DLMF 28.19.4): `e^{iνz} = ∑_n c^{ν+2n}_{-2n}(q) me_{ν+2n}(z, q)` for `ν ∉ ℤ`
 and `q` normal with respect to every `ν + 2n`, with the coefficients of §28.14. -/
@@ -753,7 +765,7 @@ and `q` normal with respect to every `ν + 2n`, with the coefficients of §28.14
 theorem hasSum_exp_mathieuMe (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) {q : ℂ}
     (hq : ∀ n : ℤ, MathieuNormalSegment (ν + 2 * n) q) (z : ℂ) :
     HasSum (fun n : ℤ => mathieuMeCoeff (ν + 2 * n) q (-n) * mathieuMe (ν + 2 * n) z q)
-      (Complex.exp (I * ν * z)) := by
-  sorry
+      (Complex.exp (I * ν * z)) :=
+  hasSum_mathieuExpansion_exp hν hq z
 
 end DLMF.Mathieu

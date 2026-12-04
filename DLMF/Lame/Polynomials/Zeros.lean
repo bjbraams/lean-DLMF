@@ -192,7 +192,7 @@ variable {k : ℝ}
 
 /-- **`sn` on the vertical side**: `sn(K + iy, k) = 1/dn(y, k')` (DLMF 22.4.3 and Jacobi's
 imaginary transformation 22.6.1). -/
-private lemma jacobiSn_K_add_I_mul (hk0 : 0 < k) (hk1 : k < 1) (y : ℝ) :
+lemma jacobiSn_K_add_I_mul (hk0 : 0 < k) (hk1 : k < 1) (y : ℝ) :
     jacobiSn ((Real.completeEllipticKOfParameter (k ^ 2) : ℂ) + I * y) k =
       ((Real.jacobiDnOfParameter y (1 - k ^ 2))⁻¹ : ℝ) := by
   obtain ⟨h0, h1, h2⟩ := comodulus_mem_Ioo hk0 hk1

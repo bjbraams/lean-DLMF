@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 public import DLMF.Mathieu.Basic.Functions
+import all DLMF.Mathieu.Zeros.Strip
 import DLMFMathlib.Analysis.ODE.Oscillation
 import DLMF.Mathieu.SpectralContinuity
 import DLMF.Mathieu.SturmBridge
@@ -237,7 +238,7 @@ theorem mathieu_imaginary_zeros (m : ℕ) {q : ℝ} (hq : 0 < q) :
 @[dlmf 28.9]
 theorem mathieu_zeros_strip (m : ℕ) {q : ℝ} (hq : 0 < q) {z : ℂ} (hz : |z.re| < π / 2) :
     (mathieuCe m z q = 0 → z.re = 0 ∨ z.im = 0) ∧
-      (m ≠ 0 → mathieuSe m z q = 0 → z.re = 0 ∨ z.im = 0) := by
-  sorry
+      (m ≠ 0 → mathieuSe m z q = 0 → z.re = 0 ∨ z.im = 0) :=
+  mathieu_zeros_strip_of_ode m hq hz
 
 end DLMF.Mathieu

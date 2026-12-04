@@ -7,6 +7,8 @@ module
 
 public import DLMF.Airy.SquareTools
 public import DLMF.Airy.Scorer.Representations
+import DLMF.Airy.BesselProduct
+import DLMF.Airy.CubicProductIntegrals
 import DLMF.Gamma.MellinBarnes
 import DLMFMathlib.Analysis.MellinParseval
 import DLMFMathlib.Analysis.Fourier.HyperbolicSecantLog
@@ -95,7 +97,7 @@ theorem airy_product_wronskian (z : ℂ) :
 theorem airyAi_sq_bessel_integral {x : ℝ} (hx : 0 ≤ x) :
     HasIntegralAtTop (fun t : ℝ => Complex.besselJ 0 ((t : ℂ) ^ 3 / 12 + x * t) * t)
       0 (4 * π * Real.sqrt 3 * airyAi x ^ 2) := by
-  sorry
+  exact BesselProduct.hasIntegralAtTop_airyAi_sq_bessel hx
 
 /-- `Ai(z)² + Bi(z)² = π^{-3/2} ∫₀^∞ exp(z t - t³/12) t^{-1/2} dt`, the integral converging
 absolutely (DLMF 9.11.4). -/
@@ -494,14 +496,14 @@ end AiSquare
 @[dlmf 9.11.E16]
 theorem airyAi_cube_integral  :
     HasIntegralWholeLine (fun t => airyAi t ^ 3) (Gamma (1 / 3) ^ 2 / (4 * π ^ 2)) := by
-  sorry
+  exact CubicProducts.airyCubicProduct_integrals.1
 
 /-- `∫_{-∞}^{∞} Ai(t)² Bi(t) dt = Γ(1/3)²/(4√3 π²)` (DLMF 9.11.17). -/
 @[dlmf 9.11.E17]
 theorem airyAi_sq_airyBi_integral  :
     HasIntegralWholeLine (fun t => airyAi t ^ 2 * airyBi t)
         (Gamma (1 / 3) ^ 2 / (4 * Real.sqrt 3 * π ^ 2)) := by
-  sorry
+  exact CubicProducts.airyCubicProduct_integrals.2
 
 /-- `∫₀^∞ Ai(t)⁴ dt = ln 3/(24π²)` (DLMF 9.11.18). -/
 @[dlmf 9.11.E18]

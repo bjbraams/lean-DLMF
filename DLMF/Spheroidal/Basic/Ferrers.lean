@@ -257,6 +257,40 @@ theorem spheroidalRadial_def (j n m : ℕ) (z γ : ℂ) :
         ∑' k : ℤ, (spheroidalCoeffNeg n m (γ ^ 2).re k : ℂ) *
           spheroidalPsi j ((n : ℤ) + 2 * k).toNat (γ * z) := rfl
 
+/-- Every contributing degree in the radial series has the parity of the spheroidal degree. -/
+private theorem neg_one_pow_radial_degree {n m : ℕ} (hmn : m ≤ n) {k : ℤ}
+    (hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k) :
+    (-1 : ℂ) ^ ((n : ℤ) + 2 * k).toNat = (-1) ^ n := by
+  have hnonneg : 0 ≤ (n : ℤ) + 2 * k := by omega
+  rw [← zpow_natCast, Int.toNat_of_nonneg hnonneg,
+    zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_natCast,
+    (show Even (2 * k) from ⟨k, by ring⟩).neg_one_zpow, mul_one]
+
+/-- The first radial function has parity `(-1)^n` in the argument
+(Falloon–Abbott–Wang, equation (C.29), p. 5492).
+The identity holds for the totalized series, including where its prefactor vanishes. -/
+theorem spheroidalRadial_one_neg {n m : ℕ} (hmn : m ≤ n) (z γ : ℂ) :
+    spheroidalRadial 1 n m (-z) γ = (-1) ^ n * spheroidalRadial 1 n m z γ := by
+  have he : Even (-2 : ℤ) := ⟨-1, by decide⟩
+  simp only [spheroidalRadial_def, spheroidalPsi_def, ite_true, mul_neg, he.neg_zpow]
+  rw [mul_left_comm ((-1 : ℂ) ^ n), ← tsum_mul_left (a := (-1 : ℂ) ^ n)]
+  congr 1
+  apply tsum_congr
+  intro k
+  by_cases hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k
+  · rw [DLMF.Bessel.SphericalSeries.sphericalJ_neg, neg_one_pow_radial_degree hmn hk]
+    ring
+  · rw [spheroidalCoeffNeg_def, ite_eq_right hk]
+    simp only [ofReal_zero, zero_mul, mul_zero]
+
+/-- Replacing `γ` by `-γ` in the first radial function multiplies it by `(-1)^n`.
+The coefficients depend on `γ²`, while the Bessel argument is `γz`. -/
+theorem spheroidalRadial_one_neg_parameter {n m : ℕ} (hmn : m ≤ n) (z γ : ℂ) :
+    spheroidalRadial 1 n m z (-γ) = (-1) ^ n * spheroidalRadial 1 n m z γ := by
+  rw [← spheroidalRadial_one_neg hmn]
+  have he : Even (-2 : ℤ) := ⟨-1, by decide⟩
+  simp only [spheroidalRadial_def, neg_mul, mul_neg, he.neg_zpow, neg_sq]
+
 /-- **The factor** `K^m_n(γ)` of 30.11.8 (DLMF 30.11.10 for `n - m` even, 30.11.11 for `n - m`
 odd), `γ²` real (evaluated at `(γ^2).re`). -/
 @[expose,

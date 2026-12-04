@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Calculus.OrthogonalCoordinates
+import DLMF.WaveEquation.SeparatedModes
 
 /-!
 # Prolate spheroidal separation of Helmholtz's equation
@@ -18,8 +19,7 @@ expression on their respective domains, with the prolate sign of the spectral te
 
 ## Main results
 
-* `helmholtz_prolate_product`: the separated prolate mode solves the Helmholtz equation,
-  admitted.
+* `helmholtz_prolate_product`: the separated prolate mode solves the Helmholtz equation.
 -/
 
 public noncomputable section
@@ -50,6 +50,13 @@ theorem helmholtz_prolate_product (R S : ℝ → ℂ) (m : ℤ)
       c * Real.sqrt (((p 0) ^ 2 - (p 1) ^ 2) / ((p 0) ^ 2 - 1)) else if j = 1 then
       c * Real.sqrt (((p 0) ^ 2 - (p 1) ^ 2) / (1 - (p 1) ^ 2)) else
       c * Real.sqrt (((p 0) ^ 2 - 1) * (1 - (p 1) ^ 2))) U q + k ^ 2 * U q = 0 := by
-  sorry
+  have ha : 0 < (q 0) ^ 2 + (-1 : ℝ) := by nlinarith
+  have hb : 0 < 1 - (q 1) ^ 2 := sub_pos.mpr
+    ((sq_lt_one_iff_abs_lt_one _).mpr (abs_lt.mpr heta))
+  have hd : 0 < (q 0) ^ 2 + (-1 : ℝ) * (q 1) ^ 2 := by linarith
+  simpa only [neg_one_mul, ← sub_eq_add_neg] using
+    (helmholtz_spheroidal_product R S m (-1) separationConstant k c q hc ha hb hd hR hS
+      (by simpa only [neg_one_mul, neg_div, ← sub_eq_add_neg] using hRode)
+      (by simpa only [neg_one_mul, neg_mul, one_mul, ← sub_eq_add_neg] using hSode))
 
 end DLMF.WaveEquation

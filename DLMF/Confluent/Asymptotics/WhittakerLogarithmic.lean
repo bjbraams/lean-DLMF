@@ -67,6 +67,13 @@ theorem hasAsymptoticExpansion_whittakerWContinuedOnLog (κ μ : ℂ)
     HasAsymptoticExpansion (logSector (3 * Real.pi / 2 - δ))
       (fun (n : ℕ) (w : ℂ) => exp (-exp w / 2) * exp ((κ - n) * w))
       (tricomiCoeff (μ - κ + 1 / 2) (1 + 2 * μ)) (whittakerWContinuedOnLog κ μ) := by
-  sorry
+  have h := (hasAsymptoticExpansion_kummerUContinuedOnLog (μ - κ + 1 / 2)
+    (1 + 2 * μ) hδ hδπ).smul_left (fun w => exp (-exp w / 2) * exp ((μ + 1 / 2) * w))
+  refine (h.congr_scale fun n => Eventually.of_forall fun w => ?_).congr'
+    (Eventually.of_forall fun w => by simp only [smul_eq_mul, whittakerWContinuedOnLog_def])
+  dsimp only
+  rw [mul_assoc, ← exp_add]
+  congr 2
+  ring
 
 end DLMF.Confluent

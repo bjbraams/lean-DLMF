@@ -12,6 +12,7 @@ import DLMFMathlib.Analysis.ODE.SturmDeformation
 import DLMFMathlib.Analysis.ODE.SturmSpectrum
 import DLMFMathlib.Analysis.ODE.SturmComparison
 import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMFMathlib.Analysis.Complex.BivariateCalculus
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import TauCeti.Analysis.Analytic.OfScalars
 
@@ -60,9 +61,11 @@ namespace DLMF.Spheroidal
 
 /-! ### Dependence on the parameter -/
 
-/-- The coefficients are polynomials in `c`. -/
-private lemma differentiable_frobeniusShiftedCoeff (m : ℕ) (γ2 : ℂ) (k : ℕ) :
-    Differentiable ℂ fun c => frobeniusShiftedCoeff m γ2 c k := by
+/-- The coefficients are polynomials in both parameters. -/
+private lemma differentiable_frobeniusShiftedCoeff_comp {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (m : ℕ) {γ2 c : E → ℂ} (hγ2 : Differentiable ℂ γ2)
+    (hc : Differentiable ℂ c) (k : ℕ) :
+    Differentiable ℂ fun z => frobeniusShiftedCoeff m (γ2 z) (c z) k := by
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     match k, ih with
@@ -70,11 +73,17 @@ private lemma differentiable_frobeniusShiftedCoeff (m : ℕ) (γ2 : ℂ) (k : �
     | 1, _ => simp only [frobeniusShiftedCoeff]; fun_prop
     | 2, _ => simp only [frobeniusShiftedCoeff]; fun_prop
     | k + 3, ih =>
-      have h2 := ih (k + 2) (by omega); have h1 := ih (k + 1) (by omega)
+      have h2 := ih (k + 2) (by omega)
+      have h1 := ih (k + 1) (by omega)
       have h0 := ih k (by omega)
-      simp only [frobeniusShiftedCoeff]
-      exact ((((differentiable_id.sub_const _).mul h2).sub (h1.const_mul _)).sub
-        (h0.const_mul _)).div_const _
+      simp only [frobeniusShiftedCoeff, div_eq_mul_inv]
+      exact ((((hc.sub_const _).mul h2).sub ((hγ2.const_mul _).mul h1)).sub
+        (hγ2.mul h0)).mul_const _
+
+/-- The coefficients are polynomials in `c`. -/
+private lemma differentiable_frobeniusShiftedCoeff (m : ℕ) (γ2 : ℂ) (k : ℕ) :
+    Differentiable ℂ fun c => frobeniusShiftedCoeff m γ2 c k :=
+  differentiable_frobeniusShiftedCoeff_comp m (differentiable_const γ2) differentiable_id k
 
 /-- The derivative series `∑ (n+1) f_{n+1} uⁿ`. -/
 @[expose]
@@ -109,51 +118,129 @@ private lemma summable_succ_mul_pow {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) :
   have h2 := summable_geometric_of_lt_one hr0 hr
   exact (h1.add h2).congr fun n => by ring
 
-/-- Joint continuity of the Frobenius series and its derivative series in `(c, u)`. -/
-private lemma continuousOn_frobeniusSeries_and_deriv (m : ℕ) (γ2 : ℂ) :
-    ContinuousOn (fun p : ℂ × ℂ => frobeniusSeries m γ2 p.1 p.2) (univ ×ˢ Metric.ball 0 (3 / 2)) ∧
-    ContinuousOn (fun p : ℂ × ℂ => frobeniusSeriesDeriv m γ2 p.1 p.2)
-        (univ ×ˢ Metric.ball 0 (3 / 2)) := by
-  have key : ∀ p₀ : ℂ × ℂ, p₀ ∈ univ ×ˢ Metric.ball (0 : ℂ) (3 / 2) →
-      ContinuousAt (fun p : ℂ × ℂ => frobeniusSeries m γ2 p.1 p.2) p₀ ∧
-      ContinuousAt (fun p : ℂ × ℂ => frobeniusSeriesDeriv m γ2 p.1 p.2) p₀ := by
-    rintro ⟨c₀, u₀⟩ ⟨-, hu₀⟩
-    set K := ‖c₀‖ + 1
-    obtain ⟨C, hC0, hC⟩ :=
-        exists_norm_frobeniusCoeff_le_geometric m γ2 (by positivity : (0 : ℝ) ≤ K)
-    set s : Set (ℂ × ℂ) := Metric.ball 0 K ×ˢ Metric.ball 0 (3 / 2)
-    have hs : s ∈ 𝓝 (c₀, u₀) :=
-      prod_mem_nhds (Metric.isOpen_ball.mem_nhds (by simp [K])) (Metric.isOpen_ball.mem_nhds hu₀)
-    have hb : ∀ p ∈ s, ‖p.1‖ ≤ K ∧ ‖p.2‖ ≤ 3 / 2 := fun p hp =>
-      ⟨(mem_ball_zero_iff.1 hp.1).le, (mem_ball_zero_iff.1 hp.2).le⟩
-    have hcB : ∀ n, Continuous fun p : ℂ × ℂ => frobeniusCoeff m γ2 p.1 n :=
-      fun n => (differentiable_frobeniusShiftedCoeff m γ2 (n + 2)).continuous.comp continuous_fst
+/-- A normally convergent series of entire functions of two variables is jointly entire. -/
+private theorem analyticOnNhd_tsum_prod_of_locally_norm_le {F : ℕ → ℂ × ℂ → ℂ}
+    (hF : ∀ n, Differentiable ℂ (F n))
+    (hbound : ∀ z, ∃ U : Set (ℂ × ℂ), IsOpen U ∧ z ∈ U ∧
+      ∃ M : ℕ → ℝ, Summable M ∧ ∀ n w, w ∈ U → ‖F n w‖ ≤ M n) :
+    AnalyticOnNhd ℂ (fun z => ∑' n, F n z) univ := by
+  have hC : Continuous (fun z => ∑' n, F n z) := by
+    rw [continuous_iff_continuousAt]
+    intro z
+    obtain ⟨U, hU, hz, M, hM, hb⟩ := hbound z
+    exact (continuousOn_tsum (fun n => (hF n).continuous.continuousOn) hM hb).continuousAt
+      (hU.mem_nhds hz)
+  have hcurve {f : ℂ → ℂ × ℂ} (hf : Differentiable ℂ f) :
+      Differentiable ℂ (fun z => ∑' n, F n (f z)) := by
+    intro z
+    obtain ⟨U, hU, hz, M, hM, hb⟩ := hbound (f z)
+    have hV : IsOpen (f ⁻¹' U) := hU.preimage hf.continuous
+    have hd := differentiableOn_tsum_of_summable_norm hM
+      (fun n => ((hF n).comp hf).differentiableOn) hV (fun n w hw => hb n (f w) hw)
+    exact hd.differentiableAt (hV.mem_nhds hz)
+  exact Complex.analyticOnNhd_prod_of_continuous_of_differentiable hC
+    (fun y => hcurve (differentiable_id.prodMk (differentiable_const y)))
+    (fun x => hcurve ((differentiable_const x).prodMk differentiable_id))
+
+/-- The Frobenius series and its derivative have a uniform majorant on bounded parameter sets. -/
+private theorem analyticOnNhd_frobeniusCoeff_tsum (m : ℕ) {u : ℂ} (hu : ‖u‖ ≤ 1) (k : ℕ)
+    (d : ℕ → ℂ) (hd : ∀ n, ‖d n‖ ≤ (n : ℝ) + 1) :
+    AnalyticOnNhd ℂ (fun z : ℂ × ℂ => ∑' n, d n * frobeniusCoeff m z.1 z.2 (n + k) * u ^ n)
+      univ := by
+  apply analyticOnNhd_tsum_prod_of_locally_norm_le
+  · intro n
+    have hb : Differentiable ℂ (fun z : ℂ × ℂ => frobeniusCoeff m z.1 z.2 (n + k)) :=
+      differentiable_frobeniusShiftedCoeff_comp m differentiable_fst differentiable_snd (n + k + 2)
+    exact (hb.const_mul (d n)).mul_const _
+  · intro z
+    let G := ‖z.1‖ + 1
+    let K := ‖z.2‖ + 1
+    obtain ⟨C, hC, hcoeff⟩ := exists_norm_frobeniusCoeff_le_geometric_of_le m
+      (show 0 ≤ G by dsimp [G]; positivity) (show 0 ≤ K by dsimp [K]; positivity)
+    let U : Set (ℂ × ℂ) := Metric.ball 0 G ×ˢ Metric.ball 0 K
+    have hzu : z ∈ U := ⟨by simp [G], by simp [K]⟩
+    refine ⟨U, Metric.isOpen_ball.prod Metric.isOpen_ball, hzu,
+      fun n => C * (((n : ℝ) + 1) * (3 / 5) ^ n),
+      (summable_succ_mul_pow (by norm_num) (by norm_num)).mul_left C, ?_⟩
+    intro n w hw
+    have h₁ := hcoeff w.1 w.2 (mem_ball_zero_iff.1 hw.1).le (mem_ball_zero_iff.1 hw.2).le (n + k)
+    have h₂ : (3 / 5 : ℝ) ^ (n + k) ≤ (3 / 5) ^ n :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_add_right n k)
+    rw [norm_mul, norm_mul, norm_pow]
+    calc
+      ‖d n‖ * ‖frobeniusCoeff m w.1 w.2 (n + k)‖ * ‖u‖ ^ n ≤
+          ((n : ℝ) + 1) * (C * (3 / 5) ^ n) * 1 := by
+        gcongr
+        · exact hd n
+        · exact h₁.trans (mul_le_mul_of_nonneg_left h₂ hC)
+        · exact pow_le_one₀ (norm_nonneg _) hu
+      _ = _ := by ring
+
+/-- Both the Frobenius series and its derivative are jointly entire in the two parameters,
+for a fixed argument `u` of norm at most one. -/
+theorem analyticOnNhd_frobeniusSeries_and_deriv_joint (m : ℕ) {u : ℂ} (hu : ‖u‖ ≤ 1) :
+    AnalyticOnNhd ℂ (fun z : ℂ × ℂ => frobeniusSeries m z.1 z.2 u) univ ∧
+      AnalyticOnNhd ℂ (fun z : ℂ × ℂ => frobeniusSeriesDeriv m z.1 z.2 u) univ := by
+  constructor
+  · simpa only [frobeniusSeries, Nat.add_zero, one_mul] using
+      analyticOnNhd_frobeniusCoeff_tsum m hu 0 (fun _ => 1) (by simp)
+  · exact analyticOnNhd_frobeniusCoeff_tsum m hu 1 (fun n => (n : ℂ) + 1) (fun n => by
+      rw [← Nat.cast_one, ← Nat.cast_add, norm_natCast, Nat.cast_add, Nat.cast_one])
+
+/-- Joint continuity of the Frobenius series and its derivative in both parameters and the
+argument. -/
+private lemma continuousOn_frobeniusSeries_and_deriv (m : ℕ) :
+    ContinuousOn (fun p : ℂ × ℂ × ℂ => frobeniusSeries m p.1 p.2.1 p.2.2)
+      (univ ×ˢ univ ×ˢ Metric.ball 0 (3 / 2)) ∧
+    ContinuousOn (fun p : ℂ × ℂ × ℂ => frobeniusSeriesDeriv m p.1 p.2.1 p.2.2)
+        (univ ×ˢ univ ×ˢ Metric.ball 0 (3 / 2)) := by
+  have key : ∀ p₀ : ℂ × ℂ × ℂ, p₀ ∈ univ ×ˢ univ ×ˢ Metric.ball (0 : ℂ) (3 / 2) →
+      ContinuousAt (fun p : ℂ × ℂ × ℂ => frobeniusSeries m p.1 p.2.1 p.2.2) p₀ ∧
+      ContinuousAt (fun p : ℂ × ℂ × ℂ => frobeniusSeriesDeriv m p.1 p.2.1 p.2.2) p₀ := by
+    rintro ⟨γ₀, c₀, u₀⟩ ⟨-, -, hu₀⟩
+    let G := ‖γ₀‖ + 1
+    let K := ‖c₀‖ + 1
+    obtain ⟨C, hC0, hC⟩ := exists_norm_frobeniusCoeff_le_geometric_of_le m
+      (show 0 ≤ G by dsimp [G]; positivity) (show 0 ≤ K by dsimp [K]; positivity)
+    let s : Set (ℂ × ℂ × ℂ) := Metric.ball 0 G ×ˢ Metric.ball 0 K ×ˢ Metric.ball 0 (3 / 2)
+    have hs : s ∈ 𝓝 ((γ₀, c₀, u₀) : ℂ × ℂ × ℂ) :=
+      prod_mem_nhds (Metric.isOpen_ball.mem_nhds (by simp [G]))
+        (prod_mem_nhds (Metric.isOpen_ball.mem_nhds (by simp [K]))
+          (Metric.isOpen_ball.mem_nhds hu₀))
+    have hb : ∀ p ∈ s, ‖p.1‖ ≤ G ∧ ‖p.2.1‖ ≤ K ∧ ‖p.2.2‖ ≤ 3 / 2 := fun p hp =>
+      ⟨(mem_ball_zero_iff.1 hp.1).le, (mem_ball_zero_iff.1 hp.2.1).le,
+        (mem_ball_zero_iff.1 hp.2.2).le⟩
+    have hcB : ∀ n, Continuous fun p : ℂ × ℂ × ℂ => frobeniusCoeff m p.1 p.2.1 n := fun n =>
+      (differentiable_frobeniusShiftedCoeff_comp m differentiable_fst
+        (differentiable_fst.comp differentiable_snd) (n + 2)).continuous
+    have hc₂ : Continuous fun p : ℂ × ℂ × ℂ => p.2.2 := continuous_snd.comp continuous_snd
     constructor
     · refine (continuousOn_tsum (u := fun n => C * (9 / 10) ^ n)
-        (f := fun n (p : ℂ × ℂ) => frobeniusCoeff m γ2 p.1 n * p.2 ^ n)
-        (fun n => ((hcB n).mul (continuous_snd.pow n)).continuousOn)
+        (f := fun n (p : ℂ × ℂ × ℂ) => frobeniusCoeff m p.1 p.2.1 n * p.2.2 ^ n)
+        (fun n => ((hcB n).mul (hc₂.pow n)).continuousOn)
         ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left C)
         (fun n p hp => ?_)).continuousAt hs
-      obtain ⟨h1, h2⟩ := hb p hp
+      obtain ⟨h0, h1, h2⟩ := hb p hp
       rw [norm_mul, norm_pow]
-      calc ‖frobeniusCoeff m γ2 p.1 n‖ * ‖p.2‖ ^ n ≤ C * (3 / 5) ^ n * (3 / 2) ^ n := by
-            gcongr; exact hC _ h1 n
+      calc ‖frobeniusCoeff m p.1 p.2.1 n‖ * ‖p.2.2‖ ^ n ≤ C * (3 / 5) ^ n * (3 / 2) ^ n := by
+            gcongr; exact hC _ _ h0 h1 n
         _ = C * (9 / 10) ^ n := by rw [mul_assoc, ← mul_pow]; norm_num
     · refine (continuousOn_tsum (u := fun n : ℕ => C * (((n : ℝ) + 1) * (9 / 10) ^ n))
-        (f := fun (n : ℕ) (p : ℂ × ℂ) => ((n : ℂ) + 1) * frobeniusCoeff m γ2 p.1 (n + 1) * p.2 ^ n)
+        (f := fun (n : ℕ) (p : ℂ × ℂ × ℂ) =>
+          ((n : ℂ) + 1) * frobeniusCoeff m p.1 p.2.1 (n + 1) * p.2.2 ^ n)
         (fun n => ((continuous_const.mul (hcB (n + 1))).mul
-          (continuous_snd.pow n)).continuousOn)
+          (hc₂.pow n)).continuousOn)
         ((summable_succ_mul_pow (by norm_num) (by norm_num)).mul_left C)
         (fun n p hp => ?_)).continuousAt hs
-      obtain ⟨h1, h2⟩ := hb p hp
+      obtain ⟨h0, h1, h2⟩ := hb p hp
       rw [norm_mul, norm_mul, norm_pow]
       have hn : ‖((n : ℂ) + 1)‖ = (n : ℝ) + 1 := by
         rw [show ((n : ℂ) + 1) = (((n : ℝ) + 1 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real,
           Real.norm_of_nonneg (by positivity)]
       rw [hn]
-      calc ((n : ℝ) + 1) * ‖frobeniusCoeff m γ2 p.1 (n + 1)‖ * ‖p.2‖ ^ n
+      calc ((n : ℝ) + 1) * ‖frobeniusCoeff m p.1 p.2.1 (n + 1)‖ * ‖p.2.2‖ ^ n
           ≤ ((n : ℝ) + 1) * (C * (3 / 5) ^ (n + 1)) * (3 / 2) ^ n := by
-            gcongr; exact hC _ h1 _
+            gcongr; exact hC _ _ h0 h1 _
         _ ≤ ((n : ℝ) + 1) * (C * (3 / 5) ^ n) * (3 / 2) ^ n := by
             have hp : ((3 : ℝ) / 5) ^ (n + 1) ≤ (3 / 5) ^ n :=
               pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ n)
@@ -357,19 +444,21 @@ private lemma abs_sub_one_lt_three_halves_of_mem_Ioo {x : ℝ}
     (hx : x ∈ Ioo (-1 / 2 : ℝ) (3 / 2)) : |x - 1| < 3 / 2 := by
   rw [abs_lt]; constructor <;> linarith [hx.1, hx.2]
 
-/-- Joint continuity of the real solution and its derivative in `(λ, x)`. -/
-theorem continuousOn_frobeniusReal_and_deriv (m : ℕ) (γr : ℝ) :
-    ContinuousOn (Function.uncurry (frobeniusSolutionReal m γr))
-        (univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2)) ∧
-    ContinuousOn (Function.uncurry (frobeniusSolutionRealDeriv m γr))
-        (univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2)) := by
-  obtain ⟨hF, hD⟩ := continuousOn_frobeniusSeries_and_deriv m (γr : ℂ)
-  set φ : ℝ × ℝ → ℂ × ℂ := fun p => (shiftedEigenvalue m p.1, (p.2 : ℂ) - 1)
+/-- Joint continuity of the real solution and its derivative in both parameters and the argument. -/
+theorem continuousOn_frobeniusReal_and_deriv_joint (m : ℕ) :
+    ContinuousOn (fun p : ℝ × ℝ × ℝ => frobeniusSolutionReal m p.1 p.2.1 p.2.2)
+        (univ ×ˢ univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2)) ∧
+    ContinuousOn (fun p : ℝ × ℝ × ℝ => frobeniusSolutionRealDeriv m p.1 p.2.1 p.2.2)
+        (univ ×ˢ univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2)) := by
+  obtain ⟨hF, hD⟩ := continuousOn_frobeniusSeries_and_deriv m
+  let φ : ℝ × ℝ × ℝ → ℂ × ℂ × ℂ :=
+    fun p => ((p.1 : ℂ), shiftedEigenvalue m p.2.1, (p.2.2 : ℂ) - 1)
   have hφ : Continuous φ := by
     simp only [φ, shiftedEigenvalue]; fun_prop
-  have hmaps : MapsTo φ (univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2)) (univ ×ˢ Metric.ball 0 (3 / 2)) := by
-    rintro ⟨l, x⟩ ⟨-, hx⟩
-    refine ⟨mem_univ _, ?_⟩
+  have hmaps : MapsTo φ (univ ×ˢ univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2))
+      (univ ×ˢ univ ×ˢ Metric.ball 0 (3 / 2)) := by
+    rintro ⟨g, l, x⟩ ⟨-, -, hx⟩
+    refine ⟨mem_univ _, mem_univ _, ?_⟩
     simp only [φ, mem_ball_zero_iff]
     rw [show (x : ℂ) - 1 = ((x - 1 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real,
       Real.norm_eq_abs]
@@ -377,11 +466,22 @@ theorem continuousOn_frobeniusReal_and_deriv (m : ℕ) (γr : ℝ) :
   constructor
   · exact Complex.continuous_re.comp_continuousOn (hF.comp hφ.continuousOn hmaps)
   · refine (Complex.continuous_re.comp_continuousOn (hD.comp hφ.continuousOn hmaps)).congr ?_
-    rintro ⟨l, x⟩ ⟨-, hx⟩
+    rintro ⟨g, l, x⟩ ⟨-, -, hx⟩
     have hx' : ‖(x : ℂ) - 1‖ < 5 / 3 := norm_ofReal_sub_one_lt_five_thirds (by
       linarith [abs_sub_one_lt_three_halves_of_mem_Ioo hx])
-    simp only [Function.uncurry_apply_pair, frobeniusSolutionRealDeriv, Function.comp_apply, φ]
+    simp only [frobeniusSolutionRealDeriv, Function.comp_apply, φ]
     rw [deriv_frobeniusSolution _ _ _ hx']
+
+/-- Joint continuity of the real solution and its derivative in `(λ, x)`. -/
+theorem continuousOn_frobeniusReal_and_deriv (m : ℕ) (γr : ℝ) :
+    ContinuousOn (Function.uncurry (frobeniusSolutionReal m γr))
+        (univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2)) ∧
+    ContinuousOn (Function.uncurry (frobeniusSolutionRealDeriv m γr))
+        (univ ×ˢ Ioo (-1 / 2 : ℝ) (3 / 2)) := by
+  obtain ⟨h₁, h₂⟩ := continuousOn_frobeniusReal_and_deriv_joint m
+  have hC : Continuous (fun p : ℝ × ℝ => (γr, p)) := continuous_const.prodMk continuous_id
+  exact ⟨h₁.comp hC.continuousOn (fun p hp => ⟨mem_univ _, hp⟩),
+    h₂.comp hC.continuousOn (fun p hp => ⟨mem_univ _, hp⟩)⟩
 
 /-- **Lower bound.** For `λ - m(m+1) < -|γ²|`, `Y(0) Y'(0) ≠ 0`. -/
 theorem frobeniusReal_mul_deriv_zero_ne_zero (m : ℕ) (γr lam : ℝ)

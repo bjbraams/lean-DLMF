@@ -7,6 +7,11 @@ module
 
 public import DLMF.WignerSymbols.Basic.Definitions
 public import DLMF.GeneralizedHypergeometric.Basic.ParametersAndSeries
+import DLMF.WignerSymbols.RacahPochhammer
+import DLMF.WignerSymbols.ThreeJ
+import DLMF.WignerSymbols.ThreeJSymmetric
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fintype.Perm
 
 /-!
 # Balanced Regge arrays and their complete permutation action
@@ -85,13 +90,104 @@ theorem symbol_def (R : Matrix (Fin 3) (Fin 3) ℕ) (J : ℕ) :
     symbol R J = wigner3j (spin R J 0) (spin R J 1) (spin R J 2)
       (projection R 0) (projection R 1) (projection R 2) := rfl
 
+private theorem row_sum_q {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) (i : Fin 3) :
+    (R i 0 : ℚ) + R i 1 + R i 2 = J := by
+  exact_mod_cast (by simpa only [Fin.sum_univ_three] using hR.1 i)
+
+private theorem col_sum_q {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) (j : Fin 3) :
+    (R 0 j : ℚ) + R 1 j + R 2 j = J := by
+  exact_mod_cast (by simpa only [Fin.sum_univ_three] using hR.2 j)
+
+private theorem spin_sum {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) : spin R J 0 + spin R J 1 + spin R J 2 = J := by
+  simp only [spin_def]
+  linarith only [row_sum_q hR 0]
+
+private theorem isProjection_spin_projection {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) (j : Fin 3) : IsProjection (spin R J j) (projection R j) := by
+  refine ⟨⟨R 1 j, ?_⟩, ⟨R 2 j, ?_⟩⟩ <;>
+    simp only [spin_def, projection_def] <;> linarith only [col_sum_q hR j]
+
 /-- A balanced nonnegative array reconstructs admissible spins and projections,
 Rao–Lakshminarayanan (5.131)–(5.135). -/
 theorem isAdmissible3j_of_isBalanced {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) :
     IsAdmissible3j (spin R J 0) (spin R J 1) (spin R J 2)
       (projection R 0) (projection R 1) (projection R 2) := by
-  sorry
+  have ht : IsTriad (spin R J 0) (spin R J 1) (spin R J 2) := by
+    refine ⟨⟨R 0 2, ?_⟩, ⟨R 0 1, ?_⟩, ⟨R 0 0, ?_⟩⟩ <;>
+      simp only [spin_def] <;> linarith only [row_sum_q hR 0]
+  refine ⟨ht, isProjection_spin_projection hR 0, isProjection_spin_projection hR 1,
+    isProjection_spin_projection hR 2, ?_⟩
+  simp only [projection_def]
+  linarith only [row_sum_q hR 1, row_sum_q hR 2]
+
+/-- Transposition has positive phase, Rao–Lakshminarayanan (5.131)–(5.135). -/
+theorem symbol_transpose {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) : symbol R.transpose J = symbol R J := by
+  rw [symbol_def, symbol_def]
+  rw [wigner3j_regge₁ (spin R J 0) (spin R J 1) (spin R J 2)
+    (projection R 0) (projection R 1) (projection R 2)]
+  congr 1 <;> simp only [spin_def, projection_def, Matrix.transpose_apply] <;>
+    linarith only [row_sum_q hR 0, row_sum_q hR 1, row_sum_q hR 2,
+      col_sum_q hR 0, col_sum_q hR 1, col_sum_q hR 2]
+
+private def cycle012 : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
+
+private def swap01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+
+private theorem perm_fin_three_cases : ∀ q : Equiv.Perm (Fin 3),
+    q = 1 ∨ q = cycle012 ∨ q = cycle012 * cycle012 ∨ q = swap01 ∨
+      q = cycle012 * swap01 ∨ q = (cycle012 * cycle012) * swap01 := by
+  decide
+
+private theorem balance_perm_columns {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) (q : Equiv.Perm (Fin 3)) :
+    IsBalanced (fun i j => R i (q j)) J :=
+  ⟨fun i => (Equiv.sum_comp q (R i)).trans (hR.1 i), fun j => hR.2 (q j)⟩
+
+private theorem symbol_cycle_columns (R : Matrix (Fin 3) (Fin 3) ℕ) (J : ℕ) :
+    symbol (fun i j => R i (cycle012 j)) J = symbol R J := by
+  change wigner3j (spin R J 1) (spin R J 2) (spin R J 0)
+    (projection R 1) (projection R 2) (projection R 0) = symbol R J
+  exact (wigner3j_cycle ..).symm
+
+private theorem symbol_swap_columns {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) :
+    symbol (fun i j => R i (swap01 j)) J = (-1 : ℝ) ^ J * symbol R J := by
+  change wigner3j (spin R J 1) (spin R J 0) (spin R J 2)
+    (projection R 1) (projection R 0) (projection R 2) = _
+  rw [wigner3j_swap, add_comm (spin R J 1) (spin R J 0), spin_sum hR, signPow_def]
+  simp only [Int.floor_natCast, zpow_natCast, symbol_def]
+
+private theorem symbol_perm_columns {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) (q : Equiv.Perm (Fin 3)) :
+    symbol (fun i j => R i (q j)) J = (if q.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol R J := by
+  have hs : swap01.sign = -1 := Equiv.Perm.sign_swap (by decide : (0 : Fin 3) ≠ 1)
+  have hc : cycle012.sign = 1 := by
+    simp only [cycle012, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide : (0 : Fin 3) ≠ 1),
+      Equiv.Perm.sign_swap (by decide : (1 : Fin 3) ≠ 2), mul_neg, mul_one, neg_neg]
+  have hcycle2 (A : Matrix (Fin 3) (Fin 3) ℕ) :
+      symbol (fun i j => A i ((cycle012 * cycle012) j)) J = symbol A J := by
+    let A' : Matrix (Fin 3) (Fin 3) ℕ := fun i j => A i (cycle012 j)
+    exact (symbol_cycle_columns A' J).trans (symbol_cycle_columns A J)
+  have hswap (p : Equiv.Perm (Fin 3)) (hp : p.sign = 1)
+      (h : symbol (fun i j => R i (p j)) J = symbol R J) :
+      symbol (fun i j => R i ((p * swap01) j)) J =
+        (if (p * swap01).sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol R J := by
+    rw [Equiv.Perm.sign_mul, hp, hs, one_mul, ite_eq_right (by decide : (-1 : ℤˣ) ≠ 1)]
+    change symbol (fun (i j : Fin 3) => (fun i' j' => R i' (p j')) i (swap01 j)) J = _
+    rw [symbol_swap_columns (balance_perm_columns hR p), h]
+  rcases perm_fin_three_cases q with rfl | rfl | rfl | rfl | rfl | rfl
+  · change symbol R J = _
+    simp
+  · simpa only [hc, ite_true, one_mul] using symbol_cycle_columns R J
+  · simpa only [Equiv.Perm.sign_mul, hc, one_mul, ite_true] using hcycle2 R
+  · simpa only [hs, ite_eq_right (by decide : (-1 : ℤˣ) ≠ 1)] using symbol_swap_columns hR
+  · exact hswap _ hc (symbol_cycle_columns R J)
+  · exact hswap _ (by rw [Equiv.Perm.sign_mul, hc, one_mul]) (hcycle2 R)
 
 /-- The complete row/column symmetry with its parity phase,
 Rao–Lakshminarayanan (5.131)–(5.135). -/
@@ -100,12 +196,57 @@ theorem symbol_row_column_perm {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     symbol (fun i j => R (p i) (q j)) J =
       (if p.sign = 1 then 1 else (-1 : ℝ) ^ J) *
       (if q.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol R J := by
-  sorry
+  let B : Matrix (Fin 3) (Fin 3) ℕ := fun i j => R i (q j)
+  have hB : IsBalanced B J := balance_perm_columns hR q
+  have hT : IsBalanced B.transpose J := ⟨hB.2, hB.1⟩
+  let C : Matrix (Fin 3) (Fin 3) ℕ := fun i j => B.transpose i (p j)
+  have hC : IsBalanced C J := balance_perm_columns hT p
+  change symbol C.transpose J = _
+  rw [symbol_transpose hC, show symbol C J =
+    (if p.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol B.transpose J from symbol_perm_columns hT p,
+    symbol_transpose hB, show symbol B J =
+      (if q.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol R J from symbol_perm_columns hR q,
+    mul_assoc]
 
-/-- Transposition has positive phase, Rao–Lakshminarayanan (5.131)–(5.135). -/
-theorem symbol_transpose {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
-    (hR : IsBalanced R J) : symbol R.transpose J = symbol R J := by
-  sorry
+private theorem symbol_eq_racahSum_identity {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
+    (hR : IsBalanced R J) :
+    symbol R J = signPow ((R 2 0 : ℚ) - R 1 1) *
+      Real.sqrt ((∏ i : Fin 3, ∏ j : Fin 3, ((R i j).factorial : ℝ)) / (J + 1).factorial) *
+      symmetricRacahSum (R 1 0) (R 2 1) (R 0 2) 0
+        ((R 1 0 : ℚ) - R 2 2) ((R 2 1 : ℚ) - R 1 2) := by
+  let j := spin R J
+  let m := projection R
+  have hp (k : Fin 3) : j k + m k = R 2 k := by
+    dsimp only [j, m, spin, projection]
+    linarith only [col_sum_q hR k]
+  have hm (k : Fin 3) : j k - m k = R 1 k := by
+    dsimp only [j, m, spin, projection]
+    linarith only [col_sum_q hR k]
+  have ha₀ : -j 0 + j 1 + j 2 = R 0 0 := by
+    dsimp only [j, spin]
+    linarith only [row_sum_q hR 0]
+  have ha₁ : j 0 - j 1 + j 2 = R 0 1 := by
+    dsimp only [j, spin]
+    linarith only [row_sum_q hR 0]
+  have ha₂ : j 0 + j 1 - j 2 = R 0 2 := by
+    dsimp only [j, spin]
+    linarith only [row_sum_q hR 0]
+  have hM : m 0 + m 1 + m 2 = 0 := (isAdmissible3j_of_isBalanced hR).2.2.2.2
+  have hphase : j 0 - j 1 - m 2 = (R 2 0 : ℚ) - R 1 1 := by
+    linarith only [hp 0, hm 1, hM]
+  have hY₁ : j 1 - j 2 - m 0 = (R 2 1 : ℚ) - R 1 2 := by
+    linarith only [hp 1, hm 2, hM]
+  have hY₂ : j 0 - j 2 + m 1 = (R 1 0 : ℚ) - R 2 2 := by
+    linarith only [hm 0, hp 2, hM]
+  dsimp only [j, m] at hp hm ha₀ ha₁ ha₂ hphase hY₁ hY₂
+  have hJ1 : spin R J 0 + spin R J 1 + spin R J 2 + 1 = ((J + 1 : ℕ) : ℚ) := by
+    rw [spin_sum hR, Nat.cast_add, Nat.cast_one]
+  rw [symbol_def, wigner3j_eq_sqrt_mul_symmetricRacahSum (isAdmissible3j_of_isBalanced hR),
+    hphase, ha₀, ha₁, ha₂, hJ1, hp, hp, hp, hm, hm, hm, hY₁, hY₂,
+    symmetricRacahSum_cycle_x, symmetricRacahSum_swap_y23]
+  simp only [ratFactorial_natCast, Fin.prod_univ_three]
+  congr 2
+  ring_nf
 
 /-- All six finite factorial forms with their phases, indexed by a column permutation,
 Rao–Lakshminarayanan (5.134)–(5.135). The canonical finite
@@ -120,7 +261,92 @@ theorem symbol_eq_symmetricRacahSum {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
       symmetricRacahSum (R 1 (p 0)) (R 2 (p 1)) (R 0 (p 2)) 0
         ((R 1 (p 0) : ℚ) - R 2 (p 2))
         ((R 2 (p 1) : ℚ) - R 1 (p 2)) := by
-  sorry
+  let B : Matrix (Fin 3) (Fin 3) ℕ := fun i j => R i (p j)
+  have hB : IsBalanced B J := balance_perm_columns hR p
+  have he : symbol B J = (if p.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol R J :=
+    symbol_perm_columns hR p
+  have hflip : symbol R J = (if p.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol B J := by
+    rw [he]
+    split_ifs
+    · simp
+    · rw [← mul_assoc, ← mul_pow]
+      norm_num
+  have hsign : (if p.sign = 1 then 1 else (-1 : ℝ) ^ J) *
+      signPow ((R 2 (p 0) : ℚ) - R 1 (p 1)) =
+      signPow ((R 2 (p 0) : ℚ) - R 1 (p 1) + if p.sign = 1 then 0 else (J : ℚ)) := by
+    split_ifs
+    · simp
+    · have h := signPow_add_intCast ((R 2 (p 0) : ℚ) - R 1 (p 1)) (J : ℤ)
+      rw [Int.cast_natCast, zpow_natCast] at h
+      simpa only [mul_comm] using h.symm
+  have hprod : (∏ i : Fin 3, ∏ k : Fin 3, ((B i k).factorial : ℝ)) =
+      ∏ i : Fin 3, ∏ k : Fin 3, ((R i k).factorial : ℝ) := by
+    apply Finset.prod_congr rfl
+    intro i _
+    exact Equiv.prod_comp p (fun k => ((R i k).factorial : ℝ))
+  rw [hflip, symbol_eq_racahSum_identity hB, hprod, ← mul_assoc, ← mul_assoc]
+  dsimp only [B]
+  rw [hsign]
+
+open DLMF.Hypergeometric in
+private theorem pochhammer_add_one_mul_factorial (n k : ℕ) :
+    pochhammer ((n : ℂ) + 1) k * (n.factorial : ℂ) = ((n + k).factorial : ℂ) := by
+  rw [← Nat.cast_one, ← Nat.cast_add, pochhammer,
+    ascPochhammer_nat_eq_natCast_ascFactorial, ← Nat.cast_mul, mul_comm,
+    Nat.factorial_mul_ascFactorial]
+
+private theorem symmetricRacahSum_eq_sum (a b c d e : ℕ) :
+    symmetricRacahSum a b c 0 (-d : ℚ) (-e : ℚ) =
+      ∑ k ∈ range (min (min a b) c + 1), (-1 : ℝ) ^ k *
+        (ratInvFactorial ((a : ℚ) - k) * ratInvFactorial ((b : ℚ) - k) *
+          ratInvFactorial ((c : ℚ) - k) *
+          (ratInvFactorial k * ratInvFactorial (k + (d : ℚ)) * ratInvFactorial (k + (e : ℚ)))) := by
+  unfold symmetricRacahSum
+  rw [finsum_eq_sum_of_support_subset _
+    (s := (range (min (min a b) c + 1)).map Nat.castEmbedding) ?_, Finset.sum_map]
+  · simp only [Nat.castEmbedding_apply, Int.cast_natCast, zpow_natCast, sub_zero, sub_neg_eq_add]
+  · intro j hj
+    simp only [Function.mem_support, sub_zero] at hj
+    have h₀ : (0 : ℚ) ≤ j := le_of_not_gt fun h =>
+      hj (by rw [ratInvFactorial_of_neg h]; simp)
+    have ha : (j : ℚ) ≤ a := le_of_not_gt fun h =>
+      hj (by rw [ratInvFactorial_of_neg (sub_neg.mpr h)]; simp)
+    have hb : (j : ℚ) ≤ b := le_of_not_gt fun h =>
+      hj (by rw [ratInvFactorial_of_neg (sub_neg.mpr h)]; simp)
+    have hc : (j : ℚ) ≤ c := le_of_not_gt fun h =>
+      hj (by rw [ratInvFactorial_of_neg (sub_neg.mpr h)]; simp)
+    have hj₀ : 0 ≤ j := by exact_mod_cast h₀
+    have hja : j ≤ (a : ℤ) := by exact_mod_cast ha
+    have hjb : j ≤ (b : ℤ) := by exact_mod_cast hb
+    have hjc : j ≤ (c : ℤ) := by exact_mod_cast hc
+    exact Finset.mem_map.mpr ⟨j.toNat, mem_range.mpr (by omega), Int.toNat_of_nonneg hj₀⟩
+
+open DLMF.Hypergeometric in
+private theorem symmetricRacahSum_eq_truncated (a b c d e : ℕ) :
+    (symmetricRacahSum a b c 0 (-d : ℚ) (-e : ℚ) : ℂ) =
+      generalizedHypergeometricTruncated (min (min a b) c)
+          {-(a : ℂ), -(b : ℂ), -(c : ℂ)} {(d : ℂ) + 1, (e : ℂ) + 1} 1 /
+        (a.factorial * b.factorial * c.factorial * Complex.Gamma ((d : ℂ) + 1) *
+          Complex.Gamma ((e : ℂ) + 1)) := by
+  rw [symmetricRacahSum_eq_sum, Complex.ofReal_sum, generalizedHypergeometricTruncated,
+    Finset.sum_div, Complex.Gamma_nat_eq_factorial, Complex.Gamma_nat_eq_factorial]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp only [Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_neg, Complex.ofReal_one,
+    ratInvFactorial_natCast_sub_natCast, ← Nat.cast_add, ratInvFactorial_natCast,
+    Complex.ofReal_inv,
+    Complex.ofReal_natCast, one_pow, mul_one, generalizedHypergeometricCoeff, pochhammerProduct,
+    Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
+    Multiset.prod_singleton]
+  have hd : (k + d).factorial = (d + k).factorial := by rw [Nat.add_comm]
+  have he : (k + e).factorial = (e + k).factorial := by rw [Nat.add_comm]
+  rw [hd, he, ← pochhammer_add_one_mul_factorial d k, ← pochhammer_add_one_mul_factorial e k]
+  have hs : ((-1 : ℂ) ^ k) ^ 4 = 1 := by rw [← pow_mul, pow_mul']; norm_num
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  linear_combination (norm := ring_nf) hs * (pochhammer (-(a : ℂ)) k *
+    pochhammer (-(b : ℂ)) k * pochhammer (-(c : ℂ)) k *
+    (a.factorial : ℂ)⁻¹ * (b.factorial : ℂ)⁻¹ * (c.factorial : ℂ)⁻¹ *
+    (k.factorial : ℂ)⁻¹ * ((d.factorial : ℂ) * (e.factorial : ℂ))⁻¹ *
+    (pochhammer ((d : ℂ) + 1) k * pochhammer ((e : ℂ) + 1) k)⁻¹)
 
 /-- The six finite `₃F₂` forms on their ordinary regular locus,
 Rao–Lakshminarayanan (5.136)–(5.141). The inequalities
@@ -141,7 +367,25 @@ theorem symbol_eq_threeFTwo {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
         {-(R 1 (p 0) : ℂ), -(R 2 (p 1) : ℂ), -(R 0 (p 2) : ℂ)} {D, E} 1 /
         ((R 1 (p 0)).factorial * (R 2 (p 1)).factorial * (R 0 (p 2)).factorial *
           Complex.Gamma D * Complex.Gamma E)).re := by
-  sorry
+  dsimp only
+  rw [symbol_eq_symmetricRacahSum hR p]
+  let d := R 2 (p 2) - R 1 (p 0)
+  let e := R 1 (p 2) - R 2 (p 1)
+  have hd : (d : ℚ) = (R 2 (p 2) : ℚ) - R 1 (p 0) := Nat.cast_sub hD
+  have he : (e : ℚ) = (R 1 (p 2) : ℚ) - R 2 (p 1) := Nat.cast_sub hE
+  have hd' : (d : ℂ) + 1 = 1 + (R 2 (p 2) : ℂ) - R 1 (p 0) := by
+    dsimp only [d]
+    rw [Nat.cast_sub hD]
+    ring_nf
+  have he' : (e : ℂ) + 1 = 1 + (R 1 (p 2) : ℂ) - R 2 (p 1) := by
+    dsimp only [e]
+    rw [Nat.cast_sub hE]
+    ring_nf
+  rw [← hd', ← he']
+  have hh := congrArg Complex.re
+    (symmetricRacahSum_eq_truncated (R 1 (p 0)) (R 2 (p 1)) (R 0 (p 2)) d e)
+  rw [Complex.ofReal_re, hd, he, neg_sub, neg_sub] at hh
+  rw [hh]
 
 /-- The actual permutation group on the nine array positions, generated by independent
 row/column permutations and transposition. Rao–Lakshminarayanan §5.2, (5.131)–(5.135). -/
@@ -156,8 +400,67 @@ theorem arrayGroup_def : arrayGroup = Subgroup.closure
     (Set.range (fun p : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) =>
       Equiv.prodCongr p.1 p.2) ∪ {Equiv.prodComm (Fin 3) (Fin 3)}) := rfl
 
+private def arrayPermutation (p : (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) × Bool) :
+    Equiv.Perm (Fin 3 × Fin 3) :=
+  Equiv.prodCongr p.1.1 p.1.2 * (if p.2 then Equiv.prodComm _ _ else 1)
+
+private def arrayPermutationSubgroup : Subgroup (Equiv.Perm (Fin 3 × Fin 3)) where
+  carrier := Set.range arrayPermutation
+  one_mem' := ⟨((1, 1), false), Equiv.ext fun _ => rfl⟩
+  mul_mem' := by
+    rintro _ _ ⟨⟨⟨p, q⟩, b⟩, rfl⟩ ⟨⟨⟨u, v⟩, c⟩, rfl⟩
+    cases b <;> cases c
+    · exact ⟨((p * u, q * v), false), Equiv.ext fun _ => rfl⟩
+    · exact ⟨((p * u, q * v), true), Equiv.ext fun _ => rfl⟩
+    · exact ⟨((p * v, q * u), true), Equiv.ext fun _ => rfl⟩
+    · exact ⟨((p * v, q * u), false), Equiv.ext fun _ => rfl⟩
+  inv_mem' := by
+    rintro _ ⟨⟨⟨p, q⟩, b⟩, rfl⟩
+    cases b
+    · exact ⟨((p⁻¹, q⁻¹), false), Equiv.ext fun _ => rfl⟩
+    · exact ⟨((q⁻¹, p⁻¹), true), Equiv.ext fun _ => rfl⟩
+
+private theorem arrayGroup_eq_range : arrayGroup = arrayPermutationSubgroup := by
+  apply le_antisymm
+  · refine (Subgroup.closure_le arrayPermutationSubgroup).2 ?_
+    rintro g (⟨⟨p, q⟩, rfl⟩ | h)
+    · exact ⟨((p, q), false), Equiv.ext fun _ => rfl⟩
+    · rw [Set.mem_singleton_iff] at h
+      subst g
+      exact ⟨((1, 1), true), Equiv.ext fun _ => rfl⟩
+  · rintro _ ⟨⟨⟨p, q⟩, b⟩, rfl⟩
+    have hprod : Equiv.prodCongr p q ∈ arrayGroup :=
+      Subgroup.subset_closure (Or.inl ⟨(p, q), rfl⟩)
+    apply arrayGroup.mul_mem hprod
+    cases b
+    · exact arrayGroup.one_mem
+    · exact Subgroup.subset_closure (Or.inr rfl)
+
+private theorem arrayPermutation_injective : Function.Injective arrayPermutation := by
+  rintro ⟨⟨p, q⟩, b⟩ ⟨⟨p', q'⟩, b'⟩ h
+  have hp (i j : Fin 3) :=
+    congrArg (fun e : Equiv.Perm (Fin 3 × Fin 3) => (e (i, j)).1) h
+  have hq (i j : Fin 3) :=
+    congrArg (fun e : Equiv.Perm (Fin 3 × Fin 3) => (e (i, j)).2) h
+  cases b <;> cases b'
+  · obtain rfl : p = p' := Equiv.ext fun i => hp i 0
+    obtain rfl : q = q' := Equiv.ext fun j => hq 0 j
+    rfl
+  · have h₀ : p 0 = p' 0 := hp 0 0
+    have h₁ : p 1 = p' 0 := hp 1 0
+    exact (by decide : (0 : Fin 3) ≠ 1) (p.injective (h₀.trans h₁.symm)) |>.elim
+  · have h₀ : p 0 = p' 0 := hp 0 0
+    have h₁ : p 0 = p' 1 := hp 1 0
+    exact (by decide : (0 : Fin 3) ≠ 1) (p'.injective (h₀.symm.trans h₁)) |>.elim
+  · obtain rfl : p = p' := Equiv.ext fun j => hp 0 j
+    obtain rfl : q = q' := Equiv.ext fun i => hq i 0
+    rfl
+
 /-- The array action has order 72, Rao–Lakshminarayanan §5.2, (5.131)–(5.135). -/
 theorem card_arrayGroup : Nat.card arrayGroup = 72 := by
-  sorry
+  rw [arrayGroup_eq_range]
+  change Nat.card (Set.range arrayPermutation) = 72
+  rw [← Nat.card_congr (Equiv.ofInjective arrayPermutation arrayPermutation_injective)]
+  norm_num [Fintype.card_perm]
 
 end DLMF.WignerSymbols.ReggeArrays

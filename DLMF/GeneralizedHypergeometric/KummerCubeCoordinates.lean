@@ -7,6 +7,7 @@ module
 
 public import DLMF.GeneralizedHypergeometric.FiniteTransformationGroups
 public import Mathlib.Tactic.Continuity
+import DLMF.GeneralizedHypergeometric.CubeDiagonalAction
 
 /-!
 # Six-coordinate cube parametrization of Kummer solutions
@@ -49,6 +50,55 @@ theorem kummerCubeParameters_mirror (x : Fin 6 → ℂ) :
   funext i
   fin_cases i <;> simp [kummerCubeParameters, Equiv.swap_apply_def, add_comm]
 
+private theorem cubeRotation_commutes_opposites (p : cubeRotations) :
+    Commute p.val cubeOppositeFace := by
+  refine Subgroup.closure_induction (p := fun g _ => Commute g cubeOppositeFace)
+    ?_ (Commute.one_left _) ?_ ?_ p.property
+  · rintro g ⟨i, rfl⟩
+    change cubeGenerator i * cubeOppositeFace = cubeOppositeFace * cubeGenerator i
+    fin_cases i <;> decide
+  · intro g h _ _ hg hh
+    exact hg.mul_left hh
+  · intro g _ hg
+    exact hg.inv_left
+
+private def cubeAxis : Fin 6 → Fin 3 := ![0, 1, 2, 2, 1, 0]
+
+private theorem cubeAxis_eq_iff : ∀ i j : Fin 6,
+    cubeAxis i = cubeAxis j ↔ i = j ∨ i = cubeOppositeFace j := by decide
+
+private theorem cubeAxis_pairSum (x : Fin 6 → ℂ) (i : Fin 6) :
+    x i + x (cubeOppositeFace i) =
+      ![x 0 + x 5, x 1 + x 4, x 2 + x 3] (cubeAxis i) := by
+  fin_cases i <;>
+    norm_num [cubeAxis, cubeOppositeFace_apply, add_comm]
+
+private theorem neg_div_mem_anharmonic (A B C : ℂ) (hABC : A + B + C = 0)
+    (hC : C ≠ 0) {i j : Fin 3} (hij : i ≠ j) :
+    let z := -A / C;
+    -(![A, B, C] i) / (![A, B, C] j) ∈
+      ({z, 1 - z, 1 / z, 1 / (1 - z), z / (z - 1), (z - 1) / z} : Finset ℂ) := by
+  intro z
+  have hp : 1 - z = -B / C := by
+    dsimp only [z]
+    field_simp [hC]
+    linear_combination hABC
+  have hm : z - 1 = B / C := by
+    dsimp only [z]
+    field_simp [hC]
+    linear_combination -hABC
+  have h₀₁ : -A / B = z / (z - 1) := by
+    rw [hm, show z = -A / C from rfl, div_div_div_cancel_right₀ hC]
+  have h₁₀ : -B / A = (z - 1) / z := by
+    rw [hm, show z = -A / C from rfl, div_div_div_cancel_right₀ hC, div_neg_eq_neg_div, neg_div]
+  have h₂₀ : -C / A = 1 / z := by
+    rw [one_div, show z = -A / C from rfl, inv_div, div_neg_eq_neg_div, neg_div]
+  have h₂₁ : -C / B = 1 / (1 - z) := by
+    rw [hp, one_div, inv_div, div_neg_eq_neg_div, neg_div]
+  fin_cases i <;> fin_cases j <;> first
+    | exact (hij rfl).elim
+    | simp [h₀₁, h₁₀, h₂₀, h₂₁, ← hp, z]
+
 /-- The argument orbit is contained in the six anharmonic transforms,
 Rao–Lakshminarayanan (3.8)–(3.11). Both displayed
 six-coordinate arguments are required to have a nonzero denominator. -/
@@ -58,6 +108,34 @@ theorem kummerCubeParameters_argument_mem (x : Fin 6 → ℂ) (hx : ∑ i, x i =
     let z := kummerCubeParameters x 3
     kummerCubeParameters (x ∘ g.val.symm) 3 ∈
       ({z, 1 - z, 1 / z, 1 / (1 - z), z / (z - 1), (z - 1) / z} : Finset ℂ) := by
-  sorry
+  let σ := g.val.symm
+  let A := x 0 + x 5
+  let B := x 1 + x 4
+  let C := x 2 + x 3
+  have hABC : A + B + C = 0 := by
+    simp only [Fin.sum_univ_succ] at hx
+    change x 0 + (x 1 + (x 2 + (x 3 + (x 4 + (x 5 + 0))))) = 0 at hx
+    dsimp only [A, B, C]
+    linear_combination hx
+  have hcomm (i : Fin 6) : σ (cubeOppositeFace i) = cubeOppositeFace (σ i) := by
+    have H := (cubeRotation_commutes_opposites g).inv_left
+    exact congrArg (fun p : Equiv.Perm (Fin 6) => p i) H.eq
+  have hneq : cubeAxis (σ 0) ≠ cubeAxis (σ 2) := by
+    intro he
+    rcases (cubeAxis_eq_iff _ _).mp he with he | he
+    · exact (by decide : (0 : Fin 6) ≠ 2) (σ.injective he)
+    · rw [← hcomm] at he
+      exact (by decide : (0 : Fin 6) ≠ cubeOppositeFace 2) (σ.injective he)
+  have hnum : x (σ 0) + x (σ 5) = ![A, B, C] (cubeAxis (σ 0)) := by
+    rw [show (5 : Fin 6) = cubeOppositeFace 0 from rfl, hcomm]
+    exact cubeAxis_pairSum x (σ 0)
+  have hden' : x (σ 2) + x (σ 3) = ![A, B, C] (cubeAxis (σ 2)) := by
+    rw [show (3 : Fin 6) = cubeOppositeFace 2 from rfl, hcomm]
+    exact cubeAxis_pairSum x (σ 2)
+  change -(x (σ 0) + x (σ 5)) / (x (σ 2) + x (σ 3)) ∈
+    ({-A / C, 1 - (-A / C), 1 / (-A / C), 1 / (1 - (-A / C)),
+      (-A / C) / ((-A / C) - 1), ((-A / C) - 1) / (-A / C)} : Finset ℂ)
+  rw [hnum, hden']
+  exact neg_div_mem_anharmonic A B C hABC hden hneq
 
 end DLMF.Hypergeometric.TransformationGroups

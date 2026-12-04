@@ -752,12 +752,13 @@ theorem angerScaledA_initial (lam : ℂ) (h : lam ≠ -1) :
   · rw [s1 lam hlam]; field_simp; ring
   · rw [s2 lam hlam]; field_simp; ring
 
-/-- For `λ > 0` and `0 < δ < π`, `A_ν(λν) = π^{-1} ∑_{k<N} (2k)! A_k(λ)/ν^{2k+1}
-+ O(ν^{-2N-1})` as `ν → ∞` in the sector `|ph ν| ≤ π - δ` (DLMF 11.11.8), with the coefficients
-`angerScaledA`. -/
-@[dlmf 11.11.E8]
+/-- The expansion of `A_ν(λν)` with coefficients `angerScaledA` has remainder
+`O(ν^{-2N-1})` in `|ph ν| ≤ π - δ`. For `λ ≥ 1` this includes every closed subsector of the
+principal cut plane. For `0 < λ < 1` take a closed subsector of the open right half-plane,
+as in Nemes (2014), §3.2. -/
+@[dlmf 11.11.E8 "sector for 0 < λ < 1 restricted to the right half-plane"]
 theorem angerA_isBigO_sub_sum_sector {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π)
-    (N : ℕ) :
+    (hsector : 1 ≤ lam ∨ π / 2 < δ) (N : ℕ) :
     (fun ν : ℂ => angerA (1 * ν) (lam * ν) - (1:ℂ) / π*∑ k ∈ Finset.range N,
         ((2 * k).factorial:ℂ) * angerScaledA k (1 * lam) / ν ^ (2 * k + 1)) =O[sector (π - δ)]
         (fun ν : ℂ => ν ^ (-(2 * N + 1:ℤ))) := by

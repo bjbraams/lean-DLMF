@@ -9,6 +9,9 @@ public import DLMF.IncompleteGamma.Asymptotics.PartialSums
 public import DLMF.ErrorFunctions.Basic.Functions
 public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 import DLMF.IncompleteGamma.Regularized
+import DLMF.IncompleteGamma.Asymptotics.NegativeCentralDiagonal
+import DLMF.IncompleteGamma.UniformCoefficients
+import Mathlib.Analysis.Complex.RealDeriv
 import DLMF.Confluent.IncompleteGamma
 import DLMF.ErrorFunctions.Basic.Properties
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -44,7 +47,7 @@ open DLMF.Statistical
 
 /-! ### The central expansion 8.11.10 (helpers in `IncompleteGammaCentral`)
 
-The central expansions 8.11.10–8.11.11 follow from the Gaussian saddle substitution
+The positive-argument expansion 8.11.10 follows from the Gaussian saddle substitution
 `saddle_substitution` and estimates for its inverse and remainder. -/
 
 /-- `d/dt (-t²) = -2t`. -/
@@ -916,6 +919,176 @@ theorem regularizedGamma_central_expansion {B : ℝ} (hB : 0 < B) :
   calc _ ≤ C * s^2 := hc
     _ = 2*C*a⁻¹ := by rw [hss]; ring
 
+/-! ### The central expansion 8.11.11
+The negative diagonal estimate anchors the expansion at the central point. A cubic
+Taylor estimate of the logarithmic phase bounds the difference of derivatives
+uniformly on the central interval.
+-/
+
+namespace IncompleteGammaCentral
+
+private theorem negativeCentralPhase_estimate {B a s y : ℝ} (hB : 0 < B) (hs : 0 < s)
+    (hs₁ : s ≤ 1) (hsB : s * B ≤ 1 / 2)
+    (hsK : s * (2 / 3 * B ^ 3 + 4 * B ^ 4) ≤ 1) (ha : a = 2 / s ^ 2)
+    (hy : |y| ≤ B) :
+    Real.exp (a * phi (s * y)) ≤ Real.exp (B ^ 2 + 1) ∧
+      |Real.exp (a * phi (s * y)) - Real.exp (y ^ 2) * (1 - 2 / 3 * s * y ^ 3)| ≤
+        (Real.exp (B ^ 2) * ((2 / 3 * B ^ 3 + 4 * B ^ 4) ^ 2 + 4 * B ^ 4)) * s ^ 2 := by
+  let K := 2 / 3 * B ^ 3 + 4 * B ^ 4
+  let D := a * phi (s * y) - y ^ 2
+  let d := -(2 / 3 * s * y ^ 3)
+  have hsy : |s * y| ≤ 1 / 2 := by
+    rw [abs_mul, abs_of_pos hs]
+    exact (mul_le_mul_of_nonneg_left hy hs.le).trans hsB
+  have hrem : |D - d| ≤ 4 * B ^ 4 * s ^ 2 := by
+    have hh := phi_cubic hsy
+    have he : D - d = (2 / s ^ 2) * (phi (s * y) - (s * y) ^ 2 / 2 + (s * y) ^ 3 / 3) := by
+      unfold D d
+      rw [ha]
+      field_simp [hs.ne']
+      ring
+    rw [he, abs_mul, abs_of_pos (by positivity : 0 < 2 / s ^ 2)]
+    calc
+      _ ≤ (2 / s ^ 2) * (2 * |s * y| ^ 4) :=
+        mul_le_mul_of_nonneg_left hh (by positivity)
+      _ ≤ (2 / s ^ 2) * (2 * (s * B) ^ 4) := by
+        rw [abs_mul, abs_of_pos hs]
+        gcongr
+      _ = _ := by field_simp [hs.ne']; ring
+  have hd : |d| ≤ (2 / 3 * B ^ 3) * s := by
+    unfold d
+    rw [abs_neg, abs_mul, abs_of_pos (by positivity : 0 < 2 / 3 * s), abs_pow]
+    calc
+      _ ≤ (2 / 3 * s) * B ^ 3 := by gcongr
+      _ = _ := by ring
+  have hD : |D| ≤ K * s := by
+    calc
+      |D| = |(D - d) + d| := by rw [sub_add_cancel]
+      _ ≤ |D - d| + |d| := abs_add_le _ _
+      _ ≤ 4 * B ^ 4 * s ^ 2 + (2 / 3 * B ^ 3) * s := add_le_add hrem hd
+      _ ≤ K * s := by
+        have hsq : s ^ 2 ≤ s := by nlinarith
+        calc
+          _ ≤ 4 * B ^ 4 * s + (2 / 3 * B ^ 3) * s := by gcongr
+          _ = _ := by unfold K; ring
+  have hD₁ : |D| ≤ 1 := hD.trans (by simpa only [K, mul_comm] using hsK)
+  have hysq : y ^ 2 ≤ B ^ 2 := by
+    rw [← sq_abs y]
+    gcongr
+  constructor
+  · apply Real.exp_le_exp.mpr
+    rw [show a * phi (s * y) = y ^ 2 + D by unfold D; ring]
+    exact add_le_add hysq ((le_abs_self D).trans hD₁)
+  have hexp : |Real.exp D - 1 - D| ≤ |D| ^ 2 := by
+    simpa only [Real.norm_eq_abs] using Real.norm_exp_sub_one_sub_id_le (by simpa using hD₁)
+  have hsum : |Real.exp D - 1 - d| ≤ (K ^ 2 + 4 * B ^ 4) * s ^ 2 := by
+    have he : Real.exp D - 1 - d = (Real.exp D - 1 - D) + (D - d) := by ring
+    rw [he]
+    calc
+      _ ≤ |Real.exp D - 1 - D| + |D - d| := abs_add_le _ _
+      _ ≤ (K * s) ^ 2 + 4 * B ^ 4 * s ^ 2 :=
+        add_le_add (hexp.trans (by gcongr)) hrem
+      _ = _ := by ring
+  have hc : Real.exp (a * phi (s * y)) - Real.exp (y ^ 2) * (1 - 2 / 3 * s * y ^ 3) =
+      Real.exp (y ^ 2) * (Real.exp D - 1 - d) := by
+    rw [show a * phi (s * y) = y ^ 2 + D by unfold D; ring, Real.exp_add]
+    unfold d
+    ring
+  rw [hc, abs_mul, abs_of_pos (Real.exp_pos _)]
+  calc
+    _ ≤ Real.exp (B ^ 2) * ((K ^ 2 + 4 * B ^ 4) * s ^ 2) :=
+      mul_le_mul (Real.exp_le_exp.mpr hysq) hsum (abs_nonneg _) (Real.exp_nonneg _)
+    _ = _ := by unfold K; ring
+
+private def negativeCentralModel (a y : ℝ) : ℂ :=
+  negativeCentralSine a *
+    (2 * Real.sqrt π * dawsonF y +
+      ((2 / 3 * Real.sqrt (2 * π / a) * (1 - y ^ 2) : ℝ) : ℂ)) * Real.exp (y ^ 2)
+
+private theorem hasDerivAt_negativeCentralModel (a y : ℝ) :
+    HasDerivAt (negativeCentralModel a)
+      (negativeCentralSine a * (2 * Real.sqrt π) *
+        ((Real.exp (y ^ 2) * (1 - 2 / 3 * Real.sqrt (2 / a) * y ^ 3) : ℝ) : ℂ)) y := by
+  let c : ℝ := 2 / 3 * Real.sqrt (2 * π / a)
+  have hf : Differentiable ℂ (fun z : ℂ => Complex.exp (z ^ 2)) := by fun_prop
+  have hF := ((DLMF.Core.hasDerivAt_primitive hf (y : ℂ)).comp_ofReal).const_mul
+    (2 * (Real.sqrt π : ℂ))
+  have hs := hasDerivAt_pow 2 y
+  have hr := ((hs.const_sub 1).mul hs.exp).ofReal_comp
+  have h := (hF.add (hr.const_mul (c : ℂ))).const_mul (negativeCentralSine a)
+  refine (h.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun z => ?_)
+  · have hc : Real.sqrt (2 * π / a) = Real.sqrt π * Real.sqrt (2 / a) := by
+      rw [← Real.sqrt_mul Real.pi_pos.le]
+      congr 1
+      ring
+    simp only [c, Nat.cast_ofNat]
+    rw [hc, ← Complex.ofReal_pow, ← Complex.ofReal_exp]
+    push_cast
+    ring
+  · have he : Complex.exp (-((z : ℂ) ^ 2)) * (Real.exp (z ^ 2) : ℂ) = 1 := by
+      rw [ofReal_exp, ofReal_pow, ← Complex.exp_add, neg_add_cancel, exp_zero]
+    simp only [negativeCentralModel, dawsonF_def]
+    push_cast
+    calc
+      _ = negativeCentralSine a *
+          (2 * (Real.sqrt π : ℂ) * DLMF.Core.primitive (fun w : ℂ => exp (w ^ 2)) z *
+            (exp (-((z : ℂ) ^ 2)) * (Real.exp (z ^ 2) : ℂ)) +
+          (c : ℂ) * ((1 - z ^ 2 : ℝ) : ℂ) * (Real.exp (z ^ 2) : ℂ)) := by
+        unfold c
+        push_cast
+        ring
+      _ = _ := by
+        rw [he, mul_one]
+        simp only [Pi.add_apply, Pi.mul_apply]
+        push_cast
+        ring
+
+private theorem hasDerivAt_negativeCentralActual {a s y : ℝ} (ha : 0 < a)
+    (hs : s = Real.sqrt (2 / a)) (hy : 0 < 1 + s * y) :
+    HasDerivAt (fun z => negativeCentralScaled a (a + Real.sqrt (2 * a) * z))
+      (negativeCentralSine a * (2 * Real.sqrt π) * gammaScaled a *
+        (Real.exp (a * phi (s * y)) : ℂ)) y := by
+  let x := a + Real.sqrt (2 * a) * y
+  have hs' : Real.sqrt (2 * a) = a * s := by
+    rw [hs, ← Real.sqrt_sq ha.le, ← Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le]
+    congr 1
+    field_simp
+  have hx : x = a * (1 + s * y) := by unfold x; rw [hs']; ring
+  have hx0 : 0 < x := by rw [hx]; positivity
+  have hlin : HasDerivAt (fun z : ℝ => a + Real.sqrt (2 * a) * z) (Real.sqrt (2 * a)) y := by
+    simpa using ((hasDerivAt_id y).const_mul (Real.sqrt (2 * a))).const_add a
+  have hd := hasDerivAt_negativeCentralScaled ha hx0
+  change HasDerivAt _ _ (a + Real.sqrt (2 * a) * y) at hd
+  refine (hd.scomp y hlin).congr_deriv ?_
+  have hnorm : (Real.sqrt (2 * π) : ℂ) / Real.sqrt a * Real.sqrt (2 * a) = 2 * Real.sqrt π := by
+    have h : Real.sqrt (2 * π) / Real.sqrt a * Real.sqrt (2 * a) = 2 * Real.sqrt π := by
+      rw [Real.sqrt_mul zero_le_two π, Real.sqrt_mul zero_le_two a]
+      calc
+        _ = (Real.sqrt 2) ^ 2 * Real.sqrt π := by
+          field_simp [(Real.sqrt_pos.mpr ha).ne']
+        _ = _ := by rw [Real.sq_sqrt zero_le_two]
+    exact_mod_cast h
+  have hp : (x : ℂ) - a - (a : ℂ) * (Real.log x - Real.log a) =
+      ((a * phi (s * y) : ℝ) : ℂ) := by
+    rw [hx, Real.log_mul ha.ne' hy.ne']
+    unfold phi
+    push_cast
+    ring
+  have he := Gamma_mul_exp_negativeCentral ha x
+  rw [hp, ← ofReal_exp] at he
+  change (Real.sqrt (2 * a) : ℂ) *
+    (negativeCentralSine a * Gamma a * exp (x - (a : ℂ) * Real.log x)) = _
+  calc
+    _ = negativeCentralSine a * (Real.sqrt (2 * a) : ℂ) *
+        (Gamma a * exp (x - (a : ℂ) * Real.log x)) := by ring
+    _ = negativeCentralSine a *
+        ((Real.sqrt (2 * π) : ℂ) / Real.sqrt a * Real.sqrt (2 * a)) *
+        gammaScaled a * (Real.exp (a * phi (s * y)) : ℂ) := by rw [he]; ring
+    _ = _ := by rw [hnorm]
+
+end IncompleteGammaCentral
+
+open IncompleteGammaCentral in
 /-- DLMF 8.11.11: as `a → ∞` with `x = a + √(2a) y` and `|y| ≤ B` (the filter
 `gammaCentralFilter B`),
 `x^{1-a} γ*(1-a, -x) = -cos πa + (sin πa/π)(2√π F(y) + (2/3)√(2π/a)(1 - y²)) e^{y²} + O(1/a)`,
@@ -927,7 +1100,116 @@ theorem tricomiIncompleteGamma_central_expansion {B : ℝ} (hB : 0 < B) :
         (x : ℂ)^(1-(p.1 : ℂ))*tricomiIncompleteGamma (1-p.1) (-x)+Real.cos (π*p.1)-Real.sin
         (π*p.1)/π*(2*Real.sqrt π*dawsonF p.2+(2/3*Real.sqrt (2*π/p.1)*(1-p.2^2) : ℝ))*Real.exp
         (p.2^2)) (fun p => p.1⁻¹) := by
-  sorry
+  let K : ℝ := 2 / 3 * B ^ 3 + 4 * B ^ 4
+  let M : ℝ := Real.exp (B ^ 2) * (K ^ 2 + 4 * B ^ 4)
+  let N : ℝ := Real.exp (B ^ 2 + 1)
+  let s₀ : ℝ := min 1 (min (1 / (2 * B)) (1 / K))
+  have hK : 0 < K := by dsimp [K]; positivity
+  have hs₀ : 0 < s₀ := lt_min zero_lt_one (lt_min (by positivity) (by positivity))
+  obtain ⟨C₀, -, h₀⟩ := isBigO_negativeCentralScaled_diagonal.exists_pos
+  obtain ⟨C₁, hC₁, h₁⟩ := isBigO_gammaScaled_sub_one.exists_pos
+  let C : ℝ := (2 * Real.sqrt π / π) * (N * C₁ + 2 * M)
+  have hC : 0 ≤ C := by dsimp [C, N, M]; positivity
+  refine IsBigO.of_bound (C * B + C₀) ?_
+  have haev : ∀ᶠ a : ℝ in atTop, 2 / s₀ ^ 2 ≤ a ∧
+      ‖negativeCentralScaled a a + (Real.cos (π * a) : ℂ) -
+        negativeCentralSine a * ((2 / 3 * Real.sqrt (2 * π / a) : ℝ) : ℂ)‖ ≤
+        C₀ * ‖(a : ℂ)⁻¹‖ ∧ ‖gammaScaled a - 1‖ ≤ C₁ * ‖(a : ℂ)⁻¹‖ :=
+    (eventually_ge_atTop _).and (h₀.bound.and h₁.bound)
+  have hproj : Tendsto (Prod.fst : ℝ × ℝ → ℝ) (gammaCentralFilter B) atTop :=
+    tendsto_comap.mono_left inf_le_left
+  have hpev := hproj.eventually haev
+  have hpy : ∀ᶠ p : ℝ × ℝ in gammaCentralFilter B, 0 < p.1 ∧ |p.2| ≤ B :=
+    mem_inf_of_right (mem_principal_self _)
+  filter_upwards [hpev, hpy] with p ⟨ha', hdiag, hgam⟩ ⟨ha, hy⟩
+  obtain ⟨a, y⟩ := p
+  let s := Real.sqrt (2 / a)
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hss : s ^ 2 = 2 / a := Real.sq_sqrt (by positivity)
+  have has : a = 2 / s ^ 2 := by rw [hss]; field_simp
+  have hsle : s ≤ s₀ := by
+    rw [← Real.sqrt_sq hs₀.le]
+    apply Real.sqrt_le_sqrt
+    rw [div_le_iff₀ ha]
+    rw [div_le_iff₀ (by positivity)] at ha'
+    linarith
+  have hs₁ : s ≤ 1 := hsle.trans (min_le_left _ _)
+  have hsB : s * B ≤ 1 / 2 := by
+    have h := hsle.trans ((min_le_right _ _).trans (min_le_left _ _))
+    have hm := (le_div_iff₀ (by positivity : 0 < 2 * B)).mp h
+    linarith
+  have hsK : s * K ≤ 1 := by
+    exact (le_div_iff₀ hK).mp (hsle.trans ((min_le_right _ _).trans (min_le_right _ _)))
+  let R (t : ℝ) := negativeCentralScaled a (a + Real.sqrt (2 * a) * t) +
+    (Real.cos (π * a) : ℂ) - negativeCentralModel a t
+  let V (t : ℝ) := negativeCentralSine a * (2 * Real.sqrt π) *
+    (gammaScaled a * (Real.exp (a * phi (s * t)) : ℂ) -
+      ((Real.exp (t ^ 2) * (1 - 2 / 3 * s * t ^ 3) : ℝ) : ℂ))
+  have hR (t : ℝ) (ht : t ∈ Icc (-B) B) : HasDerivWithinAt R (V t) (Icc (-B) B) t := by
+    have ht' : |t| ≤ B := abs_le.mpr ht
+    have hst : -(s * |t|) ≤ s * t := by
+      rw [← mul_neg]
+      exact mul_le_mul_of_nonneg_left (neg_abs_le t) hs.le
+    have hst' : s * |t| ≤ 1 / 2 := (mul_le_mul_of_nonneg_left ht' hs.le).trans hsB
+    have hpos : 0 < 1 + s * t := by linarith
+    have hd := ((hasDerivAt_negativeCentralActual ha rfl hpos).add_const
+      (Real.cos (π * a) : ℂ)).sub (hasDerivAt_negativeCentralModel a t)
+    refine (hd.congr_deriv ?_).hasDerivWithinAt
+    unfold V s
+    ring
+  have hV (t : ℝ) (ht : t ∈ Icc (-B) B) : ‖V t‖ ≤ C * a⁻¹ := by
+    have ht' : |t| ≤ B := abs_le.mpr ht
+    obtain ⟨hN, hM⟩ := negativeCentralPhase_estimate hB hs hs₁ hsB hsK has ht'
+    let P : ℝ := Real.exp (a * phi (s * t))
+    let Q : ℝ := Real.exp (t ^ 2) * (1 - 2 / 3 * s * t ^ 3)
+    have hN' : ‖(P : ℂ)‖ ≤ N := by
+      dsimp [P, N]
+      rwa [norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    have hM' : ‖((P - Q : ℝ) : ℂ)‖ ≤ M * s ^ 2 := by
+      simpa only [norm_real, Real.norm_eq_abs] using hM
+    have hsin : ‖negativeCentralSine a * (2 * Real.sqrt π)‖ ≤ 2 * Real.sqrt π / π := by
+      simp only [negativeCentralSine, norm_mul, norm_div, norm_real, Real.norm_eq_abs,
+        abs_of_pos Real.pi_pos, abs_of_pos (Real.sqrt_pos.mpr Real.pi_pos), norm_ofNat]
+      calc
+        _ ≤ 1 / π * (2 * Real.sqrt π) := by
+          gcongr
+          exact Real.abs_sin_le_one _
+        _ = _ := by ring
+    have hV' : V t = negativeCentralSine a * (2 * Real.sqrt π) *
+        ((gammaScaled a - 1) * (P : ℂ) + ((P - Q : ℝ) : ℂ)) := by
+      unfold V
+      change _ * (gammaScaled a * (P : ℂ) - (Q : ℂ)) = _
+      push_cast
+      ring
+    have hAinv : ‖(a : ℂ)⁻¹‖ = a⁻¹ := by
+      rw [norm_inv, norm_real, Real.norm_eq_abs, abs_of_pos ha]
+    rw [hV', norm_mul]
+    calc
+      _ ≤ (2 * Real.sqrt π / π) *
+          (‖(gammaScaled a - 1) * (P : ℂ)‖ + ‖((P - Q : ℝ) : ℂ)‖) :=
+        mul_le_mul hsin (norm_add_le _ _) (norm_nonneg _) (by positivity)
+      _ ≤ (2 * Real.sqrt π / π) * (C₁ * a⁻¹ * N + M * s ^ 2) := by
+        rw [norm_mul]
+        rw [hAinv] at hgam
+        have hprod := mul_le_mul hgam hN' (norm_nonneg _) (mul_nonneg hC₁.le (inv_nonneg.mpr ha.le))
+        exact mul_le_mul_of_nonneg_left (add_le_add hprod hM') (by positivity)
+      _ = _ := by rw [hss]; unfold C; ring
+  have hz : (0 : ℝ) ∈ Icc (-B) B := ⟨by linarith, hB.le⟩
+  have hym : y ∈ Icc (-B) B := abs_le.mp hy
+  have hdiff := (convex_Icc (-B) B).norm_image_sub_le_of_norm_hasDerivWithin_le hR hV hz hym
+  have hdiag' : ‖R 0‖ ≤ C₀ * a⁻¹ := by
+    simpa only [R, negativeCentralModel, mul_zero, add_zero, ofReal_zero, dawsonF_def,
+      zero_pow (by decide : (2 : ℕ) ≠ 0), DLMF.Core.primitive_zero, zero_add, sub_zero, mul_one,
+      Real.exp_zero, ofReal_one, norm_inv, norm_real, Real.norm_eq_abs, abs_of_pos ha] using hdiag
+  change ‖R y‖ ≤ (C * B + C₀) * ‖a⁻¹‖
+  calc
+    ‖R y‖ = ‖(R y - R 0) + R 0‖ := by rw [sub_add_cancel]
+    _ ≤ ‖R y - R 0‖ + ‖R 0‖ := norm_add_le _ _
+    _ ≤ (C * a⁻¹) * ‖y - 0‖ + C₀ * a⁻¹ := add_le_add hdiff hdiag'
+    _ ≤ (C * a⁻¹) * B + C₀ * a⁻¹ := by
+      rw [sub_zero, Real.norm_eq_abs]
+      exact add_le_add (mul_le_mul_of_nonneg_left hy (mul_nonneg hC (inv_nonneg.mpr ha.le))) le_rfl
+    _ = _ := by rw [norm_inv, Real.norm_eq_abs, abs_of_pos ha]; ring
 
 end DLMF.Confluent
 

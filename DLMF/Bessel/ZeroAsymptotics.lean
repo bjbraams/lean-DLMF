@@ -8,7 +8,9 @@ module
 public import DLMF.Bessel.Basic.Definitions
 import DLMF.Bessel.PositiveZeroSequence
 import DLMF.Bessel.SturmZeros
+import DLMF.Bessel.CompleteZeroExpansions
 import DLMFMathlib.Analysis.ODE.SturmComparison
+import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
 # Consecutive-zero gaps and McMahon expansions
@@ -100,6 +102,56 @@ theorem Real.besselJ_consecutive_zero_gap {ν a b : ℝ} (ha : 0 < a) (hab : a <
     have hνsq : 1 / 4 < ν ^ 2 := by nlinarith [sq_abs ν,abs_nonneg ν]
     exact besselJ_pi_lt_sub hνsq ha hab hJa hJb hnext
 
+private theorem mcMahon_three_terms_of_series (ν : ℝ) (z β : ℕ → ℝ)
+    (hβ : ∀ n : ℕ, π * (n : ℝ) ≤ β n)
+    (h : HasAsymptoticPowerSeries atTop (fun n => (β n : ℂ)⁻¹)
+      (besselZeroCorrectionSeries ν) (fun n => (↑(z n - β n : ℝ) : ℂ))) :
+    let μ := 4 * ν ^ 2
+    (fun n : ℕ => z n - β n + (μ - 1) / (8 * β n) +
+      4 * (μ - 1) * (7 * μ - 31) / (3 * (8 * β n) ^ 3))
+      =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-5 : ℝ)) := by
+  intro μ
+  have hs : (fun n : ℕ => ((β n : ℂ)⁻¹) ^ (5 : ℕ)) =O[atTop]
+      (fun n : ℕ => (n : ℝ) ^ (-5 : ℝ)) := by
+    refine IsBigO.of_bound (π⁻¹ ^ (5 : ℕ)) ?_
+    filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+    have hn0 : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    have hπn := mul_pos Real.pi_pos hn0
+    have hb := hβ n
+    have hb0 := hπn.trans_le hb
+    rw [norm_pow, norm_inv, norm_real, Real.norm_of_nonneg hb0.le, Real.norm_eq_abs,
+      abs_of_nonneg (Real.rpow_nonneg hn0.le _),
+      show (-5 : ℝ) = -((5 : ℕ) : ℝ) by norm_num,
+      Real.rpow_neg hn0.le, Real.rpow_natCast, ← inv_pow]
+    calc
+      _ ≤ ((π * (n : ℝ))⁻¹) ^ (5 : ℕ) :=
+        pow_le_pow_left₀ (inv_nonneg.mpr hb0.le)
+          (by simpa only [one_div] using one_div_le_one_div_of_le hπn hb) _
+      _ = _ := by rw [mul_inv, mul_pow]
+  let R (n : ℕ) : ℝ := z n - β n + (μ - 1) / (8 * β n) +
+    4 * (μ - 1) * (7 * μ - 31) / (3 * (8 * β n) ^ 3)
+  have hc := coeff_besselZeroCorrectionSeries_le_three (ν : ℂ)
+  have h0 : PowerSeries.coeff 0 (besselZeroCorrectionSeries ν) = 0 := by
+    simpa using congrFun hc (0 : Fin 4)
+  have h1 : PowerSeries.coeff 1 (besselZeroCorrectionSeries ν) = -(4 * (ν : ℂ) ^ 2 - 1) / 8 := by
+    simpa using congrFun hc (1 : Fin 4)
+  have h2 : PowerSeries.coeff 2 (besselZeroCorrectionSeries ν) = 0 := by
+    simpa using congrFun hc (2 : Fin 4)
+  have h3 : PowerSeries.coeff 3 (besselZeroCorrectionSeries ν) =
+      -4 * (4 * (ν : ℂ) ^ 2 - 1) * (28 * (ν : ℂ) ^ 2 - 31) / (3 * 8 ^ 3) := by
+    simpa using congrFun hc (3 : Fin 4)
+  have h4 := coeff_four_besselZeroCorrectionSeries ν
+  have hO : (fun n => (R n : ℂ)) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-5 : ℝ)) := by
+    refine ((h 5).trans hs).congr_left fun n => ?_
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, h0, h1, h2, h3, h4,
+      smul_eq_mul, mul_zero, add_zero, zero_add, pow_one]
+    dsimp only [R, μ]
+    push_cast
+    simp only [div_eq_mul_inv, mul_inv, mul_pow, inv_pow]
+    ring
+  obtain ⟨C, hC⟩ := hO.bound
+  refine IsBigO.of_bound C ?_
+  simpa only [norm_real, R] using hC
 
 /-- McMahon's expansion of the positive zeros of `J_ν` (Temme (9.57), DLMF 10.21.19) to three
 terms, stronger than DLMF, which assumes `ν ≥ 0`: for `ν > -1` and the complete increasing
@@ -116,7 +168,12 @@ theorem Real.besselJ_positive_zeros_mcmahon' {ν : ℝ} (hν : -1 < ν) (j : ℕ
     (fun n : ℕ => j n - β n + (μ - 1) / (8 * β n) +
       4 * (μ - 1) * (7 * μ - 31) / (3 * (8 * β n) ^ 3))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-5 : ℝ)) := by
-  sorry
+  let β := fun n : ℕ => ((n : ℝ) + 1 + ν / 2 - 1 / 4) * Real.pi
+  have hβ (n : ℕ) : π * (n : ℝ) ≤ β n := by
+    dsimp only [β]
+    nlinarith [mul_pos (by linarith : 0 < 1 + ν / 2 - 1 / 4) Real.pi_pos]
+  exact mcMahon_three_terms_of_series ν j β hβ
+    (Real.hasAsymptoticPowerSeries_besselJ_positive_zeros hν j hjpos hjmono hjrange hjlim)
 
 /-- McMahon's expansion of the positive zeros of `J_ν` (DLMF 10.21.19, Temme (9.57)) to three
 terms, for `ν ≥ 0` as in DLMF: with `β_n = (n + 1 + ν/2 - 1/4)π` and `μ = 4ν²`,
@@ -148,6 +205,12 @@ theorem Real.besselY_positive_zeros_mcmahon {ν : ℝ} (hν : 0 ≤ ν) (y : ℕ
     (fun n : ℕ => y n - β n + (μ - 1) / (8 * β n) +
       4 * (μ - 1) * (7 * μ - 31) / (3 * (8 * β n) ^ 3))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-5 : ℝ)) := by
-  sorry
+  let β := fun n : ℕ => ((n : ℝ) + 1 + ν / 2 - 3 / 4) * Real.pi
+  have hβ (n : ℕ) : π * (n : ℝ) ≤ β n := by
+    dsimp only [β]
+    nlinarith [mul_pos (by linarith : 0 < 1 + ν / 2 - 3 / 4) Real.pi_pos]
+  exact mcMahon_three_terms_of_series ν y β hβ
+    (Real.hasAsymptoticPowerSeries_besselY_positive_zeros (by linarith)
+      y hypos hymono hyrange hylim)
 
 end DLMF.Bessel

@@ -519,7 +519,7 @@ No selected numbered equations. Mathematical prose is recorded in the module inv
 - [11.11.E5](https://dlmf.nist.gov/11.11.E5): [`DLMF.Struve.angerJ_large_order`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L787) (proved).
 - [11.11.E6](https://dlmf.nist.gov/11.11.E6): [`DLMF.Struve.weberE_large_order`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L149) (proved). Error term corrected to e^{π|Im ν|}ν⁻² for complex ν (DLMF erratum; REVIEW.md, round 6).
 - [11.11.E7](https://dlmf.nist.gov/11.11.E7): [`DLMF.Struve.weberE_large_integer_0`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L522) (proved); [`DLMF.Struve.weberE_large_integer_1`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L606) (proved).
-- [11.11.E8](https://dlmf.nist.gov/11.11.E8): [`DLMF.Struve.angerA_scaled_8`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L752) (admitted).
+- [11.11.E8](https://dlmf.nist.gov/11.11.E8): [`DLMF.Struve.angerA_isBigO_sub_sum_sector`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L760) (admitted). For `0 < λ < 1` the sector is confined to the open right half-plane.
 - [11.11.E9](https://dlmf.nist.gov/11.11.E9): [`DLMF.Struve.angerScaledA_initial`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L703) (proved).
 - [11.11.E10](https://dlmf.nist.gov/11.11.E10): [`DLMF.Struve.angerA_scaled_10`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L762) (admitted).
 - [11.11.E11](https://dlmf.nist.gov/11.11.E11): [`DLMF.Struve.angerA_scaled_saddle`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L783) (admitted).

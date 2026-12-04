@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Analytic.Order
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
@@ -23,7 +25,8 @@ Mathlib's analytic Taylor factorization supplies the nonvanishing quadratic fact
 A normalized complex square root and Mathlib's analytic inverse function theorem give
 existence; the analytic identity principle and the prescribed derivative fix the germ.
 The quadratic-factor and square-root uniqueness lemmas hold over any complete
-nontrivially normed field of characteristic zero.
+nontrivially normed field of characteristic zero. The normalized inverse also inherits
+conjugate reflection when the phase is real on the real axis.
 -/
 
 public noncomputable section
@@ -217,6 +220,61 @@ theorem IsAnalyticSaddleMap.eventuallyEq {F G : ℂ → ℂ} {s₀ t₀ d : ℂ}
   have hleft := hu.hasStrictDerivAt.eventually_left_inverse hdu
   filter_upwards [he, hgt.eventually hleft, hht.eventually hleft] with z hz hgz hhz
   rw [← hgz, hz, hhz]
+
+open scoped ComplexConjugate
+
+/-- An analytic complex function and its conjugate reflection have conjugate analytic germs. -/
+theorem analyticAt_conj_comp_conj {g : ℂ → ℂ} {z : ℂ} (hg : AnalyticAt ℂ g z) :
+    AnalyticAt ℂ (conj ∘ g ∘ conj) (conj z) := by
+  obtain ⟨R, hR, hA⟩ := Metric.eventually_nhds_iff_ball.mp hg.eventually_analyticAt
+  have H : DifferentiableOn ℂ (conj ∘ g ∘ conj) (Metric.ball (conj z) R) := by
+    intro w hw
+    have hwc : conj w ∈ Metric.ball z R := by
+      rw [Metric.mem_ball, dist_eq_norm, ← conj_conj z, ← map_sub, norm_conj]
+      simpa only [dist_eq_norm] using Metric.mem_ball.mp hw
+    have H' := (hA _ hwc).differentiableAt.conj_conj
+    rw [conj_conj] at H'
+    exact H'.differentiableWithinAt
+  exact H.analyticOnNhd Metric.isOpen_ball (conj z) (Metric.mem_ball_self hR)
+
+/-- A normalized quadratic inverse with imaginary derivative inherits reflection of the phase
+around the real saddle. -/
+theorem IsAnalyticSaddleMap.eventuallyEq_conj_neg {F g : ℂ → ℂ} {x α : ℝ}
+    (hg : IsAnalyticSaddleMap F (fun u => -u ^ 2 / 2) 0 (x : ℂ) (I * (α : ℂ)) g)
+    (hF : AnalyticAt ℂ F (x : ℂ)) (hF' : deriv F (x : ℂ) = 0)
+    (hF'' : iteratedDeriv 2 F (x : ℂ) ≠ 0) (hα : α ≠ 0)
+    (hconj : ∀ᶠ z in 𝓝 (x : ℂ), F (conj z) = conj (F z)) :
+    g =ᶠ[𝓝 (0 : ℂ)] fun u => conj (g (conj (-u))) := by
+  let g' (u : ℂ) := conj (g (conj (-u)))
+  have hAn : AnalyticAt ℂ (conj ∘ g ∘ conj) 0 := by
+    simpa only [map_zero] using analyticAt_conj_comp_conj hg.analyticAt
+  have hAn' : AnalyticAt ℂ g' 0 :=
+    hAn.comp_of_eq analyticAt_id.neg (neg_zero : -(0 : ℂ) = 0)
+  have hc : Tendsto (fun u : ℂ => conj (-u)) (𝓝 0) (𝓝 0) := by
+    simpa only [Function.comp_def, map_zero, neg_zero] using
+      (continuous_conj.comp continuous_neg).continuousAt (x := (0 : ℂ)).tendsto
+  have hz : Tendsto (fun u : ℂ => g (conj (-u))) (𝓝 0) (𝓝 (x : ℂ)) := by
+    simpa only [Function.comp_def, hg.value] using hg.analyticAt.continuousAt.tendsto.comp hc
+  have hx : conj (F (x : ℂ)) = F (x : ℂ) := by
+    simpa only [conj_ofReal] using hconj.self_of_nhds.symm
+  have H' : IsAnalyticSaddleMap F (fun u => -u ^ 2 / 2) 0 (x : ℂ) (I * (α : ℂ)) g' := by
+    refine ⟨hAn', ?_, ?_, ?_⟩
+    · simp only [g', neg_zero, map_zero, hg.value, conj_ofReal]
+    · have hD (u : ℂ) : HasDerivAt (fun z : ℂ => -z) (-1) u := (hasDerivAt_id u).neg
+      have H := hAn.differentiableAt.hasDerivAt.comp_of_eq 0 (hD 0) (neg_zero : -(0 : ℂ) = 0).symm
+      change deriv ((conj ∘ g ∘ conj) ∘ fun u : ℂ => -u) 0 = _
+      rw [H.deriv, deriv_conj_conj]
+      simp only [Function.comp_def, map_zero, hg.derivative, map_mul, conj_I, conj_ofReal]
+      ring
+    · filter_upwards [hc.eventually hg.phase, hz.eventually hconj] with u hu hur
+      dsimp only [g']
+      rw [hur, ← hx, ← map_sub, hu]
+      have hzero : -(0 : ℂ) ^ 2 / 2 = 0 := by norm_num
+      rw [hzero, sub_zero, sub_zero]
+      have htwo : conj (2 : ℂ) = 2 := by
+        simpa only [ofReal_ofNat] using conj_ofReal (2 : ℝ)
+      simp [htwo]
+  exact hg.eventuallyEq H' hF hF' hF'' (mul_ne_zero I_ne_zero (ofReal_ne_zero.mpr hα))
 
 /-- The normalized inverse quadratic germ `F(t(u))=F(t₀)-u²/2`.
 The specified nonzero derivative selects one of the two branches. -/

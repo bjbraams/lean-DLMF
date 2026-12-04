@@ -8,6 +8,7 @@ module
 public import DLMF.Zeta.Basic.Hurwitz
 public import DLMF.IncompleteGamma.Basic.Definitions
 public import DLMF.Hypergeometric.Basic.PrincipalBranch
+import DLMF.IncompleteGamma.GammaFourier
 import DLMF.IncompleteGamma.SpecialValues
 import DLMF.Confluent.Integrals.Laplace
 import DLMF.Confluent.TricomiLaplace
@@ -321,7 +322,7 @@ theorem incompleteGamma_hurwitz_fourier_sum {a z : ℂ} (ha : a ≠ -1) (hz : 0 
             (log z+log (2*π*j)+π*I/2)+exp
         (-2*π*I*j*(z+h))/(-2*π*I*j)^(a+1)*upperIncompleteGammaOnLog a (log z+log (2*π*j)-π*I/2)))
         (DLMF.Zeta.hurwitzZetaComplex (-a) (z+h)+z^(a+1)/(a+1)+(h-1/2)*z^a) := by
-  sorry
+  exact incompleteGamma_hurwitz_fourier_sum_of_coeff ha hz hh0 hh1
 
 /-- The function F(p,x) approximated in DLMF §8.27(i). -/
 @[expose]

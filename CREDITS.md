@@ -3415,3 +3415,743 @@ The corrected Painlevé IV and V rational forms use
 `Polynomial.hasDerivAt_eval_div_pow` from `DLMFMathlib`, which refines
 TauCeti's polynomial quotient rule. The affine decomposition for Painlevé V
 uses Mathlib's `Polynomial.degree_add_div` and `Polynomial.degree_mod_lt`.
+
+## Special-function proofs (2026-12-01)
+
+The coalescing-endpoint and cosine-phase bounds use TauCeti's Bleistein remainder
+theorem. The cosine-phase proof follows Olver, *Asymptotics and Special
+Functions*, Chapter 9, §10, and bounds the inverse-Jacobian derivatives across
+the closed physical interval. The moments combine Mathlib's beta integral with
+the project's parabolic cylinder integral. The Faxén series uses Mathlib's
+termwise integration and Gamma integral.
+
+The q-Dyson proof follows Károlyi and Nagy, arXiv:1211.6484, with Mathlib's
+combinatorial Nullstellensatz and polynomial specialization. The inverse Laplace
+proof uses Mathlib's Gamma integral and the project's hypergeometric coefficients
+and Laplace transform. Meijer G integrability uses the project's Gamma ratio
+estimates and TauCeti's vertical Gamma bounds. The Nørlund expansion uses
+Mathlib's Cauchy Taylor series and the project's terminating hypergeometric sums.
+
+The incomplete gamma Fourier expansion uses TauCeti's compact-parameter
+holomorphic integration and Mathlib's circle Fourier expansion. The fixed-ratio
+expansions use the project's logarithmic-coordinate change and Watson remainder
+bound. The logarithmic Tricomi estimate uses the project's sectorial Laplace
+representation. The Whittaker estimate follows by the proved Tricomi relation.
+
+The theta natural boundary uses the project's modular transformation and lattice
+zero formulas, with Gaussian series estimates and Mathlib's analytic identity theorem.
+The Jacobi modulus expansions use the project's logarithmic complete integral,
+Mathlib's normally convergent holomorphic series, and Jacobi's imaginary
+transformation. The compact-uniform Heun ratio proof uses Mathlib's compactness
+and the project's Jacobi generating function and Joukowski inverse estimates.
+
+The Wilson and continuous dual Hahn imaginary-step equations use the paired
+Pochhammer basis and Mathlib's finite sums. The coefficient identities follow
+from the Pochhammer recurrences and telescope across the terminating series.
+
+The theta Laplace transforms use the project's modular transformations,
+Schläfli integral, and Tricomi identity, plus Mathlib's dominated convergence
+and geometric summation.
+
+The polylogarithm series on the closed disk uses Mathlib's Dirichlet test
+and Abel limit theorem. The inverse polytangent and the quarter-period values
+use even and odd reindexing. The integral representations use the project's
+Mellin formula and Mathlib's change of variables, and the golden-ratio value
+uses the project's Landen identity.
+
+Spheroidal eigenvalue analyticity uses joint analyticity of Frobenius series
+and the analytic implicit function theorem. Green's identity proves simplicity
+of the endpoint zeros, and Sturm deformation preserves the spectral index.
+The Liouville simplex formulas use repeated insertion of the beta integral and
+Mathlib's change of variables for scaled simplexes.
+
+The Morita gamma proofs use finite unit groups at odd prime powers and
+Mathlib's p-adic topology. The second Erdélyi transform uses the product-beta
+integral and a terminating Vandermonde convolution.
+
+The cotangent moments follow Duverney's finite polylogarithm primitive.
+Mathlib's endpoint form of the fundamental theorem of calculus handles the
+order-one logarithm at zero. The Apéry integral uses the hyperbolic substitution
+and the project's golden-ratio dilogarithm and trilogarithm values.
+
+The Bessel zero expansions invert the large-argument phase and calibrate
+the positive-zero index using the Bessel interlacing theorems.
+
+The spheroidal eigenvalue derivative bounds use a two-parameter Green
+identity, and the first perturbation coefficient follows from Gegenbauer
+orthogonality and the three-term recurrence.
+
+Peter E. Falloon, Paul C. Abbott and Jingbo B. Wang, *Theory and computation of
+spheroidal wavefunctions*, J. Phys. A 36 (2003), 5477–5495, supply the finite
+tridiagonal construction (§3.1.2, equation (32), p. 5484), the degree perturbation
+of the vanished second-kind recurrence coefficient (§2.2, equations (12)–(13),
+p. 5480), and first-kind radial parity (equation (C.29), p. 5492).
+The matrix uses the recurrence of DLMF 30.8.3–30.8.4, as in §30.16(i).
+In the paper's printed diagonal coefficient in equation (5), p. 5479, the
+denominator has factors `2s+3` and `2s+5` for `s = ν+2k`. DLMF 30.8.3 has
+`2s-1` and `2s+3`. At `m = n = k = 0` and `γ² = 1`, the respective values
+are `2/15` and `-2/3`, of which `-2/3` agrees with the constant coefficient
+in the Legendre expansion of `-(1-x²)P₀(x)`.
+
+The von Mises formulas follow Temme, Special Functions, section 11.5.
+The Fourier expansion integrates the Bessel cosine series. The Gaussian
+expansion uses the arcsine substitution, the binomial series and the
+incomplete gamma integral. A comparison of the binomial tail with the
+full series and the large-argument Bessel estimate give uniform error bounds.
+The nonterminating Dougall sum follows by taking a controlled limit of the
+terminating Dougall evaluation.
+
+The spheroidal zero count is calibrated at zero parameter using Gegenbauer
+orthogonality and continued along the simple eigenvalue branch. The Bessel Y
+zero family uses the smooth enumeration of positive roots and Nicholson's
+integral for the order comparison of the phases.
+
+The three-term McMahon specializations use parity in the Lagrange reversion
+of the phase series to eliminate the fourth correction coefficient.
+
+Kummer's 24 transformed solutions use the second-order chain rule and the
+six fractional-linear identities for the coefficients of Gauss's equation.
+
+The rational-weight Jacobi fractional integrals use the finite binomial form
+of the Jacobi polynomial. A Möbius substitution reduces each summand to a
+scaled beta integral, and reflection yields the left-endpoint version.
+
+The radial heat series uses the Bessel canonical product and Wronskian
+to produce Gaussian majorants. Cauchy estimates on complex slices give
+locally uniform derivative convergence and justify the heat equation.
+
+The Gegenbauer fractional angular integral uses the binomial expansion
+of Laplace's integral and its beta moments. Analytic continuation gives
+negative Gegenbauer parameters, and the cosine form of Chebyshev T gives zero.
+The hypergeometric finite-group computations enumerate images of the
+generators and use kernel-checked cardinality and conjugacy calculations.
+
+The BBP integral uses Duverney's logarithmic moments. The exponential
+substitution gives the Gamma integral, and dominated convergence with a
+geometric majorant sums the full complex-coefficient BBP family.
+
+The indexed Heun Stieltjes equilibrium uses the compact maximum of a
+repulsive product and the maximal coordinate displacement for uniqueness.
+
+The terminating transformation group's normal subgroups follow from
+the conjugacy classes and Lagrange divisibility. The Heun Stieltjes count
+identifies all polynomial solutions with ordered root-count distributions.
+
+The fixed-index large-order Bessel zero expansion uses a two-term Airy
+transition estimate and Hurwitz zero counting.
+
+The Lambert W Puiseux series uses the proved incomplete-gamma saddle inverse
+on a strip and glues the inverse branches across the imaginary axis. The
+Lambert equation gives the Taylor convolution and identifies its coefficients.
+
+The balanced generalized hypergeometric continuation follows from the Euler
+derivative system and TauCeti's holomorphic disc initial-value theorem.
+The Stieltjes product norm uses integrability at the singular endpoints and
+strict positivity away from the finite polynomial zero set.
+
+The Paris Gamma coefficients use the upper and lower Gamma integrals
+and a compensated Gaussian moment limit. Stieltjes orthogonality uses
+the Green identity and a Vandermonde determinant of interval moments.
+
+The fixed-gap partition formulas reuse the staircase bijection, with
+coefficientwise recurrences for the formal denominator identity and
+absolute summation for the length-marked series. The ordered-triangle
+series comes from two successive gaps and the excess in the triangle
+inequality, which give three independent geometric sums.
+
+The continued hypergeometric function is jointly analytic in the
+parameters by locally uniform series bounds and the holomorphic disc
+propagator. Stieltjes completeness follows from the symmetric polynomial
+spans, Stone–Weierstrass, and uniqueness from continuous test functions.
+
+The bounded-multiplicity partition product follows from the formal
+product for finite sets of parts and an absolutely dominated limit.
+The analytic Durfee-square identity is the limit of the q-Gauss sum.
+The joint parameter-analyticity result also covers the principal upper
+boundary value through the endpoint of an upper-half-plane continuation.
+
+The Weber complex-zero estimate uses the rotated connection equation,
+two-term sector estimates and Cauchy and Banach localization in the
+quadratic coordinate.
+
+The formal length-marked partition identities specialize Mathlib's
+partition generating product and stabilize its finite coefficients.
+The gap-two coefficients follow by formal inversion of the fixed-gap
+denominator identity. The complex Van Vleck bound follows from joint
+eigenrelations and the dimension of the symmetric polynomial span.
+
+The two largest-part generating functions track the largest part through
+the staircase bijection. Removing one maximal part reduces the shifted
+rows to the boxed-partition Gaussian binomial sum. The hypergeometric
+Frobenius basis at zero uses the Euler-jet Vandermonde determinant and
+uniqueness for the differential equation.
+
+The two uniform incomplete-Gamma expressions on the diagonal follow
+from the logged saddle integral, the Stirling series, and cancellation
+of its even coefficients against reciprocal Stirling.
+
+The formal Durfee-square identity uses the coefficientwise limit of finite
+partition denominators and uniqueness of the analytic Durfee coefficients.
+The Mathieu characteristic branches extend holomorphically near the real
+axis by joint Picard iteration and the simple real characteristic roots.
+
+The diagonal-hook bijection decomposes a symmetric Young diagram into its
+hooks and reconstructs it from the decreasing odd hook lengths.
+The Gauss endpoint partial sums use binomial and harmonic model sums and
+bounds on the accumulated coefficient errors.
+
+Lamé product completeness uses elliptic coordinate changes, the
+symmetric polynomial span and Stone–Weierstrass. Finite well-poised
+hypergeometric formulas extend across canceled central parameters by
+punctured affine perturbations and specialization.
+
+The Lamé all-type completeness folds the rectangle using the eight
+reflection signs. The incomplete-Gamma real parameter zeros follow
+from strict convexity of a rescaled Laplace integral. The Bell estimate
+for the inaccurate logarithmic substitute follows from a positive
+quadratic saddle gap.
+
+The nonterminating Dougall sum uses affine perturbation and a uniform
+summable bound at canceled parameters. The Gauss regular-singular
+classification removes finite poles and applies Liouville’s theorem to
+the reweighted coefficients. The six Kummer prefactor seeds agree with
+permutation solutions up to constant phases in each half-plane.
+
+The conjugate incomplete-Gamma parameter zeros follow from an analytic
+quadratic normal form at the double zero. The spheroidal perturbation
+coefficients follow from the ultraspherical mode recursion and divided
+differences.
+
+The sharp Bell coefficient estimate uses Fourier extraction on the
+exact saddle circle, Taylor expansion of the phase and an integrable
+Gaussian error majorant. Combining it with the logarithmic Stirling
+estimate gives the Bell number asymptotic.
+
+The Meijer G beta convolution uses Fubini and the complex beta
+integral under the stated certificate. The Beukers quotient bound
+uses two square identities after substituting `u = √(xy)`.
+
+The Marcum transition moments use a power majorant, rescaling of the
+incomplete-Gamma integral, its parameter recurrence and the half-order
+error-function formula. The Bessel coefficient recursion follows from
+the Hankel coefficient recursion.
+
+The Meijer G logarithmic derivative differentiates the fixed contour
+and uses the Gamma recurrence under a shift preserving that contour.
+The negative incomplete-Gamma central expansion uses the reflection
+identity and the diagonal limit. The beta–Gamma Hankel moments follow
+from Binet’s path recurrence and symmetry.
+
+The Marcum tail estimates restrict the sectorial Bessel expansion to
+the positive real axis and integrate its bounded remainder. The
+leading term uses the half-order Gamma moment and the positive square
+root of the scaled damping parameter.
+
+The Thomae group acts on five affine coordinates. The cube rotations
+act faithfully on the four body diagonals, with the finite
+enumeration verified by Lean’s kernel. The fourth spheroidal
+coefficient uses the two next neighbors in the ultraspherical mode
+recursion.
+
+The symmetric incomplete-beta leading coefficient follows from an
+endpoint change of variables, dominated convergence and the Binet
+normalization.
+
+The cube parameter argument takes one of the six anharmonic values by
+permuting the three opposite-face sums.
+
+The Schläfli tail integrability proofs compare the ray integrands
+to the complex power obtained by factoring out the real ray variable
+from the three logarithms.
+
+The Marcum lower integral follows by splitting the full Bessel density,
+whose mass is one by the Poisson mixture. The Gauss Barnes residue uses
+the reciprocal Gamma function at its simple zero. The coalescent
+connection formula differentiates the sine-cleared identity.
+
+The general incomplete-beta leading coefficient compares the beta
+and Gamma endpoint integrals at their shared exponential rate.
+
+The Gauss Barnes residue series uses Euler reflection and the
+infinity connection formula on the exterior sector.
+
+The spheroidal large-degree estimate projects the Sturm–Liouville
+equation onto the ultraspherical basis and cancels the leading
+contributions of the two neighboring modes.
+
+The Legendre ellipse proofs follow Olver, Chapter 12, Exercise 13.2.
+The contour coefficient uses Fubini with the Neumann integral and
+Cauchy's formula. Integrating Heine's kernel estimate gives uniform
+convergence on the smaller ellipse.
+
+Barnes contour existence uses a vertical line off the pole lattices,
+then inserts small positively oriented circles connected by straight
+stems traversed in both directions. The stationary parametrizations
+make the concatenated contour smooth.
+
+The Papperitz solution with local logarithms uses the logarithmic
+derivative of its analytic gauge to reduce the equation to the
+Gauss equation, as in Rao and Lakshminarayanan (3.14)–(3.18).
+
+The central incomplete-beta limits use the odd part of the density
+in a quadratic saddle coordinate and dominated Gaussian rescaling.
+The diagonal incomplete-Gamma expansion and Binet scaling identify
+the general beta transition coefficient.
+
+The collapsed Schläfli integral of Kristensson, Theorem 6.2, follows
+from the linear Gauss representation and Euler's integral. The
+principal powers in the reflected affine substitution agree on the
+complex slit by analytic continuation from the positive real ray.
+
+Meijer G contour existence attaches stationary-to-affine tails to
+a smooth Barnes deformation. The signed rectangle index and the
+compact correction give the eventual Cauchy index for each contour
+kind.
+
+Spheroidal L² completeness starts with polynomial density at zero
+coupling. A mixed-coupling Green identity shows that the normalized
+mode isometry differs from the identity by a Hilbert–Schmidt operator.
+Fredholm surjectivity then gives the expansion.
+
+The Marcum fixed-ratio Bessel tails follow by differentiating the
+Poisson series and the lower density integral. The noncentral
+chi-squared Chernoff bound fixes the limit on each ray, and continuity
+gives the diagonal limits. See Temme, Special Functions, §11.4.
+
+The Gauss Barnes tail estimates use Kristensson's vertical-strip
+Gamma bounds (Lemmas 5.4–5.5) with the exact angular gap and
+polynomial exponent. One integrable bound on each compact subset
+gives locally uniform convergence of the truncations.
+
+The two factorial triple series use the Pochhammer factorial
+identities on their exact index support, with vanishing terms
+off that support. See Rao and Lakshminarayanan, §7.3.
+
+The noninteger Mathieu Fourier coefficients use the local analytic
+characteristic branch and a geometric bound from the adjacent-mode
+recurrence. The Gamma recurrence gives the exact factorial factors.
+
+For the mixed Legendre representation of Kristensson, Example 6.1,
+a logarithmic change of variable gives the real hyperbolic integral.
+Shifting a strip contour below the branch point and taking its
+conjugate gives the cosine integral and exponential tail. Holomorphy
+of the shifted principal-power integrals gives the complex form.
+
+The Mathieu characteristic value through order six uses the first
+three adjacent-mode resolvents in the central Floquet recurrence.
+
+The finite spin identities use the two diagonal ladder products.
+Irreducibility follows by isolating one coordinate with the
+diagonal spin operator and reaching the rest with the ladders.
+
+The Struve product integral uses Fourier inversion for the
+convolution of the odd Poisson weights. The order recurrence and
+integration by parts extend the formula to its convergence domain.
+
+The Gauss Barnes residues on the right follow by comparing the
+rectangular closure and compact correction with small circles around
+the right-hand integer poles. Euler reflection and the Gamma ratio
+bounds control the half-integer closing lines.
+
+For the normalized Mathieu function the distant modes contribute a
+geometric remainder. The bilinear normalization determines the
+quadratic correction to the central coefficient.
+
+The Gauss Barnes representation first sums the right residues in
+the unit disk. Holomorphy of the finite integrals and locally uniform
+convergence give the identity on the full slit. See Kristensson,
+Theorem 5.4, and Olver, Chapter 8, §6.
+
+The Barnes binomial integral uses the Gauss contour representation
+with a repeated upper parameter, leaving the binomial series after
+Gamma cancellation. See Kristensson, Corollary 5.3, and AAR §2.4.
+
+The Hill eigenfunction enumeration places each counting index in its
+eigenvalue block. Initial-value uniqueness bounds its dimension by
+two, Gram–Schmidt selects an orthonormal frame, and the full-period
+Green identity gives orthogonality across eigenvalues.
+
+Wigner 3j orthogonality follows by reindexing the Racah sum into a
+binomial Hahn form. Discrete summation by parts gives its factorial
+norm, and the resulting square matrix gives orthogonality in both
+index sets.
+
+Watson's theta product and the unit shift in τ relate the rhombic
+real root to the rectangular middle root at twice the imaginary
+half-period. Rectangular monotonicity then gives the rhombic result.
+
+For the Freud weight, differentiating a fixed moment inserts minus
+ξ². Evaluating the Hankel determinant derivative in an orthogonal
+basis gives the differential recurrence for the squared recurrence
+coefficients. The string equation then gives Painlevé IV.
+
+The Meijer G contour comparison closes the admissible contours on a
+common line. The closed cycles have equal winding numbers and the
+Gamma bounds make the added segments tend to zero in each overlap.
+
+The symmetric incomplete-beta coefficients follow Temme, Chapters 10
+and 11. The Mellin–Barnes deformation and the shifted Gaussian pole
+integral give the Taylor coefficients of the saddle remainder at
+every order, including at the centre.
+
+The Hill eigenfunction expansion uses the compact symmetric shifted
+inverse on the circle. Its Sobolev eigenvectors match the classical
+Hill eigenvalue blocks. The inverse into H² transfers the expansion
+to uniform convergence, which yields absolute convergence at each point.
+
+The Meijer G shift and inversion transform the contour and its winding
+certificate together with the kernel. Contour independence then gives
+the identities for the selected contour.
+
+The canonical operator commutators use the product rule and the Lie
+brackets of the coordinate rotation fields. Antisymmetry of the
+orientation tensor cancels the paired terms in the Casimir commutator.
+The Cartesian orbital formula in spherical coordinates uses the
+trigonometric radius identity and Euler's formula.
+
+Analyticity of the symmetric incomplete-beta coefficients uses the
+analytic saddle inverse and the logarithmic derivative of its divided
+difference. This makes the pole-subtracted amplitude jointly analytic
+through the saddle.
+
+The Cartesian orbital eigenvalue proofs differentiate the normalized
+transverse and axial coordinates along the rotation fields. Their
+quadratic contractions reduce the Casimir to the differentiated
+Legendre equation.
+
+Barnes' first lemma follows from the Mellin evaluation on a straight
+line. Equality of separating contours and a unit-shift recurrence
+extend it to the full contour formulation. See Kristensson, Lemma 5.6,
+and Andrews, Askey and Roy, §2.4.
+
+The Marcum saddle data follow Temme, (11.81)–(11.83). Conjugation of the
+analytic saddle inverse gives coefficient parity, and the divided
+difference handles the removable pole. Strict convexity gives pole
+uniqueness. The order recurrence and the Poisson mixture give the
+zero-order limit.
+
+For the solid harmonics, the Casimir identity gives the Cartesian
+Hessian trace after subtracting the first and second radial
+derivatives determined by homogeneity.
+
+The Clebsch–Gordan matrix uses the projection orthogonality of the
+Wigner 3j symbols. The coupled degrees exhaust the product dimension,
+so the column orthogonality also gives row orthogonality.
+
+The cooled-cylinder solution converges to its initial data in the
+radial mean-square norm. The compact symmetric radial inverse gives
+the Fourier–Bessel eigenbasis, and dominated convergence handles the
+heat multipliers. See Temme, §10.3.1.
+
+The Clebsch–Gordan intertwining proof separates the Racah kernel from
+its factorial normalization. The reciprocal-factorial shift gives a
+telescoping raising identity. Adjointness gives lowering, and magnetic
+selection gives the diagonal component.
+
+For noninteger Mathieu order, Ince's uniqueness and the separated
+divided differences give local injectivity of the discriminant at a
+band edge. The two reflected continuations then give discontinuity at
+nonzero integer order.
+
+Meijer G parameter continuity holds on one smooth contour that stays
+admissible under small parameter changes. Uniform Gamma bounds for the
+affine tails and a compact bound in the middle give dominated convergence.
+
+An irreducible Hermitian spin triple has a highest-weight vector by
+finite spectral theory. The ladder norm recurrence forces the last
+nonzero weight and gives the normalized spin entries. The invariant
+ladder span is the whole space.
+
+The Mathieu characteristic-root enumeration encloses the Fourier
+modes and preserves multiplicities on separating circles by Rouché’s
+theorem. The normal characteristic paths exhaust that count.
+
+The two finite hypergeometric forms of the Wigner 6j symbol follow by
+anchoring Racah’s sum at an extremal triangular or quadrilateral sum.
+Reciprocal factorials and Pochhammer factors agree through the terms
+that vanish after an earlier termination. See Rao and Lakshminarayanan,
+§§6.2–6.5.
+
+The uniform symmetric incomplete-beta expansion uses Temme’s Gaussian
+coordinate on the entire real line. Bounds on the analytic endpoint
+inverse control the repeated integration-by-parts remainders uniformly,
+and uniqueness identifies all the asymptotic coefficients.
+
+The local Meijer G residue expansions use small circles around clusters of
+Gamma poles and finite Cauchy closures. Continuity of the circle integrals
+identifies the limiting coefficients when the enclosed poles coalesce.
+
+The hypergeometric representations of Meijer G specialize the residue
+expansion to a single bottom pole family. Analytic continuation gives
+the identity on the principal slit, and contour reflection gives its dual.
+
+The strip Fourier expansion in Mathieu functions uses the exponential
+weight of the strip boundaries. The normalized columns approach the
+coordinate vectors in weighted ℓ¹, so compact perturbation and
+bilinear period-integral duality give completeness.
+
+Meijer G duplication follows from Legendre’s Gamma duplication formula
+on the halved contour. The pole separation and winding data transport
+under the same affine transformation.
+
+The Meijer G differential equation follows by differentiating the logarithmic
+contour integral, applying the Gamma recurrences, and shifting the contour with
+the parameters.
+
+The Wigner 6j orthogonality proof uses the three-term recurrence, including
+the zero-spin endpoint. Dougall’s terminating 5F4 sum normalizes the column
+with a saturated triangle, and the row and column identities transport the
+normalization. The zero-spin column yields the weighted sum in 34.5.18.
+
+The Meijer G fundamental frame combines the distinct residue exponents
+in a Vandermonde limit at the origin. Uniqueness for the associated
+first-order system propagates invertibility to the full half-plane.
+
+The beta-to-gamma continuation follows Temme, (11.47)–(11.53).
+Monotone phase levels parametrize the lower contour, and reflection
+and local holomorphic inverses give a connected continuation.
+The amplitude extends across the saddle after cancellation of its pole.
+
+Hill eigenvalue interlacing starts from the periodic and antiperiodic
+Fourier multiplicities of zero potential. Variational comparison
+gives continuity along real scaling, and the two discriminant levels
+prevent the periodic and antiperiodic eigenvalues from crossing.
+
+The beta-to-gamma contour remainder is absolutely integrable because
+the inverse phase grows at both Hankel ends. Its amplitude is bounded
+by constant and linear Binet moments after the saddle pole is removed.
+
+The Weierstrass integral representations pair opposite lattice points
+and split the remaining representatives into two wedges with half-weight
+diagonals. Their Laplace transforms sum geometrically, and the cubic
+vanishing of the integrands gives summable integral norms.
+
+The inverse Weierstrass integral lifts the path using the local inverse
+and the prescribed continuous square root. A periodic cutoff and
+separation of the lattice force the lift to converge to a single pole.
+
+The resonant Meijer G frame is obtained from generic affine
+perturbations. Normalized combinations satisfy a shared holomorphic
+initial-value problem, whose propagator series converges locally
+uniformly as the parameters coalesce.
+
+The terminating Meijer limit uses parameter analyticity in the
+convergent cases. Shifting the contour extracts a finite residue sum
+for divergent parameter counts, and the reciprocal Gamma factor
+eliminates the remaining integral.
+
+The radial heat series recovers the datum pointwise at a continuity
+point. A negative-part energy identity proves kernel positivity,
+and a smooth quadratic cutoff gives the spatial localization bound.
+See Temme, §10.3.1.
+
+The general incomplete-beta coefficients are analytic across the
+transition for each fixed positive shape ratio. The beta and Gamma
+densities share a weight, and repeated integration by parts gives
+analytic coefficient germs identified by uniqueness.
+
+The rational representation of elliptic functions follows Temme,
+Exercise 12.6. A polynomial in ℘ clears the poles off the lattice.
+Subtracting powers of ℘ then cancels the even principal part. Dividing
+the odd part by ℘′ reduces it to the same argument.
+
+Barnes’ second lemma on a vertical line follows from two beta integrals
+and Fubini, then the two-Gamma Barnes Mellin identity and the endpoint
+Gauss beta evaluation. See Andrews, Askey and Roy, Theorem 2.4.3.
+
+The corrected Weierstrass sigma multiplication constant follows by multiplying the Jacobi
+product over the nonzero division grid. Root-of-unity factorization and multisection telescope
+the variable products, while the two finite moments determine the exponential and phase.
+
+Barnes’ second lemma for a pole-separating deformation follows from contour translation and
+the polynomial Gamma recurrence, followed by the vertical-line evaluation. The Kummer Barnes
+contour closes to the right by a factorial majorant on the outer segments, giving its
+regularized hypergeometric residue series throughout the left half-plane.
+
+Mathieu’s periodic strip expansions use the signed Fourier localization bounds with parity
+to obtain a compact perturbation of the free cosine and sine bases. Period integrals identify
+the dual coefficients for analytic periodic data, and the five trigonometric cases specialize
+the common uniform convergence result.
+
+Ramanujan’s quarter fourth-power sum (Rao–Lakshminarayanan 9.4) specializes the
+nonterminating Dougall sum and simplifies the Gamma factors by duplication.
+
+Ramanujan’s conditionally convergent half-cubed sum (Rao–Lakshminarayanan 9.3) uses an
+alternating bound in natural order, Abel’s theorem, Clausen’s square formula, Gauss
+contiguity, Kummer’s boundary values and Gamma duplication.
+
+The three Marcum vertical-line formulas use integration by parts for the central Gamma
+CDF and bilateral Laplace inversion. Poisson summation extends the right-line formula
+with a factorial majorant, and a shift across s = 1 gives the complementary Q formula.
+
+The Weierstrass sigma power series and its entire invariant form use the formal heat
+equation derived from the Laurent recursion and scaled Weierstrass differential
+equations. After division by the factorial, the DLMF coefficient recurrence gives
+an exponential majorant. The zeta expansion and sigma’s logarithmic derivative
+identify the Taylor series, and analyticity gives the equality on the whole plane.
+
+The Askey–Gasper positivity proof uses the Askey–Gasper and Ekhad expansion into
+Clausen squares, with a terminating Dougall sum for the coefficient comparison.
+The last square supplies a strict lower bound extending to α = −1.
+
+The two Lamé-to-Mathieu limits follow by scaling to a fixed interval, continuity of
+the indexed simple Sturm roots, and comparison of the normalization integrals.
+
+The Mathieu zero exclusion in the central strip uses the imaginary Lagrange flux.
+It is strictly monotone along a ray to an off-axis candidate zero and vanishes at
+both endpoints.
+
+The exact beta–Gamma remainder contour follows Temme (11.50)–(11.58). Vertical
+inversion contours are compared through primitives of the continued integrands.
+A local deformation through the saddle handles coincidence with the pole. Taylor
+subtraction and absolute integrability yield the finite remainder norm bound.
+
+The Riemann theta product identities use the cosets of the rotated integer lattice
+and finite character orthogonality. The surviving character sum counts the independent
+row classes, and zero characteristics give the ordinary theta formula.
+
+The 0F1 Barnes representation and its locally uniform convergence follow Kristensson,
+Chapter 7, Theorem 7.3. Uniform Gamma bounds on strips justify successive right shifts
+across the natural-number poles, followed by factorial decay of the shifted integrals.
+
+Ramanujan’s fifth-power evaluation follows Rao and Lakshminarayanan (9.5). Finite
+Whipple transformations, a binomial-convolution bound for the limiting series,
+and Dixon’s sum with Gamma duplication give the identity.
+
+The four Mathieu trace sums use the orthogonal Fourier overlaps of the periodic
+expansions. A finite tridiagonal trace comparison controls the boundary term by
+the spectral gap, and cancellation between adjacent Fourier coefficients gives
+absolute convergence.
+
+The Kampé de Fériet Euler transformation follows Rao and Lakshminarayanan
+(7.110)–(7.112). A bounded rising-factorial ratio proves absolute convergence,
+and Thomae’s transformation identifies the inner sums.
+
+Riemann theta inversion uses TauCeti’s multidimensional Poisson summation and
+Fourier change of variables. The positive-definite Gaussian gives the identity
+on imaginary data, and the holomorphic identity theorem extends it within Siegel
+space. A two-by-two determinant calculation justifies the principal branch in
+genus at most two.
+
+The Airy cubic-product integrals use a Gaussian average of Ai, bilateral Laplace
+transforms, a shifted Airy contour and Gamma moments. The oscillatory left-tail
+expansion justifies the ordinary improper integrals and passage from Abel damping.
+
+The repeated-parameter hypergeometric digamma evaluation follows Rao and
+Lakshminarayanan (9.32). Finite rising-factorial partial fractions reduce it
+to Gauss’s sum and its derivative, and analytic continuation extends the result.
+
+Watson’s theta expansion (DLMF 20.8.1) uses a half-period translation to a
+Gaussian-weighted cosecant series. Jacobi’s derivative formula matches the
+residues. Reflection makes the divided difference removable, and elliptic
+Liouville forces the difference to vanish.
+
+Temme’s lower-degree Legendre expansion follows from the inhomogeneous
+differential equation for the polynomial part of Q. The derivative recurrence
+gives the forcing in the Legendre basis. Comparison of highest coefficients
+gives uniqueness below degree n.
+
+Heun’s off-diagonal Pochhammer orthogonality uses continuation of the endpoint
+Frobenius germs and logarithmic lifts on the four arcs. The weighted Wronskian
+is a primitive with zero net change around the contour.
+
+The Airy-square Bessel integral (DLMF 9.11.3) starts from two oscillatory Airy
+integrals on squares. An integration-by-parts estimate permits the ellipse
+cutoff, where polar coordinates and the Bessel Jacobi–Anger integral apply.
+
+For double Heun polynomial orthogonality the same contour Wronskian gives
+the off-diagonal determinant. In the coincident-equation case, a
+finite-dimensional weighted derivative gives a nonzero relation between
+the two contour moments.
+
+The Volterra logarithmic expansion follows Olver, Chapter 8, §11.
+The fixed-radius Hankel Gamma identity gives a logarithmic quotient.
+Contour deformation extracts the exponential term, and the finite
+geometric expansion gives the remainder bound.
+
+For Olver’s first-kind Schläfli loop, a circle in the right half-plane surrounds
+the two principal square roots. Squaring maps the loop into the slit plane.
+A homotopy computes its winding, and the exponential covering supplies the
+normalized logarithms.
+
+Olver’s second-kind Schläfli contour uses two elliptical lobes joined at a
+real base point. Deformation to circles gives opposite orientations, while
+rectangle bounds on the traces and their filled hulls keep the branch factors
+in the required slit planes.
+
+Olver’s principal complex Legendre normal equation follows from the
+associated Legendre differential equation under the cosh substitution.
+The square-root weight cancels the first derivative, with the branch
+conditions checked throughout the stated strip.
+
+The AAR unit-argument three-over-two connections use beta averages of the
+Gauss connection formula and parameter continuation. Gauss summation gives
+the balanced specialization after the common parameter cancels.
+
+The Legendre second-kind degree ratio uses the toroidal Gauss representation.
+A uniform bound on the simultaneous Pochhammer shifts permits Tannery's
+theorem, and the Gamma recurrence computes the prefactor ratio.
+
+Elliott’s identity follows from the adjacent-parameter derivative identities
+and Gauss’s endpoint evaluation, with continuation in the regularized
+parameters.
+
+The Airy phase remainder in DLMF §9.8(iv) uses Nicholson’s integral as
+a Stieltjes representation and complete Bernstein reciprocity. The
+positive measure gives the all-orders remainder inequalities.
+
+The Legendre Casoratian gives a forward contraction for the normalized
+ratio of first- and second-kind solutions. It yields the first-kind degree
+ratio and the vanishing second-kind to first-kind quotient.
+
+For the derivative Airy phase, the tail of the Nicholson density represents
+the derivative modulus as a complete Bernstein function. Its reciprocal
+is Stieltjes and gives the sign and first-omitted-term bound.
+
+Mathieu’s two Bessel-kernel integral equations use the kernel differential
+identity and the moving endpoint, where the edge derivatives agree. The
+Wronskian fixes the normalization of the second solution.
+
+The Appell F₄ resonance limit follows by regularizing both lower
+parameters. Gamma reflection exposes the sine denominator, and a shift of
+the double-series indices cancels the numerator at its integral zeros.
+
+The Legendre large-order ratios in Temme §13.3 follow from Whipple’s
+transformation for the second kind and the Pfaff transformation for the
+first kind. A forward contraction gives the vanishing quotient.
+
+The two rectangular Carlitz sums use terminating Chu–Vandermonde and
+Saalschütz convolutions, following Rao and Lakshminarayanan §7.10.
+
+The AAR exponential character classification uses the differential
+equation of a translated character. An integral of the continuous
+character supplies its differentiability for the positive-ray case.
+The AAR exponential ratio inequality follows by factoring a ratio of
+hyperbolic sines and using monotonicity of the scaled hyperbolic cotangent.
+
+The Heun Jacobi recurrence equivalence follows from complex Jacobi
+orthogonality and the tridiagonal Heun action. The Gauss equation and
+locally uniform derivative convergence show that the finite-truncation
+boundary terms vanish.
+
+Duverney’s integer sine polynomial is the imaginary part of the binomial
+expansion of the odd power of the unit complex exponential. Its extreme
+coefficients give the degree and the derivative at zero.
+
+Hardy’s Ramanujan class satisfies Carlson’s growth bounds on the right
+half-plane. The analytic identity principle extends uniqueness to the
+entire stated domain.
+
+The reciprocal-exponential half-line integral is a Gaussian after a
+square substitution and a reciprocal symmetry.
+
+The incomplete-gamma median expansion in DLMF 8.12.22 uses the odd
+half-line saddle moments and analytic inversion of the local mass.
+The cubic local-density expansion identifies the printed offsets.
+
+Rao and Lakshminarayanan’s terminating Kampé de Fériet transformation
+uses finite support in one index and a reversed terminating
+hypergeometric convolution on each summation fiber.
+
+The shared-lower-parameter Kampé de Fériet reduction uses a finite
+convolution, falling-factorial moments, and Gauss summation.

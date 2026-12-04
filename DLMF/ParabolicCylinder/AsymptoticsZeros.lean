@@ -7,6 +7,7 @@ module
 
 import DLMF.ParabolicCylinder.Hermite
 public import DLMF.ParabolicCylinder.SectorAsymptotics
+public import DLMF.ParabolicCylinder.ComplexZeros
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMF.ParabolicCylinder.Relations
 import DLMF.ParabolicCylinder.ElementaryProperties
@@ -889,41 +890,5 @@ theorem parabolicCylinderV_integer_zero (n : ℤ) :
     rw [show (3/4:ℂ) - (3/2 - 2*((-(m:ℤ):ℤ):ℂ))/2 = -(m:ℂ) by push_cast; ring,
                                                                 Complex.Gamma_neg_nat_eq_zero]
     simp
-
-/-- The phase coordinate of the `s`-th complex zero of `U(a, z)` near the ray `ph z = 3π/4`
-(DLMF 12.11.2, corrected):
-`τ_s = (2s - 1/2 + a)π + i log(π^{-1/2} 2^{-a-1/2} Γ(1/2 + a))`, with the principal logarithm.
-DLMF prints the real part as `(2s + 1/2 - a)π`. That form places the predicted zero midway
-between two consecutive zeros unless `a ∈ 1/2 + ℤ` (where the two phases agree modulo `2π` up to
-a shift of `s`): at `a = 0, s = 10` the expansion 12.11.1 with the printed phase misses the nearest
-zero by a relative `2.5 · 10⁻²`, and with the corrected phase by `3 · 10⁻⁸`. -/
-@[expose,
-  dlmf 12.11.E2 "corrected: real part (2s - 1/2 + a)π (printed (2s + 1/2 - a)π)"]
-def pcfZeroTau (a : ℝ) (s : ℕ) : ℂ :=
-  (2*s-1/2+a:ℂ)*π+I*log ((π:ℂ)^(-1/2:ℂ)*2^(-a-1/2:ℂ)*Gamma (1/2+a))
-
-/-- The logarithmic correction `log (pcfZeroTau a s) - πi/2` in the expansion of the large
-cylinder zeros. -/
-@[expose,
-  dlmf 12.11.E3]
-def pcfZeroLambda (a : ℝ) (s : ℕ) : ℂ :=
-  log (pcfZeroTau a s)-π*I/2
-
-/-- The complex zeros of `U(a, z)` for `a > -1/2` (DLMF 12.11.1): there is a sequence `Z s` of
-zeros in the upper half-plane, whose conjugates are zeros as well, with
-`Z s = e^{3πi/4} √(2τ_s) (1 - i a λ_s/(2τ_s) + (2a²λ_s² - 8a²λ_s + 4a² + 3)/(16τ_s²)
-  + O(λ_s³/τ_s³))` as `s → ∞`, where `τ_s = pcfZeroTau a s` (12.11.2, with the corrected real
-part) and `λ_s = pcfZeroLambda a s` (12.11.3). This is weaker than DLMF, whose `z_{a,s}` is the
-`s`-th zero of the string: the statement asserts only that some sequence of zeros has the
-expansion, and does not identify `Z s` with the `s`-th zero. -/
-@[dlmf 12.11.E1]
-theorem parabolicCylinderU_complex_zero_strings {a : ℝ} (ha : -1/2 < a) :
-    ∃ Z : ℕ → ℂ, (∀ᶠ s in atTop, parabolicCylinderU a (Z s)=0 ∧
-        parabolicCylinderU a (star (Z s))=0 ∧ 0 < (Z s).im) ∧
-        (fun s => Z s/(exp (3*π*I/4)*(2*pcfZeroTau a s)^(1/2:ℂ))-1+I*a*pcfZeroLambda a
-        s/(2*pcfZeroTau a s)-(2*a^2*(pcfZeroLambda a s)^2-8*a^2*pcfZeroLambda a
-        s+4*a^2+3)/(16*(pcfZeroTau a s)^2)) =O[atTop]
-        (fun s => (pcfZeroLambda a s)^3/(pcfZeroTau a s)^3) := by
-  sorry
 
 end DLMF.Confluent

@@ -10,6 +10,12 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.SpecialFunctions.Elliptic.LatticeContinuity
 import DLMF.Weierstrass.EllipticFunctionsAndInvariants
 import DLMF.Weierstrass.Basic.LatticesAndSigma
+import DLMF.Weierstrass.Addition.SigmaDivisionProducts
+import DLMF.Weierstrass.Relations.ThetaIdentities
+import DLMF.QSeries.Basic.PochhammerProperties
+import DLMF.Theta.Basic.Series
+import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Weierstrass multiplication and homogeneity
@@ -577,6 +583,127 @@ theorem weierstrassSigma_nsmul {n : ℕ} (_hn : 2 ≤ n) (z : ℂ) :
   dlmf 23.10.E16]
 def nomeProductG : ℂ := ∏' n : ℕ, (1 - H.nome ^ (2 * (n + 1)))
 
+section
+
+open Finset DLMF.Elliptic DLMF.QSeries DLMF.Theta SigmaDivisionProducts
+
+private theorem nomeProductG_eq_qPochhammerInf (H : HalfPeriods) :
+    H.nomeProductG = qPochhammerInf (H.nome ^ 2) (H.nome ^ 2) := by
+  rw [nomeProductG, qPochhammerInf]
+  apply tprod_congr
+  intro k
+  rw [pow_mul, pow_succ']
+
+private theorem sigma_eq_multiplicative_theta_product (H : HalfPeriods) (z : ℂ) :
+    let q := H.nome ^ 2
+    let u := π * z / (2 * H.ω₁)
+    let t := cexp (2 * I * u)
+    H.weierstrassSigma z =
+      (I * H.ω₁ / (π * H.nomeProductG ^ 2)) *
+        cexp (H.eta 1 * z ^ 2 / (2 * H.ω₁)) * cexp (-I * u) *
+          ((1 - t) * qPochhammerInf (q * t) q * qPochhammerInf (q * t⁻¹) q) := by
+  let e := cexp (π * I * H.tau / 4)
+  let q := H.nome ^ 2
+  let u := π * z / (2 * H.ω₁)
+  let t := cexp (2 * I * u)
+  change _ = _ * _ * cexp (-I * u) *
+    ((1 - t) * qPochhammerInf (q * t) q * qPochhammerInf (q * t⁻¹) q)
+  have hq : ‖q‖ < 1 := norm_nome_sq_lt_one H.tau_im_pos
+  have hG : H.nomeProductG ≠ 0 := by
+    rw [nomeProductG_eq_qPochhammerInf]
+    exact qPochhammerInf_ne_zero_of_norm_lt_one hq hq
+  have hd : jacobiThetaOneDerivNullTau H.tau = 2 * e * H.nomeProductG ^ 3 := by
+    rw [(jacobiThetaOneDerivNullTau_prod H.tau_im_pos).2.2,
+      nomeProductG_eq_qPochhammerInf, H.nome_def]
+  have he := thetaOneTau_eq_multiplicative_product u H.tau_im_pos
+  change jacobiThetaOneTau u H.tau = _ at he
+  rw [← H.nome_def, ← nomeProductG_eq_qPochhammerInf] at he
+  change _ = I * e * cexp (-I * u) * (1 - t) *
+    (H.nomeProductG * qPochhammerInf (q * t) q * qPochhammerInf (q * t⁻¹) q) at he
+  rw [H.weierstrassSigma_eq_theta, hd, he]
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  have he₀ : e ≠ 0 := exp_ne_zero _
+  field_simp [hπ, hG, he₀]
+
+private def divisionThetaArgument (H : HalfPeriods) (n : ℕ) (p : ℕ × ℕ) : ℂ :=
+  π * H.divisionPoint n p.1 p.2 / (2 * H.ω₁)
+
+private theorem divisionThetaArgument_eq (H : HalfPeriods) (n : ℕ) (p : ℕ × ℕ) :
+    divisionThetaArgument H n p = π / n * ((p.1 : ℂ) + (p.2 : ℂ) * H.tau) := by
+  unfold divisionThetaArgument divisionPoint HalfPeriods.tau
+  field_simp [H.ω₁_ne_zero]
+
+private theorem divisionMultiplier_eq_exp (H : HalfPeriods) (n : ℕ) (p : ℕ × ℕ) :
+    cexp (2 * I * divisionThetaArgument H n p) =
+      divisionMultiplier (cexp (2 * π * I / n)) (cexp (2 * π * I * H.tau / n)) p := by
+  rw [divisionThetaArgument_eq, divisionMultiplier, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul,
+    ← Complex.exp_add]
+  congr 1
+  ring
+
+private theorem divisionMultiplier_nome_pow (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
+    cexp (2 * π * I * H.tau / n) ^ n = H.nome ^ 2 := by
+  rw [← Complex.exp_nat_mul, H.nome_def, pow_two, ← Complex.exp_add]
+  congr 1
+  field_simp [Nat.cast_ne_zero.mpr hn.ne']
+  ring
+
+private theorem mul_pred_div_two_mul_two (n : ℕ) :
+    (n * (n - 1) / 2) * 2 = n * (n - 1) := by
+  rw [← Finset.sum_range_id_mul_two n, Nat.mul_div_cancel _ (by decide : 0 < 2)]
+
+private theorem cast_mul_pred_div_two {n : ℕ} (hn : 0 < n) :
+    ((n * (n - 1) / 2 : ℕ) : ℂ) = n * (n - 1) / 2 := by
+  have h := congrArg (fun m : ℕ => (m : ℂ)) (mul_pred_div_two_mul_two n)
+  push_cast [Nat.cast_sub (Nat.one_le_of_lt hn)] at h
+  linear_combination h / 2
+
+private theorem sum_divisionThetaArgument (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
+    (∑ p ∈ divisionIndices n, divisionThetaArgument H n p) =
+      π * ((n * (n - 1) / 2 : ℕ) : ℂ) * (1 + H.tau) := by
+  simp_rw [divisionThetaArgument_eq, ← Finset.mul_sum]
+  have h := sum_divisionIndices_linear hn 1 H.tau
+  simp only [mul_one] at h
+  rw [h, cast_mul_pred_div_two hn]
+  field_simp [Nat.cast_ne_zero.mpr hn.ne']
+
+private theorem sum_divisionPoint_sq (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
+    (∑ p ∈ divisionIndices n, H.divisionPoint n p.1 p.2 ^ 2) =
+      2 * (n - 1 : ℂ) * ((2 * n - 1) * (H.ω₁ ^ 2 + H.ω₃ ^ 2) +
+        3 * (n - 1) * H.ω₁ * H.ω₃) / 3 := by
+  have he (p : ℕ × ℕ) : H.divisionPoint n p.1 p.2 =
+      (p.1 : ℂ) * (2 * H.ω₁ / n) + (p.2 : ℂ) * (2 * H.ω₃ / n) := by
+    unfold divisionPoint
+    ring
+  simp_rw [he, sum_divisionIndices_sq hn]
+  field_simp [Nat.cast_ne_zero.mpr hn.ne']
+  ring
+
+private theorem divisionThetaPhase (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
+    cexp (-I * ∑ p ∈ divisionIndices n, divisionThetaArgument H n p) =
+      (I ^ (n * (n - 1) / 2 * 2))⁻¹ * (H.nome ^ (n * (n - 1) / 2))⁻¹ := by
+  let T := n * (n - 1) / 2
+  rw [sum_divisionThetaArgument H hn]
+  change cexp (-I * (π * (T : ℂ) * (1 + H.tau))) = (I ^ (T * 2))⁻¹ * (H.nome ^ T)⁻¹
+  have he : -I * (π * (T : ℂ) * (1 + H.tau)) =
+      -((T : ℂ) * (π * I)) + -((T : ℂ) * (π * I * H.tau)) := by ring
+  rw [he, Complex.exp_add, Complex.exp_neg, Complex.exp_neg, Complex.exp_nat_mul,
+    Complex.exp_nat_mul, Complex.exp_pi_mul_I, ← H.nome_def, ← Complex.I_sq, ← pow_mul,
+    Nat.mul_comm 2 T]
+
+private theorem divisionThetaPhase_I (n : ℕ) (hn : 0 < n) :
+    I ^ (n ^ 2 - 1) * (I ^ (n * (n - 1) / 2 * 2))⁻¹ = I ^ (n - 1) := by
+  have hn₂ : n ≤ n ^ 2 := by
+    rw [pow_two]
+    exact le_mul_of_one_le_right' (Nat.one_le_of_lt hn)
+  have heq : n ^ 2 - 1 - n * (n - 1) = n - 1 := by
+    rw [Nat.mul_sub, ← pow_two, Nat.mul_one]
+    omega
+  have hle : n * (n - 1) ≤ n ^ 2 - 1 := by
+    rw [Nat.mul_sub, ← pow_two, Nat.mul_one]
+    omega
+  rw [mul_pred_div_two_mul_two, ← pow_sub₀ I I_ne_zero hle, heq]
+
 /-- DLMF 23.10.15, **corrected** (`π` in place of the printed `π²`):
 `A_n = (πG²/ω₁)^{n²-1} q^{n(n-1)/2} i^{-(n-1)}
 exp(-((n-1)η₁/(3ω₁))((2n-1)(ω₁² + ω₃²) + 3(n-1)ω₁ω₃))`, `n ≥ 2`.
@@ -588,7 +715,64 @@ theorem sigmaMultiplicationConstant_eq {n : ℕ} (hn : 2 ≤ n) :
       H.nome ^ (n * (n - 1) / 2) / I ^ (n - 1) *
       cexp (-((n - 1 : ℂ) * H.eta 1 / (3 * H.ω₁)) *
         ((2 * n - 1) * (H.ω₁ ^ 2 + H.ω₃ ^ 2) + 3 * (n - 1) * H.ω₁ * H.ω₃)) := by
-  sorry
+  let N := n ^ 2 - 1
+  let T := n * (n - 1) / 2
+  let D := π * H.nomeProductG ^ 2 / H.ω₁
+  let E := -((n - 1 : ℂ) * H.eta 1 / (3 * H.ω₁)) *
+    ((2 * n - 1) * (H.ω₁ ^ 2 + H.ω₃ ^ 2) + 3 * (n - 1) * H.ω₁ * H.ω₃)
+  have hn' : 0 < n := by omega
+  let q := H.nome ^ 2
+  let ζ := cexp (2 * π * I / n)
+  let ρ := cexp (2 * π * I * H.tau / n)
+  let f (p : ℕ × ℕ) := (1 - divisionMultiplier ζ ρ p) *
+    qPochhammerInf (q * divisionMultiplier ζ ρ p) q *
+    qPochhammerInf (q * (divisionMultiplier ζ ρ p)⁻¹) q
+  have hq : ‖q‖ < 1 := norm_nome_sq_lt_one H.tau_im_pos
+  have hq₀ : q ≠ 0 := by
+    dsimp only [q]
+    rw [H.nome_def]
+    exact pow_ne_zero _ (exp_ne_zero _)
+  have hF : ∏ p ∈ divisionIndices n, f p = (n : ℂ) :=
+    prod_theta_division_factors hn' hq hq₀ (Complex.isPrimitiveRoot_exp n hn'.ne')
+      (divisionMultiplier_nome_pow H hn')
+  have hS (p : ℕ × ℕ) : H.weierstrassSigma (H.divisionPoint n p.1 p.2) =
+      (I * D⁻¹) * cexp (H.eta 1 / (2 * H.ω₁) * H.divisionPoint n p.1 p.2 ^ 2) *
+        cexp (-I * divisionThetaArgument H n p) * f p := by
+    have h := sigma_eq_multiplicative_theta_product H (H.divisionPoint n p.1 p.2)
+    change _ = _ * _ * cexp (-I * divisionThetaArgument H n p) *
+      ((1 - cexp (2 * I * divisionThetaArgument H n p)) *
+        qPochhammerInf (q * cexp (2 * I * divisionThetaArgument H n p)) q *
+        qPochhammerInf (q * (cexp (2 * I * divisionThetaArgument H n p))⁻¹) q) at h
+    rw [divisionMultiplier_eq_exp] at h
+    rw [h, show I * H.ω₁ / (π * H.nomeProductG ^ 2) = I * D⁻¹ by
+      dsimp only [D]
+      rw [inv_div, mul_div_assoc], mul_div_right_comm]
+  have hE : H.eta 1 / (2 * H.ω₁) * (∑ p ∈ divisionIndices n, H.divisionPoint n p.1 p.2 ^ 2) =
+      -E := by
+    rw [sum_divisionPoint_sq H hn']
+    simp only [E, div_eq_mul_inv, mul_inv_rev]
+    ring
+  have hprod :
+      ∏ p ∈ divisionIndices n, H.weierstrassSigma (H.divisionPoint n p.1 p.2) =
+        (n : ℂ) * (D ^ N * H.nome ^ T / I ^ (n - 1) * cexp E)⁻¹ := by
+    simp_rw [hS]
+    rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_mul_distrib,
+      Finset.prod_const, card_divisionIndices hn', ← Complex.exp_sum, ← Complex.exp_sum,
+      ← Finset.mul_sum, ← Finset.mul_sum, hE, divisionThetaPhase H hn', hF]
+    change (I * D⁻¹) ^ N * cexp (-E) * ((I ^ (T * 2))⁻¹ * (H.nome ^ T)⁻¹) * (n : ℂ) = _
+    rw [mul_pow, inv_pow, Complex.exp_neg,
+      show I ^ N * (D ^ N)⁻¹ * (cexp E)⁻¹ * ((I ^ (T * 2))⁻¹ * (H.nome ^ T)⁻¹) =
+        (I ^ N * (I ^ (T * 2))⁻¹) * (D ^ N)⁻¹ * (H.nome ^ T)⁻¹ * (cexp E)⁻¹ by ac_rfl,
+      divisionThetaPhase_I n hn']
+    simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+    ac_rfl
+  change _ = D ^ N * H.nome ^ T / I ^ (n - 1) * cexp E
+  simp only [sigmaMultiplicationConstant, one_div, Finset.prod_inv_distrib]
+  change (n : ℂ) * (∏ p ∈ divisionIndices n, H.weierstrassSigma (H.divisionPoint n p.1 p.2))⁻¹ = _
+  rw [hprod, mul_inv_rev, inv_inv, mul_left_comm, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hn'.ne'),
+    mul_one]
+
+end
 
 end HalfPeriods
 

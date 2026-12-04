@@ -1,0 +1,348 @@
+/-
+Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+public import DLMF.Weierstrass.Basic.Functions
+import DLMF.Weierstrass.Basic.ZetaProperties
+import DLMF.Weierstrass.Basic.LatticesAndSigma
+import Mathlib.Analysis.Calculus.IteratedDeriv.Analytic
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import TauCeti.Analysis.SpecialFunctions.Elliptic.AdditionTheorem
+
+/-!
+# Weierstrass Laurent expansions
+
+The Laurent expansions of the Weierstrass functions ℘ and ζ around the origin
+and the recurrence for their coefficients, DLMF §23.9(i).
+-/
+
+public noncomputable section
+
+open Complex PeriodPair Asymptotics Filter Set
+open scoped Real Topology
+
+namespace DLMF.Weierstrass
+
+/-! ### Laurent series (§23.9) -/
+
+/-- The Laurent coefficients `c_n = (2n - 1) ∑_{w ∈ 𝕃∖{0}} w^{-2n}` (DLMF 23.9.1), `n ≥ 2`
+(Mathlib's `G (2n)` sums over `𝕃` with the `w = 0` term `0`). -/
+@[expose,
+  dlmf 23.9.E1]
+def laurentCoeff (L : PeriodPair) (n : ℕ) : ℂ := (2 * n - 1) * L.G (2 * n)
+
+/-- DLMF 23.9.4: `c₂ = g₂/20`. -/
+@[dlmf 23.9.E4]
+theorem laurentCoeff_two (L : PeriodPair) : laurentCoeff L 2 = L.g₂ / 20 := by
+  simp only [laurentCoeff, PeriodPair.g₂]; push_cast; ring
+
+/-- DLMF 23.9.4: `c₃ = g₃/28`. -/
+@[dlmf 23.9.E4]
+theorem laurentCoeff_three (L : PeriodPair) : laurentCoeff L 3 = L.g₃ / 28 := by
+  simp only [laurentCoeff, PeriodPair.g₃]; push_cast; ring
+
+/-- DLMF 23.9.2: `℘(z) = 1/z² + ∑_{n≥2} c_n z^{2n-2}` for `|z| < |z₀|`, `z₀` a nearest
+nonzero lattice point. DLMF assumes `0 < |z|`; at `z = 0` the statement holds by Lean's
+conventions, extending DLMF. -/
+@[dlmf 23.9.E2]
+theorem weierstrassP_laurent (L : PeriodPair) {z : ℂ}
+    (hz : ∀ w ∈ L.lattice, w ≠ 0 → ‖z‖ < ‖w‖) :
+    HasSum (fun n : ℕ ↦ laurentCoeff L (n + 2) * z ^ (2 * (n + 2) - 2)) (℘[L] z - 1 / z ^ 2) := by
+  have h := L.weierstrassPExceptSeries_hasSum 0 z 0 (fun l hl => by simpa using hz l l.2 hl)
+  have hdef := L.weierstrassPExcept_def ⟨0, zero_mem _⟩ z
+  simp only [sub_zero] at hdef h
+  rw [show ℘[L] z - 1 / z ^ 2 = L.weierstrassPExcept 0 z by rw [hdef]; simp; ring]
+  have hcoeff : ∀ i, (L.weierstrassPExceptSeries 0 0).coeff i =
+      if i = 0 then 0 else (i + 1) * L.G (i + 2) := by
+    intro i
+    simp only [weierstrassPExceptSeries, FormalMultilinearSeries.coeff_ofScalars]
+    split_ifs with hi h0
+    · simp
+    · simp [sumInvPow, PeriodPair.G]
+    · exact absurd (zero_mem _) h0
+  have h2 := (Function.Injective.hasSum_iff
+    (f := fun i => (L.weierstrassPExceptSeries 0 0).coeff i * z ^ i)
+    (g := fun n : ℕ => 2 * n + 2) (fun a b hab => by simp only at hab; omega) ?_).mpr h
+  · convert h2 using 1
+    funext n
+    simp only [Function.comp_apply, hcoeff, laurentCoeff]
+    simp only [show ¬ (2 * n + 2 = 0) by omega, ↓reduceIte]
+    rw [show 2 * (n + 2) - 2 = 2 * n + 2 by omega, show 2 * n + 2 + 2 = 2 * (n + 2) by ring]
+    push_cast; ring
+  · intro i hi
+    rw [hcoeff]
+    split_ifs with h0
+    · simp
+    · have hodd : Odd i := by
+        rcases Nat.even_or_odd i with ⟨k, hk⟩ | ho
+        · exact absurd ⟨k - 1, by simp only; omega⟩ hi
+        · exact ho
+      rw [L.G_eq_zero_of_odd _ (by rcases hodd with ⟨k, hk⟩; exact ⟨k + 1, by omega⟩)]
+      simp
+
+/-- DLMF 23.9.3: `ζ(z) = 1/z - ∑_{n≥2} c_n z^{2n-1}/(2n - 1)` for `|z| < |z₀|`. DLMF assumes
+`0 < |z|`; at `z = 0` the statement holds by Lean's conventions, extending DLMF. -/
+@[dlmf 23.9.E3]
+theorem weierstrassZeta_laurent (L : PeriodPair) {z : ℂ}
+    (hz : ∀ w ∈ L.lattice, w ≠ 0 → ‖z‖ < ‖w‖) :
+    HasSum (fun n : ℕ ↦ -(laurentCoeff L (n + 2) / (2 * (n + 2) - 1) * z ^ (2 * (n + 2) - 1)))
+      (weierstrassZeta L z - 1 / z) := by
+  set T : ℕ → L.lattice → ℂ := fun k l => -z ^ (k + 2) * ((l : ℂ) ^ (k + 3))⁻¹ with hTdef
+  -- summability of the double series, from Mathlib's bound for `℘`
+  have hW := L.summable_weierstrassPExceptSummand 0 z 0 (fun l hl => by simpa using hz l l.2 hl)
+  have hinj : Function.Injective (fun p : ℕ × L.lattice => (p.1 + 1, p.2)) := by
+    intro p q h; simp only [Prod.mk.injEq, add_left_inj] at h; exact Prod.ext h.1 h.2
+  have hW' := (summable_norm_iff.mpr (hW.comp_injective hinj)).mul_left ‖z‖
+  have hT : Summable (Function.uncurry T) := by
+    refine Summable.of_norm_bounded hW' fun p => ?_
+    obtain ⟨k, l⟩ := p
+    simp only [Function.uncurry_apply_pair, Function.comp_apply, hTdef,
+      weierstrassPExceptSummand]
+    by_cases hl : (l : ℂ) = 0
+    · simp [hl]
+    · simp only [hl, ite_false, sub_zero, norm_mul, norm_neg, norm_pow, norm_inv]
+      simp only [Pi.zero_apply, sub_zero, norm_mul, norm_zpow]
+      rw [zpow_neg, zpow_natCast, show k + 1 + 2 = k + 3 by ring]
+      have h1 : (1 : ℝ) ≤ ‖((k + 1 : ℕ) : ℂ) + 1‖ := by
+        rw [show ((k + 1 : ℕ) : ℂ) + 1 = ((k + 2 : ℕ) : ℂ) by push_cast; ring, Complex.norm_natCast]
+        norm_cast; omega
+      have h2 : 0 ≤ ‖z‖ ^ (k + 2) * (‖(l : ℂ)‖ ^ (k + 3))⁻¹ := by positivity
+      calc ‖z‖ ^ (k + 2) * (‖(l : ℂ)‖ ^ (k + 3))⁻¹
+          ≤ ‖((k + 1 : ℕ) : ℂ) + 1‖ * (‖z‖ ^ (k + 2) * (‖(l : ℂ)‖ ^ (k + 3))⁻¹) :=
+            le_mul_of_one_le_left h2 h1
+        _ = _ := by ring
+  -- the fibres over `l`: geometric series
+  have hfib : ∀ l : L.lattice, HasSum (fun k => T k l)
+      ((1 / (z - l) + 1 / l + z / l ^ 2) - if (l : ℂ) = 0 then 1 / z else 0) := by
+    intro l
+    by_cases hl : (l : ℂ) = 0
+    · simp [hTdef, hl]
+    · have hzl : ‖z‖ < ‖(l : ℂ)‖ := hz l l.2 hl
+      have hlz : z ≠ l := fun h => by rw [h] at hzl; exact lt_irrefl _ hzl
+      have hq : ‖z / l‖ < 1 := by
+        rw [norm_div, div_lt_one (norm_pos_iff.mpr hl)]; exact hzl
+      have hg := (hasSum_geometric_of_norm_lt_one hq).mul_left (-z ^ 2 / (l : ℂ) ^ 3)
+      simp only [hl, ite_false, sub_zero]
+      rw [weierstrassZeta_summand_eq z l hl hlz]
+      convert hg using 1
+      · funext k
+        simp only [hTdef, div_pow]
+        field_simp
+        ring
+      · have h1 : (1 : ℂ) - z / l ≠ 0 := by
+          intro h; apply hlz
+          have : z / l = 1 := by linear_combination -h
+          field_simp at this; exact this
+        have h2 : (z : ℂ) - l ≠ 0 := sub_ne_zero.mpr hlz
+        field_simp
+        ring
+  have hS : HasSum (fun l : L.lattice => 1 / (z - l) + 1 / l + z / l ^ 2) (weierstrassZeta L z) :=
+    (hasSumLocallyUniformly_weierstrassZeta L).hasSum
+  have hite : HasSum (fun l : L.lattice => if (l : ℂ) = 0 then 1 / z else 0) (1 / z) := by
+    convert hasSum_ite_eq (⟨0, zero_mem _⟩ : L.lattice) (1 / z) using 1
+    funext l
+    simp only [Subtype.ext_iff]
+  have htot := hS.sub hite
+  have hswap : ∑' p : ℕ × L.lattice, Function.uncurry T p =
+      weierstrassZeta L z - 1 / z := by
+    rw [← (Equiv.prodComm L.lattice ℕ).tsum_eq]
+    have hsw : Summable (fun q : L.lattice × ℕ =>
+        Function.uncurry T ((Equiv.prodComm L.lattice ℕ) q)) :=
+      (Equiv.prodComm L.lattice ℕ).summable_iff.mpr hT
+    rw [hsw.tsum_prod' (fun l => (hfib l).summable)]
+    simp only [Equiv.prodComm_apply, Prod.swap_prod_mk, Function.uncurry_apply_pair]
+    rw [tsum_congr fun l => (hfib l).tsum_eq]
+    exact htot.tsum_eq
+  have hk := hT.hasSum.prod_fiberwise (fun k => (hT.prod_factor k).hasSum)
+  rw [hswap] at hk
+  have hk' : HasSum (fun k : ℕ => -z ^ (k + 2) * L.G (k + 3)) (weierstrassZeta L z - 1 / z) := by
+    convert hk using 1
+    funext k
+    simp only [Function.uncurry_apply_pair, hTdef, PeriodPair.G]
+    rw [tsum_mul_left]
+  have hinj2 : Function.Injective (fun n : ℕ => 2 * n + 1) := fun a b h => by
+    simp only at h; omega
+  refine ((hinj2.hasSum_iff ?_).mpr hk').congr_fun ?_
+  · intro k hk
+    have heven : Even k := by
+      rcases Nat.even_or_odd k with he | ⟨m, hm⟩
+      · exact he
+      · exact absurd ⟨m, by simp only; omega⟩ hk
+    rw [L.G_eq_zero_of_odd _ (by rcases heven with ⟨m, hm⟩; exact ⟨m + 1, by omega⟩)]
+    simp
+  · intro n
+    simp only [Function.comp_apply, laurentCoeff]
+    have hne : (2 * ((n + 2 : ℕ) : ℂ) - 1) ≠ 0 := by
+      have : (2 * ((n + 2 : ℕ) : ℂ) - 1) = ((2 * n + 3 : ℕ) : ℂ) := by push_cast; ring
+      rw [this]; exact_mod_cast (by omega : 2 * n + 3 ≠ 0)
+    rw [show 2 * (n + 2) - 1 = 2 * n + 1 + 2 by omega, show 2 * (n + 2) = 2 * n + 1 + 3 by omega]
+    push_cast at hne ⊢
+    field_simp
+
+
+section Recursion
+open Topology Filter
+open scoped Nat
+
+/-- The ODE `z² g'' = 12 g + 6 z² g² - (g₂/2) z²` for `g = ℘ - 1/z²`, near `0`. -/
+private lemma weierstrassPExcept_zero_ode (L : PeriodPair) :
+    (fun z => z ^ 2 * deriv (deriv ℘[L - (0 : ℂ)]) z) =ᶠ[𝓝 0]
+      fun z => 12 * ℘[L - (0 : ℂ)] z + 6 * z ^ 2 * ℘[L - (0 : ℂ)] z ^ 2 - L.g₂ / 2 * z ^ 2 := by
+  set U : Set ℂ := (L.lattice \ {(0 : ℂ)})ᶜ
+  have hU : IsOpen U := L.isOpen_compl_lattice_sdiff
+  have h0U : (0 : ℂ) ∈ U := by simp [U]
+  filter_upwards [hU.mem_nhds h0U] with z hz
+  by_cases hz0 : z = 0
+  · subst hz0; simp
+  have hzL : z ∉ L.lattice := fun h => hz ⟨h, hz0⟩
+  -- `deriv g = ℘'[L - 0]` near `z`
+  have hd : deriv ℘[L - (0 : ℂ)] =ᶠ[𝓝 z] ℘'[L - (0 : ℂ)] :=
+    eventually_of_mem (hU.mem_nhds hz) fun w hw =>
+      L.eqOn_deriv_weierstrassPExcept_derivWeierstrassPExcept 0 hw
+  have h0 : (0 : ℂ) = ((0 : L.lattice) : ℂ) := rfl
+  have hdp : ℘'[L - (0 : ℂ)] = fun w => ℘'[L] w + 2 / w ^ 3 := by
+    funext w; rw [h0, L.derivWeierstrassPExcept_def]; simp
+  have hp : ℘[L - (0 : ℂ)] z = ℘[L] z - 1 / z ^ 2 := by
+    rw [h0, L.weierstrassPExcept_def]; simp [sub_eq_add_neg]
+  have hD : HasDerivAt (fun w => ℘'[L] w + 2 / w ^ 3)
+      (6 * ℘[L] z ^ 2 - L.g₂ / 2 + (-(6 / z ^ 4))) z := by
+    have a := (L.analyticOnNhd_derivWeierstrassP z hzL).differentiableAt.hasDerivAt
+    rw [L.deriv_derivWeierstrassP hzL] at a
+    have b : HasDerivAt (fun w : ℂ => 2 / w ^ 3) (-(6 / z ^ 4)) z := by
+      have := ((hasDerivAt_pow 3 z).inv (pow_ne_zero 3 hz0)).const_mul 2
+      convert this using 1
+      · funext w; simp [div_eq_mul_inv]
+      · field_simp; ring
+    exact a.add b
+  rw [hd.deriv_eq, hdp, hD.deriv, hp]
+  field_simp
+  ring
+
+/-- `(z² f)^{(N+2)}(0) = (N+2)(N+1) f^{(N)}(0)`. -/
+private lemma iteratedDeriv_sq_mul_add_two {f : ℂ → ℂ} {N : ℕ} (hf : ContDiffAt ℂ (N + 2) f 0) :
+    iteratedDeriv (N + 2) (fun z => z ^ 2 * f z) 0 = (N + 2) * (N + 1) * iteratedDeriv N f 0 := by
+  have hp : ContDiffAt ℂ (N + 2) (fun z : ℂ => z ^ 2) 0 := by fun_prop
+  rw [show (fun z => z ^ 2 * f z) = (fun z : ℂ => z ^ 2) * f from rfl,
+    iteratedDeriv_mul hp hf]
+  simp only [iteratedDeriv_fun_pow_zero]
+  rw [Finset.sum_eq_single 2]
+  · simp only [ite_true, Nat.cast_choose_two, show N + 2 - 2 = N by omega]
+    push_cast; ring
+  · intro b _ hb; simp [hb]
+  · intro h; simp at h
+
+/-- Splitting a sum over `range (2K+1)` into even and odd indices. -/
+private lemma sum_range_two_mul_add_one_even_odd (f : ℕ → ℂ) (K : ℕ) :
+    ∑ i ∈ Finset.range (2 * K + 1), f i =
+      ∑ j ∈ Finset.range (K + 1), f (2 * j) + ∑ j ∈ Finset.range K, f (2 * j + 1) := by
+  induction K with
+  | zero => simp
+  | succ K ih =>
+    rw [show 2 * (K + 1) + 1 = 2 * K + 1 + 1 + 1 by ring, Finset.sum_range_succ,
+      Finset.sum_range_succ, ih, Finset.sum_range_succ (fun j => f (2 * j)) (K + 1),
+      Finset.sum_range_succ (fun j => f (2 * j + 1)) K,
+      show 2 * (K + 1) = 2 * K + 1 + 1 by ring]
+    ring
+
+attribute [local fun_prop] AnalyticAt.contDiffAt in
+/-- DLMF 23.9.5: `c_n = 3/((2n + 1)(n - 3)) ∑_{m=2}^{n-2} c_m c_{n-m}`, `n ≥ 4`. -/
+@[dlmf 23.9.E5]
+theorem laurentCoeff_recursion (L : PeriodPair) {n : ℕ} (hn : 4 ≤ n) :
+    laurentCoeff L n = 3 / ((2 * n + 1) * (n - 3)) *
+      ∑ m ∈ Finset.Icc 2 (n - 2), laurentCoeff L m * laurentCoeff L (n - m) := by
+  obtain ⟨K, rfl⟩ : ∃ K, n = K + 2 := ⟨n - 2, by omega⟩
+  set g := ℘[L - (0 : ℂ)] with hg
+  have hga : AnalyticAt ℂ g 0 := L.analyticAt_weierstrassPExcept 0
+  have hg2 : AnalyticAt ℂ (deriv (deriv g)) 0 := by
+    have hU := L.analyticOnNhd_weierstrassPExcept 0
+    exact (hU.deriv.deriv) 0 (by simp)
+  have ha : ∀ i, iteratedDeriv i g 0 =
+      if i = 0 then 0 else ((i + 1)! : ℂ) * L.G (i + 2) := by
+    intro i; rw [hg, L.iteratedDeriv_weierstrassPExcept_self, L.sumInvPow_zero]; simp
+  have key := (weierstrassPExcept_zero_ode L).iteratedDeriv_eq (2 * K + 2)
+  rw [iteratedDeriv_sq_mul_add_two (hg2.contDiffAt)] at key
+  rw [show iteratedDeriv (2 * K) (deriv (deriv g)) 0 = iteratedDeriv (2 * K + 2) g 0 by
+    rw [iteratedDeriv_succ', iteratedDeriv_succ']] at key
+  have e2 : iteratedDeriv (2 * K + 2) (fun z => 6 * z ^ 2 * g z ^ 2) 0 =
+      6 * ((2 * K + 2) * (2 * K + 1) * ∑ i ∈ Finset.range (2 * K + 1),
+        ((2 * K).choose i : ℂ) * iteratedDeriv i g 0 * iteratedDeriv (2 * K - i) g 0) := by
+    rw [show (fun z => 6 * z ^ 2 * g z ^ 2) = fun z => 6 * (z ^ 2 * (g * g) z) by
+      funext z; simp; ring]
+    rw [iteratedDeriv_const_mul _ (by fun_prop), iteratedDeriv_sq_mul_add_two (by fun_prop),
+      iteratedDeriv_mul (by fun_prop) (by fun_prop)]
+    push_cast; ring
+  have e1 : iteratedDeriv (2 * K + 2)
+      (fun z => 12 * g z + 6 * z ^ 2 * g z ^ 2 - L.g₂ / 2 * z ^ 2) 0 =
+      12 * iteratedDeriv (2 * K + 2) g 0 +
+        iteratedDeriv (2 * K + 2) (fun z => 6 * z ^ 2 * g z ^ 2) 0 -
+        L.g₂ / 2 * iteratedDeriv (2 * K + 2) (fun z : ℂ => z ^ 2) 0 := by
+    rw [iteratedDeriv_fun_sub (by fun_prop) (by fun_prop),
+      iteratedDeriv_fun_add (by fun_prop) (by fun_prop), iteratedDeriv_const_mul _ (by fun_prop),
+      iteratedDeriv_const_mul _ (by fun_prop)]
+  rw [e1, e2, iteratedDeriv_fun_pow_zero, ite_eq_right (by omega)] at key
+  -- the convolution sum
+  have hT : ∑ i ∈ Finset.range (2 * K + 1),
+      ((2 * K).choose i : ℂ) * iteratedDeriv i g 0 * iteratedDeriv (2 * K - i) g 0 =
+      ((2 * K)! : ℂ) * ∑ m ∈ Finset.Icc 2 (K + 2 - 2),
+        laurentCoeff L m * laurentCoeff L (K + 2 - m) := by
+    rw [sum_range_two_mul_add_one_even_odd]
+    have hodd : ∑ j ∈ Finset.range K, ((2 * K).choose (2 * j + 1) : ℂ) *
+        iteratedDeriv (2 * j + 1) g 0 * iteratedDeriv (2 * K - (2 * j + 1)) g 0 = 0 := by
+      refine Finset.sum_eq_zero fun j _ => ?_
+      rw [ha, ite_eq_right (by omega), L.G_eq_zero_of_odd _ ⟨j + 1, by ring⟩]
+      simp
+    rw [hodd, add_zero, show K + 2 - 2 = K by omega, ← Finset.Ico_add_one_right_eq_Icc,
+      Finset.sum_Ico_eq_sum_range, Finset.sum_range_succ', Finset.mul_sum]
+    obtain ⟨K', rfl⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
+    rw [Finset.sum_range_succ, show K' + 1 + 1 - 2 = K' by omega]
+    simp only [mul_zero, ha, ite_true, zero_mul, mul_zero, add_zero]
+    have hlast : (2 * (K' + 1)) - 2 * (K' + 1) = 0 := by omega
+    rw [hlast]
+    simp only [ite_true, mul_zero, add_zero]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have hj' := Finset.mem_range.mp hj
+    obtain ⟨r, rfl⟩ : ∃ r, K' = j + 1 + r := ⟨K' - (j + 1), by omega⟩
+    rw [ite_eq_right (by omega), ite_eq_right (by omega),
+      show 2 * (j + 1 + r + 1) - 2 * (j + 1) = 2 * r + 2 by omega,
+      show j + 1 + r + 1 + 2 - (2 + j) = r + 2 by omega]
+    have hc := Nat.add_choose_mul_factorial_mul_factorial (2 * r + 2) (2 * (j + 1))
+    rw [show 2 * r + 2 + 2 * (j + 1) = 2 * (j + 1 + r + 1) by ring] at hc
+    have hc' : ((2 * (j + 1 + r + 1)).choose (2 * (j + 1)) : ℂ) * ((2 * (j + 1))! : ℂ) *
+        ((2 * r + 2)! : ℂ) = ((2 * (j + 1 + r + 1))! : ℂ) := by
+      rw [← hc]; push_cast; ring
+    rw [Nat.factorial_succ (2 * (j + 1)), Nat.factorial_succ (2 * r + 2), ← hc']
+    simp only [laurentCoeff]
+    push_cast
+    ring_nf
+  rw [hT, ha, ite_eq_right (by omega), show 2 * K + 2 + 2 = 2 * (K + 2) by ring,
+    Nat.factorial_succ (2 * K + 2), Nat.factorial_succ (2 * K + 1),
+    Nat.factorial_succ (2 * K)] at key
+  rw [show laurentCoeff L (K + 2) = (2 * ((K + 2 : ℕ) : ℂ) - 1) * L.G (2 * (K + 2)) from rfl]
+  generalize ∑ m ∈ Finset.Icc 2 (K + 2 - 2), laurentCoeff L m * laurentCoeff L (K + 2 - m) = T
+    at key ⊢
+  generalize L.G (2 * (K + 2)) = G at key ⊢
+  have hF : ((2 * K)! : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
+  have hK : (K : ℂ) - 1 ≠ 0 := by
+    have : (2 : ℝ) ≤ K := by exact_mod_cast (show 2 ≤ K by omega)
+    intro h; have := congrArg Complex.re h; simp at this; linarith
+  push_cast at key ⊢
+  have h5 : (2 * (K : ℂ) + 5) ≠ 0 := by
+    intro h; have := congrArg Complex.re h; simp at this; linarith [(K.cast_nonneg : (0:ℝ) ≤ K)]
+  have h2 : (2 * (K : ℂ) + 2) * (2 * K + 1) ≠ 0 := by
+    refine mul_ne_zero ?_ ?_ <;> intro h <;> have := congrArg Complex.re h <;> simp at this <;>
+      linarith [(K.cast_nonneg : (0:ℝ) ≤ K)]
+  have hcore : (2 * ((2 * (K : ℂ) + 2) * (2 * K + 1)) * ((2 * K)! : ℂ)) *
+      ((2 * K + 3) * G * (2 * K + 5) * (K - 1)) =
+      (2 * ((2 * (K : ℂ) + 2) * (2 * K + 1)) * ((2 * K)! : ℂ)) * (3 * T) := by
+    linear_combination key
+  have hc := mul_left_cancel₀ (mul_ne_zero (mul_ne_zero two_ne_zero h2) hF) hcore
+  rw [show (K : ℂ) + 2 - 3 = K - 1 by ring, show 2 * ((K : ℂ) + 2) + 1 = 2 * K + 5 by ring]
+  field_simp
+  linear_combination hc
+
+end Recursion
+
+end DLMF.Weierstrass

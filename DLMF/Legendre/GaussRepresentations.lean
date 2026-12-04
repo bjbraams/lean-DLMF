@@ -436,7 +436,7 @@ private lemma olverQ_linear_real {v : ℂ} (μ : ℂ) (hv : ∀ k : ℕ, 2*v+2 �
     _ = _ := by rw [hq2]; field_simp
 
 /-- `2/(1-z)` lies in the cut plane when `z ∉ (-∞, 1]`. -/
-private lemma two_div_one_sub_mem_cutPlane {z : ℂ} (hz : z-1 ∈ slitPlane) :
+lemma two_div_one_sub_mem_cutPlane {z : ℂ} (hz : z-1 ∈ slitPlane) :
     2/(1-z) ∈ cutPlane := by
   have h1 : 1 - z ≠ 0 := by
     intro h; rw [show z = 1 by linear_combination -h] at hz; simp at hz
@@ -460,7 +460,7 @@ private lemma two_div_one_sub_mem_cutPlane {z : ℂ} (hz : z-1 ∈ slitPlane) :
   · exact h hzi
 
 /-- DLMF 14.3.19 for fixed degree `v` with `2v+2` not a pole of the Gamma function. -/
-private lemma olverQ_linear_eq {v : ℂ} (μ : ℂ) (hv : ∀ k : ℕ, 2*v+2 ≠ -k) {z : ℂ}
+lemma olverQ_linear_eq {v : ℂ} (μ : ℂ) (hv : ∀ k : ℕ, 2*v+2 ≠ -k) {z : ℂ}
     (hz : z-1 ∈ slitPlane) :
     2^v*Gamma (v+1)*exp (μ/2*log (z+1)-(μ/2+v+1)*log (z-1))*
         regularizedGaussHypergeometric (v+1) (v+μ+1) (2*v+2) (2/(1-z)) = olverQ v μ z := by

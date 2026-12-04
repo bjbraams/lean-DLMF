@@ -10,6 +10,7 @@ public import DLMF.Mathieu.Noninteger.Basic
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Mathieu.Noninteger.Eigenfunctions
 import DLMF.Mathieu.Noninteger.ExpSeries
+import all DLMF.Mathieu.Noninteger.SmallQCoefficients
 
 /-!
 # Fourier series of the Mathieu functions of noninteger order
@@ -388,6 +389,7 @@ theorem mathieuMeCoeff_isBigO_zero (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) {m : �
     (fun q : ℂ => mathieuMeCoeff ν q m - (-1) ^ m * q ^ m * Complex.Gamma (ν + 1) /
         (m.factorial * 2 ^ (2 * m) * Complex.Gamma (ν + m + 1)) * mathieuMeCoeff ν q 0)
       =O[𝓝 0] (fun q : ℂ => q ^ (m + 2)) := by
-  sorry
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
+  exact mathieuMeCoeff_sub_leading_isBigO_zero hν (1 + k)
 
 end DLMF.Mathieu

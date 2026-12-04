@@ -19,8 +19,8 @@ defined here.
 
 ## Main results
 
-* `marcumQ_nonneg`, `marcumQ_le_one`, `marcumQ_zero_left`: `0 ≤ Q_μ ≤ 1` and
-  `Q_μ(0,y) = 1 - P(μ,y)`.
+* `marcumQ_nonneg`, `marcumQ_le_one`, `marcumQ_zero_left`, `marcumQ_zero_right`:
+  `0 ≤ Q_μ ≤ 1`, `Q_μ(0,y) = 1 - P(μ,y)` and `Q_μ(x,0) = 1`.
 * `Real.cdf_noncentralChiSquaredMeasure_eq_marcumP`: the distribution function of the
   noncentral chi-squared law with `ν` degrees of freedom and noncentrality `Λ` is
   `P_{ν/2}(Λ/2, z/2)`.
@@ -57,6 +57,12 @@ theorem marcumQ_zero_left (μ y : ℝ) :
   rw [marcumP_zero_left] at h
   linarith
 
+/-- The upper Marcum function at zero threshold is the full Poisson mass. -/
+theorem marcumQ_zero_right (μ x : ℝ) : marcumQ μ x 0 = 1 := by
+  rw [marcumQ_def]
+  simp only [TauCeti.regularizedGamma_eq_zero_of_nonpos_right _ le_rfl, sub_zero, mul_one]
+  exact (hasSum_poissonWeight x).tsum_eq
+
 /-- For `ν > 0` degrees of freedom and noncentrality `Λ ≥ 0`, the distribution function of
 TauCeti's noncentral chi-squared law at `z` is `P_{ν/2}(Λ/2, z/2)` (Temme (11.61)–(11.63)). -/
 theorem Real.cdf_noncentralChiSquaredMeasure_eq_marcumP {ν : ℝ} (hν : 0 < ν)
@@ -75,7 +81,11 @@ theorem integrableOn_marcumBesselDensity {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x
     IntegrableOn (fun t : ℝ => (((t / x) ^ ((μ - 1) / 2) *
       _root_.Real.exp (-t - x) : ℝ) : ℂ) *
         DLMF.Bessel.besselI ((μ - 1 : ℝ) : ℂ) (2 * _root_.Real.sqrt (x * t))) (Ioi 0) := by
-  sorry
+  by_contra h
+  have hmass := marcumQ_eq_integral hμ hx (le_refl (0 : ℝ))
+  simp only [marcumQ_zero_right, ofReal_one, ofReal_mul, ofReal_ofNat] at hmass h
+  rw [integral_undef h] at hmass
+  exact one_ne_zero hmass
 
 /-- For `μ, x > 0` and `y ≥ 0`,
 `P_μ(x,y) = ∫_0^y (t/x)^{(μ-1)/2} e^{-t-x} I_{μ-1}(2√(xt)) dt` (Temme (11.63)). -/
@@ -83,6 +93,16 @@ theorem marcumP_eq_integral {μ x y : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hy : 0 �
     (marcumP μ x y : ℂ) = ∫ t in (0 : ℝ)..y,
       (((t / x) ^ ((μ - 1) / 2) * _root_.Real.exp (-t - x) : ℝ) : ℂ) *
         DLMF.Bessel.besselI ((μ - 1 : ℝ) : ℂ) (2 * _root_.Real.sqrt (x * t)) := by
-  sorry
+  have hi := integrableOn_marcumBesselDensity hμ hx
+  have hmass := marcumQ_eq_integral hμ hx (le_refl (0 : ℝ))
+  have htail := marcumQ_eq_integral hμ hx hy
+  have hPQ : (marcumP μ x y : ℂ) + marcumQ μ x y = 1 := by
+    exact_mod_cast marcumP_add_marcumQ μ hx.le y
+  simp only [ofReal_mul, ofReal_ofNat] at hi hmass htail ⊢
+  rw [marcumQ_zero_right, ofReal_one, ← Ioc_union_Ioi_eq_Ioi hy,
+    setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
+      (hi.mono_set Ioc_subset_Ioi_self) (hi.mono_set (Ioi_subset_Ioi hy))] at hmass
+  rw [intervalIntegral.integral_of_le hy]
+  linear_combination hPQ - htail + hmass
 
 end DLMF.Statistical

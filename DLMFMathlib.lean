@@ -10,6 +10,7 @@ public import DLMFMathlib.Analysis.Fourier
 public import DLMFMathlib.Analysis.SpecialFunctions
 public import DLMFMathlib.Analysis.Calculus
 public import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+public import DLMFMathlib.MeasureTheory.Integral.WeightedTail
 public import DLMFMathlib.MeasureTheory.Function.PolynomialMemLp
 public import DLMFMathlib.Order.Set.NthLeast
 public import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
@@ -40,6 +41,9 @@ public import DLMFMathlib.Analysis.ContinuedFraction.PositiveBracketing
 public import DLMFMathlib.NumberTheory.FiniteField.ResultantCharacter
 public import DLMFMathlib.Analysis.Complex.ImproperParameterIntegral
 public import DLMFMathlib.Analysis.Complex.BarnesContour
+public import DLMFMathlib.Analysis.Complex.BarnesContourAgreement
+public import DLMFMathlib.Analysis.Complex.BarnesContourCycle
+public import DLMFMathlib.Analysis.Complex.SmoothContourSegments
 public import DLMFMathlib.Algebra.BigOperators.CreativeTelescoping
 public import DLMFMathlib.Algebra.BigOperators.BinomialTransform
 public import DLMFMathlib.RingTheory.Polynomial.Gosper
@@ -91,6 +95,7 @@ public import DLMFMathlib.Algebra.Polynomial.NewtonExpansion
 public import DLMFMathlib.Analysis.Integral.BoundedExponentialSeries
 public import DLMFMathlib.Analysis.Integral.BoundedPowerKernel
 public import DLMFMathlib.Analysis.Integral.SeriesIntegrability
+public import DLMFMathlib.Analysis.Integral.LaplaceSeries
 public import DLMFMathlib.Analysis.Integral.TrigonometricBeta
 public import DLMFMathlib.Analysis.SpecificLimits.Sqrt
 public import DLMFMathlib.Analysis.Integral.BorelPowerSeries
@@ -164,6 +169,9 @@ public import DLMFMathlib.Analysis.Complex.BarnesResidue
 public import DLMFMathlib.Analysis.Complex.BivariateCalculus
 public import DLMFMathlib.Analysis.Complex.BivariateDerivatives
 public import DLMFMathlib.Analysis.Complex.BivariateSeries
+public import DLMFMathlib.Analysis.Complex.ImplicitCalculus
+public import DLMFMathlib.Analysis.Complex.LocalGluing
+public import DLMFMathlib.Topology.Order.AntitoneInverse
 public import DLMFMathlib.Analysis.Complex.EntireFiniteZeros
 public import DLMFMathlib.Analysis.Complex.FactorialSeries
 public import DLMFMathlib.Analysis.Complex.GeometricNewtonSeries
@@ -355,6 +363,7 @@ public import DLMFMathlib.Analysis.ODE.LiouvilleGreenPowerEndpoints
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficientBounds
 public import DLMFMathlib.RingTheory.PowerSeries.LogarithmicRecurrence
 public import DLMFMathlib.RingTheory.PowerSeries.Exponential
+public import DLMFMathlib.RingTheory.PowerSeries.Convolution
 public import DLMFMathlib.Analysis.Integral.LaplaceFiniteRemainder
 public import DLMFMathlib.Analysis.Integral.TrigonometricReciprocal
 public import DLMFMathlib.Analysis.ODE.EndpointBasis
@@ -487,6 +496,12 @@ public import DLMFMathlib.Analysis.ODE.ThreeReferenceScattering
   integrals.
 * `DLMFMathlib.Analysis.Complex.BarnesContour`: finite deformations and vertical tails of Barnes
   contours.
+* `DLMFMathlib.Analysis.Complex.BarnesContourAgreement`: equality of integrals on
+  separating Barnes contours for a fixed pair of pole families.
+* `DLMFMathlib.Analysis.Complex.BarnesContourCycle`: winding and contour integrals of the compact
+  correction viewed as a closed cycle.
+* `DLMFMathlib.Analysis.Complex.SmoothContourSegments`: smooth parametrizations of lines and
+  circles with stationary endpoints, and winding under concatenation.
 * `DLMFMathlib.Analysis.Complex.StieltjesTransform`: holomorphy of Stieltjes transforms on the
   slit plane.
 
@@ -516,6 +531,7 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.Summation.PolynomialRemainders`: local Euler and Boole formulas and
   remainder bounds.
 * `DLMFMathlib.Analysis.Integral.LaplaceDomain`: Laplace integrals and their convergence abscissa.
+* `DLMFMathlib.Analysis.Integral.LaplaceSeries`: termwise integration of damped series.
 * `DLMFMathlib.Analysis.ODE.FundamentalPair`: fundamental-pair decomposition for linear equations.
 * `DLMFMathlib.Analysis.Complex.OfRealNhdsNE`: the real embedding on punctured neighbourhoods.
 * `DLMFMathlib.Analysis.Complex.RealDeriv`: imaginary-part derivatives on the real axis
@@ -596,6 +612,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.LinearAlgebra.BiorthogonalDeterminant`: Gram determinants and biorthogonal families.
 * `DLMFMathlib.LinearAlgebra.Matrix.PowerSeriesResolvent`: formal matrix resolvents, graph walks
   and determinant minors.
+* `DLMFMathlib.RingTheory.PowerSeries.Convolution`: coefficient convolution with vanishing
+  lower coefficients.
 * `DLMFMathlib.RingTheory.PowerSeries.Exponential`: formal exponentials characterized by
   their logarithmic derivatives and constant coefficients.
 * `DLMFMathlib.RingTheory.PowerSeries.LagrangeIdentities`: formal Lagrange inversion and Lambert
@@ -1050,8 +1068,23 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   Exact vanishing of adjacent complex Liouville–Green endpoint errors.
 
 
+* `DLMFMathlib.Analysis.Complex.ImplicitCalculus`: joint inversion and divided differences of
+  analytic maps with a parameter.
+* `DLMFMathlib.Analysis.Asymptotics.GaussianErfcExpansion`:
+  Uniform Gaussian masses and tails with real amplitudes.
+* `DLMFMathlib.Analysis.Asymptotics.AnalyticPairComposition`:
+  Analytic composition along a pair with an asymptotic power expansion.
+* `DLMFMathlib.Analysis.Asymptotics.StieltjesPowerRemainders`:
+  Signed first omitted term bounds for Stieltjes and complete Bernstein expansions.
+* `DLMFMathlib.Analysis.Asymptotics.UniformInversePowers`:
+  Uniform quotient expansions with variable coefficients.
+
+* `DLMFMathlib.Analysis.Complex.LocalGluing`: analytic extensions from local agreement.
+* `DLMFMathlib.Topology.Order.AntitoneInverse`: continuity of inverse decreasing bijections.
+
 ## Shared order and integration APIs
 
+* `DLMFMathlib.MeasureTheory.Integral.WeightedTail`: integration against weighted tails.
 * `DLMFMathlib.Analysis.Complex.IntegerLattice`: punctured neighborhoods avoid the complex
   integer lattice.
 

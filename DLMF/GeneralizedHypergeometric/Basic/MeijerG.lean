@@ -80,6 +80,72 @@ def meijerGKernelLog (P : MeijerGParameters) (w s : ℂ) : ℂ :=
   ((P.b.drop P.m).map fun b => (Gamma (1-b+s))⁻¹).prod*
   ((P.a.drop P.n).map fun a => (Gamma (a-s))⁻¹).prod*Complex.exp (s*w)
 
+/-- Inversion swaps the numerator Gamma blocks and maps every parameter to one minus itself. -/
+@[expose]
+def MeijerGParameters.dual (P : MeijerGParameters) : MeijerGParameters :=
+  ⟨P.b.map (fun b => 1-b),P.a.map (fun a => 1-a),P.n,P.m⟩
+
+@[simp] theorem MeijerGParameters.dual_p (P : MeijerGParameters) : P.dual.p = P.q := by
+  simp [MeijerGParameters.dual, MeijerGParameters.p, MeijerGParameters.q]
+
+@[simp] theorem MeijerGParameters.dual_q (P : MeijerGParameters) : P.dual.q = P.p := by
+  simp [MeijerGParameters.dual, MeijerGParameters.p, MeijerGParameters.q]
+
+/-- Reflection preserves the Meijer G parameter validity condition. -/
+theorem MeijerGParameters.Valid.dual {P : MeijerGParameters} (hP : P.Valid) : P.dual.Valid := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [MeijerGParameters.dual_q]
+    exact hP.2.1
+  · rw [MeijerGParameters.dual_p]
+    exact hP.1
+  · intro b hb a ha k h
+    simp only [MeijerGParameters.dual, ← List.map_take, List.mem_map] at hb ha
+    obtain ⟨b, hb, rfl⟩ := hb
+    obtain ⟨a, ha, rfl⟩ := ha
+    exact hP.2.2 a ha b hb k (by linear_combination h)
+
+/-- The reflected Gamma blocks give the kernel with both variables negated. -/
+theorem meijerGKernelLog_dual_neg (P : MeijerGParameters) (w z : ℂ) :
+    meijerGKernelLog P.dual (-w) (-z) = meijerGKernelLog P w z := by
+  simp only [meijerGKernelLog, MeijerGParameters.dual, ← List.map_take, ← List.map_drop,
+    List.map_map, Function.comp_def, sub_neg_eq_add, ← sub_eq_add_neg, sub_sub_cancel, neg_mul_neg]
+  ring
+
+/-- A common complex parameter shift preserves the full ordered block structure. -/
+@[expose]
+def MeijerGParameters.shift (P : MeijerGParameters) (μ : ℂ) : MeijerGParameters :=
+  {P with a:=P.a.map (·+μ),b:=P.b.map (·+μ)}
+
+@[simp] theorem MeijerGParameters.shift_p (P : MeijerGParameters) (μ : ℂ) :
+    (P.shift μ).p = P.p := by simp [MeijerGParameters.shift, MeijerGParameters.p]
+
+@[simp] theorem MeijerGParameters.shift_q (P : MeijerGParameters) (μ : ℂ) :
+    (P.shift μ).q = P.q := by simp [MeijerGParameters.shift, MeijerGParameters.q]
+
+/-- A common shift of the parameters preserves the pole separation condition. -/
+theorem MeijerGParameters.Valid.shift {P : MeijerGParameters} (hP : P.Valid) (μ : ℂ) :
+    (P.shift μ).Valid := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [MeijerGParameters.shift_q]
+    exact hP.1
+  · rw [MeijerGParameters.shift_p]
+    exact hP.2.1
+  · intro a ha b hb k h
+    simp only [MeijerGParameters.shift, ← List.map_take, List.mem_map] at ha hb
+    obtain ⟨a, ha, rfl⟩ := ha
+    obtain ⟨b, hb, rfl⟩ := hb
+    exact hP.2.2 a ha b hb k (by linear_combination h)
+
+/-- Translating the integration variable with all parameters changes only the exponential. -/
+theorem meijerGKernelLog_shift_add (P : MeijerGParameters) (μ w z : ℂ) :
+    meijerGKernelLog (P.shift μ) w (z + μ) = exp (μ * w) * meijerGKernelLog P w z := by
+  simp only [meijerGKernelLog, MeijerGParameters.shift, ← List.map_take, ← List.map_drop,
+    List.map_map, Function.comp_def, add_mul, exp_add,
+    add_sub_add_right_eq_sub]
+  have h (a : ℂ) : 1 - (a + μ) + (z + μ) = 1 - a + z := by ring
+  simp only [h]
+  ring
+
 /-- The three DLMF contour geometries; loops have the orientations encoded below. -/
 inductive MeijerContourKind | vertical | rightLoop | leftLoop
   deriving DecidableEq,Inhabited

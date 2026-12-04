@@ -23,6 +23,7 @@ and give its complex derivative.
 * `eq_of_differentiable_of_eqOn_pos_reals`: entire functions agreeing on the positive real axis
   agree everywhere.
 * `differentiable_dslope_entire`: the divided difference of an entire function is entire.
+* `integral_mul_deriv_path_eq_sub`: the endpoint formula along a differentiable curve.
 * `mul_integral_comp_mul_eq_sub`: integrating a complex derivative along a straight segment
   recovers the endpoint difference.
 * `hasDerivAt_mul_integral_comp_mul`: the normalized segment integral differentiates to the
@@ -58,6 +59,20 @@ theorem differentiable_dslope_entire {f : ℂ → ℂ} (hf : Differentiable ℂ 
     Differentiable ℂ (dslope f c) := by
   rw [← differentiableOn_univ,differentiableOn_dslope Filter.univ_mem]
   exact hf.differentiableOn
+
+/-- A complex primitive evaluates the integral of a continuous integrand along a curve
+with continuous velocity. -/
+theorem integral_mul_deriv_path_eq_sub {f P : ℂ → ℂ} {U : Set ℂ}
+    {a b : ℝ} {γ γ' : ℝ → ℂ} (hP : ∀ z ∈ U, HasDerivAt P (f z) z)
+    (hF : ContinuousOn f U) (hγU : MapsTo γ (uIcc a b) U)
+    (hγ : ∀ y ∈ uIcc a b, HasDerivAt γ (γ' y) y)
+    (hγ' : ContinuousOn γ' (uIcc a b)) :
+    (∫ y in a..b, f (γ y) * γ' y) = P (γ b) - P (γ a) := by
+  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+  · intro y hy
+    change HasDerivAt (fun z : ℝ => P (γ z)) _ y
+    simpa only [Function.comp_def, smul_eq_mul, mul_comm] using! (hP _ (hγU hy)).scomp y (hγ y hy)
+  · exact ((hF.comp (HasDerivAt.continuousOn hγ) hγU).mul hγ').intervalIntegrable
 
 /-- Integrating a complex derivative on a straight segment recovers the endpoint difference. -/
 theorem mul_integral_comp_mul_eq_sub {f g : ℂ → ℂ}

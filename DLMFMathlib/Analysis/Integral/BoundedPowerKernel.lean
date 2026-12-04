@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Complex.CauchyIntegral
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import TauCeti.Analysis.Complex.SlitPlane
@@ -24,6 +27,8 @@ integrable. The target is an arbitrary complex normed space, without completenes
 The proof uses TauCeti's locally uniform slit-plane power bound
 `exists_mem_nhds_norm_ofReal_add_cpow_le_mul_one_add_rpow` and Mathlib's integrability
 criterion for powers on a half-line. Complex powers retain their principal branch.
+For continuous weights and nonnegative real shifts, an integrable power majorant also
+gives holomorphy in the complex translation parameter.
 The same kernel has the exact integral `-z^(s + 1)/(s + 1)` when `Re s < -1`.
 
 `Complex.tendsto_ofReal_add_cpow_atTop` allows every complex translate and every exponent
@@ -151,5 +156,79 @@ theorem integral_Ioi_one_div_ofReal_add_pow {p : ℕ} (hp : 2 ≤ p) {z : ℂ}
       push_cast
       simp only [div_eq_mul_inv, inv_neg, mul_inv_rev]
       ring
+
+/-- The weighted principal power is continuous in the real integration variable. -/
+private theorem continuous_mul_shifted_cpow {a : ℝ → ℝ} {g : ℝ → ℂ}
+    (ha : Continuous a) (hg : Continuous g) (ha0 : ∀ t, 0 ≤ a t)
+    {z : ℂ} (hz : z ∈ slitPlane) (s : ℂ) :
+    Continuous (fun t => g t * ((a t : ℂ) + z) ^ s) := by
+  refine hg.mul ?_
+  exact ((continuous_ofReal.comp ha).add continuous_const).cpow continuous_const
+    (fun t => TauCeti.ofReal_add_mem_slitPlane hz (ha0 t))
+
+/-- A continuous weight times a principal shifted power is integrable if its positive-real
+power majorant is integrable. The real shift can be any continuous nonnegative function. -/
+theorem integrable_mul_shifted_cpow {μ : Measure ℝ} {a : ℝ → ℝ} {g : ℝ → ℂ}
+    (ha : Continuous a) (hg : Continuous g) (ha0 : ∀ t, 0 ≤ a t)
+    {z s : ℂ} (hz : z ∈ slitPlane)
+    (hI : Integrable (fun t => ‖g t‖ * (1 + a t) ^ s.re) μ) :
+    Integrable (fun t => g t * ((a t : ℂ) + z) ^ s) μ := by
+  obtain ⟨U, hU, -, C, -, hC⟩ :=
+    TauCeti.exists_mem_nhds_norm_ofReal_add_cpow_le_mul_one_add_rpow hz s
+  refine (hI.const_mul C).mono' (continuous_mul_shifted_cpow ha hg ha0 hz s).aestronglyMeasurable ?_
+  filter_upwards with t
+  rw [norm_mul]
+  calc
+    _ ≤ ‖g t‖ * (C * (1 + a t) ^ s.re) :=
+      mul_le_mul_of_nonneg_left (hC z (mem_of_mem_nhds hU) (a t) (ha0 t)) (norm_nonneg _)
+    _ = _ := by ring
+
+/-- Under an integrable positive-real power majorant, the integral of a continuous weight
+times a principal shifted power is holomorphic in the slit-plane translation parameter. -/
+theorem analyticOnNhd_integral_mul_shifted_cpow {μ : Measure ℝ} {a : ℝ → ℝ} {g : ℝ → ℂ}
+    (ha : Continuous a) (hg : Continuous g) (ha0 : ∀ t, 0 ≤ a t) {s : ℂ}
+    (hI : Integrable (fun t => ‖g t‖ * (1 + a t) ^ s.re) μ) :
+    AnalyticOnNhd ℂ (fun z => ∫ t : ℝ, g t * ((a t : ℂ) + z) ^ s ∂μ) slitPlane := by
+  refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) isOpen_slitPlane
+  obtain ⟨U, hU, hUs, C, hC, hbound⟩ :=
+    TauCeti.exists_mem_nhds_norm_ofReal_add_cpow_le_mul_one_add_rpow hz (s - 1)
+  have hs : (s - 1).re ≤ s.re := by simp
+  have hD : Integrable (fun t => ‖g t‖ * (1 + a t) ^ (s - 1).re) μ := by
+    have hbase : Continuous (fun t => 1 + a t) := continuous_const.add ha
+    have hc : Continuous (fun t => (1 + a t) ^ (s - 1).re) :=
+      hbase.rpow_const (fun t => Or.inl (by linarith [ha0 t]))
+    refine hI.mono' (hg.norm.mul hc).aestronglyMeasurable ?_
+    filter_upwards with t
+    rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _)
+      (Real.rpow_nonneg (by linarith [ha0 t]) _))]
+    exact mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_exponent_le (by linarith [ha0 t]) hs) (norm_nonneg _)
+  let F (z : ℂ) (t : ℝ) := g t * ((a t : ℂ) + z) ^ s
+  let D (z : ℂ) (t : ℝ) := g t * (s * ((a t : ℂ) + z) ^ (s - 1))
+  have hFm : ∀ᶠ w in 𝓝 z, AEStronglyMeasurable (F w) μ := by
+    filter_upwards [hU] with w hw
+    exact (continuous_mul_shifted_cpow ha hg ha0 (hUs hw) s).aestronglyMeasurable
+  have hDm : AEStronglyMeasurable (D z) μ := by
+    simp only [D, ← mul_assoc]
+    have H := continuous_mul_shifted_cpow ha (hg.mul (continuous_const (y := s))) ha0 hz (s - 1)
+    exact H.aestronglyMeasurable
+  have hDi : Integrable (fun t => ‖s‖ * C * (‖g t‖ * (1 + a t) ^ (s - 1).re)) μ :=
+    hD.const_mul (‖s‖ * C)
+  have hb : ∀ᵐ t ∂μ, ∀ w ∈ U, ‖D w t‖ ≤ ‖s‖ * C * (‖g t‖ * (1 + a t) ^ (s - 1).re) := by
+    filter_upwards with t w hw
+    simp only [D, norm_mul]
+    calc
+      _ ≤ ‖g t‖ * (‖s‖ * (C * (1 + a t) ^ (s - 1).re)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hbound w hw (a t) (ha0 t))
+          (norm_nonneg _)) (norm_nonneg _)
+      _ = _ := by ring
+  have hDa : ∀ᵐ t ∂μ, ∀ w ∈ U, HasDerivAt (fun v => F v t) (D w t) w := by
+    filter_upwards with t w hw
+    have hs' := TauCeti.ofReal_add_mem_slitPlane (hUs hw) (ha0 t)
+    have hd := (((hasDerivAt_id w).const_add (a t : ℂ)).cpow_const (c := s) hs').const_mul (g t)
+    exact hd.congr_deriv (by simp only [D, id_eq, mul_one])
+  have H := hasDerivAt_integral_of_dominated_loc_of_deriv_le hU hFm
+    (integrable_mul_shifted_cpow ha hg ha0 hz hI) hDm hb hDi hDa
+  exact H.2.differentiableAt.differentiableWithinAt
 
 end MeasureTheory

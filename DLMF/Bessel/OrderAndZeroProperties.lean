@@ -7,6 +7,7 @@ module
 
 public import DLMF.Bessel.Basic.Definitions
 public import Mathlib.Analysis.CStarAlgebra.Classes
+public import DLMF.Bessel.RealPhase
 import DLMF.Bessel.Basic.SecondKind
 import DLMF.Bessel.Basic.WeberAndHankel
 import DLMF.Bessel.DiniZeros
@@ -18,6 +19,8 @@ import DLMF.Bessel.SturmZeros
 import DLMFMathlib.Analysis.ODE.WronskianZeros
 import DLMF.Bessel.OriginAsymptotics
 import DLMF.Bessel.Basic.AnalyticFamilies
+import DLMF.Bessel.Basic.LogarithmicCalculus
+import DLMF.Bessel.PhaseOrder
 import DLMFMathlib.Analysis.Complex.RealDeriv
 import DLMF.Bessel.Zeros
 import DLMF.Bessel.Basic.Equation
@@ -100,6 +103,111 @@ theorem exists_uniform_besselJ_ne_zero {ε : ℝ} (hε : 0 < ε) :
     intro hJ
     rw [hJ, zero_re] at hpos
     exact (lt_irrefl 0) hpos
+
+/-- The infinity-normalized phase lies in its principal right-half-plane
+interval near the origin, uniformly for orders bounded away from `-1`. -/
+theorem exists_uniform_realHankelPhase_mem_Ioo {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1) :
+    ∃ r : ℝ, 0 < r ∧ ∀ ν : ℝ, -1 + ε ≤ ν → ∀ x ∈ Ioc (0 : ℝ) r,
+      realHankelPhase ν x ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
+  obtain ⟨r, hr, hR⟩ := exists_uniform_besselJ_ne_zero hε
+  let d := min r (Real.pi / 2)
+  have hd : 0 < d := lt_min hr (by positivity)
+  have hpos (ν x : ℝ) (hν : -1 + ε ≤ ν) (hx : x ∈ Ioc (0 : ℝ) d) :
+      0 < Real.cos (realHankelPhase ν x) := by
+    have hs := sInf_besselJ_zeros_spec (ν := ν) (by linarith : -1 < ν)
+    have hlt : x < sInf {t : ℝ | 0 < t ∧ besselJ ν t = 0} := by
+      by_contra hn
+      have hB := ((not_lt.mp hn).trans hx.2).trans (min_le_left _ _)
+      exact hR _ _ hν hs.1.1 hB hs.1.2
+    rw [cos_realHankelPhase ν hx.1]
+    exact div_pos (hs.2 x ⟨hx.1, hlt⟩) (norm_pos_iff.mpr (hankelH1_ne_zero_ofReal ν hx.1))
+  refine ⟨d, hd, fun ν hν x hx => ?_⟩
+  let f (ρ : ℝ) := realHankelPhase ρ x
+  have href : f (1 / 2) ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
+    change realHankelPhase (1 / 2) x ∈ _
+    rw [realHankelPhase_half hx.1]
+    exact ⟨by linarith [hx.1], by linarith [hx.2.trans (min_le_right r (Real.pi / 2)),
+      Real.pi_pos]⟩
+  have hpos' (ρ : ℝ) (hρ : ρ ∈ uIcc ν (1 / 2)) : 0 < Real.cos (f ρ) :=
+    hpos ρ x ((le_min hν (by linarith)).trans hρ.1) hx
+  have hc : ContinuousOn f (uIcc ν (1 / 2)) :=
+    (continuous_realHankelPhase_in_order hx.1).continuousOn
+  have hI := intermediate_value_uIcc hc
+  change f ν ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2)
+  constructor
+  · by_contra hn
+    have ht : -(Real.pi / 2) ∈ uIcc (f ν) (f (1 / 2)) :=
+      ⟨(min_le_left _ _).trans (not_lt.mp hn), href.1.le.trans (le_max_right _ _)⟩
+    obtain ⟨ρ, hρ, he⟩ := hI ht
+    have h := hpos' ρ hρ
+    rw [he, Real.cos_neg, Real.cos_pi_div_two] at h
+    exact (lt_irrefl _ h)
+  · by_contra hn
+    have ht : Real.pi / 2 ∈ uIcc (f ν) (f (1 / 2)) :=
+      ⟨(min_le_right _ _).trans href.2.le, (not_lt.mp hn).trans (le_max_left _ _)⟩
+    obtain ⟨ρ, hρ, he⟩ := hI ht
+    have h := hpos' ρ hρ
+    rw [he, Real.cos_pi_div_two] at h
+    exact (lt_irrefl _ h)
+
+/-- The normalized phase is on its principal right branch at sufficiently small
+positive arguments of each order greater than `-1`. -/
+theorem eventually_realHankelPhase_mem_Ioo {ν : ℝ} (hν : -1 < ν) :
+    ∀ᶠ x in 𝓝[>] (0 : ℝ), realHankelPhase ν x ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
+  let ε := min (ν + 1) 1
+  have hε : 0 < ε := lt_min (by linarith) one_pos
+  obtain ⟨r, hr, hR⟩ := exists_uniform_realHankelPhase_mem_Ioo hε (min_le_right _ _)
+  have hν' : -1 + ε ≤ ν := by linarith [min_le_left (ν + 1) 1]
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hr)] with x hx hxr
+  exact hR ν hν' x ⟨hx, hxr.le⟩
+
+private theorem eventually_realHankelPhase_mem_Ioo_neg {ν : ℝ} (hν : -(1 / 2) < ν) :
+    ∀ᶠ x in 𝓝[>] (0 : ℝ), realHankelPhase ν x ∈ Ioo (-(Real.pi / 2)) 0 := by
+  filter_upwards [eventually_realHankelPhase_mem_Ioo (by linarith : -1 < ν),
+    eventually_re_besselY_neg hν, self_mem_nhdsWithin] with x hx hY hx0
+  have hx' : 0 < x := hx0
+  have hs : Real.sin (realHankelPhase ν x) < 0 := by
+    rw [sin_realHankelPhase ν hx']
+    exact div_neg_of_neg_of_pos hY (norm_pos_iff.mpr (hankelH1_ne_zero_ofReal ν hx'))
+  refine ⟨hx.1, ?_⟩
+  by_contra h
+  have hn := Real.sin_nonneg_of_nonneg_of_le_pi (not_lt.mp h)
+    (hx.2.le.trans (by linarith [Real.pi_pos]))
+  exact hs.not_ge hn
+
+/-- The complete positive `J` zeros occur at successive half-integer phase levels. -/
+theorem realHankelPhase_eq_of_besselJ_positive_zeros {ν : ℝ} (hν : -1 < ν)
+    (j : ℕ → ℝ) (hjpos : ∀ n, 0 < j n) (hjmono : StrictMono j)
+    (hjrange : ∀ x : ℝ, 0 < x → (besselJ ν x = 0 ↔ ∃ n, j n = x)) :
+    ∀ n, realHankelPhase ν (j n) = Real.pi / 2 + (n : ℝ) * Real.pi := by
+  refine realHankelPhase_eq_of_ordered_zeros ν (Real.pi / 2) j hjpos hjmono hjrange ?_ ?_
+  · intro x hx
+    have h : (besselJ ν x = 0) ↔ Real.cos (realHankelPhase ν x) = 0 := by
+      rw [cos_realHankelPhase ν hx, div_eq_zero_iff, or_iff_left
+        (norm_ne_zero_iff.mpr (hankelH1_ne_zero_ofReal ν hx)), besselJ_ofReal_eq_re ν x hx]
+      exact ofReal_eq_zero
+    rw [h, ← neg_eq_zero, ← Real.sin_sub_pi_div_two, Real.sin_eq_zero_iff]
+    exact exists_congr fun _ => ⟨by intro h; linarith, by intro h; linarith⟩
+  · simpa only [show Real.pi / 2 - Real.pi = -(Real.pi / 2) by ring] using
+      eventually_realHankelPhase_mem_Ioo hν
+
+/-- The complete positive `Y` zeros occur at successive integer phase levels. -/
+theorem realHankelPhase_eq_of_besselY_positive_zeros {ν : ℝ} (hν : -(1 / 2) < ν)
+    (y : ℕ → ℝ) (hypos : ∀ n, 0 < y n) (hymono : StrictMono y)
+    (hyrange : ∀ x : ℝ, 0 < x → (besselY ν x = 0 ↔ ∃ n, y n = x)) :
+    ∀ n, realHankelPhase ν (y n) = (n : ℝ) * Real.pi := by
+  intro n
+  refine (realHankelPhase_eq_of_ordered_zeros ν 0 y hypos hymono hyrange ?_ ?_ n).trans ?_
+  · intro x hx
+    have h : (besselY ν x = 0) ↔ Real.sin (realHankelPhase ν x) = 0 := by
+      rw [sin_realHankelPhase ν hx, div_eq_zero_iff, or_iff_left
+        (norm_ne_zero_iff.mpr (hankelH1_ne_zero_ofReal ν hx)), besselY_ofReal_eq_re ν x hx]
+      exact ofReal_eq_zero
+    rw [h, Real.sin_eq_zero_iff]
+    simp only [zero_add, eq_comm]
+  · filter_upwards [eventually_realHankelPhase_mem_Ioo_neg hν] with x hx
+    exact ⟨(by linarith [Real.pi_pos] : (0 : ℝ) - Real.pi ≤ -(Real.pi / 2)).trans_lt hx.1, hx.2⟩
+  · exact zero_add _
 
 /-- Derivatives are zero-free near the positive origin uniformly for orders bounded
 away from zero. Olver, Chapter 7, Lemma 6.1, p. 246. -/
@@ -414,6 +522,65 @@ theorem existsUnique_cylinder_zero_between {ν A B C D a b : ℝ}
   exact div_ne_zero (mul_ne_zero hindependent two_ne_zero)
     (mul_ne_zero Real.pi_ne_zero (ha.trans_le hx.1).ne')
 
+private theorem exists_eventually_besselY_ne_zero {ν : ℝ} (hν : -(1 / 2) < ν) :
+    ∃ d : ℝ, 0 < d ∧ ∀ᶠ ρ : ℝ in 𝓝 ν, ∀ x ∈ Ioc (0 : ℝ) d, besselY ρ x ≠ 0 := by
+  let ε := min ((ν + 1) / 2) 1
+  have hε : 0 < ε := lt_min (by linarith) one_pos
+  obtain ⟨r, hr, hR⟩ := exists_uniform_realHankelPhase_mem_Ioo hε (min_le_right _ _)
+  have hνε : -1 + ε < ν := by linarith [min_le_left ((ν + 1) / 2) 1]
+  have hev : ∀ᶠ d in 𝓝[>] (0 : ℝ), d ∈ Ioc 0 r ∧ realHankelPhase ν d < 0 := by
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hr),
+      eventually_realHankelPhase_mem_Ioo_neg hν] with d hd hdr hθ
+    exact ⟨⟨hd, hdr.le⟩, hθ.2⟩
+  obtain ⟨d, hd, hθ⟩ := hev.exists
+  refine ⟨d, hd.1, ?_⟩
+  have hθev := ((continuous_realHankelPhase_in_order hd.1).tendsto ν).eventually
+    (Iio_mem_nhds hθ)
+  filter_upwards [Ioi_mem_nhds hνε, hθev] with ρ hρ hθρ
+  intro x hx hzero
+  have hρ' : -1 + ε < ρ := hρ
+  have hxθ := hR ρ hρ'.le x ⟨hx.1, hx.2.trans hd.2⟩
+  have hθx := ((strictMonoOn_realHankelPhase ρ).monotoneOn hx.1 hd.1 hx.2).trans_lt hθρ
+  have hs := Real.sin_neg_of_neg_of_neg_pi_lt hθx (by linarith [hxθ.1, Real.pi_pos])
+  rw [sin_realHankelPhase ρ hx.1, hzero, zero_re, zero_div] at hs
+  exact (lt_irrefl _ hs)
+
+private theorem re_besselYOnLog_ofReal (ρ t : ℝ) :
+    (besselYOnLog ρ t).re = (besselY ρ (Real.exp t)).re := by
+  have ht := besselYOnLog_log (ρ : ℂ)
+    (show (↑(Real.exp t) : ℂ) ∈ slitPlane from Or.inl (Real.exp_pos t))
+  rw [← Complex.ofReal_log (Real.exp_pos t).le, Real.log_exp] at ht
+  exact congrArg Complex.re ht
+
+private theorem contDiff_re_besselYOnLog (m : ℕ∞ω) :
+    ContDiff ℝ m (fun p : ℝ × ℝ => (besselYOnLog p.1 p.2).re) := by
+  have hc : ContDiff ℂ m (fun p : ℂ × ℂ => besselYOnLog p.1 p.2) :=
+    contDiff_iff_contDiffAt.mpr fun p =>
+      (analyticOnNhd_cylinderOnLog.2.1 p (mem_univ _)).contDiffAt
+  have hmap : ContDiff ℝ m (fun p : ℝ × ℝ => ((p.1 : ℂ), (p.2 : ℂ))) :=
+    (ofRealCLM.contDiff.comp contDiff_fst).prodMk (ofRealCLM.contDiff.comp contDiff_snd)
+  exact reCLM.contDiff.comp ((hc.restrict_scalars ℝ).comp hmap)
+
+private theorem deriv_re_besselYOnLog_ne_zero (ρ t : ℝ)
+    (hz : (besselYOnLog ρ t).re = 0) :
+    deriv (fun s : ℝ => (besselYOnLog ρ s).re) t ≠ 0 := by
+  let x := Real.exp t
+  have hx : 0 < x := Real.exp_pos t
+  have hz' : (besselY ρ x).re = 0 := (re_besselYOnLog_ofReal ρ t).symm.trans hz
+  have hd := (hasDerivAt_besselY (ρ : ℂ) (z := (x : ℂ))
+    (Or.inl hx)).differentiableAt.hasDerivAt.real_of_complex
+  have hW := Real.wronskian_cylinder_combination ρ 1 0 0 1 hx
+  simp only [one_mul, zero_mul, add_zero, zero_add, mul_one, sub_zero, ODE.wronskian,
+    hd.deriv, hz'] at hW
+  have hD : (deriv (besselY ρ) x).re ≠ 0 := by
+    intro he
+    rw [he, mul_zero] at hW
+    exact (div_ne_zero two_ne_zero (mul_ne_zero Real.pi_ne_zero hx.ne')) hW.symm
+  have heq : (fun s : ℝ => (besselYOnLog ρ s).re) =
+      (fun z : ℝ => (besselY ρ z).re) ∘ Real.exp := funext (re_besselYOnLog_ofReal ρ)
+  rw [heq, (hd.comp t (Real.hasDerivAt_exp t)).deriv]
+  exact mul_ne_zero hD hx.ne'
+
 /-- The positive `Y` zeros form a complete ordered `C1` family increasing in the
 order for `nu > -1/2`. Olver, Chapter 7, Theorem 7.2, pp. 248–249. -/
 theorem exists_positive_besselY_zero_family :
@@ -423,7 +590,100 @@ theorem exists_positive_besselY_zero_family :
         ∀ x : ℝ, (0 < x ∧ besselY ν x = 0) ↔ ∃ n : ℕ, y ν n = x) ∧
       ∀ n : ℕ, ContDiffOn ℝ 1 (fun ν => y ν n) (Ioi (-(1 / 2))) ∧
         StrictMonoOn (fun ν => y ν n) (Ioi (-(1 / 2))) := by
-  sorry
+  let S (ν : ℝ) : Set ℝ := {x | 0 < x ∧ besselY ν x = 0}
+  let y (ν : ℝ) (n : ℕ) := Set.nthLeast (S ν) n
+  have hpoint (ν : ℝ) : StrictMono (y ν) ∧ Tendsto (y ν) atTop atTop ∧
+      (∀ n : ℕ, 0 < y ν n ∧ besselY ν (y ν n) = 0) ∧
+      ∀ x : ℝ, (0 < x ∧ besselY ν x = 0) ↔ ∃ n : ℕ, y ν n = x := by
+    obtain ⟨z, hzpos, hzmono, hzlim, hzrange⟩ := Real.exists_strictMono_besselY_positive_zeros ν
+    have hset : S ν = range z := by
+      ext x
+      constructor
+      · rintro ⟨hx, hzero⟩
+        exact (hzrange x hx).mp hzero
+      · rintro ⟨n, rfl⟩
+        exact ⟨hzpos n, (hzrange (z n) (hzpos n)).mpr ⟨n, rfl⟩⟩
+    have heq : y ν = z := by
+      funext n
+      dsimp only [y]
+      rw [hset]
+      exact hzmono.nthLeast_range n
+    rw [heq]
+    exact ⟨hzmono, hzlim, fun n => ⟨hzpos n, (hzrange _ (hzpos n)).mpr ⟨n, rfl⟩⟩,
+      fun x => ⟨fun hx => (hzrange x hx.1).mp hx.2,
+        fun ⟨n, hnx⟩ => ⟨hnx ▸ hzpos n, (hzrange x (hnx ▸ hzpos n)).mpr ⟨n, hnx⟩⟩⟩⟩
+  refine ⟨y, fun ν _ => hpoint ν, fun n => ⟨?_, ?_⟩⟩
+  · intro ν hν
+    have hν' : -(1 / 2 : ℝ) < ν := hν
+    obtain ⟨d, hd, hN⟩ := exists_eventually_besselY_ne_zero hν'
+    obtain ⟨r, hr, hN⟩ := Metric.eventually_nhds_iff.mp hN
+    let Λ := Metric.ball ν r
+    have hΛ : IsOpen Λ := Metric.isOpen_ball
+    have hνΛ : ν ∈ Λ := Metric.mem_ball_self hr
+    let F (ρ t : ℝ) := (besselYOnLog ρ t).re
+    let A := Real.log (d / 2)
+    let η := Real.log d - A
+    have hη : 0 < η := sub_pos.mpr (Real.log_lt_log (half_pos hd) (half_lt_self hd))
+    have hAd : A + η = Real.log d := by dsimp only [η]; ring
+    have hz (ρ : ℝ) (hρ : ρ ∈ Λ) (t : ℝ) (ht : t ≤ Real.log d) : F ρ t ≠ 0 := by
+      intro he
+      have hte : Real.exp t ≤ d :=
+        (Real.exp_le_exp.mpr ht).trans_eq (Real.exp_log hd)
+      have he' := (re_besselYOnLog_ofReal ρ t).symm.trans he
+      have htel := Real.exp_pos t
+      apply hN hρ (Real.exp t) ⟨htel, hte⟩
+      rw [besselY_ofReal_eq_re ρ _ htel, he', ofReal_zero]
+    have hA (ρ : ℝ) (hρ : ρ ∈ Λ) :
+        ∃ e > 0, ∀ᶠ q in 𝓝 ρ, ∀ t ∈ Ioc A (A + e), F q t ≠ 0 := by
+      refine ⟨η, hη, ?_⟩
+      filter_upwards [hΛ.mem_nhds hρ] with q hq t ht
+      exact hz q hq t (ht.2.trans_eq hAd)
+    have hmono (ρ : ℝ) : StrictMono (fun k : ℕ => Real.log (y ρ k)) := by
+      intro i j hij
+      exact Real.log_lt_log ((hpoint ρ).2.2.1 i).1 ((hpoint ρ).1 hij)
+    have hset (ρ : ℝ) (hρ : ρ ∈ Λ) :
+        {t : ℝ | A < t ∧ F ρ t = 0} = range (fun k : ℕ => Real.log (y ρ k)) := by
+      ext t
+      constructor
+      · rintro ⟨_, ht⟩
+        have hx := Real.exp_pos t
+        have hy : besselY ρ (Real.exp t) = 0 := by
+          have h := (re_besselYOnLog_ofReal ρ t).symm.trans ht
+          rw [besselY_ofReal_eq_re ρ _ hx, h, ofReal_zero]
+        obtain ⟨k, hk⟩ := ((hpoint ρ).2.2.2 _).mp ⟨hx, hy⟩
+        exact ⟨k, by simp only [hk, Real.log_exp]⟩
+      · rintro ⟨k, rfl⟩
+        have hroot := (hpoint ρ).2.2.1 k
+        have hf : F ρ (Real.log (y ρ k)) = 0 := by
+          dsimp only [F]
+          rw [re_besselYOnLog_ofReal, Real.exp_log hroot.1, hroot.2, zero_re]
+        exact ⟨(by linarith : A < Real.log d).trans
+          (lt_of_not_ge fun h => hz ρ hρ _ h hf), hf⟩
+    have hrank (ρ : ℝ) (hρ : ρ ∈ Λ) :
+        ∃ x ∈ {t : ℝ | A < t ∧ F ρ t = 0},
+          ({t : ℝ | A < t ∧ F ρ t = 0} ∩ Iio x).encard = n := by
+      rw [hset ρ hρ]
+      exact ⟨_, ⟨n, rfl⟩, (hmono ρ).encard_range_inter_Iio n⟩
+    have hLog := _root_.Real.contDiffOn_nthLeast_zero (Y := F) hΛ (m := 1) le_rfl
+      (contDiff_re_besselYOnLog 1).contDiffOn
+      (fun ρ _ t => deriv_re_besselYOnLog_ne_zero ρ t) hA hrank
+    refine (((hLog.contDiffAt (hΛ.mem_nhds hνΛ)).exp).congr_of_eventuallyEq ?_).contDiffWithinAt
+    filter_upwards [hΛ.mem_nhds hνΛ] with ρ hρ
+    rw [hset ρ hρ, (hmono ρ).nthLeast_range n, Real.exp_log ((hpoint ρ).2.2.1 n).1]
+  · intro ν hν μ hμ hνμ
+    have hν' : -(1 / 2 : ℝ) < ν := hν
+    have hμ' : -(1 / 2 : ℝ) < μ := hμ
+    have hphase (ρ : ℝ) (hρ : -(1 / 2) < ρ) :
+        realHankelPhase ρ (y ρ n) = (n : ℝ) * Real.pi :=
+      realHankelPhase_eq_of_besselY_positive_zeros hρ (y ρ)
+        (fun k => ((hpoint ρ).2.2.1 k).1) (hpoint ρ).1
+        (fun x hx => ⟨fun hz => ((hpoint ρ).2.2.2 x).mp ⟨hx, hz⟩,
+          fun hz => (((hpoint ρ).2.2.2 x).mpr hz).2⟩) n
+    have hlt := realHankelPhase_lt_of_lt hνμ ((hpoint ν).2.2.1 n).1
+      (fun ρ hρ => eventually_realHankelPhase_mem_Ioo_neg (by linarith))
+    rw [hphase ν hν', ← hphase μ hμ'] at hlt
+    exact ((strictMonoOn_realHankelPhase μ).lt_iff_lt
+      ((hpoint ν).2.2.1 n).1 ((hpoint μ).2.2.1 n).1).mp hlt
 
 /-- If `J_ν` is positive before a positive zero and `Y_ν` is negative near the origin,
 then an earlier positive zero of `Y_ν` exists. -/

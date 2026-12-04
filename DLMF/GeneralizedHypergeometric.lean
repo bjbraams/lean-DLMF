@@ -36,6 +36,7 @@ public import DLMF.GeneralizedHypergeometric.Convergence
 public import DLMF.GeneralizedHypergeometric.Appell
 public import DLMF.GeneralizedHypergeometric.GeneralSquare
 public import DLMF.GeneralizedHypergeometric.GHATools
+public import DLMF.GeneralizedHypergeometric.Appell.RegularizedF4
 public import DLMF.GeneralizedHypergeometric.AppellContinuation
 public import DLMF.GeneralizedHypergeometric.Asymptotics
 public import DLMF.GeneralizedHypergeometric.AsymptoticData

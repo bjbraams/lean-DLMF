@@ -10,6 +10,7 @@ public import DLMF.Confluent.Basic.Whittaker
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMF.Gamma.Asymptotics.ShiftedStirling
 import DLMF.Gamma.RecipGammaDeriv
+import DLMF.Confluent.Asymptotics.JointTricomiGamma
 import DLMF.Confluent.KummerProperties
 import DLMFMathlib.Analysis.Asymptotics.Watson
 import DLMF.Hypergeometric.Basic.CutPlane
@@ -457,7 +458,7 @@ theorem kummerU_large_a_b (ν : ℝ) (z : ℂ) (hν : 0 < ν) (hν1 : ν < 1)
           (1 + ν * z * (1 - ν) * (2 - ν * z) / (2 * a)))
       (fun a : ℝ => z ^ (-(a / ν : ℂ)) * exp ((1 - ν) * z) *
         Gamma (a / ν : ℂ) / Gamma (a : ℂ) * (a : ℂ)⁻¹ ^ 2) := by
-  sorry
+  exact JointTricomiGamma.kummerU_joint_parameter_isBigO ν z hν hν1 hz
 
 /-- The Poincaré expansion of `M_{κ,μ}(x)` as `x → +∞` (DLMF 13.19.1), for `1 + 2μ ∉ -ℕ`: the
 leading term

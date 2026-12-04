@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import DLMF.Gamma.Inequalities
+import DLMF.Gamma.VolterraAsymptotic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 
@@ -232,6 +233,27 @@ theorem isBigO_sub_exp_add_sum {a : ℝ} (ha : 0 ≤ a) (N : ℕ) :
       ∑ s ∈ Finset.range N, (-1 : ℝ) ^ s *
         iteratedDeriv s (fun v : ℝ => (Real.Gamma v)⁻¹) a / (Real.log t) ^ (s + 1))
       =O[atTop] (fun t : ℝ => t ^ (a - 1) / (Real.log t) ^ (N + 1)) := by
-  sorry
+  obtain ⟨C, hC⟩ := VolterraHankel.exists_logarithmic_remainder_bound a N
+  refine IsBigO.of_bound C ?_
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with t ht
+  have ht₀ := zero_lt_one.trans ht
+  have hlog := _root_.Real.log_pos ht
+  have h := congrArg Complex.re
+    (VolterraHankel.integral_sub_exp_eq_contour a t ht (integrableOn_value ha ht₀))
+  simp only [Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im, zero_mul, sub_zero,
+    ← value_def] at h
+  change ‖value a t - _root_.Real.exp t + t ^ (a - 1) *
+    (∑ s ∈ Finset.range N, (-1 : ℝ) ^ s *
+      iteratedDeriv s (fun v => (_root_.Real.Gamma v)⁻¹) a / _root_.Real.log t ^ (s + 1))‖ ≤
+    C * ‖t ^ (a - 1) / _root_.Real.log t ^ (N + 1)‖
+  have hnorm : ‖t ^ (a - 1) / _root_.Real.log t ^ (N + 1)‖ =
+      t ^ (a - 1) / _root_.Real.log t ^ (N + 1) := by
+    rw [_root_.Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  rw [h, ← mul_add, _root_.Real.norm_eq_abs, abs_mul,
+    abs_of_pos (_root_.Real.rpow_pos_of_pos ht₀ _), hnorm]
+  calc
+    _ ≤ t ^ (a - 1) * (C / _root_.Real.log t ^ (N + 1)) :=
+      mul_le_mul_of_nonneg_left (hC (_root_.Real.log t) hlog) (by positivity)
+    _ = _ := by ring
 
 end DLMF.Gamma.Volterra

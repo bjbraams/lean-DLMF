@@ -404,7 +404,7 @@ theorem terminant_eq_saddle_integral {p : ℂ} {n : ℕ} {ρ θ : ℝ}
     rw [Complex.cpow_def_of_ne_zero ht0, ← Complex.ofReal_log ht.le]; ring_nf
   rw [hsplit, hρpow, ← mul_assoc, ← Complex.exp_add]
   congr 2
-  ring
+  ring_nf
 
 /-- DLMF 2.11.13–2.11.15 and 2.11.17 (re-expansion of the terminant): fix `p`, `δ ∈ (0, π)` and
 `A ≥ 0`. There are coefficients `a_{2s}(θ, α)` (here `a s θ α`) with `a₀ = 1` and `a₂` as in

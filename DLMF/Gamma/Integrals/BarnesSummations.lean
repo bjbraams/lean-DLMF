@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Gamma.Integrals.BarnesSecondLemma
 
 /-!
 # Barnes's second lemma and very-well-poised Barnes integrals
@@ -57,7 +58,42 @@ theorem barnes_second_lemma (a b c d e : ℂ) (σ : ℝ)
         Complex.Gamma (a + e) * Complex.Gamma (b + e) * Complex.Gamma (c + e) /
         (Complex.Gamma (a + b + d + e) * Complex.Gamma (a + c + d + e) *
           Complex.Gamma (b + c + d + e)) := by
-  sorry
+  let a' : ℂ := a + σ
+  let b' : ℂ := b + σ
+  let c' : ℂ := c + σ
+  let d' : ℂ := d - σ
+  let e' : ℂ := e - σ
+  have ha : 0 < a'.re := hplus a (by simp)
+  have hb : 0 < b'.re := hplus b (by simp)
+  have hc : 0 < c'.re := hplus c (by simp)
+  have hd : 0 < d'.re := hminus d (by simp)
+  have he : 0 < e'.re := hminus e (by simp)
+  have h := barnes_second_lemma_at_zero a' b' c' d' e' ha hb hc hd he
+  dsimp only at h
+  have hs : a' + b' + c' + d' + e' = a + b + c + d + e + σ := by
+    dsimp only [a', b', c', d', e']
+    ring
+  have hI : BarnesProducts.verticalKernel [a, b, c] [d, e] [a + b + c + d + e] [] σ =
+      fun t : ℝ => (Complex.Gamma (a' + Complex.I * t) * Complex.Gamma (b' + Complex.I * t) *
+        Complex.Gamma (c' + Complex.I * t) * (Complex.Gamma (d' - Complex.I * t) *
+          Complex.Gamma (e' - Complex.I * t))) /
+            Complex.Gamma (a' + b' + c' + d' + e' + Complex.I * t) := by
+    funext t
+    simp only [BarnesProducts.verticalKernel, List.map_cons, List.map_nil, List.prod_cons,
+      List.prod_nil, mul_one, hs, a', b', c', d', e']
+    ring
+  rw [hI]
+  refine ⟨h.1, h.2.trans ?_⟩
+  have had : a' + d' = a + d := by dsimp only [a', d']; ring
+  have hbd : b' + d' = b + d := by dsimp only [b', d']; ring
+  have hcd : c' + d' = c + d := by dsimp only [c', d']; ring
+  have hae : a' + e' = a + e := by dsimp only [a', e']; ring
+  have hbe : b' + e' = b + e := by dsimp only [b', e']; ring
+  have hce : c' + e' = c + e := by dsimp only [c', e']; ring
+  have hsum (u v : ℂ) : (u + σ) + (v + σ) + d' + e' = u + v + d + e := by
+    dsimp only [d', e']
+    ring
+  rw [had, hbd, hcd, hae, hbe, hce, hsum a b, hsum a c, hsum b c]
 
 /-- The very-well-poised seven-Gamma Barnes evaluation.
 Andrews–Askey–Roy, *Special Functions*, Theorem 3.6.1. -/

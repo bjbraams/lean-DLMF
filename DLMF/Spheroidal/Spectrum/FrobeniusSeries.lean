@@ -71,7 +71,7 @@ lemma map_frobeniusShiftedCoeff {K L : Type*} [Field K] [Field L] (f : K →+* L
           map_ofNat, map_one]
       rw [ih (k + 2) (by omega), ih (k + 1) (by omega), ih k (by omega)]
 
-/-- Majorant of the Frobenius coefficients for `‖c‖ ≤ K`, `‖γ2‖ = G`. -/
+/-- Majorant of the Frobenius coefficients for `‖c‖ ≤ K` and `‖γ2‖ ≤ G`. -/
 @[expose]
 def frobeniusMajorant (m : ℕ) (G K : ℝ) : ℕ → ℝ
   | 0 => 0
@@ -95,10 +95,11 @@ private lemma frobeniusMajorant_nonneg (m : ℕ) {G K : ℝ} (hG : 0 ≤ G) (hK 
       have := ih (k + 2) (by omega); have := ih (k + 1) (by omega); have := ih k (by omega)
       positivity
 
-/-- The majorant bounds the coefficients for `‖c‖ ≤ K`. -/
-private lemma norm_frobeniusShiftedCoeff_le_majorant (m : ℕ) {γ2 c : ℂ} {K : ℝ}
-    (hc : ‖c‖ ≤ K) (k : ℕ) :
-    ‖frobeniusShiftedCoeff m γ2 c k‖ ≤ frobeniusMajorant m ‖γ2‖ K k := by
+/-- The majorant bounds the coefficients for `‖γ2‖ ≤ G` and `‖c‖ ≤ K`. -/
+private lemma norm_frobeniusShiftedCoeff_le_majorant (m : ℕ) {γ2 c : ℂ} {G K : ℝ}
+    (hγ2 : ‖γ2‖ ≤ G) (hc : ‖c‖ ≤ K) (k : ℕ) :
+    ‖frobeniusShiftedCoeff m γ2 c k‖ ≤ frobeniusMajorant m G K k := by
+  have hG : 0 ≤ G := (norm_nonneg _).trans hγ2
   have hK : 0 ≤ K := (norm_nonneg _).trans hc
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -264,12 +265,13 @@ def frobeniusCoeff (m : ℕ) (γ2 c : ℂ) (n : ℕ) : ℂ := frobeniusShiftedCo
 theorem frobeniusCoeff_def (m : ℕ) (γ2 c : ℂ) (n : ℕ) :
     frobeniusCoeff m γ2 c n = frobeniusShiftedCoeff m γ2 c (n + 2) := rfl
 
-/-- Uniform geometric bound `C (3/5)^n` of the Frobenius coefficients for `‖c‖ ≤ K`. -/
-lemma exists_norm_frobeniusCoeff_le_geometric (m : ℕ) (γ2 : ℂ) {K : ℝ} (hK : 0 ≤ K) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ c : ℂ, ‖c‖ ≤ K → ∀ n, ‖frobeniusCoeff m γ2 c n‖ ≤ C * (3 / 5) ^ n := by
-  obtain ⟨C, hC⟩ := exists_frobeniusMajorant_le_geometric m (norm_nonneg γ2) hK
-  refine ⟨max C 0, le_max_right _ _, fun c hc n => ?_⟩
-  refine (norm_frobeniusShiftedCoeff_le_majorant m hc (n + 2)).trans ((hC (n + 2)).trans ?_)
+/-- Uniform geometric bound `C (3/5)^n` for parameters in bounded sets. -/
+lemma exists_norm_frobeniusCoeff_le_geometric_of_le (m : ℕ) {G K : ℝ} (hG : 0 ≤ G) (hK : 0 ≤ K) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ γ2 c : ℂ, ‖γ2‖ ≤ G → ‖c‖ ≤ K →
+      ∀ n, ‖frobeniusCoeff m γ2 c n‖ ≤ C * (3 / 5) ^ n := by
+  obtain ⟨C, hC⟩ := exists_frobeniusMajorant_le_geometric m hG hK
+  refine ⟨max C 0, le_max_right _ _, fun γ2 c hγ2 hc n => ?_⟩
+  refine (norm_frobeniusShiftedCoeff_le_majorant m hγ2 hc (n + 2)).trans ((hC (n + 2)).trans ?_)
   rw [pow_add]
   have h1 : ((3 : ℝ) / 5) ^ 2 ≤ 1 := by norm_num
   have h2 : (0 : ℝ) ≤ (3 / 5) ^ n := by positivity
@@ -277,6 +279,12 @@ lemma exists_norm_frobeniusCoeff_le_geometric (m : ℕ) (γ2 : ℂ) {K : ℝ} (h
         gcongr; exact le_max_left _ _
     _ ≤ max C 0 * ((3 / 5) ^ n * 1) := by gcongr
     _ = _ := by ring
+
+/-- Uniform geometric bound `C (3/5)^n` of the Frobenius coefficients for `‖c‖ ≤ K`. -/
+lemma exists_norm_frobeniusCoeff_le_geometric (m : ℕ) (γ2 : ℂ) {K : ℝ} (hK : 0 ≤ K) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ c : ℂ, ‖c‖ ≤ K → ∀ n, ‖frobeniusCoeff m γ2 c n‖ ≤ C * (3 / 5) ^ n := by
+  obtain ⟨C, hC, h⟩ := exists_norm_frobeniusCoeff_le_geometric_of_le m (norm_nonneg γ2) hK
+  exact ⟨C, hC, fun c => h γ2 c le_rfl⟩
 
 /-- The Frobenius series `∑ f_n uⁿ`. -/
 @[expose]

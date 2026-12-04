@@ -318,12 +318,14 @@ theorem integral_tsum_exp_series_mul_exp {ν : ℂ} {c : ℤ → ℂ} (hs : Summ
     exact (hs'.hasSum.mul_right _).congr_fun fun m => (hF m x).symm
 
 
-/-- `∫₀^π f(x) f(-x) dx = π ∑ c_m²` for `f(x) = ∑ c_m e^{i(ν+2m)x}` (absolutely convergent). -/
-theorem integral_tsum_exp_series_mul_neg {ν : ℂ} {c : ℤ → ℂ} (hs : Summable (fun m => ‖c m‖))
+/-- The bilinear pairing of two Fourier series on a period, with opposite exponential
+factors in the second series. -/
+private theorem integral_tsum_exp_series_mul_neg_cross {ν : ℂ} {c d : ℤ → ℂ}
+    (hs : Summable (fun m => ‖c m‖)) (hd : Summable (fun m => ‖d m‖))
     (hf : Continuous (fun x : ℝ => ∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * x)))
-    {s : ℂ} (hsq : HasSum (fun m => c m ^ 2) s) :
+    {s : ℂ} (hcd : HasSum (fun m => c m * d m) s) :
     ∫ x in (0 : ℝ)..π, (∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * x)) *
-      (∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))) = π * s := by
+      (∑' m : ℤ, d m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))) = π * s := by
   set f : ℝ → ℂ := fun x => ∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * x)
   have hneg : ∀ (m : ℤ) (x : ℝ), Complex.exp (I * (ν + 2 * m) * -(x : ℂ)) =
       Complex.exp (-(I * (ν + 2 * m) * x)) := fun m x => by congr 1; ring
@@ -334,30 +336,38 @@ theorem integral_tsum_exp_series_mul_neg {ν : ℂ} {c : ℤ → ℂ} (hs : Summ
     congr 1; ring
   have hsum := intervalIntegral.hasSum_integral_of_dominated_convergence
     (μ := volume) (a := 0) (b := π)
-    (F := fun m x => f x * (c m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))))
-    (f := fun x => f x * (∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))))
-    (fun m t => ‖f t‖ * (‖c m‖ * Real.exp (ν.im * t)))
+    (F := fun m x => f x * (d m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))))
+    (f := fun x => f x * (∑' m : ℤ, d m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))))
+    (fun m t => ‖f t‖ * (‖d m‖ * Real.exp (ν.im * t)))
     (fun m => (hf.mul (by fun_prop)).aestronglyMeasurable)
     (fun m => ae_of_all _ fun x _ => by rw [norm_mul, norm_mul, hnorm])
-    (ae_of_all _ fun t _ => (hs.mul_right _).mul_left _) ?_ (ae_of_all _ fun x _ => ?_)
-  · have hval : ∀ m : ℤ, ∫ x in (0 : ℝ)..π, f x * (c m * Complex.exp (I * (ν + 2 * m) *
-        -(x : ℂ))) = π * c m ^ 2 := by
+    (ae_of_all _ fun t _ => (hd.mul_right _).mul_left _) ?_ (ae_of_all _ fun x _ => ?_)
+  · have hval : ∀ m : ℤ, ∫ x in (0 : ℝ)..π, f x * (d m * Complex.exp (I * (ν + 2 * m) *
+        -(x : ℂ))) = π * (c m * d m) := by
       intro m
-      have : (fun x : ℝ => f x * (c m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ)))) =
-          fun x : ℝ => c m * (f x * Complex.exp (-(I * (ν + 2 * m) * x))) := by
+      have : (fun x : ℝ => f x * (d m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ)))) =
+          fun x : ℝ => d m * (f x * Complex.exp (-(I * (ν + 2 * m) * x))) := by
         funext x; rw [hneg]; ring
       rw [this, intervalIntegral.integral_const_mul, integral_tsum_exp_series_mul_exp hs]; ring
     simp only [hval] at hsum
-    exact hsum.unique (hsq.mul_left _)
-  · have : (fun t : ℝ => ∑' m : ℤ, ‖f t‖ * (‖c m‖ * Real.exp (ν.im * t))) =
-        fun t => ‖f t‖ * ((∑' m : ℤ, ‖c m‖) * Real.exp (ν.im * t)) := by
+    exact hsum.unique (hcd.mul_left _)
+  · have : (fun t : ℝ => ∑' m : ℤ, ‖f t‖ * (‖d m‖ * Real.exp (ν.im * t))) =
+        fun t => ‖f t‖ * ((∑' m : ℤ, ‖d m‖) * Real.exp (ν.im * t)) := by
       funext t; rw [tsum_mul_left, tsum_mul_right]
     rw [this]
     exact (hf.norm.mul (continuous_const.mul (by fun_prop))).intervalIntegrable _ _
-  · have hs' : Summable (fun m : ℤ => c m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))) := by
+  · have hs' : Summable (fun m : ℤ => d m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))) := by
       refine Summable.of_norm ?_
       simp only [norm_mul, hnorm]
-      exact hs.mul_right _
+      exact hd.mul_right _
     exact hs'.hasSum.mul_left _
+
+/-- `∫₀^π f(x) f(-x) dx = π ∑ c_m²` for `f(x) = ∑ c_m e^{i(ν+2m)x}` (absolutely convergent). -/
+theorem integral_tsum_exp_series_mul_neg {ν : ℂ} {c : ℤ → ℂ} (hs : Summable (fun m => ‖c m‖))
+    (hf : Continuous (fun x : ℝ => ∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * x)))
+    {s : ℂ} (hsq : HasSum (fun m => c m ^ 2) s) :
+    ∫ x in (0 : ℝ)..π, (∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * x)) *
+      (∑' m : ℤ, c m * Complex.exp (I * (ν + 2 * m) * -(x : ℂ))) = π * s :=
+  integral_tsum_exp_series_mul_neg_cross hs hs hf (by simpa only [pow_two] using hsq)
 
 end DLMF.Mathieu

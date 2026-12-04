@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Weierstrass.Relations.ThetaIdentities
+public import DLMF.Weierstrass.InverseIntegral
 public import DLMF.JacobiElliptic.Basic.Definitions
 import DLMF.JacobiElliptic.EisensteinSeries
 import DLMF.Weierstrass.EllipticFunctionsAndInvariants
@@ -809,20 +810,6 @@ variable (H : HalfPeriods)
 abbrev eRe (j : ℕ) : ℝ := (H.e j).re
 
 end HalfPeriods
-
-/-- DLMF 23.6.36 (general lattice): let `z ≠ e₁, e₂, e₃`, let `γ : [0, ∞) → ℂ` be a `C¹` path
-from `z` to `∞` avoiding `e₁, e₂, e₃`, and let `s` be a continuous determination along `γ` of
-`√(4u³ - g₂u - g₃)`. Then `w = ∫_γ du/s(u)` converges and `℘(w) = z`. The value of `w` depends
-on the path and the determination of the square root. -/
-@[dlmf 23.6.E36]
-theorem weierstrassP_inverse_integral (H : HalfPeriods) (γ : ℝ → ℂ) (s : ℝ → ℂ)
-    (hγ : ContDiff ℝ 1 γ) (hγ0 : ∀ t, 0 ≤ t → ∀ j ∈ ({1, 2, 3} : Finset ℕ), γ t ≠ H.e j)
-    (hγinf : Filter.Tendsto (fun t ↦ ‖γ t‖) Filter.atTop Filter.atTop)
-    (hs : ContinuousOn s (Set.Ici 0))
-    (hs2 : ∀ t, 0 ≤ t → s t ^ 2 = 4 * γ t ^ 3 - H.g₂ * γ t - H.g₃) :
-    ∃ w : ℂ, Filter.Tendsto (fun T ↦ ∫ t in (0 : ℝ)..T, deriv γ t / s t) Filter.atTop
-        (nhds w) ∧ H.weierstrassP w = γ 0 := by
-  sorry
 
 end DLMF.Weierstrass
 

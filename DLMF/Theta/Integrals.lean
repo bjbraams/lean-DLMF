@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Theta.LaplaceTransforms
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import DLMF.Theta.Basic.Definitions
 import Mathlib.Analysis.PSeriesComplex
@@ -648,43 +649,6 @@ theorem mellin_one_sub_jacobiThetaFourNullTau_one :
     filter_upwards [hre, self_mem_nhdsWithin] with s h1 h2
     exact (mellin_oneSubJacobiThetaFourNullI_eq h1 h2).symm
   exact tendsto_nhds_unique hF hR
-
-/-- DLMF 20.10.4: for `Re s > 0`, `ℓ > 0`, `|Re β| + |Im β| ≤ ℓ`,
-`∫₀^∞ e^{-st} θ₁(βπ/(2ℓ)|iπt/ℓ²) dt = -∫₀^∞ e^{-st} θ₂((ℓ+β)π/(2ℓ)|iπt/ℓ²) dt
-  = (ℓ/√s) sinh(β√s) sech(ℓ√s)`. -/
-@[dlmf 20.10.E4]
-theorem laplace_jacobiThetaOneTau {s β : ℂ} {ℓ : ℝ} (hs : 0 < s.re) (hℓ : 0 < ℓ)
-    (hβ : |β.re| + |β.im| ≤ ℓ) :
-    IntegrableOn (fun t : ℝ => cexp (-s * t) *
-        jacobiThetaOneTau (β * π / (2 * ℓ)) (I * π * t / ℓ ^ 2))
-        (Set.Ioi 0) ∧
-      IntegrableOn (fun t : ℝ => cexp (-s * t) *
-        jacobiThetaTwoTau ((ℓ + β) * π / (2 * ℓ)) (I * π * t / ℓ ^ 2)) (Set.Ioi 0) ∧
-      ∫ t in Set.Ioi (0 : ℝ), cexp (-s * t) *
-          jacobiThetaOneTau (β * π / (2 * ℓ)) (I * π * t / ℓ ^ 2) =
-        ℓ / s ^ (1 / 2 : ℂ) * sinh (β * s ^ (1 / 2 : ℂ)) / cosh (ℓ * s ^ (1 / 2 : ℂ)) ∧
-      -∫ t in Set.Ioi (0 : ℝ), cexp (-s * t) *
-          jacobiThetaTwoTau ((ℓ + β) * π / (2 * ℓ)) (I * π * t / ℓ ^ 2) =
-        ℓ / s ^ (1 / 2 : ℂ) * sinh (β * s ^ (1 / 2 : ℂ)) / cosh (ℓ * s ^ (1 / 2 : ℂ)) := by
-  sorry
-
-/-- DLMF 20.10.5: for `Re s > 0`, `ℓ > 0`, `|Re β| + |Im β| ≤ ℓ`,
-`∫₀^∞ e^{-st} θ₃((ℓ+β)π/(2ℓ)|iπt/ℓ²) dt = ∫₀^∞ e^{-st} θ₄(βπ/(2ℓ)|iπt/ℓ²) dt
-  = (ℓ/√s) cosh(β√s) csch(ℓ√s)`. -/
-@[dlmf 20.10.E5]
-theorem laplace_jacobiThetaThreeTau {s β : ℂ} {ℓ : ℝ} (hs : 0 < s.re) (hℓ : 0 < ℓ)
-    (hβ : |β.re| + |β.im| ≤ ℓ) :
-    IntegrableOn (fun t : ℝ => cexp (-s * t) *
-        jacobiThetaThreeTau ((ℓ + β) * π / (2 * ℓ)) (I * π * t / ℓ ^ 2)) (Set.Ioi 0) ∧
-      IntegrableOn (fun t : ℝ => cexp (-s * t) *
-        jacobiThetaFourTau (β * π / (2 * ℓ)) (I * π * t / ℓ ^ 2)) (Set.Ioi 0) ∧
-      ∫ t in Set.Ioi (0 : ℝ), cexp (-s * t) *
-          jacobiThetaThreeTau ((ℓ + β) * π / (2 * ℓ)) (I * π * t / ℓ ^ 2) =
-        ℓ / s ^ (1 / 2 : ℂ) * cosh (β * s ^ (1 / 2 : ℂ)) / sinh (ℓ * s ^ (1 / 2 : ℂ)) ∧
-      ∫ t in Set.Ioi (0 : ℝ), cexp (-s * t) *
-          jacobiThetaFourTau (β * π / (2 * ℓ)) (I * π * t / ℓ ^ 2) =
-        ℓ / s ^ (1 / 2 : ℂ) * cosh (β * s ^ (1 / 2 : ℂ)) / sinh (ℓ * s ^ (1 / 2 : ℂ)) := by
-  sorry
 
 end DLMF.Theta
 

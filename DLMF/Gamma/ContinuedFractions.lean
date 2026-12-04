@@ -143,6 +143,7 @@ theorem logGammaContFractCoeff_one : logGammaContFractCoeff 1 = 1 / 30 := by
   simp only [logGammaContFractCoeff, one_ne_zero, ite_false, odd_one, ite_true]
   norm_num [binetMoment_zero, binetMoment_one]
 
+set_option maxHeartbeats 1500000 in
 /-- The partial numerators `a₂, …, a₆` of DLMF 5.10.1 as printed there:
 `53/210, 195/371, 22999/22737, 29944523/19733142, 109535241009/48264275462`. -/
 @[dlmf 5.10.E1]
@@ -151,7 +152,30 @@ theorem logGammaContFractCoeff_printed :
       logGammaContFractCoeff 4 = 22999 / 22737 ∧
       logGammaContFractCoeff 5 = 29944523 / 19733142 ∧
       logGammaContFractCoeff 6 = 109535241009 / 48264275462 := by
-  sorry
+  have μ₂ : binetMoment 2 = 1 / 1260 := by decide +kernel
+  have μ₃ : binetMoment 3 = 1 / 1680 := by decide +kernel
+  have μ₄ : binetMoment 4 = 1 / 1188 := by decide +kernel
+  have μ₅ : binetMoment 5 = 691 / 360360 := by decide +kernel
+  have μ₆ : binetMoment 6 = 1 / 156 := by decide +kernel
+  have H₂₀ : binetHankelDet 2 0 = 53 / 907200 := by
+    norm_num [binetHankelDet, Matrix.det_fin_two, binetMoment_zero, binetMoment_one, μ₂]
+  have H₂₁ : binetHankelDet 2 1 = 13 / 12700800 := by
+    norm_num [binetHankelDet, Matrix.det_fin_two, binetMoment_one, μ₂, μ₃]
+  have H₃₀ : binetHankelDet 3 0 = 22999 / 1056198528000 := by
+    norm_num [binetHankelDet, Matrix.det_fin_three, binetMoment_zero, binetMoment_one, μ₂, μ₃, μ₄]
+  have H₃₁ : binetHankelDet 3 1 = 80713 / 139418205696000 := by
+    norm_num [binetHankelDet, Matrix.det_fin_three, binetMoment_one, μ₂, μ₃, μ₄, μ₅]
+  have H₄₀ : binetHankelDet 4 0 = 36511747003 / 1306259359719874560000 := by
+    unfold binetHankelDet
+    rw [Matrix.det_succ_row_zero]
+    norm_num [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix_apply,
+      Fin.val_succ,
+      show (1 : Fin 4).succAbove (2 : Fin 3) = 3 by decide,
+      show (2 : Fin 4).succAbove (2 : Fin 3) = 3 by decide,
+      show (3 : Fin 4).succAbove (2 : Fin 3) = 2 by decide,
+      binetMoment_zero, binetMoment_one, μ₂, μ₃, μ₄, μ₅, μ₆]
+  norm_num [logGammaContFractCoeff, Nat.odd_iff, binetMoment_zero, binetMoment_one, μ₂,
+    H₂₀, H₂₁, H₃₀, H₃₁, H₄₀]
 
 /-- Stieltjes's continued fraction DLMF 5.10.1 on the positive real axis: for `x > 0` the
 convergents of `a₀/(x + a₁/(x + ⋯))` tend to Binet's function `logGammaBinet x`. Weaker than

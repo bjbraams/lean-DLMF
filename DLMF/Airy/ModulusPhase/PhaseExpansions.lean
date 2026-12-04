@@ -8,7 +8,7 @@ module
 public import DLMF.Airy.ModulusPhase.Representations
 public import DLMF.Airy.ModulusPhase.ModulusPhaseCoefficients
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
-import DLMF.Airy.ModulusPhase.ReciprocalExpansions
+import DLMF.Airy.ModulusPhase.ReciprocalExpansionsCore
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMF.Airy.ModulusPhase.Nicholson
 import DLMF.Airy.ModulusTools

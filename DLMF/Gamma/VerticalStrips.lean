@@ -126,6 +126,65 @@ theorem exists_norm_Gamma_le_strip_of_one_le_abs_im {u v : ℝ} :
   refine ⟨C, hC, K, fun x hx y hy => hb x hx y fun n => ?_⟩
   exact hy.trans (by simpa using (abs_im_le_norm ((x : ℂ) + I * y + n)))
 
+private theorem shifted_poly_exp_le {B β : ℝ} (hB : 0 ≤ B) (hβ : |β| ≤ B)
+    (y v : ℝ) (K : ℕ) :
+    (1 + |β + y|) ^ K * Real.exp (v * |β + y|) ≤
+      ((1 + B) ^ K * Real.exp (|v| * B)) * ((1 + |y|) ^ K * Real.exp (v * |y|)) := by
+  have he : |(|β + y| - |y|)| ≤ B := by
+    have H := abs_abs_sub_abs_le (β + y) y
+    rw [add_sub_cancel_right] at H
+    exact H.trans hβ
+  have hθ : v * |β + y| ≤ |v| * B + v * |y| := by
+    have H := le_abs_self (v * (|β + y| - |y|))
+    rw [abs_mul] at H
+    nlinarith [H.trans (mul_le_mul_of_nonneg_left he (abs_nonneg v))]
+  have hpol : 1 + |β + y| ≤ (1 + B) * (1 + |y|) := by
+    nlinarith [abs_add_le β y, mul_nonneg hB (abs_nonneg y)]
+  calc
+    _ ≤ ((1 + B) * (1 + |y|)) ^ K *
+        Real.exp (|v| * B + v * |y|) := by
+      exact mul_le_mul (pow_le_pow_left₀ (by positivity) hpol K) (Real.exp_le_exp.mpr hθ)
+        (Real.exp_pos _).le (by positivity)
+    _ = _ := by rw [Real.exp_add, mul_pow]; ring
+
+/-- Bounded imaginary shifts preserve uniform Gamma decay on a bounded vertical strip. -/
+theorem exists_norm_Gamma_le_shifted_strip (u v B : ℝ) (hB : 0 ≤ B) :
+    ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc u v, ∀ β : ℝ, |β| ≤ B → ∀ y : ℝ, 1 + B ≤ |y| →
+      ‖Complex.Gamma ((x : ℂ) + I * (β + y : ℝ))‖ ≤
+        C * (1 + |y|) ^ K * Real.exp (-π * |y| / 2) := by
+  obtain ⟨C, hC, K, hΓ⟩ := exists_norm_Gamma_le_strip_of_one_le_abs_im (u := u) (v := v)
+  let A := (1 + B) ^ K * Real.exp (|-(π / 2)| * B)
+  refine ⟨C * A, by positivity, K, fun x hx β hβ y hy => ?_⟩
+  have H := abs_abs_sub_abs_le (β + y) y
+  rw [add_sub_cancel_right] at H
+  have h₁ : 1 ≤ |β + y| := by linarith [(abs_le.mp H).1]
+  have hg := hΓ x hx (β + y) h₁
+  rw [show -(π * |β + y|) / 2 = -(π / 2) * |β + y| by ring, mul_assoc C] at hg
+  refine hg.trans ((mul_le_mul_of_nonneg_left
+    (shifted_poly_exp_le hB hβ y (-(π / 2)) K) hC.le).trans_eq ?_)
+  dsimp only [A]
+  rw [show -(π / 2) * |y| = -π * |y| / 2 by ring]
+  ring
+
+/-- Bounded imaginary shifts preserve the reciprocal Gamma growth bound on a bounded strip. -/
+theorem exists_norm_recip_Gamma_le_shifted_strip (X B : ℝ) (hB : 0 ≤ B) :
+    ∃ C > 0, ∃ K : ℕ, ∀ x ∈ Icc (-X) X, ∀ β : ℝ, |β| ≤ B → ∀ y : ℝ,
+      ‖(Complex.Gamma ((x : ℂ) + I * (β + y : ℝ)))⁻¹‖ ≤
+        C * (1 + |y|) ^ K * Real.exp (π * |y| / 2) := by
+  obtain ⟨C, K, hΓ⟩ := exists_norm_recip_Gamma_le X
+  let A := (1 + B) ^ K * Real.exp (|π / 2| * B)
+  let M := |C| + 1
+  have hM : 0 < M := by dsimp only [M]; positivity
+  refine ⟨M * A, by positivity, K, fun x hx β hβ y => ?_⟩
+  have H := hΓ x hx (β + y)
+  rw [show π * |β + y| / 2 = (π / 2) * |β + y| by ring, mul_assoc C] at H
+  have hCM : C ≤ M := by dsimp only [M]; linarith [le_abs_self C]
+  refine H.trans ((mul_le_mul_of_nonneg_right hCM (by positivity)).trans ?_)
+  refine (mul_le_mul_of_nonneg_left (shifted_poly_exp_le hB hβ y (π / 2) K) hM.le).trans_eq ?_
+  dsimp only [A]
+  rw [show (π / 2) * |y| = π * |y| / 2 by ring]
+  ring
+
 /-- A vertical line through a real point other than a Gamma pole is uniformly separated
 from every Gamma pole, so the exponential Gamma bound holds at all heights. -/
 theorem exists_norm_Gamma_le_line {x : ℝ} (hx : ∀ n : ℕ, x ≠ -n) :

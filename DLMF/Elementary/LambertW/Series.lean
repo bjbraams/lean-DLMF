@@ -16,14 +16,16 @@ import DLMFMathlib.Analysis.Complex.LagrangeBurmann
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.RemovableSingularity
 public import DLMF.Elementary.LambertW.MaclaurinSeries
+public import DLMF.Elementary.LambertW.Puiseux
 
 /-!
 # Series, asymptotic expansions and integrals of Lambert W
 
-This file proves the series for `W²`, the expansions at the branch point `-1/e`, the
+This file presents the series for `W²`, the expansions at the branch point `-1/e`, the
 large-argument and small-argument asymptotic expansions, antiderivatives and integral
 representations of the Lambert W function (DLMF §4.13). The Maclaurin series and the series for
-other powers of `W` live in `DLMF.Elementary.LambertW.MaclaurinSeries`. The exact
+other powers of `W` live in `DLMF.Elementary.LambertW.MaclaurinSeries`. The Puiseux series live
+in `DLMF.Elementary.LambertW.Puiseux`. The exact
 Stirling-coefficient identity uses the real Gamma saddle inverse and Mathlib's iterated-derivative
 restriction API, through `Complex.iteratedDeriv_re_comp_ofReal_of_differentiableOn`.
 
@@ -263,76 +265,6 @@ theorem lambertC_real_branches {t : ℝ} (ht : |t| < 2 * Real.sqrt Real.pi) :
        else lambertW (-1) (-Real.exp (-1 - t ^ 2 / 2))) := by
   have h := hasSum_lambertC_inverse (t := (t : ℂ)) (by simpa using ht)
   rwa [lambertC_inverse_ofReal ht] at h
-
-/-- Unfolding the defining recurrence of `lambertD` at `m + 2`. -/
-private lemma lambertD_add_two (m : ℕ) : lambertD (m + 2) =
-    (-2 * lambertD (m + 1) + (m + 1 : ℝ) / 2 *
-      (∑ k ∈ range m, lambertD (k + 1) * lambertD (m - k)) -
-      (m + 3 : ℝ) / 2 *
-      (∑ k ∈ range m, lambertD (k + 2) * lambertD (m + 1 - k))) /
-      ((m + 3 : ℝ) * Real.sqrt 2) := by
-  have ha : ¬ (m + 2 = 0) := by omega
-  have hb : ¬ (m + 2 = 1) := by omega
-  rw [lambertD]
-  simp only [ha, hb, ↓reduceDIte]
-  rw [    Fin.sum_univ_eq_sum_range (fun k => lambertD (k + 1) * lambertD (m + 2 - 2 - k))
-      (m + 2 - 2),
-    Fin.sum_univ_eq_sum_range (fun k => lambertD (k + 2) * lambertD (m + 2 - 1 - k)) (m + 2 - 2)]
-  simp only [Nat.add_sub_cancel, show m + 2 - 1 = m + 1 by omega]
-  push_cast; ring_nf
-
-/-- Exact initial Puiseux coefficients. -/
-@[dlmf 4.13.E9_2]
-theorem lambertD_initial  :
-    lambertD 0 = -1 ∧ lambertD 1 = Real.sqrt 2 ∧ lambertD 2 = -2 / 3 ∧
-    lambertD 3 = 11 / 36 * Real.sqrt 2 ∧ lambertD 4 = -43 / 135 := by
-  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hs0 : Real.sqrt 2 ≠ 0 := by positivity
-  have h0 : lambertD 0 = -1 := by rw [lambertD]; simp
-  have h1 : lambertD 1 = Real.sqrt 2 := by rw [lambertD]; simp
-  have h2 : lambertD 2 = -2/3 := by
-    rw [lambertD_add_two]; simp [h1]; field_simp
-  have h3 : lambertD 3 = 11 / 36 * Real.sqrt 2 := by
-    rw [lambertD_add_two]; simp [h1, h2]; field_simp; linear_combination (-396 : ℝ) * hs
-  have h4 : lambertD 4 = -43/135 := by
-    rw [lambertD_add_two]; simp [h1, h2, h3, Finset.sum_range_succ]; field_simp
-    linear_combination (0:ℝ) * hs
-  exact ⟨h0, h1, h2, h3, h4⟩
-
-/-- The full Puiseux-coefficient recurrence. -/
-@[dlmf 4.13.E9_2]
-theorem lambertD_recurrence {n : ℕ} (hn : 1 ≤ n) :
-    (n + 2 : ℝ) * lambertD 1 * lambertD (n + 1) = -2 * lambertD n +
-      (n : ℝ) / 2 * (∑ k ∈ Finset.Icc 1 (n - 1), lambertD k * lambertD (n - k)) -
-      (n + 2 : ℝ) / 2 * (∑ k ∈ Finset.Icc 1 (n - 1), lambertD (k + 1) * lambertD (n - k + 1)) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have h1 : lambertD 1 = Real.sqrt 2 := by rw [lambertD]; simp
-  have hs0 : Real.sqrt 2 ≠ 0 := by positivity
-  rw [h1, lambertD_add_two]
-  have e1 : ∑ k ∈ Finset.Icc 1 (m + 1 - 1), lambertD k * lambertD (m + 1 - k) =
-      ∑ k ∈ range m, lambertD (k + 1) * lambertD (m - k) := by
-    rw [show Finset.Icc 1 (m + 1 - 1) = Finset.Ico 1 (1 + m) by ext x; simp; omega,
-      Finset.sum_Ico_eq_sum_range]
-    simp only [Nat.add_sub_cancel_left]
-    refine Finset.sum_congr rfl fun x hx => ?_
-    rw [add_comm 1 x]; congr 2; omega
-  have e2 : ∑ k ∈ Finset.Icc 1 (m + 1 - 1), lambertD (k + 1) * lambertD (m + 1 - k + 1) =
-      ∑ k ∈ range m, lambertD (k + 2) * lambertD (m + 1 - k) := by
-    rw [show Finset.Icc 1 (m + 1 - 1) = Finset.Ico 1 (1 + m) by ext x; simp; omega,
-      Finset.sum_Ico_eq_sum_range]
-    simp only [Nat.add_sub_cancel_left]
-    refine Finset.sum_congr rfl fun x hx => ?_
-    simp at hx
-    congr 2 <;> omega
-  rw [e1, e2]; push_cast; field_simp; ring
-
-/-- Principal Puiseux series with the exact disk and branch exclusion. -/
-@[dlmf 4.13.E9_1]
-theorem lambertW_puiseux_hasSum {z : ℂ} (hz : ‖(Real.exp 1 : ℂ) * z + 1‖ < 1)
-    (harg : |(z + (Real.exp (-1) : ℂ)).arg| < Real.pi) :
-    HasSum (fun n : ℕ => (lambertD n : ℂ) * ((Real.exp 1 : ℂ) * z + 1) ^ ((n : ℂ) / 2))
-      (lambertW 0 z) := by
-  sorry
 
 /-- All orders of the large-argument expansion, with a next-term logarithmic remainder. -/
 @[dlmf 4.13.E10]
@@ -718,25 +650,6 @@ theorem lambertW_integral_log_integrable {z : ℂ} (hz : z ∈ lambertPrincipalD
     (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioo hM)
   apply Measurable.aestronglyMeasurable
   fun_prop
-
-/-- Puiseux expansion of the decreasing real branch continued into the upper half-plane.
-Together with its nonzero first coefficient this records its square-root branch point. -/
-@[dlmf 4.13.E9_1]
-theorem lambertW_minus_one_puiseux_hasSum {z : ℂ}
-    (hz : ‖(Real.exp 1 : ℂ) * z + 1‖ < 1)
-    (harg : |(z + (Real.exp (-1) : ℂ)).arg| < Real.pi) (him : 0 ≤ z.im) :
-    HasSum (fun n : ℕ => (-1 : ℂ) ^ n * lambertD n *
-      ((Real.exp 1 : ℂ) * z + 1) ^ ((n : ℂ) / 2)) (lambertW (-1) z) := by
-  sorry
-
-/-- Lower-side counterpart of the real-branch Puiseux expansion. -/
-@[dlmf 4.13.E9_1]
-theorem lambertW_one_lower_puiseux_hasSum {z : ℂ}
-    (hz : ‖(Real.exp 1 : ℂ) * z + 1‖ < 1)
-    (harg : |(z + (Real.exp (-1) : ℂ)).arg| < Real.pi) (him : z.im ≤ 0) :
-    HasSum (fun n : ℕ => (-1 : ℂ) ^ n * lambertD n *
-      ((Real.exp 1 : ℂ) * z + 1) ^ ((n : ℂ) / 2)) (lambertWLower 1 z) := by
-  sorry
 
 /-- The singular growth of a nonprincipal branch at zero is logarithmic. -/
 theorem lambertW_other_logarithmic_growth (k : ℤ) (hk : k ≠ 0) :

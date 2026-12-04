@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Noninteger.Basic
-import DLMF.Mathieu.Noninteger.Eigenfunctions
+import DLMF.Mathieu.Noninteger.EigenfunctionData
 import DLMF.Mathieu.Noninteger.RealContinuation
 import DLMF.Mathieu.Noninteger.ExpSeries
 import DLMF.Mathieu.Properties.Eigenfunctions

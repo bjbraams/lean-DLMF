@@ -9,6 +9,7 @@ public import DLMF.ErrorFunctions.Integrals.GammaTail
 
 public import DLMF.ErrorFunctions.Integrals.GaussianAndCauchy
 public import DLMF.ErrorFunctions.Integrals.GaussianTools
+public import DLMF.ErrorFunctions.Integrals.ShiftedGaussianPole
 public import DLMF.ErrorFunctions.Integrals.FresnelTransforms
 public import DLMF.ErrorFunctions.Integrals.FresnelMellinBarnes
 public import DLMF.ErrorFunctions.Integrals.ReciprocalLaplace

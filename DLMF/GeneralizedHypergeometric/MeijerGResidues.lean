@@ -1,0 +1,583 @@
+/-
+Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import DLMF.GeneralizedHypergeometric.MeijerGContourAgreement
+import DLMF.Gamma.RecipGammaDeriv
+import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.GeneralizedHypergeometric.MeijerG
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import TauCeti.Analysis.Contour.Cycle.Circle
+
+/-!
+# Simple bottom residues of the Meijer G function
+
+DLMF 16.17.2 closes the contour to the right and sums the poles from the
+numerator bottom parameters. The lower hypergeometric coefficients are
+regularized so that zeros of the reciprocal Gamma factors are retained.
+-/
+
+public noncomputable section
+
+open Complex Filter Set TauCeti.Contour
+open scoped Real Topology Nat ENNReal
+
+namespace DLMF.Hypergeometric
+
+/-- Integer parity exponent; natural subtraction would change the Meijer normalization. -/
+@[expose]
+def meijerParity (P : MeijerGParameters) : ℂ := (-1:ℂ)^((P.p:ℤ)-P.m-P.n)
+
+/-- The simple numerator bottom poles needed for the individual residue expansion. -/
+@[expose]
+def MeijerGParameters.SimpleBottom (P : MeijerGParameters) : Prop :=
+  ∀ j<P.m,∀ k<P.m,j≠k→∀ r : ℤ,P.b[j]!-P.b[k]!≠r
+
+/-- Hypergeometric upper parameters in the residue at the kth numerator bottom pole. -/
+@[expose]
+def meijerResidueUpper (P : MeijerGParameters) (k : ℕ) : Multiset ℂ :=
+  ((P.a.map fun a => 1+P.b[k]!-a) : Multiset ℂ)
+
+/-- Lower parameters omit exactly the kth entry, preserving repeated other entries. -/
+@[expose]
+def meijerResidueLower (P : MeijerGParameters) (k : ℕ) : Multiset ℂ :=
+  (((P.b.eraseIdx k).map fun b => 1+P.b[k]!-b) : Multiset ℂ)
+
+/-- The source A_{p,q,k}^{m,n}, with indices starting at zero. It is used only for k<m≤q. -/
+@[expose,
+  dlmf 16.17.E3]
+def meijerResidueCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ :=
+  (((P.b.take P.m).eraseIdx k).map fun b => Gamma (b-P.b[k]!)).prod*
+  ((P.a.take P.n).map fun a => Gamma (1+P.b[k]!-a)).prod*Complex.exp (P.b[k]!*w)*
+  ((P.b.drop P.m).map fun b => (Gamma (1+P.b[k]!-b))⁻¹).prod*
+  ((P.a.drop P.n).map fun a => (Gamma (a-P.b[k]!))⁻¹).prod
+
+/-- The residue coefficient after regularization of the pF(q-1) factor. Denominator Gamma
+zeros are cancelled analytically before evaluation, including exceptional lower parameters. -/
+@[expose]
+def meijerResidueRegularCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ :=
+  (((P.b.take P.m).eraseIdx k).map fun b => Gamma (b-P.b[k]!)).prod*
+  ((P.a.take P.n).map fun a => Gamma (1+P.b[k]!-a)).prod*Complex.exp (P.b[k]!*w)*
+  (((P.b.take P.m).eraseIdx k).map fun b => Gamma (1+P.b[k]!-b)).prod*
+  ((P.a.drop P.n).map fun a => (Gamma (a-P.b[k]!))⁻¹).prod
+
+/-- Actual hypergeometric-series region for the residue expansion; continuations follow below. -/
+@[expose]
+def MeijerResidueRegion (P : MeijerGParameters) (w : ℂ) : Prop :=
+  P.p<P.q ∨ (P.p=P.q ∧ 1≤P.p ∧ w.re<0)
+
+/-- The finite sum of regularized residue contributions. -/
+@[expose]
+def meijerResidueExpansionLog (P : MeijerGParameters) (w : ℂ) : ℂ :=
+  ∑ k∈Finset.range P.m,meijerResidueRegularCoeff P k w*
+    regularizedGeneralizedHypergeometric (meijerResidueUpper P k) (meijerResidueLower P k)
+        (meijerParity P*Complex.exp w)
+
+private theorem bottom_take_length {P : MeijerGParameters} (hP : P.Valid) :
+    (P.b.take P.m).length = P.m := by
+  rw [List.length_take, min_eq_left (show P.m ≤ P.b.length from hP.1)]
+
+private theorem getElem_take_bottom_eq (P : MeijerGParameters) {j : ℕ}
+    (hj : j < (P.b.take P.m).length) : (P.b.take P.m)[j] = P.b[j]! := by
+  rw [List.getElem_take, getElem!_pos]
+
+private theorem rightPole_injective {P : MeijerGParameters} (hs : P.SimpleBottom) :
+    Function.Injective (fun i : Fin P.m × ℕ => P.b[i.1.val]! + i.2) := by
+  rintro ⟨i, k⟩ ⟨j, l⟩ h
+  change P.b[i.val]! + (k : ℂ) = P.b[j.val]! + (l : ℂ) at h
+  by_cases hij : i = j
+  · subst j
+    exact Prod.ext rfl (Nat.cast_inj.mp (add_left_cancel h))
+  · exact (hs i.val i.isLt j.val j.isLt (fun h' => hij (Fin.ext h')) ((l : ℤ) - k)
+      (by push_cast; linear_combination h)).elim
+
+private theorem bottom_take_nodup {P : MeijerGParameters} (hP : P.Valid) (hs : P.SimpleBottom) :
+    (P.b.take P.m).Nodup := by
+  refine List.nodup_iff_eq_of_getElem_eq.mpr fun i j hi hj he => ?_
+  rw [getElem_take_bottom_eq P hi, getElem_take_bottom_eq P hj] at he
+  rw [bottom_take_length hP] at hi hj
+  by_contra hn
+  exact hs i hi j hj hn 0 (by rw [he, sub_self, Int.cast_zero])
+
+private theorem bottom_eraseIdx_noninteger {P : MeijerGParameters} (hP : P.Valid)
+    (hs : P.SimpleBottom) (j : Fin P.m) {b : ℂ}
+    (hb : b ∈ (P.b.take P.m).eraseIdx j.val) (k : ℤ) : b - P.b[j.val]! ≠ k := by
+  have hj : j.val < (P.b.take P.m).length := by simpa only [bottom_take_length hP] using j.isLt
+  have hperm := List.getElem_cons_eraseIdx_perm hj
+  have hnodup := hperm.nodup_iff.mpr (bottom_take_nodup hP hs)
+  have hne : b ≠ P.b[j.val]! := by
+    rw [← getElem_take_bottom_eq P hj]
+    exact fun h => (List.nodup_cons.mp hnodup).1 (h ▸ hb)
+  obtain ⟨i, rfl⟩ := (P.mem_take_bottom_iff hP).mp
+    ((List.eraseIdx_sublist _ _).subset hb)
+  exact hs i.val i.isLt j.val j.isLt (fun h => hne (by rw [h])) k
+
+private def eraseNumeratorBottom (P : MeijerGParameters) (j : Fin P.m) : MeijerGParameters :=
+  {P with b := P.b.eraseIdx j.val, m := P.m - 1}
+
+private theorem eraseIdx_bottom_eq {P : MeijerGParameters} (hP : P.Valid) (j : Fin P.m) :
+    P.b.eraseIdx j.val = (P.b.take P.m).eraseIdx j.val ++ P.b.drop P.m := by
+  nth_rewrite 1 [← List.take_append_drop P.m P.b]
+  have hj : j.val < (P.b.take P.m).length := by simpa only [bottom_take_length hP] using j.isLt
+  exact List.eraseIdx_append_of_lt_length hj _
+
+private theorem eraseNumeratorBottom_blocks {P : MeijerGParameters} (hP : P.Valid) (j : Fin P.m) :
+    let Q := eraseNumeratorBottom P j
+    Q.b.take Q.m = (P.b.take P.m).eraseIdx j.val ∧ Q.b.drop Q.m = P.b.drop P.m := by
+  have hj : j.val < (P.b.take P.m).length := by simpa only [bottom_take_length hP] using j.isLt
+  have hlen : ((P.b.take P.m).eraseIdx j.val).length = P.m - 1 := by
+    rw [List.length_eraseIdx_of_lt hj, bottom_take_length hP]
+  dsimp only [eraseNumeratorBottom]
+  rw [eraseIdx_bottom_eq hP j, ← hlen, List.take_append_length, List.drop_append_length]
+  exact ⟨rfl, rfl⟩
+
+private theorem mem_poleDomain_eraseNumeratorBottom {P : MeijerGParameters}
+    (hP : P.Valid) (hs : P.SimpleBottom) (j : Fin P.m) (n : ℕ) :
+    P.b[j.val]! + (n : ℂ) ∈ (eraseNumeratorBottom P j).poleDomain := by
+  refine ⟨?_, ?_⟩
+  · rw [(eraseNumeratorBottom_blocks hP j).1]
+    intro b hb k h
+    exact bottom_eraseIdx_noninteger hP hs j hb ((n : ℤ) - k) (by push_cast; linear_combination -h)
+  · intro a ha k h
+    have hb := (P.mem_take_bottom_iff hP).mpr ⟨j, rfl⟩
+    exact hP.2.2 a ha _ hb (n + k) (by push_cast; linear_combination -h)
+
+private theorem meijerGKernelLog_eq_eraseNumeratorBottom {P : MeijerGParameters}
+    (hP : P.Valid) (j : Fin P.m) (w z : ℂ) :
+    meijerGKernelLog P w z = Gamma (P.b[j.val]! - z) *
+      meijerGKernelLog (eraseNumeratorBottom P j) w z := by
+  have hj : j.val < (P.b.take P.m).length := by simpa only [bottom_take_length hP] using j.isLt
+  have hprod := ((List.getElem_cons_eraseIdx_perm hj).map (fun b => Gamma (b - z))).prod_eq
+  rw [List.map_cons, List.prod_cons, getElem_take_bottom_eq P hj] at hprod
+  have hblocks := eraseNumeratorBottom_blocks hP j
+  rw [meijerGKernelLog, meijerGKernelLog, hblocks.1, hblocks.2, ← hprod]
+  dsimp only [eraseNumeratorBottom]
+  ring
+
+private def bottomPoleContribution (P : MeijerGParameters) (w : ℂ) (i : Fin P.m × ℕ) : ℂ :=
+  (-1 : ℂ) ^ i.2 / i.2.factorial *
+    meijerGKernelLog (eraseNumeratorBottom P i.1) w (P.b[i.1.val]! + i.2)
+
+private theorem exists_bottom_regular_factor (b : ℂ) (n : ℕ) :
+    ∃ G : ℂ → ℂ, AnalyticAt ℂ G (b + n) ∧
+      G (b + n) = -(((-1 : ℂ) ^ n) / n.factorial) ∧
+      ∀ z ≠ b + (n : ℂ), Gamma (b - z) = (z - (b + n))⁻¹ * G z := by
+  obtain ⟨G, hG, h₀, hg⟩ := DLMF.Gamma.exists_Gamma_neg_regular_factor_nat n
+  have he : b + (n : ℂ) - b = n := by ring
+  refine ⟨fun z => G (z - b), ?_, by simpa only [he] using h₀, fun z hz => ?_⟩
+  · have H : AnalyticAt ℂ (fun z : ℂ => z - b) (b + (n : ℂ)) :=
+      analyticAt_id.sub analyticAt_const
+    have hG' : AnalyticAt ℂ G ((fun z : ℂ => z - b) (b + (n : ℂ))) := by
+      simpa only [he] using hG
+    exact hG'.comp (f := fun z : ℂ => z - b) H
+  · have hne : z - b ≠ (n : ℂ) := fun h => hz (by linear_combination h)
+    simpa only [neg_sub, sub_sub] using hg (z - b) hne
+
+private theorem mem_poleDomain_of_mem_closedBall_bottom {P : MeijerGParameters} {j : Fin P.m}
+    (hP : P.Valid) (n : ℕ) {r : ℝ} (hr : r < 1)
+    (hball : Metric.closedBall (P.b[j.val]! + (n : ℂ)) r ⊆
+      (eraseNumeratorBottom P j).poleDomain) {z : ℂ}
+    (hz : z ∈ Metric.closedBall (P.b[j.val]! + (n : ℂ)) r) (hne : z ≠ P.b[j.val]! + (n : ℂ)) :
+    z ∈ P.poleDomain := by
+  have h := hball hz
+  refine ⟨?_, h.2⟩
+  intro b hb k e
+  have hj : j.val < (P.b.take P.m).length := by simpa only [bottom_take_length hP] using j.isLt
+  have hperm := List.getElem_cons_eraseIdx_perm hj
+  rw [← hperm.mem_iff, List.mem_cons, getElem_take_bottom_eq P hj] at hb
+  rcases hb with rfl | hb
+  · have hk : k ≠ n := fun he => hne (by rwa [← he])
+    have hd := DLMF.Gamma.one_le_dist_natCast_of_ne hk
+    have hd' := Metric.mem_closedBall.mp hz
+    rw [e, dist_add_left] at hd'
+    exact (not_le_of_gt hr) (hd.trans hd')
+  · rw [← (eraseNumeratorBottom_blocks hP j).1] at hb
+    exact h.1 b hb k e
+
+private theorem exists_bottomResidueCircle {P : MeijerGParameters} (hP : P.Valid)
+    (hs : P.SimpleBottom) (w : ℂ) (i : Fin P.m × ℕ) :
+    ∃ K : Cycle, K.IsIn P.poleDomain ∧
+      (∀ q ∉ P.poleDomain, Cycle.windingNumber q K =
+        if q = P.b[i.1.val]! + i.2 then 1 else 0) ∧
+      Cycle.integral (meijerGKernelLog P w) K =
+        -(2 * (π : ℂ) * I) * bottomPoleContribution P w i := by
+  classical
+  obtain ⟨j, n⟩ := i
+  let p := P.b[j.val]! + (n : ℂ)
+  let Q := eraseNumeratorBottom P j
+  obtain ⟨G, hG, hp, hGoff⟩ := exists_bottom_regular_factor P.b[j.val]! n
+  have hNear : ∀ᶠ z in 𝓝 p, z ∈ Q.poleDomain ∧ AnalyticAt ℂ G z := by
+    filter_upwards [Q.isOpen_poleDomain.mem_nhds (mem_poleDomain_eraseNumeratorBottom hP hs j n),
+      hG.eventually_analyticAt] with z hz hA
+    exact ⟨hz, hA⟩
+  obtain ⟨ε, hε, hB⟩ := Metric.mem_nhds_iff.mp hNear
+  let r := min (ε / 2) (1 / 2)
+  have hr : 0 < r := lt_min (half_pos hε) (by norm_num)
+  have hrε : r < ε := (min_le_left _ _).trans_lt (by linarith)
+  have hr1 : r < 1 := (min_le_right _ _).trans_lt (by norm_num)
+  have hBall {z : ℂ} (hz : z ∈ Metric.closedBall p r) : z ∈ Q.poleDomain ∧ AnalyticAt ℂ G z :=
+    hB (Metric.mem_ball.mpr ((Metric.mem_closedBall.mp hz).trans_lt hrε))
+  have hD {z : ℂ} (hz : z ∈ Metric.closedBall p r) (hne : z ≠ p) : z ∈ P.poleDomain :=
+    mem_poleDomain_of_mem_closedBall_bottom hP n hr1 (fun _ hz => (hBall hz).1) hz hne
+  have hne {z : ℂ} (hz : z ∈ Metric.sphere p r) : z ≠ p := fun h =>
+    hr.ne' (by simpa only [h, dist_self] using (Metric.mem_sphere.mp hz).symm)
+  refine ⟨circleCycle p r, ?_, ?_, ?_⟩
+  · rw [Cycle.isIn_iff, Cycle.trace_circleCycle, abs_of_pos hr]
+    exact fun z hz => hD (Metric.sphere_subset_closedBall hz) (hne hz)
+  · intro z hz
+    by_cases h : z = p
+    · rw [ite_eq_left h, h]
+      exact Cycle.windingNumber_circleCycle_eq_one_of_dist_lt (by rwa [dist_self])
+    · rw [ite_eq_right h]
+      exact Cycle.windingNumber_circleCycle_eq_zero_of_lt_dist hr.le
+        (lt_of_not_ge fun H => hz (hD (Metric.mem_closedBall.mpr H) h))
+  · have hd : DifferentiableOn ℂ (fun z => G z * meijerGKernelLog Q w z) (Metric.closedBall p r) :=
+      fun z hz => ((hBall hz).2.differentiableAt.differentiableWithinAt).mul
+        ((differentiableOn_meijerGKernelLog Q w z (hBall hz).1).mono fun _ hz' => (hBall hz').1)
+    have he : EqOn (meijerGKernelLog P w)
+        (fun z => (1 / (z - p) ^ (0 + 1 : ℕ)) • (G z * meijerGKernelLog Q w z))
+        (Metric.sphere p r) := by
+      intro z hz
+      rw [meijerGKernelLog_eq_eraseNumeratorBottom hP j, hGoff z (hne hz)]
+      simp only [zero_add, pow_one, smul_eq_mul, one_div, mul_assoc, p, Q]
+    rw [Cycle.integral_circleCycle, circleIntegral.integral_congr hr.le he,
+      hd.circleIntegral_one_div_sub_center_pow_smul hr 0, iteratedDeriv_zero,
+      Nat.factorial_zero, Nat.cast_one, div_one, smul_eq_mul]
+    change (2 * (π : ℂ) * I) * (G (P.b[j.val]! + n) * meijerGKernelLog Q w p) = _
+    rw [hp, bottomPoleContribution]
+    ring
+
+private theorem sin_pi_mul_sub_nat (z : ℂ) (k : ℕ) :
+    sin ((π : ℂ) * (z - k)) = (-1 : ℂ) ^ k * sin ((π : ℂ) * z) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.cast_succ, show (π : ℂ) * (z - (k + 1)) = π * (z - k) - π by ring,
+      sin_sub_pi, ih, pow_succ]
+    ring
+
+private theorem Gamma_sub_nat_of_noninteger {z : ℂ} (hz : ∀ r : ℤ, z ≠ r) (k : ℕ) :
+    Gamma (z - k) = (-1 : ℂ) ^ k * Gamma z * Gamma (1 - z) * (Gamma (1 - z + k))⁻¹ := by
+  have hΓ : Gamma (1 - z + k) ≠ 0 := Gamma_ne_zero fun n h =>
+    hz ((n : ℤ) + k + 1) (by push_cast; linear_combination -h)
+  rw [← div_eq_mul_inv]
+  apply (eq_div_iff hΓ).mpr
+  rw [show 1 - z + (k : ℂ) = 1 - (z - k) by ring, Gamma_mul_Gamma_one_sub,
+    sin_pi_mul_sub_nat, mul_assoc, Gamma_mul_Gamma_one_sub]
+  simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow, inv_neg_one]
+  ring
+
+private theorem inv_Gamma_sub_nat (z : ℂ) (k : ℕ) :
+    (Gamma (z - k))⁻¹ = (-1 : ℂ) ^ k * pochhammer (1 - z) k * (Gamma z)⁻¹ := by
+  induction k with
+  | zero => simp [pochhammer_zero]
+  | succ k ih =>
+    have he := one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (z - (k + 1 : ℕ))
+    rw [show z - ((k + 1 : ℕ) : ℂ) + 1 = z - k by push_cast; ring, ih] at he
+    rw [he, pow_succ, pochhammer_succ]
+    push_cast
+    ring
+
+private theorem Gamma_add_nat_eq_mul_pochhammer {z : ℂ} (hz : ∀ k : ℕ, z ≠ -(k : ℂ))
+    (k : ℕ) : Gamma (z + k) = Gamma z * pochhammer z k := by
+  exact ((div_eq_iff (Gamma_ne_zero hz)).mp (Gamma_add_nat_div_Gamma_eq (n := k) z hz)).trans
+    (mul_comm _ _)
+
+private theorem prod_bottom_numerator_Gamma {P : MeijerGParameters} (hP : P.Valid)
+    (hs : P.SimpleBottom) (j : Fin P.m) (k : ℕ) :
+    let L := (P.b.take P.m).eraseIdx j.val
+    let b₀ := P.b[j.val]!
+    (L.map fun b => Gamma (b - (b₀ + k))).prod =
+      ((-1 : ℂ) ^ k) ^ (P.m - 1) * (L.map fun b => Gamma (b - b₀)).prod *
+        (L.map fun b => Gamma (1 + b₀ - b)).prod *
+          (L.map fun b => (Gamma (1 + b₀ - b + k))⁻¹).prod := by
+  have hj : j.val < (P.b.take P.m).length := by simpa only [bottom_take_length hP] using j.isLt
+  dsimp only
+  rw [List.map_congr_left (g := fun b =>
+    (-1 : ℂ) ^ k * Gamma (b - P.b[j.val]!) * Gamma (1 + P.b[j.val]! - b) *
+      (Gamma (1 + P.b[j.val]! - b + k))⁻¹) (fun b hb => ?_)]
+  · simp only [List.prod_map_mul, List.map_const', List.prod_replicate,
+      List.length_eraseIdx_of_lt hj, bottom_take_length hP]
+  · rw [← sub_sub, Gamma_sub_nat_of_noninteger (bottom_eraseIdx_noninteger hP hs j hb),
+      show 1 - (b - P.b[j.val]!) = 1 + P.b[j.val]! - b by ring]
+
+private theorem prod_upper_numerator_Gamma {P : MeijerGParameters} (hP : P.Valid)
+    (j : Fin P.m) (k : ℕ) :
+    let L := P.a.take P.n
+    let b₀ := P.b[j.val]!
+    (L.map fun a => Gamma (1 - a + (b₀ + k))).prod =
+      (L.map fun a => Gamma (1 + b₀ - a)).prod *
+        (L.map fun a => pochhammer (1 + b₀ - a) k).prod := by
+  dsimp only
+  rw [← List.prod_map_mul]
+  apply congrArg List.prod
+  refine List.map_congr_left fun a ha => ?_
+  rw [show 1 - a + (P.b[j.val]! + k) = 1 + P.b[j.val]! - a + (k : ℂ) by ring]
+  refine Gamma_add_nat_eq_mul_pochhammer (fun n he => ?_) k
+  exact hP.2.2 a ha _ ((P.mem_take_bottom_iff hP).mpr ⟨j, rfl⟩) n (by linear_combination -he)
+
+private theorem prod_upper_denominator_inv_Gamma (P : MeijerGParameters)
+    (b₀ : ℂ) (k : ℕ) :
+    let L := P.a.drop P.n
+    (L.map fun a => (Gamma (a - (b₀ + k)))⁻¹).prod =
+      ((-1 : ℂ) ^ k) ^ (P.p - P.n) * (L.map fun a => (Gamma (a - b₀))⁻¹).prod *
+        (L.map fun a => pochhammer (1 + b₀ - a) k).prod := by
+  dsimp only
+  rw [List.map_congr_left (g := fun a => (-1 : ℂ) ^ k * (Gamma (a - b₀))⁻¹ *
+    pochhammer (1 + b₀ - a) k) (fun a _ => ?_)]
+  · simp only [List.prod_map_mul, List.map_const', List.prod_replicate, List.length_drop,
+      MeijerGParameters.p]
+  · rw [← sub_sub, inv_Gamma_sub_nat, show 1 - (a - b₀) = 1 + b₀ - a by ring]
+    ring
+
+private theorem meijerParity_pow_eq {P : MeijerGParameters} (hP : P.Valid) (j : Fin P.m) (k : ℕ) :
+    meijerParity P ^ k = ((-1 : ℂ) ^ k) ^ (P.m - 1) *
+      ((-1 : ℂ) ^ k) ^ (P.p - P.n) * (-1 : ℂ) ^ k := by
+  have h₁ := hP.2.1
+  have h₂ := j.isLt
+  have he : ((P.m - 1 + (P.p - P.n) + 1 : ℕ) : ℤ) = ((P.p : ℤ) - P.m - P.n) + 2 * P.m := by
+    omega
+  calc
+    _ = ((-1 : ℂ) ^ ((P.m - 1 + (P.p - P.n) + 1 : ℕ) : ℤ)) ^ k := by
+      rw [he, zpow_add₀ (by norm_num), zpow_mul, show (-1 : ℂ) ^ (2 : ℤ) = 1 by norm_num,
+        one_zpow, mul_one, meijerParity]
+    _ = ((-1 : ℂ) ^ k) ^ (P.m - 1 + (P.p - P.n) + 1) := by
+      rw [zpow_natCast, ← pow_mul, Nat.mul_comm, pow_mul]
+    _ = _ := by rw [pow_add, pow_add, pow_one]
+
+private theorem bottomPoleContribution_eq {P : MeijerGParameters} (hP : P.Valid)
+    (hs : P.SimpleBottom) (w : ℂ) (j : Fin P.m) (k : ℕ) :
+    bottomPoleContribution P w (j, k) = meijerResidueRegularCoeff P j.val w *
+      (regularizedHGFunCoeff (meijerResidueUpper P j.val) (meijerResidueLower P j.val) k *
+        (meijerParity P * exp w) ^ k) := by
+  have hblocks := eraseNumeratorBottom_blocks hP j
+  simp only [bottomPoleContribution, meijerGKernelLog, hblocks.1, hblocks.2]
+  dsimp only [eraseNumeratorBottom]
+  rw [prod_bottom_numerator_Gamma hP hs j k, prod_upper_numerator_Gamma hP j k,
+    prod_upper_denominator_inv_Gamma P P.b[j.val]! k]
+  have he : exp ((P.b[j.val]! + k) * w) = exp (P.b[j.val]! * w) * exp w ^ k := by
+    rw [add_mul, exp_add, exp_nat_mul]
+  have hupper : P.a.map (fun a => pochhammer (1 + P.b[j.val]! - a) k) =
+      (P.a.take P.n).map (fun a => pochhammer (1 + P.b[j.val]! - a) k) ++
+        (P.a.drop P.n).map (fun a => pochhammer (1 + P.b[j.val]! - a) k) := by
+    rw [← List.map_append, List.take_append_drop]
+  simp only [he, meijerResidueRegularCoeff, regularizedHGFunCoeff, meijerResidueUpper,
+    meijerResidueLower, eraseIdx_bottom_eq hP j, Multiset.map_coe, Multiset.prod_coe,
+    List.map_map, List.map_append, Function.comp_def, List.prod_append, mul_pow,
+    meijerParity_pow_eq hP j, hupper, div_eq_mul_inv, mul_inv_rev, List.prod_inv]
+  have h : (List.map (fun b => (Gamma (1 - b + (P.b[j.val]! + k)))⁻¹) (P.b.drop P.m)).prod =
+      (List.map (fun b => (Gamma (1 + P.b[j.val]! - b + k))⁻¹) (P.b.drop P.m)).prod := by
+    apply congrArg List.prod
+    apply List.map_congr_left
+    intro b _
+    congr 2
+    ring
+  rw [h]
+  ring
+
+/-- The residue at any pole of the sole numerator bottom factor has the regularized
+hypergeometric coefficient, even if the full right-residue series does not converge. -/
+theorem exists_single_bottom_residue_circle {P : MeijerGParameters} (hP : P.Valid)
+    (hm : P.m = 1) (w : ℂ) (k : ℕ) :
+    ∃ K : Cycle, K.IsIn P.poleDomain ∧
+      (∀ q ∉ P.poleDomain, Cycle.windingNumber q K = if q = P.b[0]! + k then 1 else 0) ∧
+      Cycle.integral (meijerGKernelLog P w) K = -(2 * (π : ℂ) * I) *
+        (meijerResidueRegularCoeff P 0 w *
+          (regularizedHGFunCoeff (meijerResidueUpper P 0) (meijerResidueLower P 0) k *
+            (meijerParity P * exp w) ^ k)) := by
+  have hs : P.SimpleBottom := by
+    intro j hj l hl hne
+    exact False.elim (hne (by omega))
+  let j : Fin P.m := ⟨0, by omega⟩
+  obtain ⟨K, hK, hW, hI⟩ := exists_bottomResidueCircle hP hs w (j, k)
+  exact ⟨K, hK, hW, (bottomPoleContribution_eq hP hs w j k) ▸ hI⟩
+
+private theorem hasSum_regularized_residue_series {P : MeijerGParameters} (hP : P.Valid)
+    {w : ℂ} (hw : MeijerResidueRegion P w) (j : Fin P.m) :
+    let A := meijerResidueUpper P j.val
+    let B := meijerResidueLower P j.val
+    let z := meijerParity P * exp w
+    HasSum (fun k : ℕ => regularizedHGFunCoeff A B k * z ^ k)
+      (regularizedGeneralizedHypergeometric A B z) := by
+  let A := meijerResidueUpper P j.val
+  let B := meijerResidueLower P j.val
+  let z := meijerParity P * exp w
+  change HasSum (fun k : ℕ => regularizedHGFunCoeff A B k * z ^ k)
+    (regularizedGeneralizedHypergeometric A B z)
+  have hA : A.card = P.p := by simp [A, meijerResidueUpper, MeijerGParameters.p]
+  have hj : j.val < P.b.length := j.isLt.trans_le hP.1
+  have hB : B.card + 1 = P.q := by
+    simpa [B, meijerResidueLower, MeijerGParameters.q] using List.length_eraseIdx_add_one hj
+  rcases hw with hpq | ⟨hpq, _, hw⟩
+  · have h : A.card ≤ B.card := by omega
+    rw [regularizedGeneralizedHypergeometric_of_card_ne (by omega : A.card ≠ B.card + 1)]
+    simpa only [regularizedHGFun, regularizedHGFunSeries,
+      FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul] using
+      (regularizedHGFunSeries A B).hasSum (x := z)
+        (by simp [radius_regularizedHGFunSeries_eq_top h])
+  · have h : A.card = B.card + 1 := by omega
+    have hz : ‖z‖ < 1 := by
+      simpa only [z, norm_mul, meijerParity, norm_zpow, norm_neg, norm_one, one_zpow, one_mul,
+        norm_exp] using Real.exp_lt_one_iff.mpr hw
+    rw [regularizedGeneralizedHypergeometric_eq_series hz]
+    exact hasSum_regularizedHGFun_of_card_eq h hz
+
+private theorem hasSum_bottomPoleContribution {P : MeijerGParameters} (hP : P.Valid)
+    (hs : P.SimpleBottom) {w : ℂ} (hw : MeijerResidueRegion P w) :
+    HasSum (bottomPoleContribution P w) (meijerResidueExpansionLog P w) := by
+  let v (k : ℕ) := meijerResidueRegularCoeff P k w *
+    regularizedGeneralizedHypergeometric (meijerResidueUpper P k) (meijerResidueLower P k)
+      (meijerParity P * exp w)
+  let F (j : Fin P.m) (n : ℕ) := bottomPoleContribution P w (j, n)
+  let E (j : Fin P.m) : Fin P.m × ℕ → ℂ := Function.extend (Prod.mk j) (F j) 0
+  have hInj (j : Fin P.m) : Function.Injective (Prod.mk j : ℕ → Fin P.m × ℕ) :=
+    fun _ _ h => congrArg Prod.snd h
+  have hE (j : Fin P.m) : HasSum (E j) (v j.val) :=
+    (hasSum_extend_zero (hInj j)).mpr
+      (((hasSum_regularized_residue_series hP hw j).mul_left _).congr_fun
+        (bottomPoleContribution_eq hP hs w j))
+  rw [meijerResidueExpansionLog, ← Fin.sum_univ_eq_sum_range v]
+  refine (hasSum_sum (s := Finset.univ) fun j _ => hE j).congr_fun fun i => ?_
+  rw [Finset.sum_eq_single_of_mem i.1 (Finset.mem_univ _) (fun j _ hj => ?_)]
+  · exact ((hInj i.1).extend_apply (F i.1) 0 i.2).symm
+  · exact Function.extend_apply' (f := Prod.mk j) (F j) (fun _ => 0) i
+      (fun ⟨_, h⟩ => hj (congrArg Prod.fst h))
+
+/-- The full simple-bottom-pole formula, including exceptional nonnumerator lower parameters. -/
+@[dlmf 16.17.E2]
+theorem meijerG_regularized_residue_expansion {P : MeijerGParameters} (hP : P.Valid)
+    (hs : P.SimpleBottom)
+    {w : ℂ} (hw : MeijerResidueRegion P w) : meijerGLog P w=meijerResidueExpansionLog P w := by
+  obtain ⟨L, hkind, hL⟩ := meijerG_contour_exists P hP .rightLoop
+  have hw' : MeijerGContourRegion P L.kind w := hkind.symm ▸ hw
+  have hI := meijerG_integral_eq_of_right_residue_sum hL hkind hw' (rightPole_injective hs)
+    (hasSum_bottomPoleContribution hP hs hw) (exists_bottomResidueCircle hP hs w)
+  have hValue : MeijerGHasValueLog P w ((2 * (π : ℂ) * I)⁻¹ *
+      ∫ t : ℝ, deriv L.path t * meijerGKernelLog P w (L.path t)) :=
+    ⟨L, hL, hw', meijerG_contour_integrable hL hw', rfl⟩
+  rw [meijerGLog_eq_of_value hValue, hI, ← mul_assoc,
+    inv_mul_cancel₀ (by simp [Real.pi_ne_zero]), one_mul]
+
+/-- A generic perturbation splits all bottom-parameter integer collisions. -/
+@[expose]
+def meijerSplitBottom (P : MeijerGParameters) (t : ℂ) : MeijerGParameters :=
+  {P with b:=(P.b.zipIdx.map (fun p => p.1+(p.2:ℂ)*t))}
+
+private theorem meijerSplitBottom_q (P : MeijerGParameters) (t : ℂ) :
+    (meijerSplitBottom P t).q = P.q := by
+  simp [meijerSplitBottom, MeijerGParameters.q]
+
+private theorem getElem!_meijerSplitBottom_b (P : MeijerGParameters) (t : ℂ) {j : ℕ}
+    (hj : j < P.q) : (meijerSplitBottom P t).b[j]! = P.b[j]! + (j : ℂ) * t := by
+  have ht : j < (meijerSplitBottom P t).b.length := by
+    change j < (meijerSplitBottom P t).q
+    rwa [meijerSplitBottom_q]
+  rw [getElem!_pos (meijerSplitBottom P t).b j ht, getElem!_pos P.b j hj]
+  simp [meijerSplitBottom, List.getElem_zipIdx]
+  rfl
+
+/-- A nonconstant affine complex path avoids the integers near a punctured parameter point. -/
+theorem eventually_affine_not_integer {c d : ℂ} (hd : d ≠ 0) :
+    ∀ᶠ t : ℂ in 𝓝[≠] 0, ∀ k : ℤ, c + d * t ≠ k := by
+  let f (t : ℂ) := c + d * t
+  have hC : Continuous f := continuous_const.add (continuous_const.mul continuous_id)
+  have hf₀ : Tendsto f (𝓝[≠] 0) (𝓝 (f 0)) := hC.continuousAt.continuousWithinAt
+  have hf : Tendsto f (𝓝[≠] 0) (𝓝 c) := by
+    simpa only [f, mul_zero, add_zero] using hf₀
+  by_cases h : c ∈ range ((↑) : ℤ → ℂ)
+  · obtain ⟨k, rfl⟩ := h
+    let S := ((↑) : ℤ → ℂ) '' ({k}ᶜ : Set ℤ)
+    have hS : IsClosed S := isClosedEmbedding_intCast.isClosedMap _ (isClosed_discrete _)
+    have hk : (k : ℂ) ∉ S := by
+      rintro ⟨l, hl, hkl⟩
+      exact hl (mem_singleton_iff.mpr (Int.cast_inj.mp hkl))
+    filter_upwards [hf.eventually (hS.isOpen_compl.mem_nhds hk),
+      self_mem_nhdsWithin (a := (0 : ℂ)) (s := ({0}ᶜ : Set ℂ))] with t ht ht₀ l hl
+    have hlk : l = k := by
+      by_contra hne
+      exact ht ⟨l, hne, hl.symm⟩
+    subst l
+    have hmul : d * t = 0 := by linear_combination hl
+    exact ht₀ (mem_singleton_iff.mpr ((mul_eq_zero.mp hmul).resolve_left hd))
+  · filter_upwards [hf.eventually (isClosed_range_intCast.isOpen_compl.mem_nhds h)] with t ht k hk
+    exact ht ⟨k, hk.symm⟩
+
+private theorem eventually_simpleBottom_split {P : MeijerGParameters} (hP : P.Valid) :
+    ∀ᶠ t : ℂ in 𝓝[≠] 0, (meijerSplitBottom P t).SimpleBottom := by
+  have h (i j : Fin P.m) : ∀ᶠ t : ℂ in 𝓝[≠] 0, i ≠ j →
+      ∀ k : ℤ, (meijerSplitBottom P t).b[i.val]! - (meijerSplitBottom P t).b[j.val]! ≠ k := by
+    by_cases hij : i = j
+    · exact Eventually.of_forall fun _ h _ => False.elim (h hij)
+    · have hcast : (i.val : ℂ) - (j.val : ℂ) ≠ 0 :=
+        sub_ne_zero.mpr (fun h => hij (Fin.ext (Nat.cast_inj.mp h)))
+      filter_upwards [eventually_affine_not_integer (c := P.b[i.val]! - P.b[j.val]!) hcast]
+        with t ht _ k
+      rw [getElem!_meijerSplitBottom_b P t (i.isLt.trans_le hP.1),
+        getElem!_meijerSplitBottom_b P t (j.isLt.trans_le hP.1)]
+      convert ht k using 1
+      ring
+  filter_upwards [eventually_all.mpr fun i => eventually_all.mpr (h i)] with t ht
+  exact fun i hi j hj hij => ht ⟨i, hi⟩ ⟨j, hj⟩ (fun H => hij (congrArg Fin.val H))
+
+private def splitBottomCoordinates (P : MeijerGParameters) (t : ℂ) : P.Coordinates :=
+  (fun i : Fin P.p => P.a[i.val], fun j : Fin P.q => P.b[j.val] + (j.val : ℂ) * t)
+
+private theorem continuous_splitBottomCoordinates (P : MeijerGParameters) :
+    Continuous (splitBottomCoordinates P) := by
+  refine continuous_const.prodMk (continuous_pi fun j => ?_)
+  exact continuous_const.add (continuous_const.mul continuous_id)
+
+private theorem withCoordinates_splitBottom_eq (P : MeijerGParameters) (t : ℂ) :
+    withCoordinates P (splitBottomCoordinates P t).1 (splitBottomCoordinates P t).2 =
+      meijerSplitBottom P t := by
+  have hA : List.ofFn (splitBottomCoordinates P t).1 = P.a := List.ofFn_getElem
+  have hB : List.ofFn (splitBottomCoordinates P t).2 = (meijerSplitBottom P t).b := by
+    apply List.ext_getElem
+    · simp [meijerSplitBottom, MeijerGParameters.q]
+    · intro j h₁ h₂
+      simp [splitBottomCoordinates, meijerSplitBottom, List.getElem_zipIdx]
+  rw [withCoordinates, hA, hB]
+  rfl
+
+private theorem meijerSplitBottom_zero (P : MeijerGParameters) : meijerSplitBottom P 0 = P := by
+  rw [← withCoordinates_splitBottom_eq, withCoordinates]
+  have hA : List.ofFn (splitBottomCoordinates P 0).1 = P.a := List.ofFn_getElem
+  have hB : List.ofFn (splitBottomCoordinates P 0).2 = P.b := by
+    apply List.ext_getElem
+    · simp [MeijerGParameters.q]
+    · intro j h₁ h₂
+      simp [splitBottomCoordinates]
+  rw [hA, hB]
+
+/-- Integer bottom-pole collisions are combined before taking the parameter limit. -/
+@[dlmf 16.17.E2]
+theorem meijerG_coalescing_residue_limit {P : MeijerGParameters} (hP : P.Valid) {w : ℂ}
+    (hw : MeijerResidueRegion P w) :
+    Tendsto (fun t : ℂ => meijerResidueExpansionLog (meijerSplitBottom P t) w)
+      (𝓝[≠] 0) (𝓝 (meijerGLog P w)) := by
+  obtain ⟨L, hkind, hL⟩ := meijerG_contour_exists P hP .rightLoop
+  have hw' : MeijerGContourRegion P L.kind w := hkind.symm ▸ hw
+  have hConv : MeijerGConvergesLog P w :=
+    ⟨_, L, hL, hw', meijerG_contour_integrable hL hw', rfl⟩
+  have h₀ := (withCoordinates_splitBottom_eq P 0).trans (meijerSplitBottom_zero P)
+  have hA := congrArg MeijerGParameters.a h₀
+  have hB := congrArg MeijerGParameters.b h₀
+  have hc := (continuous_splitBottomCoordinates P).continuousAt (x := (0 : ℂ))
+  have hWithin : 𝓝[≠] (0 : ℂ) ≤ 𝓝 0 := nhdsWithin_le_nhds
+  have hValid := (eventually_valid_withCoordinates P hP hc hA hB).filter_mono hWithin
+  have hLimit := (tendsto_meijerGLog_withCoordinates P hP hConv hc hA hB).mono_left hWithin
+  refine hLimit.congr' ?_
+  filter_upwards [hValid, eventually_simpleBottom_split hP] with t ht hs
+  rw [withCoordinates_splitBottom_eq] at ht ⊢
+  exact (meijerG_regularized_residue_expansion ht hs (by
+    simpa only [MeijerResidueRegion, meijerSplitBottom_q, show (meijerSplitBottom P t).p = P.p
+      from rfl] using hw))
+
+end DLMF.Hypergeometric

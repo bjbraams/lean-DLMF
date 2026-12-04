@@ -7,6 +7,7 @@ module
 
 public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import DLMF.GeneralizedHypergeometric.UnitArgumentDougallLimit
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import DLMF.GeneralizedHypergeometric.Watson
 import DLMF.GeneralizedHypergeometric.Whipple
@@ -89,18 +90,6 @@ theorem generalizedHypergeometric_whipple_3F2_terminating (n : ℕ) (a d : ℂ)
       pochhammer ((a + d) / 2) n * pochhammer ((d - a + 1) / 2) n /
         (pochhammer (d / 2) n * pochhammer ((d + 1) / 2) n) :=
   generalizedHypergeometricTruncated_whipple_sum n a d hb
-
-/-- Dougall very well-poised 5F4 in its full absolute convergence half-space. -/
-@[dlmf 16.4.E9]
-theorem generalizedHypergeometric_dougall_5F4_sum (a b c d : ℂ)
-    (hb : LowerParametersRegular {a / 2, a - b + 1, a - c + 1, a - d + 1})
-    (hconv : (b + c + d - a).re < 1) :
-    generalizedHypergeometric {a, a / 2 + 1, b, c, d} {a / 2, a - b + 1, a - c + 1, a - d + 1} 1 =
-      Gamma (a - b + 1) * Gamma (a - c + 1) * Gamma (a - d + 1) *
-        Gamma (a - b - c - d + 1) /
-      (Gamma (a + 1) * Gamma (a - b - c + 1) *
-        Gamma (a - b - d + 1) * Gamma (a - c - d + 1)) := by
-  sorry
 
 /-- The two convergent 3F2 unity sums in the common region. -/
 @[dlmf 16.4.E11]

@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -54,5 +55,14 @@ theorem iteratedDeriv_re_comp_ofReal_of_differentiableOn {f : ℂ → ℂ} {U : 
       rw [iteratedDeriv_eq_iterate]
       exact ((hf.analyticOnNhd hU).iterated_deriv k t ht).differentiableAt
     exact hd.hasDerivAt.real_of_complex.deriv
+
+open scoped ComplexConjugate
+
+/-- Iterated complex differentiation commutes with conjugate reflection. -/
+theorem iteratedDeriv_conj_comp_conj (g : ℂ → ℂ) (n : ℕ) :
+    iteratedDeriv n (conj ∘ g ∘ conj) = conj ∘ iteratedDeriv n g ∘ conj := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [iteratedDeriv_succ, ih, deriv_conj_conj, iteratedDeriv_succ]
 
 end Complex

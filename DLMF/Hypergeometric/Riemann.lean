@@ -97,6 +97,100 @@ theorem analyticAt_of_contDiffAt_two {f : ℂ → ℂ} {z : ℂ} (hf : ContDiffA
     (hUo.mem_nhds hzU)
 
 set_option maxHeartbeats 2000000 in
+/-- The pullback to the Gauss operator depends on the logarithmic derivative
+of the analytic gauge. This allows either principal powers or local logarithms. -/
+theorem riemannOperator_eq_gaussOperator_of_logDeriv {α β γ a₁ a₂ b₁ b₂ c₁ c₂ z : ℂ}
+    (hαβ : α ≠ β) (hαγ : α ≠ γ) (hβγ : β ≠ γ)
+    (hzα : z ≠ α) (hzβ : z ≠ β) (hzγ : z ≠ γ)
+    (hfuchs : a₁ + a₂ + b₁ + b₂ + c₁ + c₂ = 1) {P : ℂ → ℂ}
+    (hPa : AnalyticAt ℂ P z)
+    (hPd : ∀ᶠ w in 𝓝 z, HasDerivAt P (P w *
+      (a₁ * ((w - α)⁻¹ - (w - γ)⁻¹) + b₁ * ((w - β)⁻¹ - (w - γ)⁻¹))) w)
+    (f : ℂ → ℂ) :
+    let T := fun w : ℂ => (w - α) * (β - γ) / ((w - γ) * (β - α))
+    ContDiffAt ℂ 2 f (T z) →
+      riemannOperator α β γ a₁ a₂ b₁ b₂ c₁ c₂ (fun w => P w * f (T w)) z =
+        P z * (deriv T z) ^ 2 / (T z * (1 - T z)) *
+          gaussOperator (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂) f (T z) := by
+  intro T hf
+  have hT : T = fun w => (w - α) * (β - γ) / ((w - γ) * (β - α)) := rfl
+  set L : ℂ → ℂ := fun w =>
+    a₁ * ((w - α)⁻¹ - (w - γ)⁻¹) + b₁ * ((w - β)⁻¹ - (w - γ)⁻¹) with hL
+  have h4 : α - β ≠ 0 := sub_ne_zero.mpr hαβ
+  have h5 : α - γ ≠ 0 := sub_ne_zero.mpr hαγ
+  have h6 : β - γ ≠ 0 := sub_ne_zero.mpr hβγ
+  have h4' : β - α ≠ 0 := sub_ne_zero.mpr hαβ.symm
+  have hzα' : z - α ≠ 0 := sub_ne_zero.mpr hzα
+  have hzβ' : z - β ≠ 0 := sub_ne_zero.mpr hzβ
+  have hzγ' : z - γ ≠ 0 := sub_ne_zero.mpr hzγ
+  have hPdd : deriv (deriv P) z = P z * (L z ^ 2 +
+      (a₁ * (-((z - α) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹) +
+        b₁ * (-((z - β) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹))) := by
+    have hev : deriv P =ᶠ[𝓝 z] fun w => P w * L w := by
+      filter_upwards [hPd] with w hw
+      exact hw.deriv
+    rw [hev.deriv_eq]
+    have hLd : HasDerivAt L (a₁ * (-((z - α) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹) +
+        b₁ * (-((z - β) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹)) z := by
+      have h := ((((hasDerivAt_id z).sub_const α).inv hzα').sub
+        (((hasDerivAt_id z).sub_const γ).inv hzγ')).const_mul a₁ |>.add
+        (((((hasDerivAt_id z).sub_const β).inv hzβ').sub
+        (((hasDerivAt_id z).sub_const γ).inv hzγ')).const_mul b₁)
+      refine h.congr_deriv ?_
+      simp only [id]
+      ring
+    have hd : HasDerivAt (fun w => P w * L w) _ z := (hPd.self_of_nhds).mul hLd
+    rw [hd.deriv]
+    ring
+  set k : ℂ := (β - γ) * (α - γ) / (β - α) with hk
+  have hTd : ∀ w : ℂ, w - γ ≠ 0 → HasDerivAt T (k * ((w - γ) ^ 2)⁻¹) w := by
+    intro w hw
+    have h := (((hasDerivAt_id w).sub_const α).mul_const (β - γ)).div
+      (((hasDerivAt_id w).sub_const γ).mul_const (β - α)) (mul_ne_zero hw h4')
+    refine h.congr_deriv ?_
+    simp only [id, hk]
+    field_simp
+    ring
+  have hTa : AnalyticAt ℂ T z :=
+    ((analyticAt_id.sub analyticAt_const).mul analyticAt_const).div
+      ((analyticAt_id.sub analyticAt_const).mul analyticAt_const) (mul_ne_zero hzγ' h4')
+  have hTdd : deriv (deriv T) z = -2 * k * ((z - γ) ^ 3)⁻¹ := by
+    have hopen : IsOpen {w : ℂ | w - γ ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
+    have hev : deriv T =ᶠ[𝓝 z] fun w => k * ((w - γ) ^ 2)⁻¹ := by
+      filter_upwards [hopen.mem_nhds hzγ'] with w hw
+      rw [(hTd w hw).deriv]
+    rw [hev.deriv_eq]
+    have h := ((((hasDerivAt_id z).sub_const γ).pow 2).inv (pow_ne_zero 2 hzγ')).const_mul k
+    have hd : HasDerivAt (fun w => k * ((w - γ) ^ 2)⁻¹) _ z := h
+    rw [hd.deriv]
+    simp only [id, Nat.cast_ofNat, Pi.pow_apply]
+    field_simp
+    ring
+  have hFa := analyticAt_of_contDiffAt_two hf
+  have h1T : 1 - T z = (γ - α) * (z - β) / ((z - γ) * (β - α)) := by
+    simp only [hT]
+    field_simp
+    ring
+
+  simp only [riemannOperator]
+  rw [show iteratedDeriv 2 (fun w => P w * f (T w)) z =
+      deriv (deriv (fun w => P w * f (T w))) z by
+    simp only [iteratedDeriv_succ, iteratedDeriv_zero], deriv_deriv_mul_comp hPa hTa hFa,
+    (deriv_mul_comp_eventuallyEq hPa hTa hFa).eq_of_nhds, hPdd, (hPd.self_of_nhds).deriv, hTdd,
+    (hTd z hzγ').deriv]
+  unfold gaussOperator
+  have hc2 : c₂ = 1 - a₁ - a₂ - b₁ - b₂ - c₁ := by linear_combination hfuchs
+  subst hc2
+  generalize f (T z) = F₀
+  generalize deriv f (T z) = F₁
+  generalize iteratedDeriv 2 f (T z) = F₂
+  generalize P z = P₀
+  rw [h1T]
+  simp only [hT, hL, hk]
+  field_simp [h4, h5]
+  ring
+
+set_option maxHeartbeats 2000000 in
 /-- Pullback by the cross-ratio and exponent gauge identifies the Papperitz and
 Gauss operators, with the derivative-square scaling of their normalized forms. The finite
 singularities are distinct and the gauge uses principal powers on their slit planes. -/
@@ -112,16 +206,11 @@ theorem riemannOperator_eq_gaussOperator {α β γ a₁ a₂ b₁ b₂ c₁ c₂
         P z * (deriv T z) ^ 2 / (T z * (1 - T z)) *
           gaussOperator (a₁ + b₁ + c₁) (a₁ + b₁ + c₂) (1 + a₁ - a₂) f (T z) := by
   intro T P hf
-  have hT : T = fun w => (w - α) * (β - γ) / ((w - γ) * (β - α)) := rfl
   set A : ℂ → ℂ := fun w => (w - α) / (w - γ) with hA
   set B : ℂ → ℂ := fun w => (w - β) / (w - γ) with hB
   have hP : P = fun w => A w ^ a₁ * B w ^ b₁ := rfl
   set L : ℂ → ℂ := fun w =>
     a₁ * ((w - α)⁻¹ - (w - γ)⁻¹) + b₁ * ((w - β)⁻¹ - (w - γ)⁻¹) with hL
-  have h4 : α - β ≠ 0 := sub_ne_zero.mpr hαβ
-  have h5 : α - γ ≠ 0 := sub_ne_zero.mpr hαγ
-  have h6 : β - γ ≠ 0 := sub_ne_zero.mpr hβγ
-  have h4' : β - α ≠ 0 := sub_ne_zero.mpr hαβ.symm
   set U : Set ℂ := {w | w - γ ≠ 0 ∧ A w ∈ slitPlane ∧ B w ∈ slitPlane} with hU
   have hUo : IsOpen U := by
     have hcont : ContinuousOn A {w | w - γ ≠ 0} := by
@@ -172,73 +261,12 @@ theorem riemannOperator_eq_gaussOperator {α β γ a₁ a₂ b₁ b₂ c₁ c₂
       analyticAt_const hα).mul
       (((analyticAt_id.sub analyticAt_const).div (analyticAt_id.sub analyticAt_const) hγ').cpow
         analyticAt_const hβ)
-  obtain ⟨hzα, hzβ, hzγ'⟩ := hne z hzU
-  have hPdd : deriv (deriv P) z = P z * (L z ^ 2 +
-      (a₁ * (-((z - α) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹) +
-        b₁ * (-((z - β) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹))) := by
-    have hev : deriv P =ᶠ[𝓝 z] fun w => P w * L w := by
-      filter_upwards [hUo.mem_nhds hzU] with w hw
-      rw [(hPd w hw).deriv]
-    rw [hev.deriv_eq]
-    have hLd : HasDerivAt L (a₁ * (-((z - α) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹) +
-        b₁ * (-((z - β) ^ 2)⁻¹ + ((z - γ) ^ 2)⁻¹)) z := by
-      have h := ((((hasDerivAt_id z).sub_const α).inv hzα).sub
-        (((hasDerivAt_id z).sub_const γ).inv hzγ')).const_mul a₁ |>.add
-        (((((hasDerivAt_id z).sub_const β).inv hzβ).sub
-        (((hasDerivAt_id z).sub_const γ).inv hzγ')).const_mul b₁)
-      refine h.congr_deriv ?_
-      simp only [id]
-      ring
-    have hd : HasDerivAt (fun w => P w * L w) _ z := (hPd z hzU).mul hLd
-    rw [hd.deriv]
-    ring
-  set k : ℂ := (β - γ) * (α - γ) / (β - α) with hk
-  have hTd : ∀ w : ℂ, w - γ ≠ 0 → HasDerivAt T (k * ((w - γ) ^ 2)⁻¹) w := by
-    intro w hw
-    have h := (((hasDerivAt_id w).sub_const α).mul_const (β - γ)).div
-      (((hasDerivAt_id w).sub_const γ).mul_const (β - α)) (mul_ne_zero hw h4')
-    refine h.congr_deriv ?_
-    simp only [id, hk]
-    field_simp
-    ring
-  have hTa : AnalyticAt ℂ T z :=
-    ((analyticAt_id.sub analyticAt_const).mul analyticAt_const).div
-      ((analyticAt_id.sub analyticAt_const).mul analyticAt_const) (mul_ne_zero hzγ' h4')
-  have hTdd : deriv (deriv T) z = -2 * k * ((z - γ) ^ 3)⁻¹ := by
-    have hopen : IsOpen {w : ℂ | w - γ ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
-    have hev : deriv T =ᶠ[𝓝 z] fun w => k * ((w - γ) ^ 2)⁻¹ := by
-      filter_upwards [hopen.mem_nhds hzγ'] with w hw
-      rw [(hTd w hw).deriv]
-    rw [hev.deriv_eq]
-    have h := ((((hasDerivAt_id z).sub_const γ).pow 2).inv (pow_ne_zero 2 hzγ')).const_mul k
-    have hd : HasDerivAt (fun w => k * ((w - γ) ^ 2)⁻¹) _ z := h
-    rw [hd.deriv]
-    simp only [id, Nat.cast_ofNat, Pi.pow_apply]
-    field_simp
-    ring
-  have hFa := analyticAt_of_contDiffAt_two hf
-  have h1T : 1 - T z = (γ - α) * (z - β) / ((z - γ) * (β - α)) := by
-    simp only [hT]
-    field_simp
-    ring
-
-  simp only [riemannOperator]
-  rw [show iteratedDeriv 2 (fun w => P w * f (T w)) z =
-      deriv (deriv (fun w => P w * f (T w))) z by
-    simp only [iteratedDeriv_succ, iteratedDeriv_zero], deriv_deriv_mul_comp hPa hTa hFa,
-    (deriv_mul_comp_eventuallyEq hPa hTa hFa).eq_of_nhds, hPdd, (hPd z hzU).deriv, hTdd,
-    (hTd z hzγ').deriv]
-  unfold gaussOperator
-  have hc2 : c₂ = 1 - a₁ - a₂ - b₁ - b₂ - c₁ := by linear_combination hfuchs
-  subst hc2
-  generalize f (T z) = F₀
-  generalize deriv f (T z) = F₁
-  generalize iteratedDeriv 2 f (T z) = F₂
-  generalize P z = P₀
-  rw [h1T]
-  simp only [hT, hL, hk]
-  field_simp [h4, h5]
-  ring
+  obtain ⟨hzα, hzβ, -⟩ := hne z hzU
+  have hPd' : ∀ᶠ w in 𝓝 z, HasDerivAt P (P w * L w) w := by
+    filter_upwards [hUo.mem_nhds hzU] with w hw
+    exact hPd w hw
+  exact riemannOperator_eq_gaussOperator_of_logDeriv hαβ hαγ hβγ
+    (sub_ne_zero.mp hzα) (sub_ne_zero.mp hzβ) hzγ hfuchs hPa hPd' f hf
 
 /-- The cross-ratio and exponent gauge give a local Gauss solution of the
 Riemann equation on the principal power branches. DLMF 15.11.7. -/

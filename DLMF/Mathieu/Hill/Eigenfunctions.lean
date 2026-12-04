@@ -7,6 +7,9 @@ module
 
 public import DLMF.Mathieu.Hill.Basic
 
+import all DLMF.Mathieu.Hill.EigenfunctionSupport
+import all DLMF.Mathieu.Hill.ExpansionSupport
+
 /-!
 # Expansions in series of eigenfunctions of Hill's equation (DLMF §28.30)
 
@@ -47,8 +50,8 @@ is an orthonormal set of real `2π`-periodic eigenfunctions belonging to the cha
 values `λ̂_m` in their natural order. -/
 @[dlmf 28.30.E1, dlmf 28.30.E2, dlmf 28.30.i]
 theorem exists_hill_eigenfunctions {Q : ℝ → ℝ} (hQ : IsHillPotential (fun x => (Q x : ℂ))) :
-    ∃ w : ℕ → ℝ → ℝ, IsHillEigenfunctionFamily Q w := by
-  sorry
+    ∃ w : ℕ → ℝ → ℝ, IsHillEigenfunctionFamily Q w :=
+  exists_orthonormal_hillEigenfunctionFamily hQ
 
 /-- **Eigenfunction expansion** (DLMF 28.30.3–28.30.4): for every orthonormal eigenfunction
 family `w` and every continuous `2π`-periodic `f` with square-integrable second derivative,
@@ -63,7 +66,7 @@ theorem hasSum_hill_eigenfunction_expansion {Q : ℝ → ℝ}
     (hf' : ∀ x ∈ Icc 0 (2 * Real.pi), f' x = f' 0 + ∫ t in (0 : ℝ)..x, g t) :
     let fm : ℕ → ℝ := fun m => (1 / (2 * Real.pi)) * ∫ x in (0 : ℝ)..2 * Real.pi, f x * w m x
     (∀ x, Summable (fun m => |fm m * w m x|) ∧ HasSum (fun m => fm m * w m x) (f x)) ∧
-      TendstoUniformly (fun (N : ℕ) (x : ℝ) => ∑ m ∈ Finset.range N, fm m * w m x) f atTop := by
-  sorry
+      TendstoUniformly (fun (N : ℕ) (x : ℝ) => ∑ m ∈ Finset.range N, fm m * w m x) f atTop :=
+  hillUniformExpansion hQ hw hper hf hg hf'
 
 end DLMF.Mathieu

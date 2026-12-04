@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 import DLMF.Confluent.Zeros.ExpModelZeros
 import DLMFMathlib.Analysis.Complex.ZeroLocalization
 import DLMF.Confluent.ZeroTools.TricomiCounts
+import DLMF.Confluent.ZeroTools.TricomiPositiveOrder
 import DLMF.Confluent.AsymptoticConsequences
 import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
 import DLMF.Confluent.BasicProperties.Continuity
@@ -655,15 +656,6 @@ theorem kummerU_sectorZeros_gamma_neg {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
     (kummerUSectorZeros a b).encard = Int.toNat ⌊-a⌋ := by
   sorry
 
-/-- DLMF 13.9.13: `T(a,b) = 0` for `a > 0`, that is, `U(a,b,·)` has no zeros in the sector
-`|ph z| < π`, under DLMF's standing hypotheses of §13.9(ii): `b ≤ 1` and `a`, `b`, `a - b + 1`
-nonintegral. -/
-@[dlmf 13.9.E13]
-theorem kummerU_sectorZeros_eq_zero {a b : ℝ} (hb : b ≤ 1) (ha : 0 < a)
-    (hai : ∀ n : ℤ, a ≠ n) (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n) :
-    (kummerUSectorZeros a b).encard = 0 := by
-  sorry
-
 /-- `U(a,b,·)` has no zeros on the positive real axis when `a ≥ 0`, for every real `b`.
 This is weaker than DLMF 13.9.13 (`kummerU_sectorZeros_eq_zero`) in its conclusion, which there
 covers the whole sector `|ph z| < π`, and stronger in its hypotheses: it allows `a = 0`, every
@@ -714,6 +706,25 @@ theorem kummerU_posZeros_none {a b : ℝ} (ha : 0 ≤ a) :
     have hG : Gamma (a : ℂ) ≠ 0 := Gamma_ne_zero_of_re_pos (by simpa using ha)
     rw [hl, hI] at hzero
     simp [hG, hpos.ne'] at hzero
+
+/-- DLMF 13.9.13: `T(a,b) = 0` for `a > 0`, that is, `U(a,b,·)` has no zeros in the sector
+`|ph z| < π`, under DLMF's standing hypotheses of §13.9(ii): `b ≤ 1` and `a`, `b`, `a - b + 1`
+nonintegral. The hypotheses on `a`, `b`, and `a-b+1` are retained from DLMF §13.9(ii).
+The proof also applies to integral values. -/
+@[dlmf 13.9.E13]
+theorem kummerU_sectorZeros_eq_zero {a b : ℝ} (hb : b ≤ 1) (ha : 0 < a)
+    (hai : ∀ n : ℤ, a ≠ n) (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n) :
+    (kummerUSectorZeros a b).encard = 0 := by
+  rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
+  rintro z ⟨hz0, harg, hzero⟩
+  by_cases him : z.im = 0
+  · have hz : z ∈ slitPlane := mem_slitPlane_iff_arg.mpr ⟨(abs_lt.mp harg).2.ne, hz0⟩
+    have hpos : 0 < z.re := hz.resolve_right (not_not_intro him)
+    have hreal : (z.re : ℂ) = z := Complex.ext (by simp) (by simp [him])
+    have hmem : z.re ∈ kummerUPosZeros a b := ⟨hpos, by rw [hreal]; exact hzero⟩
+    rw [Set.encard_eq_zero.mp (kummerU_posZeros_none (b := b) ha.le)] at hmem
+    exact hmem
+  · exact kummerU_ne_zero_of_pos_order_of_im_ne_zero ha hb him hzero
 
 /-- DLMF 13.9.14: the number `P(a,b)` of positive zeros when `a + 1 < b ≤ 1`, with `a`, `b`
 and `a-b+1` nonintegral (DLMF's `P` counts positive zeros). Proved by

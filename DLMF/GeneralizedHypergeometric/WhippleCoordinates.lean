@@ -99,7 +99,13 @@ theorem negative_def (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) :
 theorem parameterExcess_upper_lower (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0)
     (p : Equiv.Perm (Fin 6)) :
     parameterExcess (upper r p) (lower r p) = alpha r (p 1) (p 2) (p 3) := by
-  sorry
+  have hsum : ∑ i, r (p i) = 0 := (Equiv.sum_comp p r).trans hr
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero] at hsum
+  -- The expansion of the reindexed sum has the six literal indices.
+  change r (p 0) + (r (p 1) + (r (p 2) + (r (p 3) + (r (p 4) + r (p 5))))) = 0 at hsum
+  simp only [parameterExcess, upper, lower, alpha, beta, Multiset.insert_eq_cons,
+    Multiset.sum_cons, Multiset.sum_singleton]
+  linear_combination -2 * hsum
 
 /-- For a fixed excluded index, the ten choices of the lower pair give the same
 normalized Whipple function on their common convergence domain,
@@ -186,7 +192,17 @@ theorem parameters_def (r : Fin 6 → ℂ) : parameters r =
 
 /-- The sign is multiplicative, Rao–Lakshminarayanan (4.93)–(4.95), RL-4.10. -/
 theorem epsilon_mul (g h : terminatingGroup) : epsilon (g * h) = epsilon g * epsilon h := by
-  sorry
+  have htwo (j : Multiplicative (ZMod 2)) : j = 1 ∨ j = Multiplicative.ofAdd 1 := by
+    change Multiplicative.toAdd j = 0 ∨ Multiplicative.toAdd j = 1
+    generalize Multiplicative.toAdd j = a
+    fin_cases a
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  have hsquare : (Multiplicative.ofAdd (1 : ZMod 2)) ^ 2 = 1 := by decide
+  rcases htwo g.val.2 with hg | hg <;> rcases htwo h.val.2 with hh | hh
+  all_goals
+    simp only [epsilon, Subgroup.coe_mul, Prod.snd_mul, hg, hh, one_mul, mul_one]
+    norm_num [← pow_two, hsquare]
 
 /-- Polynomial invariance under every generated terminating transformation,
 Rao–Lakshminarayanan (4.93)–(4.95). -/

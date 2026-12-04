@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import DLMF.Hypergeometric.Basic.Pochhammer
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.DSlope
 
 /-!
 # Derivatives of the reciprocal Gamma function
@@ -190,5 +191,53 @@ theorem recip_Gamma_mul_digamma_add_nat {x : ℂ} (n : ℕ) (hx : ∀ m : ℕ, x
     (Gamma x)⁻¹ * digamma (x + n) = -(pochhammer x n * recipGammaDeriv 1 (x + n)) := by
   rw [← pochhammer_mul_recip_Gamma_add_nat x n, recipGammaDeriv_one_eq hx]
   ring
+
+/-- At each pole of `s ↦ Γ(-s)`, its product with `s - n` has an analytic extension. -/
+theorem exists_Gamma_neg_regular_factor_nat (n : ℕ) :
+    ∃ G : ℂ → ℂ, AnalyticAt ℂ G (n : ℂ) ∧
+      G n = -(((-1 : ℂ) ^ n) / n.factorial) ∧
+        ∀ s ≠ (n : ℂ), Gamma (-s) = (s - n)⁻¹ * G s := by
+  let p := (n : ℂ)
+  let g (s : ℂ) := (Gamma (-s))⁻¹
+  let G (s : ℂ) := (dslope g p s)⁻¹
+  have hg0 : g p = 0 := by
+    simp only [g, p, (Gamma_eq_zero_iff _).2 ⟨n, rfl⟩, inv_zero]
+  have hΓ := hasDerivAt_recip_Gamma' (-(n : ℂ))
+  rw [recipGammaDeriv_one_neg_nat] at hΓ
+  have hg' : HasDerivAt g (-((-1 : ℂ) ^ n * n.factorial)) p := by
+    simpa only [g, p, Function.comp_def, id_eq, mul_neg, mul_one] using
+      hΓ.comp p (hasDerivAt_id p).neg
+  have ha : AnalyticAt ℂ g p := by
+    simpa only [g, Function.comp_def, one_div] using
+      (differentiable_one_div_Gamma.analyticAt (-p)).comp
+        (analyticAt_id.neg : AnalyticAt ℂ (fun s : ℂ => -s) p)
+  have hd : dslope g p p = -((-1 : ℂ) ^ n * n.factorial) := by
+    rw [dslope_same, hg'.deriv]
+  have hn : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+  have hdn : dslope g p p ≠ 0 := by
+    rw [hd]
+    exact neg_ne_zero.mpr (mul_ne_zero (pow_ne_zero _ (by norm_num)) hn)
+  have hGp : G p = -(((-1 : ℂ) ^ n) / n.factorial) := by
+    dsimp only [G]
+    rw [hd, inv_neg, mul_inv_rev, ← inv_pow, inv_neg_one, div_eq_mul_inv, mul_comm]
+  refine ⟨G, (ha.dslope p).inv hdn, hGp, fun s hs => ?_⟩
+  have hGs : G s = (s - p) * Gamma (-s) := by
+    dsimp only [G]
+    rw [dslope_of_ne _ hs, slope_def_field, hg0, sub_zero, inv_div]
+    simp only [g, p, div_eq_mul_inv, inv_inv]
+  rw [hGs, ← mul_assoc, inv_mul_cancel₀ (sub_ne_zero.mpr hs), one_mul]
+
+/-- Distinct nonnegative integer pole positions have distance at least one. -/
+theorem one_le_dist_natCast_of_ne {n k : ℕ} (h : k ≠ n) :
+    1 ≤ dist (k : ℂ) (n : ℂ) := by
+  rw [dist_eq_norm, show (k : ℂ) - n = (((k : ℝ) - n : ℝ) : ℂ) by push_cast; ring,
+    norm_real, Real.norm_eq_abs]
+  rcases lt_or_gt_of_ne h with h | h
+  · have H : (k : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast h
+    rw [abs_of_nonpos (by linarith)]
+    linarith
+  · have H : (n : ℝ) + 1 ≤ (k : ℝ) := by exact_mod_cast h
+    rw [abs_of_nonneg (by linarith)]
+    linarith
 
 end DLMF.Gamma

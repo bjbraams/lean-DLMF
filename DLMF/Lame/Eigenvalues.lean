@@ -547,11 +547,15 @@ theorem Real.lameA_sub_lameB_mul_pos (hν : -1 / 2 ≤ ν) (hk0 : 0 < k) (hk1 : 
 
 /-- §29.3(iii), terminating case: if `ν = n` is a nonnegative integer and `2p ≤ n`, the right
 side of 29.3.10 (type `A0`) terminates (its truncations are eventually constant), and the
-solutions `H` of 29.3.10 (with nonvanishing left denominators) are exactly the
-`2a^{2m}_n(k²) - n(n+1)k²` with `2m ≤ n`. Admitted. -/
+solutions `H` of 29.3.10 are exactly the `2a^{2m}_n(k²) - n(n+1)k²` with `2m ≤ n`
+on the domain where the left denominators and the right denominators through the
+terminating index are nonzero. -/
 @[dlmf 29.3.iii]
 theorem Real.lameCF_A0_terminating (hk0 : 0 < k) (hk1 : k < 1) {n p : ℕ} (hp : 2 * p ≤ n)
-    (H : ℝ) (hden : ∀ q < p, lameContinuedFractionLeft .A0 n k H q ≠ 0) :
+    (H : ℝ) (hden : ∀ q < p, lameContinuedFractionLeft .A0 n k H q ≠ 0)
+    (hright : ∀ q : ℕ, p < q → q ≤ n / 2 →
+      LameRecurrence.A0.beta n k q - H -
+        lameContinuedFractionRight .A0 n k H q (n / 2 - q) ≠ 0) :
     (∀ᶠ d in atTop, lameContinuedFractionRight .A0 n k H p d =
         lameContinuedFractionRight .A0 n k H p (n + 1)) ∧
       (Tendsto (lameContinuedFractionRight .A0 n k H p) atTop

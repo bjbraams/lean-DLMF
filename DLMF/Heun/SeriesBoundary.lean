@@ -131,7 +131,7 @@ theorem exists_heunLocalCoeff_ratio_limit {A q α β c d : ℂ} (hA : 1 < ‖A�
   exact ⟨ρ, hρ.symm, hnz, hlim⟩
 
 /-- The Heun recurrence denominator is nonzero for the nonresonant parameter. -/
-private theorem heunRecurrenceR_ne_zero {A c : ℂ} (hA : A ≠ 0)
+theorem heunRecurrenceR_ne_zero {A c : ℂ} (hA : A ≠ 0)
     (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (n : ℕ) : heunRecurrenceR A c n ≠ 0 := by
   refine mul_ne_zero (mul_ne_zero hA ?_) ?_
   · exact_mod_cast Nat.succ_ne_zero n

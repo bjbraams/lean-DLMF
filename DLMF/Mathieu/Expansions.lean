@@ -7,6 +7,9 @@ module
 
 public import DLMF.Mathieu.Basic.Functions
 
+import all DLMF.Mathieu.PeriodicExpansion.StripExpansion
+import all DLMF.Mathieu.PeriodicExpansion.TrigonometricExamples
+
 /-!
 # Expansions in series of Mathieu functions (DLMF §28.11)
 
@@ -54,40 +57,40 @@ theorem hasSum_mathieu_expansion {f : ℂ → ℂ} {c : ℝ} (hc : 0 < c)
       (∀ z, |z.im| < c → Summable fun n => ‖term n z‖) ∧
       TendstoLocallyUniformlyOn (fun N z => ∑ n ∈ Finset.range N, term n z) f atTop
         {z | |z.im| < c} := by
-  sorry
+  exact hasSum_periodicMathieu_expansion hc hf hper q
 
 /-- **DLMF 28.11.3**: `1 = 2 ∑_{n ≥ 0} A^{2n}_0(q) ce_{2n}(z, q)` (real `q`, `z ∈ ℂ`). -/
 @[dlmf 28.11.E3]
 theorem hasSum_one_mathieuCe (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => 2 * mathieuFourierA (2 * n) 0 q * mathieuCe (2 * n) z q) 1 := by
-  sorry
+  exact hasSum_one_periodicMathieu q z
 
 /-- **DLMF 28.11.4**: `cos 2mz = ∑_{n ≥ 0} A^{2n}_{2m}(q) ce_{2n}(z, q)`, `m ≠ 0`. -/
 @[dlmf 28.11.E4]
 theorem hasSum_cos_even_mathieuCe {m : ℕ} (hm : m ≠ 0) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierA (2 * n) (2 * m) q * mathieuCe (2 * n) z q)
       (Complex.cos (2 * m * z)) := by
-  sorry
+  exact hasSum_cos_even_periodicMathieu hm q z
 
 /-- **DLMF 28.11.5**: `cos(2m+1)z = ∑_{n ≥ 0} A^{2n+1}_{2m+1}(q) ce_{2n+1}(z, q)`. -/
 @[dlmf 28.11.E5]
 theorem hasSum_cos_odd_mathieuCe (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierA (2 * n + 1) (2 * m + 1) q * mathieuCe (2 * n + 1) z q)
       (Complex.cos ((2 * m + 1) * z)) := by
-  sorry
+  exact hasSum_cos_odd_periodicMathieu m q z
 
 /-- **DLMF 28.11.6**: `sin(2m+1)z = ∑_{n ≥ 0} B^{2n+1}_{2m+1}(q) se_{2n+1}(z, q)`. -/
 @[dlmf 28.11.E6]
 theorem hasSum_sin_odd_mathieuSe (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierB (2 * n + 1) (2 * m + 1) q * mathieuSe (2 * n + 1) z q)
       (Complex.sin ((2 * m + 1) * z)) := by
-  sorry
+  exact hasSum_sin_odd_periodicMathieu m q z
 
 /-- **DLMF 28.11.7**: `sin(2m+2)z = ∑_{n ≥ 0} B^{2n+2}_{2m+2}(q) se_{2n+2}(z, q)`. -/
 @[dlmf 28.11.E7]
 theorem hasSum_sin_even_mathieuSe (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierB (2 * n + 2) (2 * m + 2) q * mathieuSe (2 * n + 2) z q)
       (Complex.sin ((2 * m + 2) * z)) := by
-  sorry
+  exact hasSum_sin_even_periodicMathieu m q z
 
 end DLMF.Mathieu

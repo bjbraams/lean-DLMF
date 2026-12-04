@@ -37,6 +37,8 @@ separated boundary conditions, used for the Mathieu eigenvalues `a_n(q)`, `b_n(q
   `α cos kx + (β / k) sin kx` of `y'' = -k² y` (Grönwall).
 * `exists_encard_inter_Iio_eq`: enumeration of an infinite discrete set bounded below.
 * `finsum_threshold_spec`: enumeration with multiplicity by cumulative counting thresholds.
+* `finsum_threshold_index_bounds`, `finsum_threshold_eq_of_index_bounds`: the range of indices
+  for a threshold of a given multiplicity.
 * `zeros_Icc_finite_of_analyticAt`: a real analytic function that does not vanish identically
   has finitely many zeros in a compact interval.
 * `exists_zero_encard_inter_Iio_eq`: for every `k` the boundary function has a zero with
@@ -107,21 +109,19 @@ theorem exists_encard_inter_Iio_eq {S : Set ℝ} (hinf : S.Infinite) (hfin : ∀
     rw [hset, Set.encard_insert_of_notMem (fun h : x ∈ S ∩ Iio x => lt_irrefl x h.2), hxk]
     push_cast; rfl
 
-/-- If a natural-valued weight on the reals is nonzero infinitely often and its support below
-each threshold is finite, the infima of its cumulative count thresholds enumerate its support,
-with multiplicity, and tend to infinity. -/
-theorem finsum_threshold_spec {w : ℝ → ℕ}
+/-- Cumulative counting thresholds are attained and enumerate the support in increasing order. -/
+private theorem finsum_threshold_spec_isLeast {w : ℝ → ℕ}
     (hfin : ∀ t : ℝ, (Function.support w ∩ Iic t).Finite) (hinf : (Function.support w).Infinite) :
     let count (t : ℝ) := ∑ᶠ x ∈ Iic t, w x
     let threshold (n : ℕ) := sInf {t : ℝ | n + 1 ≤ count t}
-    (∀ n, w (threshold n) ≠ 0) ∧
+    (∀ n, w (threshold n) ≠ 0 ∧ IsLeast {t : ℝ | n + 1 ≤ count t} (threshold n)) ∧
       (∀ x : ℝ, w x ≠ 0 ↔ ∃ n, x = threshold n) ∧ Tendsto threshold atTop atTop := by
   classical
   let S := Function.support w
   dsimp only
   let count (t : ℝ) := ∑ᶠ x ∈ Iic t, w x
   let threshold (n : ℕ) := sInf {t : ℝ | n + 1 ≤ count t}
-  change (∀ n, w (threshold n) ≠ 0) ∧
+  change (∀ n, w (threshold n) ≠ 0 ∧ IsLeast {t : ℝ | n + 1 ≤ count t} (threshold n)) ∧
     (∀ x : ℝ, w x ≠ 0 ↔ ∃ n, x = threshold n) ∧ Tendsto threshold atTop atTop
   have hfin' (t : ℝ) : (S ∩ Iio t).Finite := (hfin t).subset
     (inter_subset_inter_right _ Iio_subset_Iic_self)
@@ -183,7 +183,7 @@ theorem finsum_threshold_spec {w : ℝ → ℕ}
     dsimp only [threshold]
     rw [h.csInf_eq]
     exact ⟨ht, h⟩
-  refine ⟨fun n => (hspec n).1, fun x => ⟨fun hx => ?_, ?_⟩, ?_⟩
+  refine ⟨hspec, fun x => ⟨fun hx => ?_, ?_⟩, ?_⟩
   · have hx' : 0 < count x := by
       rw [hcount]
       exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨x,
@@ -202,6 +202,103 @@ theorem finsum_threshold_spec {w : ℝ → ℕ}
     have hw : n + 1 ≤ count (threshold n) := (hspec n).2.1
     have hm := hmono h.le
     omega
+
+/-- If a natural-valued weight on the reals is nonzero infinitely often and its support below
+each threshold is finite, the infima of its cumulative count thresholds enumerate its support,
+with multiplicity, and tend to infinity. -/
+theorem finsum_threshold_spec {w : ℝ → ℕ}
+    (hfin : ∀ t : ℝ, (Function.support w ∩ Iic t).Finite) (hinf : (Function.support w).Infinite) :
+    let count (t : ℝ) := ∑ᶠ x ∈ Iic t, w x
+    let threshold (n : ℕ) := sInf {t : ℝ | n + 1 ≤ count t}
+    (∀ n, w (threshold n) ≠ 0) ∧
+      (∀ x : ℝ, w x ≠ 0 ↔ ∃ n, x = threshold n) ∧ Tendsto threshold atTop atTop := by
+  obtain ⟨h, hc, hl⟩ := finsum_threshold_spec_isLeast hfin hinf
+  exact ⟨fun n => (h n).1, hc, hl⟩
+
+/-- Finite initial support makes the count strictly below a threshold realizable at a
+smaller threshold. -/
+private theorem exists_finsum_Iic_eq_finsum_Iio {w : ℝ → ℕ} {t : ℝ}
+    (hfin : (Function.support w ∩ Iio t).Finite) :
+    ∃ u < t, (∑ᶠ x ∈ Iic u, w x) = ∑ᶠ x ∈ Iio t, w x := by
+  let T := insert (t - 1) (Function.support w ∩ Iio t)
+  have hT : T.Finite := hfin.insert _
+  have hTne : T.Nonempty := ⟨t - 1, mem_insert _ _⟩
+  obtain ⟨u, hu, hmax⟩ := Set.exists_max_image T id hT hTne
+  have hut : u < t := by
+    rcases (mem_insert_iff.mp hu) with rfl | hu'
+    · linarith
+    · exact hu'.2
+  refine ⟨u, hut, ?_⟩
+  have hs : Iic u ∩ Function.support w = Iio t ∩ Function.support w := by
+    ext x
+    constructor
+    · intro hx
+      exact ⟨lt_of_le_of_lt hx.1 hut, hx.2⟩
+    · intro hx
+      exact ⟨hmax x (mem_insert_of_mem _ ⟨hx.2, hx.1⟩), hx.2⟩
+  rw [← finsum_mem_inter_support w, hs, finsum_mem_inter_support w]
+
+private theorem finsum_Iic_eq_add_Iio {w : ℝ → ℕ} {t : ℝ}
+    (hfin : (Function.support w ∩ Iio t).Finite) :
+    (∑ᶠ x ∈ Iic t, w x) = (∑ᶠ x ∈ Iio t, w x) + w t := by
+  rw [show Iic t = insert t (Iio t) by
+    ext x
+    simp only [mem_Iic, mem_insert_iff, mem_Iio]
+    exact le_iff_eq_or_lt, finsum_mem_insert' w (lt_irrefl t) (inter_comm .. ▸ hfin)]
+  exact add_comm _ _
+
+/-- Every index lies in the block determined by the count strictly below its threshold and
+the weight at the threshold. -/
+theorem finsum_threshold_index_bounds {w : ℝ → ℕ}
+    (hfin : ∀ t : ℝ, (Function.support w ∩ Iic t).Finite) (hinf : (Function.support w).Infinite)
+    (n : ℕ) :
+    let t := sInf {t : ℝ | n + 1 ≤ ∑ᶠ x ∈ Iic t, w x}
+    let before := ∑ᶠ x ∈ Iio t, w x
+    before ≤ n ∧ n < before + w t := by
+  intro t before
+  have ht := ((finsum_threshold_spec_isLeast hfin hinf).1 n).2
+  change IsLeast {u : ℝ | n + 1 ≤ ∑ᶠ x ∈ Iic u, w x} t at ht
+  have hfin' : (Function.support w ∩ Iio t).Finite :=
+    (hfin t).subset (inter_subset_inter_right _ Iio_subset_Iic_self)
+  obtain ⟨u, hut, hu⟩ := exists_finsum_Iic_eq_finsum_Iio hfin'
+  have he : (∑ᶠ x ∈ Iic t, w x) = before + w t := finsum_Iic_eq_add_Iio hfin'
+  refine ⟨le_of_not_gt fun h => ?_, ?_⟩
+  · have hh : u ∈ {u : ℝ | n + 1 ≤ ∑ᶠ x ∈ Iic u, w x} := by
+      change n + 1 ≤ ∑ᶠ x ∈ Iic u, w x
+      rw [hu]
+      exact h
+    exact hut.not_ge (ht.2 hh)
+  · have hh := ht.1
+    change n + 1 ≤ ∑ᶠ x ∈ Iic t, w x at hh
+    rwa [he] at hh
+
+/-- The count strictly below a value and its weight determine precisely the indices at that
+value. -/
+theorem finsum_threshold_eq_of_index_bounds {w : ℝ → ℕ}
+    (hfin : ∀ t : ℝ, (Function.support w ∩ Iic t).Finite) (hinf : (Function.support w).Infinite)
+    {t : ℝ} {n : ℕ} (hbefore : (∑ᶠ x ∈ Iio t, w x) ≤ n)
+    (hafter : n < (∑ᶠ x ∈ Iio t, w x) + w t) :
+    sInf {u : ℝ | n + 1 ≤ ∑ᶠ x ∈ Iic u, w x} = t := by
+  let e := sInf {u : ℝ | n + 1 ≤ ∑ᶠ x ∈ Iic u, w x}
+  have he := ((finsum_threshold_spec_isLeast hfin hinf).1 n).2
+  change IsLeast {u : ℝ | n + 1 ≤ ∑ᶠ x ∈ Iic u, w x} e at he
+  have hfin' : (Function.support w ∩ Iio t).Finite :=
+    (hfin t).subset (inter_subset_inter_right _ Iio_subset_Iic_self)
+  have ht : t ∈ {u : ℝ | n + 1 ≤ ∑ᶠ x ∈ Iic u, w x} := by
+    change n + 1 ≤ ∑ᶠ x ∈ Iic t, w x
+    rw [finsum_Iic_eq_add_Iio hfin']
+    omega
+  refine le_antisymm (he.2 ht) ?_
+  by_contra! hlt
+  have hle : (∑ᶠ x ∈ Iic e, w x) ≤ ∑ᶠ x ∈ Iio t, w x := by
+    rw [← finsum_mem_inter_support w, inter_comm, finsum_mem_eq_finite_toFinset_sum w (hfin e),
+      ← finsum_mem_inter_support w, inter_comm (Iio t) (Function.support w),
+      finsum_mem_eq_finite_toFinset_sum w hfin']
+    refine Finset.sum_le_sum_of_subset fun x hx => hfin'.mem_toFinset.mpr ?_
+    have hx' := (hfin e).mem_toFinset.mp hx
+    exact ⟨hx'.1, lt_of_le_of_lt hx'.2 hlt⟩
+  have he' : n + 1 ≤ ∑ᶠ x ∈ Iic e, w x := he.1
+  omega
 
 /-! ### Zeros of real restrictions of entire functions -/
 

@@ -10,6 +10,7 @@ public import Mathlib.Basic.Rel
 import TauCeti.Combinatorics.Enumerative.Partition.Basic
 meta import Lean.Meta.Tactic.NormCast
 import Mathlib.Logic.Equiv.PartialEquiv
+import Mathlib.Data.Multiset.Lattice
 import Mathlib.Order.SuccPred.Nat
 import Mathlib.GroupTheory.GroupAction.Ring
 import Mathlib.Tactic.Linarith.Frontend
@@ -291,14 +292,16 @@ private lemma dominatesStaircase_partsSortDesc (k s : ℕ) {m n : ℕ} (p : n.Pa
   refine ⟨hG, hlen, by rw [hlen] at hsum; omega, ?_⟩
   exact (isChain_staircaseSub k s hP.isChain).pairwise
 
-/-- The staircase bijection: partitions of `n` into exactly `m` parts, any two differing by at
-least `k`, all parts at least `s ≥ 1`, correspond to partitions of `n - (k C(m,2) + s m)` into at
-most `m` parts. -/
-private lemma card_partsDiffer_eq_card_card_parts_le (k s m : ℕ) (hs : 1 ≤ s) {n N : ℕ}
+/-- The staircase bijection, with zeros padding the shorter partition. -/
+private noncomputable def staircaseEquiv (k s m : ℕ) (hs : 1 ≤ s) {n N : ℕ}
     (hN : N + (k * m.choose 2 + s * m) = n) :
-    #{p : n.Partition | (∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, a + k ≤ b ∨ b + k ≤ a) ∧
-        (∀ i ∈ p.parts, s ≤ i) ∧ p.parts.card = m} =
-      #{q : N.Partition | q.parts.card ≤ m} := by
+    (↑({p : n.Partition | PartsDifferAtLeast k p ∧ (∀ i ∈ p.parts, s ≤ i) ∧
+        p.parts.card = m} : Finset n.Partition) : Type) ≃
+      (↑({q : N.Partition | q.parts.card ≤ m} : Finset N.Partition) : Type) := by
+  let S : Finset n.Partition :=
+    {p : n.Partition | PartsDifferAtLeast k p ∧ (∀ i ∈ p.parts, s ≤ i) ∧ p.parts.card = m}
+  let T : Finset N.Partition := {q : N.Partition | q.parts.card ≤ m}
+  change S ≃ T
   have hsrc : ∀ p : n.Partition, (∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, a + k ≤ b ∨ b + k ≤ a) →
       (∀ i ∈ p.parts, s ≤ i) → p.parts.card = m →
       DominatesStaircase k s (partsSortDesc p) ∧ (partsSortDesc p).length = m ∧
@@ -326,23 +329,34 @@ private lemma card_partsDiffer_eq_card_card_parts_le (k s m : ℕ) (hs : 1 ≤ s
   have hpad_add : ∀ L : List ℕ, L.Pairwise (· ≥ ·) →
       (staircaseAdd k s L).Pairwise (fun a b => b + k ≤ a) := fun L hL =>
     pairwise_add_le_of_isChain k (isChain_staircaseAdd k s hL.isChain)
-  refine Finset.card_bij' (fun p hp => ⟨↑((staircaseSub k s (partsSortDesc p)).filter (0 < ·)),
+  let toPartition (p : S) : N.Partition :=
+    ⟨↑((staircaseSub k s (partsSortDesc p.val)).filter (0 < ·)),
       fun {i} hi => by simpa using (List.mem_filter.mp (Multiset.mem_coe.mp hi)).2, by
-        simp only [mem_filter, mem_univ, true_and] at hp
-        obtain ⟨-, -, hsum, -⟩ := hsrc p hp.1 hp.2.1 hp.2.2
-        rw [Multiset.sum_coe, sum_filter_pos, hsum]⟩)
-    (fun q hq => ⟨↑(staircaseAdd k s (partsSortDesc q ++ List.replicate (m - q.parts.card) 0)),
+        have hp := p.property
+        simp only [S, mem_filter, mem_univ, true_and] at hp
+        obtain ⟨-, -, hsum, -⟩ := hsrc p.val hp.1 hp.2.1 hp.2.2
+        rw [Multiset.sum_coe, sum_filter_pos, hsum]⟩
+  let fromPartition (q : T) : n.Partition :=
+    ⟨↑(staircaseAdd k s (partsSortDesc q.val ++ List.replicate (m - q.val.parts.card) 0)),
       fun {i} hi => by have := le_of_mem_staircaseAdd k s (Multiset.mem_coe.mp hi); omega, by
-        simp only [mem_filter, mem_univ, true_and] at hq
-        obtain ⟨hlen, hsum, -⟩ := htgt q hq
-        rw [Multiset.sum_coe, sum_staircaseAdd, hlen, hsum, hN]⟩) ?_ ?_ ?_ ?_
-  · intro p hp
-    simp only [mem_filter, mem_univ, true_and] at hp ⊢
+        have hq := q.property
+        simp only [T, mem_filter, mem_univ, true_and] at hq
+        obtain ⟨hlen, hsum, -⟩ := htgt q.val hq
+        rw [Multiset.sum_coe, sum_staircaseAdd, hlen, hsum, hN]⟩
+  refine
+    { toFun := fun p => ⟨toPartition p, ?_⟩
+      invFun := fun q => ⟨fromPartition q, ?_⟩
+      left_inv := ?_
+      right_inv := ?_ }
+  · obtain ⟨p, hp⟩ := p
+    simp only [S, T, mem_filter, mem_univ, true_and] at hp ⊢
     obtain ⟨-, hlen, -, -⟩ := hsrc p hp.1 hp.2.1 hp.2.2
+    dsimp only [toPartition]
     rw [Multiset.coe_card]
     exact (List.length_filter_le _ _).trans (by rw [length_staircaseSub, hlen])
-  · intro q hq
-    simp only [mem_filter, mem_univ, true_and] at hq ⊢
+  · obtain ⟨q, hq⟩ := q
+    simp only [S, T, mem_filter, mem_univ, true_and] at hq ⊢
+    dsimp only [fromPartition]
     obtain ⟨hlen, -, hpw⟩ := htgt q hq
     refine ⟨fun a ha b hb => ?_, fun i hi =>
         le_of_mem_staircaseAdd k s (Multiset.mem_coe.mp hi), ?_⟩
@@ -350,21 +364,23 @@ private lemma card_partsDiffer_eq_card_card_parts_le (k s m : ℕ) (hs : 1 ≤ s
       exact parts_differ_of_pairwise_add_le k (hpad_add _ hpw) a (Multiset.mem_coe.mp ha) b
         (Multiset.mem_coe.mp hb)
     · rw [Multiset.coe_card, length_staircaseAdd, hlen]
-  · intro p hp
-    simp only [mem_filter, mem_univ, true_and] at hp
+  · rintro ⟨p, hp⟩
+    simp only [S, mem_filter, mem_univ, true_and] at hp
     obtain ⟨hG, hlen, -, hpw⟩ := hsrc p hp.1 hp.2.1 hp.2.2
+    apply Subtype.ext
     apply Nat.Partition.ext
-    simp only
+    dsimp only [fromPartition, toPartition]
     rw [show partsSortDesc (⟨↑((staircaseSub k s (partsSortDesc p)).filter (0 < ·)), _, _⟩ :
         N.Partition) = (staircaseSub k s (partsSortDesc p)).filter (0 < ·) from
       sort_coe_of_pairwise_ge (hpw.filter _), Multiset.coe_card]
     rw [show m = (staircaseSub k s (partsSortDesc p)).length by rw [length_staircaseSub, hlen]]
     rw [filter_pos_append_replicate_zero hpw, staircaseAdd_staircaseSub k s hG, coe_partsSortDesc]
-  · intro q hq
-    simp only [mem_filter, mem_univ, true_and] at hq
+  · rintro ⟨q, hq⟩
+    simp only [T, mem_filter, mem_univ, true_and] at hq
     obtain ⟨-, -, hpw⟩ := htgt q hq
+    apply Subtype.ext
     apply Nat.Partition.ext
-    simp only
+    dsimp only [fromPartition, toPartition]
     rw [show partsSortDesc (⟨↑(staircaseAdd k s (partsSortDesc q ++
         List.replicate (m - q.parts.card) 0)), _, _⟩ : n.Partition) =
         staircaseAdd k s (partsSortDesc q ++ List.replicate (m - q.parts.card) 0) from
@@ -375,6 +391,18 @@ private lemma card_partsDiffer_eq_card_card_parts_le (k s m : ℕ) (hs : 1 ≤ s
         simpa using this,
       List.filter_eq_nil_iff.mpr fun a ha => by simp [(List.mem_replicate.mp ha).2],
       List.append_nil, coe_partsSortDesc]
+
+/-- The staircase bijection: partitions of `n` into exactly `m` parts, any two differing by at
+least `k`, all parts at least `s ≥ 1`, correspond to partitions of `n - (k C(m,2) + s m)` into at
+most `m` parts. -/
+private lemma card_partsDiffer_eq_card_card_parts_le (k s m : ℕ) (hs : 1 ≤ s) {n N : ℕ}
+    (hN : N + (k * m.choose 2 + s * m) = n) :
+    #{p : n.Partition | (∀ a ∈ p.parts, ∀ b ∈ p.parts.erase a, a + k ≤ b ∨ b + k ≤ a) ∧
+        (∀ i ∈ p.parts, s ≤ i) ∧ p.parts.card = m} =
+      #{q : N.Partition | q.parts.card ≤ m} := by
+  have H := Fintype.card_congr (staircaseEquiv k s m hs hN)
+  simp only [Fintype.card_coe] at H
+  simpa only [partsDifferAtLeast_iff] using H
 
 /-- If `n < k C(m,2) + s m` there is no such partition. -/
 private lemma card_partsDiffer_eq_zero (k s m : ℕ) {n : ℕ} (h : n < k * m.choose 2 + s * m) :
@@ -403,5 +431,119 @@ theorem card_partsDiffer_ge_eq_sum (k s n : ℕ) (hs : 1 ≤ s) :
     rfl
   · simp only [and_assoc]
     exact card_partsDiffer_eq_zero k s m (by omega)
+
+/-- The fixed-length count after subtracting the minimum-part and gap staircase. -/
+theorem card_partsDiffer_exactLength (k s m n : ℕ) (hs : 1 ≤ s) :
+    #{p : n.Partition | PartsDifferAtLeast k p ∧ (∀ i ∈ p.parts, s ≤ i) ∧ p.parts.card = m} =
+      if k * m.choose 2 + s * m ≤ n then
+        partitionCountAtMostParts m (n - (k * m.choose 2 + s * m)) else 0 := by
+  split_ifs with h
+  · exact card_partsDiffer_eq_card_card_parts_le k s m hs (by omega)
+  · exact card_partsDiffer_eq_zero k s m (by omega)
+
+
+private lemma sup_coe_list_eq_headD (L : List ℕ) (hL : L.Pairwise (· ≥ ·)) :
+    Multiset.sup (L : Multiset ℕ) = L.headD 0 := by
+  cases L with
+  | nil => rfl
+  | cons a t =>
+    change Multiset.sup (↑(a :: t) : Multiset ℕ) = a
+    apply le_antisymm
+    · refine Multiset.sup_le.mpr fun b hb => ?_
+      rcases List.mem_cons.mp (Multiset.mem_coe.mp hb) with rfl | hb
+      · exact le_rfl
+      · exact (List.pairwise_cons.mp hL).1 b hb
+    · exact Multiset.le_sup (Multiset.mem_coe.mpr (List.mem_cons_self ..))
+
+private lemma sup_staircaseAdd (k s : ℕ) (L : List ℕ) (hL : L.Pairwise (· ≥ ·)) :
+    Multiset.sup (staircaseAdd k s L : Multiset ℕ) = Multiset.sup (L : Multiset ℕ) +
+      (if L.length = 0 then 0 else k * (L.length - 1) + s) := by
+  have hA : (staircaseAdd k s L).Pairwise (· ≥ ·) :=
+    (pairwise_add_le_of_isChain k (isChain_staircaseAdd k s hL.isChain)).imp (by omega)
+  rw [sup_coe_list_eq_headD _ hA, sup_coe_list_eq_headD _ hL]
+  cases L <;> simp [staircaseAdd, List.headD]
+
+private lemma partition_largest_staircaseEquiv_symm (k s m : ℕ) (hs : 1 ≤ s) {n N : ℕ}
+    (hN : N + (k * m.choose 2 + s * m) = n)
+    (q : ↥({q : N.Partition | q.parts.card ≤ m} : Finset N.Partition)) :
+    ((staircaseEquiv k s m hs hN).symm q).val.parts.sup =
+      q.val.parts.sup + (if m = 0 then 0 else k * (m - 1) + s) := by
+  let L := partsSortDesc q.val ++ List.replicate (m - q.val.parts.card) 0
+  have hq : q.val.parts.card ≤ m := (mem_filter.mp q.property).2
+  have hLC : L.length = m := by
+    have hl : (partsSortDesc q.val).length = q.val.parts.card := by
+      rw [← Multiset.coe_card, coe_partsSortDesc]
+    simp only [L, List.length_append, List.length_replicate, hl]
+    omega
+  have hL : L.Pairwise (· ≥ ·) := by
+    rw [List.pairwise_append]
+    refine ⟨pairwise_partsSortDesc q.val, List.pairwise_replicate.mpr (Or.inr le_rfl),
+      fun a _ b hb => ?_⟩
+    rw [(List.mem_replicate.mp hb).2]
+    exact Nat.zero_le a
+  change Multiset.sup (staircaseAdd k s L : Multiset ℕ) = _
+  rw [sup_staircaseAdd k s L hL, hLC]
+  have hzeros : Multiset.sup (List.replicate (m - q.val.parts.card) 0 : Multiset ℕ) = 0 := by
+    apply le_antisymm _ (Nat.zero_le _)
+    refine Multiset.sup_le.mpr fun b hb => ?_
+    exact (List.mem_replicate.mp (Multiset.mem_coe.mp hb)).2.le
+  dsimp only [L]
+  rw [← Multiset.coe_add, Multiset.sup_add, coe_partsSortDesc, hzeros,
+    show (0 : ℕ) = ⊥ from rfl, sup_bot_eq]
+
+/-- The staircase bijection shifts the largest part by the height of its first step. -/
+theorem card_partsDiffer_exactLength_largest (k s m j n : ℕ) (hs : 1 ≤ s) :
+    #{p : n.Partition | PartsDifferAtLeast k p ∧ (∀ i ∈ p.parts, s ≤ i) ∧
+        p.parts.card = m ∧ p.parts.sup = j} =
+      if k * m.choose 2 + s * m ≤ n then
+        #{q : (n - (k * m.choose 2 + s * m)).Partition |
+          q.parts.card ≤ m ∧ q.parts.sup + (if m = 0 then 0 else k * (m - 1) + s) = j}
+      else 0 := by
+  by_cases h : k * m.choose 2 + s * m ≤ n
+  · rw [ite_eq_left h]
+    let N := n - (k * m.choose 2 + s * m)
+    have hN : N + (k * m.choose 2 + s * m) = n := by omega
+    let e := staircaseEquiv k s m hs hN
+    let t := if m = 0 then 0 else k * (m - 1) + s
+    have hmax (q : ↥({q : N.Partition | q.parts.card ≤ m} : Finset N.Partition)) :
+        (e.symm q).val.parts.sup = q.val.parts.sup + t :=
+      partition_largest_staircaseEquiv_symm k s m hs hN q
+    have hmax' (p : ↥({p : n.Partition | PartsDifferAtLeast k p ∧
+        (∀ i ∈ p.parts, s ≤ i) ∧ p.parts.card = m} : Finset n.Partition)) :
+        p.val.parts.sup = (e p).val.parts.sup + t := by
+      simpa only [e.symm_apply_apply] using hmax (e p)
+    refine Finset.card_bij'
+      (fun p hp => (e ⟨p, by
+        simp only [mem_filter, mem_univ, true_and] at hp ⊢
+        exact ⟨hp.1, hp.2.1, hp.2.2.1⟩⟩).val)
+      (fun q hq => (e.symm ⟨q, by
+        simp only [mem_filter, mem_univ, true_and] at hq ⊢
+        exact hq.1⟩).val) ?_ ?_ ?_ ?_
+    · intro p hp
+      let p₀ : ↥({p : n.Partition |
+          PartsDifferAtLeast k p ∧ (∀ i ∈ p.parts, s ≤ i) ∧ p.parts.card = m} :
+          Finset n.Partition) :=
+        ⟨p, by simp only [mem_filter, mem_univ, true_and] at hp ⊢
+               exact ⟨hp.1, hp.2.1, hp.2.2.1⟩⟩
+      change (e p₀).val ∈ _
+      have hcard := (mem_filter.mp (e p₀).property).2
+      simp only [mem_filter, mem_univ, true_and] at hp ⊢
+      exact ⟨hcard, (hmax' p₀).symm.trans hp.2.2.2⟩
+    · intro q hq
+      let q₀ : ↥({q : N.Partition | q.parts.card ≤ m} : Finset N.Partition) :=
+        ⟨q, by simp only [mem_filter, mem_univ, true_and] at hq ⊢
+               exact hq.1⟩
+      change (e.symm q₀).val ∈ _
+      have H := (mem_filter.mp (e.symm q₀).property).2
+      simp only [mem_filter, mem_univ, true_and] at hq ⊢
+      exact ⟨H.1, H.2.1, H.2.2, (hmax q₀).trans hq.2⟩
+    · intro p hp
+      exact congrArg Subtype.val (e.symm_apply_apply _)
+    · intro q hq
+      exact congrArg Subtype.val (e.apply_symm_apply _)
+  · rw [ite_eq_right h, card_eq_zero, filter_eq_empty_iff]
+    rintro p - ⟨hd, hmin, hcard, _⟩
+    have H := (dominatesStaircase_partsSortDesc k s p hd hmin hcard).2.2.1
+    omega
 
 end DLMF.Combinatorics

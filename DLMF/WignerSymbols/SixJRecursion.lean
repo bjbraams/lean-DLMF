@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.WignerSymbols.Basic.Definitions
-import DLMF.WignerSymbols.SixJ
+import DLMF.WignerSymbols.SixJValues
 import DLMF.WignerSymbols.SixJDefinition
 import DLMF.WignerSymbols.FactorialHelpers
 

@@ -8,6 +8,8 @@ module
 
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import DLMF.GeneralizedHypergeometric.PathContinuation
+public import DLMF.GeneralizedHypergeometric.PrincipalParameterAnalyticity
 import Mathlib.Analysis.Complex.AbelLimit
 import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
@@ -619,34 +621,6 @@ theorem generalizedHypergeometric_diverges_nonzero {a b : Multiset ℂ} (h : b.c
   rw [generalizedHypergeometric_radius_zero h hb ha] at hr
   have : z = 0 := by simpa using hr
   exact hz this
-
-/-- General branches continue along every path avoiding the possible finite singularities zero and
-one. -/
-theorem generalizedHypergeometric_continuation_along {a b : Multiset ℂ} (h : a.card = b.card + 1)
-    (γ : ℝ → ℂ) (hc : ContinuousOn γ (Icc 0 1))
-    (hs : ∀ t ∈ Icc (0 : ℝ) 1, γ t ≠ 0 ∧ γ t ≠ 1) (h0 : ‖γ 0‖ < 1) :
-    ∃ F : ℝ → ℂ → ℂ, TauCeti.IsAnalyticContinuationAlong F γ (Icc 0 1) ∧
-      F 0 =ᶠ[𝓝 (γ 0)] Complex.regularizedHGFun a b := by
-  sorry
-
-/-- The regularized principal branch is jointly entire in all parameters at every nonsingular fixed
-argument. -/
-@[dlmf 16.2.E5]
-theorem regularizedGeneralizedHypergeometric_parameter_entire {p q : ℕ} (h : p ≤ q + 1) {z : ℂ}
-    (hz : p = q + 1 → z ≠ 1) :
-    Differentiable ℂ (fun P : (Fin p → ℂ) × (Fin q → ℂ) =>
-      regularizedGeneralizedHypergeometric (parametersOfFin P.1) (parametersOfFin P.2) z) := by
-  sorry
-
-/-- Every fixed analytically continued regularized branch is jointly entire in its parameters. -/
-@[dlmf 16.2.E5]
-theorem generalizedContinued_parameter_entire {q : ℕ} (γ : ℝ → ℂ) (hc : ContinuousOn γ (Icc 0 1))
-    (hs : ∀ t ∈ Icc (0 : ℝ) 1, γ t ≠ 0 ∧ γ t ≠ 1) (h0 : ‖γ 0‖ < 1)
-    (F : ((Fin (q + 1) → ℂ) × (Fin q → ℂ)) → ℝ → ℂ → ℂ)
-    (hF : ∀ P, TauCeti.IsAnalyticContinuationAlong (F P) γ (Icc 0 1) ∧
-      F P 0 =ᶠ[𝓝 (γ 0)] Complex.regularizedHGFun (parametersOfFin P.1) (parametersOfFin P.2)) :
-    Differentiable ℂ (fun P => F P 1 (γ 1)) := by
-  sorry
 
 /-- For `p` upper and `p` lower parameters, regular lower parameters and a non-terminating upper
 list, the entire function `pFp(a; b; z)` has finitely many complex zeros if and only if the upper

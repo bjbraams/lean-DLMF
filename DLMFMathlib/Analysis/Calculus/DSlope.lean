@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import TauCeti.Analysis.Calculus.DSlope.Integral
 
 /-!
@@ -134,3 +135,16 @@ theorem continuousOn_dslope_parametric
   simpa only [Function.comp_def, L, UniformSpace.Completion.coe_toComplₗᵢ,
     UniformSpace.Completion.coe_toComplL] using (L.dslope_comp (f p.1) a p.2
     (fun _ => (hd p.1 a ha).differentiableAt)).symm
+
+/-- Reflection of the argument changes the sign of a divided difference based at zero. -/
+theorem dslope_reflect_zero {f g : ℝ → ℝ} (he : ∀ w, f (-w) = g w) (w : ℝ) :
+    dslope f 0 (-w) = -dslope g 0 w := by
+  by_cases hw : w = 0
+  · subst w
+    have H : (fun x => f (-x)) = g := funext he
+    have hd := deriv_comp_neg (f := f) (x := (0 : ℝ))
+    rw [H, neg_zero] at hd
+    simpa only [neg_zero, dslope_same, neg_neg] using congrArg Neg.neg hd.symm
+  · have h₀ : f 0 = g 0 := by simpa only [neg_zero] using he 0
+    rw [dslope_of_ne _ (neg_ne_zero.mpr hw), dslope_of_ne _ hw,
+      slope_def_field, slope_def_field, sub_zero, sub_zero, he, h₀, div_neg]

@@ -7,11 +7,14 @@ module
 
 public import DLMF.Mathieu.Basic.Spectral
 public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Analytic.Basic
 import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
 
 import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
 
 import DLMF.Mathieu.Properties.BasicSolutions
+import DLMF.Mathieu.ParameterAnalyticity
+import TauCeti.Analysis.Analytic.Inverse
 import DLMF.Mathieu.SturmBridge
 import DLMFMathlib.Analysis.ODE.SturmDeformationContinuity
 import DLMF.Mathieu.Basic.SpectralExistence
@@ -452,6 +455,37 @@ private lemma continuous_nthLeast (e b : Bool) (k : ℕ)
 /-- `((π / 2 : ℝ) : ℂ) = π / 2`. -/
 private lemma ofReal_pi_div_two' : ((π / 2 : ℝ) : ℂ) = (π : ℂ) / 2 := by push_cast; ring
 
+/-- The characteristic function is analytic in the spectral and deformation parameters. -/
+private lemma analyticAt_characteristicValue (e b : Bool) (p : ℝ × ℝ) :
+    AnalyticAt ℝ (fun v : ℝ × ℝ => characteristicValue e b v.2 v.1) p := by
+  let E (v : ℝ × ℝ) : (ℂ × ℂ) × ℂ := (((v.2 : ℂ), (v.1 : ℂ)), (π / 2 : ℝ))
+  let W (v : (ℂ × ℂ) × ℂ) :=
+    (fundamentalSolution b v.1.1 v.1.2 v.2, deriv (fundamentalSolution b v.1.1 v.1.2) v.2)
+  have hW : AnalyticAt ℂ W (E p) := by
+    cases b
+    · exact analyticAt_mathieuWI_jet (E p)
+    · exact analyticAt_mathieuWII_jet (E p)
+  have hE : AnalyticAt ℝ E p :=
+    (((Complex.ofRealCLM.analyticAt _).comp analyticAt_snd).prod
+      ((Complex.ofRealCLM.analyticAt _).comp analyticAt_fst)).prod analyticAt_const
+  have h := hW.restrictScalars.comp hE
+  cases e
+  · exact (Complex.reCLM.analyticAt _).comp (analyticAt_fst.comp h)
+  · exact (Complex.reCLM.analyticAt _).comp (analyticAt_snd.comp h)
+
+/-- A continuous branch of real characteristic roots is analytic by simplicity. -/
+private lemma analyticAt_of_continuous_characteristicRoot (e b : Bool) {f : ℝ → ℝ}
+    (hf : Continuous f) (hroot : ∀ q, characteristicValue e b (f q) q = 0) (q : ℝ) :
+    AnalyticAt ℝ f q := by
+  have hsimple : deriv (fun a => characteristicValue e b a q) (f q) ≠ 0 := by
+    rw [(hasDerivAt_characteristicValue e b (f q) q).deriv]
+    exact differenceSlope_ne_zero e b (hroot q)
+  obtain ⟨g, hg, -, -, hgraph⟩ :=
+    (analyticAt_characteristicValue e b (q, f q)).exists_analyticAt_eventually_eq_zero_iff
+      (hroot q) hsimple
+  have h := (continuous_id.prodMk hf).continuousAt (x := q).tendsto.eventually hgraph
+  exact hg.congr (h.mono fun t ht => ht.mp (hroot t))
+
 /-- The even characteristic spectrum equals the corresponding zero set. -/
 private lemma mathieuSpecA_eq (n : ℕ) (q : ℝ) :
     mathieuSpecA n q = {a : ℝ | characteristicValue (decide (Even n)) false a q = 0} := by
@@ -499,6 +533,22 @@ theorem continuous_mathieuB (n : ℕ) : Continuous (mathieuB n) := by
   rw [e]
   exact continuous_nthLeast _ _ _ fun q => by
     rw [← mathieuSpecB_eq]; exact mathieuSpecB_exists n q _
+
+/-- Each real spectral branch of the first fundamental solution is real analytic. -/
+theorem analyticAt_mathieuA (n : ℕ) (q : ℝ) : AnalyticAt ℝ (mathieuA n) q := by
+  refine analyticAt_of_continuous_characteristicRoot (decide (Even n)) false
+    (continuous_mathieuA n) (fun t => ?_) q
+  have h := (mathieuA_spec n t).1
+  rw [mathieuSpecA_eq] at h
+  exact h
+
+/-- Each real spectral branch of the second fundamental solution is real analytic. -/
+theorem analyticAt_mathieuB {n : ℕ} (hn : n ≠ 0) (q : ℝ) : AnalyticAt ℝ (mathieuB n) q := by
+  refine analyticAt_of_continuous_characteristicRoot (!decide (Even n)) true
+    (continuous_mathieuB n) (fun t => ?_) q
+  have h := (mathieuB_spec hn t).1
+  rw [mathieuSpecB_eq] at h
+  exact h
 
 namespace SpectralContinuity
 

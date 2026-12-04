@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMFMathlib.Analysis.Asymptotics.AnalyticPairComposition
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticExpansion
 public import DLMFMathlib.Analysis.Asymptotics.AsymptoticInversion
 public import DLMFMathlib.Analysis.Asymptotics.BinomialPowerSeries
@@ -25,6 +26,7 @@ public import DLMFMathlib.Analysis.Asymptotics.ExponentialPowerSeries
 public import DLMFMathlib.Analysis.Asymptotics.FactorialPowerSum
 public import DLMFMathlib.Analysis.Asymptotics.FourierEndpointIntegrableDerivative
 public import DLMFMathlib.Analysis.Asymptotics.FractionalLogWatson
+public import DLMFMathlib.Analysis.Asymptotics.GaussianErfcExpansion
 public import DLMFMathlib.Analysis.Asymptotics.HalfLineBoundedness
 public import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
 public import DLMFMathlib.Analysis.Asymptotics.IntegralMajorants
@@ -61,7 +63,9 @@ public import DLMFMathlib.Analysis.Asymptotics.SingularFourierRemainders
 public import DLMFMathlib.Analysis.Asymptotics.SparsePowerSeries
 public import DLMFMathlib.Analysis.Asymptotics.StationaryEndpointLeading
 public import DLMFMathlib.Analysis.Asymptotics.StationaryPhase
+public import DLMFMathlib.Analysis.Asymptotics.StieltjesPowerRemainders
 public import DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder
+public import DLMFMathlib.Analysis.Asymptotics.UniformInversePowers
 public import DLMFMathlib.Analysis.Asymptotics.Watson
 public import DLMFMathlib.Analysis.Asymptotics.WatsonComplexKernel
 public import DLMFMathlib.Analysis.Asymptotics.WatsonComplexLog
@@ -128,6 +132,10 @@ Umbrella module of `DLMFMathlib/Analysis/Asymptotics/`.
   point at an endpoint.
 * `DLMFMathlib.Analysis.Asymptotics.StieltjesRemainder`:
   remainders of Stieltjes transforms.
+* `DLMFMathlib.Analysis.Asymptotics.GaussianErfcExpansion`:
+  Uniform Gaussian tail and whole-mass expansions.
+* `DLMFMathlib.Analysis.Asymptotics.UniformInversePowers`:
+  Division of uniform inverse-power expansions with variable coefficients.
 * `DLMFMathlib.Analysis.Asymptotics.Watson`: Watson's lemma for Laplace transforms.
 * `DLMFMathlib.Analysis.Asymptotics.WatsonKernel`: Watson estimates for rapidly decreasing kernels.
 * `DLMFMathlib.Analysis.Asymptotics.WatsonLog`: logarithmic moments and Watson remainder bounds.

@@ -8,6 +8,7 @@ module
 public import DLMF.Mathieu.Basic.Functions
 public import DLMF.Lame.Basic.SpectralData
 public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
+import all DLMF.Lame.AsMathieu.MathieuIdentification
 import DLMF.Elliptic.Complete
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import DLMF.Elliptic.Basic.Jacobi
@@ -690,23 +691,24 @@ theorem Real.tendsto_lameEs_div_deriv_one {ν : ℝ} (hν : -1 / 2 ≤ ν) {m : 
 
 /-- 29.5.7, `Ec`: if `k → 0⁺` and `ν → ∞` with `k²ν(ν+1) = 4θ` (`θ > 0`), then
 `Ec^m_ν(x, k²) → ce_m(π/2 - x, θ)` (Mathieu function, §28.2(vi)), real `x`. Stated along
-sequences `(νⱼ, kⱼ)`. Admitted. -/
+sequences `(νⱼ, kⱼ)`. -/
 @[dlmf 29.5.E7]
 theorem Real.tendsto_lameEc_mathieuCe {θ : ℝ} (hθ : 0 < θ) (m : ℕ) (x : ℝ) {ν k : ℕ → ℝ}
     (hν : Tendsto ν atTop atTop) (hk : Tendsto k atTop (𝓝[>] 0))
     (hνk : ∀ j, k j ^ 2 * (ν j * (ν j + 1)) = 4 * θ) :
     Tendsto (fun j => (Real.lameEc (ν j) m x (k j) : ℂ)) atTop
       (𝓝 (DLMF.Mathieu.mathieuCe m (π / 2 - x) θ)) := by
-  sorry
+  clear hθ hν
+  exact tendsto_lameEc_mathieuCe_of_scaling m x hk hνk
 
-/-- 29.5.7, `Es`: under the same limit, `Es^m_ν(x, k²) → se_m(π/2 - x, θ)`, `m ≥ 1`.
-Admitted. -/
+/-- 29.5.7, `Es`: under the same limit, `Es^m_ν(x, k²) → se_m(π/2 - x, θ)`, `m ≥ 1`. -/
 @[dlmf 29.5.E7]
 theorem Real.tendsto_lameEs_mathieuSe {θ : ℝ} (hθ : 0 < θ) {m : ℕ} (hm : 1 ≤ m) (x : ℝ)
     {ν k : ℕ → ℝ} (hν : Tendsto ν atTop atTop) (hk : Tendsto k atTop (𝓝[>] 0))
     (hνk : ∀ j, k j ^ 2 * (ν j * (ν j + 1)) = 4 * θ) :
     Tendsto (fun j => (Real.lameEs (ν j) m x (k j) : ℂ)) atTop
       (𝓝 (DLMF.Mathieu.mathieuSe m (π / 2 - x) θ)) := by
-  sorry
+  clear hθ hν
+  exact tendsto_lameEs_mathieuSe_of_scaling hm x hk hνk
 
 end DLMF.Lame

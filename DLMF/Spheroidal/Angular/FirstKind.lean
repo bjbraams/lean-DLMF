@@ -7,9 +7,15 @@ module
 
 public import DLMF.Spheroidal.Basic.EquationAndSpectralData
 public import DLMF.Legendre.Basic.Functions
+public import DLMF.Legendre.Basic.Harmonics
 import DLMF.Legendre.SeriesTools
 import DLMF.Spheroidal.Equation
 import DLMF.Spheroidal.Existence
+import all DLMF.Spheroidal.Spectrum.GreenDerivative
+import all DLMF.Spheroidal.Angular.ExpansionSupport
+import Mathlib.Analysis.PSeries
+import DLMFMathlib.Analysis.ODE.SturmDeformation
+import DLMF.OrthogonalPolynomials.ClassicalInstances
 import DLMF.Spheroidal.FerrersProperties
 import DLMFMathlib.Analysis.Calculus.IteratedDeriv.IdMul
 import DLMF.Legendre.Integrals.FerrersGreen
@@ -41,9 +47,11 @@ zero count, orthogonality and expansion results of DLMF §30.4.
 public noncomputable section
 
 open Complex Set Filter MeasureTheory DLMF.Legendre
-open scoped Topology Real Nat
+open scoped Topology Real Nat InnerProductSpace
 
 namespace DLMF.Spheroidal
+
+open DLMF.OrthogonalPolynomials
 
 /-! ### Helpers: reflection and Taylor coefficients -/
 
@@ -489,11 +497,272 @@ theorem spheroidalPs_gamma_zero {n m : ℕ} (hmn : m ≤ n) {x : ℝ} (hx : x �
   congr 1
   exact Complex.ext (by simp) (by simp [hre])
 
+/-- The entire factor agrees on the Frobenius disk with the regular solution multiplied by
+its endpoint value, which is nonzero. -/
+private theorem spheroidalPsFactor_frobenius {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
+    let L := spheroidalEigenvalue n m γ2
+    let G := spheroidalPsFactor n m γ2
+    G 1 ≠ 0 ∧ EqOn G (fun z => G 1 * frobeniusSolution m γ2 (shiftedEigenvalue m L) z)
+      (Metric.ball 1 (5 / 3)) := by
+  let L := spheroidalEigenvalue n m γ2
+  let G := spheroidalPsFactor n m γ2
+  let Y := frobeniusSolution m γ2 (shiftedEigenvalue m L)
+  let U := Metric.ball (1 : ℂ) (5 / 3)
+  have hG := spheroidalPsFactor_spec hmn γ2
+  obtain ⟨hd, hs⟩ := isSpheroidalFactor_iff.1 hG.factor
+  have hgn : G ≠ 0 := by
+    intro h0
+    have hpos : (0 : ℝ) < 2 / (2 * n + 1) * (((n + m).factorial : ℝ) / (n - m).factorial) :=
+      by positivity
+    have hg₀ := hG.normalized
+    change (∫ x in (-1 : ℝ)..1, (1 - x ^ 2) ^ m * (G x).re ^ 2) = _ at hg₀
+    have he : (∫ x in (-1 : ℝ)..1, (1 - x ^ 2) ^ m * (G x).re ^ 2) = 0 := by simp [h0]
+    exact hpos.ne' (hg₀.symm.trans he)
+  have hW : G 0 * deriv Y 0 = deriv G 0 * Y 0 :=
+    isFactorSolution_wronskian_frobeniusSolution_zero hd hs
+  have hY₁ (hY₀ : Y 0 = 0) : deriv Y 0 ≠ 0 := by
+    have hY₀' : frobeniusSolutionReal m γ2 L 0 = 0 := by
+      have he := congrArg Complex.re hY₀
+      simpa only [Y, Complex.zero_re, frobeniusSolutionReal, Complex.ofReal_zero] using he
+    rw [show (0 : ℂ) = ((0 : ℝ) : ℂ) from Complex.ofReal_zero.symm,
+      deriv_frobeniusSolution_ofReal m γ2 L (by norm_num)]
+    exact Complex.ofReal_ne_zero.mpr
+      (frobeniusRealDeriv_ne_zero_of_frobeniusReal_eq_zero m γ2 L (by norm_num) hY₀')
+  obtain ⟨c, h₀, h₁⟩ : ∃ c : ℂ, G 0 = c * Y 0 ∧ deriv G 0 = c * deriv Y 0 := by
+    by_cases hY₀ : Y 0 = 0
+    · have hG₀ : G 0 = 0 := by
+        rw [hY₀, mul_zero] at hW
+        exact (mul_eq_zero.mp hW).resolve_right (hY₁ hY₀)
+      exact ⟨deriv G 0 / deriv Y 0, by simp [hG₀, hY₀],
+        (div_mul_cancel₀ _ (hY₁ hY₀)).symm⟩
+    · refine ⟨G 0 / Y 0, (div_mul_cancel₀ _ hY₀).symm, ?_⟩
+      rw [div_mul_eq_mul_div, eq_div_iff hY₀]
+      exact hW.symm
+  have hc : c ≠ 0 := by
+    intro he
+    rw [he, zero_mul] at h₀ h₁
+    exact hgn (isFactorSolution_eq_zero_of_data_zero hd hs h₀ h₁)
+  have hA : AnalyticOnNhd ℂ Y U := analyticOnNhd_frobeniusSolution m γ2 (shiftedEigenvalue m L)
+  have hYa : AnalyticOnNhd ℂ (fun z => c * Y z) U := fun z hz => analyticAt_const.mul (hA z hz)
+  have hGa : AnalyticOnNhd ℂ G U := fun z _ => hd.analyticAt z
+  have hYs : IsFactorSolution m γ2 (shiftedEigenvalue m L) U (fun z => c * Y z) := by
+    intro z hz
+    have h := frobeniusSolution_isFactorSolution m γ2 (shiftedEigenvalue m L) z hz
+    change (1 - z ^ 2) * deriv (deriv Y) z - 2 * ((m : ℂ) + 1) * z * deriv Y z +
+      (shiftedEigenvalue m L + γ2 * (1 - z ^ 2)) * Y z = 0 at h
+    simp only [deriv_const_mul_field']
+    linear_combination c * h
+  have hmem : (0 : ℂ) ∈ U := by simp [U]; norm_num
+  have hlocal := isFactorSolution_eventuallyEq_of_eq_of_deriv_eq (Metric.isOpen_ball.mem_nhds hmem)
+    (by norm_num) (hGa 0 hmem) (hYa 0 hmem) (fun z _ => hs z trivial) hYs h₀
+    (by rw [deriv_const_mul_field']; exact h₁)
+  have heq := hGa.eqOn_of_preconnected_of_eventuallyEq hYa (convex_ball _ _).isPreconnected
+    hmem hlocal
+  have he : G 1 = c := by
+    have e := heq (Metric.mem_ball_self (by norm_num : (0 : ℝ) < 5 / 3) : (1 : ℂ) ∈ U)
+    simpa [Y, frobeniusSolution_one] using e
+  change G 1 ≠ 0 ∧ EqOn G (fun z => G 1 * Y z) U
+  rw [he]
+  exact ⟨hc, heq⟩
+
 /-- **Zeros** (DLMF §30.4(ii)): `𝖯s^m_n(x, γ²)` has exactly `n - m` zeros in `-1 < x < 1`. -/
 @[dlmf 30.4.ii]
 theorem ncard_zeros_spheroidalPs {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     {x ∈ Ioo (-1 : ℝ) 1 | spheroidalPs n m x γ2 = 0}.ncard = n - m := by
-  sorry
+  let L := spheroidalEigenvalue n m
+  let G := spheroidalPsFactor n m
+  let s : ℝ := (-1 : ℝ) ^ (n - m)
+  let Y : ℝ → ℝ → ℝ := fun t x => (G t x / G t 1).re
+  let Y' : ℝ → ℝ → ℝ := fun t x => (deriv (G t) x / G t 1).re
+  let F (t : ℝ) := frobeniusSolution m (t : ℂ) (shiftedEigenvalue m (L t))
+  let U := Ioo (-3 / 2 : ℝ) (3 / 2)
+  let Ur := Ioo (-1 / 2 : ℝ) (3 / 2)
+  let Ul := Ioo (-3 / 2 : ℝ) (1 / 2)
+  have hs : s ≠ 0 := pow_ne_zero _ (by norm_num)
+  have hL : Continuous L := continuous_iff_continuousAt.2
+    fun t => (analyticAt_spheroidalEigenvalue hmn t).continuousAt
+  have hGen (t : ℝ) := spheroidalPsFactor_frobenius hmn t
+  have h₁ (t : ℝ) : G t 1 ≠ 0 := (hGen t).1
+  have hg (t : ℝ) : Differentiable ℂ (G t) := (spheroidalPsFactor_spec hmn t).factor.differentiable
+  have hdiff (t x : ℝ) : HasDerivAt (Y t) (Y' t x) x := by
+    have h := (((hg t) (x : ℂ)).hasDerivAt.div_const (G t 1)).real_of_complex
+    exact h
+  have hspace (x : ℝ) (hx : x ∈ Ur) : (x : ℂ) ∈ Metric.ball (1 : ℂ) (5 / 3) := by
+    rw [Metric.mem_ball, dist_eq_norm, ← ofReal_one, ← ofReal_sub, Complex.norm_real,
+      Real.norm_eq_abs]
+    exact abs_lt.2 ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hYr (t x : ℝ) (hx : x ∈ Ur) : Y t x = frobeniusSolutionReal m t (L t) x := by
+    have he : G t x = G t 1 * F t x := (hGen t).2 (hspace x hx)
+    dsimp only [Y]
+    rw [he, mul_div_cancel_left₀ _ (h₁ t)]
+    dsimp only [F]
+    rw [frobeniusSolution_ofReal, ofReal_re]
+  have hY'r (t x : ℝ) (hx : x ∈ Ur) : Y' t x = frobeniusSolutionRealDeriv m t (L t) x := by
+    have he : G t =ᶠ[𝓝 (x : ℂ)] (fun z => G t 1 * F t z) := by
+      filter_upwards [Metric.isOpen_ball.mem_nhds (hspace x hx)] with z hz
+      exact (hGen t).2 hz
+    have hD := he.deriv_eq
+    rw [deriv_const_mul_field'] at hD
+    dsimp only [Y']
+    rw [hD, mul_div_cancel_left₀ _ (h₁ t)]
+    rfl
+  have hGneg (t : ℝ) : (fun z => G t (-z)) = fun z => (s : ℂ) * G t z := by
+    have hg₀ := spheroidalPsFactor_spec hmn t
+    have hu := (existsUnique_isSpheroidalPsFactor hmn t).unique
+      (isSpheroidalPsFactor_reflect hg₀) hg₀
+    funext z
+    have he := congrFun hu (-z)
+    change (-1 : ℂ) ^ (n - m) * G t (-(-z)) = G t (-z) at he
+    rw [neg_neg] at he
+    simpa only [s, ofReal_pow, ofReal_neg, ofReal_one] using he.symm
+  have hYneg (t x : ℝ) : Y t (-x) = s * Y t x := by
+    have he := congrFun (hGneg t) (x : ℂ)
+    change G t (-(x : ℂ)) = (s : ℂ) * G t x at he
+    simp only [Y, ofReal_neg, he, mul_div_assoc, re_ofReal_mul]
+  have hY'neg (t x : ℝ) : Y' t (-x) = -s * Y' t x := by
+    have he := congrFun (congrArg deriv (hGneg t)) (x : ℂ)
+    simp only [deriv_comp_neg, deriv_const_mul_field'] at he
+    have he' : deriv (G t) (-(x : ℂ)) = (-(s : ℂ)) * deriv (G t) x := by
+      linear_combination -he
+    dsimp only [Y']
+    rw [ofReal_neg, he', mul_div_assoc, ← ofReal_neg, re_ofReal_mul]
+  have hreflect (x : ℝ) (hx : x ∈ Ul) : -x ∈ Ur :=
+    ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  have hYl (t x : ℝ) (hx : x ∈ Ul) : Y t x = s * frobeniusSolutionReal m t (L t) (-x) := by
+    rw [← hYr t (-x) (hreflect x hx), ← hYneg, neg_neg]
+  have hY'l (t x : ℝ) (hx : x ∈ Ul) : Y' t x = -s * frobeniusSolutionRealDeriv m t (L t) (-x) := by
+    rw [← hY'r t (-x) (hreflect x hx), ← hY'neg, neg_neg]
+  have hcover : ((univ : Set ℝ) ×ˢ Ur) ∪ ((univ : Set ℝ) ×ˢ Ul) = (univ : Set ℝ) ×ˢ U := by
+    ext ⟨t, x⟩
+    simp only [mem_union, mem_prod, mem_univ, true_and, U, Ur, Ul, mem_Ioo]
+    constructor
+    · rintro (h | h) <;> exact ⟨by linarith [h.1], by linarith [h.2]⟩
+    · intro h
+      by_cases hx : 0 ≤ x
+      · exact Or.inl ⟨by linarith, h.2⟩
+      · exact Or.inr ⟨h.1, by linarith⟩
+  have hmaps : MapsTo (fun p : ℝ × ℝ => (p.1, L p.1, p.2)) (univ ×ˢ Ur)
+      ((univ : Set ℝ) ×ˢ (univ : Set ℝ) ×ˢ Ur) := fun p hp => ⟨mem_univ _, mem_univ _, hp.2⟩
+  have hmapsN : MapsTo (fun p : ℝ × ℝ => (p.1, L p.1, -p.2)) (univ ×ˢ Ul)
+      ((univ : Set ℝ) ×ˢ (univ : Set ℝ) ×ˢ Ur) :=
+    fun p hp => ⟨mem_univ _, mem_univ _, hreflect _ hp.2⟩
+  have hcont : Continuous fun p : ℝ × ℝ => (p.1, L p.1, p.2) :=
+    continuous_fst.prodMk ((hL.comp continuous_fst).prodMk continuous_snd)
+  have hcontN : Continuous fun p : ℝ × ℝ => (p.1, L p.1, -p.2) :=
+    continuous_fst.prodMk ((hL.comp continuous_fst).prodMk continuous_snd.neg)
+  obtain ⟨hFc, hF'c⟩ := continuousOn_frobeniusReal_and_deriv_joint m
+  have hYc : ContinuousOn (Function.uncurry Y) (univ ×ˢ U) := by
+    rw [← hcover, continuousOn_union_iff_of_isOpen (isOpen_univ.prod isOpen_Ioo)
+      (isOpen_univ.prod isOpen_Ioo)]
+    exact ⟨(hFc.comp hcont.continuousOn hmaps).congr (fun p hp => hYr p.1 p.2 hp.2),
+      ((hFc.comp hcontN.continuousOn hmapsN).const_mul s).congr (fun p hp => hYl p.1 p.2 hp.2)⟩
+  have hY'c : ContinuousOn (Function.uncurry Y') (univ ×ˢ U) := by
+    rw [← hcover, continuousOn_union_iff_of_isOpen (isOpen_univ.prod isOpen_Ioo)
+      (isOpen_univ.prod isOpen_Ioo)]
+    exact ⟨(hF'c.comp hcont.continuousOn hmaps).congr (fun p hp => hY'r p.1 p.2 hp.2),
+      ((hF'c.comp hcontN.continuousOn hmapsN).const_mul (-s)).congr (fun p hp => hY'l p.1 p.2 hp.2)⟩
+  have hsimp (t x : ℝ) (hx : x ∈ U) (h0 : Y t x = 0) : Y' t x ≠ 0 := by
+    have hr (y : ℝ) (hy : y ∈ Ur) (h0 : Y t y = 0) : Y' t y ≠ 0 := by
+      rw [hY'r t y hy]
+      rw [hYr t y hy] at h0
+      exact frobeniusRealDeriv_ne_zero_of_frobeniusReal_eq_zero m t (L t) hy h0
+    by_cases h : 0 ≤ x
+    · exact hr x ⟨by linarith, hx.2⟩ h0
+    · have hnx : -x ∈ Ur := ⟨by linarith, by linarith [hx.1]⟩
+      have hn : Y t (-x) = 0 := by rw [hYneg, h0, mul_zero]
+      rw [hY'l t x ⟨hx.1, by linarith⟩]
+      have hd := hr (-x) hnx hn
+      rw [hY'r t _ hnx] at hd
+      exact mul_ne_zero (neg_ne_zero.mpr hs) hd
+  have hEnds (t : ℝ) : Y t (-1) ≠ 0 ∧ Y t 1 ≠ 0 := by
+    have hright : Y t 1 = 1 := by
+      rw [hYr t 1 (by norm_num [Ur]), frobeniusReal_one]
+    rw [hYneg, hright, mul_one]
+    exact ⟨hs, one_ne_zero⟩
+  have hIncl : Icc (-1 : ℝ) 1 ⊆ U := fun _ hx =>
+    ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hn := ODE.SturmDeformation.ncard_eq_of_isPreconnected
+    (Y := Y) (Y' := Y') (Λ := univ) (U := U) isOpen_univ isOpen_Ioo hIncl hYc hY'c
+    (fun t _ x _ => hdiff t x) (fun t _ x hx => hsimp t x hx)
+    isPreconnected_univ (subset_univ (univ : Set ℝ)) (fun t _ => hEnds t) (mem_univ γ2) (mem_univ 0)
+  have hZeros (t : ℝ) : {x ∈ Ioo (-1 : ℝ) 1 | spheroidalPs n m x t = 0} =
+      {x | x ∈ Icc (-1 : ℝ) 1 ∧ Y t x = 0} := by
+    ext x
+    have hleft (hx : x ∈ Ioo (-1 : ℝ) 1) : spheroidalPs n m x t = 0 ↔ Y t x = 0 := by
+      have hp : (0 : ℝ) < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
+      have hs := spheroidalPsFactor_spec hmn t
+      have hx' : ((G t x).re : ℂ) = G t x := Complex.ext rfl (by simpa using (hs.real x).symm)
+      have h₁' : ((G t 1).re : ℂ) = G t 1 := Complex.ext rfl (by simpa using (hs.real 1).symm)
+      rw [show Y t x = (G t x).re / (G t 1).re by
+        dsimp only [Y]
+        rw [← hx', ← h₁', ← ofReal_div]
+        simp only [ofReal_re]]
+      have hnz : (G t 1).re ≠ 0 := by
+        intro h
+        apply h₁ t
+        rw [← h₁', h, ofReal_zero]
+      simp only [spheroidalPs, mul_eq_zero, div_eq_zero_iff, (Real.rpow_pos_of_pos hp _).ne',
+        hnz, false_or, or_false, G]
+    constructor
+    · rintro ⟨hx, hx₀⟩
+      exact ⟨Ioo_subset_Icc_self hx, (hleft hx).1 hx₀⟩
+    · rintro ⟨hx, hx₀⟩
+      have hv : x ∈ Ioo (-1 : ℝ) 1 := ⟨lt_of_le_of_ne hx.1 (fun h => (hEnds t).1 (h ▸ hx₀)),
+        lt_of_le_of_ne hx.2 (fun h => (hEnds t).2 (h ▸ hx₀))⟩
+      exact ⟨hv, (hleft hv).2 hx₀⟩
+  rw [hZeros γ2, hn]
+  -- At zero parameter the normalized entire factor is a Gegenbauer polynomial.
+  let k := n - m
+  let a : ℝ := (m : ℝ) + 1 / 2
+  let P := DLMF.OrthogonalPolynomials.ultrasphericalPolynomial (a : ℂ) k
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hac : (a : ℂ) = (m : ℂ) + 1 / 2 := by dsimp [a]; push_cast; ring
+  have hCoeff : shiftedEigenvalue m (L 0) = (k : ℂ) * ((k : ℂ) + 2 * m + 1) := by
+    dsimp only [L, shiftedEigenvalue]
+    rw [spheroidalEigenvalue_gamma_zero hmn]
+    push_cast
+    rw [show (k : ℂ) = (n : ℂ) - m from Nat.cast_sub hmn]
+    ring
+  have hYp (x : ℝ) (hx : x ∈ Ur) : Y 0 x = 0 ↔ P x = 0 := by
+    rw [hYr 0 x hx]
+    have he : (frobeniusSolutionReal m 0 (L 0) x : ℂ) = P x / P 1 := by
+      rw [← frobeniusSolution_ofReal, ofReal_zero, hCoeff]
+      dsimp only [P]
+      rw [hac]
+      exact frobeniusSolution_zero_eq_normalized_ultraspherical m k x
+    have hne : P 1 ≠ 0 := by
+      have h := frobeniusSolution_zero_eq_normalized_ultraspherical m k 1
+      rw [frobeniusSolution_one, ← hac] at h
+      intro h0
+      change 1 = P 1 / P 1 at h
+      rw [h0, div_zero] at h
+      exact one_ne_zero h
+    rw [← ofReal_eq_zero, he, div_eq_zero_iff]
+    exact or_iff_left hne
+  have hPy (x : ℝ) (hx : x ∈ U) : Y 0 x = 0 ↔ P x = 0 := by
+    by_cases h : 0 ≤ x
+    · exact hYp x ⟨by linarith, hx.2⟩
+    · have hnx : -x ∈ Ur := ⟨by linarith, by linarith [hx.1]⟩
+      have hleft := hYl 0 x ⟨hx.1, by linarith⟩
+      rw [← hYr 0 (-x) hnx] at hleft
+      rw [hleft, mul_eq_zero, or_iff_right hs, hYp (-x) hnx]
+      dsimp only [P]
+      have hap : -1 / 2 < (a : ℂ).re := by rw [ofReal_re]; linarith
+      rw [ofReal_neg, DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_reflection hap,
+        mul_eq_zero]
+      exact or_iff_right (pow_ne_zero _ (by norm_num))
+  obtain ⟨r, hr, hri, hroot⟩ := DLMF.OrthogonalPolynomials.ultrasphericalPolynomial_zeros_Ioo
+    (by linarith : -1 / 2 < a) ha.ne' k
+  have hSet : {x | x ∈ Icc (-1 : ℝ) 1 ∧ Y 0 x = 0} = range r := by
+    ext x
+    constructor
+    · rintro ⟨hx, hx₀⟩
+      obtain ⟨i, hi⟩ := (hroot (x : ℂ)).1 ((hPy x (hIncl hx)).1 hx₀)
+      exact ⟨i, (ofReal_injective hi).symm⟩
+    · rintro ⟨i, rfl⟩
+      have hx := Ioo_subset_Icc_self (hri i)
+      exact ⟨hx, (hPy (r i) (hIncl hx)).2 ((hroot (r i : ℂ)).2 ⟨i, rfl⟩)⟩
+  rw [hSet, ncard_range_of_injective hr.injective, Nat.card_fin]
 
 /-! ### Power series (§30.4(iii)) -/
 
@@ -593,13 +862,15 @@ private lemma isSpheroidalFactor_re_ode {m : ℕ} {γ2 lam : ℝ} {g : ℂ → �
   exact_mod_cast h
 
 /-- Green's identity for two factors: the derivative of
-`(1-x²)^{m+1} (G₁ G₂' - G₂ G₁')` is `(1-x²)^m (λ₁ - λ₂) G₁ G₂`. -/
-private lemma isSpheroidalFactor_hasDerivAt_wronskian {m : ℕ} {γ2 l1 l2 : ℝ} {g1 g2 : ℂ → ℂ}
-    (h1 : IsSpheroidalFactor m γ2 l1 g1) (h2 : IsSpheroidalFactor m γ2 l2 g2)
+`(1-x²)^{m+1} (G₁ G₂' - G₂ G₁')` is
+`(1-x²)^m ((λ₁ - λ₂) + (t₁ - t₂)(1-x²)) G₁ G₂`. -/
+private lemma isSpheroidalFactor_hasDerivAt_wronskian_params
+    {m : ℕ} {t₁ t₂ l1 l2 : ℝ} {g1 g2 : ℂ → ℂ}
+    (h1 : IsSpheroidalFactor m t₁ l1 g1) (h2 : IsSpheroidalFactor m t₂ l2 g2)
     (r1 : ∀ x : ℝ, (g1 x).im = 0) (r2 : ∀ x : ℝ, (g2 x).im = 0) (x : ℝ) :
     HasDerivAt (fun x : ℝ => (1 - x ^ 2) ^ (m + 1) *
         ((g1 x).re * (deriv g2 x).re - (g2 x).re * (deriv g1 x).re))
-      ((1 - x ^ 2) ^ m * (l1 - l2) * (g1 x).re * (g2 x).re) x := by
+      ((1 - x ^ 2) ^ m * ((l1 - l2) + (t₁ - t₂) * (1 - x ^ 2)) * (g1 x).re * (g2 x).re) x := by
   have d1 := h1.differentiable
   have d2 := h2.differentiable
   have d1' := d1.deriv
@@ -617,6 +888,16 @@ private lemma isSpheroidalFactor_hasDerivAt_wronskian {m : ℕ} {γ2 l1 l2 : ℝ
     push_cast
     linear_combination (1 - x ^ 2) ^ m * ((g1 x).re * e2 - (g2 x).re * e1)
   · exact Filter.Eventually.of_forall fun t => by simp only [Pi.mul_apply, Pi.sub_apply]
+
+/-- For the same coupling, the spectral difference is the only term in Green's formula. -/
+private lemma isSpheroidalFactor_hasDerivAt_wronskian {m : ℕ} {γ2 l1 l2 : ℝ} {g1 g2 : ℂ → ℂ}
+    (h1 : IsSpheroidalFactor m γ2 l1 g1) (h2 : IsSpheroidalFactor m γ2 l2 g2)
+    (r1 : ∀ x : ℝ, (g1 x).im = 0) (r2 : ∀ x : ℝ, (g2 x).im = 0) (x : ℝ) :
+    HasDerivAt (fun x : ℝ => (1 - x ^ 2) ^ (m + 1) *
+        ((g1 x).re * (deriv g2 x).re - (g2 x).re * (deriv g1 x).re))
+      ((1 - x ^ 2) ^ m * (l1 - l2) * (g1 x).re * (g2 x).re) x := by
+  simpa only [sub_self, zero_mul, add_zero] using
+    isSpheroidalFactor_hasDerivAt_wronskian_params h1 h2 r1 r2 x
 
 /-- **Orthogonality** (DLMF 30.4.6): `∫_{-1}^1 𝖯s^m_k 𝖯s^m_n dx = 0` for `k ≠ n`; the case
 `k = n` is 30.4.1 (`integral_spheroidalPs_sq`). -/
@@ -679,6 +960,338 @@ theorem integral_spheroidalPs_mul_eq {k n m : ℕ} (hmk : m ≤ k) (hmn : m ≤ 
   · subst h; simp_rw [← sq]; exact integral_spheroidalPs_sq hmn γ2
   · exact integral_spheroidalPs_mul hmk hmn h γ2
 
+/-- The normalized spheroidal modes are orthonormal in the angular Hilbert space. -/
+private theorem orthonormal_angularMode (m : ℕ) (t : ℝ) : Orthonormal ℝ (angularMode m t) := by
+  classical
+  rw [orthonormal_iff_ite]
+  intro j k
+  rw [inner_angularMode, integral_spheroidalPs_mul_eq (Nat.le_add_right m j)
+    (Nat.le_add_right m k)]
+  by_cases h : j = k
+  · subst k
+    rw [ite_eq_left (rfl : m + j = m + j), ite_eq_left (rfl : j = j)]
+    change (Real.sqrt (angularModeNormSq m j))⁻¹ * (Real.sqrt (angularModeNormSq m j))⁻¹ *
+      angularModeNormSq m j = 1
+    rw [← sq, inv_pow, Real.sq_sqrt (angularModeNormSq_pos m j).le,
+      inv_mul_cancel₀ (angularModeNormSq_pos m j).ne']
+  · simp [h]
+
+/-- At zero coupling, the entire factor is a nonzero multiple of an ultraspherical polynomial. -/
+private theorem exists_spheroidalPsFactor_zero_eq_mul_ultraspherical (m j : ℕ) :
+    ∃ c : ℝ, c ≠ 0 ∧ ∀ x : ℝ, (spheroidalPsFactor (m + j) m 0 x).re =
+      c * (ultrasphericalRealPolynomial ((m : ℝ) + 1 / 2) j).eval x := by
+  let a := (m : ℝ) + 1 / 2
+  let C := ultrasphericalPolynomial (a : ℂ) j
+  let P := ultrasphericalRealPolynomial a j
+  let G := spheroidalPsFactor (m + j) m 0
+  have ha : 0 < a := by dsimp only [a]; positivity
+  have hac : (a : ℂ) = (m : ℂ) + 1 / 2 := by dsimp only [a]; push_cast; ring
+  have hL : shiftedEigenvalue m (spheroidalEigenvalue (m + j) m 0) =
+      (j : ℂ) * ((j : ℂ) + 2 * m + 1) := by
+    rw [spheroidalEigenvalue_gamma_zero (Nat.le_add_right m j), shiftedEigenvalue]
+    push_cast
+    ring
+  have hF (z : ℂ) :
+      frobeniusSolution m 0 (shiftedEigenvalue m (spheroidalEigenvalue (m + j) m 0)) z =
+        C z / C 1 := by
+    rw [hL, frobeniusSolution_zero_eq_normalized_ultraspherical]
+    simp only [C, hac]
+  have hC₁ : C 1 ≠ 0 := by
+    intro he
+    have := hF 1
+    rw [frobeniusSolution_one, he, zero_div] at this
+    exact one_ne_zero this
+  have hCP (x : ℝ) : ((P.eval x : ℝ) : ℂ) = C x :=
+    eval_ultrasphericalRealPolynomial (lam := a) (by linarith only [ha]) j x
+  have hP₁ : P.eval 1 ≠ 0 := by
+    intro he
+    apply hC₁
+    simpa [he] using (hCP 1).symm
+  obtain ⟨hG₁, hlocal⟩ := spheroidalPsFactor_frobenius (Nat.le_add_right m j) 0
+  have hspec := spheroidalPsFactor_spec (Nat.le_add_right m j) 0
+  have hGa : AnalyticOnNhd ℂ G univ := fun z _ => hspec.factor.differentiable.analyticAt z
+  have hCa : AnalyticOnNhd ℂ (fun z => G 1 * (C z / C 1)) univ := fun z hz => by
+    have hc := analyticOnNhd_ultrasphericalPolynomial (a : ℂ) j z hz
+    exact analyticAt_const.mul (hc.div_const (c := C 1))
+  have hG : G = fun z => G 1 * (C z / C 1) := hGa.eq_of_eventuallyEq hCa (by
+    filter_upwards [Metric.isOpen_ball.mem_nhds
+      (Metric.mem_ball_self (by norm_num : (0 : ℝ) < 5 / 3) : (1 : ℂ) ∈ Metric.ball 1 (5 / 3))]
+      with z hz
+    have he := hlocal hz
+    change G z = G 1 *
+      frobeniusSolution m 0 (shiftedEigenvalue m (spheroidalEigenvalue (m + j) m 0)) z at he
+    rwa [hF] at he)
+  have hcast : ((G 1).re : ℂ) = G 1 := Complex.ext rfl (by simpa using (hspec.real 1).symm)
+  have hG₁' : (G 1).re ≠ 0 := by
+    intro he
+    exact hG₁ (by simpa only [he, Complex.ofReal_zero] using hcast.symm)
+  refine ⟨(G 1).re / P.eval 1, div_ne_zero hG₁' hP₁, fun x => ?_⟩
+  have he := congrFun hG (x : ℂ)
+  rw [← hcast, ← hCP x, ← Complex.ofReal_one, ← hCP 1, ← Complex.ofReal_div,
+    ← Complex.ofReal_mul] at he
+  change (G x).re = _
+  rw [he, Complex.ofReal_re, Complex.ofReal_one]
+  change (G 1).re * (P.eval x / P.eval 1) = ((G 1).re / P.eval 1) * P.eval x
+  ring
+
+/-- The Legendre modes at a fixed order form a Hilbert basis. -/
+private def angularLegendreBasis (m : ℕ) : HilbertBasis ℕ ℝ AngularL2 :=
+  HilbertBasis.mkOfOrthogonalEqBot (orthonormal_angularMode m 0) (by
+    rw [eq_bot_iff]
+    intro f hf
+    have hinner (j : ℕ) : ⟪angularMode m 0 j, f⟫_ℝ = 0 :=
+      Submodule.inner_right_of_mem_orthogonal
+        (Submodule.subset_span (mem_range_self j)) hf
+    have hmom (j : ℕ) : ∫ x in (-1 : ℝ)..1,
+      (angularWeight m x * f x) *
+        (ultrasphericalRealPolynomial ((m : ℝ) + 1 / 2) j).eval x = 0 := by
+      obtain ⟨c, hc, h⟩ := exists_spheroidalPsFactor_zero_eq_mul_ultraspherical m j
+      let d := (Real.sqrt (angularModeNormSq m j))⁻¹ * c
+      have hd : d ≠ 0 := mul_ne_zero (inv_ne_zero (Real.sqrt_pos.mpr
+        (angularModeNormSq_pos m j)).ne') hc
+      suffices he : ⟪angularMode m 0 j, f⟫_ℝ = d * ∫ x in (-1 : ℝ)..1,
+        (angularWeight m x * f x) * (ultrasphericalRealPolynomial ((m : ℝ) + 1 / 2) j).eval x by
+        exact (mul_eq_zero.mp (he.symm.trans (hinner j))).resolve_left hd
+      rw [L2.inner_def, ← integral_angularMeasure, ← integral_const_mul]
+      apply integral_congr_ae
+      filter_upwards [ae_angularMode m 0 j] with x hx
+      rw [Real.inner_apply, hx, spheroidalPs_def, h x]
+      dsimp only [angularWeight, d]
+      ring
+    have hz := ae_eq_zero_of_angular_ultraspherical_moments m (Lp.memLp f) hmom
+    rw [Submodule.mem_bot]
+    have h0 : ⇑(0 : AngularL2) =ᵐ[angularMeasure] (0 : ℝ → ℝ) := Lp.coeFn_zero ℝ 2 angularMeasure
+    exact Lp.ext (hz.trans h0.symm))
+
+private theorem angularLegendreBasis_apply (m j : ℕ) :
+    angularLegendreBasis m j = angularMode m 0 j := by
+  simp [angularLegendreBasis]
+
+/-- Green's formula for one Legendre mode and one spheroidal mode. -/
+private theorem angularMode_cross_green (m j k : ℕ) (t : ℝ) :
+    (spheroidalEigenvalue (m + j) m 0 - spheroidalEigenvalue (m + k) m t) *
+        ⟪angularMode m 0 j, angularMode m t k⟫_ℝ =
+      t * ⟪angularMode m 0 j, angularPotentialMul (angularMode m t k)⟫_ℝ := by
+  let l := spheroidalEigenvalue (m + j) m 0 - spheroidalEigenvalue (m + k) m t
+  let P (x : ℝ) := spheroidalPs (m + j) m x 0 * spheroidalPs (m + k) m x t
+  let G := spheroidalPsFactor (m + j) m 0
+  let H := spheroidalPsFactor (m + k) m t
+  let A (x : ℝ) := (1 - x ^ 2) ^ m * (l - t * (1 - x ^ 2)) * (G x).re * (H x).re
+  have hG := spheroidalPsFactor_spec (Nat.le_add_right m j) 0
+  have hH := spheroidalPsFactor_spec (Nat.le_add_right m k) t
+  have hAi : IntervalIntegrable A volume (-1) 1 := by
+    apply Continuous.intervalIntegrable
+    have hGc : Continuous fun x : ℝ => (G x).re :=
+      Complex.continuous_re.comp (hG.factor.differentiable.continuous.comp continuous_ofReal)
+    have hHc : Continuous fun x : ℝ => (H x).re :=
+      Complex.continuous_re.comp (hH.factor.differentiable.continuous.comp continuous_ofReal)
+    fun_prop
+  have hW := isSpheroidalFactor_hasDerivAt_wronskian_params
+    hG.factor hH.factor hG.real hH.real
+  have hA := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun x _ => (hW x).congr_deriv (by dsimp only [A, l, G, H]; ring)) hAi
+  norm_num at hA
+  have hP : Continuous P :=
+    (continuous_angularSpheroidalMode m j 0).mul (continuous_angularSpheroidalMode m k t)
+  have h1 : IntervalIntegrable (fun x => l * P x) volume (-1) 1 :=
+    (continuous_const.mul hP).intervalIntegrable _ _
+  have h2 : IntervalIntegrable (fun x : ℝ => t * ((1 - x ^ 2) * P x)) volume (-1) 1 :=
+    (by fun_prop : Continuous fun x : ℝ => t * ((1 - x ^ 2) * P x)).intervalIntegrable _ _
+  have hId : l * (∫ x in (-1 : ℝ)..1, P x) = t * ∫ x in (-1 : ℝ)..1, (1 - x ^ 2) * P x := by
+    rw [← sub_eq_zero, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_sub h1 h2, ← hA]
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [uIcc_of_le (by norm_num)] at hx
+    have hp : P x = (1 - x ^ 2) ^ m * (G x).re * (H x).re := by
+      change angularWeight m x * (G x).re * (angularWeight m x * (H x).re) = _
+      rw [← angularWeight_sq m hx]
+      ring
+    change l * P x - t * ((1 - x ^ 2) * P x) = A x
+    rw [hp]
+    dsimp only [A]
+    ring
+  rw [inner_angularMode, inner_angularMode_potential]
+  change l * (_ * (∫ x in (-1 : ℝ)..1, P x)) =
+    t * (_ * ∫ x in (-1 : ℝ)..1, (1 - x ^ 2) * P x)
+  rw [mul_left_comm l, mul_left_comm t, hId]
+
+/-- For distinct indices the uncoupled eigenvalues differ by at least the central index. -/
+private theorem le_abs_spheroidalEigenvalue_zero_sub (m k j : ℕ) (hne : j ≠ k) :
+    (k : ℝ) ≤ |spheroidalEigenvalue (m + j) m 0 - spheroidalEigenvalue (m + k) m 0| := by
+  have he : spheroidalEigenvalue (m + j) m 0 - spheroidalEigenvalue (m + k) m 0 =
+      ((j : ℝ) - k) * ((j : ℝ) + k + 2 * m + 1) := by
+    rw [spheroidalEigenvalue_gamma_zero (Nat.le_add_right m j),
+      spheroidalEigenvalue_gamma_zero (Nat.le_add_right m k)]
+    push_cast
+    ring
+  have hn : (k : ℝ) ≤ (j : ℝ) + k + 2 * m + 1 := by
+    linarith only [Nat.cast_nonneg (α := ℝ) j, Nat.cast_nonneg (α := ℝ) m]
+  have hn₀ := (Nat.cast_nonneg (α := ℝ) k).trans hn
+  have hjk : 1 ≤ |(j : ℝ) - k| := by
+    rcases lt_or_gt_of_ne hne with h | h
+    · have h' : (j : ℝ) + 1 ≤ k := by exact_mod_cast h
+      exact (by linarith only [h'] : 1 ≤ -((j : ℝ) - k)).trans (neg_le_abs _)
+    · have h' : (k : ℝ) + 1 ≤ j := by exact_mod_cast h
+      exact (by linarith only [h'] : 1 ≤ (j : ℝ) - k).trans (le_abs_self _)
+  rw [he, abs_mul, abs_of_nonneg hn₀]
+  exact hn.trans (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hjk hn₀)
+
+/-- At large degree, each off-diagonal coefficient is controlled by the corresponding
+coefficient of the potential times the mode. -/
+private theorem abs_inner_angularMode_cross_le (m k j : ℕ) (t : ℝ) (hk : 0 < k)
+    (ht : 2 * |t| ≤ (k : ℝ)) (hne : j ≠ k) :
+    |⟪angularMode m 0 j, angularMode m t k⟫_ℝ| ≤
+      (|t| / ((k : ℝ) / 2)) * |⟪angularMode m 0 j, angularPotentialMul (angularMode m t k)⟫_ℝ| := by
+  let E (i : ℕ) := spheroidalEigenvalue (m + i) m 0
+  let L := spheroidalEigenvalue (m + k) m t
+  have ht' : |L - E k| ≤ |t| := abs_spheroidalEigenvalue_sub_zero_le (Nat.le_add_right m k) t
+  have htri := abs_add_le (E j - L) (L - E k)
+  rw [show (E j - L) + (L - E k) = E j - E k by ring] at htri
+  have hE : (k : ℝ) ≤ |E j - E k| := le_abs_spheroidalEigenvalue_zero_sub m k j hne
+  have hgap : (k : ℝ) / 2 ≤ |E j - L| := by linarith only [hE, htri, ht', ht]
+  have hK : 0 < (k : ℝ) / 2 := div_pos (by exact_mod_cast hk) zero_lt_two
+  have he := congrArg abs (angularMode_cross_green m j k t)
+  rw [abs_mul, abs_mul] at he
+  rw [div_mul_eq_mul_div, le_div_iff₀ hK]
+  calc
+    _ ≤ |E j - L| * |⟪angularMode m 0 j, angularMode m t k⟫_ℝ| := by
+      rw [mul_comm _ ((k : ℝ) / 2)]
+      exact mul_le_mul_of_nonneg_right hgap (abs_nonneg _)
+    _ = _ := he
+
+/-- Choose the sign whose projection on the corresponding Legendre mode is nonnegative. -/
+private def signedAngularMode (m : ℕ) (t : ℝ) (j : ℕ) : AngularL2 :=
+  positiveInnerSign ⟪angularLegendreBasis m j, angularMode m t j⟫_ℝ • angularMode m t j
+
+private theorem orthonormal_signedAngularMode (m : ℕ) (t : ℝ) :
+    Orthonormal ℝ (signedAngularMode m t) := by
+  classical
+  rw [orthonormal_iff_ite]
+  intro j k
+  dsimp only [signedAngularMode]
+  rw [real_inner_smul_left, real_inner_smul_right,
+    (orthonormal_iff_ite.mp (orthonormal_angularMode m t)) j k]
+  by_cases h : j = k
+  · subst k
+    rw [ite_eq_left (rfl : j = j)]
+    let a := positiveInnerSign ⟪angularLegendreBasis m j, angularMode m t j⟫_ℝ
+    change a * (a * 1) = 1
+    rw [mul_one, ← sq, ← sq_abs a, show |a| = 1 from abs_positiveInnerSign _, one_pow]
+  · simp [h]
+
+/-- The change from the Legendre Hilbert basis to the signed modes is square-summable. -/
+private theorem summable_sq_signedAngularMode_sub (m : ℕ) (t : ℝ) :
+    Summable fun k : ℕ => ‖signedAngularMode m t k - angularLegendreBasis m k‖ ^ 2 := by
+  let K := max 1 ⌈2 * |t|⌉₊
+  let d (k : ℕ) := ‖signedAngularMode m t k - angularLegendreBasis m k‖ ^ 2
+  let e (k : ℕ) := if K ≤ k then d k else 0
+  let C := 8 * |t| ^ 2
+  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  have hmajor : Summable fun k : ℕ => C * (1 / (k : ℝ) ^ 2) :=
+    (Real.summable_one_div_nat_pow.mpr (by norm_num : 1 < (2 : ℕ))).mul_left C
+  have hb (k : ℕ) (hk : K ≤ k) : d k ≤ C * (1 / (k : ℝ) ^ 2) := by
+    have hk₁ : 0 < k := (le_max_left 1 _).trans hk
+    have hk₀ : (0 : ℝ) < k := by exact_mod_cast hk₁
+    have ht := (Nat.le_ceil (2 * |t|)).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans hk))
+    let v := angularMode m t k
+    have hv : ‖v‖ = 1 := (orthonormal_angularMode m t).1 k
+    have hw : ‖angularPotentialMul v‖ ≤ 1 := by
+      exact (norm_angularPotentialMul_le v).trans_eq hv
+    have hi (j : ℕ) (hne : j ≠ k) :
+        |⟪angularLegendreBasis m j, v⟫_ℝ| ≤
+          (|t| / ((k : ℝ) / 2)) * |⟪angularLegendreBasis m j, angularPotentialMul v⟫_ℝ| := by
+      rw [angularLegendreBasis_apply]
+      exact abs_inner_angularMode_cross_le m k j t hk₁ ht hne
+    refine (norm_sq_positiveInnerSign_smul_sub_le (angularLegendreBasis m) k v
+      (angularPotentialMul v) (|t| / ((k : ℝ) / 2)) hv hw hi).trans_eq ?_
+    dsimp only [C]
+    field_simp [hk₀.ne']
+    ring
+  have he : Summable e := hmajor.of_nonneg_of_le
+    (fun k => by dsimp only [e, d]; split_ifs <;> positivity)
+    (fun k => by
+      by_cases hk : K ≤ k
+      · simpa only [e, ite_eq_left hk] using hb k hk
+      · simpa only [e, ite_eq_right hk] using
+          mul_nonneg hC (by positivity : 0 ≤ 1 / (k : ℝ) ^ 2))
+  have heq : e =ᶠ[cofinite] d := by
+    rw [Nat.cofinite_eq_atTop]
+    filter_upwards [eventually_ge_atTop K] with k hk
+    simp only [e, ite_eq_left hk]
+  exact he.congr_cofinite heq
+
+/-- The spheroidal modes are a complete orthonormal family on the angular interval. -/
+private def angularHilbertBasis (m : ℕ) (t : ℝ) : HilbertBasis ℕ ℝ AngularL2 :=
+  HilbertBasis.mkOfOrthogonalEqBot (orthonormal_angularMode m t) (by
+    obtain ⟨B, hB⟩ := exists_hilbertBasis_of_summable_sq_sub (angularLegendreBasis m)
+      (orthonormal_signedAngularMode m t) (summable_sq_signedAngularMode_sub m t)
+    rw [eq_bot_iff]
+    intro f hf
+    have hinner (j : ℕ) : ⟪angularMode m t j, f⟫_ℝ = 0 :=
+      Submodule.inner_right_of_mem_orthogonal
+        (Submodule.subset_span (mem_range_self j)) hf
+    rw [Submodule.mem_bot]
+    apply B.repr.injective
+    ext j
+    rw [HilbertBasis.repr_apply_apply, congrFun hB j, signedAngularMode,
+      real_inner_smul_left, hinner, mul_zero]
+    simp)
+
+private theorem angularHilbertBasis_apply (m : ℕ) (t : ℝ) (k : ℕ) :
+    angularHilbertBasis m t k = angularMode m t k := by
+  simp [angularHilbertBasis]
+
+/-- A Hilbert basis projection is the coefficient times the original Ferrers-normalized mode. -/
+private theorem ae_angularMode_projection (m j : ℕ) (t : ℝ) {f : ℝ → ℝ}
+    (hf : MemLp f 2 angularMeasure) :
+    ⇑(⟪angularMode m t j, hf.toLp f⟫_ℝ • angularMode m t j) =ᵐ[angularMeasure]
+      fun x => spheroidalExpansionCoeff m t f (m + j) * spheroidalPs (m + j) m x t := by
+  let d := (Real.sqrt (angularModeNormSq m j))⁻¹
+  let S (x : ℝ) := spheroidalPs (m + j) m x t
+  have hI : ⟪angularMode m t j, hf.toLp f⟫_ℝ = d * ∫ x in (-1 : ℝ)..1, f x * S x := by
+    rw [L2.inner_def, ← integral_angularMeasure, ← integral_const_mul]
+    apply integral_congr_ae
+    filter_upwards [ae_angularMode m t j, hf.coeFn_toLp] with x hx hx'
+    rw [Real.inner_apply, hx, hx']
+    dsimp only [d, S]
+    ring
+  have hsq : d * d = (angularModeNormSq m j)⁻¹ := by
+    rw [← sq, show d ^ 2 = ((Real.sqrt (angularModeNormSq m j))⁻¹) ^ 2 from rfl, inv_pow,
+      Real.sq_sqrt (angularModeNormSq_pos m j).le]
+  have hnorm : (angularModeNormSq m j)⁻¹ =
+      (((m + j : ℕ) : ℝ) + 1 / 2) * (((m + j - m).factorial : ℝ) / (m + j + m).factorial) := by
+    unfold angularModeNormSq
+    have h : (0 : ℝ) < 2 * ((m + j : ℕ) : ℝ) + 1 := by positivity
+    field_simp [h.ne']
+  filter_upwards [Lp.coeFn_smul ⟪angularMode m t j, hf.toLp f⟫_ℝ (angularMode m t j),
+    ae_angularMode m t j] with x hx hx'
+  rw [hx, Pi.smul_apply, smul_eq_mul, hx', hI, spheroidalExpansionCoeff_def, ← hnorm, ← hsq]
+  change d * (∫ y in (-1 : ℝ)..1, f y * S y) * (d * S x) =
+    d * d * (∫ y in (-1 : ℝ)..1, f y * S y) * S x
+  ring
+
+/-- The angular approximation error is the square of the Hilbert space distance. -/
+private theorem angularMode_projection_error_eq (m : ℕ) (t : ℝ) {f : ℝ → ℝ}
+    (hf : MemLp f 2 angularMeasure) (s : Finset ℕ) :
+    ‖hf.toLp f - ∑ j ∈ s, ⟪angularMode m t j, hf.toLp f⟫_ℝ • angularMode m t j‖ ^ 2 =
+      ∫ x in (-1 : ℝ)..1, |f x - ∑ j ∈ s,
+        spheroidalExpansionCoeff m t f (m + j) * spheroidalPs (m + j) m x t| ^ 2 := by
+  let X := hf.toLp f
+  let P (j : ℕ) : AngularL2 := ⟪angularMode m t j, X⟫_ℝ • angularMode m t j
+  let Y := ∑ j ∈ s, P j
+  change ‖X - Y‖ ^ 2 = _
+  rw [← real_inner_self_eq_norm_sq, L2.inner_def, ← integral_angularMeasure]
+  apply integral_congr_ae
+  filter_upwards [Lp.coeFn_sub X Y, hf.coeFn_toLp, Lp.coeFn_finsetSum s P,
+    s.eventually_all.2 fun j _ => ae_angularMode_projection m j t hf] with x hsub hX hY hP
+  rw [Real.inner_apply, hsub, Pi.sub_apply, hX, sq_abs, sq]
+  have he : Y x = ∑ j ∈ s, spheroidalExpansionCoeff m t f (m + j) * spheroidalPs (m + j) m x t := by
+    rw [show Y x = (∑ j ∈ s, (P j : ℝ → ℝ)) x from hY]
+    simp only [Finset.sum_apply]
+    exact Finset.sum_congr rfl fun j hj => hP j hj
+  rw [he]
+
 /-- **Mean-square expansion** (DLMF 30.4.7–30.4.9): for `f` square-integrable on `(-1, 1)`, the
 partial sums `∑_{n=m}^N c_n 𝖯s^m_n(x, γ²)` with `c_n` from 30.4.8 converge to `f` in `L²(-1, 1)`.
 -/
@@ -689,19 +1302,53 @@ theorem tendsto_spheroidalExpansion_L2 (m : ℕ) (γ2 : ℝ) {f : ℝ → ℝ}
         |f x - (∑ n ∈ Finset.Icc m N,
           spheroidalExpansionCoeff m γ2 f n * spheroidalPs n m x γ2)| ^ 2)
       atTop (𝓝 0) := by
-  sorry
+  let X := hf.toLp f
+  let B := angularHilbertBasis m γ2
+  let P (j : ℕ) : AngularL2 := ⟪angularMode m γ2 j, X⟫_ℝ • angularMode m γ2 j
+  have hB (j : ℕ) : B j = angularMode m γ2 j := angularHilbertBasis_apply m γ2 j
+  have hP : HasSum P X := by
+    simpa only [HilbertBasis.repr_apply_apply, hB] using B.hasSum_repr X
+  have hi : Tendsto (fun N : ℕ => N + 1 - m) atTop atTop := by
+    refine tendsto_atTop.2 fun K => ?_
+    filter_upwards [eventually_ge_atTop (K + m)] with N hN
+    omega
+  have hs : Tendsto (fun N : ℕ => ∑ j ∈ Finset.range (N + 1 - m), P j) atTop (𝓝 X) :=
+    hP.tendsto_sum_nat.comp hi
+  have hd : Tendsto (fun N : ℕ => X - ∑ j ∈ Finset.range (N + 1 - m), P j) atTop (𝓝 0) := by
+    simpa only [sub_self] using (tendsto_const_nhds (x := X)).sub hs
+  have hn := hd.norm.pow 2
+  rw [norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)] at hn
+  let e : ℕ ↪ ℕ := ⟨fun j => m + j, by intro a b h; exact Nat.add_left_cancel h⟩
+  have he (N : ℕ) : Finset.Icc m N = (Finset.range (N + 1 - m)).map e := by
+    ext n
+    simp only [Finset.mem_Icc, Finset.mem_map, Finset.mem_range]
+    change (m ≤ n ∧ n ≤ N) ↔ ∃ j, j < N + 1 - m ∧ m + j = n
+    constructor
+    · rintro ⟨hm, hn⟩
+      exact ⟨n - m, by omega, by omega⟩
+    · rintro ⟨j, hj, rfl⟩
+      omega
+  simp_rw [he, Finset.sum_map]
+  change Tendsto (fun N : ℕ => ∫ x in (-1 : ℝ)..1,
+    |f x - ∑ j ∈ Finset.range (N + 1 - m),
+      spheroidalExpansionCoeff m γ2 f (m + j) * spheroidalPs (m + j) m x γ2| ^ 2)
+    atTop (𝓝 0)
+  simp_rw [← angularMode_projection_error_eq m γ2 hf]
+  exact hn
 
 /-- **Equiconvergence** (DLMF §30.4(iv)): for `f` square-integrable on `(-1, 1)`, the difference
 between the partial sums of the expansion 30.4.7 and of the Ferrers expansion
 `∑_{n=m}^N d_n 𝖯^m_n(x)`, `d_n = (n+1/2) (n-m)!/(n+m)! ∫_{-1}^1 f 𝖯^m_n`, converges to `0`
-uniformly for `-1 ≤ x ≤ 1`. -/
+uniformly for `-1 ≤ x ≤ 1`, using the polynomial-based Ferrers functions with
+their continuous endpoint values. -/
 @[dlmf 30.4.iv]
 theorem tendstoUniformlyOn_spheroidalExpansion_sub_ferrers (m : ℕ) (γ2 : ℝ) {f : ℝ → ℝ}
     (hf : MemLp f 2 (volume.restrict (Ioo (-1 : ℝ) 1))) :
     TendstoUniformlyOn (fun (N : ℕ) (x : ℝ) =>
         ∑ n ∈ Finset.Icc m N, spheroidalExpansionCoeff m γ2 f n * spheroidalPs n m x γ2 -
           ∑ n ∈ Finset.Icc m N, ((n : ℝ) + 1 / 2) * (((n - m).factorial : ℝ) / (n + m).factorial) *
-            (∫ t in (-1 : ℝ)..1, f t * (ferrersP n m t).re) * (ferrersP n m x).re)
+            (∫ t in (-1 : ℝ)..1, f t * (Legendre.ferrersPNat n m t).re) *
+            (Legendre.ferrersPNat n m x).re)
       (fun _ => 0) atTop (Icc (-1 : ℝ) 1) := by
   sorry
 

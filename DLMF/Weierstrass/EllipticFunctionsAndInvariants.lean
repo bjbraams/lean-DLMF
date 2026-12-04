@@ -5,6 +5,8 @@ Authors: Bastiaan J Braams
 -/
 module
 
+import DLMF.Weierstrass.Series.SigmaIdentification
+
 import TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification
 
 public import DLMF.Weierstrass.Basic.Invariants
@@ -879,7 +881,15 @@ theorem weierstrassPInvariants_eq (L : PeriodPair) (z : ℂ) :
 theorem exists_entire_weierstrassSigmaInvariants :
     ∃ F : ℂ × ℂ × ℂ → ℂ, AnalyticOnNhd ℂ F Set.univ ∧
       ∀ g₂ g₃ z, g₂ ^ 3 - 27 * g₃ ^ 2 ≠ 0 → F (z, g₂, g₃) = weierstrassSigmaInvariants g₂ g₃ z := by
-  sorry
+  refine ⟨SigmaPowerSeries.sigmaInvariantsSeries, SigmaPowerSeries.analytic_sigmaInvariantsSeries,
+    ?_⟩
+  intro g₂ g₃ z hΔ
+  let L := periodPairOfInvariants g₂ g₃
+  obtain ⟨h₂, h₃⟩ := periodPairOfInvariants_spec g₂ g₃ hΔ
+  change SigmaPowerSeries.sigmaInvariantsSeries (z, g₂, g₃) = weierstrassSigma L z
+  change L.g₂ = g₂ at h₂
+  change L.g₃ = g₃ at h₃
+  simpa only [h₂, h₃] using SigmaPowerSeries.sigmaInvariantsSeries_eq L z
 
 end DLMF.Weierstrass
 

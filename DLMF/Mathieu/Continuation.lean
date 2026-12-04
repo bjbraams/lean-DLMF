@@ -8,6 +8,11 @@ module
 public import DLMF.Mathieu.Basic.Spectral
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Analytic.Basic
+import all DLMF.Mathieu.TraceSum.TraceLimits
+import all DLMF.Mathieu.TraceSum.ModeFamily
+import DLMF.Mathieu.SpectralContinuity
+import DLMFMathlib.Analysis.Analytic.ScalarComplexification
+import Mathlib.Analysis.Analytic.Constructions
 
 /-!
 # Analytic continuation of the eigenvalues (DLMF §28.7)
@@ -65,7 +70,19 @@ theorem mathieuA_mathieuB_analytic (n : ℕ) :
     ∃ U : Set ℂ, IsOpen U ∧ (∀ q : ℝ, (q : ℂ) ∈ U) ∧
       (∃ g : ℂ → ℂ, AnalyticOnNhd ℂ g U ∧ ∀ q : ℝ, g q = mathieuA n q) ∧
       (n ≠ 0 → ∃ g : ℂ → ℂ, AnalyticOnNhd ℂ g U ∧ ∀ q : ℝ, g q = mathieuB n q) := by
-  sorry
+  have hExt {f : ℝ → ℝ} (hf : ∀ q, AnalyticAt ℝ f q) :
+      ∃ U : Set ℂ, IsOpen U ∧ (∀ q : ℝ, (q : ℂ) ∈ U) ∧
+        ∃ g : ℂ → ℂ, AnalyticOnNhd ℂ g U ∧ ∀ q : ℝ, g q = f q := by
+    have h : AnalyticOnNhd ℝ (fun q => (f q : ℂ)) univ := fun q _ =>
+      (Complex.ofRealCLM.analyticAt _).comp (hf q)
+    obtain ⟨U, hU, hreal, g, hg, hagree⟩ := h.exists_complexification_ofReal isOpen_univ
+    exact ⟨U, hU, fun q => (hreal q).2 (mem_univ q), g, hg, fun q => hagree q (mem_univ q)⟩
+  obtain ⟨U, hU, hreal, g, hg, hagree⟩ := hExt (analyticAt_mathieuA n)
+  rcases eq_or_ne n 0 with rfl | hn
+  · exact ⟨U, hU, hreal, ⟨g, hg, hagree⟩, fun h => (h rfl).elim⟩
+  obtain ⟨V, hV, hreal', f, hf, hagree'⟩ := hExt (analyticAt_mathieuB hn)
+  exact ⟨U ∩ V, hU.inter hV, fun q => ⟨hreal q, hreal' q⟩,
+    ⟨g, hg.mono inter_subset_left, hagree⟩, fun _ => ⟨f, hf.mono inter_subset_right, hagree'⟩⟩
 
 /-- **Irreducibility** (DLMF §28.7): each eigenvalue function `F(a, q)` of 28.2.21–28.2.22 (for
 example `w_I'(π/2; a, q)`, whose zeros are the `a_{2n}(q)`) is irreducible: in any factorization
@@ -83,24 +100,28 @@ theorem mathieu_eigenEquation_irreducible {F : ℂ → ℂ → ℂ}
 @[dlmf 28.7.E1]
 theorem hasSum_mathieuA_even_sub (q : ℝ) :
     HasSum (fun n : ℕ => mathieuA (2 * n) q - (2 * n : ℝ) ^ 2) 0 := by
-  sorry
+  simpa [traceEigenvalue_eq, traceFrequency, traceSquare] using
+    hasSum_traceEigenvalue_sub_square false false q
 
 /-- **DLMF 28.7.2**: `∑_{n ≥ 0} (a_{2n+1}(q) - (2n+1)²) = q` (real `q`). -/
 @[dlmf 28.7.E2]
 theorem hasSum_mathieuA_odd_sub (q : ℝ) :
     HasSum (fun n : ℕ => mathieuA (2 * n + 1) q - (2 * n + 1 : ℝ) ^ 2) q := by
-  sorry
+  simpa [traceEigenvalue_eq, traceFrequency, traceSquare] using
+    hasSum_traceEigenvalue_sub_square false true q
 
 /-- **DLMF 28.7.3**: `∑_{n ≥ 0} (b_{2n+1}(q) - (2n+1)²) = -q` (real `q`). -/
 @[dlmf 28.7.E3]
 theorem hasSum_mathieuB_odd_sub (q : ℝ) :
     HasSum (fun n : ℕ => mathieuB (2 * n + 1) q - (2 * n + 1 : ℝ) ^ 2) (-q) := by
-  sorry
+  simpa [traceEigenvalue_eq, traceFrequency, traceSquare] using
+    hasSum_traceEigenvalue_sub_square true true q
 
 /-- **DLMF 28.7.4**: `∑_{n ≥ 0} (b_{2n+2}(q) - (2n+2)²) = 0` (real `q`). -/
 @[dlmf 28.7.E4]
 theorem hasSum_mathieuB_even_sub (q : ℝ) :
     HasSum (fun n : ℕ => mathieuB (2 * n + 2) q - (2 * n + 2 : ℝ) ^ 2) 0 := by
-  sorry
+  simpa [traceEigenvalue_eq, traceFrequency, traceSquare] using
+    hasSum_traceEigenvalue_sub_square true false q
 
 end DLMF.Mathieu

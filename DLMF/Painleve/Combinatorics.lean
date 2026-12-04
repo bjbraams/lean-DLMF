@@ -72,7 +72,7 @@ function of real `z`, satisfies `PIV` with `α = -n/2` and `β = -n²/2`. -/
 theorem freudRecurrenceSq_painleveIV {n : ℕ} (hn : 1 ≤ n) :
     (∀ z, 0 < freudRecurrenceSq z n) ∧
       IsRealODE2SolutionOn (realPainleveIVRhs (-(n : ℝ) / 2) (-(n : ℝ) ^ 2 / 2))
-        (fun z => freudRecurrenceSq z n) univ := by
-  sorry
+        (fun z => freudRecurrenceSq z n) univ :=
+  FreudWeight.painleveIV hn
 
 end DLMF.Painleve

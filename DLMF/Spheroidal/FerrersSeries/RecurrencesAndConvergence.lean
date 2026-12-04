@@ -350,6 +350,26 @@ private lemma exists_abs_spheroidalCoeff_le_geometric {n m : ℕ} (hmn : m ≤ n
   intro j hj
   exact key (j - J) j (by omega)
 
+/-- The Ferrers coefficients at and above the lowest degree are absolutely summable. -/
+theorem summable_abs_spheroidalCoeff {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
+    Summable fun j : ℕ => |spheroidalCoeff n m γ2 ((j : ℤ) - ((n - m) / 2 : ℕ))| := by
+  let q : ℝ := 1 / 2
+  have hq : 0 < q := by norm_num [q]
+  have hq₁ : q < 1 := by norm_num [q]
+  obtain ⟨J, M, _, hdec⟩ := exists_abs_spheroidalCoeff_le_geometric hmn γ2 hq
+  have hpow := summable_pow_mul_geometric_of_norm_lt_one 1 (r := q)
+    (by simpa only [Real.norm_eq_abs, abs_of_pos hq] using hq₁)
+  have hgeo := summable_geometric_of_lt_one hq.le hq₁
+  have hsum : Summable fun j : ℕ => (M / q ^ J) * ((j + 1) * q ^ j) := by
+    simpa only [add_mul, one_mul, pow_one] using (hpow.add hgeo).mul_left (M / q ^ J)
+  refine Summable.of_norm_bounded_eventually_nat hsum ?_
+  filter_upwards [eventually_ge_atTop J] with j hj
+  rw [Real.norm_eq_abs, abs_abs]
+  have hjq : q ^ (j - J) = q ^ j / q ^ J := by
+    rw [eq_div_iff (pow_ne_zero _ hq.ne'), ← pow_add, Nat.sub_add_cancel hj]
+  calc _ ≤ M * (j + 1) * q ^ (j - J) := hdec j hj
+    _ = _ := by rw [hjq]; ring
+
 /-- A summable dominating sequence for the expansion of the entire factor on `[-1, 1]`, from the
 geometric decay of the coefficients and the exponential bound of `P_ν^{(m)}`. -/
 private lemma exists_summable_spheroidalPsFactor_expansion_bound {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :

@@ -10,6 +10,7 @@ public import DLMF.GeneralizedHypergeometric.Appell.Basic.Series
 public import DLMF.Hypergeometric.Basic.AppellF4
 public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 import DLMF.GeneralizedHypergeometric.Appell.SeriesAndDifferentialEquations
+import DLMF.GeneralizedHypergeometric.AppellContinuation
 import DLMF.GeneralizedHypergeometric.Appell.Series
 import DLMF.GeneralizedHypergeometric.Appell.BurchnallChaundy
 import DLMF.GeneralizedHypergeometric.Appell.EulerF4
@@ -566,7 +567,10 @@ theorem appellF4_infinity_resonance_limits {a b c c' : ℂ} (hc : AppellRegular 
         appellF4 a' (a'-c'+1) c (a'-b+1) (x/y) (1/y)+
       Gamma c'*Gamma (a'-b)/(Gamma (c'-b)*Gamma a')*(-y)^(-b)*
         appellF4 b (b-c'+1) c (b-a'+1) (x/y) (1/y)) (𝓝[≠] a) (𝓝 L) := by
-  sorry
+  have ha : a = b + (k : ℂ) := by linear_combination hab
+  subst a
+  refine ⟨appellF4InfinityBranch (b + (k : ℂ)) b c c' (x,y), ?_⟩
+  exact (appellF4_infinity_parameter_limit (b + (k : ℂ)) b c c' hc hc').tendsto_at ⟨hconv, hy⟩
 
 end DLMF.Hypergeometric
 

@@ -6,9 +6,20 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.IncompleteGamma.BetaEndpointData
+public import DLMF.IncompleteGamma.BetaTransitionCoordinates
+public import DLMF.IncompleteGamma.BetaSymmetricCoordinates
+public import DLMF.IncompleteGamma.BetaSaddleAnalytic
+public import DLMF.IncompleteGamma.BetaUniformExpansion
 public import DLMF.IncompleteGamma.UniformAsymptotics
 public import DLMF.Statistical.Basic.IncompleteBeta
+import DLMF.IncompleteGamma.Asymptotics.FixedRatioRealEndpoints
 import DLMF.IncompleteGamma.BetaEndpointBounds
+import DLMF.IncompleteGamma.Beta
+import DLMF.ErrorFunctions.AsymptoticStrictBounds
+import DLMF.ErrorFunctions.Basic.Properties
+import DLMF.IncompleteGamma.BetaEndpointLimits
+import DLMF.IncompleteGamma.BetaCentralLaplace
+import DLMF.IncompleteGamma.BetaGeneralCoefficientAnalyticity
 
 /-!
 # Incomplete Beta asymptotic expansions and inverse (DLMF §8.18)
@@ -47,7 +58,7 @@ open DLMF.Core
 
 namespace DLMF.Statistical
 
-open DLMF.Confluent
+open DLMF.Confluent IncompleteBetaUniform
 
 /-- The endpoint expansion of the incomplete Beta function, DLMF 8.18.3, has remainder
 `O(a^(-N) F₀)` as `a → ∞`, uniformly for `0 < x ≤ 1`, for fixed `b > 0` and positive
@@ -60,419 +71,163 @@ theorem incompleteBeta_large_a_uniform {b : ℝ} (hb : 0 < b) (N : ℕ) (hN : 1 
         (fun p => (p.1 : ℂ)^(-(N : ℤ))*betaAuxF 0 p.1 b (Real.betaXi p.2)) := by
   exact DLMF.Confluent.incompleteBeta_large_a_uniform_of_pos_order hb hN
 
-/-- The transition center x₀. -/
-@[expose,
-  dlmf 8.18.E8]
-def Real.betaCenter (a b : ℝ) : ℝ :=
-  a/(a+b)
+private theorem tendsto_betaEndpoint_erfc {u : ℝ} (hu : 0 < u) :
+    Tendsto (fun t : ℝ => Real.sqrt (2 * π * t) * Real.exp (t * u ^ 2 / 2) *
+      (TauCeti.Real.erfc (u * Real.sqrt (t / 2)) / 2)) atTop (𝓝 u⁻¹) := by
+  let G (v : ℝ) := Real.sqrt π * v * Real.exp (v ^ 2) * TauCeti.Real.erfc v
+  have hG : Tendsto G atTop (𝓝 1) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    have hi : Tendsto (fun v : ℝ => (1 / 2 : ℝ) * (v ^ 2)⁻¹) atTop (𝓝 0) := by
+      simpa using ((tendsto_pow_atTop (by decide : (2 : ℕ) ≠ 0)).inv_tendsto_atTop.const_mul
+        (1 / 2 : ℝ))
+    refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hi
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with v hv
+    have he := DLMF.Confluent.Real.erfc_asymptotic_remainder_strict hv 1
+    change 0 < _ ∧ _ < _ at he
+    norm_num [Finset.sum_range_one, ascPochhammer_one, G] at he
+    have hsign : G v - 1 ≤ 0 := by
+      dsimp [G]
+      linarith [he.1]
+    rw [Real.norm_eq_abs, abs_of_nonpos hsign, ← div_eq_mul_inv]
+    exact (by simpa [G] using he.2 : -(G v - 1) < (1 / 2 : ℝ) / v ^ 2).le
+  have hv : Tendsto (fun t : ℝ => u * Real.sqrt (t / 2)) atTop atTop :=
+    (Real.tendsto_sqrt_atTop.comp (tendsto_id.atTop_div_const (by norm_num))).const_mul_atTop hu
+  have h := (hG.comp hv).const_mul u⁻¹
+  rw [mul_one] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  dsimp only [Function.comp_apply, G]
+  have hsq : (u * Real.sqrt (t / 2)) ^ 2 = t * u ^ 2 / 2 := by
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    ring
+  have hcoeff : Real.sqrt (2 * π * t) = 2 * Real.sqrt π * Real.sqrt (t / 2) := by
+    rw [mul_assoc, mul_comm π t, ← mul_assoc, Real.sqrt_mul (by positivity : 0 ≤ 2 * t),
+      show 2 * t = 4 * (t / 2) by ring, Real.sqrt_mul zero_le_four]
+    rw [show Real.sqrt 4 = 2 by
+      have hh := Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)
+      norm_num only [show (2 : ℝ) ^ 2 = 4 by norm_num] at hh
+      exact hh]
+    ring
+  rw [hsq, hcoeff]
+  field_simp [hu.ne']
 
-/-- The signed transition variable, continuous with η/(x-x₀)>0. -/
-@[expose,
-  dlmf 8.18.E10]
-def Real.betaEta (x₀ x : ℝ) : ℝ :=
-  (if x < x₀ then -1 else 1)*Real.sqrt (-2*(x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀))))
 
-/-- The real inverse of the monotone signed transition map. -/
-@[expose]
-def Real.betaEtaInverse (x₀ η : ℝ) : ℝ :=
-  Classical.epsilon (fun x : ℝ => 0 < x ∧ x < 1 ∧ Real.betaEta x₀ x=η)
+private theorem tendsto_betaEndpoint_difference {s x η : ℝ} (hs : 0 < s) (hs₁ : s < 1)
+    (hx : 0 < x) (hx₁ : x < 1) (hη : η ≠ 0) (hEta : Real.betaEta s x = η) :
+    Tendsto (fun t : ℝ => Real.sqrt (2 * π * t) * Real.exp (t * η ^ 2 / 2) *
+      (TauCeti.regularizedIncompleteBeta (t * s) (t * (1 - s)) x -
+        TauCeti.Real.erfc (-η * Real.sqrt (t / 2)) / 2))
+      atTop (𝓝 (1 / η - Real.sqrt (s * (1 - s)) / (x - s))) := by
+  obtain ⟨he, hsign⟩ := Real.betaEta_equation hs hs₁ hx hx₁
+  rw [hEta] at he hsign
+  have hxne : x ≠ s := by
+    intro hx_eq
+    subst x
+    simp [Real.betaEta, hs.ne', (sub_pos.mpr hs₁).ne'] at hEta
+    exact hη hEta.symm
+  have hL : betaEndpointEntropy s x = -η ^ 2 / 2 := he.symm
+  rcases lt_or_gt_of_ne hxne with hxs | hsx
+  · have hηneg : η < 0 := (div_pos_iff.mp (hsign hxne)).resolve_left
+      (fun hh => (sub_neg.mpr hxs).not_gt hh.2) |>.1
+    have hc := tendsto_betaEndpoint_erfc (neg_pos.mpr hηneg)
+    have h := (tendsto_betaEndpoint_normalized hs₁ hx hxs).sub hc
+    have hr : Real.sqrt (s * (1 - s)) / (s - x) - (-η)⁻¹ =
+        1 / η - Real.sqrt (s * (1 - s)) / (x - s) := by
+      rw [inv_neg, show s - x = -(x - s) by ring, div_neg]
+      ring
+    rw [hr] at h
+    apply h.congr'
+    exact Eventually.of_forall fun t => by
+      simp only [hL, neg_sq, mul_sub, show -t * (-η ^ 2 / 2) = t * η ^ 2 / 2 by ring]
+  · have hηpos : 0 < η := (div_pos_iff.mp (hsign hxne)).resolve_right
+      (fun hh => (sub_pos.mpr hsx).not_gt hh.2) |>.1
+    have hc := tendsto_betaEndpoint_erfc hηpos
+    have h := hc.sub (tendsto_betaEndpoint_normalized (s := 1 - s) (x := 1 - x)
+      (by linarith) (by linarith) (by linarith))
+    have hr : η⁻¹ - Real.sqrt ((1 - s) * (1 - (1 - s))) / (1 - s - (1 - x)) =
+        1 / η - Real.sqrt (s * (1 - s)) / (x - s) := by
+      rw [sub_sub_cancel, mul_comm (1 - s), show 1 - s - (1 - x) = x - s by ring, one_div]
+    rw [hr] at h
+    have hL' : betaEndpointEntropy (1 - s) (1 - x) = betaEndpointEntropy s x := by
+      simp only [betaEndpointEntropy, sub_sub_cancel]
+      ring
+    refine h.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    have hs' : 0 < t * (1 - s) := by positivity
+    have hs0 : 0 < t * s := by positivity
+    have hsym := TauCeti.regularizedIncompleteBeta_symm hs0 hs' x
+    simp only [sub_sub_cancel, hL', hL,
+      show -η * Real.sqrt (t / 2) = -(η * Real.sqrt (t / 2)) by ring, TauCeti.Real.erfc_neg]
+    rw [hsym, show -t * (-η ^ 2 / 2) = t * η ^ 2 / 2 by ring]
+    ring
 
-/-- Estimate under the stated parameter and domain assumptions: `-Real.betaEta x₀
-x^2/2=x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀)) ∧ (x ≠ x₀ → 0 < Real.betaEta x₀
-x/(x-x₀))`. -/
-@[dlmf 8.18.E10]
-theorem Real.betaEta_equation {x₀ x : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) (hx : 0 < x) (hx1 : x < 1) :
-    -Real.betaEta x₀ x^2/2=x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀)) ∧
-        (x ≠ x₀ → 0 < Real.betaEta x₀ x/(x-x₀)) := by
-  set L := x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀)) with hL
-  have h1 : 0 < x/x₀ := div_pos hx hx₀
-  have h2 : 0 < (1-x)/(1-x₀) := div_pos (by linarith) (by linarith)
-  have hsum : x₀*(x/x₀-1)+(1-x₀)*((1-x)/(1-x₀)-1) = 0 := by
-    field_simp; ring
-  have hLle : L ≤ 0 := by
-    have e1 := Real.log_le_sub_one_of_pos h1
-    have e2 := Real.log_le_sub_one_of_pos h2
-    have : x₀*Real.log (x/x₀) ≤ x₀*(x/x₀-1) := mul_le_mul_of_nonneg_left e1 hx₀.le
-    have : (1-x₀)*Real.log ((1-x)/(1-x₀)) ≤ (1-x₀)*((1-x)/(1-x₀)-1) :=
-      mul_le_mul_of_nonneg_left e2 (by linarith)
-    linarith
-  have hsq : Real.betaEta x₀ x^2 = -2*L := by
-    rw [Real.betaEta, mul_pow, Real.sq_sqrt (by linarith)]
-    split_ifs <;> ring
-  refine ⟨by rw [hsq]; ring, fun hne => ?_⟩
-  have hLlt : L < 0 := by
-    have hne1 : x/x₀ ≠ 1 := by
-      intro h; apply hne; field_simp at h; linarith
-    have e1 := Real.log_lt_sub_one_of_pos h1 hne1
-    have e2 := Real.log_le_sub_one_of_pos h2
-    have : x₀*Real.log (x/x₀) < x₀*(x/x₀-1) := mul_lt_mul_of_pos_left e1 hx₀
-    have : (1-x₀)*Real.log ((1-x)/(1-x₀)) ≤ (1-x₀)*((1-x)/(1-x₀)-1) :=
-      mul_le_mul_of_nonneg_left e2 (by linarith)
-    linarith
-  have hs : 0 < Real.sqrt (-2*L) := Real.sqrt_pos.mpr (by linarith)
-  rw [Real.betaEta, ← hL]
-  rcases lt_or_gt_of_ne hne with h | h
-  · simp only [h, ↓reduceIte]
-    exact div_pos_of_neg_of_neg (by linarith) (by linarith)
-  · simp only [not_lt.mpr h.le, ↓reduceIte]
-    exact div_pos (by linarith) (by linarith)
-
-/-- The radicand of the transition map is continuous on `(0,1)`. -/
-theorem IncompleteBetaUniform.betaEta_sqrt_continuousOn {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) :
-    ContinuousOn (fun x : ℝ => Real.sqrt (-2*(x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀)))))
-      (Ioo 0 1) := by
-  refine Real.continuous_sqrt.comp_continuousOn (ContinuousOn.mul continuousOn_const ?_)
-  refine ContinuousOn.add (continuousOn_const.mul ?_) (continuousOn_const.mul ?_)
-  · exact Real.continuousOn_log.comp (continuousOn_id.div_const _) fun x hx =>
-      (div_pos hx.1 hx₀).ne'
-  · exact Real.continuousOn_log.comp ((continuousOn_const.sub continuousOn_id).div_const _)
-      fun x hx => (div_pos (by linarith [hx.2]) (by linarith)).ne'
-
-/-- Every real value is taken by the transition map on `(0,1)`. -/
-theorem IncompleteBetaUniform.betaEta_exists {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) (η : ℝ) :
-    ∃ x : ℝ, 0 < x ∧ x < 1 ∧ Real.betaEta x₀ x = η := by
-  set g : ℝ → ℝ := fun x => Real.sqrt (-2*(x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀))))
-  have hg := IncompleteBetaUniform.betaEta_sqrt_continuousOn hx₀ hx₀1
-  have hgx₀ : g x₀ = 0 := by simp [g, div_self hx₀.ne', div_self (show 1-x₀ ≠ 0 by linarith)]
-  have hE : ∀ x, Real.betaEta x₀ x = (if x < x₀ then -1 else 1) * g x := fun x => rfl
-  have hl0 : Real.log x₀ < 0 := Real.log_neg hx₀ hx₀1
-  have hl1 : Real.log (1-x₀) < 0 := Real.log_neg (by linarith) (by linarith)
-  rcases lt_trichotomy η 0 with hη | hη | hη
-  · -- left branch
-    set M : ℝ := (η^2-2*(1-x₀)*Real.log (1-x₀))/(2*x₀)+1
-    have hM : 0 < M := by
-      have : 0 ≤ (η^2-2*(1-x₀)*Real.log (1-x₀))/(2*x₀) := by
-        apply div_nonneg _ (by linarith); nlinarith
-      linarith
-    set x₁ := x₀*Real.exp (-M)
-    have he : Real.exp (-M) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-    have hx₁0 : 0 < x₁ := by positivity
-    have hx₁ : x₁ < x₀ := by nlinarith
-    have hgx₁ : -η ≤ g x₁ := by
-      have hq : Real.log (x₁/x₀) = -M := by
-        rw [show x₁/x₀ = Real.exp (-M) by simp only [x₁]; field_simp]; exact Real.log_exp _
-      have hr : Real.log ((1-x₁)/(1-x₀)) ≤ -Real.log (1-x₀) := by
-        rw [Real.log_div (by linarith) (by linarith)]
-        have : Real.log (1-x₁) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
-        linarith
-      have hrad : η^2 ≤ -2*(x₀*Real.log (x₁/x₀)+(1-x₀)*Real.log ((1-x₁)/(1-x₀))) := by
-        rw [hq]
-        have : (1-x₀)*Real.log ((1-x₁)/(1-x₀)) ≤ (1-x₀)*(-Real.log (1-x₀)) :=
-          mul_le_mul_of_nonneg_left hr (by linarith)
-        have hMx : 2*x₀*M = η^2-2*(1-x₀)*Real.log (1-x₀) + 2*x₀ := by
-          simp only [M]; field_simp
-        nlinarith
-      calc -η = Real.sqrt (η^2) := by rw [Real.sqrt_sq_eq_abs, abs_of_neg hη]
-        _ ≤ g x₁ := Real.sqrt_le_sqrt hrad
-    have hc : ContinuousOn (fun x => -g x) (Icc x₁ x₀) :=
-      (hg.mono fun x (hx : x ∈ Icc x₁ x₀) =>
-          ⟨lt_of_lt_of_le hx₁0 hx.1, lt_of_le_of_lt hx.2 hx₀1⟩).neg
-    obtain ⟨x, hx, hfx⟩ := intermediate_value_Icc hx₁.le hc
-      (show η ∈ Icc (-g x₁) (-g x₀) by rw [hgx₀]; constructor <;> linarith)
-    have hxx : x < x₀ := by
-      rcases hx.2.lt_or_eq with h | h
-      · exact h
-      · simp only at hfx; rw [h, hgx₀] at hfx; linarith
-    refine ⟨x, lt_of_lt_of_le hx₁0 hx.1, by linarith [hx.2], ?_⟩
-    rw [hE]; simp only [hxx, ↓reduceIte]; simp only at hfx; linarith
-  · subst hη
-    exact ⟨x₀, hx₀, hx₀1, by rw [hE, hgx₀]; ring⟩
-  · -- right branch
-    set M : ℝ := (η^2-2*x₀*Real.log x₀)/(2*(1-x₀))+1
-    have hM : 0 < M := by
-      have : 0 ≤ (η^2-2*x₀*Real.log x₀)/(2*(1-x₀)) := by
-        apply div_nonneg _ (by linarith); nlinarith
-      linarith
-    set x₁ := 1-(1-x₀)*Real.exp (-M)
-    have he : Real.exp (-M) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-    have hep : 0 < Real.exp (-M) := Real.exp_pos _
-    have hx₁1 : x₁ < 1 := by have : 0 < (1-x₀)*Real.exp (-M) := by nlinarith
-                             linarith
-    have hx₁ : x₀ < x₁ := by nlinarith
-    have hgx₁ : η ≤ g x₁ := by
-      have hq : Real.log ((1-x₁)/(1-x₀)) = -M := by
-        rw [show (1-x₁)/(1-x₀) = Real.exp (-M) by simp only [x₁]; field_simp; ring];
-            exact Real.log_exp _
-      have hr : Real.log (x₁/x₀) ≤ -Real.log x₀ := by
-        rw [Real.log_div (by linarith) (by linarith)]
-        have : Real.log x₁ ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
-        linarith
-      have hrad : η^2 ≤ -2*(x₀*Real.log (x₁/x₀)+(1-x₀)*Real.log ((1-x₁)/(1-x₀))) := by
-        rw [hq]
-        have : x₀*Real.log (x₁/x₀) ≤ x₀*(-Real.log x₀) := mul_le_mul_of_nonneg_left hr hx₀.le
-        have hMx : 2*(1-x₀)*M = η^2-2*x₀*Real.log x₀ + 2*(1-x₀) := by
-          simp only [M]; field_simp
-        nlinarith
-      calc η = Real.sqrt (η^2) := by rw [Real.sqrt_sq_eq_abs, abs_of_pos hη]
-        _ ≤ g x₁ := Real.sqrt_le_sqrt hrad
-    have hc : ContinuousOn g (Icc x₀ x₁) :=
-      hg.mono fun x (hx : x ∈ Icc x₀ x₁) => ⟨lt_of_lt_of_le hx₀ hx.1, lt_of_le_of_lt hx.2 hx₁1⟩
-    obtain ⟨x, hx, hfx⟩ := intermediate_value_Icc hx₁.le hc
-      (show η ∈ Icc (g x₀) (g x₁) by rw [hgx₀]; constructor <;> linarith)
-    refine ⟨x, lt_of_lt_of_le hx₀ hx.1, lt_of_le_of_lt hx.2 hx₁1, ?_⟩
-    rw [hE]; simp only [not_lt.mpr hx.1, ↓reduceIte, one_mul]; exact hfx
-
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.betaEtaInverse x₀ η ∧
-Real.betaEtaInverse x₀ η < 1 ∧ Real.betaEta x₀ (Real.betaEtaInverse x₀ η)=η`. -/
-@[dlmf 8.18.E10]
-theorem Real.betaEtaInverse_spec {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) (η : ℝ) :
-    0 < Real.betaEtaInverse x₀ η ∧ Real.betaEtaInverse x₀ η < 1 ∧
-        Real.betaEta x₀ (Real.betaEtaInverse x₀ η)=η := by
-  exact Classical.epsilon_spec (IncompleteBetaUniform.betaEta_exists hx₀ hx₀1 η)
-
-/-- The symmetric coefficients c_k(η), with x₀ retained as a parameter. -/
-@[expose]
-def betaSymmetricC (k : ℕ) (x₀ η : ℝ) : ℂ :=
-  (-1 : ℂ)^k*asymptoticCoeff
-      (fun t : ℝ => let x := Real.betaEtaInverse x₀ η;
-      Real.sqrt (2*π*t)*Real.exp
-      (t*η^2/2)*(regularizedIncompleteBeta (t*x₀) (t*(1-x₀)) x-DLMF.Confluent.erfc
-          (-η*Real.sqrt (t/2))/2)) k
+/-- The incomplete beta on positive real shapes agrees with the real CDF. -/
+private theorem regularizedIncompleteBeta_of_positive_real {a b x : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hx : x ∈ Icc (0 : ℝ) 1) :
+    regularizedIncompleteBeta (a : ℂ) (b : ℂ) (x : ℂ) =
+      (TauCeti.regularizedIncompleteBeta a b x : ℂ) := by
+  rw [regularizedIncompleteBeta_ofReal (by simpa only [ofReal_re] using ha)
+    (by simpa only [ofReal_re] using hb) hx, Real.regularizedIncompleteBeta_ofReal ha hb hx]
 
 /-- Identity under the stated parameter and domain assumptions: `betaSymmetricC 0 x₀
 η=(1/η-Real.sqrt (x₀*(1-x₀))/(Real.betaEtaInverse x₀ η-x₀) : ℝ)`. -/
 @[dlmf 8.18.E11]
 theorem betaSymmetricC_first {x₀ η : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) (hη : η ≠ 0) :
     betaSymmetricC 0 x₀ η=(1/η-Real.sqrt (x₀*(1-x₀))/(Real.betaEtaInverse x₀ η-x₀) : ℝ) := by
-  sorry
+  let x := Real.betaEtaInverse x₀ η
+  obtain ⟨hx, hx₁, hEta⟩ := Real.betaEtaInverse_spec hx₀ hx₀1 η
+  have h := tendsto_betaEndpoint_difference hx₀ hx₀1 hx hx₁ hη hEta
+  have hc := continuous_ofReal.continuousAt.tendsto.comp h
+  rw [betaSymmetricC, pow_zero, one_mul, asymptoticCoeff_zero]
+  apply Tendsto.limUnder_eq
+  refine hc.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  change _ = (Real.sqrt (2 * π * t) : ℂ) * (Real.exp (t * η ^ 2 / 2) : ℂ) *
+    (regularizedIncompleteBeta (t * x₀) (t * (1 - x₀)) x -
+      DLMF.Confluent.erfc (-η * Real.sqrt (t / 2)) / 2)
+  have ht₀ : 0 < t * x₀ := by positivity
+  have ht₁ : 0 < t * (1 - x₀) := by positivity
+  have hI : x ∈ Icc (0 : ℝ) 1 := ⟨hx.le, hx₁.le⟩
+  have hb₀ : (0 : ℝ) < ((t : ℂ) * x₀).re := by
+    simpa only [← Complex.ofReal_mul, Complex.ofReal_re] using ht₀
+  have hb₁ : (0 : ℝ) < ((t : ℂ) * (1 - x₀)).re := by
+    simpa only [← Complex.ofReal_one, ← Complex.ofReal_sub, ← Complex.ofReal_mul,
+      Complex.ofReal_re] using ht₁
+  have hab₀ : (t : ℂ) * x₀ = ((t * x₀ : ℝ) : ℂ) := (ofReal_mul _ _).symm
+  have hab₁ : (t : ℂ) * (1 - x₀) = ((t * (1 - x₀) : ℝ) : ℂ) := by push_cast; rfl
+  have hu : -(η : ℂ) * (Real.sqrt (t / 2) : ℂ) =
+      ((-η * Real.sqrt (t / 2) : ℝ) : ℂ) := by push_cast; rfl
+  rw [DLMF.Statistical.regularizedIncompleteBeta_ofReal hb₀ hb₁ hI, hab₀, hab₁,
+    Real.regularizedIncompleteBeta_ofReal ht₀ ht₁ hI, hu, erfc_ofReal]
+  simp only [Function.comp_apply]
+  push_cast
+  ring
 
 /-- Identity under the stated parameter and domain assumptions: `betaSymmetricC 0 x₀
 0=((1-2*x₀)/(3*Real.sqrt (x₀*(1-x₀))) : ℝ)`. -/
 @[dlmf 8.18.E12]
 theorem betaSymmetricC_at_zero {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) :
     betaSymmetricC 0 x₀ 0=((1-2*x₀)/(3*Real.sqrt (x₀*(1-x₀))) : ℝ) := by
-  sorry
-
-/-- The removable singularities of all c_k at η=0. -/
-theorem betaSymmetricC_analytic (k : ℕ) {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) :
-    AnalyticAt ℝ (betaSymmetricC k x₀) 0 := by
-  sorry
-
-/-- Uniform Gaussian expansion of the symmetric incomplete Beta function as the shape parameter
-grows, away from both endpoint parameters. -/
-@[dlmf 8.18.E9]
-theorem incompleteBeta_symmetric_uniform_expansion {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1/2) (N : ℕ) :
-    IsBigO (comap (fun p : ℝ × ℝ × ℝ => p.1) atTop ⊓ 𝓟
-        {p : ℝ × ℝ × ℝ | 0 < p.1 ∧ δ ≤ p.2.1 ∧ p.2.1 ≤ 1-δ ∧ 0 < p.2.2 ∧ p.2.2 < 1})
-        (fun p => let η := Real.betaEta p.2.1 p.2.2;
-        Real.sqrt (2*π*p.1)*Real.exp
-        (p.1*η^2/2)*(regularizedIncompleteBeta (p.1*p.2.1) (p.1*(1-p.2.1)) p.2.2-DLMF.Confluent.erfc
-        (-η*Real.sqrt (p.1/2))/2)-∑ k ∈ Finset.range N,
-        (-1 : ℂ)^k*betaSymmetricC k p.2.1 η/(p.1 : ℂ)^k) (fun p => p.1^(-(N : ℤ))) := by
-  sorry
-
-/-- The general-case transition variable ζ with its required branch. -/
-@[expose,
-  dlmf 8.18.E15]
-def Real.betaZeta (μ x : ℝ) : ℝ :=
-  if x=1/(1+μ) then μ else
-      Classical.epsilon (fun ζ : ℝ => 0 < ζ ∧
-      μ*Real.log ζ-ζ=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ ∧ 0 < (ζ-μ)/(1/(1+μ)-x))
-
-/-- The inverse real transition map. -/
-@[expose]
-def Real.betaGeneralX (μ ζ : ℝ) : ℝ :=
-  if ζ=μ then 1/(1+μ) else
-      Classical.epsilon (fun x : ℝ => 0 < x ∧ x < 1 ∧
-      μ*Real.log ζ-ζ=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ ∧ 0 < (ζ-μ)/(1/(1+μ)-x))
-
-/-- `ζ ↦ μ log ζ - ζ` increases strictly on `(0, μ]`. -/
-theorem IncompleteBetaUniform.betaPhi_strictMonoOn (μ : ℝ) :
-    StrictMonoOn (fun ζ : ℝ => μ*Real.log ζ-ζ) (Ioc 0 μ) := by
-  refine strictMonoOn_of_deriv_pos (convex_Ioc 0 μ) ?_ ?_
-  · intro ζ hζ
-    exact ((continuousAt_const.mul (Real.continuousAt_log hζ.1.ne')).sub
-      continuousAt_id).continuousWithinAt
-  · intro ζ hζ
-    rw [interior_Ioc] at hζ
-    have hd : HasDerivAt (fun ζ : ℝ => μ*Real.log ζ-ζ) (μ*ζ⁻¹-1) ζ :=
-      ((Real.hasDerivAt_log hζ.1.ne').const_mul μ).sub (hasDerivAt_id ζ)
-    rw [hd.deriv, sub_pos, ← div_eq_mul_inv, one_lt_div hζ.1]; exact hζ.2
-
-/-- `ζ ↦ μ log ζ - ζ` decreases strictly on `[μ, ∞)`. -/
-theorem IncompleteBetaUniform.betaPhi_strictAntiOn {μ : ℝ} (hμ : 0 < μ) :
-    StrictAntiOn (fun ζ : ℝ => μ*Real.log ζ-ζ) (Ici μ) := by
-  refine strictAntiOn_of_deriv_neg (convex_Ici μ) ?_ ?_
-  · intro ζ hζ
-    exact ((continuousAt_const.mul (Real.continuousAt_log (by
-      have : μ ≤ ζ := hζ; linarith : (0:ℝ) < ζ).ne')).sub continuousAt_id).continuousWithinAt
-  · intro ζ hζ
-    rw [interior_Ici] at hζ
-    have hζ0 : 0 < ζ := hμ.trans hζ
-    have hd : HasDerivAt (fun ζ : ℝ => μ*Real.log ζ-ζ) (μ*ζ⁻¹-1) ζ :=
-      ((Real.hasDerivAt_log hζ0.ne').const_mul μ).sub (hasDerivAt_id ζ)
-    rw [hd.deriv, sub_neg, ← div_eq_mul_inv, div_lt_one hζ0]; exact hζ
-
-/-- At `x`, the function `(fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)` has
-derivative `(x⁻¹ - μ*(1-x)⁻¹)`. -/
-theorem IncompleteBetaUniform.betaR_hasDerivAt {μ x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
-    HasDerivAt (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)
-      (x⁻¹ - μ*(1-x)⁻¹) x := by
-  have h1 := Real.hasDerivAt_log hx.ne'
-  have h2 := ((hasDerivAt_id x).const_sub 1).log (by simp; linarith)
-  have := ((h1.add (h2.const_mul μ)).add_const ((1+μ)*Real.log (1+μ))).sub_const μ
-  convert this using 1
-  · funext y; simp only [Pi.add_apply, id]
-  · simp only [id]; rw [neg_div, one_div]; ring
-
-/-- The function `(fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)` is continuous
-at `x`. -/
-theorem IncompleteBetaUniform.betaR_continuousAt {μ x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
-    ContinuousAt (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ) x :=
-  (IncompleteBetaUniform.betaR_hasDerivAt hx hx1).continuousAt
-
-/-- `R` increases strictly on `(0, 1/(1+μ)]`. -/
-theorem IncompleteBetaUniform.betaR_strictMonoOn {μ : ℝ} (hμ : 0 < μ) :
-    StrictMonoOn (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)
-      (Ioc 0 (1/(1+μ))) := by
-  have hx0 : 1/(1+μ) < 1 := by rw [div_lt_one (by linarith)]; linarith
-  refine strictMonoOn_of_deriv_pos (convex_Ioc _ _) ?_ ?_
-  · intro x hx
-    exact (IncompleteBetaUniform.betaR_continuousAt hx.1 (hx.2.trans_lt hx0)).continuousWithinAt
-  · intro x hx
-    rw [interior_Ioc] at hx
-    have h1 : x < 1 := hx.2.trans hx0
-    rw [(IncompleteBetaUniform.betaR_hasDerivAt hx.1 h1).deriv]
-    have hlt : x*(1+μ) < 1 := by have h := hx.2; rw [lt_div_iff₀ (by linarith)] at h; linarith
-    have : 0 < 1 - x := by linarith
-    rw [sub_pos, ← div_eq_mul_inv, ← one_div, div_lt_div_iff₀ this hx.1]; nlinarith
-
-/-- `R` decreases strictly on `[1/(1+μ), 1)`. -/
-theorem IncompleteBetaUniform.betaR_strictAntiOn {μ : ℝ} (hμ : 0 < μ) :
-    StrictAntiOn (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)
-      (Ico (1/(1+μ)) 1) := by
-  have hx0 : 0 < 1/(1+μ) := by positivity
-  refine strictAntiOn_of_deriv_neg (convex_Ico _ _) ?_ ?_
-  · intro x hx
-    exact (IncompleteBetaUniform.betaR_continuousAt (hx0.trans_le hx.1) hx.2).continuousWithinAt
-  · intro x hx
-    rw [interior_Ico] at hx
-    have h0 : 0 < x := hx0.trans hx.1
-    rw [(IncompleteBetaUniform.betaR_hasDerivAt h0 hx.2).deriv]
-    have hgt : 1 < x*(1+μ) := by have h := hx.1; rw [div_lt_iff₀ (by linarith)] at h; linarith
-    have : 0 < 1 - x := by linarith [hx.2]
-    rw [sub_neg, ← div_eq_mul_inv, ← one_div, div_lt_div_iff₀ h0 this]; nlinarith
-
-/-- The two sides agree at the turning points. -/
-theorem IncompleteBetaUniform.betaR_turning {μ : ℝ} (hμ : 0 < μ) :
-    Real.log (1/(1+μ))+μ*Real.log (1-1/(1+μ))+(1+μ)*Real.log (1+μ)-μ = μ*Real.log μ-μ := by
-  have h1 : (1:ℝ) - 1/(1+μ) = μ/(1+μ) := by field_simp; ring
-  rw [h1, one_div, Real.log_inv, Real.log_div hμ.ne' (by linarith)]; ring
-
-/-- Existence of the transition variable on the correct side. -/
-theorem IncompleteBetaUniform.betaZeta_exists {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hx1 : x < 1)
-    (hne : x ≠ 1/(1+μ)) :
-    ∃ ζ : ℝ, 0 < ζ ∧ μ*Real.log ζ-ζ=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ ∧
-      0 < (ζ-μ)/(1/(1+μ)-x) := by
-  set R := Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ with hR
-  have hx0 : 0 < 1/(1+μ) := by positivity
-  have hx01 : 1/(1+μ) < 1 := by rw [div_lt_one (by linarith)]; linarith
-  have hRlt : R < μ*Real.log μ-μ := by
-    rw [← IncompleteBetaUniform.betaR_turning hμ]
-    rcases lt_or_gt_of_ne hne with h | h
-    · exact IncompleteBetaUniform.betaR_strictMonoOn hμ ⟨hx, h.le⟩ ⟨hx0, le_rfl⟩ h
-    · exact IncompleteBetaUniform.betaR_strictAntiOn hμ ⟨le_rfl, hx01⟩ ⟨h.le, hx1⟩ h
-  rcases lt_or_gt_of_ne hne with h | h
-  · -- ζ > μ
-    set s : ℝ := 2*μ + |R| + 1
-    have hs : 0 < s := by positivity
-    have hμs : μ ≤ s^2 := by nlinarith [abs_nonneg R]
-    have hφs : μ*Real.log (s^2) - s^2 ≤ R := by
-      have hl : Real.log s ≤ s - 1 := Real.log_le_sub_one_of_pos hs
-      rw [Real.log_pow]; push_cast
-      have : -|R| ≤ R := neg_abs_le R
-      nlinarith [abs_nonneg R]
-    have hcont : ContinuousOn (fun ζ : ℝ => μ*Real.log ζ-ζ) (Icc μ (s^2)) := fun ζ hζ =>
-      ((continuousAt_const.mul (Real.continuousAt_log (by linarith [hζ.1] : (0:ℝ) < ζ).ne')).sub
-        continuousAt_id).continuousWithinAt
-    obtain ⟨ζ, hζ, hζR⟩ := intermediate_value_Icc' hμs hcont ⟨hφs, hRlt.le⟩
-    have hζμ : ζ ≠ μ := by rintro rfl; simp only at hζR; linarith
-    have hgt : μ < ζ := lt_of_le_of_ne hζ.1 (Ne.symm hζμ)
-    exact ⟨ζ, hμ.trans hgt, hζR, div_pos (by linarith) (by linarith)⟩
-  · -- ζ < μ
-    set e : ℝ := Real.exp (R/μ)
-    have he : 0 < e := Real.exp_pos _
-    have heμ : e < μ := by
-      rw [← Real.exp_log hμ]; refine Real.exp_lt_exp.mpr ?_
-      rw [div_lt_iff₀ hμ]; nlinarith
-    have hφe : μ*Real.log e - e ≤ R := by
-      rw [Real.log_exp]; field_simp; linarith
-    have hcont : ContinuousOn (fun ζ : ℝ => μ*Real.log ζ-ζ) (Icc e μ) := fun ζ hζ =>
-      ((continuousAt_const.mul (Real.continuousAt_log (by linarith [hζ.1] : (0:ℝ) < ζ).ne')).sub
-        continuousAt_id).continuousWithinAt
-    obtain ⟨ζ, hζ, hζR⟩ := intermediate_value_Icc heμ.le hcont ⟨hφe, hRlt.le⟩
-    have hζμ : ζ ≠ μ := by rintro rfl; simp only at hζR; linarith
-    have hlt : ζ < μ := lt_of_le_of_ne hζ.2 hζμ
-    exact ⟨ζ, he.trans_le hζ.1, hζR, div_pos_of_neg_of_neg (by linarith) (by linarith)⟩
-
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.betaZeta μ x ∧
-μ*Real.log (Real.betaZeta μ x)-Real.betaZeta μ x=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log
-(1+μ)-μ ∧ Real.betaGeneralX μ (Real.betaZeta μ x)=x ∧ (x ≠ 1/(1+μ) → 0 < (Real.betaZeta μ
-x-μ)/(1/(1+μ)-x))`. -/
-theorem IncompleteBetaUniform.betaZeta_spec {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hx1 : x < 1) :
-    0 < Real.betaZeta μ x ∧
-        μ*Real.log (Real.betaZeta μ x)-Real.betaZeta μ x=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log
-        (1+μ)-μ ∧ Real.betaGeneralX μ (Real.betaZeta μ x)=x ∧
-        (x ≠ 1/(1+μ) → 0 < (Real.betaZeta μ x-μ)/(1/(1+μ)-x)) := by
-  have hx0 : 0 < 1/(1+μ) := by positivity
-  have hx01 : 1/(1+μ) < 1 := by rw [div_lt_one (by linarith)]; linarith
-  by_cases hne : x = 1/(1+μ)
-  · have hz : Real.betaZeta μ x = μ := by simp [Real.betaZeta, hne]
-    rw [hz]
-    refine ⟨hμ, ?_, by simp [Real.betaGeneralX, hne], fun h => absurd hne h⟩
-    rw [hne, IncompleteBetaUniform.betaR_turning hμ]
-  have hspec := Classical.epsilon_spec (IncompleteBetaUniform.betaZeta_exists hμ hx hx1 hne)
-  have hz : Real.betaZeta μ x =
-      Classical.epsilon (fun ζ : ℝ => 0 < ζ ∧
-      μ*Real.log ζ-ζ=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ ∧ 0 <
-      (ζ-μ)/(1/(1+μ)-x)) := by
-    simp only [Real.betaZeta, hne, ↓reduceIte]
-  rw [← hz] at hspec
-  obtain ⟨hζ0, hζR, hsign⟩ := hspec
-  set ζ := Real.betaZeta μ x
-  refine ⟨hζ0, hζR, ?_, fun _ => hsign⟩
-  have hζμ : ζ ≠ μ := by rintro h; rw [h, sub_self, zero_div] at hsign; exact lt_irrefl _ hsign
-  have hX : Real.betaGeneralX μ ζ =
-      Classical.epsilon (fun x : ℝ => 0 < x ∧ x < 1 ∧
-      μ*Real.log ζ-ζ=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ ∧ 0 <
-      (ζ-μ)/(1/(1+μ)-x)) := by
-    simp only [Real.betaGeneralX, hζμ, ↓reduceIte]
-  have hex : ∃ y : ℝ, 0 < y ∧ y < 1 ∧
-      μ*Real.log ζ-ζ=Real.log y+μ*Real.log (1-y)+(1+μ)*Real.log (1+μ)-μ ∧ 0 < (ζ-μ)/(1/(1+μ)-y) :=
-    ⟨x, hx, hx1, hζR, hsign⟩
-  obtain ⟨hy0, hy1, hyR, hysign⟩ := Classical.epsilon_spec hex
-  rw [hX]
-  set y := Classical.epsilon
-      (fun x : ℝ => 0 < x ∧ x < 1 ∧
-      μ*Real.log ζ-ζ=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ ∧ 0 < (ζ-μ)/(1/(1+μ)-x))
-  have hRR : (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ) y =
-      (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ) x := by
-    simp only; rw [← hyR, hζR]
-  rcases div_pos_iff.mp hsign with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have h2' : 0 < 1/(1+μ) - y := by
-      rcases div_pos_iff.mp hysign with ⟨_, h⟩ | ⟨h, _⟩
-      · exact h
-      · linarith
-    exact (IncompleteBetaUniform.betaR_strictMonoOn hμ).injOn ⟨hy0, by linarith⟩
-        ⟨hx, by linarith⟩ hRR
-  · have h2' : 1/(1+μ) - y < 0 := by
-      rcases div_pos_iff.mp hysign with ⟨h, _⟩ | ⟨_, h⟩
-      · linarith
-      · exact h
-    exact (IncompleteBetaUniform.betaR_strictAntiOn hμ).injOn ⟨by linarith, hy1⟩
-        ⟨by linarith, hx1⟩ hRR
-
-/-- Estimate under the stated parameter and domain assumptions: `0 < Real.betaZeta μ x ∧
-μ*Real.log (Real.betaZeta μ x)-Real.betaZeta μ x=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log
-(1+μ)-μ ∧ Real.betaGeneralX μ (Real.betaZeta μ x)=x ∧ (x ≠ 1/(1+μ) → 0 < (Real.betaZeta μ
-x-μ)/(1/(1+μ)-x))`. -/
-@[dlmf 8.18.E15]
-theorem Real.betaZeta_spec {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hx1 : x < 1) :
-    0 < Real.betaZeta μ x ∧
-        μ*Real.log (Real.betaZeta μ x)-Real.betaZeta μ x=Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log
-        (1+μ)-μ ∧ Real.betaGeneralX μ (Real.betaZeta μ x)=x ∧
-        (x ≠ 1/(1+μ) → 0 < (Real.betaZeta μ x-μ)/(1/(1+μ)-x)) :=
-  IncompleteBetaUniform.betaZeta_spec hμ hx hx1
+  obtain ⟨hx, hx₁, hη⟩ := Real.betaEtaInverse_spec hx₀ hx₀1 0
+  have hEq : Real.betaEtaInverse x₀ 0 = x₀ := by
+    by_contra hne
+    have h := (Real.betaEta_equation hx₀ hx₀1 hx hx₁).2 hne
+    rw [hη, zero_div] at h
+    exact (lt_irrefl 0) h
+  have h := continuous_ofReal.continuousAt.tendsto.comp (tendsto_betaCentral_normalized hx₀ hx₀1)
+  rw [betaSymmetricC, pow_zero, one_mul, asymptoticCoeff_zero]
+  apply Tendsto.limUnder_eq
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  have hI : x₀ ∈ Icc (0 : ℝ) 1 := ⟨hx₀.le, hx₀1.le⟩
+  have he : DLMF.Confluent.erfc 0 = 1 := by
+    simpa only [ofReal_zero, TauCeti.Real.erfc_zero, ofReal_one] using erfc_ofReal (0 : ℝ)
+  simp only [Function.comp_apply, hEq, zero_pow (by decide : (2 : ℕ) ≠ 0),
+    mul_zero, zero_div, Real.exp_zero, ofReal_one, mul_one]
+  rw [← ofReal_one, ← ofReal_sub, ← ofReal_mul, ← ofReal_mul,
+    regularizedIncompleteBeta_of_positive_real (mul_pos ht hx₀) (mul_pos ht (sub_pos.mpr hx₀1)) hI]
+  push_cast
+  simp only [neg_zero, zero_mul, he]
 
 /-- The general coefficients h_k(ζ,μ) extracted from the exact normalized remainder. -/
 @[expose]
@@ -482,24 +237,304 @@ def betaGeneralH (k : ℕ) (ζ μ : ℝ) : ℂ :=
       (-a*Real.log (x/x₀)-a*μ*Real.log ((1-x)/(1-x₀)))*(regularizedIncompleteBeta a (a*μ)
       x-regularizedIncompleteGammaQ (a*μ) (a*ζ))) k
 
+/-- The exponentially rescaled beta endpoint and its signed complement have the same formula. -/
+private theorem tendsto_betaEndpoint_normalized_signed {s x : ℝ} (hs : 0 < s) (hs₁ : s < 1)
+    (hx : 0 < x) (hx₁ : x < 1) (hxs : x ≠ s) :
+    Tendsto (fun t : ℝ => Real.sqrt (2 * π * t) * Real.exp (-t * betaEndpointEntropy s x) *
+      (TauCeti.regularizedIncompleteBeta (t * s) (t * (1 - s)) x -
+        if s < x then 1 else 0))
+      atTop (𝓝 (Real.sqrt (s * (1 - s)) / (s - x))) := by
+  rcases lt_or_gt_of_ne hxs with hleft | hright
+  · simpa only [ite_eq_right hleft.not_gt, sub_zero] using
+      tendsto_betaEndpoint_normalized hs₁ hx hleft
+  have h := (tendsto_betaEndpoint_normalized (s := 1 - s) (x := 1 - x)
+    (by linarith) (by linarith) (by linarith)).neg
+  have he : betaEndpointEntropy (1 - s) (1 - x) = betaEndpointEntropy s x := by
+    simp only [betaEndpointEntropy, sub_sub_cancel]
+    ring
+  have hc : -(Real.sqrt ((1 - s) * (1 - (1 - s))) / (1 - s - (1 - x))) =
+      Real.sqrt (s * (1 - s)) / (s - x) := by
+    rw [sub_sub_cancel, mul_comm (1 - s), show 1 - s - (1 - x) = -(s - x) by ring,
+      div_neg, neg_neg]
+  rw [hc] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  have ha : 0 < t * s := mul_pos ht hs
+  have hb : 0 < t * (1 - s) := mul_pos ht (sub_pos.mpr hs₁)
+  simp only [sub_sub_cancel, he, ite_eq_left hright]
+  rw [TauCeti.regularizedIncompleteBeta_symm ha hb x]
+  ring
+
+/-- The common Stirling and exponential normalization of the two matched tails. -/
+private def betaGeneralScale (μ x a : ℝ) : ℂ :=
+  let m := 1 / (1 + μ)
+  gammaScaled (a * μ) * (Real.sqrt (2 * π * a * μ) : ℂ) *
+    (Real.exp (-a * Real.log (x / m) - a * μ * Real.log ((1 - x) / (1 - m))) : ℂ)
+
+/-- The factor from rescaling the total shape reduces to the leading endpoint prefactor. -/
+private theorem betaGeneral_sqrt_prefactor {μ : ℝ} (hμ : 0 < μ) :
+    let C := 1 + μ
+    let m := 1 / C
+    Real.sqrt (μ / C) * Real.sqrt (m * (1 - m)) = μ * C ^ (-(3 / 2) : ℝ) := by
+  let C := 1 + μ
+  let m := 1 / C
+  have hC : 0 < C := by dsimp only [C]; positivity
+  have hm' : 1 - m = μ / C := by dsimp only [m, C]; field_simp; ring
+  dsimp only
+  rw [← show C = 1 + μ from rfl, ← show m = 1 / C from rfl,
+    ← Real.sqrt_mul (by positivity : 0 ≤ μ / C), hm',
+    show μ / C * (m * (μ / C)) = (μ / C) ^ 2 * m by ring,
+    Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity : 0 ≤ μ / C)]
+  rw [Real.sqrt_eq_rpow, show m = C⁻¹ from one_div C, ← Real.rpow_neg_eq_inv_rpow, div_eq_mul_inv,
+    mul_assoc, ← Real.rpow_neg_one C, ← Real.rpow_add hC]
+  norm_num
+
+/-- The square-root scaling when the total shape is `(1+μ)a`. -/
+private theorem betaGeneral_sqrt_scale {μ a : ℝ} (hμ : 0 < μ) :
+    Real.sqrt (2 * π * a * μ) =
+      Real.sqrt (μ / (1 + μ)) * Real.sqrt (2 * π * (a * (1 + μ))) := by
+  rw [← Real.sqrt_mul (by positivity : 0 ≤ μ / (1 + μ))]
+  congr 1
+  field_simp
+
+/-- The signed beta endpoint limit after changing the total shape to `(1+μ)a`. -/
+private theorem tendsto_betaGeneral_endpoint {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x)
+    (hx₁ : x < 1) (hxs : x ≠ 1 / (1 + μ)) :
+    let m := 1 / (1 + μ)
+    Tendsto (fun a : ℝ => betaGeneralScale μ x a *
+      (regularizedIncompleteBeta a (a * μ) x - if m < x then 1 else 0))
+      atTop (𝓝 ((μ * (1 + μ) ^ (-(3 / 2) : ℝ) / (m - x) : ℝ) : ℂ)) := by
+  let C := 1 + μ
+  let m := 1 / C
+  have hC : 0 < C := by dsimp only [C]; positivity
+  have hm : 0 < m := one_div_pos.mpr hC
+  have hm₁ : m < 1 := by dsimp only [m, C]; rw [div_lt_one (by linarith)]; linarith
+  have hm' : 1 - m = μ / C := by dsimp only [m, C]; field_simp; ring
+  have hcoef : Real.sqrt (μ / C) * Real.sqrt (m * (1 - m)) =
+      μ * C ^ (-(3 / 2) : ℝ) := betaGeneral_sqrt_prefactor hμ
+  have hr := ((tendsto_betaEndpoint_normalized_signed hm hm₁ hx hx₁ hxs).comp
+    (tendsto_id.atTop_mul_const hC)).const_mul (Real.sqrt (μ / C))
+  rw [← mul_div_assoc, hcoef] at hr
+  have hc := continuous_ofReal.continuousAt.tendsto.comp hr
+  have hG := IncompleteGammaUniform.tendsto_gammaScaled_real.comp
+    (tendsto_id.atTop_mul_const hμ)
+  have hh := hG.mul hc
+  rw [one_mul] at hh
+  refine hh.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha
+  have hass : (a * C) * m = a := by dsimp only [m]; field_simp
+  have hbss : (a * C) * (1 - m) = a * μ := by rw [hm']; field_simp
+  have hroot : Real.sqrt (2 * π * a * μ) =
+      Real.sqrt (μ / C) * Real.sqrt (2 * π * (a * C)) := betaGeneral_sqrt_scale hμ
+  have hphase : -a * Real.log (x / m) - a * μ * Real.log ((1 - x) / (1 - m)) =
+      -(a * C) * betaEndpointEntropy m x := by
+    unfold betaEndpointEntropy
+    linear_combination Real.log (x / m) * hass + Real.log ((1 - x) / (1 - m)) * hbss
+  have hbc : (a : ℂ) * μ = ((a * μ : ℝ) : ℂ) := (ofReal_mul a μ).symm
+  have hB := DLMF.Statistical.regularizedIncompleteBeta_ofReal
+    (a := (a : ℂ)) (b := ((a * μ : ℝ) : ℂ)) (by simpa only [ofReal_re] using ha)
+    (by simpa only [ofReal_re] using mul_pos ha hμ) ⟨hx.le, hx₁.le⟩
+  simp only [Function.comp_apply, id_eq, hass, hbss, betaGeneralScale]
+  rw [← show m = 1 / (1 + μ) from rfl, hroot, hphase, hbc, hB,
+    Real.regularizedIncompleteBeta_ofReal ha (mul_pos ha hμ) ⟨hx.le, hx₁.le⟩]
+  by_cases hside : m < x
+  · simp only [ite_eq_left hside]
+    push_cast
+    ring
+  · simp only [ite_eq_right hside, sub_zero]
+    push_cast
+    ring
+
+/-- The two logarithmic rates agree at matched beta-to-gamma coordinates. -/
+private theorem betaGeneral_rate_eq {μ ζ x : ℝ} (hμ : 0 < μ) (hζ : 0 < ζ)
+    (hx : 0 < x) (hx₁ : x < 1)
+    (hp : μ * Real.log ζ - ζ = Real.log x + μ * Real.log (1 - x) +
+      (1 + μ) * Real.log (1 + μ) - μ) :
+    let m := 1 / (1 + μ);
+    -Real.log (x / m) - μ * Real.log ((1 - x) / (1 - m)) =
+      μ * (ζ / μ - 1 - Real.log (ζ / μ)) := by
+  let m := 1 / (1 + μ)
+  have hC : 0 < 1 + μ := by positivity
+  have hm : 0 < m := one_div_pos.mpr hC
+  have hm' : 1 - m = μ / (1 + μ) := by dsimp only [m]; field_simp; ring
+  have hlog : Real.log m = -Real.log (1 + μ) := by
+    dsimp only [m]
+    rw [one_div, Real.log_inv]
+  have hlog' : Real.log (1 - m) = Real.log μ - Real.log (1 + μ) := by
+    rw [hm', Real.log_div hμ.ne' hC.ne']
+  have hmul : μ * (ζ / μ) = ζ := by field_simp
+  have hmn : 1 - m ≠ 0 := by rw [hm']; positivity
+  dsimp only
+  rw [← show m = 1 / (1 + μ) from rfl, Real.log_div hx.ne' hm.ne',
+    Real.log_div (sub_pos.mpr hx₁).ne' hmn, hlog, hlog',
+    Real.log_div hζ.ne' hμ.ne']
+  simp only [mul_sub, hmul]
+  linear_combination hp
+
+/-- The signed upper Gamma endpoint at a fixed off-saddle argument-to-shape ratio. -/
+private theorem tendsto_betaGeneral_gammaEndpoint {μ ζ x : ℝ} (hμ : 0 < μ) (hζ : 0 < ζ)
+    (hζμ : ζ ≠ μ) (hx : 0 < x) (hx₁ : x < 1)
+    (hp : μ * Real.log ζ - ζ = Real.log x + μ * Real.log (1 - x) +
+      (1 + μ) * Real.log (1 + μ) - μ)
+    (hs : 0 < (ζ - μ) / (1 / (1 + μ) - x)) :
+    Tendsto (fun a : ℝ => betaGeneralScale μ x a *
+      (regularizedIncompleteGammaQ (a * μ) (a * ζ) - if 1 / (1 + μ) < x then 1 else 0))
+      atTop (𝓝 ((μ / (ζ - μ) : ℝ) : ℂ)) := by
+  let m := 1 / (1 + μ)
+  let lam : ℝ := ζ / μ
+  have hlam : 0 < lam := div_pos hζ hμ
+  have hμa := (tendsto_id.atTop_mul_const hμ)
+  have hside : ζ < μ ↔ m < x := by
+    dsimp only [m]
+    rcases div_pos_iff.mp hs with hh | hh <;> constructor <;> intro H <;>
+      linarith [hh.1, hh.2]
+  have hlim : ((lam : ℂ) - 1)⁻¹ = ((μ / (ζ - μ) : ℝ) : ℂ) := by
+    rw [← ofReal_one, ← ofReal_sub, ← ofReal_inv, ofReal_inj]
+    dsimp only [lam]
+    field_simp [hμ.ne', sub_ne_zero.mpr hζμ]
+  have hrate := betaGeneral_rate_eq hμ hζ hx hx₁ hp
+  have hB (a : ℝ) : betaGeneralScale μ x a = gammaScaled ((a * μ : ℝ) : ℂ) *
+      (Real.sqrt (2 * π * (a * μ)) : ℂ) *
+        (Real.exp ((a * μ) * (lam - 1 - Real.log lam)) : ℂ) := by
+    have hr : -a * Real.log (x / m) - a * μ * Real.log ((1 - x) / (1 - m)) =
+        (a * μ) * (lam - 1 - Real.log lam) := by
+      linear_combination a * hrate
+    dsimp only [m] at hr
+    simp only [betaGeneralScale, ← ofReal_mul, mul_assoc (2 * π) a μ, hr]
+  have hz (a : ℝ) : (a : ℂ) * ζ = ((a * μ * lam : ℝ) : ℂ) := by
+    rw [← ofReal_mul]
+    congr 1
+    dsimp only [lam]
+    field_simp
+  rcases lt_or_gt_of_ne hζμ with hlt | hgt
+  · have hlam₁ : lam < 1 := (div_lt_one hμ).mpr hlt
+    have H := ((IncompleteGammaUniform.tendsto_normalizedGamma_lower hlam hlam₁).comp hμa).neg
+    rw [← inv_neg, neg_sub, hlim] at H
+    refine H.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with a _
+    have he : 1 / (1 + μ) < x := hside.mp hlt
+    simp only [Function.comp_apply, id_eq, ite_eq_left he, regularizedIncompleteGammaQ_def]
+    rw [← hB, ← hz]
+    simp only [ofReal_mul]
+    ring
+  · have hlam₁ : 1 < lam := (one_lt_div hμ).mpr hgt
+    have H := (IncompleteGammaUniform.tendsto_normalizedGamma_upper hlam₁).comp hμa
+    rw [hlim] at H
+    refine H.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with a _
+    have he : ¬1 / (1 + μ) < x := fun H => hgt.not_gt (hside.mpr H)
+    simp only [Function.comp_apply, id_eq, ite_eq_right he, sub_zero]
+    rw [← hB, ← hz]
+    simp only [ofReal_mul]
+
 /-- Identity under the stated parameter and domain assumptions: `betaGeneralH 0 ζ
 μ=(μ*(1/(ζ-μ)-(1+μ)^(-3/2 : ℝ)/(1/(1+μ)-Real.betaGeneralX μ ζ)) : ℝ)`. -/
 @[dlmf 8.18.E16]
 theorem betaGeneralH_first {μ ζ : ℝ} (hμ : 0 < μ) (hζ : 0 < ζ) (hζμ : ζ ≠ μ) :
     betaGeneralH 0 ζ μ=(μ*(1/(ζ-μ)-(1+μ)^(-3/2 : ℝ)/(1/(1+μ)-Real.betaGeneralX μ ζ)) : ℝ) := by
-  sorry
+  let m := 1 / (1 + μ)
+  let x := Real.betaGeneralX μ ζ
+  obtain ⟨hx, hx₁, hp, hs⟩ := Real.betaGeneralX_spec hμ hζ hζμ
+  have hxs : x ≠ m := by
+    intro H
+    have he : m - x = 0 := sub_eq_zero.mpr H.symm
+    rw [show Real.betaGeneralX μ ζ = x from rfl, ← show m = 1 / (1 + μ) from rfl,
+      he, div_zero] at hs
+    exact (lt_irrefl 0) hs
+  have hB := tendsto_betaGeneral_endpoint hμ hx hx₁ hxs
+  have hG := tendsto_betaGeneral_gammaEndpoint hμ hζ hζμ hx hx₁ hp hs
+  have h := hG.sub hB
+  rw [← ofReal_sub, show μ / (ζ - μ) - μ * (1 + μ) ^ (-(3 / 2) : ℝ) / (m - x) =
+    μ * (1 / (ζ - μ) - (1 + μ) ^ (-3 / 2 : ℝ) / (m - x)) by rw [neg_div]; ring] at h
+  rw [betaGeneralH, asymptoticCoeff_zero]
+  apply Tendsto.limUnder_eq
+  refine h.congr' (Eventually.of_forall fun a => ?_)
+  simp only [betaGeneralScale]
+  ring
+
+/-- Rescaling by the total shape gives the central beta correction in the general expansion. -/
+private theorem tendsto_betaGeneral_central {μ : ℝ} (hμ : 0 < μ) :
+    let m := 1 / (1 + μ)
+    Tendsto (fun a : ℝ => (Real.sqrt (2 * π * a * μ) : ℂ) *
+      (regularizedIncompleteBeta a (a * μ) m - 1 / 2)) atTop
+      (𝓝 (((μ - 1) / (3 * Real.sqrt (1 + μ)) : ℝ) : ℂ)) := by
+  let C := 1 + μ
+  let m := 1 / C
+  have hC : 0 < C := by dsimp only [C]; positivity
+  have hm : 0 < m := one_div_pos.mpr hC
+  have hm₁ : m < 1 := (div_lt_one hC).mpr (by dsimp only [C]; linarith)
+  have hm' : 1 - m = μ / C := by dsimp only [m, C]; field_simp; ring
+  have hroot : Real.sqrt m = (Real.sqrt C)⁻¹ := by
+    simp only [m, one_div, Real.sqrt_inv]
+  have hcoef : Real.sqrt (μ / C) * ((1 - 2 * m) / (3 * Real.sqrt (m * (1 - m)))) =
+      (μ - 1) / (3 * Real.sqrt C) := by
+    rw [← hm', Real.sqrt_mul hm.le, hroot]
+    have hp := Real.sqrt_pos.mpr (sub_pos.mpr hm₁)
+    have hq := Real.sqrt_pos.mpr hC
+    calc
+      _ = ((1 - 2 * m) * (Real.sqrt C) ^ 2) / (3 * Real.sqrt C) := by
+        field_simp [hp.ne', hq.ne']
+      _ = _ := by
+        rw [Real.sq_sqrt hC.le]
+        congr 1
+        dsimp only [m, C]
+        field_simp
+        ring
+  have hr := ((tendsto_betaCentral_normalized hm hm₁).comp
+    (tendsto_id.atTop_mul_const hC)).const_mul (Real.sqrt (μ / C))
+  rw [hcoef] at hr
+  have hc := continuous_ofReal.continuousAt.tendsto.comp hr
+  refine hc.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha
+  have hass : (a * C) * m = a := by dsimp only [m]; field_simp
+  have hbss : (a * C) * (1 - m) = a * μ := by rw [hm']; field_simp
+  have hB := regularizedIncompleteBeta_of_positive_real ha (mul_pos ha hμ)
+    (show m ∈ Icc (0 : ℝ) 1 from ⟨hm.le, hm₁.le⟩)
+  change ((Real.sqrt (μ / C) * (Real.sqrt (2 * π * (a * C)) *
+    (TauCeti.regularizedIncompleteBeta ((a * C) * m) ((a * C) * (1 - m)) m - 1 / 2)) : ℝ) : ℂ) = _
+  rw [hass, hbss, ← mul_assoc, ← betaGeneral_sqrt_scale hμ]
+  push_cast
+  rw [← ofReal_mul a μ, show (1 / (1 + (μ : ℂ))) = (m : ℂ) by simp only [m, C, ofReal_div,
+    ofReal_one, ofReal_add], hB]
 
 /-- Identity under the stated parameter and domain assumptions: `betaGeneralH 0 μ
 μ=(((1-μ)/Real.sqrt (1+μ)-1)/3 : ℝ)`. -/
 @[dlmf 8.18.E17]
 theorem betaGeneralH_at_transition {μ : ℝ} (hμ : 0 < μ) :
     betaGeneralH 0 μ μ=(((1-μ)/Real.sqrt (1+μ)-1)/3 : ℝ) := by
-  sorry
+  let m := 1 / (1 + μ)
+  have hm : 0 < m := by dsimp only [m]; positivity
+  have hm₁ : m < 1 := (div_lt_one (by positivity)).mpr (by linarith)
+  have hB := tendsto_betaGeneral_central hμ
+  have hμlim := tendsto_id.atTop_mul_const hμ
+  have hQ : Tendsto (fun a : ℝ => (Real.sqrt (2 * π * a * μ) : ℂ) *
+      (regularizedIncompleteGammaQ (a * μ) (a * μ) - 1 / 2)) atTop (𝓝 (-1 / 3)) := by
+    refine (IncompleteGammaUniform.tendsto_normalizedGamma_diagonal.comp hμlim).congr ?_
+    intro a
+    simp only [Function.comp_apply, id_eq, ← ofReal_mul, mul_assoc]
+  have hS : Tendsto (fun a : ℝ => gammaScaled (a * μ)) atTop (𝓝 1) := by
+    simpa only [Function.comp_def, id_eq, ofReal_mul] using
+      IncompleteGammaUniform.tendsto_gammaScaled_real.comp hμlim
+  have h := hS.mul (hQ.sub hB)
+  rw [one_mul, show (-1 / 3 : ℂ) - (((μ - 1) / (3 * Real.sqrt (1 + μ)) : ℝ) : ℂ) =
+    ((((1 - μ) / Real.sqrt (1 + μ) - 1) / 3 : ℝ) : ℂ) by push_cast; ring] at h
+  rw [betaGeneralH, asymptoticCoeff_zero]
+  apply Tendsto.limUnder_eq
+  refine h.congr ?_
+  intro a
+  have hmEq : Real.betaGeneralX μ μ = m := by
+    unfold Real.betaGeneralX
+    exact ite_eq_left (show μ = μ from rfl)
+  rw [hmEq, ← show m = 1 / (1 + μ) from rfl]
+  dsimp only
+  rw [div_self hm.ne', div_self (sub_pos.mpr hm₁).ne']
+  simp only [Real.log_one, mul_zero, sub_zero, Real.exp_zero, ofReal_one, mul_one]
+  ring
 
 /-- All general-case coefficient singularities at ζ=μ are removable. -/
 theorem betaGeneralH_analytic (k : ℕ) {μ : ℝ} (hμ : 0 < μ) :
     AnalyticAt ℝ (fun ζ => betaGeneralH k ζ μ) μ := by
-  sorry
+  exact IncompleteBetaGeneral.analyticAt_betaGeneral_asymptoticCoeff k hμ
 
 /-- Uniform normalized remainder with the natural sqrt(1+b/a) coefficient-growth envelope. -/
 @[dlmf 8.18.E14]

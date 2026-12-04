@@ -6,11 +6,23 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
+public import DLMF.GeneralizedHypergeometric.AskeyGasper
 public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
 public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import DLMF.GeneralizedHypergeometric.MeijerGDuplication
+public import DLMF.GeneralizedHypergeometric.MeijerGEquation
+public import DLMF.GeneralizedHypergeometric.MeijerGFrames
+public import DLMF.GeneralizedHypergeometric.MeijerGHypergeometric
+public import DLMF.GeneralizedHypergeometric.MeijerGResidues
+public import DLMF.GeneralizedHypergeometric.MeijerGTerminating
 public import Mathlib.Algebra.Polynomial.Derivative
+import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.GeneralizedHypergeometric.MeijerG
+import DLMF.GeneralizedHypergeometric.MeijerGContourTransforms
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Meijer G expansions, identities and differential equations (DLMF §§16.17–16.25)
@@ -57,67 +69,6 @@ open Complex Filter Set MeasureTheory Polynomial
 open scoped Real Topology Nat
 namespace DLMF.Hypergeometric
 
-/-- Integer parity exponent; natural subtraction would change the Meijer normalization. -/
-@[expose]
-def meijerParity (P : MeijerGParameters) : ℂ := (-1:ℂ)^((P.p:ℤ)-P.m-P.n)
-
-/-- The simple numerator bottom poles needed for the individual residue expansion. -/
-@[expose]
-def MeijerGParameters.SimpleBottom (P : MeijerGParameters) : Prop :=
-  ∀ j<P.m,∀ k<P.m,j≠k→∀ r : ℤ,P.b[j]!-P.b[k]!≠r
-
-/-- Hypergeometric upper parameters in the residue at the kth numerator bottom pole. -/
-@[expose]
-def meijerResidueUpper (P : MeijerGParameters) (k : ℕ) : Multiset ℂ :=
-  ((P.a.map fun a => 1+P.b[k]!-a) : Multiset ℂ)
-
-/-- Lower parameters omit exactly the kth entry, preserving repeated other entries. -/
-@[expose]
-def meijerResidueLower (P : MeijerGParameters) (k : ℕ) : Multiset ℂ :=
-  (((P.b.eraseIdx k).map fun b => 1+P.b[k]!-b) : Multiset ℂ)
-
-/-- The source A_{p,q,k}^{m,n}, with indices starting at zero. It is used only for k<m≤q. -/
-@[expose,
-  dlmf 16.17.E3]
-def meijerResidueCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ :=
-  (((P.b.take P.m).eraseIdx k).map fun b => Gamma (b-P.b[k]!)).prod*
-  ((P.a.take P.n).map fun a => Gamma (1+P.b[k]!-a)).prod*Complex.exp (P.b[k]!*w)*
-  ((P.b.drop P.m).map fun b => (Gamma (1+P.b[k]!-b))⁻¹).prod*
-  ((P.a.drop P.n).map fun a => (Gamma (a-P.b[k]!))⁻¹).prod
-
-/-- The residue coefficient after regularization of the pF(q-1) factor. Denominator Gamma
-zeros are cancelled analytically before evaluation, including exceptional lower parameters. -/
-@[expose]
-def meijerResidueRegularCoeff (P : MeijerGParameters) (k : ℕ) (w : ℂ) : ℂ :=
-  (((P.b.take P.m).eraseIdx k).map fun b => Gamma (b-P.b[k]!)).prod*
-  ((P.a.take P.n).map fun a => Gamma (1+P.b[k]!-a)).prod*Complex.exp (P.b[k]!*w)*
-  (((P.b.take P.m).eraseIdx k).map fun b => Gamma (1+P.b[k]!-b)).prod*
-  ((P.a.drop P.n).map fun a => (Gamma (a-P.b[k]!))⁻¹).prod
-
-/-- Actual hypergeometric-series region for the residue expansion; continuations follow below. -/
-@[expose]
-def MeijerResidueRegion (P : MeijerGParameters) (w : ℂ) : Prop :=
-  P.p<P.q ∨ (P.p=P.q ∧ 1≤P.p ∧ w.re<0)
-
-/-- The finite sum of regularized residue contributions. -/
-@[expose]
-def meijerResidueExpansionLog (P : MeijerGParameters) (w : ℂ) : ℂ :=
-  ∑ k∈Finset.range P.m,meijerResidueRegularCoeff P k w*
-    regularizedGeneralizedHypergeometric (meijerResidueUpper P k) (meijerResidueLower P k)
-        (meijerParity P*Complex.exp w)
-
-/-- A generic perturbation splits all bottom-parameter integer collisions. -/
-@[expose]
-def meijerSplitBottom (P : MeijerGParameters) (t : ℂ) : MeijerGParameters :=
-  {P with b:=(P.b.zipIdx.map (fun p => p.1+(p.2:ℂ)*t))}
-
-/-- The full simple-bottom-pole formula, including exceptional nonnumerator lower parameters. -/
-@[dlmf 16.17.E2]
-theorem meijerG_regularized_residue_expansion {P : MeijerGParameters} (hP : P.Valid)
-    (hs : P.SimpleBottom)
-    {w : ℂ} (hw : MeijerResidueRegion P w) : meijerGLog P w=meijerResidueExpansionLog P w := by
-  sorry
-
 /-- Residue expansion of the Meijer G function, DLMF 16.17.2: for valid parameters whose bottom
 poles
 `b₁, …, b_m` are simple, regular lower parameters of the residue series and `w` in the residue
@@ -131,15 +82,28 @@ theorem meijerG_ordinary_residue_expansion {P : MeijerGParameters} (hP : P.Valid
     meijerGLog P w=∑ k∈Finset.range P.m,meijerResidueCoeff P k w*
       generalizedHypergeometric (meijerResidueUpper P k) (meijerResidueLower P k)
           (meijerParity P*Complex.exp w) := by
-  sorry
-
-/-- Integer bottom-pole collisions are combined before taking the parameter limit. -/
-@[dlmf 16.17.E2]
-theorem meijerG_coalescing_residue_limit {P : MeijerGParameters} (hP : P.Valid) {w : ℂ}
-    (hw : MeijerResidueRegion P w) :
-    Tendsto (fun t : ℂ => meijerResidueExpansionLog (meijerSplitBottom P t) w)
-      (𝓝[≠] 0) (𝓝 (meijerGLog P w)) := by
-  sorry
+  rw [meijerG_regularized_residue_expansion hP hs hw, meijerResidueExpansionLog]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hk' := Finset.mem_range.mp hk
+  have htake : k < (P.b.take P.m).length := by
+    rw [List.length_take, min_eq_left (show P.m ≤ P.b.length from hP.1)]
+    exact hk'
+  have hb : P.b.eraseIdx k = (P.b.take P.m).eraseIdx k ++ P.b.drop P.m := by
+    nth_rewrite 1 [← List.take_append_drop P.m P.b]
+    exact List.eraseIdx_append_of_lt_length htake _
+  have hreg' : gammaProduct (meijerResidueLower P k) ≠ 0 := gammaProduct_ne_zero (hreg k hk')
+  simp only [meijerResidueLower, gammaProduct, hb, List.map_append, Multiset.map_coe,
+    Multiset.prod_coe, List.map_map, List.prod_append, Function.comp_def] at hreg'
+  have hr := (mul_ne_zero_iff.mp hreg').2
+  simp only [generalizedHypergeometric, meijerResidueLower, meijerResidueCoeff,
+    meijerResidueRegularCoeff, gammaProduct, hb, List.map_append, Multiset.map_coe,
+    Multiset.prod_coe, List.map_map, List.prod_append, Function.comp_def]
+  have heq : (List.map (fun b => (Gamma (1 + P.b[k]! - b))⁻¹) (P.b.drop P.m)).prod =
+      (List.map (fun b => Gamma (1 + P.b[k]! - b)) (P.b.drop P.m)).prod⁻¹ := by
+    rw [List.prod_inv, List.map_map]
+    rfl
+  rw [heq]
+  field_simp [hr]
 
 /-- Matching branches of the residue identity continue beyond the hypergeometric series disk. -/
 @[dlmf 16.17.E2]
@@ -151,27 +115,22 @@ theorem meijerG_residue_continuation {P : MeijerGParameters} (hP : P.Valid) (hs 
     (hF0 : F 0=ᶠ[𝓝 (γ 0)] meijerGLog P)
     (hG0 : G 0=ᶠ[𝓝 (γ 0)] meijerResidueExpansionLog P) :
     F 1=ᶠ[𝓝 (γ 1)] G 1 := by
-  sorry
-
-/-- Inversion swaps the numerator Gamma blocks and maps every parameter to one minus itself. -/
-@[expose]
-def MeijerGParameters.dual (P : MeijerGParameters) : MeijerGParameters :=
-  ⟨P.b.map (fun b => 1-b),P.a.map (fun a => 1-a),P.n,P.m⟩
-
-/-- A common complex parameter shift preserves the full ordered block structure. -/
-@[expose]
-def MeijerGParameters.shift (P : MeijerGParameters) (μ : ℂ) : MeijerGParameters :=
-  {P with a:=P.a.map (·+μ),b:=P.b.map (·+μ)}
+  have hContinuation := { hF with continuousOn := hγ }
+  apply hContinuation.eventuallyEq hG (convex_Icc 0 1).isPreconnected (a := 0) (by simp) (by simp)
+  have hnear : ∀ᶠ w in 𝓝 (γ 0), MeijerResidueRegion P w := by
+    rcases h0 with hpq | ⟨hpq, hp, hw⟩
+    · exact Filter.Eventually.of_forall fun _ => Or.inl hpq
+    · have hopen : IsOpen {w : ℂ | w.re < 0} := isOpen_lt continuous_re continuous_const
+      have hnear' : ∀ᶠ w in 𝓝 (γ 0), w.re < 0 := hopen.mem_nhds hw
+      exact hnear'.mono fun _ h => Or.inr ⟨hpq, hp, h⟩
+  have heq : meijerGLog P =ᶠ[𝓝 (γ 0)] meijerResidueExpansionLog P :=
+    hnear.mono fun _ hw => meijerG_regularized_residue_expansion hP hs hw
+  exact hF0.trans (heq.trans hG0.symm)
 
 /-- An added upper numerator Gamma factor and matching lower denominator factor. -/
 @[expose]
 def MeijerGParameters.cancelExtension (P : MeijerGParameters) (a : ℂ) : MeijerGParameters :=
   ⟨a::P.a,P.b++[a],P.m,P.n+1⟩
-
-/-- Duplication of each ordered parameter, preserving both initial blocks. -/
-@[expose]
-def MeijerGParameters.double (P : MeijerGParameters) : MeijerGParameters :=
-  ⟨P.a.flatMap (fun a => [a/2,a/2+1/2]),P.b.flatMap (fun b => [b/2,b/2+1/2]),2*P.m,2*P.n⟩
 
 /-- The upper first-parameter lowering in the derivative identity. -/
 @[expose]
@@ -183,45 +142,14 @@ def MeijerGParameters.lowerFirst (P : MeijerGParameters) : MeijerGParameters :=
 def MeijerGParameters.betaExtension (P : MeijerGParameters) (a b : ℂ) : MeijerGParameters :=
   ⟨a::P.a,P.b++[b],P.m,P.n+1⟩
 
-/-- Hypergeometric parameters as a Meijer G with first bottom parameter zero. -/
-@[expose]
-def meijerHypergeomData (A B : List ℂ) : MeijerGParameters :=
-  ⟨A.map (fun a => 1-a),0::B.map (fun b => 1-b),1,A.length⟩
-
-/-- The normalized G branch has the removable origin value supplied explicitly. -/
-@[expose]
-def meijerHypergeomBranch (A B : List ℂ) (z : ℂ) : ℂ :=
-  if z=0 then 1 else gammaProduct (B:Multiset ℂ)/gammaProduct (A:Multiset ℂ)*
-    meijerGLog (meijerHypergeomData A B) (Complex.log (-z))
-
-/-- DLMF 16.18.1: for `p ≤ q + 1`, regular parameters and `z ∈ ℂ ∖ [1, ∞)`, `pFq(a; b; z)` is the
-corresponding Meijer G function (`meijerHypergeomBranch A B z`), the Gamma-normalized
-`G^{1,p}_{p,q+1}(-z; 1 - a; 0, 1 - b)`. -/
+/-- The Meijer kernel for pFq is exactly its separately convergent Barnes kernel. -/
 @[dlmf 16.18.E1]
-theorem generalizedHypergeometric_meijerG (A B : List ℂ) (hcount : A.length≤B.length+1)
-    (hA : LowerParametersRegular (A:Multiset ℂ)) (hB : LowerParametersRegular (B:Multiset ℂ))
-    {z : ℂ} (hz : z∈cutPlane) : generalizedHypergeometric (A:Multiset ℂ) (B:Multiset ℂ)
-        z=meijerHypergeomBranch A B z := by
-  sorry
-
-/-- The dual G uses the inverse logarithmic sheet, avoiding a principal-log bank mismatch. -/
-@[dlmf 16.18.E1]
-theorem generalizedHypergeometric_meijerG_dual (A B : List ℂ) (hcount : A.length≤B.length+1)
-    (hA : LowerParametersRegular (A:Multiset ℂ)) (hB : LowerParametersRegular (B:Multiset ℂ))
-    {z : ℂ} (hz : z∈cutPlane) (hz0 : z≠0) :
-    generalizedHypergeometric (A:Multiset ℂ) (B:Multiset ℂ) z=gammaProduct
-        (B:Multiset ℂ)/gammaProduct (A:Multiset ℂ)*
-      meijerGLog (meijerHypergeomData A B).dual (-Complex.log (-z)) := by
-  sorry
-
-/-- Terminating upper poles are retained as limits of the whole normalized G product. -/
-@[dlmf 16.18.E1]
-theorem generalizedHypergeometric_meijerG_terminating_limit (A B : List ℂ)
-    (hB : LowerParametersRegular (B:Multiset ℂ))
-    (hA : LowerParametersRegular (A:Multiset ℂ)) (N : ℕ) {z : ℂ} (hz : z∈cutPlane) :
-    Tendsto (fun a : ℂ => meijerHypergeomBranch (a::A) B z) (𝓝[≠] (-(N:ℂ)))
-      (𝓝 (generalizedHypergeometricTruncated N ((-(N:ℂ))::ₘ(A:Multiset ℂ)) (B:Multiset ℂ) z)) := by
-  sorry
+theorem meijer_hypergeometric_kernel (A B : List ℂ) (w s : ℂ) :
+    meijerGKernelLog (meijerHypergeomData A B) w s=
+      barnesKernelLog (A:Multiset ℂ) (B:Multiset ℂ) w s := by
+  simp [meijerGKernelLog,meijerHypergeomData,barnesKernelLog,gammaProduct,shiftParameters,
+    List.map_map, ←List.map_take, ←List.map_drop, List.prod_inv, Function.comp_def, div_eq_mul_inv,
+        mul_assoc, mul_comm, mul_left_comm]
 
 /-- Divergent-series regimes use actual Barnes convergence, never the totalized native sum. -/
 @[dlmf 16.18.E1]
@@ -232,14 +160,30 @@ theorem generalizedBarnes_meijerG (A B : List ℂ) (hA : LowerParametersRegular 
     (hBarnes : HasBarnesValueLog (A:Multiset ℂ) (B:Multiset ℂ) L.path w v) :
     v=gammaProduct (B:Multiset ℂ)/gammaProduct (A:Multiset ℂ)*meijerGLog
         (meijerHypergeomData A B) w := by
-  sorry
+  let P := meijerHypergeomData A B
+  set K : ℝ → ℂ := fun t => deriv L.path t * meijerGKernelLog P w (L.path t)
+  have hK : Integrable K := meijerG_contour_integrable hL hw
+  have hv : MeijerGHasValueLog P w ((2 * π * I)⁻¹ * ∫ t : ℝ, K t) := ⟨L, hL, hw, hK, rfl⟩
+  have hBarnes' := hBarnes
+  unfold HasBarnesValueLog at hBarnes'
+  simp_rw [← meijer_hypergeometric_kernel] at hBarnes'
+  obtain ⟨u, r, hu, hr, hur⟩ := hBarnes'
+  obtain ⟨u', r', hu', hr', hur'⟩ := DLMF.Core.hasIntegralWholeLine_of_integrable hK
+  have heq : ∫ t : ℝ, K t =
+      2 * π * I * gammaProduct (A:Multiset ℂ) / gammaProduct (B:Multiset ℂ) * v := by
+    rw [← hur', ← tendsto_nhds_unique hu.tendsto hu'.tendsto,
+      ← tendsto_nhds_unique hr.tendsto hr'.tendsto, hur]
+  rw [meijerGLog_eq_of_value hv, heq]
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  field_simp [hπ, I_ne_zero, gammaProduct_ne_zero hA, gammaProduct_ne_zero hB]
 
 /-- Inversion of the argument, DLMF 16.19.1: `G(1/z; a; b) = G(z; 1 - b; 1 - a)` with `m` and `n`
 exchanged, in the logarithmic variable (`z = e^w`), wherever both integrals converge. -/
 @[dlmf 16.19.E1]
 theorem meijerG_inversion {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesLog P (-w))
     (hdual : MeijerGConvergesLog P.dual w) : meijerGLog P (-w)=meijerGLog P.dual w := by
-  sorry
+  exact meijerG_contour_independent (meijerGHasValueLog_dual (meijerGLog_has_value h))
+    (meijerGLog_has_value hdual)
 
 /-- Parameter shift, DLMF 16.19.2: `z^μ G(z; a; b) = G(z; a + μ; b + μ)` at `z = e^w`, wherever both
 integrals converge. -/
@@ -247,7 +191,8 @@ integrals converge. -/
 theorem meijerG_parameter_shift {P : MeijerGParameters} (μ : ℂ) {w : ℂ}
     (h : MeijerGConvergesLog P w) (hshift : MeijerGConvergesLog (P.shift μ) w) :
     Complex.exp (μ*w)*meijerGLog P w=meijerGLog (P.shift μ) w := by
-  sorry
+  exact meijerG_contour_independent (meijerGHasValueLog_shift μ (meijerGLog_has_value h))
+    (meijerGLog_has_value hshift)
 
 /-- Cancellation of a parameter pair, DLMF 16.19.3: adding the same parameter `a` to the upper and
 lower lists (as `cancelExtension a`) does not change `G(e^w)`, wherever both integrals converge. -/
@@ -255,27 +200,166 @@ lower lists (as `cancelExtension a`) does not change `G(e^w)`, wherever both int
 theorem meijerG_cancel_parameter {P : MeijerGParameters} (a : ℂ) {w : ℂ}
     (h : MeijerGConvergesLog P w) (hext : MeijerGConvergesLog (P.cancelExtension a) w) :
     meijerGLog (P.cancelExtension a) w=meijerGLog P w := by
-  sorry
+  have hp : (P.cancelExtension a).p = P.p + 1 := by
+    simp [MeijerGParameters.cancelExtension, MeijerGParameters.p]
+  have hq : (P.cancelExtension a).q = P.q + 1 := by
+    simp [MeijerGParameters.cancelExtension, MeijerGParameters.q]
+  have hn : (P.cancelExtension a).n = P.n + 1 := rfl
+  have hm : (P.cancelExtension a).m = P.m := rfl
+  obtain ⟨v, L, hadm, hreg, hint, hv⟩ := hext
+  obtain ⟨_, L', hadm', hreg', _, _⟩ := h
+  have hP := hadm'.1
+  have hmp : P.m ≤ P.b.length := hP.1
+  have htake : (P.cancelExtension a).b.take P.m = P.b.take P.m := by
+    simp [MeijerGParameters.cancelExtension, List.take_append_of_le_length hmp]
+  have hdrop : (P.cancelExtension a).b.drop P.m = P.b.drop P.m ++ [a] := by
+    simp [MeijerGParameters.cancelExtension, List.drop_append_of_le_length hmp]
+  have hup {b : ℂ} (hb : b ∈ P.a.take P.n) :
+      b ∈ (P.cancelExtension a).a.take (P.cancelExtension a).n := by
+    simpa [MeijerGParameters.cancelExtension] using List.mem_cons_of_mem a hb
+  have hva : L.Admissible P := by
+    refine ⟨hP, hadm.2.1, ⟨?_, fun b hb => hadm.2.2.1.2 b (hup hb)⟩,
+      ⟨?_, fun b hb => hadm.2.2.2.2 b (hup hb)⟩⟩
+    · rw [← htake]
+      exact hadm.2.2.1.1
+    · rw [← htake]
+      exact hadm.2.2.2.1
+  have hpq : 0 < P.p + P.q := by
+    have hm' : P.m ≤ P.q := hP.1
+    have hn' : P.n ≤ P.p := hP.2.1
+    cases hk : L'.kind <;> simp only [MeijerGContourRegion, hk] at hreg' <;> omega
+  have hvr : MeijerGContourRegion P L.kind w := by
+    cases hk : L.kind <;> simp only [MeijerGContourRegion, hk, hp, hq, hn, hm] at hreg ⊢
+    · push_cast at hreg
+      refine ⟨by omega, lt_of_lt_of_eq hreg.2 ?_⟩
+      ring
+    · rcases hreg with hlt | ⟨heq, -, hwre⟩
+      · exact Or.inl (by omega)
+      · exact Or.inr ⟨by omega, by omega, hwre⟩
+    · rcases hreg with hlt | ⟨heq, -, hwre⟩
+      · exact Or.inl (by omega)
+      · exact Or.inr ⟨by omega, by omega, hwre⟩
+  have hK (t : ℝ) : meijerGKernelLog (P.cancelExtension a) w (L.path t) =
+      meijerGKernelLog P w (L.path t) := by
+    have hne : Gamma (1 - a + L.path t) ≠ 0 := by
+      intro hzero
+      obtain ⟨k, hk⟩ := (Gamma_eq_zero_iff _).mp hzero
+      apply hadm.2.2.1.2 a (by simp [MeijerGParameters.cancelExtension]) k t
+      linear_combination hk
+    simp only [meijerGKernelLog, hn, hm, htake, hdrop]
+    simp only [MeijerGParameters.cancelExtension, List.take_succ_cons, List.drop_succ_cons,
+      List.map_cons, List.map_append, List.prod_append, List.prod_cons, List.map_nil,
+      List.prod_nil, mul_one]
+    let extra := Gamma (1 - a + L.path t)
+    let bottomNumerator := ((P.b.take P.m).map fun b => Gamma (b - L.path t)).prod
+    let topNumerator := ((P.a.take P.n).map fun b => Gamma (1 - b + L.path t)).prod
+    let bottomDenominator := ((P.b.drop P.m).map fun b => (Gamma (1 - b + L.path t))⁻¹).prod
+    let topDenominator := ((P.a.drop P.n).map fun b => (Gamma (b - L.path t))⁻¹).prod
+    let exponential := Complex.exp (L.path t * w)
+    change bottomNumerator * (extra * topNumerator) * (bottomDenominator * extra⁻¹) *
+      topDenominator * exponential =
+        bottomNumerator * topNumerator * bottomDenominator * topDenominator * exponential
+    calc
+      _ = (extra * extra⁻¹) *
+          (bottomNumerator * topNumerator * bottomDenominator * topDenominator * exponential) :=
+        by ac_rfl
+      _ = _ := by rw [mul_inv_cancel₀ hne, one_mul]
+  have hv' : MeijerGHasValueLog P w v := by
+    refine ⟨L, hva, hvr, ?_, ?_⟩
+    · simpa only [hK] using hint
+    · simpa only [hK] using hv
+  exact (meijerGLog_eq_of_value ⟨L, hadm, hreg, hint, hv⟩).trans
+    (meijerGLog_eq_of_value hv').symm
 
-/-- Duplication formula, DLMF 16.19.4: `G(z; a; b)` equals
-`2^(p + 1 + Σb - m - n - Σa) π^(-(m + n - (p + q)/2))` times the Meijer G function with doubled
-parameter lists at `2^(2p - 2q) z²`, in the logarithmic variable, wherever both integrals
-converge. -/
-@[dlmf 16.19.E4]
-theorem meijerG_duplication {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesLog P w)
-    (hd : MeijerGConvergesLog P.double (2*w+((2*P.p:ℂ)-2*P.q)*Real.log 2)) :
-    meijerGLog P w=
-      (2:ℂ)^((P.p:ℂ)+1+P.b.sum-P.m-P.n-P.a.sum)/
-      (π:ℂ)^((P.m:ℂ)+P.n-((P.p:ℂ)+P.q)/2)*
-      meijerGLog P.double (2*w+((2*P.p:ℂ)-2*P.q)*Real.log 2) := by
-  sorry
+private theorem meijer_lowerFirst_topPole {P : MeijerGParameters} (hP : P.Valid)
+    (hn : 0 < P.n) {a : ℂ} (ha : a ∈ P.lowerFirst.a.take P.n) (k : ℕ) :
+    ∃ b ∈ P.a.take P.n, ∃ j : ℕ, a - 1 - (k : ℂ) = b - 1 - (j : ℂ) := by
+  obtain ⟨A, B, m, n⟩ := P
+  cases n with
+  | zero => simp at hn
+  | succ n =>
+    cases A with
+    | nil => simp [MeijerGParameters.Valid, MeijerGParameters.p] at hP
+    | cons h A =>
+      simp only [MeijerGParameters.lowerFirst, List.modify_zero_cons, List.take_succ_cons,
+        List.mem_cons] at ha
+      rcases ha with rfl | ha
+      · refine ⟨h, by simp, k + 1, ?_⟩
+        push_cast
+        ring
+      · exact ⟨a, by simpa only [List.take_succ_cons] using List.mem_cons_of_mem h ha, k, rfl⟩
+
+private theorem meijer_lowerFirst_admissible {P : MeijerGParameters} {L : MeijerGContour}
+    (hL : L.Admissible P) (hP : P.lowerFirst.Valid) (hn : 0 < P.n) :
+    L.Admissible P.lowerFirst := by
+  refine ⟨hP, hL.2.1, ⟨hL.2.2.1.1, ?_⟩, ⟨hL.2.2.2.1, ?_⟩⟩
+  · intro a ha k t
+    obtain ⟨b, hb, j, he⟩ := meijer_lowerFirst_topPole hL.1 hn ha k
+    exact he ▸ hL.2.2.1.2 b hb j t
+  · intro a ha k
+    obtain ⟨b, hb, j, he⟩ := meijer_lowerFirst_topPole hL.1 hn ha k
+    exact he ▸ hL.2.2.2.2 b hb j
+
+private theorem meijer_lowerFirst_region {P : MeijerGParameters} {kind : MeijerContourKind}
+    {w : ℂ} (h : MeijerGContourRegion P kind w) :
+    MeijerGContourRegion P.lowerFirst kind w := by
+  have hp : P.lowerFirst.p = P.p := by
+    simp [MeijerGParameters.p, MeijerGParameters.lowerFirst]
+  cases kind <;> simpa only [MeijerGContourRegion, hp, show P.lowerFirst.q = P.q from rfl,
+    show P.lowerFirst.m = P.m from rfl, show P.lowerFirst.n = P.n from rfl] using h
+
+private theorem meijer_lowerFirst_kernel {P : MeijerGParameters} {L : MeijerGContour}
+    (hL : L.Admissible P) (hn : 0 < P.n) (w : ℂ) (t : ℝ) :
+    meijerGKernelLog P.lowerFirst w (L.path t) =
+      (1 - P.a[0]! + L.path t) * meijerGKernelLog P w (L.path t) := by
+  obtain ⟨A, B, m, n⟩ := P
+  cases n with
+  | zero => simp at hn
+  | succ n =>
+    cases A with
+    | nil =>
+      have h := hL.1.2.1
+      simp [MeijerGParameters.p] at h
+    | cons a A =>
+      let s := L.path t
+      have ha : a ∈ (a :: A).take (n + 1) := by simp
+      have hne : 1 - a + s ≠ 0 := by
+        intro he
+        apply hL.2.2.1.2 a ha 0 t
+        push_cast
+        dsimp only [s] at he
+        linear_combination he
+      have hGamma : Gamma (1 - (a - 1) + s) = (1 - a + s) * Gamma (1 - a + s) := by
+        rw [show 1 - (a - 1) + s = (1 - a + s) + 1 by ring]
+        exact Gamma_add_one _ hne
+      simp only [MeijerGParameters.lowerFirst, meijerGKernelLog, List.modify_zero_cons,
+        List.take_succ_cons, List.drop_succ_cons, List.map_cons, List.prod_cons,
+        List.getElem!_cons_zero, ← show s = L.path t from rfl, hGamma]
+      ring
 
 /-- The displayed plus-sign recurrence requires the first upper parameter in the numerator block. -/
 @[dlmf 16.19.E5]
 theorem meijerG_log_derivative {P : MeijerGParameters} (hn : 0<P.n) {w : ℂ}
     (h : MeijerGConvergesLog P w) (hl : MeijerGConvergesLog P.lowerFirst w) :
     deriv (meijerGLog P) w=meijerGLog P.lowerFirst w+(P.a[0]!-1)*meijerGLog P w := by
-  sorry
+  obtain ⟨_, L, hL, hr, hI, -⟩ := h
+  obtain ⟨_, _, hL', _, _, _⟩ := hl
+  have hLa := meijer_lowerFirst_admissible hL hL'.1 hn
+  have hra := meijer_lowerFirst_region hr
+  have hIa := meijerG_contour_integrable hLa hra
+  have hd := (hasDerivAt_meijerGLog_of_contour hL hr).deriv
+  have hK (t : ℝ) : L.path t * (deriv L.path t * meijerGKernelLog P w (L.path t)) =
+      deriv L.path t * meijerGKernelLog P.lowerFirst w (L.path t) +
+        (P.a[0]! - 1) * (deriv L.path t * meijerGKernelLog P w (L.path t)) := by
+    rw [meijer_lowerFirst_kernel hL hn w t]
+    ring
+  rw [hd, show (fun t => L.path t * (deriv L.path t * meijerGKernelLog P w (L.path t))) =
+    (fun t => deriv L.path t * meijerGKernelLog P.lowerFirst w (L.path t) +
+      (P.a[0]! - 1) * (deriv L.path t * meijerGKernelLog P w (L.path t))) from funext hK,
+    integral_add hIa (hI.const_mul _), integral_const_mul,
+    meijerGLog_eq_of_value ⟨L, hLa, hra, hIa, rfl⟩,
+    meijerGLog_eq_of_value ⟨L, hL, hr, hI, rfl⟩]
+  ring
 
 /-- Exact Fubini certificate for beta convolution. It states the actual joint integrability,
 contour separation, and inner beta conditions omitted from the short DLMF formula. -/
@@ -288,6 +372,22 @@ def MeijerGBetaCertificate (P : MeijerGParameters) (w a b : ℂ) (L : MeijerGCon
   IntegrableOn (fun p : ℝ×ℝ => (p.1:ℂ)^(-a)*((1-p.1:ℝ):ℂ)^(a-b-1)*
     deriv L.path p.2*meijerGKernelLog P (w+Real.log p.1) (L.path p.2)) (Ioo (0:ℝ) 1×ˢuniv)
 
+private theorem meijerG_betaExtension_kernel (P : MeijerGParameters)
+    (hm : P.m ≤ P.b.length) (a b w s : ℂ) :
+    meijerGKernelLog (P.betaExtension a b) w s =
+      (Gamma (1 - a + s) / Gamma (1 - b + s)) * meijerGKernelLog P w s := by
+  have ht : (P.b ++ [b]).take P.m = P.b.take P.m := List.take_append_of_le_length hm
+  have hd : (P.b ++ [b]).drop P.m = P.b.drop P.m ++ [b] :=
+    List.drop_append_of_le_length hm
+  simp only [meijerGKernelLog, MeijerGParameters.betaExtension, ht, hd, List.take_succ_cons,
+    List.drop_succ_cons, List.map_cons, List.map_append, List.prod_append, List.prod_cons,
+    List.map_nil, List.prod_nil, mul_one, div_eq_mul_inv]
+  ring
+
+private theorem meijerGKernelLog_add_argument (P : MeijerGParameters) (w v s : ℂ) :
+    meijerGKernelLog P (w + v) s = meijerGKernelLog P w s * Complex.exp (s * v) := by
+  simp only [meijerGKernelLog, mul_add, Complex.exp_add, mul_assoc]
+
 /-- Beta convolution, DLMF 16.19.6: under the integrability certificate `MeijerGBetaCertificate`,
 `t ↦ t^(-a) (1 - t)^(a-b-1) G(t e^w)` is integrable on `(0, 1)` and its integral is `Γ(a - b)`
 times the Meijer G function with the parameter extension `betaExtension a b`. -/
@@ -298,20 +398,80 @@ theorem meijerG_beta_convolution {P : MeijerGParameters} {w a b : ℂ} {L : Meij
       meijerGLog P (w+Real.log t)) (Ioo (0:ℝ) 1) ∧
     (∫ t in (0:ℝ)..1,(t:ℂ)^(-a)*((1-t:ℝ):ℂ)^(a-b-1)*meijerGLog P (w+Real.log t))=
       Gamma (a-b)*meijerGLog (P.betaExtension a b) w := by
-  sorry
-
-/-- A product of shifted ordinary derivatives on the logarithmic plane. -/
-@[expose]
-def meijerLogOperator : List ℂ→(ℂ→ℂ)→(ℂ→ℂ)
-  | [],f => f
-  | a::A,f => fun w => deriv (meijerLogOperator A f) w-a*meijerLogOperator A f w
-
-/-- The Meijer differential equation on the logarithmic plane; d/dw is z*d/dz. -/
-@[expose,
-  dlmf 16.21.E1]
-def MeijerLogEquation (P : MeijerGParameters) (f : ℂ→ℂ) (w : ℂ) : Prop :=
-  meijerParity P*Complex.exp w*meijerLogOperator (P.a.map (·-1)) f w-
-    meijerLogOperator P.b f w=0
+  obtain ⟨hL, hE, hR, hRE, hpos, hline, hreg, hI⟩ := h
+  let S := Ioo (0 : ℝ) 1
+  let μ : Measure ℝ := volume.restrict S
+  let N := (2 * (π : ℂ) * I)⁻¹
+  let B (t : ℝ) := (t : ℂ) ^ (-a) * ((1 - t : ℝ) : ℂ) ^ (a - b - 1)
+  let J (p : ℝ × ℝ) := B p.1 * deriv L.path p.2 *
+    meijerGKernelLog P (w + Real.log p.1) (L.path p.2)
+  let K (p : ℝ × ℝ) := N * J p
+  let F (t : ℝ) := B t * meijerGLog P (w + Real.log t)
+  have hJ : Integrable J (μ.prod volume) := by
+    change Integrable J (((volume : Measure ℝ).restrict S).prod volume)
+    rw [← Measure.restrict_univ (μ := (volume : Measure ℝ)), Measure.prod_restrict,
+      Measure.restrict_univ]
+    exact hI
+  have hK : Integrable K (μ.prod volume) := hJ.const_mul N
+  have hKF : (fun t : ℝ => ∫ u : ℝ, K (t, u)) =ᵐ[μ] F := by
+    filter_upwards [ae_restrict_mem (show MeasurableSet S from measurableSet_Ioo)] with t ht
+    have hr := hreg t ht
+    have hG := meijerGLog_eq_of_value
+      ⟨L, hL, hr, meijerG_contour_integrable hL hr, rfl⟩
+    change (∫ u : ℝ, K (t, u)) = B t * meijerGLog P (w + Real.log t)
+    rw [hG]
+    change (∫ u : ℝ, K (t, u)) = B t * (N * ∫ u : ℝ,
+      deriv L.path u * meijerGKernelLog P (w + Real.log t) (L.path u))
+    rw [← mul_assoc, ← integral_const_mul]
+    apply integral_congr_ae
+    exact Eventually.of_forall fun u => by dsimp only [K, J]; ring
+  refine ⟨hK.integral_prod_left.congr hKF, ?_⟩
+  rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
+  change (∫ t : ℝ, F t ∂μ) = Gamma (a - b) * meijerGLog (P.betaExtension a b) w
+  rw [← integral_congr_ae hKF,
+    integral_integral_swap (f := fun t u => K (t, u)) hK]
+  have hku (u : ℝ) :
+      (∫ t : ℝ, K (t, u) ∂μ) = Gamma (a - b) *
+        (N * (deriv L.path u * meijerGKernelLog (P.betaExtension a b) w (L.path u))) := by
+    let s := L.path u
+    let X := 1 - a + s
+    let Y := a - b
+    let A := N * deriv L.path u * meijerGKernelLog P w s
+    let f (t : ℝ) := (t : ℂ) ^ (X - 1) * (1 - (t : ℂ)) ^ (Y - 1)
+    have hX : 0 < X.re := by
+      have hh := hline u
+      simp only [X, s, add_re, sub_re, one_re] at hh ⊢
+      linarith
+    have hY : 0 < Y.re := hpos
+    have he (t : ℝ) (ht : t ∈ S) : K (t, u) = A * f t := by
+      have ht₀ : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.1.ne'
+      have hpow : (t : ℂ) ^ (-a) * Complex.exp (s * (Real.log t : ℂ)) = (t : ℂ) ^ (X - 1) := by
+        rw [ofReal_log ht.1.le, mul_comm s, ← cpow_def_of_ne_zero ht₀ s,
+          ← cpow_add _ _ ht₀]
+        congr 1
+        dsimp only [X]
+        ring
+      calc
+        _ = A * (((t : ℂ) ^ (-a) * Complex.exp (s * (Real.log t : ℂ))) *
+            (1 - (t : ℂ)) ^ (Y - 1)) := by
+          simp only [K, J, B, A, s, Y, meijerGKernelLog_add_argument, ofReal_sub, ofReal_one]
+          ring
+        _ = _ := by rw [hpow]
+    have ht : (∫ t : ℝ, K (t, u) ∂μ) = A * betaIntegral X Y := by
+      change (∫ t in S, K (t, u)) = A * betaIntegral X Y
+      rw [betaIntegral, intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo,
+        ← integral_const_mul]
+      exact setIntegral_congr_fun measurableSet_Ioo he
+    rw [ht, betaIntegral_eq_Gamma_mul_div _ _ hX hY,
+      meijerG_betaExtension_kernel P hL.1.1]
+    simp only [X, Y, A, s, div_eq_mul_inv]
+    rw [show 1 - a + L.path u + (a - b) = 1 - b + L.path u by ring]
+    ring
+  have he : (fun u : ℝ => ∫ t : ℝ, K (t, u) ∂μ) =
+      fun u => Gamma (a - b) * (N *
+        (deriv L.path u * meijerGKernelLog (P.betaExtension a b) w (L.path u))) := funext hku
+  rw [he, integral_const_mul, integral_const_mul,
+    meijerGLog_eq_of_value ⟨L, hE, hRE, meijerG_contour_integrable hE hRE, rfl⟩]
 
 /-- Coefficients of a product of Euler operators, as ordinary-derivative polynomials. -/
 @[expose]
@@ -336,34 +496,6 @@ def MeijerRegularSingularAt (P : MeijerGParameters) (z : ℂ) : Prop :=
 @[expose]
 def MeijerIrregularSingularAt (P : MeijerGParameters) (z : ℂ) : Prop :=
   (meijerODECoeff P (max P.p P.q)).eval z=0 ∧ ¬MeijerRegularSingularAt P z
-
-/-- The jth displayed G-solution, with the jth bottom parameter moved to the first position. -/
-@[expose,
-  dlmf 16.21.E2]
-def meijerFundamentalTerm (P : MeijerGParameters) (j : ℕ) (w : ℂ) : ℂ :=
-  meijerGLog ⟨P.a,P.b[j]!::P.b.eraseIdx j,1,P.p⟩
-    (w+(((P.p:ℤ)-P.m-P.n-1:ℤ):ℂ)*π*I)
-
-/-- Full generic hypotheses for the displayed G-frame. Resonance is handled by limits below. -/
-@[expose]
-def MeijerGenericFrame (P : MeijerGParameters) : Prop :=
-  P.p≤P.q ∧ 0<P.q ∧
-  (∀ j<P.q,∀ k<P.q,j≠k→∀ r : ℤ,P.b[j]!-P.b[k]!≠r) ∧
-  (∀ a∈P.a,∀ b∈P.b,∀ k : ℕ,a-b≠(k:ℂ)+1)
-
-/-- A perturbation avoids both numerator pole collisions and integer exponent resonances. -/
-@[expose]
-def meijerGenericDeformation (P : MeijerGParameters) (t : ℂ) : MeijerGParameters :=
-  ⟨P.a.zipIdx.map (fun p => p.1+((p.2+P.q+1:ℕ):ℂ)*t),
-    P.b.zipIdx.map (fun p => p.1+(p.2:ℂ)*t),P.m,P.n⟩
-
-/-- The Meijer G differential equation, DLMF 16.21.1: wherever its integral converges, `G(e^w)`
-satisfies the equation `MeijerLogEquation`, written in the logarithmic variable
-(`z d/dz = d/dw`). -/
-@[dlmf 16.21.E1]
-theorem meijerG_log_ode {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesLog P w) :
-    MeijerLogEquation P (meijerGLog P) w := by
-  sorry
 
 /-- Euler-operator product coefficients vanish above the number of factors. -/
 private lemma meijerThetaCoeff_eq_zero_of_length_lt (A : List ℂ) :
@@ -595,55 +727,6 @@ theorem meijerG_singularities {P : MeijerGParameters} (hpq : P.p≤P.q) (hq : 0<
       intro h0
       apply hzp heq
       linear_combination meijerParity P * h0 - z * hsq
-
-/-- Fundamental solutions of the Meijer G equation, DLMF 16.21.2: for valid parameters in generic
-position and `re w < 0` (`|z| < 1`), the `q` functions `meijerFundamentalTerm P j` are analytic
-solutions at `w` and their Wronskian matrix is invertible. -/
-@[dlmf 16.21.E2]
-theorem meijerG_fundamental_frame {P : MeijerGParameters} (hP : P.Valid) (hg : MeijerGenericFrame P)
-    {w : ℂ} (hw : w.re<0) :
-    (∀ j<P.q,AnalyticAt ℂ (meijerFundamentalTerm P j) w ∧
-      MeijerLogEquation P (meijerFundamentalTerm P j) w) ∧
-    Matrix.det (fun i j : Fin P.q => iteratedDeriv i.val (meijerFundamentalTerm P j.val) w)≠0 := by
-  sorry
-
-/-- At integer exponent collisions, normalized combinations of the generic G-frame have a
-fundamental analytic limit. -/
-@[dlmf 16.21.E2]
-theorem meijerG_resonant_fundamental_limits {P : MeijerGParameters} (hP : P.Valid) (hpq : P.p≤P.q)
-    (hq : 0<P.q) {w : ℂ} (hw : w.re<0) :
-    ∃ U : Set ℂ,IsOpen U ∧ w∈U ∧ ∃ F : Fin P.q→ℂ→ℂ,∃ c : ℂ→ℕ→Fin P.q→ℂ,
-      (∀ k,AnalyticOnNhd ℂ (F k) U ∧ ∀ u∈U,MeijerLogEquation P (F k) u) ∧
-      (∀ i k : Fin P.q,iteratedDeriv i.val (F k) w=if i=k then 1 else 0) ∧
-      (∀ k,TendstoLocallyUniformlyOn
-        (fun t u => ∑ j∈Finset.range P.q,
-            c t j k*meijerFundamentalTerm (meijerGenericDeformation P t) j u)
-        (F k) (𝓝[≠] 0) U) := by
-  sorry
-
-/-- Cancel the removable upper/lower parameter collision before evaluating the terminating
-Askey-Gasper coefficient; in particular alpha=-1 is retained. -/
-@[expose]
-def askeyGasperPolynomial (n : ℕ) (α x : ℝ) : ℝ :=
-  1+∑ k∈Finset.range n,
-    (ascPochhammer ℝ (k+1)).eval (-(n:ℝ))*
-      (ascPochhammer ℝ (k+1)).eval ((n:ℝ)+α+2)/
-      ((α+2*(k+1)+1)*(ascPochhammer ℝ k).eval (α+2)*((k+1)!:ℝ))*x^(k+1)
-
-/-- The analytical positivity inequality retained independently of its application discussion. -/
-@[dlmf 16.23.E1]
-theorem askeyGasperPolynomial_pos (n : ℕ) {α x : ℝ} (hα : -2<α) (hx : 0≤x) (hx1 : x<1) :
-    0<askeyGasperPolynomial n α x := by
-  sorry
-
-/-- The Meijer kernel for pFq is exactly its separately convergent Barnes kernel. -/
-@[dlmf 16.18.E1]
-theorem meijer_hypergeometric_kernel (A B : List ℂ) (w s : ℂ) :
-    meijerGKernelLog (meijerHypergeomData A B) w s=
-      barnesKernelLog (A:Multiset ℂ) (B:Multiset ℂ) w s := by
-  simp [meijerGKernelLog,meijerHypergeomData,barnesKernelLog,gammaProduct,shiftParameters,
-    List.map_map, ←List.map_take, ←List.map_drop, List.prod_inv, Function.comp_def, div_eq_mul_inv,
-        mul_assoc, mul_comm, mul_left_comm]
 
 /-- The normalized G expression has the prescribed removable hypergeometric origin. -/
 @[dlmf 16.18.E1]

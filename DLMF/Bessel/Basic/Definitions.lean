@@ -109,6 +109,13 @@ def sphericalJ (n : ℕ) (z : ℂ) : ℂ :=
 theorem sphericalJ_def (n : ℕ) (z : ℂ) :
     sphericalJ n z = Real.sqrt π * z ^ n / (2 : ℂ) ^ (n + 1) *
       regularizedHGFun ∅ {(n : ℂ) + 3 / 2} (-z ^ 2 / 4) := rfl
+
+/-- Parity `j_n(-z) = (-1)ⁿ j_n(z)`. -/
+theorem SphericalSeries.sphericalJ_neg (n : ℕ) (z : ℂ) :
+    sphericalJ n (-z) = (-1) ^ n * sphericalJ n z := by
+  simp only [sphericalJ, neg_pow z, even_two.neg_pow, one_pow, one_mul]
+  ring
+
 /-- Modified spherical i_n, including its removable value at zero. -/
 @[expose]
 def sphericalI (n : ℕ) (z : ℂ) : ℂ :=

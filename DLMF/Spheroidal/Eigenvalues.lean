@@ -6,11 +6,14 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Spheroidal.Basic.Ferrers
+public import DLMF.Spheroidal.Spectrum.Perturbation
 public import DLMF.Core.Basic
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMF.Spheroidal.Angular.FirstKind
 import DLMF.Spheroidal.Existence
+import DLMF.Spheroidal.Parity
+import all DLMF.Spheroidal.Spectrum.LargeDegree
 
 /-!
 # Eigenvalues of the spheroidal equation (DLMF §30.3, §30.9)
@@ -50,10 +53,11 @@ recurrences 30.8.4 and 30.3.5 computed in high precision and with SciPy's `pro_c
 
 public noncomputable section
 
-open Complex Set Filter Asymptotics
+open Complex Set Filter Asymptotics MeasureTheory
 open scoped Topology Real
 
 namespace DLMF.Spheroidal
+
 
 /-- If two elements of a set have `a < b` smaller elements in the set, they are ordered. -/
 private lemma lt_of_encard_inter_Iio_lt {S : Set ℝ} {x y : ℝ} {a b : ℕ∞}
@@ -89,19 +93,12 @@ theorem spheroidalEigenvalue_lt {n n' m : ℕ} (hmn : m ≤ n) (hn : n < n') (γ
   have : n - m < n' - m := by omega
   exact_mod_cast this
 
-/-- **Analyticity** (DLMF §30.3(ii)): `λ^m_n(γ²)` is a real-analytic function of the real
-variable `γ²`. -/
-@[dlmf 30.3.ii]
-theorem analyticAt_spheroidalEigenvalue {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
-    AnalyticAt ℝ (fun t => spheroidalEigenvalue n m t) γ2 := by
-  sorry
-
 /-- **Large degree** (DLMF 30.3.2): `λ^m_n(γ²) = n(n+1) - γ²/2 + O(n⁻²)` as `n → ∞`. -/
 @[dlmf 30.3.E2]
 theorem spheroidalEigenvalue_isBigO_atTop (m : ℕ) (γ2 : ℝ) :
     (fun n : ℕ => spheroidalEigenvalue n m γ2 - ((n : ℝ) * (n + 1) - γ2 / 2)) =O[atTop]
-      (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) := by
-  sorry
+      (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) :=
+  spheroidalEigenvalue_largeDegree_isBigO m γ2
 
 /-- **The Legendre case** (DLMF 30.3.3): `λ^m_n(0) = n(n+1)`. -/
 @[dlmf 30.3.E3]
@@ -113,12 +110,20 @@ theorem spheroidalEigenvalue_zero {n m : ℕ} (hmn : m ≤ n) :
 @[dlmf 30.3.E4]
 theorem spheroidalEigenvalue_deriv_bounds {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     ∃ d : ℝ, HasDerivAt (fun t => spheroidalEigenvalue n m t) d γ2 ∧ -1 < d ∧ d < 0 := by
-  sorry
+  let l := spheroidalEigenvalue n m γ2
+  let G (j : ℕ) := frobeniusRealGreenIntegral m j γ2 l γ2 l
+  have hG₀ : 0 < G m := frobeniusRealGreenIntegral_pos m m γ2 l
+  have hG₁ : 0 < G (m + 1) := frobeniusRealGreenIntegral_pos m (m + 1) γ2 l
+  have hGlt : G (m + 1) < G m := frobeniusRealGreenIntegral_succ_lt m m γ2 l
+  refine ⟨-G (m + 1) / G m, hasDerivAt_spheroidalEigenvalue_greenIntegral hmn γ2, ?_,
+    div_neg_of_neg_of_pos (neg_neg_of_pos hG₁) hG₀⟩
+  rw [lt_div_iff₀ hG₀]
+  linarith
 
 /-! ### §30.3(iii) Transcendental equation -/
 
 /-- **The continued-fraction equation** (DLMF 30.3.5 with the coefficients 30.3.6 or 30.3.7),
-eigenvalues are roots: for `n = m + p mod 2 + 2j`, `λ = λ^m_n(γ²)` satisfies
+for nonzero coupling `γ²`, the eigenvalue `λ = λ^m_n(γ²)` at `n = m + p mod 2 + 2j` satisfies
 `β_p - λ - α_{p-2}γ_p/(β_{p-2} - λ - ⋯) = α_pγ_{p+2}/(β_{p+2} - λ - α_{p+2}γ_{p+4}/(⋯))`, the
 right side converging. The left side is a finite continued fraction with last denominator
 `β_0 - λ` or `β_1 - λ` (it is `0` for `p = 0, 1`). Nondegeneracy hypotheses (added; implicit in
@@ -126,8 +131,8 @@ DLMF): the finite continuant on the left is nonzero, and the coefficient of the 
 index `p` is nonzero (for 30.3.6 the Taylor coefficient `g_p` of the entire factor, 30.4.4; for
 30.3.7 the Ferrers coefficient `a^m_{n,k}` with `n + 2k = m + p`, 30.8.1). -/
 @[dlmf 30.3.E5, dlmf 30.3.E6, dlmf 30.3.E7]
-theorem spheroidal_cf_of_eigenvalue {m : ℕ} {γ2 : ℝ} (alt : Bool) (p j : ℕ)
-    (hcoef : if alt then
+theorem spheroidal_cf_of_eigenvalue {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0)
+    (alt : Bool) (p j : ℕ) (hcoef : if alt then
         spheroidalCoeff (m + p % 2 + 2 * j) m γ2 (((p : ℤ) + m - (m + p % 2 + 2 * j)) / 2) ≠ 0
       else iteratedDeriv p (spheroidalPsFactor (m + p % 2 + 2 * j) m γ2) 0 ≠ 0)
     (hden :
@@ -168,78 +173,6 @@ theorem spheroidal_eigenvalue_of_cf {m : ℕ} {γ2 : ℝ} (alt : Bool) (p : ℕ)
         (fun i => ((if i = 0 then 1 else -1) * (α (p - 2 - 2 * i) * γ (p - 2 * i)) : ℂ))
         (fun i => ((β (p - 2 - 2 * i) - lam : ℝ) : ℂ)) 0 (p / 2) = v →
     ∃ j : ℕ, lam = spheroidalEigenvalue (m + p % 2 + 2 * j) m γ2 := by
-  sorry
-
-/-! ### §30.3(iv) Power-series expansion -/
-
-/-- **The power series in `γ²`** (DLMF 30.3.8): `λ^m_n(γ²) = ∑ ℓ_{2k} γ^{2k}` for
-`|γ²| < r^m_n`, with some radius `r^m_n > 0`. Proved from the analyticity
-(`analyticAt_spheroidalEigenvalue`). -/
-@[dlmf 30.3.E8]
-theorem hasSum_spheroidalEigenvalueCoeff {n m : ℕ} (hmn : m ≤ n) :
-    ∃ r > 0, ∀ t : ℝ, |t| < r →
-      HasSum (fun k => spheroidalEigenvalueCoeff n m k * t ^ k) (spheroidalEigenvalue n m t) := by
-  obtain ⟨r, hr⟩ := (analyticAt_spheroidalEigenvalue hmn 0).hasFPowerSeriesAt
-  obtain ⟨ρ, hρ0, hρr⟩ : ∃ ρ : ℝ, 0 < ρ ∧ ENNReal.ofReal ρ < r := by
-    obtain ⟨ρ, hρ, hρr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hr.r_pos
-    exact ⟨ρ, by exact_mod_cast hρ, by simpa using hρr⟩
-  refine ⟨ρ, hρ0, fun t ht => ?_⟩
-  have hmem : t ∈ Metric.eball (0 : ℝ) r := by
-    rw [Metric.mem_eball, edist_zero_right]
-    refine lt_of_le_of_lt ?_ hρr
-    rw [Real.eNorm_eq_ofReal_abs]
-    exact ENNReal.ofReal_le_ofReal ht.le
-  have h := hr.hasSum hmem
-  simp only [zero_add, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul] at h
-  convert h using 2 with k
-  simp only [spheroidalEigenvalueCoeff]
-
-/-- **`ℓ_0 = n(n+1)`** (DLMF 30.3.9, first equation). Proved from 30.3.3. -/
-@[dlmf 30.3.E9]
-theorem spheroidalEigenvalueCoeff_zero {n m : ℕ} (hmn : m ≤ n) : spheroidalEigenvalueCoeff n m 0 =
-    (n : ℝ) * (n + 1) := by
-  simp [spheroidalEigenvalueCoeff, spheroidalEigenvalue_zero hmn]
-
-/-- **`2ℓ_2 = -1 - (2m-1)(2m+1)/((2n-1)(2n+3))`** (DLMF 30.3.9, second equation). -/
-@[dlmf 30.3.E9]
-theorem spheroidalEigenvalueCoeff_one {n m : ℕ} (hmn : m ≤ n) :
-    2 * spheroidalEigenvalueCoeff n m 1 =
-      -1 - (2 * (m : ℝ) - 1) * (2 * m + 1) / ((2 * (n : ℝ) - 1) * (2 * n + 3)) := by
-  sorry
-
-/-- **`ℓ_4`** (DLMF 30.3.9, third equation):
-`2ℓ_4 = (n-m-1)(n-m)(n+m-1)(n+m)/((2n-3)(2n-1)³(2n+1))
-  - (n-m+1)(n-m+2)(n+m+1)(n+m+2)/((2n+1)(2n+3)³(2n+5))`. -/
-@[dlmf 30.3.E9]
-theorem spheroidalEigenvalueCoeff_two {n m : ℕ} (hmn : m ≤ n) :
-    let a : ℝ := n
-    let b : ℝ := m
-    2 * spheroidalEigenvalueCoeff n m 2 =
-      (a - b - 1) * (a - b) * (a + b - 1) * (a + b) /
-          ((2 * a - 3) * (2 * a - 1) ^ 3 * (2 * a + 1)) -
-        (a - b + 1) * (a - b + 2) * (a + b + 1) * (a + b + 2) /
-          ((2 * a + 1) * (2 * a + 3) ^ 3 * (2 * a + 5)) := by
-  sorry
-
-/-- **`ℓ_6`** (DLMF 30.3.10). -/
-@[dlmf 30.3.E10]
-theorem spheroidalEigenvalueCoeff_three {n m : ℕ} (hmn : m ≤ n) :
-    let a : ℝ := n
-    let b : ℝ := m
-    spheroidalEigenvalueCoeff n m 3 = (4 * b ^ 2 - 1) *
-      ((a - b + 1) * (a - b + 2) * (a + b + 1) * (a + b + 2) /
-          ((2 * a - 1) * (2 * a + 1) * (2 * a + 3) ^ 5 * (2 * a + 5) * (2 * a + 7)) -
-        (a - b - 1) * (a - b) * (a + b - 1) * (a + b) /
-          ((2 * a - 5) * (2 * a - 3) * (2 * a - 1) ^ 5 * (2 * a + 1) * (2 * a + 3))) := by
-  sorry
-
-/-- **`ℓ_8 = 2(4m²-1)²A + B/16 + C/8 + D/2`** (DLMF 30.3.11, with `A, B, C, D` from 30.3.12). -/
-@[dlmf 30.3.E11, dlmf 30.3.E12]
-theorem spheroidalEigenvalueCoeff_four {n m : ℕ} (hmn : m ≤ n) :
-    spheroidalEigenvalueCoeff n m 4 =
-      2 * (4 * (m : ℝ) ^ 2 - 1) ^ 2 * spheroidalEigenvalueCoeffFourA n m +
-        spheroidalEigenvalueCoeffFourB n m / 16 + spheroidalEigenvalueCoeffFourC n m / 8 +
-          spheroidalEigenvalueCoeffFourD n m / 2 := by
   sorry
 
 /-! ### §30.9 Asymptotic expansions of the eigenvalues -/

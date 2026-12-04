@@ -58,6 +58,38 @@ private theorem tendsto_zero_of_eventually_succ_le_mul_add {u v : ℕ → ℝ} {
   dsimp only [η] at hk hj
   linarith
 
+/-- A complex affine recurrence with convergent coefficients and a limiting contraction
+converges to the fixed point of the limiting affine map. -/
+theorem Complex.tendsto_of_eventually_succ_eq_mul_add {x a b : ℕ → ℂ} {A B : ℂ}
+    (ha : Tendsto a atTop (𝓝 A)) (hb : Tendsto b atTop (𝓝 B)) (hA : ‖A‖ < 1)
+    (hrec : ∀ᶠ n in atTop, x (n + 1) = a n * x n + b n) :
+    Tendsto x atTop (𝓝 (B / (1 - A))) := by
+  let L := B / (1 - A)
+  have hn : 1 - A ≠ 0 := by
+    intro he
+    have hh := sub_eq_zero.mp he
+    rw [← hh, norm_one] at hA
+    exact lt_irrefl _ hA
+  have hL : A * L + B = L := by
+    dsimp [L]
+    field_simp [hn]
+    ring
+  obtain ⟨q, hq, hq₁⟩ := exists_between hA
+  have hq₀ : 0 ≤ q := (norm_nonneg A).trans hq.le
+  have hv : Tendsto (fun n => ‖a n * L + b n - L‖) atTop (𝓝 0) := by
+    have h := (((ha.mul_const L).add hb).sub_const L).norm
+    simpa only [hL, sub_self, norm_zero] using h
+  apply tendsto_iff_norm_sub_tendsto_zero.mpr
+  refine tendsto_zero_of_eventually_succ_le_mul_add (fun _ => norm_nonneg _) hq₀ hq₁ hv ?_
+  filter_upwards [hrec, ha.norm.eventually_le_const hq] with n he hn'
+  change ‖x (n + 1) - L‖ ≤ q * ‖x n - L‖ + ‖a n * L + b n - L‖
+  rw [he, show a n * x n + b n - L =
+    a n * (x n - L) + (a n * L + b n - L) by ring]
+  have hm : ‖a n * (x n - L)‖ ≤ q * ‖x n - L‖ := by
+    rw [norm_mul]
+    exact mul_le_mul_of_nonneg_right hn' (norm_nonneg _)
+  exact (norm_add_le _ _).trans (add_le_add hm le_rfl)
+
 /-- A backward contraction with a vanishing forcing term has a vanishing solution
 if its growth is at most linear. -/
 private theorem tendsto_zero_of_eventually_le_mul_succ_add {u v : ℕ → ℝ} {q C : ℝ}

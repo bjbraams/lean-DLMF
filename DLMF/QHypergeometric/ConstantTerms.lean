@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Series
+public import DLMF.QHypergeometric.DysonConstantTerm
 public import DLMF.QSeries.Basic.Calculus
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -21,20 +22,16 @@ import DLMF.QSeries.Basic.PochhammerProperties
 /-!
 # Constant terms of `q`-products (DLMF §17.14)
 
-This file proves the `q`-Dyson constant-term identity and the four Rogers–Ramanujan-type
-constant-term identities of DLMF §17.14.
+This file proves the four Rogers–Ramanujan-type constant-term identities of DLMF §17.14.
 
 ## Main definitions
 
-* `qDysonLaurent`: the finite `q`-Dyson Laurent polynomial in `n` variables.
 * `circleConstantTerm`: the Laurent coefficient of order zero on a positively oriented circle.
 * `rogersThetaProduct`: the Jacobi triple-product numerator of the four constant-term
   identities.
 
 ## Main results
 
-* `qDyson_constantTerm_mul`, `qDyson_constantTerm`: the `q`-Dyson identity (DLMF 17.14.1) in
-  polynomial form, valid even at roots of unity, and in quotient form.
 * `rogers_constantTerm_H`: DLMF 17.14.2.
 * `rogers_constantTerm_G_corrected`: the corrected form of DLMF 17.14.3.
 * `rogers_constantTerm_G_four`, `rogers_constantTerm_H_four`: the constant-term forms of
@@ -42,10 +39,9 @@ constant-term identities of DLMF §17.14.
 
 ## Implementation notes
 
-The finite `q`-Dyson product is a multivariate Laurent polynomial, represented by its finitely
-supported integer exponent vectors. Infinite-product constant terms are Laurent coefficients
-computed by the normalized integral on `|z| = ρ`, `ρ > 1`. This annulus fixes the expansion of
-inverse powers and excludes all denominator poles.
+Infinite-product constant terms are Laurent coefficients computed by the normalized integral on
+`|z| = ρ`, `ρ > 1`. This annulus fixes the expansion of inverse powers and excludes all
+denominator poles.
 
 The printed left side of DLMF 17.14.3 repeats 17.14.2. Its coefficient of `q` is `-1`, whereas
 the printed `G(q)/(-q;q²)_∞` has coefficient `0`. The correct denominator is `(-q;q²)_n`, as
@@ -65,40 +61,6 @@ open Complex Finset MeasureTheory
 open scoped Real
 open DLMF.QSeries DLMF.QSeries.TripleProduct
 namespace DLMF.QHypergeometric
-
-/-- The finite q-Dyson Laurent polynomial in `n` variables. -/
-@[expose]
-def qDysonLaurent (n : ℕ) (a : Fin n → ℕ) (q : ℂ) :
-    AddMonoidAlgebra ℂ (Fin n → ℤ) :=
-  ∏ j : Fin n, ∏ k : Fin n, if j < k then
-    (∏ t ∈ range (a j), (1 - AddMonoidAlgebra.single
-      (Pi.single j 1 - Pi.single k 1) (q^t))) *
-    (∏ t ∈ range (a k), (1 - AddMonoidAlgebra.single
-      (Pi.single k 1 - Pi.single j 1) (q^(t+1)))) else 1
-
-/-- The defining formula of `qDysonLaurent`. -/
-theorem qDysonLaurent_def (n : ℕ) (a : Fin n → ℕ) (q : ℂ) :
-    qDysonLaurent n a q = ∏ j : Fin n, ∏ k : Fin n, if j < k then
-        (∏ t ∈ range (a j), (1 - AddMonoidAlgebra.single
-          (Pi.single j 1 - Pi.single k 1) (q^t))) *
-        (∏ t ∈ range (a k), (1 - AddMonoidAlgebra.single
-          (Pi.single k 1 - Pi.single j 1) (q^(t+1)))) else 1 := rfl
-
-/-- Polynomial form of the q-Dyson identity, valid even at roots of unity. -/
-@[dlmf 17.14.E1]
-theorem qDyson_constantTerm_mul (n : ℕ) (a : Fin n → ℕ) (q : ℂ) :
-    (qDysonLaurent n a q).coeff 0 * (∏ i, qPochhammer q q (a i)) =
-      qPochhammer q q (∑ i, a i) := by
-  sorry
-
-/-- The quotient form of the q-Dyson identity, with exactly the needed denominator condition. -/
-@[dlmf 17.14.E1]
-theorem qDyson_constantTerm (n : ℕ) (a : Fin n → ℕ) (q : ℂ)
-    (hden : ∀ i, qPochhammer q q (a i) ≠ 0) :
-    (qDysonLaurent n a q).coeff 0 =
-      qPochhammer q q (∑ i, a i) / (∏ i, qPochhammer q q (a i)) := by
-  exact (eq_div_iff (Finset.prod_ne_zero_iff.mpr fun i _ => hden i)).mpr
-    (qDyson_constantTerm_mul n a q)
 
 /-- Laurent coefficient of order zero on a specified positively oriented circle. -/
 @[expose]

@@ -10,8 +10,14 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import all DLMF.Heun.Pochhammer.Orthogonality
+import all DLMF.Heun.Pochhammer.CoincidentPolynomials
+import all DLMF.Heun.Pochhammer.PolynomialPeriods
+import all DLMF.Heun.Pochhammer.PolynomialWeights
 import DLMF.Heun.LocalSolutions
 import DLMF.Heun.LocalSeries
+import DLMF.Heun.SeriesBoundary
+import DLMFMathlib.Analysis.SpecificLimits.RecurrenceContinuants
 import DLMF.Heun.Basic.Equation
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -108,6 +114,73 @@ theorem heunEigenvalue01_infinite_discrete (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ
       ∀ R : ℝ, {q | IsHeunEigenvalue01 a q α β γ δ ∧ ‖q‖ ≤ R}.Finite := by
   sorry
 
+/-- The Taylor series of a Heun eigenfunction has the small characteristic ratio.
+The other ratio gives radius one, which contradicts analyticity on the larger disk. -/
+private theorem heunLocalCoeff_ratio_of_eigenvalue (ha : 1 < ‖a‖)
+    (hc : ∀ j, heunLocalCoeff a q α β γ δ j ≠ 0) (h : IsHeunEigenvalue01 a q α β γ δ) :
+    Tendsto (fun n => heunLocalCoeff a q α β γ δ (n + 1) / heunLocalCoeff a q α β γ δ n)
+      atTop (𝓝 a⁻¹) := by
+  obtain ⟨ρ, hρ, -, hlim⟩ :=
+    exists_heunLocalCoeff_ratio_limit (q := q) (α := α) (β := β) (c := γ) (d := δ) ha
+      (fun N => ⟨N, le_rfl, hc N⟩)
+  rcases hρ with rfl | rfl
+  · exfalso
+    let p := FormalMultilinearSeries.ofScalars ℂ (heunLocalCoeff a q α β γ δ)
+    have hp : p.radius = 1 := by
+      simpa [p] using FormalMultilinearSeries.ofScalars_radius_eq_inv_of_tendsto ℂ
+        (heunLocalCoeff a q α β γ δ) (r := 1) one_ne_zero
+        (by simpa only [norm_div, norm_one, NNReal.coe_one] using hlim.norm)
+    obtain ⟨r, hr, hra⟩ := exists_between ha
+    let R : NNReal := ⟨r, (zero_lt_one.trans hr).le⟩
+    have hR : 0 < R := zero_lt_one.trans hr
+    obtain ⟨f, hf, heq, -⟩ := h.analyticOn_ball'
+    have hdf : DifferentiableOn ℂ f (Metric.closedBall 0 (R : ℝ)) :=
+      hf.differentiableOn.mono (Metric.closedBall_subset_ball hra)
+    have hseries := hdf.hasFPowerSeriesOnBall hR
+    have hlocal := hasFPowerSeriesOnBall_heunLocal (q := q) (α := α) (β := β) (γ := γ) (δ := δ)
+      (norm_pos_iff.mp (zero_lt_one.trans ha))
+    have hsame : cauchyPowerSeries f 0 R = p :=
+      hseries.hasFPowerSeriesAt.eq_formalMultilinearSeries_of_eventually
+        hlocal.hasFPowerSeriesAt heq
+    have hrad := hseries.r_le
+    rw [hsame, hp] at hrad
+    exact (not_le_of_gt (show (1 : ENNReal) < R from by exact_mod_cast hr)) hrad
+  · exact hlim
+
+/-- The recurrence rearranged for one backward step of the continued fraction. -/
+private theorem heunContinuedFraction_denominator {x : ℕ → ℂ} (n : ℕ)
+    (hx : x (n + 1) ≠ 0)
+    (hrow : heunRecurrenceR a γ (n + 1) * x (n + 2) =
+      (heunRecurrenceQ a α β γ δ (n + 1) + q) * x (n + 1) -
+        heunRecurrenceP α β (n + 1) * x n) :
+    heunRecurrenceQ a α β γ δ (n + 1) + q - heunRecurrenceR a γ (n + 1) * x (n + 2) / x (n + 1) =
+      heunRecurrenceP α β (n + 1) * x n / x (n + 1) := by
+  field_simp [hx]
+  linear_combination -hrow
+
+/-- A solution vanishing just beyond the truncation represents the truncated fraction.
+Nonvanishing before that last index ensures every division in the truncation is valid. -/
+private theorem heunContinuedFractionTail_eq_ratio {x : ℕ → ℂ}
+    (hP : ∀ n, heunRecurrenceP α β (n + 1) ≠ 0)
+    (hrow : ∀ n, heunRecurrenceR a γ (n + 1) * x (n + 2) =
+      (heunRecurrenceQ a α β γ δ (n + 1) + q) * x (n + 1) -
+        heunRecurrenceP α β (n + 1) * x n) (m k : ℕ)
+    (hzero : x (k + m + 1) = 0) (hne : ∀ j, k ≤ j → j ≤ k + m → x j ≠ 0) :
+    heunContinuedFractionTail a q α β γ δ m k = heunRecurrenceR a γ k * x (k + 1) / x k := by
+  induction m generalizing k with
+  | zero =>
+    simp [heunContinuedFractionTail, hzero]
+  | succ m ih =>
+    have hk : x k ≠ 0 := hne k le_rfl (by omega)
+    have hk₁ : x (k + 1) ≠ 0 := hne (k + 1) (by omega) (by omega)
+    have hzero' : x (k + 1 + m + 1) = 0 := by
+      rw [show k + 1 + m + 1 = k + (m + 1) + 1 by omega]
+      exact hzero
+    rw [heunContinuedFractionTail, ih (k + 1) hzero'
+        (fun j hj hj' => hne j (by omega) (by omega)),
+      heunContinuedFraction_denominator k hk₁ (hrow k)]
+    field_simp [hk, hk₁, hP k]
+
 /-- DLMF 31.4.2: an eigenvalue `q_m` satisfies the continued-fraction equation
 `q = aγP₁/(Q₁ + q - R₁P₂/(Q₂ + q - R₂P₃/(Q₃ + q - ⋯)))`: the approximants converge to `q`.
 Hypotheses: `|a| > 1`, `α, β, γ ∉ {0, -1, -2, …}` (all partial numerators `R_{j-1}P_j` nonzero)
@@ -118,7 +191,119 @@ theorem tendsto_heunContinuedFractionApprox (ha : 1 < ‖a‖) (hα : ∀ n : �
     (hβ : ∀ n : ℕ, β ≠ -(n : ℂ)) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))
     (hc : ∀ j, heunLocalCoeff a q α β γ δ j ≠ 0) (h : IsHeunEigenvalue01 a q α β γ δ) :
     Tendsto (heunContinuedFractionApprox a q α β γ δ) atTop (𝓝 q) := by
-  sorry
+  have ha₀ : a ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans ha)
+  let c := heunLocalCoeff a q α β γ δ
+  let P := heunRecurrenceP α β
+  let S := fun n => heunRecurrenceQ a α β γ δ n + q
+  let R := heunRecurrenceR a γ
+  let T := heunContinuedFractionTail a q α β γ δ
+  let A := fun n => S n / R n
+  let B := fun n => -P n / R n
+  have hR : ∀ n, R n ≠ 0 := heunRecurrenceR_ne_zero ha₀ hγ
+  have hP : ∀ n, P (n + 1) ≠ 0 := by
+    intro n
+    have hα' : (n : ℂ) + α ≠ 0 := fun hz => hα n (eq_neg_of_add_eq_zero_right hz)
+    have hβ' : (n : ℂ) + β ≠ 0 := fun hz => hβ n (eq_neg_of_add_eq_zero_right hz)
+    simpa only [P, heunRecurrenceP, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
+      using mul_ne_zero hα' hβ'
+  have hA : Tendsto A atTop (𝓝 (1 + a⁻¹)) := tendsto_heunRecurrenceQ_add_div_R ha₀ q α β γ δ
+  have hB : Tendsto B atTop (𝓝 (-a⁻¹)) := tendsto_neg_heunRecurrenceP_div_R ha₀ α β γ
+  have hmod : ‖a⁻¹‖ < 1 := norm_inv a ▸ inv_lt_one_of_one_lt₀ ha
+  obtain ⟨_, d, -, hd, -, hdne, -, hdrat, -⟩ :=
+    Complex.SecondOrderRecurrence.exists_fundamental_pair hA hB
+      (fun n => div_ne_zero (neg_ne_zero.mpr (hP n)) (hR _))
+      (by rw [add_comm]) (by simp) (by simpa using hmod : ‖a⁻¹‖ < ‖(1 : ℂ)‖)
+  let Row := fun (x : ℕ → ℂ) n =>
+    R (n + 1) * x (n + 2) = S (n + 1) * x (n + 1) - P (n + 1) * x n
+  have hcrow : ∀ n, Row c n := by
+    intro n
+    have hr := heunLocalCoeff_rec (q := q) (α := α) (β := β) (δ := δ)
+      (j := n + 1) (by omega) (hR (n + 1))
+    simp only [Nat.add_sub_cancel] at hr
+    dsimp only [Row, c, P, S, R]
+    linear_combination hr
+  have hdrow : ∀ n, Row d n := by
+    intro n
+    dsimp only [Row]
+    rw [hd n]
+    dsimp only [A, B]
+    field_simp [hR]
+    ring
+  -- A ratio of the minimal solution to a dominant one decreases strictly on a tail.
+  let u := fun n => c n / d n
+  have hcrat := heunLocalCoeff_ratio_of_eigenvalue ha hc h
+  have hurat : Tendsto (fun n => u (n + 1) / u n) atTop (𝓝 a⁻¹) := by
+    simpa only [u, c, Pi.div_def, div_div_div_comm, div_one] using hcrat.div hdrat one_ne_zero
+  have hune : ∀ᶠ n in atTop, u n ≠ 0 := hdne.mono fun n hn => div_ne_zero (hc n) hn.2
+  have hunorm : Tendsto (fun n => ‖u (n + 1)‖ / ‖u n‖) atTop (𝓝 ‖a⁻¹‖) := by
+    simpa only [norm_div] using hurat.norm
+  have hu : Tendsto u atTop (𝓝 0) :=
+    (summable_of_ratio_test_tendsto_lt_one hmod hune hunorm).tendsto_atTop_zero
+  have htail : ∀ᶠ n in atTop, d n ≠ 0 ∧ ‖u (n + 1)‖ < ‖u n‖ := by
+    filter_upwards [hdne, hunorm.eventually_lt_const hmod] with n hn hr
+    refine ⟨hn.2, ?_⟩
+    have hpos : 0 < ‖u n‖ := norm_pos_iff.mpr (div_ne_zero (hc n) hn.2)
+    simpa using (div_lt_iff₀ hpos).1 hr
+  obtain ⟨N, hN⟩ := eventually_atTop.1 htail
+  have hstrict : StrictAntiOn (fun n => ‖u n‖) (Ici N) :=
+    strictAntiOn_of_succ_lt ordConnected_Ici (fun n _ hn _ => (hN n hn).2)
+  have hlarge (k : ℕ) (hk : N ≤ k) :
+      Tendsto (fun m => T m k) atTop (𝓝 (R k * c (k + 1) / c k)) := by
+    -- Cancel at the far endpoint. Strict decrease forbids zeros at earlier indices.
+    let x := fun m j => c j - u (k + m + 1) * d j
+    have hxrow (m j : ℕ) : Row (x m) j := by
+      dsimp only [Row, x]
+      linear_combination hcrow j - u (k + m + 1) * hdrow j
+    have hx₂ (m : ℕ) : x m (k + m + 1) = 0 := by
+      dsimp only [x, u]
+      rw [div_mul_cancel₀ _ (hN _ (by omega)).1, sub_self]
+    have hx₁ (m j : ℕ) (hjk : k ≤ j) (hjm : j ≤ k + m) : x m j ≠ 0 := by
+      have hdj := (hN j (hk.trans hjk)).1
+      intro hz
+      have huj : u j = u (k + m + 1) := (div_eq_iff hdj).2 (sub_eq_zero.mp hz)
+      have hr := hstrict (show j ∈ Ici N from hk.trans hjk)
+        (show k + m + 1 ∈ Ici N by change N ≤ k + m + 1; omega) (show j < k + m + 1 by omega)
+      exact (ne_of_lt hr) (congrArg norm huj).symm
+    have heq (m : ℕ) : T m k = R k * x m (k + 1) / x m k :=
+      heunContinuedFractionTail_eq_ratio hP (hxrow m) m k (hx₂ m) (hx₁ m)
+    have hu' : Tendsto (fun m => u (k + m + 1)) atTop (𝓝 0) := by
+      simpa only [Function.comp_def, Nat.add_comm k, Nat.add_assoc] using
+        hu.comp (tendsto_add_atTop_nat (k + 1))
+    have hlim (j : ℕ) : Tendsto (fun m => x m j) atTop (𝓝 (c j)) := by
+      simpa only [x, zero_mul, sub_zero] using
+        (tendsto_const_nhds (x := c j)).sub (hu'.mul_const (d j))
+    simp_rw [heq]
+    exact ((hlim (k + 1)).const_mul (R k)).div (hlim k) (hc k)
+  -- Extend from the tail to every fixed index using the backward step.
+  have hall (k : ℕ) : Tendsto (fun m => T m k) atTop (𝓝 (R k * c (k + 1) / c k)) := by
+    refine Nat.strong_decreasing_induction (P := fun n =>
+      Tendsto (fun m => T m n) atTop (𝓝 (R n * c (n + 1) / c n)))
+      ⟨N, fun m hm => hlarge m hm.le⟩ (fun n ih => ?_) k
+    have hr := ih (n + 1) (Nat.lt_succ_self _)
+    have hden : S (n + 1) - R (n + 1) * c (n + 2) / c (n + 1) =
+        P (n + 1) * c n / c (n + 1) :=
+      heunContinuedFraction_denominator (a := a) (q := q) (α := α) (β := β)
+        (γ := γ) (δ := δ) n (hc (n + 1)) (hcrow n)
+    have hdnz : P (n + 1) * c n / c (n + 1) ≠ 0 :=
+      div_ne_zero (mul_ne_zero (hP n) (hc n)) (hc _)
+    have ht := (tendsto_const_nhds (x := S (n + 1))).sub hr
+    rw [hden] at ht
+    have ht' := (tendsto_const_nhds (x := R n * P (n + 1))).div ht hdnz
+    have hlimit : R n * P (n + 1) / (P (n + 1) * c n / c (n + 1)) =
+        R n * c (n + 1) / c n := by
+      field_simp [hP n, hc n, hc (n + 1)]
+    rw [hlimit] at ht'
+    apply (tendsto_add_atTop_iff_nat 1).1
+    exact ht'
+  have hfinal := (hall 0).comp (tendsto_add_atTop_nat 1)
+  have hR₀ : R 0 = a * γ := by simp [R, heunRecurrenceR]
+  have hfirst : R 0 * c (0 + 1) / c 0 = q := by
+    rw [hR₀]
+    simp only [c, zero_add, heunLocalCoeff_zero, heunLocalCoeff_one, div_one]
+    exact mul_div_cancel₀ _ (hR₀ ▸ hR 0)
+  rw [hfirst] at hfinal
+  change Tendsto (fun m => R 0 * P 1 / (S 1 - T m 1)) atTop (𝓝 q) at hfinal
+  rwa [hR₀] at hfinal
 
 /-! ### Heun polynomials (§31.5) -/
 
@@ -416,24 +601,13 @@ theorem heunLocal_eq_heunPoly (ha : a ≠ 0) {n : ℕ} (hγ : ∀ k : ℕ, k < n
     rw [hc j (by simpa using hj), zero_mul]]
   simp [heunPoly, eval_finsetSum]
 
-/-- DLMF §31.5: the Heun polynomial has degree exactly `n` (for `β ∉ {0, -1, …, 1 - n}`) and is a
-solution of Heun's equation analytic at all three finite singularities `0, 1, a`. -/
-@[dlmf 31.5, dlmf 31.5.E2]
-theorem heunPoly_isHeunSolutionOn (ha : a ≠ 0) {n : ℕ} (hγ : ∀ k : ℕ, k < n → γ ≠ -(k : ℂ))
-    (hβ : ∀ k : ℕ, k < n → β ≠ -(k : ℂ))
+private theorem heunPoly_solution (ha : a ≠ 0) {n : ℕ}
+    (hγ : ∀ k : ℕ, k < n → γ ≠ -(k : ℂ))
     (hq : (heunPolyMatrix a β γ δ n).charpoly.IsRoot q) :
-    (heunPoly a q β γ δ n).natDegree = n ∧
-      IsHeunSolutionOn a q (-(n : ℂ)) β γ δ (heunEpsilon (-(n : ℂ)) β γ δ)
-        (fun z => (heunPoly a q β γ δ n).eval z) {z | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ a} := by
-  set P := heunPoly a q β γ δ n with hPdef
-  set c := heunLocalCoeff a q (-(n : ℂ)) β γ δ with hc
-  have hcoeff : P.coeff n = c n := by
-    simp [P, heunPoly, c]
-  refine ⟨natDegree_eq_of_le_of_coeff_ne_zero ?_
-      (hcoeff ▸ heunLocalCoeff_top_ne_zero ha hγ hβ hq), ?_⟩
-  · refine natDegree_sum_le_of_forall_le _ _ fun j hj => ?_
-    exact (natDegree_C_mul_X_pow_le _ _).trans (by simpa [Nat.lt_succ_iff] using hj)
-  set f : ℂ → ℂ := fun z => P.eval z with hfdef
+    IsHeunSolutionOn a q (-(n : ℂ)) β γ δ (heunEpsilon (-(n : ℂ)) β γ δ)
+      (fun z => (heunPoly a q β γ δ n).eval z) {z | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ a} := by
+  let P := heunPoly a q β γ δ n
+  set f : ℂ → ℂ := fun z => P.eval z
   have hf : heunLocal a q (-(n : ℂ)) β γ δ = f :=
     funext fun z => (heunLocal_eq_heunPoly ha hγ hq z).2
   have hps := hasFPowerSeriesOnBall_heunLocal (q := q) (α := -(n : ℂ)) (β := β) (γ := γ) (δ := δ) ha
@@ -443,7 +617,7 @@ theorem heunPoly_isHeunSolutionOn (ha : a ≠ 0) {n : ℕ} (hγ : ∀ k : ℕ, k
     rw [hd1]; exact funext fun z => Polynomial.deriv _
   set g : ℂ → ℂ := fun z => z *
       (heunOperator a (-(n : ℂ)) β γ δ (heunEpsilon (-(n : ℂ)) β γ δ) f z -
-    q * f z) with hgdef
+    q * f z)
   have hgball : ∀ z ∈ Metric.ball (0 : ℂ) (heunLocalRadius a), g z = 0 := by
     intro z hz
     have hz' : z ∈ Metric.eball (0 : ℂ) (ENNReal.ofReal (heunLocalRadius a)) := by
@@ -477,6 +651,24 @@ theorem heunPoly_isHeunSolutionOn (ha : a ≠ 0) {n : ℕ} (hγ : ∀ k : ℕ, k
     simp only [g, Pi.zero_apply] at h
     exact sub_eq_zero.1 ((mul_eq_zero.1 h).resolve_left hz.1)
 
+/-- DLMF §31.5: the Heun polynomial has degree exactly `n` (for `β ∉ {0, -1, …, 1 - n}`) and is a
+solution of Heun's equation analytic at all three finite singularities `0, 1, a`. -/
+@[dlmf 31.5, dlmf 31.5.E2]
+theorem heunPoly_isHeunSolutionOn (ha : a ≠ 0) {n : ℕ} (hγ : ∀ k : ℕ, k < n → γ ≠ -(k : ℂ))
+    (hβ : ∀ k : ℕ, k < n → β ≠ -(k : ℂ))
+    (hq : (heunPolyMatrix a β γ δ n).charpoly.IsRoot q) :
+    (heunPoly a q β γ δ n).natDegree = n ∧
+      IsHeunSolutionOn a q (-(n : ℂ)) β γ δ (heunEpsilon (-(n : ℂ)) β γ δ)
+        (fun z => (heunPoly a q β γ δ n).eval z) {z | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ a} := by
+  let P := heunPoly a q β γ δ n
+  let c := heunLocalCoeff a q (-(n : ℂ)) β γ δ
+  have hcoeff : P.coeff n = c n := by
+    simp [P, heunPoly, c]
+  refine ⟨natDegree_eq_of_le_of_coeff_ne_zero ?_
+      (hcoeff ▸ heunLocalCoeff_top_ne_zero ha hγ hβ hq), heunPoly_solution ha hγ hq⟩
+  · refine natDegree_sum_le_of_forall_le _ _ fun j hj => ?_
+    exact (natDegree_C_mul_X_pow_le _ _).trans (by simpa [Nat.lt_succ_iff] using hj)
+
 /-- DLMF §31.5: there are `n + 1` eigenvalues `q_{n,m}`, `m = 0, …, n`, counted with
 multiplicity (the characteristic polynomial of the matrix 31.5.1 has degree `n + 1`). -/
 @[dlmf 31.5]
@@ -499,11 +691,11 @@ theorem heun_orthogonality_ne (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(n 
     continuedPathIntegral (pochhammerLoop 0 1 ζ)
       (fun t => localBranchCpow ζ (γ - 1) t * localBranchCpow (1 - ζ) (δ - 1) (1 - t) *
         localBranchCpow (ζ - a) (heunEpsilon α β γ δ - 1) (t - a) *
-        heunLocal a q₁ α β γ δ t * heunLocal a q₂ α β γ δ t) = 0 := by
-  sorry
+        heunLocal a q₁ α β γ δ t * heunLocal a q₂ α β γ δ t) = 0 :=
+  heun_orthogonality_ne_of_primitive ha hγ hδ hζ ha1 h₁ h₂ hne
 
-/-- DLMF 31.9.2–31.9.4 (diagonal): for an eigenvalue `q_m` the Pochhammer integral of
-`t^{γ-1}(1-t)^{δ-1}(t-a)^{ε-1} w_m(t)²` equals
+/-- DLMF 31.9.2–31.9.4 (diagonal): for an eigenvalue `q_m` and a base point with
+`f₁(q_m, ζ) ≠ 0`, the Pochhammer integral of `t^{γ-1}(1-t)^{δ-1}(t-a)^{ε-1} w_m(t)²` equals
 `θ_m = (1 - e^{2πiγ})(1 - e^{2πiδ}) ζ^γ (1-ζ)^δ (ζ-a)^ε (f₀/f₁)(q_m, ζ)
 ∂_q 𝒲{f₀(q, ζ), f₁(q, ζ)}|_{q = q_m}`, with `f₀(q, z) = Hl(a, q; α, β, γ, δ; z)`,
 `f₁(q, z) = Hl(1 - a, αβ - q; α, β, δ, γ; 1 - z)` and the Wronskian
@@ -511,7 +703,8 @@ theorem heun_orthogonality_ne (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(n 
 @[dlmf 31.9.E2, dlmf 31.9.E3, dlmf 31.9.E4]
 theorem heun_orthogonality_self (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))
     (hδ : ∀ n : ℕ, δ ≠ -(n : ℂ)) {ζ : ℝ} (hζ : ζ ∈ Ioo (0 : ℝ) 1) (ha1 : 1 - ζ < ‖a - 1‖)
-    {qm : ℂ} (hm : IsHeunEigenvalue01 a qm α β γ δ) :
+    {qm : ℂ} (hm : IsHeunEigenvalue01 a qm α β γ δ)
+    (hvalue : heunLocal (1 - a) (α * β - qm) α β δ γ (1 - ζ) ≠ 0) :
     continuedPathIntegral (pochhammerLoop 0 1 ζ)
       (fun t => localBranchCpow ζ (γ - 1) t * localBranchCpow (1 - ζ) (δ - 1) (1 - t) *
         localBranchCpow (ζ - a) (heunEpsilon α β γ δ - 1) (t - a) *
@@ -558,6 +751,45 @@ theorem heunPoly_double_orthogonality (ha0 : a ≠ 0) (ha1 : a ≠ 1) {n₁ n₂
         continuedPathIntegral (pochhammerLoop p₃ p₄ ζ₂) (u ζ₂) -
       continuedPathIntegral (pochhammerLoop p₁ p₂ ζ₁) (u ζ₁) *
         continuedPathIntegral (pochhammerLoop p₃ p₄ ζ₂) (fun t => t * u ζ₂ t) = 0 := by
-  sorry
+  clear ha1 hδ hp hpairs
+  let B (n : ℕ) := γ + δ + ε - 1 + (n : ℂ)
+  let P₁ := heunPoly a q₁ (B n₁) γ δ n₁
+  let P₂ := heunPoly a q₂ (B n₂) γ δ n₂
+  have he (n : ℕ) : heunEpsilon (-(n : ℂ)) (B n) γ δ = ε := by
+    unfold heunEpsilon
+    dsimp only [B]
+    ring
+  have h₁ : IsHeunSolutionOn a q₁ (-(n₁ : ℂ)) (B n₁) γ δ ε P₁.eval
+      {z | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ a} := by
+    rw [← he n₁]
+    exact heunPoly_solution ha0 (fun k _ => hγ k) hq₁
+  have h₂ : IsHeunSolutionOn a q₂ (-(n₂ : ℂ)) (B n₂) γ δ ε P₂.eval
+      {z | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ a} := by
+    rw [← he n₂]
+    exact heunPoly_solution ha0 (fun k _ => hγ k) hq₂
+  have hdeg (q : ℂ) (n : ℕ) : (heunPoly a q (B n) γ δ n).natDegree ≤ n := by
+    unfold heunPoly
+    refine natDegree_sum_le_of_forall_le _ _ fun j hj => ?_
+    exact (natDegree_C_mul_X_pow_le _ _).trans (by simpa [Nat.lt_succ_iff] using hj)
+  have hn (q : ℂ) (n : ℕ)
+      (hq : (heunPolyMatrix a (B n) γ δ n).charpoly.IsRoot q) :
+      (heunPoly a q (B n) γ δ n).eval 0 = 1 := by
+    rw [← (heunLocal_eq_heunPoly ha0 (fun k _ => hγ k) hq 0).2, heunLocal_zero]
+  have hres (hqq : q₁ = q₂) (hαβ : (-(n₁ : ℂ)) * B n₁ = (-(n₂ : ℂ)) * B n₂) :
+      ∃ m : ℕ, γ + δ + ε = -(m : ℂ) ∧ (P₁ * P₂).natDegree ≤ m := by
+    subst q₂
+    exact heun_product_resonance_of_same_equation ha0 hγ (hne.resolve_right (fun h => h rfl))
+      hαβ (hn q₁ n₁ hq₁) (hn q₁ n₂ hq₂) (hdeg q₁ n₁) (hdeg q₁ n₂) h₁ h₂
+  have H := polynomialPeriod_determinant_zero ha0 hγ
+    (heunContourGeometry_of_segment hp₁₂ hζ₁ hout₁)
+    (heunContourGeometry_of_segment hp₃₄ hζ₂ hout₂) P₁ P₂ h₁ h₂ hres
+  dsimp only at H
+  have hP (ζ : ℂ) : polynomialPeriodIntegrand a γ δ ε ζ (P₁ * P₂) =
+      fun z => localBranchCpow ζ (γ - 1) z * localBranchCpow (ζ - 1) (δ - 1) (z - 1) *
+        localBranchCpow (ζ - a) (ε - 1) (z - a) * P₁.eval z * P₂.eval z := by
+    funext z
+    simp only [polynomialPeriodIntegrand, eval_mul, mul_assoc]
+  rw [hP ζ₁, hP ζ₂] at H
+  exact H
 
 end DLMF.Heun

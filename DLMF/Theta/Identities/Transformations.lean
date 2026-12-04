@@ -7,6 +7,7 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.DedekindEta
 public import DLMF.Theta.Basic.Definitions
+public import DLMF.Theta.Identities.WatsonExpansion
 import DLMF.Theta.Identities.AdditionAndLanden
 import DLMFMathlib.Analysis.Calculus.Deriv.Parity
 import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
@@ -588,20 +589,6 @@ theorem jacobiTheta_reduction_iq_eta (z τ : ℂ) (hτ : 0 < τ.im) :
   obtain ⟨h1, h2⟩ := jacobiTheta_iq_quotients_eq z τ hτ
   exact ⟨fun h => (h1 h).trans (jacobiThetaTwoNullTau_add_half_div_eq_eta_quotient hτ), fun h =>
       (h2 h).trans (jacobiThetaTwoNullTau_add_half_div_eq_eta_quotient hτ)⟩
-
-/-! ### §20.8 Watson's expansions -/
-
-/-- DLMF 20.8.1:
-`θ₂(0)θ₃(z)θ₄(z)/θ₂(z) = 2 ∑_{n∈ℤ} (-1)ⁿ q^{n²} e^{2inz}/(q^{-n} e^{-iz} + qⁿ e^{iz})`,
-where `θ₂(z|τ) ≠ 0`. Corrected from the printed DLMF formula: the hypothesis `θ₂(z|τ) ≠ 0` is
-added, since with Lean's `x / 0 = 0` the left side is false at the zeros of `θ₂`. -/
-@[dlmf 20.8.E1]
-theorem jacobiTheta_watson_expansion {z τ : ℂ} (hτ : 0 < τ.im) (hz : jacobiThetaTwoTau z τ ≠ 0) :
-    HasSum (fun n : ℤ => 2 * ((-1 : ℂ) ^ n * cexp (π * I * τ) ^ (n ^ 2) * cexp (2 * I * n * z) /
-        (cexp (π * I * τ) ^ (-n) * cexp (-(I * z)) + cexp (π * I * τ) ^ n * cexp (I * z))))
-      (jacobiThetaTwoNullTau τ * jacobiThetaThreeTau z τ * jacobiThetaFourTau z τ /
-        jacobiThetaTwoTau z τ) := by
-  sorry
 
 end DLMF.Theta
 

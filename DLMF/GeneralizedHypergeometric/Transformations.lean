@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
+public import DLMF.GeneralizedHypergeometric.NorlundExpansion
 import DLMF.GeneralizedHypergeometric.AnalyticProperties
 import DLMF.GeneralizedHypergeometric.Convergence
 import DLMF.GeneralizedHypergeometric.GHATools
@@ -751,17 +752,6 @@ theorem generalizedHypergeometric_fields_wimp_hasSum (a b c d : Multiset ℂ) (�
         (generalizedHypergeometric (a + c) (b + d) (z * ζ)) :=
   generalizedHypergeometric_fields_wimp_hasSum' a b c d α β γ z ζ hαβ (by simpa using (hγ 0).2)
       hleft hinner habs
-
-/-- Norlund expansion with the full printed convergence half-plane and zeta disk. -/
-@[dlmf 16.10.E2]
-theorem generalizedHypergeometric_norlund_expansion (a : ℂ) (A B : Multiset ℂ)
-    (hcard : A.card = B.card)
-    (hb : LowerParametersRegular B)
-    {z ζ : ℂ} (hζ : ‖ζ - 1‖ < 1) (hz : z.re < 1 / 2) :
-    HasSum (fun k : ℕ => (1 - z) ^ (-a) * pochhammer a k / k.factorial *
-      generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ A) B ζ * (z / (z - 1)) ^ k)
-      (generalizedHypergeometric (a ::ₘ A) B (z * ζ)) := by
-  sorry
 
 /-- Duplication for Pochhammer symbols: `(x)₂ₙ = 4ⁿ (x/2)ₙ ((x+1)/2)ₙ`. -/
 private lemma pochhammer_two_mul_eq_four_pow_mul (x : ℂ) (n : ℕ) :

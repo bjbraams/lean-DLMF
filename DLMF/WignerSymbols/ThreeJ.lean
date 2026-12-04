@@ -13,6 +13,7 @@ import DLMF.GeneralizedHypergeometric.TerminatingUnitArgument
 import DLMF.GeneralizedHypergeometric.ClearedTerminating
 import DLMF.WignerSymbols.RacahPochhammer
 import DLMF.WignerSymbols.ThreeJSymmetric
+import DLMF.WignerSymbols.ThreeJHahn
 
 /-!
 # The `3j` symbol
@@ -766,6 +767,119 @@ The summations run over the admissible values (34.2.1–34.2.3): `mᵣ ∈ proje
 `j₃` over the half-integers `0, 1/2, …, j₁ + j₂` (`halfIntegersUpTo`); the summands vanish
 outside the admissible range. -/
 
+/-- Swapping spins multiplies the degree pairing by the two Wigner phases. -/
+private theorem threeJProjectionPairing_swap (j₁ j₂ j₃ j₃' m : ℚ) :
+    threeJProjectionPairing j₁ j₂ j₃ j₃' m =
+      signPow (j₁ + j₂ + j₃) * signPow (j₁ + j₂ + j₃') *
+        threeJProjectionPairing j₂ j₁ j₃ j₃' m := by
+  unfold threeJProjectionPairing
+  rw [Finset.sum_comm]
+  simp only [Finset.mul_sum]
+  refine sum_congr rfl fun m₂ _ => sum_congr rfl fun m₁ _ => ?_
+  rw [wigner3j_swap j₁ j₂ j₃ m₁ m₂ m, wigner3j_swap j₁ j₂ j₃' m₁ m₂ m]
+  ring
+
+/-- Reversing the projections multiplies the pairing by the two Wigner phases. -/
+private theorem threeJProjectionPairing_neg {j₁ j₂ : ℚ}
+    (hj₁ : IsAngularMomentum j₁) (hj₂ : IsAngularMomentum j₂) (j₃ j₃' m : ℚ) :
+    threeJProjectionPairing j₁ j₂ j₃ j₃' m =
+      signPow (j₁ + j₂ + j₃) * signPow (j₁ + j₂ + j₃') *
+        threeJProjectionPairing j₁ j₂ j₃ j₃' (-m) := by
+  unfold threeJProjectionPairing
+  let F (a b : ℚ) : ℝ := (2 * (j₃ : ℝ) + 1) * wigner3j j₁ j₂ j₃ a b (-m) *
+    wigner3j j₁ j₂ j₃' a b (-m)
+  let c := signPow (j₁ + j₂ + j₃) * signPow (j₁ + j₂ + j₃')
+  change _ = c * ∑ a ∈ projections j₁, ∑ b ∈ projections j₂, F a b
+  calc
+    _ = c * ∑ a ∈ projections j₁, ∑ b ∈ projections j₂, F (-a) (-b) := by
+      simp only [Finset.mul_sum]
+      refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
+      rw [wigner3j_neg j₁ j₂ j₃ a b m, wigner3j_neg j₁ j₂ j₃' a b m]
+      unfold F c
+      ring
+    _ = _ := by
+      congr 1
+      have h : ∀ a : ℚ, (∑ b ∈ projections j₂, F a (-b)) = ∑ b ∈ projections j₂, F a b :=
+        fun a => sum_projections_neg hj₂ (F a)
+      simp only [h]
+      exact sum_projections_neg hj₁ (fun a => ∑ b ∈ projections j₂, F a b)
+
+/-- The degree pairing for ordered spins and either sign of the projection. -/
+private theorem threeJProjectionPairing_of_ordered_spins {j₁ j₂ j₃ j₃' m : ℚ}
+    (h : IsTriad j₁ j₂ j₃) (hm : IsProjection j₃ m)
+    (h' : IsTriad j₁ j₂ j₃') (hm' : IsProjection j₃' m) (hj : j₂ ≤ j₁) :
+    threeJProjectionPairing j₁ j₂ j₃ j₃' m = if j₃ = j₃' then 1 else 0 := by
+  by_cases hm0 : m ≤ 0
+  · exact threeJProjectionPairing_ordered h hm h' hm' hj hm0
+  have hj₁ : IsAngularMomentum j₁ := (h.1.add h.2.1).of_eq (by ring)
+  have hj₂ : IsAngularMomentum j₂ := (h.1.add h.2.2).of_eq (by ring)
+  rw [threeJProjectionPairing_neg hj₁ hj₂, threeJProjectionPairing_ordered h
+    (isProjection_neg_swap hm) h' (isProjection_neg_swap hm') hj (by linarith),
+    signPow_mul_pairing_delta]
+
+/-- The degree pairing for arbitrary admissible spins and projections. -/
+private theorem threeJProjectionPairing_eq {j₁ j₂ j₃ j₃' m : ℚ}
+    (h : IsTriad j₁ j₂ j₃) (hm : IsProjection j₃ m)
+    (h' : IsTriad j₁ j₂ j₃') (hm' : IsProjection j₃' m) :
+    threeJProjectionPairing j₁ j₂ j₃ j₃' m = if j₃ = j₃' then 1 else 0 := by
+  rcases le_total j₂ j₁ with hj | hj
+  · exact threeJProjectionPairing_of_ordered_spins h hm h' hm' hj
+  · rw [threeJProjectionPairing_swap, threeJProjectionPairing_of_ordered_spins h.symm12 hm
+      h'.symm12 hm' hj, signPow_mul_pairing_delta]
+
+/-- The phases cancel in the projection pairing after swapping spins. -/
+private theorem threeJDegreePairing_swap (j₁ j₂ m₁ m₂ m₁' m₂' : ℚ) :
+    threeJDegreePairing j₁ j₂ m₁ m₂ m₁' m₂' = threeJDegreePairing j₂ j₁ m₂ m₁ m₂' m₁' := by
+  unfold threeJDegreePairing
+  rw [add_comm j₂ j₁]
+  refine sum_congr rfl fun j _ => sum_congr rfl fun m _ => ?_
+  rw [wigner3j_swap j₁ j₂ j m₁ m₂ m, wigner3j_swap j₁ j₂ j m₁' m₂' m]
+  have h := signPow_sq (j₁ + j₂ + j)
+  linear_combination ((2 * (j : ℝ) + 1) * wigner3j j₂ j₁ j m₂ m₁ m *
+    wigner3j j₂ j₁ j m₂' m₁' m) * h
+
+/-- The phases cancel in the projection pairing after negating projections. -/
+private theorem threeJDegreePairing_neg (j₁ j₂ m₁ m₂ m₁' m₂' : ℚ) :
+    threeJDegreePairing j₁ j₂ m₁ m₂ m₁' m₂' =
+      threeJDegreePairing j₁ j₂ (-m₁) (-m₂) (-m₁') (-m₂') := by
+  unfold threeJDegreePairing
+  refine sum_congr rfl fun j hj => ?_
+  have hJ := angularMomentum_of_mem_halfIntegers hj
+  rw [← sum_projections_neg hJ (fun m => (2 * (j : ℝ) + 1) *
+    wigner3j j₁ j₂ j (-m₁) (-m₂) m * wigner3j j₁ j₂ j (-m₁') (-m₂') m)]
+  refine sum_congr rfl fun m _ => ?_
+  rw [wigner3j_neg j₁ j₂ j m₁ m₂ m, wigner3j_neg j₁ j₂ j m₁' m₂' m]
+  have h := signPow_sq (j₁ + j₂ + j)
+  linear_combination ((2 * (j : ℝ) + 1) * wigner3j j₁ j₂ j (-m₁) (-m₂) (-m) *
+    wigner3j j₁ j₂ j (-m₁') (-m₂') (-m)) * h
+
+/-- The projection pairing for ordered spins and either total-projection sign. -/
+private theorem threeJDegreePairing_of_ordered_spins {j₁ j₂ m₁ m₂ m₁' m₂' : ℚ}
+    (h₁ : IsProjection j₁ m₁) (h₂ : IsProjection j₂ m₂)
+    (h₁' : IsProjection j₁ m₁') (h₂' : IsProjection j₂ m₂')
+    (h12 : m₁ + m₂ = m₁' + m₂') (hj : j₂ ≤ j₁) :
+    threeJDegreePairing j₁ j₂ m₁ m₂ m₁' m₂' =
+      if m₁ = m₁' ∧ m₂ = m₂' then 1 else 0 := by
+  by_cases hm : 0 ≤ m₁ + m₂
+  · exact threeJDegreePairing_ordered h₁ h₂ h₁' h₂' h12 hj hm
+  rw [threeJDegreePairing_neg, threeJDegreePairing_ordered (isProjection_neg_swap h₁)
+    (isProjection_neg_swap h₂) (isProjection_neg_swap h₁') (isProjection_neg_swap h₂')
+      (by linarith) hj (by linarith)]
+  simp
+
+/-- The projection pairing for arbitrary admissible spins and projection pairs. -/
+private theorem threeJDegreePairing_eq {j₁ j₂ m₁ m₂ m₁' m₂' : ℚ}
+    (h₁ : IsProjection j₁ m₁) (h₂ : IsProjection j₂ m₂)
+    (h₁' : IsProjection j₁ m₁') (h₂' : IsProjection j₂ m₂')
+    (h12 : m₁ + m₂ = m₁' + m₂') :
+    threeJDegreePairing j₁ j₂ m₁ m₂ m₁' m₂' =
+      if m₁ = m₁' ∧ m₂ = m₂' then 1 else 0 := by
+  rcases le_total j₂ j₁ with hj | hj
+  · exact threeJDegreePairing_of_ordered_spins h₁ h₂ h₁' h₂' h12 hj
+  · rw [threeJDegreePairing_swap, threeJDegreePairing_of_ordered_spins h₂ h₁ h₂' h₁'
+      (by linarith) hj]
+    simp only [and_comm]
+
 /-- DLMF 34.3.16. -/
 @[dlmf 34.3.E16]
 theorem wigner3j_orthogonality_m {j₁ j₂ j₃ m₃ : ℚ} (h : IsTriad j₁ j₂ j₃)
@@ -773,7 +887,23 @@ theorem wigner3j_orthogonality_m {j₁ j₂ j₃ m₃ : ℚ} (h : IsTriad j₁ j
     ∑ m₁ ∈ projections j₁, ∑ m₂ ∈ projections j₂,
         (2 * (j₃ : ℝ) + 1) * wigner3j j₁ j₂ j₃ m₁ m₂ m₃ * wigner3j j₁ j₂ j₃' m₁ m₂ m₃' =
       if j₃ = j₃' ∧ m₃ = m₃' then 1 else 0 := by
-  sorry
+  by_cases hmag : m₃ = m₃'
+  · subst m₃'
+    simp only [and_true]
+    by_cases h' : IsTriad j₁ j₂ j₃' ∧ IsProjection j₃' m₃
+    · exact threeJProjectionPairing_eq h hm h'.1 h'.2
+    · have hne : j₃ ≠ j₃' := fun he => h' (he ▸ ⟨h, hm⟩)
+      rw [ite_eq_right hne]
+      refine sum_eq_zero fun m₁ _ => sum_eq_zero fun m₂ _ => ?_
+      rw [wigner3j_of_not (fun hh => h' ⟨hh.1, hh.2.2.2.1⟩), mul_zero]
+  · have hne : ¬ (j₃ = j₃' ∧ m₃ = m₃') := fun h => hmag h.2
+    rw [ite_eq_right hne]
+    refine sum_eq_zero fun m₁ _ => sum_eq_zero fun m₂ _ => ?_
+    by_cases hh : m₁ + m₂ + m₃ = 0
+    · rw [wigner3j_eq_zero_of_add_add_ne_zero (show m₁ + m₂ + m₃' ≠ 0 by
+        intro he
+        exact hmag (by linarith)), mul_zero]
+    · rw [wigner3j_eq_zero_of_add_add_ne_zero hh, mul_zero, zero_mul]
 
 /-- DLMF 34.3.17. -/
 @[dlmf 34.3.E17]
@@ -782,14 +912,66 @@ theorem wigner3j_orthogonality_j {j₁ j₂ m₁ m₂ : ℚ} (h₁ : IsProjectio
     ∑ j₃ ∈ halfIntegersUpTo (j₁ + j₂), ∑ m₃ ∈ projections j₃,
         (2 * (j₃ : ℝ) + 1) * wigner3j j₁ j₂ j₃ m₁ m₂ m₃ * wigner3j j₁ j₂ j₃ m₁' m₂' m₃ =
       if m₁ = m₁' ∧ m₂ = m₂' then 1 else 0 := by
-  sorry
+  by_cases h' : IsProjection j₁ m₁' ∧ IsProjection j₂ m₂'
+  · by_cases h12 : m₁ + m₂ = m₁' + m₂'
+    · exact threeJDegreePairing_eq h₁ h₂ h'.1 h'.2 h12
+    · have hne : ¬ (m₁ = m₁' ∧ m₂ = m₂') := fun h => h12 (by rw [h.1, h.2])
+      rw [ite_eq_right hne]
+      refine sum_eq_zero fun j _ => sum_eq_zero fun m _ => ?_
+      by_cases h : m₁ + m₂ + m = 0
+      · rw [wigner3j_eq_zero_of_add_add_ne_zero (show m₁' + m₂' + m ≠ 0 by
+          intro H; exact h12 (by linarith)), mul_zero]
+      · rw [wigner3j_eq_zero_of_add_add_ne_zero h, mul_zero, zero_mul]
+  · have hne : ¬ (m₁ = m₁' ∧ m₂ = m₂') := by
+      rintro ⟨rfl, rfl⟩
+      exact h' ⟨h₁, h₂⟩
+    rw [ite_eq_right hne]
+    refine sum_eq_zero fun j _ => sum_eq_zero fun m _ => ?_
+    rw [wigner3j_of_not (show ¬ IsAdmissible3j j₁ j₂ j m₁' m₂' m by
+      intro H; exact h' ⟨H.2.1, H.2.2.1⟩), mul_zero]
 
 /-- DLMF 34.3.18. -/
 @[dlmf 34.3.E18]
 theorem wigner3j_sum_sq {j₁ j₂ j₃ : ℚ} (h : IsTriad j₁ j₂ j₃) :
     ∑ m₁ ∈ projections j₁, ∑ m₂ ∈ projections j₂, ∑ m₃ ∈ projections j₃,
         wigner3j j₁ j₂ j₃ m₁ m₂ m₃ * wigner3j j₁ j₂ j₃ m₁ m₂ m₃ = 1 := by
-  sorry
+  let d : ℝ := 2 * (j₃ : ℝ) + 1
+  let S (m : ℚ) : ℝ := ∑ m₁ ∈ projections j₁, ∑ m₂ ∈ projections j₂,
+    wigner3j j₁ j₂ j₃ m₁ m₂ m * wigner3j j₁ j₂ j₃ m₁ m₂ m
+  have hJ : IsAngularMomentum j₃ := (h.2.1.add h.2.2).of_eq (by ring)
+  obtain ⟨J, hJ'⟩ := hJ
+  have hJR : (2 : ℝ) * (j₃ : ℝ) = J := by exact_mod_cast hJ'
+  have hd : d ≠ 0 := by
+    dsimp only [d]
+    rw [hJR]
+    positivity
+  have hdiag (m : ℚ) (hm : m ∈ projections j₃) : S m = d⁻¹ := by
+    have H := wigner3j_orthogonality_m h
+      ((mem_projections_of_isAngularMomentum ⟨J, hJ'⟩).mp hm) j₃ m
+    simp only [and_self, ite_true, mul_assoc] at H
+    have hdS : d * S m = 1 := by
+      simpa only [d, S, Finset.mul_sum] using H
+    calc
+      S m = d⁻¹ * (d * S m) := by rw [← mul_assoc, inv_mul_cancel₀ hd, one_mul]
+      _ = _ := by rw [hdS, mul_one]
+  have hcard : (projections j₃).card = J + 1 := by
+    rw [projections_def, hJ', Int.floor_natCast, Int.toNat_natCast,
+      card_image_of_injective, card_range]
+    intro a b he
+    have he' : (a : ℚ) = b := by linarith
+    exact_mod_cast he'
+  calc
+    _ = ∑ m₁ ∈ projections j₁, ∑ m₃ ∈ projections j₃, ∑ m₂ ∈ projections j₂,
+        wigner3j j₁ j₂ j₃ m₁ m₂ m₃ * wigner3j j₁ j₂ j₃ m₁ m₂ m₃ := by
+      exact sum_congr rfl fun _ _ => sum_comm
+    _ = ∑ m₃ ∈ projections j₃, S m₃ := sum_comm
+    _ = ∑ _m₃ ∈ projections j₃, d⁻¹ := sum_congr rfl hdiag
+    _ = 1 := by
+      rw [sum_const, nsmul_eq_mul, hcard]
+      push_cast
+      change ((J : ℝ) + 1) * d⁻¹ = 1
+      rw [← hJR]
+      exact mul_inv_cancel₀ hd
 
 /-! ## §34.10 Zeros -/
 

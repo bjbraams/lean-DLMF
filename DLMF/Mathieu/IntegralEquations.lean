@@ -14,6 +14,7 @@ import DLMF.Mathieu.Basic.Eigenfunctions
 import DLMF.Mathieu.Basic.FundamentalSolutions
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import DLMF.Mathieu.IntegralEquationKernels
+import all DLMF.Mathieu.IntegralEquationBesselKernel
 
 /-!
 # Integral equations (DLMF §28.10)
@@ -44,7 +45,9 @@ principal one is used. All ten equations were checked numerically (`h = 1.3`, `z
 `K_zz - 2q cos 2z K = K_tt - 2q cos 2t K`, so two integrations by parts show that the integral
 `G(z)` solves Mathieu's equation with the eigenvalue of the integrand; parity and the value or
 derivative at `z = 0` or `π/2` identify `G` as a multiple of `ce_n` or `se_n`, and the
-constant is a quarter-period Fourier integral of §28.4.
+constant is a quarter-period Fourier integral of §28.4. The Bessel kernels in 28.10.9–28.10.10
+also satisfy this PDE. Integrating them up to a moving endpoint determines their constants
+from a Wronskian.
 -/
 
 public noncomputable section
@@ -582,8 +585,8 @@ theorem integral_besselJ_mathieuCe_even (n : ℕ) (q : ℝ) (ζ : ℂ) :
     ∫ τ in (0 : ℝ)..π / 2, Complex.besselJ 0
         (2 * ((q : ℂ) * ((Real.cos τ : ℂ) ^ 2 - Complex.sin ζ ^ 2)) ^ (1 / 2 : ℂ)) *
         mathieuCe (2 * n) τ q =
-      mathieuWII (mathieuA (2 * n) q) q (π / 2) * mathieuCe (2 * n) ζ q := by
-  sorry
+      mathieuWII (mathieuA (2 * n) q) q (π / 2) * mathieuCe (2 * n) ζ q :=
+  integral_besselJ_mathieuCe_even_of_kernel n q ζ
 
 /-- **DLMF 28.10.10**: `∫₀^π J₀(2√q (cos τ + cos ζ)) ce_n(τ, q) dτ
 = w_II(π; a_n(q), q) ce_n(ζ, q)` (real `q`, `√q` principal for `q < 0`). -/
@@ -591,7 +594,7 @@ theorem integral_besselJ_mathieuCe_even (n : ℕ) (q : ℝ) (ζ : ℂ) :
 theorem integral_besselJ_mathieuCe (n : ℕ) (q : ℝ) (ζ : ℂ) :
     ∫ τ in (0 : ℝ)..π, Complex.besselJ 0
         (2 * (q : ℂ) ^ (1 / 2 : ℂ) * (Real.cos τ + Complex.cos ζ)) * mathieuCe n τ q =
-      mathieuWII (mathieuA n q) q π * mathieuCe n ζ q := by
-  sorry
+      mathieuWII (mathieuA n q) q π * mathieuCe n ζ q :=
+  integral_besselJ_mathieuCe_of_kernel n q ζ
 
 end DLMF.Mathieu

@@ -11,6 +11,7 @@
 \newcounter{entry}
 \newcommand{\entryprefix}{}
 \renewcommand{\theentry}{\entryprefix\arabic{entry}}
+\def\theHentry{\entryprefix\arabic{entry}}
 \newcommand{\category}[1]{\renewcommand{\entryprefix}{#1.}\setcounter{entry}{0}}
 \newcommand{\entry}[1]{\par\addvspace{1.2ex}\needspace{4\baselineskip}\noindent\refstepcounter{entry}%
   \textbf{\theentry}\enspace\textbf{#1}\par\nopagebreak}
@@ -18,8 +19,8 @@
   leftmargin=1.5em, labelindent=0pt, itemsep=0.3ex, topsep=0.3ex, parsep=0.3ex]\setlength{\parindent}{0pt}\RaggedRight}{\end{description}}
 
 % entry counts
-\newcommand{\NumA}{156}
-\newcommand{\NumB}{31}
+\newcommand{\NumA}{163}
+\newcommand{\NumB}{37}
 
 \begin{document}
 
@@ -27,7 +28,7 @@
   NIST Digital Library of Mathematical Functions\\[0.4ex]
   \large found in the Lean~4 formalization \texttt{lean-DLMF}}
 \author{Bastiaan J. Braams}
-\date{2026-11-29}
+\date{2026-12-04}
 \maketitle
 
 \begin{abstract}
@@ -78,12 +79,10 @@ Lean declaration(s) that hold the corrected statement, with the file and the pro
 
 \subsection{How the entries were found and verified}
 
-Each entry was found while formalizing the DLMF statement and checked against the DLMF~1.2.8
-page text. From Chapter~19 on, and for Chapters~1--2, the subsection introductions state how
-the entries of that chapter were confirmed (analytically, by an exact symbolic computation, or
-numerically with fresh mpmath scripts by a verifier independent of the finder). For the older
-chapters the evidence is summarized from the project's review log and was not re-verified for
-this report. Where a Lean counterexample to the printed form exists, the entry names it.
+The entries draw on the project's acquisition notes, proof rounds, and reviews, with the
+displayed claims checked against the DLMF~1.2.8 page text. The subsection introductions describe
+the initial verification for Chapters~1--2 and Chapter~19 onward. Later entries give their
+evidence individually. Where a Lean counterexample to the printed form exists, the entry names it.
 
 \subsection{Counts}
 
@@ -1016,6 +1015,23 @@ Found by the acquisition agents on 2026-10-27 and confirmed by the coordinator f
 \item[Found] 2026-10-24.
 \end{fields}
 
+\entry{\deq{17.6.9} (Fine's first transformation)}
+\begin{fields}
+\item[Printed] the denominator of the $n$-th summand in the first series on the right is
+  $\qpoch{azq^2/b}{q}{n}$.
+\item[Correct] the denominator is $\qpoch{aq^2/b}{q}{n}$.
+\item[Evidence] at $(a,b,q,z)=(4,\tfrac34,\tfrac12,0)$ the left side equals $1$.
+  The first series terminates and has sum $\tfrac12$ with the printed denominator.
+  The full right side is then $\tfrac15$. With the corrected denominator the first series
+  sums to $\tfrac52$ and the full right side equals $1$. Lean checks the denominator
+  regularity and both evaluations.
+\item[Lean] \lean{fine_first_transformation_counterexample} and
+  \lean{fine_first_shifted_denominator_rhs}
+  (\file{DLMF/QHypergeometric/BasicSummations/FineCounterexample.lean}), proved.
+  The corrected identity is \lean{heine_fine_expansion}
+  (\file{DLMF/QHypergeometric/BasicSummations/FirstFine.lean}), proved.
+\end{fields}
+
 \entry{\deq{17.6.29}}
 \begin{fields}
 \item[Printed] the $q$-Mellin--Barnes integral for ${}_2\phi_1(a,b;c;q,z)$, for $|z|<1$ and
@@ -1132,6 +1148,49 @@ Found by the acquisition agents on 2026-10-27 and confirmed by the coordinator f
 \item[Lean] upstream pointer to \lean{Polynomial.sum_range_pow_eq_bernoulli_sub}.
 \item[Found] 2026-10-21.
 \end{fields}
+\subsection{Chapter 18 (orthogonal polynomials)}
+
+These three corrections are documented in
+\file{DLMF/OrthogonalPolynomials/DLMFCoverage.md}.
+
+\entry{\dlink{18.2.E11_1}{(18.2.11\_1)} (diagonal recurrence coefficients)}
+\begin{fields}
+\item[Printed] $\displaystyle\sum_{j=0}^{n}b_j=\widetilde{k}_{n+1}/k_{n+1}$.
+\item[Correct] $\displaystyle\sum_{j=0}^{n}b_j=-\widetilde{k}_{n+1}/k_{n+1}$.
+\item[Evidence] comparing the next-to-leading coefficients in \deq{18.2.11} gives
+  $b_j=\widetilde{k}_j/k_j-\widetilde{k}_{j+1}/k_{j+1}$, with the first ratio zero at $j=0$.
+  The monic orthogonal polynomials on $[0,2]$ for the constant weight have $p_0=1$ and
+  $p_1=x-1$, so $b_0=1$ and $\widetilde{k}_1/k_1=-1$.
+\item[Lean] \lean{sum_recurrenceDiagonal}
+  (\file{DLMF/OrthogonalPolynomials/Basic/NormsAndKernels.lean}), proved.
+\end{fields}
+
+\entry{\deq{18.12.17} (Hermite generating function)}
+\begin{fields}
+\item[Printed] the series with coefficients $H_n(x)/\lfloor n/2\rfloor!$ holds for $|z|<1$.
+\item[Correct] the convergence disk is $|z|<\tfrac12$.
+\item[Evidence] at $x=0$ the odd coefficients vanish and the coefficient of $z^{2k}$ is
+  $(-1)^k\binom{2k}{k}$. The ratio of successive even term magnitudes tends to $4|z|^2$.
+\item[Lean] \lean{hermitePolynomialH_half_factorial_generating_function}
+  (\file{DLMF/OrthogonalPolynomials/Series/AdjacentJacobi.lean}), proved on the corrected disk.
+\end{fields}
+
+\entry{\deq{18.17.41} (Hermite Mellin--Laplace transform)}
+\begin{fields}
+\item[Printed] the transform of $\mathrm{He}_n(x)$ has prefactor $\Gamma(z+n)a^{-n-2}$
+  and lower \({}_2F_2\) parameters $-(z+n)/2$ and $(1-z-n)/2$.
+\item[Correct] the prefactor is $\Gamma(z+n)a^{-n-z}$, and the lower parameters are
+  $(1-z-n)/2$ and $(2-z-n)/2$. At a removable singularity the finite coefficient sum
+  obtained by integrating the polynomial term by term gives the value.
+\item[Evidence] at $n=0$, $a=2$, $z=3$ the integral is $\Gamma(3)/2^3=\tfrac14$.
+  The printed expression gives $\tfrac12$. For the general correction, factoring out
+  $\Gamma(z+n)$ leaves the ratios $\Gamma(z+n-2k)/\Gamma(z+n)$, which contribute
+  the two shifted lower parameters by duplication of $(1-z-n)_{2k}$.
+\item[Lean] \lean{hermite_mellin_laplace_transform}
+  (\file{DLMF/OrthogonalPolynomials/Integrals/BesselAndLaguerreTransforms.lean}),
+  proved in finite-sum form for $a>0$, $\Re z>0$.
+\end{fields}
+
 % Fragment a2: section (a), Chapters 19--23
 
 \subsection{Chapter 19 (elliptic integrals)}\label{sec:a19}
@@ -1230,6 +1289,51 @@ The acquisition first described the failure as a factor $-\iu$ for all complex a
 verifier showed that the factor varies and that the formulas hold in the right half-planes,
 and the complex forms were added.
 \item[Found] 2026-10-25.
+\end{fields}
+
+\entry{\deq{19.22.4}, \deq{19.22.18}--\deq{19.22.21} (complex Landen transformations)}
+\begin{fields}
+\item[Printed] the transformations use the square roots of \deq{19.22.5} and \deq{19.22.16}.
+  For instance, \deq{19.22.18} gives
+  \[
+    \RF(x^2,y^2,z^2)=\RF(a^2,z_-^2,z_+^2),\qquad a=(x+y)/2,
+  \]
+  for $x,y,z$ with positive real parts.
+\item[Correct] the stated real-part conditions are insufficient with independently chosen
+  principal roots. The complex identities need compatible branch choices or an explicit
+  restriction of the domain. The positive-real formulations avoid the observed obstruction.
+\item[Evidence] take $x=\tfrac15-\tfrac{12}{5}\iu$, $y=\tfrac12+7\iu$, $z=2+2\iu$.
+  Integrating the defining $\RF$ integrals gives
+  $0.269153-0.352769\iu$ and $0.520807-0.240368\iu$, respectively.
+  Swapping $z_+$ and $z_-$ leaves the right side unchanged. The numerical review records
+  discrepancies for the other listed identities, using $p=\tfrac32-\iu$ in \deq{19.22.20}
+  and $p=z$ with the lower sign in \deq{19.22.4}.
+  See \file{StatementReview20261113.md} and
+  \file{scripts/check_symmetric_landen_numerical_evidence.py}.
+\item[Lean] \lean{symmetricEllipticRF_sq_landen_real}
+  (\file{DLMF/EllipticIntegrals/SymmetricQuadratic.lean}), proved.
+  For branch-compatible continuations see
+  \file{DLMF/EllipticIntegrals/SymmetricLandenContinuation.lean}.
+\end{fields}
+
+\entry{\deq{19.22.7} (Bartky's transformation)}
+\begin{fields}
+\item[Printed] assuming $\Re x,\Re y>0$ and $p\ne0$, with $a=(x+y)/2$ and
+  $v_\pm=(p^2\pm xy)/(2p)$,
+  \[
+    2p^2\RJ(0,x^2,y^2,p^2)
+    =v_+v_-\RJ(0,xy,a^2,v_+^2)+3\RF(0,xy,a^2).
+  \]
+\item[Correct] a branch restriction is needed. The identity holds for positive real
+  $x,y,p$, where the principal square root of $v_+^2$ equals $v_+$.
+\item[Evidence] take $x=y=1+2\iu$ and $p=1$. Then $v_+=-1+2\iu$ and
+  $\sqrt{v_+^2}=-v_+$. From the defining integrals,
+  $\RF(0,A^2,A^2)=\pi/(2A)$ and
+  $\RJ(0,A^2,A^2,B^2)=3\pi/[2AB(A+B)]$ for $\Re A,\Re B>0$.
+  Substitution gives $-3\pi(1+3\iu)/20$ on the left and $3\pi(2+\iu)/10$ on the right.
+\item[Lean] \lean{symmetricEllipticRJ_zero_sq_bartky} is proved for positive real $x,y,p$.
+  See \file{DLMF/EllipticIntegrals/SymmetricQuadraticComplete.lean} and the branch review
+  in \file{CodeReview20261121.md}.
 \end{fields}
 
 \entry{\S19.25(i): \deq{19.25.5}, \deq{19.25.7}, \deq{19.25.9}, \deq{19.25.14}}
@@ -1401,6 +1505,27 @@ $5.19321$.
 \item[Lean] {\sloppy\lean{integral_symmetricEllipticRF_sin_cos}
 (\file{DLMF/EllipticIntegrals/SymmetricIntegralsOfIntegrals.lean}), admitted.\par}
 \item[Found] 2026-10-25.
+\end{fields}
+
+\entry{\deq{19.29.4}, \deq{19.29.6}--\deq{19.29.8} (complex quartic reductions)}
+\begin{fields}
+\item[Printed] \deq{19.29.4} expresses $\int_y^x\dd t/s(t)$ as
+  $2\RF(U_{12}^2,U_{13}^2,U_{23}^2)$, with
+  $s(t)=\prod_{\alpha=1}^4\sqrt{a_\alpha+b_\alpha t}$ under the stated cut condition.
+\item[Correct] avoiding the cut for the individual factors is insufficient for the complex
+  reduction. The formulas need consistent branches. Positive real factors give the real
+  formulation.
+\item[Evidence] on $[0,1]$ rotate the four factors $\alpha+t$, $\alpha=1,2,3,4$,
+  by multiplying each by $\iu$. Both sets of factors meet the cut condition and have
+  nonzero pairwise determinants. Each root gains the factor $\sqrt{\iu}$, so $s(t)$ and
+  each $U_{\alpha\beta}$ change sign. The left side changes sign and the three squared
+  arguments of $\RF$ are unchanged. The same obstruction applies to the infinite-limit
+  reductions using \deq{19.29.6} and to the ratios in \deq{19.29.7}--\deq{19.29.8}.
+  The latter examples are given in \file{CodeReview20261121.md}.
+\item[Lean] \lean{SymmetricReduction.integral_inv_s_of_pos}, proved.
+  \lean{SymmetricReduction.integral_ratio_s} and \lean{SymmetricReduction.integral_ratio5_s}
+  are stated with positive real factors and admitted
+  (\file{DLMF/EllipticIntegrals/SymmetricReductionIdentities.lean}).
 \end{fields}
 
 \subsection{Chapter 20 (theta functions)}
@@ -2981,12 +3106,61 @@ as tacit, or a notation used outside its stated domain.
 \item[Found] 2026-11-09, in the Tau~Ceti roadmap work.
 \end{fields}
 
+\entry{\deq{19.10.1} (arccosine)}
+\begin{fields}
+\item[Note] DLMF assumes $y>0$. The displayed real arccosine identity also needs
+  $0\le x\le y$. Its right side is even in $x$ and gives $\pi/3$ at $x=-1/2$, $y=1$,
+  whereas $\arccos(-1/2)=2\pi/3$.
+\item[Lean] \lean{arccos_div_eq_mul_symmetricEllipticRC}
+  (\file{DLMF/EllipticIntegrals/Relations.lean}), proved on the indicated range.
+\end{fields}
+
 \entry{\deq{19.16.11}, \deq{19.21.4}, \deq{19.21.5}}
 \begin{fields}
 \item[Note] Branch conditions that DLMF does not print: $\ph\lambda+\ph z_j\in(-\pi,\pi)$ for the
   homogeneity \deq{19.16.11}, and the sign of $\Im z$ in \deq{19.21.4}--\deq{19.21.5}.
 \item[Lean] \lean{symmetricEllipticR_mul} (proved) and the \S19.21 connection formulas
   (\file{DLMF/EllipticIntegrals/SymmetricConnection.lean}).
+\end{fields}
+
+\entry{\dlink{19.29.iii}{\S19.29(iii)} (endpoint convergence)}
+\begin{fields}
+\item[Note] positivity on the open interval alone leaves several endpoint divergences.
+  In \deq{19.29.19}--\deq{19.29.21}, take $Q_1(t)=Q_2(t)=1-t^2$ on $(0,1)$.
+  The integrands have a nonintegrable pole at $t=1$. Even if $Q_1(0),Q_2(0)>0$,
+  \deq{19.29.21} needs $y>0$, since its integrand behaves like a positive constant
+  times $t^{-2}$ at zero. In \deq{19.29.28}, $a=y=0$ gives a $t^{-3/2}$ divergence.
+  In \deq{19.29.32}, $a=y=0$ gives a $t^{-2}$ divergence, and when $x=y$ the
+  displayed definition of $U$ is indeterminate.
+\item[Lean] \lean{SymmetricReduction.quadratic_first} uses integrability,
+  \lean{SymmetricReduction.quadratic_third} and \lean{SymmetricReduction.cube_difference}
+  assume $y>0$, and \lean{SymmetricReduction.quartic_plus} assumes $y<x$ and
+  $a\ne0$ or $y>0$ (\file{DLMF/EllipticIntegrals/SymmetricReduction.lean}).
+\end{fields}
+
+\entry{\deq{25.12.12} (logarithm on the cut)}
+\begin{fields}
+\item[Note] the printed singular term is $\Gamma(1-s)(\ln(1/z))^{s-1}$. On the negative
+  real axis, evaluating both logarithms with the single-valued convention of \deq{4.2.5}
+  gives $\ln(1/z)\ne-\ln z$. At $s=0$, $z=-1$, the two choices for the singular
+  term are $1/(\iu\pi)$ and $-1/(\iu\pi)$. Under DLMF's two-sided convention
+  \deq{4.2.7}, inversion exchanges the lips of the cut and gives the compatible
+  value. Writing $-\ln z$ makes the intended value explicit.
+\item[Lean] \lean{hasSum_polylog_log} (\file{DLMF/Zeta/Polylog/Properties.lean}),
+  proved with $-\ln z$.
+\end{fields}
+
+\entry{\deq{25.15.3}, \deq{25.15.6}, \deq{25.15.10} (modulus one)}
+\begin{fields}
+\item[Note] \deq{25.15.3} and \deq{25.15.6} truncate their sums at $k-1$ using
+  $\chi(k)=0$. This reasoning requires $k>1$. Under \deq{27.8.5} the principal
+  character modulo one takes the value $1$ at every integer, so \deq{25.15.3}
+  would give the empty sum instead of $\zeta(s)$ and \deq{25.15.6} would give
+  $G(\chi)=0$ instead of $1$ in the functional equation \deq{25.15.5}.
+  Both sums can retain the original upper index $k$. The principal-character
+  case of \deq{25.15.10} needs $k>1$. At $k=1$ the value is $\zeta(0)=-\tfrac12$.
+\item[Lean] \lean{LFunction_eq_sum_hurwitzZeta}, \lean{gaussSum_stdAddChar_eq_sum}, and
+  \lean{LFunction_one_zero} (\file{DLMF/Zeta/DirichletL.lean}), proved for $k\ne1$.
 \end{fields}
 
 \entry{\deq{28.6.16}}
@@ -3014,6 +3188,19 @@ as tacit, or a notation used outside its stated domain.
   $[-1,1]$; the analytic continuation $F\bigl(\nu+1,-\nu;1;\tfrac12-\tfrac12x\bigr)$, that is,
   the Legendre function $\LegendreP_\nu$, is meant. The Lean statements use
   \lean{DLMF.Legendre.legendreP}.
+\end{fields}
+
+\entry{\deq{30.8.7}, \deq{30.8.8} (zero spheroidal parameter)}
+\begin{fields}
+\item[Note] the ratios need $\gamma^2\ne0$. At $\gamma^2=0$, the recurrence
+  \deq{30.8.4} is diagonal, with $B_k=(n+2k)(n+2k+1)$ and
+  $\lambda_n^m(0)=n(n+1)$. Thus $a_{n,k}^m(0)=0$ for $k>0$ and the successive
+  coefficient ratios are undefined for large $k$. The denominator $A_k$
+  in \deq{30.8.8} also vanishes identically.
+\item[Lean] \lean{spheroidalCoeff_ratio_isBigO_four} assumes $\gamma^2\ne0$.
+  \lean{spheroidalCoeff_ratio_isBigO} uses totalized division, which gives a
+  zero-parameter extension of \deq{30.8.7}
+  (\file{DLMF/Spheroidal/FerrersSeries/RatiosAndSecondKind.lean}), both proved.
 \end{fields}
 
 \entry{\dlink{31.11.iii}{\S31.11(iii)}, \deq{31.11.12} (Type I)}
@@ -3044,6 +3231,15 @@ as tacit, or a notation used outside its stated domain.
 \item[Lean] \lean{hasSum_heunHyp_typeII} (\file{DLMF/Heun/Hypergeometric.lean}), with the
   hypothesis $M_j\ne0$, admitted.
 \item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
+\end{fields}
+
+\entry{\dlink{31.15.ii}{\S31.15(ii)} (count after \deq{31.15.5}--\deq{31.15.6})}
+\begin{fields}
+\item[Note] the stated count $\binom{n+N-2}{N-2}$ needs $N\ge2$ in DLMF's notation
+  for the number of finite singularities. For $N=1$ there are no intervals to
+  distribute zeros among, and the degree-zero constant solution needs separate treatment.
+\item[Lean] \lean{stieltjes_card} (\file{DLMF/Heun/Fuchsian/Polynomials.lean}), proved
+  for at least two finite singularities.
 \end{fields}
 
 \entry{\deq{32.6.7}--\deq{32.6.8} and \deq{32.6.14}--\deq{32.6.15}}

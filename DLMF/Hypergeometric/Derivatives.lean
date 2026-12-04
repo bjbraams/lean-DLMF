@@ -577,7 +577,7 @@ theorem iteratedDeriv_euler {a b c z : ℂ} (n : ℕ) (hc : ∀ k : ℕ, c ≠ -
     field_simp
 
 /-- `c (1-z) F' = a c F - a (c-b) F(a+1,b;c+1)`. -/
-private lemma one_sub_mul_deriv_eq_shift_a_c {a b c z : ℂ}
+theorem one_sub_mul_deriv_eq_shift_a_c {a b c z : ℂ}
     (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) (hz : ‖z‖ < 1) :
     c * (1 - z) * deriv (₂F₁ a b c) z =
       a * c * ₂F₁ a b c z - a * (c - b) * ₂F₁ (a + 1) b (c + 1) z := by

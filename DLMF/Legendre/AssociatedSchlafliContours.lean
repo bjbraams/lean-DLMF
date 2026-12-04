@@ -7,7 +7,10 @@ module
 
 public import DLMFMathlib.Analysis.Complex.LogarithmicLift
 public import DLMF.Legendre.Basic.Associated
+public import DLMF.Legendre.AssociatedSchlafliContours.Geometry
 public import DLMF.AlgebraicAnalytic.Complex.Basic
+
+import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
 
 /-!
 # Arbitrary-order Schläfli loops with their full infinite tails
@@ -22,53 +25,11 @@ Gamma-pole values use limits of the complete normalized expression.
 
 public noncomputable section
 
-open Complex Set Filter MeasureTheory
+open Asymptotics Complex Set Filter MeasureTheory
 open DLMF.AlgebraicAnalytic
 open scoped Real Topology
 
 namespace DLMF.Legendre
-
-/-- A finite middle part of the positive-infinity based Schläfli loop, with both
-continued logarithms normalized at its positive base point.
-Olver, Chapter 5, Theorem 13.1. -/
-structure SchlafliPBasedLoop (z : ℂ) where
-  /-- The parametrized complex contour. -/
-  curve : ℝ → ℂ
-  /-- The real base point at which the contour and its logarithms are normalized. -/
-  base : ℝ
-  /-- The contour is simple and closed on the full parameter interval. -/
-  simple : IsSimpleClosedContour curve 0 1
-  /-- The full contour has positive orientation. -/
-  positive : IsPositivelyOriented curve 0 1
-  /-- The point one lies inside the corresponding contour lobe. -/
-  one_inside : (1 : ℂ) ∈ contourInterior curve 0 1
-  /-- The function argument lies inside the contour. -/
-  argument_inside : z ∈ contourInterior curve 0 1
-  /-- The contour and its interior keep the factor `t+1` in the principal slit plane. -/
-  branch : curve '' Icc 0 1 ∪ contourInterior curve 0 1 ⊆
-    {t : ℂ | t + 1 ∈ slitPlane}
-  /-- The contour starts at the specified real base point. -/
-  curve_zero : curve 0 = (base : ℂ)
-  /-- The real base point lies beyond the argument and the branch points. -/
-  base_large : ‖z‖ + 2 < base
-  /-- The lifted logarithm of `curve(t)-1` along the P-contour. -/
-  logarithmOne : ℝ → ℂ
-  /-- The lifted logarithm of `curve(t)-z` along the contour. -/
-  logarithmArgument : ℝ → ℂ
-  /-- The selected logarithm lifts the nonvanishing factor `curve(t)-1`. -/
-  liftOne : IsLogarithmicLiftOn (fun t => curve t - 1) (Icc 0 1) logarithmOne
-  /-- The argument logarithm lifts the nonvanishing factor `curve(t)-z`. -/
-  liftArgument : IsLogarithmicLiftOn (fun t => curve t - z) (Icc 0 1) logarithmArgument
-  /-- The initial logarithm agrees with the principal value at the base point. -/
-  logarithmOne_zero : logarithmOne 0 = log (curve 0 - 1)
-  /-- The initial argument-factor logarithm is its principal value. -/
-  logarithmArgument_zero : logarithmArgument 0 = log (curve 0 - z)
-
-/-- The geometric and logarithmic data of the source P-loop exist throughout its cut.
-Olver, Chapter 5, Theorem 13.1, pp. 174–175. -/
-theorem nonempty_schlafliPBasedLoop {z : ℂ} (hz : z + 1 ∈ slitPlane) :
-    Nonempty (SchlafliPBasedLoop z) := by
-  sorry
 
 /-- The first principal positive-ray integrand of the infinite P-loop. -/
 @[expose]
@@ -151,17 +112,112 @@ theorem schlafliPSecondExpression_def (ν μ : ℂ) {z : ℂ} (C : SchlafliPBase
       (2 : ℂ) ^ ν * exp (μ * π * I) * Gamma (ν + 1) / (π * I * Gamma (ν + μ + 1)) *
         legendreBranchPower μ z * schlafliPSecondLoopIntegral ν μ C := rfl
 
+private theorem tendsto_schlafli_log_shift (c : ℂ) :
+    Tendsto (fun t : ℝ => log ((t : ℂ) - c) - log (t : ℂ)) atTop (𝓝 0) := by
+  have hv : Tendsto (fun t : ℝ => ((t⁻¹ : ℝ) : ℂ)) atTop (𝓝 ((0 : ℝ) : ℂ)) :=
+    continuous_ofReal.continuousAt.tendsto.comp tendsto_inv_atTop_zero
+  have he : Tendsto (fun t : ℝ => (1 : ℂ) - c * (t : ℂ)⁻¹) atTop (𝓝 1) := by
+    simpa only [ofReal_inv, ofReal_zero, mul_zero, sub_zero] using
+      (tendsto_const_nhds (x := (1 : ℂ))).sub (hv.const_mul c)
+  have hc : ContinuousAt log (1 : ℂ) := continuousAt_clog (Or.inl (by norm_num))
+  have hl := hc.tendsto.comp he
+  rw [log_one] at hl
+  refine hl.congr' ?_
+  filter_upwards [eventually_gt_atTop (max ‖c‖ 0)] with t ht
+  have ht0 : 0 < t := (le_max_right _ _).trans_lt ht
+  have ht1 : c.re < t := (re_le_norm c).trans_lt ((le_max_left _ _).trans_lt ht)
+  have htne : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht0.ne'
+  have hfac : (t : ℂ) * (1 - c * (t : ℂ)⁻¹) = (t : ℂ) - c := by
+    field_simp
+  have hne : (1 : ℂ) - c * (t : ℂ)⁻¹ ≠ 0 := by
+    intro hz
+    rw [hz, mul_zero] at hfac
+    have H := congrArg Complex.re hfac
+    simp only [zero_re, sub_re, ofReal_re] at H
+    linarith
+  have H := log_ofReal_mul ht0 hne
+  rw [hfac, ofReal_log ht0.le] at H
+  change log (1 - c * (t : ℂ)⁻¹) = log ((t : ℂ) - c) - log (t : ℂ)
+  rw [H]
+  ring
+
+private theorem schlafli_ray_isEquivalent (a b z : ℂ) :
+    (fun t : ℝ => exp (a * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)) +
+      b * log ((t : ℂ) - z))) ~[atTop] fun t : ℝ => (t : ℂ) ^ (2 * a + b) := by
+  let correction (t : ℝ) :=
+    a * ((log ((t : ℂ) - 1) - log (t : ℂ)) + (log ((t : ℂ) + 1) - log (t : ℂ))) +
+      b * (log ((t : ℂ) - z) - log (t : ℂ))
+  have hplus := tendsto_schlafli_log_shift (-1)
+  simp only [sub_neg_eq_add] at hplus
+  have hc : Tendsto correction atTop (𝓝 0) := by
+    simpa only [mul_zero, add_zero] using
+      (((tendsto_schlafli_log_shift 1).add hplus).const_mul a).add
+        ((tendsto_schlafli_log_shift z).const_mul b)
+  refine isEquivalent_iff_exists_eq_mul.mpr ⟨fun t => exp (correction t), ?_, ?_⟩
+  · simpa only [Function.comp_def, exp_zero] using
+      (continuous_exp.continuousAt (x := (0 : ℂ))).tendsto.comp hc
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    simp only [Pi.mul_apply, cpow_def_of_ne_zero (ofReal_ne_zero.mpr ht.ne'),
+      ← Complex.exp_add]
+    congr 1
+    unfold correction
+    ring
+
+private theorem schlafli_ray_integrable {a b z : ℂ} {base : ℝ} (hb : ‖z‖ + 2 < base)
+    (hpow : (2 * a + b).re < -1) :
+    IntegrableOn (fun t : ℝ => exp (a * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)) +
+      b * log ((t : ℂ) - z))) (Ioi base) := by
+  have hb0 : 0 < base := by linarith [norm_nonneg z]
+  have hc : ContinuousOn (fun t : ℝ => exp
+      (a * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)) + b * log ((t : ℂ) - z))) (Ici base) := by
+    intro t ht
+    have ht' : base ≤ t := ht
+    have hz : z.re ≤ ‖z‖ := re_le_norm z
+    have h₁ : (t : ℂ) - 1 ∈ slitPlane := Or.inl (by simp; linarith [norm_nonneg z])
+    have h₂ : (t : ℂ) + 1 ∈ slitPlane := Or.inl (by simp; linarith)
+    have h₃ : (t : ℂ) - z ∈ slitPlane := Or.inl (by simp; linarith)
+    have ht₁ : ContinuousAt (fun s : ℝ => (s : ℂ) - 1) t := by fun_prop
+    have ht₂ : ContinuousAt (fun s : ℝ => (s : ℂ) + 1) t := by fun_prop
+    have ht₃ : ContinuousAt (fun s : ℝ => (s : ℂ) - z) t := by fun_prop
+    have hc₁ : ContinuousAt (fun s : ℝ => log ((s : ℂ) - 1)) t :=
+      ContinuousAt.comp' (f := fun s : ℝ => (s : ℂ) - 1) (x := t)
+        (continuousAt_clog h₁) ht₁
+    have hc₂ : ContinuousAt (fun s : ℝ => log ((s : ℂ) + 1)) t :=
+      ContinuousAt.comp' (f := fun s : ℝ => (s : ℂ) + 1) (x := t)
+        (continuousAt_clog h₂) ht₂
+    have hc₃ : ContinuousAt (fun s : ℝ => log ((s : ℂ) - z)) t :=
+      ContinuousAt.comp' (f := fun s : ℝ => (s : ℂ) - z) (x := t)
+        (continuousAt_clog h₃) ht₃
+    have he := ((hc₁.add hc₂).const_mul a).add (hc₃.const_mul b)
+    exact (continuous_exp.continuousAt.comp' he).continuousWithinAt
+  exact (hc.integrableOn_Ici_of_isBigO_cpow hb0 hpow
+    (schlafli_ray_isEquivalent a b z).isBigO).mono_set Ioi_subset_Ici_self
+
 /-- Absolute convergence of the first improper P-loop tail under its precise source
 parameter inequality. Olver, Chapter 5, Theorem 13.1. -/
 theorem integrableOn_schlafliPFirstTail {ν μ z : ℂ} (C : SchlafliPBasedLoop z)
     (hμ : ν.re < μ.re) : IntegrableOn (schlafliPFirstTail ν μ z) (Ioi C.base) := by
-  sorry
+  have hpow : (2 * ν + -(ν + μ + 1)).re < -1 := by
+    norm_num [add_re, mul_re, neg_re]
+    linarith
+  have hs := schlafli_ray_integrable (a := ν) (b := -(ν + μ + 1)) C.base_large hpow
+  refine hs.congr_fun (fun t _ => ?_) measurableSet_Ioi
+  simp only [schlafliPFirstTail_def, neg_mul, sub_eq_add_neg]
 
 /-- Absolute convergence of the second improper P-loop tail under its different source
 inequality. Olver, Chapter 5, Theorem 13.1. -/
 theorem integrableOn_schlafliPSecondTail {ν μ z : ℂ} (C : SchlafliPBasedLoop z)
     (hμ : -1 < ν.re + μ.re) : IntegrableOn (schlafliPSecondTail ν μ z) (Ioi C.base) := by
-  sorry
+  have hpow : (2 * -(ν + 1) + (ν - μ)).re < -1 := by
+    norm_num [add_re, sub_re, mul_re, neg_re]
+    linarith
+  have he : schlafliPSecondTail ν μ z = fun t : ℝ =>
+      exp (-(ν + 1) * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)) +
+        (ν - μ) * log ((t : ℂ) - z)) := by
+    funext t
+    rw [schlafliPSecondTail_def, neg_mul, sub_eq_neg_add]
+  rw [he]
+  exact schlafli_ray_integrable C.base_large hpow
 
 /-- First arbitrary-order infinite Schläfli P-loop formula on its literal Gamma-regular
 locus. The singular point `z=1` is treated by endpoint limits.
@@ -192,62 +248,6 @@ theorem tendsto_schlafliPSecondExpression {ν μ z : ℂ} (C : SchlafliPBasedLoo
     (hz : z ≠ 1) (hμ : -1 < ν.re + μ.re) :
     Tendsto (fun v => schlafliPSecondExpression v μ C)
       (𝓝[{v : ℂ | ∀ n : ℕ, v ≠ -(n + 1 : ℂ)}] ν) (𝓝 (associatedP ν (-μ) z)) := by
-  sorry
-
-/-- The Olver Q-loop traverses a positive right lobe and then a negative left lobe.
-The logarithms of `1-t`, `1+t`, and `z-t` start with their principal values at
-an interior real base point. Olver, Theorem 13.2. -/
-structure SchlafliQOppositeLobes (z : ℂ) where
-  /-- The parametrized complex contour. -/
-  curve : ℝ → ℂ
-  /-- The real base point at which the contour and its logarithms are normalized. -/
-  base : ℝ
-  /-- The right lobe is simple and closed on the first half of the parameter interval. -/
-  right_simple : IsSimpleClosedContour curve 0 (1 / 2)
-  /-- The left lobe is simple and closed on the second half of the parameter interval. -/
-  left_simple : IsSimpleClosedContour curve (1 / 2) 1
-  /-- The point one lies inside the corresponding contour lobe. -/
-  one_inside : (1 : ℂ) ∈ contourInterior curve 0 (1 / 2)
-  /-- The point minus one lies inside the left lobe. -/
-  minus_one_inside : (-1 : ℂ) ∈ contourInterior curve (1 / 2) 1
-  /-- The right lobe has positive orientation. -/
-  right_positive : IsPositivelyOriented curve 0 (1 / 2)
-  /-- The winding number of the left lobe is minus one throughout its interior. -/
-  left_negative : ∀ t ∈ contourInterior curve (1 / 2) 1,
-    TauCeti.Contour.windingNumber curve (1 / 2) 1 t = -1
-  /-- The right lobe and its interior keep `t+1` and `z-t` in the principal slit plane. -/
-  right_branch : curve '' Icc 0 (1 / 2) ∪ contourInterior curve 0 (1 / 2) ⊆
-    {t : ℂ | t + 1 ∈ slitPlane ∧ z - t ∈ slitPlane}
-  /-- The left lobe and its interior keep `1-t` and `z-t` in the principal slit plane. -/
-  left_branch : curve '' Icc (1 / 2) 1 ∪ contourInterior curve (1 / 2) 1 ⊆
-    {t : ℂ | 1 - t ∈ slitPlane ∧ z - t ∈ slitPlane}
-  /-- The contour starts at the specified real base point. -/
-  curve_zero : curve 0 = (base : ℂ)
-  /-- The real base point lies strictly between the two branch points. -/
-  base_mem : base ∈ Ioo (-1) 1
-  /-- The lifted logarithm of `1-curve(t)` along the Q-contour. -/
-  logarithmRight : ℝ → ℂ
-  /-- The lifted logarithm of `curve(t)+1` along the Q-contour. -/
-  logarithmLeft : ℝ → ℂ
-  /-- The lifted logarithm of `z-curve(t)` along the contour. -/
-  logarithmArgument : ℝ → ℂ
-  /-- The right logarithm lifts the nonvanishing factor `1-curve(t)`. -/
-  liftRight : IsLogarithmicLiftOn (fun t => 1 - curve t) (Icc 0 1) logarithmRight
-  /-- The left logarithm lifts the nonvanishing factor `curve(t)+1`. -/
-  liftLeft : IsLogarithmicLiftOn (fun t => curve t + 1) (Icc 0 1) logarithmLeft
-  /-- The argument logarithm lifts the nonvanishing factor `z-curve(t)`. -/
-  liftArgument : IsLogarithmicLiftOn (fun t => z - curve t) (Icc 0 1) logarithmArgument
-  /-- The right logarithm starts with its principal value. -/
-  logarithmRight_zero : logarithmRight 0 = log (1 - curve 0)
-  /-- The left logarithm starts with its principal value. -/
-  logarithmLeft_zero : logarithmLeft 0 = log (curve 0 + 1)
-  /-- The initial argument-factor logarithm is its principal value. -/
-  logarithmArgument_zero : logarithmArgument 0 = log (z - curve 0)
-
-/-- The source Q-loop geometry and lifted branches exist throughout the principal cut.
-Olver, Chapter 5, Theorem 13.2, pp. 177–178. -/
-theorem nonempty_schlafliQOppositeLobes {z : ℂ} (hz : z - 1 ∈ slitPlane) :
-    Nonempty (SchlafliQOppositeLobes z) := by
   sorry
 
 /-- The complete arbitrary-order normalized Olver Q-loop expression.

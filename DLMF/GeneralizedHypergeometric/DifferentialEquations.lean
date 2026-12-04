@@ -14,6 +14,7 @@ import Mathlib.Algebra.Group.ForwardDiff
 import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 public import DLMF.GeneralizedHypergeometric.DifferentialOperators
+public import DLMF.GeneralizedHypergeometric.FrobeniusZero
 
 /-!
 # Differential equations of `ₚF_q` (DLMF §16.8)
@@ -474,16 +475,6 @@ theorem generalizedHypergeometric_ode_nominal_order (a b : Multiset ℂ) :
       Polynomial.C_0, add_zero, Multiset.map_map, Function.comp_def]
   rw [hB, hA, hA]
   simp only [Multiset.card_cons, Multiset.card_map, generalizedODEOrder]
-
-/-- The full nonresonant fundamental system at zero. -/
-@[dlmf 16.8.E6]
-theorem generalizedFrobeniusZero_fundamental {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (hpq : p ≤ q
-    + 1)
-    (hb : ∀ j, ∀ n : ℤ, b j ≠ n)
-    (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, b i - b j ≠ n) :
-    GeneralizedFundamentalSystem (parametersOfFin a) (parametersOfFin b) generalizedFrobeniusDomain
-        (generalizedFrobeniusZero a b) := by
-  sorry
 
 /-- All resonant cases admit logarithmic Frobenius series, with analytic power series and logs
 through order q. -/

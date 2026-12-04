@@ -146,8 +146,8 @@ def generalizedFrobeniusInfinityLog {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin
     (j : Fin (q + 1)) (w : ℂ) : ℂ := by
   classical
   exact Complex.exp (-a j * w) *
-    generalizedHGNegativeLog ((a j) ::ₘ shiftParameters (parametersOfFin b) (1 + a j))
-      (shiftParameters ((parametersOfFin a).erase (a j)) (1 + a j)) (-w)
+    generalizedHGNegativeLog ((a j) ::ₘ (parametersOfFin b).map (fun x => 1 + a j - x))
+      (((parametersOfFin a).erase (a j)).map (fun x => 1 + a j - x)) (-w)
 
 /-- Connection coefficient to the jth infinity solution. -/
 @[expose]

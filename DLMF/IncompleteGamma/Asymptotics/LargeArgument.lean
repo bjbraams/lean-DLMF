@@ -9,6 +9,9 @@ public import DLMF.Gamma.ComplexBinet
 public import DLMF.IncompleteGamma.Basic.Definitions
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.Algebra.Polynomial.Derivative
+import DLMF.IncompleteGamma.Asymptotics.NegativeRatioKernel
+import DLMF.IncompleteGamma.Asymptotics.PositiveRatioKernel
+import DLMF.IncompleteGamma.Asymptotics.DiagonalWatson
 import DLMF.IncompleteGamma.SpecialValues
 import DLMF.IncompleteGamma.ExpIntegralAsymptotics
 import DLMF.IncompleteGamma.RealIntegrals
@@ -157,7 +160,8 @@ theorem lowerIncompleteGamma_fixed_ratio_asymptotic {lam : ℝ} (hlam : 0 < lam)
 
 /-- DLMF 8.11.7: for `λ > 1`, as `a = e^w → ∞` in `|ph a| ≤ 3π/2 - δ`,
 `Γ(a, λa) ∼ (λa)^a e^{-λa} ∑_k (-1)^k b_k(λ)/((λ-1)^{2k+1} a^{k+1})`, with
-`b_k = incGammaLambdaPolynomial k` and `Γ` on the logarithmic plane at `w + ln λ`. -/
+`b_k = incGammaLambdaPolynomial k` and `Γ` on the logarithmic plane at `w + ln λ`.
+The hypothesis `hδ1` records the nonempty sector in DLMF. -/
 @[dlmf 8.11.E7]
 theorem upperIncompleteGamma_fixed_ratio_asymptotic {lam : ℝ} (hlam : 1 < lam) {δ : ℝ} (hδ : 0 < δ)
     (hδ1 : δ < 3*π/2) :
@@ -165,9 +169,10 @@ theorem upperIncompleteGamma_fixed_ratio_asymptotic {lam : ℝ} (hlam : 1 < lam)
         (fun k w => exp (exp w*(w+Real.log lam)-lam*exp w-(k+1 : ℂ)*w)/(lam-1 : ℂ)^(2*k+1))
         (fun k => (-1 : ℂ)^k*(incGammaLambdaPolynomial k).eval (lam : ℂ))
         (fun w => upperIncompleteGammaOnLog (exp w) (w+Real.log lam)) := by
-  sorry
+  exact upperIncompleteGamma_positive_ratio_expansion hlam hδ
 
-/-- The negative-parameter continuation stated after DLMF 8.11.9. -/
+/-- The negative-parameter continuation stated after DLMF 8.11.9.
+The hypothesis `hδ1` records the nonempty sector in DLMF §8.11(iii). -/
 @[dlmf 8.11.E7]
 theorem upperIncompleteGamma_negative_parameter_ratio_asymptotic {lam : ℝ} (hlam : lam < 0) {δ : ℝ}
     (hδ : 0 < δ) (hδ1 : δ < 3*π/2-arg ((-lam+Real.log (-lam) : ℝ)+π*I)) :
@@ -175,7 +180,8 @@ theorem upperIncompleteGamma_negative_parameter_ratio_asymptotic {lam : ℝ} (hl
         (fun k w => exp (-exp w*(w+Real.log (-lam))+lam*exp w-(k+1 : ℂ)*w)/(1-lam : ℂ)^(2*k+1))
         (fun k => (incGammaLambdaPolynomial k).eval (lam : ℂ))
         (fun w => upperIncompleteGammaOnLog (-exp w) (w+Real.log (-lam))) := by
-  sorry
+  have h := upperIncompleteGamma_negative_ratio_expansion (lam0 := -lam) (neg_pos.mpr hlam) hδ
+  simpa only [Complex.ofReal_neg, neg_neg, sub_eq_add_neg, neg_mul] using h
 
 /-- DLMF 8.11.12: as `z = e^w → ∞` in `|ph z| ≤ 2π - δ`,
 `Γ(z, z) ∼ z^{z-1} e^{-z} ∑_n c_n z^{(1-n)/2}`, with
@@ -189,7 +195,8 @@ theorem upperIncompleteGamma_diagonal_asymptotic  :
         HasAsymptoticExpansion (logSector (2*π-δ))
         (fun n w => exp ((exp w-1)*w-exp w+(1-(n : ℂ))*w/2)) c
         (fun w => upperIncompleteGammaOnLog (exp w) w) := by
-  sorry
+  exact ⟨diagonalCoeff, fun _ hn => diagonalCoeff_lt_six hn,
+    fun _ hδ hδ1 => hasAsymptoticExpansion_diagonal_logSector hδ hδ1⟩
 
 namespace IncompleteGammaAsymptotics
 
