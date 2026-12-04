@@ -14,6 +14,7 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import DLMFMathlib.Analysis.SpecificLimits.RecurrenceContinuants
 
 /-!
@@ -164,6 +165,88 @@ theorem exists_power_asymptotic {A B x : ℕ → ℂ} {α β₁ β₂ γ₁ γ�
         =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
   sorry
 
+/-- The inverse square written as a real power. -/
+theorem natCast_rpow_neg_two_eq (n : ℕ) : (n : ℝ) ^ (-2 : ℝ) = ((n : ℝ) ^ 2)⁻¹ := by
+  rw [Real.rpow_neg (Nat.cast_nonneg n), Real.rpow_two]
+
+/-- Second-order expansion of the successor ratio of powers:
+`(1 + 1/n)^σ = 1 + σ/n + O(n⁻²)`. -/
+theorem one_add_inv_cpow_sub_isBigO (σ : ℂ) :
+    (fun n : ℕ => (1 + (n : ℂ)⁻¹) ^ σ - 1 - σ * (n : ℂ)⁻¹) =O[atTop]
+      (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
+  simp only [natCast_rpow_neg_two_eq]
+  refine Asymptotics.IsBigO.of_bound (4 * ‖σ‖ ^ 2 + ‖σ‖) ?_
+  filter_upwards [eventually_ge_atTop 2, eventually_ge_atTop ⌈2 * ‖σ‖⌉₊] with n hn2 hnσ
+  have hn : (2 : ℝ) ≤ n := by exact_mod_cast hn2
+  have hnσ' : 2 * ‖σ‖ ≤ n := Nat.ceil_le.1 hnσ
+  set z : ℂ := (n : ℂ)⁻¹
+  have hz : ‖z‖ = (n : ℝ)⁻¹ := by simp [z]
+  have hz2 : ‖z‖ ≤ 1 / 2 := by
+    rw [hz]; exact inv_le_of_inv_le₀ (by norm_num) (by linarith)
+  have hlog : ‖log (1 + z) - z‖ ≤ ‖z‖ ^ 2 := by
+    refine (norm_log_one_add_sub_self_le (by linarith)).trans ?_
+    have : (1 - ‖z‖)⁻¹ ≤ 2 := by
+      rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
+    nlinarith [sq_nonneg ‖z‖]
+  have hlogz : ‖log (1 + z)‖ ≤ 2 * ‖z‖ := by
+    have := norm_sub_norm_le (log (1 + z)) z
+    nlinarith [norm_nonneg z]
+  set w := log (1 + z) * σ
+  have hw : ‖w‖ ≤ 2 * ‖σ‖ * ‖z‖ := by
+    rw [norm_mul]; nlinarith [norm_nonneg σ]
+  have hw1 : ‖w‖ ≤ 1 := by
+    refine hw.trans ?_
+    rw [hz, ← div_eq_mul_inv, div_le_one (by linarith)]
+    exact hnσ'
+  have h1z : (1 + z) ≠ 0 := fun h => by
+    have : ‖(1 : ℂ)‖ ≤ ‖1 + z‖ + ‖z‖ := by
+      simpa using norm_sub_le (1 + z) z
+    rw [h, norm_zero] at this; simp at this; linarith
+  have hexp := norm_exp_sub_one_sub_id_le hw1
+  have heq : (1 + z) ^ σ - 1 - σ * z = (exp w - 1 - w) + σ * (log (1 + z) - z) := by
+    rw [cpow_def_of_ne_zero h1z]; ring
+  rw [heq, Real.norm_of_nonneg (by positivity)]
+  calc ‖(exp w - 1 - w) + σ * (log (1 + z) - z)‖
+      ≤ ‖exp w - 1 - w‖ + ‖σ‖ * ‖log (1 + z) - z‖ := by
+        refine (norm_add_le _ _).trans ?_; rw [norm_mul]
+    _ ≤ (2 * ‖σ‖ * ‖z‖) ^ 2 + ‖σ‖ * ‖z‖ ^ 2 := by
+        gcongr
+        · exact hexp.trans (pow_le_pow_left₀ (norm_nonneg _) hw 2)
+    _ = (4 * ‖σ‖ ^ 2 + ‖σ‖) * ((n : ℝ) ^ 2)⁻¹ := by
+        rw [hz]; field_simp; ring
+
+/-- Shifting an `O(n⁻²)` sequence by one keeps it `O(n⁻²)`. -/
+theorem isBigO_succ_rpow_neg_two {u : ℕ → ℂ}
+    (hu : u =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ))) :
+    (fun n => u (n + 1)) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
+  refine (hu.comp_tendsto (tendsto_add_atTop_nat 1)).trans ?_
+  refine Asymptotics.IsBigO.of_bound 1 ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  simp only [Function.comp_def, natCast_rpow_neg_two_eq, Nat.cast_add, Nat.cast_one,
+    Real.norm_eq_abs, one_mul]
+  rw [abs_of_pos (by positivity), abs_of_pos (by positivity)]
+  gcongr
+  linarith [hn']
+
+/-- The successor difference of `c / n` is `O(n⁻²)`. -/
+theorem isBigO_div_succ_sub_div (c : ℂ) :
+    (fun n : ℕ => c / ((n + 1 : ℕ) : ℂ) - c / n) =O[atTop]
+      (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
+  refine Asymptotics.IsBigO.of_bound ‖c‖ ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hn1 : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have heq : c / ((n + 1 : ℕ) : ℂ) - c / n = -c * ((((n : ℝ) * (n + 1))⁻¹ : ℝ) : ℂ) := by
+    push_cast at hn1 ⊢
+    field_simp
+    ring
+  rw [heq, norm_mul, norm_neg, natCast_rpow_neg_two_eq, Complex.norm_real, Real.norm_eq_abs,
+    Real.norm_eq_abs, abs_of_pos (by positivity), abs_of_pos (by positivity)]
+  gcongr
+  nlinarith
+
 /-- Kristensson, Appendix B, Corollary B.1: the ratio expansion of a solution
 having the dominant power asymptotic. -/
 theorem ratio_power_asymptotic {A B x : ℕ → ℂ} {α β₁ β₂ γ₁ γ₂ : ℂ}
@@ -176,7 +259,60 @@ theorem ratio_power_asymptotic {A B x : ℕ → ℂ} {α β₁ β₂ γ₁ γ₂
     (hne : ¬Tendsto x atTop (𝓝 0)) :
     (fun n => x (n + 1) / x n - 1 - (β₁ + γ₁) / ((1 - α) * n))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
-  sorry
+  obtain ⟨C, c, hC, hu⟩ := exists_power_asymptotic hα hA hB hx hne
+  obtain ⟨σ, hσ⟩ : ∃ σ, σ = (β₁ + γ₁) / (1 - α) := ⟨_, rfl⟩
+  rw [← hσ] at hu
+  obtain ⟨D, hD⟩ : ∃ D : ℕ → ℂ, ∀ n, D n = x n / (C * (n : ℂ) ^ σ) := ⟨_, fun _ => rfl⟩
+  have hα1 : 1 - α ≠ 0 := by
+    intro h
+    have : α = 1 := by linear_combination -h
+    rw [this, norm_one] at hα
+    exact lt_irrefl _ hα
+  have hn2 : Tendsto (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+  have hDlim : Tendsto D atTop (𝓝 1) := by
+    have h1 := hu.trans_tendsto hn2
+    have h2 : Tendsto (fun n : ℕ => c / (n : ℂ)) atTop (𝓝 0) :=
+      tendsto_const_div_atTop_nhds_zero_nat c
+    have := (h1.add h2).const_add 1
+    simp only [add_zero] at this
+    exact this.congr fun n => by rw [hD]; ring
+  have hDsucc : (fun n => D (n + 1) - D n) =O[atTop]
+      (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
+    have := ((isBigO_succ_rpow_neg_two hu).sub hu).add (isBigO_div_succ_sub_div c)
+    refine this.congr_left fun n => ?_
+    simp only [hD]
+    push_cast
+    ring
+  have hDinv : (fun n => (D n)⁻¹) =O[atTop] (fun _ : ℕ => (1 : ℝ)) :=
+    (hDlim.inv₀ one_ne_zero).isBigO_one ℝ
+  have hbase : Tendsto (fun n : ℕ => 1 + (n : ℂ)⁻¹) atTop (𝓝 1) := by
+    simpa only [add_zero] using tendsto_const_nhds.add
+      (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ))
+  have hp : (fun n : ℕ => (1 + (n : ℂ)⁻¹) ^ σ) =O[atTop] (fun _ : ℕ => (1 : ℝ)) := by
+    have := hbase.cpow (tendsto_const_nhds (x := σ)) (by simp : (1 : ℂ) ∈ slitPlane)
+    exact this.isBigO_one ℝ
+  have h3 := (hp.mul hDsucc).mul hDinv
+  simp only [one_mul, mul_one] at h3
+  have hmain := (one_add_inv_cpow_sub_isBigO σ).add h3
+  refine hmain.congr' ?_ (by rfl)
+  filter_upwards [eventually_ge_atTop 1, hDlim.eventually_ne one_ne_zero] with n hn hDn
+  have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hn1 : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hpn : (n : ℂ) ^ σ ≠ 0 := cpow_ne_zero_iff.2 (Or.inl hn0)
+  have hpn1 : ((n + 1 : ℕ) : ℂ) ^ σ ≠ 0 := cpow_ne_zero_iff.2 (Or.inl hn1)
+  have hxn : x n = C * (n : ℂ) ^ σ * D n := by rw [hD]; field_simp
+  have hxn1 : x (n + 1) = C * ((n + 1 : ℕ) : ℂ) ^ σ * D (n + 1) := by rw [hD]; field_simp
+  have hpow : (1 + (n : ℂ)⁻¹) ^ σ = ((n + 1 : ℕ) : ℂ) ^ σ / (n : ℂ) ^ σ := by
+    have h := div_cpow_ofReal_nonneg (a := ((n + 1 : ℕ) : ℝ)) (b := (n : ℝ))
+      (Nat.cast_nonneg _) (Nat.cast_nonneg n) σ
+    push_cast at h ⊢
+    rw [← h]
+    congr 1
+    field_simp
+  rw [hxn, hxn1, hpow, hσ]
+  field_simp
+  ring
 
 /-- The exact recurrence of the weighted geometric convolution, with positive
 integer bases fixing the complex powers. Kristensson, Appendix B, Lemma B.8,
