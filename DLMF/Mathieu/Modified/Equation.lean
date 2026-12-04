@@ -20,6 +20,11 @@ import DLMF.Mathieu.Basic.Eigenfunctions
 import DLMF.Mathieu.Basic.FundamentalSolutions
 import Mathlib.Order.Interval.Finset.Box
 import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Bessel.Basic.RealCylinder
+import DLMF.Bessel.PositiveZeroSequence
+import DLMF.Bessel.RealPhase
+import DLMFMathlib.Analysis.ODE.FundamentalPair
+import Mathlib.Analysis.SpecialFunctions.Arcosh
 
 /-!
 # The modified Mathieu equation and its solutions (DLMF §28.20(i)–(iii))
@@ -198,6 +203,38 @@ theorem isModMathieuSolution_modMathieuM (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j 
     IsModMathieuSolution (mathieuLambda ν (h ^ 2)) (h ^ 2) (fun z => modMathieuM j ν z h) :=
   isModMathieuSolution_modMathieuM' j hj₁ hj₄ hν hh
 
+/-- Pointwise, the third cross-product term is the first plus `i` times the second. -/
+theorem modMathieuTerm_three (ν z h : ℂ) (n ℓ : ℤ) :
+    modMathieuTerm 3 ν z h n ℓ = modMathieuTerm 1 ν z h n ℓ + I * modMathieuTerm 2 ν z h n ℓ := by
+  simp only [modMathieuTerm, mathieuCylExp]
+  ring
+
+/-- Pointwise, the fourth cross-product term is the first minus `i` times the second. -/
+theorem modMathieuTerm_four (ν z h : ℂ) (n ℓ : ℤ) :
+    modMathieuTerm 4 ν z h n ℓ = modMathieuTerm 1 ν z h n ℓ - I * modMathieuTerm 2 ν z h n ℓ := by
+  simp only [modMathieuTerm, mathieuCylExp]
+  ring
+
+/-- `M^{(3)}_ν = M^{(1)}_ν + i M^{(2)}_ν` (DLMF 28.20.13), `h ≠ 0`, admissible `(ν, h)`. -/
+@[dlmf 28.20.E13]
+theorem modMathieuM_three {ν h : ℂ} (hν : ModMathieuAdmissible ν h) (hh : h ≠ 0) (z : ℂ) :
+    modMathieuM 3 ν z h = modMathieuM 1 ν z h + I * modMathieuM 2 ν z h := by
+  have h1 := summable_modMathieuTerm 1 le_rfl (by norm_num) hν hh (modMathieuIndex ν h) z
+  have h2 := summable_modMathieuTerm 2 (by norm_num) (by norm_num) hν hh (modMathieuIndex ν h) z
+  simp only [modMathieuM, modMathieuTerm_three]
+  rw [h1.tsum_add (h2.mul_left I), tsum_mul_left]
+  ring
+
+/-- `M^{(4)}_ν = M^{(1)}_ν - i M^{(2)}_ν` (DLMF 28.20.14), `h ≠ 0`, admissible `(ν, h)`. -/
+@[dlmf 28.20.E14]
+theorem modMathieuM_four {ν h : ℂ} (hν : ModMathieuAdmissible ν h) (hh : h ≠ 0) (z : ℂ) :
+    modMathieuM 4 ν z h = modMathieuM 1 ν z h - I * modMathieuM 2 ν z h := by
+  have h1 := summable_modMathieuTerm 1 le_rfl (by norm_num) hν hh (modMathieuIndex ν h) z
+  have h2 := summable_modMathieuTerm 2 (by norm_num) (by norm_num) hν hh (modMathieuIndex ν h) z
+  simp only [modMathieuM, modMathieuTerm_four]
+  rw [h1.tsum_sub (h2.mul_left I), tsum_mul_left]
+  ring
+
 /-- **Asymptotics of `M^{(3)}_ν`** (DLMF 28.20.9): for real `ν`, `h > 0` and `δ > 0`,
 `M^{(3)}_ν(z, h) = H^{(1)}_ν(2h cosh z)(1 + O(sech z))` as `Re z → +∞` with
 `-π + δ ≤ Im z ≤ 2π - δ` (`H^{(1)}_ν(2h cosh z)` continued in `z`: `mathieuCylCosh 3`).
@@ -234,6 +271,187 @@ theorem modMathieuM_two_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) :
         ‖(Complex.cosh z)⁻¹‖ ^ (3 / 2 : ℝ)) := by
   sorry
 
+/-! ### Uniqueness by the asymptotics (§28.20(iii)) -/
+
+/-- Every set of reals that is unbounded above contains values `2h cosh t` with `t` beyond any
+given bound. -/
+theorem exists_two_mul_cosh_mem_of_unbounded {h : ℝ} (hh : 0 < h) {P : ℝ → Prop}
+    (hP : ∀ M : ℝ, ∃ x, M < x ∧ P x) (X : ℝ) : ∃ t : ℝ, X ≤ t ∧ P (2 * h * Real.cosh t) := by
+  set X' := max X 0
+  obtain ⟨x, hx, hPx⟩ := hP (2 * h * Real.cosh X')
+  have h1 : 1 ≤ Real.cosh X' := Real.one_le_cosh X'
+  have hc : Real.cosh X' ≤ x / (2 * h) := by
+    rw [le_div_iff₀ (by positivity)]; linarith
+  refine ⟨Real.arcosh (x / (2 * h)), ?_, ?_⟩
+  · calc X ≤ X' := le_max_left _ _
+      _ = Real.arcosh (Real.cosh X') := (Real.arcosh_cosh (le_max_right _ _)).symm
+      _ ≤ _ := (Real.arcosh_le_arcosh (by positivity) (by linarith)).2 hc
+  · rw [Real.cosh_arcosh (h1.trans hc)]
+    convert hPx using 1
+    field_simp
+
+/-- If `‖a H^{(1)}_ν(x) + b H^{(2)}_ν(x)‖ ≤ K ‖H^{(1)}_ν(x)‖ sech t` at `x = 2h cosh t` for all
+large real `t` (real order `ν`, `h > 0`), then `a = b = 0`: evaluate at the large positive zeros
+of `J_ν` and of `Y_ν`. -/
+theorem eq_zero_of_norm_hankel_combination_le {ν h : ℝ} (hh : 0 < h) {a b : ℂ} {K : ℝ}
+    (hb : ∀ᶠ t : ℝ in atTop,
+      ‖a * DLMF.Bessel.hankelH1 ν (2 * h * Real.cosh t : ℝ) +
+          b * DLMF.Bessel.hankelH2 ν (2 * h * Real.cosh t : ℝ)‖ ≤
+        K * ‖DLMF.Bessel.hankelH1 ν (2 * h * Real.cosh t : ℝ)‖ * (Real.cosh t)⁻¹) :
+    a = 0 ∧ b = 0 := by
+  -- `‖c‖ ≤ ε` for every `ε > 0` along a family of points
+  have key : ∀ {c : ℂ} {P : ℝ → Prop}, (∀ M : ℝ, ∃ x, M < x ∧ P x) →
+      (∀ t : ℝ, P (2 * h * Real.cosh t) →
+        ‖a * DLMF.Bessel.hankelH1 ν (2 * h * Real.cosh t : ℝ) +
+          b * DLMF.Bessel.hankelH2 ν (2 * h * Real.cosh t : ℝ)‖ ≤
+        K * ‖DLMF.Bessel.hankelH1 ν (2 * h * Real.cosh t : ℝ)‖ * (Real.cosh t)⁻¹ →
+        ‖c‖ ≤ K * (Real.cosh t)⁻¹) → c = 0 := by
+    intro c P hP hc
+    have hlim : Tendsto (fun t : ℝ => K * (Real.cosh t)⁻¹) atTop (𝓝 0) := by
+      have hc : Tendsto Real.cosh atTop atTop :=
+        tendsto_atTop_mono (fun t => by rw [Real.cosh_eq]; linarith [Real.exp_pos (-t)])
+          (Real.tendsto_exp_atTop.atTop_div_const two_pos)
+      simpa using hc.inv_tendsto_atTop.const_mul K
+    refine norm_le_zero_iff.mp (le_of_forall_pos_le_add fun ε hε => ?_)
+    obtain ⟨T, hT⟩ := eventually_atTop.mp
+      (hb.and (hlim.eventually (gt_mem_nhds hε)))
+    obtain ⟨t, htT, hPt⟩ := exists_two_mul_cosh_mem_of_unbounded hh hP T
+    have := hT t htT
+    linarith [hc t hPt this.1]
+  have hx : ∀ t : ℝ, 0 < 2 * h * Real.cosh t := fun t => by positivity
+  have hsub : a - b = 0 := by
+    obtain ⟨z, -, hz, hz0, -⟩ := DLMF.Bessel.exists_strictMono_besselJ_positive_zeros ν
+    refine key (P := fun x => 0 < x ∧ besselJ ν x = 0)
+      (fun M => ((hz.eventually_gt_atTop M).and (Eventually.of_forall hz0)).exists.elim
+        fun n hn => ⟨z n, hn⟩) ?_
+    intro t ⟨_, hJ⟩ hle
+    have hY : ‖DLMF.Bessel.besselY ν (2 * h * Real.cosh t : ℝ)‖ ≠ 0 := by
+      have := DLMF.Bessel.hankelH1_ne_zero_ofReal ν (hx t)
+      rw [DLMF.Bessel.hankelH1, hJ, zero_add] at this
+      simpa using this
+    rw [DLMF.Bessel.hankelH1, DLMF.Bessel.hankelH2, hJ,
+      show a * (0 + I * DLMF.Bessel.besselY ν (2 * h * Real.cosh t : ℝ)) +
+        b * (0 - I * DLMF.Bessel.besselY ν (2 * h * Real.cosh t : ℝ)) =
+        I * DLMF.Bessel.besselY ν (2 * h * Real.cosh t : ℝ) * (a - b) by ring,
+      zero_add] at hle
+    simp only [norm_mul, Complex.norm_I, one_mul] at hle
+    exact le_of_mul_le_mul_left (by linarith) ((norm_nonneg _).lt_of_ne' hY)
+  have hadd : a + b = 0 := by
+    obtain ⟨z, hz0, -, hz, hzY⟩ := DLMF.Bessel.Real.exists_strictMono_besselY_positive_zeros ν
+    refine key (P := fun x => 0 < x ∧ DLMF.Bessel.besselY ν x = 0)
+      (fun M => (hz.eventually_gt_atTop M).exists.elim fun n hn =>
+        ⟨z n, hn, hz0 n, (hzY _ (hz0 n)).2 ⟨n, rfl⟩⟩) ?_
+    intro t ⟨_, hY0⟩ hle
+    have hJ : ‖besselJ ν (2 * h * Real.cosh t : ℝ)‖ ≠ 0 := by
+      have := DLMF.Bessel.hankelH1_ne_zero_ofReal ν (hx t)
+      rw [DLMF.Bessel.hankelH1, hY0, mul_zero, add_zero] at this
+      simpa using this
+    rw [DLMF.Bessel.hankelH1, DLMF.Bessel.hankelH2, hY0,
+      show a * (besselJ ν (2 * h * Real.cosh t : ℝ) + I * 0) +
+        b * (besselJ ν (2 * h * Real.cosh t : ℝ) - I * 0) =
+        besselJ ν (2 * h * Real.cosh t : ℝ) * (a + b) by ring,
+      mul_zero, add_zero, norm_mul] at hle
+    exact le_of_mul_le_mul_left (by linarith) ((norm_nonneg _).lt_of_ne' hJ)
+  exact ⟨by linear_combination (hsub + hadd) / 2, by linear_combination (hadd - hsub) / 2⟩
+
+
+/-- On the real axis the continued cylinder functions `𝒞^{(3,4)}_ν(2h cosh t)` are the
+principal-branch Hankel functions at the positive real point `2h cosh t`. -/
+theorem mathieuCylCosh_ofReal (μ : ℂ) {h : ℝ} (hh : 0 < h) (t : ℝ) :
+    mathieuCylCosh 3 μ h t = DLMF.Bessel.hankelH1 μ (2 * h * Real.cosh t : ℝ) ∧
+      mathieuCylCosh 4 μ h t = DLMF.Bessel.hankelH2 μ (2 * h * Real.cosh t : ℝ) := by
+  have e : (t : ℂ) + Complex.log (1 + Complex.exp (-2 * t)) =
+      ((t + Real.log (1 + Real.exp (-2 * t)) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_add, Complex.ofReal_log (by positivity)]
+    push_cast; rfl
+  have hw : (h : ℂ) * Complex.exp ((t + Real.log (1 + Real.exp (-2 * t)) : ℝ) : ℂ) =
+      ((2 * h * Real.cosh t : ℝ) : ℂ) := by
+    have hr : h * Real.exp (t + Real.log (1 + Real.exp (-2 * t))) = 2 * h * Real.cosh t := by
+      rw [Real.exp_add, Real.exp_log (by positivity), Real.cosh_eq, mul_add, mul_one,
+        ← Real.exp_add]
+      ring_nf
+    rw [← Complex.ofReal_exp, ← Complex.ofReal_mul, hr]
+  have key (j : ℕ) : mathieuCylCosh j μ h t = mathieuCyl j μ ((2 * h * Real.cosh t : ℝ) : ℂ) := by
+    rw [mathieuCylCosh_def, e, mathieuCylExp_eq_mathieuCyl j μ hh (by simp [Real.pi_pos])
+      (by simp [Real.pi_pos.le]), hw]
+  exact ⟨key 3, key 4⟩
+
+
+/-- On the positive real axis `‖H^{(2)}_ν(x)‖ = ‖H^{(1)}_ν(x)‖` for real `ν`. -/
+theorem norm_hankelH2_ofReal (ν : ℝ) {x : ℝ} (hx : 0 < x) :
+    ‖DLMF.Bessel.hankelH2 ν x‖ = ‖DLMF.Bessel.hankelH1 ν x‖ := by
+  rw [DLMF.Bessel.hankelH1, DLMF.Bessel.hankelH2, DLMF.Bessel.besselJ_ofReal_eq_re ν x hx,
+    DLMF.Bessel.besselY_ofReal_eq_re ν x hx, ← Complex.norm_conj]
+  congr 1
+  rw [map_sub, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_I]
+  ring
+
+/-- `Re z → +∞` along the real axis is inside every strip filter containing the real axis. -/
+theorem tendsto_ofReal_reAtTopStrip {a b : ℝ} (ha : a ≤ 0) (hb : 0 ≤ b) :
+    Tendsto (fun t : ℝ => (t : ℂ)) atTop (reAtTopStrip a b) := by
+  rw [reAtTopStrip_def]
+  refine tendsto_inf.2 ⟨tendsto_comap_iff.2 ?_, tendsto_principal.2 (Eventually.of_forall
+    fun t => by simp [ha, hb])⟩
+  exact tendsto_id.congr fun t => by simp
+
+/-- If `a M^{(3)}_ν + b M^{(4)}_ν = O(H^{(1)}_ν(2h cosh x) sech x)` along the real axis
+(real `ν`, `h > 0`), then `a = b = 0`. Uses the asymptotics 28.20.9–28.20.10. -/
+theorem eq_zero_of_isBigO_modMathieuM_three_four {ν h : ℝ} (hh : 0 < h) {a b : ℂ}
+    (hab : (fun t : ℝ => a * modMathieuM 3 ν t h + b * modMathieuM 4 ν t h) =O[atTop]
+      (fun t : ℝ => mathieuCylCosh 3 ν h t * (Complex.cosh t)⁻¹)) : a = 0 ∧ b = 0 := by
+  have h3 := (modMathieuM_three_isBigO (ν := ν) hh one_pos).comp_tendsto
+    (tendsto_ofReal_reAtTopStrip (by linarith [Real.two_le_pi])
+      (by linarith [Real.two_le_pi]))
+  have h4 := (modMathieuM_four_isBigO (ν := ν) hh one_pos).comp_tendsto
+    (tendsto_ofReal_reAtTopStrip (by linarith [Real.two_le_pi])
+      (by linarith [Real.two_le_pi]))
+  have h43 : (fun t : ℝ => mathieuCylCosh 4 ν h t * (Complex.cosh t)⁻¹) =O[atTop]
+      (fun t : ℝ => mathieuCylCosh 3 ν h t * (Complex.cosh t)⁻¹) :=
+    IsBigO.of_bound 1 (Eventually.of_forall fun t => by
+      rw [one_mul, norm_mul, norm_mul, (mathieuCylCosh_ofReal _ hh t).1,
+        (mathieuCylCosh_ofReal _ hh t).2, norm_hankelH2_ofReal ν (by positivity)])
+  have hsum := (hab.sub (h3.const_mul_left a)).sub ((h4.trans h43).const_mul_left b)
+  obtain ⟨K, hK⟩ := hsum.bound
+  refine eq_zero_of_norm_hankel_combination_le (ν := ν) hh (K := K) (hK.mono fun t ht => ?_)
+  have hc : ‖(Complex.cosh (t : ℂ))⁻¹‖ = (Real.cosh t)⁻¹ := by
+    rw [← Complex.ofReal_cosh, norm_inv, Complex.norm_real, Real.norm_of_nonneg
+      (Real.cosh_pos t).le]
+  rw [← (mathieuCylCosh_ofReal _ hh t).1, ← (mathieuCylCosh_ofReal _ hh t).2, mul_assoc, ← hc,
+    ← norm_mul]
+  convert ht using 2
+  simp only [Function.comp_apply]
+  ring
+
+
+/-- A solution at the characteristic value of a real order is a combination of `M^{(3)}_ν` and
+`M^{(4)}_ν`, with the coefficients written through those of the real pair `M^{(1)}_ν`,
+`M^{(2)}_ν`. -/
+theorem IsModMathieuSolution.exists_eq_modMathieuM_three_four {ν h : ℝ} (hh : 0 < h)
+    {w : ℂ → ℂ} (hw : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) w) :
+    ∃ A B : ℂ, ∀ z, w z = A * modMathieuM 3 ν z h + B * modMathieuM 4 ν z h := by
+  have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+  have hadm := modMathieuAdmissible_ofReal ν h
+  let V (x : ℂ) := mathieuLambda ν ((h : ℂ) ^ 2) - 2 * (h : ℂ) ^ 2 * Complex.cosh (2 * x)
+  have hV : ContDiffAt ℂ ⊤ V 0 := by fun_prop
+  have hM₁ := isModMathieuSolution_modMathieuM 1 le_rfl (by norm_num) hadm hh'
+  have hM₂ := isModMathieuSolution_modMathieuM 2 (by norm_num) (by norm_num) hadm hh'
+  have hW : ODE.wronskian (fun z => modMathieuM 1 ν z h) (fun z => modMathieuM 2 ν z h) 0 ≠ 0 := by
+    rw [wronskian_modMathieuM_one_two hh]
+    exact div_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)
+  obtain ⟨A, hA, _⟩ := ODE.existsUnique_linearCombination_of_analytic_of_wronskian_ne_zero
+    (p := fun _ => 0) (q := V) isOpen_univ isPreconnected_univ
+    (fun z _ => hM₁.differentiable.analyticAt z)
+    (fun z _ => hM₂.differentiable.analyticAt z)
+    (fun z _ => hw.differentiable.analyticAt z) (mem_univ 0)
+    contDiffAt_const (hV.of_le le_top) (fun z _ => by simpa using (hM₁.hasDerivAt_deriv z).deriv)
+    (fun z _ => by simpa using (hM₂.hasDerivAt_deriv z).deriv)
+    (fun z _ => by simpa using (hw.hasDerivAt_deriv z).deriv) hW
+  refine ⟨(A.1 - I * A.2) / 2, (A.1 + I * A.2) / 2, fun z => ?_⟩
+  rw [hA z (mem_univ z), modMathieuM_three hadm hh', modMathieuM_four hadm hh']
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
 /-- DLMF §28.20(iii): an entire solution with the `M^{(3)}` asymptotic normalization
 on every interior strip equals `M^{(3)}_ν`. The order is real and `h > 0`; the bound
 constant may depend on the positive strip margin `δ`. -/
@@ -244,7 +462,16 @@ theorem eq_modMathieuM_three_of_isBigO {ν h : ℝ} (hh : 0 < h) {w : ℂ → �
       (fun z => w z - mathieuCylCosh 3 ν h z) =O[reAtTopStrip (-π + δ) (2 * π - δ)]
       (fun z => mathieuCylCosh 3 ν h z * (Complex.cosh z)⁻¹)) :
     w = fun z => modMathieuM 3 ν z h := by
-  sorry
+  obtain ⟨A, B, hAB⟩ := hw.exists_eq_modMathieuM_three_four hh
+  have hT := tendsto_ofReal_reAtTopStrip (a := -π + 1) (b := 2 * π - 1)
+    (by linarith [Real.two_le_pi]) (by linarith [Real.two_le_pi])
+  have hO := ((has 1 one_pos).comp_tendsto hT).sub
+    ((modMathieuM_three_isBigO (ν := ν) hh one_pos).comp_tendsto hT)
+  obtain ⟨hA, hB⟩ := eq_zero_of_isBigO_modMathieuM_three_four (a := A - 1) (b := B) hh
+    (hO.congr_left fun t => by simp only [Function.comp_apply, hAB]; ring)
+  funext z
+  rw [hAB z, sub_eq_zero.mp hA, hB]
+  ring
 
 /-- DLMF §28.20(iii): an entire solution with the `M^{(4)}` asymptotic normalization
 on every interior strip equals `M^{(4)}_ν`. The order is real and `h > 0`; the bound
@@ -256,7 +483,21 @@ theorem eq_modMathieuM_four_of_isBigO {ν h : ℝ} (hh : 0 < h) {w : ℂ → ℂ
       (fun z => w z - mathieuCylCosh 4 ν h z) =O[reAtTopStrip (-2 * π + δ) (π - δ)]
       (fun z => mathieuCylCosh 4 ν h z * (Complex.cosh z)⁻¹)) :
     w = fun z => modMathieuM 4 ν z h := by
-  sorry
+  obtain ⟨A, B, hAB⟩ := hw.exists_eq_modMathieuM_three_four hh
+  have hT := tendsto_ofReal_reAtTopStrip (a := -2 * π + 1) (b := π - 1)
+    (by linarith [Real.two_le_pi]) (by linarith [Real.two_le_pi])
+  have h43 : (fun t : ℝ => mathieuCylCosh 4 ν h t * (Complex.cosh t)⁻¹) =O[atTop]
+      (fun t : ℝ => mathieuCylCosh 3 ν h t * (Complex.cosh t)⁻¹) :=
+    IsBigO.of_bound 1 (Eventually.of_forall fun t => by
+      rw [one_mul, norm_mul, norm_mul, (mathieuCylCosh_ofReal _ hh t).1,
+        (mathieuCylCosh_ofReal _ hh t).2, norm_hankelH2_ofReal ν (by positivity)])
+  have hO := (((has 1 one_pos).comp_tendsto hT).sub
+    ((modMathieuM_four_isBigO (ν := ν) hh one_pos).comp_tendsto hT)).trans h43
+  obtain ⟨hA, hB⟩ := eq_zero_of_isBigO_modMathieuM_three_four (a := A) (b := B - 1) hh
+    (hO.congr_left fun t => by simp only [Function.comp_apply, hAB]; ring)
+  funext z
+  rw [hAB z, sub_eq_zero.mp hB, hA]
+  ring
 
 section Reality
 open scoped ComplexConjugate
@@ -408,38 +649,6 @@ end Reality
 theorem modMathieuM_one_two_real {ν h : ℝ} (hh : 0 < h) (x : ℝ) :
     (modMathieuM 1 ν x h).im = 0 ∧ (modMathieuM 2 ν x h).im = 0 :=
   ⟨im_modMathieuM_eq_zero (Or.inl rfl) hh x, im_modMathieuM_eq_zero (Or.inr rfl) hh x⟩
-
-/-- Pointwise, the third cross-product term is the first plus `i` times the second. -/
-theorem modMathieuTerm_three (ν z h : ℂ) (n ℓ : ℤ) :
-    modMathieuTerm 3 ν z h n ℓ = modMathieuTerm 1 ν z h n ℓ + I * modMathieuTerm 2 ν z h n ℓ := by
-  simp only [modMathieuTerm, mathieuCylExp]
-  ring
-
-/-- Pointwise, the fourth cross-product term is the first minus `i` times the second. -/
-theorem modMathieuTerm_four (ν z h : ℂ) (n ℓ : ℤ) :
-    modMathieuTerm 4 ν z h n ℓ = modMathieuTerm 1 ν z h n ℓ - I * modMathieuTerm 2 ν z h n ℓ := by
-  simp only [modMathieuTerm, mathieuCylExp]
-  ring
-
-/-- `M^{(3)}_ν = M^{(1)}_ν + i M^{(2)}_ν` (DLMF 28.20.13), `h ≠ 0`, admissible `(ν, h)`. -/
-@[dlmf 28.20.E13]
-theorem modMathieuM_three {ν h : ℂ} (hν : ModMathieuAdmissible ν h) (hh : h ≠ 0) (z : ℂ) :
-    modMathieuM 3 ν z h = modMathieuM 1 ν z h + I * modMathieuM 2 ν z h := by
-  have h1 := summable_modMathieuTerm 1 le_rfl (by norm_num) hν hh (modMathieuIndex ν h) z
-  have h2 := summable_modMathieuTerm 2 (by norm_num) (by norm_num) hν hh (modMathieuIndex ν h) z
-  simp only [modMathieuM, modMathieuTerm_three]
-  rw [h1.tsum_add (h2.mul_left I), tsum_mul_left]
-  ring
-
-/-- `M^{(4)}_ν = M^{(1)}_ν - i M^{(2)}_ν` (DLMF 28.20.14), `h ≠ 0`, admissible `(ν, h)`. -/
-@[dlmf 28.20.E14]
-theorem modMathieuM_four {ν h : ℂ} (hν : ModMathieuAdmissible ν h) (hh : h ≠ 0) (z : ℂ) :
-    modMathieuM 4 ν z h = modMathieuM 1 ν z h - I * modMathieuM 2 ν z h := by
-  have h1 := summable_modMathieuTerm 1 le_rfl (by norm_num) hν hh (modMathieuIndex ν h) z
-  have h2 := summable_modMathieuTerm 2 (by norm_num) (by norm_num) hν hh (modMathieuIndex ν h) z
-  simp only [modMathieuM, modMathieuTerm_four]
-  rw [h1.tsum_sub (h2.mul_left I), tsum_mul_left]
-  ring
 
 /-! ### §28.20(vi) Wronskians -/
 
