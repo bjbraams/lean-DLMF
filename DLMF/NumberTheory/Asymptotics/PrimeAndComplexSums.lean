@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 import TauCeti.NumberTheory.Chebyshev.Mertens
+import TauCeti.NumberTheory.AbelSummation
 
 public import DLMF.NumberTheory.Asymptotics.DivisorSums
 public import DLMF.NumberTheory.Basic.Functions
@@ -14,6 +15,10 @@ import DLMF.NumberTheory.Asymptotics.MoebiusSums
 import DLMFMathlib.NumberTheory.PrimeNumberTheorem
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Analysis.SumIntegralComparisons
+public import Mathlib.NumberTheory.LSeries.Nonvanishing
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 
 /-!
 # Asymptotic formulas for arithmetic and prime sums (DLMF §27.11)
@@ -46,6 +51,15 @@ Mertens' theorems DLMF 27.11.8 and 27.11.10 are Tau Ceti's
 `Chebyshev.exists_abs_sum_primesLE_one_div_sub_log_log_sub_le` (Mertens' second theorem with an
 explicit bound for `x ≥ 2`) and `Chebyshev.isBigO_sum_primesLE_log_div_sub_log` (Mertens' first
 theorem), from `TauCeti.NumberTheory.Chebyshev.Mertens`.
+
+DLMF 27.11.11 is proved by the classical argument with Dirichlet characters: for a nonprincipal
+character `χ`, `log = Λ * 1` gives `∑_{n ≤ x} χ(n) log n / n = L(1, χ) ∑_{d ≤ x} χ(d)Λ(d)/d + O(1)`,
+and the left side is bounded, so Mathlib's `DirichletCharacter.LFunction_apply_one_ne_zero` bounds
+`∑_{d ≤ x} χ(d)Λ(d)/d`; here `L(1, χ)` is identified with the ordered sum `∑ χ(n)/n` by Abel
+summation and Tannery's theorem. The principal character contributes Tau Ceti's Mertens estimate,
+and orthogonality (`DirichletCharacter.sum_char_inv_mul_char_eq`) isolates the residue class.
+DLMF 27.11.9 follows from 27.11.11 by Tau Ceti's partial summation
+`TauCeti.exists_abs_sum_Icc_div_log_sub_log_log_sub_le`.
 
 -/
 
@@ -512,13 +526,529 @@ theorem sum_prime_inv_asymptotic :
       ← sub_sub]
     exact hB x hx⟩
 
-/-- DLMF 27.11.9: for `(h, k) = 1`, `k > 0`, there is a constant `B` (depending on `h, k`) with
-`∑_{p≤x, p≡h (mod k)} 1/p = (1/φ(k)) ln ln x + B + O(1/ln x)`. -/
-@[dlmf 27.11.E9]
-theorem sum_prime_inv_ap_asymptotic {h k : ℕ} (hk : 0 < k) (hhk : h.Coprime k) :
-    ∃ B : ℝ, (fun x : ℝ ↦ ∑ p ∈ (Nat.primesLE ⌊x⌋₊).filter (fun p ↦ p ≡ h [MOD k]), (1 / p : ℝ)
-      - (Real.log (Real.log x) / k.totient + B)) =O[atTop] fun x ↦ 1 / Real.log x := by
-  sorry
+/-- Sum over the primes `p ≤ n` in a residue class, as a sum over `Icc 2 n`. -/
+theorem sum_Icc_two_ite_prime_modEq (g : ℕ → ℝ) (h k n : ℕ) :
+    ∑ m ∈ Icc 2 n, (if m.Prime ∧ m ≡ h [MOD k] then g m else 0) =
+      ∑ p ∈ (Nat.primesLE n).filter (fun p ↦ p ≡ h [MOD k]), g p := by
+  rw [← sum_filter, Nat.primesLE_eq_filter_Icc_two, filter_filter]
+
+/-- A function that is `O(1)` at `atTop` and bounded on each `[2, T]` by `M T` is bounded on
+`[2, ∞)`. -/
+theorem exists_forall_abs_le_of_isBigO_one {f : ℝ → ℝ} (hf : f =O[atTop] fun _ ↦ (1 : ℝ))
+    (M : ℝ → ℝ) (hM : ∀ T t, 2 ≤ t → t ≤ T → |f t| ≤ M T) :
+    ∃ C, ∀ t : ℝ, 2 ≤ t → |f t| ≤ C := by
+  obtain ⟨c, hc⟩ := hf.bound
+  obtain ⟨T, hT⟩ := eventually_atTop.mp hc
+  refine ⟨max c (M T), fun t ht ↦ ?_⟩
+  rcases le_total T t with hTt | htT
+  · have := hT t hTt
+    simp only [Real.norm_eq_abs, norm_one, mul_one] at this
+    exact this.trans (le_max_left _ _)
+  · exact (hM T t ht htT).trans (le_max_right _ _)
+
+/-! ### Mertens' theorem in arithmetic progressions (helpers) -/
+
+/-- Abel summation on `(y, M]` with partial sums `S n = ∑_{1 ≤ k ≤ n} a k`. -/
+theorem sum_Ioc_mul_eq_abel (a : ℕ → ℂ) (w : ℕ → ℝ) {y M : ℕ} (hyM : y ≤ M) :
+    ∑ m ∈ Ioc y M, a m * w m =
+      (∑ k ∈ Icc 1 M, a k) * w (M + 1) - (∑ k ∈ Icc 1 y, a k) * w (y + 1) +
+        ∑ m ∈ Ioc y M, (∑ k ∈ Icc 1 m, a k) * (w m - w (m + 1)) := by
+  induction M, hyM using Nat.le_induction with
+  | base => simp
+  | succ M hyM ih =>
+    rw [sum_Ioc_succ_top (by omega), ih, sum_Ioc_succ_top (by omega),
+      sum_Icc_succ_top (by omega)]
+    ring
+
+/-- Dirichlet's test, quantitatively: bounded partial sums against a nonnegative antitone
+weight. -/
+theorem norm_sum_Ioc_mul_le (a : ℕ → ℂ) (w : ℕ → ℝ) {B : ℝ}
+    (hS : ∀ n, ‖∑ k ∈ Icc 1 n, a k‖ ≤ B) {y M : ℕ} (hyM : y ≤ M)
+    (hw : ∀ m, y + 1 ≤ m → w (m + 1) ≤ w m) (hw0 : ∀ m, y + 1 ≤ m → 0 ≤ w m) :
+    ‖∑ m ∈ Ioc y M, a m * w m‖ ≤ 2 * B * w (y + 1) := by
+  rw [sum_Ioc_mul_eq_abel a w hyM]
+  have htel : ∑ m ∈ Ioc y M, (w m - w (m + 1)) = w (y + 1) - w (M + 1) := by
+    induction M, hyM using Nat.le_induction with
+    | base => simp
+    | succ M hyM ih => rw [sum_Ioc_succ_top (by omega), ih]; ring
+  have h1 : ‖∑ m ∈ Ioc y M, (∑ k ∈ Icc 1 m, a k) * ((w m : ℂ) - w (m + 1))‖ ≤
+      B * (w (y + 1) - w (M + 1)) := by
+    rw [← htel, mul_sum]
+    refine (norm_sum_le _ _).trans (sum_le_sum fun m hm ↦ ?_)
+    rw [mem_Ioc] at hm
+    have := hw m (by omega)
+    rw [norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+    exact mul_le_mul_of_nonneg_right (hS m) (by linarith)
+  have hwM : 0 ≤ w (M + 1) := hw0 _ (by omega)
+  have hwy : 0 ≤ w (y + 1) := hw0 _ le_rfl
+  have h2 : ‖(∑ k ∈ Icc 1 M, a k) * (w (M + 1) : ℂ)‖ ≤ B * w (M + 1) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hwM]
+    exact mul_le_mul_of_nonneg_right (hS M) hwM
+  have h3 : ‖(∑ k ∈ Icc 1 y, a k) * (w (y + 1) : ℂ)‖ ≤ B * w (y + 1) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hwy]
+    exact mul_le_mul_of_nonneg_right (hS y) hwy
+  have h4 := norm_sub_le ((∑ k ∈ Icc 1 M, a k) * (w (M + 1) : ℂ))
+    ((∑ k ∈ Icc 1 y, a k) * (w (y + 1) : ℂ))
+  have h5 := norm_add_le ((∑ k ∈ Icc 1 M, a k) * (w (M + 1) : ℂ) -
+    (∑ k ∈ Icc 1 y, a k) * (w (y + 1) : ℂ))
+    (∑ m ∈ Ioc y M, (∑ k ∈ Icc 1 m, a k) * ((w m : ℂ) - w (m + 1)))
+  linarith
+
+/-- Partial sums of a nonprincipal Dirichlet character are bounded by its level. -/
+theorem norm_sum_Icc_dirichletCharacter_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    (hχ : χ ≠ 1) (n : ℕ) : ‖∑ k ∈ Icc 1 n, χ k‖ ≤ N := by
+  have hzero : ∑ k ∈ range N, χ k = 0 := by
+    rw [← MulChar.sum_eq_zero_of_ne_one hχ]
+    refine Finset.sum_bij' (fun k _ ↦ (k : ZMod N)) (fun x _ ↦ x.val) (by simp)
+      (fun x _ ↦ by simp [ZMod.val_lt]) (fun k hk ↦ ZMod.val_cast_of_lt (mem_range.mp hk))
+      (fun x _ ↦ ZMod.natCast_zmod_val x) (fun _ _ ↦ rfl)
+  have hper : ∀ n, ∑ k ∈ range n, χ k = ∑ k ∈ range (n % N), χ k := by
+    have hp : Function.Periodic (fun n : ℕ ↦ ∑ k ∈ range n, χ k) N := fun n ↦ by
+      simp only
+      rw [add_comm n N, sum_range_add, hzero, zero_add]
+      simp
+    exact fun n ↦ (hp.map_mod_nat n).symm
+  have hsum : ∑ k ∈ Icc 1 n, χ k = ∑ k ∈ range (n + 1), χ k := by
+    rw [Nat.range_succ_eq_Icc_zero, ← insert_Icc_add_one_left_eq_Icc n.zero_le]
+    simp [χ.map_zero' (by rintro rfl; exact hχ (Subsingleton.elim _ _))]
+  rw [hsum, hper]
+  calc _ ≤ ∑ _ ∈ range ((n + 1) % N), (1 : ℝ) :=
+      (norm_sum_le _ _).trans (sum_le_sum fun k _ ↦ χ.norm_le_one k)
+    _ ≤ (N : ℝ) := by simpa using (Nat.cast_le.mpr (Nat.mod_lt (n + 1) (NeZero.pos N)).le :
+      (((n + 1) % N : ℕ) : ℝ) ≤ N)
+
+/-- Abel summation to infinity: if the partial sums of `a` are bounded and `w → 0`, then
+`∑_{1 ≤ m ≤ M} a m w m → ∑' n, S n (w n - w (n + 1))`. -/
+theorem tendsto_sum_Icc_mul_of_abel (a : ℕ → ℂ) (w : ℕ → ℝ) {B : ℝ}
+    (hS : ∀ n, ‖∑ k ∈ Icc 1 n, a k‖ ≤ B) (hw : Tendsto w atTop (nhds 0))
+    (hsum : Summable fun n ↦ (∑ k ∈ Icc 1 n, a k) * ((w n : ℂ) - w (n + 1))) :
+    Tendsto (fun M ↦ ∑ m ∈ Icc 1 M, a m * w m) atTop
+      (nhds (∑' n, (∑ k ∈ Icc 1 n, a k) * ((w n : ℂ) - w (n + 1)))) := by
+  have hb : Tendsto (fun M ↦ (∑ k ∈ Icc 1 M, a k) * (w (M + 1) : ℂ)) atTop (nhds 0) := by
+    refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
+    have hw' : Tendsto (fun M ↦ B * |w (M + 1)|) atTop (nhds 0) := by
+      simpa using ((hw.comp (tendsto_add_atTop_nat 1)).abs.const_mul B)
+    refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun M ↦ ?_) hw'
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_right (hS M) (abs_nonneg _)
+  have ht := (hsum.hasSum.tendsto_sum_nat).comp (tendsto_add_atTop_nat 1)
+  have := hb.add ht
+  rw [zero_add] at this
+  refine this.congr fun M ↦ ?_
+  have e : Icc 1 M = Ioc 0 M := by ext; simp only [mem_Icc, mem_Ioc]; omega
+  simp only [Function.comp_apply]
+  have e2 : Ico 1 (M + 1) = Ioc 0 M := by ext; simp only [mem_Ico, mem_Ioc]; omega
+  rw [e, sum_Ioc_mul_eq_abel a w (Nat.zero_le M), range_eq_Ico,
+    sum_eq_sum_Ico_succ_bot (by omega), e2]
+  simp [e]
+
+/-- For `n ≥ 1` and `1 ≤ s ≤ 2`, `0 ≤ n^{-s} - (n+1)^{-s} ≤ 3/n²`. -/
+theorem rpow_neg_sub_rpow_neg_bounds {x : ℝ} (hx : 1 ≤ x) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s ≤ 2) :
+    0 ≤ x ^ (-s) - (x + 1) ^ (-s) ∧ x ^ (-s) - (x + 1) ^ (-s) ≤ 3 / x ^ 2 := by
+  have hx0 : 0 < x := by linarith
+  rw [Real.rpow_neg hx0.le, Real.rpow_neg (by linarith)]
+  have hA : x ≤ x ^ s := by
+    simpa using Real.rpow_le_rpow_of_exponent_le hx hs1
+  have hB : x + 1 ≤ (x + 1) ^ s := by
+    simpa using Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ x + 1) hs1
+  have hAB : x ^ s ≤ (x + 1) ^ s := Real.rpow_le_rpow hx0.le (by linarith) (by linarith)
+  have hq : (x + 1) ^ s / x ^ s ≤ ((x + 1) / x) ^ 2 := by
+    rw [← Real.div_rpow (by linarith) hx0.le, ← Real.rpow_natCast]
+    exact Real.rpow_le_rpow_of_exponent_le (by rw [le_div_iff₀ hx0]; linarith) (by simpa)
+  have hApos : 0 < x ^ s := by linarith
+  have hBpos : 0 < (x + 1) ^ s := by linarith
+  constructor
+  · rw [sub_nonneg]; exact inv_anti₀ hApos hAB
+  · rw [div_le_iff₀ hApos] at hq
+    rw [inv_sub_inv hApos.ne' hBpos.ne', div_le_div_iff₀ (by positivity) (by positivity)]
+    have h1 : ((x + 1) / x) ^ 2 * x ^ s = (x + 1) ^ 2 / x ^ 2 * x ^ s := by ring
+    rw [h1, div_mul_eq_mul_div, le_div_iff₀ (by positivity)] at hq
+    nlinarith [mul_le_mul_of_nonneg_left hB hApos.le]
+
+section DirichletL
+
+variable {N : ℕ} [NeZero N]
+
+/-- The Abel-summed series for a nonprincipal character with weight `n^{-s}`, `1 ≤ s ≤ 2`, is
+dominated by `3N/n²`. -/
+theorem norm_sum_Icc_mul_rpow_sub_le (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) {s : ℝ}
+    (hs1 : 1 ≤ s) (hs2 : s ≤ 2) (n : ℕ) :
+    ‖(∑ k ∈ Icc 1 n, χ k) * ((((n : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ))‖
+      ≤ N * (3 / (n : ℝ) ^ 2) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  have hx : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  obtain ⟨h0, h1⟩ := rpow_neg_sub_rpow_neg_bounds hx hs1 hs2
+  rw [norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Nat.cast_add, Nat.cast_one,
+    Real.norm_of_nonneg h0]
+  exact mul_le_mul (norm_sum_Icc_dirichletCharacter_le χ hχ n) h1 h0 (by positivity)
+
+/-- For `s > 1`, the L-series of `χ` is its Abel-summed series. -/
+theorem LSeries_eq_tsum_abel (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) {s : ℝ} (hs : 1 < s)
+    (hsum : Summable fun n : ℕ ↦ (∑ k ∈ Icc 1 n, χ k) *
+      ((((n : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ))) :
+    LSeries (χ ·) s = ∑' n : ℕ, (∑ k ∈ Icc 1 n, χ k) *
+      ((((n : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ)) := by
+  have hw : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-s)) atTop (nhds 0) :=
+    (tendsto_rpow_neg_atTop (by linarith)).comp tendsto_natCast_atTop_atTop
+  have h1 := tendsto_sum_Icc_mul_of_abel (fun k ↦ χ k) (fun n ↦ (n : ℝ) ^ (-s))
+    (norm_sum_Icc_dirichletCharacter_le χ hχ) hw hsum
+  have hL := (χ.LSeriesSummable_of_one_lt_re (s := s) (by simpa using hs)).hasSum
+  have h2 := (hL.tendsto_sum_nat).comp (tendsto_add_atTop_nat 1)
+  refine tendsto_nhds_unique (h2.congr fun M ↦ ?_) h1
+  have e2 : Ico 1 (M + 1) = Icc 1 M := by ext; simp only [mem_Ico, mem_Icc]; omega
+  simp only [Function.comp_apply]
+  rw [range_eq_Ico, sum_eq_sum_Ico_succ_bot (by omega), e2, LSeries.term_zero, zero_add]
+  refine sum_congr rfl fun m hm ↦ ?_
+  have hm0 : m ≠ 0 := by simp only [mem_Icc] at hm; omega
+  rw [LSeries.term_of_ne_zero hm0, div_eq_mul_inv, Real.rpow_neg (Nat.cast_nonneg m),
+    Complex.ofReal_inv, Complex.ofReal_cpow (Nat.cast_nonneg m)]
+  simp
+
+/-- `L(1, χ)` is the Abel-summed series `∑ S(n) (1/n - 1/(n+1))` for nonprincipal `χ`. -/
+theorem LFunction_one_eq_tsum_abel (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) :
+    DirichletCharacter.LFunction χ 1 = ∑' n : ℕ, (∑ k ∈ Icc 1 n, χ k) *
+      ((((n : ℝ) ^ (-1 : ℝ) : ℝ) : ℂ) - ((((n + 1 : ℕ) : ℝ) ^ (-1 : ℝ) : ℝ) : ℂ)) := by
+  set f : ℝ → ℕ → ℂ := fun s n ↦ (∑ k ∈ Icc 1 n, χ k) *
+      ((((n : ℝ) ^ (-s) : ℝ) : ℂ) - ((((n + 1 : ℕ) : ℝ) ^ (-s) : ℝ) : ℂ)) with hf
+  have hbs : Summable fun n : ℕ ↦ (N : ℝ) * (3 / (n : ℝ) ^ 2) := by
+    have := (Real.summable_one_div_nat_pow.mpr one_lt_two).mul_left (3 * (N : ℝ))
+    refine this.congr fun n ↦ ?_
+    ring
+  have hev : ∀ᶠ s in nhdsWithin (1 : ℝ) (Set.Ioi 1), s ∈ Set.Ioc (1 : ℝ) 2 :=
+    Ioc_mem_nhdsGT (by norm_num)
+  have hpt : ∀ n, Tendsto (fun s ↦ f s n) (nhdsWithin (1 : ℝ) (Set.Ioi 1)) (nhds (f 1 n)) := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [hf]
+    refine (Continuous.tendsto ?_ 1).mono_left nhdsWithin_le_nhds
+    have hc : ∀ x : ℝ, x ≠ 0 → Continuous fun s : ℝ ↦ (((x ^ (-s) : ℝ)) : ℂ) := fun x hx ↦
+      Complex.continuous_ofReal.comp
+        ((Real.continuous_const_rpow hx).comp continuous_neg)
+    exact continuous_const.mul ((hc _ (by positivity)).sub (hc _ (by positivity)))
+  have hT := tendsto_tsum_of_dominated_convergence hbs hpt
+    (hev.mono fun s hs n ↦ norm_sum_Icc_mul_rpow_sub_le χ hχ hs.1.le hs.2 n)
+  have hLF : Tendsto (fun s : ℝ ↦ DirichletCharacter.LFunction χ s)
+      (nhdsWithin (1 : ℝ) (Set.Ioi 1)) (nhds (DirichletCharacter.LFunction χ 1)) := by
+    have := ((DirichletCharacter.differentiable_LFunction hχ).continuous.tendsto
+      ((1 : ℝ) : ℂ)).comp (Complex.continuous_ofReal.tendsto 1)
+    rw [Complex.ofReal_one] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  refine tendsto_nhds_unique hLF (hT.congr' ?_)
+  filter_upwards [hev] with s hs
+  rw [DirichletCharacter.LFunction_eq_LSeries χ (by simpa using hs.1),
+    LSeries_eq_tsum_abel χ hχ hs.1 (Summable.of_norm_bounded hbs
+      (norm_sum_Icc_mul_rpow_sub_le χ hχ hs.1.le hs.2))]
+
+/-- `‖∑_{m ≤ y} χ(m)/m - L(1, χ)‖ ≤ 2N/(y + 1)` for nonprincipal `χ`. -/
+theorem norm_sum_Icc_div_sub_LFunction_one_le (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1)
+    (y : ℕ) :
+    ‖∑ m ∈ Icc 1 y, χ m / m - DirichletCharacter.LFunction χ 1‖ ≤ 2 * N / (y + 1) := by
+  have hS := norm_sum_Icc_dirichletCharacter_le χ hχ
+  have hw : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-1 : ℝ)) atTop (nhds 0) :=
+    (tendsto_rpow_neg_atTop one_pos).comp tendsto_natCast_atTop_atTop
+  have hbs : Summable fun n : ℕ ↦ (N : ℝ) * (3 / (n : ℝ) ^ 2) := by
+    have := (Real.summable_one_div_nat_pow.mpr one_lt_two).mul_left (3 * (N : ℝ))
+    refine this.congr fun n ↦ ?_
+    ring
+  have hT := tendsto_sum_Icc_mul_of_abel (fun k ↦ χ k) (fun n ↦ (n : ℝ) ^ (-1 : ℝ)) hS hw
+    (Summable.of_norm_bounded hbs (norm_sum_Icc_mul_rpow_sub_le χ hχ le_rfl one_le_two))
+  rw [← LFunction_one_eq_tsum_abel χ hχ] at hT
+  have hconv : ∀ m : ℕ, χ m * (((m : ℝ) ^ (-1 : ℝ) : ℝ) : ℂ) = χ m / m := fun m ↦ by
+    rw [Real.rpow_neg_one, Complex.ofReal_inv, div_eq_mul_inv]; rfl
+  simp only [hconv] at hT
+  have hlim := (hT.sub_const (∑ m ∈ Icc 1 y, χ m / m)).norm
+  rw [← norm_neg, neg_sub]
+  refine le_of_tendsto hlim (eventually_atTop.mpr ⟨y, fun M hM ↦ ?_⟩)
+  have e : Icc 1 M = Icc 1 y ∪ Ioc y M := by
+    ext m; simp only [mem_Icc, mem_union, mem_Ioc]; omega
+  have hdisj : Disjoint (Icc 1 y) (Ioc y M) := by
+    rw [disjoint_left]; intro m h1 h2; simp only [mem_Icc, mem_Ioc] at h1 h2; omega
+  rw [e, sum_union hdisj, add_sub_cancel_left]
+  have := norm_sum_Ioc_mul_le (fun k ↦ χ k) (fun n ↦ (n : ℝ) ^ (-1 : ℝ)) hS hM
+    (fun m hm ↦ by
+      simp only [Real.rpow_neg_one]
+      have : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
+      exact inv_anti₀ (by linarith) (by push_cast; linarith))
+    (fun m _ ↦ by positivity)
+  simp only [hconv] at this
+  refine this.trans_eq ?_
+  rw [Real.rpow_neg_one]
+  push_cast
+  ring
+
+/-- The partial sums of `∑ χ(m) log m / m` are bounded for nonprincipal `χ`. -/
+theorem norm_sum_Icc_mul_log_div_le (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) (M : ℕ) :
+    ‖∑ m ∈ Icc 1 M, χ m * ((Real.log m / m : ℝ) : ℂ)‖ ≤ 2 + 2 * N := by
+  have hw0 : ∀ m : ℕ, 0 ≤ Real.log m / m := fun m ↦
+    div_nonneg (Real.log_natCast_nonneg m) (Nat.cast_nonneg m)
+  have hw1 : ∀ m : ℕ, Real.log m / m ≤ 1 := fun m ↦ by
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp
+    have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+    rw [div_le_one hm']
+    linarith [Real.log_le_sub_one_of_pos hm']
+  have hterm : ∀ m : ℕ, ‖χ m * ((Real.log m / m : ℝ) : ℂ)‖ ≤ 1 := fun m ↦ by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hw0 m)]
+    exact (mul_le_mul (χ.norm_le_one _) (hw1 m) (hw0 m) zero_le_one).trans_eq (one_mul 1)
+  have hsmall : ∀ M : ℕ, M ≤ 2 →
+      ‖∑ m ∈ Icc 1 M, χ m * ((Real.log m / m : ℝ) : ℂ)‖ ≤ 2 := fun M hM ↦ by
+    refine (norm_sum_le _ _).trans ((sum_le_sum fun m _ ↦ hterm m).trans ?_)
+    simp only [sum_const, Nat.card_Icc, nsmul_eq_mul, mul_one]
+    exact_mod_cast (by omega : M + 1 - 1 ≤ 2)
+  rcases le_total M 2 with hM | hM
+  · linarith [hsmall M hM, (by positivity : (0 : ℝ) ≤ 2 * N)]
+  have e : Icc 1 M = Icc 1 2 ∪ Ioc 2 M := by
+    ext m; simp only [mem_Icc, mem_union, mem_Ioc]; omega
+  have hdisj : Disjoint (Icc 1 2) (Ioc 2 M) := by
+    rw [disjoint_left]; intro m h1 h2; simp only [mem_Icc, mem_Ioc] at h1 h2; omega
+  rw [e, sum_union hdisj]
+  have hanti : ∀ m : ℕ, 2 + 1 ≤ m → Real.log ((m + 1 : ℕ) : ℝ) / ((m + 1 : ℕ) : ℝ) ≤
+      Real.log m / m := fun m hm ↦ by
+    have he : Real.exp 1 ≤ 3 := Real.exp_one_lt_d9.le.trans (by norm_num)
+    have h3 : (3 : ℝ) ≤ m := by exact_mod_cast hm
+    refine Real.log_div_self_antitoneOn (Set.mem_Ici.mpr (by linarith))
+      (Set.mem_Ici.mpr (by push_cast; linarith)) (by push_cast; linarith)
+  have h2 := norm_sum_Ioc_mul_le (fun k ↦ χ k) (fun n ↦ Real.log n / n)
+    (norm_sum_Icc_dirichletCharacter_le χ hχ) hM hanti (fun m _ ↦ hw0 m)
+  have h3 : 2 * (N : ℝ) * (Real.log ((2 + 1 : ℕ) : ℝ) / ((2 + 1 : ℕ) : ℝ)) ≤ 2 * N :=
+    mul_le_of_le_one_right (by positivity) (hw1 _)
+  linarith [norm_add_le (∑ m ∈ Icc (1 : ℕ) 2, χ m * ((Real.log m / m : ℝ) : ℂ))
+    (∑ m ∈ Ioc 2 M, χ m * ((Real.log m / m : ℝ) : ℂ)), hsmall 2 le_rfl]
+
+omit [NeZero N] in
+/-- `∑_{n ≤ M} χ(n) log n / n = ∑_{d ≤ M} χ(d) Λ(d)/d ∑_{m ≤ M/d} χ(m)/m` (from `log = Λ * 1`). -/
+theorem sum_Ioc_mul_log_div_eq (χ : DirichletCharacter ℂ N) (M : ℕ) :
+    ∑ n ∈ Ioc 0 M, χ n * ((Real.log n / n : ℝ) : ℂ) =
+      ∑ d ∈ Ioc 0 M, χ d * ((Λ d / d : ℝ) : ℂ) * ∑ m ∈ Ioc 0 (M / d), χ m / m := by
+  let F : ArithmeticFunction ℂ := ⟨fun n ↦ χ n * ((Λ n / n : ℝ) : ℂ), by simp⟩
+  let G : ArithmeticFunction ℂ := ⟨fun n ↦ χ n / n, by simp⟩
+  have hFG : ∀ n, (F * G) n = χ n * ((Real.log n / n : ℝ) : ℂ) := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b ↦ F a * G b)]
+    have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+    have h1 : ∀ i ∈ n.divisors, F i * G (n / i) = χ n / n * (Λ i : ℂ) := by
+      intro i hi
+      have hid : i ∣ n := Nat.dvd_of_mem_divisors hi
+      have hi0 : (i : ℂ) ≠ 0 := by exact_mod_cast (Nat.pos_of_mem_divisors hi).ne'
+      have hc : (i : ℂ) * ((n / i : ℕ) : ℂ) = n := by
+        rw [← Nat.cast_mul, Nat.mul_div_cancel' hid]
+      have hχ : χ i * χ ((n / i : ℕ) : ZMod N) = χ n := by
+        rw [← map_mul, ← Nat.cast_mul, Nat.mul_div_cancel' hid]
+      have hni : ((n / i : ℕ) : ℂ) ≠ 0 := by
+        intro h; rw [h, mul_zero] at hc; exact hn' hc.symm
+      change χ (i : ZMod N) * ((Λ i / i : ℝ) : ℂ) *
+        (χ ((n / i : ℕ) : ZMod N) / ((n / i : ℕ) : ℂ)) = χ n / n * (Λ i : ℂ)
+      push_cast
+      rw [← hχ, ← hc]
+      field_simp
+    rw [sum_congr rfl h1, ← mul_sum]
+    have := congrArg (fun r : ℝ ↦ (r : ℂ)) (vonMangoldt_sum (n := n))
+    simp only [Complex.ofReal_sum] at this
+    rw [this]
+    push_cast
+    ring
+  have := sum_Ioc_mul_eq_sum_sum F G M
+  simp only [hFG] at this
+  rw [this]
+  rfl
+
+/-- For nonprincipal `χ`, the partial sums of `∑ χ(n) Λ(n)/n` are bounded (this uses
+`L(1, χ) ≠ 0`). -/
+theorem exists_norm_sum_Ioc_mul_vonMangoldt_div_le (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) :
+    ∃ C, ∀ M : ℕ, ‖∑ d ∈ Ioc 0 M, χ d * ((Λ d / d : ℝ) : ℂ)‖ ≤ C := by
+  set L := DirichletCharacter.LFunction χ 1
+  have hL : L ≠ 0 := DirichletCharacter.LFunction_apply_one_ne_zero hχ
+  have hIcc : ∀ y, Icc 1 y = Ioc 0 y := fun y ↦ by ext; simp only [mem_Icc, mem_Ioc]; omega
+  refine ⟨(2 + 2 * N + 2 * N * (Real.log 4 + 4)) / ‖L‖, fun M ↦ ?_⟩
+  set T := ∑ d ∈ Ioc 0 M, χ d * ((Λ d / d : ℝ) : ℂ)
+  set R := ∑ d ∈ Ioc 0 M, χ d * ((Λ d / d : ℝ) : ℂ) * (∑ m ∈ Ioc 0 (M / d), χ m / m - L)
+  have hsplit : ∑ n ∈ Ioc 0 M, χ n * ((Real.log n / n : ℝ) : ℂ) = L * T + R := by
+    rw [sum_Ioc_mul_log_div_eq, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl fun d _ ↦ ?_
+    ring
+  have hR : ‖R‖ ≤ 2 * N * (Real.log 4 + 4) := by
+    have hterm : ∀ d ∈ Ioc 0 M, ‖χ d * ((Λ d / d : ℝ) : ℂ) *
+        (∑ m ∈ Ioc 0 (M / d), χ m / m - L)‖ ≤ 2 * N / M * Λ d := by
+      intro d hd
+      rw [mem_Ioc] at hd
+      have hd0 : (0 : ℝ) < d := by exact_mod_cast hd.1
+      have hM0 : (0 : ℝ) < M := by exact_mod_cast hd.1.trans_le hd.2
+      have hE := norm_sum_Icc_div_sub_LFunction_one_le χ hχ (M / d)
+      rw [hIcc] at hE
+      rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+      have hq : (M : ℝ) ≤ d * ((M / d : ℕ) + 1 : ℝ) := by
+        have : M < d * (M / d + 1) := by
+          rw [mul_add, mul_one]; exact Nat.lt_mul_div_succ M hd.1
+        exact_mod_cast this.le
+      calc ‖χ d‖ * (Λ d / d) * ‖∑ m ∈ Ioc 0 (M / d), χ m / m - L‖
+          ≤ 1 * (Λ d / d) * (2 * N / ((M / d : ℕ) + 1)) := by
+            gcongr
+            exact χ.norm_le_one _
+        _ ≤ 2 * N / M * Λ d := by
+            rw [one_mul, div_mul_div_comm, mul_comm (Λ d) (2 * N),
+              div_mul_eq_mul_div (2 * (N : ℝ)) (M : ℝ)]
+            exact div_le_div_of_nonneg_left (by positivity) hM0 hq
+    calc ‖R‖ ≤ ∑ d ∈ Ioc 0 M, 2 * N / M * Λ d := (norm_sum_le _ _).trans (sum_le_sum hterm)
+      _ = 2 * N / M * Chebyshev.psi M := by
+          rw [← mul_sum, Chebyshev.psi, Nat.floor_natCast]
+      _ ≤ 2 * N * (Real.log 4 + 4) := by
+          rcases Nat.eq_zero_or_pos M with rfl | hM
+          · simp; positivity
+          have hM0 : (0 : ℝ) < M := by exact_mod_cast hM
+          rw [div_mul_eq_mul_div, div_le_iff₀ hM0]
+          calc 2 * N * Chebyshev.psi M ≤ 2 * N * ((Real.log 4 + 4) * M) :=
+                mul_le_mul_of_nonneg_left (Chebyshev.psi_le_const_mul_self hM0.le)
+                  (by positivity)
+            _ = _ := by ring
+  have hD := norm_sum_Icc_mul_log_div_le χ hχ M
+  rw [hIcc, hsplit] at hD
+  rw [le_div_iff₀ (norm_pos_iff.mpr hL), mul_comm, ← norm_mul]
+  have := norm_sub_le (L * T + R) R
+  rw [add_sub_cancel_right] at this
+  linarith
+
+end DirichletL
+
+/-- Restricting `∑ Λ(n)/n` and `∑ log p / p` to the same set of integers, they differ by at
+most `2 log 4`. -/
+theorem sum_filter_vonMangoldt_div_sub_sum_filter_primesLE_bounds (P : ℕ → Prop)
+    [DecidablePred P] (M : ℕ) :
+    0 ≤ ∑ n ∈ (Ioc 0 M).filter P, Λ n / n -
+        ∑ p ∈ (Nat.primesLE M).filter P, Real.log p / p ∧
+      ∑ n ∈ (Ioc 0 M).filter P, Λ n / n -
+        ∑ p ∈ (Nat.primesLE M).filter P, Real.log p / p ≤ 2 * Real.log 4 := by
+  have hnn : ∀ n : ℕ, 0 ≤ Λ n / n := fun n ↦ div_nonneg vonMangoldt_nonneg (Nat.cast_nonneg n)
+  have hpr : ∀ Q : ℕ → Prop, ∀ [DecidablePred Q], ∑ p ∈ (Nat.primesLE M).filter Q,
+      Real.log p / p = ∑ n ∈ ((Ioc 0 M).filter Q).filter Nat.Prime, Λ n / n := by
+    intro Q _
+    rw [Nat.primesLE_eq_filter_Ioc_zero, filter_filter, filter_filter]
+    refine sum_congr (by ext n; simp only [mem_filter]; tauto) fun p hp ↦ ?_
+    rw [vonMangoldt_apply_prime (mem_filter.mp hp).2.2]
+  have hsplit : ∀ Q : ℕ → Prop, ∀ [DecidablePred Q], ∑ n ∈ (Ioc 0 M).filter Q, Λ n / n -
+      ∑ p ∈ (Nat.primesLE M).filter Q, Real.log p / p =
+        ∑ n ∈ ((Ioc 0 M).filter Q).filter (¬ Nat.Prime ·), Λ n / n := by
+    intro Q _
+    rw [hpr Q, ← sum_filter_add_sum_filter_not ((Ioc 0 M).filter Q) Nat.Prime, add_sub_cancel_left]
+  rw [hsplit P]
+  refine ⟨sum_nonneg fun n _ ↦ hnn n, ?_⟩
+  have h1 := Chebyshev.sum_vonMangoldt_div_sub_sum_primesLE_log_div_le M
+  have h2 := hsplit (fun _ ↦ True)
+  simp only [filter_true_of_mem fun _ _ ↦ trivial] at h2
+  rw [h2] at h1
+  refine le_trans (sum_le_sum_of_subset_of_nonneg ?_ fun n _ _ ↦ hnn n) h1
+  intro n hn
+  simp only [mem_filter] at hn ⊢
+  exact ⟨hn.1.1, hn.2⟩
+
+
+/-- Mertens' estimate restricted to `n` coprime to `k`:
+`∑_{n ≤ M, (n, k) = 1} Λ(n)/n = log M + O(1)`. -/
+theorem exists_abs_sum_filter_coprime_vonMangoldt_div_sub_log_le {k : ℕ} (hk : k ≠ 0) :
+    ∃ C, ∀ M : ℕ, 1 ≤ M →
+      |∑ n ∈ (Ioc 0 M).filter (·.Coprime k), Λ n / n - Real.log M| ≤ C := by
+  set K := ∑ p ∈ k.primeFactors, Real.log p / p
+  refine ⟨Real.log 4 + 4 + K, fun M hM ↦ ?_⟩
+  have hnn : ∀ n : ℕ, 0 ≤ Λ n / n := fun n ↦ div_nonneg vonMangoldt_nonneg (Nat.cast_nonneg n)
+  have hall := Chebyshev.abs_sum_vonMangoldt_div_sub_log_le (x := M) (by exact_mod_cast hM)
+  rw [Nat.floor_natCast] at hall
+  have hpr := Chebyshev.abs_sum_primesLE_log_div_sub_log_natCast_le M
+  have hsub : ∑ n ∈ (Ioc 0 M).filter (·.Coprime k), Λ n / n ≤ ∑ n ∈ Ioc 0 M, Λ n / n :=
+    sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun n _ _ ↦ hnn n
+  have hcop := (sum_filter_vonMangoldt_div_sub_sum_filter_primesLE_bounds (·.Coprime k) M).1
+  have hsplit := sum_filter_add_sum_filter_not (Nat.primesLE M) (·.Coprime k)
+    (fun p ↦ Real.log p / p)
+  have hK : ∑ p ∈ (Nat.primesLE M).filter (¬ ·.Coprime k), Real.log p / p ≤ K := by
+    refine sum_le_sum_of_subset_of_nonneg (fun p hp ↦ ?_) fun p _ _ ↦ ?_
+    · simp only [mem_filter] at hp
+      have hpp : p.Prime := Nat.prime_of_mem_primesLE hp.1
+      rw [Nat.mem_primeFactors]
+      exact ⟨hpp, (Nat.Prime.dvd_iff_not_coprime hpp).mpr hp.2, hk⟩
+    · exact div_nonneg (Real.log_natCast_nonneg p) (Nat.cast_nonneg p)
+  have hK0 : 0 ≤ K := sum_nonneg fun p _ ↦
+    div_nonneg (Real.log_natCast_nonneg p) (Nat.cast_nonneg p)
+  rw [abs_le] at hall hpr ⊢
+  constructor <;> linarith [hall.1, hall.2, hpr.1, hpr.2]
+
+/-- Orthogonality of Dirichlet characters applied to `∑_{n ≤ M} χ(n) Λ(n)/n`. -/
+lemma sum_char_inv_mul_sum_vonMangoldt_div {h k : ℕ} [NeZero k] (ha : IsUnit (h : ZMod k))
+    (M : ℕ) : ∑ χ : DirichletCharacter ℂ k,
+        χ (h : ZMod k)⁻¹ * ∑ n ∈ Ioc 0 M, χ n * ((Λ n / n : ℝ) : ℂ) =
+      ((k.totient * ∑ n ∈ (Ioc 0 M).filter (· ≡ h [MOD k]), Λ n / n : ℝ) : ℂ) := by
+  simp only [mul_sum]
+  rw [sum_comm]
+  simp only [← mul_assoc, ← sum_mul, DirichletCharacter.sum_char_inv_mul_char_eq ℂ ha,
+    ZMod.natCast_eq_natCast_iff]
+  simp only [ite_mul, zero_mul, ← sum_filter]
+  push_cast
+  refine sum_congr (by ext n; simp only [mem_filter]; exact and_congr_right fun _ ↦
+    ⟨Nat.ModEq.symm, Nat.ModEq.symm⟩) fun _ _ ↦ rfl
+
+/-- The principal character picks out the `n` coprime to the modulus. -/
+lemma sum_one_mul_vonMangoldt_div {k : ℕ} (M : ℕ) :
+    ∑ n ∈ Ioc 0 M, (1 : DirichletCharacter ℂ k) n * ((Λ n / n : ℝ) : ℂ) =
+      ((∑ n ∈ (Ioc 0 M).filter (·.Coprime k), Λ n / n : ℝ) : ℂ) := by
+  push_cast
+  rw [sum_filter]
+  refine sum_congr rfl fun n _ ↦ ?_
+  by_cases hn : n.Coprime k
+  · rw [MulChar.one_apply ((ZMod.isUnit_iff_coprime n k).mpr hn), one_mul]
+    exact (ite_eq_left_iff.mpr fun h ↦ absurd hn h).symm
+  · rw [MulChar.map_nonunit _ (by rwa [ZMod.isUnit_iff_coprime] : ¬IsUnit (n : ZMod k)),
+      zero_mul]
+    exact (ite_eq_right_iff.mpr fun h ↦ absurd h hn).symm
+
+/-- Mertens' estimate in a residue class: `∑_{n ≤ M, n ≡ h (k)} Λ(n)/n = log M / φ(k) + O(1)`
+for `(h, k) = 1`. -/
+theorem exists_abs_sum_filter_modEq_vonMangoldt_div_sub_le {h k : ℕ} (hk : 0 < k)
+    (hhk : h.Coprime k) : ∃ C, ∀ M : ℕ, 1 ≤ M →
+      |∑ n ∈ (Ioc 0 M).filter (· ≡ h [MOD k]), Λ n / n - Real.log M / k.totient| ≤ C := by
+  classical
+  have : NeZero k := ⟨hk.ne'⟩
+  have ha : IsUnit (h : ZMod k) := (ZMod.isUnit_iff_coprime h k).mpr hhk
+  have hainv : IsUnit ((h : ZMod k)⁻¹) := IsUnit.of_mul_eq_one _ (ZMod.inv_mul_of_unit _ ha)
+  set T : DirichletCharacter ℂ k → ℕ → ℂ := fun χ M ↦ ∑ n ∈ Ioc 0 M, χ n * ((Λ n / n : ℝ) : ℂ)
+  set Cχ : DirichletCharacter ℂ k → ℝ := fun χ ↦
+    if hχ : χ = 1 then 0 else Classical.choose (exists_norm_sum_Ioc_mul_vonMangoldt_div_le χ hχ)
+  have hCχ : ∀ χ, χ ≠ 1 → ∀ M, ‖T χ M‖ ≤ Cχ χ := fun χ hχ M ↦ by
+    simp only [Cχ, hχ, ↓reduceDIte]
+    exact Classical.choose_spec (exists_norm_sum_Ioc_mul_vonMangoldt_div_le χ hχ) M
+  obtain ⟨C₁, hC₁⟩ := exists_abs_sum_filter_coprime_vonMangoldt_div_sub_log_le hk.ne'
+  set C₂ := ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ k)).erase 1, Cχ χ
+  have hφ1 : (1 : ℝ) ≤ k.totient := by exact_mod_cast Nat.totient_pos.mpr hk
+  refine ⟨C₁ + C₂, fun M hM ↦ ?_⟩
+  set A := ∑ n ∈ (Ioc 0 M).filter (· ≡ h [MOD k]), Λ n / n
+  have horth : ∑ χ : DirichletCharacter ℂ k, χ (h : ZMod k)⁻¹ * T χ M =
+      ((k.totient * A : ℝ) : ℂ) := sum_char_inv_mul_sum_vonMangoldt_div ha M
+  have hT1 : T 1 M = ((∑ n ∈ (Ioc 0 M).filter (·.Coprime k), Λ n / n : ℝ) : ℂ) :=
+    sum_one_mul_vonMangoldt_div M
+  have hsplit := add_sum_erase (univ : Finset (DirichletCharacter ℂ k))
+    (fun χ ↦ χ (h : ZMod k)⁻¹ * T χ M) (mem_univ 1)
+  rw [horth, MulChar.one_apply hainv, one_mul, hT1] at hsplit
+  have hrest : ‖∑ χ ∈ (univ : Finset (DirichletCharacter ℂ k)).erase 1,
+      χ (h : ZMod k)⁻¹ * T χ M‖ ≤ C₂ := by
+    refine (norm_sum_le _ _).trans (sum_le_sum fun χ hχ ↦ ?_)
+    rw [norm_mul]
+    exact (mul_le_mul (χ.norm_le_one _) (hCχ χ (ne_of_mem_erase hχ) M) (norm_nonneg _)
+      zero_le_one).trans_eq (one_mul _)
+  have hmain : |k.totient * A - Real.log M| ≤ C₁ + C₂ := by
+    have e : ((k.totient * A - Real.log M : ℝ) : ℂ) =
+        (((∑ n ∈ (Ioc 0 M).filter (·.Coprime k), Λ n / n) - Real.log M : ℝ) : ℂ) +
+          ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ k)).erase 1, χ (h : ZMod k)⁻¹ * T χ M := by
+      rw [Complex.ofReal_sub, ← hsplit]; push_cast; ring
+    have := congrArg norm e
+    rw [Complex.norm_real, Real.norm_eq_abs] at this
+    rw [this]
+    refine (norm_add_le _ _).trans (add_le_add ?_ hrest)
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    exact hC₁ M hM
+  rw [show A - Real.log M / k.totient = (k.totient * A - Real.log M) / k.totient by
+    field_simp, abs_div, abs_of_pos (show (0 : ℝ) < k.totient by linarith),
+    div_le_iff₀ (by linarith)]
+  have h0 : 0 ≤ C₁ + C₂ := (abs_nonneg _).trans hmain
+  nlinarith
 
 /-- DLMF 27.11.11: for `(h, k) = 1`, `k > 0`,
 `∑_{p≤x, p≡h (mod k)} (ln p)/p = (1/φ(k)) ln x + O(1)`. -/
@@ -526,7 +1056,83 @@ theorem sum_prime_inv_ap_asymptotic {h k : ℕ} (hk : 0 < k) (hhk : h.Coprime k)
 theorem sum_log_prime_div_ap_asymptotic {h k : ℕ} (hk : 0 < k) (hhk : h.Coprime k) :
     (fun x : ℝ ↦ ∑ p ∈ (Nat.primesLE ⌊x⌋₊).filter (fun p ↦ p ≡ h [MOD k]), Real.log p / p
       - Real.log x / k.totient) =O[atTop] fun _ ↦ (1 : ℝ) := by
-  sorry
+  obtain ⟨C, hC⟩ := exists_abs_sum_filter_modEq_vonMangoldt_div_sub_le hk hhk
+  have hφ1 : (1 : ℝ) ≤ k.totient := by exact_mod_cast Nat.totient_pos.mpr hk
+  refine IsBigO.of_bound (2 * Real.log 4 + C + Real.log 2) ?_
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+  set M := ⌊x⌋₊
+  have hM : 1 ≤ M := Nat.le_floor (by exact_mod_cast hx)
+  have hM0 : (0 : ℝ) < M := by exact_mod_cast hM
+  have hMx : (M : ℝ) ≤ x := Nat.floor_le (by linarith)
+  have hxM : x ≤ 2 * M := by
+    have := Nat.lt_floor_add_one x
+    have : (1 : ℝ) ≤ M := by exact_mod_cast hM
+    linarith
+  have hl1 : Real.log M ≤ Real.log x := Real.log_le_log hM0 hMx
+  have hl2 : Real.log x ≤ Real.log 2 + Real.log M := by
+    rw [← Real.log_mul (by norm_num) hM0.ne']; exact Real.log_le_log (by linarith) hxM
+  obtain ⟨h0, h1⟩ := sum_filter_vonMangoldt_div_sub_sum_filter_primesLE_bounds
+    (· ≡ h [MOD k]) M
+  have hA := hC M hM
+  have hq : (Real.log x - Real.log M) / k.totient ≤ Real.log 2 :=
+    (div_le_self (by linarith) hφ1).trans (by linarith)
+  have hq0 : 0 ≤ (Real.log x - Real.log M) / k.totient := div_nonneg (by linarith) (by linarith)
+  rw [norm_one, mul_one, Real.norm_eq_abs, abs_le]
+  rw [abs_le] at hA
+  have e : Real.log x / k.totient = Real.log M / k.totient +
+      (Real.log x - Real.log M) / k.totient := by ring
+  constructor <;> linarith
+
+/-- DLMF 27.11.9: for `(h, k) = 1`, `k > 0`, there is a constant `B` (depending on `h, k`) with
+`∑_{p≤x, p≡h (mod k)} 1/p = (1/φ(k)) ln ln x + B + O(1/ln x)`. -/
+@[dlmf 27.11.E9]
+theorem sum_prime_inv_ap_asymptotic {h k : ℕ} (hk : 0 < k) (hhk : h.Coprime k) :
+    ∃ B : ℝ, (fun x : ℝ ↦ ∑ p ∈ (Nat.primesLE ⌊x⌋₊).filter (fun p ↦ p ≡ h [MOD k]), (1 / p : ℝ)
+      - (Real.log (Real.log x) / k.totient + B)) =O[atTop] fun x ↦ 1 / Real.log x := by
+  set φ : ℝ := (k.totient : ℝ) with hφdef
+  have hφ1 : 1 ≤ φ := by rw [hφdef]; exact_mod_cast Nat.totient_pos.mpr hk
+  have hφ : 0 < φ := by linarith
+  set P : ℕ → Finset ℕ := fun n ↦ (Nat.primesLE n).filter (fun p ↦ p ≡ h [MOD k])
+  obtain ⟨C, hC⟩ := exists_forall_abs_le_of_isBigO_one (sum_log_prime_div_ap_asymptotic hk hhk)
+    (fun T ↦ ∑ p ∈ Nat.primesLE ⌊T⌋₊, Real.log p / p + Real.log T) fun T t ht htT ↦ by
+      have h0 : 0 ≤ ∑ p ∈ P ⌊t⌋₊, Real.log p / p := sum_nonneg fun p _ ↦ by positivity
+      have h1 : ∑ p ∈ P ⌊t⌋₊, Real.log p / p ≤ ∑ p ∈ Nat.primesLE ⌊T⌋₊, Real.log p / p :=
+        sum_le_sum_of_subset_of_nonneg
+          ((filter_subset _ _).trans (Nat.primesLE_mono (Nat.floor_le_floor htT)))
+          fun p _ _ ↦ by positivity
+      have h2 : 0 ≤ Real.log t / φ := div_nonneg (Real.log_nonneg (by linarith)) hφ.le
+      have h3 : Real.log t / φ ≤ Real.log T :=
+        (div_le_self (Real.log_nonneg (by linarith)) hφ1).trans
+          (Real.log_le_log (by linarith) htT)
+      rw [abs_le]
+      constructor <;> linarith
+  have hsum (g : ℕ → ℝ) (n : ℕ) :
+      ∑ m ∈ Icc 2 n, (if m.Prime ∧ m ≡ h [MOD k] then g m else 0) = ∑ p ∈ P n, g p :=
+    sum_Icc_two_ite_prime_modEq g h k n
+  obtain ⟨B, hB⟩ := TauCeti.exists_abs_sum_Icc_div_log_sub_log_log_sub_le
+    (c := fun m ↦ if m.Prime ∧ m ≡ h [MOD k] then φ * (Real.log m / m) else 0)
+    (C := φ * C) fun t ht ↦ by
+      rw [hsum, ← mul_sum, show φ * ∑ p ∈ P ⌊t⌋₊, Real.log p / p - Real.log t =
+        φ * (∑ p ∈ P ⌊t⌋₊, Real.log p / p - Real.log t / φ) by field_simp, abs_mul,
+        abs_of_pos hφ]
+      exact mul_le_mul_of_nonneg_left (hC t ht) hφ.le
+  have hdiv (m : ℕ) : (if m.Prime ∧ m ≡ h [MOD k] then φ * (Real.log m / m) else 0) /
+      Real.log m = if m.Prime ∧ m ≡ h [MOD k] then φ * (1 / (m : ℝ)) else 0 := by
+    split_ifs with hm
+    · have hlog : Real.log m ≠ 0 := (Real.log_pos (mod_cast hm.1.one_lt)).ne'
+      field_simp
+    · exact zero_div _
+  refine ⟨B / φ, IsBigO.of_bound (2 * C) ?_⟩
+  filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
+  have hlx : 0 < Real.log x := Real.log_pos (by linarith)
+  have hx' := hB x hx
+  simp only [hdiv, hsum, ← mul_sum] at hx'
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)]
+  rw [show ∑ p ∈ P ⌊x⌋₊, 1 / (p : ℝ) - (Real.log (Real.log x) / φ + B / φ) =
+    (φ * ∑ p ∈ P ⌊x⌋₊, 1 / (p : ℝ) - Real.log (Real.log x) - B) / φ by field_simp; ring,
+    abs_div, abs_of_pos hφ, div_le_iff₀ hφ]
+  calc _ ≤ 2 * (φ * C) / Real.log x := hx'
+    _ = _ := by ring
 
 /-- §27.11 after 27.11.11 and §27.12 (Prime Number Theorem paragraph): Dirichlet's theorem,
 there are infinitely many primes `p ≡ h (mod k)` when `(h, k) = 1`. -/

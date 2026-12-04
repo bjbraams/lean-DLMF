@@ -35,6 +35,8 @@ of integers as sums of squares (§27.13(iv)).
   `waring_rem_condition_eventually`: the lower bound DLMF 27.13.2 and the cases of equality.
 * `waringSmallG_values`, `waringBigG_values`, `waringBigG_bounds`, `waringBigG_le_waringSmallG`,
   `waringBigG_lt`: known values and bounds for `g(k)` and `G(k)`.
+* `waringBigG_two`, `isWaringNumber_four_fiftyThree`, `sixteen_le_waringBigG_four`: `G(2) = 4`,
+  Liouville's bound `g(4) ≤ 53` and the lower bound `G(4) ≥ 16`.
 * `jacobiThetaSeries_sq`, `jacobiThetaSeries_pow`, `jacobiThetaSeries_sq_divisors`: the
   generating functions DLMF 27.13.5, Mordell's formula and DLMF 27.13.6.
 * `sumSquaresCount_two`, `sumSquaresCount_four`: Jacobi's formulas for `r₂(n)` (DLMF 27.13.7)
@@ -153,10 +155,55 @@ theorem waringSmallG_values :
       waringSmallG 7 = 143 ∧ waringSmallG 8 = 279 := by
   sorry
 
+/-- The arithmetic core of DLMF 27.13.2: if `n = q 2^k - 1` with `n < 3^k`, `q ≥ 1`, then every
+representation of `n` as a sum of `m` `k`th powers has `m ≥ 2^k + q - 2`. -/
+theorem le_card_of_sum_pow_eq_mul_two_pow_sub_one {k m q : ℕ} (hk : k ≠ 0) (hq : 1 ≤ q)
+    (h3 : q * 2 ^ k - 1 < 3 ^ k) (x : Fin m → ℕ) (hx : q * 2 ^ k - 1 = ∑ i, x i ^ k) :
+    2 ^ k + q - 2 ≤ m := by
+  have hb : ∀ i, x i ≤ 2 := fun i ↦ by
+    have : x i ^ k < 3 ^ k := lt_of_le_of_lt
+      (hx ▸ single_le_sum (f := fun i ↦ x i ^ k) (fun _ _ ↦ Nat.zero_le _) (mem_univ i)) h3
+    have := (Nat.pow_lt_pow_iff_left hk).mp this
+    omega
+  set A := ∑ i, if x i = 2 then 1 else 0
+  set B := ∑ i, if x i = 1 then 1 else 0
+  have hn : q * 2 ^ k - 1 = 2 ^ k * A + B := by
+    rw [hx, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl fun i _ ↦ ?_
+    have := hb i
+    interval_cases (x i) <;> simp [hk]
+  have hm : A + B ≤ m := by
+    rw [← sum_add_distrib]
+    calc _ ≤ ∑ _i : Fin m, 1 := sum_le_sum fun i _ ↦ by split_ifs <;> omega
+      _ = m := by simp
+  have hP : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+  have hA : A + 1 ≤ q := by
+    have h1 : 2 ^ k * A ≤ q * 2 ^ k - 1 := by rw [hn]; exact Nat.le_add_right _ _
+    have h2 : 2 ^ k * A < 2 ^ k * q := by
+      rw [mul_comm (2 ^ k) q]; exact lt_of_le_of_lt h1 (Nat.sub_lt (by positivity) one_pos)
+    exact Nat.lt_of_mul_lt_mul_left h2
+  obtain ⟨r, rfl⟩ : ∃ r, q = A + 1 + r := ⟨q - (A + 1), by omega⟩
+  have : (A + 1 + r) * 2 ^ k = 2 ^ k * A + 2 ^ k + 2 ^ k * r := by ring
+  have : r ≤ 2 ^ k * r := Nat.le_mul_of_pos_left r hP
+  omega
+
 /-- DLMF 27.13.2: `g(k) ≥ 2^k + ⌊3^k/2^k⌋ - 2` for all `k ≥ 2`. -/
 @[dlmf 27.13.E2]
 theorem waringSmallG_ge (k : ℕ) (hk : 2 ≤ k) : 2 ^ k + 3 ^ k / 2 ^ k - 2 ≤ waringSmallG k := by
-  sorry
+  have hne : {m | IsWaringNumber k m}.Nonempty := waring_hilbert k (by omega)
+  have hmem : IsWaringNumber k (waringSmallG k) := Nat.sInf_mem hne
+  have h4 : 4 ≤ 2 ^ k := by
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
+  have hq : 1 ≤ 3 ^ k / 2 ^ k :=
+    (Nat.one_le_div_iff (by positivity)).mpr (Nat.pow_le_pow_left (by norm_num) k)
+  have hle : 3 ^ k / 2 ^ k * 2 ^ k ≤ 3 ^ k := Nat.div_mul_le_self _ _
+  obtain ⟨x, hx⟩ := hmem (3 ^ k / 2 ^ k * 2 ^ k - 1) (by
+    have : 2 ^ k ≤ 3 ^ k / 2 ^ k * 2 ^ k := Nat.le_mul_of_pos_left _ hq
+    omega)
+  exact le_card_of_sum_pow_eq_mul_two_pow_sub_one (by omega) hq
+    (by have : 0 < 3 ^ k := by positivity
+        omega) x hx
 
 /-- DLMF 27.13.2 for every `k`: `g(k) ≥ 2^k + ⌊3^k/2^k⌋ - 2`. This is stronger than DLMF,
 which assumes `k ≥ 2`: at `k = 0` the left side is `0`, and at `k = 1` it is `1 = g(1)`. -/
@@ -202,6 +249,147 @@ theorem waringBigG_le_waringSmallG (k : ℕ) (hk : 1 ≤ k) : waringBigG k ≤ w
   have hmem : IsWaringNumber k (waringSmallG k) := Nat.sInf_mem hne
   filter_upwards [eventually_ge_atTop 1] with n hn
   exact hmem n hn
+
+/-- A sum of at most three squares is never `≡ 7 (mod 8)`. -/
+theorem sum_sq_mod_eight_ne_seven {m : ℕ} (hm : m ≤ 3) (x : Fin m → ℕ) :
+    (∑ i, x i ^ 2) % 8 ≠ 7 := by
+  have key : ∀ a b c : ZMod 8, a ^ 2 + b ^ 2 + c ^ 2 ≠ 7 := by decide
+  intro h
+  have h' : ((∑ i, x i ^ 2 : ℕ) : ZMod 8) = 7 := by
+    rw [← ZMod.natCast_mod, h]; rfl
+  push_cast at h'
+  interval_cases m
+  · exact key 0 0 0 (by simpa using h')
+  · exact key (x 0) 0 0 (by simpa using h')
+  · exact key (x 0) (x 1) 0 (by simpa [Fin.sum_univ_succ] using h')
+  · exact key (x 0) (x 1) (x 2) (by simpa [Fin.sum_univ_succ, add_assoc] using h')
+
+/-- §27.13(iii): `G(2) = 4`. -/
+theorem waringBigG_two : waringBigG 2 = 4 := by
+  have h4 : 4 ∈ {m | ∀ᶠ n : ℕ in atTop, ∃ x : Fin m → ℕ, n = ∑ i, x i ^ 2} :=
+    Eventually.of_forall fun n ↦ by
+      obtain ⟨a, b, c, d, h⟩ := Nat.sum_four_squares n
+      exact ⟨![a, b, c, d], by simp [Fin.sum_univ_four, h]⟩
+  unfold waringBigG
+  refine le_antisymm (Nat.sInf_le h4) ?_
+  by_contra hlt
+  have hmem := Nat.sInf_mem ⟨4, h4⟩
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hmem
+  obtain ⟨x, hx⟩ := hN (8 * N + 7) (by omega)
+  exact sum_sq_mod_eight_ne_seven (by omega) x (by omega)
+
+namespace WaringFour
+
+/-- Representations add: if `a` is a sum of `m` and `b` a sum of `m'` `k`th powers, then `a + b`
+is a sum of `m + m'` `k`th powers. -/
+theorem exists_add {k m m' a b : ℕ} (ha : ∃ x : Fin m → ℕ, a = ∑ i, x i ^ k)
+    (hb : ∃ x : Fin m' → ℕ, b = ∑ i, x i ^ k) :
+    ∃ x : Fin (m + m') → ℕ, a + b = ∑ i, x i ^ k := by
+  obtain ⟨x, rfl⟩ := ha
+  obtain ⟨y, rfl⟩ := hb
+  exact ⟨Fin.append x y, by simp [Fin.sum_univ_add]⟩
+
+/-- Liouville's identity: `6 (a² + b² + c² + d²)²` is a sum of twelve fourth powers. -/
+theorem exists_six_mul_sq (n : ℕ) : ∃ x : Fin 12 → ℕ, 6 * n ^ 2 = ∑ i, x i ^ 4 := by
+  obtain ⟨a, b, c, d, h⟩ := Nat.sum_four_squares n
+  refine ⟨![a + b, (a - b : ℤ).natAbs, a + c, (a - c : ℤ).natAbs, a + d, (a - d : ℤ).natAbs,
+    b + c, (b - c : ℤ).natAbs, b + d, (b - d : ℤ).natAbs, c + d, (c - d : ℤ).natAbs], ?_⟩
+  apply Nat.cast_injective (R := ℤ)
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero, Matrix.cons_val_succ]
+  subst h
+  push_cast
+  simp only [(by decide : Even 4).pow_abs]
+  ring
+
+/-- `6 n` is a sum of `48` fourth powers. -/
+theorem exists_six_mul (n : ℕ) : ∃ x : Fin 48 → ℕ, 6 * n = ∑ i, x i ^ 4 := by
+  obtain ⟨a, b, c, d, h⟩ := Nat.sum_four_squares n
+  have h1 := exists_add (exists_add (exists_six_mul_sq a) (exists_six_mul_sq b))
+    (exists_add (exists_six_mul_sq c) (exists_six_mul_sq d))
+  rw [← h]
+  convert h1 using 2
+  ring
+
+/-- `r ≤ 5` is a sum of five fourth powers. -/
+theorem exists_le_five {r : ℕ} (hr : r ≤ 5) : ∃ x : Fin 5 → ℕ, r = ∑ i, x i ^ 4 :=
+  ⟨fun i ↦ if (i : ℕ) < r then 1 else 0, by
+    interval_cases r <;> decide⟩
+
+end WaringFour
+
+/-- Liouville: every positive integer is a sum of `53` fourth powers. -/
+theorem isWaringNumber_four_fiftyThree : IsWaringNumber 4 53 := fun n _ ↦ by
+  have := WaringFour.exists_add (WaringFour.exists_six_mul (n / 6))
+    (WaringFour.exists_le_five (r := n % 6) (by omega))
+  rwa [Nat.div_add_mod] at this
+
+/-- A fourth power is `≡ 0` or `1 (mod 16)` according to parity. -/
+theorem WaringFour.pow_four_mod_sixteen (x : ℕ) : x ^ 4 % 16 = x % 2 := by
+  have h := Nat.pow_mod x 4 16
+  have : x % 16 < 16 := Nat.mod_lt _ (by norm_num)
+  interval_cases hx : x % 16 <;> simp_all <;> omega
+
+/-- `31 · 16ᵐ` is not a sum of at most fifteen fourth powers. -/
+theorem WaringFour.thirtyOne_mul_sixteen_pow_ne_sum (m : ℕ) {s : ℕ} (hs : s ≤ 15) :
+    ∀ x : Fin s → ℕ, 31 * 16 ^ m ≠ ∑ i, x i ^ 4 := by
+  induction m with
+  | zero =>
+    intro x hx
+    have hb : ∀ i, x i ≤ 2 := fun i ↦ by
+      have : x i ^ 4 ≤ 31 := by
+        rw [pow_zero, mul_one] at hx
+        rw [hx]
+        exact single_le_sum (f := fun i ↦ x i ^ 4) (fun _ _ ↦ Nat.zero_le _) (mem_univ i)
+      by_contra h
+      have : 3 ^ 4 ≤ x i ^ 4 := Nat.pow_le_pow_left (by omega) 4
+      omega
+    have hn : ∑ i, x i ^ 4 = 16 * ∑ i, (if x i = 2 then 1 else 0) +
+        ∑ i, (if x i = 1 then 1 else 0) := by
+      rw [mul_sum, ← sum_add_distrib]
+      refine sum_congr rfl fun i _ ↦ ?_
+      have := hb i
+      interval_cases (x i) <;> simp
+    have hm : ∑ i, (if x i = 2 then 1 else 0) + ∑ i, (if x i = 1 then 1 else 0) ≤ s := by
+      rw [← sum_add_distrib]
+      calc _ ≤ ∑ _i : Fin s, 1 := sum_le_sum fun i _ ↦ by split_ifs <;> omega
+        _ = s := by simp
+    omega
+  | succ m ih =>
+    intro x hx
+    have hmod : (∑ i, x i ^ 4) % 16 = (∑ i, x i % 2) % 16 := by
+      rw [sum_nat_mod, sum_congr rfl fun i _ ↦ pow_four_mod_sixteen (x i)]
+    have hle : ∑ i, x i % 2 ≤ s := by
+      calc ∑ i, x i % 2 ≤ ∑ _i : Fin s, 1 := sum_le_sum fun i _ ↦ by omega
+        _ = s := by simp
+    have h0 : ∑ i, x i % 2 = 0 := by
+      rw [← hx, pow_succ] at hmod
+      omega
+    have heven : ∀ i, x i = 2 * (x i / 2) := fun i ↦ by
+      have := (sum_eq_zero_iff.mp h0) i (mem_univ i)
+      omega
+    refine ih (fun i ↦ x i / 2) ?_
+    have : ∑ i, x i ^ 4 = 16 * ∑ i, (x i / 2) ^ 4 := by
+      rw [mul_sum]
+      refine sum_congr rfl fun i _ ↦ ?_
+      rw [show x i ^ 4 = (2 * (x i / 2)) ^ 4 by rw [← heven i]]
+      ring
+    rw [pow_succ] at hx
+    omega
+
+/-- `G(4) ≥ 16`: the numbers `31 · 16ᵐ` need sixteen fourth powers. -/
+theorem sixteen_le_waringBigG_four : 16 ≤ waringBigG 4 := by
+  have h53 : 53 ∈ {m | ∀ᶠ n : ℕ in atTop, ∃ x : Fin m → ℕ, n = ∑ i, x i ^ 4} :=
+    Eventually.of_forall fun n ↦ by
+      rcases n.eq_zero_or_pos with rfl | hn
+      · exact ⟨0, by simp⟩
+      · exact isWaringNumber_four_fiftyThree n hn
+  unfold waringBigG
+  by_contra hlt
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (Nat.sInf_mem ⟨53, h53⟩)
+  obtain ⟨x, hx⟩ := hN (31 * 16 ^ N) (by
+    have := Nat.lt_pow_self (n := N) (by norm_num : 1 < 16)
+    omega)
+  exact WaringFour.thirtyOne_mul_sixteen_pow_ne_sum N (by omega) x hx
 
 /-- §27.13(iii): `G(2) = 4` and `G(4) = 16`. -/
 @[dlmf 27.13.iii]

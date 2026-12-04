@@ -7,13 +7,12 @@ module
 
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
 import DLMF.NumberTheory.HeckeOperators
+import DLMF.NumberTheory.PartitionDissections
 public import DLMF.Partitions
 public import DLMF.NumberTheory.Basic.Functions
 public import DLMF.Weierstrass.Basic.Modular
 import DLMF.Weierstrass.ModularFunctions
 import DLMFMathlib.RingTheory.PowerSeriesEvaluation
-import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import TauCeti.NumberTheory.ModularForms.LevelOne.DiscriminantEigenform
 
 /-!
@@ -99,7 +98,6 @@ open DLMF.Partitions
 
 section Helpers
 open PowerSeries
-open scoped PowerSeries.WithPiTopology
 
 /-- The partition generating function as a formal power series. -/
 @[expose]
@@ -108,18 +106,8 @@ def partitionPowerSeries : PowerSeries ℤ :=
 
 /-- Formal identity `(∑ p(n) Xⁿ) ∏ (1 - Xᵐ) = 1` in `ℤ⟦X⟧`. -/
 private lemma partitionPowerSeries_mul_pentagonalSeries :
-    partitionPowerSeries * pentagonalSeries ℤ = 1 := by
-  have h1 := Nat.Partition.powerSeriesMk_card_restricted_eq_tprod ℤ (fun _ ↦ True)
-  have h2 : partitionPowerSeries = PowerSeries.mk fun n ↦
-      ((Nat.Partition.restricted n (fun _ ↦ True)).card : ℤ) := by
-    ext n; simp [partitionPowerSeries, Nat.Partition.restricted, partitionFunction]
-  rw [h2, h1, ← PowerSeries.WithPiTopology.tprod_one_sub_X_pow ℤ]
-  simp only [ite_true]
-  rw [← Multipliable.tprod_mul ?_ (PowerSeries.WithPiTopology.multipliable_one_sub_X_pow ℤ)]
-  · convert tprod_one with i
-    simp_rw [pow_mul]
-    exact PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero (by simp)
-  · simpa using Nat.Partition.multipliable_powerSeriesMk_card_restricted ℤ (fun _ ↦ True)
+    partitionPowerSeries * pentagonalSeries ℤ = 1 :=
+  mk_partitionFunction_mul_pentagonalSeries
 
 /-- `|k| ≤ ω(k)` for every integer `k`. -/
 private lemma natAbs_le_pentagonal (k : ℤ) : k.natAbs ≤ pentagonal k := by
@@ -169,96 +157,6 @@ private lemma sum_Icc_neg_self_eq_add_sum (h : ℤ → ℤ) (n : ℕ) :
       ext k; simp only [mem_insert, mem_Icc]; push_cast; omega
     rw [e, sum_insert (by simp; omega), sum_insert (by simp), ih, sum_Icc_succ_top (by omega)]
     push_cast; ring
-
-/-- Generating function of partitions with parts `≤ N` as a finite product. -/
-private lemma mk_card_restricted_le_eq_prod_geomSeriesOnMultiples (N : ℕ) :
-    (PowerSeries.mk fun n ↦ ((Nat.Partition.restricted n (· ≤ N)).card : ℤ)) =
-      ∏ i ∈ range N, PowerSeries.geomSeriesOnMultiples (i + 1) := by
-  rw [Nat.Partition.powerSeriesMk_card_restricted_eq_tprod ℤ (· ≤ N)]
-  rw [tprod_eq_prod (s := range N) (fun i hi ↦ by
-    simp at hi; rw [ite_eq_right_iff.mpr (fun h ↦ absurd h (by omega))])]
-  refine prod_congr rfl fun i hi ↦ ?_
-  simp only [show i + 1 ≤ N by simp at hi; omega, ite_true]
-  have h1 : (∑' j : ℕ, (X : PowerSeries ℤ) ^ ((i + 1) * j)) * (1 - X ^ (i + 1)) = 1 := by
-    simp_rw [pow_mul]
-    exact PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero (by simp)
-  have h2 := PowerSeries.geomSeriesOnMultiples_mul_one_sub_X_pow (Nat.succ_pos i)
-  have hne : (1 - X ^ (i + 1) : PowerSeries ℤ) ≠ 0 := by
-    intro h
-    have := congrArg (coeff 0) h
-    simp at this
-  exact mul_right_cancel₀ hne (h1.trans h2.symm)
-
-/-- The coefficients `n ≤ N` of `∏_{m ≤ N} 1/(1 - Xᵐ)` are `p(n)`. -/
-private lemma coeff_prod_geomSeriesOnMultiples {n N : ℕ} (hn : n ≤ N) :
-    coeff n (∏ i ∈ range N, PowerSeries.geomSeriesOnMultiples (i + 1)) = partitionFunction n := by
-  rw [← mk_card_restricted_le_eq_prod_geomSeriesOnMultiples, coeff_mk, Nat.Partition.restricted]
-  congr 1
-  rw [Finset.filter_true_of_mem fun p _ i hi ↦ (Nat.Partition.le_of_mem_parts hi).trans hn]
-  rfl
-
-/-- `∏_{m ≤ N} (1 - tᵐ)⁻¹ ≤ exp(1/(1 - t)²)` for `0 ≤ t < 1`. -/
-private lemma prod_inv_one_sub_pow_le_exp {t : ℝ} (ht0 : 0 ≤ t) (ht : t < 1) (N : ℕ) :
-    ∏ i ∈ range N, (1 - t ^ (i + 1))⁻¹ ≤ Real.exp (1 / (1 - t) ^ 2) := by
-  have h1t : 0 < 1 - t := by linarith
-  calc ∏ i ∈ range N, (1 - t ^ (i + 1))⁻¹ ≤ ∏ i ∈ range N, Real.exp (t ^ i / (1 - t)) := by
-        apply prod_le_prod₀ (fun i _ ↦ ?_) (fun i _ ↦ ?_)
-        · have : t ^ (i + 1) < 1 := pow_lt_one₀ ht0 ht (by omega)
-          exact inv_nonneg.mpr (by linarith)
-        · have hu : t ^ (i + 1) ≤ t := pow_le_of_le_one ht0 ht.le (by omega)
-          have hu0 : 0 ≤ t ^ (i + 1) := pow_nonneg ht0 _
-          have hd : 0 < 1 - t ^ (i + 1) := by linarith
-          calc (1 - t ^ (i + 1))⁻¹ = t ^ (i + 1) / (1 - t ^ (i + 1)) + 1 := by
-                field_simp; ring
-            _ ≤ Real.exp (t ^ (i + 1) / (1 - t ^ (i + 1))) := Real.add_one_le_exp _
-            _ ≤ Real.exp (t ^ i / (1 - t)) := by
-                apply Real.exp_le_exp.mpr
-                rw [div_le_div_iff₀ hd h1t]
-                have : t ^ (i + 1) = t * t ^ i := by ring
-                have hti : 0 ≤ t ^ i := pow_nonneg ht0 _
-                have hti1 : t ^ (i + 1) ≤ t ^ i := pow_le_pow_of_le_one ht0 ht.le (by omega)
-                nlinarith
-    _ = Real.exp (∑ i ∈ range N, t ^ i / (1 - t)) := (Real.exp_sum _ _).symm
-    _ ≤ Real.exp (1 / (1 - t) ^ 2) := by
-        apply Real.exp_le_exp.mpr
-        rw [← sum_div]
-        have : ∑ i ∈ range N, t ^ i ≤ 1 / (1 - t) := by
-          simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := N) ht0 ht
-        calc (∑ i ∈ range N, t ^ i) / (1 - t) ≤ (1 / (1 - t)) / (1 - t) := by gcongr
-          _ = 1 / (1 - t) ^ 2 := by field_simp
-
-/-- `∑ p(n) tⁿ` converges for `0 ≤ t < 1`. -/
-private lemma summable_partitionFunction_mul_pow {t : ℝ} (ht0 : 0 ≤ t) (ht : t < 1) :
-    Summable fun n ↦ (partitionFunction n : ℝ) * t ^ n := by
-  refine summable_of_sum_range_le (c := Real.exp (1 / (1 - t) ^ 2))
-    (fun n ↦ by positivity) fun N ↦ ?_
-  set Q := ∏ i ∈ range N, PowerSeries.geomSeriesOnMultiples (i + 1)
-  have hx : ‖(t : ℂ)‖ < 1 := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht0]; exact ht
-  have hQ : PowerSeries.HasSumAt Q (t : ℂ) (∏ i ∈ range N, (1 - (t : ℂ) ^ (i + 1))⁻¹) :=
-    PowerSeries.HasSumAt.prod _ fun i _ ↦ PowerSeries.hasSumAt_geomSeriesOnMultiples
-        (Nat.succ_pos i) hx
-  have hre := Complex.hasSum_re (PowerSeries.hasSumAt_int_iff.mp hQ)
-  have hv : (∏ i ∈ range N, (1 - (t : ℂ) ^ (i + 1))⁻¹).re = ∏ i ∈ range N, (1 - t ^ (i + 1))⁻¹ := by
-    rw [show (∏ i ∈ range N, (1 - (t : ℂ) ^ (i + 1))⁻¹) =
-      ((∏ i ∈ range N, (1 - t ^ (i + 1))⁻¹ : ℝ) : ℂ) by push_cast; rfl, Complex.ofReal_re]
-  rw [hv] at hre
-  have hterm : ∀ n, ((((coeff n Q : ℤ) : ℂ) * (t : ℂ) ^ n)).re = ((coeff n Q : ℤ) : ℝ) * t ^ n := by
-    intro n
-    rw [show (((coeff n Q : ℤ) : ℂ) * (t : ℂ) ^ n) = ((((coeff n Q : ℤ) : ℝ) * t ^ n : ℝ) : ℂ) by
-      push_cast; rfl, Complex.ofReal_re]
-  simp only [hterm] at hre
-  have hnn : ∀ n, 0 ≤ ((coeff n Q : ℤ) : ℝ) * t ^ n := by
-    intro n
-    have : coeff n Q = ((Nat.Partition.restricted n (· ≤ N)).card : ℤ) := by
-      simp only [Q]; rw [← mk_card_restricted_le_eq_prod_geomSeriesOnMultiples, coeff_mk]
-    rw [this]; positivity
-  calc ∑ n ∈ range N, (partitionFunction n : ℝ) * t ^ n
-      = ∑ n ∈ range N, ((coeff n Q : ℤ) : ℝ) * t ^ n := by
-        refine sum_congr rfl fun n hn ↦ ?_
-        rw [coeff_prod_geomSeriesOnMultiples (by simp at hn; omega)]; simp
-    _ ≤ ∏ i ∈ range N, (1 - t ^ (i + 1))⁻¹ := sum_le_hasSum _ (fun n _ ↦ hnn n) hre
-    _ ≤ _ := prod_inv_one_sub_pow_le_exp ht0 ht N
 
 /-- The pentagonal series converges absolutely to Euler's function in the unit disc. -/
 private lemma hasSumAt_pentagonalSeries {x : ℂ} (hx : ‖x‖ < 1) :
@@ -570,7 +468,23 @@ theorem eta_transform (A : SL(2, ℤ)) (hc : 0 < A 1 0) (τ : ℍ) :
 theorem hasSum_partitionFunction_five {x : ℂ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ ↦ (partitionFunction (5 * n + 4) : ℂ) * x ^ n)
       (5 * eulerReciprocal (x ^ 5) ^ 5 / eulerReciprocal x ^ 6) := by
-  sorry
+  have hx5 : ‖x ^ 5‖ < 1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hx (by norm_num)
+  have hS := hasSumAt_mk_partitionFunction_mul_add (a := 5) (by norm_num) 4 hx
+  have hf := hasSumAt_pentagonalSeries hx
+  have hf5 := hasSumAt_expand (p := 5) (by decide)
+    (hasSumAt_pentagonalSeries hx5)
+  have hL := hS.mul (hf.pow 6)
+  rw [partitionPowerSeries_five_dissection] at hL
+  have hR := (PowerSeries.hasSumAt_C (5 : ℤ) x).mul (hf5.pow 5)
+  simp only [map_ofNat, algebraMap_int_eq] at hR
+  have hE := hL.unique hR
+  have h0 := eulerFunction_ne_zero_of_norm_lt_one hx
+  rw [(hasProd_eulerReciprocal hx).2, (hasProd_eulerReciprocal hx5).2]
+  rw [PowerSeries.hasSumAt_int_iff] at hS
+  simp only [PowerSeries.coeff_mk] at hS
+  convert hS using 1
+  field_simp
+  linear_combination hE.symm
 
 /-- §27.14(v) (Ono): for every prime `q > 3` there are integers `a > 0` and `b ≥ 0` with
 `p(an + b) ≡ 0 (mod q)` for all `n`. -/

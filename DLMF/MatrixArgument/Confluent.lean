@@ -148,9 +148,8 @@ theorem integrableOn_matrixKummerPsi {m : ℕ} {a : ℂ} (b : ℂ) (ha : ((m : �
       refine Finset.prod_le_prod₀ (fun i _ => by have := (hX.eigenvalues_pos i).le; linarith)
         fun i _ => ?_
       have h1 := Real.add_one_le_exp (δ * hX.isHermitian.eigenvalues i)
-      have h2 := (hX.eigenvalues_pos i).le
       rw [le_inv_mul_iff₀ hδpos]
-      nlinarith
+      nlinarith [h1, (hX.eigenvalues_pos i).le]
     have hpow : (1 + A).det ^ c ≤ δ ^ (-((m : ℝ) * c)) * Real.exp (ε * A.trace) := by
       calc (1 + A).det ^ c ≤ ((δ⁻¹) ^ m * Real.exp (δ * A.trace)) ^ c :=
             Real.rpow_le_rpow (by linarith [hone X hX]) hdet1 hc0.le
@@ -241,7 +240,7 @@ theorem hasIntegralOn_matrixKummerPsi_mellin {m : ℕ} {a b c : ℂ}
         (multivariateGamma m a * multivariateGamma m (a - b + ((m : ℂ) + 1) / 2))) := by
   set ν := (TauCeti.symmetricLebesgue m).restrict (posDefCone m)
   have hmc : MeasurableSet (posDefCone m) := TauCeti.measurableSet_posDefMatrix m
-  set p : ℂ := ((m : ℂ) + 1) / 2 with hp
+  set p : ℂ := ((m : ℂ) + 1) / 2
   set α := a - c
   set β := c - b + p
   have hc' : ((m : ℝ) - 1) / 2 < c.re := by linarith
@@ -386,7 +385,20 @@ theorem tendsto_matrixHypergeometric1F1_matrixBesselA {m : ℕ} {ν : ℂ}
     {T : Matrix (Fin m) (Fin m) ℝ} (hT : T.IsHermitian) :
     Tendsto (fun a : ℝ => matrixHypergeometric1F1 a (ν + ((m : ℂ) + 1) / 2) (-(a⁻¹ • T))) atTop
       (𝓝 (matrixBesselA ν T / matrixBesselA ν (0 : Matrix (Fin m) (Fin m) ℝ))) := by
-  sorry
+  have h := tendsto_matrixHypergeometricPFQ_snoc (![] : Fin 0 → ℂ) ![ν + ((m : ℂ) + 1) / 2]
+    (fun j => by fin_cases j; exact hν) (Nat.zero_le 1) (-T) hT.neg
+  have hlim : matrixBesselA ν T / matrixBesselA ν (0 : Matrix (Fin m) (Fin m) ℝ) =
+      matrixHypergeometricPFQ ![] ![ν + ((m : ℂ) + 1) / 2] (-T) := by
+    rw [matrixBesselA_eq_matrixHypergeometric0F1, matrixBesselA_eq_matrixHypergeometric0F1,
+      neg_zero, matrixHypergeometric0F1, matrixHypergeometric0F1, matrixHypergeometricPFQ_zero,
+      mul_one, mul_div_assoc, mul_div_cancel₀ _ (one_div_ne_zero hν)]
+  rw [hlim]
+  refine h.congr fun γ => ?_
+  rw [matrixHypergeometric1F1, smul_neg]
+  congr 1
+  funext i
+  fin_cases i
+  rfl
 
 /-- DLMF 35.6.10: `lim_{a→∞} Γ_m(a) Ψ(a + ν; ν + (m+1)/2; a⁻¹T) = B_ν(T)` (real `a → +∞`),
 for `T ∈ Ω`. -/

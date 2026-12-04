@@ -11,6 +11,7 @@ public import DLMF.ExpIntegrals.Basic.Functions
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.ExpIntegrals.AsymptoticRemainders
 
 /-!
 # Asymptotic formulas: primes (DLMF §27.12)
@@ -183,14 +184,6 @@ theorem primePi_legendre {x : ℝ} (hx : 1 ≤ x) :
   rw [← hN, ← hy, hcount]
   push_cast; ring
 
-/-- DLMF 27.12.4: the asymptotic expansion `π(x) ∼ ∑_{k≥1} (k-1)! x/(ln x)^k` as `x → ∞`. -/
-@[dlmf 27.12.E4]
-theorem primePi_hasAsymptoticExpansion :
-    HasAsymptoticExpansion atTop (fun k x ↦ x / Real.log x ^ (k + 1))
-      (fun k ↦ (Nat.factorial k : ℝ))
-      (fun x ↦ (primePi x : ℝ)) := by
-  sorry
-
 /-- DLMF 27.12.5 (de la Vallée Poussin): there is `c > 0` with
 `|π(x) - li(x)| = O(x exp(-c (ln x)^{1/2}))`. -/
 @[dlmf 27.12.E5]
@@ -198,6 +191,47 @@ theorem primePi_sub_li_isBigO :
     ∃ c : ℝ, 0 < c ∧ (fun x : ℝ ↦ (primePi x : ℝ) - li x) =O[atTop]
       fun x ↦ x * Real.exp (-c * Real.log x ^ (1 / 2 : ℝ)) := by
   sorry
+
+/-- `x exp(-c (ln x)^{1/2}) = O(x / (ln x)^N)` for `c > 0` and every `N`. -/
+theorem isBigO_mul_exp_neg_mul_sqrt_log {c : ℝ} (hc : 0 < c) (N : ℕ) :
+    (fun x : ℝ ↦ x * Real.exp (-c * Real.log x ^ (1 / 2 : ℝ))) =O[atTop]
+      fun x ↦ x / Real.log x ^ N := by
+  -- `(ln x)^N exp(-c (ln x)^{1/2}) → 0`
+  have hs : Tendsto (fun x : ℝ ↦ Real.log x ^ (1 / 2 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp Real.tendsto_log_atTop
+  have h0 := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (2 * N) c hc).comp hs
+  have hb : (fun x : ℝ ↦ Real.log x ^ N * Real.exp (-c * Real.log x ^ (1 / 2 : ℝ))) =O[atTop]
+      fun _ ↦ (1 : ℝ) := by
+    refine (h0.isBigO_one ℝ).congr' ?_ EventuallyEq.rfl
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    have hl : 0 ≤ Real.log x := Real.log_nonneg hx
+    simp only [Function.comp_apply]
+    rw [← Real.rpow_mul hl, show (1 / 2 : ℝ) * (2 * N) = N by ring, Real.rpow_natCast,
+      neg_mul]
+  refine ((isBigO_refl (fun x : ℝ ↦ x / Real.log x ^ N) atTop).mul hb).congr' ?_ ?_
+  · filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    have hl : Real.log x ^ N ≠ 0 := pow_ne_zero _ (Real.log_pos hx).ne'
+    field_simp
+  · exact Eventually.of_forall fun x ↦ mul_one _
+
+/-- DLMF 27.12.4: the asymptotic expansion `π(x) ∼ ∑_{k≥1} (k-1)! x/(ln x)^k` as `x → ∞`. -/
+@[dlmf 27.12.E4]
+theorem primePi_hasAsymptoticExpansion :
+    HasAsymptoticExpansion atTop (fun k x ↦ x / Real.log x ^ (k + 1))
+      (fun k ↦ (Nat.factorial k : ℝ))
+      (fun x ↦ (primePi x : ℝ)) := by
+  obtain ⟨c, hc, hO⟩ := primePi_sub_li_isBigO
+  have hli : HasAsymptoticExpansion atTop (fun k x ↦ x / Real.log x ^ (k + 1))
+      (fun k ↦ (Nat.factorial k : ℝ)) li := by
+    refine (DLMF.Confluent.expIntegralEi_asymptotic.comp_tendsto
+      Real.tendsto_log_atTop).congr_scale fun n ↦ ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    simp only [Real.exp_log hx]
+  have hrem : HasAsymptoticExpansion atTop (fun k x ↦ x / Real.log x ^ (k + 1)) 0
+      (fun x ↦ (primePi x : ℝ) - li x) :=
+    hasAsymptoticExpansion_zero_iff.mpr fun N ↦ hO.trans (isBigO_mul_exp_neg_mul_sqrt_log hc _)
+  refine ((hli.add hrem).congr_coeff fun n ↦ by simp).congr' (Eventually.of_forall fun x ↦ ?_)
+  simp
 
 /-- DLMF 27.12.6 (Korobov, Vinogradov): there is `d > 0` with
 `|π(x) - li(x)| = O(x exp(-d (ln x)^{3/5} (ln ln x)^{-1/5}))`. -/
