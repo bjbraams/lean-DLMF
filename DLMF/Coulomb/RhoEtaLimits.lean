@@ -27,6 +27,7 @@ import Mathlib.Analysis.PSeries
 import DLMF.Bessel.Basic.RegularizedSeries
 import DLMF.Coulomb.RhoEtaSmallRho
 import DLMF.Bessel.Elementary
+import DLMF.Coulomb.RhoEtaAsymptotics
 
 /-!
 # Coulomb functions: limiting forms
@@ -1030,7 +1031,7 @@ theorem coulomb_isEquivalent_eta_atTop (ℓ : ℕ) {c : ℝ} (hc : 0 < c) :
     (fun η : ℝ => (coulombG ℓ η (c / η) : ℂ)) ~[atTop]
       (fun η => (2 * (2 * η) ^ ℓ / ((2 * ℓ + 1)! * coulombC ℓ η) * Real.sqrt (2 * c) : ℝ) *
         besselK (2 * ℓ + 1) (Real.sqrt (8 * c))) := by
-  refine ⟨?_, sorry⟩
+  refine ⟨?_, coulombG_isEquivalent_eta_atTop ℓ hc⟩
   have hl0 : ∀ᶠ η : ℝ in atTop, η ≠ 0 := (eventually_gt_atTop 0).mono fun η h => h.ne'
   have h := (tendsto_coulombF_eta ℓ hc.ne' tendsto_inv_atTop_zero hl0).const_mul
     (((2 * c) ^ (ℓ + 1) : ℂ) / (2 * ℓ + 1)!)
@@ -1118,7 +1119,7 @@ theorem coulomb_zero_deriv_isEquivalent_eta_atTop {c : ℝ} (hc : 0 < c) :
     (fun η : ℝ => ((deriv (coulombG 0 η) (c / η) : ℝ) : ℂ)) ~[atTop]
       (fun η => (-2 * Real.exp (π * η) * Real.sqrt (2 * η / π) : ℝ) *
         besselK 0 (Real.sqrt (8 * c))) := by
-  refine ⟨?_, sorry⟩
+  refine ⟨?_, coulombG_zero_deriv_isEquivalent_eta_atTop hc coulombC_zero_isEquivalent_atTop⟩
   have hl0 : ∀ᶠ η : ℝ in atTop, η ≠ 0 := (eventually_gt_atTop 0).mono fun η h => h.ne'
   have hX0 := tendsto_coulombF_eta 0 hc.ne' tendsto_inv_atTop_zero hl0
   have hX1 := tendsto_coulombF_eta 1 hc.ne' tendsto_inv_atTop_zero hl0
@@ -1210,7 +1211,7 @@ theorem coulomb_eta_atBot' (ℓ : ℕ) {c : ℝ} (hc : c < 0) :
     Tendsto (fun η : ℝ => (coulombG ℓ η (c / η) : ℂ) /
         ((-π * (-2 * η) ^ ℓ / ((2 * ℓ + 1)! * coulombC ℓ η) : ℝ) : ℂ)) atBot
       (𝓝 (Real.sqrt (-2 * c) * besselY (2 * ℓ + 1) (Real.sqrt (-8 * c)))) := by
-  refine ⟨?_, sorry⟩
+  refine ⟨?_, tendsto_coulombG_eta_atBot ℓ hc⟩
   have hl0 : ∀ᶠ η : ℝ in atBot, η ≠ 0 := (eventually_lt_atBot 0).mono fun η h => h.ne
   have h := (tendsto_coulombF_eta ℓ hc.ne tendsto_inv_atBot_zero hl0).const_mul
     (((-2 * c) ^ (ℓ + 1) : ℂ) / (2 * ℓ + 1)!)
