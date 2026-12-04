@@ -19,7 +19,7 @@ The off-diagonal Euler phase is `i`, as in the source.
 public noncomputable section
 
 open MeasureTheory
-open scoped Matrix
+open scoped Matrix ComplexConjugate
 
 namespace DLMF.SphericalHarmonics
 
@@ -39,11 +39,38 @@ theorem suTwoEulerMatrix_def (θ φ ψ : ℝ) :
       let b := Complex.I * Complex.exp (Complex.I * (φ - ψ) / 2) * Real.sin (θ / 2)
       !![a, b; -star b, star a] := rfl
 
+/-- A Cayley–Klein matrix `!![a, b; -b̄, ā]` with `|a|² + |b|² = 1` is special unitary. -/
+theorem cayleyKleinMatrix_mem {a b : ℂ} (h : a * conj a + b * conj b = 1) :
+    !![a, b; -star b, star a] ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
+  refine Matrix.mem_specialUnitaryGroup_iff.mpr ⟨?_, ?_⟩
+  · rw [Matrix.mem_unitaryGroup_iff]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply] <;>
+      first | ring1 | linear_combination h
+  · rw [Matrix.det_fin_two_of, Complex.star_def]
+    linear_combination h
+
 /-- Every Euler matrix is special unitary. Andrews–Askey–Roy,
 *Special Functions*, §9.12. -/
 theorem suTwoEulerMatrix_mem (θ φ ψ : ℝ) :
     suTwoEulerMatrix θ φ ψ ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
-  sorry
+  refine cayleyKleinMatrix_mem ?_
+  have h1 (x : ℝ) :
+      Complex.exp (Complex.I * x / 2) * conj (Complex.exp (Complex.I * x / 2)) = 1 := by
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq,
+      show Complex.I * x / 2 = ((x / 2 : ℝ) : ℂ) * Complex.I by push_cast; ring,
+      Complex.norm_exp_ofReal_mul_I]
+    norm_num
+  have h2 := h1 (φ + ψ)
+  have h3 := h1 (φ - ψ)
+  have h4 : (Real.cos (θ / 2) : ℂ) ^ 2 + (Real.sin (θ / 2) : ℂ) ^ 2 = 1 := by
+    exact_mod_cast Real.cos_sq_add_sin_sq (θ / 2)
+  push_cast at h2 h3
+  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
+  set e := Complex.exp (Complex.I * (↑φ - ↑ψ) / 2)
+  linear_combination (Real.cos (θ / 2) : ℂ) ^ 2 * h2 + (Real.sin (θ / 2) : ℂ) ^ 2 * h3 + h4 -
+    (Real.sin (θ / 2) : ℂ) ^ 2 * e * conj e * Complex.I_sq
 
 /-- Euler-coordinate probability Haar integration, including its exact normalization.
 Andrews–Askey–Roy, *Special Functions*, §§9.12–9.13, pp. 469–473.

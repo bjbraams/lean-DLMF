@@ -8,6 +8,7 @@ module
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 import DLMF.GeneralizedHypergeometric.ClearedTerminating
 import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
+import DLMF.GeneralizedHypergeometric.Thomae
 
 /-!
 # Finite permutation invariants of hypergeometric transformations
@@ -249,6 +250,212 @@ theorem parameters_def (x : Fin 5 → ℂ) : parameters x =
     ![1 / 2 + x 0 + x 3 + x 4, 1 / 2 + x 1 + x 3 + x 4,
       1 / 2 + x 2 + x 3 + x 4, 1 + (∑ i, x i) + x 3, 1 + (∑ i, x i) + x 4] := rfl
 
+/-- The lower parameter `1 + ∑ x + x i` attached to the coordinate `i`. -/
+def pairLower (x : Fin 5 → ℂ) (i : Fin 5) : ℂ := 1 + (∑ t, x t) + x i
+
+/-- The parameter excess `1/2 + ∑ x - x i - x j` attached to the pair `{i, j}`. -/
+def pairExcess (x : Fin 5 → ℂ) (i j : Fin 5) : ℂ := 1 / 2 + (∑ t, x t) - x i - x j
+
+/-- The Gamma-normalized `₃F₂(1)` attached to the pair `{i, j}`: its lower parameters are
+`pairLower x i`, `pairLower x j`, and its upper parameters are `1/2 + x k + x i + x j` for the
+three remaining coordinates `k`. -/
+def pairValue (x : Fin 5 → ℂ) (i j : Fin 5) : ℂ :=
+  generalizedHypergeometric
+      ((univ.filter fun t => t ≠ i ∧ t ≠ j).val.map fun k => 1 / 2 + x k + x i + x j)
+      {pairLower x i, pairLower x j} 1 /
+    (Gamma (pairLower x i) * Gamma (pairLower x j) * Gamma (pairExcess x i j))
+
+/-- The pair excess is symmetric. -/
+theorem pairExcess_comm (x : Fin 5 → ℂ) (i j : Fin 5) :
+    pairExcess x i j = pairExcess x j i := by
+  simp only [pairExcess]; ring
+
+/-- The normalized pair value is symmetric. -/
+theorem pairValue_comm (x : Fin 5 → ℂ) (i j : Fin 5) :
+    pairValue x i j = pairValue x j i := by
+  unfold pairValue
+  have hf : (univ.filter fun t => t ≠ i ∧ t ≠ j) = univ.filter fun t => t ≠ j ∧ t ≠ i :=
+    Finset.filter_congr fun _ _ => and_comm
+  have hg : (fun k => 1 / 2 + x k + x i + x j) = fun k => 1 / 2 + x k + x j + x i := by
+    funext k; ring
+  rw [hf, hg, pairExcess_comm x i j, Multiset.pair_comm (pairLower x i),
+    mul_comm (Gamma (pairLower x i))]
+
+/-- Five distinct coordinates exhausting `Fin 5`: the filter of the complement of `{i, j}`. -/
+theorem filter_ne_ne_val {i j k l m : Fin 5}
+    (hcov : ∀ t : Fin 5, t = i ∨ t = j ∨ t = k ∨ t = l ∨ t = m)
+    (hnd : [i, j, k, l, m].Nodup) :
+    (univ.filter fun t => t ≠ i ∧ t ≠ j).val = {k, l, m} := by
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil, or_false,
+    not_or] at hnd
+  obtain ⟨⟨hij, hik, hil, him⟩, ⟨hjk, hjl, hjm⟩, ⟨hkl, hkm⟩, hlm, -⟩ := hnd
+  refine (Multiset.Nodup.ext (univ.filter _).nodup ?_).mpr ?_
+  · simp only [Multiset.insert_eq_cons, Multiset.nodup_cons, Multiset.mem_cons,
+      Multiset.mem_singleton, Multiset.nodup_singleton, not_or]
+    exact ⟨⟨hkl, hkm⟩, hlm, trivial⟩
+  · intro t
+    simp only [Finset.mem_val, mem_filter, mem_univ, true_and, Multiset.insert_eq_cons,
+      Multiset.mem_cons, Multiset.mem_singleton]
+    constructor
+    · rintro ⟨h1, h2⟩
+      rcases hcov t with rfl | rfl | rfl | rfl | rfl <;> simp_all
+    · rintro (rfl | rfl | rfl) <;> exact ⟨by grind, by grind⟩
+
+/-- One Thomae step, DLMF 16.4.11: the normalized value of the pair `{i, j}` equals that of
+`{i, k}` when the three lower parameters are regular and both excesses have positive real
+part. -/
+theorem pairValue_step (x : Fin 5 → ℂ) {i j k l m : Fin 5}
+    (hcov : ∀ t : Fin 5, t = i ∨ t = j ∨ t = k ∨ t = l ∨ t = m) (hnd : [i, j, k, l, m].Nodup)
+    (hi : ∀ n : ℕ, pairLower x i ≠ -n) (hj : ∀ n : ℕ, pairLower x j ≠ -n)
+    (hk : ∀ n : ℕ, pairLower x k ≠ -n) (hs : 0 < (pairExcess x i j).re)
+    (hs' : 0 < (pairExcess x i k).re) : pairValue x i j = pairValue x i k := by
+  have hT : ∑ t, x t = x i + x j + x k + x l + x m := by
+    have hu : (univ : Finset (Fin 5)) = [i, j, k, l, m].toFinset := by
+      ext t; simpa using hcov t
+    rw [hu, List.sum_toFinset _ hnd]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+    ring
+  have hcov' : ∀ t : Fin 5, t = i ∨ t = k ∨ t = j ∨ t = l ∨ t = m := by
+    intro t; rcases hcov t with h | h | h | h | h <;> simp [h]
+  have hnd' : [i, k, j, l, m].Nodup := by
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil, or_false,
+      not_or] at hnd ⊢
+    tauto
+  unfold pairValue
+  rw [filter_ne_ne_val hcov hnd, filter_ne_ne_val hcov' hnd']
+  simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton]
+  have e₁ : pairLower x i + pairLower x j - (1 / 2 + x l + x i + x j) -
+      (1 / 2 + x m + x i + x j) = pairLower x k := by simp only [pairLower]; rw [hT]; ring
+  have e₂ : pairLower x i + pairLower x j - (1 / 2 + x k + x i + x j) -
+      (1 / 2 + x l + x i + x j) - (1 / 2 + x m + x i + x j) = pairExcess x i j := by
+    simp only [pairLower, pairExcess]; rw [hT]; ring
+  have e₃ : pairLower x j - (1 / 2 + x k + x i + x j) = pairExcess x i k := by
+    simp only [pairLower, pairExcess]; ring
+  have e₄ : pairLower x i - (1 / 2 + x l + x i + x j) = 1 / 2 + x m + x i + x k := by
+    simp only [pairLower]; rw [hT]; ring
+  have e₅ : pairLower x i - (1 / 2 + x m + x i + x j) = 1 / 2 + x l + x i + x k := by
+    simp only [pairLower]; rw [hT]; ring
+  have e₆ : (1 / 2 + x k + x i + x j) = 1 / 2 + x j + x i + x k := by ring
+  have hb : LowerParametersRegular {pairLower x i, pairLower x j, pairLower x i + pairLower x j -
+      (1 / 2 + x l + x i + x j) - (1 / 2 + x m + x i + x j)} := by
+    rw [e₁]
+    intro y hy
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hy
+    rcases hy with rfl | rfl | rfl
+    exacts [hi, hj, hk]
+  have h := ThomaeTransformation.generalizedHypergeometric_eq hb (by rw [e₂]; exact hs)
+    (by rw [e₃]; exact hs')
+  rw [e₁, e₂, e₃, e₄, e₅] at h
+  simp only [Multiset.insert_eq_cons] at h
+  have hm : ((1 / 2 + x m + x i + x k) ::ₘ {1 / 2 + x l + x i + x k} : Multiset ℂ) =
+      (1 / 2 + x l + x i + x k) ::ₘ {1 / 2 + x m + x i + x k} := Multiset.pair_comm _ _
+  rw [h, e₆, hm]
+  have hΓj : Gamma (pairLower x j) ≠ 0 := Gamma_ne_zero hj
+  have hΓs : Gamma (pairExcess x i j) ≠ 0 := Gamma_ne_zero_of_re_pos hs
+  have hΓi : Gamma (pairLower x i) ≠ 0 := Gamma_ne_zero hi
+  have hΓk : Gamma (pairLower x k) ≠ 0 := Gamma_ne_zero hk
+  have hΓs' : Gamma (pairExcess x i k) ≠ 0 := Gamma_ne_zero_of_re_pos hs'
+  field_simp
+
+/-- Two further coordinates complete three distinct ones to an enumeration of `Fin 5`. -/
+theorem exists_complement {i j k : Fin 5} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+    ∃ l m : Fin 5, (∀ t : Fin 5, t = i ∨ t = j ∨ t = k ∨ t = l ∨ t = m) ∧
+      [i, j, k, l, m].Nodup := by
+  revert i j k
+  decide +kernel
+
+/-- One Thomae step between two pairs sharing the coordinate `i`. -/
+theorem pairValue_step_of_ne (x : Fin 5 → ℂ) {i j k : Fin 5} (hij : i ≠ j) (hik : i ≠ k)
+    (hjk : j ≠ k) (hi : ∀ n : ℕ, pairLower x i ≠ -n) (hj : ∀ n : ℕ, pairLower x j ≠ -n)
+    (hk : ∀ n : ℕ, pairLower x k ≠ -n) (hs : 0 < (pairExcess x i j).re)
+    (hs' : 0 < (pairExcess x i k).re) : pairValue x i j = pairValue x i k := by
+  obtain ⟨l, m, hcov, hnd⟩ := exists_complement hij hik hjk
+  exact pairValue_step x hcov hnd hi hj hk hs hs'
+
+/-- Two pairs sharing a coordinate, with regular lower parameters and positive excesses, have
+the same normalized value. -/
+theorem pairValue_eq_of_mem (x : Fin 5 → ℂ) {i j q : Fin 5} (hij : i ≠ j) (hiq : i ≠ q)
+    (hi : ∀ n : ℕ, pairLower x i ≠ -n) (hj : ∀ n : ℕ, pairLower x j ≠ -n)
+    (hq : ∀ n : ℕ, pairLower x q ≠ -n) (hs : 0 < (pairExcess x i j).re)
+    (hs' : 0 < (pairExcess x i q).re) : pairValue x i j = pairValue x i q := by
+  rcases eq_or_ne j q with rfl | hjq
+  · rfl
+  · exact pairValue_step_of_ne x hij hiq hjq hi hj hq hs hs'
+
+/-- Any two pairs with regular lower parameters and positive excesses have the same normalized
+value: at most two Thomae steps, routed through a pair of positive excess. -/
+theorem pairValue_eq (x : Fin 5 → ℂ) {i j p q : Fin 5} (hij : i ≠ j) (hpq : p ≠ q)
+    (hi : ∀ n : ℕ, pairLower x i ≠ -n) (hj : ∀ n : ℕ, pairLower x j ≠ -n)
+    (hp : ∀ n : ℕ, pairLower x p ≠ -n) (hq : ∀ n : ℕ, pairLower x q ≠ -n)
+    (hs : 0 < (pairExcess x i j).re) (hs' : 0 < (pairExcess x p q).re) :
+    pairValue x i j = pairValue x p q := by
+  have hc : ∀ {u v : Fin 5}, 0 < (pairExcess x u v).re → 0 < (pairExcess x v u).re :=
+    fun h => by rwa [pairExcess_comm]
+  rcases eq_or_ne p i with rfl | hpi
+  · exact pairValue_eq_of_mem x hij hpq hp hj hq hs hs'
+  rcases eq_or_ne p j with rfl | hpj
+  · rw [pairValue_comm x i]
+    exact pairValue_eq_of_mem x hij.symm hpq hp hi hq (hc hs) hs'
+  rcases eq_or_ne q i with rfl | hqi
+  · rw [pairValue_comm x p]
+    exact pairValue_eq_of_mem x hij hpq.symm hq hj hp hs (hc hs')
+  rcases eq_or_ne q j with rfl | hqj
+  · rw [pairValue_comm x i, pairValue_comm x p]
+    exact pairValue_eq_of_mem x hij.symm hpq.symm hq hi hp (hc hs) (hc hs')
+  have e := congrArg Complex.re (show pairExcess x i p + pairExcess x j q =
+    pairExcess x i j + pairExcess x p q by simp only [pairExcess]; ring)
+  simp only [Complex.add_re] at e
+  by_cases h : 0 < (pairExcess x i p).re
+  · rw [pairValue_step_of_ne x hij hpi.symm (Ne.symm hpj) hi hj hp hs h, pairValue_comm]
+    exact pairValue_step_of_ne x hpi hpq hqi.symm hp hi hq (hc h) hs'
+  · have h' : 0 < (pairExcess x j q).re := by linarith
+    rw [pairValue_comm, pairValue_step_of_ne x hij.symm hqj.symm hqi.symm hj hi hq (hc hs) h',
+      pairValue_comm, pairValue_comm x p]
+    exact pairValue_step_of_ne x hqj hpq.symm hpj.symm hq hj hp (hc h') (hc hs')
+
+/-- The lower parameter of `parameters (x ∘ π)` in position `3`. -/
+theorem parameters_comp_three (x : Fin 5 → ℂ) (π : Equiv.Perm (Fin 5)) :
+    parameters (x ∘ π) 3 = pairLower x (π 3) := by
+  have hsum : ∑ i, x (π i) = ∑ i, x i := Equiv.sum_comp π x
+  simp [parameters, pairLower, hsum]
+
+/-- The lower parameter of `parameters (x ∘ π)` in position `4`. -/
+theorem parameters_comp_four (x : Fin 5 → ℂ) (π : Equiv.Perm (Fin 5)) :
+    parameters (x ∘ π) 4 = pairLower x (π 4) := by
+  have hsum : ∑ i, x (π i) = ∑ i, x i := Equiv.sum_comp π x
+  simp [parameters, pairLower, hsum]
+
+/-- The parameter excess of `parameters (x ∘ π)`. -/
+theorem parameters_comp_excess (x : Fin 5 → ℂ) (π : Equiv.Perm (Fin 5)) :
+    parameters (x ∘ π) 3 + parameters (x ∘ π) 4 - parameters (x ∘ π) 0 -
+      parameters (x ∘ π) 1 - parameters (x ∘ π) 2 = pairExcess x (π 3) (π 4) := by
+  have hsum : ∑ i, x (π i) = ∑ i, x i := Equiv.sum_comp π x
+  simp [parameters, pairExcess, hsum]
+  rw [← hsum, Fin.sum_univ_five]
+  ring
+
+/-- The Gamma-normalized `₃F₂(1)` of `parameters (x ∘ π)` is the normalized value of the pair
+`{π 3, π 4}`. -/
+theorem normalized_eq_pairValue (x : Fin 5 → ℂ) (π : Equiv.Perm (Fin 5)) :
+    generalizedHypergeometric {(parameters (x ∘ π)) 0, (parameters (x ∘ π)) 1,
+        (parameters (x ∘ π)) 2} {(parameters (x ∘ π)) 3, (parameters (x ∘ π)) 4} 1 /
+      (Gamma ((parameters (x ∘ π)) 3) * Gamma ((parameters (x ∘ π)) 4) *
+        Gamma ((parameters (x ∘ π)) 3 + (parameters (x ∘ π)) 4 -
+          (parameters (x ∘ π)) 0 - (parameters (x ∘ π)) 1 - (parameters (x ∘ π)) 2)) =
+      pairValue x (π 3) (π 4) := by
+  have hcov : ∀ t : Fin 5, t = π 3 ∨ t = π 4 ∨ t = π 0 ∨ t = π 1 ∨ t = π 2 := by
+    intro t
+    obtain ⟨u, rfl⟩ := π.surjective t
+    fin_cases u <;> simp
+  have hnd : [π 3, π 4, π 0, π 1, π 2].Nodup := by
+    have h : [π 3, π 4, π 0, π 1, π 2] = [3, 4, 0, 1, 2].map π := rfl
+    rw [h]
+    exact (List.nodup_map_iff π.injective).mpr (by decide)
+  unfold pairValue
+  rw [filter_ne_ne_val hcov hnd, parameters_comp_excess, parameters_comp_three,
+    parameters_comp_four]
+  rfl
+
 /-- Full `S₅` invariance of the Gamma-normalized `₃F₂(1)`,
 Rao–Lakshminarayanan (4.107)–(4.122). Both ordinary
 series converge on the stated common excess domain. -/
@@ -269,7 +476,24 @@ theorem normalized_threeF2_perm (x : Fin 5 → ℂ) (π : Equiv.Perm (Fin 5))
       (Gamma ((parameters (x ∘ π)) 3) * Gamma ((parameters (x ∘ π)) 4) *
         Gamma ((parameters (x ∘ π)) 3 + (parameters (x ∘ π)) 4 -
           (parameters (x ∘ π)) 0 - (parameters (x ∘ π)) 1 - (parameters (x ∘ π)) 2)) := by
-  sorry
+  refine Eq.trans (b := pairValue x 3 4) (normalized_eq_pairValue x (Equiv.refl _)) ?_
+  rw [normalized_eq_pairValue x π]
+  have m3 : ∀ u v : ℂ, u ∈ ({u, v} : Multiset ℂ) := fun u v => Multiset.mem_cons_self _ _
+  have m4 : ∀ u v : ℂ, v ∈ ({u, v} : Multiset ℂ) :=
+    fun u v => Multiset.mem_cons.mpr (Or.inr (Multiset.mem_singleton_self _))
+  have h3 : ∀ n : ℕ, pairLower x 3 ≠ -n := hreg _ (m3 _ _)
+  have h4 : ∀ n : ℕ, pairLower x 4 ≠ -n := hreg _ (m4 _ _)
+  have hp : ∀ n : ℕ, pairLower x (π 3) ≠ -n := by
+    rw [← parameters_comp_three]; exact hreg' _ (m3 _ _)
+  have hq : ∀ n : ℕ, pairLower x (π 4) ≠ -n := by
+    rw [← parameters_comp_four]; exact hreg' _ (m4 _ _)
+  have hs : 0 < (pairExcess x 3 4).re := by
+    have h := parameters_comp_excess x (Equiv.refl _)
+    simp only [Equiv.refl_apply] at h
+    rw [← h]; exact hex
+  have hs' : 0 < (pairExcess x (π 3) (π 4)).re := by
+    rw [← parameters_comp_excess]; exact hex'
+  exact pairValue_eq x (by decide) (π.injective.ne (by decide)) h3 h4 hp hq hs hs'
 
 end ThomaeCoordinates
 end DLMF.Hypergeometric

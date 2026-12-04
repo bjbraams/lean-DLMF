@@ -17,6 +17,7 @@ import DLMFMathlib.Analysis.Complex.IntegerLattice
 import DLMFMathlib.Analysis.Complex.NonInteger
 import Mathlib.Topology.Algebra.Polynomial
 import DLMF.GeneralizedHypergeometric.Thomae
+import DLMF.GeneralizedHypergeometric.ClearedTerminating
 import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
@@ -540,22 +541,6 @@ theorem terminating_to_coupled (N : ℕ) (a b a' b' d e e' : ℂ)
   rw [h₁, h₂, terminating_threeF2_reverse N a b (d + l) e hdNl hfinite,
     ← mul_assoc, hC, mul_assoc]
 
-/-- First labelled Corollary, Rao–Lakshminarayanan (7.131). -/
-theorem coupled_reduction_complementary (N : ℕ) (a a' b' c d e : ℂ)
-    (hreg : LowerParametersRegular {e, 1 + e - c})
-    (hfinite : ∀ k ≤ N, pochhammer c k * pochhammer d k *
-      pochhammer (1 + a - d - N) k * pochhammer (c - e + a' + b') k ≠ 0)
-    (hex : 0 < (1 + e - c - a' - b' - N).re) :
-    Summable (term {e} {a, -(N : ℂ)} {a', b'} ∅ {c, d} {1 + e - c, e} 1 1) ∧
-    value {e} {a, -(N : ℂ)} {a', b'} ∅ {c, d} {1 + e - c, e} 1 1 =
-      pochhammer (d - a) N / pochhammer d N *
-        (Gamma (1 + e - c) * Gamma (1 + e - c - a' - b') /
-          (Gamma (1 + e - c - a') * Gamma (1 + e - c - b'))) *
-        generalizedHypergeometricTruncated N
-          {-(N : ℂ), a, c - e + a', c - e + b'}
-          {c, 1 + a - d - N, c - e + a' + b'} 1 := by
-  sorry
-
 private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
     (hc : ∀ j : ℕ, c ≠ -(j : ℂ)) (he : 0 < (c - a - b - k).re) :
     HasSum (fun l : ℕ => gaussHypergeometricCoeff a b c l * pochhammer (-(l : ℂ)) k)
@@ -605,6 +590,185 @@ private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
     rw [← pow_mul, Nat.mul_comm k 2, pow_mul]
     norm_num
   exact hsum ▸ hf.hasSum
+
+private theorem saalschutz_binomial_convolution_of_finite_regular (a b c : ℂ) (N : ℕ)
+    (hc : pochhammer c N ≠ 0) :
+    ∑ k ∈ range (N + 1), (N.choose k : ℂ) * pochhammer a k * pochhammer b k /
+        pochhammer c k * pochhammer (c - a - b) (N - k) =
+      pochhammer (c - a) N * pochhammer (c - b) N / pochhammer c N := by
+  let L (w : ℂ) := ∑ k ∈ range (N + 1), (N.choose k : ℂ) * pochhammer a k * pochhammer b k /
+    pochhammer w k * pochhammer (w - a - b) (N - k)
+  let R (w : ℂ) := pochhammer (w - a) N * pochhammer (w - b) N / pochhammer w N
+  have hP (k : ℕ) : Continuous (fun w : ℂ => pochhammer w k) :=
+    (ascPochhammer ℂ k).continuous
+  have hL : ContinuousAt L c := by
+    apply tendsto_finsetSum
+    intro k hk
+    have hk' : k ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hk)
+    have hp := (hP (N - k)).comp (by fun_prop : Continuous (fun w : ℂ => w - a - b))
+    exact (continuousAt_const.div (hP k).continuousAt
+      (pochhammer_ne_zero_of_le hk' hc)).mul hp.continuousAt
+  have hR : ContinuousAt R c :=
+    (((hP N).comp (by fun_prop : Continuous (fun w : ℂ => w - a))).mul
+      ((hP N).comp (by fun_prop : Continuous (fun w : ℂ => w - b)))).continuousAt.div
+      (hP N).continuousAt hc
+  apply tendsto_nhds_unique_of_eventuallyEq
+    (hL.tendsto.mono_left nhdsWithin_le_nhds : Tendsto L (𝓝[≠] c) (𝓝 (L c)))
+    (hR.tendsto.mono_left nhdsWithin_le_nhds)
+  filter_upwards [eventually_mem_integerComplement_nhdsNE c] with w hw
+  exact saalschutz_binomial_convolution a b w (not_neg_nat_of_mem_integerComplement hw) N
+
+/-- One Sheppard step for the terminating `₃F₂(1)` in quotient form:
+`₃F₂(-N, b, a; c, d; 1) = (d - a)_N / (d)_N · ₃F₂(-N, a, c - b; c, 1 + a - d - N; 1)`. -/
+private theorem truncated_threeF2_sheppard (N : ℕ) (a b c d : ℂ) (hc : pochhammer c N ≠ 0)
+    (hd : pochhammer d N ≠ 0) (hδ : pochhammer (1 + a - d - N) N ≠ 0) :
+    generalizedHypergeometricTruncated N {-(N : ℂ), b, a} {c, d} 1 =
+      pochhammer (d - a) N / pochhammer d N *
+        generalizedHypergeometricTruncated N {-(N : ℂ), a, c - b} {c, 1 + a - d - N} 1 := by
+  have hpair {u v : ℂ} (hu : pochhammer u N ≠ 0) (hv : pochhammer v N ≠ 0) :
+      ∀ y ∈ ({u, v} : Multiset ℂ), pochhammer y N ≠ 0 := by
+    intro y hy
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hy
+    rcases hy with rfl | rfl
+    exacts [hu, hv]
+  have h := generalizedClearedFiniteHG_sheppard N a b c d
+  rw [generalizedClearedFiniteHG_eq_mul _ _ (hpair hc hd),
+    generalizedClearedFiniteHG_eq_mul _ _ (hpair hc hδ)] at h
+  simp only [pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons,
+    Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton] at h
+  have hP := pochhammer_eq_pochhammer_sub_mul (d - a) (le_refl N)
+  rw [show 1 - (d - a) - N = 1 + a - d - N by ring, Nat.sub_self, pochhammer_zero,
+    one_mul] at hP
+  apply mul_left_cancel₀ (mul_ne_zero hc hd)
+  simp only [Multiset.insert_eq_cons]
+  rw [h, hP]
+  field_simp
+
+set_option maxHeartbeats 800000 in
+/-- First labelled Corollary, Rao–Lakshminarayanan (7.131). -/
+theorem coupled_reduction_complementary (N : ℕ) (a a' b' c d e : ℂ)
+    (hreg : LowerParametersRegular {e, 1 + e - c})
+    (hfinite : ∀ k ≤ N, pochhammer c k * pochhammer d k *
+      pochhammer (1 + a - d - N) k * pochhammer (c - e + a' + b') k ≠ 0)
+    (hex : 0 < (1 + e - c - a' - b' - N).re) :
+    Summable (term {e} {a, -(N : ℂ)} {a', b'} ∅ {c, d} {1 + e - c, e} 1 1) ∧
+    value {e} {a, -(N : ℂ)} {a', b'} ∅ {c, d} {1 + e - c, e} 1 1 =
+      pochhammer (d - a) N / pochhammer d N *
+        (Gamma (1 + e - c) * Gamma (1 + e - c - a' - b') /
+          (Gamma (1 + e - c - a') * Gamma (1 + e - c - b'))) *
+        generalizedHypergeometricTruncated N
+          {-(N : ℂ), a, c - e + a', c - e + b'}
+          {c, 1 + a - d - N, c - e + a' + b'} 1 := by
+  have he : ∀ j : ℕ, e ≠ -(j : ℂ) := hreg e (by simp)
+  have hE : ∀ j : ℕ, 1 + e - c ≠ -(j : ℂ) := hreg (1 + e - c) (by simp)
+  have hB (k : ℕ) (hk : k ≤ N) := hfinite k hk
+  have hc (k : ℕ) (hk : k ≤ N) : pochhammer c k ≠ 0 := by
+    have := hB k hk; simp only [mul_ne_zero_iff] at this; exact this.1.1.1
+  have hd (k : ℕ) (hk : k ≤ N) : pochhammer d k ≠ 0 := by
+    have := hB k hk; simp only [mul_ne_zero_iff] at this; exact this.1.1.2
+  have hδ (k : ℕ) (hk : k ≤ N) : pochhammer (1 + a - d - N) k ≠ 0 := by
+    have := hB k hk; simp only [mul_ne_zero_iff] at this; exact this.1.2
+  have hR (k : ℕ) (hk : k ≤ N) : pochhammer (c - e + a' + b') k ≠ 0 := by
+    have := hB k hk; simp only [mul_ne_zero_iff] at this; exact this.2
+  have hfac (k : ℕ) : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+  let F := term {e} {a, -(N : ℂ)} {a', b'} ∅ {c, d} {1 + e - c, e} 1 1
+  have hFkl (k l : ℕ) : F (k,l) = pochhammer e (k + l) * (pochhammer a k *
+      pochhammer (-(N : ℂ)) k) * (pochhammer a' l * pochhammer b' l) /
+      (pochhammer c k * pochhammer d k * (pochhammer (1 + e - c) l * pochhammer e l) *
+        k ! * l !) := by
+    simp only [F, term_def, coefficient_def, pochhammerProduct, Multiset.insert_eq_cons,
+      Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton,
+      Multiset.empty_eq_zero, Multiset.map_zero, Multiset.prod_zero, one_pow, mul_one, one_mul]
+  have hz (k l : ℕ) (hk : N < k) : F (k,l) = 0 := by
+    rw [hFkl, pochhammer_neg_nat_eq_zero hk]
+    simp
+  have hb (k : ℕ) (hk : k ≤ N) : 0 < (1 + e - c - a' - b' - k).re := by
+    simp only [sub_re, add_re, one_re, natCast_re] at hex ⊢
+    linarith [(Nat.cast_le.mpr hk : (k : ℝ) ≤ N)]
+  have hF : Summable F := by
+    refine summable_of_terminating_first N (fun k hk => ?_) hz
+    have hl := (generalizedHypergeometric_one_hasSum (a := {e + k, a', b'})
+      (b := {e, 1 + e - c}) (by simp) (regular_pair he hE) (by
+        have h := hb k hk
+        simp only [sub_re, add_re, one_re, natCast_re] at h
+        simp [parameterExcess, add_re, sub_re, natCast_re]
+        linarith only [h])).summable
+    refine (hl.mul_left (pochhammer a k * pochhammer (-(N : ℂ)) k * pochhammer e k /
+      (pochhammer c k * pochhammer d k * k !))) |>.congr fun l => ?_
+    rw [hFkl]
+    simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.insert_eq_cons,
+      Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton]
+    rw [pochhammer_add e k l]
+    field_simp [pochhammer_ne_zero_of_not_neg_nat he k, pochhammer_ne_zero_of_not_neg_nat he l,
+      pochhammer_ne_zero_of_not_neg_nat hE l, hc k hk, hd k hk, hfac k, hfac l]
+  refine ⟨hF, ?_⟩
+  let W := gaussHypergeometricCoeff a' b' (1 + e - c)
+  let K := pochhammer (d - a) N / pochhammer d N
+  let X (k : ℕ) := pochhammer (-(N : ℂ)) k * pochhammer a k /
+    (pochhammer c k * pochhammer (1 + a - d - N) k * k !)
+  let D (k j : ℕ) := K * X k * (k.choose j : ℂ) * pochhammer (c - e) (k - j)
+  have hrow (l : ℕ) : (∑' k, F (k,l)) =
+      ∑ k ∈ range (N + 1), ∑ j ∈ range (k + 1), D k j * (W l * pochhammer (-(l : ℂ)) j) := by
+    rw [tsum_eq_sum (s := range (N + 1)) (fun k hk => hz k l (by simpa using hk))]
+    have hsh := truncated_threeF2_sheppard N a (e + l) c d (hc N le_rfl) (hd N le_rfl)
+      (hδ N le_rfl)
+    simp only [generalizedHypergeometricTruncated, generalizedHypergeometricCoeff,
+      pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
+      Multiset.prod_cons, Multiset.prod_singleton, one_pow, mul_one] at hsh
+    have hrow1 : (∑ k ∈ range (N + 1), F (k,l)) = W l *
+        ∑ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k * (pochhammer (e + l) k *
+          pochhammer a k) / (pochhammer c k * pochhammer d k * k !) := by
+      rw [mul_sum]
+      refine sum_congr rfl fun k hk => ?_
+      have hk' : k ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hk)
+      rw [hFkl, add_comm k l, pochhammer_add e l k]
+      simp only [W, gaussHypergeometricCoeff]
+      field_simp [hc k hk', hd k hk', hfac k, hfac l, pochhammer_ne_zero_of_not_neg_nat he l,
+        pochhammer_ne_zero_of_not_neg_nat hE l]
+    rw [hrow1, hsh, mul_sum, mul_sum]
+    refine sum_congr rfl fun k _ => ?_
+    have hV := pochhammer_add_binomial_sum (-(l : ℂ)) (c - e) k
+    rw [show -(l : ℂ) + (c - e) = c - (e + l) by ring] at hV
+    rw [← hV]
+    simp only [mul_sum, sum_div]
+    refine sum_congr rfl fun j _ => ?_
+    simp only [D, X, K]
+    ring
+  let G := Gamma (1 + e - c) * Gamma (1 + e - c - a' - b') /
+    (Gamma (1 + e - c - a') * Gamma (1 + e - c - b'))
+  have hmoment (k : ℕ) (hk : k ∈ range (N + 1)) (j : ℕ) (hj : j ∈ range (k + 1)) :
+      HasSum (fun l => D k j * (W l * pochhammer (-(l : ℂ)) j))
+        (D k j * (G * (pochhammer a' j * pochhammer b' j /
+          pochhammer (1 + a' + b' - (1 + e - c)) j))) := by
+    have hjN : j ≤ N := by
+      have := mem_range.mp hk; have := mem_range.mp hj; omega
+    exact (hasSum_gauss_shifted_factorial_moment a' b' (1 + e - c) j hE (hb j hjN)).mul_left _
+  change (∑' p, F p) = _
+  rw [tsum_term_comm _ hF]
+  simp_rw [hrow]
+  rw [(hasSum_sum fun k hk => hasSum_sum fun j hj => hmoment k hk j hj).tsum_eq,
+    generalizedHypergeometricTruncated, mul_sum]
+  refine sum_congr rfl fun k hk => ?_
+  have hk' : k ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hk)
+  have hS := saalschutz_binomial_convolution_of_finite_regular a' b' (c - e + a' + b') k
+    (hR k hk')
+  rw [show c - e + a' + b' - a' - b' = c - e by ring,
+    show c - e + a' + b' - a' = c - e + b' by ring,
+    show c - e + a' + b' - b' = c - e + a' by ring] at hS
+  rw [show 1 + a' + b' - (1 + e - c) = c - e + a' + b' by ring]
+  have hsum : (∑ j ∈ range (k + 1), D k j * (G * (pochhammer a' j * pochhammer b' j /
+      pochhammer (c - e + a' + b') j))) = K * X k * G *
+        ∑ j ∈ range (k + 1), (k.choose j : ℂ) * pochhammer a' j * pochhammer b' j /
+          pochhammer (c - e + a' + b') j * pochhammer (c - e) (k - j) := by
+    rw [mul_sum]
+    refine sum_congr rfl fun j _ => ?_
+    simp only [D]
+    ring
+  rw [hsum, hS]
+  simp only [K, X, G, generalizedHypergeometricCoeff, pochhammerProduct,
+    Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
+    Multiset.prod_singleton, one_pow, mul_one]
+  ring
 
 set_option maxHeartbeats 2600000 in
 /-- Second labelled Corollary, Rao–Lakshminarayanan (7.132). -/
@@ -694,6 +858,177 @@ theorem coupled_reduction_shared_lower (N : ℕ) (a a' b' c c' e : ℂ)
   rw [hsign]
   ring
 
+/-- Two Sheppard steps: the cleared terminating `₃F₂(-M, a, b; c, d; 1)` equals the cleared
+`₃F₂(-M, c - a, c - b; c, c + d - a - b; 1)`, for all parameters. -/
+theorem cleared_threeF2_sheppard_twice (M : ℕ) (a b c d : ℂ) :
+    ∑ k ∈ range (M + 1), pochhammer (-(M : ℂ)) k * pochhammer a k * pochhammer b k / k ! *
+        (pochhammer (c + k) (M - k) * pochhammer (d + k) (M - k)) =
+      ∑ k ∈ range (M + 1), pochhammer (-(M : ℂ)) k * pochhammer (c - a) k *
+        pochhammer (c - b) k / k ! *
+        (pochhammer (c + k) (M - k) * pochhammer (c + d - a - b + k) (M - k)) := by
+  have h₁ := generalizedClearedFiniteHG_sheppard M b a c d
+  have h₂ := generalizedClearedFiniteHG_sheppard M (c - a) b c (1 + b - d - M)
+  rw [show 1 + (c - a) - (1 + b - d - M) - M = c + d - a - b by ring] at h₂
+  have h : generalizedClearedFiniteHG M {-(M : ℂ), a, b} {c, d} =
+      generalizedClearedFiniteHG M {-(M : ℂ), c - a, c - b} {c, c + d - a - b} := by
+    rw [h₁, h₂, ← mul_assoc, ← mul_pow]
+    norm_num
+  simpa only [generalizedClearedFiniteHG, pochhammerProduct, Multiset.insert_eq_cons,
+    Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton,
+    mul_assoc] using h
+
+/-- A terminating `₃F₂(-M, a, b; c, d; 1)` after two Sheppard steps, with the factor
+`(c + d - a - b + k)_{M-k}` kept in cleared form. -/
+theorem sum_threeF2_sheppard_twice (M : ℕ) (a b c d : ℂ) (hc : pochhammer c M ≠ 0)
+    (hd : pochhammer d M ≠ 0) :
+    ∑ m ∈ range (M + 1), pochhammer (-(M : ℂ)) m * pochhammer a m * pochhammer b m /
+        (pochhammer c m * pochhammer d m * m !) =
+      (∑ k ∈ range (M + 1), pochhammer (-(M : ℂ)) k * pochhammer (c - a) k *
+        pochhammer (c - b) k * pochhammer (c + d - a - b + k) (M - k) / (pochhammer c k * k !)) /
+        pochhammer d M := by
+  have hsplit (x : ℂ) (k : ℕ) (hk : k ≤ M) : pochhammer x M = pochhammer x k *
+      pochhammer (x + k) (M - k) := by rw [← pochhammer_add, Nat.add_sub_cancel' hk]
+  have hfac (k : ℕ) : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+  refine mul_right_cancel₀ (mul_ne_zero hc hd) ((?_ : _ = _).trans
+    ((cleared_threeF2_sheppard_twice M a b c d).trans (?_ : _ = _)))
+  · rw [sum_mul]
+    refine sum_congr rfl fun k hk => ?_
+    have hk' : k ≤ M := Nat.lt_succ_iff.mp (mem_range.mp hk)
+    rw [hsplit c k hk', hsplit d k hk']
+    field_simp [pochhammer_ne_zero_of_le hk' hc, pochhammer_ne_zero_of_le hk' hd, hfac k]
+  · rw [show ∀ x : ℂ, x / pochhammer d M * (pochhammer c M * pochhammer d M) =
+        x * pochhammer c M from fun x => by field_simp, sum_mul]
+    refine sum_congr rfl fun k hk => ?_
+    have hk' : k ≤ M := Nat.lt_succ_iff.mp (mem_range.mp hk)
+    rw [hsplit c k hk']
+    field_simp [pochhammer_ne_zero_of_le hk' hc, hfac k]
+
+/-- Extending a finite sum by terms that carry a vanishing factor `(-M)_k`, `k > M`. -/
+theorem sum_range_neg_nat_extend {M N : ℕ} (hMN : M ≤ N) (g : ℕ → ℂ) :
+    ∑ k ∈ range (N + 1), pochhammer (-(M : ℂ)) k * g k =
+      ∑ k ∈ range (M + 1), pochhammer (-(M : ℂ)) k * g k := by
+  symm
+  apply sum_subset (range_mono (Nat.succ_le_succ hMN))
+  intro k _ hk
+  rw [pochhammer_neg_nat_eq_zero (by simpa using hk), zero_mul]
+
+/-- `(-N)_n (-(N - n))_k = (-N)_k (-(N - k))_n` for `n, k ≤ N`; both sides are `(-N)_{n+k}`. -/
+theorem pochhammer_neg_nat_mul_comm {N n k : ℕ} (hn : n ≤ N) (hk : k ≤ N) :
+    pochhammer (-(N : ℂ)) n * pochhammer (-((N - n : ℕ) : ℂ)) k =
+      pochhammer (-(N : ℂ)) k * pochhammer (-((N - k : ℕ) : ℂ)) n := by
+  by_cases h : n + k ≤ N
+  · have e₁ : -((N - n : ℕ) : ℂ) = -(N : ℂ) + n := by push_cast [hn]; ring
+    have e₂ : -((N - k : ℕ) : ℂ) = -(N : ℂ) + k := by push_cast [hk]; ring
+    rw [e₁, e₂, ← pochhammer_add, ← pochhammer_add, add_comm]
+  · rw [pochhammer_neg_nat_eq_zero (by omega : N - n < k),
+      pochhammer_neg_nat_eq_zero (by omega : N - k < n), mul_zero, mul_zero]
+
+/-- The triangular Kampé de Fériet value as a finite double sum, columns first. -/
+theorem triangular_value_eq_finite (N : ℕ) (B B' D D' : Multiset ℂ) :
+    value {-(N : ℂ)} B B' ∅ D D' 1 1 =
+      ∑ n ∈ range (N + 1), ∑ m ∈ range (N + 1), term {-(N : ℂ)} B B' ∅ D D' 1 1 (m, n) := by
+  unfold value
+  rw [tsum_eq_sum (s := range (N + 1) ×ˢ range (N + 1)), sum_product, sum_comm]
+  rintro ⟨m, n⟩ hmn
+  have h : N < m + n := by
+    simp only [mem_product, mem_range, not_and_or, not_lt] at hmn
+    omega
+  simp [term_def, coefficient_def, pochhammerProduct, pochhammer_neg_nat_eq_zero h]
+
+/-- One column of the triangular Kampé de Fériet sum, after two Sheppard steps. -/
+theorem triangular_column_eq (N n : ℕ) (hn : n ≤ N) (a b a' c c' d : ℂ)
+    (hc : ∀ k ≤ N, pochhammer c k ≠ 0) (hd : pochhammer d N ≠ 0)
+    (hδ : pochhammer (1 - d - N) N ≠ 0) :
+    ∑ m ∈ range (N + 1), term {-(N : ℂ)} {a, b} {a', 1 + a + b - c - d - N} ∅
+        {c, d} {c', 1 - d - N} 1 1 (m, n) =
+      pochhammer (-(N : ℂ)) n * pochhammer a' n / (pochhammer c' n * n !) *
+        ((∑ k ∈ range (N + 1), pochhammer (-((N - n : ℕ) : ℂ)) k *
+          (pochhammer (c - a) k * pochhammer (c - b) k *
+            pochhammer (c + d - a - b + k) (N - k) / (pochhammer c k * k !))) /
+          pochhammer d N) := by
+  set M := N - n with hM
+  have hMN : M ≤ N := Nat.sub_le N n
+  have hdM : pochhammer d M ≠ 0 := pochhammer_ne_zero_of_le hMN hd
+  have hδn : pochhammer (1 - d - N) n ≠ 0 := pochhammer_ne_zero_of_le hn hδ
+  have hneg : -(N : ℂ) + n = -(M : ℂ) := by rw [hM]; push_cast [hn]; ring
+  have hcol : ∀ m ∈ range (N + 1), term {-(N : ℂ)} {a, b} {a', 1 + a + b - c - d - N} ∅
+      {c, d} {c', 1 - d - N} 1 1 (m, n) =
+      pochhammer (-(N : ℂ)) n * pochhammer a' n * pochhammer (1 + a + b - c - d - N) n /
+        (pochhammer c' n * pochhammer (1 - d - N) n * n !) *
+      (pochhammer (-(M : ℂ)) m * (pochhammer a m * pochhammer b m /
+        (pochhammer c m * pochhammer d m * m !))) := by
+    intro m _
+    simp only [term_def, coefficient_def, pochhammerProduct, Multiset.insert_eq_cons,
+      Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons, Multiset.prod_singleton,
+      Multiset.map_zero, Multiset.prod_zero, Multiset.empty_eq_zero, one_pow, mul_one,
+      add_comm m n, pochhammer_add, hneg]
+    ring
+  rw [sum_congr rfl hcol, ← mul_sum, sum_range_neg_nat_extend hMN,
+    (sum_congr rfl fun m _ => by ring).trans
+      (sum_threeF2_sheppard_twice M a b c d (hc M hMN) hdM),
+    sum_range_neg_nat_extend hMN, sum_div, sum_div, mul_sum, mul_sum]
+  refine sum_congr rfl fun k hk => ?_
+  have hk' : k ≤ M := Nat.lt_succ_iff.mp (mem_range.mp hk)
+  have hγ : pochhammer (c + d - a - b + k) (N - k) = pochhammer (c + d - a - b + k) (M - k) *
+      ((-1) ^ n * pochhammer (1 + a + b - c - d - N) n) := by
+    have h := pochhammer_eq_pochhammer_sub_mul (c + d - a - b + k) (by omega : n ≤ N - k)
+    rwa [show N - k - n = M - k by omega,
+      show 1 - (c + d - a - b + k) - ((N - k : ℕ) : ℂ) = 1 + a + b - c - d - N by
+        push_cast [(by omega : k ≤ N)]; ring] at h
+  have hD : pochhammer d N = pochhammer d M * ((-1) ^ n * pochhammer (1 - d - N) n) :=
+    pochhammer_eq_pochhammer_sub_mul d hn
+  have hsign : ((-1 : ℂ) ^ n) ≠ 0 := pow_ne_zero _ (by norm_num)
+  have hck : pochhammer c k ≠ 0 := hc k (hk'.trans hMN)
+  rw [hγ, hD]
+  generalize pochhammer (-(N : ℂ)) n = P₁ at *
+  generalize pochhammer a' n = P₂ at *
+  generalize pochhammer (1 + a + b - c - d - N) n = P₃ at *
+  generalize pochhammer c' n = P₄ at *
+  generalize pochhammer (1 - d - N) n = P₅ at *
+  generalize pochhammer (-(M : ℂ)) k = P₆ at *
+  generalize pochhammer (c + d - a - b + k) (M - k) = P₇ at *
+  generalize pochhammer c k = P₈ at *
+  generalize pochhammer d M = P₉ at *
+  generalize (-1 : ℂ) ^ n = s at *
+  field_simp
+
+/-- The triangular Kampé de Fériet value as a single finite sum: two Sheppard steps in each
+column, then Chu–Vandermonde in the rows. -/
+theorem triangular_value_eq_sum (N : ℕ) (a b a' c c' d : ℂ)
+    (hc : ∀ k ≤ N, pochhammer c k ≠ 0) (hd : pochhammer d N ≠ 0)
+    (hc' : ∀ k ≤ N, pochhammer c' k ≠ 0) (hδ : pochhammer (1 - d - N) N ≠ 0) :
+    value {-(N : ℂ)} {a, b} {a', 1 + a + b - c - d - N} ∅ {c, d} {c', 1 - d - N} 1 1 =
+      (∑ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k *
+        (pochhammer (c - a) k * pochhammer (c - b) k *
+          pochhammer (c + d - a - b + k) (N - k) / (pochhammer c k * k !)) *
+        (pochhammer (c' - a') (N - k) / pochhammer c' (N - k))) / pochhammer d N := by
+  rw [triangular_value_eq_finite, sum_congr rfl fun n hn =>
+    triangular_column_eq N n (Nat.lt_succ_iff.mp (mem_range.mp hn)) a b a' c c' d hc hd hδ]
+  simp only [mul_sum, sum_div]
+  rw [sum_comm]
+  refine sum_congr rfl fun k hk => ?_
+  have hk' : k ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hk)
+  have hV : ∑ n ∈ range (N + 1), pochhammer (-((N - k : ℕ) : ℂ)) n *
+      (pochhammer a' n / (pochhammer c' n * n !)) =
+      pochhammer (c' - a') (N - k) / pochhammer c' (N - k) := by
+    rw [sum_range_neg_nat_extend (Nat.sub_le N k), ← sum_pochhammer_mul_neg_nat_div (N - k) a' c'
+      (fun j hj => hc' j (hj.trans (Nat.sub_le N k)))]
+    exact sum_congr rfl fun n _ => by ring
+  rw [← hV, mul_sum, sum_div]
+  refine sum_congr rfl fun n hn => ?_
+  have h := pochhammer_neg_nat_mul_comm (Nat.lt_succ_iff.mp (mem_range.mp hn)) hk'
+  linear_combination (pochhammer a' n / (pochhammer c' n * n !) *
+    (pochhammer (c - a) k * pochhammer (c - b) k * pochhammer (c + d - a - b + k) (N - k) /
+      (pochhammer c k * k !)) / pochhammer d N) * h
+
+/-- Reflection of a Pochhammer symbol of complementary length:
+`(1 - x - N)_{N-k} = (-1)^{N-k} (x + k)_{N-k}` for `k ≤ N`. -/
+theorem pochhammer_one_sub_sub_natCast (x : ℂ) {N k : ℕ} (hk : k ≤ N) :
+    pochhammer (1 - x - N) (N - k) = (-1) ^ (N - k) * pochhammer (x + k) (N - k) := by
+  have h := DLMF.Gamma.pochhammer_neg_eq (x + N - 1) (N - k)
+  rwa [show -(x + N - 1) = 1 - x - N by ring,
+    show x + N - 1 - ((N - k : ℕ) : ℂ) + 1 = x + k by push_cast [hk]; ring] at h
+
 /-- Triangular terminating transformation, labelled Proposition,
 Rao–Lakshminarayanan (7.134). -/
 theorem triangular_transformation (N : ℕ) (a b a' c c' d : ℂ)
@@ -706,7 +1041,34 @@ theorem triangular_transformation (N : ℕ) (a b a' c c' d : ℂ)
         (pochhammer d N * pochhammer c' N) *
         generalizedHypergeometricTruncated N {-(N : ℂ), c - a, c - b, 1 - c' - N}
           {c, c + d - a - b, 1 + a' - c' - N} 1 := by
-  sorry
+  have h₅ (k : ℕ) (hk : k ≤ N) := hreg k hk
+  simp only [mul_ne_zero_iff] at h₅
+  have hc (k : ℕ) (hk : k ≤ N) : pochhammer c k ≠ 0 := (h₅ k hk).1.1.1.1.1
+  have hd : pochhammer d N ≠ 0 := (h₅ N le_rfl).1.1.1.1.2
+  have hc' (k : ℕ) (hk : k ≤ N) : pochhammer c' k ≠ 0 := (h₅ k hk).1.1.1.2
+  have hδ : pochhammer (1 - d - N) N ≠ 0 := (h₅ N le_rfl).1.1.2
+  rw [triangular_value_eq_sum N a b a' c c' d hc hd hc' hδ]
+  simp only [generalizedHypergeometricTruncated, generalizedHypergeometricCoeff,
+    pochhammerProduct, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
+    Multiset.prod_cons, Multiset.prod_singleton, one_pow, mul_one, mul_sum, sum_div]
+  refine sum_congr rfl fun k hk => ?_
+  have hk' : k ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hk)
+  have hγ : pochhammer (c + d - a - b) N =
+      pochhammer (c + d - a - b) k * pochhammer (c + d - a - b + k) (N - k) := by
+    rw [← pochhammer_add, Nat.add_sub_cancel' hk']
+  have hA := pochhammer_eq_pochhammer_sub_mul (c' - a') hk'
+  have hC := pochhammer_eq_pochhammer_sub_mul c' hk'
+  rw [show 1 - (c' - a') - (N : ℂ) = 1 + a' - c' - N by ring] at hA
+  have hCk : pochhammer (1 - c' - N) k ≠ 0 := fun h0 => hc' N le_rfl (by
+    rw [hC, h0, mul_zero, mul_zero])
+  have hck := hc k hk'
+  have hγk : pochhammer (c + d - a - b) k ≠ 0 := (h₅ k hk').1.2
+  have hqk : pochhammer (1 + a' - c' - N) k ≠ 0 := (h₅ k hk').2
+  have hcNk : pochhammer c' (N - k) ≠ 0 := hc' (N - k) (Nat.sub_le N k)
+  have hfac : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+  have hsign : ((-1 : ℂ) ^ k) ≠ 0 := pow_ne_zero _ (by norm_num)
+  rw [hγ, hA, hC]
+  field_simp
 
 private theorem carlitz_shifted_vandermonde (a c : ℂ) (m k : ℕ) (hc : pochhammer c m ≠ 0) :
     (∑ l ∈ range (m + 1), pochhammer a l * pochhammer (-(m : ℂ)) l *
@@ -861,33 +1223,6 @@ theorem carlitz_sum (m n : ℕ) (a a' c c' e : ℂ)
   rw [hM, pochhammer_add e m n]
   field_simp [hc, hc', hen, hem]
 
-private theorem saalschutz_binomial_convolution_of_finite_regular (a b c : ℂ) (N : ℕ)
-    (hc : pochhammer c N ≠ 0) :
-    ∑ k ∈ range (N + 1), (N.choose k : ℂ) * pochhammer a k * pochhammer b k /
-        pochhammer c k * pochhammer (c - a - b) (N - k) =
-      pochhammer (c - a) N * pochhammer (c - b) N / pochhammer c N := by
-  let L (w : ℂ) := ∑ k ∈ range (N + 1), (N.choose k : ℂ) * pochhammer a k * pochhammer b k /
-    pochhammer w k * pochhammer (w - a - b) (N - k)
-  let R (w : ℂ) := pochhammer (w - a) N * pochhammer (w - b) N / pochhammer w N
-  have hP (k : ℕ) : Continuous (fun w : ℂ => pochhammer w k) :=
-    (ascPochhammer ℂ k).continuous
-  have hL : ContinuousAt L c := by
-    apply tendsto_finsetSum
-    intro k hk
-    have hk' : k ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hk)
-    have hp := (hP (N - k)).comp (by fun_prop : Continuous (fun w : ℂ => w - a - b))
-    exact (continuousAt_const.div (hP k).continuousAt
-      (pochhammer_ne_zero_of_le hk' hc)).mul hp.continuousAt
-  have hR : ContinuousAt R c :=
-    (((hP N).comp (by fun_prop : Continuous (fun w : ℂ => w - a))).mul
-      ((hP N).comp (by fun_prop : Continuous (fun w : ℂ => w - b)))).continuousAt.div
-      (hP N).continuousAt hc
-  apply tendsto_nhds_unique_of_eventuallyEq
-    (hL.tendsto.mono_left nhdsWithin_le_nhds : Tendsto L (𝓝[≠] c) (𝓝 (L c)))
-    (hR.tendsto.mono_left nhdsWithin_le_nhds)
-  filter_upwards [eventually_mem_integerComplement_nhdsNE c] with w hw
-  exact saalschutz_binomial_convolution a b w (not_neg_nat_of_mem_integerComplement hw) N
-
 private theorem choose_mul_pochhammer_neg_nat_swap (n m k : ℕ) :
     (n.choose k : ℂ) * pochhammer (-(m : ℂ)) k =
       (m.choose k : ℂ) * pochhammer (-(n : ℂ)) k := by
@@ -956,7 +1291,37 @@ theorem carlitz_triangular_sum (N : ℕ) (a b c d : ℂ)
       {c, d} {1 - c - N, 1 - d - N} 1 1 =
       pochhammer (c - a) N * pochhammer (d - a) N /
         (pochhammer c N * pochhammer d N) := by
-  sorry
+  have hc (k : ℕ) (hk : k ≤ N) : pochhammer c k ≠ 0 :=
+    left_ne_zero_of_mul (left_ne_zero_of_mul (left_ne_zero_of_mul (hreg k hk)))
+  have hd : pochhammer d N ≠ 0 :=
+    right_ne_zero_of_mul (left_ne_zero_of_mul (left_ne_zero_of_mul (hreg N le_rfl)))
+  have hc' (k : ℕ) (hk : k ≤ N) : pochhammer (1 - c - N) k ≠ 0 :=
+    right_ne_zero_of_mul (left_ne_zero_of_mul (hreg k hk))
+  have hδ : pochhammer (1 - d - N) N ≠ 0 := right_ne_zero_of_mul (hreg N le_rfl)
+  rw [triangular_value_eq_sum N a b (-a) c (1 - c - N) d hc hd hc' hδ]
+  have hterm : ∀ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k *
+      (pochhammer (c - a) k * pochhammer (c - b) k *
+        pochhammer (c + d - a - b + k) (N - k) / (pochhammer c k * k !)) *
+      (pochhammer (1 - c - N - -a) (N - k) / pochhammer (1 - c - N) (N - k)) =
+      pochhammer (c - a) N / pochhammer c N * ((-1) ^ k * N.choose k * pochhammer (c - b) k *
+        pochhammer (c + d - a - b + k) (N - k)) := by
+    intro k hk
+    have hk' : k ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hk)
+    have hsplit (x : ℂ) : pochhammer x N = pochhammer x k * pochhammer (x + k) (N - k) := by
+      rw [← pochhammer_add, Nat.add_sub_cancel' hk']
+    have hck := hc k hk'
+    have hcN : pochhammer (c + k) (N - k) ≠ 0 := fun h0 => hc N le_rfl (by
+      rw [hsplit, h0, mul_zero])
+    have hfac : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+    have hsign : ((-1 : ℂ) ^ (N - k)) ≠ 0 := pow_ne_zero _ (by norm_num)
+    rw [show (1 - c - N - -a : ℂ) = 1 - (c - a) - N by ring,
+      pochhammer_one_sub_sub_natCast _ hk', pochhammer_one_sub_sub_natCast _ hk',
+      hsplit (c - a), hsplit c,
+      (div_eq_iff hfac).mp (pochhammer_neg_nat_div_factorial N k hk')]
+    field_simp
+  rw [sum_congr rfl hterm, ← mul_sum, chu_vandermonde_sum N (c - b) (c + d - a - b),
+    show c + d - a - b - (c - b) = d - a by ring]
+  field_simp
 
 /-- The labelled Corollary (7.123), Rao–Lakshminarayanan §7.8. -/
 theorem unit_argument_reduction (a b c c' d' e f : ℂ)

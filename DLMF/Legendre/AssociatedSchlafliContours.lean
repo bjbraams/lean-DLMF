@@ -11,6 +11,9 @@ public import DLMF.Legendre.AssociatedSchlafliContours.Geometry
 public import DLMF.AlgebraicAnalytic.Complex.Basic
 
 import DLMFMathlib.Analysis.Asymptotics.IntegralComparison
+import DLMF.Hypergeometric.ParameterHolomorphy
+import DLMF.Legendre.Associated.ConjugationAndValues
+import DLMF.Legendre.Basic.Properties
 
 /-!
 # Arbitrary-order Schläfli loops with their full infinite tails
@@ -26,7 +29,7 @@ Gamma-pole values use limits of the complete normalized expression.
 public noncomputable section
 
 open Asymptotics Complex Set Filter MeasureTheory
-open DLMF.AlgebraicAnalytic
+open DLMF.AlgebraicAnalytic DLMF.Hypergeometric
 open scoped Real Topology
 
 namespace DLMF.Legendre
@@ -219,6 +222,21 @@ theorem integrableOn_schlafliPSecondTail {ν μ z : ℂ} (C : SchlafliPBasedLoop
   rw [he]
   exact schlafli_ray_integrable C.base_large hpow
 
+/-- For `z ∉ (-∞, -1]`, the associated Legendre function `P^μ_ν(z)` is continuous in the
+degree `ν`. -/
+theorem continuous_associatedP_degree (μ : ℂ) {z : ℂ} (hz : z + 1 ∈ slitPlane) :
+    Continuous fun v : ℂ => associatedP v μ z := by
+  have hw := mem_cutPlane_of_one_add (by rwa [add_comm] : 1 + z ∈ slitPlane)
+  have hF := (differentiable_regularizedGaussHypergeometric_comp (A := fun v : ℂ => v + 1)
+    (B := fun v : ℂ => -v) (C := fun _ : ℂ => 1 - μ) (by fun_prop) (by fun_prop)
+    (by fun_prop) hw).continuous
+  exact continuous_const.mul hF
+
+/-- The argument of a based P-loop lies off the cut `(-∞, -1]`. -/
+theorem SchlafliPBasedLoop.add_one_mem_slitPlane {z : ℂ} (C : SchlafliPBasedLoop z) :
+    z + 1 ∈ slitPlane :=
+  C.branch (Or.inr C.argument_inside)
+
 /-- First arbitrary-order infinite Schläfli P-loop formula on its literal Gamma-regular
 locus. The singular point `z=1` is treated by endpoint limits.
 Olver, Chapter 5, Theorem 13.1, pp. 174–175. -/
@@ -240,7 +258,13 @@ theorem tendsto_schlafliPFirstExpression {ν μ z : ℂ} (C : SchlafliPBasedLoop
     (hz : z ≠ 1) (hμ : ν.re < μ.re) :
     Tendsto (fun v => schlafliPFirstExpression v μ C)
       (𝓝[{v : ℂ | ∀ n : ℕ, v ≠ (n : ℂ)}] ν) (𝓝 (associatedP ν (-μ) z)) := by
-  sorry
+  have hc := ((continuous_associatedP_degree (-μ) C.add_one_mem_slitPlane).tendsto ν).mono_left
+    (nhdsWithin_le_nhds (s := {v : ℂ | ∀ n : ℕ, v ≠ (n : ℂ)}))
+  refine hc.congr' ?_
+  have hre : ∀ᶠ v in 𝓝 ν, v.re < μ.re :=
+    (continuous_re.tendsto ν).eventually (gt_mem_nhds hμ)
+  filter_upwards [nhdsWithin_le_nhds hre, self_mem_nhdsWithin] with v hv hvS
+  exact associatedP_eq_schlafliPFirstExpression C hz hv hvS
 
 /-- Gamma-pole cancellation is the limit of the entire second normalized expression.
 Olver, Chapter 5, Theorem 13.1. -/
@@ -248,7 +272,13 @@ theorem tendsto_schlafliPSecondExpression {ν μ z : ℂ} (C : SchlafliPBasedLoo
     (hz : z ≠ 1) (hμ : -1 < ν.re + μ.re) :
     Tendsto (fun v => schlafliPSecondExpression v μ C)
       (𝓝[{v : ℂ | ∀ n : ℕ, v ≠ -(n + 1 : ℂ)}] ν) (𝓝 (associatedP ν (-μ) z)) := by
-  sorry
+  have hc := ((continuous_associatedP_degree (-μ) C.add_one_mem_slitPlane).tendsto ν).mono_left
+    (nhdsWithin_le_nhds (s := {v : ℂ | ∀ n : ℕ, v ≠ -(n + 1 : ℂ)}))
+  refine hc.congr' ?_
+  have hre : ∀ᶠ v in 𝓝 ν, -1 < v.re + μ.re :=
+    ((continuous_re.add continuous_const).tendsto ν).eventually (lt_mem_nhds hμ)
+  filter_upwards [nhdsWithin_le_nhds hre, self_mem_nhdsWithin] with v hv hvS
+  exact associatedP_eq_schlafliPSecondExpression C hz hv hvS
 
 /-- The complete arbitrary-order normalized Olver Q-loop expression.
 Olver, Chapter 5, Theorem 13.2. -/
@@ -281,6 +311,10 @@ theorem tendsto_schlafliQExpression {ν μ z : ℂ} (C : SchlafliQOppositeLobes 
     (hz : z - 1 ∈ slitPlane) :
     Tendsto (fun v => schlafliQExpression v μ C)
       (𝓝[{v : ℂ | ∀ n : ℕ, v ≠ (n : ℂ)}] ν) (𝓝 (olverQ ν μ z)) := by
-  sorry
+  have hc := ((olverQ_entire_degree μ z hz).continuous.tendsto ν).mono_left
+    (nhdsWithin_le_nhds (s := {v : ℂ | ∀ n : ℕ, v ≠ (n : ℂ)}))
+  refine hc.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with v hvS
+  exact olverQ_eq_schlafliQExpression C hz hvS
 
 end DLMF.Legendre
