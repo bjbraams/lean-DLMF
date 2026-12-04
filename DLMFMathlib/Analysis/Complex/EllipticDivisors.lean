@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import TauCeti.Analysis.Contour.Residue.Basic
+import Mathlib.Analysis.Meromorphic.Divisor
 
 /-!
 # Divisor counts for doubly periodic meromorphic functions
@@ -68,12 +69,32 @@ theorem valueCount_def (L : PeriodPair) (a : ℂ) (f : ℂ → ℂ) (c : ℂ) :
     valueCount L a f c =
       ∑ᶠ z : ℂ, if z ∈ openPeriodCell L a then zeroMultiplicity (fun w => f w - c) z else 0 := rfl
 
+/-- An open period cell is bounded: it lies in a closed ball about its corner. -/
+theorem openPeriodCell_subset_closedBall (L : PeriodPair) (a : ℂ) :
+    openPeriodCell L a ⊆ Metric.closedBall a (∑ j, ‖L.basis j‖) := by
+  intro z hz
+  rw [Metric.mem_closedBall, dist_eq_norm]
+  rw [← L.basis.sum_repr (z - a)]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+  have hj := hz j
+  rw [norm_smul, Real.norm_of_nonneg hj.1.le]
+  exact mul_le_of_le_one_left (norm_nonneg _) hj.2.le
+
 /-- Only finitely many poles occur in a fundamental period cell,
 Temme Exercise 12.4. -/
 theorem finite_poles_openPeriodCell (L : PeriodPair) (a : ℂ) {f : ℂ → ℂ}
     (hf : Meromorphic f) :
     {z | z ∈ openPeriodCell L a ∧ 0 < poleMultiplicity f z}.Finite := by
-  sorry
+  set R := ∑ j, ‖L.basis j‖
+  have hfin := (MeromorphicOn.divisor f (Metric.closedBall a R)).finiteSupport
+    (isCompact_closedBall a R)
+  refine hfin.subset fun z ⟨hz, hp⟩ => ?_
+  have hzR := openPeriodCell_subset_closedBall L a hz
+  rw [Function.mem_support, MeromorphicOn.divisor_apply (fun x _ => hf x) hzR]
+  intro h0
+  simp only [poleMultiplicity] at hp
+  rw [show (meromorphicOrderAt f z).untopD 0 = (meromorphicOrderAt f z).untop₀ from rfl, h0] at hp
+  simp at hp
 
 /-- The residue sum of an elliptic function in a fundamental parallelogram is zero,
 Temme Exercise 12.4. -/

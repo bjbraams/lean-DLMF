@@ -353,13 +353,95 @@ theorem summable_erdosBorweinConstant :
   have hle : (2 : ℝ) ^ n ≤ 2 ^ (n + 1) - 1 := by rw [pow_succ]; linarith
   exact (inv_le_inv₀ (lt_of_lt_of_le (by positivity) hle) (by positivity)).2 hle
 
+/-- A row of the array `r^{(m+1)(k+1)}` summed from the column `k = m + j` on:
+`∑_{k ≥ m+j} r^{(m+1)(k+1)} = r^{(m+1)(m+j+1)}/(1 - r^{m+1})` for `0 ≤ r < 1`. -/
+theorem hasSum_ite_le_pow_mul_succ {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) (m j : ℕ) :
+    HasSum (fun k : ℕ => if m + j ≤ k then r ^ ((m + 1) * (k + 1)) else 0)
+      (r ^ ((m + 1) * (m + j + 1)) / (1 - r ^ (m + 1))) := by
+  have hr : r ^ (m + 1) < 1 := pow_lt_one₀ h0 h1 (Nat.succ_ne_zero m)
+  have hg := (hasSum_geometric_of_lt_one (by positivity) hr).mul_left
+    (r ^ ((m + 1) * (m + j + 1)))
+  rw [← hasSum_nat_add_iff' (m + j)]
+  have hz : ∑ i ∈ Finset.range (m + j), (if m + j ≤ i then r ^ ((m + 1) * (i + 1)) else 0)
+      = 0 := Finset.sum_eq_zero fun i hi => by simp [(Finset.mem_range.mp hi).not_ge]
+  rw [hz, sub_zero]
+  convert hg using 1
+  · funext k
+    simp only [show m + j ≤ k + (m + j) from Nat.le_add_left _ _, ↓reduceIte, ← pow_mul,
+      ← pow_add]
+    congr 1; ring
+  · ring
+
+/-- Clausen's acceleration of the Lambert series: for `0 ≤ r < 1`,
+`∑_{n ≥ 1} rⁿ/(1 - rⁿ) = ∑_{n ≥ 1} r^{n²}(1 + rⁿ)/(1 - rⁿ)`, obtained by splitting the double
+series `∑_{m, k ≥ 1} r^{mk}` along the diagonal. -/
+theorem hasSum_lambert_accelerated {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) :
+    HasSum (fun n : ℕ => r ^ ((n + 1) ^ 2) * (1 + r ^ (n + 1)) / (1 - r ^ (n + 1)))
+      (∑' n : ℕ, r ^ (n + 1) / (1 - r ^ (n + 1))) := by
+  set g : ℕ × ℕ → ℝ := fun p => r ^ ((p.1 + 1) * (p.2 + 1))
+  have hgs : Summable g := by
+    have hs := (summable_geometric_of_lt_one h0 h1).mul_of_nonneg
+      (summable_geometric_of_lt_one h0 h1) (fun _ => by positivity) (fun _ => by positivity)
+    refine hs.of_nonneg_of_le (fun _ => by positivity) fun p => ?_
+    rw [← pow_add]
+    exact pow_le_pow_of_le_one h0 h1.le (by nlinarith)
+  set U : ℕ × ℕ → ℝ := fun p => if p.1 ≤ p.2 then g p else 0
+  set L : ℕ × ℕ → ℝ := fun p => if p.1 + 1 ≤ p.2 then g p else 0
+  have hU : Summable U := hgs.of_nonneg_of_le (fun p => by positivity)
+    fun p => by dsimp only [U]; split_ifs; exacts [le_rfl, by positivity]
+  have hL : Summable L := hgs.of_nonneg_of_le (fun p => by positivity)
+    fun p => by dsimp only [L]; split_ifs; exacts [le_rfl, by positivity]
+  have hsplit : g = fun p => U p + L p.swap := by
+    funext p
+    rcases p with ⟨m, k⟩
+    simp only [U, L, g, Prod.swap]
+    by_cases h : m ≤ k
+    · simp [h, show ¬ k + 1 ≤ m by omega]
+    · simp [h, show k + 1 ≤ m by omega, mul_comm]
+  have hL' : HasSum (fun p : ℕ × ℕ => L p.swap) (∑' p, L p) :=
+    (Equiv.prodComm ℕ ℕ).hasSum_iff.mpr hL.hasSum
+  have htot : HasSum g (∑' p, U p + ∑' p, L p) := by
+    rw [hsplit]; exact hU.hasSum.add hL'
+  have hrow (m : ℕ) : HasSum (fun k => g (m, k)) (r ^ (m + 1) / (1 - r ^ (m + 1))) := by
+    have hr : r ^ (m + 1) < 1 := pow_lt_one₀ h0 h1 (Nat.succ_ne_zero m)
+    convert (hasSum_geometric_of_lt_one (by positivity) hr).mul_left (r ^ (m + 1)) using 1
+    · funext k
+      simp only [g, ← pow_mul]
+      ring_nf
+    · ring
+  have hUrow := hU.hasSum.prod_fiberwise fun m => by
+    simpa using hasSum_ite_le_pow_mul_succ h0 h1 m 0
+  have hLrow := hL.hasSum.prod_fiberwise fun m => hasSum_ite_le_pow_mul_succ h0 h1 m 1
+  rw [(htot.prod_fiberwise hrow).tsum_eq]
+  convert hUrow.add hLrow using 2 with n
+  have hr : (1 - r ^ (n + 1)) ≠ 0 := (sub_pos.mpr (pow_lt_one₀ h0 h1 (Nat.succ_ne_zero n))).ne'
+  field_simp
+  ring
+
 /-- The quadratically convergent Erdős–Borwein series.
 Duverney Exercise 10.13. -/
 theorem hasSum_erdosBorweinConstant_accelerated :
     HasSum (fun n : ℕ => ((2 : ℝ) ^ (n + 1) + 1) /
       ((2 : ℝ) ^ ((n + 1) ^ 2) * ((2 : ℝ) ^ (n + 1) - 1)))
       erdosBorweinConstant := by
-  sorry
+  rw [erdosBorweinConstant_def]
+  have key := hasSum_lambert_accelerated (r := 1 / 2) (by norm_num) (by norm_num)
+  have h2 (n : ℕ) : (2 : ℝ) ^ (n + 1) - 1 ≠ 0 :=
+    (sub_pos.mpr (one_lt_pow₀ (by norm_num) (Nat.succ_ne_zero n))).ne'
+  have h3 (n : ℕ) : 1 - (1 / 2 : ℝ) ^ (n + 1) = ((2 : ℝ) ^ (n + 1) - 1) / 2 ^ (n + 1) := by
+    rw [one_div, inv_pow]
+    field_simp
+  convert key using 1
+  · funext n
+    rw [h3, one_div, inv_pow, inv_pow, pow_succ (2 : ℝ) n]
+    have := h2 n
+    rw [pow_succ] at this
+    field_simp
+  · congr 1
+    funext n
+    rw [h3, one_div, inv_pow]
+    have := h2 n
+    field_simp
 
 /-- Irrationality of the Erdős–Borwein constant.
 Duverney Exercise 10.13. -/

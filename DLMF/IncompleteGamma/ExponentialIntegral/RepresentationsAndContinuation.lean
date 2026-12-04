@@ -9,6 +9,7 @@ public import DLMF.IncompleteGamma.Basic.Definitions
 public import DLMF.Confluent.Basic.ExponentialIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import DLMF.IncompleteGamma.SeriesRecurrences
+import DLMF.IncompleteGamma.BoundsFractions
 import DLMF.IncompleteGamma.IncrementSeries
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import DLMF.IncompleteGamma.SpecialValues
@@ -601,6 +602,83 @@ theorem expIntegralE_parameter_derivatives (j : ℕ) (p : ℂ) {z : ℂ} (hz : 0
     rw [((GeneralizedExpIntegral.hasDerivAt_paramIntegral j p hz).const_mul ((-1:ℂ)^j)).deriv]
     ring
 
+namespace ContinuedFractionScaling
+
+/-- Once a continued fraction has terminated, it stays terminated. -/
+theorem continuedFractionContinuants_stopped_succ {a b : ℕ → ℂ} {n : ℕ}
+    (h : (continuedFractionContinuants a b 0 n).2.2 = true) :
+    (continuedFractionContinuants a b 0 (n + 1)).2.2 = true := by
+  rcases n with _ | _ | n
+  · simp [continuedFractionContinuants_zero] at h
+  · simp [continuedFractionContinuants_one] at h
+  · rw [continuedFractionContinuants_add_two]
+    simp [h]
+
+/-- The invariant of an equivalence transformation `a'₀ = λ c₀ a₀`, `a'ₖ₊₁ = cₖ cₖ₊₁ aₖ₊₁`,
+`b'ₖ = cₖ bₖ` at step `n`: both fractions have the same termination flag, and there is a nonzero
+`μ` (equal to `∏_{j<n} cⱼ` before termination) with `A'ₙ = λ μ Aₙ` and `B'ₙ = μ Bₙ`. -/
+def Invariant (a b a' b' : ℕ → ℂ) (lam : ℂ) (c : ℕ → ℂ) (n : ℕ) : Prop :=
+  (continuedFractionContinuants a' b' 0 n).2.2 = (continuedFractionContinuants a b 0 n).2.2 ∧
+    ∃ μ : ℂ, μ ≠ 0 ∧
+      (continuedFractionContinuants a' b' 0 n).1 =
+        lam * μ * (continuedFractionContinuants a b 0 n).1 ∧
+      (continuedFractionContinuants a' b' 0 n).2.1 =
+        μ * (continuedFractionContinuants a b 0 n).2.1 ∧
+      ((continuedFractionContinuants a b 0 n).2.2 = false → μ = ∏ j ∈ Finset.range n, c j)
+
+/-- The invariant of an equivalence transformation holds at every pair of consecutive steps. -/
+theorem invariant {a b a' b' : ℕ → ℂ} {lam : ℂ} {c : ℕ → ℂ} (hc : ∀ k, c k ≠ 0)
+    (ha0 : a' 0 = lam * c 0 * a 0) (ha : ∀ k, a' (k + 1) = c k * c (k + 1) * a (k + 1))
+    (hb : ∀ k, b' k = c k * b k) (n : ℕ) :
+    Invariant a b a' b' lam c n ∧ Invariant a b a' b' lam c (n + 1) := by
+  induction n with
+  | zero =>
+    refine ⟨⟨by simp [continuedFractionContinuants_zero], 1, one_ne_zero, ?_, ?_, fun _ => ?_⟩,
+      ⟨by simp [continuedFractionContinuants_one], c 0, hc 0, ?_, ?_, fun _ => ?_⟩⟩ <;>
+      simp [continuedFractionContinuants_zero, continuedFractionContinuants_one, ha0, hb]
+  | succ n ih =>
+    obtain ⟨⟨-, μ₀, -, hA0, hB0, hP0⟩, hQ1⟩ := ih
+    refine ⟨hQ1, ?_⟩
+    obtain ⟨hf1, μ₁, hμ₁, hA1, hB1, hP1⟩ := hQ1
+    have hiff : ((continuedFractionContinuants a' b' 0 (n + 1)).2.2 = true ∨ a' (0 + n + 1) = 0) ↔
+        ((continuedFractionContinuants a b 0 (n + 1)).2.2 = true ∨ a (0 + n + 1) = 0) := by
+      rw [hf1, zero_add, ha n, mul_eq_zero, mul_eq_zero, or_iff_right (hc n),
+        or_iff_right (hc (n + 1))]
+    unfold Invariant
+    rw [continuedFractionContinuants_add_two, continuedFractionContinuants_add_two]
+    by_cases hstop : (continuedFractionContinuants a b 0 (n + 1)).2.2 = true ∨ a (0 + n + 1) = 0
+    · simp only [hiff.mpr hstop, hstop, ↓reduceIte]
+      exact ⟨trivial, μ₁, hμ₁, hA1, hB1, fun h => absurd h (by simp)⟩
+    · simp only [(not_congr hiff).mpr hstop, hstop, ↓reduceIte]
+      push Not at hstop
+      have hu : (continuedFractionContinuants a b 0 (n + 1)).2.2 = false := by
+        simpa using hstop.1
+      have hv : (continuedFractionContinuants a b 0 n).2.2 = false := by
+        by_contra h
+        exact absurd (continuedFractionContinuants_stopped_succ (by simpa using h)) (by simp [hu])
+      have e1 := hP1 hu
+      have e0 := hP0 hv
+      refine ⟨trivial, ∏ j ∈ Finset.range (n + 2), c j,
+        Finset.prod_ne_zero_iff.mpr fun j _ => hc j, ?_, ?_, fun _ => rfl⟩
+      · simp only [GenContFract.nextConts, GenContFract.nextNum, hA0, hA1, e0, e1, zero_add,
+          ha n, hb, Finset.prod_range_succ]
+        ring
+      · simp only [GenContFract.nextConts, GenContFract.nextDen, hB0, hB1, e0, e1, zero_add,
+          ha n, hb, Finset.prod_range_succ]
+        ring
+
+/-- An equivalence transformation `a'₀ = λ c₀ a₀`, `a'ₖ₊₁ = cₖ cₖ₊₁ aₖ₊₁`, `b'ₖ = cₖ bₖ` with
+nonzero `cₖ` multiplies every convergent by `λ`, also when the fraction terminates. -/
+theorem continuedFractionTail_eq_mul {a b a' b' : ℕ → ℂ} {lam : ℂ} {c : ℕ → ℂ}
+    (hc : ∀ k, c k ≠ 0) (ha0 : a' 0 = lam * c 0 * a 0)
+    (ha : ∀ k, a' (k + 1) = c k * c (k + 1) * a (k + 1)) (hb : ∀ k, b' k = c k * b k) (N : ℕ) :
+    continuedFractionTail a' b' 0 N = lam * continuedFractionTail a b 0 N := by
+  obtain ⟨-, μ, hμ, hA, hB, -⟩ := (invariant hc ha0 ha hb N).1
+  rw [continuedFractionTail_def, continuedFractionTail_def, hA, hB, mul_assoc, mul_div_assoc,
+    mul_div_mul_left _ _ hμ]
+
+end ContinuedFractionScaling
+
 /-- Continued-fraction representation of the generalized exponential integral on the principal
 slit plane, with alternating order and argument coefficients. -/
 @[dlmf 8.19.E17]
@@ -608,7 +686,39 @@ theorem expIntegralE_continuedFraction (p : ℂ) {z : ℂ} (hz : z ∈ slitPlane
     HasContinuedFraction
         (fun k => if k=0 then exp (-z) else if Odd k then p+((k-1)/2 : ℕ) else ((k/2 : ℕ) : ℂ))
         (fun k => if Even k then z else 1) (expIntegralE p z) := by
-  sorry
+  have hz0 : z ≠ 0 := slitPlane_ne_zero hz
+  have h := upperIncompleteGamma_continuedFraction_complex (1 - p) hz
+  have hval : expIntegralE p z =
+      exp (-z) * (z ^ (-(1 - p)) * exp z * upperIncompleteGamma (1 - p) z) := by
+    rw [expIntegralE_def, neg_sub, show exp (-z) * (z ^ (p - 1) * exp z *
+      upperIncompleteGamma (1 - p) z) = z ^ (p - 1) * upperIncompleteGamma (1 - p) z *
+        (exp (-z) * exp z) by ring, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero, mul_one]
+  rw [hval]
+  unfold HasContinuedFraction at h ⊢
+  refine (h.const_mul (exp (-z))).congr fun N => ?_
+  refine (ContinuedFractionScaling.continuedFractionTail_eq_mul
+    (c := fun k => if Even k then z else 1) (fun k => by split_ifs; exacts [hz0, one_ne_zero])
+    ?_ ?_ (fun k => by simp) N).symm
+  · simp [hz0]
+  · intro k
+    rcases Nat.even_or_odd k with hk | hk
+    · have hk1 : Odd (k + 1) := hk.add_one
+      have : ¬ Even (k + 1) := Nat.not_even_iff_odd.mpr hk1
+      obtain ⟨m, rfl⟩ := hk
+      simp only [hk1, this, ↓reduceIte, add_eq_zero, one_ne_zero, and_false, Nat.add_sub_cancel,
+        show Even (m + m) from ⟨m, rfl⟩]
+      have h1 : (m + m + 1 + 1) / 2 = m + 1 := by omega
+      have h2 : (m + m) / 2 = m := by omega
+      rw [h1, h2]
+      field_simp
+      push_cast
+      ring
+    · have hk1 : Even (k + 1) := hk.add_one
+      have : ¬ Odd (k + 1) := Nat.not_odd_iff_even.mpr hk1
+      have : ¬ Even k := Nat.not_even_iff_odd.mpr hk
+      simp only [hk1, this, ↓reduceIte, add_eq_zero, one_ne_zero, and_false,
+        Nat.not_odd_iff_even.mpr hk1]
+      field_simp
 
 /-- Monodromy of the generalized exponential integral at nonintegral order under an integral
 number of turns in the logarithmic argument. -/

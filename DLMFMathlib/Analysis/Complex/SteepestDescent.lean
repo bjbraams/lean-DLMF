@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Regular level tangents, contour deformation and Gaussian saddle integrals
@@ -33,7 +34,18 @@ theorem tangent_level_im_eq_real_mul_conj_deriv {φ : ℂ → ℂ} {γ : ℝ →
     (hγ : HasDerivAt γ v t) (hlevel : ∀ᶠ s : ℝ in 𝓝 t, (φ (γ s)).im = (φ (γ t)).im)
     (hregular : deriv φ (γ t) ≠ 0) :
     ∃ c : ℝ, v = c * star (deriv φ (γ t)) := by
-  sorry
+  set d := deriv φ (γ t)
+  have hcomp : HasDerivAt (fun s => φ (γ s)) (d * v) t := HasDerivAt.comp t hφ.hasDerivAt hγ
+  have him : HasDerivAt (fun s => (φ (γ s)).im) (d * v).im t :=
+    (HasFDerivAt.comp_hasDerivAt t Complex.imCLM.hasFDerivAt hcomp :)
+  have hzero : (d * v).im = 0 :=
+    him.unique ((hasDerivAt_const t (φ (γ t)).im).congr_of_eventuallyEq hlevel)
+  have hd : (Complex.normSq d : ℂ) ≠ 0 := by exact_mod_cast (Complex.normSq_pos.2 hregular).ne'
+  refine ⟨(d * v).re / Complex.normSq d, ?_⟩
+  have hdv : d * v = ((d * v).re : ℂ) := Complex.ext (by simp) (by simp [hzero])
+  rw [Complex.ofReal_div, div_mul_eq_mul_div, eq_div_iff hd, ← hdv, ← Complex.mul_conj,
+    Complex.star_def]
+  ring
 
 /-- A holomorphic contour deformation with joining arcs tending to zero preserves
 an ordinary improper integral. The homotopy is given concretely by `H(s,t)`, with

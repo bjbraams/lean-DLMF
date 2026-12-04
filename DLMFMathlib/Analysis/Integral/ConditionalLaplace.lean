@@ -9,6 +9,8 @@ public import DLMFMathlib.Analysis.Integral.LaplaceDomain
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.MeasureTheory.Integral.ExpDecay
 
 /-!
 # Conditional convergence of Laplace integrals
@@ -219,6 +221,50 @@ theorem laplaceConvergenceAbscissa_le_laplaceAbscissa {q : ℝ → ℂ} {S : Fin
   apply sInf_le
   exact ⟨x, ⟨P, _, hP, hL⟩, rfl⟩
 
+/-- For positive real damping the example amplitude `e^t sin(e^t)` has a convergent ordinary
+improper Laplace integral, by one integration by parts. -/
+theorem exists_improperLaplace_exp_mul_sin_exp_of_pos {x : ℝ} (hx : 0 < x) :
+    ∃ P : ℝ → ℂ, ∃ L : ℂ,
+      IsImproperLaplacePrimitive (fun t => (Real.exp t * Real.sin (Real.exp t) : ℝ))
+        x ∅ P ∧ Tendsto P atTop (𝓝 L) := by
+  set g : ℝ → ℝ := fun u => Real.exp (-x * u) * Real.cos (Real.exp u)
+  have hg : Continuous g := by fun_prop
+  set R : ℝ → ℝ := fun t =>
+    -(Real.exp (-x * t) * Real.cos (Real.exp t)) + Real.cos 1 - x * ∫ u in (0 : ℝ)..t, g u
+  have hR : ∀ t, HasDerivAt R (Real.exp (-x * t) * (Real.exp t * Real.sin (Real.exp t))) t := by
+    intro t
+    have h1 : HasDerivAt (fun t => Real.exp (-x * t)) (Real.exp (-x * t) * (-x * 1)) t :=
+      ((hasDerivAt_id t).const_mul (-x)).exp
+    have h2 : HasDerivAt (fun t => Real.cos (Real.exp t))
+        (-Real.sin (Real.exp t) * Real.exp t) t := (Real.hasDerivAt_exp t).cos
+    have h3 := hg.integral_hasStrictDerivAt 0 t |>.hasDerivAt
+    have h := (((h1.mul h2).neg).add_const (Real.cos 1)).sub (h3.const_mul x)
+    refine h.congr_deriv ?_
+    simp only [g]
+    ring
+  have hgi : IntegrableOn g (Ioi 0) := by
+    refine Integrable.mono' (exp_neg_integrableOn_Ioi 0 hx) hg.aestronglyMeasurable
+      (ae_of_all _ fun u => ?_)
+    simp only [g, norm_mul, Real.norm_eq_abs, Real.abs_exp, neg_mul]
+    exact mul_le_of_le_one_right (Real.exp_pos _).le (Real.abs_cos_le_one _)
+  refine ⟨fun t => (R t : ℂ), ((Real.cos 1 - x * ∫ u in Ioi 0, g u : ℝ) : ℂ),
+    ⟨?_, ?_, fun t _ _ => ?_⟩, ?_⟩
+  · exact (continuous_ofReal.comp
+      (continuous_iff_continuousAt.2 fun t => (hR t).continuousAt)).continuousOn
+  · simp [R]
+  · refine ((hR t).ofReal_comp).congr_deriv ?_
+    push_cast
+    rfl
+  · refine (continuous_ofReal.tendsto _).comp ?_
+    have hexp : Tendsto (fun t => Real.exp (-x * t) * Real.cos (Real.exp t)) atTop (𝓝 0) := by
+      have he : Tendsto (fun t => Real.exp (-x * t)) atTop (𝓝 0) :=
+        Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by linarith))
+      refine squeeze_zero_norm (fun t => ?_) he
+      rw [norm_mul, Real.norm_eq_abs, Real.abs_exp]
+      exact mul_le_of_le_one_right (Real.exp_pos _).le (Real.abs_cos_le_one _)
+    have hint := intervalIntegral_tendsto_integral_Ioi 0 hgi tendsto_id
+    simpa [R] using ((hexp.neg.add_const (Real.cos 1)).sub (hint.const_mul x))
+
 /-- A strict distinction between the two Laplace abscissae: for
 `q(t)=exp(t) sin(exp(t))`, ordinary convergence begins at real damping `x>0`,
 whereas absolute convergence requires `x>1`. This exemplifies Olver, Chapter 4,
@@ -227,13 +273,155 @@ theorem improperLaplace_exp_mul_sin_exp_iff (x : ℝ) :
     (∃ P : ℝ → ℂ, ∃ L : ℂ,
       IsImproperLaplacePrimitive (fun t => (Real.exp t * Real.sin (Real.exp t) : ℝ))
         x ∅ P ∧ Tendsto P atTop (𝓝 L)) ↔ 0 < x := by
-  sorry
+  refine ⟨fun ⟨P, L, hP, hL⟩ => ?_, exists_improperLaplace_exp_mul_sin_exp_of_pos⟩
+  by_contra hx
+  push Not at hx
+  have two_le : ∀ {k : ℕ}, 0 < k →
+      2 ≤ ∫ t in Real.log (2 * Real.pi * k)..Real.log (2 * Real.pi * k + Real.pi),
+        Real.exp (-x * t) * (Real.exp t * Real.sin (Real.exp t)) := by
+    intro k hk
+    have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+    have ha : 0 < 2 * Real.pi * k := mul_pos (by positivity) hk'
+    have hb : 0 < 2 * Real.pi * k + Real.pi := by linarith [Real.pi_pos]
+    have hab : Real.log (2 * Real.pi * k) ≤ Real.log (2 * Real.pi * k + Real.pi) :=
+      Real.log_le_log ha (by linarith [Real.pi_pos])
+    have hF : ∀ t ∈ uIcc (Real.log (2 * Real.pi * k)) (Real.log (2 * Real.pi * k + Real.pi)),
+        HasDerivAt (fun t => -Real.cos (Real.exp t)) (Real.exp t * Real.sin (Real.exp t)) t := by
+      intro t _
+      have := ((Real.hasDerivAt_exp t).cos).neg
+      refine this.congr_deriv ?_
+      ring
+    have hmono := intervalIntegral.integral_mono_on hab
+      ((by fun_prop : Continuous fun t => Real.exp t * Real.sin (Real.exp t)).intervalIntegrable
+        (μ := MeasureTheory.volume) _ _)
+      ((by fun_prop : Continuous fun t =>
+        Real.exp (-x * t) * (Real.exp t * Real.sin (Real.exp t))).intervalIntegrable
+        (μ := MeasureTheory.volume) _ _)
+      (fun t ht => ?_)
+    · refine le_trans (le_of_eq ?_) hmono
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF
+        ((by fun_prop : Continuous fun t => Real.exp t * Real.sin (Real.exp t)).intervalIntegrable
+          _ _), Real.exp_log ha, Real.exp_log hb]
+      have h1 : Real.cos (2 * Real.pi * k) = 1 := by
+        rw [show 2 * Real.pi * (k : ℝ) = (k : ℕ) * (2 * Real.pi) by ring]
+        exact Real.cos_nat_mul_two_pi k
+      have h2 : Real.cos (2 * Real.pi * k + Real.pi) = -1 := by
+        rw [Real.cos_add_pi, h1]
+      rw [h1, h2]; norm_num
+    · have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      have ht0 : 0 ≤ t := (Real.log_nonneg (by nlinarith [Real.two_le_pi])).trans ht.1
+      have hs : 0 ≤ Real.sin (Real.exp t) := by
+        have e1 : 2 * Real.pi * k ≤ Real.exp t := by
+          simpa [Real.exp_log ha] using Real.exp_le_exp.2 ht.1
+        have e2 : Real.exp t ≤ 2 * Real.pi * k + Real.pi := by
+          simpa [Real.exp_log hb] using Real.exp_le_exp.2 ht.2
+        have := Real.sin_nonneg_of_nonneg_of_le_pi (sub_nonneg.2 e1) (by linarith)
+        rwa [show Real.exp t - 2 * Real.pi * k = Real.exp t - (k : ℕ) * (2 * Real.pi) by ring,
+          Real.sin_sub_nat_mul_two_pi] at this
+      have he : 1 ≤ Real.exp (-x * t) := Real.one_le_exp (by nlinarith)
+      have hp : 0 ≤ Real.exp t * Real.sin (Real.exp t) := mul_nonneg (Real.exp_pos _).le hs
+      nlinarith
+  set a : ℕ → ℝ := fun k => Real.log (2 * Real.pi * k)
+  set b : ℕ → ℝ := fun k => Real.log (2 * Real.pi * k + Real.pi)
+  have hlin : Tendsto (fun k : ℕ => 2 * Real.pi * (k : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity)
+  have ha : Tendsto a atTop atTop := Real.tendsto_log_atTop.comp hlin
+  have hb : Tendsto b atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_atTop_add_const_right _ _ hlin)
+  have hdiff : Tendsto (fun k => P (b k) - P (a k)) atTop (𝓝 0) := by
+    simpa using (hL.comp hb).sub (hL.comp ha)
+  have hge : ∀ k : ℕ, 0 < k → 2 ≤ ‖P (b k) - P (a k)‖ := by
+    intro k hk
+    have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+    have ha0 : 0 < a k := Real.log_pos (by nlinarith [Real.two_le_pi, (by exact_mod_cast hk :
+      (1 : ℝ) ≤ k)])
+    have hab : a k ≤ b k := Real.log_le_log (by positivity) (by linarith [Real.pi_pos])
+    have hcont : Continuous fun t : ℝ => exp (-(x : ℂ) * t) *
+        ((Real.exp t * Real.sin (Real.exp t) : ℝ) : ℂ) := by fun_prop
+    rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t ht => hP.hasDerivAt (ha0.trans_le (by rw [uIcc_of_le hab] at ht; exact ht.1))
+        (Finset.notMem_empty t)) (hcont.intervalIntegrable _ _)]
+    have hreal : (fun t : ℝ => exp (-(x : ℂ) * t) *
+        ((Real.exp t * Real.sin (Real.exp t) : ℝ) : ℂ)) = fun t =>
+          ((Real.exp (-x * t) * (Real.exp t * Real.sin (Real.exp t)) : ℝ) : ℂ) := by
+      funext t; push_cast; rfl
+    rw [hreal, intervalIntegral.integral_ofReal, Complex.norm_real, Real.norm_eq_abs]
+    exact (two_le hk).trans (le_abs_self _)
+  obtain ⟨k, hk⟩ := ((hdiff.norm.eventually (gt_mem_nhds (by norm_num : ‖(0 : ℂ)‖ < 2))).and
+    (eventually_gt_atTop 0)).exists
+  exact absurd (hge k hk.2) (not_le.2 hk.1)
 
 /-- Absolute convergence in the example distinguishing the two abscissae,
 Olver, Chapter 4, §3. -/
 theorem integrableOn_exp_mul_sin_exp_iff (x : ℝ) :
     IntegrableOn (fun t : ℝ => Real.exp (-x * t) *
       (Real.exp t * Real.sin (Real.exp t))) (Ioi 0) ↔ 1 < x := by
-  sorry
+  set f : ℝ → ℝ := fun t => Real.exp (-x * t) * (Real.exp t * Real.sin (Real.exp t))
+  have hfc : Continuous f := by fun_prop
+  have hf : ∀ t, f t = Real.exp ((1 - x) * t) * Real.sin (Real.exp t) := fun t => by
+    simp only [f]; rw [← mul_assoc, ← Real.exp_add]; ring_nf
+  constructor
+  swap
+  · intro hx
+    refine Integrable.mono' (exp_neg_integrableOn_Ioi 0 (by linarith : 0 < x - 1))
+      hfc.aestronglyMeasurable (ae_of_all _ fun t => ?_)
+    rw [hf, norm_mul, Real.norm_eq_abs, Real.abs_exp]
+    refine (mul_le_of_le_one_right (Real.exp_pos _).le (Real.abs_sin_le_one _)).trans ?_
+    exact le_of_eq (congrArg Real.exp (by ring))
+  intro hi
+  by_contra hx
+  push Not at hx
+  set M := ∫ t in Ioi (0 : ℝ), ‖f t‖
+  set H : ℝ → ℝ := fun t => t / 2 - Real.exp (-t) * Real.sin (2 * Real.exp t) / 4 +
+    Real.exp (-t) / 4
+  have hH : ∀ t, HasDerivAt H (1 / 2 + Real.exp (-t) * Real.sin (2 * Real.exp t) / 4 -
+      Real.cos (2 * Real.exp t) / 2 - Real.exp (-t) / 4) t := by
+    intro t
+    have e1 : HasDerivAt (fun t => Real.exp (-t)) (-Real.exp (-t)) t := by
+      simpa using (hasDerivAt_neg t).exp
+    have e2 : HasDerivAt (fun t => Real.sin (2 * Real.exp t))
+        (Real.cos (2 * Real.exp t) * (2 * Real.exp t)) t :=
+      ((Real.hasDerivAt_exp t).const_mul 2).sin
+    have h := (((hasDerivAt_id t).div_const 2).sub ((e1.mul e2).div_const 4)).add
+      (e1.div_const 4)
+    refine h.congr_deriv ?_
+    rw [show Real.exp (-t) * (Real.cos (2 * Real.exp t) * (2 * Real.exp t)) =
+      2 * Real.cos (2 * Real.exp t) * (Real.exp (-t) * Real.exp t) by ring, ← Real.exp_add]
+    simp only [neg_add_cancel, Real.exp_zero]
+    ring
+  have hM0 : 0 ≤ M := integral_nonneg fun _ => norm_nonneg _
+  set T : ℝ := 2 * M + 4
+  have hT : 0 ≤ T := by linarith [hM0]
+  have hcH : Continuous fun t : ℝ => 1 / 2 + Real.exp (-t) * Real.sin (2 * Real.exp t) / 4 -
+      Real.cos (2 * Real.exp t) / 2 - Real.exp (-t) / 4 := by fun_prop
+  have hA : H T - H 0 ≤ ∫ t in (0 : ℝ)..T, ‖f t‖ := by
+    rw [← intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hH t)
+      (hcH.intervalIntegrable _ _)]
+    refine intervalIntegral.integral_mono_on hT (hcH.intervalIntegrable _ _)
+      (hfc.norm.intervalIntegrable _ _) fun t ht => ?_
+    have hc2 : Real.cos (2 * Real.exp t) = 1 - 2 * Real.sin (Real.exp t) ^ 2 := by
+      rw [Real.cos_two_mul, Real.cos_sq']; ring
+    have hs1 := Real.sin_le_one (2 * Real.exp t)
+    have he : 0 < Real.exp (-t) := Real.exp_pos _
+    have hge : Real.sin (Real.exp t) ^ 2 ≤ ‖f t‖ := by
+      rw [hf, norm_mul, Real.norm_eq_abs, Real.abs_exp, Real.norm_eq_abs]
+      have h1 : 1 ≤ Real.exp ((1 - x) * t) := Real.one_le_exp (by nlinarith [ht.1])
+      have h2 : Real.sin (Real.exp t) ^ 2 ≤ |Real.sin (Real.exp t)| := by
+        rw [← sq_abs]
+        nlinarith [abs_nonneg (Real.sin (Real.exp t)), Real.abs_sin_le_one (Real.exp t)]
+      nlinarith [abs_nonneg (Real.sin (Real.exp t))]
+    rw [hc2]
+    nlinarith
+  have hB : ∫ t in (0 : ℝ)..T, ‖f t‖ ≤ M := by
+    rw [intervalIntegral.integral_of_le hT]
+    exact setIntegral_mono_set hi.norm (ae_of_all _ fun _ => norm_nonneg _)
+      (ae_of_all _ Ioc_subset_Ioi_self)
+  have hC : T / 2 - 1 / 2 ≤ H T - H 0 := by
+    simp only [H, neg_zero, Real.exp_zero, mul_one]
+    have hp := mul_nonneg (Real.exp_pos (-T)).le
+      (sub_nonneg.2 (Real.sin_le_one (2 * Real.exp T)))
+    have hs2 := Real.neg_one_le_sin 2
+    nlinarith
+  linarith
 
 end MeasureTheory
