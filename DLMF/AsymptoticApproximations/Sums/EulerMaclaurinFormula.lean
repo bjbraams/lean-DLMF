@@ -17,6 +17,9 @@ import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMF.Gamma.BarnesG.BinetAndAsymptotics
 import DLMF.Gamma.BarnesG.WeierstrassProduct
 import DLMF.Zeta.Riemann
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # The Euler–Maclaurin formula and the sum `∑ j ln j` (DLMF §2.10(i))
@@ -542,5 +545,372 @@ theorem jLogJRemainder_bound {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n) :
     have hR'0 : R' ≤ 0 := by nlinarith
     rw [abs_of_nonneg hR0, abs_of_nonneg (by nlinarith)]
     linarith
+
+
+/-! ### A torus integral for `₀F₂(-; 1, 1; y³)` (used for DLMF 2.10.24) -/
+
+section ZeroFTwo
+
+open Complex
+
+/-- Orthogonality of the exponentials `e^{ikθ}` on `(-π, π]`. -/
+private lemma integral_cexp_int_mul_I (k : ℤ) :
+    ∫ θ in Ioc (-π) π, cexp (k * θ * I) = if k = 0 then (2 * π : ℂ) else 0 := by
+  rw [← intervalIntegral.integral_of_le (by linarith [Real.pi_pos])]
+  split_ifs with hk
+  · subst hk; simp; ring
+  · have hc : (k : ℂ) * I ≠ 0 := mul_ne_zero (by exact_mod_cast hk) I_ne_zero
+    have h := integral_exp_mul_complex (a := -π) (b := π) hc
+    have he : cexp (k * I * π) = cexp (k * I * ((-π : ℝ) : ℂ)) :=
+      Complex.exp_eq_exp_iff_exists_int.mpr ⟨k, by push_cast; ring⟩
+    simp only [he, sub_self, zero_div] at h
+    rw [← h]
+    congr 1
+    funext x
+    ring_nf
+
+/-- Termwise integration over `(-π, π]` of `∑ cₖ eₖ(θ)` with `∑ ‖cₖ‖ < ∞` and uniformly bounded
+continuous `eₖ`. -/
+private lemma integral_tsum_mul_of_bounded {c : ℕ → ℂ} (hc : Summable fun k => ‖c k‖)
+    {e : ℕ → ℝ → ℂ} {B : ℝ} (he : ∀ k, Continuous (e k)) (hb : ∀ k θ, ‖e k θ‖ ≤ B) :
+    ∫ θ in Ioc (-π) π, ∑' k, c k * e k θ = ∑' k, c k * ∫ θ in Ioc (-π) π, e k θ := by
+  have hi : ∀ k, IntegrableOn (fun θ => c k * e k θ) (Ioc (-π) π) := fun k =>
+    ((he k).integrableOn_Ioc).const_mul (c k)
+  rw [← integral_tsum_of_summable_integral_norm hi]
+  · simp_rw [MeasureTheory.integral_const_mul]
+  refine Summable.of_nonneg_of_le (fun k => integral_nonneg fun _ => norm_nonneg _)
+    (fun k => ?_) (hc.mul_right (B * (2 * π)))
+  calc ∫ θ in Ioc (-π) π, ‖c k * e k θ‖ ≤ ∫ _ in Ioc (-π) π, ‖c k‖ * B :=
+        setIntegral_mono_on (hi k).norm (integrableOn_const (by simp))
+          measurableSet_Ioc fun θ _ => by
+            rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hb k θ) (norm_nonneg _)
+    _ = ‖c k‖ * (B * (2 * π)) := by
+        rw [setIntegral_const, Real.volume_real_Ioc_of_le (by linarith [Real.pi_pos]), smul_eq_mul]
+        ring
+
+/-- The exponential series `e^{w e^{iθ}} = ∑ wᵃ/a! e^{iaθ}`. -/
+private lemma cexp_mul_cexp_eq_tsum (w : ℂ) (θ : ℝ) :
+    cexp (w * cexp (θ * I)) = ∑' a : ℕ, w ^ a / a ! * cexp (a * θ * I) := by
+  rw [congrFun Complex.exp_eq_exp_ℂ (w * cexp (θ * I)), NormedSpace.exp_eq_tsum_div]
+  refine tsum_congr fun a => ?_
+  rw [mul_pow, ← Complex.exp_nat_mul]
+  ring_nf
+
+/-- Constant-term extraction: `∫_{-π}^{π} e^{w e^{iθ}} ∑ bₙ e^{-inθ} dθ = 2π ∑ wⁿ bₙ/n!`. -/
+private lemma integral_cexp_mul_tsum (w : ℂ) {b : ℕ → ℂ} (hb : Summable fun n => ‖b n‖) :
+    ∫ θ in Ioc (-π) π, cexp (w * cexp (θ * I)) * ∑' n, b n * cexp (-(n * θ * I)) =
+      2 * π * ∑' n : ℕ, w ^ n / n ! * b n := by
+  have hnorm : ∀ (r : ℝ), ‖cexp (r * I)‖ = 1 := fun r => norm_exp_ofReal_mul_I r
+  have hbd : ∀ (k : ℝ) (θ : ℝ), ‖cexp (k * θ * I)‖ = 1 := fun k θ => by
+    rw [← hnorm (k * θ)]; push_cast; ring_nf
+  set g : ℝ → ℂ := fun θ => ∑' n, b n * cexp (-(n * θ * I)) with hg
+  have hterm : ∀ (n : ℕ) (θ : ℝ), ‖b n * cexp (-(n * θ * I))‖ = ‖b n‖ := fun n θ => by
+    rw [norm_mul, show -((n : ℂ) * θ * I) = ((-(n : ℝ)) : ℝ) * θ * I by push_cast; ring, hbd,
+      mul_one]
+  have hgc : Continuous g :=
+    continuous_tsum (fun n => by fun_prop) hb fun n θ => (hterm n θ).le
+  have hgb : ∀ θ, ‖g θ‖ ≤ ∑' n, ‖b n‖ := fun θ => by
+    refine (norm_tsum_le_tsum_norm ?_).trans (le_of_eq (tsum_congr fun n => hterm n θ))
+    exact hb.congr fun n => (hterm n θ).symm
+  have hc : Summable fun a : ℕ => ‖w ^ a / (a ! : ℂ)‖ := by
+    simpa [norm_div, norm_pow] using Real.summable_pow_div_factorial ‖w‖
+  have hinner : ∀ a : ℕ, ∫ θ in Ioc (-π) π, cexp (a * θ * I) * g θ = 2 * π * b a := by
+    intro a
+    have h1 : ∀ θ : ℝ, cexp (a * θ * I) * g θ =
+        ∑' n, b n * cexp ((((a : ℤ) - n : ℤ) : ℂ) * θ * I) := fun θ => by
+      rw [hg, ← tsum_mul_left]
+      refine tsum_congr fun n => ?_
+      rw [mul_left_comm, ← Complex.exp_add]
+      push_cast; ring_nf
+    simp_rw [h1]
+    have hbdZ : ∀ (k : ℤ) (θ : ℝ), ‖cexp (k * θ * I)‖ = 1 := fun k θ => by
+      simpa using hbd k θ
+    rw [integral_tsum_mul_of_bounded (e := fun n θ => cexp ((((a : ℤ) - n : ℤ) : ℂ) * θ * I))
+      hb (fun n => by fun_prop) (fun n θ => (hbdZ _ θ).le)]
+    simp_rw [integral_cexp_int_mul_I, sub_eq_zero, Nat.cast_inj, mul_ite, mul_zero]
+    simp only [@eq_comm _ a]
+    rw [tsum_ite_eq]
+    ring
+  calc ∫ θ in Ioc (-π) π, cexp (w * cexp (θ * I)) * g θ
+      = ∫ θ in Ioc (-π) π, ∑' a : ℕ, w ^ a / a ! * (cexp (a * θ * I) * g θ) := by
+        congr 1; funext θ
+        rw [cexp_mul_cexp_eq_tsum, ← tsum_mul_right]
+        exact tsum_congr fun a => by ring
+    _ = ∑' a : ℕ, w ^ a / a ! * (2 * π * b a) := by
+        rw [integral_tsum_mul_of_bounded (B := ∑' n, ‖b n‖) hc (fun a => by fun_prop)
+          (fun a θ => ?_)]
+        · simp_rw [hinner]
+        · have h := hbd a θ
+          push_cast at h
+          rw [norm_mul, h, one_mul]; exact hgb θ
+    _ = 2 * π * ∑' n : ℕ, w ^ n / n ! * b n := by
+        rw [← tsum_mul_left]; exact tsum_congr fun a => by ring
+
+/-- The exponential series in `e^{-iθ}`. -/
+private lemma cexp_mul_cexp_neg_eq_tsum (u : ℂ) (θ : ℝ) :
+    cexp (u * cexp (-(θ * I))) = ∑' n : ℕ, u ^ n / n ! * cexp (-(n * θ * I)) := by
+  have h := cexp_mul_cexp_eq_tsum u (-θ)
+  push_cast at h
+  rw [show -((θ : ℂ) * I) = -(θ : ℂ) * I by ring, h]
+  exact tsum_congr fun n => by ring_nf
+
+/-- Summability of `‖uⁿ/n!‖`. -/
+private lemma summable_norm_pow_div_factorial (u : ℂ) :
+    Summable fun n : ℕ => ‖u ^ n / (n ! : ℂ)‖ := by
+  simpa [norm_div, norm_pow] using Real.summable_pow_div_factorial ‖u‖
+
+/-- The torus integral of `e^{y(e^{iθ} + e^{iξ} + e^{-i(θ+ξ)})}` is `4π² ₀F₂(-; 1, 1; y³)`. -/
+private lemma integral_torus_eq (y : ℝ) :
+    ∫ ξ in Ioc (-π) π, ∫ θ in Ioc (-π) π,
+      cexp (y * cexp (θ * I)) * (cexp (y * cexp (ξ * I)) * cexp (y * cexp (-((θ + ξ) * I)))) =
+      (2 * π) ^ 2 * hypergeometric0F2OneOne ((y : ℂ) ^ 3) := by
+  have hin : ∀ ξ : ℝ, ∫ θ in Ioc (-π) π,
+      cexp (y * cexp (θ * I)) * (cexp (y * cexp (ξ * I)) * cexp (y * cexp (-((θ + ξ) * I)))) =
+      cexp (y * cexp (ξ * I)) * (2 * π * ∑' n : ℕ,
+        ((y : ℂ) ^ (2 * n) / (n ! : ℂ) ^ 2) * cexp (-(n * ξ * I))) := by
+    intro ξ
+    have h1 : ∀ θ : ℝ, cexp (y * cexp (θ * I)) * (cexp (y * cexp (ξ * I)) *
+        cexp (y * cexp (-((θ + ξ) * I)))) = cexp (y * cexp (ξ * I)) *
+        (cexp (y * cexp (θ * I)) * ∑' n : ℕ, ((y * cexp (-(ξ * I))) ^ n / n !) *
+          cexp (-(n * θ * I))) := fun θ => by
+      rw [← cexp_mul_cexp_neg_eq_tsum, show -(((θ : ℂ) + ξ) * I) = -(θ * I) + -(ξ * I) by ring,
+        Complex.exp_add]
+      ring_nf
+    simp_rw [h1]
+    rw [MeasureTheory.integral_const_mul,
+      integral_cexp_mul_tsum _ (summable_norm_pow_div_factorial _)]
+    congr 2
+    refine tsum_congr fun n => ?_
+    rw [mul_pow, ← Complex.exp_nat_mul]
+    ring_nf
+  simp_rw [hin]
+  have hB : Summable fun n : ℕ => ‖(y : ℂ) ^ (2 * n) / (n ! : ℂ) ^ 2‖ := by
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_)
+      (summable_norm_pow_div_factorial ((y : ℂ) ^ 2))
+    have h1 : (1 : ℝ) ≤ ‖(n ! : ℂ)‖ := by
+      rw [Complex.norm_natCast]; exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.factorial_ne_zero n)
+    rw [norm_div, norm_div, norm_pow, norm_pow, norm_pow, norm_pow, ← pow_mul]
+    exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+      (le_self_pow₀ h1 two_ne_zero)
+  simp_rw [mul_left_comm (cexp _) (2 * (π : ℂ))]
+  rw [MeasureTheory.integral_const_mul, integral_cexp_mul_tsum _ hB, hypergeometric0F2OneOne_def,
+    ← mul_assoc, ← pow_two]
+  congr 1
+  refine tsum_congr fun n => ?_
+  rw [← pow_mul, show 3 * n = n + 2 * n by ring, pow_add]
+  field_simp
+
+/-- `y (e^{iaσ} - 1 - iaσ) → -a²/2` as `y → ∞`, where `σ = y^{-1/2}`. -/
+private lemma tendsto_mul_cexp_sub_one_sub (a : ℝ) :
+    Tendsto (fun y : ℝ => (y : ℂ) * (cexp ((a / Real.sqrt y : ℝ) * I) - 1 -
+      (a / Real.sqrt y : ℝ) * I)) atTop (𝓝 (-(a ^ 2 / 2 : ℝ))) := by
+  have hR : Tendsto (fun y : ℝ => (y : ℂ) * (cexp ((a / Real.sqrt y : ℝ) * I) - 1 -
+      (a / Real.sqrt y : ℝ) * I - ((a / Real.sqrt y : ℝ) * I) ^ 2 / 2)) atTop (𝓝 0) := by
+    have hs : Tendsto (fun y : ℝ => |a| ^ 3 / Real.sqrt y) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop)
+    refine squeeze_zero_norm' ?_ hs
+    have ht : Tendsto (fun y : ℝ => a / Real.sqrt y) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop
+    filter_upwards [eventually_gt_atTop 0, (ht.norm.eventually (ge_mem_nhds
+      (show ‖(0 : ℝ)‖ < 1 by simp)))] with y hy hty
+    set t := a / Real.sqrt y with htdef
+    have hx : ‖(t : ℂ) * I‖ ≤ 1 := by simpa using hty
+    have hb := Complex.exp_bound hx (n := 3) (by norm_num)
+    have hsum : ∑ m ∈ Finset.range 3, ((t : ℂ) * I) ^ m / (m ! : ℂ) =
+        1 + t * I + (t * I) ^ 2 / 2 := by
+      simp [Finset.sum_range_succ]
+    rw [hsum] at hb
+    have hsy : Real.sqrt y ^ 2 = y := Real.sq_sqrt hy.le
+    have hsp : 0 < Real.sqrt y := Real.sqrt_pos.mpr hy
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hy.le,
+      show cexp (t * I) - 1 - t * I - (t * I) ^ 2 / 2 = cexp (t * I) - (1 + t * I + (t * I) ^ 2 / 2)
+        by ring]
+    calc y * ‖cexp (t * I) - (1 + t * I + (t * I) ^ 2 / 2)‖
+        ≤ y * (‖(t : ℂ) * I‖ ^ 3 * 1) := by
+          gcongr
+          refine hb.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+          norm_num
+      _ = |a| ^ 3 / Real.sqrt y := by
+          rw [norm_mul, Complex.norm_real, Complex.norm_I, mul_one, mul_one, htdef,
+            Real.norm_eq_abs, abs_div, abs_of_pos hsp, div_pow]
+          field_simp
+          rw [hsy, mul_comm]
+  have h := hR.add_const (-(a ^ 2 / 2 : ℝ) : ℂ)
+  rw [zero_add] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with y hy
+  have hsyc : ((Real.sqrt y : ℝ) : ℂ) ^ 2 = y := by exact_mod_cast Real.sq_sqrt hy.le
+  have hs0 : ((Real.sqrt y : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr hy).ne'
+  push_cast
+  rw [mul_pow, I_sq, div_pow, ← hsyc]
+  field_simp
+  ring
+
+/-- A dominating Gaussian on `ℝ²`: `e^{-(a² + ab + b²)} ≤ e^{-a²/2} e^{-b²/2}`. -/
+private lemma integrable_exp_neg_quadratic :
+    Integrable (fun x : ℝ × ℝ => Real.exp (-(x.1 ^ 2 + x.1 * x.2 + x.2 ^ 2))) := by
+  have hg := integrable_exp_neg_mul_sq (b := 1 / 2) (by norm_num)
+  rw [Measure.volume_eq_prod]
+  refine (hg.mul_prod hg).mono' (by fun_prop) (Eventually.of_forall fun x => ?_)
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_add]
+  exact Real.exp_le_exp.mpr (by nlinarith [sq_nonneg (x.1 + x.2)])
+
+/-- `∫_{ℝ²} e^{-(a² + ab + b²)} = 2π/√3`. -/
+private lemma integral_exp_neg_quadratic :
+    ∫ x : ℝ × ℝ, Real.exp (-(x.1 ^ 2 + x.1 * x.2 + x.2 ^ 2)) = 2 * π / Real.sqrt 3 := by
+  have hint := integrable_exp_neg_quadratic
+  rw [Measure.volume_eq_prod] at hint ⊢
+  rw [integral_prod _ hint]
+  have hin : ∀ a : ℝ, ∫ b : ℝ, Real.exp (-((a, b).1 ^ 2 + (a, b).1 * (a, b).2 + (a, b).2 ^ 2)) =
+      Real.sqrt π * Real.exp (-(3 / 4) * a ^ 2) := by
+    intro a
+    have h1 : ∀ b : ℝ, Real.exp (-((a, b).1 ^ 2 + (a, b).1 * (a, b).2 + (a, b).2 ^ 2)) =
+        Real.exp (-(3 / 4) * a ^ 2) * Real.exp (-1 * (b + a / 2) ^ 2) := fun b => by
+      rw [← Real.exp_add]; congr 1; ring
+    simp_rw [h1]
+    rw [MeasureTheory.integral_const_mul,
+      integral_add_right_eq_self (fun b : ℝ => Real.exp (-1 * b ^ 2)),
+      integral_gaussian, div_one, mul_comm]
+  simp_rw [hin]
+  rw [MeasureTheory.integral_const_mul, integral_gaussian, ← Real.sqrt_mul Real.pi_pos.le,
+    show π * (π / (3 / 4)) = (2 * π / Real.sqrt 3) ^ 2 by
+      rw [div_pow, Real.sq_sqrt (by norm_num)]; ring,
+    Real.sqrt_sq (by positivity)]
+
+/-- The normalized torus integrand `e^{y(e^{iθ} + e^{iξ} + e^{-i(θ+ξ)} - 3)}`. -/
+private noncomputable abbrev torusIntegrand (y : ℝ) (z : ℝ × ℝ) : ℂ :=
+  cexp (y * (cexp (z.1 * I) + cexp (z.2 * I) + cexp ((-(z.1 + z.2) : ℝ) * I) - 3))
+
+/-- Gaussian majorant of the torus integrand on `[-π, π]²`. -/
+private lemma norm_torusIntegrand_le {y : ℝ} (hy : 0 ≤ y) {z : ℝ × ℝ} (h1 : |z.1| ≤ π)
+    (h2 : |z.2| ≤ π) :
+    ‖torusIntegrand y z‖ ≤
+      Real.exp (-(2 / π ^ 2) * (y * z.1 ^ 2) + -(2 / π ^ 2) * (y * z.2 ^ 2)) := by
+  rw [torusIntegrand, Complex.norm_exp]
+  refine Real.exp_le_exp.mpr ?_
+  have hre : (y * (cexp (z.1 * I) + cexp (z.2 * I) + cexp ((-(z.1 + z.2) : ℝ) * I) - 3) : ℂ).re =
+      y * (Real.cos z.1 + Real.cos z.2 + Real.cos (-(z.1 + z.2)) - 3) := by
+    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.sub_re,
+      Complex.add_re, Complex.exp_ofReal_mul_I_re, zero_mul, sub_zero]
+    norm_num
+  rw [hre]
+  have c1 := Real.cos_le_one_sub_mul_cos_sq h1
+  have c2 := Real.cos_le_one_sub_mul_cos_sq h2
+  have c3 := Real.cos_le_one (-(z.1 + z.2))
+  nlinarith [mul_le_mul_of_nonneg_left (add_le_add (add_le_add c1 c2) c3) hy]
+
+/-- Pointwise Gaussian limit of the rescaled torus integrand. -/
+private lemma tendsto_torusIntegrand_smul (x : ℝ × ℝ) :
+    Tendsto (fun y : ℝ => torusIntegrand y ((Real.sqrt y)⁻¹ • x)) atTop
+      (𝓝 ((Real.exp (-(x.1 ^ 2 + x.1 * x.2 + x.2 ^ 2)) : ℝ) : ℂ)) := by
+  have h := (Complex.continuous_exp.tendsto _).comp
+    (((tendsto_mul_cexp_sub_one_sub x.1).add (tendsto_mul_cexp_sub_one_sub x.2)).add
+      (tendsto_mul_cexp_sub_one_sub (-(x.1 + x.2))))
+  have hv : cexp (-(x.1 ^ 2 / 2 : ℝ) + -(x.2 ^ 2 / 2 : ℝ) + -((-(x.1 + x.2)) ^ 2 / 2 : ℝ)) =
+      ((Real.exp (-(x.1 ^ 2 + x.1 * x.2 + x.2 ^ 2)) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_exp]; congr 1; push_cast; ring
+  rw [hv] at h
+  refine h.congr' (Eventually.of_forall fun y => ?_)
+  simp only [Function.comp_apply, torusIntegrand, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+  congr 1
+  push_cast
+  ring_nf
+
+/-- `y ∫_{(-π, π]²} e^{y(e^{iθ} + e^{iξ} + e^{-i(θ+ξ)} - 3)} → 2π/√3` (dominated convergence
+after the substitution `(θ, ξ) = y^{-1/2} x`). -/
+private lemma tendsto_mul_integral_torusIntegrand :
+    Tendsto (fun y : ℝ => (y : ℂ) * ∫ z in Ioc (-π) π ×ˢ Ioc (-π) π, torusIntegrand y z) atTop
+      (𝓝 ((2 * π / Real.sqrt 3 : ℝ) : ℂ)) := by
+  set box := Ioc (-π) π ×ˢ Ioc (-π) π
+  have hmeas : MeasurableSet box := measurableSet_Ioc.prod measurableSet_Ioc
+  set F : ℝ → ℝ × ℝ → ℂ := fun y x => box.indicator (torusIntegrand y) ((Real.sqrt y)⁻¹ • x)
+  have hscale : ∀ y : ℝ, 0 < y → (y : ℂ) * ∫ z in box, torusIntegrand y z = ∫ x, F y x := by
+    intro y hy
+    simp only [F]
+    rw [Measure.volume_eq_prod, Measure.integral_comp_smul (volume.prod volume)
+      (box.indicator (torusIntegrand y)) (Real.sqrt y)⁻¹,
+      MeasureTheory.integral_indicator hmeas]
+    have h2 : Module.finrank ℝ (ℝ × ℝ) = 2 := by simp
+    rw [h2, inv_pow, inv_inv, Real.sq_sqrt hy.le, abs_of_pos hy, Complex.real_smul]
+  set c : ℝ := 2 / π ^ 2 with hc
+  have hc0 : 0 < c := by positivity
+  set bound : ℝ × ℝ → ℝ := fun x => Real.exp (-c * x.1 ^ 2) * Real.exp (-c * x.2 ^ 2)
+  have hbi : Integrable bound := by
+    rw [Measure.volume_eq_prod]
+    exact (integrable_exp_neg_mul_sq hc0).mul_prod (integrable_exp_neg_mul_sq hc0)
+  have hbox0 : box ∈ 𝓝 (0 : ℝ × ℝ) := by
+    have hI : Ioc (-π) π ∈ 𝓝 (0 : ℝ) := Ioc_mem_nhds (by linarith [Real.pi_pos]) Real.pi_pos
+    rw [show (0 : ℝ × ℝ) = (0, 0) from rfl]
+    exact prod_mem_nhds hI hI
+  have hFm : ∀ y, AEStronglyMeasurable (F y) := fun y =>
+    (((by fun_prop : Continuous (torusIntegrand y)).measurable.indicator hmeas).comp
+      (measurable_const_smul _)).aestronglyMeasurable
+  have hFb : ∀ y : ℝ, 0 < y → ∀ x, ‖F y x‖ ≤ bound x := by
+    intro y hy x
+    simp only [F]
+    by_cases hx : (Real.sqrt y)⁻¹ • x ∈ box
+    · rw [indicator_of_mem hx]
+      refine (norm_torusIntegrand_le hy.le (abs_le.mpr ⟨hx.1.1.le, hx.1.2⟩)
+        (abs_le.mpr ⟨hx.2.1.le, hx.2.2⟩)).trans (le_of_eq ?_)
+      have hs : Real.sqrt y ^ 2 = y := Real.sq_sqrt hy.le
+      simp only [bound, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, mul_pow, inv_pow, hs]
+      rw [← Real.exp_add, hc]
+      field_simp
+    · rw [indicator_of_notMem hx, norm_zero]
+      positivity
+  have hFl : ∀ x, Tendsto (fun y => F y x) atTop
+      (𝓝 ((Real.exp (-(x.1 ^ 2 + x.1 * x.2 + x.2 ^ 2)) : ℝ) : ℂ)) := by
+    intro x
+    have hsm : Tendsto (fun y : ℝ => (Real.sqrt y)⁻¹ • x) atTop (𝓝 0) := by
+      simpa using (tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop).smul_const x
+    refine (tendsto_torusIntegrand_smul x).congr' ?_
+    filter_upwards [hsm.eventually_mem hbox0] with y hy
+    simp only [F, indicator_of_mem hy]
+  have hlim := tendsto_integral_filter_of_dominated_convergence bound
+    (Eventually.of_forall hFm)
+    ((eventually_gt_atTop 0).mono fun y hy => Eventually.of_forall (hFb y hy)) hbi
+    (Eventually.of_forall hFl)
+  rw [integral_complex_ofReal, integral_exp_neg_quadratic] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with y hy
+  exact (hscale y hy).symm
+
+/-- The box integral of the torus integrand is `e^{-3y} 4π² ₀F₂(-; 1, 1; y³)`. -/
+private lemma integral_torusIntegrand (y : ℝ) :
+    ∫ z in Ioc (-π) π ×ˢ Ioc (-π) π, torusIntegrand y z =
+      cexp (-(3 * y)) * ((2 * π) ^ 2 * hypergeometric0F2OneOne ((y : ℂ) ^ 3)) := by
+  have hc : Continuous (torusIntegrand y) := by fun_prop
+  have hi : IntegrableOn (torusIntegrand y) (Ioc (-π) π ×ˢ Ioc (-π) π) :=
+    (hc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+      (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
+  rw [Measure.volume_eq_prod] at hi ⊢
+  rw [setIntegral_prod _ hi, ← integral_torus_eq, ← MeasureTheory.integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioc fun a _ => ?_
+  rw [← MeasureTheory.integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioc fun b _ => ?_
+  simp only [torusIntegrand, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring_nf
+
+/-- Leading asymptotics of `₀F₂(-; 1, 1; y³)` (DLMF 2.10.24 in the variable `y = x^{1/3}`):
+`2π√3 y e^{-3y} ₀F₂(-; 1, 1; y³) → 1` as `y → ∞`. The proof writes `e^{-3y} ₀F₂(-; 1, 1; y³)`
+as a torus integral of `e^{y(e^{iθ} + e^{iξ} + e^{-i(θ+ξ)} - 3)}` and applies dominated
+convergence after the substitution `(θ, ξ) = y^{-1/2} x`. -/
+theorem tendsto_mul_exp_mul_hypergeometric0F2OneOne :
+    Tendsto (fun y : ℝ => 2 * π * Real.sqrt 3 * y * cexp (-(3 * y)) *
+      hypergeometric0F2OneOne ((y : ℂ) ^ 3)) atTop (𝓝 1) := by
+  have h := tendsto_mul_integral_torusIntegrand.const_mul (Real.sqrt 3 / (2 * π) : ℂ)
+  simp_rw [integral_torusIntegrand] at h
+  have hs : (Real.sqrt 3 : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr (by norm_num)).ne'
+  have hp : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
+  have hv : (Real.sqrt 3 / (2 * π) : ℂ) * ((2 * π / Real.sqrt 3 : ℝ) : ℂ) = 1 := by
+    push_cast
+    field_simp
+  rw [hv] at h
+  refine h.congr fun y => ?_
+  field_simp
+
+end ZeroFTwo
 
 end DLMF.AsymptoticApproximations

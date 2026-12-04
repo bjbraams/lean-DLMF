@@ -20,6 +20,7 @@ import DLMFMathlib.Analysis.Complex.CircleLaurent
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 import Mathlib.Analysis.Complex.HasPrimitives
+import DLMF.AsymptoticApproximations.Sums.EulerMaclaurinFormula
 
 /-!
 # Entire functions and Darboux's method
@@ -545,7 +546,21 @@ theorem hypergeometric0F2OneOne_isEquivalent :
     (fun x : ℝ => hypergeometric0F2OneOne x) ~[atTop]
       fun x : ℝ => ((Real.exp (3 * x ^ (1 / 3 : ℝ)) /
         (2 * π * Real.sqrt 3 * x ^ (1 / 3 : ℝ)) : ℝ) : ℂ) := by
-  sorry
+  refine isEquivalent_of_tendsto_one ((tendsto_mul_exp_mul_hypergeometric0F2OneOne.comp
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 3))).congr' ?_)
+  filter_upwards [eventually_gt_atTop 0] with x hx
+  have hy : 0 < x ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hx _
+  have h3 : ((x ^ (1 / 3 : ℝ) : ℝ) : ℂ) ^ 3 = x := by
+    have : (x ^ (1 / 3 : ℝ)) ^ (3 : ℕ) = x := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hx.le]; norm_num
+    exact_mod_cast this
+  have hs : (Real.sqrt 3 : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr (by norm_num)).ne'
+  have hp : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_pos.ne'
+  have hy0 : ((x ^ (1 / 3 : ℝ) : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
+  simp only [Function.comp_apply, Pi.div_apply, h3]
+  push_cast
+  rw [Complex.exp_neg]
+  field_simp
 
 /-! ### §2.10(iv) Laurent coefficients and Darboux's method -/
 
