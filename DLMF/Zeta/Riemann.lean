@@ -27,6 +27,7 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import DLMFMathlib.RingTheory.Binomial
 import Mathlib.Analysis.PSeriesComplex
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import TauCeti.NumberTheory.LFunctions.Zeros.Completion.RiemannZeta.Hadamard
 
 /-!
 # The Riemann zeta function: definition and expansions (DLMF §§25.1–25.2)
@@ -59,7 +60,9 @@ is also given in the multiplied form, valid for every `s ≠ 1` with `Re s > 0`.
 In 25.2.8–25.2.10, `x - ⌊x⌋` is `Int.fract x`, the periodic Bernoulli function
 `B̃ₙ(x) = Bₙ(x - ⌊x⌋)` of §25.1 / §24.2(iii) is the project's `periodicBernoulli`, and the
 generalized binomial coefficient is `Ring.choose`. The Hadamard product runs
-over the zeros `ρ` with `Re ρ > 0`, counted with multiplicity (`analyticOrderNatAt`).
+over the zeros `ρ` with `Re ρ > 0`, counted with multiplicity (`analyticOrderNatAt`); its proof
+specializes the TauCeti Hadamard factorization `TauCeti.LFunctions.zetaEntireCompletion_hadamard`
+of `s (s - 1) Λ(s)` and evaluates the linear constant with Mathlib's `completedRiemannZeta₀_zero`.
 
 §25.1 (notation) has no formulas: `γ` is `Real.eulerMascheroniConstant`, `ψ` is
 `Complex.digamma`, `Bₙ` is Mathlib's `bernoulli` (with `B₁ = -1/2`, DLMF's convention) and
@@ -862,6 +865,87 @@ theorem riemannZeta_eq_eulerMaclaurin_one {s : ℂ} {n : ℕ} (hn : 1 ≤ n)
 
 /-! ### §25.2(iv) Infinite products -/
 
+open TauCeti.LFunctions in
+/-- Near a point `ρ ≠ 0, 1`, `ζ = (z (z - 1) Γℝ(z))⁻¹ ξ̃(z)` with `ξ̃` the entire completion. -/
+private theorem ZetaHadamard.riemannZeta_eventuallyEq {ρ : ℂ} (h0 : ρ ≠ 0) (h1 : ρ ≠ 1) :
+    riemannZeta =ᶠ[nhds ρ]
+      (fun z : ℂ => (z * (z - 1))⁻¹ * (Gammaℝ z)⁻¹) * zetaEntireCompletion := by
+  filter_upwards [eventually_ne_nhds h0, eventually_ne_nhds h1] with z hz0 hz1
+  rw [Pi.mul_apply, zetaEntireCompletion_eq_mul hz0 hz1, riemannZeta_def_of_ne_zero hz0]
+  field_simp
+
+open TauCeti.LFunctions in
+/-- At a zero `ρ` of `ζ` with `0 < Re ρ`, the multiplicity of the entire completion is that of
+`ζ`. -/
+private theorem ZetaHadamard.toNat_divisor_eq {ρ : ℂ} (hρ : riemannZeta ρ = 0)
+    (hre : 0 < ρ.re) :
+    (MeromorphicOn.divisor zetaEntireCompletion Set.univ ρ).toNat =
+      analyticOrderNatAt riemannZeta ρ := by
+  have h0 : ρ ≠ 0 := by rintro rfl; simp at hre
+  have h1 : ρ ≠ 1 := by rintro rfl; exact riemannZeta_one_ne_zero hρ
+  have hξ : AnalyticAt ℂ zetaEntireCompletion ρ := differentiable_zetaEntireCompletion.analyticAt ρ
+  have hf : AnalyticAt ℂ (fun z : ℂ => (z * (z - 1))⁻¹ * (Gammaℝ z)⁻¹) ρ := by
+    refine AnalyticAt.mul ?_ (differentiable_Gammaℝ_inv.analyticAt ρ)
+    exact (analyticAt_id.mul (analyticAt_id.sub analyticAt_const)).inv
+      (mul_ne_zero h0 (sub_ne_zero.mpr h1))
+  have hf0 : (ρ * (ρ - 1))⁻¹ * (Gammaℝ ρ)⁻¹ ≠ 0 :=
+    mul_ne_zero (inv_ne_zero (mul_ne_zero h0 (sub_ne_zero.mpr h1)))
+      (inv_ne_zero (Gammaℝ_ne_zero_of_re_pos hre))
+  rw [MeromorphicOn.divisor_eq_analyticOrderNatAt
+      (fun z _ => (differentiable_zetaEntireCompletion.analyticAt z).meromorphicAt) hξ
+      (Set.mem_univ ρ), Int.toNat_natCast, analyticOrderNatAt, analyticOrderNatAt,
+    analyticOrderAt_congr (ZetaHadamard.riemannZeta_eventuallyEq h0 h1),
+    analyticOrderAt_mul hf hξ, hf.analyticOrderAt_eq_zero.mpr hf0, zero_add]
+
+open TauCeti.LFunctions in
+/-- A zero of the entire completion is a zero of `ζ` in the right half-plane. -/
+private theorem ZetaHadamard.riemannZeta_eq_zero {ρ : ℂ} (hρ : zetaEntireCompletion ρ = 0) :
+    riemannZeta ρ = 0 ∧ 0 < ρ.re := by
+  have hre := re_mem_Ioo_of_zetaEntireCompletion_eq_zero hρ
+  have h0 : ρ ≠ 0 := by rintro rfl; simp at hre
+  have h1 : ρ ≠ 1 := by rintro rfl; simp at hre
+  refine ⟨?_, hre.1⟩
+  rw [(ZetaHadamard.riemannZeta_eventuallyEq h0 h1).eq_of_nhds, Pi.mul_apply, hρ, mul_zero]
+
+open TauCeti.LFunctions in
+/-- The Hadamard linear constant: `ξ̃'(0)/ξ̃(0) = log(4π)/2 - γ/2 - 1`. -/
+private theorem ZetaHadamard.logDeriv_zero :
+    logDeriv zetaEntireCompletion 0 =
+      (Real.log (4 * π) : ℂ) / 2 - Real.eulerMascheroniConstant / 2 - 1 := by
+  have hd : HasDerivAt zetaEntireCompletion (-completedRiemannZeta₀ 0) 0 := by
+    have := (((hasDerivAt_id (0 : ℂ)).mul ((hasDerivAt_id (0 : ℂ)).sub_const 1)).mul
+      (differentiable_completedZeta₀ 0).hasDerivAt).add_const 1
+    rw [show zetaEntireCompletion = fun s => s * (s - 1) * completedRiemannZeta₀ s + 1 from
+      funext zetaEntireCompletion_def]
+    simpa using this
+  rw [logDeriv_apply, hd.deriv, zetaEntireCompletion_zero, div_one, completedRiemannZeta₀_zero,
+    ofReal_log (by positivity)]
+  push_cast
+  ring
+
+open TauCeti.LFunctions in
+/-- `exp(b s) π^{s/2} = (2π)^s e^{-s-γs/2}` for the Hadamard constant `b = log(4π)/2 - γ/2 - 1`. -/
+private theorem ZetaHadamard.exp_mul_pi_cpow (s : ℂ) :
+    exp (((Real.log (4 * π) : ℂ) / 2 - Real.eulerMascheroniConstant / 2 - 1) * s) *
+        (π : ℂ) ^ (s / 2) =
+      (2 * π) ^ s * exp (-s - Real.eulerMascheroniConstant * s / 2) := by
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  have h2π : (2 * π : ℂ) ≠ 0 := mul_ne_zero two_ne_zero hπ
+  rw [cpow_def_of_ne_zero hπ, cpow_def_of_ne_zero h2π, ← exp_add, ← exp_add,
+    ← ofReal_log Real.pi_pos.le, show (2 * π : ℂ) = ((2 * π : ℝ) : ℂ) by push_cast; ring,
+    ← ofReal_log (by positivity)]
+  congr 1
+  have h4 : Real.log (4 * π) = 2 * Real.log 2 + Real.log π := by
+    rw [Real.log_mul (by norm_num) Real.pi_ne_zero,
+      show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    push_cast; ring
+  have h2 : Real.log (2 * π) = Real.log 2 + Real.log π :=
+    Real.log_mul (by norm_num) Real.pi_ne_zero
+  rw [h4, h2]
+  push_cast
+  ring
+
+open TauCeti.LFunctions in
 /-- DLMF 25.2.12 (Hadamard product): for `s ≠ 1`,
 `ζ(s) = (2π)^s e^{-s-γs/2} / (2(s-1) Γ(s/2+1)) ∏_ρ (1 - s/ρ) e^{s/ρ}`, the product over the zeros
 `ρ` of `ζ` with `Re ρ > 0`, each repeated according to its multiplicity. The product converges
@@ -873,6 +957,43 @@ theorem riemannZeta_hadamard_product {s : ℂ} (hs : s ≠ 1) :
         ((1 - s / ρ) * exp (s / ρ)) ^ analyticOrderNatAt riemannZeta (ρ : ℂ)) P ∧
       riemannZeta s = (2 * π) ^ s * exp (-s - Real.eulerMascheroniConstant * s / 2) /
         (2 * (s - 1)) * (Gamma (s / 2 + 1))⁻¹ * P := by
-  sorry
+  obtain ⟨a, b, ha, hb, hH⟩ := zetaEntireCompletion_hadamard
+  set D := MeromorphicOn.divisor zetaEntireCompletion Set.univ with hD
+  set F : ℂ → ℂ := fun ρ => weierstrassFactor 1 (ρ⁻¹ * s) ^ (D ρ).toNat with hF
+  obtain ⟨hmul, hξ⟩ := hH s
+  rw [← hF] at hξ
+  have hsupp : Function.mulSupport F ⊆ {ρ | riemannZeta ρ = 0 ∧ 0 < ρ.re} := by
+    intro ρ hρ
+    have hDt : (D ρ).toNat ≠ 0 := by
+      intro h
+      exact hρ (by simp only [F, h, pow_zero])
+    exact ZetaHadamard.riemannZeta_eq_zero
+      ((differentiable_zetaEntireCompletion.analyticAt ρ).apply_eq_zero_of_divisor_ne_zero
+        (U := Set.univ) fun h => hDt (by rw [hD, h]; rfl))
+  refine ⟨∏' ρ, F ρ, ?_, ?_⟩
+  · have h := (hasProd_subtype_iff_of_mulSupport_subset hsupp).mpr hmul.hasProd
+    convert h using 1
+    funext ρ
+    simp only [Function.comp_apply, F, weierstrassFactor_one_left, inv_mul_eq_div]
+    rw [hD, ZetaHadamard.toNat_divisor_eq ρ.2.1 ρ.2.2]
+  · have ha0 : exp a = 1 := by rw [ha, zetaEntireCompletion_zero]
+    rcases eq_or_ne s 0 with rfl | hs0
+    · have hP : ∏' ρ, F ρ = 1 := by
+        rw [zetaEntireCompletion_zero, mul_zero, add_zero, ha0, one_mul] at hξ
+        exact hξ.symm
+      rw [hP, riemannZeta_zero]
+      norm_num
+    · have hΓ : Gamma (s / 2 + 1) = s / 2 * Gamma (s / 2) :=
+        Gamma_add_one _ (div_ne_zero hs0 two_ne_zero)
+      have hΛ : completedRiemannZeta s = zetaEntireCompletion s / (s * (s - 1)) := by
+        rw [zetaEntireCompletion_eq_mul hs0 hs]
+        field_simp [sub_ne_zero.mpr hs]
+      have hpi : ((π : ℂ) ^ (-s / 2))⁻¹ = (π : ℂ) ^ (s / 2) := by
+        rw [neg_div, cpow_neg, inv_inv]
+      rw [riemannZeta_def_of_ne_zero hs0, hΛ, hξ, Gammaℝ_def, hΓ, exp_add, ha0, one_mul,
+        ← ZetaHadamard.exp_mul_pi_cpow, ← ZetaHadamard.logDeriv_zero, ← hb,
+        div_eq_mul_inv, div_eq_mul_inv, mul_inv (_ ^ _), hpi]
+      simp only [div_eq_mul_inv, mul_inv]
+      ring
 
 end DLMF.Zeta

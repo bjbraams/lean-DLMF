@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Analytic.Order
 public import DLMF.Zeta.Basic.Riemann
 import DLMF.Zeta.Basic.RiemannProperties
 import Mathlib.NumberTheory.LSeries.ZetaZeros
+import DLMF.Zeta.Asymptotics
 
 /-!
 # Zeros of the Riemann zeta function (DLMF §25.10)
@@ -259,11 +260,88 @@ theorem riemannSiegelRemainder_def (t : ℝ) :
         Real.cos (riemannSiegelTheta t - t * Real.log n) / √n :=
   rfl
 
+/-- `e^{iθ(t)} χ(½+it) = e^{-iθ(t)}`. -/
+private theorem RS.cexp_mul_riemannChi (t : ℝ) :
+    cexp (I * riemannSiegelTheta t) * riemannChi (1 / 2 + t * I) =
+      cexp (-(I * riemannSiegelTheta t)) := by
+  set G := Gamma (1 / 4 + t / 2 * I) with hGdef
+  have hG : G ≠ 0 := Gamma_ne_zero_of_re_pos (by simp)
+  have hconj : Gamma (1 / 4 - t / 2 * I) = (starRingEnd ℂ) G := by
+    rw [hGdef, ← Complex.Gamma_conj]; congr 1; apply Complex.ext <;> simp [map_ofNat]
+  set r : ℝ := ‖G‖
+  set φ : ℝ := arg G
+  have hG' : G = (r : ℂ) * cexp ((φ : ℂ) * I) := (Complex.norm_mul_exp_arg_mul_I G).symm
+  have hGc : (starRingEnd ℂ) G = (r : ℂ) * cexp (-((φ : ℂ) * I)) := by
+    rw [hG', map_mul, conj_ofReal, ← Complex.exp_conj]
+    congr 2; simp [conj_ofReal]
+  have hn : (r : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hG
+  have hπ : (π : ℂ) ≠ 0 := by simp [Real.pi_ne_zero]
+  have hcp : (π : ℂ) ^ ((1 / 2 + t * I : ℂ) - 1 / 2) = cexp (t * Real.log π * I) := by
+    rw [cpow_def_of_ne_zero hπ, ← ofReal_log Real.pi_pos.le]; congr 1; ring
+  have hθ : riemannSiegelTheta t = φ - t / 2 * Real.log π := by
+    rw [riemannSiegelTheta_def]
+  rw [riemannChi_def, show (1 / 2 : ℂ) - (1 / 2 + t * I) / 2 = 1 / 4 - t / 2 * I by ring,
+    show ((1 / 2 + t * I : ℂ)) / 2 = 1 / 4 + t / 2 * I by ring, hcp, hconj, ← hGdef, hGc, hG',
+    hθ]
+  field_simp
+  simp only [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+/-- The paired terms `e^{iθ} n^{-½-it} + e^{-iθ} n^{-½+it} = 2 cos(θ - t ln n)/√n`. -/
+private theorem RS.pair_eq (θ t : ℝ) {n : ℕ} (hn : 1 ≤ n) :
+    cexp (I * θ) * (1 / (n : ℂ) ^ (1 / 2 + t * I)) +
+      cexp (-(I * θ)) * (1 / (n : ℂ) ^ (1 / 2 - t * I)) =
+      ((2 * Real.cos (θ - t * Real.log n) / √n : ℝ) : ℂ) := by
+  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hlog : Complex.log (n : ℂ) = (Real.log n : ℂ) := by
+    rw [← ofReal_natCast, ← ofReal_log hnpos.le]
+  have hsq : (√(n : ℝ) : ℂ) = cexp ((Real.log n : ℂ) / 2) := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hnpos, ofReal_exp]; push_cast; ring_nf
+  rw [cpow_def_of_ne_zero hn0, cpow_def_of_ne_zero hn0]
+  push_cast
+  rw [hsq, Complex.cos, hlog]
+  set L : ℂ := (Real.log n : ℂ)
+  rw [show ∀ A B C : ℂ, 2 * ((A + B) / 2) / C = A * C⁻¹ + B * C⁻¹ by intros; ring]
+  simp only [one_div, ← Complex.exp_neg, ← Complex.exp_add]
+  congr 2 <;> ring
+
+/-- `R(t) = O(t^{-1/4})`, with `R` unfolded. -/
+private theorem RS.remainder_isBigO :
+    (fun t : ℝ => (riemannSiegelZ t).re - 2 * ∑ n ∈ Icc 1 ⌊√(t / (2 * π))⌋₊,
+        Real.cos (riemannSiegelTheta t - t * Real.log n) / √n)
+      =O[atTop] fun t : ℝ => t ^ (-(1 / 4 : ℝ)) := by
+  refine IsBigO.trans (IsBigO.of_bound 1 (Eventually.of_forall fun t => ?_))
+    riemannZeta_critical_line_approx
+  set m := ⌊√(t / (2 * π))⌋₊
+  set θ := riemannSiegelTheta t
+  set E := riemannZeta (1 / 2 + t * I) - ∑ n ∈ Icc 1 m, 1 / (n : ℂ) ^ (1 / 2 + t * I) -
+    riemannChi (1 / 2 + t * I) * ∑ n ∈ Icc 1 m, 1 / (n : ℂ) ^ (1 / 2 - t * I) with hE
+  have hZ : riemannSiegelZ t = cexp (I * θ) * E +
+      ((2 * ∑ n ∈ Icc 1 m, Real.cos (θ - t * Real.log n) / √n : ℝ) : ℂ) := by
+    have hpair : ((2 * ∑ n ∈ Icc 1 m, Real.cos (θ - t * Real.log n) / √n : ℝ) : ℂ) =
+        ∑ n ∈ Icc 1 m, (cexp (I * θ) * (1 / (n : ℂ) ^ (1 / 2 + t * I)) +
+          cexp (-(I * θ)) * (1 / (n : ℂ) ^ (1 / 2 - t * I))) := by
+      rw [Finset.mul_sum, ofReal_sum]
+      refine Finset.sum_congr rfl fun n hn => ?_
+      rw [RS.pair_eq θ t (Finset.mem_Icc.mp hn).1]; push_cast; ring
+    rw [hpair, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+      ← RS.cexp_mul_riemannChi, riemannSiegelZ_def, hE]
+    ring
+  rw [hZ, add_re, ofReal_re, add_sub_cancel_right, one_mul, Real.norm_eq_abs]
+  refine (abs_re_le_norm _).trans ?_
+  rw [norm_mul, Complex.norm_exp]
+  simp
+
 /-- DLMF 25.10.3 (Riemann–Siegel formula): `R(t) = O(t^{-1/4})` as `t → ∞`. -/
 @[dlmf 25.10.E3]
 theorem riemannSiegelRemainder_isBigO :
     riemannSiegelRemainder =O[atTop] fun t : ℝ => t ^ (-(1 / 4 : ℝ)) := by
-  sorry
+  convert RS.remainder_isBigO using 1
+  funext t
+  exact riemannSiegelRemainder_def t
 
 /-- DLMF 25.10.4: `R(t) = (-1)^{m-1} (2π/t)^{1/4} cos(t - (2m+1)√(2πt) - π/8)/cos(√(2πt))
 + O(t^{-3/4})`, `m = ⌊√(t/(2π))⌋`, as `t → ∞` along the `t` with `cos √(2πt) ≠ 0`. -/

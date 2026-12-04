@@ -13,6 +13,9 @@ import DLMFMathlib.Analysis.ODE.SturmOscillation
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import DLMF.Elliptic.Basic.Jacobi
 public import DLMF.Lame.Existence
+public import DLMF.Lame.Polynomials.Basis
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.Data.List.GetD
 
 /-!
 # Lamé functions: zeros, interlacing, orthogonality and stability (DLMF §§29.3, 29.9)
@@ -544,6 +547,351 @@ theorem Real.lameA_sub_lameB_mul_pos (hν : -1 / 2 ≤ ν) (hk0 : 0 < k) (hk1 : 
   sorry
 
 /-! ### Continued fractions (§29.3(iii)) -/
+
+/-- For a nonnegative integer `ν = n` the product `α_q γ_{q+1}` of the recurrence `A0`
+(29.3.11–29.3.12) vanishes at `q = ⌊n/2⌋`: `γ_{q+1} = 0` for even `n`, `α_q = 0` for odd `n`. -/
+theorem LameRecurrence.alpha_A0_mul_gamma_A0_natCast (n : ℕ) (k : ℝ) :
+    LameRecurrence.A0.alpha n k (n / 2) * LameRecurrence.A0.gamma n k (n / 2 + 1) = 0 := by
+  simp only [LameRecurrence.alpha, LameRecurrence.gamma]
+  rcases Nat.even_or_odd' n with ⟨q, rfl | rfl⟩
+  · rw [show 2 * q / 2 = q by omega]
+    push_cast
+    ring
+  · rw [show (2 * q + 1) / 2 = q by omega]
+    split_ifs with hq
+    · subst hq; push_cast; ring
+    · push_cast; ring
+
+/-- For a nonnegative integer `ν = n` the right side of 29.3.10 (type `A0`) terminates: for
+`p ≤ ⌊n/2⌋` its truncations at depth `d ≥ ⌊n/2⌋ - p` all agree. -/
+theorem lameContinuedFractionRight_A0_natCast_eq (n : ℕ) (k H : ℝ) {p d : ℕ} (hp : p ≤ n / 2)
+    (hd : n / 2 - p ≤ d) :
+    lameContinuedFractionRight .A0 n k H p d =
+      lameContinuedFractionRight .A0 n k H p (n / 2 - p) := by
+  have key : ∀ j p : ℕ, p + j = n / 2 → ∀ d, j ≤ d →
+      lameContinuedFractionRight .A0 n k H p d = lameContinuedFractionRight .A0 n k H p j := by
+    intro j
+    induction j with
+    | zero =>
+      intro p hp d _
+      obtain rfl : p = n / 2 := by omega
+      rcases d with _ | d
+      · rfl
+      · simp only [lameContinuedFractionRight, LameRecurrence.alpha_A0_mul_gamma_A0_natCast,
+          zero_div]
+    | succ j ih =>
+      intro p hp d hd
+      obtain ⟨d, rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by omega⟩
+      rw [lameContinuedFractionRight, lameContinuedFractionRight,
+        ih (p + 1) (by omega) d (by omega)]
+  exact key (n / 2 - p) p (by omega) d hd
+
+/-- For a nonnegative integer `ν = n` and `p ≤ ⌊n/2⌋`, the truncations of the right side of
+29.3.10 (type `A0`) converge to the left side exactly when the terminating value equals it. -/
+theorem tendsto_lameContinuedFractionRight_A0_natCast_iff (n : ℕ) (k H : ℝ) {p : ℕ}
+    (hp : p ≤ n / 2) :
+    Tendsto (lameContinuedFractionRight .A0 n k H p) atTop
+        (𝓝 (lameContinuedFractionLeft .A0 n k H p)) ↔
+      lameContinuedFractionRight .A0 n k H p (n / 2 - p) =
+        lameContinuedFractionLeft .A0 n k H p := by
+  have hev : lameContinuedFractionRight .A0 n k H p =ᶠ[atTop]
+      fun _ => lameContinuedFractionRight .A0 n k H p (n / 2 - p) := by
+    filter_upwards [eventually_ge_atTop (n / 2 - p)] with d hd
+    exact lameContinuedFractionRight_A0_natCast_eq n k H hp hd
+  rw [tendsto_congr' hev, tendsto_const_nhds_iff]
+
+/-- For a nonnegative integer `ν = n` and `k ≠ 0`, the coefficient `α_q` of the recurrence `A0`
+(29.3.11) does not vanish for `q < ⌊n/2⌋`. -/
+theorem LameRecurrence.alpha_A0_natCast_ne_zero {k : ℝ} (hk : k ≠ 0) {n q : ℕ}
+    (hq : q < n / 2) : LameRecurrence.A0.alpha n k q ≠ 0 := by
+  have hn : ((2 * q + 2 : ℕ) : ℝ) ≤ n := by exact_mod_cast (by omega : 2 * q + 2 ≤ n)
+  push_cast at hn
+  have hk2 : k ^ 2 ≠ 0 := pow_ne_zero 2 hk
+  simp only [LameRecurrence.alpha]
+  split_ifs with h0
+  · exact mul_ne_zero (mul_ne_zero (by linarith) (by positivity)) hk2
+  · exact div_ne_zero (mul_ne_zero (mul_ne_zero (by linarith) (by positivity)) hk2) two_ne_zero
+
+/-- For a nonnegative integer `ν = n` and `k ≠ 0`, the coefficient `γ_q` of the recurrence `A0`
+(29.3.12) does not vanish for `1 ≤ q ≤ ⌊n/2⌋`. -/
+theorem LameRecurrence.gamma_A0_natCast_ne_zero {k : ℝ} (hk : k ≠ 0) {n q : ℕ} (hq1 : 1 ≤ q)
+    (hq : q ≤ n / 2) : LameRecurrence.A0.gamma n k q ≠ 0 := by
+  have hn : ((2 * q : ℕ) : ℝ) ≤ n := by exact_mod_cast (by omega : 2 * q ≤ n)
+  have hq1' : (1 : ℝ) ≤ q := by exact_mod_cast hq1
+  push_cast at hn
+  simp only [LameRecurrence.gamma]
+  exact div_ne_zero (mul_ne_zero (mul_ne_zero (by linarith) (by linarith)) (pow_ne_zero 2 hk))
+    two_ne_zero
+
+/-- The left side of 29.3.10 as a ratio: if `c₀ ≠ 0` and the rows `q < p` of the recurrence
+give `α_q c_{q+1} = -L_q c_q` whenever `L_q c_q` is the left part of row `q`, then for `q ≤ p`,
+`c_q ≠ 0` and `L_q c_q = (β_q - H) c_q + γ_q c_{q-1}` (the last term absent for `q = 0`). -/
+theorem lameContinuedFractionLeft_mul_eq (r : LameRecurrence) (ν k H : ℝ) {p : ℕ} {c : ℕ → ℝ}
+    (hden : ∀ q < p, lameContinuedFractionLeft r ν k H q ≠ 0) (hc0 : c 0 ≠ 0)
+    (hrow : ∀ q < p, lameContinuedFractionLeft r ν k H q * c q =
+        (r.beta ν k q - H) * c q + (if q = 0 then 0 else r.gamma ν k q * c (q - 1)) →
+      r.alpha ν k q * c (q + 1) = -lameContinuedFractionLeft r ν k H q * c q) :
+    ∀ q ≤ p, c q ≠ 0 ∧ lameContinuedFractionLeft r ν k H q * c q =
+      (r.beta ν k q - H) * c q + (if q = 0 then 0 else r.gamma ν k q * c (q - 1)) := by
+  intro q hq
+  induction q with
+  | zero => exact ⟨hc0, by simp [lameContinuedFractionLeft]⟩
+  | succ q ih =>
+    obtain ⟨hcq, hrel⟩ := ih (by omega)
+    have hLq := hden q (by omega)
+    have h := hrow q (by omega) hrel
+    have hc1 : c (q + 1) ≠ 0 := by
+      intro h0
+      rw [h0, mul_zero] at h
+      exact mul_ne_zero hLq hcq (by linear_combination h)
+    refine ⟨hc1, ?_⟩
+    simp only [lameContinuedFractionLeft, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+    field_simp
+    linear_combination (-r.gamma ν k (q + 1)) * h
+
+/-- For a nonnegative integer `ν = n`, `k ≠ 0` and `p ≤ ⌊n/2⌋`, the terminating equation 29.3.10
+(type `A0`, depth `⌊n/2⌋ - p` on the right) holds exactly when the truncated recurrence has a
+solution: a sequence `c` with `c₀ ≠ 0`, `c_{⌊n/2⌋+1} = 0` satisfying rows `0, …, ⌊n/2⌋`. The
+denominators on both sides are assumed nonzero. -/
+theorem lameContinuedFraction_A0_natCast_eq_iff (hk : k ≠ 0) {n p : ℕ} (hp : p ≤ n / 2)
+    (H : ℝ) (hden : ∀ q < p, lameContinuedFractionLeft .A0 n k H q ≠ 0)
+    (hright : ∀ q : ℕ, p < q → q ≤ n / 2 →
+      LameRecurrence.A0.beta n k q - H -
+        lameContinuedFractionRight .A0 n k H q (n / 2 - q) ≠ 0) :
+    lameContinuedFractionRight .A0 n k H p (n / 2 - p) = lameContinuedFractionLeft .A0 n k H p ↔
+      ∃ c : ℕ → ℝ, c 0 ≠ 0 ∧ c (n / 2 + 1) = 0 ∧ ∀ q ≤ n / 2,
+        LameRecurrence.A0.alpha n k q * c (q + 1) + (LameRecurrence.A0.beta n k q - H) * c q +
+          (if q = 0 then 0 else LameRecurrence.A0.gamma n k q * c (q - 1)) = 0 := by
+  set Q := n / 2
+  set α := LameRecurrence.A0.alpha n k
+  set β := LameRecurrence.A0.beta n k
+  set γ := LameRecurrence.A0.gamma n k
+  set L := lameContinuedFractionLeft .A0 n k H
+  set T : ℕ → ℝ := fun q => lameContinuedFractionRight .A0 n k H q (Q - q) with hTdef
+  have hT : ∀ q < Q, T q = α q * γ (q + 1) / (β (q + 1) - H - T (q + 1)) := by
+    intro q hq
+    simp only [hTdef]
+    rw [show Q - q = (Q - (q + 1)) + 1 by omega, lameContinuedFractionRight]
+  have hTQ : T Q = 0 := by simp [hTdef, lameContinuedFractionRight]
+  have hα : ∀ q < Q, α q ≠ 0 := fun q hq => LameRecurrence.alpha_A0_natCast_ne_zero hk hq
+  have hE : ∀ q, p < q → q ≤ Q → β q - H - T q ≠ 0 := hright
+  constructor
+  · intro heq
+    let c : ℕ → ℝ := fun q => Nat.rec (motive := fun _ => ℝ) 1 (fun q cq =>
+      if q < p then -L q * cq / α q
+      else if q < Q then -γ (q + 1) * cq / (β (q + 1) - H - T (q + 1)) else 0) q
+    have hcs : ∀ q, c (q + 1) = if q < p then -L q * c q / α q
+        else if q < Q then -γ (q + 1) * c q / (β (q + 1) - H - T (q + 1)) else 0 :=
+      fun q => rfl
+    have hcl : ∀ q < p, α q * c (q + 1) = -L q * c q := fun q hq => by
+      rw [hcs, ite_eq_left hq]; field_simp [hα q (by omega)]
+    have hrel : ∀ q ≤ p, c q ≠ 0 ∧
+        L q * c q = (β q - H) * c q + (if q = 0 then 0 else γ q * c (q - 1)) :=
+      lameContinuedFractionLeft_mul_eq .A0 n k H hden (c := c) one_ne_zero
+        fun q hq _ => hcl q hq
+    have hαT : ∀ q, p ≤ q → q ≤ Q → α q * c (q + 1) = -T q * c q := by
+      intro q hpq hqQ
+      rcases hqQ.lt_or_eq with hqQ | rfl
+      · rw [hcs, ite_eq_right (by omega), ite_eq_left hqQ, hT q hqQ]
+        field_simp [hE (q + 1) (by omega) hqQ]
+      · rw [hcs, ite_eq_right (by omega), ite_eq_right (by omega), hTQ]; ring
+    refine ⟨c, one_ne_zero, by rw [hcs, ite_eq_right (by omega), ite_eq_right (by omega)],
+      fun q hq => ?_⟩
+    rcases lt_trichotomy q p with hqp | rfl | hqp
+    · rw [hcl q hqp]; linear_combination -(hrel q hqp.le).2
+    · have heq' : T q = L q := heq
+      rw [hαT q le_rfl hq]; linear_combination -(hrel q le_rfl).2 - c q * heq'
+    · obtain ⟨j, rfl⟩ : ∃ j, q = j + 1 := ⟨q - 1, by omega⟩
+      have hcj : c (j + 1) = -γ (j + 1) * c j / (β (j + 1) - H - T (j + 1)) := by
+        rw [hcs, ite_eq_right (by omega), ite_eq_left (by omega)]
+      have hEj := hE (j + 1) hqp hq
+      rw [hαT (j + 1) hqp.le hq, ite_eq_right (Nat.succ_ne_zero j), Nat.add_sub_cancel]
+      rw [hcj]
+      field_simp
+      ring
+  · rintro ⟨c, hc0, hcQ, hrow⟩
+    have hrel : ∀ q ≤ p, c q ≠ 0 ∧
+        L q * c q = (β q - H) * c q + (if q = 0 then 0 else γ q * c (q - 1)) :=
+      lameContinuedFractionLeft_mul_eq .A0 n k H hden (c := c) hc0
+        fun q hq hr => by have := hrow q (by omega); linear_combination this + hr
+    have hdown : ∀ j q, q + j = Q → p ≤ q → α q * c (q + 1) = -T q * c q := by
+      intro j
+      induction j with
+      | zero =>
+        intro q hq _
+        obtain rfl : q = Q := by omega
+        rw [hcQ, hTQ]; ring
+      | succ j ih =>
+        intro q hq hpq
+        have h1 := ih (q + 1) (by omega) (by omega)
+        have h2 := hrow (q + 1) (by omega)
+        rw [ite_eq_right (Nat.succ_ne_zero q), Nat.add_sub_cancel] at h2
+        have hEq := hE (q + 1) (by omega) (by omega)
+        rw [hT q (by omega)]
+        field_simp
+        linear_combination α q * (h2 - h1)
+    have h1 := hdown (Q - p) p (by omega) le_rfl
+    have h2 := hrow p hp
+    obtain ⟨hcp, h3⟩ := hrel p le_rfl
+    refine mul_right_cancel₀ hcp ?_
+    linear_combination h1 - h2 - h3
+
+open Matrix in
+/-- For a nonnegative integer `ν = n`, `k ≠ 0` and `p ≤ ⌊n/2⌋`, the terminating equation 29.3.10
+(type `A0`) holds exactly when `H` is an eigenvalue of the `(⌊n/2⌋ + 1) × (⌊n/2⌋ + 1)`
+tridiagonal matrix 29.15.2 of the recurrence `A0` at `ν = n`, i.e. a root of its characteristic
+polynomial. The denominators on both sides are assumed nonzero. -/
+theorem lameContinuedFraction_A0_natCast_eq_iff_charpoly (hk : k ≠ 0) {n p : ℕ}
+    (hp : p ≤ n / 2) (H : ℝ) (hden : ∀ q < p, lameContinuedFractionLeft .A0 n k H q ≠ 0)
+    (hright : ∀ q : ℕ, p < q → q ≤ n / 2 →
+      LameRecurrence.A0.beta n k q - H -
+        lameContinuedFractionRight .A0 n k H q (n / 2 - q) ≠ 0) :
+    lameContinuedFractionRight .A0 n k H p (n / 2 - p) = lameContinuedFractionLeft .A0 n k H p ↔
+      (lameMatrix .A0 n k (n / 2)).charpoly.eval H = 0 := by
+  rw [lameContinuedFraction_A0_natCast_eq_iff hk hp H hden hright, Matrix.eval_charpoly,
+    ← Matrix.exists_mulVec_eq_zero_iff]
+  have hM : lameMatrix .A0 n k (n / 2) = tridiagMatrix (LameRecurrence.A0.alpha n k)
+      (LameRecurrence.A0.beta n k) (LameRecurrence.A0.gamma n k) (n / 2) := rfl
+  have hrowv : ∀ v : Fin (n / 2 + 1) → ℝ,
+      (Matrix.scalar _ H - lameMatrix .A0 n k (n / 2)) *ᵥ v = 0 ↔ ∀ q, q < n / 2 + 1 →
+        LameRecurrence.A0.alpha n k q * vecExtendZero v (q + 1) +
+          (LameRecurrence.A0.beta n k q - H) * vecExtendZero v q +
+          (if q = 0 then 0 else LameRecurrence.A0.gamma n k q * vecExtendZero v (q - 1)) = 0 := by
+    intro v
+    constructor
+    · intro h q hq
+      have := congrFun h ⟨q, hq⟩
+      rw [Matrix.sub_mulVec, Pi.sub_apply, hM, tridiagMatrix_mulVec_apply] at this
+      simp only [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.zero_apply] at this
+      rw [show v ⟨q, hq⟩ = vecExtendZero v q by simp [vecExtendZero, hq]] at this
+      linear_combination -this
+    · intro h
+      funext ⟨q, hq⟩
+      rw [Matrix.sub_mulVec, Pi.sub_apply, hM, tridiagMatrix_mulVec_apply]
+      simp only [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.zero_apply]
+      rw [show v ⟨q, hq⟩ = vecExtendZero v q by simp [vecExtendZero, hq]]
+      linear_combination -h q hq
+  constructor
+  · rintro ⟨c, hc0, hcQ, hrow⟩
+    have hext : ∀ q, q ≤ n / 2 + 1 → vecExtendZero (fun i : Fin (n / 2 + 1) => c i) q = c q := by
+      intro q hq
+      by_cases h : q < n / 2 + 1
+      · simp [vecExtendZero, h]
+      · obtain rfl : q = n / 2 + 1 := by omega
+        simp [vecExtendZero, hcQ]
+    refine ⟨fun i => c i, fun h => hc0 (by simpa using congrFun h 0), ?_⟩
+    refine (hrowv _).2 fun q hq => ?_
+    have := hrow q (by omega)
+    rw [hext q (by omega), hext (q + 1) (by omega)]
+    rcases q with _ | q
+    · simpa using this
+    · rw [hext (q + 1 - 1) (by omega)]; exact this
+  · rintro ⟨v, hv0, hv⟩
+    have hrows := (hrowv v).1 hv
+    refine ⟨vecExtendZero v, fun h0 => hv0 ?_, by simp [vecExtendZero],
+      fun q hq => hrows q (by omega)⟩
+    have hev : lameMatrix .A0 n k (n / 2) *ᵥ v = H • v := by
+      rw [Matrix.sub_mulVec, sub_eq_zero] at hv
+      rw [← hv]
+      simp [Matrix.scalar_apply]
+    refine eigenvector_eq_zero_of_head_eq_zero (fun i j hij => ?_) (fun i j hij => ?_) hev
+      (by simpa [vecExtendZero] using h0)
+    · simp only [lameMatrix_apply]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    · simp only [lameMatrix_apply, hij, ↓reduceIte]
+      exact LameRecurrence.alpha_A0_natCast_ne_zero hk (by omega)
+
+open Matrix in
+/-- Two tridiagonal matrices with the same diagonal, nonvanishing superdiagonals and the same
+products `a_p c_{p+1}` have the same characteristic polynomial (they are conjugate by a diagonal
+matrix). -/
+theorem charpoly_tridiagMatrix_eq {a b c a' c' : ℕ → ℝ} {N : ℕ} (ha : ∀ p < N, a p ≠ 0)
+    (ha' : ∀ p < N, a' p ≠ 0) (hprod : ∀ p < N, a p * c (p + 1) = a' p * c' (p + 1)) :
+    (tridiagMatrix a b c N).charpoly = (tridiagMatrix a' b c' N).charpoly := by
+  set d : ℕ → ℝ := fun i => ∏ j ∈ Finset.range i, a' j / a j
+  have hd0 : ∀ i ≤ N, d i ≠ 0 := fun i hi => Finset.prod_ne_zero_iff.2 fun j hj =>
+    div_ne_zero (ha' j (by simp at hj; omega)) (ha j (by simp at hj; omega))
+  have hds : ∀ i, d (i + 1) = d i * (a' i / a i) := fun i => Finset.prod_range_succ _ _
+  have hM : tridiagMatrix a b c N = diagonal (fun i : Fin (N + 1) => d i) *
+      tridiagMatrix a' b c' N * diagonal (fun i : Fin (N + 1) => (d i)⁻¹) := by
+    ext i j
+    simp only [mul_diagonal, diagonal_mul, tridiagMatrix_apply]
+    have hi := hd0 i (by omega)
+    have hj := hd0 j (by omega)
+    split_ifs with h1 h2 h3
+    · rw [h1, hds]
+      have := ha i (by omega)
+      have := ha' i (by omega)
+      field_simp
+    · rw [Fin.ext h2]; field_simp
+    · rw [← h3, hds]
+      have := ha j (by omega)
+      have := ha' j (by omega)
+      have hp := hprod j (by omega)
+      field_simp
+      linear_combination hp
+    · ring
+  rw [hM, charpoly_mul_comm, ← mul_assoc, diagonal_mul_diagonal]
+  congr 1
+  convert one_mul _
+  rw [← diagonal_one]
+  congr 1
+  funext i
+  exact inv_mul_cancel₀ (hd0 i (by omega))
+
+open Matrix in
+/-- The roots of the characteristic polynomial of the matrix 29.15.2 of type `t` and index `N`
+are exactly the eigenvalues `H_m`, `m ≤ N`. -/
+theorem lameMatrix_charpoly_eval_eq_zero_iff {k : ℝ} (hk0 : 0 < k) (t : LamePolynomialType)
+    (N : ℕ) (H : ℝ) :
+    (lameMatrix t.recurrence (t.order N) k N).charpoly.eval H = 0 ↔
+      ∃ m ≤ N, H = lamePolynomialH t N m k := by
+  set M := lameMatrix t.recurrence (t.order N) k N
+  have hne : M.charpoly ≠ 0 := (Matrix.charpoly_monic M).ne_zero
+  set L := M.charpoly.roots.sort (· ≤ ·) with hL
+  have hlen : L.length = N + 1 := by
+    rw [hL, Multiset.length_sort]; exact (lamePolynomialH_strictMono' hk0 t N).1
+  have hH : ∀ m (hm : m ≤ N), lamePolynomialH t N m k = L[m]'(by rw [hlen]; omega) :=
+      fun m hm => by
+    simp only [lamePolynomialH, lameMatrixEigenvalue]
+    rw [← hL, List.getD_eq_getElem _ _ (by rw [hlen]; omega)]
+  rw [← Polynomial.IsRoot.def, ← Polynomial.mem_roots hne, ← Multiset.mem_sort (· ≤ ·), ← hL,
+    List.mem_iff_getElem]
+  constructor
+  · rintro ⟨i, hi, rfl⟩
+    exact ⟨i, by omega, (hH i (by omega)).symm⟩
+  · rintro ⟨m, hm, rfl⟩
+    exact ⟨m, by omega, (hH m hm).symm⟩
+
+/-- For odd `ν = 2N + 1` and `k ≠ 0` the coefficient `α_q` of `C0` never vanishes. -/
+theorem LameRecurrence.alpha_C0_natCast_odd_ne_zero {k : ℝ} (hk : k ≠ 0) (N q : ℕ) :
+    LameRecurrence.C0.alpha ((2 * N + 1 : ℕ) : ℝ) k q ≠ 0 := by
+  have hk2 : k ^ 2 ≠ 0 := pow_ne_zero 2 hk
+  have hodd : ((2 * N + 1 : ℕ) : ℝ) - 2 * q ≠ 0 := by
+    intro h
+    have h' : ((2 * N + 1 : ℕ) : ℝ) = ((2 * q : ℕ) : ℝ) := by push_cast at h ⊢; linarith
+    have := Nat.cast_injective h'
+    omega
+  simp only [LameRecurrence.alpha]
+  split_ifs with h0
+  · exact mul_ne_zero (mul_ne_zero (by positivity) (by positivity)) hk2
+  · exact div_ne_zero (mul_ne_zero (mul_ne_zero hodd (by positivity)) hk2) two_ne_zero
+
+/-- The tridiagonal matrices of the recurrences `A0` and `C0` have the same characteristic
+polynomial: equal diagonals and equal products `α_p γ_{p+1}`. -/
+theorem lameMatrix_A0_charpoly_eq_C0 {k : ℝ} (hk : k ≠ 0) (N : ℕ) :
+    (lameMatrix .A0 ((2 * N + 1 : ℕ) : ℝ) k N).charpoly =
+      (lameMatrix .C0 ((2 * N + 1 : ℕ) : ℝ) k N).charpoly := by
+  set ν : ℝ := ((2 * N + 1 : ℕ) : ℝ)
+  rw [show lameMatrix .A0 ν k N = tridiagMatrix (LameRecurrence.A0.alpha ν k)
+      (LameRecurrence.C0.beta ν k) (LameRecurrence.A0.gamma ν k) N from rfl,
+    show lameMatrix .C0 ν k N = tridiagMatrix (LameRecurrence.C0.alpha ν k)
+      (LameRecurrence.C0.beta ν k) (LameRecurrence.C0.gamma ν k) N from rfl]
+  refine charpoly_tridiagMatrix_eq
+    (fun p hp => LameRecurrence.alpha_A0_natCast_ne_zero hk (by omega))
+    (fun p _ => LameRecurrence.alpha_C0_natCast_odd_ne_zero hk N p) fun p _ => ?_
+  simp only [LameRecurrence.alpha, LameRecurrence.gamma]
+  split_ifs with h <;> (try subst h) <;> push_cast <;> ring
 
 /-- §29.3(iii), terminating case: if `ν = n` is a nonnegative integer and `2p ≤ n`, the right
 side of 29.3.10 (type `A0`) terminates (its truncations are eventually constant), and the

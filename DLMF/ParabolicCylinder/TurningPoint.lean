@@ -476,6 +476,18 @@ theorem pcfFirstZero_expansion (N : ℕ) :
         pcfFirstZeroCoeff j*(μ:ℂ)^(-4*(j:ℂ)/3)) =O[atTop] (fun μ : ℝ => μ^(-4*(N:ℝ)/3)) := by
   sorry
 
+/-- `t(ζ) → 1` as `ζ → 0`, from DLMF 12.10.41. -/
+private theorem tendsto_pcfInverseZeta_zero : Tendsto pcfInverseZeta (𝓝 0) (𝓝 1) := by
+  have h := pcfInverseZeta_taylor.trans_tendsto
+    (by simpa using ((continuous_pow 6).tendsto (0 : ℝ)))
+  have hp : Tendsto (fun ζ : ℝ => let w := 2^(-1/3:ℝ)*ζ;
+      (1+w-w^2/10+11*w^3/350-823*w^4/63000+150653*w^5/24255000)) (𝓝 0) (𝓝 1) := by
+    have hc : Continuous (fun ζ : ℝ => let w := 2^(-1/3:ℝ)*ζ;
+      (1+w-w^2/10+11*w^3/350-823*w^4/63000+150653*w^5/24255000)) := by
+      simp only; fun_prop
+    simpa using hc.tendsto 0
+  simpa using h.add hp
+
 /-- The leading coefficient of DLMF 12.11.9 is `1`, and all coefficients are real. This is weaker
 than DLMF, which prints decimal values of the coefficients (numerical results, out of scope);
 the substantive content, the existence of the expansion, is `pcfFirstZero_expansion`, and the
@@ -484,6 +496,63 @@ function cast to `ℂ`. -/
 @[dlmf 12.11.E9]
 theorem pcfFirstZero_coefficients :
     pcfFirstZeroCoeff 0 = 1 ∧ ∀ k : ℕ, (pcfFirstZeroCoeff k).im = 0 := by
-  sorry
+  set F : ℝ → ℝ := fun μ => pcfDescendingZero (-μ^2/2) false 1 / (Real.sqrt 2 * μ) with hF
+  have hcpow (μ : ℝ) (hμ : 0 < μ) (j : ℕ) :
+      (μ : ℂ) ^ (-4 * (j : ℂ) / 3) = ((μ ^ (-4 * (j : ℝ) / 3) : ℝ) : ℂ) := by
+    rw [ofReal_cpow hμ.le]; push_cast; ring_nf
+  have hexp (N : ℕ) : ∀ᶠ μ : ℝ in atTop,
+      (pcfDescendingZero (-μ^2/2) false 1/(Real.sqrt 2*μ):ℂ) - ∑ j ∈ Finset.range N,
+        pcfFirstZeroCoeff j * (μ:ℂ)^(-4*(j:ℂ)/3) =
+      ((F μ : ℝ) : ℂ) - ∑ j ∈ Finset.range N,
+        pcfFirstZeroCoeff j * ((μ ^ (-4 * (j : ℝ) / 3) : ℝ) : ℂ) := by
+    filter_upwards [eventually_gt_atTop 0] with μ hμ
+    simp only [hF, hcpow μ hμ]
+    push_cast; rfl
+  have him (N : ℕ) : (fun μ : ℝ => ∑ j ∈ Finset.range N,
+      (pcfFirstZeroCoeff j).im * μ ^ (-4 * (j : ℝ) / 3)) =O[atTop]
+      (fun μ : ℝ => μ ^ (-4 * (N : ℝ) / 3)) := by
+    have h := pcfFirstZero_expansion N
+    refine IsBigO.trans ?_ h
+    refine (IsBigO.of_bound 1 ?_)
+    filter_upwards [hexp N] with μ hμ
+    rw [hμ, one_mul, Real.norm_eq_abs]
+    refine le_trans (le_of_eq ?_) (abs_im_le_norm _)
+    simp [Complex.im_sum, mul_im, ofReal_im, ofReal_re, abs_neg]
+  have hpow0 : Tendsto (fun μ : ℝ => μ ^ (-4 / 3 : ℝ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (y := 4/3) (by norm_num)).congr fun μ => by norm_num
+  refine ⟨?_, fun k => ?_⟩
+  · have h1 := (pcfFirstZero_expansion 1).trans_tendsto (by simpa using hpow0)
+    have hc : Tendsto (fun μ : ℝ => ((F μ : ℝ) : ℂ)) atTop (𝓝 (pcfFirstZeroCoeff 0)) := by
+      have := h1.add_const (pcfFirstZeroCoeff 0)
+      simp only [zero_add] at this
+      refine this.congr' ?_
+      filter_upwards [hexp 1] with μ hμ
+      rw [hμ]; simp
+    obtain ⟨p, hp0, -, hp⟩ := parabolicCylinderU_real_zeros_expansion
+    have h2 := (hp 1 one_pos 1).trans_tendsto (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 4)
+      |>.congr fun μ => by norm_num)
+    simp only [Finset.sum_range_one, hp0, mul_zero, pow_zero, div_one] at h2
+    have h3 : Tendsto (fun μ : ℝ => pcfInverseZeta (μ ^ (-4/3:ℝ) * airyAiZero 1)) atTop (𝓝 1) :=
+      tendsto_pcfInverseZeta_zero.comp (by simpa using hpow0.mul_const (airyAiZero 1))
+    have h4 : Tendsto F atTop (𝓝 1) := by
+      simpa [hF] using h2.add h3
+    have h5 : Tendsto (fun μ : ℝ => ((F μ : ℝ) : ℂ)) atTop (𝓝 ((1 : ℝ) : ℂ)) :=
+      (continuous_ofReal.tendsto 1).comp h4
+    exact tendsto_nhds_unique hc (by simpa using h5)
+  · induction k using Nat.strong_induction_on with
+    | _ k ih =>
+    have h := him (k + 1)
+    have hz (μ : ℝ) : ∑ j ∈ Finset.range k, (pcfFirstZeroCoeff j).im * μ ^ (-4 * (j : ℝ) / 3)
+        = 0 := Finset.sum_eq_zero fun j hj => by rw [ih j (Finset.mem_range.mp hj), zero_mul]
+    simp only [Finset.sum_range_succ, hz, zero_add] at h
+    have h' := h.mul (isBigO_refl (fun μ : ℝ => μ ^ (4 * (k : ℝ) / 3)) atTop)
+    have h'' : (fun _ : ℝ => (pcfFirstZeroCoeff k).im) =O[atTop]
+        (fun μ : ℝ => μ ^ (-4 / 3 : ℝ)) := by
+      refine (h'.congr' ?_ ?_)
+      · filter_upwards [eventually_gt_atTop 0] with μ hμ
+        rw [mul_assoc, ← Real.rpow_add hμ]; ring_nf; simp
+      · filter_upwards [eventually_gt_atTop 0] with μ hμ
+        rw [← Real.rpow_add hμ]; push_cast; ring_nf
+    exact tendsto_nhds_unique (h''.trans_tendsto hpow0) tendsto_const_nhds |>.symm
 
 end DLMF.Confluent

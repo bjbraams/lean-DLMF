@@ -9,6 +9,7 @@ public import DLMF.Bessel.Basic.Definitions
 public import DLMF.Airy.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import Mathlib.Analysis.RCLike.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Large-order Bessel expansions through the turning point
@@ -106,7 +107,145 @@ Olver, Chapter 11, (10.06), p. 420. -/
 theorem perturbation_coordinate_eq {z : ℂ} (hz : z ∈ slitPlane) (hz_one : z ≠ 1) :
     perturbation (coordinate z) = 5 / (16 * coordinate z ^ 2) +
       coordinate z * z ^ 2 * (z ^ 2 + 4) / (4 * (z ^ 2 - 1) ^ 3) := by
-  sorry
+  obtain ⟨hζan, hPan, -, hinj, -, -, -, -, -, -, hprop, -, -⟩ := coordinate_properties
+  set U : Set ℂ := slitPlane ∩ {w | w ≠ 1}
+  have hUo : IsOpen U := isOpen_slitPlane.inter isOpen_ne
+  have hzU : z ∈ U := ⟨hz, hz_one⟩
+  set D1 := deriv coordinate with hD1def
+  set D2 := deriv D1 with hD2def
+  set D3 := deriv D2 with hD3def
+  have hD0 : AnalyticOnNhd ℂ D1 slitPlane := hζan.deriv
+  have hD1 : AnalyticOnNhd ℂ D2 slitPlane := hD0.deriv
+  have hne0 (w : ℂ) (hw : w ∈ slitPlane) : w ≠ 0 := slitPlane_ne_zero hw
+  have hnem1 (w : ℂ) (hw : w ∈ slitPlane) : 1 + w ≠ 0 := by
+    intro h
+    have : w = -1 := by linear_combination h
+    rw [this] at hw
+    simp [mem_slitPlane_iff] at hw
+    linarith
+  have hAdiff (w : ℂ) (hw : w ∈ slitPlane) : DifferentiableAt ℂ amplitude w := by
+    have hs : DifferentiableAt ℂ sqrt w := by
+      have heq : sqrt =ᶠ[𝓝 w] fun u => exp (log u / 2) := by
+        filter_upwards [isOpen_ne.mem_nhds (hne0 w hw)] with u hu
+        exact sqrt_eq_exp hu
+      exact (((DifferentiableAt.clog differentiableAt_id hw).div_const 2).cexp
+        ).congr_of_eventuallyEq heq
+    exact (hs.mul (hPan w hw).differentiableAt).div_const _
+  have hA4 (w : ℂ) (hw : w ∈ U) : amplitude w ^ 4 * D1 w ^ 2 = 1 := by
+    obtain ⟨-, -, -, hrel⟩ := hprop w hw.1
+    have hw0 := hne0 w hw.1
+    have h1w := hnem1 w hw.1
+    have hsq : sqrt w ^ 2 = w := by
+      rw [sqrt_eq_exp hw0, ← exp_nat_mul]; push_cast
+      rw [mul_div_cancel₀ _ two_ne_zero, exp_log hw0]
+    have hR4 : (actionRatio w ^ (1/6 : ℂ)) ^ 4 = actionRatio w ^ (2/3 : ℂ) := by
+      rw [← cpow_nat_mul]; norm_num
+    have h14 : ((1 + w) ^ (1/4 : ℂ)) ^ 4 = 1 + w := by
+      rw [← cpow_nat_mul]; norm_num
+    have hq0 : (1 + w) ^ (1/4 : ℂ) ≠ 0 := by
+      intro h; apply h1w; rw [← h14, h]; ring
+    have hs2 : (Real.sqrt 2 : ℂ) ≠ 0 := by simp
+    have hA : amplitude w ^ 4 * (1 + w) = w ^ 2 * actionRatio w ^ (2/3:ℂ) := by
+      have hAw : amplitude w = sqrt w * actionRatio w ^ (1/6:ℂ) / (1 + w) ^ (1/4:ℂ) := by
+        rw [amplitude_def, prefactor_def]; field_simp
+      rw [hAw, div_pow, mul_pow, show sqrt w ^ 4 = (sqrt w ^ 2) ^ 2 by ring, hsq, hR4, h14]
+      field_simp
+    have hζ : coordinate w = (1 - w) * actionRatio w ^ (2/3:ℂ) := coordinate_def w
+    have hrel' : coordinate w * D1 w ^ 2 * w ^ 2 = 1 - w ^ 2 := by
+      rw [hrel]; field_simp
+    have h1w2 : 1 - w ^ 2 ≠ 0 := by
+      have : 1 - w ≠ 0 := sub_ne_zero.mpr (Ne.symm hw.2)
+      rw [show 1 - w ^ 2 = (1 - w) * (1 + w) by ring]; exact mul_ne_zero this h1w
+    have h0 : (amplitude w ^ 4 * D1 w ^ 2 - 1) * (1 - w ^ 2) = 0 := by
+      linear_combination (1 - w) * D1 w ^ 2 * hA - w ^ 2 * D1 w ^ 2 * hζ + hrel'
+    exact sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_right h1w2)
+  have hAne (w : ℂ) (hw : w ∈ U) : amplitude w ≠ 0 := by
+    intro h; have := hA4 w hw; rw [h] at this; simp at this
+  have hD1ne (w : ℂ) (hw : w ∈ slitPlane) : D1 w ≠ 0 := (hprop w hw).2.2.1
+  have hAd (w : ℂ) (hw : w ∈ U) : deriv amplitude w = -amplitude w * D2 w / (2 * D1 w) := by
+    have hA := (hAdiff w hw.1).hasDerivAt
+    have hD := (hD0 w hw.1).differentiableAt.hasDerivAt
+    have h1 := (hA.pow 4).mul (hD.pow 2)
+    have h2 : HasDerivAt (fun u => amplitude u ^ 4 * D1 u ^ 2) 0 w :=
+      (hasDerivAt_const w (1:ℂ)).congr_of_eventuallyEq
+        (Filter.eventually_of_mem (hUo.mem_nhds hw) fun u hu => hA4 u hu)
+    have h3 := h1.unique h2
+    have hAw := hAne w hw
+    have hDw := hD1ne w hw.1
+    rw [eq_div_iff (mul_ne_zero two_ne_zero hDw)]
+    apply mul_left_cancel₀ (mul_ne_zero (pow_ne_zero 3 hAw) (mul_ne_zero two_ne_zero hDw))
+    norm_num at h3
+    linear_combination h3
+  have hrelS (w : ℂ) (hw : w ∈ slitPlane) :
+      ∀ᶠ u in 𝓝 w, coordinate u * D1 u ^ 2 = (1 - u ^ 2) / u ^ 2 :=
+    Filter.eventually_of_mem (isOpen_slitPlane.mem_nhds hw) fun u hu => (hprop u hu).2.2.2
+  have hR1 (w : ℂ) (hw : w ∈ slitPlane) :
+      D1 w ^ 3 + 2 * coordinate w * D1 w * D2 w = -2 / w ^ 3 := by
+    have hζ := (hζan w hw).differentiableAt.hasDerivAt
+    have hD := (hD0 w hw).differentiableAt.hasDerivAt
+    have h1 := hζ.mul (hD.pow 2)
+    have hw0 := hne0 w hw
+    have hf : HasDerivAt (fun u : ℂ => (1 - u ^ 2) / u ^ 2) (-2 / w ^ 3) w := by
+      have hp : HasDerivAt (fun u : ℂ => u ^ 2) (2 * w) w := by
+        simpa using hasDerivAt_pow 2 w
+      have := (hp.const_sub 1).div hp (pow_ne_zero 2 hw0)
+      convert this using 1
+      field_simp; ring
+    have h3 := h1.unique (hf.congr_of_eventuallyEq (hrelS w hw))
+    norm_num at h3
+    linear_combination h3
+  have hR2 : 3 * D1 z ^ 2 * D2 z + 2 * (D1 z * D1 z * D2 z + coordinate z * D2 z * D2 z +
+      coordinate z * D1 z * D3 z) = 6 / z ^ 4 := by
+    have hζ := (hζan z hz).differentiableAt.hasDerivAt
+    have hD := (hD0 z hz).differentiableAt.hasDerivAt
+    have hD' := (hD1 z hz).differentiableAt.hasDerivAt
+    have h1 := (hD.pow 3).add (((hζ.const_mul 2).mul hD).mul hD')
+    have hz0 := hne0 z hz
+    have hf : HasDerivAt (fun u : ℂ => -2 / u ^ 3) (6 / z ^ 4) z := by
+      have hp : HasDerivAt (fun u : ℂ => u ^ 3) (3 * z ^ 2) z := by
+        simpa using hasDerivAt_pow 3 z
+      have := (hasDerivAt_const z (-2:ℂ)).div hp (pow_ne_zero 3 hz0)
+      convert this using 1
+      field_simp; ring
+    have h3 := h1.unique (hf.congr_of_eventuallyEq
+      (Filter.eventually_of_mem (isOpen_slitPlane.mem_nhds hz) fun u hu => hR1 u hu))
+    norm_num at h3
+    linear_combination h3
+  have hA := (hAdiff z hz).hasDerivAt
+  have hD := (hD0 z hz).differentiableAt.hasDerivAt
+  have hD' := (hD1 z hz).differentiableAt.hasDerivAt
+  have hz0 := hne0 z hz
+  have hDz := hD1ne z hz
+  have hAz := hAne z hzU
+  have hev : deriv amplitude =ᶠ[𝓝 z] fun w => -amplitude w * D2 w / (2 * D1 w) :=
+    Filter.eventually_of_mem (hUo.mem_nhds hzU) fun w hw => hAd w hw
+  have hdd := (hA.neg.mul hD').div (hD.const_mul 2) (mul_ne_zero two_ne_zero hDz)
+  have hA2 := hev.deriv_eq.trans hdd.deriv
+  have h1z2 : 1 - z ^ 2 ≠ 0 := by
+    have : 1 - z ≠ 0 := sub_ne_zero.mpr (Ne.symm hz_one)
+    rw [show 1 - z ^ 2 = (1 - z) * (1 + z) by ring]; exact mul_ne_zero this (hnem1 z hz)
+  have hz21 : z ^ 2 - 1 ≠ 0 := by
+    intro h; apply h1z2; linear_combination -h
+  have hrel := (hprop z hz).2.2.2
+  have hζ0 : coordinate z ≠ 0 := by
+    intro h; rw [h, zero_mul] at hrel
+    exact div_ne_zero h1z2 (pow_ne_zero 2 hz0) hrel.symm
+  have hD2eq : D2 z = (-2 / z ^ 3 - D1 z ^ 3) / (2 * coordinate z * D1 z) := by
+    rw [eq_div_iff (mul_ne_zero (mul_ne_zero two_ne_zero hζ0) hDz)]
+    linear_combination hR1 z hz
+  have hD3eq : D3 z = (6 / z ^ 4 - 3 * D1 z ^ 2 * D2 z - 2 * D1 z * D1 z * D2 z -
+      2 * coordinate z * D2 z * D2 z) / (2 * coordinate z * D1 z) := by
+    rw [eq_div_iff (mul_ne_zero (mul_ne_zero two_ne_zero hζ0) hDz)]
+    linear_combination hR2
+  have hζeq : coordinate z = (1 - z ^ 2) / z ^ 2 / D1 z ^ 2 := by
+    rw [← hrel]; field_simp
+  rw [perturbation_def]
+  simp only
+  rw [hinj.leftInvOn_invFunOn hz, hA2, ← hD1def, ← hD2def, ← hD3def]
+  simp only [Pi.neg_apply, Pi.mul_apply]
+  rw [hAd z hzU, hD3eq, hD2eq, hζeq]
+  field_simp
+  ring
 
 /-- The four separately normalized Airy comparison functions for `J,Y,H1,H2`.
 Olver, Chapter 11, (10.17)–(10.20), pp. 422–423. -/

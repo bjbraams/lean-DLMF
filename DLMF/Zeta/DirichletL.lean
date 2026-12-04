@@ -11,6 +11,9 @@ public import Mathlib.NumberTheory.MulChar.Lemmas
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Zeta.Hurwitz.SpecialValues
 import Mathlib.Analysis.Calculus.Deriv.Star
+import TauCeti.NumberTheory.LFunctions.Zeros.Completion.Dirichlet.Hadamard
+import TauCeti.NumberTheory.LFunctions.Zeros.Completion.RiemannZeta.Basic
+import TauCeti.Analysis.SpecialFunctions.Gamma.Real
 
 /-!
 # Dirichlet `L`-functions
@@ -47,6 +50,11 @@ and the case `χ = χ₁` of 25.15.10 (`L(0, χ₁) = 0`; in fact `L(0, χ₁) =
 `k = 1`) need `k ≥ 2`; 25.15.7 at `n = 0` likewise. The functional equation 25.15.5 is stated
 with Mathlib's Gauss sum, which makes it valid also for `k = 1`; it needs `s ≠ 0, -1, -2, …`
 (implicit: there `Γ(s)` has a pole and the right side is a limit).
+
+The proof of `infinite_LFunction_zeros_criticalStrip` uses the TauCeti Hadamard theory of the
+entire completion `TauCeti.LFunctions.dirichletData`: if there were finitely many zeros, the
+real part of its logarithmic derivative at real `σ → ∞` would stay bounded, while the digamma
+term grows like `log σ`.
 
 Upstream pointers for 25.15.1, 25.15.2, 25.15.4, 25.15.8, 25.15.9 and the analyticity
 statements of §25.15(i) are in `DLMF.Zeta.MathlibCoverageB`.
@@ -290,12 +298,157 @@ private lemma LFunction_star_conj {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 
   rw [heq]
   simp [F]
 
+open TauCeti.LFunctions in
+/-- A zero of the entire completion of a primitive `L`-function is a zero of `L` in the open
+critical strip. -/
+private theorem LZeros.LFunction_eq_zero_of_entireCompletion_eq_zero {χ : DirichletCharacter ℂ N}
+    (hχ : χ.IsPrimitive) {ρ : ℂ} (hρ : (dirichletData χ hχ).entireCompletion ρ = 0) :
+    ρ.re ∈ Set.Ioo 0 1 ∧ LFunction χ ρ = 0 := by
+  have hre := re_mem_Ioo_of_dirichletData_entireCompletion_eq_zero χ hχ hρ
+  refine ⟨hre, ?_⟩
+  by_cases hne : χ ≠ 1
+  · exact (dirichletData_entireCompletion_eq_zero_iff χ hχ hne hre.1).mp hρ
+  · push Not at hne
+    obtain rfl : N = 1 := hχ.eq_one_iff.mp hne
+    have h0 : ρ ≠ 0 := by rintro rfl; simp at hre
+    have h1 : ρ ≠ 1 := by rintro rfl; simp at hre
+    rw [dirichletData_modOne, riemannZetaData_entireCompletion,
+      zetaEntireCompletion_eq_mul h0 h1] at hρ
+    have hΛ : completedRiemannZeta ρ = 0 := by simpa [h0, sub_ne_zero.mpr h1] using hρ
+    rw [LFunction_modOne_eq, riemannZeta_def_of_ne_zero h0, hΛ, zero_div]
+
+open TauCeti.LFunctions in
+/-- The logarithmic derivative of `z (z - 1)` has nonnegative real part on `(1, ∞)`. -/
+private theorem LZeros.re_logDeriv_mul_sub_one_nonneg {σ : ℝ} (hσ : 1 < σ) :
+    0 ≤ (logDeriv (fun z : ℂ => z * (z - 1)) σ).re := by
+  have hd : HasDerivAt (fun z : ℂ => z * (z - 1)) (1 * ((σ : ℂ) - 1) + σ * 1) σ :=
+    (hasDerivAt_id (σ : ℂ)).mul ((hasDerivAt_id (σ : ℂ)).sub_const 1)
+  rw [logDeriv_apply, hd.deriv,
+    show (1 * ((σ : ℂ) - 1) + σ * 1) / (σ * (σ - 1)) = (((2 * σ - 1) / (σ * (σ - 1)) : ℝ) : ℂ) by
+      push_cast; ring, ofReal_re]
+  have : 0 < σ - 1 := by linarith
+  have : 0 < 2 * σ - 1 := by linarith
+  positivity
+
+open TauCeti.LFunctions in
+/-- On `(1, ∞)` the real part of the logarithmic derivative of the entire completion is at least
+that of `Γ-factor × L`. -/
+private theorem LZeros.re_logDeriv_le {χ : DirichletCharacter ℂ N} (hχ : χ.IsPrimitive)
+    {σ : ℝ} (hσ : 1 < σ) :
+    (logDeriv χ.gammaFactor σ + logDeriv χ.LFunction σ).re ≤
+      (logDeriv (dirichletData χ hχ).entireCompletion σ).re := by
+  have hs : 0 < (σ : ℂ).re := by simp; linarith
+  have hs1 : 1 ≤ (σ : ℂ).re := by simp; linarith
+  have hσ1 : (σ : ℂ) ≠ 1 := by
+    intro h; have := congrArg re h; simp at this; linarith
+  have hσ0 : (σ : ℂ) ≠ 0 := by
+    intro h; have := congrArg re h; simp at this; linarith
+  by_cases hne : χ ≠ 1
+  · have hL := LFunction_ne_zero_of_one_le_re χ (.inl hne) hs1
+    rw [logDeriv_dirichletData_entireCompletion χ hχ hne hs hL, add_assoc]
+    simp only [add_re] at *
+    have : 0 ≤ ((Real.log N : ℂ) / 2).re := by
+      rw [div_ofNat_re, ofReal_re]
+      exact div_nonneg (Real.log_natCast_nonneg N) zero_le_two
+    linarith
+  · push Not at hne
+    obtain rfl : N = 1 := hχ.eq_one_iff.mp hne
+    have hL := LFunction_ne_zero_of_one_le_re χ (.inr hσ1) hs1
+    have hΛ : χ.completedLFunction σ ≠ 0 := by
+      rw [χ.LFunction_eq_completed_div_gammaFactor σ (.inl hσ0)] at hL
+      exact left_ne_zero_of_mul (by simpa [div_eq_mul_inv] using hL)
+    have heq : (dirichletData χ hχ).entireCompletion =ᶠ[nhds (σ : ℂ)]
+        (fun z : ℂ => z * (z - 1)) * χ.completedLFunction := by
+      filter_upwards [eventually_ne_nhds hσ0, eventually_ne_nhds hσ1] with z hz0 hz1
+      rw [Pi.mul_apply, dirichletData_modOne, riemannZetaData_entireCompletion,
+        completedLFunction_modOne_eq, zetaEntireCompletion_eq_mul hz0 hz1]
+    rw [(logDeriv_congr_nhds heq).eq_of_nhds,
+      logDeriv_mul (σ : ℂ)
+        (show (σ : ℂ) * ((σ : ℂ) - 1) ≠ 0 from mul_ne_zero hσ0 (sub_ne_zero.mpr hσ1)) hΛ
+        (by fun_prop)
+        (χ.differentiableAt_completedLFunction σ (.inl hσ0) (.inl hσ1)),
+      χ.logDeriv_completedLFunction hs (.inl hσ1) hL]
+    simp only [add_re]
+    linarith [LZeros.re_logDeriv_mul_sub_one_nonneg hσ]
+
+open scoped LSeries.notation in
+/-- For `σ ≥ 2`, `|L'/L(σ, χ)| ≤ Σ Λ(n) n^{-2}`. -/
+private theorem LZeros.norm_logDeriv_LFunction_le (χ : DirichletCharacter ℂ N) {σ : ℝ}
+    (hσ : 2 ≤ σ) :
+    ‖logDeriv χ.LFunction σ‖ ≤
+      ∑' n, ‖LSeries.term (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) 2 n‖ := by
+  have hs : 1 < (σ : ℂ).re := by simp; linarith
+  have h2 : 1 < (2 : ℂ).re := by norm_num
+  have heq : logDeriv χ.LFunction σ = -LSeries (↗χ * ↗ArithmeticFunction.vonMangoldt) σ := by
+    rw [LSeries_twist_vonMangoldt_eq χ hs, logDeriv_apply, deriv_LFunction_eq_deriv_LSeries χ hs,
+      LFunction_eq_LSeries χ hs, neg_div, neg_neg]
+  rw [heq, norm_neg, LSeries]
+  have hsum1 := (summable_norm_iff.mpr (LSeriesSummable_twist_vonMangoldt χ hs))
+  have hsum2 := (summable_norm_iff.mpr (ArithmeticFunction.LSeriesSummable_vonMangoldt h2))
+  refine (norm_tsum_le_tsum_norm hsum1).trans (hsum1.tsum_le_tsum (fun n => ?_) hsum2)
+  refine (LSeries.norm_term_le _ ?_).trans
+    (LSeries.norm_term_le_of_re_le_re _ (by simpa using hσ) n)
+  rw [Pi.mul_apply, norm_mul]
+  exact mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one _)
+
+open TauCeti.LFunctions in
 /-- **Infinitely many zeros in the critical strip** (DLMF §25.15(ii)), for primitive `χ`. -/
 @[dlmf 25.15.ii]
 theorem infinite_LFunction_zeros_criticalStrip {χ : DirichletCharacter ℂ N}
     (hχ : χ.IsPrimitive) :
     {s : ℂ | 0 ≤ s.re ∧ s.re ≤ 1 ∧ LFunction χ s = 0}.Infinite := by
-  sorry
+  classical
+  intro hfin
+  set E := (dirichletData χ hχ).entireCompletion with hE
+  set D := MeromorphicOn.divisor E Set.univ
+  have hsupp (ρ : ℂ) (hρ : ρ ∈ D.support) : E ρ = 0 :=
+    ((dirichletData_hasMeromorphicContinuation χ hχ).analyticAt_entireCompletion ρ
+      ).apply_eq_zero_of_divisor_ne_zero hρ
+  have hDfin : D.support.Finite := hfin.subset fun ρ hρ => by
+    obtain ⟨hre, hL⟩ := LZeros.LFunction_eq_zero_of_entireCompletion_eq_zero hχ (hsupp ρ hρ)
+    exact ⟨hre.1.le, hre.2.le, hL⟩
+  have : Finite D.support := hDfin.to_subtype
+  set M : ℝ := ∑' ρ : D.support, ((D ρ).toNat : ℝ)
+  have hupper (σ : ℝ) (hσ : 2 ≤ σ) : (logDeriv E σ).re ≤ M := by
+    rw [hE, re_logDeriv_dirichletData_entireCompletion_eq_tsum χ hχ
+      (dirichletData_entireCompletion_ne_zero_of_one_le_re χ hχ (by simp; linarith))]
+    refine Summable.tsum_le_tsum (fun ρ => ?_) (Summable.of_finite) (Summable.of_finite)
+    have hρ := (LZeros.LFunction_eq_zero_of_entireCompletion_eq_zero hχ (hsupp ρ ρ.2)).1
+    refine mul_le_of_le_one_right (Nat.cast_nonneg _) ?_
+    have hw : 1 ≤ ((σ : ℂ) - ρ).re := by simp; linarith [hρ.2]
+    calc (1 / ((σ : ℂ) - ρ)).re ≤ ‖1 / ((σ : ℂ) - ρ)‖ := re_le_norm _
+      _ = 1 / ‖(σ : ℂ) - ρ‖ := by rw [norm_div, norm_one]
+      _ ≤ 1 := by
+        rw [div_le_one (by linarith [re_le_norm ((σ : ℂ) - ρ)])]
+        exact hw.trans (re_le_norm _)
+  set B := ∑' n, ‖LSeries.term (fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) 2 n‖
+  have hlower (σ : ℝ) (hσ : 3 ≤ σ) :
+      Real.log (σ / 2 - 1) / 2 - Real.log Real.pi / 2 - B ≤ (logDeriv E σ).re := by
+    refine le_trans ?_ (LZeros.re_logDeriv_le hχ (by linarith))
+    rw [add_re, χ.logDeriv_gammaFactor_eq_digamma
+      (χ.gammaFactor_ne_zero_of_re_pos (by simp; linarith))]
+    set d : ℝ := if χ.Even then 0 else 1 with hd
+    have hd0 : 0 ≤ d := by rw [hd]; split_ifs <;> norm_num
+    have harg : ((σ : ℂ) + if χ.Even then 0 else 1) / 2 = (((σ + d) / 2 : ℝ) : ℂ) := by
+      rw [hd]; split_ifs <;> push_cast <;> ring
+    have hψ : Real.log (σ / 2 - 1) ≤ Real.digamma ((σ + d) / 2) := by
+      have hx : 0 < (σ + d) / 2 - 1 := by linarith
+      have h := (Real.digamma_le_log_le hx).2
+      rw [sub_add_cancel] at h
+      exact (Real.log_le_log (by linarith) (by linarith)).trans h
+    have hLb := LZeros.norm_logDeriv_LFunction_le χ (σ := σ) (by linarith)
+    have hre := neg_abs_le (logDeriv χ.LFunction σ).re
+    have habs := abs_re_le_norm (logDeriv χ.LFunction σ)
+    rw [harg, digamma_ofReal, sub_re, div_ofNat_re, div_ofNat_re, ofReal_re, ofReal_re]
+    linarith
+  set K : ℝ := 2 * (M + Real.log Real.pi / 2 + B + 1) with hK
+  have h1 := hupper (2 * Real.exp K + 3) (by linarith [Real.exp_pos K])
+  have h2 := hlower (2 * Real.exp K + 3) (by linarith [Real.exp_pos K])
+  have h3 : K ≤ Real.log ((2 * Real.exp K + 3) / 2 - 1) := by
+    rw [show (2 * Real.exp K + 3) / 2 - 1 = Real.exp K + 1 / 2 by ring]
+    calc K = Real.log (Real.exp K) := (Real.log_exp K).symm
+      _ ≤ _ := Real.log_le_log (Real.exp_pos K) (by linarith)
+  linarith [hK]
 
 /-- **Symmetry about the critical line** (DLMF §25.15(ii)): for primitive `χ (mod k)`, `k ≥ 2`, if
 `ρ ≠ 0` is a zero in the closed critical strip then so is `1 - ρ̄`. (Not necessarily symmetric

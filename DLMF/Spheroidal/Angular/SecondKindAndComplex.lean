@@ -19,6 +19,7 @@ import DLMF.Legendre.Associated.ConjugationAndValues
 import DLMF.Legendre.Continuation.BoundaryValues
 import DLMF.Spheroidal.Basic.Equation
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Second-kind and complex angular spheroidal functions
@@ -714,15 +715,75 @@ theorem tendsto_spheroidalQsC_boundary_upper {n m : ℕ} (hmn : m ≤ n) (γ2 : 
       (𝓝 ((-I) ^ m * (spheroidalQs n m x γ2 - I * π / 2 * spheroidalPs n m x γ2))) :=
   (spheroidalQsC_spec hmn γ2 hf).boundary x hx
 
+/-- Reflection symmetry of `𝑄s^m_n(z, γ²)`: `𝑄s(z̄) = conj 𝑄s(z)` on `ℂ ∖ (-∞, 1]`, from the
+reality on `(1, ∞)` (`spheroidalQsC_im_eq_zero`) and the identity theorem. -/
+theorem spheroidalQsC_conj {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
+    (hf : spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1) ≠ 0) {z : ℂ}
+    (hz : z ∈ spheroidalCutPlane) :
+    spheroidalQsC n m ((starRingEnd ℂ) z) γ2 = (starRingEnd ℂ) (spheroidalQsC n m z γ2) := by
+  set F : ℂ → ℂ := fun z => spheroidalQsC n m z γ2
+  have hF : ∀ w ∈ spheroidalCutPlane, DifferentiableAt ℂ F w :=
+    (spheroidalQsC_spec hmn γ2 hf).ode.differentiableAt
+  have hconj : ∀ w, w ∈ spheroidalCutPlane → (starRingEnd ℂ) w ∈ spheroidalCutPlane := by
+    intro w hw
+    rw [mem_spheroidalCutPlane_iff'] at hw ⊢
+    simpa using hw
+  have hU := isOpen_spheroidalCutPlane
+  have hFa : AnalyticOnNhd ℂ F spheroidalCutPlane :=
+    DifferentiableOn.analyticOnNhd (fun w hw => (hF w hw).differentiableWithinAt) hU
+  have hGa : AnalyticOnNhd ℂ (fun w => (starRingEnd ℂ) (F ((starRingEnd ℂ) w)))
+      spheroidalCutPlane :=
+    DifferentiableOn.analyticOnNhd
+      (fun w hw => ((differentiableAt_conj_conj_iff (f := F) (x := w)).2
+        (hF _ (hconj w hw))).differentiableWithinAt) hU
+  have h2 : (2 : ℂ) ∈ spheroidalCutPlane := by
+    rw [mem_spheroidalCutPlane_iff']; right; norm_num
+  have hfreq : ∃ᶠ w in 𝓝[≠] (2 : ℂ),
+      (fun w => (starRingEnd ℂ) (F ((starRingEnd ℂ) w))) w = F w := by
+    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] (2 : ℝ)) (𝓝[≠] (2 : ℂ)) :=
+      tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+        ((Complex.continuous_ofReal.tendsto 2).mono_left nhdsWithin_le_nhds)
+        (eventually_nhdsWithin_of_forall fun x hx => by
+          simpa [← Complex.ofReal_ofNat] using hx)
+    refine ht.frequently (Filter.Eventually.frequently ?_)
+    filter_upwards [(eventually_gt_nhds (by norm_num : (1 : ℝ) < 2)).filter_mono
+      nhdsWithin_le_nhds] with x hx
+    simp only [Complex.conj_ofReal]
+    exact Complex.conj_eq_iff_im.2 (spheroidalQsC_im_eq_zero hmn γ2 hf hx)
+  have := hGa.eqOn_of_preconnected_of_frequently_eq hFa
+    (starConvex_spheroidalCutPlane.isPathConnected h2).isConnected.isPreconnected h2 hfreq
+    (hconj z hz)
+  simpa [F] using this.symm
+
 /-- **Boundary values of `𝑄s` from below** (DLMF 30.6.5, lower signs):
-`𝑄s^m_n(x - i0, γ²) = i^m (𝖰s^m_n(x, γ²) + (iπ/2) 𝖯s^m_n(x, γ²))`. -/
+`𝑄s^m_n(x - i0, γ²) = i^m (𝖰s^m_n(x, γ²) + (iπ/2) 𝖯s^m_n(x, γ²))`. Proved from the upper
+boundary values and the reflection symmetry `spheroidalQsC_conj`. -/
 @[dlmf 30.6.E5]
 theorem tendsto_spheroidalQsC_boundary_lower {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
     (hf : spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1) ≠ 0) {x : ℝ}
     (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Tendsto (fun ε : ℝ => spheroidalQsC n m (x + ε * I) γ2) (𝓝[<] 0)
       (𝓝 (I ^ m * (spheroidalQs n m x γ2 + I * π / 2 * spheroidalPs n m x γ2))) := by
-  sorry
+  have hup := (spheroidalQsC_spec hmn γ2 hf).boundary x hx
+  have hneg : Tendsto (fun ε : ℝ => -ε) (𝓝[<] 0) (𝓝[>] 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (by simpa using (continuous_neg.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds)
+      (eventually_nhdsWithin_of_forall fun ε hε => neg_pos.2 hε)
+  have hlim := ((Complex.continuous_conj.tendsto _).comp (hup.comp hneg))
+  have hval : (starRingEnd ℂ) ((-I) ^ m * (spheroidalQs n m x γ2 - I * π / 2 *
+      spheroidalPs n m x γ2)) = I ^ m * (spheroidalQs n m x γ2 + I * π / 2 *
+        spheroidalPs n m x γ2) := by
+    simp only [map_mul, map_pow, map_neg, map_sub, Complex.conj_I, Complex.conj_ofReal,
+      map_div₀, map_ofNat, neg_neg]
+    ring
+  rw [hval] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  have hmem : (x : ℂ) + ((-ε : ℝ) : ℂ) * I ∈ spheroidalCutPlane := by
+    rw [mem_spheroidalCutPlane_iff']; left; simpa using hε.ne
+  simp only [Function.comp_apply]
+  rw [show (x : ℂ) + ε * I = (starRingEnd ℂ) ((x : ℂ) + ((-ε : ℝ) : ℂ) * I) by
+    simp, spheroidalQsC_conj hmn γ2 hf hmem]
 
 /-- **Wronskian** (DLMF 30.6.3):
 `𝒲{𝑃s^m_n, 𝑄s^m_n} = (-1)^m (n+m)!/((1-z²)(n-m)!) A^m_n A^{-m}_n` on `ℂ ∖ (-∞, 1]`. Stronger than

@@ -7,6 +7,7 @@ module
 
 public import DLMF.Lame.Basic.RecurrenceData
 public import DLMF.Lame.Basic.SpectralData
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Lamé functions: asymptotic expansions of the eigenvalues (DLMF §29.7(i))
@@ -62,7 +63,45 @@ theorem Real.lameB_sub_lameA_isBigO {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (m : �
       fun ν => ν ^ ((m : ℝ) + 3 / 2) * ((1 - k) / (1 + k)) ^ ν := by
   sorry
 
-/-- §29.7(i): the same Poincaré expansion holds for `b^{m+1}_ν(k²)`. Admitted. -/
+/-- For `k > 0`, `ν^{-N} = O(κ^{-N})` as `ν → ∞`, with `κ = k(ν(ν+1))^{1/2}` (29.7.2): for
+`ν ≥ 1` one has `κ ≤ 2kν`. -/
+theorem rpow_neg_isBigO_lameKappa_zpow {k : ℝ} (hk0 : 0 < k) (N : ℕ) :
+    (fun ν : ℝ => ν ^ (-(N : ℝ))) =O[atTop] fun ν => lameKappa ν k ^ (-(N : ℤ)) := by
+  refine IsBigO.of_bound ((2 * k) ^ N) ?_
+  filter_upwards [eventually_ge_atTop 1] with ν hν
+  have hν0 : 0 < ν := by linarith
+  have hκ0 : 0 < lameKappa ν k := mul_pos hk0 (Real.sqrt_pos.2 (by positivity))
+  have hκ : lameKappa ν k ≤ 2 * k * ν := by
+    rw [lameKappa, mul_comm 2 k, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ hk0.le
+    rw [Real.sqrt_le_iff]
+    constructor <;> nlinarith
+  rw [Real.rpow_neg hν0.le, Real.rpow_natCast, zpow_neg, zpow_natCast, Real.norm_eq_abs,
+    Real.norm_eq_abs, abs_of_pos (by positivity), abs_of_pos (by positivity),
+    ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+  calc ((ν ^ N)⁻¹ * lameKappa ν k ^ N) ≤ (ν ^ N)⁻¹ * (2 * k * ν) ^ N := by
+        gcongr
+    _ = (2 * k) ^ N := by rw [mul_pow, mul_comm, mul_assoc, mul_inv_cancel₀ (by positivity),
+        mul_one]
+
+/-- For `k > 0` and `0 < r < 1`, `ν^a r^ν = O(κ^{-N})` as `ν → ∞` for every `a` and `N`, with
+`κ = k(ν(ν+1))^{1/2}` (29.7.2): an exponentially small quantity is negligible against every
+power of `κ`. -/
+theorem rpow_mul_rpow_isBigO_lameKappa_zpow {k : ℝ} (hk0 : 0 < k) {r : ℝ} (hr0 : 0 < r)
+    (hr1 : r < 1) (a : ℝ) (N : ℕ) :
+    (fun ν : ℝ => ν ^ a * r ^ ν) =O[atTop] fun ν => lameKappa ν k ^ (-(N : ℤ)) := by
+  have hb : 0 < -Real.log r := neg_pos.2 (Real.log_neg hr0 hr1)
+  have h1 := (isLittleO_rpow_exp_pos_mul_atTop (a + N) hb).isBigO.mul
+    (isBigO_refl (fun ν : ℝ => Real.exp (Real.log r * ν) * ν ^ (-(N : ℝ))) atTop)
+  refine (h1.congr' ?_ ?_).trans (rpow_neg_isBigO_lameKappa_zpow hk0 N)
+  · filter_upwards [eventually_gt_atTop 0] with ν hν
+    rw [Real.rpow_def_of_pos hr0, Real.rpow_add hν, Real.rpow_neg hν.le]
+    field_simp
+  · filter_upwards with ν
+    rw [← mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
+
+/-- §29.7(i): the same Poincaré expansion holds for `b^{m+1}_ν(k²)`, since by 29.7.5 the
+difference `b^{m+1}_ν(k²) - a^m_ν(k²)` is exponentially small. -/
 @[dlmf 29.7.i]
 theorem Real.lameB_asymptotic {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
     ∃ τ : ℕ → ℝ, τ 0 = lameTau0 (2 * m + 1) k ∧ τ 1 = lameTau1 (2 * m + 1) k ∧
@@ -71,6 +110,11 @@ theorem Real.lameB_asymptotic {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (m : ℕ) :
       ∀ N : ℕ, (fun ν => Real.lameB ν (m + 1) k - ((2 * m + 1) * lameKappa ν k -
           ∑ j ∈ Finset.range N, τ j * lameKappa ν k ^ (-(j : ℤ)))) =O[atTop]
         fun ν => lameKappa ν k ^ (-(N : ℤ)) := by
-  sorry
+  obtain ⟨τ, h0, h1, h2, h3, h4, hA⟩ := Real.lameA_asymptotic hk0 hk1 m
+  refine ⟨τ, h0, h1, h2, h3, h4, fun N => ?_⟩
+  have hD := (Real.lameB_sub_lameA_isBigO hk0 hk1 m).trans
+    (rpow_mul_rpow_isBigO_lameKappa_zpow hk0 (div_pos (by linarith) (by linarith))
+      ((div_lt_one (by linarith)).2 (by linarith)) _ N)
+  exact (hD.add (hA N)).congr_left fun ν => by ring
 
 end DLMF.Lame
