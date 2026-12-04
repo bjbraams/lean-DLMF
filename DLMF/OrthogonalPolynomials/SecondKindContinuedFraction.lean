@@ -7,6 +7,7 @@ module
 
 public import DLMF.OrthogonalPolynomials.QuadratureAndKernels
 public import DLMF.OrthogonalPolynomials.ContinuedFractions
+import Mathlib.Algebra.ContinuedFractions.ContinuantsRecurrence
 
 /-!
 # The continuants of the orthogonal-polynomial Jacobi fraction
@@ -37,6 +38,27 @@ theorem polynomialFraction_jacobi_continuants {μ : Measure ℝ} {p : ℕ → �
       (fun j => z - α j)
     F.nums n = (secondKindPolynomial μ (p n)).eval₂ (algebraMap ℝ ℂ) z ∧
       F.dens n = (p n).eval₂ (algebraMap ℝ ℂ) z := by
-  sorry
+  intro F
+  have hp0 : p 0 = 1 := eq_one_of_monic_natDegree_zero (hmonic 0) (h.1 0)
+  induction n using Nat.twoStepInduction with
+  | zero =>
+    have h1 : secondKindPolynomial μ 1 = 0 := by simpa using secondKindPolynomial_C μ 1
+    simp [F, hp0, h1, GenContFract.zeroth_num_eq_h, polynomialFraction]
+  | one =>
+    refine ⟨?_, ?_⟩
+    · rw [GenContFract.first_num_eq (gp := ⟨(μ.real Set.univ : ℂ), z - α 0⟩) rfl, hfirst,
+        secondKindPolynomial_X_sub_C]
+      simp [F, polynomialFraction]
+    · rw [polynomialFraction_dens_one, hfirst]
+      simp
+  | more n ih0 ih1 =>
+    refine ⟨?_, ?_⟩
+    · rw [GenContFract.nums_recurrence (gp := ⟨-(β (n + 1) : ℂ), z - α (n + 1)⟩) rfl ih0.1 ih1.1,
+        secondKindPolynomial_recurrence h hmonic hrec n]
+      simp
+      ring
+    · rw [polynomialFraction_dens_step, ih0.2, ih1.2, hrec n]
+      simp
+      ring
 
 end DLMF.OrthogonalPolynomials

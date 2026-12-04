@@ -7,6 +7,7 @@ module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
 import DLMF.AsymptoticApproximations.ODE.Frobenius
+import DLMF.AsymptoticApproximations.ODE.RankOneParameterDependence
 import DLMFMathlib.Analysis.ODE.ResonantCoefficients
 import DLMFMathlib.Analysis.Complex.LogarithmicPair
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
@@ -470,6 +471,21 @@ theorem characteristic_roots_eq_iff {f₀ g₀ l₁ l₂ : ℂ} (hs : l₁ + l�
   have : (l₁ - l₂) ^ 2 = 0 := by linear_combination h
   exact sub_eq_zero.1 (pow_eq_zero_iff (n := 2) (by norm_num) |>.1 this)
 
+/-- A constant multiple of a solution of the lifted equation is a solution. -/
+theorem IsLogPlaneSolutionOn.const_mul {f g W : ℂ → ℂ} {U : Set ℂ}
+    (hW : IsLogPlaneSolutionOn f g W U) (k : ℂ) :
+    IsLogPlaneSolutionOn f g (fun ζ => k * W ζ) U := by
+  refine ⟨fun z hz => (hW.differentiableAt z hz).const_mul k, fun z hz => ?_⟩
+  rw [deriv_const_mul_field']
+  exact ((hW.hasDerivAt_deriv z hz).const_mul k).congr_deriv (by ring)
+
+/-- Changing the sector-orientation constant multiplies the rank-one scale by `exp(μ c)`. -/
+theorem rankOneScale_eq_exp_mul (lam μ c : ℂ) :
+    rankOneScale lam μ c = fun s ζ => exp (μ * c) * rankOneScale lam μ 0 s ζ := by
+  funext s ζ
+  rw [rankOneScale_def, rankOneScale_def, ← exp_add]
+  ring_nf
+
 /-- DLMF 2.7.14–2.7.16 (with 2.7.7–2.7.11): at a rank-one irregular singularity at infinity
 with `λ₁ ≠ λ₂`, there are unique solutions `w₁, w₂` (on the logarithmic plane) with
 `w_j(z) ∼ e^{λ_j z} ((λ₂-λ₁) z)^{μ_j} ∑ a_{s,j} z^{-s}` as `z → ∞` in the sectors
@@ -496,7 +512,39 @@ theorem rankOne_exists_unique_solutions {f g : ℂ → ℂ} {fs gs : ℕ → ℂ
       (∀ δ : ℝ, 0 < δ → δ < π → ∀ V : ℂ → ℂ, IsLogPlaneSolutionOn f g V (logExterior a) →
         HasAsymptoticExpansion (Core.logSectorFilter (-(π / 2) + δ) (5 * π / 2 - δ) c)
           (rankOneScale l₂ μ₂ c) (rankOneCoeff fs gs l₂) V → EqOn V W₂ (logExterior a)) := by
-  sorry
+  intro c μ₁ μ₂
+  obtain ⟨W, hsol, hW⟩ := RankOne.exists_unique_differentiated_solutions h
+  -- transfer of expansions between the two normalizations
+  have hup {F : Filter ℂ} {lam : ℂ} {V : ℂ → ℂ}
+      (hV : HasAsymptoticExpansion F (rankOneScale lam (rankOneExponent fs gs lam) 0)
+        (rankOneCoeff fs gs lam) V) :
+      HasAsymptoticExpansion F (rankOneScale lam (rankOneExponent fs gs lam) c)
+        (rankOneCoeff fs gs lam) (fun ζ => exp (rankOneExponent fs gs lam * c) * V ζ) := by
+    rw [rankOneScale_eq_exp_mul]
+    exact hV.smul_left fun _ => exp (rankOneExponent fs gs lam * c)
+  have hdown {F : Filter ℂ} {lam : ℂ} {V : ℂ → ℂ}
+      (hV : HasAsymptoticExpansion F (rankOneScale lam (rankOneExponent fs gs lam) c)
+        (rankOneCoeff fs gs lam) V) :
+      HasAsymptoticExpansion F (rankOneScale lam (rankOneExponent fs gs lam) 0)
+        (rankOneCoeff fs gs lam) (fun ζ => exp (-(rankOneExponent fs gs lam * c)) * V ζ) := by
+    have h2 := hV.smul_left fun _ => exp (-(rankOneExponent fs gs lam * c))
+    rw [rankOneScale_eq_exp_mul] at h2
+    convert h2 using 1
+    funext s ζ
+    rw [← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
+  have h1 (δ : ℝ) (hδ : 0 < δ) (hδπ : δ < π) := hW true δ hδ hδπ
+  have h2 (δ : ℝ) (hδ : 0 < δ) (hδπ : δ < π) := hW false δ hδ hδπ
+  simp only [RankOne.canonicalSector_def, Bool.false_eq_true, ↓reduceIte] at h1 h2
+  have hback {k : ℂ} {V U : ℂ → ℂ} {ζ : ℂ} (he : exp (-k) * V ζ = U ζ) :
+      V ζ = exp k * U ζ := by
+    rw [← he, ← mul_assoc, ← exp_add, add_neg_cancel, exp_zero, one_mul]
+  refine ⟨fun ζ => exp (μ₁ * c) * W true ζ, fun ζ => exp (μ₂ * c) * W false ζ,
+    (hsol true).const_mul _, (hsol false).const_mul _,
+    fun δ hδ hδπ => ⟨hup (h1 δ hδ hδπ).1, hup (h2 δ hδ hδπ).1⟩, ?_, ?_⟩
+  · intro δ hδ hδπ V hV hE ζ hζ
+    exact hback ((h1 δ hδ hδπ).2.2 _ (hV.const_mul _) (hdown hE) hζ)
+  · intro δ hδ hδπ V hV hE ζ hζ
+    exact hback ((h2 δ hδ hδπ).2.2 _ (hV.const_mul _) (hdown hE) hζ)
 
 /-- DLMF 2.7.17: connection formulas with the **Stokes multipliers** `C₁, C₂`: the solutions
 `w₁, w₂` of 2.7.14 satisfy `w₁(z) = e^{2πiμ₁} w₁(z e^{-2πi}) + C₁ w₂(z)` and

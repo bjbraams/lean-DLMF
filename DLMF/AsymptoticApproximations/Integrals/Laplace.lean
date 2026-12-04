@@ -77,6 +77,40 @@ theorem laplace_method {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {q
       (fun x => ∫ t in Ioo a b, Real.exp (-x * p t) • q t) := by
   sorry
 
+/-- A Laplace integral over a set on which `p ≥ p(a) + η` is `O(e^{-x p(a)} x^{-c})` for every
+`c`: it decays like `e^{-x(p(a)+η)}`. -/
+private lemma isBigO_laplace_tail {p : ℝ → ℝ} {q : ℝ → ℂ} {S : Set ℝ} (hS : MeasurableSet S)
+    {a η x₀ : ℝ} (hη : 0 < η) (hpS : ∀ t ∈ S, p a + η ≤ p t)
+    (hint : IntegrableOn (fun t => Real.exp (-x₀ * p t) • q t) S) (c : ℝ) :
+    (fun x => ∫ t in S, Real.exp (-x * p t) • q t) =O[atTop]
+      fun x => Real.exp (-x * p a) * x ^ c := by
+  obtain ⟨C, hC⟩ : ∃ C, C = ∫ t in S, ‖Real.exp (-x₀ * p t) • q t‖ := ⟨_, rfl⟩
+  have hC0 : 0 ≤ C := hC ▸ integral_nonneg fun _ => norm_nonneg _
+  have hbound : ∀ᶠ x in atTop, ‖∫ t in S, Real.exp (-x * p t) • q t‖ ≤
+      C * Real.exp (x₀ * (p a + η)) * (Real.exp (-x * p a) * Real.exp (-η * x)) := by
+    filter_upwards [eventually_ge_atTop x₀] with x hx
+    have hle : ∀ᵐ t ∂(volume.restrict S), ‖Real.exp (-x * p t) • q t‖ ≤
+        Real.exp (-(x - x₀) * (p a + η)) * ‖Real.exp (-x₀ * p t) • q t‖ := by
+      refine ae_restrict_of_forall_mem hS fun t ht => ?_
+      rw [norm_smul, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le,
+        Real.norm_of_nonneg (Real.exp_pos _).le, ← mul_assoc, ← Real.exp_add]
+      gcongr
+      nlinarith [hpS t ht]
+    calc ‖∫ t in S, Real.exp (-x * p t) • q t‖
+        ≤ ∫ t in S, Real.exp (-(x - x₀) * (p a + η)) * ‖Real.exp (-x₀ * p t) • q t‖ :=
+          norm_integral_le_of_norm_le (hint.norm.const_mul _) hle
+      _ = C * Real.exp (x₀ * (p a + η)) * (Real.exp (-x * p a) * Real.exp (-η * x)) := by
+          rw [integral_const_mul, ← hC, show -(x - x₀) * (p a + η) =
+            x₀ * (p a + η) + (-x * p a + -η * x) by ring, Real.exp_add, Real.exp_add]
+          ring
+  refine (IsBigO.of_bound (g := fun x =>
+    C * Real.exp (x₀ * (p a + η)) * (Real.exp (-x * p a) * Real.exp (-η * x))) 1
+    (hbound.mono fun x hx => ?_)).trans ?_
+  · rw [one_mul, Real.norm_of_nonneg (by positivity)]
+    exact hx
+  refine (isBigO_const_mul_self _ _ _).trans ?_
+  exact (isBigO_refl _ _).mul (isLittleO_exp_neg_mul_rpow_atTop hη c).isBigO
+
 /-- DLMF 2.3.15 with `b = ∞`: Laplace's method on `(a, ∞)`, with the hypotheses of
 `laplace_method` for `b = ∞`, including absolute convergence for every `x ≥ x₀`. -/
 @[dlmf 2.3.E13, dlmf 2.3.E15, dlmf 2.3.iii]
@@ -97,7 +131,24 @@ theorem laplace_method_Ioi {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ
       (fun s => (Real.Gamma (((s : ℝ) + lam) / mu) : ℂ) *
         laplaceCoeff (Real.log (pc 0)) (fun s => (pc s : ℂ)) qc lam mu s)
       (fun x => ∫ t in Ioi a, Real.exp (-x * p t) • q t) := by
-  sorry
+  have hab : a < a + 1 := by linarith
+  have H1 := laplace_method hab hδ hlam hmu hp0 hpd hpc hqc
+    (fun ε hε => (hmin ε hε).imp fun η ⟨hη, h⟩ => ⟨hη, fun t ht => h t ht.1⟩)
+    hpexp hp'exp hqexp (fun x hx => (hint x hx).mono_set Ioo_subset_Ioi_self)
+  obtain ⟨η, hη, hpη⟩ := hmin 1 one_pos
+  have H2 : HasAsymptoticExpansion atTop
+      (fun (s : ℕ) (x : ℝ) => Real.exp (-x * p a) * x ^ (-(((s : ℝ) + lam) / mu))) 0
+      (fun x => ∫ t in Ici (a + 1), Real.exp (-x * p t) • q t) :=
+    hasAsymptoticExpansion_zero_iff.mpr fun N => isBigO_laplace_tail measurableSet_Ici hη hpη
+      ((hint x₀ le_rfl).mono_set (Ici_subset_Ioi.mpr hab)) _
+  refine ((H1.add H2).congr_coeff fun s => by simp).congr' ?_
+  filter_upwards [eventually_ge_atTop x₀] with x hx
+  have hdis : Disjoint (Ioo a (a + 1)) (Ici (a + 1)) :=
+    Set.disjoint_left.mpr fun t ht ht' => lt_irrefl _ (ht.2.trans_le ht')
+  rw [← Ioo_union_Ici_eq_Ioi hab, setIntegral_union hdis
+    measurableSet_Ici ((hint x hx).mono_set Ioo_subset_Ioi_self)
+    ((hint x hx).mono_set (Ici_subset_Ioi.mpr hab))]
+  rfl
 
 /-- DLMF 2.3.16 (with 2.3.18): under hypothesis (b) of Laplace's method, `q(t)/p'(t)` has the
 expansion `∑ bₛ v^{(s+λ-μ)/μ}` in powers of `v = p(t) - p(a)` as `t → a⁺` (equivalently

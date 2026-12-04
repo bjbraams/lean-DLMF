@@ -203,6 +203,78 @@ theorem difference_distinct_roots_independent {f g : ℕ → ℂ} {fs gs : ℕ �
     ∀ᶠ n in atTop, w₁ n * w₂ (n + 1) - w₁ (n + 1) * w₂ n ≠ 0 :=
   difference_distinct_roots_independent' hg0 h12 hρ₁ hρ₂ hw₁ hw₂
 
+/-- Two solutions of 2.9.1 with the same values at `0` and `1` agree. -/
+private lemma recurrence_ext {f g u w : ℕ → ℂ} (hu : IsRecurrenceSolution f g u)
+    (hw : IsRecurrenceSolution f g w) (h0 : u 0 = w 0) (h1 : u 1 = w 1) : u = w := by
+  have h : ∀ n, u n = w n ∧ u (n + 1) = w (n + 1) := by
+    intro n
+    induction n with
+    | zero => exact ⟨h0, h1⟩
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      have a := hu n
+      have b := hw n
+      rw [ih.1, ih.2] at a
+      linear_combination a - b
+  exact funext fun n => (h n).1
+
+/-- The Casoratian of two solutions of 2.9.1 is multiplied by `g n` at each step. -/
+private lemma casoratian_succ {f g u v : ℕ → ℂ} (hu : IsRecurrenceSolution f g u)
+    (hv : IsRecurrenceSolution f g v) (n : ℕ) :
+    u (n + 1) * v (n + 1 + 1) - u (n + 1 + 1) * v (n + 1) =
+      g n * (u n * v (n + 1) - u (n + 1) * v n) := by
+  linear_combination u (n + 1) * hv n - v (n + 1) * hu n
+
+/-- If the Casoratian of two solutions is eventually nonzero, it is nonzero at `0`. -/
+private lemma casoratian_zero_ne {f g u v : ℕ → ℂ} (hu : IsRecurrenceSolution f g u)
+    (hv : IsRecurrenceSolution f g v)
+    (h : ∀ᶠ n in atTop, u n * v (n + 1) - u (n + 1) * v n ≠ 0) :
+    u 0 * v 1 - u 1 * v 0 ≠ 0 := by
+  intro h0
+  have hall : ∀ n, u n * v (n + 1) - u (n + 1) * v n = 0 := by
+    intro n
+    induction n with
+    | zero => exact h0
+    | succ n ih => rw [casoratian_succ hu hv n, ih, mul_zero]
+  obtain ⟨n, hn⟩ := h.exists
+  exact hn (hall n)
+
+/-- Geometric decay beats any power: `r^n n^t → 0` for `0 < r < 1`. -/
+private lemma tendsto_pow_mul_rpow_of_lt_one {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (t : ℝ) :
+    Tendsto (fun n : ℕ => r ^ n * (n : ℝ) ^ t) atTop (𝓝 0) := by
+  have hb : 0 < -Real.log r := neg_pos.mpr (Real.log_neg hr0 hr1)
+  refine ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero t _ hb).comp
+    tendsto_natCast_atTop_atTop).congr fun n => ?_
+  simp only [Function.comp_apply, neg_neg]
+  rw [mul_comm, ← Real.rpow_natCast, Real.rpow_def_of_pos hr0, mul_comm (Real.log r)]
+
+/-- The ratio of the leading scales of two expansions tends to zero when the first is the
+recessive one. -/
+private lemma tendsto_geomCpowScale_ratio {ρ₁ ρ₂ α₁ α₂ : ℂ} (h1 : ρ₁ ≠ 0) (h2 : ρ₂ ≠ 0)
+    (hdom : ‖ρ₁‖ < ‖ρ₂‖ ∨ (‖ρ₁‖ = ‖ρ₂‖ ∧ α₁.re < α₂.re)) :
+    Tendsto (fun n => geomCpowScale ρ₁ α₁ 0 n / geomCpowScale ρ₂ α₂ 0 n) atTop (𝓝 0) := by
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  have hr0 : 0 < ‖ρ₁‖ / ‖ρ₂‖ := div_pos (norm_pos_iff.mpr h1) (norm_pos_iff.mpr h2)
+  have hlim : Tendsto (fun n : ℕ => (‖ρ₁‖ / ‖ρ₂‖) ^ n * (n : ℝ) ^ (α₁.re - α₂.re)) atTop
+      (𝓝 0) := by
+    rcases hdom with h | ⟨h, hα⟩
+    · exact tendsto_pow_mul_rpow_of_lt_one hr0
+        ((div_lt_one (norm_pos_iff.mpr h2)).mpr h) _
+    · rw [h, div_self (norm_pos_iff.mpr h2).ne']
+      simp only [one_pow, one_mul]
+      have := (tendsto_rpow_neg_atTop (y := α₂.re - α₁.re) (by linarith)).comp
+        tendsto_natCast_atTop_atTop
+      refine this.congr fun n => ?_
+      simp only [Function.comp_apply, neg_sub]
+  refine hlim.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  simp only [geomCpowScale, Nat.cast_zero, sub_zero, norm_div, norm_mul, norm_pow,
+    Complex.norm_natCast_cpow_of_pos (by omega : 0 < n)]
+  rw [Real.rpow_sub (by exact_mod_cast (by omega : 0 < n)), div_pow]
+  have : (0 : ℝ) < (n : ℝ) ^ α₂.re := Real.rpow_pos_of_pos (by exact_mod_cast (by omega)) _
+  have : (0 : ℝ) < ‖ρ₂‖ ^ n := pow_pos (norm_pos_iff.mpr h2) _
+  field_simp
+
 /-- DLMF §2.9(i) (recessive and dominant solutions): in the situation of
 `difference_distinct_roots_solution`, if `|ρ₂| > |ρ₁|`, or `|ρ₂| = |ρ₁|` and
 `Re α₂ > Re α₁`, then `w₁` is recessive, `w₁(n)/w₂(n) → 0`, and it is unique up to a constant
@@ -223,7 +295,51 @@ theorem difference_recessive {f g : ℕ → ℂ} {fs gs : ℕ → ℂ}
     Tendsto (fun n => w₁ n / w₂ n) atTop (𝓝 0) ∧
       ∀ v : ℕ → ℂ, IsRecurrenceSolution f g v → Tendsto (fun n => v n / w₂ n) atTop (𝓝 0) →
         ∃ c : ℂ, v = c • w₁ := by
-  sorry
+  clear hf hg
+  have hρne : ∀ ρ : ℂ, ρ ^ 2 + fs 0 * ρ + gs 0 = 0 → ρ ≠ 0 := fun ρ h h0 =>
+    hg0 (by subst h0; simpa using h)
+  have hu₁ := tendsto_div_geomCpowScale (hρne _ hρ₁) (by simp [differenceCoeff]) hw₁
+  have hu₂ := tendsto_div_geomCpowScale (hρne _ hρ₂) (by simp [differenceCoeff]) hw₂
+  have hR := tendsto_geomCpowScale_ratio (hρne _ hρ₁) (hρne _ hρ₂) hdom
+  have hw₂ne : ∀ᶠ n in atTop, w₂ n ≠ 0 :=
+    (hu₂.eventually_ne one_ne_zero).mono fun n hn h => hn (by simp [h])
+  have hS (ρ α : ℂ) (hρ : ρ ≠ 0) (n : ℕ) (hn : 1 ≤ n) : geomCpowScale ρ α 0 n ≠ 0 := by
+    have : (n : ℂ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
+    simp only [geomCpowScale]
+    exact mul_ne_zero (pow_ne_zero _ hρ) (by rw [Ne, Complex.cpow_eq_zero_iff]; tauto)
+  have hlim : Tendsto (fun n => w₁ n / w₂ n) atTop (𝓝 0) := by
+    have h := (hu₁.mul (hu₂.inv₀ one_ne_zero)).mul hR
+    simp only [inv_one, mul_one, mul_zero] at h
+    refine h.congr' ?_
+    filter_upwards [hw₂ne, eventually_ge_atTop 1] with n hn hn1
+    have := hS ρ₁ (differenceExponent fs gs ρ₁) (hρne _ hρ₁) n hn1
+    have := hS ρ₂ (differenceExponent fs gs ρ₂) (hρne _ hρ₂) n hn1
+    field_simp
+  refine ⟨hlim, fun v hv hvlim => ?_⟩
+  have hC := casoratian_zero_ne hs₁ hs₂
+    (difference_distinct_roots_independent' hg0 h12 hρ₁ hρ₂ hw₁ hw₂)
+  set C := w₁ 0 * w₂ 1 - w₁ 1 * w₂ 0 with hCdef
+  set a := (v 0 * w₂ 1 - v 1 * w₂ 0) / C
+  set b := (w₁ 0 * v 1 - w₁ 1 * v 0) / C
+  have ha : a * C = v 0 * w₂ 1 - v 1 * w₂ 0 := div_mul_cancel₀ _ hC
+  have hb : b * C = w₁ 0 * v 1 - w₁ 1 * v 0 := div_mul_cancel₀ _ hC
+  have hsol : IsRecurrenceSolution f g (fun n => a * w₁ n + b * w₂ n) := fun n => by
+    linear_combination a * hs₁ n + b * hs₂ n
+  have hv' : v = fun n => a * w₁ n + b * w₂ n :=
+    recurrence_ext hv hsol
+      (mul_right_cancel₀ hC (by linear_combination (-w₁ 0) * ha - w₂ 0 * hb + v 0 * hCdef))
+      (mul_right_cancel₀ hC (by linear_combination (-w₁ 1) * ha - w₂ 1 * hb + v 1 * hCdef))
+  have hb0 : b = 0 := by
+    have h : Tendsto (fun n => v n / w₂ n) atTop (𝓝 (a * 0 + b)) := by
+      refine ((hlim.const_mul a).add_const b).congr' ?_
+      filter_upwards [hw₂ne] with n hn
+      rw [hv']
+      field_simp
+    simpa using tendsto_nhds_unique h hvlim
+  refine ⟨a, ?_⟩
+  rw [hv', hb0]
+  funext n
+  simp
 
 /-- DLMF 2.9.9–2.9.10 (coincident characteristic values, `2g₁ ≠ f₀f₁`): if `f₀² = 4g₀ ≠ 0`
 with double root `ρ = -f₀/2` of 2.9.5, and `κ`, `α` satisfy `√g₀ κ = √(2f₀f₁ - 4g₁)` and

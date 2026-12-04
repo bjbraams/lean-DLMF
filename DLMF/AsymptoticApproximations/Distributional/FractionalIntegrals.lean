@@ -680,6 +680,45 @@ theorem isMellinContinuation_rpowDivOneAddExample {α : ℝ} (hα0 : 0 < α) (h�
     field_simp
     linear_combination -this
 
+/-- The example `t^{1-α}/(1+t)` has the Stieltjes expansion with `a_s = (-1)^s`. -/
+private lemma isStieltjesExpansion_rpowDivOneAddExample {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
+    IsStieltjesExpansion (rpowDivOneAddExample α) α (fun s => (-1 : ℂ) ^ s) := by
+  refine ⟨hα0, hα1.le, fun R _ => ?_, fun n => ?_⟩
+  · have hc : ContinuousOn (rpowDivOneAddExample α) (Icc 0 R) := by
+      refine Complex.continuous_ofReal.comp_continuousOn ?_
+      refine ContinuousOn.div ?_ (by fun_prop) fun t ht => by linarith [ht.1]
+      exact (Real.continuous_rpow_const (by linarith)).continuousOn
+    exact (hc.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  · refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    have he := stieltjesRemainder_rpowDivOneAddExample α n ht
+    rw [stieltjesRemainder] at he
+    rw [he, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, Complex.norm_real,
+      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+      abs_of_nonneg (Real.rpow_nonneg ht.le _), one_mul, div_le_iff₀ (by linarith),
+      show 1 - (n : ℝ) - α = 1 + -(n + α) by ring, Real.rpow_add ht, Real.rpow_one]
+    nlinarith [Real.rpow_nonneg ht.le (-(n + α))]
+
+/-- Repeated remainders at `t > 0` only see the kernel on `(0, ∞)`. -/
+private lemma repeatedRemainder_congr {f g : ℝ → ℂ} (hfg : EqOn f g (Ioi 0)) (j : ℕ) {t : ℝ}
+    (ht : 0 < t) : repeatedRemainder j f t = repeatedRemainder j g t := by
+  rw [repeatedRemainder, repeatedRemainder, repeatedTailIntegral, repeatedTailIntegral]
+  split_ifs
+  · exact hfg ht
+  · congr 1
+    refine setIntegral_congr_fun measurableSet_Ioi fun τ (hτ : t < τ) => ?_
+    rw [hfg (show (0 : ℝ) < τ from ht.trans hτ)]
+
+/-- The remainder `δ_n(x)`, `x > 0`, only sees the kernel on `(0, ∞)`. -/
+private lemma fractionalRemainder_congr {f g : ℝ → ℂ} (hfg : EqOn f g (Ioi 0)) (μ : ℝ) (n : ℕ)
+    {x : ℝ} (hx : 0 < x) : fractionalRemainder μ f n x = fractionalRemainder μ g n x := by
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [riemannLiouvilleIntegral, riemannLiouvilleIntegral]
+  congr 2
+  refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
+  rw [uIoc_of_le hx.le] at ht
+  rw [repeatedRemainder_congr hfg j ht.1]
+
 /-- DLMF 2.6.52 (with 2.6.48): for `0 < α < 1`, `μ > 0`, `n ≥ 1` and `x > 0`,
 `I^μ f(x) = ∑_{s<n} (-1)^s Γ(1-s-α)/Γ(μ+1-s-α) x^{μ-s-α}
   - π/sin(πα) ∑_{s=1}^{n} x^{μ-s}/(Γ(μ+1-s) (s-1)!) + x⁻ⁿ δ_n(x)`
@@ -696,7 +735,28 @@ theorem riemannLiouvilleIntegral_exampleF {α : ℝ} (hα0 : 0 < α) (hα1 : α 
         ((x ^ n : ℝ) : ℂ)⁻¹ *
           fractionalRemainder μ (fun t => (-1 : ℂ) ^ n * ((t ^ (1 - n - α) / (1 + t) : ℝ) : ℂ))
             n x := by
-  sorry
+  obtain ⟨hM, hMs⟩ := isMellinContinuation_rpowDivOneAddExample hα0 hα1
+  have hcont : ContinuousOn (rpowDivOneAddExample α) (Ioi 0) := by
+    refine Complex.continuous_ofReal.comp_continuousOn ?_
+    refine ContinuousOn.div ?_ (by fun_prop) fun t ht => by linarith [mem_Ioi.mp ht]
+    exact (Real.continuous_rpow_const (by linarith)).continuousOn
+  rw [riemannLiouvilleIntegral_eq_of_lt_one (isStieltjesExpansion_rpowDivOneAddExample hα0 hα1)
+    hcont hα1 hM hμ hn hx, fractionalRemainder_congr
+    (fun t ht => stieltjesRemainder_rpowDivOneAddExample α n ht) μ n hx]
+  congr 1
+  have hd (s : ℕ) : stieltjesDeltaCoeff (fun z => π / Complex.sin (π * (z + 1 - α))) s =
+      ((π / Real.sin (π * α) / ((s - 1).factorial : ℝ) : ℝ) : ℂ) := by
+    rw [stieltjesDeltaCoeff, hMs, ← mul_assoc, div_mul_eq_mul_div, ← pow_add, ← two_mul,
+      pow_mul, neg_one_sq, one_pow]
+    push_cast
+    ring
+  simp only [hd, Finset.mul_sum]
+  push_cast
+  congr 1
+  · refine Finset.sum_congr rfl fun s _ => ?_
+    ring
+  · refine Finset.sum_congr rfl fun s _ => ?_
+    ring
 
 /-- The repeated tails are bounded by the tails obtained by replacing `1/(1+t)`
 with `1/t`. Euler's second beta integral evaluates the resulting moments. -/

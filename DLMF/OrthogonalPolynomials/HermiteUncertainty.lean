@@ -9,6 +9,8 @@ public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Analysis.SpecialFunctions.Bessel
 public import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
 # Hardy's and Roosenraad's Hermite uncertainty theorems
@@ -76,11 +78,81 @@ theorem generalizedHermiteLp_eq_toLp (α : ℝ) (j : ℕ)
       (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ)) := by
   simp [generalizedHermiteLp, h]
 
+open Set in
+/-- The even Gaussian moment function `|x|^s exp(-b x²)` is integrable for `s > -1`. -/
+theorem integrable_abs_rpow_mul_exp_neg_mul_sq {b : ℝ} (hb : 0 < b) {s : ℝ} (hs : -1 < s) :
+    Integrable fun x : ℝ => |x| ^ s * Real.exp (-b * x ^ 2) := by
+  have hI : IntegrableOn (fun x : ℝ => |x| ^ s * Real.exp (-b * x ^ 2)) (Ioi 0) :=
+    (integrableOn_rpow_mul_exp_neg_mul_sq hb hs).congr_fun
+      (fun x hx => by simp only [abs_of_pos (mem_Ioi.mp hx)]) measurableSet_Ioi
+  rw [← integrableOn_univ, ← @Iio_union_Ici _ _ (0 : ℝ), integrableOn_union,
+    integrableOn_Ici_iff_integrableOn_Ioi]
+  refine ⟨?_, hI⟩
+  rw [← (Measure.measurePreserving_neg (volume : Measure ℝ)).integrableOn_comp_preimage
+      (Homeomorph.neg ℝ).measurableEmbedding]
+  simpa only [Function.comp_def, neg_sq, abs_neg, neg_preimage, neg_Iio, neg_zero] using hI
+
+/-- The function `|x|^t exp(-x²/2)` is square integrable for `t > -1/2`. -/
+theorem memLp_two_abs_rpow_mul_exp_neg_sq_div_two {t : ℝ} (ht : -1 / 2 < t) :
+    MemLp (fun x : ℝ => |x| ^ t * Real.exp (-x ^ 2 / 2)) 2 volume := by
+  have hmeas : AEStronglyMeasurable (fun x : ℝ => |x| ^ t * Real.exp (-x ^ 2 / 2)) volume :=
+    (((continuous_abs.measurable.pow_const t).mul
+      (by fun_prop : Continuous fun x : ℝ => Real.exp (-x ^ 2 / 2)).measurable)
+      ).aestronglyMeasurable
+  rw [memLp_two_iff_integrable_sq hmeas]
+  refine (integrable_abs_rpow_mul_exp_neg_mul_sq one_pos (s := 2 * t) (by linarith)).congr
+    (Eventually.of_forall fun x => ?_)
+  simp only
+  rw [mul_pow, ← Real.rpow_natCast (|x| ^ t), ← Real.rpow_mul (abs_nonneg x), ← Real.exp_nat_mul]
+  push_cast
+  ring_nf
+
+/-- The function `|x|^t x^m exp(-x²/2)` is square integrable for `t > -1/2`. -/
+theorem memLp_two_abs_rpow_mul_pow_mul_exp_neg_sq_div_two {t : ℝ} (ht : -1 / 2 < t) (m : ℕ) :
+    MemLp (fun x : ℝ => |x| ^ t * x ^ m * Real.exp (-x ^ 2 / 2)) 2 volume := by
+  refine (memLp_two_abs_rpow_mul_exp_neg_sq_div_two (t := t + m)
+    (by have := Nat.cast_nonneg (α := ℝ) m; linarith)).congr_norm
+    ((((continuous_abs.measurable.pow_const t).mul (measurable_id.pow_const m)).mul
+      (by fun_prop : Continuous fun x : ℝ => Real.exp (-x ^ 2 / 2)).measurable)
+      ).aestronglyMeasurable
+    ?_
+  filter_upwards [Measure.ae_ne volume 0] with x hx
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_pow,
+    abs_of_pos (Real.rpow_pos_of_pos (abs_pos.mpr hx) _), abs_of_pos (Real.rpow_pos_of_pos
+      (abs_pos.mpr hx) _), Real.rpow_add (abs_pos.mpr hx), Real.rpow_natCast]
+
 /-- The generalized Hermite functions are square integrable.
 Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. -/
 theorem memLp_generalizedHermiteFunction {α : ℝ} (hα : -1 < α) (j : ℕ) :
     MemLp (fun x : ℝ => (generalizedHermiteFunction α j x : ℂ)) 2 volume := by
-  sorry
+  have hre (β : ℂ) (n : ℕ) (x : ℝ) : (laguerreExtended β n ((x : ℂ) ^ 2)).re =
+      ∑ k ∈ Finset.range (n + 1), (DLMF.Hypergeometric.pochhammer (β + k + 1) (n - k) /
+        ((k.factorial : ℂ) * (n - k).factorial)).re * (-x ^ 2) ^ k := by
+    rw [laguerreExtended_def, Complex.re_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [show (-(x : ℂ) ^ 2) ^ k = (((-x ^ 2) ^ k : ℝ) : ℂ) by push_cast; ring,
+      Complex.re_mul_ofReal]
+  have hS (c t : ℝ) (e n : ℕ) (a : ℕ → ℝ) (ht : -1 / 2 < t) :
+      MemLp (fun x : ℝ => c * |x| ^ t * x ^ e * Real.exp (-x ^ 2 / 2) *
+        ∑ k ∈ Finset.range (n + 1), a k * (-x ^ 2) ^ k) 2 volume := by
+    have h : (fun x : ℝ => c * |x| ^ t * x ^ e * Real.exp (-x ^ 2 / 2) *
+        ∑ k ∈ Finset.range (n + 1), a k * (-x ^ 2) ^ k) = fun x =>
+        ∑ k ∈ Finset.range (n + 1), (c * a k * (-1) ^ k) *
+          (|x| ^ t * x ^ (e + 2 * k) * Real.exp (-x ^ 2 / 2)) := by
+      funext x
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      ring
+    rw [h]
+    exact memLp_finsetSum _ fun k _ =>
+      (memLp_two_abs_rpow_mul_pow_mul_exp_neg_sq_div_two ht _).const_mul _
+  refine MemLp.ofReal (f := generalizedHermiteFunction α j) ?_
+  rw [show generalizedHermiteFunction α j = _ from funext (generalizedHermiteFunction_def α j)]
+  split_ifs
+  · simp_rw [hre]
+    simpa using hS _ (α + 1 / 2) 0 _ _ (by linarith)
+  · simp_rw [hre]
+    simpa using hS _ (α + 1 / 2) 1 _ _ (by linarith)
 
 /-- The generalized Hermite functions form an orthonormal basis of `L²(ℝ)`.
 Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. Completeness is stated as dense
@@ -115,7 +187,43 @@ theorem exists_unitary_roosenraadTransform {α : ℝ} (hα : -1 < α) :
             generalizedHermiteLp α j) (R f)) ∧
       ∀ j : ℕ, R (generalizedHermiteLp α j) = Complex.I ^ j •
         generalizedHermiteLp α j := by
-  sorry
+  obtain ⟨hon, hdense⟩ := orthonormal_generalizedHermiteLp hα
+  set v := generalizedHermiteLp α
+  set w : ℕ → Lp ℂ 2 (volume : Measure ℝ) := fun j => Complex.I ^ j • v j
+  have hI (j : ℕ) : ‖Complex.I ^ j‖ = 1 := by simp
+  have honw : Orthonormal ℂ w := by
+    rw [orthonormal_iff_ite] at hon ⊢
+    intro i j
+    simp only [w, inner_smul_left, inner_smul_right, hon i j]
+    split_ifs with hij
+    · subst hij
+      rw [mul_one, RCLike.mul_conj, hI]
+      simp
+    · simp
+  have hsp : ⊤ ≤ (Submodule.span ℂ (Set.range v)).topologicalClosure := by
+    rw [top_le_iff, ← Submodule.dense_iff_topologicalClosure_eq_top]
+    exact hdense
+  have hspw : ⊤ ≤ (Submodule.span ℂ (Set.range w)).topologicalClosure := by
+    refine hsp.trans (Submodule.topologicalClosure_mono (Submodule.span_le.mpr ?_))
+    rintro _ ⟨j, rfl⟩
+    have hv : v j = (Complex.I ^ j)⁻¹ • w j := by
+      simp only [w, smul_smul]
+      rw [inv_mul_cancel₀ (pow_ne_zero _ Complex.I_ne_zero), one_smul]
+    rw [hv]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+  set b := HilbertBasis.mk hon hsp
+  set b' := HilbertBasis.mk honw hspw
+  have hb : ⇑b = v := HilbertBasis.coe_mk hon hsp
+  have hb' : ⇑b' = w := HilbertBasis.coe_mk honw hspw
+  refine ⟨b.repr.trans b'.repr.symm, ?_, fun j => ?_⟩
+  · have hsum (f : Lp ℂ 2 (volume : Measure ℝ)) : HasSum (fun j : ℕ =>
+        (Complex.I ^ j * inner ℂ (v j) f) • v j) ((b.repr.trans b'.repr.symm) f) := by
+      have := b'.hasSum_repr_symm (b.repr f)
+      simp only [hb', w, b.repr_apply_apply, hb, smul_smul, mul_comm (inner ℂ _ f)] at this
+      exact this
+    exact fun f => ⟨(hsum f).tsum_eq.symm, hsum f⟩
+  · classical
+    rw [LinearIsometryEquiv.trans_apply, ← hb, b.repr_self, b'.repr_symm_single, hb', hb]
 
 /-- The Bessel-kernel representation of the generalized Fourier transform.
 Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. Equality of `L²` representatives

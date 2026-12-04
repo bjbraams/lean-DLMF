@@ -6,9 +6,11 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.ODE.Basic
+public import DLMF.Bessel.RealPhase
 
 import DLMFMathlib.Topology.Order.PositiveZero
 import DLMF.Bessel.OrderAndZeroProperties
+import DLMF.Bessel.PhaseOrder
 import DLMF.Bessel.OriginAsymptotics
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import DLMF.Bessel.Zeros
@@ -234,17 +236,62 @@ theorem transition_properties {ν : ℝ} (hν : 0 ≤ ν) :
     rw [hroot, zero_re] at hJx
     exact (lt_irrefl 0) hJx
 
+/-- Near the origin the infinity-normalized Hankel phase of an order `ν > -1/2` lies in
+`(-π/2, 0)`. -/
+theorem eventually_realHankelPhase_mem_Ioo_neg {ν : ℝ} (hν : -(1 / 2) < ν) :
+    ∀ᶠ x in 𝓝[>] (0 : ℝ), realHankelPhase ν x ∈ Ioo (-(Real.pi / 2)) 0 := by
+  filter_upwards [eventually_realHankelPhase_mem_Ioo (by linarith : -1 < ν),
+    eventually_re_besselY_neg hν, self_mem_nhdsWithin] with x hθ hY hx
+  refine ⟨hθ.1, ?_⟩
+  by_contra h
+  have hs : Real.sin (realHankelPhase ν x) < 0 := by
+    rw [sin_realHankelPhase ν hx]
+    exact div_neg_of_neg_of_pos hY (norm_pos_iff.mpr (hankelH1_ne_zero_ofReal ν hx))
+  exact hs.not_ge (Real.sin_nonneg_of_nonneg_of_le_pi (not_lt.mp h)
+    (hθ.2.le.trans (by linarith [Real.pi_pos])))
+
+/-- At the first crossing the infinity-normalized Hankel phase equals `-π/4`. -/
+theorem realHankelPhase_besselEnvCrit {ν : ℝ} (hν : 0 ≤ ν) :
+    realHankelPhase ν (besselEnvCrit ν) = -(Real.pi / 4) := by
+  obtain ⟨hX, hJY, -, -, -, hYroots, -⟩ := transition_properties hν
+  set X := besselEnvCrit ν
+  have hH (x : ℝ) (hx : 0 < x) : 0 < ‖hankelH1 ν x‖ :=
+    norm_pos_iff.mpr (hankelH1_ne_zero_ofReal ν hx)
+  obtain ⟨x₀, ⟨hθ₀, hθ₀'⟩, hx₀⟩ := ((eventually_realHankelPhase_mem_Ioo_neg
+    (by linarith : -(1 / 2) < ν)).and (Ioo_mem_nhdsGT hX)).exists
+  have hmono := strictMonoOn_realHankelPhase ν
+  have hlow : -(Real.pi / 2) < realHankelPhase ν X :=
+    hθ₀.trans (hmono hx₀.1 hX hx₀.2)
+  have hhigh : realHankelPhase ν X < 0 := by
+    by_contra h
+    have hc : ContinuousOn (realHankelPhase ν) (Icc x₀ X) := fun t ht =>
+      (hasDerivAt_realHankelPhase ν (hx₀.1.trans_le ht.1)).continuousAt.continuousWithinAt
+    obtain ⟨t, ht, hzero⟩ := intermediate_value_Icc hx₀.2.le hc ⟨hθ₀'.le, not_lt.mp h⟩
+    have ht0 : 0 < t := hx₀.1.trans_le ht.1
+    have hs := sin_realHankelPhase ν ht0
+    rw [hzero, Real.sin_zero, eq_comm, div_eq_zero_iff, or_iff_left (hH t ht0).ne'] at hs
+    exact (hYroots t ht0 (by rw [besselY_ofReal_eq_re ν t ht0, hs, ofReal_zero])).not_ge ht.2
+  have hsum : Real.cos (realHankelPhase ν X) + Real.sin (realHankelPhase ν X) = 0 := by
+    rw [cos_realHankelPhase ν hX, sin_realHankelPhase ν hX, ← add_div]
+    have h := congrArg Complex.re hJY
+    rw [add_re, zero_re] at h
+    rw [h, zero_div]
+  have hs : Real.sin (realHankelPhase ν X + Real.pi / 4) = 0 := by
+    rw [Real.sin_add, Real.cos_pi_div_four, Real.sin_pi_div_four]
+    linear_combination (Real.sqrt 2 / 2) * hsum
+  have hz := (Real.sin_eq_zero_iff_of_lt_of_lt (by linarith) (by linarith)).mp hs
+  linarith
+
 /-- The point `X_ν`, the least positive root of `J_ν(x) + Y_ν(x) = 0` used to define the Bessel
 envelopes, is strictly increasing in the order `ν ≥ 0`. Olver, Chapter 12, §1, p. 436. -/
 theorem strictMonoOn_transition : StrictMonoOn besselEnvCrit (Ici 0) := by
-  sorry
-
-/-- Joint continuity in nonnegative order and positive argument.
-Olver, Chapter 12, §1, pp. 436–437. -/
-theorem continuousOn_weight_modulus :
-    ContinuousOn (fun p : ℝ × ℝ => weight p.1 p.2) {p | 0 ≤ p.1 ∧ 0 < p.2} ∧
-      ContinuousOn (fun p : ℝ × ℝ => modulus p.1 p.2) {p | 0 ≤ p.1 ∧ 0 < p.2} := by
-  sorry
+  intro ν hν μ hμ hνμ
+  have hXν := (transition_properties hν).1
+  have hXμ := (transition_properties hμ).1
+  have h := realHankelPhase_lt_of_lt hνμ hXν
+    (fun ρ hρ => eventually_realHankelPhase_mem_Ioo_neg (by linarith))
+  rw [realHankelPhase_besselEnvCrit hν, ← realHankelPhase_besselEnvCrit hμ] at h
+  exact ((strictMonoOn_realHankelPhase μ).lt_iff_lt hXν hXμ).mp h
 
 /-- Before the first positive crossing, `J_nu` is positive and `Y_nu` is negative;
 the endpoint is included and its two magnitudes agree. -/
@@ -389,11 +436,127 @@ theorem continuousOn_modulus {ν : ℝ} (hν : 0 ≤ ν) :
   exact Real.continuous_sqrt.comp_continuousOn
     (((hw.mul hJ).pow 2).add ((hY.div hw hwne).pow 2))
 
+/-- The first crossing depends continuously on the nonnegative order. -/
+theorem continuousWithinAt_besselEnvCrit {ν₀ : ℝ} (hν₀ : 0 ≤ ν₀) :
+    ContinuousWithinAt besselEnvCrit (Ici 0) ν₀ := by
+  have hX₀ := (transition_properties hν₀).1
+  have hθ := realHankelPhase_besselEnvCrit hν₀
+  have hmono₀ := strictMonoOn_realHankelPhase ν₀
+  refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
+  · rcases le_or_gt a 0 with ha0 | ha0
+    · filter_upwards [self_mem_nhdsWithin] with ν hν
+      exact ha0.trans_lt (transition_properties hν).1
+    have hlt : realHankelPhase ν₀ a < -(π / 4) := hθ ▸ hmono₀ ha0 hX₀ ha
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
+      ((continuous_realHankelPhase_in_order ha0).continuousAt.eventually (gt_mem_nhds hlt))]
+      with ν hν hlt'
+    have hXν := (transition_properties hν).1
+    rw [← realHankelPhase_besselEnvCrit hν] at hlt'
+    exact ((strictMonoOn_realHankelPhase ν).lt_iff_lt ha0 hXν).mp hlt'
+  · have hb0 : 0 < b := hX₀.trans hb
+    have hlt : -(π / 4) < realHankelPhase ν₀ b := hθ ▸ hmono₀ hX₀ hb0 hb
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
+      ((continuous_realHankelPhase_in_order hb0).continuousAt.eventually (lt_mem_nhds hlt))]
+      with ν hν hlt'
+    have hXν := (transition_properties hν).1
+    rw [← realHankelPhase_besselEnvCrit hν] at hlt'
+    exact ((strictMonoOn_realHankelPhase ν).lt_iff_lt hXν hb0).mp hlt'
+
+/-- `Re J_ν(x)` is jointly continuous at every point with positive argument. -/
+theorem continuousAt_re_besselJ_pair {p : ℝ × ℝ} (hp : 0 < p.2) :
+    ContinuousAt (fun q : ℝ × ℝ => (Complex.besselJ q.1 q.2).re) p := by
+  have hc : ContinuousAt (fun q : ℂ × ℂ => Complex.besselJ q.1 q.2) ((p.1 : ℂ), (p.2 : ℂ)) :=
+    continuousOn_besselJ.continuousAt (prod_mem_nhds univ_mem
+      (isOpen_slitPlane.mem_nhds (ofReal_mem_slitPlane.mpr hp)))
+  exact continuous_re.continuousAt.comp
+    (hc.comp (f := fun q : ℝ × ℝ => ((q.1 : ℂ), (q.2 : ℂ))) (by fun_prop))
+
+/-- `Re Y_ν(x)` is jointly continuous at every point with positive argument. -/
+theorem continuousAt_re_besselY_pair {p : ℝ × ℝ} (hp : 0 < p.2) :
+    ContinuousAt (fun q : ℝ × ℝ => (besselY q.1 q.2).re) p := by
+  have hc := continuousAt_besselY (p.1 : ℂ) (ofReal_mem_slitPlane.mpr hp)
+  exact continuous_re.continuousAt.comp
+    (hc.comp (f := fun q : ℝ × ℝ => ((q.1 : ℂ), (q.2 : ℂ))) (by fun_prop))
+
+/-- Joint continuity in nonnegative order and positive argument.
+Olver, Chapter 12, §1, pp. 436–437. -/
+theorem continuousOn_weight_modulus :
+    ContinuousOn (fun p : ℝ × ℝ => weight p.1 p.2) {p | 0 ≤ p.1 ∧ 0 < p.2} ∧
+      ContinuousOn (fun p : ℝ × ℝ => modulus p.1 p.2) {p | 0 ≤ p.1 ∧ 0 < p.2} := by
+  set S := {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 < p.2}
+  have hw : ContinuousOn (fun p : ℝ × ℝ => weight p.1 p.2) S := by
+    rintro ⟨ν₀, x₀⟩ ⟨hν₀, hx₀⟩
+    have hJ := continuousAt_re_besselJ_pair (p := (ν₀, x₀)) hx₀
+    have hY := continuousAt_re_besselY_pair (p := (ν₀, x₀)) hx₀
+    have hfst : Tendsto Prod.fst (𝓝[S] (ν₀, x₀)) (𝓝[Ici 0] ν₀) :=
+      tendsto_nhdsWithin_iff.2 ⟨continuous_fst.continuousWithinAt.tendsto,
+        eventually_nhdsWithin_of_forall fun p hp => hp.1⟩
+    have hXt : Tendsto (fun p : ℝ × ℝ => p.2 - besselEnvCrit p.1) (𝓝[S] (ν₀, x₀))
+        (𝓝 (x₀ - besselEnvCrit ν₀)) :=
+      continuous_snd.continuousWithinAt.tendsto.sub
+        ((continuousWithinAt_besselEnvCrit hν₀).tendsto.comp hfst)
+    rcases lt_trichotomy x₀ (besselEnvCrit ν₀) with hlt | heq | hgt
+    · have hev : ∀ᶠ p in 𝓝[S] (ν₀, x₀), p.2 ≤ besselEnvCrit p.1 :=
+        (hXt.eventually (gt_mem_nhds (sub_neg.mpr hlt))).mono fun p hp => by
+          linarith
+      have hJ0 := (transition_signs hν₀ hx₀ hlt.le).1
+      refine ContinuousWithinAt.congr_of_eventuallyEq
+        (f := fun p : ℝ × ℝ => Real.sqrt (-(besselY p.1 p.2).re / (Complex.besselJ p.1 p.2).re))
+        ?_ (hev.mono fun p hp => ite_eq_left hp) (ite_eq_left hlt.le)
+      exact (Real.continuous_sqrt.continuousAt.comp
+        (hY.neg.div hJ hJ0.ne')).continuousWithinAt
+    · have hJ0 := (transition_signs hν₀ hx₀ heq.le).1
+      have hq1 : -(besselY ν₀ x₀).re / (Complex.besselJ ν₀ x₀).re = 1 := by
+        apply (div_eq_one_iff_eq hJ0.ne').2
+        have hc := congrArg Complex.re (transition_properties hν₀).2.1
+        rw [← heq] at hc
+        simp only [add_re, zero_re] at hc
+        linarith
+      have hg : Tendsto (fun p : ℝ × ℝ =>
+          Real.sqrt (-(besselY p.1 p.2).re / (Complex.besselJ p.1 p.2).re))
+          (𝓝[S] (ν₀, x₀)) (𝓝 1) := by
+        simpa only [Function.comp_def, Pi.div_apply, Pi.neg_apply, hq1, Real.sqrt_one] using
+          (Real.continuous_sqrt.continuousAt.comp (hY.neg.div hJ hJ0.ne')).continuousWithinAt
+            (s := S) |>.tendsto
+      show Tendsto (fun p : ℝ × ℝ => weight p.1 p.2) _ (𝓝 (weight ν₀ x₀))
+      rw [weight_def, ite_eq_left heq.le, hq1, Real.sqrt_one]
+      exact (hg.mono_left inf_le_left).if (tendsto_const_nhds.mono_left inf_le_left)
+    · have hev : ∀ᶠ p in 𝓝[S] (ν₀, x₀), besselEnvCrit p.1 < p.2 :=
+        (hXt.eventually (lt_mem_nhds (sub_pos.mpr hgt))).mono fun p hp => by
+          linarith
+      refine ContinuousWithinAt.congr_of_eventuallyEq (f := fun _ => (1 : ℝ))
+        continuousWithinAt_const (hev.mono fun p hp => weight_of_gt _ hp) (weight_of_gt _ hgt)
+  refine ⟨hw, fun p hp => ?_⟩
+  have hwp := hw p hp
+  have hne : weight p.1 p.2 ≠ 0 := by linarith [(weight_properties hp.1).2 p.2 hp.2]
+  exact Real.continuous_sqrt.continuousAt.comp_continuousWithinAt
+    (((hwp.mul (continuousAt_re_besselJ_pair hp.2).continuousWithinAt).pow 2).add
+      (((continuousAt_re_besselY_pair hp.2).continuousWithinAt.div hwp hne).pow 2))
+
 /-- Raising the nonnegative order by one increases the weight.
 Olver, Chapter 12, Lemma 4.1, pp. 443–444. -/
 theorem weight_le_succ {ν x : ℝ} (hν : 0 ≤ ν) (hx : 0 < x) :
     weight ν x ≤ weight (ν + 1) x := by
-  sorry
+  have hν1 : 0 ≤ ν + 1 := by linarith
+  by_cases hxX : x ≤ besselEnvCrit ν
+  · have hX1 : x ≤ besselEnvCrit (ν + 1) :=
+      hxX.trans (strictMonoOn_transition hν hν1 (by linarith)).le
+    rw [weight, ite_eq_left hxX, weight, ite_eq_left hX1]
+    have hJ := (transition_signs hν hx hxX).1
+    have hJ1 := (transition_signs hν1 hx hX1).1
+    have hW := congrArg Complex.re
+      (besselJ_succ_mul_besselY_sub (ν : ℂ) (ofReal_mem_slitPlane.mpr hx))
+    rw [show (ν : ℂ) + 1 = ((ν + 1 : ℝ) : ℂ) by push_cast; rfl,
+      besselJ_ofReal_eq_re (ν + 1) x hx, besselY_ofReal_eq_re ν x hx,
+      besselJ_ofReal_eq_re ν x hx, besselY_ofReal_eq_re (ν + 1) x hx,
+      show (2 : ℂ) / (Real.pi * x) = ((2 / (Real.pi * x) : ℝ) : ℂ) by push_cast; rfl,
+      ← ofReal_mul, ← ofReal_mul, ← ofReal_sub, ofReal_re, ofReal_re] at hW
+    have hpos : 0 < 2 / (Real.pi * x) := by positivity
+    apply Real.sqrt_le_sqrt
+    rw [div_le_div_iff₀ hJ hJ1]
+    linarith
+  · rw [weight_of_gt ν (lt_of_not_ge hxX)]
+    exact (weight_properties hν1).2 x hx
 
 /-- The weighted modulus is strictly positive throughout its real domain.
 Olver, Chapter 12, §1, p. 436. -/
@@ -723,12 +886,72 @@ theorem phase_representations {ν x : ℝ} (hν : 0 ≤ ν) (hx : 0 < x) :
       zero_mul, mul_zero, sub_zero, zero_add, add_zero, one_mul, mul_one] at hj hy
     exact ⟨hj, hy⟩
 
+open MeasureTheory in
+/-- The infinity-normalized real Hankel phase differs from its leading affine term by
+`O(1/x)`. -/
+theorem isBigO_realHankelPhase_sub_leading (ν : ℝ) :
+    (fun x : ℝ => realHankelPhase ν x - realHankelLeadingPhase ν x) =O[atTop]
+      (fun x : ℝ => x⁻¹) := by
+  obtain ⟨C, hb⟩ := (isBigO_one_sub_realHankelPhaseDeriv ν).bound
+  obtain ⟨a, ha⟩ := eventually_atTop.mp hb
+  refine Asymptotics.IsBigO.of_bound C ?_
+  filter_upwards [eventually_ge_atTop (max a 1)] with x hx
+  have hx0 : 0 < x := lt_of_lt_of_le one_pos ((le_max_right a 1).trans hx)
+  have hint : IntegrableOn (fun t : ℝ => C * t ^ (-(2 : ℝ))) (Ioi x) :=
+    (integrableOn_Ioi_rpow_of_lt (by norm_num) hx0).const_mul C
+  have hle : ∀ᵐ t ∂(volume.restrict (Ioi x)),
+      ‖1 - realHankelPhaseDeriv ν t‖ ≤ C * t ^ (-(2 : ℝ)) := by
+    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
+    have ht0 : 0 < t := hx0.trans ht
+    have h := ha t (((le_max_left a 1).trans hx).trans ht.le)
+    rwa [Real.norm_of_nonneg (Real.rpow_nonneg ht0.le _)] at h
+  have hI := norm_integral_le_of_norm_le hint hle
+  rw [integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num) hx0] at hI
+  simp only [realHankelPhase, add_sub_cancel_left]
+  refine hI.trans (le_of_eq ?_)
+  rw [Real.norm_of_nonneg (inv_nonneg.mpr hx0.le), show (-(2 : ℝ) + 1) = -1 by norm_num,
+    Real.rpow_neg_one]
+  ring
+
+/-- Beyond the first crossing the weighted phase is the infinity-normalized Hankel phase. -/
+theorem phase_eq_realHankelPhase {ν x : ℝ} (hν : 0 ≤ ν) (hx : besselEnvCrit ν < x) :
+    phase ν x = realHankelPhase ν x := by
+  have hX := (transition_properties hν).1
+  set X := besselEnvCrit ν
+  have hM (t : ℝ) (ht : X < t) : modulus ν t ^ 2 = ‖hankelH1 ν t‖ ^ 2 := by
+    have ht0 : 0 < t := hX.trans ht
+    rw [modulus, weight_of_gt ν ht, one_mul, div_one, Real.sq_sqrt (by positivity),
+      Complex.sq_norm, Complex.normSq_apply, re_hankelH1_ofReal ν ht0, im_hankelH1_ofReal ν ht0]
+    ring
+  have hd (t : ℝ) (ht : t ∈ Ioi X) :
+      HasDerivAt (fun s => phase ν s - realHankelPhase ν s) 0 t := by
+    have h := (hasDerivAt_phase_of_gt hν ht).sub (hasDerivAt_realHankelPhase ν (hX.trans ht))
+    refine h.congr_deriv ?_
+    rw [realHankelPhaseDeriv, hM t ht, sub_self]
+  have hc : ∀ t ∈ Ioi X, phase ν t - realHankelPhase ν t = phase ν x - realHankelPhase ν x :=
+    fun t ht => isOpen_Ioi.is_const_of_deriv_eq_zero (convex_Ioi X).isPreconnected
+      (fun s hs => (hd s hs).differentiableAt.differentiableWithinAt)
+      (fun s hs => (hd s hs).deriv) ht hx
+  have hcont : ContinuousAt (fun s => phase ν s - realHankelPhase ν s) X :=
+    ((phase_properties hν).1.continuousAt (Ioi_mem_nhds hX)).sub
+      (hasDerivAt_realHankelPhase ν hX).continuousAt
+  have hlim := hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi X))
+  have hlim' : Tendsto (fun s => phase ν s - realHankelPhase ν s) (𝓝[>] X)
+      (𝓝 (phase ν x - realHankelPhase ν x)) :=
+    tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun t ht => (hc t ht).symm)
+  have he := tendsto_nhds_unique hlim hlim'
+  rw [phase_of_le ν le_rfl, realHankelPhase_besselEnvCrit hν] at he
+  linarith
+
 /-- The phase has the standard large-argument normalization with an `O(1/x)` error.
 Olver, Chapter 12, §1, p. 437. -/
 theorem isBigO_phase_sub_linear {ν : ℝ} (hν : 0 ≤ ν) :
     (fun x : ℝ => phase ν x - (x - Real.pi * ν / 2 - Real.pi / 4)) =O[atTop]
       (fun x : ℝ => x⁻¹) := by
-  sorry
+  refine (isBigO_realHankelPhase_sub_leading ν).congr' ?_ EventuallyEq.rfl
+  filter_upwards [eventually_gt_atTop (besselEnvCrit ν)] with x hx
+  rw [phase_eq_realHankelPhase hν hx, realHankelLeadingPhase]
+  ring_nf
 
 
 end DLMF.AsymptoticApproximations.Real.BesselEnvelope

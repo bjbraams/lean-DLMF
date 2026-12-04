@@ -635,6 +635,35 @@ theorem ultrasphericalPolynomial_cesaro_nonneg {lam : ℝ} (hlam : 0 < lam) (n :
           ultrasphericalPolynomial lam k x).re := by
   sorry
 
+/-- A real number with arbitrarily small nonzero integer linear forms `A + B ξ`, of size at
+most `3 (9/10)^n`, is irrational. Andrews–Askey–Roy, *Special Functions*, Lemma 7.7.1. -/
+theorem irrational_of_forall_exists_integer_linear_form {ξ : ℝ}
+    (h : ∀ n : ℕ, ∃ A B : ℤ, 0 < |(A : ℝ) + B * ξ| ∧
+      |(A : ℝ) + B * ξ| ≤ 3 * (9 / 10 : ℝ) ^ n) : Irrational ξ := by
+  rintro ⟨q, rfl⟩
+  have hd : (0 : ℝ) < q.den := by exact_mod_cast q.pos
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos (inv_pos.mpr hd) (by norm_num : (0 : ℝ) < 3))
+    (by norm_num : (9 / 10 : ℝ) < 1)
+  obtain ⟨A, B, hpos, hle⟩ := h n
+  have hint : ((A * q.den + B * q.num : ℤ) : ℝ) = ((A : ℝ) + B * q) * q.den := by
+    push_cast
+    rw [add_mul, mul_assoc, Rat.cast_def, div_mul_cancel₀ _ hd.ne']
+  have hne : A * q.den + B * q.num ≠ 0 := by
+    intro h0
+    have := congrArg (fun z : ℤ => (z : ℝ)) h0
+    simp only [hint, Int.cast_zero, mul_eq_zero, hd.ne', or_false] at this
+    simp [this] at hpos
+  have h1 : (1 : ℝ) ≤ |(A : ℝ) + B * q| * q.den := by
+    rw [← abs_of_pos hd, ← abs_mul, ← hint]
+    exact_mod_cast Int.one_le_abs hne
+  have : |(A : ℝ) + B * q| < (q.den : ℝ)⁻¹ := by
+    calc _ ≤ 3 * (9 / 10 : ℝ) ^ n := hle
+      _ < 3 * ((q.den : ℝ)⁻¹ / 3) := by gcongr
+      _ = _ := mul_div_cancel₀ _ three_ne_zero
+  have h2 := mul_lt_mul_of_pos_right this hd
+  rw [inv_mul_cancel₀ hd.ne'] at h2
+  linarith
+
 /-- Apéry's theorem: `ζ(3)` is irrational (AAR §7.7). -/
 theorem irrational_riemannZeta_three : Irrational (riemannZeta 3).re := by
   sorry

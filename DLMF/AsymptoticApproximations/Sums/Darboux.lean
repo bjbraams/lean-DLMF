@@ -19,6 +19,7 @@ import DLMF.AsymptoticApproximations.Sums.DarbouxDerivatives
 import DLMFMathlib.Analysis.Complex.CircleLaurent
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import Mathlib.Analysis.Complex.HasPrimitives
 
 /-!
 # Entire functions and Darboux's method
@@ -143,6 +144,180 @@ theorem cot_div_two_I {t : ℂ} (ht : ∀ k : ℤ, t ≠ k) :
     rw [Complex.I_sq]
     ring
 
+/-- A path integral `∫_a^b F(p(s)) p'(s) ds` along a real parametrization `p`. -/
+private def pathInt (F : ℂ → ℂ) (p p' : ℝ → ℂ) (a b : ℝ) : ℂ := ∫ s in a..b, F (p s) * p' s
+
+private lemma arcPathIntegral_eq_pathInt (F : ℂ → ℂ) (c a b : ℝ) :
+    arcPathIntegral F c a b = pathInt F (fun θ => c * Complex.exp (I * θ))
+      (fun θ => I * c * Complex.exp (I * θ)) a b := rfl
+
+private lemma imagSegmentPathIntegral_eq_pathInt (F : ℂ → ℂ) (a b : ℝ) :
+    imagSegmentPathIntegral F a b = pathInt F (fun y => I * y) (fun _ => I) a b := rfl
+
+/-- Points of norm `n - 1/2` are not integers. -/
+private lemma notInt_of_norm {t : ℂ} {n : ℕ} (ht : ‖t‖ = n - 1 / 2) :
+    ∀ k : ℤ, t ≠ k := by
+  rintro k rfl
+  rw [Complex.norm_intCast] at ht
+  have h2 : ((2 * |k| : ℤ) : ℝ) = ((2 * n - 1 : ℤ) : ℝ) := by push_cast; linarith
+  have h3 : 2 * |k| = 2 * (n : ℤ) - 1 := by exact_mod_cast h2
+  omega
+
+/-- Points off the real axis are not integers. -/
+private lemma notInt_of_im {t : ℂ} (ht : t.im ≠ 0) : ∀ k : ℤ, t ≠ k := by
+  rintro k rfl
+  simp at ht
+
+private lemma exp_two_pi_I_ne_one {t : ℂ} (ht : ∀ k : ℤ, t ≠ k) :
+    Complex.exp (2 * π * I * t) ≠ 1 := by
+  intro h
+  obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.1 h
+  apply ht k
+  have hπ : (2 * π * I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, Complex.I_ne_zero]
+  exact mul_left_cancel₀ hπ (by rw [hk]; ring)
+
+private lemma exp_neg_two_pi_I_ne_one {t : ℂ} (ht : ∀ k : ℤ, t ≠ k) :
+    Complex.exp (-(2 * π * I * t)) ≠ 1 := by
+  rw [Complex.exp_neg, Ne, inv_eq_one]
+  exact exp_two_pi_I_ne_one ht
+
+private lemma continuousOn_cot_pi :
+    ContinuousOn (fun t : ℂ => Complex.cot (π * t)) {t | ∀ k : ℤ, t ≠ k} := by
+  simp only [Complex.cot_eq_cos_div_sin]
+  refine ContinuousOn.div (by fun_prop) (by fun_prop) fun t ht => ?_
+  rw [Ne, Complex.sin_eq_zero_iff]
+  rintro ⟨k, hk⟩
+  apply ht k
+  have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  exact mul_left_cancel₀ hπ (by rw [hk]; ring)
+
+/-- Integrability of the 2.10.20 integrand along a path avoiding the integers. -/
+private lemma intervalIntegrable_cot_path {G : ℂ → ℂ} (hG : Continuous G) {p p' : ℝ → ℂ}
+    (hp : Continuous p) (hp' : Continuous p') {a b : ℝ}
+    (hS : ∀ s ∈ uIcc a b, ∀ k : ℤ, p s ≠ k) :
+    IntervalIntegrable (fun s => G (p s) * Complex.cot (π * p s) * p' s) volume a b :=
+  (((hG.comp hp).continuousOn.mul (continuousOn_cot_pi.comp hp.continuousOn
+    fun s hs => hS s hs)).mul hp'.continuousOn).intervalIntegrable
+
+private lemma pathInt_add_adjacent {G : ℂ → ℂ} (hG : Continuous G) {p p' : ℝ → ℂ}
+    (hp : Continuous p) (hp' : Continuous p') {a b c : ℝ}
+    (hS : ∀ s ∈ uIcc a c, ∀ k : ℤ, p s ≠ k) (hb : b ∈ uIcc a c) :
+    pathInt (fun t => G t * Complex.cot (π * t)) p p' a c =
+      pathInt (fun t => G t * Complex.cot (π * t)) p p' a b +
+        pathInt (fun t => G t * Complex.cot (π * t)) p p' b c :=
+  (intervalIntegral.integral_add_adjacent_intervals
+    (intervalIntegrable_cot_path hG hp hp' fun s hs => hS s (uIcc_subset_uIcc_left hb hs))
+    (intervalIntegrable_cot_path hG hp hp' fun s hs =>
+      hS s (uIcc_subset_uIcc_right hb hs))).symm
+
+/-- On a path in the upper half of `𝒞`, DLMF 2.10.21 (first form) splits the integrand. -/
+private lemma pathInt_cot_upper {G : ℂ → ℂ} (hG : Continuous G) {p p' : ℝ → ℂ}
+    (hp : Continuous p) (hp' : Continuous p') {a b : ℝ}
+    (hS : ∀ s ∈ uIcc a b, ∀ k : ℤ, p s ≠ k) :
+    (2 * I)⁻¹ * pathInt (fun t => G t * Complex.cot (π * t)) p p' a b =
+      -(1 / 2) * pathInt G p p' a b -
+        pathInt (fun t => G t / (Complex.exp (-(2 * π * I * t)) - 1)) p p' a b := by
+  have hH : ContinuousOn (fun s => G (p s) / (Complex.exp (-(2 * π * I * p s)) - 1) * p' s)
+      (uIcc a b) :=
+    ((hG.comp hp).continuousOn.div (by fun_prop) fun s hs =>
+      sub_ne_zero.mpr (exp_neg_two_pi_I_ne_one (hS s hs))).mul hp'.continuousOn
+  have hGi : IntervalIntegrable (fun s => G (p s) * p' s) volume a b :=
+    ((hG.comp hp).mul hp').intervalIntegrable a b
+  simp only [pathInt]
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_sub (hGi.const_mul _) hH.intervalIntegrable]
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  have h := (cot_div_two_I (hS s hs)).1
+  linear_combination (G (p s) * p' s) * h
+
+/-- On a path in the lower half of `𝒞`, DLMF 2.10.21 (second form) splits the integrand. -/
+private lemma pathInt_cot_lower {G : ℂ → ℂ} (hG : Continuous G) {p p' : ℝ → ℂ}
+    (hp : Continuous p) (hp' : Continuous p') {a b : ℝ}
+    (hS : ∀ s ∈ uIcc a b, ∀ k : ℤ, p s ≠ k) :
+    (2 * I)⁻¹ * pathInt (fun t => G t * Complex.cot (π * t)) p p' a b =
+      1 / 2 * pathInt G p p' a b +
+        pathInt (fun t => G t / (Complex.exp (2 * π * I * t) - 1)) p p' a b := by
+  have hH : ContinuousOn (fun s => G (p s) / (Complex.exp (2 * π * I * p s) - 1) * p' s)
+      (uIcc a b) :=
+    ((hG.comp hp).continuousOn.div (by fun_prop) fun s hs =>
+      sub_ne_zero.mpr (exp_two_pi_I_ne_one (hS s hs))).mul hp'.continuousOn
+  have hGi : IntervalIntegrable (fun s => G (p s) * p' s) volume a b :=
+    ((hG.comp hp).mul hp').intervalIntegrable a b
+  simp only [pathInt]
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_add (hGi.const_mul _) hH.intervalIntegrable]
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  have h := (cot_div_two_I (hS s hs)).2
+  linear_combination (G (p s) * p' s) * h
+
+/-- The fundamental theorem of calculus along a path, for an entire integrand. -/
+private lemma pathInt_eq_sub {G Φ : ℂ → ℂ} (hG : Continuous G) (hΦ : ∀ z, HasDerivAt Φ (G z) z)
+    {p p' : ℝ → ℂ} (hp : ∀ s, HasDerivAt p (p' s) s) (hp' : Continuous p') (a b : ℝ) :
+    pathInt G p p' a b = Φ (p b) - Φ (p a) := by
+  have hpc : Continuous p := continuous_iff_continuousAt.mpr fun s => (hp s).continuousAt
+  exact intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => (hΦ (p s)).comp s (hp s))
+    (((hG.comp hpc).mul hp').intervalIntegrable a b)
+
+private lemma exp_I_mul_ofReal (θ : ℝ) :
+    Complex.exp (I * θ) = (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * I := by
+  rw [mul_comm, Complex.exp_mul_I, ← ofReal_cos, ← ofReal_sin]
+
+private lemma hasDerivAt_arc (c θ : ℝ) : HasDerivAt (fun θ : ℝ => (c : ℂ) * Complex.exp (I * θ))
+    (I * c * Complex.exp (I * θ)) θ := by
+  have := (((hasDerivAt_id (θ : ℂ)).const_mul I).cexp.const_mul (c : ℂ)).comp_ofReal
+  simp only [id, mul_one] at this
+  convert this using 1
+  ring
+
+private lemma hasDerivAt_imag (y : ℝ) : HasDerivAt (fun y : ℝ => I * (y : ℂ)) I y := by
+  simpa using ((hasDerivAt_id (y : ℂ)).const_mul I).comp_ofReal
+
+private lemma hasDerivAt_real (y : ℝ) : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 y := by
+  simpa using (hasDerivAt_id (y : ℂ)).comp_ofReal
+
+private lemma norm_arc (c θ : ℝ) (hc : 0 ≤ c) : ‖(c : ℂ) * Complex.exp (I * θ)‖ = c := by
+  rw [norm_mul, mul_comm I, Complex.norm_exp_ofReal_mul_I, Complex.norm_real, mul_one,
+    Real.norm_of_nonneg hc]
+
+private lemma notInt_imag {s : ℝ} (hs : s ≠ 0) : ∀ k : ℤ, I * (s : ℂ) ≠ k :=
+  notInt_of_im (by simpa using hs)
+
+private lemma arc_zero (c : ℝ) : (c : ℂ) * Complex.exp (I * ((0 : ℝ) : ℂ)) = c := by
+  simp
+
+private lemma arc_pi_div_two (c : ℝ) :
+    (c : ℂ) * Complex.exp (I * ((π / 2 : ℝ) : ℂ)) = c * I := by
+  rw [exp_I_mul_ofReal, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  simp
+
+private lemma arc_neg_pi_div_two (c : ℝ) :
+    (c : ℂ) * Complex.exp (I * ((-(π / 2) : ℝ) : ℂ)) = -(c * I) := by
+  rw [exp_I_mul_ofReal, Real.cos_neg, Real.sin_neg]
+  simp
+
+private lemma arc_pi (c : ℝ) : (c : ℂ) * Complex.exp (I * ((π : ℝ) : ℂ)) = -c := by
+  simp [exp_I_mul_ofReal]
+
+private lemma arc_three_pi_div_two (c : ℝ) :
+    (c : ℂ) * Complex.exp (I * ((3 * π / 2 : ℝ) : ℂ)) = -(c * I) := by
+  rw [exp_I_mul_ofReal, show 3 * π / 2 = π / 2 + π by ring, Real.cos_add_pi, Real.sin_add_pi]
+  simp
+
+/-- The 2.10.20 integrand `x^t/Γ(t+1)³` is entire for `x > 0`. -/
+private lemma differentiable_hypergeometric0F2OneOneIntegrand {x : ℝ} (hx : 0 < x) :
+    Differentiable ℂ (hypergeometric0F2OneOneIntegrand x) := by
+  have h1 : Differentiable ℂ fun t : ℂ => (Complex.Gamma (t + 1))⁻¹ := by
+    simpa only [Function.comp_def, one_div, id] using
+      Complex.differentiable_one_div_Gamma.comp (differentiable_id.add_const 1)
+  have h2 : Differentiable ℂ fun t : ℂ => (x : ℂ) ^ t := fun t =>
+    differentiableAt_id.const_cpow (Or.inl (ofReal_ne_zero.mpr hx.ne'))
+  have he : hypergeometric0F2OneOneIntegrand x =
+      fun t => (x : ℂ) ^ t * (Complex.Gamma (t + 1))⁻¹ ^ 3 := by
+    funext t
+    simp only [hypergeometric0F2OneOneIntegrand, div_eq_mul_inv, inv_pow]
+  rw [he]
+  exact h2.mul (h1.pow 3)
+
 /-- DLMF 2.10.22: for `x > 0` and `n ≥ 1`,
 `∑_{j=0}^{n-1} x^j/(j!)³ = ∫_{-1/2}^{n-1/2} x^t/Γ(t+1)³ dt - ∫_{𝒞₁} x^t/Γ(t+1)³ dt/(e^{-2πit}-1)
   + ∫_{𝒞₂} x^t/Γ(t+1)³ dt/(e^{2πit}-1)`, with `𝒞₁`, `𝒞₂` the upper and lower halves of `𝒞`. -/
@@ -156,7 +331,61 @@ theorem sum_0F2_eq_real_integral_add {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : 1 �
         contourIntegralC₂ (fun t => hypergeometric0F2OneOneIntegrand x t /
             (Complex.exp (2 * π * I * t) - 1))
           n := by
-  sorry
+  have hGc : Continuous (hypergeometric0F2OneOneIntegrand x) :=
+    (differentiable_hypergeometric0F2OneOneIntegrand hx).continuous
+  obtain ⟨Φ, hΦ⟩ :=
+    Differentiable.isExactOn_univ (differentiable_hypergeometric0F2OneOneIntegrand hx)
+  have hΦ' (z : ℂ) : HasDerivAt Φ (hypergeometric0F2OneOneIntegrand x z) z := hΦ z (mem_univ z)
+  have hAc (c : ℝ) : Continuous fun θ : ℝ => (c : ℂ) * Complex.exp (I * θ) := by fun_prop
+  have hAc' (c : ℝ) : Continuous fun θ : ℝ => I * c * Complex.exp (I * θ) := by fun_prop
+  have hVc : Continuous fun y : ℝ => I * (y : ℂ) := by fun_prop
+  have hI : Continuous fun _ : ℝ => I := continuous_const
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hpi := Real.pi_pos
+  set c : ℝ := n - 1 / 2 with hc
+  have hSbig (θ : ℝ) : ∀ k : ℤ, (c : ℂ) * Complex.exp (I * θ) ≠ k :=
+    notInt_of_norm (norm_arc c θ (by linarith))
+  have hSsmall (θ : ℝ) : ∀ k : ℤ, ((1 / 2 : ℝ) : ℂ) * Complex.exp (I * θ) ≠ k :=
+    notInt_of_norm (n := 1) (by rw [norm_arc _ _ (by norm_num)]; norm_num)
+  have hSup : ∀ s ∈ uIcc c (1 / 2), ∀ k : ℤ, I * (s : ℂ) ≠ k := fun s hs =>
+    notInt_imag (by rw [uIcc_of_ge (by linarith)] at hs; linarith [hs.1])
+  have hSlo : ∀ s ∈ uIcc (-(1 / 2) : ℝ) (-c), ∀ k : ℤ, I * (s : ℂ) ≠ k := fun s hs =>
+    notInt_imag (by rw [uIcc_of_ge (by linarith)] at hs; linarith [hs.2])
+  rw [sum_0F2_eq_contourIntegral hx hn, contourIntegralC, contourIntegralC₁, contourIntegralC₂]
+  simp only [arcPathIntegral_eq_pathInt, imagSegmentPathIntegral_eq_pathInt]
+  rw [pathInt_add_adjacent hGc (hAc c) (hAc' c) (fun s _ => hSbig s) (b := 0)
+      (by rw [uIcc_of_le (by linarith)]; constructor <;> linarith),
+    pathInt_add_adjacent hGc (hAc _) (hAc' (1 / 2)) (fun s _ => hSsmall s) (b := π)
+      (by rw [uIcc_of_le (by linarith)]; constructor <;> linarith)]
+  have e1 := pathInt_cot_lower hGc (hAc c) (hAc' c) (a := -(π / 2)) (b := 0) fun s _ => hSbig s
+  have e2 := pathInt_cot_upper hGc (hAc c) (hAc' c) (a := 0) (b := π / 2) fun s _ => hSbig s
+  have e3 := pathInt_cot_upper hGc hVc hI hSup
+  have e4 := pathInt_cot_upper hGc (hAc (1 / 2)) (hAc' (1 / 2)) (a := π / 2) (b := π)
+    fun s _ => hSsmall s
+  have e5 := pathInt_cot_lower hGc (hAc (1 / 2)) (hAc' (1 / 2)) (a := π) (b := 3 * π / 2)
+    fun s _ => hSsmall s
+  have e6 := pathInt_cot_lower hGc hVc hI hSlo
+  have q1 := pathInt_eq_sub hGc hΦ' (hasDerivAt_arc c) (hAc' c) (-(π / 2)) 0
+  have q2 := pathInt_eq_sub hGc hΦ' (hasDerivAt_arc c) (hAc' c) 0 (π / 2)
+  have q3 := pathInt_eq_sub hGc hΦ' hasDerivAt_imag hI c (1 / 2)
+  have q4 := pathInt_eq_sub hGc hΦ' (hasDerivAt_arc (1 / 2)) (hAc' (1 / 2)) (π / 2) π
+  have q5 := pathInt_eq_sub hGc hΦ' (hasDerivAt_arc (1 / 2)) (hAc' (1 / 2)) π (3 * π / 2)
+  have q6 := pathInt_eq_sub hGc hΦ' hasDerivAt_imag hI (-(1 / 2)) (-c)
+  have r := pathInt_eq_sub hGc hΦ' hasDerivAt_real (continuous_const (y := (1 : ℂ)))
+    (-(1 / 2)) c
+  rw [arc_zero, arc_neg_pi_div_two] at q1
+  rw [arc_zero, arc_pi_div_two] at q2
+  rw [arc_pi, arc_pi_div_two] at q4
+  rw [arc_pi, arc_three_pi_div_two] at q5
+  simp only [ofReal_neg, mul_neg] at q6 r
+  rw [mul_comm I, mul_comm I] at q3 q6
+  have hr : (∫ t in (-(1 / 2) : ℝ)..c, hypergeometric0F2OneOneIntegrand x t) =
+      pathInt (hypergeometric0F2OneOneIntegrand x) (fun y : ℝ => (y : ℂ)) (fun _ => 1)
+        (-(1 / 2)) c := by
+    simp only [pathInt, mul_one]
+  rw [hr]
+  linear_combination e1 + e2 + e3 + e4 + e5 + e6 + (-(1 / 2)) * (q2 + q3 + q4) +
+    (1 / 2) * (q1 + q5 + q6) - r
 
 /-- DLMF 2.10.23 (first equality): for `x > 0`,
 `₀F₂(-; 1, 1; x) = ∫_{-1/2}^∞ x^t/Γ(t+1)³ dt + 2ℜ ∫_{-1/2}^{i∞} x^t/Γ(t+1)³ dt/(e^{-2πit}-1)`,
@@ -172,6 +401,98 @@ theorem hypergeometric0F2OneOne_eq_integrals {x : ℝ} (hx : 0 < x) :
           ∫ y in Ioi (1 / 2 : ℝ), F (I * y) * I).re : ℂ) := by
   sorry
 
+/-- For `x ≥ 1` and `ℜt ≤ 0`, `|x^t| ≤ 1`. -/
+private lemma norm_ofReal_cpow_le_one {x : ℝ} (hx : 1 ≤ x) {t : ℂ} (ht : t.re ≤ 0) :
+    ‖(x : ℂ) ^ t‖ ≤ 1 := by
+  rw [norm_cpow_eq_rpow_re_of_pos (by linarith)]
+  exact Real.rpow_le_one_of_one_le_of_nonpos hx ht
+
+/-- `e^{-2πit} ≠ 1` on the circle `|t| = 1/2`. -/
+private lemma exp_sub_one_ne_zero_of_norm {t : ℂ} (ht : ‖t‖ = 1 / 2) :
+    Complex.exp (-(2 * π * I * t)) - 1 ≠ 0 :=
+  sub_ne_zero.mpr (exp_neg_two_pi_I_ne_one (notInt_of_norm (n := 1) (by rw [ht]; norm_num)))
+
+/-- The 2.10.23 integrand is continuous in the real variable `t`. -/
+private lemma continuous_hypergeometric0F2OneOneIntegrand_real {x : ℝ} (hx : 0 < x) :
+    Continuous fun t : ℝ => hypergeometric0F2OneOneIntegrand x t := by
+  have hg : Continuous fun t : ℝ => (Complex.Gamma ((t : ℂ) + 1))⁻¹ := by
+    simpa only [Function.comp_def, one_div] using
+      Complex.differentiable_one_div_Gamma.continuous.comp (by fun_prop :
+        Continuous fun t : ℝ => (t : ℂ) + 1)
+  have hc : Continuous fun t : ℝ => (x : ℂ) ^ (t : ℂ) :=
+    continuous_ofReal.const_cpow (Or.inl (ofReal_ne_zero.mpr hx.ne'))
+  simp only [hypergeometric0F2OneOneIntegrand, div_eq_mul_inv, ← inv_pow]
+  exact hc.mul (hg.pow 3)
+
+/-- For `x ≥ 1` the real integrand is bounded on `[-1/2, 0]` uniformly in `x`. -/
+private lemma exists_bound_segment :
+    ∃ D : ℝ, ∀ x : ℝ, 1 ≤ x → ∀ t ∈ Icc (-(1 / 2) : ℝ) 0,
+      ‖hypergeometric0F2OneOneIntegrand x t‖ ≤ D := by
+  have hg : Continuous fun t : ℝ => (Complex.Gamma ((t : ℂ) + 1))⁻¹ ^ 3 := by
+    have h0 : Continuous fun t : ℝ => (Complex.Gamma ((t : ℂ) + 1))⁻¹ := by
+      simpa only [Function.comp_def, one_div] using
+        Complex.differentiable_one_div_Gamma.continuous.comp (by fun_prop :
+          Continuous fun t : ℝ => (t : ℂ) + 1)
+    exact h0.pow 3
+  obtain ⟨D, hD⟩ := isCompact_Icc.exists_bound_of_continuousOn hg.continuousOn
+  refine ⟨D, fun x hx t ht => ?_⟩
+  rw [hypergeometric0F2OneOneIntegrand, div_eq_mul_inv, ← inv_pow, norm_mul]
+  calc _ ≤ 1 * D := mul_le_mul (norm_ofReal_cpow_le_one hx (by simpa using ht.2)) (hD t ht)
+        (norm_nonneg _) zero_le_one
+    _ = D := one_mul D
+
+/-- The real part of 2.10.23 differs from `∫_0^∞` by a bounded amount for `x ≥ 1`. -/
+private lemma norm_integral_Ioi_sub_le {D : ℝ}
+    (hD : ∀ x : ℝ, 1 ≤ x → ∀ t ∈ Icc (-(1 / 2) : ℝ) 0,
+      ‖hypergeometric0F2OneOneIntegrand x t‖ ≤ D) {x : ℝ} (hx : 1 ≤ x) :
+    ‖(∫ t in Ioi (-(1 / 2) : ℝ), hypergeometric0F2OneOneIntegrand x t) -
+        ∫ t in Ioi (0 : ℝ), hypergeometric0F2OneOneIntegrand x t‖ ≤ D * (1 / 2) := by
+  have hcont := continuous_hypergeometric0F2OneOneIntegrand_real (by linarith : 0 < x)
+  have hIoc : IntegrableOn (fun t : ℝ => hypergeometric0F2OneOneIntegrand x t)
+      (Ioc (-(1 / 2)) 0) :=
+    (hcont.continuousOn.integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  have hunion : Ioi (-(1 / 2) : ℝ) = Ioc (-(1 / 2)) 0 ∪ Ioi 0 :=
+    (Ioc_union_Ioi_eq_Ioi (by norm_num)).symm
+  have hdis : Disjoint (Ioc (-(1 / 2) : ℝ) 0) (Ioi 0) :=
+    Set.disjoint_left.mpr fun t ht ht' => absurd ht.2 (not_le.mpr ht')
+  have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 1 le_rfl 0 ⟨by norm_num, le_rfl⟩)
+  by_cases hint : IntegrableOn (fun t : ℝ => hypergeometric0F2OneOneIntegrand x t) (Ioi 0)
+  · rw [hunion, setIntegral_union hdis measurableSet_Ioi hIoc hint, add_sub_cancel_right]
+    have hb := norm_setIntegral_le_of_norm_le_const
+      (measure_Ioc_lt_top (μ := volume) (a := (-(1 / 2) : ℝ)) (b := 0))
+      fun t ht => hD x hx t (Ioc_subset_Icc_self ht)
+    rwa [Real.volume_real_Ioc_of_le (by norm_num),
+      show (0 : ℝ) - -(1 / 2) = 1 / 2 by norm_num] at hb
+  · have hint' : ¬ IntegrableOn (fun t : ℝ => hypergeometric0F2OneOneIntegrand x t)
+        (Ioi (-(1 / 2))) := fun h => hint (h.mono_set (Ioi_subset_Ioi (by norm_num)))
+    rw [integral_undef hint, integral_undef hint', sub_zero, norm_zero]
+    positivity
+
+/-- The `x`-independent factor of the 2.10.23 integrand `F` on the quarter circle is bounded. -/
+private lemma exists_bound_arc :
+    ∃ C : ℝ, ∀ θ ∈ uIcc π (π / 2),
+      ‖((Complex.Gamma ((1 / 2 : ℝ) * Complex.exp (I * θ) + 1))⁻¹ ^ 3 *
+          (Complex.exp (-(2 * π * I * ((1 / 2 : ℝ) * Complex.exp (I * θ)))) - 1)⁻¹) *
+        (I * (1 / 2 : ℝ) * Complex.exp (I * θ))‖ ≤ C := by
+  have hnorm (θ : ℝ) : ‖((1 / 2 : ℝ) : ℂ) * Complex.exp (I * θ)‖ = 1 / 2 := by
+    rw [norm_mul, mul_comm I, Complex.norm_exp_ofReal_mul_I, Complex.norm_real]; norm_num
+  have hc : ContinuousOn (fun θ : ℝ =>
+      ((Complex.Gamma ((1 / 2 : ℝ) * Complex.exp (I * θ) + 1))⁻¹ ^ 3 *
+          (Complex.exp (-(2 * π * I * ((1 / 2 : ℝ) * Complex.exp (I * θ)))) - 1)⁻¹) *
+        (I * (1 / 2 : ℝ) * Complex.exp (I * θ))) (uIcc π (π / 2)) := by
+    refine ContinuousOn.mul (ContinuousOn.mul ?_ ?_) (by fun_prop)
+    · have hg : Continuous fun θ : ℝ => ((1 / 2 : ℝ) : ℂ) * Complex.exp (I * θ) + 1 := by
+        fun_prop
+      have h0 : Continuous fun θ : ℝ =>
+          (Complex.Gamma (((1 / 2 : ℝ) : ℂ) * Complex.exp (I * θ) + 1))⁻¹ := by
+        simpa only [Function.comp_def, one_div] using
+          Complex.differentiable_one_div_Gamma.continuous.comp hg
+      exact (h0.pow 3).continuousOn
+    · refine (Continuous.continuousOn (by fun_prop)).inv₀ fun θ _ => ?_
+      exact exp_sub_one_ne_zero_of_norm (hnorm θ)
+  obtain ⟨C, hC⟩ := isCompact_uIcc.exists_bound_of_continuousOn hc
+  exact ⟨C, hC⟩
+
 /-- DLMF 2.10.23 (second equality): `₀F₂(-; 1, 1; x) = ∫_0^∞ x^t/Γ(t+1)³ dt + O(1)` as
 `x → +∞`. -/
 @[dlmf 2.10.E23]
@@ -179,7 +500,44 @@ theorem hypergeometric0F2OneOne_sub_integral_isBigO :
     (fun x : ℝ => hypergeometric0F2OneOne x - ∫ t in Ioi (0 : ℝ),
         hypergeometric0F2OneOneIntegrand x t)
       =O[atTop] fun _ => (1 : ℝ) := by
-  sorry
+  obtain ⟨C, hC⟩ := exists_bound_arc
+  obtain ⟨D, hD⟩ := exists_bound_segment
+  set K := ∫ y in Ioi (1 / 2 : ℝ), ‖((Complex.Gamma (I * y + 1))⁻¹ ^ 3 *
+    (Complex.exp (-(2 * π * I * (I * y))) - 1)⁻¹) * I‖
+  refine IsBigO.of_bound (D * (1 / 2) + 2 * (C * |π / 2 - π| + K)) ?_
+  filter_upwards [eventually_ge_atTop 1] with x hx
+  have hsplit (t J : ℂ) : hypergeometric0F2OneOneIntegrand x t /
+      (Complex.exp (-(2 * π * I * t)) - 1) * J = (x : ℂ) ^ t *
+        ((Complex.Gamma (t + 1))⁻¹ ^ 3 * (Complex.exp (-(2 * π * I * t)) - 1)⁻¹ * J) := by
+    simp only [hypergeometric0F2OneOneIntegrand, div_eq_mul_inv, inv_pow]
+    ring
+  have harc : ‖arcPathIntegral (fun t => hypergeometric0F2OneOneIntegrand x t /
+      (Complex.exp (-(2 * π * I * t)) - 1)) (1 / 2) π (π / 2)‖ ≤ C * |π / 2 - π| := by
+    refine intervalIntegral.norm_integral_le_of_norm_le_const fun θ hθ => ?_
+    have hθ' := uIoc_subset_uIcc hθ
+    rw [hsplit, norm_mul]
+    refine (mul_le_of_le_one_left (norm_nonneg _) (norm_ofReal_cpow_le_one hx ?_)).trans
+      (hC θ hθ')
+    rw [uIcc_of_ge (by linarith [Real.pi_pos])] at hθ'
+    rw [re_ofReal_mul, mul_comm I, exp_ofReal_mul_I_re]
+    have := Real.cos_nonpos_of_pi_div_two_le_of_le hθ'.1 (by linarith [hθ'.2, Real.pi_pos])
+    nlinarith
+  have himag : ‖∫ y in Ioi (1 / 2 : ℝ), hypergeometric0F2OneOneIntegrand x (I * y) /
+      (Complex.exp (-(2 * π * I * (I * y))) - 1) * I‖ ≤ K := by
+    refine (norm_integral_le_integral_norm _).trans (le_of_eq (integral_congr_ae
+      (Eventually.of_forall fun y => ?_)))
+    beta_reduce
+    rw [hsplit, norm_mul, norm_cpow_eq_rpow_re_of_pos (by linarith : (0 : ℝ) < x)]
+    simp
+  have hreal := norm_integral_Ioi_sub_le hD hx
+  have hx0 : (0 : ℝ) < x := by linarith
+  have heq := hypergeometric0F2OneOne_eq_integrals hx0
+  dsimp only at heq
+  rw [heq, norm_one, mul_one, add_sub_right_comm]
+  refine (norm_add_le _ _).trans (add_le_add hreal ?_)
+  rw [norm_mul, Complex.norm_ofNat, Complex.norm_real, Real.norm_eq_abs]
+  gcongr
+  exact (Complex.abs_re_le_norm _).trans ((norm_add_le _ _).trans (add_le_add harc himag))
 
 /-- DLMF 2.10.24: `₀F₂(-; 1, 1; x) ∼ exp(3x^{1/3})/(2π 3^{1/2} x^{1/3})` as `x → +∞`. -/
 @[dlmf 2.10.E24]
