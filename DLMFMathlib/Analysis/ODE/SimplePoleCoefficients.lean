@@ -8,6 +8,8 @@ module
 public import DLMFMathlib.Analysis.Calculus.WeightedRayPrimitive
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
+import TauCeti.Analysis.Complex.Conformal.SimplyConnected
+import TauCeti.Analysis.Contour.Primitive
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.RealDeriv
@@ -248,7 +250,64 @@ theorem exists_simplePoleCoefficientSequence_complex {D : Set ℂ}
     ∃ A B : ℕ → ℂ → ℂ, IsSimplePoleCoefficientSequence ψ ν A B D ∧
       (∀ n, AnalyticOnNhd ℂ (A n) D ∧ AnalyticOnNhd ℂ (B n) D) ∧
       ∀ n, A n 0 = c n := by
-  sorry
+  have key : ∀ H : ℂ → ℂ, AnalyticOnNhd ℂ H D → ∃ b : ℂ → ℂ, AnalyticOnNhd ℂ b D ∧
+      ∀ z ∈ D, 2 * z * deriv b z + b z = H z := by
+    intro H hH
+    obtain ⟨A, B, hseq, han, -⟩ :=
+      exists_turningPointCoefficientSequence_complex_on_simplyConnected hD hsc hzero hH
+        fun _ => 0
+    refine ⟨B 0, (han 0).2, fun z hz => ?_⟩
+    have hA : A 0 =ᶠ[𝓝 z] fun _ => 1 :=
+      Filter.eventually_of_mem (hD.mem_nhds hz) hseq.2.2.1
+    have h := hseq.2.2.2.1 0 z hz
+    rw [hA.deriv.deriv_eq, hseq.2.2.1 z hz] at h
+    simpa using h
+  have hHull := hsc.filledHull_subset hD
+  have hBex : ∀ a : {a : ℂ → ℂ // AnalyticOnNhd ℂ a D}, ∃ b : ℂ → ℂ, AnalyticOnNhd ℂ b D ∧
+      ∀ z ∈ D, z * deriv (deriv a.1) z + (ν + 1) * deriv a.1 z - ψ z * a.1 z +
+        z * deriv b z + b z / 2 = 0 := by
+    rintro ⟨a, ha⟩
+    obtain ⟨C, hC, hCeq⟩ := key (fun z => 2 * (ψ z * a z - (ν + 1 / 2) * deriv a z))
+      fun z hz => analyticAt_const.mul (((hψ z hz).mul (ha z hz)).sub
+        (analyticAt_const.mul (ha.deriv z hz)))
+    refine ⟨fun z => C z - deriv a z, fun z hz => (hC z hz).sub (ha.deriv z hz),
+      fun z hz => ?_⟩
+    have hd : deriv (fun z => C z - deriv a z) z = deriv C z - deriv (deriv a) z :=
+      ((hC z hz).differentiableAt.hasDerivAt.sub
+        (ha.deriv z hz).differentiableAt.hasDerivAt).deriv
+    rw [hd]
+    linear_combination hCeq z hz / 2
+  choose Bf hBfa hBf using hBex
+  have hTex : ∀ (s : ℕ) (a : {a : ℂ → ℂ // AnalyticOnNhd ℂ a D}),
+      ∃ q : {q : ℂ → ℂ // AnalyticOnNhd ℂ q D}, q.1 0 = c (s + 1) ∧
+        ∀ z ∈ D, deriv q.1 z + z * deriv (deriv (Bf a)) z + (1 - ν) * deriv (Bf a) z -
+          ψ z * Bf a z = 0 := by
+    intro s a
+    have hb := hBfa a
+    have hK : AnalyticOnNhd ℂ (fun z => ψ z * Bf a z - z * deriv (deriv (Bf a)) z -
+        (1 - ν) * deriv (Bf a) z) D := fun z hz =>
+      (((hψ z hz).mul (hb z hz)).sub (analyticAt_id.mul (hb.deriv.deriv z hz))).sub
+        (analyticAt_const.mul (hb.deriv z hz))
+    obtain ⟨P, hP0, hP⟩ := (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
+      hK.differentiableOn).with_val_at 0 (c (s + 1))
+    have hPd : DifferentiableOn ℂ P D := fun z hz =>
+      (hP z hz).differentiableAt.differentiableWithinAt
+    refine ⟨⟨P, hPd.analyticOnNhd hD⟩, hP0, fun z hz => ?_⟩
+    rw [(hP z hz).deriv]
+    ring
+  choose Tf hTf0 hTf using hTex
+  let A : ℕ → {a : ℂ → ℂ // AnalyticOnNhd ℂ a D} :=
+    Nat.rec ⟨fun _ => 1, fun _ _ => analyticAt_const⟩ (fun s a => Tf s a)
+  refine ⟨fun n => (A n).1, fun n => Bf (A n), ⟨?_, ?_, ?_, fun _ _ => rfl,
+    fun n z hz => hBf (A n) z hz, fun n z hz => hTf n (A n) z hz⟩,
+    fun n => ⟨(A n).2, hBfa (A n)⟩, ?_⟩
+  · exact hψ.contDiffOn hD.uniqueDiffOn
+  · exact fun n => (A n).2.contDiffOn hD.uniqueDiffOn
+  · exact fun n => (hBfa (A n)).contDiffOn hD.uniqueDiffOn
+  · intro n
+    cases n with
+    | zero => exact hc.symm
+    | succ n => exact hTf0 n (A n)
 
 omit [RCLike 𝕜] [NormedAlgebra 𝕜 ℂ] [IsScalarTower ℝ 𝕜 ℂ]
 

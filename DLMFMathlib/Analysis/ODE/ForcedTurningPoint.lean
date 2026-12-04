@@ -9,6 +9,8 @@ public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import Mathlib.Analysis.Calculus.DSlope
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import TauCeti.Analysis.Complex.Conformal.SimplyConnected
+import TauCeti.Analysis.Contour.Primitive
 
 /-!
 # Formal forced Airy expansions with removable coefficient quotients
@@ -78,7 +80,63 @@ theorem exists_forcedTurningPointCoefficientSequence {D : Set ℂ}
     {ψ ω : ℂ → ℂ} (hψ : AnalyticOnNhd ℂ ψ D) (hω : AnalyticOnNhd ℂ ω D) :
     ∃ A B G : ℕ → ℂ → ℂ, IsForcedTurningPointCoefficientSequence ψ ω A B G D ∧
       ∀ z ∈ D, G 0 z = -dslope ω 0 z := by
-  sorry
+  have key : ∀ H : ℂ → ℂ, AnalyticOnNhd ℂ H D → ∃ b : ℂ → ℂ, AnalyticOnNhd ℂ b D ∧
+      ∀ z ∈ D, 2 * z * deriv b z + b z = H z := by
+    intro H hH
+    obtain ⟨A, B, hseq, han, -⟩ :=
+      exists_turningPointCoefficientSequence_complex_on_simplyConnected hD hsc hzero hH
+        fun _ => 0
+    refine ⟨B 0, (han 0).2, fun z hz => ?_⟩
+    have hA : A 0 =ᶠ[𝓝 z] fun _ => 1 :=
+      Filter.eventually_of_mem (hD.mem_nhds hz) hseq.2.2.1
+    have h := hseq.2.2.2.1 0 z hz
+    rw [hA.deriv.deriv_eq, hseq.2.2.1 z hz] at h
+    simpa using h
+  have hHull := hsc.filledHull_subset hD
+  let S := {p : (ℂ → ℂ) × (ℂ → ℂ) // AnalyticOnNhd ℂ p.1 D ∧ AnalyticOnNhd ℂ p.2 D}
+  have hBex : ∀ p : S, ∃ b : ℂ → ℂ, AnalyticOnNhd ℂ b D ∧
+      ∀ z ∈ D, 2 * z * deriv b z + b z = ψ z * p.1.1 z - deriv (deriv p.1.1) z := fun p =>
+    key _ fun z hz => ((hψ z hz).mul (p.2.1 z hz)).sub (p.2.1.deriv.deriv z hz)
+  choose Bf hBfa hBf using hBex
+  have hTex : ∀ p : S, ∃ q : S,
+      (∀ z ∈ D, 2 * deriv q.1.1 z = ψ z * Bf p z - deriv (deriv (Bf p)) z) ∧
+      ∀ z, z * q.1.2 z = q.1.1 z + 2 * deriv (Bf p) z + deriv (deriv p.1.2) z -
+        ψ z * p.1.2 z := by
+    intro p
+    have hb := hBfa p
+    have hK : AnalyticOnNhd ℂ (fun z => (1 / 2 : ℂ) * (ψ z * Bf p z - deriv (deriv (Bf p)) z))
+        D := fun z hz => analyticAt_const.mul (((hψ z hz).mul (hb z hz)).sub
+          (hb.deriv.deriv z hz))
+    obtain ⟨P, hP0, hP⟩ := (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
+      hK.differentiableOn).with_val_at 0
+        (-2 * deriv (Bf p) 0 - deriv (deriv p.1.2) 0 + ψ 0 * p.1.2 0)
+    have hPd : DifferentiableOn ℂ P D := fun z hz =>
+      (hP z hz).differentiableAt.differentiableWithinAt
+    have hPa : AnalyticOnNhd ℂ P D := hPd.analyticOnNhd hD
+    let K := fun z => P z + 2 * deriv (Bf p) z + deriv (deriv p.1.2) z - ψ z * p.1.2 z
+    have hKa : AnalyticOnNhd ℂ K D := fun z hz =>
+      (((hPa z hz).add (analyticAt_const.mul (hb.deriv z hz))).add
+        (p.2.2.deriv.deriv z hz)).sub ((hψ z hz).mul (p.2.2 z hz))
+    have hK0 : K 0 = 0 := by
+      simp only [K, hP0]
+      ring
+    refine ⟨⟨(P, dslope K 0), hPa, hKa.dslope 0⟩, fun z hz => ?_, fun z => ?_⟩
+    · rw [(hP z hz).deriv]
+      ring
+    · have h := sub_smul_dslope K 0 z
+      rw [hK0, sub_zero, sub_zero, smul_eq_mul] at h
+      exact h
+  choose Tf hTfA hTfG using hTex
+  let p₀ : S := ⟨(fun _ => ω 0, fun z => -dslope ω 0 z), fun _ _ => analyticAt_const,
+    fun z hz => (hω.dslope 0 z hz).neg⟩
+  let P : ℕ → S := Nat.rec p₀ (fun _ p => Tf p)
+  refine ⟨fun n => (P n).1.1, fun n => Bf (P n), fun n => (P n).1.2,
+    ⟨hψ, hω, fun n => ⟨(P n).2.1, hBfa (P n), (P n).2.2⟩, fun _ _ => rfl,
+      fun n z hz => hBf (P n) z hz, fun n z hz => hTfA (P n) z hz, fun z _ => ?_,
+      fun n z _ => hTfG (P n) z⟩, fun _ _ => rfl⟩
+  have h := sub_smul_dslope ω 0 z
+  simp only [sub_zero, smul_eq_mul] at h
+  exact (by linear_combination -h : z * -dslope ω 0 z = ω 0 - ω z)
 
 /-- The actual finite forced Airy sum, using any normalized particular solution
 `Wi''-z*Wi=1`. Olver, Chapter 11, (12.02), p. 430. -/

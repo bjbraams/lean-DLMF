@@ -13,6 +13,13 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Calculus.DSlope
+import TauCeti.Analysis.Complex.BranchLogRoot
+import TauCeti.Analysis.Complex.Conformal.SimplyConnected
+import TauCeti.Analysis.Complex.Conformal.RiemannMapping.Normalization
+import TauCeti.Analysis.Complex.Conformal.ExtremalFamily
+import TauCeti.Analysis.Complex.Conformal.Inverse.Function
+import TauCeti.Analysis.Contour.Primitive
 
 /-!
 # Turning-point compound expansion coefficients
@@ -334,6 +341,104 @@ theorem exists_turningPointCoefficientSequence_complex {D : Set ℂ} (hD : IsOpe
     rw [hAsucc]
     simp only [T, mul_zero, zero_mul, add_zero]
 
+/-- On a star-shaped open domain the removable equation `2 z B' + B = H` has an analytic
+solution, the halved weighted ray primitive of `H`. -/
+theorem exists_analyticOnNhd_two_mul_deriv_add_eq_of_starConvex {D : Set ℂ} (hD : IsOpen D)
+    (hstar : StarConvex ℝ 0 D) {H : ℂ → ℂ} (hH : AnalyticOnNhd ℂ H D) :
+    ∃ B : ℂ → ℂ, AnalyticOnNhd ℂ B D ∧ ∀ z ∈ D, 2 * z * deriv B z + B z = H z := by
+  have hI := analyticOnNhd_weightedRayPrimitive (by norm_num : -1 < (-1 / 2 : ℝ)) hD hstar hH
+  refine ⟨fun z => (1 / 2 : ℂ) * weightedRayPrimitive (-1 / 2) H z,
+    fun z hz => analyticAt_const.mul (hI z hz), fun z hz => ?_⟩
+  have hBd : deriv (fun z => (1 / 2 : ℂ) * weightedRayPrimitive (-1 / 2) H z) z =
+      (1 / 2 : ℂ) * deriv (weightedRayPrimitive (-1 / 2) H) z :=
+    ((hI z hz).differentiableAt.hasDerivAt.const_mul (1 / 2 : ℂ)).deriv
+  have he := weightedRayPrimitive_complex_differential_equation
+    (by norm_num : -1 < (-1 / 2 : ℝ)) hD hstar hH hz
+  rw [show (((-1 / 2 : ℝ) + 1 : ℝ) : ℂ) = (1 / 2 : ℂ) by norm_num] at he
+  rw [hBd]
+  linear_combination he
+
+/-- On a simply connected open domain containing the origin, the removable equation
+`2 z B' + B = H` has an analytic solution. The case of a proper domain is transported to the unit
+disc by the normalized Riemann map `f`: with `f = z g` and `m ^ 2 = g`, the function
+`B = m (b ∘ f)` solves the equation when `2 ζ b' + b = (H m / f') ∘ f⁻¹` on the disc. -/
+theorem exists_analyticOnNhd_two_mul_deriv_add_eq {D : Set ℂ} (hD : IsOpen D)
+    (hsc : IsSimplyConnected D) (hzero : 0 ∈ D) {H : ℂ → ℂ} (hH : AnalyticOnNhd ℂ H D) :
+    ∃ B : ℂ → ℂ, AnalyticOnNhd ℂ B D ∧ ∀ z ∈ D, 2 * z * deriv B z + B z = H z := by
+  by_cases hU : D = univ
+  · subst hU
+    exact exists_analyticOnNhd_two_mul_deriv_add_eq_of_starConvex isOpen_univ
+      (starConvex_univ 0) hH
+  obtain ⟨f, hf⟩ := TauCeti.exists_isNormalizedRiemannMapOn hD hsc hU hzero
+  have hfa : AnalyticOnNhd ℂ f D := hf.differentiableOn.analyticOnNhd hD
+  have hf'ne : ∀ z ∈ D, deriv f z ≠ 0 := fun z hz =>
+    hf.isPointedDiscInjectionOn.deriv_ne_zero hD hz
+  set g := dslope f 0
+  have hfg : ∀ z, f z = z * g z := fun z => by
+    have h := sub_smul_dslope f 0 z
+    rw [hf.map_base, sub_zero, sub_zero, smul_eq_mul] at h
+    exact h.symm
+  have hga : AnalyticOnNhd ℂ g D := hfa.dslope 0
+  have hgne : ∀ z ∈ D, g z ≠ 0 := by
+    intro z hz hg0
+    by_cases hz0 : z = 0
+    · subst hz0
+      exact hf'ne 0 hzero (by simpa only [g, dslope_same] using hg0)
+    · exact hz0 (hf.injOn hz hzero (by rw [hfg z, hg0, mul_zero, hf.map_base]))
+  obtain ⟨m, hmd, hm2⟩ := TauCeti.exists_differentiableOn_pow_eq hsc hD hga.differentiableOn
+    (by rintro ⟨z, hz, he⟩; exact hgne z hz he) (by decide : 2 ≠ 0)
+  have hma : AnalyticOnNhd ℂ m D := hmd.analyticOnNhd hD
+  have hmne : ∀ z ∈ D, m z ≠ 0 := fun z hz he =>
+    hgne z hz (by rw [← hm2 hz]; simp [he])
+  have hmm' : ∀ z ∈ D, 2 * m z * deriv m z = deriv g z := by
+    intro z hz
+    have heq : (fun w => m w ^ 2) =ᶠ[𝓝 z] g :=
+      Filter.eventually_of_mem (hD.mem_nhds hz) fun w hw => hm2 hw
+    have hd : HasDerivAt (fun w => m w ^ 2) (2 * m z * deriv m z) z := by
+      have h := (hasDerivAt_pow 2 (m z)).comp z (hma z hz).differentiableAt.hasDerivAt
+      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] at h
+      exact h
+    rw [← heq.deriv_eq, hd.deriv]
+  have hf' : ∀ z ∈ D, deriv f z = g z + z * deriv g z := by
+    intro z hz
+    rw [show f = fun w => w * g w from funext hfg]
+    have h : HasDerivAt (fun w => w * g w) (1 * g z + z * deriv g z) z :=
+      (hasDerivAt_id' z).mul (hga z hz).differentiableAt.hasDerivAt
+    rw [h.deriv, one_mul]
+  set φ := Function.invFunOn f D
+  have hφd : DifferentiableOn ℂ φ (Metric.ball 0 1) := by
+    have h := hf.differentiableOn.invFunOn hD hf.injOn
+    rwa [hf.image_eq] at h
+  have hφmaps : MapsTo φ (Metric.ball 0 1) D := by
+    intro ζ hζ
+    obtain ⟨z, hz, rfl⟩ := hf.surjOn hζ
+    exact Function.invFunOn_mem ⟨z, hz, rfl⟩
+  set h₂ := fun ζ => H (φ ζ) * m (φ ζ) / deriv f (φ ζ)
+  have hh₂ : AnalyticOnNhd ℂ h₂ (Metric.ball 0 1) := by
+    refine DifferentiableOn.analyticOnNhd ?_ Metric.isOpen_ball
+    refine DifferentiableOn.div ?_ ?_ fun ζ hζ => hf'ne _ (hφmaps hζ)
+    · exact (hH.differentiableOn.comp hφd hφmaps).mul (hmd.comp hφd hφmaps)
+    · exact hfa.deriv.differentiableOn.comp hφd hφmaps
+  obtain ⟨b, hba, hbeq⟩ := exists_analyticOnNhd_two_mul_deriv_add_eq_of_starConvex
+    Metric.isOpen_ball ((convex_ball 0 1).starConvex (Metric.mem_ball_self one_pos)) hh₂
+  refine ⟨fun z => m z * b (f z), fun z hz =>
+    (hma z hz).mul ((hba (f z) (hf.mapsTo hz)).comp (hfa z hz)), fun z hz => ?_⟩
+  have hfz := hf.mapsTo hz
+  have hdB : deriv (fun z => m z * b (f z)) z =
+      deriv m z * b (f z) + m z * (deriv b (f z) * deriv f z) :=
+    ((hma z hz).differentiableAt.hasDerivAt.mul
+      ((hba _ hfz).differentiableAt.hasDerivAt.comp z
+        (hfa z hz).differentiableAt.hasDerivAt)).deriv
+  have hb' : (2 * f z * deriv b (f z) + b (f z)) * deriv f z = H z * m z := by
+    rw [hbeq (f z) hfz]
+    simp only [h₂, φ, hf.injOn.leftInvOn_invFunOn hz]
+    field_simp [hf'ne z hz]
+  rw [hdB]
+  apply mul_left_cancel₀ (hmne z hz)
+  linear_combination z * b (f z) * hmm' z hz +
+    (2 * z * deriv b (f z) * deriv f z + b (f z)) * hm2 hz - b (f z) * hf' z hz -
+    2 * deriv b (f z) * deriv f z * hfg z + hb'
+
 /-- Analytic coefficient construction extends to an arbitrary simply connected
 domain containing the turning point. The differential recursion gives the
 continuation of the weighted primitive without requiring every straight segment
@@ -344,7 +449,41 @@ theorem exists_turningPointCoefficientSequence_complex_on_simplyConnected
     ∃ A B : ℕ → ℂ → ℂ, IsTurningPointCoefficientSequence ψ A B D ∧
       (∀ s, AnalyticOnNhd ℂ (A s) D ∧ AnalyticOnNhd ℂ (B s) D) ∧
       ∀ s, A (s + 1) 0 = initial s := by
-  sorry
+  have hHull := hsc.filledHull_subset hD
+  have hBex : ∀ a : {a : ℂ → ℂ // AnalyticOnNhd ℂ a D}, ∃ b : {b : ℂ → ℂ // AnalyticOnNhd ℂ b D},
+      ∀ z ∈ D, 2 * z * deriv b.1 z + b.1 z = ψ z * a.1 z - deriv (deriv a.1) z := by
+    rintro ⟨a, ha⟩
+    obtain ⟨b, hb, hbeq⟩ := exists_analyticOnNhd_two_mul_deriv_add_eq hD hsc hzero
+      (fun z hz => ((hψ z hz).mul (ha z hz)).sub (ha.deriv.deriv z hz))
+    exact ⟨⟨b, hb⟩, hbeq⟩
+  choose Bf hBf using hBex
+  have hTex : ∀ (s : ℕ) (a : {a : ℂ → ℂ // AnalyticOnNhd ℂ a D}),
+      ∃ c : {c : ℂ → ℂ // AnalyticOnNhd ℂ c D}, c.1 0 = initial s ∧
+        ∀ z ∈ D, 2 * deriv c.1 z = ψ z * (Bf a).1 z - deriv (deriv (Bf a).1) z := by
+    intro s a
+    have hb := (Bf a).2
+    have hK : AnalyticOnNhd ℂ
+        (fun z => (1 / 2 : ℂ) * (ψ z * (Bf a).1 z - deriv (deriv (Bf a).1) z)) D :=
+      fun z hz => analyticAt_const.mul (((hψ z hz).mul (hb z hz)).sub (hb.deriv.deriv z hz))
+    obtain ⟨P, hP0, hP⟩ := (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
+      hK.differentiableOn).with_val_at 0 (initial s)
+    have hPd : DifferentiableOn ℂ P D := fun z hz =>
+      (hP z hz).differentiableAt.differentiableWithinAt
+    refine ⟨⟨P, hPd.analyticOnNhd hD⟩, hP0, fun z hz => ?_⟩
+    rw [(hP z hz).deriv]
+    ring
+  choose Tf hTf0 hTf using hTex
+  let A : ℕ → {a : ℂ → ℂ // AnalyticOnNhd ℂ a D} :=
+    Nat.rec ⟨fun _ => 1, fun _ _ => analyticAt_const⟩ (fun s a => Tf s a)
+  refine ⟨fun s => (A s).1, fun s => (Bf (A s)).1, ⟨?_, ?_, ?_, ?_, ?_⟩,
+    fun s => ⟨(A s).2, (Bf (A s)).2⟩, fun s => hTf0 s (A s)⟩
+  · exact fun z hz => (hψ z hz).contDiffAt.contDiffWithinAt
+  · exact fun s => ⟨fun z hz => ((A s).2 z hz).contDiffAt.contDiffWithinAt,
+      fun z hz => ((Bf (A s)).2 z hz).contDiffAt.contDiffWithinAt⟩
+  · exact fun _ _ => rfl
+  · intro s z hz
+    simpa only [Algebra.algebraMap_self_apply] using hBf (A s) z hz
+  · exact fun s z hz => hTf s (A s) z hz
 
 /-! ### Finite scaled sums and second-order Leibniz jets -/
 
