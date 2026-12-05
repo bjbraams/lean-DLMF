@@ -19,7 +19,7 @@
   leftmargin=1.5em, labelindent=0pt, itemsep=0.3ex, topsep=0.3ex, parsep=0.3ex]\setlength{\parindent}{0pt}\RaggedRight}{\end{description}}
 
 % entry counts
-\newcommand{\NumA}{163}
+\newcommand{\NumA}{165}
 \newcommand{\NumB}{37}
 
 \begin{document}
@@ -28,7 +28,7 @@
   NIST Digital Library of Mathematical Functions\\[0.4ex]
   \large found in the Lean~4 formalization \texttt{lean-DLMF}}
 \author{Bastiaan J. Braams}
-\date{2026-12-04}
+\date{2026-12-05}
 \maketitle
 
 \begin{abstract}
@@ -2657,6 +2657,32 @@ solutions $w(z)=C\exp(\pm\sqrt{-2\delta}\,z)$.
 (\file{DLMF/Painleve/ElementarySolutions.lean}), proved.
 \end{fields}
 
+\entry{\deq{32.9.9}--\deq{32.9.11}}
+\begin{fields}
+\item[Printed] $\mathrm{P}_{\mathrm{V}}$ with $\delta=0$ has algebraic solutions if
+$(\alpha,\beta,\gamma)=(\tfrac12\mu^2,-\tfrac18(2n-1)^2,-1)$ \deq{32.9.9} or
+$(\alpha,\beta,\gamma)=(\tfrac18(2n-1)^2,-\tfrac12\mu^2,1)$ \deq{32.9.10}, with $n\in\mathbb Z$
+and $\mu$ arbitrary; these are rational solutions in $\zeta=z^{1/2}$ of the form
+$w=P_{n^2-n+1}(\zeta)/Q_{n^2-n}(\zeta)$ \deq{32.9.11}, with $P$, $Q$ coprime of degrees
+$n^2-n+1$ and $n^2-n$.
+\item[Correct] the degrees of \deq{32.9.11} belong to the family \deq{32.9.9}; for the family
+\deq{32.9.10}, the image of the first under $w\mapsto1/w$, numerator and denominator degrees are
+interchanged, $w=Q_{n^2-n}(\zeta)/P_{n^2-n+1}(\zeta)$. Even for \deq{32.9.9} the degrees hold
+only for $\mu$ outside a finite exceptional set, which contains $\mu=0$ (for $n=0,1$) and
+$\mu=\pm1$ (for $n=2$).
+\item[Evidence] $n=0$, family \deq{32.9.10}: the solutions of the printed form are
+$w=1/(1\pm\sqrt2\,\zeta/\mu)$, of degrees $(0,1)$; an ansatz $w=a+b\zeta$, $b\neq0$, has no
+solution for generic $\mu$ (sympy), and at $\mu=1$ a Lean proof derives \texttt{False} from the
+printed degrees. Family \deq{32.9.9}, $n=0$: $w=1\pm\sqrt2\,\zeta/\mu$ for $\mu\ne0$, but only
+$w=1$ for $\mu=0$. Family \deq{32.9.9}, $n=2$, $\mu=\pm1$: a Gr\"obner-basis computation finds no
+coprime solution of degrees $(3,2)$; the solutions of the form \deq{32.9.11} there have degrees
+$(2,1)$, e.g.\ $w=\sqrt2(\zeta^2+\tfrac{3}{\sqrt2}\zeta+\tfrac32)/(\zeta+\sqrt2)$, while at
+$\mu=3$ the coprime $(3,2)$ solution exists.
+\item[Lean] \lean{painleveV_exists_algebraic} (\file{DLMF/Painleve/ElementarySolutions.lean}),
+admitted, stated with the corrected degrees for $\mu$ outside a finite set.
+\item[Found] 2026-12-04/05, in a proof run of \texttt{lean-DLMF}.
+\end{fields}
+
 \entry{\deq{32.10.29}}
 \begin{fields}
 \item[Printed] ``If $n=1$, then the Riccati equation is''
@@ -2666,6 +2692,25 @@ $(1-a-b-c)^2=1-2\delta$, i.e.\ $a+b+c+d=1$.
 \item[Evidence] the $\mathrm{P}_{\mathrm{VI}}$ residual factors exactly as a multiple of
 $[(1-a-b-c)^2-d^2]\,w(w-1)(w-z)/(z(z-1))$.
 \item[Lean] \lean{painleveVI_of_riccati} (\file{DLMF/Painleve/SpecialSolutions.lean}), proved.
+\end{fields}
+
+\entry{\deq{32.11.32}}
+\begin{fields}
+\item[Printed] for $\mathrm{P}_{\mathrm{IV}}$ with $\beta=0$, $\alpha=2\nu+1$ \deq{32.11.29}, the
+solution $w_h$ with $w_h(x)\sim h\,U(-\nu-\tfrac12,\sqrt2x)^2$ as $x\to+\infty$ satisfies, if
+$0\le h<h^*=1/(\pi^{1/2}\Gamma(\nu+1))$ \deq{32.11.31} and $\nu=n=0,1,2,\dots$,
+$w_h(x)\sim h2^nx^{2n}\exp(-x^2)$ as $x\to-\infty$.
+\item[Correct] $w_h(x)\sim\dfrac{h2^nx^{2n}\exp(-x^2)}{1-h/h^*}$ as $x\to-\infty$.
+\item[Evidence] $n=0$: $w_h(x)=h\eu^{-x^2}/\bigl(1-\tfrac12h\sqrt\pi+h\int_0^x\eu^{-t^2}\,\dd t\bigr)$
+solves \deq{32.11.29} with $\nu=0$ (it satisfies the Riccati equation $w'=-2xw-w^2$), has no real
+poles for $0\le h<1/\sqrt\pi=h^*$, and is $\sim h\eu^{-x^2}=hU(-\tfrac12,\sqrt2x)^2$ as
+$x\to+\infty$; as $x\to-\infty$ the denominator tends to $1-h\sqrt\pi$, so
+$w_h(x)\sim h\eu^{-x^2}/(1-h/h^*)$ (sympy; a Lean proof derives \texttt{False} from the printed
+form). Numerical integration for $n=1,2$ gives the same factor $1/(1-h/h^*)$.
+\item[Lean] \lean{painleveIV_hermiteAsymptotics} (\file{DLMF/Painleve/RealAsymptotics.lean}),
+admitted, stated with the factor for $w_h=u^2$, where $u$ solves
+$u''=\tfrac34u^5+2xu^3+(x^2-2n-1)u$ (for $n\ge1$, $w_h$ has real double zeros).
+\item[Found] 2026-12-04/05, in a proof run of \texttt{lean-DLMF}.
 \end{fields}
 
 \subsection{Chapters 33--36 (Coulomb functions, $3j,6j,9j$ symbols, matrix argument, coalescing saddles)}
