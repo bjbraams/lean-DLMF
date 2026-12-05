@@ -35,6 +35,10 @@ theorems 19.29.4–19.29.10.
 * `SymmetricReduction.integral_ratio_s`, `SymmetricReduction.integral_ratio5_s`: DLMF 19.29.7,
   19.29.8.
 * `SymmetricReduction.gradshteynRyzhik_3_142`: the example DLMF 19.29.10.
+* `SymmetricReduction.TwoQuadratics.integral_eq_integral_endpointCubic`,
+  `SymmetricReduction.TwoQuadratics.symmetricEllipticRF_eq_integral_cubic`: the substitution
+  `v = U` and the real-integral form of `R_F` behind DLMF 19.29.24 (proved in
+  `DLMF.EllipticIntegrals.SymmetricReduction`).
 
 ## Implementation notes
 
@@ -982,5 +986,451 @@ theorem SymmetricReduction.gradshteynRyzhik_3_142 {a b u c : ℝ} (hab : b < a) 
   rw [hT]
   push_cast at hP' ⊢
   linear_combination (2 * (J : ℂ)) * hP'
+
+/-! ### Two quadratics (DLMF 19.29.24): the substitution `v = U` -/
+
+namespace SymmetricReduction.TwoQuadratics
+
+open scoped ComplexConjugate
+
+/-- `S` of DLMF 19.29.25, `(√Q(x) + √Q(y))² - h (x - y)²` for `Q(t) = f + g t + h t²`
+(the same expression as `quadraticS` of `DLMF.EllipticIntegrals.SymmetricReduction`). -/
+@[expose]
+def endpointS (f g h x y : ℝ) : ℝ :=
+  (√(f + g * x + h * x ^ 2) + √(f + g * y + h * y ^ 2)) ^ 2 - h * (x - y) ^ 2
+
+/-- `D_{jl} = 2 f_j h_l + 2 h_j f_l - g_j g_l` of DLMF 19.29.25 (the same expression as
+`quadraticD`). -/
+@[expose]
+def endpointD (f₁ g₁ h₁ f₂ g₂ h₂ : ℝ) : ℝ := 2 * f₁ * h₂ + 2 * h₁ * f₂ - g₁ * g₂
+
+/-- The algebraic identity behind the substitution `v = U`: with `P_j² = Q_j(t)`,
+`p_j² = Q_j(a)` and `S_j = (P_j + p_j)² - h_j (t - a)²`,
+`S₁² S₂² + 2 D₁₂ S₁ S₂ (t - a)² + D₁₁ D₂₂ (t - a)⁴ = 4 (P₁ p₂ + P₂ p₁)² S₁ S₂`. -/
+lemma key_identity {f₁ g₁ h₁ f₂ g₂ h₂ a t P₁ p₁ P₂ p₂ : ℝ} (hta : t - a ≠ 0)
+    (e₁ : P₁ ^ 2 = f₁ + g₁ * t + h₁ * t ^ 2) (e₂ : p₁ ^ 2 = f₁ + g₁ * a + h₁ * a ^ 2)
+    (e₃ : P₂ ^ 2 = f₂ + g₂ * t + h₂ * t ^ 2) (e₄ : p₂ ^ 2 = f₂ + g₂ * a + h₂ * a ^ 2) :
+    ((P₁ + p₁) ^ 2 - h₁ * (t - a) ^ 2) ^ 2 * ((P₂ + p₂) ^ 2 - h₂ * (t - a) ^ 2) ^ 2 +
+      2 * endpointD f₁ g₁ h₁ f₂ g₂ h₂ * ((P₁ + p₁) ^ 2 - h₁ * (t - a) ^ 2) *
+        ((P₂ + p₂) ^ 2 - h₂ * (t - a) ^ 2) * (t - a) ^ 2 +
+      endpointD f₁ g₁ h₁ f₁ g₁ h₁ * endpointD f₂ g₂ h₂ f₂ g₂ h₂ * (t - a) ^ 4 =
+    4 * (P₁ * p₂ + P₂ * p₁) ^ 2 * ((P₁ + p₁) ^ 2 - h₁ * (t - a) ^ 2) *
+      ((P₂ + p₂) ^ 2 - h₂ * (t - a) ^ 2) := by
+  have hg : ∀ {f g h P p : ℝ}, P ^ 2 = f + g * t + h * t ^ 2 → p ^ 2 = f + g * a + h * a ^ 2 →
+      g = (P ^ 2 - p ^ 2) / (t - a) - h * (t + a) := fun eP ep => by
+    rw [eq_sub_iff_add_eq, eq_div_iff hta]; linear_combination -eP + ep
+  have hf : ∀ {f g h P : ℝ}, P ^ 2 = f + g * t + h * t ^ 2 → f = P ^ 2 - g * t - h * t ^ 2 :=
+    fun eP => by linear_combination -eP
+  unfold endpointD
+  rw [hf e₁, hf e₃, hg e₁ e₂, hg e₃ e₄]
+  field_simp
+  ring
+
+/-- `S` of (19.29.25), with base point `a`, as a function of the upper end `t`, has derivative
+`(P - p) S / (P (t - a))` where `P = √Q(t) > 0`, `p = √Q(a)`. -/
+lemma hasDerivAt_endpointS {f g h a t : ℝ} (hta : a < t) (hQ : 0 < f + g * t + h * t ^ 2)
+    (hQa : 0 ≤ f + g * a + h * a ^ 2) :
+    HasDerivAt (fun s => endpointS f g h s a)
+      ((√(f + g * t + h * t ^ 2) - √(f + g * a + h * a ^ 2)) * endpointS f g h t a /
+        (√(f + g * t + h * t ^ 2) * (t - a))) t := by
+  have hP0 : 0 < √(f + g * t + h * t ^ 2) := Real.sqrt_pos.mpr hQ
+  have hd : t - a ≠ 0 := sub_ne_zero.mpr hta.ne'
+  have hq : HasDerivAt (fun s => f + g * s + h * s ^ 2) (g + 2 * h * t) t := by
+    convert (((hasDerivAt_id t).const_mul g).const_add f).add
+      ((hasDerivAt_pow 2 t).const_mul h) using 1
+    · funext s; simp only [Pi.add_apply, id]
+    · simp; ring
+  have hS := (((hq.sqrt hQ.ne').add_const (√(f + g * a + h * a ^ 2))).pow 2).sub
+    (((hasDerivAt_id t).sub_const a).pow 2 |>.const_mul h)
+  unfold endpointS
+  convert hS using 1
+  · funext s; simp only [Pi.sub_apply, Pi.pow_apply, id]
+  have eP : √(f + g * t + h * t ^ 2) ^ 2 = f + g * t + h * t ^ 2 := Real.sq_sqrt hQ.le
+  have ep : √(f + g * a + h * a ^ 2) ^ 2 = f + g * a + h * a ^ 2 := Real.sq_sqrt hQa
+  simp only [id]
+  generalize √(f + g * t + h * t ^ 2) = P at *
+  generalize √(f + g * a + h * a ^ 2) = p at *
+  field_simp
+  linear_combination (2 * (P + p)) * eP - (2 * (P + p)) * ep
+
+/-- `S S̃ = (t - a)² (g² - 4 f h)` with `S̃ = (P - p)² - h (t - a)²`. -/
+lemma endpointS_mul_conj {f g h a t P p : ℝ} (hta : t - a ≠ 0)
+    (eP : P ^ 2 = f + g * t + h * t ^ 2) (ep : p ^ 2 = f + g * a + h * a ^ 2) :
+    ((P + p) ^ 2 - h * (t - a) ^ 2) * ((P - p) ^ 2 - h * (t - a) ^ 2) =
+      (t - a) ^ 2 * (g ^ 2 - 4 * f * h) := by
+  have hg : g = (P ^ 2 - p ^ 2) / (t - a) - h * (t + a) := by
+    rw [eq_sub_iff_add_eq, eq_div_iff hta]; linear_combination -eP + ep
+  rw [show f = P ^ 2 - g * t - h * t ^ 2 by linear_combination -eP, hg]
+  field_simp
+  ring
+
+/-- `S` of (19.29.25) with base point `a` does not vanish at `t > a` if `Q > 0` on `[a, t]`. -/
+lemma endpointS_ne_zero {f g h a t : ℝ} (hat : a < t)
+    (hQ : ∀ s ∈ Icc a t, 0 < f + g * s + h * s ^ 2) : endpointS f g h t a ≠ 0 := by
+  intro hS
+  have hQt := hQ t ⟨hat.le, le_rfl⟩
+  have hQa := hQ a ⟨le_rfl, hat.le⟩
+  have hd : t - a ≠ 0 := sub_ne_zero.mpr hat.ne'
+  have eP := Real.sq_sqrt hQt.le
+  have ep := Real.sq_sqrt hQa.le
+  have hD := endpointS_mul_conj hd eP ep
+  unfold endpointS at hS
+  rw [hS, zero_mul, eq_comm, mul_eq_zero, or_iff_right (pow_ne_zero 2 hd), sub_eq_zero] at hD
+  rcases eq_or_ne h 0 with rfl | hh
+  · have hg : g = 0 := by nlinarith
+    subst hg
+    simp only [zero_mul, add_zero, sub_zero] at hS hQa
+    nlinarith [Real.sqrt_pos.mpr hQa]
+  set m := -g / (2 * h) with hm
+  have hQm : ∀ s, f + g * s + h * s ^ 2 = h * (s - m) ^ 2 := fun s => by
+    rw [show f = g ^ 2 / (4 * h) by field_simp; linarith, hm]; field_simp; ring
+  have hh0 : 0 < h := by
+    have := hQa; rw [hQm] at this
+    exact pos_of_mul_pos_left this (sq_nonneg _)
+  have hsq : ∀ s, √(f + g * s + h * s ^ 2) = √h * |s - m| := fun s => by
+    rw [hQm, Real.sqrt_mul hh0.le, Real.sqrt_sq_eq_abs]
+  rw [hsq, hsq] at hS
+  have hsh : √h ^ 2 = h := Real.sq_sqrt hh0.le
+  have hsh0 : 0 < √h := Real.sqrt_pos.mpr hh0
+  have habs : |t - m| + |a - m| = t - a := by
+    have e : (√h * (|t - m| + |a - m|)) ^ 2 = (√h * (t - a)) ^ 2 := by
+      rw [mul_pow, mul_pow, hsh]
+      linear_combination hS - (|t - m| + |a - m|) ^ 2 * hsh
+    have := (pow_left_inj₀ (by positivity) (by nlinarith) two_ne_zero).mp e
+    exact mul_left_cancel₀ hsh0.ne' this
+  have h1 := le_abs_self (t - m); have h2 := neg_abs_le (t - m)
+  have h3 := le_abs_self (a - m); have h4 := neg_abs_le (a - m)
+  have hmQ := hQ m ⟨by linarith, by linarith⟩
+  rw [hQm, sub_self] at hmQ
+  simp at hmQ
+
+/-- `t ↦ S(t)` (base point `a`) is continuous. -/
+lemma continuous_endpointS (f g h a : ℝ) : Continuous fun t => endpointS f g h t a := by
+  unfold endpointS; fun_prop
+
+/-- `S` of (19.29.25) with base point `a` is positive at `t > a` if `Q > 0` on `[a, t]`. -/
+lemma endpointS_pos {f g h a t : ℝ} (hat : a < t)
+    (hQ : ∀ s ∈ Icc a t, 0 < f + g * s + h * s ^ 2) : 0 < endpointS f g h t a := by
+  refine lt_of_not_ge fun hle => ?_
+  have hSa : endpointS f g h a a = 4 * (f + g * a + h * a ^ 2) := by
+    unfold endpointS
+    rw [sub_self, sq (0 : ℝ), mul_zero, mul_zero, sub_zero, ← two_mul, mul_pow,
+      Real.sq_sqrt (hQ a ⟨le_rfl, hat.le⟩).le]
+    norm_num
+  have hpos : 0 < endpointS f g h a a := by rw [hSa]; linarith [hQ a ⟨le_rfl, hat.le⟩]
+  obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' hat.le
+    (continuous_endpointS f g h a).continuousOn ⟨hle, hpos.le⟩
+  have hsa : a < s := lt_of_le_of_ne hs.1 (by rintro rfl; linarith)
+  exact endpointS_ne_zero hsa (fun r hr => hQ r ⟨hr.1, hr.2.trans hs.2⟩) hs0
+
+/-- The quantity `U` of (19.29.24), `(t - a)² U = S₁ S₂`, as a function of the upper end `t`
+for the base point `a`. -/
+@[expose]
+def endpointU (f₁ g₁ h₁ f₂ g₂ h₂ a t : ℝ) : ℝ :=
+  endpointS f₁ g₁ h₁ t a * endpointS f₂ g₂ h₂ t a / (t - a) ^ 2
+
+/-- The derivative of `U` in its upper end,
+`U' = -(P₁ p₂ + P₂ p₁) S₁ S₂ / (P₁ P₂ (t - a)³)` with `P_j = √Q_j(t)`, `p_j = √Q_j(a)`. -/
+@[expose]
+def endpointUDeriv (f₁ g₁ h₁ f₂ g₂ h₂ a t : ℝ) : ℝ :=
+  -(√(f₁ + g₁ * t + h₁ * t ^ 2) * √(f₂ + g₂ * a + h₂ * a ^ 2) +
+      √(f₂ + g₂ * t + h₂ * t ^ 2) * √(f₁ + g₁ * a + h₁ * a ^ 2)) *
+    endpointS f₁ g₁ h₁ t a * endpointS f₂ g₂ h₂ t a /
+    (√(f₁ + g₁ * t + h₁ * t ^ 2) * √(f₂ + g₂ * t + h₂ * t ^ 2) * (t - a) ^ 3)
+
+/-- The derivative of `U` in its upper end:
+`U' = -(P₁ p₂ + P₂ p₁) S₁ S₂ / (P₁ P₂ (t - a)³)`. -/
+lemma hasDerivAt_endpointU {f₁ g₁ h₁ f₂ g₂ h₂ a t : ℝ} (hat : a < t)
+    (hQ₁ : 0 < f₁ + g₁ * t + h₁ * t ^ 2) (hQ₂ : 0 < f₂ + g₂ * t + h₂ * t ^ 2)
+    (hQa₁ : 0 ≤ f₁ + g₁ * a + h₁ * a ^ 2) (hQa₂ : 0 ≤ f₂ + g₂ * a + h₂ * a ^ 2) :
+    HasDerivAt (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a)
+      (endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t) t := by
+  unfold endpointUDeriv
+  have hd : t - a ≠ 0 := sub_ne_zero.mpr hat.ne'
+  have H := ((hasDerivAt_endpointS hat hQ₁ hQa₁).mul (hasDerivAt_endpointS hat hQ₂ hQa₂)).div
+    (((hasDerivAt_id t).sub_const a).pow 2) (pow_ne_zero 2 hd)
+  convert H using 1
+  · funext s; simp only [endpointU, Pi.div_apply, Pi.mul_apply, Pi.pow_apply, id]
+  have h1 := (Real.sqrt_pos.mpr hQ₁).ne'
+  have h2 := (Real.sqrt_pos.mpr hQ₂).ne'
+  simp only [Pi.pow_apply, Pi.mul_apply, id, Nat.cast_ofNat]
+  generalize √(f₁ + g₁ * t + h₁ * t ^ 2) = P₁ at *
+  generalize √(f₂ + g₂ * t + h₂ * t ^ 2) = P₂ at *
+  field_simp
+  ring
+
+/-- The cubic `c(v) = v (v² + 2 D₁₂ v + D₁₁ D₂₂)`, so that
+`(t + U)(t + U + D₁₂ + V)(t + U + D₁₂ - V) = c(t + U)` in (19.29.24). -/
+@[expose]
+def endpointCubic (f₁ g₁ h₁ f₂ g₂ h₂ v : ℝ) : ℝ :=
+  v * (v ^ 2 + 2 * endpointD f₁ g₁ h₁ f₂ g₂ h₂ * v +
+    endpointD f₁ g₁ h₁ f₁ g₁ h₁ * endpointD f₂ g₂ h₂ f₂ g₂ h₂)
+
+/-- `c(U(t)) = (2 U'(t) P₁ P₂)²`: the substitution `v = U(t)` turns `dt / (P₁ P₂)` into
+`2 dv / √c(v)`. -/
+lemma endpointCubic_endpointU {f₁ g₁ h₁ f₂ g₂ h₂ a t : ℝ} (hat : a < t)
+    (hQ₁ : 0 < f₁ + g₁ * t + h₁ * t ^ 2) (hQ₂ : 0 < f₂ + g₂ * t + h₂ * t ^ 2)
+    (hQa₁ : 0 ≤ f₁ + g₁ * a + h₁ * a ^ 2) (hQa₂ : 0 ≤ f₂ + g₂ * a + h₂ * a ^ 2) :
+    endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a t) =
+      (2 * endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t *
+        √(f₁ + g₁ * t + h₁ * t ^ 2) * √(f₂ + g₂ * t + h₂ * t ^ 2)) ^ 2 := by
+  unfold endpointUDeriv
+  have hd : t - a ≠ 0 := sub_ne_zero.mpr hat.ne'
+  have K := key_identity (f₁ := f₁) (g₁ := g₁) (h₁ := h₁) (f₂ := f₂) (g₂ := g₂) (h₂ := h₂) hd
+    (Real.sq_sqrt hQ₁.le) (Real.sq_sqrt hQa₁) (Real.sq_sqrt hQ₂.le) (Real.sq_sqrt hQa₂)
+  have h1 := (Real.sqrt_pos.mpr hQ₁).ne'
+  have h2 := (Real.sqrt_pos.mpr hQ₂).ne'
+  unfold endpointCubic endpointU endpointS
+  generalize √(f₁ + g₁ * t + h₁ * t ^ 2) = P₁ at *
+  generalize √(f₂ + g₂ * t + h₂ * t ^ 2) = P₂ at *
+  generalize √(f₁ + g₁ * a + h₁ * a ^ 2) = p₁ at *
+  generalize √(f₂ + g₂ * a + h₂ * a ^ 2) = p₂ at *
+  generalize endpointD f₁ g₁ h₁ f₂ g₂ h₂ = D₁₂ at *
+  generalize endpointD f₁ g₁ h₁ f₁ g₁ h₁ = D₁₁ at *
+  generalize endpointD f₂ g₂ h₂ f₂ g₂ h₂ = D₂₂ at *
+  generalize (P₁ + p₁) ^ 2 - h₁ * (t - a) ^ 2 = S₁ at *
+  generalize (P₂ + p₂) ^ 2 - h₂ * (t - a) ^ 2 = S₂ at *
+  generalize t - a = d at *
+  have e : S₁ * S₂ / d ^ 2 * ((S₁ * S₂ / d ^ 2) ^ 2 + 2 * D₁₂ * (S₁ * S₂ / d ^ 2) + D₁₁ * D₂₂) =
+      S₁ * S₂ * (S₁ ^ 2 * S₂ ^ 2 + 2 * D₁₂ * S₁ * S₂ * d ^ 2 + D₁₁ * D₂₂ * d ^ 4) / d ^ 6 := by
+    field_simp
+  rw [e, K]
+  field_simp
+  ring
+
+/-- `U' < 0` on `(a, x)` when both quadratics are positive on `[a, x)`. -/
+lemma endpointUDeriv_neg {f₁ g₁ h₁ f₂ g₂ h₂ a x t : ℝ} (ht : t ∈ Ioo a x)
+    (hQ : ∀ s ∈ Ico a x, 0 < f₁ + g₁ * s + h₁ * s ^ 2 ∧ 0 < f₂ + g₂ * s + h₂ * s ^ 2) :
+    endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t < 0 := by
+  have hsub : ∀ s ∈ Icc a t, s ∈ Ico a x := fun s hs => ⟨hs.1, hs.2.trans_lt ht.2⟩
+  have hS₁ := endpointS_pos ht.1 fun s hs => (hQ s (hsub s hs)).1
+  have hS₂ := endpointS_pos ht.1 fun s hs => (hQ s (hsub s hs)).2
+  obtain ⟨ht₁, ht₂⟩ := hQ t (hsub t ⟨ht.1.le, le_rfl⟩)
+  obtain ⟨ha₁, ha₂⟩ := hQ a (hsub a ⟨le_rfl, ht.1.le⟩)
+  have := Real.sqrt_pos.mpr ht₁; have := Real.sqrt_pos.mpr ht₂
+  have := Real.sqrt_pos.mpr ha₁; have := Real.sqrt_pos.mpr ha₂
+  have hd : 0 < t - a := sub_pos.mpr ht.1
+  unfold endpointUDeriv
+  rw [neg_mul, neg_mul]
+  exact div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (by positivity)
+
+/-- `U` is continuous on `(a, ∞)`. -/
+lemma continuousOn_endpointU (f₁ g₁ h₁ f₂ g₂ h₂ a : ℝ) :
+    ContinuousOn (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a) (Ioi a) := by
+  unfold endpointU
+  exact ((continuous_endpointS f₁ g₁ h₁ a).mul (continuous_endpointS f₂ g₂ h₂ a)).continuousOn.div
+    (by fun_prop) fun t ht => pow_ne_zero 2 (sub_ne_zero.mpr (ne_of_gt ht))
+
+/-- `U(t) → ∞` as `t → a⁺` when both quadratics are positive at `a`. -/
+lemma tendsto_endpointU {f₁ g₁ h₁ f₂ g₂ h₂ a : ℝ} (ha₁ : 0 < f₁ + g₁ * a + h₁ * a ^ 2)
+    (ha₂ : 0 < f₂ + g₂ * a + h₂ * a ^ 2) :
+    Tendsto (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a) (𝓝[>] a) atTop := by
+  have hS : ∀ {f g h : ℝ}, 0 < f + g * a + h * a ^ 2 → 0 < endpointS f g h a a := by
+    intro f g h hq
+    unfold endpointS
+    rw [sub_self, sq (0 : ℝ), mul_zero, mul_zero, sub_zero, ← two_mul, mul_pow,
+      Real.sq_sqrt hq.le]
+    positivity
+  have hN : Tendsto (fun t => endpointS f₁ g₁ h₁ t a * endpointS f₂ g₂ h₂ t a) (𝓝[>] a)
+      (𝓝 (endpointS f₁ g₁ h₁ a a * endpointS f₂ g₂ h₂ a a)) := by
+    apply Tendsto.mono_left _ nhdsWithin_le_nhds
+    exact ((continuous_endpointS f₁ g₁ h₁ a).mul (continuous_endpointS f₂ g₂ h₂ a)).tendsto a
+  have hD : Tendsto (fun t : ℝ => (t - a) ^ 2) (𝓝[>] a) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have : Tendsto (fun t : ℝ => (t - a) ^ 2) (𝓝 a) (𝓝 ((a - a) ^ 2)) :=
+        ((continuous_id.sub continuous_const).pow 2).tendsto a
+      rw [sub_self, sq, mul_zero] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      exact pow_pos (sub_pos.mpr (show a < t from ht)) 2
+  have := Tendsto.pos_mul_atTop (mul_pos (hS ha₁) (hS ha₂)) hN hD.inv_tendsto_nhdsGT_zero
+  refine this.congr' (Eventually.of_forall fun t => ?_)
+  simp only [endpointU, div_eq_mul_inv, Pi.inv_apply]
+
+/-- The image of `(a, x)` under `t ↦ U(t)` is `(U(x), ∞)`. -/
+lemma image_endpointU {f₁ g₁ h₁ f₂ g₂ h₂ a x : ℝ} (hax : a < x)
+    (hQ : ∀ s ∈ Ico a x, 0 < f₁ + g₁ * s + h₁ * s ^ 2 ∧ 0 < f₂ + g₂ * s + h₂ * s ^ 2)
+    (hanti : StrictAntiOn (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a) (Ioc a x)) :
+    endpointU f₁ g₁ h₁ f₂ g₂ h₂ a '' Ioo a x = Ioi (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a x) := by
+  ext v
+  constructor
+  · rintro ⟨t, ht, rfl⟩
+    exact hanti (Ioo_subset_Ioc_self ht) (right_mem_Ioc.mpr hax) ht.2
+  · intro hv
+    have hT := (tendsto_endpointU (hQ a ⟨le_rfl, hax⟩).1 (hQ a ⟨le_rfl, hax⟩).2).eventually
+      (eventually_gt_atTop v)
+    obtain ⟨t₀, ht₀v, ht₀⟩ := (hT.and (Ioo_mem_nhdsGT hax)).exists
+    obtain ⟨t, ht, htv⟩ := intermediate_value_Icc' ht₀.2.le
+      ((continuousOn_endpointU f₁ g₁ h₁ f₂ g₂ h₂ a).mono fun s hs => ht₀.1.trans_le hs.1)
+      ⟨le_of_lt hv, ht₀v.le⟩
+    refine ⟨t, ⟨ht₀.1.trans_le ht.1, lt_of_le_of_ne ht.2 ?_⟩, htv⟩
+    rintro rfl
+    exact (ne_of_gt hv) htv.symm
+
+/-- The substitution `v = U(t)` (base point `a`, both quadratics positive on `[a, x)`):
+`c > 0` on `(U(x), ∞)`, and `∫_a^x dt / √(Q₁ Q₂) = ∫_{U(x)}^∞ 2 dv / √c(v)`, integrability of
+either side being equivalent to that of the other. -/
+lemma integral_eq_integral_endpointCubic {f₁ g₁ h₁ f₂ g₂ h₂ a x : ℝ} (hax : a < x)
+    (hQ : ∀ s ∈ Ico a x, 0 < f₁ + g₁ * s + h₁ * s ^ 2 ∧ 0 < f₂ + g₂ * s + h₂ * s ^ 2) :
+    (∀ v ∈ Ioi (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a x), 0 < endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ v) ∧
+    (IntegrableOn (fun t => 1 / √((f₁ + g₁ * t + h₁ * t ^ 2) * (f₂ + g₂ * t + h₂ * t ^ 2)))
+        (Ioo a x) ↔
+      IntegrableOn (fun v => 2 / √(endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ v))
+        (Ioi (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a x))) ∧
+    ∫ t in Ioo a x, 1 / √((f₁ + g₁ * t + h₁ * t ^ 2) * (f₂ + g₂ * t + h₂ * t ^ 2)) =
+      ∫ v in Ioi (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a x), 2 / √(endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ v) := by
+  have hQt : ∀ t ∈ Ioo a x, 0 < f₁ + g₁ * t + h₁ * t ^ 2 ∧ 0 < f₂ + g₂ * t + h₂ * t ^ 2 :=
+    fun t ht => hQ t ⟨ht.1.le, ht.2⟩
+  have hQa := hQ a ⟨le_rfl, hax⟩
+  have hderiv : ∀ t ∈ Ioo a x, HasDerivAt (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a)
+      (endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t) t := fun t ht =>
+    hasDerivAt_endpointU ht.1 (hQt t ht).1 (hQt t ht).2 hQa.1.le hQa.2.le
+  have hneg : ∀ t ∈ Ioo a x, endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t < 0 :=
+    fun t ht => endpointUDeriv_neg ht hQ
+  have hanti : StrictAntiOn (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a) (Ioc a x) :=
+    strictAntiOn_of_deriv_neg (convex_Ioc a x)
+      ((continuousOn_endpointU f₁ g₁ h₁ f₂ g₂ h₂ a).mono Ioc_subset_Ioi_self) fun t ht => by
+        rw [interior_Ioc] at ht
+        rw [(hderiv t ht).deriv]
+        exact hneg t ht
+  have himage := image_endpointU hax hQ hanti
+  have hinj : InjOn (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a) (Ioo a x) :=
+    hanti.injOn.mono Ioo_subset_Ioc_self
+  have hc : ∀ t ∈ Ioo a x, endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a t) =
+      (2 * endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t *
+        √(f₁ + g₁ * t + h₁ * t ^ 2) * √(f₂ + g₂ * t + h₂ * t ^ 2)) ^ 2 := fun t ht =>
+    endpointCubic_endpointU ht.1 (hQt t ht).1 (hQt t ht).2 hQa.1.le hQa.2.le
+  have hpt : EqOn (fun t => |endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t| •
+      (2 / √(endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a t))))
+      (fun t => 1 / √((f₁ + g₁ * t + h₁ * t ^ 2) * (f₂ + g₂ * t + h₂ * t ^ 2))) (Ioo a x) := by
+    intro t ht
+    have h1 := Real.sqrt_pos.mpr (hQt t ht).1
+    have h2 := Real.sqrt_pos.mpr (hQt t ht).2
+    have h3 := hneg t ht
+    simp only [smul_eq_mul]
+    rw [hc t ht, Real.sqrt_sq_eq_abs]
+    simp only [abs_mul, abs_two]
+    rw [abs_of_pos h1, abs_of_pos h2, Real.sqrt_mul (hQt t ht).1.le, abs_of_neg h3]
+    generalize √(f₁ + g₁ * t + h₁ * t ^ 2) = P₁ at *
+    generalize √(f₂ + g₂ * t + h₂ * t ^ 2) = P₂ at *
+    generalize endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t = u at *
+    have := h3.ne
+    field_simp
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← himage]
+    rintro v ⟨t, ht, rfl⟩
+    rw [hc t ht]
+    have h1 := Real.sqrt_pos.mpr (hQt t ht).1
+    have h2 := Real.sqrt_pos.mpr (hQt t ht).2
+    have : 2 * endpointUDeriv f₁ g₁ h₁ f₂ g₂ h₂ a t * √(f₁ + g₁ * t + h₁ * t ^ 2) *
+        √(f₂ + g₂ * t + h₂ * t ^ 2) < 0 :=
+      mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith [hneg t ht]) h1) h2
+    nlinarith
+  · rw [← himage, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo
+      (fun t ht => (hderiv t ht).hasDerivWithinAt) hinj]
+    exact (integrableOn_congr_fun hpt measurableSet_Ioo).symm
+  · rw [← himage, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+      (fun t ht => (hderiv t ht).hasDerivWithinAt) hinj]
+    exact (setIntegral_congr_fun measurableSet_Ioo hpt).symm
+
+/-- `r^{1/2} = √r` for real `r ≥ 0`. -/
+lemma ofReal_cpow_half {r : ℝ} (hr : 0 ≤ r) : (r : ℂ) ^ (1 / 2 : ℂ) = ((√r : ℝ) : ℂ) := by
+  rw [Real.sqrt_eq_rpow, ofReal_cpow hr]; push_cast; ring_nf
+
+/-- `r^{1/2} = i √(-r)` for real `r < 0` (principal branch). -/
+lemma ofReal_cpow_half_of_neg {r : ℝ} (hr : r < 0) :
+    (r : ℂ) ^ (1 / 2 : ℂ) = ((√(-r) : ℝ) : ℂ) * I := by
+  rw [ofReal_cpow_of_nonpos hr.le, ← ofReal_neg, ofReal_cpow_half (by linarith)]
+  congr 1
+  rw [show (π : ℂ) * I * (1 / 2) = (π / 2 : ℂ) * I by ring, exp_mul_I, ← ofReal_ofNat,
+    ← ofReal_div, ← ofReal_cos, ← ofReal_sin, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  simp
+
+/-- For `w > 0` with `q(w) = w² + 2 D₁₂ w + D₁₁ D₂₂ > 0` on `[w, ∞)` (no root of `q` there),
+`(w + D₁₂ + V)^{1/2} (w + D₁₂ - V)^{1/2} = √q(w)` with `V = (D₁₂² - D₁₁ D₂₂)^{1/2}`. -/
+lemma cpow_half_mul_cpow_half {w D₁₁ D₁₂ D₂₂ : ℝ}
+    (hq : ∀ v, w ≤ v → 0 < v ^ 2 + 2 * D₁₂ * v + D₁₁ * D₂₂) :
+    (((w + D₁₂ : ℝ) : ℂ) + ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ)) ^ (1 / 2 : ℂ) *
+      (((w + D₁₂ : ℝ) : ℂ) - ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ)) ^ (1 / 2 : ℂ) =
+      ((√(w ^ 2 + 2 * D₁₂ * w + D₁₁ * D₂₂) : ℝ) : ℂ) := by
+  rcases le_or_gt 0 (D₁₂ ^ 2 - D₁₁ * D₂₂) with hr | hr
+  · rw [ofReal_cpow_half hr]
+    set s := √(D₁₂ ^ 2 - D₁₁ * D₂₂)
+    have hs2 : s ^ 2 = D₁₂ ^ 2 - D₁₁ * D₂₂ := Real.sq_sqrt hr
+    have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+    have hB : 0 < w + D₁₂ - s := by
+      by_contra hle
+      have := hq (s - D₁₂) (by linarith)
+      nlinarith
+    rw [← ofReal_add, ← ofReal_sub, ofReal_cpow_half (by linarith), ofReal_cpow_half hB.le,
+      ← ofReal_mul, ← Real.sqrt_mul (by linarith)]
+    congr 2
+    linear_combination -hs2
+  · rw [ofReal_cpow_half_of_neg hr]
+    set z : ℂ := ((w + D₁₂ : ℝ) : ℂ) + ((√(-(D₁₂ ^ 2 - D₁₁ * D₂₂)) : ℝ) : ℂ) * I with hz
+    have hzc : ((w + D₁₂ : ℝ) : ℂ) - ((√(-(D₁₂ ^ 2 - D₁₁ * D₂₂)) : ℝ) : ℂ) * I = conj z := by
+      simp [hz, map_add, map_mul, conj_ofReal, conj_I]; ring
+    have harg : z.arg ≠ π := by
+      intro h
+      have := (arg_eq_pi_iff.mp h).2
+      simp [hz] at this
+      rw [Real.sqrt_eq_zero'] at this
+      linarith
+    rw [hzc, ← conj_conj (conj z ^ (1 / 2 : ℂ)), ← cpow_conj _ _ harg]
+    rw [show conj (1 / 2 : ℂ) = 1 / 2 by rw [map_div₀, map_one, map_ofNat], mul_conj,
+      normSq_eq_norm_sq,
+      show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, norm_cpow_real]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]
+    norm_num
+    rw [norm_def, normSq_apply]
+    simp only [hz, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+      sub_zero, add_im, mul_im, zero_add]
+    congr 1
+    linear_combination Real.mul_self_sqrt (show 0 ≤ -(D₁₂ ^ 2 - D₁₁ * D₂₂) by linarith)
+
+/-- `R_F` with the arguments of (19.29.24) as a real integral: if
+`c(v) = v (v² + 2 D₁₂ v + D₁₁ D₂₂) > 0` for `v > U`, then
+`4 R_F(U, U + D₁₂ + V, U + D₁₂ - V) = ∫_U^∞ 2 dv / √c(v)`, `V = (D₁₂² - D₁₁ D₂₂)^{1/2}`. -/
+lemma symmetricEllipticRF_eq_integral_cubic {U D₁₁ D₁₂ D₂₂ : ℝ}
+    (hc : ∀ v ∈ Ioi U, 0 < v * (v ^ 2 + 2 * D₁₂ * v + D₁₁ * D₂₂)) :
+    4 * symmetricEllipticRF (U : ℂ)
+        (((U + D₁₂ : ℝ) : ℂ) + ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ))
+        (((U + D₁₂ : ℝ) : ℂ) - ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ)) =
+      ((∫ v in Ioi U, 2 / √(v * (v ^ 2 + 2 * D₁₂ * v + D₁₁ * D₂₂)) : ℝ) : ℂ) := by
+  have hU : 0 ≤ U := by
+    by_contra h
+    have := hc 0 (not_le.mp h)
+    simp at this
+  have hpt : ∀ t ∈ Ioi (0 : ℝ), (carlsonRootProduct (U : ℂ)
+      (((U + D₁₂ : ℝ) : ℂ) + ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ))
+      (((U + D₁₂ : ℝ) : ℂ) - ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ)) t)⁻¹ =
+        (((1 / √((t + U) * ((t + U) ^ 2 + 2 * D₁₂ * (t + U) + D₁₁ * D₂₂)) : ℝ) : ℂ)) := by
+    intro t ht
+    have hw : 0 < t + U := by have : (0 : ℝ) < t := ht; linarith
+    have hq : ∀ v, t + U ≤ v → 0 < v ^ 2 + 2 * D₁₂ * v + D₁₁ * D₂₂ := fun v hv =>
+      pos_of_mul_pos_right (hc v (by have : (0 : ℝ) < t := ht; show U < v; linarith))
+        (by linarith)
+    have H := cpow_half_mul_cpow_half hq
+    unfold carlsonRootProduct
+    rw [show ∀ V : ℂ, (t : ℂ) + (((U + D₁₂ : ℝ) : ℂ) + V) = ((t + U + D₁₂ : ℝ) : ℂ) + V
+        from fun V => by push_cast; ring,
+      show ∀ V : ℂ, (t : ℂ) + (((U + D₁₂ : ℝ) : ℂ) - V) = ((t + U + D₁₂ : ℝ) : ℂ) - V
+        from fun V => by push_cast; ring,
+      show (t : ℂ) + U = ((t + U : ℝ) : ℂ) by push_cast; ring, mul_assoc, H,
+      ofReal_cpow_half hw.le, ← ofReal_mul, ← Real.sqrt_mul hw.le, one_div, ofReal_inv]
+  rw [symmetricEllipticRF_def, setIntegral_congr_fun measurableSet_Ioi hpt, integral_complex_ofReal]
+  have hshift := integral_image_eq_integral_abs_deriv_smul (s := Ioi (0 : ℝ))
+    (f := fun t => t + U) (f' := fun _ => 1) measurableSet_Ioi
+    (fun t _ => ((hasDerivAt_id t).add_const U).hasDerivWithinAt)
+    (add_left_injective U).injOn (fun v => 1 / √(v * (v ^ 2 + 2 * D₁₂ * v + D₁₁ * D₂₂)))
+  rw [image_add_const_Ioi, zero_add] at hshift
+  simp only [abs_one, one_smul] at hshift
+  rw [← hshift, show (fun v => 2 / √(v * (v ^ 2 + 2 * D₁₂ * v + D₁₁ * D₂₂))) =
+    fun v => 2 * (1 / √(v * (v ^ 2 + 2 * D₁₂ * v + D₁₁ * D₂₂))) by funext v; ring,
+    integral_const_mul]
+  push_cast
+  ring
+
+end SymmetricReduction.TwoQuadratics
 
 end DLMF.EllipticIntegrals

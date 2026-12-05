@@ -11,6 +11,7 @@ public import DLMF.EllipticIntegrals.Reduction
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 import DLMF.EllipticIntegrals.SymmetricComplete
 public import DLMF.EllipticIntegrals.SymmetricReductionIdentities
+import DLMF.EllipticIntegrals.SymmetricReductionQuadratic
 
 /-!
 # Reduction of general elliptic integrals (DLMF §19.29)
@@ -55,6 +56,12 @@ in `DLMF.EllipticIntegrals.SymmetricReductionIdentities`.
   e.g. `Q₁ = Q₂ = 1 - t²` on `(0, 1)`, or `t⁴` at `y = 0`). The theorems (19.29.19)–(19.29.21),
   (19.29.24), (19.29.26), (19.29.27), (19.29.30) therefore carry an explicit integrability
   hypothesis (`IntegrableOn … (Ioo y x)`), which is DLMF's implicit convergence assumption.
+* **Proof of (19.29.24).** For a base point `a` with `Q₁(a) Q₂(a) > 0`, the map
+  `t ↦ U(a, t)` is strictly decreasing from `∞` to `U(a, x)` on `(a, x)`, with
+  `4 U'² Q₁ Q₂ = c(U)`, `c(v) = v (v² + 2 D₁₂ v + D₁₁ D₂₂)`; this substitution turns the
+  integral over `(a, x)` into `∫_{U(a,x)}^∞ 2 dv/√c(v)`, which is `4 R_F(U, U + D₁₂ ± V)`
+  (`SymmetricReduction.TwoQuadratics` in `DLMF.EllipticIntegrals.SymmetricReductionIdentities`).
+  Letting `a ↓ y` (`U(a, x)` decreases to `U(y, x)`) covers zeros of `Q_j` at both endpoints.
 * The coefficients `a_α`, `b_α` are complex, indexed by `Fin 5` (DLMF's `α = 1, …, 5` is
   Lean's `0, …, 4`; the fifth factor occurs only in (19.29.8), (19.29.9)). Square roots are
   principal. All integrals over `(y, x)` with `y < x` are Lebesgue integrals over `Ioo y x`;
@@ -323,14 +330,14 @@ theorem SymmetricReduction.reductionIntegral_cubic_recurrence {n : ℕ} (a b : F
   -- the two integrands on `(y, x)`
   have hI1 : ∀ t ∈ Ioo y x, reductionIntegrand 3 a b (unitVector α) t =
       r α t ^ 2 * ((r α t)⁻¹ * (r β t)⁻¹ * (r γ t)⁻¹) := by
-    intro t ht
+    intro t _
     simp only [reductionIntegrand, unitVector, prod_pow_single (fun k => a k + b k * t), zpow_one]
     rw [hprod, hsq α t]
     simp only [hr_def, linearRoot, inv_cpow_half_eq_cpow_neg_half]
     ring
   have hI2 : ∀ t ∈ Ioo y x, reductionIntegrand 3 a b (-unitVector α) t =
       (r α t ^ 2)⁻¹ * ((r α t)⁻¹ * (r β t)⁻¹ * (r γ t)⁻¹) := by
-    intro t ht
+    intro t _
     have hneg : (-unitVector α : Fin n → ℤ) = Pi.single α (-1) := by
       funext k; simp [unitVector, Pi.single_apply]; split_ifs <;> simp
     simp only [reductionIntegrand, hneg, prod_pow_single (fun k => a k + b k * t), zpow_neg_one]
@@ -557,8 +564,8 @@ theorem SymmetricReduction.quadratic_second {a₁ b₁ a₂ b₂ x y : ℝ} (hy 
       1 / 3 * a₁ * a₂ * symmetricEllipticRD (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₁ * b₂ : ℝ)
           (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₂ * b₁ : ℝ)
               (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) +
-        ((x * y / quadraticPairU a₁ b₁ a₂ b₂ x y : ℝ) : ℂ) := by
-  sorry
+        ((x * y / quadraticPairU a₁ b₁ a₂ b₂ x y : ℝ) : ℂ) :=
+  SymmetricReduction.QuadraticSecond.quadratic_second_aux hy hxy hQ hint hU
 
 /-- DLMF 19.29.21: with the hypotheses of (19.29.19), `U ≠ 0` and `y > 0` (needed for
 convergence at `t = 0`),
@@ -574,7 +581,11 @@ theorem SymmetricReduction.quadratic_third {a₁ b₁ a₂ b₂ x y : ℝ} (hy :
           (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₂ * b₁ : ℝ)
               (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) +
         (((x * y * quadraticPairU a₁ b₁ a₂ b₂ x y)⁻¹ : ℝ) : ℂ) := by
-  sorry
+  have hx : 0 < x := hy.trans hxy
+  have hU' := (Reciprocal.quadraticPairU_inv a₁ b₁ a₂ b₂ hy hxy).trans_ne hU
+  exact Reciprocal.quadratic_third_of_eq hy hxy (SymmetricReduction.quadratic_second
+    (one_div_pos.mpr hx).le (one_div_lt_one_div_of_lt hy hxy) (Reciprocal.pos_inv hy hxy hQ)
+    (Reciprocal.integrableOn_inv hy hxy hint) hU')
 
 namespace SymmetricReduction.Degenerate
 
@@ -880,6 +891,56 @@ def SymmetricReduction.quadraticRF (S₁ S₂ D₁₁ D₁₂ D₂₂ x y : ℝ)
     ((S₁ * S₂ / (x - y) ^ 2 + D₁₂ : ℝ) + ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ))
     ((S₁ * S₂ / (x - y) ^ 2 + D₁₂ : ℝ) - ((D₁₂ ^ 2 - D₁₁ * D₂₂ : ℝ) : ℂ) ^ (1 / 2 : ℂ))
 
+namespace SymmetricReduction.TwoQuadratics
+
+/-- `a ↦ U(a, x)` is continuous at `a = y < x`. -/
+lemma continuousAt_endpointU_left (f₁ g₁ h₁ f₂ g₂ h₂ : ℝ) {x y : ℝ} (hxy : y < x) :
+    ContinuousAt (fun a => endpointU f₁ g₁ h₁ f₂ g₂ h₂ a x) y := by
+  have hS : ∀ f g h : ℝ, Continuous fun a => endpointS f g h x a := fun f g h => by
+    unfold endpointS; fun_prop
+  exact ((hS f₁ g₁ h₁).mul (hS f₂ g₂ h₂)).continuousAt.div
+    ((continuous_const.sub continuous_id).pow 2).continuousAt
+    (pow_ne_zero 2 (sub_ne_zero.mpr hxy.ne'))
+
+/-- Monotonicity of `U(a, x)` in the base point: for `y < a' < a < x` and both quadratics
+positive on `(y, x)`, with the integrand integrable there, `U(a', x) ≤ U(a, x)`. -/
+lemma endpointU_le_endpointU {f₁ g₁ h₁ f₂ g₂ h₂ x y a a' : ℝ} (hya' : y < a') (ha'a : a' < a)
+    (hax : a < x)
+    (hQ : ∀ t ∈ Ioo y x, 0 < f₁ + g₁ * t + h₁ * t ^ 2 ∧ 0 < f₂ + g₂ * t + h₂ * t ^ 2)
+    (hint : IntegrableOn
+      (fun t => 1 / √((f₁ + g₁ * t + h₁ * t ^ 2) * (f₂ + g₂ * t + h₂ * t ^ 2))) (Ioo y x)) :
+    endpointU f₁ g₁ h₁ f₂ g₂ h₂ a' x ≤ endpointU f₁ g₁ h₁ f₂ g₂ h₂ a x := by
+  set F := fun t => 1 / √((f₁ + g₁ * t + h₁ * t ^ 2) * (f₂ + g₂ * t + h₂ * t ^ 2))
+  obtain ⟨-, hi, he⟩ := integral_eq_integral_endpointCubic hax
+    (fun s hs => hQ s ⟨hya'.trans (ha'a.trans_le hs.1), hs.2⟩)
+  obtain ⟨-, -, he'⟩ := integral_eq_integral_endpointCubic (ha'a.trans hax)
+    (fun s hs => hQ s ⟨hya'.trans_le hs.1, hs.2⟩)
+  refine le_of_not_gt fun hlt => ?_
+  have hGi := hi.mp (hint.mono_set (Ioo_subset_Ioo_left (hya'.trans ha'a).le))
+  have h1 : ∫ v in Ioi (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a' x),
+      2 / √(endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ v) ≤
+      ∫ v in Ioi (endpointU f₁ g₁ h₁ f₂ g₂ h₂ a x), 2 / √(endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ v) :=
+    setIntegral_mono_set hGi
+      (ae_of_all _ fun v => div_nonneg zero_le_two (Real.sqrt_nonneg _))
+      (Eventually.of_forall (Ioi_subset_Ioi hlt.le))
+  have hsplit : ∫ t in Ioo a' x, F t = (∫ t in Ioc a' a, F t) + ∫ t in Ioo a x, F t := by
+    rw [← Ioc_union_Ioo_eq_Ioo ha'a.le hax,
+      setIntegral_union (Ioc_disjoint_Ioi_same.mono_right Ioo_subset_Ioi_self) measurableSet_Ioo
+        (hint.mono_set fun t (ht : t ∈ Ioc a' a) => ⟨hya'.trans ht.1, ht.2.trans_lt hax⟩)
+      (hint.mono_set (Ioo_subset_Ioo_left (hya'.trans ha'a).le))]
+  have hpos : 0 < ∫ t in Ioc a' a, F t := by
+    rw [← intervalIntegral.integral_of_le ha'a.le]
+    refine intervalIntegral.intervalIntegral_pos_of_pos_on ?_ (fun t ht => ?_) ha'a
+    · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ha'a.le]
+      exact hint.mono_set fun t ht => ⟨hya'.trans ht.1, ht.2.trans_lt hax⟩
+    · obtain ⟨q1, q2⟩ := hQ t ⟨hya'.trans ht.1, ht.2.trans hax⟩
+      exact div_pos one_pos (Real.sqrt_pos.mpr (mul_pos q1 q2))
+  have : (∫ t in Ioo a' x, F t) = (∫ t in Ioo a x, F t) + ∫ t in Ioc a' a, F t := by
+    rw [hsplit]; ring
+  linarith
+
+end SymmetricReduction.TwoQuadratics
+
 /-- DLMF 19.29.24: for `Q_j(t) = f_j + g_j t + h_j t²` both positive on `(y, x)`,
 `∫_y^x dt / √(Q₁(t) Q₂(t)) = 4 R_F(U, U + D₁₂ + V, U + D₁₂ - V)` with (19.29.25). -/
 @[dlmf 19.29.E24]
@@ -892,7 +953,83 @@ theorem SymmetricReduction.two_quadratics {f₁ g₁ h₁ f₂ g₂ h₂ x y : �
       quadraticRF (quadraticS f₁ g₁ h₁ x y) (quadraticS f₂ g₂ h₂ x y)
         (quadraticD f₁ g₁ h₁ f₁ g₁ h₁) (quadraticD f₁ g₁ h₁ f₂ g₂ h₂)
         (quadraticD f₂ g₂ h₂ f₂ g₂ h₂) x y := by
-  sorry
+  set F := fun t => 1 / √((f₁ + g₁ * t + h₁ * t ^ 2) * (f₂ + g₂ * t + h₂ * t ^ 2))
+  set G := fun v => 2 / √(TwoQuadratics.endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ v)
+  have hF0 : ∀ t, 0 ≤ F t := fun t => div_nonneg zero_le_one (Real.sqrt_nonneg _)
+  have hG0 : ∀ v, 0 ≤ G v := fun v => div_nonneg zero_le_two (Real.sqrt_nonneg _)
+  -- the exhausting base points `a n ↓ y`
+  set a : ℕ → ℝ := fun n => y + (x - y) / ((n : ℝ) + 2) with ha_def
+  have hya : ∀ n, y < a n := fun n => by
+    have : 0 < x - y := sub_pos.mpr hxy
+    simp only [ha_def]; have : 0 < (x - y) / ((n : ℝ) + 2) := by positivity
+    linarith
+  have hax : ∀ n, a n < x := fun n => by
+    simp only [ha_def]
+    have h2 : (1 : ℝ) < (n : ℝ) + 2 := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+    have : (x - y) / ((n : ℝ) + 2) < x - y :=
+      div_lt_self (sub_pos.mpr hxy) h2
+    linarith
+  have hanti_a : StrictAnti a := fun n m hnm => by
+    simp only [ha_def, add_lt_add_iff_left]
+    exact div_lt_div_of_pos_left (sub_pos.mpr hxy) (by positivity)
+      (by exact_mod_cast (by omega : n + 2 < m + 2))
+  have ha_lim : Tendsto a atTop (𝓝 y) := by
+    have := (tendsto_const_nhds (x := x - y)).div_atTop
+      (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop)
+    simpa using this.const_add y
+  have hcore := fun n => TwoQuadratics.integral_eq_integral_endpointCubic (hax n)
+    (fun s hs => hQ s ⟨(hya n).trans_le hs.1, hs.2⟩)
+  set u : ℕ → ℝ := fun n => TwoQuadratics.endpointU f₁ g₁ h₁ f₂ g₂ h₂ (a n) x
+  set U₀ := TwoQuadratics.endpointU f₁ g₁ h₁ f₂ g₂ h₂ y x
+  have hu_anti : Antitone u := antitone_nat_of_succ_le fun n =>
+    TwoQuadratics.endpointU_le_endpointU (hya (n + 1)) (hanti_a (Nat.lt_succ_self n)) (hax n)
+      hQ hint
+  have hu_lim : Tendsto u atTop (𝓝 U₀) :=
+    (TwoQuadratics.continuousAt_endpointU_left f₁ g₁ h₁ f₂ g₂ h₂ hxy).tendsto.comp ha_lim
+  have hu_ge : ∀ n, U₀ ≤ u n := fun n => hu_anti.le_of_tendsto hu_lim n
+  -- `c > 0` on `(U₀, ∞)`
+  have hc : ∀ v ∈ Ioi U₀, 0 < TwoQuadratics.endpointCubic f₁ g₁ h₁ f₂ g₂ h₂ v := by
+    intro v hv
+    obtain ⟨n, hn⟩ := (hu_lim.eventually (gt_mem_nhds hv)).exists
+    exact (hcore n).1 v hn
+  -- the two limits
+  have hrrG : ∀ n, (volume.restrict (Ioi U₀)).restrict (Ioi (u n)) = volume.restrict (Ioi (u n)) :=
+    fun n => by
+      rw [Measure.restrict_restrict measurableSet_Ioi,
+        inter_eq_left.mpr (Ioi_subset_Ioi (hu_ge n))]
+  have hrrF : ∀ n, (volume.restrict (Ioo y x)).restrict (Ioo (a n) x) =
+      volume.restrict (Ioo (a n) x) := fun n => by
+    rw [Measure.restrict_restrict measurableSet_Ioo,
+      inter_eq_left.mpr (Ioo_subset_Ioo_left (hya n).le)]
+  have hcovG : AECover (volume.restrict (Ioi U₀)) atTop fun n => Ioi (u n) :=
+    aecover_Ioi_of_Ioi hu_lim
+  have hcovF : AECover (volume.restrict (Ioo y x)) atTop fun n => Ioo (a n) x :=
+    aecover_Ioo_of_Ioo ha_lim tendsto_const_nhds
+  have hGn : ∀ n, IntegrableOn G (Ioi (u n)) := fun n =>
+    (hcore n).2.1.mp (hint.mono_set (Ioo_subset_Ioo_left (hya n).le))
+  have heqn : ∀ n, ∫ t in Ioo (a n) x, F t = ∫ v in Ioi (u n), G v := fun n => (hcore n).2.2
+  have hGint : IntegrableOn G (Ioi U₀) := by
+    refine hcovG.integrable_of_integral_norm_bounded (∫ t in Ioo y x, F t) (fun n => ?_) ?_
+    · rw [IntegrableOn, hrrG]; exact hGn n
+    · refine Eventually.of_forall fun n => ?_
+      rw [hrrG]
+      simp only [Real.norm_eq_abs, abs_of_nonneg (hG0 _)]
+      rw [← heqn n]
+      exact setIntegral_mono_set hint (ae_of_all _ fun t => hF0 t)
+        (Eventually.of_forall (Ioo_subset_Ioo_left (hya n).le))
+  have hlimG := hcovG.integral_tendsto_of_countably_generated hGint
+  have hlimF := hcovF.integral_tendsto_of_countably_generated hint
+  simp only [hrrG] at hlimG
+  simp only [hrrF] at hlimF
+  have hEq : ∫ t in Ioo y x, F t = ∫ v in Ioi U₀, G v :=
+    tendsto_nhds_unique hlimF (hlimG.congr fun n => (heqn n).symm)
+  -- identify the right side
+  unfold quadraticRF
+  have hc' : ∀ v ∈ Ioi U₀, 0 < v * (v ^ 2 + 2 * quadraticD f₁ g₁ h₁ f₂ g₂ h₂ * v +
+      quadraticD f₁ g₁ h₁ f₁ g₁ h₁ * quadraticD f₂ g₂ h₂ f₂ g₂ h₂) := hc
+  have hU : quadraticS f₁ g₁ h₁ x y * quadraticS f₂ g₂ h₂ x y / (x - y) ^ 2 = U₀ := rfl
+  rw [hU, TwoQuadratics.symmetricEllipticRF_eq_integral_cubic hc', hEq]
+  rfl
 
 /-- A linear function positive on `(y, x)` is nonnegative at both endpoints. -/
 private lemma linear_endpoints_nonneg {c d x y : ℝ} (hxy : y < x)
