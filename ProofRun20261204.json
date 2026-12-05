@@ -1,26 +1,26 @@
 {
   "scope": "Proof run (sorry removal) on lean-DLMF, 2026-12-04/05",
   "baseCommit": "99d02d7d",
-  "headCommit": "1a486053",
+  "headCommit": "a8ab17c2",
   "baselineAdmissions": 1033,
   "summary": {
-    "provedNoAdmittedDependency": 358,
+    "provedNoAdmittedDependency": 366,
     "provedFromAdmissions": 43,
-    "stillAdmitted": 632,
+    "stillAdmitted": 624,
     "otherStatuses": {},
     "removedByArea": {
       "DLMFMathlib/Analysis": 120,
-      "DLMF/Coulomb": 24,
-      "DLMF/OrthogonalPolynomials": 23,
-      "DLMF/Selberg": 23,
-      "DLMF/AsymptoticApproximations": 21,
+      "DLMF/Coulomb": 25,
+      "DLMF/OrthogonalPolynomials": 24,
+      "DLMF/Selberg": 24,
+      "DLMF/AsymptoticApproximations": 22,
       "DLMF/SphericalHarmonics": 19,
       "DLMF/WignerSymbols": 18,
       "DLMF/Mathieu": 17,
       "DLMFMathlib/Combinatorics": 17,
       "DLMF/GeneralizedHypergeometric": 16,
-      "DLMF/AlgebraicAnalytic": 13,
-      "DLMF/EllipticIntegrals": 12,
+      "DLMF/AlgebraicAnalytic": 15,
+      "DLMF/EllipticIntegrals": 11,
       "DLMF/CoalescingSaddles": 10,
       "DLMF/MatrixArgument": 10,
       "DLMF/NumberTheory": 9,
@@ -29,15 +29,15 @@
       "DLMFMathlib/LinearAlgebra": 6,
       "DLMF/QSeries": 5,
       "DLMF/Legendre": 4,
+      "DLMF/Spheroidal": 4,
       "DLMF/Bessel": 3,
+      "DLMF/Lame": 3,
       "DLMF/Painleve": 3,
-      "DLMF/Spheroidal": 3,
       "DLMF/Combinatorics": 2,
       "DLMF/Elementary": 2,
       "DLMF/IncompleteGamma": 2,
       "DLMFMathlib/Algebra": 2,
       "DLMFMathlib/NumberTheory": 2,
-      "DLMF/Lame": 1,
       "DLMF/ParabolicCylinder": 1
     }
   },
@@ -421,7 +421,7 @@
       "declaration": "DLMF.AlgebraicAnalytic.IsEigenfunctionTransform.ae_eq_integral",
       "file": "DLMF/AlgebraicAnalytic/Spectral/Theory.lean",
       "tags": "1.18.E46,1.18.E64",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.AlgebraicAnalytic.tendsto_hankel_kernel",
@@ -445,7 +445,7 @@
       "declaration": "DLMF.AlgebraicAnalytic.IsSymmetricOperator.exists_selfAdjoint_extension_iff",
       "file": "DLMF/AlgebraicAnalytic/Spectral/Theory.lean",
       "tags": "1.18.ix",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.AlgebraicAnalytic.IsSymmetricOperator.adjoint_domain_eq",
@@ -667,7 +667,7 @@
       "declaration": "DLMF.AsymptoticApproximations.laplace_expansion_residues",
       "file": "DLMF/AsymptoticApproximations/Mellin/SmallParameter.lean",
       "tags": "2.5.E43",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.AsymptoticApproximations.Real.BesselEnvelope.strictMonoOn_transition",
@@ -1531,7 +1531,7 @@
       "declaration": "DLMF.Coulomb.coulombEnergyH_zero_eq_besselY",
       "file": "DLMF/Coulomb/Energy/Series.lean",
       "tags": "33.20.E1",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.Coulomb.coulombEnergyH_zero_eq_besselK",
@@ -1849,7 +1849,7 @@
       "declaration": "DLMF.EllipticIntegrals.SymmetricReduction.reductionIntegral_reduction",
       "file": "DLMF/EllipticIntegrals/SymmetricReduction.lean",
       "tags": "19.29.ii",
-      "status": "full"
+      "status": "admitted"
     },
     {
       "declaration": "DLMF.EllipticIntegrals.SymmetricReduction.quadratic_second",
@@ -2377,7 +2377,7 @@
       "declaration": "DLMF.Lame.Real.lameA_eq_lameB",
       "file": "DLMF/Lame/Eigenvalues.lean",
       "tags": "29.3.E5",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.Lame.Real.lameA_sub_lameB_mul_pos",
@@ -2389,7 +2389,7 @@
       "declaration": "DLMF.Lame.Real.lameCF_A0_terminating",
       "file": "DLMF/Lame/Eigenvalues.lean",
       "tags": "29.3.iii",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.Lame.Real.not_isLameStable_iff",
@@ -3949,7 +3949,7 @@
       "declaration": "DLMF.OrthogonalPolynomials.irrational_riemannZeta_three",
       "file": "DLMF/OrthogonalPolynomials/Topics.lean",
       "tags": "",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.OrthogonalPolynomials.verblunsky_theorem",
@@ -4417,7 +4417,7 @@
       "declaration": "DLMF.Selberg.siegel_inequality",
       "file": "DLMF/Selberg/Applications.lean",
       "tags": "",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.Selberg.hasse_davenport",
@@ -4777,7 +4777,7 @@
       "declaration": "DLMF.Spheroidal.exists_isSpheroidalCoeffPrime",
       "file": "DLMF/Spheroidal/FerrersProperties.lean",
       "tags": "30.8.ii",
-      "status": "admitted"
+      "status": "full"
     },
     {
       "declaration": "DLMF.Spheroidal.spheroidalQs_eq_ferrers_series",
