@@ -133,3 +133,36 @@ the repeated fragments, the exact-upstream wrappers. Refuted throughout: its cap
    docstrings, defining lemmas.
 5. Internal duplicates and area placement (Chapter 8, Chapter 33, q-series, Sturm comparison).
 6. Names, long files and proofs.
+
+## 6. Proof run, 2026-12-04/05
+
+Scope: sorry removal by parallel agents, base `99d02d7`, waves 1–53 at `52911e9`…`f3b0c35` plus
+the name-clash fix `1a48605`. Per-declaration results are in `ProofRun20261204.json`; package
+reports, triage and scratch proofs are in `/ufs/braams/TauCetiRoadmap/scratch_dlmf/proofrun/`.
+No statement was changed. Of the 1,033 admissions at the base, 401 are no longer admitted: 358
+are proved with only `propext`, `Classical.choice` and `Quot.sound` (`#print axioms`), and 43 are
+proved from other admitted declarations. The largest gains are in `DLMFMathlib/Analysis` (120),
+Coulomb, orthogonal polynomials and Selberg (23–24 each), Chapter 2, spherical harmonics, the
+Wigner symbols (the 6j/9j/recoupling cluster, 34.3.20 and Gaunt's integral now complete), Mathieu
+(the Ince specifications of §28.31(ii) and their consequences), and Chapter 16. Sixteen helper
+modules were added to keep files under 1500 lines; each proves `_aux` or `_of_…` theorems for
+existing targets.
+
+Owner decisions raised by the run (details in `proofrun/DECISIONS.md`):
+
+1. `coulombEnergyH` at ε = 0 is a junk `limUnder` value and blocks every h-statement at ε = 0;
+   33.20.E8 is likely false at ε = −1/m².
+2. `mathieu_sips` (28.8.3–28.8.7) is false at fixed λ ≠ 0 (an O(λ¹²) error that does not decay);
+   correct at fixed ξ.
+3. Painlevé: `painleveIV_hermiteAsymptotics` (32.11.32) is false at n = 0, with the same formula in
+   DLMF (candidate erratum); `painleveIV_noPoles`, `painleveV_exists_algebraic` false, two more
+   suspected.
+4. Spectral theory: `exists_selfAdjoint_extension_iff` and `rank_l2SolutionSpace_left` false
+   (corrected variant proved for the first); `IsEigenfunctionTransform.ae_eq_integral` needs a
+   measurability hypothesis.
+5. `generalizedHypergeometric_finite_zeros_iff` is partly conjectural; `reductionIntegral_reduction`
+   is tautological; `laplace_expansion_residues` likely needs `−c < p`.
+6. Splits and relocations: `Ince.lean` (1499 lines) needs a split; five relocations would close
+   admissions already proved in scratch (29.3.5, `lameCF_A0_terminating`, the Askey–Wilson limit,
+   `siegel_inequality`, the spheroidal `CoeffPrime` pair).
+7. About 60 unused hypotheses in proved statements, kept pending approval to delete.
