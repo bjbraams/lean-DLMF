@@ -9,6 +9,7 @@ import DLMF.Elementary.ArcsineContinuedFraction
 import DLMF.Elementary.LogarithmContinuedFraction
 import DLMF.Elementary.LogExpAnalysis
 import DLMF.Elementary.OddContinuedFraction
+import DLMF.Elementary.Trigonometric.TanScaledFraction
 public import DLMF.Elementary.Trigonometric.InverseBranches
 public import DLMF.Elementary.Trigonometric.DirectIdentities
 public import DLMF.Core.Basic
@@ -626,8 +627,8 @@ theorem tan_continued_fraction {z : ℂ} (hz : Complex.cos z≠0) :
 theorem tan_scaled_continued_fraction (a : ℂ) {z : ℂ} (hz : |z.re|<π/2) (ha : Complex.cos (a*z)≠0) :
     DLMF.Core.HasContinuedFraction
       (fun k => if k=0 then a*Complex.tan z else ((k:ℂ)^2-a^2)*(Complex.tan z)^2)
-      (fun k => 2*k+1) (Complex.tan (a*z)) := by
-  sorry
+      (fun k => 2*k+1) (Complex.tan (a*z)) :=
+  TanScaledFraction.tan_scaled_continued_fraction' a hz ha
 
 /-- DLMF 4.25.E3: arcsin continued fraction. -/
 @[dlmf 4.25.E3]
@@ -648,8 +649,8 @@ theorem arctan_continued_fraction {z : ℂ} (hz : z∈arctanCutPlane) :
 @[dlmf 4.25.E5]
 theorem exp_arccot_continued_fraction (a : ℂ) {z : ℂ} (hz : z∈arccotCutPlane) :
     DLMF.Core.HasContinuedFraction (fun k => if k=0 then 2*a else a^2+(k:ℂ)^2)
-      (fun k => if k=0 then z-a else (2*k+1)*z) (Complex.exp (2*a*arccotPrincipal z)-1) := by
-  sorry
+      (fun k => if k=0 then z-a else (2*k+1)*z) (Complex.exp (2*a*arccotPrincipal z)-1) :=
+  TanScaledFraction.exp_arccot_continued_fraction' a hz
 
 end DLMF.Elementary
 end
