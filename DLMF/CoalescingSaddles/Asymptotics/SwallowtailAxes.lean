@@ -1,0 +1,665 @@
+/-
+Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+public import DLMF.Core.Basic
+import DLMF.CoalescingSaddles.CanonicalIntegrals.ContourRotation
+import DLMFMathlib.Analysis.Asymptotics.QuadraticStationaryPhase
+import DLMFMathlib.Analysis.Asymptotics.NonstationaryPhaseEndpoints
+
+/-!
+# Stationary-phase asymptotics of the swallowtail integral on the `x`- and `y`-axes
+
+DLMF 36.11.4 for `x → -∞` and 36.11.5 for `y → +∞`. After the scalings `t = q s` with
+`x = -5q⁴`, respectively `y = 5q³/2`, the swallowtail integral `Ψ₃` is `q` times the improper
+integral of `exp(iq⁵φ(s))` with `φ(s) = s⁵ - 5s`, respectively `s⁵ + 5s²/2`, whose real
+stationary points are `s = ±1`, respectively `s = 0, -1`, all nondegenerate. The symmetric partial
+integrals (36.2.4, `hasIntegralWholeLine_cuspoidIntegral`) are split into two tails, bounded by
+`O(q⁻⁵)` by one integration by parts (`norm_integral_exp_phase_tail_le`), and finite pieces with
+one stationary point each, treated by `Asymptotics.isBigO_integral_exp_mul_phase_of_maximum`
+(Duverney, Theorem 7.4). The remainder is `O(q⁻⁴)`, against a leading term of exact order
+`q^{-3/2}`.
+
+## Main results
+
+* `cuspoidIntegral_three_x_atBot_aux`: DLMF 36.11.4 for `x → -∞`.
+* `cuspoidIntegral_three_y_atTop_aux`: DLMF 36.11.5 for `y → +∞`.
+-/
+
+public noncomputable section
+
+open Complex Filter Asymptotics MeasureTheory Set DLMF.Core
+open scoped Real Topology ComplexConjugate
+
+namespace DLMF.CoalescingSaddles
+
+/-- A convergent improper integral over `ℝ` is the limit of the symmetric integrals `∫_{-R}^R`. -/
+theorem tendsto_integral_symm_of_hasIntegralWholeLine {f : ℝ → ℂ} {v : ℂ}
+    (h : HasIntegralWholeLine f v) :
+    Tendsto (fun R : ℝ => ∫ t in -R..R, f t) atTop (𝓝 v) := by
+  obtain ⟨u, w, hu, hw, rfl⟩ := h
+  have h1 := hu.tendsto.comp tendsto_neg_atTop_atBot
+  refine (h1.add hw.tendsto).congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with R hR
+  simp only [Function.comp_apply]
+  exact intervalIntegral.integral_add_adjacent_intervals (hu.intervalIntegrable (by linarith))
+    (hw.intervalIntegrable hR)
+
+/-- Scaling `t = c s`, `c > 0`, in the symmetric integrals: if `∫_{-R}^R f → v`, then
+`∫_{-S}^S f(c s) ds → c⁻¹ v`. -/
+theorem tendsto_integral_symm_comp_mul {f : ℝ → ℂ} {v : ℂ} {c : ℝ} (hc : 0 < c)
+    (h : Tendsto (fun R : ℝ => ∫ t in -R..R, f t) atTop (𝓝 v)) :
+    Tendsto (fun S : ℝ => ∫ s in -S..S, f (c * s)) atTop (𝓝 ((c⁻¹ : ℝ) • v)) := by
+  have h2 := (h.comp (tendsto_id.const_mul_atTop hc)).const_smul (c⁻¹ : ℝ)
+  refine h2.congr' (Eventually.of_forall fun S => ?_)
+  simp only [Function.comp_apply, id]
+  rw [intervalIntegral.integral_comp_mul_left _ hc.ne', mul_neg]
+
+/-- For `φ' > 0`, `φ'' ≥ 0` on `[B, S]`: `‖∫_B^S exp(iλφ) (-φ''/φ'²)‖ ≤ 1/φ'(B) - 1/φ'(S)`. -/
+theorem norm_integral_exp_mul_neg_deriv_inv_le {φ φ' φ'' : ℝ → ℝ} {B S lam : ℝ} (hBS : B ≤ S)
+    (hφ' : ∀ s, HasDerivAt φ' (φ'' s) s) (hc'' : Continuous φ'') (hpos : ∀ s, B ≤ s → 0 < φ' s)
+    (hconv : ∀ s, B ≤ s → 0 ≤ φ'' s) :
+    ‖∫ s in B..S, exp (I * lam * φ s) * ((-(φ'' s / φ' s ^ 2) : ℝ) : ℂ)‖ ≤
+      (φ' B)⁻¹ - (φ' S)⁻¹ := by
+  have hc' : Continuous φ' := continuous_iff_continuousAt.2 fun s => (hφ' s).continuousAt
+  have hne : ∀ s ∈ Icc B S, φ' s ≠ 0 := fun s hs => (hpos s hs.1).ne'
+  have hkc : ContinuousOn (fun s => φ'' s / φ' s ^ 2) (Icc B S) :=
+    hc''.continuousOn.div (hc'.pow 2).continuousOn fun s hs => pow_ne_zero 2 (hne s hs)
+  have hk : ∫ s in B..S, φ'' s / φ' s ^ 2 = (φ' B)⁻¹ - (φ' S)⁻¹ := by
+    have := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun s => -(φ' s)⁻¹) (a := B)
+      (b := S) (f' := fun s => φ'' s / φ' s ^ 2) (fun s hs => by
+        rw [uIcc_of_le hBS] at hs
+        refine ((hφ' s).inv (hne s hs)).neg.congr_deriv ?_
+        ring) (hkc.intervalIntegrable_of_Icc hBS)
+    rw [this]; ring
+  refine (intervalIntegral.norm_integral_le_integral_norm hBS).trans (le_of_eq ?_)
+  rw [← hk]
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  rw [uIcc_of_le hBS] at hs
+  rw [norm_mul, Asymptotics.norm_exp_I_mul_phase, one_mul, norm_real, Real.norm_eq_abs,
+    abs_neg, abs_of_nonneg (div_nonneg (hconv s hs.1) (sq_nonneg _))]
+
+/-- The first-derivative (van der Corput) bound for an oscillatory integral: if `φ' > 0` and
+`φ'' ≥ 0` on `[B, ∞)`, then `‖∫_B^S exp(iλφ)‖ ≤ 2/(λφ'(B))` for all `S ≥ B`, `λ > 0`. -/
+theorem norm_integral_exp_phase_tail_le {φ φ' φ'' : ℝ → ℝ} {B S lam : ℝ} (hBS : B ≤ S)
+    (hlam : 0 < lam) (hφ : ∀ s, HasDerivAt φ (φ' s) s) (hφ' : ∀ s, HasDerivAt φ' (φ'' s) s)
+    (hc'' : Continuous φ'') (hpos : ∀ s, B ≤ s → 0 < φ' s)
+    (hconv : ∀ s, B ≤ s → 0 ≤ φ'' s) :
+    ‖∫ s in B..S, exp (I * lam * φ s)‖ ≤ 2 / (lam * φ' B) := by
+  have hc' : Continuous φ' := continuous_iff_continuousAt.2 fun s => (hφ' s).continuousAt
+  have hne : ∀ s ∈ Icc B S, φ' s ≠ 0 := fun s hs => (hpos s hs.1).ne'
+  set g : ℝ → ℂ := fun s => (((φ' s)⁻¹ : ℝ) : ℂ)
+  set k : ℝ → ℝ := fun s => φ'' s / φ' s ^ 2
+  have hg : ∀ s ∈ Icc B S, HasDerivWithinAt g (((-k s : ℝ)) : ℂ) (Icc B S) s := by
+    intro s hs
+    have := ((hφ' s).inv (hne s hs)).ofReal_comp
+    refine this.hasDerivWithinAt.congr_deriv ?_
+    simp only [k]; push_cast; ring
+  have hkc : ContinuousOn k (Icc B S) :=
+    hc''.continuousOn.div (hc'.pow 2).continuousOn fun s hs => pow_ne_zero 2 (hne s hs)
+  have hibp := Asymptotics.integral_exp_mul_phase_eq_ibp hBS hlam.ne' (p := φ) (p' := φ')
+    (g := g) (g' := fun s => ((-k s : ℝ) : ℂ)) (fun s _ => (hφ s).hasDerivWithinAt) hg
+    hc'.continuousOn (continuous_ofReal.comp_continuousOn hkc.neg)
+  have heq : ∫ s in B..S, exp (I * lam * φ s) =
+      ∫ s in B..S, exp (I * lam * φ s) * (φ' s * g s) := by
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [uIcc_of_le hBS] at hs
+    simp only [g]
+    rw [← ofReal_mul, mul_inv_cancel₀ (hne s hs), ofReal_one, mul_one]
+  have hint : ‖∫ s in B..S, exp (I * lam * φ s) * ((-k s : ℝ) : ℂ)‖ ≤ (φ' B)⁻¹ - (φ' S)⁻¹ :=
+    norm_integral_exp_mul_neg_deriv_inv_le hBS hφ' hc'' hpos hconv
+  have hIx : ‖I * (lam : ℂ)‖ = lam := by
+    rw [norm_mul, norm_I, one_mul, norm_real, Real.norm_of_nonneg hlam.le]
+  rw [heq, hibp]
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_div, hIx, norm_mul, norm_div, norm_one, hIx]
+  have h1 : ‖exp (I * lam * φ S) * g S - exp (I * lam * φ B) * g B‖ ≤
+      (φ' S)⁻¹ + (φ' B)⁻¹ := by
+    refine (norm_sub_le _ _).trans_eq ?_
+    rw [norm_mul, norm_mul, Asymptotics.norm_exp_I_mul_phase,
+      Asymptotics.norm_exp_I_mul_phase, one_mul, one_mul]
+    simp only [g, norm_real, Real.norm_eq_abs]
+    rw [abs_of_pos (inv_pos.2 (hpos S hBS)), abs_of_pos (inv_pos.2 (hpos B le_rfl))]
+  calc ‖exp (I * lam * φ S) * g S - exp (I * lam * φ B) * g B‖ / lam +
+        1 / lam * ‖∫ s in B..S, exp (I * lam * φ s) * ((-k s : ℝ) : ℂ)‖
+      ≤ ((φ' S)⁻¹ + (φ' B)⁻¹) / lam + 1 / lam * ((φ' B)⁻¹ - (φ' S)⁻¹) := by gcongr
+    _ = 2 / (lam * φ' B) := by field_simp; ring
+
+/-- The swallowtail potential on the `x`-axis after `t = q s`, `x = -5q⁴`. -/
+private theorem cuspoidPotential_three_xAxis_scale (q s : ℝ) :
+    cuspoidPotential 3 ((q * s : ℝ) : ℂ) ![-5 * q ^ 4, 0, 0] =
+      ((q ^ 5 * (s ^ 5 - 5 * s) : ℝ) : ℂ) := by
+  simp [cuspoidPotential, Fin.sum_univ_three]; ring
+
+/-- `Ψ₃(-5q⁴, 0, 0)/q` as the limit of `∫_{-S}^S exp(iq⁵(s⁵ - 5s)) ds`. -/
+private theorem tendsto_integral_swallowtailXAxis {q : ℝ} (hq : 0 < q) :
+    Tendsto (fun S : ℝ => ∫ s in -S..S, exp (I * (q ^ 5 : ℝ) * ((s ^ 5 - 5 * s : ℝ) : ℂ)))
+      atTop (𝓝 ((q⁻¹ : ℝ) • cuspoidIntegral 3 ![-5 * q ^ 4, 0, 0])) := by
+  have h := tendsto_integral_symm_comp_mul hq
+    (tendsto_integral_symm_of_hasIntegralWholeLine
+      (hasIntegralWholeLine_cuspoidIntegral 3 ![-5 * q ^ 4, 0, 0]))
+  refine h.congr fun S => intervalIntegral.integral_congr fun s _ => ?_
+  rw [cuspoidPotential_three_xAxis_scale, ofReal_mul, mul_assoc]
+
+/-- `exp(iλ(-y)) = conj(exp(iλy))` for real `λ`, `y`. -/
+theorem exp_I_mul_neg_eq_conj (lam y : ℝ) :
+    exp (I * lam * ((-y : ℝ) : ℂ)) = conj (exp (I * lam * (y : ℂ))) := by
+  rw [← exp_conj]; congr 1; simp [map_mul, conj_ofReal]
+
+/-- Splitting `∫_{-S}^S exp(iλ(s⁵ - 5s)) ds` at `0, ±2` and using the oddness of the phase. -/
+private theorem integral_swallowtailXAxis_split (lam S : ℝ) :
+    ∫ s in -S..S, exp (I * lam * ((s ^ 5 - 5 * s : ℝ) : ℂ)) =
+      ((∫ s in (0 : ℝ)..2, exp (I * lam * ((5 * s - s ^ 5 : ℝ) : ℂ))) +
+        conj (∫ s in (0 : ℝ)..2, exp (I * lam * ((5 * s - s ^ 5 : ℝ) : ℂ)))) +
+      ((∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 * s : ℝ) : ℂ))) +
+        conj (∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 * s : ℝ) : ℂ)))) := by
+  set f : ℝ → ℂ := fun s => exp (I * lam * ((s ^ 5 - 5 * s : ℝ) : ℂ))
+  have hf : Continuous f := by fun_prop
+  have hi : ∀ a b : ℝ, IntervalIntegrable f volume a b := fun a b => hf.intervalIntegrable a b
+  have hneg : ∀ s : ℝ, f (-s) = conj (f s) := fun s => by
+    simp only [f]; rw [← exp_I_mul_neg_eq_conj]; congr 3; ring
+  have h1 : ∫ s in -S..-2, f s = conj (∫ s in (2 : ℝ)..S, f s) := by
+    rw [← intervalIntegral.intervalIntegral_conj, ← intervalIntegral.integral_comp_neg]
+    exact intervalIntegral.integral_congr fun s _ => hneg s
+  have h2 : ∫ s in (-2 : ℝ)..0, f s = ∫ s in (0 : ℝ)..2,
+      exp (I * lam * ((5 * s - s ^ 5 : ℝ) : ℂ)) := by
+    rw [show (0 : ℝ) = -0 by norm_num, ← intervalIntegral.integral_comp_neg, neg_zero]
+    exact intervalIntegral.integral_congr fun s _ => by simp only [f]; congr 3; ring
+  have h3 : ∫ s in (0 : ℝ)..2, f s = conj (∫ s in (0 : ℝ)..2,
+      exp (I * lam * ((5 * s - s ^ 5 : ℝ) : ℂ))) := by
+    rw [← intervalIntegral.intervalIntegral_conj]
+    exact intervalIntegral.integral_congr fun s _ => by
+      simp only [f]; rw [← exp_I_mul_neg_eq_conj]; congr 3; ring
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi _ (-2)) (hi _ S),
+    ← intervalIntegral.integral_add_adjacent_intervals (hi (-2) 0) (hi _ S),
+    ← intervalIntegral.integral_add_adjacent_intervals (hi 0 2) (hi _ S), h1, h2, h3]
+  ring
+
+/-- The derivative of `5s - s⁵`. -/
+private theorem hasDerivAt_five_mul_sub_pow_five (s : ℝ) :
+    HasDerivAt (fun s : ℝ => 5 * s - s ^ 5) (5 - 5 * s ^ 4) s := by
+  convert ((hasDerivAt_id' s).const_mul (5 : ℝ)).sub (hasDerivAt_pow 5 s) using 1; norm_num
+
+/-- Stationary phase at the maximum `s = 1` of `5s - s⁵` on `[0, 2]`. -/
+private theorem swallowtailXAxis_stationary :
+    (fun lam : ℝ => (∫ s in (0 : ℝ)..2, exp (I * lam * ((5 * s - s ^ 5 : ℝ) : ℂ))) -
+      exp (I * (lam * 4 - π / 4)) * (Real.sqrt (π / (10 * lam)) : ℂ)) =O[atTop]
+        (fun lam : ℝ => (lam : ℂ)⁻¹) := by
+  set h : ℝ → ℝ := fun s => 5 * s - s ^ 5
+  have hd : deriv h = fun s => 5 - 5 * s ^ 4 :=
+    funext fun s => (hasDerivAt_five_mul_sub_pow_five s).deriv
+  have hdd : iteratedDeriv 2 h 1 = -20 := by
+    rw [iteratedDeriv_succ', iteratedDeriv_one, hd]
+    have := ((hasDerivAt_pow 4 (1 : ℝ)).const_mul 5).const_sub 5
+    rw [this.deriv]; norm_num
+  have H := Asymptotics.isBigO_integral_exp_mul_phase_of_maximum (a := 0) (b := 2) (t₀ := 1)
+    (by norm_num) ⟨by norm_num, by norm_num⟩ (g := fun _ => (1 : ℂ)) (h := h)
+    contDiffOn_const (by fun_prop)
+    (fun t ht => by
+      rw [hd]; have := ht.1; have := ht.2
+      nlinarith [pow_lt_one₀ ht.1 ht.2 (by norm_num : (4 : ℕ) ≠ 0)])
+    (fun t ht => by
+      rw [hd]; have := ht.1
+      nlinarith [one_lt_pow₀ ht.1 (by norm_num : (4 : ℕ) ≠ 0)])
+    (by rw [hdd]; norm_num)
+  refine H.congr' (Eventually.of_forall fun lam => ?_) EventuallyEq.rfl
+  simp only [one_mul, hdd, h]
+  congr 3
+  · norm_num
+  · congr 1; field_simp; ring
+
+/-- The tail bound for the phase `s⁵ - 5s` on `[2, S]`. -/
+private theorem norm_integral_swallowtailXAxis_tail_le {lam S : ℝ} (hlam : 0 < lam) (hS : 2 ≤ S) :
+    ‖∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 * s : ℝ) : ℂ))‖ ≤ 2 / (lam * 75) := by
+  have h := norm_integral_exp_phase_tail_le (φ := fun s => s ^ 5 - 5 * s)
+    (φ' := fun s => 5 * s ^ 4 - 5) (φ'' := fun s => 20 * s ^ 3) hS hlam
+    (fun s => by
+      convert (hasDerivAt_pow 5 s).sub ((hasDerivAt_id' s).const_mul (5 : ℝ)) using 1
+      norm_num)
+    (fun s => by
+      convert ((hasDerivAt_pow 4 s).const_mul (5 : ℝ)).sub_const 5 using 1
+      norm_num; ring)
+    (by fun_prop)
+    (fun s hs => by nlinarith [pow_le_pow_left₀ (by norm_num) hs 4])
+    (fun s hs => by positivity)
+  norm_num at h ⊢
+  exact h
+
+/-- `Re(exp(iθ) r) = r cos θ` for real `θ`, `r`. -/
+theorem re_exp_I_mul_ofReal (θ r : ℝ) :
+    (exp (I * (θ : ℂ)) * (r : ℂ)).re = r * Real.cos θ := by
+  rw [re_mul_ofReal, mul_comm I, exp_ofReal_mul_I_re, mul_comm]
+
+/-- `‖Ψ - qL‖ = q ‖q⁻¹Ψ - L‖` for `q > 0`. -/
+theorem norm_sub_ofReal_mul_eq {Ψ L : ℂ} {q : ℝ} (hq : 0 < q) :
+    ‖Ψ - (q : ℂ) * L‖ = q * ‖(q⁻¹ : ℝ) • Ψ - L‖ := by
+  have e : Ψ - (q : ℂ) * L = (q : ℂ) * ((q⁻¹ : ℝ) • Ψ - L) := by
+    rw [real_smul, mul_sub, ← mul_assoc, ← ofReal_mul, mul_inv_cancel₀ hq.ne', ofReal_one,
+      one_mul]
+  rw [e, norm_mul, norm_real, Real.norm_of_nonneg hq.le]
+
+/-- 36.11.4 for `x → -∞` in the variable `q = (|x|/5)^{1/4}`, with an `O(q⁻⁴)` remainder. -/
+private theorem swallowtailXAxis_isBigO :
+    (fun q : ℝ => cuspoidIntegral 3 ![-5 * q ^ 4, 0, 0] -
+      ((2 * q * Real.sqrt (π / (10 * q ^ 5)) * Real.cos (4 * q ^ 5 - π / 4) : ℝ) : ℂ))
+      =O[atTop] (fun q : ℝ => (q ^ 4)⁻¹) := by
+  obtain ⟨C, hC⟩ := swallowtailXAxis_stationary.bound
+  have hC' := (tendsto_pow_atTop (n := 5) (by norm_num)).eventually hC
+  refine IsBigO.of_bound (2 * C + 4 / 75) ?_
+  filter_upwards [hC', eventually_gt_atTop 0] with q hCq hq
+  set lam : ℝ := q ^ 5 with hlam_def
+  have hlam : 0 < lam := by positivity
+  set J := ∫ s in (0 : ℝ)..2, exp (I * lam * ((5 * s - s ^ 5 : ℝ) : ℂ))
+  set M : ℂ := exp (I * ((lam * 4 - π / 4 : ℝ) : ℂ)) * (Real.sqrt (π / (10 * lam)) : ℂ)
+  have hJM : ‖J - M‖ ≤ C / lam := by
+    have : ‖J - M‖ ≤ C * ‖((lam : ℂ))⁻¹‖ := by
+      convert hCq using 3; simp only [M]; push_cast; ring_nf
+    rwa [norm_inv, norm_real, Real.norm_of_nonneg hlam.le, ← div_eq_mul_inv] at this
+  have hkey : ‖(q⁻¹ : ℝ) • cuspoidIntegral 3 ![-5 * q ^ 4, 0, 0] - (M + conj M)‖ ≤
+      2 * (C / lam) + 4 / (lam * 75) := by
+    refine le_of_tendsto (((tendsto_integral_swallowtailXAxis hq).sub_const
+      (M + conj M)).norm) ?_
+    filter_upwards [eventually_ge_atTop 2] with S hS
+    rw [integral_swallowtailXAxis_split]
+    set T := ∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 * s : ℝ) : ℂ))
+    have hT : ‖T‖ ≤ 2 / (lam * 75) := norm_integral_swallowtailXAxis_tail_le hlam hS
+    have e : J + conj J + (T + conj T) - (M + conj M) = (J - M) + conj (J - M) + T + conj T := by
+      rw [map_sub]; ring
+    rw [e]
+    have h1 := norm_add_le (J - M + conj (J - M) + T) (conj T)
+    have h2 := norm_add_le (J - M + conj (J - M)) T
+    have h3 := norm_add_le (J - M) (conj (J - M))
+    rw [Complex.norm_conj] at h1 h3
+    have h4 : 4 / (lam * 75) = 2 * (2 / (lam * 75)) := by ring
+    rw [h4]
+    calc _ ≤ ‖J - M‖ + ‖J - M‖ + ‖T‖ + ‖T‖ := by linarith
+      _ ≤ _ := by linarith
+  have htgt : ((2 * q * Real.sqrt (π / (10 * q ^ 5)) * Real.cos (4 * q ^ 5 - π / 4) : ℝ) : ℂ) =
+      (q : ℂ) * (M + conj M) := by
+    rw [add_conj, re_exp_I_mul_ofReal, hlam_def]; push_cast; ring_nf
+  rw [htgt, norm_sub_ofReal_mul_eq hq, norm_inv, Real.norm_of_nonneg (by positivity)]
+  calc q * ‖(q⁻¹ : ℝ) • cuspoidIntegral 3 ![-5 * q ^ 4, 0, 0] - (M + conj M)‖
+      ≤ q * (2 * (C / lam) + 4 / (lam * 75)) := by gcongr
+    _ = (2 * C + 4 / 75) * (q ^ 4)⁻¹ := by rw [hlam_def]; field_simp
+
+/-- `|-5q⁴|/5 = q⁴`. -/
+private theorem abs_neg_five_mul_pow_four_div {q : ℝ} : |-5 * q ^ 4| / 5 = q ^ 4 := by
+  rw [abs_of_nonpos (by nlinarith [pow_two_nonneg (q ^ 2)])]; ring
+
+/-- `(q⁴)^e = q^{4e}` for `q ≥ 0`. -/
+private theorem pow_four_rpow_eq {q : ℝ} (hq : 0 ≤ q) (e : ℝ) : (q ^ 4) ^ e = q ^ (4 * e) := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hq]; norm_num
+
+/-- The amplitude of 36.11.4 in the variable `q`. -/
+private theorem swallowtailXAxis_amplitude {q : ℝ} (hq : 0 < q) :
+    Real.sqrt (2 * π) / (5 * |-5 * q ^ 4| ^ 3) ^ (1 / 8 : ℝ) =
+      2 * q * Real.sqrt (π / (10 * q ^ 5)) := by
+  have h1 : 5 * |-5 * q ^ 4| ^ 3 = (5 * q ^ 3) ^ 4 := by
+    rw [show |-5 * q ^ 4| = 5 * (|-5 * q ^ 4| / 5) by ring, abs_neg_five_mul_pow_four_div]; ring
+  rw [h1, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),
+    show ((4 : ℕ) : ℝ) * (1 / 8) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow,
+    ← Real.sqrt_div' _ (by positivity),
+    ← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 2 * q), ← Real.sqrt_mul (by positivity)]
+  congr 1
+  field_simp
+  ring
+
+/-- `q⁻⁴ = o(2q(π/(10q⁵))^{1/2})` as `q → ∞`. -/
+private theorem isLittleO_inv_pow_four_swallowtailXAxis :
+    (fun q : ℝ => (q ^ 4)⁻¹) =o[atTop] (fun q : ℝ => 2 * q * Real.sqrt (π / (10 * q ^ 5))) := by
+  rw [isLittleO_iff]
+  intro ε hε
+  filter_upwards [(tendsto_pow_atTop (n := 5) (by norm_num)).eventually_ge_atTop
+    (5 / (2 * π * ε ^ 2)), eventually_gt_atTop 0] with q hq5 hq
+  rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity),
+    ← mul_assoc, ← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ ε * (2 * q)),
+    ← Real.sqrt_mul (by positivity), Real.le_sqrt (by positivity) (by positivity),
+    ← sub_nonneg]
+  have h5 : 0 ≤ 2 * π * ε ^ 2 * q ^ 5 - 5 := by
+    rw [div_le_iff₀ (by positivity)] at hq5; linarith
+  have e : (ε * (2 * q)) ^ 2 * (π / (10 * q ^ 5)) - ((q ^ 4)⁻¹) ^ 2 =
+      (2 * π * ε ^ 2 * q ^ 5 - 5) / (5 * q ^ 8) := by
+    field_simp; ring
+  rw [e]; positivity
+
+/-- The swallowtail integral on the `x`-axis, `x → -∞` (DLMF 36.11.4):
+`Ψ₃(x, 0, 0) = (√(2π)/(5|x|³)^{1/8})(cos(4(|x|/5)^{5/4} - π/4) + o(1))`. -/
+theorem cuspoidIntegral_three_x_atBot_aux :
+    (fun x : ℝ => cuspoidIntegral 3 ![x, 0, 0] -
+        ((Real.sqrt (2 * π) / (5 * |x| ^ 3) ^ (1 / 8 : ℝ) *
+          Real.cos (4 * (|x| / 5) ^ (5 / 4 : ℝ) - π / 4) : ℝ) : ℂ)) =o[atBot]
+      (fun x : ℝ => Real.sqrt (2 * π) / (5 * |x| ^ 3) ^ (1 / 8 : ℝ)) := by
+  set qf : ℝ → ℝ := fun x => (|x| / 5) ^ (1 / 4 : ℝ) with hqf
+  have hq : Tendsto qf atBot atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp (tendsto_abs_atBot_atTop.atTop_div_const (by norm_num))
+  have H := (swallowtailXAxis_isBigO.trans_isLittleO
+    isLittleO_inv_pow_four_swallowtailXAxis).comp_tendsto hq
+  have hrep : ∀ x : ℝ, x < 0 → ∃ q, 0 < q ∧ x = -5 * q ^ 4 ∧ qf x = q := by
+    intro x hx
+    have hax : 0 < |x| / 5 := by have := abs_pos.2 hx.ne; positivity
+    refine ⟨qf x, Real.rpow_pos_of_pos hax _, ?_, rfl⟩
+    rw [hqf]; dsimp only
+    rw [show (1 / 4 : ℝ) = ((4 : ℕ) : ℝ)⁻¹ by norm_num, Real.rpow_inv_natCast_pow hax.le
+      (by norm_num), abs_of_neg hx]
+    ring
+  refine H.congr' ?_ ?_
+  · filter_upwards [eventually_lt_atBot 0] with x hx
+    obtain ⟨q, hq0, rfl, hqx⟩ := hrep x hx
+    simp only [Function.comp_apply, hqx]
+    rw [swallowtailXAxis_amplitude hq0, abs_neg_five_mul_pow_four_div,
+      pow_four_rpow_eq hq0.le]
+    norm_num
+  · filter_upwards [eventually_lt_atBot 0] with x hx
+    obtain ⟨q, hq0, rfl, hqx⟩ := hrep x hx
+    simp only [Function.comp_apply, hqx]
+    rw [swallowtailXAxis_amplitude hq0]
+
+/-- The swallowtail potential on the `y`-axis after `t = q s`, `y = 5q³/2`. -/
+private theorem cuspoidPotential_three_yAxis_scale (q s : ℝ) :
+    cuspoidPotential 3 ((q * s : ℝ) : ℂ) ![0, 5 / 2 * q ^ 3, 0] =
+      ((q ^ 5 * (s ^ 5 + 5 / 2 * s ^ 2) : ℝ) : ℂ) := by
+  simp [cuspoidPotential, Fin.sum_univ_three]; ring
+
+/-- `Ψ₃(0, 5q³/2, 0)/q` as the limit of `∫_{-S}^S exp(iq⁵(s⁵ + 5s²/2)) ds`. -/
+private theorem tendsto_integral_swallowtailYAxis {q : ℝ} (hq : 0 < q) :
+    Tendsto (fun S : ℝ => ∫ s in -S..S,
+      exp (I * (q ^ 5 : ℝ) * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ)))
+      atTop (𝓝 ((q⁻¹ : ℝ) • cuspoidIntegral 3 ![0, 5 / 2 * q ^ 3, 0])) := by
+  have h := tendsto_integral_symm_comp_mul hq
+    (tendsto_integral_symm_of_hasIntegralWholeLine
+      (hasIntegralWholeLine_cuspoidIntegral 3 ![0, 5 / 2 * q ^ 3, 0]))
+  refine h.congr fun S => intervalIntegral.integral_congr fun s _ => ?_
+  rw [cuspoidPotential_three_yAxis_scale, ofReal_mul, mul_assoc]
+
+/-- Splitting `∫_{-S}^S exp(iλ(s⁵ + 5s²/2)) ds` at `-2, -1/2, 2`. -/
+private theorem integral_swallowtailYAxis_split (lam S : ℝ) :
+    ∫ s in -S..S, exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ)) =
+      conj (∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 / 2 * s ^ 2 : ℝ) : ℂ))) +
+      (∫ s in (-2 : ℝ)..(-1 / 2), exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))) +
+      conj (∫ s in (-1 / 2 : ℝ)..2, exp (I * lam * ((-(s ^ 5 + 5 / 2 * s ^ 2) : ℝ) : ℂ))) +
+      ∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ)) := by
+  set f : ℝ → ℂ := fun s => exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))
+  have hf : Continuous f := by fun_prop
+  have hi : ∀ a b : ℝ, IntervalIntegrable f volume a b := fun a b => hf.intervalIntegrable a b
+  have h1 : ∫ s in -S..-2, f s =
+      conj (∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 / 2 * s ^ 2 : ℝ) : ℂ))) := by
+    rw [← intervalIntegral.intervalIntegral_conj, ← intervalIntegral.integral_comp_neg]
+    exact intervalIntegral.integral_congr fun s _ => by
+      simp only [f]; rw [← exp_I_mul_neg_eq_conj]; congr 3; ring
+  have h3 : ∫ s in (-1 / 2 : ℝ)..2, f s = conj (∫ s in (-1 / 2 : ℝ)..2,
+      exp (I * lam * ((-(s ^ 5 + 5 / 2 * s ^ 2) : ℝ) : ℂ))) := by
+    rw [← intervalIntegral.intervalIntegral_conj]
+    exact intervalIntegral.integral_congr fun s _ => by
+      simp only [f]; rw [← exp_I_mul_neg_eq_conj, neg_neg]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi _ (-2)) (hi _ S),
+    ← intervalIntegral.integral_add_adjacent_intervals (hi (-2) (-1 / 2)) (hi _ S),
+    ← intervalIntegral.integral_add_adjacent_intervals (hi (-1 / 2) 2) (hi _ S), h1, h3]
+  ring
+
+/-- The derivative of `s⁵ + 5s²/2`. -/
+private theorem hasDerivAt_swallowtailYAxis_phase (s : ℝ) :
+    HasDerivAt (fun s : ℝ => s ^ 5 + 5 / 2 * s ^ 2) (5 * s ^ 4 + 5 * s) s := by
+  convert (hasDerivAt_pow 5 s).add ((hasDerivAt_pow 2 s).const_mul (5 / 2 : ℝ)) using 1
+  norm_num; ring
+
+/-- `5t⁴ + 5t = 5t(t + 1)(t² - t + 1)`. -/
+private theorem swallowtailYAxis_deriv_factor (t : ℝ) :
+    5 * t ^ 4 + 5 * t = 5 * t * ((t + 1) * (t ^ 2 - t + 1)) := by
+  ring
+
+/-- Stationary phase at the maximum `s = -1` of `s⁵ + 5s²/2` on `[-2, -1/2]`. -/
+private theorem swallowtailYAxis_stationary_max :
+    (fun lam : ℝ => (∫ s in (-2 : ℝ)..(-1 / 2),
+        exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))) -
+      exp (I * (lam * (3 / 2) - π / 4)) * (Real.sqrt (2 * π / (15 * lam)) : ℂ)) =O[atTop]
+        (fun lam : ℝ => (lam : ℂ)⁻¹) := by
+  set h : ℝ → ℝ := fun s => s ^ 5 + 5 / 2 * s ^ 2
+  have hd : deriv h = fun s => 5 * s ^ 4 + 5 * s :=
+    funext fun s => (hasDerivAt_swallowtailYAxis_phase s).deriv
+  have hdd : iteratedDeriv 2 h (-1) = -15 := by
+    rw [iteratedDeriv_succ', iteratedDeriv_one, hd]
+    have : HasDerivAt (fun s : ℝ => 5 * s ^ 4 + 5 * s) (-15) (-1) := by
+      convert ((hasDerivAt_pow 4 (-1 : ℝ)).const_mul 5).add
+        ((hasDerivAt_id' (-1 : ℝ)).const_mul (5 : ℝ)) using 1; norm_num
+    rw [this.deriv]
+  have H := Asymptotics.isBigO_integral_exp_mul_phase_of_maximum (a := -2) (b := -1 / 2)
+    (t₀ := -1) (by norm_num) ⟨by norm_num, by norm_num⟩ (g := fun _ => (1 : ℂ)) (h := h)
+    contDiffOn_const (by fun_prop)
+    (fun t ht => by
+      rw [hd]; dsimp only
+      rw [swallowtailYAxis_deriv_factor]
+      have hq : 0 < t ^ 2 - t + 1 := by nlinarith [sq_nonneg (t - 1 / 2)]
+      exact mul_pos_of_neg_of_neg (by linarith [ht.2])
+        (mul_neg_of_neg_of_pos (by linarith [ht.2]) hq))
+    (fun t ht => by
+      rw [hd]; dsimp only
+      rw [swallowtailYAxis_deriv_factor]
+      have hq : 0 < t ^ 2 - t + 1 := by nlinarith [sq_nonneg (t - 1 / 2)]
+      exact mul_neg_of_neg_of_pos (by linarith [ht.2]) (mul_pos (by linarith [ht.1]) hq))
+    (by rw [hdd]; norm_num)
+  refine H.congr' (Eventually.of_forall fun lam => ?_) EventuallyEq.rfl
+  simp only [one_mul, hdd, h]
+  congr 3
+  · norm_num
+  · congr 1; field_simp
+
+/-- Stationary phase at the minimum `s = 0` of `s⁵ + 5s²/2` on `[-1/2, 2]`. -/
+private theorem swallowtailYAxis_stationary_min :
+    (fun lam : ℝ => (∫ s in (-1 / 2 : ℝ)..2,
+        exp (I * lam * ((-(s ^ 5 + 5 / 2 * s ^ 2) : ℝ) : ℂ))) -
+      exp (I * (-(π / 4) : ℝ)) * (Real.sqrt (2 * π / (5 * lam)) : ℂ)) =O[atTop]
+        (fun lam : ℝ => (lam : ℂ)⁻¹) := by
+  set h : ℝ → ℝ := fun s => -(s ^ 5 + 5 / 2 * s ^ 2)
+  have hd : deriv h = fun s => -(5 * s ^ 4 + 5 * s) :=
+    funext fun s => (hasDerivAt_swallowtailYAxis_phase s).neg.deriv
+  have hdd : iteratedDeriv 2 h 0 = -5 := by
+    rw [iteratedDeriv_succ', iteratedDeriv_one, hd]
+    have : HasDerivAt (fun s : ℝ => -(5 * s ^ 4 + 5 * s)) (-5) 0 := by
+      convert (((hasDerivAt_pow 4 (0 : ℝ)).const_mul 5).add
+        ((hasDerivAt_id' (0 : ℝ)).const_mul (5 : ℝ))).neg using 1; norm_num
+    rw [this.deriv]
+  have H := Asymptotics.isBigO_integral_exp_mul_phase_of_maximum (a := -1 / 2) (b := 2)
+    (t₀ := 0) (by norm_num) ⟨by norm_num, by norm_num⟩ (g := fun _ => (1 : ℂ)) (h := h)
+    contDiffOn_const (by fun_prop)
+    (fun t ht => by
+      rw [hd]; dsimp only
+      rw [swallowtailYAxis_deriv_factor, neg_pos]
+      have hq : 0 < t ^ 2 - t + 1 := by nlinarith [sq_nonneg (t - 1 / 2)]
+      exact mul_neg_of_neg_of_pos (by linarith [ht.2]) (mul_pos (by linarith [ht.1]) hq))
+    (fun t ht => by
+      rw [hd]; dsimp only
+      rw [swallowtailYAxis_deriv_factor, neg_lt_zero]
+      have hq : 0 < t ^ 2 - t + 1 := by nlinarith [sq_nonneg (t - 1 / 2)]
+      exact mul_pos (by linarith [ht.1]) (mul_pos (by linarith [ht.1]) hq))
+    (by rw [hdd]; norm_num)
+  refine H.congr' (Eventually.of_forall fun lam => ?_) EventuallyEq.rfl
+  simp only [one_mul, hdd, h]
+  congr 3
+  · push_cast; ring
+  · congr 1; field_simp
+
+/-- The tail bound for the phase `s⁵ + 5s²/2` on `[2, S]`. -/
+private theorem norm_integral_swallowtailYAxis_tail_le {lam S : ℝ} (hlam : 0 < lam) (hS : 2 ≤ S) :
+    ‖∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))‖ ≤
+      2 / (lam * 90) := by
+  have h := norm_integral_exp_phase_tail_le (φ := fun s => s ^ 5 + 5 / 2 * s ^ 2)
+    (φ' := fun s => 5 * s ^ 4 + 5 * s) (φ'' := fun s => 20 * s ^ 3 + 5) hS hlam
+    hasDerivAt_swallowtailYAxis_phase
+    (fun s => by
+      convert ((hasDerivAt_pow 4 s).const_mul (5 : ℝ)).add
+        ((hasDerivAt_id' s).const_mul (5 : ℝ)) using 1
+      norm_num; ring)
+    (by fun_prop)
+    (fun s hs => by nlinarith [pow_le_pow_left₀ (by norm_num) hs 4])
+    (fun s hs => by have : 0 ≤ s := by linarith
+                    positivity)
+  norm_num at h ⊢
+  exact h
+
+/-- The tail bound for the reflected phase `s⁵ - 5s²/2` on `[2, S]`. -/
+private theorem norm_integral_swallowtailYAxis_tail_left_le {lam S : ℝ} (hlam : 0 < lam)
+    (hS : 2 ≤ S) :
+    ‖∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 / 2 * s ^ 2 : ℝ) : ℂ))‖ ≤
+      2 / (lam * 70) := by
+  have h := norm_integral_exp_phase_tail_le (φ := fun s => s ^ 5 - 5 / 2 * s ^ 2)
+    (φ' := fun s => 5 * s ^ 4 - 5 * s) (φ'' := fun s => 20 * s ^ 3 - 5) hS hlam
+    (fun s => by
+      convert (hasDerivAt_pow 5 s).sub ((hasDerivAt_pow 2 s).const_mul (5 / 2 : ℝ)) using 1
+      norm_num; ring)
+    (fun s => by
+      convert ((hasDerivAt_pow 4 s).const_mul (5 : ℝ)).sub
+        ((hasDerivAt_id' s).const_mul (5 : ℝ)) using 1
+      norm_num; ring)
+    (by fun_prop)
+    (fun s hs => by
+      have h3 : 8 ≤ s ^ 3 := by nlinarith [pow_le_pow_left₀ (by norm_num) hs 3]
+      nlinarith)
+    (fun s hs => by nlinarith [pow_le_pow_left₀ (by norm_num) hs 3])
+  norm_num at h ⊢
+  exact h
+
+/-- The decomposition bound behind 36.11.5: the distance of `Ψ₃(0, 5q³/2, 0)/q` from
+`conj M₂ + M₁` is bounded by the errors of the two stationary pieces and the two tails. -/
+private theorem norm_swallowtailYAxis_sub_le {q : ℝ} (hq : 0 < q) (M₁ M₂ : ℂ) :
+    ‖(q⁻¹ : ℝ) • cuspoidIntegral 3 ![0, 5 / 2 * q ^ 3, 0] - (conj M₂ + M₁)‖ ≤
+      ‖(∫ s in (-2 : ℝ)..(-1 / 2), exp (I * (q ^ 5 : ℝ) * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))) -
+          M₁‖ +
+        ‖(∫ s in (-1 / 2 : ℝ)..2,
+          exp (I * (q ^ 5 : ℝ) * ((-(s ^ 5 + 5 / 2 * s ^ 2) : ℝ) : ℂ))) - M₂‖ +
+        2 / (q ^ 5 * 90) + 2 / (q ^ 5 * 70) := by
+  set lam : ℝ := q ^ 5
+  have hlam : 0 < lam := by positivity
+  set J₁ := ∫ s in (-2 : ℝ)..(-1 / 2), exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))
+  set J₂ := ∫ s in (-1 / 2 : ℝ)..2, exp (I * lam * ((-(s ^ 5 + 5 / 2 * s ^ 2) : ℝ) : ℂ))
+  refine le_of_tendsto (((tendsto_integral_swallowtailYAxis hq).sub_const
+    (conj M₂ + M₁)).norm) ?_
+  filter_upwards [eventually_ge_atTop 2] with S hS
+  rw [integral_swallowtailYAxis_split]
+  set T := ∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))
+  set T' := ∫ s in (2 : ℝ)..S, exp (I * lam * ((s ^ 5 - 5 / 2 * s ^ 2 : ℝ) : ℂ))
+  have hT : ‖T‖ ≤ 2 / (lam * 90) := norm_integral_swallowtailYAxis_tail_le hlam hS
+  have hT' : ‖T'‖ ≤ 2 / (lam * 70) := norm_integral_swallowtailYAxis_tail_left_le hlam hS
+  have e : conj T' + J₁ + conj J₂ + T - (conj M₂ + M₁) =
+      conj T' + (J₁ - M₁) + conj (J₂ - M₂) + T := by
+    rw [map_sub]; ring
+  rw [e]
+  have h1 := norm_add_le (conj T' + (J₁ - M₁) + conj (J₂ - M₂)) T
+  have h2 := norm_add_le (conj T' + (J₁ - M₁)) (conj (J₂ - M₂))
+  have h3 := norm_add_le (conj T') (J₁ - M₁)
+  rw [Complex.norm_conj] at h2 h3
+  linarith
+
+/-- 36.11.5 in the variable `q = (2y/5)^{1/3}`, with an `O(q⁻⁴)` remainder. -/
+private theorem swallowtailYAxis_isBigO :
+    (fun q : ℝ => cuspoidIntegral 3 ![0, 5 / 2 * q ^ 3, 0] - (q : ℂ) *
+      (conj (exp (I * (-(π / 4) : ℝ)) * (Real.sqrt (2 * π / (5 * q ^ 5)) : ℂ)) +
+        exp (I * ((q ^ 5 * (3 / 2) - π / 4 : ℝ) : ℂ)) *
+          (Real.sqrt (2 * π / (15 * q ^ 5)) : ℂ)))
+      =O[atTop] (fun q : ℝ => (q ^ 4)⁻¹) := by
+  obtain ⟨C₁, hC₁⟩ := swallowtailYAxis_stationary_max.bound
+  obtain ⟨C₂, hC₂⟩ := swallowtailYAxis_stationary_min.bound
+  have h5 := tendsto_pow_atTop (α := ℝ) (n := 5) (by norm_num)
+  refine IsBigO.of_bound (C₁ + C₂ + 2 / 90 + 2 / 70) ?_
+  filter_upwards [h5.eventually hC₁, h5.eventually hC₂, eventually_gt_atTop 0]
+    with q hq1 hq2 hq
+  set lam : ℝ := q ^ 5 with hlam_def
+  have hlam : 0 < lam := by positivity
+  set J₁ := ∫ s in (-2 : ℝ)..(-1 / 2), exp (I * lam * ((s ^ 5 + 5 / 2 * s ^ 2 : ℝ) : ℂ))
+  set J₂ := ∫ s in (-1 / 2 : ℝ)..2, exp (I * lam * ((-(s ^ 5 + 5 / 2 * s ^ 2) : ℝ) : ℂ))
+  set M₁ : ℂ := exp (I * ((lam * (3 / 2) - π / 4 : ℝ) : ℂ)) *
+    (Real.sqrt (2 * π / (15 * lam)) : ℂ)
+  set M₂ : ℂ := exp (I * (-(π / 4) : ℝ)) * (Real.sqrt (2 * π / (5 * lam)) : ℂ)
+  have hinv : ‖((lam : ℂ))⁻¹‖ = 1 / lam := by
+    rw [norm_inv, norm_real, Real.norm_of_nonneg hlam.le, one_div]
+  have hJ₁ : ‖J₁ - M₁‖ ≤ C₁ / lam := by
+    have : ‖J₁ - M₁‖ ≤ C₁ * ‖((lam : ℂ))⁻¹‖ := by
+      convert hq1 using 3; simp only [M₁]; push_cast; ring_nf
+    rwa [hinv, mul_one_div] at this
+  have hJ₂ : ‖J₂ - M₂‖ ≤ C₂ / lam := by
+    have : ‖J₂ - M₂‖ ≤ C₂ * ‖((lam : ℂ))⁻¹‖ := hq2
+    rwa [hinv, mul_one_div] at this
+  have hkey := (norm_swallowtailYAxis_sub_le hq M₁ M₂).trans
+    (by gcongr : _ ≤ C₁ / lam + C₂ / lam + 2 / (lam * 90) + 2 / (lam * 70))
+  rw [norm_sub_ofReal_mul_eq hq, norm_inv, Real.norm_of_nonneg (by positivity)]
+  calc q * ‖(q⁻¹ : ℝ) • cuspoidIntegral 3 ![0, 5 / 2 * q ^ 3, 0] - (conj M₂ + M₁)‖
+      ≤ q * (C₁ / lam + C₂ / lam + 2 / (lam * 90) + 2 / (lam * 70)) := by gcongr
+    _ = (C₁ + C₂ + 2 / 90 + 2 / 70) * (q ^ 4)⁻¹ := by rw [hlam_def]; field_simp
+
+/-- The leading term of 36.11.5 in the variable `q`. -/
+private theorem swallowtailYAxis_target {q : ℝ} (hq : 0 < q) :
+    exp (I * π / 4) * (Real.sqrt (π / (5 / 2 * q ^ 3)) : ℂ) *
+      (1 - I / Real.sqrt 3 *
+        exp (3 / 2 * I * ((2 * (5 / 2 * q ^ 3) / 5) ^ (5 / 3 : ℝ) : ℝ))) =
+    (q : ℂ) * (conj (exp (I * (-(π / 4) : ℝ)) * (Real.sqrt (2 * π / (5 * q ^ 5)) : ℂ)) +
+      exp (I * ((q ^ 5 * (3 / 2) - π / 4 : ℝ) : ℂ)) *
+        (Real.sqrt (2 * π / (15 * q ^ 5)) : ℂ)) := by
+  have hp : (2 * (5 / 2 * q ^ 3) / 5) ^ (5 / 3 : ℝ) = q ^ 5 := by
+    rw [show 2 * (5 / 2 * q ^ 3) / 5 = q ^ 3 by ring, ← Real.rpow_natCast,
+      ← Real.rpow_mul hq.le]
+    norm_num
+  have hsq : ∀ X : ℝ, q * Real.sqrt X = Real.sqrt (q ^ 2 * X) := fun X => by
+    rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hq.le]
+  have hr : Real.sqrt (π / (5 / 2 * q ^ 3)) = q * Real.sqrt (2 * π / (5 * q ^ 5)) := by
+    rw [hsq]; congr 1; field_simp
+  have hr3 : Real.sqrt (π / (5 / 2 * q ^ 3)) / Real.sqrt 3 =
+      q * Real.sqrt (2 * π / (15 * q ^ 5)) := by
+    rw [← Real.sqrt_div' _ (by norm_num), hsq]
+    congr 1; field_simp; ring
+  have hC : conj (exp (I * (-(π / 4) : ℝ)) * (Real.sqrt (2 * π / (5 * q ^ 5)) : ℂ)) =
+      exp (I * π / 4) * (Real.sqrt (2 * π / (5 * q ^ 5)) : ℂ) := by
+    rw [map_mul, ← exp_conj, conj_ofReal]; congr 2
+    rw [map_mul, conj_I, conj_ofReal]; push_cast; ring
+  have hE : exp (I * ((q ^ 5 * (3 / 2) - π / 4 : ℝ) : ℂ)) =
+      exp (I * π / 4) * (-I) * exp (3 / 2 * I * ((q ^ 5 : ℝ) : ℂ)) := by
+    have hi : exp (-(π / 2 * I)) = -I := by
+      rw [exp_neg, exp_pi_div_two_mul_I, inv_I]
+    rw [← hi, ← exp_add, ← exp_add]; congr 1; push_cast; ring
+  rw [hp]
+  calc _ = exp (I * π / 4) * (Real.sqrt (π / (5 / 2 * q ^ 3)) : ℂ) -
+        exp (I * π / 4) * I * exp (3 / 2 * I * ((q ^ 5 : ℝ) : ℂ)) *
+          ((Real.sqrt (π / (5 / 2 * q ^ 3)) / Real.sqrt 3 : ℝ) : ℂ) := by
+        push_cast; ring
+    _ = _ := by rw [hr3, hr, hC, hE]; push_cast; ring
+
+/-- `(π/y)^{1/2}` in the variable `q`. -/
+private theorem swallowtailYAxis_amplitude {q : ℝ} (hq : 0 < q) :
+    Real.sqrt (π / (5 / 2 * q ^ 3)) = 2 * q * Real.sqrt (π / (10 * q ^ 5)) := by
+  rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 2 * q), ← Real.sqrt_mul (by positivity)]
+  congr 1; field_simp; ring
+
+/-- The swallowtail integral on the `y`-axis, `y → +∞` (DLMF 36.11.5):
+`Ψ₃(0, y, 0) = exp(iπ/4)√(π/y)(1 - (i/√3) exp(3i(2y/5)^{5/3}/2) + o(1))`. -/
+theorem cuspoidIntegral_three_y_atTop_aux :
+    (fun y : ℝ => cuspoidIntegral 3 ![0, y, 0] -
+        exp (I * π / 4) * (Real.sqrt (π / y) : ℂ) *
+          (1 - I / Real.sqrt 3 * exp (3 / 2 * I * ((2 * y / 5) ^ (5 / 3 : ℝ) : ℝ)))) =o[atTop]
+      (fun y : ℝ => Real.sqrt (π / y)) := by
+  set qf : ℝ → ℝ := fun y => (2 * y / 5) ^ (1 / 3 : ℝ) with hqf
+  have hq : Tendsto qf atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)
+      |>.atTop_div_const (by norm_num))
+  have H := (swallowtailYAxis_isBigO.trans_isLittleO
+    isLittleO_inv_pow_four_swallowtailXAxis).comp_tendsto hq
+  have hrep : ∀ y : ℝ, 0 < y → ∃ q, 0 < q ∧ y = 5 / 2 * q ^ 3 ∧ qf y = q := by
+    intro y hy
+    have hay : 0 < 2 * y / 5 := by positivity
+    refine ⟨qf y, Real.rpow_pos_of_pos hay _, ?_, rfl⟩
+    rw [hqf]; dsimp only
+    rw [show (1 / 3 : ℝ) = ((3 : ℕ) : ℝ)⁻¹ by norm_num, Real.rpow_inv_natCast_pow hay.le
+      (by norm_num)]
+    ring
+  refine H.congr' ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0] with y hy
+    obtain ⟨q, hq0, rfl, hqx⟩ := hrep y hy
+    simp only [Function.comp_apply, hqx]
+    rw [swallowtailYAxis_target hq0]
+  · filter_upwards [eventually_gt_atTop 0] with y hy
+    obtain ⟨q, hq0, rfl, hqx⟩ := hrep y hy
+    simp only [Function.comp_apply, hqx]
+    rw [swallowtailYAxis_amplitude hq0]
+
+end DLMF.CoalescingSaddles
