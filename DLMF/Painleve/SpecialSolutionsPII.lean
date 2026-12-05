@@ -33,6 +33,9 @@ import DLMF.Bessel.Basic.Equation
 import DLMF.Painleve.Basic.Transformations
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Algebra.MvPolynomial.Derivation
+import Mathlib.LinearAlgebra.Matrix.MvPolynomial
+import Mathlib.RingTheory.Localization.FractionRing
 
 /-!
 # Special function solutions of Painlevé II–IV (DLMF §32.10(ii)–(iv))
@@ -63,7 +66,12 @@ Hermite and error-function solutions of `PIV`.
 
 The Airy solutions of `PII` are bridged to the Beals–Wong construction of
 `DLMF.Painleve.Airy` (`airyPII`, with the unitCube-root scale `k = -2^{-1/3}`, `k³ = -1/2`); the
-existence statement for `α = n + 1/2` is the Airy hierarchy `airyPIIHierarchy`. The Bessel and
+existence statement for `α = n + 1/2` is the Airy hierarchy `airyPIIHierarchy`. The Wronskian
+formula 32.10.8 is reduced to two bilinear (Hirota) identities for `τ_n`, `τ_{n+1}`; these are
+proved for polynomial Wronskians in `ℂ[z, φ, φ']` with the derivation induced by `φ'' = -(z/2)φ`
+(`airyJetTau`), by induction on `n` through the Toda identity
+`τ_{n+2}τ_n = τ_{n+1}τ_{n+1}'' - τ_{n+1}'²` (the Desnanot–Jacobi identity for Hankel
+determinants of derivatives), in the fraction field, and then evaluated. The Bessel and
 parabolic cylinder solutions of the Riccati equations come from the linear ODEs of `J_ν`, `Y_ν`,
 `U` and `V`.
 -/
@@ -289,6 +297,658 @@ theorem painleveII_airy_three_halves (C₁ C₂ : ℂ) :
   exact painleveII_three_halves hU (fun z hz => hasDerivAt_airyPII_neg_two_cpow C₁ C₂ hz.1)
     fun z hz => hz.2
 
+/-- If entire `A`, `B` satisfy `D²(B·A) = -(z/2)BA` and `(D³ + (z/2)D)(B·A) = -α BA`
+(Hirota derivatives), then `w = A'/A - B'/B` solves `PII` with parameter `α` where `AB ≠ 0`. -/
+theorem isPainleveIIOn_logDeriv_sub_of_bilinear {A B : ℂ → ℂ} {α : ℂ}
+    (hA : Differentiable ℂ A) (hB : Differentiable ℂ B)
+    (H1 : ∀ z, deriv (deriv B) z * A z - 2 * deriv B z * deriv A z + B z * deriv (deriv A) z =
+      -(z / 2) * (B z * A z))
+    (H2 : ∀ z, deriv (deriv (deriv B)) z * A z - 3 * deriv (deriv B) z * deriv A z +
+        3 * deriv B z * deriv (deriv A) z - B z * deriv (deriv (deriv A)) z +
+        z / 2 * (deriv B z * A z - B z * deriv A z) = -α * (B z * A z)) :
+    IsPainleveIIOn α (fun z => deriv A z / A z - deriv B z / B z) {z | A z ≠ 0 ∧ B z ≠ 0} := by
+  have hA1 := hA.deriv
+  have hA2 := hA1.deriv
+  have hB1 := hB.deriv
+  have hB2 := hB1.deriv
+  have hS : IsOpen {z | A z ≠ 0 ∧ B z ≠ 0} :=
+    (isOpen_ne_fun hA.continuous continuous_const).inter
+      (isOpen_ne_fun hB.continuous continuous_const)
+  refine isODE2SolutionOn_of_hasDerivAt hS
+    (v := fun z => (deriv (deriv A) z * A z - deriv A z ^ 2) / A z ^ 2 -
+      (deriv (deriv B) z * B z - deriv B z ^ 2) / B z ^ 2) (fun z hz => ?_) (fun z hz => ?_)
+  · refine (((hA1 z).hasDerivAt.div (hA z).hasDerivAt hz.1).sub
+      ((hB1 z).hasDerivAt.div (hB z).hasDerivAt hz.2)).congr_deriv ?_
+    field_simp [hz.1, hz.2]
+  · have hd := (((((hA2 z).hasDerivAt.mul (hA z).hasDerivAt).sub
+      ((hA1 z).hasDerivAt.pow 2)).div ((hA z).hasDerivAt.pow 2) (pow_ne_zero 2 hz.1)).sub
+      ((((hB2 z).hasDerivAt.mul (hB z).hasDerivAt).sub ((hB1 z).hasDerivAt.pow 2)).div
+        ((hB z).hasDerivAt.pow 2) (pow_ne_zero 2 hz.2)))
+    refine hd.congr_deriv ?_
+    have h1 := H1 z
+    have h2 := H2 z
+    have ha := hz.1
+    have hb := hz.2
+    simp only [painleveIIRhs, Pi.mul_apply, Pi.pow_apply, Pi.sub_apply]
+    generalize A z = a at ha h1 h2 ⊢
+    generalize B z = b at hb h1 h2 ⊢
+    generalize deriv A z = a1 at h1 h2 ⊢
+    generalize deriv B z = b1 at h1 h2 ⊢
+    generalize deriv (deriv A) z = a2 at h1 h2 ⊢
+    generalize deriv (deriv B) z = b2 at h1 h2 ⊢
+    generalize deriv (deriv (deriv A)) z = a3 at h1 h2 ⊢
+    generalize deriv (deriv (deriv B)) z = b3 at h1 h2 ⊢
+    field_simp
+    linear_combination (-(a ^ 2 * b ^ 2) * (3 * (a1 * b - a * b1))) * h1 -
+      (a ^ 3 * b ^ 3) * h2
+
+/-- The Wronskian `τ_n` of an entire function is entire. -/
+theorem differentiable_wronskianTau {φ : ℂ → ℂ} (hφ : Differentiable ℂ φ) (n : ℕ) :
+    Differentiable ℂ (wronskianTau φ n) := by
+  have hk : ∀ k, Differentiable ℂ (iteratedDeriv k φ) := by
+    intro k
+    induction k with
+    | zero => simpa using hφ
+    | succ k ih => rw [iteratedDeriv_succ]; exact ih.deriv
+  have he : wronskianTau φ n = fun z => ∑ σ : Equiv.Perm (Fin n),
+      (Equiv.Perm.sign σ : ℂ) * ∏ i, iteratedDeriv (σ i + i) φ z := by
+    funext z
+    rw [wronskianTau_def, Matrix.det_apply]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    rw [Units.smul_def, zsmul_eq_mul]
+    simp
+  rw [he]
+  fun_prop
+
+/-! ### The Toda identity for Hankel determinants of derivatives -/
+
+section HankelToda
+
+open Matrix
+
+variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+
+/-- The Leibniz rule for a finite product: `D (∏ᵢ fᵢ)` is the sum over `k` of the products in
+which the factor `f k` is replaced by `D (f k)`. -/
+theorem derivation_prod (D : Derivation R A A) {ι : Type*} [DecidableEq ι] (s : Finset ι)
+    (f : ι → A) :
+    D (∏ i ∈ s, f i) = ∑ k ∈ s, ∏ i ∈ s, Function.update f k (D (f k)) i := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha, Derivation.leibniz, ih, Finset.prod_insert ha,
+      Finset.smul_sum, Finset.prod_congr rfl fun i hi =>
+        Function.update_of_ne (ne_of_mem_of_not_mem hi ha) _ f]
+    simp only [Function.update_self, smul_eq_mul]
+    rw [add_comm, mul_comm]
+    congr 1
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [Finset.prod_insert ha, Function.update_of_ne (ne_of_mem_of_not_mem hk ha).symm]
+
+/-- A derivation of a determinant is the sum of the determinants with one column
+differentiated. -/
+theorem derivation_det (D : Derivation R A A) {n : Type*} [Fintype n] [DecidableEq n]
+    (M : Matrix n n A) :
+    D M.det = ∑ k, (M.updateCol k fun i => D (M i k)).det := by
+  simp only [det_apply, map_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Units.smul_def, map_zsmul, derivation_prod, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Units.smul_def]
+  congr 1
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [Function.update_apply, updateCol_apply]
+  split_ifs with h
+  · subst h; rfl
+  · rfl
+
+/-- For the matrix `(D^[f i + g j] u)`, the derivation of its determinant is the sum over `k`
+of the determinants with the column index `g k` raised by one. -/
+theorem derivation_det_hankel (D : Derivation R A A) (u : A) {n : ℕ} (f g : Fin n → ℕ) :
+    D (of fun i j => D^[f i + g j] u).det =
+      ∑ k, (of fun i j => D^[f i + Function.update g k (g k + 1) j] u).det := by
+  rw [derivation_det]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  congr 1
+  ext i j
+  simp only [updateCol_apply, of_apply, Function.update_apply]
+  split_ifs with h
+  · subst h
+    rw [← Function.iterate_succ_apply' D]; rfl
+  · rfl
+
+/-- For the column indices `0, 1, …, n` only the last column contributes to the derivation of
+the determinant of `(D^[f i + j] u)`: the result has column indices `0, …, n - 1, n + 1`. -/
+theorem derivation_det_hankel_id (D : Derivation R A A) (u : A) {n : ℕ} (f : Fin (n + 1) → ℕ) :
+    D (of fun i j : Fin (n + 1) => D^[f i + j] u).det =
+      (of fun i j => D^[f i + Function.update (fun j : Fin (n + 1) => (j : ℕ)) (Fin.last n)
+        (n + 1) j] u).det := by
+  rw [derivation_det_hankel D u f fun j => (j : ℕ), Fin.sum_univ_castSucc]
+  simp only [Fin.val_last]
+  rw [Finset.sum_eq_zero, zero_add]
+  intro k _
+  refine det_zero_of_column_eq (Fin.castSucc_lt_succ (i := k)).ne fun i => ?_
+  simp [Function.update_apply, Fin.ext_iff, Fin.val_succ]
+
+variable {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+
+/-- Jacobi's identity for the adjugate, multiplied by `det M`:
+`det M · det (adj M)₂₂ = (det M)^{|p|} · det M₁₁`. -/
+theorem det_mul_det_toBlocks₂₂_adjugate (M : Matrix (m ⊕ p) (m ⊕ p) R) :
+    M.det * (adjugate M).toBlocks₂₂.det = M.det ^ Fintype.card p * M.toBlocks₁₁.det := by
+  set N := adjugate M
+  have hMN : fromBlocks M.toBlocks₁₁ M.toBlocks₁₂ M.toBlocks₂₁ M.toBlocks₂₂ *
+      fromBlocks N.toBlocks₁₁ N.toBlocks₁₂ N.toBlocks₂₁ N.toBlocks₂₂ =
+      fromBlocks (M.det • 1) 0 0 (M.det • 1) := by
+    rw [fromBlocks_toBlocks, fromBlocks_toBlocks, mul_adjugate, ← fromBlocks_one, fromBlocks_smul]
+    simp only [smul_zero]
+  rw [fromBlocks_multiply] at hMN
+  obtain ⟨-, h12, -, h22⟩ := fromBlocks_inj.mp hMN
+  have hX : M * fromBlocks 1 N.toBlocks₁₂ 0 N.toBlocks₂₂ =
+      fromBlocks M.toBlocks₁₁ 0 M.toBlocks₂₁ (M.det • 1) := by
+    conv_lhs => rw [← fromBlocks_toBlocks M]
+    rw [fromBlocks_multiply, h12, h22]
+    simp
+  have := congrArg det hX
+  rw [det_mul, det_fromBlocks_zero₂₁, det_one, one_mul, det_fromBlocks_zero₁₂, det_smul,
+    det_one, mul_one] at this
+  rw [this, mul_comm]
+
+/-- The Desnanot–Jacobi identity: for a `2 × 2` corner block of the adjugate,
+`det (adj M)₂₂ = det M · det M₁₁`. It is proved for the generic matrix, whose determinant is
+not a zero divisor, and specialised. -/
+theorem det_toBlocks₂₂_adjugate (M : Matrix (m ⊕ p) (m ⊕ p) R) (hp : Fintype.card p = 2) :
+    (adjugate M).toBlocks₂₂.det = M.det * M.toBlocks₁₁.det := by
+  let A' := mvPolynomialX (m ⊕ p) (m ⊕ p) ℤ
+  let f := MvPolynomial.aeval (R := ℤ) fun q : (m ⊕ p) × (m ⊕ p) => M q.1 q.2
+  have hb : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
+      (f.mapMatrix N).toBlocks₂₂ = f.mapMatrix N.toBlocks₂₂ := fun N => rfl
+  have hb1 : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
+      (f.mapMatrix N).toBlocks₁₁ = f.mapMatrix N.toBlocks₁₁ := fun N => rfl
+  suffices h : (adjugate A').toBlocks₂₂.det = A'.det * A'.toBlocks₁₁.det by
+    rw [← mvPolynomialX_mapMatrix_aeval ℤ M, ← AlgHom.map_adjugate, hb, hb1, ← AlgHom.map_det,
+      ← AlgHom.map_det, ← AlgHom.map_det, h, map_mul]
+  apply mul_left_cancel₀ (det_mvPolynomialX_ne_zero (m ⊕ p) ℤ)
+  rw [det_mul_det_toBlocks₂₂_adjugate, hp]
+  ring
+
+/-- Removing the last index `n + 1` of `Fin (n + 2)` leaves the values `0, …, n`. -/
+theorem succAbove_natAdd_one_val {n : ℕ} (a : Fin (n + 1)) :
+    ((Fin.natAdd n (1 : Fin 2)).succAbove a : ℕ) = a := by
+  have : Fin.natAdd n (1 : Fin 2) = Fin.last (n + 1) := Fin.ext (by simp)
+  rw [this, Fin.succAbove_last, Fin.val_castSucc]
+
+/-- Removing the index `n` of `Fin (n + 2)` leaves the values `0, …, n - 1, n + 1`. -/
+theorem succAbove_natAdd_zero_val {n : ℕ} (a : Fin (n + 1)) :
+    ((Fin.natAdd n (0 : Fin 2)).succAbove a : ℕ) =
+      Function.update (fun j : Fin (n + 1) => (j : ℕ)) (Fin.last n) (n + 1) a := by
+  rw [Function.update_apply]
+  rcases Fin.eq_castSucc_or_eq_last a with ⟨b, rfl⟩ | rfl
+  · rw [Fin.succAbove_of_castSucc_lt _ _ (by rw [Fin.lt_def]; simp)]
+    simp [(Fin.castSucc_lt_last b).ne]
+  · rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def]; simp)]
+    simp
+
+/-- The Toda identity `τ_{n+2} τ_n = τ_{n+1} D²τ_{n+1} - (Dτ_{n+1})²` for the Hankel
+determinants `τ_m = det (D^[i+j] u)_{i,j<m}` of a derivation `D`: the Desnanot–Jacobi identity
+for the last two rows and columns of `τ_{n+2}`, whose minors are `τ_{n+1}`, `Dτ_{n+1}` (twice),
+`D²τ_{n+1}` and `τ_n` by the derivative formulas. -/
+theorem hankel_toda (D : Derivation R A A) (u : A) (n : ℕ) :
+    (of fun i j : Fin (n + 2) => D^[i + j] u).det * (of fun i j : Fin n => D^[i + j] u).det =
+      (of fun i j : Fin (n + 1) => D^[i + j] u).det *
+        D (D (of fun i j : Fin (n + 1) => D^[i + j] u).det) -
+        D (of fun i j : Fin (n + 1) => D^[i + j] u).det ^ 2 := by
+  set s := Function.update (fun j : Fin (n + 1) => (j : ℕ)) (Fin.last n) (n + 1) with hs
+  have h1 : D (of fun i j : Fin (n + 1) => D^[i + j] u).det =
+      (of fun i j : Fin (n + 1) => D^[(i : ℕ) + s j] u).det :=
+    derivation_det_hankel_id D u fun i => (i : ℕ)
+  have h1' : D (of fun i j : Fin (n + 1) => D^[i + j] u).det =
+      (of fun i j : Fin (n + 1) => D^[s i + j] u).det := by
+    rw [h1, ← det_transpose]
+    congr 1
+    ext i j
+    simp [add_comm]
+  have h2 : D (D (of fun i j : Fin (n + 1) => D^[i + j] u).det) =
+      (of fun i j : Fin (n + 1) => D^[s i + s j] u).det := by
+    rw [h1', derivation_det_hankel_id D u s]
+  set H := of fun i j : Fin (n + 2) => D^[i + j] u with hH
+  have key := det_toBlocks₂₂_adjugate (H.submatrix finSumFinEquiv finSumFinEquiv) (by simp)
+  rw [adjugate_submatrix_equiv_self, det_submatrix_equiv_self, det_fin_two] at key
+  simp only [toBlocks₂₂, toBlocks₁₁, of_apply, submatrix_apply, finSumFinEquiv_apply_right,
+    finSumFinEquiv_apply_left] at key
+  rw [adjugate_fin_succ_eq_det_submatrix, adjugate_fin_succ_eq_det_submatrix,
+    adjugate_fin_succ_eq_det_submatrix, adjugate_fin_succ_eq_det_submatrix] at key
+  have e0 : H.submatrix (Fin.natAdd n (0 : Fin 2)).succAbove (Fin.natAdd n (0 : Fin 2)).succAbove
+      = of fun i j : Fin (n + 1) => D^[s i + s j] u := by
+    ext i j; simp [hH, succAbove_natAdd_zero_val, hs]
+  have e1 : H.submatrix (Fin.natAdd n (1 : Fin 2)).succAbove (Fin.natAdd n (1 : Fin 2)).succAbove
+      = of fun i j : Fin (n + 1) => D^[i + j] u := by
+    ext i j; simp [hH, succAbove_natAdd_one_val]
+  have e01 : H.submatrix (Fin.natAdd n (0 : Fin 2)).succAbove (Fin.natAdd n (1 : Fin 2)).succAbove
+      = of fun i j : Fin (n + 1) => D^[s i + j] u := by
+    ext i j; simp [hH, succAbove_natAdd_zero_val, succAbove_natAdd_one_val, hs]
+  have e10 : H.submatrix (Fin.natAdd n (1 : Fin 2)).succAbove (Fin.natAdd n (0 : Fin 2)).succAbove
+      = of fun i j : Fin (n + 1) => D^[(i : ℕ) + s j] u := by
+    ext i j; simp [hH, succAbove_natAdd_zero_val, succAbove_natAdd_one_val, hs]
+  have e2 : (of fun i j : Fin n => H (Fin.castAdd 2 i) (Fin.castAdd 2 j)) =
+      of fun i j : Fin n => D^[i + j] u := by
+    ext i j; simp [hH]
+  rw [e0, e1, e01, e10, e2] at key
+  rw [← h2, ← h1, ← h1'] at key
+  simp only [Fin.val_natAdd, Fin.val_zero, Fin.val_one] at key
+  have hn0 : ((-1 : A)) ^ (n + 0 + (n + 0)) = 1 := Even.neg_one_pow ⟨n, by ring⟩
+  have hn1 : ((-1 : A)) ^ (n + 1 + (n + 1)) = 1 := Even.neg_one_pow ⟨n + 1, by ring⟩
+  have hn2 : ((-1 : A)) ^ (n + 1 + (n + 0)) = -1 := Odd.neg_one_pow ⟨n, by ring⟩
+  have hn3 : ((-1 : A)) ^ (n + 0 + (n + 1)) = -1 := Odd.neg_one_pow ⟨n, by ring⟩
+  rw [hn0, hn1, hn2, hn3] at key
+  linear_combination -key
+
+end HankelToda
+
+/-! ### Field identities for the inductive step -/
+
+/-- The field identity behind the inductive step of the first bilinear identity: jets `aₖ`,
+`bₖ`, `cₖ` of `A`, `B`, `C` subject to the Toda identity `C A = B B'' - B'²` (`t`), the first
+(`e`) and second (`f`, parameter `α`) bilinear identities for `(A, B)` and their derivatives
+satisfy the first bilinear identity for `(B, C)`. -/
+theorem bilinear_step_aux₁ {F : Type*} [Field F] [CharZero F]
+    (z α a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 c0 c1 c2 : F)
+    (ha : a0 ≠ 0) (hb : b0 ≠ 0)
+    (t0 : a0 * c0 - b0 * b2 + b1 ^ 2 = 0)
+    (t1 : a0 * c1 + a1 * c0 - b0 * b3 + b1 * b2 = 0)
+    (t2 : a0 * c2 + 2 * a1 * c1 + a2 * c0 - b0 * b4 + b2 ^ 2 = 0)
+    (e0 : a0 * b0 * z / 2 + a0 * b2 - 2 * a1 * b1 + a2 * b0 = 0)
+    (e1 : a0 * b0 / 2 + a0 * b1 * z / 2 + a0 * b3 + a1 * b0 * z / 2 - a1 * b2 - a2 * b1 +
+      a3 * b0 = 0)
+    (e2 : a0 * b1 + a0 * b2 * z / 2 + a0 * b4 + a1 * b0 + a1 * b1 * z + a2 * b0 * z / 2 -
+      2 * a2 * b2 + a4 * b0 = 0)
+    (f0 : a0 * α * b0 + a0 * b1 * z / 2 + a0 * b3 - a1 * b0 * z / 2 - 3 * a1 * b2 + 3 * a2 * b1 -
+      a3 * b0 = 0)
+    (f1 : a0 * α * b1 + a0 * b1 / 2 + a0 * b2 * z / 2 + a0 * b4 + a1 * α * b0 - a1 * b0 / 2 -
+      2 * a1 * b3 - a2 * b0 * z / 2 + 2 * a3 * b1 - a4 * b0 = 0) :
+    b0 * c0 * z / 2 + b0 * c2 - 2 * b1 * c1 + b2 * c0 = 0 := by
+  have hb2 : b2 = (-(a0 * b0 * z / 2) + 2 * a1 * b1 - a2 * b0) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination e0)
+  have ha3 : a3 = (a0 * α * b0 + a0 * b1 * z / 2 - a1 * b0 * z / 2 - 3 * a1 * b2 + 3 * a2 * b1 -
+      (a0 * b0 / 2 + a0 * b1 * z / 2 + a1 * b0 * z / 2 - a1 * b2 - a2 * b1)) / (2 * b0) :=
+    eq_div_of_mul_eq (mul_ne_zero two_ne_zero hb) (by linear_combination e1 - f0)
+  have hb3 : b3 = -(a0 * b0 / 2 + a0 * b1 * z / 2 + a1 * b0 * z / 2 - a1 * b2 - a2 * b1 +
+      a3 * b0) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination e1)
+  have ha4 : a4 = (a0 * α * b1 + a0 * b1 / 2 + a0 * b2 * z / 2 + a1 * α * b0 - a1 * b0 / 2 -
+      2 * a1 * b3 - a2 * b0 * z / 2 + 2 * a3 * b1 - (a0 * b1 + a0 * b2 * z / 2 + a1 * b0 +
+      a1 * b1 * z + a2 * b0 * z / 2 - 2 * a2 * b2)) / (2 * b0) :=
+    eq_div_of_mul_eq (mul_ne_zero two_ne_zero hb) (by linear_combination e2 - f1)
+  have hb4 : b4 = -(a0 * b1 + a0 * b2 * z / 2 + a1 * b0 + a1 * b1 * z + a2 * b0 * z / 2 -
+      2 * a2 * b2 + a4 * b0) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination e2)
+  have hc0 : c0 = (b0 * b2 - b1 ^ 2) / a0 := eq_div_of_mul_eq ha (by linear_combination t0)
+  have hc1 : c1 = (-(a1 * c0) + b0 * b3 - b1 * b2) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination t1)
+  have hc2 : c2 = (-(2 * a1 * c1) - a2 * c0 + b0 * b4 - b2 ^ 2) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination t2)
+  subst hc2 hc1 hc0 hb4 ha4 hb3 ha3 hb2
+  field_simp
+  ring
+
+/-- The field identity behind the inductive step of the second bilinear identity: under the
+hypotheses of `bilinear_step_aux₁` (with one more derivative), `(B, C)` satisfy the second
+bilinear identity with parameter `α + 1`. -/
+theorem bilinear_step_aux₂ {F : Type*} [Field F] [CharZero F]
+    (z α a0 a1 a2 a3 a4 a5 b0 b1 b2 b3 b4 b5 c0 c1 c2 c3 : F)
+    (ha : a0 ≠ 0) (hb : b0 ≠ 0)
+    (t0 : a0 * c0 - b0 * b2 + b1 ^ 2 = 0)
+    (t1 : a0 * c1 + a1 * c0 - b0 * b3 + b1 * b2 = 0)
+    (t2 : a0 * c2 + 2 * a1 * c1 + a2 * c0 - b0 * b4 + b2 ^ 2 = 0)
+    (t3 : a0 * c3 + 3 * a1 * c2 + 3 * a2 * c1 + a3 * c0 - b0 * b5 - b1 * b4 + 2 * b2 * b3 = 0)
+    (e0 : a0 * b0 * z / 2 + a0 * b2 - 2 * a1 * b1 + a2 * b0 = 0)
+    (e1 : a0 * b0 / 2 + a0 * b1 * z / 2 + a0 * b3 + a1 * b0 * z / 2 - a1 * b2 - a2 * b1 +
+      a3 * b0 = 0)
+    (e2 : a0 * b1 + a0 * b2 * z / 2 + a0 * b4 + a1 * b0 + a1 * b1 * z + a2 * b0 * z / 2 -
+      2 * a2 * b2 + a4 * b0 = 0)
+    (e3 : 3 * a0 * b2 / 2 + a0 * b3 * z / 2 + a0 * b5 + 3 * a1 * b1 + 3 * a1 * b2 * z / 2 +
+      a1 * b4 + 3 * a2 * b0 / 2 + 3 * a2 * b1 * z / 2 - 2 * a2 * b3 + a3 * b0 * z / 2 -
+      2 * a3 * b2 + a4 * b1 + a5 * b0 = 0)
+    (f0 : a0 * α * b0 + a0 * b1 * z / 2 + a0 * b3 - a1 * b0 * z / 2 - 3 * a1 * b2 + 3 * a2 * b1 -
+      a3 * b0 = 0)
+    (f1 : a0 * α * b1 + a0 * b1 / 2 + a0 * b2 * z / 2 + a0 * b4 + a1 * α * b0 - a1 * b0 / 2 -
+      2 * a1 * b3 - a2 * b0 * z / 2 + 2 * a3 * b1 - a4 * b0 = 0)
+    (f2 : a0 * α * b2 + a0 * b2 + a0 * b3 * z / 2 + a0 * b5 + 2 * a1 * α * b1 + a1 * b2 * z / 2 -
+      a1 * b4 + a2 * α * b0 - a2 * b0 - a2 * b1 * z / 2 - 2 * a2 * b3 - a3 * b0 * z / 2 +
+      2 * a3 * b2 + a4 * b1 - a5 * b0 = 0) :
+    α * b0 * c0 + b0 * c0 + b0 * c1 * z / 2 + b0 * c3 - b1 * c0 * z / 2 - 3 * b1 * c2 +
+        3 * b2 * c1 - b3 * c0 = 0 := by
+  have hb2 : b2 = (-(a0 * b0 * z / 2) + 2 * a1 * b1 - a2 * b0) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination e0)
+  have ha3 : a3 = (a0 * α * b0 + a0 * b1 * z / 2 - a1 * b0 * z / 2 - 3 * a1 * b2 + 3 * a2 * b1 -
+      (a0 * b0 / 2 + a0 * b1 * z / 2 + a1 * b0 * z / 2 - a1 * b2 - a2 * b1)) / (2 * b0) :=
+    eq_div_of_mul_eq (mul_ne_zero two_ne_zero hb) (by linear_combination e1 - f0)
+  have hb3 : b3 = -(a0 * b0 / 2 + a0 * b1 * z / 2 + a1 * b0 * z / 2 - a1 * b2 - a2 * b1 +
+      a3 * b0) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination e1)
+  have ha4 : a4 = (a0 * α * b1 + a0 * b1 / 2 + a0 * b2 * z / 2 + a1 * α * b0 - a1 * b0 / 2 -
+      2 * a1 * b3 - a2 * b0 * z / 2 + 2 * a3 * b1 - (a0 * b1 + a0 * b2 * z / 2 + a1 * b0 +
+      a1 * b1 * z + a2 * b0 * z / 2 - 2 * a2 * b2)) / (2 * b0) :=
+    eq_div_of_mul_eq (mul_ne_zero two_ne_zero hb) (by linear_combination e2 - f1)
+  have hb4 : b4 = -(a0 * b1 + a0 * b2 * z / 2 + a1 * b0 + a1 * b1 * z + a2 * b0 * z / 2 -
+      2 * a2 * b2 + a4 * b0) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination e2)
+  have ha5 : a5 = (a0 * α * b2 + a0 * b2 + a0 * b3 * z / 2 + 2 * a1 * α * b1 + a1 * b2 * z / 2 -
+      a1 * b4 + a2 * α * b0 - a2 * b0 - a2 * b1 * z / 2 - 2 * a2 * b3 - a3 * b0 * z / 2 +
+      2 * a3 * b2 + a4 * b1 - (3 * a0 * b2 / 2 + a0 * b3 * z / 2 + 3 * a1 * b1 +
+      3 * a1 * b2 * z / 2 + a1 * b4 + 3 * a2 * b0 / 2 + 3 * a2 * b1 * z / 2 - 2 * a2 * b3 +
+      a3 * b0 * z / 2 - 2 * a3 * b2 + a4 * b1)) / (2 * b0) :=
+    eq_div_of_mul_eq (mul_ne_zero two_ne_zero hb) (by linear_combination e3 - f2)
+  have hb5 : b5 = -(3 * a0 * b2 / 2 + a0 * b3 * z / 2 + 3 * a1 * b1 + 3 * a1 * b2 * z / 2 +
+      a1 * b4 + 3 * a2 * b0 / 2 + 3 * a2 * b1 * z / 2 - 2 * a2 * b3 + a3 * b0 * z / 2 -
+      2 * a3 * b2 + a4 * b1 + a5 * b0) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination e3)
+  have hc0 : c0 = (b0 * b2 - b1 ^ 2) / a0 := eq_div_of_mul_eq ha (by linear_combination t0)
+  have hc1 : c1 = (-(a1 * c0) + b0 * b3 - b1 * b2) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination t1)
+  have hc2 : c2 = (-(2 * a1 * c1) - a2 * c0 + b0 * b4 - b2 ^ 2) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination t2)
+  have hc3 : c3 = (-(3 * a1 * c2) - 3 * a2 * c1 - a3 * c0 + b0 * b5 + b1 * b4 - 2 * b2 * b3) / a0 :=
+    eq_div_of_mul_eq ha (by linear_combination t3)
+  subst hc3 hc2 hc1 hc0 hb5 ha5 hb4 ha4 hb3 ha3 hb2
+  field_simp
+  ring
+
+/-- If `B B'' = B'²`, the bilinear identities for `(A, B)` with parameter `α` and `A, B ≠ 0`
+force `2α + 1 = 0`; so the Toda successor of `B` does not vanish for `α = n + 1/2`. -/
+theorem bilinear_nonvanish_aux {F : Type*} [Field F] [CharZero F]
+    (z α a0 a1 a2 a3 b0 b1 b2 b3 : F) (ha : a0 ≠ 0) (hb : b0 ≠ 0)
+    (s0 : b0 * b2 - b1 ^ 2 = 0) (s1 : b0 * b3 - b1 * b2 = 0)
+    (e0 : a0 * b0 * z / 2 + a0 * b2 - 2 * a1 * b1 + a2 * b0 = 0)
+    (e1 : a0 * b0 / 2 + a0 * b1 * z / 2 + a0 * b3 + a1 * b0 * z / 2 - a1 * b2 - a2 * b1 +
+      a3 * b0 = 0)
+    (f0 : a0 * α * b0 + a0 * b1 * z / 2 + a0 * b3 - a1 * b0 * z / 2 - 3 * a1 * b2 + 3 * a2 * b1 -
+      a3 * b0 = 0) :
+    2 * α + 1 = 0 := by
+  have hb2 : b2 = b1 ^ 2 / b0 := eq_div_of_mul_eq hb (by linear_combination s0)
+  have hb3 : b3 = b1 * b2 / b0 := eq_div_of_mul_eq hb (by linear_combination s1)
+  have ha2 : a2 = (-(a0 * b0 * z / 2) - a0 * b2 + 2 * a1 * b1) / b0 :=
+    eq_div_of_mul_eq hb (by linear_combination e0)
+  have ha3 : a3 = -(a0 * b0 / 2 + a0 * b1 * z / 2 + a0 * b3 + a1 * b0 * z / 2 - a1 * b2 -
+      a2 * b1) / b0 :=
+    eq_div_of_mul_eq hb (by linear_combination e1)
+  subst ha3 ha2 hb3 hb2
+  field_simp at f0
+  have h : (2 * α + 1) * (a0 * b0 ^ 3) = 0 := by linear_combination f0
+  exact (mul_eq_zero.mp h).resolve_right (mul_ne_zero ha (pow_ne_zero 3 hb))
+
+/-! ### Polynomial jets of the Airy equation -/
+
+/-- The derivation `∂_z + v ∂_u - (z/2) u ∂_v` of `ℂ[z, u, v]` (variables `X 0`, `X 1`, `X 2`),
+which acts as `d/dz` on `(z, φ, φ')` for a solution of `φ'' = -(z/2)φ`. -/
+noncomputable def airyJetDeriv :
+    Derivation ℂ (MvPolynomial (Fin 3) ℂ) (MvPolynomial (Fin 3) ℂ) :=
+  MvPolynomial.mkDerivation ℂ
+    ![1, MvPolynomial.X 2, -(MvPolynomial.C (1 / 2) * MvPolynomial.X 0 * MvPolynomial.X 1)]
+
+/-- The values of `airyJetDeriv` on the variables. -/
+theorem airyJetDeriv_X (i : Fin 3) : airyJetDeriv (MvPolynomial.X i) =
+    ![1, MvPolynomial.X 2, -(MvPolynomial.C (1 / 2) * MvPolynomial.X 0 * MvPolynomial.X 1)] i :=
+  MvPolynomial.mkDerivation_X ℂ _ i
+
+/-- `airyJetDeriv z = 1`. -/
+theorem airyJetDeriv_X_zero : airyJetDeriv (MvPolynomial.X 0) = 1 := airyJetDeriv_X 0
+
+/-- `airyJetDeriv` kills numerals. -/
+theorem airyJetDeriv_ofNat (k : ℕ) [k.AtLeastTwo] :
+    airyJetDeriv (no_index (OfNat.ofNat k : MvPolynomial (Fin 3) ℂ)) = 0 :=
+  airyJetDeriv.map_natCast k
+
+/-- The polynomial Wronskians `det (airyJetDeriv^[i + j] u)_{i,j<m}` in `ℂ[z, u, v]`; their
+evaluations along `(z, φ, φ')` are the Wronskians `wronskianTau φ m`. -/
+noncomputable def airyJetTau (m : ℕ) : MvPolynomial (Fin 3) ℂ :=
+  (Matrix.of fun i j : Fin m => airyJetDeriv^[i + j] (MvPolynomial.X 1)).det
+
+/-- Evaluation along `(z, φ(z), φ'(z))` intertwines `airyJetDeriv` with `d/dz` when
+`φ'' = -(z/2)φ`. -/
+theorem hasDerivAt_eval_airyJetDeriv {φ φ' : ℂ → ℂ} (h0 : ∀ z, HasDerivAt φ (φ' z) z)
+    (h1 : ∀ z, HasDerivAt φ' (-(z / 2) * φ z) z) (P : MvPolynomial (Fin 3) ℂ) (z : ℂ) :
+    HasDerivAt (fun z => MvPolynomial.eval ![z, φ z, φ' z] P)
+      (MvPolynomial.eval ![z, φ z, φ' z] (airyJetDeriv P)) z := by
+  induction P using MvPolynomial.induction_on with
+  | C a => simpa using hasDerivAt_const z a
+  | add p q hp hq =>
+    simp only [map_add]
+    exact hp.add hq
+  | mul_X p i hp =>
+    have hv : HasDerivAt (fun z => ![z, φ z, φ' z] i)
+        (MvPolynomial.eval ![z, φ z, φ' z] (airyJetDeriv (MvPolynomial.X i))) z := by
+      rw [airyJetDeriv_X]
+      fin_cases i
+      · simpa using hasDerivAt_id' z
+      · simpa using h0 z
+      · simpa [div_eq_inv_mul, mul_assoc] using h1 z
+    simp only [map_mul, MvPolynomial.eval_X]
+    refine (hp.mul hv).congr_deriv ?_
+    rw [Derivation.leibniz]
+    simp only [smul_eq_mul, map_add, map_mul, MvPolynomial.eval_X]
+    ring
+
+local notation "𝔇" => airyJetDeriv
+
+/-- The successor `C` of `B` in the Toda identity `C A = B D²B - (DB)²` does not vanish when
+`A, B ≠ 0` satisfy the two bilinear identities with parameter `m + 1/2` (written with `z = X 0`
+and cleared of the factor `1/2`). Proved in the fraction field. -/
+theorem airyJet_toda_ne_zero {A B C : MvPolynomial (Fin 3) ℂ} {m : ℕ} (hA : A ≠ 0) (hB : B ≠ 0)
+    (e0 : 2 * (𝔇 (𝔇 B) * A - 2 * 𝔇 B * 𝔇 A + B * 𝔇 (𝔇 A)) + MvPolynomial.X 0 * (B * A) = 0)
+    (f0 : 2 * (𝔇 (𝔇 (𝔇 B)) * A - 3 * 𝔇 (𝔇 B) * 𝔇 A + 3 * 𝔇 B * 𝔇 (𝔇 A) - B * 𝔇 (𝔇 (𝔇 A))) +
+      MvPolynomial.X 0 * (𝔇 B * A - B * 𝔇 A) + ((2 * m + 1 : ℕ) : MvPolynomial (Fin 3) ℂ) * (B * A)
+      = 0)
+    (t0 : C * A = B * 𝔇 (𝔇 B) - 𝔇 B * 𝔇 B) :
+    C ≠ 0 := by
+  rintro rfl
+  have e1 := congrArg 𝔇 e0
+  have t1 := congrArg 𝔇 t0
+  simp only [map_add, map_sub, Derivation.leibniz, smul_eq_mul, airyJetDeriv_ofNat,
+    airyJetDeriv_X_zero, map_zero, zero_mul, mul_zero, add_zero] at e1 t0 t1
+  let K := FractionRing (MvPolynomial (Fin 3) ℂ)
+  let ι := algebraMap (MvPolynomial (Fin 3) ℂ) K
+  have inj : Function.Injective ι := IsFractionRing.injective _ K
+  replace e0 := congrArg ι e0
+  replace e1 := congrArg ι e1
+  replace f0 := congrArg ι f0
+  replace t0 := congrArg ι t0
+  replace t1 := congrArg ι t1
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_one, map_natCast] at e0 e1 f0 t0 t1
+  push_cast at f0
+  have h := bilinear_nonvanish_aux (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
+    (ι A) (ι (𝔇 A)) (ι (𝔇 (𝔇 A))) (ι (𝔇 (𝔇 (𝔇 A))))
+    (ι B) (ι (𝔇 B)) (ι (𝔇 (𝔇 B))) (ι (𝔇 (𝔇 (𝔇 B))))
+    ((map_ne_zero_iff ι inj).mpr hA) ((map_ne_zero_iff ι inj).mpr hB)
+    (by linear_combination -t0) (by linear_combination -t1)
+    (by linear_combination (1 / 2 : K) * e0) (by linear_combination (1 / 2 : K) * e1)
+    (by linear_combination (1 / 2 : K) * f0)
+  have h2 : ((2 * m + 2 : ℕ) : K) = 0 := by push_cast; linear_combination h
+  exact absurd (Nat.cast_eq_zero.mp h2) (by omega)
+
+/-- The inductive step: if `A, B ≠ 0` satisfy the two bilinear identities with parameter
+`m + 1/2` (written with `z = X 0` and cleared of the factor `1/2`) and `C A = B D²B - (DB)²`,
+then `B, C` satisfy them with parameter `m + 3/2`. Proved in the fraction field. -/
+theorem airyJet_bilinear_step {A B C : MvPolynomial (Fin 3) ℂ} {m : ℕ} (hA : A ≠ 0) (hB : B ≠ 0)
+    (e0 : 2 * (𝔇 (𝔇 B) * A - 2 * 𝔇 B * 𝔇 A + B * 𝔇 (𝔇 A)) + MvPolynomial.X 0 * (B * A) = 0)
+    (f0 : 2 * (𝔇 (𝔇 (𝔇 B)) * A - 3 * 𝔇 (𝔇 B) * 𝔇 A + 3 * 𝔇 B * 𝔇 (𝔇 A) - B * 𝔇 (𝔇 (𝔇 A))) +
+      MvPolynomial.X 0 * (𝔇 B * A - B * 𝔇 A) + ((2 * m + 1 : ℕ) : MvPolynomial (Fin 3) ℂ) * (B * A)
+      = 0)
+    (t0 : C * A = B * 𝔇 (𝔇 B) - 𝔇 B * 𝔇 B) :
+    (2 * (𝔇 (𝔇 C) * B - 2 * 𝔇 C * 𝔇 B + C * 𝔇 (𝔇 B)) + MvPolynomial.X 0 * (C * B) = 0) ∧
+    (2 * (𝔇 (𝔇 (𝔇 C)) * B - 3 * 𝔇 (𝔇 C) * 𝔇 B + 3 * 𝔇 C * 𝔇 (𝔇 B) - C * 𝔇 (𝔇 (𝔇 B))) +
+      MvPolynomial.X 0 * (𝔇 C * B - C * 𝔇 B) +
+        ((2 * (m + 1) + 1 : ℕ) : MvPolynomial (Fin 3) ℂ) * (C * B) = 0) := by
+  have e1 := congrArg 𝔇 e0
+  have e2 := congrArg 𝔇 e1
+  have e3 := congrArg 𝔇 e2
+  have f1 := congrArg 𝔇 f0
+  have f2 := congrArg 𝔇 f1
+  have t1 := congrArg 𝔇 t0
+  have t2 := congrArg 𝔇 t1
+  have t3 := congrArg 𝔇 t2
+  simp only [map_add, map_sub, Derivation.leibniz, smul_eq_mul, airyJetDeriv_ofNat,
+    airyJetDeriv_X_zero, map_zero, Derivation.map_one_eq_zero] at e1 e2 e3 t1 t2 t3
+  simp only [map_add, map_sub, Derivation.leibniz, smul_eq_mul, airyJetDeriv_ofNat,
+    airyJetDeriv_X_zero, map_zero, Derivation.map_natCast, Derivation.map_one_eq_zero] at f1 f2
+  let K := FractionRing (MvPolynomial (Fin 3) ℂ)
+  let ι := algebraMap (MvPolynomial (Fin 3) ℂ) K
+  have inj : Function.Injective ι := IsFractionRing.injective _ K
+  have hA' : ι A ≠ 0 := (map_ne_zero_iff ι inj).mpr hA
+  have hB' : ι B ≠ 0 := (map_ne_zero_iff ι inj).mpr hB
+  replace e0 := congrArg ι e0
+  replace e1 := congrArg ι e1
+  replace e2 := congrArg ι e2
+  replace e3 := congrArg ι e3
+  replace f0 := congrArg ι f0
+  replace f1 := congrArg ι f1
+  replace f2 := congrArg ι f2
+  replace t0 := congrArg ι t0
+  replace t1 := congrArg ι t1
+  replace t2 := congrArg ι t2
+  replace t3 := congrArg ι t3
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_one] at e0 e1 e2 e3 t0 t1 t2 t3
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_one, map_natCast] at f0 f1 f2
+  push_cast at f0 f1 f2
+  have g1 := bilinear_step_aux₁ (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
+      (ι A) (ι (𝔇 A)) (ι (𝔇 (𝔇 A))) (ι (𝔇 (𝔇 (𝔇 A)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 A)))))
+      (ι B) (ι (𝔇 B)) (ι (𝔇 (𝔇 B))) (ι (𝔇 (𝔇 (𝔇 B)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 B)))))
+      (ι C) (ι (𝔇 C)) (ι (𝔇 (𝔇 C)))
+      hA' hB' (by linear_combination t0) (by linear_combination t1) (by linear_combination t2)
+      (by linear_combination (1 / 2 : K) * e0) (by linear_combination (1 / 2 : K) * e1)
+      (by linear_combination (1 / 2 : K) * e2) (by linear_combination (1 / 2 : K) * f0)
+      (by linear_combination (1 / 2 : K) * f1)
+  have g2 := bilinear_step_aux₂ (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
+      (ι A) (ι (𝔇 A)) (ι (𝔇 (𝔇 A))) (ι (𝔇 (𝔇 (𝔇 A)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 A)))))
+      (ι (𝔇 (𝔇 (𝔇 (𝔇 (𝔇 A))))))
+      (ι B) (ι (𝔇 B)) (ι (𝔇 (𝔇 B))) (ι (𝔇 (𝔇 (𝔇 B)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 B)))))
+      (ι (𝔇 (𝔇 (𝔇 (𝔇 (𝔇 B))))))
+      (ι C) (ι (𝔇 C)) (ι (𝔇 (𝔇 C))) (ι (𝔇 (𝔇 (𝔇 C))))
+      hA' hB' (by linear_combination t0) (by linear_combination t1) (by linear_combination t2)
+      (by linear_combination t3) (by linear_combination (1 / 2 : K) * e0)
+      (by linear_combination (1 / 2 : K) * e1) (by linear_combination (1 / 2 : K) * e2)
+      (by linear_combination (1 / 2 : K) * e3) (by linear_combination (1 / 2 : K) * f0)
+      (by linear_combination (1 / 2 : K) * f1) (by linear_combination (1 / 2 : K) * f2)
+  refine ⟨inj ?_, inj ?_⟩
+  · simp only [map_add, map_sub, map_mul, map_ofNat, map_zero]
+    linear_combination 2 * g1
+  · simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_natCast]
+    push_cast
+    linear_combination 2 * g2
+
+/-- `τ₀ = 1` for the polynomial Wronskians. -/
+theorem airyJetTau_zero : airyJetTau 0 = 1 := Matrix.det_isEmpty
+
+/-- `τ₁ = u` for the polynomial Wronskians. -/
+theorem airyJetTau_one : airyJetTau 1 = MvPolynomial.X 1 := by
+  simp [airyJetTau, Matrix.det_unique]
+
+/-- `2 · C(1/2) = 1` in `ℂ[z, u, v]`. -/
+theorem two_mul_C_half : (2 : MvPolynomial (Fin 3) ℂ) * MvPolynomial.C (1 / 2) = 1 := by
+  rw [← map_ofNat MvPolynomial.C 2, ← map_mul]
+  norm_num
+
+/-- The bilinear identities `D²(τ_{n+1}·τ_n) = -(z/2)τ_{n+1}τ_n` and
+`(D³ + (z/2)D)(τ_{n+1}·τ_n) = -(n + 1/2)τ_{n+1}τ_n` for the polynomial Wronskians, together
+with `τ_n ≠ 0`, `τ_{n+1} ≠ 0`; by induction on `n` through the Toda identity. -/
+theorem airyJetTau_bilinear (n : ℕ) :
+    (2 * (𝔇 (𝔇 (airyJetTau (n + 1))) * airyJetTau n -
+        2 * 𝔇 (airyJetTau (n + 1)) * 𝔇 (airyJetTau n) +
+        airyJetTau (n + 1) * 𝔇 (𝔇 (airyJetTau n))) +
+      MvPolynomial.X 0 * (airyJetTau (n + 1) * airyJetTau n) = 0) ∧
+    (2 * (𝔇 (𝔇 (𝔇 (airyJetTau (n + 1)))) * airyJetTau n -
+        3 * 𝔇 (𝔇 (airyJetTau (n + 1))) * 𝔇 (airyJetTau n) +
+        3 * 𝔇 (airyJetTau (n + 1)) * 𝔇 (𝔇 (airyJetTau n)) -
+        airyJetTau (n + 1) * 𝔇 (𝔇 (𝔇 (airyJetTau n)))) +
+      MvPolynomial.X 0 * (𝔇 (airyJetTau (n + 1)) * airyJetTau n -
+        airyJetTau (n + 1) * 𝔇 (airyJetTau n)) +
+      ((2 * n + 1 : ℕ) : MvPolynomial (Fin 3) ℂ) * (airyJetTau (n + 1) * airyJetTau n) = 0) ∧
+    airyJetTau n ≠ 0 ∧ airyJetTau (n + 1) ≠ 0 := by
+  induction n with
+  | zero =>
+    have d1 : 𝔇 (MvPolynomial.X 1) = MvPolynomial.X 2 := airyJetDeriv_X 1
+    have d2 : 𝔇 (MvPolynomial.X 2) =
+        -(MvPolynomial.C (1 / 2) * MvPolynomial.X 0 * MvPolynomial.X 1) := airyJetDeriv_X 2
+    rw [airyJetTau_zero, airyJetTau_one]
+    simp only [Derivation.map_one_eq_zero, d1, d2, map_neg, Derivation.leibniz, smul_eq_mul,
+      MvPolynomial.derivation_C, airyJetDeriv_X_zero, map_zero, mul_zero, zero_add, Nat.cast_one]
+    refine ⟨?_, ?_, one_ne_zero, MvPolynomial.X_ne_zero 1⟩
+    · linear_combination (-(MvPolynomial.X 0 * MvPolynomial.X 1)) * two_mul_C_half
+    · linear_combination (-(MvPolynomial.X 1 + MvPolynomial.X 0 * MvPolynomial.X 2)) *
+        two_mul_C_half
+  | succ n ih =>
+    obtain ⟨e0, f0, hA, hB⟩ := ih
+    have t0 : airyJetTau (n + 2) * airyJetTau n = airyJetTau (n + 1) *
+        𝔇 (𝔇 (airyJetTau (n + 1))) - 𝔇 (airyJetTau (n + 1)) * 𝔇 (airyJetTau (n + 1)) := by
+      rw [← sq]
+      exact hankel_toda airyJetDeriv (MvPolynomial.X 1) n
+    obtain ⟨g1, g2⟩ := airyJet_bilinear_step hA hB e0 f0 t0
+    exact ⟨g1, g2, hB, airyJet_toda_ne_zero hA hB e0 f0 t0⟩
+
+/-- Evaluation along `(z, φ(z), φ'(z))` turns the derivation `airyJetDeriv` into `d/dz` when
+`φ'' = -(z/2)φ`. -/
+theorem deriv_eval_airyJet {φ : ℂ → ℂ} (h0 : ∀ z, HasDerivAt φ (deriv φ z) z)
+    (h1 : ∀ z, HasDerivAt (deriv φ) (-(z / 2) * φ z) z) (P : MvPolynomial (Fin 3) ℂ) :
+    deriv (fun z => MvPolynomial.eval ![z, φ z, deriv φ z] P) =
+      fun z => MvPolynomial.eval ![z, φ z, deriv φ z] (𝔇 P) :=
+  funext fun z => (hasDerivAt_eval_airyJetDeriv h0 h1 P z).deriv
+
+/-- The derivatives of a solution of `φ'' = -(z/2)φ` are the evaluations of the jets
+`airyJetDeriv^[k] u`. -/
+theorem iteratedDeriv_eq_eval_airyJet {φ : ℂ → ℂ} (h0 : ∀ z, HasDerivAt φ (deriv φ z) z)
+    (h1 : ∀ z, HasDerivAt (deriv φ) (-(z / 2) * φ z) z) (k : ℕ) :
+    iteratedDeriv k φ = fun z => MvPolynomial.eval ![z, φ z, deriv φ z]
+      (𝔇^[k] (MvPolynomial.X 1)) := by
+  induction k with
+  | zero => funext z; simp
+  | succ k ih =>
+    rw [iteratedDeriv_succ, ih, deriv_eval_airyJet h0 h1, Function.iterate_succ_apply']
+
+/-- The Wronskian `τ_n` of a solution of `φ'' = -(z/2)φ` is the evaluation of `airyJetTau n`. -/
+theorem wronskianTau_eq_eval_airyJetTau {φ : ℂ → ℂ} (h0 : ∀ z, HasDerivAt φ (deriv φ z) z)
+    (h1 : ∀ z, HasDerivAt (deriv φ) (-(z / 2) * φ z) z) (n : ℕ) :
+    wronskianTau φ n = fun z => MvPolynomial.eval ![z, φ z, deriv φ z] (airyJetTau n) := by
+  funext z
+  rw [wronskianTau_def, airyJetTau, RingHom.map_det]
+  congr 1
+  ext i j
+  simp [iteratedDeriv_eq_eval_airyJet h0 h1]
+
+/-- The first bilinear identity `D²(τ_{n+1}·τ_n) = -(z/2)τ_{n+1}τ_n` for the Wronskians of a
+solution of `φ'' = -(z/2)φ`. -/
+theorem wronskianTau_bilinear₁ {φ : ℂ → ℂ} (h0 : ∀ z, HasDerivAt φ (deriv φ z) z)
+    (h1 : ∀ z, HasDerivAt (deriv φ) (-(z / 2) * φ z) z) (n : ℕ) (z : ℂ) :
+    deriv (deriv (wronskianTau φ (n + 1))) z * wronskianTau φ n z -
+        2 * deriv (wronskianTau φ (n + 1)) z * deriv (wronskianTau φ n) z +
+        wronskianTau φ (n + 1) z * deriv (deriv (wronskianTau φ n)) z =
+      -(z / 2) * (wronskianTau φ (n + 1) z * wronskianTau φ n z) := by
+  have e := congrArg (MvPolynomial.eval ![z, φ z, deriv φ z]) (airyJetTau_bilinear n).1
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, MvPolynomial.eval_X,
+    Matrix.cons_val_zero] at e
+  rw [wronskianTau_eq_eval_airyJetTau h0 h1 n, wronskianTau_eq_eval_airyJetTau h0 h1 (n + 1)]
+  simp only [deriv_eval_airyJet h0 h1]
+  linear_combination (1 / 2 : ℂ) * e
+
+/-- The second bilinear identity `(D³ + (z/2)D)(τ_{n+1}·τ_n) = -(n + 1/2)τ_{n+1}τ_n` for the
+Wronskians of a solution of `φ'' = -(z/2)φ`. -/
+theorem wronskianTau_bilinear₂ {φ : ℂ → ℂ} (h0 : ∀ z, HasDerivAt φ (deriv φ z) z)
+    (h1 : ∀ z, HasDerivAt (deriv φ) (-(z / 2) * φ z) z) (n : ℕ) (z : ℂ) :
+    deriv (deriv (deriv (wronskianTau φ (n + 1)))) z * wronskianTau φ n z -
+        3 * deriv (deriv (wronskianTau φ (n + 1))) z * deriv (wronskianTau φ n) z +
+        3 * deriv (wronskianTau φ (n + 1)) z * deriv (deriv (wronskianTau φ n)) z -
+        wronskianTau φ (n + 1) z * deriv (deriv (deriv (wronskianTau φ n))) z +
+        z / 2 * (deriv (wronskianTau φ (n + 1)) z * wronskianTau φ n z -
+          wronskianTau φ (n + 1) z * deriv (wronskianTau φ n) z) =
+      -((n : ℂ) + 1 / 2) * (wronskianTau φ (n + 1) z * wronskianTau φ n z) := by
+  have e := congrArg (MvPolynomial.eval ![z, φ z, deriv φ z]) (airyJetTau_bilinear n).2.1
+  simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_natCast, MvPolynomial.eval_X,
+    Matrix.cons_val_zero] at e
+  push_cast at e
+  rw [wronskianTau_eq_eval_airyJetTau h0 h1 n, wronskianTau_eq_eval_airyJetTau h0 h1 (n + 1)]
+  simp only [deriv_eval_airyJet h0 h1]
+  linear_combination (1 / 2 : ℂ) * e
+
 /-- DLMF 32.10.8–32.10.9: for `n = 1, 2, …` and `φ` as in 32.10.5, with the Wronskians
 `τ_n = 𝒲{φ, φ', …, φ^{(n-1)}}`, `w(z; n + 1/2) = d/dz ln(τ_n(z)/τ_{n+1}(z))` solves `PII`
 with `α = n + 1/2` where `τ_nτ_{n+1} ≠ 0` (the logarithmic derivative is written as
@@ -301,7 +961,20 @@ theorem painleveII_airy_wronskian (C₁ C₂ : ℂ) (n : ℕ) (hn : 1 ≤ n) :
       (fun z => deriv (wronskianTau φ n) z / wronskianTau φ n z -
         deriv (wronskianTau φ (n + 1)) z / wronskianTau φ (n + 1) z)
       {z | wronskianTau φ n z ≠ 0 ∧ wronskianTau φ (n + 1) z ≠ 0} := by
-  sorry
+  -- the bilinear identities hold for every `n`, including `n = 0` (DLMF 32.10.4 with `τ₀ = 1`)
+  clear hn
+  intro φ
+  have hk : (-(2 : ℂ) ^ (-1 / 3 : ℂ)) ^ 3 = -1 / 2 := neg_two_cpow_neg_third_cube
+  have hd : deriv φ = airySeedDeriv (-(2 : ℂ) ^ (-1 / 3 : ℂ)) C₁ C₂ :=
+    funext fun z => (hasDerivAt_airySeed _ C₁ C₂ z).deriv
+  have h0 : ∀ z, HasDerivAt φ (deriv φ z) z := fun z => by
+    rw [hd]; exact hasDerivAt_airySeed _ C₁ C₂ z
+  have h1 : ∀ z, HasDerivAt (deriv φ) (-(z / 2) * φ z) z := fun z => by
+    rw [hd]; exact hasDerivAt_airySeedDeriv hk C₁ C₂ z
+  have hφ : Differentiable ℂ φ := fun z => (h0 z).differentiableAt
+  exact isPainleveIIOn_logDeriv_sub_of_bilinear (differentiable_wronskianTau hφ n)
+    (differentiable_wronskianTau hφ (n + 1)) (wronskianTau_bilinear₁ h0 h1 n)
+    (wronskianTau_bilinear₂ h0 h1 n)
 
 /-- DLMF 32.10.10: `w(z; -n - 1/2) = -w(z; n + 1/2)`; more generally `w ↦ -w` maps solutions
 of `PII` with parameter `α` to solutions with parameter `-α`. -/
