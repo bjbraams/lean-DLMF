@@ -7,6 +7,8 @@ module
 
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Data.Matrix.PEquiv
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import DLMF.MatrixArgument.Basic
 public import Mathlib.Analysis.Matrix.Order
@@ -45,6 +47,9 @@ This file develops their properties.
   and beta integrals DLMF 35.4.8 and 35.4.9.
 * `zonalPolynomial_smul`, `zonalPolynomial_neg`: homogeneity of `Z_κ`.
 * `zonalPolynomial_fin_one`: for `m = 1`, `Z_{(k)}(t) = t^k`.
+* `abs_zonalPolynomial_le_pow`: `|Z_κ(T)| ≤ Z_κ(I) ‖T‖^{|κ|}`; with
+  `exists_norm_coeff_mul_zonalPolynomialAtOne_le` it gives the radius of convergence `1` of the
+  series 35.8.1 for `p = q + 1`.
 
 ## Implementation notes
 
@@ -689,7 +694,7 @@ private lemma hasIntegralOn_laplace_leadingMinorPowProd_orthogonal_conj {m : ℕ
       (multivariateGammaVec m (fun j => a + κ j) * (T.det : ℂ) ^ (-a) *
         (leadingMinorPowProd κ ((H : Matrix (Fin m) (Fin m) ℝ) * T⁻¹ *
           (H : Matrix (Fin m) (Fin m) ℝ)ᵀ) : ℂ)) := by
-  set K : Matrix (Fin m) (Fin m) ℝ := (H : Matrix (Fin m) (Fin m) ℝ) with hK
+  set K : Matrix (Fin m) (Fin m) ℝ := (H : Matrix (Fin m) (Fin m) ℝ)
   have hKK : K * Kᵀ = 1 := orthogonalGroup_mul_transpose H
   have hKtK : Kᵀ * K = 1 := orthogonalGroup_transpose_mul H
   have hS : (K * T * Kᵀ).PosDef := posDef_orthogonalGroup_conj H hT
@@ -951,5 +956,505 @@ theorem zonalPolynomial_fin_one (k : ℕ) (T : Matrix (Fin 1) (Fin 1) ℝ) :
     rw [det_orthogonal_conj, Matrix.det_fin_one]
   simp_rw [hint]
   simp
+
+
+/-! ## Growth bounds for the series 35.8.1 -/
+
+/-- The value `Z_κ(I)` (DLMF 35.4.2) is nonnegative for a partition `κ`. -/
+theorem zonalPolynomialAtOne_nonneg {m : ℕ} {κ : Fin m → ℕ} (hκ : Antitone κ) :
+    0 ≤ zonalPolynomialAtOne κ := by
+  unfold zonalPolynomialAtOne partitionalShiftedFactorial
+  refine div_nonneg (mul_nonneg (mul_nonneg (by positivity) (Finset.prod_nonneg fun j _ => ?_))
+    (Finset.prod_nonneg fun j _ => Finset.prod_nonneg fun l _ => ?_))
+    (Finset.prod_nonneg fun j _ => by split_ifs <;> positivity)
+  · refine (ascPochhammer_pos _ _ ?_).le
+    have := j.2
+    have : (j : ℝ) < m := by exact_mod_cast this
+    linarith
+  · split_ifs with h
+    · have h1 : κ l ≤ κ j := hκ h.1.le
+      have h2 : (j : ℝ) < l := by exact_mod_cast h.1
+      have h3 : (κ l : ℝ) ≤ κ j := by exact_mod_cast h1
+      linarith
+    · exact zero_le_one
+
+open scoped Matrix.Norms.L2Operator in
+/-- The determinant of a real symmetric matrix is bounded by the power of its spectral norm. -/
+theorem abs_det_le_l2_opNorm_pow {j : ℕ} {P : Matrix (Fin j) (Fin j) ℝ} (hP : P.IsHermitian) :
+    |P.det| ≤ ‖P‖ ^ j := by
+  have hn : ‖P‖ = ‖(hP.eigenvalues : Fin j → ℝ)‖ := by
+    conv_lhs => rw [hP.spectral_theorem]
+    rw [Unitary.conjStarAlgAut_apply, ← Unitary.coe_star, CStarRing.norm_mul_coe_unitary,
+      CStarRing.norm_coe_unitary_mul, l2_opNorm_diagonal]
+    simp
+  rw [hP.det_eq_prod_eigenvalues, Finset.abs_prod, hn]
+  calc ∏ i, |((hP.eigenvalues i : ℝ) : ℝ)| ≤ ∏ _i : Fin j, ‖(hP.eigenvalues : Fin j → ℝ)‖ :=
+        Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun i _ => by
+          simpa [Real.norm_eq_abs] using norm_le_pi_norm (hP.eigenvalues : Fin j → ℝ) i
+    _ = _ := by simp
+
+open scoped Matrix.Norms.L2Operator in
+/-- A leading principal submatrix of `H T Hᵀ`, `H` orthogonal, has spectral norm at most `‖T‖`. -/
+theorem l2_opNorm_submatrix_conj_le {m j : ℕ} (hj : j ≤ m) (H : Matrix.orthogonalGroup (Fin m) ℝ)
+    (T : Matrix (Fin m) (Fin m) ℝ) :
+    ‖((H : Matrix (Fin m) (Fin m) ℝ) * T * (H : Matrix (Fin m) (Fin m) ℝ)ᵀ).submatrix
+      (Fin.castLE hj) (Fin.castLE hj)‖ ≤ ‖T‖ := by
+  set E : Matrix (Fin j) (Fin m) ℝ := (1 : Matrix (Fin m) (Fin m) ℝ).submatrix (Fin.castLE hj) id
+  set Y := (H : Matrix (Fin m) (Fin m) ℝ) * T * (H : Matrix (Fin m) (Fin m) ℝ)ᵀ
+  have hsub : Y.submatrix (Fin.castLE hj) (Fin.castLE hj) = E * Y * Eᵀ := by
+    ext a b
+    simp [E, Matrix.mul_apply, Matrix.one_apply]
+  have hY : ‖Y‖ = ‖T‖ := by
+    have hHt : (H : Matrix (Fin m) (Fin m) ℝ)ᵀ =
+        ((star H : unitary _) : Matrix (Fin m) (Fin m) ℝ) := by
+      rw [Unitary.coe_star, Matrix.star_eq_conjTranspose,
+        Matrix.conjTranspose_eq_transpose_of_trivial]
+    simp only [Y]
+    rw [hHt, CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul]
+  have hEE : E * Eᴴ = 1 := by
+    rw [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_submatrix,
+      Matrix.transpose_one, ← Matrix.submatrix_mul _ _ _ _ _ Function.bijective_id, Matrix.mul_one,
+      Matrix.submatrix_one _ (Fin.castLE_injective hj)]
+  have hE : ‖E‖ ≤ 1 := by
+    have h := l2_opNorm_conjTranspose_mul_self Eᴴ
+    rw [Matrix.conjTranspose_conjTranspose, hEE, l2_opNorm_conjTranspose] at h
+    rcases Nat.eq_zero_or_pos j with rfl | hj0
+    · rw [Subsingleton.elim E 0, norm_zero]; exact zero_le_one
+    · have : Nonempty (Fin j) := ⟨⟨0, hj0⟩⟩
+      rw [CStarRing.norm_one] at h
+      nlinarith [norm_nonneg E]
+  have hEt : ‖Eᵀ‖ ≤ 1 := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial, l2_opNorm_conjTranspose]; exact hE
+  rw [hsub, ← hY]
+  calc ‖E * Y * Eᵀ‖ ≤ ‖E‖ * ‖Y‖ * ‖Eᵀ‖ :=
+        (l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right (l2_opNorm_mul _ _) (norm_nonneg _))
+    _ ≤ 1 * ‖Y‖ * 1 := by gcongr
+    _ = ‖Y‖ := by ring
+
+
+open scoped Matrix.Norms.L2Operator in
+/-- Sharp bound `|Z_κ(T)| ≤ Z_κ(I) ‖T‖^{|κ|}` for a partition `κ` and symmetric `T`: every
+leading minor of `HTHᵀ` of order `j` is at most `‖T‖^j` in absolute value. -/
+theorem abs_zonalPolynomial_le_pow {m : ℕ} {κ : Fin m → ℕ} (hκ : Antitone κ)
+    {T : Matrix (Fin m) (Fin m) ℝ} (hT : T.IsHermitian) :
+    |zonalPolynomial κ T| ≤ zonalPolynomialAtOne κ * matrixSpectralNorm T ^ (∑ j, κ j) := by
+  have h0 := zonalPolynomialAtOne_nonneg hκ
+  unfold zonalPolynomial
+  rw [abs_mul, abs_of_nonneg h0]
+  refine mul_le_mul_of_nonneg_left ?_ h0
+  rw [← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le_const (C := matrixSpectralNorm T ^ (∑ j, κ j))
+    (Filter.Eventually.of_forall fun H => ?_)).trans (by simp)
+  rw [Real.norm_eq_abs, Finset.abs_prod, ← sum_succ_mul_sub_nextPart κ hκ,
+    ← Finset.prod_pow_eq_pow_sum]
+  refine Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j _ => ?_
+  rw [abs_pow, pow_mul]
+  refine pow_le_pow_left₀ (abs_nonneg _) ?_ _
+  have hj : j.1 + 1 ≤ m := j.2
+  simp only [leadingMinor, hj, dite_true]
+  have hY : ((H : Matrix (Fin m) (Fin m) ℝ) * T * (H : Matrix (Fin m) (Fin m) ℝ)ᵀ).IsHermitian := by
+    simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using
+      isHermitian_mul_mul_conjTranspose (H : Matrix (Fin m) (Fin m) ℝ) hT
+  exact (abs_det_le_l2_opNorm_pow (hY.submatrix _)).trans
+    (pow_le_pow_left₀ (norm_nonneg _) (l2_opNorm_submatrix_conj_le hj H T) _)
+
+/-- If `b` is not a nonpositive integer and `θ > 1`, then `‖(a)_n‖ ≤ C θ^n ‖(b)_n‖`. -/
+theorem exists_norm_ascPochhammer_eval_le_pow (a b : ℂ) (hb : ∀ i : ℕ, b + i ≠ 0) {θ : ℝ}
+    (hθ : 1 < θ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      ‖(ascPochhammer ℂ n).eval a‖ ≤ C * θ ^ n * ‖(ascPochhammer ℂ n).eval b‖ := by
+  obtain ⟨N, hN⟩ := exists_nat_ge ((‖a‖ + θ * ‖b‖) / (θ - 1))
+  have hN' : ‖a‖ + θ * ‖b‖ ≤ (θ - 1) * N := by
+    rw [div_le_iff₀ (by linarith)] at hN; linarith
+  have hne : ∀ n, (ascPochhammer ℂ n).eval b ≠ 0 := by
+    intro n h
+    obtain ⟨i, -, hi⟩ := (ascPochhammer_eval_eq_zero_iff _ _).mp h
+    exact hb i (by rw [hi]; ring)
+  set C : ℝ := ∑ n ∈ Finset.range (N + 1),
+    ‖(ascPochhammer ℂ n).eval a‖ / ‖(ascPochhammer ℂ n).eval b‖
+  have hC : 0 ≤ C := Finset.sum_nonneg fun _ _ => by positivity
+  have hsmall : ∀ n ≤ N, ‖(ascPochhammer ℂ n).eval a‖ ≤ C * θ ^ n *
+      ‖(ascPochhammer ℂ n).eval b‖ := by
+    intro n hn
+    have h1 : ‖(ascPochhammer ℂ n).eval a‖ / ‖(ascPochhammer ℂ n).eval b‖ ≤ C :=
+      Finset.single_le_sum (f := fun n => ‖(ascPochhammer ℂ n).eval a‖ /
+        ‖(ascPochhammer ℂ n).eval b‖) (fun _ _ => by positivity)
+        (Finset.mem_range.mpr (Nat.lt_succ_of_le hn))
+    rw [div_le_iff₀ (norm_pos_iff.mpr (hne n))] at h1
+    calc _ ≤ C * ‖(ascPochhammer ℂ n).eval b‖ := h1
+      _ ≤ C * θ ^ n * ‖(ascPochhammer ℂ n).eval b‖ := by
+        gcongr
+        exact le_mul_of_one_le_right hC (one_le_pow₀ hθ.le)
+  refine ⟨C, hC, fun n => ?_⟩
+  rcases le_or_gt n N with hn | hn
+  · exact hsmall n hn
+  induction n, hn.le using Nat.le_induction with
+  | base => exact hsmall N le_rfl
+  | succ n hNn ih =>
+    rw [ascPochhammer_succ_eval, ascPochhammer_succ_eval, norm_mul, norm_mul]
+    have hstep : ‖a + n‖ ≤ θ * ‖b + n‖ := by
+      have h1 : ‖a + n‖ ≤ ‖a‖ + n := (norm_add_le _ _).trans (by simp)
+      have h2 : (n : ℝ) - ‖b‖ ≤ ‖b + n‖ := by
+        have := norm_sub_norm_le ((n : ℂ)) (-b)
+        simp only [Complex.norm_natCast, norm_neg, sub_neg_eq_add] at this
+        rw [add_comm]; linarith
+      have h3 : (N : ℝ) ≤ n := by exact_mod_cast hNn
+      nlinarith
+    have hrec : ∀ n', ‖(ascPochhammer ℂ n').eval a‖ ≤ C * θ ^ n' * ‖(ascPochhammer ℂ n').eval b‖ →
+        ‖(ascPochhammer ℂ n').eval a‖ * ‖a + n‖ ≤
+          C * θ ^ (n' + 1) * (‖(ascPochhammer ℂ n').eval b‖ * ‖b + n‖) := fun n' h => by
+      calc _ ≤ (C * θ ^ n' * ‖(ascPochhammer ℂ n').eval b‖) * (θ * ‖b + n‖) := by gcongr
+        _ = _ := by ring
+    rcases eq_or_lt_of_le hNn with h | h
+    · exact hrec n (h ▸ hsmall N le_rfl)
+    · exact hrec n (ih h)
+
+/-- For `θ > 1`, `‖[a]_κ‖ ≤ C θ^{|κ|} ∏_j k_j!` for a constant `C` depending on `a`, `m`, `θ`. -/
+theorem exists_norm_partitionalShiftedFactorial_le_pow_mul (m : ℕ) (a : ℂ) {θ : ℝ}
+    (hθ : 1 < θ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ κ : Fin m → ℕ, ‖partitionalShiftedFactorial a κ‖ ≤
+      C * θ ^ (∑ j, κ j) * ∏ j, ((κ j)! : ℝ) := by
+  have h : ∀ j : Fin m, ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      ‖(ascPochhammer ℂ n).eval (a - (j : ℂ) / 2)‖ ≤ C * θ ^ n * (n ! : ℝ) := by
+    intro j
+    obtain ⟨C, hC, hle⟩ := exists_norm_ascPochhammer_eval_le_pow (a - (j : ℂ) / 2) 1
+      (fun i => by norm_cast; omega) hθ
+    refine ⟨C, hC, fun n => ?_⟩
+    have := hle n
+    rwa [ascPochhammer_eval_one, Complex.norm_natCast] at this
+  choose C hC hle using h
+  refine ⟨∏ j, C j, Finset.prod_nonneg fun j _ => hC j, fun κ => ?_⟩
+  rw [partitionalShiftedFactorial, norm_prod, ← Finset.prod_pow_eq_pow_sum,
+    ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => hle j (κ j)
+
+/-- If `Γ_m(b) ≠ 0` and `θ > 1`, then `‖[a]_κ‖ ≤ C θ^{|κ|} ‖[b]_κ‖` for a constant `C`. -/
+theorem exists_norm_partitionalShiftedFactorial_le_pow_mul_norm {m : ℕ} (a : ℂ) {b : ℂ}
+    (hb : multivariateGamma m b ≠ 0) {θ : ℝ} (hθ : 1 < θ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ κ : Fin m → ℕ, ‖partitionalShiftedFactorial a κ‖ ≤
+      C * θ ^ (∑ j, κ j) * ‖partitionalShiftedFactorial b κ‖ := by
+  unfold multivariateGamma at hb
+  have hΓ : ∀ j : Fin m, Complex.Gamma (b - (j : ℂ) / 2) ≠ 0 :=
+    fun j => Finset.prod_ne_zero_iff.mp (right_ne_zero_of_mul hb) j (Finset.mem_univ _)
+  have h : ∀ j : Fin m, ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      ‖(ascPochhammer ℂ n).eval (a - (j : ℂ) / 2)‖ ≤
+        C * θ ^ n * ‖(ascPochhammer ℂ n).eval (b - (j : ℂ) / 2)‖ := fun j =>
+    exists_norm_ascPochhammer_eval_le_pow _ _ (fun i hi => hΓ j (by
+      rw [show b - (j : ℂ) / 2 = -i by linear_combination hi]
+      exact Complex.Gamma_neg_nat_eq_zero i)) hθ
+  choose C hC hle using h
+  refine ⟨∏ j, C j, Finset.prod_nonneg fun j _ => hC j, fun κ => ?_⟩
+  rw [partitionalShiftedFactorial, partitionalShiftedFactorial, norm_prod, norm_prod,
+    ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => hle j (κ j)
+
+/-- For `θ > 1`, `n!² 4^n / (2n)! ≤ C θ^n`. -/
+theorem exists_factorial_sq_mul_four_pow_div_le (θ : ℝ) (hθ : 1 < θ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, (n ! : ℝ) ^ 2 * 4 ^ n / (((2 * n)! : ℕ) : ℝ) ≤ C * θ ^ n := by
+  obtain ⟨C, hC, hle⟩ := exists_norm_ascPochhammer_eval_le_pow 1 (1 / 2)
+    (fun i h => by
+      have := congrArg Complex.re h
+      simp at this
+      linarith [(Nat.cast_nonneg i : (0 : ℝ) ≤ i)]) hθ
+  refine ⟨C, hC, fun n => ?_⟩
+  have h := hle n
+  have hc : (ascPochhammer ℂ n).eval (1 / 2 : ℂ) =
+      (((ascPochhammer ℝ n).eval (1 / 2) : ℝ) : ℂ) := by
+    rw [ascPochhammer_eval₂ (algebraMap ℝ ℂ),
+      show (1 / 2 : ℂ) = algebraMap ℝ ℂ (1 / 2) by simp, Polynomial.eval₂_at_apply]
+    rfl
+  have hp : 0 < (ascPochhammer ℝ n).eval (1 / 2 : ℝ) := ascPochhammer_pos _ _ (by norm_num)
+  rw [ascPochhammer_eval_one, Complex.norm_natCast, hc, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos hp] at h
+  rw [← factorial_mul_four_pow_mul_ascPochhammer_half, div_le_iff₀ (by positivity)]
+  calc (n ! : ℝ) ^ 2 * 4 ^ n = (n ! : ℝ) * 4 ^ n * n ! := by ring
+    _ ≤ (n ! : ℝ) * 4 ^ n * (C * θ ^ n * (ascPochhammer ℝ n).eval (1 / 2)) := by gcongr
+    _ = _ := by ring
+
+
+/-- A real rising factorial, cast to `ℂ`, is the complex rising factorial at the cast point. -/
+theorem ofReal_ascPochhammer_eval (n : ℕ) (x : ℝ) :
+    (((ascPochhammer ℝ n).eval x : ℝ) : ℂ) = (ascPochhammer ℂ n).eval (x : ℂ) := by
+  rw [ascPochhammer_eval₂ (algebraMap ℝ ℂ), show (x : ℂ) = algebraMap ℝ ℂ x from rfl,
+    Polynomial.eval₂_at_apply]
+  rfl
+
+/-- The parts of a partition beyond its length vanish. -/
+theorem eq_zero_of_partitionLength_le {m : ℕ} {κ : Fin m → ℕ} (hκ : Antitone κ) {j : Fin m}
+    (hj : partitionLength κ ≤ j.1) : κ j = 0 := by
+  by_contra h
+  have hsub : Finset.Iic j ⊆ Finset.univ.filter fun i : Fin m => κ i ≠ 0 := fun i hi => by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    have := hκ (Finset.mem_Iic.mp hi)
+    omega
+  have := Finset.card_le_card hsub
+  rw [Fin.card_Iic] at this
+  unfold partitionLength at hj
+  omega
+
+/-- The denominator of DLMF 35.4.2 is at least `∏_j (2k_j)!`. -/
+theorem prod_factorial_two_mul_le {m : ℕ} {κ : Fin m → ℕ} (hκ : Antitone κ) :
+    ∏ j : Fin m, (((2 * κ j)! : ℕ) : ℝ) ≤ ∏ j : Fin m, if j.1 < partitionLength κ then
+        (((2 * κ j + partitionLength κ - 1 - j.1)! : ℕ) : ℝ) else 1 := by
+  refine Finset.prod_le_prod₀ (fun _ _ => by positivity) fun j _ => ?_
+  split_ifs with h
+  · exact_mod_cast Nat.factorial_le (by omega)
+  · rw [eq_zero_of_partitionLength_le hκ (not_lt.mp h)]
+    simp
+
+/-- The numerator product of DLMF 35.4.2 is nonnegative and at most `(2|κ| + m + 1)^{m²}`. -/
+theorem prod_prod_partitionFactor_le {m : ℕ} {κ : Fin m → ℕ} (hκ : Antitone κ) :
+    0 ≤ (∏ j : Fin m, ∏ l : Fin m, if j < l ∧ l.1 < partitionLength κ then
+        (2 * (κ j : ℝ) - 2 * (κ l : ℝ) - (j : ℝ) + (l : ℝ)) else 1) ∧
+      (∏ j : Fin m, ∏ l : Fin m, if j < l ∧ l.1 < partitionLength κ then
+        (2 * (κ j : ℝ) - 2 * (κ l : ℝ) - (j : ℝ) + (l : ℝ)) else 1) ≤
+        (2 * (∑ j, κ j : ℕ) + m + 1 : ℝ) ^ (m * m) := by
+  have hf : ∀ j l : Fin m, 0 ≤ (if j < l ∧ l.1 < partitionLength κ then
+      (2 * (κ j : ℝ) - 2 * (κ l : ℝ) - (j : ℝ) + (l : ℝ)) else 1) ∧
+      (if j < l ∧ l.1 < partitionLength κ then
+      (2 * (κ j : ℝ) - 2 * (κ l : ℝ) - (j : ℝ) + (l : ℝ)) else 1) ≤
+        (2 * (∑ j, κ j : ℕ) + m + 1 : ℝ) := by
+    intro j l
+    have hk : (κ j : ℝ) ≤ (∑ j, κ j : ℕ) := by
+      exact_mod_cast Finset.single_le_sum (fun i _ => Nat.zero_le (κ i)) (Finset.mem_univ j)
+    have hl : (l : ℝ) ≤ m := by exact_mod_cast l.2.le
+    split_ifs with h
+    · have h1 : (κ l : ℝ) ≤ κ j := by exact_mod_cast hκ h.1.le
+      have h2 : (j : ℝ) < l := by exact_mod_cast h.1
+      constructor <;> nlinarith [(Nat.cast_nonneg (κ l) : (0 : ℝ) ≤ κ l),
+        (Nat.cast_nonneg j.1 : (0 : ℝ) ≤ j)]
+    · constructor
+      · exact zero_le_one
+      · have : (0 : ℝ) ≤ (∑ j, κ j : ℕ) := Nat.cast_nonneg _
+        have : (0 : ℝ) ≤ m := Nat.cast_nonneg _
+        linarith
+  refine ⟨Finset.prod_nonneg fun j _ => Finset.prod_nonneg fun l _ => (hf j l).1, ?_⟩
+  calc _ ≤ ∏ _j : Fin m, ∏ _l : Fin m, (2 * (∑ j, κ j : ℕ) + m + 1 : ℝ) :=
+        Finset.prod_le_prod₀ (fun j _ => Finset.prod_nonneg fun l _ => (hf j l).1) fun j _ =>
+          Finset.prod_le_prod₀ (fun l _ => (hf j l).1) fun l _ => (hf j l).2
+    _ = _ := by simp [← pow_mul]
+
+/-- The real shifted factorial `[m/2]_κ` is nonnegative and at most `C θ^{|κ|} ∏_j k_j!`. -/
+theorem exists_partitionalShiftedFactorial_half_le (m : ℕ) {θ : ℝ} (hθ : 1 < θ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ κ : Fin m → ℕ, 0 ≤ partitionalShiftedFactorial ((m : ℝ) / 2) κ ∧
+      partitionalShiftedFactorial ((m : ℝ) / 2) κ ≤ C * θ ^ (∑ j, κ j) * ∏ j, ((κ j)! : ℝ) := by
+  obtain ⟨C, hC, hle⟩ := exists_norm_partitionalShiftedFactorial_le_pow_mul m ((m : ℂ) / 2) hθ
+  refine ⟨C, hC, fun κ => ?_⟩
+  have hpos : 0 ≤ partitionalShiftedFactorial ((m : ℝ) / 2) κ :=
+    Finset.prod_nonneg fun j _ => (ascPochhammer_pos _ _ (by
+      have : (j : ℝ) < m := by exact_mod_cast j.2
+      linarith)).le
+  refine ⟨hpos, ?_⟩
+  have hc : ((partitionalShiftedFactorial ((m : ℝ) / 2) κ : ℝ) : ℂ) =
+      partitionalShiftedFactorial ((m : ℂ) / 2) κ := by
+    unfold partitionalShiftedFactorial
+    push_cast
+    refine Finset.prod_congr rfl fun j _ => ?_
+    rw [ofReal_ascPochhammer_eval]
+    push_cast
+    rfl
+  have h := hle κ
+  rwa [← hc, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hpos] at h
+
+
+/-- For `p = q + 1` and `θ > 1`, the coefficient of the series 35.8.1 times `Z_κ(I) / |κ|!` is at
+most `C θ^{(q+3)|κ|} (2|κ| + m + 1)^{m²}`, for every partition `κ`. -/
+theorem exists_norm_coeff_mul_zonalPolynomialAtOne_le {m q : ℕ} (a : Fin (q + 1) → ℂ)
+    (b : Fin q → ℂ) (hb : ∀ j, multivariateGamma m (b j) ≠ 0) {θ : ℝ} (hθ : 1 < θ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ κ : Fin m → ℕ, Antitone κ →
+      ‖(∏ i, partitionalShiftedFactorial (a i) κ) / (∏ j, partitionalShiftedFactorial (b j) κ)‖ *
+        zonalPolynomialAtOne κ / ((∑ j, κ j)! : ℝ) ≤
+          C * θ ^ ((q + 3) * ∑ j, κ j) * (2 * (∑ j, κ j : ℕ) + m + 1 : ℝ) ^ (m * m) := by
+  choose Cr hCr hr using fun j => exists_norm_partitionalShiftedFactorial_le_pow_mul_norm
+    (a j.castSucc) (hb j) hθ
+  obtain ⟨C1, hC1, h1⟩ := exists_norm_partitionalShiftedFactorial_le_pow_mul m (a (Fin.last q)) hθ
+  obtain ⟨C2, hC2, h2⟩ := exists_partitionalShiftedFactorial_half_le m hθ
+  obtain ⟨C3, hC3, h3⟩ := exists_factorial_sq_mul_four_pow_div_le θ hθ
+  have hCp : 0 ≤ ∏ j, Cr j := Finset.prod_nonneg fun j _ => hCr j
+  refine ⟨(∏ j, Cr j) * C1 * C2 * C3 ^ m, by positivity, fun κ hκ => ?_⟩
+  obtain ⟨hX0, hXB⟩ := prod_prod_partitionFactor_le hκ
+  obtain ⟨hP0, hPle⟩ := h2 κ
+  have hW : 0 < ∏ j : Fin m, (((2 * κ j)! : ℕ) : ℝ) := by positivity
+  have hYW := prod_factorial_two_mul_le hκ
+  set Cp := ∏ j, Cr j
+  set k := ∑ j, κ j
+  set F : ℝ := ∏ j, ((κ j)! : ℝ)
+  set P := partitionalShiftedFactorial ((m : ℝ) / 2) κ
+  set L := ‖partitionalShiftedFactorial (a (Fin.last q)) κ‖
+  set X := ∏ j : Fin m, ∏ l : Fin m, if j < l ∧ l.1 < partitionLength κ then
+    (2 * (κ j : ℝ) - 2 * (κ l : ℝ) - (j : ℝ) + (l : ℝ)) else 1
+  set Y := ∏ j : Fin m, if j.1 < partitionLength κ then
+    (((2 * κ j + partitionLength κ - 1 - j.1)! : ℕ) : ℝ) else 1
+  set W : ℝ := ∏ j : Fin m, (((2 * κ j)! : ℕ) : ℝ)
+  set B : ℝ := (2 * (k : ℕ) + m + 1 : ℝ) ^ (m * m)
+  have hratio : ‖(∏ i, partitionalShiftedFactorial (a i) κ) /
+      (∏ j, partitionalShiftedFactorial (b j) κ)‖ ≤ ((∏ j, Cr j) * θ ^ (q * k)) * L := by
+    rw [Fin.prod_univ_castSucc, norm_div, norm_mul, norm_prod, norm_prod, mul_comm, mul_div_assoc,
+      ← Finset.prod_div_distrib, mul_comm]
+    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+    calc ∏ j, ‖partitionalShiftedFactorial (a j.castSucc) κ‖ /
+          ‖partitionalShiftedFactorial (b j) κ‖ ≤ ∏ j : Fin q, (Cr j * θ ^ k) :=
+          Finset.prod_le_prod₀ (fun _ _ => by positivity) fun j _ =>
+            div_le_of_le_mul₀ (norm_nonneg _) (mul_nonneg (hCr j) (by positivity)) (hr j κ)
+      _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+          Fintype.card_fin, ← pow_mul, mul_comm k q]
+  have hZ : zonalPolynomialAtOne κ / (k ! : ℝ) = 4 ^ k * P * X / Y := by
+    have hdef : zonalPolynomialAtOne κ = (k ! : ℝ) * 2 ^ (2 * k) * P * X / Y := rfl
+    have hk : (k ! : ℝ) ≠ 0 := by positivity
+    rw [hdef, pow_mul]
+    field_simp
+    ring
+  have hG : F ^ 2 * 4 ^ k / W ≤ C3 ^ m * θ ^ k := by
+    have he : F ^ 2 * 4 ^ k / W = ∏ j, (((κ j)! : ℝ) ^ 2 * 4 ^ (κ j) / (((2 * κ j)! : ℕ) : ℝ)) := by
+      rw [Finset.prod_div_distrib, Finset.prod_mul_distrib, Finset.prod_pow,
+        Finset.prod_pow_eq_pow_sum]
+    rw [he]
+    calc _ ≤ ∏ j : Fin m, (C3 * θ ^ (κ j)) :=
+          Finset.prod_le_prod₀ (fun _ _ => by positivity) fun j _ => h3 (κ j)
+      _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+          Fintype.card_fin, Finset.prod_pow_eq_pow_sum]
+  have hstep : 4 ^ k * P * X / Y ≤ 4 ^ k * (C2 * θ ^ k * F) * B / W := by
+    calc 4 ^ k * P * X / Y ≤ 4 ^ k * P * X / W :=
+          div_le_div_of_nonneg_left (by positivity) hW hYW
+      _ ≤ _ := by gcongr
+  rw [mul_div_assoc, hZ]
+  calc _ ≤ (((∏ j, Cr j) * θ ^ (q * k)) * (C1 * θ ^ k * F)) *
+        (4 ^ k * (C2 * θ ^ k * F) * B / W) := by
+        refine mul_le_mul (hratio.trans ?_) hstep (by positivity) (by positivity)
+        exact mul_le_mul_of_nonneg_left (h1 κ) (by positivity)
+    _ = (∏ j, Cr j) * C1 * C2 * θ ^ (q * k + k + k) * B * (F ^ 2 * 4 ^ k / W) := by
+        rw [pow_add, pow_add]; ring
+    _ ≤ (∏ j, Cr j) * C1 * C2 * θ ^ (q * k + k + k) * B * (C3 ^ m * θ ^ k) := by gcongr
+    _ = _ := by rw [show (q + 3) * k = q * k + k + k + k by ring, pow_add]; ring
+
+
+/-- There are at most `(k + 1)^m` partitions of weight `k` with `m` parts. -/
+theorem card_partitions_le (m k : ℕ) : (partitions m k).card ≤ (k + 1) ^ m := by
+  unfold partitions
+  refine (Finset.card_filter_le _ _).trans ?_
+  simp
+
+/-- `∑ (k + 1)^N s^k` converges for `0 ≤ s < 1`. -/
+theorem summable_succ_pow_mul_geometric (N : ℕ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) :
+    Summable fun k : ℕ => ((k : ℝ) + 1) ^ N * s ^ k := by
+  refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_)
+    (((summable_pow_mul_geometric_of_norm_lt_one N (r := s)
+      (by rwa [Real.norm_eq_abs, abs_of_nonneg hs0])).mul_left (2 ^ N)).add
+      (summable_geometric_of_lt_one hs0 hs1))
+  have h : ((k : ℝ) + 1) ^ N ≤ 2 ^ N * (k : ℝ) ^ N + 1 := by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · rcases Nat.eq_zero_or_pos N with rfl | hN
+      · norm_num
+      · simp [zero_pow hN.ne']
+    · have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      calc ((k : ℝ) + 1) ^ N ≤ (2 * k) ^ N := pow_le_pow_left₀ (by positivity) (by linarith) N
+        _ ≤ _ := by rw [mul_pow]; linarith
+  calc ((k : ℝ) + 1) ^ N * s ^ k ≤ (2 ^ N * (k : ℝ) ^ N + 1) * s ^ k := by gcongr
+    _ = _ := by ring
+
+/-- `|κ|! ≤ m^{|κ|} ∏_j k_j!`: the multinomial coefficient is at most `m^{|κ|}`. -/
+theorem factorial_sum_le_pow_mul_prod_factorial {m : ℕ} (κ : Fin m → ℕ) :
+    ((∑ j, κ j)! : ℝ) ≤ (m : ℝ) ^ (∑ j, κ j) * ∏ j, ((κ j)! : ℝ) := by
+  have h1 : Nat.multinomial Finset.univ κ ≤ m ^ (∑ j, κ j) := by
+    have h := Finset.sum_pow_eq_sum_piAntidiag (Finset.univ : Finset (Fin m)) (fun _ => (1 : ℕ))
+      (∑ j, κ j)
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one,
+      one_pow, Finset.prod_const_one] at h
+    rw [h]
+    exact Finset.single_le_sum (f := fun k => Nat.multinomial Finset.univ k)
+      (fun _ _ => Nat.zero_le _) (Finset.mem_piAntidiag.mpr ⟨rfl, fun i _ => Finset.mem_univ i⟩)
+  have h2 := Nat.multinomial_spec Finset.univ κ
+  rw [← h2]
+  push_cast
+  rw [mul_comm]
+  gcongr
+  exact_mod_cast h1
+
+/-- For `θ > 1`, `Z_κ(I) ≤ C (θ² m)^{|κ|} (2|κ| + m + 1)^{m²}` for every partition `κ`. -/
+theorem exists_zonalPolynomialAtOne_le (m : ℕ) {θ : ℝ} (hθ : 1 < θ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ κ : Fin m → ℕ, Antitone κ →
+      zonalPolynomialAtOne κ ≤
+        C * (θ ^ 2 * m) ^ (∑ j, κ j) * (2 * (∑ j, κ j : ℕ) + m + 1 : ℝ) ^ (m * m) := by
+  obtain ⟨C2, hC2, h2⟩ := exists_partitionalShiftedFactorial_half_le m hθ
+  obtain ⟨C3, hC3, h3⟩ := exists_factorial_sq_mul_four_pow_div_le θ hθ
+  refine ⟨C2 * C3 ^ m, by positivity, fun κ hκ => ?_⟩
+  obtain ⟨hX0, hXB⟩ := prod_prod_partitionFactor_le hκ
+  obtain ⟨hP0, hPle⟩ := h2 κ
+  have hW : 0 < ∏ j : Fin m, (((2 * κ j)! : ℕ) : ℝ) := by positivity
+  have hYW := prod_factorial_two_mul_le hκ
+  have hM := factorial_sum_le_pow_mul_prod_factorial κ
+  set k := ∑ j, κ j
+  set F : ℝ := ∏ j, ((κ j)! : ℝ)
+  set P := partitionalShiftedFactorial ((m : ℝ) / 2) κ
+  set X := ∏ j : Fin m, ∏ l : Fin m, if j < l ∧ l.1 < partitionLength κ then
+    (2 * (κ j : ℝ) - 2 * (κ l : ℝ) - (j : ℝ) + (l : ℝ)) else 1
+  set Y := ∏ j : Fin m, if j.1 < partitionLength κ then
+    (((2 * κ j + partitionLength κ - 1 - j.1)! : ℕ) : ℝ) else 1
+  set W : ℝ := ∏ j : Fin m, (((2 * κ j)! : ℕ) : ℝ)
+  set B : ℝ := (2 * (k : ℕ) + m + 1 : ℝ) ^ (m * m)
+  have hG : F ^ 2 * 4 ^ k / W ≤ C3 ^ m * θ ^ k := by
+    have he : F ^ 2 * 4 ^ k / W =
+        ∏ j, (((κ j)! : ℝ) ^ 2 * 4 ^ (κ j) / (((2 * κ j)! : ℕ) : ℝ)) := by
+      rw [Finset.prod_div_distrib, Finset.prod_mul_distrib, Finset.prod_pow,
+        Finset.prod_pow_eq_pow_sum]
+    rw [he]
+    calc _ ≤ ∏ j : Fin m, (C3 * θ ^ (κ j)) :=
+          Finset.prod_le_prod₀ (fun _ _ => by positivity) fun j _ => h3 (κ j)
+      _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+          Fintype.card_fin, Finset.prod_pow_eq_pow_sum]
+  have hdef : zonalPolynomialAtOne κ = (k ! : ℝ) * 4 ^ k * P * X / Y := by
+    rw [show (4 : ℝ) ^ k = 2 ^ (2 * k) by rw [pow_mul]; norm_num]
+    rfl
+  rw [hdef]
+  calc (k ! : ℝ) * 4 ^ k * P * X / Y ≤ (k ! : ℝ) * 4 ^ k * P * X / W :=
+        div_le_div_of_nonneg_left (by positivity) hW hYW
+    _ ≤ ((m : ℝ) ^ k * F) * 4 ^ k * (C2 * θ ^ k * F) * B / W := by gcongr
+    _ = C2 * (m : ℝ) ^ k * θ ^ k * B * (F ^ 2 * 4 ^ k / W) := by ring
+    _ ≤ C2 * (m : ℝ) ^ k * θ ^ k * B * (C3 ^ m * θ ^ k) := by gcongr
+    _ = _ := by rw [mul_pow, ← pow_mul, mul_comm 2 k, pow_mul]; ring
+
+/-- An exponential bound `∑_{|κ|=k} Z_κ(I) ≤ E^k`, from the explicit formula 35.4.2. -/
+theorem exists_sum_zonalPolynomialAtOne_le_pow (m : ℕ) :
+    ∃ E : ℝ, 0 ≤ E ∧ ∀ k : ℕ, ∑ κ ∈ partitions m k, zonalPolynomialAtOne κ ≤ E ^ k := by
+  obtain ⟨C, hC, hZ⟩ := exists_zonalPolynomialAtOne_le m one_lt_two
+  set N := m * m + m
+  set F : ℝ := 2 ^ 2 * m * 2 ^ N
+  refine ⟨max (C * (m + 2) ^ N) 1 * F, by positivity, fun k => ?_⟩
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · have h0 : partitions m 0 = {0} := by
+      ext κ
+      simp only [partitions, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
+        Finset.mem_singleton]
+      constructor
+      · rintro ⟨-, -, h⟩
+        funext j
+        exact (Finset.sum_eq_zero_iff.mp h) j (Finset.mem_univ _)
+      · rintro rfl
+        simp
+    rw [h0, Finset.sum_singleton, pow_zero]
+    simp [zonalPolynomialAtOne, partitionalShiftedFactorial, partitionLength]
+  have hk2 : ((k : ℝ) + 1) ≤ 2 ^ k := by exact_mod_cast Nat.lt_two_pow_self
+  calc ∑ κ ∈ partitions m k, zonalPolynomialAtOne κ
+      ≤ ∑ _κ ∈ partitions m k, C * (2 ^ 2 * m) ^ k * (2 * (k : ℕ) + m + 1 : ℝ) ^ (m * m) := by
+        refine Finset.sum_le_sum fun κ hκ => ?_
+        rw [partitions, Finset.mem_filter] at hκ
+        have h := hZ κ fun i j hij => hκ.2.1 i j hij
+        rwa [hκ.2.2] at h
+    _ ≤ ((k : ℝ) + 1) ^ m * (C * (2 ^ 2 * m) ^ k * ((m + 2) * ((k : ℝ) + 1)) ^ (m * m)) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+        gcongr
+        · exact_mod_cast card_partitions_le m k
+        · nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k), (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+    _ = C * (2 ^ 2 * m) ^ k * ((m + 2) ^ (m * m) * ((k : ℝ) + 1) ^ N) := by
+        simp only [N, mul_pow, pow_add]; ring
+    _ ≤ C * (2 ^ 2 * m) ^ k * ((m + 2) ^ N * (2 ^ k) ^ N) := by
+        refine mul_le_mul_of_nonneg_left (mul_le_mul (pow_le_pow_right₀ ?_ (Nat.le_add_right _ _))
+          (pow_le_pow_left₀ (by positivity) hk2 N) (by positivity) (by positivity)) (by positivity)
+        linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+    _ = (C * (m + 2) ^ N) * F ^ k := by
+        simp only [F, mul_pow, ← pow_mul]; ring
+    _ ≤ max (C * (m + 2) ^ N) 1 * F ^ k := by gcongr; exact le_max_left _ _
+    _ ≤ max (C * (m + 2) ^ N) 1 ^ k * F ^ k := by
+        gcongr
+        exact le_self_pow₀ (le_max_right _ _) hk.ne'
+    _ = _ := (mul_pow _ _ _).symm
 
 end DLMF.MatrixArgument

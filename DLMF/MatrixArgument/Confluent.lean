@@ -12,6 +12,7 @@ import DLMF.MatrixArgument.MatrixIntegrals
 import DLMF.MatrixArgument.GammaBeta.BetaIntegrals
 import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
 import TauCeti.Analysis.SpecialFunctions.MultivariateGamma.Integral
+import DLMF.Gamma.Asymptotics.Stirling
 
 /-!
 # Confluent hypergeometric functions of matrix argument (DLMF §35.6)
@@ -400,6 +401,204 @@ theorem tendsto_matrixHypergeometric1F1_matrixBesselA {m : ℕ} {ν : ℂ}
   fin_cases i
   rfl
 
+/-! ## 35.6.10: the confluence limit of `Ψ` -/
+
+namespace KummerPsiLimit
+
+/-- `(1 + λ/n)^n ≤ (1 + λ/a)^a` for `λ ≥ 0` and `1 ≤ n ≤ a`. -/
+theorem one_add_div_rpow_le {l a n : ℝ} (hl : 0 ≤ l) (hn : 1 ≤ n) (hna : n ≤ a) :
+    (1 + l / n) ^ n ≤ (1 + l / a) ^ a := by
+  have ha : 0 < a := by linarith
+  have hn0 : 0 < n := by linarith
+  have hb := one_add_mul_self_le_rpow_one_add (s := l / a) (by
+    have : 0 ≤ l / a := div_nonneg hl ha.le
+    linarith) (p := a / n) (by rw [le_div_iff₀ hn0]; linarith)
+  have he : a / n * (l / a) = l / n := by field_simp
+  rw [he] at hb
+  calc (1 + l / n) ^ n ≤ ((1 + l / a) ^ (a / n)) ^ n :=
+        Real.rpow_le_rpow (by positivity) hb hn0.le
+    _ = _ := by
+        rw [← Real.rpow_mul (by positivity), div_mul_cancel₀ _ hn0.ne']
+
+/-- `|I + cX| = ∏ (1 + c λ_i)` for real symmetric `X` and real `c`. -/
+theorem det_one_add_smul_eq_prod_eigenvalues {m : ℕ} {X : Matrix (Fin m) (Fin m) ℝ}
+    (hX : X.IsHermitian) (c : ℝ) :
+    (1 + c • X).det = ∏ i, (1 + c * hX.eigenvalues i) := by
+  set U := hX.eigenvectorUnitary
+  have h := hX.spectral_theorem
+  have h1 : 1 + c • X = (U : Matrix (Fin m) (Fin m) ℝ) *
+      diagonal (fun i => 1 + c * hX.eigenvalues i) * star (U : Matrix (Fin m) (Fin m) ℝ) := by
+    conv_lhs => rw [h]
+    rw [Unitary.conjStarAlgAut_apply]
+    have hu : (U : Matrix (Fin m) (Fin m) ℝ) * star (U : Matrix (Fin m) (Fin m) ℝ) = 1 :=
+      Unitary.mul_star_self_of_mem U.2
+    have hd : diagonal (fun i => 1 + c * hX.eigenvalues i) =
+        1 + c • diagonal (RCLike.ofReal ∘ hX.eigenvalues) := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp
+      · simp [hij]
+    rw [hd, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hu, Matrix.mul_smul, Matrix.smul_mul]
+  rw [h1, det_mul, det_mul, det_diagonal, mul_comm, ← mul_assoc, ← det_mul,
+    Unitary.star_mul_self_of_mem U.2, det_one, one_mul]
+
+/-- For `Y > 0` and `a > 0`, `|I + a⁻¹Y⁻¹|^{-a} = (∏ (1 + λ_i/a)^a)⁻¹`, `λ_i` the eigenvalues of
+`Y⁻¹`. -/
+theorem det_rpow_neg_eq {m : ℕ} {Y : Matrix (Fin m) (Fin m) ℝ} (hY : Y.PosDef) {a : ℝ}
+    (ha : 0 < a) :
+    (1 + a⁻¹ • Y⁻¹).det ^ (-a) =
+      (∏ i, (1 + hY.inv.isHermitian.eigenvalues i / a) ^ a)⁻¹ := by
+  have hl := hY.inv.eigenvalues_pos
+  rw [det_one_add_smul_eq_prod_eigenvalues hY.inv.isHermitian, Real.rpow_neg
+    (Finset.prod_nonneg fun i _ => by have := hl i; positivity), ← Real.finsetProd_rpow _ _
+    (fun i _ => by have := hl i; positivity)]
+  congr 1
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [inv_mul_eq_div]
+
+/-- `|I + a⁻¹Y⁻¹|^{-a} → expTrace(-Y⁻¹)` as `a → ∞`, for `Y > 0`. -/
+theorem tendsto_det_rpow_neg {m : ℕ} {Y : Matrix (Fin m) (Fin m) ℝ} (hY : Y.PosDef) :
+    Tendsto (fun a : ℝ => (1 + a⁻¹ • Y⁻¹).det ^ (-a)) atTop
+      (𝓝 (Real.exp (-(Y⁻¹).trace))) := by
+  have h := (tendsto_finsetProd (Finset.univ : Finset (Fin m)) fun i _ =>
+    Real.tendsto_one_add_div_rpow_exp (hY.inv.isHermitian.eigenvalues i)).inv₀
+    (Finset.prod_ne_zero_iff.mpr fun i _ => (Real.exp_pos _).ne')
+  have he : (∏ i, Real.exp (hY.inv.isHermitian.eigenvalues i))⁻¹ = Real.exp (-(Y⁻¹).trace) := by
+    rw [← Real.exp_sum, ← Real.exp_neg, hY.inv.isHermitian.trace_eq_sum_eigenvalues]
+    simp
+  rw [he] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with a ha
+  exact (det_rpow_neg_eq hY ha).symm
+
+/-- For `1 ≤ n ≤ a`, `|I + a⁻¹Y⁻¹|^{-a} ≤ n^{mn} |Y|^n` for `Y > 0`. -/
+theorem det_rpow_neg_le {m : ℕ} {Y : Matrix (Fin m) (Fin m) ℝ} (hY : Y.PosDef) {n : ℕ}
+    (hn : 1 ≤ n) {a : ℝ} (hna : (n : ℝ) ≤ a) :
+    (1 + a⁻¹ • Y⁻¹).det ^ (-a) ≤ (n : ℝ) ^ (m * n) * Y.det ^ n := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have ha : 0 < a := by linarith
+  have hl := hY.inv.eigenvalues_pos
+  set l := hY.inv.isHermitian.eigenvalues
+  rw [det_rpow_neg_eq hY ha]
+  have hlow : ∏ i, (l i / n) ^ (n : ℝ) ≤ ∏ i, (1 + l i / a) ^ a :=
+    Finset.prod_le_prod₀ (fun i _ => by have := hl i; positivity) fun i _ => by
+      have := hl i
+      calc (l i / n) ^ (n : ℝ) ≤ (1 + l i / n) ^ (n : ℝ) :=
+            Real.rpow_le_rpow (by positivity) (by linarith) (by positivity)
+        _ ≤ _ := one_add_div_rpow_le (hl i).le hn1 hna
+  have hpos : 0 < ∏ i, (l i / n) ^ (n : ℝ) :=
+    Finset.prod_pos fun i _ => by have := hl i; positivity
+  have hdet : ∏ i, l i = Y.det⁻¹ := by
+    have := hY.inv.isHermitian.det_eq_prod_eigenvalues
+    rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv'] at this
+    simpa [l] using this.symm
+  have heq : (∏ i, (l i / n) ^ (n : ℝ))⁻¹ = (n : ℝ) ^ (m * n) * Y.det ^ n := by
+    simp only [Real.rpow_natCast, div_pow, Finset.prod_div_distrib, Finset.prod_pow, hdet,
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin, inv_pow, ← pow_mul]
+    rw [inv_div, div_eq_mul_inv, inv_inv, mul_comm m n]
+  rw [← heq]
+  exact inv_anti₀ hpos hlow
+
+/-- For `x > 0`, `x^s = exp(s log x)` as complex numbers. -/
+theorem ofReal_cpow_eq_exp {x : ℝ} (hx : 0 < x) (s : ℂ) :
+    (x : ℂ) ^ s = Complex.exp ((Real.log x : ℂ) * s) := by
+  rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hx.ne'), Complex.ofReal_log hx.le]
+
+/-- The substitution `X = aA` in the integrand of `Γ_m(a + ν)Ψ(a + ν; ν + (m+1)/2; a⁻¹T)`:
+it becomes `a^{m(ν-(m+1)/2)} expTrace(-TA) |A|^{ν-(m+1)/2} |I + a⁻¹A⁻¹|^{-a}`. -/
+theorem integrand_smul {m : ℕ} (ν : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) {a : ℝ} (ha : 0 < a)
+    {A : Matrix (Fin m) (Fin m) ℝ} (hA : A.PosDef) :
+    (expTrace (-((a⁻¹ • T) * (a • A))) : ℂ) *
+        (((a • A).det : ℂ) ^ ((a : ℂ) + ν - ((m : ℂ) + 1) / 2)) *
+        (((1 + a • A).det : ℂ) ^ (ν + ((m : ℂ) + 1) / 2 - ((a : ℂ) + ν) - ((m : ℂ) + 1) / 2)) =
+      Complex.exp (m * (ν - ((m : ℂ) + 1) / 2) * Real.log a) *
+        ((expTrace (-(T * A)) : ℂ) * ((A.det : ℂ) ^ (ν - ((m : ℂ) + 1) / 2)) *
+          (((1 + a⁻¹ • A⁻¹).det ^ (-a) : ℝ) : ℂ)) := by
+  have hdA := hA.det_pos
+  have hD : 0 < (1 + a⁻¹ • A⁻¹).det := by
+    rw [det_one_add_smul_eq_prod_eigenvalues hA.inv.isHermitian]
+    exact Finset.prod_pos fun i _ => by have := hA.inv.eigenvalues_pos i; positivity
+  have hT : (a⁻¹ • T) * (a • A) = T * A := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ ha.ne', one_smul]
+  have h1 : (a • A).det = a ^ m * A.det := by rw [Matrix.det_smul, Fintype.card_fin]
+  have h2 : (1 + a • A).det = a ^ m * A.det * (1 + a⁻¹ • A⁻¹).det := by
+    have : 1 + a • A = (a • A) * (1 + a⁻¹ • A⁻¹) := by
+      rw [Matrix.mul_add, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+        mul_inv_cancel₀ ha.ne', one_smul, Matrix.mul_nonsing_inv _ hA.det_pos.ne'.isUnit,
+        add_comm]
+    rw [this, det_mul, h1]
+  rw [hT, h1, h2, ofReal_cpow_eq_exp (by positivity), ofReal_cpow_eq_exp (by positivity),
+    ofReal_cpow_eq_exp hdA, Real.rpow_def_of_pos hD, Real.log_mul (by positivity) hD.ne',
+    Real.log_mul (by positivity) hdA.ne', Real.log_pow]
+  push_cast
+  rw [mul_comm (Complex.exp _), mul_assoc, mul_assoc, ← Complex.exp_add, ← Complex.exp_add,
+    mul_assoc, ← Complex.exp_add]
+  congr 2
+  ring
+
+/-- `Γ_m(a) a^{mν} / Γ_m(a + ν) → 1` as the real variable `a → ∞` (DLMF 5.11.12 factorwise). -/
+theorem tendsto_multivariateGamma_ratio (m : ℕ) (ν : ℂ) :
+    Tendsto (fun a : ℝ => multivariateGamma m a * Complex.exp (m * ν * Real.log a) /
+      multivariateGamma m ((a : ℂ) + ν)) atTop (𝓝 1) := by
+  have hj : ∀ j : Fin m, Tendsto (fun a : ℝ => Complex.Gamma (a - (j : ℂ) / 2) /
+      Complex.Gamma ((a : ℂ) + ν - (j : ℂ) / 2) * (a : ℂ) ^ ν) atTop (𝓝 1) := by
+    intro j
+    refine (DLMF.Gamma.Gamma_ratio_power (a := -(j : ℂ) / 2) (b := ν - (j : ℂ) / 2)).congr' ?_
+    refine Eventually.of_forall fun a => ?_
+    simp only
+    rw [show -(j : ℂ) / 2 - (ν - (j : ℂ) / 2) = -ν by ring, Complex.cpow_neg, div_inv_eq_mul,
+      show (a : ℂ) + -(j : ℂ) / 2 = a - j / 2 by ring,
+      show (a : ℂ) + (ν - (j : ℂ) / 2) = a + ν - j / 2 by ring]
+  have h := tendsto_finsetProd (Finset.univ : Finset (Fin m)) fun j _ => hj j
+  simp only [Finset.prod_const_one] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with a ha0
+  have hπ : (Real.pi : ℂ) ^ (((m : ℂ) * ((m : ℂ) - 1)) / 4) ≠ 0 := by
+    rw [ofReal_cpow_eq_exp Real.pi_pos]; exact Complex.exp_ne_zero _
+  have hexp : Complex.exp (m * ν * Real.log a) = ∏ _j : Fin m, (a : ℂ) ^ ν := by
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ofReal_cpow_eq_exp ha0,
+      ← Complex.exp_nat_mul]
+    ring_nf
+  unfold multivariateGamma
+  rw [hexp, mul_assoc, mul_div_mul_left _ _ hπ, Finset.prod_mul_distrib, Finset.prod_div_distrib]
+  ring
+
+/-- Scaling `X = aA` (`a > 0`) for `HasIntegralOn` over `Ω`, with Jacobian `a^{m(m+1)/2}`. -/
+theorem hasIntegralOn_posDefCone_of_smul {m : ℕ} {a : ℝ} (ha : 0 < a)
+    {F : Matrix (Fin m) (Fin m) ℝ → ℂ} (hF : Measurable fun X : SymMatrix m => F X) {I : ℂ}
+    (h : HasIntegralOn (posDefCone m) (fun A => F (a • A)) I) :
+    HasIntegralOn (posDefCone m) F (((Real.sqrt a ^ m) ^ (m + 1) : ℝ) * I) := by
+  have hdet : (Real.sqrt a • (1 : Matrix (Fin m) (Fin m) ℝ)).det ≠ 0 := by
+    rw [Matrix.det_smul, Matrix.det_one, mul_one]; positivity
+  set C := Matrix.GeneralLinearGroup.mkOfDetNeZero _ hdet
+  have hC : (C : Matrix (Fin m) (Fin m) ℝ) = Real.sqrt a • (1 : Matrix (Fin m) (Fin m) ℝ) := rfl
+  have h' := hasIntegralOn_posDefCone_of_congruence C hF (I := I) (by
+    refine hasIntegralOn_posDefCone_congr h fun X _ => ?_
+    congr 1
+    rw [hC, Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.one_mul,
+      Matrix.mul_smul, Matrix.mul_one, smul_smul, Real.mul_self_sqrt ha.le])
+  rwa [hC, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin,
+    abs_of_pos (by positivity)] at h'
+
+/-- `a^{m(m+1)/2} a^{m(ν-(m+1)/2)} = a^{mν}` for `a > 0`. -/
+theorem sqrt_pow_mul_exp {m : ℕ} (ν : ℂ) {a : ℝ} (ha : 0 < a) :
+    (((Real.sqrt a ^ m) ^ (m + 1) : ℝ) : ℂ) *
+        Complex.exp (m * (ν - ((m : ℂ) + 1) / 2) * Real.log a) =
+      Complex.exp (m * ν * Real.log a) := by
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul ha.le,
+    ← Real.rpow_mul ha.le, Real.rpow_def_of_pos ha, Complex.ofReal_exp, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+/-- `|I + a⁻¹Y⁻¹| > 0` for `Y > 0`, `a > 0`. -/
+theorem det_one_add_smul_inv_pos {m : ℕ} {Y : Matrix (Fin m) (Fin m) ℝ} (hY : Y.PosDef) {a : ℝ}
+    (ha : 0 < a) : 0 < (1 + a⁻¹ • Y⁻¹).det := by
+  rw [det_one_add_smul_eq_prod_eigenvalues hY.inv.isHermitian]
+  exact Finset.prod_pos fun i _ => by have := hY.inv.eigenvalues_pos i; positivity
+
+end KummerPsiLimit
+
 /-- DLMF 35.6.10: `lim_{a→∞} Γ_m(a) Ψ(a + ν; ν + (m+1)/2; a⁻¹T) = B_ν(T)` (real `a → +∞`),
 for `T ∈ Ω`. -/
 @[dlmf 35.6.E10]
@@ -408,6 +607,112 @@ theorem tendsto_matrixKummerPsi_matrixBesselB {m : ℕ} (ν : ℂ) {T : Matrix (
     Tendsto (fun a : ℝ => multivariateGamma m a *
         matrixKummerPsi (a + ν) (ν + ((m : ℂ) + 1) / 2) (a⁻¹ • T)) atTop
             (𝓝 (matrixBesselB ν T)) := by
-  sorry
+  have hmc : MeasurableSet (posDefCone m) := TauCeti.measurableSet_posDefMatrix m
+  obtain ⟨n, hn1, hnν⟩ : ∃ n : ℕ, 1 ≤ n ∧ ((m : ℝ) - 1) / 2 < ν.re + n := by
+    obtain ⟨n, hn⟩ := exists_nat_gt (((m : ℝ) - 1) / 2 - ν.re)
+    exact ⟨n + 1, by omega, by push_cast; linarith⟩
+  set μ := (TauCeti.symmetricLebesgue m).restrict (posDefCone m)
+  set h : ℝ → Matrix (Fin m) (Fin m) ℝ → ℂ := fun a A => (expTrace (-(T * A)) : ℂ) *
+    ((A.det : ℂ) ^ (ν - ((m : ℂ) + 1) / 2)) * (((1 + a⁻¹ • A⁻¹).det ^ (-a) : ℝ) : ℂ) with hh
+  have hL := hasIntegralOn_laplace_det_cpow hT (a := ((ν.re + n : ℝ) : ℂ)) (by simpa using hnν)
+  set bound : SymMatrix m → ℝ := fun X => (n : ℝ) ^ (m * n) *
+    ‖(expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
+      (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (((ν.re + n : ℝ) : ℂ) - ((m : ℂ) + 1) / 2))‖
+  have hbi : Integrable bound μ := hL.1.norm.const_mul _
+  have hle : ∀ a : ℝ, (n : ℝ) ≤ a → ∀ X ∈ posDefCone m, ‖h a X‖ ≤ bound X := by
+    intro a ha X hX
+    have hX' : (X : Matrix (Fin m) (Fin m) ℝ).PosDef := hX
+    have hd := hX'.det_pos
+    have ha0 : 0 < a := lt_of_lt_of_le (by exact_mod_cast hn1) ha
+    have hρ := KummerPsiLimit.det_rpow_neg_le hX' hn1 ha
+    have hρ0 := Real.rpow_nonneg (KummerPsiLimit.det_one_add_smul_inv_pos hX' ha0).le (-a)
+    simp only [hh, bound, norm_mul, Complex.norm_real, Real.norm_eq_abs, expTrace,
+      abs_of_pos (Real.exp_pos _), Complex.norm_cpow_eq_rpow_re_of_pos hd, abs_of_nonneg hρ0]
+    have hre : (((ν.re + n : ℝ) : ℂ) - ((m : ℂ) + 1) / 2).re =
+        (ν - ((m : ℂ) + 1) / 2).re + n := by
+      simp only [Complex.sub_re, Complex.ofReal_re]; ring
+    rw [hre, Real.rpow_add hd, Real.rpow_natCast]
+    calc _ ≤ Real.exp (-(T * (X : Matrix (Fin m) (Fin m) ℝ))).trace *
+          (X : Matrix (Fin m) (Fin m) ℝ).det ^ (ν - ((m : ℂ) + 1) / 2).re *
+            ((n : ℝ) ^ (m * n) * (X : Matrix (Fin m) (Fin m) ℝ).det ^ n) := by gcongr
+      _ = _ := by ring
+  have hmeas : ∀ a : ℝ, AEStronglyMeasurable (fun X : SymMatrix m => h a X) μ := fun a => by
+    refine (Measurable.mul (Measurable.mul ?_ (measurable_det_cpow _)) ?_).aestronglyMeasurable
+    · exact Complex.measurable_ofReal.comp (Real.continuous_exp.comp
+        ((continuous_const.matrix_mul continuous_subtype_val).neg.matrix_trace)).measurable
+    · have hD : Measurable fun X : SymMatrix m =>
+          (1 + a⁻¹ • (X : Matrix (Fin m) (Fin m) ℝ)⁻¹).det :=
+        have hI : Measurable fun X : SymMatrix m => a⁻¹ • (X : Matrix (Fin m) (Fin m) ℝ)⁻¹ :=
+          (measurable_symMatrix_inv m).const_smul a⁻¹
+        (Continuous.matrix_det (continuous_id (X := Matrix (Fin m) (Fin m) ℝ))).measurable.comp
+          ((continuous_const.add continuous_id).measurable.comp hI)
+      exact Complex.measurable_ofReal.comp (hD.pow_const (-a))
+  have hlim : ∀ X ∈ posDefCone m, Tendsto (fun a => h a X) atTop
+      (𝓝 ((expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ) + (X : Matrix (Fin m) (Fin m) ℝ)⁻¹)) :
+        ℂ) * (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (ν - ((m : ℂ) + 1) / 2)))) := by
+    intro X hX
+    have h1 := ((Complex.continuous_ofReal.tendsto _).comp
+      (KummerPsiLimit.tendsto_det_rpow_neg
+        (show (X : Matrix (Fin m) (Fin m) ℝ).PosDef from hX))).const_mul
+      ((expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
+        (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (ν - ((m : ℂ) + 1) / 2)))
+    have h2 : (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ) +
+        (X : Matrix (Fin m) (Fin m) ℝ)⁻¹)) : ℂ) *
+          (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (ν - ((m : ℂ) + 1) / 2)) =
+        (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
+          (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (ν - ((m : ℂ) + 1) / 2)) *
+          (Real.exp (-((X : Matrix (Fin m) (Fin m) ℝ)⁻¹).trace) : ℂ) := by
+      simp only [expTrace, neg_add, Matrix.trace_add, Matrix.trace_neg, Real.exp_add]
+      push_cast
+      ring
+    rw [h2]
+    exact h1
+  have hDCT : Tendsto (fun a : ℝ => ∫ X in posDefCone m, h a X ∂TauCeti.symmetricLebesgue m)
+      atTop (𝓝 (matrixBesselB ν T)) := by
+    unfold matrixBesselB
+    refine tendsto_integral_filter_of_dominated_convergence bound
+      (Eventually.of_forall hmeas) ?_ hbi ?_
+    · filter_upwards [eventually_ge_atTop (n : ℝ)] with a ha
+      filter_upwards [ae_restrict_mem hmc] with X hX
+      exact hle a ha X hX
+    · filter_upwards [ae_restrict_mem hmc] with X hX
+      exact hlim X hX
+  have heq : ∀ᶠ a : ℝ in atTop, (multivariateGamma m a * Complex.exp (m * ν * Real.log a) /
+      multivariateGamma m ((a : ℂ) + ν)) *
+        ∫ X in posDefCone m, h a X ∂TauCeti.symmetricLebesgue m =
+      multivariateGamma m a * matrixKummerPsi (a + ν) (ν + ((m : ℂ) + 1) / 2) (a⁻¹ • T) := by
+    filter_upwards [eventually_ge_atTop (n : ℝ), eventually_gt_atTop (|ν.re| + m)]
+      with a ha ha'
+    have ha0 : 0 < a := by linarith [abs_nonneg ν.re, (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+    have hΓ : multivariateGamma m ((a : ℂ) + ν) ≠ 0 := multivariateGamma_ne_zero_of_re_gt (by
+      simp only [Complex.add_re, Complex.ofReal_re]
+      linarith [neg_abs_le ν.re])
+    have hint : HasIntegralOn (posDefCone m) (h a)
+        (∫ X in posDefCone m, h a X ∂TauCeti.symmetricLebesgue m) :=
+      ⟨Integrable.mono' hbi (hmeas a) (by
+        filter_upwards [ae_restrict_mem hmc] with X hX
+        exact hle a ha X hX), rfl⟩
+    have hc := hasIntegralOn_posDefCone_const_mul hint
+      (Complex.exp (m * (ν - ((m : ℂ) + 1) / 2) * Real.log a))
+    set F : Matrix (Fin m) (Fin m) ℝ → ℂ := fun X => (expTrace (-((a⁻¹ • T) * X)) : ℂ) *
+      ((X.det : ℂ) ^ ((a : ℂ) + ν - ((m : ℂ) + 1) / 2)) *
+      (((1 + X).det : ℂ) ^ (ν + ((m : ℂ) + 1) / 2 - ((a : ℂ) + ν) - ((m : ℂ) + 1) / 2))
+    have hFm : Measurable fun X : SymMatrix m => F X := by
+      refine Measurable.mul (Measurable.mul ?_ (measurable_det_cpow _)) ?_
+      · exact Complex.measurable_ofReal.comp (Real.continuous_exp.comp
+          ((continuous_const.matrix_mul continuous_subtype_val).neg.matrix_trace)).measurable
+      · exact (Complex.measurable_ofReal.comp
+          (continuous_const.add continuous_subtype_val).matrix_det.measurable).pow_const _
+    have hF := KummerPsiLimit.hasIntegralOn_posDefCone_of_smul (F := F) ha0 hFm
+      (hasIntegralOn_posDefCone_congr hc fun X hX =>
+        (KummerPsiLimit.integrand_smul ν T ha0 hX).symm)
+    unfold matrixKummerPsi
+    rw [hF.2, ← mul_assoc (((Real.sqrt a ^ m) ^ (m + 1) : ℝ) : ℂ),
+      KummerPsiLimit.sqrt_pow_mul_exp ν ha0]
+    field_simp
+  have hR := KummerPsiLimit.tendsto_multivariateGamma_ratio m ν
+  have := hR.mul hDCT
+  rw [one_mul] at this
+  exact this.congr' heq
 
 end DLMF.MatrixArgument

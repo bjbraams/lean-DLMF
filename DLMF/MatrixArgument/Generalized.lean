@@ -128,24 +128,6 @@ theorem partitionalShiftedFactorial_ne_zero {m : ℕ} {b : ℂ} (hb : multivaria
 
 /-! ## Growth bounds for the series 35.8.1 -/
 
-/-- The value `Z_κ(I)` (DLMF 35.4.2) is nonnegative for a partition `κ`. -/
-theorem zonalPolynomialAtOne_nonneg {m : ℕ} {κ : Fin m → ℕ} (hκ : Antitone κ) :
-    0 ≤ zonalPolynomialAtOne κ := by
-  unfold zonalPolynomialAtOne partitionalShiftedFactorial
-  refine div_nonneg (mul_nonneg (mul_nonneg (by positivity) (Finset.prod_nonneg fun j _ => ?_))
-    (Finset.prod_nonneg fun j _ => Finset.prod_nonneg fun l _ => ?_))
-    (Finset.prod_nonneg fun j _ => by split_ifs <;> positivity)
-  · refine (ascPochhammer_pos _ _ ?_).le
-    have := j.2
-    have : (j : ℝ) < m := by exact_mod_cast this
-    linarith
-  · split_ifs with h
-    · have h1 : κ l ≤ κ j := hκ h.1.le
-      have h2 : (j : ℝ) < l := by exact_mod_cast h.1
-      have h3 : (κ l : ℝ) ≤ κ j := by exact_mod_cast h1
-      linarith
-    · exact zero_le_one
-
 /-- The entries of `H T Hᵀ`, for `H` orthogonal, are bounded by `∑ |T_{cd}|`. -/
 theorem abs_orthogonal_conj_apply_le {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ)
     (T : Matrix (Fin m) (Fin m) ℝ) (a b : Fin m) :
@@ -210,74 +192,11 @@ theorem abs_zonalPolynomial_le {m : ℕ} {κ : Fin m → ℕ} (hκ : Antitone κ
           (by positivity) (by positivity)
     _ = 1 := by rw [pow_one, mul_inv_cancel₀ hf.ne']
 
-
-/-- If `b` is not a nonpositive integer and `θ > 1`, then `‖(a)_n‖ ≤ C θ^n ‖(b)_n‖`. -/
-theorem exists_norm_ascPochhammer_eval_le_pow (a b : ℂ) (hb : ∀ i : ℕ, b + i ≠ 0) {θ : ℝ}
-    (hθ : 1 < θ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
-      ‖(ascPochhammer ℂ n).eval a‖ ≤ C * θ ^ n * ‖(ascPochhammer ℂ n).eval b‖ := by
-  obtain ⟨N, hN⟩ := exists_nat_ge ((‖a‖ + θ * ‖b‖) / (θ - 1))
-  have hN' : ‖a‖ + θ * ‖b‖ ≤ (θ - 1) * N := by
-    rw [div_le_iff₀ (by linarith)] at hN; linarith
-  have hne : ∀ n, (ascPochhammer ℂ n).eval b ≠ 0 := by
-    intro n h
-    obtain ⟨i, -, hi⟩ := (ascPochhammer_eval_eq_zero_iff _ _).mp h
-    exact hb i (by rw [hi]; ring)
-  set C : ℝ := ∑ n ∈ Finset.range (N + 1),
-    ‖(ascPochhammer ℂ n).eval a‖ / ‖(ascPochhammer ℂ n).eval b‖
-  have hC : 0 ≤ C := Finset.sum_nonneg fun _ _ => by positivity
-  have hsmall : ∀ n ≤ N, ‖(ascPochhammer ℂ n).eval a‖ ≤ C * θ ^ n *
-      ‖(ascPochhammer ℂ n).eval b‖ := by
-    intro n hn
-    have h1 : ‖(ascPochhammer ℂ n).eval a‖ / ‖(ascPochhammer ℂ n).eval b‖ ≤ C :=
-      Finset.single_le_sum (f := fun n => ‖(ascPochhammer ℂ n).eval a‖ /
-        ‖(ascPochhammer ℂ n).eval b‖) (fun _ _ => by positivity)
-        (Finset.mem_range.mpr (Nat.lt_succ_of_le hn))
-    rw [div_le_iff₀ (norm_pos_iff.mpr (hne n))] at h1
-    calc _ ≤ C * ‖(ascPochhammer ℂ n).eval b‖ := h1
-      _ ≤ C * θ ^ n * ‖(ascPochhammer ℂ n).eval b‖ := by
-        gcongr
-        exact le_mul_of_one_le_right hC (one_le_pow₀ hθ.le)
-  refine ⟨C, hC, fun n => ?_⟩
-  rcases le_or_gt n N with hn | hn
-  · exact hsmall n hn
-  induction n, hn.le using Nat.le_induction with
-  | base => exact hsmall N le_rfl
-  | succ n hNn ih =>
-    rw [ascPochhammer_succ_eval, ascPochhammer_succ_eval, norm_mul, norm_mul]
-    have hstep : ‖a + n‖ ≤ θ * ‖b + n‖ := by
-      have h1 : ‖a + n‖ ≤ ‖a‖ + n := (norm_add_le _ _).trans (by simp)
-      have h2 : (n : ℝ) - ‖b‖ ≤ ‖b + n‖ := by
-        have := norm_sub_norm_le ((n : ℂ)) (-b)
-        simp only [Complex.norm_natCast, norm_neg, sub_neg_eq_add] at this
-        rw [add_comm]; linarith
-      have h3 : (N : ℝ) ≤ n := by exact_mod_cast hNn
-      nlinarith
-    have hrec : ∀ n', ‖(ascPochhammer ℂ n').eval a‖ ≤ C * θ ^ n' * ‖(ascPochhammer ℂ n').eval b‖ →
-        ‖(ascPochhammer ℂ n').eval a‖ * ‖a + n‖ ≤
-          C * θ ^ (n' + 1) * (‖(ascPochhammer ℂ n').eval b‖ * ‖b + n‖) := fun n' h => by
-      calc _ ≤ (C * θ ^ n' * ‖(ascPochhammer ℂ n').eval b‖) * (θ * ‖b + n‖) := by gcongr
-        _ = _ := by ring
-    rcases eq_or_lt_of_le hNn with h | h
-    · exact hrec n (h ▸ hsmall N le_rfl)
-    · exact hrec n (ih h)
-
 /-- `‖[a]_κ‖ ≤ C 2^{|κ|} ∏_j k_j!` for a constant `C` depending on `a` and `m`. -/
 theorem exists_norm_partitionalShiftedFactorial_le (m : ℕ) (a : ℂ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ κ : Fin m → ℕ, ‖partitionalShiftedFactorial a κ‖ ≤
-      C * 2 ^ (∑ j, κ j) * ∏ j, ((κ j)! : ℝ) := by
-  have h : ∀ j : Fin m, ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
-      ‖(ascPochhammer ℂ n).eval (a - (j : ℂ) / 2)‖ ≤ C * 2 ^ n * (n ! : ℝ) := by
-    intro j
-    obtain ⟨C, hC, hle⟩ := exists_norm_ascPochhammer_eval_le_pow (a - (j : ℂ) / 2) 1
-      (fun i => by norm_cast; omega) one_lt_two
-    refine ⟨C, hC, fun n => ?_⟩
-    have := hle n
-    rwa [ascPochhammer_eval_one, Complex.norm_natCast] at this
-  choose C hC hle using h
-  refine ⟨∏ j, C j, Finset.prod_nonneg fun j _ => hC j, fun κ => ?_⟩
-  rw [partitionalShiftedFactorial, norm_prod, ← Finset.prod_pow_eq_pow_sum,
-    ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-  exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => hle j (κ j)
+      C * 2 ^ (∑ j, κ j) * ∏ j, ((κ j)! : ℝ) :=
+  exists_norm_partitionalShiftedFactorial_le_pow_mul m a one_lt_two
 
 /-- If `Γ_m(b) ≠ 0`, then `∏_j k_j! ≤ C 2^{|κ|} ‖[b]_κ‖` for a constant `C`. -/
 theorem exists_prod_factorial_le_norm_partitionalShiftedFactorial {m : ℕ} {b : ℂ}
@@ -375,6 +294,28 @@ theorem sum_norm_mul_zonalPolynomial_le {m : ℕ} (k : ℕ) (c : (Fin m → ℕ)
         exact mul_le_mul (hc κ hκ) this (abs_nonneg _) ((norm_nonneg _).trans (hc κ hκ))
     _ = _ := by
         rw [← Finset.mul_sum, ← Finset.sum_mul, sum_zonalPolynomialAtOne, ← mul_pow]
+
+/-- There is `E ≥ 0`, depending only on `m`, such that if every coefficient `c κ` with `|κ| = k`
+is bounded by `B ≥ 0`, then `∑_{|κ|=k} ‖c κ Z_κ(T)‖ ≤ B (E · m! (∑ |T_{cd}| + 1))^k`. -/
+theorem exists_sum_norm_mul_zonalPolynomial_le (m : ℕ) : ∃ E : ℝ, 0 ≤ E ∧
+    ∀ (k : ℕ) (c : (Fin m → ℕ) → ℂ) {B : ℝ}, 0 ≤ B → (∀ κ ∈ partitions m k, ‖c κ‖ ≤ B) →
+      ∀ T : Matrix (Fin m) (Fin m) ℝ, ∑ κ ∈ partitions m k, ‖c κ * (zonalPolynomial κ T : ℂ)‖ ≤
+        B * (E * ((m ! : ℝ) * (∑ i, ∑ j, |T i j| + 1))) ^ k := by
+  obtain ⟨E, hE, hsum⟩ := exists_sum_zonalPolynomialAtOne_le_pow m
+  refine ⟨E, hE, fun k c B hB hc T => ?_⟩
+  calc ∑ κ ∈ partitions m k, ‖c κ * (zonalPolynomial κ T : ℂ)‖
+      ≤ ∑ κ ∈ partitions m k, B * (zonalPolynomialAtOne κ *
+          ((m ! : ℝ) * (∑ i, ∑ j, |T i j| + 1)) ^ k) := by
+        refine Finset.sum_le_sum fun κ hκ => ?_
+        obtain ⟨hanti, hw⟩ := mem_partitions.mp hκ
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+        have := abs_zonalPolynomial_le hanti T
+        rw [hw] at this
+        exact mul_le_mul (hc κ hκ) this (abs_nonneg _) hB
+    _ ≤ _ := by
+        rw [← Finset.mul_sum, ← Finset.sum_mul, mul_pow E]
+        gcongr
+        exact hsum k
 
 /-- `‖(1/k!) ∑_{|κ|=k} f κ‖ ≤ ∑_{|κ|=k} ‖f κ‖ / k!`. -/
 theorem norm_one_div_factorial_mul_sum_le {m : ℕ} (k : ℕ) (f : (Fin m → ℕ) → ℂ) :
@@ -900,15 +841,16 @@ theorem matrixHypergeometricPFQ_summable_of_le {m p q : ℕ} (a : Fin p → ℂ)
       HasSum (fun k : ℕ => (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k,
         (∏ i, partitionalShiftedFactorial (a i) κ) / (∏ j, partitionalShiftedFactorial (b j) κ) *
           (zonalPolynomial κ T : ℂ)) (matrixHypergeometricPFQ a b T) := by
-  obtain ⟨D, -, hcoef⟩ := exists_norm_coeff_le a b hb hpq
-  set x : ℝ := 2 ^ (p + q) * ((m : ℝ) * ((m ! : ℝ) * (∑ i, ∑ j, |T i j| + 1)))
+  obtain ⟨D, hD, hcoef⟩ := exists_norm_coeff_le a b hb hpq
+  obtain ⟨E, -, hE⟩ := exists_sum_norm_mul_zonalPolynomial_le m
+  set x : ℝ := 2 ^ (p + q) * (E * ((m ! : ℝ) * (∑ i, ∑ j, |T i j| + 1)))
   have hbound : ∀ k : ℕ, ∑ κ ∈ partitions m k, ‖(∏ i, partitionalShiftedFactorial (a i) κ) /
       (∏ j, partitionalShiftedFactorial (b j) κ) * (zonalPolynomial κ T : ℂ)‖ / (k ! : ℝ) ≤
       D * (x ^ k / k !) := by
     intro k
-    have h := sum_norm_mul_zonalPolynomial_le k (B := D * (2 ^ (p + q)) ^ k)
+    have h := hE k (B := D * (2 ^ (p + q)) ^ k)
       (fun κ => (∏ i, partitionalShiftedFactorial (a i) κ) /
-        (∏ j, partitionalShiftedFactorial (b j) κ))
+        (∏ j, partitionalShiftedFactorial (b j) κ)) (by positivity)
       (fun κ hκ => by simpa only [(mem_partitions.mp hκ).2] using hcoef κ) T
     rw [← Finset.sum_div, mul_div_assoc', mul_pow, ← mul_assoc]
     exact div_le_div_of_nonneg_right h (Nat.cast_nonneg (k !))
@@ -931,7 +873,61 @@ theorem matrixHypergeometricPFQ_summable_of_eq_succ {m p q : ℕ} (a : Fin p →
       HasSum (fun k : ℕ => (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k,
         (∏ i, partitionalShiftedFactorial (a i) κ) / (∏ j, partitionalShiftedFactorial (b j) κ) *
           (zonalPolynomial κ T : ℂ)) (matrixHypergeometricPFQ a b T) := by
-  sorry
+  subst hpq
+  set r := matrixSpectralNorm T
+  have hr0 : 0 ≤ r := norm_nonneg _
+  set θ : ℝ := (2 / (1 + r)) ^ ((1 : ℝ) / (q + 3))
+  have hθ1 : 1 < θ := Real.one_lt_rpow (by rw [lt_div_iff₀ (by linarith)]; linarith) (by positivity)
+  have hθq : θ ^ (q + 3) = 2 / (1 + r) := by
+    have h1 : (1 : ℝ) / (q + 3) * ((q + 3 : ℕ) : ℝ) = 1 := by push_cast; field_simp
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity), h1, Real.rpow_one]
+  have hs1 : θ ^ (q + 3) * r < 1 := by
+    rw [hθq, div_mul_eq_mul_div, div_lt_one (by linarith)]; linarith
+  obtain ⟨C, hC, hcoef⟩ := exists_norm_coeff_mul_zonalPolynomialAtOne_le a b hb hθ1
+  have hsum : Summable (fun k : ℕ => ∑ κ ∈ partitions m k,
+      ‖(∏ i, partitionalShiftedFactorial (a i) κ) / (∏ j, partitionalShiftedFactorial (b j) κ) *
+        (zonalPolynomial κ T : ℂ)‖ / (k ! : ℝ)) := by
+    refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_)
+      ((summable_succ_pow_mul_geometric (m * m + m) (by positivity) hs1).mul_left
+        (C * (m + 2 : ℝ) ^ (m * m)))
+    rw [← Finset.sum_div]
+    calc (∑ κ ∈ partitions m k, ‖(∏ i, partitionalShiftedFactorial (a i) κ) /
+          (∏ j, partitionalShiftedFactorial (b j) κ) * (zonalPolynomial κ T : ℂ)‖) / (k ! : ℝ)
+        = ∑ κ ∈ partitions m k, ‖(∏ i, partitionalShiftedFactorial (a i) κ) /
+          (∏ j, partitionalShiftedFactorial (b j) κ)‖ * |zonalPolynomial κ T| / (k ! : ℝ) := by
+          rw [Finset.sum_div]
+          simp_rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      _ ≤ ∑ _κ ∈ partitions m k, C * (θ ^ (q + 3) * r) ^ k * (2 * k + m + 1 : ℝ) ^ (m * m) := by
+          refine Finset.sum_le_sum fun κ hκ => ?_
+          rw [partitions, Finset.mem_filter] at hκ
+          have hanti : Antitone κ := fun i j hij => hκ.2.1 i j hij
+          have hw := hκ.2.2
+          have h1 := hcoef κ hanti
+          have h2 := abs_zonalPolynomial_le_pow hanti hT
+          rw [hw] at h1 h2
+          calc _ ≤ ‖(∏ i, partitionalShiftedFactorial (a i) κ) /
+                (∏ j, partitionalShiftedFactorial (b j) κ)‖ * (zonalPolynomialAtOne κ * r ^ k) /
+                  (k ! : ℝ) := by gcongr
+            _ = ‖(∏ i, partitionalShiftedFactorial (a i) κ) /
+                (∏ j, partitionalShiftedFactorial (b j) κ)‖ * zonalPolynomialAtOne κ /
+                  (k ! : ℝ) * r ^ k := by ring
+            _ ≤ C * θ ^ ((q + 3) * k) * (2 * (k : ℕ) + m + 1 : ℝ) ^ (m * m) * r ^ k := by gcongr
+            _ = _ := by rw [pow_mul, mul_pow]; ring
+      _ ≤ ((k : ℝ) + 1) ^ m * (C * (θ ^ (q + 3) * r) ^ k * (2 * k + m + 1 : ℝ) ^ (m * m)) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+          gcongr
+          exact_mod_cast card_partitions_le m k
+      _ ≤ ((k : ℝ) + 1) ^ m *
+          (C * (θ ^ (q + 3) * r) ^ k * ((m + 2) * ((k : ℝ) + 1)) ^ (m * m)) := by
+          gcongr
+          nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k), (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+      _ = _ := by simp only [mul_pow, pow_add]; ring
+  refine ⟨hsum, ?_⟩
+  have hc := Summable.of_norm_bounded hsum fun k => norm_one_div_factorial_mul_sum_le k
+    (fun κ => (∏ i, partitionalShiftedFactorial (a i) κ) /
+      (∏ j, partitionalShiftedFactorial (b j) κ) * (zonalPolynomial κ T : ℂ))
+  unfold matrixHypergeometricPFQ
+  exact hc.hasSum
 
 /-- DLMF §35.8(i): for `p = q + 1` and `‖T‖ > 1` the series 35.8.1 diverges (its absolute
 series diverges), unless it terminates; non-termination is the hypothesis that no `a_i` is a
@@ -1169,18 +1165,19 @@ theorem tendsto_matrixHypergeometricPFQ_snoc {m p q : ℕ} (a : Fin p → ℂ) (
       (𝓝 (matrixHypergeometricPFQ a b T)) := by
   obtain ⟨D, hD, hcoef⟩ := exists_norm_coeff_le a b hb hpq
   set R : ℝ := 2 ^ (p + q)
-  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = (m : ℝ) * ((m ! : ℝ) * (∑ i, ∑ j, |T i j| + 1)) := ⟨_, rfl⟩
+  obtain ⟨E, hE0, hE⟩ := exists_sum_norm_mul_zonalPolynomial_le m
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = E * ((m ! : ℝ) * (∑ i, ∑ j, |T i j| + 1)) := ⟨_, rfl⟩
   have hR0 : 0 ≤ R := by positivity
   have hK0 : 0 ≤ K := by rw [hK]; positivity
   set γ₀ : ℝ := (m : ℝ) / 2 + 4 * R * K + 1 with hγ₀def
   have hγ₀ : 0 < γ₀ := by positivity
-  obtain ⟨C, -, hpoch⟩ :=
+  obtain ⟨C, hC, hpoch⟩ :=
     exists_norm_partitionalShiftedFactorial_mul_inv_pow_le m hγ₀ (by linarith [mul_nonneg hR0 hK0])
   set x : ℝ := R * (2 / γ₀) * K with hx
   have hx0 : 0 ≤ x := by positivity
   have hx1 : x < 1 := by
     rw [hx, show R * (2 / γ₀) * K = (2 * R * K) / γ₀ by ring, div_lt_one hγ₀, hγ₀def]
-    nlinarith [mul_nonneg hR0 hK0]
+    nlinarith [mul_nonneg hR0 hK0, (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   -- the coefficient of the shifted series
   set c : (Fin m → ℕ) → ℂ := fun κ => (∏ i, partitionalShiftedFactorial (a i) κ) /
     (∏ j, partitionalShiftedFactorial (b j) κ) with hc
@@ -1211,9 +1208,8 @@ theorem tendsto_matrixHypergeometricPFQ_snoc {m p q : ℕ} (a : Fin p → ℂ) (
   · filter_upwards [eventually_ge_atTop γ₀] with γ hγ k
     refine (norm_one_div_factorial_mul_sum_le k _).trans ?_
     rw [← Finset.sum_div, div_le_iff₀ (by positivity)]
-    have h := sum_norm_mul_zonalPolynomial_le k
-      (B := D * R ^ k * (C * (2 / γ₀) ^ k * (k ! : ℝ)))
-      (fun κ => c κ * (partitionalShiftedFactorial (γ : ℂ) κ * ((γ : ℂ)⁻¹) ^ k))
+    have h := hE k (B := D * R ^ k * (C * (2 / γ₀) ^ k * (k ! : ℝ)))
+      (fun κ => c κ * (partitionalShiftedFactorial (γ : ℂ) κ * ((γ : ℂ)⁻¹) ^ k)) (by positivity)
       (fun κ hκ => by
         have hw := (mem_partitions.mp hκ).2
         rw [norm_mul]
