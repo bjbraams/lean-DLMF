@@ -12,6 +12,17 @@ import DLMF.AlgebraicAnalytic.Calculus.SeveralVariables
 import DLMF.AlgebraicAnalytic.Calculus.PartialDerivatives
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import DLMF.OrthogonalPolynomials.BoundsZeros.PointwiseAndZeroBounds
+import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
+import DLMF.OrthogonalPolynomials.ClassicalWeights
+import DLMF.OrthogonalPolynomials.ClassicalInstances
+import TauCeti.Probability.Moments.VanishingMoments
+import TauCeti.MeasureTheory.Function.L1Space.Integrable
+import TauCeti.Analysis.InnerProductSpace.PolynomialCompleteness
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Path, line and surface integrals; Gauss's theorem (DLMF §1.6(iv)–(v))
@@ -39,6 +50,8 @@ change-of-variables formula and the determinant law of the tangent cross product
   outward normals.
 * `integral_green_first_identity`, `integral_green_second_identity`: Green's identities
   (DLMF 1.6.59–1.6.60).
+* `HermiteKernel.tendsto_integral_hermite_kernel_mul`: the Hermite representation of the Dirac
+  delta (DLMF 1.17.24), proved here from Green's identity in one variable.
 -/
 
 public noncomputable section
@@ -550,5 +563,555 @@ theorem integral_green_second_identity {V : Set (Fin 3 → ℝ)} {ι : Type*} [F
   refine setIntegral_congr_fun hV.compact.isClosed.measurableSet fun x hx => ?_
   exact (divergence_smul_grad_sub (hf.contDiffAt (hU.mem_nhds (hVU hx)))
     (hg.contDiffAt (hU.mem_nhds (hVU hx)))).symm
+
+/-! ### Hermite series of test functions
+
+Helpers for DLMF 1.17.24 (`tendsto_hermite_kernel` in
+`DLMF.AlgebraicAnalytic.Distributions.DiracDelta`): the Hermite coefficients of a smooth
+compactly supported function decay like `k⁻²` relative to `√(2^k k!)`, by Green's identity for
+`(e^{-x²} u')'`, and completeness of the Hermite polynomials identifies the sum. The pointwise
+bound used is DLMF 18.14.9 (`hermitePolynomialH_bound`). -/
+
+namespace HermiteKernel
+
+open Complex Polynomial DLMF.OrthogonalPolynomials
+
+/-- `|H_k(x)| ≤ √(2^k k!) e^{x²/2}` (DLMF 18.14.9). -/
+theorem abs_eval_hermite_le (k : ℕ) (x : ℝ) :
+    |(hermiteRealPolynomial k).eval x| ≤
+      Real.sqrt (2 ^ k * k.factorial) * Real.exp (x ^ 2 / 2) := by
+  have h := hermitePolynomialH_bound k x
+  rw [aeval_hermitePolynomialH_eq_eval] at h
+  have he : Real.exp (-(x ^ 2) / 2) * Real.exp (x ^ 2 / 2) = 1 := by
+    rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
+  nlinarith [Real.exp_pos (x ^ 2 / 2), Real.exp_pos (-(x ^ 2) / 2),
+    abs_nonneg ((hermiteRealPolynomial k).eval x)]
+
+/-- Orthogonality of the Hermite polynomials, cast to `ℂ`. -/
+theorem integral_exp_mul_hermite_mul (j k : ℕ) :
+    ∫ x, (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial j).eval x : ℝ) *
+      ((hermiteRealPolynomial k).eval x : ℝ) =
+      if j = k then ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ) else 0 := by
+  have h := hermitePolynomialH_orthogonality j k
+  simp only [aeval_hermitePolynomialH_eq_eval] at h
+  rw [show (if j = k then ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ) else 0) =
+    (((if j = k then Real.sqrt Real.pi * 2 ^ k * k.factorial else 0 : ℝ)) : ℂ) by
+      split_ifs <;> simp, ← h, ← integral_complex_ofReal]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  push_cast
+  ring
+
+/-- The Hermite operator `(Tψ)(x) = -(ψ''(x) - 2x ψ'(x))`, so that `(e^{-x²} ψ')' = -e^{-x²} Tψ`. -/
+def hermiteOperator (ψ : ℝ → ℂ) (x : ℝ) : ℂ :=
+  -(deriv (deriv ψ) x - 2 * x * deriv ψ x)
+
+/-- The Hermite operator maps smooth functions to smooth functions. -/
+theorem contDiff_hermiteOperator {ψ : ℝ → ℂ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) :
+    ContDiff ℝ (⊤ : ℕ∞) (hermiteOperator ψ) := by
+  have h1 : ContDiff ℝ (⊤ : ℕ∞) (deriv ψ) := by simpa using hψ.iterate_deriv 1
+  have h2 : ContDiff ℝ (⊤ : ℕ∞) (deriv (deriv ψ)) := by
+    simpa [Function.iterate_succ_apply'] using hψ.iterate_deriv 2
+  have hc : ContDiff ℝ (⊤ : ℕ∞) (fun x : ℝ => (x : ℂ)) := ofRealCLM.contDiff
+  unfold hermiteOperator
+  exact (h2.sub ((contDiff_const.mul hc).mul h1)).neg
+
+/-- The Hermite operator preserves vanishing near a point. -/
+theorem hermiteOperator_eventuallyEq_zero {ψ : ℝ → ℂ} {x : ℝ} (h : ψ =ᶠ[𝓝 x] 0) :
+    hermiteOperator ψ =ᶠ[𝓝 x] 0 := by
+  have h1 : deriv ψ =ᶠ[𝓝 x] 0 := by
+    filter_upwards [h.eventuallyEq_nhds] with y hy using by rw [hy.deriv_eq]; simp
+  have h2 : deriv (deriv ψ) =ᶠ[𝓝 x] 0 := by
+    filter_upwards [h1.eventuallyEq_nhds] with y hy using by rw [hy.deriv_eq]; simp
+  filter_upwards [h1, h2] with y hy1 hy2
+  simp [hermiteOperator, hy1, hy2]
+
+/-- Hermite's equation for the real Hermite polynomial. -/
+theorem hermite_ode (k : ℕ) (x : ℝ) :
+    (derivative (derivative (hermiteRealPolynomial k))).eval x -
+      2 * x * (derivative (hermiteRealPolynomial k)).eval x +
+        2 * k * (hermiteRealPolynomial k).eval x = 0 := by
+  have h := congrArg (fun q : ℤ[X] => (q.map (Int.castRingHom ℝ)).eval x)
+    (hermitePolynomialH_differential_equation k)
+  simpa [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, derivative_map] using h
+
+/-- The derivative of `(e^{-x²} H_k'(x) : ℂ)` is `-2k e^{-x²} H_k(x)`. -/
+theorem hasDerivAt_hermiteFlux (k : ℕ) (x : ℝ) :
+    HasDerivAt (fun y : ℝ => ((Real.exp (-y ^ 2) *
+        (derivative (hermiteRealPolynomial k)).eval y : ℝ) : ℂ))
+      (-(2 * k : ℂ) * Real.exp (-x ^ 2) * ((hermiteRealPolynomial k).eval x : ℝ)) x := by
+  set p := hermiteRealPolynomial k
+  have he : HasDerivAt (fun y : ℝ => Real.exp (-y ^ 2)) (-(2 * x) * Real.exp (-x ^ 2)) x := by
+    have h2 : HasDerivAt (fun y : ℝ => -y ^ 2) (-(2 * x)) x := by
+      simpa using (hasDerivAt_pow 2 x).fun_neg
+    convert h2.exp using 1; ring
+  have hode := hermite_ode k x
+  have h' : HasDerivAt (fun y : ℝ => Real.exp (-y ^ 2) * (derivative p).eval y)
+      (-(2 * k : ℝ) * Real.exp (-x ^ 2) * p.eval x) x := by
+    refine (he.mul ((derivative p).hasDerivAt x)).congr_deriv ?_
+    linear_combination Real.exp (-x ^ 2) * hode
+  convert h'.ofReal_comp using 1
+  push_cast
+  ring
+
+/-- The derivative of `e^{-x²} ψ'(x)` is `-e^{-x²} (Tψ)(x)`. -/
+theorem hasDerivAt_flux {ψ : ℝ → ℂ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (x : ℝ) :
+    HasDerivAt (fun y : ℝ => (Real.exp (-y ^ 2) : ℂ) * deriv ψ y)
+      (-(Real.exp (-x ^ 2) : ℂ) * hermiteOperator ψ x) x := by
+  have h1 : ContDiff ℝ (⊤ : ℕ∞) (deriv ψ) := by simpa using hψ.iterate_deriv 1
+  have hd := (h1.differentiable (by simp) x).hasDerivAt
+  have he : HasDerivAt (fun y : ℝ => Real.exp (-y ^ 2)) (-(2 * x) * Real.exp (-x ^ 2)) x := by
+    have h2 : HasDerivAt (fun y : ℝ => -y ^ 2) (-(2 * x)) x := by
+      simpa using (hasDerivAt_pow 2 x).fun_neg
+    convert h2.exp using 1; ring
+  convert he.ofReal_comp.mul hd using 1
+  unfold hermiteOperator
+  push_cast
+  ring
+
+/-- Green's identity on `[a, b]`: if `F = w f'` and `G = w g'` (so that `f' G = g' F`) and the
+boundary terms agree, then `∫ₐᵇ f G' = ∫ₐᵇ g F'`. -/
+theorem integral_mul_deriv_flux_eq {a b : ℝ} {f g f' g' F G F' G' : ℝ → ℂ}
+    (hf : ∀ x, HasDerivAt f (f' x) x) (hg : ∀ x, HasDerivAt g (g' x) x)
+    (hF : ∀ x, HasDerivAt F (F' x) x) (hG : ∀ x, HasDerivAt G (G' x) x)
+    (hf' : Continuous f') (hg' : Continuous g') (hF' : Continuous F') (hG' : Continuous G')
+    (hsym : ∀ x, f' x * G x = g' x * F x)
+    (hbd : f b * G b - f a * G a = g b * F b - g a * F a) :
+    ∫ x in a..b, f x * G' x = ∫ x in a..b, g x * F' x := by
+  rw [intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun x _ => hf x) (fun x _ => hG x)
+      (hf'.intervalIntegrable _ _) (hG'.intervalIntegrable _ _),
+    intervalIntegral.integral_mul_deriv_eq_deriv_mul (fun x _ => hg x) (fun x _ => hF x)
+      (hg'.intervalIntegrable _ _) (hF'.intervalIntegrable _ _)]
+  simp_rw [hsym]
+  linear_combination hbd
+
+/-- Self-adjointness of the Hermite operator against `H_k` on `[-R, R]`, for `ψ` vanishing near
+`±R`: `2k ∫ e^{-x²} H_k ψ = ∫ e^{-x²} H_k Tψ`. -/
+theorem integral_hermiteOperator_mul {ψ : ℝ → ℂ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {R : ℝ}
+    (h0 : ψ =ᶠ[𝓝 (-R)] 0) (hR : ψ =ᶠ[𝓝 R] 0) (k : ℕ) :
+    (2 * k : ℂ) * ∫ x in (-R)..R,
+        (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial k).eval x : ℝ) * ψ x =
+      ∫ x in (-R)..R,
+        (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial k).eval x : ℝ) * hermiteOperator ψ x := by
+  set p := hermiteRealPolynomial k
+  have hd0 : deriv ψ (-R) = 0 := by rw [h0.deriv_eq]; simp
+  have hdR : deriv ψ R = 0 := by rw [hR.deriv_eq]; simp
+  have h := integral_mul_deriv_flux_eq (a := -R) (b := R)
+    (fun x => (hψ.differentiable (by simp) x).hasDerivAt)
+    (fun x => (p.hasDerivAt x).ofReal_comp) (hasDerivAt_flux hψ) (hasDerivAt_hermiteFlux k)
+    (hψ.continuous_deriv (by simp)) (by fun_prop)
+    (by have := (contDiff_hermiteOperator hψ).continuous; fun_prop) (by fun_prop)
+    (fun x => by push_cast; ring) (by simp [h0.self_of_nhds, hR.self_of_nhds, hd0, hdR])
+  have e1 : ∫ x in (-R)..R, ψ x * (-(2 * k : ℂ) * Real.exp (-x ^ 2) * ((p.eval x : ℝ) : ℂ)) =
+      -(2 * k : ℂ) * ∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) * ((p.eval x : ℝ) : ℂ) * ψ x := by
+    rw [← intervalIntegral.integral_const_mul]; congr 1; ext x; ring
+  have e2 : ∫ x in (-R)..R, ((p.eval x : ℝ) : ℂ) *
+      (-(Real.exp (-x ^ 2) : ℂ) * hermiteOperator ψ x) =
+      -∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) * ((p.eval x : ℝ) : ℂ) * hermiteOperator ψ x := by
+    rw [← intervalIntegral.integral_neg]; congr 1; ext x; ring
+  rw [e1, e2] at h
+  linear_combination -h
+
+/-- `|∫_{-R}^R e^{-x²} H_k F| ≤ √(2^k k!) ∫_{-R}^R e^{-x²/2} |F|` (DLMF 18.14.9). -/
+theorem norm_integral_exp_mul_hermite_le {F : ℝ → ℂ} (hF : Continuous F) {R : ℝ} (hR : 0 ≤ R)
+    (k : ℕ) :
+    ‖∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial k).eval x : ℝ) * F x‖ ≤
+      Real.sqrt (2 ^ k * k.factorial) * ∫ x in (-R)..R, Real.exp (-x ^ 2 / 2) * ‖F x‖ := by
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.norm_integral_le_of_norm_le (by linarith) ?_ ((by fun_prop :
+    Continuous fun x : ℝ => Real.sqrt (2 ^ k * k.factorial) * (Real.exp (-x ^ 2 / 2) * ‖F x‖)
+      ).intervalIntegrable _ _)
+  filter_upwards [] with x _
+  rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg
+    (Real.exp_pos _).le, Real.norm_eq_abs, ← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+  have he : Real.exp (-x ^ 2) * Real.exp (x ^ 2 / 2) = Real.exp (-x ^ 2 / 2) := by
+    rw [← Real.exp_add]; ring_nf
+  calc Real.exp (-x ^ 2) * |(hermiteRealPolynomial k).eval x| ≤
+      Real.exp (-x ^ 2) * (Real.sqrt (2 ^ k * k.factorial) * Real.exp (x ^ 2 / 2)) :=
+        mul_le_mul_of_nonneg_left (abs_eval_hermite_le k x) (Real.exp_pos _).le
+    _ = _ := by rw [← he]; ring
+
+/-- The normalized Hermite coefficients `c_k / (√π 2^k k!)`, `c_k = ∫ e^{-x²} H_k ψ`, of a smooth
+`ψ` vanishing near `±R` satisfy `∑ |c_k| √(2^k k!) / (√π 2^k k!) < ∞`. -/
+theorem summable_norm_hermiteCoeff {ψ : ℝ → ℂ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    {R : ℝ} (hR : 0 ≤ R) (h0 : ψ =ᶠ[𝓝 (-R)] 0) (hR' : ψ =ᶠ[𝓝 R] 0) :
+    Summable fun k : ℕ => ‖(∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) *
+      ((hermiteRealPolynomial k).eval x : ℝ) * ψ x) /
+        ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ)‖ * Real.sqrt (2 ^ k * k.factorial) := by
+  set A := ∫ x in (-R)..R, Real.exp (-x ^ 2 / 2) * ‖hermiteOperator (hermiteOperator ψ) x‖
+  refine Summable.of_norm_bounded_eventually
+    ((Real.summable_nat_pow_inv.mpr one_lt_two).mul_left (A / Real.sqrt Real.pi)) ?_
+  rw [Nat.cofinite_eq_atTop]
+  filter_upwards [eventually_ge_atTop 1] with k hk
+  set I := ∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial k).eval x : ℝ) * ψ x
+  set s := Real.sqrt (2 ^ k * k.factorial)
+  have hT := contDiff_hermiteOperator hψ
+  have h2 : (2 * k : ℂ) ^ 2 * I = ∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) *
+      ((hermiteRealPolynomial k).eval x : ℝ) * hermiteOperator (hermiteOperator ψ) x := by
+    rw [sq, mul_assoc, integral_hermiteOperator_mul hψ h0 hR' k,
+      integral_hermiteOperator_mul hT (hermiteOperator_eventuallyEq_zero h0)
+        (hermiteOperator_eventuallyEq_zero hR') k]
+  have hb := norm_integral_exp_mul_hermite_le (contDiff_hermiteOperator hT).continuous hR k
+  rw [← h2, norm_mul, norm_pow, show (2 * k : ℂ) = ((2 * k : ℕ) : ℂ) by push_cast; ring,
+    Complex.norm_natCast] at hb
+  have hN : (0 : ℝ) < 2 ^ k * k.factorial := by positivity
+  have hs2 : s ^ 2 = 2 ^ k * k.factorial := Real.sq_sqrt hN.le
+  have hs : 0 < s := Real.sqrt_pos.mpr hN
+  have hA : 0 ≤ A := intervalIntegral.integral_nonneg (by linarith) fun _ _ => by positivity
+  rw [norm_mul, norm_norm, Real.norm_of_nonneg hs.le, norm_div, Complex.norm_real,
+    Real.norm_of_nonneg (by positivity)]
+  push_cast at hb
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  have hI : ‖I‖ * (4 * k ^ 2) ≤ s * A := by nlinarith
+  have hRHS : A / Real.sqrt Real.pi * ((k : ℝ) ^ 2)⁻¹ * (Real.sqrt Real.pi * 2 ^ k * k.factorial)
+      = A * s ^ 2 / k ^ 2 := by rw [hs2]; field_simp
+  rw [hRHS, le_div_iff₀ (by positivity)]
+  have h3 := mul_le_mul_of_nonneg_right hI hs.le
+  nlinarith [norm_nonneg I, mul_nonneg (norm_nonneg I) hs.le]
+
+/-- The Hermite series `∑ d_k H_k(x)`. -/
+def hermiteSeries (d : ℕ → ℂ) (x : ℝ) : ℂ :=
+  ∑' k, d k * ((hermiteRealPolynomial k).eval x : ℝ)
+
+section Series
+
+variable {d : ℕ → ℂ}
+
+/-- `|d_k H_k(x)| ≤ |d_k| √(2^k k!) e^{x²/2}`. -/
+theorem norm_hermite_term_le (k : ℕ) (x : ℝ) :
+    ‖d k * ((hermiteRealPolynomial k).eval x : ℝ)‖ ≤
+      ‖d k‖ * Real.sqrt (2 ^ k * k.factorial) * Real.exp (x ^ 2 / 2) := by
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (abs_eval_hermite_le k x) (norm_nonneg _)
+
+/-- `|∑ d_k H_k(x)| ≤ (∑ |d_k| √(2^k k!)) e^{x²/2}`. -/
+theorem norm_hermiteSeries_le (hd : Summable fun k => ‖d k‖ * Real.sqrt (2 ^ k * k.factorial))
+    (x : ℝ) :
+    ‖hermiteSeries d x‖ ≤
+      (∑' k, ‖d k‖ * Real.sqrt (2 ^ k * k.factorial)) * Real.exp (x ^ 2 / 2) := by
+  rw [← tsum_mul_right]
+  exact tsum_of_norm_bounded (hd.mul_right _).hasSum fun k => norm_hermite_term_le k x
+
+/-- The Hermite series is continuous. -/
+theorem continuous_hermiteSeries
+    (hd : Summable fun k => ‖d k‖ * Real.sqrt (2 ^ k * k.factorial)) :
+    Continuous (hermiteSeries d) := by
+  refine continuous_iff_continuousAt.mpr fun x => ?_
+  set T := |x| + 1
+  have hT : ContinuousOn (hermiteSeries d) (Ioo (-T) T) := by
+    refine continuousOn_tsum (fun k => by fun_prop) (hd.mul_right (Real.exp (T ^ 2 / 2)))
+      fun k y hy => (norm_hermite_term_le k y).trans
+        (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity))
+    have : y ^ 2 ≤ T ^ 2 := by nlinarith [hy.1, hy.2, abs_nonneg x]
+    linarith
+  exact hT.continuousAt (Ioo_mem_nhds (by linarith [abs_nonneg x, neg_abs_le x])
+    (by linarith [le_abs_self x]))
+
+end Series
+
+/-- The finite measure `e^{-x²/2} dx` on `ℝ`. -/
+def gaussHalfMeasure : Measure ℝ :=
+  weightMeasure univ fun x => Real.exp (-x ^ 2 / 2)
+
+/-- The measure `e^{-x²/2} dx` has an exponential moment. -/
+theorem exists_integrable_exp_gaussHalfMeasure :
+    ∃ a : ℝ, 0 < a ∧ Integrable (fun x : ℝ => Real.exp (a * |x|)) gaussHalfMeasure := by
+  refine ⟨1 / 2, by norm_num, ?_⟩
+  rw [gaussHalfMeasure, integrable_weightMeasure_iff MeasurableSet.univ (by fun_prop)
+    (fun x _ => (Real.exp_pos _).le), integrableOn_univ]
+  refine ((integrable_exp_neg_mul_sq (b := 1 / 4) (by norm_num)).const_mul
+    (Real.exp (1 / 4))).mono' (by fun_prop) (Filter.Eventually.of_forall fun x => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (by positivity), ← Real.exp_add, ← Real.exp_add]
+  refine Real.exp_le_exp.2 ?_
+  nlinarith [sq_abs x, sq_nonneg (|x| - 1)]
+
+/-- Integration against `e^{-x²/2} dx` for complex integrands. -/
+theorem integral_gaussHalfMeasure (f : ℝ → ℂ) :
+    ∫ x, f x ∂gaussHalfMeasure = ∫ x, (Real.exp (-x ^ 2 / 2) : ℂ) * f x := by
+  rw [gaussHalfMeasure, weightMeasure_def, integral_withDensity_eq_integral_smul (by fun_prop),
+    Measure.restrict_univ]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  simp only
+  rw [NNReal.smul_def, Real.coe_toNNReal _ (Real.exp_pos _).le, Complex.real_smul]
+
+/-- A polynomial times `e^{-x²/2}` is integrable on `ℝ`. -/
+theorem integrable_exp_mul_eval (q : ℝ[X]) :
+    Integrable (fun x => Real.exp (-x ^ 2 / 2) * q.eval x) := by
+  obtain ⟨a, ha, hi⟩ := exists_integrable_exp_gaussHalfMeasure
+  have : IsFiniteMeasure gaussHalfMeasure := hi.isFiniteMeasure_of_one_le_norm <|
+    Filter.Eventually.of_forall fun x => by
+      rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+      exact Real.one_le_exp (by positivity)
+  have hint := (TauCeti.memLp_two_algebraMap_eval (𝕜 := ℝ) ⟨a, ha, hi⟩ q).integrable
+    (by norm_num)
+  rw [gaussHalfMeasure, integrable_weightMeasure_iff MeasurableSet.univ (by fun_prop)
+    (fun x _ => (Real.exp_pos _).le), integrableOn_univ] at hint
+  simpa using hint
+
+/-- Termwise integration of a Hermite series against `e^{-x²} H_j`. -/
+theorem integral_exp_mul_hermite_mul_hermiteSeries {d : ℕ → ℂ}
+    (hd : Summable fun k => ‖d k‖ * Real.sqrt (2 ^ k * k.factorial)) (j : ℕ) :
+    ∫ x, (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial j).eval x : ℝ) * hermiteSeries d x =
+      d j * ((Real.sqrt Real.pi * 2 ^ j * j.factorial : ℝ) : ℂ) := by
+  set pj := hermiteRealPolynomial j
+  set F : ℕ → ℝ → ℂ := fun k x => (Real.exp (-x ^ 2) : ℂ) * ((pj.eval x : ℝ) : ℂ) *
+    (d k * ((hermiteRealPolynomial k).eval x : ℝ))
+  have hg := (integrable_exp_mul_eval pj).norm
+  have hb (k : ℕ) (x : ℝ) : ‖F k x‖ ≤
+      ‖d k‖ * Real.sqrt (2 ^ k * k.factorial) * ‖Real.exp (-x ^ 2 / 2) * pj.eval x‖ := by
+    have h1 := norm_hermite_term_le (d := d) k x
+    have he : Real.exp (-x ^ 2) * Real.exp (x ^ 2 / 2) = Real.exp (-x ^ 2 / 2) := by
+      rw [← Real.exp_add]; ring_nf
+    simp only [F, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.exp_pos _)] at h1 ⊢
+    calc Real.exp (-x ^ 2) * |pj.eval x| * (‖d k‖ * |(hermiteRealPolynomial k).eval x|)
+        ≤ Real.exp (-x ^ 2) * |pj.eval x| *
+          (‖d k‖ * Real.sqrt (2 ^ k * k.factorial) * Real.exp (x ^ 2 / 2)) :=
+          mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ = _ := by rw [← he]; ring
+  have hInt (k : ℕ) : Integrable (F k) :=
+    (hg.const_mul _).mono' (by fun_prop : Continuous (F k)).aestronglyMeasurable
+      (Filter.Eventually.of_forall (hb k))
+  have hsum : Summable fun k => ∫ x, ‖F k x‖ := by
+    refine Summable.of_nonneg_of_le (fun k => integral_nonneg fun x => norm_nonneg _)
+      (fun k => ?_) (hd.mul_right (∫ x, ‖Real.exp (-x ^ 2 / 2) * pj.eval x‖))
+    rw [← integral_const_mul]
+    exact integral_mono (hInt k).norm (hg.const_mul _) (hb k)
+  have hF : ∀ x, (Real.exp (-x ^ 2) : ℂ) * ((pj.eval x : ℝ) : ℂ) * hermiteSeries d x =
+      ∑' k, F k x := fun x => by
+    rw [hermiteSeries, ← tsum_mul_left]
+  simp_rw [hF]
+  rw [← integral_tsum_of_summable_integral_norm hInt hsum]
+  have hk (k : ℕ) : ∫ x, F k x =
+      d k * if j = k then ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ) else 0 := by
+    rw [← integral_exp_mul_hermite_mul j k, ← integral_const_mul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    simp only [F]
+    ring
+  simp_rw [hk, mul_ite, mul_zero]
+  rw [tsum_eq_single j fun k hk => by simp [Ne.symm hk]]
+  simp
+
+/-- `e^{-x²} H_n(x) ∑ d_k H_k(x)` is integrable on `ℝ`. -/
+theorem integrable_exp_mul_hermite_mul_hermiteSeries {d : ℕ → ℂ}
+    (hd : Summable fun k => ‖d k‖ * Real.sqrt (2 ^ k * k.factorial)) (n : ℕ) :
+    Integrable (fun x => (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial n).eval x : ℝ) *
+      hermiteSeries d x) := by
+  set pn := hermiteRealPolynomial n
+  set S := ∑' k, ‖d k‖ * Real.sqrt (2 ^ k * k.factorial)
+  refine ((integrable_exp_mul_eval pn).norm.const_mul S).mono'
+    (by have := continuous_hermiteSeries hd; fun_prop : Continuous _).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun x => ?_)
+  have h1 := norm_hermiteSeries_le hd x
+  have he : Real.exp (-x ^ 2) * Real.exp (x ^ 2 / 2) = Real.exp (-x ^ 2 / 2) := by
+    rw [← Real.exp_add]; ring_nf
+  rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, norm_mul, Real.norm_eq_abs,
+    Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), abs_of_pos (Real.exp_pos _)]
+  calc Real.exp (-x ^ 2) * |pn.eval x| * ‖hermiteSeries d x‖ ≤
+      Real.exp (-x ^ 2) * |pn.eval x| * (S * Real.exp (x ^ 2 / 2)) :=
+        mul_le_mul_of_nonneg_left h1 (by positivity)
+    _ = _ := by rw [← he]; ring
+
+/-- **Completeness step.** If a continuous `ψ` with `e^{-x²/2} |ψ|` bounded has the Hermite
+coefficients `d_j √π 2^j j!`, and `∑ |d_j| √(2^j j!) < ∞`, then `ψ` is the sum of its Hermite
+series. -/
+theorem eq_hermiteSeries {d : ℕ → ℂ}
+    (hd : Summable fun k => ‖d k‖ * Real.sqrt (2 ^ k * k.factorial)) {ψ : ℝ → ℂ}
+    (hψc : Continuous ψ) {B : ℝ} (hψb : ∀ x, Real.exp (-x ^ 2 / 2) * ‖ψ x‖ ≤ B)
+    (hψi : ∀ j, Integrable (fun x => (Real.exp (-x ^ 2) : ℂ) *
+      ((hermiteRealPolynomial j).eval x : ℝ) * ψ x))
+    (hψj : ∀ j, ∫ x, (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial j).eval x : ℝ) * ψ x =
+      d j * ((Real.sqrt Real.pi * 2 ^ j * j.factorial : ℝ) : ℂ)) :
+    ψ = hermiteSeries d := by
+  set G := hermiteSeries d
+  set S := ∑' k, ‖d k‖ * Real.sqrt (2 ^ k * k.factorial)
+  set g : ℝ → ℂ := fun x => (Real.exp (-x ^ 2 / 2) : ℂ) * (ψ x - G x)
+  obtain ⟨a, ha, hi⟩ := exists_integrable_exp_gaussHalfMeasure
+  have : IsFiniteMeasure gaussHalfMeasure := hi.isFiniteMeasure_of_one_le_norm <|
+    Filter.Eventually.of_forall fun x => by
+      rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+      exact Real.one_le_exp (by positivity)
+  have hgc : Continuous g := by have := continuous_hermiteSeries hd; fun_prop
+  have hbound : ∀ x, ‖g x‖ ≤ B + S := fun x => by
+    have h1 := norm_hermiteSeries_le hd x
+    have he : Real.exp (-x ^ 2 / 2) * Real.exp (x ^ 2 / 2) = 1 := by
+      rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
+    simp only [g, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
+    calc Real.exp (-x ^ 2 / 2) * ‖ψ x - G x‖ ≤ Real.exp (-x ^ 2 / 2) * (‖ψ x‖ + ‖G x‖) :=
+          mul_le_mul_of_nonneg_left (norm_sub_le _ _) (Real.exp_pos _).le
+      _ ≤ B + Real.exp (-x ^ 2 / 2) * (S * Real.exp (x ^ 2 / 2)) := by
+          rw [mul_add]
+          exact add_le_add (hψb x) (mul_le_mul_of_nonneg_left h1 (Real.exp_pos _).le)
+      _ = B + S := by rw [mul_left_comm, he, mul_one]
+  have hL2 : MemLp g 2 gaussHalfMeasure :=
+    MemLp.of_bound hgc.aestronglyMeasurable (B + S) (Filter.Eventually.of_forall hbound)
+  have hcoeff (n : ℕ) : ∫ x, g x * (((hermiteRealPolynomial n).eval x : ℝ) : ℂ)
+      ∂gaussHalfMeasure = 0 := by
+    rw [integral_gaussHalfMeasure]
+    have hpt : ∀ x : ℝ, (Real.exp (-x ^ 2 / 2) : ℂ) *
+        (g x * (((hermiteRealPolynomial n).eval x : ℝ) : ℂ)) =
+        (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial n).eval x : ℝ) * ψ x -
+          (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial n).eval x : ℝ) * G x := fun x => by
+      have he : (Real.exp (-x ^ 2 / 2) : ℂ) * Real.exp (-x ^ 2 / 2) = Real.exp (-x ^ 2) := by
+        rw [← Complex.ofReal_mul, ← Real.exp_add]; ring_nf
+      simp only [g]
+      linear_combination (((hermiteRealPolynomial n).eval x : ℝ) : ℂ) * (ψ x - G x) * he
+    simp_rw [hpt]
+    rw [integral_sub (hψi n) (integrable_exp_mul_hermite_mul_hermiteSeries hd n), hψj n,
+      integral_exp_mul_hermite_mul_hermiteSeries hd n, sub_self]
+  have hint (q : ℝ[X]) :
+      Integrable (fun x => g x * ((q.eval x : ℝ) : ℂ)) gaussHalfMeasure := by
+    simpa [Pi.mul_def] using hL2.integrable_mul
+      (TauCeti.memLp_two_algebraMap_eval (𝕜 := ℂ) ⟨a, ha, hi⟩ q)
+  have hall (q : ℝ[X]) : ∫ x, g x * ((q.eval x : ℝ) : ℂ) ∂gaussHalfMeasure = 0 := by
+    have hq : q ∈ Submodule.span ℝ (Set.range hermiteRealPolynomial) := by
+      rw [hermite_isOrthogonalPolynomials.span_range_eq_top]; trivial
+    induction hq using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨n, rfl⟩ := hx
+      exact hcoeff n
+    | zero => simp
+    | add x y _ _ hx hy =>
+      simp only [eval_add, Complex.ofReal_add, mul_add]
+      rw [integral_add (hint x) (hint y), hx, hy, add_zero]
+    | smul r x _ hx =>
+      simp only [eval_smul, smul_eq_mul, Complex.ofReal_mul]
+      have : (fun a => g a * ((r : ℂ) * ((x.eval a : ℝ) : ℂ))) =
+          fun a => (r : ℂ) * (g a * ((x.eval a : ℝ) : ℂ)) := funext fun a => by ring
+      rw [this, integral_const_mul, hx, mul_zero]
+  have h0 : g =ᵐ[gaussHalfMeasure] 0 :=
+    TauCeti.ae_eq_zero_of_forall_moment_eq_zero_of_exists_integrable_exp ⟨a, ha, hi⟩ hL2
+      fun n => by simpa [mul_comm] using hall (X ^ n)
+  have h1 := ae_of_ae_weightMeasure MeasurableSet.univ (by fun_prop)
+    (fun x _ => Real.exp_pos (-x ^ 2 / 2)) h0
+  refine (hψc.ae_eq_iff_eq volume (continuous_hermiteSeries hd)).mp ?_
+  filter_upwards [h1] with x hx
+  have := hx (mem_univ x)
+  simp only [g, Pi.zero_apply, mul_eq_zero, Complex.ofReal_eq_zero,
+    (Real.exp_pos _).ne', false_or, sub_eq_zero] at this
+  exact this
+
+/-- An integral over `ℝ` of a function vanishing outside `[-R, R]` is an interval integral. -/
+theorem integral_eq_intervalIntegral_of_vanish {F : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
+    (hF : ∀ x, R < |x| → F x = 0) (hF' : F (-R) = 0) :
+    ∫ x, F x = ∫ x in (-R)..R, F x := by
+  rw [intervalIntegral.integral_of_le (by linarith),
+    setIntegral_eq_integral_of_forall_compl_eq_zero]
+  intro x hx
+  simp only [mem_Ioc, not_and_or, not_lt, not_le] at hx
+  rcases hx with hx | hx
+  · rcases hx.lt_or_eq with hx | rfl
+    · exact hF x (by rw [abs_of_neg (by linarith)]; linarith)
+    · exact hF'
+  · exact hF x (by rw [abs_of_pos (by linarith)]; exact hx)
+
+/-- The tested Hermite kernel is `e^{-a²/2}` times the partial sum of the Hermite series of
+`e^{x²/2} φ` at `a`, for `φ` vanishing outside `(-R, R)`. -/
+theorem integral_hermite_kernel_mul {φ : ℝ → ℂ} (hφ : Continuous φ) {R : ℝ} (hR0 : 0 ≤ R)
+    (hzero : ∀ x, R ≤ |x| → φ x = 0) (a : ℝ) (N : ℕ) :
+    ∫ x : ℝ, ((Real.exp (-(x ^ 2 + a ^ 2) / 2) / Real.sqrt Real.pi : ℝ) *
+      ∑ k ∈ Finset.range N, ((hermiteRealPolynomial k).eval x *
+        (hermiteRealPolynomial k).eval a / (2 ^ k * k.factorial) : ℝ) : ℂ) * φ x =
+      (Real.exp (-a ^ 2 / 2) : ℂ) * ∑ k ∈ Finset.range N,
+        (∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial k).eval x : ℝ) *
+          ((Real.exp (x ^ 2 / 2) : ℂ) * φ x)) /
+            ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ) *
+          ((hermiteRealPolynomial k).eval a : ℝ) := by
+  rw [integral_eq_intervalIntegral_of_vanish hR0 (fun x hx => by simp [hzero x hx.le])
+    (by simp [hzero (-R) (by rw [abs_neg, abs_of_nonneg hR0])]), Finset.mul_sum]
+  have hterm (k : ℕ) : (Real.exp (-a ^ 2 / 2) : ℂ) * ((∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) *
+      ((hermiteRealPolynomial k).eval x : ℝ) * ((Real.exp (x ^ 2 / 2) : ℂ) * φ x)) /
+        ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ) *
+          ((hermiteRealPolynomial k).eval a : ℝ)) =
+      ∫ x in (-R)..R, ((Real.exp (-a ^ 2 / 2) : ℂ) * ((hermiteRealPolynomial k).eval a : ℝ) /
+          ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ)) *
+        ((Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial k).eval x : ℝ) *
+          ((Real.exp (x ^ 2 / 2) : ℂ) * φ x)) := by
+    rw [intervalIntegral.integral_const_mul]
+    ring
+  simp_rw [hterm]
+  rw [← intervalIntegral.integral_finsetSum fun k _ =>
+      ((by fun_prop : Continuous fun x : ℝ => (Real.exp (-x ^ 2) : ℂ) *
+        ((hermiteRealPolynomial k).eval x : ℝ) * ((Real.exp (x ^ 2 / 2) : ℂ) * φ x)).const_mul
+          _).intervalIntegrable _ _]
+  refine intervalIntegral.integral_congr fun x _ => ?_
+  push_cast
+  rw [Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have he : cexp (-((x : ℂ) ^ 2 + (a : ℂ) ^ 2) / 2) =
+      cexp (-(a : ℂ) ^ 2 / 2) * cexp (-(x : ℂ) ^ 2) * cexp ((x : ℂ) ^ 2 / 2) := by
+    rw [← Complex.exp_add, ← Complex.exp_add]; ring_nf
+  have hpi : (Real.sqrt Real.pi : ℂ) ≠ 0 := by
+    exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  rw [he]
+  field_simp
+
+/-- DLMF 1.17.24 for smooth compactly supported `φ`: the tested Hermite kernels
+`π^{-1/2} e^{-(x²+a²)/2} ∑_{k<N} H_k(x) H_k(a)/(2^k k!)` tend to `φ(a)`. -/
+theorem tendsto_integral_hermite_kernel_mul {φ : ℝ → ℂ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ)
+    (hcs : HasCompactSupport φ) (a : ℝ) :
+    Tendsto (fun N : ℕ => ∫ x : ℝ, ((Real.exp (-(x ^ 2 + a ^ 2) / 2) / Real.sqrt Real.pi : ℝ) *
+      ∑ k ∈ Finset.range N,
+        (((hermitePolynomialH k).map (Int.castRingHom ℝ)).eval x *
+          ((hermitePolynomialH k).map (Int.castRingHom ℝ)).eval a /
+            (2 ^ k * k.factorial) : ℝ) : ℂ) * φ x) atTop (𝓝 (φ a)) := by
+  obtain ⟨M, hM⟩ := (hcs : IsCompact (tsupport φ)).isBounded.subset_closedBall 0
+  set R := |M| + 1
+  have hR0 : 0 ≤ R := by positivity
+  have hzero' : ∀ x, |M| < |x| → φ x = 0 := fun x hx => image_eq_zero_of_notMem_tsupport fun h => by
+    have := hM h
+    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at this
+    linarith [le_abs_self M]
+  have hzero : ∀ x, R ≤ |x| → φ x = 0 := fun x hx => hzero' x (by linarith)
+  have hev : ∀ y : ℝ, R ≤ |y| → φ =ᶠ[𝓝 y] 0 := fun y hy => by
+    filter_upwards [(isOpen_lt continuous_const continuous_abs).mem_nhds
+      (show |M| < |y| by linarith)] with z hz
+    exact hzero' z hz
+  set ψ : ℝ → ℂ := fun x => (Real.exp (x ^ 2 / 2) : ℂ) * φ x
+  have hψ : ContDiff ℝ (⊤ : ℕ∞) ψ :=
+    (ofRealCLM.contDiff.comp (Real.contDiff_exp.comp ((contDiff_id.pow 2).div_const 2))).mul hφ
+  have hψ0 : ψ =ᶠ[𝓝 (-R)] 0 := by
+    filter_upwards [hev (-R) (by rw [abs_neg, abs_of_nonneg hR0])] with x hx; simp [ψ, hx]
+  have hψR : ψ =ᶠ[𝓝 R] 0 := by
+    filter_upwards [hev R (by rw [abs_of_nonneg hR0])] with x hx; simp [ψ, hx]
+  set d : ℕ → ℂ := fun k => (∫ x in (-R)..R, (Real.exp (-x ^ 2) : ℂ) *
+    ((hermiteRealPolynomial k).eval x : ℝ) * ψ x) /
+      ((Real.sqrt Real.pi * 2 ^ k * k.factorial : ℝ) : ℂ)
+  have hd : Summable fun k => ‖d k‖ * Real.sqrt (2 ^ k * k.factorial) :=
+    summable_norm_hermiteCoeff hψ hR0 hψ0 hψR
+  obtain ⟨C, hC⟩ := hφ.continuous.bounded_above_of_compact_support hcs
+  have hψi (j : ℕ) : Integrable (fun x => (Real.exp (-x ^ 2) : ℂ) *
+      ((hermiteRealPolynomial j).eval x : ℝ) * ψ x) :=
+    Continuous.integrable_of_hasCompactSupport (by have := hψ.continuous; fun_prop)
+      hcs.mul_left.mul_left
+  have hψj (j : ℕ) : ∫ x, (Real.exp (-x ^ 2) : ℂ) * ((hermiteRealPolynomial j).eval x : ℝ) *
+      ψ x = d j * ((Real.sqrt Real.pi * 2 ^ j * j.factorial : ℝ) : ℂ) := by
+    have hne : ((Real.sqrt Real.pi * 2 ^ j * j.factorial : ℝ) : ℂ) ≠ 0 := by
+      have := Real.sqrt_pos.mpr Real.pi_pos
+      exact_mod_cast (by positivity : (0 : ℝ) < Real.sqrt Real.pi * 2 ^ j * j.factorial).ne'
+    rw [div_mul_cancel₀ _ hne]
+    exact integral_eq_intervalIntegral_of_vanish hR0 (fun x hx => by simp [ψ, hzero x hx.le])
+      (by simp [ψ, hzero (-R) (by rw [abs_neg, abs_of_nonneg hR0])])
+  have hψb : ∀ x, Real.exp (-x ^ 2 / 2) * ‖ψ x‖ ≤ C := fun x => by
+    have he : Real.exp (-x ^ 2 / 2) * Real.exp (x ^ 2 / 2) = 1 := by
+      rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
+    simp only [ψ, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le,
+      ← mul_assoc, he, one_mul]
+    exact hC x
+  have heq := eq_hermiteSeries hd hψ.continuous hψb hψi hψj
+  have hsa : Summable fun k => d k * ((hermiteRealPolynomial k).eval a : ℝ) :=
+    Summable.of_norm_bounded (hd.mul_right (Real.exp (a ^ 2 / 2)))
+      fun k => norm_hermite_term_le k a
+  have hlim := (hsa.hasSum.tendsto_sum_nat).const_mul (Real.exp (-a ^ 2 / 2) : ℂ)
+  have hA : ∑' k, d k * (((hermiteRealPolynomial k).eval a : ℝ) : ℂ) = ψ a :=
+    (congrFun heq a).symm
+  rw [hA] at hlim
+  have hφa : (Real.exp (-a ^ 2 / 2) : ℂ) * ψ a = φ a := by
+    simp only [ψ, ← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add]
+    ring_nf; simp
+  rw [hφa] at hlim
+  exact hlim.congr fun N => (integral_hermite_kernel_mul hφ.continuous hR0 hzero a N).symm
+
+end HermiteKernel
 
 end DLMF.AlgebraicAnalytic
