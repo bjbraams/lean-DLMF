@@ -22,6 +22,7 @@ import TauCeti.Analysis.Fourier.Uniqueness
 import TauCeti.Analysis.Fourier.FourierCoeffOn
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Orthogonality
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import DLMF.AlgebraicAnalytic.Spectral.RegularProblems
@@ -115,18 +116,117 @@ theorem IsEigenfunctionTransform.integral_norm_sq (hU : IsEigenfunctionTransform
   filter_upwards [hU f hf hc hcs hX] with t ht
   rw [ht]
 
+/-- The coefficient of a real test function: `conj ĥ(λ) = ∫ h φ_λ`. -/
+theorem conj_eigenCoeff_ofReal {h : ℝ → ℝ} (hhX : tsupport h ⊆ X) (μ : ℝ) :
+    conj (eigenCoeff X φ (fun x => (h x : ℂ)) μ) = ∫ x in tsupport h, (h x : ℂ) * φ μ x := by
+  have hz (x : ℝ) (hx : x ∉ tsupport h) : (h x : ℂ) = 0 := by
+    simp [image_eq_zero_of_notMem_tsupport hx]
+  rw [eigenCoeff_def, ← integral_conj,
+    setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by
+      simp [hz x fun h' => hx (hhX h')]),
+    setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by simp [hz x hx])]
+  simp only [map_mul, conj_ofReal, conj_conj]
+
+/-- Weak form of the expansion 1.18.46: tested against a real continuous compactly supported
+`h`, the inverse transform of `f̂` gives `f`. -/
+theorem IsEigenfunctionTransform.integral_mul_eq [SFinite ν]
+    (hU : IsEigenfunctionTransform X ν φ U)
+    {f : ℝ → ℂ} (hf : MemLp f 2 (volume.restrict X)) (hc : Continuous f)
+    (hcs : HasCompactSupport f) (hX : tsupport f ⊆ X)
+    {h : ℝ → ℝ} (hhc : Continuous h) (hhs : HasCompactSupport h) (hhX : tsupport h ⊆ X)
+    (hint : Integrable (fun p : ℝ × ℝ => eigenCoeff X φ f p.1 * φ p.1 p.2)
+      (ν.prod (volume.restrict (tsupport h)))) :
+    Integrable (fun x => (h x : ℂ) * ∫ μ, eigenCoeff X φ f μ * φ μ x ∂ν) ∧
+      ∫ x, (h x : ℂ) * ∫ μ, eigenCoeff X φ f μ * φ μ x ∂ν = ∫ x, (h x : ℂ) * f x := by
+  set K := tsupport h
+  have hz (x : ℝ) (hx : x ∉ K) : (h x : ℂ) = 0 := by
+    simp [image_eq_zero_of_notMem_tsupport hx]
+  obtain ⟨C, hC⟩ := hhc.bounded_above_of_compact_support hhs
+  have hint' : Integrable (fun p : ℝ × ℝ => (h p.2 : ℂ) * (eigenCoeff X φ f p.1 * φ p.1 p.2))
+      (ν.prod (volume.restrict K)) :=
+    hint.bdd_mul (c := C) (continuous_ofReal.comp (hhc.comp continuous_snd)).aestronglyMeasurable
+      (Eventually.of_forall fun p => by simpa using hC p.2)
+  have hsupp : Function.support (fun x => (h x : ℂ) * ∫ μ, eigenCoeff X φ f μ * φ μ x ∂ν) ⊆ K :=
+    fun x hx => by_contra fun h' => hx (by simp only [hz x h', zero_mul])
+  have hgi : IntegrableOn (fun x => (h x : ℂ) * ∫ μ, eigenCoeff X φ f μ * φ μ x ∂ν) K := by
+    have := hint'.integral_prod_right
+    simp only [MeasureTheory.integral_const_mul] at this
+    exact this
+  refine ⟨(integrableOn_iff_integrable_of_support_subset hsupp).mp hgi, ?_⟩
+  have hfL := hU f hf hc hcs hX
+  have hhm : MemLp (fun x => (h x : ℂ)) 2 (volume.restrict X) :=
+    ((continuous_ofReal.comp hhc).memLp_of_hasCompactSupport (hhs.comp_left ofReal_zero)).restrict X
+  have hhL := hU _ hhm (continuous_ofReal.comp hhc) (hhs.comp_left ofReal_zero)
+    ((tsupport_comp_subset ofReal_zero h).trans hhX)
+  calc ∫ x, (h x : ℂ) * ∫ μ, eigenCoeff X φ f μ * φ μ x ∂ν
+      = ∫ x in K, ∫ μ, (h x : ℂ) * (eigenCoeff X φ f μ * φ μ x) ∂ν := by
+        rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by
+          rw [MeasureTheory.integral_const_mul, hz x hx, zero_mul])]
+        simp only [MeasureTheory.integral_const_mul]
+    _ = ∫ μ, (∫ x in K, (h x : ℂ) * (eigenCoeff X φ f μ * φ μ x)) ∂ν := by
+        exact integral_integral_swap (f := fun x μ => (h x : ℂ) * (eigenCoeff X φ f μ * φ μ x))
+          hint'.swap
+    _ = ∫ μ, conj (eigenCoeff X φ (fun x => (h x : ℂ)) μ) * eigenCoeff X φ f μ ∂ν := by
+        refine integral_congr_ae (Eventually.of_forall fun μ => ?_)
+        simp only [conj_eigenCoeff_ofReal hhX, ← MeasureTheory.integral_mul_const]
+        congr 1 with x
+        ring
+    _ = ∫ x in X, conj ((h x : ℂ)) * f x := by
+        have e := U.inner_map_map (hhm.toLp _) (hf.toLp f)
+        rw [L2.inner_def, L2.inner_def] at e
+        have e2 : ∫ μ, conj (eigenCoeff X φ (fun x => (h x : ℂ)) μ) * eigenCoeff X φ f μ ∂ν =
+            ∫ μ, ⟪(U (hhm.toLp _) : ℝ → ℂ) μ, (U (hf.toLp f) : ℝ → ℂ) μ⟫_ℂ ∂ν := by
+          refine integral_congr_ae ?_
+          filter_upwards [hhL, hfL] with μ h1 h2
+          simp only [RCLike.inner_apply', h1, h2]
+        rw [e2, e]
+        refine integral_congr_ae ?_
+        filter_upwards [hhm.coeFn_toLp, hf.coeFn_toLp] with x h1 h2
+        simp only [RCLike.inner_apply', h1, h2]
+    _ = ∫ x, (h x : ℂ) * f x := by
+        simp only [conj_ofReal]
+        exact setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => by
+          rw [hz x fun h' => hx (hhX h'), zero_mul])
+
 /-- DLMF 1.18.46 and 1.18.64 (eigenfunction expansion):
 `f(x) = ∫_{σ_c} f̂(λ) φ_λ(x) dλ + Σ_{σ_p} f̂(lam) φ_{lam}(x)` for almost every `x ∈ X`, for
-compactly supported continuous `f` whose coefficient `f̂` is `ν`-integrable against the
-(locally bounded) eigenfunctions. -/
+compactly supported continuous `f` such that `(λ, x) ↦ f̂(λ) φ_λ(x)` is jointly integrable on
+`σ × K` for every compact `K ⊆ X`. This includes joint measurability of `(λ, x) ↦ φ_λ(x)`
+where `f̂ ≠ 0`; it holds when `φ` is jointly measurable and bounded on each `σ × K` and `f̂` is
+`ν`-integrable. The boundary of `X` is assumed null, as it is for an interval. -/
 @[dlmf 1.18.E46, dlmf 1.18.E64]
-theorem IsEigenfunctionTransform.ae_eq_integral (hU : IsEigenfunctionTransform X ν φ U)
+theorem IsEigenfunctionTransform.ae_eq_integral [SFinite ν]
+    (hU : IsEigenfunctionTransform X ν φ U) (hXf : volume (frontier X) = 0)
     (f : ℝ → ℂ) (hf : MemLp f 2 (volume.restrict X)) (hc : Continuous f)
     (hcs : HasCompactSupport f) (hX : tsupport f ⊆ X)
-    (hint : ∀ᵐ x ∂(volume.restrict X),
-      Integrable (fun μ => eigenCoeff X φ f μ * φ μ x) ν) :
+    (hint : ∀ K : Set ℝ, IsCompact K → K ⊆ X →
+      Integrable (fun p : ℝ × ℝ => eigenCoeff X φ f p.1 * φ p.1 p.2) (ν.prod (volume.restrict K))) :
     ∀ᵐ x ∂(volume.restrict X), f x = ∫ μ, eigenCoeff X φ f μ * φ μ x ∂ν := by
-  sorry
+  have hO : IsOpen (interior X) := isOpen_interior
+  have hloc : LocallyIntegrableOn
+      (fun x => f x - ∫ μ, eigenCoeff X φ f μ * φ μ x ∂ν) (interior X) volume := by
+    refine (hc.locallyIntegrable.locallyIntegrableOn _).sub fun x hx => ?_
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hO x hx
+    have hsub : Metric.closedBall x (ε / 2) ⊆ X :=
+      ((Metric.closedBall_subset_ball (by linarith)).trans hball).trans interior_subset
+    exact ⟨_, nhdsWithin_le_nhds (Metric.closedBall_mem_nhds x (by positivity)),
+      (hint _ (isCompact_closedBall x _) hsub).integral_prod_right⟩
+  have hmain := hO.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc fun g hg hgs hgO => by
+    have hgX := hgO.trans interior_subset
+    obtain ⟨hi, he⟩ := hU.integral_mul_eq hf hc hcs hX hg.continuous hgs hgX
+      (hint _ hgs.isCompact hgX)
+    have hfi : Integrable (fun x => (g x : ℂ) * f x) :=
+      ((continuous_ofReal.comp hg.continuous).mul hc).integrable_of_hasCompactSupport
+        (hgs.comp_left ofReal_zero).mul_right
+    simp only [real_smul, mul_sub]
+    rw [integral_sub hfi hi, he, sub_self]
+  have hint0 : ∀ᵐ x ∂(volume.restrict X), x ∈ interior X := by
+    rw [ae_restrict_iff (p := fun x => x ∈ interior X) hO.measurableSet]
+    refine measure_mono_null (fun x hx => ?_) hXf
+    have hx' := not_imp.mp hx
+    exact ⟨subset_closure hx'.1, hx'.2⟩
+  filter_upwards [hint0, ae_restrict_of_ae hmain] with x h1 h2
+  exact sub_eq_zero.mp (h2 h1)
 
 /-- DLMF 1.18.49 and 1.18.51 with `F(λ) = λ`: if `U` diagonalizes `T`, then
 `⟨Tf, f⟩ = ∫ λ |f̂(λ)|² dν(λ)` for `f ∈ 𝓓(T)` (in Mathlib's convention
@@ -907,15 +1007,6 @@ theorem IsSymmetricOperator.rank_deficiencySubspace {T : E →ₗ.[ℂ] E} (hT :
       (fun v hv => (show v.im < 0 from hv).ne) (lt_of_le_of_ne (not_lt.mp h) hz)
       (by simp)
 
-/-- §1.18(ix) (von Neumann): a symmetric operator has a self-adjoint extension if and only if
-its deficiency indices are equal. -/
-@[dlmf 1.18.ix]
-theorem IsSymmetricOperator.exists_selfAdjoint_extension_iff {T : E →ₗ.[ℂ] E}
-    (hT : IsSymmetricOperator T) :
-    (∃ S : E →ₗ.[ℂ] E, T ≤ S ∧ IsSelfAdjoint S) ↔
-      (deficiencyIndices T).1 = (deficiencyIndices T).2 := by
-  sorry
-
 /-- §1.18(ix) (von Neumann's formula): `𝓓(T*) = 𝓓(T**) + N_i + N_{-i}`, a direct sum. -/
 @[dlmf 1.18.ix]
 theorem IsSymmetricOperator.adjoint_domain_eq {T : E →ₗ.[ℂ] E} (hT : IsSymmetricOperator T) :
@@ -1198,9 +1289,14 @@ theorem IsSymmetricOperator.selfAdjoint_extension_iff {T : E →ₗ.[ℂ] E} (hT
   rintro ⟨U, hSA, hdom⟩
   exact hT.isSelfAdjoint_of_isometry U hSA hdom
 
-/-- Von Neumann's criterion with isometric deficiency subspaces: a symmetric `T` has a
-self-adjoint extension if and only if there is a linear isometry of `N_i` onto `N_{-i}`. -/
-theorem IsSymmetricOperator.exists_selfAdjoint_extension_iff_nonempty {T : E →ₗ.[ℂ] E}
+/-- §1.18(ix) (von Neumann): a symmetric operator `T` has a self-adjoint extension if and only
+if its deficiency indices are equal, that is, if and only if there is a linear isometry of `N_i`
+onto `N_{-i}`. DLMF's deficiency indices are Hilbert dimensions; the Hamel ranks
+`deficiencyIndices T` determine them only for separable `E`, so the criterion is stated with the
+isometry. The forward implication with `deficiencyIndices` is
+`IsSymmetricOperator.deficiencyIndices_eq_of_selfAdjoint_extension`. -/
+@[dlmf 1.18.ix]
+theorem IsSymmetricOperator.exists_selfAdjoint_extension_iff {T : E →ₗ.[ℂ] E}
     (hT : IsSymmetricOperator T) :
     (∃ S : E →ₗ.[ℂ] E, T ≤ S ∧ IsSelfAdjoint S) ↔
       Nonempty (deficiencySubspace T I ≃ₗᵢ[ℂ] deficiencySubspace T (-I)) := by

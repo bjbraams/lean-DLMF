@@ -28,11 +28,12 @@ probabilists' Hermite polynomial `Polynomial.hermite m`).
 
 DLMF gives the functions `U_m`, `V_m`, `Ĉ_m`, `Ŝ_m`, `σ_m`, `τ_{m+1}`, `P_m`, `Q_m` only through
 their asymptotic series. Here the printed truncations are inserted and the resulting
-approximation is stated with a relative error: `O(h⁻³)` for Sips' expansions at fixed `λ`
-(the first omitted terms are of order `h⁻³`), and `O(h⁻¹)` for Goldstein's expansions at fixed
-`μ ≥ 1` (a safe order: the printed `P_m`, `Q_m` are series in `1/(h cos² x)` with
-`cos x ≍ μ h^{-1/4}`). Both were checked numerically (Fourier eigenvectors at 60 digits;
-Sips: `h = 10, 20, 40`, `m ≤ 2`, `λ ∈ {0, 0.5, 1}`; Goldstein: `h = 6, 9, 12`, `m ≤ 2`,
+approximation is stated with an error `O(h⁻³)` on the scale `Ĉ_m`, `Ŝ_m` for Sips' expansions,
+uniformly for bounded `ξ` (the first omitted terms are of order `h⁻³`), and with a relative
+error `O(h⁻¹)` for Goldstein's expansions at fixed `μ ≥ 1` (a safe order: the printed `P_m`,
+`Q_m` are series in `1/(h cos² x)` with `cos x ≍ μ h^{-1/4}`). Both were checked numerically
+(Fourier eigenvectors at 50–80 digits; Sips: `h = 20, 80` (and `320` for `m = 0, 2`), `m ≤ 3`,
+`ξ ∈ {0, 1, -1.5, √3, ±3}`, including zeros of `D_m`; Goldstein: `h = 6, 9, 12`, `m ≤ 2`,
 `μ ∈ {1.5, 2.5}`). DLMF notes that Sips' results are derived formally.
 
 The uniform approximations of Barrett and Dunster (§28.8(iv)) are described only in words in
@@ -90,39 +91,48 @@ theorem mathieuB_sub_mathieuA_large_q (m : ℕ) :
 
 /-! ### Sips' expansions (§28.8(ii)) -/
 
-/-- **Sips' expansions** (DLMF 28.8.3–28.8.7): let `|λ| < 2^{1/4}`, `x = π/2 + λh^{-1/4}`,
-`ξ = 2√h cos x` and `D_k(ξ) = e^{-ξ²/4} He_k(ξ)`. Then, as `h → +∞`,
+/-- **Sips' expansions** (DLMF 28.8.3–28.8.7): let `ξ = 2√h cos x`, that is
+`x = arccos(ξ/(2√h))`, and `D_k(ξ) = e^{-ξ²/4} He_k(ξ)`. Then, as `h → +∞`,
 `ce_m(x, h²) = Ĉ_m (U_m(ξ) + V_m(ξ))` and `se_{m+1}(x, h²)/sin x = Ŝ_m (U_m(ξ) - V_m(ξ))`, where
-`U_m`, `V_m`, `Ĉ_m`, `Ŝ_m` have the asymptotic expansions 28.8.4–28.8.7. With these expansions
-truncated after the `h⁻²` terms, the relative error is `O(h⁻³)`. (`D_k` with `k < 0` only
-occurs with vanishing binomial coefficients.) -/
+`U_m`, `V_m`, `Ĉ_m`, `Ŝ_m` have the asymptotic expansions 28.8.4–28.8.7 in powers of `h⁻¹`.
+With these expansions truncated after the `h⁻²` terms, the error is `Ĉ_m O(h⁻³)` resp.
+`Ŝ_m O(h⁻³)`, uniformly for `ξ` in a bounded interval `[-R, R]`. (`D_k` with `k < 0` only
+occurs with vanishing binomial coefficients.)
+
+DLMF introduces the expansions with `x = π/2 + λh^{-1/4}`, `|λ| < 2^{1/4}`; they are
+expansions in powers of `h⁻¹` at bounded `ξ` (`x → π/2`, with `cos x = ξ/(2√h)`), and this is
+how they are stated here. At fixed `λ ≠ 0` one has `ξ ≈ -2λh^{1/4}`, every term
+`D_{m+4k}(ξ)/h^k` of 28.8.4–28.8.5 is of the same order `(λ⁴/4)^k D_m(ξ)`, and the truncated
+expansion has a relative error of order `λ¹²` that does not decay as `h → +∞`. The error is
+measured on the scale `Ĉ_m`, `Ŝ_m` rather than relative to `U_m ± V_m`, which vanishes near the
+zeros of `D_m`. -/
 @[dlmf 28.8.E3, dlmf 28.8.E4, dlmf 28.8.E5, dlmf 28.8.E6, dlmf 28.8.E7]
-theorem mathieu_sips (m : ℕ) {lam : ℝ} (hlam : |lam| < 2 ^ (1 / 4 : ℝ)) :
-    let x : ℝ → ℝ := fun h => π / 2 + lam * h ^ (-(1 / 4 : ℝ))
-    let ξ : ℝ → ℝ := fun h => 2 * Real.sqrt h * Real.cos (x h)
+theorem mathieu_sips (m : ℕ) (R : ℝ) :
+    let x : ℝ → ℝ → ℝ := fun h ξ => Real.arccos (ξ / (2 * Real.sqrt h))
     let D : ℕ → ℝ → ℝ := fun k t => Real.exp (-t ^ 2 / 4) * Polynomial.aeval t
       (Polynomial.hermite k)
-    let U : ℝ → ℝ := fun h => D m (ξ h) -
-      (D (m + 4) (ξ h) - 24 * (m.choose 4 : ℝ) * D (m - 4) (ξ h)) / (2 ^ 6 * h) +
-      (D (m + 8) (ξ h) - 2 ^ 5 * (m + 2 : ℝ) * D (m + 4) (ξ h) +
-        24 * 2 ^ 5 * ((m : ℝ) - 1) * (m.choose 4 : ℝ) * D (m - 4) (ξ h) +
-        (Nat.factorial 8 : ℝ) * (m.choose 8 : ℝ) * D (m - 8) (ξ h)) / (2 ^ 13 * h ^ 2)
-    let V : ℝ → ℝ := fun h =>
-      (-D (m + 2) (ξ h) - (m : ℝ) * (m - 1) * D (m - 2) (ξ h)) / (2 ^ 4 * h) +
-      (D (m + 6) (ξ h) + ((m : ℝ) ^ 2 - 25 * m - 36) * D (m + 2) (ξ h) -
-        (m : ℝ) * (m - 1) * ((m : ℝ) ^ 2 + 27 * m - 10) * D (m - 2) (ξ h) -
-        (Nat.factorial 6 : ℝ) * (m.choose 6 : ℝ) * D (m - 6) (ξ h)) / (2 ^ 10 * h ^ 2)
+    let U : ℝ → ℝ → ℝ := fun h ξ => D m ξ -
+      (D (m + 4) ξ - 24 * (m.choose 4 : ℝ) * D (m - 4) ξ) / (2 ^ 6 * h) +
+      (D (m + 8) ξ - 2 ^ 5 * (m + 2 : ℝ) * D (m + 4) ξ +
+        24 * 2 ^ 5 * ((m : ℝ) - 1) * (m.choose 4 : ℝ) * D (m - 4) ξ +
+        (Nat.factorial 8 : ℝ) * (m.choose 8 : ℝ) * D (m - 8) ξ) / (2 ^ 13 * h ^ 2)
+    let V : ℝ → ℝ → ℝ := fun h ξ =>
+      (-D (m + 2) ξ - (m : ℝ) * (m - 1) * D (m - 2) ξ) / (2 ^ 4 * h) +
+      (D (m + 6) ξ + ((m : ℝ) ^ 2 - 25 * m - 36) * D (m + 2) ξ -
+        (m : ℝ) * (m - 1) * ((m : ℝ) ^ 2 + 27 * m - 10) * D (m - 2) ξ -
+        (Nat.factorial 6 : ℝ) * (m.choose 6 : ℝ) * D (m - 6) ξ) / (2 ^ 10 * h ^ 2)
     let Chat : ℝ → ℝ := fun h => (π * h / (2 * (m.factorial : ℝ) ^ 2)) ^ (1 / 4 : ℝ) *
       (1 + (2 * m + 1 : ℝ) / (8 * h) +
         ((m : ℝ) ^ 4 + 2 * m ^ 3 + 263 * m ^ 2 + 262 * m + 108) / (2048 * h ^ 2)) ^ (-(1 / 2 : ℝ))
     let Shat : ℝ → ℝ := fun h => (π * h / (2 * (m.factorial : ℝ) ^ 2)) ^ (1 / 4 : ℝ) *
       (1 - (2 * m + 1 : ℝ) / (8 * h) +
         ((m : ℝ) ^ 4 + 2 * m ^ 3 - 121 * m ^ 2 - 122 * m - 84) / (2048 * h ^ 2)) ^ (-(1 / 2 : ℝ))
-    ∃ ε₁ ε₂ : ℝ → ℂ, ε₁ =O[atTop] (fun h => h⁻¹ ^ 3) ∧ ε₂ =O[atTop] (fun h => h⁻¹ ^ 3) ∧
-      ∀ᶠ h in atTop,
-        mathieuCe m (x h) (h ^ 2) = (Chat h * (U h + V h) : ℝ) * (1 + ε₁ h) ∧
-        mathieuSe (m + 1) (x h) (h ^ 2) / Real.sin (x h) =
-          (Shat h * (U h - V h) : ℝ) * (1 + ε₂ h) := by
+    ∃ ε₁ ε₂ : ℝ × ℝ → ℂ, ε₁ =O[atTop ×ˢ 𝓟 (Icc (-R) R)] (fun p => p.1⁻¹ ^ 3) ∧
+      ε₂ =O[atTop ×ˢ 𝓟 (Icc (-R) R)] (fun p => p.1⁻¹ ^ 3) ∧
+      ∀ᶠ p in atTop ×ˢ 𝓟 (Icc (-R) R),
+        mathieuCe m (x p.1 p.2) (p.1 ^ 2) = Chat p.1 * ((U p.1 p.2 + V p.1 p.2 : ℝ) + ε₁ p) ∧
+        mathieuSe (m + 1) (x p.1 p.2) (p.1 ^ 2) / Real.sin (x p.1 p.2) =
+          Shat p.1 * ((U p.1 p.2 - V p.1 p.2 : ℝ) + ε₂ p) := by
   sorry
 
 /-! ### Goldstein's expansions (§28.8(iii)) -/

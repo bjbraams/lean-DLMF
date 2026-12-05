@@ -621,10 +621,12 @@ theorem norm_contFrac_convs_add_two_sub_le {b : ℕ → ℂ} {δ : ℝ} (hδ : 0
         le_mul_of_one_le_right hb2 (one_le_mul_of_one_le_of_one_le h0 h2)
     _ = _ := by ring
 
+-- stronger than DLMF: `b₀ = 0` is not assumed.
 /-- DLMF §1.12(v) (Van Vleck's theorem, second part): under 1.12.26 the even and odd parts of
-`1/(b₁ + 1/(b₂ + ⋯))` converge to finite values, i.e. `C_{2n}` and `C_{2n+1}` converge. -/
+`b₀ + 1/(b₁ + 1/(b₂ + ⋯))` converge to finite values, i.e. `C_{2n}` and `C_{2n+1}` converge.
+Stronger than DLMF, which assumes `b₀ = 0`. -/
 @[dlmf 1.12.v]
-theorem vanVleck_even_odd {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (hb0 : b 0 = 0)
+theorem vanVleck_even_odd' {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
     (hb : ∀ n, 1 ≤ n → b n ≠ 0 ∧ |(b n).arg| < Real.pi / 2 - δ) :
     (∃ C, Tendsto (fun n => (contFrac (fun _ => 1) b).convs (2 * n)) atTop (𝓝 C)) ∧
       ∃ C, Tendsto (fun n => (contFrac (fun _ => 1) b).convs (2 * n + 1)) atTop (𝓝 C) := by
@@ -646,14 +648,32 @@ theorem vanVleck_even_odd {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (hb0 : b 0
     exact ⟨⟨C, hC.comp (strictMono_mul_left_of_pos two_pos).tendsto_atTop⟩,
       ⟨C, hC.comp (strictMono_mul_left_of_pos two_pos |>.add_const 1 |>.tendsto_atTop)⟩⟩
 
+/-- DLMF §1.12(v) (Van Vleck's theorem, second part): under 1.12.26 the even and odd parts of
+`1/(b₁ + 1/(b₂ + ⋯))` converge to finite values, i.e. `C_{2n}` and `C_{2n+1}` converge. -/
+@[dlmf 1.12.v]
+theorem vanVleck_even_odd {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (_hb0 : b 0 = 0)
+    (hb : ∀ n, 1 ≤ n → b n ≠ 0 ∧ |(b n).arg| < Real.pi / 2 - δ) :
+    (∃ C, Tendsto (fun n => (contFrac (fun _ => 1) b).convs (2 * n)) atTop (𝓝 C)) ∧
+      ∃ C, Tendsto (fun n => (contFrac (fun _ => 1) b).convs (2 * n + 1)) atTop (𝓝 C) :=
+  vanVleck_even_odd' hδ hb
+
+-- stronger than DLMF: `b₀ = 0` is not assumed.
+/-- DLMF 1.12.28 (Van Vleck's theorem, third part): under 1.12.26 the continued fraction
+`b₀ + 1/(b₁ + 1/(b₂ + ⋯))` converges iff `∑_{n ≥ 1} |b_n| = ∞`. Stronger than DLMF, which
+assumes `b₀ = 0`. -/
+@[dlmf 1.12.E28]
+theorem vanVleck_converges_iff' {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
+    (hb : ∀ n, 1 ≤ n → b n ≠ 0 ∧ |(b n).arg| < Real.pi / 2 - δ) :
+    ContinuedFractionConverges (fun _ => 1) b ↔ ¬ Summable fun n => ‖b (n + 1)‖ :=
+  ⟨vanVleck_not_summable_of_converges hδ hb, continuedFractionConverges_of_not_summable hδ hb⟩
+
 /-- DLMF 1.12.28 (Van Vleck's theorem, third part): under 1.12.26 the continued fraction
 `1/(b₁ + 1/(b₂ + ⋯))` converges iff `∑_{n ≥ 1} |b_n| = ∞`. -/
 @[dlmf 1.12.E28]
-theorem vanVleck_converges_iff {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (hb0 : b 0 = 0)
+theorem vanVleck_converges_iff {b : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ) (_hb0 : b 0 = 0)
     (hb : ∀ n, 1 ≤ n → b n ≠ 0 ∧ |(b n).arg| < Real.pi / 2 - δ) :
-    ContinuedFractionConverges (fun _ => 1) b ↔ ¬ Summable fun n => ‖b (n + 1)‖ := by
-  exact ⟨vanVleck_not_summable_of_converges hδ hb,
-    continuedFractionConverges_of_not_summable hδ hb⟩
+    ContinuedFractionConverges (fun _ => 1) b ↔ ¬ Summable fun n => ‖b (n + 1)‖ :=
+  vanVleck_converges_iff' hδ hb
 
 /-- DLMF §1.12(v) (Van Vleck's theorem, last part): under 1.12.26, if the continued fraction
 converges to `C`, then `|ph C| ≤ π/2`. -/

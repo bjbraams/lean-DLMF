@@ -87,7 +87,7 @@ certificate equation is solvable. Andrews–Askey–Roy, *Special Functions*, §
 pp. 163–166. The dispersion condition is imposed for
 all nonnegative integer shifts, and the rational identity is cleared of denominators. -/
 theorem exists_gosper_rational_iff_polynomial (p q r : K[X])
-    (hp : p ≠ 0) (hq : q ≠ 0) (hr : r ≠ 0)
+    (hp : p ≠ 0) (hq : q ≠ 0)
     (hcoprime : ∀ j : ℕ, IsCoprime q (r.comp (X + C (j : K)))) :
     (∃ u v : K[X], v ≠ 0 ∧
       p * q * u * v.comp (X - 1) -

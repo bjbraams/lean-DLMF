@@ -9,6 +9,7 @@ public import DLMF.Painleve.Basic.Solutions
 public import DLMF.Painleve.Rational
 public import DLMF.Painleve.Basic.Equations
 import DLMF.Painleve.Basic.Transformations
+import DLMF.Painleve.DeterminantIdentities
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import DLMF.Painleve.RationalPII
 import Mathlib.Algebra.Polynomial.Derivation
@@ -38,7 +39,6 @@ solutions DLMF 32.8.1–32.8.4 and the polynomials of DLMF 32.8.7 live in
   (DLMF 32.8.16–32.8.18, 32.8.22–32.8.23).
 * `painleveV_rational_linear`, `painleveV_rational_mobius`, `painleveV_rational_mobius'`,
   `painleveV_exists_rational_iff`: `PV` (DLMF 32.8.24–32.8.26 and §32.8(v)).
-
 * `painleveVI_rational_linear`, `painleveVI_rational_sq`, `painleveVI_rational_inv`,
   `painleveVI_rational_inv_sq`, `painleveVI_rational_mobius`, `painleveVI_exists_rational`:
   `PVI` (DLMF 32.8.28–32.8.33).
@@ -52,7 +52,6 @@ solutions for every `n`) rest on a bilinear invariant: `Q_n` and `Q_{n+1}` are m
 simple zeros and satisfy the Hirota equations `D_z²(Q_{n+1}·Q_n) = 0` and
 `(D_z³ - zD_z)(Q_n·Q_{n+1}) = (n+1)Q_nQ_{n+1}` (`yablonskiiVorobievQ_bilinear` in
 `DLMF.Painleve.RationalPII`); divisibility
-
 follows by checking the numerator at the simple zeros of `Q_n`. The special rational solutions
 of `PIII`–`PVI` hold on every open set avoiding the singular points.
 
@@ -164,8 +163,7 @@ theorem hasSum_yablonskiiVorobievP (z l : ℂ) :
     HasSum (fun m : ℕ => (yablonskiiVorobievP m).eval z * l ^ m)
       (Complex.exp (z * l - 4 / 3 * l ^ 3)) := by
   set a : ℕ → ℂ := fun k => if 3 ∣ k then (-4 / 3 * l ^ 3) ^ (k / 3) / ((k / 3)! : ℂ) else 0
-    with ha_def
-  set b : ℕ → ℂ := fun k => (z * l) ^ k / (k ! : ℂ) with hb_def
+  set b : ℕ → ℂ := fun k => (z * l) ^ k / (k ! : ℂ)
   have hinj : Function.Injective (fun j : ℕ => 3 * j) := fun i j h => by simpa using h
   have hcomp : a ∘ (fun j => 3 * j) = fun j => (-4 / 3 * l ^ 3) ^ j / (j ! : ℂ) := by
     funext j; simp [a]
@@ -385,52 +383,6 @@ section Wronskian
 
 open Matrix
 
-/-- The sum over `j` of the determinants with column `j` replaced by column `j` of `N` equals the
-sum over `i` of the determinants with row `i` replaced by row `i` of `N` (both are
-`tr (adj M · N)`). -/
-theorem sum_det_updateCol_eq_sum_det_updateRow {R ι : Type*} [CommRing R] [Fintype ι]
-    [DecidableEq ι] (M N : Matrix ι ι R) :
-    ∑ j, (M.updateCol j fun i => N i j).det = ∑ i, (M.updateRow i (N i)).det := by
-  simp_rw [← cramer_apply, ← cramer_transpose_apply, cramer_eq_adjugate_mulVec, mulVec,
-    dotProduct, ← adjugate_transpose, transpose_apply]
-  exact Finset.sum_comm
-
-variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
-
-/-- The Leibniz rule for a finite product. -/
-theorem derivation_prod_eq_sum (D : Derivation R A A) {ι : Type*} [DecidableEq ι]
-    (s : Finset ι) (f : ι → A) :
-    D (∏ i ∈ s, f i) = ∑ k ∈ s, ∏ i ∈ s, Function.update f k (D (f k)) i := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, Derivation.leibniz, ih, Finset.prod_insert ha,
-      Finset.smul_sum, Finset.prod_congr rfl fun i hi =>
-        Function.update_of_ne (ne_of_mem_of_not_mem hi ha) _ f]
-    simp only [Function.update_self, smul_eq_mul]
-    rw [add_comm, mul_comm]
-    congr 1
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [Finset.prod_insert ha, Function.update_of_ne (ne_of_mem_of_not_mem hk ha).symm]
-
-/-- A derivation of a determinant is the sum of the determinants with one column
-differentiated. -/
-theorem derivation_det_eq_sum (D : Derivation R A A) {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Matrix ι ι A) :
-    D M.det = ∑ k, (M.updateCol k fun i => D (M i k)).det := by
-  simp only [det_apply, map_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Units.smul_def, map_zsmul, derivation_prod_eq_sum, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Units.smul_def]
-  congr 1
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Function.update_apply, updateCol_apply]
-  split_ifs with h
-  · subst h; rfl
-  · rfl
-
 /-- The Wronskian matrix `(g_j^{(i)})_{i,j}` of a family of polynomials. -/
 def polyWronskianMatrix {n : ℕ} (g : Fin n → ℂ[X]) : Matrix (Fin n) (Fin n) ℂ[X] :=
   of fun i j => derivative^[i] (g j)
@@ -468,7 +420,7 @@ theorem det_updateRow_polyWronskianMatrix_mul_eq_zero {n : ℕ} (g : Fin n → �
 theorem derivative_det_polyWronskianMatrix {n : ℕ} (g : Fin n → ℂ[X]) :
     derivative (polyWronskianMatrix g).det =
       ∑ i : Fin n, ((polyWronskianMatrix g).updateRow i fun j => derivative^[i + 1] (g j)).det := by
-  have h := derivation_det_eq_sum (Polynomial.derivative' (R := ℂ)) (polyWronskianMatrix g)
+  have h := derivation_det (Polynomial.derivative' (R := ℂ)) (polyWronskianMatrix g)
   have h' := sum_det_updateCol_eq_sum_det_updateRow (polyWronskianMatrix g)
     (of fun i j : Fin n => derivative^[(i : ℕ) + 1] (g j))
   refine (h.trans ?_).trans h'
@@ -726,64 +678,6 @@ theorem derivative_det_polyWronskianMatrix_eq {n : ℕ} (g : Fin (n + 1) → ℂ
   · intro i _
     exact det_updateRow_polyWronskianMatrix_eq_zero g _ (by simp) (by simp)
 
-variable {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
-
-/-- Jacobi's identity for the adjugate, multiplied by `det M`. -/
-theorem det_mul_det_toBlocks₂₂_adjugate' {R : Type*} [CommRing R]
-    (M : Matrix (m ⊕ p) (m ⊕ p) R) :
-    M.det * (adjugate M).toBlocks₂₂.det = M.det ^ Fintype.card p * M.toBlocks₁₁.det := by
-  set N := adjugate M
-  have hMN : fromBlocks M.toBlocks₁₁ M.toBlocks₁₂ M.toBlocks₂₁ M.toBlocks₂₂ *
-      fromBlocks N.toBlocks₁₁ N.toBlocks₁₂ N.toBlocks₂₁ N.toBlocks₂₂ =
-      fromBlocks (M.det • 1) 0 0 (M.det • 1) := by
-    rw [fromBlocks_toBlocks, fromBlocks_toBlocks, mul_adjugate, ← fromBlocks_one, fromBlocks_smul]
-    simp only [smul_zero]
-  rw [fromBlocks_multiply] at hMN
-  obtain ⟨-, h12, -, h22⟩ := fromBlocks_inj.mp hMN
-  have hX : M * fromBlocks 1 N.toBlocks₁₂ 0 N.toBlocks₂₂ =
-      fromBlocks M.toBlocks₁₁ 0 M.toBlocks₂₁ (M.det • 1) := by
-    conv_lhs => rw [← fromBlocks_toBlocks M]
-    rw [fromBlocks_multiply, h12, h22]
-    simp
-  have := congrArg det hX
-  rw [det_mul, det_fromBlocks_zero₂₁, det_one, one_mul, det_fromBlocks_zero₁₂, det_smul,
-    det_one, mul_one] at this
-  rw [this, mul_comm]
-
-/-- The Desnanot–Jacobi identity `det (adj M)₂₂ = det M · det M₁₁` for a `2 × 2` corner. -/
-theorem det_toBlocks₂₂_adjugate' {R : Type*} [CommRing R] (M : Matrix (m ⊕ p) (m ⊕ p) R)
-    (hp : Fintype.card p = 2) :
-    (adjugate M).toBlocks₂₂.det = M.det * M.toBlocks₁₁.det := by
-  let A' := mvPolynomialX (m ⊕ p) (m ⊕ p) ℤ
-  let f := MvPolynomial.aeval (R := ℤ) fun q : (m ⊕ p) × (m ⊕ p) => M q.1 q.2
-  have hb : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
-      (f.mapMatrix N).toBlocks₂₂ = f.mapMatrix N.toBlocks₂₂ := fun N => rfl
-  have hb1 : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
-      (f.mapMatrix N).toBlocks₁₁ = f.mapMatrix N.toBlocks₁₁ := fun N => rfl
-  suffices h : (adjugate A').toBlocks₂₂.det = A'.det * A'.toBlocks₁₁.det by
-    rw [← mvPolynomialX_mapMatrix_aeval ℤ M, ← AlgHom.map_adjugate, hb, hb1, ← AlgHom.map_det,
-      ← AlgHom.map_det, ← AlgHom.map_det, h, map_mul]
-  apply mul_left_cancel₀ (det_mvPolynomialX_ne_zero (m ⊕ p) ℤ)
-  rw [det_mul_det_toBlocks₂₂_adjugate', hp]
-  ring
-
-/-- Removing the last index `n + 1` of `Fin (n + 2)` leaves the values `0, …, n`. -/
-theorem succAbove_natAdd_one_val' {n : ℕ} (a : Fin (n + 1)) :
-    ((Fin.natAdd n (1 : Fin 2)).succAbove a : ℕ) = a := by
-  have : Fin.natAdd n (1 : Fin 2) = Fin.last (n + 1) := Fin.ext (by simp)
-  rw [this, Fin.succAbove_last, Fin.val_castSucc]
-
-/-- Removing the index `n` of `Fin (n + 2)` leaves the values `0, …, n - 1, n + 1`. -/
-theorem succAbove_natAdd_zero_val' {n : ℕ} (a : Fin (n + 1)) :
-    ((Fin.natAdd n (0 : Fin 2)).succAbove a : ℕ) =
-      Function.update (fun j : Fin (n + 1) => (j : ℕ)) (Fin.last n) (n + 1) a := by
-  rw [Function.update_apply]
-  rcases Fin.eq_castSucc_or_eq_last a with ⟨b, rfl⟩ | rfl
-  · rw [Fin.succAbove_of_castSucc_lt _ _ (by rw [Fin.lt_def]; simp)]
-    simp [(Fin.castSucc_lt_last b).ne]
-  · rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def]; simp)]
-    simp
-
 /-- The Desnanot–Jacobi identity for the Wronskians `τ_m` of `p₁, p₃, …`:
 `τ_{n+2} τ_n = τ_{n+1} V' - τ_{n+1}' V` with `V = 𝒲{p₁, …, p_{2n-1}, p_{2n+3}}`. -/
 theorem yablonskiiVorobievTau_desnanotJacobi (n : ℕ) :
@@ -799,7 +693,7 @@ theorem yablonskiiVorobievTau_desnanotJacobi (n : ℕ) :
       (polyWronskianMatrix fun j : Fin k => yablonskiiVorobievP (2 * j + 1)).det := fun k => rfl
   rw [hT, hT, hT, derivative_det_polyWronskianMatrix_eq, derivative_det_polyWronskianMatrix_eq]
   set H := polyWronskianMatrix fun j : Fin (n + 2) => yablonskiiVorobievP (2 * j + 1) with hH
-  have key := det_toBlocks₂₂_adjugate' (H.submatrix finSumFinEquiv finSumFinEquiv) (by simp)
+  have key := det_toBlocks₂₂_adjugate (H.submatrix finSumFinEquiv finSumFinEquiv) (by simp)
   rw [adjugate_submatrix_equiv_self, det_submatrix_equiv_self, det_fin_two] at key
   simp only [toBlocks₂₂, toBlocks₁₁, of_apply, submatrix_apply, finSumFinEquiv_apply_right,
     finSumFinEquiv_apply_left] at key
@@ -807,18 +701,18 @@ theorem yablonskiiVorobievTau_desnanotJacobi (n : ℕ) :
     adjugate_fin_succ_eq_det_submatrix, adjugate_fin_succ_eq_det_submatrix] at key
   have e0 : H.submatrix (Fin.natAdd n (0 : Fin 2)).succAbove (Fin.natAdd n (0 : Fin 2)).succAbove
       = of fun i j : Fin (n + 1) => derivative^[s i] (yablonskiiVorobievP (2 * s j + 1)) := by
-    ext i j; simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val', hs]
+    ext i j; simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val, hs]
   have e1 : H.submatrix (Fin.natAdd n (1 : Fin 2)).succAbove (Fin.natAdd n (1 : Fin 2)).succAbove
       = polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1) := by
-    ext i j; simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_one_val']
+    ext i j; simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_one_val]
   have e01 : H.submatrix (Fin.natAdd n (0 : Fin 2)).succAbove (Fin.natAdd n (1 : Fin 2)).succAbove
       = of fun i j : Fin (n + 1) => derivative^[s i] (yablonskiiVorobievP (2 * j + 1)) := by
     ext i j
-    simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val', succAbove_natAdd_one_val', hs]
+    simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val, succAbove_natAdd_one_val, hs]
   have e10 : H.submatrix (Fin.natAdd n (1 : Fin 2)).succAbove (Fin.natAdd n (0 : Fin 2)).succAbove
       = polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * s j + 1) := by
     ext i j
-    simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val', succAbove_natAdd_one_val', hs]
+    simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val, succAbove_natAdd_one_val, hs]
   have e2 : (of fun i j : Fin n => H (Fin.castAdd 2 i) (Fin.castAdd 2 j)) =
       polyWronskianMatrix fun j : Fin n => yablonskiiVorobievP (2 * j + 1) := by
     ext i j; simp [hH, polyWronskianMatrix_apply]
@@ -1070,13 +964,17 @@ theorem painleveIV_rational_neg_two_thirds_mul {U : Set ℂ} (hU : IsOpen U)
   isPainleveIVOn_const_mul hU (by norm_num) h0 fun z hz => by
     simp only [painleveIVRhs]; field_simp; ring
 
-/-- DLMF 32.8.22–32.8.23: `PIV` has a rational solution iff `α = m`, `β = -2(1 + 2n - m)²` or
-`α = m`, `β = -2(1/3 + 2n - m)²`, with `m, n ∈ ℤ`. -/
+/-- DLMF 32.8.22–32.8.23: `PIV` has a rational solution iff `α = m`, `β = -2(1 + 2n - m)²` with
+`1 + 2n - m ≠ 0`, or `α = m`, `β = -2(1/3 + 2n - m)²`, with `m, n ∈ ℤ`. DLMF does not exclude
+`1 + 2n - m = 0`, that is `β = 0` with `α` odd; there the only rational function solving the
+equation is `w ≡ 0` (Murata's classification), which is not a solution of `PIV` in the sense of
+`IsPainleveIVOn`. -/
 @[dlmf 32.8.E22, dlmf 32.8.E23]
 theorem painleveIV_exists_rational_iff (α β : ℂ) :
     (∃ (w : ℂ → ℂ) (U : Set ℂ), IsOpen U ∧ U.Nonempty ∧ IsRationalOn w U ∧
         IsPainleveIVOn α β w U) ↔
-      ∃ m n : ℤ, α = m ∧ (β = -2 * (1 + 2 * n - m) ^ 2 ∨ β = -2 * (1 / 3 + 2 * n - m) ^ 2) := by
+      ∃ m n : ℤ, α = m ∧ ((1 + 2 * n - m ≠ 0 ∧ β = -2 * (1 + 2 * n - m) ^ 2) ∨
+        β = -2 * (1 / 3 + 2 * n - m) ^ 2) := by
   sorry
 
 /-! ## Special rational solutions of `PV` (32.8.24–32.8.27) -/
@@ -1185,8 +1083,7 @@ theorem painleveVI_rational_linear {κ μ : ℂ} {U : Set ℂ} (hU : IsOpen U)
     (fun z _ => by simpa using (hasDerivAt_id z).const_mul κ) (fun z hz => ?_), h0, h1,
     fun z hz => mul_ne_zero hκ (h0 z hz), hw1, hwz⟩
   have hz' := h0 z hz; have hz1 := sub_ne_zero.mpr (h1 z hz)
-  have ha := sub_ne_zero.mpr (hw1 z hz); have hb := sub_ne_zero.mpr (hwz z hz)
-  have hk1 := sub_ne_zero.mpr hκ1
+  have ha := sub_ne_zero.mpr (hw1 z hz); have hk1 := sub_ne_zero.mpr hκ1
   convert hasDerivAt_const z κ using 1
   simp only [painleveVIRhs]
   field_simp
@@ -1288,12 +1185,15 @@ theorem painleveVI_rational_mobius {κ μ : ℂ} {U : Set ℂ} (hU : IsOpen U)
 
 /-- DLMF 32.8.33: `PVI` has rational solutions if `a + b + c + d = 2n + 1` for some `n ∈ ℤ`,
 where `a² = 2α`, `b² = -2β`, `c² = 2γ`, `d² = 1 - 2δ` (independent choices of signs) and at
-least one of `a, b, c, d` is an integer. -/
+least one of `a, b, c, d` is a nonzero integer. DLMF allows the integer to be `0`; at
+`b = 0`, `c = 0` or `d = 0` (the others generic, `n = 0`) the rational solutions are the
+singular solutions `w = 0`, `1`, `z`, which `IsPainleveVIOn` excludes, and at `a = 0`,
+`b = 2/7`, `c = 3/11`, `d = 34/77` the Riccati reduction has no rational solution. -/
 @[dlmf 32.8.E33]
 theorem painleveVI_exists_rational {α β γ δ a b c d : ℂ} (ha : a ^ 2 = 2 * α)
     (hb : b ^ 2 = -2 * β) (hc : c ^ 2 = 2 * γ) (hd : d ^ 2 = 1 - 2 * δ) {n : ℤ}
     (hn : a + b + c + d = 2 * n + 1)
-    (hint : ∃ k : ℤ, a = k ∨ b = k ∨ c = k ∨ d = k) :
+    (hint : ∃ k : ℤ, k ≠ 0 ∧ (a = k ∨ b = k ∨ c = k ∨ d = k)) :
     ∃ (w : ℂ → ℂ) (U : Set ℂ), IsOpen U ∧ U.Nonempty ∧ IsRationalOn w U ∧
       IsPainleveVIOn α β γ δ w U := by
   sorry

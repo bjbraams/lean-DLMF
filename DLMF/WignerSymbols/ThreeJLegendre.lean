@@ -8,7 +8,7 @@ module
 public import DLMF.WignerSymbols.Basic.Definitions
 public import DLMF.Legendre.Basic.Harmonics
 import DLMF.WignerSymbols.LegendreProducts
-import all DLMF.WignerSymbols.LargeParameters
+import all DLMF.WignerSymbols.ThreeJLadder
 import DLMF.WignerSymbols.ThreeJ
 import DLMF.WignerSymbols.ThreeJSymmetric
 import DLMF.Legendre.Harmonics

@@ -189,7 +189,7 @@ theorem ofDigits_reverse_map_lt_of_lt {n B : ℕ} (hn : n ≤ B) :
 
 /-- Lexicographic and numerical place-value order agree for `B≥n`,
 Rao–Lakshminarayanan (2.30)–(2.43). -/
-theorem permutationPlaceValue_lt {B n k l : ℕ} (hB : 2 ≤ B) (hn : n ≤ B)
+theorem permutationPlaceValue_lt {B n k l : ℕ} (hn : n ≤ B)
     (hkl : k < l) (hl : l < n.factorial) :
     permutationPlaceValue B n k < permutationPlaceValue B n l := by
   have hlen := List.length_lexicographicPermutations n

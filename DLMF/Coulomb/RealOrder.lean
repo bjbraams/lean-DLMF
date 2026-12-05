@@ -506,8 +506,9 @@ theorem isBigO_coulombF_sub_sin {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (η : ℝ) :
     push_cast; ring, exp_ofReal_mul_I_im, Real.sin_neg, ← abs_neg]
   ring_nf
 
-/-- For `ℓ ≥ 0`, `G_ℓ(η, ρ) = cos θ_ℓ(η, ρ) + O(1/ρ)` as `ρ → ∞` (Temme (7.19), p. 179). -/
-theorem isBigO_coulombG_sub_cos {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (η : ℝ) :
+/-- For real `ℓ`, `G_ℓ(η, ρ) = cos θ_ℓ(η, ρ) + O(1/ρ)` as `ρ → ∞` (Temme (7.19), p. 179, where
+the Coulomb functions are considered for `λ > 0`; the proof does not use the sign of `ℓ`). -/
+theorem isBigO_coulombG_sub_cos (ℓ η : ℝ) :
     (fun ρ : ℝ => coulombG ℓ η ρ - _root_.Real.cos (coulombTheta ℓ η ρ)) =O[atTop]
       (fun ρ : ℝ => ρ⁻¹) := by
   refine IsBigO.trans ?_ (isBigO_coulombIncoming_sub_exp ℓ η)

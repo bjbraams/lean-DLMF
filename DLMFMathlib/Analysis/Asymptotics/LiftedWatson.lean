@@ -587,15 +587,13 @@ Temme, Theorem 2.5. -/
 theorem exists_analyticOnNhd_transform {f : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
     {α₁ α₂ β₁ β₂ : ℝ} (hα₁ : α₁ < 0) (hα₂ : 0 < α₂)
     (hlam : 0 < lam.re) (hf : IsKernel f a lam α₁ α₂)
-    (hβ₁ : -α₂ - _root_.Real.pi / 2 < β₁) (hβ : β₁ ≤ β₂)
-    (hβ₂ : β₂ < -α₁ + _root_.Real.pi / 2) :
+    (hβ₁ : -α₂ - _root_.Real.pi / 2 < β₁) (hβ₂ : β₂ < -α₁ + _root_.Real.pi / 2) :
     ∃ R : ℝ, AnalyticOnNhd ℂ (transform f α₁ α₂)
       {w | R < w.re ∧ β₁ ≤ w.im ∧ w.im ≤ β₂} ∧
       ∀ w : ℂ, R < w.re → β₁ ≤ w.im → w.im ≤ β₂ →
         IntegrableOn (fun r : ℝ =>
           exp (-exp w * exp (I * rayAngle α₁ α₂ w) * r) *
             f (log (r : ℂ) + I * rayAngle α₁ α₂ w)) (Ioi 0) := by
-  clear hβ
   have hπ := Real.pi_pos
   set ε := min (β₁ - (-α₂ - π / 2)) (-α₁ + π / 2 - β₂) / 2
   have hε1 : ε ≤ (β₁ - (-α₂ - π / 2)) / 2 := by simp only [ε]; gcongr; exact min_le_left _ _

@@ -140,11 +140,10 @@ def kummerCubeWitnessSecond : Fin 24 → Bool :=
 
 /-- Every cube-rotated triple and its actual argument belong to the explicit Kummer
 parameter algorithm, up to the harmless interchange of the two upper parameters.
-Both six-coordinate denominators are retained explicitly.
+Only the denominator of the original argument is required to be nonzero.
 Rao–Lakshminarayanan (3.8)–(3.11). -/
 theorem kummerCubeParameters_mem_kummer_orbit (x : Fin 6 → ℂ)
-    (hx : ∑ i, x i = 0) (hden : x 2 + x 3 ≠ 0) (g : cubeRotations)
-    (hgden : x (g.val.symm 2) + x (g.val.symm 3) ≠ 0) :
+    (hx : ∑ i, x i = 0) (hden : x 2 + x 3 ≠ 0) (g : cubeRotations) :
     let p := kummerCubeParameters x
     let q := kummerCubeParameters (x ∘ g.val.symm)
     ∃ σ : Equiv.Perm (Fin 3), ∃ first second : Bool,

@@ -138,7 +138,6 @@ theorem fourier_endpoint_expansion_of_integrable_highestDerivative
     {a b : ℝ} (hab : a < b) (D : ℕ → ℝ → ℂ) (N : ℕ)
     (singular : Finset ℝ)
     (hc : ∀ k < N, ContinuousOn (D k) (Ioo a b))
-    (hcN : ContinuousOn (D N) (Ioo a b \ (singular : Set ℝ)))
     (hd : ∀ k < N, ∀ t ∈ Ioo a b \ (singular : Set ℝ),
       HasDerivAt (D k) (D (k + 1) t) t)
     (hi : IntegrableOn (D N) (Ioo a b)) (A B : ℕ → ℂ)
@@ -188,7 +187,6 @@ assumed. Their endpoint contributions at infinity vanish by explicit hypotheses.
 theorem exists_fourier_halfLine_expansion_of_integrable_highestDerivative
     (a : ℝ) (D : ℕ → ℝ → ℂ) (N : ℕ) (singular : Finset ℝ)
     (hc : ∀ k < N, ContinuousOn (D k) (Ioi a))
-    (hcN : ContinuousOn (D N) (Ioi a \ (singular : Set ℝ)))
     (hd : ∀ k < N, ∀ t ∈ Ioi a \ (singular : Set ℝ),
       HasDerivAt (D k) (D (k + 1) t) t)
     (hi : IntegrableOn (D N) (Ioi a)) (A : ℕ → ℂ)
@@ -209,7 +207,6 @@ theorem exists_fourier_halfLine_expansion_of_integrable_highestDerivative
         (-1 : ℂ) ^ N / (I * x) ^ N * ∫ t in a..T, exp (I * x * t) * D N t := fun T hT =>
       (fourier_endpoint_expansion_of_integrable_highestDerivative hT D N singular
         (fun k hk => (hc k hk).mono Ioo_subset_Ioi_self)
-        ((hcN.mono (sdiff_subset_sdiff_left Ioo_subset_Ioi_self)))
         (fun k hk t ht => hd k hk t ⟨ht.1.1, ht.2⟩) (hi.mono_set Ioo_subset_Ioi_self) A
         (fun k => D k T) hA (fun k hk => ((hc k hk).continuousAt
           (Ioi_mem_nhds hT)).tendsto.mono_left nhdsWithin_le_nhds)).1 x hx.ne'

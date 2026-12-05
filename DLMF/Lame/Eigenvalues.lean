@@ -31,10 +31,11 @@ normalization and parity live in `DLMF.Lame.Existence`.
   `Real.lameEs_zeros_Ico`: the zero counts of Table 29.3.2 and §29.3(iv).
 * `Real.lameA_lt_lameA_succ`, `Real.lameA_lt_lameB_succ`, `Real.lameB_lt_lameB_succ`,
   `Real.lameB_lt_lameA_succ`: the interlacing 29.3.1–29.3.4.
-* `Real.lameA_eq_lameB`, `Real.lameA_sub_lameB_mul_pos`: coalescence and sign,
-  29.3.5–29.3.6.
-* `Real.lameCF_A0_terminating`: the continued-fraction equation 29.3.10 for integer `ν`; the
-  non-integer case is in `DLMF.Lame.FourierSeries.ContinuedFractions`.
+* `Real.lameA_sub_lameB_mul_pos`: the sign 29.3.6; the coalescence 29.3.5 is
+  `Real.lameA_eq_lameB` in `DLMF.Lame.Coexistence`.
+* The continued-fraction equation 29.3.10: the matrix form for integer `ν` here, the
+  terminating case `Real.lameCF_A0_terminating` in `DLMF.Lame.Coexistence`, and the
+  non-integer case in `DLMF.Lame.FourierSeries.ContinuedFractions`.
 * `Real.lameEc_even_orthogonal`, `Real.lameEc_odd_orthogonal`, `Real.lameEs_odd_orthogonal`,
   `Real.lameEs_even_orthogonal`: the orthogonality relations 29.3.19.
 * `Real.not_isLameStable_iff`, `Real.not_isLameStable_iff_nat`: the stability criterion of
@@ -532,12 +533,6 @@ theorem Real.lameB_lt_lameA_succ (hk0 : 0 < k) (hk1 : k < 1) {m : ℕ}
   rw [Real.lameA, Real.lameB, Nat.bodd_succ, show (m + 1) / 2 = (m - 1) / 2 + 1 by omega]
   exact h
 
-/-- Coalescence 29.3.5: `a^m_ν(k²) = b^m_ν(k²)` for `ν = 0, 1, …, m - 1`. Admitted. -/
-@[dlmf 29.3.E5]
-theorem Real.lameA_eq_lameB (hk0 : 0 < k) (hk1 : k < 1) {m n : ℕ} (hn : n < m) :
-    Real.lameA n m k = Real.lameB n m k := by
-  sorry
-
 /-- 29.3.6: if `ν ∉ {0, 1, …, m - 1}` then `(a^m_ν(k²) - b^m_ν(k²)) ν(ν-1)⋯(ν-m+1) > 0`
 (`m ≥ 1`). Admitted. -/
 @[dlmf 29.3.E6]
@@ -892,24 +887,6 @@ theorem lameMatrix_A0_charpoly_eq_C0 {k : ℝ} (hk : k ≠ 0) (N : ℕ) :
     (fun p _ => LameRecurrence.alpha_C0_natCast_odd_ne_zero hk N p) fun p _ => ?_
   simp only [LameRecurrence.alpha, LameRecurrence.gamma]
   split_ifs with h <;> (try subst h) <;> push_cast <;> ring
-
-/-- §29.3(iii), terminating case: if `ν = n` is a nonnegative integer and `2p ≤ n`, the right
-side of 29.3.10 (type `A0`) terminates (its truncations are eventually constant), and the
-solutions `H` of 29.3.10 are exactly the `2a^{2m}_n(k²) - n(n+1)k²` with `2m ≤ n`
-on the domain where the left denominators and the right denominators through the
-terminating index are nonzero. -/
-@[dlmf 29.3.iii]
-theorem Real.lameCF_A0_terminating (hk0 : 0 < k) (hk1 : k < 1) {n p : ℕ} (hp : 2 * p ≤ n)
-    (H : ℝ) (hden : ∀ q < p, lameContinuedFractionLeft .A0 n k H q ≠ 0)
-    (hright : ∀ q : ℕ, p < q → q ≤ n / 2 →
-      LameRecurrence.A0.beta n k q - H -
-        lameContinuedFractionRight .A0 n k H q (n / 2 - q) ≠ 0) :
-    (∀ᶠ d in atTop, lameContinuedFractionRight .A0 n k H p d =
-        lameContinuedFractionRight .A0 n k H p (n + 1)) ∧
-      (Tendsto (lameContinuedFractionRight .A0 n k H p) atTop
-          (𝓝 (lameContinuedFractionLeft .A0 n k H p)) ↔
-        ∃ m : ℕ, 2 * m ≤ n ∧ H = 2 * Real.lameA n (2 * m) k - n * (n + 1) * k ^ 2) := by
-  sorry
 
 /-! ### Orthogonality (§29.3(vi)) -/
 

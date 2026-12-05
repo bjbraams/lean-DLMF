@@ -533,7 +533,7 @@ theorem coulombEnergyH_eq_whittaker_pos {ε : ℝ} (hε : ε < 0) (ℓ : ℕ) {r
       have := congrArg Complex.re hm₀
       simp at this
       linarith
-    have hev : ∀ᶠ e in 𝓝[≠] ε, (coulombEnergyHFormula e ℓ r).re = G e := by
+    have hev : ∀ᶠ e in 𝓝[>] ε, (coulombEnergyHFormula e ℓ r).re = G e := by
       have h1 : ∀ᶠ e in 𝓝 ε, e < 0 := eventually_lt_nhds hε
       have h2 : ∀ᶠ e in 𝓝 ε, coulombAProd e ℓ ≠ 0 := hAc.eventually_ne hA
       have h3 : ∀ᶠ e in 𝓝 ε, |νf e - νf ε| < 1 := by
@@ -542,7 +542,7 @@ theorem coulombEnergyH_eq_whittaker_pos {ε : ℝ} (hε : ε < 0) (ℓ : ℕ) {r
         simpa [Real.dist_eq] using this 1 one_pos
       filter_upwards [nhdsWithin_le_nhds (h1.and (h2.and h3)), self_mem_nhdsWithin] with e
         ⟨he, hAe, hνe⟩ hne
-      refine coulombEnergyHFormula_re_eq_whittaker he ℓ hr hAe fun m hm => hne ?_
+      refine coulombEnergyHFormula_re_eq_whittaker he ℓ hr hAe fun m hm => hne.ne' ?_
       rw [hκ e he] at hm
       have hm' : νf e = ℓ + 1 + m := by
         have := congrArg Complex.re hm

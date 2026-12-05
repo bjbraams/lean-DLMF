@@ -6,19 +6,22 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.EllipticIntegrals.Symmetric
+import Carlson.R.SlitDeriv
 
 /-!
 # Node derivatives of symmetric elliptic integrals
 
-DLMF 19.18.1 and 19.18.3–19.18.4, from the node derivative of Carlson's continued
-`R`-function on the product slit plane. These are the common calculus facts used by the
-addition theorems and the differential equations.
+DLMF 19.18.1, 19.18.2 and 19.18.3–19.18.4, from the node and translation derivatives of
+Carlson's continued `R`-function on the product slit plane. These are the common calculus facts
+used by the addition theorems, the differential equations and the Weierstrass connections.
 
 ## Main results
 
 * `hasDerivAt_symmetricEllipticR_update`: `∂ⱼ R_{-a}(𝐛; 𝐳) = -a wⱼ R_{-a-1}(𝐛 + 𝐞ⱼ; 𝐳)`,
   `wⱼ = bⱼ/∑ bₖ` (DLMF 19.18.3, 19.18.4).
 * `hasDerivAt_symmetricEllipticRF_right`: `∂R_F(x, y, z)/∂z = -(1/6) R_D(x, y, z)` (DLMF 19.18.1).
+* `hasDerivAt_symmetricEllipticRG_translate`:
+  `d/dx R_G(x + a, x + b, x + c) = (1/2) R_F(x + a, x + b, x + c)` (DLMF 19.18.2).
 * `symmetricEllipticR_eventuallyEq_carlsonR`: near a slit-plane node, `symmetricEllipticR a b`
   agrees with `Carlson.carlsonR (-a) b`.
 -/
@@ -90,6 +93,35 @@ theorem hasDerivAt_symmetricEllipticRF_right {x y z : ℂ} (hx : x ∈ slitPlane
     rw [hb, show (1 / 2 : ℂ) + 1 = 3 / 2 by norm_num,
                                               ← symmetricEllipticRD_eq_symmetricEllipticR hx hy hz]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    ring
+
+/-- DLMF 19.18.2: `d/dx R_G(x + a, x + b, x + c) = (1/2) R_F(x + a, x + b, x + c)`
+(`x + a, x + b, x + c ∈ ℂ \ (-∞, 0]`). -/
+@[dlmf 19.18.E2]
+theorem hasDerivAt_symmetricEllipticRG_translate {a b c x : ℂ} (ha : x + a ∈ slitPlane)
+    (hb : x + b ∈ slitPlane) (hc : x + c ∈ slitPlane) :
+    HasDerivAt (fun s => symmetricEllipticRG (s + a) (s + b) (s + c))
+      ((1 / 2) * symmetricEllipticRF (x + a) (x + b) (x + c)) x := by
+  set z : Fin 3 → ℂ := ![a, b, c]
+  have hx : (fun i => x + z i) ∈ Carlson.carlsonRSlitDomain := by
+    intro i; fin_cases i <;> simpa [z]
+  have hlim : Tendsto (fun s : ℂ => fun i => s + z i) (𝓝 x) (𝓝 fun i => x + z i) :=
+    (continuous_pi fun _ => continuous_id.add continuous_const).tendsto x
+  have hev := hlim.eventually (Carlson.isOpen_carlsonRSlitDomain.mem_nhds hx)
+  have h := (Carlson.hasDerivAt_regCarlsonR_translate (1 / 2) (fun _ : Fin 3 => (1 / 2 : ℂ)) z
+    hx).const_mul (Gamma (∑ _i : Fin 3, (1 / 2 : ℂ)))
+  have hv (s : ℂ) : ![s + a, s + b, s + c] = fun i => s + z i := by
+    funext i; fin_cases i <;> rfl
+  refine (h.congr_of_eventuallyEq ?_).congr_deriv ?_
+  · filter_upwards [hev] with s hs
+    rw [symmetricEllipticRG_eq_symmetricEllipticR (by simpa [z] using hs 0)
+      (by simpa [z] using hs 1) (by simpa [z] using hs 2), hv,
+      symmetricEllipticR_of_mem _ _ hs]
+    unfold Carlson.carlsonR
+    norm_num
+  · rw [symmetricEllipticRF_eq_symmetricEllipticR ha hb hc, hv, symmetricEllipticR_of_mem _ _ hx]
+    unfold Carlson.carlsonR
+    norm_num
     ring
 
 end DLMF.EllipticIntegrals

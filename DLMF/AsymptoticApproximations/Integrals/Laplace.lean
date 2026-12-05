@@ -316,20 +316,20 @@ private lemma isBigO_laplace_tail {p : ℝ → ℝ} {q : ℝ → ℂ} {S : Set �
   refine (isBigO_const_mul_self _ _ _).trans ?_
   exact (isBigO_refl _ _).mul (isLittleO_exp_neg_mul_rpow_atTop hη c).isBigO
 
+-- stronger than DLMF: the continuity of `p'` and `q` near `a` is not needed.
 /-- DLMF 2.3.13–2.3.15 (**Laplace's method**): let `a < b`, and assume
-(a) `p` is differentiable with continuous `p'` and `q` is continuous on `(a, a + δ)`, and the
-minimum of `p` on `[a, b)` is approached only at `a` (for each `ε > 0`, `p ≥ p(a) + η` on
-`[a + ε, b)` for some `η > 0`);
+(a) `p` is differentiable on `(a, a + δ)`, and the minimum of `p` on `[a, b)` is approached only
+at `a` (for each `ε > 0`, `p ≥ p(a) + η` on `[a + ε, b)` for some `η > 0`);
 (b) as `t → a⁺`, `p(t) ∼ p(a) + ∑ pₛ (t-a)^{s+μ}` with the differentiated expansion for `p'`,
 and `q(t) ∼ ∑ qₛ (t-a)^{s+λ-1}` (2.3.14), with `λ, μ, p₀ > 0`;
 (c) the integral 2.3.13 converges absolutely for every `x ≥ x₀`.
 Then `∫ₐᵇ e^{-xp(t)} q(t) dt ∼ e^{-xp(a)} ∑ Γ((s+λ)/μ) bₛ x^{-(s+λ)/μ}` as `x → +∞` (2.3.15),
-with `bₛ = laplaceCoeff (ln p₀) p q λ μ s` (2.3.16–2.3.18). -/
+with `bₛ = laplaceCoeff (ln p₀) p q λ μ s` (2.3.16–2.3.18). Stronger than DLMF, which assumes
+that `p'` and `q` are continuous on `(a, a + δ)`. -/
 @[dlmf 2.3.E13, dlmf 2.3.E14, dlmf 2.3.E15, dlmf 2.3.iii]
-theorem laplace_method {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {qc : ℕ → ℂ} {a b δ lam mu x₀ : ℝ}
+theorem laplace_method' {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {qc : ℕ → ℂ} {a b δ lam mu x₀ : ℝ}
     (hab : a < b) (hδ : 0 < δ) (hlam : 0 < lam) (hmu : 0 < mu) (hp0 : 0 < pc 0)
     (hpd : ∀ t ∈ Ioo a (a + δ), DifferentiableAt ℝ p t)
-    (hpc : ContinuousOn (deriv p) (Ioo a (a + δ))) (hqc : ContinuousOn q (Ioo a (a + δ)))
     (hmin : ∀ ε > 0, ∃ η > 0, ∀ t ∈ Ico (a + ε) b, p a + η ≤ p t)
     (hpexp : HasAsymptoticExpansion (𝓝[>] a) (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + mu)) pc
       fun t => p t - p a)
@@ -343,7 +343,6 @@ theorem laplace_method {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {q
       (fun s => (Real.Gamma (((s : ℝ) + lam) / mu) : ℂ) *
         laplaceCoeff (Real.log (pc 0)) (fun s => (pc s : ℂ)) qc lam mu s)
       (fun x => ∫ t in Ioo a b, Real.exp (-x * p t) • q t) := by
-  clear hpc hqc
   obtain ⟨ε₀, hε₀, hpos⟩ := exists_deriv_pos_of_expansion hmu hp0 hp'exp
   set c := a + min (min ε₀ δ) (b - a) / 2 with hc
   have hm : 0 < min (min ε₀ δ) (b - a) := lt_min (lt_min hε₀ hδ) (sub_pos.mpr hab)
@@ -392,6 +391,35 @@ theorem laplace_method {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {q
   refine setIntegral_congr_fun measurableSet_Ioo fun t _ => ?_
   rw [smul_smul, ← Real.exp_add]
   ring_nf
+
+/-- DLMF 2.3.13–2.3.15 (**Laplace's method**): let `a < b`, and assume
+(a) `p` is differentiable with continuous `p'` and `q` is continuous on `(a, a + δ)`, and the
+minimum of `p` on `[a, b)` is approached only at `a` (for each `ε > 0`, `p ≥ p(a) + η` on
+`[a + ε, b)` for some `η > 0`);
+(b) as `t → a⁺`, `p(t) ∼ p(a) + ∑ pₛ (t-a)^{s+μ}` with the differentiated expansion for `p'`,
+and `q(t) ∼ ∑ qₛ (t-a)^{s+λ-1}` (2.3.14), with `λ, μ, p₀ > 0`;
+(c) the integral 2.3.13 converges absolutely for every `x ≥ x₀`.
+Then `∫ₐᵇ e^{-xp(t)} q(t) dt ∼ e^{-xp(a)} ∑ Γ((s+λ)/μ) bₛ x^{-(s+λ)/μ}` as `x → +∞` (2.3.15),
+with `bₛ = laplaceCoeff (ln p₀) p q λ μ s` (2.3.16–2.3.18). -/
+@[dlmf 2.3.E13, dlmf 2.3.E14, dlmf 2.3.E15, dlmf 2.3.iii]
+theorem laplace_method {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {qc : ℕ → ℂ} {a b δ lam mu x₀ : ℝ}
+    (hab : a < b) (hδ : 0 < δ) (hlam : 0 < lam) (hmu : 0 < mu) (hp0 : 0 < pc 0)
+    (hpd : ∀ t ∈ Ioo a (a + δ), DifferentiableAt ℝ p t)
+    (_hpc : ContinuousOn (deriv p) (Ioo a (a + δ))) (_hqc : ContinuousOn q (Ioo a (a + δ)))
+    (hmin : ∀ ε > 0, ∃ η > 0, ∀ t ∈ Ico (a + ε) b, p a + η ≤ p t)
+    (hpexp : HasAsymptoticExpansion (𝓝[>] a) (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + mu)) pc
+      fun t => p t - p a)
+    (hp'exp : HasAsymptoticExpansion (𝓝[>] a) (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + mu - 1))
+      (fun s => ((s : ℝ) + mu) * pc s) (deriv p))
+    (hqexp : HasAsymptoticExpansion (𝓝[>] a) (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + lam - 1)) qc q)
+    (hint : ∀ x, x₀ ≤ x →
+      IntegrableOn (fun t => Real.exp (-x * p t) • q t) (Ioo a b)) :
+    HasAsymptoticExpansion atTop
+      (fun (s : ℕ) (x : ℝ) => Real.exp (-x * p a) * x ^ (-(((s : ℝ) + lam) / mu)))
+      (fun s => (Real.Gamma (((s : ℝ) + lam) / mu) : ℂ) *
+        laplaceCoeff (Real.log (pc 0)) (fun s => (pc s : ℂ)) qc lam mu s)
+      (fun x => ∫ t in Ioo a b, Real.exp (-x * p t) • q t) :=
+  laplace_method' hab hδ hlam hmu hp0 hpd hmin hpexp hp'exp hqexp hint
 
 /-- DLMF 2.3.15 with `b = ∞`: Laplace's method on `(a, ∞)`, with the hypotheses of
 `laplace_method` for `b = ∞`, including absolute convergence for every `x ≥ x₀`. -/

@@ -125,176 +125,6 @@ theorem IsRealGeometry.rotate_W_one_of_neg {u : ℝ} {D : Data (u : ℂ)}
     (1 + D.relativeError W 1 x) * h1
 
 
-/-- Two solutions of the equation have a constant Wronskian on the (connected) domain. -/
-theorem Data.wronskian_eq {u : ℂ} (D : Data u) {W V : ℂ → ℂ}
-    (hW : AnalyticOnNhd ℂ W D.domain) (hV : AnalyticOnNhd ℂ V D.domain)
-    (hWode : ∀ z ∈ D.domain, deriv (deriv W) z =
-      (u ^ 2 * D.coefficient z + D.perturbation z) * W z)
-    (hVode : ∀ z ∈ D.domain, deriv (deriv V) z =
-      (u ^ 2 * D.coefficient z + D.perturbation z) * V z)
-    {z w : ℂ} (hz : z ∈ D.domain) (hw : w ∈ D.domain) :
-    W z * deriv V z - deriv W z * V z = W w * deriv V w - deriv W w * V w := by
-  have hd : ∀ x ∈ D.domain, HasDerivAt (fun z => W z * deriv V z - deriv W z * V z)
-      (deriv W x * deriv V x + W x * deriv (deriv V) x -
-        (deriv (deriv W) x * V x + deriv W x * deriv V x)) x := fun x hx =>
-    (HasDerivAt.mul (hW x hx).differentiableAt.hasDerivAt
-      (hV.deriv x hx).differentiableAt.hasDerivAt).sub
-      (HasDerivAt.mul (hW.deriv x hx).differentiableAt.hasDerivAt
-        (hV x hx).differentiableAt.hasDerivAt)
-  refine IsOpen.is_const_of_deriv_eq_zero D.isOpen_domain
-    D.simplyConnected_domain.isPathConnected.isConnected.isPreconnected
-    (fun x hx => (hd x hx).differentiableAt.differentiableWithinAt) (fun x hx => ?_) hz hw
-  rw [(hd x hx).deriv, hWode x hx, hVode x hx, Pi.zero_apply]
-  ring
-
-/-- The Wronskian of `W = P (1 + ε)` and `V = P (1 + η)` is `P² ((1 + ε) η' - ε' (1 + η))`. -/
-theorem wronskian_eq_sq_mul {P W V : ℂ → ℂ} {z : ℂ} (hP : DifferentiableAt ℂ P z)
-    (hPz : P z ≠ 0) (hW : DifferentiableAt ℂ W z) (hV : DifferentiableAt ℂ V z) :
-    W z * deriv V z - deriv W z * V z = P z ^ 2 *
-      ((1 + (W z / P z - 1)) * deriv (fun w => V w / P w - 1) z -
-        deriv (fun w => W w / P w - 1) z * (1 + (V z / P z - 1))) := by
-  have hv : HasDerivAt (fun w => V w / P w - 1)
-      ((deriv V z * P z - V z * deriv P z) / P z ^ 2) z :=
-    (HasDerivAt.div hV.hasDerivAt hP.hasDerivAt hPz).sub_const 1
-  have hw : HasDerivAt (fun w => W w / P w - 1)
-      ((deriv W z * P z - W z * deriv P z) / P z ^ 2) z :=
-    (HasDerivAt.div hW.hasDerivAt hP.hasDerivAt hPz).sub_const 1
-  rw [hv.deriv, hw.deriv]
-  field_simp
-  ring
-
-/-- The source amplitude of a branch is nonzero on its branch domain. -/
-theorem Data.sourceAmplitude_ne_zero {u : ℂ} (D : Data u) {j : Fin 3} {z : ℂ}
-    (hz : z ∈ D.branchDomain j) : D.sourceAmplitude j z ≠ 0 := by
-  refine mul_ne_zero (D.multiplier_ne_zero j) fun h => ?_
-  have := (D.branchData j).amplitude_fourth_mul z hz
-  simp [h] at this
-
-/-- The source amplitude-phase factor is differentiable on its branch domain. -/
-theorem Data.differentiableAt_sourceFactor {u : ℂ} (D : Data u) {j : Fin 3} {z : ℂ}
-    (hz : z ∈ D.branchDomain j) :
-    DifferentiableAt ℂ (fun w => D.sourceAmplitude j w * exp (-u * D.phase j w)) z :=
-  (DifferentiableAt.const_mul ((D.branchData j).analytic_amplitude z hz).differentiableAt _).mul
-    (DifferentiableAt.const_mul ((D.branchData j).analytic_phase z hz).differentiableAt _).cexp
-
-/-- On a branch domain, the Wronskian of two solutions in relative-error form. -/
-theorem Data.wronskian_eq_relativeError {u : ℂ} (D : Data u) {W V : ℂ → ℂ} {j : Fin 3}
-    {z : ℂ} (hz : z ∈ D.branchDomain j) (hW : DifferentiableAt ℂ W z)
-    (hV : DifferentiableAt ℂ V z) :
-    W z * deriv V z - deriv W z * V z = D.multiplier j ^ 2 * exp (-u * D.phase j z) ^ 2 *
-      ((1 + D.relativeError (fun _ => W) j z) *
-          (D.amplitude j z ^ 2 * deriv (D.relativeError (fun _ => V) j) z) -
-        D.amplitude j z ^ 2 * deriv (D.relativeError (fun _ => W) j) z *
-          (1 + D.relativeError (fun _ => V) j z)) := by
-  have h := wronskian_eq_sq_mul (D.differentiableAt_sourceFactor hz)
-    (mul_ne_zero (D.sourceAmplitude_ne_zero hz) (exp_ne_zero _)) hW hV
-  have hr : ∀ X : ℂ → ℂ, D.relativeError (fun _ => X) j =
-      fun w => X w / (D.sourceAmplitude j w * exp (-u * D.phase j w)) - 1 := fun X => rfl
-  rw [h, hr, hr, show (D.sourceAmplitude j z * exp (-u * D.phase j z)) ^ 2 =
-    D.multiplier j ^ 2 * exp (-u * D.phase j z) ^ 2 * D.amplitude j z ^ 2 by
-      rw [Data.sourceAmplitude_def]; ring]
-  ring
-
-/-- The Wronskian of two solutions that are both normalized at the `j`th reference
-vanishes: along the reference the recessive factor `exp (-2 u ξ)` is bounded. -/
-theorem Data.wronskian_eq_zero_of_tendsto {u : ℂ} (D : Data u) {W V : ℂ → ℂ} (j : Fin 3)
-    (hW : AnalyticOnNhd ℂ W D.domain) (hV : AnalyticOnNhd ℂ V D.domain)
-    (hWode : ∀ z ∈ D.domain, deriv (deriv W) z =
-      (u ^ 2 * D.coefficient z + D.perturbation z) * W z)
-    (hVode : ∀ z ∈ D.domain, deriv (deriv V) z =
-      (u ^ 2 * D.coefficient z + D.perturbation z) * V z)
-    (hε : Tendsto (D.relativeError (fun _ => W) j ∘ D.reference j) atTop (𝓝 0))
-    (hη : Tendsto (D.relativeError (fun _ => V) j ∘ D.reference j) atTop (𝓝 0))
-    (hε' : Tendsto (fun t => D.amplitude j (D.reference j t) ^ 2 *
-      deriv (D.relativeError (fun _ => W) j) (D.reference j t)) atTop (𝓝 0))
-    (hη' : Tendsto (fun t => D.amplitude j (D.reference j t) ^ 2 *
-      deriv (D.relativeError (fun _ => V) j) (D.reference j t)) atTop (𝓝 0))
-    {z : ℂ} (hz : z ∈ D.domain) : W z * deriv V z - deriv W z * V z = 0 := by
-  have hmem : ∀ t, 1 ≤ t → D.reference j t ∈ D.branchDomain j := fun t ht =>
-    D.principalDomain_subset j j (D.reference_mem j t ht)
-  have hdom : ∀ t, 1 ≤ t → D.reference j t ∈ D.domain := fun t ht =>
-    (D.branchDomain_subset j (hmem t ht)).1
-  have hB : Tendsto (fun t => (1 + (D.relativeError (fun _ => W) j ∘ D.reference j) t) *
-      (D.amplitude j (D.reference j t) ^ 2 *
-        deriv (D.relativeError (fun _ => V) j) (D.reference j t)) -
-      D.amplitude j (D.reference j t) ^ 2 *
-        deriv (D.relativeError (fun _ => W) j) (D.reference j t) *
-      (1 + (D.relativeError (fun _ => V) j ∘ D.reference j) t)) atTop (𝓝 0) := by
-    simpa using ((tendsto_const_nhds.add hε).mul hη').sub (hε'.mul (tendsto_const_nhds.add hη))
-  have hc : Tendsto (fun _ : ℝ => W z * deriv V z - deriv W z * V z) atTop (𝓝 0) := by
-    refine squeeze_zero_norm' ?_ (by simpa using hB.norm.const_mul (‖D.multiplier j‖ ^ 2))
-    filter_upwards [eventually_ge_atTop 1] with t ht
-    rw [D.wronskian_eq hW hV hWode hVode hz (hdom t ht),
-      D.wronskian_eq_relativeError (hmem t ht) (hW _ (hdom t ht)).differentiableAt
-        (hV _ (hdom t ht)).differentiableAt, norm_mul, norm_mul, norm_pow, norm_pow]
-    have he : ‖exp (-u * D.phase j (D.reference j t))‖ ≤ 1 := by
-      rw [norm_exp, Real.exp_le_one_iff, neg_mul, neg_re]
-      exact neg_nonpos.mpr (D.positive_phase j _ (D.reference_mem j t ht)).le
-    have h1 : ‖exp (-u * D.phase j (D.reference j t))‖ ^ 2 ≤ 1 :=
-      pow_le_one₀ (norm_nonneg _) he
-    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (by positivity) h1)
-      (norm_nonneg _)
-  exact tendsto_nhds_unique tendsto_const_nhds hc
-
-
-/-- Two solutions that are both normalized at the `j`th reference infinity coincide:
-their Wronskian vanishes, so they are proportional, and the normalization fixes the
-constant. -/
-theorem Data.eqOn_of_tendsto {u : ℂ} (D : Data u) {W V : ℂ → ℂ} (j : Fin 3)
-    (hW : AnalyticOnNhd ℂ W D.domain) (hV : AnalyticOnNhd ℂ V D.domain)
-    (hWode : ∀ z ∈ D.domain, deriv (deriv W) z =
-      (u ^ 2 * D.coefficient z + D.perturbation z) * W z)
-    (hVode : ∀ z ∈ D.domain, deriv (deriv V) z =
-      (u ^ 2 * D.coefficient z + D.perturbation z) * V z)
-    (hε : Tendsto (D.relativeError (fun _ => W) j ∘ D.reference j) atTop (𝓝 0))
-    (hη : Tendsto (D.relativeError (fun _ => V) j ∘ D.reference j) atTop (𝓝 0))
-    (hε' : Tendsto (fun t => D.amplitude j (D.reference j t) ^ 2 *
-      deriv (D.relativeError (fun _ => W) j) (D.reference j t)) atTop (𝓝 0))
-    (hη' : Tendsto (fun t => D.amplitude j (D.reference j t) ^ 2 *
-      deriv (D.relativeError (fun _ => V) j) (D.reference j t)) atTop (𝓝 0)) :
-    EqOn W V D.domain := by
-  have hdom : ∀ t, 1 ≤ t → D.reference j t ∈ D.domain := fun t ht =>
-    (D.branchDomain_subset j (D.principalDomain_subset j j (D.reference_mem j t ht))).1
-  obtain ⟨t₀, h₀, ht₀⟩ := ((hε.eventually (Metric.ball_mem_nhds 0 one_pos)).and
-    (eventually_ge_atTop 1)).exists
-  have hz₀ := hdom t₀ ht₀
-  rw [Function.comp_apply] at h₀
-  generalize D.reference j t₀ = z₀ at h₀ hz₀
-  have hW₀ : W z₀ ≠ 0 := by
-    intro h
-    simp [Data.relativeError_def, h] at h₀
-  have hwr := D.wronskian_eq_zero_of_tendsto j hW hV hWode hVode hε hη hε' hη' hz₀
-  obtain ⟨c, hcdef⟩ : ∃ c, V z₀ / W z₀ = c := ⟨_, rfl⟩
-  have hq : AnalyticAt ℂ (fun z => u ^ 2 * D.coefficient z + D.perturbation z) z₀ :=
-    (analyticAt_const.mul (D.analyticOnNhd_coefficient z₀ hz₀)).add
-      (D.analyticOnNhd_perturbation z₀ hz₀)
-  have hcW : EqOn V (fun z => c * W z) D.domain := by
-    refine ODE.eqOn_of_ode D.isOpen_domain
-      D.simplyConnected_domain.isPathConnected.isConnected.isPreconnected hV
-      (fun z hz => analyticAt_const.mul (hW z hz)) hz₀ (contDiffAt_const (c := (0 : ℂ)))
-      hq.contDiffAt
-      (fun x hx => ?_) (fun x hx => ?_) (by rw [← hcdef, div_mul_cancel₀ _ hW₀]) ?_
-    · rw [hVode x hx]; ring
-    · simp only [deriv_const_mul_field']
-      rw [hWode x hx]; ring
-    · rw [deriv_const_mul_field', ← hcdef]
-      beta_reduce
-      rw [div_mul_eq_mul_div, eq_div_iff hW₀]
-      linear_combination hwr
-  have hc : c = 1 := by
-    have h1 : Tendsto (fun t => c * ((D.relativeError (fun _ => W) j ∘ D.reference j) t + 1) - 1)
-        atTop (𝓝 0) := by
-      refine hη.congr' ?_
-      filter_upwards [eventually_ge_atTop 1] with t ht
-      simp only [Function.comp_apply, Data.relativeError_def, hcW (hdom t ht)]
-      ring
-    have h2 := ((hε.add_const 1).const_mul c).sub_const 1
-    rw [zero_add, mul_one] at h2
-    exact sub_eq_zero.mp (tendsto_nhds_unique h2 h1)
-  intro z hz
-  rw [hcW hz, hc]
-  simp
-
 
 /-- The Schwarz reflection `conj ∘ W ∘ conj` of a solution is again a solution for a real
 geometry. -/
@@ -382,7 +212,7 @@ theorem Data.tendsto_conj_of_tendsto {u : ℝ} {D : Data (u : ℂ)} {j k : Fin 3
 
 
 /-- The value and normalized derivative errors of a canonical family, in the form used by
-`Data.eqOn_of_tendsto`. -/
+`Data.eqOn_of_reference_tendsto`. -/
 theorem Data.IsCanonicalFamily.tendsto {u : ℂ} {D : Data u} {W : Fin 3 → ℂ → ℂ}
     (hW : D.IsCanonicalFamily W) (j : Fin 3) :
     Tendsto (D.relativeError (fun _ => W j) j ∘ D.reference j) atTop (𝓝 0) ∧
@@ -404,13 +234,13 @@ theorem IsRealGeometry.eqOn_conj_of_canonical_family {u : ℝ} {D : Data (u : �
     have ht := Data.tendsto_conj_of_tendsto (j := 0) (k := 0) hreal.first_branch_conj
       (fun t ht => (conj_eq_iff_im.mpr (hreal.reference_real t ht).1).symm)
       (hW.tendsto 0).1 (hW.tendsto 0).2
-    exact D.eqOn_of_tendsto 0 (hW 0).1 hc.1 (hW 0).2.1 hc.2 (hW.tendsto 0).1 ht.1
+    exact D.eqOn_of_reference_tendsto 0 (hW 0).1 hc.1 (hW 0).2.1 hc.2 (hW.tendsto 0).1 ht.1
       (hW.tendsto 0).2 ht.2
   have h2 : EqOn (W 2) (conj ∘ W 1 ∘ conj) D.domain := by
     have hc := hreal.conj_solution (hW 1).1 (hW 1).2.1
     have ht := Data.tendsto_conj_of_tendsto (j := 2) (k := 1) hreal.other_branches_conj
       hreal.reference_conj (hW.tendsto 1).1 (hW.tendsto 1).2
-    exact D.eqOn_of_tendsto 2 (hW 2).1 hc.1 (hW 2).2.1 hc.2 (hW.tendsto 2).1 ht.1
+    exact D.eqOn_of_reference_tendsto 2 (hW 2).1 hc.1 (hW 2).2.1 hc.2 (hW.tendsto 2).1 ht.1
       (hW.tendsto 2).2 ht.2
   exact ⟨h0, h2⟩
 
@@ -591,9 +421,8 @@ theorem real_connection_of_canonical_family {u : ℝ} (hu : 0 < u)
 negative-side cosine phase. Its growing asymptotic alone would permit adding a recessive
 solution; the definition here fixes that choice using the canonical complex solution.
 Olver, Chapter 13, (14.11)–(14.13). -/
-theorem cosine_connection_of_canonical_family {u : ℝ} (hu : 0 < u)
+theorem cosine_connection_of_canonical_family {u : ℝ}
     {D : Data (u : ℂ)} (hreal : IsRealGeometry D) {W : Fin 3 → ℂ → ℂ}
-    (hW : D.IsCanonicalFamily W)
     (hnegative : Tendsto (fun x : ℝ => D.relativeError W 1 x) atBot (𝓝 0)) :
     let C := fun x : ℝ => (exp (-π * I / 6) * W 1 x).re
     (∀ x : ℝ, 0 < x → C x = (D.coefficient x).re ^ (-(1 : ℝ) / 4) *

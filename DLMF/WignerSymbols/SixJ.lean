@@ -13,7 +13,7 @@ import DLMF.WignerSymbols.ThreeJ
 import DLMF.WignerSymbols.ThreeJHahn
 import DLMF.WignerSymbols.SixJDefinition
 import DLMF.WignerSymbols.SpinCoupling
-import DLMF.WignerSymbols.LargeParameters
+import DLMF.WignerSymbols.ThreeJLadder
 
 /-!
 # Properties of the `6j` symbol
@@ -26,7 +26,7 @@ projections, with inadmissible summands equal to zero.
 ## Implementation notes
 
 DLMF 34.5.23 is proved from DLMF 34.4.1 by ladder invariance (the ladder lemmas are in
-`DLMF.WignerSymbols.LargeParameters`). The `3j` symbol is annihilated by
+`DLMF.WignerSymbols.ThreeJLadder`). The `3j` symbol is annihilated by
 the total raising and lowering operators (`wigner3j_ladder_raise`, from the intertwining
 property of the Clebsch–Gordan coefficient matrix, and `wigner3j_ladder_lower`, by 34.3.10).
 The contraction of three `3j` symbols on the right of 34.5.23 inherits both invariances, since

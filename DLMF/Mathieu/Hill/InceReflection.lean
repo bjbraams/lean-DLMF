@@ -30,7 +30,8 @@ conditions `C_p^m(0, -ξ) > 0`, `S_p^m'(0, -ξ) > 0` become sign conditions at `
 polynomials at `ξ`. These follow from a sign count: with simple zeros, symmetric about `½π`, and
 `m` zeros in `[0, π)`, a function changes sign exactly at its zeros in `(0, ½π)`, of which there
 are `⌊m/2⌋`. This gives 28.31.19–28.31.20 from the characterization of the Ince polynomials
-(`inceC_spec`, `inceS_spec` in `DLMF.Mathieu.Hill.Ince`), which enters as a hypothesis.
+(`inceC_spec`, `inceS_spec` in `DLMF.Mathieu.Hill.IncePolynomials`), which enters as a
+hypothesis.
 
 ## Main results
 

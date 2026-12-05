@@ -8,6 +8,7 @@ module
 public import Mathlib.NumberTheory.Chebyshev
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.Real.Irrational
 import DLMFMathlib.NumberTheory.LcmGrowth
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -15,12 +16,13 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMF.Gamma.Pochhammer
+import DLMF.OrthogonalPolynomials.Topics
 
 /-!
 # Beukers integrals and integer linear forms in zeta of three
 
-The supporting lemmas of Andrews, Askey and Roy, *Special Functions*, §7.7.
-The final irrationality statement is already `irrational_riemannZeta_three`.
+The supporting lemmas of Andrews, Askey and Roy, *Special Functions*, §7.7, and Apéry's
+theorem `irrational_riemannZeta_three` (AAR Theorem 7.7.2).
 -/
 
 public section
@@ -1382,5 +1384,9 @@ theorem exists_integer_linear_form_zeta_three_geometric (n : ℕ) :
     _ = 2 * ζ * (c * 27) ^ m := by rw [mul_pow]; ring
     _ ≤ 2 * 1.66 * (4 / 5 * (9 / 10 : ℝ) ^ n) := by gcongr
     _ ≤ 3 * (9 / 10 : ℝ) ^ n := by nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 9 / 10) n]
+
+/-- Apéry's theorem: `ζ(3)` is irrational (AAR §7.7). -/
+theorem irrational_riemannZeta_three : Irrational (riemannZeta 3).re :=
+  irrational_of_forall_exists_integer_linear_form exists_integer_linear_form_zeta_three_geometric
 
 end DLMF.OrthogonalPolynomials

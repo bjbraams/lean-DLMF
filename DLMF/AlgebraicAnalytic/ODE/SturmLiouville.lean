@@ -680,19 +680,21 @@ theorem liouville_variable {p ρ T : ℝ → ℝ} {a : ℝ} (hp : Continuous p) 
   rw [hTe]
   exact (hc.integral_hasStrictDerivAt a x).hasDerivAt
 
+-- stronger than DLMF: the continuity of `q` is not needed.
 /-- DLMF §1.13(viii), eigenvalues and unmixed boundary conditions: under the Liouville
-transformation (with `p, ρ` of class `C²`, `q` continuous, `p, ρ > 0` on `[a, b]`,
+transformation (with `p, ρ` of class `C²`, `p, ρ > 0` on `[a, b]`,
 `T(x) = ∫_a^x √(ρ/p)`, `c = T(b)`, `m = (pρ)^{1/4}`, and `q̂` as in 1.13.31), the regular system
 1.13.26–1.13.27 and the normal form 1.13.29 on `[0, c]` with the unmixed boundary conditions
 `γ w(0) + γ' w'(0) = 0`, `δ w(c) + δ' w'(c) = 0`, where
 `γ = α/m(a) - α' m'(a)/m(a)²`, `γ' = α' √(ρ(a)/p(a))/m(a)` and similarly at `b`, have the same
 eigenvalues. The coefficients are taken `C²` and positive on all of `ℝ` (any `C²` positive
 data on `[a, b]` extend so), so that the two-sided derivatives at `a`, `b` used by
-`IsRegularSturmLiouvilleEigenvalue` and `X = T⁻¹` near `0` and `c` are meaningful. -/
+`IsRegularSturmLiouvilleEigenvalue` and `X = T⁻¹` near `0` and `c` are meaningful. Stronger
+than DLMF, which assumes `q` continuous on `[a, b]`. -/
 @[dlmf 1.13.viii]
-theorem liouville_eigenvalues_unmixed {p q ρ T X qhat : ℝ → ℝ} {a b α α' β β' : ℝ}
+theorem liouville_eigenvalues_unmixed' {p q ρ T X qhat : ℝ → ℝ} {a b α α' β β' : ℝ}
     (hab : a < b) (hp : ContDiff ℝ 2 p) (hρ : ContDiff ℝ 2 ρ)
-    (hq : ContinuousOn q (Icc a b)) (hpos : ∀ x, 0 < p x ∧ 0 < ρ x)
+    (hpos : ∀ x, 0 < p x ∧ 0 < ρ x)
     (hα : α ≠ 0 ∨ α' ≠ 0) (hβ : β ≠ 0 ∨ β' ≠ 0)
     (hT : ∀ x, T x = ∫ s in a..x, Real.sqrt (ρ s / p s))
     (hX : ∀ x, X (T x) = x)
@@ -748,14 +750,42 @@ theorem liouville_eigenvalues_unmixed {p q ρ T X qhat : ℝ → ℝ} {a b α α
         (hM0 b) (hD0 b)] at h
       exact h
 
+/-- DLMF §1.13(viii), eigenvalues and unmixed boundary conditions: under the Liouville
+transformation (with `p, ρ` of class `C²`, `q` continuous, `p, ρ > 0` on `[a, b]`,
+`T(x) = ∫_a^x √(ρ/p)`, `c = T(b)`, `m = (pρ)^{1/4}`, and `q̂` as in 1.13.31), the regular system
+1.13.26–1.13.27 and the normal form 1.13.29 on `[0, c]` with the unmixed boundary conditions
+`γ w(0) + γ' w'(0) = 0`, `δ w(c) + δ' w'(c) = 0`, where
+`γ = α/m(a) - α' m'(a)/m(a)²`, `γ' = α' √(ρ(a)/p(a))/m(a)` and similarly at `b`, have the same
+eigenvalues. The coefficients are taken `C²` and positive on all of `ℝ` (any `C²` positive
+data on `[a, b]` extend so), so that the two-sided derivatives at `a`, `b` used by
+`IsRegularSturmLiouvilleEigenvalue` and `X = T⁻¹` near `0` and `c` are meaningful. -/
+@[dlmf 1.13.viii]
+theorem liouville_eigenvalues_unmixed {p q ρ T X qhat : ℝ → ℝ} {a b α α' β β' : ℝ}
+    (hab : a < b) (hp : ContDiff ℝ 2 p) (hρ : ContDiff ℝ 2 ρ)
+    (_hq : ContinuousOn q (Icc a b)) (hpos : ∀ x, 0 < p x ∧ 0 < ρ x)
+    (hα : α ≠ 0 ∨ α' ≠ 0) (hβ : β ≠ 0 ∨ β' ≠ 0)
+    (hT : ∀ x, T x = ∫ s in a..x, Real.sqrt (ρ s / p s))
+    (hX : ∀ x, X (T x) = x)
+    (hqhat : ∀ t ∈ Icc 0 (T b), qhat t = q (X t) / ρ (X t) +
+      ((p (X t) * ρ (X t)) ^ (1 / 4 : ℝ))⁻¹ *
+        iteratedDeriv 2 (fun s => (p (X s) * ρ (X s)) ^ (1 / 4 : ℝ)) t) (lam : ℝ) :
+    let m : ℝ → ℝ := fun x => (p x * ρ x) ^ (1 / 4 : ℝ)
+    IsRegularSturmLiouvilleEigenvalue p q ρ a b α α' β β' lam ↔
+      IsRegularSturmLiouvilleEigenvalue (fun _ => 1) qhat (fun _ => 1) 0 (T b)
+        (α / m a - α' * deriv m a / m a ^ 2) (α' * Real.sqrt (ρ a / p a) / m a)
+        (β / m b - β' * deriv m b / m b ^ 2) (β' * Real.sqrt (ρ b / p b) / m b) lam :=
+  liouville_eigenvalues_unmixed' hab hp hρ hpos hα hβ hT hX hqhat lam
+
+-- stronger than DLMF: the continuity of `q` is not needed.
 /-- DLMF §1.13(viii), eigenvalues and periodic boundary conditions: as in
 `liouville_eigenvalues_unmixed`, the periodic system 1.13.26, 1.13.28 and the periodic normal
 form on `[0, c]` have the same eigenvalues, provided `m = (pρ)^{1/4}`, `m'` and `ρ/p` take the
-same values at `a` and `b` (needed for periodicity to be preserved; see the module docstring). -/
+same values at `a` and `b` (needed for periodicity to be preserved; see the module docstring).
+Stronger than DLMF, which assumes `q` continuous on `[a, b]`. -/
 @[dlmf 1.13.viii]
-theorem liouville_eigenvalues_periodic {p q ρ T X qhat : ℝ → ℝ} {a b : ℝ}
+theorem liouville_eigenvalues_periodic' {p q ρ T X qhat : ℝ → ℝ} {a b : ℝ}
     (hab : a < b) (hp : ContDiff ℝ 2 p) (hρ : ContDiff ℝ 2 ρ)
-    (hq : ContinuousOn q (Icc a b)) (hpos : ∀ x, 0 < p x ∧ 0 < ρ x)
+    (hpos : ∀ x, 0 < p x ∧ 0 < ρ x)
     (hT : ∀ x, T x = ∫ s in a..x, Real.sqrt (ρ s / p s))
     (hX : ∀ x, X (T x) = x)
     (hqhat : ∀ t ∈ Icc 0 (T b), qhat t = q (X t) / ρ (X t) +
@@ -801,6 +831,27 @@ theorem liouville_eigenvalues_periodic {p q ρ T X qhat : ℝ → ℝ} {a b : �
       rw [hder a (Or.inl rfl), hder b (Or.inr rfl), hma, hma', hra, h1] at h
       have h' := mul_right_cancel₀ hD0 h
       exact mul_right_cancel₀ hM0 (add_right_cancel h')
+
+/-- DLMF §1.13(viii), eigenvalues and periodic boundary conditions: as in
+`liouville_eigenvalues_unmixed`, the periodic system 1.13.26, 1.13.28 and the periodic normal
+form on `[0, c]` have the same eigenvalues, provided `m = (pρ)^{1/4}`, `m'` and `ρ/p` take the
+same values at `a` and `b` (needed for periodicity to be preserved; see the module docstring). -/
+@[dlmf 1.13.viii]
+theorem liouville_eigenvalues_periodic {p q ρ T X qhat : ℝ → ℝ} {a b : ℝ}
+    (hab : a < b) (hp : ContDiff ℝ 2 p) (hρ : ContDiff ℝ 2 ρ)
+    (_hq : ContinuousOn q (Icc a b)) (hpos : ∀ x, 0 < p x ∧ 0 < ρ x)
+    (hT : ∀ x, T x = ∫ s in a..x, Real.sqrt (ρ s / p s))
+    (hX : ∀ x, X (T x) = x)
+    (hqhat : ∀ t ∈ Icc 0 (T b), qhat t = q (X t) / ρ (X t) +
+      ((p (X t) * ρ (X t)) ^ (1 / 4 : ℝ))⁻¹ *
+        iteratedDeriv 2 (fun s => (p (X s) * ρ (X s)) ^ (1 / 4 : ℝ)) t)
+    (hma : (p a * ρ a) ^ (1 / 4 : ℝ) = (p b * ρ b) ^ (1 / 4 : ℝ))
+    (hma' : deriv (fun x => (p x * ρ x) ^ (1 / 4 : ℝ)) a =
+      deriv (fun x => (p x * ρ x) ^ (1 / 4 : ℝ)) b)
+    (hra : ρ a / p a = ρ b / p b) (lam : ℝ) :
+    IsPeriodicSturmLiouvilleEigenvalue p q ρ a b lam ↔
+      IsPeriodicSturmLiouvilleEigenvalue (fun _ => 1) qhat (fun _ => 1) 0 (T b) lam :=
+  liouville_eigenvalues_periodic' hab hp hρ hpos hT hX hqhat hma hma' hra lam
 
 /-! ## Solutions and `L²` estimates for `-w'' + q w = z w` (used for DLMF §1.18(ix))
 

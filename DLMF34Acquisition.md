@@ -97,98 +97,98 @@ declarations:
 
 ## [§34.1 Special Notation](https://dlmf.nist.gov/34.1)
 
-- [34.1.E1](https://dlmf.nist.gov/34.1.E1): [`DLMF.WignerSymbols.clebschGordan`](DLMF/WignerSymbols/Basic.lean#L151) (definition)
+- [34.1.E1](https://dlmf.nist.gov/34.1.E1): [`DLMF.WignerSymbols.clebschGordan`](DLMF/WignerSymbols/Basic/Definitions.lean#L214) (definition)
 
 ## [§34.2 Definition: 3j Symbol](https://dlmf.nist.gov/34.2)
 
-- [34.2.E1](https://dlmf.nist.gov/34.2.E1): [`DLMF.WignerSymbols.IsTriad`](DLMF/WignerSymbols/Basic.lean#L86) (definition); [`DLMF.WignerSymbols.isTriad_iff`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L33) (proved); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_not_isTriad`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L62) (proved). The triangle conditions with the parity condition of §34.2 (`IsTriad`); `isTriad_iff` gives the DLMF form.
-- [34.2.E2](https://dlmf.nist.gov/34.2.E2): [`DLMF.WignerSymbols.IsProjection`](DLMF/WignerSymbols/Basic.lean#L81) (definition); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_not_isProjection`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L75) (proved). `IsProjection j m`: `j - m, j + m ∈ ℕ`.
-- [34.2.E3](https://dlmf.nist.gov/34.2.E3): [`DLMF.WignerSymbols.wigner3j_eq_zero_of_sum_ne_zero`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L69) (proved)
-- [34.2.E4](https://dlmf.nist.gov/34.2.E4): [`DLMF.WignerSymbols.wigner3j`](DLMF/WignerSymbols/Basic.lean#L135) (definition). Racah's formula; the definition is `0` outside the admissible range (34.2.1–34.2.3).
-- [34.2.E5](https://dlmf.nist.gov/34.2.E5): [`DLMF.WignerSymbols.triangleDelta`](DLMF/WignerSymbols/Basic.lean#L120) (definition)
-- [34.2.E6](https://dlmf.nist.gov/34.2.E6): [`DLMF.WignerSymbols.wigner3j_eq_matrixHypergeometric3F2`](DLMF/WignerSymbols/ThreeJ.lean#L216) (proved). `₃F₂` at unit argument as `DLMF.Hypergeometric.generalizedHypergeometricTruncated` (terminating), over ℂ.
+- [34.2.E1](https://dlmf.nist.gov/34.2.E1): [`DLMF.WignerSymbols.IsTriad`](DLMF/WignerSymbols/Basic/Definitions.lean#L101) (definition); [`DLMF.WignerSymbols.isTriad_iff`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L32) (proved); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_not_isTriad`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L61) (proved). The triangle conditions with the parity condition of §34.2 (`IsTriad`); `isTriad_iff` gives the DLMF form.
+- [34.2.E2](https://dlmf.nist.gov/34.2.E2): [`DLMF.WignerSymbols.IsProjection`](DLMF/WignerSymbols/Basic/Definitions.lean#L91) (definition); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_not_isProjection`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L74) (proved). `IsProjection j m`: `j - m, j + m ∈ ℕ`.
+- [34.2.E3](https://dlmf.nist.gov/34.2.E3): [`DLMF.WignerSymbols.wigner3j_eq_zero_of_sum_ne_zero`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L68) (proved)
+- [34.2.E4](https://dlmf.nist.gov/34.2.E4): [`DLMF.WignerSymbols.wigner3j`](DLMF/WignerSymbols/Basic/Definitions.lean#L197) (definition). Racah's formula; the definition is `0` outside the admissible range (34.2.1–34.2.3).
+- [34.2.E5](https://dlmf.nist.gov/34.2.E5): [`DLMF.WignerSymbols.triangleDelta`](DLMF/WignerSymbols/Basic/Definitions.lean#L165) (definition)
+- [34.2.E6](https://dlmf.nist.gov/34.2.E6): [`DLMF.WignerSymbols.wigner3j_eq_matrixHypergeometric3F2`](DLMF/WignerSymbols/ThreeJSymmetric.lean#L193) (proved). `₃F₂` at unit argument as `DLMF.Hypergeometric.generalizedHypergeometricTruncated` (terminating), over ℂ.
 
 ## [§34.3 Basic Properties: 3j Symbol](https://dlmf.nist.gov/34.3)
 
-- [34.3.E1](https://dlmf.nist.gov/34.3.E1): [`DLMF.WignerSymbols.wigner3j_j_j_zero`](DLMF/WignerSymbols/ThreeJ.lean#L403) (proved)
-- [34.3.E2](https://dlmf.nist.gov/34.3.E2): [`DLMF.WignerSymbols.wigner3j_j_j_one_zero`](DLMF/WignerSymbols/ThreeJ.lean#L530) (proved)
-- [34.3.E3](https://dlmf.nist.gov/34.3.E3): [`DLMF.WignerSymbols.wigner3j_j_j_one_one`](DLMF/WignerSymbols/ThreeJ.lean#L599) (proved)
-- [34.3.E4](https://dlmf.nist.gov/34.3.E4): [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_even`](DLMF/WignerSymbols/ThreeJ.lean#L809) (proved); [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_odd`](DLMF/WignerSymbols/ThreeJ.lean#L1108) (proved). Odd `J`: proved for all integer `j`s satisfying the triangle conditions.
-- [34.3.E5](https://dlmf.nist.gov/34.3.E5): [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_even`](DLMF/WignerSymbols/ThreeJ.lean#L809) (proved); [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_odd`](DLMF/WignerSymbols/ThreeJ.lean#L1108) (proved). Even `J = 2n`: admitted.
-- [34.3.E6](https://dlmf.nist.gov/34.3.E6): [`DLMF.WignerSymbols.wigner3j_stretched`](DLMF/WignerSymbols/ThreeJ.lean#L909) (proved)
-- [34.3.E7](https://dlmf.nist.gov/34.3.E7): [`DLMF.WignerSymbols.wigner3j_top`](DLMF/WignerSymbols/ThreeJ.lean#L942) (proved)
-- [34.3.E8](https://dlmf.nist.gov/34.3.E8): [`DLMF.WignerSymbols.wigner3j_cycle`](DLMF/WignerSymbols/ThreeJ.lean#L979) (proved); [`DLMF.WignerSymbols.wigner3j_cycle₂`](DLMF/WignerSymbols/ThreeJ.lean#L1019) (proved)
-- [34.3.E9](https://dlmf.nist.gov/34.3.E9): [`DLMF.WignerSymbols.wigner3j_swap`](DLMF/WignerSymbols/ThreeJ.lean#L1025) (proved)
-- [34.3.E10](https://dlmf.nist.gov/34.3.E10): [`DLMF.WignerSymbols.wigner3j_neg`](DLMF/WignerSymbols/ThreeJ.lean#L1066) (proved)
-- [34.3.E11](https://dlmf.nist.gov/34.3.E11): [`DLMF.WignerSymbols.wigner3j_regge₁`](DLMF/WignerSymbols/ThreeJ.lean#L1119) (proved)
-- [34.3.E12](https://dlmf.nist.gov/34.3.E12): [`DLMF.WignerSymbols.wigner3j_regge₂`](DLMF/WignerSymbols/ThreeJ.lean#L1164) (proved)
-- [34.3.E13](https://dlmf.nist.gov/34.3.E13): [`DLMF.WignerSymbols.wigner3j_recursion_half`](DLMF/WignerSymbols/ThreeJRecursion.lean#L97) (proved). Stated for all arguments (both sides vanish outside the admissible ranges); stronger than DLMF.
-- [34.3.E14](https://dlmf.nist.gov/34.3.E14): [`DLMF.WignerSymbols.wigner3j_recursion_m`](DLMF/WignerSymbols/ThreeJRecursion.lean#L449) (proved). Stated for all arguments; stronger than DLMF.
-- [34.3.E15](https://dlmf.nist.gov/34.3.E15): [`DLMF.WignerSymbols.wigner3j_recursion_j`](DLMF/WignerSymbols/ThreeJRecursion.lean#L635) (proved). Stated for all arguments; stronger than DLMF.
-- [34.3.E16](https://dlmf.nist.gov/34.3.E16): [`DLMF.WignerSymbols.wigner3j_orthogonality_m`](DLMF/WignerSymbols/ThreeJ.lean#L1197) (admitted)
-- [34.3.E17](https://dlmf.nist.gov/34.3.E17): [`DLMF.WignerSymbols.wigner3j_orthogonality_j`](DLMF/WignerSymbols/ThreeJ.lean#L1206) (admitted)
-- [34.3.E18](https://dlmf.nist.gov/34.3.E18): [`DLMF.WignerSymbols.wigner3j_sum_sq`](DLMF/WignerSymbols/ThreeJ.lean#L1215) (admitted)
-- [34.3.E19](https://dlmf.nist.gov/34.3.E19): [`DLMF.WignerSymbols.legendrePolynomialP_mul_legendrePolynomialP`](DLMF/WignerSymbols/ThreeJLegendre.lean#L43) (proved). Stated for all complex `x` (polynomial identity); stronger than DLMF.
-- [34.3.E20](https://dlmf.nist.gov/34.3.E20): [`DLMF.WignerSymbols.sphericalHarmonic_mul_sphericalHarmonic`](DLMF/WignerSymbols/ThreeJLegendre.lean#L52) (admitted)
-- [34.3.E21](https://dlmf.nist.gov/34.3.E21): [`DLMF.WignerSymbols.integral_legendrePolynomialP_mul_mul`](DLMF/WignerSymbols/ThreeJLegendre.lean#L63) (proved)
-- [34.3.E22](https://dlmf.nist.gov/34.3.E22): [`DLMF.WignerSymbols.integral_sphericalHarmonic_mul_mul`](DLMF/WignerSymbols/ThreeJLegendre.lean#L72) (admitted)
+- [34.3.E1](https://dlmf.nist.gov/34.3.E1): [`DLMF.WignerSymbols.wigner3j_j_j_zero`](DLMF/WignerSymbols/ThreeJSymmetric.lean#L380) (proved)
+- [34.3.E2](https://dlmf.nist.gov/34.3.E2): [`DLMF.WignerSymbols.wigner3j_j_j_one_zero`](DLMF/WignerSymbols/ThreeJ.lean#L103) (proved)
+- [34.3.E3](https://dlmf.nist.gov/34.3.E3): [`DLMF.WignerSymbols.wigner3j_j_j_one_one`](DLMF/WignerSymbols/ThreeJ.lean#L172) (proved)
+- [34.3.E4](https://dlmf.nist.gov/34.3.E4): [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_even`](DLMF/WignerSymbols/ThreeJ.lean#L382) (proved); [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_odd`](DLMF/WignerSymbols/ThreeJ.lean#L681) (proved). Odd `J`: proved for all integer `j`s satisfying the triangle conditions.
+- [34.3.E5](https://dlmf.nist.gov/34.3.E5): [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_even`](DLMF/WignerSymbols/ThreeJ.lean#L382) (proved); [`DLMF.WignerSymbols.wigner3j_zero_zero_zero_of_odd`](DLMF/WignerSymbols/ThreeJ.lean#L681) (proved). Even `J = 2n`: admitted.
+- [34.3.E6](https://dlmf.nist.gov/34.3.E6): [`DLMF.WignerSymbols.wigner3j_stretched`](DLMF/WignerSymbols/ThreeJ.lean#L482) (proved)
+- [34.3.E7](https://dlmf.nist.gov/34.3.E7): [`DLMF.WignerSymbols.wigner3j_top`](DLMF/WignerSymbols/ThreeJ.lean#L515) (proved)
+- [34.3.E8](https://dlmf.nist.gov/34.3.E8): [`DLMF.WignerSymbols.wigner3j_cycle`](DLMF/WignerSymbols/ThreeJ.lean#L552) (proved); [`DLMF.WignerSymbols.wigner3j_cycle₂`](DLMF/WignerSymbols/ThreeJ.lean#L592) (proved)
+- [34.3.E9](https://dlmf.nist.gov/34.3.E9): [`DLMF.WignerSymbols.wigner3j_swap`](DLMF/WignerSymbols/ThreeJ.lean#L598) (proved)
+- [34.3.E10](https://dlmf.nist.gov/34.3.E10): [`DLMF.WignerSymbols.wigner3j_neg`](DLMF/WignerSymbols/ThreeJ.lean#L639) (proved)
+- [34.3.E11](https://dlmf.nist.gov/34.3.E11): [`DLMF.WignerSymbols.wigner3j_regge₁`](DLMF/WignerSymbols/ThreeJ.lean#L692) (proved)
+- [34.3.E12](https://dlmf.nist.gov/34.3.E12): [`DLMF.WignerSymbols.wigner3j_regge₂`](DLMF/WignerSymbols/ThreeJ.lean#L737) (proved)
+- [34.3.E13](https://dlmf.nist.gov/34.3.E13): [`DLMF.WignerSymbols.wigner3j_recursion_half`](DLMF/WignerSymbols/ThreeJRecursion.lean#L100) (proved). Stated for all arguments (both sides vanish outside the admissible ranges); stronger than DLMF.
+- [34.3.E14](https://dlmf.nist.gov/34.3.E14): [`DLMF.WignerSymbols.wigner3j_recursion_m`](DLMF/WignerSymbols/ThreeJRecursion.lean#L452) (proved). Stated for all arguments; stronger than DLMF.
+- [34.3.E15](https://dlmf.nist.gov/34.3.E15): [`DLMF.WignerSymbols.wigner3j_recursion_j`](DLMF/WignerSymbols/ThreeJRecursion.lean#L638) (proved). Stated for all arguments; stronger than DLMF.
+- [34.3.E16](https://dlmf.nist.gov/34.3.E16): [`DLMF.WignerSymbols.wigner3j_orthogonality_m`](DLMF/WignerSymbols/ThreeJ.lean#L883) (proved)
+- [34.3.E17](https://dlmf.nist.gov/34.3.E17): [`DLMF.WignerSymbols.wigner3j_orthogonality_j`](DLMF/WignerSymbols/ThreeJ.lean#L908) (proved)
+- [34.3.E18](https://dlmf.nist.gov/34.3.E18): [`DLMF.WignerSymbols.wigner3j_sum_sq`](DLMF/WignerSymbols/ThreeJ.lean#L933) (proved)
+- [34.3.E19](https://dlmf.nist.gov/34.3.E19): [`DLMF.WignerSymbols.legendrePolynomialP_mul_legendrePolynomialP`](DLMF/WignerSymbols/ThreeJLegendre.lean#L61) (proved). Stated for all complex `x` (polynomial identity); stronger than DLMF.
+- [34.3.E20](https://dlmf.nist.gov/34.3.E20): [`DLMF.WignerSymbols.sphericalHarmonic_mul_sphericalHarmonic`](DLMF/WignerSymbols/ThreeJLegendre.lean#L890) (proved)
+- [34.3.E21](https://dlmf.nist.gov/34.3.E21): [`DLMF.WignerSymbols.integral_legendrePolynomialP_mul_mul`](DLMF/WignerSymbols/ThreeJLegendre.lean#L902) (proved)
+- [34.3.E22](https://dlmf.nist.gov/34.3.E22): [`DLMF.WignerSymbols.integral_sphericalHarmonic_mul_mul`](DLMF/WignerSymbols/ThreeJLegendre.lean#L985) (proved)
 - [34.3.v](https://dlmf.nist.gov/34.3.v): no statement (references only).
 - [34.3.vi](https://dlmf.nist.gov/34.3.vi): no statement (references only).
 
 ## [§34.4 Definition: 6j Symbol](https://dlmf.nist.gov/34.4)
 
-- [34.4](https://dlmf.nist.gov/34.4): [`DLMF.WignerSymbols.triangle_conditions_of_tetrahedron`](DLMF/WignerSymbols/SixJ.lean#L154) (proved). Only the necessity direction is acquired (the tetrahedron edges satisfy the triangle conditions). The converse stated in DLMF prose is false; see "Source corrections".
-- [34.4.E1](https://dlmf.nist.gov/34.4.E1): [`DLMF.WignerSymbols.wigner6j_eq_sum_threeJ`](DLMF/WignerSymbols/SixJ.lean#L140) (admitted). The defining sum over projections of 34.4.1 is a theorem; the definition is the single sum 34.4.2.
-- [34.4.E2](https://dlmf.nist.gov/34.4.E2): [`DLMF.WignerSymbols.wigner6j`](DLMF/WignerSymbols/Basic.lean#L175) (definition). Version 1.0.7 erratum of DLMF (already corrected in the current DLMF) checked: the printed formula agrees with sympy `wigner_6j`.
-- [34.4.E3](https://dlmf.nist.gov/34.4.E3): [`DLMF.WignerSymbols.wigner6j_eq_hyp4F3`](DLMF/WignerSymbols/SixJ.lean#L219) (proved). `₄F₃` at unit argument as `DLMF.Hypergeometric.generalizedHypergeometricTruncated`, over ℂ.
+- [34.4](https://dlmf.nist.gov/34.4): [`DLMF.WignerSymbols.triangle_conditions_of_tetrahedron`](DLMF/WignerSymbols/SixJDefinition.lean#L1113) (proved). Only the necessity direction is acquired (the tetrahedron edges satisfy the triangle conditions). The converse stated in DLMF prose is false; see "Source corrections".
+- [34.4.E1](https://dlmf.nist.gov/34.4.E1): [`DLMF.WignerSymbols.wigner6j_eq_sum_threeJ`](DLMF/WignerSymbols/SixJDefinition.lean#L1056) (proved). The defining sum over projections of 34.4.1 is a theorem; the definition is the single sum 34.4.2.
+- [34.4.E2](https://dlmf.nist.gov/34.4.E2): [`DLMF.WignerSymbols.wigner6j`](DLMF/WignerSymbols/Basic/Definitions.lean#L246) (definition). Version 1.0.7 erratum of DLMF (already corrected in the current DLMF) checked: the printed formula agrees with sympy `wigner_6j`.
+- [34.4.E3](https://dlmf.nist.gov/34.4.E3): [`DLMF.WignerSymbols.wigner6j_eq_hyp4F3`](DLMF/WignerSymbols/SixJDefinition.lean#L1142) (proved). `₄F₃` at unit argument as `DLMF.Hypergeometric.generalizedHypergeometricTruncated`, over ℂ.
 
 ## [§34.5 Basic Properties: 6j Symbol](https://dlmf.nist.gov/34.5)
 
-- [34.5.E1](https://dlmf.nist.gov/34.5.E1): [`DLMF.WignerSymbols.wigner6j_zero`](DLMF/WignerSymbols/SixJ.lean#L535) (proved)
-- [34.5.E2](https://dlmf.nist.gov/34.5.E2): [`DLMF.WignerSymbols.wigner6j_half_plus`](DLMF/WignerSymbols/SixJ.lean#L564) (proved)
-- [34.5.E3](https://dlmf.nist.gov/34.5.E3): [`DLMF.WignerSymbols.wigner6j_half_minus`](DLMF/WignerSymbols/SixJ.lean#L590) (proved)
-- [34.5.E4](https://dlmf.nist.gov/34.5.E4): [`DLMF.WignerSymbols.wigner6j_one_minus_minus`](DLMF/WignerSymbols/SixJ.lean#L616) (proved)
-- [34.5.E5](https://dlmf.nist.gov/34.5.E5): [`DLMF.WignerSymbols.wigner6j_one_minus_zero`](DLMF/WignerSymbols/SixJ.lean#L644) (proved)
-- [34.5.E6](https://dlmf.nist.gov/34.5.E6): [`DLMF.WignerSymbols.wigner6j_one_minus_plus`](DLMF/WignerSymbols/SixJ.lean#L675) (proved)
-- [34.5.E7](https://dlmf.nist.gov/34.5.E7): [`DLMF.WignerSymbols.wigner6j_one_zero_zero`](DLMF/WignerSymbols/SixJ.lean#L703) (proved)
-- [34.5.E8](https://dlmf.nist.gov/34.5.E8): [`DLMF.WignerSymbols.wigner6j_swap_columns`](DLMF/WignerSymbols/SixJ.lean#L757) (proved); [`DLMF.WignerSymbols.wigner6j_flip`](DLMF/WignerSymbols/SixJ.lean#L780) (proved)
-- [34.5.E9](https://dlmf.nist.gov/34.5.E9): [`DLMF.WignerSymbols.wigner6j_regge₁`](DLMF/WignerSymbols/SixJ.lean#L804) (proved)
-- [34.5.E10](https://dlmf.nist.gov/34.5.E10): [`DLMF.WignerSymbols.wigner6j_regge₂`](DLMF/WignerSymbols/SixJ.lean#L830) (proved)
-- [34.5.E11](https://dlmf.nist.gov/34.5.E11): [`DLMF.WignerSymbols.wigner6j_recursion`](DLMF/WignerSymbols/SixJRecursion.lean#L420) (proved). With 34.5.12 and 34.5.13 as one three-term recursion.
-- [34.5.E12](https://dlmf.nist.gov/34.5.E12): [`DLMF.WignerSymbols.wigner6j_recursion`](DLMF/WignerSymbols/SixJRecursion.lean#L420) (proved)
-- [34.5.E13](https://dlmf.nist.gov/34.5.E13): [`DLMF.WignerSymbols.sixJRecursionE`](DLMF/WignerSymbols/Basic.lean#L189) (definition)
-- [34.5.E14](https://dlmf.nist.gov/34.5.E14): [`DLMF.WignerSymbols.wigner6j_orthogonality`](DLMF/WignerSymbols/SixJ.lean#L894) (admitted)
-- [34.5.E15](https://dlmf.nist.gov/34.5.E15): [`DLMF.WignerSymbols.wigner6j_sum_rule`](DLMF/WignerSymbols/SixJ.lean#L908) (admitted). Stated without triangle hypotheses; stronger than DLMF.
-- [34.5.E16](https://dlmf.nist.gov/34.5.E16): [`DLMF.WignerSymbols.wigner6j_biedenharn_elliott`](DLMF/WignerSymbols/SixJ.lean#L918) (admitted). Stated without triangle hypotheses; stronger than DLMF.
-- [34.5.E17](https://dlmf.nist.gov/34.5.E17): [`DLMF.WignerSymbols.wigner6j_sum_17`](DLMF/WignerSymbols/SixJ.lean#L930) (admitted)
-- [34.5.E18](https://dlmf.nist.gov/34.5.E18): [`DLMF.WignerSymbols.wigner6j_sum_18`](DLMF/WignerSymbols/SixJ.lean#L938) (admitted)
-- [34.5.E19](https://dlmf.nist.gov/34.5.E19): [`DLMF.WignerSymbols.wigner6j_sum_19`](DLMF/WignerSymbols/SixJ.lean#L947) (admitted)
-- [34.5.E20](https://dlmf.nist.gov/34.5.E20): [`DLMF.WignerSymbols.wigner6j_sum_20`](DLMF/WignerSymbols/SixJ.lean#L954) (admitted)
-- [34.5.E21](https://dlmf.nist.gov/34.5.E21): [`DLMF.WignerSymbols.wigner6j_sum_21`](DLMF/WignerSymbols/SixJ.lean#L962) (admitted)
-- [34.5.E22](https://dlmf.nist.gov/34.5.E22): [`DLMF.WignerSymbols.wigner6j_sum_22`](DLMF/WignerSymbols/SixJ.lean#L972) (admitted)
-- [34.5.E23](https://dlmf.nist.gov/34.5.E23): [`DLMF.WignerSymbols.wigner3j_mul_wigner6j`](DLMF/WignerSymbols/SixJ.lean#L985) (admitted). Stated without triangle hypotheses; stronger than DLMF.
+- [34.5.E1](https://dlmf.nist.gov/34.5.E1): [`DLMF.WignerSymbols.wigner6j_zero`](DLMF/WignerSymbols/SixJValues.lean#L117) (proved)
+- [34.5.E2](https://dlmf.nist.gov/34.5.E2): [`DLMF.WignerSymbols.wigner6j_half_plus`](DLMF/WignerSymbols/SixJValues.lean#L146) (proved)
+- [34.5.E3](https://dlmf.nist.gov/34.5.E3): [`DLMF.WignerSymbols.wigner6j_half_minus`](DLMF/WignerSymbols/SixJValues.lean#L172) (proved)
+- [34.5.E4](https://dlmf.nist.gov/34.5.E4): [`DLMF.WignerSymbols.wigner6j_one_minus_minus`](DLMF/WignerSymbols/SixJValues.lean#L198) (proved)
+- [34.5.E5](https://dlmf.nist.gov/34.5.E5): [`DLMF.WignerSymbols.wigner6j_one_minus_zero`](DLMF/WignerSymbols/SixJValues.lean#L226) (proved)
+- [34.5.E6](https://dlmf.nist.gov/34.5.E6): [`DLMF.WignerSymbols.wigner6j_one_minus_plus`](DLMF/WignerSymbols/SixJValues.lean#L257) (proved)
+- [34.5.E7](https://dlmf.nist.gov/34.5.E7): [`DLMF.WignerSymbols.wigner6j_one_zero_zero`](DLMF/WignerSymbols/SixJValues.lean#L285) (proved)
+- [34.5.E8](https://dlmf.nist.gov/34.5.E8): [`DLMF.WignerSymbols.wigner6j_swap_columns`](DLMF/WignerSymbols/SixJValues.lean#L365) (proved); [`DLMF.WignerSymbols.wigner6j_flip`](DLMF/WignerSymbols/SixJValues.lean#L381) (proved)
+- [34.5.E9](https://dlmf.nist.gov/34.5.E9): [`DLMF.WignerSymbols.wigner6j_regge₁`](DLMF/WignerSymbols/SixJValues.lean#L398) (proved)
+- [34.5.E10](https://dlmf.nist.gov/34.5.E10): [`DLMF.WignerSymbols.wigner6j_regge₂`](DLMF/WignerSymbols/SixJValues.lean#L424) (proved)
+- [34.5.E11](https://dlmf.nist.gov/34.5.E11): [`DLMF.WignerSymbols.wigner6j_recursion`](DLMF/WignerSymbols/SixJRecursion.lean#L424) (proved). With 34.5.12 and 34.5.13 as one three-term recursion.
+- [34.5.E12](https://dlmf.nist.gov/34.5.E12): [`DLMF.WignerSymbols.wigner6j_recursion`](DLMF/WignerSymbols/SixJRecursion.lean#L424) (proved)
+- [34.5.E13](https://dlmf.nist.gov/34.5.E13): [`DLMF.WignerSymbols.sixJRecursionE`](DLMF/WignerSymbols/Basic/Definitions.lean#L261) (definition)
+- [34.5.E14](https://dlmf.nist.gov/34.5.E14): [`DLMF.WignerSymbols.wigner6j_orthogonality`](DLMF/WignerSymbols/SixJOrthogonality.lean#L827) (proved)
+- [34.5.E15](https://dlmf.nist.gov/34.5.E15): [`DLMF.WignerSymbols.wigner6j_sum_rule`](DLMF/WignerSymbols/SixJ.lean#L323) (proved). Stated without triangle hypotheses; stronger than DLMF.
+- [34.5.E16](https://dlmf.nist.gov/34.5.E16): [`DLMF.WignerSymbols.wigner6j_biedenharn_elliott`](DLMF/WignerSymbols/SixJ.lean#L643) (proved). Stated without triangle hypotheses; stronger than DLMF.
+- [34.5.E17](https://dlmf.nist.gov/34.5.E17): [`DLMF.WignerSymbols.wigner6j_sum_17`](DLMF/WignerSymbols/SixJ.lean#L683) (proved)
+- [34.5.E18](https://dlmf.nist.gov/34.5.E18): [`DLMF.WignerSymbols.wigner6j_sum_18`](DLMF/WignerSymbols/SixJOrthogonality.lean#L842) (proved)
+- [34.5.E19](https://dlmf.nist.gov/34.5.E19): [`DLMF.WignerSymbols.wigner6j_sum_19`](DLMF/WignerSymbols/SixJ.lean#L723) (admitted)
+- [34.5.E20](https://dlmf.nist.gov/34.5.E20): [`DLMF.WignerSymbols.wigner6j_sum_20`](DLMF/WignerSymbols/SixJ.lean#L730) (admitted)
+- [34.5.E21](https://dlmf.nist.gov/34.5.E21): [`DLMF.WignerSymbols.wigner6j_sum_21`](DLMF/WignerSymbols/SixJ.lean#L738) (admitted)
+- [34.5.E22](https://dlmf.nist.gov/34.5.E22): [`DLMF.WignerSymbols.wigner6j_sum_22`](DLMF/WignerSymbols/SixJ.lean#L748) (admitted)
+- [34.5.E23](https://dlmf.nist.gov/34.5.E23): [`DLMF.WignerSymbols.wigner3j_mul_wigner6j`](DLMF/WignerSymbols/SixJ.lean#L57) (proved). Stated without triangle hypotheses; stronger than DLMF.
 - [34.5.v](https://dlmf.nist.gov/34.5.v): no statement (references only).
 
 ## [§34.6 Definition: 9j Symbol](https://dlmf.nist.gov/34.6)
 
-- [34.6.E1](https://dlmf.nist.gov/34.6.E1): [`DLMF.WignerSymbols.wigner9j_eq_sum_threeJ`](DLMF/WignerSymbols/NineJ.lean#L43) (admitted)
-- [34.6.E2](https://dlmf.nist.gov/34.6.E2): [`DLMF.WignerSymbols.wigner9j`](DLMF/WignerSymbols/Basic.lean#L198) (definition)
+- [34.6.E1](https://dlmf.nist.gov/34.6.E1): [`DLMF.WignerSymbols.wigner9j_eq_sum_threeJ`](DLMF/WignerSymbols/NineJ.lean#L309) (proved)
+- [34.6.E2](https://dlmf.nist.gov/34.6.E2): [`DLMF.WignerSymbols.wigner9j`](DLMF/WignerSymbols/Basic/Definitions.lean#L277) (definition)
 
 ## [§34.7 Basic Properties: 9j Symbol](https://dlmf.nist.gov/34.7)
 
-- [34.7.ii](https://dlmf.nist.gov/34.7.ii): [`DLMF.WignerSymbols.wigner9j_transpose`](DLMF/WignerSymbols/NineJ.lean#L151) (proved); [`DLMF.WignerSymbols.wigner9j_cycle_rows`](DLMF/WignerSymbols/NineJ.lean#L172) (admitted); [`DLMF.WignerSymbols.wigner9j_cycle_columns`](DLMF/WignerSymbols/NineJ.lean#L179) (admitted); [`DLMF.WignerSymbols.wigner9j_swap_rows`](DLMF/WignerSymbols/NineJ.lean#L186) (admitted); [`DLMF.WignerSymbols.wigner9j_swap_columns`](DLMF/WignerSymbols/NineJ.lean#L194) (admitted). Invariance under the 72 permutations: generated by transposition, row and column cycles; odd row and column permutations give the sign `(-1)^R`.
-- [34.7.E1](https://dlmf.nist.gov/34.7.E1): [`DLMF.WignerSymbols.wigner9j_zero`](DLMF/WignerSymbols/NineJ.lean#L66) (proved)
-- [34.7.E2](https://dlmf.nist.gov/34.7.E2): [`DLMF.WignerSymbols.wigner9j_orthogonality`](DLMF/WignerSymbols/NineJ.lean#L204) (admitted)
-- [34.7.E3](https://dlmf.nist.gov/34.7.E3): [`DLMF.WignerSymbols.wigner9j_sum_rule`](DLMF/WignerSymbols/NineJ.lean#L218) (admitted). Stated without triangle hypotheses; stronger than DLMF.
-- [34.7.E4](https://dlmf.nist.gov/34.7.E4): [`DLMF.WignerSymbols.wigner3j_mul_wigner9j`](DLMF/WignerSymbols/NineJ.lean#L230) (admitted). Stated without triangle hypotheses; stronger than DLMF.
-- [34.7.E5](https://dlmf.nist.gov/34.7.E5): [`DLMF.WignerSymbols.wigner9j_sum_wigner6j`](DLMF/WignerSymbols/NineJ.lean#L243) (admitted). Stated without triangle hypotheses; stronger than DLMF.
+- [34.7.ii](https://dlmf.nist.gov/34.7.ii): [`DLMF.WignerSymbols.wigner9j_transpose`](DLMF/WignerSymbols/NineJ.lean#L436) (proved); [`DLMF.WignerSymbols.wigner9j_cycle_rows`](DLMF/WignerSymbols/NineJ.lean#L457) (proved); [`DLMF.WignerSymbols.wigner9j_cycle_columns`](DLMF/WignerSymbols/NineJ.lean#L469) (proved); [`DLMF.WignerSymbols.wigner9j_swap_rows`](DLMF/WignerSymbols/NineJ.lean#L476) (proved); [`DLMF.WignerSymbols.wigner9j_swap_columns`](DLMF/WignerSymbols/NineJ.lean#L515) (proved). Invariance under the 72 permutations: generated by transposition, row and column cycles; odd row and column permutations give the sign `(-1)^R`.
+- [34.7.E1](https://dlmf.nist.gov/34.7.E1): [`DLMF.WignerSymbols.wigner9j_zero`](DLMF/WignerSymbols/NineJ.lean#L353) (proved)
+- [34.7.E2](https://dlmf.nist.gov/34.7.E2): [`DLMF.WignerSymbols.wigner9j_orthogonality`](DLMF/WignerSymbols/NineJ.lean#L576) (proved)
+- [34.7.E3](https://dlmf.nist.gov/34.7.E3): [`DLMF.WignerSymbols.wigner9j_sum_rule`](DLMF/WignerSymbols/NineJ.lean#L845) (proved). Stated without triangle hypotheses; stronger than DLMF.
+- [34.7.E4](https://dlmf.nist.gov/34.7.E4): [`DLMF.WignerSymbols.wigner3j_mul_wigner9j`](DLMF/WignerSymbols/NineJ.lean#L898) (proved). Stated without triangle hypotheses; stronger than DLMF.
+- [34.7.E5](https://dlmf.nist.gov/34.7.E5): [`DLMF.WignerSymbols.wigner9j_sum_wigner6j`](DLMF/WignerSymbols/NineJ.lean#L911) (proved). Stated without triangle hypotheses; stronger than DLMF.
 - [34.7.iii](https://dlmf.nist.gov/34.7.iii): no statement (references only).
 - [34.7.v](https://dlmf.nist.gov/34.7.v): no statement (references only).
 
 ## [§34.8 Approximations for Large Parameters](https://dlmf.nist.gov/34.8)
 
-- [34.8.E1](https://dlmf.nist.gov/34.8.E1): [`DLMF.WignerSymbols.wigner6j_large_parameters`](DLMF/WignerSymbols/LargeParameters.lean#L35) (admitted). Iterated limit: for `δ, ε > 0` there is `L₀` such that for `l₃ ≥ L₀` there is `K` with the relative error below `ε` whenever all `jᵣ ≥ K` (triads, `sin θ ≥ δ`).
-- [34.8.E2](https://dlmf.nist.gov/34.8.E2): [`DLMF.WignerSymbols.largeParameterAngle`](DLMF/WignerSymbols/Basic.lean#L226) (definition); [`DLMF.WignerSymbols.wigner6j_large_parameters`](DLMF/WignerSymbols/LargeParameters.lean#L35) (admitted)
+- [34.8.E1](https://dlmf.nist.gov/34.8.E1): [`DLMF.WignerSymbols.wigner6j_large_parameters`](DLMF/WignerSymbols/LargeParameters.lean#L36) (admitted). Iterated limit: for `δ, ε > 0` there is `L₀` such that for `l₃ ≥ L₀` there is `K` with the relative error below `ε` whenever all `jᵣ ≥ K` (triads, `sin θ ≥ δ`).
+- [34.8.E2](https://dlmf.nist.gov/34.8.E2): [`DLMF.WignerSymbols.largeParameterAngle`](DLMF/WignerSymbols/Basic/Definitions.lean#L318) (definition); [`DLMF.WignerSymbols.wigner6j_large_parameters`](DLMF/WignerSymbols/LargeParameters.lean#L36) (admitted)
 - [34.8](https://dlmf.nist.gov/34.8): no further statement (references only) beyond 34.8.1–34.8.2.
 
 ## [§34.9 Graphics](https://dlmf.nist.gov/34.9)
@@ -197,7 +197,7 @@ declarations:
 
 ## [§34.10 Zeros](https://dlmf.nist.gov/34.10)
 
-- [34.10](https://dlmf.nist.gov/34.10): [`DLMF.WignerSymbols.wigner6j_eq_zero_of_not`](DLMF/WignerSymbols/SixJ.lean#L998) (proved); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_not_isTriad`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L62) (proved); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_sum_ne_zero`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L69) (proved); [`DLMF.WignerSymbols.wigner3j_one_one_one_zero`](DLMF/WignerSymbols/ThreeJ.lean#L1224) (proved). The vanishing of symbols outside the triangle conditions, and the "nontrivial zero" `(1 1 1; 0 0 0) = 0`.
+- [34.10](https://dlmf.nist.gov/34.10): [`DLMF.WignerSymbols.wigner6j_eq_zero_of_not`](DLMF/WignerSymbols/SixJ.lean#L763) (proved); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_not_isTriad`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L61) (proved); [`DLMF.WignerSymbols.wigner3j_eq_zero_of_sum_ne_zero`](DLMF/WignerSymbols/Basic/TriangleConditions.lean#L68) (proved); [`DLMF.WignerSymbols.wigner3j_one_one_one_zero`](DLMF/WignerSymbols/ThreeJ.lean#L978) (proved). The vanishing of symbols outside the triangle conditions, and the "nontrivial zero" `(1 1 1; 0 0 0) = 0`.
 
 ## [§34.11 Higher-Order 3nj Symbols](https://dlmf.nist.gov/34.11)
 

@@ -45,6 +45,8 @@ equation (§30.3(iii)), the power series in `γ²` (§30.3(iv)) and the asymptot
   `spheroidalEigenvalueCoeff_four`: the coefficients DLMF 30.3.9–30.3.12.
 * `spheroidalEigenvalue_prolate_asymptotic`, `spheroidalEigenvalue_oblate_asymptotic`: the
   asymptotic expansions DLMF 30.9.1–30.9.6.
+* `exists_isSpheroidalCoeffPrime`, `spheroidalCoeffPrime_spec`: existence of the recessive
+  coefficients `a'^m_{n,k}(γ²)` and their defining property (DLMF §30.8(ii)).
 
 ## Implementation notes
 
@@ -747,23 +749,15 @@ theorem spheroidal_cf_of_eigenvalue_power {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0
 for nonzero coupling `γ²`, the eigenvalue `λ = λ^m_n(γ²)` at `n = m + p mod 2 + 2j` satisfies
 `β_p - λ - α_{p-2}γ_p/(β_{p-2} - λ - ⋯) = α_pγ_{p+2}/(β_{p+2} - λ - α_{p+2}γ_{p+4}/(⋯))`, the
 right side converging. The left side is a finite continued fraction with last denominator
-`β_0 - λ` or `β_1 - λ` (it is `0` for `p = 0, 1`). Nondegeneracy hypotheses (added; implicit in
-DLMF): the finite continuant on the left is nonzero, and the coefficient of the expansion with
-index `p` is nonzero (for 30.3.6 the Taylor coefficient `g_p` of the entire factor, 30.4.4; for
-30.3.7 the Ferrers coefficient `a^m_{n,k}` with `n + 2k = m + p`, 30.8.1). -/
+`β_0 - λ` or `β_1 - λ` (it is `0` for `p = 0, 1`). Nondegeneracy hypothesis (added; implicit in
+DLMF): the coefficient of the expansion with index `p` is nonzero (for 30.3.6 the Taylor
+coefficient `g_p` of the entire factor, 30.4.4; for 30.3.7 the Ferrers coefficient `a^m_{n,k}`
+with `n + 2k = m + p`, 30.8.1). -/
 @[dlmf 30.3.E5, dlmf 30.3.E6, dlmf 30.3.E7]
 theorem spheroidal_cf_of_eigenvalue {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0)
     (alt : Bool) (p j : ℕ) (hcoef : if alt then
         spheroidalCoeff (m + p % 2 + 2 * j) m γ2 (((p : ℤ) + m - (m + p % 2 + 2 * j)) / 2) ≠ 0
-      else iteratedDeriv p (spheroidalPsFactor (m + p % 2 + 2 * j) m γ2) 0 ≠ 0)
-    (hden :
-      let α : ℕ → ℝ := if alt then spheroidalLegendreAlpha m γ2 else spheroidalPowerAlpha m γ2
-      let β : ℕ → ℝ := if alt then spheroidalLegendreBeta m γ2 else spheroidalPowerBeta m γ2
-      let γ : ℕ → ℝ := if alt then spheroidalLegendreGamma m γ2 else spheroidalPowerGamma m γ2
-      let lam : ℝ := spheroidalEigenvalue (m + p % 2 + 2 * j) m γ2
-      (DLMF.Core.continuedFractionContinuants
-        (fun i => ((if i = 0 then 1 else -1) * (α (p - 2 - 2 * i) * γ (p - 2 * i)) : ℂ))
-        (fun i => ((β (p - 2 - 2 * i) - lam : ℝ) : ℂ)) 0 (p / 2)).2.1 ≠ 0) :
+      else iteratedDeriv p (spheroidalPsFactor (m + p % 2 + 2 * j) m γ2) 0 ≠ 0) :
     let α : ℕ → ℝ := if alt then spheroidalLegendreAlpha m γ2 else spheroidalPowerAlpha m γ2
     let β : ℕ → ℝ := if alt then spheroidalLegendreBeta m γ2 else spheroidalPowerBeta m γ2
     let γ : ℕ → ℝ := if alt then spheroidalLegendreGamma m γ2 else spheroidalPowerGamma m γ2
@@ -1420,10 +1414,10 @@ theorem spheroidal_edge_eq_zero {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ} (hγ : �
   · exact (spheroidalEigenvalue_lt (by omega) hgt γ2).ne' hj
 
 /-- **Existence of the recessive coefficients** `a'^m_{n,k}(γ²)` (DLMF §30.8(ii)), for
-`m ≤ n`: the statement of `exists_isSpheroidalCoeffPrime`, proved from
-`exists_isSpheroidalCoeffPrime_of_edge`, `spheroidalRecessive_ratio` and
-`spheroidal_edge_eq_zero`. -/
-theorem exists_isSpheroidalCoeffPrime_of_cf {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
+`m ≤ n`: the recurrence 30.8.4 has, as `k → -∞`, a recessive solution, unique up to a
+factor fixed by 30.8.10. -/
+@[dlmf 30.8.ii]
+theorem exists_isSpheroidalCoeffPrime {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     ∃ f, IsSpheroidalCoeffPrime n m γ2 f := by
   refine exists_isSpheroidalCoeffPrime_of_edge n m γ2 fun g hrec hedge hres => ?_
   set N : ℕ := (n + m) / 2
@@ -1468,5 +1462,13 @@ theorem exists_isSpheroidalCoeffPrime_of_cf {n m : ℕ} (hmn : m ≤ n) (γ2 : �
       div_ne_zero (mul_ne_zero hγ (by positivity)) (by positivity)
     rw [h1, mul_zero, add_zero, hA0] at hedge
     exact hne ⟨h1, (mul_eq_zero.1 hedge).resolve_left (neg_ne_zero.2 hα)⟩
+
+/-- The defining property of `a'^m_{n,k}` (DLMF §30.8(ii)), from
+`exists_isSpheroidalCoeffPrime`. -/
+theorem spheroidalCoeffPrime_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
+    IsSpheroidalCoeffPrime n m γ2 (spheroidalCoeffPrime n m γ2) := by
+  have h := exists_isSpheroidalCoeffPrime hmn γ2
+  simp only [spheroidalCoeffPrime, dite_eq_left h]
+  exact h.choose_spec
 
 end DLMF.Spheroidal

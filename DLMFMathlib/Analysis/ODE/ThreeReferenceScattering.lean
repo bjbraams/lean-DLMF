@@ -431,20 +431,13 @@ theorem left_connection_algebra {p scale e lam u : ℝ} (hp : 0 < p) (hscale : 0
   linear_combination (e : ℂ) * (e₁ * (1 + δ₃) * iph * X * (1 + E₁) +
     e₂ * (1 + δ₂) * rph * Y * (1 + E₂)) * h4
 
-/-- The source amplitude of a branch is nonzero on its branch domain. -/
-theorem sourceAmplitude_ne_zero {v : ℂ} (D : ThreeReferenceLiouvilleGreen.Data v) {j : Fin 3}
-    {z : ℂ} (hz : z ∈ D.branchDomain j) : D.sourceAmplitude j z ≠ 0 := by
-  refine mul_ne_zero (D.multiplier_ne_zero j) fun h => ?_
-  have := (D.branchData j).amplitude_fourth_mul z hz
-  simp [h] at this
-
 /-- A solution equals its source form times one plus its relative error on its branch. -/
 theorem eq_mul_one_add_relativeError (D : ThreeReferenceLiouvilleGreen.Data 1)
     (W : Fin 3 → ℂ → ℂ) {j : Fin 3} {z : ℂ} (hz : z ∈ D.branchDomain j) :
     W j z = D.sourceAmplitude j z * exp (-D.phase j z) * (1 + D.relativeError W j z) := by
   rw [ThreeReferenceLiouvilleGreen.Data.relativeError_def, add_sub_cancel, neg_one_mul,
     mul_div_cancel₀]
-  exact mul_ne_zero (sourceAmplitude_ne_zero D hz) (exp_ne_zero _)
+  exact mul_ne_zero (D.sourceAmplitude_ne_zero_of_mem hz) (exp_ne_zero _)
 
 /-- On the real axis inside a branch domain, the relative error of a solution analytic on
 the domain is real-differentiable, with its complex derivative. -/
@@ -458,7 +451,7 @@ theorem hasDerivAt_relativeError_ofReal (D : ThreeReferenceLiouvilleGreen.Data 1
     (DifferentiableAt.const_mul ((D.branchData j).analytic_phase _ hx).differentiableAt _).cexp
   have hd : DifferentiableAt ℂ (D.relativeError W j) x :=
     ((hW _ (D.branchDomain_subset j hx).1).differentiableAt.div (hsA.mul hph)
-      (mul_ne_zero (sourceAmplitude_ne_zero D hx) (exp_ne_zero _))).sub_const 1
+      (mul_ne_zero (D.sourceAmplitude_ne_zero_of_mem hx) (exp_ne_zero _))).sub_const 1
   exact hd.hasDerivAt.comp_ofReal
 
 /-- On the left of the turning points, the normalized derivative of a relative error is
@@ -556,7 +549,7 @@ the common positive amplitude scale cancels.
 Olver, Chapter 13, (15.02)–(15.10). -/
 theorem scattering_probabilities_of_canonical_family
     {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) (hFpos : ∀ x, 0 < F x)
-    {g : ℝ → ℂ} (hg : Continuous g) (hgreal : ∀ x, (g x).im = 0)
+    {g : ℝ → ℂ} (hgreal : ∀ x, (g x).im = 0)
     {a b u scale : ℝ} (hab : a < b) (hu : 0 < u) (hscale : 0 < scale)
     {D : ThreeReferenceLiouvilleGreen.Data 1} {W : Fin 3 → ℂ → ℂ}
     (hW : D.IsCanonicalFamily W)

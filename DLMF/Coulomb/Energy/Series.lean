@@ -12,6 +12,8 @@ import DLMF.Coulomb.RhoEtaAsymptotics
 import DLMF.Hypergeometric.Basic.Pochhammer
 import DLMF.Coulomb.Basic.Properties
 import DLMF.Bessel.Basic.RegularizedSeries
+import DLMF.Confluent.Basic.KummerContiguous
+import DLMF.Confluent.Basic.KummerProperties
 
 /-!
 # Coulomb functions `f`, `h`: power series in `r` and expansions in `ε`
@@ -618,11 +620,222 @@ private theorem tendsto_coulombEnergyHKappa_pos_M (ℓ : ℕ) {q : ℝ} (hq : 0 
 
 end EnergyZeroLimit
 
+/-! ### The limit `ε → 0⁺` of `h` for `r > 0`
+
+For `r = q > 0` and `ε > 0`, `κ = iK` with `K = ε^{-1/2}`. The `M` term of 33.14.7 is purely
+imaginary (Kummer's transformation makes `e^{-z/2} M(ℓ+1-iK, 2ℓ+2, z)` real), and the `W` term
+converges by the confluent limit `tendsto_Gamma_mul_kummerU_nat` at `w = -2q`, where the
+logarithm is approached from the lower half-plane. -/
+
+section EnergyZeroLimitPos
+
+open DLMF.Confluent DLMF.Hypergeometric
+open scoped ComplexConjugate
+
+/-- `log(ℓ+1-iK) + log(2pi/K) = log((ℓ+1-iK) 2pi/K)` for `p < 0 < K`. -/
+private theorem log_add_log_neg_eq (ℓ : ℕ) {p K : ℝ} (hp : p < 0) (hK : 0 < K) :
+    log ((ℓ : ℂ) + 1 - I * K) + log (2 * p * I * ((K : ℂ))⁻¹) =
+      log (((ℓ : ℂ) + 1 - I * K) * (2 * p * I * ((K : ℂ))⁻¹)) := by
+  have ha : (ℓ : ℂ) + 1 - I * K ≠ 0 := fun h => by
+    have := congrArg re h; simp at this; linarith [(ℓ.cast_nonneg : (0 : ℝ) ≤ ℓ)]
+  have hz : 2 * p * I * ((K : ℂ))⁻¹ ≠ 0 := by simp [hp.ne, hK.ne']
+  have harg : arg (2 * p * I * ((K : ℂ))⁻¹) = -(π / 2) := by
+    rw [arg_eq_neg_pi_div_two_iff]; constructor
+    · simp
+    · simp only [mul_im, mul_re, ofReal_re, ofReal_im, I_re, I_im, inv_re, inv_im, re_ofNat,
+        im_ofNat, normSq_ofReal]
+      have : 0 < K * K := by positivity
+      field_simp
+      nlinarith
+  have hre : 0 < ((ℓ : ℂ) + 1 - I * K).re := by simp; positivity
+  have hlt := abs_arg_lt_pi_div_two_iff.2 (Or.inl hre)
+  have harg' : arg ((ℓ : ℂ) + 1 - I * K) ≤ 0 := (arg_neg_iff.2 (by simp [hK])).le
+  rw [log_mul ha hz]
+  rw [harg]
+  constructor <;> linarith [abs_lt.1 hlt, Real.pi_pos]
+
+/-- `(ℓ+1-iK) · 2pi/K → 2p` as `K → ∞`. -/
+private theorem tendsto_mul_two_mul_I_inv (ℓ : ℕ) (p : ℝ) :
+    Tendsto (fun K : ℝ => ((ℓ : ℂ) + 1 - I * K) * (2 * p * I * ((K : ℂ))⁻¹)) atTop
+      (𝓝 (2 * p)) := by
+  have hinv : Tendsto (fun K : ℝ => ((K : ℂ))⁻¹) atTop (𝓝 0) := by
+    have := (continuous_ofReal.tendsto 0).comp (tendsto_inv_atTop_zero (𝕜 := ℝ))
+    simpa [Function.comp_def] using this
+  have := (hinv.const_mul (2 * p * I * (ℓ + 1) : ℂ)).const_add (2 * p : ℂ)
+  rw [mul_zero, add_zero] at this
+  refine this.congr' ((eventually_gt_atTop 0).mono fun K hK => ?_)
+  have : (K : ℂ) ≠ 0 := ofReal_ne_zero.2 hK.ne'
+  field_simp
+  linear_combination (p : ℂ) * K * I_sq
+
+/-- For `p < 0`, `log(ℓ+1-iK) + log(2pi/K) → ln(-2p) - πi` as `K → ∞` (the product tends to
+`2p < 0` from the lower half-plane), written in the form of `tricomi_limit_eq_besselY`. -/
+private theorem tendsto_log_add_log_neg (ℓ : ℕ) {p : ℝ} (hp : p < 0) :
+    Tendsto (fun K : ℝ => log ((ℓ : ℂ) + 1 - I * K) + log (2 * p * I * ((K : ℂ))⁻¹)) atTop
+      (𝓝 ((Real.log (2 * p / -1) : ℂ) + (Real.arcsin (-1) - π / 2) * I)) := by
+  have hpos : ∀ᶠ K : ℝ in atTop, 0 < K := eventually_gt_atTop 0
+  have hw' : Tendsto (fun K : ℝ => ((ℓ : ℂ) + 1 - I * K) * (2 * p * I * ((K : ℂ))⁻¹)) atTop
+      (𝓝[{w : ℂ | w.im < 0}] (2 * p)) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨tendsto_mul_two_mul_I_inv ℓ p, hpos.mono fun K hK => ?_⟩
+    have : (((ℓ : ℂ) + 1 - I * K) * (2 * p * I * ((K : ℂ))⁻¹)).im = 2 * p * (ℓ + 1) / K := by
+      simp only [mul_im, mul_re, sub_re, sub_im, add_re, add_im, natCast_re, natCast_im, one_re,
+        one_im, I_re, I_im, ofReal_re, ofReal_im, inv_re, inv_im, re_ofNat, im_ofNat,
+        normSq_ofReal]
+      field_simp
+      ring
+    simp only [Set.mem_ofPred_eq, this]
+    exact div_neg_of_neg_of_pos (by nlinarith [(ℓ.cast_nonneg : (0 : ℝ) ≤ ℓ)]) hK
+  have h2p : ((2 * p : ℝ) : ℂ).re < 0 := by simp; linarith
+  have hl := (tendsto_log_nhdsWithin_im_neg_of_re_neg_of_im_zero h2p (by simp)).comp
+    (by push_cast; exact hw')
+  rw [norm_real, Real.norm_of_nonpos (by linarith)] at hl
+  rw [Real.arcsin_neg_one, show 2 * p / -1 = -(2 * p) by ring]
+  convert hl.congr' (hpos.mono fun K hK => (log_add_log_neg_eq ℓ hp hK).symm) using 2
+  push_cast; ring
+
+/-- The `W` part of DLMF 33.14.7 at `κ = iK`, `r = q > 0`, as `K → ∞`. -/
+private theorem tendsto_coulombEnergyHKappa_posr_W (ℓ : ℕ) {q : ℝ} (hq : 0 < q) :
+    Tendsto (fun K : ℝ => Gamma ((ℓ : ℂ) + 1 - I * K) / (π * (I * K) ^ ℓ) *
+        (exp (-(2 * (q : ℂ) / (I * K)) / 2) * (2 * (q : ℂ) / (I * K)) ^ (ℓ + 1) *
+          kummerU ((ℓ : ℂ) + 1 - I * K) (2 * ℓ + 2) (2 * (q : ℂ) / (I * K)))) atTop
+      (𝓝 (-(Real.sqrt (2 * q) * (besselY (2 * ℓ + 1) (Real.sqrt (8 * q)) -
+        I * besselJ (2 * ℓ + 1) (Real.sqrt (8 * q)))))) := by
+  set p : ℝ := -q with hpdef
+  have hp : p < 0 := by linarith
+  have hpos : ∀ᶠ K : ℝ in atTop, 0 < K := eventually_gt_atTop 0
+  have hinv : Tendsto (fun K : ℝ => ((K : ℂ))⁻¹) atTop (𝓝 0) := by
+    have := (continuous_ofReal.tendsto 0).comp (tendsto_inv_atTop_zero (𝕜 := ℝ))
+    simpa [Function.comp_def] using this
+  have hU := tendsto_Gamma_mul_kummerU_nat (l := atTop) (a := fun K : ℝ => (ℓ : ℂ) + 1 - I * K)
+    (z := fun K : ℝ => 2 * p * I * ((K : ℂ))⁻¹) (w := 2 * p)
+    (lam := (Real.log (2 * p / -1) : ℂ) + (Real.arcsin (-1) - π / 2) * I)
+    (2 * ℓ + 1) (Eventually.of_forall fun K => by simp)
+    (tendsto_atTop_mono (fun K => by simpa using abs_im_le_norm ((ℓ : ℂ) + 1 - I * K))
+      tendsto_abs_atTop_atTop)
+    (hpos.mono fun K hK => by
+      rw [mem_slitPlane_iff]; right; simp [hp.ne, hK.ne'])
+    (by exact_mod_cast mul_ne_zero two_ne_zero hp.ne)
+    (tendsto_mul_two_mul_I_inv ℓ p) (tendsto_log_add_log_neg ℓ hp)
+  have hL := tricomi_limit_eq_besselY ℓ hp
+  have hP := tendsto_pochhammer_div_pow (-(ℓ : ℂ)) (-I) (2 * ℓ + 1)
+  have hE : Tendsto (fun K : ℝ => exp (-(2 * p * I * ((K : ℂ))⁻¹) / 2)) atTop (𝓝 1) := by
+    have h0 : Tendsto (fun K : ℝ => -(2 * p * I * ((K : ℂ))⁻¹) / 2) atTop (𝓝 0) := by
+      simpa using ((hinv.const_mul (2 * p * I : ℂ)).neg.div_const 2)
+    simpa [Function.comp_def] using (continuous_exp.tendsto 0).comp h0
+  have hT1 := hP.const_mul ((2 * p : ℂ) ^ (ℓ + 1) * I / π)
+  rw [show (2 * p : ℂ) ^ (ℓ + 1) * I / π * (-I) ^ (2 * ℓ + 1) =
+      (-1) ^ ℓ * (2 * p : ℂ) ^ (ℓ + 1) / π by
+    rw [pow_succ (-I), pow_mul, neg_sq, I_sq]
+    linear_combination (-(2 * p : ℂ) ^ (ℓ + 1) * (-1) ^ ℓ / π) * I_sq] at hT1
+  have hT2 := hT1.mul hE
+  rw [mul_one] at hT2
+  have hT := hT2.mul hU
+  rw [hL] at hT
+  convert hT.congr' ?_ using 2
+  · set u : ℝ := Real.sqrt (-2 * p) with hudef
+    have hu0 : 0 < u := Real.sqrt_pos.2 (by linarith)
+    have huu : u ^ 2 = -2 * p := Real.sq_sqrt (by linarith)
+    have h2q : Real.sqrt (2 * q) = u := by rw [hudef, hpdef]; ring_nf
+    have h8 : Real.sqrt (8 * q) = 2 * u := by
+      rw [hudef, hpdef, show 8 * q = 2 ^ 2 * (-2 * -q) by ring, Real.sqrt_mul (by norm_num),
+        Real.sqrt_sq (by norm_num)]
+    have hun : (u : ℂ) ^ (2 * ℓ + 1) ≠ 0 := pow_ne_zero _ (ofReal_ne_zero.2 hu0.ne')
+    have hpu : (2 * p : ℂ) = -(u : ℂ) ^ 2 := by
+      rw [← ofReal_pow, huu]; push_cast; ring
+    rw [h2q, h8, hpu]
+    push_cast
+    field_simp
+    rw [neg_pow ((u : ℂ) ^ 2), pow_succ (-1 : ℂ) ℓ]
+    have hm1 : ((-1 : ℂ) ^ ℓ) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
+    linear_combination ((u : ℂ) ^ (2 * ℓ + 2) * (besselY (2 * ℓ + 1) (u * 2) -
+      I * besselJ (2 * ℓ + 1) (u * 2)) * (((-1 : ℂ) ^ ℓ) ^ 2 + 1)) * hm1
+  filter_upwards [eventually_gt_atTop 0] with K hK
+  have h := coulombEnergyHKappa_W_pos_eq ℓ p hK
+  rw [hpdef, neg_neg] at h
+  rw [h, hpdef]
+
+/-- For `K > 0` the `M` term of DLMF 33.14.7 at `κ = iK` and real `r`, `S` is purely imaginary:
+`Γ(ℓ+1-iK) Γ(ℓ+1+iK)` and `e^{-z/2} M(ℓ+1-iK, 2ℓ+2, z)` (`z = 2r/(iK)`, Kummer's
+transformation 13.2.39) are real, and `z^{ℓ+1}/(iK)^ℓ` is imaginary. -/
+private theorem re_coulombEnergyHKappa_imag_M (ℓ : ℕ) (q S : ℝ) {K : ℝ} (hK : 0 < K) :
+    (Gamma ((ℓ : ℂ) + 1 - I * K) / (π * (I * K) ^ ℓ) *
+      ((-1) ^ ℓ * (S : ℂ) * Gamma ((ℓ : ℂ) + 1 + I * K) / (2 * ((2 * ℓ + 1)! : ℂ)) *
+        (exp (-(2 * (q : ℂ) / (I * K)) / 2) * (2 * (q : ℂ) / (I * K)) ^ (ℓ + 1) *
+          kummerM ((ℓ : ℂ) + 1 - I * K) (2 * ℓ + 2) (2 * (q : ℂ) / (I * K))))).re = 0 := by
+  have hK0 : (K : ℂ) ≠ 0 := ofReal_ne_zero.2 hK.ne'
+  set z : ℂ := 2 * (q : ℂ) / (I * K) with hzdef
+  set a : ℂ := (ℓ : ℂ) + 1 - I * K with hadef
+  have hz : conj z = -z := by
+    rw [hzdef, map_div₀, map_mul, map_mul, conj_I, conj_ofReal, conj_ofReal, map_ofNat, neg_mul,
+      div_neg]
+  have ha : conj a = (ℓ : ℂ) + 1 + I * K := by simp [hadef, sub_eq_add_neg]
+  have hb : conj (2 * (ℓ : ℂ) + 2) = 2 * ℓ + 2 := by
+    rw [map_add, map_mul, conj_natCast, map_ofNat]
+  have hc : ∀ k : ℕ, (2 * (ℓ : ℂ) + 2) ≠ -k := fun k h => by
+    have := congrArg re h
+    simp at this
+    linarith [(ℓ.cast_nonneg : (0 : ℝ) ≤ ℓ), (k.cast_nonneg : (0 : ℝ) ≤ k)]
+  have hX : conj (exp (-z / 2) * kummerM a (2 * ℓ + 2) z) =
+      exp (-z / 2) * kummerM a (2 * ℓ + 2) z := by
+    rw [map_mul, ← exp_conj, conj_kummerM, ha, hb, map_div₀, map_neg, hz, map_ofNat,
+      kummerM_kummer_transform (a := a) (z := z) hc,
+      show 2 * (ℓ : ℂ) + 2 - a = ℓ + 1 + I * K by rw [hadef]; ring, ← mul_assoc, ← exp_add]
+    congr 2
+    ring
+  have hG : conj (Gamma a) = Gamma ((ℓ : ℂ) + 1 + I * K) := by rw [← Gamma_conj, ha]
+  have hP : conj ((2 * q : ℂ) ^ (ℓ + 1) / (I * K) ^ (2 * ℓ + 1)) =
+      -((2 * q : ℂ) ^ (ℓ + 1) / (I * K) ^ (2 * ℓ + 1)) := by
+    simp only [map_div₀, map_pow, map_mul, conj_I, conj_ofReal, map_ofNat]
+    rw [neg_mul, Odd.neg_pow ⟨ℓ, rfl⟩, div_neg]
+  set X := exp (-z / 2) * kummerM a (2 * ℓ + 2) z with hXdef
+  set w := Gamma a / (π * (I * K) ^ ℓ) *
+      ((-1) ^ ℓ * (S : ℂ) * Gamma ((ℓ : ℂ) + 1 + I * K) / (2 * ((2 * ℓ + 1)! : ℂ)) *
+        (exp (-z / 2) * z ^ (ℓ + 1) * kummerM a (2 * ℓ + 2) z)) with hwdef
+  have hw : w = Gamma a * Gamma ((ℓ : ℂ) + 1 + I * K) *
+      ((2 * q : ℂ) ^ (ℓ + 1) / (I * K) ^ (2 * ℓ + 1)) *
+      (((-1) ^ ℓ * S / (2 * (2 * ℓ + 1)! * π) : ℝ) : ℂ) * X := by
+    have hpow : z ^ (ℓ + 1) / (I * K) ^ ℓ = (2 * q : ℂ) ^ (ℓ + 1) / (I * K) ^ (2 * ℓ + 1) := by
+      rw [hzdef, div_pow]
+      have : (I * K : ℂ) ≠ 0 := mul_ne_zero I_ne_zero hK0
+      field_simp
+      ring
+    rw [hwdef, hXdef, ← hpow]
+    have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
+    have hIK : (I * K : ℂ) ^ ℓ ≠ 0 := pow_ne_zero _ (mul_ne_zero I_ne_zero hK0)
+    push_cast
+    field_simp
+  have hconj : conj w = -w := by
+    rw [hw, map_mul, map_mul, map_mul, map_mul, hG, ← Gamma_conj, ← ha, conj_conj, hP,
+      conj_ofReal, hX]
+    ring
+  have hre := Complex.re_eq_add_conj w
+  rw [hconj, add_neg_cancel, zero_div] at hre
+  exact_mod_cast hre
+
+end EnergyZeroLimitPos
+
 /-- **DLMF 33.20.1 (`h`)**: `h(0,ℓ;r) = -(2r)^{1/2} Y_{2ℓ+1}((8r)^{1/2})` for `r > 0`. -/
 @[dlmf 33.20.E1]
 theorem coulombEnergyH_zero_eq_besselY (ℓ : ℕ) {r : ℝ} (hr : 0 < r) :
     coulombEnergyH 0 ℓ r = -(Real.sqrt (2 * r) * (besselY (2 * ℓ + 1) (Real.sqrt (8 * r))).re) := by
-  sorry
+  have hJ := besselJ_ofReal_eq_re (2 * ℓ + 1) (Real.sqrt (8 * r)) (Real.sqrt_pos.2 (by positivity))
+  push_cast at hJ
+  have hV : -(Real.sqrt (2 * r) * (besselY (2 * ℓ + 1) (Real.sqrt (8 * r))).re) =
+      (-(Real.sqrt (2 * r) * (besselY (2 * ℓ + 1) (Real.sqrt (8 * r)) -
+        I * besselJ (2 * ℓ + 1) (Real.sqrt (8 * r)))) : ℂ).re := by
+    rw [hJ]
+    simp
+  unfold coulombEnergyH
+  rw [ite_eq_left (Or.inl rfl), hV]
+  refine Tendsto.limUnder_eq ?_
+  have hK : Tendsto (fun e : ℝ => e ^ (-(1 / 2 : ℝ))) (𝓝[>] 0) atTop :=
+    tendsto_rpow_neg_nhdsGT_zero (by norm_num)
+  refine ((continuous_re.tendsto _).comp
+    ((tendsto_coulombEnergyHKappa_posr_W ℓ hr).comp hK)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with e (he : 0 < e)
+  simp only [Function.comp_apply, coulombEnergyHFormula_def, coulombKappa_def,
+    coulombSFactor_def, ite_eq_right (not_lt.2 he.le), ite_eq_left hr, coulombEnergyHKappa_def]
+  rw [mul_add, add_re, re_coulombEnergyHKappa_imag_M ℓ r _ (Real.rpow_pos_of_pos he _), add_zero]
 
 /-- **DLMF 33.20.2 (`h`)**: `h(0,ℓ;r) = (-1)^ℓ (2/π) (2|r|)^{1/2} K_{2ℓ+1}((8|r|)^{1/2})` for
 `r < 0`. -/
@@ -644,7 +857,7 @@ theorem coulombEnergyH_zero_eq_besselK (ℓ : ℕ) {r : ℝ} (hr : r < 0) :
   have hnq : ¬ (0 < -q) := by linarith
   unfold coulombEnergyH
   rw [ite_eq_left (Or.inl rfl), hV]
-  refine Tendsto.limUnder_eq ?_
+  refine Tendsto.limUnder_eq (Tendsto.mono_left ?_ (nhdsGT_le_nhdsNE 0))
   rw [← nhdsLT_sup_nhdsGT]
   refine Tendsto.sup ?_ ?_
   · have hK : Tendsto (fun e : ℝ => (-e) ^ (-(1 / 2 : ℝ))) (𝓝[<] 0) atTop := by

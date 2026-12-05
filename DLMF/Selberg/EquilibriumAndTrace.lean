@@ -37,7 +37,8 @@ The trace statements retain squarefreeness or irreducibility explicitly.
   Theorems 8.5.1–8.5.2).
 * `laguerreElectrostaticProduct_maximizes_iff`, `hermiteElectrostaticProduct_maximizes_iff`:
   the Laguerre and Hermite equilibria (AAR Theorems 8.5.4–8.5.5).
-* `existsUnique_siegelParameter`, `discriminant_le_mean_pow`: Siegel's parameter and Schur's
+* `existsUnique_siegelParameter`, `siegel_inequality`, `discriminant_le_mean_pow`: Siegel's
+  parameter, Siegel's refinement of the arithmetic–geometric mean inequality and Schur's
   trace–discriminant inequality (AAR Theorem 8.6.2, Corollary 8.6.4).
 * `eventually_trace_gt_siegelConstant`, `trace_gt_three_halves`: Siegel's lower bounds for traces
   of totally positive algebraic integers (AAR Theorems 8.6.5 and 8.6.7).
@@ -52,8 +53,11 @@ maximum there, and the chambers are permuted into each other. The value of the J
 follows from the discriminant of the Jacobi polynomial (AAR Theorem 8.5.3) and its values at
 `±1`.
 `existsUnique_siegelParameter` and the unit-circle results are proved (the latter by Hadamard's
-inequality for the Vandermonde matrix, from TauCeti). `discriminant_le_mean_pow` is proved from
-Lemma 8.6.3 (`siegelDiscriminant_le_laguerre_maximum`). For Theorem 8.6.5
+inequality for the Vandermonde matrix, from TauCeti). `siegel_inequality` and
+`discriminant_le_mean_pow` are proved from Lemma 8.6.3
+(`siegelDiscriminant_le_laguerre_maximum`): for Siegel's inequality, the Laguerre parameter `t`
+of the configuration satisfies `P_n(t) ≤ P_n(μ)`, so `t ≤ μ` and `Q_n(μ) ≤ Q_n(t)`, with
+equality `(∏ xᵢ) Q_n(t) = ((∑ xᵢ)/n)ⁿ`. For Theorem 8.6.5
 (`eventually_trace_gt_siegelConstant`) the discriminant of the roots is at least `1` (it is, up
 to sign, the resultant of the polynomial and its derivative, a nonzero integer) and so is their
 product; the Laguerre electrostatic maximum then gives, for every `t > 0`,
@@ -86,7 +90,7 @@ theorem jacobiElectrostaticProduct_def {n : ℕ} (p q : ℝ) (x : Fin n → ℝ)
 
 /-- The maximizing configurations are exactly the Jacobi zero sets, including permutations.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.1, p. 415. -/
-theorem jacobiElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
+theorem jacobiElectrostaticProduct_maximizes_iff {n : ℕ}
     {p q : ℝ} (hp : 0 < p) (hq : 0 < q) {x : Fin n → ℝ}
     (hx : ∀ i, x i ∈ Set.Icc (0 : ℝ) 1) :
     (∀ y : Fin n → ℝ, (∀ i, y i ∈ Set.Icc (0 : ℝ) 1) →
@@ -94,8 +98,6 @@ theorem jacobiElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
       Function.Injective x ∧ ∀ i,
         DLMF.OrthogonalPolynomials.jacobiPolynomialP (2 * p - 1 : ℂ) (2 * q - 1 : ℂ)
           n (1 - 2 * (x i : ℂ)) = 0 := by
-  -- `0 < n` is not needed: for `n = 0` both sides hold trivially.
-  have _ := hn
   obtain ⟨ξ, hξ, hξI, hroots, heq⟩ := Electrostatic.jacobi_zeros_equilibrium hp hq n
   have h := Electrostatic.energy_maximizes_iff (D := Set.Icc 0 1) (I := Set.Ioo 0 1)
     (w := fun t => t ^ p * (1 - t) ^ q) (L := fun t => p / t + q / (t - 1)) Set.Ioo_subset_Icc_self
@@ -125,7 +127,7 @@ theorem jacobiElectrostaticProduct_sq_maximum {n : ℕ} (hn : 0 < n)
   have hroot : ∀ i, DLMF.OrthogonalPolynomials.jacobiPolynomialP (2 * p - 1 : ℂ)
       (2 * q - 1 : ℂ) n (1 - 2 * (ξ i : ℂ)) = 0 := fun i => (hroots _).2 ⟨i, rfl⟩
   refine ⟨ξ, fun i => Set.Ioo_subset_Icc_self (hξI i),
-    (jacobiElectrostaticProduct_maximizes_iff hn hp hq
+    (jacobiElectrostaticProduct_maximizes_iff hp hq
       fun i => Set.Ioo_subset_Icc_self (hξI i)).2 ⟨hξ.injective, hroot⟩, ?_⟩
   obtain ⟨hP1, hP2⟩ := Electrostatic.jacobi_prod_zeros hp hq hξ.injective hroot
   have hD := Electrostatic.jacobi_disc_zeros hp hq hξ.injective hroot
@@ -171,7 +173,7 @@ theorem jacobiElectrostaticProduct_sq_maximum {n : ℕ} (hn : 0 < n)
 
 /-- Laguerre electrostatic equilibrium on the positive half-line.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.4, p. 418. -/
-theorem laguerreElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
+theorem laguerreElectrostaticProduct_maximizes_iff {n : ℕ}
     {p : ℝ} (hp : 0 < p) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i) :
     (∀ y : Fin n → ℝ, (∀ i, 0 ≤ y i) →
       (∏ i, y i ^ p * Real.exp (-y i)) *
@@ -181,8 +183,6 @@ theorem laguerreElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
       Function.Injective x ∧ ∀ i,
         DLMF.OrthogonalPolynomials.laguerrePolynomialL (2 * p - 1 : ℂ) n
           (2 * (x i : ℂ)) = 0 := by
-  -- `0 < n` is not needed: for `n = 0` both sides hold trivially.
-  have _ := hn
   obtain ⟨ξ, hξ, hξpos, hroots, heq⟩ := Electrostatic.laguerre_zeros_equilibrium hp n
   have h := Electrostatic.energy_maximizes_iff (D := Set.Ici 0) (I := Set.Ioi 0)
     (w := fun t => t ^ p * Real.exp (-t)) (L := fun t => p / t - 1) Set.Ioi_subset_Ici_self
@@ -196,7 +196,7 @@ theorem laguerreElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
 
 /-- Hermite electrostatic equilibrium on the real line.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.5, p. 419. -/
-theorem hermiteElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
+theorem hermiteElectrostaticProduct_maximizes_iff {n : ℕ}
     (x : Fin n → ℝ) :
     (∀ y : Fin n → ℝ,
       Real.exp (-(∑ i, y i ^ 2) / 2) *
@@ -206,8 +206,6 @@ theorem hermiteElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
       Function.Injective x ∧ ∀ i,
         (DLMF.OrthogonalPolynomials.hermitePolynomialH n).eval₂ (Int.castRingHom ℝ)
           (x i) = 0 := by
-  -- `0 < n` is not needed: for `n = 0` both sides hold trivially.
-  have _ := hn
   have hexp : ∀ y : Fin n → ℝ, Real.exp (-(∑ i, y i ^ 2) / 2) =
       ∏ i, Real.exp (-y i ^ 2 / 2) := fun y => by
     rw [← Real.exp_sum, neg_div, sum_div, ← sum_neg_distrib]
@@ -413,8 +411,157 @@ theorem schur_factor_le {n : ℕ} (hn : 2 ≤ n) {t : ℝ} (ht : 0 ≤ t) :
           (mul_nonneg (pow_nonneg (ha0.le.trans hab) _) (prod_nonneg fun _ _ => by positivity))
     _ = _ := by ring
 
+/-- `(t)ₙ Q_n(t) = (t + n - 1)ⁿ` for `t > 0` and `n ≥ 1`. -/
+theorem eval_ascPochhammer_mul_siegelQ {n : ℕ} (hn : 1 ≤ n) {t : ℝ} (ht : 0 < t) :
+    (ascPochhammer ℝ n).eval t * siegelQ n t = (t + n - 1) ^ n := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [siegelQ_def, eval_ascPochhammer_eq_prod, prod_range_succ, Nat.add_sub_cancel,
+    Electrostatic.prod_Icc_one_eq_prod_range_succ, mul_right_comm, ← prod_mul_distrib,
+    prod_congr rfl fun k _ => show (t + k) * (1 + (((m + 1 : ℕ) : ℝ) - ((k + 1 : ℕ) : ℝ)) /
+      (t + ((k + 1 : ℕ) : ℝ) - 1)) = t + m by
+        have : 0 < t + k := by positivity
+        push_cast
+        rw [show t + ((k : ℝ) + 1) - 1 = t + k by ring, mul_add, mul_one,
+          mul_div_cancel₀ _ this.ne']
+        ring,
+    prod_const, card_range]
+  push_cast
+  ring
+
+/-- `P_n(t) ∏_{j=1}^n j^j (t + j - 1)^{j-1} = ((t)ₙ)^{n-1}`. -/
+theorem siegelP_mul_prod_eq (n : ℕ) (t : ℝ) :
+    siegelP n t * ∏ j ∈ Icc 1 n, (j : ℝ) ^ j * (t + j - 1) ^ (j - 1) =
+      ((ascPochhammer ℝ n).eval t) ^ (n - 1) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [siegelP_def]
+  have hP : siegelP n t = 1 / (n.factorial : ℝ) *
+      ((∏ k ∈ range n, (t + k) ^ (n - k - 1)) /
+        ∏ k ∈ range n, ((n : ℝ) - k) ^ (n - k - 1)) := by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    rw [siegelP_def, ← prod_div_distrib, prod_range_succ _ m, Nat.add_sub_cancel,
+      show m + 1 - m - 1 = 0 by omega, pow_zero, pow_zero, div_one, mul_one]
+    exact congrArg _ (prod_congr rfl fun k _ => _root_.div_pow _ _ _)
+  have hB : (n.factorial : ℝ) * ∏ k ∈ range n, ((n : ℝ) - k) ^ (n - k - 1) =
+      ∏ k ∈ range n, ((k + 1 : ℕ) : ℝ) ^ (k + 1) := by
+    rw [← prod_range_add_one_eq_factorial, Nat.cast_prod,
+      ← prod_range_reflect (fun k => ((n : ℝ) - k) ^ (n - k - 1)), ← prod_mul_distrib]
+    refine prod_congr rfl fun k hk => ?_
+    have hk := mem_range.1 hk
+    have e : (n : ℝ) - ((n - 1 - k : ℕ) : ℝ) = ((k + 1 : ℕ) : ℝ) := by
+      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+      push_cast
+      ring
+    rw [e, show n - (n - 1 - k) - 1 = k by omega, pow_succ, mul_comm]
+  have hBpos : 0 < ∏ k ∈ range n, ((n : ℝ) - k) ^ (n - k - 1) :=
+    prod_pos fun k hk => by
+      have : (k : ℝ) < n := by exact_mod_cast mem_range.1 hk
+      exact pow_pos (by linarith) _
+  have : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  rw [hP, Electrostatic.prod_Icc_one_eq_prod_range_succ, prod_mul_distrib, ← hB,
+    eval_ascPochhammer_eq_prod, ← prod_pow]
+  have hD : (∏ k ∈ range n, (t + k) ^ (n - k - 1)) *
+      ∏ k ∈ range n, (t + ((k + 1 : ℕ) : ℝ) - 1) ^ (k + 1 - 1) =
+        ∏ k ∈ range n, (t + k) ^ (n - 1) := by
+    rw [← prod_mul_distrib]
+    refine prod_congr rfl fun k hk => ?_
+    have hk := mem_range.1 hk
+    push_cast
+    rw [show t + ((k : ℝ) + 1) - 1 = t + k by ring, ← pow_add,
+      show n - k - 1 + k = n - 1 by omega]
+  rw [← hD]
+  field_simp
+
+/-- `P_n` is strictly increasing on `(0, ∞)` for `n ≥ 2`. -/
+theorem siegelP_lt_siegelP {n : ℕ} (hn : 2 ≤ n) {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    siegelP n a < siegelP n b := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  rw [siegelP_def, siegelP_def]
+  refine mul_lt_mul_of_pos_left (prod_lt_prod₀ (fun k hk => ?_) (fun k hk => ?_)
+    ⟨0, by simp; omega, ?_⟩) (by positivity)
+  · have : (k : ℝ) < n := by exact_mod_cast (by have := mem_range.1 hk; omega : k < n)
+    have : (0 : ℝ) < n - k := by linarith
+    positivity
+  · have : (k : ℝ) < n := by exact_mod_cast (by have := mem_range.1 hk; omega : k < n)
+    have : (0 : ℝ) < n - k := by linarith
+    gcongr
+  · simp only [Nat.cast_zero, add_zero, sub_zero, Nat.sub_zero]
+    exact pow_lt_pow_left₀ (div_lt_div_of_pos_right hab hn0) (by positivity) (by omega)
+
+/-- `Q_n` is antitone on `(0, ∞)`. -/
+theorem siegelQ_le_siegelQ {n : ℕ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    siegelQ n b ≤ siegelQ n a := by
+  rw [siegelQ_def, siegelQ_def]
+  refine prod_le_prod₀ (fun k hk => ?_) fun k hk => ?_
+  · obtain ⟨h1, h2⟩ := mem_Icc.1 hk
+    have : (1 : ℝ) ≤ k := by exact_mod_cast h1
+    have : (k : ℝ) + 1 ≤ n := by exact_mod_cast (by omega : k + 1 ≤ n)
+    exact add_nonneg zero_le_one (div_nonneg (by linarith) (by linarith))
+  · obtain ⟨h1, h2⟩ := mem_Icc.1 hk
+    have : (1 : ℝ) ≤ k := by exact_mod_cast h1
+    have : (k : ℝ) + 1 ≤ n := by exact_mod_cast (by omega : k + 1 ≤ n)
+    gcongr
+    · linarith
+    · linarith
+
+/-- Siegel's refinement of the arithmetic–geometric mean inequality, AAR Theorem 8.6.2,
+p. 420. The positive parameter `μ` satisfies (8.6.4). -/
+theorem siegel_inequality {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
+    (hx : ∀ i, 0 < x i) (hΔ : siegelDiscriminant x ≠ 0)
+    {μ : ℝ} (hμ : 0 < μ)
+    (hroot : siegelP n μ = (∏ i, x i) ^ (n - 1) / siegelDiscriminant x) :
+    (∏ i, x i) * siegelQ n μ ≤ ((∑ i, x i) / (n : ℝ)) ^ n := by
+  set s := (∑ i, x i) / n with hsdef
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have hs : 0 < s := div_pos (sum_pos (fun i _ => hx i) ⟨⟨0, by omega⟩, mem_univ _⟩) hn0
+  have hne : x ⟨0, by omega⟩ ≠ x ⟨1, by omega⟩ := fun h => hΔ <|
+    prod_eq_zero (mem_univ ⟨0, by omega⟩) (prod_eq_zero (mem_univ ⟨1, by omega⟩) (by simp [h]))
+  have hP : 0 < ∏ i, x i := prod_pos fun i _ => hx i
+  have hPs := prod_lt_mean_pow hx hne
+  obtain ⟨t, ⟨ht, htP⟩, -⟩ := existsUnique_laguerre_discriminant_parameter hn hs hP hPs
+  have hM := (siegelDiscriminant_le_laguerre_maximum hn hs hP ht htP x hx
+    (by rw [hsdef]; field_simp) rfl).1
+  set c : ℝ := ((n : ℝ) + t - 1) / s with hc
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hc0 : 0 < c := div_pos (by linarith) hs
+  set R := ∏ j ∈ Icc 1 n, (j : ℝ) ^ j * (t + j - 1) ^ (j - 1)
+  have hR : 0 < R := prod_pos fun j hj => by
+    have : (1 : ℝ) ≤ j := by exact_mod_cast (mem_Icc.1 hj).1
+    exact mul_pos (by positivity) (pow_pos (by linarith) _)
+  have hz : c ^ (-(n * (n - 1) : ℤ)) = ((c ^ n) ^ (n - 1))⁻¹ := by
+    have hcast : ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by omega
+    rw [show (-(n * (n - 1) : ℤ)) = -((n * (n - 1) : ℕ) : ℤ) by rw [Nat.cast_mul, hcast],
+      zpow_neg, zpow_natCast, pow_mul]
+  rw [hz] at hM
+  have hΔpos : 0 < siegelDiscriminant x := by
+    refine lt_of_le_of_ne ?_ (Ne.symm hΔ)
+    rw [siegelDiscriminant_def]
+    exact prod_nonneg fun i _ => prod_nonneg fun j _ => by split_ifs <;> positivity
+  have htn : (ascPochhammer ℝ n).eval t = (∏ i, x i) * c ^ n := by
+    rw [← htP]; field_simp
+  -- `P_n(t) ≤ P_n(μ)`, hence `t ≤ μ`.
+  have hPt : siegelP n t ≤ siegelP n μ := by
+    have h1 := siegelP_mul_prod_eq n t
+    rw [htn, mul_pow] at h1
+    have h2 : siegelP n t = (∏ i, x i) ^ (n - 1) / (((c ^ n) ^ (n - 1))⁻¹ * R) := by
+      rw [eq_div_iff (by positivity)]
+      field_simp
+      linarith [h1]
+    rw [h2, hroot]
+    exact div_le_div_of_nonneg_left (by positivity) hΔpos hM
+  have htμ : t ≤ μ := not_lt.1 fun h => (siegelP_lt_siegelP hn hμ h).not_ge hPt
+  have hQ := eval_ascPochhammer_mul_siegelQ (by omega : 1 ≤ n) ht
+  rw [htn] at hQ
+  calc (∏ i, x i) * siegelQ n μ ≤ (∏ i, x i) * siegelQ n t :=
+        mul_le_mul_of_nonneg_left (siegelQ_le_siegelQ ht htμ) hP.le
+    _ = s ^ n := by
+        have hb : 0 < ((n : ℝ) + t - 1) ^ n := pow_pos (by linarith) n
+        rw [hc, div_pow] at hQ
+        field_simp at hQ
+        apply mul_right_cancel₀ hb.ne'
+        linear_combination hQ
+
 /-- Schur's trace–discriminant inequality.
-Andrews–Askey–Roy, *Special Functions*, Corollary 8.6.4, p. 422. -/
+Andrews–Askey–Roy, *Special Functions*, Corollary 8.6.4, p. 423. -/
 theorem discriminant_le_mean_pow {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) :
     ((n - 1 : ℕ) : ℝ) ^ (n * (n - 1)) * siegelDiscriminant x /
@@ -435,7 +582,7 @@ theorem discriminant_le_mean_pow {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
   have hP : 0 < ∏ i, x i := prod_pos fun i _ => hx i
   have hPs := prod_lt_mean_pow hx hne
   obtain ⟨t, ⟨ht, htP⟩, -⟩ := existsUnique_laguerre_discriminant_parameter hn hs hP hPs
-  have hM := (siegelDiscriminant_le_laguerre_maximum hn hs hP hPs ht htP x hx
+  have hM := (siegelDiscriminant_le_laguerre_maximum hn hs hP ht htP x hx
     (by rw [hsdef]; field_simp) rfl).1
   set b : ℝ := (n : ℝ) + t - 1
   have hb0 : 0 < b := by
@@ -920,11 +1067,9 @@ theorem orthogonal_rows_iff {n : ℕ} (hn : 0 < n) {z : Fin n → ℂ} (hz : ∀
 /-- Equally spaced unit-circle points maximize the product of pairwise distances.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.7.1, p. 425. The product formulation also covers
 collisions. -/
-theorem prod_unitCircle_dist_le {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ)
+theorem prod_unitCircle_dist_le {n : ℕ} (z : Fin n → ℂ)
     (hz : ∀ i, ‖z i‖ = 1) :
     (∏ i, ∏ j, if i < j then ‖z i - z j‖ ^ 2 else 1) ≤ (n : ℝ) ^ n := by
-  -- `hn` is not needed: for `n = 0` both sides are `1`.
-  have _ := hn
   have h := Matrix.norm_det_le_prod_norm_toLp (Matrix.vandermonde z)
   simp_rw [norm_toLp_vandermonde_row hz, prod_const, card_univ, Fintype.card_fin] at h
   rw [prod_dist_sq_eq_norm_det_vandermonde_sq]

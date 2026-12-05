@@ -48,18 +48,14 @@ theorem sum_mul_eval_pderiv_of_isHomogeneous {n k : ℕ} {P : MvPolynomial (Fin 
   simpa [map_sum, nsmul_eq_mul] using h
 
 /-- The polynomial-coordinate spherical Laplacian eigenvalue identity for a homogeneous
-harmonic polynomial. Andrews–Askey–Roy, *Special Functions*, §9.5.
-The expression is the tangential Laplacian on the unit sphere. -/
-theorem spherical_laplacian_eigenvalue {n k : ℕ} (hn : 2 ≤ n)
-    {P : MvPolynomial (Fin n) ℝ} (hP : IsHarmonicHomogeneous k P)
-    (x : Fin n → ℝ) (hx : ∑ i, x i ^ 2 = 1) :
+harmonic polynomial, at every point and in every dimension. Stronger than Andrews–Askey–Roy,
+*Special Functions*, §9.5, which assumes `n ≥ 2` and `x` on the unit sphere. -/
+theorem spherical_laplacian_eigenvalue' {n k : ℕ} {P : MvPolynomial (Fin n) ℝ}
+    (hP : IsHarmonicHomogeneous k P) (x : Fin n → ℝ) :
     (∑ i, eval x (pderiv i (pderiv i P))) -
         (∑ i, ∑ j, x i * x j * eval x (pderiv i (pderiv j P))) -
         (n - 1 : ℝ) * (∑ i, x i * eval x (pderiv i P)) =
       -(k : ℝ) * (k + n - 2) * eval x P := by
-  -- The identity holds at every point and in every dimension (AAR §9.5 states it on the
-  -- sphere); `hn` and `hx` are kept for the source statement.
-  clear hn hx
   obtain ⟨hhom, hlap⟩ := hP
   have hL : ∑ i, eval x (pderiv i (pderiv i P)) = 0 := by
     simpa [laplacianEuclidean, map_sum] using congrArg (eval x) hlap
@@ -78,6 +74,17 @@ theorem spherical_laplacian_eigenvalue {n k : ℕ} (hn : 2 ≤ n)
   · rw [Nat.cast_sub hk]
     push_cast
     ring
+
+/-- The polynomial-coordinate spherical Laplacian eigenvalue identity for a homogeneous
+harmonic polynomial. Andrews–Askey–Roy, *Special Functions*, §9.5.
+The expression is the tangential Laplacian on the unit sphere. -/
+theorem spherical_laplacian_eigenvalue {n k : ℕ} (_hn : 2 ≤ n) {P : MvPolynomial (Fin n) ℝ}
+    (hP : IsHarmonicHomogeneous k P) (x : Fin n → ℝ) (_hx : ∑ i, x i ^ 2 = 1) :
+    (∑ i, eval x (pderiv i (pderiv i P))) -
+        (∑ i, ∑ j, x i * x j * eval x (pderiv i (pderiv j P))) -
+        (n - 1 : ℝ) * (∑ i, x i * eval x (pderiv i P)) =
+      -(k : ℝ) * (k + n - 2) * eval x P :=
+  spherical_laplacian_eigenvalue' hP x
 
 /-- A homogeneous polynomial that vanishes on the unit sphere is zero. -/
 theorem eq_zero_of_eval_sphere_eq_zero {n k : ℕ} (hn : 1 ≤ n) {P : MvPolynomial (Fin n) ℝ}
@@ -1167,7 +1174,6 @@ theorem addition_sphere {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   exact this
 
 end ZonalDimension
-
 end ZonalDimension
 
 /-- The addition formula for an orthonormal real harmonic basis in any dimension at least
@@ -1491,5 +1497,4 @@ theorem exists_zonal_generator {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     simp only [hinner, hZ, Finset.smul_sum, smul_smul]
 
 end ZonalGenerator
-
 end DLMF.SphericalHarmonics

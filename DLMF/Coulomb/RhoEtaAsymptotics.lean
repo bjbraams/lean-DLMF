@@ -1354,7 +1354,7 @@ theorem coulombG_zero_deriv_isEquivalent_eta_atTop {c : ℝ} (hc : 0 < c)
 /-- The limit of `Γ(a-n) U(a, n+1, z)` at `w = 2c < 0` (`n = 2ℓ+1`, `u = (-2c)^{1/2}`, `λ` as in
 `tendsto_Gamma_mul_kummerU_coulomb` with `s = -1`) in terms of `J_n(2u)` and `Y_n(2u)`
 (DLMF 10.8.1). -/
-private theorem tricomi_limit_eq_besselY (ℓ : ℕ) {c : ℝ} (hc : c < 0) :
+theorem tricomi_limit_eq_besselY (ℓ : ℕ) {c : ℝ} (hc : c < 0) :
     (-1 : ℂ) ^ (2 * ℓ + 1 + 1) / ((2 * ℓ + 1)! : ℂ) *
         ∑' k : ℕ, (2 * c : ℂ) ^ k / (pochhammer (((2 * ℓ + 1 : ℕ) : ℂ) + 1) k * k !) *
           (((Real.log (2 * c / -1) : ℂ) + (Real.arcsin (-1) - π / 2) * I) -

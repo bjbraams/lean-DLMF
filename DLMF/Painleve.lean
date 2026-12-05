@@ -18,6 +18,7 @@ public import DLMF.Painleve.BacklundDLMF
 public import DLMF.Painleve.Hamiltonian
 public import DLMF.Painleve.Isomonodromy
 public import DLMF.Painleve.Basic.Solutions
+public import DLMF.Painleve.DeterminantIdentities
 public import DLMF.Painleve.RationalDLMF
 public import DLMF.Painleve.RationalForms
 public import DLMF.Painleve.RationalPII

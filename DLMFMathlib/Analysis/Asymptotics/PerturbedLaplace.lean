@@ -872,13 +872,11 @@ theorem isBigO_perturbed_laplace_endpoint
     {p p' : ℝ → ℝ} {q r : ℝ → ℝ → ℂ}
     (hk : 0 < k) (hX : 0 < X) (hP : 0 < P) (hμ : 0 < μ) (hμ₁ : μ < μ₁)
     (hlam : 0 < lam) (hlam₁ : 0 < lam₁) (hν : 0 ≤ ν) (hQ : Q ≠ 0)
-    (hα : α < min 1 (ν / μ)) (hβ : β < (lam₁ - lam) / μ)
+    (hα : α < min 1 (ν / μ))
     (hR : 0 ≤ R) (hQ₁ : 0 ≤ Q₁) (hp : ContinuousOn p (Icc 0 k))
     (hd : ∀ t ∈ Ioc 0 k, HasDerivAt p (p' t) t)
     (hpos : ∀ t ∈ Ioc 0 k, 0 < p' t)
     (hphase : (fun t => p t - p 0 - P * t ^ μ) =O[𝓝[>] 0] (fun t => t ^ μ₁))
-    (hphase' : (fun t => p' t - μ * P * t ^ (μ - 1))
-      =O[𝓝[>] 0] (fun t => t ^ (μ₁ - 1)))
     (hq : ∀ x, X ≤ x → ContinuousOn (q x) (Ioc 0 k))
     (hr : ∀ x, X ≤ x → ContinuousOn (r x) (Ioc 0 k))
     (hrbound : ∀ x, X ≤ x → ∀ t ∈ Ioc 0 k, ‖r x t‖ ≤ R * x ^ α * t ^ ν)
@@ -890,7 +888,6 @@ theorem isBigO_perturbed_laplace_endpoint
           (μ * (P * x) ^ (lam / μ)) : ℝ)) - 1)
       =O[atTop] (fun x => x ^ (-min (μ₁ - μ) (min (ν - μ * α)
         (lam₁ - lam - μ * β)) / μ)) := by
-  clear hphase' hβ
   obtain ⟨c₀, hc₀, C, hC, hph⟩ := exists_phase_bounds hk hP hμ hμ₁ hp hd hpos hphase
   set c := min c₀ P
   have hc : 0 < c := lt_min hc₀ hP
@@ -1017,13 +1014,11 @@ theorem isBigO_perturbed_laplace_endpoint_of_nonpos
     {p p' : ℝ → ℝ} {q : ℝ → ℝ → ℂ} {r : ℝ → ℝ → ℝ}
     (hk : 0 < k) (hX : 0 < X) (hP : 0 < P) (hμ : 0 < μ) (hμ₁ : μ < μ₁)
     (hlam : 0 < lam) (hlam₁ : 0 < lam₁) (hν : 0 ≤ ν) (hQ : Q ≠ 0)
-    (hα : α < ν / μ) (hβ : β < (lam₁ - lam) / μ)
+    (hα : α < ν / μ)
     (hR : 0 ≤ R) (hQ₁ : 0 ≤ Q₁) (hp : ContinuousOn p (Icc 0 k))
     (hd : ∀ t ∈ Ioc 0 k, HasDerivAt p (p' t) t)
     (hpos : ∀ t ∈ Ioc 0 k, 0 < p' t)
     (hphase : (fun t => p t - p 0 - P * t ^ μ) =O[𝓝[>] 0] (fun t => t ^ μ₁))
-    (hphase' : (fun t => p' t - μ * P * t ^ (μ - 1))
-      =O[𝓝[>] 0] (fun t => t ^ (μ₁ - 1)))
     (hq : ∀ x, X ≤ x → ContinuousOn (q x) (Ioc 0 k))
     (hr : ∀ x, X ≤ x → ContinuousOn (r x) (Ioc 0 k))
     (hrnonpos : ∀ x, X ≤ x → ∀ t ∈ Ioc 0 k, r x t ≤ 0)
@@ -1036,7 +1031,6 @@ theorem isBigO_perturbed_laplace_endpoint_of_nonpos
           (μ * (P * x) ^ (lam / μ)) : ℝ)) - 1)
       =O[atTop] (fun x => x ^ (-min (μ₁ - μ) (min (ν - μ * α)
         (lam₁ - lam - μ * β)) / μ)) := by
-  clear hphase' hβ
   obtain ⟨c₀, hc₀, C, hC, hph⟩ := exists_phase_bounds hk hP hμ hμ₁ hp hd hpos hphase
   set c := min c₀ P
   have hc : 0 < c := lt_min hc₀ hP
@@ -1144,8 +1138,6 @@ theorem isBigO_critical_perturbed_laplace_endpoint
     (hd : ∀ t ∈ Ioc 0 k, HasDerivAt p (p' t) t)
     (hpos : ∀ t ∈ Ioc 0 k, 0 < p' t)
     (hphase : (fun t => p t - p 0 - P * t ^ μ) =O[𝓝[>] 0] (fun t => t ^ μ₁))
-    (hphase' : (fun t => p' t - μ * P * t ^ (μ - 1))
-      =O[𝓝[>] 0] (fun t => t ^ (μ₁ - 1)))
     (hq : ContinuousOn q (Ioc 0 k)) (hr : ContinuousOn r (Ioc 0 k))
     (hqexp : (fun t => q t - Q * (t ^ (lam - 1) : ℝ))
       =O[𝓝[>] 0] (fun t => (t ^ (lam₁ - 1) : ℝ)))
@@ -1159,7 +1151,6 @@ theorem isBigO_critical_perturbed_laplace_endpoint
         Complex.exp (-(t : ℂ) + R / (P ^ (ν / μ) : ℝ) * (t ^ (ν / μ) : ℝ)) *
           (t ^ (lam / μ - 1) : ℝ))
       =O[atTop] (fun x => x ^ (-min (lam₁ - lam) (min (μ₁ - μ) (ν₁ - ν)) / μ)) := by
-  clear hphase'
   obtain ⟨c₀, hc₀, C, hC, hph⟩ := exists_phase_bounds hk hP hμ hμ₁ hp hd hpos hphase
   set c := min c₀ P
   have hc : 0 < c := lt_min hc₀ hP

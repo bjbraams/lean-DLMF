@@ -977,7 +977,7 @@ discriminant is attained exactly at the scaled Laguerre zero configurations.
 Andrews–Askey–Roy, *Special Functions*, Lemma 8.6.3, pp. 420–422. The exact maximum is retained, as
 are all permutations. -/
 theorem siegelDiscriminant_le_laguerre_maximum {n : ℕ} (hn : 2 ≤ n)
-    {s P t : ℝ} (hs : 0 < s) (hP : 0 < P) (hPs : P < s ^ n)
+    {s P t : ℝ} (hs : 0 < s) (hP : 0 < P)
     (ht : 0 < t)
     (htP : (ascPochhammer ℝ n).eval t / (((n : ℝ) + t - 1) / s) ^ n = P)
     (x : Fin n → ℝ) (hx : ∀ i, 0 < x i)
@@ -990,8 +990,6 @@ theorem siegelDiscriminant_le_laguerre_maximum {n : ℕ} (hn : 2 ≤ n)
         ∀ i, DLMF.OrthogonalPolynomials.laguerrePolynomialL (t - 1 : ℂ) n
           (c * x i) = 0) := by
   intro c M
-  -- `hPs` is not used by the proof.
-  have _ := hPs
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hc : 0 < c := div_pos (by linarith) hs
   have ht2 : 0 < t / 2 := half_pos ht

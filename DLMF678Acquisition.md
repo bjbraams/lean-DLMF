@@ -204,20 +204,20 @@ Additional explicit qualifications are:
 - [Continuation](DLMF/ExpIntegrals/Continuation.lean): 0 admissions.
 - [Expansions](DLMF/ExpIntegrals/Expansions.lean): 0 admissions.
 - [Representations](DLMF/ExpIntegrals/Representations.lean): 0 admissions.
-- [ZerosIntegrals](DLMF/ExpIntegrals/ZerosIntegrals.lean): 1 admissions.
+- [ZerosIntegrals](DLMF/ExpIntegrals/ZerosIntegrals.lean): 0 admissions.
 - [Asymptotics](DLMF/IncompleteGamma/Asymptotics.lean): 0 admissions.
 - [Basic](DLMF/IncompleteGamma/Basic.lean): 0 admissions.
-- [Beta](DLMF/IncompleteGamma/Beta.lean): 1 admissions.
-- [BetaAsymptotics](DLMF/IncompleteGamma/BetaAsymptotics.lean): 9 admissions.
-- [BoundsFractions](DLMF/IncompleteGamma/BoundsFractions.lean): 1 admissions.
+- [Beta](DLMF/IncompleteGamma/Beta.lean): 0 admissions.
+- [BetaAsymptotics](DLMF/IncompleteGamma/BetaAsymptotics.lean): 1 admissions.
+- [BoundsFractions](DLMF/IncompleteGamma/BoundsFractions.lean): 0 admissions.
 - [ExpIntegralAsymptotics](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean): 0 admissions.
-- [ExponentialIntegral](DLMF/IncompleteGamma/ExponentialIntegral.lean): 1 admissions.
+- [ExponentialIntegral](DLMF/IncompleteGamma/ExponentialIntegral.lean): 0 admissions.
 - [Representations](DLMF/IncompleteGamma/Representations.lean): 0 admissions.
-- [SeriesRecurrences](DLMF/IncompleteGamma/SeriesRecurrences.lean): 1 admissions.
+- [SeriesRecurrences](DLMF/IncompleteGamma/SeriesRecurrences.lean): 0 admissions.
 - [SineCosine](DLMF/IncompleteGamma/SineCosine.lean): 0 admissions.
 - [SpecialValues](DLMF/IncompleteGamma/SpecialValues.lean): 0 admissions.
-- [UniformAsymptotics](DLMF/IncompleteGamma/UniformAsymptotics.lean): 10 admissions.
-- [ZerosIntegrals](DLMF/IncompleteGamma/ZerosIntegrals.lean): 5 admissions.
+- [UniformAsymptotics](DLMF/IncompleteGamma/UniformAsymptotics.lean): 2 admissions.
+- [ZerosIntegrals](DLMF/IncompleteGamma/ZerosIntegrals.lean): 0 admissions.
 
 ## Completed first proof batch
 
@@ -254,617 +254,617 @@ is not counted as a proved version of the incorrect universal claim.
 
 #### §6.2
 
-- [6.2.E1](https://dlmf.nist.gov/6.2.E1): [expIntE1_horizontal_integral](DLMF/ExpIntegrals/AnalyticProperties.lean#L792) (proved); [expIntegralE_one_eq_integral](DLMF/Confluent/ExpIntegral.lean#L127) (proved).
-- [6.2.E2](https://dlmf.nist.gov/6.2.E2): [expIntE1_stieltjes](DLMF/ExpIntegrals/AnalyticProperties.lean#L45) (proved).
-- [6.2.E3](https://dlmf.nist.gov/6.2.E3): [expIntegralEin](DLMF/ExpIntegrals/Basic/Functions.lean#L41) (definition); [expIntegralEin_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L223) (proved); [Real.expIntegralEin](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L45) (definition); [`DLMF.Confluent.expIntegralEin`](DLMF/ExpIntegrals/Basic/Functions.lean#L41) (definition).
-- [6.2.E4](https://dlmf.nist.gov/6.2.E4): [expIntE1_eq_Ein_complex](DLMF/ExpIntegrals/AnalyticProperties.lean#L131) (proved); [expIntegralE_one_eq_Ein](DLMF/Confluent/ExpIntegral.lean#L209) (proved).
-- [6.2.E5](https://dlmf.nist.gov/6.2.E5): [Real.expIntegralEi](DLMF/ExpIntegrals/Basic/Functions.lean#L76) (definition); [Real.expIntegralEi_principalValue](DLMF/ExpIntegrals/AnalyticProperties.lean#L188) (proved).
-- [6.2.E6](https://dlmf.nist.gov/6.2.E6): [Real.expIntegralEi_negative](DLMF/ExpIntegrals/AnalyticProperties.lean#L249) (proved).
-- [6.2.E7](https://dlmf.nist.gov/6.2.E7): [Real.expIntegralEi_Ein](DLMF/ExpIntegrals/AnalyticProperties.lean#L261) (proved).
-- [6.2.E8](https://dlmf.nist.gov/6.2.E8): [Real.logIntegralLi](DLMF/ExpIntegrals/Basic/Functions.lean#L81) (definition); [Real.logIntegralLi_principalValue](DLMF/ExpIntegrals/AnalyticProperties.lean#L430) (proved).
-- [6.2.E9](https://dlmf.nist.gov/6.2.E9): [sinIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L46) (definition); [sinIntegral_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L243) (proved); [Real.sinIntegral](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L50) (definition); [`DLMF.Confluent.sinIntegral`](DLMF/ExpIntegrals/Basic/Functions.lean#L46) (definition).
-- [6.2.E10](https://dlmf.nist.gov/6.2.E10): [sinIntegralTail](DLMF/ExpIntegrals/Basic/Functions.lean#L61) (definition); [sinIntegralTail_horizontal_integral](DLMF/ExpIntegrals/AnalyticProperties.lean#L809) (proved).
-- [6.2.E11](https://dlmf.nist.gov/6.2.E11): [cosIntegral_horizontal_integral](DLMF/ExpIntegrals/AnalyticProperties.lean#L825) (proved).
-- [6.2.E12](https://dlmf.nist.gov/6.2.E12): [cosIntegralCin](DLMF/ExpIntegrals/Basic/Functions.lean#L51) (definition); [cosIntegralCin_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L263) (proved); [Real.cosIntegralCin](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L55) (definition); [`DLMF.Confluent.cosIntegralCin`](DLMF/ExpIntegrals/Basic/Functions.lean#L51) (definition).
-- [6.2.E13](https://dlmf.nist.gov/6.2.E13): [cosIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L56) (definition); [Real.cosIntegral](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L60) (definition); [`DLMF.Confluent.cosIntegral`](DLMF/ExpIntegrals/Basic/Functions.lean#L56) (definition).
-- [6.2.E14](https://dlmf.nist.gov/6.2.E14): [cosIntegral_tendsto_atTop](DLMF/ExpIntegrals/AnalyticProperties.lean#L840) (proved); [Real.tendsto_sinIntegral_atTop](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L107) (proved).
-- [6.2.E15](https://dlmf.nist.gov/6.2.E15): [sinhIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L66) (definition); [sinhIntegral_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L283) (proved).
-- [6.2.E16](https://dlmf.nist.gov/6.2.E16): [coshIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L71) (definition); [coshIntegral_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L302) (proved).
-- [6.2.E17](https://dlmf.nist.gov/6.2.E17): [sinIntegralAuxiliaryF](DLMF/ExpIntegrals/Basic/Functions.lean#L86) (definition).
-- [6.2.E18](https://dlmf.nist.gov/6.2.E18): [sinIntegralAuxiliaryG](DLMF/ExpIntegrals/Basic/Functions.lean#L91) (definition).
-- [6.2.E19](https://dlmf.nist.gov/6.2.E19): [sinIntegral_eq_aux](DLMF/ExpIntegrals/Basic/Properties.lean#L367) (proved).
-- [6.2.E20](https://dlmf.nist.gov/6.2.E20): [cosIntegral_eq_aux](DLMF/ExpIntegrals/Basic/Properties.lean#L376) (proved).
-- [6.2.E21](https://dlmf.nist.gov/6.2.E21): [hasDerivAt_sinIntegralAuxiliaryF](DLMF/ExpIntegrals/Basic/Properties.lean#L385) (proved); [hasDerivAt_sinIntegralAuxiliaryG](DLMF/ExpIntegrals/Basic/Properties.lean#L402) (proved).
+- [6.2.E1](https://dlmf.nist.gov/6.2.E1): [expIntE1_horizontal_integral](DLMF/ExpIntegrals/AnalyticProperties.lean#L771) (proved); [expIntegralE_one_eq_integral](DLMF/Confluent/ExpIntegral.lean#L134) (proved).
+- [6.2.E2](https://dlmf.nist.gov/6.2.E2): [expIntE1_stieltjes](DLMF/ExpIntegrals/AnalyticProperties.lean#L54) (proved).
+- [6.2.E3](https://dlmf.nist.gov/6.2.E3): [expIntegralEin](DLMF/ExpIntegrals/Basic/Functions.lean#L39) (definition); [expIntegralEin_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L223) (proved); [Real.expIntegralEin](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L50) (definition); [`DLMF.Confluent.expIntegralEin`](DLMF/ExpIntegrals/Basic/Functions.lean#L39) (definition).
+- [6.2.E4](https://dlmf.nist.gov/6.2.E4): [expIntE1_eq_Ein_complex](DLMF/ExpIntegrals/AnalyticProperties.lean#L139) (proved); [expIntegralE_one_eq_Ein](DLMF/Confluent/ExpIntegral.lean#L216) (proved).
+- [6.2.E5](https://dlmf.nist.gov/6.2.E5): [Real.expIntegralEi](DLMF/ExpIntegrals/Basic/Functions.lean#L117) (definition); [Real.expIntegralEi_principalValue](DLMF/ExpIntegrals/AnalyticProperties.lean#L195) (proved).
+- [6.2.E6](https://dlmf.nist.gov/6.2.E6): [Real.expIntegralEi_negative](DLMF/ExpIntegrals/AnalyticProperties.lean#L262) (proved).
+- [6.2.E7](https://dlmf.nist.gov/6.2.E7): [Real.expIntegralEi_Ein](DLMF/ExpIntegrals/AnalyticProperties.lean#L273) (proved).
+- [6.2.E8](https://dlmf.nist.gov/6.2.E8): [Real.logIntegralLi](DLMF/ExpIntegrals/Basic/Functions.lean#L128) (definition); [Real.logIntegralLi_principalValue](DLMF/ExpIntegrals/AnalyticProperties.lean#L441) (proved).
+- [6.2.E9](https://dlmf.nist.gov/6.2.E9): [sinIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L50) (definition); [sinIntegral_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L244) (proved); [Real.sinIntegral](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L61) (definition); [`DLMF.Confluent.sinIntegral`](DLMF/ExpIntegrals/Basic/Functions.lean#L50) (definition).
+- [6.2.E10](https://dlmf.nist.gov/6.2.E10): [sinIntegralTail](DLMF/ExpIntegrals/Basic/Functions.lean#L83) (definition); [sinIntegralTail_horizontal_integral](DLMF/ExpIntegrals/AnalyticProperties.lean#L788) (proved).
+- [6.2.E11](https://dlmf.nist.gov/6.2.E11): [cosIntegral_horizontal_integral](DLMF/ExpIntegrals/AnalyticProperties.lean#L804) (proved).
+- [6.2.E12](https://dlmf.nist.gov/6.2.E12): [cosIntegralCin](DLMF/ExpIntegrals/Basic/Functions.lean#L61) (definition); [cosIntegralCin_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L265) (proved); [Real.cosIntegralCin](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L70) (definition); [`DLMF.Confluent.cosIntegralCin`](DLMF/ExpIntegrals/Basic/Functions.lean#L61) (definition).
+- [6.2.E13](https://dlmf.nist.gov/6.2.E13): [cosIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L72) (definition); [Real.cosIntegral](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L81) (definition); [`DLMF.Confluent.cosIntegral`](DLMF/ExpIntegrals/Basic/Functions.lean#L72) (definition).
+- [6.2.E14](https://dlmf.nist.gov/6.2.E14): [cosIntegral_tendsto_atTop](DLMF/ExpIntegrals/AnalyticProperties.lean#L819) (proved); [Real.tendsto_sinIntegral_atTop](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L107) (proved).
+- [6.2.E15](https://dlmf.nist.gov/6.2.E15): [sinhIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L94) (definition); [sinhIntegral_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L286) (proved).
+- [6.2.E16](https://dlmf.nist.gov/6.2.E16): [coshIntegral](DLMF/ExpIntegrals/Basic/Functions.lean#L105) (definition); [coshIntegral_segment_integral](DLMF/ExpIntegrals/Basic/Properties.lean#L305) (proved).
+- [6.2.E17](https://dlmf.nist.gov/6.2.E17): [sinIntegralAuxiliaryF](DLMF/ExpIntegrals/Basic/Functions.lean#L139) (definition).
+- [6.2.E18](https://dlmf.nist.gov/6.2.E18): [sinIntegralAuxiliaryG](DLMF/ExpIntegrals/Basic/Functions.lean#L150) (definition).
+- [6.2.E19](https://dlmf.nist.gov/6.2.E19): [sinIntegral_eq_aux](DLMF/ExpIntegrals/Basic/Properties.lean#L367) (proved); [`DLMF.Confluent.sinIntegral_eq_auxiliary`](DLMF/ExpIntegrals/Basic/Properties.lean#L370) (proved).
+- [6.2.E20](https://dlmf.nist.gov/6.2.E20): [cosIntegral_eq_aux](DLMF/ExpIntegrals/Basic/Properties.lean#L376) (proved); [`DLMF.Confluent.cosIntegral_eq_auxiliary`](DLMF/ExpIntegrals/Basic/Properties.lean#L379) (proved).
+- [6.2.E21](https://dlmf.nist.gov/6.2.E21): [hasDerivAt_sinIntegralAuxiliaryF](DLMF/ExpIntegrals/Basic/Properties.lean#L388) (proved); [hasDerivAt_sinIntegralAuxiliaryG](DLMF/ExpIntegrals/Basic/Properties.lean#L405) (proved).
 
 #### §6.4
 
-- [6.4.E1](https://dlmf.nist.gov/6.4.E1): [expIntE1OnLog](DLMF/ExpIntegrals/Continuation.lean#L44) (definition); [expIntE1OnLog_principal](DLMF/ExpIntegrals/Continuation.lean#L65) (proved).
-- [6.4.E2](https://dlmf.nist.gov/6.4.E2): [expIntE1OnLog_monodromy](DLMF/ExpIntegrals/Continuation.lean#L72) (proved).
-- [6.4.E3](https://dlmf.nist.gov/6.4.E3): [expIntE1OnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L83) (proved).
-- [6.4.E4](https://dlmf.nist.gov/6.4.E4): [cosIntOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L94) (proved).
-- [6.4.E5](https://dlmf.nist.gov/6.4.E5): [coshIntOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L105) (proved).
-- [6.4.E6](https://dlmf.nist.gov/6.4.E6): [expIntAuxFOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L122) (proved).
-- [6.4.E7](https://dlmf.nist.gov/6.4.E7): [expIntAuxGOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L139) (proved).
+- [6.4.E1](https://dlmf.nist.gov/6.4.E1): [expIntE1OnLog](DLMF/ExpIntegrals/Continuation.lean#L51) (definition); [expIntE1OnLog_principal](DLMF/ExpIntegrals/Continuation.lean#L77) (proved).
+- [6.4.E2](https://dlmf.nist.gov/6.4.E2): [expIntE1OnLog_monodromy](DLMF/ExpIntegrals/Continuation.lean#L84) (proved).
+- [6.4.E3](https://dlmf.nist.gov/6.4.E3): [expIntE1OnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L95) (proved).
+- [6.4.E4](https://dlmf.nist.gov/6.4.E4): [cosIntOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L106) (proved).
+- [6.4.E5](https://dlmf.nist.gov/6.4.E5): [coshIntOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L116) (proved).
+- [6.4.E6](https://dlmf.nist.gov/6.4.E6): [expIntAuxFOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L133) (proved).
+- [6.4.E7](https://dlmf.nist.gov/6.4.E7): [expIntAuxGOnLog_halfTurn](DLMF/ExpIntegrals/Continuation.lean#L150) (proved).
 
 #### §6.5
 
-- [6.5.E1](https://dlmf.nist.gov/6.5.E1): [expIntE1_negative_boundary](DLMF/ExpIntegrals/Continuation.lean#L156) (proved).
-- [6.5.E2](https://dlmf.nist.gov/6.5.E2): [expIntegralEi_boundary_average](DLMF/ExpIntegrals/Continuation.lean#L209) (proved).
-- [6.5.E3](https://dlmf.nist.gov/6.5.E3): [sinhIntegral_eq_Ei](DLMF/ExpIntegrals/Continuation.lean#L256) (proved).
-- [6.5.E4](https://dlmf.nist.gov/6.5.E4): [coshIntegral_eq_Ei](DLMF/ExpIntegrals/Continuation.lean#L273) (proved).
-- [6.5.E5](https://dlmf.nist.gov/6.5.E5): [sinIntegral_eq_E1](DLMF/ExpIntegrals/AnalyticProperties.lean#L500) (proved).
-- [6.5.E6](https://dlmf.nist.gov/6.5.E6): [cosIntegral_eq_E1](DLMF/ExpIntegrals/AnalyticProperties.lean#L514) (proved).
-- [6.5.E7](https://dlmf.nist.gov/6.5.E7): [ExpIntegralAuxiliary.eq_E1](DLMF/ExpIntegrals/AnalyticProperties.lean#L529) (proved); [`DLMF.Confluent.ExpIntegralAuxiliary.eq_E1`](DLMF/ExpIntegrals/AnalyticProperties.lean#L529) (proved).
+- [6.5.E1](https://dlmf.nist.gov/6.5.E1): [expIntE1_negative_boundary](DLMF/ExpIntegrals/Continuation.lean#L167) (proved).
+- [6.5.E2](https://dlmf.nist.gov/6.5.E2): [expIntegralEi_boundary_average](DLMF/ExpIntegrals/Continuation.lean#L219) (proved).
+- [6.5.E3](https://dlmf.nist.gov/6.5.E3): [sinhIntegral_eq_Ei](DLMF/ExpIntegrals/Continuation.lean#L266) (proved).
+- [6.5.E4](https://dlmf.nist.gov/6.5.E4): [coshIntegral_eq_Ei](DLMF/ExpIntegrals/Continuation.lean#L281) (proved).
+- [6.5.E5](https://dlmf.nist.gov/6.5.E5): [sinIntegral_eq_E1](DLMF/ExpIntegrals/AnalyticProperties.lean#L511) (proved).
+- [6.5.E6](https://dlmf.nist.gov/6.5.E6): [cosIntegral_eq_E1](DLMF/ExpIntegrals/AnalyticProperties.lean#L524) (proved).
+- [6.5.E7](https://dlmf.nist.gov/6.5.E7): [ExpIntegralAuxiliary.eq_E1](DLMF/ExpIntegrals/AnalyticProperties.lean#L538) (proved); [`DLMF.Confluent.ExpIntegralAuxiliary.eq_E1`](DLMF/ExpIntegrals/AnalyticProperties.lean#L538) (proved).
 
 #### §6.6
 
-- [6.6.E1](https://dlmf.nist.gov/6.6.E1): [Real.hasSum_expIntegralEi](DLMF/ExpIntegrals/Expansions.lean#L44) (proved).
-- [6.6.E2](https://dlmf.nist.gov/6.6.E2): [expIntE1_hasSum](DLMF/ExpIntegrals/Expansions.lean#L64) (proved); [expIntegralE_one_eq_tsum](DLMF/Confluent/ExpIntegral.lean#L277) (proved).
-- [6.6.E3](https://dlmf.nist.gov/6.6.E3): [expIntE1_digamma_series](DLMF/IncompleteGamma/ExponentialIntegral.lean#L322) (proved).
-- [6.6.E4](https://dlmf.nist.gov/6.6.E4): [hasSum_Ein_complex](DLMF/ExpIntegrals/Basic/Properties.lean#L52) (proved); [Real.hasSum_expIntegralEin](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L76) (proved).
-- [6.6.E5](https://dlmf.nist.gov/6.6.E5): [hasSum_Si_complex](DLMF/ExpIntegrals/Basic/Properties.lean#L63) (proved); [Real.hasSum_sinIntegral](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L112) (proved).
-- [6.6.E6](https://dlmf.nist.gov/6.6.E6): [hasSum_Ci_complex](DLMF/ExpIntegrals/Expansions.lean#L78) (proved); [Real.cosIntegral_eq_tsum](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L173) (proved).
+- [6.6.E1](https://dlmf.nist.gov/6.6.E1): [Real.hasSum_expIntegralEi](DLMF/ExpIntegrals/PowerSeries.lean#L48) (proved).
+- [6.6.E2](https://dlmf.nist.gov/6.6.E2): [expIntE1_hasSum](DLMF/ExpIntegrals/PowerSeries.lean#L68) (proved); [expIntegralE_one_eq_tsum](DLMF/Confluent/ExpIntegral.lean#L284) (proved).
+- [6.6.E3](https://dlmf.nist.gov/6.6.E3): [expIntE1_digamma_series](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L317) (proved).
+- [6.6.E4](https://dlmf.nist.gov/6.6.E4): [hasSum_Ein_complex](DLMF/ExpIntegrals/Basic/Properties.lean#L54) (proved); [Real.hasSum_expIntegralEin](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L76) (proved).
+- [6.6.E5](https://dlmf.nist.gov/6.6.E5): [hasSum_Si_complex](DLMF/ExpIntegrals/Basic/Properties.lean#L65) (proved); [Real.hasSum_sinIntegral](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L112) (proved).
+- [6.6.E6](https://dlmf.nist.gov/6.6.E6): [hasSum_Ci_complex](DLMF/ExpIntegrals/PowerSeries.lean#L82) (proved); [Real.cosIntegral_eq_tsum](DLMF/Confluent/Basic/ExponentialIntegralSeries.lean#L173) (proved).
 
 #### §6.7
 
-- [6.7.E1](https://dlmf.nist.gov/6.7.E1): [expIntE1_scaled_integrals](DLMF/ExpIntegrals/Representations.lean#L141) (proved).
-- [6.7.E2](https://dlmf.nist.gov/6.7.E2): [expIntegralEi_finite_integral](DLMF/ExpIntegrals/Representations.lean#L239) (proved).
-- [6.7.E3](https://dlmf.nist.gov/6.7.E3): [expIntE1_rational_fourier_0](DLMF/ExpIntegrals/Representations.lean#L264) (proved).
-- [6.7.E4](https://dlmf.nist.gov/6.7.E4): [expIntE1_rational_fourier_1](DLMF/ExpIntegrals/Representations.lean#L305) (proved).
-- [6.7.E5](https://dlmf.nist.gov/6.7.E5): [expIntE1_rational_laplace_0](DLMF/ExpIntegrals/Representations.lean#L285) (proved).
-- [6.7.E6](https://dlmf.nist.gov/6.7.E6): [expIntE1_rational_laplace_1](DLMF/ExpIntegrals/Representations.lean#L324) (proved).
-- [6.7.E7](https://dlmf.nist.gov/6.7.E7): [expIntegralEin_real_integral_7](DLMF/ExpIntegrals/Representations.lean#L370) (proved).
-- [6.7.E8](https://dlmf.nist.gov/6.7.E8): [expIntegralEin_real_integral_8](DLMF/ExpIntegrals/Representations.lean#L384) (proved).
-- [6.7.E9](https://dlmf.nist.gov/6.7.E9): [sinIntegralTail_angular_integral](DLMF/ExpIntegrals/Representations.lean#L489) (proved).
-- [6.7.E10](https://dlmf.nist.gov/6.7.E10): [Ein_sub_Cin_angular_integral](DLMF/ExpIntegrals/Representations.lean#L511) (proved).
-- [6.7.E11](https://dlmf.nist.gov/6.7.E11): [expIntegralEin_real_integral_11](DLMF/ExpIntegrals/Representations.lean#L404) (proved).
-- [6.7.E12](https://dlmf.nist.gov/6.7.E12): [ExpIntegralAuxiliary.horizontal_integral](DLMF/ExpIntegrals/Representations.lean#L536) (proved); [`DLMF.Confluent.ExpIntegralAuxiliary.horizontal_integral`](DLMF/ExpIntegrals/Representations.lean#L536) (proved).
-- [6.7.E13](https://dlmf.nist.gov/6.7.E13): [sinIntegralAuxiliaryF_oscillatory_integral](DLMF/ExpIntegrals/Representations.lean#L578) (proved); [sinIntegralAuxiliaryF_laplace_integral](DLMF/ExpIntegrals/Representations.lean#L609) (proved).
-- [6.7.E14](https://dlmf.nist.gov/6.7.E14): [sinIntegralAuxiliaryG_oscillatory_integral](DLMF/ExpIntegrals/Representations.lean#L1027) (proved); [sinIntegralAuxiliaryG_laplace_integral](DLMF/ExpIntegrals/Representations.lean#L1058) (proved).
-- [6.7.E15](https://dlmf.nist.gov/6.7.E15): [sinIntegralAuxiliaryF_besselK_integral](DLMF/ExpIntegrals/Representations.lean#L1017) (proved).
-- [6.7.E16](https://dlmf.nist.gov/6.7.E16): [sinIntegralAuxiliaryG_besselK_integral](DLMF/ExpIntegrals/Representations.lean#L1066) (proved).
+- [6.7.E1](https://dlmf.nist.gov/6.7.E1): [expIntE1_scaled_integrals](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L151) (proved).
+- [6.7.E2](https://dlmf.nist.gov/6.7.E2): [expIntegralEi_finite_integral](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L249) (proved).
+- [6.7.E3](https://dlmf.nist.gov/6.7.E3): [expIntE1_rational_fourier_0](DLMF/ExpIntegrals/Representations.lean#L264) (proved); [`DLMF.Confluent.hasIntegralAtTop_exp_I_mul_div_sq_add_sq`](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L274) (proved).
+- [6.7.E4](https://dlmf.nist.gov/6.7.E4): [expIntE1_rational_fourier_1](DLMF/ExpIntegrals/Representations.lean#L305) (proved); [`DLMF.Confluent.hasIntegralAtTop_mul_exp_I_mul_div_sq_add_sq`](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L312) (proved).
+- [6.7.E5](https://dlmf.nist.gov/6.7.E5): [expIntE1_rational_laplace_0](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L294) (proved).
+- [6.7.E6](https://dlmf.nist.gov/6.7.E6): [expIntE1_rational_laplace_1](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L330) (proved).
+- [6.7.E7](https://dlmf.nist.gov/6.7.E7): [expIntegralEin_real_integral_7](DLMF/ExpIntegrals/Representations.lean#L370) (proved); [`DLMF.Confluent.integral_exp_mul_sin_div_eq_im_expIntegralEin`](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L374) (proved).
+- [6.7.E8](https://dlmf.nist.gov/6.7.E8): [expIntegralEin_real_integral_8](DLMF/ExpIntegrals/Representations.lean#L384) (proved); [`DLMF.Confluent.integral_exp_mul_one_sub_cos_div_eq_re_expIntegralEin_sub`](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L387) (proved).
+- [6.7.E9](https://dlmf.nist.gov/6.7.E9): [sinIntegralTail_angular_integral](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L490) (proved).
+- [6.7.E10](https://dlmf.nist.gov/6.7.E10): [Ein_sub_Cin_angular_integral](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L511) (proved).
+- [6.7.E11](https://dlmf.nist.gov/6.7.E11): [expIntegralEin_real_integral_11](DLMF/ExpIntegrals/Representations.lean#L404) (proved); [`DLMF.Confluent.integral_one_sub_exp_mul_cos_div_eq_re_expIntegralEin_sub`](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L406) (proved).
+- [6.7.E12](https://dlmf.nist.gov/6.7.E12): [ExpIntegralAuxiliary.horizontal_integral](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L534) (proved); [`DLMF.Confluent.ExpIntegralAuxiliary.horizontal_integral`](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L534) (proved).
+- [6.7.E13](https://dlmf.nist.gov/6.7.E13): [sinIntegralAuxiliaryF_oscillatory_integral](DLMF/ExpIntegrals/LaplaceAndAngular.lean#L576) (proved); [sinIntegralAuxiliaryF_laplace_integral](DLMF/ExpIntegrals/Representations.lean#L57) (proved).
+- [6.7.E14](https://dlmf.nist.gov/6.7.E14): [sinIntegralAuxiliaryG_oscillatory_integral](DLMF/ExpIntegrals/Representations.lean#L473) (proved); [sinIntegralAuxiliaryG_laplace_integral](DLMF/ExpIntegrals/Representations.lean#L504) (proved).
+- [6.7.E15](https://dlmf.nist.gov/6.7.E15): [sinIntegralAuxiliaryF_besselK_integral](DLMF/ExpIntegrals/Representations.lean#L463) (proved).
+- [6.7.E16](https://dlmf.nist.gov/6.7.E16): [sinIntegralAuxiliaryG_besselK_integral](DLMF/ExpIntegrals/Representations.lean#L512) (proved).
 
 #### §6.8
 
-- [6.8.E1](https://dlmf.nist.gov/6.8.E1): [expIntE1_inequality_1](DLMF/ExpIntegrals/Representations.lean#L1193) (proved).
-- [6.8.E2](https://dlmf.nist.gov/6.8.E2): [expIntE1_inequality_2](DLMF/ExpIntegrals/Representations.lean#L1248) (proved).
-- [6.8.E3](https://dlmf.nist.gov/6.8.E3): [expIntE1_inequality_3](DLMF/ExpIntegrals/Representations.lean#L1292) (proved).
+- [6.8.E1](https://dlmf.nist.gov/6.8.E1): [expIntE1_inequality_1](DLMF/ExpIntegrals/Representations.lean#L1193) (proved); [`DLMF.Confluent.exp_mul_expIntegralE_one_mem_log_bounds`](DLMF/ExpIntegrals/Representations.lean#L639) (proved).
+- [6.8.E2](https://dlmf.nist.gov/6.8.E2): [expIntE1_inequality_2](DLMF/ExpIntegrals/Representations.lean#L1248) (proved); [`DLMF.Confluent.mul_exp_mul_expIntegralE_one_mem_rational_bounds`](DLMF/ExpIntegrals/Representations.lean#L693) (proved).
+- [6.8.E3](https://dlmf.nist.gov/6.8.E3): [expIntE1_inequality_3](DLMF/ExpIntegrals/Representations.lean#L1292) (proved); [`DLMF.Confluent.mul_exp_mul_expIntegralE_one_mem_quadratic_bounds`](DLMF/ExpIntegrals/Representations.lean#L736) (proved).
 
 #### §6.9
 
-- [6.9.E1](https://dlmf.nist.gov/6.9.E1): [expIntE1_continuedFraction](DLMF/ExpIntegrals/Representations.lean#L1346) (proved).
+- [6.9.E1](https://dlmf.nist.gov/6.9.E1): [expIntE1_continuedFraction](DLMF/ExpIntegrals/Representations.lean#L790) (proved).
 
 #### §6.10
 
-- [6.10.E1](https://dlmf.nist.gov/6.10.E1): [expIntE1_reciprocal_factorial_series](DLMF/ExpIntegrals/Expansions.lean#L599) (proved).
-- [6.10.E2](https://dlmf.nist.gov/6.10.E2): [expIntReciprocalFactorialCoeff_initial](DLMF/ExpIntegrals/Expansions.lean#L102) (proved).
-- [6.10.E3](https://dlmf.nist.gov/6.10.E3): [expIntReciprocalFactorialCoeff](DLMF/ExpIntegrals/Expansions.lean#L95) (definition).
-- [6.10.E4](https://dlmf.nist.gov/6.10.E4): [sinIntegral_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L642) (proved).
-- [6.10.E5](https://dlmf.nist.gov/6.10.E5): [cosIntegralCin_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L993) (proved).
-- [6.10.E6](https://dlmf.nist.gov/6.10.E6): [expIntegralEi_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L1004) (proved).
-- [6.10.E7](https://dlmf.nist.gov/6.10.E7): [expIntSphericalCoeff](DLMF/ExpIntegrals/Expansions.lean#L637) (definition).
-- [6.10.E8](https://dlmf.nist.gov/6.10.E8): [Ein_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L1035) (proved).
+- [6.10.E1](https://dlmf.nist.gov/6.10.E1): [expIntE1_reciprocal_factorial_series](DLMF/ExpIntegrals/Expansions.lean#L53) (proved).
+- [6.10.E2](https://dlmf.nist.gov/6.10.E2): [expIntReciprocalFactorialCoeff_initial](DLMF/ExpIntegrals/PowerSeries.lean#L107) (proved).
+- [6.10.E3](https://dlmf.nist.gov/6.10.E3): [expIntReciprocalFactorialCoeff](DLMF/ExpIntegrals/PowerSeries.lean#L99) (definition).
+- [6.10.E4](https://dlmf.nist.gov/6.10.E4): [sinIntegral_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L97) (proved).
+- [6.10.E5](https://dlmf.nist.gov/6.10.E5): [cosIntegralCin_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L447) (proved).
+- [6.10.E6](https://dlmf.nist.gov/6.10.E6): [expIntegralEi_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L458) (proved).
+- [6.10.E7](https://dlmf.nist.gov/6.10.E7): [expIntSphericalCoeff](DLMF/ExpIntegrals/Expansions.lean#L91) (definition).
+- [6.10.E8](https://dlmf.nist.gov/6.10.E8): [Ein_spherical_series](DLMF/ExpIntegrals/Expansions.lean#L489) (proved).
 
 #### §6.11
 
-- [6.11.E1](https://dlmf.nist.gov/6.11.E1): [expIntE1_eq_upperIncompleteGamma](DLMF/ExpIntegrals/Expansions.lean#L1136) (proved).
-- [6.11.E2](https://dlmf.nist.gov/6.11.E2): [expIntE1_eq_kummerU](DLMF/ExpIntegrals/Expansions.lean#L1143) (proved).
-- [6.11.E3](https://dlmf.nist.gov/6.11.E3): [ExpIntegralAuxiliary.eq_kummerU](DLMF/ExpIntegrals/Expansions.lean#L1150) (proved); [`DLMF.Confluent.ExpIntegralAuxiliary.eq_kummerU`](DLMF/ExpIntegrals/Expansions.lean#L1150) (proved).
+- [6.11.E1](https://dlmf.nist.gov/6.11.E1): [expIntE1_eq_upperIncompleteGamma](DLMF/ExpIntegrals/Expansions.lean#L590) (proved).
+- [6.11.E2](https://dlmf.nist.gov/6.11.E2): [expIntE1_eq_kummerU](DLMF/ExpIntegrals/Expansions.lean#L596) (proved).
+- [6.11.E3](https://dlmf.nist.gov/6.11.E3): [ExpIntegralAuxiliary.eq_kummerU](DLMF/ExpIntegrals/Expansions.lean#L602) (proved); [`DLMF.Confluent.ExpIntegralAuxiliary.eq_kummerU`](DLMF/ExpIntegrals/Expansions.lean#L602) (proved).
 
 #### §6.12
 
-- [6.12.E1](https://dlmf.nist.gov/6.12.E1): [expIntE1_logSector_asymptotic](DLMF/ExpIntegrals/Asymptotics.lean#L443) (proved).
-- [6.12.E2](https://dlmf.nist.gov/6.12.E2): [expIntegralEi_asymptotic](DLMF/ExpIntegrals/Asymptotics.lean#L466) (proved).
-- [6.12.E3](https://dlmf.nist.gov/6.12.E3): [sinIntegralAuxiliaryF_sector_asymptotic](DLMF/ExpIntegrals/Asymptotics.lean#L520) (proved).
-- [6.12.E4](https://dlmf.nist.gov/6.12.E4): [sinIntegralAuxiliaryG_sector_asymptotic](DLMF/ExpIntegrals/Asymptotics.lean#L551) (proved).
-- [6.12.E5](https://dlmf.nist.gov/6.12.E5): [expIntAsymptoticRemainder](DLMF/ExpIntegrals/Asymptotics.lean#L53) (definition).
-- [6.12.E6](https://dlmf.nist.gov/6.12.E6): [expIntAsymptoticRemainder](DLMF/ExpIntegrals/Asymptotics.lean#L53) (definition).
-- [6.12.E7](https://dlmf.nist.gov/6.12.E7): [sinIntegralAuxiliaryF_remainder_integral](DLMF/ExpIntegrals/Asymptotics.lean#L543) (proved).
-- [6.12.E8](https://dlmf.nist.gov/6.12.E8): [sinIntegralAuxiliaryG_remainder_integral](DLMF/ExpIntegrals/Asymptotics.lean#L578) (proved).
+- [6.12.E1](https://dlmf.nist.gov/6.12.E1): [expIntE1_logSector_asymptotic](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L455) (proved).
+- [6.12.E2](https://dlmf.nist.gov/6.12.E2): [expIntegralEi_asymptotic](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L477) (proved).
+- [6.12.E3](https://dlmf.nist.gov/6.12.E3): [sinIntegralAuxiliaryF_sector_asymptotic](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L530) (proved).
+- [6.12.E4](https://dlmf.nist.gov/6.12.E4): [sinIntegralAuxiliaryG_sector_asymptotic](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L559) (proved).
+- [6.12.E5](https://dlmf.nist.gov/6.12.E5): [expIntAsymptoticRemainder](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L63) (definition).
+- [6.12.E6](https://dlmf.nist.gov/6.12.E6): [expIntAsymptoticRemainder](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L63) (definition).
+- [6.12.E7](https://dlmf.nist.gov/6.12.E7): [sinIntegralAuxiliaryF_remainder_integral](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L551) (proved).
+- [6.12.E8](https://dlmf.nist.gov/6.12.E8): [sinIntegralAuxiliaryG_remainder_integral](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L585) (proved).
 
 #### §6.13
 
-- [6.13.E1](https://dlmf.nist.gov/6.13.E1): [Real.expIntEiZero](DLMF/ExpIntegrals/ZerosIntegrals.lean#L55) (definition); the decimal value is excluded: numerical; uniqueness of the zero is [Real.expIntegralEi_unique_zero](DLMF/ExpIntegrals/ZerosIntegrals.lean#L471) (proved).
-- [6.13.E2](https://dlmf.nist.gov/6.13.E2): [Real.trigonometric_integral_zero_asymptotics](DLMF/ExpIntegrals/ZerosIntegrals.lean#L520) (admitted).
+- [6.13.E1](https://dlmf.nist.gov/6.13.E1): [Real.expIntEiZero](DLMF/ExpIntegrals/RealZeros.lean#L55) (definition); the decimal value is excluded: numerical; uniqueness of the zero is [Real.expIntegralEi_unique_zero](DLMF/ExpIntegrals/RealZeros.lean#L464) (proved).
+- [6.13.E2](https://dlmf.nist.gov/6.13.E2): [Real.trigonometric_integral_zero_asymptotics](DLMF/ExpIntegrals/RealZeros.lean#L528) (proved from admissions); [`DLMF.Confluent.Real.trigonometric_integral_zero_asymptotics'`](DLMF/ExpIntegrals/RealZeros.lean#L511) (admitted).
 
 #### §6.14
 
-- [6.14.E1](https://dlmf.nist.gov/6.14.E1): [expIntE1_laplace](DLMF/ExpIntegrals/ZerosIntegrals.lean#L532) (proved).
-- [6.14.E2](https://dlmf.nist.gov/6.14.E2): [cosIntegral_laplace](DLMF/ExpIntegrals/ZerosIntegrals.lean#L539) (proved).
-- [6.14.E3](https://dlmf.nist.gov/6.14.E3): [sinIntegralTail_laplace](DLMF/ExpIntegrals/ZerosIntegrals.lean#L591) (proved).
-- [6.14.E4](https://dlmf.nist.gov/6.14.E4): [expIntE1_squared_integral](DLMF/ExpIntegrals/ZerosIntegrals.lean#L608) (proved).
-- [6.14.E5](https://dlmf.nist.gov/6.14.E5): [cosIntegral_fourier_integral](DLMF/ExpIntegrals/ZerosIntegrals.lean#L619) (proved).
-- [6.14.E6](https://dlmf.nist.gov/6.14.E6): [trigIntegral_squared_integrals](DLMF/ExpIntegrals/ZerosIntegrals.lean#L645) (proved).
-- [6.14.E7](https://dlmf.nist.gov/6.14.E7): [trigIntegral_product_integral](DLMF/ExpIntegrals/ZerosIntegrals.lean#L662) (proved).
+- [6.14.E1](https://dlmf.nist.gov/6.14.E1): [expIntE1_laplace](DLMF/ExpIntegrals/ZerosIntegrals.lean#L65) (proved).
+- [6.14.E2](https://dlmf.nist.gov/6.14.E2): [cosIntegral_laplace](DLMF/ExpIntegrals/ZerosIntegrals.lean#L72) (proved).
+- [6.14.E3](https://dlmf.nist.gov/6.14.E3): [sinIntegralTail_laplace](DLMF/ExpIntegrals/ZerosIntegrals.lean#L124) (proved).
+- [6.14.E4](https://dlmf.nist.gov/6.14.E4): [expIntE1_squared_integral](DLMF/ExpIntegrals/ZerosIntegrals.lean#L141) (proved).
+- [6.14.E5](https://dlmf.nist.gov/6.14.E5): [cosIntegral_fourier_integral](DLMF/ExpIntegrals/ZerosIntegrals.lean#L151) (proved).
+- [6.14.E6](https://dlmf.nist.gov/6.14.E6): [trigIntegral_squared_integrals](DLMF/ExpIntegrals/ZerosIntegrals.lean#L192) (proved).
+- [6.14.E7](https://dlmf.nist.gov/6.14.E7): [trigIntegral_product_integral](DLMF/ExpIntegrals/ZerosIntegrals.lean#L208) (proved).
 
 #### §6.15
 
-- [6.15.E1](https://dlmf.nist.gov/6.15.E1): [trigIntegral_hasSum_1](DLMF/ExpIntegrals/ZerosIntegrals.lean#L675) (proved).
-- [6.15.E2](https://dlmf.nist.gov/6.15.E2): [trigIntegral_hasSum_2](DLMF/ExpIntegrals/ZerosIntegrals.lean#L700) (proved).
-- [6.15.E3](https://dlmf.nist.gov/6.15.E3): [trigIntegral_hasSum_3](DLMF/ExpIntegrals/ZerosIntegrals.lean#L729) (proved).
-- [6.15.E4](https://dlmf.nist.gov/6.15.E4): [trigIntegral_hasSum_4](DLMF/ExpIntegrals/ZerosIntegrals.lean#L754) (proved).
+- [6.15.E1](https://dlmf.nist.gov/6.15.E1): [trigIntegral_hasSum_1](DLMF/ExpIntegrals/ZerosIntegrals.lean#L675) (proved); [`DLMF.Confluent.hasSum_cosIntegral_pi_mul`](DLMF/ExpIntegrals/ZerosIntegrals.lean#L220) (proved).
+- [6.15.E2](https://dlmf.nist.gov/6.15.E2): [trigIntegral_hasSum_2](DLMF/ExpIntegrals/ZerosIntegrals.lean#L700) (proved); [`DLMF.Confluent.hasSum_sinIntegralTail_pi_mul_div`](DLMF/ExpIntegrals/ZerosIntegrals.lean#L245) (proved).
+- [6.15.E3](https://dlmf.nist.gov/6.15.E3): [trigIntegral_hasSum_3](DLMF/ExpIntegrals/ZerosIntegrals.lean#L729) (proved); [`DLMF.Confluent.hasSum_neg_one_pow_mul_cosIntegral_two_pi_mul`](DLMF/ExpIntegrals/ZerosIntegrals.lean#L274) (proved).
+- [6.15.E4](https://dlmf.nist.gov/6.15.E4): [trigIntegral_hasSum_4](DLMF/ExpIntegrals/ZerosIntegrals.lean#L754) (proved); [`DLMF.Confluent.hasSum_neg_one_pow_mul_sinIntegralTail_two_pi_mul_div`](DLMF/ExpIntegrals/ZerosIntegrals.lean#L299) (proved).
 
 #### §6.18
 
-- [6.18.E1](https://dlmf.nist.gov/6.18.E1): [expIntActonA](DLMF/ExpIntegrals/ZerosIntegrals.lean#L782) (definition); [expIntActonB](DLMF/ExpIntegrals/ZerosIntegrals.lean#L787) (definition); [expIntActonC](DLMF/ExpIntegrals/ZerosIntegrals.lean#L792) (definition).
-- [6.18.E2](https://dlmf.nist.gov/6.18.E2): [expIntActon_recurrence](DLMF/ExpIntegrals/ZerosIntegrals.lean#L857) (proved).
+- [6.18.E1](https://dlmf.nist.gov/6.18.E1): [expIntActonA](DLMF/ExpIntegrals/ZerosIntegrals.lean#L327) (definition); [expIntActonB](DLMF/ExpIntegrals/ZerosIntegrals.lean#L333) (definition); [expIntActonC](DLMF/ExpIntegrals/ZerosIntegrals.lean#L339) (definition).
+- [6.18.E2](https://dlmf.nist.gov/6.18.E2): [expIntActon_recurrence](DLMF/ExpIntegrals/ZerosIntegrals.lean#L405) (proved).
 
 ### Chapter 7
 
 #### §7.2
 
-- [7.2.E1](https://dlmf.nist.gov/7.2.E1): [erf_complex_segment_integral](DLMF/ErrorFunctions/Basic/Properties.lean#L242) (proved); [erf_eq_integral](DLMF/ErrorFunctions/Basic/Properties.lean#L53) (proved); TauCeti: [`TauCeti.Real.erf`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/Erf.lean#L61).
-- [7.2.E2](https://dlmf.nist.gov/7.2.E2): [erfc_horizontal_integral](DLMF/ErrorFunctions/AnalyticProperties.lean#L139) (proved); TauCeti: [`TauCeti.Real.erfc_def`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/Erf.lean#L70).
-- [7.2.E3](https://dlmf.nist.gov/7.2.E3): [faddeevaW](DLMF/ErrorFunctions/Basic/Functions.lean#L49) (definition); [faddeevaW_integral](DLMF/ErrorFunctions/AnalyticProperties.lean#L162) (proved).
-- [7.2.E4](https://dlmf.nist.gov/7.2.E4): [erf_sector_limit](DLMF/ErrorFunctions/AnalyticProperties.lean#L327) (proved).
-- [7.2.E5](https://dlmf.nist.gov/7.2.E5): [dawsonF](DLMF/ErrorFunctions/Basic/Functions.lean#L54) (definition); [Real.dawsonF](DLMF/Confluent/Basic/ErrorFunctions.lean#L64) (definition); [`DLMF.Confluent.dawsonF`](DLMF/ErrorFunctions/Basic/Functions.lean#L54) (definition).
-- [7.2.E6](https://dlmf.nist.gov/7.2.E6): [fresnelTail](DLMF/ErrorFunctions/Basic/Functions.lean#L69) (definition); [fresnelTail_horizontal_integral](DLMF/ErrorFunctions/AnalyticProperties.lean#L362) (proved).
-- [7.2.E7](https://dlmf.nist.gov/7.2.E7): [fresnelC](DLMF/ErrorFunctions/Basic/Functions.lean#L59) (definition); [Real.fresnelC](DLMF/Confluent/Basic/ErrorFunctions.lean#L56) (definition); [`DLMF.Confluent.fresnelC`](DLMF/ErrorFunctions/Basic/Functions.lean#L59) (definition).
-- [7.2.E8](https://dlmf.nist.gov/7.2.E8): [fresnelS](DLMF/ErrorFunctions/Basic/Functions.lean#L64) (definition); [Real.fresnelS](DLMF/Confluent/Basic/ErrorFunctions.lean#L60) (definition); [`DLMF.Confluent.fresnelS`](DLMF/ErrorFunctions/Basic/Functions.lean#L64) (definition).
-- [7.2.E9](https://dlmf.nist.gov/7.2.E9): [Real.tendsto_fresnelC_atTop](DLMF/Confluent/ErrorFunctions.lean#L114) (proved); [Real.tendsto_fresnelS_atTop](DLMF/Confluent/ErrorFunctions.lean#L132) (proved).
-- [7.2.E10](https://dlmf.nist.gov/7.2.E10): [fresnelAuxiliaryFComplex](DLMF/ErrorFunctions/Basic/Functions.lean#L74) (definition); [fresnelAuxiliaryF](DLMF/Confluent/Basic/ErrorFunctions.lean#L68) (definition).
-- [7.2.E11](https://dlmf.nist.gov/7.2.E11): [fresnelAuxiliaryGComplex](DLMF/ErrorFunctions/Basic/Functions.lean#L79) (definition); [fresnelAuxiliaryG](DLMF/Confluent/Basic/ErrorFunctions.lean#L75) (definition).
-- [7.2.E12](https://dlmf.nist.gov/7.2.E12): [goodwinStatonG](DLMF/ErrorFunctions/Basic/Functions.lean#L84) (definition); [goodwinStatonG_integrable](DLMF/ErrorFunctions/AnalyticProperties.lean#L386) (proved).
+- [7.2.E1](https://dlmf.nist.gov/7.2.E1): [erf_complex_segment_integral](DLMF/ErrorFunctions/Basic/Properties.lean#L245) (proved); [erf_eq_integral](DLMF/ErrorFunctions/Basic/Properties.lean#L52) (proved); TauCeti: [`TauCeti.Real.erf`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/Erf.lean#L61).
+- [7.2.E2](https://dlmf.nist.gov/7.2.E2): [erfc_horizontal_integral](DLMF/ErrorFunctions/AnalyticProperties.lean#L146) (proved); TauCeti: [`TauCeti.Real.erfc_def`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/Erf.lean#L70).
+- [7.2.E3](https://dlmf.nist.gov/7.2.E3): [faddeevaW](DLMF/ErrorFunctions/Basic/Functions.lean#L49) (definition); [faddeevaW_integral](DLMF/ErrorFunctions/AnalyticProperties.lean#L169) (proved).
+- [7.2.E4](https://dlmf.nist.gov/7.2.E4): [erf_sector_limit](DLMF/ErrorFunctions/AnalyticProperties.lean#L334) (proved).
+- [7.2.E5](https://dlmf.nist.gov/7.2.E5): [dawsonF](DLMF/ErrorFunctions/Basic/Functions.lean#L58) (definition); [Real.dawsonF](DLMF/Confluent/Basic/ErrorFunctions.lean#L82) (definition); [`DLMF.Confluent.dawsonF`](DLMF/ErrorFunctions/Basic/Functions.lean#L58) (definition).
+- [7.2.E6](https://dlmf.nist.gov/7.2.E6): [fresnelTail](DLMF/ErrorFunctions/Basic/Functions.lean#L89) (definition); [fresnelTail_horizontal_integral](DLMF/ErrorFunctions/AnalyticProperties.lean#L368) (proved).
+- [7.2.E7](https://dlmf.nist.gov/7.2.E7): [fresnelC](DLMF/ErrorFunctions/Basic/Functions.lean#L69) (definition); [Real.fresnelC](DLMF/Confluent/Basic/ErrorFunctions.lean#L64) (definition); [`DLMF.Confluent.fresnelC`](DLMF/ErrorFunctions/Basic/Functions.lean#L69) (definition).
+- [7.2.E8](https://dlmf.nist.gov/7.2.E8): [fresnelS](DLMF/ErrorFunctions/Basic/Functions.lean#L79) (definition); [Real.fresnelS](DLMF/Confluent/Basic/ErrorFunctions.lean#L73) (definition); [`DLMF.Confluent.fresnelS`](DLMF/ErrorFunctions/Basic/Functions.lean#L79) (definition).
+- [7.2.E9](https://dlmf.nist.gov/7.2.E9): [Real.tendsto_fresnelC_atTop](DLMF/Confluent/ErrorFunctions.lean#L126) (proved); [Real.tendsto_fresnelS_atTop](DLMF/Confluent/ErrorFunctions.lean#L144) (proved).
+- [7.2.E10](https://dlmf.nist.gov/7.2.E10): [fresnelAuxiliaryFComplex](DLMF/ErrorFunctions/Basic/Functions.lean#L100) (definition); [fresnelAuxiliaryF](DLMF/Confluent/Basic/ErrorFunctions.lean#L91) (definition).
+- [7.2.E11](https://dlmf.nist.gov/7.2.E11): [fresnelAuxiliaryGComplex](DLMF/ErrorFunctions/Basic/Functions.lean#L114) (definition); [fresnelAuxiliaryG](DLMF/Confluent/Basic/ErrorFunctions.lean#L104) (definition).
+- [7.2.E12](https://dlmf.nist.gov/7.2.E12): [goodwinStatonG](DLMF/ErrorFunctions/Basic/Functions.lean#L128) (definition); [goodwinStatonG_integrable](DLMF/ErrorFunctions/AnalyticProperties.lean#L392) (proved).
 
 #### §7.4
 
-- [7.4.E1](https://dlmf.nist.gov/7.4.E1): [erf_negative](DLMF/ErrorFunctions/Relations.lean#L54) (proved).
-- [7.4.E2](https://dlmf.nist.gov/7.4.E2): [erfc_negative](DLMF/ErrorFunctions/Relations.lean#L60) (proved).
-- [7.4.E3](https://dlmf.nist.gov/7.4.E3): [faddeevaW_negative](DLMF/ErrorFunctions/Relations.lean#L67) (proved).
-- [7.4.E4](https://dlmf.nist.gov/7.4.E4): [dawsonF_negative](DLMF/ErrorFunctions/Relations.lean#L75) (proved).
-- [7.4.E5](https://dlmf.nist.gov/7.4.E5): [fresnel_negative](DLMF/ErrorFunctions/Relations.lean#L81) (proved).
-- [7.4.E6](https://dlmf.nist.gov/7.4.E6): [fresnel_mul_I](DLMF/ErrorFunctions/Relations.lean#L88) (proved).
-- [7.4.E7](https://dlmf.nist.gov/7.4.E7): [FresnelAuxiliary.mul_I](DLMF/ErrorFunctions/Relations.lean#L111) (proved); [`DLMF.Confluent.FresnelAuxiliary.mul_I`](DLMF/ErrorFunctions/Relations.lean#L111) (proved).
-- [7.4.E8](https://dlmf.nist.gov/7.4.E8): [FresnelAuxiliary.negative](DLMF/ErrorFunctions/Relations.lean#L147) (proved); [`DLMF.Confluent.FresnelAuxiliary.negative`](DLMF/ErrorFunctions/Relations.lean#L147) (proved).
+- [7.4.E1](https://dlmf.nist.gov/7.4.E1): [erf_negative](DLMF/ErrorFunctions/Relations.lean#L54) (proved); [`DLMF.Confluent.erf_neg`](DLMF/ErrorFunctions/Relations.lean#L66) (proved).
+- [7.4.E2](https://dlmf.nist.gov/7.4.E2): [erfc_negative](DLMF/ErrorFunctions/Relations.lean#L60) (proved); [`DLMF.Confluent.erfc_neg`](DLMF/ErrorFunctions/Relations.lean#L72) (proved).
+- [7.4.E3](https://dlmf.nist.gov/7.4.E3): [faddeevaW_negative](DLMF/ErrorFunctions/Relations.lean#L67) (proved); [`DLMF.Confluent.faddeevaW_neg`](DLMF/ErrorFunctions/Relations.lean#L79) (proved).
+- [7.4.E4](https://dlmf.nist.gov/7.4.E4): [dawsonF_negative](DLMF/ErrorFunctions/Relations.lean#L75) (proved); [`DLMF.Confluent.dawsonF_neg`](DLMF/ErrorFunctions/Relations.lean#L86) (proved).
+- [7.4.E5](https://dlmf.nist.gov/7.4.E5): [fresnel_negative](DLMF/ErrorFunctions/Relations.lean#L81) (proved); [`DLMF.Confluent.fresnel_neg`](DLMF/ErrorFunctions/Relations.lean#L92) (proved).
+- [7.4.E6](https://dlmf.nist.gov/7.4.E6): [fresnel_mul_I](DLMF/ErrorFunctions/Relations.lean#L98) (proved).
+- [7.4.E7](https://dlmf.nist.gov/7.4.E7): [FresnelAuxiliary.mul_I](DLMF/ErrorFunctions/Relations.lean#L120) (proved); [`DLMF.Confluent.FresnelAuxiliary.mul_I`](DLMF/ErrorFunctions/Relations.lean#L120) (proved).
+- [7.4.E8](https://dlmf.nist.gov/7.4.E8): [FresnelAuxiliary.negative](DLMF/GeneralizedHypergeometric/WhippleCoordinates.lean#L72) (proved); [`DLMF.Confluent.FresnelAuxiliary.negative`](DLMF/GeneralizedHypergeometric/WhippleCoordinates.lean#L72) (proved).
 
 #### §7.5
 
-- [7.5.E1](https://dlmf.nist.gov/7.5.E1): [dawsonF_faddeeva](DLMF/ErrorFunctions/Relations.lean#L168) (proved).
-- [7.5.E2](https://dlmf.nist.gov/7.5.E2): [fresnel_sum_tail](DLMF/ErrorFunctions/Relations.lean#L191) (proved).
-- [7.5.E3](https://dlmf.nist.gov/7.5.E3): [fresnelC_aux](DLMF/ErrorFunctions/Relations.lean#L199) (proved).
-- [7.5.E4](https://dlmf.nist.gov/7.5.E4): [fresnelS_aux](DLMF/ErrorFunctions/Relations.lean#L209) (proved).
-- [7.5.E5](https://dlmf.nist.gov/7.5.E5): [fresnelTail_aux](DLMF/ErrorFunctions/Relations.lean#L239) (proved).
-- [7.5.E6](https://dlmf.nist.gov/7.5.E6): [fresnel_signed_tail](DLMF/ErrorFunctions/Relations.lean#L219) (proved).
-- [7.5.E7](https://dlmf.nist.gov/7.5.E7): [fresnelZetaComplex](DLMF/ErrorFunctions/Relations.lean#L252) (definition).
-- [7.5.E8](https://dlmf.nist.gov/7.5.E8): [fresnel_signed_erf](DLMF/ErrorFunctions/Relations.lean#L257) (proved); [Real.fresnelC_add_I_mul_fresnelS](DLMF/Confluent/ErrorFunctions.lean#L60) (proved).
-- [7.5.E9](https://dlmf.nist.gov/7.5.E9): [fresnel_signed_faddeeva](DLMF/ErrorFunctions/Relations.lean#L301) (proved).
-- [7.5.E10](https://dlmf.nist.gov/7.5.E10): [FresnelAuxiliary.signed_erfc](DLMF/ErrorFunctions/Relations.lean#L323) (proved); [fresnelAuxiliaryG_add_I_mul_fresnelAuxiliaryF](DLMF/Confluent/FresnelAsymptotics.lean#L49) (proved); [`DLMF.Confluent.FresnelAuxiliary.signed_erfc`](DLMF/ErrorFunctions/Relations.lean#L323) (proved).
-- [7.5.E11](https://dlmf.nist.gov/7.5.E11): [fresnelTail_norm_sq_nonneg](DLMF/ErrorFunctions/Relations.lean#L357) (proved).
-- [7.5.E12](https://dlmf.nist.gov/7.5.E12): [fresnelTail_norm_sq_nonpos](DLMF/ErrorFunctions/Relations.lean#L364) (proved).
-- [7.5.E13](https://dlmf.nist.gov/7.5.E13): [goodwinStatonG_dawson](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L596) (proved).
+- [7.5.E1](https://dlmf.nist.gov/7.5.E1): [dawsonF_faddeeva](DLMF/ErrorFunctions/Relations.lean#L175) (proved).
+- [7.5.E2](https://dlmf.nist.gov/7.5.E2): [fresnel_sum_tail](DLMF/ErrorFunctions/Relations.lean#L198) (proved).
+- [7.5.E3](https://dlmf.nist.gov/7.5.E3): [fresnelC_aux](DLMF/ErrorFunctions/Relations.lean#L205) (proved).
+- [7.5.E4](https://dlmf.nist.gov/7.5.E4): [fresnelS_aux](DLMF/ErrorFunctions/Relations.lean#L214) (proved).
+- [7.5.E5](https://dlmf.nist.gov/7.5.E5): [fresnelTail_aux](DLMF/ErrorFunctions/Relations.lean#L242) (proved).
+- [7.5.E6](https://dlmf.nist.gov/7.5.E6): [fresnel_signed_tail](DLMF/ErrorFunctions/Relations.lean#L223) (proved).
+- [7.5.E7](https://dlmf.nist.gov/7.5.E7): [fresnelZetaComplex](DLMF/ErrorFunctions/Relations.lean#L254) (definition).
+- [7.5.E8](https://dlmf.nist.gov/7.5.E8): [fresnel_signed_erf](DLMF/ErrorFunctions/Relations.lean#L260) (proved); [Real.fresnelC_add_I_mul_fresnelS](DLMF/Confluent/ErrorFunctions.lean#L72) (proved).
+- [7.5.E9](https://dlmf.nist.gov/7.5.E9): [fresnel_signed_faddeeva](DLMF/ErrorFunctions/Relations.lean#L304) (proved).
+- [7.5.E10](https://dlmf.nist.gov/7.5.E10): [FresnelAuxiliary.signed_erfc](DLMF/ErrorFunctions/Relations.lean#L326) (proved); [fresnelAuxiliaryG_add_I_mul_fresnelAuxiliaryF](DLMF/Confluent/FresnelAsymptotics.lean#L52) (proved); [`DLMF.Confluent.FresnelAuxiliary.signed_erfc`](DLMF/ErrorFunctions/Relations.lean#L326) (proved).
+- [7.5.E11](https://dlmf.nist.gov/7.5.E11): [fresnelTail_norm_sq_nonneg](DLMF/ErrorFunctions/Relations.lean#L357) (proved); [`DLMF.Confluent.fresnelTail_norm_sq`](DLMF/ErrorFunctions/Relations.lean#L359) (proved).
+- [7.5.E12](https://dlmf.nist.gov/7.5.E12): [fresnelTail_norm_sq_nonpos](DLMF/ErrorFunctions/Relations.lean#L364) (proved); [`DLMF.Confluent.fresnelTail_norm_sq_neg_arg`](DLMF/ErrorFunctions/Relations.lean#L366) (proved).
+- [7.5.E13](https://dlmf.nist.gov/7.5.E13): [goodwinStatonG_dawson](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L85) (proved).
 
 #### §7.6
 
-- [7.6.E1](https://dlmf.nist.gov/7.6.E1): [hasSum_erf_complex](DLMF/ErrorFunctions/Series.lean#L42) (proved).
-- [7.6.E2](https://dlmf.nist.gov/7.6.E2): [hasSum_erf_scaled](DLMF/ErrorFunctions/Series.lean#L71) (proved).
-- [7.6.E3](https://dlmf.nist.gov/7.6.E3): [hasSum_faddeevaW](DLMF/ErrorFunctions/Series.lean#L115) (proved).
-- [7.6.E4](https://dlmf.nist.gov/7.6.E4): [fresnelC_hasSum](DLMF/ErrorFunctions/Basic/Properties.lean#L103) (proved).
-- [7.6.E5](https://dlmf.nist.gov/7.6.E5): [fresnelC_alternate_series](DLMF/ErrorFunctions/Series.lean#L250) (proved).
-- [7.6.E6](https://dlmf.nist.gov/7.6.E6): [fresnelS_hasSum](DLMF/ErrorFunctions/Basic/Properties.lean#L127) (proved).
-- [7.6.E7](https://dlmf.nist.gov/7.6.E7): [fresnelS_alternate_series](DLMF/ErrorFunctions/Series.lean#L264) (proved).
-- [7.6.E8](https://dlmf.nist.gov/7.6.E8): [erf_spherical_series](DLMF/ErrorFunctions/Series.lean#L279) (proved).
-- [7.6.E9](https://dlmf.nist.gov/7.6.E9): [erf_chebyshev_spherical_series](DLMF/ErrorFunctions/Series.lean#L585) (proved); [`DLMF.Confluent.ErfChebyshev.hasSum`](DLMF/ErrorFunctions/Series.lean#L434) (proved); [`DLMF.Confluent.ErfChebyshev.hasSum`](DLMF/ErrorFunctions/Series.lean#L434) (proved).
-- [7.6.E10](https://dlmf.nist.gov/7.6.E10): [fresnelC_spherical_series](DLMF/ErrorFunctions/Series.lean#L601) (proved).
-- [7.6.E11](https://dlmf.nist.gov/7.6.E11): [fresnelS_spherical_series](DLMF/ErrorFunctions/Series.lean#L636) (proved).
+- [7.6.E1](https://dlmf.nist.gov/7.6.E1): [hasSum_erf_complex](DLMF/ErrorFunctions/Series.lean#L50) (proved).
+- [7.6.E2](https://dlmf.nist.gov/7.6.E2): [hasSum_erf_scaled](DLMF/ErrorFunctions/Series.lean#L78) (proved).
+- [7.6.E3](https://dlmf.nist.gov/7.6.E3): [hasSum_faddeevaW](DLMF/ErrorFunctions/Series.lean#L121) (proved).
+- [7.6.E4](https://dlmf.nist.gov/7.6.E4): [fresnelC_hasSum](DLMF/ErrorFunctions/Basic/Properties.lean#L102) (proved).
+- [7.6.E5](https://dlmf.nist.gov/7.6.E5): [fresnelC_alternate_series](DLMF/ErrorFunctions/Series.lean#L255) (proved).
+- [7.6.E6](https://dlmf.nist.gov/7.6.E6): [fresnelS_hasSum](DLMF/ErrorFunctions/Basic/Properties.lean#L125) (proved).
+- [7.6.E7](https://dlmf.nist.gov/7.6.E7): [fresnelS_alternate_series](DLMF/ErrorFunctions/Series.lean#L269) (proved).
+- [7.6.E8](https://dlmf.nist.gov/7.6.E8): [erf_spherical_series](DLMF/ErrorFunctions/Series.lean#L284) (proved).
+- [7.6.E9](https://dlmf.nist.gov/7.6.E9): [erf_chebyshev_spherical_series](DLMF/ErrorFunctions/Series.lean#L590) (proved); [`DLMF.Confluent.ErfChebyshev.hasSum`](DLMF/ErrorFunctions/Series.lean#L439) (proved); [`DLMF.Confluent.ErfChebyshev.hasSum`](DLMF/ErrorFunctions/Series.lean#L439) (proved).
+- [7.6.E10](https://dlmf.nist.gov/7.6.E10): [fresnelC_spherical_series](DLMF/ErrorFunctions/Series.lean#L605) (proved).
+- [7.6.E11](https://dlmf.nist.gov/7.6.E11): [fresnelS_spherical_series](DLMF/ErrorFunctions/Series.lean#L639) (proved).
 
 #### §7.7
 
-- [7.7.E1](https://dlmf.nist.gov/7.7.E1): [erfc_rational_gaussian_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L256) (proved).
-- [7.7.E2](https://dlmf.nist.gov/7.7.E2): [faddeevaW_cauchy_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L457) (proved).
-- [7.7.E3](https://dlmf.nist.gov/7.7.E3): [gaussian_fourier_halfLine](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L640) (proved).
-- [7.7.E4](https://dlmf.nist.gov/7.7.E4): [gaussian_sqrt_laplace](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L669) (proved).
-- [7.7.E5](https://dlmf.nist.gov/7.7.E5): [erf_squared_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L832) (proved).
-- [7.7.E6](https://dlmf.nist.gov/7.7.E6): [gaussian_quadratic_tail](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L912) (proved); Mathlib: [`integral_gaussian_complex_Ioi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gaussian/GaussianIntegral.html#integral_gaussian_complex_Ioi); Mathlib: [`integral_gaussian_complex`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gaussian/GaussianIntegral.html#integral_gaussian_complex).
-- [7.7.E7](https://dlmf.nist.gov/7.7.E7): [gaussian_reciprocal_tail](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L920) (proved).
-- [7.7.E8](https://dlmf.nist.gov/7.7.E8): [gaussian_reciprocal_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L1002) (proved).
-- [7.7.E9](https://dlmf.nist.gov/7.7.E9): [erf_primitive](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L1063) (proved).
-- [7.7.E10](https://dlmf.nist.gov/7.7.E10): [fresnelAuxiliaryFComplex_laplace_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L1079) (proved).
-- [7.7.E11](https://dlmf.nist.gov/7.7.E11): [fresnelAuxiliaryGComplex_laplace_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L1091) (proved).
-- [7.7.E12](https://dlmf.nist.gov/7.7.E12): [FresnelAuxiliary.contour_tail](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L1103) (proved); [`DLMF.Confluent.FresnelAuxiliary.contour_tail`](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L1103) (proved).
-- [7.7.E13](https://dlmf.nist.gov/7.7.E13): [fresnelAuxiliaryFComplex_mellinBarnes](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L672) (proved).
-- [7.7.E14](https://dlmf.nist.gov/7.7.E14): [fresnelAuxiliaryGComplex_mellinBarnes](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L695) (proved).
-- [7.7.E15](https://dlmf.nist.gov/7.7.E15): [fresnelAuxiliaryFComplex_laplace_square](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L861) (proved).
-- [7.7.E16](https://dlmf.nist.gov/7.7.E16): [fresnelAuxiliaryGComplex_laplace_square](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L876) (proved).
+- [7.7.E1](https://dlmf.nist.gov/7.7.E1): [erfc_rational_gaussian_integral](DLMF/ErrorFunctions/Integrals/GaussianTools.lean#L260) (proved).
+- [7.7.E2](https://dlmf.nist.gov/7.7.E2): [faddeevaW_cauchy_integral](DLMF/ErrorFunctions/Integrals/GaussianTools.lean#L460) (proved).
+- [7.7.E3](https://dlmf.nist.gov/7.7.E3): [gaussian_fourier_halfLine](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L129) (proved).
+- [7.7.E4](https://dlmf.nist.gov/7.7.E4): [gaussian_sqrt_laplace](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L158) (proved).
+- [7.7.E5](https://dlmf.nist.gov/7.7.E5): [erf_squared_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L321) (proved).
+- [7.7.E6](https://dlmf.nist.gov/7.7.E6): [gaussian_quadratic_tail](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L400) (proved); Mathlib: [`integral_gaussian_complex_Ioi`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gaussian/GaussianIntegral.html#integral_gaussian_complex_Ioi); Mathlib: [`integral_gaussian_complex`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gaussian/GaussianIntegral.html#integral_gaussian_complex).
+- [7.7.E7](https://dlmf.nist.gov/7.7.E7): [gaussian_reciprocal_tail](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L408) (proved).
+- [7.7.E8](https://dlmf.nist.gov/7.7.E8): [gaussian_reciprocal_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L489) (proved).
+- [7.7.E9](https://dlmf.nist.gov/7.7.E9): [erf_primitive](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L549) (proved).
+- [7.7.E10](https://dlmf.nist.gov/7.7.E10): [fresnelAuxiliaryFComplex_laplace_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L564) (proved).
+- [7.7.E11](https://dlmf.nist.gov/7.7.E11): [fresnelAuxiliaryGComplex_laplace_integral](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L575) (proved).
+- [7.7.E12](https://dlmf.nist.gov/7.7.E12): [FresnelAuxiliary.contour_tail](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L586) (proved); [`DLMF.Confluent.FresnelAuxiliary.contour_tail`](DLMF/ErrorFunctions/Integrals/GaussianAndCauchy.lean#L586) (proved).
+- [7.7.E13](https://dlmf.nist.gov/7.7.E13): [fresnelAuxiliaryFComplex_mellinBarnes](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L121) (proved).
+- [7.7.E14](https://dlmf.nist.gov/7.7.E14): [fresnelAuxiliaryGComplex_mellinBarnes](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L145) (proved).
+- [7.7.E15](https://dlmf.nist.gov/7.7.E15): [fresnelAuxiliaryFComplex_laplace_square](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L311) (proved).
+- [7.7.E16](https://dlmf.nist.gov/7.7.E16): [fresnelAuxiliaryGComplex_laplace_square](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L325) (proved).
 
 #### §7.8
 
-- [7.8.E1](https://dlmf.nist.gov/7.8.E1): [Real.millsRatio](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L47) (definition); [Real.millsRatio_integral](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L52) (proved).
-- [7.8.E2](https://dlmf.nist.gov/7.8.E2): [Real.millsRatio_bound_2](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L270) (proved).
-- [7.8.E3](https://dlmf.nist.gov/7.8.E3): [Real.millsRatio_bound_3](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L358) (proved).
-- [7.8.E4](https://dlmf.nist.gov/7.8.E4): [Real.millsRatio_bound_four](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L426) (proved).
-- [7.8.E5](https://dlmf.nist.gov/7.8.E5): [Real.millsRatio_rational_bounds](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L462) (proved).
-- [7.8.E6](https://dlmf.nist.gov/7.8.E6): [Real.exp_sq_integral_bound](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L546) (proved).
-- [7.8.E7](https://dlmf.nist.gov/7.8.E7): [Real.dawsonF_integral_bounds](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L591) (proved).
-- [7.8.E8](https://dlmf.nist.gov/7.8.E8): [Real.erf_exponential_bound](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L663) (proved).
+- [7.8.E1](https://dlmf.nist.gov/7.8.E1): [Real.millsRatio](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L57) (definition); [Real.millsRatio_integral](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L63) (proved).
+- [7.8.E2](https://dlmf.nist.gov/7.8.E2): [Real.millsRatio_bound_2](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L280) (proved).
+- [7.8.E3](https://dlmf.nist.gov/7.8.E3): [Real.millsRatio_bound_3](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L367) (proved).
+- [7.8.E4](https://dlmf.nist.gov/7.8.E4): [Real.millsRatio_bound_four](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L434) (proved).
+- [7.8.E5](https://dlmf.nist.gov/7.8.E5): [Real.millsRatio_rational_bounds](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L469) (proved).
+- [7.8.E6](https://dlmf.nist.gov/7.8.E6): [Real.exp_sq_integral_bound](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L551) (proved).
+- [7.8.E7](https://dlmf.nist.gov/7.8.E7): [Real.dawsonF_integral_bounds](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L595) (proved).
+- [7.8.E8](https://dlmf.nist.gov/7.8.E8): [Real.erf_exponential_bound](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L666) (proved).
 
 #### §7.9
 
-- [7.9.E1](https://dlmf.nist.gov/7.9.E1): [erfc_continuedFraction_one](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L847) (proved).
-- [7.9.E2](https://dlmf.nist.gov/7.9.E2): [erfc_continuedFraction_two](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L890) (proved).
-- [7.9.E3](https://dlmf.nist.gov/7.9.E3): [faddeevaW_continuedFraction](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L43) (proved).
+- [7.9.E1](https://dlmf.nist.gov/7.9.E1): [erfc_continuedFraction_one](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L849) (proved).
+- [7.9.E2](https://dlmf.nist.gov/7.9.E2): [erfc_continuedFraction_two](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L892) (proved).
+- [7.9.E3](https://dlmf.nist.gov/7.9.E3): [faddeevaW_continuedFraction](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L59) (proved).
 
 #### §7.10
 
-- [7.10.E1](https://dlmf.nist.gov/7.10.E1): [iteratedDeriv_erf_hermite](DLMF/ErrorFunctions/Relations.lean#L398) (proved).
-- [7.10.E2](https://dlmf.nist.gov/7.10.E2): [hasDerivAt_faddeevaW](DLMF/ErrorFunctions/Relations.lean#L409) (proved).
+- [7.10.E1](https://dlmf.nist.gov/7.10.E1): [iteratedDeriv_erf_hermite](DLMF/ErrorFunctions/Relations.lean#L399) (proved).
+- [7.10.E2](https://dlmf.nist.gov/7.10.E2): [hasDerivAt_faddeevaW](DLMF/ErrorFunctions/Relations.lean#L410) (proved).
 - [7.10.E3](https://dlmf.nist.gov/7.10.E3): [iteratedDeriv_faddeevaW_recurrence](DLMF/ErrorFunctions/Relations.lean#L430) (proved).
 - [7.10.E4](https://dlmf.nist.gov/7.10.E4): [hasDerivAt_fresnelAux](DLMF/ErrorFunctions/Relations.lean#L470) (proved).
 
 #### §7.11
 
-- [7.11.E1](https://dlmf.nist.gov/7.11.E1): [erf_lowerIncompleteGamma](DLMF/ErrorFunctions/Relations.lean#L526) (proved); [erf_lowerIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L378) (proved).
-- [7.11.E2](https://dlmf.nist.gov/7.11.E2): [erfc_upperIncompleteGamma](DLMF/ErrorFunctions/Relations.lean#L517) (proved); [erfc_upperIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L386) (proved).
-- [7.11.E3](https://dlmf.nist.gov/7.11.E3): [erfc_expIntegralE](DLMF/ErrorFunctions/Relations.lean#L542) (proved); [erfc_genExpIntEOnLog_square](DLMF/IncompleteGamma/ExponentialIntegral.lean#L1464) (proved).
-- [7.11.E4](https://dlmf.nist.gov/7.11.E4): [erf_kummerM_pair](DLMF/ErrorFunctions/Relations.lean#L552) (proved).
-- [7.11.E5](https://dlmf.nist.gov/7.11.E5): [erfc_kummerU_pair](DLMF/ErrorFunctions/Relations.lean#L496) (proved); [erfc_kummerUOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L395) (proved).
-- [7.11.E6](https://dlmf.nist.gov/7.11.E6): [fresnel_kummerM_pair](DLMF/ErrorFunctions/Relations.lean#L565) (proved).
-- [7.11.E7](https://dlmf.nist.gov/7.11.E7): [fresnelC_hypergeometric](DLMF/ErrorFunctions/Relations.lean#L632) (proved).
-- [7.11.E8](https://dlmf.nist.gov/7.11.E8): [fresnelS_hypergeometric](DLMF/ErrorFunctions/Relations.lean#L658) (proved).
+- [7.11.E1](https://dlmf.nist.gov/7.11.E1): [erf_lowerIncompleteGamma](DLMF/ErrorFunctions/Relations.lean#L524) (proved); [erf_lowerIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L391) (proved).
+- [7.11.E2](https://dlmf.nist.gov/7.11.E2): [erfc_upperIncompleteGamma](DLMF/ErrorFunctions/Relations.lean#L516) (proved); [erfc_upperIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L399) (proved).
+- [7.11.E3](https://dlmf.nist.gov/7.11.E3): [erfc_expIntegralE](DLMF/ErrorFunctions/Relations.lean#L539) (proved); [erfc_genExpIntEOnLog_square](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L777) (proved).
+- [7.11.E4](https://dlmf.nist.gov/7.11.E4): [erf_kummerM_pair](DLMF/ErrorFunctions/Relations.lean#L548) (proved).
+- [7.11.E5](https://dlmf.nist.gov/7.11.E5): [erfc_kummerU_pair](DLMF/ErrorFunctions/Relations.lean#L495) (proved); [erfc_kummerUOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L395) (proved); [`DLMF.Confluent.erfc_kummerUConnectionOnLog_square`](DLMF/IncompleteGamma/SpecialValues.lean#L408) (proved).
+- [7.11.E6](https://dlmf.nist.gov/7.11.E6): [fresnel_kummerM_pair](DLMF/ErrorFunctions/Relations.lean#L560) (proved).
+- [7.11.E7](https://dlmf.nist.gov/7.11.E7): [fresnelC_hypergeometric](DLMF/ErrorFunctions/Relations.lean#L625) (proved).
+- [7.11.E8](https://dlmf.nist.gov/7.11.E8): [fresnelS_hypergeometric](DLMF/ErrorFunctions/Relations.lean#L651) (proved).
 
 #### §7.12
 
-- [7.12.E1](https://dlmf.nist.gov/7.12.E1): [erfc_sector_asymptotic](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L365) (proved); [hasAsymptoticExpansion_erfc](DLMF/Confluent/IncompleteGamma.lean#L237) (proved).
-- [7.12.E2](https://dlmf.nist.gov/7.12.E2): [fresnelAuxiliaryFComplex_sector_asymptotic](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L201) (proved); [hasAsymptoticExpansion_fresnelAuxiliaryG_add_I_mul_fresnelAuxiliaryF](DLMF/Confluent/FresnelAsymptotics.lean#L103) (proved).
-- [7.12.E3](https://dlmf.nist.gov/7.12.E3): [fresnelAuxiliaryGComplex_sector_asymptotic](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L599) (proved).
-- [7.12.E4](https://dlmf.nist.gov/7.12.E4): [fresnelAsymptoticRemainder](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L50) (definition).
-- [7.12.E5](https://dlmf.nist.gov/7.12.E5): [fresnelAsymptoticRemainder](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L50) (definition).
-- [7.12.E6](https://dlmf.nist.gov/7.12.E6): [fresnelAuxiliaryFComplex_remainder_integral](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L587) (proved).
-- [7.12.E7](https://dlmf.nist.gov/7.12.E7): [fresnelAuxiliaryGComplex_remainder_integral](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L637) (proved).
+- [7.12.E1](https://dlmf.nist.gov/7.12.E1): [erfc_sector_asymptotic](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L377) (proved); [hasAsymptoticExpansion_erfc](DLMF/Confluent/IncompleteGamma.lean#L250) (proved).
+- [7.12.E2](https://dlmf.nist.gov/7.12.E2): [fresnelAuxiliaryFComplex_sector_asymptotic](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L211) (proved); [hasAsymptoticExpansion_fresnelAuxiliaryG_add_I_mul_fresnelAuxiliaryF](DLMF/Confluent/FresnelAsymptotics.lean#L106) (proved).
+- [7.12.E3](https://dlmf.nist.gov/7.12.E3): [fresnelAuxiliaryGComplex_sector_asymptotic](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L607) (proved).
+- [7.12.E4](https://dlmf.nist.gov/7.12.E4): [fresnelAsymptoticRemainder](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L59) (definition).
+- [7.12.E5](https://dlmf.nist.gov/7.12.E5): [fresnelAsymptoticRemainder](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L59) (definition).
+- [7.12.E6](https://dlmf.nist.gov/7.12.E6): [fresnelAuxiliaryFComplex_remainder_integral](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L596) (proved).
+- [7.12.E7](https://dlmf.nist.gov/7.12.E7): [fresnelAuxiliaryGComplex_remainder_integral](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L644) (proved).
 
 #### §7.13
 
-- [7.13.E1](https://dlmf.nist.gov/7.13.E1): [errorFunctionZero_asymptotic](DLMF/ErrorFunctions/Zeros.lean#L348) (admitted).
-- [7.13.E2](https://dlmf.nist.gov/7.13.E2): [errorZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L338) (definition); [errorZeroMu](DLMF/ErrorFunctions/Zeros.lean#L343) (definition).
-- [7.13.E3](https://dlmf.nist.gov/7.13.E3): [errorFunctionZero_asymptotic](DLMF/ErrorFunctions/Zeros.lean#L348) (admitted).
-- [7.13.E4](https://dlmf.nist.gov/7.13.E4): [errorZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L338) (definition); [errorZeroMu](DLMF/ErrorFunctions/Zeros.lean#L343) (definition).
-- [7.13.E5](https://dlmf.nist.gov/7.13.E5): [fresnelFunctionZero_asymptotic](DLMF/ErrorFunctions/Zeros.lean#L375) (admitted).
-- [7.13.E6](https://dlmf.nist.gov/7.13.E6): [fresnelZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L365) (definition); [fresnelZeroAlpha](DLMF/ErrorFunctions/Zeros.lean#L370) (definition).
-- [7.13.E7](https://dlmf.nist.gov/7.13.E7): [fresnelZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L365) (definition); [fresnelZeroAlpha](DLMF/ErrorFunctions/Zeros.lean#L370) (definition).
+- [7.13.E1](https://dlmf.nist.gov/7.13.E1): [errorFunctionZero_asymptotic](DLMF/ErrorFunctions/Zeros.lean#L363) (admitted).
+- [7.13.E2](https://dlmf.nist.gov/7.13.E2): [errorZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L351) (definition); [errorZeroMu](DLMF/ErrorFunctions/Zeros.lean#L357) (definition).
+- [7.13.E3](https://dlmf.nist.gov/7.13.E3): [errorFunctionZero_asymptotic](DLMF/ErrorFunctions/Zeros.lean#L363) (admitted).
+- [7.13.E4](https://dlmf.nist.gov/7.13.E4): [errorZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L351) (definition); [errorZeroMu](DLMF/ErrorFunctions/Zeros.lean#L357) (definition).
+- [7.13.E5](https://dlmf.nist.gov/7.13.E5): [fresnelFunctionZero_asymptotic](DLMF/ErrorFunctions/Zeros.lean#L392) (admitted).
+- [7.13.E6](https://dlmf.nist.gov/7.13.E6): [fresnelZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L380) (definition); [fresnelZeroAlpha](DLMF/ErrorFunctions/Zeros.lean#L386) (definition).
+- [7.13.E7](https://dlmf.nist.gov/7.13.E7): [fresnelZeroLambda](DLMF/ErrorFunctions/Zeros.lean#L380) (definition); [fresnelZeroAlpha](DLMF/ErrorFunctions/Zeros.lean#L386) (definition).
 
 #### §7.14
 
-- [7.14.E1](https://dlmf.nist.gov/7.14.E1): [erfc_fourier_halfLine](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L891) (proved).
-- [7.14.E2](https://dlmf.nist.gov/7.14.E2): [erf_laplace](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L1025) (proved).
-- [7.14.E3](https://dlmf.nist.gov/7.14.E3): [erf_sqrt_laplace](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L1121) (proved).
-- [7.14.E4](https://dlmf.nist.gov/7.14.E4): [erfc_sqrt_reciprocal_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L794) (proved).
-- [7.14.E5](https://dlmf.nist.gov/7.14.E5): [fresnelC_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L1030) (proved).
-- [7.14.E6](https://dlmf.nist.gov/7.14.E6): [fresnelS_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L1127) (proved).
-- [7.14.E7](https://dlmf.nist.gov/7.14.E7): [fresnelC_sqrt_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L1056) (proved).
-- [7.14.E8](https://dlmf.nist.gov/7.14.E8): [fresnelS_sqrt_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L1153) (proved).
+- [7.14.E1](https://dlmf.nist.gov/7.14.E1): [erfc_fourier_halfLine](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L339) (proved).
+- [7.14.E2](https://dlmf.nist.gov/7.14.E2): [erf_laplace](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L472) (proved).
+- [7.14.E3](https://dlmf.nist.gov/7.14.E3): [erf_sqrt_laplace](DLMF/ErrorFunctions/Integrals/FresnelTransforms.lean#L568) (proved).
+- [7.14.E4](https://dlmf.nist.gov/7.14.E4): [erfc_sqrt_reciprocal_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L213) (proved).
+- [7.14.E5](https://dlmf.nist.gov/7.14.E5): [fresnelC_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L448) (proved).
+- [7.14.E6](https://dlmf.nist.gov/7.14.E6): [fresnelS_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L543) (proved).
+- [7.14.E7](https://dlmf.nist.gov/7.14.E7): [fresnelC_sqrt_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L473) (proved).
+- [7.14.E8](https://dlmf.nist.gov/7.14.E8): [fresnelS_sqrt_laplace](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L568) (proved).
 
 #### §7.17
 
-- [7.17.E1](https://dlmf.nist.gov/7.17.E1): [Real.invErf](DLMF/ErrorFunctions/Basic/Inverse.lean#L37) (definition); [Real.invErfc](DLMF/ErrorFunctions/Basic/Inverse.lean#L42) (definition).
-- [7.17.E2](https://dlmf.nist.gov/7.17.E2): [invErfSeriesCoeff_initial](DLMF/ErrorFunctions/InverseGeneralized.lean#L212) (proved); [hasSum_invErf](DLMF/ErrorFunctions/InverseGeneralized.lean#L571) (proved).
-- [7.17.E3](https://dlmf.nist.gov/7.17.E3): [invErfc_asymptotic](DLMF/ErrorFunctions/InverseGeneralized.lean#L605) (admitted).
-- [7.17.E4](https://dlmf.nist.gov/7.17.E4): [invErfc_asymptotic](DLMF/ErrorFunctions/InverseGeneralized.lean#L605) (admitted).
-- [7.17.E5](https://dlmf.nist.gov/7.17.E5): [invErfcAsymptoticU](DLMF/ErrorFunctions/InverseGeneralized.lean#L595) (definition).
-- [7.17.E6](https://dlmf.nist.gov/7.17.E6): [invErfcAsymptoticV](DLMF/ErrorFunctions/InverseGeneralized.lean#L600) (definition).
+- [7.17.E1](https://dlmf.nist.gov/7.17.E1): [Real.invErf](DLMF/ErrorFunctions/Basic/Inverse.lean#L41) (definition); [Real.invErfc](DLMF/ErrorFunctions/Basic/Inverse.lean#L56) (definition).
+- [7.17.E2](https://dlmf.nist.gov/7.17.E2): [invErfSeriesCoeff_initial](DLMF/ErrorFunctions/InverseGeneralized.lean#L218) (proved); [hasSum_invErf](DLMF/ErrorFunctions/InverseGeneralized.lean#L579) (proved).
+- [7.17.E3](https://dlmf.nist.gov/7.17.E3): [invErfc_asymptotic](DLMF/ErrorFunctions/InverseGeneralized.lean#L615) (admitted).
+- [7.17.E4](https://dlmf.nist.gov/7.17.E4): [invErfc_asymptotic](DLMF/ErrorFunctions/InverseGeneralized.lean#L615) (admitted).
+- [7.17.E5](https://dlmf.nist.gov/7.17.E5): [invErfcAsymptoticU](DLMF/ErrorFunctions/InverseGeneralized.lean#L603) (definition).
+- [7.17.E6](https://dlmf.nist.gov/7.17.E6): [invErfcAsymptoticV](DLMF/ErrorFunctions/InverseGeneralized.lean#L609) (definition).
 
 #### §7.18
 
-- [7.18.E1](https://dlmf.nist.gov/7.18.E1): [iteratedErfc](DLMF/ErrorFunctions/Basic/Functions.lean#L121) (definition); [iteratedErfc_initial](DLMF/ErrorFunctions/Repeated.lean#L150) (proved).
-- [7.18.E2](https://dlmf.nist.gov/7.18.E2): [iteratedErfc](DLMF/ErrorFunctions/Basic/Functions.lean#L121) (definition); [iteratedErfc_tail](DLMF/ErrorFunctions/Repeated.lean#L286) (proved).
-- [7.18.E3](https://dlmf.nist.gov/7.18.E3): [hasDerivAt_iteratedErfc](DLMF/ErrorFunctions/Repeated.lean#L197) (proved).
-- [7.18.E4](https://dlmf.nist.gov/7.18.E4): [iteratedDeriv_scaled_erfc](DLMF/ErrorFunctions/Repeated.lean#L364) (proved).
-- [7.18.E5](https://dlmf.nist.gov/7.18.E5): [iteratedErfc_ode](DLMF/ErrorFunctions/Repeated.lean#L417) (proved); [iteratedErfc_general_solution](DLMF/ErrorFunctions/Repeated.lean#L471) (proved).
-- [7.18.E6](https://dlmf.nist.gov/7.18.E6): [iteratedErfc_hasSum](DLMF/ErrorFunctions/Repeated.lean#L563) (proved).
-- [7.18.E7](https://dlmf.nist.gov/7.18.E7): [iteratedErfc_recurrence](DLMF/ErrorFunctions/Repeated.lean#L317) (proved).
-- [7.18.E8](https://dlmf.nist.gov/7.18.E8): [iteratedErfc_hermite](DLMF/ErrorFunctions/Repeated.lean#L576) (proved).
-- [7.18.E9](https://dlmf.nist.gov/7.18.E9): [iteratedErfc_kummerM](DLMF/ErrorFunctions/Repeated.lean#L631) (proved).
-- [7.18.E10](https://dlmf.nist.gov/7.18.E10): [iteratedErfc_kummerU](DLMF/ErrorFunctions/Repeated.lean#L682) (proved); [iteratedErfc_kummerUOnLog](DLMF/ErrorFunctions/Repeated.lean#L715) (proved).
-- [7.18.E11](https://dlmf.nist.gov/7.18.E11): [iteratedErfc_parabolicCylinderU](DLMF/ErrorFunctions/Repeated.lean#L739) (proved).
-- [7.18.E12](https://dlmf.nist.gov/7.18.E12): [iteratedErfc_probability](DLMF/ErrorFunctions/Repeated.lean#L749) (proved).
-- [7.18.E13](https://dlmf.nist.gov/7.18.E13): [iteratedErfc_continuedFraction](DLMF/ErrorFunctions/Repeated.lean#L760) (proved).
-- [7.18.E14](https://dlmf.nist.gov/7.18.E14): [iteratedErfc_asymptotic](DLMF/ErrorFunctions/Repeated.lean#L1079) (proved).
+- [7.18.E1](https://dlmf.nist.gov/7.18.E1): [iteratedErfc](DLMF/ErrorFunctions/Basic/Functions.lean#L207) (definition); [iteratedErfc_initial](DLMF/ErrorFunctions/RepeatedPCF.lean#L161) (proved).
+- [7.18.E2](https://dlmf.nist.gov/7.18.E2): [iteratedErfc](DLMF/ErrorFunctions/Basic/Functions.lean#L207) (definition); [iteratedErfc_tail](DLMF/ErrorFunctions/RepeatedPCF.lean#L297) (proved).
+- [7.18.E3](https://dlmf.nist.gov/7.18.E3): [hasDerivAt_iteratedErfc](DLMF/ErrorFunctions/RepeatedPCF.lean#L207) (proved).
+- [7.18.E4](https://dlmf.nist.gov/7.18.E4): [iteratedDeriv_scaled_erfc](DLMF/ErrorFunctions/RepeatedPCF.lean#L377) (proved).
+- [7.18.E5](https://dlmf.nist.gov/7.18.E5): [iteratedErfc_ode](DLMF/ErrorFunctions/RepeatedPCF.lean#L429) (proved); [iteratedErfc_general_solution](DLMF/ErrorFunctions/RepeatedPCF.lean#L484) (proved).
+- [7.18.E6](https://dlmf.nist.gov/7.18.E6): [iteratedErfc_hasSum](DLMF/ErrorFunctions/RepeatedPCF.lean#L577) (proved).
+- [7.18.E7](https://dlmf.nist.gov/7.18.E7): [iteratedErfc_recurrence](DLMF/ErrorFunctions/RepeatedPCF.lean#L330) (proved).
+- [7.18.E8](https://dlmf.nist.gov/7.18.E8): [iteratedErfc_hermite](DLMF/ErrorFunctions/Repeated.lean#L64) (proved).
+- [7.18.E9](https://dlmf.nist.gov/7.18.E9): [iteratedErfc_kummerM](DLMF/ErrorFunctions/Repeated.lean#L117) (proved).
+- [7.18.E10](https://dlmf.nist.gov/7.18.E10): [iteratedErfc_kummerU](DLMF/ErrorFunctions/Repeated.lean#L167) (proved); [iteratedErfc_kummerUOnLog](DLMF/ErrorFunctions/Repeated.lean#L715) (proved); [`DLMF.Confluent.iteratedErfc_kummerUConnectionOnLog`](DLMF/ErrorFunctions/Repeated.lean#L199) (proved).
+- [7.18.E11](https://dlmf.nist.gov/7.18.E11): [iteratedErfc_parabolicCylinderU](DLMF/ErrorFunctions/Repeated.lean#L224) (proved).
+- [7.18.E12](https://dlmf.nist.gov/7.18.E12): [iteratedErfc_probability](DLMF/ErrorFunctions/Repeated.lean#L234) (proved).
+- [7.18.E13](https://dlmf.nist.gov/7.18.E13): [iteratedErfc_continuedFraction](DLMF/ErrorFunctions/Repeated.lean#L245) (proved).
+- [7.18.E14](https://dlmf.nist.gov/7.18.E14): [iteratedErfc_asymptotic](DLMF/ErrorFunctions/Repeated.lean#L559) (proved).
 
 #### §7.19
 
-- [7.19.E1](https://dlmf.nist.gov/7.19.E1): [Real.voigtU](DLMF/ErrorFunctions/Basic/Functions.lean#L127) (definition).
-- [7.19.E2](https://dlmf.nist.gov/7.19.E2): [Real.voigtV](DLMF/ErrorFunctions/Basic/Functions.lean#L132) (definition).
-- [7.19.E3](https://dlmf.nist.gov/7.19.E3): [voigt_erfc](DLMF/ErrorFunctions/Voigt.lean#L288) (proved).
-- [7.19.E4](https://dlmf.nist.gov/7.19.E4): [Real.voigtH](DLMF/ErrorFunctions/Basic/Functions.lean#L137) (definition); [Real.voigtH_eq_voigtU](DLMF/ErrorFunctions/Voigt.lean#L320) (proved).
-- [7.19.E5](https://dlmf.nist.gov/7.19.E5): [Real.voigt_limits](DLMF/ErrorFunctions/Voigt.lean#L348) (proved).
-- [7.19.E6](https://dlmf.nist.gov/7.19.E6): [Real.voigt_symmetry](DLMF/ErrorFunctions/Basic/Properties.lean#L257) (proved).
+- [7.19.E1](https://dlmf.nist.gov/7.19.E1): [Real.voigtU](DLMF/ErrorFunctions/Basic/Functions.lean#L235) (definition).
+- [7.19.E2](https://dlmf.nist.gov/7.19.E2): [Real.voigtV](DLMF/ErrorFunctions/Basic/Functions.lean#L249) (definition).
+- [7.19.E3](https://dlmf.nist.gov/7.19.E3): [voigt_erfc](DLMF/ErrorFunctions/Voigt.lean#L291) (proved).
+- [7.19.E4](https://dlmf.nist.gov/7.19.E4): [Real.voigtH](DLMF/ErrorFunctions/Basic/Functions.lean#L263) (definition); [Real.voigtH_eq_voigtU](DLMF/ErrorFunctions/Voigt.lean#L322) (proved).
+- [7.19.E5](https://dlmf.nist.gov/7.19.E5): [Real.voigt_limits](DLMF/ErrorFunctions/Voigt.lean#L349) (proved).
+- [7.19.E6](https://dlmf.nist.gov/7.19.E6): [Real.voigt_symmetry](DLMF/ErrorFunctions/Basic/Properties.lean#L260) (proved).
 - [7.19.E7](https://dlmf.nist.gov/7.19.E7): [Real.voigt_bounds](DLMF/ErrorFunctions/Voigt.lean#L393) (proved).
-- [7.19.E8](https://dlmf.nist.gov/7.19.E8): [Real.voigtV_derivative_relation](DLMF/ErrorFunctions/Voigt.lean#L435) (proved).
-- [7.19.E9](https://dlmf.nist.gov/7.19.E9): [Real.voigtU_derivative_relation](DLMF/ErrorFunctions/Voigt.lean#L447) (proved).
-- [7.19.E10](https://dlmf.nist.gov/7.19.E10): [Real.voigtU_fourier_laplace](DLMF/ErrorFunctions/Voigt.lean#L459) (proved).
-- [7.19.E11](https://dlmf.nist.gov/7.19.E11): [Real.voigtV_fourier_laplace](DLMF/ErrorFunctions/Voigt.lean#L473) (proved).
+- [7.19.E8](https://dlmf.nist.gov/7.19.E8): [Real.voigtV_derivative_relation](DLMF/ErrorFunctions/Voigt.lean#L434) (proved).
+- [7.19.E9](https://dlmf.nist.gov/7.19.E9): [Real.voigtU_derivative_relation](DLMF/ErrorFunctions/Voigt.lean#L445) (proved).
+- [7.19.E10](https://dlmf.nist.gov/7.19.E10): [Real.voigtU_fourier_laplace](DLMF/ErrorFunctions/Voigt.lean#L456) (proved).
+- [7.19.E11](https://dlmf.nist.gov/7.19.E11): [Real.voigtV_fourier_laplace](DLMF/ErrorFunctions/Voigt.lean#L469) (proved).
 
 ### Chapter 8
 
 #### §8.2
 
-- [8.2.E1](https://dlmf.nist.gov/8.2.E1): [lowerIncompleteGamma_eq_integral](DLMF/Confluent/IncompleteGamma.lean#L166) (proved); [lowerIncompleteGamma_segment_integral](DLMF/IncompleteGamma/ContinuedProperties.lean#L124) (proved); Mathlib: [`Complex.partialGamma`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Complex.partialGamma); TauCeti: [`TauCeti.lowerIncompleteGamma_eq_integral`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/IncompleteGamma.lean#L123).
-- [8.2.E2](https://dlmf.nist.gov/8.2.E2): [upperIncompleteGamma_eq_integral](DLMF/Confluent/IncompleteGamma.lean#L92) (proved); [upperIncompleteGamma_horizontal_integral](DLMF/IncompleteGamma/ContinuedProperties.lean#L584) (proved).
-- [8.2.E3](https://dlmf.nist.gov/8.2.E3): [lowerIncompleteGamma_add_upperIncompleteGamma](DLMF/Confluent/IncompleteGamma.lean#L143) (proved).
-- [8.2.E4](https://dlmf.nist.gov/8.2.E4): [regularizedGamma](DLMF/IncompleteGamma/Basic.lean#L49) (definition); [regularizedIncompleteGammaQ](DLMF/IncompleteGamma/Basic.lean#L56) (definition); [regularizedGamma_eq](DLMF/IncompleteGamma/Regularized.lean#L46) (proved); [regularizedIncompleteGammaQ_eq](DLMF/IncompleteGamma/Regularized.lean#L88) (proved); TauCeti: [`TauCeti.regularizedGamma_eq_div`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/IncompleteGamma.lean#L146); [`DLMF.Confluent.regularizedIncompleteGammaQ_eq'`](DLMF/IncompleteGamma/Regularized.lean#L70) (proved).
-- [8.2.E5](https://dlmf.nist.gov/8.2.E5): [regularizedGamma_add_regularizedIncompleteGammaQ](DLMF/IncompleteGamma/Regularized.lean#L64) (proved); [regularizedGamma_add_regularizedIncompleteGammaQ'](DLMF/IncompleteGamma/Regularized.lean#L56) (proved).
-- [8.2.E6](https://dlmf.nist.gov/8.2.E6): [tricomiIncompleteGamma_eq](DLMF/Statistical/IncompleteGamma.lean#L116) (proved).
-- [8.2.E7](https://dlmf.nist.gov/8.2.E7): [tricomiIncompleteGamma_eq_regularizedGamma](DLMF/IncompleteGamma/Regularized.lean#L104) (proved); [tricomiIncompleteGamma_integral](DLMF/IncompleteGamma/ContinuedProperties.lean#L108) (proved); [`DLMF.Confluent.tricomiIncompleteGamma_eq_regularizedGamma'`](DLMF/IncompleteGamma/Regularized.lean#L95) (proved).
-- [8.2.E8](https://dlmf.nist.gov/8.2.E8): [lowerIncompleteGammaOnLog_monodromy](DLMF/IncompleteGamma/ContinuedProperties.lean#L472) (proved).
-- [8.2.E9](https://dlmf.nist.gov/8.2.E9): [upperIncompleteGammaOnLog_monodromy](DLMF/IncompleteGamma/ContinuedProperties.lean#L483) (proved); [upperIncompleteGammaOnLog_monodromy_limit](DLMF/IncompleteGamma/ContinuedProperties.lean#L497) (proved).
-- [8.2.E10](https://dlmf.nist.gov/8.2.E10): [upperIncompleteGammaOnLog_jump](DLMF/IncompleteGamma/ContinuedProperties.lean#L519) (proved).
-- [8.2.E11](https://dlmf.nist.gov/8.2.E11): [upperIncompleteGammaOnLog_halfTurn](DLMF/IncompleteGamma/ContinuedProperties.lean#L508) (proved).
-- [8.2.E12](https://dlmf.nist.gov/8.2.E12): [lower_upperIncompleteGamma_ode](DLMF/IncompleteGamma/ContinuedProperties.lean#L618) (proved).
-- [8.2.E13](https://dlmf.nist.gov/8.2.E13): [upperIncompleteGamma_scaled_ode](DLMF/IncompleteGamma/ContinuedProperties.lean#L655) (proved).
-- [8.2.E14](https://dlmf.nist.gov/8.2.E14): [tricomiIncompleteGamma_ode](DLMF/IncompleteGamma/ContinuedProperties.lean#L689) (proved).
+- [8.2.E1](https://dlmf.nist.gov/8.2.E1): [lowerIncompleteGamma_eq_integral](DLMF/Confluent/IncompleteGamma.lean#L179) (proved); [lowerIncompleteGamma_segment_integral](DLMF/IncompleteGamma/ContinuedProperties.lean#L139) (proved); Mathlib: [`Complex.partialGamma`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Complex.partialGamma); TauCeti: [`TauCeti.lowerIncompleteGamma_eq_integral`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/IncompleteGamma.lean#L123).
+- [8.2.E2](https://dlmf.nist.gov/8.2.E2): [upperIncompleteGamma_eq_integral](DLMF/Confluent/IncompleteGamma.lean#L105) (proved); [upperIncompleteGamma_horizontal_integral](DLMF/IncompleteGamma/ContinuedProperties.lean#L598) (proved).
+- [8.2.E3](https://dlmf.nist.gov/8.2.E3): [lowerIncompleteGamma_add_upperIncompleteGamma](DLMF/Confluent/IncompleteGamma.lean#L156) (proved).
+- [8.2.E4](https://dlmf.nist.gov/8.2.E4): [regularizedGamma](DLMF/IncompleteGamma/Basic/Definitions.lean#L64) (definition); [regularizedIncompleteGammaQ](DLMF/IncompleteGamma/Basic/Definitions.lean#L73) (definition); [regularizedGamma_eq](DLMF/IncompleteGamma/Regularized.lean#L46) (proved); [regularizedIncompleteGammaQ_eq](DLMF/IncompleteGamma/Regularized.lean#L75) (proved); TauCeti: [`TauCeti.regularizedGamma_eq_div`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/IncompleteGamma.lean#L146); [`DLMF.Confluent.regularizedIncompleteGammaQ_eq'`](DLMF/IncompleteGamma/Regularized.lean#L57) (proved).
+- [8.2.E5](https://dlmf.nist.gov/8.2.E5): [regularizedGamma_add_regularizedIncompleteGammaQ](DLMF/IncompleteGamma/Basic/Definitions.lean#L133) (proved); [regularizedGamma_add_regularizedIncompleteGammaQ'](DLMF/IncompleteGamma/Basic/Definitions.lean#L124) (proved).
+- [8.2.E6](https://dlmf.nist.gov/8.2.E6): [tricomiIncompleteGamma_eq](DLMF/Statistical/IncompleteGamma.lean#L127) (proved).
+- [8.2.E7](https://dlmf.nist.gov/8.2.E7): [tricomiIncompleteGamma_eq_regularizedGamma](DLMF/IncompleteGamma/Regularized.lean#L91) (proved); [tricomiIncompleteGamma_integral](DLMF/IncompleteGamma/ContinuedProperties.lean#L124) (proved); [`DLMF.Confluent.tricomiIncompleteGamma_eq_regularizedGamma'`](DLMF/IncompleteGamma/Regularized.lean#L82) (proved).
+- [8.2.E8](https://dlmf.nist.gov/8.2.E8): [lowerIncompleteGammaOnLog_monodromy](DLMF/IncompleteGamma/ContinuedProperties.lean#L487) (proved).
+- [8.2.E9](https://dlmf.nist.gov/8.2.E9): [upperIncompleteGammaOnLog_monodromy](DLMF/IncompleteGamma/ContinuedProperties.lean#L498) (proved); [upperIncompleteGammaOnLog_monodromy_limit](DLMF/IncompleteGamma/ContinuedProperties.lean#L512) (proved).
+- [8.2.E10](https://dlmf.nist.gov/8.2.E10): [upperIncompleteGammaOnLog_jump](DLMF/IncompleteGamma/ContinuedProperties.lean#L534) (proved).
+- [8.2.E11](https://dlmf.nist.gov/8.2.E11): [upperIncompleteGammaOnLog_halfTurn](DLMF/IncompleteGamma/ContinuedProperties.lean#L523) (proved).
+- [8.2.E12](https://dlmf.nist.gov/8.2.E12): [lower_upperIncompleteGamma_ode](DLMF/IncompleteGamma/ContinuedProperties.lean#L632) (proved).
+- [8.2.E13](https://dlmf.nist.gov/8.2.E13): [upperIncompleteGamma_scaled_ode](DLMF/IncompleteGamma/ContinuedProperties.lean#L669) (proved).
+- [8.2.E14](https://dlmf.nist.gov/8.2.E14): [tricomiIncompleteGamma_ode](DLMF/IncompleteGamma/ContinuedProperties.lean#L703) (proved).
 
 #### §8.4
 
-- [8.4.E1](https://dlmf.nist.gov/8.4.E1): [lowerIncompleteGamma_half_square](DLMF/IncompleteGamma/SpecialValues.lean#L51) (proved); [erf_lowerIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L378) (proved).
-- [8.4.E2](https://dlmf.nist.gov/8.4.E2): [tricomiIncompleteGamma_zero](DLMF/IncompleteGamma/SpecialValues.lean#L68) (proved).
-- [8.4.E3](https://dlmf.nist.gov/8.4.E3): [tricomiIncompleteGamma_half_negative_square](DLMF/IncompleteGamma/SpecialValues.lean#L75) (proved).
-- [8.4.E4](https://dlmf.nist.gov/8.4.E4): [upperIncompleteGamma_zero_E1](DLMF/IncompleteGamma/SpecialValues.lean#L86) (proved).
-- [8.4.E5](https://dlmf.nist.gov/8.4.E5): [upperIncompleteGamma_one](DLMF/Confluent/IncompleteGamma.lean#L205) (proved).
-- [8.4.E6](https://dlmf.nist.gov/8.4.E6): [upperIncompleteGamma_one_half_sq](DLMF/Confluent/IncompleteGamma.lean#L210) (proved); [upperIncompleteGamma_half_square](DLMF/IncompleteGamma/SpecialValues.lean#L93) (proved); [erfc_upperIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L386) (proved).
-- [8.4.E7](https://dlmf.nist.gov/8.4.E7): [lowerIncompleteGamma_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L103) (proved).
-- [8.4.E8](https://dlmf.nist.gov/8.4.E8): [upperIncompleteGamma_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L115) (proved).
-- [8.4.E9](https://dlmf.nist.gov/8.4.E9): [regularizedGamma_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L126) (proved).
-- [8.4.E10](https://dlmf.nist.gov/8.4.E10): [regularizedIncompleteGammaQ_nat_succ](DLMF/IncompleteGamma/Regularized.lean#L133) (proved); [regularizedIncompleteGammaQ_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L134) (proved).
-- [8.4.E11](https://dlmf.nist.gov/8.4.E11): [regularizedGamma_nat_succ](DLMF/IncompleteGamma/Regularized.lean#L148) (proved); [expPartialSum](DLMF/Elementary/LogExpIntegrals.lean#L260) (definition).
-- [8.4.E12](https://dlmf.nist.gov/8.4.E12): [tricomiIncompleteGamma_neg_nat](DLMF/Statistical/IncompleteGamma.lean#L136) (proved).
-- [8.4.E13](https://dlmf.nist.gov/8.4.E13): [upperIncompleteGamma_one_minus_nat](DLMF/IncompleteGamma/SpecialValues.lean#L142) (proved).
-- [8.4.E14](https://dlmf.nist.gov/8.4.E14): [regularizedIncompleteGammaQ_half_nat](DLMF/IncompleteGamma/SpecialValues.lean#L150) (proved).
-- [8.4.E15](https://dlmf.nist.gov/8.4.E15): [upperIncompleteGamma_neg_nat_finite](DLMF/IncompleteGamma/SpecialValues.lean#L179) (proved); [upperIncompleteGamma_neg_nat_hasSum](DLMF/IncompleteGamma/SpecialValues.lean#L204) (proved).
+- [8.4.E1](https://dlmf.nist.gov/8.4.E1): [lowerIncompleteGamma_half_square](DLMF/IncompleteGamma/SpecialValues.lean#L70) (proved); [erf_lowerIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L391) (proved).
+- [8.4.E2](https://dlmf.nist.gov/8.4.E2): [tricomiIncompleteGamma_zero](DLMF/IncompleteGamma/SpecialValues.lean#L87) (proved).
+- [8.4.E3](https://dlmf.nist.gov/8.4.E3): [tricomiIncompleteGamma_half_negative_square](DLMF/IncompleteGamma/SpecialValues.lean#L93) (proved).
+- [8.4.E4](https://dlmf.nist.gov/8.4.E4): [upperIncompleteGamma_zero_E1](DLMF/IncompleteGamma/SpecialValues.lean#L104) (proved).
+- [8.4.E5](https://dlmf.nist.gov/8.4.E5): [upperIncompleteGamma_one](DLMF/Confluent/IncompleteGamma.lean#L218) (proved).
+- [8.4.E6](https://dlmf.nist.gov/8.4.E6): [upperIncompleteGamma_one_half_sq](DLMF/Confluent/IncompleteGamma.lean#L223) (proved); [upperIncompleteGamma_half_square](DLMF/IncompleteGamma/SpecialValues.lean#L110) (proved); [erfc_upperIncompleteGammaOnLog_square](DLMF/IncompleteGamma/SpecialValues.lean#L399) (proved).
+- [8.4.E7](https://dlmf.nist.gov/8.4.E7): [lowerIncompleteGamma_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L119) (proved).
+- [8.4.E8](https://dlmf.nist.gov/8.4.E8): [upperIncompleteGamma_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L131) (proved).
+- [8.4.E9](https://dlmf.nist.gov/8.4.E9): [regularizedGamma_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L141) (proved).
+- [8.4.E10](https://dlmf.nist.gov/8.4.E10): [regularizedIncompleteGammaQ_nat_succ](DLMF/IncompleteGamma/Regularized.lean#L120) (proved); [regularizedIncompleteGammaQ_nat_succ_expPartialSum](DLMF/IncompleteGamma/SpecialValues.lean#L148) (proved).
+- [8.4.E11](https://dlmf.nist.gov/8.4.E11): [regularizedGamma_nat_succ](DLMF/IncompleteGamma/Regularized.lean#L135) (proved); [expPartialSum](DLMF/Elementary/LogExpIntegrals.lean#L262) (definition).
+- [8.4.E12](https://dlmf.nist.gov/8.4.E12): [tricomiIncompleteGamma_neg_nat](DLMF/Statistical/IncompleteGamma.lean#L147) (proved).
+- [8.4.E13](https://dlmf.nist.gov/8.4.E13): [upperIncompleteGamma_one_minus_nat](DLMF/IncompleteGamma/SpecialValues.lean#L155) (proved).
+- [8.4.E14](https://dlmf.nist.gov/8.4.E14): [regularizedIncompleteGammaQ_half_nat](DLMF/IncompleteGamma/SpecialValues.lean#L163) (proved).
+- [8.4.E15](https://dlmf.nist.gov/8.4.E15): [upperIncompleteGamma_neg_nat_finite](DLMF/IncompleteGamma/SpecialValues.lean#L192) (proved); [upperIncompleteGamma_neg_nat_hasSum](DLMF/IncompleteGamma/SpecialValues.lean#L217) (proved).
 
 #### §8.5
 
-- [8.5.E1](https://dlmf.nist.gov/8.5.E1): [lowerIncompleteGamma_eq_regularized](DLMF/Confluent/IncompleteGamma.lean#L112) (proved); [lowerIncompleteGamma_kummerM_pair](DLMF/IncompleteGamma/SpecialValues.lean#L266) (proved).
-- [8.5.E2](https://dlmf.nist.gov/8.5.E2): [tricomiIncompleteGamma_regularized_pair](DLMF/IncompleteGamma/SpecialValues.lean#L280) (proved).
-- [8.5.E3](https://dlmf.nist.gov/8.5.E3): [upperIncompleteGamma_kummerU_pair](DLMF/IncompleteGamma/SpecialValues.lean#L291) (proved).
-- [8.5.E4](https://dlmf.nist.gov/8.5.E4): [lowerIncompleteGamma_whittakerM](DLMF/IncompleteGamma/SpecialValues.lean#L301) (proved).
-- [8.5.E5](https://dlmf.nist.gov/8.5.E5): [upperIncompleteGamma_whittakerW](DLMF/IncompleteGamma/SpecialValues.lean#L317) (proved).
+- [8.5.E1](https://dlmf.nist.gov/8.5.E1): [lowerIncompleteGamma_eq_regularized](DLMF/Confluent/IncompleteGamma.lean#L125) (proved); [lowerIncompleteGamma_kummerM_pair](DLMF/IncompleteGamma/SpecialValues.lean#L279) (proved).
+- [8.5.E2](https://dlmf.nist.gov/8.5.E2): [tricomiIncompleteGamma_regularized_pair](DLMF/IncompleteGamma/SpecialValues.lean#L293) (proved).
+- [8.5.E3](https://dlmf.nist.gov/8.5.E3): [upperIncompleteGamma_kummerU_pair](DLMF/IncompleteGamma/SpecialValues.lean#L304) (proved).
+- [8.5.E4](https://dlmf.nist.gov/8.5.E4): [lowerIncompleteGamma_whittakerM](DLMF/IncompleteGamma/SpecialValues.lean#L314) (proved).
+- [8.5.E5](https://dlmf.nist.gov/8.5.E5): [upperIncompleteGamma_whittakerW](DLMF/IncompleteGamma/SpecialValues.lean#L330) (proved).
 
 #### §8.6
 
-- [8.6.E1](https://dlmf.nist.gov/8.6.E1): [lowerIncompleteGamma_trigonometric_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L103) (proved).
-- [8.6.E2](https://dlmf.nist.gov/8.6.E2): [lowerIncompleteGamma_besselJ_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L185) (proved).
-- [8.6.E3](https://dlmf.nist.gov/8.6.E3): [lowerIncompleteGamma_logarithmic_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L306) (proved).
-- [8.6.E4](https://dlmf.nist.gov/8.6.E4): [upperIncompleteGamma_stieltjes_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L343) (proved).
-- [8.6.E5](https://dlmf.nist.gov/8.6.E5): [upperIncompleteGamma_laplace_integral_complex](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L361) (proved).
-- [8.6.E6](https://dlmf.nist.gov/8.6.E6): [upperIncompleteGamma_besselK_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L373) (proved).
-- [8.6.E7](https://dlmf.nist.gov/8.6.E7): [upperIncompleteGamma_logarithmic_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L394) (proved).
-- [8.6.E8](https://dlmf.nist.gov/8.6.E8): [lowerIncompleteGamma_circle_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L418) (proved).
-- [8.6.E9](https://dlmf.nist.gov/8.6.E9): [upperGammaIndentPV_converges](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L486) (proved); [upperIncompleteGamma_indented_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L537) (admitted).
-- [8.6.E10](https://dlmf.nist.gov/8.6.E10): [lowerIncompleteGamma_mellinBarnes](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L983) (proved).
-- [8.6.E11](https://dlmf.nist.gov/8.6.E11): [upperIncompleteGamma_mellinBarnes](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L678) (proved).
-- [8.6.E12](https://dlmf.nist.gov/8.6.E12): [upperIncompleteGamma_mellinBarnes_continued](DLMF/IncompleteGamma/Representations/UpperBarnes.lean#L951) (proved).
+- [8.6.E1](https://dlmf.nist.gov/8.6.E1): [lowerIncompleteGamma_trigonometric_integral](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L121) (proved).
+- [8.6.E2](https://dlmf.nist.gov/8.6.E2): [lowerIncompleteGamma_besselJ_integral](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L203) (proved).
+- [8.6.E3](https://dlmf.nist.gov/8.6.E3): [lowerIncompleteGamma_logarithmic_integral](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L323) (proved).
+- [8.6.E4](https://dlmf.nist.gov/8.6.E4): [upperIncompleteGamma_stieltjes_integral](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L359) (proved).
+- [8.6.E5](https://dlmf.nist.gov/8.6.E5): [upperIncompleteGamma_laplace_integral_complex](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L377) (proved).
+- [8.6.E6](https://dlmf.nist.gov/8.6.E6): [upperIncompleteGamma_besselK_integral](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L389) (proved).
+- [8.6.E7](https://dlmf.nist.gov/8.6.E7): [upperIncompleteGamma_logarithmic_integral](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L409) (proved).
+- [8.6.E8](https://dlmf.nist.gov/8.6.E8): [lowerIncompleteGamma_circle_integral](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L432) (proved).
+- [8.6.E9](https://dlmf.nist.gov/8.6.E9): [upperGammaIndentPV_converges](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L469) (proved); [upperIncompleteGamma_indented_integral](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L92) (proved).
+- [8.6.E10](https://dlmf.nist.gov/8.6.E10): [lowerIncompleteGamma_mellinBarnes](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L569) (proved).
+- [8.6.E11](https://dlmf.nist.gov/8.6.E11): [upperIncompleteGamma_mellinBarnes](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L264) (proved).
+- [8.6.E12](https://dlmf.nist.gov/8.6.E12): [upperIncompleteGamma_mellinBarnes_continued](DLMF/IncompleteGamma/Representations/UpperBarnes.lean#L485) (proved).
 
 #### §8.7
 
-- [8.7.E1](https://dlmf.nist.gov/8.7.E1): [lowerIncompleteGamma_eq_tsum](DLMF/Statistical/IncompleteGamma.lean#L58) (proved); [tricomiIncompleteGamma_eq_tsum](DLMF/Statistical/IncompleteGamma.lean#L101) (proved); [tricomiIncompleteGamma_hasSum_exponential](DLMF/IncompleteGamma/ContinuedProperties.lean#L48) (proved); [tricomiIncompleteGamma_hasSum_alternating](DLMF/IncompleteGamma/SeriesRecurrences.lean#L55) (proved).
-- [8.7.E2](https://dlmf.nist.gov/8.7.E2): [incompleteGamma_increment_series](DLMF/IncompleteGamma/SeriesRecurrences.lean#L107) (proved).
-- [8.7.E3](https://dlmf.nist.gov/8.7.E3): [upperIncompleteGamma_hasSum_alternating](DLMF/IncompleteGamma/SeriesRecurrences.lean#L259) (proved); [upperIncompleteGamma_hasSum_exponential](DLMF/IncompleteGamma/SeriesRecurrences.lean#L282) (proved).
-- [8.7.E4](https://dlmf.nist.gov/8.7.E4): [lowerIncompleteGamma_besselI_series](DLMF/IncompleteGamma/SeriesRecurrences.lean#L761) (proved).
-- [8.7.E5](https://dlmf.nist.gov/8.7.E5): [tricomiIncompleteGamma_sphericalI_series](DLMF/IncompleteGamma/SeriesRecurrences.lean#L840) (proved).
-- [8.7.E6](https://dlmf.nist.gov/8.7.E6): [upperIncompleteGamma_laguerre_series](DLMF/IncompleteGamma/SeriesRecurrences.lean#L850) (admitted).
+- [8.7.E1](https://dlmf.nist.gov/8.7.E1): [lowerIncompleteGamma_eq_tsum](DLMF/Statistical/IncompleteGamma.lean#L65) (proved); [tricomiIncompleteGamma_eq_tsum](DLMF/Statistical/IncompleteGamma.lean#L111) (proved); [tricomiIncompleteGamma_hasSum_exponential](DLMF/IncompleteGamma/ContinuedProperties.lean#L65) (proved); [tricomiIncompleteGamma_hasSum_alternating](DLMF/IncompleteGamma/IncrementSeries.lean#L59) (proved).
+- [8.7.E2](https://dlmf.nist.gov/8.7.E2): [incompleteGamma_increment_series](DLMF/IncompleteGamma/IncrementSeries.lean#L111) (proved).
+- [8.7.E3](https://dlmf.nist.gov/8.7.E3): [upperIncompleteGamma_hasSum_alternating](DLMF/IncompleteGamma/IncrementSeries.lean#L264) (proved); [upperIncompleteGamma_hasSum_exponential](DLMF/IncompleteGamma/IncrementSeries.lean#L287) (proved).
+- [8.7.E4](https://dlmf.nist.gov/8.7.E4): [lowerIncompleteGamma_besselI_series](DLMF/IncompleteGamma/SeriesRecurrences.lean#L172) (proved).
+- [8.7.E5](https://dlmf.nist.gov/8.7.E5): [tricomiIncompleteGamma_sphericalI_series](DLMF/IncompleteGamma/SeriesRecurrences.lean#L251) (proved).
+- [8.7.E6](https://dlmf.nist.gov/8.7.E6): [upperIncompleteGamma_laguerre_series](DLMF/IncompleteGamma/SeriesRecurrences.lean#L261) (proved).
 
 #### §8.8
 
-- [8.8.E1](https://dlmf.nist.gov/8.8.E1): [lowerIncompleteGamma_add_one](DLMF/Statistical/IncompleteGamma.lean#L42) (proved); Mathlib: [`Complex.partialGamma_add_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Complex.partialGamma_add_one).
-- [8.8.E2](https://dlmf.nist.gov/8.8.E2): [upperIncompleteGamma_add_one](DLMF/Confluent/IncompleteGamma.lean#L195) (proved).
-- [8.8.E3](https://dlmf.nist.gov/8.8.E3): [incompleteGamma_threeTerm](DLMF/IncompleteGamma/SeriesRecurrences.lean#L860) (proved).
-- [8.8.E4](https://dlmf.nist.gov/8.8.E4): [tricomiIncompleteGamma_recurrence](DLMF/IncompleteGamma/ContinuedProperties.lean#L62) (proved).
-- [8.8.E5](https://dlmf.nist.gov/8.8.E5): [regularizedGamma_add_one](DLMF/IncompleteGamma/Regularized.lean#L122) (proved).
-- [8.8.E6](https://dlmf.nist.gov/8.8.E6): [regularizedIncompleteGammaQ_add_one](DLMF/IncompleteGamma/Regularized.lean#L110) (proved).
-- [8.8.E7](https://dlmf.nist.gov/8.8.E7): [lowerIncompleteGamma_shift_up](DLMF/IncompleteGamma/SeriesRecurrences.lean#L878) (proved).
-- [8.8.E8](https://dlmf.nist.gov/8.8.E8): [lowerIncompleteGamma_shift_down](DLMF/IncompleteGamma/SeriesRecurrences.lean#L927) (proved).
-- [8.8.E9](https://dlmf.nist.gov/8.8.E9): [upperIncompleteGamma_shift_up](DLMF/IncompleteGamma/SeriesRecurrences.lean#L943) (proved).
-- [8.8.E10](https://dlmf.nist.gov/8.8.E10): [upperIncompleteGamma_shift_down](DLMF/IncompleteGamma/SeriesRecurrences.lean#L957) (proved).
-- [8.8.E11](https://dlmf.nist.gov/8.8.E11): [regularizedGamma_shift_up](DLMF/IncompleteGamma/ContinuedProperties.lean#L80) (proved).
-- [8.8.E12](https://dlmf.nist.gov/8.8.E12): [regularizedIncompleteGammaQ_shift_up](DLMF/IncompleteGamma/ContinuedProperties.lean#L98) (proved).
-- [8.8.E13](https://dlmf.nist.gov/8.8.E13): [hasDerivAt_lowerIncompleteGamma_ofReal](DLMF/Statistical/IncompleteGamma.lean#L77) (proved); [hasDerivAt_incompleteGamma](DLMF/IncompleteGamma/ContinuedProperties.lean#L604) (proved).
-- [8.8.E14](https://dlmf.nist.gov/8.8.E14): [tricomiIncompleteGamma_deriv_parameter_zero](DLMF/IncompleteGamma/SeriesRecurrences.lean#L973) (proved).
-- [8.8.E15](https://dlmf.nist.gov/8.8.E15): [lowerIncompleteGamma_iteratedDeriv_scaled_power](DLMF/IncompleteGamma/SeriesRecurrences.lean#L986) (proved).
-- [8.8.E16](https://dlmf.nist.gov/8.8.E16): [upperIncompleteGamma_iteratedDeriv_scaled_power](DLMF/IncompleteGamma/SeriesRecurrences.lean#L1019) (proved).
-- [8.8.E17](https://dlmf.nist.gov/8.8.E17): [lowerIncompleteGamma_iteratedDeriv_scaled_exp](DLMF/IncompleteGamma/SeriesRecurrences.lean#L1063) (proved).
-- [8.8.E18](https://dlmf.nist.gov/8.8.E18): [tricomiIncompleteGamma_iteratedDeriv_scaled](DLMF/IncompleteGamma/SeriesRecurrences.lean#L1160) (proved).
-- [8.8.E19](https://dlmf.nist.gov/8.8.E19): [upperIncompleteGamma_iteratedDeriv_scaled_exp](DLMF/IncompleteGamma/SeriesRecurrences.lean#L1094) (proved).
+- [8.8.E1](https://dlmf.nist.gov/8.8.E1): [lowerIncompleteGamma_add_one](DLMF/Statistical/IncompleteGamma.lean#L49) (proved); Mathlib: [`Complex.partialGamma_add_one`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Complex.partialGamma_add_one).
+- [8.8.E2](https://dlmf.nist.gov/8.8.E2): [upperIncompleteGamma_add_one](DLMF/Confluent/IncompleteGamma.lean#L208) (proved).
+- [8.8.E3](https://dlmf.nist.gov/8.8.E3): [incompleteGamma_threeTerm](DLMF/IncompleteGamma/SeriesRecurrences.lean#L272) (proved).
+- [8.8.E4](https://dlmf.nist.gov/8.8.E4): [tricomiIncompleteGamma_recurrence](DLMF/IncompleteGamma/ContinuedProperties.lean#L79) (proved).
+- [8.8.E5](https://dlmf.nist.gov/8.8.E5): [regularizedGamma_add_one](DLMF/IncompleteGamma/Regularized.lean#L109) (proved).
+- [8.8.E6](https://dlmf.nist.gov/8.8.E6): [regularizedIncompleteGammaQ_add_one](DLMF/IncompleteGamma/Regularized.lean#L97) (proved).
+- [8.8.E7](https://dlmf.nist.gov/8.8.E7): [lowerIncompleteGamma_shift_up](DLMF/IncompleteGamma/SeriesRecurrences.lean#L290) (proved).
+- [8.8.E8](https://dlmf.nist.gov/8.8.E8): [lowerIncompleteGamma_shift_down](DLMF/IncompleteGamma/SeriesRecurrences.lean#L339) (proved).
+- [8.8.E9](https://dlmf.nist.gov/8.8.E9): [upperIncompleteGamma_shift_up](DLMF/IncompleteGamma/SeriesRecurrences.lean#L355) (proved).
+- [8.8.E10](https://dlmf.nist.gov/8.8.E10): [upperIncompleteGamma_shift_down](DLMF/IncompleteGamma/SeriesRecurrences.lean#L369) (proved).
+- [8.8.E11](https://dlmf.nist.gov/8.8.E11): [regularizedGamma_shift_up](DLMF/IncompleteGamma/ContinuedProperties.lean#L96) (proved).
+- [8.8.E12](https://dlmf.nist.gov/8.8.E12): [regularizedIncompleteGammaQ_shift_up](DLMF/IncompleteGamma/ContinuedProperties.lean#L114) (proved).
+- [8.8.E13](https://dlmf.nist.gov/8.8.E13): [hasDerivAt_lowerIncompleteGamma_ofReal](DLMF/Statistical/IncompleteGamma.lean#L84) (proved); [hasDerivAt_incompleteGamma](DLMF/IncompleteGamma/ContinuedProperties.lean#L618) (proved).
+- [8.8.E14](https://dlmf.nist.gov/8.8.E14): [tricomiIncompleteGamma_deriv_parameter_zero](DLMF/IncompleteGamma/SeriesRecurrences.lean#L385) (proved).
+- [8.8.E15](https://dlmf.nist.gov/8.8.E15): [lowerIncompleteGamma_iteratedDeriv_scaled_power](DLMF/IncompleteGamma/SeriesRecurrences.lean#L398) (proved).
+- [8.8.E16](https://dlmf.nist.gov/8.8.E16): [upperIncompleteGamma_iteratedDeriv_scaled_power](DLMF/IncompleteGamma/SeriesRecurrences.lean#L431) (proved).
+- [8.8.E17](https://dlmf.nist.gov/8.8.E17): [lowerIncompleteGamma_iteratedDeriv_scaled_exp](DLMF/IncompleteGamma/SeriesRecurrences.lean#L475) (proved).
+- [8.8.E18](https://dlmf.nist.gov/8.8.E18): [tricomiIncompleteGamma_iteratedDeriv_scaled](DLMF/IncompleteGamma/SeriesRecurrences.lean#L572) (proved).
+- [8.8.E19](https://dlmf.nist.gov/8.8.E19): [upperIncompleteGamma_iteratedDeriv_scaled_exp](DLMF/IncompleteGamma/SeriesRecurrences.lean#L506) (proved).
 
 #### §8.9
 
-- [8.9.E1](https://dlmf.nist.gov/8.9.E1): [tricomiIncompleteGamma_continuedFraction](DLMF/IncompleteGamma/BoundsFractions.lean#L59) (proved).
-- [8.9.E2](https://dlmf.nist.gov/8.9.E2): [tendsto_gammaIncContFract](DLMF/Statistical/ContinuedFraction.lean#L679) (proved); [upperIncompleteGamma_continuedFraction_complex](DLMF/IncompleteGamma/BoundsFractions.lean#L103) (admitted).
+- [8.9.E1](https://dlmf.nist.gov/8.9.E1): [tricomiIncompleteGamma_continuedFraction](DLMF/IncompleteGamma/BoundsFractions.lean#L75) (proved).
+- [8.9.E2](https://dlmf.nist.gov/8.9.E2): [tendsto_gammaIncContFract](DLMF/Statistical/ContinuedFraction.lean#L679) (proved); [upperIncompleteGamma_continuedFraction_complex](DLMF/IncompleteGamma/BoundsFractions.lean#L915) (proved); [`DLMF.Statistical.tendsto_convs_legendreGammaContinuedFraction`](DLMF/Statistical/ContinuedFraction.lean#L764) (proved).
 
 #### §8.10
 
-- [8.10.E1](https://dlmf.nist.gov/8.10.E1): [upperIncompleteGamma_bound_le_one](DLMF/IncompleteGamma/BoundsFractions.lean#L113) (proved); [upperIncompleteGamma_bound_ge_one](DLMF/IncompleteGamma/BoundsFractions.lean#L126) (proved).
-- [8.10.E2](https://dlmf.nist.gov/8.10.E2): [lowerIncompleteGamma_bound_ge](DLMF/IncompleteGamma/RealIntegrals.lean#L173) (proved); [lowerIncompleteGamma_bound_le](DLMF/IncompleteGamma/RealIntegrals.lean#L195) (proved).
-- [8.10.E3](https://dlmf.nist.gov/8.10.E3): [Real.upperGammaTheta](DLMF/IncompleteGamma/BoundsFractions.lean#L139) (definition); [Real.upperGammaTheta_identity](DLMF/IncompleteGamma/BoundsFractions.lean#L144) (proved).
-- [8.10.E4](https://dlmf.nist.gov/8.10.E4): [Real.upperGammaTheta_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L219) (proved).
-- [8.10.E5](https://dlmf.nist.gov/8.10.E5): [Real.upperGammaPade_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L266) (proved).
-- [8.10.E6](https://dlmf.nist.gov/8.10.E6): [Real.upperGammaPade_first](DLMF/IncompleteGamma/BoundsFractions.lean#L303) (proved).
-- [8.10.E7](https://dlmf.nist.gov/8.10.E7): [incompleteGamma_positive_exponential_integral](DLMF/IncompleteGamma/BoundsFractions.lean#L345) (proved).
-- [8.10.E8](https://dlmf.nist.gov/8.10.E8): [incompleteGamma_positive_exponential_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L487) (proved); [incompleteGamma_positive_exponential_limit](DLMF/IncompleteGamma/BoundsFractions.lean#L494) (proved).
-- [8.10.E9](https://dlmf.nist.gov/8.10.E9): [Real.upperGammaCa](DLMF/IncompleteGamma/BoundsFractions.lean#L520) (definition); [Real.upperGammaDa](DLMF/IncompleteGamma/BoundsFractions.lean#L525) (definition).
-- [8.10.E10](https://dlmf.nist.gov/8.10.E10): [upperIncompleteGamma_power_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L530) (proved); [upperIncompleteGamma_power_bounds_zero_limit](DLMF/IncompleteGamma/BoundsFractions.lean#L571) (proved).
-- [8.10.E11](https://dlmf.nist.gov/8.10.E11): [regularizedGamma_exponential_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L630) (proved); [regularizedGamma_exponential_bounds_strict](DLMF/IncompleteGamma/BoundsFractions.lean#L649) (proved).
-- [8.10.E12](https://dlmf.nist.gov/8.10.E12): [Real.gammaPAlpha](DLMF/IncompleteGamma/BoundsFractions.lean#L599) (definition); [Real.gammaPBeta](DLMF/IncompleteGamma/BoundsFractions.lean#L604) (definition).
-- [8.10.E13](https://dlmf.nist.gov/8.10.E13): [regularizedIncompleteGammaQ_diagonal_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L657) (proved).
+- [8.10.E1](https://dlmf.nist.gov/8.10.E1): [upperIncompleteGamma_bound_le_one](DLMF/IncompleteGamma/BoundsFractions.lean#L926) (proved); [upperIncompleteGamma_bound_ge_one](DLMF/IncompleteGamma/BoundsFractions.lean#L938) (proved).
+- [8.10.E2](https://dlmf.nist.gov/8.10.E2): [lowerIncompleteGamma_bound_ge](DLMF/IncompleteGamma/RealIntegrals.lean#L175) (proved); [lowerIncompleteGamma_bound_le](DLMF/IncompleteGamma/RealIntegrals.lean#L197) (proved).
+- [8.10.E3](https://dlmf.nist.gov/8.10.E3): [Real.upperGammaTheta](DLMF/IncompleteGamma/BoundsFractions.lean#L950) (definition); [Real.upperGammaTheta_identity](DLMF/IncompleteGamma/BoundsFractions.lean#L956) (proved).
+- [8.10.E4](https://dlmf.nist.gov/8.10.E4): [Real.upperGammaTheta_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L1031) (proved).
+- [8.10.E5](https://dlmf.nist.gov/8.10.E5): [Real.upperGammaPade_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L1078) (proved).
+- [8.10.E6](https://dlmf.nist.gov/8.10.E6): [Real.upperGammaPade_first](DLMF/IncompleteGamma/BoundsFractions.lean#L1117) (proved).
+- [8.10.E7](https://dlmf.nist.gov/8.10.E7): [incompleteGamma_positive_exponential_integral](DLMF/IncompleteGamma/BoundsFractions.lean#L1158) (proved).
+- [8.10.E8](https://dlmf.nist.gov/8.10.E8): [incompleteGamma_positive_exponential_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L1299) (proved); [incompleteGamma_positive_exponential_limit](DLMF/IncompleteGamma/BoundsFractions.lean#L1306) (proved).
+- [8.10.E9](https://dlmf.nist.gov/8.10.E9): [Real.upperGammaCa](DLMF/IncompleteGamma/BoundsFractions.lean#L1332) (definition); [Real.upperGammaDa](DLMF/IncompleteGamma/BoundsFractions.lean#L1338) (definition).
+- [8.10.E10](https://dlmf.nist.gov/8.10.E10): [upperIncompleteGamma_power_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L1344) (proved); [upperIncompleteGamma_power_bounds_zero_limit](DLMF/IncompleteGamma/BoundsFractions.lean#L1385) (proved).
+- [8.10.E11](https://dlmf.nist.gov/8.10.E11): [regularizedGamma_exponential_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L1446) (proved); [regularizedGamma_exponential_bounds_strict](DLMF/IncompleteGamma/BoundsFractions.lean#L1464) (proved).
+- [8.10.E12](https://dlmf.nist.gov/8.10.E12): [Real.gammaPAlpha](DLMF/IncompleteGamma/BoundsFractions.lean#L1413) (definition); [Real.gammaPBeta](DLMF/IncompleteGamma/BoundsFractions.lean#L1419) (definition).
+- [8.10.E13](https://dlmf.nist.gov/8.10.E13): [regularizedIncompleteGammaQ_diagonal_bounds](DLMF/IncompleteGamma/BoundsFractions.lean#L1472) (proved).
 
 #### §8.11
 
-- [8.11.E1](https://dlmf.nist.gov/8.11.E1): [incGammaAsymptoticCoeff](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L52) (definition).
-- [8.11.E2](https://dlmf.nist.gov/8.11.E2): [hasAsymptoticExpansion_upperIncompleteGamma](DLMF/Confluent/IncompleteGamma.lean#L220) (proved); [incGammaAsymptoticRemainder](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L57) (definition).
-- [8.11.E3](https://dlmf.nist.gov/8.11.E3): [upperIncompleteGamma_log_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L63) (proved).
-- [8.11.E4](https://dlmf.nist.gov/8.11.E4): [lowerIncompleteGamma_large_parameter_hasSum](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L145) (proved); [lowerIncompleteGamma_large_parameter_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L195) (proved).
-- [8.11.E5](https://dlmf.nist.gov/8.11.E5): [regularizedGamma_large_parameter_equivalent](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L403) (proved).
-- [8.11.E6](https://dlmf.nist.gov/8.11.E6): [lowerIncompleteGamma_fixed_ratio_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L712) (proved).
-- [8.11.E7](https://dlmf.nist.gov/8.11.E7): [upperIncompleteGamma_fixed_ratio_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L810) (admitted); [upperIncompleteGamma_negative_parameter_ratio_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L823) (admitted).
-- [8.11.E8](https://dlmf.nist.gov/8.11.E8): [incGammaLambdaPolynomial_initial](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L436) (proved).
-- [8.11.E9](https://dlmf.nist.gov/8.11.E9): [incGammaLambdaPolynomial](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L429) (definition).
-- [8.11.E10](https://dlmf.nist.gov/8.11.E10): [regularizedGamma_central_expansion](DLMF/IncompleteGamma/Asymptotics/Central.lean#L848) (proved).
-- [8.11.E11](https://dlmf.nist.gov/8.11.E11): [tricomiIncompleteGamma_central_expansion](DLMF/IncompleteGamma/Asymptotics/Central.lean#L911) (admitted).
-- [8.11.E12](https://dlmf.nist.gov/8.11.E12): [upperIncompleteGamma_diagonal_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L833) (admitted).
-- [8.11.E13](https://dlmf.nist.gov/8.11.E13): [expPartialSum_poisson_limit](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L395) (proved).
-- [8.11.E14](https://dlmf.nist.gov/8.11.E14): [expPartialSumRemainderS_identity](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L426) (proved).
-- [8.11.E15](https://dlmf.nist.gov/8.11.E15): [expPartialSumRemainderS](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L421) (definition).
-- [8.11.E16](https://dlmf.nist.gov/8.11.E16): [expPartialSumRemainderS_one_asymptotic](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L1060) (proved).
-- [8.11.E17](https://dlmf.nist.gov/8.11.E17): [expPartialSumRemainderS_neg_one_asymptotic](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L1175) (proved).
-- [8.11.E18](https://dlmf.nist.gov/8.11.E18): [expPartialSumRemainderS_uniform_asymptotic](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L1246) (proved).
-- [8.11.E19](https://dlmf.nist.gov/8.11.E19): [expPartialSumRemainderCoeff](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L1201) (definition).
+- [8.11.E1](https://dlmf.nist.gov/8.11.E1): [incGammaAsymptoticCoeff](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L59) (definition).
+- [8.11.E2](https://dlmf.nist.gov/8.11.E2): [hasAsymptoticExpansion_upperIncompleteGamma](DLMF/Confluent/IncompleteGamma.lean#L233) (proved); [incGammaAsymptoticRemainder](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L65) (definition).
+- [8.11.E3](https://dlmf.nist.gov/8.11.E3): [upperIncompleteGamma_log_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L72) (proved).
+- [8.11.E4](https://dlmf.nist.gov/8.11.E4): [lowerIncompleteGamma_large_parameter_hasSum](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L154) (proved); [lowerIncompleteGamma_large_parameter_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L204) (proved).
+- [8.11.E5](https://dlmf.nist.gov/8.11.E5): [regularizedGamma_large_parameter_equivalent](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L412) (proved).
+- [8.11.E6](https://dlmf.nist.gov/8.11.E6): [lowerIncompleteGamma_fixed_ratio_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L64) (proved).
+- [8.11.E7](https://dlmf.nist.gov/8.11.E7): [upperIncompleteGamma_fixed_ratio_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L161) (proved); [upperIncompleteGamma_negative_parameter_ratio_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L174) (proved).
+- [8.11.E8](https://dlmf.nist.gov/8.11.E8): [incGammaLambdaPolynomial_initial](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L444) (proved).
+- [8.11.E9](https://dlmf.nist.gov/8.11.E9): [incGammaLambdaPolynomial](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L436) (definition).
+- [8.11.E10](https://dlmf.nist.gov/8.11.E10): [regularizedGamma_central_expansion](DLMF/IncompleteGamma/Asymptotics/Central.lean#L859) (proved).
+- [8.11.E11](https://dlmf.nist.gov/8.11.E11): [tricomiIncompleteGamma_central_expansion](DLMF/IncompleteGamma/Asymptotics/Central.lean#L1092) (proved).
+- [8.11.E12](https://dlmf.nist.gov/8.11.E12): [upperIncompleteGamma_diagonal_asymptotic](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L186) (proved).
+- [8.11.E13](https://dlmf.nist.gov/8.11.E13): [expPartialSum_poisson_limit](DLMF/IncompleteGamma/Asymptotics/PartialSumIntegrals.lean#L407) (proved).
+- [8.11.E14](https://dlmf.nist.gov/8.11.E14): [expPartialSumRemainderS_identity](DLMF/IncompleteGamma/Asymptotics/PartialSumIntegrals.lean#L439) (proved).
+- [8.11.E15](https://dlmf.nist.gov/8.11.E15): [expPartialSumRemainderS](DLMF/IncompleteGamma/Asymptotics/PartialSumIntegrals.lean#L433) (definition).
+- [8.11.E16](https://dlmf.nist.gov/8.11.E16): [expPartialSumRemainderS_one_asymptotic](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L454) (proved).
+- [8.11.E17](https://dlmf.nist.gov/8.11.E17): [expPartialSumRemainderS_neg_one_asymptotic](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L569) (proved).
+- [8.11.E18](https://dlmf.nist.gov/8.11.E18): [expPartialSumRemainderS_uniform_asymptotic](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L641) (proved).
+- [8.11.E19](https://dlmf.nist.gov/8.11.E19): [expPartialSumRemainderCoeff](DLMF/IncompleteGamma/Asymptotics/PartialSums.lean#L595) (definition).
 
 #### §8.12
 
-- [8.12.E1](https://dlmf.nist.gov/8.12.E1): [gammaUniformEtaOnLog](DLMF/IncompleteGamma/UniformAsymptotics.lean#L90) (definition); [gammaUniformEta_normalization](DLMF/IncompleteGamma/UniformAsymptotics.lean#L295) (proved).
-- [8.12.E2](https://dlmf.nist.gov/8.12.E2): [gammaUniformEta_equation](DLMF/IncompleteGamma/UniformAsymptotics.lean#L345) (proved); [gammaUniformEta_derivative](DLMF/IncompleteGamma/UniformAsymptotics.lean#L309) (proved).
-- [8.12.E3](https://dlmf.nist.gov/8.12.E3): [gammaUniformP_identity](DLMF/IncompleteGamma/UniformAsymptotics.lean#L362) (proved).
-- [8.12.E4](https://dlmf.nist.gov/8.12.E4): [gammaUniformS](DLMF/IncompleteGamma/UniformAsymptotics.lean#L352) (definition).
-- [8.12.E5](https://dlmf.nist.gov/8.12.E5): [gammaUniformQ_negative_identity](DLMF/IncompleteGamma/UniformAsymptotics.lean#L381) (proved).
-- [8.12.E6](https://dlmf.nist.gov/8.12.E6): [gammaUniform_tricomiIncompleteGamma_identity](DLMF/IncompleteGamma/UniformAsymptotics.lean#L410) (proved).
-- [8.12.E7](https://dlmf.nist.gov/8.12.E7): [gammaUniformS_uniform_expansion](DLMF/IncompleteGamma/UniformAsymptotics.lean#L708) (admitted).
-- [8.12.E8](https://dlmf.nist.gov/8.12.E8): [gammaUniformT_uniform_expansion](DLMF/IncompleteGamma/UniformAsymptotics.lean#L721) (admitted).
-- [8.12.E9](https://dlmf.nist.gov/8.12.E9): [gammaUniformC](DLMF/IncompleteGamma/UniformAsymptotics.lean#L494) (definition); [gammaUniformC_first](DLMF/IncompleteGamma/UniformAsymptotics.lean#L630) (proved).
-- [8.12.E10](https://dlmf.nist.gov/8.12.E10): [gammaUniformC](DLMF/IncompleteGamma/UniformAsymptotics.lean#L494) (definition).
-- [8.12.E11](https://dlmf.nist.gov/8.12.E11): [gammaUniformC_maclaurin](DLMF/IncompleteGamma/UniformAsymptotics.lean#L933) (admitted).
-- [8.12.E12](https://dlmf.nist.gov/8.12.E12): [gammaUniformD_recurrence](DLMF/IncompleteGamma/UniformAsymptotics.lean#L940) (admitted).
-- [8.12.E13](https://dlmf.nist.gov/8.12.E13): [gammaUniformInverseLog_spec](DLMF/IncompleteGamma/UniformAsymptotics.lean#L922) (proved); [gammaUniformAlpha_hasSum](DLMF/IncompleteGamma/UniformAsymptotics.lean#L950) (proved).
-- [8.12.E14](https://dlmf.nist.gov/8.12.E14): [gammaUniformAlpha_printed](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1015) (proved).
-- [8.12.E15](https://dlmf.nist.gov/8.12.E15): [regularizedIncompleteGammaQ_diagonal_uniform_asymptotic](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1090) (admitted).
-- [8.12.E16](https://dlmf.nist.gov/8.12.E16): [regularizedIncompleteGammaQ_negative_diagonal_asymptotic](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1100) (admitted).
-- [8.12.E17](https://dlmf.nist.gov/8.12.E17): [gammaUniformC_at_zero_printed](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1081) (admitted).
-- [8.12.E18](https://dlmf.nist.gov/8.12.E18): [gammaParis_uniform_expansion](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1141) (admitted).
-- [8.12.E19](https://dlmf.nist.gov/8.12.E19): [gammaParisD](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1114) (definition).
-- [8.12.E20](https://dlmf.nist.gov/8.12.E20): [gammaParis_printed](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1133) (admitted).
-- [8.12.E21](https://dlmf.nist.gov/8.12.E21): [gammaQInverse](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1159) (definition); [gammaQInverse_spec](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1207) (proved).
-- [8.12.E22](https://dlmf.nist.gov/8.12.E22): [gammaQInverse_median_asymptotic](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1234) (admitted).
+- [8.12.E1](https://dlmf.nist.gov/8.12.E1): [gammaUniformEtaOnLog](DLMF/IncompleteGamma/UniformCoefficients.lean#L88) (definition); [gammaUniformEta_normalization](DLMF/IncompleteGamma/UniformCoefficients.lean#L295) (proved).
+- [8.12.E2](https://dlmf.nist.gov/8.12.E2): [gammaUniformEta_equation](DLMF/IncompleteGamma/UniformCoefficients.lean#L345) (proved); [gammaUniformEta_derivative](DLMF/IncompleteGamma/UniformCoefficients.lean#L309) (proved).
+- [8.12.E3](https://dlmf.nist.gov/8.12.E3): [gammaUniformP_identity](DLMF/IncompleteGamma/UniformCoefficients.lean#L364) (proved).
+- [8.12.E4](https://dlmf.nist.gov/8.12.E4): [gammaUniformS](DLMF/IncompleteGamma/UniformCoefficients.lean#L352) (definition).
+- [8.12.E5](https://dlmf.nist.gov/8.12.E5): [gammaUniformQ_negative_identity](DLMF/IncompleteGamma/UniformCoefficients.lean#L385) (proved).
+- [8.12.E6](https://dlmf.nist.gov/8.12.E6): [gammaUniform_tricomiIncompleteGamma_identity](DLMF/IncompleteGamma/UniformCoefficients.lean#L414) (proved).
+- [8.12.E7](https://dlmf.nist.gov/8.12.E7): [gammaUniformS_uniform_expansion](DLMF/IncompleteGamma/UniformCoefficients.lean#L713) (admitted).
+- [8.12.E8](https://dlmf.nist.gov/8.12.E8): [gammaUniformT_uniform_expansion](DLMF/IncompleteGamma/UniformAsymptotics.lean#L93) (admitted).
+- [8.12.E9](https://dlmf.nist.gov/8.12.E9): [gammaUniformC](DLMF/IncompleteGamma/UniformCoefficients.lean#L498) (definition); [gammaUniformC_first](DLMF/IncompleteGamma/UniformCoefficients.lean#L635) (proved).
+- [8.12.E10](https://dlmf.nist.gov/8.12.E10): [gammaUniformC](DLMF/IncompleteGamma/UniformCoefficients.lean#L498) (definition).
+- [8.12.E11](https://dlmf.nist.gov/8.12.E11): [gammaUniformC_maclaurin](DLMF/IncompleteGamma/Asymptotics/UniformCoefficientRecurrence.lean#L401) (proved).
+- [8.12.E12](https://dlmf.nist.gov/8.12.E12): [gammaUniformD_recurrence](DLMF/IncompleteGamma/Asymptotics/UniformCoefficientRecurrence.lean#L414) (proved).
+- [8.12.E13](https://dlmf.nist.gov/8.12.E13): [gammaUniformInverseLog_spec](DLMF/IncompleteGamma/Asymptotics/UniformCoordinates.lean#L242) (proved); [gammaUniformAlpha_hasSum](DLMF/IncompleteGamma/Asymptotics/UniformCoordinates.lean#L260) (proved).
+- [8.12.E14](https://dlmf.nist.gov/8.12.E14): [gammaUniformAlpha_printed](DLMF/IncompleteGamma/Asymptotics/UniformCoordinates.lean#L450) (proved).
+- [8.12.E15](https://dlmf.nist.gov/8.12.E15): [regularizedIncompleteGammaQ_diagonal_uniform_asymptotic](DLMF/IncompleteGamma/Asymptotics/UniformDiagonal.lean#L586) (proved).
+- [8.12.E16](https://dlmf.nist.gov/8.12.E16): [regularizedIncompleteGammaQ_negative_diagonal_asymptotic](DLMF/IncompleteGamma/Asymptotics/UniformDiagonal.lean#L595) (proved).
+- [8.12.E17](https://dlmf.nist.gov/8.12.E17): [gammaUniformC_at_zero_printed](DLMF/IncompleteGamma/Asymptotics/UniformCoefficientRecurrence.lean#L471) (proved).
+- [8.12.E18](https://dlmf.nist.gov/8.12.E18): [gammaParis_uniform_expansion](DLMF/IncompleteGamma/UniformAsymptotics.lean#L209) (admitted).
+- [8.12.E19](https://dlmf.nist.gov/8.12.E19): [gammaParisD](DLMF/IncompleteGamma/UniformAsymptotics.lean#L106) (definition).
+- [8.12.E20](https://dlmf.nist.gov/8.12.E20): [gammaParis_printed](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1133) (admitted); [`DLMF.Confluent.gammaParisA_gammaParisB_zero_one`](DLMF/IncompleteGamma/UniformAsymptotics.lean#L172) (proved).
+- [8.12.E21](https://dlmf.nist.gov/8.12.E21): [gammaQInverse](DLMF/IncompleteGamma/UniformAsymptotics.lean#L232) (definition); [gammaQInverse_spec](DLMF/IncompleteGamma/UniformAsymptotics.lean#L296) (proved).
+- [8.12.E22](https://dlmf.nist.gov/8.12.E22): [gammaQInverse_median_asymptotic](DLMF/IncompleteGamma/UniformAsymptotics.lean#L456) (proved).
 
 #### §8.13
 
-- [8.13.E1](https://dlmf.nist.gov/8.13.E1): [Real.scIncGammaNegativeZero_bounds](DLMF/IncompleteGamma/ZerosIntegrals.lean#L655) (proved).
+- [8.13.E1](https://dlmf.nist.gov/8.13.E1): [Real.scIncGammaNegativeZero_bounds](DLMF/IncompleteGamma/Zeros.lean#L655) (proved).
 
 #### §8.14
 
-- [8.14.E1](https://dlmf.nist.gov/8.14.E1): [regularizedGamma_laplace](DLMF/IncompleteGamma/ZerosIntegrals.lean#L836) (proved).
-- [8.14.E2](https://dlmf.nist.gov/8.14.E2): [upperIncompleteGamma_laplace](DLMF/IncompleteGamma/ZerosIntegrals.lean#L856) (proved).
-- [8.14.E3](https://dlmf.nist.gov/8.14.E3): [lowerIncompleteGamma_mellin](DLMF/IncompleteGamma/ZerosIntegrals.lean#L928) (proved).
-- [8.14.E4](https://dlmf.nist.gov/8.14.E4): [upperIncompleteGamma_mellin](DLMF/IncompleteGamma/ZerosIntegrals.lean#L952) (proved).
-- [8.14.E5](https://dlmf.nist.gov/8.14.E5): [lowerIncompleteGamma_mellin_laplace](DLMF/IncompleteGamma/ZerosIntegrals.lean#L975) (proved).
-- [8.14.E6](https://dlmf.nist.gov/8.14.E6): [upperIncompleteGamma_mellin_laplace](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1004) (proved).
+- [8.14.E1](https://dlmf.nist.gov/8.14.E1): [regularizedGamma_laplace](DLMF/IncompleteGamma/IntegralTransforms.lean#L66) (proved).
+- [8.14.E2](https://dlmf.nist.gov/8.14.E2): [upperIncompleteGamma_laplace](DLMF/IncompleteGamma/IntegralTransforms.lean#L86) (proved).
+- [8.14.E3](https://dlmf.nist.gov/8.14.E3): [lowerIncompleteGamma_mellin](DLMF/IncompleteGamma/IntegralTransforms.lean#L158) (proved).
+- [8.14.E4](https://dlmf.nist.gov/8.14.E4): [upperIncompleteGamma_mellin](DLMF/IncompleteGamma/IntegralTransforms.lean#L182) (proved).
+- [8.14.E5](https://dlmf.nist.gov/8.14.E5): [lowerIncompleteGamma_mellin_laplace](DLMF/IncompleteGamma/IntegralTransforms.lean#L206) (proved).
+- [8.14.E6](https://dlmf.nist.gov/8.14.E6): [upperIncompleteGamma_mellin_laplace](DLMF/IncompleteGamma/IntegralTransforms.lean#L235) (proved).
 
 #### §8.15
 
-- [8.15.E1](https://dlmf.nist.gov/8.15.E1): [lowerIncompleteGamma_multiplication_hasSum](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1041) (proved).
-- [8.15.E2](https://dlmf.nist.gov/8.15.E2): [incompleteGamma_hurwitz_fourier_sum](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1085) (admitted).
+- [8.15.E1](https://dlmf.nist.gov/8.15.E1): [lowerIncompleteGamma_multiplication_hasSum](DLMF/IncompleteGamma/IntegralTransforms.lean#L272) (proved).
+- [8.15.E2](https://dlmf.nist.gov/8.15.E2): [incompleteGamma_hurwitz_fourier_sum](DLMF/IncompleteGamma/IntegralTransforms.lean#L316) (proved).
 
 #### §8.17
 
-- [8.17.E1](https://dlmf.nist.gov/8.17.E1): [Real.incompleteBeta](DLMF/Statistical/Basic/IncompleteBeta.lean#L57) (definition); [incompleteBeta_ofReal](DLMF/IncompleteGamma/Beta.lean#L56) (proved).
-- [8.17.E2](https://dlmf.nist.gov/8.17.E2): [Real.regularizedIncompleteBeta](DLMF/Statistical/Basic/IncompleteBeta.lean#L62) (definition); [regularizedIncompleteBeta_ofReal](DLMF/IncompleteGamma/Beta.lean#L82) (proved); TauCeti: [`TauCeti.regularizedIncompleteBeta_def_of_mem_Icc`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/IncompleteBeta.lean#L108).
+- [8.17.E1](https://dlmf.nist.gov/8.17.E1): [Real.incompleteBeta](DLMF/Statistical/Basic/IncompleteBeta.lean#L57) (definition); [incompleteBeta_ofReal](DLMF/IncompleteGamma/Beta.lean#L64) (proved).
+- [8.17.E2](https://dlmf.nist.gov/8.17.E2): [Real.regularizedIncompleteBeta](DLMF/Statistical/Basic/IncompleteBeta.lean#L65) (definition); [regularizedIncompleteBeta_ofReal](DLMF/IncompleteGamma/Beta.lean#L90) (proved); TauCeti: [`TauCeti.regularizedIncompleteBeta_def_of_mem_Icc`](https://github.com/TauCetiProject/TauCeti/blob/5cdecf40e99d5a5ad0833afff31f5b007d68a149/TauCeti/Analysis/SpecialFunctions/IncompleteBeta.lean#L108).
 - [8.17.E3](https://dlmf.nist.gov/8.17.E3): Mathlib: [`Complex.betaIntegral_eq_Gamma_mul_div`](.lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L537); see [the pointer comments](DLMF/Core/MathlibCoverage.lean) (recorded with `dlmf_upstream`).
-- [8.17.E4](https://dlmf.nist.gov/8.17.E4): [Real.regularizedIncompleteBeta_symm](DLMF/Statistical/Basic/IncompleteBeta.lean#L114) (proved).
-- [8.17.E5](https://dlmf.nist.gov/8.17.E5): [Real.regularizedIncompleteBeta_nat](DLMF/Statistical/Basic/IncompleteBeta.lean#L291) (proved).
-- [8.17.E6](https://dlmf.nist.gov/8.17.E6): [regularizedIncompleteBeta_quadratic](DLMF/IncompleteGamma/Beta.lean#L171) (proved).
-- [8.17.E7](https://dlmf.nist.gov/8.17.E7): [Real.incompleteBeta_eq_ordinaryHypergeometric](DLMF/Statistical/IncompleteBeta.lean#L34) (proved).
-- [8.17.E8](https://dlmf.nist.gov/8.17.E8): [incompleteBeta_hypergeometric_euler](DLMF/IncompleteGamma/Beta.lean#L206) (proved).
-- [8.17.E9](https://dlmf.nist.gov/8.17.E9): [incompleteBeta_hypergeometric_pfaff](DLMF/IncompleteGamma/Beta.lean#L227) (proved).
-- [8.17.E10](https://dlmf.nist.gov/8.17.E10): [regularizedIncompleteBeta_mellinBarnes](DLMF/IncompleteGamma/Beta.lean#L249) (admitted).
-- [8.17.E11](https://dlmf.nist.gov/8.17.E11): [incBetaComplement](DLMF/IncompleteGamma/Beta.lean#L260) (definition); [incBetaContiguousParameter](DLMF/IncompleteGamma/Beta.lean#L265) (definition).
-- [8.17.E12](https://dlmf.nist.gov/8.17.E12): [regularizedIncompleteBeta_contiguous_12](DLMF/IncompleteGamma/Beta.lean#L434) (proved); [regularizedIncompleteBeta_contiguous_limit_12](DLMF/IncompleteGamma/Beta.lean#L629) (proved).
-- [8.17.E13](https://dlmf.nist.gov/8.17.E13): [regularizedIncompleteBeta_contiguous_13](DLMF/IncompleteGamma/Beta.lean#L449) (proved).
-- [8.17.E14](https://dlmf.nist.gov/8.17.E14): [regularizedIncompleteBeta_contiguous_14](DLMF/IncompleteGamma/Beta.lean#L473) (proved).
-- [8.17.E15](https://dlmf.nist.gov/8.17.E15): [regularizedIncompleteBeta_contiguous_15](DLMF/IncompleteGamma/Beta.lean#L493) (proved).
-- [8.17.E16](https://dlmf.nist.gov/8.17.E16): [regularizedIncompleteBeta_contiguous_16](DLMF/IncompleteGamma/Beta.lean#L513) (proved); [regularizedIncompleteBeta_contiguous_limit_16](DLMF/IncompleteGamma/Beta.lean#L652) (proved).
-- [8.17.E17](https://dlmf.nist.gov/8.17.E17): [regularizedIncompleteBeta_contiguous_17](DLMF/IncompleteGamma/Beta.lean#L529) (proved); [regularizedIncompleteBeta_contiguous_limit_17](DLMF/IncompleteGamma/Beta.lean#L676) (proved).
-- [8.17.E18](https://dlmf.nist.gov/8.17.E18): [regularizedIncompleteBeta_contiguous_18](DLMF/IncompleteGamma/Beta.lean#L545) (proved).
-- [8.17.E19](https://dlmf.nist.gov/8.17.E19): [regularizedIncompleteBeta_contiguous_19](DLMF/IncompleteGamma/Beta.lean#L562) (proved).
-- [8.17.E20](https://dlmf.nist.gov/8.17.E20): [Real.regularizedIncompleteBeta_add_one_left](DLMF/Statistical/Basic/IncompleteBeta.lean#L212) (proved).
-- [8.17.E21](https://dlmf.nist.gov/8.17.E21): [Real.regularizedIncompleteBeta_add_one_right](DLMF/Statistical/Basic/IncompleteBeta.lean#L239) (proved).
-- [8.17.E22](https://dlmf.nist.gov/8.17.E22): [incompleteBeta_continuedFraction](DLMF/IncompleteGamma/Beta.lean#L757) (proved); [incompleteBeta_continuedFraction_endpoint_limit](DLMF/IncompleteGamma/Beta.lean#L776) (proved).
-- [8.17.E23](https://dlmf.nist.gov/8.17.E23): [incBetaFractionD](DLMF/IncompleteGamma/Beta.lean#L702) (definition).
-- [8.17.E24](https://dlmf.nist.gov/8.17.E24): [regularizedIncompleteBeta_negative_binomial_sum](DLMF/IncompleteGamma/Beta.lean#L832) (proved).
+- [8.17.E4](https://dlmf.nist.gov/8.17.E4): [Real.regularizedIncompleteBeta_symm](DLMF/Statistical/Basic/IncompleteBeta.lean#L134) (proved).
+- [8.17.E5](https://dlmf.nist.gov/8.17.E5): [Real.regularizedIncompleteBeta_nat](DLMF/Statistical/Basic/IncompleteBeta.lean#L313) (proved).
+- [8.17.E6](https://dlmf.nist.gov/8.17.E6): [regularizedIncompleteBeta_quadratic](DLMF/IncompleteGamma/Beta.lean#L179) (proved).
+- [8.17.E7](https://dlmf.nist.gov/8.17.E7): [Real.incompleteBeta_eq_ordinaryHypergeometric](DLMF/Statistical/IncompleteBeta.lean#L36) (proved).
+- [8.17.E8](https://dlmf.nist.gov/8.17.E8): [incompleteBeta_hypergeometric_euler](DLMF/IncompleteGamma/Beta.lean#L213) (proved).
+- [8.17.E9](https://dlmf.nist.gov/8.17.E9): [incompleteBeta_hypergeometric_pfaff](DLMF/IncompleteGamma/Beta.lean#L235) (proved).
+- [8.17.E10](https://dlmf.nist.gov/8.17.E10): [regularizedIncompleteBeta_mellinBarnes](DLMF/IncompleteGamma/Beta.lean#L258) (proved).
+- [8.17.E11](https://dlmf.nist.gov/8.17.E11): [incBetaComplement](DLMF/IncompleteGamma/Beta.lean#L296) (definition); [incBetaContiguousParameter](DLMF/IncompleteGamma/Beta.lean#L302) (definition).
+- [8.17.E12](https://dlmf.nist.gov/8.17.E12): [regularizedIncompleteBeta_contiguous_12](DLMF/IncompleteGamma/Beta.lean#L473) (proved); [regularizedIncompleteBeta_contiguous_limit_12](DLMF/IncompleteGamma/Beta.lean#L660) (proved).
+- [8.17.E13](https://dlmf.nist.gov/8.17.E13): [regularizedIncompleteBeta_contiguous_13](DLMF/IncompleteGamma/Beta.lean#L486) (proved).
+- [8.17.E14](https://dlmf.nist.gov/8.17.E14): [regularizedIncompleteBeta_contiguous_14](DLMF/IncompleteGamma/Beta.lean#L509) (proved).
+- [8.17.E15](https://dlmf.nist.gov/8.17.E15): [regularizedIncompleteBeta_contiguous_15](DLMF/IncompleteGamma/Beta.lean#L528) (proved).
+- [8.17.E16](https://dlmf.nist.gov/8.17.E16): [regularizedIncompleteBeta_contiguous_16](DLMF/IncompleteGamma/Beta.lean#L547) (proved); [regularizedIncompleteBeta_contiguous_limit_16](DLMF/IncompleteGamma/Beta.lean#L683) (proved).
+- [8.17.E17](https://dlmf.nist.gov/8.17.E17): [regularizedIncompleteBeta_contiguous_17](DLMF/IncompleteGamma/Beta.lean#L562) (proved); [regularizedIncompleteBeta_contiguous_limit_17](DLMF/IncompleteGamma/Beta.lean#L707) (proved).
+- [8.17.E18](https://dlmf.nist.gov/8.17.E18): [regularizedIncompleteBeta_contiguous_18](DLMF/IncompleteGamma/Beta.lean#L577) (proved).
+- [8.17.E19](https://dlmf.nist.gov/8.17.E19): [regularizedIncompleteBeta_contiguous_19](DLMF/IncompleteGamma/Beta.lean#L593) (proved).
+- [8.17.E20](https://dlmf.nist.gov/8.17.E20): [Real.regularizedIncompleteBeta_add_one_left](DLMF/Statistical/Basic/IncompleteBeta.lean#L233) (proved).
+- [8.17.E21](https://dlmf.nist.gov/8.17.E21): [Real.regularizedIncompleteBeta_add_one_right](DLMF/Statistical/Basic/IncompleteBeta.lean#L260) (proved).
+- [8.17.E22](https://dlmf.nist.gov/8.17.E22): [incompleteBeta_continuedFraction](DLMF/IncompleteGamma/Beta.lean#L790) (proved); [incompleteBeta_continuedFraction_endpoint_limit](DLMF/IncompleteGamma/Beta.lean#L809) (proved).
+- [8.17.E23](https://dlmf.nist.gov/8.17.E23): [incBetaFractionD](DLMF/IncompleteGamma/Beta.lean#L733) (definition).
+- [8.17.E24](https://dlmf.nist.gov/8.17.E24): [regularizedIncompleteBeta_negative_binomial_sum](DLMF/IncompleteGamma/Beta.lean#L864) (proved).
 
 #### §8.18
 
-- [8.18.E1](https://dlmf.nist.gov/8.18.E1): [incompleteBeta_large_a_fixed_x](DLMF/IncompleteGamma/BetaAsymptotics.lean#L122) (proved); [incompleteBeta_large_a_integer_b_exact](DLMF/IncompleteGamma/BetaAsymptotics.lean#L171) (proved).
-- [8.18.E2](https://dlmf.nist.gov/8.18.E2): [Real.betaXi](DLMF/IncompleteGamma/BetaAsymptotics.lean#L277) (definition).
-- [8.18.E3](https://dlmf.nist.gov/8.18.E3): [incompleteBeta_large_a_uniform](DLMF/IncompleteGamma/BetaAsymptotics.lean#L612) (admitted).
-- [8.18.E4](https://dlmf.nist.gov/8.18.E4): [betaAuxF_recurrence](DLMF/IncompleteGamma/BetaAsymptotics.lean#L378) (proved).
-- [8.18.E5](https://dlmf.nist.gov/8.18.E5): [betaAuxF_initial](DLMF/IncompleteGamma/BetaAsymptotics.lean#L435) (proved).
-- [8.18.E6](https://dlmf.nist.gov/8.18.E6): [Real.betaGeneratingCoeff](DLMF/IncompleteGamma/BetaAsymptotics.lean#L286) (definition); [Real.betaGenerating_hasSum](DLMF/IncompleteGamma/BetaAsymptotics.lean#L482) (proved).
-- [8.18.E7](https://dlmf.nist.gov/8.18.E7): [Real.betaGeneratingCoeff_first](DLMF/IncompleteGamma/BetaAsymptotics.lean#L532) (proved); [Real.betaGeneratingCoeff_at_endpoint](DLMF/IncompleteGamma/BetaAsymptotics.lean#L597) (proved).
-- [8.18.E8](https://dlmf.nist.gov/8.18.E8): [Real.betaCenter](DLMF/IncompleteGamma/BetaAsymptotics.lean#L625) (definition).
-- [8.18.E9](https://dlmf.nist.gov/8.18.E9): [incompleteBeta_symmetric_uniform_expansion](DLMF/IncompleteGamma/BetaAsymptotics.lean#L809) (admitted).
-- [8.18.E10](https://dlmf.nist.gov/8.18.E10): [Real.betaEta](DLMF/IncompleteGamma/BetaAsymptotics.lean#L630) (definition); [Real.betaEta_equation](DLMF/IncompleteGamma/BetaAsymptotics.lean#L639) (proved); [Real.betaEtaInverse_spec](DLMF/IncompleteGamma/BetaAsymptotics.lean#L774) (proved).
-- [8.18.E11](https://dlmf.nist.gov/8.18.E11): [betaSymmetricC_first](DLMF/IncompleteGamma/BetaAsymptotics.lean#L790) (admitted).
-- [8.18.E12](https://dlmf.nist.gov/8.18.E12): [betaSymmetricC_at_zero](DLMF/IncompleteGamma/BetaAsymptotics.lean#L797) (admitted).
+- [8.18.E1](https://dlmf.nist.gov/8.18.E1): [incompleteBeta_large_a_fixed_x](DLMF/IncompleteGamma/BetaEndpointData.lean#L119) (proved); [incompleteBeta_large_a_integer_b_exact](DLMF/IncompleteGamma/BetaEndpointData.lean#L168) (proved); [`DLMF.Statistical.Real.regularizedIncompleteBeta_isEquivalent_leadingTerm`](DLMF/IncompleteGamma/BetaOrderMinimality.lean#L113) (proved).
+- [8.18.E2](https://dlmf.nist.gov/8.18.E2): [Real.betaXi](DLMF/IncompleteGamma/BetaEndpointData.lean#L274) (definition).
+- [8.18.E3](https://dlmf.nist.gov/8.18.E3): [incompleteBeta_large_a_uniform](DLMF/IncompleteGamma/BetaAsymptotics.lean#L63) (proved); [`DLMF.Confluent.incompleteBeta_large_a_uniform_of_pos_order`](DLMF/IncompleteGamma/BetaEndpointBounds.lean#L530) (proved).
+- [8.18.E4](https://dlmf.nist.gov/8.18.E4): [betaAuxF_recurrence](DLMF/IncompleteGamma/BetaEndpointData.lean#L379) (proved).
+- [8.18.E5](https://dlmf.nist.gov/8.18.E5): [betaAuxF_initial](DLMF/IncompleteGamma/BetaEndpointData.lean#L436) (proved).
+- [8.18.E6](https://dlmf.nist.gov/8.18.E6): [Real.betaGeneratingCoeff](DLMF/IncompleteGamma/BetaEndpointData.lean#L285) (definition); [Real.betaGenerating_hasSum](DLMF/IncompleteGamma/BetaEndpointData.lean#L540) (proved).
+- [8.18.E7](https://dlmf.nist.gov/8.18.E7): [Real.betaGeneratingCoeff_first](DLMF/IncompleteGamma/BetaEndpointData.lean#L551) (proved); [Real.betaGeneratingCoeff_at_endpoint](DLMF/IncompleteGamma/BetaEndpointData.lean#L616) (proved).
+- [8.18.E8](https://dlmf.nist.gov/8.18.E8): [Real.betaCenter](DLMF/IncompleteGamma/BetaSymmetricCoordinates.lean#L35) (definition).
+- [8.18.E9](https://dlmf.nist.gov/8.18.E9): [incompleteBeta_symmetric_uniform_expansion](DLMF/IncompleteGamma/BetaUniformExpansion.lean#L386) (proved).
+- [8.18.E10](https://dlmf.nist.gov/8.18.E10): [Real.betaEta](DLMF/IncompleteGamma/BetaSymmetricCoordinates.lean#L41) (definition); [Real.betaEta_equation](DLMF/IncompleteGamma/BetaSymmetricCoordinates.lean#L52) (proved); [Real.betaEtaInverse_spec](DLMF/IncompleteGamma/BetaSymmetricCoordinates.lean#L187) (proved).
+- [8.18.E11](https://dlmf.nist.gov/8.18.E11): [betaSymmetricC_first](DLMF/IncompleteGamma/BetaAsymptotics.lean#L172) (proved).
+- [8.18.E12](https://dlmf.nist.gov/8.18.E12): [betaSymmetricC_at_zero](DLMF/IncompleteGamma/BetaAsymptotics.lean#L206) (proved).
 - [8.18.E13](https://dlmf.nist.gov/8.18.E13): retired slot; see [5.11.3](https://dlmf.nist.gov/5.11.E3) and `gammaScaled`.
-- [8.18.E14](https://dlmf.nist.gov/8.18.E14): [incompleteBeta_general_uniform_expansion](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1059) (admitted).
-- [8.18.E15](https://dlmf.nist.gov/8.18.E15): [Real.betaZeta](DLMF/IncompleteGamma/BetaAsymptotics.lean#L822) (definition); [Real.betaZeta_spec](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1021) (proved).
-- [8.18.E16](https://dlmf.nist.gov/8.18.E16): [betaGeneralH_first](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1040) (admitted).
-- [8.18.E17](https://dlmf.nist.gov/8.18.E17): [betaGeneralH_at_transition](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1047) (admitted).
-- [8.18.E18](https://dlmf.nist.gov/8.18.E18): [Real.incBetaInverse](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1072) (definition); [Real.incBetaInverse_spec](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1101) (proved).
+- [8.18.E14](https://dlmf.nist.gov/8.18.E14): [incompleteBeta_general_uniform_expansion](DLMF/IncompleteGamma/BetaAsymptotics.lean#L539) (admitted).
+- [8.18.E15](https://dlmf.nist.gov/8.18.E15): [Real.betaZeta](DLMF/IncompleteGamma/BetaTransitionCoordinates.lean#L32) (definition); [Real.betaZeta_spec](DLMF/IncompleteGamma/BetaTransitionCoordinates.lean#L231) (proved).
+- [8.18.E16](https://dlmf.nist.gov/8.18.E16): [betaGeneralH_first](DLMF/IncompleteGamma/BetaAsymptotics.lean#L430) (proved).
+- [8.18.E17](https://dlmf.nist.gov/8.18.E17): [betaGeneralH_at_transition](DLMF/IncompleteGamma/BetaAsymptotics.lean#L500) (proved).
+- [8.18.E18](https://dlmf.nist.gov/8.18.E18): [Real.incBetaInverse](DLMF/IncompleteGamma/BetaAsymptotics.lean#L552) (definition); [Real.incBetaInverse_spec](DLMF/IncompleteGamma/BetaAsymptotics.lean#L582) (proved).
 
 #### §8.19
 
-- [8.19.E1](https://dlmf.nist.gov/8.19.E1): [expIntegralE](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L40) (definition).
-- [8.19.E2](https://dlmf.nist.gov/8.19.E2): [expIntegralE_horizontal_integral](DLMF/IncompleteGamma/ExponentialIntegral.lean#L74) (proved).
-- [8.19.E3](https://dlmf.nist.gov/8.19.E3): [expIntegralE_eq_integral](DLMF/Confluent/ExpIntegral.lean#L61) (proved); [expIntegralE_laplace_complex](DLMF/IncompleteGamma/ExponentialIntegral.lean#L85) (proved).
-- [8.19.E4](https://dlmf.nist.gov/8.19.E4): [expIntegralE_stieltjes](DLMF/IncompleteGamma/ExponentialIntegral.lean#L106) (proved).
-- [8.19.E5](https://dlmf.nist.gov/8.19.E5): [expIntegralE_zero](DLMF/Confluent/ExpIntegral.lean#L71) (proved).
-- [8.19.E6](https://dlmf.nist.gov/8.19.E6): [genExpIntEExtended_zero](DLMF/IncompleteGamma/ExponentialIntegral.lean#L141) (proved).
-- [8.19.E7](https://dlmf.nist.gov/8.19.E7): [expIntegralE_nat_finite](DLMF/IncompleteGamma/ExponentialIntegral.lean#L186) (proved).
-- [8.19.E8](https://dlmf.nist.gov/8.19.E8): [expIntegralE_nat_hasSum](DLMF/IncompleteGamma/ExponentialIntegral.lean#L233) (proved).
-- [8.19.E9](https://dlmf.nist.gov/8.19.E9): [expIntegralE_nat_digamma_series](DLMF/IncompleteGamma/ExponentialIntegral.lean#L403) (proved).
-- [8.19.E10](https://dlmf.nist.gov/8.19.E10): [expIntegralE_hasSum_noninteger](DLMF/IncompleteGamma/ExponentialIntegral.lean#L425) (proved); [expIntegralE_series_integer_limits](DLMF/IncompleteGamma/ExponentialIntegral.lean#L453) (proved).
-- [8.19.E11](https://dlmf.nist.gov/8.19.E11): [expIntegralE_hasSum_exponential](DLMF/IncompleteGamma/ExponentialIntegral.lean#L438) (proved); [expIntegralE_series_integer_limits](DLMF/IncompleteGamma/ExponentialIntegral.lean#L453) (proved).
-- [8.19.E12](https://dlmf.nist.gov/8.19.E12): [expIntegralE_add_one](DLMF/Confluent/ExpIntegral.lean#L77) (proved).
-- [8.19.E13](https://dlmf.nist.gov/8.19.E13): [hasDerivAt_expIntegralE](DLMF/Confluent/ExpIntegral.lean#L91) (proved).
-- [8.19.E14](https://dlmf.nist.gov/8.19.E14): [expIntegralE_scaled_derivative](DLMF/IncompleteGamma/ExponentialIntegral.lean#L482) (proved).
-- [8.19.E15](https://dlmf.nist.gov/8.19.E15): [expIntegralE_parameter_derivatives](DLMF/IncompleteGamma/ExponentialIntegral.lean#L589) (proved).
-- [8.19.E16](https://dlmf.nist.gov/8.19.E16): [expIntegralE_eq_cpow_mul_kummerU](DLMF/Confluent/ExpIntegral.lean#L47) (proved).
-- [8.19.E17](https://dlmf.nist.gov/8.19.E17): [expIntegralE_continuedFraction](DLMF/IncompleteGamma/ExponentialIntegral.lean#L610) (admitted).
-- [8.19.E18](https://dlmf.nist.gov/8.19.E18): [genExpIntEOnLog_monodromy](DLMF/IncompleteGamma/ExponentialIntegral.lean#L619) (proved); [genExpIntEOnLog_nat_monodromy](DLMF/IncompleteGamma/ExponentialIntegral.lean#L655) (proved); [genExpIntEOnLog_nonpos_nat_monodromy](DLMF/IncompleteGamma/ExponentialIntegral.lean#L671) (proved).
-- [8.19.E19](https://dlmf.nist.gov/8.19.E19): [expIntegralE_nat_order_bounds](DLMF/IncompleteGamma/ExponentialIntegral.lean#L965) (proved).
-- [8.19.E20](https://dlmf.nist.gov/8.19.E20): [expIntegralE_nat_logconvex](DLMF/IncompleteGamma/ExponentialIntegral.lean#L973) (proved).
-- [8.19.E21](https://dlmf.nist.gov/8.19.E21): [expIntegralE_nat_rational_bounds](DLMF/IncompleteGamma/ExponentialIntegral.lean#L980) (proved).
-- [8.19.E22](https://dlmf.nist.gov/8.19.E22): [expIntegralE_nat_ratio_derivative](DLMF/IncompleteGamma/ExponentialIntegral.lean#L987) (proved).
-- [8.19.E23](https://dlmf.nist.gov/8.19.E23): [expIntegralE_tail_integral](DLMF/IncompleteGamma/ExponentialIntegral.lean#L994) (proved).
-- [8.19.E24](https://dlmf.nist.gov/8.19.E24): [expIntegralE_nat_laplace](DLMF/IncompleteGamma/ExponentialIntegral.lean#L1186) (proved).
-- [8.19.E25](https://dlmf.nist.gov/8.19.E25): [expIntegralE_mellin_laplace](DLMF/IncompleteGamma/ExponentialIntegral.lean#L1020) (proved).
-- [8.19.E26](https://dlmf.nist.gov/8.19.E26): [expIntegralE_product_integral](DLMF/IncompleteGamma/ExponentialIntegral.lean#L1311) (proved).
-- [8.19.E27](https://dlmf.nist.gov/8.19.E27): [genExpIntL](DLMF/IncompleteGamma/ExponentialIntegral.lean#L1199) (definition); [genExpIntL_hypergeometric](DLMF/IncompleteGamma/ExponentialIntegral.lean#L1204) (proved).
+- [8.19.E1](https://dlmf.nist.gov/8.19.E1): [expIntegralE](DLMF/Confluent/Basic/ExponentialIntegrals.lean#L39) (definition).
+- [8.19.E2](https://dlmf.nist.gov/8.19.E2): [expIntegralE_horizontal_integral](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L69) (proved).
+- [8.19.E3](https://dlmf.nist.gov/8.19.E3): [expIntegralE_eq_integral](DLMF/Confluent/ExpIntegral.lean#L68) (proved); [expIntegralE_laplace_complex](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L80) (proved).
+- [8.19.E4](https://dlmf.nist.gov/8.19.E4): [expIntegralE_stieltjes](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L101) (proved).
+- [8.19.E5](https://dlmf.nist.gov/8.19.E5): [expIntegralE_zero](DLMF/Confluent/ExpIntegral.lean#L78) (proved).
+- [8.19.E6](https://dlmf.nist.gov/8.19.E6): [genExpIntEExtended_zero](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L136) (proved).
+- [8.19.E7](https://dlmf.nist.gov/8.19.E7): [expIntegralE_nat_finite](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L181) (proved).
+- [8.19.E8](https://dlmf.nist.gov/8.19.E8): [expIntegralE_nat_hasSum](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L228) (proved).
+- [8.19.E9](https://dlmf.nist.gov/8.19.E9): [expIntegralE_nat_digamma_series](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L398) (proved).
+- [8.19.E10](https://dlmf.nist.gov/8.19.E10): [expIntegralE_hasSum_noninteger](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L420) (proved); [expIntegralE_series_integer_limits](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L448) (proved).
+- [8.19.E11](https://dlmf.nist.gov/8.19.E11): [expIntegralE_hasSum_exponential](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L433) (proved); [expIntegralE_series_integer_limits](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L448) (proved).
+- [8.19.E12](https://dlmf.nist.gov/8.19.E12): [expIntegralE_add_one](DLMF/Confluent/ExpIntegral.lean#L84) (proved).
+- [8.19.E13](https://dlmf.nist.gov/8.19.E13): [hasDerivAt_expIntegralE](DLMF/Confluent/ExpIntegral.lean#L98) (proved).
+- [8.19.E14](https://dlmf.nist.gov/8.19.E14): [expIntegralE_scaled_derivative](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L477) (proved).
+- [8.19.E15](https://dlmf.nist.gov/8.19.E15): [expIntegralE_parameter_derivatives](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L584) (proved).
+- [8.19.E16](https://dlmf.nist.gov/8.19.E16): [expIntegralE_eq_cpow_mul_kummerU](DLMF/Confluent/ExpIntegral.lean#L54) (proved).
+- [8.19.E17](https://dlmf.nist.gov/8.19.E17): [expIntegralE_continuedFraction](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L682) (proved).
+- [8.19.E18](https://dlmf.nist.gov/8.19.E18): [genExpIntEOnLog_monodromy](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L723) (proved); [genExpIntEOnLog_nat_monodromy](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L759) (proved); [genExpIntEOnLog_nonpos_nat_monodromy](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L775) (proved).
+- [8.19.E19](https://dlmf.nist.gov/8.19.E19): [expIntegralE_nat_order_bounds](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L277) (proved).
+- [8.19.E20](https://dlmf.nist.gov/8.19.E20): [expIntegralE_nat_logconvex](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L285) (proved).
+- [8.19.E21](https://dlmf.nist.gov/8.19.E21): [expIntegralE_nat_rational_bounds](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L292) (proved).
+- [8.19.E22](https://dlmf.nist.gov/8.19.E22): [expIntegralE_nat_ratio_derivative](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L299) (proved).
+- [8.19.E23](https://dlmf.nist.gov/8.19.E23): [expIntegralE_tail_integral](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L306) (proved).
+- [8.19.E24](https://dlmf.nist.gov/8.19.E24): [expIntegralE_nat_laplace](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L498) (proved).
+- [8.19.E25](https://dlmf.nist.gov/8.19.E25): [expIntegralE_mellin_laplace](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L332) (proved).
+- [8.19.E26](https://dlmf.nist.gov/8.19.E26): [expIntegralE_product_integral](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L624) (proved).
+- [8.19.E27](https://dlmf.nist.gov/8.19.E27): [genExpIntL](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L511) (definition); [genExpIntL_hypergeometric](DLMF/IncompleteGamma/ExponentialIntegral/RealBoundsAndIntegrals.lean#L517) (proved).
 
 #### §8.20
 
-- [8.20.E1](https://dlmf.nist.gov/8.20.E1): [expIntegralE_exact_remainder](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L50) (proved).
-- [8.20.E2](https://dlmf.nist.gov/8.20.E2): [hasAsymptoticExpansion_expIntegralE](DLMF/Confluent/ExpIntegral.lean#L107) (proved); [expIntegralE_log_sector_asymptotic](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L401) (proved).
-- [8.20.E3](https://dlmf.nist.gov/8.20.E3): [expIntegralE_extended_sector_asymptotic](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L477) (proved).
-- [8.20.E4](https://dlmf.nist.gov/8.20.E4): [expIntLargeOrderPolynomial](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L529) (definition).
-- [8.20.E5](https://dlmf.nist.gov/8.20.E5): [expIntLargeOrderPolynomial_initial](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L536) (proved).
-- [8.20.E6](https://dlmf.nist.gov/8.20.E6): [expIntegralE_large_order_uniform](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L952) (proved).
+- [8.20.E1](https://dlmf.nist.gov/8.20.E1): [expIntegralE_exact_remainder](DLMF/IncompleteGamma/ExpIntegralRemainders.lean#L54) (proved).
+- [8.20.E2](https://dlmf.nist.gov/8.20.E2): [hasAsymptoticExpansion_expIntegralE](DLMF/Confluent/ExpIntegral.lean#L114) (proved); [expIntegralE_log_sector_asymptotic](DLMF/IncompleteGamma/ExpIntegralRemainders.lean#L277) (proved).
+- [8.20.E3](https://dlmf.nist.gov/8.20.E3): [expIntegralE_extended_sector_asymptotic](DLMF/IncompleteGamma/ExpIntegralRemainders.lean#L353) (proved).
+- [8.20.E4](https://dlmf.nist.gov/8.20.E4): [expIntLargeOrderPolynomial](DLMF/IncompleteGamma/ExpIntegralRemainders.lean#L405) (definition).
+- [8.20.E5](https://dlmf.nist.gov/8.20.E5): [expIntLargeOrderPolynomial_initial](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L54) (proved).
+- [8.20.E6](https://dlmf.nist.gov/8.20.E6): [expIntegralE_large_order_uniform](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L470) (proved).
 
 #### §8.21
 
-- [8.21.E1](https://dlmf.nist.gov/8.21.E1): [genUpperTrig_gamma](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L94) (proved).
-- [8.21.E2](https://dlmf.nist.gov/8.21.E2): [genLowerTrig_gamma](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L853) (proved).
-- [8.21.E3](https://dlmf.nist.gov/8.21.E3): [gamma_rotated_oscillatory_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L501) (proved).
-- [8.21.E4](https://dlmf.nist.gov/8.21.E4): [genSinIntTail_horizontal_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L524) (proved).
-- [8.21.E5](https://dlmf.nist.gov/8.21.E5): [genCosIntTail_horizontal_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L543) (proved).
-- [8.21.E6](https://dlmf.nist.gov/8.21.E6): [genSinInt_segment_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L982) (proved).
-- [8.21.E7](https://dlmf.nist.gov/8.21.E7): [genCosInt_segment_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L1023) (proved).
-- [8.21.E8](https://dlmf.nist.gov/8.21.E8): [genSinInt_complement](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L722) (proved).
-- [8.21.E9](https://dlmf.nist.gov/8.21.E9): [genCosInt_complement](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L737) (proved).
-- [8.21.E10](https://dlmf.nist.gov/8.21.E10): [genTrig_order_zero](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L780) (proved).
-- [8.21.E11](https://dlmf.nist.gov/8.21.E11): [genSinInt_order_zero](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L803) (proved).
-- [8.21.E12](https://dlmf.nist.gov/8.21.E12): [genSinInt_value_at_infinity](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L752) (proved).
-- [8.21.E13](https://dlmf.nist.gov/8.21.E13): [genCosInt_value_at_infinity](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L762) (proved).
-- [8.21.E14](https://dlmf.nist.gov/8.21.E14): [genSinInt_hasSum](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L902) (proved).
-- [8.21.E15](https://dlmf.nist.gov/8.21.E15): [genCosInt_hasSum](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L925) (proved).
-- [8.21.E16](https://dlmf.nist.gov/8.21.E16): [genSinInt_spherical_series](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L153) (proved).
-- [8.21.E17](https://dlmf.nist.gov/8.21.E17): [genCosInt_spherical_series](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L291) (proved).
-- [8.21.E18](https://dlmf.nist.gov/8.21.E18): [genTrigAuxF](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L460) (definition).
-- [8.21.E19](https://dlmf.nist.gov/8.21.E19): [genTrigAuxG](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L465) (definition).
-- [8.21.E20](https://dlmf.nist.gov/8.21.E20): [genSinIntTail_aux](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L470) (proved).
-- [8.21.E21](https://dlmf.nist.gov/8.21.E21): [genCosIntTail_aux](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L479) (proved).
-- [8.21.E22](https://dlmf.nist.gov/8.21.E22): [genTrigAuxF_oscillatory_integral](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L488) (proved).
-- [8.21.E23](https://dlmf.nist.gov/8.21.E23): [genTrigAuxG_oscillatory_integral](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L518) (proved).
-- [8.21.E24](https://dlmf.nist.gov/8.21.E24): [genTrigAuxF_laplace_integral](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L844) (proved).
-- [8.21.E25](https://dlmf.nist.gov/8.21.E25): [genTrigAuxG_laplace_integral](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L851) (proved).
-- [8.21.E26](https://dlmf.nist.gov/8.21.E26): [genTrigAuxF_sector_asymptotic](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L976) (proved).
-- [8.21.E27](https://dlmf.nist.gov/8.21.E27): [genTrigAuxG_sector_asymptotic](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L1016) (proved).
+- [8.21.E1](https://dlmf.nist.gov/8.21.E1): [genUpperTrig_gamma](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L117) (proved).
+- [8.21.E2](https://dlmf.nist.gov/8.21.E2): [genLowerTrig_gamma](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L378) (proved).
+- [8.21.E3](https://dlmf.nist.gov/8.21.E3): [gamma_rotated_oscillatory_integral](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L526) (proved).
+- [8.21.E4](https://dlmf.nist.gov/8.21.E4): [genSinIntTail_horizontal_integral](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L551) (proved).
+- [8.21.E5](https://dlmf.nist.gov/8.21.E5): [genCosIntTail_horizontal_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L64) (proved).
+- [8.21.E6](https://dlmf.nist.gov/8.21.E6): [genSinInt_segment_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L508) (proved).
+- [8.21.E7](https://dlmf.nist.gov/8.21.E7): [genCosInt_segment_integral](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L549) (proved).
+- [8.21.E8](https://dlmf.nist.gov/8.21.E8): [genSinInt_complement](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L245) (proved).
+- [8.21.E9](https://dlmf.nist.gov/8.21.E9): [genCosInt_complement](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L261) (proved).
+- [8.21.E10](https://dlmf.nist.gov/8.21.E10): [genTrig_order_zero](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L305) (proved).
+- [8.21.E11](https://dlmf.nist.gov/8.21.E11): [genSinInt_order_zero](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L328) (proved).
+- [8.21.E12](https://dlmf.nist.gov/8.21.E12): [genSinInt_value_at_infinity](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L277) (proved).
+- [8.21.E13](https://dlmf.nist.gov/8.21.E13): [genCosInt_value_at_infinity](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L287) (proved).
+- [8.21.E14](https://dlmf.nist.gov/8.21.E14): [genSinInt_hasSum](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L428) (proved).
+- [8.21.E15](https://dlmf.nist.gov/8.21.E15): [genCosInt_hasSum](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L451) (proved).
+- [8.21.E16](https://dlmf.nist.gov/8.21.E16): [genSinInt_spherical_series](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L158) (proved).
+- [8.21.E17](https://dlmf.nist.gov/8.21.E17): [genCosInt_spherical_series](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L296) (proved).
+- [8.21.E18](https://dlmf.nist.gov/8.21.E18): [genTrigAuxF](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L465) (definition).
+- [8.21.E19](https://dlmf.nist.gov/8.21.E19): [genTrigAuxG](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L472) (definition).
+- [8.21.E20](https://dlmf.nist.gov/8.21.E20): [genSinIntTail_aux](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L479) (proved).
+- [8.21.E21](https://dlmf.nist.gov/8.21.E21): [genCosIntTail_aux](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L488) (proved).
+- [8.21.E22](https://dlmf.nist.gov/8.21.E22): [genTrigAuxF_oscillatory_integral](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L496) (proved).
+- [8.21.E23](https://dlmf.nist.gov/8.21.E23): [genTrigAuxG_oscillatory_integral](DLMF/IncompleteGamma/SineCosine/SphericalParts.lean#L526) (proved).
+- [8.21.E24](https://dlmf.nist.gov/8.21.E24): [genTrigAuxF_laplace_integral](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L343) (proved).
+- [8.21.E25](https://dlmf.nist.gov/8.21.E25): [genTrigAuxG_laplace_integral](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L350) (proved).
+- [8.21.E26](https://dlmf.nist.gov/8.21.E26): [genTrigAuxF_sector_asymptotic](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L475) (proved).
+- [8.21.E27](https://dlmf.nist.gov/8.21.E27): [genTrigAuxG_sector_asymptotic](DLMF/IncompleteGamma/SineCosine/SphericalSeries.lean#L514) (proved).
 
 ## Additional unnumbered statements and definitions
 
@@ -872,183 +872,183 @@ This list records declarations without a numbered-equation tag; it includes
 convergence statements, mathematical prose and support definitions. Pure source
 pointers and bibliographic comments are recorded above.
 
-- [DLMF.Core.HasIntegralAtTop](DLMF/Core/Basic.lean#L67) (definition).
-- [DLMF.Core.HasIntegralAtBot](DLMF/Core/Basic.lean#L70) (definition).
-- [DLMF.Core.HasIntegralWholeLine](DLMF/Core/Basic.lean#L73) (definition).
-- [DLMF.Core.improperAtTop](DLMF/Core/Basic.lean#L76) (definition).
-- [DLMF.Core.HasPrincipalValueIoi](DLMF/Core/Basic.lean#L79) (definition).
-- [DLMF.Core.segmentIntegral](DLMF/Core/Basic.lean#L85) (definition).
-- [DLMF.Core.primitive](DLMF/Core/Basic.lean#L88) (definition).
-- [DLMF.Core.sector](DLMF/Core/Basic.lean#L181) (definition).
-- [DLMF.Core.logSector](DLMF/Core/Basic.lean#L184) (definition).
-- [DLMF.Core.continuedFractionContinuants](DLMF/Core/Basic.lean#L190) (definition).
-- [DLMF.Core.continuedFractionTail](DLMF/Core/Basic.lean#L202) (definition).
-- [DLMF.Core.HasContinuedFraction](DLMF/Core/Basic.lean#L206) (definition).
-- [DLMF.Core.oddProduct](DLMF/Core/Basic.lean#L209) (definition).
-- [DLMF.Bessel.sphericalJ](DLMF/Bessel/Basic.lean#L72) (definition).
-- [DLMF.Bessel.sphericalI](DLMF/Bessel/Basic.lean#L76) (definition).
-- [DLMF.Core.orderedZero](DLMF/Core/Basic.lean#L211) (definition).
-- [DLMF.Core.asymptoticCoeff](DLMF/Core/Basic.lean#L217) (definition).
-- [DLMF.Confluent.faddeevaW_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L163) (proved).
-- [DLMF.Confluent.dawsonF_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L169) (proved).
-- [DLMF.Confluent.fresnelC_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L174) (proved).
-- [DLMF.Confluent.fresnelS_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L179) (proved).
-- [DLMF.Confluent.fresnelTail_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L184) (proved).
-- [DLMF.Confluent.fresnelAuxiliaryFComplex_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L190) (proved).
-- [DLMF.Confluent.fresnelAuxiliaryGComplex_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L197) (proved).
-- [DLMF.Confluent.dawsonF_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L204) (proved).
-- [DLMF.Confluent.fresnelC_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L211) (proved).
-- [DLMF.Confluent.fresnelS_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L220) (proved).
-- [DLMF.Confluent.fresnelAuxiliaryFComplex_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L229) (proved).
-- [DLMF.Confluent.fresnelAuxiliaryGComplex_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L236) (proved).
-- [DLMF.Confluent.gaussianTail](DLMF/ErrorFunctions/Basic/Functions.lean#L90) (definition).
-- [DLMF.Confluent.gaussianCdf](DLMF/ErrorFunctions/Basic/Functions.lean#L94) (definition).
-- [DLMF.Confluent.scaledErf](DLMF/ErrorFunctions/Basic/Functions.lean#L98) (definition).
-- [DLMF.Confluent.dawsonPrimitive](DLMF/ErrorFunctions/Basic/Functions.lean#L102) (definition).
-- [DLMF.Confluent.fresnelC1](DLMF/ErrorFunctions/Basic/Functions.lean#L106) (definition).
-- [DLMF.Confluent.fresnelS1](DLMF/ErrorFunctions/Basic/Functions.lean#L110) (definition).
-- [DLMF.Confluent.fresnelC2](DLMF/ErrorFunctions/Basic/Functions.lean#L114) (definition).
-- [DLMF.Confluent.fresnelS2](DLMF/ErrorFunctions/Basic/Functions.lean#L118) (definition).
-- [DLMF.Confluent.Real.dawsonF_normalized_strictAnti](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L788) (proved).
-- [DLMF.Confluent.erfcAsymptoticRemainder](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L402) (definition).
-- [DLMF.Confluent.erfc_remainder_bound](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L588) (proved).
-- [DLMF.Confluent.erfc_remainder_sign](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L813) (proved).
-- [DLMF.Confluent.fresnelAsymptoticTerm](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L47) (definition).
-- [DLMF.Confluent.FresnelAuxiliary.remainder_bound](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L650) (proved).
-- [DLMF.Confluent.FresnelAuxiliary.remainder_sign](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L822) (proved).
-- [DLMF.Confluent.erfc_sqrt_reciprocal_laplace_negative](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L804) (proved).
-- [DLMF.Confluent.Real.generalizedErrorIntegral](DLMF/ErrorFunctions/InverseGeneralized.lean#L56) (definition).
-- [DLMF.Confluent.Real.generalizedDawsonIntegral](DLMF/ErrorFunctions/InverseGeneralized.lean#L60) (definition).
-- [DLMF.Confluent.Real.generalizedErrorIntegral_gamma](DLMF/ErrorFunctions/InverseGeneralized.lean#L64) (proved).
-- [DLMF.Confluent.Real.generalizedDawsonIntegral_gamma](DLMF/ErrorFunctions/InverseGeneralized.lean#L149) (proved).
-- [DLMF.Confluent.Real.invErf_spec](DLMF/ErrorFunctions/Basic/Inverse.lean#L48) (proved).
-- [DLMF.Confluent.Real.invErfc_spec](DLMF/ErrorFunctions/Basic/Inverse.lean#L54) (proved).
-- [DLMF.Confluent.invErfSeriesCoeff](DLMF/ErrorFunctions/InverseGeneralized.lean#L206) (definition).
-- [DLMF.Confluent.invErfSeriesCoeff_recurrence](DLMF/ErrorFunctions/InverseGeneralized.lean#L221) (proved).
-- [DLMF.Confluent.gaussianProbabilityHh](DLMF/ErrorFunctions/Repeated.lean#L57) (definition).
-- [DLMF.Confluent.fresnelAlternateSeries](DLMF/ErrorFunctions/Series.lean#L151) (definition).
-- [DLMF.Confluent.fresnelAlternateSeries_summable](DLMF/ErrorFunctions/Series.lean#L169) (proved).
-- [DLMF.Confluent.errorFunctionZero](DLMF/ErrorFunctions/Zeros.lean#L55) (definition).
-- [DLMF.Confluent.fresnelFunctionZero](DLMF/ErrorFunctions/Zeros.lean#L61) (definition).
-- [DLMF.Confluent.erf_zero_simple](DLMF/ErrorFunctions/Zeros.lean#L66) (proved).
-- [DLMF.Confluent.fresnel_zero_orders](DLMF/ErrorFunctions/Zeros.lean#L73) (proved).
-- [DLMF.Confluent.errorFunctionZero_spec](DLMF/ErrorFunctions/Zeros.lean#L99) (admitted).
-- [DLMF.Confluent.errorFunctionZero_ordered](DLMF/ErrorFunctions/Zeros.lean#L128) (proved).
-- [DLMF.Confluent.erf_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L142) (proved).
-- [DLMF.Confluent.erfc_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L192) (proved).
-- [DLMF.Confluent.faddeevaW_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L217) (proved).
-- [DLMF.Confluent.fresnelFunctionZero_spec](DLMF/ErrorFunctions/Zeros.lean#L229) (admitted).
-- [DLMF.Confluent.fresnelFunctionZero_ordered](DLMF/ErrorFunctions/Zeros.lean#L238) (proved).
-- [DLMF.Confluent.fresnel_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L276) (proved).
+- [DLMF.Core.HasIntegralAtTop](DLMF/Core/Basic.lean#L68) (definition).
+- [DLMF.Core.HasIntegralAtBot](DLMF/Core/Basic.lean#L80) (definition).
+- [DLMF.Core.HasIntegralWholeLine](DLMF/Core/Basic.lean#L126) (definition).
+- [DLMF.Core.improperAtTop](DLMF/Core/Basic.lean#L145) (definition).
+- [DLMF.Core.HasPrincipalValueIoi](DLMF/Core/Basic.lean#L161) (definition).
+- [DLMF.Core.segmentIntegral](DLMF/Core/Basic.lean#L179) (definition).
+- [DLMF.Core.primitive](DLMF/Core/Basic.lean#L189) (definition).
+- [DLMF.Core.sector](DLMF/Core/Basic.lean#L288) (definition).
+- [DLMF.Core.logSector](DLMF/Core/Basic.lean#L299) (definition).
+- [DLMF.Core.continuedFractionContinuants](DLMF/Core/Basic.lean#L325) (definition).
+- [DLMF.Core.continuedFractionTail](DLMF/Core/Basic.lean#L362) (definition).
+- [DLMF.Core.HasContinuedFraction](DLMF/Core/Basic.lean#L374) (definition).
+- [DLMF.Core.oddProduct](DLMF/Core/Basic.lean#L383) (definition).
+- [DLMF.Bessel.sphericalJ](DLMF/Bessel/Basic/Definitions.lean#L103) (definition).
+- [DLMF.Bessel.sphericalI](DLMF/Bessel/Basic/Definitions.lean#L120) (definition).
+- [DLMF.Core.orderedZero](DLMF/Core/Basic.lean#L394) (definition).
+- [DLMF.Core.asymptoticCoeff](DLMF/Core/Basic.lean#L407) (definition).
+- [DLMF.Confluent.faddeevaW_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L159) (proved).
+- [DLMF.Confluent.dawsonF_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L165) (proved).
+- [DLMF.Confluent.fresnelC_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L170) (proved).
+- [DLMF.Confluent.fresnelS_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L175) (proved).
+- [DLMF.Confluent.fresnelTail_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L180) (proved).
+- [DLMF.Confluent.fresnelAuxiliaryFComplex_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L186) (proved).
+- [DLMF.Confluent.fresnelAuxiliaryGComplex_entire](DLMF/ErrorFunctions/Basic/Properties.lean#L193) (proved).
+- [DLMF.Confluent.dawsonF_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L200) (proved).
+- [DLMF.Confluent.fresnelC_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L207) (proved).
+- [DLMF.Confluent.fresnelS_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L216) (proved).
+- [DLMF.Confluent.fresnelAuxiliaryFComplex_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L225) (proved).
+- [DLMF.Confluent.fresnelAuxiliaryGComplex_ofReal](DLMF/ErrorFunctions/Basic/Properties.lean#L232) (proved).
+- [DLMF.Confluent.gaussianTail](DLMF/ErrorFunctions/Basic/Functions.lean#L141) (definition).
+- [DLMF.Confluent.gaussianCdf](DLMF/ErrorFunctions/Basic/Functions.lean#L149) (definition).
+- [DLMF.Confluent.scaledErf](DLMF/ErrorFunctions/Basic/Functions.lean#L157) (definition).
+- [DLMF.Confluent.dawsonPrimitive](DLMF/ErrorFunctions/Basic/Functions.lean#L166) (definition).
+- [DLMF.Confluent.fresnelC1](DLMF/ErrorFunctions/Basic/Functions.lean#L174) (definition).
+- [DLMF.Confluent.fresnelS1](DLMF/ErrorFunctions/Basic/Functions.lean#L182) (definition).
+- [DLMF.Confluent.fresnelC2](DLMF/ErrorFunctions/Basic/Functions.lean#L191) (definition).
+- [DLMF.Confluent.fresnelS2](DLMF/ErrorFunctions/Basic/Functions.lean#L200) (definition).
+- [DLMF.Confluent.Real.dawsonF_normalized_strictAnti](DLMF/ErrorFunctions/BoundsAsymptotics/ContinuedFractions.lean#L790) (proved).
+- [DLMF.Confluent.erfcAsymptoticRemainder](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L411) (definition).
+- [DLMF.Confluent.erfc_remainder_bound](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L598) (proved).
+- [DLMF.Confluent.erfc_remainder_sign](DLMF/ErrorFunctions/BoundsAsymptotics/GaussianRemainders.lean#L927) (proved).
+- [DLMF.Confluent.fresnelAsymptoticTerm](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L55) (definition).
+- [DLMF.Confluent.FresnelAuxiliary.remainder_bound](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L656) (proved).
+- [DLMF.Confluent.FresnelAuxiliary.remainder_sign](DLMF/ErrorFunctions/BoundsAsymptotics/FresnelRemainders.lean#L828) (proved).
+- [DLMF.Confluent.erfc_sqrt_reciprocal_laplace_negative](DLMF/ErrorFunctions/Integrals/ReciprocalLaplace.lean#L222) (proved).
+- [DLMF.Confluent.Real.generalizedErrorIntegral](DLMF/ErrorFunctions/InverseGeneralized.lean#L59) (definition).
+- [DLMF.Confluent.Real.generalizedDawsonIntegral](DLMF/ErrorFunctions/InverseGeneralized.lean#L64) (definition).
+- [DLMF.Confluent.Real.generalizedErrorIntegral_gamma](DLMF/ErrorFunctions/InverseGeneralized.lean#L69) (proved).
+- [DLMF.Confluent.Real.generalizedDawsonIntegral_gamma](DLMF/ErrorFunctions/InverseGeneralized.lean#L154) (proved).
+- [DLMF.Confluent.Real.invErf_spec](DLMF/ErrorFunctions/Basic/Inverse.lean#L68) (proved).
+- [DLMF.Confluent.Real.invErfc_spec](DLMF/ErrorFunctions/Basic/Inverse.lean#L74) (proved).
+- [DLMF.Confluent.invErfSeriesCoeff](DLMF/ErrorFunctions/InverseGeneralized.lean#L211) (definition).
+- [DLMF.Confluent.invErfSeriesCoeff_recurrence](DLMF/ErrorFunctions/InverseGeneralized.lean#L227) (proved).
+- [DLMF.Confluent.gaussianProbabilityHh](DLMF/ErrorFunctions/RepeatedPCF.lean#L66) (definition).
+- [DLMF.Confluent.fresnelAlternateSeries](DLMF/ErrorFunctions/Series.lean#L156) (definition).
+- [DLMF.Confluent.fresnelAlternateSeries_summable](DLMF/ErrorFunctions/Series.lean#L174) (proved).
+- [DLMF.Confluent.errorFunctionZero](DLMF/ErrorFunctions/Zeros.lean#L59) (definition).
+- [DLMF.Confluent.fresnelFunctionZero](DLMF/ErrorFunctions/Zeros.lean#L66) (definition).
+- [DLMF.Confluent.erf_zero_simple](DLMF/ErrorFunctions/Zeros.lean#L71) (proved).
+- [DLMF.Confluent.fresnel_zero_orders](DLMF/ErrorFunctions/Zeros.lean#L78) (proved).
+- [DLMF.Confluent.errorFunctionZero_spec](DLMF/ErrorFunctions/Zeros.lean#L108) (admitted).
+- [DLMF.Confluent.errorFunctionZero_ordered](DLMF/ErrorFunctions/Zeros.lean#L137) (proved).
+- [DLMF.Confluent.erf_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L152) (proved).
+- [DLMF.Confluent.erfc_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L202) (proved).
+- [DLMF.Confluent.faddeevaW_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L227) (proved).
+- [DLMF.Confluent.fresnelFunctionZero_spec](DLMF/ErrorFunctions/Zeros.lean#L242) (admitted).
+- [DLMF.Confluent.fresnelFunctionZero_ordered](DLMF/ErrorFunctions/Zeros.lean#L251) (proved).
+- [DLMF.Confluent.fresnel_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L289) (proved).
 - Tables 7.13.1–7.13.4: excluded: numerical (removed 2026-10-21).
-- [DLMF.Confluent.fresnelTail_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L318) (proved).
-- [DLMF.Confluent.expIntAsymptoticTerm](DLMF/ExpIntegrals/Asymptotics.lean#L50) (definition).
-- [DLMF.Confluent.expIntE1_remainder_bound](DLMF/ExpIntegrals/Asymptotics.lean#L608) (proved).
-- [DLMF.Confluent.expIntE1_remainder_sign](DLMF/ExpIntegrals/Asymptotics.lean#L793) (proved).
-- [DLMF.Confluent.expIntegralEi_remainder_bound](DLMF/ExpIntegrals/Asymptotics.lean#L1001) (proved).
-- [DLMF.Confluent.ExpIntegralAuxiliary.remainder_bound](DLMF/ExpIntegrals/Asymptotics.lean#L1062) (proved).
-- [DLMF.Confluent.ExpIntegralAuxiliary.remainder_sign](DLMF/ExpIntegrals/Asymptotics.lean#L1187) (proved).
+- [DLMF.Confluent.fresnelTail_zero_classification](DLMF/ErrorFunctions/Zeros.lean#L331) (proved).
+- [DLMF.Confluent.expIntAsymptoticTerm](DLMF/ExpIntegrals/AsymptoticRemainders.lean#L59) (definition).
+- [DLMF.Confluent.expIntE1_remainder_bound](DLMF/ExpIntegrals/Asymptotics.lean#L54) (proved).
+- [DLMF.Confluent.expIntE1_remainder_sign](DLMF/ExpIntegrals/Asymptotics.lean#L239) (proved).
+- [DLMF.Confluent.expIntegralEi_remainder_bound](DLMF/ExpIntegrals/Asymptotics.lean#L447) (proved).
+- [DLMF.Confluent.ExpIntegralAuxiliary.remainder_bound](DLMF/ExpIntegrals/Asymptotics.lean#L507) (proved).
+- [DLMF.Confluent.ExpIntegralAuxiliary.remainder_sign](DLMF/ExpIntegrals/Asymptotics.lean#L632) (proved).
 - [DLMF.Confluent.expIntegralEin_entire](DLMF/ExpIntegrals/Basic/Properties.lean#L75) (proved).
 - [DLMF.Confluent.sinIntegral_entire](DLMF/ExpIntegrals/Basic/Properties.lean#L84) (proved).
 - [DLMF.Confluent.cosIntegralCin_entire](DLMF/ExpIntegrals/Basic/Properties.lean#L93) (proved).
 - [DLMF.Confluent.sinhIntegral_entire](DLMF/ExpIntegrals/Basic/Properties.lean#L102) (proved).
-- [DLMF.Confluent.expIntegralEin_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L111) (proved).
-- [DLMF.Confluent.sinIntegral_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L121) (proved).
-- [DLMF.Confluent.cosIntegralCin_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L131) (proved).
-- [DLMF.Confluent.cosIntegral_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L142) (proved).
-- [DLMF.Confluent.sinIntegral_odd](DLMF/ExpIntegrals/Basic/Properties.lean#L150) (proved).
+- [DLMF.Confluent.expIntegralEin_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L113) (proved).
+- [DLMF.Confluent.sinIntegral_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L123) (proved).
+- [DLMF.Confluent.cosIntegralCin_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L133) (proved).
+- [DLMF.Confluent.cosIntegral_ofReal](DLMF/ExpIntegrals/Basic/Properties.lean#L144) (proved).
+- [DLMF.Confluent.sinIntegral_odd](DLMF/ExpIntegrals/Basic/Properties.lean#L151) (proved).
 - [DLMF.Confluent.cosIntegralCin_even](DLMF/ExpIntegrals/Basic/Properties.lean#L161) (proved).
-- [DLMF.Confluent.cosIntOnLog](DLMF/ExpIntegrals/Continuation.lean#L50) (definition).
-- [DLMF.Confluent.coshIntOnLog](DLMF/ExpIntegrals/Continuation.lean#L54) (definition).
-- [DLMF.Confluent.expIntAuxFOnLog](DLMF/ExpIntegrals/Continuation.lean#L58) (definition).
-- [DLMF.Confluent.expIntAuxGOnLog](DLMF/ExpIntegrals/Continuation.lean#L62) (definition).
-- [DLMF.Confluent.Real.cosIntZero](DLMF/ExpIntegrals/ZerosIntegrals.lean#L61) (definition).
-- [DLMF.Confluent.Real.sinIntTailZero](DLMF/ExpIntegrals/ZerosIntegrals.lean#L66) (definition).
-- [DLMF.Confluent.Real.expIntegralEi_unique_zero](DLMF/ExpIntegrals/ZerosIntegrals.lean#L471) (proved).
-- [DLMF.Confluent.Real.cosIntZero_spec](DLMF/ExpIntegrals/ZerosIntegrals.lean#L484) (proved).
-- [DLMF.Confluent.Real.cosIntZero_enumeration](DLMF/ExpIntegrals/ZerosIntegrals.lean#L493) (proved).
-- [DLMF.Confluent.Real.sinIntTailZero_spec](DLMF/ExpIntegrals/ZerosIntegrals.lean#L503) (proved).
-- [DLMF.Confluent.Real.sinIntTailZero_enumeration](DLMF/ExpIntegrals/ZerosIntegrals.lean#L513) (proved).
-- [DLMF.Confluent.expIntActon_initial](DLMF/ExpIntegrals/ZerosIntegrals.lean#L798) (proved).
-- [DLMF.Confluent.incGammaAsymptoticRemainder_real_bound](DLMF/IncompleteGamma/Asymptotics/LargeArgument.lean#L83) (proved).
-- [DLMF.Confluent.gammaCentralFilter](DLMF/IncompleteGamma/Asymptotics/Central.lean#L845) (definition).
-- [DLMF.Confluent.upperIncompleteGammaOnLog](DLMF/IncompleteGamma/Basic.lean#L42) (definition).
-- [DLMF.Confluent.lowerIncompleteGammaOnLog](DLMF/IncompleteGamma/Basic.lean#L46) (definition).
-- [DLMF.Confluent.regularizedGammaOnLog](DLMF/IncompleteGamma/Basic.lean#L62) (definition).
-- [DLMF.Confluent.regularizedIncompleteGammaQOnLog](DLMF/IncompleteGamma/Basic.lean#L66) (definition).
-- [DLMF.Confluent.tricomiIncompleteGamma_joint_entire](DLMF/IncompleteGamma/ContinuedProperties.lean#L158) (proved).
-- [DLMF.Confluent.upperIncompleteGamma_parameter_entire](DLMF/IncompleteGamma/ContinuedProperties.lean#L276) (proved).
-- [DLMF.Confluent.lowerIncompleteGamma_parameter_analytic](DLMF/IncompleteGamma/ContinuedProperties.lean#L184) (proved).
-- [DLMF.Confluent.lowerIncompleteGamma_parameter_residue](DLMF/IncompleteGamma/ContinuedProperties.lean#L317) (proved).
-- [DLMF.Statistical.incompleteBeta](DLMF/IncompleteGamma/Basic/IncompleteBeta.lean#L35) (definition).
-- [DLMF.Statistical.regularizedIncompleteBeta](DLMF/IncompleteGamma/Basic/IncompleteBeta.lean#L40) (definition).
-- [DLMF.Statistical.incBetaFractionConvergent](DLMF/IncompleteGamma/Beta.lean#L709) (definition).
+- [DLMF.Confluent.cosIntOnLog](DLMF/ExpIntegrals/Continuation.lean#L58) (definition).
+- [DLMF.Confluent.coshIntOnLog](DLMF/ExpIntegrals/Continuation.lean#L63) (definition).
+- [DLMF.Confluent.expIntAuxFOnLog](DLMF/ExpIntegrals/Continuation.lean#L68) (definition).
+- [DLMF.Confluent.expIntAuxGOnLog](DLMF/ExpIntegrals/Continuation.lean#L73) (definition).
+- [DLMF.Confluent.Real.cosIntZero](DLMF/ExpIntegrals/RealZeros.lean#L62) (definition).
+- [DLMF.Confluent.Real.sinIntTailZero](DLMF/ExpIntegrals/RealZeros.lean#L68) (definition).
+- [DLMF.Confluent.Real.expIntegralEi_unique_zero](DLMF/ExpIntegrals/RealZeros.lean#L464) (proved).
+- [DLMF.Confluent.Real.cosIntZero_spec](DLMF/ExpIntegrals/RealZeros.lean#L476) (proved).
+- [DLMF.Confluent.Real.cosIntZero_enumeration](DLMF/ExpIntegrals/RealZeros.lean#L485) (proved).
+- [DLMF.Confluent.Real.sinIntTailZero_spec](DLMF/ExpIntegrals/RealZeros.lean#L494) (proved).
+- [DLMF.Confluent.Real.sinIntTailZero_enumeration](DLMF/ExpIntegrals/RealZeros.lean#L504) (proved).
+- [DLMF.Confluent.expIntActon_initial](DLMF/ExpIntegrals/ZerosIntegrals.lean#L346) (proved).
+- [DLMF.Confluent.incGammaAsymptoticRemainder_real_bound](DLMF/IncompleteGamma/Asymptotics/LargeArgumentRemainders.lean#L92) (proved).
+- [DLMF.Confluent.gammaCentralFilter](DLMF/IncompleteGamma/Asymptotics/Central.lean#L855) (definition).
+- [DLMF.Confluent.upperIncompleteGammaOnLog](DLMF/IncompleteGamma/Basic/Definitions.lean#L53) (definition).
+- [DLMF.Confluent.lowerIncompleteGammaOnLog](DLMF/IncompleteGamma/Basic/Definitions.lean#L60) (definition).
+- [DLMF.Confluent.regularizedGammaOnLog](DLMF/IncompleteGamma/Basic/Definitions.lean#L83) (definition).
+- [DLMF.Confluent.regularizedIncompleteGammaQOnLog](DLMF/IncompleteGamma/Basic/Definitions.lean#L89) (definition).
+- [DLMF.Confluent.tricomiIncompleteGamma_joint_entire](DLMF/IncompleteGamma/ContinuedProperties.lean#L173) (proved).
+- [DLMF.Confluent.upperIncompleteGamma_parameter_entire](DLMF/IncompleteGamma/ContinuedProperties.lean#L291) (proved).
+- [DLMF.Confluent.lowerIncompleteGamma_parameter_analytic](DLMF/IncompleteGamma/ContinuedProperties.lean#L199) (proved).
+- [DLMF.Confluent.lowerIncompleteGamma_parameter_residue](DLMF/IncompleteGamma/ContinuedProperties.lean#L332) (proved).
+- [DLMF.Statistical.incompleteBeta](DLMF/IncompleteGamma/Basic/IncompleteBeta.lean#L38) (definition).
+- [DLMF.Statistical.regularizedIncompleteBeta](DLMF/IncompleteGamma/Basic/IncompleteBeta.lean#L47) (definition).
+- [DLMF.Statistical.incBetaFractionConvergent](DLMF/IncompleteGamma/Beta.lean#L741) (definition).
 - [DLMF.Statistical.incompleteBeta_cf_upper_bound_counterexample](DLMF/IncompleteGamma/Beta.lean#L793) (proved).
-- [DLMF.Statistical.incompleteBeta_cf_second_counterexample_value](DLMF/IncompleteGamma/Beta.lean#L813) (proved).
+- [DLMF.Statistical.incompleteBeta_cf_second_counterexample_value](DLMF/IncompleteGamma/Beta.lean#L846) (proved).
 - [DLMF.Statistical.incompleteBeta_cf_third_bound_counterexample](DLMF/IncompleteGamma/Beta.lean#L903) (proved).
-- [DLMF.Statistical.incompleteBeta_cf_third_counterexample_value](DLMF/IncompleteGamma/Beta.lean#L923) (proved).
-- [DLMF.Statistical.Real.betaGeneratingKernel](DLMF/IncompleteGamma/BetaAsymptotics.lean#L283) (definition).
-- [DLMF.Statistical.betaAuxF](DLMF/IncompleteGamma/BetaAsymptotics.lean#L292) (definition).
-- [DLMF.Statistical.Real.betaEtaInverse](DLMF/IncompleteGamma/BetaAsymptotics.lean#L636) (definition).
-- [DLMF.Statistical.betaSymmetricC](DLMF/IncompleteGamma/BetaAsymptotics.lean#L783) (definition).
-- [DLMF.Statistical.betaSymmetricC_analytic](DLMF/IncompleteGamma/BetaAsymptotics.lean#L805) (admitted).
-- [DLMF.Statistical.Real.betaGeneralX](DLMF/IncompleteGamma/BetaAsymptotics.lean#L830) (definition).
-- [DLMF.Statistical.betaGeneralH](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1034) (definition).
-- [DLMF.Statistical.betaGeneralH_analytic](DLMF/IncompleteGamma/BetaAsymptotics.lean#L1055) (admitted).
-- [DLMF.Confluent.Real.upperGammaTheta_limit](DLMF/IncompleteGamma/BoundsFractions.lean#L160) (proved).
-- [DLMF.Confluent.Real.upperGammaPade](DLMF/IncompleteGamma/BoundsFractions.lean#L261) (definition).
-- [DLMF.Confluent.expIntLargeOrderPolynomial_degree](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L595) (proved).
-- [DLMF.Confluent.genExpIntEOnLog](DLMF/IncompleteGamma/ExponentialIntegral.lean#L67) (definition).
-- [DLMF.Confluent.genExpIntEExtended](DLMF/IncompleteGamma/ExponentialIntegral.lean#L71) (definition).
-- [DLMF.Confluent.genExpIntEOnLog_parameter_entire](DLMF/IncompleteGamma/ExponentialIntegral.lean#L690) (proved).
-- [DLMF.Confluent.genExpIntEOnLog_branch_point](DLMF/IncompleteGamma/ExponentialIntegral.lean#L699) (proved).
-- [DLMF.Confluent.upperGammaIndentPV](DLMF/IncompleteGamma/Representations/LowerBarnes.lean#L449) (definition).
-- [DLMF.Confluent.gammaBarnesResidueSum](DLMF/IncompleteGamma/Representations/UpperBarnes.lean#L936) (definition).
-- [DLMF.Confluent.genSinIntOnLog](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L61) (definition).
-- [DLMF.Confluent.genCosIntOnLog](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L65) (definition).
-- [DLMF.Confluent.genSinIntTailOnLog](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L69) (definition).
-- [DLMF.Confluent.genCosIntTailOnLog](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L74) (definition).
-- [DLMF.Confluent.genSinInt](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L79) (definition).
-- [DLMF.Confluent.genCosInt](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L83) (definition).
-- [DLMF.Confluent.genSinIntTail](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L87) (definition).
-- [DLMF.Confluent.genCosIntTail](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L91) (definition).
-- [DLMF.Confluent.genSinIntTail_parameter_entire](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L107) (proved).
-- [DLMF.Confluent.genCosIntTail_parameter_entire](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L116) (proved).
-- [DLMF.Confluent.genSinInt_parameter_analytic](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L301) (proved).
-- [DLMF.Confluent.genCosInt_parameter_analytic](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L309) (proved).
-- [DLMF.Confluent.genSinInt_parameter_residue](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L318) (proved).
-- [DLMF.Confluent.genCosInt_parameter_residue](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L328) (proved).
-- [DLMF.Confluent.gammaSinHalfPiContinued](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L563) (definition).
-- [DLMF.Confluent.gammaCosHalfPiContinued](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L567) (definition).
-- [DLMF.Confluent.gammaScaled](DLMF/IncompleteGamma/UniformAsymptotics.lean#L79) (definition).
-- [DLMF.Confluent.gammaStirlingCoeff](DLMF/IncompleteGamma/UniformAsymptotics.lean#L83) (definition).
-- [DLMF.Confluent.gammaEtaFactor](DLMF/IncompleteGamma/UniformAsymptotics.lean#L87) (definition).
-- [DLMF.Confluent.gammaUniformT](DLMF/IncompleteGamma/UniformAsymptotics.lean#L358) (definition).
-- [DLMF.Confluent.gammaUniformFilter](DLMF/IncompleteGamma/UniformAsymptotics.lean#L705) (definition).
-- [DLMF.Confluent.gammaUniformInverseLog](DLMF/IncompleteGamma/UniformAsymptotics.lean#L735) (definition).
-- [DLMF.Confluent.gammaUniformAlpha](DLMF/IncompleteGamma/UniformAsymptotics.lean#L740) (definition).
-- [DLMF.Confluent.gammaUniformD](DLMF/IncompleteGamma/UniformAsymptotics.lean#L744) (definition).
-- [DLMF.Confluent.gammaParisRawCoeff](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1120) (definition).
-- [DLMF.Confluent.gammaParisA](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1126) (definition).
-- [DLMF.Confluent.gammaParisB](DLMF/IncompleteGamma/UniformAsymptotics.lean#L1130) (definition).
-- [DLMF.Confluent.Real.scIncGammaNegativeZero](DLMF/IncompleteGamma/ZerosIntegrals.lean#L64) (definition).
-- [DLMF.Confluent.Real.scIncGammaPositiveZero](DLMF/IncompleteGamma/ZerosIntegrals.lean#L68) (definition).
-- [DLMF.Confluent.tricomiIncompleteGamma_nonnegative_parameter_no_real_zeros](DLMF/IncompleteGamma/ZerosIntegrals.lean#L85) (proved).
-- [DLMF.Confluent.tricomiIncompleteGamma_one_negative_zero](DLMF/IncompleteGamma/ZerosIntegrals.lean#L494) (proved).
-- [DLMF.Confluent.tricomiIncompleteGamma_two_real_zeros](DLMF/IncompleteGamma/ZerosIntegrals.lean#L544) (proved).
-- [DLMF.Confluent.Real.scIncGammaNegativeZero_strictAnti](DLMF/IncompleteGamma/ZerosIntegrals.lean#L598) (proved).
-- [DLMF.Confluent.scIncGammaDoubleZero](DLMF/IncompleteGamma/ZerosIntegrals.lean#L763) (definition).
-- [DLMF.Confluent.tricomiIncompleteGamma_two_parameter_zeros_negative_x](DLMF/IncompleteGamma/ZerosIntegrals.lean#L769) (admitted).
-- [DLMF.Confluent.tricomiIncompleteGamma_two_parameter_zeros_positive_x](DLMF/IncompleteGamma/ZerosIntegrals.lean#L777) (admitted).
-- [DLMF.Confluent.tricomiIncompleteGamma_double_parameter_zero](DLMF/IncompleteGamma/ZerosIntegrals.lean#L785) (admitted).
-- [DLMF.Confluent.tricomiIncompleteGamma_parameter_zeros_at_x_zero](DLMF/IncompleteGamma/ZerosIntegrals.lean#L795) (proved).
-- [DLMF.Confluent.tricomiIncompleteGamma_conjugate_zero_trajectories](DLMF/IncompleteGamma/ZerosIntegrals.lean#L820) (admitted).
-- [DLMF.Zeta.hurwitzZetaComplex](DLMF/Zeta/Basic/Hurwitz.lean#L465) (definition).
-- [DLMF.Confluent.hurwitzZetaComplex_mathlib](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1081) (proved).
-- [DLMF.Confluent.Real.gammaDiDonatoF](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1097) (definition).
-- [DLMF.Confluent.Real.gammaDiDonatoH](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1101) (definition).
-- [DLMF.Confluent.Real.gammaDiDonato_gamma](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1105) (proved).
-- [DLMF.Confluent.Real.gammaDiDonato_approximation](DLMF/IncompleteGamma/ZerosIntegrals.lean#L1425) (proved).
+- [DLMF.Statistical.incompleteBeta_cf_third_counterexample_value](DLMF/IncompleteGamma/Beta.lean#L956) (proved).
+- [DLMF.Statistical.Real.betaGeneratingKernel](DLMF/IncompleteGamma/BetaEndpointData.lean#L281) (definition).
+- [DLMF.Statistical.betaAuxF](DLMF/IncompleteGamma/BetaEndpointData.lean#L292) (definition).
+- [DLMF.Statistical.Real.betaEtaInverse](DLMF/IncompleteGamma/BetaSymmetricCoordinates.lean#L48) (definition).
+- [DLMF.Statistical.betaSymmetricC](DLMF/IncompleteGamma/BetaSymmetricCoordinates.lean#L196) (definition).
+- [DLMF.Statistical.betaSymmetricC_analytic](DLMF/IncompleteGamma/BetaSaddleAnalytic.lean#L218) (proved).
+- [DLMF.Statistical.Real.betaGeneralX](DLMF/IncompleteGamma/BetaTransitionCoordinates.lean#L41) (definition).
+- [DLMF.Statistical.betaGeneralH](DLMF/IncompleteGamma/BetaAsymptotics.lean#L233) (definition).
+- [DLMF.Statistical.betaGeneralH_analytic](DLMF/IncompleteGamma/BetaAsymptotics.lean#L535) (proved).
+- [DLMF.Confluent.Real.upperGammaTheta_limit](DLMF/IncompleteGamma/BoundsFractions.lean#L972) (proved).
+- [DLMF.Confluent.Real.upperGammaPade](DLMF/IncompleteGamma/BoundsFractions.lean#L1072) (definition).
+- [DLMF.Confluent.expIntLargeOrderPolynomial_degree](DLMF/IncompleteGamma/ExpIntegralAsymptotics.lean#L113) (proved).
+- [DLMF.Confluent.genExpIntEOnLog](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L57) (definition).
+- [DLMF.Confluent.genExpIntEExtended](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L65) (definition).
+- [DLMF.Confluent.genExpIntEOnLog_parameter_entire](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L794) (proved).
+- [DLMF.Confluent.genExpIntEOnLog_branch_point](DLMF/IncompleteGamma/ExponentialIntegral/RepresentationsAndContinuation.lean#L803) (proved).
+- [DLMF.Confluent.upperGammaIndentPV](DLMF/IncompleteGamma/Representations/LowerTrigonometric.lean#L463) (definition).
+- [DLMF.Confluent.gammaBarnesResidueSum](DLMF/IncompleteGamma/Representations/UpperBarnes.lean#L469) (definition).
+- [DLMF.Confluent.genSinIntOnLog](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L61) (definition).
+- [DLMF.Confluent.genCosIntOnLog](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L69) (definition).
+- [DLMF.Confluent.genSinIntTailOnLog](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L78) (definition).
+- [DLMF.Confluent.genCosIntTailOnLog](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L88) (definition).
+- [DLMF.Confluent.genSinInt](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L95) (definition).
+- [DLMF.Confluent.genCosInt](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L101) (definition).
+- [DLMF.Confluent.genSinIntTail](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L107) (definition).
+- [DLMF.Confluent.genCosIntTail](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L113) (definition).
+- [DLMF.Confluent.genSinIntTail_parameter_entire](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L131) (proved).
+- [DLMF.Confluent.genCosIntTail_parameter_entire](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L140) (proved).
+- [DLMF.Confluent.genSinInt_parameter_analytic](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L326) (proved).
+- [DLMF.Confluent.genCosInt_parameter_analytic](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L334) (proved).
+- [DLMF.Confluent.genSinInt_parameter_residue](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L343) (proved).
+- [DLMF.Confluent.genCosInt_parameter_residue](DLMF/IncompleteGamma/SineCosine/GeneralizedIntegrals.lean#L353) (proved).
+- [DLMF.Confluent.gammaSinHalfPiContinued](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L84) (definition).
+- [DLMF.Confluent.gammaCosHalfPiContinued](DLMF/IncompleteGamma/SineCosine/GammaRepresentations.lean#L89) (definition).
+- [DLMF.Confluent.gammaScaled](DLMF/IncompleteGamma/UniformCoefficients.lean#L73) (definition).
+- [DLMF.Confluent.gammaStirlingCoeff](DLMF/IncompleteGamma/UniformCoefficients.lean#L79) (definition).
+- [DLMF.Confluent.gammaEtaFactor](DLMF/IncompleteGamma/UniformCoefficients.lean#L84) (definition).
+- [DLMF.Confluent.gammaUniformT](DLMF/IncompleteGamma/UniformCoefficients.lean#L359) (definition).
+- [DLMF.Confluent.gammaUniformFilter](DLMF/IncompleteGamma/UniformCoefficients.lean#L709) (definition).
+- [DLMF.Confluent.gammaUniformInverseLog](DLMF/IncompleteGamma/Asymptotics/UniformCoordinates.lean#L52) (definition).
+- [DLMF.Confluent.gammaUniformAlpha](DLMF/IncompleteGamma/Asymptotics/UniformCoordinates.lean#L58) (definition).
+- [DLMF.Confluent.gammaUniformD](DLMF/IncompleteGamma/Asymptotics/UniformCoordinates.lean#L63) (definition).
+- [DLMF.Confluent.gammaParisRawCoeff](DLMF/IncompleteGamma/UniformAsymptotics.lean#L113) (definition).
+- [DLMF.Confluent.gammaParisA](DLMF/IncompleteGamma/UniformAsymptotics.lean#L120) (definition).
+- [DLMF.Confluent.gammaParisB](DLMF/IncompleteGamma/UniformAsymptotics.lean#L125) (definition).
+- [DLMF.Confluent.Real.scIncGammaNegativeZero](DLMF/IncompleteGamma/Zeros.lean#L64) (definition).
+- [DLMF.Confluent.Real.scIncGammaPositiveZero](DLMF/IncompleteGamma/Zeros.lean#L70) (definition).
+- [DLMF.Confluent.tricomiIncompleteGamma_nonnegative_parameter_no_real_zeros](DLMF/IncompleteGamma/Zeros.lean#L88) (proved).
+- [DLMF.Confluent.tricomiIncompleteGamma_one_negative_zero](DLMF/IncompleteGamma/Zeros.lean#L494) (proved).
+- [DLMF.Confluent.tricomiIncompleteGamma_two_real_zeros](DLMF/IncompleteGamma/Zeros.lean#L544) (proved).
+- [DLMF.Confluent.Real.scIncGammaNegativeZero_strictAnti](DLMF/IncompleteGamma/Zeros.lean#L598) (proved).
+- [DLMF.Confluent.scIncGammaDoubleZero](DLMF/IncompleteGamma/Zeros.lean#L1053) (definition).
+- [DLMF.Confluent.tricomiIncompleteGamma_two_parameter_zeros_negative_x](DLMF/IncompleteGamma/Zeros.lean#L1060) (proved).
+- [DLMF.Confluent.tricomiIncompleteGamma_two_parameter_zeros_positive_x](DLMF/IncompleteGamma/Zeros.lean#L1198) (proved).
+- [DLMF.Confluent.tricomiIncompleteGamma_double_parameter_zero](DLMF/IncompleteGamma/Zeros.lean#L1206) (proved).
+- [DLMF.Confluent.tricomiIncompleteGamma_parameter_zeros_at_x_zero](DLMF/IncompleteGamma/Zeros.lean#L1248) (proved).
+- [DLMF.Confluent.tricomiIncompleteGamma_conjugate_zero_trajectories](DLMF/IncompleteGamma/Zeros.lean#L1272) (proved).
+- [DLMF.Zeta.hurwitzZetaComplex](DLMF/Zeta/Basic/Hurwitz.lean#L506) (definition).
+- [DLMF.Confluent.hurwitzZetaComplex_mathlib](DLMF/IncompleteGamma/IntegralTransforms.lean#L312) (proved).
+- [DLMF.Confluent.Real.gammaDiDonatoF](DLMF/IncompleteGamma/IntegralTransforms.lean#L328) (definition).
+- [DLMF.Confluent.Real.gammaDiDonatoH](DLMF/IncompleteGamma/IntegralTransforms.lean#L333) (definition).
+- [DLMF.Confluent.Real.gammaDiDonato_gamma](DLMF/IncompleteGamma/IntegralTransforms.lean#L338) (proved).
+- [DLMF.Confluent.Real.gammaDiDonato_approximation](DLMF/IncompleteGamma/IntegralTransforms.lean#L672) (proved).
 
 ## Next proof priorities
 

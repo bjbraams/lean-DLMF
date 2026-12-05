@@ -902,8 +902,7 @@ Andrews–Askey–Roy, *Special Functions*, Theorem 9.10.3.
 For `P ≠ 0` the full-space integrability hypothesis is
 equivalent to integrability of `s ↦ s^{n-1} f(s)` on `(0, ∞)`; for `P = 0` both sides vanish. -/
 theorem fourierInv_radial_mul_surface_harmonic {n k : ℕ} (hn : 2 ≤ n)
-    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
-    (f : ℝ → ℂ) (hf : Measurable f)
+    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k) (f : ℝ → ℂ)
     (hint : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
       f ‖x‖ * eval (fun i => (x i / ‖x‖ : ℂ)) P))
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) :
@@ -915,8 +914,6 @@ theorem fourierInv_radial_mul_surface_harmonic {n k : ℕ} (hn : 2 ≤ n)
         ∫ s : ℝ in Set.Ioi 0, f s *
           Complex.besselJ (k + (n : ℂ) / 2 - 1) (2 * Real.pi * s * ‖y‖) *
           (s : ℂ) ^ ((n : ℂ) / 2) := by
-  -- `hf` is not needed: measurability of the integrand is part of `hint`.
-  clear hf
   have hn1 : 1 ≤ n := by omega
   have hy0 : 0 < ‖y‖ := norm_pos_iff.mpr hy
   set η : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 :=
@@ -1020,8 +1017,7 @@ theorem eval_eq_norm_pow_mul_eval_div {n k : ℕ} {P : MvPolynomial (Fin n) ℂ}
 /-- Solid harmonic Fourier–Bessel reduction. Andrews–Askey–Roy, *Special Functions*,
 Theorem 9.10.5. -/
 theorem fourierInv_radial_mul_solid_harmonic {n k : ℕ} (hn : 2 ≤ n)
-    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
-    (f : ℝ → ℂ) (hf : Measurable f)
+    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k) (f : ℝ → ℂ)
     (hint : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
       f ‖x‖ * eval (fun i => (x i : ℂ)) P))
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ≠ 0) :
@@ -1042,7 +1038,7 @@ theorem fourierInv_radial_mul_solid_harmonic {n k : ℕ} (hn : 2 ≤ n)
   refine (congrArg (fun g : EuclideanSpace ℝ (Fin n) → ℂ => FourierTransform.fourierInv g y)
     hfun).trans ?_
   refine (fourierInv_radial_mul_surface_harmonic hn hP (fun s => f s * (s : ℂ) ^ k)
-    (hf.mul (by fun_prop)) hint2 hy).trans ?_
+    hint2 hy).trans ?_
   rw [eval_eq_norm_pow_mul_eval_div hhom y]
   have hy' : (‖y‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hy)
   have hpow : (‖y‖ : ℂ) ^ (1 - (n : ℂ) / 2) =
@@ -1064,15 +1060,13 @@ theorem fourierInv_radial_mul_solid_harmonic {n k : ℕ} (hn : 2 ≤ n)
 /-- The Gaussian times a solid harmonic is a Fourier eigenfunction.
 Andrews–Askey–Roy, *Special Functions*, Theorem 9.10.6,
 with the positive Fourier sign. -/
-theorem fourierInv_gaussian_mul_harmonic {n k : ℕ} (hn : 1 ≤ n)
+theorem fourierInv_gaussian_mul_harmonic {n k : ℕ}
     {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
     (y : EuclideanSpace ℝ (Fin n)) :
     FourierTransform.fourierInv (fun x : EuclideanSpace ℝ (Fin n) =>
       (Real.exp (-Real.pi * ‖x‖ ^ 2) : ℂ) * eval (fun i => (x i : ℂ)) P) y =
       Complex.I ^ k * (Real.exp (-Real.pi * ‖y‖ ^ 2) : ℂ) *
         eval (fun i => (y i : ℂ)) P := by
-  -- `hn` is not needed: the identity also holds on the zero space.
-  clear hn
   open GaussianHarmonic in
   have hfun : (fun x : EuclideanSpace ℝ (Fin n) =>
       (Real.exp (-Real.pi * ‖x‖ ^ 2) : ℂ) * eval (fun i => (x i : ℂ)) P) =
@@ -1092,7 +1086,7 @@ theorem fourierInv_gaussian_mul_harmonic {n k : ℕ} (hn : 1 ≤ n)
 
 /-- The inverse Fourier transform of `e^{-πt‖x‖²} P(x)` for a harmonic `P` of degree `k`
 and `t > 0`, from 9.10.6 by dilation. -/
-theorem fourierInv_gaussian_scale_mul_harmonic {n k : ℕ} (hn : 1 ≤ n)
+theorem fourierInv_gaussian_scale_mul_harmonic {n k : ℕ}
     {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
     {t : ℝ} (ht : 0 < t) (y : EuclideanSpace ℝ (Fin n)) :
     FourierTransform.fourierInv (fun x : EuclideanSpace ℝ (Fin n) =>
@@ -1104,7 +1098,7 @@ theorem fourierInv_gaussian_scale_mul_harmonic {n k : ℕ} (hn : 1 ≤ n)
   have hc0 : 0 < c := by positivity
   have hct : c ^ 2 * t = 1 := by
     rw [hc, inv_pow, Real.sq_sqrt ht.le, inv_mul_cancel₀ ht.ne']
-  have h69 := fourierInv_gaussian_mul_harmonic hn hP (c • y)
+  have h69 := fourierInv_gaussian_mul_harmonic hP (c • y)
   rw [Real.fourierInv_eq'] at h69 ⊢
   set G : EuclideanSpace ℝ (Fin n) → ℂ := fun v =>
     Complex.exp (↑(2 * Real.pi * inner ℝ v y) * Complex.I) •
@@ -1158,7 +1152,7 @@ theorem fourierInv_gaussian_scale_mul_harmonic {n k : ℕ} (hn : 1 ≤ n)
 
 
 /-- The scaled Gaussian identity tested against a Schwartz function. -/
-theorem integral_gaussian_scale_mul_harmonic_fourierInv {n k : ℕ} (hn : 1 ≤ n)
+theorem integral_gaussian_scale_mul_harmonic_fourierInv {n k : ℕ}
     {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
     {t : ℝ} (ht : 0 < t) (φ : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :
     ∫ x : EuclideanSpace ℝ (Fin n), Complex.exp (-Real.pi * t * ‖x‖ ^ 2) *
@@ -1182,7 +1176,7 @@ theorem integral_gaussian_scale_mul_harmonic_fourierInv {n k : ℕ} (hn : 1 ≤ 
   have hfun : ⇑g = fun x : EuclideanSpace ℝ (Fin n) =>
       Complex.exp (-Real.pi * t * ‖x‖ ^ 2) * eval (fun i => (x i : ℂ)) P := funext hgapp
   simp only
-  rw [SchwartzMap.fourierInv_coe, hfun, fourierInv_gaussian_scale_mul_harmonic hn hP ht y]
+  rw [SchwartzMap.fourierInv_coe, hfun, fourierInv_gaussian_scale_mul_harmonic hP ht y]
   push_cast
   ring_nf
 
@@ -1236,7 +1230,7 @@ theorem integral_homogeneous_harmonic_fourierInv {n k : ℕ} (hn : 2 ≤ n)
     refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
     have ht0 : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt ht)
     simp only [hJ, smul_eq_mul]
-    rw [integral_gaussian_scale_mul_harmonic_fourierInv hn1 hP ht,
+    rw [integral_gaussian_scale_mul_harmonic_fourierInv hP ht,
       Complex.ofReal_cpow (le_of_lt ht)]
     push_cast
     rw [show a - (n : ℂ) / 2 - k - 1 = (a - 1) + -((n : ℂ) / 2 + k) by ring,
@@ -1269,15 +1263,12 @@ theorem integral_homogeneous_harmonic_fourierInv {n k : ℕ} (hn : 2 ≤ n)
   field_simp
 
 
-/-- The zero-frequency value of the radial surface-harmonic transform.
-Andrews–Askey–Roy, *Special Functions*, Theorems 9.10.3–9.10.5.
-It is zero in positive harmonic degree;
-in degree zero it is the radial mass times the constant harmonic. -/
-theorem fourierInv_radial_mul_surface_harmonic_zero {n k : ℕ} (hn : 2 ≤ n)
-    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k)
-    (f : ℝ → ℂ) (hf : Measurable f)
-    (hint : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
-      f ‖x‖ * eval (fun i => (x i / ‖x‖ : ℂ)) P)) :
+/-- The zero-frequency value of the radial surface-harmonic transform, without an
+integrability hypothesis (both sides are then the junk value `0` of the Bochner integral).
+Stronger than Andrews–Askey–Roy, *Special Functions*, Theorems 9.10.3–9.10.5, which assume
+the integrability of `f(‖x‖) P(x/‖x‖)`. -/
+theorem fourierInv_radial_mul_surface_harmonic_zero' {n k : ℕ} (hn : 2 ≤ n)
+    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k) (f : ℝ → ℂ) :
     FourierTransform.fourierInv
       (fun x : EuclideanSpace ℝ (Fin n) =>
         f ‖x‖ * eval (fun i => (x i / ‖x‖ : ℂ)) P) 0 =
@@ -1286,9 +1277,6 @@ theorem fourierInv_radial_mul_surface_harmonic_zero {n k : ℕ} (hn : 2 ≤ n)
           eval (fun _ => (0 : ℂ)) P *
           ∫ s : ℝ in Set.Ioi 0, f s * (s : ℂ) ^ ((n : ℂ) - 1)
       else 0 := by
-  -- `hf` and `hint` are not needed: polar coordinates factor the Bochner integral of the
-  -- product unconditionally, and both sides are the junk value `0` without integrability.
-  clear hf hint
   have hn1 : 1 ≤ n := by omega
   rw [Real.fourierInv_eq]
   simp only [inner_zero_right, AddChar.map_zero_eq_one, one_smul]
@@ -1321,5 +1309,23 @@ theorem fourierInv_radial_mul_surface_harmonic_zero {n k : ℕ} (hn : 2 ≤ n)
     push_cast
     ring
   · rw [integral_sphere_eval_of_mem_harmonicSubmodule hk hP, zero_mul]
+
+/-- The zero-frequency value of the radial surface-harmonic transform.
+Andrews–Askey–Roy, *Special Functions*, Theorems 9.10.3–9.10.5.
+It is zero in positive harmonic degree;
+in degree zero it is the radial mass times the constant harmonic. -/
+theorem fourierInv_radial_mul_surface_harmonic_zero {n k : ℕ} (hn : 2 ≤ n)
+    {P : MvPolynomial (Fin n) ℂ} (hP : P ∈ harmonicSubmodule (Fin n) ℂ k) (f : ℝ → ℂ)
+    (_hint : Integrable (fun x : EuclideanSpace ℝ (Fin n) =>
+      f ‖x‖ * eval (fun i => (x i / ‖x‖ : ℂ)) P)) :
+    FourierTransform.fourierInv
+      (fun x : EuclideanSpace ℝ (Fin n) =>
+        f ‖x‖ * eval (fun i => (x i / ‖x‖ : ℂ)) P) 0 =
+      if k = 0 then
+        2 * (Real.pi : ℂ) ^ ((n : ℂ) / 2) / Complex.Gamma ((n : ℂ) / 2) *
+          eval (fun _ => (0 : ℂ)) P *
+          ∫ s : ℝ in Set.Ioi 0, f s * (s : ℂ) ^ ((n : ℂ) - 1)
+      else 0 :=
+  fourierInv_radial_mul_surface_harmonic_zero' hn hP f
 
 end DLMF.SphericalHarmonics

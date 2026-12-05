@@ -148,163 +148,163 @@ parameters; scripts in the agent's scratch directory, not part of the project):
 
 ## [§31.2 Differential Equations](https://dlmf.nist.gov/31.2)
 
-- [31.2.i](https://dlmf.nist.gov/31.2.i): [`DLMF.Heun.heun_singularities`](DLMF/Heun/Basic/Equation.lean#L217) (proved); [`DLMF.Heun.heun_exponents_zero`](DLMF/Heun/Basic/Equation.lean#L348) (proved); [`DLMF.Heun.heun_exponents_one`](DLMF/Heun/Basic/Equation.lean#L380) (proved); [`DLMF.Heun.heun_exponents_a`](DLMF/Heun/Basic/Equation.lean#L409) (proved); [`DLMF.Heun.heun_exponents_infinity`](DLMF/Heun/Basic/Equation.lean#L437) (proved); [`DLMF.Heun.heun_indicial_infinity`](DLMF/Heun/Basic/Equation.lean#L473) (proved)
-- [31.2.v](https://dlmf.nist.gov/31.2.v): [`DLMF.Heun.heun_fHomotopic_zero`](DLMF/Heun/Basic/Equation.lean#L604) (proved); [`DLMF.Heun.heun_fHomotopic_one`](DLMF/Heun/Basic/Equation.lean#L635) (proved); [`DLMF.Heun.heun_fHomotopic_a`](DLMF/Heun/Basic/Equation.lean#L662) (proved); [`DLMF.Heun.heun_homography_div`](DLMF/Heun/Basic/Equation.lean#L690) (proved); [`DLMF.Heun.heun_homography_mobius`](DLMF/Heun/Basic/Equation.lean#L716) (proved)
-- [31.2.E1](https://dlmf.nist.gov/31.2.E1): [`DLMF.Heun.IsHeunSolutionOn`](DLMF/Heun/Basic.lean#L118) (definition)
-- [31.2.E2](https://dlmf.nist.gov/31.2.E2): [`DLMF.Heun.heun_normalForm`](DLMF/Heun/Basic/Equation.lean#L492) (proved)
-- [31.2.E3](https://dlmf.nist.gov/31.2.E3): [`DLMF.Heun.heunNormalCoeff`](DLMF/Heun/Basic.lean#L150) (definition); [`DLMF.Heun.heunNormal_A_add_B_add_C`](DLMF/Heun/Basic/Equation.lean#L482) (proved); [`DLMF.Heun.heun_normalForm`](DLMF/Heun/Basic/Equation.lean#L492) (proved)
-- [31.2.E4](https://dlmf.nist.gov/31.2.E4): [`DLMF.Heun.heunNormalA`](DLMF/Heun/Basic.lean#L131) (definition); [`DLMF.Heun.heunNormalB`](DLMF/Heun/Basic.lean#L135) (definition); [`DLMF.Heun.heunNormalC`](DLMF/Heun/Basic.lean#L140) (definition); [`DLMF.Heun.heunNormalD`](DLMF/Heun/Basic.lean#L145) (definition); [`DLMF.Heun.heunNormal_A_add_B_add_C`](DLMF/Heun/Basic/Equation.lean#L482) (proved)
-- [31.2.E5](https://dlmf.nist.gov/31.2.E5): [`DLMF.Heun.heun_trigonometricForm`](DLMF/Heun/Basic/Equation.lean#L564) (proved)
-- [31.2.E6](https://dlmf.nist.gov/31.2.E6): [`DLMF.Heun.heun_trigonometricForm`](DLMF/Heun/Basic/Equation.lean#L564) (proved)
-- [31.2.E7](https://dlmf.nist.gov/31.2.E7): [`DLMF.Heun.heun_jacobiForm`](DLMF/Heun/DoublyPeriodic.lean#L71) (proved)
-- [31.2.E8](https://dlmf.nist.gov/31.2.E8): [`DLMF.Heun.heun_jacobiForm`](DLMF/Heun/DoublyPeriodic.lean#L71) (proved)
-- [31.2.E9](https://dlmf.nist.gov/31.2.E9): [`DLMF.Heun.jacobiSn_sq_eq_weierstrassP`](DLMF/Heun/DoublyPeriodic.lean#L195) (proved); [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L292) (proved)
-- [31.2.E10](https://dlmf.nist.gov/31.2.E10): [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L292) (proved)
-- [31.2.E11](https://dlmf.nist.gov/31.2.E11): [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L292) (proved)
-- [31.2.E12](https://dlmf.nist.gov/31.2.E12): [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L292) (proved)
+- [31.2.i](https://dlmf.nist.gov/31.2.i): [`DLMF.Heun.heun_singularities`](DLMF/Heun/Basic/Equation.lean#L214) (proved); [`DLMF.Heun.heun_exponents_zero`](DLMF/Heun/Basic/Equation.lean#L345) (proved); [`DLMF.Heun.heun_exponents_one`](DLMF/Heun/Basic/Equation.lean#L377) (proved); [`DLMF.Heun.heun_exponents_a`](DLMF/Heun/Basic/Equation.lean#L406) (proved); [`DLMF.Heun.heun_exponents_infinity`](DLMF/Heun/Basic/Equation.lean#L434) (proved); [`DLMF.Heun.heun_indicial_infinity`](DLMF/Heun/Basic/Equation.lean#L470) (proved)
+- [31.2.v](https://dlmf.nist.gov/31.2.v): [`DLMF.Heun.heun_fHomotopic_zero`](DLMF/Heun/Basic/Equation.lean#L601) (proved); [`DLMF.Heun.heun_fHomotopic_one`](DLMF/Heun/Basic/Equation.lean#L632) (proved); [`DLMF.Heun.heun_fHomotopic_a`](DLMF/Heun/Basic/Equation.lean#L659) (proved); [`DLMF.Heun.heun_homography_div`](DLMF/Heun/Basic/Equation.lean#L687) (proved); [`DLMF.Heun.heun_homography_mobius`](DLMF/Heun/Basic/Equation.lean#L713) (proved)
+- [31.2.E1](https://dlmf.nist.gov/31.2.E1): [`DLMF.Heun.IsHeunSolutionOn`](DLMF/Heun/Basic/Definitions.lean#L132) (definition)
+- [31.2.E2](https://dlmf.nist.gov/31.2.E2): [`DLMF.Heun.heun_normalForm`](DLMF/Heun/Basic/Equation.lean#L489) (proved)
+- [31.2.E3](https://dlmf.nist.gov/31.2.E3): [`DLMF.Heun.heunNormalCoeff`](DLMF/Heun/Basic/Definitions.lean#L196) (definition); [`DLMF.Heun.heunNormal_A_add_B_add_C`](DLMF/Heun/Basic/Equation.lean#L479) (proved); [`DLMF.Heun.heun_normalForm`](DLMF/Heun/Basic/Equation.lean#L489) (proved)
+- [31.2.E4](https://dlmf.nist.gov/31.2.E4): [`DLMF.Heun.heunNormalA`](DLMF/Heun/Basic/Definitions.lean#L156) (definition); [`DLMF.Heun.heunNormalB`](DLMF/Heun/Basic/Definitions.lean#L165) (definition); [`DLMF.Heun.heunNormalC`](DLMF/Heun/Basic/Definitions.lean#L175) (definition); [`DLMF.Heun.heunNormalD`](DLMF/Heun/Basic/Definitions.lean#L186) (definition); [`DLMF.Heun.heunNormal_A_add_B_add_C`](DLMF/Heun/Basic/Equation.lean#L479) (proved)
+- [31.2.E5](https://dlmf.nist.gov/31.2.E5): [`DLMF.Heun.heun_trigonometricForm`](DLMF/Heun/Basic/Equation.lean#L561) (proved)
+- [31.2.E6](https://dlmf.nist.gov/31.2.E6): [`DLMF.Heun.heun_trigonometricForm`](DLMF/Heun/Basic/Equation.lean#L561) (proved)
+- [31.2.E7](https://dlmf.nist.gov/31.2.E7): [`DLMF.Heun.heun_jacobiForm`](DLMF/Heun/DoublyPeriodic.lean#L88) (proved)
+- [31.2.E8](https://dlmf.nist.gov/31.2.E8): [`DLMF.Heun.heun_jacobiForm`](DLMF/Heun/DoublyPeriodic.lean#L88) (proved)
+- [31.2.E9](https://dlmf.nist.gov/31.2.E9): [`DLMF.Heun.jacobiSn_sq_eq_weierstrassP`](DLMF/Heun/DoublyPeriodic.lean#L212) (proved); [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L309) (proved)
+- [31.2.E10](https://dlmf.nist.gov/31.2.E10): [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L309) (proved)
+- [31.2.E11](https://dlmf.nist.gov/31.2.E11): [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L309) (proved)
+- [31.2.E12](https://dlmf.nist.gov/31.2.E12): [`DLMF.Heun.heun_weierstrassForm`](DLMF/Heun/DoublyPeriodic.lean#L309) (proved)
 
 ## [§31.3 Basic Solutions](https://dlmf.nist.gov/31.3)
 
-- [31.3.i](https://dlmf.nist.gov/31.3.i): [`DLMF.Heun.heunLocal_zero`](DLMF/Heun/LocalSolutions.lean#L88) (proved); [`DLMF.Heun.heunLocal_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L414) (proved); [`DLMF.Heun.eventuallyEq_heunLocal_of_analyticAt`](DLMF/Heun/LocalSolutions.lean#L621) (proved)
-- [31.3.E1](https://dlmf.nist.gov/31.3.E1): [`DLMF.Heun.heunLocal`](DLMF/Heun/Basic.lean#L187) (definition); [`DLMF.Heun.hasSum_heunLocal`](DLMF/Heun/LocalSolutions.lean#L402) (proved); [`DLMF.Heun.heunLocal_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L414) (proved)
-- [31.3.E2](https://dlmf.nist.gov/31.3.E2): [`DLMF.Heun.heunLocalCoeff_rec_zero`](DLMF/Heun/LocalSolutions.lean#L68) (proved)
-- [31.3.E3](https://dlmf.nist.gov/31.3.E3): [`DLMF.Heun.heunLocalCoeff_rec`](DLMF/Heun/LocalSolutions.lean#L76) (proved)
-- [31.3.E4](https://dlmf.nist.gov/31.3.E4): [`DLMF.Heun.heunRecurrenceP`](DLMF/Heun/Basic.lean#L160) (definition); [`DLMF.Heun.heunRecurrenceQ`](DLMF/Heun/Basic.lean#L164) (definition); [`DLMF.Heun.heunRecurrenceR`](DLMF/Heun/Basic.lean#L169) (definition)
-- [31.3.E5](https://dlmf.nist.gov/31.3.E5): [`DLMF.Heun.heunLocal_second_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L697) (proved)
-- [31.3.E6](https://dlmf.nist.gov/31.3.E6): [`DLMF.Heun.heunLocal_at_one_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L720) (proved)
-- [31.3.E7](https://dlmf.nist.gov/31.3.E7): [`DLMF.Heun.heunLocal_second_at_one_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L741) (proved)
-- [31.3.E8](https://dlmf.nist.gov/31.3.E8): [`DLMF.Heun.heunLocal_at_a_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L766) (proved)
-- [31.3.E9](https://dlmf.nist.gov/31.3.E9): [`DLMF.Heun.heunLocal_second_at_a_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L790) (proved)
-- [31.3.E10](https://dlmf.nist.gov/31.3.E10): [`DLMF.Heun.heunLocal_at_infinity_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L821) (proved)
-- [31.3.E11](https://dlmf.nist.gov/31.3.E11): [`DLMF.Heun.heunLocal_second_at_infinity_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L844) (proved)
-- [31.3.E12](https://dlmf.nist.gov/31.3.E12): [`DLMF.Heun.heunLocal_eq_heunLocal_inv`](DLMF/Heun/LocalSolutions.lean#L900) (proved)
-- [31.3.E13](https://dlmf.nist.gov/31.3.E13): [`DLMF.Heun.heunLocal_eq_pfaff`](DLMF/Heun/LocalSolutions.lean#L956) (proved)
+- [31.3.i](https://dlmf.nist.gov/31.3.i): [`DLMF.Heun.heunLocal_zero`](DLMF/Heun/LocalSeries.lean#L72) (proved); [`DLMF.Heun.heunLocal_isHeunSolutionOn`](DLMF/Heun/LocalSeries.lean#L409) (proved); [`DLMF.Heun.eventuallyEq_heunLocal_of_analyticAt`](DLMF/Heun/LocalSolutions.lean#L239) (proved)
+- [31.3.E1](https://dlmf.nist.gov/31.3.E1): [`DLMF.Heun.heunLocal`](DLMF/Heun/Basic/Definitions.lean#L263) (definition); [`DLMF.Heun.hasSum_heunLocal`](DLMF/Heun/LocalSeries.lean#L397) (proved); [`DLMF.Heun.heunLocal_isHeunSolutionOn`](DLMF/Heun/LocalSeries.lean#L409) (proved)
+- [31.3.E2](https://dlmf.nist.gov/31.3.E2): [`DLMF.Heun.heunLocalCoeff_rec_zero`](DLMF/Heun/LocalSeries.lean#L52) (proved)
+- [31.3.E3](https://dlmf.nist.gov/31.3.E3): [`DLMF.Heun.heunLocalCoeff_rec`](DLMF/Heun/LocalSeries.lean#L60) (proved)
+- [31.3.E4](https://dlmf.nist.gov/31.3.E4): [`DLMF.Heun.heunRecurrenceP`](DLMF/Heun/Basic/Definitions.lean#L214) (definition); [`DLMF.Heun.heunRecurrenceQ`](DLMF/Heun/Basic/Definitions.lean#L223) (definition); [`DLMF.Heun.heunRecurrenceR`](DLMF/Heun/Basic/Definitions.lean#L234) (definition)
+- [31.3.E5](https://dlmf.nist.gov/31.3.E5): [`DLMF.Heun.heunLocal_second_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L315) (proved)
+- [31.3.E6](https://dlmf.nist.gov/31.3.E6): [`DLMF.Heun.heunLocal_at_one_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L338) (proved)
+- [31.3.E7](https://dlmf.nist.gov/31.3.E7): [`DLMF.Heun.heunLocal_second_at_one_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L359) (proved)
+- [31.3.E8](https://dlmf.nist.gov/31.3.E8): [`DLMF.Heun.heunLocal_at_a_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L384) (proved)
+- [31.3.E9](https://dlmf.nist.gov/31.3.E9): [`DLMF.Heun.heunLocal_second_at_a_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L408) (proved)
+- [31.3.E10](https://dlmf.nist.gov/31.3.E10): [`DLMF.Heun.heunLocal_at_infinity_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L439) (proved)
+- [31.3.E11](https://dlmf.nist.gov/31.3.E11): [`DLMF.Heun.heunLocal_second_at_infinity_isHeunSolutionOn`](DLMF/Heun/LocalSolutions.lean#L462) (proved)
+- [31.3.E12](https://dlmf.nist.gov/31.3.E12): [`DLMF.Heun.heunLocal_eq_heunLocal_inv`](DLMF/Heun/LocalSolutions.lean#L518) (proved)
+- [31.3.E13](https://dlmf.nist.gov/31.3.E13): [`DLMF.Heun.heunLocal_eq_pfaff`](DLMF/Heun/LocalSolutions.lean#L574) (proved)
 
 ## [§31.4 Solutions Analytic at Two Singularities: Heun Functions](https://dlmf.nist.gov/31.4)
 
-- [31.4](https://dlmf.nist.gov/31.4): [`DLMF.Heun.IsHeunEigenvalue01`](DLMF/Heun/Basic.lean#L206) (definition); [`DLMF.Heun.IsHeunEigenvalue01.analyticOn_ball`](DLMF/Heun/HeunFunctions.lean#L53) (admitted); [`DLMF.Heun.heunEigenvalue01_infinite_discrete`](DLMF/Heun/HeunFunctions.lean#L83) (admitted)
-- [31.4.E1](https://dlmf.nist.gov/31.4.E1): [`DLMF.Heun.heunFunction01`](DLMF/Heun/Basic.lean#L215) (definition); [`DLMF.Heun.IsHeunEigenvalue01.analyticOn_ball`](DLMF/Heun/HeunFunctions.lean#L53) (admitted); [`DLMF.Heun.heunFunction01_eq_heunLocal`](DLMF/Heun/HeunFunctions.lean#L63) (proved from admissions)
-- [31.4.E2](https://dlmf.nist.gov/31.4.E2): [`DLMF.Heun.heunContinuedFractionApprox`](DLMF/Heun/Basic.lean#L234) (definition); [`DLMF.Heun.tendsto_heunContinuedFractionApprox`](DLMF/Heun/HeunFunctions.lean#L94) (admitted)
-- [31.4.E3](https://dlmf.nist.gov/31.4.E3): [`DLMF.Heun.IsHeunFunctionOn`](DLMF/Heun/Basic.lean#L197) (definition)
+- [31.4](https://dlmf.nist.gov/31.4): [`DLMF.Heun.IsHeunEigenvalue01`](DLMF/Heun/Basic/Definitions.lean#L294) (definition); [`DLMF.Heun.IsHeunEigenvalue01.analyticOn_ball`](DLMF/Heun/HeunFunctions.lean#L76) (proved); [`DLMF.Heun.heunEigenvalue01_infinite_discrete`](DLMF/Heun/HeunFunctions.lean#L106) (admitted); [`DLMF.Heun.IsHeunEigenvalue01.analyticOn_ball'`](DLMF/Heun/HeunFunctions.lean#L66) (proved).
+- [31.4.E1](https://dlmf.nist.gov/31.4.E1): [`DLMF.Heun.heunFunction01`](DLMF/Heun/Basic/Definitions.lean#L312) (definition); [`DLMF.Heun.IsHeunEigenvalue01.analyticOn_ball`](DLMF/Heun/HeunFunctions.lean#L76) (proved); [`DLMF.Heun.heunFunction01_eq_heunLocal`](DLMF/Heun/HeunFunctions.lean#L86) (proved); [`DLMF.Heun.IsHeunEigenvalue01.analyticOn_ball'`](DLMF/Heun/HeunFunctions.lean#L66) (proved).
+- [31.4.E2](https://dlmf.nist.gov/31.4.E2): [`DLMF.Heun.heunContinuedFractionApprox`](DLMF/Heun/Basic/Definitions.lean#L342) (definition); [`DLMF.Heun.tendsto_heunContinuedFractionApprox`](DLMF/Heun/HeunFunctions.lean#L184) (proved)
+- [31.4.E3](https://dlmf.nist.gov/31.4.E3): [`DLMF.Heun.IsHeunFunctionOn`](DLMF/Heun/Basic/Definitions.lean#L278) (definition)
 
 ## [§31.5 Solutions Analytic at Three Singularities: Heun Polynomials](https://dlmf.nist.gov/31.5)
 
-- [31.5](https://dlmf.nist.gov/31.5): [`DLMF.Heun.heunPoly_isHeunSolutionOn`](DLMF/Heun/HeunFunctions.lean#L402) (proved); [`DLMF.Heun.heunPolyMatrix_charpoly_natDegree`](DLMF/Heun/HeunFunctions.lean#L463) (proved)
-- [31.5.E1](https://dlmf.nist.gov/31.5.E1): [`DLMF.Heun.heunPolyMatrix`](DLMF/Heun/Basic.lean#L241) (definition)
-- [31.5.E2](https://dlmf.nist.gov/31.5.E2): [`DLMF.Heun.heunPoly`](DLMF/Heun/Basic.lean#L253) (definition); [`DLMF.Heun.heunLocal_eq_heunPoly`](DLMF/Heun/HeunFunctions.lean#L386) (proved); [`DLMF.Heun.heunPoly_isHeunSolutionOn`](DLMF/Heun/HeunFunctions.lean#L402) (proved)
+- [31.5](https://dlmf.nist.gov/31.5): [`DLMF.Heun.heunPoly_isHeunSolutionOn`](DLMF/Heun/HeunFunctions.lean#L654) (proved); [`DLMF.Heun.heunPolyMatrix_charpoly_natDegree`](DLMF/Heun/HeunFunctions.lean#L672) (proved)
+- [31.5.E1](https://dlmf.nist.gov/31.5.E1): [`DLMF.Heun.heunPolyMatrix`](DLMF/Heun/Basic/Definitions.lean#L356) (definition)
+- [31.5.E2](https://dlmf.nist.gov/31.5.E2): [`DLMF.Heun.heunPoly`](DLMF/Heun/Basic/Definitions.lean#L378) (definition); [`DLMF.Heun.heunLocal_eq_heunPoly`](DLMF/Heun/HeunFunctions.lean#L588) (proved); [`DLMF.Heun.heunPoly_isHeunSolutionOn`](DLMF/Heun/HeunFunctions.lean#L654) (proved)
 
 ## [§31.6 Path-Multiplicative Solutions](https://dlmf.nist.gov/31.6)
 
-- [31.6.E1](https://dlmf.nist.gov/31.6.E1): [`DLMF.Heun.IsPathMultiplicative`](DLMF/Heun/Basic.lean#L360) (definition)
+- [31.6.E1](https://dlmf.nist.gov/31.6.E1): [`DLMF.Heun.IsPathMultiplicative`](DLMF/Heun/Basic/Definitions.lean#L564) (definition)
 
 ## [§31.7 Relations to Other Functions](https://dlmf.nist.gov/31.7)
 
-- [31.7.ii](https://dlmf.nist.gov/31.7.ii): [`DLMF.Heun.heun_lame`](DLMF/Heun/DoublyPeriodic.lean#L404) (proved); [`DLMF.Heun.heunLocal_lame_even_odd`](DLMF/Heun/DoublyPeriodic.lean#L452) (proved)
-- [31.7.E1](https://dlmf.nist.gov/31.7.E1): [`DLMF.Heun.heunLocal_one_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L131) (proved); [`DLMF.Heun.heunLocal_eps_zero_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L141) (proved); [`DLMF.Heun.tendsto_heunLocal_zero_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L153) (proved); [`DLMF.Heun.hypergeometric_isHeunSolutionOn_zero`](DLMF/Heun/Hypergeometric.lean#L163) (proved)
-- [31.7.E2](https://dlmf.nist.gov/31.7.E2): [`DLMF.Heun.heunLocal_two_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L247) (proved)
-- [31.7.E3](https://dlmf.nist.gov/31.7.E3): [`DLMF.Heun.heunLocal_four_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L346) (proved)
-- [31.7.E4](https://dlmf.nist.gov/31.7.E4): [`DLMF.Heun.heunLocal_cubic_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L513) (proved)
-- [31.7.E5](https://dlmf.nist.gov/31.7.E5): [`DLMF.Heun.heun_lame`](DLMF/Heun/DoublyPeriodic.lean#L404) (proved)
+- [31.7.ii](https://dlmf.nist.gov/31.7.ii): [`DLMF.Heun.heun_lame`](DLMF/Heun/DoublyPeriodic.lean#L421) (proved); [`DLMF.Heun.heunLocal_lame_even_odd`](DLMF/Heun/DoublyPeriodic.lean#L461) (proved)
+- [31.7.E1](https://dlmf.nist.gov/31.7.E1): [`DLMF.Heun.heunLocal_one_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L134) (proved); [`DLMF.Heun.heunLocal_eps_zero_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L144) (proved); [`DLMF.Heun.tendsto_heunLocal_zero_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L156) (proved); [`DLMF.Heun.hypergeometric_isHeunSolutionOn_zero`](DLMF/Heun/Hypergeometric.lean#L166) (proved)
+- [31.7.E2](https://dlmf.nist.gov/31.7.E2): [`DLMF.Heun.heunLocal_two_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L250) (proved)
+- [31.7.E3](https://dlmf.nist.gov/31.7.E3): [`DLMF.Heun.heunLocal_four_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L349) (proved)
+- [31.7.E4](https://dlmf.nist.gov/31.7.E4): [`DLMF.Heun.heunLocal_cubic_eq_hypergeometric`](DLMF/Heun/Hypergeometric.lean#L516) (proved)
+- [31.7.E5](https://dlmf.nist.gov/31.7.E5): [`DLMF.Heun.heun_lame`](DLMF/Heun/DoublyPeriodic.lean#L421) (proved)
 
 ## [§31.8 Solutions via Quadratures](https://dlmf.nist.gov/31.8)
 
-- [31.8.E1](https://dlmf.nist.gov/31.8.E1): [`DLMF.Heun.heun_hermiteDarboux`](DLMF/Heun/Integral.lean#L101) (admitted)
-- [31.8.E2](https://dlmf.nist.gov/31.8.E2): [`DLMF.Heun.heun_hermiteDarboux`](DLMF/Heun/Integral.lean#L101) (admitted); [`DLMF.Heun.heun_hermiteDarboux_example₁`](DLMF/Heun/Integral.lean#L166) (proved); [`DLMF.Heun.heun_hermiteDarboux_example₂`](DLMF/Heun/Integral.lean#L252) (proved)
-- [31.8.E3](https://dlmf.nist.gov/31.8.E3): [`DLMF.Heun.heun_hermiteDarboux`](DLMF/Heun/Integral.lean#L101) (admitted)
-- [31.8.E4](https://dlmf.nist.gov/31.8.E4): [`DLMF.Heun.heun_hermiteDarboux_example₁`](DLMF/Heun/Integral.lean#L166) (proved)
-- [31.8.E5](https://dlmf.nist.gov/31.8.E5): [`DLMF.Heun.heun_hermiteDarboux_example₂`](DLMF/Heun/Integral.lean#L252) (proved). As corrected in DLMF 1.0.7.
+- [31.8.E1](https://dlmf.nist.gov/31.8.E1): [`DLMF.Heun.heun_hermiteDarboux`](DLMF/Heun/Integral/Quadratures.lean#L48) (admitted)
+- [31.8.E2](https://dlmf.nist.gov/31.8.E2): [`DLMF.Heun.heun_hermiteDarboux`](DLMF/Heun/Integral/Quadratures.lean#L48) (admitted); [`DLMF.Heun.heun_hermiteDarboux_example₁`](DLMF/Heun/Integral/Quadratures.lean#L113) (proved); [`DLMF.Heun.heun_hermiteDarboux_example₂`](DLMF/Heun/Integral/Quadratures.lean#L199) (proved)
+- [31.8.E3](https://dlmf.nist.gov/31.8.E3): [`DLMF.Heun.heun_hermiteDarboux`](DLMF/Heun/Integral/Quadratures.lean#L48) (admitted)
+- [31.8.E4](https://dlmf.nist.gov/31.8.E4): [`DLMF.Heun.heun_hermiteDarboux_example₁`](DLMF/Heun/Integral/Quadratures.lean#L113) (proved)
+- [31.8.E5](https://dlmf.nist.gov/31.8.E5): [`DLMF.Heun.heun_hermiteDarboux_example₂`](DLMF/Heun/Integral/Quadratures.lean#L199) (proved). As corrected in DLMF 1.0.7.
 
 ## [§31.9 Orthogonality](https://dlmf.nist.gov/31.9)
 
-- [31.9.E1](https://dlmf.nist.gov/31.9.E1): [`DLMF.Heun.heun_orthogonality_ne`](DLMF/Heun/HeunFunctions.lean#L472) (admitted)
-- [31.9.E2](https://dlmf.nist.gov/31.9.E2): [`DLMF.Heun.heun_orthogonality_ne`](DLMF/Heun/HeunFunctions.lean#L687) (proved); [`DLMF.Heun.heun_orthogonality_self`](DLMF/Heun/HeunFunctions.lean#L704) (admitted). The diagonal quotient is evaluated where the reflected solution is nonzero.
-- [31.9.E3](https://dlmf.nist.gov/31.9.E3): [`DLMF.Heun.heun_orthogonality_self`](DLMF/Heun/HeunFunctions.lean#L704) (admitted). The diagonal quotient is evaluated where the reflected solution is nonzero.
-- [31.9.E4](https://dlmf.nist.gov/31.9.E4): [`DLMF.Heun.heun_orthogonality_self`](DLMF/Heun/HeunFunctions.lean#L704) (admitted). The diagonal quotient is evaluated where the reflected solution is nonzero.
-- [31.9.E5](https://dlmf.nist.gov/31.9.E5): [`DLMF.Heun.heunPoly_double_orthogonality`](DLMF/Heun/HeunFunctions.lean#L511) (admitted)
-- [31.9.E6](https://dlmf.nist.gov/31.9.E6): [`DLMF.Heun.heunPoly_double_orthogonality`](DLMF/Heun/HeunFunctions.lean#L511) (admitted)
+- [31.9.E1](https://dlmf.nist.gov/31.9.E1): [`DLMF.Heun.heun_orthogonality_ne`](DLMF/Heun/HeunFunctions.lean#L681) (proved)
+- [31.9.E2](https://dlmf.nist.gov/31.9.E2): [`DLMF.Heun.heun_orthogonality_ne`](DLMF/Heun/HeunFunctions.lean#L681) (proved); [`DLMF.Heun.heun_orthogonality_self`](DLMF/Heun/HeunFunctions.lean#L697) (admitted). The diagonal quotient is evaluated where the reflected solution is nonzero.
+- [31.9.E3](https://dlmf.nist.gov/31.9.E3): [`DLMF.Heun.heun_orthogonality_self`](DLMF/Heun/HeunFunctions.lean#L697) (admitted). The diagonal quotient is evaluated where the reflected solution is nonzero.
+- [31.9.E4](https://dlmf.nist.gov/31.9.E4): [`DLMF.Heun.heun_orthogonality_self`](DLMF/Heun/HeunFunctions.lean#L697) (admitted). The diagonal quotient is evaluated where the reflected solution is nonzero.
+- [31.9.E5](https://dlmf.nist.gov/31.9.E5): [`DLMF.Heun.heunPoly_double_orthogonality`](DLMF/Heun/HeunFunctions.lean#L721) (proved)
+- [31.9.E6](https://dlmf.nist.gov/31.9.E6): [`DLMF.Heun.heunPoly_double_orthogonality`](DLMF/Heun/HeunFunctions.lean#L721) (proved)
 
 ## [§31.10 Integral Equations and Representations](https://dlmf.nist.gov/31.10)
 
-- [31.10.E1](https://dlmf.nist.gov/31.10.E1): [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral.lean#L476) (proved); [`DLMF.Heun.heun_integralEquation_example₁`](DLMF/Heun/Integral.lean#L717) (admitted); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral.lean#L364) (proved).
-- [31.10.E2](https://dlmf.nist.gov/31.10.E2): [`DLMF.Heun.heunWeight`](DLMF/Heun/Basic.lean#L379) (definition); [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral.lean#L476) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral.lean#L364) (proved).
-- [31.10.E3](https://dlmf.nist.gov/31.10.E3): [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral.lean#L476) (proved); [`DLMF.Heun.heun_kernel_example₁_pde`](DLMF/Heun/Integral.lean#L653) (proved); [`DLMF.Heun.heun_kernel_example₂_pde`](DLMF/Heun/Integral.lean#L738) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral.lean#L364) (proved).
-- [31.10.E4](https://dlmf.nist.gov/31.10.E4): [`DLMF.Heun.heunOperator`](DLMF/Heun/Basic.lean#L371) (definition); [`DLMF.Heun.isHeunSolutionOn_iff_heunOperator`](DLMF/Heun/Basic/Equation.lean#L128) (proved)
-- [31.10.E5](https://dlmf.nist.gov/31.10.E5): [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral.lean#L476) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral.lean#L364) (proved).
-- [31.10.E6](https://dlmf.nist.gov/31.10.E6): [`DLMF.Heun.heunConcomitantP`](DLMF/Heun/Basic.lean#L385) (definition); [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral.lean#L476) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral.lean#L364) (proved).
-- [31.10.E7](https://dlmf.nist.gov/31.10.E7): [`DLMF.Heun.heun_kernel_typeI_angles`](DLMF/Heun/Integral.lean#L502) (proved); [`DLMF.Heun.heun_kernel_typeI_angles'`](DLMF/Heun/KernelAngles.lean#L261) (proved).
-- [31.10.E8](https://dlmf.nist.gov/31.10.E8): [`DLMF.Heun.heun_kernel_typeI_angles`](DLMF/Heun/Integral.lean#L502) (proved); [`DLMF.Heun.heun_kernel_typeI_separable`](DLMF/Heun/Integral.lean#L591) (proved). Corrected sign; see source corrections; [`DLMF.Heun.heun_kernel_typeI_angles'`](DLMF/Heun/KernelAngles.lean#L261) (proved).
-- [31.10.E9](https://dlmf.nist.gov/31.10.E9): [`DLMF.Heun.heun_kernel_typeI_separable`](DLMF/Heun/Integral.lean#L591) (proved)
-- [31.10.E10](https://dlmf.nist.gov/31.10.E10): [`DLMF.Heun.heun_kernel_example₁_pde`](DLMF/Heun/Integral.lean#L653) (proved); [`DLMF.Heun.heun_integralEquation_example₁`](DLMF/Heun/Integral.lean#L717) (admitted)
-- [31.10.E11](https://dlmf.nist.gov/31.10.E11): [`DLMF.Heun.heun_kernel_example₂_pde`](DLMF/Heun/Integral.lean#L738) (proved). Kernel equation only; the Example 2 representation is not acquired (see source corrections).
-- [31.10.E12](https://dlmf.nist.gov/31.10.E12): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral.lean#L815) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L155) (proved).
-- [31.10.E13](https://dlmf.nist.gov/31.10.E13): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral.lean#L815) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L155) (proved).
-- [31.10.E14](https://dlmf.nist.gov/31.10.E14): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral.lean#L815) (proved); [`DLMF.Heun.heun_kernel_typeII_uvw`](DLMF/Heun/Integral.lean#L1056) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L155) (proved); [`DLMF.Heun.heun_kernel_typeII_uvw'`](DLMF/Heun/Integral.lean#L905) (proved).
-- [31.10.E15](https://dlmf.nist.gov/31.10.E15): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral.lean#L815) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L155) (proved).
-- [31.10.E16](https://dlmf.nist.gov/31.10.E16): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral.lean#L815) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L155) (proved).
-- [31.10.E17](https://dlmf.nist.gov/31.10.E17): [`DLMF.Heun.heun_kernel_typeII_uvw`](DLMF/Heun/Integral.lean#L1056) (proved). Corrected `u`; see source corrections; [`DLMF.Heun.heun_kernel_typeII_uvw'`](DLMF/Heun/Integral.lean#L905) (proved).
-- [31.10.E18](https://dlmf.nist.gov/31.10.E18): [`DLMF.Heun.heun_kernel_typeII_uvw`](DLMF/Heun/Integral.lean#L1056) (proved); [`DLMF.Heun.heun_kernel_typeII_cylinder`](DLMF/Heun/Integral.lean#L1125) (proved); [`DLMF.Heun.heun_kernel_typeII_uvw'`](DLMF/Heun/Integral.lean#L905) (proved).
-- [31.10.E19](https://dlmf.nist.gov/31.10.E19): [`DLMF.Heun.heun_kernel_typeII_cylinder`](DLMF/Heun/Integral.lean#L1125) (proved)
-- [31.10.E20](https://dlmf.nist.gov/31.10.E20): [`DLMF.Heun.heun_kernel_typeII_spherical`](DLMF/Heun/Integral.lean#L1271) (proved); [`DLMF.Heun.heun_kernel_typeII_spherical'`](DLMF/Heun/Integral.lean#L1182) (proved).
-- [31.10.E21](https://dlmf.nist.gov/31.10.E21): [`DLMF.Heun.heun_kernel_typeII_spherical`](DLMF/Heun/Integral.lean#L1271) (proved); [`DLMF.Heun.heun_kernel_typeII_spherical'`](DLMF/Heun/Integral.lean#L1182) (proved).
-- [31.10.E22](https://dlmf.nist.gov/31.10.E22): [`DLMF.Heun.heun_kernel_typeII_separable`](DLMF/Heun/Integral.lean#L1373) (proved). Corrected P-symbol; see source corrections.
-- [31.10.E23](https://dlmf.nist.gov/31.10.E23): [`DLMF.Heun.heun_kernel_typeII_separable`](DLMF/Heun/Integral.lean#L1373) (proved). Corrected relations; see source corrections.
+- [31.10.E1](https://dlmf.nist.gov/31.10.E1): [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral/Quadratures.lean#L423) (proved); [`DLMF.Heun.heun_integralEquation_example₁`](DLMF/Heun/Integral/Kernels.lean#L198) (admitted); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral/Quadratures.lean#L311) (proved).
+- [31.10.E2](https://dlmf.nist.gov/31.10.E2): [`DLMF.Heun.heunWeight`](DLMF/Heun/Basic/Definitions.lean#L598) (definition); [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral/Quadratures.lean#L423) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral/Quadratures.lean#L311) (proved).
+- [31.10.E3](https://dlmf.nist.gov/31.10.E3): [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral/Quadratures.lean#L423) (proved); [`DLMF.Heun.heun_kernel_example₁_pde`](DLMF/Heun/Integral/Kernels.lean#L134) (proved); [`DLMF.Heun.heun_kernel_example₂_pde`](DLMF/Heun/Integral/Kernels.lean#L295) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral/Quadratures.lean#L311) (proved); [`DLMF.Heun.heun_kernel_example₂_pde'`](DLMF/Heun/Integral/Kernels.lean#L219) (proved).
+- [31.10.E4](https://dlmf.nist.gov/31.10.E4): [`DLMF.Heun.heunOperator`](DLMF/Heun/Basic/Definitions.lean#L582) (definition); [`DLMF.Heun.isHeunSolutionOn_iff_heunOperator`](DLMF/Heun/Basic/Equation.lean#L125) (proved)
+- [31.10.E5](https://dlmf.nist.gov/31.10.E5): [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral/Quadratures.lean#L423) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral/Quadratures.lean#L311) (proved).
+- [31.10.E6](https://dlmf.nist.gov/31.10.E6): [`DLMF.Heun.heunConcomitantP`](DLMF/Heun/Basic/Definitions.lean#L609) (definition); [`DLMF.Heun.heun_integral_typeI`](DLMF/Heun/Integral/Quadratures.lean#L423) (proved); [`DLMF.Heun.heun_integral_typeI'`](DLMF/Heun/Integral/Quadratures.lean#L311) (proved).
+- [31.10.E7](https://dlmf.nist.gov/31.10.E7): [`DLMF.Heun.heun_kernel_typeI_angles`](DLMF/Heun/Integral/Quadratures.lean#L449) (proved); [`DLMF.Heun.heun_kernel_typeI_angles'`](DLMF/Heun/KernelAngles.lean#L326) (proved).
+- [31.10.E8](https://dlmf.nist.gov/31.10.E8): [`DLMF.Heun.heun_kernel_typeI_angles`](DLMF/Heun/Integral/Quadratures.lean#L449) (proved); [`DLMF.Heun.heun_kernel_typeI_separable`](DLMF/Heun/Integral/Kernels.lean#L70) (proved). Corrected sign; see source corrections; [`DLMF.Heun.heun_kernel_typeI_angles'`](DLMF/Heun/KernelAngles.lean#L326) (proved).
+- [31.10.E9](https://dlmf.nist.gov/31.10.E9): [`DLMF.Heun.heun_kernel_typeI_separable`](DLMF/Heun/Integral/Kernels.lean#L70) (proved)
+- [31.10.E10](https://dlmf.nist.gov/31.10.E10): [`DLMF.Heun.heun_kernel_example₁_pde`](DLMF/Heun/Integral/Kernels.lean#L134) (proved); [`DLMF.Heun.heun_integralEquation_example₁`](DLMF/Heun/Integral/Kernels.lean#L198) (admitted)
+- [31.10.E11](https://dlmf.nist.gov/31.10.E11): [`DLMF.Heun.heun_kernel_example₂_pde`](DLMF/Heun/Integral/Kernels.lean#L295) (proved). Kernel equation only; the Example 2 representation is not acquired (see source corrections); [`DLMF.Heun.heun_kernel_example₂_pde'`](DLMF/Heun/Integral/Kernels.lean#L219) (proved).
+- [31.10.E12](https://dlmf.nist.gov/31.10.E12): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral/Kernels.lean#L319) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L156) (proved).
+- [31.10.E13](https://dlmf.nist.gov/31.10.E13): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral/Kernels.lean#L319) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L156) (proved).
+- [31.10.E14](https://dlmf.nist.gov/31.10.E14): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral/Kernels.lean#L319) (proved); [`DLMF.Heun.heun_kernel_typeII_uvw`](DLMF/Heun/Integral/Kernels.lean#L560) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L156) (proved); [`DLMF.Heun.heun_kernel_typeII_uvw'`](DLMF/Heun/Integral/Kernels.lean#L409) (proved).
+- [31.10.E15](https://dlmf.nist.gov/31.10.E15): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral/Kernels.lean#L319) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L156) (proved).
+- [31.10.E16](https://dlmf.nist.gov/31.10.E16): [`DLMF.Heun.heun_integral_typeII`](DLMF/Heun/Integral/Kernels.lean#L319) (proved); [`DLMF.Heun.heun_integral_typeII'`](DLMF/Heun/IntegralPath.lean#L156) (proved).
+- [31.10.E17](https://dlmf.nist.gov/31.10.E17): [`DLMF.Heun.heun_kernel_typeII_uvw`](DLMF/Heun/Integral/Kernels.lean#L560) (proved). Corrected `u`; see source corrections; [`DLMF.Heun.heun_kernel_typeII_uvw'`](DLMF/Heun/Integral/Kernels.lean#L409) (proved).
+- [31.10.E18](https://dlmf.nist.gov/31.10.E18): [`DLMF.Heun.heun_kernel_typeII_uvw`](DLMF/Heun/Integral/Kernels.lean#L560) (proved); [`DLMF.Heun.heun_kernel_typeII_cylinder`](DLMF/Heun/Integral/Kernels.lean#L629) (proved); [`DLMF.Heun.heun_kernel_typeII_uvw'`](DLMF/Heun/Integral/Kernels.lean#L409) (proved).
+- [31.10.E19](https://dlmf.nist.gov/31.10.E19): [`DLMF.Heun.heun_kernel_typeII_cylinder`](DLMF/Heun/Integral/Kernels.lean#L629) (proved)
+- [31.10.E20](https://dlmf.nist.gov/31.10.E20): [`DLMF.Heun.heun_kernel_typeII_spherical`](DLMF/Heun/Integral/Kernels.lean#L775) (proved); [`DLMF.Heun.heun_kernel_typeII_spherical'`](DLMF/Heun/Integral/Kernels.lean#L686) (proved).
+- [31.10.E21](https://dlmf.nist.gov/31.10.E21): [`DLMF.Heun.heun_kernel_typeII_spherical`](DLMF/Heun/Integral/Kernels.lean#L775) (proved); [`DLMF.Heun.heun_kernel_typeII_spherical'`](DLMF/Heun/Integral/Kernels.lean#L686) (proved).
+- [31.10.E22](https://dlmf.nist.gov/31.10.E22): [`DLMF.Heun.heun_kernel_typeII_separable`](DLMF/Heun/Integral/Kernels.lean#L877) (proved). Corrected P-symbol; see source corrections.
+- [31.10.E23](https://dlmf.nist.gov/31.10.E23): [`DLMF.Heun.heun_kernel_typeII_separable`](DLMF/Heun/Integral/Kernels.lean#L877) (proved). Corrected relations; see source corrections.
 
 ## [§31.11 Expansions in Series of Hypergeometric Functions](https://dlmf.nist.gov/31.11)
 
-- [31.11.iv](https://dlmf.nist.gov/31.11.iv): [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L875) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L905) (admitted)
-- [31.11.iii](https://dlmf.nist.gov/31.11.iii): [`DLMF.Heun.heunHypergeometricM_neg_one_eq_zero`](DLMF/Heun/Hypergeometric.lean#L702) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L830) (admitted); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L857) (admitted)
-- [31.11.E1](https://dlmf.nist.gov/31.11.E1): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L830) (admitted); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L845) (admitted)
-- [31.11.E2](https://dlmf.nist.gov/31.11.E2): [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L760) (proved)
-- [31.11.E3](https://dlmf.nist.gov/31.11.E3): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L686) (proved); [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L694) (proved)
-- [31.11.E3_1](https://dlmf.nist.gov/31.11.E3_1): [`DLMF.Heun.heunHypergeometricP5`](DLMF/Heun/Basic.lean#L299) (definition); [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L760) (proved)
-- [31.11.E3_2](https://dlmf.nist.gov/31.11.E3_2): [`DLMF.Heun.heunHypergeometricP6`](DLMF/Heun/Basic.lean#L308) (definition); [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L760) (proved)
-- [31.11.E4](https://dlmf.nist.gov/31.11.E4): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L830) (admitted)
-- [31.11.E5](https://dlmf.nist.gov/31.11.E5): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L830) (admitted)
-- [31.11.E6](https://dlmf.nist.gov/31.11.E6): [`DLMF.Heun.heunHypergeometricK`](DLMF/Heun/Basic.lean#L262) (definition)
-- [31.11.E7](https://dlmf.nist.gov/31.11.E7): [`DLMF.Heun.heunHypergeometricL`](DLMF/Heun/Basic.lean#L270) (definition)
-- [31.11.E8](https://dlmf.nist.gov/31.11.E8): [`DLMF.Heun.heunHypergeometricM`](DLMF/Heun/Basic.lean#L280) (definition)
-- [31.11.E9](https://dlmf.nist.gov/31.11.E9): [`DLMF.Heun.heunHypergeometricM_neg_one_eq_zero`](DLMF/Heun/Hypergeometric.lean#L702) (proved)
-- [31.11.E10](https://dlmf.nist.gov/31.11.E10): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L686) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L830) (admitted)
-- [31.11.E11](https://dlmf.nist.gov/31.11.E11): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L686) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L845) (admitted)
-- [31.11.E12](https://dlmf.nist.gov/31.11.E12): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L830) (admitted)
-- [31.11.E13](https://dlmf.nist.gov/31.11.E13): [`DLMF.Heun.heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Basic.lean#L324) (definition); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L857) (admitted)
-- [31.11.E14](https://dlmf.nist.gov/31.11.E14): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L694) (proved); [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L875) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L905) (admitted)
-- [31.11.E15](https://dlmf.nist.gov/31.11.E15): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L694) (proved). General form 31.11.3 only; see conventions.
-- [31.11.E16](https://dlmf.nist.gov/31.11.E16): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L694) (proved). General form 31.11.3 only; see conventions.
-- [31.11.E17](https://dlmf.nist.gov/31.11.E17): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L694) (proved). General form 31.11.3 only; see conventions.
+- [31.11.iv](https://dlmf.nist.gov/31.11.iv): [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L881) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L911) (admitted)
+- [31.11.iii](https://dlmf.nist.gov/31.11.iii): [`DLMF.Heun.heunHypergeometricM_neg_one_eq_zero`](DLMF/Heun/Hypergeometric.lean#L701) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L826) (admitted); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L863) (admitted)
+- [31.11.E1](https://dlmf.nist.gov/31.11.E1): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L826) (admitted); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L848) (admitted)
+- [31.11.E2](https://dlmf.nist.gov/31.11.E2): [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L759) (proved)
+- [31.11.E3](https://dlmf.nist.gov/31.11.E3): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L685) (proved); [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L693) (proved)
+- [31.11.E3_1](https://dlmf.nist.gov/31.11.E3_1): [`DLMF.Heun.heunHypergeometricP5`](DLMF/Heun/Basic/Definitions.lean#L455) (definition); [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L759) (proved)
+- [31.11.E3_2](https://dlmf.nist.gov/31.11.E3_2): [`DLMF.Heun.heunHypergeometricP6`](DLMF/Heun/Basic/Definitions.lean#L472) (definition); [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L759) (proved)
+- [31.11.E4](https://dlmf.nist.gov/31.11.E4): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L826) (admitted)
+- [31.11.E5](https://dlmf.nist.gov/31.11.E5): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L826) (admitted)
+- [31.11.E6](https://dlmf.nist.gov/31.11.E6): [`DLMF.Heun.heunHypergeometricK`](DLMF/Heun/Basic/Definitions.lean#L393) (definition)
+- [31.11.E7](https://dlmf.nist.gov/31.11.E7): [`DLMF.Heun.heunHypergeometricL`](DLMF/Heun/Basic/Definitions.lean#L408) (definition)
+- [31.11.E8](https://dlmf.nist.gov/31.11.E8): [`DLMF.Heun.heunHypergeometricM`](DLMF/Heun/Basic/Definitions.lean#L428) (definition)
+- [31.11.E9](https://dlmf.nist.gov/31.11.E9): [`DLMF.Heun.heunHypergeometricM_neg_one_eq_zero`](DLMF/Heun/Hypergeometric.lean#L701) (proved)
+- [31.11.E10](https://dlmf.nist.gov/31.11.E10): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L685) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L826) (admitted)
+- [31.11.E11](https://dlmf.nist.gov/31.11.E11): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L685) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L848) (admitted)
+- [31.11.E12](https://dlmf.nist.gov/31.11.E12): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L826) (admitted)
+- [31.11.E13](https://dlmf.nist.gov/31.11.E13): [`DLMF.Heun.heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Basic/Definitions.lean#L497) (definition); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L863) (admitted)
+- [31.11.E14](https://dlmf.nist.gov/31.11.E14): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L693) (proved); [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L881) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L911) (admitted)
+- [31.11.E15](https://dlmf.nist.gov/31.11.E15): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L693) (proved). General form 31.11.3 only; see conventions.
+- [31.11.E16](https://dlmf.nist.gov/31.11.E16): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L693) (proved). General form 31.11.3 only; see conventions.
+- [31.11.E17](https://dlmf.nist.gov/31.11.E17): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L693) (proved). General form 31.11.3 only; see conventions.
 
 ## [§31.12 Confluent Forms of Heun’s Equation](https://dlmf.nist.gov/31.12)
 
-- [31.12.E1](https://dlmf.nist.gov/31.12.E1): [`DLMF.Heun.IsConfluentHeunSolutionOn`](DLMF/Heun/Basic.lean#L391) (definition); [`DLMF.Heun.confluentHeun_singularities`](DLMF/Heun/Confluent.lean#L70) (proved)
-- [31.12.E2](https://dlmf.nist.gov/31.12.E2): [`DLMF.Heun.IsDoublyConfluentHeunSolutionOn`](DLMF/Heun/Basic.lean#L397) (definition); [`DLMF.Heun.doublyConfluentHeun_singularities`](DLMF/Heun/Confluent.lean#L136) (proved)
-- [31.12.E3](https://dlmf.nist.gov/31.12.E3): [`DLMF.Heun.IsBiconfluentHeunSolutionOn`](DLMF/Heun/Basic.lean#L403) (definition); [`DLMF.Heun.biconfluentHeun_singularities`](DLMF/Heun/Confluent.lean#L211) (proved). Sign as corrected in DLMF 1.0.7.
-- [31.12.E4](https://dlmf.nist.gov/31.12.E4): [`DLMF.Heun.IsTriconfluentHeunSolutionOn`](DLMF/Heun/Basic.lean#L409) (definition); [`DLMF.Heun.triconfluentHeun_ordinary`](DLMF/Heun/Confluent.lean#L265) (proved); [`DLMF.Heun.triconfluentHeun_rank_infinity`](DLMF/Heun/Confluent.lean#L280) (proved)
+- [31.12.E1](https://dlmf.nist.gov/31.12.E1): [`DLMF.Heun.IsConfluentHeunSolutionOn`](DLMF/Heun/Basic/Definitions.lean#L620) (definition); [`DLMF.Heun.confluentHeun_singularities`](DLMF/Heun/Confluent.lean#L73) (proved)
+- [31.12.E2](https://dlmf.nist.gov/31.12.E2): [`DLMF.Heun.IsDoublyConfluentHeunSolutionOn`](DLMF/Heun/Basic/Definitions.lean#L634) (definition); [`DLMF.Heun.doublyConfluentHeun_singularities`](DLMF/Heun/Confluent.lean#L139) (proved)
+- [31.12.E3](https://dlmf.nist.gov/31.12.E3): [`DLMF.Heun.IsBiconfluentHeunSolutionOn`](DLMF/Heun/Basic/Definitions.lean#L646) (definition); [`DLMF.Heun.biconfluentHeun_singularities`](DLMF/Heun/Confluent.lean#L214) (proved). Sign as corrected in DLMF 1.0.7.
+- [31.12.E4](https://dlmf.nist.gov/31.12.E4): [`DLMF.Heun.IsTriconfluentHeunSolutionOn`](DLMF/Heun/Basic/Definitions.lean#L658) (definition); [`DLMF.Heun.triconfluentHeun_ordinary`](DLMF/Heun/Confluent.lean#L268) (proved); [`DLMF.Heun.triconfluentHeun_rank_infinity`](DLMF/Heun/Confluent.lean#L283) (proved)
 
 ## [§31.14 General Fuchsian Equation](https://dlmf.nist.gov/31.14)
 
-- [31.14.E1](https://dlmf.nist.gov/31.14.E1): [`DLMF.Heun.IsFuchsianSolutionOn`](DLMF/Heun/Basic.lean#L444) (definition); [`DLMF.Heun.fuchsian_exponents_finite`](DLMF/Heun/Fuchsian.lean#L67) (proved); [`DLMF.Heun.fuchsian_exponents_infinity`](DLMF/Heun/Fuchsian.lean#L120) (proved); [`DLMF.Heun.isHeunSolutionOn_iff_isFuchsianSolutionOn`](DLMF/Heun/Fuchsian.lean#L165) (proved)
-- [31.14.E2](https://dlmf.nist.gov/31.14.E2): [`DLMF.Heun.fuchsian_exponents_infinity`](DLMF/Heun/Fuchsian.lean#L120) (proved); [`DLMF.Heun.fuchsian_indicial_infinity`](DLMF/Heun/Fuchsian.lean#L157) (proved); [`DLMF.Heun.isHeunSolutionOn_iff_isFuchsianSolutionOn`](DLMF/Heun/Fuchsian.lean#L165) (proved)
-- [31.14.E3](https://dlmf.nist.gov/31.14.E3): [`DLMF.Heun.fuchsian_normalForm`](DLMF/Heun/Fuchsian.lean#L300) (proved)
-- [31.14.E4](https://dlmf.nist.gov/31.14.E4): [`DLMF.Heun.fuchsianNormalCoeff`](DLMF/Heun/Basic.lean#L461) (definition); [`DLMF.Heun.fuchsianNormalQ_sum`](DLMF/Heun/Fuchsian.lean#L204) (proved); [`DLMF.Heun.fuchsianNormalQ_sum_eq_zero`](DLMF/Heun/Fuchsian.lean#L226) (proved); [`DLMF.Heun.fuchsian_normalForm`](DLMF/Heun/Fuchsian.lean#L300) (proved)
-- [31.14.E5](https://dlmf.nist.gov/31.14.E5): [`DLMF.Heun.fuchsianNormalQ`](DLMF/Heun/Basic.lean#L452) (definition); [`DLMF.Heun.fuchsianNormalGamma`](DLMF/Heun/Basic.lean#L457) (definition); [`DLMF.Heun.fuchsianNormalQ_sum`](DLMF/Heun/Fuchsian.lean#L204) (proved); [`DLMF.Heun.fuchsian_normalForm`](DLMF/Heun/Fuchsian.lean#L300) (proved)
+- [31.14.E1](https://dlmf.nist.gov/31.14.E1): [`DLMF.Heun.IsFuchsianSolutionOn`](DLMF/Heun/Basic/Definitions.lean#L729) (definition); [`DLMF.Heun.fuchsian_exponents_finite`](DLMF/Heun/Fuchsian.lean#L72) (proved); [`DLMF.Heun.fuchsian_exponents_infinity`](DLMF/Heun/Fuchsian.lean#L125) (proved); [`DLMF.Heun.isHeunSolutionOn_iff_isFuchsianSolutionOn`](DLMF/Heun/Fuchsian.lean#L170) (proved)
+- [31.14.E2](https://dlmf.nist.gov/31.14.E2): [`DLMF.Heun.fuchsian_exponents_infinity`](DLMF/Heun/Fuchsian.lean#L125) (proved); [`DLMF.Heun.fuchsian_indicial_infinity`](DLMF/Heun/Fuchsian.lean#L162) (proved); [`DLMF.Heun.isHeunSolutionOn_iff_isFuchsianSolutionOn`](DLMF/Heun/Fuchsian.lean#L170) (proved)
+- [31.14.E3](https://dlmf.nist.gov/31.14.E3): [`DLMF.Heun.fuchsian_normalForm`](DLMF/Heun/Fuchsian.lean#L305) (proved)
+- [31.14.E4](https://dlmf.nist.gov/31.14.E4): [`DLMF.Heun.fuchsianNormalCoeff`](DLMF/Heun/Basic/Definitions.lean#L763) (definition); [`DLMF.Heun.fuchsianNormalQ_sum`](DLMF/Heun/Fuchsian.lean#L209) (proved); [`DLMF.Heun.fuchsianNormalQ_sum_eq_zero`](DLMF/Heun/Fuchsian.lean#L231) (proved); [`DLMF.Heun.fuchsian_normalForm`](DLMF/Heun/Fuchsian.lean#L305) (proved)
+- [31.14.E5](https://dlmf.nist.gov/31.14.E5): [`DLMF.Heun.fuchsianNormalQ`](DLMF/Heun/Basic/Definitions.lean#L743) (definition); [`DLMF.Heun.fuchsianNormalGamma`](DLMF/Heun/Basic/Definitions.lean#L754) (definition); [`DLMF.Heun.fuchsianNormalQ_sum`](DLMF/Heun/Fuchsian.lean#L209) (proved); [`DLMF.Heun.fuchsian_normalForm`](DLMF/Heun/Fuchsian.lean#L305) (proved)
 
 ## [§31.15 Stieltjes Polynomials](https://dlmf.nist.gov/31.15)
 
-- [31.15.i](https://dlmf.nist.gov/31.15.i): [`DLMF.Heun.IsVanVleckStieltjes`](DLMF/Heun/Basic.lean#L481) (definition); [`DLMF.Heun.vanVleck_card_le`](DLMF/Heun/Fuchsian.lean#L381) (admitted)
-- [31.15.ii](https://dlmf.nist.gov/31.15.ii): [`DLMF.Heun.stieltjes_zeros_critical`](DLMF/Heun/Fuchsian.lean#L563) (proved)
-- [31.15.iii](https://dlmf.nist.gov/31.15.iii): [`DLMF.Heun.stieltjesPoly`](DLMF/Heun/Basic.lean#L505) (definition); [`DLMF.Heun.existsUnique_stieltjesOfIndex`](DLMF/Heun/Fuchsian.lean#L676) (admitted); [`DLMF.Heun.stieltjesProduct_norm_pos`](DLMF/Heun/Fuchsian.lean#L741) (admitted); [`DLMF.Heun.stieltjesProduct_complete`](DLMF/Heun/Fuchsian.lean#L749) (admitted)
-- [31.15.E1](https://dlmf.nist.gov/31.15.E1): [`DLMF.Heun.IsStieltjesEquation`](DLMF/Heun/Basic.lean#L474) (definition); [`DLMF.Heun.vanVleck_card_le`](DLMF/Heun/Fuchsian.lean#L381) (admitted)
-- [31.15.E2](https://dlmf.nist.gov/31.15.E2): [`DLMF.Heun.stieltjes_zeros_equilibrium`](DLMF/Heun/Fuchsian.lean#L438) (proved)
-- [31.15.E3](https://dlmf.nist.gov/31.15.E3): [`DLMF.Heun.vanVleck_zeros`](DLMF/Heun/Fuchsian.lean#L490) (proved)
-- [31.15.E4](https://dlmf.nist.gov/31.15.E4): [`DLMF.Heun.stieltjesG`](DLMF/Heun/Basic.lean#L487) (definition); [`DLMF.Heun.stieltjes_zeros_critical`](DLMF/Heun/Fuchsian.lean#L563) (proved)
-- [31.15.E5](https://dlmf.nist.gov/31.15.E5): [`DLMF.Heun.existsUnique_stieltjesOfIndex`](DLMF/Heun/Fuchsian.lean#L676) (admitted); [`DLMF.Heun.stieltjes_card`](DLMF/Heun/Fuchsian.lean#L685) (admitted). The count `stieltjes_card` assumes `1 ≤ N` (at least two singular points); the unrestricted singleton case is false.
-- [31.15.E6](https://dlmf.nist.gov/31.15.E6): [`DLMF.Heun.existsUnique_stieltjesOfIndex`](DLMF/Heun/Fuchsian.lean#L676) (admitted); [`DLMF.Heun.stieltjes_card`](DLMF/Heun/Fuchsian.lean#L685) (admitted). The count `stieltjes_card` assumes `1 ≤ N` (at least two singular points); the unrestricted singleton case is false.
-- [31.15.E7](https://dlmf.nist.gov/31.15.E7): [`DLMF.Heun.stieltjes_accessory`](DLMF/Heun/Fuchsian.lean#L695) (proved)
-- [31.15.E8](https://dlmf.nist.gov/31.15.E8): [`DLMF.Heun.stieltjesProduct`](DLMF/Heun/Basic.lean#L523) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian.lean#L733) (admitted)
-- [31.15.E9](https://dlmf.nist.gov/31.15.E9): [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian.lean#L733) (admitted)
-- [31.15.E10](https://dlmf.nist.gov/31.15.E10): [`DLMF.Heun.stieltjesBox`](DLMF/Heun/Basic.lean#L511) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian.lean#L733) (admitted)
-- [31.15.E11](https://dlmf.nist.gov/31.15.E11): [`DLMF.Heun.stieltjesInner`](DLMF/Heun/Basic.lean#L528) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian.lean#L733) (admitted)
-- [31.15.E12](https://dlmf.nist.gov/31.15.E12): [`DLMF.Heun.stieltjesWeight`](DLMF/Heun/Basic.lean#L516) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian.lean#L733) (admitted)
+- [31.15.i](https://dlmf.nist.gov/31.15.i): [`DLMF.Heun.IsVanVleckStieltjes`](DLMF/Heun/Basic/Definitions.lean#L806) (definition); [`DLMF.Heun.vanVleck_card_le`](DLMF/Heun/Fuchsian/VanVleckBound.lean#L287) (proved)
+- [31.15.ii](https://dlmf.nist.gov/31.15.ii): [`DLMF.Heun.stieltjes_zeros_critical`](DLMF/Heun/Fuchsian/Polynomials.lean#L235) (proved)
+- [31.15.iii](https://dlmf.nist.gov/31.15.iii): [`DLMF.Heun.stieltjesPoly`](DLMF/Heun/Basic/Definitions.lean#L857) (definition); [`DLMF.Heun.existsUnique_stieltjesOfIndex`](DLMF/Heun/Fuchsian/Polynomials.lean#L586) (proved); [`DLMF.Heun.stieltjesProduct_norm_pos`](DLMF/Heun/Fuchsian/Polynomials.lean#L1059) (proved); [`DLMF.Heun.stieltjesProduct_complete`](DLMF/Heun/Fuchsian/Completeness.lean#L155) (proved)
+- [31.15.E1](https://dlmf.nist.gov/31.15.E1): [`DLMF.Heun.IsStieltjesEquation`](DLMF/Heun/Basic/Definitions.lean#L792) (definition); [`DLMF.Heun.vanVleck_card_le`](DLMF/Heun/Fuchsian/VanVleckBound.lean#L287) (proved)
+- [31.15.E2](https://dlmf.nist.gov/31.15.E2): [`DLMF.Heun.stieltjes_zeros_equilibrium`](DLMF/Heun/Fuchsian/Polynomials.lean#L110) (proved)
+- [31.15.E3](https://dlmf.nist.gov/31.15.E3): [`DLMF.Heun.vanVleck_zeros`](DLMF/Heun/Fuchsian/Polynomials.lean#L162) (proved)
+- [31.15.E4](https://dlmf.nist.gov/31.15.E4): [`DLMF.Heun.stieltjesG`](DLMF/Heun/Basic/Definitions.lean#L818) (definition); [`DLMF.Heun.stieltjes_zeros_critical`](DLMF/Heun/Fuchsian/Polynomials.lean#L235) (proved)
+- [31.15.E5](https://dlmf.nist.gov/31.15.E5): [`DLMF.Heun.existsUnique_stieltjesOfIndex`](DLMF/Heun/Fuchsian/Polynomials.lean#L586) (proved); [`DLMF.Heun.stieltjes_card`](DLMF/Heun/Fuchsian/Polynomials.lean#L833) (proved). The count `stieltjes_card` assumes `1 ≤ N` (at least two singular points); the unrestricted singleton case is false.
+- [31.15.E6](https://dlmf.nist.gov/31.15.E6): [`DLMF.Heun.existsUnique_stieltjesOfIndex`](DLMF/Heun/Fuchsian/Polynomials.lean#L586) (proved); [`DLMF.Heun.stieltjes_card`](DLMF/Heun/Fuchsian/Polynomials.lean#L833) (proved). The count `stieltjes_card` assumes `1 ≤ N` (at least two singular points); the unrestricted singleton case is false.
+- [31.15.E7](https://dlmf.nist.gov/31.15.E7): [`DLMF.Heun.stieltjes_accessory`](DLMF/Heun/Fuchsian/Polynomials.lean#L903) (proved)
+- [31.15.E8](https://dlmf.nist.gov/31.15.E8): [`DLMF.Heun.stieltjesProduct`](DLMF/Heun/Basic/Definitions.lean#L893) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian/Polynomials.lean#L972) (proved)
+- [31.15.E9](https://dlmf.nist.gov/31.15.E9): [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian/Polynomials.lean#L972) (proved)
+- [31.15.E10](https://dlmf.nist.gov/31.15.E10): [`DLMF.Heun.stieltjesBox`](DLMF/Heun/Basic/Definitions.lean#L869) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian/Polynomials.lean#L972) (proved)
+- [31.15.E11](https://dlmf.nist.gov/31.15.E11): [`DLMF.Heun.stieltjesInner`](DLMF/Heun/Basic/Definitions.lean#L903) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian/Polynomials.lean#L972) (proved)
+- [31.15.E12](https://dlmf.nist.gov/31.15.E12): [`DLMF.Heun.stieltjesWeight`](DLMF/Heun/Basic/Definitions.lean#L879) (definition); [`DLMF.Heun.stieltjesProduct_orthogonal`](DLMF/Heun/Fuchsian/Polynomials.lean#L972) (proved)
 
 ## Prose, informal and excluded items
 

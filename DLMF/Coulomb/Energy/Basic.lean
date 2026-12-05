@@ -36,8 +36,9 @@ definitions of DLMF §§33.14–33.20.
   (`W_{κ,ℓ+1/2}(z) = e^{-z/2} z^{ℓ+1} U(ℓ+1-κ,2ℓ+2,z)`, `M_{κ,ℓ+1/2}` likewise).
 * `coulombEnergyH ε ℓ r`: the real part of `coulombEnergyHFormula`, except at `ε = 0` and at the
   poles of `Γ(ℓ+1-κ)` (`ε = -1/n²`, `n ≥ ℓ+1`, `r > 0`, where 33.14.7 is a removable `∞ · 0`), where
-  it is the limit in `ε` along punctured neighbourhoods (DLMF: `h` is analytic in `ε ≠ 0`, and its
-  value at `ε = 0` is the limit 33.20.1–33.20.2). Existence of these limits is a theorem.
+  it is the limit in `ε` from the right (DLMF: `h` is analytic in `ε ≠ 0`, and its value at
+  `ε = 0` is the limit 33.20.1–33.20.2; for `r > 0` the formula vanishes at the poles, which
+  accumulate at `ε = 0`). Existence of these limits is a theorem.
 * `coulombAProd ε ℓ = ∏_{k=0}^{ℓ} (1 + εk²)` (33.14.11), `coulombBFactor ε ℓ` (33.14.10).
 * `coulombEnergyS`, `coulombEnergyC`: complex valued, `s = (B/2)^{1/2} f`, `c = (2B)^{-1/2} h` with
   principal powers (33.14.9), so that they are imaginary when `B < 0`, as DLMF states.
@@ -157,14 +158,17 @@ theorem coulombEnergyHFormula_def (ε : ℝ) (ℓ : ℕ) (r : ℝ) :
 /-- **The irregular Coulomb function** `h(ε,ℓ;r)` (DLMF 33.14.7), for real `ε`, `r ≠ 0`:
 the real part of `coulombEnergyHFormula ε ℓ r`, except at `ε = 0` and at the poles of `Γ(ℓ+1-κ)`
 (`ε = -1/n²` with `n ≥ ℓ+1` and `r > 0`), where 33.14.7 is a removable `∞ · 0` and `h` is the limit
-of the formula as `ε` tends to the point (DLMF §33.14(iii): `h` is analytic in `ε ≠ 0`;
-33.20.1–33.20.2 give the value at `ε = 0`). The value at `r = 0` is junk. -/
+of the formula as `e` decreases to the point (DLMF §33.14(iii): `h` is analytic in `ε ≠ 0`, so at
+a pole this is also the two-sided limit; 33.20.1–33.20.2 give the value at `ε = 0`). The limit at
+`ε = 0` is taken from `e > 0`: for `r > 0` the formula takes the value `0` at the poles
+`e = -1/n²` (where `Gamma` takes its junk value `0`), which accumulate at `0`. The value at `r = 0`
+is junk. -/
 @[expose,
   dlmf 33.14.E7]
 def coulombEnergyH (ε : ℝ) (ℓ : ℕ) (r : ℝ) : ℝ := by
   classical
   exact if ε = 0 ∨ ∃ m : ℕ, (ℓ : ℂ) + 1 - coulombKappa ε r = -(m : ℂ) then
-    limUnder (𝓝[≠] ε) (fun e => (coulombEnergyHFormula e ℓ r).re)
+    limUnder (𝓝[>] ε) (fun e => (coulombEnergyHFormula e ℓ r).re)
   else (coulombEnergyHFormula ε ℓ r).re
 
 /-- `A(ε,ℓ) = ∏_{k=0}^{ℓ} (1 + εk²)` (DLMF 33.14.11). -/
@@ -350,10 +354,10 @@ theorem coulombEnergyH_of_not_exceptional {ε : ℝ} {ℓ : ℕ} {r : ℝ}
   simp only [h, ↓reduceIte]
 
 /-- At `ε = 0` and at the poles of `Γ(ℓ+1-κ)`, `h(ε,ℓ;r)` is the limit of the real part of
-the right-hand side of DLMF 33.14.7 along the punctured neighbourhood of `ε`. -/
+the right-hand side of DLMF 33.14.7 as `e` decreases to `ε`. -/
 theorem coulombEnergyH_of_exceptional {ε : ℝ} {ℓ : ℕ} {r : ℝ}
     (h : ε = 0 ∨ ∃ m : ℕ, (ℓ : ℂ) + 1 - coulombKappa ε r = -(m : ℂ)) :
-    coulombEnergyH ε ℓ r = limUnder (𝓝[≠] ε) (fun e => (coulombEnergyHFormula e ℓ r).re) := by
+    coulombEnergyH ε ℓ r = limUnder (𝓝[>] ε) (fun e => (coulombEnergyHFormula e ℓ r).re) := by
   unfold coulombEnergyH
   simp only [h, ↓reduceIte]
 

@@ -17,12 +17,11 @@ import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 # Existence and defining properties of spheroidal Ferrers functions
 
 The definitions by choice in `DLMF.Spheroidal.Basic.Ferrers` rest on the existence statements
-of this file, which retain their original domains and coefficient conventions.
+of this file (for the recessive coefficients `a'^m_{n,k}`, of `DLMF.Spheroidal.Eigenvalues`), which
+retain their original domains and coefficient conventions.
 
 ## Main results
 
-* `exists_isSpheroidalCoeffPrime`, `spheroidalCoeffPrime_spec`: existence of the recessive
-  coefficients `a'^m_{n,k}(γ²)` and their defining property (DLMF §30.8(ii)).
 * `exists_isSpheroidalQs_of_le`, `exists_isSpheroidalQs`, `spheroidalQs_spec`: existence of
   `𝖰s^m_n` and its defining property (DLMF 30.5.1).
 * `DLMF.Spheroidal.Real.isSpheroidalSolution_spheroidalPs`, `spheroidalPs_neg`,
@@ -274,14 +273,6 @@ private lemma Real.isSpheroidalSolution_wronskian_const {lam γ2 μ : ℝ} {f g 
 
 /-! ### Existence theorems -/
 
-/-- **Existence of the recessive coefficients** `a'^m_{n,k}(γ²)` (DLMF §30.8(ii)), for
-`m ≤ n`: the recurrence 30.8.4 has, as `k → -∞`, a recessive solution, unique up to a
-factor fixed by 30.8.10. -/
-@[dlmf 30.8.ii]
-theorem exists_isSpheroidalCoeffPrime {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
-    ∃ f, IsSpheroidalCoeffPrime n m γ2 f := by
-  sorry
-
 /-- **Existence of `𝖰s^m_n`** without the hypothesis on the forward recursion (DLMF §30.5).
 Stronger than DLMF: the characterization `IsSpheroidalQs` is satisfiable for all `m ≤ n`. A
 solution of 30.2.1 with data of the parity opposite to `𝖯s` at `0` is constructed through
@@ -417,13 +408,5 @@ theorem spheroidalQsC_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
     (_hf : spheroidalFwd n m γ2 ((n + m) / 2 - (n - m) / 2 + 1) ≠ 0) :
     IsSpheroidalQsC n m γ2 (fun z => spheroidalQsC n m z γ2) :=
   spheroidalQsC_spec' hmn γ2
-
-/-- The defining property of `a'^m_{n,k}` (DLMF §30.8(ii)), from
-`exists_isSpheroidalCoeffPrime`. -/
-theorem spheroidalCoeffPrime_spec {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
-    IsSpheroidalCoeffPrime n m γ2 (spheroidalCoeffPrime n m γ2) := by
-  have h := exists_isSpheroidalCoeffPrime hmn γ2
-  simp only [spheroidalCoeffPrime, dite_eq_left h]
-  exact h.choose_spec
 
 end DLMF.Spheroidal

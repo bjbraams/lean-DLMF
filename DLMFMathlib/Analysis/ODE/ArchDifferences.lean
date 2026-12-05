@@ -444,8 +444,7 @@ Sturm's strict comparison before the first zero for matching nonzero initial dat
 Andrews–Askey–Roy, Theorem 4.14.2.
 A zero at the initial endpoint is permitted, but is not counted as the first later zero. -/
 theorem abs_solution_lt_of_potential_lt {a b : ℝ} (hab : a < b)
-    {q₁ q₂ u₁ u₂ : ℝ → ℝ} (hq₁ : ContinuousOn q₁ (Ioo a b))
-    (hq₂ : ContinuousOn q₂ (Ioo a b))
+    {q₁ q₂ u₁ u₂ : ℝ → ℝ}
     (hcontinuous₁ : ContinuousOn u₁ (Icc a b) ∧ ContinuousOn (deriv u₁) (Icc a b))
     (hcontinuous₂ : ContinuousOn u₂ (Icc a b) ∧ ContinuousOn (deriv u₂) (Icc a b))
     (hsol₁ : ∀ t ∈ Ioo a b,

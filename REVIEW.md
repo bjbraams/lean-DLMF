@@ -44,9 +44,6 @@ coordinator recomputed the counterexample independently.
 11. `DLMF/OrthogonalPolynomials/JacobiFractionalTransforms.lean:33, :51` (AAR Thm 6.7.2(c),(d),
     p. 314): false, an extra β (resp. α) in both (1 ± x) exponents; n = 0, α = 0.3, β = 0.5,
     μ = 0.7, x = 0.2 gives 0.57619 vs 0.53319, and without it both sides agree [checked]. (3-H2)
-12. `DLMF/OrthogonalPolynomials/LegendreSeries.lean:162`
-    `tendsto_sum_legendreCoeff_of_one_sided_bound`: false under integrability alone
-    (f = (1 − x)^{−9/10} at x = 0 diverges); needs ∫|f|(1 − x²)^{−1/4} < ∞ or bounded f. (3-H1)
 
 Tagged statements weaker or different from DLMF without the required flag: 13.9.16 zeros of U in a
 (stops at O(n^{−1/2})) and 13.9.13 (only positive zeros) (6-H1, 6-H2); 15.12.5 real-only (10-H1);
@@ -125,7 +122,7 @@ the repeated fragments, the exact-upstream wrappers. Refuted throughout: its cap
 
 ## 5. Suggested order of work
 
-1. Owner decisions on the twelve statements of §1 and the unflagged weaker forms.
+1. Owner decisions on the eleven statements of §1 and the unflagged weaker forms.
 2. The two TauCeti name clashes (they block importing TauCeti's asymptotics).
 3. Bridges or replacements for the upstream definitions of §2, and the admissions upstream
    closes.
@@ -166,3 +163,34 @@ Owner decisions raised by the run (details in `proofrun/DECISIONS.md`):
    admissions already proved in scratch (29.3.5, `lameCF_A0_terminating`, the Askey–Wilson limit,
    `siegel_inequality`, the spheroidal `CoeffPrime` pair).
 7. About 60 unused hypotheses in proved statements, kept pending approval to delete.
+
+## 7. Owner-approved statement changes, 2026-12-05
+
+The owner approved every recommendation of §6 (`proofrun/DECISIONS.md`); package reports are in
+`proofrun/R1-…`–`R11-…/report.md`. Status after the change: 624 admissions remain of the 1,033 at
+the base of §6; of the 409 resolved, 366 are proved with standard axioms only and 43 from other
+admissions.
+
+1. `coulombEnergyH` takes the limit from the right at exceptional ε; 33.20.E1 is proved. The
+   statements it blocked at ε = 0 check numerically and stay admitted; 33.20.E8 is not false.
+2. `mathieu_sips` is stated with ξ fixed in a bounded set, error on the Ĉ/Ŝ scale. `Ince.lean` is
+   split into `InceSeries`, `IncePolynomials` and `ParaboloidalWave`.
+3. Painlevé: 32.11.32 carries the factor 1/(1 − h/h*) and is stated for u with w = u² (DLMF
+   prints the formula without the factor); `painleveIV_noPoles`/`_oscillating` hold for
+   −1 < ν ≤ 0 and −1 < ν < 0; `painleveV_exists_algebraic` has the degrees of the second family
+   swapped and excludes a finite set of μ (at n = 2, μ = ±1 no solution of the printed degrees
+   exists); the PIV and PVI rational-solution statements exclude degenerate parameters.
+4. Spectral theory: `exists_selfAdjoint_extension_iff` (isometric deficiency subspaces) and
+   `IsEigenfunctionTransform.ae_eq_integral` (σ-finite ν, null frontier, joint integrability) are
+   proved; `l2SolutionSpace` extends solutions by zero off S.
+5. `generalizedHypergeometric_finite_zeros_iff` assumes p ≤ 1, with the converse for every p in
+   `…_of_perm`; `laplace_expansion_residues` assumes −c < p and is proved; the Euler transform
+   statement is true (argument in `proofrun/R6-MiscA/report.md`), unchanged.
+6. `reductionIntegral_reduction` is restated with S, c, P, Q independent of the interval
+   (admitted). `irrational_riemannZeta_three` is proved.
+7. Relocations closed 29.3.5, `lameCF_A0_terminating` (`Lame/Coexistence.lean`), the Askey–Wilson
+   limit (`QFamilies/WilsonIntegralLimit.lean`), `siegel_inequality` and the spheroidal
+   `CoeffPrime` pair. Other moves: `ThreeJLadder.lean`, 19.18.2 to `SymmetricNodeDerivatives`,
+   `DeterminantIdentities.lean`, `GeneralizedConfluence.lean`, `Regularization.lean`.
+8. Redundant hypotheses: formalization artifacts deleted; hypotheses stated by the source kept,
+   with primed stronger companions (AGENTS.md).

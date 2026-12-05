@@ -57,7 +57,6 @@ No absolute integrability of the full improper amplitude is imposed. -/
 theorem tendsto_zero_of_uniform_improper_fourier_cutoffs {ι : Type*}
     {l : Filter ι} [l.NeBot] {m : ℕ} {a b : ι → Fin m → ℝ}
     {q : ℝ → ℂ} {F : ℝ → ℂ} {X : ℝ}
-    (hi : ∀ i j, IntervalIntegrable q volume (a i j) (b i j))
     (hlim : TendstoUniformlyOn (fun i (x : ℝ) => ∑ j : Fin m,
       ∫ t in a i j..b i j, exp (I * x * t) * q t) F l {x | X ≤ |x|}) :
     Tendsto F (atTop ⊔ atBot) (𝓝 0) := by

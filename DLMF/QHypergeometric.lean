@@ -38,7 +38,6 @@ public import DLMF.QHypergeometric.VeryWellPoised
 public import DLMF.QHypergeometric.HigherSummationCounterexamples
 public import DLMF.QHypergeometric.Integrals
 public import DLMF.QHypergeometric.Integrals.Mellin
-public import DLMF.QHypergeometric.WilsonIntegralLimit
 public import DLMF.QHypergeometric.MathlibCoverage
 public import DLMF.QHypergeometric.SearsTransformation
 public import DLMF.QHypergeometric.Transformations

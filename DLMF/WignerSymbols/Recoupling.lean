@@ -384,12 +384,12 @@ private theorem sum_threeJ_nine_eq_sum {a b c d e f g h i : ℚ} (hc : IsAngular
         rw [h3, mul_sum]; exact sum_congr rfl fun _ _ => by ring
     _ = _ := by rw [h4]; ring
 
-/-- The four-spin recoupling overlap is independent of the chosen total projection,
-Rao–Lakshminarayanan (7.19)–(7.36). -/
-theorem sum_six_clebschGordan_eq_wigner9j (a b c d e f g h i M : ℚ)
+/-- The four-spin recoupling overlap is independent of the chosen total projection, without the
+triad condition on `(g, h, i)`. Stronger than Rao–Lakshminarayanan (7.19)–(7.36), which
+assume all six triad conditions. -/
+theorem sum_six_clebschGordan_eq_wigner9j' (a b c d e f g h i M : ℚ)
     (hab : IsTriad a b c) (hde : IsTriad d e f) (hcf : IsTriad c f i)
-    (had : IsTriad a d g) (hbe : IsTriad b e h) (hgh : IsTriad g h i)
-    (hM : IsProjection i M) :
+    (had : IsTriad a d g) (hbe : IsTriad b e h) (hM : IsProjection i M) :
     (∑ ma ∈ projections a, ∑ mb ∈ projections b, ∑ md ∈ projections d,
       ∑ me ∈ projections e,
         if ma + mb + md + me = M then
@@ -405,8 +405,6 @@ theorem sum_six_clebschGordan_eq_wigner9j (a b c d e f g h i M : ℚ)
   have hf : IsAngularMomentum f := (hde.2.1.add hde.2.2).of_eq (by ring)
   have hg : IsAngularMomentum g := (had.2.1.add had.2.2).of_eq (by ring)
   have hh : IsAngularMomentum h := (hbe.2.1.add hbe.2.2).of_eq (by ring)
-  -- the triad `(g h i)` is not needed: the identity holds without it
-  clear hgh
   have H := wigner3j_orthogonality_m hcf hM i M
   simp only [and_self, ite_true] at H
   set R := Real.sqrt ((2 * c + 1) * (2 * f + 1) * (2 * g + 1) * (2 * h + 1) : ℚ)
@@ -433,5 +431,23 @@ theorem sum_six_clebschGordan_eq_wigner9j (a b c d e f g h i M : ℚ)
         exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
     _ = _ := by rw [H, mul_one]
 
+/-- The four-spin recoupling overlap is independent of the chosen total projection,
+Rao–Lakshminarayanan (7.19)–(7.36). -/
+theorem sum_six_clebschGordan_eq_wigner9j (a b c d e f g h i M : ℚ)
+    (hab : IsTriad a b c) (hde : IsTriad d e f) (hcf : IsTriad c f i)
+    (had : IsTriad a d g) (hbe : IsTriad b e h) (_hgh : IsTriad g h i)
+    (hM : IsProjection i M) :
+    (∑ ma ∈ projections a, ∑ mb ∈ projections b, ∑ md ∈ projections d,
+      ∑ me ∈ projections e,
+        if ma + mb + md + me = M then
+          clebschGordan a ma b mb c (ma + mb) *
+          clebschGordan d md e me f (md + me) *
+          clebschGordan c (ma + mb) f (md + me) i M *
+          clebschGordan a ma d md g (ma + md) *
+          clebschGordan b mb e me h (mb + me) *
+          clebschGordan g (ma + md) h (mb + me) i M else 0) =
+      Real.sqrt ((2 * c + 1) * (2 * f + 1) * (2 * g + 1) * (2 * h + 1) : ℚ) *
+        wigner9j a b c d e f g h i :=
+  sum_six_clebschGordan_eq_wigner9j' a b c d e f g h i M hab hde hcf had hbe hM
 
 end DLMF.WignerSymbols

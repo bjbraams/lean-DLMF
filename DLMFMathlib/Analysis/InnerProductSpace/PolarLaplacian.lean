@@ -236,7 +236,7 @@ theorem laplacian_eq_polar {f : E → F} {x : E} (hx : x ≠ 0)
 Andrews–Askey–Roy, *Special Functions*, §9.4, pp. 451–453.
 The codomain may be any real normed space. -/
 theorem laplacian_comp_linearIsometryEquiv (U : E ≃ₗᵢ[ℝ] E)
-    {f : E → F} {x : E} (hf : ContDiffAt ℝ 2 f (U x)) :
+    {f : E → F} {x : E} :
     (Δ (fun y => f (U y))) x = (Δ f) (U x) :=
   congrFun (TauCeti.laplacian_comp_linearIsometryEquiv_right U f) x
 

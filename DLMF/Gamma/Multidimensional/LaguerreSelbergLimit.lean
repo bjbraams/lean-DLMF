@@ -19,8 +19,9 @@ import Mathlib.MeasureTheory.Integral.Pi
 # Dirichlet integrals and the Laguerre limit of the Selberg integral
 
 Dirichlet's simplex integrals (DLMF 5.14.1–5.14.2) and the Laguerre form of the Selberg integral
-(DLMF 5.14.5), obtained from Aomoto's integral by scaling, replacing `e^{-x}` by `(1 - x/N)^N`,
-and passing to the limit by dominated convergence.
+(DLMF 5.14.5) for `Re c > 0` as a limit: Aomoto's integral, after scaling and replacing `e^{-x}` by
+`(1 - x/N)^N`, converges by dominated convergence. DLMF 5.14.5 itself, on its whole domain, is in
+`DLMF.Gamma.Multidimensional.LaguerreSelbergDomain`.
 
 ## Main definitions
 
@@ -31,7 +32,7 @@ and passing to the limit by dominated convergence.
 
 * `dirichlet_simplex`, `dirichlet_simplex_full`: Dirichlet's integrals, DLMF 5.14.1–5.14.2.
 * `tendsto_integral_lagApprox`: convergence of the integrals of the Laguerre approximants.
-* `selberg_laguerrePolynomialL`: the Laguerre form of the Selberg integral, DLMF 5.14.5.
+* `tendsto_lag_rhs`: convergence of the evaluated right-hand sides.
 
 
 ## References
@@ -576,42 +577,6 @@ theorem tendsto_lag_rhs {n m : ℕ} (hn : 0 < n) {a c : ℂ} :
       show a + ((N : ℂ) + 1) + ((n + j - 1 : ℕ) : ℂ) * c =
         N + (a + 1 + ((n + j - 1 : ℕ) : ℂ) * c) by ring]
     ring
-
-/-- Laguerre form of the Selberg integral, DLMF 5.14.5: the integral over `(0, ∞)ⁿ` of
-`t₁ ⋯ tₘ ∏ tᵢ^(a-1) e^(-tᵢ) |Δ(t)|^(2c)` is an explicit product of Gamma values. -/
-@[dlmf 5.14.E5]
-theorem selberg_laguerrePolynomialL {n m : ℕ} {a c : ℂ} (hm : m ≤ n)
-    (ha : 0 < a.re) (hc : 0 < c.re) :
-    ∫ t : Fin n → ℝ in Set.pi Set.univ fun _ => Set.Ioi (0 : ℝ),
-        (∏ i : Fin m, (t (Fin.castLE hm i) : ℂ)) *
-          (∏ i : Fin n, (t i : ℂ) ^ (a - 1) * Complex.exp (-(t i : ℂ))) *
-          ((|vandermonde t| : ℝ) : ℂ) ^ (2 * c) =
-      (∏ k : Fin m, (a + (n - 1 - k : ℕ) * c)) *
-        (∏ k : Fin n, Complex.Gamma (a + (n - 1 - k : ℕ) * c) *
-          Complex.Gamma (1 + ((k : ℕ) + 1) * c)) /
-        Complex.Gamma (1 + c) ^ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · obtain rfl : m = 0 := Nat.le_zero.mp hm
-    have hset : (Set.pi Set.univ fun _ => Set.Ioi (0 : ℝ) : Set (Fin 0 → ℝ)) = Set.univ :=
-      Set.eq_univ_of_forall fun t => fun i => i.elim0
-    rw [hset, Measure.restrict_univ]
-    simp [vandermonde, Measure.real, volume_pi]
-  have hlim := tendsto_integral_lagApprox hm ha hc
-  have hrhs := tendsto_lag_rhs (m := m) (a := a) (c := c) hn
-  have hrhs' := hrhs.congr' (by
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    exact (integral_lagApprox_eq hm ha hc hN).symm)
-  have hJ := tendsto_nhds_unique hlim hrhs'
-  change ∫ t in _, lagIntegrand n m hm a c t = _
-  rw [hJ]
-  have hrefl : ∏ k : Fin n, Complex.Gamma (a + (n - 1 - k : ℕ) * c) =
-      ∏ k : Fin n, Complex.Gamma (a + (k : ℕ) * c) := by
-    rw [Fin.prod_univ_eq_prod_range (fun k => Complex.Gamma (a + (n - 1 - k : ℕ) * c)) n,
-      Fin.prod_univ_eq_prod_range (fun k => Complex.Gamma (a + (k : ℕ) * c)) n]
-    exact Finset.prod_range_reflect (fun k => Complex.Gamma (a + (k : ℕ) * c)) n
-  rw [Finset.prod_mul_distrib, hrefl, Finset.prod_div_distrib, Finset.prod_mul_distrib,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  ring
 
 end LaguerreLimit
 

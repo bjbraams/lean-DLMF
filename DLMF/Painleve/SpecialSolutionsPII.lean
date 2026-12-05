@@ -14,6 +14,7 @@ public import DLMF.Painleve.Basic.Solutions
 public import DLMF.Painleve.Basic.Equations
 public import DLMF.Bessel.Basic.Definitions
 import DLMF.Painleve.RationalDLMF
+import DLMF.Painleve.DeterminantIdentities
 import DLMF.Painleve.RationalPII
 import DLMF.Weierstrass.EllipticFunctionsAndInvariants
 import TauCeti.Analysis.SpecialFunctions.Elliptic.LatticeClassification
@@ -52,7 +53,8 @@ Hermite and error-function solutions of `PIV`.
 * `painleveII_exists_airy`: Airy-type solutions exist for every `α = n + 1/2` (DLMF 32.10.2).
 * `painleveII_three_halves`, `painleveII_five_halves`: the members `α = 3/2, 5/2` in Riccati
   form (DLMF 32.10.6, 32.10.7).
-* `painleveII_airy_wronskian`: the Wronskian formula (DLMF 32.10.8–32.10.9).
+* `painleveII_airy_wronskian`, `painleveII_airy_wronskian'`: the Wronskian formula
+  (DLMF 32.10.8–32.10.9).
 * `painleveII_neg`: `w ↦ -w` maps parameter `α` to `-α` (DLMF 32.10.10).
 * `painleveIII_of_riccati`, `painleveIII_bessel_riccati`: Riccati and Bessel solutions of
   `PIII` (DLMF 32.10.11–32.10.14).
@@ -368,41 +370,6 @@ open Matrix
 
 variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 
-/-- The Leibniz rule for a finite product: `D (∏ᵢ fᵢ)` is the sum over `k` of the products in
-which the factor `f k` is replaced by `D (f k)`. -/
-theorem derivation_prod (D : Derivation R A A) {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    (f : ι → A) :
-    D (∏ i ∈ s, f i) = ∑ k ∈ s, ∏ i ∈ s, Function.update f k (D (f k)) i := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, Derivation.leibniz, ih, Finset.prod_insert ha,
-      Finset.smul_sum, Finset.prod_congr rfl fun i hi =>
-        Function.update_of_ne (ne_of_mem_of_not_mem hi ha) _ f]
-    simp only [Function.update_self, smul_eq_mul]
-    rw [add_comm, mul_comm]
-    congr 1
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [Finset.prod_insert ha, Function.update_of_ne (ne_of_mem_of_not_mem hk ha).symm]
-
-/-- A derivation of a determinant is the sum of the determinants with one column
-differentiated. -/
-theorem derivation_det (D : Derivation R A A) {n : Type*} [Fintype n] [DecidableEq n]
-    (M : Matrix n n A) :
-    D M.det = ∑ k, (M.updateCol k fun i => D (M i k)).det := by
-  simp only [det_apply, map_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Units.smul_def, map_zsmul, derivation_prod, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [Units.smul_def]
-  congr 1
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Function.update_apply, updateCol_apply]
-  split_ifs with h
-  · subst h; rfl
-  · rfl
-
 /-- For the matrix `(D^[f i + g j] u)`, the derivation of its determinant is the sum over `k`
 of the determinants with the column index `g k` raised by one. -/
 theorem derivation_det_hankel (D : Derivation R A A) (u : A) {n : ℕ} (f g : Fin n → ℕ) :
@@ -430,65 +397,6 @@ theorem derivation_det_hankel_id (D : Derivation R A A) (u : A) {n : ℕ} (f : F
   intro k _
   refine det_zero_of_column_eq (Fin.castSucc_lt_succ (i := k)).ne fun i => ?_
   simp [Function.update_apply, Fin.ext_iff, Fin.val_succ]
-
-variable {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
-
-/-- Jacobi's identity for the adjugate, multiplied by `det M`:
-`det M · det (adj M)₂₂ = (det M)^{|p|} · det M₁₁`. -/
-theorem det_mul_det_toBlocks₂₂_adjugate (M : Matrix (m ⊕ p) (m ⊕ p) R) :
-    M.det * (adjugate M).toBlocks₂₂.det = M.det ^ Fintype.card p * M.toBlocks₁₁.det := by
-  set N := adjugate M
-  have hMN : fromBlocks M.toBlocks₁₁ M.toBlocks₁₂ M.toBlocks₂₁ M.toBlocks₂₂ *
-      fromBlocks N.toBlocks₁₁ N.toBlocks₁₂ N.toBlocks₂₁ N.toBlocks₂₂ =
-      fromBlocks (M.det • 1) 0 0 (M.det • 1) := by
-    rw [fromBlocks_toBlocks, fromBlocks_toBlocks, mul_adjugate, ← fromBlocks_one, fromBlocks_smul]
-    simp only [smul_zero]
-  rw [fromBlocks_multiply] at hMN
-  obtain ⟨-, h12, -, h22⟩ := fromBlocks_inj.mp hMN
-  have hX : M * fromBlocks 1 N.toBlocks₁₂ 0 N.toBlocks₂₂ =
-      fromBlocks M.toBlocks₁₁ 0 M.toBlocks₂₁ (M.det • 1) := by
-    conv_lhs => rw [← fromBlocks_toBlocks M]
-    rw [fromBlocks_multiply, h12, h22]
-    simp
-  have := congrArg det hX
-  rw [det_mul, det_fromBlocks_zero₂₁, det_one, one_mul, det_fromBlocks_zero₁₂, det_smul,
-    det_one, mul_one] at this
-  rw [this, mul_comm]
-
-/-- The Desnanot–Jacobi identity: for a `2 × 2` corner block of the adjugate,
-`det (adj M)₂₂ = det M · det M₁₁`. It is proved for the generic matrix, whose determinant is
-not a zero divisor, and specialised. -/
-theorem det_toBlocks₂₂_adjugate (M : Matrix (m ⊕ p) (m ⊕ p) R) (hp : Fintype.card p = 2) :
-    (adjugate M).toBlocks₂₂.det = M.det * M.toBlocks₁₁.det := by
-  let A' := mvPolynomialX (m ⊕ p) (m ⊕ p) ℤ
-  let f := MvPolynomial.aeval (R := ℤ) fun q : (m ⊕ p) × (m ⊕ p) => M q.1 q.2
-  have hb : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
-      (f.mapMatrix N).toBlocks₂₂ = f.mapMatrix N.toBlocks₂₂ := fun N => rfl
-  have hb1 : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
-      (f.mapMatrix N).toBlocks₁₁ = f.mapMatrix N.toBlocks₁₁ := fun N => rfl
-  suffices h : (adjugate A').toBlocks₂₂.det = A'.det * A'.toBlocks₁₁.det by
-    rw [← mvPolynomialX_mapMatrix_aeval ℤ M, ← AlgHom.map_adjugate, hb, hb1, ← AlgHom.map_det,
-      ← AlgHom.map_det, ← AlgHom.map_det, h, map_mul]
-  apply mul_left_cancel₀ (det_mvPolynomialX_ne_zero (m ⊕ p) ℤ)
-  rw [det_mul_det_toBlocks₂₂_adjugate, hp]
-  ring
-
-/-- Removing the last index `n + 1` of `Fin (n + 2)` leaves the values `0, …, n`. -/
-theorem succAbove_natAdd_one_val {n : ℕ} (a : Fin (n + 1)) :
-    ((Fin.natAdd n (1 : Fin 2)).succAbove a : ℕ) = a := by
-  have : Fin.natAdd n (1 : Fin 2) = Fin.last (n + 1) := Fin.ext (by simp)
-  rw [this, Fin.succAbove_last, Fin.val_castSucc]
-
-/-- Removing the index `n` of `Fin (n + 2)` leaves the values `0, …, n - 1, n + 1`. -/
-theorem succAbove_natAdd_zero_val {n : ℕ} (a : Fin (n + 1)) :
-    ((Fin.natAdd n (0 : Fin 2)).succAbove a : ℕ) =
-      Function.update (fun j : Fin (n + 1) => (j : ℕ)) (Fin.last n) (n + 1) a := by
-  rw [Function.update_apply]
-  rcases Fin.eq_castSucc_or_eq_last a with ⟨b, rfl⟩ | rfl
-  · rw [Fin.succAbove_of_castSucc_lt _ _ (by rw [Fin.lt_def]; simp)]
-    simp [(Fin.castSucc_lt_last b).ne]
-  · rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def]; simp)]
-    simp
 
 /-- The Toda identity `τ_{n+2} τ_n = τ_{n+1} D²τ_{n+1} - (Dτ_{n+1})²` for the Hankel
 determinants `τ_m = det (D^[i+j] u)_{i,j<m}` of a derivation `D`: the Desnanot–Jacobi identity
@@ -949,20 +857,20 @@ theorem wronskianTau_bilinear₂ {φ : ℂ → ℂ} (h0 : ∀ z, HasDerivAt φ (
   simp only [deriv_eval_airyJet h0 h1]
   linear_combination (1 / 2 : ℂ) * e
 
-/-- DLMF 32.10.8–32.10.9: for `n = 1, 2, …` and `φ` as in 32.10.5, with the Wronskians
-`τ_n = 𝒲{φ, φ', …, φ^{(n-1)}}`, `w(z; n + 1/2) = d/dz ln(τ_n(z)/τ_{n+1}(z))` solves `PII`
-with `α = n + 1/2` where `τ_nτ_{n+1} ≠ 0` (the logarithmic derivative is written as
-`τ_n'/τ_n - τ_{n+1}'/τ_{n+1}`). -/
+-- stronger than DLMF: the case `n = 0` (DLMF 32.10.4 with `τ₀ = 1`) is included.
+/-- DLMF 32.10.8–32.10.9: for `n = 0, 1, 2, …` and `φ` as in 32.10.5, with the Wronskians
+`τ_n = 𝒲{φ, φ', …, φ^{(n-1)}}` (`τ₀ = 1`), `w(z; n + 1/2) = d/dz ln(τ_n(z)/τ_{n+1}(z))` solves
+`PII` with `α = n + 1/2` where `τ_nτ_{n+1} ≠ 0` (the logarithmic derivative is written as
+`τ_n'/τ_n - τ_{n+1}'/τ_{n+1}`). Stronger than DLMF, which assumes `n ≥ 1`
+(`painleveII_airy_wronskian`). -/
 @[dlmf 32.10.E8]
-theorem painleveII_airy_wronskian (C₁ C₂ : ℂ) (n : ℕ) (hn : 1 ≤ n) :
+theorem painleveII_airy_wronskian' (C₁ C₂ : ℂ) (n : ℕ) :
     let φ := fun z => C₁ * airyAi (-(2 : ℂ) ^ (-1 / 3 : ℂ) * z) +
       C₂ * airyBi (-(2 : ℂ) ^ (-1 / 3 : ℂ) * z)
     IsPainleveIIOn ((n : ℂ) + 1 / 2)
       (fun z => deriv (wronskianTau φ n) z / wronskianTau φ n z -
         deriv (wronskianTau φ (n + 1)) z / wronskianTau φ (n + 1) z)
       {z | wronskianTau φ n z ≠ 0 ∧ wronskianTau φ (n + 1) z ≠ 0} := by
-  -- the bilinear identities hold for every `n`, including `n = 0` (DLMF 32.10.4 with `τ₀ = 1`)
-  clear hn
   intro φ
   have hk : (-(2 : ℂ) ^ (-1 / 3 : ℂ)) ^ 3 = -1 / 2 := neg_two_cpow_neg_third_cube
   have hd : deriv φ = airySeedDeriv (-(2 : ℂ) ^ (-1 / 3 : ℂ)) C₁ C₂ :=
@@ -975,6 +883,20 @@ theorem painleveII_airy_wronskian (C₁ C₂ : ℂ) (n : ℕ) (hn : 1 ≤ n) :
   exact isPainleveIIOn_logDeriv_sub_of_bilinear (differentiable_wronskianTau hφ n)
     (differentiable_wronskianTau hφ (n + 1)) (wronskianTau_bilinear₁ h0 h1 n)
     (wronskianTau_bilinear₂ h0 h1 n)
+
+/-- DLMF 32.10.8–32.10.9: for `n = 1, 2, …` and `φ` as in 32.10.5, with the Wronskians
+`τ_n = 𝒲{φ, φ', …, φ^{(n-1)}}`, `w(z; n + 1/2) = d/dz ln(τ_n(z)/τ_{n+1}(z))` solves `PII`
+with `α = n + 1/2` where `τ_nτ_{n+1} ≠ 0` (the logarithmic derivative is written as
+`τ_n'/τ_n - τ_{n+1}'/τ_{n+1}`). -/
+@[dlmf 32.10.E8]
+theorem painleveII_airy_wronskian (C₁ C₂ : ℂ) (n : ℕ) (_hn : 1 ≤ n) :
+    let φ := fun z => C₁ * airyAi (-(2 : ℂ) ^ (-1 / 3 : ℂ) * z) +
+      C₂ * airyBi (-(2 : ℂ) ^ (-1 / 3 : ℂ) * z)
+    IsPainleveIIOn ((n : ℂ) + 1 / 2)
+      (fun z => deriv (wronskianTau φ n) z / wronskianTau φ n z -
+        deriv (wronskianTau φ (n + 1)) z / wronskianTau φ (n + 1) z)
+      {z | wronskianTau φ n z ≠ 0 ∧ wronskianTau φ (n + 1) z ≠ 0} :=
+  painleveII_airy_wronskian' C₁ C₂ n
 
 /-- DLMF 32.10.10: `w(z; -n - 1/2) = -w(z; n + 1/2)`; more generally `w ↦ -w` maps solutions
 of `PII` with parameter `α` to solutions with parameter `-α`. -/
@@ -1057,8 +979,8 @@ theorem painleveIII_bessel_riccati {ε₁ ε₂ α C₁ C₂ : ℂ} (h₁ : ε�
   set c := (ε₁ * ε₂) ^ (1 / 2 : ℂ) with hc
   have hc2 : c ^ 2 = ε₁ * ε₂ := by
     rw [hc, ← cpow_nat_mul]; norm_num
-  set J := besselJ ν with hJ
-  set Y := DLMF.Bessel.besselY ν with hY
+  set J := besselJ ν
+  set Y := DLMF.Bessel.besselY ν
   have hJd : ∀ ζ ∈ slitPlane, DifferentiableAt ℂ J ζ := fun ζ hζ =>
     (DLMF.Bessel.hasDerivAt_besselJ hζ).differentiableAt
   have hYd : ∀ ζ ∈ slitPlane, DifferentiableAt ℂ Y ζ := fun ζ hζ =>
@@ -1080,7 +1002,7 @@ theorem painleveIII_bessel_riccati {ε₁ ε₂ α C₁ C₂ : ℂ} (h₁ : ε�
     linear_combination C₁ * hj + C₂ * hy
   have hlin : ∀ x : ℂ, HasDerivAt (fun x => c * x) c x := fun x => by
     simpa using (hasDerivAt_id x).const_mul c
-  set V := {x : ℂ | x ∈ slitPlane ∧ c * x ∈ slitPlane} with hV
+  set V := {x : ℂ | x ∈ slitPlane ∧ c * x ∈ slitPlane}
   have hVo : IsOpen V := isOpen_slitPlane.inter
     (isOpen_slitPlane.preimage (continuous_const.mul continuous_id))
   have hzV : z ∈ V := ⟨hUs hz, hζ z hz⟩
@@ -1150,7 +1072,7 @@ theorem painleveIV_pcf_riccati {ε α C₁ C₂ : ℂ} (hε : ε = 1 ∨ ε = -1
     rw [hr, ← ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
   set Y : ℂ → ℂ := fun x => C₁ * parabolicCylinderU a x + C₂ * parabolicCylinderV a x with hY
   set Y1 : ℂ → ℂ := fun x => C₁ * parabolicCylinderUDeriv a x + C₂ *
-      parabolicCylinderVDeriv a x with hY1
+      parabolicCylinderVDeriv a x
   have hYd : ∀ x, HasDerivAt Y (Y1 x) x := fun x =>
     ((hasDerivAt_parabolicCylinderU a x).const_mul C₁).add
         ((hasDerivAt_parabolicCylinderV a x).const_mul C₂)

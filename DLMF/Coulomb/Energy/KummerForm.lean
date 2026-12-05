@@ -678,14 +678,15 @@ theorem coulombEnergyHKappa_neg {ε : ℝ} (hε : 0 < ε) (ℓ : ℕ) {r : ℝ} 
   rw [h1, h2]
 
 /-- **DLMF §33.14(iii)**: `h(ε,ℓ;r)` is an analytic function of `r` for `r ≠ 0` and of `ε` for
-`ε ≠ 0`; it is continuous in `ε` at `ε = 0` and at the poles of `Γ(ℓ+1-κ)`, so that the limits
-in the definition exist. -/
+`ε ≠ 0`, and the real part of 33.14.7 tends to `h(ε,ℓ;r)` as `e` decreases to `ε`, so that the
+limits in the definition exist (at `ε = 0`, `r > 0` the formula vanishes at the poles
+`e = -1/n²` of `Γ(ℓ+1-κ)`, which accumulate at `0`, so the limit is one-sided). -/
 @[dlmf 33.14.iii]
 theorem analyticAt_coulombEnergyH (ℓ : ℕ) :
     (∀ ε r : ℝ, r ≠ 0 → AnalyticAt ℝ (fun x => coulombEnergyH ε ℓ x) r) ∧
       (∀ ε r : ℝ, ε ≠ 0 → r ≠ 0 → AnalyticAt ℝ (fun e => coulombEnergyH e ℓ r) ε) ∧
       (∀ ε r : ℝ, r ≠ 0 →
-        Tendsto (fun e => (coulombEnergyHFormula e ℓ r).re) (𝓝[≠] ε)
+        Tendsto (fun e => (coulombEnergyHFormula e ℓ r).re) (𝓝[>] ε)
             (𝓝 (coulombEnergyH ε ℓ r))) := by
   sorry
 

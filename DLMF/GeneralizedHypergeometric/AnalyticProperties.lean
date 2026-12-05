@@ -36,8 +36,8 @@ unit circle and analyticity of the principal branch live in
 * `generalizedHypergeometric_continuation_along`: continuation along paths avoiding `0` and `1`.
 * `regularizedGeneralizedHypergeometric_parameter_entire`, `generalizedContinued_parameter_entire`:
   joint holomorphy in the parameters, DLMF 16.2.5.
-* `generalizedHypergeometric_finite_zeros_iff`, `generalizedHypergeometric_finite_real_zeros`:
-  finiteness of zeros (DLMF §16.9).
+* `generalizedHypergeometric_finite_zeros_of_perm`, `generalizedHypergeometric_finite_zeros_iff`,
+  `generalizedHypergeometric_finite_real_zeros`: finiteness of zeros (DLMF §16.9).
 
 ## Implementation notes
 
@@ -623,15 +623,31 @@ theorem generalizedHypergeometric_diverges_nonzero {a b : Multiset ℂ} (h : b.c
   exact hz this
 
 /-- For `p` upper and `p` lower parameters, regular lower parameters and a non-terminating upper
-list, the entire function `pFp(a; b; z)` has finitely many complex zeros if and only if the upper
-parameters can be matched with the lower ones so that every difference `a_{σ j} - b_j` is a
-non-negative integer; then `pFp` is `e^z` times a polynomial.
+list, if the upper parameters can be matched with the lower ones so that every difference
+`a_{σ j} - b_j` is a non-negative integer, then the entire function `pFp(a; b; z)` has finitely
+many complex zeros: it is `e^z` times a polynomial with value `1` at `z = 0`.
 
-This is a project statement without a DLMF tag or a cited source. For `p = 1` it is the zero
-criterion for Kummer's function in DLMF §13.9(i) (`M(a, b, z)` has finitely many zeros iff
-`b - a ∈ -ℕ` when `a ∉ -ℕ`); the implication `⇐` is the factorization through Kummer-type
-transformations, and the implication `⇒` for `p ≥ 2` is conjectural. -/
-theorem generalizedHypergeometric_finite_zeros_iff {p : ℕ} (a b : Fin p → ℂ)
+This is a project statement without a DLMF tag or a cited source; the factorization is
+`pFp(a; b; z) = ∏ⱼ ((θ + b_j)_{n_j} / (b_j)_{n_j}) e^z` with `θ = z d/dz` and
+`n_j = a_{σ j} - b_j`. -/
+theorem generalizedHypergeometric_finite_zeros_of_perm {p : ℕ} (a b : Fin p → ℂ)
+    (hb : LowerParametersRegular (parametersOfFin b)) (ha : ¬IsTerminating (parametersOfFin a))
+    (hσ : ∃ σ : Equiv.Perm (Fin p), ∀ j, ∃ n : ℕ, a (σ j) - b j = n) :
+    {z : ℂ | generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z = 0}.Finite := by
+  sorry
+
+/-- For at most one upper and one lower parameter, regular lower parameters and a
+non-terminating upper list, the entire function `pFp(a; b; z)` has finitely many complex zeros
+if and only if the upper parameters can be matched with the lower ones so that every difference
+`a_{σ j} - b_j` is a non-negative integer.
+
+This is a project statement without a DLMF tag or a cited source. For `p = 0` both sides hold
+(`0F0 = e^z`). For `p = 1` it is the zero criterion for Kummer's function in DLMF §13.9(i):
+`M(a, b, z)` with `a ∉ -ℕ` has finitely many zeros iff `a - b ∈ ℕ`, and then it is `e^z` times
+a polynomial. The implication `⇐` for every `p` is
+`generalizedHypergeometric_finite_zeros_of_perm`; the implication `⇒` for `p ≥ 2` is not
+claimed. -/
+theorem generalizedHypergeometric_finite_zeros_iff {p : ℕ} (hp : p ≤ 1) (a b : Fin p → ℂ)
     (hb : LowerParametersRegular (parametersOfFin b)) (ha : ¬IsTerminating (parametersOfFin a)) :
     {z : ℂ | generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z = 0}.Finite ↔
       ∃ σ : Equiv.Perm (Fin p), ∀ j, ∃ n : ℕ, a (σ j) - b j = n := by

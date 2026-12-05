@@ -245,7 +245,7 @@ theorem isLittleO_integral_exp_mul_phase_sub_endpoint_of_contDiffOn {a b : ℝ} 
 
 /-- The leading endpoint expansion for a nonstationary nonlinear phase.
 Olver, Chapter 3, §11.3. -/
-theorem isLittleO_nonstationaryPhase_sub_endpoint_terms {M : ℕ} (hM : 0 < M)
+theorem isLittleO_nonstationaryPhase_sub_endpoint_terms {M : ℕ}
     (cuts : Fin (M + 1) → ℝ) (hcuts : StrictMono cuts)
     {p : ℝ → ℝ} {q : ℝ → ℂ}
     (hp : ContDiffOn ℝ 1 p (Icc (cuts 0) (cuts (Fin.last M))))
@@ -258,7 +258,6 @@ theorem isLittleO_nonstationaryPhase_sub_endpoint_terms {M : ℕ} (hM : 0 < M)
           ((deriv p (cuts (Fin.last M)) : ℝ) : ℂ) -
         exp (I * x * p (cuts 0)) * q (cuts 0) / ((deriv p (cuts 0) : ℝ) : ℂ)) / (I * x))
       =o[atTop] (fun x : ℝ => x⁻¹) := by
-  clear hM
   set c : ℕ → ℝ := fun n => cuts ⟨min n M, Nat.lt_succ_of_le (min_le_right n M)⟩
   have hc0 : c 0 = cuts 0 := rfl
   have hcM : c M = cuts (Fin.last M) := by simp only [c, min_self]; rfl

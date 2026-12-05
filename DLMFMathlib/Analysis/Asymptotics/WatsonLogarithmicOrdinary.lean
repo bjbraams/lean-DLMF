@@ -533,7 +533,6 @@ improper convergence. Olver, Chapter 9, Theorem 1.1, pp. 323–324. -/
 theorem isBigO_laplace_log_pow_sub_sum_of_tendsto
     {f L : ℝ → ℂ} {a : ℕ → ℂ} {lam mu X : ℝ}
     (hlam : 0 < lam) (hmu : 0 < mu) (m : ℕ)
-    (hlocal : LocallyIntegrableOn f (Ioi 0))
     (hexp : ∀ N : ℕ, (fun v => f v - ∑ s ∈ Finset.range N,
       (v : ℂ) ^ ((((s : ℝ) + lam) / mu - 1 : ℝ) : ℂ) * a s) =O[𝓝[>] 0]
         (fun v : ℝ => v ^ (((N : ℝ) + lam) / mu - 1)))
@@ -546,7 +545,6 @@ theorem isBigO_laplace_log_pow_sub_sum_of_tendsto
         ∑ j ∈ Finset.range (m + 1), (m.choose j : ℂ) * (-(Real.log x : ℂ)) ^ j *
           iteratedDeriv (m - j) Gamma (((s : ℝ) + lam) / mu)) =O[atTop]
       (fun x : ℝ => x ^ (-((N : ℝ) + lam) / mu) * (1 + Real.log x) ^ m) := by
-  clear hlocal
   set e : ℕ → ℝ := fun s => ((s : ℝ) + lam) / mu
   have he : ∀ s, 0 < e s := fun s => div_pos (by positivity) hmu
   -- the remainder bound near the origin

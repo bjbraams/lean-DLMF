@@ -12,7 +12,7 @@ import DLMF.GeneralizedHypergeometric.ClearedTerminating
 import DLMF.WignerSymbols.RacahPochhammer
 import DLMF.WignerSymbols.ThreeJ
 import DLMF.WignerSymbols.ThreeJHahn
-import DLMF.WignerSymbols.LargeParameters
+import DLMF.WignerSymbols.ThreeJLadder
 import Mathlib.Data.Nat.Choose.Cast
 
 /-!
@@ -36,7 +36,7 @@ The `₄F₃` form 34.4.3 follows from Racah's sum 34.4.2, reflected about
 
 DLMF 34.4.1 is proved by ladder invariance. The contraction of three `3j` symbols on the right
 of 34.5.23 is a multiple of the `3j` symbol `(j₁ j₂ j₃; m₁ m₂ m₃)`
-(`eq_mul_wigner3j_of_ladderInvariant`, in `DLMF.WignerSymbols.LargeParameters`), and the factor
+(`eq_mul_wigner3j_of_ladderInvariant`, in `DLMF.WignerSymbols.ThreeJLadder`), and the factor
 is the right side of 34.4.1 by 34.3.18. It is therefore enough to evaluate the contraction at
 `(j₁, -j₂, j₂ - j₁)` (`contraction_point`). There it is a single sum over `k = l₃ - j₁ - m₂'` of a
 Racah-type sum in a second index `t`; two Sheppard transformations of the `t`-sum, the

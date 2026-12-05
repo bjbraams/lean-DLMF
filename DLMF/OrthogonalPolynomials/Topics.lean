@@ -22,8 +22,8 @@ import Mathlib.RingTheory.PowerSeries.Derivative
 # Topics in orthogonal polynomials (AAR Chapter 7)
 
 Connection coefficients of Jacobi polynomials, Turán's inequalities, Vietoris's inequality,
-positivity of Cesàro sums of ultraspherical polynomials, and Apéry's theorem on the
-irrationality of `ζ(3)`.
+positivity of Cesàro sums of ultraspherical polynomials, and the irrationality criterion behind
+Apéry's theorem on `ζ(3)` (the theorem itself is in `DLMF.OrthogonalPolynomials.Beukers`).
 
 ## Main definitions
 
@@ -43,7 +43,8 @@ irrationality of `ζ(3)`.
 * `vietoris_inequality`: Vietoris's inequality (AAR §7.3).
 * `ultrasphericalPolynomial_cesaro_nonneg`: positivity of Cesàro sums of ultraspherical polynomials
   (AAR Corollary 7.6.4).
-* `irrational_riemannZeta_three`: Apéry's theorem (AAR §7.7).
+* `irrational_of_forall_exists_integer_linear_form`: the irrationality criterion of AAR
+  Lemma 7.7.1.
 
 ## Implementation notes
 
@@ -960,9 +961,5 @@ theorem irrational_of_forall_exists_integer_linear_form {ξ : ℝ}
   have h2 := mul_lt_mul_of_pos_right this hd
   rw [inv_mul_cancel₀ hd.ne'] at h2
   linarith
-
-/-- Apéry's theorem: `ζ(3)` is irrational (AAR §7.7). -/
-theorem irrational_riemannZeta_three : Irrational (riemannZeta 3).re := by
-  sorry
 
 end DLMF.OrthogonalPolynomials

@@ -29,6 +29,7 @@ public import DLMF.WignerSymbols.SixJDefinition
 public import DLMF.WignerSymbols.NineJ
 public import DLMF.WignerSymbols.ThreeJLegendre
 public import DLMF.WignerSymbols.LargeParameters
+public import DLMF.WignerSymbols.ThreeJLadder
 public import DLMF.WignerSymbols.RacahPochhammer
 public import DLMF.WignerSymbols.ThreeJRecursion
 public import DLMF.WignerSymbols.SixJRecursion

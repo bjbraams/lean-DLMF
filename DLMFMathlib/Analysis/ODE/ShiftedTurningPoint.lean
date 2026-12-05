@@ -185,9 +185,7 @@ on the analytic domain, so the totalization outside it is irrelevant.
 Olver, Chapter 11, §11, pp. 427–429. -/
 theorem exists_shiftedTurningPoint_formal_coefficients {D : Set ℂ}
     (hD : IsOpen D) (hsc : IsSimplyConnected D) (hzero : 0 ∈ D)
-    {φ Φ : ℂ → ℂ} {ψ : ℕ → ℂ → ℂ}
-    (hφ : AnalyticOnNhd ℂ φ D) (hΦ : AnalyticOnNhd ℂ Φ D)
-    (hdisplacement : ∀ z ∈ D, Φ z + 2 * z * deriv Φ z = φ z)
+    {Φ : ℂ → ℂ} {ψ : ℕ → ℂ → ℂ} (hΦ : AnalyticOnNhd ℂ Φ D)
     (hψ : ∀ n, AnalyticOnNhd ℂ (ψ n) D) (c : ℕ → ℂ) (hc : c 0 = 1) :
     ∃ A B : ℕ → ℂ → ℂ,
       (∀ n, AnalyticOnNhd ℂ (A n) D ∧ AnalyticOnNhd ℂ (B n) D) ∧

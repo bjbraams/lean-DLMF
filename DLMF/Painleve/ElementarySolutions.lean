@@ -376,16 +376,25 @@ theorem painleveV_exp' {C γ δ : ℂ} {U : Set ℂ} (hU : IsOpen U) (hC : C ≠
 
 /-- DLMF 32.9.9–32.9.11: `PV` with `δ = 0` has algebraic solutions if
 `(α, β, γ) = (μ²/2, -(2n - 1)²/8, -1)` or `(α, β, γ) = ((2n - 1)²/8, -μ²/2, 1)` (`n ∈ ℤ`,
-`μ` arbitrary); these are rational in `ζ = z^{1/2}`, `w = P_{n²-n+1}(ζ)/Q_{n²-n}(ζ)` with
-polynomials of degrees `n² - n + 1` and `n² - n` without common zeros. -/
+`μ` outside a finite set depending on `n`); these are rational in `ζ = z^{1/2}`,
+`w = P(ζ)/Q(ζ)` with polynomials `P`, `Q` without common zeros, of degrees `n² - n + 1` and
+`n² - n` in the first case and `n² - n` and `n² - n + 1` in the second (the map `w ↦ 1/w` takes
+the first family to the second). DLMF prints the degrees `n² - n + 1`, `n² - n` for both cases
+and takes `μ` arbitrary. The second case at `n = 0`, `μ = 1` has no solution with those degrees
+(its solutions of this form are `w = 1/(1 ± √2ζ)`); the first case at `μ = 0`, `n ∈ {0, 1}`
+has no solution of this form, and at `n = 2`, `μ = 1` its solutions of this form have degrees
+`2` and `1` (for example `w = √2(ζ² + (3/√2)ζ + 3/2)/(ζ + √2)`). -/
 @[dlmf 32.9.E9, dlmf 32.9.E10, dlmf 32.9.E11]
-theorem painleveV_exists_algebraic {α β γ μ : ℂ} {n : ℤ}
-    (h : (α = μ ^ 2 / 2 ∧ β = -(2 * n - 1) ^ 2 / 8 ∧ γ = -1) ∨
-      (α = (2 * n - 1) ^ 2 / 8 ∧ β = -μ ^ 2 / 2 ∧ γ = 1)) :
-    ∃ (w ζ : ℂ → ℂ) (U : Set ℂ) (P Q : Polynomial ℂ), IsOpen U ∧ U.Nonempty ∧
-      IsPainleveVOn α β γ 0 w U ∧ P.natDegree = (n ^ 2 - n + 1).toNat ∧
-      Q.natDegree = (n ^ 2 - n).toNat ∧ IsCoprime P Q ∧
-      ∀ z ∈ U, ζ z ^ 2 = z ∧ Q.eval (ζ z) ≠ 0 ∧ w z = P.eval (ζ z) / Q.eval (ζ z) := by
+theorem painleveV_exists_algebraic (n : ℤ) :
+    ∃ S : Finset ℂ, ∀ {α β γ μ : ℂ}, μ ∉ S →
+      ((α = μ ^ 2 / 2 ∧ β = -(2 * n - 1) ^ 2 / 8 ∧ γ = -1) ∨
+        (α = (2 * n - 1) ^ 2 / 8 ∧ β = -μ ^ 2 / 2 ∧ γ = 1)) →
+      ∃ (w ζ : ℂ → ℂ) (U : Set ℂ) (P Q : Polynomial ℂ), IsOpen U ∧ U.Nonempty ∧
+        IsPainleveVOn α β γ 0 w U ∧
+        (γ = -1 → P.natDegree = (n ^ 2 - n + 1).toNat ∧ Q.natDegree = (n ^ 2 - n).toNat) ∧
+        (γ = 1 → P.natDegree = (n ^ 2 - n).toNat ∧ Q.natDegree = (n ^ 2 - n + 1).toNat) ∧
+        IsCoprime P Q ∧
+        ∀ z ∈ U, ζ z ^ 2 = z ∧ Q.eval (ζ z) ≠ 0 ∧ w z = P.eval (ζ z) / Q.eval (ζ z) := by
   sorry
 
 /-- DLMF 32.9.12: for `PV` with `γ = δ = 0`, the first integral
@@ -456,7 +465,7 @@ theorem painleveVI_sqrt {κ μ : ℂ} {U : Set ℂ} (hU : IsOpen U) (hUs : U ⊆
   have h2 := ht2 z
   simp only [painleveVIRhs, id_eq]
   field_simp
-  set T := z ^ (1 / 2 : ℂ) with hT
+  set T := z ^ (1 / 2 : ℂ)
   linear_combination (-4 * κ ^ 2 * T ^ 4 + 8 * κ ^ 2 * T ^ 3 * z + 8 * κ ^ 2 * T ^ 3
     - 4 * κ ^ 2 * T ^ 2 * z ^ 2 - 16 * κ ^ 2 * T ^ 2 * z - 4 * κ ^ 2 * T ^ 2 + 8 * κ ^ 2 * T * z ^ 2
     + 8 * κ ^ 2 * T * z - 4 * κ ^ 2 * z ^ 2 + 4 * μ ^ 2 * T ^ 2 * z ^ 2 - 8 * μ ^ 2 * T ^ 2 * z

@@ -137,34 +137,26 @@ def SymmetricReduction.basicIndices (h n : ℕ) : Set (Fin n → ℤ) :=
     (if h = 4 then {m | ∃ α : Fin n, (α : ℕ) < 4 ∧ m = unitVector α} else ∅)
 
 /-- DLMF 19.29.ii.p3: `I(𝐦)` is a linear combination of basic integrals (19.29.13), (19.29.14)
-and algebraic functions; the algebraic part is `[A(t)]_y^x` with `A(t) = s_h(t) P(t)/Q(t)`,
-`s_h(t) = ∏_{α ≤ h} √(a_α + b_α t)` and polynomials `P`, `Q`, `Q` nonvanishing on `[y, x]`.
-Stated with all `d_{jl} ≠ 0` (19.29.2), the radicands in `ℂ \ (-∞, 0]` and all factors nonzero
-on `[y, x]` (so that every `I(𝐦)` is a proper integral). -/
+and algebraic functions: there are a finite set `S` of basic indices, coefficients `c_𝐤` and
+polynomials `P`, `Q`, all depending only on `h`, `a`, `b`, `𝐦` (not on the interval), such that
+for every interval `[y, x]` on which the radicands lie in `ℂ \ (-∞, 0]` and all factors are
+nonzero, `Q` has no zero on `[y, x]` and `I(𝐦) = ∑_{𝐤 ∈ S} c_𝐤 I(𝐤) + [A(t)]_y^x` with
+`A(t) = s_h(t) P(t)/Q(t)`, `s_h(t) = ∏_{α ≤ h} √(a_α + b_α t)`. Stated with all
+`d_{jl} ≠ 0` (19.29.2); the conditions on `[y, x]` make every `I(𝐦)` a proper integral. -/
 @[dlmf 19.29.ii]
 theorem SymmetricReduction.reductionIntegral_reduction {h n : ℕ} (hh : h = 3 ∨ h = 4) (hn : h ≤ n)
-    {a b : Fin n → ℂ}
-    {x y : ℝ} (hxy : y < x) (hd : ∀ j l : Fin n, j ≠ l → factorDet a b j l ≠ 0)
-    (hslit : ∀ α : Fin n, (α : ℕ) < h → ∀ t ∈ Icc y x, a α + b α * t ∈ slitPlane)
-    (hnz : ∀ j : Fin n, ∀ t ∈ Icc y x, a j + b j * t ≠ 0) (m : Fin n → ℤ) :
+    {a b : Fin n → ℂ} (hd : ∀ j l : Fin n, j ≠ l → factorDet a b j l ≠ 0) (m : Fin n → ℤ) :
     ∃ (S : Finset (Fin n → ℤ)) (c : (Fin n → ℤ) → ℂ) (P Q : Polynomial ℂ),
-      (↑S ⊆ basicIndices h n) ∧ (∀ t ∈ Icc y x, Q.eval (t : ℂ) ≠ 0) ∧
-      reductionIntegral h a b x y m = ∑ k ∈ S, c k * reductionIntegral h a b x y k +
-        ((∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h),
-            (a α + b α * x) ^ (1 / 2 : ℂ)) * P.eval (x : ℂ) / Q.eval (x : ℂ) -
-          (∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h),
-            (a α + b α * y) ^ (1 / 2 : ℂ)) * P.eval (y : ℂ) / Q.eval (y : ℂ)) := by
-  set sx := ∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h),
-    (a α + b α * x) ^ (1 / 2 : ℂ)
-  have hsx0 : sx ≠ 0 := Finset.prod_ne_zero_iff.mpr fun α _ => by
-    rw [Ne, cpow_eq_zero_iff, not_and_or]
-    exact Or.inl (hnz α x ⟨hxy.le, le_rfl⟩)
-  have hxy' : ((x : ℂ) - y) ≠ 0 := sub_ne_zero.mpr (ofReal_injective.ne hxy.ne')
-  refine ⟨∅, 0, Polynomial.C (reductionIntegral h a b x y m / (sx * (x - y))) *
-    (Polynomial.X - Polynomial.C (y : ℂ)), Polynomial.C 1, by simp, fun _ _ => by simp, ?_⟩
-  simp only [Finset.sum_empty, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub,
-    Polynomial.eval_X, sub_self, mul_zero, sub_zero, div_one, zero_add]
-  field_simp
+      ↑S ⊆ basicIndices h n ∧ ∀ x y : ℝ, y < x →
+        (∀ α : Fin n, (α : ℕ) < h → ∀ t ∈ Icc y x, a α + b α * t ∈ slitPlane) →
+        (∀ j : Fin n, ∀ t ∈ Icc y x, a j + b j * t ≠ 0) →
+        (∀ t ∈ Icc y x, Q.eval (t : ℂ) ≠ 0) ∧
+        reductionIntegral h a b x y m = ∑ k ∈ S, c k * reductionIntegral h a b x y k +
+          ((∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h),
+              (a α + b α * x) ^ (1 / 2 : ℂ)) * P.eval (x : ℂ) / Q.eval (x : ℂ) -
+            (∏ α ∈ Finset.univ.filter (fun α : Fin n => (α : ℕ) < h),
+              (a α + b α * y) ^ (1 / 2 : ℂ)) * P.eval (y : ℂ) / Q.eval (y : ℂ)) := by
+  sorry
 
 /-- A monomial with the exponent vector `q eⱼ` is `fⱼ^q`. -/
 private lemma prod_pow_single {n : ℕ} (f : Fin n → ℂ) (j : Fin n) (q : ℤ) :
@@ -813,15 +805,13 @@ end SymmetricReduction.Degenerate
 
 /-- DLMF 19.29.iii.p1: when both square roots in (19.29.22) vanish (`U = 0`), the integrals of
 (19.29.20) and (19.29.21) are `R_G(a₁b₂, a₂b₁, 0)` times `-2/(b₁b₂)` and `-2/(a₁a₂)`, by
-(19.27.8). Stated with `0 < y` (for the second integral) and `b₁ b₂ ≠ 0`, `a₁ a₂ ≠ 0`. -/
+(19.27.8). Stated with `0 < y` (for the second integral) and `b₁ b₂ ≠ 0`; then `a₁ a₂ ≠ 0`
+and both integrals converge. -/
 @[dlmf 19.29.iii]
 theorem SymmetricReduction.quadratic_degenerate {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 < y) (hxy : y < x)
     (hQ : ∀ t ∈ Ioo y x, 0 < a₁ + b₁ * t ^ 2 ∧ 0 < a₂ + b₂ * t ^ 2)
     (hy0 : (a₁ + b₁ * y ^ 2) * (a₂ + b₂ * y ^ 2) = 0)
-    (hx0 : (a₁ + b₁ * x ^ 2) * (a₂ + b₂ * x ^ 2) = 0) (hb : b₁ * b₂ ≠ 0) (ha : a₁ * a₂ ≠ 0)
-    (hint₁ : IntegrableOn (fun t => t ^ 2 / √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) (Ioo y x))
-    (hint₂ : IntegrableOn (fun t => 1 / (t ^ 2 * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))))
-      (Ioo y x)) :
+    (hx0 : (a₁ + b₁ * x ^ 2) * (a₂ + b₂ * x ^ 2) = 0) (hb : b₁ * b₂ ≠ 0) :
     ((∫ t in Ioo y x, t ^ 2 / √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2)) : ℝ) : ℂ) =
         -2 / (b₁ * b₂) * symmetricEllipticRG (a₁ * b₂ : ℝ) (a₂ * b₁ : ℝ) 0 ∧
       ((∫ t in Ioo y x, 1 / (t ^ 2 * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) : ℝ) : ℂ) =

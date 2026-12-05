@@ -273,13 +273,15 @@ private lemma exists_bound_of_tendstoUniformlyOn {p : ℝ → ℝ} {G : ℝ → 
     (∫ t in b..T, Complex.exp (I * x * p t) * G t * deriv p t), norm_sub_rev
     (L x) (∫ t in b..T, Complex.exp (I * x * p t) * G t * deriv p t)]
 
+-- stronger than DLMF: the hypothesis `P₀(t) → 0` is not needed.
 /-- DLMF 2.3.22–2.3.23, case (d): under (a), (b) of `stationaryPhase_endpoint` on `(a, ∞)`, if
-`p(t) → ∞`, `P₀(t) → 0` as `t → ∞` and each integral `∫^∞ e^{ixp(t)} Pₛ(t) p'(t) dt` (2.3.22)
-converges uniformly for `x ≥ x₀`, then the second sum in 2.3.23 is absent:
+`p(t) → ∞` as `t → ∞` and each integral `∫^∞ e^{ixp(t)} Pₛ(t) p'(t) dt` (2.3.22) converges
+uniformly for `x ≥ x₀`, then the second sum in 2.3.23 is absent:
 `I(x) ∼ e^{ixp(a)} ∑ exp((s+λ)πi/(2μ)) Γ((s+λ)/μ) bₛ x^{-(s+λ)/μ}`, where
-`I(x) = ∫ₐ^{a+1} e^{ixp} q + lim_{T→∞} ∫_{a+1}^T e^{ixp} q`. -/
+`I(x) = ∫ₐ^{a+1} e^{ixp} q + lim_{T→∞} ∫_{a+1}^T e^{ixp} q`. Stronger than DLMF, which also
+assumes `P₀(t) → 0` as `t → ∞`. -/
 @[dlmf 2.3.E22, dlmf 2.3.E23, dlmf 2.3.iv]
-theorem stationaryPhase_endpoint_infinite {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {qc : ℕ → ℂ}
+theorem stationaryPhase_endpoint_infinite' {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {qc : ℕ → ℂ}
     {a lam mu x₀ : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     (hp0 : 0 < pc 0) (hp : ContDiffOn ℝ ∞ p (Ioi a)) (hq : ContDiffOn ℝ ∞ q (Ioi a))
     (hp' : ∀ t ∈ Ioi a, 0 < deriv p t)
@@ -290,7 +292,7 @@ theorem stationaryPhase_endpoint_infinite {p : ℝ → ℝ} {q : ℝ → ℂ} {p
     (hqexp : ∀ k : ℕ, HasAsymptoticExpansion (𝓝[>] a)
       (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + lam - 1 - k))
       (fun s => (descPochhammer ℝ k).eval ((s : ℝ) + lam - 1) • qc s) (iteratedDeriv k q))
-    (hpinf : Tendsto p atTop atTop) (hP0 : Tendsto (stationaryPhaseP p q 0) atTop (𝓝 0))
+    (hpinf : Tendsto p atTop atTop)
     {L : ℕ → ℝ → ℂ}
     (hunif : ∀ s : ℕ, TendstoUniformlyOn (fun (T x : ℝ) => ∫ t in (a + 1)..T,
       Complex.exp (I * x * p t) * stationaryPhaseP p q s t * deriv p t) (L s) atTop (Ici x₀)) :
@@ -358,5 +360,34 @@ theorem stationaryPhase_endpoint_infinite {p : ℝ → ℝ} {q : ℝ → ℂ} {p
         (Complex.exp (((n : ℂ) + lam) * π * I / (2 * mu)) * Real.Gamma (((n : ℝ) + lam) / mu) *
           laplaceCoeff (Real.log (pc 0)) (fun s => (pc s : ℂ)) qc lam mu n) by ring]
   ring
+
+/-- DLMF 2.3.22–2.3.23, case (d): under (a), (b) of `stationaryPhase_endpoint` on `(a, ∞)`, if
+`p(t) → ∞`, `P₀(t) → 0` as `t → ∞` and each integral `∫^∞ e^{ixp(t)} Pₛ(t) p'(t) dt` (2.3.22)
+converges uniformly for `x ≥ x₀`, then the second sum in 2.3.23 is absent:
+`I(x) ∼ e^{ixp(a)} ∑ exp((s+λ)πi/(2μ)) Γ((s+λ)/μ) bₛ x^{-(s+λ)/μ}`, where
+`I(x) = ∫ₐ^{a+1} e^{ixp} q + lim_{T→∞} ∫_{a+1}^T e^{ixp} q`. -/
+@[dlmf 2.3.E22, dlmf 2.3.E23, dlmf 2.3.iv]
+theorem stationaryPhase_endpoint_infinite {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ → ℝ} {qc : ℕ → ℂ}
+    {a lam mu x₀ : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
+    (hp0 : 0 < pc 0) (hp : ContDiffOn ℝ ∞ p (Ioi a)) (hq : ContDiffOn ℝ ∞ q (Ioi a))
+    (hp' : ∀ t ∈ Ioi a, 0 < deriv p t)
+    (hpexp : ∀ k : ℕ, HasAsymptoticExpansion (𝓝[>] a)
+      (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + mu - k))
+      (fun s => (descPochhammer ℝ k).eval ((s : ℝ) + mu) * pc s)
+      (iteratedDeriv k fun t => p t - p a))
+    (hqexp : ∀ k : ℕ, HasAsymptoticExpansion (𝓝[>] a)
+      (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + lam - 1 - k))
+      (fun s => (descPochhammer ℝ k).eval ((s : ℝ) + lam - 1) • qc s) (iteratedDeriv k q))
+    (hpinf : Tendsto p atTop atTop) (_hP0 : Tendsto (stationaryPhaseP p q 0) atTop (𝓝 0))
+    {L : ℕ → ℝ → ℂ}
+    (hunif : ∀ s : ℕ, TendstoUniformlyOn (fun (T x : ℝ) => ∫ t in (a + 1)..T,
+      Complex.exp (I * x * p t) * stationaryPhaseP p q s t * deriv p t) (L s) atTop (Ici x₀)) :
+    HasAsymptoticExpansion atTop
+      (fun (s : ℕ) (x : ℝ) => Complex.exp (I * x * p a) * (x : ℂ) ^ (-(((s : ℂ) + lam) / mu)))
+      (fun s => Complex.exp (((s : ℂ) + lam) * π * I / (2 * mu)) *
+        Real.Gamma (((s : ℝ) + lam) / mu) *
+        laplaceCoeff (Real.log (pc 0)) (fun s => (pc s : ℂ)) qc lam mu s)
+      (fun x => (∫ t in Ioo a (a + 1), Complex.exp (I * x * p t) * q t) + L 0 x) :=
+  stationaryPhase_endpoint_infinite' hlam hmu hp0 hp hq hp' hpexp hqexp hpinf hunif
 
 end DLMF.AsymptoticApproximations

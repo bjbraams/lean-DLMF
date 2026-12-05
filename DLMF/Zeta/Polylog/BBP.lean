@@ -135,11 +135,12 @@ theorem BBP.block_eq {a : ℤ} {h n : ℕ} (hh : 2 ≤ h) (b : ℕ → ℂ) {ω 
         rw [BBP.sum_range_ite_succ_mem_Icc h
           (fun l => h * ((a : ℂ) ^ k)⁻¹ * (b l / ((h * k + l : ℕ) : ℂ) ^ n)), mul_sum]
 
-/-- The polylogarithm evaluation of a BBP series: for `|a| ≥ 2`, `h ≥ 2`, `n ≥ 1` and any `ω`
+/-- The polylogarithm evaluation of a BBP series: for `|a| ≥ 2`, `h ≥ 2`, every `n` and any `ω`
 with `ωʰ = a`, `S = h⁻¹ Σ_{j<h} (Σ_l b_l ω_j^l) Li_n(ω_j⁻¹)` with `ω_j = ω e^{2πij/h}`. Every
-argument `ω_j⁻¹` has modulus `|a|^{-1/h} < 1`. Duverney (8.98)–(8.99). -/
-theorem bbpSeries_eq_sum_polylog {a : ℤ} (ha : 2 ≤ |a|) {h n : ℕ}
-    (hh : 2 ≤ h) (hn : 1 ≤ n) (b : ℕ → ℂ) {ω : ℂ} (hω : ω ^ h = a) :
+argument `ω_j⁻¹` has modulus `|a|^{-1/h} < 1`. Stronger than Duverney (8.98)–(8.99), which
+assumes `n ≥ 1`. -/
+theorem bbpSeries_eq_sum_polylog' {a : ℤ} (ha : 2 ≤ |a|) {h n : ℕ}
+    (hh : 2 ≤ h) (b : ℕ → ℂ) {ω : ℂ} (hω : ω ^ h = a) :
     bbpSeries a h n b = (h : ℂ)⁻¹ * ∑ j ∈ range h,
       (∑ l ∈ Icc 1 (h - 1), b l * (ω * exp (2 * π * I * j / h)) ^ l) *
         polylog n ((ω * exp (2 * π * I * j / h))⁻¹) := by
@@ -169,5 +170,15 @@ theorem bbpSeries_eq_sum_polylog {a : ℤ} (ha : 2 ≤ |a|) {h n : ℕ}
   refine tsum_congr fun k => ?_
   rw [BBP.block_eq hh b hω0 hω k, ← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (by exact_mod_cast h0),
     one_mul, zpow_neg, zpow_natCast]
+
+/-- The polylogarithm evaluation of a BBP series: for `|a| ≥ 2`, `h ≥ 2`, `n ≥ 1` and any `ω`
+with `ωʰ = a`, `S = h⁻¹ Σ_{j<h} (Σ_l b_l ω_j^l) Li_n(ω_j⁻¹)` with `ω_j = ω e^{2πij/h}`. Every
+argument `ω_j⁻¹` has modulus `|a|^{-1/h} < 1`. Duverney (8.98)–(8.99). -/
+theorem bbpSeries_eq_sum_polylog {a : ℤ} (ha : 2 ≤ |a|) {h n : ℕ}
+    (hh : 2 ≤ h) (_hn : 1 ≤ n) (b : ℕ → ℂ) {ω : ℂ} (hω : ω ^ h = a) :
+    bbpSeries a h n b = (h : ℂ)⁻¹ * ∑ j ∈ range h,
+      (∑ l ∈ Icc 1 (h - 1), b l * (ω * exp (2 * π * I * j / h)) ^ l) *
+        polylog n ((ω * exp (2 * π * I * j / h))⁻¹) :=
+  bbpSeries_eq_sum_polylog' ha hh b hω
 
 end DLMF.Zeta

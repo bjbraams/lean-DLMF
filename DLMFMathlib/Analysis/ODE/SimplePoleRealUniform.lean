@@ -101,7 +101,7 @@ continuous in the real order, jointly with the variable and with each variable
 derivative. Its constants are fixed by
 `A_0(0)=1,A_s(0)=0` for positive `s`. Olver, Chapter 12, §5.2, p. 448. -/
 theorem exists_jointly_continuous_simplePole_coefficients {D : Set ℝ}
-    (hD : IsOpen D) (hstar : StarConvex ℝ 0 D) (hzero : 0 ∈ D)
+    (hD : IsOpen D) (hstar : StarConvex ℝ 0 D)
     {ψ : ℝ → ℂ} (hψ : ContDiffOn ℝ ω ψ D) :
     ∃ A B : ℝ → ℕ → ℝ → ℂ,
       (∀ ν : ℝ, IsSimplePoleCoefficientSequence ψ ν (A ν) (B ν) D ∧

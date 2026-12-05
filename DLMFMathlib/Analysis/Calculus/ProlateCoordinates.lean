@@ -65,7 +65,7 @@ theorem prolateSpheroidalCoordinates_cosh_cos (c u w phi : ℝ)
 
 /-- The prolate metric is diagonal, with the three squared scale factors.
 Kristensson, Chapter 8, §8.6, pp. 159–161. -/
-theorem inner_fderiv_prolateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
+theorem inner_fderiv_prolateSpheroidalCoordinates {c : ℝ}
     (q : EuclideanSpace ℝ (Fin 3)) (hxi : 1 < q 0) (heta : q 1 ∈ Ioo (-1 : ℝ) 1)
     (i j : Fin 3) :
     inner ℝ (fderiv ℝ (prolateSpheroidalCoordinates c) q (EuclideanSpace.single i 1))

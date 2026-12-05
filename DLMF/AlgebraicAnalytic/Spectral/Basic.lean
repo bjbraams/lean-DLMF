@@ -347,17 +347,21 @@ theorem isLimitCircleRight_iff (q : ℝ → ℝ) (c b : ℝ) :
 
 /-- The space of solutions of `-f'' + q f = z f` on the open interval `S` that are square
 integrable on `S` (DLMF's `N_z`, §1.18(ix): `f ∈ N_z` iff `f` is a `C²` solution in `L²`),
-as the span of the solution set (which is itself a subspace). -/
+as the span of the solution set (which is itself a subspace). A solution on `S` is represented
+by its extension by zero, so the elements vanish off `S` and the space is linearly isomorphic to
+the space of `L²` solutions on `S`. -/
 @[expose]
 def l2SolutionSpace (q : ℝ → ℝ) (z : ℂ) (S : Set ℝ) : Submodule ℂ (ℝ → ℂ) :=
   Submodule.span ℂ {f | (∀ x ∈ S, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ (deriv f) x ∧
-      deriv (deriv f) x = ((q x : ℂ) - z) * f x) ∧ MemLp f 2 (volume.restrict S)}
+      deriv (deriv f) x = ((q x : ℂ) - z) * f x) ∧ MemLp f 2 (volume.restrict S) ∧
+      ∀ x ∉ S, f x = 0}
 
 /-- The defining formula of `l2SolutionSpace`. -/
 theorem l2SolutionSpace_def (q : ℝ → ℝ) (z : ℂ) (S : Set ℝ) :
     l2SolutionSpace q z S =
       Submodule.span ℂ {f | (∀ x ∈ S, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ (deriv f) x ∧
-      deriv (deriv f) x = ((q x : ℂ) - z) * f x) ∧ MemLp f 2 (volume.restrict S)} := rfl
+      deriv (deriv f) x = ((q x : ℂ) - z) * f x) ∧ MemLp f 2 (volume.restrict S) ∧
+      ∀ x ∉ S, f x = 0} := rfl
 
 /-- DLMF 1.18.71: the boundary value `𝓑(f) = lim_{x→a+} (α(x) f(x) + β(x) f'(x))` at the
 left end point `a` (Lean's `limUnder`; meaningful when the limit exists). -/

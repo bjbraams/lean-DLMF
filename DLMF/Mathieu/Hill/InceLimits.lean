@@ -14,7 +14,8 @@ import Mathlib.Topology.MetricSpace.Sequences
 
 For admissible `p, m`, `a_p^m(ξ), b_p^m(ξ) → m²`, `C_p^0(x, ξ) → 1/√2`, `C_p^m(x, ξ) → cos(mx)`
 and `S_p^m(x, ξ) → sin(mx)` as `ξ → 0`, given the characterization of the Ince polynomials
-(`inceC_spec`, `inceS_spec` in `DLMF.Mathieu.Hill.Ince`), which enters as a hypothesis.
+(`inceC_spec`, `inceS_spec` in `DLMF.Mathieu.Hill.IncePolynomials`), which enters as a
+hypothesis.
 
 The proof is by subsequences. The coefficient vectors of `C_p^m(·, ξ)`, scaled to unit `ℓ¹` norm,
 have a convergent subsequence. Ince's equation 28.31.3, written for the finite cosine sum,

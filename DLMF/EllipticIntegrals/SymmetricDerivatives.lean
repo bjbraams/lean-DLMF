@@ -31,8 +31,9 @@ the second-order equations of the complete case `R_{-a}(½, ½; z₁, z₂)`.
 * `mul_partialDeriv_add_symmetricEllipticR`: the node derivative relation (DLMF 19.18.5).
 * `eulerPoisson_symmetricEllipticR'`, `eulerPoisson_symmetricEllipticR`: the Euler–Poisson system
   (DLMF 19.18.12, 19.18.13).
-* `hasDerivAt_symmetricEllipticRG_translate`, `hasDerivAt_symmetricEllipticRF_translate`,
-  `hasDerivAt_symmetricEllipticRG_translate_zero`: DLMF 19.18.2, 19.18.6, 19.18.7.
+* `hasDerivAt_symmetricEllipticRF_translate`, `hasDerivAt_symmetricEllipticRG_translate_zero`:
+  DLMF 19.18.6, 19.18.7 (19.18.2, `hasDerivAt_symmetricEllipticRG_translate`, is in
+  `DLMF.EllipticIntegrals.SymmetricNodeDerivatives`).
 * `sum_mul_partialDeriv_symmetricEllipticRF`, `eulerPoisson_symmetricEllipticRF`: DLMF 19.18.9,
   19.18.10.
 * `eulerPoissonDarboux_symmetricEllipticR`, `wave_symmetricEllipticR`,
@@ -222,37 +223,6 @@ private lemma symmetricEllipticRFVec_eventuallyEq {v : Fin 3 → ℂ}
   filter_upwards [Carlson.isOpen_carlsonRSlitDomain.mem_nhds hv] with w hw
   rw [symmetricEllipticRFVec, symmetricEllipticRF_eq_symmetricEllipticR (hw 0) (hw 1) (hw 2),
       vecCons_three_eq_self]
-
-/-- Near every point, the vector form of `R_G` agrees with `R_{1/2}(1/2, 1/2, 1/2; ·)`
-(DLMF 19.16.9). -/
-private lemma symmetricEllipticRGVec_eventuallyEq {v : Fin 3 → ℂ}
-    (hv : v ∈ Carlson.carlsonRSlitDomain) :
-    symmetricEllipticRGVec =ᶠ[𝓝 v] symmetricEllipticR (-1 / 2) (fun _ : Fin 3 => 1 / 2) := by
-  filter_upwards [Carlson.isOpen_carlsonRSlitDomain.mem_nhds hv] with w hw
-  rw [symmetricEllipticRGVec, symmetricEllipticRG_eq_symmetricEllipticR (hw 0) (hw 1) (hw 2),
-      vecCons_three_eq_self]
-
-/-- DLMF 19.18.2: `d/dx R_G(x + a, x + b, x + c) = (1/2) R_F(x + a, x + b, x + c)`
-(`x + a, x + b, x + c ∈ ℂ \ (-∞, 0]`). -/
-@[dlmf 19.18.E2]
-theorem hasDerivAt_symmetricEllipticRG_translate {a b c x : ℂ} (ha : x + a ∈ slitPlane)
-    (hb : x + b ∈ slitPlane) (hc : x + c ∈ slitPlane) :
-    HasDerivAt (fun s => symmetricEllipticRG (s + a) (s + b) (s + c))
-      ((1 / 2) * symmetricEllipticRF (x + a) (x + b) (x + c)) x := by
-  have hv : (fun i => x + (![a, b, c] : Fin 3 → ℂ) i) ∈ Carlson.carlsonRSlitDomain := by
-    intro i; fin_cases i <;> assumption
-  have h := hasDerivAt_symmetricEllipticR_translate (-1 / 2) (fun _ : Fin 3 => 1 / 2) ![a, b, c] hv
-  have hc' : Tendsto (fun s : ℂ => fun i => s + (![a, b, c] : Fin 3 → ℂ) i) (𝓝 x)
-      (𝓝 fun i => x + (![a, b, c] : Fin 3 → ℂ) i) :=
-    (continuous_pi fun i => continuous_id.add continuous_const).tendsto x
-  have hev := hc'.eventually (symmetricEllipticRGVec_eventuallyEq hv)
-  refine (h.congr_of_eventuallyEq ?_).congr_deriv ?_
-  · filter_upwards [hev] with s hs
-    rw [← hs]; rfl
-  · rw [show (-1 / 2 : ℂ) + 1 = 1 / 2 by norm_num,
-      show (fun i => x + (![a, b, c] : Fin 3 → ℂ) i) = ![x + a, x + b, x + c] by
-        funext i; fin_cases i <;> rfl, ← symmetricEllipticRF_eq_symmetricEllipticR ha hb hc]
-    ring
 
 /-- DLMF 19.18.6: `(∂ₓ + ∂_y + ∂_z) R_F(x, y, z) = -1/(2√x√y√z)`, as the derivative along the
 diagonal translation (slit-plane variables). -/

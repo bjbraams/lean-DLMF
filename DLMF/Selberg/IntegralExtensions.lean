@@ -1057,9 +1057,7 @@ denominators; removable parameter values require its canceled continuation. -/
 theorem selberg_mixed_moment {n : ℕ} {a b c : ℂ}
     (ha : 0 < a.re) (hb : 0 < b.re) (hc : c ∈ selbergConvergenceDomain n a b)
     (S T : Finset (Fin n))
-    (hden : ∀ i < S.card + T.card, a + b + ((2 * n : ℂ) - i - 2) * c ≠ 0)
-    (hoverlap : ∀ i < (S ∩ T).card,
-      a + b + 1 + ((2 * n : ℂ) - i - 2) * c ≠ 0) :
+    (hden : ∀ i < S.card + T.card, a + b + ((2 * n : ℂ) - i - 2) * c ≠ 0) :
     (∫ t in unitCube n, monomialProduct S t * (∏ i ∈ T, (1 - (t i : ℂ))) *
       selbergIntegrand n a b c t) =
       selbergIntegral n a b c *
@@ -1070,8 +1068,6 @@ theorem selberg_mixed_moment {n : ℕ} {a b c : ℂ}
           (Finset.prod (Finset.range T.card) (fun i => b + ((n : ℂ) - i - 1) * c))) /
         (Finset.prod (Finset.range (S.card + T.card))
           (fun i => a + b + ((2 * n : ℂ) - i - 2) * c)) := by
-  -- hoverlap is not needed: the canceled form holds on the whole convergence domain.
-  clear hoverlap
   rw [selberg_mixed_moment_canceled ha hb hc S T]
   exact mixed_factor_eq a b c _ _ S T hden
 

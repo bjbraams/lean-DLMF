@@ -125,7 +125,7 @@ namespace Data
 control-density decay on every closed interior subsector.
 Olver, Theorem 13.1 proof, (13.02). -/
 theorem control_deriv_isBigO (D : Data) {A B : ℝ}
-    (hA : D.lowerAngle < A) (hAB : A < B) (hB : B < D.upperAngle) :
+    (hA : D.lowerAngle < A) (hB : B < D.upperAngle) :
     (fun w : ℂ => deriv D.control (exp w))
       =O[comap (fun w : ℂ => Real.exp w.re) atTop ⊓ 𝓟 {w : ℂ | A ≤ w.im ∧ w.im ≤ B}]
         (fun w : ℂ => exp (((-1 - min D.exponent D.perturbationExponent : ℝ) : ℂ) * w)) := by

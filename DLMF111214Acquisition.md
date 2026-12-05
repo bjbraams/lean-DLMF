@@ -234,12 +234,12 @@ and source checks. They are acquired statements unless listed as proved above.
 - [DLMF/Legendre/Associated.lean](DLMF/Legendre/Associated.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.associatedP_zero_order`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L116), [`DLMF.Legendre.associatedQ_zero_order`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L127), [`DLMF.Legendre.associatedP_analytic`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L143), [`DLMF.Legendre.associatedP_entire_degree`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L157), [`DLMF.Legendre.associatedP_entire_order`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L166), [`DLMF.Legendre.associatedP_real`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L238), [`DLMF.Legendre.olverQ_analytic`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L267), [`DLMF.Legendre.olverQ_entire_degree`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L288), [`DLMF.Legendre.olverQ_entire_order`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L302), [`DLMF.Legendre.olverQ_real`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L410), [`DLMF.Legendre.ferrersP_real`](DLMF/Legendre/Associated/Wronskians.lean#L195), [`DLMF.Legendre.ferrersQ_real`](DLMF/Legendre/Associated/Wronskians.lean#L200), [`DLMF.Legendre.ferrersP_conical_real`](DLMF/Legendre/Associated/Wronskians.lean#L206).
 
-- [DLMF/Legendre/AssociatedRecurrences.lean](DLMF/Legendre/AssociatedRecurrences.lean): 0 definitions, 69 statements, 69 proved, 0 admitted.
+- [DLMF/Legendre/AssociatedRecurrences.lean](DLMF/Legendre/AssociatedRecurrences.lean): 0 definitions, 40 statements, 40 proved, 0 admitted.
 
-- [DLMF/Legendre/Conical.lean](DLMF/Legendre/Conical.lean): 2 definitions, 18 statements, 16 proved, 2 admitted.
+- [DLMF/Legendre/Conical.lean](DLMF/Legendre/Conical.lean): 2 definitions, 20 statements, 19 proved, 1 admitted.
   Additional assertions: [`DLMF.Legendre.conical_positive`](DLMF/Legendre/Conical.lean#L535).
 
-- [DLMF/Legendre/ConicalAsymptotics.lean](DLMF/Legendre/ConicalAsymptotics.lean): 8 definitions, 22 statements, 17 proved, 5 admitted.
+- [DLMF/Legendre/ConicalAsymptotics.lean](DLMF/Legendre/ConicalAsymptotics.lean): 8 definitions, 30 statements, 25 proved, 5 admitted.
   Additional assertions: [`DLMF.Legendre.conicalEta_mapping`](DLMF/Legendre/ConicalAsymptotics.lean#L299), [`DLMF.Legendre.conicalRho_mapping`](DLMF/Legendre/ConicalAsymptotics.lean#L518).
 
 - [DLMF/Legendre/Connections.lean](DLMF/Legendre/Connections.lean): 0 definitions, 29 statements, 29 proved, 0 admitted.
@@ -247,10 +247,10 @@ and source checks. They are acquired statements unless listed as proved above.
 - [DLMF/Legendre/Continuation.lean](DLMF/Legendre/Continuation.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.legendreTransport_exists`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L700), [`DLMF.Legendre.legendreTransport_unique`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L760).
 
-- [DLMF/Legendre/Harmonics.lean](DLMF/Legendre/Harmonics.lean): 5 definitions, 40 statements, 40 proved, 0 admitted.
+- [DLMF/Legendre/Harmonics.lean](DLMF/Legendre/Harmonics.lean): 5 definitions, 26 statements, 26 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.herglotz_generating`](DLMF/Legendre/Harmonics.lean#L857), [`DLMF.Legendre.scaledOblate_real`](DLMF/Legendre/Harmonics.lean#L947).
 
-- [DLMF/Legendre/Hypergeometric.lean](DLMF/Legendre/Hypergeometric.lean): 3 definitions, 39 statements, 39 proved, 0 admitted.
+- [DLMF/Legendre/Hypergeometric.lean](DLMF/Legendre/Hypergeometric.lean): 2 definitions, 27 statements, 27 proved, 0 admitted.
 
 - [DLMF/Legendre/IntegerTheory.lean](DLMF/Legendre/IntegerTheory.lean): 1 definitions, 20 statements, 20 proved, 0 admitted.
 
@@ -258,17 +258,17 @@ and source checks. They are acquired statements unless listed as proved above.
 
 - [DLMF/Legendre/Integrals.lean](DLMF/Legendre/Integrals.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
 
-- [DLMF/Legendre/LocalTheory.lean](DLMF/Legendre/LocalTheory.lean): 2 definitions, 5 statements, 5 proved, 0 admitted.
+- [DLMF/Legendre/LocalTheory.lean](DLMF/Legendre/LocalTheory.lean): 2 definitions, 7 statements, 7 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.legendre_finite_singular_exponents_1`](DLMF/Legendre/LocalTheory.lean#L33), [`DLMF.Legendre.legendre_finite_singular_exponents_2`](DLMF/Legendre/LocalTheory.lean#L64), [`DLMF.Legendre.legendre_infinite_singular_exponents`](DLMF/Legendre/LocalTheory.lean#L92), [`DLMF.Legendre.ferrersP_reflected_dependence`](DLMF/Legendre/LocalTheory.lean#L107), [`DLMF.Legendre.associatedPQ_independent`](DLMF/Legendre/LocalTheory.lean#L183), [`DLMF.Legendre.ferrersP_positive_integer_order_zero_count`](DLMF/Legendre/LocalTheory.lean#L182).
 
-- [DLMF/Legendre/ParameterLimits.lean](DLMF/Legendre/ParameterLimits.lean): 2 definitions, 13 statements, 13 proved, 0 admitted.
+- [DLMF/Legendre/ParameterLimits.lean](DLMF/Legendre/ParameterLimits.lean): 2 definitions, 15 statements, 15 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.legendreSinDigamma_limit`](DLMF/Legendre/ParameterLimits.lean#L130), [`DLMF.Legendre.legendreSinSqTrigamma_limit`](DLMF/Legendre/ParameterLimits.lean#L136).
 
-- [DLMF/Legendre/Primitives.lean](DLMF/Legendre/Primitives.lean): 2 definitions, 11 statements, 11 proved, 0 admitted.
+- [DLMF/Legendre/Primitives.lean](DLMF/Legendre/Primitives.lean): 2 definitions, 13 statements, 13 proved, 0 admitted.
 
-- [DLMF/Legendre/RelatedFunctions.lean](DLMF/Legendre/RelatedFunctions.lean): 3 definitions, 4 statements, 4 proved, 0 admitted.
+- [DLMF/Legendre/RelatedFunctions.lean](DLMF/Legendre/RelatedFunctions.lean): 3 definitions, 7 statements, 7 proved, 0 admitted.
 
-- [DLMF/Legendre/Series.lean](DLMF/Legendre/Series.lean): 8 definitions, 51 statements, 51 proved, 0 admitted.
+- [DLMF/Legendre/Series.lean](DLMF/Legendre/Series.lean): 3 definitions, 22 statements, 22 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.ferrersP_fourier_absolute`](DLMF/Legendre/Series.lean#L538), [`DLMF.Legendre.ferrersQ_fourier_absolute`](DLMF/Legendre/Series.lean#L593), [`DLMF.Legendre.ferrersP_fourier_not_absolute`](DLMF/Legendre/Series.lean#L1363), [`DLMF.Legendre.ferrersQ_fourier_not_absolute`](DLMF/Legendre/Series.lean#L1380), [`DLMF.Legendre.ferrersPQ_fourier_hypergeometric`](DLMF/Legendre/Series.lean#L1397).
 
 - [DLMF/Legendre/Singularities.lean](DLMF/Legendre/Singularities.lean): 0 definitions, 22 statements, 22 proved, 0 admitted.
@@ -276,13 +276,13 @@ and source checks. They are acquired statements unless listed as proved above.
 - [DLMF/Legendre/SourceChecks.lean](DLMF/Legendre/SourceChecks.lean): 0 definitions, 2 statements, 2 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.associatedP_one_neg_half`](DLMF/Legendre/SourceChecks.lean#L25), [`DLMF.Legendre.not_tendsto_associatedP_one_neg_half_zero`](DLMF/Legendre/SourceChecks.lean#L56).
 
-- [DLMF/Legendre/SpecialValues.lean](DLMF/Legendre/SpecialValues.lean): 0 definitions, 43 statements, 43 proved, 0 admitted.
+- [DLMF/Legendre/SpecialValues.lean](DLMF/Legendre/SpecialValues.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
 
-- [DLMF/Legendre/Sums.lean](DLMF/Legendre/Sums.lean): 2 definitions, 27 statements, 25 proved, 2 admitted.
+- [DLMF/Legendre/Sums.lean](DLMF/Legendre/Sums.lean): 2 definitions, 28 statements, 28 proved, 0 admitted.
 
-- [DLMF/Legendre/Toroidal.lean](DLMF/Legendre/Toroidal.lean): 5 definitions, 25 statements, 25 proved, 0 admitted.
+- [DLMF/Legendre/Toroidal.lean](DLMF/Legendre/Toroidal.lean): 2 definitions, 18 statements, 18 proved, 0 admitted.
 
-- [DLMF/Legendre/Uniform.lean](DLMF/Legendre/Uniform.lean): 1 definitions, 19 statements, 3 proved, 16 admitted.
+- [DLMF/Legendre/Uniform.lean](DLMF/Legendre/Uniform.lean): 1 definitions, 20 statements, 5 proved, 15 admitted.
 
 - [DLMF/Legendre/UniformCoordinates.lean](DLMF/Legendre/UniformCoordinates.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.legendreOrderEta_bijective`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L359), [`DLMF.Legendre.legendreDegreeY_monotone`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L155), [`DLMF.Legendre.besselEnvelopeCross_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L980).
@@ -290,27 +290,27 @@ and source checks. They are acquired statements unless listed as proved above.
 - [DLMF/Legendre/Zeros.lean](DLMF/Legendre/Zeros.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
   Additional assertions: [`DLMF.Legendre.ferrersP_zero_count`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L244), [`DLMF.Legendre.ferrersP_nonpositive_order_zero_count`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L63), [`DLMF.Legendre.ferrersP_nat_degree_zero_count`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L107), [`DLMF.Legendre.ferrersQ_nat_zero_count`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L491), [`DLMF.Legendre.ferrersPQ_interlace`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L625), [`DLMF.Legendre.ferrersQ_zero_count_range`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L661), [`DLMF.Legendre.associatedP_zero_count`](DLMF/Legendre/Zeros/Exterior.lean#L699), [`DLMF.Legendre.olverQ_no_exterior_zero`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L843), [`DLMF.Legendre.olverQ_at_most_one_exterior_zero`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L921).
 
-- [DLMF/ParabolicCylinder/AsymptoticsZeros.lean](DLMF/ParabolicCylinder/AsymptoticsZeros.lean): 4 definitions, 30 statements, 29 proved, 1 admitted.
+- [DLMF/ParabolicCylinder/AsymptoticsZeros.lean](DLMF/ParabolicCylinder/AsymptoticsZeros.lean): 2 definitions, 29 statements, 29 proved, 0 admitted.
   Additional assertions: [`DLMF.Confluent.parabolicCylinderU_no_real_zero`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L312), [`DLMF.Confluent.parabolicCylinderU_no_positive_zero`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L328), [`DLMF.Confluent.parabolicCylinderU_positive_zero_count`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L658), [`DLMF.Confluent.parabolicCylinderU_hermite_zero_count`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L350), [`DLMF.Confluent.parabolicCylinderV_no_positive_zero`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L707), [`DLMF.Confluent.parabolicCylinderV_integer_zero`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L753).
 
-- [DLMF/ParabolicCylinder/BarnesContinuation.lean](DLMF/ParabolicCylinder/BarnesContinuation.lean): 9 definitions, 39 statements, 39 proved, 0 admitted.
+- [DLMF/ParabolicCylinder/BarnesContinuation.lean](DLMF/ParabolicCylinder/BarnesContinuation.lean): 3 definitions, 19 statements, 19 proved, 0 admitted.
 
 - [DLMF/ParabolicCylinder/Basic.lean](DLMF/ParabolicCylinder/Basic.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
   Additional assertions: [`DLMF.Confluent.parabolicCylinderU_entire`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L73), [`DLMF.Confluent.parabolicCylinderU_entire_order`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L93), [`DLMF.Confluent.parabolicCylinderU_real`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L131), [`DLMF.Confluent.parabolicCylinderV_entire`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L136), [`DLMF.Confluent.parabolicCylinderV_entire_order`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L142), [`DLMF.Confluent.parabolicCylinderV_real`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L158), [`DLMF.Confluent.parabolicCylinderUBar_recurrences`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L569).
 
-- [DLMF/ParabolicCylinder/Computation.lean](DLMF/ParabolicCylinder/Computation.lean): 0 definitions, 7 statements, 7 proved, 0 admitted.
+- [DLMF/ParabolicCylinder/Computation.lean](DLMF/ParabolicCylinder/Computation.lean): 0 definitions, 16 statements, 16 proved, 0 admitted.
   Additional assertions: [`DLMF.Confluent.parabolicCylinderU_chebyshev_compact`](DLMF/ParabolicCylinder/Computation.lean#L26), [`DLMF.Confluent.parabolicCylinderV_chebyshev_compact`](DLMF/ParabolicCylinder/Computation.lean#L48), [`DLMF.Confluent.parabolicCylinderU_chebyshev_infinite`](DLMF/ParabolicCylinder/Computation.lean#L70).
 
 - [DLMF/ParabolicCylinder/Hermite.lean](DLMF/ParabolicCylinder/Hermite.lean): 0 definitions, 4 statements, 4 proved, 0 admitted.
 
-- [DLMF/ParabolicCylinder/Integrals.lean](DLMF/ParabolicCylinder/Integrals.lean): 3 definitions, 54 statements, 54 proved, 0 admitted.
+- [DLMF/ParabolicCylinder/Integrals.lean](DLMF/ParabolicCylinder/Integrals.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
 
 - [DLMF/ParabolicCylinder/Relations.lean](DLMF/ParabolicCylinder/Relations.lean): 1 definitions, 22 statements, 21 proved, 1 admitted.
 
-- [DLMF/ParabolicCylinder/SourceChecks.lean](DLMF/ParabolicCylinder/SourceChecks.lean): 0 definitions, 2 statements, 2 proved, 0 admitted.
+- [DLMF/ParabolicCylinder/SourceChecks.lean](DLMF/ParabolicCylinder/SourceChecks.lean): 1 definitions, 10 statements, 10 proved, 0 admitted.
   Additional assertions: [`DLMF.Confluent.parabolicCylinderU_half_zero_ne_one`](DLMF/ParabolicCylinder/SourceChecks.lean#L25), [`DLMF.Confluent.parabolicCylinderU_half_zero_ne_erfc_mul`](DLMF/ParabolicCylinder/SourceChecks.lean#L44).
 
-- [DLMF/ParabolicCylinder/TurningPoint.lean](DLMF/ParabolicCylinder/TurningPoint.lean): 10 definitions, 12 statements, 6 proved, 6 admitted.
+- [DLMF/ParabolicCylinder/TurningPoint.lean](DLMF/ParabolicCylinder/TurningPoint.lean): 10 definitions, 13 statements, 9 proved, 4 admitted.
   Additional assertions: [`DLMF.Confluent.pcfDescendingZero_eventually`](DLMF/ParabolicCylinder/TurningPoint.lean#L75).
 
 - [DLMF/ParabolicCylinder/Uniform.lean](DLMF/ParabolicCylinder/Uniform.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
@@ -330,15 +330,15 @@ and source checks. They are acquired statements unless listed as proved above.
 - [DLMF/Struve/Basic.lean](DLMF/Struve/Basic.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
   Additional assertions: [`DLMF.Struve.entire_struveHCore`](DLMF/Struve/SeriesAndEquations.lean#L209), [`DLMF.Struve.entire_order_struveHCore`](DLMF/Struve/SeriesAndEquations.lean#L283), [`DLMF.Struve.entire_struveLCore`](DLMF/Struve/SeriesAndEquations.lean#L327), [`DLMF.Struve.entire_order_struveLCore`](DLMF/Struve/SeriesAndEquations.lean#L337).
 
-- [DLMF/Struve/Coefficients.lean](DLMF/Struve/Coefficients.lean): 1 definitions, 1 statements, 0 proved, 1 admitted.
+- [DLMF/Struve/Coefficients.lean](DLMF/Struve/Coefficients.lean): 0 definitions, 1 statements, 0 proved, 1 admitted.
   Additional assertions: [`DLMF.Struve.angerScaledB_debye`](DLMF/Struve/Coefficients.lean#L33).
 
 - [DLMF/Struve/Computation.lean](DLMF/Struve/Computation.lean): 0 definitions, 1 statements, 1 proved, 0 admitted.
 
-- [DLMF/Struve/Lommel.lean](DLMF/Struve/Lommel.lean): 2 definitions, 45 statements, 44 proved, 1 admitted.
+- [DLMF/Struve/Lommel.lean](DLMF/Struve/Lommel.lean): 1 definitions, 24 statements, 24 proved, 0 admitted.
   Additional assertions: [`DLMF.Struve.lommelCapital_parameter_limit`](DLMF/Struve/Lommel.lean#L1097).
 
-- [DLMF/Struve/Properties.lean](DLMF/Struve/Properties.lean): 2 definitions, 47 statements, 47 proved, 0 admitted.
+- [DLMF/Struve/Properties.lean](DLMF/Struve/Properties.lean): 0 definitions, 22 statements, 22 proved, 0 admitted.
 
 - [DLMF/Struve/Representations.lean](DLMF/Struve/Representations.lean): 0 definitions, 0 statements, 0 proved, 0 admitted.
 
@@ -357,102 +357,102 @@ No selected numbered equations. Mathematical prose is recorded in the module inv
 
 ### [§11.2 Definitions](https://dlmf.nist.gov/11.2)
 
-- [11.2.E1](https://dlmf.nist.gov/11.2.E1): [`DLMF.Struve.struveH`](DLMF/Struve/Basic/Functions.lean#L54) (defined); [`DLMF.Struve.hasSum_struveHCore`](DLMF/Struve/SeriesAndEquations.lean#L209) (proved).
-- [11.2.E2](https://dlmf.nist.gov/11.2.E2): [`DLMF.Struve.struveL`](DLMF/Struve/Basic/Functions.lean#L67) (defined); [`DLMF.Struve.hasSum_struveLCore`](DLMF/Struve/SeriesAndEquations.lean#L327) (proved).
-- [11.2.E3](https://dlmf.nist.gov/11.2.E3): [`DLMF.Struve.struveH_zero_order_series`](DLMF/Struve/SeriesAndEquations.lean#L859) (proved).
-- [11.2.E4](https://dlmf.nist.gov/11.2.E4): [`DLMF.Struve.struveL_zero_order_series`](DLMF/Struve/SeriesAndEquations.lean#L878) (proved).
-- [11.2.E5](https://dlmf.nist.gov/11.2.E5): [`DLMF.Struve.struveK`](DLMF/Struve/Basic/Functions.lean#L81) (defined).
-- [11.2.E6](https://dlmf.nist.gov/11.2.E6): [`DLMF.Struve.struveM`](DLMF/Struve/Basic/Functions.lean#L86) (defined).
-- [11.2.E7](https://dlmf.nist.gov/11.2.E7): [`DLMF.Struve.StruveEquation`](DLMF/Struve/Basic/Functions.lean#L91) (defined).
-- [11.2.E8](https://dlmf.nist.gov/11.2.E8): [`DLMF.Struve.struveH_ode`](DLMF/Struve/SeriesAndEquations.lean#L519) (proved); [`DLMF.Struve.struveK_ode`](DLMF/Struve/SeriesAndEquations.lean#L534) (proved).
-- [11.2.E9](https://dlmf.nist.gov/11.2.E9): [`DLMF.Struve.StruveEquation`](DLMF/Struve/Basic/Functions.lean#L91) (defined).
-- [11.2.E10](https://dlmf.nist.gov/11.2.E10): [`DLMF.Struve.struveL_ode`](DLMF/Struve/SeriesAndEquations.lean#L556) (proved); [`DLMF.Struve.struveM_ode`](DLMF/Struve/SeriesAndEquations.lean#L571) (proved).
-- [11.2.E11](https://dlmf.nist.gov/11.2.E11): [`DLMF.Struve.struve_general_solution_11`](DLMF/Struve/SeriesAndEquations.lean#L592) (proved).
-- [11.2.E12](https://dlmf.nist.gov/11.2.E12): [`DLMF.Struve.struve_general_solution_12`](DLMF/Struve/SeriesAndEquations.lean#L615) (proved).
-- [11.2.E13](https://dlmf.nist.gov/11.2.E13): [`DLMF.Struve.struve_general_solution_13`](DLMF/Struve/SeriesAndEquations.lean#L633) (proved).
-- [11.2.E14](https://dlmf.nist.gov/11.2.E14): [`DLMF.Struve.struve_general_solution_14`](DLMF/Struve/SeriesAndEquations.lean#L653) (proved).
-- [11.2.E15](https://dlmf.nist.gov/11.2.E15): [`DLMF.Struve.struve_general_solution_15`](DLMF/Struve/SeriesAndEquations.lean#L673) (proved).
-- [11.2.E16](https://dlmf.nist.gov/11.2.E16): [`DLMF.Struve.struve_general_solution_16`](DLMF/Struve/SeriesAndEquations.lean#L782) (proved).
-- [11.2.E17](https://dlmf.nist.gov/11.2.E17): [`DLMF.Struve.struve_general_solution_17`](DLMF/Struve/SeriesAndEquations.lean#L805) (proved).
+- [11.2.E1](https://dlmf.nist.gov/11.2.E1): [`DLMF.Struve.struveH`](DLMF/Struve/Basic/Functions.lean#L72) (defined); [`DLMF.Struve.hasSum_struveHCore`](DLMF/Struve/SeriesAndEquations.lean#L218) (proved).
+- [11.2.E2](https://dlmf.nist.gov/11.2.E2): [`DLMF.Struve.struveL`](DLMF/Struve/Basic/Functions.lean#L106) (defined); [`DLMF.Struve.hasSum_struveLCore`](DLMF/Struve/SeriesAndEquations.lean#L336) (proved).
+- [11.2.E3](https://dlmf.nist.gov/11.2.E3): [`DLMF.Struve.struveH_zero_order_series`](DLMF/Struve/SeriesAndEquations.lean#L874) (proved).
+- [11.2.E4](https://dlmf.nist.gov/11.2.E4): [`DLMF.Struve.struveL_zero_order_series`](DLMF/Struve/SeriesAndEquations.lean#L893) (proved).
+- [11.2.E5](https://dlmf.nist.gov/11.2.E5): [`DLMF.Struve.struveK`](DLMF/Struve/Basic/Functions.lean#L140) (defined).
+- [11.2.E6](https://dlmf.nist.gov/11.2.E6): [`DLMF.Struve.struveM`](DLMF/Struve/Basic/Functions.lean#L150) (defined).
+- [11.2.E7](https://dlmf.nist.gov/11.2.E7): [`DLMF.Struve.StruveEquation`](DLMF/Struve/Basic/Functions.lean#L160) (defined).
+- [11.2.E8](https://dlmf.nist.gov/11.2.E8): [`DLMF.Struve.struveH_ode`](DLMF/Struve/SeriesAndEquations.lean#L528) (proved); [`DLMF.Struve.struveK_ode`](DLMF/Struve/SeriesAndEquations.lean#L543) (proved).
+- [11.2.E9](https://dlmf.nist.gov/11.2.E9): [`DLMF.Struve.StruveEquation`](DLMF/Struve/Basic/Functions.lean#L160) (defined).
+- [11.2.E10](https://dlmf.nist.gov/11.2.E10): [`DLMF.Struve.struveL_ode`](DLMF/Struve/SeriesAndEquations.lean#L565) (proved); [`DLMF.Struve.struveM_ode`](DLMF/Struve/SeriesAndEquations.lean#L580) (proved).
+- [11.2.E11](https://dlmf.nist.gov/11.2.E11): [`DLMF.Struve.struve_general_solution_11`](DLMF/Struve/SeriesAndEquations.lean#L592) (proved); [`DLMF.Struve.isStruveSolutionOn_iff_struveH_besselJ_besselY`](DLMF/Struve/SeriesAndEquations.lean#L601) (proved).
+- [11.2.E12](https://dlmf.nist.gov/11.2.E12): [`DLMF.Struve.struve_general_solution_12`](DLMF/Struve/SeriesAndEquations.lean#L615) (proved); [`DLMF.Struve.isStruveSolutionOn_iff_struveK_besselJ_besselY`](DLMF/Struve/SeriesAndEquations.lean#L625) (proved).
+- [11.2.E13](https://dlmf.nist.gov/11.2.E13): [`DLMF.Struve.struve_general_solution_13`](DLMF/Struve/SeriesAndEquations.lean#L633) (proved); [`DLMF.Struve.isStruveSolutionOn_iff_struveH_besselJ_hankelH1`](DLMF/Struve/SeriesAndEquations.lean#L644) (proved).
+- [11.2.E14](https://dlmf.nist.gov/11.2.E14): [`DLMF.Struve.struve_general_solution_14`](DLMF/Struve/SeriesAndEquations.lean#L653) (proved); [`DLMF.Struve.isStruveSolutionOn_iff_struveH_besselJ_hankelH2`](DLMF/Struve/SeriesAndEquations.lean#L665) (proved).
+- [11.2.E15](https://dlmf.nist.gov/11.2.E15): [`DLMF.Struve.struve_general_solution_15`](DLMF/Struve/SeriesAndEquations.lean#L673) (proved); [`DLMF.Struve.isStruveSolutionOn_iff_struveK_hankelH1_hankelH2`](DLMF/Struve/SeriesAndEquations.lean#L686) (proved).
+- [11.2.E16](https://dlmf.nist.gov/11.2.E16): [`DLMF.Struve.struve_general_solution_16`](DLMF/Struve/SeriesAndEquations.lean#L782) (proved); [`DLMF.Struve.isStruveSolutionOn_modified_iff_struveL_besselK_besselI`](DLMF/Struve/SeriesAndEquations.lean#L796) (proved).
+- [11.2.E17](https://dlmf.nist.gov/11.2.E17): [`DLMF.Struve.struve_general_solution_17`](DLMF/Struve/SeriesAndEquations.lean#L805) (proved); [`DLMF.Struve.isStruveSolutionOn_modified_iff_struveM_besselK_besselI`](DLMF/Struve/SeriesAndEquations.lean#L820) (proved).
 
 ### [§11.4 Basic Properties](https://dlmf.nist.gov/11.4)
 
-- [11.4.E1](https://dlmf.nist.gov/11.4.E1): [`DLMF.Struve.struveK_nat_add_half`](DLMF/Struve/Properties.lean#L371) (proved).
-- [11.4.E2](https://dlmf.nist.gov/11.4.E2): [`DLMF.Struve.struveL_nat_add_half`](DLMF/Struve/Properties.lean#L406) (proved).
-- [11.4.E3](https://dlmf.nist.gov/11.4.E3): [`DLMF.Struve.struveH_neg_nat_sub_half`](DLMF/Struve/Properties.lean#L59) (proved).
-- [11.4.E4](https://dlmf.nist.gov/11.4.E4): [`DLMF.Struve.struveL_neg_nat_sub_half`](DLMF/Struve/Properties.lean#L86) (proved).
-- [11.4.E5](https://dlmf.nist.gov/11.4.E5): [`DLMF.Struve.struve_special_5`](DLMF/Struve/Properties.lean#L183) (proved).
-- [11.4.E6](https://dlmf.nist.gov/11.4.E6): [`DLMF.Struve.struve_special_6`](DLMF/Struve/Properties.lean#L159) (proved).
-- [11.4.E7](https://dlmf.nist.gov/11.4.E7): [`DLMF.Struve.struve_special_7`](DLMF/Struve/Properties.lean#L219) (proved).
-- [11.4.E8](https://dlmf.nist.gov/11.4.E8): [`DLMF.Struve.struve_special_8`](DLMF/Struve/Properties.lean#L196) (proved).
-- [11.4.E9](https://dlmf.nist.gov/11.4.E9): [`DLMF.Struve.struve_special_9`](DLMF/Struve/Properties.lean#L232) (proved).
-- [11.4.E10](https://dlmf.nist.gov/11.4.E10): [`DLMF.Struve.struve_special_10`](DLMF/Struve/Properties.lean#L170) (proved).
-- [11.4.E11](https://dlmf.nist.gov/11.4.E11): [`DLMF.Struve.struve_special_11`](DLMF/Struve/Properties.lean#L246) (proved).
-- [11.4.E12](https://dlmf.nist.gov/11.4.E12): [`DLMF.Struve.struve_special_12`](DLMF/Struve/Properties.lean#L206) (proved).
-- [11.4.E13](https://dlmf.nist.gov/11.4.E13): [`DLMF.Struve.struveH_nonneg`](DLMF/Struve/Properties.lean#L496) (proved).
-- [11.4.E14](https://dlmf.nist.gov/11.4.E14): [`DLMF.Struve.struveH_relative_bound`](DLMF/Struve/RelativeBounds.lean#L103) (proved).
-- [11.4.E15](https://dlmf.nist.gov/11.4.E15): [`DLMF.Struve.struveH_relative_bound`](DLMF/Struve/RelativeBounds.lean#L103) (proved).
-- [11.4.E16](https://dlmf.nist.gov/11.4.E16): [`DLMF.Struve.struveHOnLog_shift`](DLMF/Struve/SeriesAndEquations.lean#L307) (proved).
-- [11.4.E17](https://dlmf.nist.gov/11.4.E17): [`DLMF.Struve.struveLOnLog_shift`](DLMF/Struve/SeriesAndEquations.lean#L363) (proved).
-- [11.4.E18](https://dlmf.nist.gov/11.4.E18): [`DLMF.Struve.struveH_bessel_series_18`](DLMF/Struve/Properties.lean#L520) (proved).
-- [11.4.E19](https://dlmf.nist.gov/11.4.E19): [`DLMF.Struve.struveH_bessel_series_19`](DLMF/Struve/Properties.lean#L579) (proved).
-- [11.4.E20](https://dlmf.nist.gov/11.4.E20): [`DLMF.Struve.struveH_bessel_series_20`](DLMF/Struve/Properties.lean#L641) (proved).
-- [11.4.E21](https://dlmf.nist.gov/11.4.E21): [`DLMF.Struve.struveH_zero_odd`](DLMF/Struve/Properties.lean#L702) (proved); [`DLMF.Struve.struveH_zero_products`](DLMF/Struve/Properties.lean#L727) (proved).
-- [11.4.E22](https://dlmf.nist.gov/11.4.E22): [`DLMF.Struve.struveH_one_even`](DLMF/Struve/Properties.lean#L847) (proved); [`DLMF.Struve.struveH_one_products`](DLMF/Struve/Properties.lean#L938) (proved).
-- [11.4.E23](https://dlmf.nist.gov/11.4.E23): [`DLMF.Struve.struveH_recurrence`](DLMF/Struve/Properties.lean#L1100) (proved).
-- [11.4.E24](https://dlmf.nist.gov/11.4.E24): [`DLMF.Struve.struveH_derivative`](DLMF/Struve/Properties.lean#L1108) (proved).
-- [11.4.E25](https://dlmf.nist.gov/11.4.E25): [`DLMF.Struve.struveL_recurrence`](DLMF/Struve/Properties.lean#L1189) (proved).
-- [11.4.E26](https://dlmf.nist.gov/11.4.E26): [`DLMF.Struve.struveL_derivative`](DLMF/Struve/Properties.lean#L1197) (proved).
-- [11.4.E27](https://dlmf.nist.gov/11.4.E27): [`DLMF.Struve.struveH_weighted_deriv_27`](DLMF/Struve/Properties.lean#L1121) (proved).
-- [11.4.E28](https://dlmf.nist.gov/11.4.E28): [`DLMF.Struve.struveH_weighted_deriv_28`](DLMF/Struve/Properties.lean#L1129) (proved).
-- [11.4.E29](https://dlmf.nist.gov/11.4.E29): [`DLMF.Struve.struveL_weighted_deriv_29`](DLMF/Struve/Properties.lean#L1210) (proved).
-- [11.4.E30](https://dlmf.nist.gov/11.4.E30): [`DLMF.Struve.struveL_weighted_deriv_30`](DLMF/Struve/Properties.lean#L1218) (proved).
-- [11.4.E31](https://dlmf.nist.gov/11.4.E31): [`DLMF.Struve.struveH_iterated_weighted_deriv`](DLMF/Struve/Properties.lean#L1138) (proved); [`DLMF.Struve.struveL_iterated_weighted_deriv`](DLMF/Struve/Properties.lean#L1227) (proved).
-- [11.4.E32](https://dlmf.nist.gov/11.4.E32): [`DLMF.Struve.struveH_zero_deriv`](DLMF/Struve/Properties.lean#L1147) (proved); [`DLMF.Struve.struveH_one_weighted_deriv`](DLMF/Struve/Properties.lean#L1172) (proved).
-- [11.4.E33](https://dlmf.nist.gov/11.4.E33): [`DLMF.Struve.struveL_zero_deriv`](DLMF/Struve/Properties.lean#L1236) (proved); [`DLMF.Struve.struveL_one_weighted_deriv`](DLMF/Struve/Properties.lean#L1261) (proved).
+- [11.4.E1](https://dlmf.nist.gov/11.4.E1): [`DLMF.Struve.struveK_nat_add_half`](DLMF/Struve/HalfIntegerOrders.lean#L368) (proved).
+- [11.4.E2](https://dlmf.nist.gov/11.4.E2): [`DLMF.Struve.struveL_nat_add_half`](DLMF/Struve/HalfIntegerOrders.lean#L402) (proved).
+- [11.4.E3](https://dlmf.nist.gov/11.4.E3): [`DLMF.Struve.struveH_neg_nat_sub_half`](DLMF/Struve/HalfIntegerOrders.lean#L59) (proved).
+- [11.4.E4](https://dlmf.nist.gov/11.4.E4): [`DLMF.Struve.struveL_neg_nat_sub_half`](DLMF/Struve/HalfIntegerOrders.lean#L86) (proved).
+- [11.4.E5](https://dlmf.nist.gov/11.4.E5): [`DLMF.Struve.struve_special_5`](DLMF/Struve/Properties.lean#L183) (proved); [`DLMF.Struve.struveH_one_half`](DLMF/Struve/HalfIntegerOrders.lean#L181) (proved).
+- [11.4.E6](https://dlmf.nist.gov/11.4.E6): [`DLMF.Struve.struve_special_6`](DLMF/Struve/Properties.lean#L159) (proved); [`DLMF.Struve.struveH_neg_one_half`](DLMF/Struve/HalfIntegerOrders.lean#L158) (proved).
+- [11.4.E7](https://dlmf.nist.gov/11.4.E7): [`DLMF.Struve.struve_special_7`](DLMF/Struve/Properties.lean#L219) (proved); [`DLMF.Struve.struveL_one_half`](DLMF/Struve/HalfIntegerOrders.lean#L215) (proved).
+- [11.4.E8](https://dlmf.nist.gov/11.4.E8): [`DLMF.Struve.struve_special_8`](DLMF/Struve/Properties.lean#L196) (proved); [`DLMF.Struve.struveL_neg_one_half`](DLMF/Struve/HalfIntegerOrders.lean#L193) (proved).
+- [11.4.E9](https://dlmf.nist.gov/11.4.E9): [`DLMF.Struve.struve_special_9`](DLMF/Struve/Properties.lean#L232) (proved); [`DLMF.Struve.struveH_three_halves`](DLMF/Struve/HalfIntegerOrders.lean#L227) (proved).
+- [11.4.E10](https://dlmf.nist.gov/11.4.E10): [`DLMF.Struve.struve_special_10`](DLMF/Struve/Properties.lean#L170) (proved); [`DLMF.Struve.struveH_neg_three_halves`](DLMF/Struve/HalfIntegerOrders.lean#L168) (proved).
+- [11.4.E11](https://dlmf.nist.gov/11.4.E11): [`DLMF.Struve.struve_special_11`](DLMF/Struve/Properties.lean#L246) (proved); [`DLMF.Struve.struveL_three_halves`](DLMF/Struve/HalfIntegerOrders.lean#L241) (proved).
+- [11.4.E12](https://dlmf.nist.gov/11.4.E12): [`DLMF.Struve.struve_special_12`](DLMF/Struve/Properties.lean#L206) (proved); [`DLMF.Struve.struveL_neg_three_halves`](DLMF/Struve/HalfIntegerOrders.lean#L202) (proved).
+- [11.4.E13](https://dlmf.nist.gov/11.4.E13): [`DLMF.Struve.struveH_nonneg`](DLMF/Struve/HalfIntegerOrders.lean#L491) (proved).
+- [11.4.E14](https://dlmf.nist.gov/11.4.E14): [`DLMF.Struve.struveH_relative_bound`](DLMF/Struve/RelativeBounds.lean#L108) (proved).
+- [11.4.E15](https://dlmf.nist.gov/11.4.E15): [`DLMF.Struve.struveH_relative_bound`](DLMF/Struve/RelativeBounds.lean#L108) (proved).
+- [11.4.E16](https://dlmf.nist.gov/11.4.E16): [`DLMF.Struve.struveHOnLog_shift`](DLMF/Struve/SeriesAndEquations.lean#L316) (proved).
+- [11.4.E17](https://dlmf.nist.gov/11.4.E17): [`DLMF.Struve.struveLOnLog_shift`](DLMF/Struve/SeriesAndEquations.lean#L372) (proved).
+- [11.4.E18](https://dlmf.nist.gov/11.4.E18): [`DLMF.Struve.struveH_bessel_series_18`](DLMF/Struve/Properties.lean#L520) (proved); [`DLMF.Struve.hasSum_besselJ_order_two_mul_struveH`](DLMF/Struve/HalfIntegerOrders.lean#L515) (proved).
+- [11.4.E19](https://dlmf.nist.gov/11.4.E19): [`DLMF.Struve.struveH_bessel_series_19`](DLMF/Struve/Properties.lean#L579) (proved); [`DLMF.Struve.hasSum_besselJ_half_shift_struveH`](DLMF/Struve/HalfIntegerOrders.lean#L574) (proved).
+- [11.4.E20](https://dlmf.nist.gov/11.4.E20): [`DLMF.Struve.struveH_bessel_series_20`](DLMF/Struve/Properties.lean#L641) (proved); [`DLMF.Struve.hasSum_besselJ_half_struveH`](DLMF/Struve/Properties.lean#L63) (proved).
+- [11.4.E21](https://dlmf.nist.gov/11.4.E21): [`DLMF.Struve.struveH_zero_odd`](DLMF/Struve/Properties.lean#L125) (proved); [`DLMF.Struve.struveH_zero_products`](DLMF/Struve/Properties.lean#L150) (proved).
+- [11.4.E22](https://dlmf.nist.gov/11.4.E22): [`DLMF.Struve.struveH_one_even`](DLMF/Struve/Properties.lean#L270) (proved); [`DLMF.Struve.struveH_one_products`](DLMF/Struve/Properties.lean#L361) (proved).
+- [11.4.E23](https://dlmf.nist.gov/11.4.E23): [`DLMF.Struve.struveH_recurrence`](DLMF/Struve/Properties.lean#L523) (proved).
+- [11.4.E24](https://dlmf.nist.gov/11.4.E24): [`DLMF.Struve.struveH_derivative`](DLMF/Struve/Properties.lean#L531) (proved).
+- [11.4.E25](https://dlmf.nist.gov/11.4.E25): [`DLMF.Struve.struveL_recurrence`](DLMF/Struve/Properties.lean#L611) (proved).
+- [11.4.E26](https://dlmf.nist.gov/11.4.E26): [`DLMF.Struve.struveL_derivative`](DLMF/Struve/Properties.lean#L619) (proved).
+- [11.4.E27](https://dlmf.nist.gov/11.4.E27): [`DLMF.Struve.struveH_weighted_deriv_27`](DLMF/Struve/Properties.lean#L1121) (proved); [`DLMF.Struve.hasDerivAt_cpow_mul_struveH`](DLMF/Struve/Properties.lean#L544) (proved).
+- [11.4.E28](https://dlmf.nist.gov/11.4.E28): [`DLMF.Struve.struveH_weighted_deriv_28`](DLMF/Struve/Properties.lean#L1129) (proved); [`DLMF.Struve.hasDerivAt_cpow_neg_mul_struveH`](DLMF/Struve/Properties.lean#L551) (proved).
+- [11.4.E29](https://dlmf.nist.gov/11.4.E29): [`DLMF.Struve.struveL_weighted_deriv_29`](DLMF/Struve/Properties.lean#L1210) (proved); [`DLMF.Struve.hasDerivAt_cpow_mul_struveL`](DLMF/Struve/Properties.lean#L632) (proved).
+- [11.4.E30](https://dlmf.nist.gov/11.4.E30): [`DLMF.Struve.struveL_weighted_deriv_30`](DLMF/Struve/Properties.lean#L1218) (proved); [`DLMF.Struve.hasDerivAt_cpow_neg_mul_struveL`](DLMF/Struve/Properties.lean#L639) (proved).
+- [11.4.E31](https://dlmf.nist.gov/11.4.E31): [`DLMF.Struve.struveH_iterated_weighted_deriv`](DLMF/Struve/Properties.lean#L560) (proved); [`DLMF.Struve.struveL_iterated_weighted_deriv`](DLMF/Struve/Properties.lean#L648) (proved).
+- [11.4.E32](https://dlmf.nist.gov/11.4.E32): [`DLMF.Struve.struveH_zero_deriv`](DLMF/Struve/Properties.lean#L569) (proved); [`DLMF.Struve.struveH_one_weighted_deriv`](DLMF/Struve/Properties.lean#L594) (proved).
+- [11.4.E33](https://dlmf.nist.gov/11.4.E33): [`DLMF.Struve.struveL_zero_deriv`](DLMF/Struve/Properties.lean#L657) (proved); [`DLMF.Struve.struveL_one_weighted_deriv`](DLMF/Struve/Properties.lean#L682) (proved).
 
 ### [§11.5 Integral Representations](https://dlmf.nist.gov/11.5)
 
-- [11.5.E1](https://dlmf.nist.gov/11.5.E1): [`DLMF.Struve.struveH_trig_integral`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L56) (proved); [`DLMF.Struve.struveH_integral`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L76) (proved).
-- [11.5.E2](https://dlmf.nist.gov/11.5.E2): [`DLMF.Struve.struveK_laplace`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L84) (proved).
-- [11.5.E3](https://dlmf.nist.gov/11.5.E3): [`DLMF.Struve.struveK_zero_laplace`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L104) (proved).
-- [11.5.E4](https://dlmf.nist.gov/11.5.E4): [`DLMF.Struve.struveM_integral`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L138) (proved).
-- [11.5.E5](https://dlmf.nist.gov/11.5.E5): [`DLMF.Struve.struveM_zero_integral`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L176) (proved).
-- [11.5.E6](https://dlmf.nist.gov/11.5.E6): [`DLMF.Struve.struveL_trig_integral`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L66) (proved).
-- [11.5.E7](https://dlmf.nist.gov/11.5.E7): [`DLMF.Struve.struveL_fourier`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L522) (proved).
-- [11.5.E8](https://dlmf.nist.gov/11.5.E8): [`DLMF.Struve.struveH_barnes`](DLMF/Struve/Representations/BarnesAndSonine.lean#L238) (proved).
-- [11.5.E9](https://dlmf.nist.gov/11.5.E9): [`DLMF.Struve.struveL_barnes_loop`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L1192) (proved).
+- [11.5.E1](https://dlmf.nist.gov/11.5.E1): [`DLMF.Struve.struveH_trig_integral`](DLMF/Struve/Representations/Poisson.lean#L54) (proved); [`DLMF.Struve.struveH_integral`](DLMF/Struve/Representations/Poisson.lean#L74) (proved).
+- [11.5.E2](https://dlmf.nist.gov/11.5.E2): [`DLMF.Struve.struveK_laplace`](DLMF/Struve/Representations/Poisson.lean#L82) (proved).
+- [11.5.E3](https://dlmf.nist.gov/11.5.E3): [`DLMF.Struve.struveK_zero_laplace`](DLMF/Struve/Representations/Poisson.lean#L105) (proved).
+- [11.5.E4](https://dlmf.nist.gov/11.5.E4): [`DLMF.Struve.struveM_integral`](DLMF/Struve/Representations/Poisson.lean#L139) (proved).
+- [11.5.E5](https://dlmf.nist.gov/11.5.E5): [`DLMF.Struve.struveM_zero_integral`](DLMF/Struve/Representations/Poisson.lean#L177) (proved).
+- [11.5.E6](https://dlmf.nist.gov/11.5.E6): [`DLMF.Struve.struveL_trig_integral`](DLMF/Struve/Representations/Poisson.lean#L64) (proved).
+- [11.5.E7](https://dlmf.nist.gov/11.5.E7): [`DLMF.Struve.struveL_fourier`](DLMF/Struve/Representations/Poisson.lean#L523) (proved).
+- [11.5.E8](https://dlmf.nist.gov/11.5.E8): [`DLMF.Struve.struveH_barnes`](DLMF/Struve/Representations/BarnesAndSonine.lean#L250) (proved).
+- [11.5.E9](https://dlmf.nist.gov/11.5.E9): [`DLMF.Struve.struveL_barnes_loop`](DLMF/Struve/Representations/PoissonAndBarnesLoop.lean#L678) (proved).
 
 ### [§11.6 Asymptotic Expansions](https://dlmf.nist.gov/11.6)
 
-- [11.6.E1](https://dlmf.nist.gov/11.6.E1): [`DLMF.Struve.struveK_asymptotic`](DLMF/Struve/Asymptotics/Watson.lean#L885) (proved).
-- [11.6.E2](https://dlmf.nist.gov/11.6.E2): [`DLMF.Struve.struveM_asymptotic`](DLMF/Struve/Asymptotics/Watson.lean#L897) (proved).
-- [11.6.E3](https://dlmf.nist.gov/11.6.E3): [`DLMF.Struve.struveK_primitive_asymptotic`](DLMF/Struve/Asymptotics/IntegratedExpansions.lean#L139) (proved).
-- [11.6.E4](https://dlmf.nist.gov/11.6.E4): [`DLMF.Struve.struveM_primitive_asymptotic`](DLMF/Struve/Asymptotics/IntegratedExpansions.lean#L592) (proved).
-- [11.6.E5](https://dlmf.nist.gov/11.6.E5): [`DLMF.Struve.struveH_large_order`](DLMF/Struve/Asymptotics/LargeOrder.lean#L466) (proved); [`DLMF.Struve.struveL_large_order`](DLMF/Struve/Asymptotics/LargeOrder.lean#L476) (proved).
-- [11.6.E6](https://dlmf.nist.gov/11.6.E6): [`DLMF.Struve.struveK_scaled_asymptotic`](DLMF/Struve/Asymptotics/LargeOrder.lean#L683) (proved).
-- [11.6.E7](https://dlmf.nist.gov/11.6.E7): [`DLMF.Struve.struveM_scaled_asymptotic`](DLMF/Struve/Asymptotics/LargeOrder.lean#L787) (proved).
-- [11.6.E8](https://dlmf.nist.gov/11.6.E8): [`DLMF.Struve.struveScaledCoeff_initial`](DLMF/Struve/Asymptotics/LargeOrder.lean#L912) (proved).
-- [11.6.E9](https://dlmf.nist.gov/11.6.E9): [`DLMF.Struve.struveL_scaled_equiv`](DLMF/Struve/Asymptotics/LargeOrder.lean#L929) (admitted).
+- [11.6.E1](https://dlmf.nist.gov/11.6.E1): [`DLMF.Struve.struveK_asymptotic`](DLMF/Struve/Asymptotics/Watson.lean#L895) (proved).
+- [11.6.E2](https://dlmf.nist.gov/11.6.E2): [`DLMF.Struve.struveM_asymptotic`](DLMF/Struve/Asymptotics/Watson.lean#L907) (proved).
+- [11.6.E3](https://dlmf.nist.gov/11.6.E3): [`DLMF.Struve.struveK_primitive_asymptotic`](DLMF/Struve/Asymptotics/IntegratedExpansions.lean#L149) (proved).
+- [11.6.E4](https://dlmf.nist.gov/11.6.E4): [`DLMF.Struve.struveM_primitive_asymptotic`](DLMF/Struve/Asymptotics/IntegratedExpansions.lean#L602) (proved).
+- [11.6.E5](https://dlmf.nist.gov/11.6.E5): [`DLMF.Struve.struveH_large_order`](DLMF/Struve/Asymptotics/LargeOrder.lean#L474) (proved); [`DLMF.Struve.struveL_large_order`](DLMF/Struve/Asymptotics/LargeOrder.lean#L484) (proved).
+- [11.6.E6](https://dlmf.nist.gov/11.6.E6): [`DLMF.Struve.struveK_scaled_asymptotic`](DLMF/Struve/Asymptotics/LargeOrder.lean#L694) (proved).
+- [11.6.E7](https://dlmf.nist.gov/11.6.E7): [`DLMF.Struve.struveM_scaled_asymptotic`](DLMF/Struve/Asymptotics/LargeOrder.lean#L798) (proved).
+- [11.6.E8](https://dlmf.nist.gov/11.6.E8): [`DLMF.Struve.struveScaledCoeff_initial`](DLMF/Struve/Asymptotics/LargeOrder.lean#L923) (proved).
+- [11.6.E9](https://dlmf.nist.gov/11.6.E9): [`DLMF.Struve.struveL_scaled_equiv`](DLMF/Struve/Asymptotics/ScaledPoisson.lean#L387) (proved).
 
 ### [§11.7 Integrals and Sums](https://dlmf.nist.gov/11.7)
 
-- [11.7.E1](https://dlmf.nist.gov/11.7.E1): [`DLMF.Struve.struveH_weighted_deriv_27`](DLMF/Struve/Properties.lean#L1121) (proved).
-- [11.7.E2](https://dlmf.nist.gov/11.7.E2): [`DLMF.Struve.struveH_weighted_deriv_28`](DLMF/Struve/Properties.lean#L1129) (proved).
-- [11.7.E3](https://dlmf.nist.gov/11.7.E3): [`DLMF.Struve.struveL_weighted_deriv_29`](DLMF/Struve/Properties.lean#L1210) (proved).
-- [11.7.E4](https://dlmf.nist.gov/11.7.E4): [`DLMF.Struve.struveL_weighted_deriv_30`](DLMF/Struve/Properties.lean#L1218) (proved).
-- [11.7.E5](https://dlmf.nist.gov/11.7.E5): [`DLMF.Struve.struveHPrimitive`](DLMF/Struve/Representations/BarnesAndSonine.lean#L296) (defined).
-- [11.7.E6](https://dlmf.nist.gov/11.7.E6): [`DLMF.Struve.struveHPrimitive_recurrence`](DLMF/Struve/Representations/BarnesAndSonine.lean#L339) (proved).
-- [11.7.E7](https://dlmf.nist.gov/11.7.E7): [`DLMF.Struve.struveH_sonine`](DLMF/Struve/Representations/BarnesAndSonine.lean#L507) (proved).
-- [11.7.E8](https://dlmf.nist.gov/11.7.E8): [`DLMF.Struve.struveH_integral_zero_div`](DLMF/Struve/Representations/BarnesAndSonine.lean#L744) (proved); [`DLMF.Struve.struveH_integral_one_div_sq`](DLMF/Struve/Representations/BarnesAndSonine.lean#L777) (proved).
-- [11.7.E9](https://dlmf.nist.gov/11.7.E9): [`DLMF.Struve.struveH_integral_plain`](DLMF/Struve/Representations/Mellin.lean#L655) (proved).
-- [11.7.E10](https://dlmf.nist.gov/11.7.E10): [`DLMF.Struve.struveH_integral_mellin_zero`](DLMF/Struve/Representations/Mellin.lean#L692) (proved).
-- [11.7.E11](https://dlmf.nist.gov/11.7.E11): [`DLMF.Struve.struveH_integral_mellin`](DLMF/Struve/Representations/Mellin.lean#L702) (proved).
-- [11.7.E12](https://dlmf.nist.gov/11.7.E12): [`DLMF.Struve.struveH_integral_product`](DLMF/Struve/Representations/Mellin.lean#L713) (admitted).
-- [11.7.E13](https://dlmf.nist.gov/11.7.E13): [`DLMF.Struve.struve_laplace_13`](DLMF/Struve/Representations/IntegralRelations.lean#L515) (proved).
-- [11.7.E14](https://dlmf.nist.gov/11.7.E14): [`DLMF.Struve.struve_laplace_14`](DLMF/Struve/Representations/IntegralRelations.lean#L556) (proved).
-- [11.7.E15](https://dlmf.nist.gov/11.7.E15): [`DLMF.Struve.struve_laplace_15`](DLMF/Struve/Representations/IntegralRelations.lean#L631) (proved).
-- [11.7.E16](https://dlmf.nist.gov/11.7.E16): [`DLMF.Struve.struve_laplace_16`](DLMF/Struve/Representations/IntegralRelations.lean#L642) (proved).
+- [11.7.E1](https://dlmf.nist.gov/11.7.E1): [`DLMF.Struve.struveH_weighted_deriv_27`](DLMF/Struve/Properties.lean#L1121) (proved); [`DLMF.Struve.hasDerivAt_cpow_mul_struveH`](DLMF/Struve/Properties.lean#L544) (proved).
+- [11.7.E2](https://dlmf.nist.gov/11.7.E2): [`DLMF.Struve.struveH_weighted_deriv_28`](DLMF/Struve/Properties.lean#L1129) (proved); [`DLMF.Struve.hasDerivAt_cpow_neg_mul_struveH`](DLMF/Struve/Properties.lean#L551) (proved).
+- [11.7.E3](https://dlmf.nist.gov/11.7.E3): [`DLMF.Struve.struveL_weighted_deriv_29`](DLMF/Struve/Properties.lean#L1210) (proved); [`DLMF.Struve.hasDerivAt_cpow_mul_struveL`](DLMF/Struve/Properties.lean#L632) (proved).
+- [11.7.E4](https://dlmf.nist.gov/11.7.E4): [`DLMF.Struve.struveL_weighted_deriv_30`](DLMF/Struve/Properties.lean#L1218) (proved); [`DLMF.Struve.hasDerivAt_cpow_neg_mul_struveL`](DLMF/Struve/Properties.lean#L639) (proved).
+- [11.7.E5](https://dlmf.nist.gov/11.7.E5): [`DLMF.Struve.struveHPrimitive`](DLMF/Struve/Representations/BarnesAndSonine.lean#L307) (defined).
+- [11.7.E6](https://dlmf.nist.gov/11.7.E6): [`DLMF.Struve.struveHPrimitive_recurrence`](DLMF/Struve/Representations/BarnesAndSonine.lean#L352) (proved).
+- [11.7.E7](https://dlmf.nist.gov/11.7.E7): [`DLMF.Struve.struveH_sonine`](DLMF/Struve/Representations/BarnesAndSonine.lean#L520) (proved).
+- [11.7.E8](https://dlmf.nist.gov/11.7.E8): [`DLMF.Struve.struveH_integral_zero_div`](DLMF/Struve/Representations/BarnesAndSonine.lean#L757) (proved); [`DLMF.Struve.struveH_integral_one_div_sq`](DLMF/Struve/Representations/BarnesAndSonine.lean#L797) (proved).
+- [11.7.E9](https://dlmf.nist.gov/11.7.E9): [`DLMF.Struve.struveH_integral_plain`](DLMF/Struve/Representations/Mellin.lean#L673) (proved).
+- [11.7.E10](https://dlmf.nist.gov/11.7.E10): [`DLMF.Struve.struveH_integral_mellin_zero`](DLMF/Struve/Representations/Mellin.lean#L713) (proved).
+- [11.7.E11](https://dlmf.nist.gov/11.7.E11): [`DLMF.Struve.struveH_integral_mellin`](DLMF/Struve/Representations/Mellin.lean#L725) (proved).
+- [11.7.E12](https://dlmf.nist.gov/11.7.E12): [`DLMF.Struve.struveH_integral_product`](DLMF/Struve/Representations/Mellin.lean#L1038) (proved).
+- [11.7.E13](https://dlmf.nist.gov/11.7.E13): [`DLMF.Struve.struve_laplace_13`](DLMF/Struve/Representations/IntegralRelations.lean#L515) (proved); [`DLMF.Struve.hasIntegralAtTop_exp_mul_struveH_zero`](DLMF/Struve/Representations/IntegralRelations.lean#L511) (proved).
+- [11.7.E14](https://dlmf.nist.gov/11.7.E14): [`DLMF.Struve.struve_laplace_14`](DLMF/Struve/Representations/IntegralRelations.lean#L556) (proved); [`DLMF.Struve.hasIntegralAtTop_exp_mul_struveH_one`](DLMF/Struve/Representations/IntegralRelations.lean#L553) (proved).
+- [11.7.E15](https://dlmf.nist.gov/11.7.E15): [`DLMF.Struve.struve_laplace_15`](DLMF/Struve/Representations/IntegralRelations.lean#L631) (proved); [`DLMF.Struve.hasIntegralAtTop_exp_mul_struveL_zero`](DLMF/Struve/Representations/IntegralRelations.lean#L630) (proved).
+- [11.7.E16](https://dlmf.nist.gov/11.7.E16): [`DLMF.Struve.struve_laplace_16`](DLMF/Struve/Representations/IntegralRelations.lean#L642) (proved); [`DLMF.Struve.hasIntegralAtTop_exp_mul_struveL_one`](DLMF/Struve/Representations/IntegralRelations.lean#L642) (proved).
 
 ### [§11.8 Analogs to Kelvin Functions](https://dlmf.nist.gov/11.8)
 
@@ -460,77 +460,77 @@ No selected numbered equations. Mathematical prose is recorded in the module inv
 
 ### [§11.9 Lommel Functions](https://dlmf.nist.gov/11.9)
 
-- [11.9.E1](https://dlmf.nist.gov/11.9.E1): [`DLMF.Struve.lommelS_ode`](DLMF/Struve/Lommel.lean#L339) (proved); [`DLMF.Struve.lommelCapital_ode`](DLMF/Struve/Lommel.lean#L1234) (proved).
-- [11.9.E2](https://dlmf.nist.gov/11.9.E2): [`DLMF.Struve.lommel_general_solution`](DLMF/Struve/Lommel.lean#L363) (proved).
-- [11.9.E3](https://dlmf.nist.gov/11.9.E3): [`DLMF.Struve.lommelS`](DLMF/Struve/Basic/Lommel.lean#L52) (defined); [`DLMF.Struve.hasSum_lommelS`](DLMF/Struve/Lommel.lean#L270) (proved).
-- [11.9.E4](https://dlmf.nist.gov/11.9.E4): [`DLMF.Struve.lommelA`](DLMF/Struve/Basic/Lommel.lean#L43) (defined); [`DLMF.Struve.lommelA_pochhammer`](DLMF/Struve/Basic/Lommel.lean#L79) (proved).
-- [11.9.E5](https://dlmf.nist.gov/11.9.E5): [`DLMF.Struve.lommelCapitalRegular`](DLMF/Struve/Basic/Lommel.lean#L58) (defined); [`DLMF.Struve.lommelCapital_regular`](DLMF/Struve/Lommel.lean#L216) (proved).
-- [11.9.E6](https://dlmf.nist.gov/11.9.E6): [`DLMF.Struve.lommelS_neg_order`](DLMF/Struve/Basic/Lommel.lean#L93) (proved); [`DLMF.Struve.lommelCapital_neg_order`](DLMF/Struve/Lommel.lean#L355) (proved).
-- [11.9.E7](https://dlmf.nist.gov/11.9.E7): [`DLMF.Struve.lommelS_bessel_series_7`](DLMF/Struve/Lommel.lean#L391) (proved).
-- [11.9.E8](https://dlmf.nist.gov/11.9.E8): [`DLMF.Struve.lommelS_bessel_series_8`](DLMF/Struve/Lommel.lean#L442) (proved).
-- [11.9.E9](https://dlmf.nist.gov/11.9.E9): [`DLMF.Struve.lommelCapital_asymptotic`](DLMF/Struve/Lommel.lean#L529) (admitted); [`DLMF.Struve.lommelCapital_terminates`](DLMF/Struve/Lommel.lean#L1327) (proved).
+- [11.9.E1](https://dlmf.nist.gov/11.9.E1): [`DLMF.Struve.lommelS_ode`](DLMF/Struve/LommelSeries.lean#L339) (proved); [`DLMF.Struve.lommelCapital_ode`](DLMF/Struve/Lommel.lean#L697) (proved).
+- [11.9.E2](https://dlmf.nist.gov/11.9.E2): [`DLMF.Struve.lommel_general_solution`](DLMF/Struve/LommelSeries.lean#L362) (proved).
+- [11.9.E3](https://dlmf.nist.gov/11.9.E3): [`DLMF.Struve.lommelS`](DLMF/Struve/Basic/Lommel.lean#L63) (defined); [`DLMF.Struve.hasSum_lommelS`](DLMF/Struve/LommelSeries.lean#L270) (proved).
+- [11.9.E4](https://dlmf.nist.gov/11.9.E4): [`DLMF.Struve.lommelA`](DLMF/Struve/Basic/Lommel.lean#L44) (defined); [`DLMF.Struve.lommelA_pochhammer`](DLMF/Struve/Basic/Lommel.lean#L102) (proved).
+- [11.9.E5](https://dlmf.nist.gov/11.9.E5): [`DLMF.Struve.lommelCapitalRegular`](DLMF/Struve/Basic/Lommel.lean#L74) (defined); [`DLMF.Struve.lommelCapital_regular`](DLMF/Struve/LommelSeries.lean#L216) (proved).
+- [11.9.E6](https://dlmf.nist.gov/11.9.E6): [`DLMF.Struve.lommelS_neg_order`](DLMF/Struve/Basic/Lommel.lean#L115) (proved); [`DLMF.Struve.lommelCapital_neg_order`](DLMF/Struve/LommelSeries.lean#L355) (proved).
+- [11.9.E7](https://dlmf.nist.gov/11.9.E7): [`DLMF.Struve.lommelS_bessel_series_7`](DLMF/Struve/Lommel.lean#L391) (proved); [`DLMF.Struve.hasSum_besselJ_order_two_mul_lommelS`](DLMF/Struve/LommelSeries.lean#L389) (proved).
+- [11.9.E8](https://dlmf.nist.gov/11.9.E8): [`DLMF.Struve.lommelS_bessel_series_8`](DLMF/Struve/Lommel.lean#L442) (proved); [`DLMF.Struve.hasSum_besselJ_mul_pow_lommelS`](DLMF/Struve/LommelSeries.lean#L442) (proved).
+- [11.9.E9](https://dlmf.nist.gov/11.9.E9): [`DLMF.Struve.lommelCapital_asymptotic`](DLMF/Struve/LommelSeries.lean#L530) (admitted); [`DLMF.Struve.lommelCapital_terminates`](DLMF/Struve/Lommel.lean#L790) (proved).
 
 ### [§11.10 Anger–Weber Functions](https://dlmf.nist.gov/11.10)
 
-- [11.10.E1](https://dlmf.nist.gov/11.10.E1): [`DLMF.Struve.angerJ`](DLMF/Struve/Basic/AngerWeber.lean#L48) (defined).
-- [11.10.E2](https://dlmf.nist.gov/11.10.E2): [`DLMF.Struve.weberE`](DLMF/Struve/Basic/AngerWeber.lean#L105) (defined).
-- [11.10.E3](https://dlmf.nist.gov/11.10.E3): [`DLMF.Struve.angerJ_double_integral`](DLMF/Struve/Basic/AngerWeber.lean#L273) (proved).
-- [11.10.E4](https://dlmf.nist.gov/11.10.E4): [`DLMF.Struve.angerA`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L94) (defined); [`DLMF.Struve.angerA_integral`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L179) (proved).
-- [11.10.E5](https://dlmf.nist.gov/11.10.E5): [`DLMF.Struve.angerJ_ode`](DLMF/Struve/Basic/AngerWeber.lean#L299) (proved); [`DLMF.Struve.weberE_ode`](DLMF/Struve/Basic/AngerWeber.lean#L323) (proved).
-- [11.10.E6](https://dlmf.nist.gov/11.10.E6): [`DLMF.Struve.angerJ_ode`](DLMF/Struve/Basic/AngerWeber.lean#L299) (proved).
-- [11.10.E7](https://dlmf.nist.gov/11.10.E7): [`DLMF.Struve.weberE_ode`](DLMF/Struve/Basic/AngerWeber.lean#L323) (proved).
-- [11.10.E8](https://dlmf.nist.gov/11.10.E8): [`DLMF.Struve.angerJ_series`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L659) (proved).
-- [11.10.E9](https://dlmf.nist.gov/11.10.E9): [`DLMF.Struve.weberE_series`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L676) (proved).
-- [11.10.E10](https://dlmf.nist.gov/11.10.E10): [`DLMF.Struve.angerS1`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L271) (defined); [`DLMF.Struve.hasSum_angerS1`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L276) (proved).
-- [11.10.E11](https://dlmf.nist.gov/11.10.E11): [`DLMF.Struve.angerS2`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L285) (defined); [`DLMF.Struve.hasSum_angerS2`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L290) (proved).
-- [11.10.E12](https://dlmf.nist.gov/11.10.E12): [`DLMF.Struve.angerJ_neg`](DLMF/Struve/Basic/AngerWeber.lean#L347) (proved); [`DLMF.Struve.weberE_neg`](DLMF/Struve/Basic/AngerWeber.lean#L358) (proved).
-- [11.10.E13](https://dlmf.nist.gov/11.10.E13): [`DLMF.Struve.anger_weber`](DLMF/Struve/Basic/AngerWeber.lean#L370) (proved).
-- [11.10.E14](https://dlmf.nist.gov/11.10.E14): [`DLMF.Struve.weber_anger`](DLMF/Struve/Basic/AngerWeber.lean#L395) (proved).
-- [11.10.E15](https://dlmf.nist.gov/11.10.E15): [`DLMF.Struve.anger_bessel`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L693) (proved).
-- [11.10.E16](https://dlmf.nist.gov/11.10.E16): [`DLMF.Struve.weber_bessel`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L706) (proved).
-- [11.10.E17](https://dlmf.nist.gov/11.10.E17): [`DLMF.Struve.angerJ_lommel`](DLMF/Struve/AngerWeber/LommelConnections.lean#L100) (proved).
-- [11.10.E18](https://dlmf.nist.gov/11.10.E18): [`DLMF.Struve.weberE_lommel`](DLMF/Struve/AngerWeber/LommelConnections.lean#L118) (proved).
-- [11.10.E19](https://dlmf.nist.gov/11.10.E19): [`DLMF.Struve.angerJ_half_19`](DLMF/Struve/AngerWeber/LommelConnections.lean#L421) (proved); [`DLMF.Struve.anger_weber_half`](DLMF/Struve/AngerWeber/LommelConnections.lean#L469) (proved).
-- [11.10.E20](https://dlmf.nist.gov/11.10.E20): [`DLMF.Struve.angerJ_half_20`](DLMF/Struve/AngerWeber/LommelConnections.lean#L445) (proved); [`DLMF.Struve.anger_weber_half`](DLMF/Struve/AngerWeber/LommelConnections.lean#L469) (proved).
-- [11.10.E21](https://dlmf.nist.gov/11.10.E21): [`DLMF.Struve.angerFresnelPlus`](DLMF/Struve/AngerWeber/LommelConnections.lean#L138) (defined); [`DLMF.Struve.angerFresnelMinus`](DLMF/Struve/AngerWeber/LommelConnections.lean#L143) (defined).
-- [11.10.E22](https://dlmf.nist.gov/11.10.E22): [`DLMF.Struve.weberE_nat`](DLMF/Struve/AngerWeber/LommelConnections.lean#L744) (proved).
-- [11.10.E23](https://dlmf.nist.gov/11.10.E23): [`DLMF.Struve.weberE_neg_nat`](DLMF/Struve/AngerWeber/LommelConnections.lean#L756) (proved).
-- [11.10.E24](https://dlmf.nist.gov/11.10.E24): [`DLMF.Struve.weberM1`](DLMF/Struve/AngerWeber/LommelConnections.lean#L486) (defined); [`DLMF.Struve.weberM2`](DLMF/Struve/AngerWeber/LommelConnections.lean#L492) (defined).
-- [11.10.E25](https://dlmf.nist.gov/11.10.E25): [`DLMF.Struve.angerJ_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L768) (proved); [`DLMF.Struve.weberE_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L783) (proved).
-- [11.10.E26](https://dlmf.nist.gov/11.10.E26): [`DLMF.Struve.weberE_zero_order`](DLMF/Struve/AngerWeber/LommelConnections.lean#L806) (proved); [`DLMF.Struve.weberE_one_order`](DLMF/Struve/AngerWeber/LommelConnections.lean#L828) (proved).
-- [11.10.E27](https://dlmf.nist.gov/11.10.E27): [`DLMF.Struve.angerJ_order_deriv_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L859) (proved).
-- [11.10.E28](https://dlmf.nist.gov/11.10.E28): [`DLMF.Struve.weberE_order_deriv_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L890) (proved).
-- [11.10.E29](https://dlmf.nist.gov/11.10.E29): [`DLMF.Struve.angerJ_int`](DLMF/Struve/AngerWeber/LommelConnections.lean#L917) (proved).
-- [11.10.E30](https://dlmf.nist.gov/11.10.E30): [`DLMF.Struve.angerJ_bessel_products`](DLMF/Struve/AngerWeber/LommelConnections.lean#L967) (proved).
-- [11.10.E31](https://dlmf.nist.gov/11.10.E31): [`DLMF.Struve.weberE_bessel_products`](DLMF/Struve/AngerWeber/LommelConnections.lean#L983) (proved).
-- [11.10.E32](https://dlmf.nist.gov/11.10.E32): [`DLMF.Struve.angerJ_recurrence`](DLMF/Struve/AngerWeber/LommelConnections.lean#L999) (proved).
-- [11.10.E33](https://dlmf.nist.gov/11.10.E33): [`DLMF.Struve.weberE_recurrence`](DLMF/Struve/AngerWeber/LommelConnections.lean#L1048) (proved).
-- [11.10.E34](https://dlmf.nist.gov/11.10.E34): [`DLMF.Struve.angerJ_deriv`](DLMF/Struve/AngerWeber/LommelConnections.lean#L1006) (proved).
-- [11.10.E35](https://dlmf.nist.gov/11.10.E35): [`DLMF.Struve.weberE_deriv`](DLMF/Struve/AngerWeber/LommelConnections.lean#L1055) (proved).
-- [11.10.E36](https://dlmf.nist.gov/11.10.E36): [`DLMF.Struve.angerJ_weighted_deriv_add`](DLMF/Struve/AngerWeber/LommelConnections.lean#L1012) (proved); [`DLMF.Struve.angerJ_weighted_deriv_sub`](DLMF/Struve/AngerWeber/LommelConnections.lean#L1030) (proved).
-- [11.10.E37](https://dlmf.nist.gov/11.10.E37): [`DLMF.Struve.weberE_weighted_deriv_add`](DLMF/Struve/AngerWeber/LommelConnections.lean#L1061) (proved); [`DLMF.Struve.weberE_weighted_deriv_sub`](DLMF/Struve/AngerWeber/LommelConnections.lean#L1079) (proved).
+- [11.10.E1](https://dlmf.nist.gov/11.10.E1): [`DLMF.Struve.angerJ`](DLMF/Struve/Basic/AngerWeber.lean#L49) (defined).
+- [11.10.E2](https://dlmf.nist.gov/11.10.E2): [`DLMF.Struve.weberE`](DLMF/Struve/Basic/AngerWeber.lean#L111) (defined).
+- [11.10.E3](https://dlmf.nist.gov/11.10.E3): [`DLMF.Struve.angerJ_double_integral`](DLMF/Struve/Basic/AngerWeber.lean#L288) (proved).
+- [11.10.E4](https://dlmf.nist.gov/11.10.E4): [`DLMF.Struve.angerA`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L101) (defined); [`DLMF.Struve.angerA_integral`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L187) (proved).
+- [11.10.E5](https://dlmf.nist.gov/11.10.E5): [`DLMF.Struve.angerJ_ode`](DLMF/Struve/Basic/AngerWeber.lean#L314) (proved); [`DLMF.Struve.weberE_ode`](DLMF/Struve/Basic/AngerWeber.lean#L338) (proved).
+- [11.10.E6](https://dlmf.nist.gov/11.10.E6): [`DLMF.Struve.angerJ_ode`](DLMF/Struve/Basic/AngerWeber.lean#L314) (proved).
+- [11.10.E7](https://dlmf.nist.gov/11.10.E7): [`DLMF.Struve.weberE_ode`](DLMF/Struve/Basic/AngerWeber.lean#L338) (proved).
+- [11.10.E8](https://dlmf.nist.gov/11.10.E8): [`DLMF.Struve.angerJ_series`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L670) (proved).
+- [11.10.E9](https://dlmf.nist.gov/11.10.E9): [`DLMF.Struve.weberE_series`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L687) (proved).
+- [11.10.E10](https://dlmf.nist.gov/11.10.E10): [`DLMF.Struve.angerS1`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L279) (defined); [`DLMF.Struve.hasSum_angerS1`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L285) (proved).
+- [11.10.E11](https://dlmf.nist.gov/11.10.E11): [`DLMF.Struve.angerS2`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L294) (defined); [`DLMF.Struve.hasSum_angerS2`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L300) (proved).
+- [11.10.E12](https://dlmf.nist.gov/11.10.E12): [`DLMF.Struve.angerJ_neg`](DLMF/Struve/Basic/AngerWeber.lean#L362) (proved); [`DLMF.Struve.weberE_neg`](DLMF/Struve/Basic/AngerWeber.lean#L373) (proved).
+- [11.10.E13](https://dlmf.nist.gov/11.10.E13): [`DLMF.Struve.anger_weber`](DLMF/Struve/Basic/AngerWeber.lean#L385) (proved).
+- [11.10.E14](https://dlmf.nist.gov/11.10.E14): [`DLMF.Struve.weber_anger`](DLMF/Struve/Basic/AngerWeber.lean#L409) (proved).
+- [11.10.E15](https://dlmf.nist.gov/11.10.E15): [`DLMF.Struve.anger_bessel`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L704) (proved).
+- [11.10.E16](https://dlmf.nist.gov/11.10.E16): [`DLMF.Struve.weber_bessel`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L717) (proved).
+- [11.10.E17](https://dlmf.nist.gov/11.10.E17): [`DLMF.Struve.angerJ_lommel`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L99) (proved).
+- [11.10.E18](https://dlmf.nist.gov/11.10.E18): [`DLMF.Struve.weberE_lommel`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L116) (proved).
+- [11.10.E19](https://dlmf.nist.gov/11.10.E19): [`DLMF.Struve.angerJ_half_19`](DLMF/Struve/AngerWeber/LommelConnections.lean#L421) (proved); [`DLMF.Struve.anger_weber_half`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L471) (proved); [`DLMF.Struve.angerJ_neg_one_half_eq_fresnel`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L423) (proved).
+- [11.10.E20](https://dlmf.nist.gov/11.10.E20): [`DLMF.Struve.angerJ_half_20`](DLMF/Struve/AngerWeber/LommelConnections.lean#L445) (proved); [`DLMF.Struve.anger_weber_half`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L471) (proved); [`DLMF.Struve.angerJ_one_half_eq_fresnel`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L447) (proved).
+- [11.10.E21](https://dlmf.nist.gov/11.10.E21): [`DLMF.Struve.angerFresnelPlus`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L136) (defined); [`DLMF.Struve.angerFresnelMinus`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L142) (defined).
+- [11.10.E22](https://dlmf.nist.gov/11.10.E22): [`DLMF.Struve.weberE_nat`](DLMF/Struve/AngerWeber/LommelConnections.lean#L228) (proved).
+- [11.10.E23](https://dlmf.nist.gov/11.10.E23): [`DLMF.Struve.weberE_neg_nat`](DLMF/Struve/AngerWeber/LommelConnections.lean#L240) (proved).
+- [11.10.E24](https://dlmf.nist.gov/11.10.E24): [`DLMF.Struve.weberM1`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L488) (defined); [`DLMF.Struve.weberM2`](DLMF/Struve/AngerWeber/LommelSpecialValues.lean#L495) (defined).
+- [11.10.E25](https://dlmf.nist.gov/11.10.E25): [`DLMF.Struve.angerJ_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L253) (proved); [`DLMF.Struve.weberE_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L268) (proved).
+- [11.10.E26](https://dlmf.nist.gov/11.10.E26): [`DLMF.Struve.weberE_zero_order`](DLMF/Struve/AngerWeber/LommelConnections.lean#L291) (proved); [`DLMF.Struve.weberE_one_order`](DLMF/Struve/AngerWeber/LommelConnections.lean#L313) (proved).
+- [11.10.E27](https://dlmf.nist.gov/11.10.E27): [`DLMF.Struve.angerJ_order_deriv_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L344) (proved).
+- [11.10.E28](https://dlmf.nist.gov/11.10.E28): [`DLMF.Struve.weberE_order_deriv_zero`](DLMF/Struve/AngerWeber/LommelConnections.lean#L375) (proved).
+- [11.10.E29](https://dlmf.nist.gov/11.10.E29): [`DLMF.Struve.angerJ_int`](DLMF/Struve/AngerWeber/IntegralAndSeries.lean#L66) (proved).
+- [11.10.E30](https://dlmf.nist.gov/11.10.E30): [`DLMF.Struve.angerJ_bessel_products`](DLMF/Struve/AngerWeber/LommelConnections.lean#L446) (proved).
+- [11.10.E31](https://dlmf.nist.gov/11.10.E31): [`DLMF.Struve.weberE_bessel_products`](DLMF/Struve/AngerWeber/LommelConnections.lean#L462) (proved).
+- [11.10.E32](https://dlmf.nist.gov/11.10.E32): [`DLMF.Struve.angerJ_recurrence`](DLMF/Struve/Basic/AngerWeber.lean#L206) (proved).
+- [11.10.E33](https://dlmf.nist.gov/11.10.E33): [`DLMF.Struve.weberE_recurrence`](DLMF/Struve/Basic/AngerWeber.lean#L247) (proved).
+- [11.10.E34](https://dlmf.nist.gov/11.10.E34): [`DLMF.Struve.angerJ_deriv`](DLMF/Struve/AngerWeber/LommelConnections.lean#L478) (proved).
+- [11.10.E35](https://dlmf.nist.gov/11.10.E35): [`DLMF.Struve.weberE_deriv`](DLMF/Struve/AngerWeber/LommelConnections.lean#L518) (proved).
+- [11.10.E36](https://dlmf.nist.gov/11.10.E36): [`DLMF.Struve.angerJ_weighted_deriv_add`](DLMF/Struve/AngerWeber/LommelConnections.lean#L484) (proved); [`DLMF.Struve.angerJ_weighted_deriv_sub`](DLMF/Struve/AngerWeber/LommelConnections.lean#L501) (proved).
+- [11.10.E37](https://dlmf.nist.gov/11.10.E37): [`DLMF.Struve.weberE_weighted_deriv_add`](DLMF/Struve/AngerWeber/LommelConnections.lean#L524) (proved); [`DLMF.Struve.weberE_weighted_deriv_sub`](DLMF/Struve/AngerWeber/LommelConnections.lean#L542) (proved).
 
 ### [§11.11 Asymptotic Expansions of Anger–Weber Functions](https://dlmf.nist.gov/11.11)
 
-- [11.11.E1](https://dlmf.nist.gov/11.11.E1): [`DLMF.Struve.angerF`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L291) (defined); [`DLMF.Struve.angerG`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L296) (defined); [`DLMF.Struve.angerFG_pochhammer`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L301) (proved).
-- [11.11.E2](https://dlmf.nist.gov/11.11.E2): [`DLMF.Struve.angerJ_large_argument`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L391) (proved).
-- [11.11.E3](https://dlmf.nist.gov/11.11.E3): [`DLMF.Struve.weberE_large_argument`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L409) (proved).
-- [11.11.E4](https://dlmf.nist.gov/11.11.E4): [`DLMF.Struve.angerA_large_argument`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L438) (proved).
-- [11.11.E5](https://dlmf.nist.gov/11.11.E5): [`DLMF.Struve.angerJ_large_order`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L787) (proved).
-- [11.11.E6](https://dlmf.nist.gov/11.11.E6): [`DLMF.Struve.weberE_large_order`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L149) (proved). Error term corrected to e^{π|Im ν|}ν⁻² for complex ν (DLMF erratum; REVIEW.md, round 6).
-- [11.11.E7](https://dlmf.nist.gov/11.11.E7): [`DLMF.Struve.weberE_large_integer_0`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L522) (proved); [`DLMF.Struve.weberE_large_integer_1`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L606) (proved).
-- [11.11.E8](https://dlmf.nist.gov/11.11.E8): [`DLMF.Struve.angerA_isBigO_sub_sum_sector`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L760) (admitted). For `0 < λ < 1` the sector is confined to the open right half-plane.
-- [11.11.E9](https://dlmf.nist.gov/11.11.E9): [`DLMF.Struve.angerScaledA_initial`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L703) (proved).
-- [11.11.E10](https://dlmf.nist.gov/11.11.E10): [`DLMF.Struve.angerA_scaled_10`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L762) (admitted).
-- [11.11.E11](https://dlmf.nist.gov/11.11.E11): [`DLMF.Struve.angerA_scaled_saddle`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L783) (admitted).
-- [11.11.E12](https://dlmf.nist.gov/11.11.E12): [`DLMF.Struve.angerMu`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L772) (defined).
-- [11.11.E13](https://dlmf.nist.gov/11.11.E13): [`DLMF.Struve.angerScaledB_initial`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L794) (admitted).
-- [11.11.E14](https://dlmf.nist.gov/11.11.E14): [`DLMF.Struve.angerA_scaled_outer_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L449) (proved).
-- [11.11.E15](https://dlmf.nist.gov/11.11.E15): [`DLMF.Struve.angerA_scaled_inner_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L522) (proved).
-- [11.11.E16](https://dlmf.nist.gov/11.11.E16): [`DLMF.Struve.angerA_turning_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L623) (proved).
-- [11.11.E17](https://dlmf.nist.gov/11.11.E17): [`DLMF.Struve.angerA_turning_uniform`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L781) (proved).
-- [11.11.E18](https://dlmf.nist.gov/11.11.E18): [`DLMF.Struve.angerJ_turning_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L724) (proved). Stated for real ν → +∞; the complex sector of DLMF 1.1.2 fails (DLMF erratum; REVIEW.md, round 6).
-- [11.11.E19](https://dlmf.nist.gov/11.11.E19): [`DLMF.Struve.weberE_turning_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L753) (proved). Stated for real ν → +∞; the complex sector of DLMF 1.1.2 fails (DLMF erratum; REVIEW.md, round 6).
+- [11.11.E1](https://dlmf.nist.gov/11.11.E1): [`DLMF.Struve.angerF`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L298) (defined); [`DLMF.Struve.angerG`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L304) (defined); [`DLMF.Struve.angerFG_pochhammer`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L310) (proved).
+- [11.11.E2](https://dlmf.nist.gov/11.11.E2): [`DLMF.Struve.angerJ_large_argument`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L399) (proved).
+- [11.11.E3](https://dlmf.nist.gov/11.11.E3): [`DLMF.Struve.weberE_large_argument`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L417) (proved).
+- [11.11.E4](https://dlmf.nist.gov/11.11.E4): [`DLMF.Struve.angerA_large_argument`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L446) (proved).
+- [11.11.E5](https://dlmf.nist.gov/11.11.E5): [`DLMF.Struve.angerJ_large_order`](DLMF/Struve/Asymptotics/BinomialAndAnger.lean#L798) (proved).
+- [11.11.E6](https://dlmf.nist.gov/11.11.E6): [`DLMF.Struve.weberE_large_order`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L151) (proved). Error term corrected to e^{π|Im ν|}ν⁻² for complex ν (DLMF erratum; REVIEW.md, round 6).
+- [11.11.E7](https://dlmf.nist.gov/11.11.E7): [`DLMF.Struve.weberE_large_integer_0`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L522) (proved); [`DLMF.Struve.weberE_large_integer_1`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L606) (proved); [`DLMF.Struve.isEquivalent_weberE_two_mul_int`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L524) (proved); [`DLMF.Struve.isEquivalent_weberE_two_mul_int_add_one`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L608) (proved).
+- [11.11.E8](https://dlmf.nist.gov/11.11.E8): [`DLMF.Struve.angerA_isBigO_sub_sum_sector`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L755) (admitted). For `0 < λ < 1` the sector is confined to the open right half-plane.
+- [11.11.E9](https://dlmf.nist.gov/11.11.E9): [`DLMF.Struve.angerScaledA_initial`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L706) (proved).
+- [11.11.E10](https://dlmf.nist.gov/11.11.E10): [`DLMF.Struve.angerA_scaled_10`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L762) (admitted); [`DLMF.Struve.angerA_neg_isBigO_sub_sum_sector`](DLMF/Struve/Asymptotics/AngerWeberExpansions.lean#L767) (admitted).
+- [11.11.E11](https://dlmf.nist.gov/11.11.E11): [`DLMF.Struve.angerA_scaled_saddle`](DLMF/Struve/Asymptotics/AngerSaddle.lean#L365) (proved).
+- [11.11.E12](https://dlmf.nist.gov/11.11.E12): [`DLMF.Struve.angerMu`](DLMF/Struve/Asymptotics/AngerSaddle.lean#L43) (defined).
+- [11.11.E13](https://dlmf.nist.gov/11.11.E13): [`DLMF.Struve.angerScaledB_initial`](DLMF/Struve/Asymptotics/AngerSaddle.lean#L401) (proved).
+- [11.11.E14](https://dlmf.nist.gov/11.11.E14): [`DLMF.Struve.angerA_scaled_outer_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L59) (proved).
+- [11.11.E15](https://dlmf.nist.gov/11.11.E15): [`DLMF.Struve.angerA_scaled_inner_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L132) (proved).
+- [11.11.E16](https://dlmf.nist.gov/11.11.E16): [`DLMF.Struve.angerA_turning_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L233) (proved).
+- [11.11.E17](https://dlmf.nist.gov/11.11.E17): [`DLMF.Struve.angerA_turning_uniform`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L391) (proved).
+- [11.11.E18](https://dlmf.nist.gov/11.11.E18): [`DLMF.Struve.angerJ_turning_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L334) (proved). Stated for real ν → +∞; the complex sector of DLMF 1.1.2 fails (DLMF erratum; REVIEW.md, round 6).
+- [11.11.E19](https://dlmf.nist.gov/11.11.E19): [`DLMF.Struve.weberE_turning_equiv`](DLMF/Struve/Asymptotics/ScaledExpansions.lean#L363) (proved). Stated for real ν → +∞; the complex sector of DLMF 1.1.2 fails (DLMF erratum; REVIEW.md, round 6).
 
 ### [§11.13 Methods of Computation](https://dlmf.nist.gov/11.13)
 
@@ -555,50 +555,50 @@ No selected numbered equations. Mathematical prose is recorded in the module inv
 
 ### [§12.2 Differential Equations](https://dlmf.nist.gov/12.2)
 
-- [12.2.E1](https://dlmf.nist.gov/12.2.E1): [`DLMF.Confluent.IsQuadraticCylinderSolution`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L44) (defined); [`DLMF.Confluent.quadraticCylinder_transform`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L54) (proved).
-- [12.2.E2](https://dlmf.nist.gov/12.2.E2): [`DLMF.Confluent.hasDerivAt_parabolicCylinderUDeriv`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L131) (proved); [`DLMF.Confluent.hasDerivAt_parabolicCylinderVDeriv`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L358) (proved).
-- [12.2.E3](https://dlmf.nist.gov/12.2.E3): [`DLMF.Confluent.IsOscillatoryCylinderSolution`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L50) (defined); [`DLMF.Confluent.pcfW_ode`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L193) (proved).
-- [12.2.E4](https://dlmf.nist.gov/12.2.E4): [`DLMF.Confluent.parabolicCylinderD_ode`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L90) (proved).
-- [12.2.E5](https://dlmf.nist.gov/12.2.E5): [`DLMF.Confluent.parabolicCylinderD`](DLMF/ParabolicCylinder/Basic/Functions.lean#L86) (defined).
-- [12.2.E6](https://dlmf.nist.gov/12.2.E6): [`DLMF.Confluent.parabolicCylinderU_zero`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L147) (proved).
-- [12.2.E7](https://dlmf.nist.gov/12.2.E7): [`DLMF.Confluent.parabolicCylinderUDeriv_zero`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L157) (proved).
-- [12.2.E8](https://dlmf.nist.gov/12.2.E8): [`DLMF.Confluent.parabolicCylinderV_zero`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L386) (proved).
-- [12.2.E9](https://dlmf.nist.gov/12.2.E9): [`DLMF.Confluent.parabolicCylinderVDeriv_zero`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L395) (proved).
-- [12.2.E10](https://dlmf.nist.gov/12.2.E10): [`DLMF.Confluent.parabolicCylinderV_wronskian`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L453) (proved).
-- [12.2.E11](https://dlmf.nist.gov/12.2.E11): [`DLMF.Confluent.parabolicCylinderU_wronskian_neg`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L105) (proved).
-- [12.2.E12](https://dlmf.nist.gov/12.2.E12): [`DLMF.Confluent.parabolicCylinderU_wronskian_mul_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L162) (proved); [`DLMF.Confluent.parabolicCylinderU_wronskian_mul_neg_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L203) (proved).
-- [12.2.E13](https://dlmf.nist.gov/12.2.E13): [`DLMF.Confluent.parabolicCylinderU_neg_nat_sub_half_neg`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L178) (proved).
-- [12.2.E14](https://dlmf.nist.gov/12.2.E14): [`DLMF.Confluent.parabolicCylinderV_nat_add_half_neg`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L189) (proved).
-- [12.2.E15](https://dlmf.nist.gov/12.2.E15): [`DLMF.Confluent.parabolicCylinderU_neg_eq`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L65) (proved).
-- [12.2.E16](https://dlmf.nist.gov/12.2.E16): [`DLMF.Confluent.parabolicCylinderV_neg_eq`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L117) (proved).
-- [12.2.E17](https://dlmf.nist.gov/12.2.E17): [`DLMF.Confluent.parabolicCylinderU_connection_mul_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L253) (proved); [`DLMF.Confluent.parabolicCylinderU_connection_mul_neg_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L342) (proved).
-- [12.2.E18](https://dlmf.nist.gov/12.2.E18): [`DLMF.Confluent.parabolicCylinderU_rotated_connection_pos`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L293) (proved); [`DLMF.Confluent.parabolicCylinderU_rotated_connection_neg`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L350) (proved).
-- [12.2.E19](https://dlmf.nist.gov/12.2.E19): [`DLMF.Confluent.parabolicCylinderU_rotated_connection_entire_pos`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L312) (proved); [`DLMF.Confluent.parabolicCylinderU_rotated_connection_entire_neg`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L369) (proved).
-- [12.2.E20](https://dlmf.nist.gov/12.2.E20): [`DLMF.Confluent.parabolicCylinderV_eq_mul_I`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L229) (proved); [`DLMF.Confluent.parabolicCylinderV_eq_mul_neg_I`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L295) (proved).
-- [12.2.E21](https://dlmf.nist.gov/12.2.E21): [`DLMF.Confluent.parabolicCylinderUBar`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L56) (defined).
-- [12.2.E22](https://dlmf.nist.gov/12.2.E22): [`DLMF.Confluent.parabolicCylinderF`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L66) (defined); [`DLMF.Confluent.parabolicCylinderTheta`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L71) (defined); [`DLMF.Confluent.parabolicCylinderF_phase`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L240) (proved).
-- [12.2.E23](https://dlmf.nist.gov/12.2.E23): [`DLMF.Confluent.parabolicCylinderG`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L76) (defined); [`DLMF.Confluent.parabolicCylinderPsi`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L81) (defined); [`DLMF.Confluent.parabolicCylinderG_phase`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L266) (proved).
+- [12.2.E1](https://dlmf.nist.gov/12.2.E1): [`DLMF.Confluent.IsQuadraticCylinderSolution`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L44) (defined); [`DLMF.Confluent.quadraticCylinder_transform`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L62) (proved).
+- [12.2.E2](https://dlmf.nist.gov/12.2.E2): [`DLMF.Confluent.hasDerivAt_parabolicCylinderUDeriv`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L135) (proved); [`DLMF.Confluent.hasDerivAt_parabolicCylinderVDeriv`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L360) (proved).
+- [12.2.E3](https://dlmf.nist.gov/12.2.E3): [`DLMF.Confluent.IsOscillatoryCylinderSolution`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L56) (defined); [`DLMF.Confluent.pcfW_ode`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L200) (proved).
+- [12.2.E4](https://dlmf.nist.gov/12.2.E4): [`DLMF.Confluent.parabolicCylinderD_ode`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L98) (proved).
+- [12.2.E5](https://dlmf.nist.gov/12.2.E5): [`DLMF.Confluent.parabolicCylinderD`](DLMF/ParabolicCylinder/Basic/Functions.lean#L129) (defined).
+- [12.2.E6](https://dlmf.nist.gov/12.2.E6): [`DLMF.Confluent.parabolicCylinderU_zero`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L151) (proved).
+- [12.2.E7](https://dlmf.nist.gov/12.2.E7): [`DLMF.Confluent.parabolicCylinderUDeriv_zero`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L161) (proved).
+- [12.2.E8](https://dlmf.nist.gov/12.2.E8): [`DLMF.Confluent.parabolicCylinderV_zero`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L388) (proved).
+- [12.2.E9](https://dlmf.nist.gov/12.2.E9): [`DLMF.Confluent.parabolicCylinderVDeriv_zero`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L397) (proved).
+- [12.2.E10](https://dlmf.nist.gov/12.2.E10): [`DLMF.Confluent.parabolicCylinderV_wronskian`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L455) (proved).
+- [12.2.E11](https://dlmf.nist.gov/12.2.E11): [`DLMF.Confluent.parabolicCylinderU_wronskian_neg`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L107) (proved).
+- [12.2.E12](https://dlmf.nist.gov/12.2.E12): [`DLMF.Confluent.parabolicCylinderU_wronskian_mul_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L164) (proved); [`DLMF.Confluent.parabolicCylinderU_wronskian_mul_neg_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L205) (proved).
+- [12.2.E13](https://dlmf.nist.gov/12.2.E13): [`DLMF.Confluent.parabolicCylinderU_neg_nat_sub_half_neg`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L179) (proved).
+- [12.2.E14](https://dlmf.nist.gov/12.2.E14): [`DLMF.Confluent.parabolicCylinderV_nat_add_half_neg`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L190) (proved).
+- [12.2.E15](https://dlmf.nist.gov/12.2.E15): [`DLMF.Confluent.parabolicCylinderU_neg_eq`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L66) (proved).
+- [12.2.E16](https://dlmf.nist.gov/12.2.E16): [`DLMF.Confluent.parabolicCylinderV_neg_eq`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L118) (proved).
+- [12.2.E17](https://dlmf.nist.gov/12.2.E17): [`DLMF.Confluent.parabolicCylinderU_connection_mul_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L255) (proved); [`DLMF.Confluent.parabolicCylinderU_connection_mul_neg_I`](DLMF/ParabolicCylinder/Basic/Wronskians.lean#L344) (proved).
+- [12.2.E18](https://dlmf.nist.gov/12.2.E18): [`DLMF.Confluent.parabolicCylinderU_rotated_connection_pos`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L298) (proved); [`DLMF.Confluent.parabolicCylinderU_rotated_connection_neg`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L352) (proved).
+- [12.2.E19](https://dlmf.nist.gov/12.2.E19): [`DLMF.Confluent.parabolicCylinderU_rotated_connection_entire_pos`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L315) (proved); [`DLMF.Confluent.parabolicCylinderU_rotated_connection_entire_neg`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L369) (proved).
+- [12.2.E20](https://dlmf.nist.gov/12.2.E20): [`DLMF.Confluent.parabolicCylinderV_eq_mul_I`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L230) (proved); [`DLMF.Confluent.parabolicCylinderV_eq_mul_neg_I`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L296) (proved).
+- [12.2.E21](https://dlmf.nist.gov/12.2.E21): [`DLMF.Confluent.parabolicCylinderUBar`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L68) (defined).
+- [12.2.E22](https://dlmf.nist.gov/12.2.E22): [`DLMF.Confluent.parabolicCylinderF`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L90) (defined); [`DLMF.Confluent.parabolicCylinderTheta`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L101) (defined); [`DLMF.Confluent.parabolicCylinderF_phase`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L247) (proved).
+- [12.2.E23](https://dlmf.nist.gov/12.2.E23): [`DLMF.Confluent.parabolicCylinderG`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L112) (defined); [`DLMF.Confluent.parabolicCylinderPsi`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L123) (defined); [`DLMF.Confluent.parabolicCylinderG_phase`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L272) (proved).
 
 ### [§12.4 Power-Series Expansions](https://dlmf.nist.gov/12.4)
 
-- [12.4.E1](https://dlmf.nist.gov/12.4.E1): [`DLMF.Confluent.parabolicCylinderU`](DLMF/ParabolicCylinder/Basic/Functions.lean#L68) (defined).
-- [12.4.E2](https://dlmf.nist.gov/12.4.E2): [`DLMF.Confluent.parabolicCylinderV`](DLMF/ParabolicCylinder/Basic/Functions.lean#L106) (defined).
-- [12.4.E3](https://dlmf.nist.gov/12.4.E3): [`DLMF.Confluent.parabolicCylinderEven_series_3`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L458) (proved).
-- [12.4.E4](https://dlmf.nist.gov/12.4.E4): [`DLMF.Confluent.parabolicCylinderOdd_series_4`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L494) (proved).
-- [12.4.E5](https://dlmf.nist.gov/12.4.E5): [`DLMF.Confluent.parabolicCylinderEven_series_5`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L476) (proved).
-- [12.4.E6](https://dlmf.nist.gov/12.4.E6): [`DLMF.Confluent.parabolicCylinderOdd_series_6`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L513) (proved).
+- [12.4.E1](https://dlmf.nist.gov/12.4.E1): [`DLMF.Confluent.parabolicCylinderU`](DLMF/ParabolicCylinder/Basic/Functions.lean#L93) (defined).
+- [12.4.E2](https://dlmf.nist.gov/12.4.E2): [`DLMF.Confluent.parabolicCylinderV`](DLMF/ParabolicCylinder/Basic/Functions.lean#L181) (defined).
+- [12.4.E3](https://dlmf.nist.gov/12.4.E3): [`DLMF.Confluent.parabolicCylinderEven_series_3`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L458) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderEven_exp_neg`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L457) (proved).
+- [12.4.E4](https://dlmf.nist.gov/12.4.E4): [`DLMF.Confluent.parabolicCylinderOdd_series_4`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L494) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderOdd_exp_neg`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L493) (proved).
+- [12.4.E5](https://dlmf.nist.gov/12.4.E5): [`DLMF.Confluent.parabolicCylinderEven_series_5`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L476) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderEven_exp`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L475) (proved).
+- [12.4.E6](https://dlmf.nist.gov/12.4.E6): [`DLMF.Confluent.parabolicCylinderOdd_series_6`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L513) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderOdd_exp`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L512) (proved).
 
 ### [§12.5 Integral Representations](https://dlmf.nist.gov/12.5)
 
-- [12.5.E1](https://dlmf.nist.gov/12.5.E1): [`DLMF.Confluent.parabolicCylinderU_eq_integral`](DLMF/Confluent/ParabolicCylinder/EquationAndIntegrals.lean#L332) (proved).
-- [12.5.E2](https://dlmf.nist.gov/12.5.E2): [`DLMF.Confluent.parabolicCylinderU_integral_2`](DLMF/ParabolicCylinder/Integrals.lean#L56) (proved).
-- [12.5.E3](https://dlmf.nist.gov/12.5.E3): [`DLMF.Confluent.parabolicCylinderU_integral_3`](DLMF/ParabolicCylinder/Integrals.lean#L86) (proved).
-- [12.5.E4](https://dlmf.nist.gov/12.5.E4): [`DLMF.Confluent.parabolicCylinderU_integral_4`](DLMF/ParabolicCylinder/Integrals.lean#L114) (proved).
-- [12.5.E5](https://dlmf.nist.gov/12.5.E5): [`DLMF.Confluent.parabolicCylinderU_hankel_integral`](DLMF/ParabolicCylinder/Integrals.lean#L268) (proved).
-- [12.5.E6](https://dlmf.nist.gov/12.5.E6): [`DLMF.Confluent.parabolicCylinderU_vertical_integral`](DLMF/ParabolicCylinder/Integrals.lean#L185) (proved).
-- [12.5.E7](https://dlmf.nist.gov/12.5.E7): [`DLMF.Confluent.parabolicCylinderV_horizontal_integral`](DLMF/ParabolicCylinder/Integrals.lean#L212) (proved).
-- [12.5.E8](https://dlmf.nist.gov/12.5.E8): [`DLMF.Confluent.parabolicCylinderU_barnes_integral`](DLMF/ParabolicCylinder/Integrals.lean#L318) (proved); [`DLMF.Confluent.parabolicCylinderU_barnes_continued`](DLMF/ParabolicCylinder/BarnesContinuation.lean#L935) (proved); [`DLMF.Confluent.parabolicCylinderU_barnes_integral'`](DLMF/ParabolicCylinder/Integrals.lean#L302) (proved).
-- [12.5.E9](https://dlmf.nist.gov/12.5.E9): [`DLMF.Confluent.parabolicCylinderV_barnes_integral`](DLMF/ParabolicCylinder/Integrals.lean#L416) (proved); [`DLMF.Confluent.parabolicCylinderV_barnes_continued`](DLMF/ParabolicCylinder/BarnesContinuation.lean#L954) (proved); [`DLMF.Confluent.parabolicCylinderV_barnes_integral'`](DLMF/ParabolicCylinder/Integrals.lean#L355) (proved).
+- [12.5.E1](https://dlmf.nist.gov/12.5.E1): [`DLMF.Confluent.parabolicCylinderU_eq_integral`](DLMF/ParabolicCylinder/EquationAndIntegrals.lean#L337) (proved).
+- [12.5.E2](https://dlmf.nist.gov/12.5.E2): [`DLMF.Confluent.parabolicCylinderU_integral_2`](DLMF/ParabolicCylinder/Integrals.lean#L56) (proved); [`DLMF.Confluent.hasIntegralAtTop_parabolicCylinderU_mul`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L39) (proved).
+- [12.5.E3](https://dlmf.nist.gov/12.5.E3): [`DLMF.Confluent.parabolicCylinderU_integral_3`](DLMF/ParabolicCylinder/Integrals.lean#L86) (proved); [`DLMF.Confluent.hasIntegralAtTop_parabolicCylinderU`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L67) (proved).
+- [12.5.E4](https://dlmf.nist.gov/12.5.E4): [`DLMF.Confluent.parabolicCylinderU_integral_4`](DLMF/ParabolicCylinder/Integrals.lean#L114) (proved); [`DLMF.Confluent.hasIntegralAtTop_parabolicCylinderU_cos`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L93) (proved).
+- [12.5.E5](https://dlmf.nist.gov/12.5.E5): [`DLMF.Confluent.parabolicCylinderU_hankel_integral`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L245) (proved).
+- [12.5.E6](https://dlmf.nist.gov/12.5.E6): [`DLMF.Confluent.parabolicCylinderU_vertical_integral`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L163) (proved).
+- [12.5.E7](https://dlmf.nist.gov/12.5.E7): [`DLMF.Confluent.parabolicCylinderV_horizontal_integral`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L190) (proved).
+- [12.5.E8](https://dlmf.nist.gov/12.5.E8): [`DLMF.Confluent.parabolicCylinderU_barnes_integral`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L280) (proved); [`DLMF.Confluent.parabolicCylinderU_barnes_continued`](DLMF/ParabolicCylinder/BarnesContinuation.lean#L463) (proved); [`DLMF.Confluent.parabolicCylinderU_barnes_integral'`](DLMF/ParabolicCylinder/Integrals.lean#L302) (proved).
+- [12.5.E9](https://dlmf.nist.gov/12.5.E9): [`DLMF.Confluent.parabolicCylinderV_barnes_integral`](DLMF/ParabolicCylinder/Integrals/Representations.lean#L308) (proved); [`DLMF.Confluent.parabolicCylinderV_barnes_continued`](DLMF/ParabolicCylinder/BarnesContinuation.lean#L482) (proved); [`DLMF.Confluent.parabolicCylinderV_barnes_integral'`](DLMF/ParabolicCylinder/Integrals.lean#L355) (proved).
 
 ### [§12.6 Continued Fraction](https://dlmf.nist.gov/12.6)
 
@@ -606,164 +606,164 @@ No selected numbered equations. Mathematical prose is recorded in the module inv
 
 ### [§12.7 Relations to Other Functions](https://dlmf.nist.gov/12.7)
 
-- [12.7.E1](https://dlmf.nist.gov/12.7.E1): [`DLMF.Confluent.parabolicCylinderU_neg_half`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L168) (proved).
-- [12.7.E2](https://dlmf.nist.gov/12.7.E2): [`DLMF.Confluent.parabolicCylinderU_physicists_hermite`](DLMF/ParabolicCylinder/Hermite.lean#L56) (proved); [`DLMF.Confluent.parabolicCylinderD_nat`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L400) (proved).
-- [12.7.E3](https://dlmf.nist.gov/12.7.E3): [`DLMF.Confluent.parabolicCylinderV_nat_add_half`](DLMF/ParabolicCylinder/Relations.lean#L48) (proved); [`DLMF.Confluent.parabolicCylinderV_physicists_hermite`](DLMF/ParabolicCylinder/Hermite.lean#L70) (proved).
-- [12.7.E4](https://dlmf.nist.gov/12.7.E4): [`DLMF.Confluent.parabolicCylinderV_neg_half`](DLMF/ParabolicCylinder/Relations.lean#L69) (proved).
-- [12.7.E5](https://dlmf.nist.gov/12.7.E5): [`DLMF.Confluent.parabolicCylinderU_half`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L532) (proved).
-- [12.7.E6](https://dlmf.nist.gov/12.7.E6): [`DLMF.Confluent.parabolicCylinderU_nat_add_half_deriv`](DLMF/ParabolicCylinder/Relations.lean#L90) (proved).
-- [12.7.E7](https://dlmf.nist.gov/12.7.E7): [`DLMF.Confluent.hhFunction`](DLMF/ParabolicCylinder/Relations.lean#L124) (defined); [`DLMF.Confluent.parabolicCylinderU_hh`](DLMF/ParabolicCylinder/Relations.lean#L131) (proved).
-- [12.7.E8](https://dlmf.nist.gov/12.7.E8): [`DLMF.Confluent.parabolicCylinderU_bessel_8`](DLMF/ParabolicCylinder/Relations.lean#L271) (proved).
-- [12.7.E9](https://dlmf.nist.gov/12.7.E9): [`DLMF.Confluent.parabolicCylinderU_bessel_9`](DLMF/ParabolicCylinder/Relations.lean#L293) (proved).
-- [12.7.E10](https://dlmf.nist.gov/12.7.E10): [`DLMF.Confluent.parabolicCylinderU_bessel_10`](DLMF/ParabolicCylinder/Relations.lean#L309) (proved).
-- [12.7.E11](https://dlmf.nist.gov/12.7.E11): [`DLMF.Confluent.parabolicCylinderU_bessel_11`](DLMF/ParabolicCylinder/Relations.lean#L317) (proved).
-- [12.7.E12](https://dlmf.nist.gov/12.7.E12): [`DLMF.Confluent.parabolicCylinderEven_kummer_alternative`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L407) (proved); [`DLMF.Confluent.parabolicCylinderEven`](DLMF/ParabolicCylinder/Basic/Functions.lean#L48) (defined).
-- [12.7.E13](https://dlmf.nist.gov/12.7.E13): [`DLMF.Confluent.parabolicCylinderOdd_kummer_alternative`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L420) (proved); [`DLMF.Confluent.parabolicCylinderOdd`](DLMF/ParabolicCylinder/Basic/Functions.lean#L53) (defined).
-- [12.7.E14](https://dlmf.nist.gov/12.7.E14): [`DLMF.Confluent.parabolicCylinderU_kummerU_odd`](DLMF/ParabolicCylinder/Relations.lean#L333) (proved); [`DLMF.Confluent.parabolicCylinderU_whittaker`](DLMF/ParabolicCylinder/Relations.lean#L348) (proved); [`DLMF.Confluent.parabolicCylinderU_eq_kummerU`](DLMF/Confluent/ParabolicCylinder/EquationAndIntegrals.lean#L53) (proved).
+- [12.7.E1](https://dlmf.nist.gov/12.7.E1): [`DLMF.Confluent.parabolicCylinderU_neg_half`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L172) (proved).
+- [12.7.E2](https://dlmf.nist.gov/12.7.E2): [`DLMF.Confluent.parabolicCylinderU_physicists_hermite`](DLMF/ParabolicCylinder/Hermite.lean#L62) (proved); [`DLMF.Confluent.parabolicCylinderD_nat`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L404) (proved).
+- [12.7.E3](https://dlmf.nist.gov/12.7.E3): [`DLMF.Confluent.parabolicCylinderV_nat_add_half`](DLMF/ParabolicCylinder/Relations.lean#L68) (proved); [`DLMF.Confluent.parabolicCylinderV_physicists_hermite`](DLMF/ParabolicCylinder/Hermite.lean#L75) (proved).
+- [12.7.E4](https://dlmf.nist.gov/12.7.E4): [`DLMF.Confluent.parabolicCylinderV_neg_half`](DLMF/ParabolicCylinder/Relations.lean#L88) (proved).
+- [12.7.E5](https://dlmf.nist.gov/12.7.E5): [`DLMF.Confluent.parabolicCylinderU_half`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L531) (proved).
+- [12.7.E6](https://dlmf.nist.gov/12.7.E6): [`DLMF.Confluent.parabolicCylinderU_nat_add_half_deriv`](DLMF/ParabolicCylinder/Relations.lean#L108) (proved).
+- [12.7.E7](https://dlmf.nist.gov/12.7.E7): [`DLMF.Confluent.hhFunction`](DLMF/ParabolicCylinder/Relations.lean#L140) (defined); [`DLMF.Confluent.parabolicCylinderU_hh`](DLMF/ParabolicCylinder/Relations.lean#L148) (proved).
+- [12.7.E8](https://dlmf.nist.gov/12.7.E8): [`DLMF.Confluent.parabolicCylinderU_bessel_8`](DLMF/ParabolicCylinder/Relations.lean#L271) (proved); [`DLMF.Confluent.parabolicCylinderU_neg_two_eq_besselK`](DLMF/ParabolicCylinder/Relations.lean#L287) (proved).
+- [12.7.E9](https://dlmf.nist.gov/12.7.E9): [`DLMF.Confluent.parabolicCylinderU_bessel_9`](DLMF/ParabolicCylinder/Relations.lean#L293) (proved); [`DLMF.Confluent.parabolicCylinderU_neg_one_eq_besselK`](DLMF/ParabolicCylinder/Relations.lean#L309) (proved).
+- [12.7.E10](https://dlmf.nist.gov/12.7.E10): [`DLMF.Confluent.parabolicCylinderU_bessel_10`](DLMF/ParabolicCylinder/Relations.lean#L309) (proved); [`DLMF.Confluent.parabolicCylinderU_zero_eq_sqrt_mul_besselK`](DLMF/ParabolicCylinder/Relations.lean#L325) (proved).
+- [12.7.E11](https://dlmf.nist.gov/12.7.E11): [`DLMF.Confluent.parabolicCylinderU_bessel_11`](DLMF/ParabolicCylinder/Relations.lean#L317) (proved); [`DLMF.Confluent.parabolicCylinderU_one_eq_besselK`](DLMF/ParabolicCylinder/Relations.lean#L333) (proved).
+- [12.7.E12](https://dlmf.nist.gov/12.7.E12): [`DLMF.Confluent.parabolicCylinderEven_kummer_alternative`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L406) (proved); [`DLMF.Confluent.parabolicCylinderEven`](DLMF/ParabolicCylinder/Basic/Functions.lean#L47) (defined).
+- [12.7.E13](https://dlmf.nist.gov/12.7.E13): [`DLMF.Confluent.parabolicCylinderOdd_kummer_alternative`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L419) (proved); [`DLMF.Confluent.parabolicCylinderOdd`](DLMF/ParabolicCylinder/Basic/Functions.lean#L58) (defined).
+- [12.7.E14](https://dlmf.nist.gov/12.7.E14): [`DLMF.Confluent.parabolicCylinderU_kummerU_odd`](DLMF/ParabolicCylinder/Relations.lean#L349) (proved); [`DLMF.Confluent.parabolicCylinderU_whittaker`](DLMF/ParabolicCylinder/Relations.lean#L364) (proved); [`DLMF.Confluent.parabolicCylinderU_eq_kummerU`](DLMF/ParabolicCylinder/EquationAndIntegrals.lean#L58) (proved).
 
 ### [§12.8 Recurrence Relations and Derivatives](https://dlmf.nist.gov/12.8)
 
-- [12.8.E1](https://dlmf.nist.gov/12.8.E1): [`DLMF.Confluent.parabolicCylinderU_three_term`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L363) (proved).
-- [12.8.E2](https://dlmf.nist.gov/12.8.E2): [`DLMF.Confluent.parabolicCylinderU_recurrence_add`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L321) (proved).
-- [12.8.E3](https://dlmf.nist.gov/12.8.E3): [`DLMF.Confluent.parabolicCylinderU_recurrence_sub`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L279) (proved).
-- [12.8.E4](https://dlmf.nist.gov/12.8.E4): [`DLMF.Confluent.parabolicCylinderU_deriv_recurrence`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L370) (proved).
-- [12.8.E5](https://dlmf.nist.gov/12.8.E5): [`DLMF.Confluent.parabolicCylinderV_three_term`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L458) (proved).
-- [12.8.E6](https://dlmf.nist.gov/12.8.E6): [`DLMF.Confluent.parabolicCylinderV_recurrence_sub`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L409) (proved).
-- [12.8.E7](https://dlmf.nist.gov/12.8.E7): [`DLMF.Confluent.parabolicCylinderV_recurrence_add`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L361) (proved).
-- [12.8.E8](https://dlmf.nist.gov/12.8.E8): [`DLMF.Confluent.parabolicCylinderV_deriv_recurrence`](DLMF/Confluent/ParabolicCylinder/WronskiansAndConnections.lean#L465) (proved).
-- [12.8.E9](https://dlmf.nist.gov/12.8.E9): [`DLMF.Confluent.parabolicCylinderU_iterated_deriv_9`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L567) (proved).
-- [12.8.E10](https://dlmf.nist.gov/12.8.E10): [`DLMF.Confluent.parabolicCylinderU_iterated_deriv_10`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L593) (proved).
-- [12.8.E11](https://dlmf.nist.gov/12.8.E11): [`DLMF.Confluent.parabolicCylinderV_iterated_deriv_11`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L618) (proved).
-- [12.8.E12](https://dlmf.nist.gov/12.8.E12): [`DLMF.Confluent.parabolicCylinderV_iterated_deriv_12`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L643) (proved).
+- [12.8.E1](https://dlmf.nist.gov/12.8.E1): [`DLMF.Confluent.parabolicCylinderU_three_term`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L367) (proved).
+- [12.8.E2](https://dlmf.nist.gov/12.8.E2): [`DLMF.Confluent.parabolicCylinderU_recurrence_add`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L325) (proved).
+- [12.8.E3](https://dlmf.nist.gov/12.8.E3): [`DLMF.Confluent.parabolicCylinderU_recurrence_sub`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L283) (proved).
+- [12.8.E4](https://dlmf.nist.gov/12.8.E4): [`DLMF.Confluent.parabolicCylinderU_deriv_recurrence`](DLMF/ParabolicCylinder/Basic/WeberEquation.lean#L374) (proved).
+- [12.8.E5](https://dlmf.nist.gov/12.8.E5): [`DLMF.Confluent.parabolicCylinderV_three_term`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L459) (proved).
+- [12.8.E6](https://dlmf.nist.gov/12.8.E6): [`DLMF.Confluent.parabolicCylinderV_recurrence_sub`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L410) (proved).
+- [12.8.E7](https://dlmf.nist.gov/12.8.E7): [`DLMF.Confluent.parabolicCylinderV_recurrence_add`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L362) (proved).
+- [12.8.E8](https://dlmf.nist.gov/12.8.E8): [`DLMF.Confluent.parabolicCylinderV_deriv_recurrence`](DLMF/ParabolicCylinder/WronskiansAndConnections.lean#L466) (proved).
+- [12.8.E9](https://dlmf.nist.gov/12.8.E9): [`DLMF.Confluent.parabolicCylinderU_iterated_deriv_9`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L567) (proved); [`DLMF.Confluent.iteratedDeriv_exp_mul_parabolicCylinderU`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L565) (proved).
+- [12.8.E10](https://dlmf.nist.gov/12.8.E10): [`DLMF.Confluent.parabolicCylinderU_iterated_deriv_10`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L593) (proved); [`DLMF.Confluent.iteratedDeriv_exp_neg_mul_parabolicCylinderU`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L589) (proved).
+- [12.8.E11](https://dlmf.nist.gov/12.8.E11): [`DLMF.Confluent.parabolicCylinderV_iterated_deriv_11`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L618) (proved); [`DLMF.Confluent.iteratedDeriv_exp_mul_parabolicCylinderV`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L613) (proved).
+- [12.8.E12](https://dlmf.nist.gov/12.8.E12): [`DLMF.Confluent.parabolicCylinderV_iterated_deriv_12`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L643) (proved); [`DLMF.Confluent.iteratedDeriv_exp_neg_mul_parabolicCylinderV`](DLMF/ParabolicCylinder/ElementaryProperties.lean#L637) (proved).
 
 ### [§12.9 Asymptotic Expansions for Large Variable](https://dlmf.nist.gov/12.9)
 
-- [12.9.E1](https://dlmf.nist.gov/12.9.E1): [`DLMF.Confluent.parabolicCylinderU_sector_asymptotic`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L57) (proved); [`DLMF.Confluent.hasAsymptoticExpansion_parabolicCylinderU`](DLMF/Confluent/ParabolicCylinder/EquationAndIntegrals.lean#L111) (proved).
-- [12.9.E2](https://dlmf.nist.gov/12.9.E2): [`DLMF.Confluent.parabolicCylinderV_sector_asymptotic`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L66) (proved).
-- [12.9.E3](https://dlmf.nist.gov/12.9.E3): [`DLMF.Confluent.parabolicCylinderU_adjacent_asymptotic_pos`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L76) (proved); [`DLMF.Confluent.parabolicCylinderU_adjacent_asymptotic_neg`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L162) (proved).
-- [12.9.E4](https://dlmf.nist.gov/12.9.E4): [`DLMF.Confluent.parabolicCylinderV_adjacent_asymptotic_pos`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L247) (proved); [`DLMF.Confluent.parabolicCylinderV_adjacent_asymptotic_neg`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L313) (proved).
+- [12.9.E1](https://dlmf.nist.gov/12.9.E1): [`DLMF.Confluent.parabolicCylinderU_sector_asymptotic`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L76) (proved); [`DLMF.Confluent.hasAsymptoticExpansion_parabolicCylinderU`](DLMF/ParabolicCylinder/EquationAndIntegrals.lean#L116) (proved).
+- [12.9.E2](https://dlmf.nist.gov/12.9.E2): [`DLMF.Confluent.parabolicCylinderV_sector_asymptotic`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L84) (proved).
+- [12.9.E3](https://dlmf.nist.gov/12.9.E3): [`DLMF.Confluent.parabolicCylinderU_adjacent_asymptotic_pos`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L93) (proved); [`DLMF.Confluent.parabolicCylinderU_adjacent_asymptotic_neg`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L179) (proved).
+- [12.9.E4](https://dlmf.nist.gov/12.9.E4): [`DLMF.Confluent.parabolicCylinderV_adjacent_asymptotic_pos`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L264) (proved); [`DLMF.Confluent.parabolicCylinderV_adjacent_asymptotic_neg`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L330) (proved).
 
 ### [§12.10 Uniform Asymptotic Expansions for Large Parameter](https://dlmf.nist.gov/12.10)
 
-- [12.10.E1](https://dlmf.nist.gov/12.10.E1): [`DLMF.Confluent.pcf_parameter_scaling`](DLMF/ParabolicCylinder/TurningPoint.lean#L68) (proved).
-- [12.10.E2](https://dlmf.nist.gov/12.10.E2): [`DLMF.Confluent.pcf_parameter_scaling`](DLMF/ParabolicCylinder/TurningPoint.lean#L68) (proved).
-- [12.10.E3](https://dlmf.nist.gov/12.10.E3): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L113) (admitted); [`DLMF.Confluent.pcf_negative_parameter_uniform_U`](DLMF/ParabolicCylinder/UniformLG.lean#L1163) (proved); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_normalizer`](DLMF/ParabolicCylinder/UniformLG2/ExpansionAlgebra.lean#L658) (proved); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_UDeriv`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L1126) (proved).
-- [12.10.E4](https://dlmf.nist.gov/12.10.E4): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L113) (admitted); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_UDeriv`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L1126) (proved).
-- [12.10.E5](https://dlmf.nist.gov/12.10.E5): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L113) (admitted).
-- [12.10.E6](https://dlmf.nist.gov/12.10.E6): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L113) (admitted).
-- [12.10.E7](https://dlmf.nist.gov/12.10.E7): [`DLMF.Confluent.pcfXi`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L56) (defined).
-- [12.10.E8](https://dlmf.nist.gov/12.10.E8): [`DLMF.Confluent.pcfOlverA`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L62) (defined); [`DLMF.Confluent.pcfOlverB`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L80) (defined).
-- [12.10.E9](https://dlmf.nist.gov/12.10.E9): [`DLMF.Confluent.pcfOlverUV_initial`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L768) (proved).
-- [12.10.E10](https://dlmf.nist.gov/12.10.E10): [`DLMF.Confluent.pcfOlverUV_initial`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L768) (proved).
-- [12.10.E11](https://dlmf.nist.gov/12.10.E11): [`DLMF.Confluent.pcfOlverU`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L285) (defined); [`DLMF.Confluent.pcfOlverU_spec`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L712) (proved).
-- [12.10.E12](https://dlmf.nist.gov/12.10.E12): [`DLMF.Confluent.pcfOlverR`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L290) (defined).
-- [12.10.E13](https://dlmf.nist.gov/12.10.E13): [`DLMF.Confluent.pcfOlverV`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L295) (defined).
-- [12.10.E14](https://dlmf.nist.gov/12.10.E14): [`DLMF.Confluent.IsCylinderGNormalizer`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L106) (defined); [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L113) (admitted); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_normalizer`](DLMF/ParabolicCylinder/UniformLG2/ExpansionAlgebra.lean#L658) (proved); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_UDeriv`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L1126) (proved).
+- [12.10.E1](https://dlmf.nist.gov/12.10.E1): [`DLMF.Confluent.pcf_parameter_scaling`](DLMF/ParabolicCylinder/TurningPoint.lean#L70) (proved).
+- [12.10.E2](https://dlmf.nist.gov/12.10.E2): [`DLMF.Confluent.pcf_parameter_scaling`](DLMF/ParabolicCylinder/TurningPoint.lean#L70) (proved).
+- [12.10.E3](https://dlmf.nist.gov/12.10.E3): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L122) (admitted); [`DLMF.Confluent.pcf_negative_parameter_uniform_U`](DLMF/ParabolicCylinder/UniformLG.lean#L537) (proved); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_normalizer`](DLMF/ParabolicCylinder/UniformLG2/ExpansionAlgebra.lean#L665) (proved); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_UDeriv`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L567) (proved).
+- [12.10.E4](https://dlmf.nist.gov/12.10.E4): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L122) (admitted); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_UDeriv`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L567) (proved).
+- [12.10.E5](https://dlmf.nist.gov/12.10.E5): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L122) (admitted).
+- [12.10.E6](https://dlmf.nist.gov/12.10.E6): [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L122) (admitted).
+- [12.10.E7](https://dlmf.nist.gov/12.10.E7): [`DLMF.Confluent.pcfXi`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L53) (defined).
+- [12.10.E8](https://dlmf.nist.gov/12.10.E8): [`DLMF.Confluent.pcfOlverA`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L62) (defined); [`DLMF.Confluent.pcfOlverB`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L83) (defined).
+- [12.10.E9](https://dlmf.nist.gov/12.10.E9): [`DLMF.Confluent.pcfOlverUV_initial`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L770) (proved).
+- [12.10.E10](https://dlmf.nist.gov/12.10.E10): [`DLMF.Confluent.pcfOlverUV_initial`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L770) (proved).
+- [12.10.E11](https://dlmf.nist.gov/12.10.E11): [`DLMF.Confluent.pcfOlverU`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L287) (defined); [`DLMF.Confluent.pcfOlverU_spec`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L715) (proved).
+- [12.10.E12](https://dlmf.nist.gov/12.10.E12): [`DLMF.Confluent.pcfOlverR`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L293) (defined).
+- [12.10.E13](https://dlmf.nist.gov/12.10.E13): [`DLMF.Confluent.pcfOlverV`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L299) (defined).
+- [12.10.E14](https://dlmf.nist.gov/12.10.E14): [`DLMF.Confluent.IsCylinderGNormalizer`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L114) (defined); [`DLMF.Confluent.pcf_negative_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L122) (admitted); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_normalizer`](DLMF/ParabolicCylinder/UniformLG2/ExpansionAlgebra.lean#L665) (proved); [`DLMF.Confluent.pcf_negative_parameter_uniform_U_UDeriv`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L567) (proved).
 - [12.10.E15](https://dlmf.nist.gov/12.10.E15): [`DLMF.Confluent.pcfH`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L73) (defined).
-- [12.10.E16](https://dlmf.nist.gov/12.10.E16): [`DLMF.Confluent.pcfGammaCoeff`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L79) (defined); [`DLMF.Confluent.pcfGammaCoeff_expansion`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L253) (proved).
-- [12.10.E17](https://dlmf.nist.gov/12.10.E17): [`DLMF.Confluent.pcfGammaCoeff_initial`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L262) (proved).
-- [12.10.E18](https://dlmf.nist.gov/12.10.E18): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L146) (admitted).
-- [12.10.E19](https://dlmf.nist.gov/12.10.E19): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L146) (admitted).
-- [12.10.E20](https://dlmf.nist.gov/12.10.E20): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L146) (admitted).
-- [12.10.E21](https://dlmf.nist.gov/12.10.E21): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L146) (admitted).
-- [12.10.E22](https://dlmf.nist.gov/12.10.E22): [`DLMF.Confluent.pcfKappa`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L136) (defined); [`DLMF.Confluent.pcfChi`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L141) (defined).
-- [12.10.E23](https://dlmf.nist.gov/12.10.E23): [`DLMF.Confluent.pcfEta`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L62) (defined).
-- [12.10.E24](https://dlmf.nist.gov/12.10.E24): [`DLMF.Confluent.pcfOlverATilde`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L68) (defined); [`DLMF.Confluent.pcfOlverBTilde`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L85) (defined).
-- [12.10.E25](https://dlmf.nist.gov/12.10.E25): [`DLMF.Confluent.pcf_positive_parameter_uniform`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L310) (proved).
-- [12.10.E26](https://dlmf.nist.gov/12.10.E26): [`DLMF.Confluent.pcfXiBar`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L68) (defined).
-- [12.10.E27](https://dlmf.nist.gov/12.10.E27): [`DLMF.Confluent.pcfOlverUBar`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L74) (defined).
-- [12.10.E28](https://dlmf.nist.gov/12.10.E28): [`DLMF.Confluent.IsCylinderGBarNormalizer`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L169) (defined).
-- [12.10.E29](https://dlmf.nist.gov/12.10.E29): [`DLMF.Confluent.pcf_positive_parameter_uniform`](DLMF/ParabolicCylinder/UniformLG2/UniformExpansions.lean#L310) (proved).
-- [12.10.E30](https://dlmf.nist.gov/12.10.E30): [`DLMF.Confluent.pcfOlverVBar`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L90) (defined).
-- [12.10.E31](https://dlmf.nist.gov/12.10.E31): [`DLMF.Confluent.parabolicCylinderU_temme_uniform`](DLMF/ParabolicCylinder/UniformLG2/NegativeParameterEstimates.lean#L580) (proved).
-- [12.10.E32](https://dlmf.nist.gov/12.10.E32): [`DLMF.Confluent.pcfTau`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L179) (defined).
-- [12.10.E33](https://dlmf.nist.gov/12.10.E33): [`DLMF.Confluent.pcfTemmePoly_recurrence`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L260) (proved).
-- [12.10.E34](https://dlmf.nist.gov/12.10.E34): [`DLMF.Confluent.pcfTemmePoly_initial`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L240) (proved).
-- [12.10.E35](https://dlmf.nist.gov/12.10.E35): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L101) (admitted).
-- [12.10.E36](https://dlmf.nist.gov/12.10.E36): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L101) (admitted).
-- [12.10.E37](https://dlmf.nist.gov/12.10.E37): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L101) (admitted).
-- [12.10.E38](https://dlmf.nist.gov/12.10.E38): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L101) (admitted).
-- [12.10.E39](https://dlmf.nist.gov/12.10.E39): [`DLMF.Confluent.pcfZeta`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L281) (defined); [`DLMF.Confluent.pcfInverseZeta_spec`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L511) (proved).
-- [12.10.E40](https://dlmf.nist.gov/12.10.E40): [`DLMF.Confluent.pcfPhi`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L584) (defined).
-- [12.10.E41](https://dlmf.nist.gov/12.10.E41): [`DLMF.Confluent.pcfInverseZeta_taylor`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L833) (proved).
-- [12.10.E42](https://dlmf.nist.gov/12.10.E42): [`DLMF.Confluent.pcfAiryA`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L920) (defined); [`DLMF.Confluent.pcfAiryA_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L927) (admitted); [`DLMF.Confluent.pcfAiryB`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L938) (defined); [`DLMF.Confluent.pcfAiryB_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L946) (admitted).
-- [12.10.E43](https://dlmf.nist.gov/12.10.E43): [`DLMF.Confluent.pcfAiryAlpha`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L909) (defined); [`DLMF.Confluent.pcfAiryBeta`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L915) (defined).
-- [12.10.E44](https://dlmf.nist.gov/12.10.E44): [`DLMF.Confluent.pcfAiryCD_derivative`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L1033) (admitted).
-- [12.10.E45](https://dlmf.nist.gov/12.10.E45): [`DLMF.Confluent.pcfAiryChi`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L994) (defined); [`DLMF.Confluent.pcfAiryChi_formula`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L999) (proved).
-- [12.10.E46](https://dlmf.nist.gov/12.10.E46): [`DLMF.Confluent.pcfAiryC`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L957) (defined); [`DLMF.Confluent.pcfAiryC_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L965) (admitted); [`DLMF.Confluent.pcfAiryD`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L976) (defined); [`DLMF.Confluent.pcfAiryD_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L983) (admitted).
+- [12.10.E16](https://dlmf.nist.gov/12.10.E16): [`DLMF.Confluent.pcfGammaCoeff`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L80) (defined); [`DLMF.Confluent.pcfGammaCoeff_expansion`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L256) (proved).
+- [12.10.E17](https://dlmf.nist.gov/12.10.E17): [`DLMF.Confluent.pcfGammaCoeff_initial`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L264) (proved).
+- [12.10.E18](https://dlmf.nist.gov/12.10.E18): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L157) (admitted).
+- [12.10.E19](https://dlmf.nist.gov/12.10.E19): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L157) (admitted).
+- [12.10.E20](https://dlmf.nist.gov/12.10.E20): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L157) (admitted).
+- [12.10.E21](https://dlmf.nist.gov/12.10.E21): [`DLMF.Confluent.pcf_oscillatory_parameter_uniform`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L157) (admitted).
+- [12.10.E22](https://dlmf.nist.gov/12.10.E22): [`DLMF.Confluent.pcfKappa`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L145) (defined); [`DLMF.Confluent.pcfChi`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L151) (defined).
+- [12.10.E23](https://dlmf.nist.gov/12.10.E23): [`DLMF.Confluent.pcfEta`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L60) (defined).
+- [12.10.E24](https://dlmf.nist.gov/12.10.E24): [`DLMF.Confluent.pcfOlverATilde`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L69) (defined); [`DLMF.Confluent.pcfOlverBTilde`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L89) (defined).
+- [12.10.E25](https://dlmf.nist.gov/12.10.E25): [`DLMF.Confluent.pcf_positive_parameter_uniform`](DLMF/ParabolicCylinder/UniformLG2/PositiveAmplitudes.lean#L310) (proved).
+- [12.10.E26](https://dlmf.nist.gov/12.10.E26): [`DLMF.Confluent.pcfXiBar`](DLMF/ParabolicCylinder/Uniform/PhasesAndPolynomials.lean#L67) (defined).
+- [12.10.E27](https://dlmf.nist.gov/12.10.E27): [`DLMF.Confluent.pcfOlverUBar`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L76) (defined).
+- [12.10.E28](https://dlmf.nist.gov/12.10.E28): [`DLMF.Confluent.IsCylinderGBarNormalizer`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L180) (defined).
+- [12.10.E29](https://dlmf.nist.gov/12.10.E29): [`DLMF.Confluent.pcf_positive_parameter_uniform`](DLMF/ParabolicCylinder/UniformLG2/PositiveAmplitudes.lean#L310) (proved).
+- [12.10.E30](https://dlmf.nist.gov/12.10.E30): [`DLMF.Confluent.pcfOlverVBar`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L95) (defined).
+- [12.10.E31](https://dlmf.nist.gov/12.10.E31): [`DLMF.Confluent.parabolicCylinderU_temme_uniform`](DLMF/ParabolicCylinder/UniformLG2/NegativeParameterEstimates.lean#L615) (proved).
+- [12.10.E32](https://dlmf.nist.gov/12.10.E32): [`DLMF.Confluent.pcfTau`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L191) (defined).
+- [12.10.E33](https://dlmf.nist.gov/12.10.E33): [`DLMF.Confluent.pcfTemmePoly_recurrence`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L274) (proved).
+- [12.10.E34](https://dlmf.nist.gov/12.10.E34): [`DLMF.Confluent.pcfTemmePoly_initial`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L255) (proved).
+- [12.10.E35](https://dlmf.nist.gov/12.10.E35): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L105) (admitted).
+- [12.10.E36](https://dlmf.nist.gov/12.10.E36): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L105) (admitted).
+- [12.10.E37](https://dlmf.nist.gov/12.10.E37): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L105) (admitted).
+- [12.10.E38](https://dlmf.nist.gov/12.10.E38): [`DLMF.Confluent.pcf_airy_uniform`](DLMF/ParabolicCylinder/TurningPoint.lean#L105) (admitted).
+- [12.10.E39](https://dlmf.nist.gov/12.10.E39): [`DLMF.Confluent.pcfZeta`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L293) (defined); [`DLMF.Confluent.pcfInverseZeta_spec`](DLMF/ParabolicCylinder/Uniform/OlverCoefficients.lean#L525) (proved).
+- [12.10.E40](https://dlmf.nist.gov/12.10.E40): [`DLMF.Confluent.pcfPhi`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L93) (defined).
+- [12.10.E41](https://dlmf.nist.gov/12.10.E41): [`DLMF.Confluent.pcfInverseZeta_taylor`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L349) (proved).
+- [12.10.E42](https://dlmf.nist.gov/12.10.E42): [`DLMF.Confluent.pcfAiryA`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L437) (defined); [`DLMF.Confluent.pcfAiryA_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L448) (admitted); [`DLMF.Confluent.pcfAiryB`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L459) (defined); [`DLMF.Confluent.pcfAiryB_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L470) (admitted).
+- [12.10.E43](https://dlmf.nist.gov/12.10.E43): [`DLMF.Confluent.pcfAiryAlpha`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L424) (defined); [`DLMF.Confluent.pcfAiryBeta`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L431) (defined).
+- [12.10.E44](https://dlmf.nist.gov/12.10.E44): [`DLMF.Confluent.pcfAiryCD_derivative`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L560) (admitted).
+- [12.10.E45](https://dlmf.nist.gov/12.10.E45): [`DLMF.Confluent.pcfAiryChi`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L521) (defined); [`DLMF.Confluent.pcfAiryChi_formula`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L527) (proved).
+- [12.10.E46](https://dlmf.nist.gov/12.10.E46): [`DLMF.Confluent.pcfAiryC`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L480) (defined); [`DLMF.Confluent.pcfAiryC_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L491) (admitted); [`DLMF.Confluent.pcfAiryD`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L501) (defined); [`DLMF.Confluent.pcfAiryD_limit`](DLMF/ParabolicCylinder/Uniform/ExpansionData.lean#L511) (admitted).
 
 ### [§12.11 Zeros](https://dlmf.nist.gov/12.11)
 
-- [12.11.E1](https://dlmf.nist.gov/12.11.E1): [`DLMF.Confluent.parabolicCylinderU_complex_zero_strings`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L889) (admitted).
-- [12.11.E2](https://dlmf.nist.gov/12.11.E2): [`DLMF.Confluent.pcfZeroTau`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L877) (defined).
-- [12.11.E3](https://dlmf.nist.gov/12.11.E3): [`DLMF.Confluent.pcfZeroLambda`](DLMF/ParabolicCylinder/AsymptoticsZeros.lean#L883) (defined).
-- [12.11.E4](https://dlmf.nist.gov/12.11.E4): [`DLMF.Confluent.pcf_real_zero_expansion_4`](DLMF/ParabolicCylinder/TurningPoint.lean#L371) (admitted).
-- [12.11.E5](https://dlmf.nist.gov/12.11.E5): [`DLMF.Confluent.pcf_real_zero_expansion_4`](DLMF/ParabolicCylinder/TurningPoint.lean#L371) (admitted).
-- [12.11.E6](https://dlmf.nist.gov/12.11.E6): [`DLMF.Confluent.pcfZeroP1`](DLMF/ParabolicCylinder/TurningPoint.lean#L139) (defined); [`DLMF.Confluent.pcfZeroP1_limit`](DLMF/ParabolicCylinder/TurningPoint.lean#L210) (proved).
-- [12.11.E7](https://dlmf.nist.gov/12.11.E7): [`DLMF.Confluent.pcf_real_zero_expansion_7`](DLMF/ParabolicCylinder/TurningPoint.lean#L382) (admitted).
-- [12.11.E8](https://dlmf.nist.gov/12.11.E8): [`DLMF.Confluent.pcf_real_zero_expansion_7`](DLMF/ParabolicCylinder/TurningPoint.lean#L382) (admitted).
-- [12.11.E9](https://dlmf.nist.gov/12.11.E9): [`DLMF.Confluent.pcfFirstZeroCoeff`](DLMF/ParabolicCylinder/TurningPoint.lean#L393) (defined); [`DLMF.Confluent.pcfFirstZero_expansion`](DLMF/ParabolicCylinder/TurningPoint.lean#L399) (admitted); [`DLMF.Confluent.pcfFirstZero_coefficients`](DLMF/ParabolicCylinder/TurningPoint.lean#L123) (admitted; structural facts only, the printed decimal coefficients are excluded: numerical).
+- [12.11.E1](https://dlmf.nist.gov/12.11.E1): [`DLMF.Confluent.parabolicCylinderU_complex_zero_strings`](DLMF/ParabolicCylinder/ComplexZeros.lean#L989) (proved).
+- [12.11.E2](https://dlmf.nist.gov/12.11.E2): [`DLMF.Confluent.pcfZeroTau`](DLMF/ParabolicCylinder/ComplexZeros.lean#L32) (defined).
+- [12.11.E3](https://dlmf.nist.gov/12.11.E3): [`DLMF.Confluent.pcfZeroLambda`](DLMF/ParabolicCylinder/ComplexZeros.lean#L44) (defined).
+- [12.11.E4](https://dlmf.nist.gov/12.11.E4): [`DLMF.Confluent.pcf_real_zero_expansion_4`](DLMF/ParabolicCylinder/TurningPoint.lean#L371) (admitted); [`DLMF.Confluent.parabolicCylinderU_real_zeros_expansion`](DLMF/ParabolicCylinder/TurningPoint.lean#L438) (admitted).
+- [12.11.E5](https://dlmf.nist.gov/12.11.E5): [`DLMF.Confluent.pcf_real_zero_expansion_4`](DLMF/ParabolicCylinder/TurningPoint.lean#L371) (admitted); [`DLMF.Confluent.parabolicCylinderU_real_zeros_expansion`](DLMF/ParabolicCylinder/TurningPoint.lean#L438) (admitted).
+- [12.11.E6](https://dlmf.nist.gov/12.11.E6): [`DLMF.Confluent.pcfZeroP1`](DLMF/ParabolicCylinder/TurningPoint.lean#L204) (defined); [`DLMF.Confluent.pcfZeroP1_limit`](DLMF/ParabolicCylinder/TurningPoint.lean#L276) (proved).
+- [12.11.E7](https://dlmf.nist.gov/12.11.E7): [`DLMF.Confluent.pcf_real_zero_expansion_7`](DLMF/ParabolicCylinder/TurningPoint.lean#L382) (admitted); [`DLMF.Confluent.parabolicCylinderUDeriv_real_zeros_expansion`](DLMF/ParabolicCylinder/TurningPoint.lean#L449) (admitted).
+- [12.11.E8](https://dlmf.nist.gov/12.11.E8): [`DLMF.Confluent.pcf_real_zero_expansion_7`](DLMF/ParabolicCylinder/TurningPoint.lean#L382) (admitted); [`DLMF.Confluent.parabolicCylinderUDeriv_real_zeros_expansion`](DLMF/ParabolicCylinder/TurningPoint.lean#L449) (admitted).
+- [12.11.E9](https://dlmf.nist.gov/12.11.E9): [`DLMF.Confluent.pcfFirstZeroCoeff`](DLMF/ParabolicCylinder/TurningPoint.lean#L459) (defined); [`DLMF.Confluent.pcfFirstZero_expansion`](DLMF/ParabolicCylinder/TurningPoint.lean#L470) (admitted); [`DLMF.Confluent.pcfFirstZero_coefficients`](DLMF/ParabolicCylinder/TurningPoint.lean#L123) (admitted; structural facts only, the printed decimal coefficients are excluded: numerical).
 
 ### [§12.12 Integrals](https://dlmf.nist.gov/12.12)
 
-- [12.12.E1](https://dlmf.nist.gov/12.12.E1): [`DLMF.Confluent.pcf_integral_1`](DLMF/ParabolicCylinder/Integrals.lean#L426) (proved).
-- [12.12.E2](https://dlmf.nist.gov/12.12.E2): [`DLMF.Confluent.pcf_integral_2`](DLMF/ParabolicCylinder/Integrals.lean#L460) (proved).
-- [12.12.E3](https://dlmf.nist.gov/12.12.E3): [`DLMF.Confluent.pcf_integral_3`](DLMF/ParabolicCylinder/Integrals.lean#L770) (proved).
-- [12.12.E4](https://dlmf.nist.gov/12.12.E4): [`DLMF.Confluent.pcf_integral_4`](DLMF/ParabolicCylinder/Integrals.lean#L1474) (proved).
+- [12.12.E1](https://dlmf.nist.gov/12.12.E1): [`DLMF.Confluent.pcf_integral_1`](DLMF/ParabolicCylinder/Integrals.lean#L426) (proved); [`DLMF.Confluent.hasIntegralAtTop_exp_mul_cpow_mul_parabolicCylinderU`](DLMF/ParabolicCylinder/Integrals/Products.lean#L31) (proved).
+- [12.12.E2](https://dlmf.nist.gov/12.12.E2): [`DLMF.Confluent.pcf_integral_2`](DLMF/ParabolicCylinder/Integrals.lean#L460) (proved); [`DLMF.Confluent.hasIntegralAtTop_exp_three_mul_cpow_mul_parabolicCylinderU`](DLMF/ParabolicCylinder/Integrals/Products.lean#L64) (proved).
+- [12.12.E3](https://dlmf.nist.gov/12.12.E3): [`DLMF.Confluent.pcf_integral_3`](DLMF/ParabolicCylinder/Integrals.lean#L770) (proved); [`DLMF.Confluent.hasIntegralAtTop_div_sq_add_sq_mul_parabolicCylinderU`](DLMF/ParabolicCylinder/Integrals/Products.lean#L372) (proved).
+- [12.12.E4](https://dlmf.nist.gov/12.12.E4): [`DLMF.Confluent.pcf_integral_4`](DLMF/ParabolicCylinder/Integrals.lean#L1474) (proved); [`DLMF.Confluent.hasIntegralAtTop_sq_parabolicCylinderU_add_sq_parabolicCylinderUBar`](DLMF/ParabolicCylinder/Integrals/SquareProducts.lean#L733) (proved).
 
 ### [§12.13 Sums](https://dlmf.nist.gov/12.13)
 
-- [12.13.E1](https://dlmf.nist.gov/12.13.E1): [`DLMF.Confluent.parabolicCylinderU_addition_1`](DLMF/ParabolicCylinder/Relations.lean#L373) (proved).
-- [12.13.E2](https://dlmf.nist.gov/12.13.E2): [`DLMF.Confluent.parabolicCylinderU_addition_2`](DLMF/ParabolicCylinder/Relations.lean#L391) (proved).
-- [12.13.E3](https://dlmf.nist.gov/12.13.E3): [`DLMF.Confluent.parabolicCylinderV_addition_3`](DLMF/ParabolicCylinder/Relations.lean#L410) (proved).
-- [12.13.E4](https://dlmf.nist.gov/12.13.E4): [`DLMF.Confluent.parabolicCylinderV_addition_4`](DLMF/ParabolicCylinder/Relations.lean#L429) (proved).
-- [12.13.E5](https://dlmf.nist.gov/12.13.E5): [`DLMF.Confluent.parabolicCylinderU_rotational_addition`](DLMF/ParabolicCylinder/Relations.lean#L447) (admitted).
+- [12.13.E1](https://dlmf.nist.gov/12.13.E1): [`DLMF.Confluent.parabolicCylinderU_addition_1`](DLMF/ParabolicCylinder/Relations.lean#L373) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderU_add_sub`](DLMF/ParabolicCylinder/Relations.lean#L388) (proved).
+- [12.13.E2](https://dlmf.nist.gov/12.13.E2): [`DLMF.Confluent.parabolicCylinderU_addition_2`](DLMF/ParabolicCylinder/Relations.lean#L391) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderU_add_add`](DLMF/ParabolicCylinder/Relations.lean#L406) (proved).
+- [12.13.E3](https://dlmf.nist.gov/12.13.E3): [`DLMF.Confluent.parabolicCylinderV_addition_3`](DLMF/ParabolicCylinder/Relations.lean#L410) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderV_add_sub`](DLMF/ParabolicCylinder/Relations.lean#L425) (proved).
+- [12.13.E4](https://dlmf.nist.gov/12.13.E4): [`DLMF.Confluent.parabolicCylinderV_addition_4`](DLMF/ParabolicCylinder/Relations.lean#L429) (proved); [`DLMF.Confluent.hasSum_parabolicCylinderV_add_add`](DLMF/ParabolicCylinder/Relations.lean#L444) (proved).
+- [12.13.E5](https://dlmf.nist.gov/12.13.E5): [`DLMF.Confluent.parabolicCylinderU_rotational_addition`](DLMF/ParabolicCylinder/Relations.lean#L462) (admitted).
 - [12.13.E6](https://dlmf.nist.gov/12.13.E6): refuted; see the proved [counterexample](DLMF/ParabolicCylinder/SourceChecks.lean).
 
 ### [§12.14 The Function 𝑊(𝑎,𝑥)](https://dlmf.nist.gov/12.14)
 
-- [12.14.E1](https://dlmf.nist.gov/12.14.E1): [`DLMF.Confluent.pcfWZero`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L49) (defined); [`DLMF.Confluent.pcfW_initial`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L79) (proved).
-- [12.14.E2](https://dlmf.nist.gov/12.14.E2): [`DLMF.Confluent.pcfWDerivZero`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L55) (defined); [`DLMF.Confluent.pcfW_initial`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L79) (proved).
-- [12.14.E3](https://dlmf.nist.gov/12.14.E3): [`DLMF.Confluent.pcfW_wronskian`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L262) (proved).
-- [12.14.E4](https://dlmf.nist.gov/12.14.E4): [`DLMF.Confluent.pcfW_connection`](DLMF/ParabolicCylinder/Weber/Representations.lean#L98) (proved).
-- [12.14.E5](https://dlmf.nist.gov/12.14.E5): [`DLMF.Confluent.pcfWK`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L272) (defined); [`DLMF.Confluent.pcfWK_recip`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L277) (proved).
-- [12.14.E6](https://dlmf.nist.gov/12.14.E6): [`DLMF.Confluent.pcfWRho`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L379) (defined).
-- [12.14.E7](https://dlmf.nist.gov/12.14.E7): [`DLMF.Confluent.pcfGammaPhase`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L291) (defined); [`DLMF.Confluent.pcfGammaPhase_spec`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L313) (proved).
-- [12.14.E8](https://dlmf.nist.gov/12.14.E8): [`DLMF.Confluent.pcfW`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L73) (defined).
-- [12.14.E9](https://dlmf.nist.gov/12.14.E9): [`DLMF.Confluent.pcfWEven_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L312) (proved).
-- [12.14.E10](https://dlmf.nist.gov/12.14.E10): [`DLMF.Confluent.pcfWOdd_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L333) (proved).
-- [12.14.E11](https://dlmf.nist.gov/12.14.E11): [`DLMF.Confluent.pcfWEven_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L312) (proved); [`DLMF.Confluent.pcfWOdd_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L333) (proved).
-- [12.14.E12](https://dlmf.nist.gov/12.14.E12): [`DLMF.Confluent.pcfWEven_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L312) (proved); [`DLMF.Confluent.pcfWOdd_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L333) (proved).
-- [12.14.E13](https://dlmf.nist.gov/12.14.E13): [`DLMF.Confluent.pcfW_zero_bessel_1`](DLMF/ParabolicCylinder/Weber/Representations.lean#L555) (proved); [`DLMF.Confluent.pcfW_zero_bessel_2`](DLMF/ParabolicCylinder/Weber/Representations.lean#L575) (proved).
-- [12.14.E14](https://dlmf.nist.gov/12.14.E14): [`DLMF.Confluent.pcfW_zero_bessel_deriv_1`](DLMF/ParabolicCylinder/Weber/Representations.lean#L565) (proved); [`DLMF.Confluent.pcfW_zero_bessel_deriv_2`](DLMF/ParabolicCylinder/Weber/Representations.lean#L586) (proved).
-- [12.14.E15](https://dlmf.nist.gov/12.14.E15): [`DLMF.Confluent.pcfWEven`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L61) (defined); [`DLMF.Confluent.pcfWEven_kummer`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L114) (proved).
-- [12.14.E16](https://dlmf.nist.gov/12.14.E16): [`DLMF.Confluent.pcfWOdd`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L67) (defined); [`DLMF.Confluent.pcfWOdd_kummer`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L128) (proved).
-- [12.14.E17](https://dlmf.nist.gov/12.14.E17): [`DLMF.Confluent.pcfWS`](DLMF/ParabolicCylinder/Weber/Representations.lean#L625) (defined); [`DLMF.Confluent.pcfW_amplitude`](DLMF/ParabolicCylinder/Weber/Representations.lean#L630) (proved).
-- [12.14.E18](https://dlmf.nist.gov/12.14.E18): [`DLMF.Confluent.pcfWS`](DLMF/ParabolicCylinder/Weber/Representations.lean#L625) (defined); [`DLMF.Confluent.pcfW_amplitude`](DLMF/ParabolicCylinder/Weber/Representations.lean#L630) (proved).
-- [12.14.E19](https://dlmf.nist.gov/12.14.E19): [`DLMF.Confluent.pcfWOmega`](DLMF/ParabolicCylinder/Weber/Representations.lean#L597) (defined).
-- [12.14.E20](https://dlmf.nist.gov/12.14.E20): [`DLMF.Confluent.pcfWS_asymptotic`](DLMF/ParabolicCylinder/Weber/Representations.lean#L744) (proved).
-- [12.14.E21](https://dlmf.nist.gov/12.14.E21): [`DLMF.Confluent.pcfWS_asymptotic`](DLMF/ParabolicCylinder/Weber/Representations.lean#L744) (proved).
-- [12.14.E22](https://dlmf.nist.gov/12.14.E22): [`DLMF.Confluent.pcfWCoeff`](DLMF/ParabolicCylinder/Weber/Representations.lean#L675) (defined); Gamma/Pochhammer identity: Mathlib `Complex.Gamma_add_nat_div_Gamma_eq` (recorded with `dlmf_upstream`).
-- [12.14.E23](https://dlmf.nist.gov/12.14.E23): [`DLMF.Confluent.pcfWS_asymptotic`](DLMF/ParabolicCylinder/Weber/Representations.lean#L744) (proved).
-- [12.14.E24](https://dlmf.nist.gov/12.14.E24): [`DLMF.Confluent.pcfW_parameter_scaling`](DLMF/ParabolicCylinder/WeberUniform.lean#L39) (proved).
-- [12.14.E25](https://dlmf.nist.gov/12.14.E25): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L84) (admitted).
-- [12.14.E26](https://dlmf.nist.gov/12.14.E26): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L84) (admitted).
-- [12.14.E27](https://dlmf.nist.gov/12.14.E27): [`DLMF.Confluent.pcfWSigma`](DLMF/ParabolicCylinder/WeberUniform.lean#L60) (defined).
-- [12.14.E28](https://dlmf.nist.gov/12.14.E28): [`DLMF.Confluent.pcfWOlverL`](DLMF/ParabolicCylinder/WeberUniform.lean#L70) (defined).
-- [12.14.E29](https://dlmf.nist.gov/12.14.E29): [`DLMF.Confluent.IsCylinderLNormalizer`](DLMF/ParabolicCylinder/WeberUniform.lean#L76) (defined).
-- [12.14.E30](https://dlmf.nist.gov/12.14.E30): [`DLMF.Confluent.IsCylinderLNormalizer`](DLMF/ParabolicCylinder/WeberUniform.lean#L76) (defined).
-- [12.14.E31](https://dlmf.nist.gov/12.14.E31): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L84) (admitted).
-- [12.14.E32](https://dlmf.nist.gov/12.14.E32): [`DLMF.Confluent.pcfW_airy_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L120) (admitted).
-- [12.14.E33](https://dlmf.nist.gov/12.14.E33): [`DLMF.Confluent.pcfW_airy_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L120) (admitted).
-- [12.14.E34](https://dlmf.nist.gov/12.14.E34): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L84) (admitted).
-- [12.14.E35](https://dlmf.nist.gov/12.14.E35): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L84) (admitted).
-- [12.14.E36](https://dlmf.nist.gov/12.14.E36): [`DLMF.Confluent.pcfWSigmaBar`](DLMF/ParabolicCylinder/WeberUniform.lean#L65) (defined).
-- [12.14.E37](https://dlmf.nist.gov/12.14.E37): [`DLMF.Confluent.pcfWF`](DLMF/ParabolicCylinder/Weber/Representations.lean#L785) (defined); [`DLMF.Confluent.pcfWTheta`](DLMF/ParabolicCylinder/Weber/Representations.lean#L790) (defined); [`DLMF.Confluent.pcfWF_phase`](DLMF/ParabolicCylinder/Weber/Representations.lean#L796) (proved).
-- [12.14.E38](https://dlmf.nist.gov/12.14.E38): [`DLMF.Confluent.pcfWG`](DLMF/ParabolicCylinder/Weber/Representations.lean#L818) (defined); [`DLMF.Confluent.pcfWPsi`](DLMF/ParabolicCylinder/Weber/Representations.lean#L823) (defined); [`DLMF.Confluent.pcfWG_phase`](DLMF/ParabolicCylinder/Weber/Representations.lean#L829) (proved).
+- [12.14.E1](https://dlmf.nist.gov/12.14.E1): [`DLMF.Confluent.pcfWZero`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L53) (defined); [`DLMF.Confluent.pcfW_initial`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L88) (proved).
+- [12.14.E2](https://dlmf.nist.gov/12.14.E2): [`DLMF.Confluent.pcfWDerivZero`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L60) (defined); [`DLMF.Confluent.pcfW_initial`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L88) (proved).
+- [12.14.E3](https://dlmf.nist.gov/12.14.E3): [`DLMF.Confluent.pcfW_wronskian`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L268) (proved).
+- [12.14.E4](https://dlmf.nist.gov/12.14.E4): [`DLMF.Confluent.pcfW_connection`](DLMF/ParabolicCylinder/Weber/Representations.lean#L111) (proved).
+- [12.14.E5](https://dlmf.nist.gov/12.14.E5): [`DLMF.Confluent.pcfWK`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L277) (defined); [`DLMF.Confluent.pcfWK_recip`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L283) (proved).
+- [12.14.E6](https://dlmf.nist.gov/12.14.E6): [`DLMF.Confluent.pcfWRho`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L386) (defined).
+- [12.14.E7](https://dlmf.nist.gov/12.14.E7): [`DLMF.Confluent.pcfGammaPhase`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L297) (defined); [`DLMF.Confluent.pcfGammaPhase_spec`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L320) (proved).
+- [12.14.E8](https://dlmf.nist.gov/12.14.E8): [`DLMF.Confluent.pcfW`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L81) (defined).
+- [12.14.E9](https://dlmf.nist.gov/12.14.E9): [`DLMF.Confluent.pcfWEven_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L326) (proved).
+- [12.14.E10](https://dlmf.nist.gov/12.14.E10): [`DLMF.Confluent.pcfWOdd_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L347) (proved).
+- [12.14.E11](https://dlmf.nist.gov/12.14.E11): [`DLMF.Confluent.pcfWEven_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L326) (proved); [`DLMF.Confluent.pcfWOdd_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L347) (proved).
+- [12.14.E12](https://dlmf.nist.gov/12.14.E12): [`DLMF.Confluent.pcfWEven_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L326) (proved); [`DLMF.Confluent.pcfWOdd_series`](DLMF/ParabolicCylinder/Weber/Representations.lean#L347) (proved).
+- [12.14.E13](https://dlmf.nist.gov/12.14.E13): [`DLMF.Confluent.pcfW_zero_bessel_1`](DLMF/ParabolicCylinder/Weber/Representations.lean#L555) (proved); [`DLMF.Confluent.pcfW_zero_bessel_2`](DLMF/ParabolicCylinder/Weber/Representations.lean#L575) (proved); [`DLMF.Confluent.pcfW_zero_eq_besselJ`](DLMF/ParabolicCylinder/Weber/Representations.lean#L569) (proved); [`DLMF.Confluent.pcfW_zero_neg_eq_besselJ`](DLMF/ParabolicCylinder/Weber/Representations.lean#L589) (proved).
+- [12.14.E14](https://dlmf.nist.gov/12.14.E14): [`DLMF.Confluent.pcfW_zero_bessel_deriv_1`](DLMF/ParabolicCylinder/Weber/Representations.lean#L565) (proved); [`DLMF.Confluent.pcfW_zero_bessel_deriv_2`](DLMF/ParabolicCylinder/Weber/Representations.lean#L586) (proved); [`DLMF.Confluent.hasDerivAt_pcfW_zero_besselJ`](DLMF/ParabolicCylinder/Weber/Representations.lean#L579) (proved); [`DLMF.Confluent.hasDerivAt_pcfW_zero_neg_besselJ`](DLMF/ParabolicCylinder/Weber/Representations.lean#L600) (proved).
+- [12.14.E15](https://dlmf.nist.gov/12.14.E15): [`DLMF.Confluent.pcfWEven`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L67) (defined); [`DLMF.Confluent.pcfWEven_kummer`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L122) (proved).
+- [12.14.E16](https://dlmf.nist.gov/12.14.E16): [`DLMF.Confluent.pcfWOdd`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L74) (defined); [`DLMF.Confluent.pcfWOdd_kummer`](DLMF/ParabolicCylinder/Weber/Solutions.lean#L135) (proved).
+- [12.14.E17](https://dlmf.nist.gov/12.14.E17): [`DLMF.Confluent.pcfWS`](DLMF/ParabolicCylinder/Weber/Representations.lean#L640) (defined); [`DLMF.Confluent.pcfW_amplitude`](DLMF/ParabolicCylinder/Weber/Representations.lean#L646) (proved).
+- [12.14.E18](https://dlmf.nist.gov/12.14.E18): [`DLMF.Confluent.pcfWS`](DLMF/ParabolicCylinder/Weber/Representations.lean#L640) (defined); [`DLMF.Confluent.pcfW_amplitude`](DLMF/ParabolicCylinder/Weber/Representations.lean#L646) (proved).
+- [12.14.E19](https://dlmf.nist.gov/12.14.E19): [`DLMF.Confluent.pcfWOmega`](DLMF/ParabolicCylinder/Weber/Representations.lean#L611) (defined).
+- [12.14.E20](https://dlmf.nist.gov/12.14.E20): [`DLMF.Confluent.pcfWS_asymptotic`](DLMF/ParabolicCylinder/Weber/Representations.lean#L759) (proved).
+- [12.14.E21](https://dlmf.nist.gov/12.14.E21): [`DLMF.Confluent.pcfWS_asymptotic`](DLMF/ParabolicCylinder/Weber/Representations.lean#L759) (proved).
+- [12.14.E22](https://dlmf.nist.gov/12.14.E22): [`DLMF.Confluent.pcfWCoeff`](DLMF/ParabolicCylinder/Weber/Representations.lean#L689) (defined); Gamma/Pochhammer identity: Mathlib `Complex.Gamma_add_nat_div_Gamma_eq` (recorded with `dlmf_upstream`).
+- [12.14.E23](https://dlmf.nist.gov/12.14.E23): [`DLMF.Confluent.pcfWS_asymptotic`](DLMF/ParabolicCylinder/Weber/Representations.lean#L759) (proved).
+- [12.14.E24](https://dlmf.nist.gov/12.14.E24): [`DLMF.Confluent.pcfW_parameter_scaling`](DLMF/ParabolicCylinder/WeberUniform.lean#L41) (proved).
+- [12.14.E25](https://dlmf.nist.gov/12.14.E25): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L89) (admitted).
+- [12.14.E26](https://dlmf.nist.gov/12.14.E26): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L89) (admitted).
+- [12.14.E27](https://dlmf.nist.gov/12.14.E27): [`DLMF.Confluent.pcfWSigma`](DLMF/ParabolicCylinder/WeberUniform.lean#L61) (defined).
+- [12.14.E28](https://dlmf.nist.gov/12.14.E28): [`DLMF.Confluent.pcfWOlverL`](DLMF/ParabolicCylinder/WeberUniform.lean#L73) (defined).
+- [12.14.E29](https://dlmf.nist.gov/12.14.E29): [`DLMF.Confluent.IsCylinderLNormalizer`](DLMF/ParabolicCylinder/WeberUniform.lean#L80) (defined).
+- [12.14.E30](https://dlmf.nist.gov/12.14.E30): [`DLMF.Confluent.IsCylinderLNormalizer`](DLMF/ParabolicCylinder/WeberUniform.lean#L80) (defined).
+- [12.14.E31](https://dlmf.nist.gov/12.14.E31): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L89) (admitted).
+- [12.14.E32](https://dlmf.nist.gov/12.14.E32): [`DLMF.Confluent.pcfW_airy_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L128) (admitted).
+- [12.14.E33](https://dlmf.nist.gov/12.14.E33): [`DLMF.Confluent.pcfW_airy_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L128) (admitted).
+- [12.14.E34](https://dlmf.nist.gov/12.14.E34): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L89) (admitted).
+- [12.14.E35](https://dlmf.nist.gov/12.14.E35): [`DLMF.Confluent.pcfW_elementary_uniform`](DLMF/ParabolicCylinder/WeberUniform.lean#L89) (admitted).
+- [12.14.E36](https://dlmf.nist.gov/12.14.E36): [`DLMF.Confluent.pcfWSigmaBar`](DLMF/ParabolicCylinder/WeberUniform.lean#L67) (defined).
+- [12.14.E37](https://dlmf.nist.gov/12.14.E37): [`DLMF.Confluent.pcfWF`](DLMF/ParabolicCylinder/Weber/Representations.lean#L799) (defined); [`DLMF.Confluent.pcfWTheta`](DLMF/ParabolicCylinder/Weber/Representations.lean#L805) (defined); [`DLMF.Confluent.pcfWF_phase`](DLMF/ParabolicCylinder/Weber/Representations.lean#L812) (proved).
+- [12.14.E38](https://dlmf.nist.gov/12.14.E38): [`DLMF.Confluent.pcfWG`](DLMF/ParabolicCylinder/Weber/Representations.lean#L834) (defined); [`DLMF.Confluent.pcfWPsi`](DLMF/ParabolicCylinder/Weber/Representations.lean#L840) (defined); [`DLMF.Confluent.pcfWG_phase`](DLMF/ParabolicCylinder/Weber/Representations.lean#L847) (proved).
 
 ### [§12.15 Generalized Parabolic Cylinder Functions](https://dlmf.nist.gov/12.15)
 
-- [12.15.E1](https://dlmf.nist.gov/12.15.E1): [`DLMF.Confluent.IsGeneralizedCylinderSolution`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L86) (defined).
+- [12.15.E1](https://dlmf.nist.gov/12.15.E1): [`DLMF.Confluent.IsGeneralizedCylinderSolution`](DLMF/ParabolicCylinder/Basic/EquationAndPhaseData.lean#L134) (defined).
 
 ### [§12.18 Methods of Computation](https://dlmf.nist.gov/12.18)
 
@@ -787,337 +787,337 @@ No selected numbered equations. Mathematical prose is recorded in the module inv
 
 ### [§14.2 Differential Equations](https://dlmf.nist.gov/14.2)
 
-- [14.2.E1](https://dlmf.nist.gov/14.2.E1): [`ferrersP_ode`](DLMF/Legendre/Basic/Properties.lean#L168) (proved).
-- [14.2.E2](https://dlmf.nist.gov/14.2.E2): [`legendreP_ode`](DLMF/Legendre/Basic/Properties.lean#L114) (proved); [`DLMF.Legendre.legendreQ_ode`](DLMF/Legendre/Basic/Properties.lean#L304) (proved); [`DLMF.Legendre.associatedP_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L218) (proved); [`DLMF.Legendre.olverQ_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L353) (proved); [`DLMF.Legendre.ferrersQ_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L517) (proved).
-- [14.2.E3](https://dlmf.nist.gov/14.2.E3): [`DLMF.Legendre.ferrers_wronskian_3`](DLMF/Legendre/Associated/Wronskians.lean#L309) (proved).
-- [14.2.E4](https://dlmf.nist.gov/14.2.E4): [`DLMF.Legendre.ferrers_wronskian_4`](DLMF/Legendre/Associated/Wronskians.lean#L331) (proved).
-- [14.2.E5](https://dlmf.nist.gov/14.2.E5): [`DLMF.Legendre.ferrers_wronskian_5`](DLMF/Legendre/AssociatedRecurrences.lean#L631) (proved).
-- [14.2.E6](https://dlmf.nist.gov/14.2.E6): [`DLMF.Legendre.ferrers_wronskian_6`](DLMF/Legendre/Associated/Wronskians.lean#L346) (proved).
-- [14.2.E7](https://dlmf.nist.gov/14.2.E7): [`DLMF.Legendre.ferrers_wronskian_7`](DLMF/Legendre/Associated/Wronskians.lean#L381) (proved); [`DLMF.Legendre.associated_wronskian_7`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L317) (proved).
-- [14.2.E8](https://dlmf.nist.gov/14.2.E8): [`DLMF.Legendre.associated_wronskian_8`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L594) (proved).
-- [14.2.E9](https://dlmf.nist.gov/14.2.E9): [`DLMF.Legendre.associated_wronskian_9`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L688) (proved).
-- [14.2.E10](https://dlmf.nist.gov/14.2.E10): [`DLMF.Legendre.associated_wronskian_10`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L622) (proved).
-- [14.2.E11](https://dlmf.nist.gov/14.2.E11): [`DLMF.Legendre.associated_wronskian_11`](DLMF/Legendre/AssociatedRecurrences.lean#L1079) (proved).
+- [14.2.E1](https://dlmf.nist.gov/14.2.E1): [`ferrersP_ode`](DLMF/Legendre/Basic/Properties.lean#L169) (proved).
+- [14.2.E2](https://dlmf.nist.gov/14.2.E2): [`legendreP_ode`](DLMF/Legendre/Basic/Properties.lean#L115) (proved); [`DLMF.Legendre.legendreQ_ode`](DLMF/Legendre/Basic/Properties.lean#L305) (proved); [`DLMF.Legendre.associatedP_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L225) (proved); [`DLMF.Legendre.olverQ_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L360) (proved); [`DLMF.Legendre.ferrersQ_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L524) (proved).
+- [14.2.E3](https://dlmf.nist.gov/14.2.E3): [`DLMF.Legendre.ferrers_wronskian_3`](DLMF/Legendre/Associated/Wronskians.lean#L320) (proved).
+- [14.2.E4](https://dlmf.nist.gov/14.2.E4): [`DLMF.Legendre.ferrers_wronskian_4`](DLMF/Legendre/Associated/Wronskians.lean#L342) (proved).
+- [14.2.E5](https://dlmf.nist.gov/14.2.E5): [`DLMF.Legendre.ferrers_wronskian_5`](DLMF/Legendre/HypergeometricRecurrences.lean#L627) (proved).
+- [14.2.E6](https://dlmf.nist.gov/14.2.E6): [`DLMF.Legendre.ferrers_wronskian_6`](DLMF/Legendre/Associated/Wronskians.lean#L357) (proved).
+- [14.2.E7](https://dlmf.nist.gov/14.2.E7): [`DLMF.Legendre.ferrers_wronskian_7`](DLMF/Legendre/Associated/Wronskians.lean#L392) (proved); [`DLMF.Legendre.associated_wronskian_7`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L328) (proved).
+- [14.2.E8](https://dlmf.nist.gov/14.2.E8): [`DLMF.Legendre.associated_wronskian_8`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L605) (proved).
+- [14.2.E9](https://dlmf.nist.gov/14.2.E9): [`DLMF.Legendre.associated_wronskian_9`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L699) (proved).
+- [14.2.E10](https://dlmf.nist.gov/14.2.E10): [`DLMF.Legendre.associated_wronskian_10`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L633) (proved).
+- [14.2.E11](https://dlmf.nist.gov/14.2.E11): [`DLMF.Legendre.associated_wronskian_11`](DLMF/Legendre/AssociatedRecurrences.lean#L457) (proved).
 
 ### [§14.3 Definitions and Hypergeometric Representations](https://dlmf.nist.gov/14.3)
 
-- [14.3.E1](https://dlmf.nist.gov/14.3.E1): [`ferrersP`](DLMF/Legendre/Basic/Functions.lean#L37) (defined).
-- [14.3.E2](https://dlmf.nist.gov/14.3.E2): [`DLMF.Legendre.ferrersQ_hypergeometric`](DLMF/Legendre/Associated/QuadraticFerrers.lean#L512) (proved); [`DLMF.Legendre.ferrersQ_order_limit`](DLMF/Legendre/Associated/QuadraticFerrers.lean#L624) (proved).
-- [14.3.E3](https://dlmf.nist.gov/14.3.E3): [`DLMF.Legendre.legendreGaussF`](DLMF/Legendre/Hypergeometric.lean#L56) (defined); [`DLMF.Legendre.legendreGaussF_normalization`](DLMF/Legendre/Hypergeometric.lean#L62) (proved).
-- [14.3.E4](https://dlmf.nist.gov/14.3.E4): [`DLMF.Legendre.ferrersP_integer_hypergeometric_4`](DLMF/Legendre/Hypergeometric.lean#L70) (proved).
-- [14.3.E5](https://dlmf.nist.gov/14.3.E5): [`DLMF.Legendre.ferrersP_integer_hypergeometric_5`](DLMF/Legendre/Hypergeometric.lean#L90) (proved).
-- [14.3.E6](https://dlmf.nist.gov/14.3.E6): [`legendreP`](DLMF/Legendre/Basic/Functions.lean#L32) (defined); [`DLMF.Legendre.associatedP`](DLMF/Legendre/Basic/Associated.lean#L45) (defined).
-- [14.3.E7](https://dlmf.nist.gov/14.3.E7): [`DLMF.Legendre.legendreQ`](DLMF/Legendre/Basic/Functions.lean#L44) (defined); [`DLMF.Legendre.associatedQ`](DLMF/Legendre/Basic/Associated.lean#L58) (defined).
-- [14.3.E8](https://dlmf.nist.gov/14.3.E8): [`DLMF.Legendre.associatedP_integer_hypergeometric_8`](DLMF/Legendre/Hypergeometric.lean#L108) (proved).
-- [14.3.E9](https://dlmf.nist.gov/14.3.E9): [`DLMF.Legendre.associated_hypergeometric_9`](DLMF/Legendre/Hypergeometric.lean#L127) (proved).
-- [14.3.E10](https://dlmf.nist.gov/14.3.E10): [`DLMF.Legendre.olverQ`](DLMF/Legendre/Basic/Associated.lean#L52) (defined); [`DLMF.Legendre.olverQ_normalization`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L122) (proved).
-- [14.3.E11](https://dlmf.nist.gov/14.3.E11): [`DLMF.Legendre.ferrersP_w1_w2`](DLMF/Legendre/Associated/QuadraticFerrers.lean#L99) (proved).
-- [14.3.E12](https://dlmf.nist.gov/14.3.E12): [`DLMF.Legendre.ferrersQ`](DLMF/Legendre/Basic/Associated.lean#L83) (defined).
-- [14.3.E13](https://dlmf.nist.gov/14.3.E13): [`DLMF.Legendre.ferrersW1`](DLMF/Legendre/Basic/Associated.lean#L69) (defined).
-- [14.3.E14](https://dlmf.nist.gov/14.3.E14): [`DLMF.Legendre.ferrersW2`](DLMF/Legendre/Basic/Associated.lean#L76) (defined).
-- [14.3.E15](https://dlmf.nist.gov/14.3.E15): [`DLMF.Legendre.associated_hypergeometric_15`](DLMF/Legendre/Hypergeometric.lean#L139) (proved).
-- [14.3.E16](https://dlmf.nist.gov/14.3.E16): [`DLMF.Legendre.associated_hypergeometric_16`](DLMF/Legendre/Hypergeometric.lean#L148) (proved).
-- [14.3.E17](https://dlmf.nist.gov/14.3.E17): [`DLMF.Legendre.associatedP_square_hypergeometric`](DLMF/Legendre/Continuation/SquareHypergeometric.lean#L243) (proved).
-- [14.3.E18](https://dlmf.nist.gov/14.3.E18): [`DLMF.Legendre.associated_hypergeometric_18`](DLMF/Legendre/Hypergeometric.lean#L300) (proved).
-- [14.3.E19](https://dlmf.nist.gov/14.3.E19): [`DLMF.Legendre.olverQ_linear_hypergeometric`](DLMF/Legendre/Hypergeometric.lean#L512) (proved).
-- [14.3.E20](https://dlmf.nist.gov/14.3.E20): [`DLMF.Legendre.associated_hypergeometric_20`](DLMF/Legendre/Hypergeometric.lean#L309) (proved).
-- [14.3.E21](https://dlmf.nist.gov/14.3.E21): [`DLMF.Legendre.ferrersP_gegenbauer`](DLMF/Legendre/RelatedFunctions.lean#L51) (proved).
-- [14.3.E22](https://dlmf.nist.gov/14.3.E22): [`DLMF.Legendre.associatedP_gegenbauer`](DLMF/Legendre/RelatedFunctions.lean#L104) (proved).
-- [14.3.E23](https://dlmf.nist.gov/14.3.E23): [`DLMF.Legendre.associatedP_jacobi`](DLMF/Legendre/RelatedFunctions.lean#L159) (proved).
+- [14.3.E1](https://dlmf.nist.gov/14.3.E1): [`ferrersP`](DLMF/Legendre/Basic/Functions.lean#L41) (defined).
+- [14.3.E2](https://dlmf.nist.gov/14.3.E2): [`DLMF.Legendre.ferrersQ_hypergeometric`](DLMF/Legendre/Associated/QuadraticFerrers.lean#L528) (proved); [`DLMF.Legendre.ferrersQ_order_limit`](DLMF/Legendre/Associated/QuadraticFerrers.lean#L640) (proved).
+- [14.3.E3](https://dlmf.nist.gov/14.3.E3): [`DLMF.Legendre.legendreGaussF`](DLMF/Legendre/GaussRepresentations.lean#L67) (defined); [`DLMF.Legendre.legendreGaussF_normalization`](DLMF/Legendre/GaussRepresentations.lean#L78) (proved).
+- [14.3.E4](https://dlmf.nist.gov/14.3.E4): [`DLMF.Legendre.ferrersP_integer_hypergeometric_4`](DLMF/Legendre/GaussRepresentations.lean#L86) (proved).
+- [14.3.E5](https://dlmf.nist.gov/14.3.E5): [`DLMF.Legendre.ferrersP_integer_hypergeometric_5`](DLMF/Legendre/GaussRepresentations.lean#L106) (proved).
+- [14.3.E6](https://dlmf.nist.gov/14.3.E6): [`legendreP`](DLMF/Legendre/Basic/Functions.lean#L31) (defined); [`DLMF.Legendre.associatedP`](DLMF/Legendre/Basic/Associated.lean#L52) (defined).
+- [14.3.E7](https://dlmf.nist.gov/14.3.E7): [`DLMF.Legendre.legendreQ`](DLMF/Legendre/Basic/Functions.lean#L55) (defined); [`DLMF.Legendre.associatedQ`](DLMF/Legendre/Basic/Associated.lean#L83) (defined).
+- [14.3.E8](https://dlmf.nist.gov/14.3.E8): [`DLMF.Legendre.associatedP_integer_hypergeometric_8`](DLMF/Legendre/GaussRepresentations.lean#L124) (proved).
+- [14.3.E9](https://dlmf.nist.gov/14.3.E9): [`DLMF.Legendre.associated_hypergeometric_9`](DLMF/Legendre/GaussRepresentations.lean#L143) (proved).
+- [14.3.E10](https://dlmf.nist.gov/14.3.E10): [`DLMF.Legendre.olverQ`](DLMF/Legendre/Basic/Associated.lean#L66) (defined); [`DLMF.Legendre.olverQ_normalization`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L129) (proved).
+- [14.3.E11](https://dlmf.nist.gov/14.3.E11): [`DLMF.Legendre.ferrersP_w1_w2`](DLMF/Legendre/Associated/QuadraticFerrers.lean#L100) (proved).
+- [14.3.E12](https://dlmf.nist.gov/14.3.E12): [`DLMF.Legendre.ferrersQ`](DLMF/Legendre/Basic/Associated.lean#L134) (defined).
+- [14.3.E13](https://dlmf.nist.gov/14.3.E13): [`DLMF.Legendre.ferrersW1`](DLMF/Legendre/Basic/Associated.lean#L106) (defined).
+- [14.3.E14](https://dlmf.nist.gov/14.3.E14): [`DLMF.Legendre.ferrersW2`](DLMF/Legendre/Basic/Associated.lean#L120) (defined).
+- [14.3.E15](https://dlmf.nist.gov/14.3.E15): [`DLMF.Legendre.associated_hypergeometric_15`](DLMF/Legendre/GaussRepresentations.lean#L155) (proved).
+- [14.3.E16](https://dlmf.nist.gov/14.3.E16): [`DLMF.Legendre.associated_hypergeometric_16`](DLMF/Legendre/GaussRepresentations.lean#L164) (proved).
+- [14.3.E17](https://dlmf.nist.gov/14.3.E17): [`DLMF.Legendre.associatedP_square_hypergeometric`](DLMF/Legendre/Continuation/SquareHypergeometric.lean#L246) (proved).
+- [14.3.E18](https://dlmf.nist.gov/14.3.E18): [`DLMF.Legendre.associated_hypergeometric_18`](DLMF/Legendre/GaussRepresentations.lean#L316) (proved).
+- [14.3.E19](https://dlmf.nist.gov/14.3.E19): [`DLMF.Legendre.olverQ_linear_hypergeometric`](DLMF/Legendre/GaussRepresentations.lean#L528) (proved).
+- [14.3.E20](https://dlmf.nist.gov/14.3.E20): [`DLMF.Legendre.associated_hypergeometric_20`](DLMF/Legendre/GaussRepresentations.lean#L325) (proved).
+- [14.3.E21](https://dlmf.nist.gov/14.3.E21): [`DLMF.Legendre.ferrersP_gegenbauer`](DLMF/Legendre/RelatedFunctions.lean#L76) (proved).
+- [14.3.E22](https://dlmf.nist.gov/14.3.E22): [`DLMF.Legendre.associatedP_gegenbauer`](DLMF/Legendre/RelatedFunctions.lean#L129) (proved).
+- [14.3.E23](https://dlmf.nist.gov/14.3.E23): [`DLMF.Legendre.associatedP_jacobi`](DLMF/Legendre/RelatedFunctions.lean#L184) (proved).
 
 ### [§14.5 Special Values](https://dlmf.nist.gov/14.5)
 
-- [14.5.E1](https://dlmf.nist.gov/14.5.E1): [`DLMF.Legendre.legendreP_zero_arg`](DLMF/Legendre/Recurrences.lean#L98) (proved); [`DLMF.Legendre.ferrersP_zero_1`](DLMF/Legendre/SpecialValues.lean#L56) (proved).
-- [14.5.E2](https://dlmf.nist.gov/14.5.E2): [`DLMF.Legendre.ferrersP_zero_2`](DLMF/Legendre/SpecialValues.lean#L79) (proved).
-- [14.5.E3](https://dlmf.nist.gov/14.5.E3): [`DLMF.Legendre.ferrersQ_zero_3`](DLMF/Legendre/SpecialValues.lean#L106) (proved).
-- [14.5.E4](https://dlmf.nist.gov/14.5.E4): [`DLMF.Legendre.ferrersQ_zero_4`](DLMF/Legendre/SpecialValues.lean#L124) (proved).
-- [14.5.E5](https://dlmf.nist.gov/14.5.E5): [`DLMF.Legendre.ferrersP_degree_0`](DLMF/Legendre/SpecialValues.lean#L155) (proved); [`DLMF.Legendre.associatedP_degree_0`](DLMF/Legendre/SpecialValues.lean#L191) (proved).
-- [14.5.E6](https://dlmf.nist.gov/14.5.E6): [`DLMF.Legendre.ferrersP_degree_1`](DLMF/Legendre/SpecialValues.lean#L166) (proved); [`DLMF.Legendre.associatedP_degree_1`](DLMF/Legendre/SpecialValues.lean#L202) (proved).
-- [14.5.E7](https://dlmf.nist.gov/14.5.E7): [`DLMF.Legendre.ferrersQ_degree_0`](DLMF/Legendre/SpecialValues.lean#L268) (proved).
-- [14.5.E8](https://dlmf.nist.gov/14.5.E8): [`DLMF.Legendre.ferrersQ_degree_1`](DLMF/Legendre/SpecialValues.lean#L280) (proved).
-- [14.5.E9](https://dlmf.nist.gov/14.5.E9): [`DLMF.Legendre.olverQ_degree_0`](DLMF/Legendre/SpecialValues.lean#L316) (proved).
-- [14.5.E10](https://dlmf.nist.gov/14.5.E10): [`DLMF.Legendre.olverQ_degree_1`](DLMF/Legendre/SpecialValues.lean#L325) (proved).
-- [14.5.E11](https://dlmf.nist.gov/14.5.E11): [`DLMF.Legendre.ferrersP_half_order_11`](DLMF/Legendre/SpecialValues.lean#L348) (proved).
-- [14.5.E12](https://dlmf.nist.gov/14.5.E12): [`DLMF.Legendre.ferrersP_half_order_12`](DLMF/Legendre/SpecialValues.lean#L394) (proved).
-- [14.5.E13](https://dlmf.nist.gov/14.5.E13): [`DLMF.Legendre.ferrersQ_half_order_13`](DLMF/Legendre/SpecialValues.lean#L481) (proved).
-- [14.5.E14](https://dlmf.nist.gov/14.5.E14): [`DLMF.Legendre.ferrersQ_half_order_14`](DLMF/Legendre/SpecialValues.lean#L572) (proved).
-- [14.5.E15](https://dlmf.nist.gov/14.5.E15): [`DLMF.Legendre.associatedP_half_order_15`](DLMF/Legendre/SpecialValues.lean#L679) (proved).
-- [14.5.E16](https://dlmf.nist.gov/14.5.E16): [`DLMF.Legendre.associatedP_half_order_16`](DLMF/Legendre/SpecialValues.lean#L760) (proved).
-- [14.5.E17](https://dlmf.nist.gov/14.5.E17): [`DLMF.Legendre.olverQ_half_order_1`](DLMF/Legendre/SpecialValues.lean#L858) (proved); [`DLMF.Legendre.olverQ_half_order_2`](DLMF/Legendre/SpecialValues.lean#L934) (proved).
-- [14.5.E18](https://dlmf.nist.gov/14.5.E18): [`DLMF.Legendre.ferrersP_negative_degree_order`](DLMF/Legendre/SpecialValues.lean#L1009) (proved).
-- [14.5.E19](https://dlmf.nist.gov/14.5.E19): [`DLMF.Legendre.associatedP_negative_degree_order`](DLMF/Legendre/SpecialValues.lean#L1073) (proved).
-- [14.5.E20](https://dlmf.nist.gov/14.5.E20): [`DLMF.Legendre.legendre_elliptic_20`](DLMF/Legendre/SpecialValues.lean#L1127) (proved).
-- [14.5.E21](https://dlmf.nist.gov/14.5.E21): [`DLMF.Legendre.legendre_elliptic_21`](DLMF/Legendre/SpecialValues.lean#L1149) (proved).
-- [14.5.E22](https://dlmf.nist.gov/14.5.E22): [`DLMF.Legendre.legendre_elliptic_22`](DLMF/Legendre/SpecialValues.lean#L1180) (proved).
-- [14.5.E23](https://dlmf.nist.gov/14.5.E23): [`DLMF.Legendre.legendre_elliptic_23`](DLMF/Legendre/SpecialValues.lean#L1201) (proved).
-- [14.5.E24](https://dlmf.nist.gov/14.5.E24): [`DLMF.Legendre.legendre_elliptic_24`](DLMF/Legendre/SpecialValues.lean#L1221) (proved).
-- [14.5.E25](https://dlmf.nist.gov/14.5.E25): [`DLMF.Legendre.legendre_elliptic_25`](DLMF/Legendre/SpecialValues.lean#L1261) (proved).
-- [14.5.E26](https://dlmf.nist.gov/14.5.E26): [`DLMF.Legendre.legendre_elliptic_26`](DLMF/Legendre/SpecialValues.lean#L1332) (proved).
-- [14.5.E27](https://dlmf.nist.gov/14.5.E27): [`DLMF.Legendre.legendre_elliptic_27`](DLMF/Legendre/SpecialValues.lean#L1425) (proved).
-- [14.5.E28](https://dlmf.nist.gov/14.5.E28): [`DLMF.Legendre.ferrersP_degree_2`](DLMF/Legendre/SpecialValues.lean#L177) (proved); [`DLMF.Legendre.associatedP_degree_2`](DLMF/Legendre/SpecialValues.lean#L213) (proved).
-- [14.5.E29](https://dlmf.nist.gov/14.5.E29): [`DLMF.Legendre.ferrersQ_degree_2`](DLMF/Legendre/SpecialValues.lean#L296) (proved).
-- [14.5.E30](https://dlmf.nist.gov/14.5.E30): [`DLMF.Legendre.olverQ_degree_2`](DLMF/Legendre/SpecialValues.lean#L335) (proved).
+- [14.5.E1](https://dlmf.nist.gov/14.5.E1): [`DLMF.Legendre.legendreP_zero_arg`](DLMF/Legendre/Recurrences.lean#L103) (proved); [`DLMF.Legendre.ferrersP_zero_1`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L46) (proved).
+- [14.5.E2](https://dlmf.nist.gov/14.5.E2): [`DLMF.Legendre.ferrersP_zero_2`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L69) (proved).
+- [14.5.E3](https://dlmf.nist.gov/14.5.E3): [`DLMF.Legendre.ferrersQ_zero_3`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L96) (proved).
+- [14.5.E4](https://dlmf.nist.gov/14.5.E4): [`DLMF.Legendre.ferrersQ_zero_4`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L114) (proved).
+- [14.5.E5](https://dlmf.nist.gov/14.5.E5): [`DLMF.Legendre.ferrersP_degree_0`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L145) (proved); [`DLMF.Legendre.associatedP_degree_0`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L181) (proved).
+- [14.5.E6](https://dlmf.nist.gov/14.5.E6): [`DLMF.Legendre.ferrersP_degree_1`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L156) (proved); [`DLMF.Legendre.associatedP_degree_1`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L192) (proved).
+- [14.5.E7](https://dlmf.nist.gov/14.5.E7): [`DLMF.Legendre.ferrersQ_degree_0`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L258) (proved).
+- [14.5.E8](https://dlmf.nist.gov/14.5.E8): [`DLMF.Legendre.ferrersQ_degree_1`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L270) (proved).
+- [14.5.E9](https://dlmf.nist.gov/14.5.E9): [`DLMF.Legendre.olverQ_degree_0`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L306) (proved).
+- [14.5.E10](https://dlmf.nist.gov/14.5.E10): [`DLMF.Legendre.olverQ_degree_1`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L315) (proved).
+- [14.5.E11](https://dlmf.nist.gov/14.5.E11): [`DLMF.Legendre.ferrersP_half_order_11`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L44) (proved).
+- [14.5.E12](https://dlmf.nist.gov/14.5.E12): [`DLMF.Legendre.ferrersP_half_order_12`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L90) (proved).
+- [14.5.E13](https://dlmf.nist.gov/14.5.E13): [`DLMF.Legendre.ferrersQ_half_order_13`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L177) (proved).
+- [14.5.E14](https://dlmf.nist.gov/14.5.E14): [`DLMF.Legendre.ferrersQ_half_order_14`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L268) (proved).
+- [14.5.E15](https://dlmf.nist.gov/14.5.E15): [`DLMF.Legendre.associatedP_half_order_15`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L375) (proved).
+- [14.5.E16](https://dlmf.nist.gov/14.5.E16): [`DLMF.Legendre.associatedP_half_order_16`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L456) (proved).
+- [14.5.E17](https://dlmf.nist.gov/14.5.E17): [`DLMF.Legendre.olverQ_half_order_1`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L554) (proved); [`DLMF.Legendre.olverQ_half_order_2`](DLMF/Legendre/SpecialValues/HalfOrders.lean#L630) (proved).
+- [14.5.E18](https://dlmf.nist.gov/14.5.E18): [`DLMF.Legendre.ferrersP_negative_degree_order`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L47) (proved).
+- [14.5.E19](https://dlmf.nist.gov/14.5.E19): [`DLMF.Legendre.associatedP_negative_degree_order`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L111) (proved).
+- [14.5.E20](https://dlmf.nist.gov/14.5.E20): [`DLMF.Legendre.legendre_elliptic_20`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L165) (proved).
+- [14.5.E21](https://dlmf.nist.gov/14.5.E21): [`DLMF.Legendre.legendre_elliptic_21`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L187) (proved).
+- [14.5.E22](https://dlmf.nist.gov/14.5.E22): [`DLMF.Legendre.legendre_elliptic_22`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L218) (proved).
+- [14.5.E23](https://dlmf.nist.gov/14.5.E23): [`DLMF.Legendre.legendre_elliptic_23`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L239) (proved).
+- [14.5.E24](https://dlmf.nist.gov/14.5.E24): [`DLMF.Legendre.legendre_elliptic_24`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L259) (proved).
+- [14.5.E25](https://dlmf.nist.gov/14.5.E25): [`DLMF.Legendre.legendre_elliptic_25`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L299) (proved).
+- [14.5.E26](https://dlmf.nist.gov/14.5.E26): [`DLMF.Legendre.legendre_elliptic_26`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L370) (proved).
+- [14.5.E27](https://dlmf.nist.gov/14.5.E27): [`DLMF.Legendre.legendre_elliptic_27`](DLMF/Legendre/SpecialValues/EllipticValues.lean#L463) (proved).
+- [14.5.E28](https://dlmf.nist.gov/14.5.E28): [`DLMF.Legendre.ferrersP_degree_2`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L167) (proved); [`DLMF.Legendre.associatedP_degree_2`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L203) (proved).
+- [14.5.E29](https://dlmf.nist.gov/14.5.E29): [`DLMF.Legendre.ferrersQ_degree_2`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L286) (proved).
+- [14.5.E30](https://dlmf.nist.gov/14.5.E30): [`DLMF.Legendre.olverQ_degree_2`](DLMF/Legendre/SpecialValues/IntegerDegrees.lean#L325) (proved).
 
 ### [§14.6 Integer Order](https://dlmf.nist.gov/14.6)
 
-- [14.6.E1](https://dlmf.nist.gov/14.6.E1): [`ferrersP_nat`](DLMF/Legendre/Ferrers.lean#L35) (proved).
-- [14.6.E2](https://dlmf.nist.gov/14.6.E2): [`DLMF.Legendre.ferrersQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L1124) (proved).
-- [14.6.E3](https://dlmf.nist.gov/14.6.E3): [`DLMF.Legendre.associatedP_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L1180) (proved).
-- [14.6.E4](https://dlmf.nist.gov/14.6.E4): [`DLMF.Legendre.associatedQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L1302) (proved).
-- [14.6.E5](https://dlmf.nist.gov/14.6.E5): [`DLMF.Legendre.olverQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L1242) (proved).
-- [14.6.E6](https://dlmf.nist.gov/14.6.E6): [`DLMF.Legendre.ferrersP_negative_order_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L800) (proved).
-- [14.6.E7](https://dlmf.nist.gov/14.6.E7): [`DLMF.Legendre.associatedP_negative_order_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L822) (proved); [`DLMF.Legendre.associatedP_negative_order_integral_complex`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L850) (proved).
-- [14.6.E8](https://dlmf.nist.gov/14.6.E8): [`DLMF.Legendre.associatedQ_negative_order_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L833) (proved); [`DLMF.Legendre.associatedQ_negative_order_integral_complex`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L859) (proved).
+- [14.6.E1](https://dlmf.nist.gov/14.6.E1): [`ferrersP_nat`](DLMF/Legendre/Ferrers.lean#L36) (proved).
+- [14.6.E2](https://dlmf.nist.gov/14.6.E2): [`DLMF.Legendre.ferrersQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L502) (proved).
+- [14.6.E3](https://dlmf.nist.gov/14.6.E3): [`DLMF.Legendre.associatedP_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L558) (proved).
+- [14.6.E4](https://dlmf.nist.gov/14.6.E4): [`DLMF.Legendre.associatedQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L680) (proved).
+- [14.6.E5](https://dlmf.nist.gov/14.6.E5): [`DLMF.Legendre.olverQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L620) (proved).
+- [14.6.E6](https://dlmf.nist.gov/14.6.E6): [`DLMF.Legendre.ferrersP_negative_order_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L845) (proved).
+- [14.6.E7](https://dlmf.nist.gov/14.6.E7): [`DLMF.Legendre.associatedP_negative_order_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L867) (proved); [`DLMF.Legendre.associatedP_negative_order_integral_complex`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L895) (proved).
+- [14.6.E8](https://dlmf.nist.gov/14.6.E8): [`DLMF.Legendre.associatedQ_negative_order_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L878) (proved); [`DLMF.Legendre.associatedQ_negative_order_integral_complex`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L904) (proved).
 
 ### [§14.7 Integer Degree and Order](https://dlmf.nist.gov/14.7)
 
-- [14.7.E1](https://dlmf.nist.gov/14.7.E1): [`DLMF.Legendre.ferrersP_nat_polynomial`](DLMF/Legendre/IntegerTheory.lean#L47) (proved).
-- [14.7.E2](https://dlmf.nist.gov/14.7.E2): [`DLMF.Legendre.ferrersQ_nat_logarithm`](DLMF/Legendre/Series.lean#L570) (proved).
-- [14.7.E3](https://dlmf.nist.gov/14.7.E3): [`DLMF.Legendre.legendreQPoly_explicit`](DLMF/Legendre/Series.lean#L536) (proved).
-- [14.7.E4](https://dlmf.nist.gov/14.7.E4): [`DLMF.Legendre.legendreQPoly_convolution`](DLMF/Legendre/Series.lean#L525) (proved).
-- [14.7.E5](https://dlmf.nist.gov/14.7.E5): [`DLMF.Legendre.legendreQPoly_initial`](DLMF/Legendre/Series.lean#L552) (proved).
-- [14.7.E6](https://dlmf.nist.gov/14.7.E6): [`DLMF.Legendre.olverQ_nat_normalization`](DLMF/Legendre/Series.lean#L602) (proved).
-- [14.7.E7](https://dlmf.nist.gov/14.7.E7): [`DLMF.Legendre.associatedQ_nat_logarithm`](DLMF/Legendre/Series.lean#L608) (proved).
-- [14.7.E8](https://dlmf.nist.gov/14.7.E8): [`DLMF.Legendre.ferrersP_nat_order_rodrigues`](DLMF/Legendre/IntegerTheory.lean#L144) (proved); [`DLMF.Legendre.ferrersPNat_eq`](DLMF/Legendre/Harmonics.lean#L55) (proved).
-- [14.7.E9](https://dlmf.nist.gov/14.7.E9): [`DLMF.Legendre.ferrersQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L1124) (proved).
-- [14.7.E10](https://dlmf.nist.gov/14.7.E10): [`DLMF.Legendre.ferrersP_nat_order_rodrigues`](DLMF/Legendre/IntegerTheory.lean#L144) (proved).
-- [14.7.E11](https://dlmf.nist.gov/14.7.E11): [`DLMF.Legendre.associatedP_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L1180) (proved).
-- [14.7.E12](https://dlmf.nist.gov/14.7.E12): [`DLMF.Legendre.associatedQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L1302) (proved).
+- [14.7.E1](https://dlmf.nist.gov/14.7.E1): [`DLMF.Legendre.ferrersP_nat_polynomial`](DLMF/Legendre/IntegerTheory.lean#L60) (proved).
+- [14.7.E2](https://dlmf.nist.gov/14.7.E2): [`DLMF.Legendre.ferrersQ_nat_logarithm`](DLMF/Legendre/FerrersFourier.lean#L585) (proved).
+- [14.7.E3](https://dlmf.nist.gov/14.7.E3): [`DLMF.Legendre.legendreQPoly_explicit`](DLMF/Legendre/FerrersFourier.lean#L551) (proved).
+- [14.7.E4](https://dlmf.nist.gov/14.7.E4): [`DLMF.Legendre.legendreQPoly_convolution`](DLMF/Legendre/FerrersFourier.lean#L540) (proved).
+- [14.7.E5](https://dlmf.nist.gov/14.7.E5): [`DLMF.Legendre.legendreQPoly_initial`](DLMF/Legendre/FerrersFourier.lean#L567) (proved).
+- [14.7.E6](https://dlmf.nist.gov/14.7.E6): [`DLMF.Legendre.olverQ_nat_normalization`](DLMF/Legendre/FerrersFourier.lean#L617) (proved).
+- [14.7.E7](https://dlmf.nist.gov/14.7.E7): [`DLMF.Legendre.associatedQ_nat_logarithm`](DLMF/Legendre/FerrersFourier.lean#L623) (proved).
+- [14.7.E8](https://dlmf.nist.gov/14.7.E8): [`DLMF.Legendre.ferrersP_nat_order_rodrigues`](DLMF/Legendre/IntegerTheory.lean#L153) (proved); [`DLMF.Legendre.ferrersPNat_eq`](DLMF/Legendre/HarmonicsRodrigues.lean#L50) (proved).
+- [14.7.E9](https://dlmf.nist.gov/14.7.E9): [`DLMF.Legendre.ferrersQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L502) (proved).
+- [14.7.E10](https://dlmf.nist.gov/14.7.E10): [`DLMF.Legendre.ferrersP_nat_order_rodrigues`](DLMF/Legendre/IntegerTheory.lean#L153) (proved).
+- [14.7.E11](https://dlmf.nist.gov/14.7.E11): [`DLMF.Legendre.associatedP_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L558) (proved).
+- [14.7.E12](https://dlmf.nist.gov/14.7.E12): [`DLMF.Legendre.associatedQ_nat_order_derivative`](DLMF/Legendre/AssociatedRecurrences.lean#L680) (proved).
 - [14.7.E13](https://dlmf.nist.gov/14.7.E13): Mathlib `Polynomial.factorial_mul_shiftedLegendre_eq`; see the [upstream pointer](DLMF/Legendre/IntegerTheory.lean) (recorded with `dlmf_upstream`).
-- [14.7.E14](https://dlmf.nist.gov/14.7.E14): [`DLMF.Legendre.associatedP_nat_order_rodrigues`](DLMF/Legendre/IntegerTheory.lean#L178) (proved).
-- [14.7.E15](https://dlmf.nist.gov/14.7.E15): [`DLMF.Legendre.associatedP_equal_nat_order`](DLMF/Legendre/IntegerTheory.lean#L193) (proved).
-- [14.7.E16](https://dlmf.nist.gov/14.7.E16): [`DLMF.Legendre.ferrersP_order_gt_degree`](DLMF/Legendre/IntegerTheory.lean#L219) (proved); [`DLMF.Legendre.associatedP_order_gt_degree`](DLMF/Legendre/IntegerTheory.lean#L231) (proved).
-- [14.7.E17](https://dlmf.nist.gov/14.7.E17): [`DLMF.Legendre.ferrersP_nat_reflection`](DLMF/Legendre/IntegerTheory.lean#L282) (proved).
-- [14.7.E18](https://dlmf.nist.gov/14.7.E18): [`DLMF.Legendre.ferrersQ_nat_reflection_1`](DLMF/Legendre/IntegerTheory.lean#L288) (proved); [`DLMF.Legendre.ferrersQ_nat_reflection_2`](DLMF/Legendre/IntegerTheory.lean#L294) (proved).
-- [14.7.E19](https://dlmf.nist.gov/14.7.E19): [`DLMF.Legendre.ferrersP_generating`](DLMF/Legendre/Series.lean#L617) (proved); [`DLMF.Legendre.associatedP_generating_complex`](DLMF/Legendre/Series.lean#L753) (proved).
-- [14.7.E20](https://dlmf.nist.gov/14.7.E20): [`DLMF.Legendre.ferrersQ_generating`](DLMF/Legendre/Series.lean#L629) (proved).
-- [14.7.E21](https://dlmf.nist.gov/14.7.E21): [`DLMF.Legendre.associatedP_exterior_generating`](DLMF/Legendre/Series.lean#L781) (proved).
-- [14.7.E22](https://dlmf.nist.gov/14.7.E22): [`DLMF.Legendre.associatedQ_generating`](DLMF/Legendre/Series.lean#L690) (proved).
+- [14.7.E14](https://dlmf.nist.gov/14.7.E14): [`DLMF.Legendre.associatedP_nat_order_rodrigues`](DLMF/Legendre/IntegerTheory.lean#L187) (proved).
+- [14.7.E15](https://dlmf.nist.gov/14.7.E15): [`DLMF.Legendre.associatedP_equal_nat_order`](DLMF/Legendre/IntegerTheory.lean#L202) (proved).
+- [14.7.E16](https://dlmf.nist.gov/14.7.E16): [`DLMF.Legendre.ferrersP_order_gt_degree`](DLMF/Legendre/IntegerTheory.lean#L228) (proved); [`DLMF.Legendre.associatedP_order_gt_degree`](DLMF/Legendre/IntegerTheory.lean#L240) (proved).
+- [14.7.E17](https://dlmf.nist.gov/14.7.E17): [`DLMF.Legendre.ferrersP_nat_reflection`](DLMF/Legendre/IntegerTheory.lean#L291) (proved).
+- [14.7.E18](https://dlmf.nist.gov/14.7.E18): [`DLMF.Legendre.ferrersQ_nat_reflection_1`](DLMF/Legendre/IntegerTheory.lean#L297) (proved); [`DLMF.Legendre.ferrersQ_nat_reflection_2`](DLMF/Legendre/IntegerTheory.lean#L303) (proved).
+- [14.7.E19](https://dlmf.nist.gov/14.7.E19): [`DLMF.Legendre.ferrersP_generating`](DLMF/Legendre/FerrersFourier.lean#L632) (proved); [`DLMF.Legendre.associatedP_generating_complex`](DLMF/Legendre/FerrersFourier.lean#L768) (proved).
+- [14.7.E20](https://dlmf.nist.gov/14.7.E20): [`DLMF.Legendre.ferrersQ_generating`](DLMF/Legendre/FerrersFourier.lean#L644) (proved).
+- [14.7.E21](https://dlmf.nist.gov/14.7.E21): [`DLMF.Legendre.associatedP_exterior_generating`](DLMF/Legendre/FerrersFourier.lean#L796) (proved).
+- [14.7.E22](https://dlmf.nist.gov/14.7.E22): [`DLMF.Legendre.associatedQ_generating`](DLMF/Legendre/FerrersFourier.lean#L705) (proved).
 
 ### [§14.8 Behavior at Singularities](https://dlmf.nist.gov/14.8)
 
-- [14.8.E1](https://dlmf.nist.gov/14.8.E1): [`DLMF.Legendre.legendre_singular_1`](DLMF/Legendre/Singularities.lean#L113) (proved).
-- [14.8.E2](https://dlmf.nist.gov/14.8.E2): [`DLMF.Legendre.legendre_singular_2`](DLMF/Legendre/Singularities.lean#L134) (proved).
-- [14.8.E3](https://dlmf.nist.gov/14.8.E3): [`DLMF.Legendre.ferrersQ_log_singular`](DLMF/Legendre/Singularities.lean#L516) (proved).
-- [14.8.E4](https://dlmf.nist.gov/14.8.E4): [`DLMF.Legendre.legendre_singular_4`](DLMF/Legendre/Singularities.lean#L156) (proved).
-- [14.8.E5](https://dlmf.nist.gov/14.8.E5): [`DLMF.Legendre.legendre_singular_5`](DLMF/Legendre/Singularities.lean#L177) (proved).
-- [14.8.E6](https://dlmf.nist.gov/14.8.E6): [`DLMF.Legendre.legendre_singular_6`](DLMF/Legendre/Singularities.lean#L224) (proved).
-- [14.8.E7](https://dlmf.nist.gov/14.8.E7): [`DLMF.Legendre.legendre_singular_7`](DLMF/Legendre/Singularities.lean#L246) (proved).
-- [14.8.E8](https://dlmf.nist.gov/14.8.E8): [`DLMF.Legendre.legendre_singular_8`](DLMF/Legendre/Singularities.lean#L278) (proved).
-- [14.8.E9](https://dlmf.nist.gov/14.8.E9): [`DLMF.Legendre.olverQ_log_singular`](DLMF/Legendre/Singularities.lean#L534) (proved), derived from [`DLMF.Legendre.olverQ_log_singular_recipGamma`](DLMF/Legendre/Singularities.lean#L524) (proved), valid for all ν (stronger than DLMF).
-- [14.8.E10](https://dlmf.nist.gov/14.8.E10): [`DLMF.Legendre.olverQ_negative_degree_singular`](DLMF/Legendre/Singularities.lean#L546) (proved).
-- [14.8.E11](https://dlmf.nist.gov/14.8.E11): [`DLMF.Legendre.legendre_singular_11`](DLMF/Legendre/Singularities.lean#L306) (proved).
-- [14.8.E12](https://dlmf.nist.gov/14.8.E12): [`DLMF.Legendre.legendre_singular_12`](DLMF/Legendre/Singularities.lean#L326) (proved).
-- [14.8.E13](https://dlmf.nist.gov/14.8.E13): [`DLMF.Legendre.legendre_singular_13`](DLMF/Legendre/Singularities.lean#L352) (proved).
-- [14.8.E14](https://dlmf.nist.gov/14.8.E14): [`DLMF.Legendre.legendre_singular_14`](DLMF/Legendre/Singularities.lean#L368) (proved).
-- [14.8.E15](https://dlmf.nist.gov/14.8.E15): [`DLMF.Legendre.legendre_singular_15`](DLMF/Legendre/Singularities.lean#L408) (proved).
-- [14.8.E16](https://dlmf.nist.gov/14.8.E16): [`DLMF.Legendre.legendre_singular_16`](DLMF/Legendre/Singularities.lean#L446) (proved).
+- [14.8.E1](https://dlmf.nist.gov/14.8.E1): [`DLMF.Legendre.legendre_singular_1`](DLMF/Legendre/Singularities.lean#L120) (proved).
+- [14.8.E2](https://dlmf.nist.gov/14.8.E2): [`DLMF.Legendre.legendre_singular_2`](DLMF/Legendre/Singularities.lean#L141) (proved).
+- [14.8.E3](https://dlmf.nist.gov/14.8.E3): [`DLMF.Legendre.ferrersQ_log_singular`](DLMF/Legendre/Singularities.lean#L523) (proved).
+- [14.8.E4](https://dlmf.nist.gov/14.8.E4): [`DLMF.Legendre.legendre_singular_4`](DLMF/Legendre/Singularities.lean#L163) (proved).
+- [14.8.E5](https://dlmf.nist.gov/14.8.E5): [`DLMF.Legendre.legendre_singular_5`](DLMF/Legendre/Singularities.lean#L184) (proved).
+- [14.8.E6](https://dlmf.nist.gov/14.8.E6): [`DLMF.Legendre.legendre_singular_6`](DLMF/Legendre/Singularities.lean#L231) (proved).
+- [14.8.E7](https://dlmf.nist.gov/14.8.E7): [`DLMF.Legendre.legendre_singular_7`](DLMF/Legendre/Singularities.lean#L253) (proved).
+- [14.8.E8](https://dlmf.nist.gov/14.8.E8): [`DLMF.Legendre.legendre_singular_8`](DLMF/Legendre/Singularities.lean#L285) (proved).
+- [14.8.E9](https://dlmf.nist.gov/14.8.E9): [`DLMF.Legendre.olverQ_log_singular`](DLMF/Legendre/Singularities.lean#L541) (proved), derived from [`DLMF.Legendre.olverQ_log_singular_recipGamma`](DLMF/Legendre/Singularities.lean#L531) (proved), valid for all ν (stronger than DLMF).
+- [14.8.E10](https://dlmf.nist.gov/14.8.E10): [`DLMF.Legendre.olverQ_negative_degree_singular`](DLMF/Legendre/Singularities.lean#L553) (proved).
+- [14.8.E11](https://dlmf.nist.gov/14.8.E11): [`DLMF.Legendre.legendre_singular_11`](DLMF/Legendre/Singularities.lean#L313) (proved).
+- [14.8.E12](https://dlmf.nist.gov/14.8.E12): [`DLMF.Legendre.legendre_singular_12`](DLMF/Legendre/Singularities.lean#L333) (proved).
+- [14.8.E13](https://dlmf.nist.gov/14.8.E13): [`DLMF.Legendre.legendre_singular_13`](DLMF/Legendre/Singularities.lean#L359) (proved).
+- [14.8.E14](https://dlmf.nist.gov/14.8.E14): [`DLMF.Legendre.legendre_singular_14`](DLMF/Legendre/Singularities.lean#L375) (proved).
+- [14.8.E15](https://dlmf.nist.gov/14.8.E15): [`DLMF.Legendre.legendre_singular_15`](DLMF/Legendre/Singularities.lean#L415) (proved).
+- [14.8.E16](https://dlmf.nist.gov/14.8.E16): [`DLMF.Legendre.legendre_singular_16`](DLMF/Legendre/Singularities.lean#L453) (proved).
 
 ### [§14.9 Connection Formulas](https://dlmf.nist.gov/14.9)
 
-- [14.9.E1](https://dlmf.nist.gov/14.9.E1): [`DLMF.Legendre.ferrers_connection_1`](DLMF/Legendre/Connections.lean#L43) (proved).
-- [14.9.E2](https://dlmf.nist.gov/14.9.E2): [`DLMF.Legendre.ferrers_connection_2`](DLMF/Legendre/Connections.lean#L79) (proved).
-- [14.9.E3](https://dlmf.nist.gov/14.9.E3): [`DLMF.Legendre.ferrersP_negative_order_parameter_limit`](DLMF/Legendre/ParameterLimits.lean#L204) (proved); [`DLMF.Legendre.ferrersP_negative_integer_order`](DLMF/Legendre/Connections.lean#L299) (proved).
-- [14.9.E4](https://dlmf.nist.gov/14.9.E4): [`DLMF.Legendre.ferrersQ_negative_integer_order`](DLMF/Legendre/Connections.lean#L327) (proved).
-- [14.9.E5](https://dlmf.nist.gov/14.9.E5): [`legendreP_neg_sub_one`](DLMF/Legendre/Basic/Properties.lean#L63) (proved); [`DLMF.Legendre.ferrers_connection_5`](DLMF/Legendre/Connections.lean#L114) (proved).
-- [14.9.E6](https://dlmf.nist.gov/14.9.E6): [`DLMF.Legendre.ferrers_connection_6`](DLMF/Legendre/Connections.lean#L124) (proved).
-- [14.9.E7](https://dlmf.nist.gov/14.9.E7): [`DLMF.Legendre.ferrers_connection_7`](DLMF/Legendre/Connections.lean#L166) (proved).
-- [14.9.E8](https://dlmf.nist.gov/14.9.E8): [`DLMF.Legendre.ferrers_connection_8`](DLMF/Legendre/Connections.lean#L203) (proved).
-- [14.9.E9](https://dlmf.nist.gov/14.9.E9): [`DLMF.Legendre.ferrers_connection_9`](DLMF/Legendre/Connections.lean#L231) (proved).
-- [14.9.E10](https://dlmf.nist.gov/14.9.E10): [`DLMF.Legendre.ferrers_connection_10`](DLMF/Legendre/Connections.lean#L271) (proved).
-- [14.9.E11](https://dlmf.nist.gov/14.9.E11): [`DLMF.Legendre.associated_connection_11`](DLMF/Legendre/Connections.lean#L357) (proved).
-- [14.9.E12](https://dlmf.nist.gov/14.9.E12): [`DLMF.Legendre.associated_connection_12`](DLMF/Legendre/Connections.lean#L389) (proved).
-- [14.9.E13](https://dlmf.nist.gov/14.9.E13): [`DLMF.Legendre.associatedP_negative_order_parameter_limit`](DLMF/Legendre/ParameterLimits.lean#L222) (proved); [`DLMF.Legendre.associatedP_negative_integer_order`](DLMF/Legendre/Connections.lean#L941) (proved).
-- [14.9.E14](https://dlmf.nist.gov/14.9.E14): [`DLMF.Legendre.associated_connection_14`](DLMF/Legendre/Connections.lean#L367) (proved).
-- [14.9.E15](https://dlmf.nist.gov/14.9.E15): [`DLMF.Legendre.associated_connection_15`](DLMF/Legendre/Connections.lean#L429) (proved).
-- [14.9.E16](https://dlmf.nist.gov/14.9.E16): [`DLMF.Legendre.associated_connection_16`](DLMF/Legendre/Connections.lean#L881) (proved).
-- [14.9.E17](https://dlmf.nist.gov/14.9.E17): [`DLMF.Legendre.associated_connection_17`](DLMF/Legendre/Connections.lean#L910) (proved).
+- [14.9.E1](https://dlmf.nist.gov/14.9.E1): [`DLMF.Legendre.ferrers_connection_1`](DLMF/Legendre/Connections.lean#L54) (proved).
+- [14.9.E2](https://dlmf.nist.gov/14.9.E2): [`DLMF.Legendre.ferrers_connection_2`](DLMF/Legendre/Connections.lean#L90) (proved).
+- [14.9.E3](https://dlmf.nist.gov/14.9.E3): [`DLMF.Legendre.ferrersP_negative_order_parameter_limit`](DLMF/Legendre/ParameterLimits.lean#L220) (proved); [`DLMF.Legendre.ferrersP_negative_integer_order`](DLMF/Legendre/Connections.lean#L310) (proved).
+- [14.9.E4](https://dlmf.nist.gov/14.9.E4): [`DLMF.Legendre.ferrersQ_negative_integer_order`](DLMF/Legendre/Connections.lean#L338) (proved).
+- [14.9.E5](https://dlmf.nist.gov/14.9.E5): [`legendreP_neg_sub_one`](DLMF/Legendre/Basic/Properties.lean#L64) (proved); [`DLMF.Legendre.ferrers_connection_5`](DLMF/Legendre/Connections.lean#L125) (proved).
+- [14.9.E6](https://dlmf.nist.gov/14.9.E6): [`DLMF.Legendre.ferrers_connection_6`](DLMF/Legendre/Connections.lean#L135) (proved).
+- [14.9.E7](https://dlmf.nist.gov/14.9.E7): [`DLMF.Legendre.ferrers_connection_7`](DLMF/Legendre/Connections.lean#L177) (proved).
+- [14.9.E8](https://dlmf.nist.gov/14.9.E8): [`DLMF.Legendre.ferrers_connection_8`](DLMF/Legendre/Connections.lean#L214) (proved).
+- [14.9.E9](https://dlmf.nist.gov/14.9.E9): [`DLMF.Legendre.ferrers_connection_9`](DLMF/Legendre/Connections.lean#L242) (proved).
+- [14.9.E10](https://dlmf.nist.gov/14.9.E10): [`DLMF.Legendre.ferrers_connection_10`](DLMF/Legendre/Connections.lean#L282) (proved).
+- [14.9.E11](https://dlmf.nist.gov/14.9.E11): [`DLMF.Legendre.associated_connection_11`](DLMF/Legendre/Connections.lean#L368) (proved).
+- [14.9.E12](https://dlmf.nist.gov/14.9.E12): [`DLMF.Legendre.associated_connection_12`](DLMF/Legendre/Connections.lean#L400) (proved).
+- [14.9.E13](https://dlmf.nist.gov/14.9.E13): [`DLMF.Legendre.associatedP_negative_order_parameter_limit`](DLMF/Legendre/ParameterLimits.lean#L238) (proved); [`DLMF.Legendre.associatedP_negative_integer_order`](DLMF/Legendre/Connections.lean#L952) (proved).
+- [14.9.E14](https://dlmf.nist.gov/14.9.E14): [`DLMF.Legendre.associated_connection_14`](DLMF/Legendre/Connections.lean#L378) (proved).
+- [14.9.E15](https://dlmf.nist.gov/14.9.E15): [`DLMF.Legendre.associated_connection_15`](DLMF/Legendre/Connections.lean#L440) (proved).
+- [14.9.E16](https://dlmf.nist.gov/14.9.E16): [`DLMF.Legendre.associated_connection_16`](DLMF/Legendre/Connections.lean#L892) (proved).
+- [14.9.E17](https://dlmf.nist.gov/14.9.E17): [`DLMF.Legendre.associated_connection_17`](DLMF/Legendre/Connections.lean#L921) (proved).
 
 ### [§14.10 Recurrence Relations and Derivatives](https://dlmf.nist.gov/14.10)
 
-- [14.10.E1](https://dlmf.nist.gov/14.10.E1): [`DLMF.Legendre.ferrersP_recurrence_1`](DLMF/Legendre/AssociatedRecurrences.lean#L194) (proved); [`DLMF.Legendre.ferrersQ_recurrence_1`](DLMF/Legendre/AssociatedRecurrences.lean#L440) (proved).
-- [14.10.E2](https://dlmf.nist.gov/14.10.E2): [`DLMF.Legendre.ferrersP_recurrence_2`](DLMF/Legendre/AssociatedRecurrences.lean#L215) (proved); [`DLMF.Legendre.ferrersQ_recurrence_2`](DLMF/Legendre/AssociatedRecurrences.lean#L473) (proved).
-- [14.10.E3](https://dlmf.nist.gov/14.10.E3): [`DLMF.Legendre.legendreP_recurrence`](DLMF/Legendre/Recurrences.lean#L38) (proved); [`DLMF.Legendre.ferrersP_recurrence_3`](DLMF/Legendre/AssociatedRecurrences.lean#L231) (proved); [`DLMF.Legendre.ferrersQ_recurrence_3`](DLMF/Legendre/AssociatedRecurrences.lean#L507) (proved); [`DLMF.Legendre.associatedP_recurrence_3`](DLMF/Legendre/AssociatedRecurrences.lean#L713) (proved); [`DLMF.Legendre.associatedQ_recurrence_3`](DLMF/Legendre/AssociatedRecurrences.lean#L816) (proved).
-- [14.10.E4](https://dlmf.nist.gov/14.10.E4): [`DLMF.Legendre.ferrersP_recurrence_4`](DLMF/Legendre/AssociatedRecurrences.lean#L269) (proved); [`DLMF.Legendre.ferrersQ_recurrence_4`](DLMF/Legendre/AssociatedRecurrences.lean#L542) (proved); [`DLMF.Legendre.associatedP_recurrence_4`](DLMF/Legendre/AssociatedRecurrences.lean#L751) (proved); [`DLMF.Legendre.associatedQ_recurrence_4`](DLMF/Legendre/AssociatedRecurrences.lean#L988) (proved).
-- [14.10.E5](https://dlmf.nist.gov/14.10.E5): [`DLMF.Legendre.ferrersP_recurrence_5`](DLMF/Legendre/AssociatedRecurrences.lean#L247) (proved); [`DLMF.Legendre.ferrersQ_recurrence_5`](DLMF/Legendre/AssociatedRecurrences.lean#L575) (proved); [`DLMF.Legendre.associatedP_recurrence_5`](DLMF/Legendre/AssociatedRecurrences.lean#L728) (proved); [`DLMF.Legendre.associatedQ_recurrence_5`](DLMF/Legendre/AssociatedRecurrences.lean#L1028) (proved).
-- [14.10.E6](https://dlmf.nist.gov/14.10.E6): [`DLMF.Legendre.associatedP_recurrence_6`](DLMF/Legendre/AssociatedRecurrences.lean#L678) (proved); [`DLMF.Legendre.associatedQ_recurrence_6`](DLMF/Legendre/AssociatedRecurrences.lean#L869) (proved).
-- [14.10.E7](https://dlmf.nist.gov/14.10.E7): [`DLMF.Legendre.associatedP_recurrence_7`](DLMF/Legendre/AssociatedRecurrences.lean#L697) (proved); [`DLMF.Legendre.associatedQ_recurrence_7`](DLMF/Legendre/AssociatedRecurrences.lean#L942) (proved).
+- [14.10.E1](https://dlmf.nist.gov/14.10.E1): [`DLMF.Legendre.ferrersP_recurrence_1`](DLMF/Legendre/HypergeometricRecurrences.lean#L190) (proved); [`DLMF.Legendre.ferrersQ_recurrence_1`](DLMF/Legendre/HypergeometricRecurrences.lean#L436) (proved).
+- [14.10.E2](https://dlmf.nist.gov/14.10.E2): [`DLMF.Legendre.ferrersP_recurrence_2`](DLMF/Legendre/HypergeometricRecurrences.lean#L211) (proved); [`DLMF.Legendre.ferrersQ_recurrence_2`](DLMF/Legendre/HypergeometricRecurrences.lean#L469) (proved).
+- [14.10.E3](https://dlmf.nist.gov/14.10.E3): [`DLMF.Legendre.legendreP_recurrence`](DLMF/Legendre/Recurrences.lean#L43) (proved); [`DLMF.Legendre.ferrersP_recurrence_3`](DLMF/Legendre/HypergeometricRecurrences.lean#L227) (proved); [`DLMF.Legendre.ferrersQ_recurrence_3`](DLMF/Legendre/HypergeometricRecurrences.lean#L503) (proved); [`DLMF.Legendre.associatedP_recurrence_3`](DLMF/Legendre/AssociatedRecurrences.lean#L91) (proved); [`DLMF.Legendre.associatedQ_recurrence_3`](DLMF/Legendre/AssociatedRecurrences.lean#L194) (proved).
+- [14.10.E4](https://dlmf.nist.gov/14.10.E4): [`DLMF.Legendre.ferrersP_recurrence_4`](DLMF/Legendre/HypergeometricRecurrences.lean#L265) (proved); [`DLMF.Legendre.ferrersQ_recurrence_4`](DLMF/Legendre/HypergeometricRecurrences.lean#L538) (proved); [`DLMF.Legendre.associatedP_recurrence_4`](DLMF/Legendre/AssociatedRecurrences.lean#L129) (proved); [`DLMF.Legendre.associatedQ_recurrence_4`](DLMF/Legendre/AssociatedRecurrences.lean#L366) (proved).
+- [14.10.E5](https://dlmf.nist.gov/14.10.E5): [`DLMF.Legendre.ferrersP_recurrence_5`](DLMF/Legendre/HypergeometricRecurrences.lean#L243) (proved); [`DLMF.Legendre.ferrersQ_recurrence_5`](DLMF/Legendre/HypergeometricRecurrences.lean#L571) (proved); [`DLMF.Legendre.associatedP_recurrence_5`](DLMF/Legendre/AssociatedRecurrences.lean#L106) (proved); [`DLMF.Legendre.associatedQ_recurrence_5`](DLMF/Legendre/AssociatedRecurrences.lean#L406) (proved).
+- [14.10.E6](https://dlmf.nist.gov/14.10.E6): [`DLMF.Legendre.associatedP_recurrence_6`](DLMF/Legendre/AssociatedRecurrences.lean#L56) (proved); [`DLMF.Legendre.associatedQ_recurrence_6`](DLMF/Legendre/AssociatedRecurrences.lean#L247) (proved).
+- [14.10.E7](https://dlmf.nist.gov/14.10.E7): [`DLMF.Legendre.associatedP_recurrence_7`](DLMF/Legendre/AssociatedRecurrences.lean#L75) (proved); [`DLMF.Legendre.associatedQ_recurrence_7`](DLMF/Legendre/AssociatedRecurrences.lean#L320) (proved).
 
 ### [§14.11 Derivatives with Respect to Degree or Order](https://dlmf.nist.gov/14.11)
 
-- [14.11.E1](https://dlmf.nist.gov/14.11.E1): [`DLMF.Legendre.ferrersP_degree_deriv`](DLMF/Legendre/Hypergeometric.lean#L928) (proved); [`DLMF.Legendre.associatedP_degree_deriv`](DLMF/Legendre/RelatedFunctions.lean#L210) (proved).
-- [14.11.E2](https://dlmf.nist.gov/14.11.E2): [`DLMF.Legendre.ferrersQ_degree_deriv`](DLMF/Legendre/Hypergeometric.lean#L960) (proved).
-- [14.11.E3](https://dlmf.nist.gov/14.11.E3): [`DLMF.Legendre.legendreDegreeA`](DLMF/Legendre/Hypergeometric.lean#L904) (defined); [`DLMF.Legendre.legendreDegreeA_hasSum`](DLMF/Legendre/Hypergeometric.lean#L913) (proved).
-- [14.11.E4](https://dlmf.nist.gov/14.11.E4): [`DLMF.Legendre.ferrersP_order_deriv_zero`](DLMF/Legendre/Hypergeometric.lean#L1012) (proved); [`DLMF.Legendre.associatedP_order_deriv_zero`](DLMF/Legendre/Hypergeometric.lean#L1081) (proved).
-- [14.11.E5](https://dlmf.nist.gov/14.11.E5): [`DLMF.Legendre.ferrersQ_order_deriv_zero`](DLMF/Legendre/Hypergeometric.lean#L1043) (proved).
+- [14.11.E1](https://dlmf.nist.gov/14.11.E1): [`DLMF.Legendre.ferrersP_degree_deriv`](DLMF/Legendre/Hypergeometric.lean#L439) (proved); [`DLMF.Legendre.associatedP_degree_deriv`](DLMF/Legendre/RelatedFunctions.lean#L243) (proved).
+- [14.11.E2](https://dlmf.nist.gov/14.11.E2): [`DLMF.Legendre.ferrersQ_degree_deriv`](DLMF/Legendre/Hypergeometric.lean#L471) (proved).
+- [14.11.E3](https://dlmf.nist.gov/14.11.E3): [`DLMF.Legendre.legendreDegreeA`](DLMF/Legendre/Hypergeometric.lean#L407) (defined); [`DLMF.Legendre.legendreDegreeA_hasSum`](DLMF/Legendre/Hypergeometric.lean#L424) (proved).
+- [14.11.E4](https://dlmf.nist.gov/14.11.E4): [`DLMF.Legendre.ferrersP_order_deriv_zero`](DLMF/Legendre/Hypergeometric.lean#L523) (proved); [`DLMF.Legendre.associatedP_order_deriv_zero`](DLMF/Legendre/Hypergeometric.lean#L592) (proved).
+- [14.11.E5](https://dlmf.nist.gov/14.11.E5): [`DLMF.Legendre.ferrersQ_order_deriv_zero`](DLMF/Legendre/Hypergeometric.lean#L554) (proved).
 
 ### [§14.12 Integral Representations](https://dlmf.nist.gov/14.12)
 
-- [14.12.E1](https://dlmf.nist.gov/14.12.E1): [`DLMF.Legendre.ferrersP_mehler_dirichlet`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L172) (proved).
-- [14.12.E2](https://dlmf.nist.gov/14.12.E2): [`DLMF.Legendre.ferrersP_fractional_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L215) (proved).
-- [14.12.E3](https://dlmf.nist.gov/14.12.E3): [`DLMF.Legendre.ferrersQ_complex_integral`](DLMF/Legendre/FourierTools.lean#L747) (proved).
-- [14.12.E4](https://dlmf.nist.gov/14.12.E4): [`DLMF.Legendre.associatedP_cosh_integral`](DLMF/Legendre/IntegralRepresentations/Exterior.lean#L1002) (proved).
-- [14.12.E5](https://dlmf.nist.gov/14.12.E5): [`DLMF.Legendre.associatedP_fractional_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L279) (proved).
-- [14.12.E6](https://dlmf.nist.gov/14.12.E6): [`DLMF.Legendre.olverQ_real_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L333) (proved).
-- [14.12.E7](https://dlmf.nist.gov/14.12.E7): [`DLMF.Legendre.associatedP_fourier_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L352) (proved).
-- [14.12.E8](https://dlmf.nist.gov/14.12.E8): [`DLMF.Legendre.associatedP_nat_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L418) (proved).
-- [14.12.E9](https://dlmf.nist.gov/14.12.E9): [`DLMF.Legendre.olverQ_nat_finite_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L449) (proved).
-- [14.12.E10](https://dlmf.nist.gov/14.12.E10): [`DLMF.Legendre.legendreUCoordinate`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L443) (defined).
-- [14.12.E11](https://dlmf.nist.gov/14.12.E11): [`DLMF.Legendre.olverQ_nat_interval_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L510) (proved).
-- [14.12.E12](https://dlmf.nist.gov/14.12.E12): [`DLMF.Legendre.olverQ_nat_reduction_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L689) (proved).
-- [14.12.E13](https://dlmf.nist.gov/14.12.E13): [`DLMF.Legendre.olverQ_nat_neumann`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L766) (proved).
-- [14.12.E14](https://dlmf.nist.gov/14.12.E14): [`DLMF.Legendre.olverQ_nat_heine`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L787) (proved).
+- [14.12.E1](https://dlmf.nist.gov/14.12.E1): [`DLMF.Legendre.ferrersP_mehler_dirichlet`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L198) (proved).
+- [14.12.E2](https://dlmf.nist.gov/14.12.E2): [`DLMF.Legendre.ferrersP_fractional_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L241) (proved).
+- [14.12.E3](https://dlmf.nist.gov/14.12.E3): [`DLMF.Legendre.ferrersQ_complex_integral`](DLMF/Legendre/FourierTools.lean#L811) (proved).
+- [14.12.E4](https://dlmf.nist.gov/14.12.E4): [`DLMF.Legendre.associatedP_cosh_integral`](DLMF/Legendre/IntegralRepresentations/Exterior.lean#L581) (proved).
+- [14.12.E5](https://dlmf.nist.gov/14.12.E5): [`DLMF.Legendre.associatedP_fractional_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L305) (proved).
+- [14.12.E6](https://dlmf.nist.gov/14.12.E6): [`DLMF.Legendre.olverQ_real_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L359) (proved).
+- [14.12.E7](https://dlmf.nist.gov/14.12.E7): [`DLMF.Legendre.associatedP_fourier_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L378) (proved).
+- [14.12.E8](https://dlmf.nist.gov/14.12.E8): [`DLMF.Legendre.associatedP_nat_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L444) (proved).
+- [14.12.E9](https://dlmf.nist.gov/14.12.E9): [`DLMF.Legendre.olverQ_nat_finite_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L480) (proved).
+- [14.12.E10](https://dlmf.nist.gov/14.12.E10): [`DLMF.Legendre.legendreUCoordinate`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L469) (defined).
+- [14.12.E11](https://dlmf.nist.gov/14.12.E11): [`DLMF.Legendre.olverQ_nat_interval_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L541) (proved).
+- [14.12.E12](https://dlmf.nist.gov/14.12.E12): [`DLMF.Legendre.olverQ_nat_reduction_integral`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L721) (proved).
+- [14.12.E13](https://dlmf.nist.gov/14.12.E13): [`DLMF.Legendre.olverQ_nat_neumann`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L803) (proved).
+- [14.12.E14](https://dlmf.nist.gov/14.12.E14): [`DLMF.Legendre.olverQ_nat_heine`](DLMF/Legendre/IntegralRepresentations/Ferrers.lean#L824) (proved).
 
 ### [§14.13 Trigonometric Expansions](https://dlmf.nist.gov/14.13)
 
-- [14.13.E1](https://dlmf.nist.gov/14.13.E1): [`DLMF.Legendre.ferrersP_fourier_series`](DLMF/Legendre/Series.lean#L330) (proved).
-- [14.13.E2](https://dlmf.nist.gov/14.13.E2): [`DLMF.Legendre.ferrersQ_fourier_series`](DLMF/Legendre/Series.lean#L408) (proved).
-- [14.13.E3](https://dlmf.nist.gov/14.13.E3): [`DLMF.Legendre.ferrersP_nat_fourier`](DLMF/Legendre/Series.lean#L389) (proved).
-- [14.13.E4](https://dlmf.nist.gov/14.13.E4): [`DLMF.Legendre.ferrersQ_nat_fourier`](DLMF/Legendre/Series.lean#L497) (proved).
+- [14.13.E1](https://dlmf.nist.gov/14.13.E1): [`DLMF.Legendre.ferrersP_fourier_series`](DLMF/Legendre/FerrersFourier.lean#L345) (proved).
+- [14.13.E2](https://dlmf.nist.gov/14.13.E2): [`DLMF.Legendre.ferrersQ_fourier_series`](DLMF/Legendre/FerrersFourier.lean#L423) (proved).
+- [14.13.E3](https://dlmf.nist.gov/14.13.E3): [`DLMF.Legendre.ferrersP_nat_fourier`](DLMF/Legendre/FerrersFourier.lean#L404) (proved).
+- [14.13.E4](https://dlmf.nist.gov/14.13.E4): [`DLMF.Legendre.ferrersQ_nat_fourier`](DLMF/Legendre/FerrersFourier.lean#L512) (proved).
 
 ### [§14.14 Continued Fractions](https://dlmf.nist.gov/14.14)
 
-- [14.14.E1](https://dlmf.nist.gov/14.14.E1): [`DLMF.Legendre.associatedP_continued_fraction`](DLMF/Legendre/Series.lean#L1171) (proved). Corrected: the limit is ½(x²−1)^{1/2}(ν+μ)(ν−μ+1)P^{−μ}_ν/P^{1−μ}_ν, the minimal-solution ratio (DLMF erratum; REVIEW.md, round 7).
-- [14.14.E2](https://dlmf.nist.gov/14.14.E2): [`DLMF.Legendre.legendrePCFNum`](DLMF/Legendre/Series.lean#L814) (defined); [`DLMF.Legendre.legendrePCFDen`](DLMF/Legendre/Series.lean#L820) (defined).
-- [14.14.E3](https://dlmf.nist.gov/14.14.E3): [`DLMF.Legendre.associatedQ_continued_fraction`](DLMF/Legendre/Series.lean#L1219) (proved).
-- [14.14.E4](https://dlmf.nist.gov/14.14.E4): [`DLMF.Legendre.legendreQCFNum`](DLMF/Legendre/Series.lean#L826) (defined); [`DLMF.Legendre.legendreQCFDen`](DLMF/Legendre/Series.lean#L832) (defined).
+- [14.14.E1](https://dlmf.nist.gov/14.14.E1): [`DLMF.Legendre.associatedP_continued_fraction`](DLMF/Legendre/Series.lean#L420) (proved). Corrected: the limit is ½(x²−1)^{1/2}(ν+μ)(ν−μ+1)P^{−μ}_ν/P^{1−μ}_ν, the minimal-solution ratio (DLMF erratum; REVIEW.md, round 7).
+- [14.14.E2](https://dlmf.nist.gov/14.14.E2): [`DLMF.Legendre.legendrePCFNum`](DLMF/Legendre/FerrersFourier.lean#L829) (defined); [`DLMF.Legendre.legendrePCFDen`](DLMF/Legendre/FerrersFourier.lean#L840) (defined).
+- [14.14.E3](https://dlmf.nist.gov/14.14.E3): [`DLMF.Legendre.associatedQ_continued_fraction`](DLMF/Legendre/Series.lean#L468) (proved).
+- [14.14.E4](https://dlmf.nist.gov/14.14.E4): [`DLMF.Legendre.legendreQCFNum`](DLMF/Legendre/FerrersFourier.lean#L851) (defined); [`DLMF.Legendre.legendreQCFDen`](DLMF/Legendre/FerrersFourier.lean#L862) (defined).
 
 ### [§14.15 Uniform Asymptotic Approximations](https://dlmf.nist.gov/14.15)
 
-- [14.15.E1](https://dlmf.nist.gov/14.15.E1): [`DLMF.Legendre.ferrersP_large_order_uniform`](DLMF/Legendre/Uniform.lean#L88) (proved).
-- [14.15.E2](https://dlmf.nist.gov/14.15.E2): [`DLMF.Legendre.associatedP_large_order_uniform`](DLMF/Legendre/Uniform.lean#L181) (admitted).
-- [14.15.E3](https://dlmf.nist.gov/14.15.E3): [`DLMF.Legendre.olverQ_large_order_uniform`](DLMF/Legendre/Uniform.lean#L191) (admitted).
-- [14.15.E4](https://dlmf.nist.gov/14.15.E4): [`DLMF.Legendre.ferrersP_two_large_parameters`](DLMF/Legendre/Uniform.lean#L208) (admitted).
-- [14.15.E5](https://dlmf.nist.gov/14.15.E5): [`DLMF.Legendre.legendreOrderAlpha`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L60) (defined).
-- [14.15.E6](https://dlmf.nist.gov/14.15.E6): [`DLMF.Legendre.legendreOrderP`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L66) (defined).
-- [14.15.E7](https://dlmf.nist.gov/14.15.E7): [`DLMF.Legendre.legendreOrderRho`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L72) (defined).
-- [14.15.E8](https://dlmf.nist.gov/14.15.E8): [`DLMF.Legendre.associatedP_two_large_order_uniform`](DLMF/Legendre/Uniform.lean#L218) (admitted).
-- [14.15.E9](https://dlmf.nist.gov/14.15.E9): [`DLMF.Legendre.olverQ_two_large_order_uniform`](DLMF/Legendre/Uniform.lean#L233) (admitted).
-- [14.15.E10](https://dlmf.nist.gov/14.15.E10): [`DLMF.Legendre.LegendreEtaRelation`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L78) (defined); [`DLMF.Legendre.legendreOrderEta`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L87) (defined); [`DLMF.Legendre.legendreOrderEta_spec`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L164) (proved).
-- [14.15.E11](https://dlmf.nist.gov/14.15.E11): [`DLMF.Legendre.ferrersP_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L248) (admitted).
-- [14.15.E12](https://dlmf.nist.gov/14.15.E12): [`DLMF.Legendre.ferrersQ_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L258) (admitted).
-- [14.15.E13](https://dlmf.nist.gov/14.15.E13): [`DLMF.Legendre.associatedP_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L268) (admitted).
-- [14.15.E14](https://dlmf.nist.gov/14.15.E14): [`DLMF.Legendre.olverQ_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L278) (admitted).
-- [14.15.E15](https://dlmf.nist.gov/14.15.E15): [`DLMF.Legendre.ferrersP_two_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L288) (admitted).
-- [14.15.E16](https://dlmf.nist.gov/14.15.E16): [`DLMF.Legendre.ferrersQ_two_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L303) (admitted).
-- [14.15.E17](https://dlmf.nist.gov/14.15.E17): [`DLMF.Legendre.associatedP_two_large_degree_modified`](DLMF/Legendre/Uniform.lean#L318) (admitted).
-- [14.15.E18](https://dlmf.nist.gov/14.15.E18): [`DLMF.Legendre.olverQ_two_large_degree_modified`](DLMF/Legendre/Uniform.lean#L331) (admitted).
-- [14.15.E19](https://dlmf.nist.gov/14.15.E19): [`DLMF.Legendre.legendreDegreeAlpha`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L442) (defined).
-- [14.15.E20](https://dlmf.nist.gov/14.15.E20): [`DLMF.Legendre.legendreDegreeBeta`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L448) (defined).
-- [14.15.E21](https://dlmf.nist.gov/14.15.E21): [`DLMF.Legendre.LegendreYRelation`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L454) (defined); [`DLMF.Legendre.legendreDegreeY_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L32) (proved).
-- [14.15.E22](https://dlmf.nist.gov/14.15.E22): [`DLMF.Legendre.LegendreYRelation`](DLMF/Legendre/UniformCoordinates/TurningPointMaps.lean#L454) (defined); [`DLMF.Legendre.legendreDegreeY_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L32) (proved).
-- [14.15.E23](https://dlmf.nist.gov/14.15.E23): [`DLMF.Legendre.cylinderEnvelopeCross`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L236) (defined); [`DLMF.Legendre.legendreCylinderEnvelope`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L242) (defined); [`DLMF.Legendre.cylinderEnvelopeCross_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L1113) (proved).
-- [14.15.E24](https://dlmf.nist.gov/14.15.E24): [`DLMF.Legendre.ferrersP_cylinder_uniform`](DLMF/Legendre/Uniform.lean#L344) (admitted).
-- [14.15.E25](https://dlmf.nist.gov/14.15.E25): [`DLMF.Legendre.ferrersQ_cylinder_uniform`](DLMF/Legendre/Uniform.lean#L362) (admitted).
-- [14.15.E26](https://dlmf.nist.gov/14.15.E26): [`DLMF.Legendre.legendreCylinderA`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L252) (defined); [`DLMF.Legendre.legendreCylinderAlpha`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L258) (defined).
-- [14.15.E27](https://dlmf.nist.gov/14.15.E27): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L771) (proved).
-- [14.15.E28](https://dlmf.nist.gov/14.15.E28): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L771) (proved).
-- [14.15.E29](https://dlmf.nist.gov/14.15.E29): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L771) (proved).
-- [14.15.E30](https://dlmf.nist.gov/14.15.E30): [`DLMF.Legendre.ferrersP_cylinder_exponential_uniform`](DLMF/Legendre/Uniform.lean#L379) (admitted).
-- [14.15.E31](https://dlmf.nist.gov/14.15.E31): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L771) (proved).
+- [14.15.E1](https://dlmf.nist.gov/14.15.E1): [`DLMF.Legendre.ferrersP_large_order_uniform`](DLMF/Legendre/Uniform.lean#L90) (proved).
+- [14.15.E2](https://dlmf.nist.gov/14.15.E2): [`DLMF.Legendre.associatedP_large_order_uniform`](DLMF/Legendre/Uniform.lean#L183) (proved).
+- [14.15.E3](https://dlmf.nist.gov/14.15.E3): [`DLMF.Legendre.olverQ_large_order_uniform`](DLMF/Legendre/Uniform.lean#L193) (admitted).
+- [14.15.E4](https://dlmf.nist.gov/14.15.E4): [`DLMF.Legendre.ferrersP_two_large_parameters`](DLMF/Legendre/Uniform.lean#L218) (admitted).
+- [14.15.E5](https://dlmf.nist.gov/14.15.E5): [`DLMF.Legendre.legendreOrderAlpha`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L58) (defined).
+- [14.15.E6](https://dlmf.nist.gov/14.15.E6): [`DLMF.Legendre.legendreOrderP`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L69) (defined).
+- [14.15.E7](https://dlmf.nist.gov/14.15.E7): [`DLMF.Legendre.legendreOrderRho`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L80) (defined).
+- [14.15.E8](https://dlmf.nist.gov/14.15.E8): [`DLMF.Legendre.associatedP_two_large_order_uniform`](DLMF/Legendre/Uniform.lean#L228) (admitted).
+- [14.15.E9](https://dlmf.nist.gov/14.15.E9): [`DLMF.Legendre.olverQ_two_large_order_uniform`](DLMF/Legendre/Uniform.lean#L243) (admitted).
+- [14.15.E10](https://dlmf.nist.gov/14.15.E10): [`DLMF.Legendre.LegendreEtaRelation`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L92) (defined); [`DLMF.Legendre.legendreOrderEta`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L110) (defined); [`DLMF.Legendre.legendreOrderEta_spec`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L204) (proved).
+- [14.15.E11](https://dlmf.nist.gov/14.15.E11): [`DLMF.Legendre.ferrersP_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L258) (admitted).
+- [14.15.E12](https://dlmf.nist.gov/14.15.E12): [`DLMF.Legendre.ferrersQ_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L268) (admitted).
+- [14.15.E13](https://dlmf.nist.gov/14.15.E13): [`DLMF.Legendre.associatedP_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L278) (admitted).
+- [14.15.E14](https://dlmf.nist.gov/14.15.E14): [`DLMF.Legendre.olverQ_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L288) (admitted).
+- [14.15.E15](https://dlmf.nist.gov/14.15.E15): [`DLMF.Legendre.ferrersP_two_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L298) (admitted).
+- [14.15.E16](https://dlmf.nist.gov/14.15.E16): [`DLMF.Legendre.ferrersQ_two_large_degree_uniform`](DLMF/Legendre/Uniform.lean#L313) (admitted).
+- [14.15.E17](https://dlmf.nist.gov/14.15.E17): [`DLMF.Legendre.associatedP_two_large_degree_modified`](DLMF/Legendre/Uniform.lean#L328) (admitted).
+- [14.15.E18](https://dlmf.nist.gov/14.15.E18): [`DLMF.Legendre.olverQ_two_large_degree_modified`](DLMF/Legendre/Uniform.lean#L341) (admitted).
+- [14.15.E19](https://dlmf.nist.gov/14.15.E19): [`DLMF.Legendre.legendreDegreeAlpha`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L482) (defined).
+- [14.15.E20](https://dlmf.nist.gov/14.15.E20): [`DLMF.Legendre.legendreDegreeBeta`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L493) (defined).
+- [14.15.E21](https://dlmf.nist.gov/14.15.E21): [`DLMF.Legendre.LegendreYRelation`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L505) (defined); [`DLMF.Legendre.legendreDegreeY_spec`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L53) (proved).
+- [14.15.E22](https://dlmf.nist.gov/14.15.E22): [`DLMF.Legendre.LegendreYRelation`](DLMF/Legendre/UniformCoordinates/OrderMaps.lean#L505) (defined); [`DLMF.Legendre.legendreDegreeY_spec`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L53) (proved).
+- [14.15.E23](https://dlmf.nist.gov/14.15.E23): [`DLMF.Legendre.cylinderEnvelopeCross`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L271) (defined); [`DLMF.Legendre.legendreCylinderEnvelope`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L283) (defined); [`DLMF.Legendre.cylinderEnvelopeCross_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L621) (proved).
+- [14.15.E24](https://dlmf.nist.gov/14.15.E24): [`DLMF.Legendre.ferrersP_cylinder_uniform`](DLMF/Legendre/Uniform.lean#L354) (admitted).
+- [14.15.E25](https://dlmf.nist.gov/14.15.E25): [`DLMF.Legendre.ferrersQ_cylinder_uniform`](DLMF/Legendre/Uniform.lean#L372) (admitted).
+- [14.15.E26](https://dlmf.nist.gov/14.15.E26): [`DLMF.Legendre.legendreCylinderA`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L302) (defined); [`DLMF.Legendre.legendreCylinderAlpha`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L313) (defined).
+- [14.15.E27](https://dlmf.nist.gov/14.15.E27): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L324) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (proved).
+- [14.15.E28](https://dlmf.nist.gov/14.15.E28): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L324) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (proved).
+- [14.15.E29](https://dlmf.nist.gov/14.15.E29): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L324) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (proved).
+- [14.15.E30](https://dlmf.nist.gov/14.15.E30): [`DLMF.Legendre.ferrersP_cylinder_exponential_uniform`](DLMF/Legendre/Uniform.lean#L389) (admitted).
+- [14.15.E31](https://dlmf.nist.gov/14.15.E31): [`DLMF.Legendre.LegendreCylinderRelation`](DLMF/Legendre/UniformCoordinates/DegreeAmplitude.lean#L324) (defined); [`DLMF.Legendre.legendreCylinderZeta_spec`](DLMF/Legendre/UniformCoordinates/InverseCoordinates.lean#L264) (proved).
 
 ### [§14.16 Zeros](https://dlmf.nist.gov/14.16)
 
-- [14.16.E1](https://dlmf.nist.gov/14.16.E1): [`DLMF.Legendre.legendreIntegerPart`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L67) (defined); [`DLMF.Legendre.legendreFractionalPart`](DLMF/Legendre/Zeros/FerrersAndReal.lean#L73) (defined).
+- [14.16.E1](https://dlmf.nist.gov/14.16.E1): [`DLMF.Legendre.legendreIntegerPart`](DLMF/Legendre/Zeros/FerrersWronskian.lean#L61) (defined); [`DLMF.Legendre.legendreFractionalPart`](DLMF/Legendre/Zeros/FerrersWronskian.lean#L72) (defined).
 
 ### [§14.17 Integrals](https://dlmf.nist.gov/14.17)
 
-- [14.17.E1](https://dlmf.nist.gov/14.17.E1): [`DLMF.Legendre.ferrers_primitive_1`](DLMF/Legendre/Primitives.lean#L97) (proved).
-- [14.17.E2](https://dlmf.nist.gov/14.17.E2): [`DLMF.Legendre.ferrers_primitive_2`](DLMF/Legendre/Primitives.lean#L122) (proved).
-- [14.17.E3](https://dlmf.nist.gov/14.17.E3): [`DLMF.Legendre.ferrersProductPrimitive`](DLMF/Legendre/Primitives.lean#L160) (defined); [`DLMF.Legendre.ferrers_product_primitive_3`](DLMF/Legendre/Primitives.lean#L194) (proved).
-- [14.17.E4](https://dlmf.nist.gov/14.17.E4): [`DLMF.Legendre.ferrersProductPrimitive`](DLMF/Legendre/Primitives.lean#L160) (defined); [`DLMF.Legendre.ferrers_product_primitive_4`](DLMF/Legendre/Primitives.lean#L244) (proved).
-- [14.17.E5](https://dlmf.nist.gov/14.17.E5): [`DLMF.Legendre.ferrers_barnes_integral`](DLMF/Legendre/Integrals/FerrersGreen.lean#L63) (admitted).
-- [14.17.E6](https://dlmf.nist.gov/14.17.E6): [`DLMF.Legendre.ferrers_orthogonality_6`](DLMF/Legendre/Integrals/FerrersGreen.lean#L71) (proved).
-- [14.17.E7](https://dlmf.nist.gov/14.17.E7): [`DLMF.Legendre.ferrers_orthogonality_7`](DLMF/Legendre/Integrals/FerrersGreen.lean#L95) (proved).
-- [14.17.E8](https://dlmf.nist.gov/14.17.E8): [`DLMF.Legendre.ferrers_orthogonality_8`](DLMF/Legendre/Integrals/FerrersGreen.lean#L124) (proved).
-- [14.17.E9](https://dlmf.nist.gov/14.17.E9): [`DLMF.Legendre.ferrers_orthogonality_9`](DLMF/Legendre/Integrals/FerrersGreen.lean#L143) (proved).
-- [14.17.E10](https://dlmf.nist.gov/14.17.E10): [`DLMF.Legendre.ferrers_product_integral_10`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L543) (proved); [`DLMF.Legendre.ferrersPP_integral_all_degrees`](DLMF/Legendre/ParameterLimits.lean#L159) (proved).
-- [14.17.E11](https://dlmf.nist.gov/14.17.E11): [`DLMF.Legendre.ferrers_product_integral_11`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L566) (proved); [`DLMF.Legendre.ferrersP_sq_integral_all_degrees`](DLMF/Legendre/ParameterLimits.lean#L182) (proved).
-- [14.17.E12](https://dlmf.nist.gov/14.17.E12): [`DLMF.Legendre.ferrers_product_integral_12`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L628) (proved).
-- [14.17.E13](https://dlmf.nist.gov/14.17.E13): [`DLMF.Legendre.ferrers_product_integral_13`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L648) (proved).
-- [14.17.E14](https://dlmf.nist.gov/14.17.E14): [`DLMF.Legendre.ferrers_product_integral_14`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L711) (proved).
-- [14.17.E15](https://dlmf.nist.gov/14.17.E15): [`DLMF.Legendre.ferrers_product_integral_15`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L737) (proved).
-- [14.17.E16](https://dlmf.nist.gov/14.17.E16): [`DLMF.Legendre.ferrersPQ_nat_integral`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L1016) (proved).
-- [14.17.E17](https://dlmf.nist.gov/14.17.E17): [`DLMF.Legendre.ferrers_triple_integral`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L1053) (admitted).
-- [14.17.E18](https://dlmf.nist.gov/14.17.E18): [`DLMF.Legendre.legendre_product_integral_18`](DLMF/Legendre/Integrals/ExteriorGreen.lean#L731) (proved).
-- [14.17.E19](https://dlmf.nist.gov/14.17.E19): [`DLMF.Legendre.legendre_product_integral_19`](DLMF/Legendre/Integrals/ExteriorGreen.lean#L774) (proved).
-- [14.17.E20](https://dlmf.nist.gov/14.17.E20): [`DLMF.Legendre.legendre_product_integral_20`](DLMF/Legendre/Integrals/ExteriorGreen.lean#L815) (proved).
+- [14.17.E1](https://dlmf.nist.gov/14.17.E1): [`DLMF.Legendre.ferrers_primitive_1`](DLMF/Legendre/Primitives.lean#L105) (proved).
+- [14.17.E2](https://dlmf.nist.gov/14.17.E2): [`DLMF.Legendre.ferrers_primitive_2`](DLMF/Legendre/Primitives.lean#L130) (proved).
+- [14.17.E3](https://dlmf.nist.gov/14.17.E3): [`DLMF.Legendre.ferrersProductPrimitive`](DLMF/Legendre/Primitives.lean#L168) (defined); [`DLMF.Legendre.ferrers_product_primitive_3`](DLMF/Legendre/Primitives.lean#L214) (proved).
+- [14.17.E4](https://dlmf.nist.gov/14.17.E4): [`DLMF.Legendre.ferrersProductPrimitive`](DLMF/Legendre/Primitives.lean#L168) (defined); [`DLMF.Legendre.ferrers_product_primitive_4`](DLMF/Legendre/Primitives.lean#L264) (proved).
+- [14.17.E5](https://dlmf.nist.gov/14.17.E5): [`DLMF.Legendre.ferrers_barnes_integral`](DLMF/Legendre/Integrals/FerrersOrthogonality.lean#L57) (proved).
+- [14.17.E6](https://dlmf.nist.gov/14.17.E6): [`DLMF.Legendre.ferrers_orthogonality_6`](DLMF/Legendre/Integrals/FerrersOrthogonality.lean#L65) (proved).
+- [14.17.E7](https://dlmf.nist.gov/14.17.E7): [`DLMF.Legendre.ferrers_orthogonality_7`](DLMF/Legendre/Integrals/FerrersOrthogonality.lean#L89) (proved).
+- [14.17.E8](https://dlmf.nist.gov/14.17.E8): [`DLMF.Legendre.ferrers_orthogonality_8`](DLMF/Legendre/Integrals/FerrersOrthogonality.lean#L118) (proved).
+- [14.17.E9](https://dlmf.nist.gov/14.17.E9): [`DLMF.Legendre.ferrers_orthogonality_9`](DLMF/Legendre/Integrals/FerrersOrthogonality.lean#L137) (proved).
+- [14.17.E10](https://dlmf.nist.gov/14.17.E10): [`DLMF.Legendre.ferrers_product_integral_10`](DLMF/Legendre/Integrals/ParameterBounds.lean#L532) (proved); [`DLMF.Legendre.ferrersPP_integral_all_degrees`](DLMF/Legendre/ParameterLimits.lean#L175) (proved).
+- [14.17.E11](https://dlmf.nist.gov/14.17.E11): [`DLMF.Legendre.ferrers_product_integral_11`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L50) (proved); [`DLMF.Legendre.ferrersP_sq_integral_all_degrees`](DLMF/Legendre/ParameterLimits.lean#L198) (proved).
+- [14.17.E12](https://dlmf.nist.gov/14.17.E12): [`DLMF.Legendre.ferrers_product_integral_12`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L112) (proved).
+- [14.17.E13](https://dlmf.nist.gov/14.17.E13): [`DLMF.Legendre.ferrers_product_integral_13`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L132) (proved).
+- [14.17.E14](https://dlmf.nist.gov/14.17.E14): [`DLMF.Legendre.ferrers_product_integral_14`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L195) (proved).
+- [14.17.E15](https://dlmf.nist.gov/14.17.E15): [`DLMF.Legendre.ferrers_product_integral_15`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L222) (proved).
+- [14.17.E16](https://dlmf.nist.gov/14.17.E16): [`DLMF.Legendre.ferrersPQ_nat_integral`](DLMF/Legendre/Integrals/FerrersDiagonal.lean#L502) (proved).
+- [14.17.E17](https://dlmf.nist.gov/14.17.E17): [`DLMF.Legendre.ferrers_triple_integral`](DLMF/Legendre/Integrals/FerrersTriple.lean#L468) (proved); [`DLMF.Legendre.ferrers_triple_integral'`](DLMF/Legendre/Integrals/FerrersTriple.lean#L451) (proved).
+- [14.17.E18](https://dlmf.nist.gov/14.17.E18): [`DLMF.Legendre.legendre_product_integral_18`](DLMF/Legendre/Integrals/ExteriorGreen.lean#L775) (proved).
+- [14.17.E19](https://dlmf.nist.gov/14.17.E19): [`DLMF.Legendre.legendre_product_integral_19`](DLMF/Legendre/Integrals/ExteriorGreen.lean#L820) (proved).
+- [14.17.E20](https://dlmf.nist.gov/14.17.E20): [`DLMF.Legendre.legendre_product_integral_20`](DLMF/Legendre/Integrals/ExteriorGreen.lean#L862) (proved).
 
 ### [§14.18 Sums](https://dlmf.nist.gov/14.18)
 
-- [14.18.E1](https://dlmf.nist.gov/14.18.E1): [`DLMF.Legendre.ferrersP_addition`](DLMF/Legendre/Sums.lean#L50) (proved).
-- [14.18.E2](https://dlmf.nist.gov/14.18.E2): [`DLMF.Legendre.ferrersP_nat_addition`](DLMF/Legendre/Sums.lean#L79) (proved).
-- [14.18.E3](https://dlmf.nist.gov/14.18.E3): [`DLMF.Legendre.ferrersQ_addition`](DLMF/Legendre/Sums.lean#L65) (proved).
-- [14.18.E4](https://dlmf.nist.gov/14.18.E4): [`DLMF.Legendre.associatedP_addition`](DLMF/Legendre/AdditionTools.lean#L643) (proved).
-- [14.18.E5](https://dlmf.nist.gov/14.18.E5): [`DLMF.Legendre.associatedQ_addition`](DLMF/Legendre/Sums.lean#L167) (admitted).
-- [14.18.E6](https://dlmf.nist.gov/14.18.E6): [`DLMF.Legendre.legendre_christoffel_6`](DLMF/Legendre/Sums.lean#L179) (proved).
-- [14.18.E7](https://dlmf.nist.gov/14.18.E7): [`DLMF.Legendre.legendre_christoffel_7`](DLMF/Legendre/Sums.lean#L221) (proved).
-- [14.18.E8](https://dlmf.nist.gov/14.18.E8): [`DLMF.Legendre.ferrersP_zonal_series`](DLMF/Legendre/Sums.lean#L249) (proved).
-- [14.18.E9](https://dlmf.nist.gov/14.18.E9): [`DLMF.Legendre.ferrersP_dougall_series`](DLMF/Legendre/Sums.lean#L264) (admitted).
+- [14.18.E1](https://dlmf.nist.gov/14.18.E1): [`DLMF.Legendre.ferrersP_addition`](DLMF/Legendre/Sums.lean#L63) (proved).
+- [14.18.E2](https://dlmf.nist.gov/14.18.E2): [`DLMF.Legendre.ferrersP_nat_addition`](DLMF/Legendre/Sums.lean#L92) (proved).
+- [14.18.E3](https://dlmf.nist.gov/14.18.E3): [`DLMF.Legendre.ferrersQ_addition`](DLMF/Legendre/Sums.lean#L78) (proved).
+- [14.18.E4](https://dlmf.nist.gov/14.18.E4): [`DLMF.Legendre.associatedP_addition`](DLMF/Legendre/AdditionBounds.lean#L649) (proved).
+- [14.18.E5](https://dlmf.nist.gov/14.18.E5): [`DLMF.Legendre.associatedQ_addition`](DLMF/Legendre/Sums.lean#L180) (proved).
+- [14.18.E6](https://dlmf.nist.gov/14.18.E6): [`DLMF.Legendre.legendre_christoffel_6`](DLMF/Legendre/Sums.lean#L192) (proved).
+- [14.18.E7](https://dlmf.nist.gov/14.18.E7): [`DLMF.Legendre.legendre_christoffel_7`](DLMF/Legendre/Sums.lean#L234) (proved).
+- [14.18.E8](https://dlmf.nist.gov/14.18.E8): [`DLMF.Legendre.ferrersP_zonal_series`](DLMF/Legendre/Sums.lean#L262) (proved).
+- [14.18.E9](https://dlmf.nist.gov/14.18.E9): [`DLMF.Legendre.ferrersP_dougall_series`](DLMF/Legendre/Sums.lean#L277) (proved).
 
 ### [§14.19 Toroidal (or Ring) Functions](https://dlmf.nist.gov/14.19)
 
-- [14.19.E1](https://dlmf.nist.gov/14.19.E1): [`DLMF.Legendre.toroidalCoordinates`](DLMF/Legendre/Toroidal.lean#L50) (defined).
-- [14.19.E2](https://dlmf.nist.gov/14.19.E2): [`DLMF.Legendre.toroidalP_hypergeometric`](DLMF/Legendre/Toroidal.lean#L346) (proved).
-- [14.19.E3](https://dlmf.nist.gov/14.19.E3): [`DLMF.Legendre.toroidalQ_hypergeometric`](DLMF/Legendre/Toroidal.lean#L399) (proved).
-- [14.19.E4](https://dlmf.nist.gov/14.19.E4): [`DLMF.Legendre.toroidalP_integral`](DLMF/Legendre/Toroidal.lean#L595) (proved).
-- [14.19.E5](https://dlmf.nist.gov/14.19.E5): [`DLMF.Legendre.toroidalQ_integral`](DLMF/Legendre/Toroidal.lean#L687) (proved).
-- [14.19.E6](https://dlmf.nist.gov/14.19.E6): [`DLMF.Legendre.toroidalQ_fourier`](DLMF/Legendre/Toroidal.lean#L989) (proved).
-- [14.19.E7](https://dlmf.nist.gov/14.19.E7): [`DLMF.Legendre.toroidal_whipple_P`](DLMF/Legendre/Toroidal.lean#L1023) (proved).
-- [14.19.E8](https://dlmf.nist.gov/14.19.E8): [`DLMF.Legendre.toroidal_whipple_Q`](DLMF/Legendre/Toroidal.lean#L1072) (proved).
+- [14.19.E1](https://dlmf.nist.gov/14.19.E1): [`DLMF.Legendre.toroidalCoordinates`](DLMF/Legendre/ToroidalDefinitions.lean#L63) (defined).
+- [14.19.E2](https://dlmf.nist.gov/14.19.E2): [`DLMF.Legendre.toroidalP_hypergeometric`](DLMF/Legendre/ToroidalDefinitions.lean#L378) (proved).
+- [14.19.E3](https://dlmf.nist.gov/14.19.E3): [`DLMF.Legendre.toroidalQ_hypergeometric`](DLMF/Legendre/ToroidalDefinitions.lean#L431) (proved).
+- [14.19.E4](https://dlmf.nist.gov/14.19.E4): [`DLMF.Legendre.toroidalP_integral`](DLMF/Legendre/Toroidal.lean#L243) (proved).
+- [14.19.E5](https://dlmf.nist.gov/14.19.E5): [`DLMF.Legendre.toroidalQ_integral`](DLMF/Legendre/Toroidal.lean#L335) (proved).
+- [14.19.E6](https://dlmf.nist.gov/14.19.E6): [`DLMF.Legendre.toroidalQ_fourier`](DLMF/Legendre/Toroidal.lean#L634) (proved).
+- [14.19.E7](https://dlmf.nist.gov/14.19.E7): [`DLMF.Legendre.toroidal_whipple_P`](DLMF/Legendre/Toroidal.lean#L668) (proved).
+- [14.19.E8](https://dlmf.nist.gov/14.19.E8): [`DLMF.Legendre.toroidal_whipple_Q`](DLMF/Legendre/Toroidal.lean#L717) (proved).
 
 ### [§14.20 Conical (or Mehler) Functions](https://dlmf.nist.gov/14.20)
 
-- [14.20.E1](https://dlmf.nist.gov/14.20.E1): [`DLMF.Legendre.conical_ode`](DLMF/Legendre/Conical.lean#L52) (proved).
-- [14.20.E2](https://dlmf.nist.gov/14.20.E2): [`DLMF.Legendre.conicalQHat`](DLMF/Legendre/Basic/Associated.lean#L94) (defined).
-- [14.20.E3](https://dlmf.nist.gov/14.20.E3): [`DLMF.Legendre.conicalQHat_connection`](DLMF/Legendre/Conical.lean#L83) (proved).
-- [14.20.E4](https://dlmf.nist.gov/14.20.E4): [`DLMF.Legendre.conical_wronskian`](DLMF/Legendre/Conical.lean#L193) (proved).
-- [14.20.E5](https://dlmf.nist.gov/14.20.E5): [`DLMF.Legendre.conicalQHat_wronskian`](DLMF/Legendre/Conical.lean#L208) (proved).
-- [14.20.E6](https://dlmf.nist.gov/14.20.E6): [`DLMF.Legendre.conical_associated_connection`](DLMF/Legendre/Conical.lean#L249) (proved).
-- [14.20.E7](https://dlmf.nist.gov/14.20.E7): [`DLMF.Legendre.conical_singular_7`](DLMF/Legendre/Conical.lean#L374) (proved).
-- [14.20.E8](https://dlmf.nist.gov/14.20.E8): [`DLMF.Legendre.conical_singular_8`](DLMF/Legendre/Conical.lean#L446) (proved).
-- [14.20.E9](https://dlmf.nist.gov/14.20.E9): [`DLMF.Legendre.conical_mehler_integral`](DLMF/Legendre/Conical.lean#L549) (proved).
-- [14.20.E10](https://dlmf.nist.gov/14.20.E10): [`DLMF.Legendre.conical_power_series`](DLMF/Legendre/Conical.lean#L607) (proved).
-- [14.20.E11](https://dlmf.nist.gov/14.20.E11): [`DLMF.Legendre.mehlerFockTransform`](DLMF/Legendre/Conical.lean#L662) (defined).
-- [14.20.E12](https://dlmf.nist.gov/14.20.E12): [`DLMF.Legendre.mehlerFockInverse`](DLMF/Legendre/Conical.lean#L669) (defined).
-- [14.20.E13](https://dlmf.nist.gov/14.20.E13): [`DLMF.Legendre.conical_stieltjes_integral`](DLMF/Legendre/Conical.lean#L675) (admitted).
-- [14.20.E14](https://dlmf.nist.gov/14.20.E14): [`DLMF.Legendre.conical_product_transform`](DLMF/Legendre/Conical.lean#L683) (admitted).
-- [14.20.E15](https://dlmf.nist.gov/14.20.E15): [`DLMF.Legendre.conicalP_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L48) (admitted).
-- [14.20.E16](https://dlmf.nist.gov/14.20.E16): [`DLMF.Legendre.conicalQHat_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L58) (admitted).
-- [14.20.E17](https://dlmf.nist.gov/14.20.E17): [`DLMF.Legendre.conicalP_two_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L388) (admitted).
-- [14.20.E18](https://dlmf.nist.gov/14.20.E18): [`DLMF.Legendre.conicalQHat_two_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L401) (admitted).
-- [14.20.E19](https://dlmf.nist.gov/14.20.E19): [`DLMF.Legendre.conicalAlpha`](DLMF/Legendre/ConicalAsymptotics.lean#L68) (defined).
-- [14.20.E20](https://dlmf.nist.gov/14.20.E20): [`DLMF.Legendre.conicalSigma`](DLMF/Legendre/ConicalAsymptotics.lean#L74) (defined).
-- [14.20.E21](https://dlmf.nist.gov/14.20.E21): [`DLMF.Legendre.ConicalEtaRelation`](DLMF/Legendre/ConicalAsymptotics.lean#L80) (defined); [`DLMF.Legendre.conicalEta`](DLMF/Legendre/ConicalAsymptotics.lean#L89) (defined); [`DLMF.Legendre.conicalEta_spec`](DLMF/Legendre/ConicalAsymptotics.lean#L167) (proved).
-- [14.20.E22](https://dlmf.nist.gov/14.20.E22): [`DLMF.Legendre.conicalP_two_large_mu_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L599) (admitted).
-- [14.20.E23](https://dlmf.nist.gov/14.20.E23): [`DLMF.Legendre.conicalBeta`](DLMF/Legendre/ConicalAsymptotics.lean#L414) (defined).
-- [14.20.E24](https://dlmf.nist.gov/14.20.E24): [`DLMF.Legendre.conicalRho`](DLMF/Legendre/ConicalAsymptotics.lean#L420) (defined).
+- [14.20.E1](https://dlmf.nist.gov/14.20.E1): [`DLMF.Legendre.conical_ode`](DLMF/Legendre/Conical.lean#L68) (proved).
+- [14.20.E2](https://dlmf.nist.gov/14.20.E2): [`DLMF.Legendre.conicalQHat`](DLMF/Legendre/Basic/Associated.lean#L158) (defined).
+- [14.20.E3](https://dlmf.nist.gov/14.20.E3): [`DLMF.Legendre.conicalQHat_connection`](DLMF/Legendre/Conical.lean#L99) (proved).
+- [14.20.E4](https://dlmf.nist.gov/14.20.E4): [`DLMF.Legendre.conical_wronskian`](DLMF/Legendre/Conical.lean#L209) (proved).
+- [14.20.E5](https://dlmf.nist.gov/14.20.E5): [`DLMF.Legendre.conicalQHat_wronskian`](DLMF/Legendre/Conical.lean#L224) (proved).
+- [14.20.E6](https://dlmf.nist.gov/14.20.E6): [`DLMF.Legendre.conical_associated_connection`](DLMF/Legendre/Conical.lean#L265) (proved).
+- [14.20.E7](https://dlmf.nist.gov/14.20.E7): [`DLMF.Legendre.conical_singular_7`](DLMF/Legendre/Conical.lean#L390) (proved).
+- [14.20.E8](https://dlmf.nist.gov/14.20.E8): [`DLMF.Legendre.conical_singular_8`](DLMF/Legendre/Conical.lean#L462) (proved).
+- [14.20.E9](https://dlmf.nist.gov/14.20.E9): [`DLMF.Legendre.conical_mehler_integral`](DLMF/Legendre/Conical.lean#L565) (proved).
+- [14.20.E10](https://dlmf.nist.gov/14.20.E10): [`DLMF.Legendre.conical_power_series`](DLMF/Legendre/Conical.lean#L623) (proved).
+- [14.20.E11](https://dlmf.nist.gov/14.20.E11): [`DLMF.Legendre.mehlerFockTransform`](DLMF/Legendre/Conical.lean#L678) (defined).
+- [14.20.E12](https://dlmf.nist.gov/14.20.E12): [`DLMF.Legendre.mehlerFockInverse`](DLMF/Legendre/Conical.lean#L692) (defined).
+- [14.20.E13](https://dlmf.nist.gov/14.20.E13): [`DLMF.Legendre.conical_stieltjes_integral`](DLMF/Legendre/Conical.lean#L703) (proved).
+- [14.20.E14](https://dlmf.nist.gov/14.20.E14): [`DLMF.Legendre.conical_product_transform`](DLMF/Legendre/Conical.lean#L711) (admitted).
+- [14.20.E15](https://dlmf.nist.gov/14.20.E15): [`DLMF.Legendre.conicalP_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L51) (admitted).
+- [14.20.E16](https://dlmf.nist.gov/14.20.E16): [`DLMF.Legendre.conicalQHat_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L61) (admitted).
+- [14.20.E17](https://dlmf.nist.gov/14.20.E17): [`DLMF.Legendre.conicalP_two_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L426) (admitted).
+- [14.20.E18](https://dlmf.nist.gov/14.20.E18): [`DLMF.Legendre.conicalQHat_two_large_tau_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L439) (admitted).
+- [14.20.E19](https://dlmf.nist.gov/14.20.E19): [`DLMF.Legendre.conicalAlpha`](DLMF/Legendre/ConicalAsymptotics.lean#L71) (defined).
+- [14.20.E20](https://dlmf.nist.gov/14.20.E20): [`DLMF.Legendre.conicalSigma`](DLMF/Legendre/ConicalAsymptotics.lean#L82) (defined).
+- [14.20.E21](https://dlmf.nist.gov/14.20.E21): [`DLMF.Legendre.ConicalEtaRelation`](DLMF/Legendre/ConicalAsymptotics.lean#L93) (defined); [`DLMF.Legendre.conicalEta`](DLMF/Legendre/ConicalAsymptotics.lean#L110) (defined); [`DLMF.Legendre.conicalEta_spec`](DLMF/Legendre/ConicalAsymptotics.lean#L198) (proved).
+- [14.20.E22](https://dlmf.nist.gov/14.20.E22): [`DLMF.Legendre.conicalP_two_large_mu_uniform`](DLMF/Legendre/ConicalAsymptotics.lean#L649) (admitted).
+- [14.20.E23](https://dlmf.nist.gov/14.20.E23): [`DLMF.Legendre.conicalBeta`](DLMF/Legendre/ConicalAsymptotics.lean#L452) (defined).
+- [14.20.E24](https://dlmf.nist.gov/14.20.E24): [`DLMF.Legendre.conicalRho`](DLMF/Legendre/ConicalAsymptotics.lean#L463) (defined).
 
 ### [§14.21 Definitions and Basic Properties](https://dlmf.nist.gov/14.21)
 
-- [14.21.E1](https://dlmf.nist.gov/14.21.E1): [`DLMF.Legendre.associatedP_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L218) (proved); [`DLMF.Legendre.olverQ_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L353) (proved).
+- [14.21.E1](https://dlmf.nist.gov/14.21.E1): [`DLMF.Legendre.associatedP_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L225) (proved); [`DLMF.Legendre.olverQ_ode`](DLMF/Legendre/Associated/ConjugationAndValues.lean#L360) (proved).
 
 ### [§14.23 Values on the Cut](https://dlmf.nist.gov/14.23)
 
-- [14.23.E1](https://dlmf.nist.gov/14.23.E1): [`DLMF.Legendre.associatedP_boundary_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L132) (proved); [`DLMF.Legendre.associatedP_boundary_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L637) (proved).
-- [14.23.E2](https://dlmf.nist.gov/14.23.E2): [`DLMF.Legendre.olverQ_boundary_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L585) (proved); [`DLMF.Legendre.olverQ_boundary_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L646) (proved).
-- [14.23.E3](https://dlmf.nist.gov/14.23.E3): [`DLMF.Legendre.olverQ_boundary_hypergeometric_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L622) (proved); [`DLMF.Legendre.olverQ_boundary_hypergeometric_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L684) (proved).
-- [14.23.E4](https://dlmf.nist.gov/14.23.E4): [`DLMF.Legendre.ferrersP_boundary_inverse_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L594) (proved); [`DLMF.Legendre.ferrersP_boundary_inverse_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L655) (proved).
-- [14.23.E5](https://dlmf.nist.gov/14.23.E5): [`DLMF.Legendre.ferrersQ_boundary_average`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L699) (proved).
-- [14.23.E6](https://dlmf.nist.gov/14.23.E6): [`DLMF.Legendre.ferrersQ_boundary_inverse_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L603) (proved); [`DLMF.Legendre.ferrersQ_boundary_inverse_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L665) (proved).
+- [14.23.E1](https://dlmf.nist.gov/14.23.E1): [`DLMF.Legendre.associatedP_boundary_upper`](DLMF/Legendre/Continuation/BoundaryValues.lean#L130) (proved); [`DLMF.Legendre.associatedP_boundary_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L175) (proved).
+- [14.23.E2](https://dlmf.nist.gov/14.23.E2): [`DLMF.Legendre.olverQ_boundary_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L123) (proved); [`DLMF.Legendre.olverQ_boundary_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L184) (proved).
+- [14.23.E3](https://dlmf.nist.gov/14.23.E3): [`DLMF.Legendre.olverQ_boundary_hypergeometric_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L160) (proved); [`DLMF.Legendre.olverQ_boundary_hypergeometric_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L222) (proved).
+- [14.23.E4](https://dlmf.nist.gov/14.23.E4): [`DLMF.Legendre.ferrersP_boundary_inverse_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L132) (proved); [`DLMF.Legendre.ferrersP_boundary_inverse_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L193) (proved).
+- [14.23.E5](https://dlmf.nist.gov/14.23.E5): [`DLMF.Legendre.ferrersQ_boundary_average`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L237) (proved).
+- [14.23.E6](https://dlmf.nist.gov/14.23.E6): [`DLMF.Legendre.ferrersQ_boundary_inverse_upper`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L141) (proved); [`DLMF.Legendre.ferrersQ_boundary_inverse_lower`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L203) (proved).
 - [14.23.E7](https://dlmf.nist.gov/14.23.E7): [`DLMF.Legendre.conicalQHat_boundary`](DLMF/Legendre/Continuation/LogarithmicBranches.lean#L635) (proved; corrected, DLMF prints e^{-3μπi/2} where e^{μπi/2} is required).
 
 ### [§14.24 Analytic Continuation](https://dlmf.nist.gov/14.24)
 
-- [14.24.E1](https://dlmf.nist.gov/14.24.E1): [`DLMF.Legendre.associatedP_ellipse_continuation`](DLMF/Legendre/Continuation/ContinuityAndConnections.lean#L357) (proved).
-- [14.24.E2](https://dlmf.nist.gov/14.24.E2): [`DLMF.Legendre.olverQ_ellipse_continuation`](DLMF/Legendre/Continuation/Monodromy.lean#L424) (proved).
-- [14.24.E3](https://dlmf.nist.gov/14.24.E3): [`DLMF.Legendre.associatedP_one_continuation`](DLMF/Legendre/Continuation/Monodromy.lean#L973) (proved).
-- [14.24.E4](https://dlmf.nist.gov/14.24.E4): [`DLMF.Legendre.olverQ_one_continuation`](DLMF/Legendre/Continuation/ContinuityAndConnections.lean#L394) (proved).
+- [14.24.E1](https://dlmf.nist.gov/14.24.E1): [`DLMF.Legendre.associatedP_ellipse_continuation`](DLMF/Legendre/Continuation/ContinuityAndConnections.lean#L368) (proved).
+- [14.24.E2](https://dlmf.nist.gov/14.24.E2): [`DLMF.Legendre.olverQ_ellipse_continuation`](DLMF/Legendre/Continuation/MovingPoint.lean#L446) (proved).
+- [14.24.E3](https://dlmf.nist.gov/14.24.E3): [`DLMF.Legendre.associatedP_one_continuation`](DLMF/Legendre/Continuation/Monodromy.lean#L557) (proved).
+- [14.24.E4](https://dlmf.nist.gov/14.24.E4): [`DLMF.Legendre.olverQ_one_continuation`](DLMF/Legendre/Continuation/ContinuityAndConnections.lean#L405) (proved).
 
 ### [§14.25 Integral Representations](https://dlmf.nist.gov/14.25)
 
-- [14.25.E1](https://dlmf.nist.gov/14.25.E1): [`DLMF.Legendre.associatedP_complex_integral`](DLMF/Legendre/IntegralRepresentations/Exterior.lean#L291) (proved).
-- [14.25.E2](https://dlmf.nist.gov/14.25.E2): [`DLMF.Legendre.olverQ_complex_integral`](DLMF/Legendre/IntegralRepresentations/Exterior.lean#L711) (proved).
+- [14.25.E1](https://dlmf.nist.gov/14.25.E1): [`DLMF.Legendre.associatedP_complex_integral`](DLMF/Legendre/IntegralRepresentations/HalfAngle.lean#L308) (proved).
+- [14.25.E2](https://dlmf.nist.gov/14.25.E2): [`DLMF.Legendre.olverQ_complex_integral`](DLMF/Legendre/IntegralRepresentations/Exterior.lean#L290) (proved).
 
 ### [§14.26 Uniform Asymptotic Expansions](https://dlmf.nist.gov/14.26)
 
@@ -1129,24 +1129,24 @@ No selected numbered equations. Mathematical prose is recorded in the module inv
 
 ### [§14.28 Sums](https://dlmf.nist.gov/14.28)
 
-- [14.28.E1](https://dlmf.nist.gov/14.28.E1): [`DLMF.Legendre.associatedP_complex_addition`](DLMF/Legendre/QAdditionTools.lean#L864) (proved).
-- [14.28.E2](https://dlmf.nist.gov/14.28.E2): [`DLMF.Legendre.legendre_heine_series`](DLMF/Legendre/Sums.lean#L817) (proved); [`DLMF.Legendre.legendre_heine_uniform`](DLMF/Legendre/Sums.lean#L871) (proved).
+- [14.28.E1](https://dlmf.nist.gov/14.28.E1): [`DLMF.Legendre.associatedP_complex_addition`](DLMF/Legendre/QAdditionTools.lean#L888) (proved).
+- [14.28.E2](https://dlmf.nist.gov/14.28.E2): [`DLMF.Legendre.legendre_heine_series`](DLMF/Legendre/Sums.lean#L840) (proved); [`DLMF.Legendre.legendre_heine_uniform`](DLMF/Legendre/Sums.lean#L894) (proved).
 
 ### [§14.29 Generalizations](https://dlmf.nist.gov/14.29)
 
-- [14.29.E1](https://dlmf.nist.gov/14.29.E1): [`DLMF.Legendre.IsGeneralizedLegendreSolution`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L703) (defined); [`DLMF.Legendre.generalizedLegendre_equal_orders`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L709) (proved).
+- [14.29.E1](https://dlmf.nist.gov/14.29.E1): [`DLMF.Legendre.IsGeneralizedLegendreSolution`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L714) (defined); [`DLMF.Legendre.generalizedLegendre_equal_orders`](DLMF/Legendre/Associated/BoundaryAndConnections.lean#L727) (proved).
 
 ### [§14.30 Spherical and Spheroidal Harmonics](https://dlmf.nist.gov/14.30)
 
-- [14.30.E1](https://dlmf.nist.gov/14.30.E1): [`DLMF.Legendre.sphericalHarmonicNonneg`](DLMF/Legendre/Basic/Harmonics.lean#L43) (defined); [`DLMF.Legendre.sphericalHarmonic`](DLMF/Legendre/Basic/Harmonics.lean#L50) (defined); [`DLMF.Legendre.sphericalHarmonic_ferrers`](DLMF/Legendre/Harmonics.lean#L84) (proved).
-- [14.30.E2](https://dlmf.nist.gov/14.30.E2): [`DLMF.Legendre.surfaceHarmonic`](DLMF/Legendre/Basic/Harmonics.lean#L59) (defined).
-- [14.30.E3](https://dlmf.nist.gov/14.30.E3): [`DLMF.Legendre.sphericalHarmonic_rodrigues`](DLMF/Legendre/Harmonics.lean#L239) (proved).
-- [14.30.E4](https://dlmf.nist.gov/14.30.E4): [`DLMF.Legendre.sphericalHarmonic_north`](DLMF/Legendre/Harmonics.lean#L312) (proved).
-- [14.30.E5](https://dlmf.nist.gov/14.30.E5): [`DLMF.Legendre.sphericalHarmonic_equator`](DLMF/Legendre/Harmonics.lean#L345) (proved).
-- [14.30.E6](https://dlmf.nist.gov/14.30.E6): [`DLMF.Legendre.sphericalHarmonic_negative_order`](DLMF/Legendre/Harmonics.lean#L416) (proved).
-- [14.30.E7](https://dlmf.nist.gov/14.30.E7): [`DLMF.Legendre.sphericalHarmonic_parity`](DLMF/Legendre/Harmonics.lean#L454) (proved).
-- [14.30.E8](https://dlmf.nist.gov/14.30.E8): [`DLMF.Legendre.sphericalHarmonic_orthonormal`](DLMF/Legendre/Harmonics.lean#L550) (proved).
-- [14.30.E9](https://dlmf.nist.gov/14.30.E9): [`DLMF.Legendre.sphericalHarmonic_addition`](DLMF/Legendre/Harmonics.lean#L652) (proved).
+- [14.30.E1](https://dlmf.nist.gov/14.30.E1): [`DLMF.Legendre.sphericalHarmonicNonneg`](DLMF/Legendre/Basic/Harmonics.lean#L51) (defined); [`DLMF.Legendre.sphericalHarmonic`](DLMF/Legendre/Basic/Harmonics.lean#L65) (defined); [`DLMF.Legendre.sphericalHarmonic_ferrers`](DLMF/Legendre/HarmonicsRodrigues.lean#L79) (proved).
+- [14.30.E2](https://dlmf.nist.gov/14.30.E2): [`DLMF.Legendre.surfaceHarmonic`](DLMF/Legendre/Basic/Harmonics.lean#L82) (defined).
+- [14.30.E3](https://dlmf.nist.gov/14.30.E3): [`DLMF.Legendre.sphericalHarmonic_rodrigues`](DLMF/Legendre/HarmonicsRodrigues.lean#L239) (proved).
+- [14.30.E4](https://dlmf.nist.gov/14.30.E4): [`DLMF.Legendre.sphericalHarmonic_north`](DLMF/Legendre/HarmonicsRodrigues.lean#L312) (proved).
+- [14.30.E5](https://dlmf.nist.gov/14.30.E5): [`DLMF.Legendre.sphericalHarmonic_equator`](DLMF/Legendre/HarmonicsRodrigues.lean#L345) (proved).
+- [14.30.E6](https://dlmf.nist.gov/14.30.E6): [`DLMF.Legendre.sphericalHarmonic_negative_order`](DLMF/Legendre/HarmonicsRodrigues.lean#L416) (proved).
+- [14.30.E7](https://dlmf.nist.gov/14.30.E7): [`DLMF.Legendre.sphericalHarmonic_parity`](DLMF/Legendre/HarmonicsRodrigues.lean#L454) (proved).
+- [14.30.E8](https://dlmf.nist.gov/14.30.E8): [`DLMF.Legendre.sphericalHarmonic_orthonormal`](DLMF/Legendre/Harmonics.lean#L134) (proved).
+- [14.30.E9](https://dlmf.nist.gov/14.30.E9): [`DLMF.Legendre.sphericalHarmonic_addition`](DLMF/Legendre/Harmonics.lean#L237) (proved).
 
 ### [§14.32 Methods of Computation](https://dlmf.nist.gov/14.32)
 

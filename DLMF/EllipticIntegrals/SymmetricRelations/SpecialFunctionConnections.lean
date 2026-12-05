@@ -887,34 +887,6 @@ theorem tendsto_weierstrassZeta_sub_inv (H : DLMF.Weierstrass.HalfPeriods) :
     linear_combination this / 2
   simpa [h0] using h
 
-/-- DLMF 19.18.2: `d/ds R_G(s + c₁, s + c₂, s + c₃) = (1/2) R_F(s + c₁, s + c₂, s + c₃)` (slit-plane
-nodes), from the translation derivative of Carlson's regularized `R`. -/
-theorem hasDerivAt_symmetricEllipticRG_add {c₁ c₂ c₃ x : ℂ} (h₁ : x + c₁ ∈ slitPlane)
-    (h₂ : x + c₂ ∈ slitPlane) (h₃ : x + c₃ ∈ slitPlane) :
-    HasDerivAt (fun s => symmetricEllipticRG (s + c₁) (s + c₂) (s + c₃))
-      (1 / 2 * symmetricEllipticRF (x + c₁) (x + c₂) (x + c₃)) x := by
-  set z : Fin 3 → ℂ := ![c₁, c₂, c₃]
-  have hx : (fun i => x + z i) ∈ Carlson.carlsonRSlitDomain := by
-    intro i; fin_cases i <;> simpa [z]
-  have hc : Tendsto (fun s : ℂ => fun i => s + z i) (𝓝 x) (𝓝 fun i => x + z i) :=
-    (continuous_pi fun _ => continuous_id.add continuous_const).tendsto x
-  have hev := hc.eventually (Carlson.isOpen_carlsonRSlitDomain.mem_nhds hx)
-  have h := (Carlson.hasDerivAt_regCarlsonR_translate (1 / 2) (fun _ : Fin 3 => (1 / 2 : ℂ)) z
-    hx).const_mul (Gamma (∑ _i : Fin 3, (1 / 2 : ℂ)))
-  have hv (s : ℂ) : ![s + c₁, s + c₂, s + c₃] = fun i => s + z i := by
-    funext i; fin_cases i <;> rfl
-  refine (h.congr_of_eventuallyEq ?_).congr_deriv ?_
-  · filter_upwards [hev] with s hs
-    rw [symmetricEllipticRG_eq_symmetricEllipticR (by simpa [z] using hs 0)
-      (by simpa [z] using hs 1) (by simpa [z] using hs 2), hv,
-      symmetricEllipticR_of_mem _ _ hs]
-    unfold Carlson.carlsonR
-    norm_num
-  · rw [symmetricEllipticRF_eq_symmetricEllipticR h₁ h₂ h₃, hv, symmetricEllipticR_of_mem _ _ hx]
-    unfold Carlson.carlsonR
-    norm_num
-    ring
-
 /-- Along the ray, `R_F(q + a - e₁, q + a - e₂, q + a - e₃) = w - ∫₀^a dt/s(t)` for `a ≥ 0`,
 where `w = R_F(q - e₁, q - e₂, q - e₃)`. -/
 theorem symmetricEllipticRF_add_eq (H : DLMF.Weierstrass.HalfPeriods) {q : ℂ}
@@ -969,7 +941,7 @@ theorem hasDerivWithinAt_zeta_combination (H : DLMF.Weierstrass.HalfPeriods) {q 
     have h := (hasDerivWithinAt_integral_raySqrt_inv H hq ha).const_sub w
     refine h.congr (fun b hb => symmetricEllipticRF_add_eq H hq (ha.trans hb))
       (symmetricEllipticRF_add_eq H hq ha)
-  have hG := (hasDerivAt_symmetricEllipticRG_add (hqa 1 (by simp)) (hqa 2 (by simp))
+  have hG := (hasDerivAt_symmetricEllipticRG_translate (hqa 1 (by simp)) (hqa 2 (by simp))
     (hqa 3 (by simp))).comp_ofReal.hasDerivWithinAt (s := Ici a)
   simp only [← he] at hG
   have hZ := (DLMF.Weierstrass.hasDerivAt_weierstrassZeta H.periodPair
@@ -1003,7 +975,7 @@ theorem continuousOn_zeta_combination (H : DLMF.Weierstrass.HalfPeriods) {q : �
   have hZ := ContinuousAt.comp_continuousWithinAt
     (f := fun b : ℝ => symmetricEllipticRF (q + b - H.e 1) (q + b - H.e 2) (q + b - H.e 3))
     (DLMF.Weierstrass.hasDerivAt_weierstrassZeta H.periodPair hnot).continuousAt (hF x hx)
-  have hG := (hasDerivAt_symmetricEllipticRG_add (hqa 1 (by simp)) (hqa 2 (by simp))
+  have hG := (hasDerivAt_symmetricEllipticRG_translate (hqa 1 (by simp)) (hqa 2 (by simp))
     (hqa 3 (by simp))).comp_ofReal.continuousAt.continuousWithinAt (s := Icc 0 A)
   simp only [← he] at hG
   have hL : ContinuousWithinAt (fun b : ℝ => q + (b : ℂ)) (Icc 0 A) x :=

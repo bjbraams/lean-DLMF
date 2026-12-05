@@ -115,6 +115,7 @@ theorem derivative_rescale_neg_one_binomialSeries (a : K) :
   rw [coeff_derivative, map_neg, coeff_C_mul, coeff_rescale, coeff_rescale, pow_succ]
   linear_combination -(-1 : K) ^ n * h
 
+omit [CharZero K] in
 /-- The implicit formal coordinate exists uniquely. Andrews–Askey–Roy,
 *Special Functions*, §E.1, pp. 629–630. -/
 theorem existsUnique_eq_X_mul_subst {φ : K⟦X⟧} (hφ : constantCoeff φ ≠ 0) :

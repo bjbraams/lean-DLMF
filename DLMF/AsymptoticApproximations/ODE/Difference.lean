@@ -275,14 +275,15 @@ private lemma tendsto_geomCpowScale_ratio {ρ₁ ρ₂ α₁ α₂ : ℂ} (h1 : 
   have : (0 : ℝ) < ‖ρ₂‖ ^ n := pow_pos (norm_pos_iff.mpr h2) _
   field_simp
 
-/-- DLMF §2.9(i) (recessive and dominant solutions): in the situation of
-`difference_distinct_roots_solution`, if `|ρ₂| > |ρ₁|`, or `|ρ₂| = |ρ₁|` and
-`Re α₂ > Re α₁`, then `w₁` is recessive, `w₁(n)/w₂(n) → 0`, and it is unique up to a constant
-factor: every solution `v` of 2.9.1 with `v(n)/w₂(n) → 0` is a multiple of `w₁`. -/
+-- stronger than DLMF: the expansions 2.9.3 of `f` and `g` are not assumed.
+/-- DLMF §2.9(i) (recessive and dominant solutions): if `|ρ₂| > |ρ₁|`, or `|ρ₂| = |ρ₁|` and
+`Re α₂ > Re α₁`, then the solution `w₁` with the expansion of
+`difference_distinct_roots_solution` is recessive, `w₁(n)/w₂(n) → 0`, and it is unique up to a
+constant factor: every solution `v` of 2.9.1 with `v(n)/w₂(n) → 0` is a multiple of `w₁`.
+Stronger than DLMF, which assumes the expansions 2.9.3 of `f` and `g`: only the expansions of
+`w₁` and `w₂` and the relations of `ρ₁`, `ρ₂` to the leading coefficients are used. -/
 @[dlmf 2.9.i]
-theorem difference_recessive {f g : ℕ → ℂ} {fs gs : ℕ → ℂ}
-    (hf : HasAsymptoticExpansion atTop invPowScale fs f)
-    (hg : HasAsymptoticExpansion atTop invPowScale gs g) (hg0 : gs 0 ≠ 0)
+theorem difference_recessive' {f g : ℕ → ℂ} {fs gs : ℕ → ℂ} (hg0 : gs 0 ≠ 0)
     {ρ₁ ρ₂ : ℂ} (h12 : ρ₁ ≠ ρ₂) (hρ₁ : ρ₁ ^ 2 + fs 0 * ρ₁ + gs 0 = 0)
     (hρ₂ : ρ₂ ^ 2 + fs 0 * ρ₂ + gs 0 = 0)
     (hdom : ‖ρ₁‖ < ‖ρ₂‖ ∨ (‖ρ₁‖ = ‖ρ₂‖ ∧
@@ -295,7 +296,6 @@ theorem difference_recessive {f g : ℕ → ℂ} {fs gs : ℕ → ℂ}
     Tendsto (fun n => w₁ n / w₂ n) atTop (𝓝 0) ∧
       ∀ v : ℕ → ℂ, IsRecurrenceSolution f g v → Tendsto (fun n => v n / w₂ n) atTop (𝓝 0) →
         ∃ c : ℂ, v = c • w₁ := by
-  clear hf hg
   have hρne : ∀ ρ : ℂ, ρ ^ 2 + fs 0 * ρ + gs 0 = 0 → ρ ≠ 0 := fun ρ h h0 =>
     hg0 (by subst h0; simpa using h)
   have hu₁ := tendsto_div_geomCpowScale (hρne _ hρ₁) (by simp [differenceCoeff]) hw₁
@@ -340,6 +340,28 @@ theorem difference_recessive {f g : ℕ → ℂ} {fs gs : ℕ → ℂ}
   rw [hv', hb0]
   funext n
   simp
+
+/-- DLMF §2.9(i) (recessive and dominant solutions): in the situation of
+`difference_distinct_roots_solution`, if `|ρ₂| > |ρ₁|`, or `|ρ₂| = |ρ₁|` and
+`Re α₂ > Re α₁`, then `w₁` is recessive, `w₁(n)/w₂(n) → 0`, and it is unique up to a constant
+factor: every solution `v` of 2.9.1 with `v(n)/w₂(n) → 0` is a multiple of `w₁`. -/
+@[dlmf 2.9.i]
+theorem difference_recessive {f g : ℕ → ℂ} {fs gs : ℕ → ℂ}
+    (_hf : HasAsymptoticExpansion atTop invPowScale fs f)
+    (_hg : HasAsymptoticExpansion atTop invPowScale gs g) (hg0 : gs 0 ≠ 0)
+    {ρ₁ ρ₂ : ℂ} (h12 : ρ₁ ≠ ρ₂) (hρ₁ : ρ₁ ^ 2 + fs 0 * ρ₁ + gs 0 = 0)
+    (hρ₂ : ρ₂ ^ 2 + fs 0 * ρ₂ + gs 0 = 0)
+    (hdom : ‖ρ₁‖ < ‖ρ₂‖ ∨ (‖ρ₁‖ = ‖ρ₂‖ ∧
+      (differenceExponent fs gs ρ₁).re < (differenceExponent fs gs ρ₂).re))
+    {w₁ w₂ : ℕ → ℂ} (hs₁ : IsRecurrenceSolution f g w₁) (hs₂ : IsRecurrenceSolution f g w₂)
+    (hw₁ : HasAsymptoticExpansion atTop (geomCpowScale ρ₁ (differenceExponent fs gs ρ₁))
+      (differenceCoeff fs gs ρ₁) w₁)
+    (hw₂ : HasAsymptoticExpansion atTop (geomCpowScale ρ₂ (differenceExponent fs gs ρ₂))
+      (differenceCoeff fs gs ρ₂) w₂) :
+    Tendsto (fun n => w₁ n / w₂ n) atTop (𝓝 0) ∧
+      ∀ v : ℕ → ℂ, IsRecurrenceSolution f g v → Tendsto (fun n => v n / w₂ n) atTop (𝓝 0) →
+        ∃ c : ℂ, v = c • w₁ :=
+  difference_recessive' hg0 h12 hρ₁ hρ₂ hdom hs₁ hs₂ hw₁ hw₂
 
 /-- DLMF 2.9.9–2.9.10 (coincident characteristic values, `2g₁ ≠ f₀f₁`): if `f₀² = 4g₀ ≠ 0`
 with double root `ρ = -f₀/2` of 2.9.5, and `κ`, `α` satisfy `√g₀ κ = √(2f₀f₁ - 4g₁)` and

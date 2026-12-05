@@ -10,6 +10,7 @@ public import DLMF.MatrixArgument.GammaBeta
 public import DLMF.MatrixArgument.MatrixIntegrals
 public import DLMF.MatrixArgument.Zonal
 public import DLMF.MatrixArgument.Generalized
+public import DLMF.MatrixArgument.GeneralizedConfluence
 public import DLMF.MatrixArgument.Bessel
 public import DLMF.MatrixArgument.Confluent
 public import DLMF.MatrixArgument.Gaussian

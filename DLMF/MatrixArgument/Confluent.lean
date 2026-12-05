@@ -8,6 +8,7 @@ module
 public import DLMF.MatrixArgument.Basic
 public import Mathlib.Analysis.Matrix.Order
 import DLMF.MatrixArgument.Generalized
+import DLMF.MatrixArgument.GeneralizedConfluence
 import DLMF.MatrixArgument.MatrixIntegrals
 import DLMF.MatrixArgument.GammaBeta.BetaIntegrals
 import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
@@ -378,16 +379,17 @@ theorem hasIntegralOn_matrixKummerPsi_mellin {m : ℕ} {a b c : ℂ}
     simp only [α, β]
     ring
 
+-- stronger than DLMF: `T` need not be symmetric.
 /-- DLMF 35.6.9: `lim_{a→∞} ₁F₁(a; ν + (m+1)/2; -a⁻¹T) = A_ν(T) / A_ν(0)` (real `a → +∞`),
-for `T ∈ 𝓢` and `Γ_m(ν + (m+1)/2) ≠ 0`. -/
+for real `T` and `Γ_m(ν + (m+1)/2) ≠ 0`. Stronger than DLMF, which assumes `T ∈ 𝓢`. -/
 @[dlmf 35.6.E9]
-theorem tendsto_matrixHypergeometric1F1_matrixBesselA {m : ℕ} {ν : ℂ}
+theorem tendsto_matrixHypergeometric1F1_matrixBesselA' {m : ℕ} {ν : ℂ}
     (hν : multivariateGamma m (ν + ((m : ℂ) + 1) / 2) ≠ 0)
-    {T : Matrix (Fin m) (Fin m) ℝ} (hT : T.IsHermitian) :
+    {T : Matrix (Fin m) (Fin m) ℝ} :
     Tendsto (fun a : ℝ => matrixHypergeometric1F1 a (ν + ((m : ℂ) + 1) / 2) (-(a⁻¹ • T))) atTop
       (𝓝 (matrixBesselA ν T / matrixBesselA ν (0 : Matrix (Fin m) (Fin m) ℝ))) := by
-  have h := tendsto_matrixHypergeometricPFQ_snoc (![] : Fin 0 → ℂ) ![ν + ((m : ℂ) + 1) / 2]
-    (fun j => by fin_cases j; exact hν) (Nat.zero_le 1) (-T) hT.neg
+  have h := tendsto_matrixHypergeometricPFQ_snoc' (![] : Fin 0 → ℂ) ![ν + ((m : ℂ) + 1) / 2]
+    (fun j => by fin_cases j; exact hν) (Nat.zero_le 1) (-T)
   have hlim : matrixBesselA ν T / matrixBesselA ν (0 : Matrix (Fin m) (Fin m) ℝ) =
       matrixHypergeometricPFQ ![] ![ν + ((m : ℂ) + 1) / 2] (-T) := by
     rw [matrixBesselA_eq_matrixHypergeometric0F1, matrixBesselA_eq_matrixHypergeometric0F1,
@@ -400,6 +402,16 @@ theorem tendsto_matrixHypergeometric1F1_matrixBesselA {m : ℕ} {ν : ℂ}
   funext i
   fin_cases i
   rfl
+
+/-- DLMF 35.6.9: `lim_{a→∞} ₁F₁(a; ν + (m+1)/2; -a⁻¹T) = A_ν(T) / A_ν(0)` (real `a → +∞`),
+for `T ∈ 𝓢` and `Γ_m(ν + (m+1)/2) ≠ 0`. -/
+@[dlmf 35.6.E9]
+theorem tendsto_matrixHypergeometric1F1_matrixBesselA {m : ℕ} {ν : ℂ}
+    (hν : multivariateGamma m (ν + ((m : ℂ) + 1) / 2) ≠ 0)
+    {T : Matrix (Fin m) (Fin m) ℝ} (_hT : T.IsHermitian) :
+    Tendsto (fun a : ℝ => matrixHypergeometric1F1 a (ν + ((m : ℂ) + 1) / 2) (-(a⁻¹ • T))) atTop
+      (𝓝 (matrixBesselA ν T / matrixBesselA ν (0 : Matrix (Fin m) (Fin m) ℝ))) :=
+  tendsto_matrixHypergeometric1F1_matrixBesselA' hν
 
 /-! ## 35.6.10: the confluence limit of `Ψ` -/
 

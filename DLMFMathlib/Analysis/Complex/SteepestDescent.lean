@@ -76,7 +76,7 @@ namespace Asymptotics
 Gaussian-weighted tail. This tail assumption implies exponentially negligible outer
 pieces after increasing the Laplace parameter. Temme, Chapter 2, pp. 34–38. -/
 theorem hasAsymptoticExpansion_integral_gaussian_of_analyticAt {g : ℝ → ℂ}
-    (hg : AnalyticAt ℝ g 0) {c : ℝ} (hc : 0 < c)
+    (hg : AnalyticAt ℝ g 0) {c : ℝ}
     (hi : Integrable (fun u : ℝ => (_root_.Real.exp (-c * u ^ 2) : ℂ) * g u)) :
     HasAsymptoticExpansion atTop
       (fun (n : ℕ) (w : ℝ) => (w : ℂ) ^ (-((n : ℂ) + 1 / 2)))

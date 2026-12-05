@@ -377,36 +377,50 @@ theorem painleveIV_existsUnique_pcf {ν h : ℝ} (hh : h ≠ 0) :
       EqOn w₁ w₂ (Ioi (max x₁ x₂)) := by
   sorry
 
-/-- DLMF 32.11.31: if `0 < h < h* = 1/(π^{1/2}Γ(ν + 1))`, then `w_h` has no poles on the real
-axis: it solves 32.11.29 on all of `ℝ` (and does not vanish). (Stated for `Γ(ν + 1) > 0`, so
-that `h* > 0`; `h = 0` gives `w ≡ 0`, which is not a solution of `PIV`.) -/
+/-- DLMF 32.11.31: if `-1 < ν ≤ 0` and `0 < h < h* = 1/(π^{1/2}Γ(ν + 1))`, then `w_h` has no
+poles on the real axis: it solves 32.11.29 on all of `ℝ` (and does not vanish). DLMF states
+the absence of poles for every real `ν`; for `ν > 0` the solution `w_h` has real double zeros
+(it is the square of a solution of `u'' = (3/4)u⁵ + 2xu³ + (x² - 2ν - 1)u` that changes sign),
+where the form 32.11.29 with the term `w'²/(2w)` does not hold, so the statement is made for
+`-1 < ν ≤ 0`. (`h = 0` gives `w ≡ 0`, which is not a solution of `PIV`.) -/
 @[dlmf 32.11.E31]
-theorem painleveIV_noPoles {ν h : ℝ} (hΓ : 0 < Real.Gamma (ν + 1)) (hh : 0 < h)
+theorem painleveIV_noPoles {ν h : ℝ} (hν₁ : -1 < ν) (hν₂ : ν ≤ 0) (hh : 0 < h)
     (hh' : h < 1 / (Real.sqrt Real.pi * Real.Gamma (ν + 1))) :
     ∃ w : ℝ → ℝ, IsRealODE2SolutionOn (realPainleveIVRhs (2 * ν + 1) 0) w univ ∧
       (∀ x, w x ≠ 0) ∧ w ~[atTop] fun x => h * (parabolicCylinderU (-(ν : ℂ) - 1 / 2) ((Real.sqrt 2
           * x : ℝ) : ℂ)).re ^ 2 := by
   sorry
 
-/-- DLMF 32.11.32: if `ν = n ∈ ℕ` and `0 < h < h*`, then `w_h(x) ~ h2ⁿx^{2n}exp(-x²)` as
-`x → -∞`. -/
+/-- DLMF 32.11.32: if `ν = n ∈ ℕ` and `0 < h < h* = 1/(π^{1/2}Γ(n + 1))`, then
+`w_h(x) ~ h2ⁿx^{2n}exp(-x²)/(1 - h/h*)` as `x → -∞`. DLMF prints
+`w_h(x) ~ h2ⁿx^{2n}exp(-x²)`; the formula holds with the factor `1/(1 - h/h*)`. For `n = 0`
+the solution is `w_h(x) = h exp(-x²)/(1 - hπ^{1/2}/2 + h∫₀ˣ exp(-t²) dt)`, so
+`w_h(x)exp(x²) → h/(1 - hπ^{1/2})` as `x → -∞`. For `n ≥ 1`, `w_h` has real double
+zeros, so the statement is made for `u` with `w_h = u²`: by `w = u²`, 32.11.29 becomes the
+regular equation `u'' = (3/4)u⁵ + 2xu³ + (x² - 2n - 1)u`, and `u` is a solution of it on `ℝ`
+with `u² ~ hU²(-n - 1/2, √2x)` as `x → +∞`. -/
 @[dlmf 32.11.E32]
 theorem painleveIV_hermiteAsymptotics {n : ℕ} {h : ℝ} (hh : 0 < h)
-    (hh' : h < 1 / (Real.sqrt Real.pi * Real.Gamma (n + 1))) {w : ℝ → ℝ}
-    (hw : IsRealODE2SolutionOn (realPainleveIVRhs (2 * n + 1) 0) w univ) (hw0 : ∀ x, w x ≠ 0)
-    (hasym : w ~[atTop] fun x => h *
+    (hh' : h < 1 / (Real.sqrt Real.pi * Real.Gamma (n + 1))) {u : ℝ → ℝ}
+    (hu : IsRealODE2SolutionOn
+      (fun x u _ => 3 / 4 * u ^ 5 + 2 * x * u ^ 3 + (x ^ 2 - (2 * n + 1)) * u) u univ)
+    (hasym : (fun x => u x ^ 2) ~[atTop] fun x => h *
         (parabolicCylinderU (-(n : ℂ) - 1 / 2) ((Real.sqrt 2 * x : ℝ) : ℂ)).re ^ 2) :
-    w ~[atBot] fun x => h * 2 ^ n * x ^ (2 * n) * Real.exp (-x ^ 2) := by
+    (fun x => u x ^ 2) ~[atBot] fun x => h * 2 ^ n * x ^ (2 * n) * Real.exp (-x ^ 2) /
+      (1 - h * Real.sqrt Real.pi * Real.Gamma (n + 1)) := by
   sorry
 
-/-- DLMF 32.11.33–32.11.37: if `ν` is not zero or a positive integer and `0 < h < h*`, then
+/-- DLMF 32.11.33–32.11.37: if `-1 < ν < 0` and `0 < h < h*`, then
 `w_h(x) = -(2/3)x + (4/3)d√3 sin(φ(x) - θ₀) + O(x⁻¹)` as `x → -∞`, where
 `φ(x) = (1/3)√3 x² - (4/3)d²√3 ln(√2|x|)`, `μ = 1 + 2ihπ^{3/2}exp(-iπν)/Γ(-ν)`,
 `d² = -(1/4)√3π⁻¹ ln(1 - |μ|²)` (`d > 0`) and
-`θ₀ = (1/3)d²√3 ln 3 + (2/3)πν + (7/12)π + ph μ + ph Γ(-(2/3)i√3 d²)`. -/
+`θ₀ = (1/3)d²√3 ln 3 + (2/3)πν + (7/12)π + ph μ + ph Γ(-(2/3)i√3 d²)`. DLMF states this for
+every real `ν` that is not zero or a positive integer; for `ν > 0` the solution `w_h` has real
+double zeros (see `painleveIV_noPoles`), where the form 32.11.29 does not hold, so the
+statement is made for `-1 < ν < 0`. -/
 @[dlmf 32.11.E33, dlmf 32.11.E34, dlmf 32.11.E35, dlmf 32.11.E36, dlmf 32.11.E37]
-theorem painleveIV_oscillating {ν h : ℝ} (hν : ∀ n : ℕ, ν ≠ n) (hΓ : 0 < Real.Gamma (ν + 1))
-    (hh : 0 < h) (hh' : h < 1 / (Real.sqrt Real.pi * Real.Gamma (ν + 1))) {w : ℝ → ℝ}
+theorem painleveIV_oscillating {ν h : ℝ} (hν₁ : -1 < ν) (hν₂ : ν < 0) (hh : 0 < h)
+    (hh' : h < 1 / (Real.sqrt Real.pi * Real.Gamma (ν + 1))) {w : ℝ → ℝ}
     (hw : IsRealODE2SolutionOn (realPainleveIVRhs (2 * ν + 1) 0) w univ) (hw0 : ∀ x, w x ≠ 0)
     (hasym : w ~[atTop] fun x => h *
         (parabolicCylinderU (-(ν : ℂ) - 1 / 2) ((Real.sqrt 2 * x : ℝ) : ℂ)).re ^ 2) :

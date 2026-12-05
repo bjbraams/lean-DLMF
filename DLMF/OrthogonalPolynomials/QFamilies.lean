@@ -15,6 +15,7 @@ public import DLMF.OrthogonalPolynomials.QFamilies.ContinuousQHermitePoisson
 public import DLMF.OrthogonalPolynomials.QFamilies.AskeyWilsonOrthogonality
 public import DLMF.OrthogonalPolynomials.QFamilies.AskeyWilsonIntegral
 public import DLMF.OrthogonalPolynomials.QFamilies.ContinuousBetaIntegrals
+public import DLMF.OrthogonalPolynomials.QFamilies.WilsonIntegralLimit
 
 /-!
 # The q-Hahn and Askey–Wilson classes
@@ -25,5 +26,6 @@ limits as `q → 1` to the classical families, and the Askey–Wilson asymptotic
 Rogers and Askey–Wilson orthogonality follow from symmetric contour forms of their finite
 difference equations. The Askey–Wilson beta integral and the three-term recurrence
 determine the full paired-product Rogers norm for complex bases. The continuous q-Hermite
-Poisson kernel follows from its tensor recurrence and contraction by the complex base.
+Poisson kernel follows from its tensor recurrence and contraction by the complex base. The
+normalized Askey–Wilson integral tends to Wilson's Gamma integral as `q → 1`.
 -/

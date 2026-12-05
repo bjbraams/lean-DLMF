@@ -34,8 +34,9 @@ of Selberg's integral.
 
 ## Main results
 
-* `siegel_inequality`, `siegel_inequality_two`: Siegel's refinement of the arithmetic–geometric
-  mean inequality (AAR Theorem 8.6.2) and the equality case for two numbers.
+* `siegel_inequality_two`: the equality case for two numbers of Siegel's refinement of the
+  arithmetic–geometric mean inequality (AAR Theorem 8.6.2); the general case
+  `siegel_inequality` is in `DLMF.Selberg.EquilibriumAndTrace`.
 * `aomoto_two_expand`: the two-variable Aomoto integral expanded by the binomial theorem.
 * `nearly_poised_3F2`: a terminating nearly poised `₃F₂(1)` evaluation (AAR Theorem 8.9.1(a)).
 * `hasse_davenport`: the Hasse–Davenport lifting relation (AAR Theorem 8.10.4).
@@ -88,15 +89,6 @@ def siegelDiscriminant {n : ℕ} (x : Fin n → ℝ) : ℝ :=
 theorem siegelDiscriminant_def {n : ℕ} (x : Fin n → ℝ) :
     siegelDiscriminant x =
       ∏ i : Fin n, ∏ j : Fin n, if i.val < j.val then (x i - x j) ^ 2 else 1 := rfl
-
-/-- Siegel's refinement of the arithmetic–geometric mean inequality, AAR Theorem 8.6.2,
-p. 420. The positive parameter `μ` satisfies (8.6.4). -/
-theorem siegel_inequality {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
-    (hx : ∀ i, 0 < x i) (hΔ : siegelDiscriminant x ≠ 0)
-    {μ : ℝ} (hμ : 0 < μ)
-    (hroot : siegelP n μ = (∏ i, x i) ^ (n - 1) / siegelDiscriminant x) :
-    (∏ i, x i) * siegelQ n μ ≤ ((∑ i, x i) / (n : ℝ)) ^ n := by
-  sorry
 
 /-- For two distinct positive numbers, Siegel's bound is an equality. In fact only
 the nonzero discriminant, nonzero parameter, and defining equation are needed. -/
