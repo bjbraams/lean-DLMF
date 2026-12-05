@@ -13,6 +13,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import DLMFMathlib.Analysis.ODE.LiouvilleGreenInterval
 
 /-!
 # Sturm–Liouville systems and the Liouville normal form (DLMF §1.13(viii))
@@ -798,5 +801,314 @@ theorem liouville_eigenvalues_periodic {p q ρ T X qhat : ℝ → ℝ} {a b : �
       rw [hder a (Or.inl rfl), hder b (Or.inr rfl), hma, hma', hra, h1] at h
       have h' := mul_right_cancel₀ hD0 h
       exact mul_right_cancel₀ hM0 (add_right_cancel h')
+
+/-! ## Solutions and `L²` estimates for `-w'' + q w = z w` (used for DLMF §1.18(ix))
+
+Two solutions with nonzero Wronskian near a regular point, from the Liouville–Green
+construction of `DLMFMathlib`, and the variation-of-constants `L²` estimate behind Weyl's
+alternative. -/
+
+section WeylHelpers
+
+open MeasureTheory
+
+/-- A Liouville–Green solution `w = e^{-kx}(1 + ε)` of `w'' = (q(min x c) - z) w` on `(a, b)`,
+with `|ε| ≤ (b - x) G / k` and `|ε'| ≤ 2 (b - x) G` on `(c, b)`, `G = |q(c) - z - k²|`. -/
+theorem exists_schrodinger_lg_solution {q : ℝ → ℝ} {a b c k : ℝ} (hac : a < c)
+    (hq : ContinuousOn q (Ioc a c)) (z : ℂ) (hk : 0 < k) :
+    ∃ ε ε' w' : ℝ → ℂ, ∀ x ∈ Ioo a b,
+      HasDerivAt ε (ε' x) x ∧
+      HasDerivAt (fun y : ℝ => Complex.exp (-(k : ℂ) * y) * (1 + ε y)) (w' x) x ∧
+      HasDerivAt w' (((q (min x c) : ℂ) - z) * (Complex.exp (-(k : ℂ) * x) * (1 + ε x))) x ∧
+      (c < x → (b - x) * ‖(q c : ℂ) - z - (k : ℂ) ^ 2‖ ≤ 2 * k →
+        ‖ε x‖ ≤ (b - x) * ‖(q c : ℂ) - z - (k : ℂ) ^ 2‖ / k ∧
+        ‖ε' x‖ ≤ 2 * ((b - x) * ‖(q c : ℂ) - z - (k : ℂ) ^ 2‖)) := by
+  set g : ℝ → ℂ := fun x => (q (min x c) : ℂ) - z - (k : ℂ) ^ 2
+  obtain ⟨E, hE⟩ : ∃ E : ℝ → ℂ, E = fun x : ℝ => Complex.exp (-(k : ℂ) * (x : ℂ)) := ⟨_, rfl⟩
+  have hmin : ∀ x, a < x → min x c ∈ Ioc a c := fun x hx => ⟨lt_min hx hac, min_le_right _ _⟩
+  have hgc : ContinuousOn g (Ioi a) := by
+    have : ContinuousOn (fun x => q (min x c)) (Ioi a) :=
+      hq.comp (continuous_id.min continuous_const).continuousOn fun x hx => hmin x hx
+    exact ((Complex.continuous_ofReal.comp_continuousOn this).sub continuousOn_const).sub
+      continuousOn_const
+  have hEd (x : ℝ) : HasDerivAt E (-((k : ℂ) * ((1 : ℂ) ^ 2)⁻¹ * E x)) x := by
+    have h := ((hasDerivAt_id x).ofReal_comp.const_mul (-(k : ℂ))).cexp
+    subst hE
+    simp only [id, Complex.ofReal_one, mul_one] at h
+    convert h using 1
+    simp only [one_pow, inv_one, mul_one]
+    ring_nf
+  have hEn (x : ℝ) : ‖E x‖ = Real.exp (-k * x) := by
+    simp only [hE, Complex.norm_exp]
+    congr 1
+    simp
+  have hEsq (x t : ℝ) : E t ^ 2 / E x ^ 2 = (Real.exp (-2 * k * (t - x)) : ℂ) := by
+    simp only [hE, ← Complex.exp_nat_mul, ← Complex.exp_sub, Complex.ofReal_exp]
+    congr 1
+    push_cast
+    ring
+  obtain ⟨ε, ε', w', h⟩ := LiouvilleGreen.Interval.exists_solution_of_kernel_bound (𝕜 := ℂ)
+    (a := a) (b := b) (κ := 1 / (2 * k)) (k := (k : ℂ)) (A := fun _ => 1) (A' := fun _ => 0)
+    (A'' := fun _ => 0) (E := E) (g := g) (by exact_mod_cast hk.ne') (by positivity)
+    (fun _ _ => one_ne_zero) (fun x _ => hasDerivAt_const x _) (fun x _ => hasDerivAt_const x _)
+    continuousOn_const (hgc.mono fun x hx => hx.1)
+    (fun x _ => by rw [hE]; exact Complex.exp_ne_zero _)
+    (fun x _ => hEd x)
+    (fun x t _ ht => by rw [hEn, hEn]; exact Real.exp_le_exp.mpr (by nlinarith [ht.1]))
+    (fun x t _ ht => by
+      rw [hEsq, norm_div, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
+        show (2 * (k : ℂ)) = ((2 * k : ℝ) : ℂ) by push_cast; ring, Complex.norm_real,
+        Real.norm_of_nonneg (show (0 : ℝ) ≤ 2 * k by linarith),
+        Real.norm_of_nonneg (show (0 : ℝ) ≤ 1 - Real.exp (-2 * k * (t - x)) by
+          rw [sub_nonneg]; exact Real.exp_le_one_iff.mpr (by nlinarith [ht.1]))]
+      gcongr
+      linarith [Real.exp_pos (-2 * k * (t - x))])
+    (fun c' hc' => by
+      refine (ContinuousOn.integrableOn_Icc (μ := volume) ?_).mono_set Ioo_subset_Icc_self
+      exact (continuousOn_const.mul continuousOn_const).sub
+        ((hgc.mono fun x (hx : x ∈ Icc c' b) => lt_of_lt_of_le hc'.1 hx.1).mul
+          continuousOn_const) |>.norm)
+  refine ⟨ε, ε', w', fun x hx => ?_⟩
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h x hx
+  subst hE
+  refine ⟨h1, by simpa only [one_mul] using h2, ?_, fun hcx hsmall => ?_⟩
+  · convert h3 using 2
+    · simp only [g, one_pow, inv_one, mul_one]
+      ring
+    · beta_reduce
+      ring
+  · have hV : ∫ t in Ioo x b, ‖(1 : ℂ) * 0 - g t * 1 ^ 2‖ =
+        (b - x) * ‖(q c : ℂ) - z - (k : ℂ) ^ 2‖ := by
+      rw [setIntegral_congr_fun measurableSet_Ioo (g := fun _ => ‖(q c : ℂ) - z - (k : ℂ) ^ 2‖)
+        (fun t ht => by
+          simp only [g, min_eq_right (hcx.trans ht.1).le, mul_zero, one_pow, mul_one, zero_sub,
+            norm_neg]), setIntegral_const,
+        Real.volume_real_Ioo_of_le hx.2.le, smul_eq_mul]
+    rw [hV] at h4 h5
+    set V := (b - x) * ‖(q c : ℂ) - z - (k : ℂ) ^ 2‖
+    have hV0 : 0 ≤ V := mul_nonneg (by linarith [hx.2]) (norm_nonneg _)
+    have hκV : |1 / (2 * k) * V| ≤ 1 := by
+      rw [abs_of_nonneg (by have := hk.le; positivity), div_mul_eq_mul_div, one_mul,
+        div_le_one (by positivity)]
+      exact hsmall
+    have he := Real.abs_exp_sub_one_le hκV
+    have hκV0 : 0 ≤ 1 / (2 * k) * V := by have := hk.le; positivity
+    rw [abs_of_nonneg hκV0, abs_of_nonneg (by
+      linarith [Real.add_one_le_exp (1 / (2 * k) * V)])] at he
+    simp only [one_pow, one_mul] at h5
+    constructor
+    · refine h4.trans (he.trans (le_of_eq ?_))
+      field_simp
+    · refine h5.trans ?_
+      rw [div_le_iff₀ (by positivity)]
+      calc _ ≤ 2 * (1 / (2 * k) * V) := he
+        _ = _ := by ring
+
+/-- The derivative of `e^{-kx}(1 + ε)`. -/
+theorem lg_deriv_eq {k : ℝ} {ε ε' w' : ℝ → ℂ} {x : ℝ} (hε : HasDerivAt ε (ε' x) x)
+    (hw : HasDerivAt (fun y : ℝ => Complex.exp (-(k : ℂ) * y) * (1 + ε y)) (w' x) x) :
+    w' x = Complex.exp (-(k : ℂ) * x) * (-(k : ℂ) * (1 + ε x) + ε' x) := by
+  have h := (((hasDerivAt_id x).ofReal_comp.const_mul (-(k : ℂ))).cexp).mul
+    ((hasDerivAt_const x (1 : ℂ)).add hε)
+  simp only [id, Complex.ofReal_one, mul_one, zero_add, Pi.add_apply] at h
+  rw [hw.unique h]
+  ring
+
+/-- The Wronskian `u v' - u' v` of two solutions of `w'' = Q w` is constant. -/
+theorem wronskian_eq_of_ode {Q u v u' v' : ℝ → ℂ} {S : Set ℝ} {x y : ℝ} (hxy : x ≤ y)
+    (hS : Icc x y ⊆ S) (hu : ∀ t ∈ S, HasDerivAt u (u' t) t ∧ HasDerivAt u' (Q t * u t) t)
+    (hv : ∀ t ∈ S, HasDerivAt v (v' t) t ∧ HasDerivAt v' (Q t * v t) t) :
+    u x * v' x - u' x * v x = u y * v' y - u' y * v y := by
+  have hd : ∀ t ∈ S, HasDerivAt (fun s => u s * v' s - u' s * v s) 0 t := by
+    intro t ht
+    have := ((hu t ht).1.mul (hv t ht).2).sub ((hu t ht).2.mul (hv t ht).1)
+    convert this using 1
+    ring
+  exact (constant_of_has_deriv_right_zero (f := fun s => u s * v' s - u' s * v s)
+    (fun t ht => (hd t (hS ht)).continuousAt.continuousWithinAt)
+    (fun t ht => (hd t (hS (Ico_subset_Icc_self ht))).hasDerivWithinAt) y ⟨hxy, le_rfl⟩).symm
+
+/-- Two solutions of `w'' = (q(min x c) - z) w` on `(a, b)`, `b > c`, with nonzero Wronskian. -/
+theorem exists_schrodinger_fundamental {q : ℝ → ℝ} {a c : ℝ} (hac : a < c)
+    (hq : ContinuousOn q (Ioc a c)) (z : ℂ) :
+    ∃ b, c < b ∧ ∃ u v u' v' : ℝ → ℂ,
+      (∀ t ∈ Ioo a b, HasDerivAt u (u' t) t ∧ HasDerivAt u' (((q (min t c) : ℂ) - z) * u t) t) ∧
+      (∀ t ∈ Ioo a b, HasDerivAt v (v' t) t ∧ HasDerivAt v' (((q (min t c) : ℂ) - z) * v t) t) ∧
+      u c * v' c - u' c * v c ≠ 0 := by
+  set G := ‖(q c : ℂ) - z‖ + 4
+  have hG : 0 < G := by positivity
+  set η := 1 / (20 * (G + 1))
+  have hη : 0 < η := by positivity
+  have hηG : η * G ≤ 1 / 20 := by
+    rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  obtain ⟨ε1, ε1', w1, h1⟩ := exists_schrodinger_lg_solution (b := c + η) hac hq z one_pos
+  obtain ⟨ε2, ε2', w2, h2⟩ := exists_schrodinger_lg_solution (b := c + η) hac hq z two_pos
+  refine ⟨c + η, by linarith, _, _, w1, w2, fun t ht => ⟨(h1 t ht).2.1, (h1 t ht).2.2.1⟩,
+    fun t ht => ⟨(h2 t ht).2.1, (h2 t ht).2.2.1⟩, ?_⟩
+  obtain ⟨x, hxdef⟩ : ∃ x, x = c + η / 2 := ⟨_, rfl⟩
+  have hx : x ∈ Ioo a (c + η) := ⟨by linarith, by linarith⟩
+  rw [wronskian_eq_of_ode (S := Ioo a (c + η)) (y := x) (by linarith)
+    (fun t ht => ⟨by linarith [ht.1], ht.2.trans_lt (by linarith)⟩)
+    (fun t ht => ⟨(h1 t ht).2.1, (h1 t ht).2.2.1⟩) (fun t ht => ⟨(h2 t ht).2.1, (h2 t ht).2.2.1⟩),
+    lg_deriv_eq (h1 x hx).1 (h1 x hx).2.1, lg_deriv_eq (h2 x hx).1 (h2 x hx).2.1]
+  have hcx : c < x := by linarith
+  have hbx : c + η - x = η / 2 := by rw [hxdef]; ring
+  have hG1 : ‖(q c : ℂ) - z - ((1 : ℝ) : ℂ) ^ 2‖ ≤ G := by
+    refine (norm_sub_le _ _).trans ?_; simp [G]
+  have hG2 : ‖(q c : ℂ) - z - ((2 : ℝ) : ℂ) ^ 2‖ ≤ G := by
+    refine (norm_sub_le _ _).trans ?_; norm_num [G]
+  have hs1 : (c + η - x) * ‖(q c : ℂ) - z - ((1 : ℝ) : ℂ) ^ 2‖ ≤ 1 / 40 := by
+    rw [hbx]; nlinarith [norm_nonneg ((q c : ℂ) - z - ((1 : ℝ) : ℂ) ^ 2)]
+  have hs2 : (c + η - x) * ‖(q c : ℂ) - z - ((2 : ℝ) : ℂ) ^ 2‖ ≤ 1 / 40 := by
+    rw [hbx]; nlinarith [norm_nonneg ((q c : ℂ) - z - ((2 : ℝ) : ℂ) ^ 2)]
+  obtain ⟨he1, hd1⟩ := (h1 x hx).2.2.2 hcx (by linarith)
+  obtain ⟨he2, hd2⟩ := (h2 x hx).2.2.2 hcx (by linarith)
+  have he1' : ‖ε1 x‖ ≤ 1 / 40 := he1.trans (by rw [div_one]; exact hs1)
+  have he2' : ‖ε2 x‖ ≤ 1 / 40 := he2.trans (by rw [div_le_iff₀ two_pos]; linarith)
+  have hB : ∀ e : ℂ, ‖e‖ ≤ 1 / 40 → 39 / 40 ≤ ‖1 + e‖ ∧ ‖1 + e‖ ≤ 41 / 40 := fun e he =>
+    ⟨by have := norm_sub_norm_le (1 : ℂ) (-e); simp only [norm_one, norm_neg,
+      sub_neg_eq_add] at this; linarith,
+     by have := norm_add_le (1 : ℂ) e; rw [norm_one] at this; linarith⟩
+  obtain ⟨hl1, hu1⟩ := hB _ he1'
+  obtain ⟨hl2, hu2⟩ := hB _ he2'
+  intro h0
+  have hfac : (1 + ε1 x) * (1 + ε2 x) = (1 + ε1 x) * ε2' x - ε1' x * (1 + ε2 x) := by
+    have hE : Complex.exp (-((1 : ℝ) : ℂ) * x) * Complex.exp (-((2 : ℝ) : ℂ) * x) ≠ 0 :=
+      mul_ne_zero (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
+    apply mul_left_cancel₀ hE
+    push_cast at h0 ⊢
+    linear_combination -h0
+  have := congrArg norm hfac
+  rw [norm_mul] at this
+  have hr : ‖(1 + ε1 x) * ε2' x - ε1' x * (1 + ε2 x)‖ ≤ 41 / 40 * (1 / 20) * 2 := by
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_mul, norm_mul]
+    nlinarith [norm_nonneg (ε1' x), norm_nonneg (ε2' x), norm_nonneg (1 + ε1 x),
+      norm_nonneg (1 + ε2 x)]
+  nlinarith
+
+/-- Cauchy–Schwarz: `∫ |f| |g| ≤ (∫ |f|²)^{1/2} (∫ |g|²)^{1/2}` for `f, g ∈ L²`. -/
+theorem integral_norm_mul_norm_le_sqrt {μ : Measure ℝ} {f g : ℝ → ℂ} (hf : MemLp f 2 μ)
+    (hg : MemLp g 2 μ) :
+    ∫ t, ‖f t‖ * ‖g t‖ ∂μ ≤ √(∫ t, ‖f t‖ ^ 2 ∂μ) * √(∫ t, ‖g t‖ ^ 2 ∂μ) := by
+  have h := integral_mul_norm_le_Lp_mul_Lq (μ := μ) Real.HolderConjugate.two_two
+    (by simpa using hf) (by simpa using hg)
+  simpa only [Real.rpow_two, ← Real.sqrt_eq_rpow] using h
+
+/-- A function continuous on `[x, d]` is in `L²(x, d)`. -/
+theorem memLp_two_of_continuousOn_Icc {f : ℝ → ℂ} {x d : ℝ} (hf : ContinuousOn f (Icc x d)) :
+    MemLp f 2 (volume.restrict (Ioc x d)) :=
+  (memLp_two_iff_integrable_sq_norm ((hf.mono Ioc_subset_Icc_self).aestronglyMeasurable
+    measurableSet_Ioc)).mpr ((hf.norm.pow 2).integrableOn_Icc.mono_set Ioc_subset_Icc_self)
+
+/-- The `L²` estimate behind Weyl's alternative: if `W₀ f = P u - Q v` on `(a, d]` with
+`u, v ∈ L²(a, d)`, `|P(t)| ≤ |P(d)| + |κ| ∫_t^d |f| |v|`, the same for `Q` with `u`, and
+`∫_a^d (|u|² + |v|²)` is small compared with `|W₀|/|κ|`, then `|f|²` is integrable on
+`(a, d]`. -/
+theorem integrableOn_sq_of_variation {f u v P Q : ℝ → ℂ} {a d : ℝ} {W0 κ : ℂ} (had : a < d)
+    (hW0 : W0 ≠ 0) (hf : ContinuousOn f (Ioc a d))
+    (hu : MemLp u 2 (volume.restrict (Ioc a d))) (hv : MemLp v 2 (volume.restrict (Ioc a d)))
+    (hrep : ∀ t ∈ Ioc a d, W0 * f t = P t * u t - Q t * v t)
+    (hP : ∀ t ∈ Ioc a d, ‖P t‖ ≤ ‖P d‖ + ‖κ‖ * ∫ s in Ioc t d, ‖f s‖ * ‖v s‖)
+    (hQ : ∀ t ∈ Ioc a d, ‖Q t‖ ≤ ‖Q d‖ + ‖κ‖ * ∫ s in Ioc t d, ‖f s‖ * ‖u s‖)
+    (hsmall : 2 * ‖κ‖ * ∫ s in Ioc a d, (‖u s‖ ^ 2 + ‖v s‖ ^ 2) ≤ ‖W0‖ / 2) :
+    IntegrableOn (fun t => ‖f t‖ ^ 2) (Ioc a d) := by
+  set U := ∫ s in Ioc a d, (‖u s‖ ^ 2 + ‖v s‖ ^ 2)
+  set K := ‖P d‖ + ‖Q d‖
+  have hW : 0 < ‖W0‖ := norm_pos_iff.mpr hW0
+  have hiu : IntegrableOn (fun s => ‖u s‖ ^ 2) (Ioc a d) :=
+    (memLp_two_iff_integrable_sq_norm hu.aestronglyMeasurable).mp hu
+  have hiv : IntegrableOn (fun s => ‖v s‖ ^ 2) (Ioc a d) :=
+    (memLp_two_iff_integrable_sq_norm hv.aestronglyMeasurable).mp hv
+  have hg : IntegrableOn (fun s => ‖u s‖ ^ 2 + ‖v s‖ ^ 2) (Ioc a d) := hiu.add hiv
+  have hfx (x : ℝ) (hx : a < x) : MemLp f 2 (volume.restrict (Ioc x d)) :=
+    memLp_two_of_continuousOn_Icc (hf.mono fun t ht => ⟨hx.trans_le ht.1, ht.2⟩)
+  have hsub (x : ℝ) (hx : a < x) : Ioc x d ⊆ Ioc a d := Ioc_subset_Ioc hx.le le_rfl
+  have hUx (x : ℝ) (hx : a < x) : ∫ s in Ioc x d, ‖u s‖ ^ 2 ≤ U ∧
+      ∫ s in Ioc x d, ‖v s‖ ^ 2 ≤ U ∧ ∫ s in Ioc x d, (‖u s‖ ^ 2 + ‖v s‖ ^ 2) ≤ U := by
+    have h3 : ∫ s in Ioc x d, (‖u s‖ ^ 2 + ‖v s‖ ^ 2) ≤ U :=
+      setIntegral_mono_set hg (Eventually.of_forall fun s => by positivity)
+        (Eventually.of_forall (hsub x hx))
+    rw [integral_add (hiu.mono_set (hsub x hx)) (hiv.mono_set (hsub x hx))] at h3
+    have h1 : 0 ≤ ∫ s in Ioc x d, ‖u s‖ ^ 2 := setIntegral_nonneg measurableSet_Ioc fun _ _ => by
+      positivity
+    have h2 : 0 ≤ ∫ s in Ioc x d, ‖v s‖ ^ 2 := setIntegral_nonneg measurableSet_Ioc fun _ _ => by
+      positivity
+    refine ⟨by linarith, by linarith, ?_⟩
+    rw [integral_add (hiu.mono_set (hsub x hx)) (hiv.mono_set (hsub x hx))]
+    exact h3
+  set M := (2 * √(2 * U) * K / ‖W0‖) ^ 2
+  have hif (x : ℝ) (hx : a < x) : IntegrableOn (fun s => ‖f s‖ ^ 2) (Ioc x d) :=
+    (memLp_two_iff_integrable_sq_norm (hfx x hx).aestronglyMeasurable).mp (hfx x hx)
+  have hU0 : 0 ≤ U := setIntegral_nonneg measurableSet_Ioc fun _ _ => by positivity
+  have hbound (x : ℝ) (hx : a < x) : ∫ s in Ioc x d, ‖f s‖ ^ 2 ≤ M := by
+    set F := ∫ s in Ioc x d, ‖f s‖ ^ 2
+    have hF0 : 0 ≤ F := setIntegral_nonneg measurableSet_Ioc fun _ _ => by positivity
+    set c := ‖κ‖ * (√F * √U)
+    have hcs (t : ℝ) (ht : t ∈ Ioc x d) (w : ℝ → ℂ) (hw : MemLp w 2 (volume.restrict (Ioc a d)))
+        (hwU : ∫ s in Ioc t d, ‖w s‖ ^ 2 ≤ U) : ‖κ‖ * ∫ s in Ioc t d, ‖f s‖ * ‖w s‖ ≤ c := by
+      have hxt : a < t := hx.trans ht.1
+      refine mul_le_mul_of_nonneg_left ((integral_norm_mul_norm_le_sqrt (hfx t hxt)
+        (hw.mono_measure (Measure.restrict_mono (hsub t hxt) le_rfl))).trans ?_) (norm_nonneg _)
+      gcongr
+      exact setIntegral_mono_set (hif x hx) (Eventually.of_forall fun s => by positivity)
+        (Eventually.of_forall (Ioc_subset_Ioc ht.1.le le_rfl))
+    have hpt (t : ℝ) (ht : t ∈ Ioc x d) :
+        ‖W0‖ ^ 2 * ‖f t‖ ^ 2 ≤ 2 * (K + c) ^ 2 * (‖u t‖ ^ 2 + ‖v t‖ ^ 2) := by
+      have htad : t ∈ Ioc a d := hsub x hx ht
+      have hPt : ‖P t‖ ≤ K + c := (hP t htad).trans (by
+        linarith [hcs t ht v hv (hUx t htad.1).2.1, norm_nonneg (Q d)])
+      have hQt : ‖Q t‖ ≤ K + c := (hQ t htad).trans (by
+        linarith [hcs t ht u hu (hUx t htad.1).1, norm_nonneg (P d)])
+      have h1 : ‖W0‖ * ‖f t‖ ≤ (K + c) * (‖u t‖ + ‖v t‖) := by
+        rw [← norm_mul, hrep t htad]
+        calc _ ≤ ‖P t‖ * ‖u t‖ + ‖Q t‖ * ‖v t‖ := by
+              rw [← norm_mul, ← norm_mul]; exact norm_sub_le _ _
+          _ ≤ _ := by nlinarith [norm_nonneg (u t), norm_nonneg (v t)]
+      have h2 := pow_le_pow_left₀ (by positivity) h1 2
+      rw [mul_pow, mul_pow] at h2
+      nlinarith [sq_nonneg (‖u t‖ - ‖v t‖), sq_nonneg (K + c)]
+    have hint : ‖W0‖ ^ 2 * F ≤ 2 * (K + c) ^ 2 * U := by
+      rw [← integral_const_mul]
+      calc ∫ s in Ioc x d, ‖W0‖ ^ 2 * ‖f s‖ ^ 2
+          ≤ ∫ s in Ioc x d, 2 * (K + c) ^ 2 * (‖u s‖ ^ 2 + ‖v s‖ ^ 2) :=
+            setIntegral_mono_on ((hif x hx).const_mul _) ((hg.mono_set (hsub x hx)).const_mul _)
+              measurableSet_Ioc hpt
+        _ = 2 * (K + c) ^ 2 * ∫ s in Ioc x d, (‖u s‖ ^ 2 + ‖v s‖ ^ 2) := integral_const_mul _ _
+        _ ≤ _ := mul_le_mul_of_nonneg_left (hUx x hx).2.2 (by positivity)
+    have hs : ‖W0‖ * √F ≤ √(2 * U) * (K + c) := by
+      refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).mp ?_
+      rw [mul_pow, mul_pow, Real.sq_sqrt hF0, Real.sq_sqrt (by positivity)]
+      linarith
+    have hc' : √(2 * U) * c ≤ ‖W0‖ / 2 * √F := by
+      have h1 : √(2 * U) * √U = √2 * U := by
+        rw [Real.sqrt_mul (by norm_num), mul_assoc, Real.mul_self_sqrt hU0]
+      have h2 : √2 ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
+      calc √(2 * U) * c = √2 * U * ‖κ‖ * √F := by simp only [c]; rw [← h1]; ring
+        _ ≤ 2 * ‖κ‖ * U * √F := by
+          have := mul_le_mul_of_nonneg_right h2 (by positivity : 0 ≤ U * ‖κ‖ * √F)
+          linarith
+        _ ≤ _ := by gcongr
+    have hsF : √F ≤ 2 * √(2 * U) * K / ‖W0‖ := by
+      rw [le_div_iff₀ hW]
+      nlinarith
+    calc F = √F ^ 2 := (Real.sq_sqrt hF0).symm
+      _ ≤ M := pow_le_pow_left₀ (Real.sqrt_nonneg _) hsF 2
+  set ai : ℕ → ℝ := fun i => a + (d - a) / 2 * (1 / ((i : ℝ) + 1))
+  have hai (i : ℕ) : a < ai i := by
+    have : 0 < (d - a) / 2 * (1 / ((i : ℝ) + 1)) := by
+      have := sub_pos.mpr had; positivity
+    simp only [ai]; linarith
+  refine integrableOn_Ioc_of_intervalIntegral_norm_bounded_left (I := M) (l := atTop) (a := ai)
+    (fun i => hif _ (hai i)) ?_
+    (Eventually.of_forall fun i => ?_)
+  · have := ((tendsto_one_div_add_atTop_nhds_zero_nat).const_mul ((d - a) / 2)).const_add a
+    rw [mul_zero, add_zero] at this
+    exact this
+  · simp only [norm_pow, norm_norm]
+    exact hbound _ (hai i)
+
+end WeylHelpers
 
 end DLMF.AlgebraicAnalytic

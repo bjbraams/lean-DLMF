@@ -25,6 +25,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
 import TauCeti.MeasureTheory.Function.Lp.Norm
 import DLMF.AlgebraicAnalytic.Spectral.RegularProblems
+import DLMF.AlgebraicAnalytic.ODE.SturmLiouville
 
 /-!
 # Linear second-order differential operators and eigenfunction expansions (DLMF §1.18)
@@ -1240,6 +1241,20 @@ theorem IsSymmetricOperator.deficiencyIndices_eq_of_selfAdjoint_extension {T S :
 
 end Background
 
+/-- Solutions on `(a, b)`, `b > c`, of `w'' = (q(min x c) - z) w` solve `-w'' + q w = z w` on
+`(a, c]`, with `deriv w = w'` there. -/
+theorem isSchrodingerSolutionOn_of_min {q : ℝ → ℝ} {a b c : ℝ} {z : ℂ} (hcb : c < b)
+    {w w' : ℝ → ℂ}
+    (hw : ∀ t ∈ Ioo a b, HasDerivAt w (w' t) t ∧ HasDerivAt w' (((q (min t c) : ℂ) - z) * w t) t) :
+    IsSchrodingerSolutionOn q z w (Ioc a c) ∧ ∀ t ∈ Ioc a c, deriv w t = w' t := by
+  have hmem (t : ℝ) (ht : t ∈ Ioc a c) : t ∈ Ioo a b := ⟨ht.1, ht.2.trans_lt hcb⟩
+  refine ⟨fun t ht => ?_, fun t ht => (hw t (hmem t ht)).1.deriv⟩
+  have he : deriv w =ᶠ[𝓝 t] w' := by
+    filter_upwards [Ioo_mem_nhds (hmem t ht).1 (hmem t ht).2] with s hs using (hw s hs).1.deriv
+  refine ⟨by rw [he.eq_of_nhds]; exact (hw t (hmem t ht)).1, ?_⟩
+  have h2 := (hw t (hmem t ht)).2.congr_of_eventuallyEq he
+  rwa [min_eq_left ht.2] at h2
+
 /-- §1.18(ix), Weyl's alternative (part 1): if all solutions of `-f'' + q f = z f` are square
 integrable near the end point `a` for one `z ∈ ℂ`, then so for every `z ∈ ℂ` (limit circle
 case). Here `q` is real and continuous on `(a, c]`. -/
@@ -1247,7 +1262,88 @@ case). Here `q` is real and continuous on `(a, c]`. -/
 theorem allSolutionsL2Left_of_exists {q : ℝ → ℝ} {a c : ℝ} (hac : a < c)
     (hq : ContinuousOn q (Ioc a c)) {z₀ : ℂ} (h : AllSolutionsL2Left q z₀ a c) :
     IsLimitCircleLeft q a c := by
-  sorry
+  intro z f hf
+  obtain ⟨b, hcb, u, v, u', v', hu, hv, hW⟩ := exists_schrodinger_fundamental hac hq z₀
+  obtain ⟨hus, -⟩ := isSchrodingerSolutionOn_of_min hcb hu
+  obtain ⟨hvs, -⟩ := isSchrodingerSolutionOn_of_min hcb hv
+  have hu2 := h u hus
+  have hv2 := h v hvs
+  have hmem (t : ℝ) (ht : t ∈ Ioc a c) : t ∈ Ioo a b := ⟨ht.1, ht.2.trans_lt hcb⟩
+  set W0 := u c * v' c - u' c * v c
+  have hWt (t : ℝ) (ht : t ∈ Ioc a c) : u t * v' t - u' t * v t = W0 :=
+    wronskian_eq_of_ode (S := Ioo a b) ht.2 (fun s hs => ⟨ht.1.trans_le hs.1,
+      hs.2.trans_lt hcb⟩) hu hv
+  have hfc : ContinuousOn f (Ioc a c) := fun t ht => (hf t ht).1.continuousAt.continuousWithinAt
+  have hvc : ContinuousOn v (Ioc a c) := fun t ht =>
+    (hv t (hmem t ht)).1.continuousAt.continuousWithinAt
+  have huc : ContinuousOn u (Ioc a c) := fun t ht =>
+    (hu t (hmem t ht)).1.continuousAt.continuousWithinAt
+  -- the variation of the Wronskians `W(f, v)`, `W(f, u)`
+  have hvar (w w' : ℝ → ℂ)
+      (hw : ∀ t ∈ Ioo a b, HasDerivAt w (w' t) t ∧ HasDerivAt w' (((q (min t c) : ℂ) - z₀) * w t) t)
+      (hwc : ContinuousOn w (Ioc a c)) (d : ℝ) (hd : d ∈ Ioc a c) (t : ℝ) (ht : t ∈ Ioc a d) :
+      ‖f t * w' t - deriv f t * w t‖ ≤ ‖f d * w' d - deriv f d * w d‖ +
+        ‖z - z₀‖ * ∫ s in Ioc t d, ‖f s‖ * ‖w s‖ := by
+    have hsub : uIcc t d ⊆ Ioc a c := by
+      rw [uIcc_of_le ht.2]; exact fun s hs => ⟨ht.1.trans_le hs.1, hs.2.trans hd.2⟩
+    have hder (s : ℝ) (hs : s ∈ uIcc t d) : HasDerivAt (fun s => f s * w' s - deriv f s * w s)
+        ((z - z₀) * (f s * w s)) s := by
+      have hs' := hsub hs
+      have := ((hf s hs').1.mul (hw s (hmem s hs')).2).sub ((hf s hs').2.mul (hw s (hmem s hs')).1)
+      convert this using 1
+      rw [min_eq_left hs'.2]
+      ring
+    have hint : IntervalIntegrable (fun s => (z - z₀) * (f s * w s)) volume t d :=
+      (continuousOn_const.mul ((hfc.mul hwc).mono hsub)).intervalIntegrable
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hder hint
+    rw [intervalIntegral.integral_of_le ht.2] at hftc
+    have hn : ‖∫ s in Ioc t d, (z - z₀) * (f s * w s)‖ ≤
+        ‖z - z₀‖ * ∫ s in Ioc t d, ‖f s‖ * ‖w s‖ := by
+      refine (MeasureTheory.norm_integral_le_integral_norm _).trans (le_of_eq ?_)
+      simp only [norm_mul]
+      exact MeasureTheory.integral_const_mul _ _
+    have := norm_sub_norm_le (f t * w' t - deriv f t * w t) (f d * w' d - deriv f d * w d)
+    have e : f t * w' t - deriv f t * w t - (f d * w' d - deriv f d * w d) =
+        -∫ s in Ioc t d, (z - z₀) * (f s * w s) := by rw [hftc]; ring
+    rw [e, norm_neg] at this
+    linarith
+  set κ := z - z₀
+  have hW0 : 0 < ‖W0‖ := norm_pos_iff.mpr hW
+  set ρ := ‖W0‖ / (4 * (‖κ‖ + 1))
+  have hρ : 0 < ρ := by positivity
+  have hg : IntegrableOn (fun s => ‖u s‖ ^ 2 + ‖v s‖ ^ 2) (Ioc a c) :=
+    ((memLp_two_iff_integrable_sq_norm hu2.aestronglyMeasurable).mp hu2).add
+      ((memLp_two_iff_integrable_sq_norm hv2.aestronglyMeasurable).mp hv2)
+  have hcont := intervalIntegral.continuousOn_primitive_interval (μ := volume)
+    (f := fun s => ‖u s‖ ^ 2 + ‖v s‖ ^ 2) (a := a) (b := c)
+    (by rw [uIcc_of_le hac.le]; exact (integrableOn_Icc_iff_integrableOn_Ioc).mpr hg)
+  have htend : Tendsto (fun x => ∫ s in a..x, (‖u s‖ ^ 2 + ‖v s‖ ^ 2)) (𝓝[>] a) (𝓝 0) := by
+    have h1 := hcont a left_mem_uIcc
+    rw [uIcc_of_le hac.le, ContinuousWithinAt, intervalIntegral.integral_same] at h1
+    exact h1.mono_left (nhdsWithin_le_of_mem (Icc_mem_nhdsGT hac))
+  obtain ⟨d, hdρ, hd⟩ := ((htend.eventually (gt_mem_nhds hρ)).and (Ioo_mem_nhdsGT hac)).exists
+  rw [intervalIntegral.integral_of_le hd.1.le] at hdρ
+  have hdc : d ∈ Ioc a c := ⟨hd.1, hd.2.le⟩
+  have hsubd : Ioc a d ⊆ Ioc a c := Ioc_subset_Ioc le_rfl hd.2.le
+  have hres {w : ℝ → ℂ} (hw : MemLp w 2 (volume.restrict (Ioc a c))) :
+      MemLp w 2 (volume.restrict (Ioc a d)) := hw.mono_measure (Measure.restrict_mono hsubd le_rfl)
+  have hsmall : 2 * ‖κ‖ * ∫ s in Ioc a d, (‖u s‖ ^ 2 + ‖v s‖ ^ 2) ≤ ‖W0‖ / 2 := by
+    have : 2 * ‖κ‖ * ρ ≤ ‖W0‖ / 2 := by
+      simp only [ρ]
+      rw [mul_div_assoc', div_le_div_iff₀ (by positivity) two_pos]
+      nlinarith [norm_nonneg κ]
+    exact le_trans (by gcongr) this
+  have hI := integrableOn_sq_of_variation (f := f) (u := u) (v := v)
+    (P := fun t => f t * v' t - deriv f t * v t) (Q := fun t => f t * u' t - deriv f t * u t)
+    (W0 := W0) (κ := κ) hd.1 hW (hfc.mono hsubd) (hres hu2) (hres hv2)
+    (fun t ht => by rw [← hWt t (hsubd ht)]; ring)
+    (fun t ht => hvar v v' hv hvc d hdc t ht) (fun t ht => hvar u u' hu huc d hdc t ht) hsmall
+  have hI2 : IntegrableOn (fun t => ‖f t‖ ^ 2) (Ioc d c) :=
+    (((hfc.mono fun s (hs : s ∈ Icc d c) => ⟨hd.1.trans_le hs.1, hs.2⟩).norm.pow 2
+      ).integrableOn_Icc).mono_set Ioc_subset_Icc_self
+  refine (memLp_two_iff_integrable_sq_norm (hfc.aestronglyMeasurable measurableSet_Ioc)).mpr ?_
+  rw [← Ioc_union_Ioc_eq_Ioc hd.1.le hd.2.le]
+  exact hI.union hI2
 
 open Classical in
 /-- §1.18(ix), Weyl's alternative (part 2): for `ℑz ≠ 0` there is always a nonzero solution
