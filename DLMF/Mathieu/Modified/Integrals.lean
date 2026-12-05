@@ -22,6 +22,7 @@ import DLMF.Mathieu.Modified.RadialSeries.IntegerCrossProducts
 import DLMFMathlib.Analysis.Integral.TrigonometricReciprocal
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMF.Mathieu.Modified.IntegralsDerivLimit
 
 /-!
 # Modified Mathieu functions: integrals and integral equations (DLMF §28.28)
@@ -1142,8 +1143,10 @@ theorem mathieuAlphaHatS_eq {n m : ℕ} (hn : n ≠ 0) (hm : m ≠ 0) {p : ℤ}
     (hp : (m : ℤ) - n = 2 * p + 1) {h : ℝ} (hh : 0 < h) (hD : radialMathieuDs2 n m 0 h ≠ 0) :
     mathieuAlphaHatS n m h = (-1 : ℂ) ^ p * (2 / (I * π)) *
       deriv (fun x => mathieuSe n x (h ^ 2)) 0 * deriv (fun x => mathieuSe m x (h ^ 2)) 0 /
-        (h * radialMathieuDs2 n m 0 h) := by
-  sorry
+        (h * radialMathieuDs2 n m 0 h) :=
+  mathieuAlphaHatS_eq_of_integral hn hm hp hh hD
+    (fun _ hf hper => tendsto_sinh_mul_integral_div_sinh_sq_add_sin_sq hf hper)
+    (fun _ hz => integral_sin_deriv_mathieuSe_mul hn hm hp hh hz)
 
 /-- DLMF 28.28.41, `m ≥ 0`, `n ≥ 1`, `m - n = 2p + 1`:
 `(cosh z/π²) ∫₀^{2π} sin t se_n(t) ce_m(t) / (sinh² z + sin² t) dt =
