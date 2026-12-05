@@ -319,6 +319,53 @@ theorem hasIntegralWholeLine_cuspoidIntegral (K : ℕ) (x : Fin K → ℝ) :
       (cuspoidIntegral K x) := by
   simpa [cuspoidIntegral] using hasIntegralWholeLine_exp_cuspoidPotential K x one_pos
 
+/-- A translation of the variable leaves a convergent improper whole-line integral unchanged. -/
+private lemma hasIntegralWholeLine_comp_add_right {f : ℝ → ℂ} {v : ℂ} (h : HasIntegralWholeLine f v)
+    (c : ℝ) : HasIntegralWholeLine (fun s => f (s + c)) v := by
+  obtain ⟨u, w, hu, hw, hsum⟩ := h
+  have hint : ∀ a b : ℝ, IntervalIntegrable f volume a b := by
+    have h0 : ∀ a : ℝ, IntervalIntegrable f volume 0 a := fun a => by
+      rcases le_total 0 a with ha | ha
+      · exact hw.intervalIntegrable ha
+      · exact (hu.intervalIntegrable ha).symm
+    exact fun a b => (h0 a).symm.trans (h0 b)
+  refine ⟨u + ∫ s in (0 : ℝ)..c, f s, (∫ s in c..0, f s) + w, ⟨fun R _ => ?_, ?_⟩,
+    ⟨fun R _ => ?_, ?_⟩, ?_⟩
+  · simpa using (hint (R + c) (0 + c)).comp_add_right c
+  · simp_rw [intervalIntegral.integral_comp_add_right f c, zero_add]
+    have ht := hu.tendsto.comp (tendsto_atBot_add_const_right _ c tendsto_id)
+    refine (ht.add_const (∫ s in (0 : ℝ)..c, f s)).congr' (Eventually.of_forall fun R => ?_)
+    simp only [Function.comp_apply, id]
+    exact intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _)
+  · simpa using (hint (0 + c) (R + c)).comp_add_right c
+  · simp_rw [intervalIntegral.integral_comp_add_right f c, zero_add]
+    have ht := hw.tendsto.comp (tendsto_atTop_add_const_right _ c tendsto_id)
+    refine (ht.const_add (∫ s in c..0, f s)).congr' (Eventually.of_forall fun R => ?_)
+    simp only [Function.comp_apply, id]
+    exact intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _)
+  · rw [← hsum, intervalIntegral.integral_symm c 0]
+    ring
+
+/-- The inner integral of DLMF 36.2.5 for `U = E`: for each real `t` the improper integral
+`∫_{-∞}^{∞} exp(iΦ^{(E)}(s, t; x, y, z)) ds` converges, to
+`exp(i(2z³/27 - xz/3 + 2zt² + yt)) Ψ₁(x - 3t² - z²/3)` (complete the cube with
+`s = σ - z/3`). -/
+private lemma hasIntegralWholeLine_ellipticUmbilicPotential_inner (x y z t : ℝ) :
+    HasIntegralWholeLine (fun s : ℝ => exp (I * ellipticUmbilicPotential s t x y z))
+      (exp (I * (2 / 27 * (z : ℂ) ^ 3 - 1 / 3 * x * z + 2 * z * t ^ 2 + y * t)) *
+        cuspoidIntegral 1 ![x - 3 * t ^ 2 - z ^ 2 / 3]) := by
+  have h := hasIntegralWholeLine_const_mul
+    (exp (I * (2 / 27 * (z : ℂ) ^ 3 - 1 / 3 * x * z + 2 * z * t ^ 2 + y * t)))
+    (hasIntegralWholeLine_comp_add_right
+      (hasIntegralWholeLine_cuspoidIntegral 1 ![x - 3 * t ^ 2 - z ^ 2 / 3]) (z / 3))
+  convert h using 2 with s
+  rw [← exp_add]
+  congr 1
+  simp only [cuspoidPotential, ellipticUmbilicPotential, Fin.sum_univ_one, Matrix.cons_val_zero,
+    Fin.val_zero, Nat.zero_add, pow_one]
+  push_cast
+  ring
+
 /-- DLMF 36.2.5 for `U = E` as an iterated improper integral: for each real `t` the inner
 `s`-integral converges, and the outer `t`-integral of the result converges to `Ψ^{(E)}(x)`. -/
 @[dlmf 36.2.E5]
