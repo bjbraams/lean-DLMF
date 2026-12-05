@@ -12,6 +12,8 @@ import DLMF.Mathieu.Basic.InceEquation
 import DLMF.Mathieu.Hill.ParaboloidalOrthogonality
 import DLMF.Mathieu.Noninteger.ExpSeries
 import DLMF.Mathieu.Basic.InceParity
+import DLMF.Mathieu.Hill.InceReflection
+import DLMF.Mathieu.Hill.InceLimits
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.Deriv.Shift
@@ -729,8 +731,8 @@ theorem ince_tendsto_xi_zero {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) (x
       (m ≠ 0 → Tendsto (fun ξ : ℝ => inceC p m x ξ) (𝓝 0) (𝓝 (Complex.cos (m * x)))) ∧
       (m ≠ 0 → Tendsto (fun ξ : ℝ => inceS p m x ξ) (𝓝 0) (𝓝 (Complex.sin (m * x)))) ∧
       Tendsto (fun ξ : ℝ => inceA p m ξ) (𝓝 0) (𝓝 ((m : ℝ) ^ 2)) ∧
-      (m ≠ 0 → Tendsto (fun ξ : ℝ => inceB p m ξ) (𝓝 0) (𝓝 ((m : ℝ) ^ 2))) := by
-  sorry
+      (m ≠ 0 → Tendsto (fun ξ : ℝ => inceB p m ξ) (𝓝 0) (𝓝 ((m : ℝ) ^ 2))) :=
+  ince_tendsto_xi_zero_of_spec @inceC_spec @inceS_spec hm hpm x
 
 /-- **Limit to Mathieu functions** (DLMF 28.31.14–28.31.15): if `p → ∞` (through integers
 `≡ m mod 2`) and `ξ → 0` with `pξ → 2q` (real `q`), then `C_p^m(x, ξ) → ce_m(x, q)`,
@@ -755,8 +757,8 @@ theorem paraboloidalHc_neg_xi {n m : ℕ} (hm : m ≤ n) (z : ℂ) (ξ : ℝ) :
     paraboloidalHc (2 * n) (2 * m) z (-ξ) =
         (-1) ^ m * paraboloidalHc (2 * n) (2 * m) (Real.pi / 2 - z) ξ ∧
       paraboloidalHc (2 * n + 1) (2 * m + 1) z (-ξ) =
-        (-1) ^ m * paraboloidalHs (2 * n + 1) (2 * m + 1) (Real.pi / 2 - z) ξ := by
-  sorry
+        (-1) ^ m * paraboloidalHs (2 * n + 1) (2 * m + 1) (Real.pi / 2 - z) ξ :=
+  paraboloidalHc_neg_xi_of_spec @inceC_spec @inceS_spec hm z ξ
 
 /-- **Change of sign of `ξ`** (DLMF 28.31.20):
 `hs_{2n+1}^{2m+1}(z, -ξ) = (-1)^m hc_{2n+1}^{2m+1}(½π - z, ξ)` and
@@ -766,8 +768,8 @@ theorem paraboloidalHs_neg_xi {n m : ℕ} (hm : m ≤ n) (z : ℂ) (ξ : ℝ) :
     paraboloidalHs (2 * n + 1) (2 * m + 1) z (-ξ) =
         (-1) ^ m * paraboloidalHc (2 * n + 1) (2 * m + 1) (Real.pi / 2 - z) ξ ∧
       paraboloidalHs (2 * n + 2) (2 * m + 2) z (-ξ) =
-        (-1) ^ m * paraboloidalHs (2 * n + 2) (2 * m + 2) (Real.pi / 2 - z) ξ := by
-  sorry
+        (-1) ^ m * paraboloidalHs (2 * n + 2) (2 * m + 2) (Real.pi / 2 - z) ξ :=
+  paraboloidalHs_neg_xi_of_spec @inceC_spec @inceS_spec hm z ξ
 
 /-- Angular Wronskian identity for two `2π`-periodic Whittaker–Hill solutions with the same
 `k c`: `(A₁ - A₂) ∫₀^{2π} W₁W₂ + (B₁ - B₂) ∫₀^{2π} cos(2x) W₁W₂ = 0`. -/
@@ -1489,7 +1491,8 @@ theorem paraboloidal_asymptotic_neg {ξ : ℝ} (hξ : 0 < ξ) {p m : ℕ} (hm : 
             Complex.sin (Real.pi / 2 + I * y) ^ (-(p : ℤ) - 2))) atTop (𝓝 C₁) ∧
         Tendsto (fun y : ℝ => W (Real.pi / 2 + I * y) /
           (Complex.exp (-(ξ * Complex.cos (2 * (Real.pi / 2 + I * y))) / 4) *
-            Complex.sin (Real.pi / 2 + I * y) ^ (-(p : ℤ) - 2))) atBot (𝓝 C₂) := by
-  sorry
+            Complex.sin (Real.pi / 2 + I * y) ^ (-(p : ℤ) - 2))) atBot (𝓝 C₂) :=
+  paraboloidal_asymptotic_neg_of_spec @inceC_spec @inceS_spec hm hpm
+    (paraboloidal_asymptotic_pos hξ hm hpm)
 
 end DLMF.Mathieu
