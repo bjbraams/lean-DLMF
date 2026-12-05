@@ -20,6 +20,7 @@ import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
 import DLMF.Spheroidal.FerrersSeries.Recurrences
 import DLMF.Spheroidal.FerrersSeries.RatiosAndSecondKind
 import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.Spheroidal.ContinuedFractionRoots
 
 /-!
 # Eigenvalues of the spheroidal equation (DLMF §30.3, §30.9)
@@ -795,7 +796,7 @@ theorem spheroidal_eigenvalue_of_cf {m : ℕ} {γ2 : ℝ} (alt : Bool) (p : ℕ)
         (fun i => ((if i = 0 then 1 else -1) * (α (p - 2 - 2 * i) * γ (p - 2 * i)) : ℂ))
         (fun i => ((β (p - 2 - 2 * i) - lam : ℝ) : ℂ)) 0 (p / 2) = v →
     ∃ j : ℕ, lam = spheroidalEigenvalue (m + p % 2 + 2 * j) m γ2 := by
-  sorry
+  exact spheroidal_eigenvalue_of_cf_aux alt p lam v
 
 /-! ### §30.9 Asymptotic expansions of the eigenvalues -/
 

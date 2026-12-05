@@ -17,6 +17,8 @@ public import DLMF.Spheroidal.Existence
 public import DLMF.Spheroidal.Parity
 public import DLMF.Spheroidal.Spectrum
 public import DLMF.Spheroidal.CutPlaneSolutions
+public import DLMF.Spheroidal.ContinuedFractionRoots
+public import DLMF.Spheroidal.LegendreSeries
 
 /-!
 # Spheroidal wave functions (DLMF Chapter 30)
