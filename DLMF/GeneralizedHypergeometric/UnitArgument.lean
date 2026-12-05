@@ -25,6 +25,7 @@ import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMF.GeneralizedHypergeometric.TerminatingUnitArgument
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import DLMF.Hypergeometric.Saalschutz
 
 /-!
 # `ₚF_q` at unit argument (DLMF §16.4)
@@ -419,6 +420,303 @@ theorem generalizedHypergeometric_balanced_4F3_transformation (n : ℕ) (a b c d
     rw [hs]
     ring
 
+/-- Saalschütz's sum in the form that expands the polynomial `(x+k)_n (y+k)_n` in the basis
+`(-k)_j (a+k)_j`, for `x + y = a + 1 - n`. -/
+private theorem WhippleLeft.saalschutz (n k : ℕ) (a x y : ℂ) (hxy : x + y = a + 1 - n)
+    (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) (hy : ∀ m : ℕ, y ≠ -(m : ℂ)) :
+    pochhammer (x + k) n * pochhammer (y + k) n / (pochhammer x n * pochhammer y n) =
+      ∑ j ∈ range (n + 1), pochhammer (-(n : ℂ)) j * pochhammer (-(k : ℂ)) j *
+        pochhammer (a + k) j / (pochhammer x j * pochhammer y j * j.factorial) := by
+  have hy' : 1 + -(k : ℂ) + (a + k) - x - n = y := by linear_combination -hxy
+  have h := pfaff_saalschutz n (a := -(k : ℂ)) (b := a + k) hx
+    (by rw [hy']; exact pochhammer_ne_zero_of_not_neg_nat hy n)
+  rw [hy'] at h
+  rw [h, show x - (a + k) = 1 - (y + k) - n by linear_combination hxy,
+    show x - -(k : ℂ) - (a + k) = 1 - y - n by linear_combination hxy, pochhammer_reflect,
+    pochhammer_reflect, sub_neg_eq_add]
+  have := pochhammer_ne_zero_of_not_neg_nat hy n
+  have h1 : ((-1 : ℂ) ^ n) ≠ 0 := pow_ne_zero _ (by norm_num)
+  field_simp
+
+/-- The factor that turns the `j`-th shifted very-well-poised `₅F₄` coefficient back into the
+weighted original one. -/
+private noncomputable def WhippleLeft.factor (a d e f : ℂ) (j : ℕ) : ℂ :=
+  (-1) ^ j * (pochhammer a j * pochhammer (a + j) j) * pochhammer (a / 2 + 1) j *
+    pochhammer d j * pochhammer e j * pochhammer f j /
+    (pochhammer (a / 2) j * pochhammer (a - d + 1) j * pochhammer (a - e + 1) j *
+      pochhammer (a - f + 1) j)
+
+/-- Multiplying the very-well-poised `₅F₄` coefficient by `(-k)_j (a+k)_j` shifts all its
+parameters. -/
+private theorem WhippleLeft.coeff_shift (a d e f : ℂ) (i j : ℕ) :
+    pochhammer (-((i + j : ℕ) : ℂ)) j * pochhammer (a + (i + j : ℕ)) j *
+      generalizedHypergeometricCoeff {a, a / 2 + 1, d, e, f}
+        {a / 2, a - d + 1, a - e + 1, a - f + 1} (i + j) =
+    WhippleLeft.factor a d e f j * generalizedHypergeometricCoeff
+      {a + 2 * j, (a + 2 * j) / 2 + 1, d + j, e + j, f + j}
+      {(a + 2 * j) / 2, a + 2 * j - (d + j) + 1, a + 2 * j - (e + j) + 1,
+        a + 2 * j - (f + j) + 1} i := by
+  have hfac : ((i + j).factorial : ℂ) = i.factorial * pochhammer (1 + i) j := by
+    rw [← pochhammer_nat_one, ← pochhammer_nat_one, pochhammer_add]
+  have hneg : pochhammer (-((i + j : ℕ) : ℂ)) j = (-1) ^ j * pochhammer (1 + i) j := by
+    rw [← pochhammer_reflect]; congr 1; push_cast; ring
+  have hpos : pochhammer (1 + (i : ℂ)) j ≠ 0 := by
+    rw [show (1 + (i : ℂ)) = ((1 + i : ℕ) : ℂ) by push_cast; ring]
+    exact pochhammer_ne_zero_of_not_neg_nat (fun m h => by
+      have := congrArg re h; simp at this; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]) j
+  have ha : pochhammer (a + (i + j : ℕ)) j * pochhammer (a + j) i =
+      pochhammer (a + j) j * pochhammer (a + 2 * j) i := by
+    have e1 := pochhammer_add (a + j) i j
+    have e2 := pochhammer_add (a + j) j i
+    rw [add_comm i j, e2, show a + (j : ℂ) + (j : ℂ) = a + 2 * j by ring,
+      show a + (j : ℂ) + (i : ℂ) = a + ((i + j : ℕ) : ℂ) by push_cast; ring] at e1
+    linear_combination -e1
+  rw [show (a + 2 * j) / 2 + 1 = a / 2 + 1 + j by ring, show (a + 2 * j) / 2 = a / 2 + j by ring,
+    show a + 2 * (j : ℂ) - (d + j) + 1 = a - d + 1 + j by ring,
+    show a + 2 * (j : ℂ) - (e + j) + 1 = a - e + 1 + j by ring,
+    show a + 2 * (j : ℂ) - (f + j) + 1 = a - f + 1 + j by ring]
+  simp only [generalizedHypergeometricCoeff, pochhammerProduct, WhippleLeft.factor,
+    Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
+    Multiset.prod_singleton]
+  rw [add_comm i j]
+  simp only [pochhammer_add]
+  rw [add_comm j i, hfac, hneg]
+  simp only [div_eq_mul_inv, mul_inv]
+  have hc : pochhammer (1 + (i : ℂ)) j * (pochhammer (1 + (i : ℂ)) j)⁻¹ = 1 :=
+    mul_inv_cancel₀ hpos
+  obtain ⟨R, hR⟩ : ∃ R : ℂ, R = (-1) ^ j * pochhammer a j * pochhammer (a / 2 + 1) j *
+      pochhammer d j * pochhammer e j * pochhammer f j * (pochhammer (a / 2 + 1 + j) i *
+      pochhammer (d + j) i * pochhammer (e + j) i * pochhammer (f + j) i) *
+    ((pochhammer (a / 2) j)⁻¹ * (pochhammer (a / 2 + j) i)⁻¹ * (pochhammer (a - d + 1) j)⁻¹ *
+      (pochhammer (a - d + 1 + j) i)⁻¹ * (pochhammer (a - e + 1) j)⁻¹ *
+      (pochhammer (a - e + 1 + j) i)⁻¹ * (pochhammer (a - f + 1) j)⁻¹ *
+      (pochhammer (a - f + 1 + j) i)⁻¹ * ((i.factorial : ℂ))⁻¹) := ⟨_, rfl⟩
+  linear_combination (norm := skip)
+    R * (pochhammer (a + (i + j : ℕ)) j * pochhammer (a + j) i) * hc + R * ha
+  rw [hR]
+  ring_nf
+
+/-- `(x + n)_k / (x)_k = (x + k)_n / (x)_n`. -/
+private theorem WhippleLeft.pochhammer_shift_ratio (x : ℂ) (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) (n k : ℕ) :
+    pochhammer (x + n) k / pochhammer x k = pochhammer (x + k) n / pochhammer x n := by
+  have h1 := pochhammer_add x n k
+  have h2 := pochhammer_add x k n
+  rw [add_comm k n, h1] at h2
+  have := pochhammer_ne_zero_of_not_neg_nat hx k
+  have := pochhammer_ne_zero_of_not_neg_nat hx n
+  rw [div_eq_div_iff (by assumption) (by assumption)]
+  linear_combination h2
+
+/-- With `a - b - c + 1 = -n`, the very-well-poised `₇F₆` coefficient is the very-well-poised
+`₅F₄` coefficient times a polynomial of degree `2n` in `k`. -/
+private theorem WhippleLeft.coeff_seven (n k : ℕ) (a b c d e f : ℂ) (hn : a - b - c + 1 = -n)
+    (hx : ∀ m : ℕ, a - b + 1 ≠ -(m : ℂ)) (hy : ∀ m : ℕ, a - c + 1 ≠ -(m : ℂ)) :
+    generalizedHypergeometricCoeff {a, a / 2 + 1, b, c, d, e, f}
+        {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - f + 1} k =
+      generalizedHypergeometricCoeff {a, a / 2 + 1, d, e, f}
+        {a / 2, a - d + 1, a - e + 1, a - f + 1} k *
+      (pochhammer (a - b + 1 + k) n * pochhammer (a - c + 1 + k) n /
+        (pochhammer (a - b + 1) n * pochhammer (a - c + 1) n)) := by
+  have hc := WhippleLeft.pochhammer_shift_ratio _ hx n k
+  have hb := WhippleLeft.pochhammer_shift_ratio _ hy n k
+  rw [show a - b + 1 + n = c by linear_combination hn] at hc
+  rw [show a - c + 1 + n = b by linear_combination hn] at hb
+  rw [mul_div_mul_comm, ← hc, ← hb]
+  simp only [generalizedHypergeometricCoeff, pochhammerProduct,
+    Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
+    Multiset.prod_singleton]
+  simp only [div_eq_mul_inv, mul_inv]
+  ring
+
+/-- `Γ(x + k) = (x)_k Γ(x)` away from the poles. -/
+private theorem WhippleLeft.Gamma_add_nat_eq {x : ℂ} (hx : ∀ k : ℕ, x ≠ -(k : ℂ)) (k : ℕ) :
+    Gamma (x + k) = pochhammer x k * Gamma x := by
+  rw [pochhammer, ← Gamma_add_nat_div_Gamma_eq x hx, div_mul_cancel₀ _ (Gamma_ne_zero hx)]
+
+/-- The very-well-poised factor: `(a)_{2j} (a/2+1)_j = (a/2)_j (a+1)_{2j}`. -/
+private theorem WhippleLeft.pochhammer_vwp (a : ℂ) (ha : a ≠ 0) (j : ℕ) :
+    pochhammer a (2 * j) * pochhammer (a / 2 + 1) j =
+      pochhammer (a / 2) j * pochhammer (a + 1) (2 * j) := by
+  have h1 := pochhammer_succ (a / 2) j
+  have h2 := pochhammer_succ_left (a / 2) j
+  have h3 := pochhammer_succ a (2 * j)
+  have h4 := pochhammer_succ_left a (2 * j)
+  rw [h1] at h2
+  rw [h3] at h4
+  have hP : pochhammer (a / 2 + 1) j = pochhammer (a / 2) j * (a / 2 + j) / (a / 2) := by
+    rw [h2]; field_simp
+  have hQ : pochhammer (a + 1) (2 * j) = pochhammer a (2 * j) * (a + (2 * j : ℕ)) / a := by
+    rw [h4]; field_simp
+  rw [hP, hQ]
+  push_cast
+  field_simp
+
+/-- The field identity behind `WhippleLeft.term_eq`. -/
+private theorem WhippleLeft.field_identity {P1 P2 P3 P4 P5 P6 P8 F : ℂ} (n1 : P1 ≠ 0) (n2 : P2 ≠ 0)
+    (n3 : P3 ≠ 0) (n4 : P4 ≠ 0) (n5 : P5 ≠ 0) (n6 : P6 ≠ 0) (n8 : P8 ≠ 0)
+    {Q0 Q1 Q2 S Pd Pe Pf G1 G2 G3 G4 G5 G6 G7 G8 : ℂ} :
+    Q0 / (Q1 * Q2 * F) *
+      (S * (P6 * P4 / P8) * P8 * Pd * Pe * Pf / (P6 * P1 * P2 * P3) *
+        (P1 * G1 * (P2 * G2) * (P3 * G3) * G4 / (P4 * G5 * G6 * G7 * G8))) =
+    G1 * G2 * G3 * (S * P5 * G4) / (G5 * G6 * G7 * G8) *
+      (Q0 * (Pd * (Pe * Pf)) / (Q1 * (Q2 * P5) * F)) := by
+  simp only [div_eq_mul_inv, mul_inv]
+  have e1 := mul_inv_cancel₀ n1
+  have e2 := mul_inv_cancel₀ n2
+  have e3 := mul_inv_cancel₀ n3
+  have e4 := mul_inv_cancel₀ n4
+  have e5 := mul_inv_cancel₀ n5
+  have e6 := mul_inv_cancel₀ n6
+  have e8 := mul_inv_cancel₀ n8
+  obtain ⟨M, hM⟩ : ∃ M : ℂ, M = Q0 * Q1⁻¹ * Q2⁻¹ * F⁻¹ * S * Pd * Pe * Pf * (G1 * G2 * G3 * G4) *
+      (G5⁻¹ * G6⁻¹ * G7⁻¹ * G8⁻¹) := ⟨_, rfl⟩
+  linear_combination (norm := skip) M * e6 + M * (P6 * P6⁻¹) * e4 +
+    M * (P6 * P6⁻¹) * (P4 * P4⁻¹) * e8 + M * (P6 * P6⁻¹) * (P4 * P4⁻¹) * (P8 * P8⁻¹) * e1 +
+    M * (P6 * P6⁻¹) * (P4 * P4⁻¹) * (P8 * P8⁻¹) * (P1 * P1⁻¹) * e2 +
+    M * (P6 * P6⁻¹) * (P4 * P4⁻¹) * (P8 * P8⁻¹) * (P1 * P1⁻¹) * (P2 * P2⁻¹) * e3 - M * e5
+  rw [hM]
+  ring
+
+/-- The `j`-th term of the expansion: Saalschütz coefficient, shift factor and the shifted Dougall
+value combine to the prefactor times the `j`-th term of the terminating `₄F₃(1)`. -/
+private theorem WhippleLeft.term_eq (n j : ℕ) (a b c d e f : ℂ) (hn : a - b - c + 1 = -n)
+    (ha : a ≠ 0) (ha1 : ∀ m : ℕ, a + 1 ≠ -(m : ℂ))
+    (hd : ∀ m : ℕ, a - d + 1 ≠ -(m : ℂ)) (he : ∀ m : ℕ, a - e + 1 ≠ -(m : ℂ))
+    (hf : ∀ m : ℕ, a - f + 1 ≠ -(m : ℂ)) (hs : ∀ m : ℕ, a - d - e - f + 1 - j ≠ -(m : ℂ))
+    (hD : ∀ m : ℕ, d + e + f - a ≠ -(m : ℂ)) (ha2 : ∀ m : ℕ, a / 2 ≠ -(m : ℂ)) :
+    pochhammer (-(n : ℂ)) j / (pochhammer (a - b + 1) j * pochhammer (a - c + 1) j * j.factorial) *
+      (WhippleLeft.factor a d e f j *
+        (Gamma (a + 2 * j - (d + j) + 1) * Gamma (a + 2 * j - (e + j) + 1) *
+          Gamma (a + 2 * j - (f + j) + 1) * Gamma (a + 2 * j - (d + j) - (e + j) - (f + j) + 1) /
+        (Gamma (a + 2 * j + 1) * Gamma (a + 2 * j - (d + j) - (e + j) + 1) *
+          Gamma (a + 2 * j - (d + j) - (f + j) + 1) *
+          Gamma (a + 2 * j - (e + j) - (f + j) + 1)))) =
+    Gamma (a - d + 1) * Gamma (a - e + 1) * Gamma (a - f + 1) * Gamma (a - d - e - f + 1) /
+      (Gamma (a + 1) * Gamma (a - d - e + 1) * Gamma (a - d - f + 1) * Gamma (a - e - f + 1)) *
+      generalizedHypergeometricCoeff {a - b - c + 1, d, e, f}
+        {a - b + 1, a - c + 1, d + e + f - a} j := by
+  rw [show a + 2 * (j : ℂ) - (d + j) + 1 = a - d + 1 + j by ring,
+    show a + 2 * (j : ℂ) - (e + j) + 1 = a - e + 1 + j by ring,
+    show a + 2 * (j : ℂ) - (f + j) + 1 = a - f + 1 + j by ring,
+    show a + 2 * (j : ℂ) - (d + j) - (e + j) - (f + j) + 1 = a - d - e - f + 1 - j by ring,
+    show a + 2 * (j : ℂ) + 1 = a + 1 + ((2 * j : ℕ) : ℂ) by push_cast; ring,
+    show a + 2 * (j : ℂ) - (d + j) - (e + j) + 1 = a - d - e + 1 by ring,
+    show a + 2 * (j : ℂ) - (d + j) - (f + j) + 1 = a - d - f + 1 by ring,
+    show a + 2 * (j : ℂ) - (e + j) - (f + j) + 1 = a - e - f + 1 by ring,
+    show a - d - e - f + 1 = a - d - e - f + 1 - j + j by ring, hn, add_sub_cancel_right]
+  rw [WhippleLeft.Gamma_add_nat_eq hd, WhippleLeft.Gamma_add_nat_eq he,
+    WhippleLeft.Gamma_add_nat_eq hf, WhippleLeft.Gamma_add_nat_eq ha1,
+    WhippleLeft.Gamma_add_nat_eq hs]
+  have hrefl : pochhammer (a - d - e - f + 1 - j) j = (-1) ^ j * pochhammer (d + e + f - a) j := by
+    rw [← pochhammer_reflect]; congr 1; ring
+  have hvwp := WhippleLeft.pochhammer_vwp a ha j
+  have h2j : pochhammer a j * pochhammer (a + j) j = pochhammer a (2 * j) := by
+    rw [two_mul, pochhammer_add]
+  simp only [generalizedHypergeometricCoeff, pochhammerProduct, WhippleLeft.factor,
+    Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
+    Multiset.prod_singleton]
+  rw [hrefl, h2j]
+  have n1 := pochhammer_ne_zero_of_not_neg_nat hd j
+  have n2 := pochhammer_ne_zero_of_not_neg_nat he j
+  have n3 := pochhammer_ne_zero_of_not_neg_nat hf j
+  have n4 := pochhammer_ne_zero_of_not_neg_nat ha1 (2 * j)
+  have n5 := pochhammer_ne_zero_of_not_neg_nat hD j
+  have n6 := pochhammer_ne_zero_of_not_neg_nat ha2 j
+  have n8 : pochhammer (a / 2 + 1) j ≠ 0 :=
+    pochhammer_ne_zero_of_not_neg_nat (fun m h => ha2 (m + 1)
+      (by push_cast; linear_combination h)) j
+  have hP : pochhammer a (2 * j) = pochhammer (a / 2) j * pochhammer (a + 1) (2 * j) /
+      pochhammer (a / 2 + 1) j := by
+    rw [eq_div_iff n8, hvwp]
+  rw [hP]
+  exact WhippleLeft.field_identity n1 n2 n3 n4 n5 n6 n8
+
+/-- The weighted very-well-poised `₅F₄` series `Σ (-k)_j (a+k)_j T(k)` sums to the shift factor
+times the shifted series. -/
+private theorem WhippleLeft.hasSum_weighted (a d e f : ℂ) (j : ℕ) {V : ℂ}
+    (hV : HasSum (fun i => generalizedHypergeometricCoeff
+      {a + 2 * j, (a + 2 * j) / 2 + 1, d + j, e + j, f + j}
+      {(a + 2 * j) / 2, a + 2 * j - (d + j) + 1, a + 2 * j - (e + j) + 1,
+        a + 2 * j - (f + j) + 1} i) V) :
+    HasSum (fun k : ℕ => pochhammer (-(k : ℂ)) j * pochhammer (a + k) j *
+      generalizedHypergeometricCoeff {a, a / 2 + 1, d, e, f}
+        {a / 2, a - d + 1, a - e + 1, a - f + 1} k) (WhippleLeft.factor a d e f j * V) := by
+  rw [← hasSum_nat_add_iff' j]
+  have h0 : ∑ k ∈ range j, pochhammer (-(k : ℂ)) j * pochhammer (a + k) j *
+      generalizedHypergeometricCoeff {a, a / 2 + 1, d, e, f}
+        {a / 2, a - d + 1, a - e + 1, a - f + 1} k = 0 :=
+    sum_eq_zero fun k hk => by rw [pochhammer_neg_nat_eq_zero (mem_range.mp hk)]; ring
+  rw [h0, sub_zero]
+  exact (hV.mul_left _).congr_fun fun i => by
+    simp only [Nat.cast_add]
+    rw [← Nat.cast_add, WhippleLeft.coeff_shift]
+
+/-- Dougall's sum for the `j`-th shifted very-well-poised `₅F₄`. -/
+private theorem WhippleLeft.hasSum_dougall_shift (a d e f : ℂ) (j : ℕ)
+    (ha2 : ∀ m : ℕ, a / 2 ≠ -(m : ℂ)) (hd : ∀ m : ℕ, a - d + 1 ≠ -(m : ℂ))
+    (he : ∀ m : ℕ, a - e + 1 ≠ -(m : ℂ)) (hf : ∀ m : ℕ, a - f + 1 ≠ -(m : ℂ))
+    (hs : (j : ℝ) < (a - d - e - f + 1).re) :
+    HasSum (fun i => generalizedHypergeometricCoeff
+      {a + 2 * j, (a + 2 * j) / 2 + 1, d + j, e + j, f + j}
+      {(a + 2 * j) / 2, a + 2 * j - (d + j) + 1, a + 2 * j - (e + j) + 1,
+        a + 2 * j - (f + j) + 1} i)
+      (Gamma (a + 2 * j - (d + j) + 1) * Gamma (a + 2 * j - (e + j) + 1) *
+        Gamma (a + 2 * j - (f + j) + 1) * Gamma (a + 2 * j - (d + j) - (e + j) - (f + j) + 1) /
+      (Gamma (a + 2 * j + 1) * Gamma (a + 2 * j - (d + j) - (e + j) + 1) *
+        Gamma (a + 2 * j - (d + j) - (f + j) + 1) *
+          Gamma (a + 2 * j - (e + j) - (f + j) + 1))) := by
+  have hreg : LowerParametersRegular {(a + 2 * j) / 2, a + 2 * j - (d + j) + 1,
+      a + 2 * j - (e + j) + 1, a + 2 * j - (f + j) + 1} := fun z hz => by
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl | rfl
+    · intro m h; exact ha2 (m + j) (by push_cast; linear_combination h)
+    · intro m h; exact hd (m + j) (by push_cast; linear_combination h)
+    · intro m h; exact he (m + j) (by push_cast; linear_combination h)
+    · intro m h; exact hf (m + j) (by push_cast; linear_combination h)
+  have hex : 0 < (parameterExcess {a + 2 * j, (a + 2 * j) / 2 + 1, d + j, e + j, f + j}
+      {(a + 2 * j) / 2, a + 2 * j - (d + j) + 1, a + 2 * j - (e + j) + 1,
+        a + 2 * j - (f + j) + 1}).re := by
+    simp only [parameterExcess, Multiset.insert_eq_cons, Multiset.sum_cons,
+      Multiset.sum_singleton]
+    simp only [sub_re, add_re, one_re, mul_re, div_re, natCast_re, natCast_im] at hs ⊢
+    norm_num at hs ⊢
+    linarith
+  have h1 := generalizedHypergeometric_one_hasSum (by simp) hreg hex
+  rwa [generalizedHypergeometric_dougall_5F4_sum (a + 2 * j) (d + j) (e + j) (f + j)
+    (by simpa only [Multiset.insert_eq_cons] using hreg) (by
+      simp only [sub_re, add_re, one_re, mul_re, natCast_re, natCast_im] at hs ⊢
+      norm_num at hs ⊢
+      linarith)] at h1
+
+/-- At a pole `a + 1 = -m` (with `a/2` regular) every term of the expansion vanishes: either
+`(a)_{2j} = 0` or the shifted Dougall value has the factor `1/Γ(a + 2j + 1) = 0`. -/
+private theorem WhippleLeft.term_eq_zero_of_pole (a d e f : ℂ) (j m : ℕ)
+    (ha2 : ∀ m : ℕ, a / 2 ≠ -(m : ℂ)) (hm : a + 1 = -(m : ℂ)) :
+    WhippleLeft.factor a d e f j * (Gamma (a + 2 * j - (d + j) + 1) *
+        Gamma (a + 2 * j - (e + j) + 1) *
+        Gamma (a + 2 * j - (f + j) + 1) * Gamma (a + 2 * j - (d + j) - (e + j) - (f + j) + 1) /
+      (Gamma (a + 2 * j + 1) * Gamma (a + 2 * j - (d + j) - (e + j) + 1) *
+        Gamma (a + 2 * j - (d + j) - (f + j) + 1) *
+          Gamma (a + 2 * j - (e + j) - (f + j) + 1))) = 0 := by
+  by_cases h2j : 2 * j ≤ m
+  · rw [show a + 2 * (j : ℂ) + 1 = -((m - 2 * j : ℕ) : ℂ) by
+      push_cast [Nat.cast_sub h2j]; linear_combination hm, Gamma_neg_nat_eq_zero]
+    simp
+  · have hlt : m + 1 < 2 * j := by
+      rcases Nat.lt_or_ge (m + 1) (2 * j) with h | h
+      · exact h
+      · exfalso
+        exact ha2 j (by
+          have : m + 1 = 2 * j := by omega
+          have hc : ((m : ℂ) + 1) = 2 * j := by exact_mod_cast this
+          linear_combination hm / 2 - hc / 2)
+    have hz : pochhammer a j * pochhammer (a + j) j = 0 := by
+      rw [← pochhammer_add, ← two_mul, show a = -((m + 1 : ℕ) : ℂ) by
+        push_cast; linear_combination hm]
+      exact pochhammer_neg_nat_eq_zero hlt
+    simp only [WhippleLeft.factor, hz]
+    simp
+
 /-- Whipple transformation when the right side terminates through the transformed first upper
 parameter and the left converges absolutely. -/
 @[dlmf 16.4.E15]
@@ -434,7 +732,65 @@ theorem generalizedHypergeometric_whipple_nonterminating_left (n : ℕ) (a b c d
         Gamma (a - d - f + 1) * Gamma (a - e - f + 1)) *
       generalizedHypergeometricTruncated n {a - b - c + 1, d, e, f}
         {a - b + 1, a - c + 1, d + e + f - a} 1 := by
-  sorry
+  have ha2 : ∀ m : ℕ, a / 2 ≠ -(m : ℂ) := hb _ (by simp)
+  have hx : ∀ m : ℕ, a - b + 1 ≠ -(m : ℂ) := hb _ (by simp)
+  have hy : ∀ m : ℕ, a - c + 1 ≠ -(m : ℂ) := hb _ (by simp)
+  have hd : ∀ m : ℕ, a - d + 1 ≠ -(m : ℂ) := hb _ (by simp)
+  have he : ∀ m : ℕ, a - e + 1 ≠ -(m : ℂ) := hb _ (by simp)
+  have hf : ∀ m : ℕ, a - f + 1 ≠ -(m : ℂ) := hb _ (by simp)
+  have hD : ∀ m : ℕ, d + e + f - a ≠ -(m : ℂ) := hb _ (by simp)
+  have ha : a ≠ 0 := fun h => ha2 0 (by simp [h])
+  have hs : (n : ℝ) < (a - d - e - f + 1).re := by
+    have h := congrArg re hn
+    simp only [sub_re, add_re, one_re, neg_re, natCast_re] at h
+    simp only [sub_re, add_re, one_re, mul_re] at hconv ⊢
+    norm_num at hconv
+    linarith
+  have hcoef (k : ℕ) : generalizedHypergeometricCoeff {a, a / 2 + 1, b, c, d, e, f}
+      {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - f + 1} k =
+      ∑ j ∈ range (n + 1), pochhammer (-(n : ℂ)) j /
+        (pochhammer (a - b + 1) j * pochhammer (a - c + 1) j * j.factorial) *
+        (pochhammer (-(k : ℂ)) j * pochhammer (a + k) j *
+          generalizedHypergeometricCoeff {a, a / 2 + 1, d, e, f}
+            {a / 2, a - d + 1, a - e + 1, a - f + 1} k) := by
+    rw [WhippleLeft.coeff_seven n k a b c d e f hn hx hy,
+      WhippleLeft.saalschutz n k a (a - b + 1) (a - c + 1) (by linear_combination hn) hx hy,
+      Finset.mul_sum]
+    refine sum_congr rfl fun j _ => by ring
+  have hsum := (hasSum_sum (s := range (n + 1)) fun j hj =>
+    (WhippleLeft.hasSum_weighted a d e f j (WhippleLeft.hasSum_dougall_shift a d e f j ha2 hd he hf
+      (lt_of_le_of_lt (by exact_mod_cast Nat.lt_succ_iff.mp (mem_range.mp hj)) hs))).mul_left
+      (pochhammer (-(n : ℂ)) j /
+        (pochhammer (a - b + 1) j * pochhammer (a - c + 1) j * j.factorial)))
+  have hreg7 : LowerParametersRegular
+      {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - f + 1} := fun z hz => hb z (by
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hz ⊢
+    tauto)
+  have hex7 : 0 < (parameterExcess {a, a / 2 + 1, b, c, d, e, f}
+      {a / 2, a - b + 1, a - c + 1, a - d + 1, a - e + 1, a - f + 1}).re := by
+    simp only [parameterExcess, Multiset.insert_eq_cons, Multiset.sum_cons,
+      Multiset.sum_singleton]
+    simp only [sub_re, add_re, one_re, mul_re, div_re] at hconv ⊢
+    norm_num at hconv ⊢
+    linarith
+  have hL := generalizedHypergeometric_one_hasSum (by simp) hreg7 hex7
+  rw [hL.unique (hsum.congr_fun hcoef)]
+  by_cases hpole : ∃ m : ℕ, a + 1 = -(m : ℂ)
+  · -- at a pole of `Γ(a + 1)` both sides vanish
+    obtain ⟨m, hm⟩ := hpole
+    rw [hm, Gamma_neg_nat_eq_zero]
+    simp only [zero_mul, div_zero]
+    exact sum_eq_zero fun j _ => by
+      rw [WhippleLeft.term_eq_zero_of_pole a d e f j m ha2 hm, mul_zero]
+  · push Not at hpole
+    rw [generalizedHypergeometricTruncated, Finset.mul_sum]
+    refine sum_congr rfl fun j hj => ?_
+    have hjr : (j : ℝ) ≤ n := by exact_mod_cast Nat.lt_succ_iff.mp (mem_range.mp hj)
+    rw [one_pow, mul_one]
+    exact WhippleLeft.term_eq n j a b c d e f hn ha hpole hd he hf (fun m h => by
+      have h' := congrArg re h
+      simp only [sub_re, add_re, one_re, neg_re, natCast_re] at h' hs
+      linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]) hD ha2
 
 /-- Normalized Dougall bilateral sum in its full absolute convergence region. -/
 @[dlmf 16.4.E17]
