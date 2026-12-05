@@ -12,6 +12,12 @@ public import Mathlib.LinearAlgebra.Vandermonde
 
 import DLMF.Selberg.ConstrainedDiscriminant
 import TauCeti.Analysis.InnerProductSpace.Gram.Hadamard
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.FieldTheory.Perfect
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.RingTheory.Polynomial.GaussLemma
+import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
 /-!
 # Electrostatic extrema and traces of totally positive algebraic integers
@@ -38,10 +44,22 @@ The trace statements retain squarefreeness or irreducibility explicitly.
 * `prod_unitCircle_dist_le`, `prod_unitCircle_dist_eq_iff`: equally spaced points maximize the
   product of distances on the unit circle (AAR Theorem 8.7.1).
 
+The electrostatic theorems are proved by Stieltjes' concavity argument (namespace
+`Electrostatic` in `DLMF.Selberg.ConstrainedDiscriminant`): on each chamber of injective
+configurations the logarithm of the energy is concave, the zeros of the classical polynomial
+satisfy the equilibrium equations (from the differential equation), so they are the strict
+maximum there, and the chambers are permuted into each other. The value of the Jacobi maximum
+follows from the discriminant of the Jacobi polynomial (AAR Theorem 8.5.3) and its values at
+`±1`.
 `existsUnique_siegelParameter` and the unit-circle results are proved (the latter by Hadamard's
 inequality for the Vandermonde matrix, from TauCeti). `discriminant_le_mean_pow` is proved from
-the admitted Lemma 8.6.3 (`siegelDiscriminant_le_laguerre_maximum`); the other results of this
-file are admitted.
+Lemma 8.6.3 (`siegelDiscriminant_le_laguerre_maximum`). For Theorem 8.6.5
+(`eventually_trace_gt_siegelConstant`) the discriminant of the roots is at least `1` (it is, up
+to sign, the resultant of the polynomial and its derivative, a nonzero integer) and so is their
+product; the Laguerre electrostatic maximum then gives, for every `t > 0`,
+`(N / ∑ xᵢ)^N ≤ ((t)_n)^t ∏_{j=1}^n j^j (t+j-1)^{j-1}` with `N = n(t+n-1)`, and the choice
+`t = θn` together with the comparison of `∑ y log y` with `∫ y log y` gives the bound. Theorem
+8.6.7 is admitted.
 -/
 
 public section
@@ -65,6 +83,7 @@ theorem jacobiElectrostaticProduct_def {n : ℕ} (p q : ℝ) (x : Fin n → ℝ)
     jacobiElectrostaticProduct p q x = (∏ i, x i ^ p * (1 - x i) ^ q) *
       ∏ i, ∏ j, if i < j then |x i - x j| else 1 := rfl
 
+
 /-- The maximizing configurations are exactly the Jacobi zero sets, including permutations.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.1, p. 415. -/
 theorem jacobiElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
@@ -75,7 +94,20 @@ theorem jacobiElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
       Function.Injective x ∧ ∀ i,
         DLMF.OrthogonalPolynomials.jacobiPolynomialP (2 * p - 1 : ℂ) (2 * q - 1 : ℂ)
           n (1 - 2 * (x i : ℂ)) = 0 := by
-  sorry
+  -- `0 < n` is not needed: for `n = 0` both sides hold trivially.
+  have _ := hn
+  obtain ⟨ξ, hξ, hξI, hroots, heq⟩ := Electrostatic.jacobi_zeros_equilibrium hp hq n
+  have h := Electrostatic.energy_maximizes_iff (D := Set.Icc 0 1) (I := Set.Ioo 0 1)
+    (w := fun t => t ^ p * (1 - t) ^ q) (L := fun t => p / t + q / (t - 1)) Set.Ioo_subset_Icc_self
+    (fun t ht => mul_pos (Real.rpow_pos_of_pos ht.1 p)
+      (Real.rpow_pos_of_pos (by linarith [ht.2]) q))
+    (fun t (ht : t ∈ Set.Icc (0 : ℝ) 1) hne => ⟨lt_of_le_of_ne ht.1 (by
+      rintro rfl; exact hne (by simp [Real.zero_rpow hp.ne'])), lt_of_le_of_ne ht.2 (by
+      rintro rfl; exact hne (by simp [Real.zero_rpow hq.ne']))⟩)
+    (fun x hx y hy => Electrostatic.jacobi_concave hp hq hx hy) hξ hξI heq (x := x) hx
+  simp only [jacobiElectrostaticProduct_def]
+  rw [h]
+  simp only [hroots]
 
 /-- Exact maximum of the squared Jacobi electrostatic product.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.2, p. 417. -/
@@ -89,7 +121,53 @@ theorem jacobiElectrostaticProduct_sq_maximum {n : ℕ} (hn : 0 < n)
           (2 * p + j - 1) ^ (2 * p + j - 1) *
             (2 * q + j - 1) ^ (2 * q + j - 1) * (j : ℝ) ^ j /
             (2 * p + 2 * q + n + j - 2) ^ (2 * p + 2 * q + n + j - 2) := by
-  sorry
+  obtain ⟨ξ, hξ, hξI, hroots, -⟩ := Electrostatic.jacobi_zeros_equilibrium hp hq n
+  have hroot : ∀ i, DLMF.OrthogonalPolynomials.jacobiPolynomialP (2 * p - 1 : ℂ)
+      (2 * q - 1 : ℂ) n (1 - 2 * (ξ i : ℂ)) = 0 := fun i => (hroots _).2 ⟨i, rfl⟩
+  refine ⟨ξ, fun i => Set.Ioo_subset_Icc_self (hξI i),
+    (jacobiElectrostaticProduct_maximizes_iff hn hp hq
+      fun i => Set.Ioo_subset_Icc_self (hξI i)).2 ⟨hξ.injective, hroot⟩, ?_⟩
+  obtain ⟨hP1, hP2⟩ := Electrostatic.jacobi_prod_zeros hp hq hξ.injective hroot
+  have hD := Electrostatic.jacobi_disc_zeros hp hq hξ.injective hroot
+  have hpair : (∏ i, ∏ j, if i < j then |ξ i - ξ j| else 1) ^ 2 =
+      ∏ i, ∏ j, if i < j then (ξ i - ξ j) ^ 2 else 1 := by
+    rw [← prod_pow]
+    refine prod_congr rfl fun i _ => ?_
+    rw [← prod_pow]
+    refine prod_congr rfl fun j _ => ?_
+    split_ifs <;> simp [sq_abs]
+  have h0 : ∀ i, 0 ≤ ξ i := fun i => (hξI i).1.le
+  have h1 : ∀ i, 0 ≤ 1 - ξ i := fun i => by linarith [(hξI i).2]
+  have hw : (∏ i, ξ i ^ p * (1 - ξ i) ^ q) ^ 2 =
+      (∏ i, ξ i) ^ (2 * p) * (∏ i, (1 - ξ i)) ^ (2 * q) := by
+    rw [← Real.finsetProd_rpow _ _ (fun i _ => h0 i), ← Real.finsetProd_rpow _ _ (fun i _ => h1 i),
+      ← prod_mul_distrib, ← prod_pow]
+    refine prod_congr rfl fun i _ => ?_
+    rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul (h0 i),
+      ← Real.rpow_mul (h1 i), mul_comm p, mul_comm q]
+    norm_num
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hApos : 0 < (ascPochhammer ℝ n).eval (n + (2 * p - 1) + (2 * q - 1) + 1) :=
+    ascPochhammer_pos n _ (by linarith)
+  have hx1 : ∏ i, ξ i = (ascPochhammer ℝ n).eval (2 * p) /
+      (ascPochhammer ℝ n).eval (n + (2 * p - 1) + (2 * q - 1) + 1) := by
+    rw [eq_div_iff hApos.ne', hP1]
+  have hx2 : ∏ i, (1 - ξ i) = (ascPochhammer ℝ n).eval (2 * q) /
+      (ascPochhammer ℝ n).eval (n + (2 * p - 1) + (2 * q - 1) + 1) := by
+    rw [eq_div_iff hApos.ne', hP2]
+  have hk : ∀ k ∈ range n, (0 : ℝ) ≤ k := fun k _ => k.cast_nonneg
+  rw [jacobiElectrostaticProduct_def, mul_pow, hw, hpair, hD, hx1, hx2,
+    Electrostatic.prod_Icc_one_eq_prod_range_succ, eval_ascPochhammer_eq_prod,
+    eval_ascPochhammer_eq_prod, eval_ascPochhammer_eq_prod, ← prod_div_distrib, ← prod_div_distrib,
+    ← Real.finsetProd_rpow _ _ (fun k hk' => div_nonneg (by linarith [hk k hk'])
+      (by linarith [hk k hk'])),
+    ← Real.finsetProd_rpow _ _ (fun k hk' => div_nonneg (by linarith [hk k hk'])
+      (by linarith [hk k hk'])),
+    Fin.prod_univ_eq_prod_range (fun k : ℕ => ((k : ℝ) + 1) ^ (k + 1) *
+      ((k : ℝ) + 1 + (2 * p - 1)) ^ k * ((k : ℝ) + 1 + (2 * q - 1)) ^ k /
+        ((n : ℝ) + k + 1 + (2 * p - 1) + (2 * q - 1)) ^ (n + k - 1)) n,
+    ← prod_mul_distrib, ← prod_mul_distrib]
+  exact prod_congr rfl fun k _ => Electrostatic.jacobi_sq_factor hp hq hn
 
 /-- Laguerre electrostatic equilibrium on the positive half-line.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.4, p. 418. -/
@@ -103,7 +181,18 @@ theorem laguerreElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
       Function.Injective x ∧ ∀ i,
         DLMF.OrthogonalPolynomials.laguerrePolynomialL (2 * p - 1 : ℂ) n
           (2 * (x i : ℂ)) = 0 := by
-  sorry
+  -- `0 < n` is not needed: for `n = 0` both sides hold trivially.
+  have _ := hn
+  obtain ⟨ξ, hξ, hξpos, hroots, heq⟩ := Electrostatic.laguerre_zeros_equilibrium hp n
+  have h := Electrostatic.energy_maximizes_iff (D := Set.Ici 0) (I := Set.Ioi 0)
+    (w := fun t => t ^ p * Real.exp (-t)) (L := fun t => p / t - 1) Set.Ioi_subset_Ici_self
+    (fun t ht => mul_pos (Real.rpow_pos_of_pos ht p) (Real.exp_pos _))
+    (fun t (ht : 0 ≤ t) hne => lt_of_le_of_ne ht (by
+      rintro rfl; exact hne (by simp [Real.zero_rpow hp.ne'])))
+    (fun x hx y hy => Electrostatic.laguerre_concave hp hx hy) hξ hξpos heq (x := x) hx
+  simp only [Set.mem_Ici] at h
+  rw [h]
+  simp only [hroots]
 
 /-- Hermite electrostatic equilibrium on the real line.
 Andrews–Askey–Roy, *Special Functions*, Theorem 8.5.5, p. 419. -/
@@ -117,7 +206,22 @@ theorem hermiteElectrostaticProduct_maximizes_iff {n : ℕ} (hn : 0 < n)
       Function.Injective x ∧ ∀ i,
         (DLMF.OrthogonalPolynomials.hermitePolynomialH n).eval₂ (Int.castRingHom ℝ)
           (x i) = 0 := by
-  sorry
+  -- `0 < n` is not needed: for `n = 0` both sides hold trivially.
+  have _ := hn
+  have hexp : ∀ y : Fin n → ℝ, Real.exp (-(∑ i, y i ^ 2) / 2) =
+      ∏ i, Real.exp (-y i ^ 2 / 2) := fun y => by
+    rw [← Real.exp_sum, neg_div, sum_div, ← sum_neg_distrib]
+    simp only [neg_div]
+  simp only [hexp]
+  obtain ⟨ξ, hξ, hroots, heq⟩ := Electrostatic.hermite_zeros_equilibrium n
+  have h := Electrostatic.energy_maximizes_iff (D := Set.univ) (I := Set.univ)
+    (w := fun t => Real.exp (-t ^ 2 / 2)) (L := fun t => -t) le_rfl
+    (fun _ _ => Real.exp_pos _) (fun _ _ _ => trivial)
+    (fun x _ y _ => Electrostatic.hermite_concave x y) hξ (fun _ => trivial) heq (x := x)
+    (fun _ => trivial)
+  simp only [Set.mem_univ, forall_const] at h
+  rw [h]
+  simp only [hroots]
 
 /-- Siegel's polynomial vanishes at `t = 0` for `n ≥ 2` (the factor `(t/n)^{n-1}`). -/
 theorem siegelP_zero {n : ℕ} (hn : 2 ≤ n) : siegelP n 0 = 0 := by
@@ -358,6 +462,345 @@ theorem discriminant_le_mean_pow {n : ℕ} (hn : 2 ≤ n) {x : Fin n → ℝ}
             b ^ (n * (n - 1)) := by have := schur_factor_le hn ht.le; gcongr
     _ = _ := by field_simp
 
+/-- A monic integer polynomial that is squarefree over `ℤ` stays squarefree over `ℚ`. -/
+theorem squarefree_map_rat_of_monic {P : ℤ[X]} (hmonic : P.Monic) (hsq : Squarefree P) :
+    Squarefree (P.map (algebraMap ℤ ℚ)) := by
+  intro f hf
+  have hf0 : f ≠ 0 := by
+    rintro rfl
+    simp only [mul_zero, zero_dvd_iff] at hf
+    exact (hmonic.map (algebraMap ℤ ℚ)).ne_zero hf
+  have hl : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hf0
+  have hgm : (f * C f.leadingCoeff⁻¹).Monic := monic_mul_leadingCoeff_inv hf0
+  set l := f.leadingCoeff
+  set g := f * C l⁻¹ with hg
+  have hgf : f = g * C l := by
+    rw [hg, mul_assoc, ← C_mul, inv_mul_cancel₀ hl, C_1, mul_one]
+  have hgg : g * g ∣ P.map (algebraMap ℤ ℚ) := by
+    refine dvd_trans ⟨C l * C l, ?_⟩ hf
+    rw [hgf]; ring
+  obtain ⟨g', hg'⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd ℚ hmonic
+    (dvd_trans (dvd_mul_right g g) hgg)
+  rw [hgm.leadingCoeff, C_1, mul_one] at hg'
+  have hinj : Function.Injective (algebraMap ℤ ℚ) := (algebraMap ℤ ℚ).injective_int
+  have hg'm : g'.Monic := by
+    have h := hgm
+    rw [← hg', Monic, leadingCoeff_map_of_injective hinj] at h
+    exact hinj (by rw [h, map_one])
+  have hdvd : g' * g' ∣ P := by
+    rw [← map_dvd_map (algebraMap ℤ ℚ) hinj (hg'm.mul hg'm), Polynomial.map_mul, hg']
+    exact hgg
+  have hu : IsUnit g := hg' ▸ (hsq g' hdvd).map (mapRingHom (algebraMap ℤ ℚ))
+  rw [hgf]
+  exact hu.mul (isUnit_C.2 hl.isUnit)
+
+/-- The discriminant of the real roots of a squarefree monic integer polynomial is at least
+`1`: up to sign it is the resultant of the polynomial and its derivative, a nonzero integer. -/
+theorem one_le_siegelDiscriminant_of_squarefree {n : ℕ} {P : ℤ[X]} (hmonic : P.Monic)
+    (hsq : Squarefree P) (x : Fin n → ℝ)
+    (hfactor : P.map (Int.castRingHom ℝ) = ∏ i, (X - C (x i))) :
+    1 ≤ siegelDiscriminant x := by
+  classical
+  set Q : ℝ[X] := P.map (Int.castRingHom ℝ)
+  have hQn : Q = Lagrange.nodal univ x := by rw [hfactor, Lagrange.nodal]
+  have hdeg : Q.natDegree = n := by
+    rw [hfactor, natDegree_prod_of_monic _ _ fun i _ => monic_X_sub_C (x i)]
+    simp
+  -- `Q` is separable, so the resultant of `Q` and `Q'` does not vanish.
+  have hsep : Q.Separable := by
+    have h := (PerfectField.separable_iff_squarefree.2
+      (squarefree_map_rat_of_monic hmonic hsq)).map (f := algebraMap ℚ ℝ)
+    rwa [Polynomial.map_map, show (algebraMap ℚ ℝ).comp (algebraMap ℤ ℚ) = Int.castRingHom ℝ
+      from RingHom.ext_int _ _] at h
+  have hQ'deg : (derivative Q).natDegree = n - 1 := by rw [natDegree_derivative, hdeg]
+  set R : ℤ := resultant P (derivative P) n (n - 1) with hR
+  have hRQ : (R : ℝ) = resultant Q (derivative Q) n (n - 1) := by
+    rw [hR, ← eq_intCast (Int.castRingHom ℝ), ← resultant_map_map, derivative_map]
+  have hR0 : (R : ℝ) ≠ 0 := by
+    have h := resultant_ne_zero _ _ hsep
+    rwa [hdeg, hQ'deg, ← hRQ] at h
+  have hRprod : (R : ℝ) = ∏ i, ∏ j ∈ univ.erase i, (x i - x j) := by
+    have e := resultant_prod_left univ (fun i => X - C (x i)) (derivative Q) (n - 1) (by simp)
+      hQ'deg.le
+    rw [← hfactor, hdeg] at e
+    rw [hRQ, e]
+    refine prod_congr rfl fun i _ => ?_
+    rw [natDegree_X_sub_C, resultant_X_sub_C_left (hg := hQ'deg.le), hQn,
+      Lagrange.eval_nodal_derivative_eval_node_eq (mem_univ i), Lagrange.eval_nodal]
+  have hΔ : siegelDiscriminant x = |(R : ℝ)| := by
+    rw [hRprod, abs_prod, siegelDiscriminant_def]
+    simp only [← Fin.lt_def]
+    rw [← Electrostatic.sq_prod_pairs_abs, Electrostatic.prod_pairs_abs_sq]
+    refine prod_congr rfl fun i _ => ?_
+    rw [abs_prod, ← prod_filter, filter_ne univ i]
+  rw [hΔ, ← Int.cast_abs]
+  have : (1 : ℤ) ≤ |R| := Int.one_le_abs (by exact_mod_cast hR0)
+  exact_mod_cast this
+
+/-- The product of the positive real roots of an integer polynomial that is monic over `ℝ`
+is at least `1`: up to sign it is the constant coefficient, a nonzero integer. -/
+theorem one_le_prod_of_int_roots {n : ℕ} {P : ℤ[X]} (x : Fin n → ℝ) (hx : ∀ i, 0 < x i)
+    (hfactor : P.map (Int.castRingHom ℝ) = ∏ i, (X - C (x i))) :
+    1 ≤ ∏ i, x i := by
+  have h0 := congrArg (eval 0) hfactor
+  rw [eval_zero_map, ← coeff_zero_eq_eval_zero, eq_intCast, eval_prod] at h0
+  simp only [eval_sub, eval_X, eval_C, zero_sub, prod_neg, card_univ, Fintype.card_fin] at h0
+  have hpos : 0 < ∏ i, x i := prod_pos fun i _ => hx i
+  have habs : |((P.coeff 0 : ℤ) : ℝ)| = ∏ i, x i := by
+    rw [h0, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_pos hpos]
+  have hne : P.coeff 0 ≠ 0 := by
+    rintro h
+    rw [h, Int.cast_zero, abs_zero] at habs
+    exact hpos.ne habs
+  rw [← habs, ← Int.cast_abs]
+  exact_mod_cast Int.one_le_abs hne
+
+/-- `(cⁿ)ᵗ c^{n(n-1)} = c^{n(t+n-1)}` for `c > 0`. -/
+theorem pow_rpow_mul_pow_eq_rpow {n : ℕ} (t : ℝ) {c : ℝ} (hc : 0 < c) :
+    (c ^ n) ^ t * c ^ (n * (n - 1)) = c ^ ((n : ℝ) * (t + n - 1)) := by
+  rw [← Real.rpow_natCast c n, ← Real.rpow_mul hc.le, ← Real.rpow_natCast c (n * (n - 1)),
+    ← Real.rpow_add hc]
+  congr 1
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  · push_cast [Nat.cast_sub (by omega : 1 ≤ n)]
+    ring
+
+/-- Stieltjes' electrostatic bound on the trace: if `n ≥ 1` positive reals have product and
+discriminant at least `1`, then for every `t > 0`, with `N = n(t + n - 1)`,
+`(N / ∑ xᵢ)^N ≤ ((t)_n)^t ∏_{j=1}^n j^j (t + j - 1)^{j-1}`. -/
+theorem div_sum_rpow_le_of_one_le_discriminant {n : ℕ} (hn : 0 < n) {t : ℝ} (ht : 0 < t)
+    {x : Fin n → ℝ} (hx : ∀ i, 0 < x i) (hΔ : 1 ≤ siegelDiscriminant x)
+    (hP : 1 ≤ ∏ i, x i) :
+    ((n : ℝ) * (t + n - 1) / ∑ i, x i) ^ ((n : ℝ) * (t + n - 1)) ≤
+      (ascPochhammer ℝ n).eval t ^ t * ∏ j ∈ Icc 1 n, (j : ℝ) ^ j * (t + j - 1) ^ (j - 1) := by
+  set N : ℝ := (n : ℝ) * (t + n - 1) with hN
+  set S : ℝ := ∑ i, x i with hS
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hNpos : 0 < N := mul_pos (by linarith) (by linarith)
+  have hSpos : 0 < S := sum_pos (fun i _ => hx i) ⟨⟨0, hn⟩, mem_univ _⟩
+  set a : ℝ := N / S / 2 with ha
+  have hapos : 0 < a := by positivity
+  have ht2 : 0 < t / 2 := half_pos ht
+  obtain ⟨ξ, hξ, hξpos, hroots, heq⟩ := Electrostatic.laguerre_zeros_equilibrium ht2 n
+  have hroot : ∀ i, DLMF.OrthogonalPolynomials.laguerrePolynomialL
+      (2 * ((t / 2 : ℝ) : ℂ) - 1) n (2 * (ξ i : ℂ)) = 0 := fun i => (hroots _).2 ⟨i, rfl⟩
+  let F : (Fin n → ℝ) → ℝ := fun u => (∏ i, u i ^ (t / 2) * Real.exp (-u i)) *
+    ∏ i, ∏ j, if i < j then |u i - u j| else 1
+  have hFnn : ∀ v : Fin n → ℝ, (∀ i, 0 ≤ v i) → 0 ≤ F v := fun v hv =>
+    mul_nonneg (prod_nonneg fun i _ => mul_nonneg (Real.rpow_nonneg (hv i) _) (Real.exp_pos _).le)
+      (prod_nonneg fun i _ => prod_nonneg fun j _ => by split_ifs <;> positivity)
+  have hξnn : ∀ i, 0 ≤ ξ i := fun i => (hξpos i).le
+  have hmax : ∀ v : Fin n → ℝ, (∀ i, 0 ≤ v i) → F v ≤ F ξ :=
+    (Electrostatic.laguerre_energy_maximizes_iff ht2 hξ hξpos heq hξnn).2
+      ⟨hξ.injective, fun i => ⟨i, rfl⟩⟩
+  have hu : ∀ i, 0 ≤ a * x i := fun i => mul_nonneg hapos.le (hx i).le
+  have hle := pow_le_pow_left₀ (hFnn _ hu) (hmax _ hu) 2
+  -- The squared energy at `a x`.
+  have hFu : F (fun i => a * x i) ^ 2 = (a ^ n * ∏ i, x i) ^ t * Real.exp (-N) *
+      a ^ (n * (n - 1)) * siegelDiscriminant x := by
+    simp only [F]
+    rw [Electrostatic.sq_laguerre_energy_mul_left t hapos (fun i => (hx i).le),
+      siegelDiscriminant_def, ← hS, show 2 * a * S = N by rw [ha]; field_simp]
+    simp only [Fin.lt_def]
+  -- The squared energy at the Laguerre zeros.
+  have hξ2 : ξ = fun i => (1 / 2 : ℝ) * (2 * ξ i) := funext fun i => by ring
+  have hFξ : F ξ ^ 2 = ((1 / 2) ^ n * (ascPochhammer ℝ n).eval t) ^ t * Real.exp (-N) *
+      (1 / 2) ^ (n * (n - 1)) * ∏ j ∈ Icc 1 n, (j : ℝ) ^ j * (t + j - 1) ^ (j - 1) := by
+    have h2 := Electrostatic.sum_of_laguerre_equilibrium hξ hξpos heq
+    rw [hξ2]
+    simp only [F]
+    rw [Electrostatic.sq_laguerre_energy_mul_left t one_half_pos (fun i => by linarith [hξpos i]),
+      Electrostatic.prod_of_laguerre_zeros ht2 hξ.injective hroot,
+      Electrostatic.disc_of_laguerre_zeros ht2 hn hξ.injective hroot,
+      show 2 * (t / 2) = t by ring, ← mul_sum,
+      show 2 * (1 / 2 : ℝ) * (2 * ∑ i, ξ i) = N by rw [h2, hN]; ring]
+  rw [hFu, hFξ] at hle
+  set A : ℝ := (ascPochhammer ℝ n).eval t
+  set D : ℝ := ∏ j ∈ Icc 1 n, (j : ℝ) ^ j * (t + j - 1) ^ (j - 1)
+  have hA : 0 < A := ascPochhammer_pos n t ht
+  have hPpos : 0 < ∏ i, x i := prod_pos fun i _ => hx i
+  rw [Real.mul_rpow (by positivity) hPpos.le, Real.mul_rpow (by positivity) hA.le] at hle
+  have hPt : 1 ≤ (∏ i, x i) ^ t := Real.one_le_rpow hP ht.le
+  have hlow : (a ^ n) ^ t * a ^ (n * (n - 1)) * Real.exp (-N) ≤
+      (a ^ n) ^ t * (∏ i, x i) ^ t * Real.exp (-N) * a ^ (n * (n - 1)) *
+        siegelDiscriminant x := by
+    have h0 : 0 ≤ (a ^ n) ^ t * a ^ (n * (n - 1)) * Real.exp (-N) := by positivity
+    nlinarith [mul_le_mul hPt hΔ zero_le_one (by linarith)]
+  have h1 := hlow.trans hle
+  rw [pow_rpow_mul_pow_eq_rpow t hapos,
+    show ((1 / 2 : ℝ) ^ n) ^ t * A ^ t * Real.exp (-N) * (1 / 2) ^ (n * (n - 1)) * D =
+      ((1 / 2 : ℝ) ^ n) ^ t * (1 / 2) ^ (n * (n - 1)) * (A ^ t * D) * Real.exp (-N) by ring,
+    pow_rpow_mul_pow_eq_rpow t one_half_pos, ← hN] at h1
+  have h2 := le_of_mul_le_mul_right h1 (Real.exp_pos _)
+  have hNS : N / S = 2 * a := by rw [ha]; ring
+  rw [hNS, Real.mul_rpow zero_le_two hapos.le]
+  calc (2 : ℝ) ^ N * a ^ N ≤ 2 ^ N * ((1 / 2) ^ N * (A ^ t * D)) := by gcongr
+    _ = A ^ t * D := by
+      rw [← mul_assoc, ← Real.mul_rpow zero_le_two (by norm_num)]
+      norm_num
+
+/-- An antiderivative of `y log y`: `Φ(y) = y² log y / 2 - y² / 4`. -/
+theorem hasDerivAt_sq_mul_log {y : ℝ} (hy : 0 < y) :
+    HasDerivAt (fun y => y ^ 2 * Real.log y / 2 - y ^ 2 / 4) (y * Real.log y) y := by
+  have h := (((hasDerivAt_pow 2 y).mul (Real.hasDerivAt_log hy.ne')).div_const 2).sub
+    ((hasDerivAt_pow 2 y).div_const 4)
+  convert h using 1
+  field_simp
+  ring
+
+/-- `y log y ≤ Φ(y + 1) - Φ(y)` for `y ≥ 1`, where `Φ(y) = y² log y / 2 - y² / 4`. -/
+theorem mul_log_le_sq_mul_log_sub {y : ℝ} (hy : 1 ≤ y) :
+    y * Real.log y ≤ ((y + 1) ^ 2 * Real.log (y + 1) / 2 - (y + 1) ^ 2 / 4) -
+      (y ^ 2 * Real.log y / 2 - y ^ 2 / 4) := by
+  obtain ⟨c, hc, hcd⟩ := exists_hasDerivAt_eq_slope
+    (fun y => y ^ 2 * Real.log y / 2 - y ^ 2 / 4) (fun y => y * Real.log y)
+    (lt_add_one y)
+    (fun z hz => (hasDerivAt_sq_mul_log (by linarith [hz.1])).continuousAt.continuousWithinAt)
+    (fun z hz => hasDerivAt_sq_mul_log (by linarith [hz.1]))
+  rw [add_sub_cancel_left, div_one] at hcd
+  rw [← hcd]
+  have h1 : 1 ≤ c := by linarith [hc.1]
+  exact mul_le_mul hc.1.le (Real.log_le_log (by linarith) hc.1.le)
+    (Real.log_nonneg hy) (by linarith)
+
+/-- `∑_{j<m} (y + j) log (y + j) ≤ Φ(y + m) - Φ(y)` for `y ≥ 1`. -/
+theorem sum_mul_log_le {y : ℝ} (hy : 1 ≤ y) (m : ℕ) :
+    ∑ j ∈ range m, (y + j) * Real.log (y + j) ≤
+      ((y + m) ^ 2 * Real.log (y + m) / 2 - (y + m) ^ 2 / 4) -
+        (y ^ 2 * Real.log y / 2 - y ^ 2 / 4) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [sum_range_succ]
+    have h := mul_log_le_sq_mul_log_sub (y := y + m) (by linarith [(m.cast_nonneg : (0:ℝ) ≤ m)])
+    push_cast
+    rw [← add_assoc]
+    linarith
+
+open Filter Topology in
+/-- `log n / n → 0` and `n⁻¹ log n / n → 0`, combined: `(2/n + 1/(2n²)) log n → 0`. -/
+theorem tendsto_log_mul_inv_atTop :
+    Tendsto (fun n : ℝ => (2 * n⁻¹ + n⁻¹ ^ 2 / 2) * Real.log n) atTop (𝓝 0) := by
+  have h : Tendsto (fun n : ℝ => Real.log n / n) atTop (𝓝 0) := by
+    simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero
+  have h2 := (h.const_mul 2).add ((tendsto_inv_atTop_zero.mul h).const_mul (1 / 2))
+  simp only [mul_zero, add_zero] at h2
+  refine h2.congr' (Eventually.of_forall fun n => ?_)
+  simp only
+  ring
+
+open Filter Topology in
+/-- The asymptotic comparison behind AAR Theorem 8.6.5: if `log λ` is below
+`c(θ) = log(θ+1) - (θ+1)/2 · log(θ+1) + θ²/(2(θ+1)) · log θ + 1/2`, then eventually
+`Φ(n+1) - Φ(1) + Φ(θn+n) - Φ(θn) < n(θn+n-1) log((θn+n-1)/λ)`, where
+`Φ(y) = y² log y / 2 - y² / 4`. -/
+theorem eventually_sq_mul_log_lt {θ lam : ℝ} (hθ : 0 < θ) (hlam : 0 < lam)
+    (hc : Real.log lam < Real.log (θ + 1) - (θ + 1) / 2 * Real.log (θ + 1) +
+      θ ^ 2 / (2 * (θ + 1)) * Real.log θ + 1 / 2) :
+    ∀ᶠ n : ℝ in atTop,
+      ((n + 1) ^ 2 * Real.log (n + 1) / 2 - (n + 1) ^ 2 / 4) + 1 / 4 +
+        ((θ * n + n) ^ 2 * Real.log (θ * n + n) / 2 - (θ * n + n) ^ 2 / 4) -
+          ((θ * n) ^ 2 * Real.log (θ * n) / 2 - (θ * n) ^ 2 / 4) <
+        n * (θ * n + n - 1) * Real.log ((θ * n + n - 1) / lam) := by
+  set K : ℝ := -((θ + 1) ^ 2 / 2 * Real.log (θ + 1)) + (θ + 1) ^ 2 / 4 +
+    θ ^ 2 / 2 * Real.log θ - θ ^ 2 / 4 with hK
+  let F : ℝ → ℝ := fun e => (θ + 1 - e) * (Real.log (θ + 1 - e) - Real.log lam) -
+    (1 + e) ^ 2 / 2 * Real.log (1 + e) + (1 + e) ^ 2 / 4 - e ^ 2 / 4 + K
+  have hF : ContinuousAt F 0 := by
+    have h1 : ContinuousAt (fun e : ℝ => Real.log (θ + 1 - e)) 0 :=
+      (Real.continuousAt_log (by linarith)).comp (by fun_prop)
+    have h2 : ContinuousAt (fun e : ℝ => Real.log (1 + e)) 0 :=
+      (Real.continuousAt_log (by norm_num)).comp (by fun_prop)
+    simp only [F]
+    fun_prop
+  have hL : 0 < F 0 := by
+    simp only [F, hK, sub_zero, add_zero, Real.log_one, mul_zero]
+    have h := mul_lt_mul_of_pos_left (sub_pos.2 hc) (by linarith : (0 : ℝ) < θ + 1)
+    field_simp at h ⊢
+    nlinarith [h]
+  have hg := (hF.tendsto.comp tendsto_inv_atTop_zero).sub tendsto_log_mul_inv_atTop
+  rw [sub_zero] at hg
+  filter_upwards [(tendsto_order.1 hg).1 0 hL, eventually_gt_atTop (1 : ℝ)] with n hpos hn
+  have hn0 : 0 < n := by linarith
+  have he : n * n⁻¹ = 1 := mul_inv_cancel₀ hn0.ne'
+  have hθe : 0 < θ + 1 - n⁻¹ := by
+    have : n⁻¹ < 1 := inv_lt_one_of_one_lt₀ hn
+    linarith
+  have l1 : Real.log ((θ * n + n - 1) / lam) =
+      Real.log n + Real.log (θ + 1 - n⁻¹) - Real.log lam := by
+    rw [Real.log_div (by nlinarith) hlam.ne', show θ * n + n - 1 = n * (θ + 1 - n⁻¹) by
+      rw [mul_sub, he]; ring, Real.log_mul hn0.ne' hθe.ne']
+  have l2 : Real.log (n + 1) = Real.log n + Real.log (1 + n⁻¹) := by
+    rw [← Real.log_mul hn0.ne' (by positivity)]
+    congr 1
+    rw [mul_add, he, mul_one]
+  have l3 : Real.log (θ * n + n) = Real.log n + Real.log (θ + 1) := by
+    rw [← Real.log_mul hn0.ne' (by positivity)]
+    congr 1
+    ring
+  have l4 : Real.log (θ * n) = Real.log n + Real.log θ := by
+    rw [Real.log_mul hθ.ne' hn0.ne', add_comm]
+  rw [l1, l2, l3, l4]
+  simp only [Function.comp, F, hK] at hpos
+  have key := mul_pos (pow_pos hn0 2) hpos
+  refine sub_pos.1 ?_
+  convert key using 1
+  field_simp
+  ring
+
+/-- `log (((t)_n)^t ∏_{j=1}^n j^j (t+j-1)^{j-1}) = ∑_{k<n} ((t+k) log (t+k) + (1+k) log (1+k))`
+for `t > 0`. -/
+theorem log_pochhammer_rpow_mul_prod {n : ℕ} {t : ℝ} (ht : 0 < t) :
+    Real.log ((ascPochhammer ℝ n).eval t ^ t *
+        ∏ j ∈ Icc 1 n, (j : ℝ) ^ j * (t + j - 1) ^ (j - 1)) =
+      ∑ k ∈ range n, ((t + k) * Real.log (t + k) + (1 + k) * Real.log (1 + k)) := by
+  have hA : 0 < (ascPochhammer ℝ n).eval t := ascPochhammer_pos n t ht
+  have hlogA : Real.log ((ascPochhammer ℝ n).eval t) = ∑ k ∈ range n, Real.log (t + k) := by
+    induction n with
+    | zero => simp
+    | succ m ih =>
+      rw [ascPochhammer_succ_eval, Real.log_mul (ascPochhammer_pos m t ht).ne' (by positivity),
+        ih (ascPochhammer_pos m t ht), sum_range_succ]
+  have hfac : ∀ k ∈ range n, ((k + 1 : ℕ) : ℝ) ^ (k + 1) * (t + (k + 1 : ℕ) - 1) ^ (k + 1 - 1) ≠
+      0 := fun k _ => by
+    have : 0 < t + ((k + 1 : ℕ) : ℝ) - 1 := by push_cast; linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
+    positivity
+  rw [Real.log_mul (by positivity) (by
+      rw [Electrostatic.prod_Icc_one_eq_prod_range_succ]; exact prod_ne_zero_iff.2 hfac),
+    Real.log_rpow hA, hlogA, Electrostatic.prod_Icc_one_eq_prod_range_succ, Real.log_prod hfac,
+    mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl fun k _ => ?_
+  rw [Real.log_mul (by positivity)
+      (by push_cast; rw [show t + (k + 1) - 1 = t + k by ring]; positivity),
+    Real.log_pow, Real.log_pow]
+  push_cast
+  rw [show t + (k + 1) - 1 = t + k by ring, add_comm 1 (k : ℝ)]
+  ring
+
+/-- For the Siegel parameter `θ` of AAR (8.6.14), `log λ < c(θ)` whenever
+`0 < λ < e (1 + 1/θ)^{-θ}`, where `c` is the constant of `eventually_sq_mul_log_lt`. -/
+theorem log_lt_siegelExponent {θ lam : ℝ} (hθ : 0 < θ)
+    (heq : (1 + θ) ^ 2 * Real.log (1 + 1 / θ) + Real.log θ - θ - 1 = 0)
+    (hlam0 : 0 < lam) (hlam : lam < Real.exp 1 * (1 + 1 / θ) ^ (-θ)) :
+    Real.log lam < Real.log (θ + 1) - (θ + 1) / 2 * Real.log (θ + 1) +
+      θ ^ 2 / (2 * (θ + 1)) * Real.log θ + 1 / 2 := by
+  have h1 : 1 + 1 / θ = (θ + 1) / θ := by field_simp
+  have hl : Real.log (1 + 1 / θ) = Real.log (θ + 1) - Real.log θ := by
+    rw [h1, Real.log_div (by linarith) hθ.ne']
+  have hlt := Real.log_lt_log hlam0 hlam
+  rw [Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp,
+    Real.log_rpow (by positivity), hl] at hlt
+  rw [hl] at heq
+  have e : Real.log (θ + 1) - (θ + 1) / 2 * Real.log (θ + 1) +
+      θ ^ 2 / (2 * (θ + 1)) * Real.log θ + 1 / 2 -
+        (1 + -θ * (Real.log (θ + 1) - Real.log θ)) =
+      ((1 + θ) ^ 2 * (Real.log (θ + 1) - Real.log θ) + Real.log θ - θ - 1) / (2 * (θ + 1)) := by
+    field_simp
+    ring
+  rw [heq, zero_div, sub_eq_zero] at e
+  linarith
+
 /-- The Siegel constant gives an eventual lower bound for traces of squarefree monic
 integer polynomials with positive roots. Andrews–Askey–Roy, *Special Functions*,
 Theorem 8.6.5, p. 423. Squarefreeness excludes repeated-root
@@ -369,7 +812,39 @@ theorem eventually_trace_gt_siegelConstant {θ : ℝ} (hθ : 0 < θ)
       ∀ x : Fin n → ℝ, (∀ i, 0 < x i) →
         P.map (Int.castRingHom ℝ) = ∏ i, (X - C (x i)) →
           lam * n < ∑ i, x i := by
-  sorry
+  rcases le_or_gt lam 0 with hlam0 | hlam0
+  · refine ⟨0, fun n hn P _ _ x hx _ => ?_⟩
+    have hS : 0 < ∑ i, x i := sum_pos (fun i _ => hx i) ⟨⟨0, hn⟩, mem_univ _⟩
+    nlinarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+  have hc := log_lt_siegelExponent hθ heq hlam0 hlam
+  have hev := tendsto_natCast_atTop_atTop.eventually (eventually_sq_mul_log_lt hθ hlam0 hc)
+  have hev2 := tendsto_natCast_atTop_atTop.eventually (Filter.eventually_ge_atTop (1 / θ))
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (hev.and hev2)
+  refine ⟨N, fun n hn P hmonic hsq x hx hfac => ?_⟩
+  obtain ⟨hlt, hθn⟩ := hN n hn.le
+  have hn0 : 0 < n := by omega
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn0
+  rw [div_le_iff₀ hθ] at hθn
+  set t : ℝ := θ * n with htdef
+  have ht1 : 1 ≤ t := by rw [htdef, mul_comm]; exact hθn
+  have ht : 0 < t := by linarith
+  by_contra hS
+  rw [not_lt] at hS
+  have hSpos : 0 < ∑ i, x i := sum_pos (fun i _ => hx i) ⟨⟨0, hn0⟩, mem_univ _⟩
+  have hb := div_sum_rpow_le_of_one_le_discriminant hn0 ht hx
+    (one_le_siegelDiscriminant_of_squarefree hmonic hsq x hfac) (one_le_prod_of_int_roots x hx hfac)
+  have hNpos : 0 < (n : ℝ) * (t + n - 1) := mul_pos (by linarith) (by linarith)
+  have hmono : ((n : ℝ) * (t + n - 1) / (lam * n)) ^ ((n : ℝ) * (t + n - 1)) ≤
+      ((n : ℝ) * (t + n - 1) / ∑ i, x i) ^ ((n : ℝ) * (t + n - 1)) :=
+    Real.rpow_le_rpow (by positivity) (div_le_div_of_nonneg_left hNpos.le hSpos hS) hNpos.le
+  have hlog := Real.log_le_log (by positivity) (hmono.trans hb)
+  rw [Real.log_rpow (by positivity), log_pochhammer_rpow_mul_prod ht, sum_add_distrib,
+    show (n : ℝ) * (t + n - 1) / (lam * n) = (t + n - 1) / lam by field_simp] at hlog
+  have hsum1 := sum_mul_log_le ht1 n
+  have hsum2 := sum_mul_log_le (le_refl (1 : ℝ)) n
+  simp only [Real.log_one, mul_zero, zero_div, one_pow] at hsum2
+  rw [add_comm (1 : ℝ) n] at hsum2
+  linarith
 
 /-- The trace of a totally positive algebraic integer exceeds three halves of its degree,
 apart from the three explicitly listed conjugate values.
@@ -449,7 +924,7 @@ theorem prod_unitCircle_dist_le {n : ℕ} (hn : 0 < n) (z : Fin n → ℂ)
     (hz : ∀ i, ‖z i‖ = 1) :
     (∏ i, ∏ j, if i < j then ‖z i - z j‖ ^ 2 else 1) ≤ (n : ℝ) ^ n := by
   -- `hn` is not needed: for `n = 0` both sides are `1`.
-  clear hn
+  have _ := hn
   have h := Matrix.norm_det_le_prod_norm_toLp (Matrix.vandermonde z)
   simp_rw [norm_toLp_vandermonde_row hz, prod_const, card_univ, Fintype.card_fin] at h
   rw [prod_dist_sq_eq_norm_det_vandermonde_sq]
