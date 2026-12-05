@@ -11,6 +11,8 @@ public import DLMF.Painleve.Basic.Equations
 import DLMF.Painleve.Basic.Transformations
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import DLMF.Painleve.RationalPII
+import Mathlib.Algebra.Polynomial.Derivation
+import Mathlib.LinearAlgebra.Matrix.MvPolynomial
 
 /-!
 # Rational solutions of the Painlevé equations (DLMF §32.8)
@@ -53,6 +55,14 @@ simple zeros and satisfy the Hirota equations `D_z²(Q_{n+1}·Q_n) = 0` and
 
 follows by checking the numerator at the simple zeros of `Q_n`. The special rational solutions
 of `PIII`–`PVI` hold on every open set avoiding the singular points.
+
+The Wronskian form 32.8.9 is reduced to 32.8.5. The operator `Λ = z²/2 - 4∂(z∂ - 4∂³)`
+(`yvLam`) maps `p_k` to `(k+1)(k+2)/2 · p_{k+2} + 8 p_{k-4}`. Summing its action over the columns
+and, equivalently, over the rows of the Wronskian matrix (`sum_det_updateCol_yvLam`) gives
+`(2n+1) 𝒲{p₁, …, p_{2n-3}, p_{2n+1}} = (z²/2) τ_n - 4 τ_n'`
+(`yablonskiiVorobiev_column_identity`). With the Desnanot–Jacobi identity this yields the
+Yablonskii–Vorob'ev recurrence for `τ_n` (`yablonskiiVorobievTau_rec`), so `τ_n` is a nonzero
+constant multiple of `Q_n` (`yablonskiiVorobievTau_eq_C_mul`).
 -/
 
 public noncomputable section
@@ -202,6 +212,703 @@ theorem hasSum_yablonskiiVorobievP (z l : ℂ) :
     field_simp
   · congr 1; ring
 
+/-! ### The Wronskian form 32.8.9: the column identity and the Yablonskii–Vorob'ev recurrence -/
+
+/-- The coefficients of `p_m`. -/
+theorem yablonskiiVorobievP_coeff (m k : ℕ) :
+    (yablonskiiVorobievP m).coeff k = if k ≤ m ∧ 3 ∣ m - k then
+      (-4 / 3 : ℂ) ^ ((m - k) / 3) / ((((m - k) / 3).factorial : ℂ) * (k.factorial : ℂ))
+      else 0 := by
+  rw [yablonskiiVorobievP_def, finsetSum_coeff]
+  simp only [coeff_C_mul_X_pow]
+  split_ifs with h
+  · rw [Finset.sum_eq_single ((m - k) / 3)]
+    · have e : m - 3 * ((m - k) / 3) = k := by omega
+      simp only [e, ite_true]
+    · intro j hj hne
+      simp only [Finset.mem_range] at hj
+      rw [ite_eq_right_iff]
+      intro h'
+      omega
+    · intro hj
+      simp only [Finset.mem_range] at hj
+      omega
+  · refine Finset.sum_eq_zero fun j hj => ?_
+    simp only [Finset.mem_range] at hj
+    rw [ite_eq_right_iff]
+    intro h'
+    omega
+
+/-- `p_{m+1}' = p_m`. -/
+theorem yablonskiiVorobievP_derivative (m : ℕ) :
+    derivative (yablonskiiVorobievP (m + 1)) = yablonskiiVorobievP m := by
+  ext k
+  rw [coeff_derivative, yablonskiiVorobievP_coeff, yablonskiiVorobievP_coeff]
+  have e : m + 1 - (k + 1) = m - k := by omega
+  rw [e]
+  by_cases h : k ≤ m ∧ 3 ∣ m - k
+  · have h' : k + 1 ≤ m + 1 ∧ 3 ∣ m - k := ⟨by omega, h.2⟩
+    simp only [h, h', and_self, ite_true, Nat.factorial_succ]
+    push_cast
+    field_simp
+  · have h' : ¬ (k + 1 ≤ m + 1 ∧ 3 ∣ m - k) := by omega
+    simp only [h, h', ite_false, zero_mul]
+
+/-- `p₀ = 1`. -/
+theorem yablonskiiVorobievP_zero : yablonskiiVorobievP 0 = 1 := by
+  ext k
+  rw [yablonskiiVorobievP_coeff, coeff_one]
+  rcases k with _ | k
+  · simp
+  · simp
+
+/-- The constant term of `p_m`. -/
+theorem yablonskiiVorobievP_coeff_zero (m : ℕ) :
+    (yablonskiiVorobievP m).coeff 0 = if 3 ∣ m then
+      (-4 / 3 : ℂ) ^ (m / 3) / ((m / 3).factorial : ℂ) else 0 := by
+  rw [yablonskiiVorobievP_coeff]
+  simp
+
+/-- The constant terms satisfy the three-term recurrence. -/
+theorem yablonskiiVorobievP_coeff_zero_rec (m : ℕ) :
+    ((m : ℂ) + 3) * (yablonskiiVorobievP (m + 3)).coeff 0 +
+      4 * (yablonskiiVorobievP m).coeff 0 = 0 := by
+  rw [yablonskiiVorobievP_coeff_zero, yablonskiiVorobievP_coeff_zero]
+  by_cases h : 3 ∣ m
+  · obtain ⟨t, rfl⟩ := h
+    have e : (3 * t + 3) / 3 = t + 1 := by omega
+    have e' : 3 * t / 3 = t := by omega
+    simp only [show 3 ∣ 3 * t + 3 from ⟨t + 1, by ring⟩, dvd_mul_right, ite_true, e, e',
+      Nat.factorial_succ]
+    push_cast
+    field_simp
+    ring
+  · have h' : ¬ 3 ∣ m + 3 := by omega
+    simp [h, h']
+
+/-- The three-term recurrence `(m + 3) p_{m+3} = z p_{m+2} - 4 p_m`. -/
+theorem yablonskiiVorobievP_rec (m : ℕ) :
+    C ((m : ℂ) + 3) * yablonskiiVorobievP (m + 3) =
+      X * yablonskiiVorobievP (m + 2) - 4 * yablonskiiVorobievP m := by
+  induction m with
+  | zero =>
+    ext k
+    rcases k with _ | _ | _ | _ | k <;>
+      simp [yablonskiiVorobievP_coeff, coeff_X_mul, coeff_C_mul, Nat.factorial] <;> norm_num
+  | succ m ih =>
+    rw [← sub_eq_zero]
+    set E := C (((m + 1 : ℕ) : ℂ) + 3) * yablonskiiVorobievP (m + 1 + 3) -
+      (X * yablonskiiVorobievP (m + 1 + 2) - 4 * yablonskiiVorobievP (m + 1))
+    have hd : derivative E = 0 := by
+      have h4 : derivative (4 : ℂ[X]) = 0 := derivative_ofNat 4
+      simp only [E, derivative_sub, derivative_mul, derivative_C, derivative_X, h4,
+        yablonskiiVorobievP_derivative, zero_mul, zero_add, one_mul]
+      have hc : C (((m + 1 : ℕ) : ℂ) + 3) = C ((m : ℂ) + 3) + 1 := by
+        rw [← C_1, ← C_add]; congr 1; push_cast; ring
+      rw [hc]
+      linear_combination ih
+    rw [eq_C_of_derivative_eq_zero hd]
+    have h0 := yablonskiiVorobievP_coeff_zero_rec (m + 1)
+    simp only [E, coeff_sub, coeff_C_mul, coeff_X_mul_zero, coeff_ofNat_mul]
+    push_cast at h0 ⊢
+    rw [← C_0]
+    congr 1
+    linear_combination h0
+
+/-- The recurrence with polynomial coefficients. -/
+theorem yablonskiiVorobievP_rec' (m : ℕ) :
+    ((m : ℂ[X]) + 3) * yablonskiiVorobievP (m + 3) =
+      X * yablonskiiVorobievP (m + 2) - 4 * yablonskiiVorobievP m := by
+  rw [← yablonskiiVorobievP_rec, map_add, map_natCast, map_ofNat]
+
+/-- `p₁ = z`. -/
+theorem yablonskiiVorobievP_one : yablonskiiVorobievP 1 = X := by
+  ext k
+  rcases k with _ | _ | k <;> simp [yablonskiiVorobievP_coeff, coeff_X]
+
+/-- `p₂ = z²/2`. -/
+theorem yablonskiiVorobievP_two : yablonskiiVorobievP 2 = C (1 / 2) * X ^ 2 := by
+  ext k
+  rcases k with _ | _ | _ | k <;>
+    simp [yablonskiiVorobievP_coeff, coeff_C_mul, Nat.factorial]
+
+/-- `2 · (1/2) = 1` in `ℂ[X]`. -/
+theorem two_mul_C_half_polynomial : (2 : ℂ[X]) * C (1 / 2) = 1 := by
+  rw [← C_ofNat, ← C_mul]; norm_num
+
+/-- The operator `Λ g = (z²/2) g - 4 g' - 4 z g'' + 16 g⁗`. -/
+def yvLam (g : ℂ[X]) : ℂ[X] :=
+  C (1 / 2) * (g * X * X) - C 4 * derivative g - C 4 * (derivative^[2] g * X) +
+    C 16 * derivative^[4] g
+
+/-- `p_{m+k}^{(k)} = p_m`. -/
+theorem iterate_derivative_yablonskiiVorobievP (m k : ℕ) :
+    derivative^[k] (yablonskiiVorobievP (m + k)) = yablonskiiVorobievP m := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply, ← add_assoc, yablonskiiVorobievP_derivative, ih]
+
+/-- `p_m^{(k)} = 0` for `k > m`. -/
+theorem iterate_derivative_yablonskiiVorobievP_eq_zero {m k : ℕ} (h : m < k) :
+    derivative^[k] (yablonskiiVorobievP m) = 0 := by
+  obtain ⟨d, rfl⟩ : ∃ d, k = d + 1 + m := ⟨k - m - 1, by omega⟩
+  have h0 := iterate_derivative_yablonskiiVorobievP 0 m
+  rw [zero_add] at h0
+  rw [Function.iterate_add_apply, h0, Function.iterate_succ_apply,
+    yablonskiiVorobievP_zero, derivative_one, iterate_map_zero]
+
+/-- `Λ p_{m+4} = (m+5)(m+6)/2 · p_{m+6} + 8 p_m`. -/
+theorem yvLam_yablonskiiVorobievP_add_four (m : ℕ) :
+    yvLam (yablonskiiVorobievP (m + 4)) =
+      C (1 / 2) * (((m : ℂ[X]) + 5) * ((m : ℂ[X]) + 6)) * yablonskiiVorobievP (m + 6) +
+        8 * yablonskiiVorobievP m := by
+  have h1 := iterate_derivative_yablonskiiVorobievP (m + 3) 1
+  have h2 := iterate_derivative_yablonskiiVorobievP (m + 2) 2
+  have h4 := iterate_derivative_yablonskiiVorobievP m 4
+  simp only [Function.iterate_one] at h1
+  rw [yvLam, map_ofNat C 4, map_ofNat C 16]
+  rw [show m + 3 + 1 = m + 4 by ring] at h1
+  rw [show m + 2 + 2 = m + 4 by ring] at h2
+  rw [h1, h2, h4]
+  have r3 := yablonskiiVorobievP_rec' (m + 3)
+  have r2 := yablonskiiVorobievP_rec' (m + 2)
+  have r0 := yablonskiiVorobievP_rec' m
+  rw [show m + 3 + 3 = m + 6 from rfl, show m + 3 + 2 = m + 5 from rfl] at r3
+  rw [show m + 2 + 3 = m + 5 from rfl, show m + 2 + 2 = m + 4 from rfl] at r2
+  push_cast at r3 r2
+  linear_combination (-(C (1 / 2) * ((m : ℂ[X]) + 5))) * r3 - C (1 / 2) * X * r2 + 2 * r0 +
+    2 * (X * yablonskiiVorobievP (m + 2) + ((m : ℂ[X]) + 5) * yablonskiiVorobievP (m + 3)) *
+      two_mul_C_half_polynomial
+
+section Wronskian
+
+open Matrix
+
+/-- The sum over `j` of the determinants with column `j` replaced by column `j` of `N` equals the
+sum over `i` of the determinants with row `i` replaced by row `i` of `N` (both are
+`tr (adj M · N)`). -/
+theorem sum_det_updateCol_eq_sum_det_updateRow {R ι : Type*} [CommRing R] [Fintype ι]
+    [DecidableEq ι] (M N : Matrix ι ι R) :
+    ∑ j, (M.updateCol j fun i => N i j).det = ∑ i, (M.updateRow i (N i)).det := by
+  simp_rw [← cramer_apply, ← cramer_transpose_apply, cramer_eq_adjugate_mulVec, mulVec,
+    dotProduct, ← adjugate_transpose, transpose_apply]
+  exact Finset.sum_comm
+
+variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+
+/-- The Leibniz rule for a finite product. -/
+theorem derivation_prod_eq_sum (D : Derivation R A A) {ι : Type*} [DecidableEq ι]
+    (s : Finset ι) (f : ι → A) :
+    D (∏ i ∈ s, f i) = ∑ k ∈ s, ∏ i ∈ s, Function.update f k (D (f k)) i := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha, Derivation.leibniz, ih, Finset.prod_insert ha,
+      Finset.smul_sum, Finset.prod_congr rfl fun i hi =>
+        Function.update_of_ne (ne_of_mem_of_not_mem hi ha) _ f]
+    simp only [Function.update_self, smul_eq_mul]
+    rw [add_comm, mul_comm]
+    congr 1
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [Finset.prod_insert ha, Function.update_of_ne (ne_of_mem_of_not_mem hk ha).symm]
+
+/-- A derivation of a determinant is the sum of the determinants with one column
+differentiated. -/
+theorem derivation_det_eq_sum (D : Derivation R A A) {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι A) :
+    D M.det = ∑ k, (M.updateCol k fun i => D (M i k)).det := by
+  simp only [det_apply, map_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [Units.smul_def, map_zsmul, derivation_prod_eq_sum, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Units.smul_def]
+  congr 1
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [Function.update_apply, updateCol_apply]
+  split_ifs with h
+  · subst h; rfl
+  · rfl
+
+/-- The Wronskian matrix `(g_j^{(i)})_{i,j}` of a family of polynomials. -/
+def polyWronskianMatrix {n : ℕ} (g : Fin n → ℂ[X]) : Matrix (Fin n) (Fin n) ℂ[X] :=
+  of fun i j => derivative^[i] (g j)
+
+/-- The entries of `polyWronskianMatrix`. -/
+theorem polyWronskianMatrix_apply {n : ℕ} (g : Fin n → ℂ[X]) (i j : Fin n) :
+    polyWronskianMatrix g i j = derivative^[i] (g j) := by
+  rw [polyWronskianMatrix, of_apply]
+
+/-- Replacing row `i` of a Wronskian matrix by another of its rows `k ≠ i` gives determinant
+zero. -/
+theorem det_updateRow_polyWronskianMatrix_eq_zero {n : ℕ} (g : Fin n → ℂ[X]) (i : Fin n) {k : ℕ}
+    (hk : k < n) (hki : k ≠ i) :
+    ((polyWronskianMatrix g).updateRow i fun j => derivative^[k] (g j)).det = 0 := by
+  have hne : i ≠ ⟨k, hk⟩ := fun h => hki (by rw [h])
+  refine det_zero_of_row_eq hne ?_
+  ext j
+  rw [updateRow_self, updateRow_ne hne.symm, polyWronskianMatrix_apply]
+
+/-- A row `i · c · g^{(i-l)}` (`l ≥ 1`) in place of row `i` gives determinant zero. -/
+theorem det_updateRow_polyWronskianMatrix_mul_eq_zero {n : ℕ} (g : Fin n → ℂ[X]) (i : Fin n)
+    (c : ℂ[X]) {l : ℕ} (hl : 0 < l) :
+    ((polyWronskianMatrix g).updateRow i fun j =>
+      ((i : ℕ) : ℂ[X]) * c * derivative^[i - l] (g j)).det = 0 := by
+  rcases Nat.eq_zero_or_pos (i : ℕ) with h | h
+  · exact det_eq_zero_of_row_eq_zero i fun j => by simp [h]
+  · have e : (fun j => ((i : ℕ) : ℂ[X]) * c * derivative^[i - l] (g j)) =
+        (((i : ℕ) : ℂ[X]) * c) • fun j => derivative^[i - l] (g j) := by
+      funext j; simp [mul_assoc]
+    rw [e, det_updateRow_smul, det_updateRow_polyWronskianMatrix_eq_zero g i (by omega)
+      (by omega), mul_zero]
+
+/-- The derivative of a Wronskian is the sum of the determinants with row `i` raised to
+`i + 1`. -/
+theorem derivative_det_polyWronskianMatrix {n : ℕ} (g : Fin n → ℂ[X]) :
+    derivative (polyWronskianMatrix g).det =
+      ∑ i : Fin n, ((polyWronskianMatrix g).updateRow i fun j => derivative^[i + 1] (g j)).det := by
+  have h := derivation_det_eq_sum (Polynomial.derivative' (R := ℂ)) (polyWronskianMatrix g)
+  have h' := sum_det_updateCol_eq_sum_det_updateRow (polyWronskianMatrix g)
+    (of fun i j : Fin n => derivative^[(i : ℕ) + 1] (g j))
+  refine (h.trans ?_).trans h'
+  refine Finset.sum_congr rfl fun k _ => ?_
+  congr 2
+  funext i
+  simp [polyWronskianMatrix_apply, Function.iterate_succ_apply']
+
+
+/-- The `i`-th derivative of `Λ g`, expanded by the Leibniz rule. -/
+theorem iterate_derivative_yvLam (g : ℂ[X]) (i : ℕ) :
+    derivative^[i] (yvLam g) = C (1 / 2) * X * X * derivative^[i] g +
+      (i : ℂ[X]) * (C (1 / 2) * 2 * X) * derivative^[i - 1] g +
+      (i : ℂ[X]) * (C (1 / 2) * ((i - 1 : ℕ) : ℂ[X])) * derivative^[i - 2] g +
+      (-C 4 - C 4 * (i : ℂ[X])) * derivative^[i + 1] g +
+      (-C 4 * X) * derivative^[i + 2] g + C 16 * derivative^[i + 4] g := by
+  have h1 : (i : ℂ[X]) * derivative^[i - 1] (derivative^[2] g) =
+      (i : ℂ[X]) * derivative^[i + 1] g := by
+    rcases i with _ | i
+    · simp
+    · rw [Nat.add_sub_cancel, ← Function.iterate_add_apply]
+  rw [yvLam, iterate_map_add, iterate_map_sub, iterate_map_sub, iterate_derivative_C_mul,
+    iterate_derivative_C_mul, iterate_derivative_C_mul, iterate_derivative_C_mul,
+    iterate_derivative_mul_X, iterate_derivative_mul_X, iterate_derivative_mul_X,
+    iterate_derivative_mul_X, ← Function.iterate_succ_apply, ← Function.iterate_add_apply,
+    show i - 1 - 1 = i - 2 by omega]
+  simp only [nsmul_eq_mul]
+  rw [← Function.iterate_add_apply derivative i 4, Nat.succ_eq_add_one]
+  linear_combination (-C 4) * h1
+
+/-- The determinant with row `i` replaced by the `i`-th derivatives of `Λ g_j`. -/
+theorem det_updateRow_yvLam {n : ℕ} (g : Fin n → ℂ[X]) (i : Fin n) :
+    ((polyWronskianMatrix g).updateRow i fun j => derivative^[i] (yvLam (g j))).det =
+      C (1 / 2) * X * X * (polyWronskianMatrix g).det +
+      C 4 * (n : ℂ[X]) *
+        -((polyWronskianMatrix g).updateRow i fun j => derivative^[i + 1] (g j)).det +
+      (-C 4 * X) * ((polyWronskianMatrix g).updateRow i fun j => derivative^[i + 2] (g j)).det +
+      C 16 * ((polyWronskianMatrix g).updateRow i fun j => derivative^[i + 4] (g j)).det := by
+  set M := polyWronskianMatrix g
+  have e : (fun j => derivative^[i] (yvLam (g j))) =
+      (C (1 / 2) * X * X : ℂ[X]) • (fun j => derivative^[i] (g j)) +
+      (fun j => ((i : ℕ) : ℂ[X]) * (C (1 / 2) * 2 * X) * derivative^[i - 1] (g j)) +
+      (fun j => ((i : ℕ) : ℂ[X]) * (C (1 / 2) * ((i - 1 : ℕ) : ℂ[X])) *
+        derivative^[i - 2] (g j)) +
+      (-C 4 - C 4 * ((i : ℕ) : ℂ[X]) : ℂ[X]) • (fun j => derivative^[i + 1] (g j)) +
+      (-C 4 * X : ℂ[X]) • (fun j => derivative^[i + 2] (g j)) +
+      (C 16 : ℂ[X]) • (fun j => derivative^[i + 4] (g j)) := by
+    funext j
+    simp only [iterate_derivative_yvLam, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  have hM : M.updateRow i (fun j => derivative^[i] (g j)) = M := updateRow_eq_self M i
+  have hn : (-C 4 - C 4 * ((i : ℕ) : ℂ[X])) *
+      (M.updateRow i fun j => derivative^[i + 1] (g j)).det =
+      C 4 * (n : ℂ[X]) * -(M.updateRow i fun j => derivative^[i + 1] (g j)).det := by
+    by_cases h : (i : ℕ) + 1 < n
+    · rw [det_updateRow_polyWronskianMatrix_eq_zero g i h (by omega)]; ring
+    · have hni : n = (i : ℕ) + 1 := by omega
+      have : (n : ℂ[X]) = ((i : ℕ) : ℂ[X]) + 1 := by exact_mod_cast hni
+      rw [this]; ring
+  rw [e]
+  simp only [det_updateRow_add, det_updateRow_smul]
+  rw [hM, det_updateRow_polyWronskianMatrix_mul_eq_zero g i _ one_pos,
+    det_updateRow_polyWronskianMatrix_mul_eq_zero g i _ two_pos, hn]
+  ring
+
+/-- `B1` with the replacing entries given as a function of two indices. -/
+theorem sum_det_updateCol_eq_sum_det_updateRow' {R ι : Type*} [CommRing R] [Fintype ι]
+    [DecidableEq ι] (M : Matrix ι ι R) (N : ι → ι → R) :
+    ∑ j, (M.updateCol j fun i => N i j).det = ∑ i, (M.updateRow i fun j => N i j).det :=
+  sum_det_updateCol_eq_sum_det_updateRow M (of N)
+
+/-- The column-replacement sum for `Λ`: with `S_b = ∑_j det (g_j ↦ g_j^{(b)})`,
+`∑_j det (g_j ↦ Λ g_j) = n ((z²/2) W - 4 W') - 4 z S₂ + 16 S₄`. -/
+theorem sum_det_updateCol_yvLam {n : ℕ} (g : Fin n → ℂ[X]) :
+    ∑ j, ((polyWronskianMatrix g).updateCol j fun i => derivative^[i] (yvLam (g j))).det =
+      (n : ℂ[X]) * (C (1 / 2) * X * X * (polyWronskianMatrix g).det -
+        C 4 * derivative (polyWronskianMatrix g).det) -
+      C 4 * X * ∑ j, ((polyWronskianMatrix g).updateCol j fun i =>
+        derivative^[i + 2] (g j)).det +
+      C 16 * ∑ j, ((polyWronskianMatrix g).updateCol j fun i =>
+        derivative^[i + 4] (g j)).det := by
+  have h0 := sum_det_updateCol_eq_sum_det_updateRow' (polyWronskianMatrix g)
+    (fun i j => derivative^[(i : ℕ)] (yvLam (g j)))
+  have h2 := sum_det_updateCol_eq_sum_det_updateRow' (polyWronskianMatrix g)
+    (fun i j => derivative^[(i : ℕ) + 2] (g j))
+  have h4 := sum_det_updateCol_eq_sum_det_updateRow' (polyWronskianMatrix g)
+    (fun i j => derivative^[(i : ℕ) + 4] (g j))
+  rw [h0, h2, h4, derivative_det_polyWronskianMatrix]
+  simp only [det_updateRow_yvLam, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.sum_neg_distrib]
+  ring
+
+/-- `Λ p_{2j+1} = (j+1)(2j+3) p_{2j+3} + 8 p_{2j-3}` (the last term absent for `j < 2`). -/
+theorem yvLam_yablonskiiVorobievP_odd (j : ℕ) :
+    yvLam (yablonskiiVorobievP (2 * j + 1)) =
+      C (1 / 2) * ((2 * (j : ℂ[X]) + 2) * (2 * (j : ℂ[X]) + 3)) *
+        yablonskiiVorobievP (2 * j + 3) +
+        8 * (if 2 ≤ j then yablonskiiVorobievP (2 * j - 3) else 0) := by
+  have h2 := yablonskiiVorobievP_two
+  rcases j with _ | _ | j
+  · have r := yablonskiiVorobievP_rec' 0
+    have d1 : derivative (yablonskiiVorobievP 1) = 1 := by
+      rw [yablonskiiVorobievP_derivative, yablonskiiVorobievP_zero]
+    rw [yablonskiiVorobievP_zero] at r
+    rw [show 2 * 0 + 1 = 1 from rfl, yvLam, d1,
+      iterate_derivative_yablonskiiVorobievP_eq_zero (show 1 < 2 by omega),
+      iterate_derivative_yablonskiiVorobievP_eq_zero (show 1 < 4 by omega)]
+    simp only [Nat.cast_zero, mul_zero, zero_add, show ¬ (2 ≤ 0) by omega, ite_false,
+      yablonskiiVorobievP_one, map_ofNat C 4] at r ⊢
+    linear_combination (-2 * C (1 / 2)) * r + (-2 * C (1 / 2) * X) * h2 +
+      (-C (1 / 2) * X ^ 3 + 4) * two_mul_C_half_polynomial
+  · have r2 := yablonskiiVorobievP_rec' 2
+    have r1 := yablonskiiVorobievP_rec' 1
+    have d1 : derivative (yablonskiiVorobievP 3) = yablonskiiVorobievP 2 :=
+      yablonskiiVorobievP_derivative 2
+    have d2 : derivative^[2] (yablonskiiVorobievP 3) = yablonskiiVorobievP 1 :=
+      iterate_derivative_yablonskiiVorobievP 1 2
+    simp only [Nat.mul_one, Nat.cast_one, Nat.reduceAdd, show ¬ (2 ≤ 0 + 1) by omega, ite_false,
+      yvLam, d1, d2, iterate_derivative_yablonskiiVorobievP_eq_zero (show 3 < 4 by omega),
+      yablonskiiVorobievP_one, map_ofNat C 4, mul_zero, add_zero] at r1 r2 ⊢
+    push_cast at r1 r2
+    linear_combination (-4 * C (1 / 2)) * r2 + (-C (1 / 2) * X) * r1 + 4 * h2 +
+      (8 * yablonskiiVorobievP 2 + 4 * X ^ 2) * two_mul_C_half_polynomial
+  · rw [show 2 * (j + 1 + 1) + 1 = 2 * j + 1 + 4 by ring, yvLam_yablonskiiVorobievP_add_four,
+      show 2 * (j + 1 + 1) - 3 = 2 * j + 1 by omega,
+      show 2 * j + 1 + 6 = 2 * (j + 1 + 1) + 3 by ring]
+    simp only [show 2 ≤ j + 1 + 1 by omega, ite_true]
+    push_cast
+    ring
+
+/-- `yvLam_yablonskiiVorobievP_odd` with constant coefficients written through `C`. -/
+theorem yvLam_yablonskiiVorobievP_odd' (j : ℕ) :
+    yvLam (yablonskiiVorobievP (2 * j + 1)) =
+      C (((j : ℂ) + 1) * (2 * j + 3)) * yablonskiiVorobievP (2 * j + 3) +
+        C 8 * (if 2 ≤ j then yablonskiiVorobievP (2 * j - 3) else 0) := by
+  rw [yvLam_yablonskiiVorobievP_odd, map_ofNat C 8]
+  simp only [map_mul, map_add, map_natCast, map_ofNat, map_one]
+  linear_combination ((j : ℂ[X]) + 1) * (2 * (j : ℂ[X]) + 3) * yablonskiiVorobievP (2 * j + 3) *
+    two_mul_C_half_polynomial
+
+/-- Replacing column `j` of the Wronskian matrix of `p₁, p₃, …` by the column of another
+`p_{2k+1}` (`k ≠ j` among the columns) gives determinant zero. -/
+theorem det_updateCol_yablonskiiVorobiev_eq_zero {n : ℕ} (j : Fin n) {k : ℕ} (hk : k < n)
+    (hkj : k ≠ j) :
+    ((polyWronskianMatrix fun j : Fin n => yablonskiiVorobievP (2 * j + 1)).updateCol j
+      fun i => derivative^[i] (yablonskiiVorobievP (2 * k + 1))).det = 0 := by
+  have hne : j ≠ ⟨k, hk⟩ := fun h => hkj (by rw [h])
+  refine det_zero_of_column_eq hne fun i => ?_
+  rw [updateCol_self, updateCol_ne hne.symm, polyWronskianMatrix_apply]
+
+/-- The column sums `S_{2c}` (`c ≥ 1`) vanish for the Wronskian matrix of `p₁, p₃, …`. -/
+theorem sum_det_updateCol_yablonskiiVorobiev_shift (n c : ℕ) (hc : 0 < c) :
+    ∑ j : Fin n, ((polyWronskianMatrix fun j : Fin n => yablonskiiVorobievP (2 * j + 1)).updateCol
+      j fun i => derivative^[i + 2 * c] (yablonskiiVorobievP (2 * j + 1))).det = 0 := by
+  refine Finset.sum_eq_zero fun j _ => ?_
+  by_cases h : c ≤ j
+  · have e : (fun i : Fin n => derivative^[i + 2 * c] (yablonskiiVorobievP (2 * j + 1))) =
+        fun i : Fin n => derivative^[i] (yablonskiiVorobievP (2 * (j - c) + 1)) := by
+      funext i
+      rw [Function.iterate_add_apply, show 2 * (j : ℕ) + 1 = 2 * (j - c) + 1 + 2 * c by omega,
+        iterate_derivative_yablonskiiVorobievP]
+    rw [e]
+    exact det_updateCol_yablonskiiVorobiev_eq_zero j (by omega) (by omega)
+  · refine det_eq_zero_of_column_eq_zero j fun i => ?_
+    rw [updateCol_self, iterate_derivative_yablonskiiVorobievP_eq_zero (by omega)]
+
+/-- The term `8 p_{2j-3}` of `Λ p_{2j+1}` contributes nothing to the column sum. -/
+theorem det_updateCol_yablonskiiVorobiev_ite {n : ℕ} (j : Fin n) :
+    ((polyWronskianMatrix fun j : Fin n => yablonskiiVorobievP (2 * j + 1)).updateCol j
+      fun i => derivative^[i] (C 8 * if 2 ≤ (j : ℕ) then
+        yablonskiiVorobievP (2 * j - 3) else 0)).det = 0 := by
+  split_ifs with h
+  · have e : (fun i : Fin n => derivative^[i] (C 8 * yablonskiiVorobievP (2 * j - 3))) =
+        (C 8 : ℂ[X]) • fun i : Fin n => derivative^[i] (yablonskiiVorobievP (2 * (j - 2) + 1)) := by
+      funext i
+      rw [iterate_derivative_C_mul, show 2 * (j : ℕ) - 3 = 2 * (j - 2) + 1 by omega]
+      rfl
+    rw [e, det_updateCol_smul, det_updateCol_yablonskiiVorobiev_eq_zero j (by omega) (by omega),
+      mul_zero]
+  · exact det_eq_zero_of_column_eq_zero j fun i => by simp
+
+/-- The column sum for `Λ` on the Wronskian matrix of `p₁, …, p_{2n+1}`: only the last column
+contributes, `(n+1)(2n+3) 𝒲{p₁, …, p_{2n-1}, p_{2n+3}}`. -/
+theorem sum_det_updateCol_yvLam_yablonskiiVorobiev (n : ℕ) :
+    ∑ j, ((polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1)).updateCol j
+      fun i => derivative^[i] (yvLam (yablonskiiVorobievP (2 * j + 1)))).det =
+      C (((n : ℂ) + 1) * (2 * n + 3)) *
+        ((polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1)).updateCol
+          (Fin.last n) fun i => derivative^[i] (yablonskiiVorobievP (2 * n + 3))).det := by
+  set M := polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1)
+  have hcol : ∀ j : Fin (n + 1),
+      (M.updateCol j fun i => derivative^[i] (yvLam (yablonskiiVorobievP (2 * j + 1)))).det =
+      C (((j : ℂ) + 1) * (2 * j + 3)) *
+        (M.updateCol j fun i => derivative^[i] (yablonskiiVorobievP (2 * j + 3))).det := by
+    intro j
+    have e : (fun i : Fin (n + 1) => derivative^[i] (yvLam (yablonskiiVorobievP (2 * j + 1)))) =
+        C (((j : ℂ) + 1) * (2 * j + 3)) •
+          (fun i : Fin (n + 1) => derivative^[i] (yablonskiiVorobievP (2 * j + 3))) +
+        fun i : Fin (n + 1) => derivative^[i] (C 8 * if 2 ≤ (j : ℕ) then
+          yablonskiiVorobievP (2 * j - 3) else 0) := by
+      funext i
+      simp only [yvLam_yablonskiiVorobievP_odd', iterate_map_add, iterate_derivative_C_mul,
+        Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [e, det_updateCol_add, det_updateCol_smul, det_updateCol_yablonskiiVorobiev_ite, add_zero]
+  rw [Finset.sum_eq_single (Fin.last n), hcol, Fin.val_last]
+  · intro j _ hj
+    rw [hcol, show 2 * (j : ℕ) + 3 = 2 * ((j : ℕ) + 1) + 1 by ring,
+      det_updateCol_yablonskiiVorobiev_eq_zero j (by have := Fin.val_lt_last hj; omega)
+        (by omega), mul_zero]
+  · simp
+
+/-- The key column identity (the Virasoro-type relation for the staircase Wronskian):
+`(2n + 3) 𝒲{p₁, …, p_{2n-1}, p_{2n+3}} = (z²/2) τ_{n+1} - 4 τ_{n+1}'`. -/
+theorem yablonskiiVorobiev_column_identity (n : ℕ) :
+    (2 * (n : ℂ[X]) + 3) *
+        ((polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1)).updateCol
+          (Fin.last n) fun i => derivative^[i] (yablonskiiVorobievP (2 * n + 3))).det =
+      C (1 / 2) * X * X *
+          (polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1)).det -
+        C 4 * derivative
+          (polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1)).det := by
+  set g : Fin (n + 1) → ℂ[X] := fun j => yablonskiiVorobievP (2 * j + 1)
+  set M := polyWronskianMatrix g
+  have hsum := sum_det_updateCol_yvLam g
+  have h2 := sum_det_updateCol_yablonskiiVorobiev_shift (n + 1) 1 one_pos
+  have h4 := sum_det_updateCol_yablonskiiVorobiev_shift (n + 1) 2 two_pos
+  simp only [Nat.mul_one, Nat.reduceMul] at h2 h4
+  rw [h2, h4] at hsum
+  have hL := sum_det_updateCol_yvLam_yablonskiiVorobiev n
+  rw [hL] at hsum
+  have hn : ((n : ℂ[X]) + 1) * ((2 * (n : ℂ[X]) + 3) *
+      (M.updateCol (Fin.last n) fun i => derivative^[i] (yablonskiiVorobievP (2 * n + 3))).det -
+      (C (1 / 2) * X * X * M.det - C 4 * derivative M.det)) = 0 := by
+    simp only [map_mul, map_add, map_natCast, map_ofNat, map_one, Nat.cast_add, Nat.cast_one]
+      at hsum ⊢
+    linear_combination hsum
+  rcases mul_eq_zero.mp hn with h | h
+  · exfalso
+    have : ((n + 1 : ℕ) : ℂ[X]) = 0 := by push_cast; exact h
+    exact Nat.succ_ne_zero n (Nat.cast_injective (R := ℂ[X]) (by simpa using this))
+  · exact sub_eq_zero.mp h
+
+/-- The derivative of a Wronskian replaces its last row `n` by the row `n + 1`. -/
+theorem derivative_det_polyWronskianMatrix_eq {n : ℕ} (g : Fin (n + 1) → ℂ[X]) :
+    derivative (polyWronskianMatrix g).det =
+      (of fun i j : Fin (n + 1) =>
+        derivative^[Function.update (fun k : Fin (n + 1) => (k : ℕ)) (Fin.last n) (n + 1) i]
+          (g j)).det := by
+  rw [derivative_det_polyWronskianMatrix, Fin.sum_univ_castSucc, Finset.sum_eq_zero, zero_add]
+  · congr 1
+    ext i j
+    rw [updateRow_apply, of_apply, Function.update_apply]
+    split_ifs with h
+    · simp
+    · rfl
+  · intro i _
+    exact det_updateRow_polyWronskianMatrix_eq_zero g _ (by simp) (by simp)
+
+variable {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+
+/-- Jacobi's identity for the adjugate, multiplied by `det M`. -/
+theorem det_mul_det_toBlocks₂₂_adjugate' {R : Type*} [CommRing R]
+    (M : Matrix (m ⊕ p) (m ⊕ p) R) :
+    M.det * (adjugate M).toBlocks₂₂.det = M.det ^ Fintype.card p * M.toBlocks₁₁.det := by
+  set N := adjugate M
+  have hMN : fromBlocks M.toBlocks₁₁ M.toBlocks₁₂ M.toBlocks₂₁ M.toBlocks₂₂ *
+      fromBlocks N.toBlocks₁₁ N.toBlocks₁₂ N.toBlocks₂₁ N.toBlocks₂₂ =
+      fromBlocks (M.det • 1) 0 0 (M.det • 1) := by
+    rw [fromBlocks_toBlocks, fromBlocks_toBlocks, mul_adjugate, ← fromBlocks_one, fromBlocks_smul]
+    simp only [smul_zero]
+  rw [fromBlocks_multiply] at hMN
+  obtain ⟨-, h12, -, h22⟩ := fromBlocks_inj.mp hMN
+  have hX : M * fromBlocks 1 N.toBlocks₁₂ 0 N.toBlocks₂₂ =
+      fromBlocks M.toBlocks₁₁ 0 M.toBlocks₂₁ (M.det • 1) := by
+    conv_lhs => rw [← fromBlocks_toBlocks M]
+    rw [fromBlocks_multiply, h12, h22]
+    simp
+  have := congrArg det hX
+  rw [det_mul, det_fromBlocks_zero₂₁, det_one, one_mul, det_fromBlocks_zero₁₂, det_smul,
+    det_one, mul_one] at this
+  rw [this, mul_comm]
+
+/-- The Desnanot–Jacobi identity `det (adj M)₂₂ = det M · det M₁₁` for a `2 × 2` corner. -/
+theorem det_toBlocks₂₂_adjugate' {R : Type*} [CommRing R] (M : Matrix (m ⊕ p) (m ⊕ p) R)
+    (hp : Fintype.card p = 2) :
+    (adjugate M).toBlocks₂₂.det = M.det * M.toBlocks₁₁.det := by
+  let A' := mvPolynomialX (m ⊕ p) (m ⊕ p) ℤ
+  let f := MvPolynomial.aeval (R := ℤ) fun q : (m ⊕ p) × (m ⊕ p) => M q.1 q.2
+  have hb : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
+      (f.mapMatrix N).toBlocks₂₂ = f.mapMatrix N.toBlocks₂₂ := fun N => rfl
+  have hb1 : ∀ N : Matrix (m ⊕ p) (m ⊕ p) (MvPolynomial ((m ⊕ p) × (m ⊕ p)) ℤ),
+      (f.mapMatrix N).toBlocks₁₁ = f.mapMatrix N.toBlocks₁₁ := fun N => rfl
+  suffices h : (adjugate A').toBlocks₂₂.det = A'.det * A'.toBlocks₁₁.det by
+    rw [← mvPolynomialX_mapMatrix_aeval ℤ M, ← AlgHom.map_adjugate, hb, hb1, ← AlgHom.map_det,
+      ← AlgHom.map_det, ← AlgHom.map_det, h, map_mul]
+  apply mul_left_cancel₀ (det_mvPolynomialX_ne_zero (m ⊕ p) ℤ)
+  rw [det_mul_det_toBlocks₂₂_adjugate', hp]
+  ring
+
+/-- Removing the last index `n + 1` of `Fin (n + 2)` leaves the values `0, …, n`. -/
+theorem succAbove_natAdd_one_val' {n : ℕ} (a : Fin (n + 1)) :
+    ((Fin.natAdd n (1 : Fin 2)).succAbove a : ℕ) = a := by
+  have : Fin.natAdd n (1 : Fin 2) = Fin.last (n + 1) := Fin.ext (by simp)
+  rw [this, Fin.succAbove_last, Fin.val_castSucc]
+
+/-- Removing the index `n` of `Fin (n + 2)` leaves the values `0, …, n - 1, n + 1`. -/
+theorem succAbove_natAdd_zero_val' {n : ℕ} (a : Fin (n + 1)) :
+    ((Fin.natAdd n (0 : Fin 2)).succAbove a : ℕ) =
+      Function.update (fun j : Fin (n + 1) => (j : ℕ)) (Fin.last n) (n + 1) a := by
+  rw [Function.update_apply]
+  rcases Fin.eq_castSucc_or_eq_last a with ⟨b, rfl⟩ | rfl
+  · rw [Fin.succAbove_of_castSucc_lt _ _ (by rw [Fin.lt_def]; simp)]
+    simp [(Fin.castSucc_lt_last b).ne]
+  · rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def]; simp)]
+    simp
+
+/-- The Desnanot–Jacobi identity for the Wronskians `τ_m` of `p₁, p₃, …`:
+`τ_{n+2} τ_n = τ_{n+1} V' - τ_{n+1}' V` with `V = 𝒲{p₁, …, p_{2n-1}, p_{2n+3}}`. -/
+theorem yablonskiiVorobievTau_desnanotJacobi (n : ℕ) :
+    yablonskiiVorobievTau (n + 2) * yablonskiiVorobievTau n =
+      yablonskiiVorobievTau (n + 1) * derivative (polyWronskianMatrix fun j : Fin (n + 1) =>
+          yablonskiiVorobievP (2 * Function.update (fun k : Fin (n + 1) => (k : ℕ))
+            (Fin.last n) (n + 1) j + 1)).det -
+        derivative (yablonskiiVorobievTau (n + 1)) * (polyWronskianMatrix fun j : Fin (n + 1) =>
+          yablonskiiVorobievP (2 * Function.update (fun k : Fin (n + 1) => (k : ℕ))
+            (Fin.last n) (n + 1) j + 1)).det := by
+  set s := Function.update (fun k : Fin (n + 1) => (k : ℕ)) (Fin.last n) (n + 1) with hs
+  have hT : ∀ k, yablonskiiVorobievTau k =
+      (polyWronskianMatrix fun j : Fin k => yablonskiiVorobievP (2 * j + 1)).det := fun k => rfl
+  rw [hT, hT, hT, derivative_det_polyWronskianMatrix_eq, derivative_det_polyWronskianMatrix_eq]
+  set H := polyWronskianMatrix fun j : Fin (n + 2) => yablonskiiVorobievP (2 * j + 1) with hH
+  have key := det_toBlocks₂₂_adjugate' (H.submatrix finSumFinEquiv finSumFinEquiv) (by simp)
+  rw [adjugate_submatrix_equiv_self, det_submatrix_equiv_self, det_fin_two] at key
+  simp only [toBlocks₂₂, toBlocks₁₁, of_apply, submatrix_apply, finSumFinEquiv_apply_right,
+    finSumFinEquiv_apply_left] at key
+  rw [adjugate_fin_succ_eq_det_submatrix, adjugate_fin_succ_eq_det_submatrix,
+    adjugate_fin_succ_eq_det_submatrix, adjugate_fin_succ_eq_det_submatrix] at key
+  have e0 : H.submatrix (Fin.natAdd n (0 : Fin 2)).succAbove (Fin.natAdd n (0 : Fin 2)).succAbove
+      = of fun i j : Fin (n + 1) => derivative^[s i] (yablonskiiVorobievP (2 * s j + 1)) := by
+    ext i j; simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val', hs]
+  have e1 : H.submatrix (Fin.natAdd n (1 : Fin 2)).succAbove (Fin.natAdd n (1 : Fin 2)).succAbove
+      = polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1) := by
+    ext i j; simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_one_val']
+  have e01 : H.submatrix (Fin.natAdd n (0 : Fin 2)).succAbove (Fin.natAdd n (1 : Fin 2)).succAbove
+      = of fun i j : Fin (n + 1) => derivative^[s i] (yablonskiiVorobievP (2 * j + 1)) := by
+    ext i j
+    simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val', succAbove_natAdd_one_val', hs]
+  have e10 : H.submatrix (Fin.natAdd n (1 : Fin 2)).succAbove (Fin.natAdd n (0 : Fin 2)).succAbove
+      = polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * s j + 1) := by
+    ext i j
+    simp [hH, polyWronskianMatrix_apply, succAbove_natAdd_zero_val', succAbove_natAdd_one_val', hs]
+  have e2 : (of fun i j : Fin n => H (Fin.castAdd 2 i) (Fin.castAdd 2 j)) =
+      polyWronskianMatrix fun j : Fin n => yablonskiiVorobievP (2 * j + 1) := by
+    ext i j; simp [hH, polyWronskianMatrix_apply]
+  rw [e0, e1, e01, e10, e2] at key
+  simp only [Fin.val_natAdd, Fin.val_zero, Fin.val_one] at key
+  have hn0 : ((-1 : ℂ[X])) ^ (n + 0 + (n + 0)) = 1 := Even.neg_one_pow ⟨n, by ring⟩
+  have hn1 : ((-1 : ℂ[X])) ^ (n + 1 + (n + 1)) = 1 := Even.neg_one_pow ⟨n + 1, by ring⟩
+  have hn2 : ((-1 : ℂ[X])) ^ (n + 1 + (n + 0)) = -1 := Odd.neg_one_pow ⟨n, by ring⟩
+  have hn3 : ((-1 : ℂ[X])) ^ (n + 0 + (n + 1)) = -1 := Odd.neg_one_pow ⟨n, by ring⟩
+  rw [hn0, hn1, hn2, hn3] at key
+  rw [← hs]
+  linear_combination -key
+
+/-- The Yablonskii–Vorob'ev recurrence for the Wronskians:
+`(2n + 3) τ_{n+2} τ_n = z τ_{n+1}² + 4 (τ_{n+1}')² - 4 τ_{n+1} τ_{n+1}''`. -/
+theorem yablonskiiVorobievTau_rec (n : ℕ) :
+    (2 * (n : ℂ[X]) + 3) * yablonskiiVorobievTau (n + 2) * yablonskiiVorobievTau n =
+      X * yablonskiiVorobievTau (n + 1) ^ 2 +
+        4 * derivative (yablonskiiVorobievTau (n + 1)) ^ 2 -
+        4 * yablonskiiVorobievTau (n + 1) *
+          derivative (derivative (yablonskiiVorobievTau (n + 1))) := by
+  set s := Function.update (fun k : Fin (n + 1) => (k : ℕ)) (Fin.last n) (n + 1) with hs
+  have hDJ := yablonskiiVorobievTau_desnanotJacobi n
+  rw [← hs] at hDJ
+  set V := (polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * s j + 1)).det
+  have hcol : ((polyWronskianMatrix fun j : Fin (n + 1) =>
+      yablonskiiVorobievP (2 * j + 1)).updateCol (Fin.last n) fun i =>
+        derivative^[i] (yablonskiiVorobievP (2 * n + 3))) =
+      polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * s j + 1) := by
+    ext i j
+    rw [updateCol_apply, polyWronskianMatrix_apply, polyWronskianMatrix_apply, hs,
+      Function.update_apply]
+    split_ifs with h
+    · rfl
+    · rfl
+  have hstar := yablonskiiVorobiev_column_identity n
+  rw [hcol] at hstar
+  have hT : yablonskiiVorobievTau (n + 1) =
+      (polyWronskianMatrix fun j : Fin (n + 1) => yablonskiiVorobievP (2 * j + 1)).det := rfl
+  rw [← hT] at hstar
+  have hd := congrArg derivative hstar
+  simp only [derivative_mul, derivative_add, derivative_sub, derivative_C, derivative_X,
+    derivative_natCast, derivative_ofNat, zero_mul, mul_zero, zero_add, add_zero] at hd
+  rw [map_ofNat C 4] at hd hstar
+  linear_combination yablonskiiVorobievTau (n + 1) * hd -
+    derivative (yablonskiiVorobievTau (n + 1)) * hstar + (2 * (n : ℂ[X]) + 3) * hDJ +
+    X * yablonskiiVorobievTau (n + 1) ^ 2 * two_mul_C_half_polynomial
+
+/-- `τ₁ = z`. -/
+theorem yablonskiiVorobievTau_one : yablonskiiVorobievTau 1 = X := by
+  rw [yablonskiiVorobievTau_def, det_unique]
+  simp [yablonskiiVorobievP_one]
+
+/-- Each Wronskian `τ_n` is a nonzero constant multiple of the Yablonskii–Vorob'ev polynomial
+`Q_n` (stated for two consecutive indices, for the induction). -/
+theorem yablonskiiVorobievTau_eq_C_mul (n : ℕ) :
+    (∃ c : ℂ, c ≠ 0 ∧ yablonskiiVorobievTau n = C c * yablonskiiVorobievQ n) ∧
+      ∃ c : ℂ, c ≠ 0 ∧ yablonskiiVorobievTau (n + 1) = C c * yablonskiiVorobievQ (n + 1) := by
+  induction n with
+  | zero =>
+    refine ⟨⟨1, one_ne_zero, ?_⟩, ⟨1, one_ne_zero, ?_⟩⟩
+    · rw [yablonskiiVorobievTau_def, det_isEmpty, C_1, one_mul, yablonskiiVorobievQ]
+    · rw [zero_add, yablonskiiVorobievTau_one, C_1, one_mul, yablonskiiVorobievQ]
+  | succ n ih =>
+    obtain ⟨⟨a, ha, hTa⟩, ⟨b, hb, hTb⟩⟩ := ih
+    refine ⟨⟨b, hb, hTb⟩, ?_⟩
+    have hrec := yablonskiiVorobievTau_rec n
+    have hQ := (yablonskiiVorobievQ_recurrence n).1
+    have hQn : yablonskiiVorobievQ n ≠ 0 := (yablonskiiVorobievQ_bilinear n).1.ne_zero
+    have hk : ((2 * (n : ℂ) + 3) * a) ≠ 0 := by
+      refine mul_ne_zero ?_ ha
+      have : (2 * (n : ℂ) + 3) = ((2 * n + 3 : ℕ) : ℂ) := by push_cast; ring
+      rw [this]; exact_mod_cast (by omega : 2 * n + 3 ≠ 0)
+    have key : C ((2 * (n : ℂ) + 3) * a) * yablonskiiVorobievTau (n + 1 + 1) =
+        C (b ^ 2) * yablonskiiVorobievQ (n + 2) := by
+      apply mul_right_cancel₀ hQn
+      rw [hTa, hTb] at hrec
+      simp only [derivative_mul, derivative_C, zero_mul, zero_add] at hrec
+      simp only [map_mul, map_add, map_natCast, map_ofNat, map_pow] at hrec ⊢
+      rw [map_ofNat C 4] at hQ
+      linear_combination hrec - C b ^ 2 * hQ
+    refine ⟨b ^ 2 / ((2 * (n : ℂ) + 3) * a), div_ne_zero (pow_ne_zero 2 hb) hk, ?_⟩
+    have e : yablonskiiVorobievTau (n + 1 + 1) =
+        C ((2 * (n : ℂ) + 3) * a)⁻¹ * (C ((2 * (n : ℂ) + 3) * a) *
+          yablonskiiVorobievTau (n + 1 + 1)) := by
+      rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hk, C_1, one_mul]
+    rw [e, key, ← mul_assoc, ← C_mul, div_eq_mul_inv, mul_comm (b ^ 2)]
+
+end Wronskian
+
 /-- DLMF 32.8.9–32.8.10 for every `n ≥ 1`: the Wronskians `τ_n` of `p₁, p₃, …, p_{2n-1}` give
 `w(z; n) = d/dz ln(τ_{n-1}(z)/τ_n(z))`, a solution of `PII` with `α = n` where `τ_{n-1}τ_n ≠ 0`.
 At `n = 1`, `τ₀ = 1` and `τ₁ = z`, so `w = -1/z`. (In fact `τ_n` is a nonzero constant multiple of
@@ -213,7 +920,20 @@ theorem yablonskiiVorobievTau_isPainleveIIOn' (n : ℕ) (hn : 1 ≤ n) :
           (yablonskiiVorobievTau (n - 1)).eval z -
         (derivative (yablonskiiVorobievTau n)).eval z / (yablonskiiVorobievTau n).eval z)
       {z | (yablonskiiVorobievTau (n - 1)).eval z ≠ 0 ∧ (yablonskiiVorobievTau n).eval z ≠ 0} := by
-  sorry
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨⟨a, ha, hTa⟩, ⟨b, hb, hTb⟩⟩ := yablonskiiVorobievTau_eq_C_mul m
+  have h := rationalPainleveII_isPainleveIIOn (m + 1) (by omega)
+  rw [Nat.add_sub_cancel] at h ⊢
+  rw [hTa, hTb]
+  convert h using 1
+  · funext z
+    have h1 : (0 : ℤ) < ((m + 1 : ℕ) : ℤ) := by omega
+    simp only [rationalPainleveII, h1, ite_true, Int.toNat_natCast, Nat.add_sub_cancel,
+      derivative_mul, derivative_C, zero_mul, zero_add, eval_mul, eval_C]
+    rw [mul_div_mul_left _ _ ha, mul_div_mul_left _ _ hb]
+  · ext z
+    simp [eval_mul, ha, hb]
+
 
 /-- DLMF 32.8.9–32.8.10 for `n ≥ 2`: the case `n ≥ 2` of `yablonskiiVorobievTau_isPainleveIIOn'`,
 which also covers `n = 1`. -/
