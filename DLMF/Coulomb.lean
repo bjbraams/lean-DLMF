@@ -16,6 +16,7 @@ public import DLMF.Coulomb.RhoEtaSmallRho
 public import DLMF.Coulomb.RhoEtaSeries
 public import DLMF.Coulomb.RhoEtaRepresentations
 public import DLMF.Coulomb.RhoEtaAsymptotics
+public import DLMF.Coulomb.RhoEtaRate
 public import DLMF.Coulomb.Energy.Basic
 public import DLMF.Coulomb.Energy.RegularSolution
 public import DLMF.Coulomb.Energy.Properties

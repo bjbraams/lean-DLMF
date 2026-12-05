@@ -16,6 +16,10 @@ import DLMFMathlib.Analysis.Complex.RotateRay
 import DLMF.Confluent.KummerProperties
 import DLMF.Coulomb.Basic.Properties
 import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Artanh
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Coulomb functions: integral representations and continued fractions
@@ -475,6 +479,428 @@ theorem coulombHMinus_eq_integral (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < �
   ring_nf
   rw [show (2 : ℂ) ^ (ℓ * 2) = 4 ^ ℓ by rw [mul_comm, pow_mul]; norm_num]
 
+section TanhRepresentation
+
+open Asymptotics
+
+
+/-- The integrand of DLMF 33.7.2 as a function of complex `t`. -/
+private def tanhF (ℓ : ℕ) (η ρ : ℝ) (t : ℂ) : ℂ :=
+  exp (-t) * t ^ ((ℓ : ℂ) - I * η) * (t + 2 * I * ρ) ^ ((ℓ : ℂ) + I * η)
+
+/-- `‖t^w‖ ≤ ‖t‖^ℓ e^{π|η|}` for `w = ℓ ± iη`. -/
+private theorem norm_cpow_coulomb_le (t : ℂ) (ℓ : ℕ) (η : ℝ) (s : ℝ) (hs : |s| = |η|) :
+    ‖t ^ ((ℓ : ℂ) + I * s)‖ ≤ ‖t‖ ^ ℓ * Real.exp (π * |η|) := by
+  refine (norm_cpow_le _ _).trans ?_
+  simp only [add_re, natCast_re, mul_re, I_re, ofReal_re, zero_mul, I_im, ofReal_im, mul_zero,
+    sub_zero, add_zero, add_im, natCast_im, mul_im, one_mul, zero_add, Real.rpow_natCast]
+  rw [div_eq_mul_inv, ← Real.exp_neg]
+  gcongr
+  have h1 := abs_arg_le_pi t
+  have h2 : |t.arg * s| ≤ π * |η| := by rw [abs_mul, hs]; gcongr
+  linarith [neg_abs_le (t.arg * s)]
+
+/-- `‖F(t)‖ ≤ e^{-Re t} ‖t‖^ℓ ‖t + 2iρ‖^ℓ e^{2π|η|}`. -/
+private theorem norm_tanhF_le (ℓ : ℕ) (η ρ : ℝ) (t : ℂ) :
+    ‖tanhF ℓ η ρ t‖ ≤
+      Real.exp (-t.re) * (‖t‖ ^ ℓ * ‖t + 2 * I * ρ‖ ^ ℓ) * Real.exp (2 * π * |η|) := by
+  have h1 := norm_cpow_coulomb_le t ℓ η (-η) (abs_neg η)
+  have h2 := norm_cpow_coulomb_le (t + 2 * I * ρ) ℓ η η rfl
+  rw [show (ℓ : ℂ) + I * ((-η : ℝ) : ℂ) = (ℓ : ℂ) - I * η by push_cast; ring] at h1
+  rw [tanhF, norm_mul, norm_mul, norm_exp, neg_re]
+  calc Real.exp (-t.re) * ‖t ^ ((ℓ : ℂ) - I * η)‖ * ‖(t + 2 * I * ρ) ^ ((ℓ : ℂ) + I * η)‖ ≤
+      Real.exp (-t.re) * (‖t‖ ^ ℓ * Real.exp (π * |η|)) *
+        (‖t + 2 * I * ρ‖ ^ ℓ * Real.exp (π * |η|)) := by gcongr
+    _ = _ := by rw [show 2 * π * |η| = π * |η| + π * |η| by ring, Real.exp_add]; ring
+
+/-- `F` is differentiable at every `t` with `Re t > 0`. -/
+private theorem differentiableAt_tanhF (ℓ : ℕ) (η ρ : ℝ) {t : ℂ} (ht : 0 < t.re) :
+    DifferentiableAt ℂ (tanhF ℓ η ρ) t := by
+  have h1 : t ∈ slitPlane := Or.inl ht
+  have h2 : t + 2 * I * ρ ∈ slitPlane := Or.inl (by simpa using ht)
+  unfold tanhF
+  exact ((differentiableAt_id.neg.cexp).mul (differentiableAt_id.cpow
+    (differentiableAt_const _) h1)).mul
+    ((differentiableAt_id.add_const _).cpow (differentiableAt_const _) h2)
+
+/-- The rectangle identity on `[δ, X] × [-ρ, 0]`. -/
+private theorem tanhF_rect (ℓ : ℕ) (η : ℝ) {ρ δ X : ℝ} (hδ : 0 < δ) (hX : δ ≤ X) :
+    (∫ x : ℝ in δ..X, tanhF ℓ η ρ (x + (-ρ) * I)) - (∫ x : ℝ in δ..X, tanhF ℓ η ρ x) +
+      I * (∫ y : ℝ in (-ρ)..0, tanhF ℓ η ρ (X + y * I)) -
+      I * (∫ y : ℝ in (-ρ)..0, tanhF ℓ η ρ (δ + y * I)) = 0 := by
+  have h := integral_boundary_rect_eq_zero_of_differentiableOn (tanhF ℓ η ρ)
+    ((δ : ℂ) + (-ρ : ℝ) * I) (X : ℂ) (fun t ht => ?_)
+  · simpa using h
+  · refine (differentiableAt_tanhF ℓ η ρ ?_).differentiableWithinAt
+    have := (mem_reProdIm.1 ht).1
+    simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+      add_zero] at this
+    rw [Set.uIcc_of_le hX] at this
+    linarith [this.1]
+
+/-- `(1 + x²)^ℓ e^{-cx}` is integrable on `(0, ∞)` for `c > 0`. -/
+private theorem integrableOn_one_add_sq_pow_mul_exp (ℓ : ℕ) {c : ℝ} (hc : 0 < c) :
+    IntegrableOn (fun x : ℝ => (1 + x ^ 2) ^ ℓ * Real.exp (-(c * x))) (Ioi 0) := by
+  refine integrable_of_isBigO_exp_neg (half_pos hc) (by fun_prop) ?_
+  have h1 : (fun x : ℝ => (1 + x ^ 2) ^ ℓ) =O[atTop] (fun x : ℝ => x ^ (2 * ℓ)) := by
+    refine IsBigO.of_bound (2 ^ ℓ) ?_
+    filter_upwards [eventually_ge_atTop 1] with x hx
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity), pow_mul,
+      ← mul_pow]
+    gcongr
+    nlinarith
+  have h2 := (isLittleO_pow_exp_pos_mul_atTop (2 * ℓ) (half_pos hc)).isBigO
+  refine ((h1.trans h2).mul (isBigO_refl (fun x : ℝ => Real.exp (-(c * x))) atTop)).congr_right
+    fun x => ?_
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
+/-- `F` is differentiable where both branch points are avoided. -/
+private theorem differentiableAt_tanhF' (ℓ : ℕ) (η ρ : ℝ) {t : ℂ} (h1 : t ∈ slitPlane)
+    (h2 : t + 2 * I * ρ ∈ slitPlane) : DifferentiableAt ℂ (tanhF ℓ η ρ) t := by
+  unfold tanhF
+  exact ((differentiableAt_id.neg.cexp).mul (differentiableAt_id.cpow
+    (differentiableAt_const _) h1)).mul
+    ((differentiableAt_id.add_const _).cpow (differentiableAt_const _) h2)
+
+/-- The right edge `Re t = n + 1` of the rectangle contributes nothing in the limit. -/
+private theorem tendsto_tanhF_right_edge (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+    Tendsto (fun n : ℕ => ∫ y : ℝ in (-ρ)..0, tanhF ℓ η ρ (((n : ℝ) + 1 : ℝ) + y * I)) atTop
+      (𝓝 0) := by
+  set K := ρ * Real.exp (2 * π * |η|) * Real.exp (2 * ρ)
+  have hX : Tendsto (fun n : ℕ => ((n : ℝ) + 1) + 2 * ρ) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ (tendsto_atTop_add_const_right _ _
+      tendsto_natCast_atTop_atTop)
+  have hlim := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero (2 * ℓ)).comp hX).const_mul K
+  rw [mul_zero] at hlim
+  refine squeeze_zero_norm (fun n => ?_) hlim
+  set X : ℝ := (n : ℝ) + 1
+  have hX0 : 0 < X := by positivity
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := Real.exp (-X) *
+    ((X + 2 * ρ) ^ ℓ * (X + 2 * ρ) ^ ℓ) * Real.exp (2 * π * |η|)) fun y hy => ?_).trans ?_
+  · rw [Set.uIoc_of_le (by linarith)] at hy
+    refine (norm_tanhF_le ℓ η ρ _).trans ?_
+    have e1 : ‖(X : ℂ) + y * I‖ ≤ X + 2 * ρ := by
+      refine (norm_le_abs_re_add_abs_im _).trans ?_
+      rw [show ((X : ℂ) + y * I).re = X by simp, show ((X : ℂ) + y * I).im = y by simp,
+        abs_of_pos hX0, abs_of_nonpos hy.2]; linarith [hy.1]
+    have e2 : ‖(X : ℂ) + y * I + 2 * I * ρ‖ ≤ X + 2 * ρ := by
+      refine (norm_le_abs_re_add_abs_im _).trans ?_
+      rw [show ((X : ℂ) + y * I + 2 * I * ρ).re = X by simp,
+        show ((X : ℂ) + y * I + 2 * I * ρ).im = y + 2 * ρ by simp,
+        abs_of_pos hX0, abs_of_nonneg (by linarith [hy.1])]; linarith [hy.2]
+    rw [show ((X : ℂ) + y * I).re = X by simp]
+    gcongr
+  · simp only [Function.comp_apply, K]
+    rw [show (0 : ℝ) - -ρ = ρ by ring, abs_of_pos hρ, ← pow_add, ← two_mul,
+      show -(X + 2 * ρ) = -X + -(2 * ρ) by ring, Real.exp_add]
+    have : Real.exp (-(2 * ρ)) * Real.exp (2 * ρ) = 1 := by rw [← Real.exp_add]; simp
+    refine le_of_eq ?_
+    linear_combination (-Real.exp (-X) * ρ * Real.exp (2 * π * |η|) * (X + 2 * ρ) ^ (2 * ℓ)) * this
+
+/-- The left edge `Re t = 1/(n+1)` converges to the segment `[-iρ, 0]` of the imaginary axis. -/
+private theorem tendsto_tanhF_left_edge (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+    Tendsto (fun n : ℕ => ∫ y : ℝ in (-ρ)..0, tanhF ℓ η ρ ((1 / ((n : ℝ) + 1) : ℝ) + y * I))
+      atTop (𝓝 (∫ y : ℝ in (-ρ)..0, tanhF ℓ η ρ (y * I))) := by
+  set C := (1 + ρ) ^ ℓ * (1 + 2 * ρ) ^ ℓ * Real.exp (2 * π * |η|)
+  have hδ : ∀ n : ℕ, 0 < 1 / ((n : ℝ) + 1) ∧ 1 / ((n : ℝ) + 1) ≤ 1 := fun n =>
+    ⟨by positivity, by rw [div_le_one (by positivity)]; linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]⟩
+  refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => C)
+    (Eventually.of_forall fun n => ?_) (Eventually.of_forall fun n => ?_) (by simp) ?_
+  · refine (Continuous.aestronglyMeasurable ?_)
+    refine continuous_iff_continuousAt.2 fun y => ?_
+    refine (differentiableAt_tanhF ℓ η ρ ?_).continuousAt.comp (by fun_prop)
+    have hre : ∀ a b : ℝ, ((a : ℂ) + b * I).re = a := fun a b => by simp
+    rw [hre]
+    exact (hδ n).1
+  · refine Eventually.of_forall fun y hy => ?_
+    rw [Set.uIoc_of_le (by linarith)] at hy
+    set δ : ℝ := 1 / ((n : ℝ) + 1)
+    obtain ⟨h0, h1⟩ := hδ n
+    refine (norm_tanhF_le ℓ η ρ _).trans ?_
+    have e1 : ‖(δ : ℂ) + y * I‖ ≤ 1 + ρ := by
+      refine (norm_le_abs_re_add_abs_im _).trans ?_
+      rw [show ((δ : ℂ) + y * I).re = δ by simp, show ((δ : ℂ) + y * I).im = y by simp,
+        abs_of_pos h0, abs_of_nonpos hy.2]; linarith [hy.1]
+    have e2 : ‖(δ : ℂ) + y * I + 2 * I * ρ‖ ≤ 1 + 2 * ρ := by
+      refine (norm_le_abs_re_add_abs_im _).trans ?_
+      rw [show ((δ : ℂ) + y * I + 2 * I * ρ).re = δ by simp,
+        show ((δ : ℂ) + y * I + 2 * I * ρ).im = y + 2 * ρ by simp,
+        abs_of_pos h0, abs_of_nonneg (by linarith [hy.1])]; linarith [hy.2]
+    rw [show ((δ : ℂ) + y * I).re = δ by simp]
+    have he : Real.exp (-δ) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+    calc Real.exp (-δ) * (‖(δ : ℂ) + y * I‖ ^ ℓ * ‖(δ : ℂ) + y * I + 2 * I * ρ‖ ^ ℓ) *
+        Real.exp (2 * π * |η|) ≤ 1 * ((1 + ρ) ^ ℓ * (1 + 2 * ρ) ^ ℓ) *
+          Real.exp (2 * π * |η|) := by gcongr
+      _ = C := by ring
+  · have hne : ∀ᵐ y : ℝ ∂volume, y ≠ 0 := by rw [ae_iff]; simp
+    filter_upwards [hne] with y hy0 hy
+    rw [Set.uIoc_of_le (by linarith)] at hy
+    have h1 : (y : ℂ) * I ∈ slitPlane := Or.inr (by simpa using hy0)
+    have h2 : (y : ℂ) * I + 2 * I * ρ ∈ slitPlane := Or.inr (by
+      simp; linarith [hy.1])
+    refine ((differentiableAt_tanhF' ℓ η ρ h1 h2).continuousAt.tendsto.comp ?_)
+    have := ((continuous_ofReal.tendsto 0).comp tendsto_one_div_add_atTop_nhds_zero_nat).add_const
+      ((y : ℂ) * I)
+    simpa using this
+
+/-- The contour shift `∫_0^∞ F = ∫_0^∞ F(x - iρ) dx - i ∫_{-ρ}^0 F(iy) dy`. -/
+private theorem integral_tanhF_shift (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ)
+    (hbot : IntegrableOn (fun x : ℝ => tanhF ℓ η ρ (x + (-ρ) * I)) (Ioi 0)) :
+    ∫ x in Ioi (0 : ℝ), tanhF ℓ η ρ x =
+      (∫ x in Ioi (0 : ℝ), tanhF ℓ η ρ (x + (-ρ) * I)) -
+        I * ∫ y : ℝ in (-ρ)..0, tanhF ℓ η ρ (y * I) := by
+  have htop : IntegrableOn (fun x : ℝ => tanhF ℓ η ρ x) (Ioi 0) :=
+    (coulombHMinus_eq_integral ℓ η hρ).1
+  have hT := Complex.tendsto_integral_recip_nat_nat htop
+  have hB := Complex.tendsto_integral_recip_nat_nat hbot
+  have hR := tendsto_tanhF_right_edge ℓ η hρ
+  have hL := tendsto_tanhF_left_edge ℓ η hρ
+  have hlim := (hB.add (hR.const_mul I)).sub (hL.const_mul I)
+  rw [mul_zero, add_zero] at hlim
+  refine tendsto_nhds_unique hT (hlim.congr fun n => ?_)
+  have h := tanhF_rect ℓ η (ρ := ρ) (δ := 1 / ((n : ℝ) + 1)) (X := (n : ℝ) + 1)
+    (by positivity) (by
+      rw [div_le_iff₀ (by positivity)]; nlinarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  push_cast at h ⊢
+  linear_combination h
+
+/-- `log (x ± iρ) = ½ log (x² + ρ²) ± i arctan (ρ/x)` for `x, ρ > 0`. -/
+private theorem log_add_mul_I_eq {x ρ : ℝ} (hx : 0 < x) (s : ℝ) (hs : s = ρ ∨ s = -ρ)
+    (hρ : 0 < ρ) :
+    log ((x : ℂ) + s * I) = (Real.log (x ^ 2 + ρ ^ 2) / 2 : ℝ) +
+      (Real.arctan (s / x) : ℝ) * I := by
+  have hre : ((x : ℂ) + s * I).re = x := by simp
+  have him : ((x : ℂ) + s * I).im = s := by simp
+  have hs2 : s ^ 2 = ρ ^ 2 := by rcases hs with h | h <;> rw [h]; ring
+  have harg : arg ((x : ℂ) + s * I) = Real.arctan (s / x) := by
+    have h := abs_lt.mp (abs_arg_lt_pi_div_two_iff.mpr (Or.inl (by rw [hre]; exact hx)))
+    rw [← Real.arctan_tan h.1 h.2, tan_arg, hre, him]
+  rw [log, harg]
+  congr 2
+  rw [norm_def, normSq_apply, hre, him, ← sq, ← sq, hs2, Real.log_sqrt (by positivity)]
+
+/-- The bottom edge in closed form. -/
+private theorem tanhF_bottom_eq (ℓ : ℕ) (η : ℝ) {ρ x : ℝ} (hρ : 0 < ρ) (hx : 0 < x) :
+    tanhF ℓ η ρ (x + (-ρ) * I) = exp (I * ρ) * Real.exp (-π * η) * (ρ : ℂ) ^ (2 * ℓ) *
+      (((1 + (x / ρ) ^ 2) ^ ℓ * Real.exp (-(ρ * (x / ρ)) + 2 * η * Real.arctan (x / ρ)) : ℝ) :
+        ℂ) := by
+  have hu : (x : ℂ) + (-ρ : ℝ) * I ≠ 0 := by
+    intro h; have := congrArg re h; simp at this; linarith
+  have hv : (x : ℂ) + (ρ : ℝ) * I ≠ 0 := by
+    intro h; have := congrArg re h; simp at this; linarith
+  have hv' : (x : ℂ) + (-ρ : ℝ) * I + 2 * I * ρ = (x : ℂ) + (ρ : ℝ) * I := by push_cast; ring
+  have hu' : (x : ℂ) + (-ρ) * I = (x : ℂ) + (-ρ : ℝ) * I := by push_cast; ring
+  rw [tanhF, hu', hv', cpow_def_of_ne_zero hu, cpow_def_of_ne_zero hv,
+    log_add_mul_I_eq hx _ (Or.inr rfl) hρ, log_add_mul_I_eq hx _ (Or.inl rfl) hρ]
+  have hpos : 0 < 1 + (x / ρ) ^ 2 := by positivity
+  rw [← Real.exp_log (pow_pos hpos ℓ), ← Real.exp_add, Real.log_pow]
+  have hat : Real.arctan (ρ / x) = π / 2 - Real.arctan (x / ρ) := by
+    rw [← Real.arctan_inv_of_pos (by positivity), inv_div]
+  have hlog : Real.log (x ^ 2 + ρ ^ 2) = Real.log (1 + (x / ρ) ^ 2) + 2 * Real.log ρ := by
+    rw [show x ^ 2 + ρ ^ 2 = (1 + (x / ρ) ^ 2) * ρ ^ 2 by field_simp; ring,
+      Real.log_mul hpos.ne' (by positivity), Real.log_pow]; push_cast; ring
+  rw [neg_div, Real.arctan_neg, hat, hlog, mul_div_cancel₀ x hρ.ne']
+  have hρc : (ρ : ℂ) ^ (2 * ℓ) = exp (((2 * ℓ * Real.log ρ : ℝ) : ℂ)) := by
+    rw [← ofReal_pow, ← Real.exp_log (pow_pos hρ (2 * ℓ)), Real.log_pow, ofReal_exp]; push_cast
+    ring_nf
+  rw [hρc, ofReal_exp, ofReal_exp, ← exp_add, ← exp_add, ← exp_add, ← exp_add, ← exp_add]
+  congr 1
+  push_cast
+  field_simp
+  ring_nf
+  simp only [I_sq]
+  ring
+
+/-- `ρ (1 ± tanh t) = ρ e^{±t} / cosh t`. -/
+private theorem one_add_tanh_eq (ρ t s : ℝ) (hs : s = 1 ∨ s = -1) :
+    ρ * (1 + s * Real.tanh t) = ρ * Real.exp (s * t) / Real.cosh t := by
+  have hc := (Real.cosh_pos t).ne'
+  rw [Real.tanh_eq_sinh_div_cosh]
+  rcases hs with h | h <;> subst h
+  · rw [one_mul, one_mul, ← Real.cosh_add_sinh]; field_simp [hc]
+  · rw [neg_one_mul, neg_one_mul, ← Real.cosh_sub_sinh]; field_simp [hc]; ring
+
+/-- The imaginary-axis segment in closed form, parametrised by `y = ρ (tanh t - 1)`. -/
+private theorem tanhF_segment_eq (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) (t : ℝ) :
+    tanhF ℓ η ρ ((ρ * (Real.tanh t - 1) : ℝ) * I) =
+      exp (I * ρ) * Real.exp (-π * η) * (ρ : ℂ) ^ (2 * ℓ) *
+        (exp (-(I * (ρ * Real.tanh t - 2 * η * t))) / (Real.cosh t : ℂ) ^ (2 * ℓ)) := by
+  have hc := Real.cosh_pos t
+  have h1 := one_add_tanh_eq ρ t 1 (Or.inl rfl)
+  have h2 := one_add_tanh_eq ρ t (-1) (Or.inr rfl)
+  rw [one_mul, one_mul] at h1
+  rw [neg_one_mul, neg_one_mul] at h2
+  have hp1 : 0 < ρ * Real.exp t / Real.cosh t := by positivity
+  have hp2 : 0 < ρ * Real.exp (-t) / Real.cosh t := by positivity
+  have hA : ((ρ * (Real.tanh t - 1) : ℝ) : ℂ) * I =
+      ((ρ * Real.exp (-t) / Real.cosh t : ℝ) : ℂ) * (-I) := by
+    rw [← h2]; push_cast; ring
+  have hB : ((ρ * (Real.tanh t - 1) : ℝ) : ℂ) * I + 2 * I * ρ =
+      ((ρ * Real.exp t / Real.cosh t : ℝ) : ℂ) * I := by
+    rw [← h1]; push_cast; ring
+  have hA0 : ((ρ * Real.exp (-t) / Real.cosh t : ℝ) : ℂ) * (-I) ≠ 0 :=
+    mul_ne_zero (by exact_mod_cast hp2.ne') (neg_ne_zero.2 I_ne_zero)
+  have hB0 : ((ρ * Real.exp t / Real.cosh t : ℝ) : ℂ) * I ≠ 0 :=
+    mul_ne_zero (by exact_mod_cast hp1.ne') I_ne_zero
+  have hl1 : Real.log (ρ * Real.exp t / Real.cosh t) = Real.log ρ + t - Real.log (Real.cosh t) := by
+    rw [Real.log_div (by positivity) hc.ne', Real.log_mul hρ.ne' (Real.exp_pos _).ne',
+      Real.log_exp]
+  have hl2 : Real.log (ρ * Real.exp (-t) / Real.cosh t) =
+      Real.log ρ - t - Real.log (Real.cosh t) := by
+    rw [Real.log_div (by positivity) hc.ne', Real.log_mul hρ.ne' (Real.exp_pos _).ne',
+      Real.log_exp]; ring
+  rw [tanhF, hB, hA, cpow_def_of_ne_zero hA0, cpow_def_of_ne_zero hB0,
+    log_ofReal_mul hp2 (neg_ne_zero.2 I_ne_zero), log_ofReal_mul hp1 I_ne_zero, log_I, log_neg_I,
+    hl1, hl2]
+  have hρc : (ρ : ℂ) ^ (2 * ℓ) = exp (((2 * ℓ * Real.log ρ : ℝ) : ℂ)) := by
+    rw [← ofReal_pow, ← Real.exp_log (pow_pos hρ (2 * ℓ)), Real.log_pow, ofReal_exp]; push_cast
+    ring_nf
+  have hcc : (Real.cosh t : ℂ) ^ (2 * ℓ) = exp (((2 * ℓ * Real.log (Real.cosh t) : ℝ) : ℂ)) := by
+    rw [← ofReal_pow, ← Real.exp_log (pow_pos hc (2 * ℓ)), Real.log_pow, ofReal_exp]; push_cast
+    ring_nf
+  rw [← h2, hρc, hcc, ofReal_exp, ← exp_sub, ← exp_add, ← exp_add, ← exp_add,
+    ← exp_add, ← exp_add]
+  congr 1
+  push_cast
+  ring_nf
+  simp only [I_sq]
+  ring
+
+/-- The derivative of `t ↦ ρ (tanh t - 1)` is `ρ / cosh² t`. -/
+private theorem hasDerivAt_tanh_sub (ρ t : ℝ) :
+    HasDerivAt (fun t => ρ * (Real.tanh t - 1)) (ρ / Real.cosh t ^ 2) t := by
+  have hc := (Real.cosh_pos t).ne'
+  have h := (((Real.hasDerivAt_sinh t).div (Real.hasDerivAt_cosh t) hc).sub_const 1).const_mul ρ
+  convert h using 1
+  · ext u; rw [Real.tanh_eq_sinh_div_cosh, Pi.div_apply]
+  · field_simp; rw [Real.cosh_sq]; ring
+
+/-- `t ↦ ρ (tanh t - 1)` maps `(0, ∞)` onto `(-ρ, 0)`. -/
+private theorem image_tanh_sub {ρ : ℝ} (hρ : 0 < ρ) :
+    (fun t => ρ * (Real.tanh t - 1)) '' Ioi 0 = Ioo (-ρ) 0 := by
+  ext y
+  constructor
+  · rintro ⟨t, ht, rfl⟩
+    have h1 := Real.tanh_lt_one t
+    have h2 : 0 < Real.tanh t := by
+      rw [Real.tanh_eq_sinh_div_cosh]
+      exact div_pos (Real.sinh_pos_iff.2 ht) (Real.cosh_pos t)
+    constructor <;> nlinarith
+  · rintro ⟨h1, h2⟩
+    have hw : 1 + y / ρ ∈ Ioo (0 : ℝ) 1 := by
+      constructor
+      · have : -1 < y / ρ := by rw [lt_div_iff₀ hρ]; linarith
+        linarith
+      · have : y / ρ < 0 := div_neg_of_neg_of_pos h2 hρ
+        linarith
+    refine ⟨Real.artanh (1 + y / ρ), Real.artanh_pos hw, ?_⟩
+    simp only
+    rw [Real.tanh_artanh ⟨by linarith [hw.1], hw.2⟩]
+    field_simp
+    ring
+
+/-- `t ↦ ρ (tanh t - 1)` is injective on `(0, ∞)`. -/
+private theorem injOn_tanh_sub {ρ : ℝ} (hρ : 0 < ρ) :
+    InjOn (fun t => ρ * (Real.tanh t - 1)) (Ioi 0) := by
+  intro a _ b _ h
+  refine Real.tanh_injective ?_
+  have := mul_left_cancel₀ hρ.ne' h
+  linarith
+
+/-- The tanh integrand of DLMF 33.7.3. -/
+private def tanhG (ℓ : ℕ) (η ρ t : ℝ) : ℂ :=
+  exp (-(I * (ρ * Real.tanh t - 2 * η * t))) / (Real.cosh t : ℂ) ^ (2 * ℓ + 2)
+
+/-- The segment integral as the tanh integral, with integrability. -/
+private theorem segment_eq_tanh (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+    IntegrableOn (tanhG ℓ η ρ) (Ioi 0) ∧
+    ∫ y : ℝ in (-ρ)..0, tanhF ℓ η ρ (y * I) =
+      exp (I * ρ) * Real.exp (-π * η) * (ρ : ℂ) ^ (2 * ℓ + 1) *
+        ∫ t in Ioi (0 : ℝ), tanhG ℓ η ρ t := by
+  set f : ℝ → ℝ := fun t => ρ * (Real.tanh t - 1)
+  set K : ℂ := exp (I * ρ) * Real.exp (-π * η) * (ρ : ℂ) ^ (2 * ℓ + 1)
+  have hK : K ≠ 0 := mul_ne_zero (mul_ne_zero (exp_ne_zero _) (by exact_mod_cast
+    (Real.exp_pos _).ne')) (pow_ne_zero _ (by exact_mod_cast hρ.ne'))
+  have hd : ∀ t ∈ Ioi (0 : ℝ), HasDerivWithinAt f (ρ / Real.cosh t ^ 2) (Ioi 0) t :=
+    fun t _ => (hasDerivAt_tanh_sub ρ t).hasDerivWithinAt
+  have hpt : ∀ t : ℝ, |ρ / Real.cosh t ^ 2| • tanhF ℓ η ρ ((f t : ℂ) * I) = K * tanhG ℓ η ρ t := by
+    intro t
+    have hc : (Real.cosh t : ℂ) ≠ 0 := by exact_mod_cast (Real.cosh_pos t).ne'
+    rw [abs_of_pos (by positivity), tanhF_segment_eq ℓ η hρ t, real_smul, tanhG]
+    simp only [K]
+    push_cast
+    field_simp [hc]
+    ring
+  have hseg : IntegrableOn (fun y : ℝ => tanhF ℓ η ρ (y * I)) (Ioo (-ρ) 0) := by
+    refine Measure.integrableOn_of_bounded (M := ρ ^ ℓ * (2 * ρ) ^ ℓ * Real.exp (2 * π * |η|))
+      measure_Ioo_lt_top.ne (by unfold tanhF; fun_prop) ?_
+    rw [ae_restrict_iff' measurableSet_Ioo]
+    refine Eventually.of_forall fun y hy => (norm_tanhF_le ℓ η ρ _).trans ?_
+    have e1 : ‖(y : ℂ) * I‖ ≤ ρ := by
+      rw [norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs, abs_of_neg hy.2]
+      linarith [hy.1]
+    have e2 : ‖(y : ℂ) * I + 2 * I * ρ‖ ≤ 2 * ρ := by
+      rw [show (y : ℂ) * I + 2 * I * ρ = ((y + 2 * ρ : ℝ) : ℂ) * I by push_cast; ring,
+        norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs, abs_of_pos (by linarith [hy.1])]
+      linarith [hy.2]
+    rw [show ((y : ℂ) * I).re = 0 by simp, neg_zero, Real.exp_zero, one_mul]
+    gcongr
+  rw [← image_tanh_sub hρ] at hseg
+  have hint := (integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hd
+    (injOn_tanh_sub hρ) _).1 hseg
+  replace hint := hint.congr_fun (fun t _ => hpt t) measurableSet_Ioi
+  refine ⟨IntegrableOn.congr_fun (Integrable.const_mul hint K⁻¹) (fun t _ => by field_simp)
+    measurableSet_Ioi, ?_⟩
+  rw [intervalIntegral.integral_of_le (by linarith), integral_Ioc_eq_integral_Ioo,
+    ← image_tanh_sub hρ, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hd
+    (injOn_tanh_sub hρ)]
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun t _ => hpt t), integral_const_mul]
+
+/-- The arctan integrand of DLMF 33.7.3. -/
+private def arctanG (ℓ : ℕ) (η ρ s : ℝ) : ℂ :=
+  (((1 + s ^ 2) ^ ℓ * Real.exp (-(ρ * s) + 2 * η * Real.arctan s) : ℝ) : ℂ)
+
+/-- The arctan integrand of DLMF 33.7.3 is integrable on `(0, ∞)`. -/
+private theorem integrableOn_arctanG (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+    IntegrableOn (arctanG ℓ η ρ) (Ioi 0) := by
+  have hb := (integrableOn_one_add_sq_pow_mul_exp ℓ hρ).mul_const (Real.exp (π * |η|))
+  refine hb.mono' (by unfold arctanG; fun_prop) ?_
+  rw [ae_restrict_iff' measurableSet_Ioi]
+  refine Eventually.of_forall fun s _ => ?_
+  rw [arctanG, norm_real, Real.norm_of_nonneg (by positivity),
+    mul_assoc ((1 + s ^ 2) ^ ℓ) (Real.exp (-(ρ * s))), ← Real.exp_add]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
+  have h1 : |Real.arctan s| ≤ π / 2 := (abs_le.2 ⟨(Real.neg_pi_div_two_lt_arctan s).le,
+    (Real.arctan_lt_pi_div_two s).le⟩)
+  have h2 : |2 * η * Real.arctan s| ≤ π * |η| := by
+    rw [abs_mul, abs_mul, abs_two]
+    nlinarith [abs_nonneg η]
+  linarith [le_abs_self (2 * η * Real.arctan s)]
+
+/-- The bottom-edge integral as the arctan integral, with integrability. -/
+private theorem bottom_eq_arctan (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+    IntegrableOn (fun x : ℝ => tanhF ℓ η ρ (x + (-ρ) * I)) (Ioi 0) ∧
+    ∫ x in Ioi (0 : ℝ), tanhF ℓ η ρ (x + (-ρ) * I) =
+      exp (I * ρ) * Real.exp (-π * η) * (ρ : ℂ) ^ (2 * ℓ + 1) *
+        ∫ s in Ioi (0 : ℝ), arctanG ℓ η ρ s := by
+  set K : ℂ := exp (I * ρ) * Real.exp (-π * η) * (ρ : ℂ) ^ (2 * ℓ)
+  have hpt : ∀ x ∈ Ioi (0 : ℝ), tanhF ℓ η ρ (x + (-ρ) * I) = K * arctanG ℓ η ρ (ρ⁻¹ * x) :=
+    fun x hx => by rw [tanhF_bottom_eq ℓ η hρ hx, arctanG, inv_mul_eq_div]
+  have hρi : 0 < ρ⁻¹ := inv_pos.2 hρ
+  have hcomp := (integrableOn_Ioi_comp_mul_left_iff (arctanG ℓ η ρ) 0 hρi).2
+    (by rw [mul_zero]; exact integrableOn_arctanG ℓ η hρ)
+  refine ⟨IntegrableOn.congr_fun (Integrable.const_mul hcomp K) (fun x hx => (hpt x hx).symm)
+    measurableSet_Ioi, ?_⟩
+  rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul,
+    integral_comp_mul_left_Ioi (arctanG ℓ η ρ) 0 hρi, mul_zero, inv_inv, real_smul]
+  simp only [K]
+  push_cast
+  ring
+
+end TanhRepresentation
+
 /-- **DLMF 33.7.3**: `H^-_ℓ(η,ρ) = -i e^{-πη} ρ^{ℓ+1}/((2ℓ+1)! C_ℓ(η))
 ∫_0^∞ (exp(-i(ρ tanh t - 2ηt))/(cosh t)^{2ℓ+2} + i (1+t²)^ℓ exp(-ρt + 2η arctan t)) dt`,
 `ρ > 0`. -/
@@ -488,7 +914,28 @@ theorem coulombHMinus_eq_integral_tanh (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 
       ∫ t in Ioi (0 : ℝ), (exp (-(I * (ρ * Real.tanh t - 2 * η * t))) /
         (Real.cosh t : ℂ) ^ (2 * ℓ + 2) +
         I * ((1 + t ^ 2) ^ ℓ * Real.exp (-(ρ * t) + 2 * η * Real.arctan t) : ℝ)) := by
-  sorry
+  obtain ⟨hGint, hseg⟩ := segment_eq_tanh ℓ η hρ
+  obtain ⟨hbot, hbotEq⟩ := bottom_eq_arctan ℓ η hρ
+  have hA := integrableOn_arctanG ℓ η hρ
+  have hsum : IntegrableOn (fun t => tanhG ℓ η ρ t + I * arctanG ℓ η ρ t) (Ioi 0) :=
+    hGint.add (hA.const_mul I)
+  refine ⟨hsum, ?_⟩
+  have hint : ∫ t in Ioi (0 : ℝ), (tanhG ℓ η ρ t + I * arctanG ℓ η ρ t) =
+      (∫ t in Ioi (0 : ℝ), tanhG ℓ η ρ t) + I * ∫ t in Ioi (0 : ℝ), arctanG ℓ η ρ t := by
+    rw [integral_add hGint (hA.const_mul I), integral_const_mul]
+  change _ = _ * ∫ t in Ioi (0 : ℝ), (tanhG ℓ η ρ t + I * arctanG ℓ η ρ t)
+  rw [hint, (coulombHMinus_eq_integral ℓ η hρ).2]
+  change _ * ∫ t in Ioi (0 : ℝ), tanhF ℓ η ρ t = _
+  rw [integral_tanhF_shift ℓ η hρ hbot, hbotEq, hseg]
+  have hρ0 : (ρ : ℂ) ≠ 0 := by exact_mod_cast hρ.ne'
+  have hE : exp (-(I * ρ)) * exp (I * ρ) = 1 := by rw [← exp_add]; simp
+  field_simp [hρ0]
+  ring_nf
+  linear_combination ((ρ : ℂ) * (ρ : ℂ) ^ (ℓ * 2) * (∫ s in Ioi (0 : ℝ), arctanG ℓ η ρ s) -
+      I * (ρ : ℂ) * (ρ : ℂ) ^ (ℓ * 2) * (∫ t in Ioi (0 : ℝ), tanhG ℓ η ρ t)) *
+      ((((1 + ℓ * 2)! : ℕ) : ℂ))⁻¹ * (coulombC ℓ η : ℂ)⁻¹ * hE +
+    (ρ : ℂ) * (ρ : ℂ) ^ (ℓ * 2) * (∫ s in Ioi (0 : ℝ), arctanG ℓ η ρ s) *
+      ((((1 + ℓ * 2)! : ℕ) : ℂ))⁻¹ * (coulombC ℓ η : ℂ)⁻¹ * I_sq
 
 /-- **DLMF 33.7.4**: `H^+_ℓ(η,ρ) = i e^{-πη} ρ^{ℓ+1}/((2ℓ+1)! C_ℓ(η))
 ∫_{-1}^{-i∞} e^{-iρt} (1-t)^{ℓ-iη} (1+t)^{ℓ+iη} dt`, `ρ > 0`, along the ray `t = -1 - is`. -/

@@ -28,6 +28,7 @@ import DLMF.Bessel.Basic.RegularizedSeries
 import DLMF.Coulomb.RhoEtaSmallRho
 import DLMF.Bessel.Elementary
 import DLMF.Coulomb.RhoEtaAsymptotics
+import DLMF.Coulomb.RhoEtaRate
 
 /-!
 # Coulomb functions: limiting forms
@@ -1428,7 +1429,7 @@ theorem coulomb_zero_deriv_eta_atBot {c : ℝ} (hc : c < 0) :
     (fun η : ℝ => ((deriv (coulombG 0 η) (c / η) : ℝ) : ℂ) +
         Real.sqrt (-2 * π * η) * besselY 0 (Real.sqrt (-8 * c)))
       =o[atBot] (fun η => |η| ^ (1 / 4 : ℝ)) := by
-  refine ⟨?_, sorry⟩
+  refine ⟨?_, coulombG_zero_deriv_eta_atBot hc⟩
   have hl0 : ∀ᶠ η : ℝ in atBot, η ≠ 0 := (eventually_lt_atBot 0).mono fun η h => h.ne
   have hX0 := isBigO_coulombF_eta 0 hc.ne tendsto_inv_atBot_zero hl0
   have hX1 := isBigO_coulombF_eta 1 hc.ne tendsto_inv_atBot_zero hl0
