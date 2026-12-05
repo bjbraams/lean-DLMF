@@ -324,13 +324,65 @@ theorem turningPointR_pos {ε : ℝ} (hε : 0 < ε) {ℓ : ℕ} (hℓ : 1 ≤ �
   have := Real.lt_sqrt_of_sq_lt (show (1 : ℝ) ^ 2 < 1 + ε * (ℓ * (ℓ + 1)) by simpa using this)
   linarith
 
+/-- The power series 33.19.1 of `f(ε,ℓ;r)` in real form. -/
+private lemma hasSum_coulombAlpha_mul_pow (ε : ℝ) (ℓ : ℕ) (r : ℝ) :
+    HasSum (fun k => coulombAlpha ε ℓ k * r ^ (k + ℓ + 1)) (coulombEnergyF ε ℓ r) := by
+  have h := Complex.hasSum_re (hasSum_coulombfComplex ε ℓ r)
+  rw [← coulombEnergyF_eq_re_coulombfComplex] at h
+  convert h using 1
+  funext k
+  rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+
+/-- **DLMF §33.14(i)** for `f`: `f(ε,ℓ;r) ~ (2r)^{ℓ+1}/(2ℓ+1)!` as `r → 0`. -/
+theorem coulombEnergyF_isEquivalent_zero (ε : ℝ) (ℓ : ℕ) :
+    (fun r => coulombEnergyF ε ℓ r) ~[𝓝[≠] 0] (fun r => (2 * r) ^ (ℓ + 1) / (2 * ℓ + 1)!) := by
+  set α := coulombAlpha ε ℓ
+  obtain ⟨M, hM⟩ :=
+    (hasSum_coulombAlpha_mul_pow ε ℓ 2).summable.tendsto_atTop_zero.norm.bddAbove_range
+  have hb : ∀ k (r : ℝ), r ∈ Icc (-1 : ℝ) 1 → ‖α k * r ^ k‖ ≤ M * (1 / 2) ^ k := by
+    intro k r hr
+    have h1 := hM ⟨k, rfl⟩
+    simp only [norm_mul, norm_pow, Real.norm_eq_abs, abs_two] at h1 ⊢
+    have hr1 : |r| ≤ 1 := abs_le.2 hr
+    have h2 : |α k| * 2 ^ k ≤ M := by
+      refine le_trans ?_ h1
+      exact mul_le_mul_of_nonneg_left
+        (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by omega : k ≤ k + ℓ + 1)) (abs_nonneg _)
+    calc |α k| * |r| ^ k ≤ |α k| :=
+          mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ (abs_nonneg _) hr1)
+      _ = |α k| * 2 ^ k * (1 / 2) ^ k := by rw [mul_assoc, ← mul_pow]; norm_num
+      _ ≤ M * (1 / 2) ^ k := by gcongr
+  have hcont : ContinuousOn (fun r : ℝ => ∑' k, α k * r ^ k) (Icc (-1) 1) :=
+    continuousOn_tsum (fun k => by fun_prop)
+      ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left M) hb
+  have hg0 : ∑' k, α k * (0 : ℝ) ^ k = α 0 := by
+    rw [tsum_eq_single 0 fun k hk => by simp [hk]]
+    simp
+  have hα0 : α 0 = 2 ^ (ℓ + 1) / (2 * ℓ + 1)! := rfl
+  have hα0ne : α 0 ≠ 0 := by rw [hα0]; positivity
+  refine isEquivalent_of_tendsto_one ?_
+  have ht : Tendsto (fun r : ℝ => ∑' k, α k * r ^ k) (𝓝[≠] 0) (𝓝 (α 0)) := by
+    rw [← hg0]
+    exact ((hcont.continuousAt (Icc_mem_nhds (by norm_num) (by norm_num))).tendsto).mono_left
+      nhdsWithin_le_nhds
+  have h1 := ht.div_const (α 0)
+  rw [div_self hα0ne] at h1
+  refine h1.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with r (hr : r ≠ 0)
+  rw [Pi.div_apply, ← (hasSum_coulombAlpha_mul_pow ε ℓ r).tsum_eq]
+  rw [show (fun k => coulombAlpha ε ℓ k * r ^ (k + ℓ + 1)) =
+    fun k => r ^ (ℓ + 1) * (α k * r ^ k) from funext fun k => by ring]
+  rw [tsum_mul_left, hα0, mul_pow]
+  have : r ^ (ℓ + 1) ≠ 0 := pow_ne_zero _ hr
+  field_simp
+
 /-- **The regular singularity at `r = 0`** (DLMF §33.14(i)): the indices are `ℓ+1` and `-ℓ`;
 `f(ε,ℓ;r) ~ (2r)^{ℓ+1}/(2ℓ+1)!` and `h(ε,ℓ;r) ~ (2ℓ)!/(π (2r)^ℓ)` as `r → 0`. -/
 @[dlmf 33.14.i]
 theorem coulombEnergyF_coulombEnergyH_isEquivalent_zero (ε : ℝ) (ℓ : ℕ) :
     (fun r => coulombEnergyF ε ℓ r) ~[𝓝[≠] 0] (fun r => (2 * r) ^ (ℓ + 1) / (2 * ℓ + 1)!) ∧
       (fun r => coulombEnergyH ε ℓ r) ~[𝓝[≠] 0] (fun r => (2 * ℓ)! / (π * (2 * r) ^ ℓ)) := by
-  sorry
+  exact ⟨coulombEnergyF_isEquivalent_zero ε ℓ, sorry⟩
 
 /-! ### The irregular solution -/
 

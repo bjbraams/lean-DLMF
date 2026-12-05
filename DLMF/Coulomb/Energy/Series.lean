@@ -11,6 +11,7 @@ import DLMF.Coulomb.Energy.RegularSolution
 import DLMF.Coulomb.RhoEtaAsymptotics
 import DLMF.Hypergeometric.Basic.Pochhammer
 import DLMF.Coulomb.Basic.Properties
+import DLMF.Bessel.Basic.RegularizedSeries
 
 /-!
 # Coulomb functions `f`, `h`: power series in `r` and expansions in `ε`
@@ -669,7 +670,441 @@ theorem coulombEnergyH_zero_eq_besselK (ℓ : ℕ) {r : ℝ} (hr : r < 0) :
       coulombSFactor_def, ite_eq_right (not_lt.2 he.le), ite_eq_right hnq, coulombEnergyHKappa_def]
     rw [mul_add]
 
-/-! ### Expansions in `ε` -/
+/-! ### Expansions in `ε`
+
+The proof of DLMF 33.20.3 writes `α_n(ε) = 2^{n+ℓ+1} D_n/(n+2ℓ+1)!` with
+`D_n = ∑_{i+p=n} ((-1)^i/i!) P_p(ε)`, `P_p(ε) = ∑_k ε^k C_{k,p}`, and rearranges the absolutely
+summable triple series over `(k, p, m)` with `n = m + p`. -/
+
+section EpsExpansion
+
+open Finset
+
+/-- `C_{k,p} = 0` for `p < k`. -/
+private lemma coulombCkp_eq_zero_of_lt {ℓ k p : ℕ} (h : p < k) : coulombCkp ℓ k p = 0 :=
+  (coulombCkp_eq_zero ℓ).2.2 k p (Or.inl (by omega))
+
+/-- The recurrence of DLMF 33.20.6 without the range condition on `p`. -/
+private lemma coulombCkp_succ_eq (ℓ j p : ℕ) :
+    coulombCkp ℓ (j + 1) p =
+      (-(2 * (ℓ : ℝ) + p) * (if 2 ≤ p then coulombCkp ℓ j (p - 2) else 0) +
+        (if 3 ≤ p then coulombCkp ℓ j (p - 3) else 0)) / (4 * p) := by
+  by_cases h : 2 * (j + 1) ≤ p ∧ p ≤ 3 * (j + 1)
+  · simp only [coulombCkp, h, and_self, ↓reduceIte]
+  · have h0 := (coulombCkp_eq_zero ℓ).2.2
+    have e2 : (if 2 ≤ p then coulombCkp ℓ j (p - 2) else 0) = 0 := by
+      split_ifs
+      · exact h0 _ _ (by omega)
+      · rfl
+    have e3 : (if 3 ≤ p then coulombCkp ℓ j (p - 3) else 0) = 0 := by
+      split_ifs
+      · exact h0 _ _ (by omega)
+      · rfl
+    simp only [coulombCkp, h, ↓reduceIte, e2, e3, mul_zero, add_zero, zero_div]
+
+/-- The polynomial `P_p(ε) = ∑_k ε^k C_{k,p}`. -/
+private def ckpPoly (ε : ℝ) (ℓ p : ℕ) : ℝ := ∑ k ∈ range (p + 1), ε ^ k * coulombCkp ℓ k p
+
+/-- Any range `N ≥ p+1` gives `P_p(ε)`, since `C_{k,p} = 0` for `k > p`. -/
+private lemma ckpPoly_eq_sum (ε : ℝ) (ℓ : ℕ) {p N : ℕ} (hN : p + 1 ≤ N) :
+    ∑ k ∈ range N, ε ^ k * coulombCkp ℓ k p = ckpPoly ε ℓ p := by
+  rw [← Finset.sum_range_add_sum_Ico _ hN, Finset.sum_eq_zero (s := Ico _ _), add_zero, ckpPoly]
+  intro k hk
+  rw [coulombCkp_eq_zero_of_lt (by simp at hk; omega), mul_zero]
+
+/-- `P_0(ε) = 1`. -/
+private lemma ckpPoly_zero (ε : ℝ) (ℓ : ℕ) : ckpPoly ε ℓ 0 = 1 := by
+  simp [ckpPoly, coulombCkp]
+
+/-- `P_1(ε) = 0`. -/
+private lemma ckpPoly_one (ε : ℝ) (ℓ : ℕ) : ckpPoly ε ℓ 1 = 0 := by
+  simp [ckpPoly, Finset.sum_range_succ, coulombCkp]
+
+/-- The recurrence `4(p+2) P_{p+2} = -ε(2ℓ+p+2) P_p + ε P_{p-1}` (`P_{-1} = 0`). -/
+private lemma ckpPoly_add_two (ε : ℝ) (ℓ p : ℕ) :
+    4 * ((p : ℝ) + 2) * ckpPoly ε ℓ (p + 2) =
+      -ε * (2 * ℓ + p + 2) * ckpPoly ε ℓ p +
+        ε * (if p = 0 then 0 else ckpPoly ε ℓ (p - 1)) := by
+  have hp : (4 * ((p : ℝ) + 2)) ≠ 0 := by positivity
+  have key : ∀ j ∈ range (p + 2),
+      4 * ((p : ℝ) + 2) * (ε ^ (j + 1) * coulombCkp ℓ (j + 1) (p + 2)) =
+      -ε * (2 * ℓ + p + 2) * (ε ^ j * coulombCkp ℓ j p) +
+        ε * (ε ^ j * (if p = 0 then 0 else coulombCkp ℓ j (p - 1))) := by
+    intro j _
+    rw [coulombCkp_succ_eq, ite_eq_left (show 2 ≤ p + 2 by omega), Nat.add_sub_cancel]
+    rcases p with _ | q
+    · simp only [show ¬ (3 ≤ 0 + 2) by omega, ↓reduceIte]
+      push_cast
+      field_simp
+      ring
+    · rw [ite_eq_left (show 3 ≤ q + 1 + 2 by omega), ite_eq_right (show q + 1 ≠ 0 by omega),
+        show q + 1 + 2 - 3 = q by omega, Nat.add_sub_cancel]
+      push_cast
+      field_simp
+      ring
+  rw [ckpPoly, Finset.sum_range_succ', mul_add, Finset.mul_sum, Finset.sum_congr rfl key,
+    Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+    ckpPoly_eq_sum ε ℓ (N := p + 2) (by omega)]
+  have h0 : coulombCkp ℓ 0 (p + 2) = 0 := by simp [coulombCkp]
+  rw [h0]
+  rcases p with _ | q
+  · simp
+  · simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+    rw [ckpPoly_eq_sum ε ℓ (by omega)]
+    ring
+
+
+/-- `u_i = (-1)^i/i!`, the coefficients of `e^{-x}`. -/
+private def expNegCoeff (i : ℕ) : ℝ := (-1) ^ i / i !
+
+/-- `(i+1) u_{i+1} = -u_i`. -/
+private lemma expNegCoeff_succ (i : ℕ) : ((i : ℝ) + 1) * expNegCoeff (i + 1) = -expNegCoeff i := by
+  simp only [expNegCoeff, Nat.factorial_succ, Nat.cast_mul, pow_succ]
+  have : (i ! : ℝ) ≠ 0 := by positivity
+  push_cast
+  field_simp
+
+/-- The convolution `D_n = ∑_{i+p=n} u_i P_p(ε)`, so that `α_n = 2^{n+ℓ+1} D_n/(n+2ℓ+1)!`. -/
+private def alphaConv (ε : ℝ) (ℓ n : ℕ) : ℝ :=
+  ∑ x ∈ antidiagonal n, expNegCoeff x.1 * ckpPoly ε ℓ x.2
+
+/-- An auxiliary cancellation for `alphaConv_add_two`. -/
+private lemma alphaConv_aux (ε : ℝ) (ℓ n : ℕ) :
+    ∑ x ∈ antidiagonal n, (x.1 : ℝ) * expNegCoeff x.1 * ckpPoly ε ℓ x.2 +
+      ∑ x ∈ antidiagonal n, expNegCoeff x.1 *
+        (if x.2 = 0 then 0 else ckpPoly ε ℓ (x.2 - 1)) = 0 := by
+  rcases n with _ | m
+  · simp
+  · rw [Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ']
+    simp only [Nat.cast_zero, zero_mul, zero_add, ↓reduceIte, mul_zero, Nat.add_one_ne_zero,
+      Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_eq_zero fun x _ => ?_
+    linear_combination ckpPoly ε ℓ x.2 * expNegCoeff_succ x.1
+
+/-- The recurrence `4(n+2) D_{n+2} + 4 D_{n+1} + ε(n+2+2ℓ) D_n = 0`. -/
+private lemma alphaConv_add_two (ε : ℝ) (ℓ n : ℕ) :
+    4 * ((n : ℝ) + 2) * alphaConv ε ℓ (n + 2) + 4 * alphaConv ε ℓ (n + 1) +
+      ε * (n + 2 + 2 * ℓ) * alphaConv ε ℓ n = 0 := by
+  have h1 : 4 * ((n : ℝ) + 2) * alphaConv ε ℓ (n + 2) =
+      ∑ x ∈ antidiagonal (n + 2), 4 * (x.1 : ℝ) * expNegCoeff x.1 * ckpPoly ε ℓ x.2 +
+      ∑ x ∈ antidiagonal (n + 2), expNegCoeff x.1 * (4 * (x.2 : ℝ) * ckpPoly ε ℓ x.2) := by
+    rw [alphaConv, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun x hx => ?_
+    have hx' : (x.1 : ℝ) + x.2 = n + 2 := by
+      rw [mem_antidiagonal] at hx; exact_mod_cast hx
+    rw [← hx']
+    ring
+  have h2 : ∑ x ∈ antidiagonal (n + 2), 4 * (x.1 : ℝ) * expNegCoeff x.1 * ckpPoly ε ℓ x.2 =
+      -4 * alphaConv ε ℓ (n + 1) := by
+    rw [Finset.Nat.sum_antidiagonal_succ, alphaConv, Finset.mul_sum]
+    simp only [Nat.cast_zero, mul_zero, zero_mul, zero_add]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    push_cast
+    linear_combination 4 * ckpPoly ε ℓ x.2 * expNegCoeff_succ x.1
+  have h3 : ∑ x ∈ antidiagonal (n + 2), expNegCoeff x.1 * (4 * (x.2 : ℝ) * ckpPoly ε ℓ x.2) =
+      ∑ x ∈ antidiagonal n, expNegCoeff x.1 * (-ε * (2 * ℓ + x.2 + 2) * ckpPoly ε ℓ x.2 +
+        ε * (if x.2 = 0 then 0 else ckpPoly ε ℓ (x.2 - 1))) := by
+    rw [Finset.Nat.sum_antidiagonal_succ', Finset.Nat.sum_antidiagonal_succ']
+    simp only [Nat.cast_zero, mul_zero, zero_mul, zero_add, ckpPoly_one]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← ckpPoly_add_two]
+    push_cast
+    ring
+  have h4 : ∑ x ∈ antidiagonal n, expNegCoeff x.1 * (-ε * (2 * ℓ + x.2 + 2) * ckpPoly ε ℓ x.2 +
+        ε * (if x.2 = 0 then 0 else ckpPoly ε ℓ (x.2 - 1))) =
+      -ε * (n + 2 + 2 * ℓ) * alphaConv ε ℓ n +
+        ε * (∑ x ∈ antidiagonal n, (x.1 : ℝ) * expNegCoeff x.1 * ckpPoly ε ℓ x.2 +
+          ∑ x ∈ antidiagonal n, expNegCoeff x.1 *
+            (if x.2 = 0 then 0 else ckpPoly ε ℓ (x.2 - 1))) := by
+    simp only [alphaConv, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun x hx => ?_
+    have hx' : (x.2 : ℝ) = n - x.1 := by
+      rw [mem_antidiagonal] at hx
+      rw [eq_sub_iff_add_eq, ← Nat.cast_add, add_comm, hx]
+    rw [hx']
+    ring
+  rw [h1, h2, h3, h4, alphaConv_aux]
+  ring
+
+/-- `α_n(ε) = 2^{n+ℓ+1} D_n/(n+2ℓ+1)!`. -/
+private lemma coulombAlpha_eq_alphaConv (ε : ℝ) (ℓ n : ℕ) :
+    coulombAlpha ε ℓ n = 2 ^ (n + ℓ + 1) / (n + 2 * ℓ + 1)! * alphaConv ε ℓ n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih with
+    | 0, _ => simp [coulombAlpha, alphaConv, expNegCoeff, ckpPoly_zero]
+    | 1, _ =>
+      simp only [coulombAlpha, alphaConv, Finset.Nat.sum_antidiagonal_succ,
+        Finset.Nat.antidiagonal_zero, Finset.sum_singleton, expNegCoeff, zero_add, ckpPoly_zero,
+        ckpPoly_one]
+      have f1 : ((1 + 2 * ℓ + 1)! : ℝ) = (2 * ℓ + 2) * (2 * ℓ + 1)! := by
+        rw [show 1 + 2 * ℓ + 1 = 2 * ℓ + 1 + 1 by ring]; push_cast [Nat.factorial_succ]; ring
+      rw [f1]
+      field_simp
+      ring
+    | k + 2, ih =>
+      have hD := alphaConv_add_two ε ℓ k
+      rw [coulombAlpha, ih (k + 1) (by omega), ih k (by omega)]
+      have e1 : k + 1 + 2 * ℓ + 1 = k + 2 * ℓ + 1 + 1 := by ring
+      have e2 : k + 2 + 2 * ℓ + 1 = k + 2 * ℓ + 1 + 1 + 1 := by ring
+      have f1 : ((k + 2 * ℓ + 1 + 1)! : ℝ) = (k + 2 * ℓ + 2) * (k + 2 * ℓ + 1)! := by
+        push_cast [Nat.factorial_succ]; ring
+      have f2 : ((k + 2 * ℓ + 1 + 1 + 1)! : ℝ) =
+          (k + 2 * ℓ + 3) * ((k + 2 * ℓ + 2) * (k + 2 * ℓ + 1)!) := by
+        rw [← f1]; push_cast [Nat.factorial_succ]; ring
+      rw [e1, e2, f2, f1]
+      have hD' : alphaConv ε ℓ (k + 2) = -(4 * alphaConv ε ℓ (k + 1) +
+          ε * (k + 2 + 2 * ℓ) * alphaConv ε ℓ k) / (4 * ((k : ℝ) + 2)) := by
+        field_simp; linear_combination hD
+      rw [hD']
+      field_simp
+      ring
+
+/-- `|C_{k,p}| ≤ (ℓ+1)^k`. -/
+private lemma abs_coulombCkp_le (ℓ : ℕ) : ∀ k p : ℕ, |coulombCkp ℓ k p| ≤ ((ℓ : ℝ) + 1) ^ k
+  | 0, p => by
+    rw [coulombCkp_zero]
+    split_ifs <;> simp
+  | k + 1, p => by
+    have hX : (1 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ k := one_le_pow₀ (by linarith [ℓ.cast_nonneg (α := ℝ)])
+    have hA : |if 2 ≤ p then coulombCkp ℓ k (p - 2) else 0| ≤ ((ℓ : ℝ) + 1) ^ k := by
+      split_ifs
+      · exact abs_coulombCkp_le ℓ k _
+      · simp only [abs_zero]; linarith
+    have hB : |if 3 ≤ p then coulombCkp ℓ k (p - 3) else 0| ≤ ((ℓ : ℝ) + 1) ^ k := by
+      split_ifs
+      · exact abs_coulombCkp_le ℓ k _
+      · simp only [abs_zero]; linarith
+    rw [coulombCkp_succ_eq]
+    rcases Nat.eq_zero_or_pos p with rfl | hp
+    · simp only [Nat.cast_zero, mul_zero, div_zero, abs_zero]; positivity
+    have hp' : (1 : ℝ) ≤ p := by exact_mod_cast hp
+    rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4 * p), div_le_iff₀ (by positivity)]
+    calc _ ≤ (2 * ℓ + p) * |if 2 ≤ p then coulombCkp ℓ k (p - 2) else 0| +
+          |if 3 ≤ p then coulombCkp ℓ k (p - 3) else 0| := by
+          refine (abs_add_le _ _).trans ?_
+          rw [abs_mul, abs_neg, abs_of_nonneg (by positivity)]
+      _ ≤ (2 * ℓ + p) * ((ℓ : ℝ) + 1) ^ k + ((ℓ : ℝ) + 1) ^ k := by gcongr
+      _ ≤ ((ℓ : ℝ) + 1) ^ (k + 1) * (4 * p) := by
+          have h4p : 2 * (ℓ : ℝ) + p + 1 ≤ (ℓ + 1) * (4 * p) := by nlinarith
+          rw [pow_succ]
+          nlinarith [mul_le_mul_of_nonneg_left h4p (by positivity : (0 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ k)]
+
+/-- The terms `ε^k C_{k,p} (-1)^m (2r)^{m+p+ℓ+1}/(m!(m+p+2ℓ+1)!)` of the triple series behind
+DLMF 33.20.3. -/
+private def epsTerm (ε : ℝ) (ℓ : ℕ) (r : ℝ) (k p m : ℕ) : ℝ :=
+  ε ^ k * coulombCkp ℓ k p * ((-1) ^ m * (2 * r) ^ (m + p + ℓ + 1) / (m ! * (m + p + 2 * ℓ + 1)!))
+
+/-- The triple series indexed by `(n, (p, k))` with `n = m + p`. -/
+private def epsFamily (ε : ℝ) (ℓ : ℕ) (r : ℝ) (x : ℕ × ℕ × ℕ) : ℝ :=
+  if x.2.1 ≤ x.1 then epsTerm ε ℓ r x.2.2 x.2.1 (x.1 - x.2.1) else 0
+
+/-- `1 ≤ 4^n 2^{-p} 2^{-k}` for `p, k ≤ n`. -/
+private lemma one_le_four_pow_mul_half_pow {n p k : ℕ} (hpn : p ≤ n) (hkn : k ≤ n) :
+    (1 : ℝ) ≤ 4 ^ n * ((1 / 2 : ℝ) ^ p * (1 / 2 : ℝ) ^ k) := by
+  have : (1 / 4 : ℝ) ^ n ≤ (1 / 2 : ℝ) ^ p * (1 / 2 : ℝ) ^ k := by
+    calc (1 / 4 : ℝ) ^ n = (1 / 2) ^ n * (1 / 2) ^ n := by rw [← mul_pow]; norm_num
+      _ ≤ _ := mul_le_mul (pow_le_pow_of_le_one (by norm_num) (by norm_num) hpn)
+          (pow_le_pow_of_le_one (by norm_num) (by norm_num) hkn) (by positivity) (by positivity)
+  calc (1 : ℝ) = 4 ^ n * (1 / 4) ^ n := by rw [← mul_pow]; norm_num
+    _ ≤ _ := by gcongr
+
+/-- A summable bound for `epsFamily`. -/
+private lemma abs_epsFamily_le (ε : ℝ) (ℓ : ℕ) (r : ℝ) (x : ℕ × ℕ × ℕ) :
+    |epsFamily ε ℓ r x| ≤ (4 * ((|ε| + 1) * (ℓ + 1) * (2 * |r| + 1))) ^ x.1 / x.1 ! *
+      (2 * |r| + 1) ^ (ℓ + 1) * ((1 / 2 : ℝ) ^ x.2.1 * (1 / 2 : ℝ) ^ x.2.2) := by
+  obtain ⟨n, p, k⟩ := x
+  simp only [epsFamily]
+  split_ifs with hpn
+  swap
+  · simp only [abs_zero]; positivity
+  by_cases hkp : p < k
+  · simp only [epsTerm, coulombCkp_eq_zero_of_lt hkp, mul_zero, zero_mul, abs_zero]; positivity
+  push Not at hkp
+  have hm : n - p + p = n := Nat.sub_add_cancel hpn
+  set E := |ε| + 1
+  set L := (ℓ : ℝ) + 1
+  set R := 2 * |r| + 1
+  have hE : 1 ≤ E := by simp [E]
+  have hL : 1 ≤ L := by simp [L]
+  have h1 : |ε| ^ k * |coulombCkp ℓ k p| ≤ (E * L) ^ n := by
+    calc _ ≤ E ^ k * L ^ k := by
+          gcongr
+          · simp [E]
+          · exact abs_coulombCkp_le ℓ k p
+      _ = (E * L) ^ k := (mul_pow _ _ _).symm
+      _ ≤ (E * L) ^ n := pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le hE hL) (by omega)
+  have h2 : |2 * r| ^ (n - p + p + ℓ + 1) ≤ R ^ n * R ^ (ℓ + 1) := by
+    rw [hm, ← pow_add, show n + ℓ + 1 = n + (ℓ + 1) by ring]
+    gcongr
+    rw [abs_mul, abs_two]; simp [R]
+  have h3 : (n ! : ℝ) ≤ (n - p)! * (n - p + p + 2 * ℓ + 1)! := by
+    rw [hm]
+    have := Nat.factorial_le (show n ≤ n + 2 * ℓ + 1 by omega)
+    have h1' : (1 : ℝ) ≤ (n - p)! := by
+      exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.factorial_ne_zero _)
+    calc (n ! : ℝ) ≤ (n + 2 * ℓ + 1)! := by exact_mod_cast this
+      _ ≤ _ := le_mul_of_one_le_left (by positivity) h1'
+  have h4 := one_le_four_pow_mul_half_pow hpn (hkp.trans hpn)
+  rw [epsTerm, abs_mul, abs_mul, abs_div, abs_mul]
+  simp only [abs_pow, abs_neg, abs_one, one_pow, one_mul]
+  rw [abs_of_pos (by positivity : (0 : ℝ) < ((n - p)! : ℝ) * (n - p + p + 2 * ℓ + 1)!)]
+  calc |ε| ^ k * |coulombCkp ℓ k p| * (|2 * r| ^ (n - p + p + ℓ + 1) /
+        (((n - p)! : ℝ) * (n - p + p + 2 * ℓ + 1)!))
+      ≤ (E * L) ^ n * (R ^ n * R ^ (ℓ + 1) / n !) := by
+        gcongr
+      _ ≤ (E * L) ^ n * (R ^ n * R ^ (ℓ + 1) / n !) * (4 ^ n * ((1 / 2 : ℝ) ^ p * (1 / 2) ^ k)) :=
+        le_mul_of_one_le_right (by positivity) h4
+      _ = _ := by ring_nf
+
+/-- The triple series is absolutely summable. -/
+private lemma summable_epsFamily (ε : ℝ) (ℓ : ℕ) (r : ℝ) : Summable (epsFamily ε ℓ r) := by
+  have ha : Summable fun n : ℕ => (4 * ((|ε| + 1) * (ℓ + 1) * (2 * |r| + 1))) ^ n / n ! *
+      (2 * |r| + 1) ^ (ℓ + 1) :=
+    (Real.summable_pow_div_factorial _).mul_right _
+  have hg : Summable fun n : ℕ => (1 / 2 : ℝ) ^ n :=
+    summable_geometric_of_lt_one (by norm_num) (by norm_num)
+  have hb := ha.mul_of_nonneg (hg.mul_of_nonneg hg (fun _ => by positivity)
+    (fun _ => by positivity)) (fun _ => by positivity) (fun _ => by positivity)
+  exact Summable.of_norm_bounded hb fun x => abs_epsFamily_le ε ℓ r x
+
+/-- Summing the triple series over `n = m + p` fixed gives `α_n r^{n+ℓ+1}`. -/
+private lemma hasSum_epsFamily_fiber (ε : ℝ) (ℓ : ℕ) (r : ℝ) (n : ℕ) :
+    HasSum (fun y : ℕ × ℕ => epsFamily ε ℓ r (n, y)) (coulombAlpha ε ℓ n * r ^ (n + ℓ + 1)) := by
+  have hsupp : ∀ y ∉ range (n + 1) ×ˢ range (n + 1), epsFamily ε ℓ r (n, y) = 0 := by
+    rintro ⟨p, k⟩ hy
+    simp only [mem_product, mem_range, not_and_or, not_lt] at hy
+    simp only [epsFamily]
+    split_ifs with hpn
+    · rw [epsTerm, coulombCkp_eq_zero_of_lt (by omega), mul_zero, zero_mul]
+    · rfl
+  suffices heq : coulombAlpha ε ℓ n * r ^ (n + ℓ + 1) =
+      ∑ y ∈ range (n + 1) ×ˢ range (n + 1), epsFamily ε ℓ r (n, y) from
+    heq ▸ hasSum_sum_of_ne_finset_zero hsupp
+  rw [Finset.sum_product, coulombAlpha_eq_alphaConv, alphaConv, ← Finset.Nat.sum_antidiagonal_swap,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  have hpn : p ≤ n := by simp at hp; omega
+  simp only [Prod.swap, epsFamily, hpn, ↓reduceIte, epsTerm, Nat.sub_add_cancel hpn]
+  rw [← Finset.sum_mul, ckpPoly_eq_sum ε ℓ (by omega), expNegCoeff, mul_pow]
+  have h1 : ((n - p)! : ℝ) ≠ 0 := by positivity
+  have h2 : ((n + 2 * ℓ + 1)! : ℝ) ≠ 0 := by positivity
+  field_simp
+
+/-- The triple series behind DLMF 33.20.3: if `B p = ∑_m (-1)^m (2r)^{m+p+ℓ+1}/(m!(m+p+2ℓ+1)!)`
+for every `p`, then `f(ε,ℓ;r) = ∑_k ε^k ∑_{p=2k}^{3k} C_{k,p} B p`. -/
+private lemma hasSum_eps_of_bessel (ε : ℝ) (ℓ : ℕ) (r : ℝ) (B : ℕ → ℝ)
+    (hB : ∀ p, HasSum (fun m : ℕ =>
+      (-1) ^ m * (2 * r) ^ (m + p + ℓ + 1) / (m ! * (m + p + 2 * ℓ + 1)!)) (B p)) :
+    HasSum (fun k : ℕ => ε ^ k * ∑ p ∈ Icc (2 * k) (3 * k), coulombCkp ℓ k p * B p)
+      (coulombEnergyF ε ℓ r) := by
+  have hG := summable_epsFamily ε ℓ r
+  have htot : ∑' x, epsFamily ε ℓ r x = coulombEnergyF ε ℓ r :=
+    (hG.hasSum.prod_fiberwise (hasSum_epsFamily_fiber ε ℓ r)).unique (coulombEnergyF_hasSum ε ℓ r)
+  let ψ : ℕ × ℕ × ℕ → ℕ × ℕ × ℕ := fun y => (y.2.2 + y.2.1, y.2.1, y.1)
+  have hinj : Function.Injective ψ := by
+    rintro ⟨k, p, m⟩ ⟨k', p', m'⟩ h
+    simp only [ψ, Prod.mk.injEq] at h
+    simp only [Prod.mk.injEq]
+    omega
+  have hT : HasSum (epsFamily ε ℓ r ∘ ψ) (∑' x, epsFamily ε ℓ r x) := by
+    refine (hinj.hasSum_iff fun x hx => ?_).2 hG.hasSum
+    obtain ⟨n, p, k⟩ := x
+    simp only [epsFamily]
+    refine ite_eq_right fun hpn => absurd ⟨(k, p, n - p), ?_⟩ hx
+    simp only [ψ, Nat.sub_add_cancel hpn]
+  have hcomp : ∀ k p m, (epsFamily ε ℓ r ∘ ψ) (k, p, m) = epsTerm ε ℓ r k p m := by
+    intro k p m
+    simp only [Function.comp_apply, ψ, epsFamily, Nat.le_add_left, ↓reduceIte, Nat.add_sub_cancel]
+  rw [← htot]
+  refine hT.prod_fiberwise fun k => ?_
+  have hk := hT.summable.prod_factor k
+  have h1 := hk.hasSum.prod_fiberwise (g := fun p => ε ^ k * coulombCkp ℓ k p * B p) fun p => by
+    simpa only [hcomp, epsTerm] using (hB p).mul_left (ε ^ k * coulombCkp ℓ k p)
+  have h2 : HasSum (fun p => ε ^ k * coulombCkp ℓ k p * B p)
+      (ε ^ k * ∑ p ∈ Icc (2 * k) (3 * k), coulombCkp ℓ k p * B p) := by
+    rw [Finset.mul_sum, Finset.sum_congr rfl fun p _ => (mul_assoc _ _ _).symm]
+    refine hasSum_sum_of_ne_finset_zero fun p hp => ?_
+    simp only [mem_Icc, not_and_or, not_le] at hp
+    rw [(coulombCkp_eq_zero ℓ).2.2 k p (by omega), mul_zero, zero_mul]
+  rw [h2.unique h1]
+  exact hk.hasSum
+
+/-- The `m`-series of `(2r)^{p+ℓ+1} ₀F̃₁(;2ℓ+2+p;-2r)`. -/
+private lemma hasSum_epsBessel (ℓ p : ℕ) (r : ℝ) :
+    HasSum (fun m : ℕ => (-1) ^ m * (2 * r) ^ (m + p + ℓ + 1) / (m ! * (m + p + 2 * ℓ + 1)!))
+      (((2 * r : ℂ) ^ (p + ℓ + 1) *
+        regularizedHGFun (∅ : Multiset ℂ) {((2 * ℓ + 2 + p : ℕ) : ℂ)} (-(2 * r))).re) := by
+  have h := Complex.hasSum_re (((hasSum_regularized0F1 ((2 * ℓ + 2 + p : ℕ) : ℂ)
+    (-(2 * r))).mul_left ((2 * r : ℂ) ^ (p + ℓ + 1))))
+  convert h using 1
+  funext m
+  rw [regularizedHGFunCoeff_empty, show ((2 * ℓ + 2 + p : ℕ) : ℂ) + m =
+    ((m + p + 2 * ℓ + 1 : ℕ) : ℂ) + 1 by push_cast; ring, Complex.Gamma_nat_eq_factorial]
+  rw [show (2 * r : ℂ) ^ (p + ℓ + 1) * (1 / ((m ! : ℂ) * ((m + p + 2 * ℓ + 1)! : ℕ)) *
+      (-(2 * (r : ℂ))) ^ m) = (((-1) ^ m * (2 * r) ^ (m + p + ℓ + 1) /
+        (m ! * (m + p + 2 * ℓ + 1)!) : ℝ) : ℂ) by rw [neg_pow]; push_cast; ring,
+    Complex.ofReal_re]
+
+/-- `x^{(p+1)/2} = (√x)^{p+1}` for `x ≥ 0`. -/
+private lemma rpow_half_succ_eq_sqrt_pow {x : ℝ} (hx : 0 ≤ x) (p : ℕ) :
+    x ^ (((p : ℝ) + 1) / 2) = Real.sqrt x ^ (p + 1) := by
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hx]
+  push_cast
+  ring_nf
+
+/-- For `s ≥ 0`, `s^{p+1} s^{2ℓ+1+p} = (s²)^{p+ℓ+1}` in `ℂ`. -/
+private lemma ofReal_pow_mul_pow_eq (s : ℝ) (ℓ p : ℕ) :
+    (s : ℂ) ^ (p + 1) * (s : ℂ) ^ (2 * ℓ + 1 + p) = ((s : ℂ) ^ 2) ^ (p + ℓ + 1) := by
+  rw [← pow_add, ← pow_mul]
+  ring_nf
+
+/-- For `r > 0`, `(2r)^{p+ℓ+1} ₀F̃₁(;2ℓ+2+p;-2r) = (2r)^{(p+1)/2} J_{2ℓ+1+p}((8r)^{1/2})`. -/
+private lemma epsBessel_eq_besselJ (ℓ p : ℕ) {r : ℝ} (hr : 0 < r) :
+    ((2 * r : ℂ) ^ (p + ℓ + 1) *
+        regularizedHGFun (∅ : Multiset ℂ) {((2 * ℓ + 2 + p : ℕ) : ℂ)} (-(2 * r))).re =
+      (2 * r) ^ (((p : ℝ) + 1) / 2) * (besselJ (2 * ℓ + 1 + p) (Real.sqrt (8 * r))).re := by
+  rw [← Complex.re_ofReal_mul, rpow_half_succ_eq_sqrt_pow (by positivity)]
+  congr 1
+  rw [Complex.besselJ, show (2 * (ℓ : ℂ) + 1 + p) = ((2 * ℓ + 1 + p : ℕ) : ℂ) by push_cast; ring,
+    cpow_natCast, show ((Real.sqrt (8 * r) : ℝ) : ℂ) / 2 = ((Real.sqrt (8 * r) / 2 : ℝ) : ℂ) by
+      push_cast; ring, sqrt_eight_mul_div_two r, Complex.ofReal_pow, ← mul_assoc,
+    ofReal_pow_mul_pow_eq]
+  have hsq : ((Real.sqrt (2 * r) : ℝ) : ℂ) ^ 2 = 2 * r := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity)]; push_cast; ring
+  rw [hsq, show (((2 * ℓ + 1 + p : ℕ) : ℂ)) + 1 = ((2 * ℓ + 2 + p : ℕ) : ℂ) by push_cast; ring,
+    Multiset.empty_eq_zero]
+
+/-- For `r < 0`, `(2r)^{p+ℓ+1} ₀F̃₁(;2ℓ+2+p;-2r) =
+(-1)^{ℓ+1+p} (2|r|)^{(p+1)/2} I_{2ℓ+1+p}((8|r|)^{1/2})`. -/
+private lemma epsBessel_eq_besselI (ℓ p : ℕ) {r : ℝ} (hr : r < 0) :
+    ((2 * r : ℂ) ^ (p + ℓ + 1) *
+        regularizedHGFun (∅ : Multiset ℂ) {((2 * ℓ + 2 + p : ℕ) : ℂ)} (-(2 * r))).re =
+      (-1) ^ (ℓ + 1 + p) * (2 * |r|) ^ (((p : ℝ) + 1) / 2) *
+        (besselI (2 * ℓ + 1 + p) (Real.sqrt (8 * |r|))).re := by
+  rw [← Complex.re_ofReal_mul, rpow_half_succ_eq_sqrt_pow (by positivity)]
+  congr 1
+  rw [besselI, show (2 * (ℓ : ℂ) + 1 + p) = ((2 * ℓ + 1 + p : ℕ) : ℂ) by push_cast; ring,
+    cpow_natCast, show ((Real.sqrt (8 * |r|) : ℝ) : ℂ) / 2 = ((Real.sqrt (8 * |r|) / 2 : ℝ) : ℂ) by
+      push_cast; ring, sqrt_eight_mul_div_two |r|]
+  have hsq : ((Real.sqrt (2 * |r|) : ℝ) : ℂ) ^ 2 = -(2 * r) := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity), abs_of_neg hr]; push_cast; ring
+  have h4 : ((Real.sqrt (8 * |r|) : ℝ) : ℂ) ^ 2 / 4 = -(2 * r) := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (by positivity), abs_of_neg hr]; push_cast; ring
+  rw [h4, show (((2 * ℓ + 1 + p : ℕ) : ℂ)) + 1 = ((2 * ℓ + 2 + p : ℕ) : ℂ) by push_cast; ring]
+  push_cast
+  rw [show ((-1 : ℂ)) ^ (ℓ + 1 + p) * (Real.sqrt (2 * |r|) : ℂ) ^ (p + 1) *
+      ((Real.sqrt (2 * |r|) : ℂ) ^ (2 * ℓ + 1 + p) * regularizedHGFun ∅ {2 * (ℓ : ℂ) + 2 + p}
+        (-(2 * (r : ℂ)))) =
+      (-1) ^ (ℓ + 1 + p) * ((Real.sqrt (2 * |r|) : ℂ) ^ (p + 1) *
+        (Real.sqrt (2 * |r|) : ℂ) ^ (2 * ℓ + 1 + p)) *
+        regularizedHGFun ∅ {2 * (ℓ : ℂ) + 2 + p} (-(2 * (r : ℂ))) by ring,
+    ofReal_pow_mul_pow_eq, hsq, show p + ℓ + 1 = ℓ + 1 + p by ring, ← mul_pow]
+  congr 2
+  ring
+
+end EpsExpansion
 
 /-- **DLMF 33.20.3–33.20.4**: for `r > 0` and every real `ε`,
 `f(ε,ℓ;r) = ∑_{k≥0} ε^k 𝖥_k(ℓ;r)` with
@@ -680,7 +1115,9 @@ theorem coulombEnergyF_hasSum_eps_pos (ε : ℝ) (ℓ : ℕ) {r : ℝ} (hr : 0 <
         (2 * r) ^ (((p : ℝ) + 1) / 2) * coulombCkp ℓ k p *
           (besselJ (2 * ℓ + 1 + p) (Real.sqrt (8 * r))).re)
       (coulombEnergyF ε ℓ r) := by
-  sorry
+  convert hasSum_eps_of_bessel ε ℓ r _ (fun p => (epsBessel_eq_besselJ ℓ p hr) ▸
+    hasSum_epsBessel ℓ p r) using 3 with k
+  exact Finset.sum_congr rfl fun p _ => by ring
 
 /-- **DLMF 33.20.3, 33.20.5**: for `r < 0` and every real `ε`,
 `f(ε,ℓ;r) = ∑_{k≥0} ε^k 𝖥_k(ℓ;r)` with
@@ -691,7 +1128,9 @@ theorem coulombEnergyF_hasSum_eps_neg (ε : ℝ) (ℓ : ℕ) {r : ℝ} (hr : r <
         (-1) ^ (ℓ + 1 + p) * (2 * |r|) ^ (((p : ℝ) + 1) / 2) * coulombCkp ℓ k p *
           (besselI (2 * ℓ + 1 + p) (Real.sqrt (8 * |r|))).re)
       (coulombEnergyF ε ℓ r) := by
-  sorry
+  convert hasSum_eps_of_bessel ε ℓ r _ (fun p => (epsBessel_eq_besselI ℓ p hr) ▸
+    hasSum_epsBessel ℓ p r) using 3 with k
+  exact Finset.sum_congr rfl fun p _ => by ring
 
 /-- **DLMF 33.20.7–33.20.8**: for `r > 0`, as `ε → 0` (from either side),
 `h(ε,ℓ;r) ~ -A(ε,ℓ) ∑_{k≥0} ε^k 𝖧_k(ℓ;r)` with
