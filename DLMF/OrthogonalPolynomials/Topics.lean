@@ -16,6 +16,7 @@ import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.RingTheory.PowerSeries.Derivative
 
 /-!
 # Topics in orthogonal polynomials (AAR Chapter 7)
@@ -51,6 +52,225 @@ the case `α + β = -1`.
 -/
 
 public section
+
+namespace DLMF.OrthogonalPolynomials
+
+section CesaroBinomial
+
+open Finset PowerSeries
+open scoped PowerSeries
+
+/-- The coefficients of `(1 - X) F` above the constant term. -/
+private theorem coeff_one_sub_X_mul (F : ℝ⟦X⟧) (n : ℕ) :
+    coeff (n + 1) ((1 - X) * F) = coeff (n + 1) F - coeff n F := by
+  rw [sub_mul, one_mul, map_sub, coeff_succ_X_mul]
+
+/-- The constant coefficient of `(1 - X) F`. -/
+private theorem coeff_zero_one_sub_X_mul (F : ℝ⟦X⟧) : coeff 0 ((1 - X) * F) = coeff 0 F := by
+  simp [sub_mul]
+
+/-- The coefficients of `(1 - a X + X²) F` from degree two on. -/
+private theorem coeff_quad_mul (a : ℝ) (F : ℝ⟦X⟧) (n : ℕ) :
+    coeff (n + 2) ((1 - C a * X + X ^ 2) * F) =
+      coeff (n + 2) F - a * coeff (n + 1) F + coeff n F := by
+  rw [add_mul, sub_mul, one_mul, mul_assoc, pow_two, mul_assoc, map_add, map_sub, coeff_C_mul,
+    coeff_succ_X_mul, coeff_succ_X_mul, coeff_succ_X_mul]
+
+/-- The linear coefficient of `(1 - a X + X²) F`. -/
+private theorem coeff_one_quad_mul (a : ℝ) (F : ℝ⟦X⟧) :
+    coeff 1 ((1 - C a * X + X ^ 2) * F) = coeff 1 F - a * coeff 0 F := by
+  rw [add_mul, sub_mul, one_mul, mul_assoc, pow_two, mul_assoc, map_add, map_sub, coeff_C_mul,
+    coeff_succ_X_mul, coeff_succ_X_mul, coeff_zero_X_mul, add_zero]
+
+/-- The constant coefficient of `(1 - a X + X²) F`. -/
+private theorem coeff_zero_quad_mul (a : ℝ) (F : ℝ⟦X⟧) :
+    coeff 0 ((1 - C a * X + X ^ 2) * F) = coeff 0 F := by
+  simp [add_mul, sub_mul, pow_two, mul_assoc]
+
+/-- The cosine sequence satisfies the Chebyshev recurrence. -/
+private theorem cos_succ_succ_mul (θ : ℝ) (n : ℕ) :
+    Real.cos ((n + 2 : ℕ) * θ) = 2 * Real.cos θ * Real.cos ((n + 1 : ℕ) * θ) -
+      Real.cos (n * θ) := by
+  have h1 : ((n + 2 : ℕ) : ℝ) * θ = (n + 1 : ℕ) * θ + θ := by push_cast; ring
+  have h2 : (n : ℝ) * θ = (n + 1 : ℕ) * θ - θ := by push_cast; ring
+  rw [h1, h2, Real.cos_add, Real.cos_sub]
+  ring
+
+
+/-- The coefficient `(a)_k / k!` of `(1 - X)^(-a)`. -/
+private noncomputable def binomSeriesCoeff (a : ℝ) (k : ℕ) : ℝ :=
+  (ascPochhammer ℝ k).eval a / (k.factorial : ℝ)
+
+/-- The constant coefficient `(a)_0 / 0! = 1`. -/
+private theorem binomSeriesCoeff_zero (a : ℝ) : binomSeriesCoeff a 0 = 1 := by
+  simp [binomSeriesCoeff]
+
+/-- Pascal's rule for `(a)_k / k!`. -/
+private theorem binomSeriesCoeff_succ_sub (a : ℝ) (k : ℕ) :
+    binomSeriesCoeff (a + 1) (k + 1) - binomSeriesCoeff (a + 1) k = binomSeriesCoeff a (k + 1) := by
+  have h1 : (ascPochhammer ℝ (k + 1)).eval a = a * (ascPochhammer ℝ k).eval (a + 1) := by
+    rw [ascPochhammer_succ_left]
+    simp only [Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_comp, Polynomial.eval_add,
+      Polynomial.eval_one]
+  simp only [binomSeriesCoeff]
+  rw [h1, ascPochhammer_succ_eval, Nat.factorial_succ]
+  push_cast
+  field_simp
+  ring
+
+/-- The absorption rule `(k + 1) (a)_{k+1}/(k+1)! = (a + k) (a)_k / k!`. -/
+private theorem succ_mul_binomSeriesCoeff (a : ℝ) (k : ℕ) :
+    ((k : ℝ) + 1) * binomSeriesCoeff a (k + 1) = (a + k) * binomSeriesCoeff a k := by
+  simp only [binomSeriesCoeff]
+  rw [ascPochhammer_succ_eval, Nat.factorial_succ]
+  push_cast
+  field_simp
+
+/-- `(1 - X) · mk (a+1)-coefficients = mk a-coefficients`. -/
+private theorem one_sub_X_mul_binomSeries (a : ℝ) :
+    (1 - X) * mk (binomSeriesCoeff (a + 1)) = mk (binomSeriesCoeff a) := by
+  ext n
+  rcases n with _ | n
+  · rw [coeff_zero_one_sub_X_mul]; simp [binomSeriesCoeff_zero]
+  · rw [coeff_one_sub_X_mul, coeff_mk, coeff_mk, coeff_mk, binomSeriesCoeff_succ_sub]
+
+
+/-- The series of `2 + 2 cos((j+1)θ)`, the derivative of `-log((1-X)²(1-2cos θ X+X²))`. -/
+private theorem logDeriv_series_mul (θ : ℝ) :
+    (1 - X) * (1 - 2 * C (Real.cos θ) * X + X ^ 2) *
+        mk (fun j : ℕ => 2 + 2 * Real.cos ((j + 1 : ℕ) * θ)) =
+      2 * (1 - 2 * C (Real.cos θ) * X + X ^ 2) + 2 * ((C (Real.cos θ) - X) * (1 - X)) := by
+  have hE : (1 - 2 * C (Real.cos θ) * X + X ^ 2 : ℝ⟦X⟧) = 1 - C (2 * Real.cos θ) * X + X ^ 2 := by
+    rw [map_mul, map_ofNat]
+  have h1 : (1 - X) * mk (fun _ : ℕ => (1 : ℝ)) = 1 := by
+    ext n
+    rcases n with _ | n
+    · rw [coeff_zero_one_sub_X_mul]; simp
+    · rw [coeff_one_sub_X_mul]; simp
+  have h2 : (1 - C (2 * Real.cos θ) * X + X ^ 2) * mk (fun j : ℕ => Real.cos ((j + 1 : ℕ) * θ)) =
+      C (Real.cos θ) - X := by
+    ext n
+    rcases n with _ | _ | n
+    · rw [coeff_zero_quad_mul]; simp
+    · rw [coeff_one_quad_mul]; simp
+      rw [show ((1 : ℝ) + 1) * θ = 2 * θ by ring, Real.cos_two_mul]; ring
+    · rw [coeff_quad_mul]
+      simp only [coeff_mk, map_sub, coeff_C, coeff_X, show n + 2 ≠ 0 by omega,
+        show n + 2 ≠ 1 by omega, ↓reduceIte, sub_zero]
+      have := cos_succ_succ_mul θ (n + 1)
+      push_cast at this ⊢
+      rw [show (n : ℝ) + 2 + 1 = n + 1 + 2 by ring]
+      linear_combination this
+  have hmk : mk (fun j : ℕ => 2 + 2 * Real.cos ((j + 1 : ℕ) * θ)) =
+      2 * mk (fun _ : ℕ => (1 : ℝ)) + 2 * mk (fun j : ℕ => Real.cos ((j + 1 : ℕ) * θ)) := by
+    ext n
+    simp only [coeff_mk, map_add]
+    rw [show (2 : ℝ⟦X⟧) = C 2 by rw [map_ofNat], coeff_C_mul, coeff_C_mul, coeff_mk, coeff_mk]
+    ring
+  rw [hE, hmk]
+  linear_combination (2 * (1 - C (2 * Real.cos θ) * X + X ^ 2)) * h1 + (2 * (1 - X)) * h2
+
+
+/-- The Gegenbauer recurrence as a differential equation for the generating series:
+`(1 - 2xX + X²) Q' = 2ν (x - X) Q`. -/
+private theorem gegenbauer_series_deriv {ν x : ℝ} (Cg : ℕ → ℝ) (h0 : Cg 0 = 1)
+    (h1 : Cg 1 = 2 * ν * x)
+    (hrec : ∀ n : ℕ, ((n : ℝ) + 2) * Cg (n + 2) =
+      2 * (n + ν + 1) * x * Cg (n + 1) - (n + 2 * ν) * Cg n) :
+    (1 - 2 * C x * X + X ^ 2) * d⁄dX (mk Cg) = 2 * C ν * ((C x - X) * mk Cg) := by
+  have hlin (m : ℕ) : coeff (m + 1) ((C x - X) * mk Cg) = x * Cg (m + 1) - Cg m := by
+    rw [sub_mul, map_sub, coeff_C_mul, coeff_succ_X_mul, coeff_mk, coeff_mk]
+  have hlin0 : coeff 0 ((C x - X) * mk Cg) = x * Cg 0 := by
+    rw [sub_mul, map_sub, coeff_C_mul, coeff_zero_X_mul, coeff_mk, sub_zero]
+  rw [show (2 : ℝ⟦X⟧) * C x = C (2 * x) by rw [map_mul, map_ofNat],
+    show (2 : ℝ⟦X⟧) * C ν = C (2 * ν) by rw [map_mul, map_ofNat]]
+  ext m
+  rw [coeff_C_mul]
+  rcases m with _ | _ | m
+  · rw [coeff_zero_quad_mul, coeff_derivative, hlin0, coeff_mk, h1, h0]
+    ring
+  · rw [coeff_one_quad_mul, coeff_derivative, coeff_derivative, hlin, coeff_mk, coeff_mk]
+    have := hrec 0
+    push_cast at this ⊢
+    linear_combination this
+  · rw [coeff_quad_mul, coeff_derivative, coeff_derivative, coeff_derivative, hlin, coeff_mk,
+      coeff_mk, coeff_mk]
+    have := hrec (m + 1)
+    push_cast at this ⊢
+    linear_combination this
+
+/-- The binomial series `(1 - X)^(-a)` satisfies `(1 - X) P' = a P`. -/
+private theorem binomSeries_deriv (a : ℝ) :
+    (1 - X) * d⁄dX (mk (binomSeriesCoeff a)) = C a * mk (binomSeriesCoeff a) := by
+  ext m
+  rw [coeff_C_mul]
+  rcases m with _ | m
+  · rw [coeff_zero_one_sub_X_mul, coeff_derivative, coeff_mk, coeff_mk]
+    have := succ_mul_binomSeriesCoeff a 0
+    simp only [zero_add, Nat.cast_zero, add_zero, one_mul] at this ⊢
+    linarith
+  · rw [coeff_one_sub_X_mul, coeff_derivative, coeff_derivative]
+    simp only [coeff_mk]
+    have h1 := succ_mul_binomSeriesCoeff a (m + 1)
+    push_cast at h1 ⊢
+    linear_combination h1
+
+/-- AAR Lemma 7.6.3 in coefficient form: `(1 - X)^(-2ν) Σ C_k X^k` has nonnegative coefficients,
+because it satisfies `F' = ν S F` with `S = Σ (2 + 2 cos((j+1)θ)) X^j`. -/
+private theorem coeff_binomSeries_mul_gegenbauer_nonneg {ν θ : ℝ} (hν : 0 < ν) (Cg : ℕ → ℝ)
+    (h0 : Cg 0 = 1) (h1 : Cg 1 = 2 * ν * Real.cos θ)
+    (hrec : ∀ n : ℕ, ((n : ℝ) + 2) * Cg (n + 2) =
+      2 * (n + ν + 1) * Real.cos θ * Cg (n + 1) - (n + 2 * ν) * Cg n) (m : ℕ) :
+    0 ≤ coeff m (mk (binomSeriesCoeff (2 * ν)) * mk Cg) := by
+  set E : ℝ⟦X⟧ := 1 - 2 * C (Real.cos θ) * X + X ^ 2
+  set S : ℝ⟦X⟧ := mk fun j : ℕ => 2 + 2 * Real.cos ((j + 1 : ℕ) * θ)
+  set F : ℝ⟦X⟧ := mk (binomSeriesCoeff (2 * ν)) * mk Cg
+  have hQ := gegenbauer_series_deriv Cg h0 h1 hrec
+  have hP0 := binomSeries_deriv (2 * ν)
+  rw [map_mul, map_ofNat] at hP0
+  have hS : (1 - X) * E * S = 2 * E + 2 * ((C (Real.cos θ) - X) * (1 - X)) :=
+    logDeriv_series_mul θ
+  have hD : (1 - X) * E ≠ 0 := by
+    intro h
+    have := congrArg (coeff 0) h
+    simp [E] at this
+  have hF' : d⁄dX F = C ν * (S * F) := by
+    refine mul_left_cancel₀ hD ?_
+    simp only [F, Derivation.leibniz, smul_eq_mul]
+    linear_combination (E * mk Cg) * hP0 + ((1 - X) * mk (binomSeriesCoeff (2 * ν))) * hQ -
+      (C ν * mk (binomSeriesCoeff (2 * ν)) * mk Cg) * hS
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    rcases m with _ | m
+    · simp [F, coeff_mul, h0, binomSeriesCoeff_zero]
+    · have hc := congrArg (coeff m) hF'
+      rw [coeff_derivative, coeff_C_mul, coeff_mul m S F] at hc
+      have hs : 0 ≤ ∑ p ∈ Finset.antidiagonal m, coeff p.1 S * coeff p.2 F :=
+        Finset.sum_nonneg fun p hp => by
+          have hp2 : p.2 < m + 1 := by
+            have := Finset.mem_antidiagonal.mp hp; omega
+          refine mul_nonneg ?_ (ih _ hp2)
+          simp only [S, coeff_mk]
+          nlinarith [Real.neg_one_le_cos (((p.1 + 1 : ℕ) : ℝ) * θ)]
+      nlinarith [mul_nonneg hν.le hs, (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+
+/-- AAR Corollary 7.6.4 in abstract form. -/
+private theorem binomial_gegenbauer_sum_nonneg_of_recurrence {ν θ : ℝ} (hν : 0 < ν) (Cg : ℕ → ℝ)
+    (h0 : Cg 0 = 1) (h1 : Cg 1 = 2 * ν * Real.cos θ)
+    (hrec : ∀ n : ℕ, ((n : ℝ) + 2) * Cg (n + 2) =
+      2 * (n + ν + 1) * Real.cos θ * Cg (n + 1) - (n + 2 * ν) * Cg n) (n : ℕ) :
+    0 ≤ ∑ k ∈ range (n + 1), binomSeriesCoeff (2 * ν) (n - k) * Cg k := by
+  have hc := coeff_binomSeries_mul_gegenbauer_nonneg hν Cg h0 h1 hrec n
+  rw [mul_comm, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun i j => coeff i (mk Cg) * coeff j (mk (binomSeriesCoeff (2 * ν))))] at hc
+  convert hc using 1
+  refine Finset.sum_congr rfl fun k _ => ?_
+  simp only [coeff_mk]
+  ring
+
+end CesaroBinomial
+
+end DLMF.OrthogonalPolynomials
 
 open Complex Polynomial
 open scoped Real Nat
@@ -627,13 +847,90 @@ theorem vietoris_inequality (n : ℕ) {θ : ℝ} (hθ : 0 ≤ θ) (hθπ : θ �
       (Nat.choose (2 * (k / 2)) (k / 2) / (2 : ℝ) ^ (2 * (k / 2))) * Real.cos (k * θ) := by
   sorry
 
+/-- The complex Pochhammer symbol at a real point is real. -/
+private theorem pochhammer_ofReal_eq (a : ℝ) (j : ℕ) :
+    DLMF.Hypergeometric.pochhammer (a : ℂ) j = ((ascPochhammer ℝ j).eval a : ℝ) := by
+  induction j with
+  | zero => simp [DLMF.Hypergeometric.pochhammer_zero]
+  | succ j ih =>
+    rw [DLMF.Hypergeometric.pochhammer_succ, ascPochhammer_succ_eval, ih]
+    push_cast
+    ring
+
+/-- The Gegenbauer polynomial of degree one, for `0 < Re λ`. -/
+private theorem ultrasphericalPolynomial_one_eq' {lam : ℂ} (hlam : 0 < lam.re) (x : ℂ) :
+    ultrasphericalPolynomial lam 1 x = 2 * lam * x := by
+  have h : lam + 1 / 2 ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+    linarith
+  have h3 : (2 : ℂ) * lam + 1 ≠ 0 := by
+    intro h'
+    apply h
+    linear_combination h' / 2
+  unfold ultrasphericalPolynomial
+  rw [ordinaryHypergeometric_eq_sum_neg_nat]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, gaussHypergeometricCoeff,
+      pochhammer_zero, pochhammer_one,
+    Nat.cast_one, Nat.factorial_one, pow_zero, pow_one, zero_add, mul_one, div_one]
+  field_simp
+  ring
+
+/-- The unnormalized Gegenbauer recurrence, for `0 < Re λ`. -/
+private theorem ultrasphericalPolynomial_recurrence' {μ : ℂ} (hμ : 0 < μ.re) (n : ℕ) (x : ℂ) :
+    (n + 2 : ℂ) * ultrasphericalPolynomial μ (n + 2) x =
+      2 * (n + μ + 1) * x * ultrasphericalPolynomial μ (n + 1) x - (n + 2 * μ) *
+          ultrasphericalPolynomial μ n x := by
+  have h := ultrasphericalPolynomial_normalized_recurrence hμ n x
+  have h1 : ∀ m : ℕ, ultrasphericalPolynomial μ m 1 = pochhammer (2 * μ) m / m.factorial := by
+    intro m
+    unfold ultrasphericalPolynomial
+    simp
+  have h2μ : ∀ k : ℕ, 2 * μ ≠ -(k : ℂ) := Complex.ne_neg_natCast_of_re_pos (by
+    simp only [Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero]
+    linarith)
+  have hA : pochhammer (2 * μ) n ≠ 0 := pochhammer_ne_zero_of_not_neg_nat h2μ n
+  have hB : 2 * μ + n ≠ 0 := by simpa only [ne_eq, eq_neg_iff_add_eq_zero] using h2μ n
+  have hC : 2 * μ + (n + 1 : ℕ) ≠ 0 := by
+    simpa only [ne_eq, eq_neg_iff_add_eq_zero] using h2μ (n + 1)
+  have hf : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+  have hn1 : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast n.succ_ne_zero
+  have hn2 : (n : ℂ) + 1 + 1 ≠ 0 := by exact_mod_cast (n + 1).succ_ne_zero
+  rw [h1, h1, h1, pochhammer_succ (2 * μ) (n + 1), pochhammer_succ (2 * μ) n, Nat.factorial_succ,
+    Nat.factorial_succ] at h
+  push_cast at h hC ⊢
+  field_simp at h
+  apply mul_left_cancel₀ hC
+  linear_combination h
+
 /-- Positivity of Cesàro sums of ultraspherical polynomials, AAR Corollary 7.6.4. -/
 theorem ultrasphericalPolynomial_cesaro_nonneg {lam : ℝ} (hlam : 0 < lam) (n : ℕ) {x : ℝ}
     (hx : |x| ≤ 1) :
     0 ≤ (∑ k ∈ Finset.range (n + 1),
       pochhammer (2 * (lam : ℂ)) (n - k) / (n - k).factorial *
           ultrasphericalPolynomial lam k x).re := by
-  sorry
+  have hcos : Real.cos (Real.arccos x) = x :=
+    Real.cos_arccos (abs_le.mp hx).1 (abs_le.mp hx).2
+  have hlam' : 0 < (lam : ℂ).re := by simpa using hlam
+  have h := binomial_gegenbauer_sum_nonneg_of_recurrence (θ := Real.arccos x) hlam
+    (fun k => (ultrasphericalPolynomial lam k x).re) (by simp [ultrasphericalPolynomial_zero])
+    (by simp only [ultrasphericalPolynomial_one_eq' hlam', hcos]; simp [Complex.mul_re])
+    (fun m => by
+      have h := congrArg Complex.re (ultrasphericalPolynomial_recurrence' hlam' m (x : ℂ))
+      simp only [Complex.mul_re, Complex.sub_re, Complex.add_re, Complex.natCast_re,
+        Complex.natCast_im, Complex.ofReal_re, Complex.ofReal_im, Complex.re_ofNat,
+        Complex.im_ofNat, Complex.add_im, Complex.mul_im, Complex.one_re, Complex.one_im,
+        mul_zero, zero_mul, sub_zero, add_zero] at h
+      rw [hcos]
+      linear_combination h) n
+  convert h using 1
+  rw [Complex.re_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [show (2 : ℂ) * (lam : ℂ) = ((2 * lam : ℝ) : ℂ) by push_cast; ring, pochhammer_ofReal_eq,
+    show (((ascPochhammer ℝ (n - k)).eval (2 * lam) : ℝ) : ℂ) / ((n - k).factorial : ℂ) =
+      ((binomSeriesCoeff (2 * lam) (n - k) : ℝ) : ℂ) by simp [binomSeriesCoeff],
+    Complex.re_ofReal_mul]
 
 /-- A real number with arbitrarily small nonzero integer linear forms `A + B ξ`, of size at
 most `3 (9/10)^n`, is irrational. Andrews–Askey–Roy, *Special Functions*, Lemma 7.7.1. -/

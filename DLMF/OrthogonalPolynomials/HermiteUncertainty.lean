@@ -9,8 +9,14 @@ public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Analysis.SpecialFunctions.Bessel
 public import Mathlib.MeasureTheory.Function.L2Space
+public import DLMF.OrthogonalPolynomials.ClassicalWeights
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.InnerProductSpace.l2Space
+import DLMF.OrthogonalPolynomials.Classical
+import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
+import TauCeti.Analysis.InnerProductSpace.PolynomialCompleteness
+import TauCeti.Analysis.InnerProductSpace.WeightedOrthogonalBasis
 
 /-!
 # Hardy's and Roosenraad's Hermite uncertainty theorems
@@ -154,6 +160,237 @@ theorem memLp_generalizedHermiteFunction {α : ℝ} (hα : -1 < α) (j : ℕ) :
   · simp_rw [hre]
     simpa using hS _ (α + 1 / 2) 1 _ _ (by linarith)
 
+section GeneralizedHermiteBasis
+
+open Polynomial Set
+open scoped Nat
+
+/-- Orthogonality and squared norm of the real Laguerre polynomials on `(0, ∞)` for the weight
+`y^β e^{-y}`: the integral is `Γ(l + β + 1)/l!` on the diagonal and `0` off it. -/
+theorem integral_Ioi_laguerreReal_mul {β : ℝ} (hβ : -1 < β) (k l : ℕ) :
+    (∫ y in Ioi (0 : ℝ), y ^ β * Real.exp (-y) *
+      ((laguerreRealPolynomial β k).eval y * (laguerreRealPolynomial β l).eval y)) =
+      if k = l then Real.Gamma (l + β + 1) / l ! else 0 := by
+  have hpt : ∀ y ∈ Ioi (0 : ℝ), (((y ^ β * Real.exp (-y) *
+      ((laguerreRealPolynomial β k).eval y * (laguerreRealPolynomial β l).eval y) : ℝ)) : ℂ) =
+      laguerrePolynomialL β k y * laguerrePolynomialL β l y * (y : ℂ) ^ (β : ℂ) *
+        Complex.exp (-(y : ℂ)) := by
+    intro y hy
+    push_cast
+    rw [eval_laguerreRealPolynomial, eval_laguerreRealPolynomial,
+      Complex.ofReal_cpow (le_of_lt hy)]
+    ring
+  have hc := setIntegral_congr_fun (μ := volume) measurableSet_Ioi hpt
+  rw [integral_complex_ofReal] at hc
+  split_ifs with hkl
+  · subst hkl
+    have hn := laguerrePolynomialL_norm hβ k
+    have h2 : (∫ y in Ioi (0 : ℝ), laguerrePolynomialL β k y * laguerrePolynomialL β k y *
+        (y : ℂ) ^ (β : ℂ) * Complex.exp (-(y : ℂ))) =
+        ∫ y in Ioi (0 : ℝ), laguerrePolynomialL β k y ^ 2 * Complex.exp (-(y : ℂ)) *
+          (y : ℂ) ^ (β : ℂ) := by
+      refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+      ring
+    rw [h2, hn] at hc
+    have hG : Complex.Gamma (k + (β : ℂ) + 1) = ((Real.Gamma (k + β + 1) : ℝ) : ℂ) := by
+      rw [← Complex.Gamma_ofReal]; push_cast; rfl
+    rw [hG] at hc
+    exact_mod_cast hc
+  · rw [laguerrePolynomialL_orthogonal hβ hkl] at hc
+    exact_mod_cast hc
+
+/-- The Laguerre orthogonality relation transported to `ℝ` by `y = x²`: for the weight
+`|x|^(2β+1) e^{-x²}` the polynomials `L_k^{(β)}(x²)` are orthogonal with squared norm
+`Γ(k + β + 1)/k!`. -/
+theorem integral_abs_rpow_laguerreReal_sq_mul {β : ℝ} (hβ : -1 < β) (k l : ℕ) :
+    (∫ x : ℝ, |x| ^ (2 * β + 1) * Real.exp (-x ^ 2) *
+      ((laguerreRealPolynomial β k).eval (x ^ 2) * (laguerreRealPolynomial β l).eval (x ^ 2))) =
+      if k = l then Real.Gamma (l + β + 1) / l ! else 0 := by
+  set F : ℝ → ℝ := fun t => t ^ (2 * β + 1) * Real.exp (-t ^ 2) *
+    ((laguerreRealPolynomial β k).eval (t ^ 2) * (laguerreRealPolynomial β l).eval (t ^ 2))
+  have hF : (fun x : ℝ => |x| ^ (2 * β + 1) * Real.exp (-x ^ 2) *
+      ((laguerreRealPolynomial β k).eval (x ^ 2) * (laguerreRealPolynomial β l).eval (x ^ 2))) =
+      fun x => F |x| := by
+    funext x
+    simp only [F, sq_abs]
+  set g : ℝ → ℝ := fun y => (1 / 2 : ℝ) * (y ^ β * Real.exp (-y) *
+      ((laguerreRealPolynomial β k).eval y * (laguerreRealPolynomial β l).eval y))
+  have hsub := integral_comp_rpow_Ioi g (p := 2) two_ne_zero
+  have hpt : ∀ x ∈ Ioi (0 : ℝ), (|(2 : ℝ)| * x ^ ((2 : ℝ) - 1)) • g (x ^ (2 : ℝ)) = F x := by
+    intro x hx
+    have hx0 : 0 ≤ x := le_of_lt hx
+    simp only [F, g, smul_eq_mul, Real.rpow_two]
+    rw [← Real.rpow_natCast x 2, ← Real.rpow_mul hx0, show (2 : ℝ) - 1 = 1 by norm_num,
+      Real.rpow_one, Real.rpow_add hx, Real.rpow_one]
+    push_cast
+    ring
+  rw [setIntegral_congr_fun measurableSet_Ioi hpt] at hsub
+  rw [hF, integral_comp_abs (f := F), hsub, integral_const_mul,
+    integral_Ioi_laguerreReal_mul hβ]
+  split_ifs <;> ring
+
+/-- The polynomial factor of the generalized Hermite functions. -/
+noncomputable def generalizedHermitePolynomial (α : ℝ) (j : ℕ) : ℝ[X] :=
+  if j % 2 = 0 then (laguerreRealPolynomial α (j / 2)).comp (X ^ 2)
+  else X * (laguerreRealPolynomial (α + 1) (j / 2)).comp (X ^ 2)
+
+/-- The squared norm of `generalizedHermitePolynomial` for the weight `|x|^(2α+1) e^{-x²}`. -/
+noncomputable def generalizedHermiteNormSq (α : ℝ) (j : ℕ) : ℝ :=
+  if j % 2 = 0 then Real.Gamma (((j / 2 : ℕ) : ℝ) + α + 1) / (j / 2).factorial
+  else Real.Gamma (((j / 2 : ℕ) : ℝ) + α + 2) / (j / 2).factorial
+
+/-- An even and an odd generalized Hermite polynomial are orthogonal for the even weight
+`|x|^(2α+1) e^{-x²}`, since the integrand is odd. -/
+theorem integral_generalizedHermitePolynomial_odd {α : ℝ} {m n : ℕ} (hm : m % 2 = 0)
+    (hn : n % 2 = 1) :
+    (∫ x : ℝ, (generalizedHermitePolynomial α m).eval x *
+      (generalizedHermitePolynomial α n).eval x * (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2))) =
+      0 := by
+  set g : ℝ → ℝ := fun x => (generalizedHermitePolynomial α m).eval x *
+      (generalizedHermitePolynomial α n).eval x * (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2))
+  have hodd : ∀ x, g (-x) = -g x := by
+    intro x
+    simp only [g, generalizedHermitePolynomial, hm, hn, ite_true, one_ne_zero, ite_false,
+      eval_comp, eval_mul, eval_pow, eval_X, neg_sq, abs_neg]
+    ring
+  have h := integral_neg_eq_self g (volume : Measure ℝ)
+  simp only [hodd, integral_neg] at h
+  change ∫ x, g x = 0
+  linarith
+
+/-- The orthogonality relation of the generalized Hermite polynomials for the weight
+`|x|^(2α+1) e^{-x²}` on `ℝ`, with squared norms `generalizedHermiteNormSq`. -/
+theorem integral_generalizedHermitePolynomial_mul {α : ℝ} (hα : -1 < α) (m n : ℕ) :
+    (∫ x : ℝ, (generalizedHermitePolynomial α m).eval x *
+      (generalizedHermitePolynomial α n).eval x * (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2))) =
+      if m = n then generalizedHermiteNormSq α n else 0 := by
+  rcases Nat.mod_two_eq_zero_or_one m with hm | hm <;>
+    rcases Nat.mod_two_eq_zero_or_one n with hn | hn
+  · have hiff : m = n ↔ m / 2 = n / 2 := by omega
+    have h := integral_abs_rpow_laguerreReal_sq_mul hα (m / 2) (n / 2)
+    simp only [generalizedHermitePolynomial, generalizedHermiteNormSq, hm, hn, ite_true,
+      eval_comp, eval_pow, eval_X]
+    rw [if_congr hiff rfl rfl, ← h]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    simp only
+    ring
+  · rw [integral_generalizedHermitePolynomial_odd hm hn]
+    simp only [show m ≠ n by omega, ↓reduceIte]
+  · have h := integral_generalizedHermitePolynomial_odd (α := α) hn hm
+    simp only [show m ≠ n by omega, ↓reduceIte]
+    rw [← h]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    simp only
+    ring
+  · have hiff : m = n ↔ m / 2 = n / 2 := by omega
+    have h := integral_abs_rpow_laguerreReal_sq_mul (β := α + 1) (by linarith) (m / 2) (n / 2)
+    simp only [generalizedHermitePolynomial, generalizedHermiteNormSq, hm, hn, one_ne_zero,
+      ite_false, eval_comp, eval_mul, eval_pow, eval_X]
+    rw [if_congr hiff rfl rfl, show ((n / 2 : ℕ) : ℝ) + α + 2 = (n / 2 : ℕ) + (α + 1) + 1 by ring,
+      ← h]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    have hx2 : x * x = |x| ^ (2 : ℝ) := by
+      rw [Real.rpow_two, sq_abs, sq]
+    have habs : |x| ^ (2 * (α + 1) + 1) = |x| ^ (2 * α + 1) * |x| ^ (2 : ℝ) := by
+      rw [← Real.rpow_add' (abs_nonneg x) (by linarith)]
+      ring_nf
+    simp only
+    rw [habs, ← hx2]
+    ring
+
+/-- The `j`-th generalized Hermite polynomial has degree exactly `j`. -/
+theorem degree_generalizedHermitePolynomial {α : ℝ} (hα : -1 < α) (j : ℕ) :
+    (generalizedHermitePolynomial α j).degree = (j : WithBot ℕ) := by
+  have hcomp (β : ℝ) (hβ : -1 < β) (k : ℕ) :
+      ((laguerreRealPolynomial β k).comp (X ^ 2)).degree = ((2 * k : ℕ) : WithBot ℕ) := by
+    rw [degree_comp (by rw [degree_X_pow]; norm_num), degree_X_pow,
+      degree_eq_natDegree (laguerreRealPolynomial_ne_zero hβ k),
+      laguerreRealPolynomial_natDegree hβ k]
+    norm_cast
+    ring
+  unfold generalizedHermitePolynomial
+  split_ifs with hj
+  · rw [hcomp α hα]
+    congr 1
+    omega
+  · rw [degree_mul, degree_X, hcomp (α + 1) (by linarith)]
+    norm_cast
+    omega
+
+/-- The squared norms of the generalized Hermite polynomials are positive. -/
+theorem generalizedHermiteNormSq_pos {α : ℝ} (hα : -1 < α) (j : ℕ) :
+    0 < generalizedHermiteNormSq α j := by
+  unfold generalizedHermiteNormSq
+  have hk : (0 : ℝ) ≤ ((j / 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+  split_ifs
+  · exact div_pos (Real.Gamma_pos_of_pos (by linarith [hk])) (by positivity)
+  · exact div_pos (Real.Gamma_pos_of_pos (by linarith [hk])) (by positivity)
+
+/-- The weight `|x|^(2α+1) e^{-x²}` has a finite exponential moment, which gives the
+completeness of the polynomials in the weighted `L²` space. -/
+theorem integrable_exp_abs_generalizedHermiteWeight {α : ℝ} (hα : -1 < α) :
+    Integrable (fun x : ℝ => Real.exp (1 * |x|))
+      (volume.withDensity fun x => ENNReal.ofReal (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2))) := by
+  have hwm : Measurable fun x : ℝ => |x| ^ (2 * α + 1) * Real.exp (-x ^ 2) :=
+    (continuous_abs.measurable.pow_const _).mul
+      (Continuous.measurable (by fun_prop : Continuous fun x : ℝ => Real.exp (-x ^ 2)))
+  rw [show (fun x : ℝ => ENNReal.ofReal (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2))) =
+      fun x => ((Real.toNNReal (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2)) : NNReal) : ENNReal)
+      from rfl, integrable_withDensity_iff_integrable_smul hwm.real_toNNReal]
+  have hb := (integrable_abs_rpow_mul_exp_neg_mul_sq (b := 1 / 2) (by norm_num)
+    (s := 2 * α + 1) (by linarith)).const_mul (Real.exp (1 / 2))
+  refine hb.mono' ?_ (Filter.Eventually.of_forall fun x => ?_)
+  · exact (hwm.real_toNNReal.coe_nnreal_real.smul
+      (Continuous.measurable (by fun_prop : Continuous fun x : ℝ => Real.exp (1 * |x|))))
+      |>.aestronglyMeasurable
+  · have hw0 : 0 ≤ |x| ^ (2 * α + 1) * Real.exp (-x ^ 2) := by positivity
+    rw [NNReal.smul_def, smul_eq_mul, Real.coe_toNNReal _ hw0, Real.norm_eq_abs,
+      abs_of_nonneg (by positivity)]
+    have he : Real.exp (-x ^ 2) * Real.exp (1 * |x|) ≤
+        Real.exp (1 / 2) * Real.exp (-(1 / 2) * x ^ 2) := by
+      rw [← Real.exp_add, ← Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      nlinarith [sq_abs x, sq_nonneg (|x| - 1)]
+    calc |x| ^ (2 * α + 1) * Real.exp (-x ^ 2) * Real.exp (1 * |x|) =
+        |x| ^ (2 * α + 1) * (Real.exp (-x ^ 2) * Real.exp (1 * |x|)) := by ring
+      _ ≤ |x| ^ (2 * α + 1) * (Real.exp (1 / 2) * Real.exp (-(1 / 2) * x ^ 2)) :=
+        mul_le_mul_of_nonneg_left he (by positivity)
+      _ = _ := by ring
+
+/-- The `√w`-envelope of the normalized generalized Hermite polynomial is Roosenraad's
+generalized Hermite function. -/
+theorem generalizedHermitePolynomial_mul_sqrt_eq {α : ℝ} (hα : -1 < α) (j : ℕ) (x : ℝ) :
+    (generalizedHermitePolynomial α j).eval x *
+        Real.sqrt (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2)) /
+      Real.sqrt (generalizedHermiteNormSq α j) = generalizedHermiteFunction α j x := by
+  have hne (β : ℝ) (hβ : -1 < β) : ∀ k : ℕ, (β : ℂ) + 1 ≠ -(k : ℂ) := by
+    intro k h
+    have := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.one_re, Complex.neg_re,
+      Complex.natCast_re] at this
+    linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  have hL (β : ℝ) (hβ : -1 < β) (k : ℕ) :
+      (laguerreExtended β k ((x : ℂ) ^ 2)).re = (laguerreRealPolynomial β k).eval (x ^ 2) := by
+    rw [laguerreExtended_eq (hne β hβ), show ((x : ℂ) ^ 2) = ((x ^ 2 : ℝ) : ℂ) by push_cast; rfl,
+      ← eval_laguerreRealPolynomial, Complex.ofReal_re]
+  have hsq : Real.sqrt (|x| ^ (2 * α + 1) * Real.exp (-x ^ 2)) =
+      |x| ^ (α + 1 / 2) * Real.exp (-x ^ 2 / 2) := by
+    rw [Real.sqrt_mul (by positivity), Real.sqrt_eq_rpow, Real.sqrt_eq_rpow,
+      ← Real.rpow_mul (abs_nonneg x), ← Real.exp_mul]
+    congr 2 <;> ring
+  have hc (a b : ℝ) : Real.sqrt (b / a) = (Real.sqrt (a / b))⁻¹ := by
+    rw [← Real.sqrt_inv, inv_div]
+  rw [generalizedHermiteFunction_def, hsq, generalizedHermitePolynomial, generalizedHermiteNormSq]
+  split_ifs
+  · rw [hL α hα, eval_comp, eval_pow, eval_X, hc (Real.Gamma _) ((j / 2).factorial : ℝ)]
+    ring
+  · rw [show ((α : ℂ) + 1) = ((α + 1 : ℝ) : ℂ) by push_cast; rfl, hL (α + 1) (by linarith),
+      eval_mul, eval_X, eval_comp, eval_pow, eval_X, hc (Real.Gamma _) ((j / 2).factorial : ℝ)]
+    ring
+
+end GeneralizedHermiteBasis
+
+open Polynomial in
 /-- The generalized Hermite functions form an orthonormal basis of `L²(ℝ)`.
 Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. Completeness is stated as dense
 linear span. -/
@@ -161,7 +398,41 @@ theorem orthonormal_generalizedHermiteLp {α : ℝ} (hα : -1 < α) :
     Orthonormal ℂ (generalizedHermiteLp α) ∧
       Dense (Submodule.span ℂ (Set.range (generalizedHermiteLp α)) :
         Set (Lp ℂ 2 (volume : Measure ℝ))) := by
-  sorry
+  set w : ℝ → ℝ := fun x => |x| ^ (2 * α + 1) * Real.exp (-x ^ 2)
+  set q : ℕ → ℝ[X] := generalizedHermitePolynomial α
+  set c : ℕ → ℝ := generalizedHermiteNormSq α
+  have hwm : Measurable w := (continuous_abs.measurable.pow_const _).mul
+    (Continuous.measurable (by fun_prop : Continuous fun x : ℝ => Real.exp (-x ^ 2)))
+  have hwpos : ∀ᵐ x : ℝ, 0 < w x := by
+    filter_upwards [(Set.countable_singleton (0 : ℝ)).ae_notMem volume] with x hx
+    have hx0 : 0 < |x| := abs_pos.mpr hx
+    exact mul_pos (Real.rpow_pos_of_pos hx0 _) (Real.exp_pos _)
+  have hexp : ∃ a : ℝ, 0 < a ∧ Integrable (fun x : ℝ => Real.exp (a * |x|))
+      (volume.withDensity fun x => ENNReal.ofReal (w x)) :=
+    ⟨1, one_pos, integrable_exp_abs_generalizedHermiteWeight hα⟩
+  have hmem := fun n => TauCeti.memLp_two_bareNormalized (𝕜 := ℂ) hexp q c n
+  set b := TauCeti.hilbertBasisOfOrthogonalSystem (𝕜 := ℂ) (μ := volume)
+    (fun n x => (q n).eval x) w c hwpos hwm.aemeasurable
+    (generalizedHermiteNormSq_pos hα)
+    (fun m n => integral_generalizedHermitePolynomial_mul hα m n) hmem
+    (TauCeti.orthogonal_span_range_bareNormalizedLp_eq_bot q w c
+      (degree_generalizedHermitePolynomial hα) (generalizedHermiteNormSq_pos hα) hexp hmem)
+  have hb : ⇑b = generalizedHermiteLp α := by
+    funext n
+    rw [generalizedHermiteLp_eq_toLp α n (memLp_generalizedHermiteFunction hα n)]
+    refine Lp.ext ?_
+    filter_upwards [TauCeti.coeFn_hilbertBasisOfOrthogonalSystem (𝕜 := ℂ) (μ := volume)
+      (fun n x => (q n).eval x) w c hwpos hwm.aemeasurable
+      (generalizedHermiteNormSq_pos hα)
+      (fun m n => integral_generalizedHermitePolynomial_mul hα m n) hmem
+      (TauCeti.orthogonal_span_range_bareNormalizedLp_eq_bot q w c
+        (degree_generalizedHermitePolynomial hα) (generalizedHermiteNormSq_pos hα) hexp hmem) n,
+      (memLp_generalizedHermiteFunction hα n).coeFn_toLp] with x hx hx'
+    rw [hx, hx', generalizedHermitePolynomial_mul_sqrt_eq hα]
+    rfl
+  refine ⟨hb ▸ b.orthonormal, ?_⟩
+  rw [Submodule.dense_iff_topologicalClosure_eq_top, ← hb]
+  exact b.dense_span
 
 /-- Roosenraad's generalized Fourier transform as the spectral series in `L²`.
 Andrews–Askey–Roy, *Special Functions*, Chapter 6, Exercise 52. -/
