@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Calculus.CoordinateDeriv
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
+import DLMFMathlib.Analysis.Calculus.SeparationCoordinates
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -22,8 +23,8 @@ pp. 159–161, with `xi=cosh(u)` and `eta=cos(w)`.
 
 public noncomputable section
 
-open Set TauCeti Laplacian
-open scoped Real
+open Set TauCeti Laplacian Filter
+open scoped Real Topology
 
 namespace EuclideanSpace
 
@@ -151,6 +152,134 @@ theorem laplacian_prolateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
         (2 * q 1 : ℝ) * coordinateDeriv [1] U q +
         (((q 0) ^ 2 - (q 1) ^ 2) / (((q 0) ^ 2 - 1) * (1 - (q 1) ^ 2)) : ℝ) *
           coordinateDeriv [2, 2] U q) / (c ^ 2 * ((q 0) ^ 2 - (q 1) ^ 2) : ℝ) := by
-  sorry
+  intro U
+  have hξ2 : 0 < -1 + 1 * q 0 ^ 2 := by nlinarith
+  have hη2 : 0 < 1 + -1 * q 1 ^ 2 := by nlinarith [heta.1, heta.2]
+  set P := Real.sqrt (-1 + 1 * q 0 ^ 2) with hP
+  set R := Real.sqrt (1 + -1 * q 1 ^ 2) with hR
+  have hP0 : 0 < P := Real.sqrt_pos.2 hξ2
+  have hR0 : 0 < R := Real.sqrt_pos.2 hη2
+  have hP2 : P ^ 2 = -1 + 1 * q 0 ^ 2 := Real.sq_sqrt hξ2.le
+  have hR2 : R ^ 2 = 1 + -1 * q 1 ^ 2 := Real.sq_sqrt hη2.le
+  have hW0 : ∀ x : ℝ, Real.sqrt ((x ^ 2 - 1) * (1 - q 1 ^ 2)) =
+      Real.sqrt (-1 + 1 * x ^ 2) * R := fun x => by
+    rw [hR, ← Real.sqrt_mul' _ hη2.le]; ring_nf
+  have hW1 : ∀ y : ℝ, Real.sqrt ((q 0 ^ 2 - 1) * (1 - y ^ 2)) =
+      P * Real.sqrt (1 + -1 * y ^ 2) := fun y => by
+    rw [hP, ← Real.sqrt_mul hξ2.le]; ring_nf
+  have hφ : ContDiffAt ℝ 2 (prolateSpheroidalCoordinates c) q := by
+    have hc0 := contDiff_apply_coord (n := 3) 0 (m := 2)
+    have hc1 := contDiff_apply_coord (n := 3) 1 (m := 2)
+    have hc2 := contDiff_apply_coord (n := 3) 2 (m := 2)
+    have hS : ContDiffAt ℝ 2
+        (fun p : EuclideanSpace ℝ (Fin 3) => Real.sqrt ((p 0 ^ 2 - 1) * (1 - p 1 ^ 2))) q :=
+      (((hc0.pow 2).sub contDiff_const).mul (contDiff_const.sub (hc1.pow 2))).contDiffAt.sqrt
+        (mul_pos (by nlinarith) (by nlinarith [heta.1, heta.2])).ne'
+    unfold prolateSpheroidalCoordinates
+    exact contDiffAt_toLp_three ((contDiffAt_const.mul hS).mul hc2.cos.contDiffAt)
+      ((contDiffAt_const.mul hS).mul hc2.sin.contDiffAt)
+      ((contDiffAt_const.mul hc0.contDiffAt).mul hc1.contDiffAt)
+  obtain ⟨ha0, hb0⟩ := coordinateDeriv_of_hasDerivAt_line 0 hφ
+    (γ' := fun t => WithLp.toLp 2 ![c * (1 * t / Real.sqrt (-1 + 1 * t ^ 2) * R) * Real.cos (q 2),
+      c * (1 * t / Real.sqrt (-1 + 1 * t ^ 2) * R) * Real.sin (q 2), c * 1 * q 1])
+    (v := WithLp.toLp 2 ![c * (-1 * 1 / ((-1 + 1 * q 0 ^ 2) * P) * R) * Real.cos (q 2),
+      c * (-1 * 1 / ((-1 + 1 * q 0 ^ 2) * P) * R) * Real.sin (q 2), 0])
+    (by
+      have hopen : IsOpen {t : ℝ | 0 < -1 + 1 * t ^ 2} :=
+        isOpen_lt continuous_const (by fun_prop)
+      filter_upwards [hopen.mem_nhds hξ2] with t ht
+      have : prolateSpheroidalCoordinates c ∘ coordinateLine q 0 = fun s => WithLp.toLp 2
+          ![c * (Real.sqrt (-1 + 1 * s ^ 2) * R) * Real.cos (q 2),
+            c * (Real.sqrt (-1 + 1 * s ^ 2) * R) * Real.sin (q 2), c * s * q 1] := by
+        funext s; simp [prolateSpheroidalCoordinates_def, coordinateLine_apply, hW0]
+      rw [this]
+      exact hasDerivAt_toLp_three
+        (((hasDerivAt_sqrt_quadratic (-1) 1 t ht).mul_const R).const_mul c |>.mul_const _)
+        (((hasDerivAt_sqrt_quadratic (-1) 1 t ht).mul_const R).const_mul c |>.mul_const _)
+        (((hasDerivAt_id t).const_mul c).mul_const _))
+    (hasDerivAt_toLp_three
+      (((hasDerivAt_mul_div_sqrt_quadratic (-1) 1 _ hξ2).mul_const R).const_mul c |>.mul_const _)
+      (((hasDerivAt_mul_div_sqrt_quadratic (-1) 1 _ hξ2).mul_const R).const_mul c |>.mul_const _)
+      (hasDerivAt_const _ _))
+  obtain ⟨ha1, hb1⟩ := coordinateDeriv_of_hasDerivAt_line 1 hφ
+    (γ' := fun t => WithLp.toLp 2
+      ![c * (P * (-1 * t / Real.sqrt (1 + -1 * t ^ 2))) * Real.cos (q 2),
+        c * (P * (-1 * t / Real.sqrt (1 + -1 * t ^ 2))) * Real.sin (q 2), c * q 0 * 1])
+    (v := WithLp.toLp 2 ![c * (P * (1 * -1 / ((1 + -1 * q 1 ^ 2) * R))) * Real.cos (q 2),
+      c * (P * (1 * -1 / ((1 + -1 * q 1 ^ 2) * R))) * Real.sin (q 2), 0])
+    (by
+      have hopen : IsOpen {t : ℝ | 0 < 1 + -1 * t ^ 2} :=
+        isOpen_lt continuous_const (by fun_prop)
+      filter_upwards [hopen.mem_nhds hη2] with t ht
+      have : prolateSpheroidalCoordinates c ∘ coordinateLine q 1 = fun s => WithLp.toLp 2
+          ![c * (P * Real.sqrt (1 + -1 * s ^ 2)) * Real.cos (q 2),
+            c * (P * Real.sqrt (1 + -1 * s ^ 2)) * Real.sin (q 2), c * q 0 * s] := by
+        funext s; simp [prolateSpheroidalCoordinates_def, coordinateLine_apply, hW1]
+      rw [this]
+      exact hasDerivAt_toLp_three
+        (((hasDerivAt_sqrt_quadratic 1 (-1) t ht).const_mul P).const_mul c |>.mul_const _)
+        (((hasDerivAt_sqrt_quadratic 1 (-1) t ht).const_mul P).const_mul c |>.mul_const _)
+        ((hasDerivAt_id t).const_mul _))
+    (hasDerivAt_toLp_three
+      (((hasDerivAt_mul_div_sqrt_quadratic 1 (-1) _ hη2).const_mul P).const_mul c |>.mul_const _)
+      (((hasDerivAt_mul_div_sqrt_quadratic 1 (-1) _ hη2).const_mul P).const_mul c |>.mul_const _)
+      (hasDerivAt_const _ _))
+  obtain ⟨ha2, hb2⟩ := coordinateDeriv_of_hasDerivAt_line 2 hφ
+    (γ' := fun t => WithLp.toLp 2 ![c * (P * R) * -Real.sin t, c * (P * R) * Real.cos t, 0])
+    (v := WithLp.toLp 2 ![c * (P * R) * -Real.cos (q 2), c * (P * R) * -Real.sin (q 2), 0])
+    (Eventually.of_forall fun t => by
+      have : prolateSpheroidalCoordinates c ∘ coordinateLine q 2 = fun s => WithLp.toLp 2
+          ![c * (P * R) * Real.cos s, c * (P * R) * Real.sin s, c * q 0 * q 1] := by
+        funext s; simp [prolateSpheroidalCoordinates_def, coordinateLine_apply, hW1, hR]
+      rw [this]
+      exact hasDerivAt_toLp_three ((Real.hasDerivAt_cos t).const_mul _)
+        ((Real.hasDerivAt_sin t).const_mul _) (hasDerivAt_const _ _))
+    (hasDerivAt_toLp_three ((Real.hasDerivAt_sin _).neg.const_mul _)
+      ((Real.hasDerivAt_cos _).const_mul _) (hasDerivAt_const _ _))
+  beta_reduce at ha0 ha1
+  rw [← hP] at ha0
+  rw [← hR] at ha1
+  have hc0 := hc.ne'
+  have hq2 : 0 < q 0 ^ 2 - q 1 ^ 2 := by nlinarith [heta.1, heta.2]
+  have hq2' := hq2.ne'
+  have hη2'' : 1 - q 1 ^ 2 ≠ 0 := by linarith
+  have hξ2'' : -1 + q 0 ^ 2 ≠ 0 := by linarith
+  have hP0' := hP0.ne'
+  have hR0' := hR0.ne'
+  have key := laplacian_eq_sum_of_orthogonal_chart hu hφ
+    ![c ^ 2 * (q 0 ^ 2 - q 1 ^ 2) / (-1 + 1 * q 0 ^ 2),
+      c ^ 2 * (q 0 ^ 2 - q 1 ^ 2) / (1 + -1 * q 1 ^ 2),
+      c ^ 2 * ((-1 + 1 * q 0 ^ 2) * (1 + -1 * q 1 ^ 2))]
+    (fun i => by
+      fin_cases i
+      · exact div_pos (mul_pos (pow_pos hc 2) hq2) hξ2
+      · exact div_pos (mul_pos (pow_pos hc 2) hq2) hη2
+      · exact mul_pos (pow_pos hc 2) (mul_pos hξ2 hη2))
+    (fun i j => by
+      fin_cases i <;> fin_cases j <;>
+        simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
+        simp only [ha0, ha1, ha2, inner_toLp_three] <;> norm_num <;> field_simp <;>
+        ring_nf <;> simp only [hP2, hR2, Real.cos_sq'] <;> field_simp <;> ring_nf)
+    ![![-(q 0 * (1 + -1 * q 1 ^ 2)) / ((-1 + 1 * q 0 ^ 2) * (q 0 ^ 2 - q 1 ^ 2)),
+        q 1 * (1 + -1 * q 1 ^ 2) / ((-1 + 1 * q 0 ^ 2) * (q 0 ^ 2 - q 1 ^ 2)), 0],
+      ![-(q 0 * (-1 + 1 * q 0 ^ 2)) / ((1 + -1 * q 1 ^ 2) * (q 0 ^ 2 - q 1 ^ 2)),
+        q 1 * (-1 + 1 * q 0 ^ 2) / ((1 + -1 * q 1 ^ 2) * (q 0 ^ 2 - q 1 ^ 2)), 0],
+      ![-(q 0 * (1 + -1 * q 1 ^ 2) * (-1 + 1 * q 0 ^ 2)) / (q 0 ^ 2 - q 1 ^ 2),
+        q 1 * (-1 + 1 * q 0 ^ 2) * (1 + -1 * q 1 ^ 2) / (q 0 ^ 2 - q 1 ^ 2), 0]]
+    (fun k => by
+      fin_cases k <;> ext i <;> fin_cases i <;>
+        simp [ha0, ha1, ha2, hb0, hb1, hb2, Fin.sum_univ_three] <;> field_simp <;>
+        ring_nf <;> simp only [hP2, hR2] <;> ring_nf)
+  rw [key]
+  simp [Fin.sum_univ_three, Complex.real_smul]
+  have h1 : (c : ℂ) ≠ 0 := by exact_mod_cast hc0
+  have h2 : (q 0 : ℂ) ^ 2 - (q 1 : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hq2'
+  have h3 : (q 0 : ℂ) ^ 2 - 1 ≠ 0 := by
+    exact_mod_cast (show q 0 ^ 2 - 1 ≠ 0 by linarith)
+  have h3' : -1 + (q 0 : ℂ) ^ 2 ≠ 0 := by rwa [neg_add_eq_sub]
+  have h4 : 1 - (q 1 : ℂ) ^ 2 ≠ 0 := by exact_mod_cast hη2''
+  have h5 : 1 + -(q 1 : ℂ) ^ 2 ≠ 0 := by rwa [← sub_eq_add_neg]
+  field_simp
+  ring
 
 end EuclideanSpace
