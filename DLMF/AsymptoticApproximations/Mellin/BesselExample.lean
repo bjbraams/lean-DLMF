@@ -17,6 +17,11 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Vertical
 import DLMF.Gamma.MellinBarnes
 import DLMF.Gamma.Asymptotics.Stirling
+import DLMF.Gamma.VerticalStrips
+import DLMF.Gamma.VerticalBounds
+import DLMF.AsymptoticApproximations.Mellin.Convolution
+import DLMFMathlib.Analysis.MellinConvolution
+import DLMF.Bessel.Basic.WeberAndHankel
 
 /-!
 # The Mellin-transform example of DLMF §2.5(i): `∫₀^∞ J_ν²(xt)/(1 + t) dt`
@@ -371,6 +376,383 @@ theorem norm_Gamma_vertical_uniform (a b : ℝ) {ε : ℝ} (hε : 0 < ε) :
     _ ≤ 2 * (ε / 3) := by gcongr; exact min_le_right _ _
     _ < ε := by linarith
 
+/-! ### Proof of DLMF 2.5.15 -/
+
+/-- The inversion integrand for `I(x)` without the factor `x^{-z}`:
+`(π/sin πz) A(z) (π/sin πz)`. -/
+private def besselSqIntegrand (ν : ℝ) (z : ℂ) : ℂ :=
+  (π / Complex.sin (π * z)) * (besselSqMellinKernel ν z * (π / Complex.sin (π * z)))
+
+/-- The factor `F` with `besselSqIntegrand ν z = Γ(1-z) F(z)` off the integers. -/
+private def besselSqCofactor (ν : ℝ) (z : ℂ) : ℂ :=
+  Gamma z * Gamma (1 - z) * (2 : ℂ) ^ (z - 1) * Gamma (ν + z / 2) *
+    (Gamma (1 - z / 2))⁻¹ ^ 2 * (Gamma (1 + ν - z / 2))⁻¹
+
+/-- `sin(πz) = 0` only at integers. -/
+private lemma exists_int_eq_of_sin_pi_mul_eq_zero {z : ℂ} (h : Complex.sin (π * z) = 0) :
+    ∃ k : ℤ, z = k := by
+  obtain ⟨k, hk⟩ := Complex.sin_eq_zero_iff.1 h
+  refine ⟨k, mul_left_cancel₀ (ofReal_ne_zero.2 Real.pi_ne_zero) ?_⟩
+  rw [hk]; ring
+
+/-- Off the integers the integrand factors as `Γ(1-z) F(z)`. -/
+private lemma besselSqIntegrand_eq (ν : ℝ) {z : ℂ} (hs : Complex.sin (π * z) ≠ 0) :
+    besselSqIntegrand ν z = Gamma (1 - z) * besselSqCofactor ν z := by
+  have hr := Complex.Gamma_mul_Gamma_one_sub z
+  have hG : Gamma z ≠ 0 := fun h => by
+    rw [h, zero_mul] at hr
+    exact div_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero) hs hr.symm
+  unfold besselSqIntegrand besselSqCofactor besselSqMellinKernel
+  rw [← hr]
+  field_simp
+
+/-- Polynomial-exponential bound for the cofactor at large height in a vertical strip. -/
+private lemma exists_norm_besselSqCofactor_le (ν a b : ℝ) :
+    ∃ K : ℝ, ∃ M : ℕ, ∀ z : ℂ, z.re ∈ Icc a b → 2 ≤ |z.im| →
+      ‖besselSqCofactor ν z‖ ≤ K * (1 + |z.im|) ^ M * Real.exp (-(π * |z.im|) / 2) := by
+  obtain ⟨C1, hC1, K1, h1⟩ := DLMF.Gamma.exists_norm_Gamma_le_strip_of_one_le_abs_im
+    (u := a) (v := b)
+  obtain ⟨C2, hC2, K2, h2⟩ := DLMF.Gamma.exists_norm_Gamma_le_strip_of_one_le_abs_im
+    (u := 1 - b) (v := 1 - a)
+  obtain ⟨C3, hC3, K3, h3⟩ := DLMF.Gamma.exists_norm_Gamma_le_strip_of_one_le_abs_im
+    (u := ν + a / 2) (v := ν + b / 2)
+  obtain ⟨C4, K4, h4⟩ := DLMF.Gamma.exists_norm_recip_Gamma_le (|ν| + |a| + |b| + 2)
+  refine ⟨C1 * C2 * 2 ^ b * C3 * |C4| ^ 3, K1 + K2 + K3 + 3 * K4, fun z hz hy => ?_⟩
+  set y := z.im
+  set r := |y|
+  have hy2 : |y / 2| = r / 2 := by rw [abs_div, abs_two]
+  have hz1 : z = ((z.re : ℝ) : ℂ) + I * ((y : ℝ) : ℂ) := by apply Complex.ext <;> simp [y]
+  have hz2 : 1 - z = ((1 - z.re : ℝ) : ℂ) + I * ((-y : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [y]
+  have hz3 : (ν : ℂ) + z / 2 = ((ν + z.re / 2 : ℝ) : ℂ) + I * ((y / 2 : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [y]
+  have hz4 : 1 - z / 2 = ((1 - z.re / 2 : ℝ) : ℂ) + I * ((-(y / 2) : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [y]
+  have hz5 : 1 + (ν : ℂ) - z / 2 = ((1 + ν - z.re / 2 : ℝ) : ℂ) + I * ((-(y / 2) : ℝ) : ℂ) := by
+    apply Complex.ext <;> simp [y]
+  have hX : ∀ x : ℝ, |x| ≤ |ν| + |a| + |b| + 2 → x ∈ Icc (-(|ν| + |a| + |b| + 2))
+      (|ν| + |a| + |b| + 2) := fun x hx => abs_le.1 hx
+  have hpoly : 1 + r / 2 ≤ 1 + r := by linarith
+  have g1 := h1 z.re hz (y) (by linarith)
+  have g2 := h2 (1 - z.re) ⟨by linarith [hz.2], by linarith [hz.1]⟩ (-y)
+    (by rw [abs_neg]; linarith)
+  have g3 := h3 (ν + z.re / 2) ⟨by linarith [hz.1], by linarith [hz.2]⟩ (y / 2)
+    (by rw [hy2]; linarith)
+  have g4 := h4 (1 - z.re / 2) (hX _ (by
+    rw [abs_le]; constructor <;> linarith [hz.1, hz.2, abs_nonneg ν, le_abs_self a,
+      neg_abs_le a, le_abs_self b, neg_abs_le b])) (-(y / 2))
+  have g5 := h4 (1 + ν - z.re / 2) (hX _ (by
+    rw [abs_le]; constructor <;> linarith [hz.1, hz.2, le_abs_self ν, neg_abs_le ν,
+      le_abs_self a, neg_abs_le a, le_abs_self b, neg_abs_le b])) (-(y / 2))
+  rw [← hz1] at g1
+  rw [← hz2, abs_neg] at g2
+  rw [← hz3, hy2] at g3
+  rw [← hz4, abs_neg, hy2] at g4
+  rw [← hz5, abs_neg, hy2] at g5
+  have g6 : ‖(2 : ℂ) ^ (z - 1)‖ ≤ 2 ^ b := by
+    rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, Complex.norm_cpow_eq_rpow_re_of_pos two_pos]
+    exact Real.rpow_le_rpow_of_exponent_le one_le_two (by simp; linarith [hz.2])
+  have g4' : ‖(Gamma (1 - z / 2))⁻¹‖ ≤ |C4| * (1 + r) ^ K4 * Real.exp (π * r / 4) :=
+    g4.trans (by
+      rw [show π * (r / 2) / 2 = π * r / 4 by ring]
+      gcongr
+      exact le_abs_self _)
+  have g5' : ‖(Gamma (1 + ν - z / 2))⁻¹‖ ≤ |C4| * (1 + r) ^ K4 * Real.exp (π * r / 4) :=
+    g5.trans (by
+      rw [show π * (r / 2) / 2 = π * r / 4 by ring]
+      gcongr
+      exact le_abs_self _)
+  have g3' : ‖Gamma (ν + z / 2)‖ ≤ C3 * (1 + r) ^ K3 * Real.exp (-(π * r) / 4) :=
+    g3.trans (by rw [show -(π * (r / 2)) / 2 = -(π * r) / 4 by ring]; gcongr)
+  unfold besselSqCofactor
+  simp only [norm_mul, norm_pow]
+  calc ‖Gamma z‖ * ‖Gamma (1 - z)‖ * ‖(2 : ℂ) ^ (z - 1)‖ * ‖Gamma (ν + z / 2)‖ *
+        ‖(Gamma (1 - z / 2))⁻¹‖ ^ 2 * ‖(Gamma (1 + ν - z / 2))⁻¹‖
+      ≤ (C1 * (1 + r) ^ K1 * Real.exp (-(π * r) / 2)) *
+        (C2 * (1 + r) ^ K2 * Real.exp (-(π * r) / 2)) * 2 ^ b *
+        (C3 * (1 + r) ^ K3 * Real.exp (-(π * r) / 4)) *
+        (|C4| * (1 + r) ^ K4 * Real.exp (π * r / 4)) ^ 2 *
+        (|C4| * (1 + r) ^ K4 * Real.exp (π * r / 4)) := by gcongr
+    _ = C1 * C2 * 2 ^ b * C3 * |C4| ^ 3 * (1 + r) ^ (K1 + K2 + K3 + 3 * K4) *
+        Real.exp (-(π * r) / 2) := by
+      have e1 : Real.exp (-(π * r) / 2) = Real.exp (-(π * r) / 4) ^ 2 := by
+        rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+      have e2 : Real.exp (π * r / 4) * Real.exp (-(π * r) / 4) = 1 := by
+        rw [← Real.exp_add]; simp [neg_div]
+      rw [e1]
+      linear_combination (C1 * C2 * 2 ^ b * C3 * |C4| ^ 3 * (1 + r) ^ (K1 + K2 + K3 + 3 * K4) *
+        Real.exp (-(π * r) / 4) ^ 2 * ((Real.exp (π * r / 4) * Real.exp (-(π * r) / 4)) ^ 2 +
+          Real.exp (π * r / 4) * Real.exp (-(π * r) / 4) + 1)) * e2
+
+/-- The cofactor is bounded at large height in a vertical strip. -/
+private lemma exists_bound_besselSqCofactor (ν a b : ℝ) :
+    ∃ B Y : ℝ, ∀ z : ℂ, z.re ∈ Icc a b → Y ≤ |z.im| → ‖besselSqCofactor ν z‖ ≤ B := by
+  obtain ⟨K, M, hK⟩ := exists_norm_besselSqCofactor_le ν a b
+  have ht : Tendsto (fun r : ℝ => K * (1 + r) ^ M * Real.exp (-(π * r) / 2)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun r : ℝ => 1 + r) atTop atTop :=
+      tendsto_atTop_add_const_left _ 1 tendsto_id
+    have hlim := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (M : ℝ) (π / 2)
+      (by positivity)).comp h1).const_mul (K * Real.exp (π / 2))
+    rw [mul_zero] at hlim
+    refine hlim.congr fun r => ?_
+    simp only [Function.comp_def, Real.rpow_natCast]
+    have he : Real.exp (π / 2) * Real.exp (-(π / 2) * (1 + r)) = Real.exp (-(π * r) / 2) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [← he]; ring
+  obtain ⟨R, hR⟩ := eventually_atTop.1 (ht.eventually (eventually_le_nhds one_pos))
+  exact ⟨1, max R 2, fun z hz hy => (hK z hz ((le_max_right _ _).trans hy)).trans
+    (hR _ ((le_max_left _ _).trans hy))⟩
+
+/-- `sin(πz) ≠ 0` off the real axis. -/
+private lemma sin_pi_mul_ne_zero_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) :
+    Complex.sin (π * z) ≠ 0 := fun h => by
+  obtain ⟨k, hk⟩ := exists_int_eq_of_sin_pi_mul_eq_zero h
+  exact hz (by rw [hk]; simp)
+
+/-- `sin(πz) ≠ 0` at non-integers. -/
+private lemma sin_pi_mul_ne_zero {z : ℂ} (hz : ∀ k : ℤ, z ≠ k) : Complex.sin (π * z) ≠ 0 :=
+  fun h => by
+    obtain ⟨k, hk⟩ := exists_int_eq_of_sin_pi_mul_eq_zero h
+    exact hz k hk
+
+/-- The integrand is holomorphic at non-integers to the right of `-2ν`. -/
+private lemma differentiableAt_besselSqIntegrand (ν : ℝ) {z : ℂ} (hz : ∀ k : ℤ, z ≠ k)
+    (hre : -2 * ν < z.re) : DifferentiableAt ℂ (besselSqIntegrand ν) z := by
+  have hs := sin_pi_mul_ne_zero hz
+  have hsin : DifferentiableAt ℂ (fun z : ℂ => (π : ℂ) / Complex.sin (π * z)) z :=
+    (differentiableAt_const _).div ((Complex.differentiable_sin _).comp z (by fun_prop)) hs
+  have hA := besselSqMellinKernel_differentiableAt ν (z := z) (by simp; linarith)
+  exact hsin.mul (hA.mul hsin)
+
+/-- Uniform decay of the integrand on vertical strips. -/
+private lemma tendsto_iSup_norm_besselSqIntegrand (ν : ℝ) {a b : ℝ} (hab : a ≤ b) :
+    Tendsto (fun y : ℝ => ⨆ σ : Icc a b, ‖besselSqIntegrand ν (σ + y * I)‖)
+      (cocompact ℝ) (𝓝 0) := by
+  obtain ⟨B, Y, hB⟩ := exists_bound_besselSqCofactor ν a b
+  refine (DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul hab hB).congr' ?_
+  filter_upwards [tendsto_norm_cocompact_atTop.eventually_gt_atTop (0 : ℝ)] with y hy
+  refine iSup_congr fun σ => ?_
+  rw [besselSqIntegrand_eq ν (sin_pi_mul_ne_zero_of_im_ne_zero (by
+    simp only [add_im, ofReal_im, mul_im, ofReal_re, I_im, mul_one, I_re, mul_zero, zero_add,
+      add_zero]
+    exact norm_pos_iff.1 hy))]
+
+/-- The integrand is integrable along vertical lines through non-integers right of `-2ν`. -/
+private lemma verticalIntegrable_besselSqIntegrand (ν : ℝ) {σ : ℝ} (hσ : ∀ k : ℤ, σ ≠ k)
+    (hν : -2 * ν < σ) : VerticalIntegrable (besselSqIntegrand ν) σ := by
+  have hnot : ∀ y : ℝ, ∀ k : ℤ, (σ : ℂ) + y * I ≠ k := fun y k h => hσ k (by
+    have := congrArg Complex.re h; simpa using this)
+  have heq : (fun y : ℝ => besselSqIntegrand ν (σ + y * I)) =
+      fun y : ℝ => Gamma (1 - (σ + y * I)) * besselSqCofactor ν (σ + y * I) :=
+    funext fun y => besselSqIntegrand_eq ν (sin_pi_mul_ne_zero (hnot y))
+  have hσ' : ∀ n : ℕ, 1 - σ ≠ -n := fun n h => hσ (1 + n) (by push_cast; linarith)
+  have hcont : Continuous fun y : ℝ => besselSqIntegrand ν (σ + y * I) :=
+    continuous_iff_continuousAt.2 fun y =>
+      (differentiableAt_besselSqIntegrand ν (hnot y) (by simpa using hν)).continuousAt.comp
+        (f := fun y : ℝ => (σ : ℂ) + y * I) (by fun_prop)
+  obtain ⟨B, Y, hB⟩ := exists_bound_besselSqCofactor ν σ σ
+  have hF := DLMF.Gamma.continuous_vertical_of_Gamma_one_sub_mul (F := besselSqCofactor ν) hσ'
+    (by rw [← heq]; exact hcont)
+  have h := DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul hσ' hF fun y hy =>
+    hB _ (by simp) (by simpa using hy)
+  unfold VerticalIntegrable at h ⊢
+  rw [heq]
+  exact h
+
+/-- A real number strictly between consecutive integers is not an integer. -/
+private lemma ne_intCast_of_mem_Ioo {σ : ℝ} {m : ℤ} (h0 : (m : ℝ) < σ) (h1 : σ < m + 1) :
+    ∀ k : ℤ, σ ≠ k := by
+  rintro k rfl
+  have : m < k := by exact_mod_cast h0
+  have : k < m + 1 := by exact_mod_cast h1
+  omega
+
+/-- `J_ν²` is Mellin convergent on `-2ν < ℜz < 1`. -/
+private lemma mellinConvergent_besselJ_sq {ν : ℝ} {z : ℂ} (h0 : -2 * ν < z.re) (h1 : z.re < 1) :
+    MellinConvergent (fun t : ℝ => Complex.besselJ ν t ^ 2) z := by
+  have h := (DLMF.Bessel.integral_besselJ_mul_besselJ_cpow (μ := ν) (ν := ν) (lam := 1 - z)
+    (by simpa using h1) (by simp; linarith)).1
+  refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
+  simp only [smul_eq_mul, neg_sub, sq]
+  ring
+
+/-- `1/(1+t)` is Mellin convergent on `0 < ℜs < 1`. -/
+private lemma mellinConvergent_inv_one_add {s : ℂ} (h0 : 0 < s.re) (h1 : s.re < 1) :
+    MellinConvergent (fun t : ℝ => ((1 + t : ℝ) : ℂ)⁻¹) s := by
+  have h := DLMF.Gamma.mellinConvergent_one_add_cpow_neg (a := 1) h0 (by simpa using h1)
+  simp only [cpow_neg_one] at h
+  exact h.of_re_eq (by simp)
+
+/-- `(1+u)⁻¹ ≤ u^{-σ}` for `u > 0` and `0 ≤ σ ≤ 1`. -/
+private lemma inv_one_add_le_rpow_neg {u σ : ℝ} (hu : 0 < u) (hσ0 : 0 ≤ σ) (hσ1 : σ ≤ 1) :
+    (1 + u)⁻¹ ≤ u ^ (-σ) := by
+  rcases le_total u 1 with h | h
+  · exact (inv_le_one_of_one_le₀ (by linarith)).trans
+      (Real.one_le_rpow_of_pos_of_le_one_of_nonpos hu h (by linarith))
+  · calc (1 + u)⁻¹ ≤ u⁻¹ := inv_anti₀ hu (by linarith)
+      _ = u ^ (-1 : ℝ) := (Real.rpow_neg_one u).symm
+      _ ≤ u ^ (-σ) := Real.rpow_le_rpow_of_exponent_le h (by linarith)
+
+/-- `I(x) = ∫₀^∞ J_ν²(u)/(x + u) du` for `x > 0`. -/
+private lemma besselSq_integral_eq {ν x : ℝ} (hx : 0 < x) :
+    (∫ t in Ioi 0, ((1 + t : ℝ) : ℂ)⁻¹ * Complex.besselJ ν ((x * t : ℝ) : ℂ) ^ 2) =
+      ∫ u : ℝ in Ioi 0, Complex.besselJ ν (u : ℂ) ^ 2 / ((x : ℂ) + u) := by
+  have hx' : (x : ℂ) ≠ 0 := ofReal_ne_zero.2 hx.ne'
+  have h := integral_comp_mul_left_Ioi
+    (fun u : ℝ => (x : ℂ) * (Complex.besselJ ν (u : ℂ) ^ 2 / ((x : ℂ) + u))) 0 hx
+  rw [mul_zero] at h
+  have he : ∀ t ∈ Ioi (0 : ℝ), ((1 + t : ℝ) : ℂ)⁻¹ * Complex.besselJ ν ((x * t : ℝ) : ℂ) ^ 2 =
+      (x : ℂ) * (Complex.besselJ ν ((x * t : ℝ) : ℂ) ^ 2 / ((x : ℂ) + ((x * t : ℝ) : ℂ))) := by
+    intro t ht
+    have h1 : ((1 + t : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.2 (by linarith [mem_Ioi.1 ht])
+    have h2 : (x : ℂ) + ((x * t : ℝ) : ℂ) = x * ((1 + t : ℝ) : ℂ) := by push_cast; ring
+    rw [h2]
+    field_simp
+  rw [setIntegral_congr_fun measurableSet_Ioi he, h, integral_const_mul, Complex.real_smul,
+    ← mul_assoc, ← ofReal_mul, inv_mul_cancel₀ hx.ne', ofReal_one, one_mul]
+
+/-- `I(x)` is continuous at every `x₀ > 0`. -/
+private lemma continuousAt_besselSq_integral {ν : ℝ} (hν : -1 / 2 < ν) {x₀ : ℝ} (hx₀ : 0 < x₀) :
+    ContinuousAt (fun x : ℝ => ∫ t in Ioi 0, ((1 + t : ℝ) : ℂ)⁻¹ *
+      Complex.besselJ ν ((x * t : ℝ) : ℂ) ^ 2) x₀ := by
+  set J : ℝ → ℂ := fun u => Complex.besselJ ν (u : ℂ)
+  set σ : ℝ := min (1 / 2) ((1 + 2 * ν) / 2)
+  have hσ0 : 0 < σ := lt_min one_half_pos (by linarith)
+  have hσ1 : σ ≤ 1 / 2 := min_le_left _ _
+  have hσν : σ < 1 + 2 * ν := (min_le_right _ _).trans_lt (by linarith)
+  set M : ℝ := max 1 (2 / x₀)
+  have hM1 : 1 ≤ M := le_max_left _ _
+  have hMx : 2 ≤ M * x₀ := by
+    calc (2 : ℝ) = 2 / x₀ * x₀ := by field_simp
+      _ ≤ M * x₀ := by gcongr; exact le_max_right _ _
+  have hJc : ContinuousOn J (Ioi 0) :=
+    DLMF.Bessel.continuousOn_besselJ.comp (f := fun u : ℝ => ((ν : ℂ), (u : ℂ)))
+      (by fun_prop : Continuous _).continuousOn
+      (fun u hu => ⟨mem_univ _, ofReal_mem_slitPlane.2 hu⟩)
+  have hint : Integrable (fun u => M * (u ^ (-σ) * ‖J u ^ 2‖)) (volume.restrict (Ioi 0)) := by
+    have h : IntegrableOn (fun u : ℝ => ‖(u : ℂ) ^ (((1 - σ : ℝ) : ℂ) - 1) • J u ^ 2‖) (Ioi 0) :=
+      Integrable.norm (mellinConvergent_besselJ_sq (ν := ν)
+      (z := ((1 - σ : ℝ) : ℂ)) (by simp; linarith) (by simp; linarith))
+    refine (h.congr_fun (fun u hu => ?_) measurableSet_Ioi).const_mul M
+    simp only [norm_smul, norm_cpow_eq_rpow_re_of_pos (mem_Ioi.1 hu)]
+    simp [J]
+  have hK : ContinuousAt (fun x : ℝ => ∫ u in Ioi 0, J u ^ 2 / ((x : ℂ) + u)) x₀ := by
+    refine continuousAt_of_dominated (bound := fun u => M * (u ^ (-σ) * ‖J u ^ 2‖)) ?_ ?_
+      hint ?_
+    · filter_upwards [Ioi_mem_nhds hx₀] with x hx
+      refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
+      refine (hJc.pow 2).div (by fun_prop : Continuous fun u : ℝ => (x : ℂ) + u).continuousOn
+        fun u hu => ?_
+      rw [← ofReal_add]
+      exact ofReal_ne_zero.2 (by linarith [mem_Ioi.1 hx, mem_Ioi.1 hu])
+    · filter_upwards [Ioi_mem_nhds (half_lt_self hx₀)] with x hx
+      rw [ae_restrict_iff' measurableSet_Ioi]
+      refine Eventually.of_forall fun u (hu : 0 < u) => ?_
+      have hx' : x₀ / 2 < x := hx
+      have hxu : (x : ℂ) + u = ((x + u : ℝ) : ℂ) := by push_cast; ring
+      rw [norm_div, hxu, Complex.norm_real, Real.norm_of_nonneg (by linarith), div_eq_inv_mul,
+        ← mul_assoc]
+      refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+      have h1 : (x + u)⁻¹ ≤ M * (1 + u)⁻¹ := by
+        rw [show M * (1 + u)⁻¹ = M / (1 + u) by ring, inv_eq_one_div,
+          div_le_div_iff₀ (by linarith) (by linarith)]
+        nlinarith [mul_nonneg (sub_nonneg.2 hM1) hu.le,
+          mul_nonneg (by linarith : (0 : ℝ) ≤ M) (sub_nonneg.2 hx'.le)]
+      exact h1.trans (mul_le_mul_of_nonneg_left
+        (inv_one_add_le_rpow_neg hu hσ0.le (by linarith)) (by linarith))
+    · rw [ae_restrict_iff' measurableSet_Ioi]
+      refine Eventually.of_forall fun u (hu : 0 < u) => ?_
+      refine continuousAt_const.div (by fun_prop) ?_
+      rw [← ofReal_add]
+      exact ofReal_ne_zero.2 (by linarith)
+  refine hK.congr ?_
+  filter_upwards [Ioi_mem_nhds hx₀] with x hx
+  exact (besselSq_integral_eq hx).symm
+
+/-- The inversion formula `I(x) = (2πi)⁻¹ ∫_{(c)} x^{-z} (π/sin πz) A(z) (π/sin πz) dz` on a
+line `max(0, -2ν) < c < 1`. -/
+private lemma besselSq_integral_eq_mellinInv {ν : ℝ} (hν : -1 / 2 < ν) {c : ℝ} (hc0 : 0 < c)
+    (hcν : -2 * ν < c) (hc1 : c < 1) {x : ℝ} (hx : 0 < x) :
+    (∫ t in Ioi 0, Complex.besselJ ν ((x * t : ℝ) : ℂ) ^ 2 / ((1 + t : ℝ) : ℂ)) =
+      mellinInv c (besselSqIntegrand ν) x := by
+  set G := besselSqIntegrand ν
+  have hcZ : ∀ k : ℤ, c ≠ k := ne_intCast_of_mem_Ioo (m := 0) (by simpa using hc0)
+    (by simpa using hc1)
+  have hline : ∀ y : ℝ, mellin (fun t : ℝ => ((1 + t : ℝ) : ℂ)⁻¹) (1 - (c + y * I)) *
+      mellin (fun t : ℝ => Complex.besselJ ν t ^ 2) (c + y * I) = G (c + y * I) := by
+    intro y
+    have hs : Complex.sin (π * (c + y * I)) ≠ 0 := sin_pi_mul_ne_zero fun k hk =>
+      hcZ k (by simpa using congrArg Complex.re hk)
+    rw [mellin_inv_one_add_one_sub (by simpa using hc0) (by simpa using hc1),
+      mellin_besselJ_sq_eq_kernel hν (by simpa using hcν) (by simpa using hc1) hs]
+    rfl
+  have h := mellin_convolution_eq_mellinInv (f := fun t : ℝ => ((1 + t : ℝ) : ℂ)⁻¹)
+    (h := fun t : ℝ => Complex.besselJ ν t ^ 2) (c := c) hx
+    (fun z hz => ⟨mellinConvergent_inv_one_add (by simp [hz]; linarith)
+      (by simp [hz]; linarith), mellinConvergent_besselJ_sq (by linarith) (by linarith)⟩)
+    (by
+      unfold VerticalIntegrable
+      simp only [hline]
+      exact verticalIntegrable_besselSqIntegrand ν hcZ hcν)
+    (continuousAt_besselSq_integral hν hx)
+  have hinv : mellinInv c (fun z => mellin (fun t : ℝ => ((1 + t : ℝ) : ℂ)⁻¹) (1 - z) *
+      mellin (fun t : ℝ => Complex.besselJ ν t ^ 2) z) x = mellinInv c G x := by
+    unfold mellinInv
+    simp only [hline]
+  rw [← hinv, ← h]
+  exact setIntegral_congr_fun measurableSet_Ioi fun t _ => by
+    simp only [div_eq_mul_inv]; ring
+
+/-- The contour shift of 2.5.15: moving the inversion line from `c` to `D = 2n + 1 - ε`
+crosses the double poles `z = 1, …, 2n`, with the residues of `residueAt_besselSq`. -/
+private lemma besselSq_mellinInv_shift {ν : ℝ} (hν : -1 / 2 < ν) {n : ℕ} (hn : 0 < n) {ε c : ℝ}
+    (hε0 : 0 < ε) (hε1 : ε < 1) (hc0 : 0 < c) (hcν : -2 * ν < c) (hc1 : c < 1) {x : ℝ}
+    (hx : 0 < x) :
+    mellinInv (2 * n + 1 - ε) (besselSqIntegrand ν) x = -∑ s ∈ range (2 * n),
+      (besselSqMellinA ν (s + 1) * Real.log x + besselSqMellinB ν (s + 1)) *
+        ((x : ℂ) ^ (s + 1))⁻¹ + mellinInv c (besselSqIntegrand ν) x := by
+  classical
+  set G := besselSqIntegrand ν
+  have hcZ : ∀ k : ℤ, c ≠ k := ne_intCast_of_mem_Ioo (m := 0) (by simpa using hc0)
+    (by simpa using hc1)
+  set D : ℝ := 2 * n + 1 - ε
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hcD : c < D := by linarith
+  have hDZ : ∀ k : ℤ, D ≠ k := ne_intCast_of_mem_Ioo (m := 2 * n)
+    (by push_cast; linarith) (by push_cast; linarith)
+  set P : Finset ℂ := (range (2 * n)).image fun s : ℕ => ((s + 1 : ℕ) : ℂ)
+  have hP : ∀ p ∈ P, c < p.re ∧ p.re < D := by
+    intro p hp
+    obtain ⟨s, hs, rfl⟩ := mem_image.1 hp
+    have hs' : (s : ℝ) + 1 ≤ 2 * n := by exact_mod_cast (mem_range.1 hs)
+    simp only [Nat.cast_add, Nat.cast_one, add_re, natCast_re, one_re]
+    constructor <;> linarith [(Nat.cast_nonneg s : (0 : ℝ) ≤ s)]
+  have hG : DifferentiableOn ℂ G ({z : ℂ | c ≤ z.re ∧ z.re ≤ D} \ (P : Set ℂ)) := by
+    rintro z ⟨⟨h1, h2⟩, hzP⟩
+    refine (differentiableAt_besselSqIntegrand ν (fun k hk => hzP ?_)
+      (by linarith)).differentiableWithinAt
+    subst hk
+    simp only [intCast_re] at h1 h2
+    have hk1 : 0 < k := by exact_mod_cast hc0.trans_le h1
+    have hk2 : k < 2 * n + 1 := by
+      have : (k : ℝ) < 2 * n + 1 := by linarith
+      exact_mod_cast this
+    simp only [P, coe_image, Set.mem_image, mem_coe, Finset.mem_range]
+    refine ⟨k.toNat - 1, by omega, ?_⟩
+    have hk : ((k.toNat - 1 + 1 : ℕ) : ℤ) = k := by omega
+    rw [← hk]
+    push_cast
+    rfl
+  rw [mellinInv_shift hcD hx P hP hG (tendsto_iSup_norm_besselSqIntegrand ν hcD.le)
+    (verticalIntegrable_besselSqIntegrand ν hDZ (by linarith))
+    (verticalIntegrable_besselSqIntegrand ν hcZ hcν), ← sum_neg_distrib]
+  congr 1
+  rw [sum_image fun a _ b _ hab => Nat.succ_injective (Nat.cast_injective hab)]
+  refine sum_congr rfl fun s _ => ?_
+  have h := residueAt_besselSq hν hx (n := s + 1) (by omega)
+  rw [neg_mul] at h
+  exact h
+
 /-- DLMF 2.5.8 and 2.5.15 (corrected sign; see the module docstring): for `ν > -½`,
 `I(x) = ∫₀^∞ J_ν²(xt)/(1 + t) dt` satisfies, for `n = 0, 1, 2, …` and `0 < ε < 1`,
 `I(x) = ∑_{s=1}^{2n} (aₛ ln x + bₛ) x^{-s} + O(x^{-2n-1+ε})` as `x → ∞`. -/
@@ -381,7 +763,43 @@ theorem besselSq_integral_expansion {ν : ℝ} (hν : -1 / 2 < ν) (n : ℕ) {ε
         ∑ s ∈ range (2 * n), (besselSqMellinA ν (s + 1) * Real.log x +
           besselSqMellinB ν (s + 1)) * ((x : ℂ) ^ (s + 1))⁻¹)
       =O[atTop] fun x => x ^ (-(2 * n + 1 : ℝ) + ε) := by
-  sorry
+  set G := besselSqIntegrand ν
+  obtain ⟨m, hmν, hmε, hm1⟩ : ∃ m : ℝ, -2 * ν ≤ m ∧ 1 - ε ≤ m ∧ m < 1 :=
+    ⟨max (max 0 (-2 * ν)) (1 - ε), (le_max_right _ _).trans (le_max_left _ _), le_max_right _ _,
+      max_lt (max_lt one_pos (by linarith)) (by linarith)⟩
+  obtain ⟨c, hc0, hcν, hc1, hcε⟩ : ∃ c : ℝ, 0 < c ∧ -2 * ν < c ∧ c < 1 ∧ 1 - ε < c :=
+    ⟨(m + 1) / 2, by linarith, by linarith, by linarith, by linarith⟩
+  have hI : ∀ x : ℝ, 0 < x →
+      (∫ t in Ioi 0, Complex.besselJ ν ((x * t : ℝ) : ℂ) ^ 2 / ((1 + t : ℝ) : ℂ)) =
+        mellinInv c G x := fun x hx => besselSq_integral_eq_mellinInv hν hc0 hcν hc1 hx
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have hO := (isLittleO_ofReal_right.1 (mellinInv_isLittleO G c)).isBigO
+    refine IsBigO.trans ?_ (hO.trans (IsBigO.of_bound 1 ?_))
+    · refine IsBigO.of_bound 1 ?_
+      filter_upwards [eventually_gt_atTop 0] with x hx
+      rw [hI x hx]
+      simp
+    · filter_upwards [eventually_ge_atTop 1] with x hx
+      rw [one_mul, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+      exact Real.rpow_le_rpow_of_exponent_le hx (by push_cast; linarith)
+  set D : ℝ := 2 * n + 1 - ε
+  have hshift : ∀ x : ℝ, 0 < x → mellinInv D G x = -∑ s ∈ range (2 * n),
+      (besselSqMellinA ν (s + 1) * Real.log x + besselSqMellinB ν (s + 1)) *
+        ((x : ℂ) ^ (s + 1))⁻¹ + mellinInv c G x := fun x hx =>
+    besselSq_mellinInv_shift hν hn hε0 hε1 hc0 hcν hc1 hx
+  have hO := (isLittleO_ofReal_right.1 (mellinInv_isLittleO G D)).isBigO
+  refine IsBigO.trans ?_ (hO.trans (IsBigO.of_bound 1 ?_))
+  · refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop 0] with x hx
+    rw [hI x hx, hshift x hx, one_mul]
+    apply le_of_eq
+    congr 1
+    ring
+  · filter_upwards [eventually_ge_atTop 1] with x _
+    rw [one_mul]
+    apply le_of_eq
+    congr 2
+    ring
 
 /-- Helper for 2.5.16: a sum over `1 ≤ s ≤ 2n` whose even terms vanish is a sum over the odd
 indices. -/
