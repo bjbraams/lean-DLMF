@@ -188,10 +188,10 @@ theorem laplacian_prolateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
       have hopen : IsOpen {t : ℝ | 0 < -1 + 1 * t ^ 2} :=
         isOpen_lt continuous_const (by fun_prop)
       filter_upwards [hopen.mem_nhds hξ2] with t ht
-      have : prolateSpheroidalCoordinates c ∘ coordinateLine q 0 = fun s => WithLp.toLp 2
+      have : prolateSpheroidalCoordinates c ∘ sepCoordinateLine q 0 = fun s => WithLp.toLp 2
           ![c * (Real.sqrt (-1 + 1 * s ^ 2) * R) * Real.cos (q 2),
             c * (Real.sqrt (-1 + 1 * s ^ 2) * R) * Real.sin (q 2), c * s * q 1] := by
-        funext s; simp [prolateSpheroidalCoordinates_def, coordinateLine_apply, hW0]
+        funext s; simp [prolateSpheroidalCoordinates_def, sepCoordinateLine_apply, hW0]
       rw [this]
       exact hasDerivAt_toLp_three
         (((hasDerivAt_sqrt_quadratic (-1) 1 t ht).mul_const R).const_mul c |>.mul_const _)
@@ -211,10 +211,10 @@ theorem laplacian_prolateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
       have hopen : IsOpen {t : ℝ | 0 < 1 + -1 * t ^ 2} :=
         isOpen_lt continuous_const (by fun_prop)
       filter_upwards [hopen.mem_nhds hη2] with t ht
-      have : prolateSpheroidalCoordinates c ∘ coordinateLine q 1 = fun s => WithLp.toLp 2
+      have : prolateSpheroidalCoordinates c ∘ sepCoordinateLine q 1 = fun s => WithLp.toLp 2
           ![c * (P * Real.sqrt (1 + -1 * s ^ 2)) * Real.cos (q 2),
             c * (P * Real.sqrt (1 + -1 * s ^ 2)) * Real.sin (q 2), c * q 0 * s] := by
-        funext s; simp [prolateSpheroidalCoordinates_def, coordinateLine_apply, hW1]
+        funext s; simp [prolateSpheroidalCoordinates_def, sepCoordinateLine_apply, hW1]
       rw [this]
       exact hasDerivAt_toLp_three
         (((hasDerivAt_sqrt_quadratic 1 (-1) t ht).const_mul P).const_mul c |>.mul_const _)
@@ -228,9 +228,9 @@ theorem laplacian_prolateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
     (γ' := fun t => WithLp.toLp 2 ![c * (P * R) * -Real.sin t, c * (P * R) * Real.cos t, 0])
     (v := WithLp.toLp 2 ![c * (P * R) * -Real.cos (q 2), c * (P * R) * -Real.sin (q 2), 0])
     (Eventually.of_forall fun t => by
-      have : prolateSpheroidalCoordinates c ∘ coordinateLine q 2 = fun s => WithLp.toLp 2
+      have : prolateSpheroidalCoordinates c ∘ sepCoordinateLine q 2 = fun s => WithLp.toLp 2
           ![c * (P * R) * Real.cos s, c * (P * R) * Real.sin s, c * q 0 * q 1] := by
-        funext s; simp [prolateSpheroidalCoordinates_def, coordinateLine_apply, hW1, hR]
+        funext s; simp [prolateSpheroidalCoordinates_def, sepCoordinateLine_apply, hW1, hR]
       rw [this]
       exact hasDerivAt_toLp_three ((Real.hasDerivAt_cos t).const_mul _)
         ((Real.hasDerivAt_sin t).const_mul _) (hasDerivAt_const _ _))

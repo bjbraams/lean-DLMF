@@ -65,34 +65,34 @@ theorem oblateSpheroidalCoordinates_def (c : ℝ) (q : EuclideanSpace ℝ (Fin 3
 
 /-- The line through `x` in the coordinate direction `k`, parametrized by the `k`-th
 coordinate. -/
-def coordinateLine {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n) (t : ℝ) :
+def sepCoordinateLine {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n) (t : ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   x + (t - x k) • EuclideanSpace.single k 1
 
 /-- The coordinate line through `x` passes through `x` at parameter `x k`. -/
-theorem coordinateLine_self {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n) :
-    coordinateLine x k (x k) = x := by
-  simp [coordinateLine]
+theorem sepCoordinateLine_self {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n) :
+    sepCoordinateLine x k (x k) = x := by
+  simp [sepCoordinateLine]
 
 /-- The `k`-th coordinate of the point of parameter `t` on the `k`-th coordinate line. -/
-theorem coordinateLine_apply_self {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n)
-    (t : ℝ) : coordinateLine x k t k = t := by
-  simp [coordinateLine]
+theorem sepCoordinateLine_apply_self {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n)
+    (t : ℝ) : sepCoordinateLine x k t k = t := by
+  simp [sepCoordinateLine]
 
 /-- The coordinate line through a point of a coordinate line is the same line. -/
-theorem coordinateLine_coordinateLine {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n)
-    (t : ℝ) : coordinateLine (coordinateLine x k t) k = coordinateLine x k := by
+theorem sepCoordinateLine_coordinateLine {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n)
+    (t : ℝ) : sepCoordinateLine (sepCoordinateLine x k t) k = sepCoordinateLine x k := by
   funext s
-  rw [coordinateLine, coordinateLine_apply_self, coordinateLine, add_assoc, ← add_smul]
+  rw [sepCoordinateLine, sepCoordinateLine_apply_self, sepCoordinateLine, add_assoc, ← add_smul]
   congr 2
   ring
 
 /-- The velocity of a coordinate line is the coordinate unit vector. -/
 theorem hasDerivAt_coordinateLine {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k : Fin n)
-    (t : ℝ) : HasDerivAt (coordinateLine x k) (EuclideanSpace.single k 1) t := by
+    (t : ℝ) : HasDerivAt (sepCoordinateLine x k) (EuclideanSpace.single k 1) t := by
   have := (((hasDerivAt_id t).sub_const (x k)).smul_const
     (EuclideanSpace.single k (1 : ℝ))).const_add x
-  unfold coordinateLine
+  unfold sepCoordinateLine
   convert this using 1
   · rfl
   · exact (one_smul ℝ (EuclideanSpace.single k (1 : ℝ))).symm
@@ -102,9 +102,9 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- A first coordinate derivative is the derivative along the coordinate line. -/
 theorem coordinateDeriv_singleton_eq_deriv {n : ℕ} {g : EuclideanSpace ℝ (Fin n) → F}
     {x : EuclideanSpace ℝ (Fin n)} (k : Fin n) (hg : DifferentiableAt ℝ g x) :
-    coordinateDeriv [k] g x = deriv (g ∘ coordinateLine x k) (x k) := by
-  have hg' : HasFDerivAt g (fderiv ℝ g x) (coordinateLine x k (x k)) := by
-    rw [coordinateLine_self]; exact hg.hasFDerivAt
+    coordinateDeriv [k] g x = deriv (g ∘ sepCoordinateLine x k) (x k) := by
+  have hg' : HasFDerivAt g (fderiv ℝ g x) (sepCoordinateLine x k (x k)) := by
+    rw [sepCoordinateLine_self]; exact hg.hasFDerivAt
   rw [(hg'.comp_hasDerivAt (x k) (hasDerivAt_coordinateLine x k (x k))).deriv]
   simp [coordinateDeriv_cons]
 
@@ -112,22 +112,22 @@ theorem coordinateDeriv_singleton_eq_deriv {n : ℕ} {g : EuclideanSpace ℝ (Fi
 line. -/
 theorem coordinateDeriv_pair_eq_deriv_deriv {n : ℕ} {g : EuclideanSpace ℝ (Fin n) → F}
     {x : EuclideanSpace ℝ (Fin n)} (k : Fin n) (hg : ContDiffAt ℝ 2 g x) :
-    coordinateDeriv [k, k] g x = deriv (deriv (g ∘ coordinateLine x k)) (x k) := by
+    coordinateDeriv [k, k] g x = deriv (deriv (g ∘ sepCoordinateLine x k)) (x k) := by
   have h1 : DifferentiableAt ℝ (coordinateDeriv [k] g) x := by
     have := (hg.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
     have h2 := this.clm_apply (differentiableAt_const (EuclideanSpace.single k (1 : ℝ)))
     simpa [funext fun y => coordinateDeriv_cons k [] g y] using h2
   have hev : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ g y :=
     (hg.eventually (by simp)).mono fun y hy => hy.differentiableAt (by norm_num)
-  have hline : Tendsto (coordinateLine x k) (𝓝 (x k)) (𝓝 x) := by
+  have hline : Tendsto (sepCoordinateLine x k) (𝓝 (x k)) (𝓝 x) := by
     have := (hasDerivAt_coordinateLine x k (x k)).continuousAt.tendsto
-    rwa [coordinateLine_self] at this
-  have heq : coordinateDeriv [k] g ∘ coordinateLine x k =ᶠ[𝓝 (x k)]
-      deriv (g ∘ coordinateLine x k) := by
+    rwa [sepCoordinateLine_self] at this
+  have heq : coordinateDeriv [k] g ∘ sepCoordinateLine x k =ᶠ[𝓝 (x k)]
+      deriv (g ∘ sepCoordinateLine x k) := by
     filter_upwards [hline.eventually hev] with t ht
     rw [Function.comp_apply, coordinateDeriv_singleton_eq_deriv k ht,
-      coordinateLine_coordinateLine]
-    simp [coordinateLine]
+      sepCoordinateLine_coordinateLine]
+    simp [sepCoordinateLine]
   have : coordinateDeriv [k, k] g x = coordinateDeriv [k] (coordinateDeriv [k] g) x := by
     rw [coordinateDeriv_cons, coordinateDeriv_cons]; simp
   rw [this, coordinateDeriv_singleton_eq_deriv k h1, heq.deriv_eq]
@@ -232,11 +232,11 @@ theorem laplacian_eq_sum_of_orthogonal_chart {n : ℕ} [NeZero n]
   abel_nf
 
 /-- The coordinates of the points of a coordinate line. -/
-theorem coordinateLine_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k j : Fin n) (t : ℝ) :
-    coordinateLine x k t j = if j = k then t else x j := by
+theorem sepCoordinateLine_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (k j : Fin n) (t : ℝ) :
+    sepCoordinateLine x k t j = if j = k then t else x j := by
   by_cases h : j = k
-  · subst h; simp [coordinateLine]
-  · simp [coordinateLine, h]
+  · subst h; simp [sepCoordinateLine]
+  · simp [sepCoordinateLine, h]
 
 /-- A curve in `ℝ³` given by three differentiable coordinate functions is differentiable. -/
 theorem hasDerivAt_toLp_three {A B C : ℝ → ℝ} {A' B' C' t : ℝ} (hA : HasDerivAt A A' t)
@@ -285,14 +285,14 @@ theorem coordinateDeriv_of_hasDerivAt_line {n : ℕ}
     {φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {q : EuclideanSpace ℝ (Fin n)}
     (k : Fin n) (hφ : ContDiffAt ℝ 2 φ q) {γ' : ℝ → EuclideanSpace ℝ (Fin n)}
     {v : EuclideanSpace ℝ (Fin n)}
-    (h1 : ∀ᶠ t in 𝓝 (q k), HasDerivAt (φ ∘ coordinateLine q k) (γ' t) t)
+    (h1 : ∀ᶠ t in 𝓝 (q k), HasDerivAt (φ ∘ sepCoordinateLine q k) (γ' t) t)
     (h2 : HasDerivAt γ' v (q k)) :
     coordinateDeriv [k] φ q = γ' (q k) ∧ coordinateDeriv [k, k] φ q = v := by
   refine ⟨?_, ?_⟩
   · rw [coordinateDeriv_singleton_eq_deriv k (hφ.differentiableAt (by norm_num)),
       h1.self_of_nhds.deriv]
   · rw [coordinateDeriv_pair_eq_deriv_deriv k hφ]
-    have : deriv (φ ∘ coordinateLine q k) =ᶠ[𝓝 (q k)] γ' := h1.mono fun t ht => ht.deriv
+    have : deriv (φ ∘ sepCoordinateLine q k) =ᶠ[𝓝 (q k)] γ' := h1.mono fun t ht => ht.deriv
     rw [this.deriv_eq, h2.deriv]
 
 /-- The cylindrical-coordinate Laplacian off the axis, Temme §10.2.1.
@@ -318,9 +318,9 @@ theorem laplacian_cylindricalCoordinates
     (γ' := fun _ => WithLp.toLp 2 ![Real.cos (q 1), Real.sin (q 1), 0])
     (v := WithLp.toLp 2 ![0, 0, 0])
     (Eventually.of_forall fun t => by
-      have : φ ∘ coordinateLine q 0 =
+      have : φ ∘ sepCoordinateLine q 0 =
           fun s => WithLp.toLp 2 ![s * Real.cos (q 1), s * Real.sin (q 1), q 2] := by
-        funext s; simp [φ, coordinateLine_apply]
+        funext s; simp [φ, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three (by simpa using (hasDerivAt_id t).mul_const (Real.cos (q 1)))
         (by simpa using (hasDerivAt_id t).mul_const (Real.sin (q 1))) (hasDerivAt_const _ _))
@@ -328,9 +328,9 @@ theorem laplacian_cylindricalCoordinates
   obtain ⟨ha1, hb1⟩ := coordinateDeriv_of_hasDerivAt_line 1 hφ
     (γ' := fun t => WithLp.toLp 2 ![-(q 0 * Real.sin t), q 0 * Real.cos t, 0])
     (Eventually.of_forall fun t => by
-      have : φ ∘ coordinateLine q 1 =
+      have : φ ∘ sepCoordinateLine q 1 =
           fun s => WithLp.toLp 2 ![q 0 * Real.cos s, q 0 * Real.sin s, q 2] := by
-        funext s; simp [φ, coordinateLine_apply]
+        funext s; simp [φ, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three (by simpa using ((Real.hasDerivAt_cos t).const_mul (q 0)))
         ((Real.hasDerivAt_sin t).const_mul (q 0)) (hasDerivAt_const _ _))
@@ -339,9 +339,9 @@ theorem laplacian_cylindricalCoordinates
   obtain ⟨ha2, hb2⟩ := coordinateDeriv_of_hasDerivAt_line 2 hφ
     (γ' := fun _ => WithLp.toLp 2 ![0, 0, 1]) (v := WithLp.toLp 2 ![0, 0, 0])
     (Eventually.of_forall fun t => by
-      have : φ ∘ coordinateLine q 2 =
+      have : φ ∘ sepCoordinateLine q 2 =
           fun s => WithLp.toLp 2 ![q 0 * Real.cos (q 1), q 0 * Real.sin (q 1), s] := by
-        funext s; simp [φ, coordinateLine_apply]
+        funext s; simp [φ, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three (hasDerivAt_const _ _) (hasDerivAt_const _ _)
         (hasDerivAt_id t))
@@ -392,9 +392,10 @@ theorem laplacian_sphericalCoordinates
       Real.sin (q 1) * Real.sin (q 2), Real.cos (q 1)])
     (v := WithLp.toLp 2 ![0, 0, 0])
     (Eventually.of_forall fun t => by
-      have : φ ∘ coordinateLine q 0 = fun s => WithLp.toLp 2 ![s * Real.sin (q 1) * Real.cos (q 2),
+      have : φ ∘ sepCoordinateLine q 0 =
+          fun s => WithLp.toLp 2 ![s * Real.sin (q 1) * Real.cos (q 2),
           s * Real.sin (q 1) * Real.sin (q 2), s * Real.cos (q 1)] := by
-        funext s; simp [φ, coordinateLine_apply]
+        funext s; simp [φ, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three
         (by simpa using ((hasDerivAt_id t).mul_const (Real.sin (q 1))).mul_const (Real.cos (q 2)))
@@ -407,9 +408,9 @@ theorem laplacian_sphericalCoordinates
     (v := WithLp.toLp 2 ![-(q 0 * Real.sin (q 1)) * Real.cos (q 2),
       -(q 0 * Real.sin (q 1)) * Real.sin (q 2), -(q 0 * Real.cos (q 1))])
     (Eventually.of_forall fun t => by
-      have : φ ∘ coordinateLine q 1 = fun s => WithLp.toLp 2 ![q 0 * Real.sin s * Real.cos (q 2),
+      have : φ ∘ sepCoordinateLine q 1 = fun s => WithLp.toLp 2 ![q 0 * Real.sin s * Real.cos (q 2),
           q 0 * Real.sin s * Real.sin (q 2), q 0 * Real.cos s] := by
-        funext s; simp [φ, coordinateLine_apply]
+        funext s; simp [φ, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three (((Real.hasDerivAt_sin t).const_mul (q 0)).mul_const _)
         (((Real.hasDerivAt_sin t).const_mul (q 0)).mul_const _)
@@ -424,9 +425,9 @@ theorem laplacian_sphericalCoordinates
     (v := WithLp.toLp 2 ![-(q 0 * Real.sin (q 1) * Real.cos (q 2)),
       -(q 0 * Real.sin (q 1) * Real.sin (q 2)), 0])
     (Eventually.of_forall fun t => by
-      have : φ ∘ coordinateLine q 2 = fun s => WithLp.toLp 2 ![q 0 * Real.sin (q 1) * Real.cos s,
+      have : φ ∘ sepCoordinateLine q 2 = fun s => WithLp.toLp 2 ![q 0 * Real.sin (q 1) * Real.cos s,
           q 0 * Real.sin (q 1) * Real.sin s, q 0 * Real.cos (q 1)] := by
-        funext s; simp [φ, coordinateLine_apply]
+        funext s; simp [φ, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three
         (by simpa using (Real.hasDerivAt_cos t).const_mul (q 0 * Real.sin (q 1)))
@@ -482,9 +483,9 @@ theorem laplacian_ellipticCylinderCoordinates {c : ℝ} (hc : 0 < c)
     (v := WithLp.toLp 2
       ![c * Real.cosh (q 0) * Real.cos (q 1), c * Real.sinh (q 0) * Real.sin (q 1), 0])
     (Eventually.of_forall fun t => by
-      have : ellipticCylinderCoordinates c ∘ coordinateLine q 0 = fun s => WithLp.toLp 2
+      have : ellipticCylinderCoordinates c ∘ sepCoordinateLine q 0 = fun s => WithLp.toLp 2
           ![c * Real.cosh s * Real.cos (q 1), c * Real.sinh s * Real.sin (q 1), q 2] := by
-        funext s; simp [ellipticCylinderCoordinates_def, coordinateLine_apply]
+        funext s; simp [ellipticCylinderCoordinates_def, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three (((Real.hasDerivAt_cosh t).const_mul c).mul_const _)
         (((Real.hasDerivAt_sinh t).const_mul c).mul_const _) (hasDerivAt_const _ _))
@@ -496,9 +497,9 @@ theorem laplacian_ellipticCylinderCoordinates {c : ℝ} (hc : 0 < c)
     (v := WithLp.toLp 2
       ![-(c * Real.cosh (q 0) * Real.cos (q 1)), -(c * Real.sinh (q 0) * Real.sin (q 1)), 0])
     (Eventually.of_forall fun t => by
-      have : ellipticCylinderCoordinates c ∘ coordinateLine q 1 = fun s => WithLp.toLp 2
+      have : ellipticCylinderCoordinates c ∘ sepCoordinateLine q 1 = fun s => WithLp.toLp 2
           ![c * Real.cosh (q 0) * Real.cos s, c * Real.sinh (q 0) * Real.sin s, q 2] := by
-        funext s; simp [ellipticCylinderCoordinates_def, coordinateLine_apply]
+        funext s; simp [ellipticCylinderCoordinates_def, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three
         (by simpa using (Real.hasDerivAt_cos t).const_mul (c * Real.cosh (q 0)))
@@ -509,9 +510,9 @@ theorem laplacian_ellipticCylinderCoordinates {c : ℝ} (hc : 0 < c)
   obtain ⟨ha2, hb2⟩ := coordinateDeriv_of_hasDerivAt_line 2 hφ
     (γ' := fun _ => WithLp.toLp 2 ![0, 0, 1]) (v := WithLp.toLp 2 ![0, 0, 0])
     (Eventually.of_forall fun t => by
-      have : ellipticCylinderCoordinates c ∘ coordinateLine q 2 = fun s => WithLp.toLp 2
+      have : ellipticCylinderCoordinates c ∘ sepCoordinateLine q 2 = fun s => WithLp.toLp 2
           ![c * Real.cosh (q 0) * Real.cos (q 1), c * Real.sinh (q 0) * Real.sin (q 1), s] := by
-        funext s; simp [ellipticCylinderCoordinates_def, coordinateLine_apply]
+        funext s; simp [ellipticCylinderCoordinates_def, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three (hasDerivAt_const _ _) (hasDerivAt_const _ _)
         (hasDerivAt_id t))
@@ -563,9 +564,9 @@ theorem laplacian_parabolicCylinderCoordinates
   obtain ⟨ha0, hb0⟩ := coordinateDeriv_of_hasDerivAt_line 0 hφ
     (γ' := fun t => WithLp.toLp 2 ![t, q 1, 0]) (v := WithLp.toLp 2 ![1, 0, 0])
     (Eventually.of_forall fun t => by
-      have : parabolicCylinderCoordinates ∘ coordinateLine q 0 =
+      have : parabolicCylinderCoordinates ∘ sepCoordinateLine q 0 =
           fun s => WithLp.toLp 2 ![(s ^ 2 - q 1 ^ 2) / 2, s * q 1, q 2] := by
-        funext s; simp [parabolicCylinderCoordinates_def, coordinateLine_apply]
+        funext s; simp [parabolicCylinderCoordinates_def, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three
         (by convert ((hasDerivAt_pow 2 t).sub_const (q 1 ^ 2)).div_const 2 using 1; ring)
@@ -574,9 +575,9 @@ theorem laplacian_parabolicCylinderCoordinates
   obtain ⟨ha1, hb1⟩ := coordinateDeriv_of_hasDerivAt_line 1 hφ
     (γ' := fun t => WithLp.toLp 2 ![-t, q 0, 0]) (v := WithLp.toLp 2 ![-1, 0, 0])
     (Eventually.of_forall fun t => by
-      have : parabolicCylinderCoordinates ∘ coordinateLine q 1 =
+      have : parabolicCylinderCoordinates ∘ sepCoordinateLine q 1 =
           fun s => WithLp.toLp 2 ![(q 0 ^ 2 - s ^ 2) / 2, q 0 * s, q 2] := by
-        funext s; simp [parabolicCylinderCoordinates_def, coordinateLine_apply]
+        funext s; simp [parabolicCylinderCoordinates_def, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three
         (by convert ((hasDerivAt_pow 2 t).const_sub (q 0 ^ 2)).div_const 2 using 1; ring)
@@ -585,9 +586,9 @@ theorem laplacian_parabolicCylinderCoordinates
   obtain ⟨ha2, hb2⟩ := coordinateDeriv_of_hasDerivAt_line 2 hφ
     (γ' := fun _ => WithLp.toLp 2 ![0, 0, 1]) (v := WithLp.toLp 2 ![0, 0, 0])
     (Eventually.of_forall fun t => by
-      have : parabolicCylinderCoordinates ∘ coordinateLine q 2 =
+      have : parabolicCylinderCoordinates ∘ sepCoordinateLine q 2 =
           fun s => WithLp.toLp 2 ![(q 0 ^ 2 - q 1 ^ 2) / 2, q 0 * q 1, s] := by
-        funext s; simp [parabolicCylinderCoordinates_def, coordinateLine_apply]
+        funext s; simp [parabolicCylinderCoordinates_def, sepCoordinateLine_apply]
       rw [this]
       exact hasDerivAt_toLp_three (hasDerivAt_const _ _) (hasDerivAt_const _ _)
         (hasDerivAt_id t))
@@ -677,10 +678,10 @@ theorem laplacian_oblateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
     (v := WithLp.toLp 2 ![c * (1 * 1 / ((1 + 1 * q 0 ^ 2) * P) * R) * Real.cos (q 2),
       c * (1 * 1 / ((1 + 1 * q 0 ^ 2) * P) * R) * Real.sin (q 2), 0])
     (Eventually.of_forall fun t => by
-      have : oblateSpheroidalCoordinates c ∘ coordinateLine q 0 = fun s => WithLp.toLp 2
+      have : oblateSpheroidalCoordinates c ∘ sepCoordinateLine q 0 = fun s => WithLp.toLp 2
           ![c * (Real.sqrt (1 + 1 * s ^ 2) * R) * Real.cos (q 2),
             c * (Real.sqrt (1 + 1 * s ^ 2) * R) * Real.sin (q 2), c * s * q 1] := by
-        funext s; simp [oblateSpheroidalCoordinates_def, coordinateLine_apply, hW, hR]
+        funext s; simp [oblateSpheroidalCoordinates_def, sepCoordinateLine_apply, hW, hR]
       rw [this]
       exact hasDerivAt_toLp_three
         (((hasDerivAt_sqrt_quadratic 1 1 t (by positivity)).mul_const R).const_mul c |>.mul_const _)
@@ -700,10 +701,10 @@ theorem laplacian_oblateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
       have hopen : IsOpen {t : ℝ | 0 < 1 + -1 * t ^ 2} :=
         isOpen_lt continuous_const (by fun_prop)
       filter_upwards [hopen.mem_nhds hη2] with t ht
-      have : oblateSpheroidalCoordinates c ∘ coordinateLine q 1 = fun s => WithLp.toLp 2
+      have : oblateSpheroidalCoordinates c ∘ sepCoordinateLine q 1 = fun s => WithLp.toLp 2
           ![c * (P * Real.sqrt (1 + -1 * s ^ 2)) * Real.cos (q 2),
             c * (P * Real.sqrt (1 + -1 * s ^ 2)) * Real.sin (q 2), c * q 0 * s] := by
-        funext s; simp [oblateSpheroidalCoordinates_def, coordinateLine_apply, hW, hP]
+        funext s; simp [oblateSpheroidalCoordinates_def, sepCoordinateLine_apply, hW, hP]
       rw [this]
       exact hasDerivAt_toLp_three
         (((hasDerivAt_sqrt_quadratic 1 (-1) t ht).const_mul P).const_mul c |>.mul_const _)
@@ -717,9 +718,9 @@ theorem laplacian_oblateSpheroidalCoordinates {c : ℝ} (hc : 0 < c)
     (γ' := fun t => WithLp.toLp 2 ![c * (P * R) * -Real.sin t, c * (P * R) * Real.cos t, 0])
     (v := WithLp.toLp 2 ![c * (P * R) * -Real.cos (q 2), c * (P * R) * -Real.sin (q 2), 0])
     (Eventually.of_forall fun t => by
-      have : oblateSpheroidalCoordinates c ∘ coordinateLine q 2 = fun s => WithLp.toLp 2
+      have : oblateSpheroidalCoordinates c ∘ sepCoordinateLine q 2 = fun s => WithLp.toLp 2
           ![c * (P * R) * Real.cos s, c * (P * R) * Real.sin s, c * q 0 * q 1] := by
-        funext s; simp [oblateSpheroidalCoordinates_def, coordinateLine_apply, hW, hP, hR]
+        funext s; simp [oblateSpheroidalCoordinates_def, sepCoordinateLine_apply, hW, hP, hR]
       rw [this]
       exact hasDerivAt_toLp_three ((Real.hasDerivAt_cos t).const_mul _)
         ((Real.hasDerivAt_sin t).const_mul _) (hasDerivAt_const _ _))
