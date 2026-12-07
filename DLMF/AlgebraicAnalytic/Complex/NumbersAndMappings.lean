@@ -9,9 +9,11 @@ import TauCeti.Analysis.Complex.PlaneSeparation.Inside
 import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.Jordan
 import TauCeti.Topology.JordanCurve.Interval
 
-public import DLMF.AlgebraicAnalytic.Complex.Basic
+public import DLMF.AlgebraicAnalytic.Complex.JordanCauchy
 public import DLMFMathlib.Analysis.Complex.PowerSeriesOperations
 import DLMFMathlib.Analysis.Calculus.Deriv.Polar
+import DLMFMathlib.Analysis.Calculus.DSlope
+import DLMFMathlib.Analysis.Calculus.PiecewiseC1Integral
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -33,6 +35,7 @@ public import TauCeti.Analysis.Contour.Curve.Integrability
 public import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.Basic
 public import TauCeti.Analysis.Contour.Winding.UnboundedComponent
 import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
+import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
@@ -369,16 +372,37 @@ theorem IsSimpleClosedContour.jordan {γ : ℝ → ℂ} {a b : ℝ} (hγ : IsSim
     tauto
   · simpa only [contourExterior, frontier_compl] using hC.frontier_filledHull
 
-/-- DLMF 1.9.29 (Cauchy's theorem): if `f` is continuous within and on a simple closed contour
-`C` and analytic within `C`, then `∫_C f(z) dz = 0`. (Tau Ceti's
-`TauCeti.Contour.homologyCauchyTheorem` assumes holomorphy on an open set containing `C`.) -/
-@[dlmf 1.9.E29]
-theorem IsSimpleClosedContour.contourIntegral_eq_zero {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → ℂ}
-    (hγ : IsSimpleClosedContour γ a b)
-    (hc : ContinuousOn f (contourInterior γ a b ∪ γ '' Icc a b))
-    (hd : DifferentiableOn ℂ f (contourInterior γ a b)) :
-    contourIntegral γ a b f = 0 := by
-  sorry
+/-- The contour integral of a divided difference splits into two integrals of powers of
+the Cauchy kernel, provided the contour avoids the center. -/
+private lemma contourIntegral_dslope_div_pow {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → ℂ} {z₀ : ℂ}
+    (hγ : TauCeti.IsPiecewiseC1On γ a b) (hoff : z₀ ∉ γ '' uIcc a b)
+    (hcf : ContinuousOn f (γ '' uIcc a b)) (n : ℕ) :
+    contourIntegral γ a b (fun z => dslope f z₀ z / (z - z₀) ^ n) =
+      contourIntegral γ a b (fun z => f z / (z - z₀) ^ (n + 1)) -
+      f z₀ * contourIntegral γ a b (fun z => ((z - z₀) ^ (n + 1))⁻¹) := by
+  have hden (z : ℂ) (hz : z ∈ γ '' uIcc a b) : (z - z₀) ^ (n + 1) ≠ 0 :=
+    pow_ne_zero _ (sub_ne_zero.mpr (ne_of_mem_of_not_mem hz hoff))
+  have hcont : Continuous fun z : ℂ => (z - z₀) ^ (n + 1) := by fun_prop
+  have hq : ContinuousOn (fun z => f z / (z - z₀) ^ (n + 1)) (γ '' uIcc a b) :=
+    hcf.div hcont.continuousOn hden
+  have hp : ContinuousOn (fun z => f z₀ * ((z - z₀) ^ (n + 1))⁻¹) (γ '' uIcc a b) :=
+    continuousOn_const.mul (hcont.continuousOn.inv₀ hden)
+  have hfactor :
+      f z₀ * (∫ t in a..b, deriv γ t • ((γ t - z₀) ^ (n + 1))⁻¹) =
+        ∫ t in a..b, deriv γ t • (f z₀ * ((γ t - z₀) ^ (n + 1))⁻¹) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro t _
+    simp only [smul_eq_mul, mul_left_comm (f z₀)]
+  rw [contourIntegral_def, contourIntegral_def, contourIntegral_def, hfactor,
+    ← intervalIntegral.integral_sub (hγ.intervalIntegrable_deriv_smul_comp hq)
+      (hγ.intervalIntegrable_deriv_smul_comp hp)]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  have hne := ne_of_mem_of_not_mem (mem_image_of_mem γ ht) hoff
+  simp only [dslope_of_ne _ hne, slope_def_field, smul_eq_mul, div_eq_mul_inv, pow_succ,
+    mul_inv_rev]
+  ring
 
 /-- DLMF 1.9.30 (Cauchy's integral formula): if `f` is continuous within and on a simple closed
 contour `C`, analytic within `C`, `C` is described in the positive sense and `z₀` lies within
@@ -389,7 +413,60 @@ theorem IsSimpleClosedContour.cauchy_integral_formula {γ : ℝ → ℂ} {a b : 
     (hc : ContinuousOn f (contourInterior γ a b ∪ γ '' Icc a b))
     (hd : DifferentiableOn ℂ f (contourInterior γ a b)) (hz₀ : z₀ ∈ contourInterior γ a b) :
     f z₀ = (2 * Real.pi * I)⁻¹ * contourIntegral γ a b (fun z => f z / (z - z₀)) := by
-  sorry
+  have hinterior := hγ.jordan.1.mem_nhds hz₀
+  have hclosed := mem_of_superset hinterior (subset_union_left (t := γ '' Icc a b))
+  have hds := (continuousOn_dslope hclosed).2 ⟨hc, hd.differentiableAt hinterior⟩
+  have hzero := hγ.contourIntegral_eq_zero hds ((Complex.differentiableOn_dslope hinterior).2 hd)
+  have hoff : z₀ ∉ γ '' uIcc a b := by
+    rw [uIcc_of_le hγ.1.le]
+    exact hz₀.2
+  have hcf : ContinuousOn f (γ '' uIcc a b) := by
+    rw [uIcc_of_le hγ.1.le]
+    exact hc.mono subset_union_right
+  have hsplit := contourIntegral_dslope_div_pow hγ.2.1 hoff hcf 0
+  simp only [pow_zero, div_one, zero_add, pow_one] at hsplit
+  have hw := hγ.2.1.absolutelyContinuousOnInterval.windingNumber_eq_integral hoff
+  rw [hpos z₀ hz₀] at hw
+  have hkernel : (2 * Real.pi * I)⁻¹ * contourIntegral γ a b (fun z => (z - z₀)⁻¹) = 1 := by
+    simpa [contourIntegral_def, smul_eq_mul, mul_comm] using hw.symm
+  rw [hsplit, sub_eq_zero] at hzero
+  rw [hzero, mul_left_comm, hkernel, mul_one]
+
+/-- Powers of the Cauchy kernel of order at least two have a primitive off the center. -/
+theorem contourIntegral_inv_pow_succ_eq_zero {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ}
+    (hγ : TauCeti.IsPiecewiseC1On γ a b) (hcl : γ a = γ b) (hoff : z₀ ∉ γ '' uIcc a b)
+    (n : ℕ) : contourIntegral γ a b (fun z => ((z - z₀) ^ (n + 2))⁻¹) = 0 := by
+  let F : ℂ → ℂ := fun z => -((n + 1 : ℂ)⁻¹) * ((z - z₀) ^ (n + 1))⁻¹
+  have hne (z : ℂ) (hz : z ∈ ({z₀} : Set ℂ)ᶜ) : z - z₀ ≠ 0 := sub_ne_zero.mpr hz
+  have him : MapsTo γ (uIcc a b) ({z₀} : Set ℂ)ᶜ :=
+    fun t ht => ne_of_mem_of_not_mem (mem_image_of_mem γ ht) hoff
+  have hF : AnalyticOnNhd ℂ F ({z₀} : Set ℂ)ᶜ := by
+    intro z hz
+    exact analyticAt_const.mul (((analyticAt_id.sub analyticAt_const).pow (n + 1)).inv
+      (pow_ne_zero _ (hne z hz)))
+  have hderiv (z : ℂ) (hz : z ∈ ({z₀} : Set ℂ)ᶜ) :
+      deriv F z = ((z - z₀) ^ (n + 2))⁻¹ := by
+    have h := ((((hasDerivAt_id z).sub_const z₀).pow (n + 1)).inv
+      (pow_ne_zero _ (hne z hz))).const_mul (-((n + 1 : ℂ)⁻¹))
+    have h' : deriv F z = -(n + 1 : ℂ)⁻¹ *
+        (-((n + 1 : ℂ) * (z - z₀) ^ n) / ((z - z₀) ^ (n + 1)) ^ 2) := by
+      simpa only [F, id_eq, Nat.add_one_sub_one, mul_one, Nat.cast_add, Nat.cast_one,
+        Pi.pow_apply, Pi.inv_apply] using h.deriv
+    rw [h']
+    have hn : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast n.succ_ne_zero
+    rw [pow_succ (z - z₀) (n + 1), pow_succ (z - z₀) n]
+    field_simp [hne z hz, hn]
+  rw [contourIntegral_def]
+  calc
+    (∫ t in a..b, deriv γ t • ((γ t - z₀) ^ (n + 2))⁻¹) =
+        ∫ t in a..b, deriv γ t • deriv F (γ t) := by
+      apply intervalIntegral.integral_congr
+      intro t ht
+      simp only [hderiv _ (him ht)]
+    _ = F (γ b) - F (γ a) := hγ.integral_deriv_smul_deriv_comp
+      isClosed_singleton.isOpen_compl
+      (hF.contDiffOn isClosed_singleton.isOpen_compl.uniqueDiffOn) him
+    _ = 0 := by rw [hcl, sub_self]
 
 /-- DLMF 1.9.31 (Cauchy's integral formula for derivatives): under the hypotheses of 1.9.30,
 `f⁽ⁿ⁾(z₀) = n!/(2πi) ∫_C f(z)/(z - z₀)^{n+1} dz`, `n = 1, 2, …` (also `n = 0`). -/
@@ -402,7 +479,28 @@ theorem IsSimpleClosedContour.cauchyIntegralFormula_iteratedDeriv {γ : ℝ → 
     iteratedDeriv n f z₀ =
       n.factorial / (2 * Real.pi * I) *
         contourIntegral γ a b (fun z => f z / (z - z₀) ^ (n + 1)) := by
-  sorry
+  have hinterior := hγ.jordan.1.mem_nhds hz₀
+  have hclosed := mem_of_superset hinterior (subset_union_left (t := γ '' Icc a b))
+  have hoff : z₀ ∉ γ '' uIcc a b := by
+    rw [uIcc_of_le hγ.1.le]
+    exact hz₀.2
+  induction n generalizing f with
+  | zero =>
+    simpa only [iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, one_div, zero_add, pow_one]
+      using hγ.cauchy_integral_formula hpos hc hd hz₀
+  | succ n ih =>
+    have hda := hd.differentiableAt hinterior
+    have ha := hd.analyticAt hinterior
+    have hc' := (continuousOn_dslope hclosed).2 ⟨hc, hda⟩
+    have hd' := (Complex.differentiableOn_dslope hinterior).2 hd
+    have hcf : ContinuousOn f (γ '' uIcc a b) := by
+      rw [uIcc_of_le hγ.1.le]
+      exact hc.mono subset_union_right
+    have hsplit := contourIntegral_dslope_div_pow hγ.2.1 hoff hcf (n + 1)
+    rw [contourIntegral_inv_pow_succ_eq_zero hγ.2.1 hγ.2.2.1 hoff n, mul_zero, sub_zero] at hsplit
+    rw [← ha.succ_smul_iteratedDeriv_dslope_same n, ih hc' hd', hsplit, Nat.factorial_succ,
+      nsmul_eq_mul, Nat.cast_mul]
+    ring
 
 /-- DLMF 1.9.32: for a closed contour `C` and `z₀ ∉ C`, `(2πi)⁻¹ ∫_C dz/(z - z₀)` is an integer,
 the winding number `𝒩(C, z₀)` (Tau Ceti's `TauCeti.Contour.windingNumber`, which equals this

@@ -5,14 +5,18 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Elementary.LambertW.Asymptotics
+public import DLMF.Elementary.LambertW.LogarithmicExpansions
 public import DLMF.Gamma.Asymptotics.Stirling
 public import DLMF.Core.Basic
 import DLMF.Elementary.LambertW.GammaCoefficients
 import DLMF.Gamma.SaddleCoefficients
+import DLMF.Gamma.IntegralRepresentations.HankelAndGaussian
 import DLMF.Gamma.SectorExpansions
 import DLMFMathlib.Analysis.Complex.IteratedDeriv
 import DLMFMathlib.Analysis.Complex.LagrangeBurmann
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.RemovableSingularity
 public import DLMF.Elementary.LambertW.MaclaurinSeries
@@ -39,7 +43,8 @@ restriction API, through `Complex.iteratedDeriv_re_comp_ofReal_of_differentiable
   `lambertW_one_lower_puiseux_hasSum`: Puiseux series (DLMF 4.13.9_1).
 * `lambertD_initial`, `lambertD_recurrence`: the Puiseux coefficients (DLMF 4.13.9_2).
 * `lambertW_asymptotic`, `lambertW_asymptotic_converges`, `lambertW_asymptotic_real_converges`:
-  the large-argument expansion (DLMF 4.13.10).
+  the large-argument expansion (DLMF 4.13.10). The complex results are in
+  `DLMF.Elementary.LambertW.LogarithmicExpansions`.
 * `lambertW_lower_asymptotic`: the real lower branches at zero (DLMF 4.13.11).
 * `lambertW_primitive`, `lambertW_div_primitive`, `sin_lambertW_primitive`: antiderivatives
   (DLMF 4.13.12–4.13.14).
@@ -266,47 +271,6 @@ theorem lambertC_real_branches {t : ℝ} (ht : |t| < 2 * Real.sqrt Real.pi) :
   have h := hasSum_lambertC_inverse (t := (t : ℂ)) (by simpa using ht)
   rwa [lambertC_inverse_ofReal ht] at h
 
-/-- All orders of the large-argument expansion, with a next-term logarithmic remainder. -/
-@[dlmf 4.13.E10]
-theorem lambertW_asymptotic (k : ℤ) (N : ℕ) :
-    Asymptotics.IsBigO (Bornology.cobounded ℂ)
-      (fun z => lambertW k z - lambertXi k z + Complex.log (lambertXi k z) -
-        ∑ n ∈ range N, lambertAsymptoticTerm k z n)
-      (fun z => (Complex.log (lambertXi k z)) ^ (N + 1) / lambertXi k z ^ (N + 1)) := by
-  sorry
-
-/-- The large-argument series is eventually absolutely convergent to the branch. -/
-@[dlmf 4.13.E10]
-theorem lambertW_asymptotic_converges (k : ℤ) :
-    ∀ᶠ z : ℂ in Bornology.cobounded ℂ,
-      Summable (fun n => ‖lambertAsymptoticTerm k z n‖) ∧
-      HasSum (lambertAsymptoticTerm k z)
-        (lambertW k z - lambertXi k z + Complex.log (lambertXi k z)) := by
-  sorry
-
-/-- For the real principal branch convergence already holds at e. -/
-@[dlmf 4.13.E10]
-theorem lambertW_asymptotic_real_converges {x : ℝ} (hx : Real.exp 1 ≤ x) :
-    Summable (fun n => ‖lambertAsymptoticTerm 0 x n‖) ∧
-    HasSum (lambertAsymptoticTerm 0 x)
-      (lambertW 0 x - lambertXi 0 x + Complex.log (lambertXi 0 x)) := by
-  sorry
-
-/-- DLMF 4.13.11, the real branch `W₋₁` as `x → 0-`: with `L₁ = ln (-1/x)` and `L₂ = ln L₁`,
-`W₋₁(x) = -L₁ - L₂ + ∑_{n < N} L₁^{-(n+1)} ∑_{m ≤ n} s(n+1, n+1-m) (-L₂)^{m+1}/(m+1)!` up to
-`O((L₂/L₁)^{N+1})`, for every order `N`, where `s` are the Stirling numbers of the first kind. -/
-@[dlmf 4.13.E11]
-theorem lambertW_lower_asymptotic (N : ℕ) :
-    Asymptotics.IsBigO (𝓝[<] (0 : ℝ))
-      (fun x => lambertW (-1) x + Real.log (-1 / x) +
-        Real.log (Real.log (-1 / x)) -
-        ∑ n ∈ range N, (1 : ℂ) / (Real.log (-1 / x) : ℂ) ^ (n + 1) *
-          ∑ m ∈ range (n + 1), (Nat.stirlingFirst (n + 1) (n + 1 - m) : ℂ) *
-            (-Real.log (Real.log (-1 / x)) : ℂ) ^ (m + 1) / (m + 1).factorial)
-      (fun x => (Real.log (Real.log (-1 / x)) : ℂ) ^ (N + 1) /
-        (Real.log (-1 / x) : ℂ) ^ (N + 1)) := by
-  sorry
-
 /-- An antiderivative on each analytic branch away from zero. -/
 @[dlmf 4.13.E12]
 theorem lambertW_primitive (k : ℤ) {z : ℂ} (hne : z ≠ 0)
@@ -373,21 +337,6 @@ theorem sin_lambertW_primitive (k : ℤ) {z : ℂ} (hne : z ≠ 0)
   have := Complex.exp_ne_zero w
   field_simp
   ring
-
-/-- Rational integral representation on the full principal slit domain. -/
-@[dlmf 4.13.E15]
-theorem lambertW_integral_rational {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
-    lambertW 0 z = z / Real.pi * ∫ t in (0 : ℝ)..Real.pi,
-      (((1 - t * Real.cos t / Real.sin t) ^ 2 + t ^ 2 : ℝ) : ℂ) /
-        (z + t * Real.exp (-t * Real.cos t / Real.sin t) / Real.sin t) := by
-  sorry
-
-/-- Logarithmic integral representation on the full principal slit domain. -/
-@[dlmf 4.13.E16]
-theorem lambertW_integral_log {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
-    lambertW 0 z = 1 / Real.pi * ∫ t in (0 : ℝ)..Real.pi,
-      Complex.log (1 + z * (Real.sin t / t * Real.exp (t * Real.cos t / Real.sin t) : ℝ)) := by
-  sorry
 
 /-- The slit plane lies in the principal domain. -/
 private lemma slitPlane_subset_lambertPrincipalDomain : Complex.slitPlane ⊆
@@ -650,6 +599,394 @@ theorem lambertW_integral_log_integrable {z : ℂ} (hz : z ∈ lambertPrincipalD
     (MeasureTheory.ae_restrict_of_forall_mem measurableSet_Ioo hM)
   apply Measurable.aestronglyMeasurable
   fun_prop
+
+/-! ### Principal-branch integral representations -/
+
+section PrincipalIntegralRepresentations
+
+open MeasureTheory
+
+/-- The weight `exp (1 - φ(t))` for Binet’s phase `φ`. -/
+private def lambertIntegralWeight (t : ℝ) : ℝ :=
+  Real.exp (1 - Gamma.binetPhi t)
+
+/-- The exponential weight is positive. -/
+private lemma lambertIntegralWeight_pos (t : ℝ) : 0 < lambertIntegralWeight t := Real.exp_pos _
+
+/-- Binet’s phase is nonnegative on the integration interval. -/
+private lemma lambertIntegralWeight_le {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
+    lambertIntegralWeight t ≤ Real.exp 1 :=
+  Real.exp_le_exp.mpr (sub_le_self 1 ((by positivity : 0 ≤ t ^ 2 / 3).trans
+    (Gamma.binetPhi_ge ht.1 ht.2)))
+
+/-- The angular weight is measurable. -/
+private lemma measurable_lambertIntegralWeight : Measurable lambertIntegralWeight :=
+  (measurable_const.sub Gamma.measurable_binetPhi).exp
+
+/-- The weight in the trigonometric coordinates of DLMF 4.13.16. -/
+private lemma lambertIntegralWeight_eq {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
+    lambertIntegralWeight t = Real.sin t / t * Real.exp (t * Real.cos t / Real.sin t) := by
+  have hsin := Real.sin_pos_of_pos_of_lt_pi ht.1 ht.2
+  rw [lambertIntegralWeight, Gamma.binetPhi, Real.cot_eq_cos_div_sin,
+    show 1 - (1 - t * (Real.cos t / Real.sin t) + Real.log (t / Real.sin t)) =
+      -Real.log (t / Real.sin t) + t * Real.cos t / Real.sin t by ring,
+    Real.exp_add, Real.exp_neg, Real.exp_log (div_pos ht.1 hsin), inv_div]
+
+/-- The positive integer moments follow from Binet’s reciprocal-Gamma integral. -/
+private lemma integral_lambertIntegralWeight_pow (n : ℕ) :
+    (∫ t in Ioo (0 : ℝ) π, lambertIntegralWeight t ^ (n + 1)) =
+      π * (n + 1 : ℝ) ^ n / n.factorial := by
+  have hn : (0 : ℝ) < n + 1 := by positivity
+  have hB := Gamma.binetW_mul_Gamma hn
+  rw [Gamma.binetW_eq hn, Gamma.binetLaplace] at hB
+  have hexp : (∫ t in Ioo (0 : ℝ) π, lambertIntegralWeight t ^ (n + 1)) =
+      Real.exp (n + 1) * ∫ t in Ioo (0 : ℝ) π, Real.exp (-(n + 1) * Gamma.binetPhi t) := by
+    rw [← integral_const_mul]
+    apply setIntegral_congr_fun measurableSet_Ioo
+    intro t _
+    simp only [lambertIntegralWeight, ← Real.exp_nat_mul, ← Real.exp_add]
+    push_cast
+    congr 1
+    ring
+  rw [show (1 - (n + 1 : ℝ)) = -(n : ℝ) by ring, Real.rpow_neg hn.le,
+    Real.rpow_natCast, ← hexp, Real.Gamma_nat_eq_factorial] at hB
+  have hnp : (n + 1 : ℝ) ^ n ≠ 0 := pow_ne_zero n hn.ne'
+  have hf : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+  field_simp [hnp, hf] at hB ⊢
+  linarith
+
+/-- The order `n + 1` term in the logarithmic kernel expanded around `z = 0`. -/
+private def lambertLogIntegralTerm (z : ℂ) (n : ℕ) (t : ℝ) : ℂ :=
+  (-1) ^ n * (z * lambertIntegralWeight t) ^ (n + 1) / (n + 1)
+
+/-- The integrated Taylor term is the corresponding coefficient of the Lambert series. -/
+private lemma lambertLogIntegral_coefficient (z : ℂ) (n : ℕ) :
+    (π : ℂ)⁻¹ * (∫ t in Ioo (0 : ℝ) π, lambertLogIntegralTerm z n t) =
+      (-(n + 1) : ℂ) ^ n / (n + 1).factorial * z ^ (n + 1) := by
+  have heq (t : ℝ) :
+      lambertLogIntegralTerm z n t = ((-1 : ℂ) ^ n * z ^ (n + 1) / (n + 1)) *
+        ((lambertIntegralWeight t ^ (n + 1) : ℝ) : ℂ) := by
+    simp only [lambertLogIntegralTerm, mul_pow, Complex.ofReal_pow, div_eq_mul_inv]
+    ring
+  simp_rw [heq]
+  rw [integral_const_mul, integral_complex_ofReal, integral_lambertIntegralWeight_pow]
+  push_cast
+  rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
+  rw [show (-(n + 1) : ℂ) = -1 * (n + 1) by ring, mul_pow]
+  have hp : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hn : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast n.succ_ne_zero
+  have hf : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+  field_simp [hp, hn, hf]
+
+/-- Inside the Maclaurin disk, the logarithmic integral sums the series for `W₀`. -/
+private lemma log_weight_eq_lambertW_of_norm_lt {z : ℂ} (hz : ‖z‖ < Real.exp (-1)) :
+    (π : ℂ)⁻¹ * (∫ t in Ioo (0 : ℝ) π, Complex.log (1 + z * lambertIntegralWeight t)) =
+      lambertW 0 z := by
+  let r := ‖z‖ * Real.exp 1
+  have hr0 : 0 ≤ r := by positivity
+  have hr : r < 1 := by
+    dsimp [r]
+    calc ‖z‖ * Real.exp 1 < Real.exp (-1) * Real.exp 1 :=
+        mul_lt_mul_of_pos_right hz (Real.exp_pos 1)
+      _ = 1 := by rw [← Real.exp_add]; norm_num
+  have hnorm (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) π) : ‖z * (lambertIntegralWeight t : ℂ)‖ ≤ r := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (lambertIntegralWeight_pos t).le]
+    exact mul_le_mul_of_nonneg_left (lambertIntegralWeight_le ht) (norm_nonneg z)
+  have ha := ae_restrict_mem (μ := volume) (measurableSet_Ioo (a := (0 : ℝ)) (b := π))
+  have hser : HasSum (fun n => ∫ t in Ioo (0 : ℝ) π, lambertLogIntegralTerm z n t)
+      (∫ t in Ioo (0 : ℝ) π, Complex.log (1 + z * lambertIntegralWeight t)) := by
+    refine MeasureTheory.hasSum_integral_of_dominated_convergence (fun n _ => r ^ (n + 1))
+      (fun n => ?_) (fun n => ha.mono fun t ht => ?_) ?_ ?_ (ha.mono fun t ht => ?_)
+    · have hmeas : Measurable (lambertLogIntegralTerm z n) := by
+        have hw := measurable_lambertIntegralWeight
+        unfold lambertLogIntegralTerm
+        fun_prop
+      exact hmeas.aestronglyMeasurable
+    · have hden : 1 ≤ (n + 1 : ℝ) := le_add_of_nonneg_left (Nat.cast_nonneg n)
+      have hw : ‖z * (lambertIntegralWeight t : ℂ)‖ ^ (n + 1) ≤ r ^ (n + 1) :=
+        pow_le_pow_left₀ (norm_nonneg _) (hnorm t ht) _
+      have hN : ‖(n + 1 : ℂ)‖ = (n + 1 : ℝ) := by
+        simpa only [Nat.cast_succ] using Complex.norm_natCast (n + 1)
+      dsimp only [lambertLogIntegralTerm]
+      rw [norm_div, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, norm_pow, hN]
+      exact (div_le_self (by positivity) hden).trans hw
+    · exact Eventually.of_forall fun _ => (summable_geometric_of_lt_one hr0 hr).mul_right r
+        |>.congr (fun n => (pow_succ r n).symm)
+    · exact integrable_const _
+    · have h := (Complex.hasSum_taylorSeries_neg_log' (z := -(z * lambertIntegralWeight t)) (by
+          rw [norm_neg]; exact (hnorm t ht).trans_lt hr)).neg
+      simp only [neg_neg, sub_neg_eq_add] at h
+      refine h.congr_fun fun n => ?_
+      dsimp only [lambertLogIntegralTerm]
+      rw [neg_pow (z * (lambertIntegralWeight t : ℂ)), pow_succ (-1 : ℂ) n]
+      ring
+  have hnormalized := (hser.mul_left ((π : ℂ)⁻¹)).congr_fun
+    fun n => (lambertLogIntegral_coefficient z n).symm
+  exact hnormalized.unique (lambertW_hasSum hz)
+
+/-- The argument of the logarithmic kernel avoids the principal cut. -/
+private lemma one_add_mul_mem_slitPlane_of_mem_lambertPrincipalDomain
+    {z : ℂ} (hz : z ∈ lambertPrincipalDomain) {u : ℝ} (hu : u ∈ Icc 0 (Real.exp 1)) :
+    1 + z * (u : ℂ) ∈ slitPlane := by
+  rcases hu.1.eq_or_lt with hzero | hpos
+  · simp [← hzero]
+  rw [mem_slitPlane_iff]
+  rcases mem_lambertPrincipalDomain.mp hz with hre | him
+  · have hscale : Real.exp (-1) * u ≤ 1 := by
+      calc Real.exp (-1) * u ≤ Real.exp (-1) * Real.exp 1 :=
+          mul_le_mul_of_nonneg_left hu.2 (Real.exp_pos _).le
+        _ = 1 := by rw [← Real.exp_add]; norm_num
+    have hmul := mul_lt_mul_of_pos_right hre hpos
+    left
+    simp only [add_re, one_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
+    linarith
+  · right
+    simp only [add_im, one_im, zero_add, mul_im, ofReal_im, mul_zero, ofReal_re]
+    exact mul_ne_zero him hpos.ne'
+
+set_option maxHeartbeats 600000 in
+/-- The logarithmic integral is holomorphic on the principal domain. -/
+private lemma differentiableOn_lambertLogIntegral :
+    DifferentiableOn ℂ (fun z : ℂ => ∫ t in Ioo (0 : ℝ) π,
+      Complex.log (1 + z * lambertIntegralWeight t)) lambertPrincipalDomain := by
+  intro z hz
+  obtain ⟨ε, hε, hb⟩ := Metric.mem_nhds_iff.mp (isOpen_lambertPrincipalDomain.mem_nhds hz)
+  have hclosed : Metric.closedBall z (ε / 2) ⊆ lambertPrincipalDomain :=
+    (Metric.closedBall_subset_ball (half_lt_self hε)).trans hb
+  have hcompact := (isCompact_closedBall (x := z) (r := ε / 2)).prod
+    (isCompact_Icc (a := (0 : ℝ)) (b := Real.exp 1))
+  have hden (p : ℂ × ℝ) (hp : p ∈ Metric.closedBall z (ε / 2) ×ˢ Icc 0 (Real.exp 1)) :
+      1 + p.1 * (p.2 : ℂ) ∈ slitPlane :=
+    one_add_mul_mem_slitPlane_of_mem_lambertPrincipalDomain (hclosed hp.1) hp.2
+  have hbase : Continuous (fun p : ℂ × ℝ => 1 + p.1 * (p.2 : ℂ)) := by fun_prop
+  have hcont : ContinuousOn (fun p : ℂ × ℝ => (p.2 : ℂ) / (1 + p.1 * (p.2 : ℂ)))
+      (Metric.closedBall z (ε / 2) ×ˢ Icc 0 (Real.exp 1)) :=
+    (Complex.continuous_ofReal.comp continuous_snd).continuousOn.div hbase.continuousOn
+      (fun p hp => slitPlane_ne_zero (hden p hp))
+  obtain ⟨C, hC⟩ := hcompact.exists_bound_of_continuousOn hcont
+  have hlog : ContinuousOn (fun p : ℂ × ℝ => Complex.log (1 + p.1 * (p.2 : ℂ)))
+      (Metric.closedBall z (ε / 2) ×ˢ Icc 0 (Real.exp 1)) := by
+    intro p hp
+    exact (hbase.continuousAt.clog (hden p hp)).continuousWithinAt
+  obtain ⟨M, hM⟩ := hcompact.exists_bound_of_continuousOn hlog
+  let F : ℂ → ℝ → ℂ := fun w t => Complex.log (1 + w * lambertIntegralWeight t)
+  let F' : ℂ → ℝ → ℂ := fun w t => lambertIntegralWeight t / (1 + w * lambertIntegralWeight t)
+  have hw (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) π) : lambertIntegralWeight t ∈ Icc 0 (Real.exp 1) :=
+    ⟨(lambertIntegralWeight_pos t).le, lambertIntegralWeight_le ht⟩
+  have hm (w : ℂ) : Measurable (F w) := by
+    have hmeas := measurable_lambertIntegralWeight
+    dsimp only [F]
+    fun_prop
+  have hm' : Measurable (F' z) := by
+    have hmeas := measurable_lambertIntegralWeight
+    dsimp only [F']
+    fun_prop
+  have ha := ae_restrict_mem (μ := volume) (measurableSet_Ioo (a := (0 : ℝ)) (b := π))
+  have hi : IntegrableOn (F z) (Ioo (0 : ℝ) π) :=
+    IntegrableOn.of_bound measure_Ioo_lt_top (hm z).aestronglyMeasurable M
+      (ha.mono fun t ht => hM (z, lambertIntegralWeight t) ⟨Metric.mem_closedBall_self
+        (by positivity), hw t ht⟩)
+  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F' := F') (bound := fun _ => C)
+    (Metric.ball_mem_nhds z (half_pos hε)) (Eventually.of_forall fun w =>
+      (hm w).aestronglyMeasurable) hi hm'.aestronglyMeasurable
+    (ha.mono fun t ht w hw' => hC (w, lambertIntegralWeight t)
+      ⟨Metric.ball_subset_closedBall hw', hw t ht⟩) (integrable_const C)
+    (ha.mono fun t ht w hw' => ?_)).2.differentiableAt.differentiableWithinAt
+  have hs := hden (w, lambertIntegralWeight t) ⟨Metric.ball_subset_closedBall hw', hw t ht⟩
+  have hd := (Complex.hasDerivAt_log hs).comp w
+    (((hasDerivAt_id w).mul_const (lambertIntegralWeight t : ℂ)).const_add 1)
+  simpa only [F, F', Function.comp_def, id_eq, one_mul, div_eq_mul_inv, mul_comm] using hd
+
+/-- The principal domain is a translate of the complex slit plane. -/
+private lemma isPreconnected_lambertPrincipalDomain : IsPreconnected lambertPrincipalDomain := by
+  let c : ℂ := Real.exp (-1)
+  have hshift (z : ℂ) : z + c ∈ slitPlane ↔ z ∈ lambertPrincipalDomain := by
+    simp only [mem_slitPlane_iff, mem_lambertPrincipalDomain, c, add_re, ofReal_re, add_im,
+      ofReal_im, add_zero, ← neg_lt_iff_pos_add]
+  have heq : (fun z : ℂ => z - c) '' slitPlane = lambertPrincipalDomain := by
+    ext z
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      exact (hshift _).mp (by rwa [sub_add_cancel])
+    · intro hz
+      exact ⟨z + c, (hshift _).mpr hz, add_sub_cancel_right z c⟩
+  rw [← heq]
+  have hc : IsPreconnected slitPlane := (starConvex_one_slitPlane.isPathConnected
+    (by simp [mem_slitPlane_iff])).isConnected.isPreconnected
+  exact hc.image _ (continuous_id.sub continuous_const).continuousOn
+
+set_option maxHeartbeats 600000 in
+/-- Logarithmic integralrepresentation on the full principal slit domain. -/
+@[dlmf 4.13.E16]
+theorem lambertW_integral_log {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
+    lambertW 0 z = 1 / Real.pi * ∫ t in (0 : ℝ)..Real.pi,
+      Complex.log (1 + z * (Real.sin t / t * Real.exp (t * Real.cos t / Real.sin t) : ℝ)) := by
+  have h₀ : (0 : ℂ) ∈ lambertPrincipalDomain := by
+    left
+    simpa using Real.exp_pos (-1)
+  let L : ℂ → ℂ := fun w => (π : ℂ)⁻¹ *
+    ∫ t in Ioo (0 : ℝ) π, Complex.log (1 + w * lambertIntegralWeight t)
+  have hd : DifferentiableOn ℂ L lambertPrincipalDomain :=
+    (differentiableOn_const (c := (π : ℂ)⁻¹)).mul differentiableOn_lambertLogIntegral
+  have ha := hd.analyticOnNhd isOpen_lambertPrincipalDomain
+  have hevent : lambertW 0 =ᶠ[𝓝 (0 : ℂ)] L := by
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (Real.exp_pos (-1))] with w hw
+    rw [Metric.mem_ball, dist_zero_right] at hw
+    exact (log_weight_eq_lambertW_of_norm_lt hw).symm
+  have h : EqOn (lambertW 0) L lambertPrincipalDomain :=
+    lambertW_principal_analytic.eqOn_of_preconnected_of_eventuallyEq ha
+      isPreconnected_lambertPrincipalDomain h₀ hevent
+  calc
+    lambertW 0 z = L z := h hz
+    _ = _ := by
+      dsimp only [L]
+      rw [intervalIntegral.integral_of_le Real.pi_pos.le, integral_Ioc_eq_integral_Ioo, one_div]
+      congr 1
+      exact setIntegral_congr_fun measurableSet_Ioo fun t ht => by rw [lambertIntegralWeight_eq ht]
+
+/-- The weight is Binet’s exponential on the open angular interval. -/
+private lemma ofReal_lambertIntegralWeight_eq_binetPathF {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
+    (lambertIntegralWeight t : ℂ) = Gamma.binetPathF (-1) 1 t := by
+  rw [Gamma.binetPathF, lambertIntegralWeight, ofReal_exp, Gamma.exp_binetPathLog ht,
+    Gamma.binetPathLog, Gamma.binetPhi]
+  congr 1
+  push_cast
+  ring
+
+/-- The numerator in the rational representation, equal to `t φ′(t)`. -/
+private def lambertIntegralPhaseFactor (t : ℝ) : ℝ :=
+  (1 - t * Real.cos t / Real.sin t) ^ 2 + t ^ 2
+
+private lemma hasDerivAt_ofReal_lambertIntegralWeight {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
+    HasDerivAt (fun s : ℝ => (lambertIntegralWeight s : ℂ))
+      ((-lambertIntegralWeight t * lambertIntegralPhaseFactor t / t : ℝ) : ℂ) t := by
+  have hd := (Gamma.hasDerivAt_binetPathF (-1) 1 ht).congr_of_eventuallyEq (by
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs
+    exact ofReal_lambertIntegralWeight_eq_binetPathF hs)
+  have he : (((t * Real.cot t : ℝ) : ℂ) + (t : ℂ) * I - 1) *
+      (((1 / t - Real.cot t : ℝ) : ℂ) + I) = ((-lambertIntegralPhaseFactor t / t : ℝ) : ℂ) := by
+    have hs := Real.sin_pos_of_mem_Ioo ht
+    apply Complex.ext <;> simp only [add_re, add_im, sub_re, sub_im, mul_re, mul_im,
+      ofReal_re, ofReal_im, one_re, one_im, I_re, I_im, mul_zero, mul_one, sub_zero, zero_add,
+      add_zero, lambertIntegralPhaseFactor] <;>
+      rw [Real.cot_eq_cos_div_sin] <;> field_simp [ht.1.ne', hs.ne'] <;> ring
+  refine hd.congr_deriv ?_
+  rw [Gamma.binetPathTerm_add_one, Gamma.binetPathTerm, ← Gamma.binetPathF,
+    ← ofReal_lambertIntegralWeight_eq_binetPathF ht, Gamma.exp_binetPathLog ht,
+    Gamma.binetPathLogDeriv]
+  simp only [ofReal_neg, ofReal_one, one_mul, neg_one_mul, ← sub_eq_add_neg]
+  calc
+    _ = (lambertIntegralWeight t : ℂ) *
+        ((((t * Real.cot t : ℝ) : ℂ) + (t : ℂ) * I - 1) *
+          (((1 / t - Real.cot t : ℝ) : ℂ) + I)) := by ring
+    _ = _ := by rw [he]; push_cast; ring
+
+/-- The logarithmic kernel on the principal branch. -/
+private def lambertIntegralLog (z : ℂ) (t : ℝ) : ℂ :=
+  Complex.log (1 + z * lambertIntegralWeight t)
+
+/-- The denominator of the rational formula before translating by `z`. -/
+private def lambertIntegralDenominator (t : ℝ) : ℝ :=
+  t * Real.exp (-t * Real.cos t / Real.sin t) / Real.sin t
+
+/-- The rational kernel obtained by integrating the logarithmic formula by parts. -/
+private def lambertIntegralRational (z : ℂ) (t : ℝ) : ℂ :=
+  lambertIntegralPhaseFactor t / (z + lambertIntegralDenominator t)
+
+/-- The derivative of the angular variable times the logarithmic kernel. -/
+private lemma hasDerivAt_mul_lambertIntegralLog {z : ℂ} (hz : z ∈ lambertPrincipalDomain)
+    {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
+    HasDerivAt (fun s : ℝ => (s : ℂ) * lambertIntegralLog z s)
+      (lambertIntegralLog z t - z * lambertIntegralRational z t) t := by
+  have hWd (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) π) :
+      lambertIntegralWeight t * lambertIntegralDenominator t = 1 := by
+    have hs := (Real.sin_pos_of_mem_Ioo ht).ne'
+    rw [lambertIntegralWeight_eq ht]
+    dsimp only [lambertIntegralDenominator]
+    rw [show -t * Real.cos t / Real.sin t = -(t * Real.cos t / Real.sin t) by ring, Real.exp_neg]
+    field_simp [ht.1.ne', hs, (Real.exp_pos _).ne']
+  have hs := one_add_mul_mem_slitPlane_of_mem_lambertPrincipalDomain hz
+    ⟨(lambertIntegralWeight_pos t).le, lambertIntegralWeight_le ht⟩
+  have hwt := hasDerivAt_ofReal_lambertIntegralWeight ht
+  have hlog := ((hwt.const_mul z).const_add 1).clog_real hs
+  have h := (hasDerivAt_id' t).ofReal_comp.mul hlog
+  refine h.congr_deriv ?_
+  have hwd : (lambertIntegralWeight t : ℂ) * lambertIntegralDenominator t = 1 := by
+    exact_mod_cast hWd t ht
+  have hfactor : (1 + z * lambertIntegralWeight t) * (lambertIntegralDenominator t : ℂ) =
+      z + lambertIntegralDenominator t := by
+    linear_combination z * hwd
+  have hn := slitPlane_ne_zero hs
+  have hD : (lambertIntegralDenominator t : ℂ) ≠ 0 := by
+    intro hzero
+    rw [hzero, mul_zero] at hwd
+    exact zero_ne_one hwd
+  have hden : z + (lambertIntegralDenominator t : ℂ) ≠ 0 := hfactor ▸ mul_ne_zero hn hD
+  have htC : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.1.ne'
+  dsimp only [lambertIntegralRational, lambertIntegralLog]
+  push_cast
+  rw [hfactor.symm]
+  field_simp [hn, hD, htC]
+  linear_combination -z * (lambertIntegralPhaseFactor t : ℂ) * hwd
+
+/-- Rational integral representation on the full principal slit domain. -/
+@[dlmf 4.13.E15]
+theorem lambertW_integral_rational {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
+    lambertW 0 z = z / Real.pi * ∫ t in (0 : ℝ)..Real.pi,
+      (((1 - t * Real.cos t / Real.sin t) ^ 2 + t ^ 2 : ℝ) : ℂ) /
+        (z + t * Real.exp (-t * Real.cos t / Real.sin t) / Real.sin t) := by
+  have hR : IntervalIntegrable (lambertIntegralRational z) volume 0 π := by
+    unfold lambertIntegralRational lambertIntegralDenominator lambertIntegralPhaseFactor
+    simp only [ofReal_div, ofReal_mul]
+    exact lambertW_integral_rational_integrable hz
+  have hLg : ∀ t ∈ Ioo (0 : ℝ) π, lambertIntegralLog z t = Complex.log (1 + z *
+      (Real.sin t / t * Real.exp (t * Real.cos t / Real.sin t) : ℝ)) := by
+    intro t ht
+    dsimp only [lambertIntegralLog]
+    rw [lambertIntegralWeight_eq ht]
+  have hg : IntervalIntegrable (lambertIntegralLog z) volume 0 π := by
+    have h := lambertW_integral_log_integrable hz
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le Real.pi_pos.le] at h ⊢
+    exact h.congr_fun (fun t ht => (hLg t ht).symm) measurableSet_Ioo
+  have h₀w : Tendsto (fun t => (lambertIntegralWeight t : ℂ)) (𝓝[>] 0) (𝓝 (Complex.exp 1)) :=
+    (Gamma.tendsto_binetPathF_zero (-1) 1).congr' (by
+      filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with t ht
+      exact (ofReal_lambertIntegralWeight_eq_binetPathF ht).symm)
+  have hπw : Tendsto (fun t => (lambertIntegralWeight t : ℂ)) (𝓝[<] π) (𝓝 0) :=
+    (Gamma.tendsto_binetPathF_pi (-1) one_pos).congr' (by
+      filter_upwards [Ioo_mem_nhdsLT Real.pi_pos] with t ht
+      exact (ofReal_lambertIntegralWeight_eq_binetPathF ht).symm)
+  have hg0 : Tendsto (lambertIntegralLog z) (𝓝[>] 0) (𝓝 (Complex.log (1 + z * Complex.exp 1))) := by
+    have hs := one_add_mul_mem_slitPlane_of_mem_lambertPrincipalDomain hz
+      ⟨(Real.exp_pos 1).le, le_rfl⟩
+    rw [ofReal_exp, ofReal_one] at hs
+    exact (h₀w.const_mul z |>.const_add 1).clog hs
+  have hgπ : Tendsto (lambertIntegralLog z) (𝓝[<] π) (𝓝 0) := by
+    unfold lambertIntegralLog
+    simpa only [mul_zero, add_zero, Complex.log_one] using
+      (hπw.const_mul z |>.const_add 1).clog (by simp [mem_slitPlane_iff])
+  have h0 : Tendsto (fun s : ℝ => (s : ℂ) * lambertIntegralLog z s) (𝓝[>] 0) (𝓝 0) := by
+    simpa only [ofReal_zero, zero_mul] using
+      ((continuous_ofReal.tendsto 0).mono_left nhdsWithin_le_nhds).mul hg0
+  have hπ : Tendsto (fun s : ℝ => (s : ℂ) * lambertIntegralLog z s) (𝓝[<] π) (𝓝 0) := by
+    simpa only [mul_zero] using
+      ((continuous_ofReal.tendsto π).mono_left nhdsWithin_le_nhds).mul hgπ
+  have hEq := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto Real.pi_pos
+    (fun _ ht => hasDerivAt_mul_lambertIntegralLog hz ht)
+    (hg.sub (hR.const_mul z)) h0 hπ
+  rw [sub_self, intervalIntegral.integral_sub hg (hR.const_mul z),
+    intervalIntegral.integral_const_mul, sub_eq_zero] at hEq
+  have h := lambertW_integral_log hz
+  have hgEq : (∫ t in (0 : ℝ)..π, lambertIntegralLog z t) = ∫ t in (0 : ℝ)..π,
+      Complex.log (1 + z * (Real.sin t / t * Real.exp (t * Real.cos t / Real.sin t) : ℝ)) := by
+    simp only [intervalIntegral.integral_of_le Real.pi_pos.le, integral_Ioc_eq_integral_Ioo]
+    exact setIntegral_congr_fun measurableSet_Ioo hLg
+  rw [h, ← hgEq, hEq]
+  simp only [lambertIntegralRational, lambertIntegralDenominator, ofReal_mul,
+    lambertIntegralPhaseFactor, mul_assoc, mul_left_comm ((π : ℂ)⁻¹), div_eq_mul_inv,
+    ofReal_inv, one_mul]
+
+end PrincipalIntegralRepresentations
 
 /-- The singular growth of a nonprincipal branch at zero is logarithmic. -/
 theorem lambertW_other_logarithmic_growth (k : ℤ) (hk : k ≠ 0) :

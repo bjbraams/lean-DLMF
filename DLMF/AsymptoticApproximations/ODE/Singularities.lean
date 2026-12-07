@@ -13,9 +13,11 @@ import DLMFMathlib.Analysis.Complex.LogarithmicPair
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
 import DLMFMathlib.Analysis.ODE.FrobeniusMajorants
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.Complex.Convex
 public import DLMFMathlib.Analysis.ODE.Singularities
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMFMathlib.Analysis.ODE.BallLinear
+import DLMFMathlib.Analysis.ODE.LinearODEContinuation
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
@@ -546,6 +548,355 @@ theorem rankOne_exists_unique_solutions {f g : ℂ → ℂ} {fs gs : ℕ → ℂ
   · intro δ hδ hδπ V hV hE ζ hζ
     exact hback ((h2 δ hδ hδπ).2.2 _ (hV.const_mul _) (hdown hE) hζ)
 
+namespace RankOne
+
+set_option maxHeartbeats 600000
+
+private def stokesRay (c : ℂ) (θ r : ℝ) : ℂ := (r : ℂ) + (θ : ℂ) * I - c
+
+private theorem stokesRay_add_center (c : ℂ) (θ r : ℝ) :
+    stokesRay c θ r + c = (r : ℂ) + (θ : ℂ) * I := sub_add_cancel _ _
+
+private theorem tendsto_stokesRay_logSector {c : ℂ} {θ A B : ℝ}
+    (hA : A ≤ θ) (hB : θ ≤ B) :
+    Tendsto (stokesRay c θ) atTop (Core.logSectorFilter A B c) := by
+  rw [Core.logSectorFilter_def]
+  refine tendsto_inf.2 ⟨tendsto_comap_iff.2 ?_, tendsto_principal.2 ?_⟩
+  · have h := Real.tendsto_exp_atTop.comp
+      (tendsto_atTop_add_const_right atTop (-c.re) tendsto_id :
+        Tendsto (fun r : ℝ => r + -c.re) atTop atTop)
+    simpa [stokesRay, Function.comp_def, sub_eq_add_neg] using h
+  · exact Eventually.of_forall fun r => by
+      simpa [stokesRay] using And.intro hA hB
+
+private theorem eventually_stokesRay_mem_logExterior (c : ℂ) (θ a : ℝ) :
+    ∀ᶠ r in atTop, stokesRay c θ r ∈ logExterior a := by
+  have h := Real.tendsto_exp_atTop.comp
+    (tendsto_atTop_add_const_right atTop (-c.re) tendsto_id :
+      Tendsto (fun r : ℝ => r + -c.re) atTop atTop)
+  simpa [logExterior_def, stokesRay, Function.comp_def, sub_eq_add_neg] using
+    h.eventually (eventually_gt_atTop a)
+
+private theorem tendsto_stokes_normalized_solution {W : ℂ → ℂ}
+    {fs gs : ℕ → ℂ} {c lam μ : ℂ} {θ A B : ℝ} (hA : A ≤ θ) (hB : θ ≤ B)
+    (h : HasAsymptoticExpansion (Core.logSectorFilter A B c)
+      (rankOneScale lam μ c) (rankOneCoeff fs gs lam) W) :
+    Tendsto (fun r => W (stokesRay c θ r) / rankOneScale lam μ c 0 (stokesRay c θ r))
+      atTop (𝓝 1) := by
+  have hN := (h.isBigO 1).comp_tendsto (tendsto_stokesRay_logSector hA hB)
+  simp only [Function.comp_def, Finset.range_one, Finset.sum_singleton, smul_eq_mul,
+    rankOneCoeff, mul_one] at hN
+  have hscale : (fun r => rankOneScale lam μ c 1 (stokesRay c θ r))
+      =o[atTop] (fun r => rankOneScale lam μ c 0 (stokesRay c θ r)) := by
+    refine (isLittleO_iff_tendsto' (Eventually.of_forall fun r hr =>
+      ((exp_ne_zero _ : rankOneScale lam μ c 0 (stokesRay c θ r) ≠ 0) hr).elim)).2 ?_
+    have hlim := Real.tendsto_exp_atBot.comp
+      (tendsto_neg_atTop_atBot.comp (tendsto_atTop_add_const_right atTop (-c.re) tendsto_id :
+        Tendsto (fun r : ℝ => r + -c.re) atTop atTop))
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    refine hlim.congr fun r => ?_
+    simp only [Function.comp_apply, rankOneScale_def, Nat.cast_one, Nat.cast_zero, one_mul,
+      zero_mul, sub_zero, ← exp_sub, norm_exp]
+    congr 1
+    rw [show (lam * exp (stokesRay c θ r) + μ * (stokesRay c θ r + c) - stokesRay c θ r) -
+      (lam * exp (stokesRay c θ r) + μ * (stokesRay c θ r + c)) = -stokesRay c θ r by ring]
+    simp [stokesRay, sub_eq_add_neg]
+  have hlim := (hN.trans_isLittleO hscale).tendsto_div_nhds_zero.const_add (1 : ℂ)
+  rw [add_zero] at hlim
+  refine hlim.congr fun r => ?_
+  have hscale₀ : rankOneScale lam μ c 0 (stokesRay c θ r) ≠ 0 := exp_ne_zero _
+  rw [sub_div, div_self hscale₀]
+  ring
+
+private theorem tendsto_stokes_recessive_scale {c κ lam ν μ : ℂ} {θ : ℝ}
+    (hphase : ((κ - lam) * exp ((θ : ℂ) * I - c)).re = -1) :
+    Tendsto (fun r => rankOneScale κ ν c 0 (stokesRay c θ r) /
+      rankOneScale lam μ c 0 (stokesRay c θ r)) atTop (𝓝 0) := by
+  set a := (ν - μ).re
+  set b := ((ν - μ) * (θ : ℂ) * I).re
+  have hnorm (r : ℝ) : ‖rankOneScale κ ν c 0 (stokesRay c θ r) /
+      rankOneScale lam μ c 0 (stokesRay c θ r)‖ = Real.exp (-Real.exp r + a * r + b) := by
+    simp only [rankOneScale_def, Nat.cast_zero, zero_mul, sub_zero, ← exp_sub, norm_exp]
+    have hmul (z : ℂ) (t : ℝ) : (z * (t : ℂ)).re = z.re * t := by simp [mul_re]
+    rw [show κ * exp (stokesRay c θ r) + ν * (stokesRay c θ r + c) -
+      (lam * exp (stokesRay c θ r) + μ * (stokesRay c θ r + c)) =
+      (κ - lam) * exp (stokesRay c θ r) + (ν - μ) * (stokesRay c θ r + c) by ring,
+      stokesRay_add_center,
+      show stokesRay c θ r = ((θ : ℂ) * I - c) + r by unfold stokesRay; ring,
+      exp_add, ← mul_assoc, ← ofReal_exp, mul_add, add_re,
+      hmul, hphase, neg_one_mul, add_re, hmul]
+    simp only [a, b, mul_assoc, add_assoc]
+  apply tendsto_zero_iff_norm_tendsto_zero.mpr
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot)
+    (Eventually.of_forall fun _ => norm_nonneg _) ?_
+  have hbound := (Real.tendsto_exp_div_pow_atTop 1).eventually
+    (eventually_ge_atTop (|a| + |b| + 1))
+  filter_upwards [hbound, eventually_ge_atTop (1 : ℝ)] with r hr h1
+  simp only [pow_one] at hr
+  have hh := (le_div_iff₀ (by linarith : 0 < r)).1 hr
+  rw [hnorm]
+  apply Real.exp_le_exp.2
+  have ha := mul_le_mul_of_nonneg_right (le_abs_self a) (by linarith : 0 ≤ r)
+  have hb := mul_le_mul_of_nonneg_left h1 (abs_nonneg b)
+  nlinarith [le_abs_self b]
+
+private theorem isOpen_logExterior (a : ℝ) : IsOpen (logExterior a) :=
+  isOpen_lt continuous_const (Real.continuous_exp.comp continuous_re)
+
+private theorem isPreconnected_logExterior {a : ℝ} (ha : 0 ≤ a) :
+    IsPreconnected (logExterior a) := by
+  rcases ha.eq_or_lt with rfl | ha
+  · have he : logExterior 0 = univ := by ext; simp [logExterior_def, Real.exp_pos]
+    rw [he]
+    exact isPreconnected_univ
+  · have he : logExterior a = {z : ℂ | Real.log a < z.re} := by
+      ext z
+      simp only [logExterior_def, mem_ofPred_eq, Real.log_lt_iff_lt_exp ha]
+    rw [he]
+    exact (convex_halfSpace_re_gt _).isPreconnected
+
+private theorem analyticOnNhd_logPlane_solution {f g W : ℂ → ℂ} {a : ℝ}
+    (hW : IsLogPlaneSolutionOn f g W (logExterior a)) : AnalyticOnNhd ℂ W (logExterior a) := by
+  have hd : DifferentiableOn ℂ W (logExterior a) :=
+    fun z hz => (hW.differentiableAt z hz).differentiableWithinAt
+  exact hd.analyticOnNhd (isOpen_logExterior a)
+
+private theorem deriv_deriv_logPlane_solution {f g W : ℂ → ℂ} {a : ℝ}
+    (hW : IsLogPlaneSolutionOn f g W (logExterior a)) {z : ℂ} (hz : z ∈ logExterior a) :
+    deriv (deriv W) z = (1 - exp z * f (exp z)) * deriv W z -
+      exp (2 * z) * g (exp z) * W z := by
+  rw [hW.ode hz]
+  ring
+
+private theorem isLogPlaneSolutionOn_linear_combination {f g U V : ℂ → ℂ} {a : ℝ}
+    (hU : IsLogPlaneSolutionOn f g U (logExterior a))
+    (hV : IsLogPlaneSolutionOn f g V (logExterior a)) (s t : ℂ) :
+    IsLogPlaneSolutionOn f g (fun z => s * U z + t * V z) (logExterior a) ∧
+    ∀ z ∈ logExterior a, deriv (fun z => s * U z + t * V z) z =
+      s * deriv U z + t * deriv V z := by
+  let p := fun z => 1 - exp z * f (exp z)
+  let q := fun z => -(exp (2 * z) * g (exp z))
+  have h (W : ℂ → ℂ) (hW : IsLogPlaneSolutionOn f g W (logExterior a)) :
+      ∀ z ∈ logExterior a, deriv (deriv W) z = p z * deriv W z + q z * W z := by
+    intro z hz
+    dsimp only [p, q]
+    rw [deriv_deriv_logPlane_solution hW hz]
+    ring
+  obtain ⟨hA, hder, hODE⟩ := ODE.analyticOnNhd_linearCombination_solution
+    (isOpen_logExterior a) (analyticOnNhd_logPlane_solution hU) (analyticOnNhd_logPlane_solution hV)
+    (h U hU) (h V hV) s t
+  refine ⟨⟨fun z hz => (hA z hz).differentiableAt, fun z hz => ?_⟩, hder⟩
+  refine ((hA.deriv z hz).differentiableAt.hasDerivAt.congr_deriv ?_)
+  rw [hODE z hz]
+  dsimp only [p, q]
+  ring
+
+private theorem eqOn_logPlane_of_jet {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
+    {a : ℝ} {l₁ l₂ z₀ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
+    (hU : IsLogPlaneSolutionOn f g U (logExterior a))
+    (hV : IsLogPlaneSolutionOn f g V (logExterior a)) (hz₀ : z₀ ∈ logExterior a)
+    (h₀ : U z₀ = V z₀) (h₁ : deriv U z₀ = deriv V z₀) : EqOn U V (logExterior a) := by
+  let p := fun z => 1 - exp z * f (exp z)
+  let q := fun z => -(exp (2 * z) * g (exp z))
+  have hnorm : a < ‖exp z₀‖ := by rw [norm_exp]; exact hz₀
+  have hf := (Complex.analyticAt_of_hasSum_inv_pow h.a_nonneg h.hasSum_f hnorm).comp
+    analyticAt_cexp
+  have hg := (Complex.analyticAt_of_hasSum_inv_pow h.a_nonneg h.hasSum_g hnorm).comp
+    analyticAt_cexp
+  have hp : AnalyticAt ℂ p z₀ := analyticAt_const.sub (analyticAt_cexp.mul hf)
+  have hq : AnalyticAt ℂ q z₀ := by
+    dsimp only [q]
+    exact ((analyticAt_cexp.comp (analyticAt_const.mul analyticAt_id)).mul hg).neg
+  have hODE (W : ℂ → ℂ) (hW : IsLogPlaneSolutionOn f g W (logExterior a)) :
+      ∀ z ∈ logExterior a, deriv (deriv W) z = p z * deriv W z + q z * W z := by
+    intro z hz
+    dsimp only [p, q]
+    rw [deriv_deriv_logPlane_solution hW hz]
+    ring
+  exact ODE.eqOn_of_ode (isOpen_logExterior a) (isPreconnected_logExterior h.a_nonneg)
+    (analyticOnNhd_logPlane_solution hU) (analyticOnNhd_logPlane_solution hV) hz₀
+    hp.contDiffAt hq.contDiffAt (hODE U hU) (hODE V hV) h₀ h₁
+
+private theorem logPlane_solution_add_period {f g W : ℂ → ℂ} {a : ℝ} {k : ℂ}
+    (hW : IsLogPlaneSolutionOn f g W (logExterior a)) (hk : exp k = 1) :
+    IsLogPlaneSolutionOn f g (fun z => W (z + k)) (logExterior a) := by
+  have hre : k.re = 0 := by
+    have H := congrArg norm hk
+    rw [norm_exp, norm_one, ← Real.exp_zero] at H
+    exact Real.exp_injective H
+  have hdomain (z : ℂ) (hz : z ∈ logExterior a) : z + k ∈ logExterior a := by
+    simpa [logExterior_def, add_re, hre] using hz
+  have he (z : ℂ) : exp (z + k) = exp z := by rw [exp_add, hk, mul_one]
+  have he₂ (z : ℂ) : exp (2 * (z + k)) = exp (2 * z) := by
+    rw [two_mul, exp_add, he, ← exp_add, ← two_mul]
+  have hshift (z : ℂ) : HasDerivAt (fun z => z + k) 1 z := (hasDerivAt_id z).add_const k
+  refine DLMF.Painleve.isODE2SolutionOn_of_hasDerivAt (isOpen_logExterior a)
+    (v := fun z => deriv W (z + k)) (fun z hz => ?_) (fun z hz => ?_)
+  · simpa only [mul_one, Function.comp_def] using
+      (hW.hasDerivAt (hdomain z hz)).comp z (hshift z)
+  · have H := (hW.hasDerivAt_deriv (z + k) (hdomain z hz)).comp z (hshift z)
+    simpa only [mul_one, Function.comp_def, he, he₂] using H
+
+private theorem tendsto_stokes_normalized_shift {W : ℂ → ℂ}
+    {fs gs : ℕ → ℂ} {c lam μ : ℂ} {θ δ A B : ℝ}
+    (hk : exp ((δ : ℂ) * I) = 1) (hA : A ≤ θ + δ) (hB : θ + δ ≤ B)
+    (h : HasAsymptoticExpansion (Core.logSectorFilter A B c)
+      (rankOneScale lam μ c) (rankOneCoeff fs gs lam) W) :
+    Tendsto (fun r => (exp (-μ * ((δ : ℂ) * I)) * W (stokesRay c θ r + (δ : ℂ) * I)) /
+      rankOneScale lam μ c 0 (stokesRay c θ r)) atTop (𝓝 1) := by
+  refine (tendsto_stokes_normalized_solution hA hB h).congr fun r => ?_
+  have he : stokesRay c (θ + δ) r = stokesRay c θ r + (δ : ℂ) * I := by
+    simp only [stokesRay, ofReal_add]
+    ring
+  rw [he, rankOneScale_def, rankOneScale_def, exp_add _ ((δ : ℂ) * I), hk, mul_one]
+  rw [show lam * exp (stokesRay c θ r) + μ * (stokesRay c θ r + (δ : ℂ) * I + c) -
+        (0 : ℕ) * (stokesRay c θ r + (δ : ℂ) * I) =
+      (lam * exp (stokesRay c θ r) + μ * (stokesRay c θ r + c) -
+        (0 : ℕ) * stokesRay c θ r) + μ * ((δ : ℂ) * I) by push_cast; ring]
+  simp only [exp_add, div_eq_mul_inv, mul_inv_rev, neg_mul, exp_neg]
+  ring
+
+private theorem exists_logPlane_basis_combination {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
+    {a : ℝ} {l₁ l₂ z₀ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
+    (hU : IsLogPlaneSolutionOn f g U (logExterior a))
+    (hV : IsLogPlaneSolutionOn f g V (logExterior a)) (hz₀ : z₀ ∈ logExterior a)
+    (hdet : U z₀ * deriv V z₀ - V z₀ * deriv U z₀ ≠ 0)
+    {W : ℂ → ℂ} (hW : IsLogPlaneSolutionOn f g W (logExterior a)) :
+    ∃ s t : ℂ, EqOn W (fun z => s * U z + t * V z) (logExterior a) := by
+  let d := U z₀ * deriv V z₀ - V z₀ * deriv U z₀
+  let s := (W z₀ * deriv V z₀ - V z₀ * deriv W z₀) / d
+  let t := (U z₀ * deriv W z₀ - W z₀ * deriv U z₀) / d
+  obtain ⟨hS, hder⟩ := isLogPlaneSolutionOn_linear_combination hU hV s t
+  refine ⟨s, t, eqOn_logPlane_of_jet h hW hS hz₀ ?_ ?_⟩
+  · dsimp only [s, t]
+    field_simp [show d ≠ 0 from hdet]
+    unfold d
+    ring
+  · rw [hder _ hz₀]
+    dsimp only [s, t]
+    field_simp [show d ≠ 0 from hdet]
+    unfold d
+    ring
+
+private theorem logPlane_det_ne_zero_of_recessive {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
+    {a : ℝ} {l₁ l₂ z₀ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
+    (hU : IsLogPlaneSolutionOn f g U (logExterior a))
+    (hV : IsLogPlaneSolutionOn f g V (logExterior a)) (hz₀ : z₀ ∈ logExterior a)
+    (hV₀ : V z₀ ≠ 0) {γ : ℝ → ℂ}
+    (hγ : ∀ᶠ r in atTop, γ r ∈ logExterior a) (hUnonzero : ∀ᶠ r in atTop, U (γ r) ≠ 0)
+    (hVnonzero : ∀ᶠ r in atTop, V (γ r) ≠ 0)
+    (hlim : Tendsto (fun r => U (γ r) / V (γ r)) atTop (𝓝 0)) :
+    U z₀ * deriv V z₀ - V z₀ * deriv U z₀ ≠ 0 := by
+  intro hd
+  let c := U z₀ / V z₀
+  have hjet : deriv U z₀ = deriv (fun z => c * V z) z₀ := by
+    rw [deriv_const_mul_field']
+    dsimp only [c]
+    field_simp [hV₀]
+    linear_combination -hd
+  have heq := eqOn_logPlane_of_jet h hU (hV.const_mul c) hz₀
+    (by dsimp only [c]; field_simp [hV₀]) hjet
+  have he : (fun r => U (γ r) / V (γ r)) =ᶠ[atTop] fun _ => c := by
+    filter_upwards [hγ, hVnonzero] with r hr hvr
+    rw [heq hr, mul_div_cancel_right₀ _ hvr]
+  have hc : c = 0 := tendsto_nhds_unique (hlim.congr' he) tendsto_const_nhds |>.symm
+  obtain ⟨r, hr, hur⟩ := (hγ.and hUnonzero).exists
+  exact hur (by simpa only [hc, zero_mul] using heq hr)
+
+private theorem eventually_ne_zero_of_normalized_limit {U s : ℝ → ℂ}
+    (h : Tendsto (fun r => U r / s r) atTop (𝓝 1)) : ∀ᶠ r in atTop, U r ≠ 0 := by
+  filter_upwards [h.eventually_ne one_ne_zero] with r hr
+  exact fun H => hr (by rw [H, zero_div])
+
+private theorem tendsto_stokes_recessive_solution {U : ℂ → ℂ}
+    {fs gs : ℕ → ℂ} {c κ lam ν μ : ℂ} {θ A B : ℝ} (hA : A ≤ θ) (hB : θ ≤ B)
+    (h : HasAsymptoticExpansion (Core.logSectorFilter A B c)
+      (rankOneScale κ ν c) (rankOneCoeff fs gs κ) U)
+    (hphase : ((κ - lam) * exp ((θ : ℂ) * I - c)).re = -1) :
+    Tendsto (fun r => U (stokesRay c θ r) / rankOneScale lam μ c 0 (stokesRay c θ r))
+      atTop (𝓝 0) := by
+  have hh := (tendsto_stokes_normalized_solution hA hB h).mul
+    (tendsto_stokes_recessive_scale (ν := ν) (μ := μ) hphase)
+  rw [mul_zero] at hh
+  refine hh.congr fun r => ?_
+  rw [div_mul_div_cancel₀ (show rankOneScale κ ν c 0 (stokesRay c θ r) ≠ 0 from exp_ne_zero _)]
+
+private theorem eqOn_recessive_logPlane_solution
+    {U V F : ℂ → ℂ} {γ : ℝ → ℂ} {S : ℝ → ℂ} {a : ℝ} {s t : ℂ}
+    (hγ : ∀ᶠ r in atTop, γ r ∈ logExterior a)
+    (hUV : EqOn F (fun z => s * U z + t * V z) (logExterior a))
+    (hU : Tendsto (fun r => U (γ r) / S r) atTop (𝓝 1))
+    (hV : Tendsto (fun r => V (γ r) / S r) atTop (𝓝 0))
+    (hF : Tendsto (fun r => F (γ r) / S r) atTop (𝓝 0)) :
+    EqOn F (fun z => t * V z) (logExterior a) := by
+  have hsum := (hU.const_mul s).add (hV.const_mul t)
+  rw [mul_one, mul_zero, add_zero] at hsum
+  have hh : Tendsto (fun r => F (γ r) / S r) atTop (𝓝 s) := by
+    refine hsum.congr' (hγ.mono fun r hr => ?_)
+    change _ = F (γ r) / S r
+    rw [hUV hr, add_div, mul_div_assoc, mul_div_assoc]
+  have hs : s = 0 := tendsto_nhds_unique hh hF
+  simpa only [hs, zero_mul, zero_add] using hUV
+
+private theorem exists_logPlane_basis_point {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
+    {a : ℝ} {l₁ l₂ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
+    (hU : IsLogPlaneSolutionOn f g U (logExterior a))
+    (hV : IsLogPlaneSolutionOn f g V (logExterior a)) {c lam μ : ℂ} {θ : ℝ}
+    (hU₀ : ∀ᶠ r in atTop, U (stokesRay c θ r) ≠ 0)
+    (hUr : Tendsto (fun r => U (stokesRay c θ r) / rankOneScale lam μ c 0 (stokesRay c θ r))
+      atTop (𝓝 0))
+    (hV₁ : Tendsto (fun r => V (stokesRay c θ r) / rankOneScale lam μ c 0 (stokesRay c θ r))
+      atTop (𝓝 1)) :
+    ∃ z ∈ logExterior a, U z * deriv V z - V z * deriv U z ≠ 0 := by
+  have hratio : Tendsto (fun r => U (stokesRay c θ r) / V (stokesRay c θ r)) atTop (𝓝 0) := by
+    have hh := hUr.div hV₁ one_ne_zero
+    rw [zero_div] at hh
+    refine hh.congr fun r => ?_
+    exact div_div_div_cancel_right₀ (show rankOneScale lam μ c 0 (stokesRay c θ r) ≠ 0
+      from exp_ne_zero _) _ _
+  have hV' := eventually_ne_zero_of_normalized_limit hV₁
+  have hγ := eventually_stokesRay_mem_logExterior c θ a
+  obtain ⟨r, hr, hVr⟩ := (hγ.and hV').exists
+  exact ⟨stokesRay c θ r, hr,
+    logPlane_det_ne_zero_of_recessive h hU hV hr hVr hγ hU₀ hV' hratio⟩
+
+private theorem exists_stokes_multiplier_of_seam
+    {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ} {a : ℝ} {l₁ l₂ : ℂ}
+    (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
+    (hU : IsLogPlaneSolutionOn f g U (logExterior a))
+    (hV : IsLogPlaneSolutionOn f g V (logExterior a)) {z₀ : ℂ} (hz₀ : z₀ ∈ logExterior a)
+    (hdet : U z₀ * deriv V z₀ - V z₀ * deriv U z₀ ≠ 0)
+    {c lam μ : ℂ} {θ δ A B : ℝ} (hk : exp ((δ : ℂ) * I) = 1)
+    (hA : A ≤ θ) (hB : θ ≤ B) (hA' : A ≤ θ + δ) (hB' : θ + δ ≤ B)
+    (hE : HasAsymptoticExpansion (Core.logSectorFilter A B c)
+      (rankOneScale lam μ c) (rankOneCoeff fs gs lam) U)
+    (hVr : Tendsto (fun r => V (stokesRay c θ r) / rankOneScale lam μ c 0 (stokesRay c θ r))
+      atTop (𝓝 0)) :
+    ∃ C : ℂ, ∀ z ∈ logExterior a,
+      U z = exp (-μ * ((δ : ℂ) * I)) * U (z + (δ : ℂ) * I) + C * V z := by
+  let k := (δ : ℂ) * I
+  let scale := exp (-μ * k)
+  let shifted := fun z => U (z + k)
+  let F := fun z => U z - scale * shifted z
+  have hshifted : IsLogPlaneSolutionOn f g shifted (logExterior a) :=
+    logPlane_solution_add_period hU hk
+  have hF : IsLogPlaneSolutionOn f g F (logExterior a) := by
+    simpa only [F, one_mul, neg_mul, ← sub_eq_add_neg] using
+      (isLogPlaneSolutionOn_linear_combination hU hshifted 1 (-scale)).1
+  obtain ⟨s, t, hbasis⟩ := exists_logPlane_basis_combination h hU hV hz₀ hdet hF
+  have hu := tendsto_stokes_normalized_solution hA hB hE
+  have hshift := tendsto_stokes_normalized_shift hk hA' hB' hE
+  have hFn : Tendsto (fun r => F (stokesRay c θ r) /
+      rankOneScale lam μ c 0 (stokesRay c θ r)) atTop (𝓝 0) := by
+    simpa only [F, scale, shifted, k, sub_div, sub_self] using hu.sub hshift
+  have hFv := eqOn_recessive_logPlane_solution (eventually_stokesRay_mem_logExterior c θ a)
+    hbasis hu hVr hFn
+  exact ⟨t, fun z hz => sub_eq_iff_eq_add'.1 (hFv hz)⟩
+
+end RankOne
+
+open RankOne in
 /-- DLMF 2.7.17: connection formulas with the **Stokes multipliers** `C₁, C₂`: the solutions
 `w₁, w₂` of 2.7.14 satisfy `w₁(z) = e^{2πiμ₁} w₁(z e^{-2πi}) + C₁ w₂(z)` and
 `w₂(z) = e^{-2πiμ₂} w₂(z e^{2πi}) + C₂ w₁(z)` (on the logarithmic plane, `z e^{±2πi}` is
@@ -564,7 +915,42 @@ theorem rankOne_stokes_multipliers {f g : ℂ → ℂ} {fs gs : ℕ → ℂ} {a 
     ∃ C₁ C₂ : ℂ, ∀ ζ ∈ logExterior a,
       W₁ ζ = exp (2 * π * I * rankOneExponent fs gs l₁) * W₁ (ζ - 2 * π * I) + C₁ * W₂ ζ ∧
       W₂ ζ = exp (-(2 * π * I * rankOneExponent fs gs l₂)) * W₂ (ζ + 2 * π * I) + C₂ * W₁ ζ := by
-  sorry
+  set c := log (l₂ - l₁)
+  set μ₁ := rankOneExponent fs gs l₁
+  set μ₂ := rankOneExponent fs gs l₂
+  let k : ℂ := 2 * π * I
+  have hk : exp k = 1 := exp_two_pi_mul_I
+  have hk₁ : ((-(2 * π) : ℝ) : ℂ) * I = -k := by simp [k, ofReal_mul]
+  have hk₂ : (((2 * π) : ℝ) : ℂ) * I = k := by simp [k, ofReal_mul]
+  have hk' : exp (((-(2 * π) : ℝ) : ℂ) * I) = 1 := by rw [hk₁, exp_neg, hk, inv_one]
+  have hlog : exp c = l₂ - l₁ := exp_log (sub_ne_zero.mpr h.roots_ne.symm)
+  have hc : (l₂ - l₁) * exp (-c) = 1 := by
+    rw [exp_neg, hlog, mul_inv_cancel₀ (sub_ne_zero.mpr h.roots_ne.symm)]
+  have hphase₀ : ((l₁ - l₂) * exp (((0 : ℝ) : ℂ) * I - c)).re = -1 := by
+    rw [ofReal_zero, zero_mul, zero_sub, show l₁ - l₂ = -(l₂ - l₁) by ring, neg_mul, hc]
+    simp
+  have hphaseπ : ((l₂ - l₁) * exp ((π : ℂ) * I - c)).re = -1 := by
+    rw [show exp ((π : ℂ) * I - c) = -exp (-c) by
+      rw [sub_eq_add_neg, exp_add, exp_pi_mul_I, neg_one_mul], mul_neg, hc]
+    simp
+  have hπ := Real.pi_pos
+  have h1₀ := tendsto_stokes_normalized_solution (θ := 0) (by linarith) hπ.le hE₁
+  have h2₀ := tendsto_stokes_normalized_solution (θ := 0) le_rfl (by linarith) hE₂
+  have h1r := tendsto_stokes_recessive_solution (θ := 0) (μ := μ₂)
+    (by linarith) hπ.le hE₁ hphase₀
+  have h2r := tendsto_stokes_recessive_solution (θ := π) (μ := μ₁)
+    hπ.le (by linarith) hE₂ hphaseπ
+  obtain ⟨z, hz, hdet⟩ := exists_logPlane_basis_point h hW₁ hW₂
+    (eventually_ne_zero_of_normalized_limit h1₀) h1r h2₀
+  have hdet' : W₂ z * deriv W₁ z - W₁ z * deriv W₂ z ≠ 0 := by rwa [← neg_sub, neg_ne_zero]
+  obtain ⟨C₁, hC₁⟩ := exists_stokes_multiplier_of_seam h hW₁ hW₂ hz hdet
+    (θ := π) hk' (by linarith) le_rfl (by linarith) (by linarith) hE₁ h2r
+  obtain ⟨C₂, hC₂⟩ := exists_stokes_multiplier_of_seam h hW₂ hW₁ hz hdet'
+    (θ := 0) (show exp ((((2 * π) : ℝ) : ℂ) * I) = 1 by rw [hk₂, hk])
+    le_rfl (by linarith) (by linarith) (by linarith) hE₂ h1r
+  rw [hk₁, show -μ₁ * -k = k * μ₁ by ring] at hC₁
+  rw [hk₂, show -μ₂ * k = -(k * μ₂) by ring] at hC₂
+  exact ⟨C₁, C₂, fun z hz => ⟨hC₁ z hz, hC₂ z hz⟩⟩
 
 /-- DLMF 2.7.12–2.7.13 with 2.7.18 (resurgence of the late coefficients): with the Stokes
 multipliers `C₁, C₂` of 2.7.17 and `Λ₁ = -i e^{(μ₂-μ₁)πi} C₁/(2π)`, `Λ₂ = i C₂/(2π)`,

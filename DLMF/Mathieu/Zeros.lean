@@ -13,6 +13,8 @@ import DLMF.Mathieu.SpectralContinuity
 import DLMF.Mathieu.SturmBridge
 import DLMF.Mathieu.Basic.Eigenfunctions
 import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMF.Mathieu.OscillatorLimit
+import DLMF.Mathieu.Properties.Eigenfunctions
 import DLMFMathlib.Analysis.ODE.SturmSpectrum
 import Mathlib.Analysis.Calculus.Deriv.Linear
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -137,7 +139,7 @@ theorem mathieu_zeros_large_q_even (n : ℕ) {t : ℝ} (ht : 0 < t)
       Tendsto (fun q => q ^ (1 / 4 : ℝ) * (π - 2 * Z q)) atTop (𝓝 t)) ∧
     (∃ Z : ℝ → ℝ, (∀ᶠ q in atTop, Z q ∈ Ioo 0 (π / 2) ∧ mathieuSe (2 * n + 1) (Z q) q = 0) ∧
       Tendsto (fun q => q ^ (1 / 4 : ℝ) * (π - 2 * Z q)) atTop (𝓝 t)) := by
-  sorry
+  exact OscillatorLimit.zeros_large_q_of_hermite (2 * n) ht hHe
 
 /-- **Zeros for large `q`** (DLMF §28.9): the zeros of `ce_{2n+1}(·, q)` and `se_{2n+2}(·, q)`
 in `(0, π/2)` approach those of `He_{2n+1}(q^{1/4}(π - 2z))`. -/
@@ -148,7 +150,7 @@ theorem mathieu_zeros_large_q_odd (n : ℕ) {t : ℝ} (ht : 0 < t)
       Tendsto (fun q => q ^ (1 / 4 : ℝ) * (π - 2 * Z q)) atTop (𝓝 t)) ∧
     (∃ Z : ℝ → ℝ, (∀ᶠ q in atTop, Z q ∈ Ioo 0 (π / 2) ∧ mathieuSe (2 * n + 2) (Z q) q = 0) ∧
       Tendsto (fun q => q ^ (1 / 4 : ℝ) * (π - 2 * Z q)) atTop (𝓝 t)) := by
-  sorry
+  exact OscillatorLimit.zeros_large_q_of_hermite (2 * n + 1) ht hHe
 
 /-- Along the imaginary axis a solution of Mathieu's equation solves the modified equation:
 `f(y) = c w(iy)` has `f'(y) = i c w'(iy)` and `f'' = -(2q cosh 2y - a) f`. -/

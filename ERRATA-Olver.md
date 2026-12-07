@@ -58,6 +58,18 @@ These are implementation qualifications, not confirmed printing errors.
   variable parameter family and a parameter-independent comparison function;
   it does not classify arbitrary solutions at a single fixed parameter value.
 
+## Abel–Plana Taylor points (p. 291, equation 3.06)
+
+The Taylor points in (3.03) and (3.04) are selected pointwise along the vertical
+segments. Thus the remainder in (3.06) uses `ϑₙ(y)` inside the integrand.
+Reading the printed subscript as a single number independent of `y` is false
+under the hypotheses of §§3.1–3.2. A bounded perturbation by conjugate pairs of
+poles approaching the right edge of the strip can make the last integral
+diverge for every fixed choice. The details are in the entry for
+[DLMF 2.10.2](https://dlmf.nist.gov/2.10.E2) in
+[DLMFErrata.tex](reports/DLMFErrata.tex). Olver's pointwise Taylor argument
+gives the variable interpretation used in the synopsis.
+
 ## OCR and scan artifacts excluded from the errata list
 
 The searchable text frequently drops numerators in fractions, omits displayed

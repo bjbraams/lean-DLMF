@@ -7,9 +7,17 @@ module
 
 public import DLMF.Legendre.UniformCoordinates.InverseCoordinates
 public import DLMF.Legendre.Basic.Associated
+public import DLMF.Legendre.ConicalSecondKind
 import DLMFMathlib.Analysis.Calculus.DoubleZeroSqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import DLMF.Legendre.IntegralRepresentations.Ferrers
+import DLMF.Bessel.PoissonIntegralReal
+import DLMFMathlib.Analysis.Asymptotics.TruncatedLaplace
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
 /-!
 # Uniform conical asymptotics and coordinate maps
@@ -37,6 +45,9 @@ properties (DLMF §14.20(viii)–(ix)).
 
 ## Implementation notes
 
+The fixed-order first-kind approximation compares the Mehler–Dirichlet integral with the
+modified Bessel Poisson integral and bounds their relative difference by a first moment.
+
 The mapping statement for `η` assumes `0 < α`: at `α = 0` the relation is `√η = arccos x`, so
 `η → π²` as `x → -1`.
 -/
@@ -48,6 +59,260 @@ namespace DLMF.Legendre
 
 open DLMF.Bessel
 
+namespace ConicalFirstKind
+
+/-! A first-moment estimate for the modified Bessel Poisson kernel controls the relative error
+uniformly, including the small-angle regime. -/
+
+private def poissonKernel (a z u : ℝ) : ℝ :=
+  Real.cosh (z * u) * (1 - u ^ 2) ^ a
+
+private theorem intervalIntegrable_poissonKernel {a z : ℝ} (ha : -1 < a) :
+    IntervalIntegrable (poissonKernel a z) volume 0 1 :=
+  Real.intervalIntegrable_mul_one_sub_sq_rpow ha (by fun_prop)
+
+/-! Factoring the cosine difference through sinc isolates a distortion that equals one at the
+upper endpoint and is uniformly Lipschitz there. -/
+
+private def distortion (a θ t : ℝ) : ℝ := Real.sincPowerRatio a θ (t - θ)
+
+private theorem continuousOn_distortion (a : ℝ) {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < π) :
+    ContinuousOn (distortion a θ) (Icc 0 θ) := by
+  have hC := Real.continuousOn_sincPowerRatio a θ (l := -θ) (r := 0) hθπ
+    (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+    (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2, hθ]⟩)
+  exact hC.comp (by fun_prop) (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+
+private theorem exists_abs_distortion_sub_one_le (a : ℝ) {T : ℝ}
+    (hT : 0 ≤ T) (hTπ : T < π) :
+    ∃ B : ℝ, 0 < B ∧ ∀ θ ∈ Icc 0 T, ∀ t ∈ Icc 0 θ,
+      |distortion a θ t - 1| ≤ B * (θ - t) := by
+  obtain ⟨B, hB, h⟩ := Real.exists_abs_sincPowerRatio_sub_one_le a hT hTπ
+  refine ⟨B, hB, fun θ hθ t ht => ?_⟩
+  have h₁ : |θ| ≤ T := by simpa only [abs_of_nonneg hθ.1] using hθ.2
+  have h₂ : |θ + (t - θ) / 2| ≤ T := by
+    rw [abs_le]
+    constructor <;> linarith [hθ.1, hθ.2, ht.1, ht.2]
+  have h₃ : |(t - θ) / 2| ≤ T := by rw [abs_le]; constructor <;> linarith [hθ.2, ht.1, ht.2]
+  simpa only [distortion, abs_of_nonpos (sub_nonpos.mpr ht.2), neg_sub] using h h₁ h₂ h₃
+
+private theorem cos_sub_cos_rpow {a θ u : ℝ} (hθ : 0 < θ) (hθπ : θ < π)
+    (hu : u ∈ Ioo (0 : ℝ) 1) :
+    (Real.cos (θ * u) - Real.cos θ) ^ a =
+      (θ * Real.sin θ / 2) ^ a * ((1 - u ^ 2) ^ a * distortion a θ (θ * u)) := by
+  let r := θ * u - θ
+  have ht : 0 < θ * u := mul_pos hθ hu.1
+  have htu : θ * u < θ := by simpa only [mul_one] using mul_lt_mul_of_pos_left hu.2 hθ
+  have hr : r < 0 := sub_neg.mpr htu
+  have hc : 0 < Real.cos (θ * u) - Real.cos θ := (sub_pos.mpr
+    (Real.cos_lt_cos_of_nonneg_of_le_pi ht.le hθπ.le htu))
+  have hs := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
+  have hw : 0 ≤ 1 - u ^ 2 := by nlinarith [hu.1, hu.2]
+  have he := Real.abs_cos_sub_cos_rpow_eq a hθ hθπ (r := r)
+    (by unfold r; linarith) (by unfold r; linarith) hr.ne
+  rw [show θ + r = θ * u by unfold r; ring, abs_sub_comm, abs_of_pos hc, abs_of_neg hr,
+    show -r * (2 * θ + r) = θ ^ 2 * (1 - u ^ 2) by unfold r; ring,
+    Real.mul_rpow (sq_nonneg θ) hw] at he
+  rw [he, ← mul_assoc, ← mul_assoc, ← Real.mul_rpow (by positivity) (sq_nonneg θ),
+    show Real.sin θ / (2 * θ) * θ ^ 2 = θ * Real.sin θ / 2 by field_simp [hθ.ne'],
+    mul_assoc]
+  rfl
+
+/-! After scaling the integration variable, the Mehler–Dirichlet and modified Bessel Poisson
+integrals have the same normalizing factor and differ by the distortion. -/
+
+private theorem angular_scale_eq (μ : ℝ) {θ : ℝ} (hθ : 0 < θ) (hs : 0 < Real.sin θ) :
+    Real.sqrt 2 * Real.sin θ ^ (-μ) * θ * (θ * Real.sin θ / 2) ^ (μ - 1 / 2) =
+      2 * (θ / 2) ^ μ * Real.sqrt (θ / Real.sin θ) := by
+  have hsin : Real.sin θ ^ (-μ) * Real.sin θ ^ (μ - 1 / 2) =
+      (Real.sqrt (Real.sin θ))⁻¹ := by
+    rw [← Real.rpow_add hs, show -μ + (μ - 1 / 2) = -(1 / 2) by ring,
+      Real.rpow_neg hs.le, ← Real.sqrt_eq_rpow]
+  have htheta : Real.sqrt 2 * θ * (θ / 2) ^ (μ - 1 / 2) =
+      2 * (θ / 2) ^ μ * Real.sqrt θ := by
+    rw [Real.rpow_sub (half_pos hθ), ← Real.sqrt_eq_rpow, Real.sqrt_div hθ.le]
+    have hs2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
+    have hst : Real.sqrt θ ≠ 0 := (Real.sqrt_pos.mpr hθ).ne'
+    field_simp [hs2, hst]
+    nlinarith only [Real.sq_sqrt hθ.le, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [show θ * Real.sin θ / 2 = (θ / 2) * Real.sin θ by ring,
+    Real.mul_rpow (half_pos hθ).le hs.le, Real.sqrt_div hθ.le]
+  calc
+    _ = (Real.sqrt 2 * θ * (θ / 2) ^ (μ - 1 / 2)) *
+        (Real.sin θ ^ (-μ) * Real.sin θ ^ (μ - 1 / 2)) := by ring
+    _ = _ := by rw [htheta, hsin]; ring
+
+private def commonFactor (μ θ : ℝ) : ℂ :=
+  (↑(2 * (θ / 2) ^ μ * Real.sqrt (θ / Real.sin θ) : ℝ) : ℂ) /
+    (Real.sqrt π * Complex.Gamma ((μ : ℂ) + 1 / 2))
+
+private theorem commonFactor_ne_zero {μ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) (hθπ : θ < π) :
+    commonFactor μ θ ≠ 0 := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
+  have hG : Complex.Gamma ((μ : ℂ) + 1 / 2) ≠ 0 := by
+    rw [show (μ : ℂ) + 1 / 2 = ((μ + 1 / 2 : ℝ) : ℂ) by push_cast; ring, Complex.Gamma_ofReal]
+    exact Complex.ofReal_ne_zero.mpr (Real.Gamma_pos_of_pos (by linarith)).ne'
+  unfold commonFactor
+  exact div_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
+    (mul_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne') hG)
+
+private theorem comparison_eq_commonFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
+    (hθ : 0 < θ) (hθπ : θ < π) :
+    (τ : ℂ) ^ (-(μ : ℂ)) * (θ / Real.sin θ : ℂ) ^ (1 / 2 : ℂ) * DLMF.Bessel.besselI μ (τ * θ) =
+      commonFactor μ θ * (↑(∫ u in (0 : ℝ)..1, poissonKernel (μ - 1 / 2) (τ * θ) u) : ℂ) := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
+  have hϕ : (θ / Real.sin θ : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt (θ / Real.sin θ) : ℂ) := by
+    rw [Real.sqrt_eq_rpow, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num,
+      ← Complex.ofReal_div, Complex.ofReal_cpow (div_nonneg hθ.le hs.le)]
+  have hpow : τ ^ (-μ) * (τ * θ / 2) ^ μ = (θ / 2) ^ μ := by
+    rw [show τ * θ / 2 = τ * (θ / 2) by ring, Real.mul_rpow hτ.le (half_pos hθ).le,
+      Real.rpow_neg hτ.le, ← mul_assoc, inv_mul_cancel₀ (Real.rpow_pos_of_pos hτ _).ne', one_mul]
+  rw [← Complex.ofReal_mul,
+    besselI_eq_cosh_poisson_integral (by linarith : -1 / 2 < μ) (mul_pos hτ hθ),
+    hϕ, ← Complex.ofReal_neg, ← Complex.ofReal_cpow hτ.le, commonFactor]
+  calc
+    _ = (↑(2 * (τ ^ (-μ) * (τ * θ / 2) ^ μ) * Real.sqrt (θ / Real.sin θ) : ℝ) : ℂ) /
+        (Real.sqrt π * Complex.Gamma ((μ : ℂ) + 1 / 2)) *
+        (↑(∫ u in (0 : ℝ)..1, poissonKernel (μ - 1 / 2) (τ * θ) u) : ℂ) := by
+      unfold poissonKernel
+      push_cast
+      ring
+    _ = _ := by rw [hpow]
+
+private theorem conical_integral_scaled {μ τ θ : ℝ} (hθ : 0 < θ) (hθπ : θ < π) :
+    (∫ t : ℝ in (0 : ℝ)..θ,
+      Complex.cos (((-1 / 2 + Complex.I * τ : ℂ) + 1 / 2) * t) /
+        (Real.cos t - Real.cos θ : ℂ) ^ (-(μ : ℂ) + 1 / 2)) =
+      (θ : ℂ) * (↑((θ * Real.sin θ / 2) ^ (μ - 1 / 2)) : ℂ) *
+        (↑(∫ u in (0 : ℝ)..1, poissonKernel (μ - 1 / 2) (τ * θ) u *
+          distortion (μ - 1 / 2) θ (θ * u)) : ℂ) := by
+  let F (t : ℝ) : ℂ :=
+    Complex.cos (((-1 / 2 + Complex.I * τ : ℂ) + 1 / 2) * t) /
+      (Real.cos t - Real.cos θ : ℂ) ^ (-(μ : ℂ) + 1 / 2)
+  change (∫ t : ℝ in (0 : ℝ)..θ, F t) = _
+  have hs := intervalIntegral.smul_integral_comp_mul_left F (a := (0 : ℝ)) (b := 1) θ
+  rw [mul_zero, mul_one, Complex.real_smul] at hs
+  rw [← hs, mul_assoc]
+  congr 1
+  rw [← intervalIntegral.integral_ofReal, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr_Ioo_of_le zero_le_one fun u hu => ?_
+  have htu : θ * u < θ := by simpa only [mul_one] using mul_lt_mul_of_pos_left hu.2 hθ
+  have hbase : 0 < Real.cos (θ * u) - Real.cos θ := by
+    exact sub_pos.mpr (Real.cos_lt_cos_of_nonneg_of_le_pi (mul_nonneg hθ.le hu.1.le) hθπ.le htu)
+  let t := θ * u
+  change F t = _
+  have he : (((-1 / 2 + Complex.I * τ : ℂ) + 1 / 2) * t) = ((τ * t : ℝ) : ℂ) * Complex.I := by
+    push_cast
+    ring
+  unfold F
+  rw [he, Complex.cos_mul_I, ← Complex.ofReal_cosh, ← Complex.ofReal_sub,
+    show -(μ : ℂ) + 1 / 2 = ((-μ + 1 / 2 : ℝ) : ℂ) by push_cast; ring,
+    ← Complex.ofReal_cpow hbase.le, ← Complex.ofReal_div]
+  have hpow : -( -μ + 1 / 2) = μ - 1 / 2 := by ring
+  rw [div_eq_mul_inv, ← Real.rpow_neg hbase.le, hpow,
+    show t = θ * u from rfl, cos_sub_cos_rpow hθ hθπ hu, ← Complex.ofReal_mul]
+  congr 1
+  unfold poissonKernel
+  rw [show τ * (θ * u) = τ * θ * u by ring]
+  ring
+
+private theorem conicalP_eq_commonFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) (hθπ : θ < π) :
+    conicalP τ μ (Real.cos θ) =
+      commonFactor μ θ *
+        (↑(∫ u in (0 : ℝ)..1, poissonKernel (μ - 1 / 2) (τ * θ) u *
+          distortion (μ - 1 / 2) θ (θ * u)) : ℂ) := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
+  have horder : (-(μ : ℂ)).re < 1 / 2 := by
+    rw [Complex.neg_re, Complex.ofReal_re]
+    linarith
+  rw [conicalP_def, ferrersP_mehler_dirichlet horder _ hθ hθπ, conical_integral_scaled hθ hθπ]
+  rw [show (1 / 2 : ℂ) - -(μ : ℂ) = (μ : ℂ) + 1 / 2 by ring, ← Complex.ofReal_neg,
+    ← Complex.ofReal_cpow hs.le, commonFactor]
+  have hfactor := congrArg Complex.ofReal (angular_scale_eq μ hθ hs)
+  rw [Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_mul,
+    Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_ofNat] at hfactor
+  -- Extract the real scaling factors, leaving the gamma factor and integral untouched.
+  rw [show ∀ a b c d e f : ℂ, a * b / c * (d * e * f) =
+    (a * b * d * e) / c * f by intros; ring, hfactor]
+  push_cast
+  ring
+
+private theorem first_kind_relative_error_bound {μ : ℝ} (hμ : 0 ≤ μ) {T : ℝ}
+    (hT : 0 ≤ T) (hTπ : T < π) :
+    ∃ B : ℝ, 0 < B ∧ ∀ τ > (0 : ℝ), ∀ θ ∈ Ioc 0 T,
+      ‖conicalP τ μ (Real.cos θ) /
+        ((τ : ℂ) ^ (-(μ : ℂ)) * (θ / Real.sin θ : ℂ) ^ (1 / 2 : ℂ) *
+          DLMF.Bessel.besselI μ (τ * θ)) - 1‖ ≤ B / τ := by
+  let a := μ - 1 / 2
+  have ha : -1 < a := by dsimp [a]; linarith
+  obtain ⟨A, hA, hdist⟩ := exists_abs_distortion_sub_one_le a hT hTπ
+  obtain ⟨C, hC, hmoment⟩ := Real.exists_integral_tilted_cosh_moment_le a ha
+  refine ⟨A * C, mul_pos hA hC, fun τ hτ θ hθ => ?_⟩
+  let z := τ * θ
+  let K := poissonKernel a z
+  let R (u : ℝ) := distortion a θ (θ * u)
+  have hz : 0 < z := mul_pos hτ hθ.1
+  have hθπ := hθ.2.trans_lt hTπ
+  have hKi : IntervalIntegrable K volume 0 1 := intervalIntegrable_poissonKernel ha
+  have hK : 0 < ∫ u in (0 : ℝ)..1, K u := Real.integral_cosh_mul_one_sub_sq_rpow_pos ha
+  have hRi : ContinuousOn R (uIcc 0 1) := by
+    rw [uIcc_of_le zero_le_one]
+    exact (continuousOn_distortion a hθ.1 hθπ).comp (by fun_prop) fun u hu =>
+      ⟨mul_nonneg hθ.1.le hu.1, by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left hu.2 hθ.1.le⟩
+  have hRd (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : |R u - 1| ≤ A * θ * (1 - u) := by
+    have hu' : θ * u ∈ Icc 0 θ :=
+      ⟨mul_nonneg hθ.1.le hu.1, by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left hu.2 hθ.1.le⟩
+    have hh := hdist θ ⟨hθ.1.le, hθ.2⟩ (θ * u) hu'
+    convert hh using 1
+    ring
+  have herror : |(∫ u in (0 : ℝ)..1, K u * R u) - ∫ u in (0 : ℝ)..1, K u| ≤
+      (A * C / τ) * ∫ u in (0 : ℝ)..1, K u := by
+    have hKi' := hKi.mul_continuousOn hRi
+    have hint : IntervalIntegrable (fun u => (1 - u) * K u) volume 0 1 :=
+      hKi.continuousOn_mul (by fun_prop)
+    rw [← intervalIntegral.integral_sub hKi' hKi, ← Real.norm_eq_abs]
+    refine (intervalIntegral.norm_integral_le_integral_norm zero_le_one).trans ?_
+    calc
+      _ ≤ ∫ u in (0 : ℝ)..1, A * θ * ((1 - u) * K u) := by
+        refine intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one
+          (hKi'.sub hKi).norm (hint.const_mul _) fun u hu => ?_
+        have hK0 : 0 ≤ K u := mul_nonneg (Real.cosh_pos _).le
+          (Real.rpow_nonneg (by nlinarith [hu.1, hu.2]) _)
+        rw [show K u * R u - K u = K u * (R u - 1) by ring,
+          norm_mul, Real.norm_of_nonneg hK0, Real.norm_eq_abs]
+        exact (mul_le_mul_of_nonneg_left (hRd u (Ioo_subset_Icc_self hu)) hK0).trans_eq (by ring)
+      _ ≤ A * θ * ((C / z) * ∫ u in (0 : ℝ)..1, K u) := by
+        rw [intervalIntegral.integral_const_mul]
+        have h := hmoment (η := 0) hz (half_pos hz).le
+        simp only [zero_mul, Real.exp_zero, mul_one] at h
+        exact mul_le_mul_of_nonneg_left h (mul_nonneg hA.le hθ.1.le)
+      _ = _ := by unfold z; field_simp [hτ.ne', hθ.1.ne']
+  rw [conicalP_eq_commonFactor hμ hθ.1 hθπ, comparison_eq_commonFactor hμ hτ hθ.1 hθπ]
+  change ‖commonFactor μ θ * (↑(∫ u in (0 : ℝ)..1, K u * R u) : ℂ) /
+      (commonFactor μ θ * (↑(∫ u in (0 : ℝ)..1, K u) : ℂ)) - 1‖ ≤ _
+  rw [mul_div_mul_left _ _ (commonFactor_ne_zero hμ hθ.1 hθπ),
+    ← Complex.ofReal_div, ← Complex.ofReal_one, ← Complex.ofReal_sub,
+    Complex.norm_real, Real.norm_eq_abs, div_sub_one hK.ne', abs_div, abs_of_pos hK]
+  exact (div_le_iff₀ hK).mpr herror
+
+private theorem isBigO_relative_error {μ : ℝ} (hμ : 0 ≤ μ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
+    (fun p : ℝ × ℝ => conicalP p.1 μ
+        (Real.cos p.2)/((p.1:ℂ)^(-(μ:ℂ))*(p.2/Real.sin p.2:ℂ)^(1/2:ℂ)*
+          DLMF.Bessel.besselI μ (p.1*p.2))-1)
+        =O[comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.2 ∧ p.2 ≤ π-δ}]
+        (fun p : ℝ × ℝ => (p.1:ℂ)⁻¹) := by
+  obtain ⟨B, hB, hbound⟩ := first_kind_relative_error_bound hμ (sub_nonneg.mpr hδπ.le)
+    (sub_lt_self _ hδ)
+  refine isBigO_iff.mpr ⟨B, ?_⟩
+  rw [eventually_inf_principal]
+  filter_upwards [(eventually_gt_atTop (0 : ℝ)).comap (Prod.fst : ℝ × ℝ → ℝ)] with p hp hθ
+  simpa only [norm_inv, Complex.norm_real, Real.norm_of_nonneg hp.le, div_eq_mul_inv] using
+    hbound p.1 hp p.2 hθ
+
+end ConicalFirstKind
+
 /-- DLMF 14.20.15: for fixed `μ ≥ 0` and `0 < δ < π`, `𝖯^{-μ}_{-1/2+iτ}(cos θ) = τ^{-μ} (θ/sin
 θ)^{1/2} I_μ(τθ) (1 + O(1/τ))` as `τ → ∞`, uniformly for `θ ∈ (0, π-δ]`. -/
 @[dlmf 14.20.E15]
@@ -56,17 +321,7 @@ theorem conicalP_large_tau_uniform {μ : ℝ} (hμ : 0 ≤ μ) {δ : ℝ} (hδ :
         (Real.cos p.2)/((p.1:ℂ)^(-(μ:ℂ))*(p.2/Real.sin p.2:ℂ)^(1/2:ℂ)*besselI μ (p.1*p.2))-1)
         =O[comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.2 ∧ p.2 ≤ π-δ}]
         (fun p : ℝ × ℝ => (p.1:ℂ)⁻¹) := by
-  sorry
-
-/-- DLMF 14.20.16: for fixed `μ ≥ 0` and `0 < δ < π`, `𝖰̂^{-μ}_{-1/2+iτ}(cos θ) = τ^{-μ} (θ/sin
-θ)^{1/2} K_μ(τθ) (1 + O(1/τ))` as `τ → ∞`, uniformly for `θ ∈ (0, π-δ]`. -/
-@[dlmf 14.20.E16]
-theorem conicalQHat_large_tau_uniform {μ : ℝ} (hμ : 0 ≤ μ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
-    (fun p : ℝ × ℝ => conicalQHat p.1 μ
-        (Real.cos p.2)/((p.1:ℂ)^(-(μ:ℂ))*(p.2/Real.sin p.2:ℂ)^(1/2:ℂ)*besselK μ (p.1*p.2))-1)
-        =O[comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.2 ∧ p.2 ≤ π-δ}]
-        (fun p : ℝ × ℝ => (p.1:ℂ)⁻¹) := by
-  sorry
+  exact ConicalFirstKind.isBigO_relative_error hμ hδ hδπ
 
 /-- DLMF 14.20.19: the ratio `α = μ/τ` used in the uniform large-`τ` asymptotics of conical
 functions. -/

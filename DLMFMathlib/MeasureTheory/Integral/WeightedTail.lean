@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -13,11 +14,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Integrating against weighted tails
 
 Tonelli's formula moves a nonnegative weight on the positive half-line through a tail integral.
+A first-moment bound also controls tail mass.
 -/
 
 public noncomputable section
 
-open Set
+open Filter Set
 open scoped ENNReal
 
 namespace MeasureTheory
@@ -90,5 +92,42 @@ theorem integrableOn_mul_tailIntegral {ρ w W : ℝ → ℝ} (hρ : Measurable �
   rw [ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn),
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnn')] at hE'
   exact ⟨hi, hE'⟩
+
+/-- Integrability on the positive ray implies interval integrability on each initial segment. -/
+theorem intervalIntegrable_of_integrableOn_Ioi {E : Type*} [NormedAddCommGroup E]
+    {f : ℝ → E} {μ : Measure ℝ} [NullSingletonClass μ] {a b : ℝ}
+    (hab : a ≤ b) (hf : IntegrableOn f (Ioi a) μ) : IntervalIntegrable f μ a b :=
+  (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).mpr (hf.mono_set Ioo_subset_Ioi_self)
+
+/-- For a nonnegative integrable function, the integral on an initial segment is bounded by the
+integral on the whole positive ray. -/
+theorem integral_zero_to_le_integral_Ioi {F : ℝ → ℝ} {L : ℝ} (hL : 0 ≤ L)
+    (hI : IntegrableOn F (Ioi 0)) (hF : ∀ t > 0, 0 ≤ F t) :
+    (∫ t in (0 : ℝ)..L, F t) ≤ ∫ t in Ioi (0 : ℝ), F t := by
+  rw [intervalIntegral.integral_of_le hL]
+  refine setIntegral_mono_set hI ?_ (Eventually.of_forall Ioc_subset_Ioi_self)
+  filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioi (a := (0 : ℝ)))] with t ht
+  exact hF t ht
+
+/-- The upper tail integral of a nonnegative function is bounded by its first moment on the
+positive ray divided by the tail threshold. -/
+theorem integral_Ioi_le_inv_mul_integral_mul {F : ℝ → ℝ} {L : ℝ} (hL : 0 < L)
+    (hI : IntegrableOn F (Ioi 0)) (hJ : IntegrableOn (fun t => t * F t) (Ioi 0))
+    (hF : ∀ t > 0, 0 ≤ F t) :
+    (∫ t in Ioi L, F t) ≤ L⁻¹ * ∫ t in Ioi (0 : ℝ), t * F t := by
+  have hsub : Ioi L ⊆ Ioi (0 : ℝ) := Ioi_subset_Ioi hL.le
+  have hj : (∫ t in Ioi L, t * F t) ≤ ∫ t in Ioi (0 : ℝ), t * F t := by
+    refine setIntegral_mono_set hJ ?_ (Eventually.of_forall hsub)
+    filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioi (a := (0 : ℝ)))] with t ht
+    exact mul_nonneg ht.le (hF t ht)
+  calc
+    _ ≤ ∫ t in Ioi L, L⁻¹ * (t * F t) := by
+      refine setIntegral_mono_on (hI.mono_set hsub) ((hJ.mono_set hsub).const_mul _)
+        measurableSet_Ioi fun t ht => ?_
+      rw [← mul_assoc, ← div_eq_inv_mul]
+      exact le_mul_of_one_le_left (hF t (hL.trans ht)) ((one_le_div hL).mpr ht.le)
+    _ ≤ _ := by
+      rw [integral_const_mul]
+      exact mul_le_mul_of_nonneg_left hj (inv_nonneg.mpr hL.le)
 
 end MeasureTheory

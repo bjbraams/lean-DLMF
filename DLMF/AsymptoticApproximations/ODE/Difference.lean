@@ -419,8 +419,8 @@ theorem difference_coincident_power_int {f g : ℕ → ℂ} {fs gs : ℕ → ℂ
           HasAsymptoticExpansion atTop (geomCpowScale (-fs 0 / 2) α₁) a w := by
   sorry
 
-/-- DLMF 2.9.13 (coincident characteristic values, `2g₁ = f₀f₁`, `α₂ - α₁ = d ∈ ℕ`): given the
-solution `w₁` of `difference_coincident_power_int`, there is an independent solution
+/-- DLMF 2.9.13 (coincident characteristic values, `2g₁ = f₀f₁`, `α₂ - α₁ = d ∈ ℕ`): given a
+first solution `w₁` normalized as in 2.9.12 (`a₀ = 1`), there is an independent solution
 `w₂(n) ~ ρⁿ n^{α₂} ∑_{s ≠ d} b_s n^{-s} + c w₁(n) ln n`; that is, `w₂ - c w₁ ln` has the
 expansion with coefficients `b_s` and `b_d = 0`. The normalization is `c = 1` when `d = 0` and
 `b₀ = 1` when `d ≥ 1`. -/
@@ -433,7 +433,7 @@ theorem difference_coincident_log {f g : ℕ → ℂ} {fs gs : ℕ → ℂ}
     (hroots : ∀ x : ℂ, 2 * gs 0 * x ^ 2 - (fs 0 * fs 1 + 2 * gs 0) * x + 2 * gs 2 -
       fs 0 * fs 2 = 2 * gs 0 * (x - α₁) * (x - α₂))
     {d : ℕ} (hd : α₂ - α₁ = d) {a : ℕ → ℂ} {w₁ : ℕ → ℂ} (hs₁ : IsRecurrenceSolution f g w₁)
-    (hw₁ : HasAsymptoticExpansion atTop (geomCpowScale (-fs 0 / 2) α₁) a w₁) :
+    (ha₀ : a 0 = 1) (hw₁ : HasAsymptoticExpansion atTop (geomCpowScale (-fs 0 / 2) α₁) a w₁) :
     ∃ (b : ℕ → ℂ) (c : ℂ) (w₂ : ℕ → ℂ), b d = 0 ∧ (d = 0 → c = 1) ∧ (1 ≤ d → b 0 = 1) ∧
       IsRecurrenceSolution f g w₂ ∧
       HasAsymptoticExpansion atTop (geomCpowScale (-fs 0 / 2) α₂) b

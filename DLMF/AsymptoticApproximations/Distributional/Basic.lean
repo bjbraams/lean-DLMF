@@ -356,18 +356,20 @@ theorem stieltjesLogDeltaCoeff_def (M : ℂ → ℂ) (a : ℕ → ℂ) (s : ℕ)
   rfl
 
 /-- The analytic continuation hypothesis on `M`: holomorphic on `ℜz > 0` minus the points
-`k + α` (`k = 0, 1, …`), and equal to the Mellin transform `𝓜f(z)` on the strip of convergence
-`0 < ℜz < α` (DLMF §2.5(ii)). -/
+`k + α` (`k = 0, 1, …`), and equal to the convergent Mellin integral of `f` on a nonempty
+strip `σ < ℜz < α` with `0 ≤ σ` (DLMF §2.5(ii)). -/
 @[expose]
 def IsMellinContinuation (f : ℝ → ℂ) (α : ℝ) (M : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ M {z : ℂ | 0 < z.re ∧ ∀ k : ℕ, z ≠ (k : ℂ) + α} ∧
-    ∀ z : ℂ, 0 < z.re → z.re < α → M z = mellin f z
+    ∃ σ : ℝ, 0 ≤ σ ∧ σ < α ∧
+      ∀ z : ℂ, σ < z.re → z.re < α → MellinConvergent f z ∧ M z = mellin f z
 
 /-- The defining condition of `IsMellinContinuation`. -/
 theorem isMellinContinuation_iff (f : ℝ → ℂ) (α : ℝ) (M : ℂ → ℂ) :
     IsMellinContinuation f α M ↔
       DifferentiableOn ℂ M {z : ℂ | 0 < z.re ∧ ∀ k : ℕ, z ≠ (k : ℂ) + α} ∧
-      ∀ z : ℂ, 0 < z.re → z.re < α → M z = mellin f z := Iff.rfl
+      ∃ σ : ℝ, 0 ≤ σ ∧ σ < α ∧
+        ∀ z : ℂ, σ < z.re → z.re < α → MellinConvergent f z ∧ M z = mellin f z := Iff.rfl
 
 end
 

@@ -19,8 +19,8 @@
   leftmargin=1.5em, labelindent=0pt, itemsep=0.3ex, topsep=0.3ex, parsep=0.3ex]\setlength{\parindent}{0pt}\RaggedRight}{\end{description}}
 
 % entry counts
-\newcommand{\NumA}{165}
-\newcommand{\NumB}{37}
+\newcommand{\NumA}{168}
+\newcommand{\NumB}{38}
 
 \begin{document}
 
@@ -332,6 +332,34 @@ Found by the acquisition agents on 2026-10-27 and confirmed by the coordinator f
   (\file{DLMF/AsymptoticApproximations/ODE/Singularities.lean}), admitted; it states the
   estimates only and makes no divergence claim.
 \item[Found] 2026-11-08, in the Tau~Ceti roadmap work.
+\end{fields}
+
+\entry{\deq{2.10.2} (Taylor point in the Abel--Plana remainder)}
+\begin{fields}
+\item[Printed] The integrand in the last integral uses
+  $f^{(2m)}(n+\iu\vartheta_n y)$, with $\vartheta_n$ described as a number in $(0,1)$.
+\item[Correct] The point is $\vartheta_n(y)\in(0,1)$ for each $y>0$. Taylor's theorem on the
+  segment from $n$ to $n+\iu y$ gives this point separately for each $y$. Equivalently, use the
+  Taylor remainder with an integral over the segment. See Olver (1997), Chapter~8,
+  equations (3.03) and (3.06), p.~291.
+\item[Evidence] Set $a=0$, $n=m=1$, $\delta_k=\exp(-k^2-5)$, and
+\[
+ f(z)=z^3+\sum_{k\ge1}2^{-k}\delta_k
+ \left(\frac{1}{z-1-\delta_k-\iu k}+\frac{1}{z-1-\delta_k+\iu k}\right).
+\]
+  The paired poles give a real-valued perturbation on the real axis. The perturbation is
+  bounded on the closed strip, and all its derivatives converge locally uniformly there.
+  The first integral converges because $f(\iu y)$ has polynomial growth and its imaginary
+  part is $O(y)$ at zero. For any fixed $\vartheta\in(0,1)$, take
+  $\vartheta y=k+u\delta_k$ with $1/4\le u\le1/2$. The imaginary part of the second derivative
+  from the pole at $1+\delta_k+\iu k$ has constant sign and magnitude comparable to
+  $2^{-k}\delta_k^{-2}$ throughout this window. The other second derivatives, apart from the
+  linear derivative of $z^3$, are uniformly bounded there. The integral of the weighted
+  second derivative over the window grows at least as fast as a positive constant times
+  $2^{-k}\delta_k^{-1}\exp(-2\pi(k+1)/\vartheta)$. This violates the Cauchy criterion for the
+  last improper integral at every fixed $\vartheta$.
+\item[Lean] \lean{abel_plana} (\file{DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean})
+  uses a point depending on $y$ and an improper limit. The corrected statement is admitted.
 \end{fields}
 
 \entry{\dlink{2.10.iv}{\S2.10(iv)}, \deq{2.10.34}--\deq{2.10.36}}
@@ -2410,6 +2438,49 @@ $9.8$.
 (resp.\ $|\sinh z|>1$) for every $j$.
 \end{fields}
 
+\entry{\deq{28.28.6}--\deq{28.28.9} (path and branch conditions)}
+\begin{fields}
+\item[Printed] The ray offsets $\eta_1,\eta_2$ are real constants, with no decay or radial
+  branch conditions stated for these formulas.
+\item[Correct] Place the two rays in the decay valleys on the same branches as the angular and
+  radial solutions. For $h>0$, write $C_\pm=\cosh(z\pm\iu\alpha)$. A right-hand principal
+  domain is $\Re z>0$, $|\Im z|+|\alpha|<\pi$ with
+  $0<\arg(C_+\pm1)+\eta_1<\pi$ and $0<\arg(C_-\pm1)+\eta_2<\pi$ for both signs.
+  The valley restrictions are explicit in \href{https://digital.library.unt.edu/ark:/67531/metadc40302/m2/1/high_res_d/applmathser_55_1972_w.pdf\#page=752}{A\&S 20.7.16, p.~736}.
+\item[Evidence] Set $h=1$, $\alpha=\eta_1=\eta_2=0$ and take $z$ with $\Im(\cosh z)>1$.
+  The contour and the kernel are identical for $z$ and $-z$, and the rays are in decay valleys.
+  In \deq{28.28.7}, $\nu=0$, $j=3$, this would force $\MathieuM{3}_0$ to be even, contrary
+  to its Wronskian with the even solution $\MathieuM{1}_0$. In \deq{28.28.9}, $\nu=1/2$,
+  it would force $\MathieuM{1}_{1/2}$ to be even. Together with its multiplier $\iu$ under
+  $z\mapsto z+\pi\iu$, this would force it to vanish identically. Both contradictions were
+  checked in Lean. An additional branch check comes from $\alpha\mapsto\alpha+2\pi$.
+  The kernel is periodic in $\alpha$ with fixed paths, while the Floquet solution generally
+  has a nontrivial multiplier. Path phases must therefore be continued along with $\alpha$.
+\item[Lean] The three path theorems in
+  \file{DLMF/Mathieu/Modified/Integrals.lean} use the right-hand principal domain and
+  \lean{MathieuPathValley}, with its phases given by $\cosh(z\pm\iu\alpha)\pm1$.
+  The corrected statements are admitted.
+\end{fields}
+
+\entry{\deq{28.28.10}--\deq{28.28.14} (outgoing branch)}
+\begin{fields}
+\item[Printed] The condition in \deq{28.28.10} is
+  $0<\mathrm{ph}(h(\cosh z\pm1))<\pi$.
+\item[Correct] For real $h>0$, a sufficient outgoing domain is
+  $\Re z>0$, $0<\Im z<\pi$. The printed phase condition alone also includes reflected
+  arguments and other sheets.
+\item[Evidence] At $h=1$, both $z$ and $-z$ satisfy the printed condition whenever
+  $\Im\cosh z>0$. The left sides of \deq{28.28.11} and \deq{28.28.14} are even in $z$.
+  Those of \deq{28.28.12} and \deq{28.28.13} are odd in $z$. The outgoing radial
+  functions do not have the corresponding parity. Lean checks the contradictions using
+  the nonzero Wronskians for $\nu=0$, $\nu=1$, $m=0$, and $m=1$, respectively.
+\item[Lean] \lean{integral_exp_cosh_modMathieuCe}, \lean{integral_exp_cosh_modMathieuSe},
+  \lean{integral_exp_cosh_modMathieuFe}, and \lean{integral_exp_cosh_modMathieuGe}
+  (\file{DLMF/Mathieu/Modified/Integrals.lean}) use the outgoing half strip.
+  The even-input formulas \deq{28.28.11} and \deq{28.28.14} are proved.
+  The odd-input formulas \deq{28.28.12} and \deq{28.28.13} are admitted.
+\end{fields}
+
 \entry{\deq{28.28.11}}
 \begin{fields}
 \item[Printed]
@@ -2426,7 +2497,7 @@ $9.8$.
 numerically at $\nu=0.4$, $h=0.8$, $z=1+0.5\iu$ the left side is $0.13373867-0.12414858\iu$, the
 corrected right side $0.13373835-0.12414756\iu$, the printed one $0.18117-0.02183\iu$.
 \item[Lean] \lean{integral_exp_cosh_modMathieuCe} (\file{DLMF/Mathieu/Modified/Integrals.lean}),
-admitted.
+proved on the outgoing half strip.
 \end{fields}
 
 \entry{\deq{28.28.16}}
@@ -2449,7 +2520,7 @@ upper sign for $0\le y\le\pi$.
 ($n=0$; the same for $2n=2,4$); the left side is even in $y$ and $\fe_{2n}$ is odd; at
 $y=\pi+0.3$ the printed range gives $\pm 2.05$ against $-0.4207$.
 \item[Lean] \lean{integral_sin_cosh_modMathieuCe} (\file{DLMF/Mathieu/Modified/Integrals.lean}),
-admitted.
+proved.
 \end{fields}
 
 \entry{\dlink{28.31.iii}{\S28.31(iii)}, Asymptotic Behavior, second paragraph}
@@ -2952,6 +3023,26 @@ as tacit, or a notation used outside its stated domain.
 \item[Lean] \lean{bleisteinA}, \lean{bleisteinW_zero}
   (\file{DLMF/AsymptoticApproximations/Integrals/Basic.lean},
   \file{DLMF/AsymptoticApproximations/Integrals/Coalescing.lean}), definition and proved.
+\end{fields}
+
+\entry{\deq{2.6.54}--\deq{2.6.62} (convergence of the convolution)}
+\begin{fields}
+\item[Note] The endpoint expansions in \deq{2.6.55}--\deq{2.6.56} control $f$ near zero
+  and $h$ at infinity. Convergence of \deq{2.6.54} and of the remainder needs control
+  also at the other endpoints. Sufficient conditions are $h(t)=O(t^{-c})$ near zero
+  with $c<\alpha$, $f(t)=O(t^{-\rho})$ at infinity with $\rho>1-\beta$, and local
+  integrability of the products on compact interior intervals.
+  Wong (2001), Chapter~VI, equation (7.29), p.~340, gives the two endpoint
+  exponent conditions for the ordinary convolution in the symmetric variable.
+\item[Evidence] Take $\alpha=3/4$, $\beta=1/2$ and $x=1$. Let $f(t)=t^{-1/4}$ for $0<t\le1$
+  and $f(t)=t^{-2/5}$ for $t>1$. Let $h(t)=1$ for $0<t\le1$ and $h(t)=t^{-1/2}$ for $t>1$.
+  The displayed expansions hold to all orders. For $n=1$ the remainder product vanishes,
+  and the ordinary Mellin transforms continue to the two required values $-6$ and $-8/3$.
+  The integral of $f(t)h(t)=t^{-9/10}$ diverges at infinity.
+\item[Lean] \lean{mellinConvolutionIntegral_eq}
+  (\file{DLMF/AsymptoticApproximations/Distributional/Regularization.lean})
+  includes the endpoint bounds. A convex continuation domain for each evaluation point
+  selects the continuation through the strip of convergence. The corrected statement is admitted.
 \end{fields}
 
 \entry{\deq{4.5.3}, \deq{4.5.14}}

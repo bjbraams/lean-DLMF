@@ -293,27 +293,25 @@ def mathieuAlphaHatC (n m : ℕ) (h : ℝ) : ℂ :=
   (2 * π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..2 * π,
     Complex.cos t * mathieuCe n t (h ^ 2) * mathieuCe m t (h ^ 2)
 
-/-- The **valley conditions** for the paths `𝓛_j` (DLMF 28.28.6, made explicit): with
-`C₊ = cosh(z + iα)`, `C₋ = cosh(z - iα)` the integrand `e^{2ihw} me_ν(t)` decays
-double-exponentially on the upper rays `Re t = -η₁` (and `2π - η₁`) when
-`arg(C₊ + i) - π < -η₁ < arg(C₊ - i)`, and on the lower ray `Re t = η₂` when
-`-arg(C₋ - i) < η₂ < π - arg(C₋ + i)` (`h > 0`; principal arguments). DLMF only says
-"`η₁`, `η₂` real constants"; the formulas fail for other choices (the rays must lie in
-these valleys, and shifting `η₂` by `2π` changes the value). -/
+/-- The decay valleys for the paths `𝓛_j` in DLMF 28.28.6, with the phases in A&S 20.7.16,
+p. 736. Write `C₊ = cosh(z + iα)` and `C₋ = cosh(z - iα)`. On the upper rays
+`Re t = -η₁` and `2π - η₁`, the phases `arg(C₊ ± 1) + η₁` lie in `(0, π)`.
+On the lower ray `Re t = η₂`, the phases `arg(C₋ ± 1) + η₂` lie in `(0, π)`.
+For `h > 0` these inequalities put both exponential modes in the decay half-plane. -/
 @[expose]
 def MathieuPathValley (z α : ℂ) (η₁ η₂ : ℝ) : Prop :=
-  (Complex.arg (Complex.cosh (z + I * α) + I) - π < -η₁ ∧
-      -η₁ < Complex.arg (Complex.cosh (z + I * α) - I)) ∧
-    (-Complex.arg (Complex.cosh (z - I * α) - I) < η₂ ∧
-      η₂ < π - Complex.arg (Complex.cosh (z - I * α) + I))
+  (Complex.arg (Complex.cosh (z + I * α) + 1) + η₁ ∈ Ioo (0 : ℝ) π ∧
+      Complex.arg (Complex.cosh (z + I * α) - 1) + η₁ ∈ Ioo (0 : ℝ) π) ∧
+    (Complex.arg (Complex.cosh (z - I * α) + 1) + η₂ ∈ Ioo (0 : ℝ) π ∧
+      Complex.arg (Complex.cosh (z - I * α) - 1) + η₂ ∈ Ioo (0 : ℝ) π)
 
-/-- `MathieuPathValley` holds exactly when its defining condition holds. -/
+/-- `MathieuPathValley` requires each of the four phases to lie in the open interval `(0, π)`. -/
 theorem mathieuPathValley_iff (z α : ℂ) (η₁ η₂ : ℝ) :
     MathieuPathValley z α η₁ η₂ ↔
-      (Complex.arg (Complex.cosh (z + I * α) + I) - π < -η₁ ∧
-          -η₁ < Complex.arg (Complex.cosh (z + I * α) - I)) ∧
-        (-Complex.arg (Complex.cosh (z - I * α) - I) < η₂ ∧
-          η₂ < π - Complex.arg (Complex.cosh (z - I * α) + I)) := Iff.rfl
+      (Complex.arg (Complex.cosh (z + I * α) + 1) + η₁ ∈ Ioo (0 : ℝ) π ∧
+          Complex.arg (Complex.cosh (z + I * α) - 1) + η₁ ∈ Ioo (0 : ℝ) π) ∧
+        (Complex.arg (Complex.cosh (z - I * α) + 1) + η₂ ∈ Ioo (0 : ℝ) π ∧
+          Complex.arg (Complex.cosh (z - I * α) - 1) + η₂ ∈ Ioo (0 : ℝ) π) := Iff.rfl
 
 /-- The common denominator `sinh² z + sin² t` of §28.28(iii)–(iv). -/
 abbrev sinhSqAddSinSq (z : ℂ) (t : ℝ) : ℂ := Complex.sinh z ^ 2 + Complex.sin t ^ 2

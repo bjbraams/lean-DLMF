@@ -14,6 +14,8 @@ import all DLMF.Mathieu.Noninteger.SmallQFunction
 import all DLMF.Mathieu.Noninteger.StripExpansion
 import DLMF.Mathieu.ContinuedFractionTails
 import DLMF.Mathieu.Noninteger.Properties
+import DLMF.Mathieu.Noninteger.OrderDiscontinuity
+import DLMF.Mathieu.LargeQ
 import DLMF.Mathieu.Noninteger.Eigenfunctions
 import DLMF.Mathieu.Noninteger.ExpSeries
 import DLMF.Mathieu.SecondSolutions.Ince
@@ -212,7 +214,41 @@ theorem mathieuLambda_isBigO_atTop {m : ℕ} {ν : ℝ} (hν : (m : ℝ) < ν �
         (63 * s ^ 6 + 1260 * s ^ 4 + 2943 * s ^ 2 + 486) / (2 ^ 20 * h ^ 4) -
         (527 * s ^ 7 + 15617 * s ^ 5 + 69001 * s ^ 3 + 41607 * s) / (2 ^ 25 * h ^ 5) : ℝ) : ℂ))
       =O[atTop] (fun h : ℝ => (h ^ 6)⁻¹) := by
-  sorry
+  dsimp only
+  let s : ℝ := 2 * m + 1
+  let P (h : ℝ) : ℝ :=
+    -2 * h ^ 2 + 2 * s * h - (s ^ 2 + 1) / 8 - (s ^ 3 + 3 * s) / (2 ^ 7 * h) -
+      (5 * s ^ 4 + 34 * s ^ 2 + 9) / (2 ^ 12 * h ^ 2) -
+      (33 * s ^ 5 + 410 * s ^ 3 + 405 * s) / (2 ^ 17 * h ^ 3) -
+      (63 * s ^ 6 + 1260 * s ^ 4 + 2943 * s ^ 2 + 486) / (2 ^ 20 * h ^ 4) -
+      (527 * s ^ 7 + 15617 * s ^ 5 + 69001 * s ^ 3 + 41607 * s) / (2 ^ 25 * h ^ 5)
+  -- Name the common polynomial in powers of `h` and `h⁻¹` at the two band edges.
+  change (fun h : ℝ => mathieuLambda ν ((h : ℂ) ^ 2) - (P h : ℂ)) =O[atTop]
+    (fun h : ℝ => (h ^ 6)⁻¹)
+  have hA : (fun h : ℝ => mathieuA m (h ^ 2) - P h) =O[atTop] (fun h : ℝ => (h ^ 6)⁻¹) := by
+    simpa only [P, s, inv_pow] using mathieuA_large_q m
+  have hB : (fun h : ℝ => mathieuB (m + 1) (h ^ 2) - P h) =O[atTop]
+      (fun h : ℝ => (h ^ 6)⁻¹) := by
+    simpa only [P, s, inv_pow] using mathieuB_large_q m
+  have hn : ∀ k : ℤ, (k : ℂ) ≠ ν := by
+    intro k hk
+    have hk' : (k : ℝ) = ν := by exact_mod_cast hk
+    have h₁ : (m : ℤ) < k := by exact_mod_cast (hk' ▸ hν.1)
+    have h₂ : k < (m : ℤ) + 1 := by exact_mod_cast (hk' ▸ hν.2)
+    omega
+  refine (IsBigO.of_norm_le ?_).trans (hA.norm_left.add hB.norm_left)
+  intro h
+  have hAB := mathieuLambda_re_mem_Ioo hν (h ^ 2)
+  have hReal := (mathieuNormalSegment_real (q := h ^ 2) hn).2
+  have e : mathieuLambda ν ((h ^ 2 : ℝ) : ℂ) = ((mathieuLambda ν ((h ^ 2 : ℝ) : ℂ)).re : ℂ) :=
+    Complex.ext rfl (hReal.trans (Complex.ofReal_im _).symm)
+  rw [← Complex.ofReal_pow, e, ← Complex.ofReal_sub, Complex.norm_real]
+  simp only [Real.norm_eq_abs]
+  refine abs_le.mpr ⟨?_, ?_⟩
+  · linarith [neg_abs_le (mathieuA m (h ^ 2) - P h), abs_nonneg (mathieuB (m + 1) (h ^ 2) - P h),
+      hAB.1]
+  · linarith [le_abs_self (mathieuB (m + 1) (h ^ 2) - P h),
+      abs_nonneg (mathieuA m (h ^ 2) - P h), hAB.2]
 
 /-! ### §28.17 Stability as `x → ±∞` -/
 

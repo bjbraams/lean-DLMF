@@ -52,8 +52,10 @@ public import DLMF.AsymptoticApproximations.ODE.Basic
 public import DLMF.AsymptoticApproximations.ODE.BesselEnvelopes
 public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopes
 public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopeData
+public import DLMF.AsymptoticApproximations.ODE.RealAiryVolterra
 public import DLMF.AsymptoticApproximations.ODE.RealAiryPerturbation
 public import DLMF.AsymptoticApproximations.ODE.RealAiryExpansion
+public import DLMF.AsymptoticApproximations.ODE.ComplexAiryKernels
 public import DLMF.AsymptoticApproximations.ODE.ComplexAiryExpansion
 public import DLMF.AsymptoticApproximations.ODE.Difference
 public import DLMF.AsymptoticApproximations.ODE.LogarithmicExample

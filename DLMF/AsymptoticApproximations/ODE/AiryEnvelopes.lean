@@ -8,6 +8,7 @@ module
 public import DLMF.AsymptoticApproximations.ODE.Basic
 public import DLMF.Airy.Basic.ModulusPhase
 public import DLMF.Airy.Zeros.RealAndAi
+import DLMF.Airy.Basic.Properties
 import DLMF.Airy.RealAsymptotics
 import DLMFMathlib.Analysis.Asymptotics.CoefficientLimits
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
@@ -31,6 +32,8 @@ the derivative vector give the exact weighted phase representations.
 The real Airy leading terms give the weighted moduli and exponential weight at
 positive infinity; the squared-modulus expansions give both moduli at negative infinity.
 These limits and continuity imply finite, strictly positive supremum constants.
+The complex Nicholson integral on the rotated positive ray gives the unit bounds for the
+weighted component constants.
 The zeros of `Ai`, `Bi`, `Ai'` and `Bi'` interlace below the transition point
 (`zero_interlacing_below_transition`, `derivative_zero_interlacing_below_transition`;
 Olver, Chapter 11, Lemma 5.1, pp. 403–405).
@@ -390,6 +393,188 @@ theorem component_error_densities_le (x : ℝ) :
   · convert mul_le_mul_of_nonneg_left hA hp using 1 <;> ring
   · convert mul_le_mul_of_nonneg_left hB hp using 1 <;> ring
 
+section ComponentBounds
+
+open Complex MeasureTheory
+
+private theorem rotated_modulus_sq (z : ℂ) :
+    exp (-(π * I / 6)) *
+      (airyAi (z * exp (2 * π * I / 3)) ^ 2 + airyBi (z * exp (2 * π * I / 3)) ^ 2) =
+      2 * airyAi z * airyBi z - 2 * I * airyAi z ^ 2 := by
+  let ω : ℂ := exp (2 * π * I / 3)
+  let c : ℂ := exp (-(π * I / 6))
+  have hs : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hc : c = (Real.sqrt 3 / 2 : ℝ) - (1 / 2 : ℂ) * I := exp_neg_pi_I_div_six
+  have hw : ω = -1 / 2 + (Real.sqrt 3 / 2 : ℝ) * I := exp_two_pi_I_div_three
+  have hcω : c * ω = I := by
+    rw [hc, hw]
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im, Complex.div_ofNat_re,
+      Complex.div_ofNat_im] <;> nlinarith
+  have hcωω : c * ω ^ 2 = -(Real.sqrt 3 / 2 : ℝ) - (1 / 2 : ℂ) * I := by
+    rw [pow_two, ← mul_assoc, hcω, hw]
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im, Complex.div_ofNat_re,
+      Complex.div_ofNat_im]; ring
+  change c * (airyAi (z * ω) ^ 2 + airyBi (z * ω) ^ 2) = _
+  have hrot : ω ^ 3 = 1 := omega_cube
+  simp only [mul_comm z ω, airyAi, airyBi, airyF_mul hrot, airyG_mul hrot]
+  generalize (((3 : ℝ) ^ (-(2 / 3 : ℝ)) : ℝ) : ℂ) * airyF z = p
+  generalize airyG z = g
+  let q : ℂ := (((3 : ℝ) ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * g
+  have h : (((3 : ℝ) ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * (ω * g) = ω * q := by
+    unfold q; ring
+  rw [h, show (((3 : ℝ) ^ (-(4 / 3 : ℝ)) : ℝ) : ℂ) * g = q by rfl]
+  calc
+    _ = 4 * (c * p ^ 2 + (c * ω) * p * q + (c * ω ^ 2) * q ^ 2) := by
+      linear_combination c * (p + ω * q) ^ 2 * sqrt_three_sq
+    _ = _ := by
+      rw [hcω, hcωω, hc]; push_cast
+      ring
+
+private theorem norm_modulus_sq_le {z : ℂ} (hz : z.re < 0) :
+    ‖airyAi z ^ 2 + airyBi z ^ 2‖ ≤ 1 / (π * Real.sqrt (-z.re)) := by
+  let a : ℝ := -z.re
+  have ha : 0 < a := neg_pos.mpr hz
+  let f : ℝ → ℂ := fun t => exp (z * t - (t : ℂ) ^ 3 / 12) * (t : ℂ) ^ (-1 / 2 : ℂ)
+  let g : ℝ → ℝ := fun t => t ^ (-(1 / 2) : ℝ) * Real.exp (-(a * t))
+  have hg : IntegrableOn g (Ioi 0) := by
+    simpa only [g, Real.rpow_one, neg_mul] using integrableOn_rpow_mul_exp_neg_mul_rpow
+      (s := -(1 / 2)) (b := a) (p := 1) (by norm_num) (by norm_num) ha
+  have hle : ∀ᵐ t : ℝ ∂(volume.restrict (Ioi 0)), ‖f t‖ ≤ g t := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t)
+    have hpow : ‖(t : ℂ) ^ (-1 / 2 : ℂ)‖ = t ^ (-(1 / 2) : ℝ) := by
+      rw [show (-1 / 2 : ℂ) = ((-(1 / 2) : ℝ) : ℂ) by push_cast; ring,
+        Complex.norm_cpow_real, Complex.norm_real, Real.norm_of_nonneg ht.le]
+    have hre : (z * t - (t : ℂ) ^ 3 / 12).re = z.re * t - t ^ 3 / 12 := by
+      rw [← Complex.ofReal_pow, show (12 : ℂ) = ((12 : ℝ) : ℂ) by norm_num,
+        ← Complex.ofReal_div]
+      simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+        mul_zero, sub_zero]
+    dsimp only [f]
+    rw [norm_mul, Complex.norm_exp, hpow, hre]
+    calc
+      _ ≤ Real.exp (-(a * t)) * t ^ (-(1 / 2) : ℝ) := by
+        gcongr
+        dsimp [a]
+        linarith [pow_nonneg ht.le 3]
+      _ = g t := mul_comm _ _
+  have hgi : (∫ t in Ioi 0, g t) = (Real.sqrt a)⁻¹ * Real.sqrt π := by
+    dsimp only [g]
+    rw [show (-(1 / 2) : ℝ) = 1 / 2 - 1 by ring,
+      Real.integral_rpow_mul_exp_neg_mul_Ioi (by norm_num : (0 : ℝ) < 1 / 2) ha,
+      Real.Gamma_one_half_eq, ← Real.sqrt_eq_rpow, Real.sqrt_div zero_le_one,
+      Real.sqrt_one, one_div]
+  rw [(ModulusPhase.modulus_sq_exp_integral z).2, ModulusPhase.pi_cpow, norm_div,
+    Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  have hnorm := norm_integral_le_of_norm_le hg hle
+  change ‖∫ t in Ioi 0, f t‖ / (π * Real.sqrt π) ≤ _
+  rw [div_le_iff₀ (by positivity)]
+  apply hnorm.trans_eq
+  rw [hgi]
+  change (Real.sqrt a)⁻¹ * Real.sqrt π = 1 / (π * Real.sqrt a) * (π * Real.sqrt π)
+  field_simp [Real.pi_ne_zero, (Real.sqrt_pos.mpr Real.pi_pos).ne', (Real.sqrt_pos.mpr ha).ne']
+
+private theorem positive_product_bound {x : ℝ} (hx : 0 < x) :
+    π * Real.sqrt 2 * Real.sqrt x * Airy.Real.airyAi x * Airy.Real.airyBi x ≤ 1 := by
+  let ω : ℂ := exp (2 * π * I / 3)
+  let c : ℂ := exp (-(π * I / 6))
+  let z : ℂ := (x : ℂ) * ω
+  have hre : z.re = -(x / 2) := by
+    simp only [z, ω, exp_two_pi_I_div_three, Complex.mul_re, Complex.add_re, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.div_ofNat_re, Complex.neg_re, Complex.one_re, Complex.I_re,
+      Complex.I_im, mul_one, mul_zero, zero_mul, sub_zero, add_zero]
+    ring
+  have hc : ‖c‖ = 1 := by
+    dsimp only [c]
+    rw [show (-(π * I / 6) : ℂ) = ((-(π / 6) : ℝ) : ℂ) * I by push_cast; ring]
+    exact Complex.norm_exp_ofReal_mul_I _
+  have hproj : (c * (airyAi z ^ 2 + airyBi z ^ 2)).re =
+      2 * Airy.Real.airyAi x * Airy.Real.airyBi x := by
+    have h := congrArg Complex.re (rotated_modulus_sq (x : ℂ))
+    rw [airyAi_ofReal_eq, airyBi_ofReal_eq] at h
+    rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
+      ← Complex.ofReal_pow] at h
+    simpa [c, z, ω, Complex.sub_re, Complex.mul_re, Complex.mul_im, pow_two] using h
+  have hn := (Complex.re_le_norm (c * (airyAi z ^ 2 + airyBi z ^ 2))).trans
+    (show ‖c * (airyAi z ^ 2 + airyBi z ^ 2)‖ ≤ 1 / (π * Real.sqrt (x / 2)) by
+      rw [norm_mul, hc, one_mul]
+      simpa only [hre, neg_neg] using norm_modulus_sq_le (z := z) (by rw [hre]; linarith))
+  rw [hproj, le_div_iff₀ (by positivity)] at hn
+  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs' : 2 * Real.sqrt (x / 2) = Real.sqrt 2 * Real.sqrt x := by
+    rw [Real.sqrt_div hx.le]
+    field_simp [Real.sqrt_ne_zero'.2 (by norm_num : (0 : ℝ) < 2)]
+    linear_combination -hs
+  calc
+    _ = 2 * Airy.Real.airyAi x * Airy.Real.airyBi x * (π * Real.sqrt (x / 2)) := by
+      linear_combination -π * Airy.Real.airyAi x * Airy.Real.airyBi x * hs'
+    _ ≤ 1 := hn
+
+private theorem modulus_density_le_one_of_neg {x : ℝ} (hx : x < 0) :
+    π * |x| ^ (1 / 2 : ℝ) * modulus x ^ 2 ≤ 1 := by
+  have hM : modulus x ^ 2 ≤ Airy.Real.airyAi x ^ 2 + Airy.Real.airyBi x ^ 2 := by
+    by_cases hc : x ≤ airyEnvCrit
+    · simp [modulus_def, weight_of_le hc, Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))]
+    · rw [modulus_sq_of_gt (lt_of_not_ge hc)]
+      nlinarith [sq_nonneg (Airy.Real.airyAi x - Airy.Real.airyBi x)]
+  have h := norm_modulus_sq_le (z := (x : ℂ)) (by simpa only [Complex.ofReal_re] using hx)
+  rw [airyAi_ofReal_eq, airyBi_ofReal_eq, ← Complex.ofReal_pow, ← Complex.ofReal_pow,
+    ← Complex.ofReal_add, Complex.norm_real, Real.norm_of_nonneg
+      (add_nonneg (sq_nonneg _) (sq_nonneg _)), Complex.ofReal_re] at h
+  rw [← Real.sqrt_eq_rpow, abs_of_neg hx]
+  have hpos := mul_pos Real.pi_pos (Real.sqrt_pos.mpr (neg_pos.mpr hx))
+  rw [mul_comm]
+  exact (le_div_iff₀ hpos).1 (hM.trans h)
+
+private theorem component_densities_eq_of_pos {x : ℝ} (hx : 0 < x) :
+    π * weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyAi x| =
+      π * Real.sqrt 2 * Real.sqrt x * Airy.Real.airyAi x * Airy.Real.airyBi x ∧
+    π / weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyBi x| =
+      π * Real.sqrt 2 * Real.sqrt x * Airy.Real.airyAi x * Airy.Real.airyBi x := by
+  have hx' : airyEnvCrit < x := transition_properties.1.trans hx
+  obtain ⟨hAi, hBi⟩ := transition_phase_and_signs.2.1 x hx'.le
+  have hw : 0 < weight x := lt_of_lt_of_le zero_lt_one (weight_properties.2.2 x)
+  have hbal := weight_mul_airyAi_eq_airyBi_div_weight hx'
+  have hprod : (weight x * Airy.Real.airyAi x) ^ 2 = Airy.Real.airyAi x * Airy.Real.airyBi x := by
+    have he := (eq_div_iff hw.ne').mp hbal
+    calc
+      _ = Airy.Real.airyAi x * ((weight x * Airy.Real.airyAi x) * weight x) := by ring
+      _ = _ := by rw [he]
+  have hM : modulus x = Real.sqrt 2 * (weight x * Airy.Real.airyAi x) := by
+    rw [modulus_def, ← hbal, ← two_mul, Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (mul_pos hw hAi).le]
+  have hd : π * Real.sqrt x * modulus x * (weight x * Airy.Real.airyAi x) =
+      π * Real.sqrt 2 * Real.sqrt x * Airy.Real.airyAi x * Airy.Real.airyBi x := by
+    rw [hM]
+    linear_combination π * Real.sqrt x * Real.sqrt 2 * hprod
+  rw [← Real.sqrt_eq_rpow, abs_of_pos hx, abs_of_pos hAi, abs_of_pos hBi]
+  constructor
+  · convert hd using 1; ring
+  · calc
+      _ = π * Real.sqrt x * modulus x * (Airy.Real.airyBi x / weight x) := by ring
+      _ = _ := by rw [← hbal]; exact hd
+
+/-- The two normalized component densities are bounded by one on the real axis. -/
+theorem component_error_densities_le_one (x : ℝ) :
+    π * weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyAi x| ≤ 1 ∧
+    π / weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyBi x| ≤ 1 := by
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · exact ⟨(component_error_densities_le x).1.trans (modulus_density_le_one_of_neg hx),
+      (component_error_densities_le x).2.trans (modulus_density_le_one_of_neg hx)⟩
+  · simp
+  · rw [(component_densities_eq_of_pos hx).1, (component_densities_eq_of_pos hx).2]
+    exact ⟨positive_product_bound hx, positive_product_bound hx⟩
+
+/-- The least uniform Airy component bounds are at most one.
+Olver, *Asymptotics and Special Functions*, Chapter 11, §2, pp. 396–397. -/
+theorem component_error_constants_le_one : aiErrorConstant ≤ 1 ∧ biErrorConstant ≤ 1 := by
+  rw [aiErrorConstant_def, biErrorConstant_def]
+  constructor <;> apply csSup_le (range_nonempty _) <;> rintro _ ⟨x, rfl⟩
+  · exact (component_error_densities_le_one x).1
+  · exact (component_error_densities_le_one x).2
+
+
+end ComponentBounds
+
 /-- All three supremum constants are finite positive bounds for their defining
 expressions. Olver, Chapter 11, §2, pp. 396–397. -/
 theorem errorConstant_bounds :
@@ -429,6 +614,98 @@ theorem errorConstant_bounds :
   · exact lt_of_lt_of_le (by positivity) (hbounds 1).1
   · exact lt_of_lt_of_le (by positivity) (hbounds 1).2.1
   · exact lt_of_lt_of_le (by positivity) (hbounds 1).2.2
+
+/-- A strictly positive continuous factor majorizing the square-root control weight while
+keeping the exact feedback and forcing constants. -/
+theorem exists_continuous_kernel_input_factor : ∃ f : ℝ → ℝ,
+    Continuous f ∧ (∀ x, 0 < f x) ∧ (∀ x, Real.sqrt |x| ≤ f x) ∧
+    ∀ x, π * modulus x ^ 2 * f x ≤ errorConstant ∧
+      π * weight x * modulus x * |Airy.Real.airyAi x| * f x ≤ 1 ∧
+      π / weight x * modulus x * |Airy.Real.airyBi x| * f x ≤ 1 := by
+  let d₀ (x : ℝ) := π * modulus x ^ 2 / errorConstant
+  let d₁ (x : ℝ) := π * weight x * modulus x * |Airy.Real.airyAi x|
+  let d₂ (x : ℝ) := π / weight x * modulus x * |Airy.Real.airyBi x|
+  let d (x : ℝ) := max (d₀ x) (max (d₁ x) (d₂ x))
+  have hlam := errorConstant_bounds.2.2.2.1
+  have hw (x : ℝ) : 0 < weight x := zero_lt_one.trans_le (weight_properties.2.2 x)
+  have hp (x : ℝ) : 0 < d x := lt_of_lt_of_le
+    (div_pos (mul_pos Real.pi_pos (sq_pos_of_pos (modulus_properties.2.2 x).1)) hlam)
+    (le_max_left _ _)
+  refine ⟨fun x => (d x)⁻¹, ?_, fun x => inv_pos.mpr (hp x), ?_, ?_⟩
+  · have hcA : Continuous Airy.Real.airyAi := continuous_iff_continuousAt.2
+      fun x => (Airy.Real.hasDerivAt_airyAi x).continuousAt
+    have hcB : Continuous Airy.Real.airyBi := continuous_iff_continuousAt.2
+      fun x => (Airy.Real.hasDerivAt_airyBi x).continuousAt
+    have hc₀ : Continuous d₀ := (continuous_const.mul (modulus_properties.1.pow _)).div_const _
+    have hc₁ : Continuous d₁ :=
+      ((continuous_const.mul weight_properties.1).mul modulus_properties.1).mul hcA.abs
+    have hc₂ : Continuous d₂ :=
+      ((continuous_const.div weight_properties.1 (fun x => (hw x).ne')).mul
+        modulus_properties.1).mul hcB.abs
+    exact (hc₀.max (hc₁.max hc₂)).inv₀ (fun x => (hp x).ne')
+  · intro x
+    change Real.sqrt |x| ≤ (d x)⁻¹
+    rw [← one_div, le_div_iff₀ (hp x)]
+    have h₀ := (errorConstant_bounds.2.2.2.2.2.2 x).1
+    have ⟨h₁, h₂⟩ := component_error_densities_le_one x
+    rw [← Real.sqrt_eq_rpow] at h₀ h₁ h₂
+    dsimp only [d]
+    rw [mul_max_of_nonneg _ _ (Real.sqrt_nonneg _), mul_max_of_nonneg _ _ (Real.sqrt_nonneg _),
+      max_le_iff, max_le_iff]
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp [d₀]
+      rw [← mul_div_assoc, div_le_iff₀ hlam, one_mul]
+      convert h₀ using 1; ring
+    · convert h₁ using 1; unfold d₁; ring
+    · convert h₂ using 1; unfold d₂; ring
+  · intro x
+    simp only [← div_eq_mul_inv]
+    refine ⟨(div_le_iff₀ (hp x)).2 ?_, (div_le_iff₀ (hp x)).2 ?_, (div_le_iff₀ (hp x)).2 ?_⟩
+    · have h₀ : d₀ x ≤ d x := le_max_left _ _
+      simpa only [d₀, mul_comm errorConstant] using (div_le_iff₀ hlam).1 h₀
+    · simpa only [d₁, one_mul] using (le_max_left (d₁ x) (d₂ x)).trans (le_max_right (d₀ x) _)
+    · simpa only [d₂, one_mul] using (le_max_right (d₁ x) (d₂ x)).trans (le_max_right (d₀ x) _)
+
+
+/-- The derivative modulation divided by the modulation has at most quadratic growth. -/
+theorem exists_derivativeModulus_div_modulus_bound : ∃ C > (0 : ℝ), ∀ x : ℝ,
+    derivativeModulus x / ((1 + x ^ 2) * modulus x) ≤ C := by
+  let g : ℝ → ℝ := fun x => derivativeModulus x / ((1 + x ^ 2) * modulus x)
+  have hgc : Continuous g := modulus_properties.2.1.div
+    ((continuous_const.add (continuous_id.pow 2)).mul modulus_properties.1)
+    (fun x => (mul_pos (by positivity) (modulus_properties.2.2 x).1).ne')
+  have hbb (l : Filter ℝ) (hne : ∀ᶠ x in l, x ≠ 0)
+      (hM : modulus ~[l] fun x : ℝ => |x| ^ (-1 / 4 : ℝ) / Real.sqrt π)
+      (hN : derivativeModulus ~[l] fun x : ℝ => |x| ^ (1 / 4 : ℝ) / Real.sqrt π) :
+      g =O[l] fun _ => (1 : ℝ) := by
+    have H := (hN.div hM).isBigO
+    obtain ⟨C, hC₀, hC⟩ := H.exists_nonneg
+    refine IsBigO.of_bound C ?_
+    filter_upwards [hC.bound, hne] with x hx hxn
+    have hxp : 0 < |x| := abs_pos.mpr hxn
+    have heq : |x| ^ (1 / 4 : ℝ) / Real.sqrt π /
+        (|x| ^ (-1 / 4 : ℝ) / Real.sqrt π) = Real.sqrt |x| := by
+      rw [div_div_div_cancel_right₀ (Real.sqrt_pos.mpr Real.pi_pos).ne',
+        ← Real.rpow_sub hxp, show (1 / 4 - -1 / 4 : ℝ) = 1 / 2 by norm_num,
+        ← Real.sqrt_eq_rpow]
+    dsimp only [Pi.div_apply] at hx
+    rw [heq, Real.norm_of_nonneg (Real.sqrt_nonneg _)] at hx
+    have hh : Real.sqrt |x| ≤ 1 + x ^ 2 := by
+      have hy := Real.sq_sqrt (abs_nonneg x)
+      have hz := sq_abs x
+      nlinarith [sq_nonneg (Real.sqrt |x| - 1), sq_nonneg (|x| - 1 / 2)]
+    dsimp only [g]
+    have hp : 0 < 1 + x ^ 2 := by positivity
+    rw [div_mul_eq_div_div_swap, norm_div, Real.norm_of_nonneg hp.le,
+      (by norm_num : ‖(1 : ℝ)‖ = 1), mul_one, div_le_iff₀ hp]
+    exact hx.trans (mul_le_mul_of_nonneg_left hh hC₀)
+  have hbd := hgc.isBounded_range_iff_isBigO_atTop_atBot.2
+    ⟨hbb atTop (eventually_ne_atTop 0) modulus_isEquivalent.1 derivativeModulus_isEquivalent.1,
+      hbb atBot (eventually_ne_atBot 0) modulus_isEquivalent.2 derivativeModulus_isEquivalent.2⟩
+  obtain ⟨C, hC, hnorm⟩ := hbd.exists_pos_norm_le
+  refine ⟨C, hC, fun x => ?_⟩
+  exact (le_abs_self (g x)).trans (hnorm _ (mem_range_self x))
+
 
 /-- The derivative of `Ai` is still negative at the largest `Ai=Bi` crossing. -/
 theorem airyAiDeriv_transition_neg : Airy.Real.airyAiDeriv airyEnvCrit < 0 := by

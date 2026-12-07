@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AlgebraicAnalytic.Summability.Basic
+import DLMF.AlgebraicAnalytic.Transforms.Hilbert
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.OneSubCosIntegral
 import TauCeti.Analysis.Fourier.ExpNegAbs
@@ -752,7 +753,25 @@ DLMF says the limit "is the Hilbert transform"; the sign is opposite (module doc
 theorem tendsto_im_poissonCauchyIntegral {f : ℝ → ℝ} (hf : Integrable f) :
     ∀ᵐ x : ℝ, Tendsto (fun y : ℝ => (poissonCauchyIntegral (fun t => (f t : ℂ)) (x + y * I)).im)
       (𝓝[>] 0) (𝓝 (-(hilbertTransform (fun t => (f t : ℂ)) x).re)) := by
-  sorry
+  have hc : Integrable (fun t : ℝ => (f t : ℂ)) := hf.ofReal
+  filter_upwards [ae_tendsto_conjugatePoisson_hilbertTransform (p := 1) le_rfl ENNReal.one_ne_top
+    (memLp_one_iff_integrable.mpr hc)] with x hx
+  have ht := ((Complex.continuous_re.tendsto _).comp hx).neg
+  refine ht.congr' ?_
+  filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with y hy
+  change 0 < y at hy
+  rw [im_poissonCauchyIntegral hf x hy]
+  dsimp only [Function.comp_apply, Pi.neg_apply]
+  have hi :
+      ((∫ t, (((t - x) / ((t - x) ^ 2 + y ^ 2) : ℝ) : ℂ) * (f t : ℂ))) =
+        (↑(∫ t, ((t - x) / ((t - x) ^ 2 + y ^ 2)) * f t) : ℂ) := by
+    simp_rw [← Complex.ofReal_mul, integral_complex_ofReal]
+  rw [hi, ← Complex.ofReal_inv, ← Complex.ofReal_mul, Complex.ofReal_re, ← mul_neg]
+  congr 1
+  rw [← integral_neg]
+  apply integral_congr_ae (ae_of_all _ fun t => ?_)
+  rw [show x - t = -(t - x) by ring, neg_sq, neg_div, mul_neg]
+  ring
 
 /-! ### Fejér kernel of Fourier integrals (§1.15(v)) -/
 

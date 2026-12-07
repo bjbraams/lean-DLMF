@@ -8,6 +8,10 @@ module
 public import DLMF.AsymptoticApproximations.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMF.AsymptoticApproximations.Integrals.Laplace
+import DLMFMathlib.Analysis.Asymptotics.FourierWatson
+import DLMFMathlib.Analysis.Asymptotics.RamifiedDerivativeBounds
+import Mathlib.Analysis.Calculus.Deriv.Inverse
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 
 /-!
@@ -61,7 +65,248 @@ theorem stationaryPhase_watson {q : ℝ → ℂ} {a : ℕ → ℂ} {lam mu x₀ 
       (fun s => Complex.exp (((s : ℂ) + lam) * π * I / (2 * mu)) *
         Real.Gamma (((s : ℝ) + lam) / mu) * a s)
       (fun x => (∫ t in (0 : ℝ)..1, Complex.exp (I * x * t) * q t) + L 0 x) := by
-  sorry
+  let β (s : ℕ) := ((s : ℝ) + lam) / mu
+  have hβ0 : 0 < β 0 := by simpa [β] using div_pos hlam hmu
+  have hβmono : Monotone β := fun m n h =>
+    div_le_div_of_nonneg_right (add_le_add_left (Nat.cast_le.mpr h) lam) hmu.le
+  have hβtop : Tendsto β atTop atTop :=
+    (tendsto_atTop_add_const_right _ lam tendsto_natCast_atTop_atTop).atTop_div_const hmu
+  have he (s : ℕ) : ((s : ℝ) + lam - mu) / mu = β s - 1 := by
+    rw [sub_div, div_self hmu.ne']
+  have hexp' (j : ℕ) : HasAsymptoticExpansion (𝓝[>] 0)
+      (fun s (t : ℝ) => t ^ (β s - 1 - j))
+      (fun s => (descPochhammer ℝ j).eval (β s - 1) • a s) (iteratedDeriv j q) := by
+    simpa only [he] using hexp j
+  refine (hasAsymptoticExpansion_improperFourier_of_rpow_derivatives hq hβ0 hβmono hβtop
+    hexp' hunif).congr_coeff fun s => ?_
+  have hphase : (β s : ℂ) * π * I / 2 = ((s : ℂ) + lam) * π * I / (2 * mu) := by
+    simp only [β, ofReal_div, ofReal_add, ofReal_natCast]
+    field_simp [ofReal_ne_zero.mpr hmu.ne']
+  rw [hphase]
+
+/-! ### Proof of DLMF 2.3.22–2.3.23, case (d) -/
+
+/-- Each `Pₛ` is smooth on an open set where `p` and `q` are smooth and `p' ≠ 0`. -/
+private lemma contDiffOn_stationaryPhaseP {p : ℝ → ℝ} {q : ℝ → ℂ} {U : Set ℝ} (hU : IsOpen U)
+    (hp : ContDiffOn ℝ ∞ p U) (hq : ContDiffOn ℝ ∞ q U) (hp' : ∀ t ∈ U, deriv p t ≠ 0) :
+    ∀ s, ContDiffOn ℝ ∞ (stationaryPhaseP p q s) U := by
+  have hd : ContDiffOn ℝ ∞ (fun t => (deriv p t)⁻¹) U :=
+    (hp.deriv_of_isOpen hU (by simp)).inv hp'
+  have key : ∀ g : ℝ → ℂ, ContDiffOn ℝ ∞ g U →
+      ContDiffOn ℝ ∞ (fun t => g t / Complex.ofReal (deriv p t)) U := fun g hg =>
+    (hd.smul hg).congr fun t _ => by
+      simp only [Pi.smul_apply', Complex.real_smul, div_eq_inv_mul, ofReal_inv]
+  intro s
+  induction s with
+  | zero => exact key q hq
+  | succ s ih => exact key _ (ih.deriv_of_isOpen hU (by simp))
+
+/-- The derivatives of the phase amplitudes have the endpoint bounds dictated by
+the recursion and the leading phase power. -/
+private lemma isBigO_stationaryPhaseP_of_derivative_bounds {p : ℝ → ℝ} {q : ℝ → ℂ}
+    {a b lam mu : ℝ} (hab : a < b) (hp : ContDiffOn ℝ ∞ p (Ioo a b))
+    (hq : ContDiffOn ℝ ∞ q (Ioo a b)) (hd : ∀ t ∈ Ioo a b, 0 < deriv p t)
+    (hPd : ∀ s, ContDiffOn ℝ ∞ (stationaryPhaseP p q s) (Ioo a b))
+    (hInv : HasRpowDerivativeBounds (fun t => (deriv p t)⁻¹) a (-(mu - 1)))
+    (hQ : HasRpowDerivativeBounds q a (lam - 1)) (s : ℕ) :
+    HasRpowDerivativeBounds (stationaryPhaseP p q s) a (lam - (s + 1) * mu) := by
+  have hc : ContDiffOn ℝ ∞ (fun t => (deriv p t)⁻¹) (Ioo a b) :=
+    (hp.deriv_of_isOpen isOpen_Ioo (by simp)).inv (fun t ht => (hd t ht).ne')
+  have himp (f : ℝ → ℂ) (c : ℝ) (hf : ContDiffOn ℝ ∞ f (Ioo a b))
+      (hf' : HasRpowDerivativeBounds f a c) :
+      HasRpowDerivativeBounds (fun t => f t / Complex.ofReal (deriv p t)) a (-(mu - 1) + c) := by
+    convert HasRpowDerivativeBounds.smul hab hc hf hInv hf' using 1
+    funext t
+    simp only [Pi.smul_apply', Complex.real_smul, ofReal_inv, div_eq_inv_mul]
+  induction s with
+  | zero =>
+    rw [stationaryPhaseP]
+    exact (by simpa only [Nat.cast_zero, zero_add, one_mul, neg_sub,
+      show 1 - mu + (lam - 1) = lam - mu by ring] using himp q (lam - 1) hq hQ)
+  | succ s ih =>
+    have H := himp (deriv (stationaryPhaseP p q s)) (lam - (s + 1) * mu - 1)
+      ((hPd s).deriv_of_isOpen isOpen_Ioo (by simp)) ih.deriv
+    rw [stationaryPhaseP]
+    convert H using 1
+    push_cast
+    ring
+
+/-- The derivative of the phase change agrees with that of the phase. -/
+private lemma hasDerivAt_phase_change {p : ℝ → ℝ} {a b : ℝ}
+    {e : OpenPartialHomeomorph ℝ ℝ} (he : EqOn (⇑e) (fun t => p t - p a) (Ioo a b))
+    (hp : ContDiffOn ℝ ∞ p (Ioo a b)) {t : ℝ} (ht : t ∈ Ioo a b) :
+    HasDerivAt e (deriv p t) t := by
+  refine (((hp.differentiableOn (by simp)).differentiableAt
+    (Ioo_mem_nhds ht.1 ht.2)).hasDerivAt.sub_const (p a)).congr_of_eventuallyEq ?_
+  filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs
+  exact he hs
+
+/-- Differentiating with respect to the increasing phase gives the recursion defining `Pₛ`. -/
+private lemma contDiffOn_and_iteratedDeriv_stationaryPhase_pullback {p : ℝ → ℝ} {q : ℝ → ℂ}
+    {a b : ℝ} {U : Set ℝ} {e : OpenPartialHomeomorph ℝ ℝ} (hs : e.source = Ioo a b)
+    (ht : e.target = U) (he : EqOn (⇑e) (fun t => p t - p a) (Ioo a b))
+    (hp : ContDiffOn ℝ ∞ p (Ioo a b)) (hd : ∀ t ∈ Ioo a b, 0 < deriv p t)
+    (hPc : ∀ j, ContDiffOn ℝ ∞ (stationaryPhaseP p q j) (Ioo a b)) :
+    ContDiffOn ℝ ∞ (fun v => stationaryPhaseP p q 0 (e.symm v)) U ∧
+      ∀ j, EqOn (iteratedDeriv j (fun v => stationaryPhaseP p q 0 (e.symm v)))
+        (fun v => stationaryPhaseP p q j (e.symm v)) U := by
+  have hm : MapsTo e.symm U (Ioo a b) := fun v hv => hs ▸ e.map_target (ht.symm ▸ hv)
+  have hc : ContDiffOn ℝ ∞ e.symm U := by
+    intro v hv
+    have hu := hm hv
+    exact (e.contDiffAt_symm_deriv (hd _ hu).ne' (ht.symm ▸ hv) (hasDerivAt_phase_change he hp hu)
+      (((hp.contDiffAt (Ioo_mem_nhds hu.1 hu.2)).sub contDiffAt_const).congr_of_eventuallyEq (by
+        filter_upwards [Ioo_mem_nhds hu.1 hu.2] with t ht'
+        exact he ht'))).contDiffWithinAt
+  have hDeriv (j : ℕ) (v : ℝ) (hv : v ∈ U) :
+      HasDerivAt (fun v => stationaryPhaseP p q j (e.symm v))
+        (stationaryPhaseP p q (j + 1) (e.symm v)) v := by
+    have hu := hm hv
+    have hpD := e.hasDerivAt_symm (ht.symm ▸ hv) (hd _ hu).ne' (hasDerivAt_phase_change he hp hu)
+    have hP := ((hPc j).differentiableOn (by simp)).differentiableAt (Ioo_mem_nhds hu.1 hu.2)
+    convert hP.hasDerivAt.scomp v hpD using 1 <;>
+      first | rfl | simp only [stationaryPhaseP, Complex.real_smul, ofReal_inv, div_eq_inv_mul]
+  refine ⟨(hPc 0).comp hc hm, fun j => ?_⟩
+  have hU : IsOpen U := ht ▸ e.open_target
+  induction j with
+  | zero => exact fun v _ => by rw [iteratedDeriv_zero]
+  | succ j ih =>
+    intro v hv
+    rw [iteratedDeriv_succ]
+    have hev : iteratedDeriv j (fun v => stationaryPhaseP p q 0 (e.symm v)) =ᶠ[𝓝 v]
+        fun v => stationaryPhaseP p q j (e.symm v) := by
+      filter_upwards [hU.mem_nhds hv] with w hw
+      exact ih hw
+    rw [hev.deriv_eq]
+    exact (hDeriv j v hv).deriv
+
+/-- Substitution by the increasing phase in the Fourier integral. -/
+private lemma integral_eq_stationaryPhase_pullback {p : ℝ → ℝ} {q : ℝ → ℂ}
+    {a b B : ℝ} {e : OpenPartialHomeomorph ℝ ℝ} (hs : e.source = Ioo a b)
+    (ht : e.target = Ioo 0 B) (he : EqOn (⇑e) (fun t => p t - p a) (Ioo a b))
+    (hp : ContDiffOn ℝ ∞ p (Ioo a b)) (hd : ∀ t ∈ Ioo a b, 0 < deriv p t) (x : ℝ) :
+    (∫ t in Ioo a b, exp (I * x * p t) * q t) =
+      exp (I * x * p a) *
+        ∫ v in Ioo 0 B, exp (I * x * v) * stationaryPhaseP p q 0 (e.symm v) := by
+  have heD (t : ℝ) (ht' : t ∈ Ioo a b) : HasDerivWithinAt e (deriv p t) (Ioo a b) t :=
+    (hasDerivAt_phase_change he hp ht').hasDerivWithinAt
+  have hImg : e '' Ioo a b = Ioo 0 B := by
+    rw [← hs, ← ht]
+    exact e.image_source_eq_target
+  rw [← integral_const_mul, ← hImg,
+    integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo heD
+      (hs ▸ e.injOn)]
+  refine setIntegral_congr_fun measurableSet_Ioo fun t htt => ?_
+  have hpt := hd t htt
+  have hphase : exp (I * (x : ℂ) * p a) * exp (I * x * e t) = exp (I * x * p t) := by
+    rw [← exp_add]
+    congr 1
+    rw [he htt, ofReal_sub]
+    ring
+  rw [e.left_inv (hs.symm ▸ htt), stationaryPhaseP, abs_of_pos hpt, Complex.real_smul,
+    ← hphase]
+  field_simp [ofReal_ne_zero.mpr hpt.ne']
+
+/-- The amplitude in phase coordinates has the Laplace coefficients at zero. -/
+private lemma hasAsymptoticExpansion_stationaryPhase_pullback {p : ℝ → ℝ} {q : ℝ → ℂ}
+    {a b B lam mu : ℝ} (hB : 0 < B) (hmu : 0 < mu) {e : OpenPartialHomeomorph ℝ ℝ}
+    (hs : e.source = Ioo a b) (ht : e.target = Ioo 0 B)
+    (he : EqOn (⇑e) (fun t => p t - p a) (Ioo a b))
+    (hι : Tendsto e.symm (𝓝[>] 0) (𝓝[>] a)) {c : ℕ → ℂ}
+    (hexp : HasAsymptoticExpansion (𝓝[>] a)
+      (fun (s : ℕ) t => (p t - p a) ^ (((s : ℝ) + lam - mu) / mu)) c
+      (fun t => q t / Complex.ofReal (deriv p t))) :
+    HasAsymptoticExpansion (𝓝[>] 0)
+      (fun s (v : ℝ) => v ^ (((s : ℝ) + lam) / mu - 1)) c
+      (fun v => stationaryPhaseP p q 0 (e.symm v)) := by
+  refine ((hexp.comp_tendsto hι).congr_scale fun s => ?_).congr'
+    (Eventually.of_forall fun _ => by simp only [stationaryPhaseP, Function.comp_apply])
+  filter_upwards [Ioo_mem_nhdsGT hB] with v hv
+  have htv : v ∈ e.target := ht.symm ▸ hv
+  have htv' : e.symm v ∈ Ioo a b := hs ▸ e.map_target htv
+  have h := he htv'
+  rw [e.right_inv htv] at h
+  change v = p (e.symm v) - p a at h
+  change (p (e.symm v) - p a) ^ (((s : ℝ) + lam - mu) / mu) = _
+  rw [← h, sub_div, div_self hmu.ne']
+
+/-- The derivative power bounds persist under substitution by the leading phase power. -/
+private lemma exists_isBigO_iteratedDeriv_stationaryPhase_pullback {p : ℝ → ℝ} {q : ℝ → ℂ}
+    {a b B lam mu : ℝ} (hB : 0 < B) (hmu : 0 < mu) {e : OpenPartialHomeomorph ℝ ℝ}
+    (hs : e.source = Ioo a b) (ht : e.target = Ioo 0 B)
+    (he : EqOn (⇑e) (fun t => p t - p a) (Ioo a b))
+    (hι : Tendsto e.symm (𝓝[>] 0) (𝓝[>] a)) {pc : ℕ → ℝ} (hp0 : 0 < pc 0)
+    (hexp : HasAsymptoticExpansion (𝓝[>] a)
+      (fun s : ℕ => fun t : ℝ => (t - a) ^ ((s : ℝ) + mu)) pc (fun t => p t - p a))
+    (hP : ∀ s, HasRpowDerivativeBounds (stationaryPhaseP p q s) a (lam - (s + 1) * mu))
+    (hF : ∀ j, EqOn (iteratedDeriv j (fun v => stationaryPhaseP p q 0 (e.symm v)))
+      (fun v => stationaryPhaseP p q j (e.symm v)) (Ioo 0 B)) (j : ℕ) :
+    ∃ d : ℝ, iteratedDeriv j (fun v => stationaryPhaseP p q 0 (e.symm v)) =O[𝓝[>] 0]
+      fun t => t ^ d := by
+  let r : ℝ := lam - (j + 1) * mu
+  have hR : stationaryPhaseP p q j =O[𝓝[>] a] fun t => (t - a) ^ r := by
+    simpa only [iteratedDeriv_zero, Nat.cast_zero, sub_zero] using hP j 0
+  refine ⟨r / mu, ((hR.trans (isBigO_rpow_phase_change hmu hp0 hexp r)).comp_tendsto hι).congr'
+    ?_ ?_⟩
+  · filter_upwards [Ioo_mem_nhdsGT hB] with v hv
+    exact (hF j hv).symm
+  · filter_upwards [Ioo_mem_nhdsGT hB] with v hv
+    have htv : v ∈ e.target := ht.symm ▸ hv
+    have h := he (hs ▸ e.map_target htv)
+    rw [e.right_inv htv] at h
+    change v = p (e.symm v) - p a at h
+    change (p (e.symm v) - p a) ^ (r / mu) = _
+    rw [← h]
+
+/-- The oscillatory factor for the initial phase has modulus one, so it leaves the
+error order invariant. -/
+private lemma isBigO_fourierIntegral_phase_factor {f : ℝ → ℂ} {g : ℝ → ℝ} (h : f =O[atTop] g)
+    (a : ℝ) : (fun x : ℝ => exp (I * x * a) * f x) =O[atTop] g := by
+  obtain ⟨C, hC⟩ := h.isBigOWith
+  exact IsBigO.of_bound C (hC.bound.mono fun x hx => by
+    have he : ‖exp (I * (x : ℂ) * a)‖ = 1 := by rw [Complex.norm_exp]; simp
+    simpa only [norm_mul, he, one_mul] using hx)
+
+
+/-- Reintroducing the initial phase and writing the real frequency powers as complex powers
+gives the stationary-phase estimate in the original coordinates. -/
+private lemma isBigO_stationaryPhase_of_phase_coordinate_expansion {p : ℝ → ℝ}
+    {q F : ℝ → ℂ} {a b pb lam mu : ℝ} (hmu : 0 < mu) {β : ℕ → ℝ}
+    (hβ : ∀ s, β s = ((s : ℝ) + lam) / mu) {c : ℕ → ℂ} {Pb : ℕ → ℂ}
+    (hI : ∀ x : ℝ, (∫ t in Ioo a b, exp (I * x * p t) * q t) =
+      exp (I * x * p a) * ∫ v in Ioo 0 (pb - p a), exp (I * x * v) * F v) (N M : ℕ)
+    (h : (fun x : ℝ => (∫ t in Ioo 0 (pb - p a), exp (I * x * t) * F t) -
+        (∑ s ∈ range N, (x ^ (-β s)) •
+          (exp ((β s : ℂ) * π * I / 2) * Real.Gamma (β s) * c s)) +
+        exp (I * x * ((pb - p a : ℝ) : ℂ)) * (∑ s ∈ range M, Pb s * (I / x) ^ (s + 1))) =O[atTop]
+      fun x : ℝ => x ^ (-β N) + x ^ (-((M : ℝ) + 1))) :
+    (fun x : ℝ => (∫ t in Ioo a b, exp (I * x * p t) * q t) -
+        exp (I * x * p a) * ∑ s ∈ range N, exp (((s : ℂ) + lam) * π * I / (2 * mu)) *
+          Real.Gamma (((s : ℝ) + lam) / mu) * c s * (x : ℂ) ^ (-(((s : ℂ) + lam) / mu)) +
+        exp (I * x * pb) * ∑ s ∈ range M, Pb s * (I / x) ^ (s + 1))
+      =O[atTop] fun x => x ^ (-(((N : ℝ) + lam) / mu)) + x ^ (-((M : ℝ) + 1)) := by
+  refine (isBigO_fourierIntegral_phase_factor h (p a)).congr' ?_
+    (Eventually.of_forall fun x => by rw [hβ N])
+  filter_upwards [eventually_gt_atTop 0] with x hx
+  have hxphase (s : ℕ) : (β s : ℂ) * π * I / 2 = ((s : ℂ) + lam) * π * I / (2 * mu) := by
+    simp only [hβ, ofReal_div, ofReal_add, ofReal_natCast]
+    field_simp [ofReal_ne_zero.mpr hmu.ne']
+  have hxpow (s : ℕ) : ((x ^ (-β s) : ℝ) : ℂ) = (x : ℂ) ^ (-(((s : ℂ) + lam) / mu)) := by
+    rw [ofReal_cpow hx.le]
+    simp only [hβ, ofReal_neg, ofReal_div, ofReal_add, ofReal_natCast]
+  rw [hI x]
+  simp only [Complex.real_smul, hxphase, hxpow]
+  have hPb' : exp (I * (x : ℂ) * pb) = exp (I * x * p a) * exp (I * x * ((pb - p a : ℝ) : ℂ)) := by
+    rw [← exp_add]
+    congr 1
+    push_cast
+    ring
+  rw [hPb', ← mul_sub]
+  simp only [mul_assoc]
+  rw [← mul_add]
+  congr 2
+  congr 1
+  exact sum_congr rfl fun s _ => by rw [hβ s]; ring
 
 /-- DLMF 2.3.19, 2.3.21, 2.3.23 (stationary phase, `p(b)` finite): let `a < b`, and assume
 (a) on `(a, b)`, `p` and `q` are infinitely differentiable and `p' > 0`;
@@ -92,24 +337,45 @@ theorem stationaryPhase_endpoint {p : ℝ → ℝ} {q : ℝ → ℂ} {pc : ℕ �
           (x : ℂ) ^ (-(((s : ℂ) + lam) / mu)) +
         Complex.exp (I * x * pb) * ∑ s ∈ range M, Pb s * (I / x) ^ (s + 1))
       =O[atTop] fun x => x ^ (-(((N : ℝ) + lam) / mu)) + x ^ (-((M : ℝ) + 1)) := by
-  sorry
-
-/-! ### Proof of DLMF 2.3.22–2.3.23, case (d) -/
-
-/-- Each `Pₛ` is smooth on an open set where `p` and `q` are smooth and `p' ≠ 0`. -/
-private lemma contDiffOn_stationaryPhaseP {p : ℝ → ℝ} {q : ℝ → ℂ} {U : Set ℝ} (hU : IsOpen U)
-    (hp : ContDiffOn ℝ ∞ p U) (hq : ContDiffOn ℝ ∞ q U) (hp' : ∀ t ∈ U, deriv p t ≠ 0) :
-    ∀ s, ContDiffOn ℝ ∞ (stationaryPhaseP p q s) U := by
-  have hd : ContDiffOn ℝ ∞ (fun t => (deriv p t)⁻¹) U :=
-    (hp.deriv_of_isOpen hU (by simp)).inv hp'
-  have key : ∀ g : ℝ → ℂ, ContDiffOn ℝ ∞ g U →
-      ContDiffOn ℝ ∞ (fun t => g t / Complex.ofReal (deriv p t)) U := fun g hg =>
-    (hd.smul hg).congr fun t _ => by
-      simp only [Pi.smul_apply', Complex.real_smul, div_eq_inv_mul, ofReal_inv]
-  intro s
-  induction s with
-  | zero => exact key q hq
-  | succ s ih => exact key _ (ih.deriv_of_isOpen hU (by simp))
+  let β (s : ℕ) := ((s : ℝ) + lam) / mu
+  have hβ0 : 0 < β 0 := by simpa [β] using div_pos hlam hmu
+  have hβ : Monotone β := fun m n h =>
+    div_le_div_of_nonneg_right (add_le_add_left (Nat.cast_le.mpr h) lam) hmu.le
+  have hβtop : Tendsto β atTop atTop :=
+    (tendsto_atTop_add_const_right _ lam tendsto_natCast_atTop_atTop).atTop_div_const hmu
+  have hp₀ : HasAsymptoticExpansion (𝓝[>] a)
+      (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + mu)) pc (fun t => p t - p a) := by
+    simpa only [iteratedDeriv_zero, Nat.cast_zero, sub_zero, descPochhammer_zero,
+      Polynomial.eval_one, one_mul] using hpexp 0
+  have hq₀ : HasAsymptoticExpansion (𝓝[>] a)
+      (fun (s : ℕ) t => (t - a) ^ ((s : ℝ) + lam - 1)) qc q := by
+    simpa only [iteratedDeriv_zero, Nat.cast_zero, sub_zero, descPochhammer_zero,
+      Polynomial.eval_one, one_smul] using hqexp 0
+  have hp₁ := hasAsymptoticExpansion_deriv_of_phase hab hp (by simpa using hpexp 1)
+  let B := pb - p a
+  obtain ⟨hB, e, hs, ht, he, hι₀, hιB⟩ :=
+    exists_openPartialHomeomorph_phase_change hab hp hp' (tendsto_phase_of_expansion hmu hp₀) hpb
+  let F : ℝ → ℂ := fun v => stationaryPhaseP p q 0 (e.symm v)
+  have hPc := contDiffOn_stationaryPhaseP isOpen_Ioo hp hq fun t ht => (hp' t ht).ne'
+  obtain ⟨hFc, hFd⟩ := contDiffOn_and_iteratedDeriv_stationaryPhase_pullback hs ht he hp hp' hPc
+  have hFormula := hasAsymptoticExpansion_stationaryPhase_pullback hB hmu hs ht he hι₀
+    (laplaceCoeff_hasAsymptoticExpansion hlam hmu hp0 hp₀ hp₁ hq₀)
+  have hQ : HasRpowDerivativeBounds q a (lam - 1) := by
+    intro j
+    simpa only [Finset.range_zero, sum_empty, sub_zero, Nat.cast_zero, zero_add] using
+      (hqexp j).isBigO 0
+  have hP := isBigO_stationaryPhaseP_of_derivative_bounds hab hp hq hp' hPc
+    (hasRpowDerivativeBounds_inv_deriv_of_phase_expansion hab hmu hp0 hp hp' hpexp) hQ
+  have hGrowth := exists_isBigO_iteratedDeriv_stationaryPhase_pullback hB hmu hs ht he hι₀
+    hp0 hp₀ hP hFd
+  have hLim (j : ℕ) : Tendsto (iteratedDeriv j F) (𝓝[<] B) (𝓝 (Pb j)) := by
+    refine ((hPb j).comp hιB).congr' ?_
+    filter_upwards [Ioo_mem_nhdsLT hB] with v hv
+    exact (hFd j hv).symm
+  have h := isBigO_fourierIntegral_sub_endpoint_expansions (β := β) hB hFc
+    hβ0 hβ hβtop hFormula hGrowth hLim N M
+  exact isBigO_stationaryPhase_of_phase_coordinate_expansion (β := β) hmu (fun _ => rfl)
+    (integral_eq_stationaryPhase_pullback hs ht he hp hp') N M h
 
 /-- One integration by parts in 2.3.22: with `E(t) = e^{ixp(t)}`,
 `E(T)Pₛ(T) = E(b)Pₛ(b) + ix ∫_b^T E Pₛ p' + ∫_b^T E Pₛ₊₁ p'`. -/

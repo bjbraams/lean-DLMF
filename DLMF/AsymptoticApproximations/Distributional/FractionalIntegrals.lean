@@ -623,6 +623,33 @@ private lemma integral_cpow_div_one_add {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re <
     Complex.Gamma_mul_Gamma_eq_betaIntegral hs0 (by simp; linarith),
     show s + (1 - s) = 1 by ring, Complex.Gamma_one, one_mul]
 
+/-- The Mellin integral of `t^{1-α}/(1+t)` converges on `0 < ℜz < α < 1`. -/
+private lemma mellinConvergent_rpowDivOneAddExample {α : ℝ} (hα : α < 1) {z : ℂ}
+    (hz₀ : 0 < z.re) (hzα : z.re < α) : MellinConvergent (rpowDivOneAddExample α) z := by
+  have hc : ContinuousOn (rpowDivOneAddExample α) (Ioi 0) := by
+    refine Complex.continuous_ofReal.comp_continuousOn ?_
+    exact (Real.continuous_rpow_const (by linarith)).continuousOn.div (by fun_prop)
+      (fun t ht => by linarith [show 0 < t from ht])
+  have hnorm (t : ℝ) (ht : 0 < t) :
+      ‖rpowDivOneAddExample α t‖ = t ^ (1 - α) / (1 + t) := by
+    unfold rpowDivOneAddExample
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  have htop : rpowDivOneAddExample α =O[atTop] (fun t : ℝ => t ^ (-α)) := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    rw [hnorm t ht, Real.norm_of_nonneg (Real.rpow_nonneg ht.le _), one_mul,
+      show 1 - α = 1 + (-α) by ring, Real.rpow_add ht, Real.rpow_one,
+      div_le_iff₀ (by linarith)]
+    nlinarith [Real.rpow_nonneg ht.le (-α)]
+  have hbot : rpowDivOneAddExample α =O[𝓝[>] 0] (fun t : ℝ => t ^ (-(α - 1))) := by
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+    rw [hnorm t ht, Real.norm_of_nonneg (Real.rpow_nonneg ht.le _), one_mul,
+      show -(α - 1) = 1 - α by ring]
+    exact div_le_self (Real.rpow_nonneg ht.le _) (by linarith)
+  exact mellinConvergent_of_isBigO_rpow (hc.locallyIntegrableOn measurableSet_Ioi)
+    htop hzα hbot (by linarith)
+
 /-- DLMF 2.6.51: the Mellin transform of `f(t) = t^{1-α}/(1+t)`, `0 < α < 1`, continues to
 `𝓜f(z) = π/sin(π(z+1-α))`, and at the integers `𝓜f(s) = (-1)^s π/sin(πα)`. -/
 @[dlmf 2.6.E51]
@@ -635,7 +662,7 @@ theorem isMellinContinuation_rpowDivOneAddExample {α : ℝ} (hα0 : 0 < α) (h�
     rw [show (π : ℂ) * ((s : ℂ) + 1 - α) = ((-(π * α) + ((s + 1 : ℕ) : ℝ) * π : ℝ) : ℂ) by
       push_cast; ring, ← Complex.ofReal_sin, Real.sin_add_nat_mul_pi, Real.sin_neg, pow_succ]
     push_cast; ring
-  refine ⟨⟨?_, fun z hz0 hzα => ?_⟩, fun s => ?_⟩
+  refine ⟨⟨?_, 0, le_rfl, hα0, fun z hz0 hzα => ?_⟩, fun s => ?_⟩
   · intro z ⟨hz0, hzk⟩
     refine DifferentiableAt.differentiableWithinAt ?_
     refine (differentiableAt_const _).div (by fun_prop) ?_
@@ -656,7 +683,8 @@ theorem isMellinContinuation_rpowDivOneAddExample {α : ℝ} (hα0 : 0 < α) (h�
     have : (((m - 1).toNat : ℕ) : ℂ) = ((m - 1 : ℤ) : ℂ) := by
       rw [← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]
     rw [this]; push_cast; ring
-  · have hs0 : 0 < (z + 1 - α).re := by simp; linarith
+  · refine ⟨mellinConvergent_rpowDivOneAddExample hα1 hz0 hzα, ?_⟩
+    have hs0 : 0 < (z + 1 - α).re := by simp; linarith
     have hs1 : (z + 1 - α).re < 1 := by simp; linarith
     show _ / _ = _
     rw [← integral_cpow_div_one_add hs0 hs1]

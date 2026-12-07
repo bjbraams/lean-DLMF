@@ -13,6 +13,7 @@ public import DLMF.OrthogonalPolynomials.LegendreSeries
 public import DLMF.OrthogonalPolynomials.LegendreHilb
 public import DLMF.OrthogonalPolynomials.CharlierCoefficientNormalization
 public import DLMF.OrthogonalPolynomials.General
+public import DLMF.OrthogonalPolynomials.MonotoneWeights
 public import DLMF.OrthogonalPolynomials.RootLocation
 public import DLMF.OrthogonalPolynomials.ZeroSeparation
 public import DLMF.OrthogonalPolynomials.GeneralRodrigues

@@ -4,6 +4,71 @@ The project formalizes material from Andrews, Askey and Roy, *Special Functions*
 (1999), and the NIST Digital Library of Mathematical Functions, using Mathlib.
 Existing module copyright and authorship notices remain authoritative.
 
+## Parallel proof round (2026-12-06)
+
+The Darboux contour and limit formulas (DLMF 2.10.20 and 2.10.23) use TauCeti's simple-pole
+factorization, residue of a quotient, and holomorphic primitives on star-convex sets. The limit
+uses the library's formalizations of Kristensson's sine and shifted-Gamma bounds.
+
+The proof of the Gaussian quadrature error uses TauCeti's polynomial Hermite interpolation and
+finite-set Rolle theorem. The dual Laguerre coefficients use the library's Laguerre fractional
+integrals and Kummer differentiation formula. The Lambert W integral representations (DLMF
+4.13.15 and 4.13.16) use the library's reciprocal-Gamma integral on Binet's path, with Mathlib's
+logarithmic Taylor series, identity theorem, and differentiation under the integral.
+The logarithmic Lambert W expansions (DLMF 4.13.10 and 4.13.11) use the library's
+Lagrange–Bürmann theorem and the first-kind Stirling series. The principal-branch convergence
+proof uses Mathlib's local inverse theorem and compactness on the complex parameter disk.
+
+The Fourier endpoint and stationary-phase arguments use the library's Watson lemma,
+Mathlib's integration by parts and the Fourier integral of the exponential. The Jacobi
+weighted bound follows Szegő, *Orthogonal Polynomials*, §7.2, and uses the library's Jacobi
+orthogonality. The modified Mathieu asymptotic formulas (DLMF 28.20.9–12) combine the
+radial Fourier cross-series with the library's Bessel Hankel remainder estimates.
+
+Cauchy's theorem for a Jordan contour uses TauCeti's Carathéodory boundary theorem and
+Mathlib's Poisson formula to compare the conformal radial contours with the boundary. The
+residue theorem uses TauCeti's Laurent expansion and uniform convergence of the negative
+part, including at isolated essential singularities. The Markov–Stieltjes inequalities use
+TauCeti's Hermite interpolation and the degree-counting argument in Andrews, Askey and Roy,
+Chapter 5.
+
+The Hilbert-transform formulas and principal-value convergence use TauCeti's Fourier
+multipliers and weak type bound for the Riesz transform. The proof of almost-everywhere
+convergence uses maximal estimates, the Lebesgue differentiation theorem, and Borel–Cantelli.
+The sharp Hilbert bound follows Grafakos, *Best Bounds for the Hilbert Transform on
+Lᵖ(R)*, using the subharmonic comparison principle in TauCeti and Mathlib's Jensen
+inequality. The Cauchy-integral boundary limit uses the same conjugate Poisson convergence.
+The proof of Great Picard's theorem uses Robinson's metric and the Ahlfors–Schwarz lemma,
+as presented in Barry Simon, *Advanced Complex Analysis*, §12.4.
+
+The Airy perturbation estimates use the Airy Green function, variation of constants, and
+error-control integrals of the type developed by Olver. The uniform conical and associated
+Legendre expansions use Laplace representations and positive-kernel estimates for Bessel
+functions. The Mathieu zero and eigenvalue asymptotics use the rescaled Hermite oscillator,
+Sturm comparison, and finite Hermite expansions that control the residual.
+The Sips expansion uses the same oscillator approximation along with Hermite
+orthogonality and the angular normalization integrals. The Legendre endpoint-basis proof
+uses the local Euler primitive and power and logarithmic cases in Olver,
+*Asymptotics and Special Functions*, Chapter 5, Theorem 12.1.
+The Verblunsky measure uses the finite Bernstein–Szegő approximants described in
+Askey–Bateman, Volume 1, §§9.2.1–9.2.2, and TauCeti's uniqueness of the Fourier transform
+of a finite measure.
+
+The central binomial series for ζ(4) uses the linear coefficients of the
+Leshchiner and Bailey–Borwein–Bradley summation pairs presented by Hessami
+Pilehrood and Hessami Pilehrood, *Generating Function Identities for ζ(2n+2),
+ζ(2n+3) via the WZ Method*, §§3–4. The cosine and sine transforms of the
+modified Mathieu function use its Laplace integral and boundary limits controlled
+by the exponential decay of the radial solution.
+
+The Airy delta kernel uses the oscillatory representation of `Ai` and Mathlib's
+Schwartz-space Fourier inversion. The endpoint complex Green equation uses
+finite-reference solutions and dominated convergence of the error-control integrals.
+The spherical Bessel delta kernel uses the recurrences of adjacent orders and the
+Riemann–Lebesgue lemma. The Nassrallah–Rahman integral uses the Askey–Wilson
+integral and the two-parameter shift equation in Dolan and Osborn, §5,
+equations (5.16)–(5.18).
+
 ## Parallel proof round (2026-11-13)
 
 The proofs use Mathlib, the pinned TauCeti library and the path dependency lean-codes.

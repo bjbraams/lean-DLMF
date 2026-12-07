@@ -25,6 +25,15 @@ import DLMF.Bessel.PositiveZeroSequence
 import DLMF.Bessel.RealPhase
 import DLMFMathlib.Analysis.ODE.FundamentalPair
 import Mathlib.Analysis.SpecialFunctions.Arcosh
+import DLMF.Bessel.LogarithmicAsymptotics
+import DLMF.Bessel.Basic.Definitions
+import DLMF.Core.SectorLimits
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Analysis.Complex.Asymptotics
+import DLMF.Mathieu.Noninteger.EigenfunctionData
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # The modified Mathieu equation and its solutions (DLMF §28.20(i)–(iii))
@@ -235,6 +244,456 @@ theorem modMathieuM_four {ν h : ℂ} (hν : ModMathieuAdmissible ν h) (hh : h 
   rw [h1.tsum_sub (h2.mul_left I), tsum_mul_left]
   ring
 
+/-! The leading Hankel terms for the cross-product series.
+
+The term of index `modMathieuIndex` has cylinder order `ν + 2n` and factor `(-1)^n`.
+These two shifts cancel in the leading Hankel term. The logarithmic change from
+`h e^z` to `2h cosh z` changes the exponent by `O(e^{-Re z})`.
+-/
+namespace HankelExpansion
+
+private theorem besselJExp_eq_besselJOnLog {h : ℝ} (hh : 0 < h) (μ z : ℂ) :
+    besselJExp μ h z = DLMF.Bessel.besselJOnLog μ ((Real.log h : ℂ) + z) := by
+  have hh2 : 0 < h / 2 := div_pos hh (by norm_num)
+  rw [besselJExp_def, DLMF.Bessel.besselJOnLog_def, Complex.exp_add, ← Complex.ofReal_exp,
+    Real.exp_log hh]
+  rw [show (h : ℂ) / 2 = ((h / 2 : ℝ) : ℂ) by push_cast; rfl,
+    Complex.cpow_def_of_ne_zero (by exact_mod_cast hh2.ne'), ← Complex.ofReal_log hh2.le,
+    Real.log_div hh.ne' (by norm_num), Complex.ofReal_sub, ← Complex.exp_add]
+  congr 2 <;> ring
+
+private theorem besselYExp_eq_besselYOnLog {h : ℝ} (hh : 0 < h) (μ z : ℂ) :
+    besselYExp μ h z = DLMF.Bessel.besselYOnLog μ ((Real.log h : ℂ) + z) := by
+  rw [besselYExp_def]
+  by_cases hm : ∃ k : ℤ, μ = k
+  · rw [ite_eq_left hm, (DLMF.Bessel.besselYOnLog_def _ _).1 hm]
+    simp only [besselJExp_eq_besselJOnLog hh]
+  · rw [ite_eq_right hm, (DLMF.Bessel.besselYOnLog_def _ _).2 (not_exists.mp hm)]
+    simp only [besselJExp_eq_besselJOnLog hh]
+
+private def sign (first : Bool) : ℝ := if first then 1 else -1
+
+private def kind (first : Bool) : ℕ := if first then 3 else 4
+
+private def sector (first : Bool) (δ : ℝ) : Filter ℂ :=
+  reAtTopStrip (sign first * π / 2 - 3 * π / 2 + δ) (sign first * π / 2 + 3 * π / 2 - δ)
+
+private theorem sector_mono (first : Bool) {δ ε : ℝ} (h : ε ≤ δ) :
+    sector first δ ≤ sector first ε := by
+  apply inf_le_inf_left
+  apply Filter.principal_mono.mpr
+  intro z hz
+  change _ ≤ z.im ∧ z.im ≤ _
+  change _ ≤ z.im ∧ z.im ≤ _ at hz
+  constructor <;> linarith [hz.1, hz.2]
+
+private theorem tendsto_re_reAtTopStrip (a b : ℝ) :
+    Tendsto Complex.re (reAtTopStrip a b) atTop := by
+  have hr : Tendsto Complex.re (comap Complex.re atTop) atTop := Filter.map_comap_le
+  exact hr.mono_left inf_le_left
+
+private theorem eventually_im_reAtTopStrip (a b : ℝ) :
+    ∀ᶠ z in reAtTopStrip a b, a ≤ z.im ∧ z.im ≤ b :=
+  Filter.Eventually.filter_mono inf_le_right (Filter.eventually_principal.mpr fun _ hz => hz)
+
+private def coshCorrection (z : ℂ) : ℂ := Complex.log (1 + Complex.exp (-2 * z))
+
+private def cylinderLog (h : ℝ) (z : ℂ) : ℂ := (Real.log h : ℂ) + z
+
+private theorem tendsto_exp_neg_two_mul {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
+    Tendsto (fun z : ℂ => Complex.exp (-2 * z)) l (𝓝 0) := by
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  have hh : Tendsto (fun z : ℂ => z.re + z.re) l atTop := hre.atTop_add_atTop hre
+  refine (Real.tendsto_exp_neg_atTop_nhds_zero.comp hh).congr fun z => ?_
+  simp only [Function.comp_apply, Complex.norm_exp]
+  congr 1
+  norm_num [Complex.mul_re]
+  ring
+
+private theorem tendsto_coshCorrection {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
+    Tendsto coshCorrection l (𝓝 0) := by
+  have he : Tendsto (fun z : ℂ => 1 + exp (-2 * z)) l (𝓝 1) := by
+    simpa only [add_zero] using (tendsto_exp_neg_two_mul hre).const_add (1 : ℂ)
+  change Tendsto (fun z : ℂ => Complex.log (1 + Complex.exp (-2 * z))) l (𝓝 0)
+  simpa only [Complex.log_one] using he.clog Complex.one_mem_slitPlane
+
+private theorem exp_cylinderLog {h : ℝ} (hh : 0 < h) (z : ℂ) :
+    exp (cylinderLog h z) = h * exp z := by
+  rw [cylinderLog, Complex.exp_add, ← Complex.ofReal_exp, Real.exp_log hh]
+
+private theorem exp_cylinderLog_add_coshCorrection {h : ℝ} (hh : 0 < h) {z : ℂ} (hz : 0 < z.re) :
+    exp (cylinderLog h z + coshCorrection z) = 2 * h * Complex.cosh z := by
+  have he : ‖exp (-2 * z)‖ < 1 := by
+    rw [Complex.norm_exp, ← Real.exp_zero]
+    apply Real.exp_lt_exp.mpr
+    norm_num [Complex.mul_re]
+    linarith
+  have hn : 1 + exp (-2 * z) ≠ 0 := by
+    intro hz
+    rw [eq_neg_of_add_eq_zero_right hz, norm_neg, norm_one] at he
+    exact (lt_irrefl _ he)
+  rw [Complex.exp_add, exp_cylinderLog hh, coshCorrection, Complex.exp_log hn, Complex.cosh]
+  rw [mul_add, mul_one, mul_assoc (h : ℂ), ← Complex.exp_add, show z + -2 * z = -z by ring]
+  ring
+
+private theorem tendsto_logSector_of_tendsto_zero {h δ : ℝ} (first : Bool) (hδ : 0 < δ)
+    {v : ℂ → ℂ} (hv : Tendsto v (sector first δ) (𝓝 0)) :
+    Tendsto (fun z : ℂ => cylinderLog h z + v z)
+      (sector first δ)
+      (comap (fun w : ℂ => w - (sign first : ℂ) * I * π / 2)
+        (DLMF.Core.logSector (3 * π / 2 - δ / 2))) := by
+  rw [Filter.tendsto_comap_iff, DLMF.Core.tendsto_logSector_iff]
+  have hRe (z : ℂ) :
+      ((cylinderLog h z + v z) - (sign first : ℂ) * I * π / 2).re =
+        Real.log h + z.re + (v z).re := by
+    simp [cylinderLog, sub_re, add_re, mul_re, mul_im]
+  have hIm (z : ℂ) :
+      ((cylinderLog h z + v z) - (sign first : ℂ) * I * π / 2).im = z.im + (v z).im -
+        sign first * π / 2 := by
+    simp [cylinderLog, sub_im, add_im, mul_re, mul_im]
+  constructor
+  · have hre : Tendsto Complex.re (sector first δ) atTop := tendsto_re_reAtTopStrip _ _
+    have hvRe : Tendsto (fun z : ℂ => (v z).re) (sector first δ) (𝓝 0) := by
+      simpa only [Function.comp_def, Complex.zero_re] using
+        (Complex.continuous_re.tendsto 0).comp hv
+    have hr : Tendsto (fun z : ℂ => Real.log h + z.re + (v z).re) (sector first δ) atTop :=
+      ((hre.atTop_add hvRe).atTop_add (tendsto_const_nhds (x := Real.log h))).congr
+        (fun z => by ring)
+    simpa only [Function.comp_def, hRe] using Real.tendsto_exp_atTop.comp hr
+  · have hvIm : Tendsto (fun z : ℂ => |(v z).im|) (sector first δ) (𝓝 0) := by
+      simpa only [Function.comp_def, Complex.zero_im, abs_zero] using
+        ((continuous_abs.comp Complex.continuous_im).tendsto 0).comp hv
+    filter_upwards [eventually_im_reAtTopStrip (sign first * π / 2 - 3 * π / 2 + δ)
+      (sign first * π / 2 + 3 * π / 2 - δ), hvIm.eventually_le_const (by positivity : 0 < δ / 2)]
+      with z hz hvz
+    change |(cylinderLog h z + v z - (sign first : ℂ) * I * π / 2).im| ≤ _
+    rw [hIm, abs_le]
+    have hv := abs_le.mp hvz
+    constructor <;> linarith [hz.1, hz.2, hv.1, hv.2]
+
+private def profile (first : Bool) (ν w : ℂ) : ℂ :=
+  (Real.sqrt (2 / π) : ℂ) *
+    exp (-w / 2 + (sign first : ℂ) * I * (exp w - ν * π / 2 - π / 4))
+
+private theorem norm_profile (first : Bool) (ν : ℝ) (w : ℂ) :
+    ‖profile first ν w‖ =
+      Real.sqrt (2 / π) * Real.exp (-w.re / 2 - sign first * (exp w).im) := by
+  rw [profile, norm_mul, Complex.norm_of_nonneg (Real.sqrt_nonneg _), Complex.norm_exp]
+  congr 2
+  simp [Complex.add_re, Complex.mul_re, Complex.mul_im, sub_eq_add_neg]
+
+private theorem profile_add_two_mul (first : Bool) (ν w : ℂ) (n : ℤ) :
+    (-1 : ℂ) ^ n * profile first (ν + 2 * n) w = profile first ν w := by
+  have hphase : exp (-(sign first : ℂ) * I * n * π) = (-1 : ℂ) ^ n := by
+    cases first
+    · simp only [sign, Bool.false_eq_true, ↓reduceIte, Complex.ofReal_neg, Complex.ofReal_one,
+        neg_neg, one_mul]
+      rw [show I * (n : ℂ) * π = (n : ℂ) * (π * I) by ring, Complex.exp_int_mul,
+        Complex.exp_pi_mul_I]
+    · simp only [sign, ↓reduceIte, Complex.ofReal_one, neg_mul, one_mul]
+      rw [show -(I * (n : ℂ) * π) = (n : ℂ) * -(π * I) by ring, Complex.exp_int_mul,
+        Complex.exp_neg, Complex.exp_pi_mul_I, inv_neg, inv_one]
+  rw [profile, profile, show -w / 2 + (sign first : ℂ) * I * (exp w - (ν + 2 * n) * π / 2 - π / 4) =
+      (-w / 2 + (sign first : ℂ) * I * (exp w - ν * π / 2 - π / 4)) -
+        (sign first : ℂ) * I * n * π by ring,
+    sub_eq_add_neg, Complex.exp_add, show -((sign first : ℂ) * I * n * π) =
+      -(sign first : ℂ) * I * n * π by ring, hphase]
+  have hsq := neg_one_zpow_mul_self_eq_one n
+  linear_combination
+    (Real.sqrt (2 / π) : ℂ) * exp (-w / 2 + (sign first : ℂ) * I *
+      (exp w - ν * π / 2 - π / 4)) * hsq
+
+private theorem mathieuCylExp_eq_logarithmic {h : ℝ} (hh : 0 < h) (first : Bool) (ν z : ℂ) :
+    mathieuCylExp (kind first) ν h z =
+      (if first then DLMF.Bessel.hankelH1OnLog else DLMF.Bessel.hankelH2OnLog) ν
+        (cylinderLog h z) := by
+  cases first <;> simp [kind, mathieuCylExp, DLMF.Bessel.hankelH1OnLog_def,
+    DLMF.Bessel.hankelH2OnLog_def, besselJExp_eq_besselJOnLog hh,
+    besselYExp_eq_besselYOnLog hh, cylinderLog]
+
+private theorem isBigO_exp_neg_cylinderLog_of_tendsto_zero {l : Filter ℂ} {h : ℝ}
+    {v : ℂ → ℂ} (hv : Tendsto v l (𝓝 0)) :
+    (fun z => exp (-(cylinderLog h z + v z))) =O[l] (fun z => Real.exp (-z.re)) := by
+  refine IsBigO.of_bound (Real.exp (1 - Real.log h)) ?_
+  have hnorm := hv.norm
+  filter_upwards [hnorm.eventually_le_const (by simp : ‖(0 : ℂ)‖ < 1)] with z hz
+  have hvre := abs_re_le_norm (v z)
+  rw [norm_exp, Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_add, Real.exp_le_exp]
+  simp only [neg_re, cylinderLog, add_re, ofReal_re]
+  linarith [neg_abs_le (v z).re]
+
+private theorem mathieuCylExp_sub_profile_isBigO {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ)
+    (hδπ : δ / 2 < 3 * π / 2) (first : Bool) (ν : ℂ) {v : ℂ → ℂ}
+    (hv : Tendsto v (sector first δ) (𝓝 0)) :
+    (fun z => mathieuCylExp (kind first) ν h (z + v z) - profile first ν (cylinderLog h z + v z))
+      =O[sector first δ]
+        (fun z => profile first ν (cylinderLog h z + v z) * (Real.exp (-z.re) : ℂ)) := by
+  have hraw := DLMF.Bessel.isBigO_hankelOnLog_remainder ν first (half_pos hδ) hδπ 1
+  let k := Real.sqrt (2 / π)
+  have hk : (k : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr (by positivity : 0 < 2 / π)).ne'
+  let w := fun z : ℂ => cylinderLog h z + v z
+  have hs : (sign first : ℂ) = (if first then 1 else -1) := by cases first <;> simp [sign]
+  have ht := tendsto_logSector_of_tendsto_zero (h := h) first hδ hv
+  rw [hs] at ht
+  have hcomp := hraw.comp_tendsto ht
+  have herror : (fun z => mathieuCylExp (kind first) ν h (z + v z) - profile first ν (w z))
+      =O[sector first δ] (fun z => profile first ν (w z) * exp (-(w z))) := by
+    have hc := IsBigO.const_mul_right hk hcomp
+    refine hc.congr (fun z => ?_) (fun z => ?_)
+    · have hpartial : DLMF.Bessel.hankelOnLogPartialSum ν first 1 (w z) =
+          profile first ν (w z) := by
+        cases first <;> simp [DLMF.Bessel.hankelOnLogPartialSum_def, profile, sign]
+      simp only [Function.comp_apply, w]
+      change _ - DLMF.Bessel.hankelOnLogPartialSum ν first 1 (w z) = _
+      rw [hpartial, mathieuCylExp_eq_logarithmic hh first]
+      simp only [cylinderLog, w, add_assoc]
+      cases first <;> rfl
+    · simp only [Function.comp_apply, profile, w]
+      rw [mul_assoc (Real.sqrt (2 / π) : ℂ), ← Complex.exp_add]
+      congr 2
+      rw [hs]
+      push_cast
+      ring
+  have he : (fun z : ℂ => exp (-(w z))) =O[sector first δ] (fun z => (Real.exp (-z.re) : ℂ)) :=
+    Complex.isBigO_ofReal_right.mpr (isBigO_exp_neg_cylinderLog_of_tendsto_zero (h := h) hv)
+  exact herror.trans <| (isBigO_refl (fun z => profile first ν (w z)) (sector first δ)).mul he
+
+private theorem isBigO_coshCorrection {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
+    coshCorrection =O[l] (fun z => (Real.exp (-z.re) : ℂ)) := by
+  refine IsBigO.of_bound (3 / 2) ?_
+  have hsmall := (tendsto_exp_neg_two_mul hre).norm.eventually_le_const
+    (by norm_num : ‖(0 : ℂ)‖ < 1 / 2)
+  filter_upwards [hsmall, hre.eventually (eventually_ge_atTop (0 : ℝ))] with z hz hzre
+  refine (Complex.norm_log_one_add_half_le_self hz).trans ?_
+  rw [Complex.norm_of_nonneg (Real.exp_pos _).le, Complex.norm_exp]
+  gcongr
+  norm_num [Complex.mul_re]
+  linarith
+
+private theorem profile_add_coshCorrection_sub_isBigO {l : Filter ℂ}
+    (hre : Tendsto Complex.re l atTop)
+    {h : ℝ} (hh : 0 < h) (first : Bool) (ν : ℂ) :
+    (fun z => profile first ν (cylinderLog h z + coshCorrection z) -
+        profile first ν (cylinderLog h z))
+      =O[l] (fun z => profile first ν (cylinderLog h z) * (Real.exp (-z.re) : ℂ)) := by
+  let d := fun z : ℂ => -coshCorrection z / 2 + (sign first : ℂ) * I * h * exp (-z)
+  have he (z : ℂ) (hz : 0 < z.re) :
+      exp (cylinderLog h z + coshCorrection z) - exp (cylinderLog h z) = h * exp (-z) := by
+    rw [exp_cylinderLog_add_coshCorrection hh hz, exp_cylinderLog hh, Complex.cosh]; ring
+  have hd : Tendsto d l (𝓝 0) := by
+    have hexp : Tendsto (fun z : ℂ => exp (-z)) l (𝓝 0) := by
+      rw [tendsto_zero_iff_norm_tendsto_zero]
+      simpa only [Function.comp_def, Complex.norm_exp, Complex.neg_re] using
+        Real.tendsto_exp_neg_atTop_nhds_zero.comp hre
+    dsimp only [d]
+    simpa only [neg_zero, zero_div, mul_zero, add_zero] using
+      ((tendsto_coshCorrection hre).neg.div_const (2 : ℂ)).add
+        (hexp.const_mul ((sign first : ℂ) * I * h))
+  have hdO : d =O[l] (fun z => (Real.exp (-z.re) : ℂ)) := by
+    have h₁ := (isBigO_coshCorrection hre).const_mul_left (-1 / 2 : ℂ)
+    have h₂ : (fun z : ℂ => exp (-z)) =O[l] (fun z => (Real.exp (-z.re) : ℂ)) := by
+      refine IsBigO.of_bound 1 (Eventually.of_forall fun z => ?_)
+      rw [one_mul, Complex.norm_of_nonneg (Real.exp_pos _).le, Complex.norm_exp, Complex.neg_re]
+    exact (h₁.add (h₂.const_mul_left ((sign first : ℂ) * I * h))).congr_left (fun z => by
+      dsimp only [d]; ring)
+  have hExp : (fun u : ℂ => exp u - 1) =O[𝓝 0] (fun u => u) := by
+    simpa using Complex.exp_sub_sum_range_isBigO_pow 1
+  have hO := (isBigO_refl (fun z => profile first ν (cylinderLog h z)) l).mul
+    ((hExp.comp_tendsto hd).trans hdO)
+  refine hO.congr' ?_ EventuallyEq.rfl
+  filter_upwards [hre.eventually (eventually_gt_atTop (0 : ℝ))] with z hz
+  have hp : profile first ν (cylinderLog h z + coshCorrection z) =
+      profile first ν (cylinderLog h z) * exp (d z) := by
+    rw [profile, profile, mul_assoc (Real.sqrt (2 / π) : ℂ), ← Complex.exp_add]
+    congr 2
+    dsimp only [d]
+    linear_combination ((sign first : ℂ) * I) * he z hz
+  simp only [Function.comp_apply, hp]
+  ring
+
+private theorem isLittleO_exp_neg_re {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
+    (fun z => (Real.exp (-z.re) : ℂ)) =o[l] (fun _ => (1 : ℂ)) := by
+  apply (isLittleO_one_iff ℂ).mpr
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  simpa only [Complex.norm_of_nonneg (Real.exp_pos _).le, Function.comp_def] using
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp hre
+
+private theorem isBigO_exp_neg_re_inv_cosh {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
+    {h : ℝ} (hh : 0 < h) :
+    (fun z => (Real.exp (-z.re) : ℂ)) =O[l] (fun z => (Complex.cosh z)⁻¹) := by
+  refine IsBigO.of_bound 1 ?_
+  filter_upwards [hre.eventually (eventually_gt_atTop (0 : ℝ))] with z hz
+  have hc : Complex.cosh z ≠ 0 := by
+    intro hc
+    have := exp_ne_zero (cylinderLog h z + coshCorrection z)
+    exact this (by rw [exp_cylinderLog_add_coshCorrection hh hz, hc, mul_zero])
+  rw [one_mul, Complex.norm_of_nonneg (Real.exp_pos _).le, Real.exp_neg, norm_inv]
+  exact (inv_le_inv₀ (Real.exp_pos _) (norm_pos_iff.mpr hc)).mpr
+    ((Complex.norm_cosh_le_cosh_re z).trans (by simpa only [abs_of_pos hz] using
+      (Real.cosh_le_exp_abs z.re)))
+
+private theorem modMathieuM_sub_mathieuCylCosh_isBigO_profile_of_lt
+    {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (hδπ : δ / 2 < 3 * π / 2) (first : Bool) (ν : ℝ) :
+    (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
+      =O[sector first δ] (fun z => profile first ν (cylinderLog h z + coshCorrection z) *
+        (Complex.cosh z)⁻¹) ∧
+    (fun z => profile first ν (cylinderLog h z + coshCorrection z))
+      =O[sector first δ] (fun z => mathieuCylCosh (kind first) ν h z) := by
+  let l := sector first δ
+  let P := fun μ : ℂ => fun z : ℂ => profile first μ (cylinderLog h z)
+  let Q := fun z : ℂ => profile first ν (cylinderLog h z + coshCorrection z)
+  let R := fun z : ℂ => (Real.exp (-z.re) : ℂ)
+  have hre : Tendsto Complex.re l atTop := tendsto_re_reAtTopStrip _ _
+  have hR : R =o[l] (fun _ => (1 : ℂ)) := isLittleO_exp_neg_re hre
+  have hCyl (μ : ℂ) :
+      (fun z => mathieuCylExp (kind first) μ h z - P μ z) =O[l] (fun z => P μ z * R z) := by
+    have hz : Tendsto (fun _ : ℂ => (0 : ℂ)) l (𝓝 0) := tendsto_const_nhds
+    simpa only [add_zero, P, R] using mathieuCylExp_sub_profile_isBigO hh hδ hδπ first μ hz
+  have hCosh : (fun z => mathieuCylCosh (kind first) ν h z - Q z) =O[l] (fun z => Q z * R z) := by
+    simpa only [mathieuCylCosh_def, Q, R, coshCorrection] using
+      mathieuCylExp_sub_profile_isBigO hh hδ hδπ first ν (tendsto_coshCorrection hre)
+  have hQP : (fun z => Q z - P ν z) =O[l] (fun z => P ν z * R z) :=
+    profile_add_coshCorrection_sub_isBigO hre hh first ν
+  have hPR (μ : ℂ) : (fun z => P μ z * R z) =o[l] P μ := by
+    simpa only [mul_one] using (isBigO_refl (P μ) l).mul_isLittleO hR
+  have hQ_of_P : Q =O[l] P ν :=
+    ((isBigO_refl (P ν) l).sub_iff_left).mp (hQP.trans (hPR ν).isBigO)
+  have hP_of_Q : P ν =O[l] Q := by
+    refine ((hQP.trans_isLittleO (hPR ν)).right_isBigO_add).congr_right ?_
+    intro z; ring
+  have hQR : (fun z => Q z * R z) =o[l] Q := by
+    simpa only [mul_one] using (isBigO_refl Q l).mul_isLittleO hR
+  refine ⟨?_, ((hCosh.trans_isLittleO hQR).right_isBigO_add).congr_right (fun z => by ring)⟩
+  have hCosh' : (fun z => mathieuCylCosh (kind first) ν h z - P ν z)
+      =O[l] (fun z => P ν z * R z) := by
+    refine ((hCosh.trans (hQ_of_P.mul (isBigO_refl R l))).add hQP).congr_left (fun z => by ring)
+  have hCylO (μ : ℝ) : (fun z => ‖mathieuCylExp (kind first) μ h z‖) =O[l] P ν := by
+    have h := ((isBigO_refl (P (μ : ℂ)) l).sub_iff_left).mp
+      ((hCyl μ).trans (hPR μ).isBigO)
+    have hP : P (μ : ℂ) =O[l] P ν := by
+      refine IsBigO.of_bound 1 (Eventually.of_forall fun z => ?_)
+      rw [one_mul]
+      simp only [P, norm_profile, le_refl]
+    exact (h.trans hP).norm_left
+  let n := modMathieuIndex (ν : ℂ) (h : ℂ)
+  let μ : ℝ := ν + 2 * n
+  have hμ : (μ : ℂ) = (ν : ℂ) + 2 * n := by push_cast [μ]; rfl
+  have hU :
+      (fun z => ‖mathieuCylExp (kind first) ((ν : ℂ) - 1) h z‖ +
+        ‖mathieuCylExp (kind first) ν h z‖ + ‖mathieuCylExp (kind first) ((ν : ℂ) + 1) h z‖ +
+          ‖mathieuCylExp (kind first) ((ν : ℂ) + 2 * n) h z‖) =O[l] P ν := by
+    simpa only [Complex.ofReal_sub, Complex.ofReal_add, Complex.ofReal_one, hμ] using
+      (((hCylO (ν - 1)).add (hCylO ν)).add (hCylO (ν + 1))).add (hCylO μ)
+  have hj₁ : 1 ≤ kind first := by cases first <;> decide
+  have hj₄ : kind first ≤ 4 := by cases first <;> decide
+  have hTail :
+      (fun z => modMathieuM (kind first) ν z h - (-1 : ℂ) ^ n * mathieuCylExp (kind first) μ h z)
+        =O[l] (fun z => P ν z * R z) := by
+    have ht := (modMathieuM_sub_mathieuCylExp_isBigO _ hj₁ hj₄ ν hh).mono
+      (show l ≤ comap Complex.re atTop from inf_le_left)
+    have he := hU.norm_right.mul (isBigO_refl (fun z : ℂ => Real.exp (-z.re)) l)
+    have he' := he.congr_right (g₂ := fun z => ‖P (ν : ℂ) z * R z‖) (fun z => by
+      dsimp only [R]
+      rw [norm_mul, Complex.norm_of_nonneg (Real.exp_pos _).le])
+    have h := ht.trans (isBigO_norm_right.mp he')
+    simpa only [hμ] using h
+  have hLead :
+      (fun z => (-1 : ℂ) ^ n * mathieuCylExp (kind first) μ h z - P ν z)
+        =O[l] (fun z => P ν z * R z) := by
+    have H := (hCyl μ).const_mul_left ((-1 : ℂ) ^ n)
+    have he (z : ℂ) : (-1 : ℂ) ^ n * P (μ : ℂ) z = P ν z := by
+      dsimp only [P]
+      rw [hμ, profile_add_two_mul]
+    have H' := H.const_mul_right (zpow_ne_zero n (by norm_num : (-1 : ℂ) ≠ 0))
+    refine H'.congr (fun z => ?_) (fun z => ?_)
+    · rw [mul_sub, he]
+    · rw [← mul_assoc, he]
+  have hM : (fun z => modMathieuM (kind first) ν z h - P ν z) =O[l] (fun z => P ν z * R z) :=
+    (hTail.add hLead).congr_left (fun z => by ring)
+  exact ((hM.sub hCosh').congr_left (fun z => by ring)).trans
+    (hP_of_Q.mul (isBigO_exp_neg_re_inv_cosh hre hh))
+
+private theorem modMathieuM_sub_mathieuCylCosh_isBigO_profile
+    {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (first : Bool) (ν : ℝ) :
+    (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
+      =O[sector first δ] (fun z => profile first ν (cylinderLog h z + coshCorrection z) *
+        (Complex.cosh z)⁻¹) ∧
+    (fun z => profile first ν (cylinderLog h z + coshCorrection z))
+      =O[sector first δ] (fun z => mathieuCylCosh (kind first) ν h z) := by
+  have hε : 0 < min δ 1 := lt_min hδ zero_lt_one
+  have hεπ : min δ 1 / 2 < 3 * π / 2 := by linarith [min_le_right δ 1, Real.two_le_pi]
+  have hb := modMathieuM_sub_mathieuCylCosh_isBigO_profile_of_lt hh hε hεπ first ν
+  exact ⟨hb.1.mono (sector_mono first (min_le_left _ _)),
+    hb.2.mono (sector_mono first (min_le_left _ _))⟩
+
+
+private theorem principal_strip_le_sector (first : Bool) (δ : ℝ) :
+    reAtTopStrip (-π + δ) (π - δ) ≤ sector first δ := by
+  apply inf_le_inf_left
+  apply Filter.principal_mono.mpr
+  intro z hz
+  change _ ≤ z.im ∧ z.im ≤ _
+  change _ ≤ z.im ∧ z.im ≤ _ at hz
+  cases first <;> simp only [sign, Bool.false_eq_true, ↓reduceIte] <;>
+    constructor <;> nlinarith [hz.1, hz.2, Real.pi_pos]
+
+private theorem isBigO_profile_inv_cosh {h δ ν : ℝ} (hh : 0 < h) (first : Bool) :
+    (fun z => profile first ν (cylinderLog h z + coshCorrection z) * (Complex.cosh z)⁻¹)
+      =O[sector first δ] (fun z => Real.exp |(2 * h * Complex.cosh z).im| *
+        ‖(Complex.cosh z)⁻¹‖ ^ (3 / 2 : ℝ)) := by
+  let c := Real.sqrt (2 / π) * (2 * h) ^ (-(1 / 2) : ℝ)
+  refine IsBigO.of_bound c ?_
+  have hRe : Tendsto Complex.re (sector first δ) atTop := tendsto_re_reAtTopStrip _ _
+  filter_upwards [hRe.eventually (eventually_gt_atTop (0 : ℝ))] with z hz
+  let w := cylinderLog h z + coshCorrection z
+  have he : exp w = 2 * h * Complex.cosh z := exp_cylinderLog_add_coshCorrection hh hz
+  have hmag : Real.exp w.re = 2 * h * ‖Complex.cosh z‖ := by
+    rw [← Complex.norm_exp, he, norm_mul, norm_mul, Complex.norm_of_nonneg hh.le]
+    norm_num
+  have hpow : Real.exp (-w.re / 2) =
+      (2 * h) ^ (-(1 / 2) : ℝ) * ‖(Complex.cosh z)⁻¹‖ ^ (1 / 2 : ℝ) := by
+    rw [show -w.re / 2 = w.re * (-(1 / 2) : ℝ) by ring, Real.exp_mul, hmag,
+      Real.mul_rpow (by positivity) (norm_nonneg _),
+      Real.rpow_neg_eq_inv_rpow ‖Complex.cosh z‖, ← norm_inv]
+  have hsum : ‖(Complex.cosh z)⁻¹‖ ^ (1 / 2 : ℝ) * ‖(Complex.cosh z)⁻¹‖ =
+      ‖(Complex.cosh z)⁻¹‖ ^ (3 / 2 : ℝ) := by
+    rw [← Real.rpow_add_one' (norm_nonneg _) (by norm_num : (1 / 2 : ℝ) + 1 ≠ 0)]
+    congr 1
+    norm_num
+  have hs : -sign first * (exp w).im ≤ |(2 * h * Complex.cosh z).im| := by
+    rw [he]
+    cases first
+    · simpa only [sign, Bool.false_eq_true, ↓reduceIte, neg_neg, one_mul] using
+        le_abs_self (2 * h * Complex.cosh z).im
+    · simpa only [sign, ↓reduceIte, neg_one_mul] using neg_le_abs (2 * h * Complex.cosh z).im
+  rw [norm_mul, norm_profile, sub_eq_add_neg, Real.exp_add, hpow,
+    Real.norm_of_nonneg (by positivity), show -(sign first * (exp w).im) =
+      -sign first * (exp w).im by ring]
+  change Real.sqrt (2 / π) * ((2 * h) ^ (-(1 / 2) : ℝ) *
+    ‖(Complex.cosh z)⁻¹‖ ^ (1 / 2 : ℝ) * Real.exp (-sign first * (exp w).im)) *
+      ‖(Complex.cosh z)⁻¹‖ ≤ _
+  calc
+    _ = c * (Real.exp (-sign first * (exp w).im) *
+        (‖(Complex.cosh z)⁻¹‖ ^ (1 / 2 : ℝ) * ‖(Complex.cosh z)⁻¹‖)) := by dsimp only [c]; ring
+    _ ≤ _ := by
+      rw [hsum]
+      gcongr
+
+private theorem hankel_relative {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (first : Bool) (ν : ℝ) :
+    (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
+      =O[sector first δ] (fun z => mathieuCylCosh (kind first) ν h z * (Complex.cosh z)⁻¹) := by
+  have H := modMathieuM_sub_mathieuCylCosh_isBigO_profile hh hδ first ν
+  exact H.1.trans (H.2.mul (isBigO_refl _ _))
+
+private theorem hankel_absolute {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (first : Bool) (ν : ℝ) :
+    (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
+      =O[reAtTopStrip (-π + δ) (π - δ)] (fun z => Real.exp |(2 * h * Complex.cosh z).im| *
+        ‖(Complex.cosh z)⁻¹‖ ^ (3 / 2 : ℝ)) := by
+  exact ((modMathieuM_sub_mathieuCylCosh_isBigO_profile hh hδ first ν).1.trans
+    (isBigO_profile_inv_cosh hh first)).mono (principal_strip_le_sector first δ)
+
+end HankelExpansion
+
 /-- **Asymptotics of `M^{(3)}_ν`** (DLMF 28.20.9): for real `ν`, `h > 0` and `δ > 0`,
 `M^{(3)}_ν(z, h) = H^{(1)}_ν(2h cosh z)(1 + O(sech z))` as `Re z → +∞` with
 `-π + δ ≤ Im z ≤ 2π - δ` (`H^{(1)}_ν(2h cosh z)` continued in `z`: `mathieuCylCosh 3`).
@@ -243,7 +702,11 @@ The parameter is `h = √q > 0` (DLMF 28.20.8). -/
 theorem modMathieuM_three_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) :
     (fun z => modMathieuM 3 ν z h - mathieuCylCosh 3 ν h z) =O[reAtTopStrip (-π + δ) (2 * π - δ)]
       (fun z => mathieuCylCosh 3 ν h z * (Complex.cosh z)⁻¹) := by
-  sorry
+  have ht := HankelExpansion.hankel_relative hh hδ true ν
+  have hf : HankelExpansion.sector true δ = reAtTopStrip (-π + δ) (2 * π - δ) := by
+    simp only [HankelExpansion.sector, HankelExpansion.sign, ↓reduceIte]
+    congr 1 <;> ring
+  simpa only [hf, HankelExpansion.kind, ↓reduceIte] using ht
 
 /-- **Asymptotics of `M^{(4)}_ν`** (DLMF 28.20.10): `M^{(4)}_ν(z, h) =
 H^{(2)}_ν(2h cosh z)(1 + O(sech z))` as `Re z → +∞` with `-2π + δ ≤ Im z ≤ π - δ`. -/
@@ -251,7 +714,11 @@ H^{(2)}_ν(2h cosh z)(1 + O(sech z))` as `Re z → +∞` with `-2π + δ ≤ Im 
 theorem modMathieuM_four_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) :
     (fun z => modMathieuM 4 ν z h - mathieuCylCosh 4 ν h z) =O[reAtTopStrip (-2 * π + δ) (π - δ)]
       (fun z => mathieuCylCosh 4 ν h z * (Complex.cosh z)⁻¹) := by
-  sorry
+  have ht := HankelExpansion.hankel_relative hh hδ false ν
+  have hf : HankelExpansion.sector false δ = reAtTopStrip (-2 * π + δ) (π - δ) := by
+    simp only [HankelExpansion.sector, HankelExpansion.sign, Bool.false_eq_true, ↓reduceIte]
+    congr 1 <;> ring
+  simpa only [hf, HankelExpansion.kind, Bool.false_eq_true, ↓reduceIte] using ht
 
 /-- **Asymptotics of `M^{(1)}_ν`** (DLMF 28.20.11): `M^{(1)}_ν(z, h) = J_ν(2h cosh z) +
 e^{|Im(2h cosh z)|} O((sech z)^{3/2})` as `Re z → +∞` with `|Im z| ≤ π - δ`. -/
@@ -260,7 +727,15 @@ theorem modMathieuM_one_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) :
     (fun z => modMathieuM 1 ν z h - mathieuCylCosh 1 ν h z) =O[reAtTopStrip (-π + δ) (π - δ)]
       (fun z => Real.exp |(2 * h * Complex.cosh z).im| *
         ‖(Complex.cosh z)⁻¹‖ ^ (3 / 2 : ℝ)) := by
-  sorry
+  have h₃ := HankelExpansion.hankel_absolute hh hδ true ν
+  have h₄ := HankelExpansion.hankel_absolute hh hδ false ν
+  simp only [HankelExpansion.kind, Bool.false_eq_true, ↓reduceIte] at h₃ h₄
+  have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+  have hadm := modMathieuAdmissible_ofReal ν h
+  refine ((h₃.add h₄).const_mul_left (1 / 2 : ℂ)).congr_left (fun z => ?_)
+  rw [modMathieuM_three hadm hh', modMathieuM_four hadm hh']
+  simp only [mathieuCylCosh_def, mathieuCylExp]
+  ring
 
 /-- **Asymptotics of `M^{(2)}_ν`** (DLMF 28.20.12): `M^{(2)}_ν(z, h) = Y_ν(2h cosh z) +
 e^{|Im(2h cosh z)|} O((sech z)^{3/2})` as `Re z → +∞` with `|Im z| ≤ π - δ`. -/
@@ -269,7 +744,16 @@ theorem modMathieuM_two_isBigO {ν h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) :
     (fun z => modMathieuM 2 ν z h - mathieuCylCosh 2 ν h z) =O[reAtTopStrip (-π + δ) (π - δ)]
       (fun z => Real.exp |(2 * h * Complex.cosh z).im| *
         ‖(Complex.cosh z)⁻¹‖ ^ (3 / 2 : ℝ)) := by
-  sorry
+  have h₃ := HankelExpansion.hankel_absolute hh hδ true ν
+  have h₄ := HankelExpansion.hankel_absolute hh hδ false ν
+  simp only [HankelExpansion.kind, Bool.false_eq_true, ↓reduceIte] at h₃ h₄
+  have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+  have hadm := modMathieuAdmissible_ofReal ν h
+  refine ((h₃.sub h₄).const_mul_left (-I / 2 : ℂ)).congr_left (fun z => ?_)
+  rw [modMathieuM_three hadm hh', modMathieuM_four hadm hh']
+  simp only [mathieuCylCosh_def, mathieuCylExp]
+  ring_nf
+  simp [Complex.I_sq, sub_eq_add_neg]
 
 /-! ### Uniqueness by the asymptotics (§28.20(iii)) -/
 

@@ -19,10 +19,34 @@ import Mathlib.Analysis.Normed.Field.Lemmas
 `Asymptotics.isBigO_tsum_nat_pow_sub_sum` bounds a sparse power-series tail by any
 power below its remaining exponents. A geometric majorant gives a uniform estimate
 in a neighborhood of zero, without requiring a reindexing of the coefficients.
+
+`HasSum.norm_sub_sum_range_le_geometric` gives the corresponding bound for any series
+whose terms have a geometric norm majorant.
 -/
 
 open Filter Finset
 open scoped Topology
+/-- A series with `‖f n‖ ≤ r^(n+1)` and `0 ≤ r < 1` has tail bounded by
+`r^(N+1)/(1-r)` after `N` terms. -/
+public theorem HasSum.norm_sub_sum_range_le_geometric {E : Type*} [NormedAddCommGroup E]
+    {f : ℕ → E} {s : E} (hs : HasSum f s) {r : ℝ} (hr : 0 ≤ r) (hr' : r < 1)
+    (hbound : ∀ n : ℕ, ‖f n‖ ≤ r ^ (n + 1)) (N : ℕ) :
+    ‖s - ∑ n ∈ range N, f n‖ ≤ r ^ (N + 1) / (1 - r) := by
+  have hgeometric : Summable (fun n : ℕ => r ^ (N + 1) * r ^ n) :=
+    (summable_geometric_of_lt_one hr hr').mul_left _
+  have htail (n : ℕ) : ‖f (n + N)‖ ≤ r ^ (N + 1) * r ^ n := by
+    rw [← pow_add, show N + 1 + n = n + N + 1 by omega]
+    exact hbound _
+  have habsolute : Summable (fun n : ℕ => ‖f (n + N)‖) :=
+    hgeometric.of_nonneg_of_le (fun _ => norm_nonneg _) htail
+  rw [← hs.tsum_eq, ← hs.summable.sum_add_tsum_nat_add N, add_sub_cancel_left]
+  calc
+    _ ≤ ∑' n : ℕ, ‖f (n + N)‖ := norm_tsum_le_tsum_norm habsolute
+    _ ≤ ∑' n : ℕ, r ^ (N + 1) * r ^ n := habsolute.tsum_le_tsum htail hgeometric
+    _ = r ^ (N + 1) / (1 - r) := by
+      rw [tsum_mul_left, tsum_geometric_of_lt_one hr hr']
+      rfl
+
 namespace Asymptotics
 /-- A power series with exponents at least their indices converges in the open unit ball. -/
 public theorem summable_nat_pow_of_le_exponent {K : Type*} [NormedField K] [CompleteSpace K]

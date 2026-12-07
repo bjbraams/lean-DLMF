@@ -13,7 +13,9 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Interval
 public import DLMF.Coulomb.Energy.Basic
 public import DLMF.Legendre.Basic.Harmonics
 public import DLMF.Bessel.Basic.Definitions
+import DLMF.Bessel.SphericalKernel
 public import DLMF.Airy.Basic.Definitions
+import DLMF.Airy.SchwartzKernel
 import DLMFMathlib.Analysis.Fourier.DirichletKernel
 import Mathlib.Tactic.NormNum.RealSqrt
 import DLMF.OrthogonalPolynomials.LegendreSeries
@@ -27,7 +29,6 @@ import DLMF.OrthogonalPolynomials.Classical
 import TauCeti.Probability.Moments.VanishingMoments
 import TauCeti.MeasureTheory.Function.L1Space.Integrable
 import TauCeti.Analysis.InnerProductSpace.PolynomialCompleteness
-
 /-!
 # Integral and series representations of the Dirac delta (DLMF §1.17)
 
@@ -335,7 +336,6 @@ theorem tendsto_gaussian_integral_jump' {φ : ℝ → ℂ} {a : ℝ} {φm φp : 
     ring
   rw [hsplit, hJint]
 
-
 /-- DLMF 1.17.7: for `φ` piecewise continuous with one-sided limits `φ(a±)` at `a`, and the
 Gaussian integrals absolutely convergent for large `n`,
 `lim √(n/π) ∫ e^{-n(x-a)²} φ(x) dx = ½ φ(a-) + ½ φ(a+)`. -/
@@ -595,7 +595,9 @@ theorem tendsto_sphericalBessel_kernel (ℓ : ℕ) {φ : ℝ → ℂ} (hφ : IsT
     Tendsto (fun R : ℝ => ∫ x in Ioi (0 : ℝ), ((2 * x * a / Real.pi : ℝ) *
       ∫ t in (0 : ℝ)..R, (t : ℂ) ^ 2 * Bessel.sphericalJ ℓ (x * t) * Bessel.sphericalJ ℓ (a * t)) *
         φ x) atTop (𝓝 (φ a)) := by
-  sorry
+  exact Bessel.tendsto_sphericalBessel_kernel_of_sin
+    (hφ.1.continuous.integrable_of_hasCompactSupport hφ.2.1).integrableOn ha ℓ
+    (tendsto_sin_kernel hφ ha)
 
 /-- DLMF 1.17.15: `δ(x - a) = ∫_0^∞ s(x, ℓ; r) s(a, ℓ; r) dr` for energies `x, a > 0`, with the
 energy-normalized Coulomb function `coulombEnergyS` (DLMF 33.14.9). Its amplitude
@@ -618,7 +620,7 @@ tend to `φ(a)` as `R → ∞`. For `x ≠ a` the truncated kernel itself oscill
 theorem tendsto_airy_kernel {φ : ℝ → ℂ} (hφ : IsTestFunctionOn univ φ) (a : ℝ) :
     Tendsto (fun R : ℝ => ∫ x : ℝ, (∫ t in -R..R,
       DLMF.Airy.airyAi (t - x) * DLMF.Airy.airyAi (t - a)) * φ x) atTop (𝓝 (φ a)) := by
-  sorry
+  simpa [Complex.ofReal_sub] using Airy.tendsto_airy_kernel_schwartz (hφ.2.1.toSchwartzMap hφ.1) a
 
 /-! ## §1.17(iii): series representations -/
 
@@ -704,7 +706,6 @@ theorem tendsto_fourier_series {φ : ℝ → ℂ} (hφ : ContDiff ℝ (⊤ : ℕ
   refine intervalIntegral.integral_congr fun x _ => ?_
   rw [show I * k * ((x : ℂ) - a) = -(I * k * a) + I * k * x by ring, Complex.exp_add]
   ring
-
 
 /-- DLMF 1.17.20 (closed form): `(2π)⁻¹ Σ_{k=-n}^{n} e^{ikθ} = sin((n+½)θ) / (2π sin(θ/2))`
 when `sin(θ/2) ≠ 0`. -/
@@ -1465,7 +1466,6 @@ theorem tendsto_laguerre_kernel {φ : ℝ → ℂ} (hφ : IsTestFunctionOn (Ioi 
   rw [hφa] at hlim
   exact hlim.congr fun N =>
     (integral_laguerre_kernel_mul hφ.1.continuous hR0 (fun x hx => hzero x (hMR.trans hx)) a N).symm
-
 
 /-- DLMF 1.17.24: `δ(x - a) = π^{-1/2} e^{-(x²+a²)/2} Σ_k H_k(x) H_k(a) / (2^k k!)` on `ℝ`
 (physicists' Hermite polynomials `hermitePolynomialH`). -/

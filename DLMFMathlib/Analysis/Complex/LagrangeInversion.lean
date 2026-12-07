@@ -26,6 +26,9 @@ needed: the series is a power series in `ζ = h(w)`.
 * `Complex.hasSum_lagrangeInversion`: the Lagrange–Bürmann expansion
   `G(w) - G(0) = ∑ₙ (G' Ψⁿ⁺¹)⁽ⁿ⁾(0) / (n + 1)! · h(w)ⁿ⁺¹` for `w` near `0`.
 
+* `Complex.hasSum_lagrangeInversion_of_eq_mul`: the same coefficient series at a root with
+  explicit bounds on a disc.
+
 ## Implementation notes
 
 The proof applies the coefficient form `Complex.lagB_hasSum_iteratedDeriv` of the
@@ -195,6 +198,56 @@ private theorem hasSum_lagrangeInversion_of_lagB {G Ψ F : ℂ → ℂ} {U : Set
   simp only [deriv_sub_const]
   ring
 
+/-- At a solution of `w = ζ Ψ(w)`, the Lagrange–Bürmann expansion holds under explicit
+bounds on `Ψ` and its derivative on a closed disc. The bounds permit a uniform disc of
+validity when `Ψ` varies with a parameter. -/
+theorem hasSum_lagrangeInversion_of_eq_mul {Ψ G : ℂ → ℂ} {U : Set ℂ} {r ρ M' : ℝ}
+    (hUo : IsOpen U) (hr : 0 < r) (hsub : closedBall (0 : ℂ) r ⊆ U)
+    (hΨU : DifferentiableOn ℂ Ψ U) (hGU : DifferentiableOn ℂ G U)
+    (hΨne : ∀ t ∈ U, Ψ t ≠ 0) (hM' : ∀ t ∈ closedBall (0 : ℂ) r, ‖deriv Ψ t‖ ≤ M')
+    {ζ w : ℂ} (hw : ‖w‖ < r) (hroot : w = ζ * Ψ w) (hρ : ρ < r)
+    (hsmall : ∀ t ∈ sphere (0 : ℂ) r, ‖ζ * Ψ t‖ ≤ ρ) (hζM' : ‖ζ‖ * (M' + 1) < 1) :
+    HasSum (fun n : ℕ => iteratedDeriv n (fun t => deriv G t * Ψ t ^ (n + 1)) 0 / (n + 1)! *
+      ζ ^ (n + 1)) (G w - G 0) := by
+  have hwB : w ∈ closedBall (0 : ℂ) r := by
+    simpa only [mem_closedBall, dist_zero_right] using hw.le
+  have hwU : w ∈ U := hsub hwB
+  have h0U : (0 : ℂ) ∈ U := hsub (mem_closedBall_self hr.le)
+  have hΨ'U : DifferentiableOn ℂ (deriv Ψ) U := hΨU.deriv hUo
+  set f : ℂ → ℂ := fun t => t - ζ * Ψ t with hfdef
+  have hfU : DifferentiableOn ℂ f U := differentiableOn_id.sub (hΨU.const_mul ζ)
+  set g := dslope f w with hgdef
+  have hgU : DifferentiableOn ℂ g U := (differentiableOn_dslope (hUo.mem_nhds hwU)).2 hfU
+  have hfw : f w = 0 := sub_eq_zero.mpr hroot
+  have hfac : ∀ t, t - ζ * Ψ t = (t - w) * g t := by
+    intro t
+    have := sub_smul_dslope f w t
+    rw [hfw, sub_zero, smul_eq_mul] at this
+    exact this.symm
+  have hgw : g w = 1 - ζ * deriv Ψ w := by
+    rw [hgdef, dslope_same]
+    exact ((hasDerivAt_id w).sub ((hΨU.differentiableAt (hUo.mem_nhds hwU)).hasDerivAt.const_mul
+      ζ)).deriv
+  have hg0 : ∀ t ∈ closedBall (0 : ℂ) r, g t ≠ 0 :=
+    dslope_sub_const_mul_ne_zero hUo hsub hΨU hM' hwB hfw hζM'
+  set F : ℂ → ℂ := fun t => (G t - G 0) * (1 - t * deriv Ψ t / Ψ t) with hFdef
+  have hFU : DifferentiableOn ℂ F U :=
+    (hGU.sub_const _).mul ((differentiableOn_const 1).sub
+      ((differentiableOn_id.mul hΨ'U).div hΨU hΨne))
+  have key := lagB_hasSum_iteratedDeriv hr (hFU.mono hsub) (hΨU.mono hsub) (hgU.mono hsub)
+    hg0 hρ hsmall hw (fun t _ => hfac t)
+  have hFw : F w / g w = G w - G 0 := by
+    have hFw' : F w = (G w - G 0) * g w := by
+      rw [hgw, hFdef]
+      simp only
+      congr 1
+      have hw' : w / Ψ w = ζ := (div_eq_iff (hΨne w hwU)).2 hroot
+      rw [mul_div_right_comm, hw']
+    rw [hFw', mul_div_assoc, div_self (hg0 w hwB), mul_one]
+  rw [hFw] at key
+  exact hasSum_lagrangeInversion_of_lagB hUo h0U (hGU.analyticAt (hUo.mem_nhds h0U))
+    (hΨU.analyticAt (hUo.mem_nhds h0U)) hΨne (fun t => rfl) key
+
 /-- **Lagrange inversion theorem** (Bürmann's form). If `h` is analytic at `0`, `h(0) = 0`,
 `h'(0) ≠ 0`, and `G` is analytic at `0`, then for all `w` near `0`
 `G(w) - G(0) = ∑ₙ (G' Ψⁿ⁺¹)⁽ⁿ⁾(0) / (n + 1)! · h(w)ⁿ⁺¹`, where `Ψ(t) = t / h(t)`
@@ -224,12 +277,12 @@ theorem hasSum_lagrangeInversion {h G : ℂ → ℂ} (hh : AnalyticAt ℂ h 0) (
   set Ψ : ℂ → ℂ := fun t => (dslope h 0 t)⁻¹ with hΨdef
   have hΨU : DifferentiableOn ℂ Ψ U := hDU.inv hDne
   have hΨne : ∀ t ∈ U, Ψ t ≠ 0 := fun t ht => inv_ne_zero (hDne t ht)
-  have hΨ'U : DifferentiableOn ℂ (deriv Ψ) U := hΨU.deriv hUo
   set r := R / 2 with hrdef
   have hr : 0 < r := by positivity
   have hsub : closedBall (0 : ℂ) r ⊆ U := closedBall_subset_ball (by linarith)
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : ℂ) r).exists_bound_of_continuousOn
     (hΨU.continuousOn.mono hsub)
+  have hΨ'U : DifferentiableOn ℂ (deriv Ψ) U := hΨU.deriv hUo
   obtain ⟨M', hM'⟩ := (isCompact_closedBall (0 : ℂ) r).exists_bound_of_continuousOn
     (hΨ'U.continuousOn.mono hsub)
   obtain ⟨K, hK⟩ := (isCompact_closedBall (0 : ℂ) r).exists_bound_of_continuousOn
@@ -241,51 +294,18 @@ theorem hasSum_lagrangeInversion {h G : ℂ → ℂ} (hh : AnalyticAt ℂ h 0) (
   obtain ⟨ε, hε, hsmall⟩ := lagrangeInversion_eventually_small h0 hr hK0 hM0 hM'0 hK
   refine ⟨ε, hε, fun w hw => ?_⟩
   obtain ⟨hw1, hζ, hζM, hζM'⟩ := hsmall w hw
-  have hwB : w ∈ closedBall (0 : ℂ) r := by
-    rw [mem_closedBall, dist_zero_right]; linarith
-  have hwU : w ∈ U := hsub hwB
   set ζ := h w
-  set f : ℂ → ℂ := fun t => t - ζ * Ψ t with hfdef
-  have hfU : DifferentiableOn ℂ f U := differentiableOn_id.sub (hΨU.const_mul ζ)
-  set g := dslope f w with hgdef
-  have hgU : DifferentiableOn ℂ g U := (differentiableOn_dslope (hUo.mem_nhds hwU)).2 hfU
-  have hfw : f w = 0 := by
-    simp only [hfdef, hΨdef, hζ]
-    field_simp [hDne w hwU]
-    ring
-  have hfac : ∀ t, t - ζ * Ψ t = (t - w) * g t := by
-    intro t
-    have := sub_smul_dslope f w t
-    rw [hfw, sub_zero, smul_eq_mul] at this
-    exact this.symm
-  have hgw : g w = 1 - ζ * deriv Ψ w := by
-    rw [hgdef, dslope_same]
-    exact ((hasDerivAt_id w).sub ((hΨU.differentiableAt (hUo.mem_nhds hwU)).hasDerivAt.const_mul
-      ζ)).deriv
-  have hg0 : ∀ t ∈ closedBall (0 : ℂ) r, g t ≠ 0 :=
-    dslope_sub_const_mul_ne_zero hUo hsub hΨU hM' hwB hfw hζM'
-  set F : ℂ → ℂ := fun t => (G t - G 0) * (1 - t * deriv Ψ t / Ψ t) with hFdef
-  have hFU : DifferentiableOn ℂ F U :=
-    (hGU.sub_const _).mul ((differentiableOn_const 1).sub
-      ((differentiableOn_id.mul hΨ'U).div hΨU hΨne))
-  have key := lagB_hasSum_iteratedDeriv (F := F) (Φ := Ψ) (g := g) (ρ := ‖ζ‖ * (M + 1))
-    (z := ζ) (w := w) hr (hFU.mono hsub) (hΨU.mono hsub) (hgU.mono hsub) hg0 (by linarith)
-    (fun t ht => by
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_left ((hM t (sphere_subset_closedBall ht)).trans
-        (by linarith)) (norm_nonneg _))
-    (by linarith) (fun t _ => hfac t)
-  have hFw : F w / g w = G w - G 0 := by
-    have hFw' : F w = (G w - G 0) * g w := by
-      rw [hgw, hFdef]
-      simp only
-      congr 1
-      rw [hζ, hΨdef]
-      simp only
-      field_simp [hDne w hwU]
-    rw [hFw', mul_div_assoc, div_self (hg0 w hwB), mul_one]
-  rw [hFw] at key
-  have hΨan : AnalyticAt ℂ Ψ 0 := hΨU.analyticAt (hUo.mem_nhds (mem_ball_self hR))
-  exact hasSum_lagrangeInversion_of_lagB hUo (mem_ball_self hR) hG hΨan hΨne (fun t => rfl) key
+  have hwB : w ∈ closedBall (0 : ℂ) r := by
+    rw [mem_closedBall, dist_zero_right]
+    linarith
+  have hroot : w = ζ * Ψ w := by
+    simp only [ζ, hΨdef, hζ]
+    field_simp [hDne w (hsub hwB)]
+  refine hasSum_lagrangeInversion_of_eq_mul hUo hr hsub hΨU hGU hΨne hM'
+    (by linarith) hroot (ρ := ‖ζ‖ * (M + 1)) (by linarith) ?_ hζM'
+  intro t ht
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left ((hM t (sphere_subset_closedBall ht)).trans
+    (by linarith)) (norm_nonneg _)
 
 end Complex

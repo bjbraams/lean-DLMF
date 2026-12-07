@@ -29,6 +29,8 @@ solutions and summable defects live in
 The fundamental pair uses the recurrence ratio theorem over `ℂ`. The continued-fraction
 criterion uses the quotient of the solutions with initial values `(1, 0)` and `(0, 1)`.
 Normalization by a factorial power gives Temme’s ratio asymptotics when root moduli differ.
+A bounded solution identifies the minimal branch when the dominant root has modulus greater
+than one.
 Initial values are unrestricted unless a theorem explicitly imposes `x 1 = A 0 * x 0`.
 The weighted geometric convolution estimate follows from its exact recurrence,
 Mathlib's local complex-power derivative estimate, and a scaled-norm contraction bound.
@@ -427,6 +429,67 @@ theorem casoratian_add_one {A B f g : ℕ → ℂ}
       -B (n + 1) * (f n * g (n + 1) - f (n + 1) * g n) := by
   rw [hf, hg]
   ring
+
+private theorem tendsto_div_zero_of_eventually_bounded_of_ratio {f d : ℕ → ℂ} {w : ℂ}
+    (hw : 1 < ‖w‖) (hd : Tendsto (fun n => d (n + 1) / d n) atTop (𝓝 w))
+    (hf : ∃ B : ℝ, ∀ᶠ n in atTop, ‖f n‖ ≤ B) :
+    Tendsto (fun n => f n / d n) atTop (𝓝 0) := by
+  have hw0 : w ≠ 0 := norm_ne_zero_iff.mp (ne_of_gt (zero_lt_one.trans hw))
+  have hdne : ∀ᶠ n in atTop, d n ≠ 0 := by
+    filter_upwards [hd.eventually_ne hw0] with n hn h
+    exact hn (by rw [h, div_zero])
+  have hi := hd.norm.inv₀ (norm_ne_zero_iff.mpr hw0)
+  have ht : Tendsto (fun n : ℕ => ‖‖d (n + 1)‖⁻¹‖ / ‖‖d n‖⁻¹‖) atTop (𝓝 (‖w‖⁻¹)) := by
+    simpa only [Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)), norm_div, inv_div,
+      inv_div_inv] using hi
+  have hS := summable_of_ratio_test_tendsto_lt_one (inv_lt_one_of_one_lt₀ hw)
+    (hdne.mono fun n hn => inv_ne_zero (norm_ne_zero_iff.mpr hn)) ht
+  obtain ⟨B, hB⟩ := hf
+  have hT := hS.tendsto_atTop_zero.const_mul B
+  simp only [mul_zero] at hT
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hT
+    (Eventually.of_forall fun _ => norm_nonneg _)
+  filter_upwards [hB] with n hn
+  rw [norm_div, div_eq_mul_inv]
+  exact mul_le_mul_of_nonneg_right hn (inv_nonneg.mpr (norm_nonneg _))
+
+
+/-- For distinct limiting root moduli with the larger modulus greater than one, a bounded
+solution is the minimal branch. A solution independent of it has the dominant ratio. -/
+theorem tendsto_ratios_of_bounded_solution_of_root_gap {A B p q : ℕ → ℂ}
+    {a b d₀ m₀ : ℂ} (hA : Tendsto A atTop (𝓝 a)) (hB : Tendsto B atTop (𝓝 b))
+    (hBne : ∀ n, B (n + 1) ≠ 0) (hsum : d₀ + m₀ = a) (hprod : d₀ * m₀ = -b)
+    (hroot : 1 < ‖d₀‖) (hmod : ‖m₀‖ < ‖d₀‖)
+    (hp : ∀ n, p (n + 2) = A (n + 1) * p (n + 1) + B (n + 1) * p n)
+    (hq : ∀ n, q (n + 2) = A (n + 1) * q (n + 1) + B (n + 1) * q n)
+    (hW : p 0 * q 1 - p 1 * q 0 ≠ 0)
+    (hBound : ∃ K : ℝ, ∀ᶠ n in atTop, ‖q n‖ ≤ K) :
+    Tendsto (fun n => p (n + 1) / p n) atTop (𝓝 d₀) ∧
+      Tendsto (fun n => q (n + 1) / q n) atTop (𝓝 m₀) := by
+  obtain ⟨m, d, hm, hd, hind, hne, hmR, hdR, hmd⟩ :=
+    exists_fundamental_pair hA hB hBne (by rwa [add_comm]) (by rwa [mul_comm]) hmod
+  obtain ⟨⟨c, e⟩, hc, -⟩ := existsUnique_linear_combination hm hd hp hind
+  obtain ⟨⟨c', e'⟩, hc', -⟩ := existsUnique_linear_combination hm hd hq hind
+  have hQ := tendsto_div_zero_of_eventually_bounded_of_ratio hroot hdR hBound
+  have hc'0 : c' = 0 := by
+    have H := (hmd.const_mul e').const_add c'
+    simp only [mul_zero, add_zero] at H
+    apply tendsto_nhds_unique _ hQ
+    apply H.congr'
+    filter_upwards [hne] with n hn
+    rw [hc', add_div, mul_div_assoc, mul_div_assoc, div_self hn.2, mul_one]
+  have hqEq (n : ℕ) : q n = e' * m n := by
+    simpa only [hc'0, zero_mul, zero_add] using hc' n
+  have he' : e' ≠ 0 := by
+    intro h
+    exact hW (by rw [hqEq 0, hqEq 1, h]; ring)
+  have hc0 : c ≠ 0 := by
+    intro h
+    exact hW (by rw [hqEq 0, hqEq 1, hc 0, hc 1, h]; ring)
+  refine ⟨(tendsto_ratio_linear_combination (hne.mono fun _ h => h.2) hmd hdR hc0).congr
+    (fun n => by rw [hc n, hc (n + 1)]), hmR.congr fun n => ?_⟩
+  rw [hqEq n, hqEq (n + 1), mul_div_mul_left _ _ he']
 
 /-- Dividing the successor power by the current power tends to one. -/
 private theorem tendsto_succ_natCast_cpow_div_natCast_cpow (s : ℂ) :

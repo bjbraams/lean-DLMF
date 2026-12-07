@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Analytic.ChangeOrigin
+import Mathlib.Analysis.Analytic.Constructions
 
 /-!
 # Scalar power series from absolute convergence
@@ -18,6 +20,8 @@ real radius less than one. It uses Mathlib's scalar formal multilinear series an
 radius of convergence.
 `hasFPowerSeriesOnBall_tsum_mul_pow_of_summable_norm` gives the full scalar
 power-series representation on any prescribed positive radius.
+
+A convergent series of reciprocal powers defines a holomorphic function in its exterior domain.
 -/
 
 open Filter
@@ -55,3 +59,39 @@ public theorem analyticOnNhd_tsum_mul_pow_of_summable_norm
     (hasFPowerSeriesOnBall_tsum_mul_pow_of_summable_norm
       (a := c) (R := 1) zero_lt_one hc).analyticOnNhd
 end FormalMultilinearSeries
+
+namespace Complex
+
+/-- A function represented by a convergent series in the reciprocal variable outside a
+nonnegative radius is holomorphic throughout that exterior. -/
+public theorem analyticAt_of_hasSum_inv_pow {a : ℝ} (ha : 0 ≤ a)
+    {f : ℂ → ℂ} {fs : ℕ → ℂ}
+    (hf : ∀ z : ℂ, a < ‖z‖ → HasSum (fun n => fs n * z⁻¹ ^ n) (f z))
+    {z : ℂ} (hz : a < ‖z‖) : AnalyticAt ℂ f z := by
+  obtain ⟨q, haq, hqz⟩ := exists_between hz
+  have hq : 0 < q := ha.trans_lt haq
+  have hq' : a < ‖(q : ℂ)‖ := by rwa [norm_real, Real.norm_of_nonneg hq.le]
+  let R : ℝ≥0 := ⟨q⁻¹, inv_nonneg.mpr hq.le⟩
+  let p := FormalMultilinearSeries.ofScalars ℂ fs
+  have hrad : (R : ℝ≥0∞) ≤ p.radius := by
+    refine p.le_radius_of_tendsto (l := 0) ?_
+    change Tendsto (fun n => ‖p n‖ * q⁻¹ ^ n) atTop (𝓝 0)
+    have h := (hf q hq').summable.tendsto_atTop_zero.norm
+    simpa [p, norm_mul, norm_pow, norm_inv, norm_real, Real.norm_of_nonneg hq.le, inv_pow]
+      using h
+  have hz0 : z ≠ 0 := norm_pos_iff.mp (ha.trans_lt hz)
+  have hzR : z⁻¹ ∈ Metric.eball (0 : ℂ) p.radius := by
+    apply lt_of_lt_of_le _ hrad
+    rw [edist_zero_right, eNorm_eq_nnNorm, ENNReal.coe_lt_coe, ← NNReal.coe_lt_coe,
+      coe_nnNorm, norm_inv]
+    exact (inv_lt_inv₀ (hq.trans hqz) hq).2 hqz
+  refine (p.analyticOnNhd _ hzR).comp ((analyticAt_id : AnalyticAt ℂ id z).inv hz0) |>.congr ?_
+  have hne : ∀ᶠ w in 𝓝 z, a < ‖w‖ :=
+    (isOpen_lt continuous_const continuous_norm).eventually_mem hz
+  filter_upwards [hne] with w hw
+  change p.sum w⁻¹ = f w
+  simp only [p, FormalMultilinearSeries.sum, FormalMultilinearSeries.ofScalars_apply_eq,
+    smul_eq_mul]
+  exact (hf w hw).tsum_eq
+
+end Complex

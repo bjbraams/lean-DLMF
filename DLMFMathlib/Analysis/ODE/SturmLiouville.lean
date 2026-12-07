@@ -8,8 +8,10 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import DLMFMathlib.Analysis.ODE.LinearGlobal
 import DLMFMathlib.Analysis.ODE.ParamHolomorphic
+import DLMFMathlib.Analysis.ODE.ParameterDependence
 import DLMFMathlib.Analysis.ODE.SturmComparison
 import DLMFMathlib.Analysis.ODE.SturmDeformation
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
@@ -30,11 +32,15 @@ Its spectrum `ODE.separatedSpectrum V L odd0 oddK` is the set of `h` with a nonz
   `0`); hence the eigenvalues are simple and
   `h ∈ separatedSpectrum ↔ sturmCharacteristic V L odd0 oddK h = 0`
   (`ODE.mem_separatedSpectrum_iff`).
-* `ODE.neg_le_of_mem_separatedSpectrum`: the spectrum lies in `[-B, ∞)` if `|V| ≤ B` (energy
-  identity).
+* `ODE.le_of_mem_separatedSpectrum`: every eigenvalue is at least a pointwise lower bound
+  on the potential.
 * `ODE.separatedSpectrum_inter_Iio_finite`: the spectrum meets every `(-∞, c)` in a finite set,
   because `sturmCharacteristic` is the restriction to `ℝ` of an entire function
   (`ODE.differentiable_param_of_linear_ode`) that does not vanish identically.
+* `ODE.continuous_uncurry_parametric_basicSolution`: joint continuity of the basic
+  solution and its first derivative when the potential and energy depend continuously on parameters.
+* `ODE.isSturmLiouvilleSolution_exists_strictMono_zeros_of_le_on`: an upper bound on the
+  potential on a finite interval gives a lower bound on the zero count for large energies.
 * `ODE.not_bddAbove_separatedSpectrum`: the spectrum is unbounded above. The zero count of the basic
   solution (or of its derivative) on `[-L, L]` is locally constant in `h` as long as `h` is not
   an eigenvalue (`ODE.SturmDeformation.ncard_eq_of_isPreconnected`, using joint continuity in
@@ -224,14 +230,12 @@ theorem mem_separatedSpectrum_iff (hV : Continuous V) (odd0 oddK : Bool) :
 
 /-! ### Lower bound of the spectrum -/
 
-/-- If `|V| ≤ B`, every eigenvalue is at least `-B` (energy identity for `w w'`). -/
-private lemma neg_le_of_mem_separatedSpectrum (hV : Continuous V) (hB : ∀ x, |V x| ≤ B) (hL : 0 < L)
-    {odd0 oddK : Bool} (hh : h ∈ separatedSpectrum V L odd0 oddK) : -B ≤ h := by
-  by_contra hlt
-  push Not at hlt
+/-- A lower bound on the potential is also a lower bound on the separated spectrum. -/
+theorem le_of_mem_separatedSpectrum (hV : Continuous V) (hVb : ∀ x, B ≤ V x) (hL : 0 < L)
+    {odd0 oddK : Bool} (hh : h ∈ separatedSpectrum V L odd0 oddK) : B ≤ h := by
+  by_contra! hlt
   obtain ⟨w, hw, ⟨b0, bL⟩, hne⟩ := hh
-  have hpos : ∀ x, 0 < V x - h := fun x => by
-    have := neg_abs_le (V x); linarith [hB x]
+  have hpos : ∀ x, 0 < V x - h := fun x => sub_pos.mpr (hlt.trans_le (hVb x))
   set φ : ℝ → ℝ := fun x => w x * deriv w x
   have hφ : ∀ x, HasDerivAt φ (deriv w x ^ 2 + (V x - h) * w x ^ 2) x := fun x =>
     ((hw.hasDerivAt x).mul (hw.2 x)).congr_deriv (by ring)
@@ -253,6 +257,11 @@ private lemma neg_le_of_mem_separatedSpectrum (hV : Continuous V) (hB : ∀ x, |
   have h2 : deriv w (L / 2) = 0 := by
     rw [h1] at hd0; simpa using hd0
   exact hne (isSturmLiouvilleSolution_eq_zero_of_eq_zero_of_deriv_eq_zero hV hw h1 h2)
+
+/-- A two-sided absolute bound gives a lower bound on the separated spectrum. -/
+private lemma neg_le_of_mem_separatedSpectrum (hV : Continuous V) (hB : ∀ x, |V x| ≤ B) (hL : 0 < L)
+    {odd0 oddK : Bool} (hh : h ∈ separatedSpectrum V L odd0 oddK) : -B ≤ h :=
+  le_of_mem_separatedSpectrum hV (fun x => (neg_le_neg (hB x)).trans (neg_abs_le (V x))) hL hh
 
 /-! ### The complex family and discreteness of the spectrum -/
 
@@ -587,20 +596,63 @@ theorem continuous_uncurry_basicSolution (hV : Continuous V) (hB : ∀ x, |V x| 
   exact mul_le_mul h1 (abs_basicSolution_le_and_abs_deriv_le hV hB odd0 hh hx).1 (abs_nonneg _)
     ((abs_nonneg _).trans h1)
 
+/-- The basic solutions and their first derivatives are jointly continuous in a continuously
+parametrized potential, energy, and spatial variable. -/
+theorem continuous_uncurry_parametric_basicSolution {A : Type*} [TopologicalSpace A]
+    {V : A → ℝ → ℝ} (hV : Continuous (Function.uncurry V)) {e : A → ℝ} (he : Continuous e)
+    (odd0 : Bool) :
+    Continuous (fun z : A × ℝ => basicSolution (V z.1) odd0 (e z.1) z.2) ∧
+      Continuous (fun z : A × ℝ => deriv (basicSolution (V z.1) odd0 (e z.1)) z.2) := by
+  let w (a : A) (t : ℝ) : ℂ := basicSolution (V a) odd0 (e a) t
+  let v (a : A) (t : ℝ) : ℂ := (deriv (basicSolution (V a) odd0 (e a)) t : ℝ)
+  have hv (a : A) : Continuous (V a) := hV.comp (continuous_const.prodMk continuous_id)
+  have hs (a : A) := basicSolution_initial_and_isSol (hv a) odd0 (e a)
+  have hw0 : (fun a => w a 0) = fun _ => (basicInitValue odd0 : ℂ) := by
+    funext a
+    exact congrArg Complex.ofReal (hs a).1
+  have hv0 : (fun a => v a 0) = fun _ => (basicInitSlope odd0 : ℂ) := by
+    funext a
+    exact congrArg Complex.ofReal (hs a).2.1
+  have hc : Continuous (fun z : A × ℝ => ((e z.1 - V z.1 z.2 : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.comp ((he.comp continuous_fst).sub hV)
+  suffices h : Continuous (Function.uncurry w) ∧ Continuous (Function.uncurry v) from by
+    exact ⟨Complex.continuous_re.comp h.1, Complex.continuous_re.comp h.2⟩
+  rw [continuous_iff_continuousAt, continuous_iff_continuousAt]
+  suffices h : ∀ z : A × ℝ,
+      ContinuousAt (Function.uncurry w) z ∧ ContinuousAt (Function.uncurry v) z from
+    ⟨fun z => (h z).1, fun z => (h z).2⟩
+  intro z
+  let R := |z.2| + 1
+  have hR : 0 < R := by dsimp [R]; positivity
+  have hI : Icc (-R) R ∈ 𝓝 z.2 := Icc_mem_nhds
+    (by dsimp [R]; linarith [neg_abs_le z.2]) (by dsimp [R]; linarith [le_abs_self z.2])
+  have h := continuousOn_parametric_linear_ode (U := (univ : Set A)) (p := fun _ _ => 0)
+    (q := fun a t => ((e a - V a t : ℝ) : ℂ)) (w := w) (v := v) (t₀ := 0)
+    (a := -R) (b := R) ⟨by linarith, hR.le⟩ (by linarith) continuousOn_const hc.continuousOn
+    (by rw [hw0]; exact continuousOn_const) (by rw [hv0]; exact continuousOn_const)
+    (fun a _ t _ => ⟨((hs a).2.2.hasDerivAt t).ofReal_comp.hasDerivWithinAt, by
+      refine (((hs a).2.2.2 t).ofReal_comp.hasDerivWithinAt).congr_deriv ?_
+      simp only [neg_zero, zero_mul, zero_sub, w, Complex.ofReal_mul, Complex.ofReal_sub,
+        ← neg_mul, neg_sub]⟩)
+  exact ⟨h.1.continuousAt (prod_mem_nhds univ_mem hI),
+    h.2.1.continuousAt (prod_mem_nhds univ_mem hI)⟩
+
 /-! ### Oscillation for large `h` and unboundedness of the spectrum -/
 
-/-- For `h > B + ((N + 1)π/(2L))²`, a nonzero solution has `N + 1` zeros in `(-L, L)`, in
-increasing order (Sturm comparison with `sin(ω(x + L))`, `ω = (N + 1)π/(2L)`). -/
-private lemma isSturmLiouvilleSolution_exists_strictMono_zeros (hB : ∀ x, |V x| ≤ B) (hL : 0 < L)
-    (N : ℕ) {w : ℝ → ℝ}
-    (hw : IsSturmLiouvilleSolution V h w) (hh : B + ((N + 1) * Real.pi / (2 * L)) ^ 2 < h) :
-    ∃ z : Fin (N + 1) → ℝ, StrictMono z ∧ (∀ j, z j ∈ Ioo (-L) L) ∧ ∀ j, w (z j) = 0 := by
-  set ω := (N + 1) * Real.pi / (2 * L)
-  have hω : 0 < ω := by positivity
-  set a : ℕ → ℝ := fun j => -L + j * Real.pi / ω
-  have ha : ∀ j : ℕ, ω * (a j + L) = j * Real.pi := fun j => by
+/-- If the potential is bounded above by `B` on an open interval and the energy exceeds
+`B + ((N + 1)π/(R - L))²`, a solution has at least `N + 1` distinct interior zeros. -/
+theorem isSturmLiouvilleSolution_exists_strictMono_zeros_of_le_on {L R : ℝ}
+    (hB : ∀ x ∈ Ioo L R, V x ≤ B) (hLR : L < R) (N : ℕ) {w : ℝ → ℝ}
+    (hw : IsSturmLiouvilleSolution V h w) (hh : B + ((N + 1) * Real.pi / (R - L)) ^ 2 < h) :
+    ∃ z : Fin (N + 1) → ℝ, StrictMono z ∧ (∀ j, z j ∈ Ioo L R) ∧ ∀ j, w (z j) = 0 := by
+  set ω := (N + 1) * Real.pi / (R - L)
+  have hω : 0 < ω := by
+    dsimp only [ω]
+    positivity
+  set a : ℕ → ℝ := fun j => L + j * Real.pi / ω
+  have ha : ∀ j : ℕ, ω * (a j - L) = j * Real.pi := fun j => by
     simp only [a]; field_simp; ring
-  have haN : a (N + 1) = L := by
+  have haN : a (N + 1) = R := by
     simp only [a, ω]; push_cast; field_simp; ring
   have hamono : StrictMono a := fun i j hij => by
     simp only [a]
@@ -608,32 +660,39 @@ private lemma isSturmLiouvilleSolution_exists_strictMono_zeros (hB : ∀ x, |V x
     have := Real.pi_pos
     have : (i : ℝ) * Real.pi / ω < j * Real.pi / ω := by gcongr
     linarith
-  have hzero : ∀ j : ℕ, ∃ x ∈ Ioo (a j) (a (j + 1)), w x = 0 := by
-    intro j
+  have hzero : ∀ j : ℕ, j ≤ N → ∃ x ∈ Ioo (a j) (a (j + 1)), w x = 0 := by
+    intro j hj
     have hab : a j < a (j + 1) := hamono (Nat.lt_succ_self j)
     refine sturm_comparison_strict (p := fun _ => 1) (q₁ := fun _ => ω ^ 2)
-      (q₂ := fun x => h - V x) (u := fun x => Real.sin (ω * (x + L)))
-      (u' := fun x => ω * Real.cos (ω * (x + L))) (v := w) (v' := deriv w) hab
+      (q₂ := fun x => h - V x) (u := fun x => Real.sin (ω * (x - L)))
+      (u' := fun x => ω * Real.cos (ω * (x - L))) (v := w) (v' := deriv w) hab
       (fun x _ => ?_) (fun x _ => ?_) (fun x _ => hw.hasDerivAt x) (fun x _ => ?_)
-      zero_le_one zero_le_one (fun x _ => ?_) ?_ ?_ (fun x hx => ?_)
-    · have := ((hasDerivAt_id x).add_const L).const_mul ω |>.sin
+      zero_le_one zero_le_one (fun x hx => ?_) ?_ ?_ (fun x hx => ?_)
+    · have := ((hasDerivAt_id x).sub_const L).const_mul ω |>.sin
       exact this.congr_deriv (by simp; ring)
-    · have := (((hasDerivAt_id x).add_const L).const_mul ω |>.cos).const_mul ω
+    · have := (((hasDerivAt_id x).sub_const L).const_mul ω |>.cos).const_mul ω
       simp only [one_mul]
       exact this.congr_deriv (by simp; ring)
     · simp only [one_mul]
       exact (hw.2 x).congr_deriv (by ring)
     · show ω ^ 2 < h - V x
-      have := le_abs_self (V x); have := hB x; linarith
-    · show Real.sin (ω * (a j + L)) = 0
+      have ha0 : a 0 = L := by simp [a]
+      have hxL := (hamono.monotone (Nat.zero_le j)).trans_lt hx.1
+      have hxR := hx.2.trans_le (hamono.monotone (Nat.succ_le_succ hj))
+      rw [ha0] at hxL
+      rw [haN] at hxR
+      have hb := hB x ⟨hxL, hxR⟩
+      change B + ω ^ 2 < h at hh
+      linarith
+    · show Real.sin (ω * (a j - L)) = 0
       rw [ha]; exact Real.sin_nat_mul_pi j
-    · show Real.sin (ω * (a (j + 1) + L)) = 0
+    · show Real.sin (ω * (a (j + 1) - L)) = 0
       rw [ha]; exact_mod_cast Real.sin_nat_mul_pi (j + 1)
-    · show Real.sin (ω * (x + L)) ≠ 0
+    · show Real.sin (ω * (x - L)) ≠ 0
       intro hs
       obtain ⟨n, hn⟩ := Real.sin_eq_zero_iff.1 hs
-      have h1 : ω * (a j + L) < ω * (x + L) := by gcongr; exact hx.1
-      have h2 : ω * (x + L) < ω * (a (j + 1) + L) := by gcongr; exact hx.2
+      have h1 : ω * (a j - L) < ω * (x - L) := by gcongr; exact hx.1
+      have h2 : ω * (x - L) < ω * (a (j + 1) - L) := by gcongr; exact hx.2
       rw [ha, ← hn] at h1; rw [ha, ← hn] at h2
       have h1' : (j : ℝ) < n := lt_of_mul_lt_mul_right h1 Real.pi_pos.le
       have h2' : (n : ℝ) < ((j + 1 : ℕ) : ℝ) := lt_of_mul_lt_mul_right h2 Real.pi_pos.le
@@ -641,16 +700,26 @@ private lemma isSturmLiouvilleSolution_exists_strictMono_zeros (hB : ∀ x, |V x
       have e2 : n < ((j + 1 : ℕ) : ℤ) := by exact_mod_cast h2'
       push_cast at e2
       omega
-  choose z hz hz0 using hzero
+  choose! z hz hz0 using hzero
   refine ⟨fun j => z j, Fin.strictMono_iff_lt_succ.2 fun j => ?_, fun j => ⟨?_, ?_⟩,
-    fun j => hz0 j⟩
+    fun j => hz0 j (Nat.le_of_lt_succ j.isLt)⟩
   · simp only [Fin.val_castSucc, Fin.val_succ]
-    exact (hz j).2.trans (hz (j + 1)).1
+    exact (hz j (by omega)).2.trans (hz (j + 1) (by omega)).1
   · have := hamono.monotone (Nat.zero_le (j : ℕ))
-    have h0 : a 0 = -L := by simp [a]
-    linarith [(hz j).1]
+    have h0 : a 0 = L := by simp [a]
+    linarith [(hz j (Nat.le_of_lt_succ j.isLt)).1]
   · have := hamono.monotone (Nat.succ_le_of_lt j.2)
-    linarith [(hz j).2]
+    linarith [(hz j (Nat.le_of_lt_succ j.isLt)).2]
+
+/-- For `h > B + ((N + 1)π/(2L))²`, the global bound on the potential gives `N + 1`
+ordered zeros in `(-L, L)`. -/
+private lemma isSturmLiouvilleSolution_exists_strictMono_zeros (hB : ∀ x, |V x| ≤ B) (hL : 0 < L)
+    (N : ℕ) {w : ℝ → ℝ}
+    (hw : IsSturmLiouvilleSolution V h w) (hh : B + ((N + 1) * Real.pi / (2 * L)) ^ 2 < h) :
+    ∃ z : Fin (N + 1) → ℝ, StrictMono z ∧ (∀ j, z j ∈ Ioo (-L) L) ∧ ∀ j, w (z j) = 0 := by
+  apply isSturmLiouvilleSolution_exists_strictMono_zeros_of_le_on
+    (fun x _ => (le_abs_self (V x)).trans (hB x)) (by linarith) N hw
+  rwa [show L - -L = 2 * L by ring]
 
 /-- Simple zeros of a nonzero solution in a compact interval are finite in number. -/
 theorem isSturmLiouvilleSolution_zeros_Icc_finite (hV : Continuous V) {w : ℝ → ℝ}

@@ -142,7 +142,9 @@ and `f(z) = o(e^{2π|ℑz|})` as `ℑz → ±∞` uniformly in `ℜz ∈ [a, n]`
 Then for some `ϑ ∈ (0, 1)`,
 `∑_{j=a}^{n} f(j) = ∫_a^n f + ½f(a) + ½f(n) - 2∫_0^∞ ℑf(a+iy)/(e^{2πy}-1) dy
   + ∑_{s=1}^{m} B_{2s}/(2s)! f^{(2s-1)}(n)
-  + 2(-1)^m/(2m)! ∫_0^∞ ℑf^{(2m)}(n+iϑy) y^{2m}/(e^{2πy}-1) dy`. -/
++ 2(-1)^m/(2m)! ∫_0^∞ ℑf^{(2m)}(n+iϑ(y)y) y^{2m}/(e^{2πy}-1) dy`.
+The Taylor point `ϑ(y) ∈ (0,1)` is chosen for each `y > 0`, as in Olver, Chapter 8,
+equation (3.06), p. 291. The last integral is the limit over finite intervals. -/
 @[dlmf 2.10.E2]
 theorem abel_plana {f : ℂ → ℂ} {a n : ℤ} (han : a < n) {m : ℕ} (hm : 1 ≤ m)
     (hana : DifferentiableOn ℂ f {z : ℂ | (a : ℝ) < z.re ∧ z.re < n})
@@ -152,14 +154,16 @@ theorem abel_plana {f : ℂ → ℂ} {a n : ℤ} (han : a < n) {m : ℕ} (hm : 1
     (hreal : ∀ x : ℝ, (a : ℝ) ≤ x → x ≤ n → (f x).im = 0)
     (hconv : IntegrableOn (fun y : ℝ => (f (a + Complex.I * y)).im / (Real.exp (2 * π * y) - 1))
       (Ioi 0)) :
-    ∃ ϑ ∈ Ioo (0 : ℝ) 1,
-      ∑ j ∈ Icc a n, (f j).re =
+    ∃ (ϑ : ℝ → ℝ) (remainder : ℝ),
+      (∀ y > 0, ϑ y ∈ Set.Ioo 0 1) ∧
+      Tendsto (fun R : ℝ => ∫ y in Set.Ioc 0 R,
+        (iteratedDeriv (2 * m) f (n + Complex.I * (ϑ y * y))).im * y ^ (2 * m) /
+          (Real.exp (2 * π * y) - 1)) atTop (𝓝 remainder) ∧
+      ∑ j ∈ Finset.Icc a n, (f j).re =
         (∫ x in (a : ℝ)..n, (f x).re) + (f a).re / 2 + (f n).re / 2 -
           2 * (∫ y in Ioi (0 : ℝ), (f (a + Complex.I * y)).im / (Real.exp (2 * π * y) - 1)) +
           ∑ s ∈ Icc 1 m, (bernoulli (2 * s) : ℝ) / (2 * s)! * (iteratedDeriv (2 * s - 1) f n).re +
-          2 * (-1) ^ m / (2 * m)! * ∫ y in Ioi (0 : ℝ),
-            (iteratedDeriv (2 * m) f (n + Complex.I * (ϑ * y))).im * y ^ (2 * m) /
-              (Real.exp (2 * π * y) - 1) := by
+          2 * (-1) ^ m / (2 * m)! * remainder := by
   sorry
 
 /-! ### Example: `∑ j ln j` (2.10.3–2.10.6) -/

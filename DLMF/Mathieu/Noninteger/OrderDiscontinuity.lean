@@ -5,10 +5,13 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import DLMF.Mathieu.Noninteger.Basic
 import all DLMF.Mathieu.SpectralContinuity
 import DLMF.Mathieu.Noninteger.CoefficientPaths
 import all DLMF.Mathieu.Noninteger.EigenfunctionData
-import DLMF.Mathieu.Noninteger.Properties
+import all DLMF.Mathieu.Noninteger.Properties
+import DLMF.Mathieu.Noninteger.RealContinuation
+import DLMF.Mathieu.Properties.Spectra
 import DLMF.Mathieu.Basic.Eigenfunctions
 import DLMF.Mathieu.Basic.Properties
 import DLMF.Mathieu.Properties.FloquetExponents
@@ -21,6 +24,9 @@ by Ince's uniqueness theorem. The separated Green identity gives simple roots of
 and hence local injectivity of the real discriminant at a band edge. If the order labelling
 were continuous at a nonzero integer, the two distinct continued values for reflected nearby
 orders would approach the same band edge and have equal discriminants there.
+
+`mathieuLambda_re_mem_Ioo` locates the continued noninteger eigenvalue strictly between
+`a_m(q)` and `b_{m+1}(q)` for real `q` and `m < ν < m + 1`.
 -/
 
 noncomputable section
@@ -286,5 +292,98 @@ private theorem mathieuLambda_discontinuous_integer {q : ℝ} (hq : q ≠ 0) {n 
         ((congrArg Complex.ofReal he).trans (ofReal_re_mathieuLambda_real _ q hνm))
     exact mathieuLambda_ne_integer_reflection q hn hνp hνm he'
   exact hfalse.exists.choose_spec
+
+/-- Integer-order cosine characteristic values lie at an edge of the real Floquet band. -/
+private theorem abs_mathieuRealTrace_mathieuA (m : ℕ) (q : ℝ) :
+    |mathieuRealTrace (mathieuA m q) q| = 1 := by
+  rcases Nat.even_or_odd' m with ⟨k, rfl | rfl⟩
+  · have h := mathieuWI_pi_sub_one (mathieuA (2 * k) q) q
+    rw [deriv_mathieuWI_half_pi_mathieuA_even, mul_zero, zero_mul] at h
+    have e : mathieuRealTrace (mathieuA (2 * k) q) q = 1 := by
+      exact_mod_cast (ofReal_mathieuRealTrace _ _).trans (sub_eq_zero.mp h)
+    simp [e]
+  · have h := mathieuWI_pi_add_one (mathieuA (2 * k + 1) q) q
+    rw [mathieuWI_half_pi_mathieuA_odd, mul_zero, zero_mul] at h
+    have e : mathieuRealTrace (mathieuA (2 * k + 1) q) q = -1 := by
+      exact_mod_cast (ofReal_mathieuRealTrace _ _).trans (eq_neg_of_add_eq_zero_left h)
+    simp [e]
+
+/-- Integer-order sine characteristic values lie at an edge of the real Floquet band. -/
+private theorem abs_mathieuRealTrace_mathieuB_succ (m : ℕ) (q : ℝ) :
+    |mathieuRealTrace (mathieuB (m + 1) q) q| = 1 := by
+  rcases Nat.even_or_odd' m with ⟨k, rfl | rfl⟩
+  · have h := mathieuWI_pi_add_one (mathieuB (2 * k + 1) q) q
+    rw [deriv_mathieuWII_half_pi_mathieuB_odd, mul_zero] at h
+    have e : mathieuRealTrace (mathieuB (2 * k + 1) q) q = -1 := by
+      exact_mod_cast (ofReal_mathieuRealTrace _ _).trans (eq_neg_of_add_eq_zero_left h)
+    simp [e]
+  · have h := mathieuWI_pi_sub_one (mathieuB (2 * k + 2) q) q
+    rw [mathieuWII_half_pi_mathieuB_even, mul_zero] at h
+    have e : mathieuRealTrace (mathieuB (2 * k + 2) q) q = 1 := by
+      exact_mod_cast (ofReal_mathieuRealTrace _ _).trans (sub_eq_zero.mp h)
+    simp [e, Nat.add_assoc]
+
+/-- The Floquet trace along a real continuation path is the cosine of its exponent. -/
+private theorem mathieuRealTrace_lambdaPath {ν q : ℝ} {Λ : ℝ → ℂ} {c : ℝ → ℤ → ℂ}
+    (hp : IsMathieuLambdaPath ν q Λ c) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    mathieuRealTrace (Λ t).re (t * q) = Real.cos (π * ν) := by
+  have hseq : IsMeCoeffSeq ν ((t * q : ℝ) : ℂ) (Λ t) (c t) := by
+    simpa only [Complex.ofReal_mul] using hp.isMeCoeffSeq t ht
+  have hreal : Λ t = ((Λ t).re : ℂ) :=
+    Complex.ext (by simp) (by simp [im_eq_zero_of_isMeCoeffSeq hseq])
+  have hchar := (exists_isFloquetSolution_iff_charExp _ _ _).mp
+    ⟨_, isFloquetSolution_tsum_of_isMeCoeffSeq hseq⟩
+  apply Complex.ofReal_injective
+  rw [ofReal_mathieuRealTrace, ← hreal, ← hchar, Complex.ofReal_cos, Complex.ofReal_mul]
+
+/-- For real `ν` between `m` and `m+1`, the continued eigenvalue lies strictly between
+`a_m(q)` and `b_{m+1}(q)` for every real `q`. Along the real continuation path it has Floquet
+trace `cos(πν)` in `(-1, 1)`, so it cannot cross an integer-order band edge. -/
+public theorem mathieuLambda_re_mem_Ioo {m : ℕ} {ν : ℝ} (hν : (m : ℝ) < ν ∧ ν < m + 1)
+    (q : ℝ) : (mathieuLambda ν q).re ∈ Ioo (mathieuA m q) (mathieuB (m + 1) q) := by
+  have hn : ∀ k : ℤ, (k : ℂ) ≠ ν := by
+    intro k hk
+    have hk' : (k : ℝ) = ν := by exact_mod_cast hk
+    have h₁ : (m : ℤ) < k := by exact_mod_cast (hk' ▸ hν.1)
+    have h₂ : k < (m : ℤ) + 1 := by exact_mod_cast (hk' ▸ hν.2)
+    omega
+  obtain ⟨Λ, c, hp, hend, _⟩ :=
+    exists_isMathieuLambdaPath_mathieuLambdaData (mathieuNormalSegment_real (q := q) hn).1
+  have hContinuous : ContinuousOn (fun t => (Λ t).re) (Icc 0 1) :=
+    Complex.continuous_re.comp_continuousOn hp.continuousOn_lambda
+  have hTrace t (ht : t ∈ Icc (0 : ℝ) 1) : |mathieuRealTrace (Λ t).re (t * q)| < 1 := by
+    rw [mathieuRealTrace_lambdaPath hp ht]
+    exact abs_cos_pi_mul_lt_one hn
+  have hΛzero : (Λ 0).re = ν ^ 2 := by
+    rw [hp.lambda_zero, ← Complex.ofReal_pow, Complex.ofReal_re]
+  have hΛone : (Λ 1).re = (mathieuLambda ν q).re := by
+    rw [hend, mathieuLambda_of_not_int hn]
+  have ha0 : mathieuA m (0 * q) < (Λ 0).re := by
+    rw [zero_mul, mathieuA_zero, hΛzero]
+    exact pow_lt_pow_left₀ hν.1 (Nat.cast_nonneg _) (by norm_num)
+  have hb0 : (Λ 0).re < mathieuB (m + 1) (0 * q) := by
+    rw [zero_mul, mathieuB_zero (Nat.succ_ne_zero m), hΛzero, Nat.cast_succ]
+    exact pow_lt_pow_left₀ hν.2 ((Nat.cast_nonneg m).trans hν.1.le) (by norm_num)
+  refine ⟨?_, ?_⟩
+  · by_contra! hA
+    have hAc := (continuous_mathieuA m).comp (continuous_id.mul_const q)
+    have h₀ : 0 ≤ (Λ 0).re - mathieuA m (0 * q) := sub_nonneg.mpr ha0.le
+    have h₁ : (Λ 1).re - mathieuA m (1 * q) ≤ 0 := by simpa [hΛone, one_mul] using hA
+    obtain ⟨t, ht, he⟩ := intermediate_value_Icc' (a := (0 : ℝ)) (b := 1) zero_le_one
+      (hContinuous.sub hAc.continuousOn) (show (0 : ℝ) ∈ Icc _ _ from ⟨h₁, h₀⟩)
+    simp only [Pi.sub_apply, Function.comp_apply, id_eq] at he
+    have h := hTrace t ht
+    rw [sub_eq_zero.mp he, abs_mathieuRealTrace_mathieuA] at h
+    exact (lt_irrefl _ h)
+  · by_contra! hB
+    have hBc := (continuous_mathieuB (m + 1)).comp (continuous_id.mul_const q)
+    have h₀ : 0 ≤ mathieuB (m + 1) (0 * q) - (Λ 0).re := sub_nonneg.mpr hb0.le
+    have h₁ : mathieuB (m + 1) (1 * q) - (Λ 1).re ≤ 0 := by simpa [hΛone, one_mul] using hB
+    obtain ⟨t, ht, he⟩ := intermediate_value_Icc' (a := (0 : ℝ)) (b := 1) zero_le_one
+      (hBc.continuousOn.sub hContinuous) (show (0 : ℝ) ∈ Icc _ _ from ⟨h₁, h₀⟩)
+    simp only [Pi.sub_apply, Function.comp_apply, id_eq] at he
+    have h := hTrace t ht
+    rw [← sub_eq_zero.mp he, abs_mathieuRealTrace_mathieuB_succ] at h
+    exact (lt_irrefl _ h)
 
 end DLMF.Mathieu

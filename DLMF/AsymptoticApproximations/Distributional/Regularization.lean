@@ -599,8 +599,10 @@ theorem mellin_continuation_eq_mellin_remainder {f : ℝ → ℂ} {a : ℕ → �
   mellin_continuation_eq_mellin_remainder' hα0 hloc hfn hM hUc hz hz1 hz2 hconv
 
 /-- DLMF 2.6.62: for `α ≠ β`, under 2.6.55–2.6.56 with continued Mellin transforms `Mh` of
-`h` (to a domain containing `j + α`, `j < n`) and `Mf` of `f` (containing `1 - k - β`,
-`k < n`), `I(x) = ∑_{j<n} a_j 𝓜h(j+α) x^{-j-α} + ∑_{k<n} b_k 𝓜f(1-k-β) x^{-k-β} + δ_n(x)`
+`h` and `Mf` of `f`, the identity uses the values at `j + α` and `1 - k - β`, respectively.
+Each evaluation point lies in its own convex continuation domain, so poles between evaluation
+points are allowed.
+`I(x) = ∑_{j<n} a_j 𝓜h(j+α) x^{-j-α} + ∑_{k<n} b_k 𝓜f(1-k-β) x^{-k-β} + δ_n(x)`
 for `x > 0`, with `δ_n(x) = ∫₀^∞ f_n(t) h_n(xt) dt`. Here `f` is locally integrable and `h`
 continuous on `(0, ∞)`, with `h(t) = O(t^{-c})` as `t → 0+` for some `c < α` and
 `f(t) = O(t^{-ρ})` as `t → ∞` for some `ρ > 1 - β`; local integrability of both `f` and `h`
@@ -615,9 +617,11 @@ theorem mellinConvolutionIntegral_eq {f h : ℝ → ℂ} {a b : ℕ → ℂ} {α
     (hfloc : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R)) (hhcont : ContinuousOn h (Ioi 0))
     (hh0 : ∃ c < α, h =O[𝓝[>] 0] fun t : ℝ => t ^ (-c))
     (hftop : ∃ ρ > 1 - β, f =O[atTop] fun t : ℝ => t ^ (-ρ))
-    {Mf Mh : ℂ → ℂ} {Uf Uh : Set ℂ} (hMf : IsMellinContinuationOn f Mf Uf)
-    (hMh : IsMellinContinuationOn h Mh Uh) (hUf : ∀ k < n, (1 - k - β : ℂ) ∈ Uf)
-    (hUh : ∀ j < n, ((j : ℂ) + α) ∈ Uh) {x : ℝ} (hx : 0 < x) :
+    {Mf Mh : ℂ → ℂ}
+    (hMf : ∀ k < n, ∃ U : Set ℂ, Convex ℝ U ∧ (1 - k - β : ℂ) ∈ U ∧
+      IsMellinContinuationOn f Mf U)
+    (hMh : ∀ j < n, ∃ U : Set ℂ, Convex ℝ U ∧ ((j : ℂ) + α) ∈ U ∧
+      IsMellinContinuationOn h Mh U) {x : ℝ} (hx : 0 < x) :
     mellinConvolutionIntegral f h x =
       ∑ j ∈ range n, a j * Mh ((j : ℂ) + α) * ((x ^ (-(j : ℝ) - α) : ℝ) : ℂ) +
         ∑ k ∈ range n, b k * Mf (1 - k - β) * ((x ^ (-(k : ℝ) - β) : ℝ) : ℂ) +

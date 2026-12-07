@@ -6,6 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Uniform.BesselApproximation
+public import DLMF.Legendre.Uniform.LargeOrderQ
+public import DLMF.Legendre.Uniform.LargeDegreeP
+public import DLMF.Legendre.Uniform.LargeDegreeQ
 public import DLMF.Legendre.UniformCoordinates.InverseCoordinates
 import DLMF.Hypergeometric.Identities.CarlsonTools
 import DLMF.Hypergeometric.Saalschutz
@@ -190,16 +193,6 @@ theorem associatedP_large_order_uniform {ν : ℝ} (hν : -1/2 ≤ ν) :
         (fun p : ℝ × ℝ => (p.1:ℂ)⁻¹) := by
   exact HyperbolicAssociatedP.isBigO_associatedP_large_order hν
 
-/-- DLMF 14.15.3: for fixed real `ν ≥ −1/2`, `𝑸^μ_ν(x) = μ^{−ν−1/2} (πu/2)^{1/2} I_{ν+1/2}(μu) (1 +
-O(1/μ))` as `μ → ∞`, uniformly for `x > 1`, where `u = ½ ln((x+1)/(x−1))`. -/
-@[dlmf 14.15.E3]
-theorem olverQ_large_order_uniform {ν : ℝ} (hν : -1/2 ≤ ν) :
-    (fun p : ℝ × ℝ => olverQ ν p.1
-        p.2/((p.1:ℂ)^(-(ν:ℂ)-1/2)*(π*legendreUCoordinate p.2/2:ℂ)^(1/2:ℂ)*besselI (ν+1/2)
-        (p.1*legendreUCoordinate p.2))-1) =O[comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 1 < p.2}]
-        (fun p : ℝ × ℝ => (p.1:ℂ)⁻¹) := by
-  sorry
-
 /-- The leading factor of DLMF 14.15.4: `(1/Γ(μ+1)) (1−α²)^{−μ/2} ((1−α)/(1+α))^{ν/2+1/4} (α²x² + 1
 − α²)^{−1/4} e^{−μρ}`, with `α = (ν+1/2)/μ` (14.15.5) and `ρ` from 14.15.7. -/
 @[expose]
@@ -273,26 +266,6 @@ theorem ferrersQ_large_degree_uniform {μ : ℝ} (hμ : 0 ≤ μ) {δ : ℝ} (h�
         (Real.cos p.2)/(-π/2*(p.1:ℂ)^(-(μ:ℂ))*(p.2/Real.sin p.2:ℂ)^(1/2:ℂ))-besselY μ
         ((p.1+1/2)*p.2)) =O[comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.2 ∧ p.2 ≤ π-δ}]
         (fun p : ℝ × ℝ => legendreBesselEnvelope true μ ((p.1+1/2)*p.2)/p.1) := by
-  sorry
-
-/-- DLMF 14.15.13: for fixed `μ ≥ 0`, `P^{−μ}_ν(cosh ξ) = ν^{−μ} (ξ/sinh ξ)^{1/2} I_μ((ν+1/2)ξ) (1 +
-O(1/ν))` as `ν → ∞`, uniformly for `ξ > 0`. -/
-@[dlmf 14.15.E13]
-theorem associatedP_large_degree_uniform {μ : ℝ} (hμ : 0 ≤ μ) :
-    (fun p : ℝ × ℝ => let ν:=p.1; let ξ:=p.2;
-        associatedP ν (-μ) (Real.cosh ξ)/((ν:ℂ)^(-(μ:ℂ))*(ξ/Real.sinh ξ:ℂ)^(1/2:ℂ)*besselI μ
-        ((ν+1/2)*ξ))-1) =O[comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.2}]
-        (fun p : ℝ × ℝ => (p.1:ℂ)⁻¹) := by
-  sorry
-
-/-- DLMF 14.15.14: for fixed `μ ≥ 0`, `𝑸^μ_ν(cosh ξ) = ν^μ/Γ(ν+μ+1) · (ξ/sinh ξ)^{1/2} K_μ((ν+1/2)ξ)
-(1 + O(1/ν))` as `ν → ∞`, uniformly for `ξ > 0`. -/
-@[dlmf 14.15.E14]
-theorem olverQ_large_degree_uniform {μ : ℝ} (hμ : 0 ≤ μ) :
-    (fun p : ℝ × ℝ => let ν:=p.1; let ξ:=p.2;
-        olverQ ν μ (Real.cosh ξ)/((ν:ℂ)^(μ:ℂ)/Gamma (ν+μ+1)*(ξ/Real.sinh ξ:ℂ)^(1/2:ℂ)*besselK μ
-        ((ν+1/2)*ξ))-1) =O[comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.2}]
-        (fun p : ℝ × ℝ => (p.1:ℂ)⁻¹) := by
   sorry
 
 /-- DLMF 14.15.15: for fixed `δ ∈ (0,1)`, `𝖯^{−μ}_ν(x) = β ((y−α²)/(1−α²−x²))^{1/4} (J_μ((ν+1/2)

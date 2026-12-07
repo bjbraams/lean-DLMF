@@ -6,9 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Analytic.Basic
 import TauCeti.Order.Interval.Finite
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -28,6 +32,9 @@ TauCeti's `IsPiecewiseC1On.exists_breakpoints` and glues them using
 
 * `TauCeti.IsPiecewiseC1On.integral_deriv_eq_sub`: the endpoint formula.
 * `TauCeti.IsPiecewiseC1On.integral_deriv_smul_deriv_comp`: the chain-rule formula.
+* `Complex.integral_comp_mul_deriv_eq_sub_of_hasDerivAt_on_uIcc`: the complex primitive formula.
+* `TauCeti.IsPiecewiseC1On.exists_concat_progressive_with_variation`: variation under
+  progressive concatenation.
 -/
 
 public noncomputable section
@@ -101,4 +108,85 @@ theorem IsPiecewiseC1On.integral_deriv_smul_deriv_comp
   simpa only [Function.comp_def, ContinuousLinearMap.coe_restrictScalars',
     ContinuousLinearMap.toSpanSingleton_apply] using hd.deriv.symm
 
+/-- Concatenation with a translated path preserves monotonicity of the progressive
+quantity and adds the variations of any control on the two paths. -/
+theorem IsPiecewiseC1On.exists_concat_progressive_with_variation
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {F : Type*} [PseudoEMetricSpace F] {D : Set E} {g : E → ℝ}
+    {γ₀ γ : ℝ → E} {a s : ℝ} (has : a ≤ s)
+    (hγ₀ : TauCeti.IsPiecewiseC1On γ₀ a s) (hγ : TauCeti.IsPiecewiseC1On γ 0 1)
+    (hbase : γ 0 = γ₀ s) (hi₀ : MapsTo γ₀ (Icc a s) D) (hi : MapsTo γ (Icc 0 1) D)
+    (hp₀ : MonotoneOn (g ∘ γ₀) (Icc a s)) (hp : MonotoneOn (g ∘ γ) (Icc 0 1)) :
+    ∃ Γ : ℝ → E, TauCeti.IsPiecewiseC1On Γ a (s + 1) ∧ Γ a = γ₀ a ∧ Γ (s + 1) = γ 1 ∧
+      MapsTo Γ (Icc a (s + 1)) D ∧ MonotoneOn (g ∘ Γ) (Icc a (s + 1)) ∧
+      EqOn Γ γ₀ (Icc a s) ∧ EqOn Γ (fun t => γ (t - s)) (Icc s (s + 1)) ∧
+      ∀ C : E → F, eVariationOn (C ∘ Γ) (Icc a (s + 1)) =
+        eVariationOn (C ∘ γ₀) (Icc a s) + eVariationOn (C ∘ γ) (Icc 0 1) := by
+  let δ := fun t => γ (t - s)
+  let Γ := fun t => if t ≤ s then γ₀ t else δ t
+  have hs : s ≤ s + 1 := by linarith
+  have hδ : TauCeti.IsPiecewiseC1On δ s (s + 1) := by
+    simpa only [zero_sub, neg_neg, sub_neg_eq_add, add_comm, sub_eq_add_neg, δ, add_zero] using
+      hγ.comp_add_const (-s)
+  have hm : MapsTo (fun t => t - s) (Icc s (s + 1)) (Icc 0 1) :=
+    fun t ht => ⟨sub_nonneg.mpr ht.1, sub_le_iff_le_add.mpr (by simpa only [add_comm] using ht.2)⟩
+  have he₀ : EqOn Γ γ₀ (Icc a s) := fun t ht => ite_eq_left ht.2
+  have he₁ : EqOn Γ δ (Icc s (s + 1)) := by
+    intro t ht
+    rcases ht.1.eq_or_lt with rfl | hlt
+    · simpa only [Γ, δ, sub_self, ite_eq_left le_rfl] using hbase.symm
+    · exact ite_eq_right hlt.not_ge
+  refine ⟨Γ, hγ₀.if_le hδ has hs (by simpa only [δ, sub_self] using hbase.symm),
+    he₀ ⟨le_rfl, has⟩, ?_, ?_, ?_, he₀, he₁, ?_⟩
+  · rw [he₁ ⟨hs, le_rfl⟩]
+    simp [δ]
+  · rw [← Icc_union_Icc_eq_Icc has hs]
+    exact ((hi₀.congr he₀.symm).union ((hi.comp hm).congr he₁.symm))
+  · intro l hl r hr hlr
+    by_cases hls : l ≤ s
+    · rw [Function.comp_apply, Function.comp_apply, he₀ ⟨hl.1, hls⟩]
+      by_cases hrs : r ≤ s
+      · rw [he₀ ⟨hr.1, hrs⟩]
+        exact hp₀ ⟨hl.1, hls⟩ ⟨hr.1, hrs⟩ hlr
+      · rw [he₁ ⟨le_of_not_ge hrs, hr.2⟩]
+        have H := hp (left_mem_Icc.mpr zero_le_one) (hm ⟨le_of_not_ge hrs, hr.2⟩)
+          (sub_nonneg.mpr (le_of_not_ge hrs))
+        simpa only [Function.comp_apply, hbase] using
+          (hp₀ ⟨hl.1, hls⟩ ⟨has, le_rfl⟩ hls).trans
+            (by simpa only [Function.comp_apply, hbase] using H)
+    · rw [Function.comp_apply, Function.comp_apply, he₁ ⟨le_of_not_ge hls, hl.2⟩,
+        he₁ ⟨(le_of_not_ge hls).trans hlr, hr.2⟩]
+      exact hp (hm ⟨le_of_not_ge hls, hl.2⟩) (hm ⟨(le_of_not_ge hls).trans hlr, hr.2⟩)
+        (sub_le_sub_right hlr s)
+  · intro C
+    have hadd := eVariationOn.Icc_add_Icc (C ∘ Γ) (s := univ) has hs (mem_univ s)
+    simp only [univ_inter] at hadd
+    rw [← hadd, eVariationOn.congr he₀.comp_left, eVariationOn.congr he₁.comp_left]
+    have hV := eVariationOn.comp_eq_of_monotoneOn (C ∘ γ)
+      (t := Icc s (s + 1)) (fun t => t - s) (fun _ _ _ _ hle => sub_le_sub_right hle s)
+    have him : (fun t : ℝ => t - s) '' Icc s (s + 1) = Icc 0 1 := by
+      refine le_antisymm (image_subset_iff.mpr hm) ?_
+      intro t ht
+      exact ⟨t + s, ⟨by linarith [ht.1], by linarith [ht.2]⟩, by ring⟩
+    rw [him] at hV
+    exact congrArg (_ + ·) hV
+
 end TauCeti
+
+namespace Complex
+
+/-- Fundamental theorem of calculus for a complex analytic primitive along a
+piecewise continuously differentiable path. -/
+theorem integral_comp_mul_deriv_eq_sub_of_hasDerivAt_on_uIcc {D : Set ℂ} (hD : IsOpen D)
+    {G G' : ℂ → ℂ} (hG : AnalyticOnNhd ℂ G D) (hG' : ∀ z ∈ D, HasDerivAt G (G' z) z)
+    {γ : ℝ → ℂ} {a b : ℝ} (hγ : TauCeti.IsPiecewiseC1On γ a b)
+    (himage : MapsTo γ (uIcc a b) D) :
+    (∫ t in a..b, G' (γ t) * deriv γ t) = G (γ b) - G (γ a) := by
+  rw [← hγ.integral_deriv_smul_deriv_comp hD
+    (fun z hz => (hG z hz).contDiffAt.contDiffWithinAt) himage]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  simp only [smul_eq_mul, (hG' _ (himage ht)).deriv]
+  ring
+
+end Complex

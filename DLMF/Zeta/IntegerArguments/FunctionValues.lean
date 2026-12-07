@@ -10,6 +10,7 @@ public import Mathlib.NumberTheory.ZetaValues
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Core.Upstream
 import DLMF.Hypergeometric.Clausen
+import Mathlib.Analysis.PSeries
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import DLMF.Zeta.IntegralReps.ExponentialKernels
 import DLMF.Polylog.Basic.Dilog
@@ -675,12 +676,605 @@ theorem hasSum_riemannZeta_three_central_binom :
     ring
   · simp
 
+/-! ### The inverse central binomial series for ζ(4)
+
+The two recurrence pairs are the coefficients of the squared parameter in the
+Leshchiner and Bailey–Borwein–Bradley pairs. The finite rectangle identity removes
+the interior terms. The difference of their initial columns cancels the harmonic
+sums and the outer boundary terms tend to zero.
+-/
+
+section
+
+open Nat
+set_option maxHeartbeats 600000
+
+private def harmonicSquare (n : ℕ) : ℝ := ∑ m ∈ range n, 1 / ((m : ℝ) + 1)^2
+
+private lemma harmonicSquare_succ (n : ℕ) :
+    harmonicSquare (n+1) = harmonicSquare n + 1 / ((n : ℝ) + 1)^2 := by
+  simp [harmonicSquare, sum_range_succ]
+
+private def leshchinerWeight (n k : ℕ) : ℝ :=
+  (-1)^k * (k ! : ℝ) * (n ! : ℝ)^2 / ((2*n+k+1)! : ℝ)
+
+private def baileyBorweinBradleyWeight (n k : ℕ) : ℝ :=
+  (n ! : ℝ)^4 * (k ! : ℝ)^2 / ((2*n)! * ((n+k+1)! : ℝ)^2)
+
+private lemma leshchinerWeight_succ_left (n k : ℕ) :
+    leshchinerWeight (n+1) k = leshchinerWeight n k *
+      (((n : ℝ)+1)^2 / ((2*n+k+2:ℝ)*(2*n+k+3))) := by
+  unfold leshchinerWeight
+  rw [show 2*(n+1)+k+1=(2*n+k+1)+1+1 by omega,
+    Nat.factorial_succ (2*n+k+1+1), Nat.factorial_succ (2*n+k+1), Nat.factorial_succ n]
+  push_cast
+  field_simp
+  ring
+
+private lemma leshchinerWeight_succ_right (n k : ℕ) :
+    leshchinerWeight n (k+1) = leshchinerWeight n k * (-((k:ℝ)+1)/(2*n+k+2)) := by
+  unfold leshchinerWeight
+  rw [show 2*n+(k+1)+1=(2*n+k+1)+1 by omega,
+    Nat.factorial_succ (2*n+k+1), Nat.factorial_succ k, pow_succ]
+  push_cast
+  field_simp
+  ring
+
+private lemma baileyBorweinBradleyWeight_succ_left (n k : ℕ) :
+    baileyBorweinBradleyWeight (n+1) k = baileyBorweinBradleyWeight n k *
+      (((n:ℝ)+1)^4 / ((2*n+2:ℝ)*(2*n+1)*(n+k+2)^2)) := by
+  unfold baileyBorweinBradleyWeight
+  rw [show 2*(n+1)=2*n+1+1 by omega, show n+1+k+1=n+k+1+1 by omega,
+    Nat.factorial_succ (2*n+1), Nat.factorial_succ (2*n), Nat.factorial_succ (n+k+1),
+    Nat.factorial_succ n]
+  push_cast
+  field_simp
+  ring
+
+private lemma baileyBorweinBradleyWeight_succ_right (n k : ℕ) :
+    baileyBorweinBradleyWeight n (k+1) = baileyBorweinBradleyWeight n k *
+      (((k:ℝ)+1)^2 / (n+k+2)^2) := by
+  unfold baileyBorweinBradleyWeight
+  rw [show n+(k+1)+1=n+k+1+1 by omega, Nat.factorial_succ (n+k+1), Nat.factorial_succ k]
+  push_cast
+  field_simp
+  ring
+
+private def leshchinerF (n k : ℕ) : ℝ :=
+  let s : ℝ := n+k+1
+  leshchinerWeight n k * ((1/s^2 - harmonicSquare n) / s)
+
+private def leshchinerG (n k : ℕ) : ℝ :=
+  let s : ℝ := n+k+1
+  let b : ℝ := 3*((n:ℝ)+1)^2 + (k:ℝ)^2 + 4*(k:ℝ)*((n:ℝ)+1)
+  leshchinerWeight n k * ((1 + b * (1/s^2 - harmonicSquare n)) / (2*(2*n+k+2)*s^2))
+
+private def baileyBorweinBradleyF (n k : ℕ) : ℝ :=
+  baileyBorweinBradleyWeight n k *
+    (harmonicSquare (n+k+1) - 4*harmonicSquare n - harmonicSquare k)
+
+private def baileyBorweinBradleyG (n k : ℕ) : ℝ :=
+  baileyBorweinBradleyF n k * ((3*((n:ℝ)+1)+2*k) / (2*(2*n+1)))
+
+private lemma leshchiner_recurrence (n k : ℕ) :
+    leshchinerF (n+1) k - leshchinerF n k = leshchinerG n (k+1) - leshchinerG n k := by
+  simp only [leshchinerF, leshchinerG, leshchinerWeight_succ_left, leshchinerWeight_succ_right,
+    harmonicSquare_succ n, Nat.cast_add, Nat.cast_one]
+  field_simp
+  ring
+
+private lemma baileyBorweinBradley_recurrence (n k : ℕ) :
+    baileyBorweinBradleyF (n+1) k - baileyBorweinBradleyF n k =
+      baileyBorweinBradleyG n (k+1) - baileyBorweinBradleyG n k := by
+  unfold baileyBorweinBradleyG baileyBorweinBradleyF
+  rw [baileyBorweinBradleyWeight_succ_left, baileyBorweinBradleyWeight_succ_right,
+    show n+1+k+1=n+k+1+1 by omega, show n+(k+1)+1=n+k+1+1 by omega,
+    harmonicSquare_succ (n+k+1), harmonicSquare_succ n, harmonicSquare_succ k]
+  push_cast
+  field_simp
+  ring
+
+private def zetaFourF (n k : ℕ) : ℝ := 6*leshchinerF n k - baileyBorweinBradleyF n k
+private def zetaFourG (n k : ℕ) : ℝ := 6*leshchinerG n k - baileyBorweinBradleyG n k
+
+private lemma zetaFour_recurrence (n k : ℕ) :
+    zetaFourF (n+1) k - zetaFourF n k = zetaFourG n (k+1) - zetaFourG n k := by
+  unfold zetaFourF zetaFourG
+  linear_combination 6 * leshchiner_recurrence n k - baileyBorweinBradley_recurrence n k
+
+private lemma range_sum_consecutive_difference (f : ℕ → ℝ) (N : ℕ) :
+    (∑ k ∈ range N, (f (k+1) - f k)) = f N - f 0 := by
+  induction N with
+  | zero => simp
+  | succ N hN => rw [sum_range_succ, hN]; ring
+
+private lemma zetaFour_rectangle (N : ℕ) :
+    (∑ k ∈ range N, zetaFourF 0 k) =
+      (∑ n ∈ range N, zetaFourG n 0) +
+      (∑ k ∈ range N, zetaFourF N k) - (∑ n ∈ range N, zetaFourG n N) := by
+  have H :
+      (∑ n ∈ range N, ∑ k ∈ range N, (zetaFourF (n+1) k - zetaFourF n k)) =
+        ∑ n ∈ range N, ∑ k ∈ range N, (zetaFourG n (k+1) - zetaFourG n k) :=
+    sum_congr rfl fun n _ => sum_congr rfl fun k _ => zetaFour_recurrence n k
+  rw [sum_comm] at H
+  have hl :
+      (∑ k ∈ range N, ∑ n ∈ range N, (zetaFourF (n+1) k - zetaFourF n k)) =
+        ∑ k ∈ range N, (zetaFourF N k - zetaFourF 0 k) :=
+    sum_congr rfl fun k _ => range_sum_consecutive_difference (fun n => zetaFourF n k) N
+  have hr :
+      (∑ n ∈ range N, ∑ k ∈ range N, (zetaFourG n (k+1) - zetaFourG n k)) =
+        ∑ n ∈ range N, (zetaFourG n N - zetaFourG n 0) :=
+    sum_congr rfl fun n _ => range_sum_consecutive_difference (zetaFourG n) N
+  rw [hl, hr, sum_sub_distrib, sum_sub_distrib] at H
+  linarith
+
+private lemma factorial_mul_le_factorial_add (n k : ℕ) :
+    (n ! : ℝ) * (k ! : ℝ) ≤ ((n+k)! : ℝ) := by
+  have he := Nat.choose_mul_factorial_mul_factorial (n := n+k) (k := n) (by omega)
+  rw [Nat.add_sub_cancel_left] at he
+  have hc : 1 ≤ (n+k).choose n := Nat.choose_pos (by omega)
+  exact_mod_cast (show n ! * k ! ≤ (n+k)! by
+    calc n ! * k ! = 1 * n ! * k ! := by simp
+      _ ≤ (n+k).choose n * n ! * k ! :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hc)
+      _ = (n+k)! := he)
+
+private lemma factorial_sq_le_factorial_two_mul (n : ℕ) :
+    (n ! : ℝ)^2 ≤ ((2*n)! : ℝ) := by
+  simpa only [two_mul, pow_two] using factorial_mul_le_factorial_add n n
+
+private lemma centralBinomial_ge_succ (n : ℕ) : (n : ℝ)+1 ≤ ((2*n).choose n : ℝ) := by
+  by_cases hn : n=0
+  · subst n
+    norm_num
+  have H := Nat.choose_le_choose n (show n+1 ≤ 2*n by omega)
+  rw [Nat.choose_succ_self_right] at H
+  exact_mod_cast H
+
+private lemma abs_leshchinerWeight_le (n k : ℕ) :
+    |leshchinerWeight n k| ≤ 1 / (2*(n:ℝ)+k+1) := by
+  unfold leshchinerWeight
+  rw [abs_div, abs_of_nonneg (by positivity : 0 ≤ (((2*n+k+1)! : ℕ) : ℝ)), abs_mul, abs_mul,
+    abs_pow, abs_neg, abs_one, one_pow, abs_of_nonneg (by positivity : 0 ≤ (k ! : ℝ)),
+    abs_of_nonneg (by positivity : 0 ≤ (n ! : ℝ)^2), one_mul]
+  have h : (k ! : ℝ) * (n ! : ℝ)^2 ≤ ((2*n+k)! : ℝ) := by
+    rw [mul_comm]
+    exact (mul_le_mul_of_nonneg_right (factorial_sq_le_factorial_two_mul n) (by positivity)).trans
+      (factorial_mul_le_factorial_add (2*n) k)
+  rw [Nat.factorial_succ (2*n+k)]
+  push_cast
+  rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+  simpa only [mul_comm (2*(n:ℝ)+k+1)] using
+    mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ 2*(n:ℝ)+k+1)
+
+private lemma baileyBorweinBradleyWeight_eq (n k : ℕ) :
+    baileyBorweinBradleyWeight n k =
+      1 / ((2*n).choose n : ℝ) * ((n ! : ℝ) * (k ! : ℝ) / ((n+k+1)! : ℝ))^2 := by
+  have hc : (0 : ℝ) < ((2*n).choose n : ℝ) := by exact_mod_cast Nat.choose_pos (by omega)
+  have he := Nat.choose_mul_factorial_mul_factorial (n := 2*n) (k := n) (by omega)
+  rw [show 2*n-n=n by omega] at he
+  have h : ((2*n).choose n : ℝ) * (n ! : ℝ)^2 = ((2*n)! : ℝ) := by
+    exact_mod_cast (show (2*n).choose n * n ! ^ 2 = (2*n)! by simpa [pow_two, mul_assoc] using he)
+  unfold baileyBorweinBradleyWeight
+  rw [← h]
+  field_simp
+
+private lemma baileyBorweinBradleyWeight_le (n k : ℕ) :
+    baileyBorweinBradleyWeight n k ≤ 1 / (((n:ℝ)+1)*(n+k+1)^2) := by
+  rw [baileyBorweinBradleyWeight_eq]
+  have hf :
+      (n ! : ℝ) * (k ! : ℝ) / ((n+k+1)! : ℝ) ≤ 1 / ((n:ℝ)+k+1) := by
+    rw [Nat.factorial_succ (n+k)]
+    push_cast
+    rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+    simpa only [mul_comm ((n:ℝ)+k+1)] using
+      mul_le_mul_of_nonneg_right (factorial_mul_le_factorial_add n k)
+        (by positivity : 0 ≤ (n:ℝ)+k+1)
+  have h1 := one_div_le_one_div_of_le (by positivity : 0 < (n:ℝ)+1) (centralBinomial_ge_succ n)
+  have h2 := pow_le_pow_left₀ (by positivity) hf 2
+  calc 1 / ((2*n).choose n : ℝ) * ((n ! : ℝ) * (k ! : ℝ) / ((n+k+1)! : ℝ))^2 ≤
+        (1 / ((n:ℝ)+1)) * (1 / ((n:ℝ)+k+1))^2 :=
+      mul_le_mul h1 h2 (by positivity) (by positivity)
+    _ = _ := by rw [one_div, one_div, one_div, mul_inv_rev, inv_pow, mul_comm]
+
+private lemma harmonicSquare_nonneg (n : ℕ) : 0 ≤ harmonicSquare n := by
+  unfold harmonicSquare
+  positivity
+
+private lemma exists_harmonicSquare_bound : ∃ C ≥ (1:ℝ), ∀ n, harmonicSquare n ≤ C := by
+  have h := (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
+  have hs : Summable (fun m : ℕ => 1 / ((m : ℝ)+1)^2) :=
+    (summable_nat_add_iff 1).mpr h |>.congr fun n => by simp
+  refine ⟨max 1 (∑' m : ℕ, 1 / ((m:ℝ)+1)^2), le_max_left _ _, fun n => ?_⟩
+  exact (hs.sum_le_tsum (range n) (fun _ _ => by positivity)).trans (le_max_right _ _)
+
+private lemma abs_sub_le_abs_add (a b : ℝ) : |a - b| ≤ |a| + |b| := by
+  simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
+
+private lemma abs_leshchiner_factor_le {C : ℝ} (hH : ∀ n, harmonicSquare n ≤ C)
+    (n k : ℕ) : |1 / ((n:ℝ)+k+1)^2 - harmonicSquare n| ≤ 1+C := by
+  calc |1 / ((n:ℝ)+k+1)^2 - harmonicSquare n| ≤
+      |1 / ((n:ℝ)+k+1)^2| + |harmonicSquare n| := abs_sub_le_abs_add _ _
+    _ ≤ 1+C := by
+      rw [abs_of_nonneg (by positivity : 0 ≤ 1 / ((n:ℝ)+k+1)^2),
+        abs_of_nonneg (harmonicSquare_nonneg n)]
+      refine add_le_add ?_ (hH n)
+      rw [div_le_iff₀ (by positivity), one_mul]
+      nlinarith [show 0 ≤ (n:ℝ)+(k:ℝ) by positivity]
+
+private lemma abs_baileyBorweinBradley_factor_le {C : ℝ}
+    (hH : ∀ n, harmonicSquare n ≤ C) (n k : ℕ) :
+    |harmonicSquare (n+k+1) - 4*harmonicSquare n - harmonicSquare k| ≤ 6*C := by
+  have h := abs_sub_le_abs_add (harmonicSquare (n+k+1) - 4*harmonicSquare n)
+    (harmonicSquare k)
+  have h' := abs_sub_le_abs_add (harmonicSquare (n+k+1)) (4*harmonicSquare n)
+  refine h.trans ((add_le_add h' (le_refl |harmonicSquare k|)).trans ?_)
+  rw [abs_of_nonneg (harmonicSquare_nonneg (n+k+1)), abs_of_nonneg (harmonicSquare_nonneg k),
+    abs_of_nonneg (mul_nonneg (by norm_num) (harmonicSquare_nonneg n))]
+  linarith [hH (n+k+1), hH n, hH k]
+
+private lemma abs_leshchinerF_le {C : ℝ} (hC : 1 ≤ C) (hH : ∀ n, harmonicSquare n ≤ C)
+    (n k : ℕ) : |leshchinerF n k| ≤ (1+C) / ((n:ℝ)+k+1)^2 := by
+  let s : ℝ := n+k+1
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hw : |leshchinerWeight n k| ≤ 1 / s :=
+    (abs_leshchinerWeight_le n k).trans (one_div_le_one_div_of_le hs
+      (by dsimp [s]; linarith [Nat.cast_nonneg (α := ℝ) n]))
+  change |leshchinerWeight n k * ((1/s^2-harmonicSquare n)/s)| ≤ (1+C)/s^2
+  rw [abs_mul, abs_div, abs_of_pos hs]
+  calc
+    _ ≤ (1/s)*((1+C)/s) := mul_le_mul hw
+      (div_le_div_of_nonneg_right (abs_leshchiner_factor_le hH n k) hs.le)
+      (by positivity) (by positivity)
+    _ = _ := by field_simp [hs.ne']
+
+private lemma abs_leshchinerG_le {C : ℝ} (hC : 1 ≤ C) (hH : ∀ n, harmonicSquare n ≤ C)
+    (n k : ℕ) : |leshchinerG n k| ≤ (1+3*(1+C)) / ((n:ℝ)+k+1)^2 := by
+  let s : ℝ := n+k+1
+  let t : ℝ := 2*n+k+2
+  let b : ℝ := 3*((n:ℝ)+1)^2 + (k:ℝ)^2 + 4*(k:ℝ)*((n:ℝ)+1)
+  have hs : 0 < s := by dsimp [s]; positivity
+  have ht : 0 < t := by dsimp [t]; positivity
+  have hsc : 1 ≤ s := by
+    dsimp [s]
+    linarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) k]
+  have hs2 : 1 ≤ s^2 := by nlinarith
+  have hb₀ : 0 ≤ b := by dsimp [b]; positivity
+  have hb : b ≤ 3*s^2 := by
+    dsimp [b,s]
+    nlinarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) k,
+      mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (Nat.cast_nonneg (α := ℝ) k)]
+  have hw : |leshchinerWeight n k| ≤ 1 / s :=
+    (abs_leshchinerWeight_le n k).trans (one_div_le_one_div_of_le hs
+      (by dsimp [s]; linarith [Nat.cast_nonneg (α := ℝ) n]))
+  have hst : s ≤ t := by dsimp [s,t]; linarith [Nat.cast_nonneg (α := ℝ) n]
+  have hCC : 0 ≤ 1+C := by linarith
+  have ha :
+      |1+b*(1/s^2 - harmonicSquare n)| ≤ (1+3*(1+C))*s^2 := by
+    calc
+      _ ≤ 1+b*|1/s^2-harmonicSquare n| := by
+        have hh := abs_add_le (1:ℝ) (b*(1/s^2-harmonicSquare n))
+        rwa [abs_one, abs_mul, abs_of_nonneg hb₀] at hh
+      _ ≤ 1+3*s^2*(1+C) := by
+        have hd : |1/s^2-harmonicSquare n| ≤ 1+C := abs_leshchiner_factor_le hH n k
+        gcongr
+      _ ≤ _ := by linarith
+  change |leshchinerWeight n k * ((1+b*(1/s^2-harmonicSquare n))/(2*t*s^2))| ≤
+    (1+3*(1+C))/s^2
+  rw [abs_mul, abs_div, abs_of_nonneg (by positivity : 0 ≤ 2*t*s^2)]
+  have hden : 0 < 2*t*s^2 := by positivity
+  have hbound :
+      |1+b*(1/s^2-harmonicSquare n)| / (2*t*s^2) ≤ (1+3*(1+C))/s := by
+    exact (div_le_div_of_nonneg_right ha hden.le).trans (by
+      rw [div_le_div_iff₀ hden hs]
+      have h : s ≤ 2*t := by linarith
+      nlinarith [mul_nonneg (by linarith : 0 ≤ 1+3*(1+C)) (sq_nonneg s),
+        mul_le_mul_of_nonneg_left h (show 0 ≤ (1+3*(1+C))*s^2 by positivity)])
+  calc
+    _ ≤ (1/s)*((1+3*(1+C))/s) := mul_le_mul hw hbound (by positivity) (by positivity)
+    _ = _ := by field_simp [hs.ne']
+
+private lemma abs_baileyBorweinBradleyF_le {C : ℝ}
+    (hH : ∀ n, harmonicSquare n ≤ C) (n k : ℕ) :
+    |baileyBorweinBradleyF n k| ≤ (6*C) / (((n:ℝ)+1)*(n+k+1)^2) := by
+  unfold baileyBorweinBradleyF
+  rw [abs_mul, abs_of_nonneg (by unfold baileyBorweinBradleyWeight; positivity)]
+  calc
+    _ ≤ (1 / (((n:ℝ)+1)*(n+k+1)^2))*(6*C) :=
+      mul_le_mul (baileyBorweinBradleyWeight_le n k)
+        (abs_baileyBorweinBradley_factor_le hH n k) (abs_nonneg _) (by positivity)
+    _ = _ := by ring
+
+private lemma abs_baileyBorweinBradleyG_le {C : ℝ} (hC : 0 ≤ C)
+    (hH : ∀ n, harmonicSquare n ≤ C) (n k : ℕ) :
+    |baileyBorweinBradleyG n k| ≤ (18*C) / (((n:ℝ)+1)^2*(n+k+1)) := by
+  let a : ℝ := n+1
+  let s : ℝ := n+k+1
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hb : (3*a+2*k) / (2*(2*n+1)) ≤ 3*s/a := by
+    rw [div_le_div_iff₀ (by positivity) ha]
+    dsimp [a,s]
+    nlinarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) k,
+      mul_nonneg (Nat.cast_nonneg (α := ℝ) n) (Nat.cast_nonneg (α := ℝ) k)]
+  change |baileyBorweinBradleyF n k * ((3*a+2*k)/(2*(2*n+1)))| ≤ 18*C/(a^2*s)
+  have hcoef : 0 ≤ (3*a+2*k) / (2*(2*n+1)) := by positivity
+  rw [abs_mul, abs_of_nonneg hcoef]
+  calc
+    _ ≤ (6*C)/(a*s^2) * (3*s/a) :=
+      mul_le_mul (abs_baileyBorweinBradleyF_le hH n k) hb hcoef (by positivity)
+    _ = _ := by
+      field_simp [ha.ne', hs.ne']
+      ring
+
+private lemma real_pSeries_succ_summable {p : ℕ} (hp : 1 < p) :
+    Summable (fun n : ℕ => 1/((n:ℝ)+1)^p) := by
+  have h := (Real.summable_one_div_nat_pow (p := p)).mpr hp
+  exact (summable_nat_add_iff 1).mpr h |>.congr fun n => by simp
+
+private lemma tendsto_zero_boundary_of_square_bound {f : ℕ → ℕ → ℝ} {M : ℝ}
+    (hM : 0 ≤ M) (h : ∀ N k, |f N k| ≤ M / ((N:ℝ)+1)^2) :
+    Tendsto (fun N => ∑ k ∈ range N, f N k) atTop (𝓝 0) := by
+  have ht := (tendsto_one_div_add_atTop_nhds_zero_nat).const_mul M
+  rw [mul_zero] at ht
+  refine squeeze_zero_norm (a := fun N : ℕ => M / ((N:ℝ)+1)) (fun N => ?_)
+    (ht.congr fun N => by ring)
+  refine (norm_sum_le _ _).trans ?_
+  simp only [Real.norm_eq_abs]
+  calc
+    (∑ k ∈ range N, |f N k|) ≤ ∑ _ ∈ range N, M / ((N:ℝ)+1)^2 :=
+      sum_le_sum fun k _ => h N k
+    _ = (N:ℝ) * (M / ((N:ℝ)+1)^2) := by simp
+    _ ≤ _ := by
+      rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_nonneg hM (Nat.cast_nonneg (α := ℝ) N)]
+
+private lemma tendsto_zero_zetaFour_row :
+    Tendsto (fun N => ∑ k ∈ range N, zetaFourF N k) atTop (𝓝 0) := by
+  obtain ⟨C, hC, hH⟩ := exists_harmonicSquare_bound
+  have hC₀ : 0 ≤ C := zero_le_one.trans hC
+  refine tendsto_zero_boundary_of_square_bound (M := 6*(1+C)+6*C) (by positivity) fun N k => ?_
+  let a : ℝ := N+1
+  let s : ℝ := N+k+1
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hS : a ≤ s := by dsimp [a,s]; linarith [Nat.cast_nonneg (α := ℝ) k]
+  have ha₁ : 1 ≤ a := by simp [a, Nat.cast_nonneg]
+  have hs2 := pow_le_pow_left₀ ha.le hS 2
+  have hs2' : a^2 ≤ a*s^2 := hs2.trans (le_mul_of_one_le_left (by positivity) ha₁)
+  unfold zetaFourF
+  calc
+    |6*leshchinerF N k - baileyBorweinBradleyF N k| ≤
+        6*|leshchinerF N k| + |baileyBorweinBradleyF N k| := by
+      simpa only [abs_mul, abs_of_nonneg (by norm_num : 0 ≤ (6:ℝ))] using
+        abs_sub_le_abs_add (6*leshchinerF N k) (baileyBorweinBradleyF N k)
+    _ ≤ 6*((1+C)/a^2)+(6*C)/a^2 := by
+      exact add_le_add (mul_le_mul_of_nonneg_left ((abs_leshchinerF_le hC hH N k).trans
+        (div_le_div_of_nonneg_left (by positivity) (by positivity) hs2)) (by norm_num))
+        ((abs_baileyBorweinBradleyF_le hH N k).trans
+          (div_le_div_of_nonneg_left (by positivity) (by positivity) hs2'))
+    _ = _ := by change _ = _ / a^2; ring
+
+private lemma tendsto_zero_leshchiner_column {C : ℝ} (hC : 1 ≤ C)
+    (hH : ∀ n, harmonicSquare n ≤ C) :
+    Tendsto (fun N => ∑ n ∈ range N, leshchinerG n N) atTop (𝓝 0) := by
+  have hC₀ : 0 ≤ C := zero_le_one.trans hC
+  refine tendsto_zero_boundary_of_square_bound (M := 1+3*(1+C)) (by positivity) fun N k => ?_
+  refine (abs_leshchinerG_le hC hH k N).trans ?_
+  apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+  exact pow_le_pow_left₀ (by positivity)
+    (by linarith [Nat.cast_nonneg (α := ℝ) k] : (N:ℝ)+1 ≤ (k:ℝ)+N+1) 2
+
+private lemma tendsto_zero_baileyBorweinBradley_column {C : ℝ} (hC : 0 ≤ C)
+    (hH : ∀ n, harmonicSquare n ≤ C) :
+    Tendsto (fun N => ∑ n ∈ range N, baileyBorweinBradleyG n N) atTop (𝓝 0) := by
+  let h (n : ℕ) := 1/((n:ℝ)+1)^2
+  have hh : Summable h := real_pSeries_succ_summable (p := 2) (by norm_num)
+  let M := (18*C)*(∑' n, h n)
+  have ht := (tendsto_one_div_add_atTop_nhds_zero_nat).const_mul M
+  rw [mul_zero] at ht
+  refine squeeze_zero_norm (a := fun N : ℕ => M/((N:ℝ)+1)) (fun N => ?_)
+    (ht.congr fun N => by ring)
+  refine (norm_sum_le _ _).trans ?_
+  simp only [Real.norm_eq_abs]
+  calc
+    _ ≤ ∑ n ∈ range N, ((18*C)/((N:ℝ)+1))*h n := by
+      apply sum_le_sum
+      intro n hn
+      refine (abs_baileyBorweinBradleyG_le hC hH n N).trans ?_
+      calc
+        (18*C) / (((n:ℝ)+1)^2*(n+N+1)) ≤
+            (18*C) / (((n:ℝ)+1)^2*((N:ℝ)+1)) := by
+          apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+          exact mul_le_mul_of_nonneg_left (by linarith [Nat.cast_nonneg (α := ℝ) n]) (by positivity)
+        _ = _ := by
+          dsimp only [h]
+          field_simp
+    _ = ((18*C)/((N:ℝ)+1)) * (∑ n ∈ range N, h n) := by rw [mul_sum]
+    _ ≤ ((18*C)/((N:ℝ)+1)) * (∑' n, h n) :=
+      mul_le_mul_of_nonneg_left (hh.sum_le_tsum (range N) fun _ _ => by unfold h; positivity)
+        (by positivity)
+    _ = _ := by dsimp only [M]; ring
+
+private lemma tendsto_zero_zetaFour_column :
+    Tendsto (fun N => ∑ n ∈ range N, zetaFourG n N) atTop (𝓝 0) := by
+  obtain ⟨C, hC, hH⟩ := exists_harmonicSquare_bound
+  have h := ((tendsto_zero_leshchiner_column hC hH).const_mul 6).sub
+    (tendsto_zero_baileyBorweinBradley_column (zero_le_one.trans hC) hH)
+  simpa only [mul_zero, sub_zero, zetaFourG, sum_sub_distrib, ← mul_sum] using h
+
+private def binomialFourthTerm (n : ℕ) : ℝ :=
+  1/((((n:ℝ)+1)^4) * ((2*n+2).choose (n+1) : ℝ))
+
+private lemma centralBinomial_succ_pos (n : ℕ) : (0 : ℝ) < ((2*n+2).choose (n+1) : ℝ) := by
+  exact_mod_cast Nat.choose_pos (by omega)
+
+private lemma factorial_two_succ_eq (n : ℕ) :
+    (((2*n+2)! : ℕ) : ℝ) = ((2*n+2).choose (n+1) : ℝ)*((n:ℝ)+1)^2*(n ! : ℝ)^2 := by
+  have he := Nat.choose_mul_factorial_mul_factorial (n := 2*n+2) (k := n+1) (by omega)
+  rw [show 2*n+2-(n+1)=n+1 by omega, Nat.factorial_succ n] at he
+  have he' : ((2*n+2).choose (n+1) : ℝ) * (((n:ℝ)+1)*(n ! : ℝ)) *
+      (((n:ℝ)+1)*(n ! : ℝ)) = (((2*n+2)! : ℕ) : ℝ) := by exact_mod_cast he
+  rw [← he']
+  ring
+
+private lemma leshchinerWeight_zero_right (n : ℕ) :
+    leshchinerWeight n 0 = 2/(((n:ℝ)+1)*((2*n+2).choose (n+1) : ℝ)) := by
+  unfold leshchinerWeight
+  simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, one_mul, add_zero]
+  have h := factorial_two_succ_eq n
+  calc
+    (n ! : ℝ)^2 / ((2*n+1)! : ℝ) =
+        (2*(n:ℝ)+2)*(n ! : ℝ)^2 / (((2*n+2)! : ℕ) : ℝ) := by
+      rw [show 2*n+2=2*n+1+1 by omega, Nat.factorial_succ (2*n+1)]
+      push_cast
+      field_simp
+      ring
+    _ = _ := by
+      rw [h]
+      have hc := centralBinomial_succ_pos n
+      field_simp
+
+private lemma baileyBorweinBradleyWeight_zero_right (n : ℕ) :
+    baileyBorweinBradleyWeight n 0 =
+      2*(2*(n:ℝ)+1)/(((n:ℝ)+1)^3*((2*n+2).choose (n+1) : ℝ)) := by
+  unfold baileyBorweinBradleyWeight
+  simp only [Nat.factorial_zero, Nat.cast_one, one_pow, mul_one, add_zero]
+  rw [Nat.factorial_succ n]
+  push_cast
+  calc
+    _ = ((2*(n:ℝ)+2)*(2*n+1))*(n ! : ℝ)^2 /
+        (((n:ℝ)+1)^2 * ((2*n+2)! : ℝ)) := by
+      rw [show 2*n+2=2*n+1+1 by omega, Nat.factorial_succ (2*n+1), Nat.factorial_succ (2*n)]
+      push_cast
+      field_simp
+      ring
+    _ = _ := by
+      rw [factorial_two_succ_eq]
+      have hc := centralBinomial_succ_pos n
+      field_simp
+
+private lemma zetaFourG_zero_right (n : ℕ) : zetaFourG n 0 = 9*binomialFourthTerm n := by
+  unfold zetaFourG leshchinerG baileyBorweinBradleyG baileyBorweinBradleyF binomialFourthTerm
+  rw [leshchinerWeight_zero_right, baileyBorweinBradleyWeight_zero_right]
+  simp only [Nat.cast_zero, add_zero, zero_pow (show (2:ℕ) ≠ 0 by decide), mul_zero]
+  rw [show harmonicSquare 0 = 0 by simp [harmonicSquare], sub_zero, harmonicSquare_succ n]
+  have hc := centralBinomial_succ_pos n
+  field_simp
+  ring
+
+private lemma leshchinerF_zero_left (k : ℕ) :
+    leshchinerF 0 k = (-1)^k/((k:ℝ)+1)^4 := by
+  unfold leshchinerF leshchinerWeight
+  simp only [harmonicSquare, range_zero, sum_empty, Nat.cast_zero, zero_add, sub_zero,
+    Nat.factorial_zero, Nat.cast_one, one_pow, mul_one, Nat.mul_zero]
+  rw [Nat.factorial_succ k]
+  push_cast
+  field_simp
+
+private lemma baileyBorweinBradleyF_zero_left (k : ℕ) :
+    baileyBorweinBradleyF 0 k = 1/((k:ℝ)+1)^4 := by
+  unfold baileyBorweinBradleyF baileyBorweinBradleyWeight
+  simp only [Nat.factorial_zero, Nat.cast_one, one_pow, one_mul, zero_add]
+  rw [harmonicSquare_succ k, show harmonicSquare 0 = 0 by simp [harmonicSquare]]
+  rw [Nat.factorial_succ k]
+  push_cast
+  field_simp
+  ring
+
+private lemma zetaFourF_zero_left (k : ℕ) :
+    zetaFourF 0 k = (6*(-1)^k-1)/((k:ℝ)+1)^4 := by
+  rw [zetaFourF, leshchinerF_zero_left, baileyBorweinBradleyF_zero_left]
+  ring
+
+private lemma sum_range_two_mul_pair (f : ℕ → ℝ) (N : ℕ) :
+    (∑ k ∈ range (2*N), f k) = ∑ k ∈ range N, (f (2*k) + f (2*k+1)) := by
+  induction N with
+  | zero => simp
+  | succ N hN =>
+    rw [show 2*(N+1)=2*N+1+1 by omega, sum_range_succ, sum_range_succ, hN, sum_range_succ]
+    ring
+
+private lemma binomialFourthTerm_summable : Summable binomialFourthTerm := by
+  have ha := real_pSeries_succ_summable (p := 4) (by norm_num)
+  refine Summable.of_norm_bounded ha fun n => ?_
+  have hc : (1 : ℝ) ≤ ((2*n+2).choose (n+1) : ℝ) := by
+    exact_mod_cast Nat.choose_pos (by omega)
+  rw [Real.norm_eq_abs, abs_of_nonneg (by unfold binomialFourthTerm; positivity)]
+  exact one_div_le_one_div_of_le (by positivity) (le_mul_of_one_le_right (by positivity) hc)
+
+private lemma tendsto_zetaFour_initial_row :
+    Tendsto (fun N => ∑ k ∈ range (2*N), zetaFourF 0 k) atTop
+      (𝓝 ((17/4)*(∑' n : ℕ, 1/((n:ℝ)+1)^4))) := by
+  let a (n : ℕ) : ℝ := 1/((n:ℝ)+1)^4
+  let K := ∑' n, a n
+  have ha : Summable a := real_pSeries_succ_summable (by norm_num)
+  have hindex : Tendsto (fun N : ℕ => 2*N) atTop atTop := by
+    exact tendsto_atTop_mono (fun N => show N ≤ 2*N by omega) tendsto_id
+  have hpair := ha.hasSum.tendsto_sum_nat.comp hindex
+  have heven (n : ℕ) : a (2*n+1) = (1/16)*a n := by
+    unfold a
+    push_cast
+    rw [show (2:ℝ)*n+1+1=2*((n:ℝ)+1) by ring, mul_pow]
+    field_simp
+    norm_num
+  have hpair' :
+      Tendsto (fun N => ∑ k ∈ range N, (a (2*k) + a (2*k+1))) atTop (𝓝 K) := by
+    simpa only [Function.comp_def, sum_range_two_mul_pair] using hpair
+  have h := (hpair'.const_mul 5).sub ((ha.hasSum.tendsto_sum_nat.const_mul 12).const_mul (1/16))
+  have hlim : 5*K - 1/16*(12*K) = (17/4)*K := by ring
+  rw [hlim] at h
+  refine h.congr fun N => ?_
+  rw [sum_range_two_mul_pair, mul_sum, mul_sum, mul_sum, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro k hk
+  rw [zetaFourF_zero_left, zetaFourF_zero_left, show (-1:ℝ)^(2*k)=1 by rw [pow_mul]; norm_num,
+    pow_succ (-1:ℝ) (2*k), show (-1:ℝ)^(2*k)=1 by rw [pow_mul]; norm_num]
+  change 5*(a (2*k)+a (2*k+1))-1/16*(12*a k) = _
+  have he : (1/16:ℝ)*(12*a k) = 12*a (2*k+1) := by rw [heven]; ring
+  rw [he]
+  dsimp only [a]
+  ring
+
+private lemma tsum_binomialFourthTerm_eq :
+    (9 : ℝ) * (∑' n, binomialFourthTerm n) = (17/4)*(∑' n : ℕ, 1/((n:ℝ)+1)^4) := by
+  have hindex : Tendsto (fun N : ℕ => 2*N) atTop atTop :=
+    tendsto_atTop_mono (fun N => show N ≤ 2*N by omega) tendsto_id
+  have h := (binomialFourthTerm_summable.hasSum.tendsto_sum_nat.comp hindex).const_mul 9
+  have hcol :
+      Tendsto (fun N => ∑ n ∈ range (2*N), zetaFourG n 0) atTop
+        (𝓝 ((9:ℝ)*(∑' n, binomialFourthTerm n))) := by
+    simpa only [Function.comp_def, zetaFourG_zero_right, ← mul_sum] using h
+  have hs := (hcol.add (tendsto_zero_zetaFour_row.comp hindex)).sub
+    (tendsto_zero_zetaFour_column.comp hindex)
+  rw [add_zero, sub_zero] at hs
+  have ht := hs.congr (fun N => (zetaFour_rectangle (2*N)).symm)
+  exact tendsto_nhds_unique ht tendsto_zetaFour_initial_row
+
 /-- DLMF 25.6.10: `ζ(4) = (36/17) ∑_{k≥1} 1/(k⁴ binom(2k, k))`. -/
 @[dlmf 25.6.E10]
 theorem hasSum_riemannZeta_four_central_binom :
     HasSum (fun k : ℕ => (36 / 17 : ℂ) /
         (((k : ℂ) + 1) ^ 4 * ((2 * k + 2).choose (k + 1) : ℂ))) (riemannZeta 4) := by
-  sorry
+  let K : ℝ := ∑' n : ℕ, 1/((n:ℝ)+1)^4
+  have hsum : HasSum (fun n => (36/17:ℝ) * binomialFourthTerm n) K := by
+    convert binomialFourthTerm_summable.hasSum.mul_left (36/17:ℝ) using 1
+    have H := tsum_binomialFourthTerm_eq
+    change (9:ℝ)*(∑' n, binomialFourthTerm n) = (17/4)*K at H
+    linarith
+  have hz : riemannZeta 4 = (K : ℂ) := by
+    rw [zeta_eq_tsum_one_div_nat_add_one_cpow (by norm_num), Complex.ofReal_tsum]
+    refine tsum_congr fun n => ?_
+    push_cast
+    rw [show (4 : ℂ) = ((4 : ℕ) : ℂ) by norm_num, cpow_natCast]
+  rw [hz]
+  convert (Complex.ofRealCLM.hasSum hsum) using 1
+  · funext k
+    simp only [binomialFourthTerm, ofRealCLM_apply]
+    push_cast
+    ring
+  · simp
+
+end
 
 
 end DLMF.Zeta

@@ -30,6 +30,7 @@ The root-uniqueness and sign arguments use `Complex.sq_sqrt` and
 
 * `sqrt_eq_of_sq_eq_of_re_pos`: uniqueness in the open right half-plane.
 * `sqrt_im_nonpos_of_im_neg`: the imaginary sign on the lower half-plane.
+* `eq_sqrt_of_antitone_re_cube`: the principal branch is preserved on progressive paths.
 * `exists_analyticOnNhd_factor_of_sq_mul_eq_sub_pow`: an analytic unit factor for a
   continuous square-root branch on a rotated slit disc.
 
@@ -113,6 +114,84 @@ theorem continuous_re_cpow_three_div_two :
 theorem cpow_three_div_two_conj_re (z : ℂ) :
     ((star z) ^ (3 / 2 : ℂ)).re = (z ^ (3 / 2 : ℂ)).re := by
   simp only [cpow_three_div_two_re, star_def, conj_re, norm_conj]
+
+private theorem re_cube (z : ℂ) : (z ^ 3).re = z.re * (z.re ^ 2 - 3 * z.im ^ 2) := by
+  simp only [pow_succ, pow_zero, one_mul, mul_re, mul_im]
+  ring
+
+/-- A continuous square-root lift that starts in the right half-plane cannot
+reach the imaginary axis while the real part of its cube is decreasing, except
+by reaching zero. -/
+theorem re_pos_of_antitone_re_cube {w : ℝ → ℂ}
+    (hw : ContinuousOn w (Icc 0 1)) (h₀ : 0 < (w 0).re)
+    (hanti : AntitoneOn (fun t => (w t ^ 3).re) (Icc 0 1))
+    (hne : ∀ t ∈ Ico (0 : ℝ) 1, w t ≠ 0) {t : ℝ}
+    (ht : t ∈ Icc 0 1) (htne : w t ≠ 0) : 0 < (w t).re := by
+  by_contra! h
+  let Z := {s ∈ Icc (0 : ℝ) t | (w s).re = 0}
+  have hwre := continuous_re.comp_continuousOn hw
+  have hwim := continuous_im.comp_continuousOn hw
+  have hc : ContinuousOn (fun s => (w s).re) (Icc (0 : ℝ) t) :=
+    hwre.mono (Icc_subset_Icc_right ht.2)
+  have hz : Z.Nonempty := by
+    obtain ⟨s, hs, hzero⟩ := intermediate_value_Icc' ht.1 hc ⟨h, h₀.le⟩
+    exact ⟨s, hs, hzero⟩
+  have hcomp : IsCompact Z :=
+    isCompact_Icc.of_isClosed_subset
+      (hc.preimage_isClosed_of_isClosed isClosed_Icc (isClosed_singleton (x := (0 : ℝ))))
+      (fun _ hs => hs.1)
+  obtain ⟨r, hr⟩ := hcomp.exists_isLeast hz
+  have hrI : r ∈ Icc (0 : ℝ) t := hr.1.1
+  have hR : (w r).re = 0 := hr.1.2
+  have hrpos : 0 < r := lt_of_le_of_ne hrI.1 (by
+    rintro rfl
+    exact h₀.ne' hR)
+  have hwr : w r ≠ 0 := by
+    rcases hrI.2.eq_or_lt with rfl | hrlt
+    · exact htne
+    · exact hne _ ⟨hrI.1, hrlt.trans_le ht.2⟩
+  have hi : (w r).im ≠ 0 := by
+    intro he
+    exact hwr (Complex.ext hR he)
+  have hleft (s : ℝ) (hs : s ∈ Ioo (0 : ℝ) r) : 0 < (w s).re := by
+    by_contra! hs'
+    obtain ⟨q, hq, hqz⟩ := intermediate_value_Icc' hs.1.le
+      (hc.mono (Icc_subset_Icc_right (hs.2.le.trans hrI.2))) ⟨hs', h₀.le⟩
+    exact (hq.2.trans_lt hs.2).not_ge (hr.2 ⟨Icc_subset_Icc_right
+      (hs.2.le.trans hrI.2) hq, hqz⟩)
+  let H := fun s => (w s).re ^ 2 - 3 * (w s).im ^ 2
+  have hH : ContinuousOn H (Icc (0 : ℝ) t) :=
+    ((hwre.pow 2).sub (continuousOn_const.mul (hwim.pow 2))).mono
+      (Icc_subset_Icc_right ht.2)
+  have hin : H r < 0 := by dsimp only [H]; rw [hR]; nlinarith [sq_pos_of_ne_zero hi]
+  have : NeBot (𝓝[Ioo (0 : ℝ) r] r) := right_nhdsWithin_Ioo_neBot hrpos
+  have hsub : Ioo (0 : ℝ) r ⊆ Icc (0 : ℝ) t := fun _ hs => ⟨hs.1.le, hs.2.le.trans hrI.2⟩
+  have hcont := (hH r hrI).mono hsub
+  have hmem : ∀ᶠ s in 𝓝[Ioo (0 : ℝ) r] r, s ∈ Ioo (0 : ℝ) r := self_mem_nhdsWithin
+  have hsmall : ∀ᶠ s in 𝓝[Ioo (0 : ℝ) r] r, H s < 0 :=
+    hcont.tendsto (Iio_mem_nhds hin)
+  obtain ⟨s, hs, hineq⟩ := (hmem.and hsmall).exists
+  have hnr := hanti (show s ∈ Icc 0 1 from ⟨hs.1.le, hs.2.le.trans (hrI.2.trans ht.2)⟩)
+    (Icc_subset_Icc_right ht.2 hrI) hs.2.le
+  change (w r ^ 3).re ≤ (w s ^ 3).re at hnr
+  rw [re_cube, re_cube, hR, zero_mul] at hnr
+  exact (mul_neg_of_pos_of_neg (hleft s hs) hineq).not_ge hnr
+
+/-- The cube of the principal square root is the principal three-halves power. -/
+theorem sqrt_pow_three_eq_cpow (z : ℂ) : sqrt z ^ 3 = z ^ (3 / 2 : ℂ) := by
+  rw [Complex.sqrt, ← cpow_nat_mul]
+  congr 1
+
+/-- A progressive square-root lift that starts in the principal branch stays
+there, including a possible zero at the terminal point. -/
+theorem eq_sqrt_of_antitone_re_cube {w : ℝ → ℂ}
+    (hw : ContinuousOn w (Icc 0 1)) (h₀ : 0 < (w 0).re)
+    (hanti : AntitoneOn (fun t => (w t ^ 3).re) (Icc 0 1))
+    (hne : ∀ t ∈ Ico (0 : ℝ) 1, w t ≠ 0) {t : ℝ} (ht : t ∈ Icc 0 1) :
+    w t = sqrt (w t ^ 2) := by
+  rcases eq_or_ne (w t) 0 with ht₀ | ht₀
+  · simp [ht₀]
+  · exact (sqrt_eq_of_sq_eq_of_re_pos rfl (re_pos_of_antitone_re_cube hw h₀ hanti hne ht ht₀)).symm
 
 /-- A continuous square-root branch of an even monomial times nonvanishing analytic data
 has an analytic nonvanishing unit factor on the whole disc. The rotated slit fixes its sign;

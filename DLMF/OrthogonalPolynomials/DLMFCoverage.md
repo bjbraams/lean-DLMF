@@ -380,6 +380,10 @@ Every numbered equation and table extracted from the visited source pages is lis
 
 ### §18.14
 
+For 18.14.27 both the DLMF formula and the Lean statement include the factor
+`(λ+1)_m / m!` in addition to the weight indexed by `n-m`.
+At `n=1, x=0, β=λ=−1/2` the weighted sum is zero.
+
 | DLMF | Local declaration or Mathlib record |
 | --- | --- |
 | [18.14.E1](https://dlmf.nist.gov/18.14.E1) | [jacobi_bound_at_one](../OrthogonalPolynomials/BoundsZeros.lean) (line 67; local) |
@@ -409,7 +413,7 @@ Every numbered equation and table extracted from the visited source pages is lis
 | [18.14.E24](https://dlmf.nist.gov/18.14.E24) | — Not separately tagged; see section review. |
 | [18.14.E25](https://dlmf.nist.gov/18.14.E25) | [jacobi_positive_weighted_sum](../OrthogonalPolynomials/BoundsZeros.lean) (line 404; local) |
 | [18.14.E26](https://dlmf.nist.gov/18.14.E26) | [jacobi_positive_sum](../OrthogonalPolynomials/BoundsZeros.lean) (line 411; local) |
-| [18.14.E27](https://dlmf.nist.gov/18.14.E27) | [laguerrePolynomialL_positive_weighted_sum](../OrthogonalPolynomials/BoundsZeros.lean) (line 417; local) |
+| [18.14.E27](https://dlmf.nist.gov/18.14.E27) | [laguerrePolynomialL_positive_weighted_sum](BoundsZeros/PointwiseAndZeroBounds.lean#L615) (admitted, with both Pochhammer weights). |
 | [18.14.i](https://dlmf.nist.gov/18.14.i) | [Polynomial.Chebyshev.abs_eval_T_real_le_one](../OrthogonalPolynomials/MathlibCoverage.lean) (line 235; Mathlib comment) |
 
 ### §18.15

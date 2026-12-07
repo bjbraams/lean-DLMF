@@ -698,9 +698,11 @@ tagged declarations:
 - **Integrals** (28.28). The paths `𝓛_1`, `𝓛_3`, `𝓛_4` of 28.28.6 are realized as specific
   polygonal paths with vertical rays (`mathieuPathIntegral`). DLMF says only that `η₁`, `η₂`
   are real constants. In fact the rays must lie in the valleys of `e^{2ihw}`, so the theorems
-  carry `MathieuPathValley z α η₁ η₂`, an explicit condition in terms of
-  `arg(cosh(z ± iα) ± i)`. 28.28.10 becomes the hypotheses
-  `0 < Im(h(cosh z ± 1))`. The functions `R(z, t)` and `φ(z, t)` of 28.28.18–19 are defined
+  carry `MathieuPathValley z α η₁ η₂` with the A&S 20.7.16 phases
+  `arg(cosh(z ± iα) ± 1)` (p. 736). The path identities use
+  `Re z > 0` and `|Im z| + |α| < π` to fix the continuations.
+  The Laplace identities use the outgoing half strip `Re z > 0`,
+  `0 < Im z < π`. The functions `R(z, t)` and `φ(z, t)` of 28.28.18–19 are defined
   by explicit logarithms that are analytic for `Re z > 0`. Their defining identities are
   proved (`mathieuKernelR_sq`, `mathieuKernelR_zero`, `exp_two_I_mathieuKernelPhi`,
   `mathieuKernelPhi_zero`). 28.28.21 uses the `4/π ∫₀^{π/2}` form. Nonvanishing hypotheses
@@ -737,6 +739,16 @@ tagged declarations:
    `fe_{2n}` is odd; at `y = −0.3` the lower sign gives `0.4211` against `0.4207`, at
    `y = π + 0.3` the printed range gives `±2.05` against `−0.4207`); the statement uses the
    corrected range.
+
+4. **28.28.6–14, path and branch conditions.** At `α = η₁ = η₂ = 0`
+   the path kernels in 28.28.7 and 28.28.9 agree at `z` and `−z` even
+   when their rays are in decay valleys. The resulting evenness contradicts
+   the radial Wronskians or the Floquet multiplier. The phase condition
+   (28.28.10) also permits reflection, which contradicts the radial parity
+   required by 28.28.11–14. The outgoing half-strip forms of 28.28.11 and
+   28.28.14 are proved. The path formulas and the two odd-input Laplace
+   formulas 28.28.12–13 are admitted with the corrected restrictions.
+   [Source errata](reports/DLMFErrata.tex)
 
 ## Part C: prose, informal and excluded items
 
@@ -866,16 +878,16 @@ tagged declarations:
 - [28.28.E4](https://dlmf.nist.gov/28.28.E4): [`DLMF.Mathieu.integral_dw_exp_mathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L147) (proved). Integral equation.
 - [28.28.E5](https://dlmf.nist.gov/28.28.E5): [`DLMF.Mathieu.integral_dw_exp_mathieuSe`](DLMF/Mathieu/Modified/Integrals.lean#L161) (proved). Integral equation.
 - [28.28.E6](https://dlmf.nist.gov/28.28.E6): [`DLMF.Mathieu.mathieuPathIntegral`](DLMF/Mathieu/Modified/Basic/IntegralKernels.lean#L56) (definition); [`DLMF.Mathieu.pathIntegral_exp_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L175) (admitted). The integral along the path `𝓛_j` of DLMF 28.28.6, realized as a polygonal path with vertical rays; Integral representation along `𝓛_j`.
-- [28.28.E7](https://dlmf.nist.gov/28.28.E7): [`DLMF.Mathieu.pathIntegral_exp_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L175) (admitted). Integral representation along `𝓛_j`.
-- [28.28.E8](https://dlmf.nist.gov/28.28.E8): [`DLMF.Mathieu.pathIntegral_dw_exp_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L187) (admitted). Integral representation along `𝓛_j`.
-- [28.28.E9](https://dlmf.nist.gov/28.28.E9): [`DLMF.Mathieu.pathIntegral_one_exp_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L200) (admitted). Integral representation along `𝓛_1`.
-- [28.28.E10](https://dlmf.nist.gov/28.28.E10): [`DLMF.Mathieu.integral_exp_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L212) (admitted); [`DLMF.Mathieu.integral_exp_cosh_modMathieuSe`](DLMF/Mathieu/Modified/Integrals.lean#L227) (admitted); [`DLMF.Mathieu.integral_exp_cosh_modMathieuFe`](DLMF/Mathieu/Modified/Integrals.lean#L242) (admitted); [`DLMF.Mathieu.integral_exp_cosh_modMathieuGe`](DLMF/Mathieu/Modified/Integrals.lean#L256) (admitted). Laplace-type integral.
-- [28.28.E11](https://dlmf.nist.gov/28.28.E11): [`DLMF.Mathieu.integral_exp_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L212) (admitted). Laplace-type integral. **Corrected**: factor e^{iνπ/2}, not e^{iνπ} (see Corrections).
-- [28.28.E12](https://dlmf.nist.gov/28.28.E12): [`DLMF.Mathieu.integral_exp_cosh_modMathieuSe`](DLMF/Mathieu/Modified/Integrals.lean#L227) (admitted). Laplace-type integral.
-- [28.28.E13](https://dlmf.nist.gov/28.28.E13): [`DLMF.Mathieu.integral_exp_cosh_modMathieuFe`](DLMF/Mathieu/Modified/Integrals.lean#L242) (admitted). Laplace-type integral.
-- [28.28.E14](https://dlmf.nist.gov/28.28.E14): [`DLMF.Mathieu.integral_exp_cosh_modMathieuGe`](DLMF/Mathieu/Modified/Integrals.lean#L256) (admitted). Laplace-type integral.
-- [28.28.E15](https://dlmf.nist.gov/28.28.E15): [`DLMF.Mathieu.integral_cos_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L384) (admitted). Cosine transform.
-- [28.28.E16](https://dlmf.nist.gov/28.28.E16): [`DLMF.Mathieu.integral_sin_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L394) (admitted). Sine transform. **Corrected**: overall sign of the right-hand side and the range of the lower sign (see Corrections).
+- [28.28.E7](https://dlmf.nist.gov/28.28.E7): [`DLMF.Mathieu.pathIntegral_exp_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L182) (admitted). The right-hand radial branch and the ray phases are fixed.
+- [28.28.E8](https://dlmf.nist.gov/28.28.E8): [`DLMF.Mathieu.pathIntegral_dw_exp_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L193) (admitted). The derivative formula uses the same branch and ray conditions.
+- [28.28.E9](https://dlmf.nist.gov/28.28.E9): [`DLMF.Mathieu.pathIntegral_one_exp_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L207) (admitted). The right-hand radial branch and the ray phases are fixed.
+- [28.28.E10](https://dlmf.nist.gov/28.28.E10): The phase condition is used on the outgoing half strip. [`DLMF.Mathieu.integral_exp_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L220) (proved), [`DLMF.Mathieu.integral_exp_cosh_modMathieuSe`](DLMF/Mathieu/Modified/Integrals.lean#L233) (admitted), [`DLMF.Mathieu.integral_exp_cosh_modMathieuFe`](DLMF/Mathieu/Modified/Integrals.lean#L245) (admitted), [`DLMF.Mathieu.integral_exp_cosh_modMathieuGe`](DLMF/Mathieu/Modified/Integrals.lean#L269) (proved).
+- [28.28.E11](https://dlmf.nist.gov/28.28.E11): [`DLMF.Mathieu.integral_exp_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L220) (proved). The outgoing half strip and the factor `e^{iνπ/2}` are used.
+- [28.28.E12](https://dlmf.nist.gov/28.28.E12): [`DLMF.Mathieu.integral_exp_cosh_modMathieuSe`](DLMF/Mathieu/Modified/Integrals.lean#L233) (admitted). The identity is stated on the outgoing half strip.
+- [28.28.E13](https://dlmf.nist.gov/28.28.E13): [`DLMF.Mathieu.integral_exp_cosh_modMathieuFe`](DLMF/Mathieu/Modified/Integrals.lean#L245) (admitted). The identity is stated on the outgoing half strip.
+- [28.28.E14](https://dlmf.nist.gov/28.28.E14): [`DLMF.Mathieu.integral_exp_cosh_modMathieuGe`](DLMF/Mathieu/Modified/Integrals.lean#L269) (proved). The identity is proved on the outgoing half strip.
+- [28.28.E15](https://dlmf.nist.gov/28.28.E15): [`DLMF.Mathieu.integral_cos_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L325) (proved). Cosine transform.
+- [28.28.E16](https://dlmf.nist.gov/28.28.E16): [`DLMF.Mathieu.integral_sin_cosh_modMathieuCe`](DLMF/Mathieu/Modified/Integrals.lean#L339) (proved). Sine transform with the corrected sign and range.
 - [28.28.E17](https://dlmf.nist.gov/28.28.E17): [`DLMF.Mathieu.integral_cyl_mathieuMe`](DLMF/Mathieu/Modified/Integrals.lean#L510) (admitted). Integral of a product with a Bessel function.
 - [28.28.E18](https://dlmf.nist.gov/28.28.E18): [`DLMF.Mathieu.mathieuKernelR`](DLMF/Mathieu/Modified/Basic/IntegralKernels.lean#L86) (definition); [`DLMF.Mathieu.mathieuKernelR_sq`](DLMF/Mathieu/Modified/Integrals.lean#L423) (proved); [`DLMF.Mathieu.mathieuKernelR_zero`](DLMF/Mathieu/Modified/Integrals.lean#L456) (proved). `R(z, t)` of DLMF 28.28.18; `R(z, t)² = ½(cosh 2z + cos 2t)` , `Re z > 0`, real `t`.
 - [28.28.E19](https://dlmf.nist.gov/28.28.E19): [`DLMF.Mathieu.mathieuKernelPhi`](DLMF/Mathieu/Modified/Basic/IntegralKernels.lean#L97) (definition); [`DLMF.Mathieu.exp_two_I_mathieuKernelPhi`](DLMF/Mathieu/Modified/Integrals.lean#L470) (proved); [`DLMF.Mathieu.mathieuKernelPhi_zero`](DLMF/Mathieu/Modified/Integrals.lean#L505) (proved). `φ(z, t)` of DLMF 28.28.19; `e^{2iφ} = cosh(z + it) / cosh(z - it)` , `Re z > 0`, real `t`.

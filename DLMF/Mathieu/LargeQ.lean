@@ -7,6 +7,15 @@ module
 
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 public import DLMF.Mathieu.Basic.Functions
+public import DLMF.Mathieu.SipsData
+import all DLMF.Mathieu.LargeQSips
+import all DLMF.Mathieu.LargeQModeProfiles
+import all DLMF.Mathieu.LargeQModeComparison
+import all DLMF.Mathieu.OscillatorLimit
+import DLMF.Mathieu.LargeQEigenvalues
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Asymptotic expansions for large `q` (DLMF §28.8)
@@ -22,6 +31,7 @@ probabilists' Hermite polynomial `Polynomial.hermite m`).
   (DLMF 28.8.1).
 * `mathieuB_sub_mathieuA_large_q`: the exponentially small gap `b_{m+1} - a_m` (DLMF 28.8.2).
 * `mathieu_sips`: Sips' expansions (DLMF 28.8.3–28.8.7).
+* `Sips.tendsto_normalized`: the common leading profile of the two expansions.
 * `mathieu_goldstein`: Goldstein's expansions (DLMF 28.8.8–28.8.12).
 
 ## Implementation notes
@@ -63,6 +73,17 @@ theorem mathieuA_large_q (m : ℕ) :
         (2 ^ 20 * h ^ 4) -
       (527 * (2 * m + 1 : ℝ) ^ 7 + 15617 * (2 * m + 1) ^ 5 + 69001 * (2 * m + 1) ^ 3 +
         41607 * (2 * m + 1)) / (2 ^ 25 * h ^ 5))) =O[atTop] (fun h => h⁻¹ ^ 6) := by
+  simpa using OscillatorExpansion.characteristicValue_large_q_expansion false m
+
+/-- **DLMF 28.8.2**: as `h → +∞`,
+`b_{m+1}(h²) - a_m(h²) = 2^{4m+5}/m! (2/π)^{1/2} h^{m+3/2} e^{-4h}
+(1 - (6m²+14m+7)/(32h) + O(h⁻²))`. -/
+@[dlmf 28.8.E2]
+theorem mathieuB_sub_mathieuA_large_q (m : ℕ) :
+    ∃ ε : ℝ → ℝ, ε =O[atTop] (fun h => h⁻¹ ^ 2) ∧ ∀ᶠ h in atTop,
+      mathieuB (m + 1) (h ^ 2) - mathieuA m (h ^ 2) =
+        2 ^ (4 * m + 5) / (m.factorial : ℝ) * Real.sqrt (2 / π) * h ^ ((m : ℝ) + 3 / 2) *
+          Real.exp (-4 * h) * (1 - (6 * (m : ℝ) ^ 2 + 14 * m + 7) / (32 * h) + ε h) := by
   sorry
 
 /-- **DLMF 28.8.1** (`b_{m+1}`): `b_{m+1}(h²)` has the same expansion as `a_m(h²)`. -/
@@ -76,18 +97,7 @@ theorem mathieuB_large_q (m : ℕ) :
         (2 ^ 20 * h ^ 4) -
       (527 * (2 * m + 1 : ℝ) ^ 7 + 15617 * (2 * m + 1) ^ 5 + 69001 * (2 * m + 1) ^ 3 +
         41607 * (2 * m + 1)) / (2 ^ 25 * h ^ 5))) =O[atTop] (fun h => h⁻¹ ^ 6) := by
-  sorry
-
-/-- **DLMF 28.8.2**: as `h → +∞`,
-`b_{m+1}(h²) - a_m(h²) = 2^{4m+5}/m! (2/π)^{1/2} h^{m+3/2} e^{-4h}
-(1 - (6m²+14m+7)/(32h) + O(h⁻²))`. -/
-@[dlmf 28.8.E2]
-theorem mathieuB_sub_mathieuA_large_q (m : ℕ) :
-    ∃ ε : ℝ → ℝ, ε =O[atTop] (fun h => h⁻¹ ^ 2) ∧ ∀ᶠ h in atTop,
-      mathieuB (m + 1) (h ^ 2) - mathieuA m (h ^ 2) =
-        2 ^ (4 * m + 5) / (m.factorial : ℝ) * Real.sqrt (2 / π) * h ^ ((m : ℝ) + 3 / 2) *
-          Real.exp (-4 * h) * (1 - (6 * (m : ℝ) ^ 2 + 14 * m + 7) / (32 * h) + ε h) := by
-  sorry
+  simpa using OscillatorExpansion.characteristicValue_large_q_expansion true m
 
 /-! ### Sips' expansions (§28.8(ii)) -/
 
@@ -133,7 +143,28 @@ theorem mathieu_sips (m : ℕ) (R : ℝ) :
         mathieuCe m (x p.1 p.2) (p.1 ^ 2) = Chat p.1 * ((U p.1 p.2 + V p.1 p.2 : ℝ) + ε₁ p) ∧
         mathieuSe (m + 1) (x p.1 p.2) (p.1 ^ 2) / Real.sin (x p.1 p.2) =
           Shat p.1 * ((U p.1 p.2 - V p.1 p.2 : ℝ) + ε₂ p) := by
-  sorry
+  simpa only [SipsComparison.commonProfile, SipsComparison.oppositeProfile,
+    SipsComparison.cosineScale, SipsComparison.sineScale, Sips.argument, Sips.scale, Sips.profile,
+    SipsComparison.cosineNormFactor_inv, SipsComparison.sineNormFactor_inv]
+      using SipsComparison.exists_errors m R
+
+namespace Sips
+
+/-- Pointwise leading limit of both Sips expansions, with their common normalization. -/
+theorem tendsto_normalized (m : ℕ) {R ξ : ℝ} (hξ : ξ ∈ Icc (-R) R) :
+    Tendsto (fun h : ℝ => (mathieuCe m (argument h ξ) (h ^ 2)).re / scale m h)
+        atTop (𝓝 (profile m ξ)) ∧
+      Tendsto (fun h : ℝ => (mathieuSe (m + 1) (argument h ξ) (h ^ 2)).re / scale m h)
+        atTop (𝓝 (profile m ξ)) := by
+  constructor
+  · simpa only [SipsComparison.normalizedAngular, SipsComparison.angularMode,
+      OscillatorLimit.mode, Bool.false_eq_true, ite_false, SipsComparison.sipsProfile_eq_profile]
+      using SipsComparison.tendsto_normalizedAngular false m hξ
+  · simpa only [SipsComparison.normalizedAngular, SipsComparison.angularMode,
+      OscillatorLimit.mode, ite_true, SipsComparison.sipsProfile_eq_profile]
+      using SipsComparison.tendsto_normalizedAngular true m hξ
+
+end Sips
 
 /-! ### Goldstein's expansions (§28.8(iii)) -/
 

@@ -5,7 +5,10 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+import DLMF.AlgebraicAnalytic.Complex.NumbersAndMappings
+import DLMFMathlib.Analysis.Complex.GreatPicard
 import DLMFMathlib.Analysis.Complex.ArgumentFilledHull
+import TauCeti.Analysis.Complex.Laurent.Expansion
 import DLMFMathlib.Analysis.Complex.ContinuousPhase
 import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 import TauCeti.Analysis.Contour.LogDerivFTC
@@ -68,7 +71,7 @@ logarithmic-derivative principal-part APIs through
 public noncomputable section
 
 open Complex Filter Set Metric MeasureTheory
-open scoped Topology
+open scoped ENNReal Interval Real Topology
 
 namespace DLMF.AlgebraicAnalytic
 
@@ -426,9 +429,318 @@ theorem picard_great {f : ℂ → ℂ} {z₀ : ℂ} {r₂ : ℝ} (hr₂ : 0 < r�
     (hf : DifferentiableOn ℂ f {z | 0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < r₂}) (hess : ¬ MeromorphicAt f z₀)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ w₀ : ℂ, ∀ w : ℂ, w ≠ w₀ → ∃ z, 0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < ε ∧ f z = w := by
-  sorry
+  let missing (w : ℂ) := ¬ ∃ z, 0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < ε ∧ f z = w
+  by_cases h : ∃ w, missing w
+  · obtain ⟨w₀, hw₀⟩ := h
+    refine ⟨w₀, fun w hw => ?_⟩
+    by_contra hw'
+    let R := min r₂ ε
+    let g : ℂ → ℂ := fun z => (f z - w₀) / (w - w₀)
+    have hR : 0 < R := lt_min hr₂ hε
+    have hx (z : ℂ) (hz : z ∈ ball z₀ R \ {z₀}) :
+        0 < ‖z - z₀‖ ∧ ‖z - z₀‖ < r₂ ∧ ‖z - z₀‖ < ε := by
+      have hb : ‖z - z₀‖ < R := by simpa only [Metric.mem_ball, dist_eq_norm] using hz.1
+      exact ⟨norm_pos_iff.mpr (sub_ne_zero.mpr hz.2), hb.trans_le (min_le_left _ _),
+        hb.trans_le (min_le_right _ _)⟩
+    have hg : DifferentiableOn ℂ g (ball z₀ R \ {z₀}) :=
+      ((hf.mono (fun z hz => ⟨(hx z hz).1, (hx z hz).2.1⟩)).sub_const w₀).div_const _
+    have hne := sub_ne_zero.mpr hw
+    have h0 (z : ℂ) (hz : z ∈ ball z₀ R \ {z₀}) : g z ≠ 0 := by
+      apply div_ne_zero _ hne
+      exact sub_ne_zero.mpr fun he => hw₀ ⟨z, (hx z hz).1, (hx z hz).2.2, he⟩
+    have h1 (z : ℂ) (hz : z ∈ ball z₀ R \ {z₀}) : g z ≠ 1 := by
+      intro he
+      change (f z - w₀) / (w - w₀) = 1 at he
+      rw [div_eq_iff hne, one_mul] at he
+      exact hw' ⟨z, (hx z hz).1, (hx z hz).2.2, sub_left_inj.mp he⟩
+    have hmg := meromorphicAt_of_omits_zero_one hR hg h0 h1
+    have hm := ((MeromorphicAt.const (w - w₀) z₀).mul hmg).add (MeromorphicAt.const w₀ z₀)
+    exact hess (hm.congr (Eventually.of_forall fun z => by
+      change (w - w₀) * ((f z - w₀) / (w - w₀)) + w₀ = f z
+      field_simp [hne]
+      ring))
+  · refine ⟨0, fun w _ => ?_⟩
+    by_contra hw
+    exact h ⟨w, hw⟩
 
 /-! ## §1.10(iv) Residue theorem -/
+
+private lemma circleLaurentCoeff_eq_laurentCoeff (f : ℂ → ℂ) (c : ℂ) (r : ℝ) (n : ℤ) :
+    TauCeti.circleLaurentCoeff f c r n = laurentCoeff f c r n := by
+  simp only [TauCeti.circleLaurentCoeff_def, laurentCoeff_def, smul_eq_mul]
+  congr 1
+  simp only [mul_comm]
+
+/-- At each isolated singularity the negative Laurent coefficient agrees with the residue. -/
+private lemma exists_laurentSeriesOn_puncturedBall {f : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
+    (hf : DifferentiableOn ℂ f (ball c R \ {c})) :
+    ∃ A : ℤ → ℂ, TauCeti.HasLaurentSeriesOnAnnulus f A c 0 (ENNReal.ofReal R) ∧
+      A (-1) = residueAt f c := by
+  have ha : DifferentiableOn ℂ f (eball c (ENNReal.ofReal R) \ closedBall c 0) := by
+    simpa only [Metric.eball_ofReal, closedBall_zero] using hf
+  let ρ := R / 2
+  have hρ : ρ ∈ Ioo 0 R := ⟨half_pos hR, half_lt_self hR⟩
+  let A := TauCeti.circleLaurentCoeff f c ρ
+  have hLaur : TauCeti.HasLaurentSeriesOnAnnulus f A c 0 (ENNReal.ofReal R) :=
+    ha.hasLaurentSeriesOnAnnulus le_rfl hρ.1 ((ENNReal.ofReal_lt_ofReal_iff hR).mpr hρ.2)
+  refine ⟨A, hLaur, ?_⟩
+  rw [residueAt_def]
+  symm
+  apply Tendsto.limUnder_eq
+  refine tendsto_nhds_of_eventually_eq ?_
+  filter_upwards [Ioo_mem_nhdsGT hR] with r hr
+  rw [← circleLaurentCoeff_eq_laurentCoeff]
+  exact hLaur.circleLaurentCoeff_eq hr.1 ((ENNReal.ofReal_lt_ofReal_iff hR).mpr hr.2) (-1)
+
+/-- A finite singular set admits punctured neighborhoods avoiding every other singularity. -/
+private lemma exists_laurentSeries_off_finite {f : ℂ → ℂ} {U : Set ℂ} {S : Finset ℂ}
+    (hU : IsOpen U) (hS : ↑S ⊆ U) (hf : DifferentiableOn ℂ f (U \ ↑S))
+    (s : (↑S : Set ℂ)) :
+    ∃ (R : ℝ) (A : ℤ → ℂ), 0 < R ∧ ball (s : ℂ) R ⊆ U \ ↑(S.erase s) ∧
+      TauCeti.HasLaurentSeriesOnAnnulus f A s 0 (ENNReal.ofReal R) ∧ A (-1) = residueAt f s := by
+  classical
+  have hOpen : IsOpen (U \ (↑(S.erase s) : Set ℂ)) :=
+    hU.sdiff (S.erase s).finite_toSet.isClosed
+  have hs : (s : ℂ) ∈ U \ (↑(S.erase s) : Set ℂ) := ⟨hS s.property, by simp⟩
+  obtain ⟨R, hR, hsR⟩ := Metric.isOpen_iff.mp hOpen _ hs
+  have hl : DifferentiableOn ℂ f (ball (s : ℂ) R \ {(s : ℂ)}) := by
+    refine hf.mono fun z hz => ⟨(hsR hz.1).1, ?_⟩
+    intro hzS
+    exact (hsR hz.1).2 (Finset.mem_erase.mpr ⟨hz.2, hzS⟩)
+  obtain ⟨A, hA, hres⟩ := exists_laurentSeriesOn_puncturedBall hR hl
+  exact ⟨R, A, hR, hsR, hA, hres⟩
+
+
+/-- Uniform convergence on the trace gives convergence of its contour integrals. -/
+private lemma tendsto_contourIntegral_of_tendstoUniformlyOn {ι : Type*} {l : Filter ι}
+    {γ : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b) (hγ : TauCeti.IsPiecewiseC1On γ a b)
+    {F : ι → ℂ → ℂ} {f : ℂ → ℂ}
+    (h : TendstoUniformlyOn F f l (γ '' uIcc a b))
+    (hF : ∀ i, ContinuousOn (F i) (γ '' uIcc a b))
+    (hf : ContinuousOn f (γ '' uIcc a b)) :
+    Tendsto (fun i => contourIntegral γ a b (F i)) l (𝓝 (contourIntegral γ a b f)) := by
+  let L := ∫ t in a..b, ‖deriv γ t‖
+  have hL : 0 ≤ L := intervalIntegral.integral_nonneg hab fun _ _ => norm_nonneg _
+  have hd := hγ.absolutelyContinuousOnInterval.intervalIntegrable_deriv_of_finiteDimensional
+  have hmaps : MapsTo γ (uIcc a b) (γ '' uIcc a b) := fun _ hz => mem_image_of_mem γ hz
+  have hFint (i : ι) : IntervalIntegrable (fun t => deriv γ t * F i (γ t)) volume a b :=
+    hd.mul_continuousOn ((hF i).comp hγ.continuousOn hmaps)
+  have hfint : IntervalIntegrable (fun t => deriv γ t * f (γ t)) volume a b :=
+    hd.mul_continuousOn (hf.comp hγ.continuousOn hmaps)
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+  let η := ε / (L + 1)
+  have hη : 0 < η := div_pos hε (by linarith)
+  filter_upwards [Metric.tendstoUniformlyOn_iff.mp h η hη] with i hi
+  rw [dist_eq_norm, contourIntegral_def, contourIntegral_def]
+  simp only [smul_eq_mul]
+  rw [← intervalIntegral.integral_sub (hFint i) hfint]
+  simp_rw [← mul_sub]
+  have hleft : IntervalIntegrable (fun t => ‖deriv γ t * (F i (γ t) - f (γ t))‖) volume a b := by
+    simpa only [mul_sub] using ((hFint i).sub hfint).norm
+  calc
+    ‖∫ t in a..b, deriv γ t * (F i (γ t) - f (γ t))‖
+        ≤ ∫ t in a..b, ‖deriv γ t * (F i (γ t) - f (γ t))‖ :=
+      intervalIntegral.norm_integral_le_integral_norm hab
+    _ ≤ ∫ t in a..b, η * ‖deriv γ t‖ := by
+      refine intervalIntegral.integral_mono_on hab hleft (hd.norm.const_mul η) fun t ht => ?_
+      rw [norm_mul, mul_comm η]
+      have htd := hi _ (mem_image_of_mem γ (Icc_subset_uIcc ht))
+      exact mul_le_mul_of_nonneg_left (by simpa only [dist_eq_norm, norm_sub_rev] using htd.le)
+        (norm_nonneg _)
+    _ = η * L := intervalIntegral.integral_const_mul _ _
+    _ < ε := by
+      have he : η * (L + 1) = ε := div_mul_cancel₀ _ (by linarith)
+      linarith
+
+private lemma contourIntegral_finsetSum {ι : Type*} {γ : ℝ → ℂ} {a b : ℝ}
+    (hγ : TauCeti.IsPiecewiseC1On γ a b) (s : Finset ι) (V : ι → ℂ → ℂ)
+    (hV : ∀ i ∈ s, ContinuousOn (V i) (γ '' uIcc a b)) :
+    contourIntegral γ a b (fun z => ∑ i ∈ s, V i z) = ∑ i ∈ s, contourIntegral γ a b (V i) := by
+  simp only [contourIntegral_def, smul_eq_mul, Finset.mul_sum]
+  exact intervalIntegral.integral_finsetSum fun i hi =>
+    hγ.absolutelyContinuousOnInterval.intervalIntegrable_deriv_of_finiteDimensional.mul_continuousOn
+      ((hV i hi).comp hγ.continuousOn (fun _ hz => mem_image_of_mem γ hz))
+
+private lemma contourIntegral_const_mul {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → ℂ} (c : ℂ) :
+    contourIntegral γ a b (fun z => c * f z) = c * contourIntegral γ a b f := by
+  simp only [contourIntegral_def, smul_eq_mul, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro t _
+  ring
+
+/-- The winding number evaluates the first negative Laurent term. -/
+private lemma contourIntegral_inv_sub_eq_two_pi_I {γ : ℝ → ℂ} {a b : ℝ} {c : ℂ}
+    (hγ : IsSimpleClosedContour γ a b) (hpos : IsPositivelyOriented γ a b)
+    (hc : c ∈ contourInterior γ a b) (hnot : c ∉ γ '' uIcc a b) :
+    contourIntegral γ a b (fun z => (z - c)⁻¹) = 2 * π * I := by
+  have hw := hγ.2.1.absolutelyContinuousOnInterval.windingNumber_eq_integral hnot
+  rw [hpos c hc] at hw
+  have hker : (2 * π * I)⁻¹ * contourIntegral γ a b (fun z => (z - c)⁻¹) = 1 := by
+    simpa only [contourIntegral_def, smul_eq_mul, mul_comm (deriv γ _)] using hw.symm
+  have hker' : contourIntegral γ a b (fun z => (z - c)⁻¹) = (2 * π * I) := by
+    have hπ : (2 * π * I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, I_ne_zero]
+    exact (inv_mul_eq_iff_eq_mul₀ hπ).mp hker |>.trans (mul_one _)
+  exact hker'
+
+/-- The non-residue terms of the negative Laurent series integrate to zero. -/
+private lemma contourIntegral_laurentNegPart {f : ℂ → ℂ} {A : ℤ → ℂ} {c : ℂ} {R : ℝ≥0∞}
+    (hA : TauCeti.HasLaurentSeriesOnAnnulus f A c 0 R)
+    {γ : ℝ → ℂ} {a b : ℝ} (hγ : IsSimpleClosedContour γ a b)
+    (hc : c ∈ contourInterior γ a b) (hpos : IsPositivelyOriented γ a b) :
+    contourIntegral γ a b (TauCeti.laurentNegPart A c) = (2 * π * I) * A (-1) := by
+  let C := γ '' uIcc a b
+  have hnot : c ∉ C := by
+    simpa only [C, uIcc_of_le hγ.1.le, contourInterior] using hc.2
+  have hC : IsCompact C := isCompact_uIcc.image_of_continuousOn hγ.2.1.continuousOn
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hC.isClosed.isOpen_compl c hnot
+  have hsub : C ⊆ (ball c r)ᶜ := fun z hz hzb => hball hzb hz
+  let V (n : ℕ) (z : ℂ) := A (-((n : ℤ) + 1)) * ((z - c) ^ (n + 1))⁻¹
+  have hV (n : ℕ) : ContinuousOn (V n) C := by
+    have hc' : ContinuousOn (fun z : ℂ => z - c) C :=
+      (continuous_id.sub continuous_const).continuousOn
+    exact continuousOn_const.mul ((hc'.pow (n + 1)).inv₀
+      (fun z hz => pow_ne_zero _ (sub_ne_zero.mpr (ne_of_mem_of_not_mem hz hnot))))
+  have hcoeff : TendstoUniformlyOn (fun s : Finset ℕ => fun z => ∑ n ∈ s, V n z)
+      (TauCeti.laurentNegPart A c) atTop C := by
+    have hu := (hA.tendstoUniformlyOn_laurentNegPart hr).mono hsub
+    convert hu using 1
+    funext s z
+    refine Finset.sum_congr rfl fun n _ => ?_
+    simp only [V, smul_eq_mul, zpow_neg, ← Nat.cast_succ, zpow_natCast]
+    exact mul_comm _ _
+  have hL : ContinuousOn (TauCeti.laurentNegPart A c) C :=
+    hA.analyticOnNhd_laurentNegPart.continuousOn.mono (by
+      rw [closedBall_zero]
+      exact fun _ hz => ne_of_mem_of_not_mem hz hnot)
+  have hlim := tendsto_contourIntegral_of_tendstoUniformlyOn hγ.1.le hγ.2.1 hcoeff
+    (fun s => continuousOn_finsetSum _ fun i _ => hV i) hL
+  have hzero (n : ℕ) (hn : n ≠ 0) : contourIntegral γ a b (V n) = 0 := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+    dsimp only [V]
+    rw [contourIntegral_const_mul,
+      contourIntegral_inv_pow_succ_eq_zero hγ.2.1 hγ.2.2.1 hnot m, mul_zero]
+  have hfirst : contourIntegral γ a b (V 0) = (2 * π * I) * A (-1) := by
+    have he : V 0 = fun z => A (-1) * (z - c)⁻¹ := by funext z; simp [V]
+    rw [he, contourIntegral_const_mul, contourIntegral_inv_sub_eq_two_pi_I hγ hpos hc hnot,
+      mul_comm]
+  have he : ∀ᶠ s : Finset ℕ in atTop,
+      contourIntegral γ a b (fun z => ∑ n ∈ s, V n z) = (2 * π * I) * A (-1) := by
+    filter_upwards [eventually_ge_atTop ({0} : Finset ℕ)] with s hs
+    rw [contourIntegral_finsetSum hγ.2.1 s V (fun n _ => hV n),
+      Finset.sum_eq_single_of_mem 0 (hs (Finset.mem_singleton_self _)) (fun n _ hn => hzero n hn),
+      hfirst]
+  exact tendsto_nhds_unique hlim (tendsto_nhds_of_eventually_eq he)
+
+
+/-- The nonnegative Laurent part at one singularity, with the other principal parts subtracted. -/
+private def regularPartNear {S : Finset ℂ} (A : (↑S : Set ℂ) → ℤ → ℂ)
+    [DecidableEq (↑S : Set ℂ)] (s : (↑S : Set ℂ)) (z : ℂ) : ℂ :=
+  TauCeti.laurentPosPart (A s) s z -
+    ∑ j ∈ (Finset.univ : Finset (↑S : Set ℂ)).erase s, TauCeti.laurentNegPart (A j) j z
+
+/-- Subtract all the principal parts and assign the removable values at their centers. -/
+private def removeLaurentPrincipalParts {S : Finset ℂ} (f : ℂ → ℂ)
+    (A : (↑S : Set ℂ) → ℤ → ℂ) [DecidableEq ℂ] (z : ℂ) : ℂ :=
+  if hz : z ∈ S then regularPartNear A ⟨z, hz⟩ z
+  else f z - ∑ j : (↑S : Set ℂ), TauCeti.laurentNegPart (A j) j z
+
+private lemma analyticAt_laurentNegPart_of_ne {S : Finset ℂ} {f : ℂ → ℂ}
+    {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ}
+    (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))
+    (s : (↑S : Set ℂ)) {z : ℂ} (hz : z ≠ (s : ℂ)) :
+    AnalyticAt ℂ (TauCeti.laurentNegPart (A s) s) z :=
+  (hA s).analyticOnNhd_laurentNegPart z (by rwa [closedBall_zero, mem_compl_iff, mem_singleton_iff])
+
+private lemma analyticAt_removeLaurentPrincipalParts_mem {S : Finset ℂ} {f : ℂ → ℂ}
+    {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ} {U : Set ℂ}
+    [DecidableEq ℂ] (hr : ∀ s, 0 < r s)
+    (hnbhd : ∀ s : (↑S : Set ℂ), ball (s : ℂ) (r s) ⊆ U \ ↑(S.erase s))
+    (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))
+    (s : (↑S : Set ℂ)) :
+    AnalyticAt ℂ (removeLaurentPrincipalParts f A) s := by
+  have hp := (hA s).analyticOnNhd_laurentPosPart (s : ℂ)
+    (mem_eball_self (ENNReal.ofReal_pos.mpr (hr s)))
+  have hn : AnalyticAt ℂ (fun z => ∑ j ∈ (Finset.univ : Finset (↑S : Set ℂ)).erase s,
+      TauCeti.laurentNegPart (A j) j z) s := by
+    refine Finset.analyticAt_fun_sum _ ?_
+    intro j hj
+    have hne : (s : ℂ) ≠ (j : ℂ) := fun h =>
+      (Finset.mem_erase.mp hj).1 (Subtype.ext h.symm)
+    exact analyticAt_laurentNegPart_of_ne hA j hne
+  refine (hp.sub hn).congr ?_
+  filter_upwards [ball_mem_nhds (s : ℂ) (hr s)] with z hz
+  by_cases hzS : z ∈ S
+  · have hzs : z = (s : ℂ) := by
+      by_contra h
+      exact (hnbhd s hz).2 (Finset.mem_erase.mpr ⟨h, hzS⟩)
+    subst z
+    simp [removeLaurentPrincipalParts, regularPartNear]
+  · have hLaur := (hA s).eq_laurentPosPart_add_laurentNegPart (w := z) (by
+      simp only [Metric.eball_ofReal, closedBall_zero]
+      exact ⟨hz, fun he => hzS (he.symm ▸ s.property)⟩)
+    rw [removeLaurentPrincipalParts, dite_eq_right hzS, hLaur,
+      ← Finset.sum_erase_add _ _ (Finset.mem_univ s)]
+    simp only [Pi.sub_apply]
+    ring
+
+private lemma continuousWithinAt_removeLaurentPrincipalParts_of_notMem {S : Finset ℂ}
+    {f : ℂ → ℂ} {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ} {K : Set ℂ}
+    [DecidableEq ℂ] (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))
+    {z : ℂ} (hz : z ∉ S) (hf : ContinuousWithinAt f K z) :
+    ContinuousWithinAt (removeLaurentPrincipalParts f A) K z := by
+  have hn : AnalyticAt ℂ (fun z => ∑ j : (↑S : Set ℂ), TauCeti.laurentNegPart (A j) j z) z :=
+    Finset.analyticAt_fun_sum _ fun j _ =>
+      analyticAt_laurentNegPart_of_ne hA j (ne_of_mem_of_not_mem j.property hz).symm
+  have he : removeLaurentPrincipalParts f A =ᶠ[𝓝 z]
+      fun z => f z - ∑ j : (↑S : Set ℂ), TauCeti.laurentNegPart (A j) j z := by
+    filter_upwards [S.finite_toSet.isClosed.isOpen_compl.mem_nhds (show z ∈ (↑S : Set ℂ)ᶜ from hz)]
+      with w hw
+    exact dite_eq_right (show w ∉ S from hw)
+  exact (hf.sub hn.continuousAt.continuousWithinAt).congr_of_eventuallyEq
+    (he.filter_mono nhdsWithin_le_nhds) (by simp [removeLaurentPrincipalParts, hz])
+
+private lemma differentiableAt_removeLaurentPrincipalParts_of_notMem {S : Finset ℂ}
+    {f : ℂ → ℂ} {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ}
+    [DecidableEq ℂ] (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))
+    {z : ℂ} (hz : z ∉ S) (hf : DifferentiableAt ℂ f z) :
+    DifferentiableAt ℂ (removeLaurentPrincipalParts f A) z := by
+  have hn : AnalyticAt ℂ (fun z => ∑ j : (↑S : Set ℂ), TauCeti.laurentNegPart (A j) j z) z :=
+    Finset.analyticAt_fun_sum _ fun j _ =>
+      analyticAt_laurentNegPart_of_ne hA j (ne_of_mem_of_not_mem j.property hz).symm
+  refine (hf.sub hn.differentiableAt).congr_of_eventuallyEq ?_
+  filter_upwards [S.finite_toSet.isClosed.isOpen_compl.mem_nhds (show z ∈ (↑S : Set ℂ)ᶜ from hz)]
+    with w hw
+  exact dite_eq_right (show w ∉ S from hw)
+
+/-- The regular part is continuous up to the boundary and holomorphic inside. -/
+private lemma removeLaurentPrincipalParts_regular {S : Finset ℂ} {f : ℂ → ℂ}
+    {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ} {U C : Set ℂ}
+    [DecidableEq ℂ] (hU : IsOpen U) (hr : ∀ s, 0 < r s)
+    (hnbhd : ∀ s : (↑S : Set ℂ), ball (s : ℂ) (r s) ⊆ U \ ↑(S.erase s))
+    (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))
+    (hc : ContinuousOn f ((U ∪ C) \ ↑S)) (hd : DifferentiableOn ℂ f (U \ ↑S)) :
+    ContinuousOn (removeLaurentPrincipalParts f A) (U ∪ C) ∧
+      DifferentiableOn ℂ (removeLaurentPrincipalParts f A) U := by
+  let G := removeLaurentPrincipalParts f A
+  have hUS : IsOpen (U \ (↑S : Set ℂ)) := hU.sdiff S.finite_toSet.isClosed
+  have hGc : ContinuousOn G (U ∪ C) := by
+    intro z hz
+    by_cases hzS : z ∈ S
+    · have h := analyticAt_removeLaurentPrincipalParts_mem hr hnbhd hA ⟨z, hzS⟩
+      exact h.continuousAt.continuousWithinAt
+    · have hnot : (↑S : Set ℂ)ᶜ ∈ 𝓝 z := S.finite_toSet.isClosed.isOpen_compl.mem_nhds hzS
+      have hset : (U ∪ C) \ (↑S : Set ℂ) ∈ 𝓝[U ∪ C] z :=
+        inter_mem self_mem_nhdsWithin (nhdsWithin_le_nhds hnot)
+      exact continuousWithinAt_removeLaurentPrincipalParts_of_notMem hA hzS
+        ((hc z ⟨hz, hzS⟩).mono_of_mem_nhdsWithin hset)
+  have hGd : DifferentiableOn ℂ G U := by
+    intro z hz
+    by_cases hzS : z ∈ S
+    · have h := analyticAt_removeLaurentPrincipalParts_mem hr hnbhd hA ⟨z, hzS⟩
+      exact h.differentiableAt.differentiableWithinAt
+    · exact (differentiableAt_removeLaurentPrincipalParts_of_notMem hA hzS
+        (hd.differentiableAt (hUS.mem_nhds ⟨hz, hzS⟩))).differentiableWithinAt
+  exact ⟨hGc, hGd⟩
 
 /-- DLMF 1.10.8 (residue theorem): if `f` is analytic within a simple closed contour `C` and
 continuous within and on `C`, except at finitely many singularities `S` within `C`, and `C` is
@@ -442,7 +754,51 @@ theorem IsSimpleClosedContour.residue_theorem {γ : ℝ → ℂ} {a b : ℝ} {f 
     (hc : ContinuousOn f ((contourInterior γ a b ∪ γ '' Icc a b) \ ↑S))
     (hd : DifferentiableOn ℂ f (contourInterior γ a b \ ↑S)) :
     (2 * Real.pi * I)⁻¹ * contourIntegral γ a b f = ∑ s ∈ S, residueAt f s := by
-  sorry
+  classical
+  let U := contourInterior γ a b
+  let C := γ '' Icc a b
+  have hU : IsOpen U := (IsSimpleClosedContour.jordan hγ).1
+  have hCS : Disjoint C (↑S : Set ℂ) := by
+    refine Set.disjoint_left.mpr fun _ hz hzs => ?_
+    exact (hS hzs).2 hz
+  choose r A hr hnbhd hA hres using exists_laurentSeries_off_finite hU hS hd
+  let G := removeLaurentPrincipalParts f A
+  obtain ⟨hGc, hGd⟩ := removeLaurentPrincipalParts_regular hU hr hnbhd hA hc hd
+  have hGI : contourIntegral γ a b G = 0 := IsSimpleClosedContour.contourIntegral_eq_zero hγ hGc hGd
+  let V (s : (↑S : Set ℂ)) := TauCeti.laurentNegPart (A s) s
+  have hV (s : (↑S : Set ℂ)) : ContinuousOn (V s) (γ '' uIcc a b) := by
+    rw [uIcc_of_le hγ.1.le]
+    exact (hA s).analyticOnNhd_laurentNegPart.continuousOn.mono
+      fun _ hz => by simpa [closedBall_zero] using (show _ ≠ (s : ℂ) from
+        fun he => Set.disjoint_left.mp hCS (he ▸ hz) s.property)
+  have heq : contourIntegral γ a b f = contourIntegral γ a b G +
+      ∑ s : (↑S : Set ℂ), contourIntegral γ a b (V s) := by
+    rw [← contourIntegral_finsetSum hγ.2.1 _ V (fun s _ => hV s)]
+    simp only [contourIntegral_def, smul_eq_mul]
+    have hγac := hγ.2.1.absolutelyContinuousOnInterval
+    have hd := hγac.intervalIntegrable_deriv_of_finiteDimensional
+    have hmaps : MapsTo γ (uIcc a b) C := by
+      rw [uIcc_of_le hγ.1.le]
+      exact fun _ ht => mem_image_of_mem γ ht
+    have hG' : IntervalIntegrable (fun t => deriv γ t * G (γ t)) volume a b :=
+      hd.mul_continuousOn (hGc.comp hγac.continuousOn (fun _ ht => Or.inr (hmaps ht)))
+    have hV' : IntervalIntegrable (fun t => deriv γ t * ∑ s : (↑S : Set ℂ), V s (γ t)) volume a b :=
+      hd.mul_continuousOn ((continuousOn_finsetSum _ fun s _ => hV s).comp hγac.continuousOn
+        (fun _ ht => mem_image_of_mem γ ht))
+    rw [← intervalIntegral.integral_add hG' hV']
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    have hnt : γ t ∉ S := fun hs => Set.disjoint_left.mp hCS (hmaps ht) hs
+    rw [← mul_add]
+    congr 1
+    simp [G, removeLaurentPrincipalParts, hnt, V]
+  rw [heq, hGI, zero_add]
+  have hI (s : (↑S : Set ℂ)) : contourIntegral γ a b (V s) = (2 * π * I) * residueAt f s := by
+    change contourIntegral γ a b (TauCeti.laurentNegPart (A s) s) = _
+    rw [contourIntegral_laurentNegPart (hA s) hγ (hS s.property) hpos, hres s]
+  simp_rw [hI]
+  have hπ : (2 * π * I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, I_ne_zero]
+  rw [← Finset.mul_sum, ← mul_assoc, inv_mul_cancel₀ hπ, one_mul]
+  exact Finset.sum_attach S (residueAt f)
 
 /-- The weighted argument principle, stronger than DLMF, which uses the identity weight:
 any analytic weight may multiply the logarithmic derivative, and its values weight the

@@ -6,11 +6,22 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMFMathlib.Analysis.Asymptotics
+public import DLMFMathlib.Analysis.Asymptotics.AlgebraicDarboux
+public import DLMFMathlib.Analysis.Asymptotics.FourierWatson
+public import DLMFMathlib.Analysis.Asymptotics.GammaWeightedSeries
+public import DLMFMathlib.Analysis.Asymptotics.RamifiedDerivativeBounds
+public import DLMFMathlib.Analysis.Asymptotics.TruncatedLaplace
+public import DLMFMathlib.Analysis.Asymptotics.ShiftedPowerLaplace
 public import DLMFMathlib.Analysis.Fourier
 public import DLMFMathlib.Analysis.SpecialFunctions
 public import DLMFMathlib.Analysis.Calculus
+public import DLMFMathlib.Analysis.Calculus.ApproximateZeros
+public import DLMFMathlib.Analysis.Calculus.IteratedDeriv.Rolle
+public import DLMFMathlib.Analysis.Calculus.Polynomial.StepInterpolation
 public import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
+public import DLMFMathlib.MeasureTheory.Integral.IntervalVariation
 public import DLMFMathlib.MeasureTheory.Integral.WeightedTail
+public import DLMFMathlib.MeasureTheory.Measure.CircleMoments
 public import DLMFMathlib.MeasureTheory.Function.PolynomialMemLp
 public import DLMFMathlib.Order.Set.NthLeast
 public import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
@@ -21,6 +32,7 @@ public import DLMFMathlib.Combinatorics.SimpleGraph.MatchingInvolution
 public import DLMFMathlib.Combinatorics.BinomialDifferences
 public import DLMFMathlib.Analysis.Convex.RecurrenceUniqueness
 public import DLMFMathlib.Analysis.InnerProductSpace.MomentCompleteness
+public import DLMFMathlib.Analysis.ODE.ComplexDampedSystem
 public import DLMFMathlib.Analysis.ODE.ComplexGreenEquation
 public import DLMFMathlib.Analysis.ODE.ComparisonGreenIdentity
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenLogarithm
@@ -113,6 +125,7 @@ public import DLMFMathlib.Analysis.SpecificLimits.AffineRecurrence
 public import DLMFMathlib.Analysis.BoundedVariation.Series
 public import DLMFMathlib.Analysis.Analytic.ScalarSeries
 public import DLMFMathlib.Analysis.Analytic.EulerPrimitive
+public import DLMFMathlib.Analysis.Analytic.ParameterShift
 public import DLMFMathlib.Analysis.Analytic.PowerSeriesCoefficients
 public import DLMFMathlib.Analysis.Analytic.ScalarComplexification
 public import DLMFMathlib.Analysis.BoundedVariation.Sampling
@@ -136,6 +149,8 @@ public import DLMFMathlib.Analysis.Complex.LocallyUniformLogDeriv
 public import DLMFMathlib.Analysis.Complex.ContinuousPhase
 public import DLMFMathlib.NumberTheory.PowerSums
 public import DLMFMathlib.Analysis.Complex.ArgumentFilledHull
+public import DLMFMathlib.Analysis.Complex.AhlforsSchwarz
+public import DLMFMathlib.Analysis.Complex.GreatPicard
 public import DLMFMathlib.NumberTheory.BernoulliCongruences
 public import DLMFMathlib.MeasureTheory.Integral.IntervalSymmetry
 public import DLMFMathlib.Analysis.Integral.DirichletThreeNode
@@ -162,6 +177,9 @@ public import DLMFMathlib.Analysis.Integral.VolterraKernel
 public import DLMFMathlib.Analysis.Integral.CumulativeMoments
 public import DLMFMathlib.Analysis.Integral.ReciprocalSquareRootProducts
 public import DLMFMathlib.Analysis.Integral.HilbertRegularization
+public import DLMFMathlib.Analysis.Integral.HilbertAbel
+public import DLMFMathlib.Analysis.Fourier.HilbertRiesz
+public import DLMFMathlib.Analysis.Fourier.Pichorides
 public import DLMFMathlib.Analysis.Integral.WeightedSeries
 public import DLMFMathlib.Analysis.Integral.HyperbolicCosineMoments
 public import DLMFMathlib.Analysis.BooleSummation
@@ -182,6 +200,7 @@ public import DLMFMathlib.Analysis.Complex.LagrangeBurmannQuotient
 public import DLMFMathlib.Analysis.Complex.MittagLeffler
 public import DLMFMathlib.Analysis.Complex.MellinBarnesSeries
 public import DLMFMathlib.Analysis.Complex.ParameterContinuity
+public import DLMFMathlib.Analysis.Complex.RectifiableBoundary
 public import DLMFMathlib.Analysis.Complex.RoucheFilledHull
 public import DLMFMathlib.Analysis.Complex.LaurentAnnulus
 public import DLMFMathlib.Analysis.Complex.VerticalLineShift
@@ -211,6 +230,7 @@ public import DLMFMathlib.Analysis.ContinuedFraction.Convergence
 public import DLMFMathlib.Analysis.ContinuedFraction.ConvergenceCriteria
 public import DLMFMathlib.Analysis.Distribution.IteratedLineDeriv
 public import DLMFMathlib.Analysis.Distribution.JumpDerivatives
+public import DLMFMathlib.Analysis.Distribution.SchwartzBounds
 public import DLMFMathlib.Analysis.Distribution.Stieltjes
 public import DLMFMathlib.Analysis.Distribution.Barrelled
 public import DLMFMathlib.Analysis.LocallyConvex.CompactConvergence
@@ -232,6 +252,7 @@ public import DLMFMathlib.Analysis.Integral.QuadraticKernel
 public import DLMFMathlib.Analysis.Integral.PrincipalValueLogarithm
 public import DLMFMathlib.Analysis.Integral.PrincipalValueExcision
 public import DLMFMathlib.Analysis.Integral.PrincipalValueLevelSets
+public import DLMFMathlib.Analysis.Integral.SinePrincipalValue
 public import DLMFMathlib.Analysis.Integral.SquareRootKernel
 public import DLMFMathlib.Analysis.Integral.LogarithmicSquareRootKernel
 public import DLMFMathlib.Analysis.Integral.SquareRootPairRegularization
@@ -248,6 +269,7 @@ public import DLMFMathlib.Analysis.ODE.LiouvilleGreen
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenComparison
 public import DLMFMathlib.Analysis.ODE.RecessiveUniqueness
 public import DLMFMathlib.Analysis.Integral.HyperbolicComparison
+public import DLMFMathlib.Analysis.Integral.HyperbolicLaplace
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenExpansion
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenFinite
 public import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
@@ -347,6 +369,7 @@ public import DLMFMathlib.Analysis.ODE.ContinuousSecondOrder
 public import DLMFMathlib.Analysis.ODE.LinearODEContinuation
 public import DLMFMathlib.Analysis.ODE.RealChangeOfVariables
 public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
+public import DLMFMathlib.Analysis.ODE.TurningPointTailBounds
 public import DLMFMathlib.Analysis.EulerMaclaurin.AbsolutelyContinuous
 public import DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder
 public import DLMFMathlib.Analysis.Complex.AnalyticCubicCoordinates
@@ -427,6 +450,19 @@ public import DLMFMathlib.Analysis.ODE.ThreeReferenceScattering
 * `DLMFMathlib.Analysis.Calculus`:
   calculus: derivatives, primitives and inverse series;
   the sub-umbrella lists its modules.
+* `DLMFMathlib.Analysis.Asymptotics.AlgebraicDarboux`: algebraic factor derivatives and
+  binomial estimates for Darboux's method.
+* `DLMFMathlib.Analysis.Asymptotics.FourierWatson`: asymptotics of half-line and finite Fourier
+  integrals from endpoint power expansions.
+* `DLMFMathlib.Analysis.Asymptotics.GammaWeightedSeries`: Abelian limits of Gamma-weighted series.
+* `DLMFMathlib.Analysis.Asymptotics.TruncatedLaplace`: exponential endpoint moment bounds.
+* `DLMFMathlib.Analysis.Asymptotics.ShiftedPowerLaplace`: Laplace moments of shifted powers.
+* `DLMFMathlib.Analysis.Asymptotics.RamifiedDerivativeBounds`: power bounds for derivatives
+  under increasing phase changes.
+* `DLMFMathlib.Analysis.Calculus.ApproximateZeros`: approximation of simple zeros by zeros of
+  continuous functions converging pointwise.
+* `DLMFMathlib.Analysis.Calculus.IteratedDeriv.Rolle`: zero separation and counting under repeated
+  differentiation on an interval.
 * `DLMFMathlib.Analysis.Analytic.OfScalarsUnique`:
   scalar power series: uniqueness of coefficients and the exponential series.
 * `DLMFMathlib.Analysis.Distribution.IteratedLineDeriv`:
@@ -458,6 +494,8 @@ public import DLMFMathlib.Analysis.ODE.ThreeReferenceScattering
 
 * `DLMFMathlib.Analysis.Complex.LatticeMultipliers`:
   the multiplier ring of a complex lattice, integrality and imaginary quadratic equations.
+* `DLMFMathlib.Analysis.ODE.ComplexDampedSystem`: progressive bounds and endpoint limits
+  for a primitive and a damped component.
 * `DLMFMathlib.Analysis.ODE.ComplexGreenEquation`:
   analytic Green residuals on finite and infinite paths.
 * `DLMFMathlib.Analysis.ODE.ComparisonGreenIdentity`:
@@ -658,6 +696,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.MellinQuadraticKernel`: Mellin transforms of quadratic Cauchy kernels.
 * `DLMFMathlib.LinearAlgebra.Matrix.Complexification`: trace pairing on complexified real matrices.
 * `DLMFMathlib.Analysis.Integral.HyperbolicComparison`: the variation of a hyperbolic remainder.
+* `DLMFMathlib.Analysis.Integral.HyperbolicLaplace`: moment differentiation and the Gaussian
+  endpoint limit for the hyperbolic Laplace kernel.
 * `DLMFMathlib.Analysis.ODE.RecessiveUniqueness`: uniqueness from normalized recessive behavior.
 * `DLMFMathlib.Analysis.Complex.PuncturedHalfPlane`: connected punctured right half-planes.
 * `DLMFMathlib.Analysis.Complex.RealSegmentComplement`: the complement of a real segment.
@@ -679,12 +719,18 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.Integral.LocallyUniform`: locally uniform convergence of
   dominated half-line truncations for arbitrary parameter spaces and real measures.
 * `DLMFMathlib.Analysis.Distribution.JumpDerivatives`: regular derivatives and endpoint jumps.
+* `DLMFMathlib.Analysis.Distribution.SchwartzBounds`: uniform decay of finite Schwartz sums.
 * `DLMFMathlib.Analysis.Integral.HyperbolicCosineMoments`: integrability of polynomial
   moments against a hyperbolic-secant weight.
 * `DLMFMathlib.Analysis.Integral.WeightedSeries`: dominated termwise integration of a
   summable power series against an integrable weight.
 * `DLMFMathlib.Analysis.Integral.HilbertRegularization`: symmetric principal values and
   conjugate-Poisson regularization at a differentiable point.
+* `DLMFMathlib.Analysis.Integral.HilbertAbel`: Abel averaging for convergent truncated
+  Hilbert integrals and conjugate-Poisson kernels on finite `L^p` spaces.
+* `DLMFMathlib.Analysis.Fourier.HilbertRiesz`: Poisson-kernel representation of the
+  real-line Riesz transform on `L²`.
+* `DLMFMathlib.Analysis.Fourier.Pichorides`: the sharp conjugate Poisson bound.
 * `DLMFMathlib.Analysis.Integral.ReciprocalSquareRootProducts`: reciprocal substitutions
   for products of square-root kernels.
 * `DLMFMathlib.Analysis.Integral.CumulativeMoments`: power moments of accumulated real
@@ -693,6 +739,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   integrals on arbitrary parameter sets, without atoms at the selected cutoff.
 * `DLMFMathlib.Analysis.Integral.ImproperDerivatives`: derivatives of variable integral tails.
 * `DLMFMathlib.Analysis.Complex.Sector`: uniform discs inside sectors and Cauchy derivative bounds.
+* `DLMFMathlib.Analysis.Complex.AhlforsSchwarz`: the disk-center derivative estimate.
+* `DLMFMathlib.Analysis.Complex.GreatPicard`: meromorphic extension for two omitted values.
 * `DLMFMathlib.Analysis.Complex.KeyholeIntegral`: keyhole contour integrals reduced to the negative
   real axis, and their holomorphy in the exponent.
 * `DLMFMathlib.Analysis.MellinCubicLaplace`: cubic Laplace moments and Mellin transforms.
@@ -798,6 +846,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.Complex.ParameterContinuity`: continuity and analyticity in parameters of
   slopes and dominated series.
 * `DLMFMathlib.Analysis.Complex.LagrangeInversion`: the Lagrange inversion series via residues.
+* `DLMFMathlib.Analysis.Complex.RectifiableBoundary`: radial length bounds and chord sums
+  for contour integrals.
 * `DLMFMathlib.Analysis.Complex.MittagLeffler`: holomorphy of Mittag-Leffler sums of principal
   parts.
 * `DLMFMathlib.Analysis.SpecificLimits.PowMulPowChoose`: summability of `xⁿ q^(n choose 2)`.
@@ -820,6 +870,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.Integral.PrincipalValueLogarithm`: regularized logarithmic kernels.
 * `DLMFMathlib.Analysis.Integral.PrincipalValueExcision`: principal values under asymmetric
   excision; the change of variables `t ↦ K/t`.
+* `DLMFMathlib.Analysis.Integral.SinePrincipalValue`: agreement of sine-denominator cutoff
+  and regularized principal values.
 * `DLMFMathlib.Analysis.Integral.PrincipalValueLevelSets`: level-set cutoffs and asymmetric
   interval excision at simple poles.
 * `DLMFMathlib.Analysis.ODE.SturmDeformationContinuity`: continuity of the `k`-th zero of a family
@@ -918,6 +970,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   scalar power-series representations on prescribed positive disks, and unit-disk analyticity.
 * `DLMFMathlib.Analysis.Analytic.EulerPrimitive`:
   analytic Euler primitives with prescribed values and removable resonant Taylor coefficients.
+* `DLMFMathlib.Analysis.Analytic.ParameterShift`:
+  analytic uniqueness for a two-parameter `q`-difference equation in the unit disks.
 * `DLMFMathlib.Analysis.Analytic.PowerSeriesCoefficients`:
   analytic formal-series coefficients and exact coefficientwise logarithmic differentiation.
 * `DLMFMathlib.Analysis.BoundedVariation.Series`:
@@ -944,6 +998,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   Real Liouville changes of variable and coordinate sensitivity.
 * `DLMFMathlib.Analysis.ODE.TurningPointCoefficients`:
   Turning-point compound expansion coefficients.
+* `DLMFMathlib.Analysis.ODE.TurningPointTailBounds`:
+  Derivative bounds and finite weighted variation on real turning-point rays.
 * `DLMFMathlib.Analysis.EulerMaclaurin.AbsolutelyContinuous`:
   Euler–Maclaurin with absolutely continuous highest antiderivative.
 * `DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder`:
@@ -1085,6 +1141,7 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 ## Shared order and integration APIs
 
 * `DLMFMathlib.MeasureTheory.Integral.WeightedTail`: integration against weighted tails.
+* `DLMFMathlib.MeasureTheory.Measure.CircleMoments`: uniqueness from Laurent moments.
 * `DLMFMathlib.Analysis.Complex.IntegerLattice`: punctured neighborhoods avoid the complex
   integer lattice.
 
@@ -1092,6 +1149,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration`: continuous simple-zero branches.
 * `DLMFMathlib.MeasureTheory.Integral.IntervalIntegral`: real embeddings of interval-integrable
   functions into arbitrary `RCLike` targets, and normalized shrinking-segment integral limits.
+* `DLMFMathlib.MeasureTheory.Integral.IntervalVariation`: total variation of indefinite integrals
+  on real intervals, including unbounded intervals.
 * `DLMFMathlib.MeasureTheory.Function.PolynomialMemLp`: polynomial nondegeneracy, positive
   square integrals and injective finite-moment evaluation into `L²`.
 * `DLMFMathlib.Analysis.ODE.ResonantCoefficients`: resonant logarithmic recursions,
@@ -1111,6 +1170,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   Integrability of polynomially weighted decaying exponentials on the positive ray.
 * `DLMFMathlib.Analysis.Integral.PolynomialQuadrature`:
   Positive polynomial-test rules converge on continuous tests and compact parameter families.
+* `DLMFMathlib.Analysis.Calculus.Polynomial.StepInterpolation`:
+  Polynomial majorants and minorants for step functions at an increasing sequence of nodes.
 -/
 
 /-!

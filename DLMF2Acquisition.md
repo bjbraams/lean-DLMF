@@ -43,6 +43,42 @@ admissions removed; **104** remain in this chapter. See the
 [proof report](REVIEW.md#chapter-12-kernel-power-sum-and-laplace-ray-round-2026-10-29)
 and [ProofRound20261029d.json](ProofRound20261029d.json). The original statements are preserved.
 
+## Statement qualifications after the December proof round
+
+- [2.4.10–13](https://dlmf.nist.gov/2.4.iii) assume analytic phase and amplitude
+  in the interior of the contour. The Lean statement now requires continuity
+  of the phase along the interior path. Without it, a positive phase can approach
+  zero at an interior discontinuity and dominate the endpoint expansion. With
+  the real path and unit amplitude, take the phase to be `u` except on
+  `1/2 < u < 3/2` with `u ≠ 1`, where it is `(u−1)^2`. This adds a contribution
+  of order `r^(-1/2)` to the endpoint term of order `r^(-1)`.
+- [2.6.17–28 and 2.6.41–46](https://dlmf.nist.gov/2.6) use Mellin values continued
+  from an actual convergence strip. Lean now requires such a nonempty strip in
+  the continuation predicate. For example, a cutoff of `t^(-3/4)` near zero has
+  divergent Mellin integrals throughout `0 < Re z < 1/2`. Agreement with the
+  totalized integral on that strip previously allowed the zero function as a
+  continuation and gave incorrect moment coefficients.
+- [2.6.62](https://dlmf.nist.gov/2.6.E62) uses continuations through the convergence
+  strip. The Lean statement requires a convex continuation domain for each
+  evaluation point and retains the endpoint bounds for the
+  ordinary convolution. The errata report gives an example where the printed
+  endpoint expansions alone allow a divergent convolution.
+  The branch restriction matters even when the convolution converges. For
+  `f(t)=1/(t√(log t))` on `t>1` and zero otherwise, its Mellin transform is
+  `√π(1−z)^(-1/2)` on `Re z<1`. The branch with
+  `arg(1−z)∈(π/4,9π/4)` agrees with the integral where
+  `π/4<arg(1−z)<π/2` and gives the opposite sign at `z=1/2`.
+- [2.9.13](https://dlmf.nist.gov/2.9.E13) inherits the normalization
+  `a₀ = 1` from 2.9.12. The Lean hypothesis now makes that normalization
+  explicit and excludes the zero first solution in the counterexample.
+- [2.10.2](https://dlmf.nist.gov/2.10.E2) uses a Taylor point chosen for each
+  `y > 0`. Lean now states the remainder as an improper limit with that
+  pointwise choice. The fixed-point reading has a divergent-remainder
+  counterexample.
+
+The corrected results remain proof gaps. See the source entries in
+[DLMFErrata.tex](reports/DLMFErrata.tex) for 2.6.62 and 2.10.2.
+
 ## Part g2a: §§2.1–2.5
 
 This part of the Chapter 2 acquisition covers the definitions, numbered formulas and analytical
@@ -264,7 +300,7 @@ Total: 53 admissions.
 - [2.4.E9](https://dlmf.nist.gov/2.4.E9): [`DLMF.AsymptoticApproximations.haar_isLittleO_pow`](DLMF/AsymptoticApproximations/Integrals/Watson.lean#L908) (proved). The separate comparison functions Q and F are assumed holomorphic on the half-plane, so their derivative data are compatible; [`DLMF.AsymptoticApproximations.haar_isLittleO_pow'`](DLMF/AsymptoticApproximations/Integrals/Watson.lean#L787) (proved).
 - [2.4.E10](https://dlmf.nist.gov/2.4.E10): [`DLMF.AsymptoticApproximations.laplace_method_contour`](DLMF/AsymptoticApproximations/Integrals/Laplace.lean#L524) (admitted).
 - [2.4.E11](https://dlmf.nist.gov/2.4.E11): [`DLMF.AsymptoticApproximations.laplace_method_contour`](DLMF/AsymptoticApproximations/Integrals/Laplace.lean#L524) (admitted).
-- [2.4.E12](https://dlmf.nist.gov/2.4.E12): [`DLMF.AsymptoticApproximations.laplace_method_contour`](DLMF/AsymptoticApproximations/Integrals/Laplace.lean#L524) (admitted).
+- [2.4.E12](https://dlmf.nist.gov/2.4.E12): [`DLMF.AsymptoticApproximations.laplace_method_contour`](DLMF/AsymptoticApproximations/Integrals/Laplace.lean#L537) (admitted). The phase is continuous along the interior path.
 - [2.4.E13](https://dlmf.nist.gov/2.4.E13): [`DLMF.AsymptoticApproximations.laplace_method_contour`](DLMF/AsymptoticApproximations/Integrals/Laplace.lean#L524) (admitted).
 - [2.4.E14](https://dlmf.nist.gov/2.4.E14): [`DLMF.AsymptoticApproximations.integral_path_split`](DLMF/AsymptoticApproximations/Integrals/Laplace.lean#L569) (proved).
 - [2.4.E15](https://dlmf.nist.gov/2.4.E15): [`DLMF.AsymptoticApproximations.saddle_point`](DLMF/AsymptoticApproximations/Integrals/Laplace.lean#L581) (admitted).
@@ -570,7 +606,7 @@ Module admissions (`grep -cE 'by sorry|:= sorry|^\s*(·\s*)?sorry\s*$|exact sorr
 - [2.6.E59](https://dlmf.nist.gov/2.6.E59): [`DLMF.AsymptoticApproximations.regularized_integral_rpow_eq_zero`](DLMF/AsymptoticApproximations/Distributional/Regularization.lean#L77) (proved)
 - [2.6.E60](https://dlmf.nist.gov/2.6.E60): [`DLMF.AsymptoticApproximations.mellin_continuation_eq_mellin_remainder`](DLMF/AsymptoticApproximations/Distributional/Regularization.lean#L581) (proved); [`DLMF.AsymptoticApproximations.mellin_continuation_eq_mellin_remainder'`](DLMF/AsymptoticApproximations/Distributional/Regularization.lean#L385) (proved).
 - [2.6.E61](https://dlmf.nist.gov/2.6.E61): Mathlib [`mellin_comp_mul_left`](DLMFMathlib/Analysis/MellinParseval.lean#L26) (upstream pointer)
-- [2.6.E62](https://dlmf.nist.gov/2.6.E62): [`DLMF.AsymptoticApproximations.mellinConvolutionIntegral_eq`](DLMF/AsymptoticApproximations/Distributional/Regularization.lean#L601) (admitted)
+- [2.6.E62](https://dlmf.nist.gov/2.6.E62): [`DLMF.AsymptoticApproximations.mellinConvolutionIntegral_eq`](DLMF/AsymptoticApproximations/Distributional/Regularization.lean#L610) (admitted). The continuation domains are convex and the convolution has endpoint bounds.
 - [2.6.iii](https://dlmf.nist.gov/2.6.iii) (prose): [`DLMF.AsymptoticApproximations.kPlusPairing`](DLMF/AsymptoticApproximations/Distributional/Basic.lean#L203) (definition); [`DLMF.AsymptoticApproximations.halfLineConvolution_comm`](DLMF/AsymptoticApproximations/Distributional/HalfLineConvolution.lean#L89) (proved)
 - [2.6.iii](https://dlmf.nist.gov/2.6.iii): [`DLMF.AsymptoticApproximations.halfLineConvolution_comm`](DLMF/AsymptoticApproximations/Distributional/HalfLineConvolution.lean#L89) (proved); [`DLMF.AsymptoticApproximations.kPlusPairing`](DLMF/AsymptoticApproximations/Distributional/Basic.lean#L203) (definition).
 
@@ -683,7 +719,7 @@ Module admissions (`grep -cE 'by sorry|:= sorry|^\s*(·\s*)?sorry\s*$|exact sorr
 - [2.9.E10](https://dlmf.nist.gov/2.9.E10): [`DLMF.AsymptoticApproximations.difference_coincident_sqrt`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L366) (admitted)
 - [2.9.E11](https://dlmf.nist.gov/2.9.E11): [`DLMF.AsymptoticApproximations.difference_coincident_power`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L386) (admitted)
 - [2.9.E12](https://dlmf.nist.gov/2.9.E12): [`DLMF.AsymptoticApproximations.difference_coincident_power`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L386) (admitted); [`DLMF.AsymptoticApproximations.difference_coincident_power_int`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L405) (admitted)
-- [2.9.E13](https://dlmf.nist.gov/2.9.E13): [`DLMF.AsymptoticApproximations.difference_coincident_log`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L422) (admitted)
+- [2.9.E13](https://dlmf.nist.gov/2.9.E13): [`DLMF.AsymptoticApproximations.difference_coincident_log`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L428) (admitted). The first solution has leading coefficient `a₀ = 1`.
 - [2.9.E14](https://dlmf.nist.gov/2.9.E14): no statement (references only: the equation form for which Wong and Li (1992a) give analogous results)
 - [2.9.i](https://dlmf.nist.gov/2.9.i) (prose): [`DLMF.AsymptoticApproximations.difference_distinct_roots_solution`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L66) (admitted); [`DLMF.AsymptoticApproximations.difference_distinct_roots_independent`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L190) (proved); [`DLMF.AsymptoticApproximations.difference_recessive`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L344) (proved)
 - [2.9.ii](https://dlmf.nist.gov/2.9.ii) (prose): [`DLMF.AsymptoticApproximations.difference_coincident_sqrt`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L366) (admitted); [`DLMF.AsymptoticApproximations.difference_coincident_power`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L386) (admitted); [`DLMF.AsymptoticApproximations.difference_coincident_power_int`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L405) (admitted); [`DLMF.AsymptoticApproximations.difference_coincident_log`](DLMF/AsymptoticApproximations/ODE/Difference.lean#L422) (admitted)
@@ -693,7 +729,7 @@ Module admissions (`grep -cE 'by sorry|:= sorry|^\s*(·\s*)?sorry\s*$|exact sorr
 ## [§2.10 Sums and Sequences](https://dlmf.nist.gov/2.10)
 
 - [2.10.E1](https://dlmf.nist.gov/2.10.E1): [`DLMF.AsymptoticApproximations.euler_maclaurin`](DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean#L73) (proved)
-- [2.10.E2](https://dlmf.nist.gov/2.10.E2): [`DLMF.AsymptoticApproximations.abel_plana`](DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean#L138) (admitted)
+- [2.10.E2](https://dlmf.nist.gov/2.10.E2): [`DLMF.AsymptoticApproximations.abel_plana`](DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean#L149) (admitted). The Taylor point depends on the integration variable and the remainder is an improper limit.
 - [2.10.E3](https://dlmf.nist.gov/2.10.E3): [`DLMF.AsymptoticApproximations.jLogJSum`](DLMF/AsymptoticApproximations/Sums/Basic.lean#L42) (definition)
 - [2.10.E4](https://dlmf.nist.gov/2.10.E4): [`DLMF.AsymptoticApproximations.jLogJSum_eq`](DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean#L453) (proved); [`DLMF.AsymptoticApproximations.tendsto_jLogJSum_sub`](DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean#L167) (proved)
 - [2.10.E5](https://dlmf.nist.gov/2.10.E5): [`DLMF.AsymptoticApproximations.jLogJRemainder`](DLMF/AsymptoticApproximations/Sums/Basic.lean#L51) (definition); [`DLMF.AsymptoticApproximations.jLogJSum_eq`](DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean#L453) (proved)

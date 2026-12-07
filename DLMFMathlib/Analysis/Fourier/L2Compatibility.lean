@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Fourier.LpSpace
 import DLMFMathlib.Analysis.Fourier.Pairing
+import TauCeti.Analysis.Distribution.TemperedDistribution.Lp
+import TauCeti.Analysis.Fourier.Continuous
 
 /-!
 # Compatibility of the integral and Hilbert-space Fourier transforms
@@ -21,6 +23,8 @@ Mathlib's `ae_eq_of_integral_contDiff_smul_eq`. The pairing then specializes
 
 * `ae_fourier_eq_fourier_toLp`: on `L¹ ∩ L²` the Fourier integral agrees almost everywhere
   with the unitary Fourier transform.
+* `MeasureTheory.Integrable.coeFn_fourierInv_toLp`: the corresponding inverse-transform
+  identification.
 * `memLp_fourier`: the Fourier integral of an integrable square-integrable function is
   square integrable.
 * `integral_fourier_mul_conj_eq`: Parseval's pairing for Fourier integrals on `L¹ ∩ L²`.
@@ -91,3 +95,16 @@ theorem integral_fourier_mul_conj_eq {f g : ℝ → ℂ} (hf : Integrable f) (hf
   rwa [hleft, hright] at h
 
 end Real
+
+namespace MeasureTheory.Integrable
+
+/-- On `L¹ ∩ L²`, the inverse Fourier integral represents the inverse unitary Fourier
+transform of the `L²` class. -/
+theorem coeFn_fourierInv_toLp {f : ℝ → ℂ} (hf : Integrable f) (hf₂ : MemLp f 2) :
+    ⇑(𝓕⁻ (hf₂.toLp f) : Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume] 𝓕⁻ f := by
+  refine Lp.ae_eq_of_toTemperedDistribution_apply_eq _
+    hf.continuous_fourierInv.locallyIntegrable fun φ => ?_
+  rw [← Lp.fourierInv_toTemperedDistribution_eq]
+  exact Lp.fourierInv_toTemperedDistribution_apply _ hf hf₂.coeFn_toLp φ
+
+end MeasureTheory.Integrable

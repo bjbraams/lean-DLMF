@@ -11,6 +11,8 @@ import DLMF.Mathieu.Basic.InceEquation
 import DLMF.Mathieu.Basic.InceParity
 import DLMF.Mathieu.Hill.IncePolynomials
 import DLMF.Mathieu.Hill.ParaboloidalOrthogonality
+import DLMF.Mathieu.Hill.ParaboloidalDominantAsymptotics
+import DLMF.Mathieu.Hill.ParaboloidalPolynomialAsymptotics
 import DLMF.Mathieu.Hill.InceReflection
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Complex.RealDeriv
@@ -776,7 +778,8 @@ theorem paraboloidal_asymptotic_pos {ξ : ℝ} (hξ : 0 < ξ) {p m : ℕ} (hm : 
         Tendsto (fun y : ℝ => W (I * y) /
           (Complex.exp (ξ * Complex.cos (2 * (I * y)) / 4) * Complex.cos (I * y) ^ (-(p : ℤ) - 2)))
           atBot (𝓝 C₂) := by
-  sorry
+  exact ⟨paraboloidal_asymptotic_pos_hc_hs hξ hm hpm,
+    InceFourier.exists_tendsto_whittakerHill_div_paraboloidal_dominant hξ p⟩
 
 /-- **Asymptotic behaviour, `-ξ < 0`** (DLMF §28.31(iii), Asymptotic Behavior, second
 paragraph, **corrected**): for `ξ > 0`, as `z → ½π ± i∞`, `hc_p^m(z, -ξ)` and `hs_p^m(z, -ξ)`

@@ -8,7 +8,9 @@ module
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Elementary improper integrals on `(0, ∞)`
@@ -24,6 +26,8 @@ integral.
   `(0, ∞)` for `Re b > 0` and `Re z > 0`.
 * `integrableOn_and_integral_inv_one_add_sub_inv_one_add_mul_div`: the Frullani-type
   integral `∫₀^∞ ((1+τ)⁻¹ - (1+xτ)⁻¹)/τ dτ = log x` for `x > 0`, with integrability.
+* `intervalIntegral.norm_integral_le_mul_pi_of_norm_le_inv_one_add_sq`:
+  an interval-independent bound for an integrand controlled by `C / (1 + x²)`.
 * `MeasureTheory.integral_comp_exp_neg_Ioi`, `MeasureTheory.integrableOn_comp_exp_neg_Ioi`:
   the decreasing exponential substitution and its integrability equivalence.
 -/
@@ -143,3 +147,19 @@ theorem integrableOn_comp_exp_neg_Ioi (g : ℝ → E) (a : ℝ) :
       (fun t _ => ((hasDerivAt_neg t).exp).hasDerivWithinAt)
       (fun x _ y _ h => neg_injective (Real.exp_injective h)) g
 end MeasureTheory
+
+
+/-- A quadratic reciprocal envelope gives a uniform bound for interval integrals. -/
+theorem intervalIntegral.norm_integral_le_mul_pi_of_norm_le_inv_one_add_sq
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} {a b C : ℝ} (hab : a ≤ b) (hC : 0 ≤ C)
+    (h : ∀ x ∈ Icc a b, ‖f x‖ ≤ C * (1 + x ^ 2)⁻¹) :
+    ‖∫ x in a..b, f x‖ ≤ C * Real.pi := by
+  have H := intervalIntegral.norm_integral_le_of_norm_le (f := f) (μ := volume) hab
+    (ae_of_all volume fun x hx => h x (Ioc_subset_Icc_self hx))
+    (integrable_inv_one_add_sq.const_mul C).intervalIntegrable
+  refine H.trans ?_
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_of_le hab,
+    ← integral_univ_inv_one_add_sq]
+  exact mul_le_mul_of_nonneg_left (setIntegral_le_integral integrable_inv_one_add_sq
+    (ae_of_all _ fun x => by positivity)) hC

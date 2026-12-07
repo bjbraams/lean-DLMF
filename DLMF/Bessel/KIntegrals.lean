@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.Basic.Definitions
+public import DLMFMathlib.Analysis.Asymptotics.ShiftedPowerLaplace
 import DLMF.Confluent.Relations
 import DLMF.Confluent.RelationsBessel
 import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
@@ -27,6 +28,7 @@ and the substitution `u = 1 + 2t` turns this into DLMF 10.32.8,
 
 * `besselK_eq_integral_tricomi`: the Tricomi form of the Laplace integral for `K_ν`.
 * `besselK_eq_integral_Ioi_one`: the Laplace-type integral DLMF 10.32.8.
+* `besselK_eq_shiftedPower_laplace_integral`: the positive-axis Laplace formula on `(0,∞)`.
 -/
 
 public section
@@ -122,6 +124,81 @@ theorem besselK_eq_integral_Ioi_one {ν z : ℂ} (hν : -1 / 2 < ν.re) (hz : 0 
       ofReal_mul_cpow' (by norm_num) (div_ne_zero hz0 two_ne_zero)]
     norm_num
   rw [h4, h2z]
+  ring
+
+private theorem tricomiIntegral_eq_laplaceKernel (μ τ : ℝ) {θ : ℝ} (hθ : 0 < θ) :
+    (∫ t in Ioi (0 : ℝ), Real.exp (-(2 * (τ * θ)) * t) *
+        t ^ (μ - 1 / 2) * (1 + t) ^ (μ - 1 / 2)) =
+      (2 * θ) ^ (-(2 * μ)) * ∫ r in Ioi (0 : ℝ),
+        Real.shiftedPowerWeight (μ - 1 / 2) (2 * θ) r * Real.exp (-(τ * r)) := by
+  let a := μ - 1 / 2
+  let k := 2 * θ
+  let F (t : ℝ) := Real.exp (-(k * τ) * t) * t ^ a * (1 + t) ^ a
+  have hk : 0 < k := by unfold k; positivity
+  have h := integral_comp_mul_left_Ioi' F 0 (b := k⁻¹) (inv_pos.mpr hk)
+  rw [mul_zero, smul_eq_mul] at h
+  have he : (∫ r in Ioi (0 : ℝ), F (k⁻¹ * r)) =
+      k ^ (-(2 * a)) * ∫ r in Ioi (0 : ℝ),
+        Real.shiftedPowerWeight (μ - 1 / 2) (2 * θ) r * Real.exp (-(τ * r)) := by
+    rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+    have hr' : 0 < r := hr
+    have hb : 0 < k + r := by positivity
+    have hh : k⁻¹ * r * (1 + k⁻¹ * r) = (k⁻¹ * k⁻¹) * (r * (k + r)) := by
+      field_simp [hk.ne']
+    unfold F Real.shiftedPowerWeight
+    change Real.exp (-(k * τ) * (k⁻¹ * r)) * (k⁻¹ * r) ^ a * (1 + k⁻¹ * r) ^ a =
+      k ^ (-(2 * a)) * ((r * (k + r)) ^ a * Real.exp (-(τ * r)))
+    rw [show -(k * τ) * (k⁻¹ * r) = -(τ * r) by field_simp [hk.ne'], mul_assoc,
+      ← Real.mul_rpow (by positivity) (by positivity), hh,
+      Real.mul_rpow (by positivity) (mul_pos hr' hb).le,
+      Real.mul_rpow (by positivity) (by positivity), Real.inv_rpow hk.le,
+      ← Real.rpow_neg hk.le, ← Real.rpow_add hk, show -a + -a = -(2 * a) by ring]
+    ring
+  rw [show -(2 * (τ * θ)) = -(k * τ) by unfold k; ring]
+  change (∫ t in Ioi (0 : ℝ), F t) = _
+  rw [← h, he, ← mul_assoc, show k⁻¹ = k ^ (-1 : ℝ) by rw [Real.rpow_neg_one],
+    ← Real.rpow_add hk,
+    show -1 + -(2 * a) = -(2 * μ) by unfold a; ring]
+
+/-- The positive-axis Laplace formula for `K_μ(k ξ)` with the integration variable
+shifted to start at zero. The order satisfies `μ > -1/2` and both `k` and `ξ` are positive. -/
+theorem besselK_eq_shiftedPower_laplace_integral {μ k ξ : ℝ} (hμ : -1 / 2 < μ)
+    (hk : 0 < k) (hξ : 0 < ξ) :
+    besselK (μ : ℂ) ((k * ξ : ℝ) : ℂ) = Complex.ofReal
+      ((Real.sqrt π * (k / (2 * ξ)) ^ μ / Real.Gamma (μ + 1 / 2)) * Real.exp (-(k * ξ)) *
+        ∫ r in Ioi (0 : ℝ),
+          Real.shiftedPowerWeight (μ - 1 / 2) (2 * ξ) r * Real.exp (-(k * r))) := by
+  let z := k * ξ
+  let a := μ - 1 / 2
+  have hz : 0 < z := mul_pos hk hξ
+  have h := besselK_eq_integral_tricomi (ν := (μ : ℂ)) (z := (z : ℂ))
+    (by simpa only [Complex.ofReal_re] using hμ)
+    (by simpa only [Complex.ofReal_re] using hz)
+  have hJ : (∫ t : ℝ in Ioi 0, Complex.exp (-(2 * (z : ℂ)) * t) * (t : ℂ) ^ ((μ : ℂ) - 1 / 2) *
+      (1 + (t : ℂ)) ^ ((μ : ℂ) - 1 / 2)) = Complex.ofReal
+      (∫ t in Ioi (0 : ℝ), Real.exp (-(2 * z) * t) * t ^ a * (1 + t) ^ a) := by
+    refine Eq.trans (setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_)
+      (integral_complex_ofReal (μ := volume.restrict (Ioi (0 : ℝ)))
+        (f := fun t => Real.exp (-(2 * z) * t) * t ^ a * (1 + t) ^ a))
+    have ht' : 0 < t := ht
+    rw [show ((μ : ℂ) - 1 / 2) = (a : ℂ) by unfold a; push_cast; ring,
+      show (1 : ℂ) + t = ((1 + t : ℝ) : ℂ) by push_cast; ring,
+      ← Complex.ofReal_cpow ht'.le, ← Complex.ofReal_cpow (by positivity : 0 ≤ 1 + t),
+      show -(2 * (z : ℂ)) * t = ((-(2 * z) * t : ℝ) : ℂ) by push_cast; ring,
+      ← Complex.ofReal_exp, ← Complex.ofReal_mul, ← Complex.ofReal_mul]
+  rw [h, hJ, ← Complex.ofReal_neg, ← Complex.ofReal_exp,
+    show (2 : ℂ) * (z : ℂ) = ((2 * z : ℝ) : ℂ) by push_cast; ring,
+    ← Complex.ofReal_cpow (by positivity : 0 ≤ 2 * z),
+    show (μ : ℂ) + 1 / 2 = ((μ + 1 / 2 : ℝ) : ℂ) by push_cast; ring, Complex.Gamma_ofReal]
+  simp only [← Complex.ofReal_mul, ← Complex.ofReal_div, Complex.ofReal_inj]
+  rw [show z = k * ξ from rfl, show a = μ - 1 / 2 from rfl, tricomiIntegral_eq_laplaceKernel μ k hξ]
+  have hpow : (2 * (k * ξ)) ^ μ * (2 * ξ) ^ (-(2 * μ)) = (k / (2 * ξ)) ^ μ := by
+    have hb : 0 < 2 * ξ := by positivity
+    rw [show 2 * (k * ξ) = k * (2 * ξ) by ring, Real.mul_rpow hk.le hb.le, mul_assoc,
+      ← Real.rpow_add hb, show μ + -(2 * μ) = -μ by ring, Real.rpow_neg hb.le,
+      ← div_eq_mul_inv, ← Real.div_rpow hk.le hb.le]
+  rw [← hpow]
   ring
 
 end DLMF.Bessel

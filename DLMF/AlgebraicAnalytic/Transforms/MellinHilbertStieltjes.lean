@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.AlgebraicAnalytic.Transforms.Basic
+public import DLMF.AlgebraicAnalytic.Transforms.Hilbert
 import DLMF.AlgebraicAnalytic.Transforms.Fourier
 import DLMFMathlib.Analysis.MellinConvolution
 import DLMFMathlib.Analysis.MellinParseval
@@ -20,7 +20,6 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.WithinZpow
 import Mathlib.MeasureTheory.Integral.Asymptotics
 public import DLMFMathlib.Analysis.Fourier.PoissonKernel
 public import Mathlib.Analysis.MellinTransform
-import DLMFMathlib.Analysis.Integral.HilbertKernel
 import DLMFMathlib.Analysis.Fourier.DirichletJordan
 
 /-!
@@ -29,12 +28,8 @@ import DLMFMathlib.Analysis.Fourier.DirichletJordan
 The Mellin transform 1.14.32 is Mathlib's `mellin f s = ∫₀^∞ x^{s-1} f(x) dx` (the same
 normalization, principal powers of the positive real `x`); its inversion theorem 1.14.35 is
 Mathlib's `mellinInv_mellin_eq` (pointer in `MathlibCoverage`). The Hilbert transform
-`hilbertTransform` (1.14.41) and the Stieltjes transform `stieltjesTransform` (1.14.47) are
-defined in `Transforms/Basic`.
-
-## Main definitions
-
-* `pichoridesConstant`: the constant `A_p` of DLMF 1.14.45.
+results are in `Transforms/Hilbert`, and the Stieltjes transform `stieltjesTransform`
+(1.14.47) is defined in `Transforms/Basic`.
 
 ## Main results
 
@@ -46,13 +41,6 @@ defined in `Transforms/Basic`.
 * `integral_mul_comp_mul_eq_mellin`, `integral_mul_eq_mellin`, `integral_sq_eq_mellin`: the
   Parseval-type formulas 1.14.36–1.14.38.
 * `mellin_mellinConvolution`: the Mellin convolution theorem (DLMF 1.14.40).
-* `ae_tendsto_hilbertTruncated`, `ae_tendsto_conjugatePoisson_hilbertTransform`,
-  `hilbertTruncated_eq_integral_Ioi`: existence and representations of the Hilbert transform
-  (DLMF 1.14.41–1.14.43).
-* `hilbertTransform_hilbertTransform`: Hilbert inversion (DLMF 1.14.44).
-* `hilbertTransform_lp_bound`, `integral_norm_hilbertTransform_sq`: the M. Riesz inequality with
-  Pichorides' constant (DLMF 1.14.45, corrected).
-* `tendsto_fourier_hilbertTransform`: the Fourier multiplier of `ℋ` (DLMF 1.14.46).
 * `integrableOn_stieltjes_integrand`, `differentiableOn_stieltjesTransform`,
   `iteratedDeriv_stieltjesTransform`: convergence, holomorphy and derivatives of the Stieltjes
   transform (§1.14(vi), 1.14.48).
@@ -60,18 +48,6 @@ defined in `Transforms/Basic`.
 * `stieltjesTransform_eq_laplace_laplace`: the iterated-Laplace identity (DLMF 1.14.50).
 
 ## Implementation notes
-
-**Correction (1.14.45).** DLMF prints `∫ |ℋf|^p ≤ A_p ∫ |f|^p` with the Pichorides constants
-`A_p = tan(π/(2p))` (`1 < p ≤ 2`) and `cot(π/(2p))` (`p ≥ 2`), "sharp". These constants are the
-sharp bounds of the `L^p` operator norm, `‖ℋf‖_p ≤ A_p ‖f‖_p`; for the integrals of `p`-th powers
-the sharp constant is `A_p^p`. The printed form fails: for `p = 4/3` (`A_p = 1 + √2 ≈ 2.414`) the
-boundary values `u + iv` of `G(z) = (-iz)^{-0.745} (1 - iz)^{-1/2}` (analytic in the upper
-half-plane, `v = -ℋu` in DLMF's sign) give `∫|v|^p / ∫|u|^p ≈ 3.19 > 2.414`. The statement
-here uses `A_p^p`.
-
-**Sign remark.** DLMF's Hilbert transform has `t - x` in the denominator (1.14.41), so its
-Fourier multiplier in DLMF's Fourier normalization is `-i sign x` (1.14.46; for example
-`f(t) = 1/(1 + t²)` has `ℋf(x) = -x/(1 + x²)`).
 
 The Mellin convolution theorem uses `hasMellin_integral_mul_div` from the project's
 logarithmic-coordinate adapter to Mathlib's convolution API.
@@ -333,93 +309,6 @@ theorem mellin_mellinConvolution {f g : ℝ → ℂ} {σ : ℝ} (hf : MellinConv
     mellin (mellinConvolution f g) (σ + t * I) =
       mellin f (σ + t * I) * mellin g (σ + t * I) := by
   exact (hasMellin_integral_mul_div (hf.of_re_eq (by simp)) (hg.of_re_eq (by simp))).2
-
-/-! ### Hilbert transform (§1.14(v)) -/
-
-/-- DLMF §1.14(v), 1.14.41: for `f ∈ L^p`, `1 ≤ p < ∞`, the principal value 1.14.41 exists for
-almost every `x`, i.e. `hilbertTruncated f x ε → ℋ(f)(x)` as `ε → 0⁺`. -/
-@[dlmf 1.14.E41]
-theorem ae_tendsto_hilbertTruncated {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hpt : p ≠ ∞)
-    (hf : MemLp f p) :
-    ∀ᵐ x, Tendsto (hilbertTruncated f x) (𝓝[>] 0) (𝓝 (hilbertTransform f x)) := by
-  sorry
-
-/-- DLMF 1.14.42: for `f ∈ L^p`, `1 ≤ p < ∞`, and almost every `x`,
-`ℋ(f)(x) = lim_{y→0+} (1/π) ∫ (t - x)/((t - x)² + y²) f(t) dt` (conjugate Poisson integral). -/
-@[dlmf 1.14.E42]
-theorem ae_tendsto_conjugatePoisson_hilbertTransform {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ p)
-    (hpt : p ≠ ∞) (hf : MemLp f p) :
-    ∀ᵐ x, Tendsto (fun y : ℝ => (Real.pi⁻¹ : ℂ) *
-        ∫ t, (((t - x) / ((t - x) ^ 2 + y ^ 2) : ℝ) : ℂ) * f t) (𝓝[>] 0)
-      (𝓝 (hilbertTransform f x)) := by
-  sorry
-
-/-- DLMF 1.14.43: for `f ∈ L^p`, `1 ≤ p < ∞`, and every `x`, the truncated integrals of 1.14.41
-equal `(1/π) ∫_ε^∞ (f(x + t) - f(x - t))/t dt`; hence
-`ℋ(f)(x) = lim_{ε→0+} (1/π) ∫_ε^∞ (f(x + t) - f(x - t))/t dt` whenever either limit exists. -/
-@[dlmf 1.14.E43]
-theorem hilbertTruncated_eq_integral_Ioi {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hpt : p ≠ ∞)
-    (hf : MemLp f p) (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    hilbertTruncated f x ε = (Real.pi⁻¹ : ℂ) * ∫ t in Ioi ε, (f (x + t) - f (x - t)) / t := by
-
-  have hplus := hf.comp_measurePreserving (measurePreserving_add_left (volume : Measure ℝ) x)
-  have hminus := hf.comp_measurePreserving
-    ((measurePreserving_add_left (volume : Measure ℝ) x).comp
-      (Measure.measurePreserving_neg (volume : Measure ℝ)))
-  have hiP := MeasureTheory.integrableOn_Ioi_div_of_memLp hp hpt hplus hε
-  have hiM := MeasureTheory.integrableOn_Ioi_div_of_memLp hp hpt hminus hε
-  simp only [Function.comp_def] at hiP hiM
-  simp only [← sub_eq_add_neg] at hiM
-  have he := MeasureTheory.integral_abs_sub_cut_eq_integral_Ioi hε hiP hiM
-  unfold hilbertTruncated
-  exact congrArg (fun z : ℂ => (Real.pi⁻¹ : ℂ) * z) he
-
-/-- DLMF 1.14.44 (Hilbert inversion): if `f` is continuously differentiable with compact
-support, then `f(x) = -(1/π) P.V.∫ ℋ(f)(u)/(u - x) du`, i.e. `f = -ℋ(ℋ(f))`. -/
-@[dlmf 1.14.E44]
-theorem hilbertTransform_hilbertTransform {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f)
-    (hc : HasCompactSupport f) (x : ℝ) :
-    f x = -hilbertTransform (hilbertTransform f) x := by
-  sorry
-
-/-- The Pichorides constant `A_p` of DLMF 1.14.45: `tan(π/(2p))` for `1 < p ≤ 2`,
-`cot(π/(2p))` for `p ≥ 2` (the two agree at `p = 2`). -/
-@[expose]
-def pichoridesConstant (p : ℝ) : ℝ :=
-  if p ≤ 2 then Real.tan (Real.pi / (2 * p)) else Real.cot (Real.pi / (2 * p))
-
-/-- The defining formula of `pichoridesConstant`. -/
-theorem pichoridesConstant_def (p : ℝ) :
-    pichoridesConstant p =
-      if p ≤ 2 then Real.tan (Real.pi / (2 * p)) else Real.cot (Real.pi / (2 * p)) := rfl
-
-/-- DLMF 1.14.45 (M. Riesz inequality with Pichorides' sharp constant), **corrected**: if
-`|f|^p` is integrable, `1 < p < ∞`, then so is `|ℋ(f)|^p` and
-`∫ |ℋ(f)(x)|^p dx ≤ A_p^p ∫ |f(t)|^p dt`. DLMF prints `A_p` instead of `A_p^p`, which is
-false for `p ≠ 2` (see the module docstring); equality of norms holds for `p = 2`. -/
-@[dlmf 1.14.E45]
-theorem hilbertTransform_lp_bound {f : ℝ → ℂ} {p : ℝ} (hp : 1 < p)
-    (hf : MemLp f (ENNReal.ofReal p)) :
-    MemLp (hilbertTransform f) (ENNReal.ofReal p) ∧
-      ∫ x, ‖hilbertTransform f x‖ ^ p ≤ pichoridesConstant p ^ p * ∫ t, ‖f t‖ ^ p := by
-  sorry
-
-/-- DLMF §1.14(v): for `p = 2` the Hilbert transform is an isometry of `L²`. -/
-@[dlmf 1.14.E45]
-theorem integral_norm_hilbertTransform_sq {f : ℝ → ℂ} (hf : MemLp f 2) :
-    ∫ x, ‖hilbertTransform f x‖ ^ 2 = ∫ t, ‖f t‖ ^ 2 := by
-  sorry
-
-/-- DLMF 1.14.46: for `f` continuously differentiable with compact support,
-`(2π)^{-1/2} ∫ ℋ(f)(u) e^{iux} du = -i (sign x) 𝓕(f)(x)`, with `𝓕` as in 1.14.1 (the integral
-taken as `lim_{R→∞} ∫_{-R}^{R}`, since `ℋf` decays only like `1/u`). -/
-@[dlmf 1.14.E46]
-theorem tendsto_fourier_hilbertTransform {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f)
-    (hc : HasCompactSupport f) (x : ℝ) :
-    Tendsto (fun R : ℝ => ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) *
-        ∫ u in -R..R, hilbertTransform f u * cexp (I * u * x)) atTop
-      (𝓝 (-I * (Real.sign x : ℂ) * fourierTransform f x)) := by
-  sorry
 
 /-! ### Stieltjes transform (§1.14(vi)) -/
 

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 
 /-!
 # Amplitude and phase bounds from a relative complex error
@@ -19,6 +20,7 @@ amplitude and phase bounds of a relative error, including the zero-amplitude end
 
 * `Complex.abs_arg_le_arcsin_of_norm_sub_one_le`: the arcsine angle bound on the disc.
 * `Real.arcsin_le_pi_div_two_mul`: `arcsin r ≤ π r / 2` on `[0, 1]`.
+* `Real.abs_arcsin_le_pi_div_three_mul`: `|arcsin r| ≤ π |r| / 3` when `|r| ≤ 1/2`.
 * `Complex.exists_amplitude_phase_error`: the amplitude-phase decomposition.
 -/
 
@@ -92,3 +94,42 @@ theorem exists_amplitude_phase_error {ε : ℂ} (hε : ‖ε‖ ≤ 1) :
     exact abs_arg_le_arcsin_of_norm_sub_one_le hε (by simp)
 
 end Complex
+
+namespace Real
+
+open Set
+open scoped Real
+
+private theorem abs_arcsin_eq_arcsin_abs (r : ℝ) : |arcsin r| = arcsin |r| := by
+  rcases le_or_gt 0 r with h | h
+  · rw [abs_of_nonneg h, abs_of_nonneg (arcsin_nonneg.mpr h)]
+  · rw [abs_of_neg h, arcsin_neg, abs_of_nonpos (arcsin_nonpos.mpr h.le)]
+
+/-- The sharper arcsine bound near zero, from concavity of sine on `[0, π / 6]`. -/
+theorem abs_arcsin_le_pi_div_three_mul {r : ℝ} (hr : |r| ≤ 1 / 2) :
+    |arcsin r| ≤ π / 3 * |r| := by
+  let x := |arcsin r|
+  have hx : 0 ≤ x := abs_nonneg _
+  have he : arcsin (1 / 2) = π / 6 := by
+    rw [← sin_pi_div_six, arcsin_sin] <;> linarith [pi_pos]
+  have hx' : x ≤ π / 6 := by
+    change |arcsin r| ≤ _
+    rw [abs_arcsin_eq_arcsin_abs, ← he]
+    exact arcsin_le_arcsin hr
+  have hs : sin x = |r| := by
+    dsimp only [x]
+    rw [abs_arcsin_eq_arcsin_abs, sin_arcsin (by linarith [abs_nonneg r]) (by linarith)]
+  let w := x / (π / 6)
+  have hw : 0 ≤ w := div_nonneg hx (by positivity)
+  have hw' : w ≤ 1 := (div_le_one (by positivity)).2 hx'
+  have hc := strictConcaveOn_sin_Icc.concaveOn.2
+    (x := π / 6) (y := 0) ⟨by positivity, by linarith [pi_pos]⟩ ⟨le_rfl, pi_pos.le⟩
+    hw (sub_nonneg.mpr hw') (by ring : w + (1 - w) = 1)
+  have hwx : w * (π / 6) = x := div_mul_cancel₀ _ (by positivity)
+  simp only [smul_eq_mul, mul_zero, add_zero, sin_zero, sin_pi_div_six, hwx, hs] at hc
+  change x ≤ π / 3 * |r|
+  calc
+    _ = π / 3 * (w * (1 / 2)) := by linear_combination -hwx
+    _ ≤ _ := mul_le_mul_of_nonneg_left hc (by positivity)
+
+end Real

@@ -11,6 +11,8 @@ public import Mathlib.LinearAlgebra.Lagrange
 import DLMFMathlib.Analysis.Integral.PolynomialQuadrature
 import DLMF.OrthogonalPolynomials.RootLocation
 
+import DLMFMathlib.Analysis.Calculus.Polynomial.StepInterpolation
+
 /-!
 # Quadrature weights, Christoffel functions and Markov's theorem
 
@@ -123,6 +125,46 @@ theorem tendsto_gauss_quadrature {μ : Measure ℝ} {p : ℕ → ℝ[X]}
       (x n) (hx n) (hroot n) q (by omega)).symm
   exact tendsto_const_nhds.congr' (he.mono fun _ hi => hi.symm)
 
+namespace MarkovStieltjes
+
+/-- The exact Gaussian rule for a polynomial with step-function values at its nodes. -/
+theorem integral_eq_gaussWeight_sum_of_step_values {μ : Measure ℝ}
+    {p : ℕ → ℝ[X]} (hp : IsOrthogonalPolynomials μ p) {n : ℕ} (x : Fin (n + 1) → ℝ)
+    (hx : StrictMono x) (hroot : ∀ i, (p (n + 1)).eval (x i) = 0)
+    {q : ℝ[X]} (hq : q.natDegree ≤ 2 * n) {S : Fin (n + 1) → Prop} [DecidablePred S]
+    (hv : ∀ i, q.eval (x i) = if S i then 1 else 0) :
+    (∫ t, q.eval t ∂μ) = ∑ i ∈ Finset.univ.filter S, gaussWeight μ x i := by
+  rw [integral_eq_sum_gaussWeight_of_natDegree_lt hp (Nat.succ_pos n) x hx.injective hroot
+    q (by omega), Finset.sum_filter]
+  exact Finset.sum_congr rfl fun i _ => by rw [hv, mul_ite, mul_one, mul_zero]
+
+/-- A polynomial bounding the closed left-ray indicator also bounds the indicator of
+any closed interval with the same right endpoint. -/
+theorem majorant_indicator_le {q : ℝ[X]} {a b : ℝ}
+    (h : ∀ t, (if t ≤ b then (1 : ℝ) else 0) ≤ q.eval t) (t : ℝ) :
+    (Icc a b).indicator (fun _ => (1 : ℝ)) t ≤ q.eval t := by
+  by_cases ht : t ∈ Icc a b
+  · rw [indicator_of_mem ht]
+    simpa only [ite_eq_left ht.2] using h t
+  · rw [indicator_of_notMem ht]
+    exact (by split_ifs <;> norm_num : (0 : ℝ) ≤ (if t ≤ b then 1 else 0)).trans (h t)
+
+/-- On a measure supported in `[a,b]`, a lower polynomial for the open left-ray
+indicator bounds the half-open interval indicator almost everywhere. -/
+theorem minorant_le_indicator_ae {μ : Measure ℝ} {q : ℝ[X]} {a b u : ℝ}
+    (hs : μ (Icc a b)ᶜ = 0) (h : ∀ t, q.eval t ≤ (if t < u then 1 else 0)) :
+    (fun t => q.eval t) ≤ᵐ[μ] (Ico a u).indicator (fun _ => (1 : ℝ)) := by
+  have hsupport : ∀ᵐ t ∂μ, t ∈ Icc a b := ae_iff.mpr hs
+  filter_upwards [hsupport] with t ht
+  by_cases hu : t < u
+  · rw [indicator_of_mem (show t ∈ Ico a u from ⟨ht.1, hu⟩)]
+    simpa only [ite_eq_left hu] using h t
+  · rw [indicator_of_notMem (show t ∉ Ico a u from (fun hs' => hu hs'.2))]
+    simpa only [ite_eq_right hu] using h t
+
+end MarkovStieltjes
+
+open MarkovStieltjes in
 /-- The Markov–Stieltjes inequalities: if `x₀ < ⋯ < x_{n-1}` are the zeros of `p n` in `(a, b)`
 and `μ` lives on `[a, b]`, then the Gauss weights of the nodes below `x_j` sum to at most
 `μ [a, x_j)`, and `μ [a, x_j]` is at most the sum of the weights of the nodes up to `x_j`.
@@ -139,7 +181,26 @@ theorem markov_stieltjes_inequalities {μ : Measure ℝ}
       (μ (Ico a (x j))).toReal ≤ (μ (Icc a (x j))).toReal ∧
       (μ (Icc a (x j))).toReal ≤
         ∑ i ∈ Finset.univ.filter (fun i => i ≤ j), gaussWeight μ x i := by
-  sorry
+  have _hinside := hmem j
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
+  let := h.isFiniteMeasure
+  obtain ⟨pLower, hLowerDeg, hLowerNodes, hLower⟩ := Polynomial.exists_step_minorant hx j
+  obtain ⟨pUpper, hUpperDeg, hUpperNodes, hUpper⟩ := Polynomial.exists_step_majorant hx j
+  have hLowerInt : Integrable (fun t => pLower.eval t) μ :=
+    by simpa using h.integrable_mul pLower 1
+  have hUpperInt : Integrable (fun t => pUpper.eval t) μ :=
+    by simpa using h.integrable_mul pUpper 1
+  have hIco : Integrable ((Ico a (x j)).indicator (fun _ => (1 : ℝ))) μ :=
+    (integrable_const 1).indicator measurableSet_Ico
+  have hIcc : Integrable ((Icc a (x j)).indicator (fun _ => (1 : ℝ))) μ :=
+    (integrable_const 1).indicator measurableSet_Icc
+  have hle := integral_mono_ae hLowerInt hIco (minorant_le_indicator_ae hsupport hLower)
+  have hge := integral_mono hIcc hUpperInt (majorant_indicator_le hUpper (a := a))
+  rw [integral_indicator_const (1 : ℝ) measurableSet_Ico, smul_eq_mul, mul_one,
+    integral_eq_gaussWeight_sum_of_step_values h x hx hroot hLowerDeg hLowerNodes] at hle
+  rw [integral_indicator_const (1 : ℝ) measurableSet_Icc, smul_eq_mul, mul_one,
+    integral_eq_gaussWeight_sum_of_step_values h x hx hroot hUpperDeg hUpperNodes] at hge
+  exact ⟨hle, ENNReal.toReal_mono (measure_ne_top μ _) (measure_mono Ico_subset_Icc_self), hge⟩
 
 /-- The reciprocal Gaussian weight is the diagonal kernel of degree `n - 1`.
 Andrews–Askey–Roy, *Special Functions*, Theorem 5.6.4, p. 261. -/

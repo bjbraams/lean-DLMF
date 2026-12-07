@@ -7,8 +7,11 @@ module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+public import DLMFMathlib.Analysis.ODE.ComplexDampedSystem
 import DLMFMathlib.Analysis.ODE.IntegralGronwall
-import DLMFMathlib.Analysis.Calculus.PiecewiseC1Integral
+import DLMFMathlib.Analysis.ODE.LinearODEContinuation
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -160,6 +163,63 @@ theorem max_norm_le_mul_exp_integral {x₁ x₂ f₁ f₂ : ℝ → ℂ} {a b : 
     (ae_of_all _ hb0) (fun t ht => hC (mem_image_of_mem _ ht)) hφle
     (by constructor <;> norm_num)
 
+/-- If a continuous quantity is bounded by the accumulated nonnegative forcing
+and an integral of itself, its endpoint bound is the full forcing integral times
+the exponential of the feedback integral. -/
+theorem le_integral_mul_exp_of_integral_bound
+    {a b : ℝ} (hab : a ≤ b) {φ ρ k : ℝ → ℝ}
+    (hφ : ContinuousOn φ (Icc a b))
+    (hρ : IntervalIntegrable ρ volume a b) (hk : IntervalIntegrable k volume a b)
+    (hρ₀ : ∀ t, 0 ≤ ρ t) (hk₀ : ∀ t, 0 ≤ k t)
+    (hle : ∀ t ∈ Icc a b, φ t ≤ (∫ s in a..t, ρ s) + ∫ s in a..t, k s * φ s) :
+    φ b ≤ (∫ s in a..b, ρ s) * Real.exp (∫ s in a..b, k s) := by
+  have hkφ := hk.mul_continuousOn (uIcc_of_le hab ▸ hφ)
+  obtain ⟨C, hC⟩ := isCompact_Icc.bddAbove_image hφ
+  refine intervalIntegral.le_mul_exp_integral_of_integrable hab hk hkφ (ae_of_all _ hk₀)
+    (fun t ht => hC (mem_image_of_mem φ ht)) (fun t ht => (hle t ht).trans ?_)
+    (right_mem_Icc.mpr hab)
+  exact add_le_add (intervalIntegral.integral_mono_interval le_rfl ht.1 ht.2 (ae_of_all _ hρ₀) hρ)
+    le_rfl
+
+
+/-- Two interval-integral formulas with the same feedback coefficient control
+the maximum of their two normalized norms. -/
+theorem max_norm_div_le_mul_exp_of_integral_bounds {a b : ℝ} (hab : a ≤ b)
+    {x y : ℝ → ℂ} {K₀ K₁ : ℝ → ℝ → ℂ} {P₀ P₁ ρ k : ℝ → ℝ}
+    (hP₀p : ∀ t ∈ Icc a b, 0 < P₀ t) (hP₁p : ∀ t ∈ Icc a b, 0 < P₁ t)
+    (hρ : IntervalIntegrable ρ volume a b) (hk : IntervalIntegrable k volume a b)
+    (hρ₀ : ∀ t, 0 ≤ ρ t) (hk₀ : ∀ t, 0 ≤ k t)
+    (hI₀ : ∀ t ∈ Icc a b, IntervalIntegrable (K₀ t) volume a t)
+    (hI₁ : ∀ t ∈ Icc a b, IntervalIntegrable (K₁ t) volume a t)
+    (hEq : ∀ t ∈ Icc a b,
+      x t = (∫ s in a..t, K₀ t s) ∧ y t = (∫ s in a..t, K₁ t s)) :
+    let Φ := fun t => max (‖x t‖ / P₀ t) (‖y t‖ / P₁ t)
+    ContinuousOn Φ (Icc a b) →
+    (∀ t ∈ Icc a b, ∀ s ∈ Icc a t,
+      ‖K₀ t s‖ ≤ P₀ t * (ρ s + k s * Φ s) ∧ ‖K₁ t s‖ ≤ P₁ t * (ρ s + k s * Φ s)) →
+    Φ b ≤ (∫ s in a..b, ρ s) * Real.exp (∫ s in a..b, k s) := by
+  intro Φ hc hbound
+  refine le_integral_mul_exp_of_integral_bound hab hc hρ hk hρ₀ hk₀ fun t ht => ?_
+  have hsub : uIcc a t ⊆ uIcc a b := by
+    rw [uIcc_of_le ht.1, uIcc_of_le hab]
+    exact Icc_subset_Icc_right ht.2
+  have hρt := hρ.mono_set hsub
+  have hkt := (hk.mul_continuousOn (uIcc_of_le hab ▸ hc)).mono_set hsub
+  have hB (K : ℝ → ℂ) (P : ℝ) (hP : 0 < P)
+      (hKi : IntervalIntegrable K volume a t)
+      (hraw : ∀ s ∈ Icc a t, ‖K s‖ ≤ P * (ρ s + k s * Φ s)) :
+      ‖∫ s in a..t, K s‖ / P ≤ (∫ s in a..t, ρ s) + ∫ s in a..t, k s * Φ s := by
+    apply (div_le_iff₀ hP).mpr
+    rw [← intervalIntegral.integral_add hρt hkt, mul_comm _ P,
+      ← intervalIntegral.integral_const_mul]
+    exact (intervalIntegral.norm_integral_le_integral_norm ht.1).trans
+      (intervalIntegral.integral_mono_on ht.1 hKi.norm ((hρt.add hkt).const_mul _) hraw)
+  dsimp only [Φ]
+  rw [(hEq t ht).1, (hEq t ht).2]
+  exact max_le (hB _ _ (hP₀p t ht) (hI₀ t ht) fun s hs => (hbound t ht s hs).1)
+    (hB _ _ (hP₁p t ht) (hI₁ t ht) fun s hs => (hbound t ht s hs).2)
+
+
 end ODE
 
 namespace Complex
@@ -177,15 +237,8 @@ theorem integral_comp_mul_deriv_eq_sub_of_hasDerivAt {D : Set ℂ} (hD : IsOpen 
   have hγt : TauCeti.IsPiecewiseC1On γ 0 t := hγ.mono (by
     rw [uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)]
     exact hsub)
-  have H := hγt.integral_deriv_smul_deriv_comp hD
-    (fun z hz => (hc z hz).contDiffAt.contDiffWithinAt) (fun s hs => himage s (hsub hs))
-  convert H using 1
-  · apply intervalIntegral.integral_congr
-    intro s hs
-    dsimp only
-    rw [(hg _ (himage s (hsub hs))).deriv]
-    simp only [smul_eq_mul]
-    ring
+  exact integral_comp_mul_deriv_eq_sub_of_hasDerivAt_on_uIcc hD hc hg hγt
+    (fun s hs => himage s (hsub hs))
 
 /-- The variation-of-parameters coefficients of `ε` with respect to the pair `U, V` have
 derivatives `-V F / W` and `U F / W`, where `W` is the Wronskian and `F` is the forcing of `ε`
@@ -250,15 +303,15 @@ private theorem norm_complexGreen_integrand_le {F w r α β e e' g : ℂ} {M P�
     _ = _ := by ring
 
 /-- The oriented Green kernel integral splits into the two coefficient integrals. -/
-private theorem complexGreen_kernel_integral {U V W F : ℂ → ℂ} {γ : ℝ → ℂ} {I₁ I₂ : ℂ}
-    (h₁i : IntervalIntegrable (fun t => -V (γ t) * F (γ t) / W (γ t) * deriv γ t) volume 0 1)
-    (h₂i : IntervalIntegrable (fun t => U (γ t) * F (γ t) / W (γ t) * deriv γ t) volume 0 1)
-    (h₁ : (∫ t in (0 : ℝ)..1, -V (γ t) * F (γ t) / W (γ t) * deriv γ t) = I₁)
-    (h₂ : (∫ t in (0 : ℝ)..1, U (γ t) * F (γ t) / W (γ t) * deriv γ t) = I₂) (u v : ℂ) :
-    (∫ t in (0 : ℝ)..1, (U (γ t) * v - V (γ t) * u) / W (γ t) * F (γ t) * deriv γ t) =
+private theorem complexGreen_kernel_integral {U V W F : ℂ → ℂ} {γ : ℝ → ℂ} {I₁ I₂ : ℂ} {a b : ℝ}
+    (h₁i : IntervalIntegrable (fun t => -V (γ t) * F (γ t) / W (γ t) * deriv γ t) volume a b)
+    (h₂i : IntervalIntegrable (fun t => U (γ t) * F (γ t) / W (γ t) * deriv γ t) volume a b)
+    (h₁ : (∫ t in a..b, -V (γ t) * F (γ t) / W (γ t) * deriv γ t) = I₁)
+    (h₂ : (∫ t in a..b, U (γ t) * F (γ t) / W (γ t) * deriv γ t) = I₂) (u v : ℂ) :
+    (∫ t in a..b, (U (γ t) * v - V (γ t) * u) / W (γ t) * F (γ t) * deriv γ t) =
       I₁ * u + I₂ * v := by
   calc
-    _ = ∫ t in (0 : ℝ)..1,
+    _ = ∫ t in a..b,
         (-V (γ t) * F (γ t) / W (γ t) * deriv γ t) * u +
         (U (γ t) * F (γ t) / W (γ t) * deriv γ t) * v := by
       apply intervalIntegral.integral_congr
@@ -446,6 +499,75 @@ theorem complexGreen_derivative_coupling_error {D : Set ℂ} (hD : IsOpen D)
     rw [(hrep _ (himage 1 h1)).2]
     exact (ODE.norm_mul_add_mul_le_mul_max _ _ _ _).trans_eq (mul_comm _ _)
 
+/-- The oriented Green integral solves the inhomogeneous equation with the
+prescribed initial jet along any piecewise continuously differentiable path. -/
+theorem complexGreen_forcing_integral {D : Set ℂ} (hD : IsOpen D)
+    {Q U V ε F : ℂ → ℂ}
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hε : AnalyticOnNhd ℂ ε D) (hF : AnalyticOnNhd ℂ F D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hεODE : ∀ z ∈ D, deriv (deriv ε) z = Q z * ε z + F z)
+    (hW : ∀ z ∈ D, U z * deriv V z - deriv U z * V z ≠ 0)
+    {γ : ℝ → ℂ} {a b : ℝ} (hγ : TauCeti.IsPiecewiseC1On γ a b)
+    (himage : MapsTo γ (uIcc a b) D) :
+    let W := fun z => U z * deriv V z - deriv U z * V z
+    let A := (ε (γ a) * deriv V (γ a) - deriv ε (γ a) * V (γ a)) / W (γ a)
+    let B := (deriv ε (γ a) * U (γ a) - ε (γ a) * deriv U (γ a)) / W (γ a)
+    ε (γ b) = A * U (γ b) + B * V (γ b) +
+      (∫ t in a..b, (U (γ t) * V (γ b) - V (γ t) * U (γ b)) / W (γ t) *
+        F (γ t) * deriv γ t) ∧
+    deriv ε (γ b) = A * deriv U (γ b) + B * deriv V (γ b) +
+      (∫ t in a..b, (U (γ t) * deriv V (γ b) - V (γ t) * deriv U (γ b)) / W (γ t) *
+        F (γ t) * deriv γ t) := by
+  intro W A B
+  let c₁ := fun z => (ε z * deriv V z - deriv ε z * V z) / W z
+  let c₂ := fun z => (deriv ε z * U z - ε z * deriv U z) / W z
+  have hWa : AnalyticOnNhd ℂ W D := (hU.mul hV.deriv).sub (hU.deriv.mul hV)
+  have hc₁ : AnalyticOnNhd ℂ c₁ D := ((hε.mul hV.deriv).sub (hε.deriv.mul hV)).div hWa hW
+  have hc₂ : AnalyticOnNhd ℂ c₂ D := ((hε.deriv.mul hU).sub (hε.mul hU.deriv)).div hWa hW
+  have hc (z : ℂ) (hz : z ∈ D) :
+      HasDerivAt c₁ (-V z * F z / W z) z ∧ HasDerivAt c₂ (U z * F z / W z) z := by
+    have hU' (w : ℂ) (hw : w ∈ D) :
+        deriv (deriv U) w + (0 : ℂ) * deriv U w + -Q w * U w = 0 := by
+      rw [hUODE w hw]
+      ring
+    have hV' (w : ℂ) (hw : w ∈ D) :
+        deriv (deriv V) w + (0 : ℂ) * deriv V w + -Q w * V w = 0 := by
+      rw [hVODE w hw]
+      ring
+    have hε' (w : ℂ) (hw : w ∈ D) :
+        deriv (deriv ε) w + (0 : ℂ) * deriv ε w + -Q w * ε w = -(-F w) := by
+      rw [hεODE w hw]
+      ring
+    simpa only [Pi.neg_apply, neg_neg, sub_self, zero_mul, sub_zero, c₁, c₂, W] using
+      complexGreen_coefficients_hasDerivAt (p := fun _ => 0) (P := fun _ => 0)
+        (q := -Q) (Q := -Q) (R := -F) hU hV hε hU' hV' hW hε' hz
+  have hI {G : ℂ → ℂ} (hG : AnalyticOnNhd ℂ G D) :
+      IntervalIntegrable (fun t => G (γ t) * F (γ t) / W (γ t) * deriv γ t) volume a b :=
+    hγ.intervalIntegrable_deriv.continuousOn_mul
+      (((hG.mul hF).div hWa hW).continuousOn.comp hγ.continuousOn himage)
+  have hEq (u v : ℂ) := complexGreen_kernel_integral
+    (by simpa only [Pi.neg_apply] using hI hV.neg) (hI hU)
+    (integral_comp_mul_deriv_eq_sub_of_hasDerivAt_on_uIcc hD hc₁
+      (fun z hz => (hc z hz).1) hγ himage)
+    (integral_comp_mul_deriv_eq_sub_of_hasDerivAt_on_uIcc hD hc₂
+      (fun z hz => (hc z hz).2) hγ himage) u v
+  have hrep (z : ℂ) (hz : z ∈ D) :
+      ε z = c₁ z * U z + c₂ z * V z ∧
+        deriv ε z = c₁ z * deriv U z + c₂ z * deriv V z := by
+    dsimp only [c₁, c₂, W]
+    constructor <;> rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div] <;>
+      apply (eq_div_iff (hW z hz)).2 <;> ring
+  obtain ⟨hb₀, hb₁⟩ := hrep _ (himage right_mem_uIcc)
+  constructor
+  · rw [hEq]
+    change ε (γ b) = c₁ (γ a) * U (γ b) + c₂ (γ a) * V (γ b) + _
+    linear_combination hb₀
+  · rw [hEq]
+    change deriv ε (γ b) = c₁ (γ a) * deriv U (γ b) + c₂ (γ a) * deriv V (γ b) + _
+    linear_combination hb₁
+
 /-- The exact oriented Green residual equation and its normalized error bounds
 for a prescribed analytic fundamental pair. The two derivatives in the conclusion
 are bounded by the same explicit `A*exp(B)`. Olver, Chapter 6, Theorem 10.2,
@@ -522,6 +644,685 @@ theorem complexGreen_error_integral_and_bound {D : Set ℂ} (hD : IsOpen D)
   rw [hA, hB] at H
   simpa only [zero_mul, zero_add, norm_zero, max_self] using H
 
+/-- A determinant of two complex pairs is controlled by Euclidean moduli with
+reciprocal weights at each endpoint. The ratio of the weights accounts for the
+progressive direction. -/
+theorem norm_cross_mul_sub_le_weighted {a b c d : ℂ} {e f M N : ℝ}
+    (he : 0 < e) (hf : e ≤ f) (hM : 0 ≤ M) (hN : 0 ≤ N)
+    (hM₂ : (e * ‖a‖) ^ 2 + (‖b‖ / e) ^ 2 = M ^ 2)
+    (hN₂ : (f * ‖c‖) ^ 2 + (‖d‖ / f) ^ 2 = N ^ 2) :
+    ‖a * d - b * c‖ ≤ M * N * (f / e) := by
+  have hf' := he.trans_le hf
+  let A := e * ‖a‖
+  let B := ‖b‖ / e
+  let C := f * ‖c‖
+  let D := ‖d‖ / f
+  have hratio : e / f ≤ f / e := ((div_le_one hf').mpr hf).trans ((one_le_div he).mpr hf)
+  have hc : A * D + B * C ≤ M * N := by
+    refine (sq_le_sq₀ (by dsimp only [A, B, C, D]; positivity) (mul_nonneg hM hN)).mp ?_
+    have h₁ : A ^ 2 + B ^ 2 = M ^ 2 := hM₂
+    have h₂ : C ^ 2 + D ^ 2 = N ^ 2 := hN₂
+    rw [mul_pow, ← h₁, ← h₂]
+    nlinarith [sq_nonneg (A * C - B * D)]
+  calc
+    ‖a * d - b * c‖ ≤ ‖a‖ * ‖d‖ + ‖b‖ * ‖c‖ := by
+      simpa only [norm_mul] using norm_sub_le (a * d) (b * c)
+    _ = A * D * (f / e) + B * C * (e / f) := by
+      dsimp only [A, B, C, D]
+      field_simp [he.ne', hf'.ne']
+    _ ≤ A * D * (f / e) + B * C * (f / e) :=
+      add_le_add le_rfl (mul_le_mul_of_nonneg_left hratio (by dsimp only [B, C]; positivity))
+    _ = (A * D + B * C) * (f / e) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hc (div_nonneg hf'.le he.le)
+
+/-- The oriented Green formulas with a zero initial value and first derivative. -/
+theorem complexGreen_forcing_integral_zero_jet {D : Set ℂ} (hD : IsOpen D)
+    {Q U V ε F : ℂ → ℂ}
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hε : AnalyticOnNhd ℂ ε D) (hF : AnalyticOnNhd ℂ F D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hεODE : ∀ z ∈ D, deriv (deriv ε) z = Q z * ε z + F z)
+    (hW : ∀ z ∈ D, U z * deriv V z - deriv U z * V z ≠ 0)
+    {γ : ℝ → ℂ} {a b : ℝ} (hγ : TauCeti.IsPiecewiseC1On γ a b)
+    (himage : MapsTo γ (uIcc a b) D) (h₀ : ε (γ a) = 0) (h₁ : deriv ε (γ a) = 0) :
+    let W := fun z => U z * deriv V z - deriv U z * V z
+    let K := fun (t : ℝ) (u v : ℂ) =>
+      (U (γ t) * v - V (γ t) * u) / W (γ t) * F (γ t) * deriv γ t
+    ε (γ b) = (∫ t in a..b, K t (U (γ b)) (V (γ b))) ∧
+      deriv ε (γ b) = (∫ t in a..b, K t (deriv U (γ b)) (deriv V (γ b))) := by
+  simpa only [h₀, h₁, zero_mul, sub_self, zero_div, zero_add] using
+    complexGreen_forcing_integral hD hU hV hε hF hUODE hVODE hεODE hW hγ himage
+
+private theorem intervalIntegrable_green_forcing_kernel {D : Set ℂ}
+    {U V F : ℂ → ℂ} (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hF : AnalyticOnNhd ℂ F D) (hW : ∀ z ∈ D, U z * deriv V z - deriv U z * V z ≠ 0)
+    {γ : ℝ → ℂ} {a b : ℝ} (hγ : TauCeti.IsPiecewiseC1On γ a b)
+    (himage : MapsTo γ (uIcc a b) D) (u v : ℂ) :
+    let W := fun z => U z * deriv V z - deriv U z * V z
+    IntervalIntegrable (fun t => (U (γ t) * v - V (γ t) * u) / W (γ t) *
+      F (γ t) * deriv γ t) volume a b := by
+  intro W
+  have hWa : AnalyticOnNhd ℂ W D := (hU.mul hV.deriv).sub (hU.deriv.mul hV)
+  have H : AnalyticOnNhd ℂ (fun z => (U z * v - V z * u) / W z * F z) D :=
+    (((hU.mul analyticOnNhd_const).sub (hV.mul analyticOnNhd_const)).div hWa hW).mul hF
+  exact hγ.intervalIntegrable_deriv.continuousOn_mul
+    (H.continuousOn.comp hγ.continuousOn himage)
+
+private theorem intervalIntegral_indicator_Ioi_of_le {f : ℝ → ℂ} {a c t : ℝ}
+    (hac : a ≤ c) (hct : c ≤ t) :
+    (∫ s in a..t, (Ioi c).indicator f s) = ∫ s in c..t, f s := by
+  rw [intervalIntegral.integral_of_le (hac.trans hct), intervalIntegral.integral_of_le hct,
+    integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
+    inter_comm (Ioi c) _, Ioc_inter_Ioi, sup_eq_right.mpr hac]
+
+/-- Subtracting the solution normalized at an interior cut gives the Green
+formula with its forcing subtracted only after the cut. The two formulas hold
+through the cut because that solution has zero initial jet. -/
+theorem complexGreen_forcing_integral_sub_at_cut {D : Set ℂ} (hD : IsOpen D)
+    {Q U V ε₀ ε₁ F₀ F₁ : ℂ → ℂ}
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hε₀ : AnalyticOnNhd ℂ ε₀ D) (hε₁ : AnalyticOnNhd ℂ ε₁ D)
+    (hF₀ : AnalyticOnNhd ℂ F₀ D) (hF₁ : AnalyticOnNhd ℂ F₁ D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hε₀ODE : ∀ z ∈ D, deriv (deriv ε₀) z = Q z * ε₀ z + F₀ z)
+    (hε₁ODE : ∀ z ∈ D, deriv (deriv ε₁) z = Q z * ε₁ z + F₁ z)
+    (hW : ∀ z ∈ D, U z * deriv V z - deriv U z * V z ≠ 0)
+    {γ : ℝ → ℂ} {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
+    (hγ : TauCeti.IsPiecewiseC1On γ a b) (himage : MapsTo γ (Icc a b) D)
+    (h₀ : ε₀ (γ a) = 0) (h₀' : deriv ε₀ (γ a) = 0)
+    (h₁ : ε₁ (γ c) = 0) (h₁' : deriv ε₁ (γ c) = 0) :
+    let W := fun z => U z * deriv V z - deriv U z * V z
+    let K := fun (s : ℝ) (u v : ℂ) => (U (γ s) * v - V (γ s) * u) / W (γ s) *
+      (F₀ (γ s) - (Ioi c).indicator (F₁ ∘ γ) s) * deriv γ s
+    (∀ t ∈ Icc a b, ∀ u v : ℂ, IntervalIntegrable (fun s => K s u v) volume a t) ∧
+    ∀ t ∈ Icc a b,
+      ε₀ (γ t) - (Ioi c).indicator (ε₁ ∘ γ) t = (∫ s in a..t, K s (U (γ t)) (V (γ t))) ∧
+      deriv ε₀ (γ t) - (Ioi c).indicator (deriv ε₁ ∘ γ) t =
+        (∫ s in a..t, K s (deriv U (γ t)) (deriv V (γ t))) := by
+  intro W K
+  let L := fun (F : ℂ → ℂ) (s : ℝ) (u v : ℂ) =>
+    (U (γ s) * v - V (γ s) * u) / W (γ s) * F (γ s) * deriv γ s
+  have hL (s : ℝ) (u v : ℂ) : K s u v = L F₀ s u v - (Ioi c).indicator (fun s => L F₁ s u v) s := by
+    by_cases h : s ∈ Ioi c
+    · simp only [K, L, indicator_of_mem h, Function.comp_apply]; ring
+    · simp only [K, L, indicator_of_notMem h, sub_zero]
+  have hγt (t : ℝ) (ht : t ∈ Icc a b) : TauCeti.IsPiecewiseC1On γ a t := hγ.mono (by
+    rw [uIcc_of_le ht.1, uIcc_of_le (hac.trans hcb)]
+    exact Icc_subset_Icc_right ht.2)
+  have hi (t : ℝ) (ht : t ∈ Icc a b) : MapsTo γ (uIcc a t) D := by
+    rw [uIcc_of_le ht.1]
+    exact himage.mono_left (Icc_subset_Icc_right ht.2)
+  have hI (F : ℂ → ℂ) (hF : AnalyticOnNhd ℂ F D) (t : ℝ) (ht : t ∈ Icc a b) (u v : ℂ) :
+      IntervalIntegrable (fun s => L F s u v) volume a t :=
+    intervalIntegrable_green_forcing_kernel hU hV hF hW (hγt t ht) (hi t ht) u v
+  have hJ (t : ℝ) (ht : t ∈ Icc a b) (u v : ℂ) :
+      IntervalIntegrable ((Ioi c).indicator (fun s => L F₁ s u v)) volume a t :=
+    ⟨(hI F₁ hF₁ t ht u v).1.indicator measurableSet_Ioi,
+      (hI F₁ hF₁ t ht u v).2.indicator measurableSet_Ioi⟩
+  refine ⟨fun t ht u v => by
+    simpa only [hL] using (hI F₀ hF₀ t ht u v).sub (hJ t ht u v), ?_⟩
+  intro t ht
+  have hEq (u v : ℂ) : (∫ s in a..t, K s u v) =
+      (∫ s in a..t, L F₀ s u v) - ∫ s in a..t, (Ioi c).indicator (fun s => L F₁ s u v) s := by
+    simp_rw [hL]
+    exact intervalIntegral.integral_sub (hI F₀ hF₀ t ht u v) (hJ t ht u v)
+  obtain ⟨he₀, he₀'⟩ := complexGreen_forcing_integral_zero_jet hD hU hV hε₀ hF₀
+    hUODE hVODE hε₀ODE hW (hγt t ht) (hi t ht) h₀ h₀'
+  rcases le_or_gt t c with ht' | ht'
+  · have H (u v : ℂ) : (∫ s in a..t, (Ioi c).indicator (fun s => L F₁ s u v) s) = 0 := by
+      apply intervalIntegral.integral_zero_ae
+      exact ae_of_all _ fun s hs => indicator_of_notMem (not_lt.mpr
+        ((mem_Ioc.mp (uIoc_of_le ht.1 ▸ hs)).2.trans ht')) _
+    simp only [hEq, H, indicator_of_notMem (show t ∉ Ioi c from not_lt.mpr ht'), sub_zero]
+    exact ⟨he₀, he₀'⟩
+  · have hγct : TauCeti.IsPiecewiseC1On γ c t := hγ.mono (by
+      rw [uIcc_of_le ht'.le, uIcc_of_le (hac.trans hcb)]
+      exact Icc_subset_Icc hac ht.2)
+    have hict : MapsTo γ (uIcc c t) D := by
+      rw [uIcc_of_le ht'.le]
+      exact himage.mono_left (Icc_subset_Icc hac ht.2)
+    obtain ⟨he₁, he₁'⟩ := complexGreen_forcing_integral_zero_jet hD hU hV hε₁ hF₁
+      hUODE hVODE hε₁ODE hW hγct hict h₁ h₁'
+    simp only [hEq, indicator_of_mem (show t ∈ Ioi c from ht'), Function.comp_apply,
+      intervalIntegral_indicator_Ioi_of_le hac ht'.le]
+    exact ⟨congrArg₂ (· - ·) he₀ he₁, congrArg₂ (· - ·) he₀' he₁'⟩
+
+/-- Two progressive kernel majorants control the value and first derivative
+of a Green error with zero initial jet. -/
+theorem norm_green_pair_le_mul_exp_of_pointwise_bounds {D : Set ℂ} (hD : IsOpen D)
+    {Q U V ε F : ℂ → ℂ}
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hε : AnalyticOnNhd ℂ ε D) (hF : AnalyticOnNhd ℂ F D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hεODE : ∀ z ∈ D, deriv (deriv ε) z = Q z * ε z + F z)
+    (hW : ∀ z ∈ D, U z * deriv V z - deriv U z * V z ≠ 0)
+    {γ : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b) (hγ : TauCeti.IsPiecewiseC1On γ a b)
+    (himage : MapsTo γ (Icc a b) D) (h₀ : ε (γ a) = 0) (h₁ : deriv ε (γ a) = 0)
+    {P₀ P₁ ρ k : ℝ → ℝ} (hP₀ : ContinuousOn P₀ (Icc a b))
+    (hP₁ : ContinuousOn P₁ (Icc a b))
+    (hP₀p : ∀ t ∈ Icc a b, 0 < P₀ t) (hP₁p : ∀ t ∈ Icc a b, 0 < P₁ t)
+    (hρ : IntervalIntegrable ρ volume a b) (hk : IntervalIntegrable k volume a b)
+    (hρ₀ : ∀ t, 0 ≤ ρ t) (hk₀ : ∀ t, 0 ≤ k t) :
+    let W := fun z => U z * deriv V z - deriv U z * V z
+    let K := fun (s : ℝ) (u v : ℂ) =>
+      (U (γ s) * v - V (γ s) * u) / W (γ s) * F (γ s) * deriv γ s
+    let Φ := fun t => max (‖ε (γ t)‖ / P₀ t) (‖deriv ε (γ t)‖ / P₁ t)
+    (∀ t ∈ Icc a b, ∀ s ∈ Icc a t,
+      ‖K s (U (γ t)) (V (γ t))‖ ≤ P₀ t * (ρ s + k s * Φ s) ∧
+        ‖K s (deriv U (γ t)) (deriv V (γ t))‖ ≤ P₁ t * (ρ s + k s * Φ s)) →
+    Φ b ≤ (∫ s in a..b, ρ s) * Real.exp (∫ s in a..b, k s) := by
+  intro W K Φ hK
+  have hγc : ContinuousOn γ (Icc a b) := uIcc_of_le hab ▸ hγ.continuousOn
+  have hc : ContinuousOn Φ (Icc a b) := (((hε.continuousOn.comp hγc himage).norm.div hP₀
+    (fun t ht => (hP₀p t ht).ne')).sup ((hε.deriv.continuousOn.comp hγc himage).norm.div hP₁
+      (fun t ht => (hP₁p t ht).ne')))
+  have hsub (t : ℝ) (ht : t ∈ Icc a b) : uIcc a t ⊆ Icc a b := by
+    rw [uIcc_of_le ht.1]
+    exact Icc_subset_Icc_right ht.2
+  have hγt (t : ℝ) (ht : t ∈ Icc a b) : TauCeti.IsPiecewiseC1On γ a t :=
+    hγ.mono (by rw [uIcc_of_le hab]; exact hsub t ht)
+  have him (t : ℝ) (ht : t ∈ Icc a b) : MapsTo γ (uIcc a t) D := himage.mono_left (hsub t ht)
+  have hKi (t : ℝ) (ht : t ∈ Icc a b) (u v : ℂ) :
+      IntervalIntegrable (fun s => K s u v) volume a t :=
+    intervalIntegrable_green_forcing_kernel hU hV hF hW (hγt t ht) (him t ht) u v
+  exact ODE.max_norm_div_le_mul_exp_of_integral_bounds hab hP₀p hP₁p hρ hk hρ₀ hk₀
+    (fun t ht => hKi t ht (U (γ t)) (V (γ t)))
+    (fun t ht => hKi t ht (deriv U (γ t)) (deriv V (γ t)))
+    (fun t ht => complexGreen_forcing_integral_zero_jet hD hU hV hε hF
+      hUODE hVODE hεODE hW (hγt t ht) (him t ht) h₀ h₁) hc hK
+
+namespace GreenEndpoint
+
+private def wronskian (U V : ℂ → ℂ) (z : ℂ) : ℂ := U z * deriv V z - deriv U z * V z
+
+private def valueWeight (U V : ℂ → ℂ) (z : ℂ) : ℝ := ‖U z‖ + ‖V z‖
+
+private def derivativeWeight (U V : ℂ → ℂ) (z : ℂ) : ℝ := ‖deriv U z‖ + ‖deriv V z‖
+
+private def kernelWeight (U V : ℂ → ℂ) (z : ℂ) : ℝ := max ‖U z‖ ‖V z‖ / ‖wronskian U V z‖
+
+private def residualDensity (U V R : ℂ → ℂ) (γ : ℝ → ℂ) (t : ℝ) : ℝ :=
+  kernelWeight U V (γ t) * ‖R (γ t)‖ * ‖deriv γ t‖
+
+private def couplingDensity (U V T : ℂ → ℂ) (γ : ℝ → ℂ) (t : ℝ) : ℝ :=
+  kernelWeight U V (γ t) * ‖T (γ t)‖ * valueWeight U V (γ t) * ‖deriv γ t‖
+
+private def forcingKernel (U V : ℂ → ℂ) (γ : ℝ → ℂ) (t : ℝ) (u v F : ℂ) : ℂ :=
+  (U (γ t) * v - V (γ t) * u) / wronskian U V (γ t) * F * deriv γ t
+
+private theorem norm_forcingKernel_le (U V : ℂ → ℂ) (γ : ℝ → ℂ) (t : ℝ) (u v F : ℂ) :
+    ‖forcingKernel U V γ t u v F‖ ≤
+      (‖u‖ + ‖v‖) * kernelWeight U V (γ t) * ‖F‖ * ‖deriv γ t‖ := by
+  have H : ‖U (γ t) * v - V (γ t) * u‖ ≤ (‖u‖ + ‖v‖) * max ‖U (γ t)‖ ‖V (γ t)‖ := by
+    refine (norm_sub_le _ _).trans ?_
+    have h₁ := mul_le_mul_of_nonneg_right (le_max_left (‖U (γ t)‖) (‖V (γ t)‖)) (norm_nonneg v)
+    have h₂ := mul_le_mul_of_nonneg_right (le_max_right (‖U (γ t)‖) (‖V (γ t)‖)) (norm_nonneg u)
+    rw [norm_mul, norm_mul, add_mul, mul_comm ‖u‖, mul_comm ‖v‖]
+    linarith
+  simp only [forcingKernel, norm_mul, norm_div]
+  refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    (norm_nonneg _)
+  rw [kernelWeight, ← mul_div_assoc]
+  exact div_le_div_of_nonneg_right H (norm_nonneg _)
+
+private theorem continuousOn_indicator_Ioi_of_zero_at_cut {x : ℝ → ℂ} {a c b : ℝ}
+    (hac : a ≤ c) (hcb : c ≤ b) (hx : ContinuousOn x (Icc a b)) (hzero : x c = 0) :
+    ContinuousOn ((Ioi c).indicator x) (Icc a b) := by
+  rw [← Icc_union_Icc_eq_Icc hac hcb]
+  have hc : ContinuousOn (fun _ : ℝ => (0 : ℂ)) (Icc a c) := continuousOn_const
+  refine ContinuousOn.union_of_isClosed (hc.congr ?_)
+    ((hx.mono (Icc_subset_Icc_left hac)).congr ?_) isClosed_Icc isClosed_Icc
+  · intro t ht
+    exact indicator_of_notMem (not_lt.mpr ht.2) _
+  · intro t ht
+    by_cases h : c < t
+    · exact indicator_of_mem h _
+    · have he : t = c := ht.1.antisymm' (not_lt.mp h)
+      simp [he, hzero]
+
+private theorem norm_forcingKernel_le_densities {U V R T : ℂ → ℂ}
+    {γ : ℝ → ℂ} {x : ℝ → ℂ} {Φ : ℝ → ℝ} {c s : ℝ} {u v : ℂ}
+    (hΦ : ‖x s‖ ≤ valueWeight U V (γ s) * Φ s) :
+    ‖forcingKernel U V γ s u v
+      (-((Iic c).indicator (R ∘ γ) s) + T (γ s) * x s)‖ ≤
+      (‖u‖ + ‖v‖) * ((Iic c).indicator (residualDensity U V R γ) s +
+        couplingDensity U V T γ s * Φ s) := by
+  let R₀ := (Iic c).indicator (R ∘ γ) s
+  have hnorm : ‖-R₀ + T (γ s) * x s‖ ≤ ‖R₀‖ + ‖T (γ s)‖ * (valueWeight U V (γ s) * Φ s) := by
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_neg, norm_mul]
+    exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hΦ (norm_nonneg _))
+  refine (norm_forcingKernel_le _ _ _ _ _ _ _).trans ?_
+  have hw : 0 ≤ kernelWeight U V (γ s) :=
+    div_nonneg (le_trans (norm_nonneg _) (le_max_left _ _)) (norm_nonneg _)
+  refine (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hnorm (mul_nonneg (by positivity) hw))
+    (norm_nonneg _)).trans_eq ?_
+  dsimp only [R₀]
+  by_cases hs : s ≤ c
+  · simp only [residualDensity, couplingDensity, indicator_of_mem (show s ∈ Iic c from hs),
+      Function.comp_apply]
+    ring
+  · simp only [couplingDensity,
+      indicator_of_notMem (show s ∉ Iic c from hs), norm_zero, zero_add]
+    ring
+
+private theorem forcing_eq_indicator_cut {R T ε₀ ε₁ : ℂ → ℂ} {γ : ℝ → ℂ} {s c : ℝ} :
+    (-R (γ s) + T (γ s) * ε₀ (γ s)) -
+      (Ioi c).indicator ((fun z => -R z + T z * ε₁ z) ∘ γ) s =
+    -((Iic c).indicator (R ∘ γ) s) +
+      T (γ s) * (ε₀ (γ s) - (Ioi c).indicator (ε₁ ∘ γ) s) := by
+  by_cases hs : s ≤ c
+  · simp only [Function.comp_apply, indicator_of_mem (show s ∈ Iic c from hs),
+      indicator_of_notMem (show s ∉ Ioi c from not_lt.mpr hs), sub_zero]
+  · simp only [Function.comp_apply, indicator_of_mem (show s ∈ Ioi c from not_le.mp hs),
+      indicator_of_notMem (show s ∉ Iic c from hs), neg_zero, zero_add]
+    ring
+
+private theorem residualDensity_nonneg (U V R : ℂ → ℂ) (γ : ℝ → ℂ) (t : ℝ) :
+    0 ≤ residualDensity U V R γ t := by
+  unfold residualDensity kernelWeight
+  exact mul_nonneg (mul_nonneg (div_nonneg ((norm_nonneg _).trans (le_max_left _ _))
+    (norm_nonneg _)) (norm_nonneg _)) (norm_nonneg _)
+
+private theorem couplingDensity_nonneg (U V T : ℂ → ℂ) (γ : ℝ → ℂ) (t : ℝ) :
+    0 ≤ couplingDensity U V T γ t := by
+  unfold couplingDensity kernelWeight valueWeight
+  exact mul_nonneg (mul_nonneg (mul_nonneg
+    (div_nonneg ((norm_nonneg _).trans (le_max_left _ _)) (norm_nonneg _))
+    (norm_nonneg _)) (add_nonneg (norm_nonneg _) (norm_nonneg _))) (norm_nonneg _)
+
+private theorem intervalIntegrable_on_green_path {f : ℝ → ℝ} {a b : ℝ}
+    (ha : 0 < a) (hab : a ≤ b) (hb : b ≤ 1) (hf : IntegrableOn f (Ioc 0 1)) :
+    IntervalIntegrable f volume a b := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
+  exact hf.mono_set (Ioc_subset_Ioc ha.le hb)
+
+private theorem green_cut_integral_le {f : ℝ → ℝ} {a c b : ℝ}
+    (ha : 0 < a) (hac : a ≤ c) (hcb : c ≤ b) (hb : b ≤ 1)
+    (hf : IntegrableOn f (Ioc 0 1)) (hfn : ∀ t, 0 ≤ f t) :
+    (∫ t in a..b, (Iic c).indicator f t) ≤ ∫ t in Ioc 0 c, f t := by
+  rw [intervalIntegral.integral_of_le (hac.trans hcb), integral_indicator measurableSet_Iic,
+    Measure.restrict_restrict measurableSet_Iic]
+  exact setIntegral_mono_set (hf.mono_set (Ioc_subset_Ioc_right (hcb.trans hb)))
+    (ae_of_all _ hfn) (Eventually.of_forall fun t ht => ⟨ha.trans ht.2.1, ht.1⟩)
+
+private theorem norm_green_cut_pair_le {D : Set ℂ} (hD : IsOpen D)
+    {Q R T U V ε₀ ε₁ : ℂ → ℂ}
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hR : AnalyticOnNhd ℂ R D) (hT : AnalyticOnNhd ℂ T D)
+    (hε₀ : AnalyticOnNhd ℂ ε₀ D) (hε₁ : AnalyticOnNhd ℂ ε₁ D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hε₀ODE : ∀ z ∈ D, deriv (deriv ε₀) z = Q z * ε₀ z + (-R z + T z * ε₀ z))
+    (hε₁ODE : ∀ z ∈ D, deriv (deriv ε₁) z = Q z * ε₁ z + (-R z + T z * ε₁ z))
+    (hW : ∀ z ∈ D, wronskian U V z ≠ 0)
+    {γ : ℝ → ℂ} {a c b : ℝ} (ha : 0 < a) (hac : a ≤ c) (hcb : c ≤ b) (hb : b ≤ 1)
+    (hγ : TauCeti.IsPiecewiseC1On γ a b) (himage : MapsTo γ (Icc a b) D)
+    (h₀ : ε₀ (γ a) = 0) (h₀' : deriv ε₀ (γ a) = 0)
+    (h₁ : ε₁ (γ c) = 0) (h₁' : deriv ε₁ (γ c) = 0)
+    (hρ : IntegrableOn (residualDensity U V R γ) (Ioc 0 1))
+    (hk : IntegrableOn (couplingDensity U V T γ) (Ioc 0 1)) :
+    let x := fun t => ε₀ (γ t) - (Ioi c).indicator (ε₁ ∘ γ) t
+    let y := fun t => deriv ε₀ (γ t) - (Ioi c).indicator (deriv ε₁ ∘ γ) t
+    max (‖x b‖ / valueWeight U V (γ b)) (‖y b‖ / derivativeWeight U V (γ b)) ≤
+      (∫ t in Ioc 0 c, residualDensity U V R γ t) *
+        Real.exp (∫ t in Ioc 0 b, couplingDensity U V T γ t) := by
+  intro x y
+  let ρ := (Iic c).indicator (residualDensity U V R γ)
+  have hab := hac.trans hcb
+  have hγc : ContinuousOn γ (Icc a b) := uIcc_of_le hab ▸ hγ.continuousOn
+  have hP (t : ℝ) (ht : t ∈ Icc a b) :=
+    ODE.norm_add_norm_pos_of_wronskian_ne_zero (hW _ (himage ht))
+  have hP₀ (t : ℝ) (ht : t ∈ Icc a b) : 0 < valueWeight U V (γ t) := (hP t ht).1
+  have hPc : ContinuousOn (valueWeight U V ∘ γ) (Icc a b) :=
+    (hU.continuousOn.comp hγc himage).norm.add (hV.continuousOn.comp hγc himage).norm
+  have hQc : ContinuousOn (derivativeWeight U V ∘ γ) (Icc a b) :=
+    (hU.deriv.continuousOn.comp hγc himage).norm.add (hV.deriv.continuousOn.comp hγc himage).norm
+  have hx : ContinuousOn x (Icc a b) := (hε₀.continuousOn.comp hγc himage).sub
+    (continuousOn_indicator_Ioi_of_zero_at_cut hac hcb (hε₁.continuousOn.comp hγc himage) h₁)
+  have hy : ContinuousOn y (Icc a b) := (hε₀.deriv.continuousOn.comp hγc himage).sub
+    (continuousOn_indicator_Ioi_of_zero_at_cut hac hcb (hε₁.deriv.continuousOn.comp hγc himage) h₁')
+  obtain ⟨hI, heq⟩ := complexGreen_forcing_integral_sub_at_cut hD hU hV hε₀ hε₁
+    (hR.neg.add (hT.mul hε₀)) (hR.neg.add (hT.mul hε₁)) hUODE hVODE hε₀ODE hε₁ODE hW
+    hac hcb hγ himage h₀ h₀' h₁ h₁'
+  have hbnd := ODE.max_norm_div_le_mul_exp_of_integral_bounds hab
+    (P₀ := valueWeight U V ∘ γ) (P₁ := derivativeWeight U V ∘ γ) (x := x) (y := y)
+    hP₀ (fun t ht => (hP t ht).2) (intervalIntegrable_on_green_path ha hab hb
+      (hρ.indicator measurableSet_Iic))
+    (intervalIntegrable_on_green_path ha hab hb hk)
+    (fun t => indicator_nonneg (fun _ _ => residualDensity_nonneg U V R γ _) _)
+    (couplingDensity_nonneg U V T γ)
+    (fun t ht => hI t ht (U (γ t)) (V (γ t)))
+    (fun t ht => hI t ht (deriv U (γ t)) (deriv V (γ t))) heq
+    ((hx.norm.div hPc (fun t ht => (hP t ht).1.ne')).sup
+      (hy.norm.div hQc (fun t ht => (hP t ht).2.ne'))) (fun t ht s hs => by
+      have hh := (le_max_left (‖x s‖ / valueWeight U V (γ s))
+        (‖y s‖ / derivativeWeight U V (γ s)))
+      rw [div_le_iff₀ (hP₀ s (Icc_subset_Icc_right ht.2 hs)), mul_comm] at hh
+      let Φ := fun s => max (‖x s‖ / valueWeight U V (γ s)) (‖y s‖ / derivativeWeight U V (γ s))
+      have H (u v : ℂ) := norm_forcingKernel_le_densities (c := c) (R := R) (T := T)
+        (U := U) (V := V) (γ := γ) (x := x) (Φ := Φ) (s := s) (u := u) (v := v) hh
+      have hforce :
+          (-R + fun w => T w * ε₀ w) (γ s) -
+              (Ioi c).indicator ((-R + fun w => T w * ε₁ w) ∘ γ) s =
+            -((Iic c).indicator (R ∘ γ) s) + T (γ s) * x s := forcing_eq_indicator_cut
+      simpa only [forcingKernel, hforce, Φ, ρ, Function.comp_apply,
+        valueWeight, derivativeWeight, wronskian] using
+        And.intro (H (U (γ t)) (V (γ t))) (H (deriv U (γ t)) (deriv V (γ t))))
+  refine hbnd.trans (mul_le_mul
+    (green_cut_integral_le ha hac hcb hb hρ (residualDensity_nonneg U V R γ))
+    (Real.exp_le_exp.mpr ?_) (Real.exp_pos _).le ?_)
+  · rw [intervalIntegral.integral_of_le hab]
+    exact setIntegral_mono_set (hk.mono_set (Ioc_subset_Ioc_right hb))
+      (ae_of_all _ (couplingDensity_nonneg U V T γ))
+      (Eventually.of_forall (fun _ ht => ⟨ha.trans ht.1, ht.2⟩))
+  · exact setIntegral_nonneg measurableSet_Ioc fun t _ => residualDensity_nonneg U V R γ t
+
+private theorem tendsto_integralOn_Ioc_at_zero {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Ioc 0 1)) :
+    Tendsto (fun t => ∫ s in Ioc 0 t, f s) (𝓝[>] 0) (𝓝 0) := by
+  have hI := (intervalIntegrable_iff_integrableOn_Ioc_of_le (zero_le_one : (0 : ℝ) ≤ 1)).2 hf
+  have hC := intervalIntegral.continuousOn_primitive_interval' hI left_mem_uIcc
+  have H := hC _ left_mem_uIcc
+  rw [ContinuousWithinAt, intervalIntegral.integral_same] at H
+  have H' := H.mono_left (nhdsWithin_mono 0 (show Ioc (0 : ℝ) 1 ⊆ uIcc 0 1 from
+    uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ Ioc_subset_Icc_self))
+  rw [nhdsWithin_Ioc_eq_nhdsGT zero_lt_one] at H'
+  refine H'.congr' ?_
+  filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t ht
+  exact intervalIntegral.integral_of_le ht.le
+
+private theorem cauchySeq_green_endpoint_jets {D : Set ℂ} (hD : IsOpen D)
+    {Q R T U V : ℂ → ℂ}
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hR : AnalyticOnNhd ℂ R D) (hT : AnalyticOnNhd ℂ T D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hW : ∀ z ∈ D, wronskian U V z ≠ 0) {γ : ℝ → ℂ}
+    (hregular : ∀ s, 0 < s → s < 1 → TauCeti.IsPiecewiseC1On γ s 1)
+    (himage : MapsTo γ (Ioc 0 1) D)
+    (hρ : IntegrableOn (residualDensity U V R γ) (Ioc 0 1))
+    (hk : IntegrableOn (couplingDensity U V T γ) (Ioc 0 1)) {a : ℕ → ℝ}
+    (ha : ∀ n, a n ∈ Ioo (0 : ℝ) 1) (haanti : Antitone a) (haT : Tendsto a atTop (𝓝[>] 0))
+    {ε : ℕ → ℂ → ℂ} (hε : ∀ n, AnalyticOnNhd ℂ (ε n) D)
+    (hODE : ∀ n z, z ∈ D → deriv (deriv (ε n)) z = Q z * ε n z + (-R z + T z * ε n z))
+    (h₀ : ∀ n, ε n (γ (a n)) = 0) (h₁ : ∀ n, deriv (ε n) (γ (a n)) = 0) :
+    CauchySeq (fun n => (ε n (γ 1), deriv (ε n) (γ 1))) := by
+  let L := Real.exp (∫ t in Ioc 0 1, couplingDensity U V T γ t)
+  let A := fun n => ∫ t in Ioc 0 (a n), residualDensity U V R γ t
+  let M := max (valueWeight U V (γ 1)) (derivativeWeight U V (γ 1))
+  have hAM : Tendsto (fun n => A n * L * M) atTop (𝓝 0) := by
+    simpa only [A, Function.comp_def, zero_mul] using
+      (((tendsto_integralOn_Ioc_at_zero hρ).comp haT).mul_const L).mul_const M
+  have hgap (m n : ℕ) (hmn : m ≤ n) :
+      dist (ε n (γ 1), deriv (ε n) (γ 1)) (ε m (γ 1), deriv (ε m) (γ 1)) ≤ A m * L * M := by
+    have hsub : Icc (a n) 1 ⊆ Ioc (0 : ℝ) 1 := fun t ht => ⟨(ha n).1.trans_le ht.1, ht.2⟩
+    have H := norm_green_cut_pair_le hD hU hV hR hT (hε n) (hε m) hUODE hVODE (hODE n) (hODE m)
+      hW (ha n).1 (haanti hmn) (ha m).2.le le_rfl (hregular _ (ha n).1 (ha n).2)
+      (himage.mono_left hsub) (h₀ n) (h₁ n) (h₀ m) (h₁ m) hρ hk
+    simp only [indicator_of_mem (show (1 : ℝ) ∈ Ioi (a m) from (ha m).2), Function.comp_apply,
+      max_le_iff] at H
+    have hp := ODE.norm_add_norm_pos_of_wronskian_ne_zero (hW _ (himage ⟨zero_lt_one, le_rfl⟩))
+    have hPv : 0 < valueWeight U V (γ 1) := hp.1
+    have hPd : 0 < derivativeWeight U V (γ 1) := hp.2
+    rw [dist_eq_norm, Prod.mk_sub_mk, Prod.norm_def, max_le_iff]
+    have hA₀ : 0 ≤ A m :=
+      setIntegral_nonneg measurableSet_Ioc fun t _ => residualDensity_nonneg U V R γ t
+    exact ⟨((div_le_iff₀ hPv).mp H.1).trans
+      (mul_le_mul_of_nonneg_left (le_max_left _ _) (mul_nonneg hA₀ (Real.exp_pos _).le)),
+      ((div_le_iff₀ hPd).mp H.2).trans
+      (mul_le_mul_of_nonneg_left (le_max_right _ _) (mul_nonneg hA₀ (Real.exp_pos _).le))⟩
+  refine Metric.cauchySeq_iff.mpr fun δ hδ => ?_
+  obtain ⟨I, hI⟩ := eventually_atTop.mp (hAM.eventually (gt_mem_nhds hδ))
+  refine ⟨I, fun m hm n hn => ?_⟩
+  rcases le_total n m with hnm | hmn
+  · exact (hgap n m hnm).trans_lt (hI n hn)
+  · rw [dist_comm]
+    exact (hgap m n hmn).trans_lt (hI m hm)
+
+private theorem exists_green_endpoint_jet_limit {D : Set ℂ} (hD : IsOpen D)
+    (hsc : IsSimplyConnected D) {Q R T : ℂ → ℂ}
+    (hQ : AnalyticOnNhd ℂ Q D) (hR : AnalyticOnNhd ℂ R D) (hT : AnalyticOnNhd ℂ T D)
+    {b : ℂ} (hb : b ∈ D) {ε : ℕ → ℂ → ℂ} (hε : ∀ n, AnalyticOnNhd ℂ (ε n) D)
+    (hODE : ∀ n z, z ∈ D → deriv (deriv (ε n)) z = Q z * ε n z + (-R z + T z * ε n z))
+    (hC : CauchySeq (fun n => (ε n b, deriv (ε n) b))) :
+    ∃ E : ℂ → ℂ, AnalyticOnNhd ℂ E D ∧
+      (∀ z ∈ D, deriv (deriv E) z = Q z * E z + (-R z + T z * E z)) ∧
+      ∀ z ∈ D, Tendsto (fun n => ε n z) atTop (𝓝 (E z)) ∧
+        Tendsto (fun n => deriv (ε n) z) atTop (𝓝 (deriv E z)) := by
+  obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete hC
+  obtain ⟨E, hE, hEODE, hE₀, hE₁⟩ :=
+    ODE.exists_analytic_solution_inhomogeneous_ode hD hsc (hQ.add hT) hR.neg hb L.1 L.2
+  have hEode (z : ℂ) (hz : z ∈ D) :
+      deriv (deriv E) z = Q z * E z + (-R z + T z * E z) := by
+    have H := hEODE z hz
+    simp only [Pi.add_apply, Pi.neg_apply] at H
+    linear_combination H
+  let W := fun n => ε n - E
+  have hWa (n : ℕ) : AnalyticOnNhd ℂ (W n) D := (hε n).sub hE
+  have hder (n : ℕ) (z : ℂ) (hz : z ∈ D) :
+      deriv (W n) z = deriv (ε n) z - deriv E z :=
+    deriv_sub ((hε n z hz).differentiableAt) ((hE z hz).differentiableAt)
+  have hWODE (n : ℕ) (z : ℂ) (hz : z ∈ D) :
+      deriv (deriv (W n)) z = (fun _ => (0 : ℂ)) z * deriv (W n) z + (Q + T) z * W n z := by
+    have he : deriv (W n) =ᶠ[𝓝 z] deriv (ε n) - deriv E :=
+      eventually_of_mem (hD.mem_nhds hz) (hder n)
+    rw [he.deriv_eq, deriv_sub ((hε n).deriv z hz).differentiableAt
+      (hE.deriv z hz).differentiableAt, hODE n z hz, hEode z hz]
+    simp only [W, Pi.add_apply, Pi.sub_apply, zero_mul, zero_add]
+    ring
+  have h₀ : Tendsto (fun n => W n b) atTop (𝓝 (0 : ℂ)) := by
+    have H := ((continuous_fst.tendsto L).comp hL).sub_const (E b)
+    simpa only [W, Function.comp_def, Pi.sub_apply, hE₀, sub_self] using H
+  have h₁ : Tendsto (fun n => deriv (W n) b) atTop (𝓝 (0 : ℂ)) := by
+    have H := ((continuous_snd.tendsto L).comp hL).sub_const (deriv E b)
+    simpa only [hder _ _ hb, Function.comp_def, hE₁, sub_self] using H
+  have hlim := ODE.tendsto_solution_linear_ode_of_tendsto_jet hD hsc analyticOnNhd_const
+    (hQ.add hT) hb hWa hWODE (F := fun _ => 0) analyticOnNhd_const (fun _ _ => by simp)
+    (by simpa only using h₀) (by simpa only [deriv_const] using h₁)
+  refine ⟨E, hE, hEode, fun z hz => ?_⟩
+  have H := hlim z hz
+  constructor
+  · simpa only [W, Pi.sub_apply, sub_add_cancel, zero_add] using H.1.add_const (E z)
+  · simpa only [hder _ _ hz, deriv_const, sub_add_cancel, zero_add] using H.2.add_const (deriv E z)
+
+private theorem integrableOn_green_approximation_kernel {D : Set ℂ}
+    {U V R T E : ℂ → ℂ}
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hR : AnalyticOnNhd ℂ R D) (hT : AnalyticOnNhd ℂ T D)
+    (hE : AnalyticOnNhd ℂ E D) (hW : ∀ z ∈ D, wronskian U V z ≠ 0)
+    {γ : ℝ → ℂ} {a s : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1) (hs : s ∈ Ioc (0 : ℝ) 1)
+    (hregular : ∀ s, 0 < s → s < 1 → TauCeti.IsPiecewiseC1On γ s 1)
+    (himage : MapsTo γ (Ioc 0 1) D) :
+    IntegrableOn ((Ioi a).indicator (fun t =>
+      forcingKernel U V γ t (U (γ s)) (V (γ s)) (-R (γ t) + T (γ t) * E (γ t)))) (Ioc 0 s) := by
+  by_cases has : a ≤ s
+  · have hsub : uIcc a s ⊆ uIcc a 1 := by
+      rw [uIcc_of_le has, uIcc_of_le ha.2.le]
+      exact Icc_subset_Icc_right hs.2
+    have him : MapsTo γ (uIcc a s) D := by
+      rw [uIcc_of_le has]
+      exact himage.mono_left fun t ht => ⟨ha.1.trans_le ht.1, ht.2.trans hs.2⟩
+    have HI := intervalIntegrable_green_forcing_kernel hU hV (hR.neg.add (hT.mul hE)) hW
+      ((hregular a ha.1 ha.2).mono hsub) him (U (γ s)) (V (γ s))
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le has] at HI
+    rw [integrableOn_indicator_iff measurableSet_Ioi.nullMeasurableSet,
+      inter_comm, Ioc_inter_Ioi, sup_eq_right.mpr ha.1.le]
+    exact HI
+  · refine (integrableOn_zero : IntegrableOn (0 : ℝ → ℂ) (Ioc 0 s)).congr_fun ?_ measurableSet_Ioc
+    intro t ht
+    symm
+    exact indicator_of_notMem (show t ∉ Ioi a from not_lt.mpr (ht.2.trans (le_of_not_ge has))) _
+
+private theorem norm_green_approximation_kernel_le {U V R T E : ℂ → ℂ}
+    {γ : ℝ → ℂ} {a s t M : ℝ} (hM : 0 ≤ M) (ht : t ∈ Ioc (0 : ℝ) s)
+    (hbound : a < t → ‖E (γ t)‖ ≤ valueWeight U V (γ t) * M) :
+    ‖(Ioi a).indicator (fun r =>
+      forcingKernel U V γ r (U (γ s)) (V (γ s)) (-R (γ r) + T (γ r) * E (γ r))) t‖ ≤
+      valueWeight U V (γ s) * (residualDensity U V R γ t + couplingDensity U V T γ t * M) := by
+  by_cases hat : a < t
+  · have hh := norm_forcingKernel_le_densities (c := s) (R := R) (T := T)
+      (U := U) (V := V) (γ := γ) (x := E ∘ γ) (Φ := fun _ => M) (s := t)
+      (u := U (γ s)) (v := V (γ s)) (hbound hat)
+    simpa only [indicator_of_mem (show t ∈ Iic s from ht.2), Function.comp_apply,
+      indicator_of_mem (show t ∈ Ioi a from hat), valueWeight] using hh
+  · rw [indicator_of_notMem (show t ∉ Ioi a from hat), norm_zero]
+    exact mul_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))
+      (add_nonneg (residualDensity_nonneg U V R γ t)
+        (mul_nonneg (couplingDensity_nonneg U V T γ t) hM))
+
+private theorem green_endpoint_integral_of_limit {D : Set ℂ} (hD : IsOpen D)
+    {Q U V R T E : ℂ → ℂ} (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hR : AnalyticOnNhd ℂ R D) (hT : AnalyticOnNhd ℂ T D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hW : ∀ z ∈ D, wronskian U V z ≠ 0)
+    {γ : ℝ → ℂ} {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1)
+    (hregular : ∀ s, 0 < s → s < 1 → TauCeti.IsPiecewiseC1On γ s 1)
+    (himage : MapsTo γ (Ioc 0 1) D)
+    (hρ : IntegrableOn (residualDensity U V R γ) (Ioc 0 1))
+    (hk : IntegrableOn (couplingDensity U V T γ) (Ioc 0 1)) {a : ℕ → ℝ}
+    (ha : ∀ n, a n ∈ Ioo (0 : ℝ) 1) (haT : Tendsto a atTop (𝓝[>] 0))
+    {ε : ℕ → ℂ → ℂ} (hε : ∀ n, AnalyticOnNhd ℂ (ε n) D)
+    (hODE : ∀ n z, z ∈ D → deriv (deriv (ε n)) z = Q z * ε n z + (-R z + T z * ε n z))
+    (h₀ : ∀ n, ε n (γ (a n)) = 0) (h₁ : ∀ n, deriv (ε n) (γ (a n)) = 0)
+    (hlim : ∀ z ∈ D, Tendsto (fun n => ε n z) atTop (𝓝 (E z)))
+    {M : ℝ} (hM : 0 ≤ M)
+    (hbound : ∀ n t, t ∈ Ioc (0 : ℝ) s → a n < t → ‖ε n (γ t)‖ ≤ valueWeight U V (γ t) * M) :
+    let F := fun t => forcingKernel U V γ t (U (γ s)) (V (γ s)) (-R (γ t) + T (γ t) * E (γ t))
+    IntegrableOn F (Ioc 0 s) ∧ E (γ s) = ∫ t in Ioc 0 s, F t := by
+  intro F
+  let G := fun n => (Ioi (a n)).indicator (fun t =>
+    forcingKernel U V γ t (U (γ s)) (V (γ s)) (-R (γ t) + T (γ t) * ε n (γ t)))
+  let B := fun t =>
+    valueWeight U V (γ s) * (residualDensity U V R γ t + couplingDensity U V T γ t * M)
+  let m := volume.restrict (Ioc (0 : ℝ) s)
+  have hsub : Ioc (0 : ℝ) s ⊆ Ioc 0 1 := Ioc_subset_Ioc_right hs.2
+  have hG (n : ℕ) : AEStronglyMeasurable (G n) m :=
+    (integrableOn_green_approximation_kernel hU hV hR hT (hε n) hW (ha n) hs
+      hregular himage).aestronglyMeasurable
+  have hB : Integrable B m :=
+    ((hρ.mono_set hsub).add ((hk.mono_set hsub).mul_const M)).const_mul _
+  have hdom (n : ℕ) : ∀ᵐ t ∂m, ‖G n t‖ ≤ B t :=
+    (ae_restrict_mem measurableSet_Ioc).mono fun t ht =>
+      norm_green_approximation_kernel_le hM ht (hbound n t ht)
+  have hpt : ∀ᵐ t ∂m, Tendsto (fun n => G n t) atTop (𝓝 (F t)) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    have H := (((hlim _ (himage (hsub ht))).const_mul (T (γ t))).const_add (-R (γ t)))
+    refine ((H.const_mul _).mul_const (deriv γ t)).congr' ?_
+    filter_upwards [haT.mono_right nhdsWithin_le_nhds |>.eventually (Iio_mem_nhds ht.1)] with n hn
+    simp only [G, indicator_of_mem (show t ∈ Ioi (a n) from hn), forcingKernel]
+  have hF : Integrable F m := hB.mono' (aestronglyMeasurable_of_tendsto_ae atTop hG hpt)
+    (by filter_upwards [ae_all_iff.2 hdom, hpt] with t ht hp
+        exact le_of_tendsto hp.norm (Eventually.of_forall ht))
+  refine ⟨hF, tendsto_nhds_unique (hlim _ (himage hs)) ?_⟩
+  refine (tendsto_integral_filter_of_dominated_convergence B (Eventually.of_forall hG)
+    (Eventually.of_forall hdom) hB hpt).congr' ?_
+  filter_upwards [haT.mono_right nhdsWithin_le_nhds |>.eventually (Iio_mem_nhds hs.1)] with n hn
+  have hsub' : uIcc (a n) s ⊆ uIcc (a n) 1 := by
+    rw [uIcc_of_le hn.le, uIcc_of_le (ha n).2.le]
+    exact Icc_subset_Icc_right hs.2
+  have hi : MapsTo γ (uIcc (a n) s) D := by
+    rw [uIcc_of_le hn.le]
+    exact himage.mono_left fun t ht => ⟨(ha n).1.trans_le ht.1, ht.2.trans hs.2⟩
+  have hEq := (complexGreen_forcing_integral_zero_jet hD hU hV (hε n)
+    (hR.neg.add (hT.mul (hε n))) hUODE hVODE (hODE n) hW
+    ((hregular _ (ha n).1 (ha n).2).mono hsub') hi (h₀ n) (h₁ n)).1
+  dsimp only [m, G]
+  rw [integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi, inter_comm,
+    Ioc_inter_Ioi, sup_eq_right.mpr (ha n).1.le, ← intervalIntegral.integral_of_le hn.le]
+  exact hEq.symm
+
+
+private def tailErrorBound (U V R T : ℂ → ℂ) (γ : ℝ → ℂ) (s : ℝ) : ℝ :=
+  (∫ t in Ioc 0 s, residualDensity U V R γ t) * Real.exp (∫ t in Ioc 0 s, couplingDensity U V T γ t)
+
+private theorem tailErrorBound_nonneg (U V R T : ℂ → ℂ) (γ : ℝ → ℂ) (s : ℝ) :
+    0 ≤ tailErrorBound U V R T γ s :=
+  mul_nonneg (setIntegral_nonneg measurableSet_Ioc fun t _ => residualDensity_nonneg U V R γ t)
+    (Real.exp_pos _).le
+
+private theorem tailErrorBound_le_at_one {U V R T : ℂ → ℂ} {γ : ℝ → ℂ}
+    (hρ : IntegrableOn (residualDensity U V R γ) (Ioc 0 1))
+    (hk : IntegrableOn (couplingDensity U V T γ) (Ioc 0 1)) {s : ℝ} (hs : s ≤ 1) :
+    tailErrorBound U V R T γ s ≤ tailErrorBound U V R T γ 1 := by
+  have hset : Ioc (0 : ℝ) s ≤ᵐ[volume] Ioc 0 1 :=
+    Eventually.of_forall (fun _ hx => (Ioc_subset_Ioc_right hs) hx)
+  have hA := setIntegral_mono_set hρ (ae_of_all _ (residualDensity_nonneg U V R γ)) hset
+  have hB := setIntegral_mono_set hk (ae_of_all _ (couplingDensity_nonneg U V T γ)) hset
+  exact mul_le_mul hA (Real.exp_le_exp.mpr hB) (Real.exp_pos _).le
+    (setIntegral_nonneg measurableSet_Ioc fun t _ => residualDensity_nonneg U V R γ t)
+
+private theorem exists_green_finite_approximations {D : Set ℂ} (hD : IsOpen D)
+    (hsc : IsSimplyConnected D) {Q R T U V : ℂ → ℂ}
+    (hQ : AnalyticOnNhd ℂ Q D) (hR : AnalyticOnNhd ℂ R D) (hT : AnalyticOnNhd ℂ T D)
+    (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
+    (hW : ∀ z ∈ D, wronskian U V z ≠ 0) {γ : ℝ → ℂ}
+    (hregular : ∀ s, 0 < s → s < 1 → TauCeti.IsPiecewiseC1On γ s 1)
+    (himage : MapsTo γ (Ioc 0 1) D)
+    (hρ : IntegrableOn (residualDensity U V R γ) (Ioc 0 1))
+    (hk : IntegrableOn (couplingDensity U V T γ) (Ioc 0 1)) :
+    ∃ (a : ℕ → ℝ) (ε : ℕ → ℂ → ℂ),
+      (∀ n, a n ∈ Ioo (0 : ℝ) 1) ∧ Antitone a ∧ Tendsto a atTop (𝓝[>] 0) ∧
+      (∀ n, AnalyticOnNhd ℂ (ε n) D) ∧
+      (∀ n z, z ∈ D → deriv (deriv (ε n)) z = Q z * ε n z + (-R z + T z * ε n z)) ∧
+      (∀ n, ε n (γ (a n)) = 0) ∧ (∀ n, deriv (ε n) (γ (a n)) = 0) ∧
+      ∀ n s, s ∈ Ioc (0 : ℝ) 1 → a n ≤ s →
+        max (‖ε n (γ s)‖ / valueWeight U V (γ s))
+          (‖deriv (ε n) (γ s)‖ / derivativeWeight U V (γ s)) ≤ tailErrorBound U V R T γ s := by
+  let a := fun n : ℕ => 1 / ((n : ℝ) + 1 + 1)
+  have ha (n : ℕ) : a n ∈ Ioo (0 : ℝ) 1 :=
+    ⟨by dsimp only [a]; positivity,
+      (div_lt_one (by positivity)).mpr (by linarith [Nat.cast_nonneg (α := ℝ) n])⟩
+  have haanti : Antitone a := by
+    intro n m hnm
+    change 1 / ((m : ℝ) + 1 + 1) ≤ 1 / ((n : ℝ) + 1 + 1)
+    gcongr
+  have haT : Tendsto a atTop (𝓝 (0 : ℝ)) := by
+    simpa only [Nat.cast_add, Nat.cast_one, a] using (tendsto_add_atTop_iff_nat 1).2
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  have haT' : Tendsto a atTop (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨haT, Eventually.of_forall fun n => (ha n).1⟩
+  have hf (s : Ioc (0 : ℝ) 1) :
+      ∃ E : ℂ → ℂ, AnalyticOnNhd ℂ E D ∧
+        (∀ z ∈ D, deriv (deriv E) z = Q z * E z + (-R z + T z * E z)) ∧
+        E (γ s) = 0 ∧ deriv E (γ s) = 0 := by
+    obtain ⟨E, hE, hODE, h₀, h₁⟩ := ODE.exists_analytic_solution_inhomogeneous_ode
+      hD hsc (hQ.add hT) hR.neg (himage s.2) 0 0
+    refine ⟨E, hE, fun z hz => ?_, h₀, h₁⟩
+    have H := hODE z hz
+    simp only [Pi.add_apply, Pi.neg_apply] at H
+    linear_combination H
+  choose F hF hFODE hF₀ hF₁ using hf
+  let ε := fun n => F ⟨a n, (ha n).1, (ha n).2.le⟩
+  have hFinite (n : ℕ) (s : ℝ) (hs : s ∈ Ioc (0 : ℝ) 1) (han : a n ≤ s) :
+      max (‖ε n (γ s)‖ / valueWeight U V (γ s))
+        (‖deriv (ε n) (γ s)‖ / derivativeWeight U V (γ s)) ≤ tailErrorBound U V R T γ s := by
+    have hsub : uIcc (a n) s ⊆ uIcc (a n) 1 := by
+      rw [uIcc_of_le han, uIcc_of_le (ha n).2.le]
+      exact Icc_subset_Icc_right hs.2
+    have hi : MapsTo γ (Icc (a n) s) D := fun t ht =>
+      himage ⟨(ha n).1.trans_le ht.1, ht.2.trans hs.2⟩
+    have H := norm_green_cut_pair_le hD hU hV hR hT (hF ⟨a n, (ha n).1, (ha n).2.le⟩)
+      (hF ⟨s, hs⟩) hUODE hVODE (hFODE _) (hFODE _) hW (ha n).1 han le_rfl hs.2
+      ((hregular (a n) (ha n).1 (ha n).2).mono hsub) hi
+      (hF₀ _) (hF₁ _) (hF₀ _) (hF₁ _) hρ hk
+    simpa only [indicator_of_notMem (show s ∉ Ioi s from lt_irrefl s), sub_zero, ε,
+      tailErrorBound] using H
+  exact ⟨a, ε, ha, haanti, haT', (fun n => hF _), (fun n => hFODE _),
+    (fun n => hF₀ _), (fun n => hF₁ _), hFinite⟩
+
+end GreenEndpoint
+
+set_option linter.unusedVariables false in
+set_option maxHeartbeats 800000 in
+open GreenEndpoint in
 /-- An integrable prescribed initial tail supports the Green construction even
 when its reference endpoint lies on the boundary or at infinity. Both normalized
 errors vanish at that endpoint; the actual Green integral and its integrability
@@ -563,6 +1364,53 @@ theorem exists_complexGreen_error_endpoint {D : Set ℂ}
         IntegrableOn integrand (Ioc 0 s) ∧ ε (γ s) = ∫ t in Ioc 0 s, integrand t ∧
           ‖ε (γ s)‖ / P₀ (γ s) ≤ A * Real.exp B ∧
             ‖deriv ε (γ s)‖ / P₁ (γ s) ≤ A * Real.exp B := by
-  sorry
+  intro W P₀ P₁ k
+  let J := tailErrorBound U V R T γ
+  have hρ : IntegrableOn (residualDensity U V R γ) (Ioc 0 1) := hRint
+  have hk : IntegrableOn (couplingDensity U V T γ) (Ioc 0 1) := hTint
+  obtain ⟨a, ε, ha, haanti, haT, hε, hODE, h₀, h₁, hFinite⟩ :=
+    exists_green_finite_approximations hD hsc hQ hR hT hU hV hUode hVode hW hregular himage hρ hk
+  have haT₀ := haT.mono_right nhdsWithin_le_nhds
+  have hC := cauchySeq_green_endpoint_jets hD hU hV hR hT hUode hVode hW hregular himage
+    hρ hk ha haanti haT hε hODE h₀ h₁
+  obtain ⟨E, hE, hEODE, hlim⟩ :=
+    exists_green_endpoint_jet_limit hD hsc hQ hR hT (himage 1 ⟨zero_lt_one, le_rfl⟩) hε hODE hC
+  have hBound (s : ℝ) (hs : s ∈ Ioc (0 : ℝ) 1) :
+      max (‖E (γ s)‖ / P₀ (γ s)) (‖deriv E (γ s)‖ / P₁ (γ s)) ≤ J s := by
+    obtain ⟨h0, h1⟩ := hlim _ (himage s hs)
+    apply le_of_tendsto ((h0.norm.div_const _).max (h1.norm.div_const _))
+    filter_upwards [haT₀.eventually (Iio_mem_nhds hs.1)] with n hn
+    exact hFinite n s hs (le_of_lt hn)
+  have hJ : Tendsto J (𝓝[>] 0) (𝓝 0) := by
+    change Tendsto (fun s => (∫ t in Ioc 0 s, residualDensity U V R γ t) *
+      Real.exp (∫ t in Ioc 0 s, couplingDensity U V T γ t)) (𝓝[>] 0) (𝓝 0)
+    simpa only [zero_mul] using
+      (tendsto_integralOn_Ioc_at_zero hρ).mul (tendsto_integralOn_Ioc_at_zero hk).rexp
+  have tendsto_ratio (f : ℝ → ℝ) (hf₀ : ∀ t, 0 ≤ f t)
+      (hfb : ∀ t ∈ Ioc (0 : ℝ) 1, f t ≤ J t) : Tendsto f (𝓝[>] 0) (𝓝 0) := by
+    have hIoc : ∀ᶠ t in 𝓝[>] (0 : ℝ), t ∈ Ioc (0 : ℝ) 1 := by
+      rw [← nhdsWithin_Ioc_eq_nhdsGT zero_lt_one]
+      exact self_mem_nhdsWithin
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hJ
+      (Eventually.of_forall hf₀) (hIoc.mono hfb)
+  refine ⟨E, hE, fun z hz => by linear_combination hEODE z hz,
+    tendsto_ratio _ (fun t => div_nonneg (norm_nonneg _) (by dsimp only [P₀]; positivity))
+      (fun t ht => (max_le_iff.mp (hBound t ht)).1),
+    tendsto_ratio _ (fun t => div_nonneg (norm_nonneg _) (by dsimp only [P₁]; positivity))
+      (fun t ht => (max_le_iff.mp (hBound t ht)).2), ?_⟩
+  intro s hs hs1
+  have hdom (n : ℕ) (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) s) (hnt : a n < t) :
+      ‖ε n (γ t)‖ ≤ valueWeight U V (γ t) * J 1 := by
+    have ht' : t ∈ Ioc (0 : ℝ) 1 := ⟨ht.1, ht.2.trans hs1⟩
+    have H := (max_le_iff.mp (hFinite n t ht' hnt.le)).1.trans
+      (tailErrorBound_le_at_one hρ hk ht'.2)
+    have hpos : 0 < valueWeight U V (γ t) :=
+      (ODE.norm_add_norm_pos_of_wronskian_ne_zero (hW _ (himage _ ht'))).1
+    rw [mul_comm]
+    exact (div_le_iff₀ hpos).mp H
+  obtain ⟨hi, hI⟩ := green_endpoint_integral_of_limit hD hU hV hR hT hUode hVode hW
+    ⟨hs, hs1⟩ hregular himage hρ hk ha haT hε hODE h₀ h₁
+    (fun z hz => (hlim z hz).1) (tailErrorBound_nonneg U V R T γ 1) hdom
+  exact ⟨hi, hI, (max_le_iff.mp (hBound s ⟨hs, hs1⟩)).1, (max_le_iff.mp (hBound s ⟨hs, hs1⟩)).2⟩
 
 end Complex

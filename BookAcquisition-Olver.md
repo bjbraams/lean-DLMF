@@ -276,6 +276,10 @@ New Complex.hankelLaplaceTransform in WatsonHankel defines the lower/upper logar
 
 Existing admitted tagged `DLMF.AsymptoticApproximations.laplace_method_contour` (Integrals/Laplace) has the complete source domain: actual path tangent and continuous lifted argument, convergent local phase/amplitude expansions, arbitrary complex Re lambda>0, mu>0, closed parameter sector width<pi, absolute uniform tail, positive separated phase, and chosen log leading coefficient satisfying the outgoing-angle branch inequality. Coefficients are the actual finite `laplaceCoeff`; the existing formal density extraction theorem identifies them with the source formal-power expression.
 
+The phase along the interior of the contour is continuous. This recovers the
+compact-interval separation used in Theorem 6.1 and excludes an interior
+discontinuity with positive phase tending to zero.
+
 ## O-4.10 — simple saddle theorem (Theorem 7.1, pp. 125–127).
 
 Existing admitted tagged `DLMF.AsymptoticApproximations.saddle_point` (Integrals/Laplace) already gives all orders uniformly on a closed parameter sector of width<pi, with actual contour, simple saddle, separated positive endpoint gaps, absolute uniform tails and chosen square-root phase tied to the outgoing tangent. It sums exactly 2*Gamma(k+1/2)*laplaceCoeff(...,2k). The local analytic normal coordinate is independently `Complex.exists_isAnalyticSaddleMap`; it is not treated as a contour deformation argument.
@@ -575,6 +579,10 @@ Existing `powerSum_asymptotic` / `powerSum_remainder_bound` give the complete su
 ## O-8.05 — Abel–Plana and the Bernoulli moment (Lemma 3.1, pp. 289–292).
 
 New [DLMFMathlib/Analysis/Complex/FiniteAbelPlana.lean](DLMFMathlib/Analysis/Complex/FiniteAbelPlana.lean), `Complex.sum_Icc_sub_endpoints_eq_integral_add_vertical_limit`, retains holomorphy only inside the strip, continuity on its boundary, the uniform o(exp(2pi|y|)) growth and an explicitly convergent ordinary vertical integral at both zero and infinity. No boundary derivative or absolute vertical convergence is imposed. Real symmetry turns each conjugate difference into 2i times its imaginary part, giving the printed real formula by linearity. `bernoulli_two_mul_eq_integral_exp_sub_one` with u=2pi*y gives the moment (-1)^(m-1)B_(2m)/(4m).
+
+The Taylor-expanded remainder in (3.06) uses a point `ϑₙ(y)` for each positive
+`y`. [The corrected statement](DLMF/AsymptoticApproximations/Sums/EulerMaclaurinFormula.lean)
+uses a cutoff limit for this remainder and is admitted.
 
 ## O-8.06 — Stirling logarithm and Stieltjes bound (§4, pp. 293–295).
 

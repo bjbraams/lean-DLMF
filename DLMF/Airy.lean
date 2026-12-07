@@ -26,6 +26,7 @@ public import DLMF.Airy.Zeros
 public import DLMF.Airy.Scorer
 public import DLMF.Airy.ScorerAsymptotics
 public import DLMF.Airy.ScorerTwoScale
+public import DLMF.Airy.SchwartzKernel
 public import DLMF.Airy.IntegralTools
 public import DLMF.Airy.RealAsymptotics
 public import DLMF.Airy.Integrals

@@ -5,12 +5,17 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import DLMFMathlib.Analysis.ODE.BallLinear
+import DLMFMathlib.Analysis.ODE.Wronskian
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Complex.CauchyIntegral
+import TauCeti.Analysis.Complex.Conformal.GlobalBranch
+import TauCeti.Analysis.Complex.Conformal.SimplyConnected
+import TauCeti.Analysis.Contour.Primitive
 
 /-!
 # Continuation of linear ODE solution germs along paths
@@ -19,6 +24,7 @@ Olver, *Asymptotics and Special Functions*, Chapter 5, Theorems 3.1–3.2,
 pp. 145–147-5.06. A continuation is an actual compatible
 family of local solution germs along the supplied path. This retains path choices
 on multiply connected domains instead of assuming single-valuedness there.
+On a simply connected domain the analytic monodromy theorem gives a global solution.
 -/
 
 @[expose] public noncomputable section
@@ -272,3 +278,176 @@ theorem exists_linearSecondOrderContinuation_param_analytic {U D : Set ℂ}
   sorry
 
 end Complex
+
+namespace ODE
+
+/-- A holomorphic second-order linear equation on a simply connected open set admits
+a holomorphic solution for each prescribed initial value and first derivative. -/
+theorem exists_analytic_solution_linear_ode {D : Set ℂ} (hD : IsOpen D)
+    (hsc : IsSimplyConnected D) {p q : ℂ → ℂ}
+    (hp : AnalyticOnNhd ℂ p D) (hq : AnalyticOnNhd ℂ q D) {z₀ : ℂ} (hz₀ : z₀ ∈ D)
+    (a b : ℂ) : ∃ f : ℂ → ℂ, AnalyticOnNhd ℂ f D ∧
+      (∀ z ∈ D, deriv (deriv f) z = p z * deriv f z + q z * f z) ∧
+      f z₀ = a ∧ deriv f z₀ = b := by
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hD z₀ hz₀
+  obtain ⟨g, hg, hgode, hg₀, hg₁⟩ :=
+    exists_ball_solution_linear_ode (hp.differentiableOn.mono hball)
+      (hq.differentiableOn.mono hball) a b
+  have hgB : AnalyticAt ℂ g z₀ :=
+    hg.analyticOnNhd Metric.isOpen_ball _ (Metric.mem_ball_self hr)
+  have hgode' : ∀ᶠ z in 𝓝 z₀, deriv (deriv g) z = p z * deriv g z + q z * g z :=
+    (Filter.eventually_mem_set.mpr (Metric.ball_mem_nhds z₀ hr)).mono fun _ hz => (hgode _ hz).deriv
+  have hinside : TauCeti.ContinuesInside g D z₀ := .of_forall fun c hc hcD hc₀ => by
+    let π := Set.projIcc (0 : ℝ) 1 zero_le_one
+    let γ := c ∘ π
+    have hγ : Continuous γ := hc.comp continuous_projIcc
+    have hγ₀ : γ 0 = z₀ := by simpa [γ, π] using hc₀
+    obtain ⟨F, hF, hF₀, hF₁⟩ := Complex.exists_linearSecondOrderContinuation hD hp.neg
+      hq.neg hγ.continuousOn (fun t _ => hcD (π t)) a b
+    have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
+    have hfB := (hF.1 0 h0).2.1
+    have hfode := (hF.1 0 h0).2.2.mono fun _ hz => by
+      simpa only [Pi.neg_apply, neg_neg] using
+        Complex.deriv_deriv_eq_of_iteratedDeriv_two hz.2
+    rw [hγ₀] at hfB hfode hF₀ hF₁
+    have he := eventuallyEq_of_eventuallyEq_ode hfB hgB (hp _ hz₀).contDiffAt
+      (hq _ hz₀).contDiffAt hfode hgode' (hF₀.trans hg₀.symm) (hF₁.trans hg₁.symm)
+    apply TauCeti.continuesAlong_iff_exists.mpr
+    refine ⟨F ∘ Subtype.val, ?_, ?_⟩
+    · simpa only [Function.comp_def, γ, π, projIcc_of_mem _ (Subtype.property _)] using
+        (hF.isAnalyticContinuationAlong hγ.continuousOn).reparam
+          continuous_subtype_val.continuousOn (fun t _ => t.property)
+    · have hcoe : ((0 : unitInterval) : ℝ) = 0 := rfl
+      simpa only [Function.comp_apply, hc₀, hcoe] using he
+  obtain ⟨f, hf, he⟩ := hinside.exists_analyticOnNhd hD hsc hz₀
+  refine ⟨f, hf, ?_, he.eq_of_nhds.trans hg₀, he.deriv_eq.trans hg₁⟩
+  have hfode : ∀ᶠ z in 𝓝 z₀, deriv (deriv f) z = p z * deriv f z + q z * f z := by
+    filter_upwards [he, he.deriv, he.deriv.deriv, hgode'] with z h₀ h₁ h₂ hode
+    change f z = g z at h₀
+    change deriv f z = deriv g z at h₁
+    change deriv (deriv f) z = deriv (deriv g) z at h₂
+    rwa [h₂, h₁, h₀]
+  exact hf.deriv.deriv.eqOn_of_preconnected_of_eventuallyEq
+    ((hp.mul hf.deriv).add (hq.mul hf)) hsc.isPathConnected.isConnected.isPreconnected hz₀ hfode
+
+/-- A holomorphic second-order equation with a source and no first derivative term
+has a holomorphic solution for each prescribed initial jet on a simply connected domain. -/
+theorem exists_analytic_solution_inhomogeneous_ode {D : Set ℂ} (hD : IsOpen D)
+    (hsc : IsSimplyConnected D) {q r : ℂ → ℂ}
+    (hq : AnalyticOnNhd ℂ q D) (hr : AnalyticOnNhd ℂ r D) {z₀ : ℂ} (hz₀ : z₀ ∈ D)
+    (a b : ℂ) : ∃ f : ℂ → ℂ, AnalyticOnNhd ℂ f D ∧
+      (∀ z ∈ D, deriv (deriv f) z = q z * f z + r z) ∧ f z₀ = a ∧ deriv f z₀ = b := by
+  have hzero : AnalyticOnNhd ℂ (fun _ : ℂ => (0 : ℂ)) D := analyticOnNhd_const
+  obtain ⟨U, hU, hUode, hU₀, hU₁⟩ :=
+    exists_analytic_solution_linear_ode hD hsc hzero hq hz₀ 1 0
+  obtain ⟨V, hV, hVode, hV₀, hV₁⟩ :=
+    exists_analytic_solution_linear_ode hD hsc hzero hq hz₀ 0 1
+  have hw' (z : ℂ) (hz : z ∈ D) : HasDerivAt (wronskian U V) 0 z := by
+    refine (hasDerivAt_wronskian (hU z hz).differentiableAt.hasDerivAt
+      (hV z hz).differentiableAt.hasDerivAt (hU.deriv z hz).differentiableAt.hasDerivAt
+      (hV.deriv z hz).differentiableAt.hasDerivAt).congr_deriv ?_
+    rw [hUode z hz, hVode z hz]
+    ring
+  have hw (z : ℂ) (hz : z ∈ D) : wronskian U V z = 1 := by
+    have H := hD.is_const_of_deriv_eq_zero hsc.isPathConnected.isConnected.isPreconnected
+      (fun z hz => (hw' z hz).differentiableAt.differentiableWithinAt)
+      (fun z hz => (hw' z hz).deriv) hz hz₀
+    simpa only [wronskian_def, hU₀, hU₁, hV₀, hV₁, zero_mul, one_mul, sub_zero] using H
+  have hHull := hsc.filledHull_subset hD
+  obtain ⟨c, hc₀, hc⟩ := (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
+    (hV.neg.mul hr).differentiableOn).with_val_at z₀ a
+  obtain ⟨d, hd₀, hd⟩ := (TauCeti.Contour.isExactOn_of_filledHull_subset hD hHull
+    (hU.mul hr).differentiableOn).with_val_at z₀ b
+  let f := fun z => c z * U z + d z * V z
+  have hca : AnalyticOnNhd ℂ c D :=
+    (show DifferentiableOn ℂ c D from fun z hz =>
+      (hc z hz).differentiableAt.differentiableWithinAt).analyticOnNhd hD
+  have hda : AnalyticOnNhd ℂ d D :=
+    (show DifferentiableOn ℂ d D from fun z hz =>
+      (hd z hz).differentiableAt.differentiableWithinAt).analyticOnNhd hD
+  have h₁ (z : ℂ) (hz : z ∈ D) :
+      HasDerivAt f (c z * deriv U z + d z * deriv V z) z := by
+    refine (((hc z hz).fun_mul (hU z hz).differentiableAt.hasDerivAt).fun_add
+      ((hd z hz).fun_mul (hV z hz).differentiableAt.hasDerivAt)).congr_deriv ?_
+    simp only [Pi.neg_apply]
+    ring
+  refine ⟨f, (hca.mul hU).add (hda.mul hV), ?_, by simp [f, hc₀, hd₀, hU₀, hV₀],
+    by rw [(h₁ z₀ hz₀).deriv]; simp [hc₀, hd₀, hU₁, hV₁]⟩
+  intro z hz
+  have he : deriv f =ᶠ[𝓝 z] fun w => c w * deriv U w + d w * deriv V w :=
+    eventually_of_mem (hD.mem_nhds hz) (fun w hw => (h₁ w hw).deriv)
+  rw [he.deriv_eq]
+  have h₂ := (((hc z hz).fun_mul (hU.deriv z hz).differentiableAt.hasDerivAt).fun_add
+    ((hd z hz).fun_mul (hV.deriv z hz).differentiableAt.hasDerivAt)).deriv
+  rw [h₂, hUode z hz, hVode z hz]
+  have H := hw z hz
+  simp only [f, Pi.neg_apply, zero_mul, zero_add, wronskian_def] at H ⊢
+  linear_combination r z * H
+
+/-- Linear superposition preserves a holomorphic second-order equation. -/
+theorem analyticOnNhd_linearCombination_solution {D : Set ℂ} (hD : IsOpen D)
+    {p q U V : ℂ → ℂ} (hU : AnalyticOnNhd ℂ U D) (hV : AnalyticOnNhd ℂ V D)
+    (hUODE : ∀ z ∈ D, deriv (deriv U) z = p z * deriv U z + q z * U z)
+    (hVODE : ∀ z ∈ D, deriv (deriv V) z = p z * deriv V z + q z * V z) (r s : ℂ) :
+    let W := fun z => r * U z + s * V z
+    AnalyticOnNhd ℂ W D ∧
+      (∀ z ∈ D, deriv W z = r * deriv U z + s * deriv V z) ∧
+      ∀ z ∈ D, deriv (deriv W) z = p z * deriv W z + q z * W z := by
+  intro W
+  have h₁ (z : ℂ) (hz : z ∈ D) : deriv W z = r * deriv U z + s * deriv V z :=
+    (((hU z hz).differentiableAt.hasDerivAt.const_mul r).fun_add
+      ((hV z hz).differentiableAt.hasDerivAt.const_mul s)).deriv
+  refine ⟨(analyticOnNhd_const.mul hU).add (analyticOnNhd_const.mul hV), h₁, ?_⟩
+  intro z hz
+  have he : deriv W =ᶠ[𝓝 z] fun z => r * deriv U z + s * deriv V z :=
+    eventually_of_mem (hD.mem_nhds hz) h₁
+  rw [he.deriv_eq, h₁ z hz]
+  have h₂ : deriv (fun z => r * deriv U z + s * deriv V z) z =
+      r * deriv (deriv U) z + s * deriv (deriv V) z :=
+    (((hU.deriv z hz).differentiableAt.hasDerivAt.const_mul r).fun_add
+      ((hV.deriv z hz).differentiableAt.hasDerivAt.const_mul s)).deriv
+  rw [h₂, hUODE z hz, hVODE z hz]
+  dsimp only [W]
+  ring
+
+/-- Convergence of one initial jet for solutions of a common holomorphic linear
+equation implies convergence of both the value and first derivative throughout
+the simply connected domain. -/
+theorem tendsto_solution_linear_ode_of_tendsto_jet {D : Set ℂ} (hD : IsOpen D)
+    (hsc : IsSimplyConnected D) {p q : ℂ → ℂ}
+    (hp : AnalyticOnNhd ℂ p D) (hq : AnalyticOnNhd ℂ q D) {b : ℂ} (hb : b ∈ D)
+    {ι : Type*} {l : Filter ι} {W : ι → ℂ → ℂ} {F : ℂ → ℂ}
+    (hW : ∀ i, AnalyticOnNhd ℂ (W i) D)
+    (hWODE : ∀ i z, z ∈ D → deriv (deriv (W i)) z = p z * deriv (W i) z + q z * W i z)
+    (hF : AnalyticOnNhd ℂ F D)
+    (hFODE : ∀ z ∈ D, deriv (deriv F) z = p z * deriv F z + q z * F z)
+    (h₀ : Tendsto (fun i => W i b) l (𝓝 (F b)))
+    (h₁ : Tendsto (fun i => deriv (W i) b) l (𝓝 (deriv F b))) :
+    ∀ z ∈ D, Tendsto (fun i => W i z) l (𝓝 (F z)) ∧
+      Tendsto (fun i => deriv (W i) z) l (𝓝 (deriv F z)) := by
+  obtain ⟨U, hU, hUODE, hU₀, hU₁⟩ := exists_analytic_solution_linear_ode hD hsc hp hq hb 1 0
+  obtain ⟨V, hV, hVODE, hV₀, hV₁⟩ := exists_analytic_solution_linear_ode hD hsc hp hq hb 0 1
+  have hre (G : ℂ → ℂ) (hG : AnalyticOnNhd ℂ G D)
+      (hGODE : ∀ z ∈ D, deriv (deriv G) z = p z * deriv G z + q z * G z) :
+      ∀ z ∈ D, G z = G b * U z + deriv G b * V z ∧
+        deriv G z = G b * deriv U z + deriv G b * deriv V z := by
+    obtain ⟨hS, hS₁, hSODE⟩ :=
+      analyticOnNhd_linearCombination_solution hD hU hV hUODE hVODE (G b) (deriv G b)
+    have he := eqOn_of_ode hD hsc.isPathConnected.isConnected.isPreconnected hG hS hb
+      (hp _ hb).contDiffAt (hq _ hb).contDiffAt hGODE hSODE
+      (by simp [hU₀, hV₀]) (by rw [hS₁ b hb]; simp [hU₁, hV₁])
+    intro z hz
+    have hEq : G =ᶠ[𝓝 z] fun z => G b * U z + deriv G b * V z :=
+      eventually_of_mem (hD.mem_nhds hz) he
+    exact ⟨he hz, hEq.deriv_eq.trans (hS₁ z hz)⟩
+  intro z hz
+  obtain ⟨hFz, hF'z⟩ := hre F hF hFODE z hz
+  have hWi := fun i => hre (W i) (hW i) (hWODE i) z hz
+  refine ⟨?_, ?_⟩
+  · rw [hFz]
+    exact ((h₀.mul_const (U z)).add (h₁.mul_const (V z))).congr (fun i => (hWi i).1.symm)
+  · rw [hF'z]
+    exact ((h₀.mul_const (deriv U z)).add (h₁.mul_const (deriv V z))).congr
+      (fun i => (hWi i).2.symm)
+
+end ODE

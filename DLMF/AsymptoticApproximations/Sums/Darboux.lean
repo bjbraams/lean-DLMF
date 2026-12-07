@@ -16,10 +16,12 @@ import DLMFMathlib.Analysis.Complex.BoundarySingularities
 import DLMFMathlib.Analysis.Complex.LaurentPowerSeries
 import DLMF.AsymptoticApproximations.Sums.LegendreDarboux
 import DLMF.AsymptoticApproximations.Sums.DarbouxDerivatives
+import DLMF.AsymptoticApproximations.Sums.DarbouxContour
 import DLMFMathlib.Analysis.Complex.CircleLaurent
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
 import Mathlib.Analysis.Complex.HasPrimitives
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import DLMF.AsymptoticApproximations.Sums.EulerMaclaurinFormula
 
 /-!
@@ -56,7 +58,7 @@ are not real, while `P_n(cos α)` is real; with `α' = 2π - α` the correct pha
 public noncomputable section
 
 open MeasureTheory Set Filter Asymptotics Complex Metric
-open scoped Topology Real Nat
+open scoped Topology Real Nat ComplexConjugate
 
 namespace DLMF.AsymptoticApproximations
 
@@ -112,7 +114,10 @@ theorem sum_0F2_eq_contourIntegral {x : ℝ} (hx : 0 < x) {n : ℕ} (hn : 1 ≤ 
     ∑ j ∈ Finset.range n, (x : ℂ) ^ j / (j.factorial : ℂ) ^ 3 =
       (2 * I)⁻¹ * contourIntegralC
           (fun t => hypergeometric0F2OneOneIntegrand x t * Complex.cot (π * t)) n := by
-  sorry
+  rw [contourIntegralC_mul_cot (differentiable_hypergeometric0F2OneOneIntegrand hx) hn,
+    inv_mul_cancel_left₀ (mul_ne_zero (by norm_num) Complex.I_ne_zero)]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [hypergeometric0F2OneOneIntegrand, Complex.Gamma_nat_eq_factorial, Complex.cpow_natCast]
 
 /-- DLMF 2.10.21: for `t ∉ ℤ`,
 `cot(πt)/(2i) = -1/2 - 1/(e^{-2πit} - 1) = 1/2 + 1/(e^{2πit} - 1)`. -/
@@ -304,21 +309,6 @@ private lemma arc_three_pi_div_two (c : ℝ) :
   rw [exp_I_mul_ofReal, show 3 * π / 2 = π / 2 + π by ring, Real.cos_add_pi, Real.sin_add_pi]
   simp
 
-/-- The 2.10.20 integrand `x^t/Γ(t+1)³` is entire for `x > 0`. -/
-private lemma differentiable_hypergeometric0F2OneOneIntegrand {x : ℝ} (hx : 0 < x) :
-    Differentiable ℂ (hypergeometric0F2OneOneIntegrand x) := by
-  have h1 : Differentiable ℂ fun t : ℂ => (Complex.Gamma (t + 1))⁻¹ := by
-    simpa only [Function.comp_def, one_div, id] using
-      Complex.differentiable_one_div_Gamma.comp (differentiable_id.add_const 1)
-  have h2 : Differentiable ℂ fun t : ℂ => (x : ℂ) ^ t := fun t =>
-    differentiableAt_id.const_cpow (Or.inl (ofReal_ne_zero.mpr hx.ne'))
-  have he : hypergeometric0F2OneOneIntegrand x =
-      fun t => (x : ℂ) ^ t * (Complex.Gamma (t + 1))⁻¹ ^ 3 := by
-    funext t
-    simp only [hypergeometric0F2OneOneIntegrand, div_eq_mul_inv, inv_pow]
-  rw [he]
-  exact h2.mul (h1.pow 3)
-
 /-- DLMF 2.10.22: for `x > 0` and `n ≥ 1`,
 `∑_{j=0}^{n-1} x^j/(j!)³ = ∫_{-1/2}^{n-1/2} x^t/Γ(t+1)³ dt - ∫_{𝒞₁} x^t/Γ(t+1)³ dt/(e^{-2πit}-1)
   + ∫_{𝒞₂} x^t/Γ(t+1)³ dt/(e^{2πit}-1)`, with `𝒞₁`, `𝒞₂` the upper and lower halves of `𝒞`. -/
@@ -400,7 +390,32 @@ theorem hypergeometric0F2OneOne_eq_integrals {x : ℝ} (hx : 0 < x) :
       (∫ t in Ioi (-(1 / 2) : ℝ), hypergeometric0F2OneOneIntegrand x t) +
         2 * ((arcPathIntegral F (1 / 2) π (π / 2) +
           ∫ y in Ioi (1 / 2 : ℝ), F (I * y) * I).re : ℂ) := by
-  sorry
+  let F : ℂ → ℂ := fun t => hypergeometric0F2OneOneIntegrand x t /
+    (Complex.exp (-(2 * π * I * t)) - 1)
+  let A := arcPathIntegral F (1 / 2) π (π / 2) + ∫ y in Ioi (1 / 2 : ℝ), F (I * y) * I
+  let J := ∫ t in Ioi (-(1 / 2) : ℝ), hypergeometric0F2OneOneIntegrand x t
+  have hSeq : Tendsto (fun n : ℕ => ∑ j ∈ Finset.range n, (x : ℂ) ^ j / (j.factorial : ℂ) ^ 3)
+      atTop (𝓝 (hypergeometric0F2OneOne x)) := by
+    refine ((hypergeometric0F2OneOne_hasSum (x : ℂ)).congr_fun fun j => ?_).tendsto_sum_nat
+    rw [generalizedHypergeometricCoeff_zero_one_one, one_div, mul_comm, div_eq_mul_inv]
+  have hRadius : Tendsto (fun n : ℕ => (n : ℝ) - 1 / 2) atTop atTop := by
+    simpa only [sub_eq_add_neg] using
+      tendsto_atTop_add_const_right atTop (-(1 / 2 : ℝ)) tendsto_natCast_atTop_atTop
+  have hJ : Tendsto (fun n : ℕ =>
+      ∫ t in (-(1 / 2) : ℝ)..(n - 1 / 2), hypergeometric0F2OneOneIntegrand x t) atTop (𝓝 J) :=
+    intervalIntegral_tendsto_integral_Ioi _ (integrableOn_hypergeometric0F2OneOneIntegrand hx)
+      hRadius
+  have hA : Tendsto (fun n : ℕ => contourIntegralC₁ F n) atTop (𝓝 (-A)) :=
+    tendsto_contourIntegralC₁_hypergeometric0F2OneOneIntegrand hx
+  have hConj : Tendsto (fun n : ℕ => -conj (contourIntegralC₁ F n)) atTop (𝓝 (conj A)) := by
+    have := ((Complex.continuous_conj.tendsto (-A)).comp hA).neg
+    simpa only [Function.comp_apply, map_neg, neg_neg] using this
+  have hAll := (hJ.sub hA).add hConj
+  simp only [sub_neg_eq_add, add_assoc, Complex.add_conj, ofReal_mul, ofReal_ofNat] at hAll
+  refine tendsto_nhds_unique hSeq (hAll.congr' ?_)
+  filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+  rw [sum_0F2_eq_real_integral_add hx hn,
+    contourIntegralC₂_hypergeometric0F2OneOneIntegrand_eq_neg_conj hx]
 
 /-- For `x ≥ 1` and `ℜt ≤ 0`, `|x^t| ≤ 1`. -/
 private lemma norm_ofReal_cpow_le_one {x : ℝ} (hx : 1 ≤ x) {t : ℂ} (ht : t.re ≤ 0) :

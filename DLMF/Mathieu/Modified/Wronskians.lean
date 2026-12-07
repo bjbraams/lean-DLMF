@@ -51,6 +51,8 @@ solutions at the corresponding characteristic value.
   (for `ν ∉ ℤ`, `h²` is normal along the segment).
 * `mathieuMeCoeff_modMathieuIndex_ne_zero`: the normalizing coefficient `c^ν_{2n}(h²)` is
   nonzero for real `ν ∉ ℤ` and real `h`.
+* `modMathieuM_sub_mathieuCylExp_isBigO_of_admissible`, `modMathieuM_sub_mathieuCylExp_isBigO`:
+  the uniform cross-product tail for admissible parameters and its real specialization.
 * `wronskian_modMathieuM_one_two`: `𝒲{M^{(1)}_ν, M^{(2)}_ν} = 2/π` (DLMF 28.20.21).
 * `modMathieuM_isBigO_exp_neg_half`, `IsModMathieuSolution.isBigO_exp_neg_half`: real-axis decay
   `O(e^{-x/2})` for the radial fundamental pair and all solutions at real characteristic order.
@@ -119,18 +121,20 @@ private lemma exists_eq_add_two_mul_or_neg_one_pow_mul_eq_neg_one (N m : ℕ) :
     have e : ((-1 : ℂ) ^ (2 : ℤ)) = 1 := by norm_num
     rw [e, one_zpow, one_mul, mul_neg_one, mul_neg, ← mul_pow]; simp
 
-/-- Not all coefficients `c^ν_{2n}(h²)` vanish, for real `ν` and real `h`. -/
-private lemma exists_mathieuMeCoeff_ne_zero (ν h : ℝ) : ∃ n : ℤ,
-    mathieuMeCoeff ν ((h : ℂ) ^ 2) n ≠ 0 := by
-  by_cases hν : ∀ m : ℤ, (m : ℝ) ≠ ν
-  · exact ⟨_, mathieuMeCoeff_modMathieuIndex_ne_zero hν h⟩
-  push Not at hν
-  obtain ⟨k, rfl⟩ := hν
-  by_contra hall
-  push Not at hall
-  have hq2 : (h : ℂ) ^ 2 = ((h ^ 2 : ℝ) : ℂ) := by push_cast; ring
+/-- The Floquet coefficients of admissible parameters do not all vanish. -/
+private lemma exists_mathieuMeCoeff_ne_zero {ν h : ℂ} (hadm : ModMathieuAdmissible ν h) :
+    ∃ n : ℤ, mathieuMeCoeff ν (h ^ 2) n ≠ 0 := by
+  rcases hadm with ⟨hν, hq⟩ | ⟨⟨k, rfl⟩, hq⟩
+  · by_contra! hzero
+    have H := hasSum_mathieuMeCoeff_sq hν hq
+    have e : (fun m : ℤ => mathieuMeCoeff ν (h ^ 2) m ^ 2) = fun _ => 0 :=
+      funext fun m => by rw [hzero m, zero_pow (by decide : (2 : ℕ) ≠ 0)]
+    rw [e] at H
+    exact one_ne_zero (H.unique hasSum_zero)
+  by_contra! hall
+  let q := (h ^ 2).re
+  have hq2 : h ^ 2 = (q : ℂ) := Complex.ext (by simp [q]) (by simp [hq])
   rw [hq2] at hall
-  set q : ℝ := h ^ 2
   have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have hs2 : (Real.sqrt 2 : ℂ) ≠ 0 := by
     have : (0 : ℝ) < Real.sqrt 2 := by positivity
@@ -300,30 +304,28 @@ theorem crossSeriesTailConst_def (Cc K C : ℝ) (β : ℤ) :
       Cc * Real.exp 1 * (2 * C) * (2 * (4 * C)) ^ β.natAbs * (β.natAbs ! : ℝ) *
         ∑' ℓ : ℤ, (2 * K * 1 * (4 * C)) ^ ℓ.natAbs / (ℓ.natAbs ! : ℝ) := rfl
 
-/-- **Tail bounds** for the shifted cross-product series at real `x`: with `u = h e^{-x} ≤ 2`,
-`|F_{α,β}(x)| ≤ L U` and `|F_{α,β}(x) - (term ℓ = -α)| ≤ L U u/2`, where `U` bounds
-`|𝒞_{ν-1}|, |𝒞_ν|, |𝒞_{ν+1}|` at `h e^x`. -/
-private lemma crossSeries_tail_bound (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4) (ν : ℂ)
-    {h : ℝ} (hh : 0 < h)
+/-- **Tail bounds** for the shifted cross-product series at `z`: with `u = |h| e^{-Re z} ≤ 2`,
+`|F_{α,β}(z)| ≤ L U` and `|F_{α,β}(z) - (term ℓ = -α)| ≤ L U u/2`, where `U` bounds
+`|𝒞_{ν-1}|, |𝒞_ν|, |𝒞_{ν+1}|` at `h e^z`. -/
+private lemma crossSeries_tail_bound_of_complex (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4) (ν : ℂ)
+    {h : ℂ} (hh : h ≠ 0)
     {c : ℤ → ℂ} {Cc K : ℝ} (hCc : 0 ≤ Cc) (hK : 0 ≤ K)
     (hc : ∀ m : ℤ, ‖c m‖ * (m.natAbs ! : ℝ) ^ 2 ≤ Cc * K ^ m.natAbs) {C : ℝ} (hC : 1 ≤ C)
-    (α β : ℤ) {x : ℝ} (hu : h * Real.exp (-x) ≤ 2)
-    (hCw : 2 * (‖ν‖ + 1) / (h * Real.exp x) ≤ C) {U : ℝ}
-    (hU1 : ‖mathieuCylExp j (ν + ((-1 : ℤ) : ℂ)) h x‖ ≤ U)
-    (hU0 : ‖mathieuCylExp j (ν + ((0 : ℤ) : ℂ)) h x‖ ≤ U)
-    (hU2 : ‖mathieuCylExp j (ν + ((1 : ℤ) : ℂ)) h x‖ ≤ U) :
-    ‖crossSeries j ν h c α β x‖ ≤ crossSeriesTailConst Cc K C β * U ∧
-      ‖crossSeries j ν h c α β x -
-          crossTerm c (besselJExpNegSeq h x) (mathieuCylExpSeq j ν h x) α β (-α)‖ ≤
-        crossSeriesTailConst Cc K C β * U * (h * Real.exp (-x) / 2) := by
-  have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
-  set u := h * Real.exp (-x) with hudef
+    (α β : ℤ) {z : ℂ} (hu : ‖h‖ * Real.exp (-z.re) ≤ 2)
+    (hCw : 2 * (‖ν‖ + 1) / (‖h‖ * Real.exp z.re) ≤ C) {U : ℝ}
+    (hU1 : ‖mathieuCylExp j (ν + ((-1 : ℤ) : ℂ)) h z‖ ≤ U)
+    (hU0 : ‖mathieuCylExp j (ν + ((0 : ℤ) : ℂ)) h z‖ ≤ U)
+    (hU2 : ‖mathieuCylExp j (ν + ((1 : ℤ) : ℂ)) h z‖ ≤ U) :
+    ‖crossSeries j ν h c α β z‖ ≤ crossSeriesTailConst Cc K C β * U ∧
+      ‖crossSeries j ν h c α β z -
+          crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α β (-α)‖ ≤
+        crossSeriesTailConst Cc K C β * U * (‖h‖ * Real.exp (-z.re) / 2) := by
+  set u := ‖h‖ * Real.exp (-z.re)
   have hu0 : 0 ≤ u := by positivity
-  have hnorm : ‖(h : ℂ) * Complex.exp (-(x : ℂ))‖ = u := by
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh, ← Complex.ofReal_neg,
-      Complex.norm_exp_ofReal]
+  have hnorm : ‖h * Complex.exp (-z)‖ = u := by
+    rw [norm_mul, Complex.norm_exp, Complex.neg_re]
   have hE : Real.exp (u ^ 2 / 4) ≤ Real.exp 1 := Real.exp_le_exp.mpr (by nlinarith)
-  have hJ : ∀ k : ℤ, ‖besselJExpNegSeq h x k‖ ≤ Real.exp 1 * 1 ^ k.natAbs := by
+  have hJ : ∀ k : ℤ, ‖besselJExpNegSeq h z k‖ ≤ Real.exp 1 * 1 ^ k.natAbs := by
     intro k
     simp only [besselJExpNegSeq, one_pow, mul_one]
     rw [besselJExp_intCast]
@@ -334,7 +336,7 @@ private lemma crossSeries_tail_bound (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 
           div_le_self (by positivity) (Nat.one_le_cast.mpr (Nat.factorial_pos _))
       _ ≤ 1 := pow_le_one₀ (by positivity) (by linarith)
   have hJ' : ∀ k : ℤ,
-      ‖Function.update (besselJExpNegSeq h x) 0 0 k‖ ≤ (Real.exp 1 * (u / 2)) * 1 ^ k.natAbs := by
+      ‖Function.update (besselJExpNegSeq h z) 0 0 k‖ ≤ (Real.exp 1 * (u / 2)) * 1 ^ k.natAbs := by
     intro k
     by_cases hk : k = 0
     · subst hk; simp; positivity
@@ -349,18 +351,19 @@ private lemma crossSeries_tail_bound (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 
           div_le_self (by positivity) (Nat.one_le_cast.mpr (Nat.factorial_pos _))
       _ ≤ (u / 2) ^ 1 := pow_le_pow_of_le_one (by positivity) (by linarith) hk1
       _ = u / 2 := pow_one _
-  have hy : (h : ℂ) * Complex.exp (x : ℂ) ≠ 0 := mul_ne_zero hh' (Complex.exp_ne_zero _)
-  have hynorm : ‖(h : ℂ) * Complex.exp (x : ℂ)‖ = h * Real.exp x := by
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh, Complex.norm_exp_ofReal]
-  have hCb : ∀ k : ℤ, ‖mathieuCylExpSeq j ν h x k‖ ≤ U * (2 * C) * (4 * C) ^ k.natAbs *
+  have hy : h * Complex.exp z ≠ 0 := mul_ne_zero hh (Complex.exp_ne_zero _)
+  have hynorm : ‖h * Complex.exp z‖ = ‖h‖ * Real.exp z.re := by
+    rw [norm_mul, Complex.norm_exp]
+  have hCb : ∀ k : ℤ, ‖mathieuCylExpSeq j ν h z k‖ ≤ U * (2 * C) * (4 * C) ^ k.natAbs *
       (k.natAbs ! : ℝ) := by
     intro k
-    refine norm_le_factorial_of_besselRec (ν := ν) hy hC (by rw [hynorm]; exact hCw) ?_ ?_ ?_ ?_ k
+    refine norm_le_factorial_of_besselRec (ν := ν) hy hC
+      (by rw [hynorm]; exact hCw) ?_ ?_ ?_ ?_ k
     · simpa only [mathieuCylExpSeq] using hU1
     · simpa only [mathieuCylExpSeq] using hU0
     · simpa only [mathieuCylExpSeq] using hU2
     · intro k
-      have := mathieuCylExp_sub_one_add_add_one j hj₁ hj₄ (ν + k) hh' x
+      have := mathieuCylExp_sub_one_add_add_one j hj₁ hj₄ (ν + k) hh z
       simp only [mathieuCylExpSeq]
       push_cast
       rw [← add_sub_assoc, ← add_assoc]
@@ -369,15 +372,15 @@ private lemma crossSeries_tail_bound (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 
   have hEC : 0 ≤ U * (2 * C) := by positivity
   have hA : 1 ≤ 4 * C := by linarith
   constructor
-  · have hF := hasSum_crossSeries j hj₁ hj₄ ν hh' hCc hK hc α β x
+  · have hF := hasSum_crossSeries j hj₁ hj₄ ν hh hCc hK hc α β z
     rw [← hF.tsum_eq]
     refine (norm_tsum_crossTerm_le hCc hK (Real.exp_pos 1).le le_rfl hEC hA hc hJ hCb α β).trans
       (le_of_eq ?_)
     simp only [crossSeriesTailConst, one_pow]; ring
-  · have hF := hasSum_crossSeries j hj₁ hj₄ ν hh' hCc hK hc α β x
-    have hupd : crossTerm c (Function.update (besselJExpNegSeq h x) 0 0)
-        (mathieuCylExpSeq j ν h x) α β =
-        Function.update (crossTerm c (besselJExpNegSeq h x) (mathieuCylExpSeq j ν h x) α
+  · have hF := hasSum_crossSeries j hj₁ hj₄ ν hh hCc hK hc α β z
+    have hupd : crossTerm c (Function.update (besselJExpNegSeq h z) 0 0)
+        (mathieuCylExpSeq j ν h z) α β =
+        Function.update (crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α
             β) (-α) 0 := by
       funext ℓ
       by_cases hl : ℓ = -α
@@ -387,14 +390,147 @@ private lemma crossSeries_tail_bound (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 
         simp only [crossTerm, Function.update_of_ne this]
     have hT := hF.update (-α) 0
     rw [← hupd] at hT
-    rw [show crossSeries j ν h c α β x -
-        crossTerm c (besselJExpNegSeq h x) (mathieuCylExpSeq j ν h x) α β (-α) =
-      0 - crossTerm c (besselJExpNegSeq h x) (mathieuCylExpSeq j ν h x) α β (-α) +
-          crossSeries j ν h c α β x by ring,
+    rw [show crossSeries j ν h c α β z -
+        crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α β (-α) =
+      0 - crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α β (-α) +
+          crossSeries j ν h c α β z by ring,
       ← hT.tsum_eq]
     have hEJ : 0 ≤ Real.exp 1 * (u / 2) := by positivity
     refine (norm_tsum_crossTerm_le hCc hK hEJ le_rfl hEC hA hc hJ' hCb α β).trans (le_of_eq ?_)
     simp only [crossSeriesTailConst, one_pow]; ring
+
+/-- The cross-product tail bounds on the real axis for positive real parameters. -/
+private lemma crossSeries_tail_bound (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4) (ν : ℂ)
+    {h : ℝ} (hh : 0 < h)
+    {c : ℤ → ℂ} {Cc K : ℝ} (hCc : 0 ≤ Cc) (hK : 0 ≤ K)
+    (hc : ∀ m : ℤ, ‖c m‖ * (m.natAbs ! : ℝ) ^ 2 ≤ Cc * K ^ m.natAbs) {C : ℝ} (hC : 1 ≤ C)
+    (α β : ℤ) {z : ℂ} (hu : h * Real.exp (-z.re) ≤ 2)
+    (hCw : 2 * (‖ν‖ + 1) / (h * Real.exp z.re) ≤ C) {U : ℝ}
+    (hU1 : ‖mathieuCylExp j (ν + ((-1 : ℤ) : ℂ)) h z‖ ≤ U)
+    (hU0 : ‖mathieuCylExp j (ν + ((0 : ℤ) : ℂ)) h z‖ ≤ U)
+    (hU2 : ‖mathieuCylExp j (ν + ((1 : ℤ) : ℂ)) h z‖ ≤ U) :
+    ‖crossSeries j ν h c α β z‖ ≤ crossSeriesTailConst Cc K C β * U ∧
+      ‖crossSeries j ν h c α β z -
+          crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) α β (-α)‖ ≤
+        crossSeriesTailConst Cc K C β * U * (h * Real.exp (-z.re) / 2) := by
+  have hh' : (h : ℂ) ≠ 0 := by exact_mod_cast hh.ne'
+  have hn : ‖(h : ℂ)‖ = h := Complex.norm_of_nonneg hh.le
+  simpa only [hn, Complex.ofReal_re] using
+    crossSeries_tail_bound_of_complex j hj₁ hj₄ ν hh' hCc hK hc hC α β
+      (by simpa only [hn, Complex.ofReal_re] using hu)
+      (by simpa only [hn, Complex.ofReal_re] using hCw) hU1 hU0 hU2
+
+/-- For large `Re z`, the modified Mathieu cross-product series differs from its leading
+term (with the factor `J_0(h e^{-z})` replaced by `1`) by `O(e^{-Re z})` times a sum of
+four cylinder-function norms. -/
+theorem modMathieuM_sub_mathieuCylExp_isBigO_of_admissible (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4)
+    {ν h : ℂ} (hadm : ModMathieuAdmissible ν h) (hh : h ≠ 0) :
+    let n := modMathieuIndex ν h
+    let μ := ν + 2 * n
+    (fun z => modMathieuM j ν z h - (-1 : ℂ) ^ n * mathieuCylExp j μ h z)
+      =O[comap Complex.re atTop]
+        (fun z => (‖mathieuCylExp j (ν - 1) h z‖ + ‖mathieuCylExp j ν h z‖ +
+          ‖mathieuCylExp j (ν + 1) h z‖ + ‖mathieuCylExp j μ h z‖) * Real.exp (-z.re)) := by
+  dsimp only
+  let l := comap Complex.re atTop
+  have hre : Tendsto Complex.re l atTop := by
+    exact Filter.map_comap_le
+  have hu : Tendsto (fun z : ℂ => ‖h‖ * Real.exp (-z.re)) l (𝓝 0) := by
+    simpa only [Function.comp_apply, mul_zero] using
+      (Real.tendsto_exp_neg_atTop_nhds_zero.comp hre).const_mul ‖h‖
+  have hv : Tendsto (fun z : ℂ => ‖h‖ * Real.exp z.re) l atTop :=
+    (Real.tendsto_exp_atTop.comp hre).const_mul_atTop (norm_pos_iff.mpr hh)
+  obtain ⟨Cc, K, hCc, hK, hc⟩ := mathieuMeCoeff_factorial_decay hadm hh
+  let c := mathieuMeCoeff ν (h ^ 2)
+  let n := modMathieuIndex ν h
+  let μ := ν + 2 * n
+  have hcn : c n ≠ 0 := by
+    have hex := exists_mathieuMeCoeff_ne_zero hadm
+    simpa only [c, n, modMathieuIndex, hex, ↓reduceDIte] using hex.choose_spec
+  let C := max 1 (2 * (‖ν‖ + 1))
+  let U := fun z : ℂ => ‖mathieuCylExp j (ν - 1) h z‖ +
+    ‖mathieuCylExp j ν h z‖ + ‖mathieuCylExp j (ν + 1) h z‖ + ‖mathieuCylExp j μ h z‖
+  have hU (z : ℂ) : 0 ≤ U z := by dsimp only [U]; positivity
+  let leading := fun z : ℂ => (-1 : ℂ) ^ n * mathieuCylExp j μ h z
+  have hR : (fun z => modMathieuM j ν z h - besselJExp 0 h (-z) * leading z)
+      =O[l] (fun z => U z * Real.exp (-z.re)) := by
+    refine IsBigO.of_bound (‖(c n)⁻¹‖ * crossSeriesTailConst Cc K C n * (‖h‖ / 2)) ?_
+    filter_upwards [hu.eventually_le_const (by norm_num : (0 : ℝ) < 2),
+      hv.eventually_ge_atTop 1] with z hsmall hlarge
+    have hw : 2 * (‖ν‖ + 1) / (‖h‖ * Real.exp z.re) ≤ C :=
+      (div_le_self (by positivity) hlarge).trans (le_max_right _ _)
+    have h₁ : ‖mathieuCylExp j (ν + ((-1 : ℤ) : ℂ)) h z‖ ≤ U z := by
+      push_cast
+      dsimp only [U]
+      rw [← sub_eq_add_neg]
+      exact ((le_add_of_nonneg_right (norm_nonneg _)).trans
+        (le_add_of_nonneg_right (norm_nonneg _))).trans (le_add_of_nonneg_right (norm_nonneg _))
+    have h₂ : ‖mathieuCylExp j (ν + ((0 : ℤ) : ℂ)) h z‖ ≤ U z := by
+      simp only [Int.cast_zero, add_zero, U]
+      exact ((le_add_of_nonneg_left (norm_nonneg _)).trans
+        (le_add_of_nonneg_right (norm_nonneg _))).trans (le_add_of_nonneg_right (norm_nonneg _))
+    have h₃ : ‖mathieuCylExp j (ν + ((1 : ℤ) : ℂ)) h z‖ ≤ U z := by
+      simp only [Int.cast_one, U]
+      exact (le_add_of_nonneg_left (add_nonneg (norm_nonneg _) (norm_nonneg _))).trans
+        (le_add_of_nonneg_right (norm_nonneg _))
+    have hb := (crossSeries_tail_bound_of_complex j hj₁ hj₄ ν hh hCc hK hc (le_max_left _ _)
+      (-n) n hsmall hw h₁ h₂ h₃).2
+    have hd : crossTerm c (besselJExpNegSeq h z) (mathieuCylExpSeq j ν h z) (-n) n (-(-n)) =
+        c n * (besselJExp 0 h (-z) * leading z) := by
+      simp only [crossTerm, besselJExpNegSeq, mathieuCylExpSeq, neg_neg, add_neg_cancel,
+        Int.cast_zero, leading, μ]
+      rw [show (n + n : ℤ) = 2 * n by ring]
+      push_cast
+      ring
+    rw [hd] at hb
+    rw [congrFun (modMathieuM_eq_crossSeries j ν h) z]
+    change ‖(c n)⁻¹ * crossSeries j ν h c (-n) n z - _‖ ≤ _
+    rw [show (c n)⁻¹ * crossSeries j ν h c (-n) n z -
+        besselJExp 0 h (-z) * leading z =
+        (c n)⁻¹ * (crossSeries j ν h c (-n) n z -
+          c n * (besselJExp 0 h (-z) * leading z)) by
+      rw [mul_sub, ← mul_assoc ((c n)⁻¹) (c n), inv_mul_cancel₀ hcn, one_mul], norm_mul]
+    rw [Real.norm_of_nonneg (mul_nonneg (hU z) (Real.exp_pos _).le)]
+    exact (mul_le_mul_of_nonneg_left hb (norm_nonneg _)).trans (le_of_eq (by ring))
+  have hdiff : DifferentiableAt ℂ (fun w : ℂ => besselJ 0 w) 0 := by
+    have hg : AnalyticAt ℂ (fun w : ℂ => regularizedHGFun (∅ : Multiset ℂ)
+        {(1 : ℂ)} (-(w ^ 2 / 4))) 0 :=
+      (DLMF.Bessel.analyticAt_regularized0F1 1 _).comp (by fun_prop)
+    apply hg.differentiableAt.congr_of_eventuallyEq
+    exact Eventually.of_forall fun w => by simp [DLMF.Bessel.besselJ_eq_regularized]
+  have hx : Tendsto (fun z : ℂ => h * Complex.exp (-z)) l (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    simpa only [norm_mul, Complex.norm_exp, Complex.neg_re] using hu
+  have hJ : (fun z : ℂ => besselJExp 0 h (-z) - 1) =O[l] (fun z => Real.exp (-z.re)) := by
+    have hb := (hdiff.isBigO_sub.comp_tendsto hx).norm_right
+    simp only [Function.comp_apply, DLMF.Bessel.besselJ_zero_zero, sub_zero, norm_mul,
+      Complex.norm_exp, Complex.neg_re] at hb
+    refine hb.of_const_mul_right.congr_left fun z => ?_
+    simp only [Function.comp_apply]
+    simpa only [Int.cast_zero] using
+      congrArg (fun w : ℂ => w - 1) (besselJExp_intCast (0 : ℤ) h (-z)).symm
+  have hCyl : leading =O[l] U := by
+    refine IsBigO.of_bound 1 (Eventually.of_forall fun z => ?_)
+    rw [one_mul, Real.norm_of_nonneg (hU z)]
+    simp only [leading, norm_mul, norm_zpow, norm_neg, norm_one, one_zpow, one_mul, U]
+    exact le_add_of_nonneg_left (by positivity)
+  change (fun z => modMathieuM j ν z h - leading z) =O[l] (fun z => U z * Real.exp (-z.re))
+  refine (hR.add (hCyl.mul hJ)).congr_left fun z => ?_
+  ring
+
+/-- For large `Re z`, the modified Mathieu cross-product series differs from its leading
+term (with the factor `J_0(h e^{-z})` replaced by `1`) by `O(e^{-Re z})` times a sum of
+four cylinder-function norms. -/
+theorem modMathieuM_sub_mathieuCylExp_isBigO (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4)
+    (ν : ℝ) {h : ℝ} (hh : 0 < h) :
+    let n := modMathieuIndex (ν : ℂ) (h : ℂ)
+    let μ := (ν : ℂ) + 2 * n
+    (fun z => modMathieuM j ν z h - (-1 : ℂ) ^ n * mathieuCylExp j μ h z)
+      =O[comap Complex.re atTop]
+        (fun z => (‖mathieuCylExp j ((ν : ℂ) - 1) h z‖ + ‖mathieuCylExp j ν h z‖ +
+          ‖mathieuCylExp j ((ν : ℂ) + 1) h z‖ + ‖mathieuCylExp j μ h z‖) * Real.exp (-z.re)) :=
+  modMathieuM_sub_mathieuCylExp_isBigO_of_admissible j hj₁ hj₄
+    (modMathieuAdmissible_ofReal ν h) (by exact_mod_cast hh.ne')
 
 /-- `J_0(h e^{-x}) → 1` as `x → +∞`. -/
 private lemma tendsto_besselJExp_zero_neg_atTop (h : ℂ) :
@@ -674,11 +810,13 @@ private lemma tendsto_crossSeriesWronskian {ν h : ℝ} (hh : 0 < h) (n : ℤ) :
           norm_nonneg (mathieuCylExp 2 ((ν : ℂ) + ((0 : ℤ) : ℂ)) h x),
           norm_nonneg (mathieuCylExp 2 ((ν : ℂ) + ((1 : ℤ) : ℂ)) h x)]
     have t1 := fun α β =>
-        crossSeries_tail_bound 1 le_rfl (by norm_num) ν hh hCc hK hc hC1 α β hu hCw
-      (b1 (-1) (Or.inl rfl)) (b1 0 (Or.inr (Or.inl rfl))) (b1 1 (Or.inr (Or.inr rfl)))
+      crossSeries_tail_bound 1 le_rfl (by norm_num) ν hh hCc hK hc hC1 α β
+        (by simpa using hu) (by simpa using hCw)
+        (b1 (-1) (Or.inl rfl)) (b1 0 (Or.inr (Or.inl rfl))) (b1 1 (Or.inr (Or.inr rfl)))
     have t2 := fun α β =>
-        crossSeries_tail_bound 2 (by norm_num) (by norm_num) ν hh hCc hK hc hC1 α β hu
-      hCw (b2 (-1) (Or.inl rfl)) (b2 0 (Or.inr (Or.inl rfl))) (b2 1 (Or.inr (Or.inr rfl)))
+      crossSeries_tail_bound 2 (by norm_num) (by norm_num) ν hh hCc hK hc hC1 α β
+        (by simpa using hu) (by simpa using hCw)
+        (b2 (-1) (Or.inl rfl)) (b2 0 (Or.inr (Or.inl rfl))) (b2 1 (Or.inr (Or.inr rfl)))
     have hux : (h : ℂ) * Complex.exp (-(x : ℂ)) = (u : ℂ) := by simp [hudef, Complex.ofReal_exp]
     have hvx : (h : ℂ) * Complex.exp (x : ℂ) = (v : ℂ) := by simp [hvdef, Complex.ofReal_exp]
     have hmain : main x = (v : ℂ) / 2 *
@@ -726,7 +864,7 @@ theorem wronskian_modMathieuM_one_two {ν h : ℝ} (hh : 0 < h) (z : ℂ) :
   set c := mathieuMeCoeff (ν : ℂ) ((h : ℂ) ^ 2) with hcdef
   set n := modMathieuIndex (ν : ℂ) (h : ℂ) with hndef
   have hcn : c n ≠ 0 := by
-    have hex := exists_mathieuMeCoeff_ne_zero ν h
+    have hex := exists_mathieuMeCoeff_ne_zero (modMathieuAdmissible_ofReal ν h)
     have : n = hex.choose := by simp only [hndef, modMathieuIndex, hex, ↓reduceDIte]
     rw [this]; exact hex.choose_spec
   have hM : ∀ j, (fun z => modMathieuM j ν z h) = fun z => (c n)⁻¹ * crossSeries j ν h c (-n) n z :=
@@ -841,7 +979,8 @@ theorem modMathieuM_isBigO_exp_neg_half {j : ℕ} (hj : j = 1 ∨ j = 2) (ν : �
       simp only [Int.cast_one, U]
       exact le_add_of_nonneg_left (add_nonneg (norm_nonneg _) (norm_nonneg _))
     rw [Real.norm_of_nonneg (by dsimp only [U]; positivity)]
-    exact (crossSeries_tail_bound j hj₁ hj₄ ν hh hCc hK hc hC (-n) n hx hw h₁ h₂ h₃).1
+    exact (crossSeries_tail_bound j hj₁ hj₄ ν hh hCc hK hc hC (-n) n
+      (by simpa using hx) (by simpa using hw) h₁ h₂ h₃).1
   exact ((hSeries.trans hU).const_mul_left (c n)⁻¹).congr_left fun x =>
     (congrFun (modMathieuM_eq_crossSeries j ν h) x).symm
 

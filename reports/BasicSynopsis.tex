@@ -95,6 +95,8 @@ data used by \S\S2.3--2.11: the integrals and phase functions of the Laplace, sa
 Bleistein methods, the Mellin-transform method (with Mathlib's \lean{mellin} and
 \lean{mellinInv}), the Liouville--Green and difference-equation data, the comparison sums of
 \S2.10 and the remainder and Stokes functions of \S2.11.
+For the Stieltjes and fractional-integral coefficients, a Mellin continuation agrees with
+the convergent integral on a nonempty substrip of $0<\Re z<\alpha$.
 
 \section{Elementary functions and the Gamma function (DLMF Chapters 4 and 5)}
 
@@ -356,6 +358,8 @@ truncated continued fractions. Also defined: the noninteger-order eigenvalues $\
 Floquet solutions $\mathrm{me}_\nu$; the modified Mathieu functions, radial functions and joining
 factors (\S\S28.20--28.24); the data of the large-argument and Goldstein expansions and of the
 integral relations (\S\S28.25--28.28); Hill's equation and the Whittaker--Hill and Ince equations.
+The contour data in \S28.28 use the decay inequalities
+$0<\arg(\cosh(z\pm\mathrm{i}\alpha)\pm1)+\eta<\pi$ on the respective rays.
 
 \paragraph{Lam\'e functions (Ch.~29).} Lam\'e's equation
 $w''+(h-\nu(\nu+1)k^2\mathrm{sn}^2(z,k))w=0$ and its other forms, the Lam\'e wave equation, and

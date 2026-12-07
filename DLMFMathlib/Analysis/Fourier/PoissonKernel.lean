@@ -56,6 +56,39 @@ theorem continuous_poissonKernelLine (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
   refine continuous_const.div (by fun_prop) fun t => ?_
   have := Real.pi_pos; positivity
 
+private lemma poissonKernelLine_eq_dilate (x t : ℝ) {y : ℝ} (hy : 0 < y) :
+    Real.poissonKernelLine x y t = (π * y)⁻¹ * (1 + ((t - x) / y)^2)⁻¹ := by
+  unfold Real.poissonKernelLine
+  rw [div_pow]
+  have hn : (t - x) ^ 2 + y ^ 2 ≠ 0 := (by positivity : 0 < (t - x)^2 + y^2).ne'
+  field_simp [Real.pi_ne_zero, hy.ne', hn]
+  ring
+
+/-- The Poisson kernel at positive height is integrable on the real line. -/
+theorem integrable_poissonKernelLine (x : ℝ) {y : ℝ} (hy : 0 < y) :
+    Integrable (Real.poissonKernelLine x y) := by
+  have h := integrable_inv_one_add_sq.comp_mul_right' (inv_ne_zero hy.ne')
+  have hs := (measurePreserving_add_right volume (-x)).integrable_comp_of_integrable h
+  refine (hs.const_mul (π * y)⁻¹).congr (ae_of_all _ fun t => ?_)
+  simp only [Function.comp_def, poissonKernelLine_eq_dilate x t hy, div_eq_mul_inv,
+    sub_eq_add_neg]
+
+/-- The Poisson kernel at positive height has total mass one. -/
+theorem integral_poissonKernelLine_univ (x : ℝ) {y : ℝ} (hy : 0 < y) :
+    (∫ t, Real.poissonKernelLine x y t) = 1 := by
+  simp_rw [poissonKernelLine_eq_dilate x _ hy]
+  rw [integral_const_mul]
+  let g : ℝ → ℝ := fun t => (1 + (t / y)^2)⁻¹
+  change (π * y)⁻¹ * (∫ t, g (t - x)) = 1
+  have he := (measurePreserving_add_right volume (-x)).integral_comp
+    (MeasurableEquiv.addRight (-x)).measurableEmbedding g
+  rw [show (∫ t, g (t - x)) = ∫ t, g t by
+    simpa only [MeasurableEquiv.coe_addRight, Function.comp_apply, sub_eq_add_neg] using he]
+  have hg := Measure.integral_comp_div (fun t : ℝ => (1 + t ^ 2)⁻¹) y
+  dsimp only [g] at *
+  rw [hg, abs_of_pos hy, smul_eq_mul, integral_univ_inv_one_add_sq]
+  rw [mul_comm y π, inv_mul_cancel₀ (mul_ne_zero Real.pi_ne_zero hy.ne')]
+
 /-- `∫_σ^{σ+1} P_ε = ∫_{σ-1}^σ P_ε = arctan(1/ε)/π`. -/
 private lemma integral_poissonKernelLine (σ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     (∫ t in σ..σ + 1, poissonKernelLine σ ε t) = Real.arctan ε⁻¹ / π ∧

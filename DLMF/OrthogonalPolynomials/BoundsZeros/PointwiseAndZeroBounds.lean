@@ -7,8 +7,12 @@ module
 
 public import DLMF.OrthogonalPolynomials.ClassicalInstances
 public import DLMF.OrthogonalPolynomials.Basic.PolynomialContinuation
+public import DLMF.OrthogonalPolynomials.BoundsZeros.HermiteBounds
 public import Mathlib.Algebra.Polynomial.Splits
 import DLMF.OrthogonalPolynomials.InequalityTools
+import DLMF.OrthogonalPolynomials.ConnectionCoefficients
+import DLMF.OrthogonalPolynomials.MonotoneWeights
+import DLMF.OrthogonalPolynomials.PolynomialContinuation
 import DLMF.OrthogonalPolynomials.SoninePolyaApplications
 import DLMF.OrthogonalPolynomials.JacobiDarbouxAsymptotic
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
@@ -17,6 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Orthogonality
 import DLMF.OrthogonalPolynomials.Series.JacobiParameterSeries
 import DLMF.OrthogonalPolynomials.GegenbauerSeries
 import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
+import DLMF.OrthogonalPolynomials.Differential.ChebyshevIdentities
 import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
 import DLMF.OrthogonalPolynomials.Differential.JacobiEquation
 import DLMF.OrthogonalPolynomials.General
@@ -60,6 +65,8 @@ for Jacobi and Gegenbauer polynomials live in
 
 Jacobi and Gegenbauer statements retain regularity hypotheses because the project's
 hypergeometric definitions do not implement continuation in singular parameters.
+The Jacobi Turán proof uses Gasper’s logarithmic-derivative approach, expressing
+the difference through a nonnegative sum over the Jacobi roots.
 -/
 
 public section
@@ -186,14 +193,284 @@ theorem laguerrePolynomialL_bound {α x : ℝ} (hα : 0 ≤ α) (hx : 0 ≤ x) (
       exact mul_le_of_le_one_right (hc0 k) (laguerrePolynomialL_zero_parameter_bound k hx)
     _ = _ := hsum
 
-/-- Cramér-type bound for Hermite functions on `ℝ` (DLMF 18.14.9): `Real.exp (-(x ^ 2) / 2) * |aeval
-x (hermitePolynomialH n)| ≤ Real.sqrt (2 ^ n * n.factorial)`. -/
-@[dlmf 18.14.E9]
-theorem hermitePolynomialH_bound (n : ℕ) (x : ℝ) :
-    Real.exp (-(x ^ 2) / 2) * |aeval x (hermitePolynomialH n)| ≤
-        Real.sqrt (2 ^ n * n.factorial) := by
-  sorry
+/-- Derivative of `t ↦ ∑_{z ∈ s} 1/(t - z)` away from `s`. -/
+theorem hasDerivAt_multiset_sum_recip_sub (s : Multiset ℝ) {x : ℝ} (hx : x ∉ s) :
+    HasDerivAt (fun t => (s.map fun z => 1 / (t - z)).sum)
+      (-(s.map fun z => 1 / (x - z) ^ 2).sum) x := by
+  induction s using Multiset.induction_on with
+  | empty => simpa using hasDerivAt_const x (0 : ℝ)
+  | cons a s ih =>
+    have ha : x - a ≠ 0 := sub_ne_zero.mpr fun h => hx (h ▸ Multiset.mem_cons_self _ _)
+    have hs : x ∉ s := fun h => hx (Multiset.mem_cons_of_mem h)
+    have h1 : HasDerivAt (fun t => 1 / (t - a)) (-(1 / (x - a) ^ 2)) x := by
+      have := ((hasDerivAt_id x).sub_const a).inv ha
+      convert this using 1
+      · ext t; simp [one_div]
+      · simp [neg_div, one_div]
+    simp only [Multiset.map_cons, Multiset.sum_cons, neg_add]
+    exact h1.add (ih hs)
 
+/-- The real Jacobi polynomial splits, with every root in the closed interval. -/
+private theorem jacobiRealPolynomial_splits_and_roots {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
+    (n : ℕ) : (jacobiRealPolynomial α β n).Splits ∧
+      ∀ r ∈ (jacobiRealPolynomial α β n).roots, |r| ≤ 1 := by
+  classical
+  let p := jacobiRealPolynomial α β n
+  obtain ⟨r, hr, hmem, hzero⟩ := jacobiPolynomialP_zeros_Ioo hα hβ n
+  let s : Finset ℝ := Finset.univ.image r
+  have hscard : s.card = n := by
+    simp only [s, Finset.card_image_of_injective _ hr.injective, Finset.card_univ, Fintype.card_fin]
+  have hroots : p.roots = s.val := roots_eq_of_natDegree_le_card_of_ne_zero
+    (fun z hz => by
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hz
+      exact ofReal_eq_zero.mp ((eval_jacobiRealPolynomial hα β n (r i)).trans
+        ((hzero (r i)).mpr ⟨i, rfl⟩)))
+    (by rw [hscard, jacobiRealPolynomial_natDegree hα hβ])
+    (jacobiRealPolynomial_ne_zero hα hβ n)
+  have hps : p.Splits := splits_iff_card_roots.mpr (by
+    rw [hroots, Finset.card_val, hscard, jacobiRealPolynomial_natDegree hα hβ])
+  refine ⟨hps, ?_⟩
+  intro x hx
+  change x ∈ p.roots at hx
+  rw [hroots] at hx
+  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (show x ∈ s from hx)
+  exact abs_le.mpr ⟨(hmem i).1.le, (hmem i).2.le⟩
+
+namespace JacobiTuran
+
+/-- The real Jacobi polynomial normalized to take the value one at `1`. -/
+private def normalizedJacobi (α β : ℝ) (n : ℕ) : ℝ[X] :=
+  C ((jacobiRealPolynomial α β n).eval 1)⁻¹ * jacobiRealPolynomial α β n
+
+/-- The value used to normalize the real Jacobi polynomial is nonzero. -/
+private theorem eval_one_ne_zero {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) :
+    (jacobiRealPolynomial α β n).eval 1 ≠ 0 := by
+  intro h
+  have he := eval_jacobiRealPolynomial hα β n 1
+  rw [h, ofReal_zero, ofReal_one] at he
+  exact jacobiPolynomialP_one_ne_zero (show -1 < (α : ℂ).re by simpa using hα) n he.symm
+
+/-- The real normalized evaluation equals the real part of the normalized complex value. -/
+private theorem eval_normalizedJacobi {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (x : ℝ) :
+    (normalizedJacobi α β n).eval x =
+      (jacobiPolynomialP α β n x / jacobiPolynomialP α β n 1).re := by
+  have h₁ := eval_jacobiRealPolynomial hα β n 1
+  rw [ofReal_one] at h₁
+  rw [← h₁, ← eval_jacobiRealPolynomial hα β n x, ← ofReal_div, ofReal_re]
+  simp only [normalizedJacobi, eval_C_mul, div_eq_mul_inv]
+  exact mul_comm _ _
+
+/-- Consecutive endpoint values of the real Jacobi polynomials. -/
+private theorem eval_jacobi_succ_one {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) :
+    (n + 1 : ℝ) * (jacobiRealPolynomial α β (n + 1)).eval 1 =
+      (n + α + 1) * (jacobiRealPolynomial α β n).eval 1 := by
+  apply Complex.ofReal_injective
+  push_cast
+  rw [eval_jacobiRealPolynomial hα β (n + 1) 1, eval_jacobiRealPolynomial hα β n 1, ofReal_one,
+    jacobiPolynomialP_one, jacobiPolynomialP_one, pochhammer_succ, Nat.factorial_succ]
+  push_cast
+  field_simp [Nat.cast_ne_zero.mpr n.factorial_ne_zero,
+    (by exact_mod_cast Nat.succ_ne_zero n : (n : ℂ) + 1 ≠ 0)]
+  ring
+
+/-- The lowering differentiation identity on the real axis. -/
+private theorem lowering_real {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (x : ℝ) :
+    (2 * (n + 1 : ℝ) + α + β) * (1 - x ^ 2) *
+        (derivative (jacobiRealPolynomial α β (n + 1))).eval x =
+      (n + 1 : ℝ) * (α - β - (2 * (n + 1 : ℝ) + α + β) * x) *
+        (jacobiRealPolynomial α β (n + 1)).eval x +
+      2 * (n + α + 1) * (n + β + 1) * (jacobiRealPolynomial α β n).eval x := by
+  let p := jacobiRealPolynomial α β (n + 1)
+  let q := p.map (algebraMap ℝ ℂ)
+  have he : jacobiPolynomialP (α : ℂ) β (n + 1) = fun z => q.eval z :=
+    funext fun z => (eval_map_jacobiRealPolynomial hα β (n + 1) z).symm
+  have H := jacobi_lowering_derivative (α := (α : ℂ)) (β := (β : ℂ)) (by simpa using hα) n x
+  rw [he, Polynomial.deriv, ← eval_jacobiRealPolynomial hα β n x] at H
+  simp only [q, p, derivative_map, eval_map_ofReal] at H
+  have hR : (2 * (n + 1 : ℂ) + α + β) = 2 * n + α + β + 2 := by ring
+  rw [← hR] at H
+  exact_mod_cast H
+
+/-- The raising differentiation identity on the real axis. -/
+private theorem raising_real {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (x : ℝ) :
+    (2 * n + α + β + 2) * (1 - x ^ 2) * (derivative (jacobiRealPolynomial α β n)).eval x =
+      (n + α + β + 1) * (α - β + (2 * n + α + β + 2) * x) *
+        (jacobiRealPolynomial α β n).eval x -
+      2 * (n + 1 : ℝ) * (n + α + β + 1) * (jacobiRealPolynomial α β (n + 1)).eval x := by
+  let p := jacobiRealPolynomial α β n
+  let q := p.map (algebraMap ℝ ℂ)
+  have he : jacobiPolynomialP (α : ℂ) β n = fun z => q.eval z :=
+    funext fun z => (eval_map_jacobiRealPolynomial hα β n z).symm
+  have H := jacobi_raising_derivative (α := (α : ℂ)) (β := (β : ℂ)) (by simpa using hα) n x
+  rw [he, Polynomial.deriv, ← eval_jacobiRealPolynomial hα β (n + 1) x] at H
+  simp only [q, p, derivative_map, eval_map_ofReal] at H
+  exact_mod_cast H
+
+/-- The normalized Jacobi polynomial splits, with every root in the closed interval. -/
+private theorem normalizedJacobi_splits_and_roots {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
+    (normalizedJacobi α β n).Splits ∧
+      ∀ r ∈ (normalizedJacobi α β n).roots, |r| ≤ 1 := by
+  have hunit := inv_ne_zero (eval_one_ne_zero hα β n)
+  obtain ⟨hsplit, hroots⟩ := jacobiRealPolynomial_splits_and_roots hα hβ n
+  exact ⟨(Polynomial.Splits.C _).mul hsplit, fun x hx =>
+    hroots x (by simpa only [normalizedJacobi, roots_C_mul _ hunit] using hx)⟩
+
+/-- The lowering identity after normalization at `1`. -/
+private theorem lowering_normalized {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (x : ℝ) :
+    let m : ℝ := n + 1
+    let L := 2 * m + α + β
+    2 * m * (m + β) * (normalizedJacobi α β n).eval x =
+      L * (1 - x ^ 2) * (derivative (normalizedJacobi α β (n + 1))).eval x +
+        m * (L * x + β - α) * (normalizedJacobi α β (n + 1)).eval x := by
+  let P := jacobiRealPolynomial α β
+  let d (k : ℕ) := (P k).eval 1
+  have hd (k : ℕ) : d k ≠ 0 := eval_one_ne_zero hα β k
+  have hn := eval_jacobi_succ_one hα β n
+  have hdiv : ((n + 1 : ℝ) * (d n)⁻¹) = (n + α + 1) * (d (n + 1))⁻¹ := by
+    rw [← div_eq_mul_inv, ← div_eq_mul_inv]
+    exact (div_eq_div_iff (hd n) (hd (n + 1))).mpr hn
+  dsimp only
+  simp only [normalizedJacobi, derivative_C_mul, eval_C_mul]
+  -- Group each endpoint normalization with its degree factor before using the raw identity.
+  change 2 * (n + 1 : ℝ) * (n + 1 + β) * ((d n)⁻¹ * (P n).eval x) = _
+  calc
+    _ = 2 * (n + 1 + β) * ((n + 1 : ℝ) * (d n)⁻¹) * (P n).eval x := by ring
+    _ = _ := by
+      rw [hdiv]
+      linear_combination -(d (n + 1))⁻¹ * lowering_real hα β n x
+
+/-- The raising identity after normalization at `1`. -/
+private theorem raising_normalized {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (x : ℝ) :
+    let L := 2 * (n : ℝ) + α + β
+    2 * (n + α + 1) * (n + α + β + 1) * (normalizedJacobi α β (n + 1)).eval x =
+      (n + α + β + 1) * (α - β + (L + 2) * x) * (normalizedJacobi α β n).eval x -
+      (L + 2) * (1 - x ^ 2) * (derivative (normalizedJacobi α β n)).eval x := by
+  let P := jacobiRealPolynomial α β
+  let d (k : ℕ) := (P k).eval 1
+  have hd (k : ℕ) : d k ≠ 0 := eval_one_ne_zero hα β k
+  have hn := eval_jacobi_succ_one hα β n
+  have hdiv : (n + α + 1) * (d (n + 1))⁻¹ = (n + 1 : ℝ) * (d n)⁻¹ := by
+    rw [← div_eq_mul_inv, ← div_eq_mul_inv]
+    exact (div_eq_div_iff (hd (n + 1)) (hd n)).mpr hn.symm
+  dsimp only
+  simp only [normalizedJacobi, derivative_C_mul, eval_C_mul]
+  -- Group each endpoint normalization with its degree factor before using the raw identity.
+  change 2 * (n + α + 1) * (n + α + β + 1) * ((d (n + 1))⁻¹ * (P (n + 1)).eval x) = _
+  calc
+    _ = 2 * (n + α + β + 1) * ((n + α + 1) * (d (n + 1))⁻¹) * (P (n + 1)).eval x := by ring
+    _ = _ := by
+      rw [hdiv]
+      linear_combination (d n)⁻¹ * raising_real hα β n x
+
+/-- Endpoint normalization preserves the Jacobi differential equation. -/
+private theorem normalizedJacobi_ode {α : ℝ} (hα : -1 < α) (β : ℝ) (n : ℕ) (x : ℝ) :
+    (1 - x ^ 2) * (derivative (derivative (normalizedJacobi α β n))).eval x +
+      (β - α - (α + β + 2) * x) * (derivative (normalizedJacobi α β n)).eval x +
+      n * (n + α + β + 1) * (normalizedJacobi α β n).eval x = 0 := by
+  simp only [normalizedJacobi, derivative_C_mul, eval_C_mul]
+  linear_combination ((jacobiRealPolynomial α β n).eval 1)⁻¹ * jacobiRealPolynomial_ode hα β n x
+
+/-- Each reciprocal term in the Jacobi root sum is nonnegative on the orthogonality interval. -/
+private theorem normalizedJacobi_root_sum_nonneg {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
+    (n : ℕ) {x K C : ℝ} (hx : |x| ≤ 1) (hC : |C| ≤ K)
+    (hxs : x ∉ (normalizedJacobi α β n).roots) :
+    0 ≤ ((normalizedJacobi α β n).roots.map (fun r =>
+      K * (1 - x ^ 2) * (1 / (x - r) ^ 2) + (K * x + C) * (1 / (x - r)))).sum := by
+  obtain ⟨-, hroot⟩ := normalizedJacobi_splits_and_roots hα hβ n
+  apply Multiset.sum_nonneg
+  intro term hterm
+  obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hterm
+  have hrx : x - r ≠ 0 := sub_ne_zero.mpr (fun h => hxs (h ▸ hr))
+  have hR := abs_le.mp (hroot r hr)
+  have hX := abs_le.mp hx
+  have hC' := abs_le.mp hC
+  have hplusX : 0 ≤ 1 + x := by linarith [hX.1]
+  have hminusX : 0 ≤ 1 - x := by linarith [hX.2]
+  have hplusR : 0 ≤ 1 + r := by linarith [hR.1]
+  have hminusR : 0 ≤ 1 - r := by linarith [hR.2]
+  have hplusC : 0 ≤ K + C := by linarith [hC'.1]
+  have hminusC : 0 ≤ K - C := by linarith [hC'.2]
+  have hnum : 0 ≤ K * (1 - x * r) + C * (x - r) := by
+    calc
+      _ = ((K + C) / 2) * ((1 + x) * (1 - r)) +
+          ((K - C) / 2) * ((1 - x) * (1 + r)) := by ring
+      _ ≥ 0 := by positivity
+  convert div_nonneg hnum (sq_nonneg (x - r)) using 1
+  field_simp [hrx]
+  ring
+
+/-- The Jacobi logarithmic derivative and its derivative express the weighted quadratic
+form as a nonnegative sum over the roots. -/
+private theorem normalizedJacobi_root_form_nonneg {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
+    (n : ℕ) {x K C : ℝ} (hx : |x| ≤ 1) (hC : |C| ≤ K) :
+    let p := normalizedJacobi α β n
+    0 ≤ K * (1 - x ^ 2) * ((derivative p).eval x ^ 2 - p.eval x *
+      (derivative (derivative p)).eval x) + (K * x + C) * p.eval x * (derivative p).eval x := by
+  let p := normalizedJacobi α β n
+  let s := p.roots
+  let rootLog (t : ℝ) := (s.map fun r => 1 / (t - r)).sum
+  let rootSquare (t : ℝ) := (s.map fun r => 1 / (t - r) ^ 2).sum
+  have hK : 0 ≤ K := (abs_nonneg C).trans hC
+  have hσ : 0 ≤ 1 - x ^ 2 := by nlinarith [abs_le.mp hx]
+  change 0 ≤ K * (1 - x ^ 2) * ((derivative p).eval x ^ 2 - p.eval x *
+    (derivative (derivative p)).eval x) + (K * x + C) * p.eval x * (derivative p).eval x
+  by_cases hzero : p.eval x = 0
+  · simp only [hzero, zero_mul, sub_zero, mul_zero, add_zero]
+    positivity
+  obtain ⟨hsplit, -⟩ := normalizedJacobi_splits_and_roots hα hβ n
+  have hxs : x ∉ s := fun hr => hzero ((mem_roots'.mp hr).2)
+  have h₁ : (derivative p).eval x = p.eval x * rootLog x :=
+    hsplit.eval_derivative_eq_eval_mul_sum hzero
+  have he : (derivative p).eval =ᶠ[𝓝 x] fun t => p.eval t * rootLog t := by
+    filter_upwards [p.continuous.continuousAt.eventually_ne hzero] with t ht
+    exact hsplit.eval_derivative_eq_eval_mul_sum ht
+  have hd := (p.hasDerivAt x).mul (hasDerivAt_multiset_sum_recip_sub s hxs)
+  have h₂ : (derivative (derivative p)).eval x =
+      (derivative p).eval x * rootLog x + p.eval x * (-rootSquare x) :=
+    ((derivative p).hasDerivAt x).unique (hd.congr_of_eventuallyEq he)
+  have hs : (derivative p).eval x ^ 2 - p.eval x * (derivative (derivative p)).eval x =
+      p.eval x ^ 2 * rootSquare x := by
+    rw [h₂, h₁]
+    ring
+  rw [hs, h₁]
+  have hm : K * (1 - x ^ 2) * (p.eval x ^ 2 * rootSquare x) +
+      (K * x + C) * p.eval x * (p.eval x * rootLog x) =
+      p.eval x ^ 2 * (K * (1 - x ^ 2) * rootSquare x + (K * x + C) * rootLog x) := by ring
+  rw [hm]
+  refine mul_nonneg (sq_nonneg _) ?_
+  dsimp only [rootSquare, rootLog]
+  rw [← Multiset.sum_map_mul_left, ← Multiset.sum_map_mul_left, ← Multiset.sum_map_add]
+  exact normalizedJacobi_root_sum_nonneg hα hβ n hx hC hxs
+
+/-- Eliminating the adjacent degrees and the second derivative in the Turán difference. -/
+private theorem turan_expression {m α β x u v w du ddu : ℝ}
+    (hleft : 2 * m * (m + β) * v = (2 * m + α + β) * (1 - x ^ 2) * du +
+      m * ((2 * m + α + β) * x + β - α) * u)
+    (hright : 2 * (m + α + 1) * (m + α + β + 1) * w =
+      (m + α + β + 1) * (α - β + (2 * m + α + β + 2) * x) * u -
+      (2 * m + α + β + 2) * (1 - x ^ 2) * du)
+    (hode : (1 - x ^ 2) * ddu + (β - α - (α + β + 2) * x) * du +
+      m * (m + α + β + 1) * u = 0) :
+    let L := 2 * m + α + β
+    let K := L * (L + 2)
+    4 * m * (m + β) * (m + α + 1) * (m + α + β + 1) * (u ^ 2 - v * w) =
+      (1 - x ^ 2) * (K * (1 - x ^ 2) * (du ^ 2 - u * ddu) +
+        (K * x + (α - β) * (α + β)) * u * du) +
+      (1 - x) * (2 * m * (β - α) * (m + α + β + 1)) * u ^ 2 := by
+  let D := 4 * m * (m + β) * (m + α + 1) * (m + α + β + 1)
+  dsimp only
+  calc
+    _ = D * u ^ 2 - (2 * m * (m + β) * v) * (2 * (m + α + 1) * (m + α + β + 1) * w) := by
+      dsimp only [D]
+      ring
+    _ = _ := by
+      rw [hleft, hright]
+      dsimp only [D]
+      linear_combination ((2 * m + α + β) * (2 * m + α + β + 2) * (1 - x ^ 2) * u) * hode
+
+end JacobiTuran
+
+open JacobiTuran in
 /-- Turán's inequality for normalized Jacobi polynomials, for `-1 < α ≤ β` and `|x| ≤ 1` (DLMF
 18.14.11): `(jacobiPolynomialP α β (n + 1) x / jacobiPolynomialP α β (n + 1) 1).re ^ 2 ≥
 (jacobiPolynomialP α β n x / jacobiPolynomialP α β n 1).re * (jacobiPolynomialP α β (n + 2) x /
@@ -203,7 +480,44 @@ theorem jacobi_turan {α β x : ℝ} (hα : -1 < α) (hαβ : α ≤ β) (hx : |
     (jacobiPolynomialP α β (n + 1) x / jacobiPolynomialP α β (n + 1) 1).re ^ 2 ≥
       (jacobiPolynomialP α β n x / jacobiPolynomialP α β n 1).re
           * (jacobiPolynomialP α β (n + 2) x / jacobiPolynomialP α β (n + 2) 1).re := by
-  sorry
+  let m : ℝ := n + 1
+  let L : ℝ := 2 * m + α + β
+  let K := L * (L + 2)
+  have hm : 1 ≤ m := by dsimp only [m]; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hβ : -1 < β := hα.trans_le hαβ
+  have hL : 0 < L := by dsimp only [L]; linarith
+  have hdiff : |α - β| ≤ L := by rw [abs_of_nonpos (sub_nonpos.mpr hαβ)]; dsimp only [L]; linarith
+  have hsum : |α + β| ≤ L + 2 := by
+    apply abs_le.mpr
+    dsimp only [L]
+    constructor <;> linarith
+  have hcoeff : |(α - β) * (α + β)| ≤ K := by
+    rw [abs_mul]
+    exact mul_le_mul hdiff hsum (abs_nonneg _) hL.le
+  have hform := normalizedJacobi_root_form_nonneg hα hβ (n + 1) hx hcoeff
+  dsimp only at hform
+  have hLo := lowering_normalized hα β n x
+  have hHi := raising_normalized hα β (n + 1) x
+  have hO := normalizedJacobi_ode hα β (n + 1) x
+  dsimp only at hLo hHi
+  simp only [Nat.cast_add, Nat.cast_one] at hHi hO
+  have hΔ := turan_expression (m := m) (α := α) (β := β) (x := x) (by exact hLo) hHi hO
+  dsimp only at hΔ
+  have hσ : 0 ≤ 1 - x ^ 2 := by nlinarith [abs_le.mp hx]
+  have h₁ : 0 ≤ 1 - x := by linarith [(abs_le.mp hx).2]
+  have hM : 0 < m + α + β + 1 := by linarith
+  have hN : 0 ≤ 2 * m * (β - α) * (m + α + β + 1) := by positivity
+  have hD : 0 < 4 * m * (m + β) * (m + α + 1) * (m + α + β + 1) := by
+    have hb' : 0 < m + β := by linarith
+    have ha' : 0 < m + α + 1 := by linarith
+    positivity
+  have hfinal := add_nonneg (mul_nonneg hσ hform) (mul_nonneg (mul_nonneg h₁ hN)
+    (sq_nonneg ((normalizedJacobi α β (n + 1)).eval x)))
+  rw [← hΔ] at hfinal
+  have hnormalized : (normalizedJacobi α β n).eval x * (normalizedJacobi α β (n + 2)).eval x ≤
+      (normalizedJacobi α β (n + 1)).eval x ^ 2 :=
+    sub_nonneg.mp (nonneg_of_mul_nonneg_right hfinal hD)
+  simpa only [eval_normalizedJacobi hα] using hnormalized
 
 /-- Turán's inequality for Laguerre polynomials, via the identity
 `(n+2)Δₙ = (L_{n+1} - Lₙ)² + (n+α)Δ_{n-1}` for `Δₙ = L_{n+1}² - Lₙ L_{n+2}`.
@@ -269,45 +583,6 @@ theorem laguerrePolynomialL_turan {α x : ℝ} (hα : 0 ≤ α) (_hx : 0 ≤ x) 
     (laguerrePolynomialL α (n + 1) x).re ^ 2 ≥ (laguerrePolynomialL α n x).re
         * (laguerrePolynomialL α (n + 2) x).re :=
   laguerrePolynomialL_turan' hα n
-
-/-- Turán's inequality for Hermite polynomials on `ℝ` (DLMF 18.14.13): `(aeval x (hermitePolynomialH
-(n + 1)) : ℝ) ^ 2 ≥ aeval x (hermitePolynomialH n) * aeval x (hermitePolynomialH (n + 2))`. -/
-@[dlmf 18.14.E13]
-theorem hermitePolynomialH_turan (n : ℕ) (x : ℝ) :
-    (aeval x (hermitePolynomialH (n + 1)) : ℝ) ^ 2 ≥ aeval x (hermitePolynomialH n)
-        * aeval x (hermitePolynomialH (n + 2)) := by
-  set H : ℕ → ℝ := fun k => (aeval x (hermitePolynomialH k) : ℝ) with hH
-  have hrec : ∀ k : ℕ, H (k + 2) = 2 * x * H (k + 1) - 2 * (k + 1) * H k := by
-    intro k
-    simp only [hH]
-    rw [hermitePolynomialH_recurrence k]
-    simp only [map_sub, map_mul, map_add, aeval_X, map_ofNat, map_natCast, map_one]
-  have hD : ∀ n : ℕ, H (n + 1 + 1) ^ 2 - H (n + 1) * H (n + 1 + 2) =
-      2 * (n + 1) * (H (n + 1) ^ 2 - H n * H (n + 2)) + 2 * H (n + 1) ^ 2 := by
-    intro n
-    have h1 := hrec n
-    have h2 := hrec (n + 1)
-    push_cast at h2
-    rw [show n + 1 + 2 = n + 1 + 1 + 1 by ring] at h2 ⊢
-    rw [show n + 2 = n + 1 + 1 by ring] at h1 ⊢
-    linear_combination (H (n + 1 + 1)) * h1 - H (n + 1) * h2
-  have key : ∀ n : ℕ, 0 ≤ H (n + 1) ^ 2 - H n * H (n + 2) := by
-    intro n
-    induction n with
-    | zero =>
-      simp only [hH, Nat.zero_add, hermitePolynomialH_one, hermitePolynomialH_two,
-          hermitePolynomialH_zero, map_sub,
-        map_mul, map_pow, aeval_X, map_ofNat, map_one]
-      nlinarith
-    | succ n ih =>
-      rw [hD n]
-      have h1 : (0 : ℝ) ≤ 2 * (n + 1) := by positivity
-      have h2 : (0 : ℝ) ≤ 2 * H (n + 1) ^ 2 := by positivity
-      exact add_nonneg (mul_nonneg h1 ih) h2
-  have := key n
-  change 0 ≤ H (n + 1) ^ 2 - H n * H (n + 2) at this
-  show H (n + 1) ^ 2 ≥ H n * H (n + 2)
-  linarith
 
 /-- Gasper's positive sum (DLMF 18.14.25): for `x ≥ -1`, `α + β ≥ λ ≥ 0` and `β ≥ -1/2`,
 `∑_{m ≤ n} (λ + 1)_{n - m} / (n - m)! · (λ + 1)_m / m! · P_m^{(α, β)}(x) / P_m^{(β, α)}(1) ≥ 0`.
@@ -412,6 +687,164 @@ theorem jacobi_darboux_asymptotic {α β θ : ℝ} (hα : -1 < α) (hβ : -1 < �
     _ ≤ (n : ℝ) * ‖E n‖ := mul_le_mul_of_nonneg_right
       (Real.sqrt_le_self_iff.mpr (Or.inr hn1)) (norm_nonneg _)
 
+namespace JacobiWeights
+
+open Set MeasureTheory
+open scoped ComplexOrder
+
+private theorem jacobiRealPolynomial_zero_first_eval_one (β : ℝ) (n : ℕ) :
+    (jacobiRealPolynomial 0 β n).eval 1 = 1 := by
+  have h := eval_jacobiRealPolynomial (by norm_num : (-1 : ℝ) < 0) β n 1
+  rw [Complex.ofReal_one, jacobiPolynomialP_one, Complex.ofReal_zero, zero_add,
+    DLMF.Hypergeometric.pochhammer_nat_one, div_self (by exact_mod_cast n.factorial_ne_zero)] at h
+  exact_mod_cast h
+
+private theorem integral_jacobi_zero_first_mul_of_degree_lt {β : ℝ} (hβ : -1 < β)
+    (n : ℕ) {q : ℝ[X]} (hq : q.degree < (jacobiRealPolynomial 0 β n).degree) :
+    ∫ y in (-1 : ℝ)..1, ((1 + y) / 2) ^ β * (jacobiRealPolynomial 0 β n).eval y * q.eval y = 0 := by
+  have h0 : (-1 : ℝ) < 0 := by norm_num
+  let p := jacobiRealPolynomial 0 β n
+  have hdeg : q.degree < (n : WithBot ℕ) := by
+    rw [degree_eq_natDegree (jacobiRealPolynomial_ne_zero h0 hβ n),
+      jacobiRealPolynomial_natDegree h0 hβ] at hq
+    exact hq
+  have ho := (jacobi_isOrthogonalPolynomials h0 hβ).integral_mul_eq_zero_of_degree_lt hdeg
+  rw [jacobiMeasure_eq_weightMeasure, integral_weightMeasure measurableSet_Ioo
+    (measurable_jacobiWeight _ _) (fun y hy => mul_nonneg
+      (Real.rpow_nonneg (by have := hy.2; linarith) _)
+      (Real.rpow_nonneg (by have := hy.1; linarith) _))] at ho
+  rw [intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1), integral_Ioc_eq_integral_Ioo]
+  calc
+    _ = ((2 : ℝ) ^ β)⁻¹ *
+        (∫ y in Ioo (-1) 1, jacobiWeight 0 β y * (q.eval y * p.eval y)) := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioo fun y hy => ?_
+      have h : 0 ≤ 1 + y := by have := hy.1; linarith
+      simp only [jacobiWeight, Real.rpow_zero, one_mul,
+        Real.div_rpow h (by norm_num : (0 : ℝ) ≤ 2)]
+      change _ / (2 : ℝ) ^ β * p.eval y * q.eval y = _
+      ring
+    _ = 0 := by rw [ho, mul_zero]
+
+set_option maxHeartbeats 1500000 in
+private theorem jacobi_zero_first_weighted_bound {β x : ℝ} (hβ : 0 ≤ β) (hx : |x| ≤ 1) (n : ℕ) :
+    ((1 + x) / 2) ^ (β / 2) * ‖jacobiPolynomialP 0 β n x‖ ≤ 1 := by
+  have h0 : (-1 : ℝ) < 0 := by norm_num
+  have hβ1 : -1 < β := by linarith
+  obtain rfl | hβpos := eq_or_lt_of_le hβ
+  · have hh := jacobi_bound_at_one (α := 0) (β := 0) le_rfl h0 (by norm_num) hx n
+    have hn : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+    simpa [DLMF.Hypergeometric.pochhammer_nat_one, hn] using hh
+  have hx' := abs_le.mp hx
+  obtain rfl | hx1 := eq_or_lt_of_le hx'.1
+  · have he : (1 + (-1 : ℝ)) / 2 = 0 := by norm_num
+    rw [he, Real.zero_rpow (by linarith : β / 2 ≠ 0), zero_mul]
+    norm_num
+  let p := jacobiRealPolynomial 0 β n
+  let w (y : ℝ) := ((1 + y) / 2) ^ β
+  let w' (y : ℝ) := β / 2 * ((1 + y) / 2) ^ (β - 1)
+  have hc : ContinuousOn w (Icc (-1) 1) :=
+    ContinuousOn.rpow_const (by fun_prop) fun _ _ => Or.inr hβ
+  have hc' : ContinuousOn w' (Icc x 1) := by
+    refine continuousOn_const.mul (ContinuousOn.rpow_const (by fun_prop) fun y hy => Or.inl ?_)
+    exact ne_of_gt (by have := hy.1; linarith)
+  have hw (y : ℝ) (hy : y ∈ Icc (-1 : ℝ) 1) : 0 ≤ w y :=
+    Real.rpow_nonneg (by have := hy.1; linarith) _
+  have hw' (y : ℝ) (hy : y ∈ Ioo x 1) : 0 ≤ w' y :=
+    mul_nonneg (by positivity) (Real.rpow_nonneg (by have := hy.1; linarith) _)
+  have hder (y : ℝ) (hy : y ∈ Ioo x 1) : HasDerivAt w (w' y) y := by
+    have hu : HasDerivAt (fun z : ℝ => (1 + z) / 2) (1 / 2) y :=
+      ((hasDerivAt_id' y).const_add 1).div_const 2
+    have h := (Real.hasDerivAt_rpow_const (x := (1 + y) / 2) (p := β)
+      (Or.inl (ne_of_gt (by have := hy.1; linarith)))).comp y hu
+    rw [show w' y = β * ((1 + y) / 2) ^ (β - 1) * (1 / 2) by
+      unfold w'
+      ring]
+    exact h
+  have h := MonotoneWeights.weighted_sq_eval_le_at_right_of_orthogonal_of_split
+    hx'.1 hx'.2 hc hc' hw hw' hder
+    (jacobiRealPolynomial_ne_zero h0 hβ1 n) (jacobiRealPolynomial_splits_and_roots h0 hβ1 n).1
+    (fun _ hq => integral_jacobi_zero_first_mul_of_degree_lt hβ1 n hq)
+  have he : p.eval 1 = 1 := jacobiRealPolynomial_zero_first_eval_one β n
+  have hwone : w 1 = 1 := by dsimp only [w]; norm_num
+  rw [he, hwone, one_pow, one_mul] at h
+  have hval : ((p.eval x : ℝ) : ℂ) = jacobiPolynomialP 0 (β : ℂ) n (x : ℂ) := by
+    simpa only [Complex.ofReal_zero] using eval_jacobiRealPolynomial h0 β n x
+  rw [← hval, Complex.norm_real, Real.norm_eq_abs]
+  change ((1 + x) / 2) ^ (β / 2) * |p.eval x| ≤ 1
+  have hb : 0 ≤ (1 + x) / 2 := by linarith
+  refine le_of_sq_le_sq ?_ (by norm_num)
+  rw [mul_pow, ← Real.rpow_mul_natCast hb (β / 2) 2, sq_abs]
+  simpa only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), one_pow, w] using h
+
+private theorem pochhammer_ofReal_nonneg {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
+    0 ≤ pochhammer (a : ℂ) n := by
+  induction n with
+  | zero => rw [pochhammer_zero]; exact zero_le_one
+  | succ n ih =>
+    rw [pochhammer_succ]
+    apply mul_nonneg ih
+    exact_mod_cast (show 0 ≤ a + (n : ℝ) by positivity)
+
+private theorem pochhammer_ofReal_pos {a : ℝ} (ha : 0 < a) (n : ℕ) :
+    0 < pochhammer (a : ℂ) n := by
+  obtain ⟨r, hr, h⟩ := exists_pochhammer_ofReal_eq ha n
+  exact h ▸ (RCLike.ofReal_pos (K := ℂ)).mpr hr
+
+private theorem div_nonneg_complex {a b : ℂ} (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
+  rw [div_eq_mul_inv]
+  exact mul_nonneg ha (RCLike.inv_pos_of_pos hb).le
+
+private theorem exists_nonneg_jacobi_zero_first_connection {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (n : ℕ) : ∃ coeff : ℕ → ℂ, (∀ k, 0 ≤ coeff k) ∧ ∀ z : ℂ,
+      jacobiPolynomialP α β n z =
+        ∑ k ∈ Finset.range (n + 1), coeff k * jacobiPolynomialP 0 β k z := by
+  have hα1 : -1 < α := by linarith
+  have hβ1 : -1 < β := by linarith
+  have hαc : -1 < (α : ℂ).re := by simpa using hα1
+  have h0c : -1 < (0 : ℂ).re := by norm_num
+  let scale := pochhammer ((β : ℂ) + 1) n / pochhammer ((β : ℂ) + 2) n
+  let coeff (k : ℕ) : ℂ :=
+    pochhammer (α : ℂ) (n - k) *
+      (if k = 0 then 1 else pochhammer ((β : ℂ) + 2) (k - 1) * ((β : ℂ) + 2 * k + 1)) *
+      pochhammer ((β : ℂ) + α + n + 1) k /
+      ((n - k).factorial * pochhammer ((β : ℂ) + 1) k * pochhammer ((β : ℂ) + n + 2) k)
+  have hc (z : ℂ) : jacobiPolynomialP α β n z =
+      scale * ∑ k ∈ Finset.range (n + 1), coeff k * jacobiPolynomialP 0 β k z := by
+    simpa only [scale, coeff, Complex.ofReal_zero, zero_add, sub_zero,
+      jacobiExtended_eq_jacobiPolynomialP hαc, jacobiExtended_eq_jacobiPolynomialP h0c] using
+      jacobiExtended_equal_second_connection (by norm_num : (-1 : ℝ) < 0) hβ1 (α : ℂ) n z
+  have hcoeff (k : ℕ) : 0 ≤ coeff k := by
+    dsimp only [coeff]
+    apply div_nonneg_complex
+    · apply mul_nonneg (mul_nonneg (pochhammer_ofReal_nonneg hα _) _) _
+      · split_ifs
+        · exact zero_le_one
+        · exact mul_nonneg (by simpa using (pochhammer_ofReal_pos (show 0 < β + 2 by linarith)
+            (k - 1)).le) (by exact_mod_cast (show 0 ≤ β + 2 * (k : ℝ) + 1 by positivity))
+      · have hk := (pochhammer_ofReal_pos (show 0 < β + α + (n : ℝ) + 1 by positivity) k).le
+        push_cast at hk
+        exact hk
+    · refine mul_pos (mul_pos ?_ ?_) ?_
+      · exact_mod_cast Nat.factorial_pos (n - k)
+      · simpa using pochhammer_ofReal_pos (show 0 < β + 1 by positivity) k
+      · have hk := pochhammer_ofReal_pos (show 0 < β + (n : ℝ) + 2 by positivity) k
+        push_cast at hk
+        exact hk
+  have hscale : 0 ≤ scale := by
+    apply div_nonneg_complex
+    · have h := (pochhammer_ofReal_pos (show 0 < β + 1 by positivity) n).le
+      simpa only [Complex.ofReal_add, Complex.ofReal_one] using h
+    · have h := pochhammer_ofReal_pos (show 0 < β + 2 by positivity) n
+      simpa only [Complex.ofReal_add, Complex.ofReal_ofNat] using h
+  refine ⟨fun k => scale * coeff k, fun k => mul_nonneg hscale (hcoeff k), fun z => ?_⟩
+  rw [hc z, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun k _ => (mul_assoc _ _ _).symm
+
+end JacobiWeights
+
+open JacobiWeights in
+open scoped ComplexOrder in
 /-- Weighted bound for Jacobi polynomials on `[-1, 1]`, for `α, β ≥ 0` (DLMF §18.14, after
 (18.14.3)): `((1 + x) / 2) ^ (β / 2) * ‖jacobiPolynomialP α β n x‖ ≤ (pochhammer (α + 1) n).re /
 n.factorial`. -/
@@ -419,7 +852,38 @@ n.factorial`. -/
 theorem jacobi_weighted_bound {α β x : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hx : |x| ≤ 1) (n : ℕ) :
     ((1 + x) / 2) ^ (β / 2) * ‖jacobiPolynomialP α β n x‖ ≤ (pochhammer (α + 1) n).re /
         n.factorial := by
-  sorry
+  obtain ⟨coeff, hcoeff, hc⟩ := exists_nonneg_jacobi_zero_first_connection hα hβ n
+  have hsum : ‖∑ k ∈ Finset.range (n + 1), coeff k‖ =
+      ∑ k ∈ Finset.range (n + 1), ‖coeff k‖ := by
+    apply Complex.ofReal_injective
+    rw [Complex.norm_of_nonneg' (Finset.sum_nonneg fun k _ => hcoeff k), Complex.ofReal_sum]
+    exact Finset.sum_congr rfl fun k _ => (Complex.norm_of_nonneg' (hcoeff k)).symm
+  have hPone (k : ℕ) : jacobiPolynomialP 0 (β : ℂ) k 1 = 1 := by
+    rw [jacobiPolynomialP_one, zero_add, pochhammer_nat_one, div_self
+      (Nat.cast_ne_zero.mpr k.factorial_ne_zero)]
+  have hone : ‖jacobiPolynomialP (α : ℂ) (β : ℂ) n 1‖ = ∑ k ∈ Finset.range (n + 1), ‖coeff k‖ := by
+    rw [hc 1]
+    simp only [hPone, mul_one, hsum]
+  let w : ℝ := ((1 + x) / 2) ^ (β / 2)
+  have hw : 0 ≤ w := Real.rpow_nonneg (by have := (abs_le.mp hx).1; linarith) _
+  rw [hc (x : ℂ)]
+  calc
+    w * ‖∑ k ∈ Finset.range (n + 1), coeff k * jacobiPolynomialP 0 β k x‖ ≤
+        w * ∑ k ∈ Finset.range (n + 1), ‖coeff k * jacobiPolynomialP 0 β k x‖ :=
+      mul_le_mul_of_nonneg_left (norm_sum_le _ _) hw
+    _ ≤ ∑ k ∈ Finset.range (n + 1), ‖coeff k‖ := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun k _ => ?_
+      rw [norm_mul, mul_left_comm]
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left
+        (jacobi_zero_first_weighted_bound hβ hx k) (norm_nonneg (coeff k))
+    _ = ‖jacobiPolynomialP (α : ℂ) (β : ℂ) n 1‖ := hone.symm
+    _ = _ := by
+      have ha : (0 : ℝ) < α + 1 := by positivity
+      obtain ⟨r, hr, h⟩ := exists_pochhammer_ofReal_eq ha n
+      rw [Complex.ofReal_add, Complex.ofReal_one] at h
+      rw [jacobiPolynomialP_one, h, norm_div, Complex.norm_real, Complex.ofReal_re,
+        Real.norm_of_nonneg hr.le, Complex.norm_natCast]
 
 /-! ### Laguerre's inequality and the Laguerre zero bounds -/
 
@@ -443,23 +907,6 @@ theorem multiset_sq_sum_le_card_mul_sum_sq (t : Multiset ℝ) :
   · rw [Multiset.card_eq_zero.mp h]; simp
   · have hc : (0 : ℝ) < t.card := by exact_mod_cast h
     nlinarith
-
-/-- Derivative of `t ↦ ∑_{z ∈ s} 1/(t - z)` away from `s`. -/
-theorem hasDerivAt_multiset_sum_recip_sub (s : Multiset ℝ) {x : ℝ} (hx : x ∉ s) :
-    HasDerivAt (fun t => (s.map fun z => 1 / (t - z)).sum)
-      (-(s.map fun z => 1 / (x - z) ^ 2).sum) x := by
-  induction s using Multiset.induction_on with
-  | empty => simpa using hasDerivAt_const x (0 : ℝ)
-  | cons a s ih =>
-    have ha : x - a ≠ 0 := sub_ne_zero.mpr fun h => hx (h ▸ Multiset.mem_cons_self _ _)
-    have hs : x ∉ s := fun h => hx (Multiset.mem_cons_of_mem h)
-    have h1 : HasDerivAt (fun t => 1 / (t - a)) (-(1 / (x - a) ^ 2)) x := by
-      have := ((hasDerivAt_id x).sub_const a).inv ha
-      convert this using 1
-      · ext t; simp [one_div]
-      · simp [neg_div, one_div]
-    simp only [Multiset.map_cons, Multiset.sum_cons, neg_add]
-    exact h1.add (ih hs)
 
 /-- **Laguerre's inequality** for a real polynomial with only real zeros, at a point where it
 does not vanish: `(m - 1) g'² - m g g'' ≥ 0` with `m = deg g`. -/

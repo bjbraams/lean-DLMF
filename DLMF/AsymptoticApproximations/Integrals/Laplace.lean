@@ -528,8 +528,8 @@ be `t = γ(u)`, `u ∈ (0, ∞)`, with `γ(u) → a` as `u → 0⁺`, `γ(u) ≠
 series along `𝒫` (2.4.11), with `ℜλ > 0`, `μ > 0`, `p₀ ≠ 0`, powers by the branch `θγ`;
 (b) `z = r e^{iθ}` ranges over `θ₁ ≤ θ ≤ θ₂`, `r ≥ Z`, `θ₂ - θ₁ < π`, and `I(z)` converges at
 `b` absolutely and uniformly;
-(c) `ℜ(e^{iθ}(p(t) - p(a))) > 0` on `𝒫 \ {a}`, bounded away from `0` uniformly in `θ` as
-`t → b` along `𝒫`.
+(c) `p` is continuous along the interior of `𝒫`, and `ℜ(e^{iθ}(p(t) - p(a))) > 0` there,
+bounded away from `0` uniformly in `θ` as `t → b` along `𝒫`.
 Then `I(z) = ∫ₐᵇ e^{-zp(t)} q(t) dt ∼ e^{-zp(a)} ∑ Γ((s+λ)/μ) bₛ z^{-(s+λ)/μ}` as `z → ∞` in the
 sector (2.4.12), where `bₛ = laplaceCoeff L₀ p q λ μ s` with `exp L₀ = p₀` and
 `ph p₀ = ℑL₀` chosen so that `|θ + μω + ph p₀| ≤ ½π` (2.4.13). -/
@@ -538,6 +538,7 @@ theorem laplace_method_contour {p q : ℂ → ℂ} {γ : ℝ → ℂ} {θγ : �
     {lam : ℂ} {mu ω θ₁ θ₂ Z u₀ L₀re L₀im : ℝ}
     (hγ0 : Tendsto γ (𝓝[>] 0) (𝓝 a)) (hγa : ∀ u, 0 < u → γ u ≠ a)
     (hγd : ∀ u, 0 < u → DifferentiableAt ℝ γ u)
+    (hpcont : ContinuousOn (p ∘ γ) (Ioi 0))
     (hθγ : ContinuousOn θγ (Ioi 0)) (hθγa : ∀ u, 0 < u → γ u - a = ‖γ u - a‖ * exp (θγ u * I))
     (hω : Tendsto θγ (𝓝[>] 0) (𝓝 ω))
     (hlam : 0 < lam.re) (hmu : 0 < mu) (hp0 : pc 0 ≠ 0) (hu₀ : 0 < u₀)

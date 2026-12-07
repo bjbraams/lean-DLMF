@@ -20,6 +20,12 @@ import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
 import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
 import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
 import DLMF.OrthogonalPolynomials.Basic.Classical
+import DLMF.OrthogonalPolynomials.LegendreSingular
+import DLMF.OrthogonalPolynomials.Topics
+import DLMF.Bessel.RealCylinderBounds
+import DLMFMathlib.Analysis.Asymptotics.FourierEndpointIntegrableDerivative
+import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Hilb and Fourier–Legendre expansions
@@ -34,7 +40,9 @@ Repeated integration by parts gives the coefficient formula with actual one-side
 derivatives. Mathlib's polynomial divisibility API supplies all vanishing endpoint jets,
 and TauCeti's `Polynomial.iteratedDeriv` identifies ordinary and polynomial derivatives.
 TauCeti's vanishing-moment theorem gives coefficient uniqueness on the full `L²` domain.
-Summable coefficient norms then give uniform convergence for continuous data. Factorial
+The Christoffel–Darboux kernel also gives pointwise convergence under the weighted
+integrability and one-sided local bounds of Dirichlet convergence.
+Summable coefficient norms give uniform convergence for continuous data. Factorial
 coefficient bounds and the spherical-Bessel Fourier bridge yield the uniform plane-wave
 expansion, including zero frequency.
 -/
@@ -42,7 +50,7 @@ expansion, including zero frequency.
 public noncomputable section
 open Complex MeasureTheory Filter Finset Polynomial Set DLMF.Hypergeometric
 open DLMF.Bessel DLMF.Bessel.SphericalSeries
-open scoped Topology Real Nat
+open scoped ComplexConjugate Topology Real Nat
 namespace DLMF.OrthogonalPolynomials
 
 /-- The removable Hilb amplitude at the pole, Temme §6.8.4. -/
@@ -158,6 +166,677 @@ theorem summable_legendreCoeff_sq_of_memLp {f : ℝ → ℂ}
     fun n => by positivity
   exact ⟨summable_of_sum_le hn hbound, Real.tsum_le_of_sum_le hn hbound⟩
 
+namespace LegendreConvergence
+
+/-! The angular Hilb estimate gives a bound uniform in both angle and degree. Together with
+Laplace–Heine and Riemann–Lebesgue it controls the rescaled Legendre coefficients. -/
+
+private def angularPolynomial (n : ℕ) (θ : ℝ) : ℂ :=
+  (Real.sqrt n : ℂ) * (Real.sqrt (Real.sin θ) : ℂ) * legendrePolynomialP n (Real.cos θ)
+
+private theorem norm_angularPolynomial_pi_sub (n : ℕ) (θ : ℝ) :
+    ‖angularPolynomial n (π - θ)‖ = ‖angularPolynomial n θ‖ := by
+  unfold angularPolynomial
+  rw [Real.sin_pi_sub, Real.cos_pi_sub, ofReal_neg]
+  simp only [legendrePolynomialP]
+  rw [jacobi_reflection (by norm_num) (by norm_num)]
+  simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
+
+private theorem exists_norm_angularPolynomial_le :
+    ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ, ∀ θ ∈ Ioo (0 : ℝ) π, ‖angularPolynomial n θ‖ ≤ B := by
+  obtain ⟨C, hC, hHilb⟩ := legendrePolynomialP_hilb_weighted_uniform
+    (T := π / 2) (by positivity) (by linarith [Real.pi_pos])
+  obtain ⟨M, hM, hMbound⟩ := DLMF.Bessel.exists_pos_sqrt_mul_norm_besselJ_besselY_zero_le
+  have hleft (n : ℕ) (hn : 1 ≤ n) (θ : ℝ) (hθ : θ ∈ Icc 0 (π / 2)) :
+      ‖angularPolynomial n θ‖ ≤ M + C * (π / 2) := by
+    let a : ℝ := n + 1 / 2
+    have hn' : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+    have ha : 1 ≤ a := by unfold a; linarith
+    have ha0 : 0 < a := zero_lt_one.trans_le ha
+    have hs : Real.sqrt (n : ℝ) ≤ Real.sqrt a := Real.sqrt_le_sqrt (by unfold a; linarith)
+    set P := (Real.sqrt (Real.sin θ) : ℂ) * legendrePolynomialP n (Real.cos θ)
+    set J := (Real.sqrt θ : ℂ) * Complex.besselJ 0 ((a * θ : ℝ) : ℂ)
+    have herror : Real.sqrt (n : ℝ) * ‖P - J‖ ≤ C * (π / 2) := by
+      calc
+        _ ≤ Real.sqrt a * (C * θ / (a * Real.sqrt a)) :=
+          mul_le_mul hs (hHilb n hn θ hθ) (norm_nonneg _) (Real.sqrt_nonneg _)
+        _ = C * θ / a := by field_simp [ha0.ne', (Real.sqrt_pos.mpr ha0).ne']
+        _ ≤ C * (π / 2) := by
+          apply (div_le_iff₀ ha0).mpr
+          exact (mul_le_mul_of_nonneg_left hθ.2 hC.le).trans
+            (le_mul_of_one_le_right (by positivity) ha)
+    have hJ : Real.sqrt (n : ℝ) * ‖J‖ ≤ M := by
+      rw [show J = (Real.sqrt θ : ℂ) * Complex.besselJ 0 ((a * θ : ℝ) : ℂ) from rfl,
+        norm_mul, norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+      calc
+        _ ≤ Real.sqrt a * (Real.sqrt θ * ‖Complex.besselJ 0 ((a * θ : ℝ) : ℂ)‖) :=
+          mul_le_mul_of_nonneg_right hs (by positivity)
+        _ ≤ _ := by
+          rw [← mul_assoc, ← Real.sqrt_mul ha0.le]
+          exact (hMbound _ (mul_nonneg ha0.le hθ.1)).1
+    have hP : ‖P‖ ≤ ‖P - J‖ + ‖J‖ := by
+      simpa only [sub_add_cancel] using norm_add_le (P - J) J
+    calc
+      ‖angularPolynomial n θ‖ = Real.sqrt (n : ℝ) * ‖P‖ := by
+        rw [angularPolynomial, mul_assoc, norm_mul, norm_real, Real.norm_of_nonneg
+          (Real.sqrt_nonneg _)]
+      _ ≤ Real.sqrt (n : ℝ) * (‖P - J‖ + ‖J‖) :=
+        mul_le_mul_of_nonneg_left hP (Real.sqrt_nonneg _)
+      _ ≤ _ := by rw [mul_add]; linarith only [herror, hJ]
+  have hB : 0 < M + C * (π / 2) := by positivity
+  refine ⟨_, hB, fun n θ hθ => ?_⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simpa only [angularPolynomial, Nat.cast_zero, Real.sqrt_zero, ofReal_zero, zero_mul,
+      norm_zero] using hB.le
+  rcases le_or_gt θ (π / 2) with h | h
+  · exact hleft n hn θ ⟨hθ.1.le, h⟩
+  rw [← norm_angularPolynomial_pi_sub]
+  exact hleft n hn (π - θ) ⟨by linarith [hθ.2], by linarith⟩
+
+private def angularPhase (n : ℕ) (θ : ℝ) : ℝ :=
+  ((n : ℝ) + 1 / 2) * θ - π / 4
+
+private theorem angularPolynomial_error {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) π) :
+    Tendsto (fun n : ℕ => angularPolynomial n θ -
+      (Real.sqrt (2 / π) * Real.cos (angularPhase n θ) : ℝ)) atTop (𝓝 0) := by
+  have hs : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
+  have he : Real.sqrt (Real.sin θ) * Real.sqrt (2 / (π * Real.sin θ)) =
+      Real.sqrt (2 / π) := by
+    rw [← Real.sqrt_mul hs.le]
+    congr 1
+    field_simp [hs.ne', Real.pi_ne_zero]
+  have h := (tendsto_sqrt_mul_legendrePolynomialP_cos hθ.1 hθ.2).const_mul
+    (Real.sqrt (Real.sin θ) : ℂ)
+  simp only [mul_zero] at h
+  refine h.congr fun n => ?_
+  unfold angularPolynomial angularPhase
+  rw [mul_sub, ← ofReal_mul, ← mul_assoc (Real.sqrt (Real.sin θ)), he]
+  ring
+
+private def endpointWeight (t : ℝ) : ℝ := (1 - t ^ 2) ^ (-(1 / 4 : ℝ))
+
+private theorem endpointWeight_cos {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) π) :
+    endpointWeight (Real.cos θ) = (Real.sqrt (Real.sin θ))⁻¹ := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
+  rw [endpointWeight, show 1 - Real.cos θ ^ 2 = Real.sin θ ^ 2 by
+    linarith [Real.sin_sq_add_cos_sq θ]]
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hs.le, show
+      ((2 : ℕ) : ℝ) * (-(1 / 4 : ℝ)) = -(1 / 2 : ℝ) by norm_num,
+    Real.rpow_neg hs.le, ← Real.sqrt_eq_rpow]
+
+private def angularAmplitude (g : ℝ → ℂ) (θ : ℝ) : ℂ :=
+  (Real.sqrt (Real.sin θ) : ℂ) * g (Real.cos θ)
+
+private theorem integrableOn_angularAmplitude {g : ℝ → ℂ}
+    (hgm : AEStronglyMeasurable g (volume.restrict (Ioo (-1 : ℝ) 1)))
+    (hg : IntegrableOn (fun t => ‖g t‖ * endpointWeight t) (Ioo (-1 : ℝ) 1)) :
+    IntegrableOn (angularAmplitude g) (Ioo (0 : ℝ) π) := by
+  have hg' : IntegrableOn (fun t => (endpointWeight t : ℂ) * g t) (Ioo (-1 : ℝ) 1) := by
+    have hweight : Measurable endpointWeight := by unfold endpointWeight; fun_prop
+    refine hg.mono' (hweight.complex_ofReal.aestronglyMeasurable.mul hgm) ?_
+    filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioo (a := (-1 : ℝ)) (b := 1))]
+      with t ht
+    have ht' : 0 ≤ endpointWeight t := Real.rpow_nonneg (by nlinarith [ht.1, ht.2]) _
+    rw [norm_mul, norm_real, Real.norm_of_nonneg ht', mul_comm]
+  have hcos := integrableOn_image_iff_integrableOn_abs_deriv_smul
+    (f := Real.cos) (f' := fun θ => -Real.sin θ) (s := Ioo 0 π)
+    measurableSet_Ioo (fun t _ => (Real.hasDerivAt_cos t).hasDerivWithinAt)
+    Real.cosPartialHomeomorph.injOn (fun t => (endpointWeight t : ℂ) * g t)
+  have he : Real.cos '' Ioo (0 : ℝ) π = Ioo (-1 : ℝ) 1 :=
+    Real.cosPartialHomeomorph.image_source_eq_target
+  rw [he] at hcos
+  refine (hcos.mp hg').congr_fun ?_ measurableSet_Ioo
+  intro t ht
+  have hs := Real.sin_pos_of_pos_of_lt_pi ht.1 ht.2
+  dsimp only
+  rw [abs_neg, abs_of_pos hs, endpointWeight_cos ht, Complex.real_smul, ofReal_inv, ← mul_assoc]
+  unfold angularAmplitude
+  have hsqrt : (Real.sqrt (Real.sin t) : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hs).ne'
+  rw [show (Real.sin t : ℂ) = (Real.sqrt (Real.sin t) : ℂ) * Real.sqrt (Real.sin t) by
+    rw [← ofReal_mul, Real.mul_self_sqrt hs.le]]
+  field_simp [hsqrt]
+
+private theorem continuous_angularPolynomial (n : ℕ) :
+    Continuous (angularPolynomial n) := by
+  have hs : Continuous (fun t => (Real.sqrt (Real.sin t) : ℂ)) :=
+    continuous_ofReal.comp Real.continuous_sin.sqrt
+  exact (hs.const_mul _).mul ((continuous_legendrePolynomialP_ofReal n).comp Real.continuous_cos)
+
+private theorem integral_angularPolynomial_mul_amplitude (n : ℕ) (g : ℝ → ℂ) :
+    (∫ θ in Ioo (0 : ℝ) π, angularPolynomial n θ * angularAmplitude g θ) =
+      (Real.sqrt n : ℂ) * ∫ t : ℝ in (-1)..1, g t * legendrePolynomialP n t := by
+  rw [intervalIntegral.integral_of_le (by norm_num), integral_Ioc_eq_integral_Ioo,
+    ← integral_const_mul]
+  have hcos : Real.cos '' Ioo (0 : ℝ) π = Ioo (-1 : ℝ) 1 :=
+    Real.cosPartialHomeomorph.image_source_eq_target
+  rw [← hcos, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+    (f' := fun θ => -Real.sin θ) (fun t _ => (Real.hasDerivAt_cos t).hasDerivWithinAt)
+    Real.cosPartialHomeomorph.injOn]
+  refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ => ?_
+  have hsin := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
+  simp only [angularPolynomial, angularAmplitude, abs_neg, abs_of_pos hsin, Complex.real_smul]
+  rw [show (Real.sin θ : ℂ) = (Real.sqrt (Real.sin θ) : ℂ) * Real.sqrt (Real.sin θ) by
+    rw [← ofReal_mul, Real.mul_self_sqrt hsin.le]]
+  ring
+
+private theorem tendsto_integral_angularPhase_mul {A : ℝ → ℂ}
+    (hA : IntegrableOn A (Ioo (0 : ℝ) π)) :
+    Tendsto (fun n : ℕ => ∫ θ in Ioo (0 : ℝ) π, (Real.cos (angularPhase n θ) : ℂ) * A θ)
+      atTop (𝓝 0) := by
+  let c : ℂ := exp (-(π / 4 : ℝ) * I)
+  let d : ℂ := exp ((π / 4 : ℝ) * I)
+  let P (n : ℕ) (θ : ℝ) : ℂ := exp (I * ((n : ℂ) + 1 / 2) * θ) * (c * A θ)
+  let Q (n : ℕ) (θ : ℝ) : ℂ := exp (-(I * ((n : ℂ) + 1 / 2) * θ)) * (d * A θ)
+  have hc : Tendsto (fun n : ℕ => (n : ℝ) + 1 / 2) atTop atTop :=
+    tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
+  have hP : Tendsto (fun n => ∫ θ in Ioo (0 : ℝ) π, P n θ) atTop (𝓝 0) := by
+    simpa only [P, Function.comp_def, intervalIntegral.integral_of_le Real.pi_pos.le,
+      integral_Ioc_eq_integral_Ioo, ofReal_add, ofReal_natCast, ofReal_div, ofReal_one,
+      ofReal_ofNat] using ((Asymptotics.tendsto_integral_exp_mul_Ioc Real.pi_pos.le
+        (fun θ => c * A θ)).comp hc)
+  have hQ : Tendsto (fun n => ∫ θ in Ioo (0 : ℝ) π, Q n θ) atTop (𝓝 0) := by
+    have h := (continuous_conj.tendsto (0 : ℂ)).comp
+      ((Asymptotics.tendsto_integral_exp_mul_Ioc Real.pi_pos.le (fun θ => conj (d * A θ))).comp hc)
+    simp only [map_zero, Function.comp_def, intervalIntegral.integral_of_le Real.pi_pos.le,
+      integral_Ioc_eq_integral_Ioo, ← integral_conj] at h
+    refine h.congr fun n => setIntegral_congr_fun measurableSet_Ioo fun θ _ => ?_
+    simp only [Q, map_mul, ← exp_conj, conj_I, ofReal_add, map_add, map_div₀, map_natCast,
+      map_one, map_ofNat, conj_ofReal, conj_conj, neg_mul, ofReal_natCast, ofReal_div,
+      ofReal_one, ofReal_ofNat]
+  have hPi (n : ℕ) : IntegrableOn (P n) (Ioo (0 : ℝ) π) := by
+    apply (hA.const_mul c).bdd_mul
+      (c := 1) (by fun_prop)
+    exact Eventually.of_forall fun t => by
+      rw [show I * ((n : ℂ) + 1 / 2) * t = (((n : ℝ) + 1 / 2) * t : ℝ) * I by
+        push_cast; ring, norm_exp_ofReal_mul_I]
+  have hQi (n : ℕ) : IntegrableOn (Q n) (Ioo (0 : ℝ) π) := by
+    apply (hA.const_mul d).bdd_mul
+      (c := 1) (by fun_prop)
+    exact Eventually.of_forall fun t => by
+      rw [show -(I * ((n : ℂ) + 1 / 2) * t) = (-(((n : ℝ) + 1 / 2) * t) : ℝ) * I by
+        push_cast; ring, norm_exp_ofReal_mul_I]
+  have h := (hP.add hQ).const_mul (1 / 2 : ℂ)
+  simp only [add_zero, mul_zero] at h
+  refine h.congr fun n => ?_
+  rw [← integral_add (hPi n) (hQi n), ← integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioo fun θ _ => ?_
+  simp only [P, Q, c, d, ← mul_assoc, ← exp_add, ofReal_cos, cos]
+  rw [show I * ((n : ℂ) + 1 / 2) * θ + -(π / 4 : ℝ) * I =
+      angularPhase n θ * I by unfold angularPhase; push_cast; ring,
+    show -(I * ((n : ℂ) + 1 / 2) * θ) + (π / 4 : ℝ) * I =
+      -(angularPhase n θ * I) by unfold angularPhase; push_cast; ring]
+  ring_nf
+
+private theorem tendsto_angular_integral {A : ℝ → ℂ} (hA : IntegrableOn A (Ioo (0 : ℝ) π)) :
+    Tendsto (fun n : ℕ => ∫ θ in Ioo (0 : ℝ) π, angularPolynomial n θ * A θ) atTop (𝓝 0) := by
+  let c : ℝ := Real.sqrt (2 / π)
+  let Q (n : ℕ) (θ : ℝ) : ℂ := (c * Real.cos (angularPhase n θ) : ℝ)
+  let E (n : ℕ) (θ : ℝ) : ℂ := angularPolynomial n θ - Q n θ
+  obtain ⟨B, hB, hbound⟩ := exists_norm_angularPolynomial_le
+  have hQc (n : ℕ) : Continuous (Q n) := by unfold Q angularPhase; fun_prop
+  have hEc (n : ℕ) : Continuous (E n) := (continuous_angularPolynomial n).sub (hQc n)
+  have hQnorm (n : ℕ) (θ : ℝ) : ‖Q n θ‖ ≤ c := by
+    have hc : 0 ≤ c := Real.sqrt_nonneg _
+    simp only [Q, norm_real, Real.norm_eq_abs, abs_mul, abs_of_nonneg hc]
+    exact mul_le_of_le_one_right hc (Real.abs_cos_le_one _)
+  have hEnorm (n : ℕ) (θ : ℝ) (hθ : θ ∈ Ioo (0 : ℝ) π) : ‖E n θ‖ ≤ B + c :=
+    (norm_sub_le _ _).trans (add_le_add (hbound n θ hθ) (hQnorm n θ))
+  have hEint (n : ℕ) : IntegrableOn (fun θ => E n θ * A θ) (Ioo (0 : ℝ) π) :=
+    hA.bdd_mul (hEc n).aestronglyMeasurable
+      ((ae_restrict_mem measurableSet_Ioo).mono (hEnorm n))
+  have hQint (n : ℕ) : IntegrableOn (fun θ => Q n θ * A θ) (Ioo (0 : ℝ) π) :=
+    hA.bdd_mul (hQc n).aestronglyMeasurable (Eventually.of_forall (hQnorm n))
+  have hE : Tendsto (fun n : ℕ => ∫ θ in Ioo (0 : ℝ) π, E n θ * A θ) atTop (𝓝 0) := by
+    have hlim := tendsto_integral_of_dominated_convergence (fun θ => (B + c) * ‖A θ‖)
+      (fun n => (hEint n).aestronglyMeasurable) (hA.norm.const_mul (B + c)) (f := fun _ => 0)
+      (fun n => (ae_restrict_mem measurableSet_Ioo).mono fun θ hθ => by
+        rw [norm_mul]
+        exact mul_le_mul_of_nonneg_right (hEnorm n θ hθ) (norm_nonneg _))
+      ((ae_restrict_mem measurableSet_Ioo).mono fun θ hθ => by
+        simpa only [zero_mul] using (angularPolynomial_error hθ).mul_const (A θ))
+    simpa only [integral_zero] using hlim
+  have hQ : Tendsto (fun n => ∫ θ in Ioo (0 : ℝ) π, Q n θ * A θ) atTop (𝓝 0) := by
+    refine ((tendsto_integral_angularPhase_mul hA).const_mul (c : ℂ)).congr' ?_ |>.trans
+      (by rw [mul_zero])
+    exact Eventually.of_forall fun n => by
+      dsimp only
+      rw [← integral_const_mul]
+      simp only [Q, ofReal_mul, mul_assoc]
+  have h := hE.add hQ
+  rw [add_zero] at h
+  refine h.congr fun n => ?_
+  rw [← integral_add (hEint n) (hQint n)]
+  refine setIntegral_congr_fun measurableSet_Ioo fun θ _ => ?_
+  simp only [E, sub_mul, sub_add_cancel]
+
+private theorem tendsto_sqrt_mul_integral_legendre {g : ℝ → ℂ}
+    (hg : IntervalIntegrable g volume (-1) 1)
+    (hw : IntervalIntegrable (fun t => ‖g t‖ * endpointWeight t) volume (-1) 1) :
+    Tendsto (fun n : ℕ => (Real.sqrt n : ℂ) *
+      ∫ t : ℝ in (-1)..1, g t * legendrePolynomialP n t) atTop (𝓝 0) := by
+  rw [intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hg hw
+  exact (tendsto_angular_integral (integrableOn_angularAmplitude hg.aestronglyMeasurable hw)).congr
+    fun n => integral_angularPolynomial_mul_amplitude n g
+
+private theorem intervalIntegrable_endpointWeight :
+    IntervalIntegrable endpointWeight volume (-1) 1 := by
+  rw [intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+  have he : Real.cos '' Ioo (0 : ℝ) π = Ioo (-1 : ℝ) 1 :=
+    Real.cosPartialHomeomorph.image_source_eq_target
+  rw [← he, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo
+    (f' := fun θ => -Real.sin θ) (fun t _ => (Real.hasDerivAt_cos t).hasDerivWithinAt)
+    Real.cosPartialHomeomorph.injOn]
+  refine ((Real.continuous_sin.sqrt.integrableOn_Icc).mono_set Ioo_subset_Icc_self).congr_fun
+    ?_ measurableSet_Ioo
+  intro t ht
+  have hs := Real.sin_pos_of_pos_of_lt_pi ht.1 ht.2
+  simp only [abs_neg, abs_of_pos hs, endpointWeight_cos ht, smul_eq_mul]
+  have hroot : Real.sqrt (Real.sin t) ≠ 0 := (Real.sqrt_pos.mpr hs).ne'
+  field_simp [hroot]
+  exact Real.sq_sqrt hs.le
+
+private theorem angularPolynomial_norm_le {B θ : ℝ}
+    (hB : ∀ n : ℕ, ∀ θ ∈ Ioo (0 : ℝ) π, ‖angularPolynomial n θ‖ ≤ B)
+    (hθ : θ ∈ Ioo (0 : ℝ) π) (n : ℕ) :
+    Real.sqrt (n : ℝ) * ‖legendrePolynomialP n (Real.cos θ)‖ ≤ B / Real.sqrt (Real.sin θ) := by
+  have h := hB n θ hθ
+  simp only [angularPolynomial, norm_mul, norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)] at h
+  apply (le_div_iff₀ (Real.sqrt_pos.mpr (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2))).mpr
+  calc _ = _ := by ring
+       _ ≤ B := h
+
+private theorem tendsto_legendrePolynomialP_zero {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
+    Tendsto (fun n : ℕ => legendrePolynomialP n x) atTop (𝓝 0) := by
+  obtain ⟨B, hB, hbound⟩ := exists_norm_angularPolynomial_le
+  let θ := Real.arccos x
+  have hθ : θ ∈ Ioo (0 : ℝ) π := ⟨Real.arccos_pos.mpr hx.2, Real.arccos_lt_pi.mpr hx.1⟩
+  have he := Real.cos_arccos hx.1.le hx.2.le
+  let C := B / Real.sqrt (Real.sin θ)
+  have hn := Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hinv := (tendsto_inv_atTop_zero.comp hn).const_mul C
+  simp only [mul_zero] at hinv
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _) ?_ hinv
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hn)
+  have hp := angularPolynomial_norm_le hbound hθ n
+  rw [show Real.cos θ = x from he] at hp
+  change ‖legendrePolynomialP n x‖ ≤ C * (Real.sqrt (n : ℝ))⁻¹
+  rw [← div_eq_mul_inv, le_div_iff₀ hs, mul_comm]
+  exact hp
+
+/-! The Christoffel–Darboux kernel handles the locally vanishing remainder. The sign kernel,
+which supplies the jump, has an exactly telescoping Legendre sum. -/
+
+private def partialSum (f : ℝ → ℂ) (N : ℕ) (x : ℝ) : ℂ :=
+  ∑ n ∈ Finset.range N, legendreCoeff f n * legendrePolynomialP n x
+
+private def kernel (N : ℕ) (x t : ℂ) : ℂ :=
+  ∑ n ∈ Finset.range N, ((n : ℂ) + 1 / 2) * legendrePolynomialP n x * legendrePolynomialP n t
+
+private theorem sub_mul_kernel (n : ℕ) (x t : ℂ) :
+    (x - t) * kernel (n + 1) x t = ((n : ℂ) + 1) / 2 *
+      (legendrePolynomialP (n + 1) x * legendrePolynomialP n t -
+        legendrePolynomialP n x * legendrePolynomialP (n + 1) t) := by
+  induction n with
+  | zero =>
+    simp [kernel, legendrePolynomialP_zero, legendrePolynomialP_one]
+    ring
+  | succ n ih =>
+    rw [kernel, Finset.sum_range_succ, ← kernel, mul_add, ih]
+    have hx := legendrePolynomialP_recurrence n x
+    have ht := legendrePolynomialP_recurrence n t
+    push_cast
+    linear_combination -(legendrePolynomialP (n + 1) t / 2) * hx +
+      (legendrePolynomialP (n + 1) x / 2) * ht
+
+private theorem partialSum_eq_integral_kernel {f : ℝ → ℂ}
+    (hf : IntervalIntegrable f volume (-1) 1) (N : ℕ) (x : ℝ) :
+    partialSum f N x = ∫ t : ℝ in (-1)..1, f t * kernel N x t := by
+  unfold partialSum
+  calc
+    _ = ∑ n ∈ Finset.range N, ∫ t : ℝ in (-1)..1,
+        f t * (((n : ℂ) + 1 / 2) * legendrePolynomialP n x * legendrePolynomialP n t) := by
+      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [legendreCoeff, ← intervalIntegral.integral_const_mul,
+        ← intervalIntegral.integral_mul_const]
+      exact intervalIntegral.integral_congr fun t _ => by ring
+    _ = _ := by
+      rw [← intervalIntegral.integral_finsetSum]
+      · refine intervalIntegral.integral_congr fun t _ => ?_
+        simp only [kernel, mul_sum]
+      · intro n _
+        exact hf.mul_continuousOn (((continuous_const.mul
+          (continuous_legendrePolynomialP_ofReal n))).continuousOn)
+
+private theorem partialSum_add {f g : ℝ → ℂ}
+    (hf : IntervalIntegrable f volume (-1) 1) (hg : IntervalIntegrable g volume (-1) 1)
+    (N : ℕ) (x : ℝ) :
+    partialSum (fun t => f t + g t) N x = partialSum f N x + partialSum g N x := by
+  unfold partialSum
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  simp only [legendreCoeff, add_mul]
+  rw [intervalIntegral.integral_add
+    (hf.mul_continuousOn (continuous_legendrePolynomialP_ofReal n).continuousOn)
+    (hg.mul_continuousOn (continuous_legendrePolynomialP_ofReal n).continuousOn)]
+  ring
+
+private theorem partialSum_const_mul (f : ℝ → ℂ) (c : ℂ) (N : ℕ) (x : ℝ) :
+    partialSum (fun t => c * f t) N x = c * partialSum f N x := by
+  unfold partialSum
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  simp only [legendreCoeff, mul_assoc, intervalIntegral.integral_const_mul]
+  ring
+
+private theorem partialSum_const (c : ℂ) (n : ℕ) (x : ℝ) :
+    partialSum (fun _ => c) (n + 1) x = c := by
+  have horth (k : ℕ) : ∫ t : ℝ in (-1)..1, legendrePolynomialP k t =
+      if k = 0 then 2 else 0 := by
+    have h := legendre_orthogonality 0 k
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simpa only [legendrePolynomialP_zero, one_mul, ↓reduceIte, Nat.cast_zero, mul_zero,
+        zero_add, div_one] using h
+    · simpa only [legendrePolynomialP_zero, one_mul, ite_eq_right hk.ne, ite_eq_right hk.ne']
+        using h
+  calc
+    partialSum (fun _ => c) (n + 1) x = c * partialSum (fun _ => 1) (n + 1) x := by
+      simpa only [mul_one] using partialSum_const_mul (fun _ => 1) c (n + 1) x
+    _ = _ := by
+      have hsum : partialSum (fun _ => 1) (n + 1) x = 1 := by
+        unfold partialSum
+        simp only [legendreCoeff, one_mul, horth]
+        rw [Finset.sum_eq_single 0]
+        · norm_num [legendrePolynomialP_zero]
+        · intro k _ hne
+          simp [hne]
+        · simp
+      rw [hsum, mul_one]
+
+private theorem partialSum_signKernel {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (n : ℕ) :
+    partialSum (LegendreSingular.signKernel x) (n + 1) x =
+      legendrePolynomialP (n + 1) x * legendrePolynomialP n x := by
+  have hzero : legendreCoeff (LegendreSingular.signKernel x) 0 = x := by
+    simp only [legendreCoeff, legendrePolynomialP_zero, Nat.cast_zero, zero_add, mul_one]
+    rw [show (∫ t : ℝ in (-1)..1, LegendreSingular.signKernel x t) =
+        ∫ t : ℝ in (-1)..1, LegendreSingular.signKernel x t * (fun _ : ℝ => (1 : ℂ)) t by simp,
+      LegendreSingular.integral_signed continuous_const hx]
+    simp only [intervalIntegral.integral_const, ofReal_sub, Complex.real_smul, mul_one]
+    norm_num
+    ring
+  have hsucc (k : ℕ) : legendreCoeff (LegendreSingular.signKernel x) (k + 1) =
+      legendrePolynomialP (k + 2) x - legendrePolynomialP k x := by
+    rw [legendreCoeff, LegendreSingular.integral_signed_legendre k hx, ← mul_div_assoc, ← mul_assoc]
+    have hk : (2 * (k : ℂ) + 3) ≠ 0 := by exact_mod_cast (show 2 * k + 3 ≠ 0 by omega)
+    rw [show (((k + 1 : ℕ) : ℂ) + 1 / 2) * 2 = 2 * (k : ℂ) + 3 by push_cast; ring,
+      mul_div_cancel_left₀ _ hk]
+  induction n with
+  | zero => simp [partialSum, hzero, legendrePolynomialP_one, legendrePolynomialP_zero]
+  | succ n ih =>
+    rw [partialSum, Finset.sum_range_succ, ← partialSum, ih, hsucc]
+    ring
+
+private def jumpPart (x : ℝ) (fm fp : ℂ) (t : ℝ) : ℂ :=
+  (fm + fp) / 2 + (fm - fp) / 2 * LegendreSingular.signKernel x t
+
+private theorem intervalIntegrable_signKernel {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
+    IntervalIntegrable (LegendreSingular.signKernel x) volume (-1) 1 := by
+  obtain ⟨hl, hr⟩ := LegendreSingular.signed_integrable
+    (f := fun _ => (1 : ℂ)) continuous_const hx
+  simpa only [mul_one] using hl.trans hr
+
+private theorem intervalIntegrable_jumpPart {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (fm fp : ℂ) :
+    IntervalIntegrable (jumpPart x fm fp) volume (-1) 1 :=
+  (continuous_const.intervalIntegrable _ _).add ((intervalIntegrable_signKernel hx).const_mul _)
+
+private theorem tendsto_partialSum_jumpPart {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (fm fp : ℂ) :
+    Tendsto (fun n : ℕ => partialSum (jumpPart x fm fp) (n + 1) x)
+      atTop (𝓝 ((fm + fp) / 2)) := by
+  have hp := tendsto_legendrePolynomialP_zero hx
+  have hp' : Tendsto (fun n : ℕ => legendrePolynomialP (n + 1) x) atTop (𝓝 0) :=
+    hp.comp (tendsto_add_atTop_nat 1)
+  have hc : Tendsto (fun _ : ℕ => (fm + fp) / 2) atTop (𝓝 ((fm + fp) / 2)) :=
+    tendsto_const_nhds
+  have ht := hc.add ((hp'.mul hp).const_mul ((fm - fp) / 2))
+  simp only [mul_zero, add_zero] at ht
+  refine ht.congr fun n => ?_
+  unfold jumpPart
+  rw [partialSum_add (continuous_const.intervalIntegrable _ _)
+    ((intervalIntegrable_signKernel hx).const_mul _), partialSum_const, partialSum_const_mul,
+    partialSum_signKernel hx]
+
+private def jumpRemainderQuotient (f : ℝ → ℂ) (x : ℝ) (fm fp : ℂ) (t : ℝ) : ℂ :=
+  (f t - jumpPart x fm fp t) / ((x : ℂ) - t)
+
+private theorem norm_jumpPart_le (x : ℝ) (fm fp : ℂ) (t : ℝ) :
+    ‖jumpPart x fm fp t‖ ≤ ‖(fm + fp) / 2‖ + ‖(fm - fp) / 2‖ := by
+  have hs : ‖LegendreSingular.signKernel x t‖ ≤ 1 := by
+    rcases lt_trichotomy t x with h | rfl | h
+    · rw [LegendreSingular.signKernel_of_lt h, norm_one]
+    · simp only [LegendreSingular.signKernel, sub_self, abs_zero, ofReal_zero, zero_div, norm_zero,
+        zero_le_one]
+    · rw [LegendreSingular.signKernel_of_gt h, norm_neg, norm_one]
+  have hbound : ‖(fm - fp) / 2 * LegendreSingular.signKernel x t‖ ≤ ‖(fm - fp) / 2‖ := by
+    rw [norm_mul]
+    exact mul_le_of_le_one_right (norm_nonneg _) hs
+  unfold jumpPart
+  exact (norm_add_le _ _).trans (add_le_add (le_refl _) hbound)
+
+private theorem norm_jumpRemainderQuotient_le (f : ℝ → ℂ) (x : ℝ) (fm fp : ℂ) {δ C : ℝ}
+    (hδ : 0 < δ) (hC : 0 < C)
+    (hloc : ∀ t ∈ Ioo (0 : ℝ) δ,
+      ‖f (x - t) - fm‖ ≤ C * t ∧ ‖f (x + t) - fp‖ ≤ C * t) (t : ℝ) :
+    ‖jumpRemainderQuotient f x fm fp t‖ ≤
+      C + δ⁻¹ * (‖f t‖ + (‖(fm + fp) / 2‖ + ‖(fm - fp) / 2‖)) := by
+  have hc : 0 ≤ δ⁻¹ * (‖f t‖ + (‖(fm + fp) / 2‖ + ‖(fm - fp) / 2‖)) := by positivity
+  unfold jumpRemainderQuotient
+  rw [norm_div, ← ofReal_sub, norm_real, Real.norm_eq_abs]
+  by_cases h : |x - t| < δ
+  · have hnear : ‖f t - jumpPart x fm fp t‖ / |x - t| ≤ C := by
+      rcases lt_trichotomy t x with htx | rfl | hxt
+      · rw [abs_of_pos (sub_pos.mpr htx)] at h ⊢
+        have hleft := (hloc (x - t) ⟨sub_pos.mpr htx, h⟩).1
+        rw [show x - (x - t) = t by ring] at hleft
+        rw [jumpPart, LegendreSingular.signKernel_of_lt htx,
+          show (fm + fp) / 2 + (fm - fp) / 2 * 1 = fm by ring]
+        exact (div_le_iff₀ (sub_pos.mpr htx)).mpr hleft
+      · simp [hC.le]
+      · rw [abs_of_neg (sub_neg.mpr hxt), neg_sub] at h ⊢
+        have hright := (hloc (t - x) ⟨sub_pos.mpr hxt, h⟩).2
+        rw [show x + (t - x) = t by ring] at hright
+        rw [jumpPart, LegendreSingular.signKernel_of_gt hxt,
+          show (fm + fp) / 2 + (fm - fp) / 2 * (-1) = fp by ring]
+        exact (div_le_iff₀ (sub_pos.mpr hxt)).mpr hright
+    exact hnear.trans (le_add_of_nonneg_right hc)
+  have hfar : δ ≤ |x - t| := le_of_not_gt h
+  have hnorm := (norm_sub_le (f t) (jumpPart x fm fp t)).trans
+    (add_le_add (le_refl ‖f t‖) (norm_jumpPart_le x fm fp t))
+  have hn := (div_le_div_of_nonneg_right hnorm (abs_nonneg _)).trans
+    (div_le_div_of_nonneg_left (by positivity) hδ hfar)
+  exact hn.trans (by rw [div_eq_mul_inv, mul_comm]; exact le_add_of_nonneg_left hC.le)
+
+private theorem intervalIntegrable_jumpRemainderQuotient {f : ℝ → ℂ}
+    (hf : IntervalIntegrable f volume (-1) 1)
+    (hw : IntervalIntegrable (fun t => ‖f t‖ * endpointWeight t) volume (-1) 1)
+    {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (fm fp : ℂ) {δ C : ℝ} (hδ : 0 < δ) (hC : 0 < C)
+    (hloc : ∀ t ∈ Ioo (0 : ℝ) δ,
+      ‖f (x - t) - fm‖ ≤ C * t ∧ ‖f (x + t) - fp‖ ≤ C * t) :
+    IntervalIntegrable (jumpRemainderQuotient f x fm fp) volume (-1) 1 ∧
+      IntervalIntegrable (fun t => ‖jumpRemainderQuotient f x fm fp t‖ * endpointWeight t)
+        volume (-1) 1 := by
+  have hle : (-1 : ℝ) ≤ 1 := by norm_num
+  have hj := intervalIntegrable_jumpPart hx fm fp
+  have hfi := (intervalIntegrable_iff_integrableOn_Ioo_of_le hle).mp hf
+  have hwi := (intervalIntegrable_iff_integrableOn_Ioo_of_le hle).mp hw
+  have hji := (intervalIntegrable_iff_integrableOn_Ioo_of_le hle).mp hj
+  let G := jumpRemainderQuotient f x fm fp
+  let M := ‖(fm + fp) / 2‖ + ‖(fm - fp) / 2‖
+  have hm : AEStronglyMeasurable G (volume.restrict (Ioo (-1 : ℝ) 1)) := by
+    unfold G jumpRemainderQuotient
+    simp only [div_eq_mul_inv]
+    have hd : Measurable (fun t : ℝ => ((x : ℂ) - t)⁻¹) := by fun_prop
+    exact (hfi.aestronglyMeasurable.sub hji.aestronglyMeasurable).mul hd.aestronglyMeasurable
+  have hW :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hle).mp intervalIntegrable_endpointWeight
+  have hb : ∀ t, ‖G t‖ ≤ C + δ⁻¹ * (‖f t‖ + M) :=
+    norm_jumpRemainderQuotient_le f x fm fp hδ hC hloc
+  have hWpos (t : ℝ) (ht : t ∈ Ioo (-1 : ℝ) 1) : 0 < 1 - t ^ 2 := by
+    nlinarith [ht.1, ht.2]
+  let B (t : ℝ) := C * endpointWeight t +
+    δ⁻¹ * (‖f t‖ * endpointWeight t + M * endpointWeight t)
+  have hB : IntegrableOn B (Ioo (-1 : ℝ) 1) :=
+    (hW.const_mul C).add ((hwi.add (hW.const_mul M)).const_mul δ⁻¹)
+  have hgw : IntegrableOn (fun t => ‖G t‖ * endpointWeight t) (Ioo (-1 : ℝ) 1) := by
+    refine hB.mono' (hm.norm.mul hW.aestronglyMeasurable) ?_
+    filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioo (a := (-1 : ℝ)) (b := 1))]
+      with t ht
+    have hpos : 0 ≤ endpointWeight t := Real.rpow_nonneg (hWpos t ht).le _
+    rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) hpos)]
+    calc
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hb t) hpos
+      _ = _ := by unfold B; ring
+  refine ⟨(intervalIntegrable_iff_integrableOn_Ioo_of_le hle).mpr (hgw.mono' hm ?_),
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hle).mpr hgw⟩
+  filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioo (a := (-1 : ℝ)) (b := 1))]
+    with t ht
+  have h1 : 1 ≤ endpointWeight t := by
+    unfold endpointWeight
+    calc
+      1 = (1 : ℝ) ^ (-(1 / 4 : ℝ)) := (Real.one_rpow _).symm
+      _ ≤ _ := Real.rpow_le_rpow_of_nonpos (hWpos t ht) (by nlinarith [sq_nonneg t]) (by norm_num)
+  exact le_mul_of_one_le_right (norm_nonneg _) h1
+
+private theorem partialSum_remainder_eq {f : ℝ → ℂ}
+    (hf : IntervalIntegrable f volume (-1) 1) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
+    (fm fp : ℂ) (n : ℕ) (hg : IntervalIntegrable (jumpRemainderQuotient f x fm fp) volume (-1) 1) :
+    partialSum (fun t => f t - jumpPart x fm fp t) (n + 1) x = ((n : ℂ) + 1) / 2 *
+      (legendrePolynomialP (n + 1) x * (∫ t : ℝ in (-1)..1,
+          jumpRemainderQuotient f x fm fp t * legendrePolynomialP n t) -
+        legendrePolynomialP n x * (∫ t : ℝ in (-1)..1,
+          jumpRemainderQuotient f x fm fp t * legendrePolynomialP (n + 1) t)) := by
+  let g := jumpRemainderQuotient f x fm fp
+  rw [partialSum_eq_integral_kernel (hf.sub (intervalIntegrable_jumpPart hx fm fp))]
+  have hi (k : ℕ) : IntervalIntegrable (fun t => g t * legendrePolynomialP k t) volume (-1) 1 :=
+    hg.mul_continuousOn (continuous_legendrePolynomialP_ofReal k).continuousOn
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_sub ((hi n).const_mul _) ((hi (n + 1)).const_mul _),
+    ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr_ae
+  filter_upwards [volume.ae_ne x] with t ht _
+  have hxz : (x : ℂ) - t ≠ 0 := sub_ne_zero.mpr (ofReal_injective.ne ht.symm)
+  have he : f t - jumpPart x fm fp t = (x - (t : ℂ)) * g t := by
+    unfold g jumpRemainderQuotient
+    field_simp [hxz]
+  calc
+    _ = g t * ((x - (t : ℂ)) * kernel (n + 1) x t) := by rw [he]; ring
+    _ = _ := by rw [sub_mul_kernel]; ring
+
+private theorem sqrt_succ_le_sqrt_two_mul_sqrt {n : ℕ} (hn : 0 < n) :
+    Real.sqrt (n + 1 : ℝ) ≤ Real.sqrt 2 * Real.sqrt (n : ℝ) := by
+  rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  have hn' : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+  exact Real.sqrt_le_sqrt (by linarith)
+
+private theorem tendsto_sqrt_succ_mul_integral_legendre {g : ℝ → ℂ}
+    (hg : IntervalIntegrable g volume (-1) 1)
+    (hw : IntervalIntegrable (fun t => ‖g t‖ * endpointWeight t) volume (-1) 1) :
+    Tendsto (fun n : ℕ => (Real.sqrt (n + 1 : ℝ) : ℂ) *
+      ∫ t : ℝ in (-1)..1, g t * legendrePolynomialP n t) atTop (𝓝 0) := by
+  let q (n : ℕ) : ℂ := (Real.sqrt (n + 1 : ℝ) : ℂ) / (Real.sqrt n : ℂ)
+  have hq : IsBoundedUnder (· ≤ ·) atTop (norm ∘ q) := by
+    apply isBoundedUnder_of_eventually_le (a := Real.sqrt 2)
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    simp only [Function.comp_def, q, norm_div, norm_real,
+      Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    exact (div_le_iff₀ (Real.sqrt_pos.mpr (by exact_mod_cast hn))).mpr
+      (sqrt_succ_le_sqrt_two_mul_sqrt hn)
+  refine ((tendsto_sqrt_mul_integral_legendre hg hw).zero_mul_isBoundedUnder_le hq).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hs : (Real.sqrt n : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by exact_mod_cast hn)).ne'
+  unfold q
+  field_simp [hs]
+
+private theorem tendsto_partialSum_remainder {f : ℝ → ℂ}
+    (hf : IntervalIntegrable f volume (-1) 1) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
+    (fm fp : ℂ)
+    (hg : IntervalIntegrable (jumpRemainderQuotient f x fm fp) volume (-1) 1)
+    (hw : IntervalIntegrable (fun t => ‖jumpRemainderQuotient f x fm fp t‖ * endpointWeight t)
+      volume (-1) 1) :
+    Tendsto (fun n : ℕ => partialSum (fun t => f t - jumpPart x fm fp t) (n + 1) x)
+      atTop (𝓝 0) := by
+  obtain ⟨B, hB, hbound⟩ := exists_norm_angularPolynomial_le
+  let θ := Real.arccos x
+  have hθ : θ ∈ Ioo (0 : ℝ) π := ⟨Real.arccos_pos.mpr hx.2, Real.arccos_lt_pi.mpr hx.1⟩
+  let C := B / Real.sqrt (Real.sin θ)
+  have hp (n : ℕ) : Real.sqrt (n : ℝ) * ‖legendrePolynomialP n x‖ ≤ C := by
+    have hu := angularPolynomial_norm_le hbound hθ n
+    rwa [show Real.cos θ = x from Real.cos_arccos hx.1.le hx.2.le] at hu
+  let g := jumpRemainderQuotient f x fm fp
+  let A (n : ℕ) : ℂ := ∫ t : ℝ in (-1)..1, g t * legendrePolynomialP n t
+  let S (n : ℕ) : ℂ := (Real.sqrt (n + 1 : ℝ) : ℂ)
+  have hpb : IsBoundedUnder (· ≤ ·) atTop (norm ∘ fun n : ℕ => S n * legendrePolynomialP n x) := by
+    apply isBoundedUnder_of_eventually_le (a := Real.sqrt 2 * C)
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    simp only [Function.comp_def, S, norm_mul, norm_real,
+      Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    calc
+      _ ≤ (Real.sqrt 2 * Real.sqrt (n : ℝ)) * ‖legendrePolynomialP n x‖ :=
+        mul_le_mul_of_nonneg_right (sqrt_succ_le_sqrt_two_mul_sqrt hn) (norm_nonneg _)
+      _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hp n) (Real.sqrt_nonneg _)
+  have hpb' : IsBoundedUnder (· ≤ ·) atTop
+      (norm ∘ fun n : ℕ => S n * legendrePolynomialP (n + 1) x) := by
+    apply isBoundedUnder_of_eventually_le (a := C)
+    exact Eventually.of_forall fun n => by
+      simpa only [Function.comp_def, S, norm_mul, norm_real,
+        Real.norm_of_nonneg (Real.sqrt_nonneg _), Nat.cast_add, Nat.cast_one] using hp (n + 1)
+  have hA : Tendsto (fun n : ℕ => S n * A n) atTop (𝓝 0) :=
+    tendsto_sqrt_succ_mul_integral_legendre hg hw
+  have hA' : Tendsto (fun n : ℕ => S n * A (n + 1)) atTop (𝓝 0) := by
+    simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one, S, A] using
+      (tendsto_sqrt_mul_integral_legendre hg hw).comp (tendsto_add_atTop_nat 1)
+  have h₁ := isBoundedUnder_le_mul_tendsto_zero hpb' hA
+  have h₂ := isBoundedUnder_le_mul_tendsto_zero hpb hA'
+  have h := (h₁.sub h₂).const_mul (1 / 2 : ℂ)
+  simp only [sub_zero, mul_zero] at h
+  refine h.congr fun n => ?_
+  rw [partialSum_remainder_eq hf hx fm fp n hg]
+  have hS : S n * S n = (n : ℂ) + 1 := by
+    unfold S
+    rw [← ofReal_mul, Real.mul_self_sqrt (by positivity), ofReal_add, ofReal_natCast, ofReal_one]
+  change (1 / 2 : ℂ) * (S n * legendrePolynomialP (n + 1) x * (S n * A n) -
+    S n * legendrePolynomialP n x * (S n * A (n + 1))) = _
+  have hfactor (a b : ℂ) : S n * a * (S n * b) = ((n : ℂ) + 1) * (a * b) := by
+    calc
+      _ = (S n * S n) * (a * b) := by ring
+      _ = _ := by rw [hS]
+  simp only [hfactor, A, g]
+  ring
+
+private theorem tendsto_partialSum {f : ℝ → ℂ} (hf : IntervalIntegrable f volume (-1) 1)
+    (hw : IntervalIntegrable (fun t : ℝ => ‖f t‖ * (1 - t ^ 2) ^ (-(1 / 4 : ℝ))) volume (-1) 1)
+    {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (fm fp : ℂ)
+    (hlocal : ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ δ < min (x + 1) (1 - x) ∧
+      ∀ t ∈ Ioo (0 : ℝ) δ, ‖f (x - t) - fm‖ ≤ C * t ∧ ‖f (x + t) - fp‖ ≤ C * t) :
+    Tendsto (fun n : ℕ => partialSum f n x) atTop (𝓝 ((fm + fp) / 2)) := by
+  obtain ⟨δ, C, hδ, hC, _, hloc⟩ := hlocal
+  obtain ⟨hg, hgw⟩ := intervalIntegrable_jumpRemainderQuotient hf hw hx fm fp hδ hC hloc
+  have hr := tendsto_partialSum_remainder hf hx fm fp hg hgw
+  have hj := tendsto_partialSum_jumpPart hx fm fp
+  have h := hr.add hj
+  rw [zero_add] at h
+  apply (tendsto_add_atTop_iff_nat 1).mp
+  refine h.congr fun n => ?_
+  have hi := intervalIntegrable_jumpPart hx fm fp
+  rw [← partialSum_add (hf.sub hi) hi]
+  congr 1
+  funext t
+  exact sub_add_cancel _ _
+
+end LegendreConvergence
+
 /-- Dirichlet convergence of Fourier–Legendre sums: if `f` is integrable on `[-1, 1]`, the
 weighted integral `∫_{-1}^1 |f(t)| (1 - t²)^{-1/4} dt` is finite, and near an interior point `x`
 the function `f` satisfies one-sided linear bounds `|f(x ∓ t) - f_∓| ≤ C t`, then the partial
@@ -174,7 +853,7 @@ theorem tendsto_sum_legendreCoeff_of_one_sided_bound {f : ℝ → ℂ}
       ∀ t ∈ Set.Ioo (0 : ℝ) δ, ‖f (x - t) - fm‖ ≤ C * t ∧ ‖f (x + t) - fp‖ ≤ C * t) :
     Tendsto (fun N : ℕ => ∑ n ∈ range N, legendreCoeff f n * legendrePolynomialP n x)
       atTop (𝓝 ((fm + fp) / 2)) := by
-  sorry
+  exact LegendreConvergence.tendsto_partialSum hf hw hx fm fp hlocal
 
 /-- The coefficient formula from repeated integration by parts, with actual
 one-sided endpoint derivatives, Temme §6.9.1. -/

@@ -20,9 +20,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Order.Interval.Finset.Box
 import DLMF.Mathieu.Modified.RadialSeries.IntegerCrossProducts
 import DLMFMathlib.Analysis.Integral.TrigonometricReciprocal
+import DLMFMathlib.Analysis.Integral.SinePrincipalValue
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import DLMF.Mathieu.Modified.IntegralsDerivLimit
+import all DLMF.Mathieu.Modified.LaplaceRepresentation
+import all DLMF.Mathieu.Modified.BoundaryTransforms
 
 /-!
 # Modified Mathieu functions: integrals and integral equations (DLMF §28.28)
@@ -43,7 +46,7 @@ functions, with the analytic functions `R(z, t)`, `φ(z, t)` of 28.28.18–28.28
 * `integral_exp_cosh_modMathieuCe`, `integral_exp_cosh_modMathieuSe`,
   `integral_exp_cosh_modMathieuFe`, `integral_exp_cosh_modMathieuGe`,
   `integrableOn_exp_cosh_modMathieu`: Laplace-type integrals DLMF 28.28.10–28.28.14 (the first
-  corrected) and their absolute convergence.
+  with the outgoing branch fixed) and their absolute convergence.
 * `integral_cos_cosh_modMathieuCe`, `integral_sin_cosh_modMathieuCe`: the cosine and sine
   transforms DLMF 28.28.15–28.28.16 (the second corrected).
 * `mathieuKernelR_sq`, `mathieuKernelR_zero`, `exp_two_I_mathieuKernelPhi`,
@@ -173,12 +176,12 @@ theorem integral_dw_exp_mathieuSe {n : ℕ} (hn : n ≠ 0) (h : ℝ) (z α : ℂ
   rw [deriv_mul_const (by fun_prop), deriv_const_mul _ (hd α)]
 
 /-- **Integral representation along `𝓛_j`** (DLMF 28.28.7), `j = 3, 4`, `h > 0`, `α` real,
-admissible `(ν, h)`, `η₁`, `η₂` in the valleys (`MathieuPathValley`):
+admissible `(ν, h)`, `Re z > 0`, `|Im z| + |α| < π` and rays in `MathieuPathValley`:
 `π⁻¹ ∫_{𝓛_j} e^{2ihw} me_ν(t, h²) dt = e^{iνπ/2} me_ν(α, h²) M^{(j)}_ν(z, h)`. -/
 @[dlmf 28.28.E7, dlmf 28.28.E6]
 theorem pathIntegral_exp_mathieuMe {j : ℕ} (hj : j = 3 ∨ j = 4) {ν : ℂ} {h : ℝ} (hh : 0 < h)
     (hν : ModMathieuAdmissible ν h) (z : ℂ) (α : ℝ) {η₁ η₂ : ℝ}
-    (hη : MathieuPathValley z α η₁ η₂) :
+    (hz : 0 < z.re) (hphase : |z.im| + |α| < π) (hη : MathieuPathValley z α η₁ η₂) :
     (π : ℂ)⁻¹ * mathieuPathIntegral j η₁ η₂ (fun t =>
         Complex.exp (2 * I * h * mathieuKernelW z t α) * mathieuMe ν t ((h : ℂ) ^ 2)) =
       Complex.exp (I * ν * π / 2) * mathieuMe ν α ((h : ℂ) ^ 2) * modMathieuM j ν z h := by
@@ -189,7 +192,7 @@ theorem pathIntegral_exp_mathieuMe {j : ℕ} (hj : j = 3 ∨ j = 4) {ν : ℂ} {
 @[dlmf 28.28.E8]
 theorem pathIntegral_dw_exp_mathieuMe {j : ℕ} (hj : j = 3 ∨ j = 4) {ν : ℂ} {h : ℝ}
     (hh : 0 < h) (hν : ModMathieuAdmissible ν h) (z : ℂ) (α : ℝ) {η₁ η₂ : ℝ}
-    (hη : MathieuPathValley z α η₁ η₂) :
+    (hz : 0 < z.re) (hphase : |z.im| + |α| < π) (hη : MathieuPathValley z α η₁ η₂) :
     (π : ℂ)⁻¹ * mathieuPathIntegral j η₁ η₂ (fun t => 2 * I * h *
         deriv (fun β => mathieuKernelW z t β) α *
         Complex.exp (2 * I * h * mathieuKernelW z t α) * mathieuMe ν t ((h : ℂ) ^ 2)) =
@@ -198,90 +201,90 @@ theorem pathIntegral_dw_exp_mathieuMe {j : ℕ} (hj : j = 3 ∨ j = 4) {ν : ℂ
   sorry
 
 /-- **Integral representation along `𝓛_1`** (DLMF 28.28.9), `h > 0`, `α` real, admissible
-`(ν, h)`, `η₁` in the upper valley (the `η₂` part of `MathieuPathValley` is not used by `𝓛_1`):
+`(ν, h)`, `Re z > 0`, `|Im z| + |α| < π` and rays in `MathieuPathValley`:
 `(2π)⁻¹ ∫_{𝓛_1} e^{2ihw} me_ν(t, h²) dt = e^{iνπ/2} me_ν(α, h²) M^{(1)}_ν(z, h)`. -/
 @[dlmf 28.28.E9]
 theorem pathIntegral_one_exp_mathieuMe {ν : ℂ} {h : ℝ} (hh : 0 < h)
     (hν : ModMathieuAdmissible ν h) (z : ℂ) (α : ℝ) {η₁ η₂ : ℝ}
-    (hη : MathieuPathValley z α η₁ η₂) :
+    (hz : 0 < z.re) (hphase : |z.im| + |α| < π) (hη : MathieuPathValley z α η₁ η₂) :
     (2 * π : ℂ)⁻¹ * mathieuPathIntegral 1 η₁ η₂ (fun t =>
         Complex.exp (2 * I * h * mathieuKernelW z t α) * mathieuMe ν t ((h : ℂ) ^ 2)) =
       Complex.exp (I * ν * π / 2) * mathieuMe ν α ((h : ℂ) ^ 2) * modMathieuM 1 ν z h := by
   sorry
 
 /-- **Laplace-type integral** (DLMF 28.28.11, **corrected**), `h > 0`, real `ν` with
-`ν ≠ -1, -2, …`, `z` with `0 < ph(h(cosh z ± 1)) < π` (28.28.10):
+`ν ≠ -1, -2, …`, on the outgoing branch `Re z > 0`, `0 < Im z < π`:
 `∫₀^∞ e^{2ih cosh z cosh t} Ce_ν(t, h²) dt = ½πi e^{iνπ/2} ce_ν(0, h²) M^{(3)}_ν(z, h)`.
-DLMF prints `e^{iνπ}`; see the module docstring. For real `h` the two conditions
-`hz₁`, `hz₂` of 28.28.10 coincide (both say `0 < h · Im cosh z`); both are kept as in DLMF. -/
+The outgoing half strip fixes the phase in 28.28.10. -/
 @[dlmf 28.28.E11, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuCe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k + 1 : ℝ)) {h : ℝ}
-    (hh : 0 < h) {z : ℂ} (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)
-    (hz₂ : 0 < ((h : ℂ) * (Complex.cosh z - 1)).im) :
+    (hh : 0 < h) {z : ℂ} (hz : 0 < z.re) (him : z.im ∈ Ioo (0 : ℝ) π) :
     ∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
         modMathieuCe ν t ((h : ℂ) ^ 2) =
       π * I / 2 * Complex.exp (I * ν * π / 2) * modMathieuCe ν 0 ((h : ℂ) ^ 2) *
-        modMathieuM 3 ν z h := by
-  sorry
+        modMathieuM 3 ν z h :=
+  integral_exp_cosh_modMathieuCe_of_im_mem_Ioo hν hh hz him
 
-/-- **Laplace-type integral** (DLMF 28.28.12), `h > 0`, real `ν ≠ 0, -1, -2, …`, 28.28.10:
+/-- **Laplace-type integral** (DLMF 28.28.12), `h > 0`, real `ν ≠ 0, -1, -2, …`,
+`Re z > 0`, `0 < Im z < π`:
 `∫₀^∞ e^{2ih cosh z cosh t} sinh z sinh t Se_ν(t, h²) dt =
--(π/(4h)) e^{iνπ/2} se'_ν(0, h²) M^{(3)}_ν(z, h)` (`se'_ν(0, h²) = Se'_ν(0, h²)`).
-For real `h` the two conditions `hz₁`, `hz₂` of 28.28.10 coincide (both say
-`0 < h · Im cosh z`); both are kept as in DLMF. -/
+-(π/(4h)) e^{iνπ/2} se'_ν(0, h²) M^{(3)}_ν(z, h)` (`se'_ν(0, h²) = Se'_ν(0, h²)`). -/
 @[dlmf 28.28.E12, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuSe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k : ℝ)) {h : ℝ}
-    (hh : 0 < h) {z : ℂ} (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)
-    (hz₂ : 0 < ((h : ℂ) * (Complex.cosh z - 1)).im) :
+    (hh : 0 < h) {z : ℂ} (hz : 0 < z.re) (him : z.im ∈ Ioo (0 : ℝ) π) :
     ∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
         Complex.sinh z * Real.sinh t * modMathieuSe ν t ((h : ℂ) ^ 2) =
       -(π / (4 * h)) * Complex.exp (I * ν * π / 2) *
         deriv (fun x => modMathieuSe ν x ((h : ℂ) ^ 2)) 0 * modMathieuM 3 ν z h := by
   sorry
 
-/-- **Laplace-type integral** (DLMF 28.28.13), `h > 0`, `m = 0, 1, …`, 28.28.10:
+/-- **Laplace-type integral** (DLMF 28.28.13), `h > 0`, `m = 0, 1, …`, `Re z > 0`, `0 < Im z < π`:
 `∫₀^∞ e^{2ih cosh z cosh t} sinh z sinh t Fe_m(t, h²) dt =
--(π/(4h)) i^m fe'_m(0, h²) Mc^{(3)}_m(z, h)`. For real `h` the two conditions
-`hz₁`, `hz₂` of 28.28.10 coincide (both say `0 < h · Im cosh z`); both are kept as in DLMF. -/
+-(π/(4h)) i^m fe'_m(0, h²) Mc^{(3)}_m(z, h)`. -/
 @[dlmf 28.28.E13, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuFe (m : ℕ) {h : ℝ} (hh : 0 < h) {z : ℂ}
-    (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)
-    (hz₂ : 0 < ((h : ℂ) * (Complex.cosh z - 1)).im) :
+    (hz : 0 < z.re) (him : z.im ∈ Ioo (0 : ℝ) π) :
     ∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
         Complex.sinh z * Real.sinh t * modMathieuFe m t (h ^ 2) =
       -(π / (4 * h)) * I ^ m * deriv (fun x => mathieuFe m x (h ^ 2)) 0 *
         radialMathieuMc 3 m z h := by
   sorry
 
-/-- **Laplace-type integral** (DLMF 28.28.14), `h > 0`, `m = 1, 2, …`, 28.28.10:
-`∫₀^∞ e^{2ih cosh z cosh t} Ge_m(t, h²) dt = ½π i^{m+1} ge_m(0, h²) Ms^{(3)}_m(z, h)`.
-For real `h` the two conditions `hz₁`, `hz₂` of 28.28.10 coincide (both say
-`0 < h · Im cosh z`); both are kept as in DLMF. -/
+/-- The even solution attached to `b_m(h²)` has characteristic order `-m`. -/
+private theorem isModMathieuSolution_modMathieuGe_of_real_order {m : ℕ} (hm : m ≠ 0) (h : ℝ) :
+    IsModMathieuSolution (mathieuLambda ((-(m : ℝ) : ℝ) : ℂ) ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2)
+      (fun z => modMathieuGe m z (h ^ 2)) := by
+  have hEq : mathieuLambda ((-(m : ℝ) : ℝ) : ℂ) (↑(h ^ 2 : ℝ)) =
+      (mathieuB m (h ^ 2) : ℂ) := by
+    have hneg : ¬ (0 : ℤ) ≤ -(m : ℤ) := by omega
+    simpa only [Int.cast_neg, Int.cast_natCast, ofReal_neg, ofReal_natCast,
+      ite_eq_right hneg, Int.natAbs_neg, Int.natAbs_natCast]
+      using mathieuLambda_intCast_eq (-(m : ℤ)) (h ^ 2)
+  rw [← ofReal_pow, hEq]
+  exact isModMathieuSolution_modMathieuGe m (h ^ 2)
+
+/-- **Laplace-type integral** (DLMF 28.28.14), `h > 0`, `m = 1, 2, …`, `Re z > 0`, `0 < Im z < π`:
+`∫₀^∞ e^{2ih cosh z cosh t} Ge_m(t, h²) dt = ½π i^{m+1} ge_m(0, h²) Ms^{(3)}_m(z, h)`. -/
 @[dlmf 28.28.E14, dlmf 28.28.E10]
 theorem integral_exp_cosh_modMathieuGe {m : ℕ} (hm : m ≠ 0) {h : ℝ} (hh : 0 < h) {z : ℂ}
-    (hz₁ : 0 < ((h : ℂ) * (Complex.cosh z + 1)).im)
-    (hz₂ : 0 < ((h : ℂ) * (Complex.cosh z - 1)).im) :
+    (hz : 0 < z.re) (him : z.im ∈ Ioo (0 : ℝ) π) :
     ∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
         modMathieuGe m t (h ^ 2) =
       π / 2 * I ^ (m + 1) * mathieuGe m 0 (h ^ 2) * radialMathieuMs 3 m z h := by
-  sorry
-
-/-- The oscillatory kernel has norm at most one on the real integration axis in
-the closed upper half strip. -/
-private lemma norm_exp_cosh_le_one {h : ℝ} (hh : 0 ≤ h) {z : ℂ} (hz : 0 ≤ z.re)
-    (hz₁ : 0 ≤ z.im) (hz₂ : z.im ≤ π) (t : ℝ) :
-    ‖Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t)‖ ≤ 1 := by
-  rw [Complex.norm_exp, Real.exp_le_one_iff]
-  have him : 0 ≤ (Complex.cosh z).im := by
-    have he : (Complex.cosh z).im = Real.sinh z.re * Real.sin z.im := by
-      rw [← Complex.cos_mul_I, Complex.cos_eq]
-      simp [mul_re, mul_im, ← ofReal_sin, ← ofReal_sinh, mul_comm]
-    rw [he]
-    exact mul_nonneg (Real.sinh_nonneg_iff.mpr hz) (Real.sin_nonneg_of_nonneg_of_le_pi hz₁ hz₂)
-  simp only [mul_re, mul_im, re_ofNat, im_ofNat, I_re, I_im, ofReal_re, ofReal_im,
-    mul_zero, zero_sub, zero_add, add_zero, mul_one]
-  have hp := mul_nonneg (mul_nonneg hh him) (Real.cosh_pos t).le
-  nlinarith
+  have hM := isModMathieuSolution_modMathieuGe_of_real_order hm h
+  have hEven (w : ℂ) : modMathieuGe m (-w) (h ^ 2) = modMathieuGe m w (h ^ 2) := by
+    simp only [modMathieuGe, mathieuGe, mul_neg, mathieuWI_neg]
+  have h₀ : deriv (fun w => modMathieuGe m w (h ^ 2)) 0 = 0 :=
+    deriv_zero_of_eventually_even (Eventually.of_forall hEven)
+  rw [LaplaceIntegral.restricted_laplaceRepresentation (ν := -(m : ℝ)) hh hM h₀
+    (hM.integrableOn_Ioi_ofReal hh)
+    ⟨hz, him.1, him.2⟩, radialMathieuMs_def, modMathieuGe_def]
+  have hphase : Complex.exp (I * (-(m : ℂ)) * π / 2) = (-I) ^ m := by
+    rw [show I * (-(m : ℂ)) * π / 2 = m * (-π / 2 * I) by ring,
+      Complex.exp_nat_mul, Complex.exp_neg_pi_div_two_mul_I]
+  push_cast
+  rw [hphase, mul_zero, pow_succ, neg_pow]
+  ring
 
 /-- The exponential kernel times any solution at a real characteristic order is integrable
 in the closed half strip. -/
@@ -294,49 +297,10 @@ private lemma integrableOn_exp_cosh_mul_of_isModMathieuSolution {ν h : ℝ} (hh
       (fun t : ℝ => Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) * w t) := by
     have := hw.differentiable.continuous
     fun_prop
-  refine IntegrableOn.mono_set (t := Ici 0) ?_ Ioi_subset_Ici_self
-  refine LocallyIntegrableOn.integrableOn_of_isBigO_atTop
-    ((hcont.locallyIntegrable (μ := volume)).locallyIntegrableOn (Ici 0))
-    (g := fun t : ℝ => Real.exp (-t / 2)) ?_ ?_
-  · obtain ⟨C, _, hC⟩ := (hw.isBigO_exp_neg_half hh).exists_nonneg
-    refine IsBigO.of_bound C ?_
-    filter_upwards [hC.bound] with x hx
-    exact (norm_mul_le _ _).trans <| (mul_le_of_le_one_left (norm_nonneg _)
-      (norm_exp_cosh_le_one hh.le hz hz₁ hz₂ x)).trans hx
-  · refine ⟨Ioi 0, Ioi_mem_atTop 0, ?_⟩
-    simpa only [show ∀ t : ℝ, (-1 / 2) * t = -t / 2 from fun t => by ring] using
-      integrableOn_exp_mul_Ioi (show (-1 / 2 : ℝ) < 0 by norm_num) 0
-
-/-- Taking the even part of a noninteger Floquet solution gives a solution of the modified
-Mathieu equation after the imaginary change of variable. -/
-private lemma isModMathieuSolution_modMathieuCe_of_not_int {ν h : ℝ}
-    (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) :
-    IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2)
-      (fun z => modMathieuCe ν z ((h : ℂ) ^ 2)) := by
-  have hcν := intCast_ne_ofReal_of_not_int hν
-  have hN : ¬ ∃ n : ℕ, (n : ℂ) = (ν : ℂ) := by
-    rintro ⟨n, hn⟩
-    exact hcν (n : ℤ) (by exact_mod_cast hn)
-  have hF := isFloquetSolution_mathieuMe hcν (mathieuNormalSegment_ofReal hν h)
-  let u (z : ℂ) := mathieuMe ν (I * z) ((h : ℂ) ^ 2)
-  let v (z : ℂ) := mathieuMe ν (-(I * z)) ((h : ℂ) ^ 2)
-  have hU : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u :=
-    hF.1.1.isModMathieuSolution_comp (c := I) I_sq
-  have hV : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) v :=
-    hF.2.1.isModMathieuSolution_comp (c := I) I_sq
-  have heq : (fun z => modMathieuCe ν z ((h : ℂ) ^ 2)) = fun z => (u + v) z / 2 := by
-    funext z
-    simp only [modMathieuCe, hN, dite_false, mathieuCeNu, Pi.add_apply, u, v]
-  rw [heq]
-  refine ⟨(hU.differentiable.add hV.differentiable).div_const 2, fun z => ?_⟩
-  have hd : deriv (fun z => (u + v) z / 2) = fun z => (deriv u + deriv v) z / 2 := by
-    funext z
-    exact (((hU.differentiable z).hasDerivAt.add
-      (hV.differentiable z).hasDerivAt).div_const 2).deriv
-  rw [hd]
-  apply (((hU.hasDerivAt_deriv z).add (hV.hasDerivAt_deriv z)).div_const 2).congr_deriv
-  simp only [Pi.add_apply]
-  ring
+  refine Integrable.mono (hw.integrableOn_Ioi_ofReal hh) hcont.aestronglyMeasurable ?_
+  exact ae_of_all _ fun t => by
+    rw [norm_mul]
+    exact mul_le_of_le_one_left (norm_nonneg _) (norm_exp_cosh_le_one hh.le hz hz₁ hz₂ t)
 
 /-- **Absolute convergence** (DLMF §28.28(i), after 28.28.14): for `h > 0` the integrals
 28.28.11 and 28.28.14 converge absolutely in the half strip `Re z ≥ 0`, `0 ≤ Im z ≤ π` (stated
@@ -350,36 +314,10 @@ theorem integrableOn_exp_cosh_modMathieu {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -
       IntegrableOn (fun t : ℝ => Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
         modMathieuGe m t (h ^ 2)) (Ioi 0) := by
   constructor
-  · by_cases hInt : ∃ k : ℤ, (k : ℝ) = ν
-    · obtain ⟨k, rfl⟩ := hInt
-      have hk : 0 ≤ k := by
-        by_contra! hneg
-        obtain ⟨n, hn⟩ : ∃ n : ℕ, k = -((n : ℤ) + 1) := ⟨(-k - 1).toNat, by omega⟩
-        exact hν n (by rw [hn]; push_cast; ring)
-      lift k to ℕ using hk
-      simp only [Int.cast_natCast]
-      apply integrableOn_exp_cosh_mul_of_isModMathieuSolution (ν := k) hh hz hz₁ hz₂
-        (w := fun z => modMathieuCe k z ((h : ℂ) ^ 2))
-      have hEq : mathieuLambda ((k : ℝ) : ℂ) (↑(h ^ 2 : ℝ)) =
-          (mathieuA k (h ^ 2) : ℂ) := by
-        simpa only [Int.cast_natCast, ofReal_natCast,
-          ite_eq_left (Int.natCast_nonneg k), Int.toNat_natCast]
-          using mathieuLambda_intCast_eq (k : ℤ) (h ^ 2)
-      rw [← ofReal_pow, hEq]
-      exact isModMathieuSolution_modMathieuCe k (h ^ 2)
-    · apply integrableOn_exp_cosh_mul_of_isModMathieuSolution (ν := ν) hh hz hz₁ hz₂
-        (w := fun z => modMathieuCe ν z ((h : ℂ) ^ 2))
-      exact isModMathieuSolution_modMathieuCe_of_not_int fun k hk => hInt ⟨k, hk⟩
-  · apply integrableOn_exp_cosh_mul_of_isModMathieuSolution (ν := -(m : ℝ)) hh hz hz₁ hz₂
-      (w := fun z => modMathieuGe m z (h ^ 2))
-    have hEq : mathieuLambda ((-(m : ℝ) : ℝ) : ℂ) (↑(h ^ 2 : ℝ)) =
-        (mathieuB m (h ^ 2) : ℂ) := by
-      have hneg : ¬ (0 : ℤ) ≤ -(m : ℤ) := by omega
-      simpa only [Int.cast_neg, Int.cast_natCast, ofReal_neg, ofReal_natCast,
-        ite_eq_right hneg, Int.natAbs_neg, Int.natAbs_natCast]
-        using mathieuLambda_intCast_eq (-(m : ℤ)) (h ^ 2)
-    rw [← ofReal_pow, hEq]
-    exact isModMathieuSolution_modMathieuGe m (h ^ 2)
+  · exact integrableOn_exp_cosh_mul_of_isModMathieuSolution hh hz hz₁ hz₂
+      (isModMathieuSolution_modMathieuCe_of_real_order hν)
+  · exact integrableOn_exp_cosh_mul_of_isModMathieuSolution (ν := -(m : ℝ)) hh hz hz₁ hz₂
+      (isModMathieuSolution_modMathieuGe_of_real_order hm h)
 
 /-- **Cosine transform** (DLMF 28.28.15), `h > 0`, `n = 0, 1, …`, real `y`:
 `∫₀^∞ cos(2h cos y cosh t) Ce_{2n}(t, h²) dt = (-1)^{n+1} ½π Mc^{(2)}_{2n}(0, h) ce_{2n}(y, h²)`. -/
@@ -389,7 +327,7 @@ theorem integral_cos_cosh_modMathieuCe (n : ℕ) {h : ℝ} (hh : 0 < h) (y : ℝ
         modMathieuCe (2 * n : ℕ) t ((h ^ 2 : ℝ) : ℂ) =
       (-1 : ℂ) ^ (n + 1) * (π / 2) * radialMathieuMc 2 (2 * n) 0 h *
         mathieuCe (2 * n) y (h ^ 2) := by
-  sorry
+  exact LaplaceBoundary.cosineTransform n hh y
 
 /-- **Sine transform** (DLMF 28.28.16, **corrected sign**), `h > 0`, `n = 0, 1, …`,
 `-π ≤ y ≤ π`, `σ = 1` for `0 ≤ y ≤ π` and `σ = -1` for `-π ≤ y ≤ 0` (**corrected range**;
@@ -405,7 +343,7 @@ theorem integral_sin_cosh_modMathieuCe (n : ℕ) {h : ℝ} (hh : 0 < h) {y : ℝ
       π * mathieuFourierA (2 * n) 0 (h ^ 2) / (2 * mathieuCe (2 * n) (π / 2) (h ^ 2)) *
         (mathieuCe (2 * n) y (h ^ 2) -
           σ * (2 / (π * mathieuFeC (2 * n) (h ^ 2))) * mathieuFe (2 * n) y (h ^ 2)) := by
-  sorry
+  exact LaplaceBoundary.sineTransform n hh hσ
 
 /-! ### §28.28(ii) Integrals of products with Bessel functions -/
 
@@ -963,6 +901,15 @@ theorem integral_cos_deriv_mathieuMe_mul {ν : ℝ} (hν : ∀ k : ℤ, (k : ℝ
       (-1 : ℂ) ^ m * I * h * mathieuAlpha1 ν m h * modMathieuD1 ν (ν + 2 * m + 1) z h := by
   sorry
 
+private lemma continuous_modMathieuD1_ofReal (ν μ h : ℝ) (hh : h ≠ 0) :
+    Continuous (fun z => modMathieuD1 ν μ z h) := by
+  have a3 := (continuous_modMathieuM_ofReal (j := 3) (by norm_num) (by norm_num) ν hh).2
+  have a4 := (continuous_modMathieuM_ofReal (j := 4) (by norm_num) (by norm_num) ν hh).2
+  have b3 := (continuous_modMathieuM_ofReal (j := 3) (by norm_num) (by norm_num) μ hh).1
+  have b4 := (continuous_modMathieuM_ofReal (j := 4) (by norm_num) (by norm_num) μ hh).1
+  simp only [modMathieuD1]
+  fun_prop
+
 /-- DLMF 28.28.28 (second equality), `D_1(ν, ν+2m+1, 0) ≠ 0`:
 `α^{(1)}_{ν,m} = (-1)^{m+1} (2i/π) me'_ν(0) me_{-ν-2m-1}(0) / (h D_1(ν, ν+2m+1, 0))`. -/
 @[dlmf 28.28.E28]
@@ -979,15 +926,8 @@ theorem mathieuAlpha1_eq {ν : ℝ} (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) (m : �
   rw [hμc] at c₂ p₂
   have hν2 : ((ν + 2 * m + 1 : ℝ) : ℂ) = ν + 2 * m + 1 := by push_cast; ring
   have hcont : Continuous fun z => modMathieuD1 ν (ν + 2 * m + 1) z h := by
-    have a3 := (continuous_modMathieuM_ofReal (j := 3) (by norm_num) (by norm_num) ν hh.ne').2
-    have a4 := (continuous_modMathieuM_ofReal (j := 4) (by norm_num) (by norm_num) ν hh.ne').2
-    have b3 := (continuous_modMathieuM_ofReal (j := 3) (by norm_num) (by norm_num)
-      (ν + 2 * m + 1) hh.ne').1
-    have b4 := (continuous_modMathieuM_ofReal (j := 4) (by norm_num) (by norm_num)
-      (ν + 2 * m + 1) hh.ne').1
-    rw [hν2] at b3 b4
-    simp only [modMathieuD1]
-    fun_prop
+    rw [← hν2]
+    exact continuous_modMathieuD1_ofReal ν (ν + 2 * m + 1) h hh.ne'
   have hexp : Complex.exp (π * I * ν) * Complex.exp (π * I * (-ν - 2 * m - 1)) = -1 := by
     rw [← Complex.exp_add, show (π : ℂ) * I * ν + π * I * (-ν - 2 * m - 1) =
       ((-m - 1 : ℤ) : ℂ) * (2 * π * I) + π * I by push_cast; ring, Complex.exp_add,
@@ -1058,15 +998,8 @@ theorem mathieuGammaInt_eq {ν : ℝ} (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) (m :
   rw [hμc] at c₂ p₂
   have hν2 : ((ν + 2 * m : ℝ) : ℂ) = ν + 2 * m := by push_cast; ring
   have hcont : Continuous fun z => modMathieuD1 ν (ν + 2 * m) z h := by
-    have a3 := (continuous_modMathieuM_ofReal (j := 3) (by norm_num) (by norm_num) ν hh.ne').2
-    have a4 := (continuous_modMathieuM_ofReal (j := 4) (by norm_num) (by norm_num) ν hh.ne').2
-    have b3 := (continuous_modMathieuM_ofReal (j := 3) (by norm_num) (by norm_num)
-      (ν + 2 * m) hh.ne').1
-    have b4 := (continuous_modMathieuM_ofReal (j := 4) (by norm_num) (by norm_num)
-      (ν + 2 * m) hh.ne').1
-    rw [hν2] at b3 b4
-    simp only [modMathieuD1]
-    fun_prop
+    rw [← hν2]
+    exact continuous_modMathieuD1_ofReal ν (ν + 2 * m) h hh.ne'
   have hexp : Complex.exp (π * I * ν) * Complex.exp (π * I * (-ν - 2 * m)) = 1 := by
     rw [← Complex.exp_add, show (π : ℂ) * I * ν + π * I * (-ν - 2 * m) =
       ((-m : ℤ) : ℂ) * (2 * π * I) by push_cast; ring, Complex.exp_int_mul_two_pi_mul_I]
@@ -1108,7 +1041,63 @@ theorem pv_integral_deriv_mathieuMe_div_sin {ν : ℝ} (hν : ∀ k : ℤ, (k : 
           mathieuMe (-ν - 2 * m - 1) t ((h : ℂ) ^ 2) / Real.sin t) (𝓝[>] 0)
       (𝓝 ((-1 : ℂ) ^ (m + 1) * I * h * mathieuAlpha0 ν m h *
         modMathieuD1 ν (ν + 2 * m + 1) 0 h)) := by
-  sorry
+  let μ : ℝ := -ν - 2 * m - 1
+  have hμc : (μ : ℂ) = -ν - 2 * m - 1 := by push_cast [μ]; ring
+  have hμ : ∀ k : ℤ, (k : ℝ) ≠ μ := fun k hk => hν (-k - 2 * m - 1) (by push_cast; linarith)
+  let f (t : ℝ) := deriv (fun x => mathieuMe ν x ((h : ℂ) ^ 2)) t * mathieuMe μ t ((h : ℂ) ^ 2)
+  have hs := (isFloquetSolution_mathieuMe (intCast_ne_ofReal_of_not_int hν)
+    (mathieuNormalSegment_ofReal hν h)).1.1
+  have hsμ := (isFloquetSolution_mathieuMe (intCast_ne_ofReal_of_not_int hμ)
+    (mathieuNormalSegment_ofReal hμ h)).1.1
+  have hf : Differentiable ℝ f := fun t =>
+    (((hs.hasDerivAt_deriv (t : ℂ)).comp_ofReal).mul
+      ((hsμ.differentiable (t : ℂ)).hasDerivAt.comp_ofReal)).differentiableAt
+  obtain ⟨-, -, -, pd⟩ := continuous_and_add_pi_mathieuMe_ofReal hν h
+  obtain ⟨-, -, pp, -⟩ := continuous_and_add_pi_mathieuMe_ofReal hμ h
+  have hphase : exp (π * I * ν) * exp (π * I * μ) = -1 := by
+    rw [hμc, ← exp_add, show (π : ℂ) * I * ν + π * I * (-ν - 2 * m - 1) =
+      ((-m - 1 : ℤ) : ℂ) * (2 * π * I) + π * I by push_cast; ring, exp_add,
+      exp_int_mul_two_pi_mul_I, exp_pi_mul_I]
+    ring
+  have hanti (t : ℝ) : f (t + π) = - f t := by
+    dsimp only [f]
+    rw [ofReal_add, pd, pp]
+    linear_combination
+      (deriv (fun x => mathieuMe ν x ((h : ℂ) ^ 2)) t * mathieuMe μ t ((h : ℂ) ^ 2)) * hphase
+  have hper : f (2 * π) = f 0 := by
+    rw [show (2 : ℝ) * π = (0 + π) + π by ring, hanti, hanti, neg_neg]
+  obtain ⟨L, hCut, hReg⟩ := tendsto_sine_cutoff_and_regularization hf hper
+  have hSinh : Tendsto Real.sinh (𝓝[>] (0 : ℝ)) (𝓝[>] 0) := by
+    have hpos : ∀ᶠ x : ℝ in 𝓝[>] (0 : ℝ), 0 < x := self_mem_nhdsWithin
+    have H := (Real.continuous_sinh.tendsto 0).mono_left
+      (show 𝓝[>] (0 : ℝ) ≤ 𝓝 (0 : ℝ) from nhdsWithin_le_nhds)
+    rw [Real.sinh_zero] at H
+    rw [nhdsWithin, tendsto_inf, tendsto_principal]
+    exact ⟨H, hpos.mono fun x hx => Real.sinh_pos_iff.mpr hx⟩
+  have hFactor : Tendsto (fun x : ℝ => Complex.cosh x / (π : ℂ) ^ 2) (𝓝[>] 0)
+      (𝓝 ((π : ℂ)⁻¹ ^ 2)) := by
+    have H := tendsto_comp_ofReal_nhdsGT_zero
+      (g := fun z => Complex.cosh z / (π : ℂ) ^ 2) (by fun_prop)
+    rwa [Complex.cosh_zero, one_div, ← inv_pow] at H
+  have hProduct := hFactor.mul (hReg.comp hSinh)
+  let g (z : ℂ) := (-1 : ℂ) ^ (m + 1) * I * h * mathieuAlpha0 ν m h *
+    modMathieuD1 ν (ν + 2 * m + 1) z h
+  have hν₂ : ((ν + 2 * m + 1 : ℝ) : ℂ) = ν + 2 * m + 1 := by push_cast; ring
+  have hg : Continuous g := by
+    have H := continuous_modMathieuD1_ofReal ν (ν + 2 * m + 1) h hh.ne'
+    rw [hν₂] at H
+    exact H.const_mul _
+  have hEq : (fun x : ℝ => Complex.cosh x / (π : ℂ) ^ 2 * ∫ t in (0 : ℝ)..(2 * π),
+      (Real.sin t : ℂ) * f t / ((Real.sin t : ℂ) ^ 2 + (Real.sinh x : ℂ) ^ 2))
+      =ᶠ[𝓝[>] 0] fun x => g x := by
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    simpa only [g, f, hμc, ← ofReal_sinh, ← ofReal_sin, mul_assoc, add_comm]
+      using integral_sin_deriv_mathieuMe_mul hν m hh (z := x) (by simpa using hx)
+  have hLim : (π : ℂ)⁻¹ ^ 2 * L = g 0 := by
+    exact tendsto_nhds_unique hProduct ((tendsto_comp_ofReal_nhdsGT_zero hg).congr' hEq.symm)
+  have hC := hCut.const_mul ((π : ℂ)⁻¹ ^ 2)
+  rw [hLim] at hC
+  simpa only [f, hμc, g] using hC
 
 /-! ### §28.28(iv) Products of Mathieu functions of integer order
 

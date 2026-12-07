@@ -24,6 +24,15 @@ import ToMathlib.Analysis.SpecialFunctions.Pow
 import DLMF.Legendre.Basic.Properties
 import DLMF.Hypergeometric.Basic.CutPlane
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMF.Legendre.SchlafliMehlerIntegral
+import DLMF.Legendre.IntegralRepresentations.Exterior
+import DLMF.Gamma.SpecialValues
+import DLMFMathlib.Analysis.Fourier.L1Inversion
+import DLMFMathlib.MeasureTheory.Integral.HalfLine
+import Mathlib.Analysis.Fourier.FourierTransformDeriv
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import TauCeti.MeasureTheory.Integral.Exp.Decay
 
 /-!
 # Conical functions, Mehler–Fock transforms and special identities
@@ -55,12 +64,14 @@ Mehler's integral, power series, positivity and the generalized Mehler–Fock tr
 
 Several statements hold on wider parameter ranges than DLMF's `τ, μ ≥ 0` (for example
 `conical_wronskian` for all real `τ, μ`). The singular endpoint `θ = π` is excluded from the
-convergence assertion of DLMF 14.20.10.
+convergence assertion of DLMF 14.20.10. The product transform uses the Fourier transforms
+of the Mehler kernel and a differentiated hyperbolic-cosine profile, followed by an elementary
+Abel integral.
 -/
 
 public noncomputable section
 open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF
-open scoped Real Topology Nat
+open scoped FourierTransform Real Topology Nat
 open DLMF.Core
 
 namespace DLMF.Legendre
@@ -708,6 +719,595 @@ theorem conical_stieltjes_integral (τ : ℝ) {x : ℝ} (hx : 1 < x) :
         (associatedP (-1/2+I*τ) 0 x) := by
   exact ConicalStieltjes.hasIntegralAtTop τ hx
 
+namespace ConicalProductTransform
+
+private def degree (τ : ℝ) : ℂ := -1 / 2 + I * τ
+
+private def frequency (ξ : ℝ) : ℝ := 2 * Real.pi * ξ
+
+/-! The Mehler representation expresses the exterior conical function of the second kind
+as the Fourier transform of a kernel supported above `arcosh x`. -/
+
+private def rayKernel (x : ℝ) : ℝ → ℂ :=
+  (Ioi (Real.arcosh x)).indicator fun t =>
+    (Real.sqrt (2 * (Real.cosh t - x)) : ℂ)⁻¹
+
+private theorem integrable_rayKernel {x : ℝ} (hx : 1 < x) : Integrable (rayKernel x) := by
+  rw [rayKernel, integrable_indicator_iff measurableSet_Ioi]
+  have h := (mehlerRepresentation_ofReal (-1 / 2 : ℂ) (by norm_num) hx).1
+  convert h using 1
+  funext t
+  rw [show -( (-1 / 2 : ℂ) + 1 / 2) = 0 by ring, zero_mul, exp_zero, one_div]
+
+private theorem fourier_rayKernel {x : ℝ} (hx : 1 < x) (ξ : ℝ) :
+    𝓕 (rayKernel x) ξ = associatedQ (degree (frequency ξ)) 0 x := by
+  let ν := degree (frequency ξ)
+  have hν : -1 < ν.re := by simp [ν, degree]; norm_num
+  have hr := (mehlerRepresentation_ofReal ν hν hx).2
+  have he (t : ℝ) : exp (↑(-2 * Real.pi * t * ξ) * I) • rayKernel x t =
+      (Ioi (Real.arcosh x)).indicator
+        (fun v => exp (-(ν + 1 / 2) * v) / (Real.sqrt (2 * (Real.cosh v - x)) : ℂ)) t := by
+    by_cases ht : t ∈ Ioi (Real.arcosh x)
+    · simp only [rayKernel, indicator_of_mem ht, smul_eq_mul, div_eq_mul_inv]
+      congr 2
+      unfold ν degree frequency
+      push_cast
+      ring
+    · simp only [rayKernel, indicator_of_notMem ht, smul_zero]
+  rw [Real.fourier_real_eq_integral_exp_smul]
+  simp_rw [he]
+  rw [integral_indicator measurableSet_Ioi]
+  exact hr.symm
+
+private theorem sinh_mul_Gamma_norm_eq (τ : ℝ) :
+    Real.sinh (τ * Real.pi) * ‖Gamma (1 / 2 + I * τ)‖ ^ 2 = Real.pi * Real.tanh (τ * Real.pi) := by
+  rw [(DLMF.Gamma.Gamma_half_add_mul_I τ).2, Real.tanh_eq_sinh_div_cosh, mul_comm Real.pi τ]
+  ring
+
+private theorem associatedQ_degree_difference {x τ : ℝ} (hx : 1 < x) (hτ : 0 < τ) :
+    associatedQ (degree (-τ)) 0 x - associatedQ (degree τ) 0 x =
+      I * (Real.pi * Real.tanh (τ * Real.pi) : ℝ) * associatedP (degree τ) 0 x := by
+  have h := conical_associated_connection (μ := 0) hτ hx
+  simp only [ofReal_zero, neg_zero, zero_mul, exp_zero, mul_one, zero_add] at h
+  have hn := sinh_mul_Gamma_norm_eq τ
+  have he : degree (-τ) = -1 / 2 - I * τ := by simp [degree]; ring
+  rw [he]
+  have hnorm : (Real.sinh (τ * Real.pi) : ℂ) * (‖Gamma (1 / 2 + I * τ)‖ ^ 2 : ℝ) =
+      (Real.pi * Real.tanh (τ * Real.pi) : ℝ) := by exact_mod_cast hn
+  rw [ofReal_pow] at hnorm
+  rw [hnorm] at h
+  have htanh : 0 < Real.tanh (τ * Real.pi) := by
+    rw [Real.tanh_eq_sinh_div_cosh]
+    exact div_pos (Real.sinh_pos_iff.mpr (mul_pos hτ Real.pi_pos)) (Real.cosh_pos _)
+  have hne : ((Real.pi * Real.tanh (τ * Real.pi) : ℝ) : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (mul_pos Real.pi_pos htanh).ne'
+  rw [div_mul_eq_mul_div, eq_div_iff hne] at h
+  rw [degree]
+  linear_combination (norm := ring_nf) -(I : ℂ) * h
+  rw [Complex.I_sq]
+  ring
+
+/-! The cosine integral for the first kind gives the Fourier transform of a smooth even profile.
+Its derivative has an integrable transform by the connection between the two kinds. -/
+
+private def coshProfile (y t : ℝ) : ℂ :=
+  ((y + Real.cosh t) ^ (-1 / 2 : ℝ) : ℝ)
+
+private def coshProfileDerivative (y t : ℝ) : ℂ :=
+  ((-1 / 2 : ℝ) * Real.sinh t * (y + Real.cosh t) ^ (-3 / 2 : ℝ) : ℝ)
+
+private theorem half_exp_abs_le_cosh (t : ℝ) :
+    Real.exp |t| / 2 ≤ Real.cosh t := by
+  have hcosh : Real.cosh |t| = Real.cosh t := by
+    rcases le_or_gt 0 t with ht | ht
+    · rw [abs_of_nonneg ht]
+    · rw [abs_of_neg ht, Real.cosh_neg]
+  rw [← hcosh, Real.cosh_eq]
+  linarith [Real.exp_pos (-|t|)]
+
+private theorem norm_coshProfile_le {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
+    ‖coshProfile y t‖ ≤ Real.sqrt 2 * Real.exp (- (1 / 2 * |t|)) := by
+  have hpos : 0 < Real.exp |t| / 2 := half_pos (Real.exp_pos _)
+  have hcosh := half_exp_abs_le_cosh t
+  have hyc : 0 < y + Real.cosh t := by linarith
+  rw [coshProfile, norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hyc.le _)]
+  calc
+    _ ≤ (Real.exp |t| / 2) ^ (-1 / 2 : ℝ) :=
+      Real.rpow_le_rpow_of_nonpos hpos (by linarith) (by norm_num)
+    _ = _ := by
+      rw [Real.div_rpow (Real.exp_pos _).le (by norm_num : (0 : ℝ) ≤ 2), ← Real.exp_mul,
+        show (-1 / 2 : ℝ) = -(1 / 2 : ℝ) by ring,
+        Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), div_inv_eq_mul, ← Real.sqrt_eq_rpow,
+        mul_comm (Real.exp _)]
+      congr 2
+      ring
+
+private theorem continuous_coshProfile {y : ℝ} (hy : 0 ≤ y) : Continuous (coshProfile y) :=
+  continuous_ofReal.comp (Continuous.rpow_const (by fun_prop)
+    (fun t => Or.inl (add_pos_of_nonneg_of_pos hy (Real.cosh_pos t)).ne'))
+
+private theorem integrable_coshProfile {y : ℝ} (hy : 0 ≤ y) : Integrable (coshProfile y) := by
+  refine ((TauCeti.integrable_exp_neg_mul_abs (by norm_num : (0 : ℝ) < 1 / 2)).const_mul
+    (Real.sqrt 2)).mono' (continuous_coshProfile hy).aestronglyMeasurable ?_
+  exact Filter.Eventually.of_forall (norm_coshProfile_le hy)
+
+private theorem hasDerivAt_coshProfile {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
+    HasDerivAt (coshProfile y) (coshProfileDerivative y t) t := by
+  have hpos := add_pos_of_nonneg_of_pos hy (Real.cosh_pos t)
+  have h := ((Real.hasDerivAt_cosh t).const_add y).rpow_const (p := -1 / 2)
+    (Or.inl hpos.ne')
+  convert h.ofReal_comp using 1
+  · rfl
+  · apply congrArg Complex.ofReal
+    change (-1 / 2 : ℝ) * Real.sinh t * _ =
+      Real.sinh t * (-1 / 2 : ℝ) * (y + Real.cosh t) ^ (-1 / 2 - 1 : ℝ)
+    rw [show (-1 / 2 - 1 : ℝ) = -3 / 2 by ring]
+    ring
+
+private theorem norm_coshProfileDerivative_le {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
+    ‖coshProfileDerivative y t‖ ≤ (1 / 2) * ‖coshProfile y t‖ := by
+  have hpos := add_pos_of_nonneg_of_pos hy (Real.cosh_pos t)
+  have hp := Real.rpow_nonneg hpos.le (-3 / 2)
+  have hs : |Real.sinh t| ≤ Real.cosh t := by
+    refine le_of_sq_le_sq ?_ (Real.cosh_pos _).le
+    rw [sq_abs]
+    linarith [Real.cosh_sq_sub_sinh_sq t]
+  simp only [coshProfileDerivative, coshProfile, norm_real, norm_mul,
+    Real.norm_eq_abs, abs_of_nonneg hp, abs_of_nonneg (Real.rpow_nonneg hpos.le _)]
+  rw [abs_of_nonpos (by norm_num : (-1 / 2 : ℝ) ≤ 0), neg_div, neg_neg, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+  calc
+    _ ≤ (y + Real.cosh t) * (y + Real.cosh t) ^ (-3 / 2 : ℝ) :=
+      mul_le_mul_of_nonneg_right (by linarith) hp
+    _ = _ := by
+      have h := Real.rpow_add hpos (1 : ℝ) (-3 / 2)
+      rw [Real.rpow_one, show (1 + -3 / 2 : ℝ) = -1 / 2 by ring] at h
+      simpa only [sub_eq_add_neg, neg_div] using h.symm
+
+private theorem integrable_coshProfileDerivative {y : ℝ} (hy : 0 ≤ y) :
+    Integrable (coshProfileDerivative y) := by
+  refine ((integrable_coshProfile hy).norm.const_mul (1 / 2)).mono'
+    ?_ ?_
+  · have hc : Continuous (fun t : ℝ => (y + Real.cosh t) ^ (-3 / 2 : ℝ)) :=
+      Continuous.rpow_const (by fun_prop)
+        (fun t => Or.inl (add_pos_of_nonneg_of_pos hy (Real.cosh_pos t)).ne')
+    have hg : Continuous (coshProfileDerivative y) :=
+      continuous_ofReal.comp ((continuous_const.mul Real.continuous_sinh).mul hc)
+    exact hg.aestronglyMeasurable
+  · exact Filter.Eventually.of_forall (norm_coshProfileDerivative_le hy)
+
+private theorem gamma_half_eq_sqrt_pi :
+    Gamma (1 / 2 : ℂ) = (Real.sqrt Real.pi : ℂ) := by
+  rw [Complex.Gamma_one_half_eq, Real.sqrt_eq_rpow, Complex.ofReal_cpow Real.pi_pos.le]
+  push_cast
+  rfl
+
+private theorem inv_cpow_cosh_eq_coshProfile {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
+    (((y : ℂ) + (Real.cosh t : ℂ)) ^ (1 / 2 : ℂ))⁻¹ = coshProfile y t := by
+  have ht : 0 ≤ y + Real.cosh t := add_nonneg hy (Real.cosh_pos t).le
+  rw [← Complex.ofReal_add, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num,
+    ← Complex.ofReal_cpow ht, ← Complex.ofReal_inv, ← Real.rpow_neg ht]
+  congr 2
+  ring
+
+private theorem coshIntegral_prefactor (τ : ℝ) :
+    (Real.sqrt 2 : ℂ) * Gamma (1 / 2 : ℂ) /
+        ((Real.sqrt Real.pi : ℂ) * Gamma (degree τ + 1) * Gamma (-degree τ)) =
+      (Real.sqrt 2 : ℂ) * Real.cosh (τ * Real.pi) / Real.pi := by
+  let ν := degree τ
+  change _ / ((_ : ℂ) * Gamma (ν + 1) * Gamma (-ν)) = _
+  have hp : Gamma (ν + 1) * Gamma (-ν) = ((Real.pi / Real.cosh (τ * Real.pi) : ℝ) : ℂ) := by
+    rw [show ν + 1 = 1 / 2 + I * τ by unfold ν degree; ring,
+      show -ν = 1 / 2 - I * τ by unfold ν degree; ring]
+    have hn := (DLMF.Gamma.Gamma_half_add_mul_I τ).2
+    rw [mul_comm Real.pi τ] at hn
+    exact (DLMF.Gamma.Gamma_half_add_mul_I τ).1.trans (by exact_mod_cast hn)
+  rw [gamma_half_eq_sqrt_pi, mul_assoc, hp, ofReal_div]
+  have hcosh : (Real.cosh (τ * Real.pi) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.cosh_pos _).ne'
+  have hpi : (Real.sqrt Real.pi : ℂ) ≠ 0 :=
+      ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
+  field_simp [hcosh, hpi, ofReal_ne_zero.mpr Real.pi_pos.ne']
+
+private theorem integral_coshProfile_mul_cos {y : ℝ} (hy : 1 < y) (τ : ℝ) :
+    (∫ t in Ioi (0 : ℝ), (Real.cos (τ * t) : ℂ) * coshProfile y t) =
+      ((Real.pi / (Real.sqrt 2 * Real.cosh (τ * Real.pi)) : ℝ) : ℂ) *
+        associatedP (degree τ) 0 y := by
+  let ν := degree τ
+  let K : ℝ → ℂ := fun t => (Real.cos (τ * t) : ℂ) * coshProfile y t
+  let c : ℂ := (Real.sqrt 2 : ℂ) * Real.cosh (τ * Real.pi) / Real.pi
+  have hA : 0 < (0 - ν).re := by simp [ν, degree]; norm_num
+  have hB : -1 < ((0 : ℂ) + ν).re := by simp [ν, degree]; norm_num
+  have h := associatedP_cosh_integral hA hB hy
+  simp only [zero_add, add_zero, zero_sub, neg_zero, zero_div, cpow_zero, mul_one] at h
+  have hcosh (t : ℝ) : Complex.cosh ((ν + 1 / 2) * t) = (Real.cos (τ * t) : ℂ) := by
+    rw [show (ν + 1 / 2) * t = ((τ * t : ℝ) : ℂ) * I by dsimp [ν, degree]; push_cast; ring,
+      Complex.cosh_mul_I, Complex.ofReal_cos]
+  have hy0 : 0 ≤ y := by linarith
+  have hInt : Integrable K := by
+    refine (integrable_coshProfile hy0).norm.mono' ?_ (Filter.Eventually.of_forall fun t => ?_)
+    · exact (continuous_ofReal.comp (Real.continuous_cos.comp (continuous_const.mul continuous_id))
+        |>.mul (continuous_coshProfile hy0)).aestronglyMeasurable
+    · simp only [K, norm_mul, norm_real, Real.norm_eq_abs]
+      exact mul_le_of_le_one_left (norm_nonneg _) (Real.abs_cos_le_one _)
+  let rawIntegrand (t : ℝ) : ℂ :=
+    (Real.sqrt 2 : ℂ) * Gamma (1 / 2 : ℂ) /
+      ((Real.sqrt Real.pi : ℂ) * Gamma (ν + 1) * Gamma (-ν)) *
+      Complex.cosh ((ν + 1 / 2) * t) / (((y : ℂ) + (Real.cosh t : ℂ)) ^ (1 / 2 : ℂ))
+  change HasIntegralAtTop rawIntegrand 0 (associatedP ν 0 y) at h
+  have heq : rawIntegrand = fun t => c * K t := by
+    funext t
+    dsimp only [rawIntegrand, K]
+    rw [coshIntegral_prefactor, hcosh, div_eq_mul_inv, inv_cpow_cosh_eq_coshProfile hy0, mul_assoc]
+  rw [heq] at h
+  have h' := hasIntegralAtTop_of_integrableOn ((hInt.const_mul c).integrableOn (s := Ioi (0 : ℝ)))
+  have he := tendsto_nhds_unique h.2 h'.2
+  rw [integral_const_mul] at he
+  have hsqrt : (Real.sqrt 2 : ℂ) ≠ 0 :=
+    ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
+  have hc : c ≠ 0 :=
+    div_ne_zero (mul_ne_zero hsqrt (ofReal_ne_zero.mpr (Real.cosh_pos _).ne'))
+      (ofReal_ne_zero.mpr Real.pi_pos.ne')
+  change _ = _ * associatedP ν 0 y
+  rw [he, ← mul_assoc, show ((Real.pi / (Real.sqrt 2 * Real.cosh (τ * Real.pi)) : ℝ) : ℂ) =
+    c⁻¹ by
+      push_cast [c]
+      simp only [div_eq_mul_inv, mul_inv, inv_inv]
+      ring,
+    inv_mul_cancel₀ hc, one_mul]
+
+private theorem fourier_coshProfile_eq_cos {y : ℝ} (hy : 0 ≤ y) (ξ : ℝ) :
+    𝓕 (coshProfile y) ξ =
+      2 * ∫ t in Ioi (0 : ℝ), (Real.cos (frequency ξ * t) : ℂ) * coshProfile y t := by
+  let ψ : ℝ → ℂ := fun t => exp (-((frequency ξ * t : ℝ) : ℂ) * I) * coshProfile y t
+  have hψ : Integrable ψ := by
+    refine (integrable_coshProfile hy).norm.mono' ?_ (Filter.Eventually.of_forall fun t => ?_)
+    · have hcont : Continuous fun t : ℝ => exp (-((frequency ξ * t : ℝ) : ℂ) * I) := by fun_prop
+      exact (hcont.mul (continuous_coshProfile hy)).aestronglyMeasurable
+    · have hnorm : ‖exp (-((frequency ξ * t : ℝ) : ℂ) * I)‖ = 1 := by
+        rw [norm_exp_mul_I, neg_im, ofReal_im, neg_zero, neg_zero, Real.exp_zero]
+      dsimp only [ψ]
+      rw [norm_mul, hnorm, one_mul]
+  have hψeq : 𝓕 (coshProfile y) ξ = ∫ t, ψ t := by
+    rw [Real.fourier_real_eq_integral_exp_smul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+    simp only [ψ, frequency, smul_eq_mul, ← ofReal_neg]
+    congr 3
+    ring_nf
+  rw [hψeq, integral_eq_integral_Ioi_add_neg hψ, ← integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+  have he : coshProfile y (-t) = coshProfile y t := by simp only [coshProfile, Real.cosh_neg]
+  simp only [ψ, he, mul_neg, ofReal_neg, neg_neg, Complex.exp_mul_I, Complex.cos_neg,
+    Complex.sin_neg, Complex.ofReal_cos]
+  ring
+
+private theorem fourier_coshProfile {y : ℝ} (hy : 1 < y) (ξ : ℝ) :
+    𝓕 (coshProfile y) ξ =
+      ((Real.sqrt 2 * Real.pi / Real.cosh (frequency ξ * Real.pi) : ℝ) : ℂ) *
+        associatedP (degree (frequency ξ)) 0 y := by
+  rw [fourier_coshProfile_eq_cos (by linarith : 0 ≤ y), integral_coshProfile_mul_cos hy,
+    ← mul_assoc]
+  congr 1
+  rw [← ofReal_ofNat, ← ofReal_mul]
+  congr 1
+  have hs : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
+  field_simp
+  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+
+private theorem fourier_coshProfileDerivative {y : ℝ} (hy : 1 < y) (ξ : ℝ) :
+    𝓕 (coshProfileDerivative y) ξ =
+      I * (frequency ξ : ℂ) *
+        ((Real.sqrt 2 * Real.pi / Real.cosh (frequency ξ * Real.pi) : ℝ) : ℂ) *
+        associatedP (degree (frequency ξ)) 0 y := by
+  have hy0 : 0 ≤ y := by linarith
+  have hd : deriv (coshProfile y) = coshProfileDerivative y := by
+    funext t
+    exact (hasDerivAt_coshProfile hy0 t).deriv
+  have hf := Real.fourier_deriv (integrable_coshProfile hy0)
+    (fun t => (hasDerivAt_coshProfile hy0 t).differentiableAt)
+    (hd.symm ▸ integrable_coshProfileDerivative hy0)
+  rw [hd] at hf
+  rw [hf]
+  simp only [smul_eq_mul, fourier_coshProfile hy, frequency,
+    ofReal_mul, ofReal_ofNat]
+  ring
+
+private theorem frequency_neg (ξ : ℝ) : frequency (-ξ) = -frequency ξ := by
+  simp only [frequency, mul_neg]
+
+private theorem frequency_pos {ξ : ℝ} (hξ : 0 < ξ) : 0 < frequency ξ := by
+  unfold frequency
+  positivity
+
+private theorem associatedP_degree_neg {y : ℝ} (hy : 1 < y) (τ : ℝ) :
+    associatedP (degree (-τ)) 0 y = associatedP (degree τ) 0 y := by
+  rw [show degree (-τ) = -degree τ - 1 by unfold degree; push_cast; ring]
+  exact associatedP_reflect_degree _ _ (LaplaceIntegrals.one_lt_mem hy)
+
+private theorem fourier_coshProfileDerivative_neg {y : ℝ} (hy : 1 < y) (ξ : ℝ) :
+    𝓕 (coshProfileDerivative y) (-ξ) = -(𝓕 (coshProfileDerivative y) ξ) := by
+  simp only [fourier_coshProfileDerivative hy, frequency_neg, neg_mul, Real.cosh_neg,
+    associatedP_degree_neg hy, ofReal_neg, mul_neg]
+
+private theorem div_sinh_le_exponential {τ : ℝ} (hτ : 0 < τ) :
+    τ / Real.sinh (τ * Real.pi) ≤ (2 / Real.pi) * Real.exp (-(τ * Real.pi / 2)) := by
+  have ht : 0 < τ * Real.pi / 2 := half_pos (mul_pos hτ Real.pi_pos)
+  have hc := half_exp_abs_le_cosh (τ * Real.pi / 2)
+  rw [abs_of_pos ht] at hc
+  have hs : τ * Real.pi / 2 ≤ Real.sinh (τ * Real.pi / 2) :=
+    Real.self_le_sinh_iff.mpr ht.le
+  have hsh : (τ * Real.pi / 2) * Real.exp (τ * Real.pi / 2) ≤ Real.sinh (τ * Real.pi) := by
+    conv_rhs => rw [show τ * Real.pi = 2 * (τ * Real.pi / 2) by ring, Real.sinh_two_mul]
+    have h := mul_le_mul hs hc (half_pos (Real.exp_pos _)).le (Real.sinh_nonneg_iff.mpr ht.le)
+    linarith
+  rw [div_le_iff₀ (Real.sinh_pos_iff.mpr (mul_pos hτ Real.pi_pos))]
+  calc
+    _ = ((2 / Real.pi) * Real.exp (-(τ * Real.pi / 2))) *
+        ((τ * Real.pi / 2) * Real.exp (τ * Real.pi / 2)) := by
+      rw [Real.exp_neg]
+      field_simp [Real.pi_ne_zero, (Real.exp_pos _).ne']
+    _ ≤ _ := mul_le_mul_of_nonneg_left hsh (by positivity)
+
+private theorem norm_fourier_coshProfileDerivative_le {y ξ : ℝ} (hy : 1 < y) (hξ : 0 < ξ) :
+    ‖𝓕 (coshProfileDerivative y) ξ‖ ≤
+      (4 * Real.sqrt 2 * (∫ t, ‖rayKernel y t‖) / Real.pi) *
+        Real.exp (-(Real.pi ^ 2 * ξ)) := by
+  let τ := frequency ξ
+  let M := ∫ t, ‖rayKernel y t‖
+  have hτ : 0 < τ := frequency_pos hξ
+  have hsh : 0 < Real.sinh (τ * Real.pi) := Real.sinh_pos_iff.mpr (mul_pos hτ Real.pi_pos)
+  have hQ (w : ℝ) : ‖associatedQ (degree (frequency w)) 0 y‖ ≤ M := by
+    rw [← fourier_rayKernel hy]
+    exact Real.norm_fourier_le_integral_norm _ _
+  have hQdiff : ‖associatedQ (degree (-τ)) 0 y - associatedQ (degree τ) 0 y‖ ≤ 2 * M := by
+    have := (norm_sub_le _ _).trans (add_le_add (by simpa only [frequency_neg] using hQ (-ξ))
+      (hQ ξ))
+    simpa only [two_mul] using this
+  have he : (Real.sinh (τ * Real.pi) : ℂ) * 𝓕 (coshProfileDerivative y) ξ =
+      (Real.sqrt 2 : ℂ) * τ * (associatedQ (degree (-τ)) 0 y - associatedQ (degree τ) 0 y) := by
+    rw [fourier_coshProfileDerivative hy, associatedQ_degree_difference hy hτ,
+      Real.tanh_eq_sinh_div_cosh]
+    simp only [ofReal_div, ofReal_mul]
+    unfold τ
+    ring
+  have hnorm := congrArg norm he
+  simp only [norm_mul, norm_real, Real.norm_of_nonneg hsh.le, Real.norm_of_nonneg hτ.le,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _)] at hnorm
+  have hM : 0 ≤ M := integral_nonneg fun _ => norm_nonneg _
+  calc
+    _ ≤ (Real.sqrt 2 * (2 * M)) * (τ / Real.sinh (τ * Real.pi)) := by
+      rw [← mul_div_assoc, le_div_iff₀ hsh, mul_comm _ (Real.sinh _), hnorm]
+      calc
+        _ ≤ Real.sqrt 2 * τ * (2 * M) := mul_le_mul_of_nonneg_left hQdiff (by positivity)
+        _ = _ := by ring
+    _ ≤ (Real.sqrt 2 * (2 * M)) * ((2 / Real.pi) * Real.exp (-(τ * Real.pi / 2))) :=
+      mul_le_mul_of_nonneg_left (div_sinh_le_exponential hτ) (by positivity)
+    _ = _ := by
+      rw [show τ * Real.pi / 2 = Real.pi ^ 2 * ξ by unfold τ frequency; ring]
+      ring
+
+private theorem integrable_fourier_coshProfileDerivative {y : ℝ} (hy : 1 < y) :
+    Integrable (𝓕 (coshProfileDerivative y)) := by
+  let C := 4 * Real.sqrt 2 * (∫ t, ‖rayKernel y t‖) / Real.pi
+  have hC : 0 ≤ C := by
+    unfold C
+    exact div_nonneg (mul_nonneg (by positivity) (integral_nonneg fun _ => norm_nonneg _))
+      Real.pi_pos.le
+  have hfcont : Continuous (𝓕 (coshProfileDerivative y)) := by
+    exact VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (innerSL ℝ).continuous₂ (integrable_coshProfileDerivative (by linarith : 0 ≤ y))
+  refine ((TauCeti.integrable_exp_neg_mul_abs (sq_pos_of_pos Real.pi_pos)).const_mul C).mono'
+    hfcont.aestronglyMeasurable (Filter.Eventually.of_forall fun ξ => ?_)
+  have he : ‖𝓕 (coshProfileDerivative y) ξ‖ = ‖𝓕 (coshProfileDerivative y) |ξ|‖ := by
+    rcases le_or_gt 0 ξ with h | h
+    · rw [abs_of_nonneg h]
+    · rw [abs_of_neg h, fourier_coshProfileDerivative_neg hy, norm_neg]
+  rw [he]
+  rcases eq_or_lt_of_le (abs_nonneg ξ) with h | h
+  · rw [← h, fourier_coshProfileDerivative hy, frequency, mul_zero, ofReal_zero, mul_zero,
+      zero_mul, zero_mul, norm_zero, mul_zero, neg_zero, Real.exp_zero, mul_one]
+    exact hC
+  · exact norm_fourier_coshProfileDerivative_le hy h
+
+/-! An elementary primitive evaluates the pairing of the ray kernel and the profile derivative. -/
+
+private def abelPrimitive (x y t : ℝ) : ℝ :=
+  Real.sqrt (1 - (x + y) / (y + Real.cosh t)) / (Real.sqrt 2 * (x + y))
+
+private def abelDerivative (x y t : ℝ) : ℝ :=
+  (Real.sqrt (2 * (Real.cosh t - x)))⁻¹ *
+    (Real.sinh t / 2 * (y + Real.cosh t) ^ (-3 / 2 : ℝ))
+
+private theorem hasDerivAt_abelPrimitive {x y t : ℝ} (hx : 1 < x) (hy : 1 < y)
+    (ht : Real.arcosh x < t) :
+    HasDerivAt (abelPrimitive x y) (abelDerivative x y t) t := by
+  let a := x + y
+  let u := Real.cosh t - x
+  let v := y + Real.cosh t
+  have ha : 0 < a := by unfold a; linarith
+  have ht0 := (Real.arcosh_nonneg hx.le).trans ht.le
+  have hcosh : x < Real.cosh t := by
+    rw [← Real.cosh_arcosh hx.le, Real.cosh_lt_cosh,
+      abs_of_nonneg (Real.arcosh_nonneg hx.le), abs_of_nonneg ht0]
+    exact ht
+  have hu : 0 < u := sub_pos.mpr hcosh
+  have hv : 0 < v := by unfold v; linarith
+  have he : 1 - a / v = u / v := by
+    rw [sub_div' hv.ne', one_mul]
+    congr 1
+    unfold a u v
+    ring
+  have hpos : 0 < 1 - a / v := he ▸ div_pos hu hv
+  have hquot := (hasDerivAt_const t a).div ((Real.hasDerivAt_cosh t).const_add y) hv.ne'
+  have hinner := (hasDerivAt_const t (1 : ℝ)).sub hquot
+  have hderiv := (hinner.sqrt hpos.ne').div_const (Real.sqrt 2 * a)
+  convert hderiv using 1
+  · rfl
+  · unfold abelDerivative
+    change _ = (0 - (0 * v - a * Real.sinh t) / v ^ 2) /
+        (2 * Real.sqrt (1 - a / v)) / (Real.sqrt 2 * a)
+    have hs : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
+    have hsu : Real.sqrt u ≠ 0 := (Real.sqrt_pos.mpr hu).ne'
+    have hsv : Real.sqrt v ≠ 0 := (Real.sqrt_pos.mpr hv).ne'
+    have hpower : v ^ (-3 / 2 : ℝ) = Real.sqrt v / v ^ (2 : ℕ) := by
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_sub hv]
+      norm_num
+    rw [he, Real.sqrt_div hu.le, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), hpower]
+    field_simp [ha.ne', hv.ne', hs, hsu, hsv]
+    change Real.sinh t * a * Real.sqrt u = Real.sqrt u * _
+    ring
+
+private theorem continuous_abelPrimitive {x y : ℝ} (hy : 1 < y) :
+    Continuous (abelPrimitive x y) := by
+  unfold abelPrimitive
+  have h : Continuous (fun t => y + Real.cosh t) := by fun_prop
+  have hyc (t : ℝ) : y + Real.cosh t ≠ 0 := by linarith [Real.cosh_pos t]
+  exact ((continuous_const.sub (continuous_const.div h hyc)).sqrt).div_const _
+
+private theorem tendsto_abelPrimitive {x y : ℝ} :
+    Tendsto (abelPrimitive x y) atTop (𝓝 (1 / (Real.sqrt 2 * (x + y)))) := by
+  have hcosh : Tendsto Real.cosh atTop atTop := by
+    apply tendsto_atTop_mono' atTop (f₁ := fun t => Real.exp t / 2)
+    · filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+      simpa only [abs_of_nonneg ht] using half_exp_abs_le_cosh t
+    · simp only [div_eq_mul_inv, mul_comm (Real.exp _)]
+      exact Real.tendsto_exp_atTop.const_mul_atTop (by norm_num)
+  have h := tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_left _ y hcosh)
+  have h₁ : Tendsto (fun t => 1 - (x + y) / (y + Real.cosh t)) atTop (𝓝 1) := by
+    simpa only [Function.comp_apply, div_eq_mul_inv, mul_zero, sub_zero] using
+      (tendsto_const_nhds.sub (h.const_mul (x + y)) :
+        Tendsto _ _ (𝓝 (1 - (x + y) * 0)))
+  unfold abelPrimitive
+  simpa only [Real.sqrt_one] using h₁.sqrt.div_const (Real.sqrt 2 * (x + y))
+
+private theorem integral_rayKernel_mul_coshProfileDerivative {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
+    (∫ t, rayKernel x t * coshProfileDerivative y t) =
+      -(1 / (Real.sqrt 2 * (x + y)) : ℝ) := by
+  have hnonneg : ∀ t ∈ Ioi (Real.arcosh x), 0 ≤ abelDerivative x y t := by
+    intro t ht
+    have ht0 := (Real.arcosh_nonneg hx.le).trans (mem_Ioi.mp ht).le
+    have hs := Real.sinh_nonneg_iff.mpr ht0
+    have hc : 0 ≤ y + Real.cosh t := by linarith [Real.cosh_pos t]
+    unfold abelDerivative
+    positivity
+  have h := integral_Ioi_of_hasDerivAt_of_nonneg
+    (continuous_abelPrimitive hy).continuousAt.continuousWithinAt
+    (fun t ht => hasDerivAt_abelPrimitive hx hy (mem_Ioi.mp ht)) hnonneg tendsto_abelPrimitive
+  have hzero : abelPrimitive x y (Real.arcosh x) = 0 := by
+    unfold abelPrimitive
+    rw [Real.cosh_arcosh hx.le, add_comm y x, div_self (by linarith : x + y ≠ 0),
+      sub_self, Real.sqrt_zero, zero_div]
+  rw [hzero, sub_zero] at h
+  have he (t : ℝ) : rayKernel x t * coshProfileDerivative y t =
+      (Ioi (Real.arcosh x)).indicator (fun s => -(abelDerivative x y s : ℂ)) t := by
+    by_cases ht : t ∈ Ioi (Real.arcosh x)
+    · simp only [rayKernel, coshProfileDerivative, abelDerivative, indicator_of_mem ht,
+        ofReal_mul, ofReal_inv, ofReal_div, ofReal_neg, ofReal_one, ofReal_ofNat]
+      ring
+    · simp only [rayKernel, indicator_of_notMem ht, zero_mul]
+  simp_rw [he]
+  rw [integral_indicator measurableSet_Ioi, integral_neg, integral_complex_ofReal, h]
+
+/-! Bilinear Parseval and the connection formula turn the pairing into the product transform. -/
+
+private def productIntegrand (x y τ : ℝ) : ℂ :=
+  Real.pi * τ * Real.tanh (τ * Real.pi) / Real.cosh (τ * Real.pi) *
+    associatedP (degree τ) 0 x * associatedP (degree τ) 0 y
+
+private def fourierProduct (x y ξ : ℝ) : ℂ :=
+  𝓕 (rayKernel x) (-ξ) * 𝓕 (coshProfileDerivative y) ξ
+
+private def foldScale : ℂ := -(Real.sqrt 2 * Real.pi : ℝ)
+
+private theorem foldScale_ne_zero : foldScale ≠ 0 := by
+  unfold foldScale
+  exact neg_ne_zero.mpr (ofReal_ne_zero.mpr (mul_pos (Real.sqrt_pos.mpr (by norm_num))
+    Real.pi_pos).ne')
+
+private theorem fourierProduct_add_neg {x y ξ : ℝ} (hx : 1 < x) (hy : 1 < y) (hξ : 0 < ξ) :
+    fourierProduct x y ξ + fourierProduct x y (-ξ) =
+      foldScale * productIntegrand x y (frequency ξ) := by
+  unfold fourierProduct
+  rw [neg_neg, fourier_coshProfileDerivative_neg hy, mul_neg, ← sub_eq_add_neg, ← sub_mul]
+  simp only [fourier_rayKernel hx, frequency_neg]
+  rw [associatedQ_degree_difference hx (frequency_pos hξ),
+    fourier_coshProfileDerivative hy]
+  unfold foldScale productIntegrand
+  simp only [ofReal_div, ofReal_mul]
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
+private theorem integrable_fourierProduct {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
+    Integrable (fourierProduct x y) := by
+  have hc : Continuous (𝓕 (rayKernel x)) :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (innerSL ℝ).continuous₂ (integrable_rayKernel hx)
+  exact (integrable_fourier_coshProfileDerivative hy).bdd_mul
+    (hc.comp continuous_neg).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun ξ => Real.norm_fourier_le_integral_norm _ (-ξ))
+
+private theorem integrableOn_of_fourier_fold {F f : ℝ → ℂ} (hF : Integrable F)
+    (heq : ∀ ξ ∈ Ioi (0 : ℝ), F ξ + F (-ξ) = foldScale * f (frequency ξ)) :
+    IntegrableOn f (Ioi (0 : ℝ)) := by
+  have hneg : Integrable (fun ξ => F (-ξ)) :=
+    (volume.measurePreserving_neg).integrable_comp_of_integrable hF
+  have hpair : IntegrableOn (fun ξ => F ξ + F (-ξ)) (Ioi (0 : ℝ)) :=
+    (hF.add hneg).integrableOn
+  have hscaled : IntegrableOn (fun ξ => foldScale * f (frequency ξ)) (Ioi (0 : ℝ)) :=
+    hpair.congr_fun heq measurableSet_Ioi
+  have hbase : Integrable (fun ξ => f (frequency ξ)) (volume.restrict (Ioi (0 : ℝ))) :=
+    (integrable_const_mul_iff (isUnit_iff_ne_zero.mpr foldScale_ne_zero) _).mp hscaled
+  have hscale : IntegrableOn (fun ξ => f ((2 * Real.pi) * ξ)) (Ioi (0 : ℝ)) := hbase
+  have hequiv := integrableOn_Ioi_comp_mul_left_iff f 0
+    (a := 2 * Real.pi) (by positivity)
+  simpa only [mul_zero] using hequiv.mp hscale
+
+private theorem integrableOn_productIntegrand {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
+    IntegrableOn (productIntegrand x y) (Ioi 0) :=
+  integrableOn_of_fourier_fold (F := fourierProduct x y) (f := productIntegrand x y)
+    (integrable_fourierProduct hx hy) fun _ hξ => fourierProduct_add_neg hx hy (mem_Ioi.mp hξ)
+
+private theorem integral_fourierProduct {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
+    (∫ ξ, fourierProduct x y ξ) =
+      foldScale * ((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ τ in Ioi 0, productIntegrand x y τ := by
+  rw [integral_eq_integral_Ioi_add_neg (integrable_fourierProduct hx hy)]
+  calc
+    _ = ∫ ξ in Ioi 0, foldScale * productIntegrand x y (frequency ξ) :=
+      setIntegral_congr_fun measurableSet_Ioi fun ξ hξ =>
+        fourierProduct_add_neg hx hy (mem_Ioi.mp hξ)
+    _ = _ := by
+      rw [integral_const_mul]
+      simp only [frequency]
+      rw [integral_comp_mul_left_Ioi _ _ (by positivity)]
+      simp only [mul_zero, Complex.real_smul, ofReal_inv, ← mul_assoc]
+
+private theorem hasIntegralAtTop {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
+    HasIntegralAtTop (productIntegrand x y) 0 (1 / (y + x : ℂ)) := by
+  have h := Real.integral_mul_eq_integral_fourier_neg_mul
+    (integrable_rayKernel hx) (integrable_coshProfileDerivative (by linarith : 0 ≤ y))
+    (integrable_fourier_coshProfileDerivative hy)
+  change _ = ∫ ξ, fourierProduct x y ξ at h
+  rw [integral_rayKernel_mul_coshProfileDerivative hx hy, integral_fourierProduct hx hy] at h
+  have hc : (((2 * Real.pi : ℝ) : ℂ)⁻¹) ≠ 0 :=
+    inv_ne_zero (ofReal_ne_zero.mpr (mul_pos two_pos Real.pi_pos).ne')
+  have heq : (∫ τ in Ioi 0, productIntegrand x y τ) = 1 / (y + x : ℂ) := by
+    apply mul_left_cancel₀ (mul_ne_zero foldScale_ne_zero hc)
+    rw [← h]
+    unfold foldScale
+    push_cast
+    have hs : (Real.sqrt 2 : ℂ) ^ 2 = 2 := by
+      exact_mod_cast Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+    have hne : (x : ℂ) + y ≠ 0 := by exact_mod_cast (by linarith : x + y ≠ 0)
+    have hp : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+    rw [add_comm (y : ℂ) x]
+    field_simp [hne, hp, ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne']
+    ring_nf
+    rw [hs]
+  rw [← heq]
+  exact hasIntegralAtTop_of_integrableOn (integrableOn_productIntegrand hx hy)
+
+end ConicalProductTransform
+
 /-- DLMF 14.20.14: for `x, y > 1`, the improper integral `∫₀^∞ π τ tanh(τπ)/cosh(τπ) P_{-1/2+iτ}(x)
 P_{-1/2+iτ}(y) dτ` converges to `1/(x+y)`. -/
 @[dlmf 14.20.E14]
@@ -715,6 +1315,6 @@ theorem conical_product_transform {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
     HasIntegralAtTop (fun τ : ℝ =>
         π*τ*Real.tanh (τ*π)/Real.cosh (τ*π)*associatedP (-1/2+I*τ) 0 x*associatedP (-1/2+I*τ) 0 y) 0
         (1/(y+x:ℂ)) := by
-  sorry
+  exact ConicalProductTransform.hasIntegralAtTop hx hy
 
 end DLMF.Legendre

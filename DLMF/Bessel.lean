@@ -31,6 +31,7 @@ public import DLMF.Bessel.RealAxisBounds
 public import DLMF.Bessel.RegularizedSeries
 public import DLMF.Bessel.BesselIntegral
 public import DLMF.Bessel.Elementary
+public import DLMF.Bessel.PoissonIntegralReal
 public import DLMF.Bessel.KIntegrals
 public import DLMF.Bessel.KIntegralRep
 public import DLMF.Bessel.KIntegralKernel
@@ -56,6 +57,7 @@ public import DLMF.Bessel.Sonine
 public import DLMF.Bessel.BookIntegralTransforms
 public import DLMF.Bessel.SphericalSeriesTools
 public import DLMF.Bessel.SphericalProductTools
+public import DLMF.Bessel.SphericalKernel
 public import DLMF.Bessel.JMellin
 public import DLMF.Bessel.KMellin
 public import DLMF.Bessel.SturmZeros

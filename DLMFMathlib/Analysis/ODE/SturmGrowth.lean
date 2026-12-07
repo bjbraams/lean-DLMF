@@ -9,9 +9,11 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Growth bounds for solutions of `y'' = P(x) y`
@@ -198,5 +200,76 @@ theorem one_le_deriv_of_initial_zero_one {p y y' : ℝ → ℝ} {L s : ℝ} (hL 
     nlinarith [sq_nonneg (s * y x)]
   have hyc : Continuous y' := continuous_iff_continuousAt.mpr fun x => (hy' x).continuousAt
   exact one_le_of_one_le_sq_of_continuous hyc h1 hsq ⟨hL, le_rfl⟩
+
+/-- A forced scalar second-order equation on a compact interval with zero initial data
+is bounded, together with its first derivative, by the Grönwall estimate for its forcing. -/
+theorem norm_prod_le_mul_exp_of_hasDerivAt_of_zero {u u' V f : ℝ → ℝ} {a b K η : ℝ}
+    (hK : 1 ≤ K) (hη : 0 ≤ η) (hu : ∀ x ∈ Icc a b, HasDerivAt u (u' x) x)
+    (hu' : ∀ x ∈ Icc a b, HasDerivAt u' (V x * u x + f x) x)
+    (hV : ∀ x ∈ Icc a b, |V x| ≤ K) (hf : ∀ x ∈ Icc a b, |f x| ≤ η)
+    (h0 : u a = 0) (h1 : u' a = 0) {x : ℝ} (hx : x ∈ Icc a b) :
+    ‖(u x, u' x)‖ ≤ η * exp (K * (b - a)) := by
+  let U (x : ℝ) := (u x, u' x)
+  let U' (x : ℝ) := (u' x, V x * u x + f x)
+  have hD (x : ℝ) (hx : x ∈ Icc a b) : HasDerivAt U (U' x) x :=
+    (hu x hx).prodMk (hu' x hx)
+  have hBound (x : ℝ) (hx : x ∈ Ico a b) : ‖U' x‖ ≤ K * ‖U x‖ + η := by
+    have H := Ico_subset_Icc_self hx
+    have hnonneg : 0 ≤ ‖U x‖ := norm_nonneg _
+    dsimp only [U']
+    rw [Prod.norm_def, max_le_iff, Real.norm_eq_abs, Real.norm_eq_abs]
+    have hU₀ : |u x| ≤ ‖U x‖ := by
+      dsimp only [U]
+      rw [Prod.norm_def, ← Real.norm_eq_abs]
+      exact le_max_left _ _
+    have hU₁ : |u' x| ≤ ‖U x‖ := by
+      dsimp only [U]
+      rw [Prod.norm_def, ← Real.norm_eq_abs]
+      exact le_max_right _ _
+    constructor
+    · linarith [le_mul_of_one_le_left hnonneg hK]
+    · refine (abs_add_le ..).trans ?_
+      rw [abs_mul]
+      exact add_le_add (mul_le_mul (hV x H) hU₀ (abs_nonneg _) (by linarith)) (hf x H)
+  have H := norm_le_gronwallBound_of_norm_deriv_right_le
+    (f := U) (f' := U') (fun x hx => (hD x hx).continuousAt.continuousWithinAt)
+    (fun x hx => (hD x (Ico_subset_Icc_self hx)).hasDerivWithinAt)
+    (show ‖U a‖ ≤ 0 by simp [U, h0, h1]) hBound x hx
+  rw [gronwallBound_of_K_ne_0 (by linarith : K ≠ 0)] at H
+  simp only [zero_mul, zero_add] at H
+  refine H.trans ?_
+  have hExp : exp (K * (x - a)) ≤ exp (K * (b - a)) := by
+    gcongr
+    exact hx.2
+  have he : 0 ≤ exp (K * (x - a)) - 1 :=
+    sub_nonneg.mpr (one_le_exp_iff.mpr (mul_nonneg (by linarith) (sub_nonneg.mpr hx.1)))
+  calc
+    η / K * (exp (K * (x - a)) - 1) ≤ η * (exp (K * (x - a)) - 1) :=
+      mul_le_mul_of_nonneg_right (div_le_self hη hK) he
+    _ ≤ η * exp (K * (b - a)) := mul_le_mul_of_nonneg_left (by linarith) hη
+
+open MeasureTheory
+
+/-- The energy identity for a forced scalar second-order equation. -/
+theorem integral_sq_deriv_add_potential_mul_sq {u u' V f : ℝ → ℝ} {a b : ℝ}
+    (hu : ∀ x ∈ uIcc a b, HasDerivAt u (u' x) x)
+    (hu' : ∀ x ∈ uIcc a b, HasDerivAt u' (V x * u x + f x) x)
+    (hV : ContinuousOn V (uIcc a b)) (hf : ContinuousOn f (uIcc a b)) :
+    (∫ x in a..b, u' x ^ 2 + V x * u x ^ 2) =
+      u b * u' b - u a * u' a - ∫ x in a..b, u x * f x := by
+  have H (x : ℝ) (hx : x ∈ uIcc a b) : HasDerivAt (fun x => u x * u' x)
+      (u' x ^ 2 + V x * u x ^ 2 + u x * f x) x :=
+    ((hu x hx).mul (hu' x hx)).congr_deriv (by ring)
+  have h₀ : ContinuousOn u (uIcc a b) :=
+    fun x hx => (hu x hx).continuousAt.continuousWithinAt
+  have h₁ : ContinuousOn u' (uIcc a b) :=
+    fun x hx => (hu' x hx).continuousAt.continuousWithinAt
+  have h₂ : IntervalIntegrable (fun x => u' x ^ 2 + V x * u x ^ 2) volume a b :=
+    ((h₁.pow 2).add (hV.mul (h₀.pow 2))).intervalIntegrable
+  have h₃ : IntervalIntegrable (fun x => u x * f x) volume a b :=
+    (h₀.mul hf).intervalIntegrable
+  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt H (h₂.add h₃)
+  rw [intervalIntegral.integral_add h₂ h₃] at he
+  linarith
 
 end ODE
