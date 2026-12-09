@@ -1,0 +1,61 @@
+# Example editorial manifest for a DLMF site build.
+# Each entry groups the Mathlib declarations associated with one DLMF permalink.
+schema_version: 1
+dlmf_release: '1.2.8'
+library:
+  name: Mathlib
+  proof_assistant: Lean
+  lean_version: '4.36.0'
+  repository: https://github.com/leanprover-community/mathlib4
+  revision: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+  documentation_root: https://leanprover-community.github.io/mathlib4_docs
+
+entries:
+  5.8.E1:
+    permalink: https://dlmf.nist.gov/5.8.E1
+    links:
+      - title: Euler’s limit formula for complex arguments
+        declaration: Complex.GammaSeq_tendsto_Gamma
+        module: Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+        source_line: 335
+        relation: full_domain
+        scope: >-
+          Covers the full stated domain. At the excluded poles, Mathlib sets Γ
+          to zero and the sequence is eventually zero.
+        proof_status: checked_without_admissions
+      - title: Euler’s limit formula for real arguments
+        declaration: Real.GammaSeq_tendsto_Gamma
+        module: Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+        source_line: 502
+        relation: special_case
+        scope: Real arguments only, with the same convention at the poles.
+        proof_status: checked_without_admissions
+
+  5.5.E3:
+    permalink: https://dlmf.nist.gov/5.5.E3
+    links:
+      - title: Euler’s reflection formula
+        declaration: Complex.Gamma_mul_Gamma_one_sub
+        module: Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+        source_line: 398
+        relation: full_domain
+        scope: Covers all noninteger complex arguments in DLMF.
+        proof_status: checked_without_admissions
+
+  5.4.E1:
+    permalink: https://dlmf.nist.gov/5.4.E1
+    links:
+      - title: Value of Γ at 1
+        declaration: Complex.Gamma_one
+        module: Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+        source_line: 323
+        relation: component
+        scope: First equality, Γ(1) = 1.
+        proof_status: checked_without_admissions
+      - title: Factorial values of Γ
+        declaration: Complex.Gamma_nat_eq_factorial
+        module: Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+        source_line: 325
+        relation: component
+        scope: Second equality, n! = Γ(n + 1), with the sides exchanged in Mathlib.
+        proof_status: checked_without_admissions

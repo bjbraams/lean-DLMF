@@ -9,6 +9,8 @@ public import DLMF.EllipticIntegrals.Basic.Legendre
 public import DLMF.Elementary.Basic.Gudermannian
 import DLMF.EllipticIntegrals.Inequalities
 import DLMF.EllipticIntegrals.InequalityTools
+import DLMF.EllipticIntegrals.SymmetricLogarithmicBounds
+import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Carlson.Mean.Bounds
 import Carlson.Elliptic.CapacityBound
@@ -319,7 +321,45 @@ theorem incompleteEllipticF_div_sin_mul_log_bounds {φ k : ℝ} (hk0 : 0 < k)
       (incompleteEllipticF φ k).re /
           (Real.sin φ * Real.log (4 / (Real.sqrt (1 - k ^ 2 * Real.sin φ ^ 2) + Real.cos φ))) <
         4 / (2 + (1 + k ^ 2) * Real.sin φ ^ 2) := by
-  sorry
+  let s := Real.sin φ
+  let x := Real.cos φ ^ 2
+  let y := 1 - k ^ 2 * s ^ 2
+  let L := Real.log (4 / (√y + Real.cos φ))
+  have hs : 0 < s := Real.sin_pos_of_pos_of_lt_pi hφ0 (by linarith [Real.pi_pos])
+  have hsSq : s ^ 2 ≤ 1 := by
+    simpa [s] using Real.sin_sq_le_one φ
+  have hc : 0 ≤ Real.cos φ := Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], hφ1⟩
+  have hx : 0 ≤ x := sq_nonneg _
+  have hx' : x ≤ 1 := Real.cos_sq_le_one _
+  have hkSq : k ^ 2 < 1 := (sq_lt_one_iff₀ hk0.le).2 hk1
+  have hy : 0 < y := sub_pos.mpr ((mul_le_of_le_one_right (sq_nonneg _) hsSq).trans_lt hkSq)
+  have hy' : y ≤ 1 := sub_le_self _ (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+  have hxy : x + y < 4 := by linarith
+  have hsum : 0 < √y + Real.cos φ := add_pos_of_pos_of_nonneg (Real.sqrt_pos.mpr hy) hc
+  have hsum' : √y + Real.cos φ ≤ 2 := by
+    have hu := Real.sqrt_le_sqrt hy'
+    linarith [Real.cos_le_one φ, Real.sqrt_one]
+  have hL : 0 < L := Real.log_pos ((one_lt_div hsum).2 (by linarith))
+  have hlog : Real.log (4 / (√x + √y)) = L := by
+    rw [show √x = Real.cos φ from Real.sqrt_sq hc, add_comm]
+  have hb := SymmetricLogarithmicEndpoint.log_lt_re_symmetricEllipticRF_and_mul_re_lt_log hx hy hxy
+  rw [hlog] at hb
+  have heq : (incompleteEllipticF φ k).re / (s * L) =
+      (symmetricEllipticRF x y 1).re / L := by
+    rw [incompleteEllipticF_eq_sin_mul_symmetricEllipticRF hφ0 hφ1]
+    simp only [Complex.mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero]
+    exact mul_div_mul_left _ _ hs.ne'
+  change 1 < (incompleteEllipticF φ k).re / (s * L) ∧
+    (incompleteEllipticF φ k).re / (s * L) < 4 / (2 + (1 + k ^ 2) * s ^ 2)
+  rw [heq]
+  refine ⟨(lt_div_iff₀ hL).2 (by simpa using hb.1), ?_⟩
+  have hh : 1 - (x + y) / 4 = (2 + (1 + k ^ 2) * s ^ 2) / 4 := by
+    dsimp [x, y, s]
+    nlinarith [Real.sin_sq_add_cos_sq φ]
+  rw [hh] at hb
+  have hd : 0 < 2 + (1 + k ^ 2) * s ^ 2 := by positivity
+  apply (div_lt_div_iff₀ hL hd).2
+  nlinarith [hb.2]
 
 /-- DLMF 19.9.16: `F(φ, k) = (2/π) K(k') ln(4/(Δ + cos φ)) - θΔ²` with
 `(sin φ)/8 < θ < (ln 2)/(k² sin φ)`, for `0 < k < 1`, `0 < φ ≤ π/2`; here `θ` is defined by the

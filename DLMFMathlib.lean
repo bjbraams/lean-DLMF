@@ -22,6 +22,7 @@ public import DLMFMathlib.MeasureTheory.Integral.IntervalIntegral
 public import DLMFMathlib.MeasureTheory.Integral.IntervalVariation
 public import DLMFMathlib.MeasureTheory.Integral.WeightedTail
 public import DLMFMathlib.MeasureTheory.Measure.CircleMoments
+public import DLMFMathlib.MeasureTheory.Measure.WeakConvergenceMoments
 public import DLMFMathlib.MeasureTheory.Function.PolynomialMemLp
 public import DLMFMathlib.Order.Set.NthLeast
 public import DLMFMathlib.Analysis.ODE.ContinuousZeroEnumeration
@@ -69,6 +70,7 @@ public import DLMFMathlib.Algebra.Polynomial.PartialFractionNumerator
 public import DLMFMathlib.Algebra.Polynomial.StieltjesRoots
 public import DLMFMathlib.Analysis.Complex.EllipticDivisors
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenExpansion
+public import DLMFMathlib.Analysis.ODE.ExponentialAsymptotics
 public import DLMFMathlib.Analysis.ODE.FormalSeries
 public import DLMFMathlib.Analysis.Integral.ContourLaplace
 public import DLMFMathlib.Combinatorics.PartitionAnalysis
@@ -372,6 +374,7 @@ public import DLMFMathlib.Analysis.ODE.TurningPointCoefficients
 public import DLMFMathlib.Analysis.ODE.TurningPointTailBounds
 public import DLMFMathlib.Analysis.EulerMaclaurin.AbsolutelyContinuous
 public import DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder
+public import DLMFMathlib.Analysis.Complex.ClosedDiskAlgebra
 public import DLMFMathlib.Analysis.Complex.AnalyticCubicCoordinates
 public import DLMFMathlib.Analysis.Complex.ExteriorLaurentAsymptotics
 public import DLMFMathlib.Analysis.Complex.PowerVariation
@@ -636,6 +639,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.ODE.FormalSeries`: formal ordinary and Frobenius coefficient equations.
 * `DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenExpansion`: complex Liouville–Green coefficient
   sequences and remainder bounds.
+* `DLMFMathlib.Analysis.ODE.ExponentialAsymptotics`: normalized exponential solutions for an
+  integrable perturbation of a constant-coefficient second-order equation.
 * `DLMFMathlib.Analysis.Complex.EllipticDivisors`: elliptic residue sums and divisor multiplicities.
 * `DLMFMathlib.Algebra.Polynomial.PartialFractionNumerator`: explicit partial-fraction numerators
   and their highest coefficients.
@@ -1004,6 +1009,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   Euler–Maclaurin with absolutely continuous highest antiderivative.
 * `DLMFMathlib.Analysis.EulerMaclaurin.StrictRemainder`:
   Strict periodic-Bernoulli kernel signs and first-omitted-term factors.
+* `DLMFMathlib.Analysis.Complex.ClosedDiskAlgebra`:
+  The Banach algebra of functions holomorphic inside a closed disk.
 * `DLMFMathlib.Analysis.Complex.AnalyticCubicCoordinates`:
   Analytic coordinates for a coalescing saddle pair.
 * `DLMFMathlib.Analysis.Complex.ExteriorLaurentAsymptotics`:
@@ -1142,6 +1149,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 
 * `DLMFMathlib.MeasureTheory.Integral.WeightedTail`: integration against weighted tails.
 * `DLMFMathlib.MeasureTheory.Measure.CircleMoments`: uniqueness from Laurent moments.
+* `DLMFMathlib.MeasureTheory.Measure.WeakConvergenceMoments`: tightness and convergence of
+  integrals under uniform second moment bounds.
 * `DLMFMathlib.Analysis.Complex.IntegerLattice`: punctured neighborhoods avoid the complex
   integer lattice.
 

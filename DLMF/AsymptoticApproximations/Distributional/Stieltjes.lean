@@ -8,6 +8,10 @@ module
 import TauCeti.Analysis.Complex.SlitPlane
 
 public import DLMF.AsymptoticApproximations.Distributional.Basic
+import DLMF.AsymptoticApproximations.Distributional.Regularization
+import DLMF.AsymptoticApproximations.Distributional.StieltjesKernels
+public import DLMF.AsymptoticApproximations.Distributional.StieltjesPairings
+import DLMF.AsymptoticApproximations.Distributional.StieltjesTail
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import DLMF.Gamma.ComplexBinet
@@ -58,35 +62,6 @@ namespace DLMF.AsymptoticApproximations
 
 /-! ### §2.6(ii) Stieltjes transform -/
 
-/-- DLMF 2.6.17 (with 2.6.18 and 2.6.19): for `0 < α < 1` and `n ≥ 1`, the distribution
-associated with `f` decomposes as
-`⟨f, φ⟩ = ∑_{s<n} a_s ⟨t^{-s-α}, φ⟩ - ∑_{s=1}^{n} c_s ⟨δ^{(s-1)}, φ⟩ + ⟨f_n, φ⟩`
-for every Schwartz function `φ`, with `c_s = (-1)^s 𝓜f(s)/(s-1)!`. In the language of
-distributions this is DLMF 2.6.41. -/
-@[dlmf 2.6.E17, dlmf 2.6.E41]
-theorem functionPairing_eq_of_lt_one {f : ℝ → ℂ} {α : ℝ} {a : ℕ → ℂ}
-    (hf : IsStieltjesExpansion f α a) (hα : α < 1) {M : ℂ → ℂ} (hM : IsMellinContinuation f α M)
-    {n : ℕ} (hn : 1 ≤ n) (u : SchwartzMap ℝ ℂ) :
-    functionPairing f u =
-      ∑ s ∈ range n, a s * powPairing α s u -
-        ∑ s ∈ Icc 1 n, stieltjesDeltaCoeff M s * diracDerivPairing (s - 1) u +
-        remainderPairing n (stieltjesRemainder f α a n) u := by
-  sorry
-
-/-- DLMF 2.6.20 (with 2.6.21): for `α = 1` and `n ≥ 1`,
-`⟨f, φ⟩ = ∑_{s<n} a_s ⟨t^{-s-1}, φ⟩ - ∑_{s=1}^{n} d_s ⟨δ^{(s-1)}, φ⟩ + ⟨f_n, φ⟩`
-for every Schwartz function `φ`, with `d_{s+1}` as in 2.6.21. In the language of
-distributions this is DLMF 2.6.42. -/
-@[dlmf 2.6.E20, dlmf 2.6.E42]
-theorem functionPairing_eq_of_eq_one {f : ℝ → ℂ} {a : ℕ → ℂ}
-    (hf : IsStieltjesExpansion f 1 a) {M : ℂ → ℂ} (hM : IsMellinContinuation f 1 M)
-    {n : ℕ} (hn : 1 ≤ n) (u : SchwartzMap ℝ ℂ) :
-    functionPairing f u =
-      ∑ s ∈ range n, a s * logPowPairing s u -
-        ∑ s ∈ range n, stieltjesLogDeltaCoeff M a s * diracDerivPairing s u +
-        remainderPairing n (stieltjesRemainder f 1 a n) u := by
-  sorry
-
 /-- The iterated derivatives of `φ_ε(t) = e^{-εt}/(t+z)` (Leibniz rule). -/
 private lemma iteratedDeriv_stieltjesTestFunction (ε : ℝ) {z : ℂ} (n : ℕ) {t : ℝ}
     (ht : (t : ℂ) + z ≠ 0) :
@@ -120,34 +95,6 @@ private lemma iteratedDeriv_stieltjesTestFunction (ε : ℝ) {z : ℂ} (n : ℕ)
     rw [iteratedDeriv_eq_iterate, iter_deriv_inv_linear]
     simp
   rw [h1, h2]
-
-/-- `t^{-α}/(1+t)` is integrable on `(0, ∞)` for `0 < α < 1`. -/
-private lemma integrableOn_rpow_neg_div_one_add {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
-    IntegrableOn (fun t : ℝ => t ^ (-α) / (1 + t)) (Ioi 0) := by
-  rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]
-  refine IntegrableOn.union ?_ ?_
-  · have hi : IntegrableOn (fun t : ℝ => t ^ (-α)) (Ioc 0 1) := by
-      have := (intervalIntegral.intervalIntegrable_rpow' (r := -α) (by linarith)
-        (a := 0) (b := 1))
-      rwa [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at this
-    refine hi.mono' ?_ ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall
-      fun t ht => ?_))
-    · exact ((continuousOn_id.rpow_const fun t (ht : t ∈ Ioc (0 : ℝ) 1) =>
-        Or.inl (show t ≠ 0 from ht.1.ne')).div (by fun_prop)
-        fun t (ht : t ∈ Ioc (0 : ℝ) 1) => by linarith [ht.1]).aestronglyMeasurable
-        measurableSet_Ioc
-    · have h0 := Real.rpow_pos_of_pos ht.1 (-α)
-      rw [Real.norm_of_nonneg (by have := ht.1; positivity)]
-      exact div_le_self h0.le (by linarith [ht.1])
-  · have hi := integrableOn_Ioi_rpow_of_lt (a := -α - 1) (by linarith) one_pos
-    refine hi.mono' ?_ ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall
-      fun t (ht : 1 < t) => ?_))
-    · exact ((continuousOn_id.rpow_const fun t (ht : 1 < t) =>
-        Or.inl (show t ≠ 0 by linarith)).div
-        (by fun_prop) fun t (ht : 1 < t) => by linarith).aestronglyMeasurable measurableSet_Ioi
-    · have ht0 : 0 < t := by linarith
-      rw [Real.norm_of_nonneg (by positivity), Real.rpow_sub ht0, Real.rpow_one]
-      exact div_le_div_of_nonneg_left (by positivity) ht0 (by linarith)
 
 /-- The Beta integral `∫₀^∞ t^{-α} (t+x)^{-s-1} dt` for real `x > 0`. -/
 private lemma integral_rpow_neg_div_add_pow_ofReal {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -408,64 +355,6 @@ private lemma tendsto_logPrimitive_atTop {z : ℂ} (hz : z ∈ Complex.slitPlane
   push_cast
   field_simp
   ring
-
-/-- The absolute logarithm divided by `1+x²` is integrable on the positive half-line. -/
-private lemma integrableOn_abs_log_div_one_add_sq :
-    IntegrableOn (fun t : ℝ => |Real.log t| / (1 + t) ^ 2) (Ioi 0) := by
-  rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]
-  refine IntegrableOn.union ?_ ?_
-  · have hi : IntegrableOn (fun t : ℝ => |Real.log t|) (Ioc 0 1) := by
-      have := (intervalIntegral.intervalIntegrable_log' (a := 0) (b := 1)).norm
-      rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at this
-      simpa using this
-    refine hi.mono' ?_ ((ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall
-      fun t ht => ?_))
-    · exact (by fun_prop : Measurable fun t : ℝ => |Real.log t| / (1 + t) ^ 2).aestronglyMeasurable
-    · have h1 : 1 ≤ (1 + t) ^ 2 := one_le_pow₀ (by linarith [ht.1])
-      rw [Real.norm_of_nonneg (by positivity)]
-      exact div_le_self (abs_nonneg _) h1
-  · have hi := (integrableOn_Ioi_rpow_of_lt (a := -(3 / 2)) (by norm_num) one_pos).const_mul 2
-    refine hi.mono' ?_ ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall
-      fun t (ht : 1 < t) => ?_))
-    · exact (by fun_prop : Measurable fun t : ℝ => |Real.log t| / (1 + t) ^ 2).aestronglyMeasurable
-    · have ht0 : 0 < t := by linarith
-      have hl0 : 0 ≤ Real.log t := Real.log_nonneg ht.le
-      have hl := Real.log_le_rpow_div ht0.le (show (0 : ℝ) < 1 / 2 by norm_num)
-      rw [Real.norm_of_nonneg (by positivity), abs_of_nonneg hl0]
-      have hsq : t ^ (2 : ℝ) ≤ (1 + t) ^ 2 := by
-        rw [Real.rpow_two]; nlinarith
-      have hsplit : t ^ (-(3 / 2) : ℝ) = t ^ (1 / 2 : ℝ) / t ^ (2 : ℝ) := by
-        rw [← Real.rpow_sub ht0]; norm_num
-      rw [hsplit]
-      calc Real.log t / (1 + t) ^ 2 ≤ (t ^ (1 / 2 : ℝ) / (1 / 2)) / t ^ (2 : ℝ) := by
-            gcongr
-        _ = _ := by ring
-
-/-- A point of the slit plane stays at distance `≥ κ (1 + t)` from `-t`, `t ≥ 0`. -/
-private lemma exists_mul_one_add_le_norm_ofReal_add {z : ℂ} (hz : z ∈ Complex.slitPlane) :
-    ∃ κ > 0, ∀ t : ℝ, 0 ≤ t → κ * (1 + t) ≤ ‖(t : ℂ) + z‖ := by
-  obtain ⟨κ, hκ, hκt'⟩ := DLMF.Gamma.exists_mul_one_add_le_norm_add hz
-  exact ⟨κ, hκ, fun t ht => by rw [add_comm (t : ℂ)]; exact hκt' t ht⟩
-
-/-- `log t · (t+z)^{-m}` is integrable on `(0, ∞)` for `m ≥ 2`, `z` in the slit plane. -/
-private lemma integrableOn_log_mul_inv_add_pow {z : ℂ} (hz : z ∈ Complex.slitPlane) {m : ℕ}
-    (hm : 2 ≤ m) :
-    IntegrableOn (fun t : ℝ => (Real.log t : ℂ) * (((t : ℂ) + z) ^ m)⁻¹) (Ioi 0) := by
-  obtain ⟨κ, hκ, hκt⟩ := exists_mul_one_add_le_norm_ofReal_add hz
-  refine (integrableOn_abs_log_div_one_add_sq.const_mul ((1 / κ) ^ m)).mono' ?_
-    ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t (ht : 0 < t) => ?_))
-  · exact (by fun_prop : Measurable fun t : ℝ =>
-      (Real.log t : ℂ) * (((t : ℂ) + z) ^ m)⁻¹).aestronglyMeasurable
-  · have h1 := hκt t ht.le
-    have hpos : 0 < κ * (1 + t) := by positivity
-    rw [norm_mul, norm_inv, norm_pow, Complex.norm_real, Real.norm_eq_abs]
-    have hp : (κ * (1 + t)) ^ m ≤ ‖(t : ℂ) + z‖ ^ m := pow_le_pow_left₀ hpos.le h1 m
-    have hq : (1 + t) ^ 2 ≤ (1 + t) ^ m := pow_le_pow_right₀ (by linarith) hm
-    calc |Real.log t| * (‖(t : ℂ) + z‖ ^ m)⁻¹ ≤ |Real.log t| * ((κ * (1 + t)) ^ m)⁻¹ := by
-          gcongr
-      _ = (1 / κ) ^ m * (|Real.log t| / (1 + t) ^ m) := by
-          rw [mul_pow, one_div_pow]; field_simp
-      _ ≤ (1 / κ) ^ m * (|Real.log t| / (1 + t) ^ 2) := by gcongr
 
 /-- `∫₀^∞ log t/(t+z)² dt = log z/z` on the slit plane. -/
 private lemma integral_log_mul_inv_add_sq {z : ℂ} (hz : z ∈ Complex.slitPlane) :
@@ -805,92 +694,6 @@ theorem tendsto_functionPairing_stieltjesTestFunction {f : ℝ → ℂ} {z : ℂ
 
 /-! #### Proof of DLMF 2.6.26 -/
 
-/-- A function integrable on every `(0, R]` is a.e. strongly measurable on `(0, ∞)`. -/
-private lemma aestronglyMeasurable_Ioi_of_integrableOn_Ioc {f : ℝ → ℂ}
-    (hloc : ∀ R : ℝ, 0 < R → IntegrableOn f (Ioc 0 R)) :
-    AEStronglyMeasurable f (volume.restrict (Ioi 0)) := by
-  have hU : Ioi (0 : ℝ) = ⋃ k : ℕ, Ioc 0 ((k : ℝ) + 1) := by
-    ext t
-    simp only [Set.mem_Ioi, mem_iUnion, Set.mem_Ioc]
-    refine ⟨fun ht => ?_, fun ⟨k, hk⟩ => hk.1⟩
-    obtain ⟨k, hk⟩ := exists_nat_ge t
-    exact ⟨k, ht, by linarith⟩
-  rw [hU, aestronglyMeasurable_iUnion_iff]
-  exact fun k => (hloc _ (by positivity)).aestronglyMeasurable
-
-/-- The remainder `f_n` is a.e. strongly measurable on `(0, ∞)`. -/
-private lemma aestronglyMeasurable_stieltjesRemainder {f : ℝ → ℂ} {α : ℝ} {a : ℕ → ℂ}
-    (hf : IsStieltjesExpansion f α a) (n : ℕ) :
-    AEStronglyMeasurable (stieltjesRemainder f α a n) (volume.restrict (Ioi 0)) :=
-  (aestronglyMeasurable_Ioi_of_integrableOn_Ioc hf.locallyIntegrable).sub
-    (by fun_prop : Measurable fun t : ℝ =>
-      ∑ s ∈ range n, a s * ((t ^ (-(s + α)) : ℝ) : ℂ)).aestronglyMeasurable
-
-/-- The weighted remainder `τⁿ |f_n(τ)|/(1+τ)` is integrable on `(0, ∞)`. -/
-private lemma integrableOn_pow_mul_norm_stieltjesRemainder {f : ℝ → ℂ} {α : ℝ} {a : ℕ → ℂ}
-    (hf : IsStieltjesExpansion f α a) (n : ℕ) :
-    IntegrableOn (fun τ : ℝ => τ ^ n * ‖stieltjesRemainder f α a n τ‖ / (1 + τ)) (Ioi 0) := by
-  obtain ⟨C, hC⟩ := (hf.expansion n).bound
-  obtain ⟨T₀, hT₀⟩ := eventually_atTop.mp hC
-  set T := max T₀ 1
-  have hT1 : 1 ≤ T := le_max_right _ _
-  have hgm : AEStronglyMeasurable
-      (fun τ : ℝ => τ ^ n * ‖stieltjesRemainder f α a n τ‖ / (1 + τ)) (volume.restrict (Ioi 0)) :=
-    (((continuous_pow n).aemeasurable.mul
-      (aestronglyMeasurable_stieltjesRemainder hf n).norm.aemeasurable).div
-      (continuous_const.add continuous_id).aemeasurable).aestronglyMeasurable
-  rw [← Ioc_union_Ioi_eq_Ioi (zero_le_one.trans hT1)]
-  refine IntegrableOn.union ?_ ?_
-  · have hfT := hf.locallyIntegrable T (by linarith)
-    have h1 : IntegrableOn (fun τ : ℝ => τ ^ n * ‖f τ‖) (Ioc 0 T) :=
-      IntegrableOn.continuousOn_mul_of_subset (continuous_pow n).continuousOn hfT.norm
-        isCompact_Icc measurableSet_Ioc Ioc_subset_Icc_self
-    have h2 : IntegrableOn (fun τ : ℝ => τ ^ n * ‖f τ‖ + ∑ s ∈ range n, ‖a s‖ * T ^ n)
-        (Ioc 0 T) := h1.add (integrableOn_const (by simp))
-    refine h2.mono' (hgm.mono_set Ioc_subset_Ioi_self) ?_
-    refine (ae_restrict_iff' measurableSet_Ioc).2 (Eventually.of_forall fun τ hτ => ?_)
-    have hτ0 := hτ.1
-    have hden : 1 ≤ 1 + τ := by linarith
-    rw [Real.norm_of_nonneg (by positivity), stieltjesRemainder_def]
-    calc τ ^ n * ‖f τ - ∑ s ∈ range n, a s * ((τ ^ (-(s + α)) : ℝ) : ℂ)‖ / (1 + τ)
-        ≤ τ ^ n * ‖f τ - ∑ s ∈ range n, a s * ((τ ^ (-(s + α)) : ℝ) : ℂ)‖ :=
-          div_le_self (by positivity) hden
-      _ ≤ τ ^ n * (‖f τ‖ + ∑ s ∈ range n, ‖a s‖ * τ ^ (-(s + α))) := by
-          gcongr
-          refine (norm_sub_le _ _).trans (add_le_add le_rfl ((norm_sum_le _ _).trans ?_))
-          refine sum_le_sum fun s _ => ?_
-          rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-      _ ≤ τ ^ n * ‖f τ‖ + ∑ s ∈ range n, ‖a s‖ * T ^ n := by
-          rw [mul_add, mul_sum]
-          refine add_le_add le_rfl (sum_le_sum fun s hs => ?_)
-          have hs' : (s : ℝ) + 1 ≤ n := by exact_mod_cast mem_range.mp hs
-          have he0 : 0 ≤ (n : ℝ) - (s + α) := by linarith [hf.alpha_le_one]
-          have heq : τ ^ n * (‖a s‖ * τ ^ (-(s + α))) = ‖a s‖ * τ ^ ((n : ℝ) - (s + α)) := by
-            rw [Real.rpow_sub hτ0, Real.rpow_natCast, Real.rpow_neg hτ0.le]; ring
-          rw [heq]
-          gcongr
-          calc τ ^ ((n : ℝ) - (s + α)) ≤ T ^ ((n : ℝ) - (s + α)) :=
-                Real.rpow_le_rpow hτ0.le hτ.2 he0
-            _ ≤ T ^ (n : ℝ) := Real.rpow_le_rpow_of_exponent_le hT1 (by linarith [hf.alpha_pos])
-            _ = T ^ n := Real.rpow_natCast T n
-  · have hint : IntegrableOn (fun τ : ℝ => C * τ ^ (-α - 1)) (Ioi T) :=
-      (integrableOn_Ioi_rpow_of_lt (by linarith [hf.alpha_pos]) (by linarith)).const_mul C
-    refine hint.mono' (hgm.mono_set (Ioi_subset_Ioi (by linarith))) ?_
-    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun τ hτ => ?_)
-    have hτ0 : 0 < τ := by linarith [show T < τ from hτ]
-    have hb := hT₀ τ ((le_max_left _ _).trans (le_of_lt hτ))
-    rw [Real.norm_of_nonneg (Real.rpow_nonneg hτ0.le _)] at hb
-    rw [Real.norm_of_nonneg (by positivity)]
-    calc τ ^ n * ‖stieltjesRemainder f α a n τ‖ / (1 + τ)
-        ≤ τ ^ n * (C * τ ^ (-((n : ℝ) + α))) / τ := by
-          have hb' : ‖stieltjesRemainder f α a n τ‖ ≤ C * τ ^ (-((n : ℝ) + α)) := hb
-          have hm := mul_le_mul_of_nonneg_left hb' (pow_nonneg hτ0.le n)
-          exact div_le_div₀ ((by positivity : (0 : ℝ) ≤ _).trans hm) hm hτ0 (by linarith)
-      _ = C * τ ^ (-α - 1) := by
-          rw [show -α - 1 = ((n : ℝ) + -((n : ℝ) + α)) - 1 by ring, Real.rpow_sub_one hτ0.ne',
-            Real.rpow_add hτ0, Real.rpow_natCast]
-          ring
-
 /-- `∫₀^τ (τ-t)^m/(t+z)^{m+2} dt = τ^{m+1}/((m+1) z^{m+1} (τ+z))` for `z` in the slit plane. -/
 private lemma integral_pow_sub_div_add_pow {z : ℂ} (hz : z ∈ Complex.slitPlane) (m : ℕ) {τ : ℝ}
     (hτ : 0 < τ) :
@@ -931,80 +734,6 @@ private lemma integral_pow_sub_div_add_pow {z : ℂ} (hz : z ∈ Complex.slitPla
   rw [zero_pow (Nat.succ_ne_zero m)]
   field_simp
   ring
-
-/-- `(1+t)⁻²` is integrable on `(0, ∞)`. -/
-private lemma integrableOn_inv_one_add_sq :
-    IntegrableOn (fun t : ℝ => ((1 + t) ^ 2)⁻¹) (Ioi 0) := by
-  refine (integrableOn_add_rpow_Ioi_of_lt (a := -2) (m := 1) (by norm_num) (by norm_num)).congr_fun
-    (fun t (ht : 0 < t) => ?_) measurableSet_Ioi
-  simp only
-  rw [Real.rpow_neg (by linarith), Real.rpow_two, add_comm]
-
-/-- `∫₀^τ (1+t)⁻² dt = τ/(1+τ)`. -/
-private lemma integral_Ioo_inv_one_add_sq {τ : ℝ} (hτ : 0 < τ) :
-    ∫ t in Ioo 0 τ, ((1 + t) ^ 2)⁻¹ = τ / (1 + τ) := by
-  have hpos : ∀ t ∈ uIcc 0 τ, 0 < 1 + t := fun t ht => by
-    rw [uIcc_of_le hτ.le] at ht; linarith [ht.1]
-  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hτ.le,
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => -(1 + t)⁻¹)]
-  · have : (1 + τ) ≠ 0 := by linarith
-    field_simp
-    ring
-  · intro t ht
-    have h1 := (((hasDerivAt_id t).const_add 1).inv (hpos t ht).ne').neg
-    convert h1 using 1
-    · ext; simp
-    · simp only [id]; field_simp
-  · exact (ContinuousOn.inv₀ (by fun_prop) fun t ht =>
-      (pow_pos (hpos t ht) 2).ne').intervalIntegrable
-
-/-- The real kernel `1_{t<τ} (τ-t)ᴺ |g(τ)| / (1+t)²` is integrable on `(0, ∞)²` when
-`τ^{N+1} |g(τ)|/(1+τ)` is integrable on `(0, ∞)`. -/
-private lemma integrable_tailKernel {g : ℝ → ℂ} (hg : StronglyMeasurable g) {N : ℕ}
-    (hP : IntegrableOn (fun τ : ℝ => τ ^ (N + 1) * ‖g τ‖ / (1 + τ)) (Ioi 0)) :
-    Integrable (fun p : ℝ × ℝ =>
-        if p.1 < p.2 then (p.2 - p.1) ^ N * ‖g p.2‖ / (1 + p.1) ^ 2 else 0)
-      ((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) := by
-  set K := fun p : ℝ × ℝ => if p.1 < p.2 then (p.2 - p.1) ^ N * ‖g p.2‖ / (1 + p.1) ^ 2 else 0
-    with hK
-  have hgm := hg.measurable
-  have hKm : StronglyMeasurable K := by
-    refine Measurable.stronglyMeasurable ?_
-    exact Measurable.ite (measurableSet_lt measurable_fst measurable_snd) (by fun_prop)
-      measurable_const
-  have hKle : ∀ t τ : ℝ, 0 < t → 0 < τ → ‖K (t, τ)‖ ≤
-      (Iio τ).indicator (fun t => τ ^ N * ‖g τ‖ * ((1 + t) ^ 2)⁻¹) t := by
-    intro t τ ht hτ
-    simp only [hK]
-    split_ifs with h
-    · rw [indicator_of_mem (show t ∈ Iio τ from h), Real.norm_of_nonneg (by
-        have : 0 ≤ τ - t := by linarith
-        positivity), div_eq_mul_inv]
-      gcongr
-      linarith
-    · simp only [norm_zero]
-      exact indicator_nonneg (fun _ _ => by positivity) _
-  have hind : ∀ τ : ℝ, IntegrableOn
-      ((Iio τ).indicator (fun t => τ ^ N * ‖g τ‖ * ((1 + t) ^ 2)⁻¹)) (Ioi 0) := fun τ =>
-    (integrableOn_inv_one_add_sq.const_mul _).indicator measurableSet_Iio
-  rw [integrable_prod_iff' hKm.aestronglyMeasurable]
-  refine ⟨?_, ?_⟩
-  · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun τ (hτ : 0 < τ) => ?_)
-    refine (hind τ).mono' (hKm.comp_measurable (measurable_id.prodMk measurable_const)
-      |>.aestronglyMeasurable) ?_
-    exact (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => hKle t τ ht hτ)
-  · refine hP.mono' (hKm.norm.integral_prod_left').aestronglyMeasurable ?_
-    refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun τ (hτ : 0 < τ) => ?_)
-    rw [Real.norm_of_nonneg (integral_nonneg fun _ => norm_nonneg _)]
-    calc ∫ t in Ioi 0, ‖K (t, τ)‖
-        ≤ ∫ t in Ioi 0, (Iio τ).indicator (fun t => τ ^ N * ‖g τ‖ * ((1 + t) ^ 2)⁻¹) t :=
-          integral_mono_of_nonneg (Eventually.of_forall fun _ => norm_nonneg _) (hind τ)
-            ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht =>
-              hKle t τ ht hτ))
-      _ = τ ^ (N + 1) * ‖g τ‖ / (1 + τ) := by
-          rw [setIntegral_indicator measurableSet_Iio, Ioi_inter_Iio, integral_const_mul,
-            integral_Ioo_inv_one_add_sq hτ]
-          ring
 
 /-- Fubini for the repeated tail integral (the display after DLMF 2.6.26):
 `∫₀^∞ (∫_t^∞ (τ-t)ᴺ g(τ) dτ) (t+z)^{-N-2} dt = ∫₀^∞ g(τ) τ^{N+1}/((N+1) z^{N+1} (τ+z)) dτ`. -/
@@ -1269,7 +998,7 @@ theorem tendsto_remainderPairing_stieltjesTestFunction {f : ℝ → ℂ} {α : �
         repeatedTailIntegral n (stieltjesRemainder f α a n) t / ((t : ℂ) + z) ^ (n + 1) =
       stieltjesRemainderTerm (stieltjesRemainder f α a n) n z := by
   obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by omega⟩
-  have hm := aestronglyMeasurable_stieltjesRemainder hf (N + 1)
+  have hm := hf.aestronglyMeasurable_remainder (N + 1)
   set fn := stieltjesRemainder f α a (N + 1)
   have hfg : fn =ᵐ[volume.restrict (Ioi 0)] hm.mk fn := hm.ae_eq_mk
   have hP : IntegrableOn (fun τ : ℝ => τ ^ (N + 1) * ‖hm.mk fn τ‖ / (1 + τ)) (Ioi 0) := by
@@ -1306,6 +1035,80 @@ theorem tendsto_remainderPairing_stieltjesTestFunction {f : ℝ → ℂ} {α : �
   exact ⟨tendsto_remainderPairing_core hm.stronglyMeasurable_mk hP hz,
     integral_repeatedTailIntegral_div_eq hm.stronglyMeasurable_mk hP hz⟩
 
+open Complex
+
+/-- Weighted integrability of each exact remainder kernel in the slit plane. -/
+private lemma integrableOn_stieltjes_remainder_kernel {f : ℝ → ℂ} {α : ℝ} {a : ℕ → ℂ}
+    (hf : IsStieltjesExpansion f α a) {z : ℂ} (hz : z ∈ slitPlane) (n : ℕ) :
+    IntegrableOn (fun t : ℝ => ((t ^ n : ℝ) : ℂ) * stieltjesRemainder f α a n t / ((t : ℂ) + z))
+      (Ioi 0) := by
+  obtain ⟨κ, hκ, hκt⟩ := exists_mul_one_add_le_norm_ofReal_add hz
+  refine ((integrableOn_pow_mul_norm_stieltjesRemainder hf n).const_mul κ⁻¹).mono'
+    ?_ ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t (ht : 0 < t) => ?_))
+  · exact (((by fun_prop : Measurable (fun t : ℝ => ((t ^ n : ℝ) : ℂ))).aemeasurable.mul
+      (hf.aestronglyMeasurable_remainder n).aemeasurable).div
+      (by fun_prop : Measurable fun t : ℝ => (t : ℂ) + z).aemeasurable).aestronglyMeasurable
+  · rw [norm_div, norm_mul, norm_real, Real.norm_of_nonneg (by positivity)]
+    calc _ ≤ t ^ n * ‖stieltjesRemainder f α a n t‖ / (κ * (1 + t)) :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity) (hκt t ht.le)
+      _ = _ := by simp only [div_eq_mul_inv, mul_inv_rev]; ring
+
+/-- Increase the truncation by one term before taking the Stieltjes integral. -/
+private lemma stieltjesRemainderTerm_step_of_lt_one {f : ℝ → ℂ} {α : ℝ} {a : ℕ → ℂ}
+    (hf : IsStieltjesExpansion f α a) (hα : α < 1) {M : ℂ → ℂ} (hM : IsMellinContinuation f α M)
+    (k : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
+    stieltjesRemainderTerm (stieltjesRemainder f α a k) k z =
+      ((-1 : ℂ) ^ k * a k / z ^ k) *
+        (∫ t in Ioi (0 : ℝ), ((t ^ (-α) : ℝ) : ℂ) / ((t : ℂ) + z)) +
+      (-1 : ℂ) ^ k / z ^ (k + 1) * M ((k : ℂ) + 1) +
+      stieltjesRemainderTerm (stieltjesRemainder f α a (k + 1)) (k + 1) z := by
+  let r (n : ℕ) := stieltjesRemainder f α a n
+  obtain ⟨σ, _, hσα, hStrip⟩ := hM.2
+  let c : ℝ := (σ + α) / 2
+  have hc : σ < c := by dsimp [c]; linarith
+  have hcα : c < α := by dsimp [c]; linarith
+  have hconv : MellinConvergent (r (k + 1)) ((k : ℂ) + 1) :=
+    mellinConvergent_stieltjesRemainder_of_between hf
+      (hStrip (c : ℂ) (by simpa using hc) (by simpa using hcα)).1
+      (by simp; linarith [show 0 ≤ (k : ℝ) by positivity])
+      (by simp; linarith) (by simp; linarith [hf.alpha_pos])
+  have hMoment : M ((k : ℂ) + 1) = ∫ t in Ioi (0 : ℝ), ((t ^ k : ℝ) : ℂ) * r (k + 1) t := by
+    rw [mellin_eq_stieltjesRemainder_of_lt_one hf hα hM k hconv]
+    simp [mellin, r, smul_eq_mul]
+  have i₁ := (integrableOn_stieltjes_power_kernel hf.alpha_pos hα hz).const_mul
+    ((-1 : ℂ) ^ k * a k / z ^ k)
+  have i₂ : IntegrableOn
+      (fun t : ℝ => ((-1 : ℂ) ^ k / z ^ (k + 1)) * (((t ^ k : ℝ) : ℂ) * r (k + 1) t)) (Ioi 0) := by
+    have hi : IntegrableOn (fun t : ℝ => ((t ^ k : ℝ) : ℂ) * r (k + 1) t) (Ioi 0) :=
+      by simpa [MellinConvergent, smul_eq_mul, r] using hconv
+    exact hi.const_mul _
+  have i₃ := (integrableOn_stieltjes_remainder_kernel hf hz (k + 1)).const_mul
+    ((-1 : ℂ) ^ (k + 1) / z ^ (k + 1))
+  rw [hMoment, stieltjesRemainderTerm_def, stieltjesRemainderTerm_def,
+    ← integral_const_mul, ← integral_const_mul, ← integral_const_mul, ← integral_const_mul]
+  refine Eq.trans ?_ ((integral_add (i₁.add i₂) i₃).trans ?_)
+  swap
+  · congr 1
+    exact integral_add i₁ i₂
+  refine setIntegral_congr_fun measurableSet_Ioi fun t (ht : 0 < t) => ?_
+  have htz : (t : ℂ) + z ≠ 0 := slitPlane_ne_zero (TauCeti.ofReal_add_mem_slitPlane hz ht.le)
+  have hz₀ : z ≠ 0 := slitPlane_ne_zero hz
+  have hs : r k t = r (k + 1) t + a k * ((t ^ (-((k : ℝ) + α)) : ℝ) : ℂ) := by
+    simp only [r, stieltjesRemainder_def, sum_range_succ]
+    ring
+  have hp : (t : ℂ) ^ k * ((t ^ (-((k : ℝ) + α)) : ℝ) : ℂ) = ((t ^ (-α) : ℝ) : ℂ) := by
+    rw [← ofReal_pow, ← ofReal_mul, ← Real.rpow_natCast, ← Real.rpow_add ht,
+      show (k : ℝ) + -((k : ℝ) + α) = -α by ring]
+  change ((-1 : ℂ) ^ k / z ^ k) * (((t ^ k : ℝ) : ℂ) * r k t / ((t : ℂ) + z)) = _
+  rw [hs]
+  simp only [Pi.add_apply]
+  push_cast
+  rw [mul_add, show (t : ℂ) ^ k * (a k * ((t ^ (-((k : ℝ) + α)) : ℝ) : ℂ)) =
+      a k * ((t ^ (-α) : ℝ) : ℂ) by rw [mul_left_comm, hp], pow_succ z, pow_succ (-1),
+    pow_succ (t : ℂ)]
+  field_simp
+  ring
+
 /-- DLMF 2.6.27 (with 2.6.18 and 2.6.30): for `0 < α < 1`, `n ≥ 1` and `z ∉ (-∞, 0]`,
 `𝒮f(z) = π/sin(πα) ∑_{s<n} (-1)^s a_s z^{-s-α} - ∑_{s=1}^{n} (s-1)! c_s z^{-s} + R_n(z)`,
 an exact identity with the remainder `R_n(z) = (-1)ⁿ z⁻ⁿ ∫₀^∞ τⁿ f_n(τ)/(τ+z) dτ`. -/
@@ -1317,7 +1120,97 @@ theorem stieltjesTransform_eq_of_lt_one {f : ℝ → ℂ} {α : ℝ} {a : ℕ �
       π / Real.sin (π * α) * ∑ s ∈ range n, (-1 : ℂ) ^ s * a s / z ^ ((s : ℂ) + α) -
         ∑ s ∈ Icc 1 n, ((s - 1)! : ℂ) * stieltjesDeltaCoeff M s / z ^ s +
         stieltjesRemainderTerm (stieltjesRemainder f α a n) n z := by
-  sorry
+  let r (n : ℕ) := stieltjesRemainder f α a n
+  let R (n : ℕ) := stieltjesRemainderTerm (r n) n z
+  have hK : (∫ t in Ioi (0 : ℝ), ((t ^ (-α) : ℝ) : ℂ) / ((t : ℂ) + z)) =
+      (π / Real.sin (π * α)) / z ^ (α : ℂ) := by
+    have h := integral_rpow_neg_div_add_pow hf.alpha_pos hα 0 hz
+    simp only [zero_add, Nat.cast_zero, pow_one, Complex.Gamma_one, div_one] at h
+    rw [mul_comm (Complex.Gamma _), Complex.Gamma_mul_Gamma_one_sub,
+      ← Complex.ofReal_mul, ← Complex.ofReal_sin, Complex.cpow_neg, ← div_eq_mul_inv] at h
+    simpa only [div_eq_mul_inv] using h
+  have hR₀ : R 0 = AlgebraicAnalytic.stieltjesTransform f z := by
+    simp [R, r, stieltjesRemainderTerm_def, stieltjesRemainder_def,
+      AlgebraicAnalytic.stieltjesTransform_def, add_comm z]
+  have hstep (n : ℕ) := stieltjesRemainderTerm_step_of_lt_one hf hα hM n hz
+  have hsum (n : ℕ) : R 0 =
+      π / Real.sin (π * α) * ∑ s ∈ range n, (-1 : ℂ) ^ s * a s / z ^ ((s : ℂ) + α) +
+        ∑ s ∈ range n, (-1 : ℂ) ^ s * M ((s : ℂ) + 1) / z ^ (s + 1) + R n := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [ih, sum_range_succ, sum_range_succ, show R n = _ from hstep n, hK,
+        Complex.cpow_add _ _ (slitPlane_ne_zero hz), Complex.cpow_natCast]
+      ring
+  rw [← hR₀, hsum n]
+  congr 1
+  have hI : Finset.Icc 1 n = (range n).map ⟨Nat.succ, Nat.succ_injective⟩ := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
+    ext k
+    simp only [Finset.mem_Icc, Finset.mem_map, Finset.mem_range, Function.Embedding.coeFn_mk]
+    refine ⟨fun h => ⟨k - 1, by omega, by omega⟩, ?_⟩
+    rintro ⟨j, hj, rfl⟩
+    exact ⟨Nat.zero_lt_succ _, Nat.succ_le_of_lt hj⟩
+  rw [sub_eq_add_neg, hI, sum_map, ← sum_neg_distrib]
+  congr 1
+  apply sum_congr rfl
+  intro k _
+  simp only [Function.Embedding.coeFn_mk]
+  rw [stieltjesDeltaCoeff_def, Nat.succ_sub_one, pow_succ (-1 : ℂ) k]
+  push_cast
+  have hk : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  field_simp [hk]
+
+/-- Increase the truncation by one term at the logarithmic exponent. -/
+private lemma stieltjesRemainderTerm_step_of_eq_one {f : ℝ → ℂ} {a : ℕ → ℂ}
+    (hf : IsStieltjesExpansion f 1 a) {M : ℂ → ℂ} (hM : IsMellinContinuation f 1 M)
+    (k : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
+    stieltjesRemainderTerm (stieltjesRemainder f 1 a k) k z =
+      ((-1 : ℂ) ^ k * a k / z ^ k) *
+        (∫ t in Ioi (0 : ℝ), stieltjesLogKernel z t) +
+      (-1 : ℂ) ^ k / z ^ (k + 1) * stieltjesLogCoeff M a k +
+      stieltjesRemainderTerm (stieltjesRemainder f 1 a (k + 1)) (k + 1) z := by
+  let r (n : ℕ) := stieltjesRemainder f 1 a n
+  let g := stieltjesLogRemainder f a k
+  have hMellin := hasMellin_stieltjesLogRemainder hf hM k
+  have hMoment : stieltjesLogCoeff M a k = ∫ t in Ioi (0 : ℝ), ((t ^ k : ℝ) : ℂ) * g t := by
+    simpa [mellin, g, smul_eq_mul] using hMellin.2.symm
+  have i₁ := (integrableOn_stieltjesLogKernel hz).const_mul ((-1 : ℂ) ^ k * a k / z ^ k)
+  have i₂ : IntegrableOn
+      (fun t : ℝ => ((-1 : ℂ) ^ k / z ^ (k + 1)) * (((t ^ k : ℝ) : ℂ) * g t)) (Ioi 0) := by
+    have hi : IntegrableOn (fun t : ℝ => ((t ^ k : ℝ) : ℂ) * g t) (Ioi 0) :=
+      by simpa [MellinConvergent, smul_eq_mul, g] using hMellin.1
+    exact hi.const_mul _
+  have i₃ := (integrableOn_stieltjes_remainder_kernel hf hz (k + 1)).const_mul
+    ((-1 : ℂ) ^ (k + 1) / z ^ (k + 1))
+  rw [hMoment, stieltjesRemainderTerm_def, stieltjesRemainderTerm_def,
+    ← integral_const_mul, ← integral_const_mul, ← integral_const_mul, ← integral_const_mul]
+  refine Eq.trans ?_ ((integral_add (i₁.add i₂) i₃).trans ?_)
+  swap
+  · congr 1
+    exact integral_add i₁ i₂
+  refine setIntegral_congr_fun measurableSet_Ioi fun t (ht : 0 < t) => ?_
+  have htz : (t : ℂ) + z ≠ 0 := slitPlane_ne_zero (TauCeti.ofReal_add_mem_slitPlane hz ht.le)
+  have hz₀ : z ≠ 0 := slitPlane_ne_zero hz
+  have ht₀ : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
+  have hs : r k t = r (k + 1) t + a k * ((t ^ (-((k : ℝ) + 1)) : ℝ) : ℂ) := by
+    simp only [r, stieltjesRemainder_def, sum_range_succ]
+    ring
+  have hp : (t : ℂ) ^ k * ((t ^ (-((k : ℝ) + 1)) : ℝ) : ℂ) = (t : ℂ)⁻¹ := by
+    rw [← ofReal_pow, ← ofReal_mul, ← Real.rpow_natCast, ← Real.rpow_add ht,
+      show (k : ℝ) + -((k : ℝ) + 1) = -1 by ring, Real.rpow_neg_one, ofReal_inv]
+  have hstep : (t : ℂ) ^ k * r k t = (t : ℂ) ^ k * r (k + 1) t + a k * (t : ℂ)⁻¹ := by
+    rw [hs, mul_add, mul_left_comm ((t : ℂ) ^ k) (a k), hp]
+  change ((-1 : ℂ) ^ k / z ^ k) * (((t ^ k : ℝ) : ℂ) * r k t / ((t : ℂ) + z)) = _
+  simp only [Pi.add_apply, g, stieltjesLogKernel_def, stieltjesLogRemainder_def]
+  push_cast
+  split_ifs with h
+  · rw [hstep, pow_succ z, pow_succ (-1), pow_succ (t : ℂ)]
+    field_simp
+    ring
+  · rw [hstep, pow_succ z, pow_succ (-1), pow_succ (t : ℂ)]
+    field_simp
+    ring
 
 /-- DLMF 2.6.28 (with 2.6.29 and 2.6.30): for `α = 1`, `n ≥ 1` and `z ∉ (-∞, 0]`,
 `𝒮f(z) = ln z ∑_{s<n} (-1)^s a_s z^{-s-1} + ∑_{s<n} (-1)^s d̃_s z^{-s-1} + R_n(z)`. -/
@@ -1329,6 +1222,21 @@ theorem stieltjesTransform_eq_of_eq_one {f : ℝ → ℂ} {a : ℕ → ℂ}
       Complex.log z * ∑ s ∈ range n, (-1 : ℂ) ^ s * a s / z ^ (s + 1) +
         ∑ s ∈ range n, (-1 : ℂ) ^ s * stieltjesLogCoeff M a s / z ^ (s + 1) +
         stieltjesRemainderTerm (stieltjesRemainder f 1 a n) n z := by
-  sorry
+  let r (m : ℕ) := stieltjesRemainder f 1 a m
+  let R (m : ℕ) := stieltjesRemainderTerm (r m) m z
+  have hR₀ : R 0 = AlgebraicAnalytic.stieltjesTransform f z := by
+    simp [R, r, stieltjesRemainderTerm_def, stieltjesRemainder_def,
+      AlgebraicAnalytic.stieltjesTransform_def, add_comm z]
+  have hsum (m : ℕ) : R 0 =
+      Complex.log z * ∑ s ∈ range m, (-1 : ℂ) ^ s * a s / z ^ (s + 1) +
+        ∑ s ∈ range m, (-1 : ℂ) ^ s * stieltjesLogCoeff M a s / z ^ (s + 1) + R m := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      have hstep : R m = _ := stieltjesRemainderTerm_step_of_eq_one hf hM m hz
+      rw [ih, sum_range_succ, sum_range_succ, hstep, integral_stieltjesLogKernel hz, pow_succ z]
+      ring
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
+  exact hR₀.symm.trans (hsum (1 + m))
 
 end DLMF.AsymptoticApproximations

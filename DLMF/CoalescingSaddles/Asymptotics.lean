@@ -647,7 +647,7 @@ theorem cuspoidIntegral_three_x_atTop :
           Real.cos (2 * Real.sqrt 2 * (x / 5) ^ (5 / 4 : ℝ) - π / 8) : ℝ) : ℂ)) =o[atTop]
       (fun x : ℝ => Real.sqrt (2 * π) / (5 * |x| ^ 3) ^ (1 / 8 : ℝ) *
           Real.exp (-(2 * Real.sqrt 2 * (x / 5) ^ (5 / 4 : ℝ)))) := by
-  sorry
+  exact cuspoidIntegral_three_x_atTop_shifted_contour
 
 /-- The swallowtail integral on the `x`-axis, `x → -∞` (DLMF 36.11.4):
 `Ψ₃(x, 0, 0) = (√(2π)/(5|x|³)^{1/8})(cos(4(|x|/5)^{5/4} - π/4) + o(1))`. -/

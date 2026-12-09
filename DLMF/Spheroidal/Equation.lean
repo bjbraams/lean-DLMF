@@ -10,6 +10,7 @@ public import DLMF.Legendre.Basic.Functions
 import DLMF.Legendre.ZeroTools
 import DLMF.Spheroidal.Basic.Equation
 import DLMF.Spheroidal.Existence
+import all DLMF.Spheroidal.IrregularInfinity
 import DLMF.Spheroidal.Parity
 import DLMFMathlib.Analysis.ODE.SturmComparison
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
@@ -73,7 +74,7 @@ theorem spheroidal_irregular_infinity (lam μ γ : ℂ) (hγ : γ ≠ 0) :
     ∀ s : ℂ, s = 1 ∨ s = -1 → ∃ w : ℂ → ℂ,
       IsSpheroidalSolutionOn lam (γ ^ 2) μ {z : ℂ | 1 < ‖z‖ ∧ z + 1 ∈ slitPlane} w ∧
       Tendsto (fun x : ℝ => (x : ℂ) * Complex.exp (-(s * I * γ * x)) * w x) atTop (𝓝 1) := by
-  sorry
+  exact IrregularInfinity.exists_isSpheroidalSolutionOn_exterior_asymptotic lam μ γ hγ
 
 /-! ### §30.2(iii) Special cases -/
 

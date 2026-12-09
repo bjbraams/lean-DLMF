@@ -201,6 +201,40 @@ private lemma norm_coulombAlphaC_le (ℓ : ℕ) {R : ℝ} (hR : 0 ≤ R) {ε : �
             nlinarith [mul_nonneg hk0 hl, mul_nonneg hR hk0, mul_nonneg hR hl, mul_nonneg hR hR,
               mul_nonneg (mul_nonneg hR hR) hk0, mul_nonneg (mul_nonneg hR hR) hl]
 
+/-- The regular Coulomb solution is uniformly bounded by a constant times `r` on the
+positive unit interval for energies of absolute value at most one. -/
+theorem exists_abs_coulombEnergyF_le_mul (ℓ : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ε : ℝ, |ε| ≤ 1 → ∀ r ∈ Set.Icc (0 : ℝ) 1,
+      |coulombEnergyF ε ℓ r| ≤ C * r := by
+  let A : ℝ := 2 ^ (ℓ + 1) / (2 * ℓ + 1)!
+  let u : ℕ → ℝ := fun k => A * (3 ^ k / k !)
+  have hu : Summable u := (Real.summable_pow_div_factorial 3).mul_left A
+  have hu₀ (k : ℕ) : 0 ≤ u k := by dsimp [u, A]; positivity
+  refine ⟨∑' k, u k, tsum_nonneg hu₀, ?_⟩
+  intro ε hε r hr
+  let f : ℕ → ℂ := fun k => (coulombAlpha ε ℓ k : ℂ) * (r : ℂ) ^ (k + ℓ + 1)
+  have hnorm (k : ℕ) : ‖f k‖ ≤ r * u k := by
+    have he : ‖(ε : ℂ)‖ ≤ 1 := by simpa [Real.norm_eq_abs] using hε
+    have hα := norm_coulombAlphaC_le ℓ (by norm_num) he k
+    simp only [coulombAlphaC_ofReal, norm_real, Real.norm_eq_abs] at hα
+    have hrpow : r ^ (k + ℓ + 1) ≤ r := by
+      rw [pow_succ]
+      calc r ^ (k + ℓ) * r ≤ 1 * r :=
+             mul_le_mul_of_nonneg_right (pow_le_one₀ hr.1 hr.2) hr.1
+        _ = r := one_mul r
+    simp only [f, norm_mul, norm_pow, norm_real, Real.norm_eq_abs, abs_of_nonneg hr.1]
+    calc |coulombAlpha ε ℓ k| * r ^ (k + ℓ + 1) ≤
+        (2 ^ (ℓ + 1) / (2 * ℓ + 1)! * (2 + 1 : ℝ) ^ k / k !) * r :=
+      mul_le_mul hα hrpow (pow_nonneg hr.1 _) (by positivity)
+      _ = r * u k := by dsimp [u, A]; norm_num; ring
+  have hs : Summable (fun k => ‖f k‖) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hnorm (hu.mul_left r)
+  rw [coulombEnergyF_eq_re_coulombfComplex, ← (hasSum_coulombfComplex ε ℓ (r : ℂ)).tsum_eq]
+  calc |(∑' k, f k).re| ≤ ‖∑' k, f k‖ := Complex.abs_re_le_norm _
+    _ ≤ ∑' k, ‖f k‖ := norm_tsum_le_tsum_norm hs
+    _ ≤ ∑' k, r * u k := hs.tsum_le_tsum hnorm (hu.mul_left r)
+    _ = _ := by rw [tsum_mul_left, mul_comm]
+
 /-- `f(ε,ℓ;r)` is analytic in `ε ∈ ℝ`, as the real part of a power series in `ε` with
 locally uniformly convergent polynomial terms. -/
 private lemma analyticAt_coulombEnergyF_eps (ℓ : ℕ) (ε r : ℝ) :

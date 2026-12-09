@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.OrthogonalPolynomials.Basic.General
+public import DLMF.OrthogonalPolynomials.Favard
 public import TauCeti.Analysis.InnerProductSpace.WeightedOrthogonalBasis
 public import Mathlib.RingTheory.Polynomial.Chebyshev
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -49,20 +50,6 @@ open scoped Real ENNReal
 noncomputable section
 
 namespace DLMF.OrthogonalPolynomials
-
-/-- Favard's theorem (AAR §5.2): a three-term recurrence with positive off-diagonal
-coefficients is orthogonal with respect to a positive measure. -/
-@[dlmf 18.2.iv]
-theorem favard {p : ℕ → ℝ[X]} {a b c : ℕ → ℝ}
-    (hdeg : ∀ n, (p n).natDegree = n) (hzero : p 0 ≠ 0)
-    (hbase : (X : ℝ[X]) * p 0 = C (a 0) * p 1 + C (b 0) * p 0)
-    (hrec : ∀ n,
-      (X : ℝ[X]) * p (n + 1) =
-        C (a (n + 1)) * p (n + 2) + C (b (n + 1)) * p (n + 1) +
-          C (c (n + 1)) * p n)
-    (ha : ∀ n, 0 < a n) (hc : ∀ n, 0 < c (n + 1)) :
-    ∃ μ : Measure ℝ, IsOrthogonalPolynomials μ p := by
-  sorry
 
 /-- Gauss quadrature (AAR §5.3): a polynomial of degree `< 2n` is integrated exactly by
 the `n`-point formula whose nodes are the zeros of `p n`. -/

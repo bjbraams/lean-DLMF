@@ -9,6 +9,11 @@ public import DLMF.Struve.AsymptoticTools
 import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
 import Carlson.Elliptic.Addition
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Turning-point bounds for the scaled Anger–Weber function (DLMF 11.11.14)
@@ -24,6 +29,8 @@ estimate behind DLMF 11.11.14.
 
 * `ScaledAnger.re_phase_ge`: with `ν = ρ e^{2ia}`, `re (ν Ψ(r e^{-ia})) ≥ (λ-1) cos a · ρ r`.
 * `ScaledAnger.integral_estimate`: the main estimate behind DLMF 11.11.14.
+* `ScaledAnger.exists_order_neg_derivative_bound`: the scaled Anger equation on the full
+  principal sector, with uniform bounds on every real-scale derivative (DLMF 11.11.10).
 -/
 
 public noncomputable section
@@ -815,5 +822,358 @@ theorem ScaledAnger.exp_split {c ρ r : ℝ} (hc : 0 ≤ c) (hρ : 0 ≤ ρ) (hr
     linarith [Real.exp_le_exp.2 (neg_le_neg this), Real.exp_pos (-(c / 24 * ρ * r ^ 3))]
 
 end StruveScaled
+namespace ScaledAnger
+
+open scoped ContDiff
+
+private def ray (a r : ℝ) : ℂ := (r : ℂ) * cexp ((-a : ℝ) * I)
+
+private def orderOnRay (ρ a : ℝ) : ℂ := (ρ : ℂ) * cexp ((2 * a : ℝ) * I)
+
+private def amplitude (a r : ℝ) : ℂ := (1 + ray a r ^ 2) ^ (-(1 / 2 : ℂ))
+
+private def momentIntegrand (ρ a : ℝ) (n : ℕ) (lam r : ℝ) : ℂ :=
+  (-(orderOnRay ρ a * ray a r)) ^ n * cexp (-(orderOnRay ρ a * phase lam (ray a r))) *
+    amplitude a r
+
+private def moment (ρ a : ℝ) (n : ℕ) (lam : ℝ) : ℂ :=
+  ∫ r in Ioi (0 : ℝ), momentIntegrand ρ a n lam r
+
+private theorem continuousOn_momentIntegrand (ρ a : ℝ) (n : ℕ) (lam : ℝ)
+    (ha : |a| < π / 2) : ContinuousOn (momentIntegrand ρ a n lam) (Ici 0) := by
+  intro r hr
+  have hp : ContinuousWithinAt (fun r => phase lam (ray a r)) (Ici 0) r :=
+    (hasDerivAt_phase_ray lam ha hr).continuousAt.continuousWithinAt
+  have hl : HasDerivAt (fun z : ℂ => z * cexp ((-a : ℝ) * I)) (cexp ((-a : ℝ) * I)) r := by
+    simpa using ((hasDerivAt_id (r : ℂ)).mul_const (cexp ((-a : ℝ) * I)))
+  have hb : HasDerivAt (fun z : ℂ => 1 + z ^ 2) (2 * ray a r) (ray a r) := by
+    simpa using ((hasDerivAt_id (ray a r)).pow 2).const_add 1
+  have ham : ContinuousWithinAt (amplitude a) (Ici 0) r := by
+    apply ContinuousAt.continuousWithinAt
+    have hslit : 1 + ray a r ^ 2 ∈ slitPlane := mem_slitPlane (r := r) ha
+    exact (((hb.cpow_const (c := (-(1 / 2 : ℂ))) hslit).comp (r : ℂ) hl).comp_ofReal).continuousAt
+  have hn : ContinuousWithinAt (fun r => (-(orderOnRay ρ a * ray a r)) ^ n) (Ici 0) r :=
+    (((hl.comp_ofReal.continuousAt.const_mul _).neg).pow n).continuousWithinAt
+  exact (hn.mul (((hp.const_mul _).neg).cexp)).mul ham
+
+private theorem hasDerivAt_momentIntegrand (ρ a : ℝ) (n : ℕ) (lam r : ℝ) :
+    HasDerivAt (fun lam => momentIntegrand ρ a n lam r)
+      (momentIntegrand ρ a (n + 1) lam r) lam := by
+  have hp : HasDerivAt (fun lam => phase lam (ray a r)) (ray a r) lam := by
+    unfold phase
+    simpa using ((hasDerivAt_id' lam).ofReal_comp.mul_const (ray a r)).sub_const
+        (log (ray a r + (1 + ray a r ^ 2) ^ (1 / 2 : ℂ)))
+  unfold momentIntegrand
+  convert (((hp.const_mul (orderOnRay ρ a)).neg.cexp.const_mul
+    ((-(orderOnRay ρ a * ray a r)) ^ n)).mul_const (amplitude a r)) using 1
+  simp only [pow_succ, Pi.neg_apply]
+  ring
+
+private theorem norm_momentIntegrand_le {ρ a K b lam r : ℝ} (n : ℕ) (hρ : 0 ≤ ρ)
+    (ha : |a| < π / 2) (hbl : b ≤ lam) (hr : 0 ≤ r)
+    (hK : ‖amplitude a r‖ ≤ K) :
+    ‖momentIntegrand ρ a n lam r‖ ≤
+      K * ρ ^ n * (Real.exp (-((b - 1) * Real.cos a * ρ * r)) * r ^ n) := by
+  have hph := re_phase_ge (lam := lam) ha hρ hr
+  have hp : (b - 1) * Real.cos a * ρ * r ≤ (orderOnRay ρ a * phase lam (ray a r)).re :=
+    (show (b - 1) * Real.cos a * ρ * r ≤ (lam - 1) * Real.cos a * ρ * r by
+      gcongr; exact (cos_pos ha).le).trans hph
+  have hQ : 0 ≤ K := (norm_nonneg _).trans hK
+  rw [momentIntegrand, norm_mul, norm_mul, norm_pow, norm_neg, norm_mul, orderOnRay,
+    ray, norm_mul, norm_mul, norm_exp_ofReal_mul_I, norm_exp_ofReal_mul_I, mul_one, mul_one,
+    norm_real, norm_real, Real.norm_of_nonneg hρ, Real.norm_of_nonneg hr, norm_exp, neg_re,
+    mul_pow]
+  calc
+    _ ≤ (ρ ^ n * r ^ n) * Real.exp (-((b - 1) * Real.cos a * ρ * r)) * K := by
+      gcongr
+      exact hp
+    _ = _ := by ring
+
+private theorem integrableOn_momentIntegrand {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
+    (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
+    IntegrableOn (momentIntegrand ρ a n lam) (Ioi 0) := by
+  have hP := (integral_pow_exp n (b := (lam - 1) * Real.cos a * ρ)
+    (mul_pos (mul_pos (sub_pos.mpr hlam) (cos_pos ha)) hρ)).1
+  refine (hP.const_mul (K * ρ ^ n)).mono' ?_ ?_
+  · exact ((continuousOn_momentIntegrand ρ a n lam ha).mono
+      Ioi_subset_Ici_self).aestronglyMeasurable measurableSet_Ioi
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
+    exact norm_momentIntegrand_le n hρ.le ha le_rfl hr.le (hK r hr.le)
+
+private theorem hasDerivAt_moment {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
+    (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
+    HasDerivAt (moment ρ a n) (moment ρ a (n + 1) lam) lam := by
+  let b := (lam + 1) / 2
+  have hb : 1 < b := by dsimp [b]; linarith
+  have hbl : b < lam := by dsimp [b]; linarith
+  let bound (r : ℝ) := K * ρ ^ (n + 1) *
+    (Real.exp (-((b - 1) * Real.cos a * ρ * r)) * r ^ (n + 1))
+  have hs : Ioo b (lam + 1) ∈ 𝓝 lam := Ioo_mem_nhds hbl (lt_add_one lam)
+  have hI := ((integral_pow_exp (n + 1) (b := (b - 1) * Real.cos a * ρ)
+    (mul_pos (mul_pos (sub_pos.mpr hb) (cos_pos ha)) hρ)).1.const_mul (K * ρ ^ (n + 1)))
+  have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume.restrict (Ioi 0)) (F := momentIntegrand ρ a n) (F' := momentIntegrand ρ a (n+1))
+    (bound := bound) hs ?_ (integrableOn_momentIntegrand n hρ ha hlam hK) ?_ ?_ hI ?_
+  · exact h.2
+  · filter_upwards [Ioo_mem_nhds hbl (lt_add_one lam)] with l _
+    exact ((continuousOn_momentIntegrand ρ a n l ha).mono Ioi_subset_Ici_self).aestronglyMeasurable
+      measurableSet_Ioi
+  · exact (integrableOn_momentIntegrand (n + 1) hρ ha hlam hK).aestronglyMeasurable
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr l hl
+    exact norm_momentIntegrand_le (n + 1) hρ.le ha hl.1.le hr.le (hK r hr.le)
+  · exact Eventually.of_forall fun r l _ => hasDerivAt_momentIntegrand ρ a n l r
+
+private theorem iteratedDeriv_moment {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
+    (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) (n k : ℕ) :
+    EqOn (iteratedDeriv k (moment ρ a n)) (moment ρ a (n + k)) (Ioi 1) := by
+  induction k with
+  | zero => intro l _; simp
+  | succ k ih =>
+    intro l hl
+    have hd := hasDerivAt_moment (n + k) hρ ha hl hK
+    rw [iteratedDeriv_succ, Nat.add_succ]
+    exact (hd.congr_of_eventuallyEq (ih.eventuallyEq_of_mem (isOpen_Ioi.mem_nhds hl))).deriv
+
+private theorem contDiffOn_moment {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
+    (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) (n : ℕ) :
+    ContDiffOn ℝ ∞ (moment ρ a n) (Ioi 1) := by
+  rw [contDiffOn_infty]
+  intro k
+  induction k generalizing n with
+  | zero =>
+    change ContDiffOn ℝ 0 (moment ρ a n) (Ioi 1)
+    rw [contDiffOn_zero]
+    exact fun l hl => (hasDerivAt_moment n hρ ha hl hK).continuousAt.continuousWithinAt
+  | succ k ih =>
+    rw [Nat.cast_succ, contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi]
+    refine ⟨?_, by simp, ?_⟩
+    · exact fun l hl => (hasDerivAt_moment n hρ ha hl hK).differentiableAt.differentiableWithinAt
+    · exact (ih (n + 1)).congr (by
+        intro l hl
+        exact (hasDerivAt_moment n hρ ha hl hK).deriv)
+
+private theorem norm_moment_le {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
+    (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
+    ‖moment ρ a n lam‖ ≤ K * n.factorial / ((lam - 1) * Real.cos a) ^ (n + 1) / ρ := by
+  let c := (lam - 1) * Real.cos a
+  have hc : 0 < c := mul_pos (sub_pos.mpr hlam) (cos_pos ha)
+  obtain ⟨hint, hval⟩ := integral_pow_exp n (mul_pos hc hρ)
+  have he : ∫ r in Ioi (0 : ℝ), K * ρ ^ n *
+        (Real.exp (-(c * ρ * r)) * r ^ n) =
+      K * n.factorial / c ^ (n + 1) / ρ := by
+    rw [integral_const_mul, hval, mul_pow, pow_succ ρ]
+    field_simp
+  rw [← he, moment]
+  refine norm_integral_le_of_norm_le ((hint.const_mul (K * ρ ^ n))) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
+  exact norm_momentIntegrand_le n hρ.le ha le_rfl hr.le (hK r hr.le)
+
+private theorem angerA_eq_moment {ρ a lam : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
+    (hlam : 1 < lam) :
+    angerA (-orderOnRay ρ a) (lam * orderOnRay ρ a) =
+      ((1 : ℂ) / π * cexp ((-a : ℝ) * I)) * moment ρ a 0 lam := by
+  have hθ : |(-a)| < π / 2 := by rwa [abs_neg]
+  have hz : 0 < ((lam : ℂ) * orderOnRay ρ a * cexp ((-a : ℝ) * I)).re := by
+    rw [orderOnRay, show (lam : ℂ) * ((ρ : ℂ) * cexp ((2 * a : ℝ) * I)) * cexp ((-a : ℝ) * I) =
+      ((lam * ρ : ℝ) : ℂ) * cexp ((a : ℂ) * I) by
+        rw [mul_assoc, mul_assoc, ← exp_add]; push_cast; ring_nf, re_ofReal_mul,
+      exp_ofReal_mul_I_re]
+    exact mul_pos (mul_pos (by linarith) hρ) (cos_pos ha)
+  rw [AngerAsymptotics.angerA_eq_rotated _ hθ hz, AngerAsymptotics.rotatedIntegral,
+    ← mul_assoc, moment]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+  simpa only [momentIntegrand, ray, amplitude, pow_zero, one_mul] using
+    (integrand_eq lam ha (orderOnRay ρ a) hr.le)
+
+
+private def boundaryPrimitive (ρ a lam r : ℝ) : ℂ :=
+  -((lam : ℂ) * orderOnRay ρ a * (1 + ray a r ^ 2) ^ (1 / 2 : ℂ) + orderOnRay ρ a) *
+    cexp (-(orderOnRay ρ a * phase lam (ray a r)))
+
+private theorem boundaryPrimitive_zero (ρ a lam : ℝ) :
+    boundaryPrimitive ρ a lam 0 = -((lam : ℂ) * orderOnRay ρ a + orderOnRay ρ a) := by
+  simp [boundaryPrimitive, ray, phase_zero]
+
+private theorem boundaryPrimitive_tendsto_zero {ρ a lam : ℝ} (hρ : 0 < ρ)
+    (ha : |a| < π / 2) (hlam : 1 < lam) :
+    Tendsto (boundaryPrimitive ρ a lam) atTop (𝓝 0) := by
+  let c := (lam - 1) * Real.cos a * ρ
+  have hc : 0 < c := mul_pos (mul_pos (sub_pos.mpr hlam) (cos_pos ha)) hρ
+  have hroot (r : ℝ) (hr : 0 ≤ r) :
+      ‖(1 + ray a r ^ 2) ^ (1 / 2 : ℂ)‖ ≤ 1 + r := by
+    rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, norm_cpow_real,
+      ← Real.sqrt_eq_rpow]
+    refine (Real.sqrt_le_sqrt (norm_add_le _ _)).trans ?_
+    have hW : ‖ray a r‖ = r := by
+      rw [ray, norm_mul, norm_real, Real.norm_of_nonneg hr, norm_exp_ofReal_mul_I, mul_one]
+    rw [norm_one, norm_pow, hW]
+    exact Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith⟩
+  have hnue : ‖orderOnRay ρ a‖ = ρ := by
+    rw [orderOnRay, norm_mul, norm_real, Real.norm_of_nonneg hρ.le, norm_exp_ofReal_mul_I, mul_one]
+  have hBound : ∀ᶠ r in atTop,
+      ‖boundaryPrimitive ρ a lam r‖ ≤
+        (lam * ρ * (1 + r) + ρ) * Real.exp (-(c * r)) := by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with r hr
+    have hexp : ‖cexp (-(orderOnRay ρ a * phase lam (ray a r)))‖ ≤ Real.exp (-(c * r)) := by
+      rw [norm_exp, neg_re]
+      exact Real.exp_le_exp.mpr (neg_le_neg (re_phase_ge (lam := lam) ha hρ.le hr))
+    rw [boundaryPrimitive, norm_mul, norm_neg]
+    apply mul_le_mul _ hexp (norm_nonneg _) (by positivity)
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_mul, hnue, norm_real, Real.norm_of_nonneg (by linarith : 0 ≤ lam)]
+    gcongr; exact hroot r hr
+  have hT (n : ℕ) :
+      Tendsto (fun r : ℝ => r ^ n * Real.exp (-(c * r))) atTop (𝓝 0) := by
+    simpa [Real.rpow_natCast, neg_mul] using
+      tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (n : ℝ) c hc
+  have hL : Tendsto (fun r : ℝ => (lam * ρ * (1 + r) + ρ) * Real.exp (-(c * r))) atTop
+      (𝓝 0) := by
+    have h₀ := (hT 0).const_mul (lam * ρ + ρ)
+    have h₁ := (hT 1).const_mul (lam * ρ)
+    have h := (h₀.add h₁).congr (f₂ := fun r : ℝ =>
+      (lam * ρ * (1 + r) + ρ) * Real.exp (-(c * r))) (by intro r; simp; ring)
+    simpa using h
+  exact tendsto_zero_iff_norm_tendsto_zero.mpr
+    (squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) hBound hL)
+
+private theorem hasDerivAt_boundaryPrimitive {ρ a lam r : ℝ} (ha : |a| < π / 2) (hr : 0 ≤ r) :
+    HasDerivAt (boundaryPrimitive ρ a lam)
+      (cexp ((-a : ℝ) * I) *
+        ((lam : ℂ) ^ 2 * momentIntegrand ρ a 2 lam r + (lam : ℂ) * momentIntegrand ρ a 1 lam r +
+          orderOnRay ρ a ^ 2 * ((lam : ℂ) ^ 2 - 1) * momentIntegrand ρ a 0 lam r)) r := by
+  have he : HasDerivAt (fun z : ℂ => z * cexp ((-a : ℝ) * I)) (cexp ((-a : ℝ) * I)) r := by
+    simpa using ((hasDerivAt_id (r : ℂ)).mul_const (cexp ((-a : ℝ) * I)))
+  have hb : HasDerivAt (fun z : ℂ => 1 + z ^ 2) (2 * ray a r) (ray a r) := by
+    simpa using ((hasDerivAt_id (ray a r)).pow 2).const_add 1
+  have hslit : 1 + ray a r ^ 2 ∈ slitPlane := mem_slitPlane (r := r) ha
+  have hr' : HasDerivAt (fun r : ℝ => (1 + ray a r ^ 2) ^ (1 / 2 : ℂ))
+      (ray a r * amplitude a r * cexp ((-a : ℝ) * I)) r := by
+    convert (((hb.cpow_const (c := (1 / 2 : ℂ)) hslit).comp (r : ℂ) he).comp_ofReal) using 1
+    · rfl
+    · rw [show (1 / 2 : ℂ) - 1 = -(1 / 2 : ℂ) by ring, ← amplitude]
+      ring
+  have hp := hasDerivAt_phase_ray lam ha hr
+  change HasDerivAt (fun r => phase lam (ray a r))
+    (cexp ((-a : ℝ) * I) * ((lam : ℂ) - amplitude a r)) r at hp
+  have hg := (hp.const_mul (orderOnRay ρ a)).neg.cexp
+  let R : ℂ := (1 + ray a r ^ 2) ^ (1 / 2 : ℂ)
+  have hRq : R * amplitude a r = 1 := by
+    rw [show R = (1 + ray a r ^ 2) ^ (1 / 2 : ℂ) from rfl, amplitude,
+      ← Complex.cpow_add _ _ (slitPlane_ne_zero hslit), add_neg_cancel, cpow_zero]
+  have hRsq : R ^ 2 = 1 + ray a r ^ 2 := by
+    rw [show R = (1 + ray a r ^ 2) ^ (1 / 2 : ℂ) from rfl, ← cpow_nat_mul]
+    norm_num
+  have hR : R = (1 + ray a r ^ 2) * amplitude a r := by
+    rw [← hRsq, pow_two, mul_assoc, hRq, mul_one]
+  have h := ((((hr'.const_mul ((lam : ℂ) * orderOnRay ρ a)).add_const (orderOnRay ρ a)).neg).mul hg)
+  convert h using 1
+  · funext r
+    simp [boundaryPrimitive, Pi.neg_apply]
+  · simp only [momentIntegrand, pow_zero, pow_one, one_mul, Pi.neg_apply,
+      show (1 + ray a r ^ 2) ^ (1 / 2 : ℂ) = R from rfl]
+    linear_combination
+      -(cexp ((-a : ℝ) * I) * cexp (-(orderOnRay ρ a * phase lam (ray a r))) *
+          (lam : ℂ) ^ 2 * orderOnRay ρ a ^ 2) * hR +
+      (cexp ((-a : ℝ) * I) * cexp (-(orderOnRay ρ a * phase lam (ray a r))) *
+          (lam : ℂ) * orderOnRay ρ a ^ 2) * hRq
+
+private theorem moment_inhomogeneous_eq {ρ a K lam : ℝ} (hρ : 0 < ρ)
+    (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
+    cexp ((-a : ℝ) * I) *
+        ((lam : ℂ) ^ 2 * moment ρ a 2 lam + (lam : ℂ) * moment ρ a 1 lam +
+          orderOnRay ρ a ^ 2 * ((lam : ℂ) ^ 2 - 1) * moment ρ a 0 lam) =
+      (lam : ℂ) * orderOnRay ρ a + orderOnRay ρ a := by
+  have hI (n : ℕ) := integrableOn_momentIntegrand n hρ ha hlam hK
+  have hI₀ := ((hI 0).const_mul (orderOnRay ρ a ^ 2 * ((lam : ℂ) ^ 2 - 1)))
+  have hI₁ := ((hI 1).const_mul (lam : ℂ))
+  have hI₂ := ((hI 2).const_mul ((lam : ℂ) ^ 2))
+  have hF := integral_Ioi_of_hasDerivAt_of_tendsto'
+    (fun r hr => hasDerivAt_boundaryPrimitive (ρ := ρ) (a := a) (lam := lam) ha hr)
+    (((hI₂.add hI₁).add hI₀).const_mul (cexp ((-a : ℝ) * I)))
+    (boundaryPrimitive_tendsto_zero hρ ha hlam)
+  have hI₂₁ : Integrable (fun r => (lam : ℂ) ^ 2 * momentIntegrand ρ a 2 lam r +
+      (lam : ℂ) * momentIntegrand ρ a 1 lam r) (volume.restrict (Ioi 0)) := hI₂.add hI₁
+  rw [integral_const_mul, integral_add hI₂₁ hI₀,
+    integral_add hI₂ hI₁, integral_const_mul, integral_const_mul, integral_const_mul,
+    boundaryPrimitive_zero, zero_sub, neg_neg] at hF
+  exact hF
+
+private theorem scaledAnger_derivatives {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
+    (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) {lam : ℝ} (hlam : 1 < lam) :
+    let ν := orderOnRay ρ a
+    let f : ℝ → ℂ := fun l => angerA (-ν) (l * ν)
+    ContDiffAt ℝ ∞ f lam ∧
+      ∀ n : ℕ, iteratedDeriv n f lam =
+        (1 / (π : ℂ) * cexp ((-a : ℝ) * I)) * moment ρ a n lam := by
+  dsimp only
+  let c : ℂ := 1 / (π : ℂ) * cexp ((-a : ℝ) * I)
+  have he : (fun l : ℝ => angerA (-(orderOnRay ρ a)) (l * orderOnRay ρ a)) =ᶠ[𝓝 lam]
+      fun l => c * moment ρ a 0 l := by
+    filter_upwards [Ioi_mem_nhds hlam] with l hl
+    exact angerA_eq_moment hρ ha hl
+  have hm := (contDiffOn_moment hρ ha hK 0).contDiffAt (Ioi_mem_nhds hlam)
+  have hm' : ContDiffAt ℝ ∞ (fun l => c * moment ρ a 0 l) lam := contDiffAt_const.mul hm
+  refine ⟨hm'.congr_of_eventuallyEq he, fun n => ?_⟩
+  rw [he.iteratedDeriv_eq n, iteratedDeriv_const_mul c (hm.of_le (by simp))]
+  congr 1
+  simpa using iteratedDeriv_moment hρ ha hK 0 n hlam
+
+private theorem scaledAnger_inhomogeneous_eq {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
+    (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) {lam : ℝ} (hlam : 1 < lam) :
+    let ν := orderOnRay ρ a
+    let f : ℝ → ℂ := fun l => angerA (-ν) (l * ν)
+    (lam : ℂ) ^ 2 * iteratedDeriv 2 f lam + (lam : ℂ) * deriv f lam +
+      ν ^ 2 * ((lam : ℂ) ^ 2 - 1) * f lam = ν * ((lam : ℂ) + 1) / π := by
+  dsimp only
+  have hD := (scaledAnger_derivatives hρ ha hK hlam).2
+  have hD₀ := hD 0
+  have hD₁ := hD 1
+  simp only [iteratedDeriv_zero] at hD₀
+  simp only [iteratedDeriv_one] at hD₁
+  rw [hD 2, hD₁, hD₀]
+  have hQ := moment_inhomogeneous_eq hρ ha hlam hK
+  linear_combination 1 / (π : ℂ) * hQ
+
+/-- The scaled Anger function satisfies the inhomogeneous Bessel equation. Each fixed derivative
+in the real scale parameter is uniformly (O(|ν|^{-1})) in a closed principal sector. -/
+theorem exists_order_neg_derivative_bound {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {ν : ℂ}, ν ≠ 0 → |arg ν| ≤ π - δ →
+      ∀ {lam : ℝ}, 1 < lam →
+        let f : ℝ → ℂ := fun l => angerA (-ν) (l * ν)
+        ContDiffAt ℝ ∞ f lam ∧
+          ((lam : ℂ) ^ 2 * iteratedDeriv 2 f lam + (lam : ℂ) * deriv f lam +
+            ν ^ 2 * ((lam : ℂ) ^ 2 - 1) * f lam = ν * ((lam : ℂ) + 1) / π) ∧
+          ∀ n : ℕ, ‖iteratedDeriv n f lam‖ ≤
+            K * n.factorial / (π * ((lam - 1) * Real.sin (δ / 2)) ^ (n + 1)) / ‖ν‖ := by
+  obtain ⟨K, hK0, hK⟩ := q_bounds hδ
+  refine ⟨K, hK0, fun {ν} hν0 harg {lam} hlam => ?_⟩
+  let a := arg ν / 2
+  have ha' : |a| ≤ (π - δ) / 2 := by dsimp [a]; rw [abs_div, abs_two]; linarith
+  have ha : |a| < π / 2 := by linarith
+  have hcos : Real.sin (δ / 2) ≤ Real.cos a := by
+    rw [← Real.cos_abs, ← Real.cos_pi_div_two_sub]
+    exact Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg a) (by linarith) (by linarith)
+  have hρ : 0 < ‖ν‖ := norm_pos_iff.mpr hν0
+  have hν : orderOnRay ‖ν‖ a = ν := by
+    unfold orderOnRay a
+    rw [show 2 * (arg ν / 2) = arg ν by ring, norm_mul_exp_arg_mul_I]
+  have hq (r : ℝ) (hr : 0 ≤ r) : ‖amplitude a r‖ ≤ K := (hK a ha' r hr).1
+  obtain ⟨hC, hD⟩ := scaledAnger_derivatives hρ ha hq hlam
+  have hODE := scaledAnger_inhomogeneous_eq hρ ha hq hlam
+  rw [hν] at hC hD hODE
+  refine ⟨hC, hODE, fun n => ?_⟩
+  rw [hD, norm_mul, norm_mul, norm_div, norm_one, norm_exp_ofReal_mul_I, mul_one, norm_real,
+    Real.norm_of_nonneg Real.pi_pos.le]
+  have hM := norm_moment_le n hρ ha hlam hq
+  have hsin : 0 < Real.sin (δ / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  refine (mul_le_mul_of_nonneg_left hM (by positivity)).trans ?_
+  rw [show 1 / π * (K * n.factorial / ((lam - 1) * Real.cos a) ^ (n + 1) / ‖ν‖) =
+      K * n.factorial / (π * ((lam - 1) * Real.cos a) ^ (n + 1)) / ‖ν‖ by
+      simp only [div_eq_mul_inv, mul_inv_rev]; ring]
+  gcongr
+
+end ScaledAnger
+
 end DLMF.Struve
 end

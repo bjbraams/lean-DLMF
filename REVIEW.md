@@ -45,6 +45,13 @@ coordinator recomputed the counterexample independently.
     p. 314): false, an extra β (resp. α) in both (1 ± x) exponents; n = 0, α = 0.3, β = 0.5,
     μ = 0.7, x = 0.2 gives 0.57619 vs 0.53319, and without it both sides agree [checked]. (3-H2)
 
+**Heun follow-up, 2026-12-09.** The Type I hypothesis `M_j ≠ 0` still permits the
+checked counterexample at `λ = μ = 1`. The DLMF recurrence needs a convention at the uncanceled
+zero denominators. The Type II expansion now evaluates the Jacobi polynomial at `z = 0`, as in
+DLMF §31.11(iv). The corrected value restores the expansion for the checked example `1 + z`.
+The general expansion remains admitted. See the [§31.11 checks](DLMF31Acquisition.md#endpoint-and-recurrence-checks)
+and the [DLMF errata report](reports/DLMFErrata.tex).
+
 Tagged statements weaker or different from DLMF without the required flag: 13.9.16 zeros of U in a
 (stops at O(n^{−1/2})) and 13.9.13 (only positive zeros) (6-H1, 6-H2); 15.12.5 real-only (10-H1);
 18.14.25–26 Jacobi forms add −1 < α (3-H3); 6.13.2 Ci/si zeros claim more than DLMF, unprimed

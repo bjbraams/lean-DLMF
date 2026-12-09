@@ -24,6 +24,10 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 import DLMF.Confluent.BasicProperties.Conjugation
 import DLMF.Coulomb.Energy.KummerForm
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Analysis.PSeries
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 
 /-!
 # Coulomb functions `f`, `h`, `s`, `c`: basic properties (DLMF §33.14)
@@ -609,13 +613,197 @@ theorem hydrogenRadial_orthonormal {m n ℓ : ℕ} (hm : ℓ + 1 ≤ m) (hn : �
     exact integral_hydrogenRadial_sq hm
   · exact integral_hydrogenRadial_mul_of_ne hm hn h
 
+/-- The bound-state radial functions belong to the real Hilbert space on the positive half-line. -/
+private lemma memLp_hydrogenRadial {n ℓ : ℕ} (hn : ℓ + 1 ≤ n) :
+    MemLp (hydrogenRadial n ℓ) 2 (volume.restrict (Ioi 0)) := by
+  have hn₀ : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+  have he := funext (hydrogenRadial_eq_eval ℓ hn)
+  rw [he]
+  have hc : Continuous (fun r : ℝ => (hydrogenPoly n ℓ).eval r * Real.exp (-r / n)) :=
+    (hydrogenPoly n ℓ).continuous.mul
+      (Real.continuous_exp.comp ((continuous_id (X := ℝ)).neg.div_const (n : ℝ)))
+  refine (memLp_two_iff_integrable_sq hc.aestronglyMeasurable).2 ?_
+  have hi := (eval_mul_exp_neg_mul_props (hydrogenPoly n ℓ ^ 2)
+    (div_pos zero_lt_two hn₀)).1
+  refine hi.congr_fun (fun r _ => ?_) measurableSet_Ioi
+  simp only [Polynomial.eval_pow, mul_pow, ← Real.exp_nat_mul]
+  congr 2
+  ring
+
+/-- The regular solution bound and the bound-state normalization give a summable
+majorant proportional to `r` near the origin. -/
+private lemma exists_abs_hydrogenRadial_le_mul (ℓ : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ℓ + 1 ≤ n → ∀ r ∈ Icc (0 : ℝ) 1,
+      |hydrogenRadial n ℓ r| ≤ C * (n : ℝ) ^ (-3 / 2 : ℝ) * r := by
+  obtain ⟨C, hC, hF⟩ := exists_abs_coulombEnergyF_le_mul ℓ
+  refine ⟨C, hC, ?_⟩
+  intro n hn r hr
+  have hn₁ : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+  have hn₀ : (0 : ℝ) < n := by linarith
+  let ε : ℝ := -1 / (n : ℝ) ^ 2
+  have hε₀ : ε ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
+  have he : |ε| ≤ 1 := by
+    rw [abs_of_nonpos hε₀]
+    dsimp [ε]
+    rw [neg_div, neg_neg]
+    exact div_le_one_of_le₀ (one_le_pow₀ hn₁) (by positivity)
+  have hB : coulombBFactor ε ℓ ≤ 1 := by
+    rw [coulombBFactor, ite_eq_right (not_lt.mpr hε₀), coulombAProd]
+    apply Finset.prod_le_one₀
+    · intro k hk
+      have hk₁ : (k : ℝ) ≤ n := by
+        exact_mod_cast (lt_of_lt_of_le (Finset.mem_range.mp hk) hn).le
+      have hsq := pow_le_pow_left₀ (Nat.cast_nonneg k) hk₁ 2
+      dsimp [ε]
+      rw [neg_div, neg_mul, div_mul_eq_mul_div, one_mul, ← sub_eq_add_neg, sub_nonneg]
+      exact div_le_one_of_le₀ hsq (by positivity)
+    · intro k _
+      have : ε * (k : ℝ) ^ 2 ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hε₀ (by positivity)
+      linarith
+  have hsqrt : Real.sqrt (2 / (n : ℝ) ^ 3) * Real.sqrt (coulombBFactor ε ℓ / 2) ≤
+      (n : ℝ) ^ (-3 / 2 : ℝ) := by
+    rw [← Real.sqrt_mul (by positivity)]
+    have harg : 2 / (n : ℝ) ^ 3 * (coulombBFactor ε ℓ / 2) ≤ 1 / (n : ℝ) ^ 3 := by
+      calc 2 / (n : ℝ) ^ 3 * (coulombBFactor ε ℓ / 2) ≤
+              2 / (n : ℝ) ^ 3 * (1 / 2) :=
+            mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hB (by norm_num)) (by positivity)
+        _ = 1 / (n : ℝ) ^ 3 := by ring
+    refine (Real.sqrt_le_sqrt harg).trans_eq ?_
+    rw [one_div, ← Real.rpow_natCast, ← Real.rpow_neg hn₀.le, Real.sqrt_eq_rpow,
+      ← Real.rpow_mul hn₀.le]
+    norm_num
+  change |(-1 : ℝ) ^ (ℓ + 1 + n) * Real.sqrt (2 / (n : ℝ) ^ 3) *
+    Real.sqrt (coulombBFactor ε ℓ / 2) * coulombEnergyF ε ℓ r| ≤ _
+  rw [abs_mul, abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
+    abs_of_nonneg (Real.sqrt_nonneg _), abs_of_nonneg (Real.sqrt_nonneg _)]
+  calc _ ≤ (n : ℝ) ^ (-3 / 2 : ℝ) * (C * r) :=
+    mul_le_mul hsqrt (hF ε he r hr) (abs_nonneg _) (by positivity)
+    _ = _ := by ring
+
 /-- **DLMF §33.14(iv)**: the functions `φ_{n,ℓ}`, `n ≥ ℓ+1`, do not form a complete orthonormal
 system of `L²(0,∞)`: some nonzero square-integrable function is orthogonal to all of them. -/
 @[dlmf 33.14.iv]
 theorem hydrogenRadial_not_complete (ℓ : ℕ) :
     ∃ g : ℝ → ℝ, MemLp g 2 (volume.restrict (Ioi 0)) ∧ ¬ (g =ᵐ[volume.restrict (Ioi 0)] 0) ∧
       ∀ n, ℓ + 1 ≤ n → ∫ r in Ioi (0 : ℝ), hydrogenRadial n ℓ r * g r = 0 := by
-  sorry
+  classical
+  let μ : Measure ℝ := volume.restrict (Ioi 0)
+  let radial : ℕ → ℝ → ℝ := fun k => hydrogenRadial (ℓ + 1 + k) ℓ
+  have hRadial (k : ℕ) : MemLp (radial k) 2 μ := memLp_hydrogenRadial (by omega)
+  let v : ℕ → Lp ℝ 2 μ := fun k => (hRadial k).toLp (radial k)
+  have hv : Orthonormal ℝ v := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    rw [L2.inner_def]
+    have he : (∫ r, inner ℝ (v i r) (v j r) ∂μ) = ∫ r, radial i r * radial j r ∂μ := by
+      refine integral_congr_ae ?_
+      filter_upwards [(hRadial i).coeFn_toLp, (hRadial j).coeFn_toLp] with r hi hj
+      change v i r = radial i r at hi
+      change v j r = radial j r at hj
+      rw [hi, hj, RCLike.inner_apply]
+      simp [mul_comm]
+    rw [he]
+    simpa only [μ, radial, Nat.add_left_cancel_iff] using
+      (hydrogenRadial_orthonormal (m := ℓ + 1 + i) (n := ℓ + 1 + j) (by omega) (by omega))
+  let W := Submodule.span ℝ (Set.range v)
+  have hproper : Wᗮ ≠ ⊥ := by
+    intro hbot
+    let basis := HilbertBasis.mkOfOrthogonalEqBot hv hbot
+    have hb : (basis : ℕ → Lp ℝ 2 μ) = v := HilbertBasis.coe_mkOfOrthogonalEqBot hv hbot
+    -- Completeness would give a bound-state expansion of the interval indicator in `L²`.
+    let f : ℝ → ℝ := (Ioc (0 : ℝ) 1).indicator fun _ => 1
+    have hf : MemLp f 2 μ := by
+      refine memLp_indicator_const _ measurableSet_Ioc.nullMeasurableSet _ (Or.inr ?_)
+      exact ne_top_of_le_ne_top (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
+        (Measure.restrict_apply_le _ _)
+    let x := hf.toLp f
+    let c : ℕ → ℝ := fun k => basis.repr x k
+    let w : ℕ → ℝ := fun k => ((ℓ + 1 + k : ℕ) : ℝ) ^ (-3 / 2 : ℝ)
+    have hsum : Summable w := by
+      simpa only [w, Nat.add_comm (ℓ + 1)] using
+        (summable_nat_add_iff (f := fun n : ℕ => (n : ℝ) ^ (-3 / 2 : ℝ)) (ℓ + 1)).2
+          (Real.summable_nat_rpow.2 (by norm_num))
+    have hw (k : ℕ) : 0 ≤ w k := Real.rpow_nonneg (Nat.cast_nonneg _) _
+    have hc (k : ℕ) : |c k| ≤ ‖x‖ := by
+      have h := abs_real_inner_le_norm (basis k) x
+      simpa only [c, basis.repr_apply_apply, basis.orthonormal.norm_eq_one, one_mul] using h
+    let S : ℕ → Lp ℝ 2 μ := fun N => ∑ k ∈ Finset.range N, c k • v k
+    have hlim : Tendsto S atTop (𝓝 x) := by
+      have h := (basis.hasSum_repr x).tendsto_sum_nat
+      simpa only [S, c, hb] using h
+    obtain ⟨sequence, -, hAE⟩ := (tendstoInMeasure_of_tendsto_Lp hlim).exists_seq_tendsto_ae
+    have hS : ∀ᵐ r ∂μ, ∀ N, S N r = ∑ k ∈ Finset.range N, c k * radial k r := by
+      refine ae_all_iff.2 fun N => ?_
+      have hAEv := ae_all_iff.2 fun k => (hRadial k).coeFn_toLp
+      have hAEc := ae_all_iff.2 fun k => Lp.coeFn_smul (c k) (v k)
+      filter_upwards [Lp.coeFn_fun_finsetSum (Finset.range N) (fun k => c k • v k), hAEv, hAEc]
+        with r hS hr hsmul
+      change S N r = _ at hS
+      rw [hS]
+      apply Finset.sum_congr rfl
+      intro k _
+      have hvr : v k r = radial k r := hr k
+      have hcr : (c k • v k) r = c k * v k r := hsmul k
+      rw [hcr, hvr]
+    obtain ⟨C, hC, hbound⟩ := exists_abs_hydrogenRadial_le_mul ℓ
+    let bound := ‖x‖ * C * (∑' k, w k)
+    have hbound₀ : 0 ≤ bound := by
+      exact mul_nonneg (mul_nonneg (norm_nonneg _) hC) (tsum_nonneg hw)
+    -- The partial sums vanish at least linearly at the origin, with a bound uniform in `N`.
+    have hnear : ∀ᵐ r ∂μ, r ∈ Ioc (0 : ℝ) 1 → 1 ≤ bound * r := by
+      filter_upwards [hAE, hS, hf.coeFn_toLp] with r hlimr hr hx hrI
+      have hx1 : x r = 1 := hx.trans (indicator_of_mem hrI _)
+      have hlimNorm := (continuous_norm.tendsto (x r)).comp hlimr
+      have hlimOne : Tendsto (fun n => ‖S (sequence n) r‖) atTop (𝓝 (1 : ℝ)) := by
+        simpa [hx1, Function.comp_def] using hlimNorm
+      have hr₀ := (mem_Ioc.mp hrI).1.le
+      apply le_of_tendsto hlimOne
+      apply Eventually.of_forall
+      intro N
+      rw [hr]
+      calc ‖∑ k ∈ Finset.range (sequence N), c k * radial k r‖ ≤
+            ∑ k ∈ Finset.range (sequence N), ‖c k * radial k r‖ := norm_sum_le _ _
+        _ ≤ ∑ k ∈ Finset.range (sequence N), (‖x‖ * C * r) * w k := by
+          refine Finset.sum_le_sum fun k _ => ?_
+          rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+          calc |c k| * |radial k r| ≤ ‖x‖ * (C * w k * r) :=
+            mul_le_mul (hc k) (hbound _ (by omega) r ⟨hr₀, hrI.2⟩) (abs_nonneg _) (norm_nonneg _)
+            _ = _ := by ring
+        _ ≤ bound * r := by
+          rw [← Finset.mul_sum]
+          calc _ ≤ (‖x‖ * C * r) * (∑' k, w k) :=
+            mul_le_mul_of_nonneg_left (hsum.sum_le_tsum _ (fun k _ => hw k)) (by positivity)
+            _ = _ := by dsimp [bound]; ring
+    let δ : ℝ := (bound + 1)⁻¹
+    have hδ₀ : 0 < δ := by dsimp [δ]; positivity
+    have hδ₁ : δ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+    have hout : ∀ᵐ r ∂μ, r ∉ Ioo 0 δ := by
+      filter_upwards [hnear] with r hnear_r hr
+      have hle := hnear_r ⟨hr.1, hr.2.le.trans hδ₁⟩
+      have hlt : bound * r < 1 := by
+        have hδ : δ * (bound + 1) = 1 := inv_mul_cancel₀ (by positivity)
+        nlinarith [mul_lt_mul_of_pos_right hr.2 (show 0 < bound + 1 by linarith)]
+      exact (not_lt_of_ge hle) hlt
+    have hnull : μ (Ioo 0 δ) = 0 := by simpa only [not_not, Set.ofPred_mem_eq] using ae_iff.mp hout
+    have hpos : μ (Ioo 0 δ) ≠ 0 := by
+      dsimp [μ]
+      rw [Measure.restrict_apply measurableSet_Ioo,
+        inter_eq_left.mpr Ioo_subset_Ioi_self, Real.volume_Ioo, sub_zero]
+      exact (ENNReal.ofReal_pos.mpr hδ₀).ne'
+    exact hpos hnull
+  obtain ⟨g, hg, hg₀⟩ := (Submodule.ne_bot_iff Wᗮ).mp hproper
+  refine ⟨g, Lp.memLp g, fun he => hg₀ (Lp.ext (he.trans (Lp.coeFn_zero ℝ 2 μ).symm)), ?_⟩
+  intro n hn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hn
+  have h := (W.mem_orthogonal g).mp hg (v k) (Submodule.subset_span ⟨k, rfl⟩)
+  rw [L2.inner_def] at h
+  have he : (∫ r, inner ℝ (v k r) (g r) ∂μ) = ∫ r, radial k r * g r ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards [(hRadial k).coeFn_toLp] with r hr
+    change v k r = radial k r at hr
+    rw [hr, RCLike.inner_apply]
+    simp [mul_comm]
+  rwa [he] at h
 
 /-! ### Wronskians -/
 

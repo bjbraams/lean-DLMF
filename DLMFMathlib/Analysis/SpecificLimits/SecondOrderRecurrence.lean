@@ -753,6 +753,46 @@ theorem exists_power_ratio_pair_of_root_gap {a b : ℕ → ℂ} {a₀ b₀ r₁ 
     (isEquivalent_const_mul_natCast_cpow_iff (left_ne_zero_of_mul hroots)).mpr hdl,
     (isEquivalent_const_mul_natCast_cpow_iff (right_ne_zero_of_mul hroots)).mpr hml, hmd⟩
 
+/-- The equal-modulus growth theorem after division by a factorial power. -/
+private theorem limsup_factorial_normalized_of_limit {a b x : ℕ → ℂ}
+    {r₁ r₂ : ℂ} {σ : ℝ}
+    (ha : Tendsto (fun n : ℕ => a n / ((n + 1 : ℕ) : ℂ) ^ (σ : ℂ))
+      atTop (𝓝 (-(r₁ + r₂))))
+    (hb : Tendsto (fun n : ℕ =>
+      b n / (((n + 1 : ℕ) : ℂ) ^ (σ : ℂ) * (n : ℂ) ^ (σ : ℂ)))
+      atTop (𝓝 (r₁ * r₂)))
+    (hr : ‖r₂‖ = ‖r₁‖) (hr₁ : r₁ ≠ 0)
+    (hx : ∀ᶠ n in atTop, x (n + 2) + a (n + 1) * x (n + 1) + b (n + 1) * x n = 0)
+    (hne : ∃ᶠ n in atTop, x n ≠ 0) :
+    limsup (fun n : ℕ => (‖x n‖ * (n.factorial : ℝ) ^ (-σ)) ^ ((n : ℝ)⁻¹))
+      atTop = ‖r₁‖ := by
+  let S (n : ℕ) : ℂ := (n.factorial : ℂ) ^ (σ : ℂ)
+  let A (n : ℕ) : ℂ := a (n + 1) / ((n + 2 : ℕ) : ℂ) ^ (σ : ℂ)
+  let B (n : ℕ) : ℂ := b (n + 1) /
+    (((n + 2 : ℕ) : ℂ) ^ (σ : ℂ) * ((n + 1 : ℕ) : ℂ) ^ (σ : ℂ))
+  let y (n : ℕ) : ℂ := x n / S n
+  have hS (n : ℕ) : S n ≠ 0 := cpow_ne_zero_iff.mpr
+    (Or.inl (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)))
+  have hS' (n : ℕ) : S (n + 1) = ((n + 1 : ℕ) : ℂ) ^ (σ : ℂ) * S n := by
+    simp only [S, Nat.factorial_succ, Nat.cast_mul, natCast_mul_natCast_cpow]
+  have hA : Tendsto A atTop (𝓝 (-(r₁ + r₂))) := ha.comp (tendsto_add_atTop_nat 1)
+  have hB : Tendsto B atTop (𝓝 (r₁ * r₂)) := hb.comp (tendsto_add_atTop_nat 1)
+  have hrec : ∀ᶠ n in atTop, y (n + 2) + A n * y (n + 1) + B n * y n = 0 := by
+    refine hx.mono fun n hn => ?_
+    have hpow (j : ℕ) : ((j + 1 : ℕ) : ℂ) ^ (σ : ℂ) ≠ 0 :=
+      cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr (by omega)))
+    dsimp only [y, A, B]
+    rw [hS' (n + 1), hS' n]
+    field_simp [hS n, hpow n, hpow (n + 1)]
+    linear_combination ((((n + 1 + 1 : ℕ) : ℂ) ^ (σ : ℂ))⁻¹) * hn
+  have hy : ∃ᶠ n in atTop, y n ≠ 0 := hne.mono fun n hn => div_ne_zero hn (hS n)
+  convert limsup_norm_rpow_inv_natCast_of_equal_root_moduli hA hB hr hr₁ hrec hy using 2
+  funext n
+  rw [show ‖y n‖ = ‖x n‖ * (n.factorial : ℝ) ^ (-σ) by
+    dsimp only [y, S]
+    rw [norm_div, norm_natCast_cpow_of_pos (Nat.factorial_pos n), ofReal_re,
+      Real.rpow_neg (by positivity), div_eq_mul_inv]]
+
 /-- Temme, Theorem 13.1: equal-modulus characteristic roots determine the
 factorially normalized upper exponential growth rate of every nontrivial tail solution. -/
 theorem limsup_factorial_normalized_of_equal_root_moduli
@@ -765,7 +805,18 @@ theorem limsup_factorial_normalized_of_equal_root_moduli
       b (n + 1) * x n = 0) (hne : ∃ᶠ n in atTop, x n ≠ 0) :
     limsup (fun n : ℕ => (‖x n‖ * (n.factorial : ℝ) ^ (-α)) ^ ((n : ℝ)⁻¹))
       atTop = ‖r₁‖ := by
-  sorry
+  have ha' := (isEquivalent_const_mul_natCast_cpow_iff ha₀).mp ha
+  have hb' := (isEquivalent_const_mul_natCast_cpow_iff hb₀).mp hb
+  have hb'' := tendsto_div_mul_cpow_of_power_limit hb'
+    (show Tendsto (fun n : ℕ => (n : ℂ) ^ (((2 * α : ℝ) : ℂ) - 2 * (α : ℂ))) atTop
+      (𝓝 1) by simp)
+  rw [mul_one] at hb''
+  have ha'' := tendsto_div_succ_natCast_cpow_of_tendsto_div_natCast_cpow ha'
+  rw [← hprod] at hb''
+  have hsum' : -(r₁ + r₂) = a₀ := by rw [hsum, neg_neg]
+  rw [← hsum'] at ha''
+  exact limsup_factorial_normalized_of_limit ha'' hb'' hmod.symm
+    (left_ne_zero_of_mul (hprod ▸ hb₀)) hx hne
 
 /-- Temme, Theorem 13.1, case `α < β/2`: the upper exponential growth rate after
 factorial normalization is `√‖b₀‖`. -/
@@ -777,7 +828,48 @@ theorem limsup_factorial_normalized_of_lt {a b x : ℕ → ℂ}
       b (n + 1) * x n = 0) (hne : ∃ᶠ n in atTop, x n ≠ 0) :
     limsup (fun n : ℕ => (‖x n‖ * (n.factorial : ℝ) ^ (-β / 2)) ^ ((n : ℝ)⁻¹))
       atTop = Real.sqrt ‖b₀‖ := by
-  sorry
+  let σ := β / 2
+  let r := (-b₀) ^ (1 / 2 : ℂ)
+  have hrSq : r ^ 2 = -b₀ := by
+    dsimp only [r]
+    rw [one_div, Complex.cpow_ofNat_inv_pow]
+  have hrProd : r * (-r) = b₀ := by
+    linear_combination -hrSq
+  have hrNorm : ‖r‖ = Real.sqrt ‖b₀‖ := by
+    rw [← Real.sqrt_sq (norm_nonneg r)]
+    congr 1
+    rw [← norm_pow, hrSq, norm_neg]
+  have ha' := (isEquivalent_const_mul_natCast_cpow_iff ha₀).mp ha
+  have hb' := (isEquivalent_const_mul_natCast_cpow_iff hb₀).mp hb
+  have hpow : Tendsto (fun n : ℕ => (n : ℂ) ^ ((α : ℂ) - (σ : ℂ))) atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have hn := tendsto_rpow_neg_atTop (show 0 < σ - α by dsimp [σ]; linarith)
+    refine (hn.comp tendsto_natCast_atTop_atTop).congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn'
+    rw [Function.comp_apply, norm_natCast_cpow_of_pos hn']
+    congr 1
+    simp
+  have hA : Tendsto (fun n : ℕ => a n / (n : ℂ) ^ (σ : ℂ)) atTop (𝓝 0) := by
+    have H := ha'.mul hpow
+    rw [mul_zero] at H
+    refine H.congr' ?_
+    filter_upwards [eventually_ne_atTop 0] with n hn
+    have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn
+    rw [Complex.cpow_sub _ _ hn', div_mul_div_cancel₀]
+    exact cpow_ne_zero_iff.mpr (Or.inl hn')
+  have ha'' := tendsto_div_succ_natCast_cpow_of_tendsto_div_natCast_cpow hA
+  have hb'' := tendsto_div_mul_cpow_of_power_limit hb'
+    (show Tendsto (fun n : ℕ => (n : ℂ) ^ ((β : ℂ) - 2 * (σ : ℂ))) atTop (𝓝 1) by
+      have hσ : (β : ℂ) - 2 * (σ : ℂ) = 0 := by
+        dsimp [σ]
+        push_cast
+        ring
+      simp [hσ])
+  rw [mul_one, ← hrProd] at hb''
+  have h := limsup_factorial_normalized_of_limit
+    (show Tendsto _ atTop (𝓝 (-(r + -r))) by simpa using ha'') hb''
+    (norm_neg r) (left_ne_zero_of_mul (hrProd ▸ hb₀)) hx hne
+  simpa only [σ, neg_div, hrNorm] using h
 
 /-- Temme, §13.4, (13.4)–(13.10): Miller's approximation formed from a
 minimal/dominant pair and a weighted normalization. Divisions are totalized. -/

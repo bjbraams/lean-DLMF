@@ -33,6 +33,7 @@ the sector `|ph z| < π` and on the positive real axis (DLMF §13.9).
 ## Main results
 
 * `kummerM_large_zeros`: the large zeros of `M(a,b,·)` near the imaginary axis (DLMF 13.9.9).
+* `kummerM_infinite_zeros`: this asymptotic gives infinitely many zeros at regular parameters.
 * `kummerM_zeros_in_a`: large zeros of `M(·,b,z)` in the first parameter (DLMF 13.9.10).
 * `kummerU_sectorZeros_gamma_pos`, `kummerU_sectorZeros_gamma_neg`: the sector counts
   DLMF 13.9.11 and 13.9.12.
@@ -614,6 +615,38 @@ theorem kummerM_large_zeros (a b : ℂ) (sign : Bool) (ha : ∀ k : ℕ, a ≠ -
     refine ⟨-z', ?_, ?_⟩
     · rw [show -z' - F n = -(z' - -F n) by ring, norm_neg]; exact hz'
     · rw [kummerM_kummer_transform hb, neg_neg, hz'0, mul_zero]
+
+/-- Kummer's function has infinitely many zeros when neither upper parameter in its two Kummer
+forms is a nonpositive integer. This follows from the large-zero asymptotic in DLMF 13.9.9. -/
+theorem kummerM_infinite_zeros {a b : ℂ} (ha : ∀ k : ℕ, a ≠ -k)
+    (hba : ∀ k : ℕ, b - a ≠ -k) (hb : ∀ k : ℕ, b ≠ -k) :
+    {z : ℂ | kummerM a b z = 0}.Infinite := by
+  intro hfin
+  obtain ⟨B, hB⟩ := (hfin.image Complex.im).bddAbove
+  obtain ⟨r, hr, hz⟩ := kummerM_large_zeros a b true ha hba hb
+  simp only [ite_true, one_mul] at hr
+  obtain ⟨C, hC0, hC⟩ := hr.exists_nonneg
+  have hn₂ : Tendsto (fun n : ℕ => 2 * (n : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)
+  have hn : Tendsto (fun n : ℕ => 2 * (n : ℝ) * π) atTop atTop :=
+    hn₂.atTop_mul_const Real.pi_pos
+  obtain ⟨n, hn₁, hn₂, hn₃, hn₄⟩ := ((eventually_ge_atTop (1 : ℕ)).and
+    ((hn.eventually (eventually_gt_atTop (B + C + π - a.re * π))).and (hC.bound.and hz))).exists
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn₁
+  have hscale : ‖(n : ℂ)⁻¹ * log n‖ ≤ 1 := by
+    have hlog : log (n : ℂ) = (Real.log n : ℂ) := by
+      rw [← ofReal_natCast, ofReal_log hn0.le]
+    rw [norm_mul, norm_inv, hlog, Complex.norm_natCast, norm_real,
+      Real.norm_of_nonneg (Real.log_nonneg hnR), ← div_eq_inv_mul]
+    exact (div_le_iff₀ hn0).2 (by linarith [Real.log_le_sub_one_of_pos hn0])
+  have herr := (abs_im_le_norm _).trans (hn₃.trans (mul_le_of_le_one_right
+    hC0 hscale))
+  have hl := (abs_le.mp herr).1
+  norm_num [sub_im, add_im, add_re, mul_I_im, mul_re, mul_im, log_im] at hl
+  have hm := neg_pi_lt_arg (-Gamma a / Gamma (b - a) * (2 * n * π * I) ^ (b - 2 * a))
+  have hrB := hB ⟨r n, hn₄, rfl⟩
+  nlinarith
 
 /-- Large zeros of `M(·,b,z)` in the first parameter (DLMF 13.9.10): for fixed `z ≠ 0` and
 `b ∉ -ℕ` there are zeros `α n` with

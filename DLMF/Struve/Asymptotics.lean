@@ -11,6 +11,8 @@ public import DLMF.Struve.Asymptotics.IntegratedExpansions
 public import DLMF.Struve.Asymptotics.ScaledPoisson
 public import DLMF.Struve.Asymptotics.LargeOrder
 public import DLMF.Struve.Asymptotics.BinomialAndAnger
+public import DLMF.Struve.Asymptotics.AngerCoefficients
+public import DLMF.Struve.Asymptotics.AngerShiftedContour
 public import DLMF.Struve.Asymptotics.AngerWeberExpansions
 public import DLMF.Struve.Asymptotics.AngerSaddle
 public import DLMF.Struve.Asymptotics.TurningPointEstimates

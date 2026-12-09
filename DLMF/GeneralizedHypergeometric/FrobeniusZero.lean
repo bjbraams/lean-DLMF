@@ -18,16 +18,19 @@ import Mathlib.Analysis.Analytic.ChangeOrigin
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Data.List.FinRange
 import Mathlib.Analysis.Convex.PathConnected
+import DLMFMathlib.Analysis.Complex.SlitDisc
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
 import Mathlib.Topology.Instances.Matrix
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 
 /-!
-# Nonresonant Frobenius fundamental system at zero
+# Nonresonant Frobenius fundamental systems
 
 The Euler jets of the local power solutions, after removing each column's
 power factor, approach a Vandermonde matrix at zero. The first-order system
-for the Euler jets then gives the full span on the common slit domain.
+for the Euler jets gives the full span on the common slit domain. At infinity,
+the reciprocal variable carries the same construction to a neighborhood of zero.
 -/
 
 public noncomputable section
@@ -299,11 +302,11 @@ private theorem theta_solution_eqOn_of_jet_eq {a b : Multiset ℂ} (h : a.card �
   exact congrFun ((heF hz).trans (heG hz).symm) (⟨0, Nat.succ_pos _⟩ : Fin n)
 
 /-- Euler derivatives of the normalized factors at zero give a Vandermonde matrix. -/
-private theorem exists_thetaJet_det_ne_zero {n : ℕ} {D : Set ℂ} (hD : IsOpen D)
-    (hS : D ⊆ slitPlane) (hcut : D ⊆ cutPlane)
+private theorem exists_thetaJet_det_ne_zero {n : ℕ} {D U : Set ℂ} (hD : IsOpen D)
+    (hS : D ⊆ slitPlane) (hcut : D ⊆ U) (hzero : 0 ∈ U)
     (hpos : ∀ t ∈ Ioo (0 : ℝ) 1, (t : ℂ) ∈ D)
     {r : Fin n → ℂ} (hr : Function.Injective r) {G : Fin n → ℂ → ℂ}
-    (hG : ∀ i, AnalyticOnNhd ℂ (G i) cutPlane) (hG0 : ∀ i, G i 0 = 1) :
+    (hG : ∀ i, AnalyticOnNhd ℂ (G i) U) (hG0 : ∀ i, G i 0 = 1) :
     ∃ z ∈ D, ∀ {F : Fin n → ℂ → ℂ}, (∀ i w, F i w = w ^ r i * G i w) →
       Matrix.det (fun k i => (eulerTheta^[k.val] (F i)) z : Matrix (Fin n) (Fin n) ℂ) ≠ 0 := by
   let W (z : ℂ) : Matrix (Fin n) (Fin n) ℂ :=
@@ -316,7 +319,7 @@ private theorem exists_thetaJet_det_ne_zero {n : ℕ} {D : Set ℂ} (hD : IsOpen
     exact Matrix.det_vandermonde_ne_zero_iff.mpr hr
   have hWc : ContinuousAt W 0 := continuousAt_pi.mpr fun k =>
     continuousAt_pi.mpr fun i =>
-      (analyticOnNhd_iterate_shiftTheta (hG i) (r i) k.val 0 zero_mem_cutPlane).continuousAt
+      (analyticOnNhd_iterate_shiftTheta (hG i) (r i) k.val 0 hzero).continuousAt
   have hdc : ContinuousAt (fun z => (W z).det) 0 :=
     ContinuousAt.comp (continuous_id.matrix_det : Continuous
       (Matrix.det : Matrix (Fin n) (Fin n) ℂ → ℂ)).continuousAt hWc
@@ -585,7 +588,7 @@ theorem generalizedFrobeniusZero_fundamental {p q : ℕ} (a : Fin p → ℂ) (b 
     dsimp only
     rw [hg]
     ring
-  obtain ⟨z, hz, hdet⟩ := exists_thetaJet_det_ne_zero hD hS hcut
+  obtain ⟨z, hz, hdet⟩ := exists_thetaJet_det_ne_zero hD hS hcut zero_mem_cutPlane
     (fun _ ht => ofReal_mem_frobeniusDomain ht) hr hG hG0
   have hcard : A₀.card ≤ B₀.card + 1 := by simpa only [haCard, hbCard] using hpq
   exact generalizedFundamentalSystem_of_det (n := q + 1) (by rw [hbCard]) hcard
@@ -593,5 +596,355 @@ theorem generalizedFrobeniusZero_fundamental {p q : ℕ} (a : Fin p → ℂ) (b 
       (fun z hz => ⟨slitPlane_ne_zero (hS hz), fun he => (one_sub_ne_zero_of_mem_cutPlane
         (hcut hz)) (he ▸ sub_self _)⟩)
     (fun i => ⟨hFa i, hFe i⟩) hz (hdet hFG)
+
+
+namespace FrobeniusInfinity
+
+private def reciprocal (z : ℂ) : ℂ := -z⁻¹
+
+private def innerDomain : Set ℂ := slitPlane ∩ Metric.ball 0 1
+
+private def exteriorDomain : Set ℂ := {z : ℂ | 1 < ‖z‖ ∧ -z ∈ slitPlane}
+
+private theorem isOpen_innerDomain : IsOpen innerDomain := isOpen_slitPlane.inter isOpen_ball
+
+private theorem isOpen_exteriorDomain : IsOpen exteriorDomain :=
+  (isOpen_lt continuous_const continuous_norm).inter (isOpen_slitPlane.preimage continuous_neg)
+
+private theorem analyticAt_reciprocal {z : ℂ} (hz : z ≠ 0) : AnalyticAt ℂ reciprocal z :=
+  (analyticAt_id.inv hz).neg
+
+private theorem reciprocal_mem_innerDomain {z : ℂ} (hz : z ∈ exteriorDomain) :
+    reciprocal z ∈ innerDomain := by
+  refine ⟨?_, ?_⟩
+  · simpa only [reciprocal, inv_neg] using inv_mem_slitPlane hz.2
+  · rw [Metric.mem_ball, dist_zero_right, reciprocal, norm_neg, norm_inv]
+    exact inv_lt_one_of_one_lt₀ hz.1
+
+private theorem reciprocal_mem_exteriorDomain {z : ℂ} (hz : z ∈ innerDomain) :
+    reciprocal z ∈ exteriorDomain := by
+  have h := Metric.mem_ball.mp hz.2
+  rw [dist_zero_right] at h
+  refine ⟨?_, ?_⟩
+  · rw [reciprocal, norm_neg, norm_inv, one_lt_inv_iff₀]
+    exact ⟨norm_pos_iff.mpr (slitPlane_ne_zero hz.1), h⟩
+  · simpa only [reciprocal, neg_neg] using inv_mem_slitPlane hz.1
+
+private theorem reciprocal_reciprocal (z : ℂ) : reciprocal (reciprocal z) = z := by
+  simp [reciprocal]
+
+private theorem isPreconnected_exteriorDomain : IsPreconnected exteriorDomain := by
+  have h : IsPreconnected innerDomain := by
+    rw [innerDomain, inter_comm]
+    exact (isPathConnected_ball_inter_slitPlane zero_lt_one).isConnected.isPreconnected
+  have hC : ContinuousOn reciprocal innerDomain := fun z hz =>
+    (analyticAt_reciprocal (slitPlane_ne_zero hz.1)).continuousAt.continuousWithinAt
+  have hE : reciprocal '' innerDomain = exteriorDomain := by
+    ext z
+    constructor
+    · rintro ⟨u, hu, rfl⟩
+      exact reciprocal_mem_exteriorDomain hu
+    · intro hz
+      exact ⟨reciprocal z, reciprocal_mem_innerDomain hz, reciprocal_reciprocal z⟩
+  rw [← hE]
+  exact h.image _ hC
+
+private theorem ofReal_mem_innerDomain {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
+    (t : ℂ) ∈ innerDomain := by
+  refine ⟨Or.inl (by simpa using ht.1), ?_⟩
+  rw [mem_ball, dist_zero_right, norm_real, Real.norm_of_nonneg ht.1.le]
+  exact ht.2
+
+private theorem eulerTheta_comp_chart {φ f : ℂ → ℂ} {z s : ℂ} (hf : AnalyticAt ℂ f (φ z))
+    (hφ : AnalyticAt ℂ φ z) (hD : z * deriv φ z = s * φ z) :
+    eulerTheta (f ∘ φ) z = s * eulerTheta f (φ z) := by
+  have h := hf.differentiableAt.hasDerivAt.comp z hφ.differentiableAt.hasDerivAt
+  rw [eulerTheta, h.deriv, mul_left_comm, hD, eulerTheta]
+  ring
+
+private theorem reciprocal_chart_deriv {z : ℂ} (hz : z ≠ 0) :
+    z * deriv reciprocal z = (-1 : ℂ) * reciprocal z := by
+  have h : HasDerivAt reciprocal (-( -(1 : ℂ) / z ^ 2)) z := ((hasDerivAt_id z).inv hz).neg
+  rw [h.deriv, reciprocal]
+  field_simp [hz]
+
+private theorem neg_chart_deriv (z : ℂ) : z * deriv (fun z : ℂ => -z) z = 1 * -z := by
+  have h : HasDerivAt (fun z : ℂ => -z) (-1) z := (hasDerivAt_id z).neg
+  rw [h.deriv]
+  ring
+
+private theorem analyticOnNhd_comp_chart {D E : Set ℂ} {φ f : ℂ → ℂ} (hφ : MapsTo φ D E)
+    (haφ : AnalyticOnNhd ℂ φ D) (hf : AnalyticOnNhd ℂ f E) :
+    AnalyticOnNhd ℂ (f ∘ φ) D := fun z hz => (hf (φ z) (hφ hz)).comp (haφ z hz)
+
+private theorem thetaPoly_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ f : ℂ → ℂ}
+    (hφ : MapsTo φ D E) (haφ : AnalyticOnNhd ℂ φ D) (hf : AnalyticOnNhd ℂ f E)
+    {s : ℂ} (hs : s ≠ 0) (hDf : ∀ z ∈ D, z * deriv φ z = s * φ z) (A : Multiset ℂ) :
+    EqOn (thetaPoly (generalizedThetaA A) (f ∘ φ))
+      (fun z => s ^ A.card * thetaPoly (generalizedThetaA (A.map (· / s))) f (φ z)) D := by
+  have hfφ := analyticOnNhd_comp_chart hφ haφ hf
+  have hc (x : ℂ) (A : Multiset ℂ) : generalizedThetaA (x ::ₘ A) =
+      (X + C x) * generalizedThetaA A := by simp [generalizedThetaA]
+  induction A using Multiset.induction_on with
+  | empty => intro z hz; simp [generalizedThetaA, thetaPoly, Function.comp_apply]
+  | cons a A ih =>
+    intro z hz
+    have he := ih.deriv hD hz
+    simp only [Multiset.card_cons, Multiset.map_cons, hc]
+    rw [thetaPoly_mul_linear_on hfφ (generalizedThetaA_monic _) a hz,
+      thetaPoly_mul_linear_on hf (generalizedThetaA_monic _) _ (show φ z ∈ E from hφ hz)]
+    have he' : eulerTheta (thetaPoly (generalizedThetaA A) (f ∘ φ)) z =
+        s ^ A.card * eulerTheta ((thetaPoly (generalizedThetaA (A.map (· / s))) f) ∘ φ) z := by
+      rw [eulerTheta, he, eulerTheta]
+      have hg := analyticOnNhd_comp_chart hφ haφ
+        (analyticOnNhd_thetaPoly_gauge hf (generalizedThetaA (A.map (· / s)))) z hz
+      have h := (hg.differentiableAt.hasDerivAt.const_mul (s ^ A.card)).deriv
+      rw [show (fun z => s ^ A.card * thetaPoly (generalizedThetaA (A.map (· / s))) f (φ z)) =
+          fun z => s ^ A.card * (thetaPoly (generalizedThetaA (A.map (· / s))) f ∘ φ) z from rfl, h]
+      ring
+    dsimp only
+    rw [he', eulerTheta_comp_chart (analyticOnNhd_thetaPoly_gauge hf _ _ (hφ hz))
+      (haφ z hz) (hDf z hz), ih hz, pow_succ]
+    field_simp [hs]
+
+private theorem iterate_theta_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ f : ℂ → ℂ}
+    (hφ : MapsTo φ D E) (haφ : AnalyticOnNhd ℂ φ D) (hf : AnalyticOnNhd ℂ f E)
+    {s : ℂ} (hDf : ∀ z ∈ D, z * deriv φ z = s * φ z) (k : ℕ) :
+    EqOn (eulerTheta^[k] (f ∘ φ)) (fun z => s ^ k * (eulerTheta^[k] f) (φ z)) D := by
+  induction k with
+  | zero => intro z _; simp
+  | succ k ih =>
+    intro z hz
+    have he := ih.deriv hD hz
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', eulerTheta, he]
+    have h := ((analyticOnNhd_comp_chart hφ haφ
+      (analyticOnNhd_iterate_theta hf k) z hz).differentiableAt.hasDerivAt.const_mul (s ^ k)).deriv
+    rw [show (fun z => s ^ k * (eulerTheta^[k] f) (φ z)) =
+        (fun z => s ^ k * (eulerTheta^[k] f ∘ φ) z) from rfl, h]
+    rw [show z * (s ^ k * deriv (eulerTheta^[k] f ∘ φ) z) =
+        s ^ k * eulerTheta (eulerTheta^[k] f ∘ φ) z by rw [eulerTheta]; ring,
+      eulerTheta_comp_chart ((analyticOnNhd_iterate_theta hf k) (φ z) (hφ hz))
+        (haφ z hz) (hDf z hz), pow_succ]
+    ring
+
+
+private def upperParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
+    (j : Fin (q + 1)) : Multiset ℂ :=
+  a j ::ₘ (parametersOfFin b).map (fun x => 1 + a j - x)
+
+private def lowerParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) : Multiset ℂ :=
+  ((parametersOfFin a).erase (a j)).map (fun x => 1 + a j - x)
+
+private theorem card_upperParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
+    (j : Fin (q + 1)) : (upperParameters a b j).card = q + 1 := by
+  simp [upperParameters, parametersOfFin]
+
+private theorem card_lowerParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) :
+    (lowerParameters a j).card = q := by
+  rw [lowerParameters, Multiset.card_map, Multiset.card_erase_of_mem (mem_parametersOfFin a j)]
+  simp [parametersOfFin]
+
+private theorem lowerParameters_regular {q : ℕ} {a : Fin (q + 1) → ℂ}
+    (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, a i - a j ≠ n) (j : Fin (q + 1)) :
+    LowerParametersRegular (lowerParameters a j) := by
+  have hainj : Function.Injective a := by
+    intro i j h
+    by_contra hij
+    exact hdiff i j hij 0 (by simp [h])
+  have hAnodup : (parametersOfFin a).Nodup := by
+    simpa [parametersOfFin] using List.nodup_ofFn_ofInjective hainj
+  intro z hz n he
+  obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp hz
+  obtain ⟨hune, huA⟩ := hAnodup.mem_erase_iff.mp hu
+  obtain ⟨i, rfl⟩ : ∃ i, a i = u := by
+    simpa only [parametersOfFin, Multiset.mem_coe, List.mem_ofFn] using huA
+  apply hdiff i j (fun h => hune (congrArg a h)) ((n : ℤ) + 1)
+  push_cast
+  linear_combination -he
+
+private theorem upper_reflected_shift {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) :
+    shiftParameters ((parametersOfFin a).map (· / (-1))) (a j) =
+      (0 : ℂ) ::ₘ (lowerParameters a j).map (· - 1) := by
+  conv_lhs => rw [← Multiset.cons_erase (mem_parametersOfFin a j)]
+  simp only [shiftParameters, lowerParameters, Multiset.map_cons, Multiset.map_map, div_neg,
+    div_one, neg_add_cancel]
+  congr 1
+  apply Multiset.map_congr rfl
+  intro u hu
+  simp only [Function.comp_apply]
+  ring
+
+private theorem lower_reflected_shift {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
+    (j : Fin (q + 1)) :
+    shiftParameters (((0 : ℂ) ::ₘ (parametersOfFin b).map (· - 1)).map (· / (-1))) (a j) =
+      upperParameters a b j := by
+  simp only [shiftParameters, upperParameters, Multiset.map_cons, Multiset.map_map,
+    zero_div, zero_add]
+  congr 1
+  apply Multiset.map_congr rfl
+  intro u hu
+  simp only [Function.comp_apply]
+  ring
+
+private theorem infinityLog_eq_reciprocal {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
+    (j : Fin (q + 1)) {z : ℂ} (hz : z ∈ exteriorDomain) :
+    generalizedFrobeniusInfinityLog a b j (log (-z)) = reciprocal z ^ a j *
+      generalizedHypergeometric (upperParameters a b j) (lowerParameters a j) (-reciprocal z) := by
+  have hz0 : -z ≠ 0 := slitPlane_ne_zero hz.2
+  have hne : (-log (-z)).im ≠ Real.pi := by
+    rw [neg_im, log_im]
+    linarith [neg_pi_lt_arg (-z)]
+  have hlog : log (reciprocal z) = -log (-z) := by
+    rw [reciprocal, ← inv_neg, log_inv _ (slitPlane_arg_ne_pi hz.2)]
+  have hx0 : reciprocal z ≠ 0 := slitPlane_ne_zero (reciprocal_mem_innerDomain hz).1
+  simp only [generalizedFrobeniusInfinityLog, generalizedHGNegativeLog, ite_eq_right hne,
+    exp_neg, exp_log hz0, upperParameters, lowerParameters, reciprocal, inv_neg, neg_neg]
+  rw [← show reciprocal z = -z⁻¹ from rfl, cpow_def_of_ne_zero hx0, hlog]
+  congr 2
+  ring
+
+private theorem thetaPoly_eqOn {D : Set ℂ} (hD : IsOpen D) {f g : ℂ → ℂ} (hfg : EqOn f g D)
+    (P : ℂ[X]) : EqOn (thetaPoly P f) (thetaPoly P g) D := by
+  intro z hz
+  unfold thetaPoly
+  exact Finset.sum_congr rfl fun k _ => congrArg (P.coeff k * ·) (iterate_theta_eqOn hD hfg k hz)
+
+private theorem analyticOnNhd_unitBall_neg_hypergeometric {A B : Multiset ℂ}
+    (h : A.card ≤ B.card + 1) : AnalyticOnNhd ℂ (fun u => generalizedHypergeometric A B (-u))
+      (Metric.ball 0 1) := by
+  have hφ : MapsTo (fun u : ℂ => -u) (Metric.ball 0 1) cutPlane := by
+    intro u hu
+    rw [Metric.mem_ball, dist_zero_right] at hu
+    exact mem_cutPlane_of_norm_lt_one (by rwa [norm_neg])
+  change AnalyticOnNhd ℂ (generalizedHypergeometric A B ∘ fun u : ℂ => -u) (Metric.ball 0 1)
+  exact analyticOnNhd_comp_chart hφ (fun u _ => analyticAt_id.neg)
+    (ordinary_analyticOnNhd_cutPlane h)
+
+private theorem thetaODE_neg_hypergeometric {A B : Multiset ℂ} (h : A.card ≤ B.card + 1)
+    {u : ℂ} (hu : u ∈ innerDomain) :
+    let g : ℂ → ℂ := fun u => generalizedHypergeometric A B (-u)
+    thetaPoly (generalizedThetaB B) g u = -u * thetaPoly (generalizedThetaA A) g u := by
+  let f := generalizedHypergeometric A B
+  have hφ : MapsTo (fun u : ℂ => -u) innerDomain cutPlane := by
+    intro u hu
+    have hb := Metric.mem_ball.mp hu.2
+    rw [dist_zero_right] at hb
+    exact mem_cutPlane_of_norm_lt_one (by rwa [norm_neg])
+  have hA := ordinary_analyticOnNhd_cutPlane h
+  have hO := generalizedHypergeometric_theta_ode' A B (Or.inl h) (z := -u) (by
+    unfold generalizedAnalyticDomain
+    split_ifs
+    · exact mem_univ _
+    · exact hφ hu)
+  rw [GeneralizedODESolution] at hO
+  dsimp only
+  rw [generalizedThetaB_eq_generalizedThetaA]
+  change thetaPoly (generalizedThetaA _) (f ∘ fun z => -z) u =
+    -u * thetaPoly (generalizedThetaA A) (f ∘ fun z => -z) u
+  have hc (p : Multiset ℂ) := thetaPoly_comp_chart_on isOpen_innerDomain hφ
+    (fun z _ => analyticAt_id.neg) hA one_ne_zero (fun z _ => neg_chart_deriv z) p hu
+  simp only [one_pow, div_one, Multiset.map_id', one_mul] at hc
+  rw [hc, hc, ← generalizedThetaB_eq_generalizedThetaA]
+  exact hO
+
+end FrobeniusInfinity
+
+open FrobeniusInfinity in
+/-- The nonresonant infinity solutions form a fundamental system in their principal exterior domain.
+-/
+@[dlmf 16.8.E7]
+theorem generalizedFrobeniusInfinity_fundamental {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
+    (_hb : LowerParametersRegular (parametersOfFin b))
+    (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, a i - a j ≠ n) :
+    GeneralizedFundamentalSystem (parametersOfFin a) (parametersOfFin b)
+      {z : ℂ | 1 < ‖z‖ ∧ -z ∈ Complex.slitPlane}
+      (fun j z => generalizedFrobeniusInfinityLog a b j (Complex.log (-z))) := by
+  classical
+  let A₀ := parametersOfFin a
+  let B₀ := parametersOfFin b
+  let F (i : Fin (q + 1)) (z : ℂ) := generalizedFrobeniusInfinityLog a b i (log (-z))
+  let A := upperParameters a b
+  let B := lowerParameters a
+  let G (i : Fin (q + 1)) (w : ℂ) := generalizedHypergeometric (A i) (B i) (-w)
+  let H (i : Fin (q + 1)) (w : ℂ) := w ^ a i * G i w
+  have hA₀ : A₀.card = q + 1 := by simp [A₀, parametersOfFin]
+  have hB₀ : B₀.card = q := by simp [B₀, parametersOfFin]
+  have hB₀theta : ((0 : ℂ) ::ₘ B₀.map (· - 1)).card = q + 1 := by simp [hB₀]
+  have hcount (i : Fin (q + 1)) : (A i).card ≤ (B i).card + 1 := by
+    change (upperParameters a b i).card ≤ (lowerParameters a i).card + 1
+    rw [card_upperParameters, card_lowerParameters]
+  have ha : Function.Injective a := by
+    intro i j h
+    by_contra hij
+    exact hdiff i j hij 0 (by simp [h])
+  have hG i : AnalyticOnNhd ℂ (G i) (Metric.ball 0 1) :=
+    analyticOnNhd_unitBall_neg_hypergeometric (hcount i)
+  have hG0 i : G i 0 = 1 := by
+    simpa only [G, neg_zero] using ordinary_apply_zero (hcount i) (lowerParameters_regular hdiff i)
+  have hH i : AnalyticOnNhd ℂ (H i) innerDomain := fun w hw =>
+    (analyticAt_id.cpow analyticAt_const hw.1).mul (hG i w hw.2)
+  have hF i : EqOn (F i) (H i ∘ reciprocal) exteriorDomain := fun z hz =>
+    infinityLog_eq_reciprocal a b i hz
+  have hφ : MapsTo reciprocal exteriorDomain innerDomain :=
+    fun z hz => reciprocal_mem_innerDomain hz
+  have hn {z : ℂ} (hz : z ∈ exteriorDomain) : z ≠ 0 := fun h => by
+    have := hz.1
+    rw [h, norm_zero] at this
+    norm_num at this
+  have haφ : AnalyticOnNhd ℂ reciprocal exteriorDomain := fun z hz => analyticAt_reciprocal (hn hz)
+  have hFa i : AnalyticOnNhd ℂ (F i) exteriorDomain := fun z hz =>
+    (analyticOnNhd_comp_chart hφ haφ (hH i) z hz).congr
+      ((hF i).eventuallyEq_of_mem (isOpen_exteriorDomain.mem_nhds hz)).symm
+  have hFe (i : Fin (q + 1)) (z : ℂ) (hz : z ∈ exteriorDomain) :
+      GeneralizedODESolution A₀ B₀ (F i) z := by
+    let w := reciprocal z
+    have hw : w ∈ innerDomain := hφ hz
+    have hTransform (P : Multiset ℂ) :
+        thetaPoly (generalizedThetaA P) (F i) z =
+          (-1 : ℂ) ^ P.card * (w ^ a i * thetaPoly
+            (generalizedThetaA (shiftParameters (P.map (· / (-1))) (a i))) (G i) w) := by
+      rw [thetaPoly_eqOn isOpen_exteriorDomain (hF i) _ hz,
+        thetaPoly_comp_chart_on isOpen_exteriorDomain hφ haφ (hH i) (s := -1) (by norm_num)
+          (fun w hw => reciprocal_chart_deriv (hn hw)) P hz]
+      change (-1 : ℂ) ^ P.card * thetaPoly (generalizedThetaA (P.map (· / (-1))))
+        (fun u => u ^ a i * G i u) w = _
+      rw [thetaPoly_shift_cpow_on isOpen_innerDomain inter_subset_left
+        ((hG i).mono inter_subset_right) (a i) _ hw]
+    rw [GeneralizedODESolution, generalizedThetaB_eq_generalizedThetaA,
+      hTransform, lower_reflected_shift, hTransform, upper_reflected_shift, hA₀, hB₀theta,
+      ← generalizedThetaB_eq_generalizedThetaA,
+      thetaODE_neg_hypergeometric (hcount i) hw]
+    change (-1 : ℂ) ^ (q + 1) * (w ^ a i * thetaPoly (generalizedThetaA (A i)) (G i) w) =
+      z * ((-1 : ℂ) ^ (q + 1) * (w ^ a i * (-w * thetaPoly (generalizedThetaA (A i)) (G i) w)))
+    have he : z * -w = 1 := by simp [w, reciprocal, hn hz]
+    rw [show z * ((-1 : ℂ) ^ (q + 1) * (w ^ a i *
+        (-w * thetaPoly (generalizedThetaA (A i)) (G i) w))) =
+      (z * -w) * ((-1 : ℂ) ^ (q + 1) * (w ^ a i * thetaPoly (generalizedThetaA (A i)) (G i) w)) by
+        ring, he, one_mul]
+  obtain ⟨w, hw, hdet⟩ := exists_thetaJet_det_ne_zero isOpen_innerDomain
+    inter_subset_left inter_subset_right (Metric.mem_ball_self zero_lt_one)
+    (fun _ ht => ofReal_mem_innerDomain ht) ha hG hG0
+  let z := reciprocal w
+  have hz : z ∈ exteriorDomain := reciprocal_mem_exteriorDomain hw
+  let W : Matrix (Fin (q + 1)) (Fin (q + 1)) ℂ := fun k i => (eulerTheta^[k.val] (H i)) w
+  have hW : W.det ≠ 0 := hdet fun i w => rfl
+  have hJ : (fun k i => (eulerTheta^[k.val] (F i)) z : Matrix (Fin (q + 1)) (Fin (q + 1)) ℂ) =
+      Matrix.diagonal (fun k : Fin (q + 1) => (-1 : ℂ) ^ k.val) * W := by
+    ext k i
+    rw [Matrix.diagonal_mul, iterate_theta_eqOn isOpen_exteriorDomain (hF i) k.val hz,
+      iterate_theta_comp_chart_on isOpen_exteriorDomain hφ haφ (hH i) (s := -1)
+        (fun w hw => reciprocal_chart_deriv (hn hw)) k.val hz]
+    change _ * (eulerTheta^[k.val] (H i)) (reciprocal (reciprocal w)) = _
+    rw [reciprocal_reciprocal]
+  refine generalizedFundamentalSystem_of_det (n := q + 1) (by rw [hB₀]) (by rw [hA₀, hB₀])
+    isOpen_exteriorDomain isPreconnected_exteriorDomain (fun z hz => ⟨hn hz, ?_⟩)
+    (fun i => ⟨hFa i, hFe i⟩) hz ?_
+  · intro h
+    have hh := hz.1
+    rw [h, norm_one] at hh
+    exact (lt_irrefl _ hh)
+  · rw [hJ, Matrix.det_mul, Matrix.det_diagonal]
+    exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun _ _ => pow_ne_zero _ (by norm_num)) hW
+
 
 end DLMF.Hypergeometric

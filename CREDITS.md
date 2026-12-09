@@ -4,6 +4,94 @@ The project formalizes material from Andrews, Askey and Roy, *Special Functions*
 (1999), and the NIST Digital Library of Mathematical Functions, using Mathlib.
 Existing module copyright and authorship notices remain authoritative.
 
+## Further proof work (2026-12-09)
+
+The residue sum for doubly periodic functions adapts TauCeti's
+`PeriodPair.integral_parallelogramPolygon_eq_finsum_residue` at revision
+`578ec6f4ee08` to the project's pinned contour and residue APIs. The proof uses
+the sum of the four edge winding numbers and cancels integrals on opposite edges.
+
+The cubic saddle coordinates adapt TauCeti's `AnalyticAt.exists_cubic_normal_form`
+and its closed disk algebra at revision `578ec6f4ee08`. The joint implicit function
+turns the forward normal form into the inverse coordinate used by the DLMF library.
+
+Euler's translated inverse-power series uses the common exterior of the two convergence
+disks and radial Abel limits. When the disks touch externally, a removable singularity
+argument identifies the two boundary values.
+
+The radial spheroidal integral (DLMF 30.11.12) uses TauCeti's
+`analyticAt_integral_smul` to continue the spherical Bessel Poisson integral.
+The evaluation then uses the Jacobi Rodrigues formula and the Ferrers expansion at the endpoint.
+The radial asymptotic estimates (DLMF 30.11.6) use the terminating Laurent polynomials
+for the spherical Hankel functions and bounds on the spheroidal expansion coefficients.
+The first-kind radial connection (DLMF 30.11.8) uses TauCeti's
+`hasFDerivAt_integral_smul_of_analyticAt` and `Real.Gamma_nat_add_half_eq_factorial`
+to normalize the finite Fourier transform of the angular factor.
+
+The positive-axis swallowtail asymptotic (DLMF 36.11.4) uses a contour shift through
+the two saddles and the Gaussian integral. The Andrews–Gordon identity applies the
+finite and limiting Bailey transformations and Jacobi's triple product, as in
+Andrews, Askey and Roy, §12.4.
+The Stieltjes transform expansion (DLMF 2.6.27) applies Mellin regularization to
+the inverted integration variable and telescopes a finite sequence of Stieltjes kernels.
+
+The generalized hypergeometric finite-zero criteria use Newton interpolation to
+factor the exponential generating function of polynomial values and use the
+Kummer zero asymptotics of DLMF 13.9.9 for the converse.
+The incompleteness of the Coulomb bound states (DLMF §33.14(iv)) uses the local
+bound on the normalized states and a Hilbert basis expansion.
+The strict Turán criterion uses Mathlib's maximum modulus principle and termwise
+differentiation of the integrated power series.
+The Laurent-polynomial Dyson identity uses Good's recursion. The positive-exponent
+step evaluates the Lagrange basis in the fraction field, and the zero-exponent step
+extracts the constant term in the omitted variable.
+
+The spheroidal radial equation and Wronskian (DLMF 30.11.3 and 30.11.7) follow
+from normal convergence of the spherical expansion and the leading Hankel amplitudes.
+The irregular-infinity existence theorem (DLMF §30.2(i)) uses a Liouville–Green
+normalization with an integrable perturbation along the real ray.
+The parabolic-cylinder Airy coefficient limits and derivative relation (DLMF 12.10.42,
+12.10.44, and 12.10.46) use analytic expansions at the turning point.
+
+The distributional Stieltjes and Mellin expansions (DLMF 2.6.17, 2.6.20, 2.6.28, 2.6.41,
+2.6.42, and 2.6.62) use finite kernel subtraction and estimates on the regularized tails.
+The swallowtail Stokes curves in DLMF 36.5.6–10 use the algebraic relations for saddle
+pairs with equal phase. On the slice `z = 0` (DLMF 36.5.3–4), a vertical
+barrier and Descartes’ sign rule identify the saddle pair.
+
+The Anger expansions (DLMF 11.11.8 and 11.11.10) use contour shifts, Gaussian
+moments, and Laplace estimates for the endpoints. The hypergeometric basis at
+infinity (DLMF 16.8.7) follows by inversion and comparison of the Frobenius
+exponents. Favard's theorem constructs the orthogonality measure from finite
+Jacobi matrices and passes their moments to a weak limit.
+
+The strict first-kind logarithmic inequalities (DLMF 19.9.15) follow from the
+pointwise error of the comparison kernel in Carlson and Gustafson,
+*Asymptotic Approximations for Symmetric Elliptic Integrals* (1994), (26).
+
+## General analysis proofs (2026-12-09)
+
+Moment completeness applies TauCeti's `ae_eq_zero_of_forall_moment_eq_zero` to the real and
+imaginary parts of the product with the weight. Its integrability estimate uses
+`TauCeti.integrable_exp_neg_mul_abs`.
+
+The straight-line power variation uses TauCeti's rescaled beta integral
+`integral_one_add_sq_div_rpow` and the project's interval variation formula.
+The progressive variation infimum uses that straight-line bound and Mathlib's smooth transition
+functions to join the outward radial leg to the vertical leg.
+The steepest-descent contour deformation uses TauCeti's homotopy form of Cauchy's theorem
+for each finite rectangle before taking the limit.
+
+Boundary Laplace inversion uses TauCeti's Dini inversion and sinc-kernel formula after
+symmetrizing the weighted zero extension. Bounded-variation Poisson summation uses the
+project's sampling and cosine-kernel convergence theorems. The shifted and twisted form
+uses the unit-spacing result after rescaling and modulation.
+
+Analytic parameter dependence for ODE continuation uses the local parameter-dependent
+Dyson propagator built on TauCeti, together with TauCeti's uniqueness of continuation
+along paths. The finite-reference Liouville–Green estimate uses the project's progressive
+Green kernels and its path variation formula.
+
 ## Parallel proof round (2026-12-06)
 
 The Darboux contour and limit formulas (DLMF 2.10.20 and 2.10.23) use TauCeti's simple-pole

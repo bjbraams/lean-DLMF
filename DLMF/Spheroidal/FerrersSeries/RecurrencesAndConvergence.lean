@@ -8,6 +8,8 @@ module
 public import DLMF.OrthogonalPolynomials.LegendreAddition
 public import DLMF.Spheroidal.Basic.Ferrers
 import DLMF.Spheroidal.FerrersProperties
+import all DLMF.Spheroidal.Angular.FirstKind
+import DLMF.OrthogonalPolynomials.Basic.Classical
 import Mathlib.Tactic.Monotonicity.Lemmas
 import DLMF.Spheroidal.FerrersTools
 import DLMF.Spheroidal.Existence
@@ -31,6 +33,7 @@ the expansion of `𝖯s^m_n` in Ferrers functions. The recurrence DLMF 30.8.4 li
 
 * `hasSum_spheroidalPs_ferrers`: the Ferrers expansion DLMF 30.8.1.
 * `hasSum_spheroidalCoeff_normalization`: the normalization DLMF 30.8.5.
+* `spheroidalANeg_ne_zero`: nonvanishing of the negative-order normalization sum (30.11.4).
 -/
 
 public noncomputable section
@@ -596,6 +599,124 @@ theorem hasSum_spheroidalCoeff_normalization {n m : ℕ} (hmn : m ≤ n) (γ2 : 
     field_simp
     rw [← mul_pow, hs, one_mul]
   · field_simp
+
+/-! ### Endpoint normalization -/
+
+open DLMF.OrthogonalPolynomials
+
+private lemma pochhammer_nat_succ_eq_factorial_div (n k : ℕ) :
+    DLMF.Hypergeometric.pochhammer ((n : ℂ) + 1) k = ((n + k).factorial : ℂ) / n.factorial := by
+  rw [pochhammer_nat_succ_eq_choose_mul_factorial,
+    eq_div_iff (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))]
+  norm_cast
+  simpa only [Nat.add_comm n k] using Nat.add_choose_mul_factorial_mul_factorial k n
+
+private lemma re_jet_one {degree order : ℕ} (h : order ≤ degree) :
+    (LegendreAddition.jet degree order 1).re =
+      ((degree + order).factorial : ℝ) /
+        (2 ^ order * order.factorial * (degree - order).factorial) := by
+  rw [LegendreAddition.jet_eq_jacobi degree order h, jacobiPolynomialP_one,
+    pochhammer_nat_succ_eq_factorial_div, pochhammer_nat_succ_eq_factorial_div,
+    Nat.add_sub_of_le h]
+  norm_cast
+  norm_num [Complex.mul_re, Complex.div_re]
+  field_simp
+  rw [show (2 : ℂ) ^ order = (((2 : ℝ) ^ order : ℝ) : ℂ) by push_cast; norm_num,
+    ofReal_re, ← mul_pow]
+  norm_num
+
+/-- The expansion in derivatives of Legendre polynomials holds at both endpoints as well. -/
+lemma hasSum_spheroidalPsFactor_expansion_Icc {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ)
+    {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) :
+    HasSum (fun j : ℕ =>
+      (2 * ((n - 2 * ((n - m) / 2) + 2 * j : ℕ) : ℝ) + 1) *
+          ((n - 2 * ((n - m) / 2) + 2 * j - m).factorial : ℝ) /
+          (2 * ((n - 2 * ((n - m) / 2) + 2 * j + m).factorial : ℝ)) *
+        (∫ y in (-1 : ℝ)..1, (1 - y ^ 2) ^ m * (spheroidalPsFactor n m γ2 y).re *
+          (LegendreAddition.jet (n - 2 * ((n - m) / 2) + 2 * j) m y).re) *
+          (LegendreAddition.jet (n - 2 * ((n - m) / 2) + 2 * j) m x).re)
+      ((spheroidalPsFactor n m γ2 x).re) := by
+  let ν : ℕ → ℕ := fun j => n - 2 * ((n - m) / 2) + 2 * j
+  let g : ℝ → ℝ := fun x => (spheroidalPsFactor n m γ2 x).re
+  let f : ℕ → ℝ → ℝ := fun j x =>
+    (2 * (ν j : ℝ) + 1) * ((ν j - m).factorial : ℝ) / (2 * ((ν j + m).factorial : ℝ)) *
+      (∫ y in (-1 : ℝ)..1, (1 - y ^ 2) ^ m * g y * (LegendreAddition.jet (ν j) m y).re) *
+      (LegendreAddition.jet (ν j) m x).re
+  change HasSum (fun j => f j x) (g x)
+  obtain ⟨u, hsum, hbound⟩ := exists_summable_spheroidalPsFactor_expansion_bound hmn γ2
+  have hf : ContinuousOn (fun x => ∑' j, f j x) (Icc (-1 : ℝ) 1) :=
+    continuousOn_tsum (fun j =>
+      (continuous_const.mul (Complex.continuous_re.comp
+        (OrthogonalityIntegrals.continuous_jet (ν j) m))).continuousOn) hsum
+      (fun j x hx => by rw [Real.norm_eq_abs]; exact hbound j x hx)
+  have hg : Continuous g := Complex.continuous_re.comp
+    ((spheroidalPsFactor_spec hmn γ2).factor.differentiable.continuous.comp continuous_ofReal)
+  have : (𝓝[Ioo (-1 : ℝ) 1] x).NeBot := mem_closure_iff_nhdsWithin_neBot.mp (by
+    rw [closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1)]
+    exact hx)
+  have he : (∑' j, f j x) = g x :=
+    tendsto_nhds_unique_of_eventuallyEq ((hf x hx).mono Ioo_subset_Icc_self)
+      (hg.continuousWithinAt) (eventually_nhdsWithin_of_forall fun x hx =>
+        (hasSum_spheroidalPsFactor_expansion hmn γ2 x hx).tsum_eq)
+  exact he ▸ (Summable.of_norm_bounded hsum fun j => by
+    rw [Real.norm_eq_abs]; exact hbound j x hx).hasSum
+
+private lemma spheroidalPsFactor_re_one_eq_mul_spheroidalANeg {n m : ℕ} (hmn : m ≤ n)
+    (γ2 : ℝ) :
+    (spheroidalPsFactor n m γ2 1).re =
+      ((-1 : ℝ) ^ m * (n + m).factorial / (2 ^ m * m.factorial * (n - m).factorial)) *
+        spheroidalANeg n m γ2 := by
+  let R : ℕ := (n - m) / 2
+  let ν : ℕ → ℕ := fun j => n - 2 * R + 2 * j
+  let C : ℝ := (-1 : ℝ) ^ m * (n + m).factorial / (2 ^ m * m.factorial * (n - m).factorial)
+  let e : ℕ → ℤ := fun j => (j : ℤ) - R
+  have hν (j : ℕ) : m ≤ ν j := by dsimp [ν, R]; omega
+  have hcomp (j : ℕ) : C * ((-1 : ℝ) ^ e j * spheroidalCoeffNeg n m γ2 (e j)) =
+      (2 * (ν j : ℝ) + 1) * ((ν j - m).factorial : ℝ) / (2 * ((ν j + m).factorial : ℝ)) *
+        (∫ y in (-1 : ℝ)..1, (1 - y ^ 2) ^ m * (spheroidalPsFactor n m γ2 y).re *
+          (LegendreAddition.jet (ν j) m y).re) * (LegendreAddition.jet (ν j) m 1).re := by
+    have h1 : (((n : ℤ) + m + 2 * e j).toNat : ℕ) = ν j + m := by dsimp [e, ν, R]; omega
+    have h2 : (((n : ℤ) - m + 2 * e j).toNat : ℕ) = ν j - m := by dsimp [e, ν, R]; omega
+    have hneg : ((-1 : ℝ) ^ e j) * (-1) ^ e j = 1 := by rw [← mul_zpow]; norm_num
+    have hneg' : ((-1 : ℝ) ^ m) * (-1) ^ m = 1 := by rw [← mul_pow]; norm_num
+    rw [spheroidalCoeffNeg_of_le γ2 (by dsimp [e]; omega), h1, h2,
+      re_jet_one (hν j), show e j = (j : ℤ) - ((n - m) / 2 : ℕ) from rfl,
+      spheroidalCoeff_eq_integral_factor_mul_jet hmn γ2 j]
+    change C * ((-1 : ℝ) ^ e j * (_ * ((-1 : ℝ) ^ e j * (-1) ^ m * _))) = _
+    dsimp only [C, ν, R]
+    field_simp
+    ring_nf
+    rw [pow_two ((-1 : ℝ) ^ e j), hneg, pow_mul (-1 : ℝ) m 2,
+      pow_two ((-1 : ℝ) ^ m), hneg']
+    ring
+  have hinj : Function.Injective e := by intro i j h; dsimp [e] at h; omega
+  have hzero (k : ℤ) (hk : k ∉ range e) :
+      C * ((-1 : ℝ) ^ k * spheroidalCoeffNeg n m γ2 k) = 0 := by
+    have hlt : ¬ -(R : ℤ) ≤ k := by
+      intro hge
+      apply hk
+      exact ⟨(k + (R : ℤ)).toNat, by dsimp [e]; omega⟩
+    rw [spheroidalCoeffNeg_def, ite_eq_right (show ¬ -(((n - m) / 2 : ℕ) : ℤ) ≤ k from hlt),
+      mul_zero, mul_zero]
+  have hNat : HasSum ((fun k : ℤ => C * ((-1 : ℝ) ^ k * spheroidalCoeffNeg n m γ2 k)) ∘ e)
+      ((spheroidalPsFactor n m γ2 1).re) := by
+    have hOne : (1 : ℝ) ∈ Icc (-1) 1 := by norm_num
+    convert hasSum_spheroidalPsFactor_expansion_Icc hmn γ2 hOne using 1
+    exact funext hcomp
+  have hs := (hinj.hasSum_iff hzero).mp hNat
+  rw [← hs.tsum_eq, spheroidalANeg_def, tsum_mul_left]
+
+/-- The second normalization sum is nonzero, since it is proportional to the value at `1`
+of the regular angular factor. -/
+theorem spheroidalANeg_ne_zero {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
+    spheroidalANeg n m γ2 ≠ 0 := by
+  have hne := (spheroidalPsFactor_frobenius hmn γ2).1
+  have him := (spheroidalPsFactor_spec hmn γ2).real 1
+  intro hzero
+  have hre := spheroidalPsFactor_re_one_eq_mul_spheroidalANeg hmn γ2
+  rw [hzero, mul_zero] at hre
+  exact hne (Complex.ext hre (by simpa using him))
+
 
 end DLMF.Spheroidal
 end

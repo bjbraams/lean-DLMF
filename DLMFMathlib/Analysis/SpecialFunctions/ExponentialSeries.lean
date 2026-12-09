@@ -5,8 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import DLMFMathlib.Algebra.Polynomial.NewtonExpansion
 
 /-!
 # Bounds for weighted exponential series
@@ -15,6 +18,8 @@ The exponential-series tail with coefficients `1/(n!(n+1))` has two useful major
 `r^N exp r` near zero and `exp r/r` for positive arguments. These estimates allow a
 Gaussian factor to cancel before checking integrability of a parameterized series.
 Polynomially weighted exponential series are summable by comparison with a larger argument.
+The exponential generating function of polynomial values factors into the exponential
+function times a polynomial.
 -/
 
 public noncomputable section
@@ -86,3 +91,50 @@ theorem summable_nat_pow_mul_pow_div_factorial (k : ℕ) {r : ℝ} (hr : 0 ≤ r
     _ = _ := by ring
 
 end Real
+
+namespace Complex
+
+open Finset Polynomial
+
+/-- The exponential generating function of a binomial coefficient with fixed lower index. -/
+private theorem hasSum_choose_mul_pow_div_factorial (k : ℕ) (z : ℂ) :
+    HasSum (fun n : ℕ => Ring.choose (n : ℂ) k * z ^ n / n.factorial)
+      (z ^ k / k.factorial * Complex.exp z) := by
+  apply (hasSum_nat_add_iff' k).mp
+  have hzero : (∑ n ∈ range k, Ring.choose (n : ℂ) k * z ^ n / n.factorial) = 0 := by
+    exact sum_eq_zero fun n hn => by
+      rw [Ring.choose_natCast, Nat.choose_eq_zero_of_lt (mem_range.mp hn),
+        Nat.cast_zero, zero_mul, zero_div]
+  rw [hzero, sub_zero]
+  have h := (NormedSpace.expSeries_div_hasSum_exp z).mul_left (z ^ k / k.factorial)
+  rw [← Complex.exp_eq_exp_ℂ] at h
+  refine h.congr_fun fun n => ?_
+  have hfact := Nat.add_choose_mul_factorial_mul_factorial n k
+  have hfactC := congrArg (fun m : ℕ => (m : ℂ)) hfact
+  push_cast at hfactC
+  rw [Ring.choose_natCast, pow_add, ← hfactC]
+  have hn : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+  have hk : (k.factorial : ℂ) ≠ 0 := by exact_mod_cast k.factorial_ne_zero
+  have hnk : (((n + k).choose k : ℕ) : ℂ) ≠ 0 := by
+    exact_mod_cast Nat.ne_of_gt (Nat.choose_pos (by omega : k ≤ n + k))
+  field_simp
+
+/-- The exponential generating function of polynomial values factors into the exponential
+function times a polynomial. -/
+theorem exists_hasSum_polynomial_eval_mul_pow_div_factorial (P : ℂ[X]) :
+    ∃ Q : ℂ[X], ∀ z : ℂ, HasSum (fun n : ℕ => P.eval (n : ℂ) * z ^ n / n.factorial)
+      (Complex.exp z * Q.eval z) := by
+  let c (k : ℕ) := (fwdDiff (1 : ℂ))^[k] (fun y => P.eval y) 0
+  let Q : ℂ[X] := ∑ k ∈ range (P.natDegree + 1), C (c k / k.factorial) * X ^ k
+  refine ⟨Q, fun z => ?_⟩
+  have hs (k : ℕ) (_ : k ∈ range (P.natDegree + 1)) :=
+    (hasSum_choose_mul_pow_div_factorial k z).mul_left (c k)
+  have h := hasSum_sum hs
+  convert h using 1
+  · funext n
+    rw [eval_natCast_eq_sum_fwdDiff_mul_choose P le_rfl n, sum_mul, sum_div]
+    exact sum_congr rfl fun k _ => by dsimp [c]; ring
+  · simp only [Q, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, mul_sum]
+    exact sum_congr rfl fun k _ => by ring
+
+end Complex

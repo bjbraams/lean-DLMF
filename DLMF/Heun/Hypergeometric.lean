@@ -37,7 +37,8 @@ import DLMF.Hypergeometric.Basic.GaussSeries
   31.3.10 and 31.3.11.
 * `tendsto_heunHypergeometricContinuedFractionApprox`: the continued fraction 31.11.13.
 * `heunHypergeometricP6_typeII_polynomial`, `hasSum_heunHyp_typeII`: the Type II expansion of
-  `(0,1)`-Heun functions for the pair 31.11.14.
+  `(0,1)`-Heun functions for the pair 31.11.14, with `heunHypergeometricP6TypeIIPolynomial`
+  providing the polynomial at every argument.
 
 ## Implementation notes
 
@@ -878,6 +879,56 @@ theorem tendsto_heunHypergeometricContinuedFractionApprox (ha : a ≠ 0) (hF : �
     Tendsto (heunHypergeometricContinuedFractionApprox a q α β γ α (β - ε)) atTop (𝓝 0) := by
   sorry
 
+/-- The polynomial continuation of `P_j^6` for the Type II pair `λ = γ + δ - 1`, `μ = 0`
+(DLMF 31.11.14). The terminating Gauss series is written in descending powers of `z`,
+including its constant term. -/
+@[expose]
+def heunHypergeometricP6TypeIIPolynomial (γ δ : ℂ) (j : ℕ) : Polynomial ℂ :=
+  let lam := γ + δ - 1
+  let K := (ascPochhammer ℂ (2 * j)).eval lam /
+    ((ascPochhammer ℂ j).eval 1 * (ascPochhammer ℂ j).eval γ)
+  ∑ m ∈ Finset.range (j + 1), Polynomial.C (K * ordinaryHypergeometricCoefficient
+    (-(j : ℂ)) (1 - γ - j) (1 - lam - 2 * j) m) * Polynomial.X ^ (j - m)
+
+/-- The Type II expansion uses polynomials of degree at most the expansion index. -/
+theorem natDegree_heunHypergeometricP6TypeIIPolynomial_le (γ δ : ℂ) (j : ℕ) :
+    (heunHypergeometricP6TypeIIPolynomial γ δ j).natDegree ≤ j := by
+  unfold heunHypergeometricP6TypeIIPolynomial
+  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun m _ => ?_
+  exact (Polynomial.natDegree_C_mul_le _ _).trans
+    (by rw [Polynomial.natDegree_X_pow]; omega)
+
+/-- At nonzero arguments the Type II polynomial agrees with the Gauss formula for `P_j^6`. -/
+theorem heunHypergeometricP6_eq_eval_typeIIPolynomial (γ δ : ℂ) (j : ℕ) {z : ℂ}
+    (hz : z ≠ 0) :
+    heunHypergeometricP6 γ (γ + δ - 1) 0 j z =
+      (heunHypergeometricP6TypeIIPolynomial γ δ j).eval z := by
+  unfold heunHypergeometricP6 heunHypergeometricP6TypeIIPolynomial
+  rw [show (0 : ℂ) - j = -(j : ℂ) by ring,
+    Carlson.TwoVariable.ordinaryHypergeometric_neg_natCast, neg_zero, zero_add,
+    Complex.cpow_natCast, Polynomial.eval_finsetSum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m hm => ?_
+  have hm' : m ≤ j := Nat.lt_succ_iff.1 (Finset.mem_range.1 hm)
+  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+  rw [pow_sub₀ _ hz hm', one_div, inv_pow]
+  simp only [sub_zero, ordinaryHypergeometricCoefficient]
+  ring_nf
+
+/-- The zero value of the Type II polynomial is the last coefficient of the reversed series. -/
+theorem eval_heunHypergeometricP6TypeIIPolynomial_zero (γ δ : ℂ) (j : ℕ) :
+    (heunHypergeometricP6TypeIIPolynomial γ δ j).eval 0 =
+      (ascPochhammer ℂ (2 * j)).eval (γ + δ - 1) /
+        ((ascPochhammer ℂ j).eval 1 * (ascPochhammer ℂ j).eval γ) *
+      ordinaryHypergeometricCoefficient (-(j : ℂ)) (1 - γ - j)
+        (1 - (γ + δ - 1) - 2 * j) j := by
+  unfold heunHypergeometricP6TypeIIPolynomial
+  rw [Polynomial.eval_finsetSum, Finset.sum_eq_single j]
+  · simp
+  · intro m hm hmj
+    have hlt : m < j := lt_of_le_of_ne (Nat.lt_succ_iff.1 (Finset.mem_range.1 hm)) hmj
+    simp [zero_pow (Nat.sub_ne_zero_of_lt hlt)]
+  · simp
+
 /-- DLMF §31.11(iv) with 31.11.14 (Type II): for `λ = γ + δ - 1`, `μ = 0` each `P_j^6` is a
 polynomial of degree at most `j` (a multiple of the Jacobi polynomial
 `P_j^{(γ-1, δ-1)}(1 - 2z)`). -/
@@ -885,34 +936,15 @@ polynomial of degree at most `j` (a multiple of the Jacobi polynomial
 theorem heunHypergeometricP6_typeII_polynomial (j : ℕ) :
     ∃ p : Polynomial ℂ, p.natDegree ≤ j ∧
       ∀ z : ℂ, z ≠ 0 → heunHypergeometricP6 γ (γ + δ - 1) 0 j z = p.eval z := by
-  set K : ℂ := (ascPochhammer ℂ (2 * j)).eval (γ + δ - 1 - 0) /
-      ((ascPochhammer ℂ j).eval (1 - 0) * (ascPochhammer ℂ j).eval (γ - 0)) with hK
-  set b : ℂ := 1 - γ + 0 - j
-  set c : ℂ := 1 - (γ + δ - 1) + 0 - 2 * j
-  let t : ℕ → ℂ := fun m => (m.factorial : ℂ)⁻¹ * (ascPochhammer ℂ m).eval (-(j : ℂ)) *
-    (ascPochhammer ℂ m).eval b * ((ascPochhammer ℂ m).eval c)⁻¹
-  refine ⟨∑ m ∈ Finset.range (j + 1), Polynomial.C (K * t m) * Polynomial.X ^ (j - m), ?_,
-    fun z hz => ?_⟩
-  · refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun m _ => ?_
-    refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
-    rw [Polynomial.natDegree_X_pow]
-    omega
-  · unfold heunHypergeometricP6
-    rw [show (0 : ℂ) - j = -(j : ℂ) by ring,
-      Carlson.TwoVariable.ordinaryHypergeometric_neg_natCast, neg_zero, zero_add,
-      Complex.cpow_natCast, Polynomial.eval_finsetSum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun m hm => ?_
-    have hm' : m ≤ j := Nat.lt_succ_iff.1 (Finset.mem_range.1 hm)
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [pow_sub₀ _ hz hm', one_div, inv_pow]
-    simp only [t, b, c, hK]
-    ring
+  exact ⟨heunHypergeometricP6TypeIIPolynomial γ δ j,
+    natDegree_heunHypergeometricP6TypeIIPolynomial_le γ δ j,
+    fun _ hz => heunHypergeometricP6_eq_eval_typeIIPolynomial γ δ j hz⟩
 
 /-- DLMF §31.11(iv) with 31.11.14 (Type II): every `(0,1)`-Heun function has an expansion
 `∑_j c_j P_j^6(z)` (`λ = γ + δ - 1`, `μ = 0`), convergent inside the ellipse `𝓔` with foci
 `0, 1` through `a`; the coefficients are the solution of 31.11.4–31.11.5 with `c₀ = 1`, and the
-sum is a constant multiple of the Heun function. Stated where `(0,1)Hf` is defined
-(`|z| < |a|`).
+sum is a constant multiple of the Heun function. The Jacobi polynomial continuation gives the
+value of `P_j^6` at `z = 0`. The statement is restricted to `|z| < |a|`, where `(0,1)Hf` is defined.
 
 The hypothesis `hM` (no `M_j` vanishes), which DLMF leaves implicit, is needed: it excludes
 `λ = γ + δ - 1 ∈ {0, -1, -2, …}` (the factor `j + λ`), where `(λ)_{2j} = 0` makes every `P_j^6`
@@ -926,7 +958,7 @@ theorem hasSum_heunHyp_typeII (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(n 
     (hq : IsHeunEigenvalue01 a q α β γ δ) :
     ∃ C : ℂ, ∀ z : ℂ, ‖z‖ + ‖z - 1‖ < ‖a‖ + ‖a - 1‖ → ‖z‖ < ‖a‖ →
       HasSum (fun j => heunHypergeometricCoeff a q α β γ (γ + δ - 1) 0 j *
-          heunHypergeometricP6 γ (γ + δ - 1) 0 j z)
+          (heunHypergeometricP6TypeIIPolynomial γ δ j).eval z)
         (C * heunFunction01 a q α β γ δ z) := by
   sorry
 

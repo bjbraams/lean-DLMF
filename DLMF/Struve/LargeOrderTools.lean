@@ -51,7 +51,7 @@ of `𝐊_ν(λν)` and `𝐌_ν(λν)`.
 
 The recurrence for `A_k = (2πi)⁻¹ I_{2k+1}` is the recurrence of DLMF §11.11(iii); it shows
 that the singularity of the recurrence at `λ = 1` is removable (`angerScaledA_removable` in
-`DLMF.Struve.Asymptotics.ScaledExpansions`). The remainder bound
+`DLMF.Struve.Asymptotics.AngerCoefficients`). The remainder bound
 `LargeOrder.norm_binomialRemainder_le` is proved by induction with the mean value inequality.
 -/
 

@@ -9,6 +9,8 @@ public import Mathlib.Topology.MetricSpace.ProperSpace
 public import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Order.LiminfLimsup
 
 /-!
 # Perron's and Pincherle's theorems for three-term recurrences
@@ -25,6 +27,8 @@ proper normed field, compactness of the unit sphere gives a solution in the smal
 
 ## Main results
 
+* `limsup_norm_rpow_inv_natCast_of_equal_root_moduli`: upper exponential growth for equal
+  characteristic root moduli, including a repeated root.
 * `exists_ratio_limit_of_recurrence`: ratio convergence for distinct characteristic root moduli.
 * `exists_fundamental_pair_of_recurrence`: independent solutions in the two cases.
 * `tendsto_succ_div_of_recurrence_of_bounded`: `x_{p+1}/x_p → ρ₁` for a bounded solution of
@@ -40,6 +44,224 @@ public section
 
 open Filter
 open scoped Topology
+
+/-- A weighted norm in the triangular characteristic coordinates of a recurrence. -/
+private def weightedNorm {𝕜 : Type*} [NormedField 𝕜]
+    (weight : ℝ) (root x y : 𝕜) : ℝ :=
+  max (weight * ‖x‖) ‖y - root * x‖
+
+private theorem eventually_weightedNorm_bounds {𝕜 : Type*} [NormedField 𝕜]
+    {a b : ℕ → 𝕜} {r₁ r₂ : 𝕜}
+    (ha : Tendsto a atTop (𝓝 (-(r₁ + r₂)))) (hb : Tendsto b atTop (𝓝 (r₁ * r₂)))
+    (hr : ‖r₂‖ = ‖r₁‖) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ x y z : 𝕜, z + a n * y + b n * x = 0 →
+      (‖r₁‖ - ε) * weightedNorm ε r₁ x y ≤ weightedNorm ε r₁ y z ∧
+        weightedNorm ε r₁ y z ≤ (‖r₁‖ + ε) * weightedNorm ε r₁ x y := by
+  let R := ‖r₁‖
+  let δ := ε ^ 2 / (R + ε + 1)
+  have hR : 0 ≤ R := norm_nonneg _
+  have hden : 0 < R + ε + 1 := by positivity
+  have hδ : 0 < δ := by positivity
+  have hδa := Metric.tendsto_nhds.mp ha δ hδ
+  have hδb := Metric.tendsto_nhds.mp hb δ hδ
+  filter_upwards [hδa, hδb] with n han hbn
+  simp only [dist_eq_norm, sub_neg_eq_add] at han hbn
+  intro x y z hrec
+  let u := y - r₁ * x
+  let W := weightedNorm ε r₁ x y
+  let V := weightedNorm ε r₁ y z
+  let E := (a n + (r₁ + r₂)) * y + (b n - r₁ * r₂) * x
+  have hX : ε * ‖x‖ ≤ W := le_max_left _ _
+  have hU : ‖u‖ ≤ W := le_max_right _ _
+  have hY₀ : ‖y‖ ≤ R * ‖x‖ + ‖u‖ := by
+    have e : y = r₁ * x + u := by simp [u]
+    nth_rewrite 1 [e]
+    exact (norm_add_le _ _).trans_eq (by rw [norm_mul])
+  have hY : ε * ‖y‖ ≤ (R + ε) * W := by
+    calc ε * ‖y‖ ≤ R * (ε * ‖x‖) + ε * ‖u‖ := by nlinarith
+      _ ≤ R * W + ε * W := add_le_add (mul_le_mul_of_nonneg_left hX hR)
+        (mul_le_mul_of_nonneg_left hU hε.le)
+      _ = _ := by ring
+  have hError : ‖E‖ ≤ ε * W := by
+    have hbound : ‖E‖ ≤ δ * ‖y‖ + δ * ‖x‖ := by
+      refine (norm_add_le _ _).trans ?_
+      simp only [norm_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_right han.le (norm_nonneg _))
+        (mul_le_mul_of_nonneg_right hbn.le (norm_nonneg _))
+    apply le_of_mul_le_mul_left (a := ε) _ hε
+    calc ε * ‖E‖ ≤ δ * (ε * ‖y‖) + δ * (ε * ‖x‖) := by nlinarith
+      _ ≤ δ * ((R + ε) * W) + δ * W :=
+        add_le_add (mul_le_mul_of_nonneg_left hY hδ.le) (mul_le_mul_of_nonneg_left hX hδ.le)
+      _ = ε * (ε * W) := by dsimp only [δ]; field_simp [hden.ne']
+  have hzu : z - r₁ * y = r₂ * u - E := by
+    dsimp only [u, E]
+    linear_combination hrec
+  have hV₁ : ε * ‖y‖ ≤ V := le_max_left _ _
+  have hV₂ : ‖z - r₁ * y‖ ≤ V := le_max_right _ _
+  constructor
+  · have hleft : R * (ε * ‖x‖) ≤ V + ε * W := by
+      calc R * (ε * ‖x‖) = ε * ‖r₁ * x‖ := by rw [norm_mul]; ring
+        _ ≤ ε * (‖y‖ + ‖u‖) := by
+          apply mul_le_mul_of_nonneg_left _ hε.le
+          rw [show r₁ * x = y - u by simp [u]]
+          exact norm_sub_le _ _
+        _ ≤ V + ε * W := by
+          rw [mul_add]
+          exact add_le_add hV₁ (mul_le_mul_of_nonneg_left hU hε.le)
+    have hright : R * ‖u‖ ≤ V + ε * W := by
+      calc R * ‖u‖ = ‖r₂ * u‖ := by rw [norm_mul, hr]
+        _ ≤ ‖z - r₁ * y‖ + ‖E‖ := by
+          conv_lhs => rw [show r₂ * u = (z - r₁ * y) + E by rw [hzu, sub_add_cancel]]
+          exact norm_add_le _ _
+        _ ≤ _ := add_le_add hV₂ hError
+    change (R - ε) * W ≤ V
+    have hmax : R * W ≤ V + ε * W := by
+      change R * max (ε * ‖x‖) ‖u‖ ≤ _
+      rw [mul_max_of_nonneg _ _ hR]
+      exact max_le hleft hright
+    linarith
+  · change max (ε * ‖y‖) ‖z - r₁ * y‖ ≤ (R + ε) * W
+    refine max_le hY ?_
+    rw [hzu]
+    calc ‖r₂ * u - E‖ ≤ ‖r₂ * u‖ + ‖E‖ := norm_sub_le _ _
+      _ ≤ R * W + ε * W := by
+        rw [norm_mul, hr]
+        exact add_le_add (mul_le_mul_of_nonneg_left hU hR) hError
+      _ = _ := by ring
+
+private theorem eventually_geometric_bounds {𝕜 : Type*} [NormedField 𝕜]
+    {a b x : ℕ → 𝕜} {r₁ r₂ : 𝕜}
+    (ha : Tendsto a atTop (𝓝 (-(r₁ + r₂)))) (hb : Tendsto b atTop (𝓝 (r₁ * r₂)))
+    (hr : ‖r₂‖ = ‖r₁‖)
+    (hx : ∀ᶠ n in atTop, x (n + 2) + a n * x (n + 1) + b n * x n = 0)
+    (hne : ∃ᶠ n in atTop, x n ≠ 0) {ε : ℝ} (hε : 0 < ε) (hεr : ε < ‖r₁‖) :
+    ∃ c > 0, ∃ C > 0, ∀ᶠ n in atTop,
+      c * (‖r₁‖ - ε) ^ n ≤ weightedNorm ε r₁ (x n) (x (n + 1)) ∧
+        weightedNorm ε r₁ (x n) (x (n + 1)) ≤ C * (‖r₁‖ + ε) ^ n := by
+  let W (n : ℕ) := weightedNorm ε r₁ (x n) (x (n + 1))
+  let p := ‖r₁‖ - ε
+  let q := ‖r₁‖ + ε
+  have hp : 0 < p := sub_pos.mpr hεr
+  have hq : 0 < q := by positivity
+  have hstep : ∀ᶠ n in atTop, p * W n ≤ W (n + 1) ∧ W (n + 1) ≤ q * W n := by
+    filter_upwards [eventually_weightedNorm_bounds ha hb hr hε, hx] with n hn hn'
+    exact hn _ _ _ hn'
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hstep
+  obtain ⟨m, hm, hxm⟩ := frequently_atTop.mp hne N
+  have hWm : 0 < W m :=
+    (mul_pos hε (norm_pos_iff.mpr hxm)).trans_le (le_max_left _ _)
+  have hpow (k : ℕ) : p ^ k * W m ≤ W (m + k) ∧ W (m + k) ≤ q ^ k * W m := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have h := hN (m + k) (by omega)
+      constructor
+      · rw [pow_succ', mul_assoc]
+        exact (mul_le_mul_of_nonneg_left ih.1 hp.le).trans h.1
+      · rw [pow_succ', mul_assoc]
+        exact h.2.trans (mul_le_mul_of_nonneg_left ih.2 hq.le)
+  refine ⟨W m / p ^ m, by positivity, W m / q ^ m, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop m] with j hj
+  obtain ⟨hl, hu⟩ := hpow (j - m)
+  rw [Nat.add_sub_of_le hj] at hl hu
+  have hre (t : ℝ) (ht : 0 < t) : W m / t ^ m * t ^ j = t ^ (j - m) * W m := by
+    have H : t ^ j = t ^ (j - m) * t ^ m := by rw [← pow_add, Nat.sub_add_cancel hj]
+    rw [H]
+    field_simp [ht.ne']
+  change W m / p ^ m * p ^ j ≤ W j ∧ W j ≤ W m / q ^ m * q ^ j
+  rw [hre p hp, hre q hq]
+  exact ⟨hl, hu⟩
+
+/-- With characteristic roots of the same positive modulus, that modulus is the upper
+exponential growth rate of every nonzero tail of a second-order recurrence. -/
+theorem limsup_norm_rpow_inv_natCast_of_equal_root_moduli {𝕜 : Type*} [NormedField 𝕜]
+    {a b x : ℕ → 𝕜} {r₁ r₂ : 𝕜}
+    (ha : Tendsto a atTop (𝓝 (-(r₁ + r₂)))) (hb : Tendsto b atTop (𝓝 (r₁ * r₂)))
+    (hr : ‖r₂‖ = ‖r₁‖) (hr₁ : r₁ ≠ 0)
+    (hx : ∀ᶠ n in atTop, x (n + 2) + a n * x (n + 1) + b n * x n = 0)
+    (hne : ∃ᶠ n in atTop, x n ≠ 0) :
+    limsup (fun n : ℕ => ‖x n‖ ^ ((n : ℝ)⁻¹)) atTop = ‖r₁‖ := by
+  let R := ‖r₁‖
+  let g (n : ℕ) : ℝ := ‖x n‖ ^ ((n : ℝ)⁻¹)
+  have hR : 0 < R := norm_pos_iff.mpr hr₁
+  have hupper (s : ℝ) (hs : R < s) : ∀ᶠ n in atTop, g n ≤ s := by
+    let ε := min (R / 2) ((s - R) / 2)
+    have hε : 0 < ε := lt_min (by positivity) (by linarith)
+    have hεr : ε < R := (min_le_left _ _).trans_lt (by linarith)
+    have hq : R + ε < s := by
+      have := min_le_right (R / 2) ((s - R) / 2)
+      linarith
+    obtain ⟨_, _, C, _, hC⟩ := eventually_geometric_bounds ha hb hr hx hne hε hεr
+    have hs₀ : 0 < s := hR.trans hs
+    have hlim := (tendsto_pow_atTop_nhds_zero_of_lt_one
+      (show 0 ≤ (R + ε) / s by positivity) ((div_lt_one hs₀).mpr hq)).const_mul (C / ε)
+    rw [mul_zero] at hlim
+    filter_upwards [hC, hlim.eventually_lt_const (show 0 < (1 : ℝ) by norm_num),
+      eventually_gt_atTop 0] with n hn hsmall hn₀
+    rw [div_pow] at hsmall
+    have hsPow : 0 < s ^ n := pow_pos hs₀ _
+    have hbound : ‖x n‖ ≤ s ^ n := by
+      calc
+        ‖x n‖ ≤ C / ε * (R + ε) ^ n := by
+          have h₁ := (le_max_left (ε * ‖x n‖) ‖x (n + 1) - r₁ * x n‖).trans hn.2
+          rw [div_mul_eq_mul_div, le_div_iff₀ hε, mul_comm ‖x n‖]
+          exact h₁
+        _ ≤ s ^ n := by
+          apply le_of_lt
+          rw [← mul_div_assoc, div_lt_one hsPow] at hsmall
+          exact hsmall
+    exact (Real.rpow_le_rpow (norm_nonneg _) hbound (by positivity)).trans_eq
+      (Real.pow_rpow_inv_natCast hs₀.le hn₀.ne')
+  have hbounded : IsBoundedUnder (· ≤ ·) atTop g :=
+    ⟨R + 1, hupper _ (lt_add_one R)⟩
+  have hco : IsCoboundedUnder (· ≤ ·) atTop g :=
+    isCoboundedUnder_le_of_le atTop (x := 0) fun n => Real.rpow_nonneg (norm_nonneg (x n)) _
+  change limsup g atTop = R
+  apply le_antisymm
+  · rw [← forall_gt_iff_le]
+    intro s hs
+    obtain ⟨q, hq, hqs⟩ := exists_between hs
+    exact (limsup_le_of_le hco (hupper q hq)).trans_lt hqs
+  · apply le_limsup_of_le hbounded
+    intro b hb'
+    change ∀ᶠ n in atTop, g n ≤ b at hb'
+    by_contra! hbr
+    let s := max b (R / 2)
+    have hs : 0 < s := (by positivity : 0 < R / 2).trans_le (le_max_right _ _)
+    have hsR : s < R := max_lt hbr (by linarith)
+    let ε := (R - s) / 2
+    have hε : 0 < ε := by dsimp [ε]; linarith
+    have hsp : s < R - ε := by dsimp [ε]; linarith
+    have hεr : ε < R := by linarith
+    obtain ⟨c, hc, _, _, hgeom⟩ := eventually_geometric_bounds ha hb hr hx hne hε hεr
+    have hn' : ∀ᶠ n in atTop, ‖x n‖ ≤ s ^ n := by
+      filter_upwards [hb', eventually_gt_atTop 0] with n hn hn₀
+      have hnR : 0 < (n : ℝ) := by exact_mod_cast hn₀
+      apply (Real.rpow_le_rpow_iff (norm_nonneg _) (by positivity)
+        (inv_pos.mpr hnR)).mp
+      rw [Real.pow_rpow_inv_natCast hs.le hn₀.ne']
+      exact hn.trans (le_max_left _ _)
+    let D := max ε (s + R)
+    have hcontr : ∀ᶠ n in atTop, c ≤ D * (s / (R - ε)) ^ n := by
+      filter_upwards [hgeom, hn', (tendsto_add_atTop_nat 1).eventually hn'] with n hg hn hsuc
+      have hu : weightedNorm ε r₁ (x n) (x (n + 1)) ≤ D * s ^ n := by
+        apply max_le
+        · exact (mul_le_mul_of_nonneg_left hn hε.le).trans
+            (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+        · calc ‖x (n + 1) - r₁ * x n‖ ≤ ‖x (n + 1)‖ + R * ‖x n‖ := by
+                simpa only [norm_mul] using norm_sub_le (x (n + 1)) (r₁ * x n)
+            _ ≤ s ^ (n + 1) + R * s ^ n :=
+              add_le_add hsuc (mul_le_mul_of_nonneg_left hn hR.le)
+            _ ≤ D * s ^ n := by
+              rw [pow_succ', ← add_mul]
+              exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+      rw [div_pow, ← mul_div_assoc, le_div_iff₀ (pow_pos (by linarith : 0 < R - ε) _)]
+      exact hg.1.trans hu
+    have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one
+      (show 0 ≤ s / (R - ε) by positivity) ((div_lt_one (by linarith)).mpr hsp)).const_mul D
+    rw [mul_zero] at ht
+    obtain ⟨n, hn, hn''⟩ := (hcontr.and (ht.eventually_lt_const hc)).exists
+    exact (not_lt_of_ge hn) hn''
 
 /-- Uniform bounds for the two characteristic components of a recurrence step. -/
 private theorem eventually_characteristic_component_bounds {𝕜 : Type*} [NormedField 𝕜]

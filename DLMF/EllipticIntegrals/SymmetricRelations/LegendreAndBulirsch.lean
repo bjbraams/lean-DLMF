@@ -7,6 +7,7 @@ module
 
 public import DLMF.EllipticIntegrals.Symmetric
 public import DLMF.EllipticIntegrals.Basic.Legendre
+import Carlson.Elliptic.Addition
 import DLMF.EllipticIntegrals.Legendre
 import DLMF.EllipticIntegrals.LegendrePrincipalValue
 import DLMF.EllipticIntegrals.LegendreSymmetricForms
@@ -182,6 +183,30 @@ theorem incompleteEllipticF_eq_symmetricEllipticRF {φ : ℝ} {k : ℂ} (hφ : 0
     let c : ℂ := ((1 / Real.sin φ ^ 2 : ℝ) : ℂ)
     incompleteEllipticF φ k = symmetricEllipticRF (c - 1) (c - k ^ 2) c :=
   incompleteEllipticF_eq_symmetricEllipticRF' hφ hφ'
+
+/-- `F(φ, k) = sin φ R_F(cos²φ, Δ², 1)` for real `0 < φ ≤ π/2`. -/
+theorem incompleteEllipticF_eq_sin_mul_symmetricEllipticRF {φ k : ℝ} (hφ0 : 0 < φ)
+    (hφ1 : φ ≤ π / 2) :
+    incompleteEllipticF φ k = (Real.sin φ : ℂ) *
+      symmetricEllipticRF ((Real.cos φ ^ 2 : ℝ) : ℂ) ((1 - k ^ 2 * Real.sin φ ^ 2 : ℝ) : ℂ) 1 := by
+  have hs : 0 < Real.sin φ := Real.sin_pos_of_pos_of_lt_pi hφ0 (by linarith)
+  rw [incompleteEllipticF_eq_symmetricEllipticRF' hφ0 hφ1]
+  have hsc := Real.sin_sq_add_cos_sq φ
+  have h := symmetricEllipticRF_scale (l := 1 / Real.sin φ ^ 2) (by positivity)
+    ((Real.cos φ ^ 2 : ℝ) : ℂ) ((1 - k ^ 2 * Real.sin φ ^ 2 : ℝ) : ℂ) 1
+  have hroot : (((1 / Real.sin φ ^ 2 : ℝ) : ℂ) ^ (1 / 2 : ℂ)) =
+      ((1 / Real.sin φ : ℝ) : ℂ) := by
+    rw [Carlson.ofReal_cpow_half (by positivity), Real.sqrt_div' _ (by positivity),
+      Real.sqrt_one, Real.sqrt_sq hs.le]
+  rw [hroot] at h
+  have e1 : (((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - 1) =
+      ((1 / Real.sin φ ^ 2 : ℝ) : ℂ) * ((Real.cos φ ^ 2 : ℝ) : ℂ) := by
+    rw [← ofReal_one, ← ofReal_sub, ← ofReal_mul]; congr 1; field_simp; linarith
+  have e2 : (((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - (k : ℂ) ^ 2) =
+      ((1 / Real.sin φ ^ 2 : ℝ) : ℂ) * ((1 - k ^ 2 * Real.sin φ ^ 2 : ℝ) : ℂ) := by
+    rw [← ofReal_pow, ← ofReal_sub, ← ofReal_mul]; congr 1; field_simp
+  rw [mul_one] at h
+  rw [e1, e2, h, ← ofReal_inv, one_div, inv_inv]
 
 /-- Under the cosecant-square substitution, moving `c-k²` to the third argument
 of `R_D` gives the sine integral with the inverse unitCube of the Legendre square root. -/

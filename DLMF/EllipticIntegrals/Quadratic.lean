@@ -67,26 +67,6 @@ private lemma inv_sq_cpow_half {s : ℝ} (hs : 0 < s) :
   rw [Carlson.ofReal_cpow_half (by positivity), Real.sqrt_div' _ (by positivity),
     Real.sqrt_one, Real.sqrt_sq hs.le]
 
-/-- `F(φ, k) = sin φ R_F(cos²φ, Δ², 1)` for real `0 < φ < π/2` and `k² sin²φ < 1`. -/
-private lemma incompleteEllipticF_eq_sin_mul_symmetricEllipticRF {φ k : ℝ} (hφ0 : 0 < φ)
-    (hφ1 : φ < π / 2) :
-    incompleteEllipticF φ k = (Real.sin φ : ℂ) *
-      symmetricEllipticRF ((Real.cos φ ^ 2 : ℝ) : ℂ) ((1 - k ^ 2 * Real.sin φ ^ 2 : ℝ) : ℂ) 1 := by
-  have hs : 0 < Real.sin φ := Real.sin_pos_of_pos_of_lt_pi hφ0 (by linarith)
-  rw [incompleteEllipticF_eq_symmetricEllipticRF' hφ0 hφ1.le]
-  have hsc := Real.sin_sq_add_cos_sq φ
-  have h := symmetricEllipticRF_scale (l := 1 / Real.sin φ ^ 2) (by positivity)
-    ((Real.cos φ ^ 2 : ℝ) : ℂ) ((1 - k ^ 2 * Real.sin φ ^ 2 : ℝ) : ℂ) 1
-  rw [inv_sq_cpow_half hs] at h
-  have e1 : (((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - 1) =
-      ((1 / Real.sin φ ^ 2 : ℝ) : ℂ) * ((Real.cos φ ^ 2 : ℝ) : ℂ) := by
-    rw [← ofReal_one, ← ofReal_sub, ← ofReal_mul]; congr 1; field_simp; linarith
-  have e2 : (((1 / Real.sin φ ^ 2 : ℝ) : ℂ) - (k : ℂ) ^ 2) =
-      ((1 / Real.sin φ ^ 2 : ℝ) : ℂ) * ((1 - k ^ 2 * Real.sin φ ^ 2 : ℝ) : ℂ) := by
-    rw [← ofReal_pow, ← ofReal_sub, ← ofReal_mul]; congr 1; field_simp
-  rw [mul_one] at h
-  rw [e1, e2, h, ← ofReal_inv, one_div, inv_inv]
-
 /-- `E(φ, k) = (2/sin φ) R_G(cos²φ, Δ², 1) - (cos²φ/sin φ) R_F(cos²φ, Δ², 1) - cos φ Δ/sin φ`
 for real `0 < φ < π/2` and `k² sin²φ < 1`, `Δ = √(1 - k² sin²φ)`. -/
 private lemma incompleteEllipticE_eq_symmetricEllipticRG_sin {φ k : ℝ} (hφ0 : 0 < φ)
@@ -257,9 +237,9 @@ theorem incompleteElliptic_gauss {k φ : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hφ0 
       symmetricEllipticRG ((Δ ^ 2 : ℝ) : ℂ) 1 ((c ^ 2 : ℝ) : ℂ) := by
     rw [hΔ2]; exact (symmetricEllipticRG_comm_left _ _ _).trans
         (symmetricEllipticRG_comm_right _ _ _)
-  have hF0 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k) hφ0 hφ1
+  have hF0 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k) hφ0 hφ1.le
   have hE0 := incompleteEllipticE_eq_symmetricEllipticRG_sin (k := k) hφ0 hφ1 (by linarith)
-  have hF1 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k₁) hψ0 hψ1
+  have hF1 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k₁) hψ0 hψ1.le
   have hE1 := incompleteEllipticE_eq_symmetricEllipticRG_sin (k := k₁) hψ0 hψ1
     (by have h := hD1; rw [hD1def] at h; rw [hsinψ]; linarith)
   have hcosψ' : Real.cos ψ₁ = √C1 := Real.cos_arcsin _
@@ -425,9 +405,9 @@ private theorem incompleteElliptic_landen_ascending_of_lt {k φ : ℝ} (hk0 : 0 
     symmetricEllipticRG_comm_right (B : ℂ) (D2 : ℂ) 1] at hGs
   rw [hFs] at hLF
   rw [hGs, hLF] at hLG
-  have hF0 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k) hφ0 hφ1
+  have hF0 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k) hφ0 hφ1.le
   have hE0 := incompleteEllipticE_eq_symmetricEllipticRG_sin (k := k) hφ0 hφ1 (by linarith)
-  have hF1 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k₂) hφ₂0 hφ₂1
+  have hF1 := incompleteEllipticF_eq_sin_mul_symmetricEllipticRF (k := k₂) hφ₂0 hφ₂1.le
   have hE1 := incompleteEllipticE_eq_symmetricEllipticRG_sin (k := k₂) hφ₂0 hφ₂1 (by
     have h := hD2; rw [hD2def] at h; linarith)
   rw [← hs₂def, ← hc₂def, hc22, ← hD2def] at hF1 hE1

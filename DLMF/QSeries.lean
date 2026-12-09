@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import DLMF.QSeries.BaileyIdentities
 public import DLMF.QSeries.Heine
 public import DLMF.QSeries.Identities
 public import DLMF.QSeries.Pochhammer

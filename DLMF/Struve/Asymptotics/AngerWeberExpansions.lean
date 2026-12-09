@@ -6,6 +6,13 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Struve.Asymptotics.BinomialAndAnger
+public import DLMF.Struve.Asymptotics.AngerCoefficients
+import DLMF.Struve.Asymptotics.AngerShiftedContour
+import DLMFMathlib.Analysis.Calculus.IteratedDeriv.IdMul
+import DLMF.Struve.Asymptotics.TurningPointEstimates
+import Mathlib.Analysis.Analytic.OfScalars
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # Large-order expansions of the Anger–Weber functions (DLMF 11.11.6–11.11.13)
@@ -35,7 +42,9 @@ point expansion.
 ## Implementation notes
 
 `weberE_large_order` states the error term as `e^{π|Im ν|} ν⁻²`, a different convention from
-DLMF 11.11.6.
+DLMF 11.11.6. Repeated application of the scaled Anger equation and uniform derivative
+bounds give the full positive- and negative-order remainders. For positive order the weighted
+recurrence also applies at `λ = 1`.
 -/
 
 public noncomputable section
@@ -650,14 +659,6 @@ theorem isEquivalent_weberE_two_mul_int_add_one (z : ℂ) :
   rw [this, le_div_iff₀ Real.pi_pos]
   linarith
 
-/-- Coefficients in the scaled Anger–Weber expansion. -/
-@[expose]
-def angerScaledA : ℕ → ℂ → ℂ
-  | 0 => fun lam => 1 / (1 + lam)
-  | k+1 => fun lam => limUnder (𝓝[≠] lam)
-             (fun l : ℂ => l/(1-l^2)*(l*iteratedDeriv 2 (angerScaledA k) l+deriv (angerScaledA k)
-             l) / ((2 * k + 1:ℂ) * (2 * k + 2)))
-
 /-- Derivative of a quadratic divided by a power of `1 + l`. -/
 theorem hasDerivAt_quadratic_div_pow (a b c : ℂ) (n : ℕ) {l : ℂ} (hl : 1 + l ≠ 0) :
     HasDerivAt (fun l => (a * l ^ 2 + b * l + c) / (1 + l) ^ (n + 1))
@@ -752,18 +753,525 @@ theorem angerScaledA_initial (lam : ℂ) (h : lam ≠ -1) :
   · rw [s1 lam hlam]; field_simp; ring
   · rw [s2 lam hlam]; field_simp; ring
 
+namespace ScaledAnger
+
+open scoped ContDiff
+
+open Finset
+
+private def positiveCoefficient (n : ℕ) (w : ℂ) : ℂ :=
+  (((2 * n).factorial : ℂ) / π) * angerScaledA n w
+
+private def differentialExpression (f : ℂ → ℂ) (w : ℂ) : ℂ :=
+  w ^ 2 * iteratedDeriv 2 f w + w * deriv f w
+
+private theorem analyticAt_positiveCoefficient (n : ℕ) {w : ℂ} (hw : w ≠ -1) :
+    AnalyticAt ℂ (positiveCoefficient n) w := analyticAt_const.mul (analyticAt_angerScaledA n hw)
+
+private theorem positiveCoefficient_weighted_succ (n : ℕ) {w : ℂ} (hw : w ≠ -1) :
+    (1 - w ^ 2) * positiveCoefficient (n + 1) w =
+      differentialExpression (positiveCoefficient n) w := by
+  have h := angerScaledA_weighted_succ n hw
+  rw [positiveCoefficient, differentialExpression]
+  change (1 - w ^ 2) * (((2 * (n + 1)).factorial : ℂ) / π * angerScaledA (n + 1) w) =
+    w ^ 2 * iteratedDeriv 2 (fun u => (((2*n).factorial : ℂ) / π) * angerScaledA n u) w +
+      w * deriv (fun u => (((2*n).factorial : ℂ) / π) * angerScaledA n u) w
+  rw [iteratedDeriv_const_mul_field, ← iteratedDeriv_one (f := fun u =>
+    (((2 * n).factorial : ℂ) / π) * angerScaledA n u), iteratedDeriv_const_mul_field,
+      iteratedDeriv_one]
+  rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ]
+  push_cast
+  have h1 : (2 * n + 1 : ℂ) ≠ 0 := by exact_mod_cast (show 2 * n + 1 ≠ 0 by omega)
+  have h2 : (2 * n + 2 : ℂ) ≠ 0 := by exact_mod_cast (show 2 * n + 2 ≠ 0 by omega)
+  rw [eq_div_iff (mul_ne_zero h1 h2)] at h
+  linear_combination ((2 * n).factorial : ℂ) / π * h
+
+private def positiveRemainder (ν : ℂ) : ℕ → ℂ → ℂ
+  | 0 => fun w => angerA ν (w * ν)
+  | n + 1 => fun w => positiveRemainder ν n w - (ν⁻¹) ^ (2 * n + 1) * positiveCoefficient n w
+
+private theorem positiveRemainder_eq_sum (ν : ℂ) (N : ℕ) (w : ℂ) :
+    positiveRemainder ν N w = angerA ν (w * ν) -
+      ∑ n ∈ Finset.range N, (ν⁻¹) ^ (2 * n + 1) * positiveCoefficient n w := by
+  induction N with
+  | zero => simp [positiveRemainder]
+  | succ N ih =>
+    rw [positiveRemainder]
+    change positiveRemainder ν N w - (ν⁻¹) ^ (2 * N + 1) * positiveCoefficient N w = _
+    rw [ih, sum_range_succ]
+    ring
+
+private theorem analyticAt_positiveRemainder {ν w : ℂ} (hw : w ≠ -1)
+    (hA : AnalyticAt ℂ (fun u : ℂ => angerA ν (u * ν)) w) (n : ℕ) :
+    AnalyticAt ℂ (positiveRemainder ν n) w := by
+  induction n with
+  | zero => exact hA
+  | succ n ih => exact ih.sub (analyticAt_const.mul (analyticAt_positiveCoefficient n hw))
+
+private theorem differentialExpression_sub_scaled {ν w : ℂ} (hw : w ≠ -1)
+    (hA : AnalyticAt ℂ (fun u : ℂ => angerA ν (u * ν)) w) (n : ℕ) :
+    differentialExpression (positiveRemainder ν (n + 1)) w =
+      differentialExpression (positiveRemainder ν n) w -
+        (ν⁻¹) ^ (2 * n + 1) * differentialExpression (positiveCoefficient n) w := by
+  have hR := analyticAt_positiveRemainder hw hA n
+  have hS := analyticAt_positiveCoefficient n hw
+  have hc : AnalyticAt ℂ (fun w => (ν⁻¹) ^ (2 * n + 1) * positiveCoefficient n w) w :=
+    analyticAt_const.mul hS
+  have he (j : ℕ) : iteratedDeriv j (positiveRemainder ν (n + 1)) w =
+      iteratedDeriv j (positiveRemainder ν n) w - (ν⁻¹) ^ (2 * n + 1) *
+        iteratedDeriv j (positiveCoefficient n) w := by
+    change iteratedDeriv j (fun u => positiveRemainder ν n u -
+        (ν⁻¹) ^ (2 * n + 1) * positiveCoefficient n u) w = _
+    rw [iteratedDeriv_fun_sub hR.contDiffAt hc.contDiffAt, iteratedDeriv_const_mul_field]
+  simp only [differentialExpression, ← iteratedDeriv_one (f := positiveRemainder ν (n + 1)),
+    ← iteratedDeriv_one (f := positiveRemainder ν n),
+    ← iteratedDeriv_one (f := positiveCoefficient n), he]
+  ring
+
+private theorem positiveRemainder_weighted_succ {ν w : ℂ} (hν : ν ≠ 0) (hw : w ≠ -1)
+    (hA : AnalyticAt ℂ (fun u : ℂ => angerA ν (u * ν)) w)
+    (hE : differentialExpression (fun u : ℂ => angerA ν (u * ν)) w +
+        ν ^ 2 * (w ^ 2 - 1) * angerA ν (w * ν) = ν * (w - 1) / π) (n : ℕ) :
+    (1 - w ^ 2) * positiveRemainder ν (n + 1) w =
+      (ν⁻¹) ^ 2 * differentialExpression (positiveRemainder ν n) w := by
+  induction n with
+  | zero =>
+    have hw' : 1 + w ≠ 0 := fun h => hw (by linear_combination h)
+    have hπ : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+    have hlead : (1 - w ^ 2) * positiveCoefficient 0 w = (1 - w) / π := by
+      simp only [positiveCoefficient, Nat.mul_zero, Nat.factorial_zero, Nat.cast_one, angerScaledA]
+      field_simp [hπ, hw']
+      ring
+    simp only [positiveRemainder, Nat.mul_zero, Nat.zero_add, pow_one]
+    rw [mul_sub, mul_left_comm (1 - w ^ 2), hlead]
+    generalize differentialExpression (fun u => angerA ν (u * ν)) w = f' at hE ⊢
+    generalize angerA ν (w * ν) = f at hE ⊢
+    linear_combination (norm := skip) -(ν⁻¹) ^ 2 * hE
+    field_simp [hν, hπ]
+    ring
+
+  | succ n ih =>
+    conv_lhs => rw [positiveRemainder]
+    change (1 - w ^ 2) *
+        (positiveRemainder ν (n + 1) w -
+          (ν⁻¹) ^ (2 * (n + 1) + 1) * positiveCoefficient (n + 1) w) = _
+    rw [mul_sub, mul_left_comm (1 - w ^ 2), ih, positiveCoefficient_weighted_succ n hw,
+      differentialExpression_sub_scaled hw hA n, show 2 * (n + 1) + 1 = 2 + (2 * n + 1) by omega,
+      pow_add]
+    ring
+
+private theorem isBigO_iteratedDeriv_mul {L : Filter ℂ} {w : ℂ} {g : ℂ → ℂ}
+    {f : ℂ → ℂ → ℂ} {p : ℂ → ℂ} (hp : AnalyticAt ℂ p w)
+    (hA : ∀ᶠ ν in L, AnalyticAt ℂ (f ν) w)
+    (hO : ∀ j : ℕ, (fun ν => iteratedDeriv j (f ν) w) =O[L] g) (m : ℕ) :
+    (fun ν => iteratedDeriv m (fun u => p u * f ν u) w) =O[L] g := by
+  let A (i : ℕ) (ν : ℂ) :=
+    ((m.choose i : ℕ) : ℂ) * iteratedDeriv i p w * iteratedDeriv (m - i) (f ν) w
+  have hterm (i : ℕ) : A i =O[L] g := (hO (m - i)).const_mul_left
+    ((m.choose i : ℂ) * iteratedDeriv i p w)
+  have hsum : (fun ν => ∑ i ∈ range (m + 1), A i ν) =O[L] g := by
+    refine (IsBigO.sum (s := range (m + 1)) (A := A) fun i _ => hterm i).congr_left ?_
+    intro ν
+    simp only [Finset.sum_apply]
+  refine hsum.congr' ?_ Filter.EventuallyEq.rfl
+  filter_upwards [hA] with ν hf
+  exact (iteratedDeriv_fun_mul hp.contDiffAt hf.contDiffAt).symm
+
+private def normalizedDifferentialExpression (f : ℂ → ℂ) (w : ℂ) : ℂ :=
+  (1 + w)⁻¹ * differentialExpression f w
+
+private theorem isBigO_iteratedDeriv_normalizedDifferentialExpression {L : Filter ℂ}
+    {w : ℂ} (hw : w ≠ -1) {f : ℂ → ℂ → ℂ} {g : ℂ → ℂ}
+    (hA : ∀ᶠ ν in L, AnalyticAt ℂ (f ν) w)
+    (hO : ∀ j : ℕ, (fun ν => iteratedDeriv j (f ν) w) =O[L] g) (m : ℕ) :
+    (fun ν => iteratedDeriv m (normalizedDifferentialExpression (f ν)) w) =O[L] g := by
+  have hA₁ : ∀ᶠ ν in L, AnalyticAt ℂ (deriv (f ν)) w := hA.mono fun ν hv => hv.deriv
+  have hA₂ : ∀ᶠ ν in L, AnalyticAt ℂ (iteratedDeriv 2 (f ν)) w := by
+    filter_upwards [hA₁] with ν hv
+    simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using hv.deriv
+  have hp (m n : ℕ) : (fun ν => iteratedDeriv m (iteratedDeriv n (f ν)) w) =O[L] g := by
+    refine (hO (m + n)).congr_left fun ν => ?_
+    simp only [iteratedDeriv_eq_iterate, Function.iterate_add_apply]
+  have hB (j : ℕ) : (fun ν => iteratedDeriv j (differentialExpression (f ν)) w) =O[L] g := by
+    have hl := isBigO_iteratedDeriv_mul (analyticAt_id.pow 2) hA₂ (fun n => hp n 2) j
+    have hr := isBigO_iteratedDeriv_mul analyticAt_id hA₁
+      (fun n => by simpa only [iteratedDeriv_one] using hp n 1) j
+    refine (hl.add hr).congr' ?_ Filter.EventuallyEq.rfl
+    filter_upwards [hA₁, hA₂] with ν h₁ h₂
+    exact (iteratedDeriv_fun_add ((analyticAt_id.pow 2).mul h₂).contDiffAt
+      (analyticAt_id.mul h₁).contDiffAt).symm
+  have hA' : ∀ᶠ ν in L, AnalyticAt ℂ (differentialExpression (f ν)) w := by
+    filter_upwards [hA₁, hA₂] with ν h₁ h₂
+    exact ((analyticAt_id.pow 2).mul h₂).add (analyticAt_id.mul h₁)
+  have hq : AnalyticAt ℂ (fun u : ℂ => (1 + u)⁻¹) w :=
+    (analyticAt_const.fun_add analyticAt_id).inv (fun h => hw (by
+      change 1 + w = 0 at h
+      linear_combination h))
+  exact isBigO_iteratedDeriv_mul hq hA' hB m
+
+private theorem iteratedDeriv_one_sub_mul_at_one {f : ℂ → ℂ} (hA : AnalyticAt ℂ f 1) (m : ℕ) :
+    iteratedDeriv (m + 1) (fun u : ℂ => (1 - u) * f u) 1 =
+      -((m : ℂ) + 1) * iteratedDeriv m f 1 := by
+  have he : (fun u : ℂ => (1 - u) * f u) = fun u => f u - u * f u := by
+    funext u
+    ring
+  have hb : ContDiffAt ℂ ↑(m + 1) (fun u : ℂ => u * f u) 1 :=
+    (analyticAt_id.mul hA).contDiffAt
+  rw [he, iteratedDeriv_fun_sub hA.contDiffAt hb, iteratedDeriv_id_mul hA.contDiffAt]
+  simp only [Nat.add_sub_cancel, one_mul, Nat.cast_add, Nat.cast_one]
+  ring
+
+private theorem isBigO_iteratedDeriv_of_one_sub_mul {L : Filter ℂ} {w : ℂ}
+    {f : ℂ → ℂ → ℂ} {g : ℂ → ℂ} (hA : ∀ᶠ ν in L, AnalyticAt ℂ (f ν) w)
+    (hO : ∀ j : ℕ, (fun ν => iteratedDeriv j (fun u => (1 - u) * f ν u) w) =O[L] g) (m : ℕ) :
+    (fun ν => iteratedDeriv m (f ν) w) =O[L] g := by
+  by_cases hw : w = 1
+  · subst w
+    have h := (hO (m + 1)).const_mul_left (-((m : ℂ) + 1))⁻¹
+    refine h.congr' ?_ Filter.EventuallyEq.rfl
+    filter_upwards [hA] with ν hv
+    rw [iteratedDeriv_one_sub_mul_at_one hv, ← mul_assoc, inv_mul_cancel₀, one_mul]
+    exact neg_ne_zero.mpr (by exact_mod_cast (show m + 1 ≠ 0 by omega))
+  · have hp : AnalyticAt ℂ (fun u : ℂ => (1 - u)⁻¹) w :=
+      (analyticAt_const.fun_sub analyticAt_id).inv (sub_ne_zero.mpr (Ne.symm hw))
+    have hA' : ∀ᶠ ν in L, AnalyticAt ℂ (fun u => (1 - u) * f ν u) w := by
+      filter_upwards [hA] with ν hv
+      exact (analyticAt_const.fun_sub analyticAt_id).mul hv
+    refine (isBigO_iteratedDeriv_mul hp hA' hO m).congr_left fun ν => ?_
+    have he : (fun u => (1 - u)⁻¹ * ((1 - u) * f ν u)) =ᶠ[𝓝 w] f ν := by
+      filter_upwards [eventually_ne_nhds hw] with u hu
+      rw [← mul_assoc, inv_mul_cancel₀ (sub_ne_zero.mpr (Ne.symm hu)), one_mul]
+    exact he.iteratedDeriv_eq m
+
+end ScaledAnger
+
+open ScaledAnger in
 /-- The expansion of `A_ν(λν)` with coefficients `angerScaledA` has remainder
 `O(ν^{-2N-1})` in `|ph ν| ≤ π - δ`. For `λ ≥ 1` this includes every closed subsector of the
 principal cut plane. For `0 < λ < 1` take a closed subsector of the open right half-plane,
 as in Nemes (2014), §3.2. -/
 @[dlmf 11.11.E8 "sector for 0 < λ < 1 restricted to the right half-plane"]
-theorem angerA_isBigO_sub_sum_sector {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π)
-    (hsector : 1 ≤ lam ∨ π / 2 < δ) (N : ℕ) :
+theorem angerA_isBigO_sub_sum_sector {lam : ℝ} (hlam : 0 < lam) {δ : ℝ} (hδ : 0 < δ)
+    (hδπ : δ < π) (hsector : 1 ≤ lam ∨ π / 2 < δ) (N : ℕ) :
     (fun ν : ℂ => angerA (1 * ν) (lam * ν) - (1:ℂ) / π*∑ k ∈ Finset.range N,
         ((2 * k).factorial:ℂ) * angerScaledA k (1 * lam) / ν ^ (2 * k + 1)) =O[sector (π - δ)]
         (fun ν : ℂ => ν ^ (-(2 * N + 1:ℤ))) := by
-  sorry
+  obtain ⟨r, -, K, hdata⟩ := exists_order_pos_derivative_bound hlam hδ hδπ hsector
+  let L := sector (π - δ)
+  have hνs : ∀ᶠ ν : ℂ in L, ν ≠ 0 ∧ |arg ν| ≤ π - δ :=
+    mem_inf_of_right (mem_principal_self _)
+  have hw : (lam : ℂ) ≠ -1 := by
+    intro h
+    have hl : lam = -1 := by exact_mod_cast h
+    linarith
+  have hR (n : ℕ) : ∀ᶠ ν : ℂ in L, AnalyticAt ℂ (positiveRemainder ν n) (lam : ℂ) :=
+    hνs.mono fun ν hv => analyticAt_positiveRemainder hw (hdata hv.1 hv.2).1 n
+  have hO (n j : ℕ) : (fun ν : ℂ => iteratedDeriv j (positiveRemainder ν n) lam) =O[L]
+      (fun ν => (ν⁻¹) ^ (2 * n + 1)) := by
+    induction n generalizing j with
+    | zero =>
+      refine IsBigO.of_bound (j.factorial * K / r ^ j) ?_
+      filter_upwards [hνs] with ν hv
+      simpa only [positiveRemainder, Nat.mul_zero, Nat.zero_add, pow_one, norm_inv, div_eq_mul_inv]
+        using (hdata hv.1 hv.2).2.2 j
+    | succ n ih =>
+      have hB (m : ℕ) := isBigO_iteratedDeriv_normalizedDifferentialExpression hw (hR n) ih m
+      have hW (m : ℕ) : (fun ν : ℂ => iteratedDeriv m
+          (fun w : ℂ => (1 - w) * positiveRemainder ν (n + 1) w) lam) =O[L]
+            (fun ν => (ν⁻¹) ^ (2 * (n + 1) + 1)) := by
+        have h := (isBigO_refl (fun ν : ℂ => (ν⁻¹) ^ 2) L).mul (hB m)
+        refine h.congr' ?_ (Eventually.of_forall fun ν => ?_)
+        · filter_upwards [hνs] with ν hv
+          obtain ⟨hA, hODE, -⟩ := hdata hv.1 hv.2
+          have he : (fun w : ℂ => (1 - w) * positiveRemainder ν (n + 1) w) =ᶠ[𝓝 (lam : ℂ)]
+              fun w => (ν⁻¹) ^ 2 * normalizedDifferentialExpression (positiveRemainder ν n) w := by
+            filter_upwards [eventually_ne_nhds hw, hODE, hA.eventually_analyticAt] with w h₁ h₂ h₃
+            have hn : 1 + w ≠ 0 := fun h => h₁ (by linear_combination h)
+            change (1 - w) * positiveRemainder ν (n + 1) w = _
+            calc
+              _ = ((1 - w ^ 2) * positiveRemainder ν (n + 1) w) / (1 + w) := by
+                field_simp [hn]
+                ring
+              _ = _ := by
+                rw [positiveRemainder_weighted_succ hv.1 h₁ h₃ h₂ n,
+                  normalizedDifferentialExpression]
+                ring
+          rw [he.iteratedDeriv_eq m, iteratedDeriv_const_mul_field]
+        · dsimp only
+          rw [← pow_add]
+          congr 1
+          omega
+      exact isBigO_iteratedDeriv_of_one_sub_mul (hR (n + 1)) hW j
+  refine (hO N 0).congr_left (fun ν => ?_) |>.congr_right (fun ν => ?_)
+  · rw [iteratedDeriv_zero, positiveRemainder_eq_sum, Finset.mul_sum]
+    simp only [one_mul]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [positiveCoefficient, inv_pow, div_eq_mul_inv]
+    ring
+  · rw [show (2 * N + 1 : ℤ) = ((2 * N + 1 : ℕ) : ℤ) by push_cast; ring,
+      zpow_neg, zpow_natCast, inv_pow]
 
+namespace ScaledAnger
+
+open scoped ContDiff
+
+open Finset
+
+private def differentialOperator (f : ℝ → ℂ) (l : ℝ) : ℂ :=
+  (l : ℂ) / (1 - (l : ℂ) ^ 2) * ((l : ℂ) * iteratedDeriv 2 f l + deriv f l)
+
+private def scaleCoefficient (n : ℕ) (l : ℝ) : ℂ :=
+  -((2 * n).factorial : ℂ) * angerScaledA n (-(l : ℂ)) / π
+
+private def coefficientQuotient (n : ℕ) (l : ℂ) : ℂ :=
+  l / (1 - l ^ 2) * (l * iteratedDeriv 2 (angerScaledA n) l + deriv (angerScaledA n) l) /
+    ((2 * n + 1 : ℂ) * (2 * n + 2))
+
+set_option maxHeartbeats 600000 in
+private theorem analyticAt_quotient {n : ℕ} {l : ℂ} (hl : 1 - l ^ 2 ≠ 0)
+    (hA : AnalyticAt ℂ (angerScaledA n) l) : AnalyticAt ℂ (coefficientQuotient n) l := by
+  have ha : AnalyticAt ℂ (fun l : ℂ => l / (1 - l ^ 2)) l :=
+    analyticAt_id.fun_div (analyticAt_const.fun_sub (analyticAt_id.pow 2)) hl
+  have hb : AnalyticAt ℂ (iteratedDeriv 2 (angerScaledA n)) l := by
+    simpa [iteratedDeriv_succ, iteratedDeriv_one] using hA.deriv.deriv
+  unfold coefficientQuotient
+  exact (ha.mul ((analyticAt_id.mul hb).add hA.deriv)).div_const
+
+set_option maxHeartbeats 600000 in
+private theorem analyticOnNhd_angerScaledA (n : ℕ) :
+    AnalyticOnNhd ℂ (angerScaledA n) {l | 1 - l ^ 2 ≠ 0} := by
+  have hU : IsOpen {l : ℂ | 1 - l ^ 2 ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
+  induction n with
+  | zero =>
+    intro l hl
+    have hl' : 1 + l ≠ 0 := by
+      intro h
+      apply hl
+      rw [show 1 - l ^ 2 = (1 - l) * (1 + l) by ring, h, mul_zero]
+    simpa only [angerScaledA, id_eq] using
+      (analyticAt_const (v := (1 : ℂ))).fun_div (analyticAt_const.fun_add analyticAt_id) hl'
+  | succ n ih =>
+    have hQ : AnalyticOnNhd ℂ (coefficientQuotient n) {l | 1 - l ^ 2 ≠ 0} :=
+      fun l hl => analyticAt_quotient hl (ih l hl)
+    have hE (l : ℂ) (hl : 1 - l ^ 2 ≠ 0) : angerScaledA (n + 1) l = coefficientQuotient n l :=
+      ((hQ l hl).continuousAt.tendsto.mono_left nhdsWithin_le_nhds).limUnder_eq
+    intro l hl
+    refine (hQ l hl).congr ?_
+    filter_upwards [hU.mem_nhds hl] with x hx using (hE x hx).symm
+
+private theorem angerScaledA_succ_of_nonpole {n : ℕ} {l : ℂ} (hl : 1 - l ^ 2 ≠ 0) :
+    angerScaledA (n + 1) l = coefficientQuotient n l :=
+  ((analyticAt_quotient hl (analyticOnNhd_angerScaledA n l hl)).continuousAt.tendsto.mono_left
+    nhdsWithin_le_nhds).limUnder_eq
+
+private theorem scaleCoefficient_zero {l : ℝ} (hl : 1 < l) :
+    scaleCoefficient 0 l = 1 / (π * ((l : ℂ) - 1)) := by
+  have hl' : 1 - (l : ℂ) ≠ 0 := by norm_cast; linarith
+  have hl'' : (l : ℂ) - 1 ≠ 0 := by norm_cast; linarith
+  simp only [scaleCoefficient, angerScaledA, Nat.mul_zero, Nat.factorial_zero, Nat.cast_one]
+  rw [← sub_eq_add_neg]
+  field_simp [Real.pi_ne_zero]
+  ring
+
+private theorem analyticAt_angerScaledA_neg {l : ℝ} (hl : 1 < l) (n : ℕ) :
+    AnalyticAt ℂ (angerScaledA n) (-(l : ℂ)) := by
+  apply analyticOnNhd_angerScaledA
+  simp only [mem_ofPred_eq, neg_sq]
+  intro h
+  have hh : (1 : ℝ) - l ^ 2 = 0 := by exact_mod_cast h
+  nlinarith
+
+private theorem analyticAt_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
+    AnalyticAt ℝ (scaleCoefficient n) l := by
+  have hAn := analyticAt_angerScaledA_neg hl n
+  have hc : AnalyticAt ℝ (fun x : ℝ => -(x : ℂ)) l := (Complex.ofRealCLM.analyticAt l).neg
+  have hR : AnalyticAt ℝ (angerScaledA n) (-(l : ℂ)) := hAn.restrictScalars
+  have hF : AnalyticAt ℝ (fun x : ℝ => angerScaledA n (-(x : ℂ))) l :=
+    hR.comp_of_eq hc rfl
+  exact (analyticAt_const.fun_mul hF).div_const
+
+private theorem hasDerivAt_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
+    HasDerivAt (scaleCoefficient n)
+      (-((2 * n).factorial : ℂ) * -(deriv (angerScaledA n) (-(l : ℂ))) / π) l := by
+  have hAn := analyticAt_angerScaledA_neg hl n
+  have h := (hAn.differentiableAt.hasDerivAt.comp (l : ℂ) ((hasDerivAt_id (l : ℂ)).neg)).comp_ofReal
+  convert (h.const_mul (-((2 * n).factorial : ℂ))).div_const (π : ℂ) using 1
+  · rfl
+  · ring
+
+private theorem iteratedDeriv_two_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
+    iteratedDeriv 2 (scaleCoefficient n) l =
+      -((2 * n).factorial : ℂ) * iteratedDeriv 2 (angerScaledA n) (-(l : ℂ)) / π := by
+  have hAn := (analyticAt_angerScaledA_neg hl n).deriv
+  have hd := (hAn.differentiableAt.hasDerivAt.comp (l : ℂ)
+    ((hasDerivAt_id (l : ℂ)).neg)).comp_ofReal
+  have hm := ((hd.neg).const_mul (-((2 * n).factorial : ℂ))).div_const (π : ℂ)
+  have he : deriv (scaleCoefficient n) =ᶠ[𝓝 l]
+      fun x : ℝ => -((2 * n).factorial : ℂ) * -(deriv (angerScaledA n) (-(x : ℂ))) / π := by
+    filter_upwards [Ioi_mem_nhds hl] with x hx using (hasDerivAt_scaleCoefficient hx n).deriv
+  change iteratedDeriv (1 + 1) (scaleCoefficient n) l =
+      -((2 * n).factorial : ℂ) * iteratedDeriv (1 + 1) (angerScaledA n) (-(l : ℂ)) / π
+  rw [iteratedDeriv_succ, iteratedDeriv_one, iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]
+  simpa only [Function.comp_apply, Pi.neg_apply, mul_neg_one, neg_neg] using hm.deriv
+
+private theorem scaleCoefficient_succ {l : ℝ} (hl : 1 < l) (n : ℕ) :
+    scaleCoefficient (n + 1) l = differentialOperator (scaleCoefficient n) l := by
+  have hC : (1 - (l : ℂ) ^ 2) ≠ 0 := by
+    intro h
+    have hh : (1 : ℝ) - l ^ 2 = 0 := by exact_mod_cast h
+    nlinarith
+  have hC' : (1 - (-(l : ℂ)) ^ 2) ≠ 0 := by simpa using hC
+  rw [scaleCoefficient, angerScaledA_succ_of_nonpole hC', coefficientQuotient,
+    differentialOperator, iteratedDeriv_two_scaleCoefficient hl,
+    (hasDerivAt_scaleCoefficient hl n).deriv, neg_sq]
+  rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ]
+  push_cast
+  have hN₁ : (2 * n + 1 : ℂ) ≠ 0 := by exact_mod_cast (show 2 * n + 1 ≠ 0 by omega)
+  have hN₂ : (2 * n + 2 : ℂ) ≠ 0 := by exact_mod_cast (show 2 * n + 2 ≠ 0 by omega)
+  have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  field_simp
+  ring
+
+private def remainder (ν : ℂ) : ℕ → ℝ → ℂ
+  | 0 => fun l => angerA (-ν) (l * ν)
+  | n + 1 => fun l => remainder ν n l - (ν⁻¹) ^ (2 * n + 1) * scaleCoefficient n l
+
+private theorem remainder_eq_sum (ν : ℂ) (N : ℕ) (lam : ℝ) :
+    remainder ν N lam = angerA (-ν) (lam * ν) -
+      ∑ n ∈ Finset.range N, (ν⁻¹) ^ (2 * n + 1) * scaleCoefficient n lam := by
+  induction N with
+  | zero => simp [remainder]
+  | succ N ih =>
+    rw [remainder]
+    change remainder ν N lam - (ν⁻¹) ^ (2 * N + 1) * scaleCoefficient N lam = _
+    rw [ih, sum_range_succ]
+    ring
+
+private theorem contDiffAt_remainder {ν : ℂ} {l : ℝ} (hl : 1 < l)
+    (hC : ContDiffAt ℝ ∞ (fun l : ℝ => angerA (-ν) (l * ν)) l) (n : ℕ) :
+    ContDiffAt ℝ ∞ (remainder ν n) l := by
+  induction n with
+  | zero => exact hC
+  | succ n ih =>
+    exact ih.sub (contDiffAt_const.mul (analyticAt_scaleCoefficient hl n).contDiffAt)
+
+private theorem operator_sub_scaled {ν : ℂ} {l : ℝ} (hl : 1 < l)
+    (hC : ContDiffAt ℝ ∞ (fun l : ℝ => angerA (-ν) (l * ν)) l) (n : ℕ) :
+    differentialOperator (remainder ν (n + 1)) l =
+      differentialOperator (remainder ν n) l -
+        (ν⁻¹) ^ (2 * n + 1) * scaleCoefficient (n + 1) l := by
+  have hR := contDiffAt_remainder hl hC n
+  have hS := (analyticAt_scaleCoefficient hl n).contDiffAt (n := ∞)
+  have hc : ContDiffAt ℝ ∞ (fun l => (ν⁻¹) ^ (2 * n + 1) * scaleCoefficient n l) l :=
+    contDiffAt_const.mul hS
+  have hm (j : ℕ) :
+      iteratedDeriv j (fun l => (ν⁻¹) ^ (2 * n + 1) * scaleCoefficient n l) l =
+        (ν⁻¹) ^ (2 * n + 1) * iteratedDeriv j (scaleCoefficient n) l :=
+    iteratedDeriv_const_mul _ (hS.of_le (by simp))
+  rw [scaleCoefficient_succ hl n]
+  unfold differentialOperator
+  rw [remainder, iteratedDeriv_fun_sub (hR.of_le (by simp)) (hc.of_le (by simp)), hm]
+  have h1 := iteratedDeriv_fun_sub (n := 1) (hR.of_le (by simp)) (hc.of_le (by simp))
+  rw [hm] at h1
+  simp only [iteratedDeriv_one] at h1
+  rw [h1]
+  ring
+
+private theorem remainder_succ {ν : ℂ} (hν : ν ≠ 0) {l : ℝ} (hl : 1 < l)
+    (hC : ContDiffAt ℝ ∞ (fun l : ℝ => angerA (-ν) (l * ν)) l)
+    (hODE : (l : ℂ) ^ 2 * iteratedDeriv 2 (fun l : ℝ => angerA (-ν) (l * ν)) l +
+      (l : ℂ) * deriv (fun l : ℝ => angerA (-ν) (l * ν)) l +
+      ν ^ 2 * ((l : ℂ) ^ 2 - 1) * angerA (-ν) (l * ν) = ν * ((l : ℂ) + 1) / π) (n : ℕ) :
+    remainder ν (n + 1) l = (ν⁻¹) ^ 2 * differentialOperator (remainder ν n) l := by
+  induction n with
+  | zero =>
+    simp only [remainder, differentialOperator, Nat.mul_zero, Nat.zero_add, pow_one]
+    let f : ℝ → ℂ := fun l => angerA (-ν) (l * ν)
+    change f l - ν⁻¹ * scaleCoefficient 0 l =
+      (ν⁻¹) ^ 2 * ((l : ℂ) / (1 - (l : ℂ) ^ 2) *
+        ((l : ℂ) * iteratedDeriv 2 f l + deriv f l))
+    change (l : ℂ) ^ 2 * iteratedDeriv 2 f l + (l : ℂ) * deriv f l +
+      ν ^ 2 * ((l : ℂ) ^ 2 - 1) * f l = ν * ((l : ℂ) + 1) / π at hODE
+    rw [scaleCoefficient_zero hl, inv_pow]
+    have hl₁ : (l : ℂ) - 1 ≠ 0 := by norm_cast; linarith
+    have hl₂ : 1 - (l : ℂ) ^ 2 ≠ 0 := by
+      intro h
+      have hh : (1 : ℝ) - l ^ 2 = 0 := by exact_mod_cast h
+      nlinarith
+    have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+    rw [eq_div_iff hπ] at hODE
+    field_simp
+    linear_combination -((l : ℂ) - 1) * hODE
+  | succ n ih =>
+    rw [remainder, operator_sub_scaled hl hC n]
+    change remainder ν (n + 1) l - (ν⁻¹) ^ (2 * (n + 1) + 1) * scaleCoefficient (n + 1) l = _
+    rw [ih]
+    rw [show 2 * (n + 1) + 1 = 2 + (2 * n + 1) by omega, pow_add]
+    ring
+
+set_option maxHeartbeats 800000 in
+private theorem isBigO_iteratedDeriv_operator {l : ℝ} (hl : 1 < l) {L : Filter ℂ}
+    {f : ℂ → ℝ → ℂ} {g : ℂ → ℂ}
+    (hC : ∀ᶠ ν in L, ContDiffAt ℝ ∞ (f ν) l)
+    (hO : ∀ j : ℕ, (fun ν => iteratedDeriv j (f ν) l) =O[L] g) (j : ℕ) :
+    (fun ν => iteratedDeriv j (differentialOperator (f ν)) l) =O[L] g := by
+  have hmul {h : ℂ → ℝ → ℂ} {t : ℝ → ℂ} (ht : ContDiffAt ℝ ∞ t l)
+      (hhC : ∀ᶠ ν in L, ContDiffAt ℝ ∞ (h ν) l)
+      (hhO : ∀ j : ℕ, (fun ν => iteratedDeriv j (h ν) l) =O[L] g) (m : ℕ) :
+      (fun ν => iteratedDeriv m (fun x => t x * h ν x) l) =O[L] g := by
+    let A (i : ℕ) (ν : ℂ) :=
+      ((m.choose i : ℕ) : ℂ) * iteratedDeriv i t l * iteratedDeriv (m - i) (h ν) l
+    have hterm (i : ℕ) : A i =O[L] g :=
+      (hhO (m - i)).const_mul_left ((m.choose i : ℂ) * iteratedDeriv i t l)
+    have hsum : (fun ν => ∑ i ∈ range (m + 1), A i ν) =O[L] g := by
+      refine (IsBigO.sum (s := range (m + 1)) (A := A) fun i _ => hterm i).congr_left ?_
+      intro ν
+      simp only [Finset.sum_apply]
+    refine hsum.congr' ?_ Filter.EventuallyEq.rfl
+    filter_upwards [hhC] with ν hn
+    exact (iteratedDeriv_fun_mul (ht.of_le (by simp)) (hn.of_le (by simp))).symm
+  have hD (m : ℕ) :
+      ∀ᶠ ν in L, ContDiffAt ℝ ∞ (iteratedDeriv m (f ν)) l := by
+    filter_upwards [hC] with ν hν
+    induction m with
+    | zero => simpa only [iteratedDeriv_zero] using hν
+    | succ m ih =>
+      rw [iteratedDeriv_succ]
+      exact ih.derivWithin (m := ∞) (by simp)
+  have hcast : ContDiffAt ℝ ∞ (fun l : ℝ => (l : ℂ)) l :=
+    (Complex.ofRealCLM.analyticAt l).contDiffAt
+  have hp (m n : ℕ) :
+      (fun ν => iteratedDeriv m (iteratedDeriv n (f ν)) l) =O[L] g := by
+    refine (hO (m + n)).congr_left fun ν => ?_
+    simp only [iteratedDeriv_eq_iterate, Function.iterate_add_apply]
+  have hD₁ : ∀ᶠ ν in L, ContDiffAt ℝ ∞ (deriv (f ν)) l := by simpa using hD 1
+  have hInnerC : ∀ᶠ ν in L,
+      ContDiffAt ℝ ∞ (fun x : ℝ => (x : ℂ) * iteratedDeriv 2 (f ν) x + deriv (f ν) x) l := by
+    filter_upwards [hD 2, hD₁] with ν h₂ h₁
+    exact (hcast.mul h₂).add h₁
+  have hInnerO (m : ℕ) : (fun ν => iteratedDeriv m
+      (fun x : ℝ => (x : ℂ) * iteratedDeriv 2 (f ν) x + deriv (f ν) x) l) =O[L] g := by
+    have hA := hmul hcast (hD 2) (fun n => hp n 2) m
+    have hB : (fun ν => iteratedDeriv m (deriv (f ν)) l) =O[L] g := by simpa using hp m 1
+    refine (hA.add hB).congr' ?_ Filter.EventuallyEq.rfl
+    filter_upwards [hD 2, hD₁] with ν h₂ h₁
+    exact (iteratedDeriv_fun_add ((hcast.mul h₂).of_le (by simp)) (h₁.of_le (by simp))).symm
+  have hden : 1 - (l : ℂ) ^ 2 ≠ 0 := by
+    intro he
+    have hh : (1 : ℝ) - l ^ 2 = 0 := by exact_mod_cast he
+    nlinarith
+  have hQ : AnalyticAt ℂ (fun z : ℂ => z / (1 - z ^ 2)) (l : ℂ) :=
+    analyticAt_id.fun_div (analyticAt_const.fun_sub (analyticAt_id.pow 2)) hden
+  have hR : AnalyticAt ℝ (fun z : ℂ => z / (1 - z ^ 2)) (l : ℂ) := hQ.restrictScalars
+  have hR' : AnalyticAt ℝ (fun x : ℝ => (x : ℂ) / (1 - (x : ℂ) ^ 2)) l :=
+    hR.comp_of_eq (Complex.ofRealCLM.analyticAt l) rfl
+  exact hmul hR'.contDiffAt hInnerC hInnerO j
+
+end ScaledAnger
+
+open scoped ContDiff in
+open ScaledAnger in
 /-- For `λ > 1` and `0 < δ < π`, `A_{-ν}(λν) = -π^{-1} ∑_{k<N} (2k)!
 A_k(-λ)/ν^{2k+1} + O(ν^{-2N-1})` as `ν → ∞` in the sector `|ph ν| ≤ π - δ` (DLMF 11.11.10), with
 the coefficients `angerScaledA`. -/
@@ -773,7 +1281,42 @@ theorem angerA_neg_isBigO_sub_sum_sector {lam : ℝ} (hlam : 1 < lam) {δ : ℝ}
     (fun ν : ℂ => angerA (-1 * ν) (lam * ν) - (-1:ℂ) / π*∑ k ∈ Finset.range N,
         ((2 * k).factorial:ℂ) * angerScaledA k (-1 * lam) / ν ^ (2 * k + 1)) =O[sector (π - δ)]
         (fun ν : ℂ => ν ^ (-(2 * N + 1:ℤ))) := by
-  sorry
+  obtain ⟨K, -, hdata⟩ := exists_order_neg_derivative_bound hδ hδπ
+  let L := sector (π - δ)
+  have hsector : ∀ᶠ ν : ℂ in L, ν ≠ 0 ∧ |arg ν| ≤ π - δ :=
+    mem_inf_of_right (mem_principal_self _)
+  have hJets (n t : ℕ) :
+      (fun ν : ℂ => iteratedDeriv t (remainder ν n) lam) =O[L]
+        (fun ν => (ν⁻¹) ^ (2 * n + 1)) := by
+    induction n generalizing t with
+    | zero =>
+      refine IsBigO.of_bound (K * t.factorial / (π * ((lam - 1) * Real.sin (δ / 2)) ^ (t + 1)))
+        ?_
+      filter_upwards [hsector] with ν hν
+      simpa only [remainder, Nat.mul_zero, Nat.zero_add, pow_one, norm_inv, div_eq_mul_inv]
+        using (hdata hν.1 hν.2 hlam).2.2 t
+    | succ n ih =>
+      have hC : ∀ᶠ ν : ℂ in L, ContDiffAt ℝ ∞ (remainder ν n) lam :=
+        hsector.mono fun ν hν => contDiffAt_remainder hlam (hdata hν.1 hν.2 hlam).1 n
+      have hB := isBigO_iteratedDeriv_operator hlam hC ih t
+      have h := (isBigO_refl (fun ν : ℂ => (ν⁻¹) ^ 2) L).mul hB
+      refine h.congr' ?_ (Eventually.of_forall fun ν => ?_)
+      · filter_upwards [hsector] with ν hν
+        have hE : remainder ν (n + 1) =ᶠ[𝓝 lam]
+            fun l => (ν⁻¹) ^ 2 * differentialOperator (remainder ν n) l := by
+          filter_upwards [Ioi_mem_nhds hlam] with l hl
+          exact remainder_succ hν.1 hl (hdata hν.1 hν.2 hl).1 (hdata hν.1 hν.2 hl).2.1 n
+        rw [hE.iteratedDeriv_eq t, iteratedDeriv_const_mul_field]
+      · dsimp only; rw [← pow_add]; congr 1; omega
+  refine (hJets N 0).congr_left (fun ν => ?_) |>.congr_right (fun ν => ?_)
+  · rw [iteratedDeriv_zero, remainder_eq_sum, Finset.mul_sum]
+    simp only [neg_one_mul]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [scaleCoefficient, inv_pow, div_eq_mul_inv]
+    ring
+  · rw [show (2 * N + 1 : ℤ) = ((2 * N + 1 : ℕ) : ℤ) by push_cast; ring,
+      zpow_neg, zpow_natCast, inv_pow]
 
 end DLMF.Struve
 end

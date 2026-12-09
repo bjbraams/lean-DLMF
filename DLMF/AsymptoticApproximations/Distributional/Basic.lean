@@ -347,12 +347,14 @@ theorem stieltjesLogCoeff_def (M : ℂ → ℂ) (a : ℕ → ℂ) (s : ℕ) :
 @[expose,
   dlmf 2.6.E21]
 def stieltjesLogDeltaCoeff (M : ℂ → ℂ) (a : ℕ → ℂ) (s : ℕ) : ℂ :=
-  (-1 : ℂ) ^ s * (a s / (s ! : ℂ) * (harmonic s : ℂ) + stieltjesLogCoeff M a s / (s ! : ℂ))
+  (-1 : ℂ) ^ (s + 1) *
+    (a s / (s ! : ℂ) * (harmonic s : ℂ) + stieltjesLogCoeff M a s / (s ! : ℂ))
 
 /-- The defining formula of `stieltjesLogDeltaCoeff`. -/
 theorem stieltjesLogDeltaCoeff_def (M : ℂ → ℂ) (a : ℕ → ℂ) (s : ℕ) :
     stieltjesLogDeltaCoeff M a s =
-      (-1 : ℂ) ^ s * (a s / (s ! : ℂ) * (harmonic s : ℂ) + stieltjesLogCoeff M a s / (s ! : ℂ)) :=
+      (-1 : ℂ) ^ (s + 1) *
+        (a s / (s ! : ℂ) * (harmonic s : ℂ) + stieltjesLogCoeff M a s / (s ! : ℂ)) :=
   rfl
 
 /-- The analytic continuation hypothesis on `M`: holomorphic on `ℜz > 0` minus the points

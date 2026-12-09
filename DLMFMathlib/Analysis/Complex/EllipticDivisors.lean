@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Bastiaan J Braams
+Authors: Bastiaan J Braams, The Tau Ceti contributors
 -/
 module
 
@@ -10,19 +10,27 @@ public import TauCeti.Analysis.Contour.Residue.Basic
 import Mathlib.Analysis.Meromorphic.Divisor
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Meromorphic.NormalForm
+import TauCeti.Analysis.Contour.Cycle.Polygon
+import TauCeti.Analysis.Contour.Cycle.Residue
 import TauCeti.Analysis.Contour.Residue.LogDeriv
+import TauCeti.Analysis.Contour.Winding.StarConvex
+import TauCeti.Analysis.Contour.Winding.Number.Segment.Bounds
+import TauCeti.Analysis.Green.Polygonal.Geometry
 import Mathlib.Analysis.Meromorphic.RCLike
 
 /-!
 # Divisor counts for doubly periodic meromorphic functions
 
 Temme, *Special Functions* (1996), §12.3 and Exercises 12.4–12.5. A `PeriodPair` consists of full
-periods, rather than
-half-periods. Counts use meromorphic orders and include multiplicities.
+periods. Counts use meromorphic orders and include multiplicities.
+
+The residue sum follows the contour argument in TauCeti's
+`PeriodPair.integral_parallelogramPolygon_eq_finsum_residue`.
 -/
 
 @[expose] public noncomputable section
-open Set Complex Filter Topology
+open Set Complex Filter Topology TauCeti.Contour
+open scoped Real ComplexConjugate
 attribute [local instance] Classical.propDecidable
 namespace PeriodPair
 
@@ -100,13 +108,333 @@ theorem finite_poles_openPeriodCell (L : PeriodPair) (a : ℂ) {f : ℂ → ℂ}
   rw [show (meromorphicOrderAt f z).untopD 0 = (meromorphicOrderAt f z).untop₀ from rfl, h0] at hp
   simp at hp
 
+private def cellCoordinates (L : PeriodPair) (a : ℂ) : ℂ ≃ₜ (Fin 2 → ℝ) :=
+  (Homeomorph.subRight a).trans L.basis.equivFunL.toHomeomorph
+
+private theorem cellCoordinates_apply (L : PeriodPair) (a z : ℂ) (i : Fin 2) :
+    cellCoordinates L a z i = L.basis.repr (z - a) i := by
+  simp [cellCoordinates]
+
+private theorem openPeriodCell_eq_preimage (L : PeriodPair) (a : ℂ) :
+    L.openPeriodCell a = cellCoordinates L a ⁻¹' univ.pi fun _ => Ioo 0 1 := by
+  ext z
+  simp [mem_openPeriodCell_iff, cellCoordinates_apply]
+
+private theorem isOpen_openPeriodCell (L : PeriodPair) (a : ℂ) :
+    IsOpen (L.openPeriodCell a) := by
+  rw [openPeriodCell_eq_preimage]
+  exact (isOpen_set_pi finite_univ (fun _ _ => isOpen_Ioo)).preimage
+    (cellCoordinates L a).continuous
+
+private theorem mem_closure_openPeriodCell_iff (L : PeriodPair) (a z : ℂ) :
+    z ∈ closure (L.openPeriodCell a) ↔ ∀ i, L.basis.repr (z - a) i ∈ Icc (0 : ℝ) 1 := by
+  rw [openPeriodCell_eq_preimage, ← Homeomorph.preimage_closure, closure_pi_set]
+  simp only [closure_Ioo zero_ne_one, mem_preimage, mem_univ_pi, cellCoordinates_apply]
+
+private theorem starConvex_closure_openPeriodCell (L : PeriodPair) (a : ℂ) :
+    StarConvex ℝ a (closure (L.openPeriodCell a)) := by
+  intro z hz s t hs ht hst
+  rw [mem_closure_openPeriodCell_iff] at hz ⊢
+  intro i
+  have heq : s • a + t • z - a = t • (z - a) := by
+    rw [show s = 1 - t by linarith]
+    module
+  rw [heq, map_smul, Finsupp.smul_apply, smul_eq_mul]
+  exact ⟨mul_nonneg ht (hz i).1, (mul_le_of_le_one_left (hz i).1 (by linarith)).trans (hz i).2⟩
+
+private def periodCellPolygon (L : PeriodPair) (a : ℂ) : Polygon ℂ 4 :=
+  ⟨![a, a + L.ω₁, a + L.ω₁ + L.ω₂, a + L.ω₂]⟩
+
+private theorem periodCellPolygon_zero (L : PeriodPair) (a : ℂ) :
+    periodCellPolygon L a 0 = a := rfl
+private theorem periodCellPolygon_one (L : PeriodPair) (a : ℂ) :
+    periodCellPolygon L a 1 = a + L.ω₁ := rfl
+private theorem periodCellPolygon_two (L : PeriodPair) (a : ℂ) :
+    periodCellPolygon L a 2 = a + L.ω₁ + L.ω₂ := rfl
+private theorem periodCellPolygon_three (L : PeriodPair) (a : ℂ) :
+    periodCellPolygon L a 3 = a + L.ω₂ := rfl
+
+private theorem repr_add_periods (L : PeriodPair) (s t : ℝ) (i : Fin 2) :
+    L.basis.repr (s • L.ω₁ + t • L.ω₂) i = ![s, t] i := by
+  have h₁ : L.ω₁ = L.basis 0 := (L.basis_zero).symm
+  have h₂ : L.ω₂ = L.basis 1 := (L.basis_one).symm
+  rw [h₁, h₂]
+  simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, Module.Basis.repr_self]
+  fin_cases i <;> simp
+
+private theorem add_smul_mem_frontier_openPeriodCell (L : PeriodPair) (a : ℂ)
+    {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1)
+    (hnot : ¬ (s ∈ Ioo (0 : ℝ) 1 ∧ t ∈ Ioo (0 : ℝ) 1)) :
+    a + ((s : ℂ) * L.ω₁ + t * L.ω₂) ∈ frontier (L.openPeriodCell a) := by
+  rw [frontier, (isOpen_openPeriodCell L a).interior_eq, Set.mem_sdiff,
+    mem_closure_openPeriodCell_iff, mem_openPeriodCell_iff, add_sub_cancel_left,
+    ← real_smul, ← real_smul]
+  simp only [repr_add_periods, Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact ⟨⟨hs, ht⟩, hnot⟩
+
+private theorem boundary_cellPolygon_subset_frontier (L : PeriodPair) (a : ℂ) :
+    (periodCellPolygon L a).boundary ℝ ⊆ frontier (L.openPeriodCell a) := by
+  intro z hz
+  rw [Polygon.mem_boundary_iff] at hz
+  obtain ⟨i, t, ht, rfl⟩ := hz
+  rw [Polygon.edgePath, AffineMap.lineMap_apply_module', add_comm]
+  have hrev : 1 - t ∈ Icc (0 : ℝ) 1 := ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  match i with
+  | 0 =>
+    convert add_smul_mem_frontier_openPeriodCell L a ht (show (0 : ℝ) ∈ Icc 0 1 by simp)
+      (by simp) using 1
+    simp [real_smul, periodCellPolygon_zero, periodCellPolygon_one]
+  | 1 =>
+    convert add_smul_mem_frontier_openPeriodCell L a (show (1 : ℝ) ∈ Icc 0 1 by simp) ht
+      (by simp) using 1
+    simp [real_smul, periodCellPolygon_one, periodCellPolygon_two, add_assoc]
+  | 2 =>
+    convert add_smul_mem_frontier_openPeriodCell L a hrev (show (1 : ℝ) ∈ Icc 0 1 by simp)
+      (by simp) using 1
+    simp [real_smul, periodCellPolygon_two, periodCellPolygon_three]
+    ring
+  | 3 =>
+    convert add_smul_mem_frontier_openPeriodCell L a (show (0 : ℝ) ∈ Icc 0 1 by simp) hrev
+      (by simp) using 1
+    simp [real_smul, periodCellPolygon_three, periodCellPolygon_zero]
+    ring
+
+private theorem triangleDet_cellPolygon_eq (L : PeriodPair) {a z : ℂ}
+    (hz : z ∈ L.openPeriodCell a) (i : Fin 4) :
+    ∃ c : ℝ, 0 < c ∧
+      TauCeti.Green.triangleDet (periodCellPolygon L a i)
+        (periodCellPolygon L a (finRotate 4 i)) z = c * (conj L.ω₁ * L.ω₂).im := by
+  set x := L.basis.repr (z - a) 0
+  set y := L.basis.repr (z - a) 1
+  have hx : x ∈ Ioo (0 : ℝ) 1 := hz 0
+  have hy : y ∈ Ioo (0 : ℝ) 1 := hz 1
+  have hz' : z = a + ((x : ℂ) * L.ω₁ + y * L.ω₂) := by
+    have h := L.basis.sum_repr (z - a)
+    rw [Fin.sum_univ_two, L.basis_zero, L.basis_one, real_smul, real_smul] at h
+    change (x : ℂ) * L.ω₁ + y * L.ω₂ = z - a at h
+    rw [h]
+    ring
+  rw [hz']
+  match i with
+  | 0 =>
+    refine ⟨y, hy.1, ?_⟩
+    simp [TauCeti.Green.triangleDet_def, periodCellPolygon_zero, periodCellPolygon_one]
+    ring
+  | 1 =>
+    refine ⟨1 - x, sub_pos.2 hx.2, ?_⟩
+    simp [TauCeti.Green.triangleDet_def, periodCellPolygon_one, periodCellPolygon_two]
+    ring
+  | 2 =>
+    refine ⟨1 - y, sub_pos.2 hy.2, ?_⟩
+    simp [TauCeti.Green.triangleDet_def, periodCellPolygon_two, periodCellPolygon_three]
+    ring
+  | 3 =>
+    refine ⟨x, hx.1, ?_⟩
+    simp [TauCeti.Green.triangleDet_def, periodCellPolygon_three, periodCellPolygon_zero]
+    ring
+
+private theorem im_conj_mul_periods_ne_zero (L : PeriodPair) :
+    (conj L.ω₁ * L.ω₂).im ≠ 0 := by
+  intro h
+  have hratio : (L.ω₂ / L.ω₁).im = 0 := by
+    rw [Complex.div_im, ← sub_div]
+    simp only [mul_im, conj_re, conj_im] at h
+    rw [show L.ω₂.im * L.ω₁.re - L.ω₂.re * L.ω₁.im = 0 by linarith, zero_div]
+  let r := (L.ω₂ / L.ω₁).re
+  have heq : (r : ℂ) = L.ω₂ / L.ω₁ := by
+    apply Complex.ext
+    · simp [r]
+    · simp [hratio]
+  have hw : L.ω₁ ≠ 0 := by
+    simpa using L.indep.ne_zero (0 : Fin 2)
+  have hp := (div_eq_iff hw).1 heq.symm
+  have hdep : (-r) • L.ω₁ + (1 : ℝ) • L.ω₂ = 0 := by
+    rw [real_smul, one_smul, Complex.ofReal_neg, neg_mul, hp]
+    exact neg_add_cancel _
+  exact one_ne_zero ((LinearIndependent.pair_iff.mp L.indep) (-r) 1 hdep).2
+
+private theorem periodCellPolygon_trace_subset (L : PeriodPair) (a : ℂ) :
+    Cycle.trace (periodCellPolygon L a).contourCycle ⊆ frontier (L.openPeriodCell a) := by
+  rw [Polygon.trace_contourCycle]
+  exact boundary_cellPolygon_subset_frontier L a
+
+private theorem windingNumber_cellPolygon_eq (L : PeriodPair) {a z : ℂ}
+    (hz : z ∈ L.openPeriodCell a) :
+    Cycle.windingNumber z (periodCellPolygon L a).contourCycle =
+      if 0 < (conj L.ω₁ * L.ω₂).im then 1 else -1 := by
+  let P := periodCellPolygon L a
+  have hoff : z ∉ P.boundary ℝ := by
+    intro h
+    exact (boundary_cellPolygon_subset_frontier L a h).2
+      ((isOpen_openPeriodCell L a).interior_eq.symm ▸ hz)
+  obtain ⟨m, hm⟩ := Cycle.exists_int_windingNumber_of_not_mem_trace P.contourCycle
+    (by rwa [Polygon.trace_contourCycle])
+  have hre : (m : ℝ) = ∑ i, (windingNumber (P.edgePath ℝ i) 0 1 z).re := by
+    rw [← Complex.intCast_re, ← hm, P.windingNumber_contourCycle hoff, Complex.re_sum]
+  have centered_edge (i : Fin 4) :
+      P.edgePath ℝ i = fun t : ℝ => P i + t • (P (finRotate 4 i) - P i) := by
+    ext1 t
+    rw [Polygon.edgePath, AffineMap.lineMap_apply_module', add_comm]
+  have hD := im_conj_mul_periods_ne_zero L
+  by_cases h : 0 < (conj L.ω₁ * L.ω₂).im
+  · have hedge (i : Fin 4) : (windingNumber (P.edgePath ℝ i) 0 1 z).re ∈ Ioo 0 (1 / 2) := by
+      obtain ⟨c, hc, heq⟩ := triangleDet_cellPolygon_eq L hz i
+      rw [centered_edge]
+      exact windingNumber_segment_re_mem_Ioo
+        (TauCeti.Green.im_div_sub_pos_of_triangleDet_pos (heq ▸ mul_pos hc h))
+    rw [Fin.sum_univ_four] at hre
+    have hmlo : (0 : ℤ) < m := by
+      exact_mod_cast (show (0 : ℝ) < m by
+        linarith [(hedge 0).1, (hedge 1).1, (hedge 2).1, (hedge 3).1])
+    have hmhi : m < 2 := by
+      exact_mod_cast (show (m : ℝ) < 2 by
+        linarith [(hedge 0).2, (hedge 1).2, (hedge 2).2, (hedge 3).2])
+    rw [hm, ite_eq_left h, show m = 1 by omega, Int.cast_one]
+  · have hneg : (conj L.ω₁ * L.ω₂).im < 0 := lt_of_le_of_ne (le_of_not_gt h) hD
+    have hedge (i : Fin 4) :
+        (windingNumber (P.edgePath ℝ i) 0 1 z).re ∈ Ioo (-(1 / 2)) 0 := by
+      obtain ⟨c, hc, heq⟩ := triangleDet_cellPolygon_eq L hz i
+      let p := P i
+      let q := P (finRotate 4 i)
+      have hd : TauCeti.Green.triangleDet p q z < 0 := heq ▸ mul_neg_of_pos_of_neg hc hneg
+      have hd' : 0 < TauCeti.Green.triangleDet q p z := by
+        rw [TauCeti.Green.triangleDet_cyclic z q p, TauCeti.Green.triangleDet_swap,
+          ← TauCeti.Green.triangleDet_cyclic z p q]
+        exact neg_pos.mpr hd
+      have hoff' : z ∉ segment ℝ p q := by
+        rw [segment_eq_image']
+        rintro ⟨t, ht, he⟩
+        apply hoff
+        rw [Polygon.mem_boundary_iff]
+        refine ⟨i, t, ht, ?_⟩
+        rw [centered_edge]
+        exact he
+      have hw := windingNumber_segment_re_mem_Ioo
+        (TauCeti.Green.im_div_sub_pos_of_triangleDet_pos hd')
+      rw [windingNumber_segment_swap hoff', Complex.neg_re] at hw
+      rw [centered_edge]
+      exact ⟨by linarith [hw.2], by linarith [hw.1]⟩
+    rw [Fin.sum_univ_four] at hre
+    have hmlo : (-2 : ℤ) < m := by
+      exact_mod_cast (show (-2 : ℝ) < m by
+        linarith [(hedge 0).1, (hedge 1).1, (hedge 2).1, (hedge 3).1])
+    have hmhi : m < 0 := by
+      exact_mod_cast (show (m : ℝ) < 0 by
+        linarith [(hedge 0).2, (hedge 1).2, (hedge 2).2, (hedge 3).2])
+    rw [hm, ite_eq_right h, show m = -1 by omega, Int.cast_neg, Int.cast_one]
+
+private theorem integral_cellPolygon_eq_zero (L : PeriodPair) {a : ℂ} {f : ℂ → ℂ}
+    (hcont : ContinuousOn f (frontier (L.openPeriodCell a)))
+    (h₁ : Function.Periodic f L.ω₁) (h₂ : Function.Periodic f L.ω₂) :
+    Cycle.integral f (periodCellPolygon L a).contourCycle = 0 := by
+  -- Reverse the oppositely directed edges before translating them by a period.
+  have hrev (v b : ℂ)
+      (hb : ∀ t : ℝ, f (b + t * -v) = f (a + ((1 - t : ℝ) : ℂ) * v)) :
+      ∫ t in (0 : ℝ)..1, f (b + t * -v) = ∫ t in (0 : ℝ)..1, f (a + t * v) := by
+    simp_rw [hb]
+    rw [intervalIntegral.integral_comp_sub_left (fun t : ℝ => f (a + t * v))]
+    norm_num
+  let P := periodCellPolygon L a
+  change Cycle.integral f P.contourCycle = 0
+  rw [P.integral_contourCycle (hcont.mono (boundary_cellPolygon_subset_frontier L a)),
+    Fin.sum_univ_four]
+  have d₀ : P (finRotate 4 0) - P 0 = L.ω₁ :=
+    by simp [P, periodCellPolygon_zero, periodCellPolygon_one]
+  have d₁ : P (finRotate 4 1) - P 1 = L.ω₂ :=
+    by simp [P, periodCellPolygon_one, periodCellPolygon_two]
+  have d₂ : P (finRotate 4 2) - P 2 = -L.ω₁ :=
+    by simp [P, periodCellPolygon_two, periodCellPolygon_three]
+  have d₃ : P (finRotate 4 3) - P 3 = -L.ω₂ :=
+    by simp [P, periodCellPolygon_three, periodCellPolygon_zero]
+  simp only [Polygon.edgePath, AffineMap.lineMap_apply_module', d₀, d₁, d₂, d₃]
+  simp only [real_smul, P, periodCellPolygon_zero, periodCellPolygon_one,
+    periodCellPolygon_two, periodCellPolygon_three]
+  simp_rw [add_comm (_ * _) (a + L.ω₁ + L.ω₂), add_comm (_ * _) (a + _),
+    add_comm (_ * _) a]
+  have e₁ : ∫ t in (0 : ℝ)..1, f (a + L.ω₁ + t * L.ω₂) =
+      ∫ t in (0 : ℝ)..1, f (a + t * L.ω₂) :=
+    intervalIntegral.integral_congr fun t _ => by
+      rw [show a + L.ω₁ + t * L.ω₂ = a + t * L.ω₂ + L.ω₁ by ring, h₁]
+  have e₂ : ∫ t in (0 : ℝ)..1, f (a + L.ω₁ + L.ω₂ + t * -L.ω₁) =
+      ∫ t in (0 : ℝ)..1, f (a + t * L.ω₁) := hrev _ _ fun t => by
+    rw [show a + L.ω₁ + L.ω₂ + t * -L.ω₁ =
+      a + ((1 - t : ℝ) : ℂ) * L.ω₁ + L.ω₂ by push_cast; ring, h₂]
+  have e₃ : ∫ t in (0 : ℝ)..1, f (a + L.ω₂ + t * -L.ω₂) =
+      ∫ t in (0 : ℝ)..1, f (a + t * L.ω₂) :=
+    hrev _ _ fun t => by congr 1; push_cast; ring
+  rw [e₁, e₂, e₃, neg_smul, neg_smul]
+  abel
+
 /-- The residue sum of an elliptic function in a fundamental parallelogram is zero,
 Temme Exercise 12.4. -/
 theorem finsum_residue_openPeriodCell_eq_zero (L : PeriodPair) (a : ℂ) {f : ℂ → ℂ}
     (hf : Meromorphic f) (hper : ∀ w ∈ L.lattice, Function.Periodic f w)
     (hbd : ∀ z ∈ frontier (openPeriodCell L a), AnalyticAt ℂ f z) :
     (∑ᶠ z : ℂ, if z ∈ openPeriodCell L a then TauCeti.Contour.residue f z else 0) = 0 := by
-  sorry
+  classical
+  let cell := L.openPeriodCell a
+  let C := (periodCellPolygon L a).contourCycle
+  let R := (∑ j, ‖L.basis j‖) + 1
+  let U := Metric.ball a R
+  let K := Metric.closedBall a R
+  have hKU : U ⊆ K := Metric.ball_subset_closedBall
+  have hclU : closure cell ⊆ U := by
+    have hcl := closure_minimal (L.openPeriodCell_subset_closedBall a) Metric.isClosed_closedBall
+    exact hcl.trans (Metric.closedBall_subset_ball (lt_add_one _))
+  have htrace : Cycle.trace C ⊆ frontier cell := periodCellPolygon_trace_subset L a
+  have htraceCl : Cycle.trace C ⊆ closure cell := htrace.trans frontier_subset_closure
+  have hnull := Cycle.isNullHomologous_of_starConvex (starConvex_closure_openPeriodCell L a)
+    (Cycle.isIn_iff.2 htraceCl)
+  have hfin : (K \ {z | AnalyticAt ℂ f z}).Finite :=
+    (isCompact_closedBall a R).finite_sdiff_of_mem_codiscreteWithin
+      (MeromorphicOn.eventually_codiscreteWithin_analyticAt f (fun w _ => hf w))
+  let S := hfin.toFinset
+  have hS {z : ℂ} : z ∈ S ↔ z ∈ K ∧ ¬ AnalyticAt ℂ f z := by simp [S]
+  have hdiff : DifferentiableOn ℂ f (U \ (S : Set ℂ)) := by
+    intro z hz
+    have han : AnalyticAt ℂ f z := by
+      by_contra hn
+      exact hz.2 (hS.mpr ⟨hKU hz.1, hn⟩)
+    exact han.differentiableAt.differentiableWithinAt
+  have hoff (s : ℂ) (hs : s ∈ S) : s ∉ frontier cell :=
+    fun h => (hS.mp hs).2 (hbd s h)
+  -- Apply TauCeti’s cycle residue theorem on a ball containing the cell.
+  have hres := Cycle.classicalResidueTheorem_nullHomologous Metric.isOpen_ball hdiff
+    (fun s _ _ => hf s) (Cycle.isIn_iff.2 (htraceCl.trans hclU))
+    (fun s hs h => hoff s hs (htrace h))
+    (Cycle.isNullHomologous_iff.2 fun z hz =>
+      Cycle.isNullHomologous_iff.1 hnull z (fun h => hz (hclU h)))
+  have hint : Cycle.integral f C = 0 := integral_cellPolygon_eq_zero L
+    (fun z hz => (hbd z hz).continuousAt.continuousWithinAt)
+    (hper L.ω₁ L.ω₁_mem_lattice) (hper L.ω₂ L.ω₂_mem_lattice)
+  rw [hint] at hres
+  have hfactor : 2 * (π : ℂ) * I ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) (ofReal_ne_zero.mpr Real.pi_ne_zero)) I_ne_zero
+  have hsum : ∑ s ∈ S, Cycle.windingNumber s C * residue f s = 0 :=
+    (mul_eq_zero.mp hres.symm).resolve_left hfactor
+  let orientation : ℂ := if 0 < (conj L.ω₁ * L.ω₂).im then 1 else -1
+  have heq : ∀ s ∈ S, Cycle.windingNumber s C * residue f s =
+      orientation * (if s ∈ cell then residue f s else 0) := by
+    intro s hs
+    by_cases h : s ∈ cell
+    · rw [ite_eq_left h, windingNumber_cellPolygon_eq L h]
+    · have hnot : s ∉ closure cell := by
+        intro hscl
+        rw [closure_eq_self_union_frontier] at hscl
+        exact hscl.elim h (hoff s hs)
+      rw [ite_eq_right h, Cycle.isNullHomologous_iff.1 hnull s hnot, zero_mul, mul_zero]
+  rw [Finset.sum_congr rfl heq, ← Finset.mul_sum] at hsum
+  have horientation : orientation ≠ 0 := by
+    dsimp [orientation]
+    split <;> norm_num
+  rw [finsum_eq_sum_of_support_subset _ (s := S) ?_]
+  · exact (mul_eq_zero.mp hsum).resolve_left horientation
+  · intro z hz
+    rw [Function.mem_support] at hz
+    by_cases hc : z ∈ cell
+    · exact hS.mpr ⟨hKU (hclU (subset_closure hc)), fun h =>
+        hz (by rw [ite_eq_left hc, residue_eq_zero_of_analyticAt h])⟩
+    · exact False.elim (hz (ite_eq_right hc))
 
 /-- A vanishing pole multiplicity means a nonnegative meromorphic order. -/
 theorem meromorphicOrderAt_nonneg_of_poleMultiplicity_eq_zero {f : ℂ → ℂ} {z : ℂ}

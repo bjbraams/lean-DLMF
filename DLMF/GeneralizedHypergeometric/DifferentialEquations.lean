@@ -491,17 +491,6 @@ theorem generalizedFrobeniusZero_resonant {p q : ℕ} (a : Fin p → ℂ) (b : F
             Complex.log z ^ k.val * A i j k z := by
   sorry
 
-/-- The nonresonant infinity solutions form a fundamental system in their principal exterior domain.
--/
-@[dlmf 16.8.E7]
-theorem generalizedFrobeniusInfinity_fundamental {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
-    (hb : LowerParametersRegular (parametersOfFin b))
-    (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, a i - a j ≠ n) :
-    GeneralizedFundamentalSystem (parametersOfFin a) (parametersOfFin b)
-      {z : ℂ | 1 < ‖z‖ ∧ -z ∈ Complex.slitPlane}
-      (fun j z => generalizedFrobeniusInfinityLog a b j (Complex.log (-z))) := by
-  sorry
-
 /-- The connection formula on both correlated closed log(-z) cut sides. -/
 @[dlmf 16.8.E8]
 theorem generalizedHypergeometric_infinity_connection {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)

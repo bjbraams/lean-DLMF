@@ -185,7 +185,7 @@ Every numbered equation and table extracted from the visited source pages is lis
 | [18.2.E44](https://dlmf.nist.gov/18.2.E44) | — Not separately tagged; see section review. |
 | [18.2.E45](https://dlmf.nist.gov/18.2.E45) | — Not separately tagged; see section review. |
 | [18.2.E46](https://dlmf.nist.gov/18.2.E46) | — Not separately tagged; see section review. |
-| [18.2.iv](https://dlmf.nist.gov/18.2.iv) | [favard](../OrthogonalPolynomials/General.lean) (line 266; local) |
+| [18.2.iv](https://dlmf.nist.gov/18.2.iv) | [favard](Favard.lean) (local, proved) |
 | [18.2.x](https://dlmf.nist.gov/18.2.x) | [gauss_quadrature](../OrthogonalPolynomials/General.lean) (line 280; local) |
 | [18.2.vi](https://dlmf.nist.gov/18.2.vi) | [orthogonal_polynomials_roots](../OrthogonalPolynomials/General.lean) (line 498; local); [zeros_interlace](../OrthogonalPolynomials/GeneralIdentities.lean) (line 240; local) |
 | [18.2.viii](https://dlmf.nist.gov/18.2.viii) | [orthogonal_polynomials_parseval](../OrthogonalPolynomials/General.lean) (line 716; local) |
@@ -1407,7 +1407,6 @@ All names below are in namespace `DLMF.OrthogonalPolynomials`. This checklist id
 
 ## Pre-existing admissions retained
 
-- `favard` in `General.lean` (`orthogonal_polynomials_parseval` has since been proved).
 - `jacobiPolynomialP_connection`, `vietoris_inequality`, `ultrasphericalPolynomial_cesaro_nonneg`, and `irrational_riemannZeta_three` in `Topics.lean`.
 
 ## Acquisition validation (before subsequent proof work)

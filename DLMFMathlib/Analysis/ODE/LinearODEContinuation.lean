@@ -10,9 +10,11 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
 import DLMFMathlib.Analysis.ODE.PowerSeriesUniqueness
 import DLMFMathlib.Analysis.ODE.BallLinear
+import DLMFMathlib.Analysis.ODE.ParameterDependence
 import DLMFMathlib.Analysis.ODE.Wronskian
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.RealDeriv
 import TauCeti.Analysis.Complex.Conformal.GlobalBranch
 import TauCeti.Analysis.Complex.Conformal.SimplyConnected
 import TauCeti.Analysis.Contour.Primitive
@@ -25,6 +27,10 @@ pp. 145–147-5.06. A continuation is an actual compatible
 family of local solution germs along the supplied path. This retains path choices
 on multiply connected domains instead of assuming single-valuedness there.
 On a simply connected domain the analytic monodromy theorem gives a global solution.
+The parameter argument uses `ODE.differentiable_complex_parametric_linear_ode`,
+which is based on TauCeti's Dyson propagator, on straight segments in discs.
+TauCeti's uniqueness of analytic continuation identifies these disc solutions with
+solution germs along connected subpaths.
 -/
 
 @[expose] public noncomputable section
@@ -256,6 +262,157 @@ theorem existsUnique_linearSecondOrderContinuation {D : Set ℂ} (hD : IsOpen D)
   exact ⟨F, hF, ha, hb, fun G hG hGa hGb =>
     hF.eventuallyEq hp hq hpath hG (ha.trans hGa.symm) (hb.trans hGb.symm)⟩
 
+/-- The parameter-analytic initial jet of a holomorphic second-order equation on a convex domain
+propagates along any straight segment in the domain. -/
+private theorem analyticOnNhd_solution_jet_of_convex {U D : Set ℂ}
+    (hU : IsOpen U) (hD : IsOpen D) (hconv : Convex ℝ D) {p q w : ℂ → ℂ → ℂ}
+    (hp : ContinuousOn (Function.uncurry p) (U ×ˢ D))
+    (hq : ContinuousOn (Function.uncurry q) (U ×ˢ D))
+    (hpu : ∀ z ∈ D, DifferentiableOn ℂ (fun u => p u z) U)
+    (hqu : ∀ z ∈ D, DifferentiableOn ℂ (fun u => q u z) U)
+    (hw : ∀ u ∈ U, DifferentiableOn ℂ (w u) D)
+    (hode : ∀ u ∈ U, ∀ z ∈ D,
+      HasDerivAt (deriv (w u)) (-p u z * deriv (w u) z + -q u z * w u z) z)
+    {z₀ z₁ : ℂ} (hz₀ : z₀ ∈ D) (hz₁ : z₁ ∈ D)
+    (h₀ : AnalyticOnNhd ℂ (fun u => w u z₀) U)
+    (h₁ : AnalyticOnNhd ℂ (fun u => deriv (w u) z₀) U) :
+    AnalyticOnNhd ℂ (fun u => w u z₁) U ∧ AnalyticOnNhd ℂ (fun u => deriv (w u) z₁) U := by
+  by_cases he : z₁ = z₀
+  · simpa only [he] using And.intro h₀ h₁
+  let d := z₁ - z₀
+  let γ : ℝ → ℂ := fun t => z₀ + (t : ℂ) * d
+  have hγ : MapsTo γ (Icc 0 1) D := by
+    intro t ht
+    have H := hconv hz₀ hz₁ (sub_nonneg.mpr ht.2) ht.1 (sub_add_cancel 1 t)
+    convert H using 1
+    simp only [γ, d, real_smul, ofReal_sub, ofReal_one]
+    ring
+  have hγ₀ : γ 0 = z₀ := by simp [γ]
+  have hγ₁ : γ 1 = z₁ := by simp [γ, d]
+  let W : ℂ → ℝ → ℂ := fun u t => w u (γ t)
+  let V : ℂ → ℝ → ℂ := fun u t => d * deriv (w u) (γ t)
+  have hg (t : ℝ) : HasDerivAt (fun s : ℂ => z₀ + s * d) d (t : ℂ) := by
+    simpa only [id_eq, one_mul] using ((hasDerivAt_id (t : ℂ)).mul_const d).const_add z₀
+  have hE : ∀ u ∈ U, ∀ t ∈ Icc (0 : ℝ) 1,
+      HasDerivWithinAt (W u) (V u t) (Icc 0 1) t ∧
+      HasDerivWithinAt (V u) (-(d * p u (γ t)) * V u t - (d ^ 2 * q u (γ t)) * W u t)
+        (Icc 0 1) t := by
+    intro u hu t ht
+    have hz := hγ ht
+    constructor
+    · have h := (hw u hu _ hz).differentiableAt (hD.mem_nhds hz)
+      simpa only [W, V, γ, Function.comp_def, mul_comm] using
+        ((h.hasDerivAt.comp (t : ℂ) (hg t)).comp_ofReal).hasDerivWithinAt
+    · have h := ((((hode u hu _ hz).comp (t : ℂ) (hg t)).comp_ofReal).const_mul d)
+      refine h.hasDerivWithinAt.congr_deriv ?_
+      dsimp only [W, V, γ]
+      ring
+  have hmap : MapsTo (fun ut : ℂ × ℝ => (ut.1, γ ut.2)) (U ×ˢ Icc 0 1) (U ×ˢ D) :=
+    fun _ ht => ⟨ht.1, hγ ht.2⟩
+  have hmapc : Continuous (fun ut : ℂ × ℝ => (ut.1, γ ut.2)) := by unfold γ; fun_prop
+  have hinit : DifferentiableOn ℂ (fun u => W u 0) U := by
+    simpa only [W, hγ₀] using h₀.differentiableOn
+  have hinit' : DifferentiableOn ℂ (fun u => V u 0) U := by
+    simpa only [V, hγ₀] using h₁.differentiableOn.const_mul d
+  obtain ⟨hW, hV, -⟩ := ODE.differentiable_complex_parametric_linear_ode hU
+    (show (0 : ℝ) ∈ Icc 0 1 by simp) zero_lt_one
+    (p := fun u t => d * p u (γ t)) (q := fun u t => d ^ 2 * q u (γ t))
+    ((hp.comp hmapc.continuousOn hmap).const_mul d)
+    ((hq.comp hmapc.continuousOn hmap).const_mul (d ^ 2))
+    (fun t ht => (hpu _ (hγ ht)).const_mul d)
+    (fun t ht => (hqu _ (hγ ht)).const_mul (d ^ 2))
+    hinit hinit' hE 1 (by simp)
+  have hd : d ≠ 0 := sub_ne_zero.mpr he
+  refine ⟨?_, ?_⟩
+  · simpa only [W, hγ₁] using hW.analyticOnNhd hU
+  · apply DifferentiableOn.analyticOnNhd _ hU
+    refine (hV.const_mul d⁻¹).congr fun u _ => ?_
+    dsimp only [V]
+    rw [hγ₁, ← mul_assoc, inv_mul_cancel₀ hd, one_mul]
+
+/-- Continuation germs on a connected subpath of a fixed disc agree with one solution on that
+whole disc, with initial data at the centre for each parameter. -/
+private theorem exists_ball_solution_matching_subpath {U D : Set ℂ} {J : Set ℝ}
+    {p q : ℂ → ℂ → ℂ} {path : ℝ → ℂ} {F : ℂ → ℝ → ℂ → ℂ} {t₀ : ℝ} {r : ℝ}
+    (hB : Metric.ball (path t₀) r ⊆ D) (hJ : J ⊆ Icc (0 : ℝ) 1) (hconn : IsPreconnected J)
+    (hpath : ContinuousOn path (Icc (0 : ℝ) 1))
+    (hmap : MapsTo path J (Metric.ball (path t₀) r)) (ht₀ : t₀ ∈ J)
+    (hpz : ∀ u ∈ U, AnalyticOnNhd ℂ (p u) D) (hqz : ∀ u ∈ U, AnalyticOnNhd ℂ (q u) D)
+    (hF : ∀ u ∈ U, IsLinearSecondOrderContinuation (p u) (q u) D path (F u)) :
+    ∃ w : ℂ → ℂ → ℂ, ∀ u ∈ U,
+      DifferentiableOn ℂ (w u) (Metric.ball (path t₀) r) ∧
+      (∀ z ∈ Metric.ball (path t₀) r,
+        HasDerivAt (deriv (w u)) (-p u z * deriv (w u) z + -q u z * w u z) z) ∧
+      ∀ t ∈ J, F u t =ᶠ[𝓝 (path t)] w u := by
+  have hex (u : ℂ) : ∃ w : ℂ → ℂ, u ∈ U →
+      DifferentiableOn ℂ w (Metric.ball (path t₀) r) ∧
+      (∀ z ∈ Metric.ball (path t₀) r,
+        HasDerivAt (deriv w) (-p u z * deriv w z + -q u z * w z) z) ∧
+      ∀ t ∈ J, F u t =ᶠ[𝓝 (path t)] w := by
+    by_cases hu : u ∈ U
+    · obtain ⟨w, hw, hwode, ha, hb⟩ := ODE.exists_ball_solution_linear_ode
+        ((hpz u hu).neg.differentiableOn.mono hB) ((hqz u hu).neg.differentiableOn.mono hB)
+        (F u t₀ (path t₀)) (deriv (F u t₀) (path t₀))
+      have hz := hmap ht₀
+      have hd : path t₀ ∈ D := hB hz
+      have hnear : ∀ᶠ z in 𝓝 (path t₀), z ∈ Metric.ball (path t₀) r :=
+        Metric.isOpen_ball.mem_nhds hz
+      have hF0 := (hF u hu).1 t₀ (hJ ht₀)
+      have he : F u t₀ =ᶠ[𝓝 (path t₀)] w :=
+        ODE.eventuallyEq_of_eventuallyEq_ode (p := fun z => -p u z) (q := fun z => -q u z)
+          hF0.2.1 (hw.analyticOnNhd Metric.isOpen_ball _ hz)
+          ((hpz u hu _ hd).neg.contDiffAt) ((hqz u hu _ hd).neg.contDiffAt)
+          (hF0.2.2.mono fun _ hz => deriv_deriv_eq_of_iteratedDeriv_two hz.2)
+          (hnear.mono fun z hz => (hwode z hz).deriv) ha.symm hb.symm
+      refine ⟨w, fun _ => ⟨hw, hwode, fun t ht => ?_⟩⟩
+      exact (((hF u hu).isAnalyticContinuationAlong hpath).mono hJ).eventuallyEq_of_mapsTo
+        hconn Metric.isOpen_ball hw hmap ht₀ ht he
+    · exact ⟨0, fun h => (hu h).elim⟩
+  choose w hw using hex
+  exact ⟨w, hw⟩
+
+/-- The parameter analyticity of the value and derivative of a continued solution is locally
+constant along the path. On a fixed disc, the jet can be transported in either direction. -/
+private theorem eventually_analyticOnNhd_continuation_jet_iff {U D : Set ℂ}
+    (hU : IsOpen U) (hD : IsOpen D) {path : ℝ → ℂ} {p q : ℂ → ℂ → ℂ}
+    (hp : ContinuousOn (Function.uncurry p) (U ×ˢ D))
+    (hq : ContinuousOn (Function.uncurry q) (U ×ˢ D))
+    (hpu : ∀ z ∈ D, DifferentiableOn ℂ (fun u => p u z) U)
+    (hqu : ∀ z ∈ D, DifferentiableOn ℂ (fun u => q u z) U)
+    (hpz : ∀ u ∈ U, AnalyticOnNhd ℂ (p u) D) (hqz : ∀ u ∈ U, AnalyticOnNhd ℂ (q u) D)
+    (hpath : ContinuousOn path (Icc (0 : ℝ) 1))
+    {F : ℂ → ℝ → ℂ → ℂ}
+    (hF : ∀ u ∈ U, IsLinearSecondOrderContinuation (p u) (q u) D path (F u))
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) (htD : path t ∈ D) :
+    let P (t : ℝ) := AnalyticOnNhd ℂ (fun u => F u t (path t)) U ∧
+      AnalyticOnNhd ℂ (fun u => deriv (F u t) (path t)) U
+    ∀ᶠ s in 𝓝[Icc (0 : ℝ) 1] t, P s ↔ P t := by
+  intro P
+  obtain ⟨r, hr, hB⟩ := Metric.isOpen_iff.mp hD (path t) htD
+  obtain ⟨δ, hδ, hmap⟩ := Metric.mem_nhdsWithin_iff.mp
+    (hpath t ht (Metric.ball_mem_nhds (path t) hr))
+  let J := Metric.ball t δ ∩ Icc (0 : ℝ) 1
+  have htJ : t ∈ J := ⟨Metric.mem_ball_self hδ, ht⟩
+  have hconn : IsPreconnected J := ((convex_ball _ _).inter (convex_Icc 0 1)).isPreconnected
+  obtain ⟨w, hw⟩ := exists_ball_solution_matching_subpath hB inter_subset_right hconn
+    hpath hmap htJ hpz hqz hF
+  have hJ : ∀ᶠ s in 𝓝[Icc (0 : ℝ) 1] t, s ∈ J :=
+    Metric.mem_nhdsWithin_iff.mpr ⟨δ, hδ, Subset.rfl⟩
+  have he (s : ℝ) (hs : s ∈ J) :
+      EqOn (fun u => F u s (path s)) (fun u => w u (path s)) U ∧
+      EqOn (fun u => deriv (F u s) (path s)) (fun u => deriv (w u) (path s)) U :=
+    ⟨fun u hu => ((hw u hu).2.2 s hs).eq_of_nhds,
+      fun u hu => ((hw u hu).2.2 s hs).deriv_eq⟩
+  have htransfer (s v : ℝ) (hs : s ∈ J) (hv : v ∈ J) (ha : P s) : P v := by
+    obtain ⟨h₀, h₁⟩ := analyticOnNhd_solution_jet_of_convex hU Metric.isOpen_ball
+      (convex_ball _ _) (hp.mono (prod_mono_right hB)) (hq.mono (prod_mono_right hB))
+      (fun z hz => hpu z (hB hz)) (fun z hz => hqu z (hB hz))
+      (fun u hu => (hw u hu).1) (fun u hu => (hw u hu).2.1)
+      (hmap hs) (hmap hv) (ha.1.congr hU (he s hs).1) (ha.2.congr hU (he s hs).2)
+    exact ⟨h₀.congr hU (he v hv).1.symm, h₁.congr hU (he v hv).2.symm⟩
+  exact hJ.mono fun s hs => ⟨htransfer s t hs htJ, htransfer t s htJ hs⟩
+
+
 /-- Fixed-path continuation preserves holomorphic dependence of the value and its first
  two argument derivatives on a holomorphic parameter.
 Olver, Chapter 5, Theorem 3.2, pp. 146–147. -/
@@ -275,7 +432,37 @@ theorem exists_linearSecondOrderContinuation_param_analytic {U D : Set ℂ}
         F u 0 (path 0) = a u ∧ deriv (F u 0) (path 0) = b u) ∧
       ∀ t ∈ Icc (0 : ℝ) 1, ∀ j ≤ 2,
         AnalyticOnNhd ℂ (fun u => iteratedDeriv j (F u t) (path t)) U := by
-  sorry
+  classical
+  have hex (u : ℂ) : ∃ f : ℝ → ℂ → ℂ, u ∈ U →
+      IsLinearSecondOrderContinuation (p u) (q u) D path f ∧
+      f 0 (path 0) = a u ∧ deriv (f 0) (path 0) = b u := by
+    by_cases hu : u ∈ U
+    · obtain ⟨f, hf⟩ := exists_linearSecondOrderContinuation hD
+        (hpz u hu) (hqz u hu) hpath himage (a u) (b u)
+      exact ⟨f, fun _ => hf⟩
+    · exact ⟨0, fun h => (hu h).elim⟩
+  choose F hF using hex
+  let P (t : ℝ) := AnalyticOnNhd ℂ (fun u => F u t (path t)) U ∧
+    AnalyticOnNhd ℂ (fun u => deriv (F u t) (path t)) U
+  have hP₀ : P 0 :=
+    ⟨ha.congr hU (fun u hu => (hF u hu).2.1.symm),
+      hb.congr hU (fun u hu => (hF u hu).2.2.symm)⟩
+  have hP (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : P t := by
+    have hl (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ∀ᶠ v in 𝓝[Icc (0 : ℝ) 1] s, P v = P s :=
+      (eventually_analyticOnNhd_continuation_jet_iff hU hD hp hq
+        (fun z hz => (hpu z hz).differentiableOn) (fun z hz => (hqu z hz).differentiableOn)
+        hpz hqz hpath (fun u hu => (hF u hu).1) hs (himage s hs)).mono fun _ h => propext h
+    exact (isPreconnected_Icc.apply_eq_of_eventually_eq hl (by simp : (0 : ℝ) ∈ Icc 0 1) ht) ▸ hP₀
+  refine ⟨F, hF, fun t ht j hj => ?_⟩
+  obtain ⟨hv, hd⟩ := hP t ht
+  interval_cases j
+  · simpa only [iteratedDeriv_zero] using hv
+  · simpa only [iteratedDeriv_one] using hd
+  · refine (((hpu _ (himage t ht)).mul hd).add ((hqu _ (himage t ht)).mul hv)).neg.congr hU ?_
+    intro u hu
+    have e := (((hF u hu).1.1 t ht).2.2.self_of_nhds).2
+    simp only [Pi.neg_apply, Pi.add_apply]
+    linear_combination -e
 
 end Complex
 

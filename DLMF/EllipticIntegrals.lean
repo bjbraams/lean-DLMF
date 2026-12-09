@@ -42,6 +42,7 @@ public import DLMF.EllipticIntegrals.SymmetricRCAddition
 public import DLMF.EllipticIntegrals.SymmetricAsymptotics
 public import DLMF.EllipticIntegrals.SymmetricEndpointRegularization
 public import DLMF.EllipticIntegrals.SymmetricLogarithmicAsymptotics
+public import DLMF.EllipticIntegrals.SymmetricLogarithmicBounds
 public import DLMF.EllipticIntegrals.SymmetricThirdKindAsymptotics
 public import DLMF.EllipticIntegrals.SymmetricThirdKindParameterBounds
 public import DLMF.EllipticIntegrals.ThirdKindLogarithmicAsymptotics

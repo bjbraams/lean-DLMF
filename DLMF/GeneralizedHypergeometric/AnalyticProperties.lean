@@ -17,6 +17,8 @@ import DLMF.Hypergeometric.Basic.GaussSeries
 import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.Analysis.PSeries
 import DLMF.GeneralizedHypergeometric.Convergence
+import DLMF.Confluent.Zeros.ComplexZeros
+import DLMFMathlib.Analysis.SpecialFunctions.ExponentialSeries
 
 /-!
 # Analytic properties and zeros of `ₚF_q` (DLMF §§16.2, 16.9)
@@ -622,6 +624,25 @@ theorem generalizedHypergeometric_diverges_nonzero {a b : Multiset ℂ} (h : b.c
   have : z = 0 := by simpa using hr
   exact hz this
 
+section
+
+open Polynomial
+
+/-- A nonnegative integer shift of a regular parameter gives a polynomial in the coefficient
+index. -/
+private theorem pochhammer_add_nat_div_eq_polynomial_eval (b : ℂ)
+    (hb : ∀ k : ℕ, b ≠ -k) (m n : ℕ) :
+    pochhammer (b + m) n / pochhammer b n =
+      ((ascPochhammer ℂ m).comp (X + C b) * C (pochhammer b m)⁻¹).eval (n : ℂ) := by
+  have heval (a : ℂ) (k : ℕ) : (ascPochhammer ℂ k).eval a = pochhammer a k := by
+    induction k with
+    | zero => simp [pochhammer_zero]
+    | succ k ih => rw [ascPochhammer_succ_eval, ih, pochhammer_succ]
+  rw [eval_mul, eval_comp, eval_add, eval_X, eval_C, eval_C, add_comm (n : ℂ), heval,
+    ← div_eq_mul_inv, div_eq_div_iff (pochhammer_ne_zero_of_not_neg_nat hb n)
+      (pochhammer_ne_zero_of_not_neg_nat hb m), mul_comm _ (pochhammer b m),
+    ← pochhammer_add, add_comm m n, pochhammer_add, mul_comm]
+
 /-- For `p` upper and `p` lower parameters, regular lower parameters and a non-terminating upper
 list, if the upper parameters can be matched with the lower ones so that every difference
 `a_{σ j} - b_j` is a non-negative integer, then the entire function `pFp(a; b; z)` has finitely
@@ -631,10 +652,50 @@ This is a project statement without a DLMF tag or a cited source; the factorizat
 `pFp(a; b; z) = ∏ⱼ ((θ + b_j)_{n_j} / (b_j)_{n_j}) e^z` with `θ = z d/dz` and
 `n_j = a_{σ j} - b_j`. -/
 theorem generalizedHypergeometric_finite_zeros_of_perm {p : ℕ} (a b : Fin p → ℂ)
-    (hb : LowerParametersRegular (parametersOfFin b)) (ha : ¬IsTerminating (parametersOfFin a))
+    (hb : LowerParametersRegular (parametersOfFin b)) (_ha : ¬IsTerminating (parametersOfFin a))
     (hσ : ∃ σ : Equiv.Perm (Fin p), ∀ j, ∃ n : ℕ, a (σ j) - b j = n) :
     {z : ℂ | generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z = 0}.Finite := by
-  sorry
+  classical
+  obtain ⟨σ, hσ⟩ := hσ
+  choose m hm using hσ
+  have hmatch (j : Fin p) : a (σ j) = b j + m j := by linear_combination hm j
+  set P : ℂ[X] := ∏ j, (ascPochhammer ℂ (m j)).comp (X + C (b j)) *
+    C (pochhammer (b j) (m j))⁻¹ with hPdef
+  have hprod (c : Fin p → ℂ) (n : ℕ) :
+      pochhammerProduct (parametersOfFin c) n = ∏ j, pochhammer (c j) n := by
+    simp [pochhammerProduct, parametersOfFin, List.map_ofFn, List.prod_ofFn, Function.comp_def]
+  have hP (n : ℕ) : P.eval (n : ℂ) = pochhammerProduct (parametersOfFin a) n /
+      pochhammerProduct (parametersOfFin b) n := by
+    change evalRingHom (n : ℂ) P = _
+    rw [hPdef, map_prod, hprod, hprod, ← Equiv.prod_comp σ (fun j => pochhammer (a j) n),
+      ← Finset.prod_div_distrib]
+    refine Finset.prod_congr rfl fun j _ => ?_
+    change ((ascPochhammer ℂ (m j)).comp (X + C (b j)) *
+      C (pochhammer (b j) (m j))⁻¹).eval (n : ℂ) = _
+    rw [hmatch, pochhammer_add_nat_div_eq_polynomial_eval]
+    exact hb (b j) (by simp [parametersOfFin])
+  obtain ⟨Q, hQ⟩ := Complex.exists_hasSum_polynomial_eval_mul_pow_div_factorial P
+  have hcard : (parametersOfFin a).card ≤ (parametersOfFin b).card := by
+    simp [parametersOfFin]
+  have hexp (z : ℂ) : generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z =
+      Complex.exp z * Q.eval z := by
+    have h := generalizedHypergeometric_hasSum_entire hcard hb z
+    apply h.unique
+    refine (hQ z).congr_fun fun n => ?_
+    simp only [hP, generalizedHypergeometricCoeff, div_eq_mul_inv, mul_inv_rev]
+    ring
+  have hOne : generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) 0 = 1 := by
+    have h := generalizedHypergeometric_hasSum_entire hcard hb (0 : ℂ)
+    rw [← h.tsum_eq, tsum_eq_single 0]
+    · simp [generalizedHypergeometricCoeff, pochhammerProduct, pochhammer_zero]
+    · exact fun n hn => by simp [zero_pow hn]
+  have hne : Q ≠ 0 := by
+    intro h
+    simpa [h, hOne] using hexp 0
+  simpa only [hexp, mul_eq_zero, Complex.exp_ne_zero, false_or, ← Polynomial.IsRoot.def] using
+    (Polynomial.finite_setOfPred_isRoot hne)
+
+end
 
 /-- For at most one upper and one lower parameter, regular lower parameters and a
 non-terminating upper list, the entire function `pFp(a; b; z)` has finitely many complex zeros
@@ -651,7 +712,31 @@ theorem generalizedHypergeometric_finite_zeros_iff {p : ℕ} (hp : p ≤ 1) (a b
     (hb : LowerParametersRegular (parametersOfFin b)) (ha : ¬IsTerminating (parametersOfFin a)) :
     {z : ℂ | generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z = 0}.Finite ↔
       ∃ σ : Equiv.Perm (Fin p), ∀ j, ∃ n : ℕ, a (σ j) - b j = n := by
-  sorry
+  refine ⟨?_, generalizedHypergeometric_finite_zeros_of_perm a b hb ha⟩
+  intro hfinite
+  obtain rfl | rfl : p = 0 ∨ p = 1 := by omega
+  · exact ⟨Equiv.refl _, fun j => Fin.elim0 j⟩
+  have haParams : parametersOfFin a = {a 0} := by
+    simp [parametersOfFin, List.ofFn_succ]
+  have hbParams : parametersOfFin b = {b 0} := by
+    simp [parametersOfFin, List.ofFn_succ]
+  have hA (n : ℕ) : a 0 ≠ -(n : ℂ) := fun h =>
+    ha ⟨a 0, by simp [haParams], n, h⟩
+  have hB (n : ℕ) : b 0 ≠ -(n : ℂ) := hb (b 0) (by simp [hbParams]) n
+  by_contra hmatch
+  have hab (n : ℕ) : b 0 - a 0 ≠ -(n : ℂ) := by
+    intro hn
+    apply hmatch
+    refine ⟨Equiv.refl _, fun j => ⟨n, ?_⟩⟩
+    rw [Subsingleton.elim j 0]
+    change a 0 - b 0 = (n : ℂ)
+    linear_combination -hn
+  have hcard : (parametersOfFin a).card ≤ (parametersOfFin b).card := by simp [haParams, hbParams]
+  have hM (z : ℂ) : generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z =
+      DLMF.Confluent.kummerM (a 0) (b 0) z := by
+    rw [DLMF.Confluent.kummerM_def, ← (generalizedHypergeometric_hasSum_entire hcard hb z).tsum_eq]
+    simp [haParams, hbParams, generalizedHypergeometricCoeff, pochhammerProduct]
+  exact DLMF.Confluent.kummerM_infinite_zeros hA hab hB (by simpa only [hM] using hfinite)
 
 /-- For `p` real upper parameters, regular lower parameters and real series coefficients, the
 function `pFp(a; b; x)` has finitely many real zeros.

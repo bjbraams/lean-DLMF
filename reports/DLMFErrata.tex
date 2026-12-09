@@ -28,7 +28,7 @@
   NIST Digital Library of Mathematical Functions\\[0.4ex]
   \large found in the Lean~4 formalization \texttt{lean-DLMF}}
 \author{Bastiaan J. Braams}
-\date{2026-12-05}
+\date{2026-12-09}
 \maketitle
 
 \begin{abstract}
@@ -3349,9 +3349,20 @@ as tacit, or a notation used outside its stated domain.
   $\delta=\tfrac14$ it equals $1.2364072703$ at $z=10$ (sixty terms of its series in $1/z$). The
   condition also excludes the resonance $\alpha-\beta+1\in\{0,-1,\dots\}$ and the poles of
   $P_j^5$.
+\item[Equal parameters] With $a=q=2$, $\alpha=1$, $\beta=\gamma=\delta=\tfrac32$ and
+  $\epsilon=\tfrac12$, the choice \deq{31.11.10} gives $\lambda=\mu=1$ and all $M_j\ne0$.
+  The displayed $K_1$ and $L_0$ in \deq{31.11.6} and \deq{31.11.7} have uncanceled
+  zero denominators. The recurrence needs a value convention here, or an explicit exclusion.
+  Lean's totalized divisions give $c_0=1$, $c_j=0$ for $j\ge1$. After removing $z^{-1}$ and
+  writing $t=1/z$, the resulting Gauss term has derivative $1/2$ at $t=0$, whereas the
+  local Heun factor has derivative $0$. The asserted equality for real $z>2$ would force
+  the derivatives to agree. Canceling $\alpha-\mu=\lambda-\mu$ in $L_0$ before evaluation
+  instead gives $L_0=1/4$ and $c_1=-2$. The restriction $\lambda\ne\mu$ excludes this
+  counterexample.
 \item[Lean] \lean{hasSum_heunHyp_typeI}, \lean{hasSum_heunHyp_typeI'}
   (\file{DLMF/Heun/Hypergeometric.lean}), with the hypothesis $M_j\ne0$, admitted.
-\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
+\item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}. The equal-parameter
+  counterexample was checked in Lean on 2026-12-09.
 \end{fields}
 
 \entry{\dlink{31.11.iv}{\S31.11(iv)}, \deq{31.11.14} (Type II)}
@@ -3365,7 +3376,7 @@ as tacit, or a notation used outside its stated domain.
   $\gamma+\delta-\beta+j=0$ break the recurrence in the same way. DLMF's claim may still hold
   with one of the other pairs \deq{31.11.15}--\deq{31.11.17}.
 \item[Lean] \lean{hasSum_heunHyp_typeII} (\file{DLMF/Heun/Hypergeometric.lean}), with the
-  hypothesis $M_j\ne0$, admitted.
+  hypothesis $M_j\ne0$ and the Jacobi polynomial value at $z=0$, admitted.
 \item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}.
 \end{fields}
 

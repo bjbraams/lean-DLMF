@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formalization links for the DLMF · Gamma chapter prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #202a32;
+      background: #f6f7f5;
+      --muted: #4c5a62;
+      --line: #d7deda;
+      --accent: #145648;
+      --panel: #f0f7f3;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: var(--accent); text-underline-offset: .17em; }
+    a:hover { text-decoration-thickness: .14em; }
+    :focus-visible { outline: 2px solid #145648; outline-offset: 4px; }
+    code { overflow-wrap: anywhere; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2.5rem clamp(1rem, 5vw, 3rem) 3rem;
+    }
+
+    .masthead { border-block-start: 4px solid var(--accent); padding-top: 1.15rem; }
+    .context { color: var(--muted); font-size: .85rem; }
+    h1 {
+      margin: .25rem 0 .45rem;
+      font: 500 clamp(2rem, 6vw, 3.5rem)/1.08 Georgia, serif;
+      letter-spacing: -.035em;
+    }
+    .intro { margin-bottom: 1.5rem; color: var(--muted); }
+
+    .equation {
+      position: relative;
+      margin-bottom: .85rem;
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      background: white;
+    }
+
+    .equation-header { padding: .8rem 4.3rem .1rem 1.15rem; }
+    .equation-header h2 { font-size: 1.05rem; font-weight: 650; }
+    .equation-number {
+      margin-right: .55rem;
+      white-space: nowrap;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+    }
+    .formula {
+      padding: .6rem .65rem .85rem;
+      overflow-x: auto;
+      text-align: center;
+      font-family: Georgia, serif;
+      font-size: clamp(.95rem, 3.5vw, 1.3rem);
+    }
+    .formula math { math-style: normal; }
+    .formula math + math { margin-left: .65rem; }
+    .formula .domain { font-size: .88em; }
+
+    summary.info {
+      position: absolute;
+      inset: .4rem .65rem auto auto;
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      font: 1.35rem/1 system-ui, sans-serif;
+    }
+    summary.info::-webkit-details-marker { display: none; }
+    summary.info:hover, details[open] > summary.info {
+      border-color: var(--line);
+      background: var(--panel);
+    }
+    .panel { padding: .7rem 1.15rem 1.15rem; border-top: 1px solid var(--line); }
+    .metadata {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: .22rem .9rem;
+      margin-bottom: .65rem;
+      font-size: .84rem;
+    }
+    .metadata dt { font-weight: 600; }
+    .metadata dd { color: var(--muted); }
+    .metadata a { margin-right: .5rem; }
+
+    .formalizations {
+      padding: .65rem .8rem;
+      border-inline-start: 3px solid var(--accent);
+      border-radius: .2rem;
+      background: var(--panel);
+    }
+    .formalizations h3 { font-size: .95rem; }
+    .formalization-list { margin: 0; padding: 0; list-style: none; }
+    .formalization-list li { padding: .48rem 0; }
+    .formalization-list li + li { border-top: 1px solid var(--line); }
+    .formalization-list li:last-child { padding-bottom: 0; }
+    .proof-title { font-size: .91rem; font-weight: 650; }
+    .scope, .proof-links { color: var(--muted); font-size: .81rem; }
+    .proof-links { display: flex; flex-wrap: wrap; gap: .1rem .7rem; }
+    .proof-links a { flex-shrink: 0; }
+    .proof-links a:first-child { flex-shrink: 1; min-width: 0; }
+
+    .editorial {
+      margin-top: 1.5rem;
+      padding-top: .9rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .86rem;
+    }
+    .editorial h2 { margin-bottom: .35rem; color: #202a32; font-size: .99rem; }
+    .editorial p + p { margin-top: .45rem; }
+
+    @media (max-width: 450px) {
+      main { padding-top: 1.2rem; }
+      .equation-header { padding-left: .8rem; }
+      .panel { padding-inline: .8rem; }
+    }
+
+    @media print {
+      :root { background: white; }
+      main { max-width: none; padding: 0; }
+      .equation { break-inside: avoid; }
+      .formalizations { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <p class="context"><a href="https://dlmf.nist.gov/5">DLMF Chapter 5</a> · Design prototype</p>
+    <h1>Gamma function</h1>
+    <p class="intro">Open an equation’s ⓘ panel to see its Lean formalizations in Mathlib.</p>
+  </header>
+
+  <article class="equation" id="5.8.E1" aria-labelledby="title-5.8.E1">
+    <header class="equation-header">
+      <h2 id="title-5.8.E1">
+        <a class="equation-number" href="https://dlmf.nist.gov/5.8.E1">5.8.1</a>
+        Euler’s limit formula
+      </h2>
+    </header>
+    <div class="formula">
+      <math>
+        <mi mathvariant="normal">Γ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo>
+        <munder><mo movablelimits="true">lim</mo>
+          <mrow><mi>k</mi><mo>→</mo><mi>∞</mi></mrow>
+        </munder>
+        <mfrac>
+          <mrow><mi>k</mi><mo>!</mo><msup><mi>k</mi><mi>z</mi></msup></mrow>
+          <mrow><mi>z</mi><mo>(</mo><mi>z</mi><mo>+</mo><mn>1</mn><mo>)</mo>
+            <mo>⋯</mo><mo>(</mo><mi>z</mi><mo>+</mo><mi>k</mi><mo>)</mo></mrow>
+        </mfrac>
+        <mo>,</mo>
+      </math>
+      <math class="domain">
+        <mi>z</mi><mo>≠</mo><mn>0</mn><mo>,</mo><mo>−</mo><mn>1</mn>
+        <mo>,</mo><mo>−</mo><mn>2</mn><mo>,</mo><mo>…</mo>
+      </math>
+    </div>
+    <details open>
+      <summary class="info" aria-label="Information for equation 5.8.1">ⓘ</summary>
+      <div class="panel">
+        <dl class="metadata">
+          <dt>Symbols</dt><dd>Γ (gamma function), ! (factorial), k (index), z (complex variable)</dd>
+          <dt>A&amp;S reference</dt><dd>6.1.2</dd>
+          <dt>Referenced by</dt><dd><a href="https://dlmf.nist.gov/5.8">§5.8 Infinite Products</a></dd>
+          <dt>Permalink</dt><dd><a href="https://dlmf.nist.gov/5.8.E1">5.8.E1</a></dd>
+          <dt>Encodings</dt>
+          <dd><a href="https://dlmf.nist.gov/5.8.E1.tex">TeX</a>
+            <a href="https://dlmf.nist.gov/5.8.E1.pmml">pMML</a>
+            <a href="https://dlmf.nist.gov/5.8.E1.png">PNG</a></dd>
+        </dl>
+        <section class="formalizations" aria-labelledby="formalizations-5.8.E1">
+          <h3 id="formalizations-5.8.E1">Formalizations · Lean / Mathlib</h3>
+          <ul class="formalization-list" role="list">
+            <li>
+              <p class="proof-title">Euler’s limit formula for complex arguments</p>
+              <p class="scope">Covers the full stated domain. At the excluded poles, Mathlib sets Γ to zero and the sequence is eventually zero.</p>
+              <div class="proof-links">
+                <a href="https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.html#Complex.GammaSeq_tendsto_Gamma"><code>Complex.GammaSeq_tendsto_Gamma</code></a>
+                <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L335">Pinned source</a>
+              </div>
+            </li>
+            <li>
+              <p class="proof-title">Euler’s limit formula for real arguments</p>
+              <p class="scope">Real arguments only, with the same convention at the poles.</p>
+              <div class="proof-links">
+                <a href="https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.html#Real.GammaSeq_tendsto_Gamma"><code>Real.GammaSeq_tendsto_Gamma</code></a>
+                <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L502">Pinned source</a>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </details>
+  </article>
+
+  <article class="equation" id="5.5.E3" aria-labelledby="title-5.5.E3">
+    <header class="equation-header">
+      <h2 id="title-5.5.E3">
+        <a class="equation-number" href="https://dlmf.nist.gov/5.5.E3">5.5.3</a>
+        Reflection formula
+      </h2>
+    </header>
+    <div class="formula">
+      <math>
+        <mi mathvariant="normal">Γ</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+        <mi mathvariant="normal">Γ</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>z</mi><mo>)</mo><mo>=</mo>
+        <mfrac><mi>π</mi><mrow><mi>sin</mi><mo>(</mo><mi>π</mi><mi>z</mi><mo>)</mo></mrow></mfrac>
+        <mo>,</mo>
+      </math>
+      <math class="domain">
+        <mi>z</mi><mo>∉</mo><mi>ℤ</mi>
+      </math>
+    </div>
+    <details>
+      <summary class="info" aria-label="Information for equation 5.5.3">ⓘ</summary>
+      <div class="panel">
+        <dl class="metadata">
+          <dt>Symbols</dt><dd>Γ (gamma function), π, sin (sine), z (complex variable)</dd>
+          <dt>A&amp;S reference</dt><dd>6.1.17 (without the restriction on z)</dd>
+          <dt>Permalink</dt><dd><a href="https://dlmf.nist.gov/5.5.E3">5.5.E3</a></dd>
+          <dt>Encodings</dt>
+          <dd><a href="https://dlmf.nist.gov/5.5.E3.tex">TeX</a>
+            <a href="https://dlmf.nist.gov/5.5.E3.pmml">pMML</a>
+            <a href="https://dlmf.nist.gov/5.5.E3.png">PNG</a></dd>
+        </dl>
+        <section class="formalizations" aria-labelledby="formalizations-5.5.E3">
+          <h3 id="formalizations-5.5.E3">Formalizations · Lean / Mathlib</h3>
+          <ul class="formalization-list" role="list">
+            <li>
+              <p class="proof-title">Euler’s reflection formula</p>
+              <p class="scope">Covers all noninteger complex arguments in DLMF.</p>
+              <div class="proof-links">
+                <a href="https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.html#Complex.Gamma_mul_Gamma_one_sub"><code>Complex.Gamma_mul_Gamma_one_sub</code></a>
+                <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean#L398">Pinned source</a>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </details>
+  </article>
+
+  <article class="equation" id="5.4.E1" aria-labelledby="title-5.4.E1">
+    <header class="equation-header">
+      <h2 id="title-5.4.E1">
+        <a class="equation-number" href="https://dlmf.nist.gov/5.4.E1">5.4.1</a>
+        Special values at positive integers
+      </h2>
+    </header>
+    <div class="formula">
+      <math>
+        <mi mathvariant="normal">Γ</mi><mo>(</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>1</mn><mo>,</mo>
+      </math>
+      <math>
+        <mi>n</mi><mo>!</mo><mo>=</mo><mi mathvariant="normal">Γ</mi>
+        <mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo>
+      </math>
+    </div>
+    <details>
+      <summary class="info" aria-label="Information for equation 5.4.1">ⓘ</summary>
+      <div class="panel">
+        <dl class="metadata">
+          <dt>Symbols</dt><dd>Γ (gamma function), ! (factorial), n (nonnegative integer)</dd>
+          <dt>Referenced by</dt><dd><a href="https://dlmf.nist.gov/5.4.i">§5.4(i) Gamma Function</a></dd>
+          <dt>Permalink</dt><dd><a href="https://dlmf.nist.gov/5.4.E1">5.4.E1</a></dd>
+        </dl>
+        <section class="formalizations" aria-labelledby="formalizations-5.4.E1">
+          <h3 id="formalizations-5.4.E1">Formalizations · Lean / Mathlib</h3>
+          <ul class="formalization-list" role="list">
+            <li>
+              <p class="proof-title">Value of Γ at 1</p>
+              <p class="scope">First equality, Γ(1) = 1.</p>
+              <div class="proof-links">
+                <a href="https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Complex.Gamma_one"><code>Complex.Gamma_one</code></a>
+                <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean#L323">Pinned source</a>
+              </div>
+            </li>
+            <li>
+              <p class="proof-title">Factorial values of Γ</p>
+              <p class="scope">Second equality, n! = Γ(n + 1), with the sides exchanged in Mathlib.</p>
+              <div class="proof-links">
+                <a href="https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.html#Complex.Gamma_nat_eq_factorial"><code>Complex.Gamma_nat_eq_factorial</code></a>
+                <a href="https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean#L325">Pinned source</a>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </details>
+  </article>
+
+  <section class="editorial" aria-labelledby="publishing">
+    <h2 id="publishing">Publishing and updating the links</h2>
+    <p>
+      A DLMF release can render the links from an editorial manifest keyed by equation
+      permalink. Each record supplies a declaration, its source revision, and a short scope note.
+      The documentation link follows Mathlib’s current docs. The source link pins the checked
+      revision. The <a href="DLMFFormalizationsDemo.yaml">example manifest</a> contains these records.
+    </p>
+    <p>
+      The pilot uses curated mappings. If Mathlib later adds a tag such as
+      <code>@[dlmf 5.8.E1]</code>, its docs can link back to the DLMF equation.
+      An export of those tags can propose catalog updates for editorial review.
+    </p>
+  </section>
+</main>
+</body>
+</html>
