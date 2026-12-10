@@ -177,12 +177,13 @@ private theorem eventually_rightLines_iff {ρ : ℝ} {p : ℂ → Prop} :
 private theorem eventually_rightLines_re_ge (ρ T : ℝ) : ∀ᶠ z in rightLines ρ, T ≤ z.re :=
   eventually_rightLines_iff.mpr ⟨T, fun _ hz _ => hz⟩
 
-private theorem eventually_norm_Gamma_ratio_rightLines_le (ρ : ℝ) (a b : ℂ) :
-    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in rightLines ρ,
+private theorem eventually_norm_Gamma_ratio_of_tendsto_re {l : Filter ℂ}
+    (hre : Tendsto re l atTop) (a b : ℂ) :
+    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
       ‖Gamma (z + a) / Gamma (z + b)‖ ≤ C * (1 + ‖z‖) ^ K := by
   obtain ⟨C, R, hC, hR, h⟩ := DLMF.Gamma.exists_norm_Gamma_ratio_rightHalfPlane_le a b
   obtain ⟨K, hK⟩ := exists_nat_ge (a - b).re
-  refine ⟨C, hC, K, (eventually_rightLines_re_ge ρ R).mono fun z hz => ?_⟩
+  refine ⟨C, hC, K, (hre.eventually (eventually_ge_atTop R)).mono fun z hz => ?_⟩
   have hn : R ≤ ‖z‖ := hz.trans (re_le_norm _)
   have h₀ : 0 ≤ z.re := (zero_le_one.trans hR).trans hz
   calc
@@ -192,29 +193,77 @@ private theorem eventually_norm_Gamma_ratio_rightLines_le (ρ : ℝ) (a b : ℂ)
       exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le (hR.trans hn) hK) hC.le
     _ ≤ C * (1 + ‖z‖) ^ K := by gcongr; linarith
 
-private theorem eventually_norm_Gamma_add_rightLines_le (ρ : ℝ) (a : ℂ) :
-    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in rightLines ρ,
+private theorem eventually_norm_Gamma_add_of_tendsto_re {l : Filter ℂ}
+    (hre : Tendsto re l atTop) (a : ℂ) :
+    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
       ‖Gamma (z + a)‖ ≤ C * (1 + ‖z‖) ^ K * ‖Gamma z‖ := by
-  obtain ⟨C, hC, K, h⟩ := eventually_norm_Gamma_ratio_rightLines_le ρ a 0
+  obtain ⟨C, hC, K, h⟩ := eventually_norm_Gamma_ratio_of_tendsto_re hre a 0
   refine ⟨C, hC, K, ?_⟩
-  filter_upwards [h, eventually_rightLines_re_ge ρ 1] with z hz h₁
+  filter_upwards [h, hre.eventually (eventually_ge_atTop 1)] with z hz h₁
   have hΓ := Gamma_ne_zero_of_re_pos (zero_lt_one.trans_le h₁)
   have H := mul_le_mul_of_nonneg_right hz (norm_nonneg (Gamma z))
   rw [add_zero, ← norm_mul, div_mul_cancel₀ _ hΓ] at H
   exact H
 
-private theorem eventually_norm_inv_Gamma_add_rightLines_le (ρ : ℝ) (a : ℂ) :
-    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in rightLines ρ,
+private theorem eventually_norm_inv_Gamma_add_of_tendsto_re {l : Filter ℂ}
+    (hre : Tendsto re l atTop) (a : ℂ) :
+    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
       ‖(Gamma (z + a))⁻¹‖ ≤ C * (1 + ‖z‖) ^ K * ‖(Gamma z)⁻¹‖ := by
-  obtain ⟨C, hC, K, h⟩ := eventually_norm_Gamma_ratio_rightLines_le ρ 0 a
+  obtain ⟨C, hC, K, h⟩ := eventually_norm_Gamma_ratio_of_tendsto_re hre 0 a
   refine ⟨C, hC, K, ?_⟩
-  filter_upwards [h, eventually_rightLines_re_ge ρ 1] with z hz h₁
+  filter_upwards [h, hre.eventually (eventually_ge_atTop 1)] with z hz h₁
   have hΓ := Gamma_ne_zero_of_re_pos (zero_lt_one.trans_le h₁)
   have H := mul_le_mul_of_nonneg_right hz (norm_nonneg (Gamma z)⁻¹)
   rw [add_zero, ← norm_mul,
     show Gamma z / Gamma (z + a) * (Gamma z)⁻¹ = (Gamma (z + a))⁻¹ by
       rw [div_eq_mul_inv, mul_comm (Gamma z), mul_assoc, mul_inv_cancel₀ hΓ, mul_one]] at H
   exact H
+
+private theorem eventually_norm_reflected_Gamma_of_tendsto_re {l : Filter ℂ}
+    (hre : Tendsto re l atTop) {a : ℂ}
+    (hs : ∃ A > 0, ∀ᶠ z in l,
+      A * Real.exp (π * |z.im|) ≤ ‖sin ((π : ℂ) * (a - z))‖) :
+    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
+      ‖Gamma (a - z)‖ ≤ C * (1 + ‖z‖) ^ K *
+        (‖(Gamma z)⁻¹‖ * Real.exp (-π * |z.im|)) := by
+  obtain ⟨C, hC, K, h⟩ := eventually_norm_inv_Gamma_add_of_tendsto_re hre (1 - a)
+  obtain ⟨A, hA, hSine⟩ := hs
+  refine ⟨(π / A) * C, by positivity, K, ?_⟩
+  filter_upwards [h, hSine, hre.eventually (eventually_ge_atTop a.re)] with z hz hs hp
+  have hg : Gamma (1 - (a - z)) ≠ 0 := Gamma_ne_zero_of_re_pos (by
+    simp only [sub_re, one_re]
+    linarith)
+  have H := (eq_mul_inv_iff_mul_eq₀ hg).mpr (Gamma_mul_Gamma_one_sub (a - z))
+  rw [H, norm_mul, norm_div, Complex.norm_of_nonneg Real.pi_pos.le,
+    show 1 - (a - z) = z + (1 - a) by ring]
+  calc
+    _ ≤ (π / (A * Real.exp (π * |z.im|))) * (C * (1 + ‖z‖) ^ K * ‖(Gamma z)⁻¹‖) :=
+      mul_le_mul (div_le_div_of_nonneg_left Real.pi_pos.le (mul_pos hA (Real.exp_pos _)) hs) hz
+        (norm_nonneg _) (by positivity)
+    _ = _ := by simp only [neg_mul, Real.exp_neg, div_eq_mul_inv, mul_inv]; ring
+
+private theorem eventually_norm_reflected_inv_Gamma_of_tendsto_re {l : Filter ℂ}
+    (hre : Tendsto re l atTop) (a : ℂ) :
+    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
+      ‖(Gamma (a - z))⁻¹‖ ≤ C * (1 + ‖z‖) ^ K *
+        (‖Gamma z‖ * Real.exp (π * |z.im|)) := by
+  obtain ⟨C, hC, K, h⟩ := eventually_norm_Gamma_add_of_tendsto_re hre (1 - a)
+  let A := Real.exp (π * |a.im|) / π
+  have hA : 0 < A := by dsimp only [A]; positivity
+  refine ⟨C * A, mul_pos hC hA, K, ?_⟩
+  filter_upwards [h, hre.eventually (eventually_ge_atTop a.re)] with z hz hp
+  have hp' : (a - z).re < 1 := by simp only [sub_re]; linarith
+  have hΓ := DLMF.Gamma.RamanujanIntegral.norm_recip_Gamma_le_reflect hp'
+  have hexp : Real.exp (π * |(a - z).im|) ≤ Real.exp (π * |a.im|) * Real.exp (π * |z.im|) := by
+    rw [← Real.exp_add, sub_im]
+    exact Real.exp_le_exp.mpr (by nlinarith [abs_sub a.im z.im, Real.pi_pos])
+  calc
+    _ ≤ ‖Gamma (z + (1 - a))‖ * (Real.exp (π * |a.im|) * Real.exp (π * |z.im|)) / π := by
+      rw [show z + (1 - a) = 1 - (a - z) by ring]
+      exact hΓ.trans (by gcongr)
+    _ ≤ (C * (1 + ‖z‖) ^ K * ‖Gamma z‖) *
+         (Real.exp (π * |a.im|) * Real.exp (π * |z.im|)) / π := by gcongr
+    _ = _ := by dsimp only [A]; ring
 
 private theorem abs_sin_pi_sub_mul_exp_le (a z : ℂ) {ρ : ℝ} {n : ℕ}
     (hz : z.re = (n : ℝ) + ρ) :
@@ -237,55 +286,6 @@ private theorem abs_sin_pi_sub_mul_exp_le (a z : ℂ) {ρ : ℝ} {n : ℕ}
   gcongr
   linarith [mul_nonneg Real.pi_pos.le (sub_nonneg.mpr ht)]
 
-private theorem eventually_norm_reflected_Gamma_rightLines_le {ρ : ℝ} {a : ℂ}
-    (ha : Real.sin (π * (a.re - ρ)) ≠ 0) :
-    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in rightLines ρ,
-      ‖Gamma (a - z)‖ ≤ C * (1 + ‖z‖) ^ K *
-        (‖(Gamma z)⁻¹‖ * Real.exp (-π * |z.im|)) := by
-  obtain ⟨C, hC, K, h⟩ := eventually_norm_inv_Gamma_add_rightLines_le ρ (1 - a)
-  let A := |Real.sin (π * (a.re - ρ))| / 2 * Real.exp (-π * |a.im|)
-  have hA : 0 < A := mul_pos (half_pos (abs_pos.mpr ha)) (Real.exp_pos _)
-  have hR : ∀ᶠ z in rightLines ρ, ∃ n : ℕ, z.re = (n : ℝ) + ρ :=
-    eventually_rightLines_iff.mpr ⟨0, fun _ _ h => h⟩
-  refine ⟨(π / A) * C, by positivity, K, ?_⟩
-  filter_upwards [h, hR, eventually_rightLines_re_ge ρ a.re] with z hz hzR hp
-  obtain ⟨n, hn⟩ := hzR
-  have hs : A * Real.exp (π * |z.im|) ≤ ‖sin ((π : ℂ) * (a - z))‖ :=
-    abs_sin_pi_sub_mul_exp_le a z hn
-  have hg : Gamma (1 - (a - z)) ≠ 0 := Gamma_ne_zero_of_re_pos (by
-    simp only [sub_re, one_re]
-    linarith)
-  have H := (eq_mul_inv_iff_mul_eq₀ hg).mpr (Gamma_mul_Gamma_one_sub (a - z))
-  rw [H, norm_mul, norm_div, Complex.norm_of_nonneg Real.pi_pos.le,
-    show 1 - (a - z) = z + (1 - a) by ring]
-  calc
-    _ ≤ (π / (A * Real.exp (π * |z.im|))) * (C * (1 + ‖z‖) ^ K * ‖(Gamma z)⁻¹‖) :=
-      mul_le_mul (div_le_div_of_nonneg_left Real.pi_pos.le (mul_pos hA (Real.exp_pos _)) hs) hz
-        (norm_nonneg _) (by positivity)
-    _ = _ := by simp only [neg_mul, Real.exp_neg, div_eq_mul_inv, mul_inv]; ring
-
-private theorem eventually_norm_reflected_inv_Gamma_rightLines_le (ρ : ℝ) (a : ℂ) :
-    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in rightLines ρ,
-      ‖(Gamma (a - z))⁻¹‖ ≤ C * (1 + ‖z‖) ^ K *
-        (‖Gamma z‖ * Real.exp (π * |z.im|)) := by
-  obtain ⟨C, hC, K, h⟩ := eventually_norm_Gamma_add_rightLines_le ρ (1 - a)
-  let A := Real.exp (π * |a.im|) / π
-  have hA : 0 < A := by dsimp only [A]; positivity
-  refine ⟨C * A, mul_pos hC hA, K, ?_⟩
-  filter_upwards [h, eventually_rightLines_re_ge ρ a.re] with z hz hp
-  have hp' : (a - z).re < 1 := by simp only [sub_re]; linarith
-  have hΓ := DLMF.Gamma.RamanujanIntegral.norm_recip_Gamma_le_reflect hp'
-  have hexp : Real.exp (π * |(a - z).im|) ≤ Real.exp (π * |a.im|) * Real.exp (π * |z.im|) := by
-    rw [← Real.exp_add, sub_im]
-    exact Real.exp_le_exp.mpr (by nlinarith [abs_sub a.im z.im, Real.pi_pos])
-  calc
-    _ ≤ ‖Gamma (z + (1 - a))‖ * (Real.exp (π * |a.im|) * Real.exp (π * |z.im|)) / π := by
-      rw [show z + (1 - a) = 1 - (a - z) by ring]
-      exact hΓ.trans (by gcongr)
-    _ ≤ (C * (1 + ‖z‖) ^ K * ‖Gamma z‖) *
-         (Real.exp (π * |a.im|) * Real.exp (π * |z.im|)) / π := by gcongr
-    _ = _ := by dsimp only [A]; ring
-
 /-- Reciprocal Gamma on a vertical line is bounded by the reciprocal at its real
 coordinate, times the vertical exponential factor. -/
 theorem norm_inv_Gamma_le_real_mul_exp {z : ℂ} (hz : 1 / 2 ≤ z.re) :
@@ -299,10 +299,14 @@ theorem norm_inv_Gamma_le_real_mul_exp {z : ℂ} (hz : 1 / 2 ≤ z.re) :
   norm_num
   ring
 
-private theorem eventually_meijerGKernelLog_right_bound (P : MeijerGParameters) (hP : P.Valid)
-    (w : ℂ) {ρ : ℝ} (hρ : ∀ b ∈ P.b.take P.m, Real.sin (π * (b.re - ρ)) ≠ 0)
+/-- A rightward family of points with uniformly separated reflected sine factors satisfies the
+polynomial-exponential kernel bound. The factor involving real Gamma is retained for `p < q`. -/
+theorem eventually_meijerGKernelLog_right_bound_of_tendsto (P : MeijerGParameters) (hP : P.Valid)
+    (w : ℂ) {l : Filter ℂ} (hre : Tendsto re l atTop)
+    (hs : ∀ b ∈ P.b.take P.m, ∃ A > 0, ∀ᶠ z in l,
+      A * Real.exp (π * |z.im|) ≤ ‖sin ((π : ℂ) * (b - z))‖)
     (hpq : P.p ≤ P.q) :
-    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in rightLines ρ,
+    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
       ‖meijerGKernelLog P w z‖ ≤
         (C * (1 + z.re) ^ K * (Real.Gamma z.re)⁻¹ ^ (P.q - P.p) *
           Real.exp (w.re * z.re)) *
@@ -312,30 +316,30 @@ private theorem eventually_meijerGKernelLog_right_bound (P : MeijerGParameters) 
   let H (z : ℂ) := ‖(Gamma z)⁻¹‖
   let S (z : ℂ) := Real.exp (π * |z.im|)
   let R (z : ℂ) := Real.exp (-π * |z.im|)
-  have hX : ∀ᶠ z in rightLines ρ, 0 ≤ X z := Eventually.of_forall fun _ => by
+  have hX : ∀ᶠ z in l, 0 ≤ X z := Eventually.of_forall fun _ => by
     dsimp only [X]; positivity
-  have hG : ∀ᶠ z in rightLines ρ, 0 ≤ G z := Eventually.of_forall fun _ => norm_nonneg _
-  have hH : ∀ᶠ z in rightLines ρ, 0 ≤ H z := Eventually.of_forall fun _ => norm_nonneg _
-  have hS : ∀ᶠ z in rightLines ρ, 0 ≤ S z := Eventually.of_forall fun _ => (Real.exp_pos _).le
-  have hR : ∀ᶠ z in rightLines ρ, 0 ≤ R z := Eventually.of_forall fun _ => (Real.exp_pos _).le
+  have hG : ∀ᶠ z in l, 0 ≤ G z := Eventually.of_forall fun _ => norm_nonneg _
+  have hH : ∀ᶠ z in l, 0 ≤ H z := Eventually.of_forall fun _ => norm_nonneg _
+  have hS : ∀ᶠ z in l, 0 ≤ S z := Eventually.of_forall fun _ => (Real.exp_pos _).le
+  have hR : ∀ᶠ z in l, 0 ≤ R z := Eventually.of_forall fun _ => (Real.exp_pos _).le
   obtain ⟨C₁, hC₁, K₁, h₁⟩ := exists_meijer_list_norm_bound_filter (P.b.take P.m)
     (fun b z => Gamma (b - z)) X (fun z => H z * R z) hX
     (hH.mp (hR.mono fun _ hr hh => mul_nonneg hh hr)) fun b hb => by
-      exact eventually_norm_reflected_Gamma_rightLines_le (hρ b hb)
+      exact eventually_norm_reflected_Gamma_of_tendsto_re hre (hs b hb)
   obtain ⟨C₂, hC₂, K₂, h₂⟩ := exists_meijer_list_norm_bound_filter (P.a.take P.n)
     (fun a z => Gamma (1 - a + z)) X G hX hG fun a _ => by
-      simpa only [add_comm (1 - a)] using eventually_norm_Gamma_add_rightLines_le ρ (1 - a)
+      simpa only [add_comm (1 - a)] using eventually_norm_Gamma_add_of_tendsto_re hre (1 - a)
   obtain ⟨C₃, hC₃, K₃, h₃⟩ := exists_meijer_list_norm_bound_filter (P.b.drop P.m)
     (fun b z => (Gamma (1 - b + z))⁻¹) X H hX hH fun b _ => by
-      simpa only [add_comm (1 - b)] using eventually_norm_inv_Gamma_add_rightLines_le ρ (1 - b)
+      simpa only [add_comm (1 - b)] using eventually_norm_inv_Gamma_add_of_tendsto_re hre (1 - b)
   obtain ⟨C₄, hC₄, K₄, h₄⟩ := exists_meijer_list_norm_bound_filter (P.a.drop P.n)
     (fun a z => (Gamma (a - z))⁻¹) X (fun z => G z * S z) hX
     (hG.mp (hS.mono fun _ hs hg => mul_nonneg hg hs)) fun a _ => by
-      exact eventually_norm_reflected_inv_Gamma_rightLines_le ρ a
+      exact eventually_norm_reflected_inv_Gamma_of_tendsto_re hre a
   let C := C₁ * C₂ * C₃ * C₄
   let K := K₁ + K₂ + K₃ + K₄
   refine ⟨C, by dsimp only [C]; positivity, K, ?_⟩
-  filter_upwards [h₁, h₂, h₃, h₄, eventually_rightLines_re_ge ρ 1]
+  filter_upwards [h₁, h₂, h₃, h₄, hre.eventually (eventually_ge_atTop 1)]
     with z hz₁ hz₂ hz₃ hz₄ hz
   have hA : (P.a.take P.n).length + (P.a.drop P.n).length = P.p := by
     rw [← List.length_append, List.take_append_drop]
@@ -402,6 +406,25 @@ private theorem eventually_meijerGKernelLog_right_bound (P : MeijerGParameters) 
       dsimp only [G, H, R, S, V, C] at *
       gcongr
     _ = _ := by rw [mul_pow, ← hExp]; ring
+
+private theorem eventually_meijerGKernelLog_right_bound (P : MeijerGParameters) (hP : P.Valid)
+    (w : ℂ) {ρ : ℝ} (hρ : ∀ b ∈ P.b.take P.m, Real.sin (π * (b.re - ρ)) ≠ 0)
+    (hpq : P.p ≤ P.q) :
+    ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in rightLines ρ,
+      ‖meijerGKernelLog P w z‖ ≤
+        (C * (1 + z.re) ^ K * (Real.Gamma z.re)⁻¹ ^ (P.q - P.p) *
+          Real.exp (w.re * z.re)) *
+        ((1 + |z.im|) ^ K * Real.exp (-(P.verticalGap w * |z.im|))) := by
+  have hre : Tendsto re (rightLines ρ) atTop :=
+    tendsto_atTop.mpr (eventually_rightLines_re_ge ρ)
+  refine eventually_meijerGKernelLog_right_bound_of_tendsto P hP w hre (fun b hb => ?_) hpq
+  let A := |Real.sin (π * (b.re - ρ))| / 2 * Real.exp (-π * |b.im|)
+  have hA : 0 < A := mul_pos (half_pos (abs_pos.mpr (hρ b hb))) (Real.exp_pos _)
+  have hR : ∀ᶠ z in rightLines ρ, ∃ n : ℕ, z.re = (n : ℝ) + ρ :=
+    eventually_rightLines_iff.mpr ⟨0, fun _ _ h => h⟩
+  refine ⟨A, hA, hR.mono fun z hz => ?_⟩
+  obtain ⟨n, hn⟩ := hz
+  exact abs_sin_pi_sub_mul_exp_le b z hn
 
 /-- On translated integer closing lines, the Meijer G kernel decays exponentially to the
 right in the right-loop region, with the angular gap retained in the imaginary direction. -/

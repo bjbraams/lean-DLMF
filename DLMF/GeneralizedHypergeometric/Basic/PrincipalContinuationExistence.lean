@@ -781,6 +781,17 @@ theorem analyticOnNhd_regularizedGeneralizedHypergeometric {a b : Multiset ℂ}
   rw [heq]
   exact (Classical.choice hF).analytic
 
+/-- The ordinary principal function is analytic on the cut plane for `p ≤ q + 1`. -/
+theorem analyticOnNhd_generalizedHypergeometric_cutPlane {a b : Multiset ℂ}
+    (h : a.card ≤ b.card + 1) : AnalyticOnNhd ℂ (generalizedHypergeometric a b) cutPlane := by
+  by_cases he : a.card = b.card + 1
+  · exact analyticOnNhd_const.mul (analyticOnNhd_regularizedGeneralizedHypergeometric he)
+  · have h' : a.card ≤ b.card := by omega
+    have hF : regularizedGeneralizedHypergeometric a b = regularizedHGFun a b :=
+      funext (regularizedGeneralizedHypergeometric_of_card_ne he)
+    exact analyticOnNhd_const.mul
+      ((hF.symm ▸ Complex.analyticOnNhd_regularizedHGFun_of_card_le h').mono (subset_univ _))
+
 end DLMF.Hypergeometric
 
 end

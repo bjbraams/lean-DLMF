@@ -7,7 +7,9 @@ module
 
 public import DLMF.AsymptoticApproximations.Distributional.Basic
 public import Mathlib.Analysis.CStarAlgebra.Classes
-import DLMF.AsymptoticApproximations.Distributional.HalfLineConvolution
+import DLMF.AsymptoticApproximations.Distributional.FractionalRemainder
+import DLMF.AsymptoticApproximations.Distributional.StieltjesPairings
+import DLMF.AsymptoticApproximations.Distributional.StieltjesTail
 import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 import DLMF.Gamma.IntegralRepresentations.FrullaniAndMoments
 import DLMF.Gamma.Polygamma
@@ -298,6 +300,31 @@ private lemma halfLineConvolution_powKernel_rpow {μ α x : ℝ}
   push_cast
   ring
 
+private theorem powPairing_coefficient_eq_Gamma {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
+    (s : ℕ) :
+    (-1 : ℝ) ^ s * ((ascPochhammer ℝ s).eval α)⁻¹ =
+      Real.Gamma (1 - s - α) / Real.Gamma (1 - α) := by
+  have hai : ∀ k : ℤ, -α ≠ k := rpowExponent_ne_intCast (by linarith) (fun j hj => by
+    linarith [Nat.cast_nonneg (α := ℝ) j])
+  have hG : Real.Gamma (1 - α) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hGs : Real.Gamma (1 - s - α) ≠ 0 := by
+    apply Real.Gamma_ne_zero
+    intro j _h
+    apply hai ((s : ℤ) - j - 1)
+    push_cast
+    linarith
+  have hcoef := gamma_div_gamma_sub_eq_pochhammer hai s
+  rw [neg_add_eq_sub, show 1 - α - (s : ℝ) = 1 - s - α by ring, neg_neg] at hcoef
+  have hsign : (-1 : ℝ) ^ s * (-1) ^ s = 1 := by rw [← mul_pow]; norm_num
+  have hP : (ascPochhammer ℝ s).eval α ≠ 0 := by
+    intro h
+    rw [h, mul_zero] at hcoef
+    exact (div_ne_zero hG hGs) hcoef
+  field_simp
+  have hrel := (div_eq_iff hGs).mp hcoef
+  linear_combination (-1 : ℝ) ^ s * hrel + Real.Gamma (1 - s - α) *
+    (ascPochhammer ℝ s).eval α * hsign
+
 -- Keep the noninteger kernel parameter of DLMF in the public statement.
 -- `_hμn` is a hypothesis of the source statement (DLMF 2.6.E39); the proof does not use it.
 /-- DLMF 2.6.39: for `μ > 0`, `μ ≠ 1, 2, …`, `0 < α < 1` with `μ - α ∉ {0, 1, 2, …}`, and
@@ -313,31 +340,8 @@ theorem kPlusPairing_powKernel_conv_rpow {μ α : ℝ} (hμ : 0 < μ) (_hμn : �
       (Real.Gamma μ * Real.Gamma (1 - s - α) / Real.Gamma (μ + 1 - s - α) : ℝ) *
         tPowPairing (μ - s - α) φ := by
   have hbi : ∀ k : ℤ, μ - α ≠ k := rpowExponent_ne_intCast (by linarith) hμα
-  have hai : ∀ k : ℤ, -α ≠ k := rpowExponent_ne_intCast (by linarith) (fun j hj => by
-    have h := Nat.cast_nonneg (α := ℝ) j
-    linarith)
   have hG : Real.Gamma (1 - α) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
-  have hGs : Real.Gamma (1 - s - α) ≠ 0 := by
-    apply Real.Gamma_ne_zero
-    intro j h
-    apply hai ((s : ℤ) - j - 1)
-    push_cast
-    linarith
-  have hcoef := gamma_div_gamma_sub_eq_pochhammer hai s
-  rw [neg_add_eq_sub, show 1 - α - (s : ℝ) = 1 - s - α by ring, neg_neg] at hcoef
-  have hc : (-1 : ℝ) ^ s * ((ascPochhammer ℝ s).eval α)⁻¹ =
-      Real.Gamma (1 - s - α) / Real.Gamma (1 - α) := by
-    have hsign : (-1 : ℝ) ^ s * (-1) ^ s = 1 := by
-      rw [← mul_pow]
-      norm_num
-    have hP : (ascPochhammer ℝ s).eval α ≠ 0 := by
-      intro h
-      rw [h, mul_zero] at hcoef
-      exact (div_ne_zero hG hGs) hcoef
-    field_simp
-    have hrel := (div_eq_iff hGs).mp hcoef
-    linear_combination (-1 : ℝ) ^ s * hrel + Real.Gamma (1 - s - α) *
-      (ascPochhammer ℝ s).eval α * hsign
+  have hc := powPairing_coefficient_eq_Gamma hα0 hα1 s
   have hc' := congrArg Complex.ofReal hc
   simp only [Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_neg, Complex.ofReal_one,
     Complex.ofReal_inv, Complex.ofReal_div] at hc'
@@ -551,6 +555,372 @@ theorem kPlusPairing_powKernel_conv_log {μ : ℝ} (hμ : 0 < μ) (s : ℕ) (φ 
   have hμ0 : (μ : ℂ) ≠ 0 := by exact_mod_cast hμ.ne'
   field_simp
 
+private theorem contDiffOn_rpow_on_positive (b : ℝ) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun t : ℝ => t ^ b) (Ioi 0) := by
+  have hlog : ContDiffOn ℝ (⊤ : ℕ∞) Real.log (Ioi 0) :=
+    Real.contDiffOn_log.mono (fun _ ht => ht.ne')
+  exact (Real.contDiff_exp.comp_contDiffOn (hlog.mul contDiffOn_const)).congr
+    (fun t ht => Real.rpow_def_of_pos ht _)
+
+private theorem contDiffOn_ofReal_rpow_on_positive (b : ℝ) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun t : ℝ => ((t ^ b : ℝ) : ℂ)) (Ioi 0) :=
+  Complex.ofRealCLM.contDiff.comp_contDiffOn (contDiffOn_rpow_on_positive b)
+
+private theorem iteratedDeriv_ofReal_rpow_of_pos (n : ℕ) (b : ℝ) {x : ℝ} (hx : 0 < x) :
+    iteratedDeriv n (fun t : ℝ => ((t ^ b : ℝ) : ℂ)) x =
+      (((∏ j ∈ Finset.range n, (b - j)) * x ^ (b - n) : ℝ) : ℂ) := by
+  induction n generalizing x with
+  | zero => simp
+  | succ n ih =>
+    have he : iteratedDeriv n (fun t : ℝ => ((t ^ b : ℝ) : ℂ)) =ᶠ[𝓝 x]
+        fun t : ℝ => (((∏ j ∈ Finset.range n, (b - j)) * t ^ (b - n) : ℝ) : ℂ) := by
+      filter_upwards [Ioi_mem_nhds hx] with t ht
+      exact ih ht
+    rw [iteratedDeriv_succ, he.deriv_eq, Finset.prod_range_succ, Nat.cast_succ]
+    have h := ((Real.hasDerivAt_rpow_const (p := b - n) (Or.inl hx.ne')).const_mul
+      (∏ j ∈ Finset.range n, (b - j))).ofReal_comp
+    rw [h.deriv, show b - ((n : ℝ) + 1) = b - n - 1 by ring]
+    push_cast
+    ring
+
+/-- On the positive ray the distributional derivative of a power is its ordinary derivative.
+The reciprocal Gamma quotient includes the cases where this derivative vanishes. -/
+private theorem kPlusPairing_rpow_eq_Gamma_mul_pos {b : ℝ} (hb : -1 < b) (n : ℕ)
+    {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
+    kPlusPairing n (fun t : ℝ => ((t ^ b : ℝ) : ℂ)) χ =
+      kPlusPairing 0 (fun t : ℝ => ((Real.Gamma (b + 1) / Real.Gamma (b + 1 - n) *
+        t ^ (b - n) : ℝ) : ℂ)) χ := by
+  rw [kPlusPairing_eq_iteratedDeriv_pos (contDiffOn_ofReal_rpow_on_positive b) hχ hs]
+  apply kPlusPairing_congr_positive
+  intro t ht
+  rw [iteratedDeriv_ofReal_rpow_of_pos n b ht, Gamma_div_Gamma_sub_natCast]
+  exact (Real.Gamma_pos_of_pos (by linarith)).ne'
+
+private theorem contDiffOn_logRpowKernel (μ : ℝ) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (logRpowKernel μ) (Ioi 0) := by
+  have hlog : ContDiffOn ℝ (⊤ : ℕ∞) (fun t : ℝ => (Real.log t : ℂ)) (Ioi 0) :=
+    Complex.ofRealCLM.contDiff.comp_contDiffOn (Real.contDiffOn_log.mono (fun _ ht => ht.ne'))
+  have he : logRpowKernel μ = fun t : ℝ => ((t ^ μ : ℝ) : ℂ) *
+      ((Real.log t : ℂ) - Real.eulerMascheroniConstant - Complex.digamma (μ + 1)) :=
+    funext (logRpowKernel_def μ)
+  rw [he]
+  exact (contDiffOn_ofReal_rpow_on_positive μ).mul
+    ((hlog.sub contDiffOn_const).sub contDiffOn_const)
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_rpow_pos {μ α : ℝ}
+    (hμ : 0 < μ) (hα0 : 0 < α) (hα1 : α < 1) (s : ℕ)
+    {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
+    ((-1 : ℂ) ^ s * (((ascPochhammer ℝ s).eval α : ℝ) : ℂ)⁻¹) *
+        kPlusPairing s (riemannLiouvilleIntegral μ (fun t : ℝ => ((t ^ (-α) : ℝ) : ℂ))) χ =
+      kPlusPairing 0 (fun t : ℝ => ((Real.Gamma (1 - s - α) / Real.Gamma (μ + 1 - s - α) *
+        t ^ (μ - s - α) : ℝ) : ℂ)) χ := by
+  have hGμ : Real.Gamma μ ≠ 0 := (Real.Gamma_pos_of_pos hμ).ne'
+  have hGα : Real.Gamma (1 - α) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hGμα : Real.Gamma (μ + 1 - α) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hC (t : ℝ) (ht : 0 < t) :
+      riemannLiouvilleIntegral μ (fun t : ℝ => ((t ^ (-α) : ℝ) : ℂ)) t =
+        ((Real.Gamma (1 - α) / Real.Gamma (μ + 1 - α) : ℝ) : ℂ) * (t ^ (μ - α) : ℝ) := by
+    rw [riemannLiouvilleIntegral_eq_convolution, halfLineConvolution_powKernel_rpow hμ hα1 ht]
+    push_cast
+    field_simp [Complex.ofReal_ne_zero.mpr hGμ, Complex.ofReal_ne_zero.mpr hGμα]
+  have hc := congrArg Complex.ofReal (powPairing_coefficient_eq_Gamma hα0 hα1 s)
+  push_cast at hc
+  rw [hc, kPlusPairing_eq_const_mul hC,
+    kPlusPairing_rpow_eq_Gamma_mul_pos (by linarith : -1 < μ - α) s hχ hs]
+  simp only [show μ - α + 1 = μ + 1 - α by ring,
+    show μ + 1 - α - (s : ℝ) = μ + 1 - s - α by ring,
+    show μ - α - (s : ℝ) = μ - (s : ℝ) - α by ring, Complex.ofReal_mul, kPlusPairing_const_mul]
+  by_cases hGt : Real.Gamma (μ + 1 - (s : ℝ) - α) = 0
+  · simp [hGt]
+  · push_cast
+    field_simp [Complex.ofReal_ne_zero.mpr hGα, Complex.ofReal_ne_zero.mpr hGμα,
+      Complex.ofReal_ne_zero.mpr hGt]
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_one_pos {μ : ℝ} (hμ : 0 < μ) (s : ℕ)
+    {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
+    kPlusPairing s (riemannLiouvilleIntegral μ (fun _ => 1)) χ =
+      kPlusPairing 0 (fun t : ℝ => ((t ^ (μ - s) / Real.Gamma (μ + 1 - s) : ℝ) : ℂ)) χ := by
+  have hΓ : Real.Gamma (μ + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hC (t : ℝ) (_ht : 0 < t) : riemannLiouvilleIntegral μ (fun _ => 1) t =
+      (Real.Gamma (μ + 1) : ℂ)⁻¹ * (t ^ μ : ℝ) := by
+    rw [riemannLiouvilleIntegral_eq_convolution, halfLineConvolution_powKernel_one hμ t,
+      Real.Gamma_add_one hμ.ne']
+    push_cast
+    simp only [mul_inv_rev, mul_assoc]
+  rw [kPlusPairing_eq_const_mul hC,
+    kPlusPairing_rpow_eq_Gamma_mul_pos (by linarith : -1 < μ) s hχ hs]
+  simp only [div_eq_mul_inv, Complex.ofReal_mul, Complex.ofReal_inv, kPlusPairing_const_mul]
+  rw [← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hΓ), one_mul]
+  have he : (fun t : ℝ => ((t ^ (μ - s) : ℝ) : ℂ) * (Real.Gamma (μ + 1 - s) : ℂ)⁻¹) =
+      fun t => (Real.Gamma (μ + 1 - s) : ℂ)⁻¹ * (t ^ (μ - s) : ℝ) :=
+    funext fun _ => mul_comm _ _
+  rw [he, kPlusPairing_const_mul]
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_log_pos {μ : ℝ} (hμ : 0 < μ) (s : ℕ)
+    {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
+    (-1 : ℂ) ^ s / (s.factorial : ℂ) *
+      kPlusPairing (s + 1) (riemannLiouvilleIntegral μ (fun t => (Real.log t : ℂ))) χ =
+        kPlusPairing 0 (fun t => (-1 : ℂ) ^ s / ((s.factorial : ℂ) * Real.Gamma (μ + 1)) *
+          iteratedDeriv (s + 1) (logRpowKernel μ) t) χ := by
+  have hC (t : ℝ) (ht : 0 < t) : riemannLiouvilleIntegral μ (fun t => (Real.log t : ℂ)) t =
+      (Real.Gamma (μ + 1) : ℂ)⁻¹ * logRpowKernel μ t := by
+    rw [riemannLiouvilleIntegral_eq_convolution, halfLineConvolution_powKernel_log hμ ht,
+      Real.Gamma_add_one hμ.ne']
+    push_cast
+    simp only [mul_inv_rev, mul_assoc]
+  rw [kPlusPairing_eq_const_mul hC,
+    kPlusPairing_eq_iteratedDeriv_pos (contDiffOn_logRpowKernel μ) hχ hs,
+    kPlusPairing_const_mul]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
+
+private theorem continuousOn_stieltjesRemainder_of_continuousOn {f : ℝ → ℂ}
+    (hf : ContinuousOn f (Ioi 0)) (α : ℝ) (a : ℕ → ℂ) (n : ℕ) :
+    ContinuousOn (stieltjesRemainder f α a n) (Ioi 0) := by
+  have hsum : ContinuousOn (fun t : ℝ => ∑ s ∈ range n, a s * ((t ^ (-(s + α)) : ℝ) : ℂ)) (Ioi 0) :=
+    continuousOn_finsetSum _ fun s _ =>
+      continuousOn_const.mul (contDiffOn_ofReal_rpow_on_positive (-(s + α))).continuousOn
+  have he : stieltjesRemainder f α a n =
+      f - fun t : ℝ => ∑ s ∈ range n, a s * ((t ^ (-(s + α)) : ℝ) : ℂ) :=
+    funext (stieltjesRemainder_def f α a n)
+  rw [he]
+  exact hf.sub hsum
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_rpow_pairing {α μ : ℝ}
+    (hα0 : 0 < α) (hα : α < 1) (hμ : 0 < μ) (s : ℕ) {χ : ℝ → ℂ}
+    (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) {ψ : ℝ → ℂ}
+    (hT : ∀ (n : ℕ) (g : ℝ → ℂ), (∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) →
+        kPlusPairing n (riemannLiouvilleIntegral μ g) χ = kPlusPairing n g ψ) :
+    powPairing α s ψ = kPlusPairing 0 (fun t : ℝ =>
+      ((Real.Gamma (1 - s - α) / Real.Gamma (μ + 1 - s - α) * t ^ (μ - s - α) : ℝ) : ℂ)) χ := by
+  have hs₀ : (-1 : ℂ) ^ s * (-1) ^ s = 1 := by rw [← mul_pow]; norm_num
+  have hp (R : ℝ) (hR : 0 < R) : IntegrableOn (fun t : ℝ => ((t ^ (-α) : ℝ) : ℂ)) (Ioc 0 R) := by
+    have he : rpowKernel (1 - α) = fun t : ℝ => ((t ^ (-α) : ℝ) : ℂ) := by
+      funext t
+      rw [rpowKernel_def, show 1 - α - 1 = -α by ring]
+    rw [← he]
+    exact integrableOn_rpowKernel (sub_pos.mpr hα) hR
+  calc
+    _ = ((-1 : ℂ) ^ s * (((ascPochhammer ℝ s).eval α : ℝ) : ℂ)⁻¹) *
+        kPlusPairing s (fun t : ℝ => ((t ^ (-α) : ℝ) : ℂ)) ψ := by
+          rw [powPairing_def, kPlusPairing]
+          ring_nf
+          linear_combination -(((ascPochhammer ℝ s).eval α : ℝ) : ℂ)⁻¹ *
+            (∫ t in Ioi (0 : ℝ), ((t ^ (-α) : ℝ) : ℂ) * iteratedDeriv s ψ t) * hs₀
+    _ = _ := by
+      rw [← hT s _ hp, kPlusPairing_riemannLiouvilleIntegral_rpow_pos hμ hα0 hα s hχ hs]
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_dirac_pairing {μ : ℝ} (hμ : 0 < μ)
+    {χ ψ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) (hψ : IsCompactTest ψ)
+    (hT : ∀ (n : ℕ) (g : ℝ → ℂ), (∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) →
+        kPlusPairing n (riemannLiouvilleIntegral μ g) χ = kPlusPairing n g ψ) (s : ℕ) :
+    diracDerivPairing s ψ = kPlusPairing 0 (fun t : ℝ =>
+      ((t ^ (μ - (s + 1)) / Real.Gamma (μ + 1 - (s + 1)) : ℝ) : ℂ)) χ := by
+  have h₁ (R : ℝ) (_hR : 0 < R) : IntegrableOn (fun _ : ℝ => (1 : ℂ)) (Ioc 0 R) :=
+    integrableOn_const (by simp)
+  rw [← kPlusPairing_one_eq_diracDerivPairing s hψ, ← hT (s + 1) _ h₁,
+    kPlusPairing_riemannLiouvilleIntegral_one_pos hμ (s + 1) hχ hs]
+  push_cast
+  rfl
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_log_pairing {μ : ℝ} (hμ : 0 < μ)
+    {χ ψ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0)
+    (hT : ∀ (n : ℕ) (g : ℝ → ℂ), (∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) →
+        kPlusPairing n (riemannLiouvilleIntegral μ g) χ = kPlusPairing n g ψ) (s : ℕ) :
+    logPowPairing s ψ = kPlusPairing 0 (fun t =>
+      (-1 : ℂ) ^ s / ((s.factorial : ℂ) * Real.Gamma (μ + 1)) *
+        iteratedDeriv (s + 1) (logRpowKernel μ) t) χ := by
+  have hs₀ : (-1 : ℂ) ^ s * (-1) ^ s = 1 := by rw [← mul_pow]; norm_num
+  have hL (R : ℝ) (hR : 0 < R) : IntegrableOn (fun t : ℝ => (Real.log t : ℂ)) (Ioc 0 R) := by
+    have hh := intervalIntegral.intervalIntegrable_log' (a := 0) (b := R)
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hR.le] at hh
+    exact hh.ofReal (𝕜 := ℂ)
+  calc
+    _ = (-1 : ℂ) ^ s / (s.factorial : ℂ) *
+        kPlusPairing (s + 1) (fun t => (Real.log t : ℂ)) ψ := by
+          rw [logPowPairing_def, kPlusPairing, pow_succ]
+          simp only [div_eq_mul_inv]
+          linear_combination ((s.factorial : ℂ))⁻¹ *
+            (∫ t in Ioi (0 : ℝ), (Real.log t : ℂ) * iteratedDeriv (s + 1) ψ t) * hs₀
+    _ = _ := by rw [← hT (s + 1) _ hL, kPlusPairing_riemannLiouvilleIntegral_log_pos hμ s hχ hs]
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_remainder_pairing {f : ℝ → ℂ} {α : ℝ}
+    {a : ℕ → ℂ} (hf : IsStieltjesExpansion f α a) (hc : ContinuousOn f (Ioi 0))
+    {μ : ℝ} {n : ℕ} (hn : 1 ≤ n) {χ ψ : ℝ → ℂ}
+    (hT : ∀ (n : ℕ) (g : ℝ → ℂ), (∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) →
+        kPlusPairing n (riemannLiouvilleIntegral μ g) χ = kPlusPairing n g ψ) :
+    remainderPairing n (stieltjesRemainder f α a n) ψ =
+      kPlusPairing n (riemannLiouvilleIntegral μ
+        (repeatedRemainder n (stieltjesRemainder f α a n))) χ := by
+  let r := stieltjesRemainder f α a n
+  have hR (R : ℝ) (hR : 0 < R) : IntegrableOn (repeatedRemainder n r) (Ioc 0 R) := by
+    simpa only [Nat.sub_zero, pow_zero, Complex.ofReal_one, one_mul] using
+      integrableOn_pow_mul_repeatedRemainder
+        (continuousOn_stieltjesRemainder_of_continuousOn hc α a n) (Nat.zero_le n)
+        (integrableOn_pow_mul_norm_stieltjesRemainder hf n) hR
+  rw [hT n _ hR]
+  have he : repeatedRemainder n r = repeatedTailIntegral n r := by
+    funext t
+    rw [repeatedRemainder_def, ite_eq_right (by omega : n ≠ 0)]
+  simp only [he, remainderPairing_def, kPlusPairing, r]
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_eq_of_lt_one_test {f : ℝ → ℂ} {α : ℝ}
+    {a : ℕ → ℂ} (hf : IsStieltjesExpansion f α a) (hc : ContinuousOn f (Ioi 0)) (hα : α < 1)
+    {M : ℂ → ℂ} (hM : IsMellinContinuation f α M) {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n)
+    {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
+    kPlusPairing 0 (riemannLiouvilleIntegral μ f) χ =
+      ∑ s ∈ range n, a s * kPlusPairing 0 (fun t : ℝ =>
+        ((Real.Gamma (1 - s - α) / Real.Gamma (μ + 1 - s - α) * t ^ (μ - s - α) : ℝ) : ℂ)) χ -
+      ∑ s ∈ Icc 1 n, stieltjesDeltaCoeff M s * kPlusPairing 0 (fun t : ℝ =>
+        ((t ^ (μ - s) / Real.Gamma (μ + 1 - s) : ℝ) : ℂ)) χ +
+      kPlusPairing n (riemannLiouvilleIntegral μ
+        (repeatedRemainder n (stieltjesRemainder f α a n))) χ := by
+  obtain ⟨ψ, hψ, hT⟩ := exists_riemannLiouvilleIntegral_compactTest hμ hχ
+  have hA := functionPairing_eq_of_lt_one hf hα hM hn (hψ.2.toSchwartzMap hψ.1)
+  have hcoe : (⇑(hψ.2.toSchwartzMap hψ.1) : ℝ → ℂ) = ψ := rfl
+  rw [hcoe] at hA
+  have hleft := hT 0 f hf.locallyIntegrable
+  have he : kPlusPairing 0 f ψ = functionPairing f ψ := by
+    simp only [kPlusPairing, functionPairing_def, iteratedDeriv_zero, pow_zero, one_mul]
+  rw [he] at hleft
+  rw [hleft, hA, kPlusPairing_riemannLiouvilleIntegral_remainder_pairing hf hc hn hT]
+  have hP (s : ℕ) : powPairing α s ψ = kPlusPairing 0 (fun t : ℝ =>
+      ((Real.Gamma (1 - s - α) / Real.Gamma (μ + 1 - s - α) * t ^ (μ - s - α) : ℝ) : ℂ)) χ :=
+    kPlusPairing_riemannLiouvilleIntegral_rpow_pairing hf.alpha_pos hα hμ s hχ hs hT
+  simp_rw [hP]
+  congr 1
+  congr 1
+  refine sum_congr rfl fun s hsn => ?_
+  have h₁ : 1 ≤ s := (Finset.mem_Icc.mp hsn).1
+  have hh := kPlusPairing_riemannLiouvilleIntegral_dirac_pairing hμ hχ hs hψ hT (s - 1)
+  have hsc : ((s - 1 : ℕ) : ℝ) + 1 = (s : ℝ) := by exact_mod_cast Nat.sub_add_cancel h₁
+  rw [hsc] at hh
+  rw [hh]
+
+private theorem kPlusPairing_riemannLiouvilleIntegral_eq_of_eq_one_test {f : ℝ → ℂ}
+    {a : ℕ → ℂ} (hf : IsStieltjesExpansion f 1 a) (hc : ContinuousOn f (Ioi 0))
+    {M : ℂ → ℂ} (hM : IsMellinContinuation f 1 M) {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n)
+    {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
+    kPlusPairing 0 (riemannLiouvilleIntegral μ f) χ =
+      ∑ s ∈ range n, a s * kPlusPairing 0 (fun t =>
+        (-1 : ℂ) ^ s / ((s.factorial : ℂ) * Real.Gamma (μ + 1)) *
+          iteratedDeriv (s + 1) (logRpowKernel μ) t) χ -
+      ∑ s ∈ range n, stieltjesLogDeltaCoeff M a s * kPlusPairing 0 (fun t : ℝ =>
+        ((t ^ (μ - (s + 1)) / Real.Gamma (μ - s) : ℝ) : ℂ)) χ +
+      kPlusPairing n (riemannLiouvilleIntegral μ
+        (repeatedRemainder n (stieltjesRemainder f 1 a n))) χ := by
+  obtain ⟨ψ, hψ, hT⟩ := exists_riemannLiouvilleIntegral_compactTest hμ hχ
+  have hA := functionPairing_eq_of_eq_one hf hM hn (hψ.2.toSchwartzMap hψ.1)
+  have hcoe : (⇑(hψ.2.toSchwartzMap hψ.1) : ℝ → ℂ) = ψ := rfl
+  rw [hcoe] at hA
+  have hleft := hT 0 f hf.locallyIntegrable
+  have he : kPlusPairing 0 f ψ = functionPairing f ψ := by
+    simp only [kPlusPairing, functionPairing_def, iteratedDeriv_zero, pow_zero, one_mul]
+  rw [he] at hleft
+  rw [hleft, hA, kPlusPairing_riemannLiouvilleIntegral_remainder_pairing hf hc hn hT]
+  have hL (s : ℕ) := kPlusPairing_riemannLiouvilleIntegral_log_pairing hμ hχ hs hT s
+  have hD (s : ℕ) : diracDerivPairing s ψ = kPlusPairing 0 (fun t : ℝ =>
+      ((t ^ (μ - (s + 1)) / Real.Gamma (μ - s) : ℝ) : ℂ)) χ := by
+    have hh := kPlusPairing_riemannLiouvilleIntegral_dirac_pairing hμ hχ hs hψ hT s
+    rwa [show μ + 1 - ((s : ℝ) + 1) = μ - s by ring] at hh
+  simp_rw [hL, hD]
+
+private theorem continuousOn_riemannLiouvilleIntegral {f : ℝ → ℂ} {μ : ℝ} (hμ : 0 < μ)
+    (hf : ContinuousOn f (Ioi 0)) (hI : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R)) :
+    ContinuousOn (riemannLiouvilleIntegral μ f) (Ioi 0) := by
+  have he := funext (riemannLiouvilleIntegral_eq_convolution μ f)
+  have hK : ContinuousOn (rpowKernel μ) (Ioi 0) := by
+    change ContinuousOn (fun t : ℝ => ((t ^ (μ - 1) : ℝ) : ℂ)) (Ioi 0)
+    exact (contDiffOn_ofReal_rpow_on_positive (μ - 1)).continuousOn
+  rw [he]
+  exact continuousOn_const.mul (continuousOn_halfLineConvolution hK hf
+    (fun _ => integrableOn_rpowKernel hμ) hI)
+
+private theorem continuousOn_fractionalRemainder {f : ℝ → ℂ} {μ : ℝ} (hμ : 0 < μ)
+    (hf : ContinuousOn f (Ioi 0)) (n : ℕ)
+    (hP : IntegrableOn (fun τ : ℝ => τ ^ n * ‖f τ‖ / (1 + τ)) (Ioi 0)) :
+    ContinuousOn (fun t => fractionalRemainder μ f n t) (Ioi 0) := by
+  simp only [fractionalRemainder_def]
+  refine continuousOn_finsetSum _ fun j hj => continuousOn_const.mul ?_
+  have hjn : j ≤ n := Nat.le_of_lt_succ (mem_range.mp hj)
+  exact continuousOn_riemannLiouvilleIntegral hμ
+    ((by fun_prop : Continuous (fun t : ℝ => ((t ^ (n - j) : ℝ) : ℂ))).continuousOn.mul
+      (continuousOn_repeatedRemainder hf hjn hP)) (fun R hR => by
+        simpa only [Nat.sub_sub_self hjn] using
+          integrableOn_pow_mul_repeatedRemainder hf (Nat.sub_le n j) hP hR)
+
+private theorem kPlusPairing_zero_mul_test (f r φ : ℝ → ℂ) :
+    kPlusPairing 0 f (fun t => r t * φ t) = kPlusPairing 0 (fun t => r t * f t) φ := by
+  simp only [kPlusPairing, iteratedDeriv_zero, pow_zero, one_mul]
+  refine setIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) fun t _ => ?_
+  ring
+
+/-- The weighted distributional expansion against positive tests determines the pointwise
+fractional expansion for continuous data. -/
+private theorem riemannLiouvilleIntegral_eq_of_pairing {μ : ℝ} (hμ : 0 < μ) (n : ℕ)
+    {f r : ℝ → ℂ} (hf : ContinuousOn f (Ioi 0)) (hr : ContinuousOn r (Ioi 0))
+    (hfI : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R))
+    (hrI : IntegrableOn (fun τ : ℝ => τ ^ n * ‖r τ‖ / (1 + τ)) (Ioi 0))
+    (S T : Finset ℕ) {A B : ℕ → ℝ → ℂ}
+    (hA : ∀ j ∈ S, ContinuousOn (A j) (Ioi 0)) (hB : ∀ j ∈ T, ContinuousOn (B j) (Ioi 0))
+    (h : ∀ χ, IsCompactTest χ → tsupport χ ⊆ Ioi 0 →
+      kPlusPairing 0 (riemannLiouvilleIntegral μ f) χ =
+        ∑ j ∈ S, kPlusPairing 0 (A j) χ - ∑ j ∈ T, kPlusPairing 0 (B j) χ +
+          kPlusPairing n (riemannLiouvilleIntegral μ (repeatedRemainder n r)) χ)
+    {x : ℝ} (hx : 0 < x) :
+    riemannLiouvilleIntegral μ f x = ∑ j ∈ S, A j x - ∑ j ∈ T, B j x +
+      ((x ^ n : ℝ) : ℂ)⁻¹ * fractionalRemainder μ r n x := by
+  let w (t : ℝ) : ℂ := (t : ℂ) ^ n
+  let L (t : ℝ) := w t * riemannLiouvilleIntegral μ f t
+  let R (t : ℝ) := fractionalRemainder μ r n t
+  let K (t : ℝ) := (∑ j ∈ S, w t * A j t) - (∑ j ∈ T, w t * B j t) + R t
+  have hw : ContDiff ℝ (⊤ : ℕ∞) w := Complex.ofRealCLM.contDiff.pow n
+  have hAc (j : ℕ) (hj : j ∈ S) : ContinuousOn (fun t => w t * A j t) (Ioi 0) :=
+    hw.continuous.continuousOn.mul (hA j hj)
+  have hBc (j : ℕ) (hj : j ∈ T) : ContinuousOn (fun t => w t * B j t) (Ioi 0) :=
+    hw.continuous.continuousOn.mul (hB j hj)
+  have hRc : ContinuousOn R (Ioi 0) := continuousOn_fractionalRemainder hμ hr n hrI
+  have hLc : ContinuousOn L (Ioi 0) :=
+    hw.continuous.continuousOn.mul (continuousOn_riemannLiouvilleIntegral hμ hf hfI)
+  have hKc : ContinuousOn K (Ioi 0) :=
+    ((continuousOn_finsetSum _ hAc).sub (continuousOn_finsetSum _ hBc)).add hRc
+  have heq : EqOn L K (Ioi 0) := by
+    apply eqOn_of_kPlusPairing_zero_eq hLc hKc
+    intro φ hφ hs
+    let χ (t : ℝ) := w t * φ t
+    have hχ : IsCompactTest χ := ⟨hw.mul hφ.1, hφ.2.mul_left⟩
+    have hχs : tsupport χ ⊆ Ioi 0 := tsupport_mul_subset_right.trans hs
+    have hh := h χ hχ hχs
+    change kPlusPairing 0 (riemannLiouvilleIntegral μ f) (fun t => w t * φ t) =
+      ∑ j ∈ S, kPlusPairing 0 (A j) (fun t => w t * φ t) -
+      ∑ j ∈ T, kPlusPairing 0 (B j) (fun t => w t * φ t) +
+      kPlusPairing n (riemannLiouvilleIntegral μ (repeatedRemainder n r))
+        (fun t => (t : ℂ) ^ n * φ t) at hh
+    rw [kPlusPairing_riemannLiouvilleIntegral_repeatedRemainder hr hμ n hrI hφ] at hh
+    simp_rw [kPlusPairing_zero_mul_test] at hh
+    rw [show kPlusPairing 0 L φ = _ from hh]
+    have hAi (j : ℕ) (hj : j ∈ S) : IntegrableOn (fun t => w t * A j t * φ t) (Ioi 0) :=
+      (integrable_mul_of_continuousOn_of_tsupport_subset
+        (hAc j hj) hφ.1.continuous hφ.2 hs).integrableOn
+    have hBi (j : ℕ) (hj : j ∈ T) : IntegrableOn (fun t => w t * B j t * φ t) (Ioi 0) :=
+      (integrable_mul_of_continuousOn_of_tsupport_subset
+        (hBc j hj) hφ.1.continuous hφ.2 hs).integrableOn
+    have hRi : IntegrableOn (fun t => R t * φ t) (Ioi 0) :=
+      (integrable_mul_of_continuousOn_of_tsupport_subset hRc hφ.1.continuous hφ.2 hs).integrableOn
+    have hAS := integrable_finsetSum S hAi
+    have hBS := integrable_finsetSum T hBi
+    simp only [K, kPlusPairing, iteratedDeriv_zero, pow_zero, one_mul, add_mul, sub_mul, sum_mul]
+    have he := integral_add (hAS.sub hBS) hRi
+    simp only [Pi.sub_apply] at he
+    rw [he, integral_sub hAS hBS, integral_finsetSum _ hAi, integral_finsetSum _ hBi]
+  have hneq : w x ≠ 0 := pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hx.ne')
+  apply (mul_right_injective₀ hneq)
+  push_cast
+  have hh : w x * riemannLiouvilleIntegral μ f x = K x := heq hx
+  rw [hh]
+  change K x = w x * (∑ j ∈ S, A j x - ∑ j ∈ T, B j x + (w x)⁻¹ * R x)
+  simp only [K, mul_add, mul_sub, Finset.mul_sum, ← mul_assoc, mul_inv_cancel₀ hneq, one_mul]
+
 /-- DLMF 2.6.45 (with 2.6.47; the function form of the distributional identity 2.6.43): for
 `f` continuous on `(0, ∞)`, `0 < α < 1`, `μ > 0`, `n ≥ 1` and `x > 0`,
 `I^μ f(x) = ∑_{s<n} a_s Γ(1-s-α)/Γ(μ+1-s-α) x^{μ-s-α} - ∑_{s=1}^{n} c_s/Γ(μ+1-s) x^{μ-s}
@@ -566,7 +936,25 @@ theorem riemannLiouvilleIntegral_eq_of_lt_one {f : ℝ → ℂ} {α : ℝ} {a : 
           x ^ (μ - s - α) : ℝ) -
         ∑ s ∈ Icc 1 n, stieltjesDeltaCoeff M s * (x ^ (μ - s) / Real.Gamma (μ + 1 - s) : ℝ) +
         ((x ^ n : ℝ) : ℂ)⁻¹ * fractionalRemainder μ (stieltjesRemainder f α a n) n x := by
-  sorry
+  let A (s : ℕ) (t : ℝ) := a s * ((Real.Gamma (1 - s - α) / Real.Gamma (μ + 1 - s - α) *
+    t ^ (μ - s - α) : ℝ) : ℂ)
+  let B (s : ℕ) (t : ℝ) := stieltjesDeltaCoeff M s *
+    ((t ^ (μ - s) / Real.Gamma (μ + 1 - s) : ℝ) : ℂ)
+  have hA (s : ℕ) (_hs : s ∈ range n) : ContinuousOn (A s) (Ioi 0) := by
+    simp only [A, Complex.ofReal_mul]
+    exact continuousOn_const.mul
+      (continuousOn_const.mul (contDiffOn_ofReal_rpow_on_positive (μ - s - α)).continuousOn)
+  have hB (s : ℕ) (_hs : s ∈ Finset.Icc 1 n) : ContinuousOn (B s) (Ioi 0) := by
+    simp only [B, div_eq_mul_inv, Complex.ofReal_mul, Complex.ofReal_inv]
+    exact continuousOn_const.mul
+      ((contDiffOn_ofReal_rpow_on_positive (μ - s)).continuousOn.mul continuousOn_const)
+  have hr := continuousOn_stieltjesRemainder_of_continuousOn hcont α a n
+  have hP := integrableOn_pow_mul_norm_stieltjesRemainder hf n
+  refine riemannLiouvilleIntegral_eq_of_pairing hμ n hcont hr hf.locallyIntegrable hP
+    (range n) (Icc 1 n) hA hB ?_ hx
+  intro χ hχ hs
+  simpa only [A, B, kPlusPairing_const_mul] using
+    kPlusPairing_riemannLiouvilleIntegral_eq_of_lt_one_test hf hcont hα hM hμ hn hχ hs
 
 /-- DLMF 2.6.46 (with 2.6.47; the function form of 2.6.44): for `f` continuous on `(0, ∞)`,
 `α = 1`, `μ > 0`, `n ≥ 1` and `x > 0`,
@@ -583,7 +971,33 @@ theorem riemannLiouvilleIntegral_eq_of_eq_one {f : ℝ → ℂ} {a : ℕ → ℂ
         ∑ s ∈ range n, stieltjesLogDeltaCoeff M a s *
           (x ^ (μ - (s + 1)) / Real.Gamma (μ - s) : ℝ) +
         ((x ^ n : ℝ) : ℂ)⁻¹ * fractionalRemainder μ (stieltjesRemainder f 1 a n) n x := by
-  sorry
+  let A (s : ℕ) (t : ℝ) := (-1 : ℂ) ^ s * a s / ((s.factorial : ℂ) * Real.Gamma (μ + 1)) *
+    iteratedDeriv (s + 1) (logRpowKernel μ) t
+  let B (s : ℕ) (t : ℝ) := stieltjesLogDeltaCoeff M a s *
+    ((t ^ (μ - (s + 1)) / Real.Gamma (μ - s) : ℝ) : ℂ)
+  have hIter (j : ℕ) {g : ℝ → ℂ} (hg : ContDiffOn ℝ (⊤ : ℕ∞) g (Ioi 0)) :
+      ContinuousOn (iteratedDeriv j g) (Ioi 0) := by
+    induction j generalizing g with
+    | zero => simpa only [iteratedDeriv_zero] using hg.continuousOn
+    | succ j ih => rw [iteratedDeriv_succ']; exact ih (hg.deriv_of_isOpen isOpen_Ioi (by simp))
+  have hA (s : ℕ) (_hs : s ∈ range n) : ContinuousOn (A s) (Ioi 0) :=
+    continuousOn_const.mul (hIter (s + 1) (contDiffOn_logRpowKernel μ))
+  have hB (s : ℕ) (_hs : s ∈ range n) : ContinuousOn (B s) (Ioi 0) := by
+    simp only [B, div_eq_mul_inv, Complex.ofReal_mul, Complex.ofReal_inv]
+    exact continuousOn_const.mul
+      ((contDiffOn_ofReal_rpow_on_positive (μ - (s + 1))).continuousOn.mul continuousOn_const)
+  have hr := continuousOn_stieltjesRemainder_of_continuousOn hcont 1 a n
+  have hP := integrableOn_pow_mul_norm_stieltjesRemainder hf n
+  refine riemannLiouvilleIntegral_eq_of_pairing hμ n hcont hr hf.locallyIntegrable hP
+    (range n) (range n) hA hB ?_ hx
+  intro χ hχ hs
+  have hAc (s : ℕ) : A s = fun t => a s * ((-1 : ℂ) ^ s /
+      ((s.factorial : ℂ) * Real.Gamma (μ + 1)) * iteratedDeriv (s + 1) (logRpowKernel μ) t) := by
+    funext t
+    dsimp [A]
+    ring
+  simpa only [hAc, B, kPlusPairing_const_mul] using
+    kPlusPairing_riemannLiouvilleIntegral_eq_of_eq_one_test hf hcont hM hμ hn hχ hs
 
 /-! ### Example: `f(t) = t^{1-α}/(1+t)` -/
 

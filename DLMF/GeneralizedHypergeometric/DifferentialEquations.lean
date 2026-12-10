@@ -15,6 +15,7 @@ import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 public import DLMF.GeneralizedHypergeometric.DifferentialOperators
 public import DLMF.GeneralizedHypergeometric.FrobeniusZero
+public import DLMF.GeneralizedHypergeometric.InfinityConnection
 
 /-!
 # Differential equations of `ₚF_q` (DLMF §16.8)
@@ -489,32 +490,6 @@ theorem generalizedFrobeniusZero_resonant {p q : ℕ} (a : Fin p → ℂ) (b : F
         ∀ i z, z ∈ Complex.slitPlane ∩ Metric.ball 0 r →
           F i z = ∑ j, ∑ k, z ^ generalizedFrobeniusRoot b j *
             Complex.log z ^ k.val * A i j k z := by
-  sorry
-
-/-- The connection formula on both correlated closed log(-z) cut sides. -/
-@[dlmf 16.8.E8]
-theorem generalizedHypergeometric_infinity_connection {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
-    (hb : LowerParametersRegular (parametersOfFin b))
-    (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, a i - a j ≠ n)
-    {w : ℂ} (hw : |w.im| ≤ Real.pi) (hz : -Complex.exp w ≠ 1) :
-    generalizedHGNegativeLog (parametersOfFin a) (parametersOfFin b) w =
-      ∑ j, generalizedInfinityConnectionCoeff a b j * generalizedFrobeniusInfinityLog a b j w := by
-  sorry
-
-/-- The convergent displaced-center expansion with correlated principal branches and all regularized
-finite inner polynomials. -/
-@[dlmf 16.8.E9]
-theorem generalizedHypergeometric_centered_infinity_connection {q : ℕ} (a : Fin (q + 1) → ℂ)
-    (b : Fin q → ℂ)
-    (ha : LowerParametersRegular (parametersOfFin a))
-        (hb : LowerParametersRegular (parametersOfFin b))
-    (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, a i - a j ≠ n)
-    (z₀ : ℂ) {z : ℂ} (hz : z ∈ generalizedCenteredInfinityDomain z₀) :
-    ∃ v : Fin (q + 1) → ℂ,
-      (∀ j, HasSum (generalizedCenteredInfinityTerm a b z₀ z j) (v j)) ∧
-      gammaProduct (parametersOfFin a) *
-          regularizedGeneralizedHypergeometric (parametersOfFin a) (parametersOfFin b) z =
-        ∑ j, (z₀ - z) ^ (-a j) * v j := by
   sorry
 
 /-- Resonant infinity exponents admit a fundamental system with power series in 1/z

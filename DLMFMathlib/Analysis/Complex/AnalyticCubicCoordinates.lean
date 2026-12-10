@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import DLMFMathlib.Analysis.Analytic.PartialDerivatives
 import DLMFMathlib.Analysis.Complex.ClosedDiskAlgebra
 import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Defs
@@ -466,36 +467,59 @@ private theorem deriv_deriv_deriv_eq_two_mul_deriv_pow_three {𝕜 : Type*} [Non
 /-- The partial derivative `∂_w T(a, w)` of a jointly analytic function is jointly analytic. -/
 theorem analyticAt_deriv_partial {T : ℂ → ℂ → ℂ} {a w : ℂ}
     (hT : AnalyticAt ℂ (fun v : ℂ × ℂ => T v.1 v.2) (a, w)) :
-    AnalyticAt ℂ (fun v : ℂ × ℂ => deriv (T v.1) v.2) (a, w) := by
-  set T₂ : ℂ × ℂ → ℂ := fun v => T v.1 v.2
-  have hF : AnalyticAt ℂ (fun v => fderiv ℂ T₂ v ((0, 1) : ℂ × ℂ)) (a, w) :=
-    (ContinuousLinearMap.apply ℂ ℂ ((0, 1) : ℂ × ℂ)).analyticAt _ |>.comp hT.fderiv
-  refine hF.congr ?_
-  filter_upwards [hT.eventually_analyticAt] with v hv
-  have hlin : HasDerivAt (fun y : ℂ => ((v.1, y) : ℂ × ℂ)) ((0, 1) : ℂ × ℂ) v.2 :=
-    HasDerivAt.prodMk (hasDerivAt_const v.2 v.1) (hasDerivAt_id v.2)
-  exact (HasFDerivAt.comp_hasDerivAt (f := fun y : ℂ => ((v.1, y) : ℂ × ℂ)) (x := v.2)
-    hv.differentiableAt.hasFDerivAt hlin).deriv.symm
+    AnalyticAt ℂ (fun v : ℂ × ℂ => deriv (T v.1) v.2) (a, w) :=
+  hT.deriv_second
 
-private theorem invertible_partial_of_deriv_ne_zero {f : ℂ × ℂ → ℂ}
-    (h : AnalyticAt ℂ f (0, 0)) (hne : deriv (fun z => f (0, z)) 0 ≠ 0) :
-    (fderiv ℂ f (0, 0) ∘L ContinuousLinearMap.inr ℂ ℂ ℂ).IsInvertible := by
-  let L := fderiv ℂ f (0, 0)
-  let b := deriv (fun z => f (0, z)) 0
-  have hlin : HasDerivAt (fun z : ℂ => ((0, z) : ℂ × ℂ)) (0, 1) 0 :=
-    (hasDerivAt_const _ _).prodMk (hasDerivAt_id _)
-  have heq : L (0, 1) = b :=
-    (h.differentiableAt.hasFDerivAt.comp_hasDerivAt 0 hlin).deriv.symm
-  have happly (z : ℂ) : (L ∘L ContinuousLinearMap.inr ℂ ℂ ℂ) z = z * b := by
-    change L (0, z) = z * b
-    rw [show ((0, z) : ℂ × ℂ) = z • ((0, 1) : ℂ × ℂ) by simp, map_smul, heq, smul_eq_mul]
-  refine ContinuousLinearMap.isInvertible_iff_bijective.mpr ⟨?_, ?_⟩
-  · intro x y he
-    rw [happly, happly] at he
-    exact mul_right_cancel₀ hne he
-  · intro y
-    refine ⟨y / b, ?_⟩
-    rw [happly, div_mul_cancel₀ _ hne]
+/-- A cubic root with positive real part agrees with the nonnegative real root of the same
+real cube. -/
+theorem eq_of_cube_eq_ofReal_and_re_pos {z : ℂ} {r : ℝ} (hr : 0 ≤ r)
+    (hz : z ^ 3 = (r : ℂ) ^ 3) (hre : 0 < z.re) : z = (r : ℂ) := by
+  rw [← sub_eq_zero] at hz
+  have he : (z - (r : ℂ)) * (z ^ 2 + (r : ℂ) * z + (r : ℂ) ^ 2) = 0 := by
+    linear_combination hz
+  rcases mul_eq_zero.mp he with hn | hq
+  · exact sub_eq_zero.mp hn
+  · have him := congrArg Complex.im hq
+    simp only [pow_two, Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re,
+      zero_mul, mul_zero, add_zero, Complex.zero_im] at him
+    have hmi : (2 * z.re + r) * z.im = 0 := by linear_combination him
+    have hzi := (mul_eq_zero.mp hmi).resolve_left (by positivity : 2 * z.re + r ≠ 0)
+    have he := congrArg Complex.re hq
+    simp only [pow_two, Complex.add_re, Complex.mul_re, Complex.ofReal_im, Complex.ofReal_re,
+      hzi, mul_zero, sub_zero, Complex.zero_re] at he
+    nlinarith [mul_nonneg hr hre.le, sq_nonneg r]
+
+/-- A square or cubic root of a real power agrees with the real root when their real parts
+have the same sign. -/
+theorem eq_of_pow_eq_ofReal_of_sign {x : ℂ} {m : ℕ} (hm : m = 2 ∨ m = 3) {y : ℝ}
+    (he : x ^ m = (y : ℂ) ^ m) (hs : SignType.sign x.re = SignType.sign y) : x = (y : ℂ) := by
+  by_cases hy : y = 0
+  · subst y
+    have hm' : m ≠ 0 := by rcases hm with rfl | rfl <;> decide
+    simp only [Complex.ofReal_zero, zero_pow hm', pow_eq_zero_iff hm'] at he ⊢
+    exact he
+  · have hyc : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy
+    let z := x / (y : ℂ)
+    have hz : z ^ m = 1 := by dsimp only [z]; rw [div_pow, he, div_self (pow_ne_zero _ hyc)]
+    have hprod : 0 < x.re * y := by
+      rcases lt_or_gt_of_ne hy with h | h
+      · have hx : x.re < 0 := sign_eq_neg_one_iff.mp (hs.trans (sign_neg h))
+        exact mul_pos_of_neg_of_neg hx h
+      · have hx : 0 < x.re := sign_eq_one_iff.mp (hs.trans (sign_pos h))
+        exact mul_pos hx h
+    have hzre : 0 < z.re := by
+      dsimp only [z]
+      rw [Complex.div_re]
+      simp only [Complex.ofReal_im, Complex.ofReal_re, mul_zero, zero_div, add_zero]
+      exact div_pos hprod (Complex.normSq_pos.mpr hyc)
+    have hz₁ : z = 1 := by
+      rcases hm with rfl | rfl
+      · have h := sq_eq_sq_iff_eq_or_eq_neg.mp (hz.trans (one_pow _).symm)
+        refine h.resolve_right fun he => ?_
+        rw [he, Complex.neg_re, Complex.one_re] at hzre
+        linarith
+      · exact eq_of_cube_eq_ofReal_and_re_pos zero_le_one (by simpa using hz) hzre
+    exact (div_eq_iff hyc).mp hz₁ |>.trans (one_mul _)
 
 private theorem inverse_cubic_coordinate {p : ℂ → ℂ → ℂ}
     {w : ℂ × ℂ → ℂ} {ζ c : ℂ → ℂ}
@@ -514,7 +538,7 @@ private theorem inverse_cubic_coordinate {p : ℂ → ℂ → ℂ}
       (∀ a ∈ Metric.ball 0 ε, ∀ w ∈ Metric.ball 0 ε, deriv (T a) w ≠ 0 ∧
         p a (T a w) = w ^ 3 / 3 - ζ a * w + c a) := by
   let H := hw.hasStrictFDerivAt
-  have hi := invertible_partial_of_deriv_ne_zero hw hwd
+  have hi := hw.isInvertible_fderiv_inr_of_deriv_ne_zero hwd
   let v := H.jointImplicitFunctionOfProdDomain hi
   have hva : AnalyticAt ℂ v (0, 0) := by
     simpa [hw0, v] using H.analyticAt_jointImplicitFunctionOfProdDomain hi hw

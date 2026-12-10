@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.DifferentialEquations
+public import DLMF.GeneralizedHypergeometric.AsymptoticResidues
 import DLMFMathlib.Analysis.Complex.BarnesResidue
 public import TauCeti.Analysis.Contour.Residue.Basic
 public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
@@ -101,38 +102,6 @@ def generalizedETermLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w :
   (2 * Real.pi : ℂ) ^ (((p : ℂ) - q) / 2) * κ ^ (-ν - 1 / 2) *
     Complex.exp (κ * Complex.exp (w / κ)) * generalizedAsymptoticC a b k *
     Complex.exp ((ν - k) * (Complex.log κ + w / κ))
-
-/-- The formal algebraic simple-pole term H_(p,q) on logarithm sheet w (16.11.2). -/
-@[expose,
-  dlmf 16.11.E2]
-def generalizedHTermLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
-    (w : ℂ) (jk : Fin p × ℕ) : ℂ :=
-  (-1 : ℂ) ^ jk.2 / jk.2.factorial * Gamma (a jk.1 + jk.2) *
-    (∏ i ∈ univ.erase jk.1, Gamma (a i - a jk.1 - jk.2)) /
-    gammaProduct (shiftParameters (parametersOfFin b) (-a jk.1 - jk.2)) *
-    Complex.exp ((-a jk.1 - jk.2) * w)
-
-/-- The distinct upper-pole set, which does not count resonant coincidences twice. -/
-@[expose]
-def generalizedHPoleSet {p : ℕ} (a : Fin p → ℂ) : Set ℂ :=
-  {s | ∃ j : Fin p, ∃ k : ℕ, s = -a j - k}
-
-/-- The algebraic formal term at any pole, including logarithmic multiple-pole terms. -/
-@[expose]
-def generalizedHResidueLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w s : ℂ) : ℂ :=
-  TauCeti.Contour.residue (barnesKernelLog (parametersOfFin a) (parametersOfFin b) w) s
-
-/-- A finite set of distinct algebraic poles through order N. -/
-@[expose]
-def generalizedHPoleTrunc {p : ℕ} (a : Fin p → ℂ) (N : ℕ) : Finset ℂ := by
-  classical
-  exact ((Finset.univ : Finset (Fin p)).product (Finset.range N)).image
-      (fun jk : Fin p × ℕ => -a jk.1 - jk.2)
-
-/-- The finite algebraic expansion, retaining full residues at resonant poles. -/
-@[expose]
-def generalizedHTruncLog {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (w : ℂ) (N : ℕ) : ℂ :=
-  ∑ s ∈ generalizedHPoleTrunc a N, generalizedHResidueLog a b w s
 
 /-- The exponential remainder scale, with its branch fixed by w. -/
 @[expose]

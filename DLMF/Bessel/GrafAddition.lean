@@ -120,7 +120,6 @@ theorem hasSum_besselJ_graf (n : ℤ) {u v w α χ : ℂ} (hc : w * cos χ = u -
   have hG : ∀ θ, G θ = exp (I * u * sin θ) *
       exp (v / 2 * (-Ea * τ θ - (-Ea * τ θ)⁻¹)) := by
     intro θ
-    have h1 := hτ0 θ
     have key : w / 2 * (E * τ θ - (E * τ θ)⁻¹) =
         u / 2 * (τ θ - (τ θ)⁻¹) + v / 2 * (-Ea * τ θ - (-Ea * τ θ)⁻¹) := by
       rw [mul_inv, mul_inv, ← neg_inv, hEinv, hEainv]
@@ -128,7 +127,7 @@ theorem hasSum_besselJ_graf (n : ℤ) {u v w α χ : ℂ} (hc : w * cos χ = u -
     have hs' : u / 2 * (τ θ - (τ θ)⁻¹) = I * u * sin θ := half_mul_exp_sub_inv_eq_I_mul_sin u θ
     simp only [G]
     rw [key, exp_add, hs']
-  have hπ : (2 * π : ℂ) ≠ 0 := mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)
+  have _hπ : (2 * π : ℂ) ≠ 0 := mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)
   -- first evaluation of `∫ G e^{-inθ}`
   set F1 : ℤ → ℝ → ℂ := fun m θ => besselJ m w * E ^ m * exp (I * (m - n : ℤ) * θ)
   have h1 : HasSum (fun m => ∫ θ in (0 : ℝ)..2 * π, F1 m θ)
@@ -241,5 +240,43 @@ theorem hasSum_besselJ_graf (n : ℤ) {u v w α χ : ℂ} (hc : w * cos χ = u -
       rw [← zpow_add₀ (by norm_num), ← two_mul, zpow_mul]; norm_num
     linear_combination -(besselJ ((n + k : ℤ) : ℂ) u * besselJ (k : ℂ) v * exp (I * k * α)) * hk
   · simp only [E]; rw [← exp_int_mul]; ring_nf
+
+/-- Graf's identity at order zero, with the squared third side as geometric input. -/
+theorem hasSum_besselJ_graf_zero_of_sq {u v w α : ℂ} (hw : w ≠ 0)
+    (hsq : w ^ 2 = u ^ 2 + v ^ 2 - 2 * u * v * cos α) :
+    HasSum (fun k : ℤ => besselJ k u * besselJ k v * exp (I * k * α)) (besselJ 0 w) := by
+  let A := u - v * exp (-(I * α))
+  let B := u - v * exp (I * α)
+  have he : A * B = w ^ 2 := by
+    have H := Complex.exp_add (-(I * α)) (I * α)
+    rw [neg_add_cancel, exp_zero] at H
+    rw [hsq, Complex.cos]
+    rw [show α * I = I * α by ring, show -α * I = -(I * α) by ring]
+    dsimp only [A, B]
+    linear_combination -(v ^ 2) * H
+  have ha : A ≠ 0 := left_ne_zero_of_mul (he ▸ pow_ne_zero 2 hw)
+  let χ := log (A / w) / I
+  have hχ : I * χ = log (A / w) := by dsimp only [χ]; field_simp
+  have hA : exp (I * χ) = A / w := by rw [hχ, Complex.exp_log (div_ne_zero ha hw)]
+  have hB : exp (-(I * χ)) = B / w := by
+    rw [exp_neg, hA]
+    field_simp
+    linear_combination -he
+  have hc : w * cos χ = u - v * cos α := by
+    rw [Complex.cos, Complex.cos, show χ * I = I * χ by ring,
+      show -χ * I = -(I * χ) by ring, show α * I = I * α by ring,
+      show -α * I = -(I * α) by ring, hA, hB]
+    dsimp only [A, B]
+    field_simp
+    ring
+  have hs : w * sin χ = v * sin α := by
+    rw [Complex.sin, Complex.sin, show χ * I = I * χ by ring,
+      show -χ * I = -(I * χ) by ring, show α * I = I * α by ring,
+      show -α * I = -(I * α) by ring, hA, hB]
+    dsimp only [A, B]
+    field_simp
+    ring
+  simpa only [zero_add, Int.cast_zero, mul_zero, zero_mul, exp_zero, mul_one] using
+    hasSum_besselJ_graf 0 hc hs
 
 end DLMF.Bessel

@@ -40,30 +40,6 @@ open scoped Topology Matrix
 
 namespace DLMF.Hypergeometric
 
-private theorem analyticOnNhd_iterate_theta {D : Set ℂ} {f : ℂ → ℂ}
-    (hf : AnalyticOnNhd ℂ f D) (k : ℕ) : AnalyticOnNhd ℂ (eulerTheta^[k] f) D := by
-  induction k with
-  | zero => exact hf
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact analyticOnNhd_id.mul ih.deriv
-
-private theorem analyticOnNhd_thetaPoly_gauge {D : Set ℂ} {f : ℂ → ℂ}
-    (hf : AnalyticOnNhd ℂ f D) (P : ℂ[X]) : AnalyticOnNhd ℂ (thetaPoly P f) D :=
-  Finset.analyticOnNhd_fun_sum _ fun k _ =>
-    analyticOnNhd_const.mul (analyticOnNhd_iterate_theta hf k)
-
-private theorem thetaPoly_eq_sum_range {P : ℂ[X]} {n : ℕ} (hP : P.natDegree ≤ n)
-    (f : ℂ → ℂ) (z : ℂ) :
-    thetaPoly P f z = ∑ k ∈ range (n + 1), P.coeff k * (eulerTheta^[k] f) z := by
-  unfold thetaPoly
-  apply Finset.sum_subset (range_mono (Nat.succ_le_succ hP))
-  intro k hk hk'
-  have hlt : P.natDegree < k := by
-    have := mt Finset.mem_range.mpr hk'
-    omega
-  rw [coeff_eq_zero_of_natDegree_lt hlt, zero_mul]
-
 private theorem thetaPoly_mul_linear_on {D : Set ℂ} {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) {P : ℂ[X]} (hP : P.Monic) (a : ℂ) :
     EqOn (thetaPoly ((X + C a) * P) f)
@@ -76,7 +52,7 @@ private theorem thetaPoly_mul_linear_on {D : Set ℂ} {f : ℂ → ℂ}
       (∑ k ∈ range (P.natDegree + 1), P.coeff k * deriv (eulerTheta^[k] f) z) z := by
     unfold thetaPoly
     refine HasDerivAt.fun_sum fun k _ => ?_
-    exact ((analyticOnNhd_iterate_theta hf k) z hz).differentiableAt.hasDerivAt.const_mul _
+    exact ((analyticOnNhd_eulerTheta_iterate hf k) z hz).differentiableAt.hasDerivAt.const_mul _
   have ht : eulerTheta (thetaPoly P f) z =
       ∑ k ∈ range (P.natDegree + 1), P.coeff k * (eulerTheta^[k + 1] f) z := by
     rw [eulerTheta, hD.deriv, Finset.mul_sum]
@@ -131,7 +107,7 @@ private theorem thetaPoly_shift_cpow_on {D : Set ℂ} (hD : IsOpen D) (hS : D �
           (fun z => z ^ r * thetaPoly (generalizedThetaA (shiftParameters A r)) f z) z := by
       simp only [eulerTheta, hderiv]
     dsimp only
-    rw [he, eulerTheta_cpow_mul (analyticOnNhd_thetaPoly_gauge hf _ z hz) (hS hz),
+    rw [he, eulerTheta_cpow_mul (analyticOnNhd_thetaPoly hf _ z hz) (hS hz),
       ih hz]
     ring
 
@@ -194,7 +170,7 @@ private theorem iterate_theta_linear_combination {ι : Type*} [Fintype ι] {D : 
     have hderiv : HasDerivAt (fun w => ∑ i, c i * (eulerTheta^[k] (f i)) w)
         (∑ i, c i * deriv (eulerTheta^[k] (f i)) z) z :=
       HasDerivAt.fun_sum fun i _ =>
-        ((analyticOnNhd_iterate_theta (hf i) k z hz).differentiableAt.hasDerivAt).const_mul _
+        ((analyticOnNhd_eulerTheta_iterate (hf i) k z hz).differentiableAt.hasDerivAt).const_mul _
     simp only [Function.iterate_succ_apply', eulerTheta, ih.deriv hD hz, hderiv.deriv,
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by ring
@@ -260,7 +236,7 @@ private theorem theta_solution_eqOn_of_jet_eq {a b : Multiset ℂ} (h : a.card �
       HasDerivAt (T u) ((M z : Matrix (Fin n) (Fin n) ℂ) *ᵥ T u z) z := by
     have hd (j : ℕ) : HasDerivAt (eulerTheta^[j] u) ((eulerTheta^[j + 1] u) z / z) z := by
       rw [Function.iterate_succ_apply', eulerTheta, mul_div_cancel_left₀ _ (hs z hz).1]
-      exact (analyticOnNhd_iterate_theta ha j z hz).differentiableAt.hasDerivAt
+      exact (analyticOnNhd_eulerTheta_iterate ha j z hz).differentiableAt.hasDerivAt
     apply hasDerivAt_pi.mpr
     intro i
     have hEq : ((M z : Matrix (Fin n) (Fin n) ℂ) *ᵥ T u z) i =
@@ -697,13 +673,13 @@ private theorem thetaPoly_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ f : 
         s ^ A.card * eulerTheta ((thetaPoly (generalizedThetaA (A.map (· / s))) f) ∘ φ) z := by
       rw [eulerTheta, he, eulerTheta]
       have hg := analyticOnNhd_comp_chart hφ haφ
-        (analyticOnNhd_thetaPoly_gauge hf (generalizedThetaA (A.map (· / s)))) z hz
+        (analyticOnNhd_thetaPoly hf (generalizedThetaA (A.map (· / s)))) z hz
       have h := (hg.differentiableAt.hasDerivAt.const_mul (s ^ A.card)).deriv
       rw [show (fun z => s ^ A.card * thetaPoly (generalizedThetaA (A.map (· / s))) f (φ z)) =
           fun z => s ^ A.card * (thetaPoly (generalizedThetaA (A.map (· / s))) f ∘ φ) z from rfl, h]
       ring
     dsimp only
-    rw [he', eulerTheta_comp_chart (analyticOnNhd_thetaPoly_gauge hf _ _ (hφ hz))
+    rw [he', eulerTheta_comp_chart (analyticOnNhd_thetaPoly hf _ _ (hφ hz))
       (haφ z hz) (hDf z hz), ih hz, pow_succ]
     field_simp [hs]
 
@@ -718,12 +694,13 @@ private theorem iterate_theta_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ 
     have he := ih.deriv hD hz
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', eulerTheta, he]
     have h := ((analyticOnNhd_comp_chart hφ haφ
-      (analyticOnNhd_iterate_theta hf k) z hz).differentiableAt.hasDerivAt.const_mul (s ^ k)).deriv
+      (analyticOnNhd_eulerTheta_iterate hf k) z hz).differentiableAt.hasDerivAt.const_mul
+      (s ^ k)).deriv
     rw [show (fun z => s ^ k * (eulerTheta^[k] f) (φ z)) =
         (fun z => s ^ k * (eulerTheta^[k] f ∘ φ) z) from rfl, h]
     rw [show z * (s ^ k * deriv (eulerTheta^[k] f ∘ φ) z) =
         s ^ k * eulerTheta (eulerTheta^[k] f ∘ φ) z by rw [eulerTheta]; ring,
-      eulerTheta_comp_chart ((analyticOnNhd_iterate_theta hf k) (φ z) (hφ hz))
+      eulerTheta_comp_chart ((analyticOnNhd_eulerTheta_iterate hf k) (φ z) (hφ hz))
         (haφ z hz) (hDf z hz), pow_succ]
     ring
 

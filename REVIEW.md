@@ -46,10 +46,11 @@ coordinator recomputed the counterexample independently.
     μ = 0.7, x = 0.2 gives 0.57619 vs 0.53319, and without it both sides agree [checked]. (3-H2)
 
 **Heun follow-up, 2026-12-09.** The Type I hypothesis `M_j ≠ 0` still permits the
-checked counterexample at `λ = μ = 1`. The DLMF recurrence needs a convention at the uncanceled
-zero denominators. The Type II expansion now evaluates the Jacobi polynomial at `z = 0`, as in
+checked counterexample at `λ = μ = 1` when using the uncanceled quotients. The two Type I
+expansions now use the canceled formulas for `L₀` and `K₁`, retaining the equal-parameter case.
+The Type II expansion now evaluates the Jacobi polynomial at `z = 0`, as in
 DLMF §31.11(iv). The corrected value restores the expansion for the checked example `1 + z`.
-The general expansion remains admitted. See the [§31.11 checks](DLMF31Acquisition.md#endpoint-and-recurrence-checks)
+The general expansions remain admitted. See the [§31.11 checks](DLMF31Acquisition.md#endpoint-and-recurrence-checks)
 and the [DLMF errata report](reports/DLMFErrata.tex).
 
 Tagged statements weaker or different from DLMF without the required flag: 13.9.16 zeros of U in a

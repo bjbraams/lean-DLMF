@@ -164,7 +164,7 @@ theorem leadingMinorPowProd_pos {m : ℕ} (κ : Fin m → ℕ) {X : Matrix (Fin 
   Finset.prod_pos fun j _ => pow_pos (leadingMinor_pos_of_posDef hX j) _
 
 /-- 35.3.2 with `s_j = a + k_j`: `∫_Ω expTrace(-X) |X|^{a-(m+1)/2} φ_κ(X) dX = Γ_m(a + κ)`. -/
-private lemma hasIntegralOn_expTrace_neg_mul_leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ)
+theorem hasIntegralOn_expTrace_neg_mul_leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ)
     (hκ : Antitone κ) {a : ℂ}
     (ha : ((m : ℝ) - 1) / 2 < a.re) :
     HasIntegralOn (posDefCone m)
@@ -224,38 +224,44 @@ private lemma hasIntegralOn_expTrace_neg_mul_leadingMinorPowProd {m : ℕ} (κ :
       · rintro rfl; simp; omega
     rw [hfilt, Finset.prod_singleton]
 
-/-- For lower triangular `L`, the `j`th leading minor of `L Lᵀ` is `∏_{i ≤ j} L_{ii}²`. -/
-private lemma leadingMinor_mul_transpose_of_isLowerTriangular {m : ℕ} {L : Matrix (Fin m) (Fin m) ℝ}
-    (hL : L.IsLowerTriangular)
-    (j : Fin m) : leadingMinor (L * Lᵀ) (j.1 + 1) =
-      ∏ i ∈ Finset.univ.filter (· ≤ j), L i i ^ 2 := by
-  have h := leadingMinor_lowerTriangleMatrix_mul_transpose
-      (fun ij : TauCeti.lowerTriangle m => L ij.1.1 ij.1.2) j
-  rw [TauCeti.lowerTriangleMatrix_entries hL] at h
-  rw [h, Finset.prod_ite, Finset.prod_const_one, mul_one]
-
-/-- `φ_κ(L Z Lᵀ) = φ_κ(L Lᵀ) φ_κ(Z)` for lower-triangular `L` and `Z ∈ Ω`. -/
-private lemma leadingMinorPowProd_lower_conj {m : ℕ} (κ : Fin m → ℕ) {L : Matrix (Fin m) (Fin m) ℝ}
-    (hL : L.IsLowerTriangular) {Z : Matrix (Fin m) (Fin m) ℝ} (hZ : Z.PosDef) :
-    leadingMinorPowProd κ (L * Z * Lᵀ) = leadingMinorPowProd κ (L * Lᵀ) *
-        leadingMinorPowProd κ Z := by
-  set A : TauCeti.PosDefMatrix m :=
-    ⟨⟨Z, Matrix.isHermitian_iff_isSelfAdjoint.mp hZ.isHermitian⟩, hZ⟩
-  set M := (TauCeti.cholesky A).1
-  have hM : M.IsLowerTriangular := (TauCeti.cholesky A).2.1
-  have hMM : M * Mᵀ = Z := TauCeti.cholesky_mul_transpose A
-  have hLM : (L * M).IsLowerTriangular := hL.mul hM
-  have hconj : L * Z * Lᵀ = (L * M) * (L * M)ᵀ := by
-    rw [← hMM, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
-  unfold leadingMinorPowProd
-  rw [← Finset.prod_mul_distrib]
+/-- The leading-minor product is multiplicative under a lower-triangular congruence. -/
+theorem leadingMinorPowProd_lower_conj {m : ℕ} (κ : Fin m → ℕ)
+    {L : Matrix (Fin m) (Fin m) ℝ} (hL : L.IsLowerTriangular) (X : Matrix (Fin m) (Fin m) ℝ) :
+    leadingMinorPowProd κ (L * X * Lᵀ) =
+      leadingMinorPowProd κ (L * Lᵀ) * leadingMinorPowProd κ X := by
+  have leadingSubmatrix_lower_mul {q : ℕ} (hq : q ≤ m) (X : Matrix (Fin m) (Fin m) ℝ) :
+      (L * X).submatrix (Fin.castLE hq) (Fin.castLE hq) =
+        L.submatrix (Fin.castLE hq) (Fin.castLE hq) * X.submatrix (Fin.castLE hq) (Fin.castLE hq) := by
+    ext i j
+    simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+    have hvanish : ∀ k ∈ (Finset.univ : Finset (Fin m)),
+        k ∉ Finset.univ.image (Fin.castLE hq) →
+        L (Fin.castLE hq i) k * X k (Fin.castLE hq j) = 0 := by
+      intro k _ hk
+      have hkq : q ≤ (k : ℕ) := by
+        contrapose! hk
+        exact Finset.mem_image.2 ⟨⟨k, hk⟩, Finset.mem_univ _, by ext; rfl⟩
+      have hlt : Fin.castLE hq i < k := by
+        change i.val < k.val
+        omega
+      have hzero : L (Fin.castLE hq i) k = 0 := hL hlt
+      rw [hzero, zero_mul]
+    rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image (Fin.castLE hq))) hvanish,
+      Finset.sum_image fun x _ y _ hxy => Fin.castLE_injective hq hxy]
+  rw [leadingMinorPowProd, leadingMinorPowProd, leadingMinorPowProd, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [← mul_pow, hconj, leadingMinor_mul_transpose_of_isLowerTriangular hLM,
-      leadingMinor_mul_transpose_of_isLowerTriangular hL, ← hMM,
-    leadingMinor_mul_transpose_of_isLowerTriangular hM, ← Finset.prod_mul_distrib]
+  rw [← mul_pow]
   congr 1
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Matrix.mul_apply_diag_of_isLowerTriangular hL hM, mul_pow]
+  let le : j.val + 1 ≤ m := j.isLt
+  have hright : (X * Lᵀ).submatrix (Fin.castLE le) (Fin.castLE le) =
+      X.submatrix (Fin.castLE le) (Fin.castLE le) *
+        (L.submatrix (Fin.castLE le) (Fin.castLE le))ᵀ := by
+    have h := congrArg Matrix.transpose (leadingSubmatrix_lower_mul le Xᵀ)
+    simpa only [Matrix.transpose_submatrix, Matrix.transpose_mul, Matrix.transpose_transpose] using h
+  simp only [leadingMinor, le, dite_true, Matrix.mul_assoc L X Lᵀ]
+  rw [leadingSubmatrix_lower_mul _, hright, hL.submatrix_castLE_mul_transpose,
+    Matrix.det_mul, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
+  ring
 
 /-- The product of powers of leading minors `Y ↦ ∏_j |(Y)_j|^{k_j - k_{j+1}}` is continuous. -/
 theorem continuous_leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ) :
@@ -315,7 +321,7 @@ theorem hasIntegralOn_laplace_leadingMinorPowProd {m : ℕ} (κ : Fin m → ℕ)
       (c * multivariateGammaVec m (fun j => a + κ j)) := by
     refine hasIntegralOn_posDefCone_congr h1 fun Z hZ => ?_
     have hZ : (Z : Matrix (Fin m) (Fin m) ℝ).PosDef := hZ
-    rw [hC, leadingMinorPowProd_lower_conj κ hL hZ, hLL]
+    rw [hC, leadingMinorPowProd_lower_conj κ hL _, hLL]
     have htr : (S * (L * (Z : Matrix (Fin m) (Fin m) ℝ) * Lᵀ)).trace =
         (Z : Matrix (Fin m) (Fin m) ℝ).trace := by
       rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc,

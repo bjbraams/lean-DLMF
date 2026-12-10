@@ -230,8 +230,8 @@ Pinned search order: Mathlib, TauCeti, then DLMF. Dependencies remain unchanged.
 ### AAR-2.4.1–2.4.6: Barnes representations and finite sums (pp. 85–94)
 
 - Theorem 2.4.1: existing proved `DLMF.Hypergeometric.barnes_integral` is initially
-  negative real −1<x<0; existing admitted `generalizedHypergeometric_barnes_vertical`
-  and `generalizedHypergeometric_barnes_right` cover the general contour/principal sector.
+  negative real −1<x<0. The proved `generalizedHypergeometric_barnes_vertical` and
+  `generalizedHypergeometric_barnes_right` cover the general contour and principal sector.
   Shared new `regularizedGaussHypergeometric_eq_barnesContour`,
   `isIntegrable_barnesIntegrand`, `tendstoLocallyUniformlyOn_barnesContour` in
   `Hypergeometric/BarnesContours.lean` give the regularized full-cut function on

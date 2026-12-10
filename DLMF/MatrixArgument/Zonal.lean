@@ -11,6 +11,11 @@ import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import DLMF.MatrixArgument.Basic
+public import DLMF.MatrixArgument.Zonal.MeanValue
+import DLMF.MatrixArgument.Zonal.Beta
+import DLMF.MatrixArgument.GammaBeta.BetaIntegrals
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import TauCeti.Analysis.Matrix.Sqrt
 public import Mathlib.Analysis.Matrix.Order
 import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
 
@@ -65,45 +70,6 @@ open scoped Nat MatrixOrder
 
 namespace DLMF.MatrixArgument
 
-/-! ## The Haar measure on `O(m)` -/
-
-/-- The real orthogonal group inherits second countability from its finite-dimensional matrix
-space. -/
-instance secondCountableTopology_orthogonalGroup (m : ℕ) :
-    SecondCountableTopology (Matrix.orthogonalGroup (Fin m) ℝ) :=
-  haveI : SecondCountableTopology (Matrix (Fin m) (Fin m) ℝ) :=
-    inferInstanceAs (SecondCountableTopology (Fin m → Fin m → ℝ))
-  TopologicalSpace.Subtype.secondCountableTopology _
-
-/-- The normalized Haar measure on the compact orthogonal group has total mass one. -/
-instance isProbabilityMeasure_orthogonalHaar (m : ℕ) :
-    IsProbabilityMeasure (orthogonalHaar m) :=
-  ⟨by
-    have h := Measure.haarMeasure_self (K₀ := (⊤ : TopologicalSpace.PositiveCompacts
-      (Matrix.orthogonalGroup (Fin m) ℝ)))
-    rw [TopologicalSpace.PositiveCompacts.coe_top] at h
-    exact h⟩
-
-/-- The normalized measure on the orthogonal group is a Haar measure. -/
-instance isHaarMeasure_orthogonalHaar (m : ℕ) : (orthogonalHaar m).IsHaarMeasure :=
-  Measure.isHaarMeasure_haarMeasure _
-
-/-- The normalized Haar measure of the compact group `O(m)` is also right invariant. -/
-instance isMulRightInvariant_orthogonalHaar (m : ℕ) :
-    (orthogonalHaar m).IsMulRightInvariant := by
-  refine ⟨fun g => ?_⟩
-  have h := Measure.haarMeasure_unique (Measure.map (· * g) (orthogonalHaar m))
-    (⊤ : TopologicalSpace.PositiveCompacts (Matrix.orthogonalGroup (Fin m) ℝ))
-  rw [h]
-  have h1 : Measure.map (· * g) (orthogonalHaar m)
-      ((⊤ : TopologicalSpace.PositiveCompacts (Matrix.orthogonalGroup (Fin m) ℝ)) :
-        Set (Matrix.orthogonalGroup (Fin m) ℝ)) = 1 := by
-    rw [TopologicalSpace.PositiveCompacts.coe_top,
-      Measure.map_apply (measurable_mul_const g) MeasurableSet.univ, Set.preimage_univ]
-    exact measure_univ
-  rw [h1, one_smul]
-  rfl
-
 /-- An orthogonal matrix has determinant `±1`, so `|HTHᵀ| = |T|`. -/
 private lemma det_orthogonal_conj {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ)
     (T : Matrix (Fin m) (Fin m) ℝ) :
@@ -153,24 +119,6 @@ theorem multivariateGammaVec_add_div {m : ℕ} (a : ℂ) (κ : Fin m → ℕ)
     fun j _ => hΓ j), mul_one]
 
 /-! ## 35.4.2–35.4.5 -/
-
-/-- DLMF 35.4.2: the value of the zonal polynomial at the identity is `zonalPolynomialAtOne κ`,
-`|κ|! 2^{2|κ|} [m/2]_κ ∏_{1≤j<l≤ℓ(κ)} (2k_j - 2k_l - j + l) / ∏_{j=1}^{ℓ(κ)} (2k_j + ℓ(κ) - j)!`.
--/
-@[dlmf 35.4.E2]
-theorem zonalPolynomial_one {m : ℕ} (κ : Fin m → ℕ) :
-    zonalPolynomial κ 1 = zonalPolynomialAtOne κ := by
-  unfold zonalPolynomial
-  have hint : ∀ H : Matrix.orthogonalGroup (Fin m) ℝ,
-      (∏ j : Fin m, leadingMinor ((H : Matrix (Fin m) (Fin m) ℝ) * 1 *
-        (H : Matrix (Fin m) (Fin m) ℝ)ᵀ) (j.1 + 1) ^ (κ j - nextPart κ j)) = 1 := by
-    intro H
-    rw [mul_one, (Matrix.mem_orthogonalGroup_iff (Fin m) ℝ).mp H.2]
-    refine Finset.prod_eq_one fun j _ => ?_
-    rw [leadingMinor, dite_eq_left (by omega : j.1 + 1 ≤ m),
-      Matrix.submatrix_one _ (Fin.castLE_injective _), Matrix.det_one, one_pow]
-  simp_rw [hint]
-  simp
 
 /-- DLMF 35.4.3 in DLMF's form: for `m ≥ 1` (written `m + 1`),
 `Z_κ(T) = Z_κ(I) |T|^{k_m} ∫_{O(m)} ∏_{j=1}^{m-1} |(HTH⁻¹)_j|^{k_j - k_{j+1}} dH`
@@ -627,17 +575,6 @@ theorem sum_zonalPolynomial {m : ℕ} (k : ℕ) (T : Matrix (Fin m) (Fin m) ℝ)
     ∑ κ ∈ partitions m k, zonalPolynomial κ T = T.trace ^ k := by
   sorry
 
-/-- DLMF 35.4.7 (mean value): `∫_{O(m)} Z_κ(S H T H⁻¹) dH = Z_κ(S) Z_κ(T) / Z_κ(I)`, for a
-partition `κ`, `S ∈ Ω` and `T ∈ 𝓢`; `Z_κ(S H T H⁻¹)` is the function of the eigenvalues of
-`S H T Hᵀ`, written as `Z_κ(S^{1/2} H T Hᵀ S^{1/2})`. -/
-@[dlmf 35.4.E7]
-theorem integral_zonalPolynomial_conj {m : ℕ} (κ : Fin m → ℕ) (hκ : Antitone κ)
-    {S T : Matrix (Fin m) (Fin m) ℝ} (hS : S.PosDef) (hT : T.IsHermitian) :
-    ∫ H, zonalPolynomial κ (CFC.sqrt S * ((H : Matrix (Fin m) (Fin m) ℝ) * T *
-        (H : Matrix (Fin m) (Fin m) ℝ)ᵀ) * CFC.sqrt S) ∂orthogonalHaar m =
-      zonalPolynomial κ S * zonalPolynomial κ T / zonalPolynomial κ 1 := by
-  sorry
-
 /-! ## 35.4.8: the Laplace integral
 
 The leading-minor product `φ_κ(Y) = ∏_j |(Y)_j|^{k_j - k_{j+1}}` satisfies
@@ -878,7 +815,49 @@ theorem hasIntegralOn_zonalPolynomial_beta {m : ℕ} (κ : Fin m → ℕ) (hκ :
         (zonalPolynomial κ (CFC.sqrt X * T * CFC.sqrt X) : ℂ))
       (partitionalShiftedFactorial a κ / partitionalShiftedFactorial (a + b) κ *
         multivariateBeta m a b * (zonalPolynomial κ T : ℂ)) := by
-  sorry
+  have hg := hasIntegralOn_zonalPolynomial_beta_symm κ hκ hT ha hb
+  have hΓa := multivariateGamma_ne_zero_of_re_gt ha
+  have hΓab : multivariateGamma m (a + b) ≠ 0 := by
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp [multivariateGamma]
+    · apply multivariateGamma_ne_zero_of_re_gt
+      have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+      simp only [Complex.add_re]
+      linarith
+  have hvalue : multivariateGammaVec m (fun j => a + κ j) * multivariateGamma m b /
+        multivariateGammaVec m (fun j => a + b + κ j) =
+      partitionalShiftedFactorial a κ / partitionalShiftedFactorial (a + b) κ *
+        multivariateBeta m a b := by
+    rw [← multivariateGammaVec_add_div a κ hΓa,
+      ← multivariateGammaVec_add_div (a + b) κ hΓab, multivariateBeta]
+    by_cases h : multivariateGammaVec m (fun j => a + b + κ j) = 0
+    · simp [h]
+    · field_simp [hΓa, hΓab, h]
+  rw [hvalue] at hg
+  have hmeas : MeasurableSet (matrixInterval (m := m) 0 1) :=
+    measurableSet_matrixInterval_zero ⟨1, IsSelfAdjoint.one _⟩
+  have heq (X : SymMatrix m) (hX : X ∈ matrixInterval (m := m) 0 1) :
+      zonalPolynomial κ (CFC.sqrt (X : Matrix (Fin m) (Fin m) ℝ) * T * CFC.sqrt (X : Matrix
+        (Fin m) (Fin m) ℝ)) = zonalPolynomial κ (CFC.sqrt T * (X : Matrix (Fin m) (Fin m) ℝ) *
+          CFC.sqrt T) := by
+    let Y : Matrix (Fin m) (Fin m) ℝ := X
+    have hY : Y.PosDef := by simpa only [matrixInterval, Set.mem_ofPred_eq, sub_zero] using hX.1
+    have hL := Matrix.isHermitian_sqrt_mul_mul_sqrt Y hT.isHermitian
+    have hR := Matrix.isHermitian_sqrt_mul_mul_sqrt T hY.isHermitian
+    have hp : (CFC.sqrt Y * T * CFC.sqrt Y).charpoly = (CFC.sqrt T * Y * CFC.sqrt T).charpoly := by
+      rw [Matrix.charpoly_mul_comm (CFC.sqrt Y * T) (CFC.sqrt Y),
+        Matrix.charpoly_mul_comm (CFC.sqrt T * Y) (CFC.sqrt T),
+        ← Matrix.mul_assoc (CFC.sqrt Y), ← Matrix.mul_assoc (CFC.sqrt T),
+        CFC.sqrt_mul_sqrt_self Y hY.posSemidef.nonneg,
+        CFC.sqrt_mul_sqrt_self T hT.posSemidef.nonneg,
+        Matrix.charpoly_mul_comm Y T]
+    rw [zonalPolynomial_eq_diagonal_eigenvalues κ hL, zonalPolynomial_eq_diagonal_eigenvalues κ hR,
+      (hL.eigenvalues_eq_eigenvalues_iff hR).mpr hp]
+  refine ⟨?_, ?_⟩
+  · refine hg.1.congr ?_
+    filter_upwards [ae_restrict_mem hmeas] with X hX
+    rw [heq X hX]
+  · exact (setIntegral_congr_fun hmeas (fun X hX => by dsimp; rw [heq X hX])).trans hg.2
 
 /-! ## Homogeneity -/
 

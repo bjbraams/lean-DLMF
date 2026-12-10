@@ -2472,13 +2472,29 @@ $9.8$.
 \item[Evidence] At $h=1$, both $z$ and $-z$ satisfy the printed condition whenever
   $\Im\cosh z>0$. The left sides of \deq{28.28.11} and \deq{28.28.14} are even in $z$.
   Those of \deq{28.28.12} and \deq{28.28.13} are odd in $z$. The outgoing radial
-  functions do not have the corresponding parity. Lean checks the contradictions using
-  the nonzero Wronskians for $\nu=0$, $\nu=1$, $m=0$, and $m=1$, respectively.
+  functions lack the corresponding parity. Lean checks the Wronskian contradictions for
+  \deq{28.28.11}, \deq{28.28.13}, and \deq{28.28.14} using $\nu=0$, $m=0$, and $m=1$,
+  respectively. The order restriction for \deq{28.28.12} is discussed below.
 \item[Lean] \lean{integral_exp_cosh_modMathieuCe}, \lean{integral_exp_cosh_modMathieuSe},
   \lean{integral_exp_cosh_modMathieuFe}, and \lean{integral_exp_cosh_modMathieuGe}
   (\file{DLMF/Mathieu/Modified/Integrals.lean}) use the outgoing half strip.
-  The even-input formulas \deq{28.28.11} and \deq{28.28.14} are proved.
-  The odd-input formulas \deq{28.28.12} and \deq{28.28.13} are admitted.
+  All four Laplace identities are proved with these restrictions.
+\end{fields}
+
+\entry{\deq{28.28.12} (order restriction)}
+\begin{fields}
+\item[Printed] The formula gives no order restriction beyond the domain of $\Se_\nu$.
+  That domain includes positive integers by \deq{28.20.4}.
+\item[Correct] Require $\nu\notin\mathbb{Z}$ in the real-order formula, consistent with the
+  definition of $\mathrm{se}_\nu$ in \S28.12(iii).
+\item[Evidence] Set $\nu=h=1$. The odd kernel preserves the characteristic value
+  $b_1(1)$ of $\Se_1$. The right side is a nonzero multiple of $\MathieuM{3}_1$, whose
+  characteristic value is $\lambda_1(1)=a_1(1)$ by \deq{28.12.3} and \S28.20(iii).
+  Since $a_1(1)\ne b_1(1)$, equality on the open half strip would make the common
+  solution zero by subtraction of the two equations, contradicting the nonzero outgoing
+  solution and normalization.
+\item[Lean] \lean{integral_exp_cosh_modMathieuSe} in
+  \file{DLMF/Mathieu/Modified/Integrals.lean} assumes real noninteger order and is proved.
 \end{fields}
 
 \entry{\deq{28.28.11}}
@@ -3357,10 +3373,19 @@ as tacit, or a notation used outside its stated domain.
   writing $t=1/z$, the resulting Gauss term has derivative $1/2$ at $t=0$, whereas the
   local Heun factor has derivative $0$. The asserted equality for real $z>2$ would force
   the derivatives to agree. Canceling $\alpha-\mu=\lambda-\mu$ in $L_0$ before evaluation
-  instead gives $L_0=1/4$ and $c_1=-2$. The restriction $\lambda\ne\mu$ excludes this
-  counterexample.
+  gives $L_0=1/4$ and $c_1=-2$. With $d=\lambda-\mu$ and $\lambda=\alpha$, the
+  continued recurrence uses
+  \[
+  L_0=a\alpha\mu-q+\frac{\alpha(\beta-\mu)(\gamma-\mu)}{d+1},\qquad
+  K_1=\frac{(\beta-\mu)(\gamma-\mu)(1-\mu)}{d+1}.
+  \]
+  The other quotient in $L_0$ is zero on this parameter family because its numerator contains
+  $\lambda-\alpha$. The pair \deq{31.11.11} exchanges $\alpha$ and $\beta$. All negative
+  integers $d$ are excluded by $M_j\ne0$ for every $j$.
 \item[Lean] \lean{hasSum_heunHyp_typeI}, \lean{hasSum_heunHyp_typeI'}
-  (\file{DLMF/Heun/Hypergeometric.lean}), with the hypothesis $M_j\ne0$, admitted.
+  (\file{DLMF/Heun/Hypergeometric.lean}) retain the hypothesis $M_j\ne0$ and use the continued
+  recurrence. The corrected initial terms have derivative $0$ after normalization in the
+  checked equal-parameter example. The general identities remain admitted.
 \item[Found] 2026-11-28, in the code review of \texttt{lean-DLMF}. The equal-parameter
   counterexample was checked in Lean on 2026-12-09.
 \end{fields}

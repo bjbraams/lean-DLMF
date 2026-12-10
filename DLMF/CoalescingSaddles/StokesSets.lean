@@ -8,6 +8,8 @@ module
 public import Mathlib.Basic.Real.Sign
 public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
 public import DLMF.CoalescingSaddles.StokesSets.Swallowtail
+public import DLMF.CoalescingSaddles.StokesSets.EllipticUmbilic
+public import DLMF.CoalescingSaddles.StokesSets.HyperbolicUmbilic
 import DLMF.CoalescingSaddles.BifurcationSets
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -66,61 +68,6 @@ open scoped Real Topology
 namespace DLMF.CoalescingSaddles
 
 /-! ### Parametrizations of Stokes sets (§36.5) -/
-
-/-- The auxiliary quantity of the elliptic umbilic Stokes set (DLMF 36.5.13), with
-`η = y/z²`: `w = u - 2/3 + ((2/3 - u)² + |η/6| ((2/3 - u)/u)^{1/2})^{1/2}`. -/
-@[expose,
-  dlmf 36.5.E13]
-def ellipticStokesW (u η : ℝ) : ℝ :=
-  u - 2 / 3 + Real.sqrt ((2 / 3 - u) ^ 2 + |η / 6| * Real.sqrt ((2 / 3 - u) / u))
-
-/-- Defining equation of `ellipticStokesW`. -/
-theorem ellipticStokesW_def (u η : ℝ) :
-    ellipticStokesW u η =
-      u - 2 / 3 + Real.sqrt ((2 / 3 - u) ^ 2 + |η / 6| * Real.sqrt ((2 / 3 - u) / u)) :=
-  rfl
-
-/-- The function `Y(u, X) = 8u - 24u² + X(u - 1/6)/(u(u - 1/3))^{1/2}` of the hyperbolic umbilic
-Stokes set (DLMF 36.5.16). -/
-@[expose,
-  dlmf 36.5.E16]
-def hyperbolicStokesY (u X : ℝ) : ℝ :=
-  8 * u - 24 * u ^ 2 + X * (u - 1 / 6) / Real.sqrt (u * (u - 1 / 3))
-
-/-- Defining equation of `hyperbolicStokesY`. -/
-theorem hyperbolicStokesY_def (u X : ℝ) :
-    hyperbolicStokesY u X =
-      8 * u - 24 * u ^ 2 + X * (u - 1 / 6) / Real.sqrt (u * (u - 1 / 3)) :=
-  rfl
-
-/-- The function `f(u, X) = 16u³ - 4u² - |X|(u/(u - 1/3))^{1/2}/6` of the hyperbolic umbilic
-Stokes set (DLMF 36.5.16). -/
-@[expose,
-  dlmf 36.5.E16]
-def hyperbolicStokesF (u X : ℝ) : ℝ :=
-  16 * u ^ 3 - 4 * u ^ 2 - 1 / 6 * |X| * Real.sqrt (u / (u - 1 / 3))
-
-/-- Defining equation of `hyperbolicStokesF`. -/
-theorem hyperbolicStokesF_def (u X : ℝ) :
-    hyperbolicStokesF u X =
-      16 * u ^ 3 - 4 * u ^ 2 - 1 / 6 * |X| * Real.sqrt (u / (u - 1 / 3)) :=
-  rfl
-
-/-- The auxiliary quantity
-`w = (1/3 + u)(1 - (1 - |X|/(12u^{1/2}(1/3 + u)^{3/2}))^{1/2})` of the hyperbolic umbilic Stokes
-set (DLMF 36.5.21). -/
-@[expose,
-  dlmf 36.5.E21]
-def hyperbolicStokesW (u X : ℝ) : ℝ :=
-  (1 / 3 + u) *
-    (1 - Real.sqrt (1 - |X| / (12 * Real.sqrt u * (1 / 3 + u) ^ ((3 : ℝ) / 2))))
-
-/-- Defining equation of `hyperbolicStokesW`. -/
-theorem hyperbolicStokesW_def (u X : ℝ) :
-    hyperbolicStokesW u X =
-      (1 / 3 + u) *
-        (1 - Real.sqrt (1 - |X| / (12 * Real.sqrt u * (1 / 3 + u) ^ ((3 : ℝ) / 2)))) :=
-  rfl
 
 /-! ### Fold (`K = 1`) -/
 
@@ -368,53 +315,5 @@ coefficient is not acquired. -/
 theorem cuspoidStokesSet_two {x : Fin 2 → ℝ} (hx : x 0 ≠ 0) :
     x ∈ cuspoidStokesSet 2 ↔ x 1 ^ 3 = 27 / 4 * (Real.sqrt 27 - 5) * x 0 ^ 2 :=
   ⟨cuspoidStokesSet_two_curve_of_mem, mem_cuspoidStokesSet_two_of_curve hx⟩
-
-/-! ### Elliptic umbilic -/
-
-/-- The elliptic umbilic Stokes set (DLMF 36.5.11–36.5.14): the sheet symmetric under `y ↦ -y`
-is given, for `z ≠ 0`, by
-`x/z² = -1 - 12u² + 8u - |y/z²|(1/3 - u)/(u(2/3 - u))^{1/2}` (36.5.11), where `0 < u < 1/6`
-(36.5.14) is a root of
-`8u³ - 4u² - |y/(3z²)|(u/(2/3 - u))^{1/2} = y²/(6wz⁴) - 2w³ - 2w²` (36.5.12) with `w` from
-36.5.13 (`ellipticStokesW`). The other two sheets are its rotations by `±2π/3`
-(36.2.26). -/
-@[dlmf 36.5.E11, dlmf 36.5.E12, dlmf 36.5.E14, dlmf 36.5.iii]
-theorem umbilicStokesSet_elliptic_param {y z u : ℝ} (hz : z ≠ 0) (hu : 0 < u)
-    (hu' : u < 1 / 6)
-    (heq : 8 * u ^ 3 - 4 * u ^ 2 - |y / (3 * z ^ 2)| * Real.sqrt (u / (2 / 3 - u)) =
-      y ^ 2 / (6 * ellipticStokesW u (y / z ^ 2) * z ^ 4) -
-        2 * ellipticStokesW u (y / z ^ 2) ^ 3 - 2 * ellipticStokesW u (y / z ^ 2) ^ 2) :
-    (z ^ 2 * (-1 - 12 * u ^ 2 + 8 * u -
-        |y / z ^ 2| * (1 / 3 - u) / Real.sqrt (u * (2 / 3 - u))), y, z) ∈
-      umbilicStokesSet ellipticUmbilicPotential := by
-  sorry
-
-/-! ### Hyperbolic umbilic -/
-
-/-- The hyperbolic umbilic Stokes set (DLMF 36.5.15–36.5.21), in the coordinates
-`X = (x - y)/z²`, `Y = 1/2 + (x + y)/z²` (36.5.15), with `Y(u, X)` and `f(u, X)` from 36.5.16.
-There is a threshold `X₂ > 0` (DLMF: `X₂ = 0.45148`) such that
-
-* for `|X| > X₂` the Stokes set is `Y = Y(u, |X|)` (36.5.17), with `u > 1/3` a root of
-  `f(u, X) = f(1/3 - u, X)` (36.5.18); this part connects two complex saddles;
-* for `|X| < X₂` it is `Y = Y(-u, -|X|)` (36.5.19), with `u > 0` a root of
-  `f(-u, X) = X²/(12w) + 4w³ - 2w²` (36.5.20), `w` from 36.5.21 (`hyperbolicStokesW`). -/
-@[dlmf 36.5.E15, dlmf 36.5.E17, dlmf 36.5.E18, dlmf 36.5.E19, dlmf 36.5.E20,
-  dlmf 36.5.iii]
-theorem umbilicStokesSet_hyperbolic_param :
-    ∃ X₂ : ℝ, 0 < X₂ ∧
-      (∀ x y z u : ℝ, z ≠ 0 → X₂ < |(x - y) / z ^ 2| → 1 / 3 < u →
-        hyperbolicStokesF u ((x - y) / z ^ 2) =
-          hyperbolicStokesF (1 / 3 - u) ((x - y) / z ^ 2) →
-        1 / 2 + (x + y) / z ^ 2 = hyperbolicStokesY u |(x - y) / z ^ 2| →
-        (x, y, z) ∈ umbilicComplexStokesSet hyperbolicUmbilicPotential) ∧
-      (∀ x y z u : ℝ, z ≠ 0 → |(x - y) / z ^ 2| < X₂ → 0 < u →
-        hyperbolicStokesF (-u) ((x - y) / z ^ 2) =
-          ((x - y) / z ^ 2) ^ 2 / (12 * hyperbolicStokesW u ((x - y) / z ^ 2)) +
-            4 * hyperbolicStokesW u ((x - y) / z ^ 2) ^ 3 -
-            2 * hyperbolicStokesW u ((x - y) / z ^ 2) ^ 2 →
-        1 / 2 + (x + y) / z ^ 2 = hyperbolicStokesY (-u) (-|(x - y) / z ^ 2|) →
-        (x, y, z) ∈ umbilicStokesSet hyperbolicUmbilicPotential) := by
-  sorry
 
 end DLMF.CoalescingSaddles

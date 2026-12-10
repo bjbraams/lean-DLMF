@@ -10,6 +10,11 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import DLMF.Mathieu.Properties.Eigenfunctions
+import DLMF.Mathieu.FourierTail.Even
+import DLMF.Mathieu.FourierTail.EvenSine
+import DLMF.Mathieu.FourierTail.Odd
+import DLMF.Mathieu.Basic.Properties
+import DLMF.Mathieu.Properties.Spectra
 import DLMF.Mathieu.Properties.Floquet
 import DLMF.Mathieu.Properties.FloquetExponents
 import DLMFMathlib.Analysis.Fourier.EntirePeriodic
@@ -879,7 +884,96 @@ theorem mathieuFourierB_odd_neg_q (n m : ℕ) (q : ℝ) :
     rw [mathieuSe_odd_neg_q, e]
     push_cast; ring
 
+/-- `A^{2n}_0(q) ≠ 0` for real `q ≠ 0` (recurrences and normalizations of §28.4). -/
+theorem mathieuFourierA_even_zero_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
+    mathieuFourierA (2 * n) 0 q ≠ 0 := by
+  intro h0
+  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq
+  have key : ∀ m : ℕ, mathieuFourierA (2 * n) (2 * m) q = 0 ∧
+      mathieuFourierA (2 * n) (2 * m + 2) q = 0 := by
+    intro m
+    induction m with
+    | zero =>
+      refine ⟨by simpa using h0, ?_⟩
+      have h := mathieuFourierA_even_rec_zero n q
+      rw [h0, mul_zero, zero_sub, neg_eq_zero] at h
+      simpa using (mul_eq_zero.mp h).resolve_left hq'
+    | succ m ih =>
+      refine ⟨by rw [show 2 * (m + 1) = 2 * m + 2 by ring]; exact ih.2, ?_⟩
+      rcases m with _ | m
+      · have h := mathieuFourierA_even_rec_one n q
+        simp only [mul_zero, zero_add] at ih
+        rw [ih.2, h0, mul_zero, zero_sub, mul_zero, zero_add, neg_eq_zero] at h
+        simpa using (mul_eq_zero.mp h).resolve_left hq'
+      · have h := mathieuFourierA_even_rec n q (m := m + 2) (by omega)
+        rw [show 2 * (m + 2) - 2 = 2 * (m + 1) by omega, show 2 * (m + 2) = 2 * (m + 1) + 2 by ring,
+          ih.1, ih.2] at h
+        rw [show 2 * (m + 1 + 1) + 2 = 2 * (m + 1) + 2 + 2 by ring]
+        simp only [mul_zero, zero_sub, zero_add, neg_eq_zero] at h
+        exact (mul_eq_zero.mp h).resolve_left hq'
+  have hs := hasSum_mathieuFourierA_even_sq n q
+  have : (fun m : ℕ => (if m = 0 then (2 : ℂ) else 1) * mathieuFourierA (2 * n) (2 * m) q ^ 2) =
+      fun _ => 0 := by funext m; rw [(key m).1]; simp
+  rw [this] at hs
+  exact one_ne_zero (hs.unique hasSum_zero)
+
 /-! ### Asymptotic forms for large `m` (§28.4(vii)) -/
+
+/-- `A^{2n+1}_1(q) ≠ 0` for real `q ≠ 0` (recurrences and normalizations of §28.4). -/
+theorem mathieuFourierA_odd_one_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
+    mathieuFourierA (2 * n + 1) 1 q ≠ 0 := by
+  intro h0
+  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq
+  have key : ∀ m : ℕ, mathieuFourierA (2 * n + 1) (2 * m + 1) q = 0 ∧
+      mathieuFourierA (2 * n + 1) (2 * m + 3) q = 0 := by
+    intro m
+    induction m with
+    | zero =>
+      refine ⟨by simpa using h0, ?_⟩
+      have h := mathieuFourierA_odd_rec_zero n q
+      rw [h0, mul_zero, zero_sub, neg_eq_zero] at h
+      simpa using (mul_eq_zero.mp h).resolve_left hq'
+    | succ m ih =>
+      refine ⟨by rw [show 2 * (m + 1) + 1 = 2 * m + 3 by ring]; exact ih.2, ?_⟩
+      have h := mathieuFourierA_odd_rec n q (m := m + 1) (by omega)
+      rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, show 2 * (m + 1) + 1 = 2 * m + 3 by ring,
+        ih.1, ih.2] at h
+      rw [show 2 * (m + 1) + 3 = 2 * (m + 1) + 3 by ring]
+      simp only [mul_zero, zero_sub, zero_add, neg_eq_zero] at h
+      exact (mul_eq_zero.mp h).resolve_left hq'
+  have hs := hasSum_mathieuFourierA_odd_sq n q
+  have : (fun m : ℕ => mathieuFourierA (2 * n + 1) (2 * m + 1) q ^ 2) = fun _ => 0 := by
+    funext m; rw [(key m).1]; simp
+  rw [this] at hs
+  exact one_ne_zero (hs.unique hasSum_zero)
+
+/-- `B^{2n+2}_2(q) ≠ 0` for real `q ≠ 0` (recurrences and normalizations of §28.4). -/
+theorem mathieuFourierB_even_two_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
+    mathieuFourierB (2 * n + 2) 2 q ≠ 0 := by
+  intro h0
+  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq
+  have key : ∀ m : ℕ, mathieuFourierB (2 * n + 2) (2 * m + 2) q = 0 ∧
+      mathieuFourierB (2 * n + 2) (2 * m + 4) q = 0 := by
+    intro m
+    induction m with
+    | zero =>
+      refine ⟨by simpa using h0, ?_⟩
+      have h := mathieuFourierB_even_rec_zero n q
+      rw [h0, mul_zero, zero_sub, neg_eq_zero] at h
+      simpa using (mul_eq_zero.mp h).resolve_left hq'
+    | succ m ih =>
+      refine ⟨by rw [show 2 * (m + 1) + 2 = 2 * m + 4 by ring]; exact ih.2, ?_⟩
+      have h := mathieuFourierB_even_rec n q (m := m + 2) (by omega)
+      rw [show 2 * (m + 2) - 2 = 2 * m + 2 by omega, show 2 * (m + 2) = 2 * m + 4 by ring,
+        ih.1, ih.2] at h
+      rw [show 2 * (m + 1) + 4 = 2 * m + 4 + 2 by ring]
+      simp only [mul_zero, zero_sub, zero_add, neg_eq_zero] at h
+      exact (mul_eq_zero.mp h).resolve_left hq'
+  have hs := hasSum_mathieuFourierB_even_sq n q
+  have : (fun m : ℕ => mathieuFourierB (2 * n + 2) (2 * m + 2) q ^ 2) = fun _ => 0 := by
+    funext m; rw [(key m).1]; simp
+  rw [this] at hs
+  exact one_ne_zero (hs.unique hasSum_zero)
 
 /-- **DLMF 28.4.24**: as `m → ∞`, fixed `q ≠ 0` and `n`,
 `A^{2n}_{2m}(q) / A^{2n}_0(q) = (-1)^m/(m!)² (q/4)^m π(1 + O(1/m)) / w_II(π/2; a_{2n}(q), q)`. -/
@@ -889,7 +983,7 @@ theorem mathieuFourierA_even_large_m (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
       mathieuFourierA (2 * n) (2 * m) q = mathieuFourierA (2 * n) 0 q *
         ((-1) ^ m / (m.factorial : ℂ) ^ 2 * ((q : ℂ) / 4) ^ m * (π * (1 + ε m)) /
           mathieuWII (mathieuA (2 * n) q) q (π / 2)) := by
-  sorry
+  exact FourierTail.exists_even_coefficient_error n hq (mathieuFourierA_even_zero_ne_zero n hq)
 
 /-- **DLMF 28.4.25**: as `m → ∞`, fixed `q ≠ 0` and `n`,
 `A^{2n+1}_{2m+1}/A^{2n+1}_1 = (-1)^{m+1}/((1/2)_{m+1})² (q/4)^{m+1} 2(1 + O(1/m)) /
@@ -900,7 +994,8 @@ theorem mathieuFourierA_odd_large_m (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
       mathieuFourierA (2 * n + 1) (2 * m + 1) q = mathieuFourierA (2 * n + 1) 1 q *
         ((-1) ^ (m + 1) / (ascPochhammer ℂ (m + 1)).eval (1 / 2) ^ 2 * ((q : ℂ) / 4) ^ (m + 1) *
           (2 * (1 + ε m)) / deriv (mathieuWII (mathieuA (2 * n + 1) q) q) (π / 2)) := by
-  sorry
+  exact FourierTail.Odd.exists_odd_cosine_coefficient_error n hq
+    (mathieuFourierA_odd_one_ne_zero n hq)
 
 /-- **DLMF 28.4.26**: as `m → ∞`, fixed `q ≠ 0` and `n`,
 `B^{2n+1}_{2m+1}/B^{2n+1}_1 = (-1)^m/((1/2)_{m+1})² (q/4)^{m+1} 2(1 + O(1/m)) /
@@ -911,7 +1006,36 @@ theorem mathieuFourierB_odd_large_m (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
       mathieuFourierB (2 * n + 1) (2 * m + 1) q = mathieuFourierB (2 * n + 1) 1 q *
         ((-1) ^ m / (ascPochhammer ℂ (m + 1)).eval (1 / 2) ^ 2 * ((q : ℂ) / 4) ^ (m + 1) *
           (2 * (1 + ε m)) / mathieuWI (mathieuB (2 * n + 1) q) q (π / 2)) := by
-  sorry
+  obtain ⟨ε, hε, h⟩ := mathieuFourierA_odd_large_m n (neg_ne_zero.mpr hq)
+  refine ⟨ε, hε, fun m => ?_⟩
+  let B₁ := mathieuFourierB (2 * n + 1) 1 q
+  let B := mathieuFourierB (2 * n + 1) (2 * m + 1) q
+  let P := (ascPochhammer ℂ (m + 1)).eval (1 / 2) ^ 2
+  let W := mathieuWI (mathieuB (2 * n + 1) q) q (π / 2)
+  let a := (q : ℂ) / 4
+  let E := 2 * (1 + ε m)
+  have he := h m
+  rw [mathieuFourierA_odd_neg_q n m q, mathieuFourierA_odd_neg_q n 0 q,
+    neg_one_zpow_natCast_sub, mathieuA_odd_neg, ofReal_neg,
+    deriv_mathieuWII_half_pi_neg_q] at he
+  simp only [Nat.cast_zero, sub_zero, zpow_natCast, mul_zero, zero_add] at he
+  change (-1 : ℂ) ^ n * (-1) ^ m * B = (-1 : ℂ) ^ n * B₁ *
+    ((-1) ^ (m + 1) / P * (-(q : ℂ) / 4) ^ (m + 1) * E / W) at he
+  have hs (k : ℕ) : (-1 : ℂ) ^ k * (-1) ^ k = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]
+    norm_num
+  have hscale : (-1 : ℂ) ^ (m + 1) / P * (-(q : ℂ) / 4) ^ (m + 1) * E / W =
+      a ^ (m + 1) / P * E / W := by
+    rw [neg_div, neg_pow a]
+    change (-1 : ℂ) ^ (m + 1) / P * ((-1) ^ (m + 1) * a ^ (m + 1)) * E / W = _
+    linear_combination (a ^ (m + 1) / P * E / W) * hs (m + 1)
+  rw [hscale] at he
+  change B = B₁ * ((-1 : ℂ) ^ m / P * a ^ (m + 1) * E / W)
+  apply mul_left_cancel₀ (pow_ne_zero n (by norm_num : (-1 : ℂ) ≠ 0))
+  calc
+    _ = (-1 : ℂ) ^ m * ((-1 : ℂ) ^ n * (-1) ^ m * B) := by
+      linear_combination -((-1 : ℂ) ^ n * B) * hs m
+    _ = _ := by rw [he]; ring
 
 /-- **DLMF 28.4.27**: as `m → ∞`, fixed `q ≠ 0` and `n`,
 `B^{2n+2}_{2m}/B^{2n+2}_2 = (-1)^m/(m!)² (q/4)^m qπ(1 + O(1/m)) / w_I'(π/2; b_{2n+2}(q), q)`. -/
@@ -921,6 +1045,7 @@ theorem mathieuFourierB_even_large_m (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
       mathieuFourierB (2 * n + 2) (2 * m) q = mathieuFourierB (2 * n + 2) 2 q *
         ((-1) ^ m / (m.factorial : ℂ) ^ 2 * ((q : ℂ) / 4) ^ m * (q * π * (1 + ε m)) /
           deriv (mathieuWI (mathieuB (2 * n + 2) q) q) (π / 2)) := by
-  sorry
+  exact FourierTail.exists_even_sine_coefficient_error n hq
+    (mathieuFourierB_even_two_ne_zero n hq)
 
 end DLMF.Mathieu

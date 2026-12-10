@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
+public import DLMFMathlib.Analysis.Complex.VerticalContourClosure
 public import TauCeti.Analysis.Contour.Cycle.Winding
 
 import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
@@ -663,5 +664,49 @@ theorem windingNumber_closedCycle_left_eq_add_one {L : MeijerGContour} {a b r R 
   rw [windingNumber_closedCycle L hab q (fun t _ => hL t) hl₁ hl₂ hl₃,
     windingNumber_closedCycle L hab q (fun t _ => hL t) hr₁ hr₂ hr₃]
   linear_combination left_returnIntegral_sub_right hr hR hqb hqa
+
+
+/-! ## Absolutely continuous right closures -/
+
+open Complex.AbsolutelyContinuousContour (returnFromRight absolutelyContinuous_appendSegment)
+
+private theorem integral_appendSegment_absolutelyContinuous {γ : ℝ → ℂ} {a b : ℝ}
+    {z : ℂ} {S : Set ℂ} {f : ℂ → ℂ} (hab : a ≤ b)
+    (hγ : AbsolutelyContinuousOnInterval γ a b)
+    (hf : ContinuousOn f S) (hmap : MapsTo γ (Icc a b) S)
+    (hz : segment ℝ (γ b) z ⊆ S) :
+    (∫ t in a..b + 1, deriv (appendSegment γ b z) t • f (appendSegment γ b z t)) =
+      (∫ t in a..b, deriv γ t • f (γ t)) + DLMF.Core.segmentIntegral f (γ b) z := by
+  rw [segmentIntegral_eq_lineMap]
+  exact Complex.AbsolutelyContinuousContour.integral_appendSegment hab hγ hf hmap hz
+
+/-- The integral over an AC right closure adds the three return segments. -/
+theorem integral_returnFromRight {γ : ℝ → ℂ} {a b r : ℝ}
+    (hab : a ≤ b) (hγ : AbsolutelyContinuousOnInterval γ a b)
+    {S : Set ℂ} {f : ℂ → ℂ} (hf : ContinuousOn f S) (hmap : MapsTo γ (Icc a b) S)
+    (hTop : segment ℝ (γ b) (point r (γ b).im) ⊆ S)
+    (hRight : segment ℝ (point r (γ b).im) (point r (γ a).im) ⊆ S)
+    (hBottom : segment ℝ (point r (γ a).im) (γ a) ⊆ S) :
+    (∫ t in a..b + 1 + 1 + 1, deriv (returnFromRight γ a b r) t • f (returnFromRight γ a b r t)) =
+      (∫ t in a..b, deriv γ t • f (γ t)) + returnIntegral f (γ b) (γ a) r := by
+  let δ₁ := appendSegment γ b (point r (γ b).im)
+  let δ₂ := appendSegment δ₁ (b + 1) (point r (γ a).im)
+  have he₁ : δ₁ (b + 1) = point r (γ b).im := appendSegment_end _ _ _
+  have he₂ : δ₂ (b + 1 + 1) = point r (γ a).im := appendSegment_end _ _ _
+  have hA₁ : AbsolutelyContinuousOnInterval δ₁ a (b + 1) :=
+    absolutelyContinuous_appendSegment hγ hab
+  have hA₂ : AbsolutelyContinuousOnInterval δ₂ a (b + 1 + 1) :=
+    absolutelyContinuous_appendSegment hA₁ (by linarith)
+  have H₁ : MapsTo δ₁ (Icc a (b + 1)) S := mapsTo_appendSegment hmap hTop
+  have H₂ : MapsTo δ₂ (Icc a (b + 1 + 1)) S :=
+    mapsTo_appendSegment H₁ (by simpa only [he₁] using hRight)
+  change (∫ t in a..b + 1 + 1 + 1, deriv (appendSegment δ₂ (b + 1 + 1) (γ a)) t •
+      f (appendSegment δ₂ (b + 1 + 1) (γ a) t)) = _
+  rw [integral_appendSegment_absolutelyContinuous (by linarith) hA₂ hf H₂
+      (by simpa [he₂] using hBottom), he₂,
+    integral_appendSegment_absolutelyContinuous (by linarith) hA₁ hf H₁
+      (by simpa [he₁] using hRight), he₁,
+    integral_appendSegment_absolutelyContinuous hab hγ hf hmap hTop, returnIntegral]
+  ring
 
 end DLMF.Hypergeometric.MeijerGContour

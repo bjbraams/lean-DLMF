@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Bessel.Debye
+import all DLMF.Bessel.Debye.RealExpansion
 
 /-!
 # Real exponential Debye expansion for the ordinary Bessel function
@@ -32,6 +33,6 @@ theorem exists_uniform_besselJ_sech_debye_remainder {δ A : ℝ}
         besselJ ν ((ν / Real.cosh α : ℝ) : ℂ) -
           ∑ k ∈ Finset.range N, Debye.coefficientU k (((Real.tanh α)⁻¹ : ℝ) : ℂ) /
             (ν : ℂ) ^ k‖ ≤ C / ν ^ N := by
-  sorry
+  exact Debye.RealExpansion.exists_sech_remainder hδ hA N
 
 end DLMF.Bessel

@@ -6,12 +6,15 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMFMathlib.Analysis.Complex.SeparatingContour
+import DLMFMathlib.Analysis.Complex.IndentedContours
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import TauCeti.Analysis.Contour.Winding.Number.Basic
 public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 public import DLMF.GeneralizedHypergeometric.InverseLaplace
+public import DLMF.GeneralizedHypergeometric.BarnesVerticalKernel
 import Mathlib.Analysis.Complex.TaylorSeries
+import DLMF.GeneralizedHypergeometric.BarnesRightKernel
 import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 import DLMF.Hypergeometric.Basic.GeneralizedIntegral
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
@@ -250,44 +253,48 @@ theorem intervalIntegrable_and_integral_regularized0F1_product_beta {c d u v : �
     exact hterm n
   exact (hsumIntegral.congr_fun (fun n => (hterm' n).symm)).unique hs
 
-/-- Topological separation of the upper-parameter poles from the nonnegative integers. -/
-@[expose]
-def GeneralizedBarnesSeparates (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
-  Complex.SeparatesPoleSets L {s | ∃ x ∈ a, ∃ n : ℕ, s = -x - n}
-    {s | ∃ n : ℕ, s = n}
-
-/-- An upward Barnes contour with finite indentations and two vertical tails. -/
-@[expose]
-def GeneralizedVerticalBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
-  (∀ T : ℝ, 0 < T → AbsolutelyContinuousOnInterval L (-T) T) ∧
-  GeneralizedBarnesSeparates a L ∧ Complex.HasVerticalTails L
-
-/-- A right-infinite Barnes loop with horizontal tails. Close its truncations by
-vertical segments at `Re s = N + 1/2`. For all sufficiently large `N`, the closed path winds
-clockwise once around each of `0,…,N` and has winding number zero at the other Gamma poles. -/
-@[expose]
-def GeneralizedRightBarnesContour (a : Multiset ℂ) (L : ℝ → ℂ) : Prop :=
-  (∀ T : ℝ, 0 < T → AbsolutelyContinuousOnInterval L (-T) T) ∧
-  GeneralizedBarnesSeparates a L ∧ Complex.HasHorizontalRightTails L ∧
-  ∃ left right : ℕ → ℝ, Tendsto left atTop atBot ∧ Tendsto right atTop atTop ∧
-    ∀ᶠ N in atTop,
-      let close := fun t : ℝ => (1 - t) • L (right N) + t • L (left N)
-      let winding := fun s : ℂ => TauCeti.Contour.windingNumber L (left N) (right N) s +
-        TauCeti.Contour.windingNumber close 0 1 s
-      (L (left N)).re = (N : ℝ) + 1 / 2 ∧ (L (right N)).re = (N : ℝ) + 1 / 2 ∧
-        (∀ n : ℕ, winding n = if n ≤ N then -1 else 0) ∧
-        ∀ x ∈ a, ∀ n : ℕ, winding (-x - n) = 0
-
-/-- Approach to zero on a closed sector of the logarithmic cover. -/
-@[expose]
-def generalizedZeroLogSector (θ : ℝ) : Filter ℂ :=
-  comap Complex.re atBot ⊓ 𝓟 {w : ℂ | |w.im| ≤ θ}
-
 /-- Separating Barnes contours exist for every nonsingular upper parameter family. -/
 theorem generalizedBarnesContours_exist (a : Multiset ℂ) (ha : LowerParametersRegular a) :
     (∃ L : ℝ → ℂ, GeneralizedVerticalBarnesContour a L) ∧
     (∃ L : ℝ → ℂ, GeneralizedRightBarnesContour a L) := by
-  sorry
+  classical
+  let P : Set ℂ := {s | ∃ x ∈ a, ∃ n : ℕ, s = -x - n}
+  let R : ℝ := 1 + ∑ x ∈ a.toFinset, |x.re|
+  have hRe (z : ℂ) (hz : z ∈ P) : z.re < R := by
+    obtain ⟨x, hx, n, rfl⟩ := hz
+    have hAbs : |x.re| ≤ ∑ y ∈ a.toFinset, |y.re| :=
+      Finset.single_le_sum (f := fun y : ℂ => |y.re|)
+        (fun y _ => abs_nonneg y.re) (by simpa using hx)
+    simp only [sub_re, neg_re, Complex.natCast_re, R]
+    linarith [neg_le_abs x.re, Nat.cast_nonneg (α := ℝ) n]
+  have hRows : (Complex.im '' P).Finite := by
+    apply (a.toFinset.image (fun z => -z.im)).finite_toSet.subset
+    rintro _ ⟨z, ⟨x, hx, n, rfl⟩, rfl⟩
+    simpa only [Finset.mem_coe, sub_im, neg_im, Complex.natCast_im, sub_zero] using
+      (Finset.mem_image_of_mem (fun z => -z.im) (show x ∈ a.toFinset by simpa using hx))
+  have hReal : {t : ℝ | -1 ≤ t ∧ (t : ℂ) ∈ P}.Finite := by
+    obtain ⟨N, hN⟩ := exists_nat_gt (R + 1)
+    let candidates := (a.toFinset.product (Finset.range N)).image
+      (fun (x, n) => -x.re - (n : ℝ))
+    apply candidates.finite_toSet.subset
+    rintro t ⟨ht, x, hx, n, he⟩
+    have hEq : t = -x.re - n := by
+      simpa only [ofReal_re, sub_re, neg_re, Complex.natCast_re] using congrArg Complex.re he
+    have hh := hRe (-x) (show -x ∈ P from ⟨x, hx, 0, by simp⟩)
+    have hnn : n < N := by
+      exact_mod_cast (show (n : ℝ) < N by rw [neg_re] at hh; linarith)
+    exact Finset.mem_image.mpr
+      ⟨(x, n), Finset.mem_product.mpr ⟨by simpa using hx, Finset.mem_range.mpr hnn⟩, hEq.symm⟩
+  have hNat (n : ℕ) : (n : ℂ) ∉ P := by
+    rintro ⟨x, hx, j, he⟩
+    apply ha x hx (n + j)
+    push_cast
+    linear_combination he
+  obtain ⟨hUp, L, hAC, hSep, hTail, left, right, hL, hR, hW⟩ :=
+    Complex.IndentedContours.exists_upward_and_right_loop_separating_natCast
+      P ⟨R, hRe⟩ hRows hReal hNat
+  refine ⟨hUp, L, hAC, hSep, hTail, left, right, hL, hR, hW.mono (fun _ hw => ?_)⟩
+  exact ⟨hw.1, hw.2.1, hw.2.2.1, fun x hx n => hw.2.2.2 _ ⟨x, hx, n, rfl⟩⟩
 
 /-- The right-loop integral in the entire case and the full open disk in the balanced case. -/
 @[dlmf 16.5.E1]
@@ -296,34 +303,59 @@ theorem generalizedHypergeometric_barnes_right (a b : Multiset ℂ) (ha : LowerP
     (L : ℝ → ℂ) (hL : GeneralizedRightBarnesContour a L) (w : ℂ)
     (h : a.card ≤ b.card ∨ (a.card = b.card + 1 ∧ w.re < 0)) :
     HasBarnesValueLog a b L w (generalizedHypergeometric a b (-Complex.exp w)) := by
-  sorry
-
-/-- The full vertical convergence sector; for p=q or p=q+1 it gives the principal continued
-function. -/
-@[dlmf 16.5.E1]
-theorem generalizedHypergeometric_barnes_vertical (a b : Multiset ℂ) (ha : LowerParametersRegular a)
-    (hb : LowerParametersRegular b)
-    (L : ℝ → ℂ) (hL : GeneralizedVerticalBarnesContour a L) (w : ℂ)
-    (hpq : b.card < a.card + 1)
-    (harg : |w.im| < (a.card + 1 - b.card : ℝ) * Real.pi / 2) :
-    HasBarnesValueLog a b L w (barnesHypergeometricLog a b L w) ∧
-    (a.card ≤ b.card + 1 → barnesHypergeometricLog a b L w =
-        generalizedHypergeometric a b (-Complex.exp w)) := by
-  sorry
-
-/-- For p>q+1 the divergent formal series is the Barnes value asymptotic on every closed proper
-logarithmic sector. -/
-@[dlmf 16.5.E1]
-theorem generalizedHypergeometric_barnes_formal_asymptotic (a b : Multiset ℂ)
-    (ha : LowerParametersRegular a)
-    (hb : LowerParametersRegular b)
-    (hpq : b.card + 1 < a.card) (L : ℝ → ℂ) (hL : GeneralizedVerticalBarnesContour a L)
-    (N : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδpq : δ < a.card + 1 - b.card) :
-    Asymptotics.IsBigO (generalizedZeroLogSector ((a.card + 1 - b.card - δ) * Real.pi / 2))
-      (fun w => barnesHypergeometricLog a b L w -
-        ∑ n ∈ range N, generalizedHypergeometricCoeff a b n * (-Complex.exp w) ^ n)
-      (fun w : ℂ => Real.exp (N * w.re)) := by
-  sorry
+  classical
+  rcases hL with ⟨hAC, hSep, hTails, left, right, hLeft, hRight, hW⟩
+  rcases hSep with ⟨u, v, -, -, -, hU, hV⟩
+  have hAvoidUpper (t : ℝ) (x : ℂ) (hx : x ∈ a) (n : ℕ) : L t ≠ -x - n := by
+    intro he
+    exact (connectedComponentIn_subset (Set.range L)ᶜ u (hU ⟨x, hx, n, he⟩)) ⟨t, rfl⟩
+  have hAvoidLower (t : ℝ) (n : ℕ) : L t ≠ n := by
+    intro he
+    exact (connectedComponentIn_subset (Set.range L)ᶜ v (hV ⟨n, he⟩)) ⟨t, rfl⟩
+  obtain ⟨x₀, x₁, h₀, h₁, -, hLower, hUpper⟩ := hTails
+  have hLower' : ∀ᶠ t : ℝ in atBot, L t = ((x₀ : ℂ) + (h₀ : ℂ) * I) + (-t : ℝ) :=
+    hLower.mono fun t ht => by rw [ht, ofReal_neg]; ring
+  have hUpper' : ∀ᶠ t : ℝ in atTop, L t = ((x₁ : ℂ) + (h₁ : ℂ) * I) + (t : ℂ) :=
+    hUpper.mono fun t ht => by rw [ht]; ring
+  have hI := BarnesKernel.integrable_of_horizontal_tails a b w L hAC hAvoidUpper hAvoidLower h
+    hLower' hUpper'
+  have hClose := BarnesKernel.tendsto_segmentIntegral_right_halfIntegers a b w ha h h₁ h₀
+  refine BarnesKernel.hasBarnesValueLog_of_limit a b w L hb h hI hLeft hRight
+    (hClose.congr' ?_) ?_
+  · filter_upwards [hW, hLeft.eventually hLower, hRight.eventually hUpper] with N hN hLo hHi
+    have hl : L (left N) = (↑((N : ℝ) + 1 / 2) + (h₀ : ℂ) * I) := by
+      exact Complex.ext (by simpa using hN.1)
+        (by rw [hLo]; simp)
+    have hr : L (right N) = (↑((N : ℝ) + 1 / 2) + (h₁ : ℂ) * I) := by
+      exact Complex.ext (by simpa using hN.2.1)
+        (by rw [hHi]; simp)
+    rw [hl, hr]
+  · let B : ℝ := 1 + ∑ x ∈ a.toFinset, |x.re|
+    have hFar : ∀ᶠ N : ℕ in atTop, B < (N : ℝ) + 1 / 2 :=
+      (tendsto_natCast_atTop_atTop.eventually (eventually_gt_atTop B)).mono
+        fun N hN => by linarith
+    filter_upwards [hW, hFar, hLeft.eventually (eventually_le_atBot (0 : ℝ)),
+      hRight.eventually (eventually_ge_atTop (0 : ℝ))] with N hN hB hl hr
+    have hlr : left N ≤ right N := hl.trans hr
+    let T := 1 + max |left N| |right N|
+    have hT : 0 < T := by dsimp [T]; positivity
+    have hSub : Set.uIcc (left N) (right N) ⊆ Set.uIcc (-T) T := by
+      rw [Set.uIcc_of_le hlr, Set.uIcc_of_le (by linarith)]
+      apply Set.Icc_subset_Icc
+      · have hb := le_max_left |left N| |right N|
+        dsimp only [T]
+        linarith [neg_abs_le (left N)]
+      · have hb := le_max_right |left N| |right N|
+        dsimp only [T]
+        linarith [le_abs_self (right N)]
+    have hFarx (x : ℂ) (hx : x ∈ a) : -x.re < (N : ℝ) + 1 / 2 := by
+      have hAbs : |x.re| ≤ ∑ y ∈ a.toFinset, |y.re| :=
+        Finset.single_le_sum (f := fun y : ℂ => |y.re|)
+          (fun y _ => abs_nonneg y.re) (by simpa using hx)
+      dsimp only [B] at hB
+      linarith [neg_le_abs x.re]
+    exact BarnesKernel.integral_and_closingSegment_eq_residue_sum a b w ha hb L hlr
+      ((hAC T hT).mono hSub) N hN.1 hN.2.1 hFarx hAvoidUpper hAvoidLower hN.2.2.1 hN.2.2.2
 
 /-- Off the balanced case the regularized function is the native series. -/
 private lemma regularizedGeneralizedHypergeometric_eq_of_card_ne {a b : Multiset ℂ}

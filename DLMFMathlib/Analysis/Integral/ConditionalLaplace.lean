@@ -112,32 +112,37 @@ theorem IsImproperLaplacePrimitive.eqOn {q : ℝ → ℂ} {z : ℂ} {S : Finset 
     have hd := (hP.hasDerivAt hu.1.1 hu.2).sub (hQ.hasDerivAt hu.1.1 hu.2)
     simpa only [Pi.sub_def, sub_self] using hd
 
-/-- Olver, Chapter 4, Theorem 3.1, p. 112: convergence at one complex damping
-parameter implies ordinary convergence throughout the open half-plane to its right. -/
-theorem exists_improperLaplace_of_re_lt {q : ℝ → ℂ} {z₀ z : ℂ} {S : Finset ℝ}
+private theorem IsImproperLaplacePrimitive.exists_norm_le_of_tendsto
+    {q : ℝ → ℂ} {z₀ : ℂ} {S : Finset ℝ} {P₀ : ℝ → ℂ} {L₀ : ℂ}
+    (hP₀ : IsImproperLaplacePrimitive q z₀ S P₀) (hL₀ : Tendsto P₀ atTop (𝓝 L₀)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Ici (0 : ℝ), ‖P₀ t‖ ≤ C := by
+  obtain ⟨A, hA⟩ := eventually_atTop.mp
+    (hL₀.norm.eventually (gt_mem_nhds (show ‖L₀‖ < ‖L₀‖ + 1 by linarith)))
+  have hb := isCompact_Icc.image_of_continuousOn
+    (hP₀.continuousOn.mono (Icc_subset_Ici_self : Icc 0 (max 0 A) ⊆ Ici 0))
+  obtain ⟨B, hB⟩ := hb.isBounded.exists_norm_le
+  let C := max B (‖L₀‖ + 1)
+  have hC : 0 ≤ C := le_trans (by positivity) (le_max_right _ _)
+  refine ⟨C, hC, ?_⟩
+  intro t ht
+  by_cases htA : t ≤ max 0 A
+  · exact (hB (P₀ t) ⟨t, ⟨ht, htA⟩, rfl⟩).trans (le_max_left _ _)
+  · exact (hA t ((le_max_right 0 A).trans (_root_.lt_of_not_ge htA).le)).le.trans
+      (le_max_right _ _)
+
+private theorem exists_improperLaplace_of_re_lt_explicit {q : ℝ → ℂ} {z₀ z : ℂ} {S : Finset ℝ}
     {P₀ : ℝ → ℂ} {L₀ : ℂ} (hP₀ : IsImproperLaplacePrimitive q z₀ S P₀)
     (hL₀ : Tendsto P₀ atTop (𝓝 L₀)) (hz : z₀.re < z.re) :
-    ∃ P : ℝ → ℂ, ∃ L : ℂ, IsImproperLaplacePrimitive q z S P ∧
-      Tendsto P atTop (𝓝 L) := by
+    ∃ P : ℝ → ℂ, IsImproperLaplacePrimitive q z S P ∧
+      Tendsto P atTop (𝓝 ((z - z₀) * ∫ t in Ioi (0 : ℝ),
+        exp (-(z - z₀) * t) * P₀ (max 0 t))) := by
   let d := z - z₀
   have hd : 0 < d.re := sub_pos.mpr hz
   have hdneg : (-d).re < 0 := by simp only [neg_re]; linarith
   let E (t : ℝ) := P₀ (max 0 t)
   have hE : Continuous E := hP₀.continuousOn.comp_continuous
     (continuous_const.max continuous_id) (fun t => le_max_left 0 t)
-  have hbound : ∃ C : ℝ, ∀ t ∈ Ici (0 : ℝ), ‖P₀ t‖ ≤ C := by
-    have htail : ∀ᶠ t in atTop, ‖P₀ t‖ < ‖L₀‖ + 1 :=
-      hL₀.norm.eventually (gt_mem_nhds (by linarith))
-    obtain ⟨A, hA⟩ := eventually_atTop.mp htail
-    have hc := isCompact_Icc.image_of_continuousOn
-      (hP₀.continuousOn.mono (Icc_subset_Ici_self : Icc 0 (max 0 A) ⊆ Ici 0))
-    obtain ⟨B, hB⟩ := hc.isBounded.exists_norm_le
-    refine ⟨max B (‖L₀‖ + 1), fun t ht => ?_⟩
-    by_cases hta : t ≤ max 0 A
-    · exact (hB (P₀ t) ⟨t, ⟨ht, hta⟩, rfl⟩).trans (le_max_left _ _)
-    · exact (hA t ((le_max_right 0 A).trans (_root_.lt_of_not_ge hta).le)).le.trans
-        (le_max_right _ _)
-  obtain ⟨C, hC⟩ := hbound
+  obtain ⟨C, _, hC⟩ := hP₀.exists_norm_le_of_tendsto hL₀
   let W (t : ℝ) := exp (-d * t) * E t
   have hW : Continuous W := by fun_prop
   have hiW : IntegrableOn W (Ioi 0) := by
@@ -150,7 +155,7 @@ theorem exists_improperLaplace_of_re_lt {q : ℝ → ℂ} {z₀ z : ℂ} {S : Fi
   have hJ : Continuous fun t : ℝ => ∫ u in (0 : ℝ)..t, W u :=
     intervalIntegral.continuous_primitive (fun a b => hW.intervalIntegrable a b) 0
   let P (t : ℝ) := exp (-d * t) * E t + d * ∫ u in (0 : ℝ)..t, W u
-  refine ⟨P, d * ∫ u in Ioi (0 : ℝ), W u, ⟨?_, ?_, ?_⟩, ?_⟩
+  refine ⟨P, ⟨?_, ?_, ?_⟩, ?_⟩
   · exact ((by fun_prop : Continuous fun t : ℝ => exp (-d * t) * E t).add
       (hJ.const_mul d)).continuousOn
   · simp [P, E, hP₀.2.1]
@@ -181,6 +186,52 @@ theorem exists_improperLaplace_of_re_lt {q : ℝ → ℂ} {z₀ z : ℂ} {S : Fi
       ((eventually_ge_atTop (0 : ℝ)).mono fun t ht => by simp only [E, max_eq_right ht])
     have hI := (intervalIntegral_tendsto_integral_Ioi 0 hiW tendsto_id).const_mul d
     simpa only [P, id_eq, zero_mul, zero_add] using (hExp.mul hEinfty).add hI
+
+/-- Olver, Chapter 4, Theorem 3.1, p. 112: convergence at one complex damping
+parameter implies ordinary convergence throughout the open half-plane to its right. -/
+theorem exists_improperLaplace_of_re_lt {q : ℝ → ℂ} {z₀ z : ℂ} {S : Finset ℝ}
+    {P₀ : ℝ → ℂ} {L₀ : ℂ} (hP₀ : IsImproperLaplacePrimitive q z₀ S P₀)
+    (hL₀ : Tendsto P₀ atTop (𝓝 L₀)) (hz : z₀.re < z.re) :
+    ∃ P : ℝ → ℂ, ∃ L : ℂ, IsImproperLaplacePrimitive q z S P ∧
+      Tendsto P atTop (𝓝 L) := by
+  obtain ⟨P, hP, hL⟩ := exists_improperLaplace_of_re_lt_explicit hP₀ hL₀ hz
+  exact ⟨P, _, hP, hL⟩
+
+/-- A convergent Laplace primitive bounds every limit in the half-plane to its right.
+The bound uses the distance to the initial damping parameter and the difference
+of their real parts. -/
+theorem exists_norm_limit_le_div_of_isImproperLaplacePrimitive {q : ℝ → ℂ} {z₀ : ℂ} {S : Finset ℝ}
+    {P₀ : ℝ → ℂ} {L₀ : ℂ} (hP₀ : IsImproperLaplacePrimitive q z₀ S P₀)
+    (hL₀ : Tendsto P₀ atTop (𝓝 L₀)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {z : ℂ}, z₀.re < z.re → ∀ {P : ℝ → ℂ} {L : ℂ},
+      IsImproperLaplacePrimitive q z S P → Tendsto P atTop (𝓝 L) →
+      ‖L‖ ≤ C * ‖z - z₀‖ / (z.re - z₀.re) := by
+  let E (t : ℝ) := P₀ (max 0 t)
+  obtain ⟨C, hC, hB⟩ := hP₀.exists_norm_le_of_tendsto hL₀
+  have hE (t : ℝ) : ‖E t‖ ≤ C := hB _ (le_max_left _ _)
+  refine ⟨C, hC, ?_⟩
+  intro z hz P L hP hL
+  let d := z - z₀
+  have hd : 0 < d.re := sub_pos.mpr hz
+  obtain ⟨F, hF, hF'⟩ := exists_improperLaplace_of_re_lt_explicit hP₀ hL₀ hz
+  have he : F =ᶠ[atTop] P := (eventually_ge_atTop (0 : ℝ)).mono fun _ ht => hF.eqOn hP ht
+  have hLeq := tendsto_nhds_unique hL (hF'.congr' he)
+  rw [hLeq, norm_mul]
+  change ‖d‖ * ‖∫ t in Ioi (0 : ℝ), exp (-d * t) * E t‖ ≤ C * ‖d‖ / d.re
+  have hI : ‖∫ t in Ioi (0 : ℝ), exp (-d * t) * E t‖ ≤ C / d.re := by
+    have H := (integrableOn_exp_mul_Ioi (show -d.re < 0 by linarith) 0).mul_const C
+    have h := norm_integral_le_of_norm_le H (f := fun t : ℝ => exp (-d * t) * E t) ?_
+    · have hJ : (∫ t in Ioi (0 : ℝ), Real.exp (-d.re * t)) = 1 / d.re := by
+        rw [integral_exp_mul_Ioi (show -d.re < 0 by linarith)]
+        simp
+      rw [integral_mul_const, hJ] at h
+      simpa only [one_div, div_eq_mul_inv, mul_comm, one_mul, mul_one] using h
+    · apply (ae_restrict_iff' measurableSet_Ioi).mpr
+      exact Eventually.of_forall fun t _ => by
+        rw [norm_mul, norm_exp, mul_re, neg_re, neg_im, ofReal_re, ofReal_im, mul_zero,
+          sub_zero]
+        exact mul_le_mul_of_nonneg_left (hE t) (Real.exp_pos _).le
+  exact (mul_le_mul_of_nonneg_left hI (norm_nonneg _)).trans_eq (by ring)
 
 /-- Olver, Chapter 4, §3: the extended-real abscissa of ordinary, potentially
 conditional, Laplace convergence for a finite exceptional set. -/

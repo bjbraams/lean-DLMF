@@ -209,4 +209,16 @@ theorem pochhammer_ne_zero_of_le {x : ℂ} {N k : ℕ} (hk : k ≤ N) (h : pochh
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
   rw [pochhammer_add, h0, zero_mul]
 
+/-- A nonnegative integer shift of a regular parameter gives a polynomial in the coefficient
+index. -/
+theorem pochhammer_add_nat_div_eq_polynomial_eval (b : ℂ)
+    (hb : ∀ k : ℕ, b ≠ -k) (m n : ℕ) :
+    pochhammer (b + m) n / pochhammer b n =
+      ((ascPochhammer ℂ m).comp (X + C b) * C (pochhammer b m)⁻¹).eval (n : ℂ) := by
+  have heval (a : ℂ) (k : ℕ) : (ascPochhammer ℂ k).eval a = pochhammer a k := rfl
+  rw [eval_mul, eval_comp, eval_add, eval_X, eval_C, eval_C, add_comm (n : ℂ), heval,
+    ← div_eq_mul_inv, div_eq_div_iff (pochhammer_ne_zero_of_not_neg_nat hb n)
+      (pochhammer_ne_zero_of_not_neg_nat hb m), mul_comm _ (pochhammer b m),
+    ← pochhammer_add, add_comm m n, pochhammer_add, mul_comm]
+
 end DLMF.Hypergeometric

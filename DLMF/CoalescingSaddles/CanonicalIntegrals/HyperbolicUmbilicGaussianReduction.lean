@@ -8,6 +8,7 @@ module
 public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import DLMF.Airy.Basic.Definitions
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import DLMF.Airy.IntegralRepresentations.Oscillatory
@@ -28,6 +29,8 @@ coefficient. Absolute integrability of the cubic contours supports both reductio
 
 * `HyperbolicUmbilic.integrable_hyperbolicUmbilicContourIntegrand`.
 * `HyperbolicUmbilic.integral_foldContourIntegrand_eq_airyAi`.
+* `HyperbolicUmbilic.integral_exp_cubic_add_mul_I_eq_airyAi`.
+* `HyperbolicUmbilic.hyperbolicUmbilicIntegral_eq_horizontal`.
 * `HyperbolicUmbilic.hyperbolicUmbilicIntegral_eq_gaussianHorizontal`.
 -/
 
@@ -271,15 +274,28 @@ theorem integrable_hyperbolicUmbilicContourIntegrand (x y z : ℝ) :
 
 /-! ### One-dimensional representations of the umbilic integrals (§36.2(i)) -/
 
-/-- The horizontal cubic integrand has a Gaussian majorant. -/
+/-- The horizontal cubic integrand has a Gaussian majorant at every positive height. -/
+private lemma integrable_exp_cubic_add_mul_I (c : ℂ) {δ : ℝ} (hδ : 0 < δ) :
+    Integrable (fun s : ℝ =>
+      exp (I * (((s : ℂ) + δ * I) ^ 3 + c * ((s : ℂ) + δ * I)))) := by
+  let d : ℂ := δ
+  have hb : (-(3 : ℂ) * d).re < 0 := by
+    change (-(3 : ℂ) * (δ : ℂ)).re < 0
+    rw [← ofReal_ofNat, ← ofReal_neg, ← ofReal_mul, ofReal_re]
+    linarith
+  have hg := integrable_cexp_quadratic' hb (I * (c - 3 * d ^ 2)) (d ^ 3 - c * d)
+  refine hg.norm.mono' (by fun_prop) (Eventually.of_forall fun s => ?_)
+  have h : I * (((s : ℂ) + d * I) ^ 3 + c * ((s : ℂ) + d * I)) =
+      I * (s : ℂ) ^ 3 + (-(3 : ℂ) * d * (s : ℂ) ^ 2 + I * (c - 3 * d ^ 2) * s +
+        (d ^ 3 - c * d)) := by
+    linear_combination (3 * d * (s : ℂ) ^ 2 + 3 * I * d ^ 2 * s +
+      d ^ 3 * (I ^ 2 - 1) + c * d) * I_sq
+  change ‖exp (I * (((s : ℂ) + d * I) ^ 3 + c * ((s : ℂ) + d * I)))‖ ≤ _
+  rw [h, exp_add, norm_mul, ← ofReal_pow, mul_comm I, norm_exp_ofReal_mul_I, one_mul]
+
 private lemma integrable_exp_cubic_add_I (c : ℂ) :
     Integrable (fun s : ℝ => exp (I * (((s : ℂ) + I) ^ 3 + c * ((s : ℂ) + I)))) := by
-  have hg := integrable_cexp_quadratic' (b := (-3 : ℂ)) (by norm_num) (I * (c - 3)) (1 - c)
-  refine hg.norm.mono' (by fun_prop) (Eventually.of_forall fun s => ?_)
-  have h : I * (((s : ℂ) + I) ^ 3 + c * ((s : ℂ) + I)) =
-      I * (s : ℂ) ^ 3 + (-3 * (s : ℂ) ^ 2 + I * (c - 3) * s + (1 - c)) := by
-    linear_combination (3 * (s : ℂ) ^ 2 + 3 * I * (s : ℂ) + (I ^ 2 - 1) + c) * I_sq
-  rw [h, exp_add, norm_mul, ← ofReal_pow, mul_comm I, norm_exp_ofReal_mul_I, one_mul]
+  simpa only [ofReal_one, one_mul] using integrable_exp_cubic_add_mul_I c zero_lt_one
 
 /-- The coordinates of the cubic V-contour at the right endpoint. -/
 theorem cuspoidContour_one_eq_right {R : ℝ} (hR : 0 ≤ R) :
@@ -302,12 +318,12 @@ theorem cuspoidContour_one_eq_left {R : ℝ} (hR : 0 < R) :
 
 /-- Replacing the cubic V-contour by a translated horizontal line preserves its integral
 for every complex linear coefficient. -/
-private lemma integral_exp_cubicContour_eq_add_I (c : ℂ)
+private lemma integral_exp_cubicContour_eq_add_mul_I (c : ℂ) {δ : ℝ} (hδ : 1 ≤ δ)
     (hc : Integrable (fun r : ℝ => cuspoidContourDir 1 r *
       exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)))) :
     (∫ r : ℝ, cuspoidContourDir 1 r *
       exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r))) =
-      ∫ s : ℝ, exp (I * (((s : ℂ) + I) ^ 3 + c * ((s : ℂ) + I))) := by
+      ∫ s : ℝ, exp (I * (((s : ℂ) + (δ : ℂ) * I) ^ 3 + c * ((s : ℂ) + (δ : ℂ) * I))) := by
   let f : ℂ → ℂ := fun w => exp (I * (w ^ 3 + c * w))
   have hf : Differentiable ℂ f := by dsimp only [f]; fun_prop
   obtain ⟨G, hG₀⟩ := hf.isExactOn_univ
@@ -340,39 +356,40 @@ private lemma integral_exp_cubicContour_eq_add_I (c : ℂ)
         cuspoidContourDir_of_nonneg 1 zero_le_one]
     rw [hleft, hright, ofReal_zero, zero_mul, zero_mul]
     ring
-  have hH (a b : ℝ) : (∫ r in a..b, f ((r : ℂ) + I)) = G ((b : ℂ) + I) - G ((a : ℂ) + I) := by
+  have hH (a b : ℝ) : (∫ r in a..b, f ((r : ℂ) + (δ : ℂ) * I)) =
+      G ((b : ℂ) + (δ : ℂ) * I) - G ((a : ℂ) + (δ : ℂ) * I) := by
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt
     · intro r _
-      have hp : HasDerivAt (fun s : ℝ => (s : ℂ) + I) 1 r := by
-        simpa only [id_eq] using ((hasDerivAt_id (r : ℂ)).comp_ofReal.add_const I)
-      simpa only [Function.comp_def, one_mul, mul_one] using (hG ((r : ℂ) + I)).comp r hp
+      have hp : HasDerivAt (fun s : ℝ => (s : ℂ) + (δ : ℂ) * I) 1 r := by
+        simpa only [id_eq] using ((hasDerivAt_id (r : ℂ)).comp_ofReal.add_const ((δ : ℂ) * I))
+      simpa only [Function.comp_def, one_mul, mul_one] using (hG ((r : ℂ) + (δ : ℂ) * I)).comp r hp
     · exact (hf.continuous.comp (continuous_ofReal.add continuous_const)).intervalIntegrable a b
-  have hLift (r b : ℝ) : (∫ t in 1..b, I * f ((r : ℂ) + (t : ℂ) * I)) =
-      G ((r : ℂ) + (b : ℂ) * I) - G ((r : ℂ) + I) := by
+  have hLift (r b : ℝ) : (∫ t in δ..b, I * f ((r : ℂ) + (t : ℂ) * I)) =
+      G ((r : ℂ) + (b : ℂ) * I) - G ((r : ℂ) + (δ : ℂ) * I) := by
     have hd (t : ℝ) : HasDerivAt (fun s : ℝ => G ((r : ℂ) + (s : ℂ) * I))
         (I * f ((r : ℂ) + (t : ℂ) * I)) t := by
       have hp : HasDerivAt (fun s : ℝ => (r : ℂ) + (s : ℂ) * I) I t := by
         simpa only [id_eq, one_mul] using
           (((hasDerivAt_id (t : ℂ)).comp_ofReal.mul_const I).const_add (r : ℂ))
       simpa only [Function.comp_def, mul_comm I] using (hG ((r : ℂ) + (t : ℂ) * I)).comp t hp
-    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (1 : ℝ)) (b := b)
+    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := δ) (b := b)
       (fun t _ => hd t)
       ((continuous_const.mul (hf.continuous.comp (by fun_prop))).intervalIntegrable _ _)
-    simpa only [ofReal_one, one_mul] using h
+    exact h
   let s (R : ℝ) := Real.sqrt 3 / 2 * R
   have hsq (R : ℝ) : s R ^ 2 = 3 / 4 * R ^ 2 := by
     dsimp only [s]
     have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
     nlinarith [congrArg (· * R ^ 2) hs]
   have hSide (ε : ℝ) (hε : ε = 1 ∨ ε = -1) :
-      Tendsto (fun R : ℝ => ∫ θ in 1..R / 2, I * f (((ε * s R : ℝ) : ℂ) + (θ : ℂ) * I))
+      Tendsto (fun R : ℝ => ∫ θ in δ..R / 2, I * f (((ε * s R : ℝ) : ℂ) + (θ : ℂ) * I))
         atTop (𝓝 0) := by
     refine squeeze_zero_norm' (a := fun R : ℝ => R * Real.exp (-R)) ?_
       (by simpa only [pow_one] using Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1)
-    filter_upwards [eventually_ge_atTop (2 : ℝ), eventually_ge_atTop ‖c‖] with R hR hRc
+    filter_upwards [eventually_ge_atTop (2 * δ), eventually_ge_atTop ‖c‖] with R hR hRc
     have hR0 : 0 ≤ R := by linarith
     have hε2 : ε ^ 2 = 1 := by rcases hε with rfl | rfl <;> norm_num
-    have hb (θ : ℝ) (hθ : θ ∈ uIcc 1 (R / 2)) :
+    have hb (θ : ℝ) (hθ : θ ∈ uIcc δ (R / 2)) :
         ‖I * f (((ε * s R : ℝ) : ℂ) + (θ : ℂ) * I)‖ ≤ Real.exp (-(R ^ 2)) := by
       rw [uIcc_of_le (by linarith)] at hθ
       let w := (((ε * s R : ℝ) : ℂ) + (θ : ℂ) * I)
@@ -391,7 +408,7 @@ private lemma integral_exp_cubicContour_eq_add_I (c : ℂ)
       have hcub' : 2 * R ^ 2 ≤ (w ^ 3).im := by
         rw [hcub, hRe2, hIm]
         have hh : 2 * R ^ 2 ≤ 3 * (3 / 4 * R ^ 2) - θ ^ 2 := by linarith
-        exact (le_mul_of_one_le_right (by positivity : 0 ≤ 2 * R ^ 2) hθ.1).trans
+        exact (le_mul_of_one_le_right (by positivity : 0 ≤ 2 * R ^ 2) (hδ.trans hθ.1)).trans
           (mul_le_mul_of_nonneg_right hh (by linarith [hθ.1]))
       have hlin : - (‖c‖ * R) ≤ (c * w).im := by
         calc
@@ -404,18 +421,19 @@ private lemma integral_exp_cubicContour_eq_add_I (c : ℂ)
       rw [norm_exp, I_mul_re, add_im]
       apply Real.exp_le_exp.mpr
       nlinarith [mul_le_mul_of_nonneg_right hRc hR0]
-    have hl : ‖∫ θ in 1..R / 2, I * f (((ε * s R : ℝ) : ℂ) + (θ : ℂ) * I)‖ ≤
-        Real.exp (-(R ^ 2)) * |R / 2 - 1| :=
+    have hl : ‖∫ θ in δ..R / 2, I * f (((ε * s R : ℝ) : ℂ) + (θ : ℂ) * I)‖ ≤
+        Real.exp (-(R ^ 2)) * |R / 2 - δ| :=
       intervalIntegral.norm_integral_le_of_norm_le_const (fun t ht => hb t (uIoc_subset_uIcc ht))
     calc
       _ ≤ _ := hl
       _ ≤ R * Real.exp (-R) := by
-        rw [abs_of_nonneg (by linarith : 0 ≤ R / 2 - 1), mul_comm]
+        rw [abs_of_nonneg (by linarith : 0 ≤ R / 2 - δ), mul_comm]
         exact mul_le_mul (by linarith) (Real.exp_le_exp.mpr (by nlinarith)) (Real.exp_pos _).le hR0
   have hVt := intervalIntegral_tendsto_integral hc tendsto_neg_atTop_atBot tendsto_id
   have hspos : 0 < Real.sqrt 3 / 2 := by positivity
   have hSt : Tendsto s atTop atTop := tendsto_id.const_mul_atTop hspos
-  have hHt := intervalIntegral_tendsto_integral (integrable_exp_cubic_add_I c)
+  have hHt := intervalIntegral_tendsto_integral
+    (integrable_exp_cubic_add_mul_I c (zero_lt_one.trans_le hδ))
     (tendsto_neg_atTop_atBot.comp hSt) hSt
   have hT := hHt.add ((hSide 1 (Or.inl rfl)).sub (hSide (-1) (Or.inr rfl)))
   simp only [sub_zero, add_zero] at hT
@@ -429,6 +447,25 @@ private lemma integral_exp_cubicContour_eq_add_I (c : ℂ)
     cuspoidContour_one_eq_left hR]
   dsimp only [s]
   ring
+
+private lemma integral_exp_cubicContour_eq_add_I (c : ℂ)
+    (hc : Integrable (fun r : ℝ => cuspoidContourDir 1 r *
+      exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)))) :
+    (∫ r : ℝ, cuspoidContourDir 1 r *
+      exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r))) =
+      ∫ s : ℝ, exp (I * (((s : ℂ) + I) ^ 3 + c * ((s : ℂ) + I))) := by
+  simpa only [ofReal_one, one_mul] using integral_exp_cubicContour_eq_add_mul_I c le_rfl hc
+
+/-- The fold integral with any complex linear coefficient on a horizontal line of height
+at least one. -/
+theorem integral_exp_cubic_add_mul_I_eq_airyAi (c : ℂ) {δ : ℝ} (hδ : 1 ≤ δ) :
+    Integrable (fun s : ℝ => exp (I * (((s : ℂ) + δ * I) ^ 3 + c * ((s : ℂ) + δ * I)))) ∧
+    (∫ s : ℝ, exp (I * (((s : ℂ) + δ * I) ^ 3 + c * ((s : ℂ) + δ * I)))) =
+      2 * π / (((3 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
+        DLMF.Airy.airyAi (c / (((3 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ)) :=
+  ⟨integrable_exp_cubic_add_mul_I c (zero_lt_one.trans_le hδ),
+    (integral_exp_cubicContour_eq_add_mul_I c hδ (integrable_foldContourIntegrand c)).symm.trans
+      (integral_foldContourIntegrand_eq_airyAi c)⟩
 
 /-- One horizontal contour and one cubic V-contour give an absolutely integrable kernel. -/
 private lemma integrable_hyperbolicUmbilic_mixed (x y z : ℝ) :
@@ -481,7 +518,7 @@ private lemma integrable_hyperbolicUmbilic_mixed (x y z : ℝ) :
   nlinarith only [hZo, hY, hq, hc, hx, sq_abs p.2]
 
 /-- The product of two horizontal cubic contours has Gaussian decay in the real coordinates. -/
-private lemma integrable_hyperbolicUmbilic_horizontal (x y z : ℝ) :
+theorem integrable_hyperbolicUmbilic_horizontal (x y z : ℝ) :
     Integrable (fun p : ℝ × ℝ =>
       exp (I * hyperbolicUmbilicPotential ((p.1 : ℂ) + I) ((p.2 : ℂ) + I) x y z)) := by
   have hg : Integrable (fun t : ℝ => Real.exp (-3 * t ^ 2 - z * t)) := by
@@ -507,7 +544,7 @@ private lemma integrable_hyperbolicUmbilic_horizontal (x y z : ℝ) :
   linarith
 
 /-- A horizontal product contour represents the hyperbolic umbilic integral. -/
-private lemma hyperbolicUmbilicIntegral_eq_horizontal (x y z : ℝ) :
+theorem hyperbolicUmbilicIntegral_eq_horizontal (x y z : ℝ) :
     hyperbolicUmbilicIntegral x y z = ∫ p : ℝ × ℝ,
       exp (I * hyperbolicUmbilicPotential ((p.1 : ℂ) + I) ((p.2 : ℂ) + I) x y z) := by
   let d := cuspoidContourDir 1

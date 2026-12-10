@@ -8,10 +8,11 @@ module
 public import DLMF.Core.Basic
 
 /-!
-# Arithmetic of improper integrals on a half-line
+# Arithmetic of improper integrals
 
 Addition, multiplication by constants, and congruence preserve the finite
-integrability and convergence of right-tail improper integrals.
+integrability and convergence of right-tail improper integrals. Multiplication by a
+constant and translation preserve convergence of whole-line improper integrals.
 -/
 
 public noncomputable section
@@ -50,5 +51,45 @@ theorem HasIntegralAtTop.congr {f g : ℝ → ℂ} {a : ℝ} {u : ℂ}
     refine intervalIntegral.integral_congr fun t ht => ?_
     rw [uIcc_of_le hR] at ht
     exact h t ht.1
+
+/-- A constant factor passes through an improper whole-line integral. -/
+theorem hasIntegralWholeLine_const_mul {f : ℝ → ℂ} {v : ℂ} (c : ℂ)
+    (h : HasIntegralWholeLine f v) : HasIntegralWholeLine (fun t => c * f t) (c * v) := by
+  obtain ⟨u, w, hu, hw, huw⟩ := h
+  refine ⟨c * u, c * w, ?_, ?_, by rw [← huw]; ring⟩
+  · refine ⟨fun _ hR => (hu.intervalIntegrable hR).const_mul c, ?_⟩
+    simp_rw [intervalIntegral.integral_const_mul]
+    exact hu.tendsto.const_mul c
+  · refine ⟨fun _ hR => (hw.intervalIntegrable hR).const_mul c, ?_⟩
+    simp_rw [intervalIntegral.integral_const_mul]
+    exact hw.tendsto.const_mul c
+
+/-- A translation of the variable leaves a convergent improper whole-line integral unchanged. -/
+theorem hasIntegralWholeLine_comp_add_right {f : ℝ → ℂ} {v : ℂ} (h : HasIntegralWholeLine f v)
+    (c : ℝ) : HasIntegralWholeLine (fun s => f (s + c)) v := by
+  obtain ⟨u, w, hu, hw, hsum⟩ := h
+  have hint : ∀ a b : ℝ, IntervalIntegrable f volume a b := by
+    have h0 : ∀ a : ℝ, IntervalIntegrable f volume 0 a := fun a => by
+      rcases le_total 0 a with ha | ha
+      · exact hw.intervalIntegrable ha
+      · exact (hu.intervalIntegrable ha).symm
+    exact fun a b => (h0 a).symm.trans (h0 b)
+  refine ⟨u + ∫ s in (0 : ℝ)..c, f s, (∫ s in c..0, f s) + w, ⟨fun R _ => ?_, ?_⟩,
+    ⟨fun R _ => ?_, ?_⟩, ?_⟩
+  · simpa using (hint (R + c) (0 + c)).comp_add_right c
+  · simp_rw [intervalIntegral.integral_comp_add_right f c, zero_add]
+    have ht := hu.tendsto.comp (tendsto_atBot_add_const_right _ c tendsto_id)
+    refine (ht.add_const (∫ s in (0 : ℝ)..c, f s)).congr' (Eventually.of_forall fun R => ?_)
+    simp only [Function.comp_apply, id]
+    exact intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _)
+  · simpa using (hint (0 + c) (R + c)).comp_add_right c
+  · simp_rw [intervalIntegral.integral_comp_add_right f c, zero_add]
+    have ht := hw.tendsto.comp (tendsto_atTop_add_const_right _ c tendsto_id)
+    refine (ht.const_add (∫ s in c..0, f s)).congr' (Eventually.of_forall fun R => ?_)
+    simp only [Function.comp_apply, id]
+    exact intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _)
+  · rw [← hsum, intervalIntegral.integral_symm c 0]
+    ring
+
 
 end DLMF.Core

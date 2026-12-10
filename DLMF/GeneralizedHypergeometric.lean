@@ -39,7 +39,9 @@ public import DLMF.GeneralizedHypergeometric.GHATools
 public import DLMF.GeneralizedHypergeometric.Appell.RegularizedF4
 public import DLMF.GeneralizedHypergeometric.AppellContinuation
 public import DLMF.GeneralizedHypergeometric.Asymptotics
+public import DLMF.GeneralizedHypergeometric.AsymptoticResidues
 public import DLMF.GeneralizedHypergeometric.AsymptoticData
+public import DLMF.GeneralizedHypergeometric.PartialLargeParameter
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 public import DLMF.GeneralizedHypergeometric.Basic
 public import DLMF.GeneralizedHypergeometric.LimitFunctionBarnes
@@ -47,11 +49,16 @@ public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import DLMF.Hypergeometric.ArgumentContinuation
 public import DLMF.Hypergeometric.Solutions
+public import DLMF.GeneralizedHypergeometric.Contiguous
 public import DLMF.GeneralizedHypergeometric.Derivatives
 public import DLMF.GeneralizedHypergeometric.BookSeries
 public import DLMF.GeneralizedHypergeometric.DifferentialEquations
+public import DLMF.GeneralizedHypergeometric.InfinityConnection
 public import DLMF.GeneralizedHypergeometric.Confluence
 public import DLMF.GeneralizedHypergeometric.DifferentialOperators
+public import DLMF.GeneralizedHypergeometric.BarnesContours
+public import DLMF.GeneralizedHypergeometric.BarnesRightKernel
+public import DLMF.GeneralizedHypergeometric.BarnesVerticalKernel
 public import DLMF.GeneralizedHypergeometric.Integrals
 public import DLMF.GeneralizedHypergeometric.MathlibCoverage
 public import DLMF.GeneralizedHypergeometric.MeijerG

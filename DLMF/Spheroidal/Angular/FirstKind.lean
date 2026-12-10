@@ -13,6 +13,9 @@ import DLMF.Spheroidal.Equation
 import DLMF.Spheroidal.Existence
 import all DLMF.Spheroidal.Spectrum.GreenDerivative
 import all DLMF.Spheroidal.Angular.ExpansionSupport
+import all DLMF.Spheroidal.Angular.ProjectionBounds
+import DLMF.Legendre.HarmonicsRodrigues
+import DLMF.Legendre.Integer
 import Mathlib.Analysis.PSeries
 import DLMFMathlib.Analysis.ODE.SturmDeformation
 import DLMF.OrthogonalPolynomials.ClassicalInstances
@@ -1242,35 +1245,6 @@ private theorem angularHilbertBasis_apply (m : ℕ) (t : ℝ) (k : ℕ) :
     angularHilbertBasis m t k = angularMode m t k := by
   simp [angularHilbertBasis]
 
-/-- A Hilbert basis projection is the coefficient times the original Ferrers-normalized mode. -/
-private theorem ae_angularMode_projection (m j : ℕ) (t : ℝ) {f : ℝ → ℝ}
-    (hf : MemLp f 2 angularMeasure) :
-    ⇑(⟪angularMode m t j, hf.toLp f⟫_ℝ • angularMode m t j) =ᵐ[angularMeasure]
-      fun x => spheroidalExpansionCoeff m t f (m + j) * spheroidalPs (m + j) m x t := by
-  let d := (Real.sqrt (angularModeNormSq m j))⁻¹
-  let S (x : ℝ) := spheroidalPs (m + j) m x t
-  have hI : ⟪angularMode m t j, hf.toLp f⟫_ℝ = d * ∫ x in (-1 : ℝ)..1, f x * S x := by
-    rw [L2.inner_def, ← integral_angularMeasure, ← integral_const_mul]
-    apply integral_congr_ae
-    filter_upwards [ae_angularMode m t j, hf.coeFn_toLp] with x hx hx'
-    rw [Real.inner_apply, hx, hx']
-    dsimp only [d, S]
-    ring
-  have hsq : d * d = (angularModeNormSq m j)⁻¹ := by
-    rw [← sq, show d ^ 2 = ((Real.sqrt (angularModeNormSq m j))⁻¹) ^ 2 from rfl, inv_pow,
-      Real.sq_sqrt (angularModeNormSq_pos m j).le]
-  have hnorm : (angularModeNormSq m j)⁻¹ =
-      (((m + j : ℕ) : ℝ) + 1 / 2) * (((m + j - m).factorial : ℝ) / (m + j + m).factorial) := by
-    unfold angularModeNormSq
-    have h : (0 : ℝ) < 2 * ((m + j : ℕ) : ℝ) + 1 := by positivity
-    field_simp [h.ne']
-  filter_upwards [Lp.coeFn_smul ⟪angularMode m t j, hf.toLp f⟫_ℝ (angularMode m t j),
-    ae_angularMode m t j] with x hx hx'
-  rw [hx, Pi.smul_apply, smul_eq_mul, hx', hI, spheroidalExpansionCoeff_def, ← hnorm, ← hsq]
-  change d * (∫ y in (-1 : ℝ)..1, f y * S y) * (d * S x) =
-    d * d * (∫ y in (-1 : ℝ)..1, f y * S y) * S x
-  ring
-
 /-- The angular approximation error is the square of the Hilbert space distance. -/
 private theorem angularMode_projection_error_eq (m : ℕ) (t : ℝ) {f : ℝ → ℝ}
     (hf : MemLp f 2 angularMeasure) (s : Finset ℕ) :
@@ -1336,6 +1310,39 @@ theorem tendsto_spheroidalExpansion_L2 (m : ℕ) (γ2 : ℝ) {f : ℝ → ℝ}
   simp_rw [← angularMode_projection_error_eq m γ2 hf]
   exact hn
 
+/-- The polynomial-based Ferrers functions use continuous endpoint values. -/
+private lemma continuous_re_ferrersPNat (n m : ℕ) :
+    Continuous (fun x : ℝ => (DLMF.Legendre.ferrersPNat n m x).re) := by
+  have hi : Continuous (iteratedDeriv m (DLMF.OrthogonalPolynomials.legendrePolynomialP n)) :=
+    ContDiff.continuous_iteratedDeriv' m (DLMF.Legendre.differentiable_legendrePolynomialP n).contDiff
+  have hc : Continuous (fun x : ℝ => (Real.sqrt (1 - x ^ 2) : ℂ)) :=
+    Complex.continuous_ofReal.comp (Real.continuous_sqrt.comp (by fun_prop))
+  have he : Continuous (fun x : ℝ => DLMF.Legendre.ferrersPNat n m x) := by
+    simp only [DLMF.Legendre.ferrersPNat_def]
+    exact (continuous_const.mul (hc.pow _)).mul (hi.comp Complex.continuous_ofReal)
+  exact Complex.continuous_re.comp he
+
+/-- The uncoupled modes agree with the integer Ferrers functions on the closed interval. -/
+private lemma spheroidalPs_zero_eq_ferrersPNat (m j : ℕ) {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) :
+    spheroidalPs (m + j) m x 0 = (DLMF.Legendre.ferrersPNat (m + j) m x).re := by
+  have he : EqOn (fun x => spheroidalPs (m + j) m x 0)
+      (fun x => (DLMF.Legendre.ferrersPNat (m + j) m x).re) (Ioo (-1 : ℝ) 1) := by
+    intro x hx
+    have H := spheroidalPs_gamma_zero (Nat.le_add_right m j) hx
+    rw [← DLMF.Legendre.ferrersPNat_eq (m + j) m hx] at H
+    exact (congrArg Complex.re H)
+  exact he.of_subset_closure (continuous_angularSpheroidalMode m j 0).continuousOn
+    (continuous_re_ferrersPNat (m + j) m).continuousOn Ioo_subset_Icc_self
+    (by rw [closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1)]) hx
+
+/-- The angular Hilbert basis, its mixed Green identity and its zero-coupling normalization. -/
+private def angularProjectionData (m : ℕ) : AngularProjectionData m where
+  basis := angularHilbertBasis m
+  basis_apply := angularHilbertBasis_apply m
+  eigenvalue_zero := fun j => spheroidalEigenvalue_gamma_zero (Nat.le_add_right m j)
+  cross_green := angularMode_cross_green m
+  mode_zero := fun j _ hx => spheroidalPs_zero_eq_ferrersPNat m j hx
+
 /-- **Equiconvergence** (DLMF §30.4(iv)): for `f` square-integrable on `(-1, 1)`, the difference
 between the partial sums of the expansion 30.4.7 and of the Ferrers expansion
 `∑_{n=m}^N d_n 𝖯^m_n(x)`, `d_n = (n+1/2) (n-m)!/(n+m)! ∫_{-1}^1 f 𝖯^m_n`, converges to `0`
@@ -1350,7 +1357,8 @@ theorem tendstoUniformlyOn_spheroidalExpansion_sub_ferrers (m : ℕ) (γ2 : ℝ)
             (∫ t in (-1 : ℝ)..1, f t * (Legendre.ferrersPNat n m t).re) *
             (Legendre.ferrersPNat n m x).re)
       (fun _ => 0) atTop (Icc (-1 : ℝ) 1) := by
-  sorry
+  exact tendstoUniformlyOn_spheroidalExpansion_sub_ferrers_from_projection
+    (angularProjectionData m) γ2 hf
 
 /-! ### Functions of the second kind (§30.5) -/
 

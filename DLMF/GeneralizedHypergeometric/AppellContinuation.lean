@@ -13,6 +13,7 @@ import DLMFMathlib.Analysis.Complex.BivariateCalculus
 import DLMFMathlib.Analysis.Complex.IntegerLattice
 import DLMFMathlib.Analysis.Complex.NonInteger
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 
@@ -40,7 +41,7 @@ convergence region in place of a continued value.
 
 public noncomputable section
 open Complex Filter Set
-open scoped Real Topology Nat
+open scoped Real Topology Nat unitInterval
 namespace DLMF.Hypergeometric
 
 /-- The full two-term F4 connection expression, meaningful before its combined parameter limit. -/
@@ -295,6 +296,182 @@ theorem appellF4_infinity_parameter_limit (a b c c' : ℂ)
   exact tendstoLocallyUniformlyOn_of_extension isOpen_appellInfinityDomain
     (fun p hp => (hG p hp).continuousAt) hEq
 
+private theorem inv_mem_slitPlane_local {u : ℂ} (hu : u ∈ slitPlane) : u⁻¹ ∈ slitPlane := by
+  have hn := normSq_pos.mpr (slitPlane_ne_zero hu)
+  rcases mem_slitPlane_iff.mp hu with hre | him
+  · exact mem_slitPlane_iff.mpr (Or.inl (by rw [inv_re]; exact div_pos hre hn))
+  · refine mem_slitPlane_iff.mpr (Or.inr ?_)
+    rw [inv_im]
+    exact div_ne_zero (neg_ne_zero.mpr him) hn.ne'
+
+private theorem mem_appellInfinityDomain_anchor : ((0,-2) : ℂ × ℂ) ∈ appellInfinityDomain := by
+  refine ⟨?_, ?_⟩
+  · change Real.sqrt ‖(0 : ℂ) / (-2)‖ + Real.sqrt ‖(1 : ℂ) / (-2)‖ < 1
+    rw [zero_div, norm_zero, Real.sqrt_zero, zero_add]
+    have hn : ‖(1 : ℂ) / (-2)‖ = 1 / 2 := by rw [norm_div]; norm_num
+    rw [hn]
+    nlinarith only [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2), Real.sqrt_nonneg (1/2 : ℝ)]
+  · exact mem_slitPlane_iff.mpr (Or.inl (by norm_num))
+
+set_option maxHeartbeats 600000 in
+private theorem isPathConnected_appellInfinityDomain : IsPathConnected appellInfinityDomain := by
+  let D : Set ℂ := slitPlane ∩ Metric.ball 0 1
+  let m (u : ℂ) : ℂ × ℂ := (0,-u⁻¹)
+  have hhalf : ((1/2 : ℝ) : ℂ) ∈ D := by
+    refine ⟨ofReal_mem_slitPlane.mpr (by norm_num), ?_⟩
+    simp only [Metric.mem_ball, dist_eq_norm, sub_zero, norm_real, Real.norm_eq_abs]
+    norm_num
+  have hD : IsPathConnected D := by
+    refine ((starConvex_ofReal_slitPlane (by norm_num : (0 : ℝ) < 1/2)).inter
+      ((convex_ball (0 : ℂ) 1).starConvex hhalf.2)).isPathConnected hhalf
+  have hm : ContinuousOn m D := by
+    have H : ContinuousOn (fun u : ℂ => u⁻¹) D :=
+      continuousOn_id.inv₀ fun u hu => slitPlane_ne_zero hu.1
+    exact continuousOn_const.prodMk H.neg
+  have hmD : m '' D ⊆ appellInfinityDomain := by
+    rintro _ ⟨u, hu, rfl⟩
+    have hN : ‖u‖ < 1 := by simpa only [Metric.mem_ball, dist_eq_norm, sub_zero] using hu.2
+    refine ⟨?_, ?_⟩
+    · change Real.sqrt ‖(0 : ℂ) / (-u⁻¹)‖ + Real.sqrt ‖(1 : ℂ) / (-u⁻¹)‖ < 1
+      rw [zero_div, norm_zero, Real.sqrt_zero, zero_add, one_div, inv_neg, inv_inv, norm_neg]
+      nlinarith only [Real.sqrt_nonneg ‖u‖, Real.sq_sqrt (norm_nonneg u), hN]
+    · change -(-u⁻¹) ∈ slitPlane
+      rw [neg_neg]
+      exact inv_mem_slitPlane_local hu.1
+  have hAnchor : ((0,-2) : ℂ × ℂ) ∈ m '' D := by
+    refine ⟨((1/2 : ℝ) : ℂ), hhalf, ?_⟩
+    norm_num [m]
+  have hP := hD.image' hm
+  refine ⟨(0,-2), mem_appellInfinityDomain_anchor, ?_⟩
+  intro p hp
+  have hY : ((0,p.2) : ℂ × ℂ) ∈ m '' D := by
+    refine ⟨(-p.2)⁻¹, ⟨inv_mem_slitPlane_local hp.2, ?_⟩, ?_⟩
+    · rw [Metric.mem_ball, dist_eq_norm, sub_zero, inv_neg, norm_neg, ← one_div]
+      exact norm_snd_lt_one_of_mem_appellF4Domain hp.1
+    · simp [m]
+  have hp0 : JoinedIn appellInfinityDomain (0,-2) (0,p.2) :=
+    (hP.joinedIn _ hAnchor _ hY).mono hmD
+  have hx : JoinedIn appellInfinityDomain (0,p.2) p := by
+    let ℓ : Path (0,p.2) p :=
+      { toFun := fun t => (((t : ℝ) : ℂ) * p.1, p.2)
+        continuous_toFun := by fun_prop
+        source' := by simp
+        target' := by simp }
+    refine ⟨ℓ, fun t => ⟨?_, hp.2⟩⟩
+    have ht : 0 ≤ (t : ℝ) := t.2.1
+    have H : ‖((t : ℝ) : ℂ) * p.1 / p.2‖ ≤ ‖p.1 / p.2‖ := by
+      rw [mul_div_assoc, norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg ht]
+      exact mul_le_of_le_one_left (norm_nonneg _) t.2.2
+    change Real.sqrt ‖((t : ℝ) : ℂ) * p.1 / p.2‖ + Real.sqrt ‖1 / p.2‖ < 1
+    exact (add_le_add_left (Real.sqrt_le_sqrt H) _).trans_lt hp.1
+  exact hp0.trans hx
+
+private theorem isAppellBranchAt_of_agreement_on_two_domains (seed f g : ℂ × ℂ → ℂ)
+    {p : ℂ × ℂ} (hp : p ∈ appellInfinityDomain)
+    (hf : AnalyticOnNhd ℂ f appellF4PfaffDomain)
+    (hg : AnalyticOnNhd ℂ g appellInfinityDomain)
+    (hAgree : ∀ q ∈ appellF4PfaffDomain, q ∈ appellInfinityDomain → f q = g q)
+    (hSeed : seed =ᶠ[𝓝 (0,0)] f) : IsAppellBranchAt seed p g := by
+  classical
+  let G (q : ℂ × ℂ) := if q ∈ appellF4PfaffDomain then f q else g q
+  have heF (q : ℂ × ℂ) (hq : q ∈ appellF4PfaffDomain) : G q = f q := ite_eq_left hq
+  have heG (q : ℂ × ℂ) (hq : q ∈ appellInfinityDomain) : G q = g q := by
+    by_cases h : q ∈ appellF4PfaffDomain
+    · exact (heF q h).trans (hAgree q h hq)
+    · exact ite_eq_right h
+  have hA : AnalyticOnNhd ℂ G (appellF4PfaffDomain ∪ appellInfinityDomain) := by
+    intro q hq
+    rcases hq with hq | hq
+    · apply (hf q hq).congr
+      filter_upwards [isOpen_appellF4PfaffDomain.mem_nhds hq] with u hu
+      exact (heF u hu).symm
+    · apply (hg q hq).congr
+      filter_upwards [isOpen_appellInfinityDomain.mem_nhds hq] with u hu
+      exact (heG u hu).symm
+  let γ₀ : Path ((0,0) : ℂ × ℂ) (0,-2) :=
+    { toFun := fun t => (0,-((2*(t : ℝ) : ℝ) : ℂ))
+      continuous_toFun := by fun_prop
+      source' := by simp
+      target' := by simp }
+  have h₀ (t : unitInterval) : γ₀ t ∈ appellF4PfaffDomain :=
+    mem_appellF4PfaffDomain_nonpos _ (mul_nonneg (by norm_num) t.2.1)
+  obtain ⟨γ₁,h₁⟩ := isPathConnected_appellInfinityDomain.joinedIn _
+    mem_appellInfinityDomain_anchor _ hp
+  let γ := γ₀.trans γ₁
+  refine ⟨γ.extend, fun _ => G, ⟨γ.continuous_extend.continuousOn, ?_, ?_⟩,
+    γ.extend_zero, γ.extend_one, ?_, ?_⟩
+  · intro t ht
+    apply hA
+    rw [γ.extend_apply ht]
+    change (γ₀.trans γ₁) ⟨t, ht⟩ ∈ _
+    rw [Path.trans_apply]
+    split_ifs
+    · exact Or.inl (h₀ _)
+    · exact Or.inr (h₁ _)
+  · intro t ht
+    exact Eventually.of_forall fun _ => EventuallyEq.rfl
+  · have hInit : ((0,0) : ℂ × ℂ) ∈ appellF4PfaffDomain := by
+      simpa using mem_appellF4PfaffDomain_nonpos 0 le_rfl
+    filter_upwards [isOpen_appellF4PfaffDomain.mem_nhds hInit, hSeed] with q hq hS
+    exact (heF q hq).trans hS.symm
+  · filter_upwards [isOpen_appellInfinityDomain.mem_nhds hp] with q hq
+    exact heG q hq
+
+private theorem eq_regularizedF4PfaffChart_infinityExpression_nonresonant
+    (a b c d : ℂ) (hc : AppellRegular c) (hab : ∀ k : ℤ, a-b ≠ k)
+    {p : ℂ × ℂ} (hφ : p ∈ appellF4PfaffDomain) (hp : p ∈ appellInfinityDomain) :
+    Gamma c * Gamma d * regularizedF4PfaffChart a b c d p =
+      appellF4InfinityExpression a b c d p := by
+  have hba (k : ℤ) : b-a ≠ k := fun he => hab (-k) (by push_cast; linear_combination -he)
+  have hR : (p.1 / p.2, p.2⁻¹) ∈ appellF4Domain := by simpa only [one_div] using hp.1
+  rw [regularizedF4PfaffChart_eq_reflection a b c d hba hφ hp.2 hR,
+    infinityExpression_eq_sin_mul_numerator a b c d p hc hab]
+  simp only [infinityNumerator, infinityRegularizedTerm,
+    show (1 : ℂ)+a-d=a-d+1 by ring, show (1 : ℂ)+b-d=b-d+1 by ring,
+    show (1 : ℂ)+a-b=a-b+1 by ring, show (1 : ℂ)+b-a=b-a+1 by ring,
+    div_eq_mul_inv, mul_inv_rev]
+  ring
+
+private theorem analyticOnNhd_appellF4InfinityExpression_nonresonant
+    (a b c d : ℂ) (hc : AppellRegular c) (hab : ∀ k : ℤ, a-b ≠ k) :
+    AnalyticOnNhd ℂ (appellF4InfinityExpression a b c d) appellInfinityDomain := by
+  intro p hp
+  have hZ : AnalyticAt ℂ (fun q : ℂ × ℂ => (q,a)) p := analyticAt_id.prod analyticAt_const
+  have hG := (analyticOnNhd_infinityNumerator b c d (p,a) ⟨hp, mem_univ _⟩).comp
+    (f := fun q : ℂ × ℂ => (q,a)) hZ
+  refine ((analyticAt_const (v := ((π : ℂ) / sin (π*(b-a))))).mul hG).congr ?_
+  filter_upwards [isOpen_appellInfinityDomain.mem_nhds hp] with u hu
+  exact (infinityExpression_eq_sin_mul_numerator a b c d u hc hab).symm
+
+private theorem analyticOnNhd_appellF4InfinityBranch
+    (a b c d : ℂ) (hc : AppellRegular c) :
+    AnalyticOnNhd ℂ (appellF4InfinityBranch a b c d) appellInfinityDomain := by
+  obtain ⟨G, hG, hEq⟩ := exists_analytic_infinityExtension a b c d hc
+  have hValue (p : ℂ × ℂ) (hp : p ∈ appellInfinityDomain) :
+      appellF4InfinityBranch a b c d p = G a p := by
+    have H : ContinuousAt (fun u : ℂ => G u p) a :=
+      ((hG p hp).comp (f := fun u : ℂ => (u,p)) (analyticAt_id.prod analyticAt_const)).continuousAt
+    have H' := H.tendsto.mono_left (show 𝓝[≠] a ≤ 𝓝 a from nhdsWithin_le_nhds)
+    exact (H'.congr' (hEq.mono fun u hu => (hu p hp).symm)).limUnder_eq
+  intro p hp
+  have H : AnalyticAt ℂ (G a) p :=
+    (hG p hp).comp (f := fun u : ℂ × ℂ => (a,u)) (analyticAt_const.prod analyticAt_id)
+  apply H.congr
+  filter_upwards [isOpen_appellInfinityDomain.mem_nhds hp] with u hu
+  exact (hValue u hu).symm
+
+private theorem eq_regularizedF4PfaffChart_infinityBranch
+    (a b c d : ℂ) (hc : AppellRegular c) (hd : AppellRegular d)
+    {p : ℂ × ℂ} (hφ : p ∈ appellF4PfaffDomain) (hp : p ∈ appellInfinityDomain) :
+    Gamma c * Gamma d * regularizedF4PfaffChart a b c d p =
+      appellF4InfinityBranch a b c d p := by
+  have hA := ((continuousAt_regularizedF4PfaffChart_param a b c d hφ).const_mul
+    (Gamma c * Gamma d)).tendsto.mono_left (show 𝓝[≠] a ≤ 𝓝 a from nhdsWithin_le_nhds)
+  have hB := (appellF4_infinity_parameter_limit a b c d hc hd).tendsto_at hp
+  refine tendsto_nhds_unique_of_eventuallyEq hA hB ?_
+  filter_upwards [eventually_sub_ne_intCast a b] with u hu
+  exact eq_regularizedF4PfaffChart_infinityExpression_nonresonant u b c d hc hu hφ hp
+
 /-- The limiting connection expression is a genuine continued F4 branch, at all upper parameters. -/
 @[dlmf 16.16.E10]
 theorem appellF4_infinity_all_parameters (a b c c' : ℂ)
@@ -302,6 +479,24 @@ theorem appellF4_infinity_all_parameters (a b c c' : ℂ)
     (hp : p∈appellInfinityDomain) :
     IsAppellBranchAt (fun q : ℂ × ℂ => appellF4 a b c c' q.1 q.2) p
       (appellF4InfinityBranch a b c c') := by
-  sorry
+  exact isAppellBranchAt_of_agreement_on_two_domains _ _ _ hp
+    (analyticOnNhd_const.mul (analyticOnNhd_regularizedF4PfaffChart a b c c'))
+    (analyticOnNhd_appellF4InfinityBranch a b c c' hc)
+    (fun _ hu hx => eq_regularizedF4PfaffChart_infinityBranch a b c c' hc hc' hu hx)
+    (eventuallyEq_appellF4_Pfaff_chart a b c c' hc hc')
+
+/-- The nonresonant reciprocal expression is obtained by analytic continuation of the
+Appell double series. -/
+theorem appellF4_infinity_connection_nonresonant (a b c d : ℂ)
+    (hc : AppellRegular c) (hd : AppellRegular d) (hab : ∀ k : ℤ, a-b ≠ k) {p : ℂ × ℂ}
+    (hp : p ∈ appellInfinityDomain) :
+    IsAppellBranchAt (fun q : ℂ × ℂ => appellF4 a b c d q.1 q.2) p
+      (appellF4InfinityExpression a b c d) := by
+  exact isAppellBranchAt_of_agreement_on_two_domains _ _ _ hp
+    (analyticOnNhd_const.mul (analyticOnNhd_regularizedF4PfaffChart a b c d))
+    (analyticOnNhd_appellF4InfinityExpression_nonresonant a b c d hc hab)
+    (fun _ hu hx => eq_regularizedF4PfaffChart_infinityExpression_nonresonant
+      a b c d hc hab hu hx)
+    (eventuallyEq_appellF4_Pfaff_chart a b c d hc hd)
 
 end DLMF.Hypergeometric

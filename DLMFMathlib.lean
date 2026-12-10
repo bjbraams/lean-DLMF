@@ -33,6 +33,7 @@ public import DLMFMathlib.Combinatorics.SimpleGraph.MatchingInvolution
 public import DLMFMathlib.Combinatorics.BinomialDifferences
 public import DLMFMathlib.Analysis.Convex.RecurrenceUniqueness
 public import DLMFMathlib.Analysis.InnerProductSpace.MomentCompleteness
+public import DLMFMathlib.Analysis.InnerProductSpace.WeightedPolynomialDensity
 public import DLMFMathlib.Analysis.ODE.ComplexDampedSystem
 public import DLMFMathlib.Analysis.ODE.ComplexGreenEquation
 public import DLMFMathlib.Analysis.ODE.ComparisonGreenIdentity
@@ -56,6 +57,9 @@ public import DLMFMathlib.Analysis.Complex.ImproperParameterIntegral
 public import DLMFMathlib.Analysis.Complex.BarnesContour
 public import DLMFMathlib.Analysis.Complex.BarnesContourAgreement
 public import DLMFMathlib.Analysis.Complex.BarnesContourCycle
+public import DLMFMathlib.Analysis.Complex.AbsolutelyContinuousContour
+public import DLMFMathlib.Analysis.Complex.VerticalContourClosure
+public import DLMFMathlib.Analysis.Complex.IndentedContours
 public import DLMFMathlib.Analysis.Complex.SmoothContourSegments
 public import DLMFMathlib.Algebra.BigOperators.CreativeTelescoping
 public import DLMFMathlib.Algebra.BigOperators.BinomialTransform
@@ -68,6 +72,7 @@ public import DLMFMathlib.Analysis.Meromorphic.Wronskian
 public import DLMFMathlib.LinearAlgebra.WeightedMoment
 public import DLMFMathlib.Algebra.Polynomial.PartialFractionNumerator
 public import DLMFMathlib.Algebra.Polynomial.StieltjesRoots
+public import DLMFMathlib.Algebra.Polynomial.SymmetricMoments
 public import DLMFMathlib.Analysis.Complex.EllipticDivisors
 public import DLMFMathlib.Analysis.ODE.ComplexLiouvilleGreenExpansion
 public import DLMFMathlib.Analysis.ODE.ExponentialAsymptotics
@@ -79,6 +84,7 @@ public import DLMFMathlib.Analysis.Analytic.QuadraticInverse
 public import DLMFMathlib.Analysis.Analytic.GaussianTransport
 public import DLMFMathlib.Analysis.Analytic.RealQuadraticInverse
 public import DLMFMathlib.Analysis.Analytic.RealSaddleMap
+public import DLMFMathlib.Analysis.Analytic.PartialDerivatives
 public import DLMFMathlib.Analysis.ODE.ParametricLinear
 public import DLMFMathlib.Analysis.ODE.ParameterDependence
 public import DLMFMathlib.Analysis.Complex.CoefficientAsymptotics
@@ -109,6 +115,8 @@ public import DLMFMathlib.Algebra.Polynomial.NewtonExpansion
 public import DLMFMathlib.Analysis.Integral.BoundedExponentialSeries
 public import DLMFMathlib.Analysis.Integral.BoundedPowerKernel
 public import DLMFMathlib.Analysis.Integral.SeriesIntegrability
+public import DLMFMathlib.Analysis.Integral.OscillatoryPhase
+public import DLMFMathlib.Analysis.Integral.SymmetricSquares
 public import DLMFMathlib.Analysis.Integral.LaplaceSeries
 public import DLMFMathlib.Analysis.Integral.TrigonometricBeta
 public import DLMFMathlib.Analysis.SpecificLimits.Sqrt
@@ -202,12 +210,14 @@ public import DLMFMathlib.Analysis.Complex.LagrangeBurmannQuotient
 public import DLMFMathlib.Analysis.Complex.MittagLeffler
 public import DLMFMathlib.Analysis.Complex.MellinBarnesSeries
 public import DLMFMathlib.Analysis.Complex.ParameterContinuity
+public import DLMFMathlib.Analysis.Complex.PolynomialPath
 public import DLMFMathlib.Analysis.Complex.RectifiableBoundary
 public import DLMFMathlib.Analysis.Complex.RoucheFilledHull
 public import DLMFMathlib.Analysis.Complex.LaurentAnnulus
 public import DLMFMathlib.Analysis.Complex.VerticalLineShift
 public import DLMFMathlib.Analysis.Complex.IteratedDeriv
 public import DLMFMathlib.Analysis.Complex.VerticalResidues
+public import DLMFMathlib.Analysis.Complex.IntegerTranslateCircles
 public import DLMFMathlib.Analysis.Complex.VerticalResidueExamples
 public import DLMFMathlib.Analysis.Complex.MeromorphicUniqueness
 public import DLMFMathlib.Analysis.Complex.LaplaceInversion
@@ -243,6 +253,8 @@ public import DLMFMathlib.Analysis.Integral.Frullani
 public import DLMFMathlib.Analysis.Integral.ExponentialSubstitution
 public import DLMFMathlib.Analysis.Integral.Arctangent
 public import DLMFMathlib.Analysis.Integral.Improper
+public import DLMFMathlib.Analysis.Integral.TailIntegrability
+public import DLMFMathlib.Analysis.Integral.ExponentialParameter
 public import DLMFMathlib.Analysis.Integral.ImproperFourier
 public import DLMFMathlib.Analysis.Integral.LocallyUniform
 public import DLMFMathlib.Analysis.Integral.LaplaceRay
@@ -541,6 +553,12 @@ public import DLMFMathlib.Analysis.ODE.ThreeReferenceScattering
   separating Barnes contours for a fixed pair of pole families.
 * `DLMFMathlib.Analysis.Complex.BarnesContourCycle`: winding and contour integrals of the compact
   correction viewed as a closed cycle.
+* `DLMFMathlib.Analysis.Complex.AbsolutelyContinuousContour`: Cauchy and residue theorems
+  for absolutely continuous contours, and closure by a line segment.
+* `DLMFMathlib.Analysis.Complex.VerticalContourClosure`: winding and component separation
+  for vertical contours closed to the right by three segments.
+* `DLMFMathlib.Analysis.Complex.IndentedContours`: existence and winding of upward and right-loop
+  contours separating two pole families.
 * `DLMFMathlib.Analysis.Complex.SmoothContourSegments`: smooth parametrizations of lines and
   circles with stationary endpoints, and winding under concatenation.
 * `DLMFMathlib.Analysis.Complex.StieltjesTransform`: holomorphy of Stieltjes transforms on the
@@ -604,6 +622,10 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   complex beta weights, with arbitrary complex normed targets and no completeness assumption.
 * `DLMFMathlib.Analysis.Integral.SeriesIntegrability`: integrability of measurable sums
   of countable function series with summable integral norms, without completeness.
+* `DLMFMathlib.Analysis.Integral.OscillatoryPhase`: positivity of sine integrals and
+  bounds for oscillatory exponential integrals.
+* `DLMFMathlib.Analysis.Integral.SymmetricSquares`: expressing the squared norm of an
+  integral as an iterated integral in the half-sum and half-difference coordinates.
 * `DLMFMathlib.Analysis.Integral.BoundedPowerKernel`: integrability of essentially bounded
   vector weights, decay and exact integrals of principal shifted power kernels on a half-line.
 * `DLMFMathlib.Analysis.Integral.BorelPowerSeries`: Borel–Laplace recovery of power series.
@@ -627,6 +649,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   dependence of ODE solutions.
 * `DLMFMathlib.Analysis.Analytic.RealQuadraticInverse`: real analytic quadratic coordinates
   and their normalized inverse germs.
+* `DLMFMathlib.Analysis.Analytic.PartialDerivatives`: analyticity of partial derivatives and
+  restriction of complex derivatives to the real axis.
 * `DLMFMathlib.Analysis.Analytic.RealSaddleMap`: real analytic matching of two
   nondegenerate critical phases with either compatible derivative sign.
 * `DLMFMathlib.Analysis.Analytic.QuadraticInverse`: normalized analytic inverses at a simple saddle.
@@ -688,12 +712,16 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   moment series.
 * `DLMFMathlib.Analysis.InnerProductSpace.LinearPMap.Spectrum`: openness and density of shifts.
 * `DLMFMathlib.Algebra.Polynomial.DescartesParity`: parity in Descartes' rule of signs.
+* `DLMFMathlib.Algebra.Polynomial.SymmetricMoments`:
+  orthogonal polynomials and Hankel determinants for a symmetric moment functional.
 * `DLMFMathlib.Analysis.MellinBounds`: uniform bounds for high-tail Mellin transforms.
 * `DLMFMathlib.Analysis.MellinOscillation`: entire continuation of oscillatory Mellin tails.
 * `DLMFMathlib.Analysis.Complex.MeromorphicUniqueness`: meromorphic continuation uniqueness.
 * `DLMFMathlib.Analysis.Complex.VerticalResidueExamples`: a rational vertical contour example.
 * `DLMFMathlib.Analysis.Complex.IteratedDeriv`: iterated derivatives on the real axis.
 * `DLMFMathlib.Analysis.Complex.VerticalResidues`: vertical shifts with Tau Ceti residues.
+* `DLMFMathlib.Analysis.Complex.IntegerTranslateCircles`: separation and sine bounds on circles
+  centered at integer translates.
 * `DLMFMathlib.Analysis.Complex.LaplaceInversion`: inverse Laplace contour shifts and bounds.
 * `DLMFMathlib.Analysis.Integral.RayLaplace`: rotated Laplace transforms on logarithmic strips.
 * `DLMFMathlib.Analysis.Integral.LaplaceConvergence`: absolute convergence and boundary continuity.
@@ -720,6 +748,10 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.Integral.SquareRootPairRegularization`: pair-root kernel regularization.
 * `DLMFMathlib.Analysis.Integral.QuadraticSquareRootSubstitution`: quadratic-root substitutions.
 * `DLMFMathlib.Analysis.Integral.LaplaceSine`: sine-modulated Gamma integrals.
+* `DLMFMathlib.Analysis.Integral.TailIntegrability`: global integrability from local
+  integrability and majorants on both tails.
+* `DLMFMathlib.Analysis.Integral.ExponentialParameter`: differentiation of parameter
+  integrals with exponential weights on open sets of absolute convergence.
 * `DLMFMathlib.Analysis.Integral.ImproperFourier`: conditional Gamma Fourier integrals.
 * `DLMFMathlib.Analysis.Integral.LocallyUniform`: locally uniform convergence of
   dominated half-line truncations for arbitrary parameter spaces and real measures.
@@ -848,6 +880,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   finitely many isolated singularities, the difference being a sum of small circle integrals.
 * `DLMFMathlib.Analysis.Analytic.OfScalarsDeriv`: derivatives of scalar power series and ODEs
   from coefficient recurrences.
+* `DLMFMathlib.Analysis.Complex.PolynomialPath`: continuous square roots of polynomials on the
+  real axis and constant-real-phase paths in quadratic two-variable phases.
 * `DLMFMathlib.Analysis.Complex.ParameterContinuity`: continuity and analyticity in parameters of
   slopes and dominated series.
 * `DLMFMathlib.Analysis.Complex.LagrangeInversion`: the Lagrange inversion series via residues.
@@ -983,6 +1017,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   total variation bounds for infinite sums and adjacent integer cells.
 * `DLMFMathlib.Analysis.InnerProductSpace.MomentCompleteness`:
   moment completeness for nonzero multipliers with exponential tails.
+* `DLMFMathlib.Analysis.InnerProductSpace.WeightedPolynomialDensity`:
+  density in complex `L²` of polynomials multiplied by an exponential weight.
 * `DLMFMathlib.Combinatorics.BinomialDifferences`:
   finite differences of generalized binomial coefficients.
 * `DLMFMathlib.Combinatorics.SimpleGraph.MatchingInvolution`:

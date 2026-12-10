@@ -39,6 +39,7 @@ public import DLMF.Bessel.IntegralTransforms
 public import DLMF.Bessel.RayIntegrals
 public import DLMF.Bessel.LaplaceTransform
 public import DLMF.Bessel.LargeOrder
+public import DLMF.Bessel.LargeIntegerOrder
 public import DLMF.Bessel.Lommel
 public import DLMF.Bessel.CylinderMagnitude.Bounds
 public import DLMF.Bessel.NicholsonIntegral
@@ -69,6 +70,7 @@ public import DLMF.Bessel.Zeros
 public import DLMF.Bessel.OrderAndZeroProperties
 public import DLMF.Bessel.MathlibCoverage
 public import DLMF.Bessel.GrafAddition
+public import DLMF.Bessel.GrafCylinder
 
 public import DLMF.Bessel.Debye
 public import DLMF.Bessel.ForcedLargeOrder

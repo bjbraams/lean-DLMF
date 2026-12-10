@@ -13,6 +13,7 @@ import DLMF.GeneralizedHypergeometric.MeijerGContourAgreement
 import DLMF.GeneralizedHypergeometric.MeijerGParameterBounds
 import DLMFMathlib.Analysis.Complex.BarnesContour
 import DLMFMathlib.Analysis.Complex.BarnesContourAgreement
+import DLMFMathlib.Analysis.Integral.ExponentialParameter
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -754,112 +755,15 @@ theorem integrable_and_hasDerivAt_integral_meijerContour {P : MeijerGParameters}
       (∫ t : ℝ, L.path t *
         (a (L.path t) * (deriv L.path t * meijerGKernelLog P w (L.path t)))) w := by
   let U := {z : ℂ | MeijerGContourRegion P L.kind z}
-  have hU : IsOpen U := isOpen_meijerGContourRegion _ _
-  let F (z : ℂ) (t : ℝ) := a (L.path t) * (deriv L.path t * meijerGKernelLog P z (L.path t))
-  let F' (z : ℂ) (t : ℝ) := L.path t * F z t
-  have hdiff (t : ℝ) (z : ℂ) : HasDerivAt (F · t) (F' z t) z := by
-    have he : (F · t) = fun v => F 0 t * exp (L.path t * v) :=
-      funext fun v => meijer_integrand_eq_exp_mul P L a v t
-    rw [he]
-    change HasDerivAt (fun v => F 0 t * exp (L.path t * v)) (L.path t * F z t) z
-    have H := (((hasDerivAt_id z).const_mul (L.path t)).cexp).const_mul (F 0 t)
-    convert H using 1
-    · rfl
-    · rw [show F z t = F 0 t * exp (L.path t * z) from meijer_integrand_eq_exp_mul _ _ _ _ _]
-      simp only [id_eq]
-      ring
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU w hw
-  let δ := ε / 3
-  have hδ : 0 < δ := by dsimp only [δ]; positivity
-  let A : Finset ℝ := {-δ, δ}
-  let V := Finset.product A A
-  let q (p : ℝ × ℝ) : ℂ := p.1 + (p.2 : ℂ) * I
-  have hA (x : ℝ) (hx : x ∈ A) : |x| = δ := by
-    simp only [A, Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> simp [abs_of_pos hδ]
-  have hV (p : ℝ × ℝ) (hp : p ∈ V) : w + q p ∈ U := by
-    have hm := Finset.mem_product.mp hp
-    apply hball
-    rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left]
-    have hn : ‖q p‖ ≤ δ + δ := calc
-      _ ≤ ‖(p.1 : ℂ)‖ + ‖(p.2 : ℂ) * I‖ := norm_add_le _ _
-      _ = _ := by
-        simp only [norm_real, norm_mul, norm_I, mul_one, Real.norm_eq_abs, hA _ hm.1, hA _ hm.2]
-    exact hn.trans_lt (by dsimp only [δ]; linarith)
-  let g (t : ℝ) : ℝ := ∑ p ∈ V, ‖F (w + q p) t‖
-  have hg : Integrable g := by
-    exact integrable_finsetSum V fun p hp => (hI (w + q p) (hV p hp)).norm
-  have hm : ∀ᶠ z in 𝓝 w, AEStronglyMeasurable (F z) volume := by
-    filter_upwards [hU.mem_nhds hw] with z hz
-    exact (hI z hz).aestronglyMeasurable
-  have hm' : AEStronglyMeasurable (F' w) volume :=
-    L.smooth.continuous.aestronglyMeasurable.mul
-      (hI w hw).aestronglyMeasurable
-  let r := δ / 2
-  have hr : 0 < r := half_pos hδ
-  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (μ := volume) (F := F) (F' := F') (bound := fun t => r⁻¹ * g t)
-    (Metric.ball_mem_nhds w hr) hm (hI w hw) hm' ?_
-    (hg.const_mul _) (Eventually.of_forall fun t z _ => hdiff t z))
-  filter_upwards [] with t z hz
-  let s := L.path t
-  let p : ℝ × ℝ :=
-    (if 0 ≤ s.re then δ else -δ, if 0 ≤ s.im then -δ else δ)
-  have hp : p ∈ V := by
-    simp only [V, p, A]
-    split_ifs <;> simp
-  have hz' : ‖z - w‖ < r := by simpa only [Metric.mem_ball, dist_eq_norm] using hz
-  have hzr : |(z - w).re| ≤ r := (abs_re_le_norm _).trans hz'.le
-  have hzi : |(z - w).im| ≤ r := (abs_im_le_norm _).trans hz'.le
-  have hR : s.re * p.1 = δ * |s.re| := by
-    simp only [p]
-    split
-    · next h => rw [abs_of_nonneg h, mul_comm]
-    · next h => rw [abs_of_neg (lt_of_not_ge h)]; ring
-  have hJ : s.im * p.2 = -δ * |s.im| := by
-    simp only [p]
-    split
-    · next h => rw [abs_of_nonneg h, mul_comm]
-    · next h => rw [abs_of_neg (lt_of_not_ge h)]; ring
-  have hRbound : (s * (z - w)).re ≤ r * (|s.re| + |s.im|) := calc
-    _ ≤ |s.re * (z - w).re| + |s.im * (z - w).im| := by
-      rw [mul_re]
-      linarith [le_abs_self (s.re * (z - w).re), neg_le_abs (s.im * (z - w).im)]
-    _ ≤ r * (|s.re| + |s.im|) := by
-      rw [mul_add]
-      simp only [abs_mul, mul_comm r]
-      exact add_le_add (mul_le_mul_of_nonneg_left hzr (abs_nonneg _))
-        (mul_le_mul_of_nonneg_left hzi (abs_nonneg _))
-  have hQP : (s * q p).re = δ * (|s.re| + |s.im|) := by
-    simp only [q, mul_re, add_re, add_im, ofReal_re, ofReal_im, mul_im, I_re, I_im,
-      mul_zero, mul_one, add_zero, zero_add, sub_zero, hR, hJ]
-    ring
-  have hrew : r * ‖s‖ + (s * z).re ≤ (s * (w + q p)).re := by
-    have h := mul_le_mul_of_nonneg_left (norm_le_abs_re_add_abs_im s) hr.le
-    rw [show s * z = s * w + s * (z - w) by ring, add_re, mul_add, add_re, hQP]
-    dsimp only [r] at h hRbound ⊢
-    linarith
-  have hn (v : ℂ) : ‖F v t‖ = ‖F 0 t‖ * Real.exp ((s * v).re) := by
-    rw [show F v t = F 0 t * exp (s * v) from meijer_integrand_eq_exp_mul _ _ _ _ _,
-      norm_mul, norm_exp]
-  have hExp : ‖s‖ ≤ r⁻¹ * Real.exp (r * ‖s‖) := by
-    rw [mul_comm, ← div_eq_mul_inv, le_div_iff₀ hr]
-    linarith [Real.add_one_le_exp (r * ‖s‖)]
-  calc
-    ‖F' z t‖ = ‖s‖ * (‖F 0 t‖ * Real.exp ((s * z).re)) := by
-      change ‖s * F z t‖ = _
-      rw [norm_mul, hn z]
-    _ ≤ (r⁻¹ * Real.exp (r * ‖s‖)) * (‖F 0 t‖ * Real.exp ((s * z).re)) :=
-      mul_le_mul_of_nonneg_right hExp (by positivity)
-    _ = r⁻¹ * (‖F 0 t‖ * Real.exp (r * ‖s‖ + (s * z).re)) := by
-      rw [Real.exp_add]
-      ring
-    _ ≤ r⁻¹ * ‖F (w + q p) t‖ := by
-      rw [hn (w + q p)]
-      gcongr
-    _ ≤ r⁻¹ * g t := mul_le_mul_of_nonneg_left
-      (Finset.single_le_sum (fun p _ => norm_nonneg (F (w + q p) t)) hp)
-      (inv_nonneg.mpr hr.le)
+  let c (t : ℝ) := a (L.path t) * (deriv L.path t * meijerGKernelLog P 0 (L.path t))
+  have he (z : ℂ) (t : ℝ) : c t * exp (L.path t * z) =
+      a (L.path t) * (deriv L.path t * meijerGKernelLog P z (L.path t)) :=
+    (meijer_integrand_eq_exp_mul _ _ _ _ _).symm
+  have hc (z : ℂ) (hz : z ∈ U) : Integrable (fun t => c t * exp (L.path t * z)) := by
+    simpa only [he] using hI z hz
+  simpa only [he] using
+    MeasureTheory.integrable_and_hasDerivAt_integral_mul_exp (isOpen_meijerGContourRegion _ _)
+      L.path c L.smooth.continuous.aestronglyMeasurable hc hw
 
 /-- The logarithmic derivative on an admissible contour is its first contour moment. -/
 theorem hasDerivAt_meijerGLog_of_contour {P : MeijerGParameters} {L : MeijerGContour}

@@ -134,4 +134,9 @@ def IsVeryWellPoised {q : ℕ} (a : Fin (q + 2) → ℂ) (b : Fin (q + 1) → �
 def IsKBalanced {q : ℕ} (k : ℤ) (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ) : Prop :=
   (∃ n : ℕ, a (Fin.last q) = -n) ∧ (∑ j, a j) + k = ∑ j, b j
 
+/-- The Pochhammer product of a vector of parameters is the product over its indices. -/
+theorem pochhammerProduct_parametersOfFin {p : ℕ} (a : Fin p → ℂ) (n : ℕ) :
+    pochhammerProduct (parametersOfFin a) n = ∏ j, pochhammer (a j) n := by
+  simp [pochhammerProduct, parametersOfFin, List.map_ofFn, List.prod_ofFn, Function.comp_def]
+
 end DLMF.Hypergeometric

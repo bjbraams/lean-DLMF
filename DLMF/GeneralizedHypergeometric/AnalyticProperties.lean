@@ -19,6 +19,7 @@ import Mathlib.Analysis.PSeries
 import DLMF.GeneralizedHypergeometric.Convergence
 import DLMF.Confluent.Zeros.ComplexZeros
 import DLMFMathlib.Analysis.SpecialFunctions.ExponentialSeries
+import DLMF.Hypergeometric.Basic.Pochhammer
 
 /-!
 # Analytic properties and zeros of `ₚF_q` (DLMF §§16.2, 16.9)
@@ -628,21 +629,6 @@ section
 
 open Polynomial
 
-/-- A nonnegative integer shift of a regular parameter gives a polynomial in the coefficient
-index. -/
-private theorem pochhammer_add_nat_div_eq_polynomial_eval (b : ℂ)
-    (hb : ∀ k : ℕ, b ≠ -k) (m n : ℕ) :
-    pochhammer (b + m) n / pochhammer b n =
-      ((ascPochhammer ℂ m).comp (X + C b) * C (pochhammer b m)⁻¹).eval (n : ℂ) := by
-  have heval (a : ℂ) (k : ℕ) : (ascPochhammer ℂ k).eval a = pochhammer a k := by
-    induction k with
-    | zero => simp [pochhammer_zero]
-    | succ k ih => rw [ascPochhammer_succ_eval, ih, pochhammer_succ]
-  rw [eval_mul, eval_comp, eval_add, eval_X, eval_C, eval_C, add_comm (n : ℂ), heval,
-    ← div_eq_mul_inv, div_eq_div_iff (pochhammer_ne_zero_of_not_neg_nat hb n)
-      (pochhammer_ne_zero_of_not_neg_nat hb m), mul_comm _ (pochhammer b m),
-    ← pochhammer_add, add_comm m n, pochhammer_add, mul_comm]
-
 /-- For `p` upper and `p` lower parameters, regular lower parameters and a non-terminating upper
 list, if the upper parameters can be matched with the lower ones so that every difference
 `a_{σ j} - b_j` is a non-negative integer, then the entire function `pFp(a; b; z)` has finitely
@@ -661,13 +647,11 @@ theorem generalizedHypergeometric_finite_zeros_of_perm {p : ℕ} (a b : Fin p �
   have hmatch (j : Fin p) : a (σ j) = b j + m j := by linear_combination hm j
   set P : ℂ[X] := ∏ j, (ascPochhammer ℂ (m j)).comp (X + C (b j)) *
     C (pochhammer (b j) (m j))⁻¹ with hPdef
-  have hprod (c : Fin p → ℂ) (n : ℕ) :
-      pochhammerProduct (parametersOfFin c) n = ∏ j, pochhammer (c j) n := by
-    simp [pochhammerProduct, parametersOfFin, List.map_ofFn, List.prod_ofFn, Function.comp_def]
   have hP (n : ℕ) : P.eval (n : ℂ) = pochhammerProduct (parametersOfFin a) n /
       pochhammerProduct (parametersOfFin b) n := by
     change evalRingHom (n : ℂ) P = _
-    rw [hPdef, map_prod, hprod, hprod, ← Equiv.prod_comp σ (fun j => pochhammer (a j) n),
+    rw [hPdef, map_prod, pochhammerProduct_parametersOfFin,
+      pochhammerProduct_parametersOfFin, ← Equiv.prod_comp σ (fun j => pochhammer (a j) n),
       ← Finset.prod_div_distrib]
     refine Finset.prod_congr rfl fun j _ => ?_
     change ((ascPochhammer ℂ (m j)).comp (X + C (b j)) *

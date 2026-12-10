@@ -555,7 +555,7 @@ theorem appellF4_infinity_connection (a b c c' : ℂ) (hc : AppellRegular c) (hc
         appellF4 a (a-c'+1) c (a-b+1) (p.1/p.2) (1/p.2)+
         Gamma c'*Gamma (a-b)/(Gamma (c'-b)*Gamma a)*(-p.2)^(-b)*
         appellF4 b (b-c'+1) c (b-a+1) (p.1/p.2) (1/p.2)) := by
-  sorry
+  exact appellF4_infinity_connection_nonresonant a b c c' hc hc' hab ⟨hconv, hy⟩
 
 /-- Coalescing exponent parameters require the combined connection expression limit. -/
 @[dlmf 16.16.E10]

@@ -10,7 +10,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.SpecialFunctions.Bessel
 import DLMF.Mathieu.IntegralEquations
 import DLMF.Mathieu.Modified.CrossSeries
-import DLMF.Mathieu.FourierSeries
+public import DLMF.Mathieu.FourierSeries
 import DLMF.Mathieu.Properties.Eigenfunctions
 import DLMF.Bessel.ProductIntegral
 import DLMF.Bessel.BesselIntegral
@@ -48,67 +48,6 @@ open scoped Topology Real
 
 namespace DLMF.Mathieu
 
-/-- `A^{2n}_0(q) ≠ 0` for real `q ≠ 0` (recurrences and normalizations of §28.4). -/
-theorem mathieuFourierA_even_zero_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
-    mathieuFourierA (2 * n) 0 q ≠ 0 := by
-  intro h0
-  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq
-  have key : ∀ m : ℕ, mathieuFourierA (2 * n) (2 * m) q = 0 ∧
-      mathieuFourierA (2 * n) (2 * m + 2) q = 0 := by
-    intro m
-    induction m with
-    | zero =>
-      refine ⟨by simpa using h0, ?_⟩
-      have h := mathieuFourierA_even_rec_zero n q
-      rw [h0, mul_zero, zero_sub, neg_eq_zero] at h
-      simpa using (mul_eq_zero.mp h).resolve_left hq'
-    | succ m ih =>
-      refine ⟨by rw [show 2 * (m + 1) = 2 * m + 2 by ring]; exact ih.2, ?_⟩
-      rcases m with _ | m
-      · have h := mathieuFourierA_even_rec_one n q
-        simp only [mul_zero, zero_add] at ih
-        rw [ih.2, h0, mul_zero, zero_sub, mul_zero, zero_add, neg_eq_zero] at h
-        simpa using (mul_eq_zero.mp h).resolve_left hq'
-      · have h := mathieuFourierA_even_rec n q (m := m + 2) (by omega)
-        rw [show 2 * (m + 2) - 2 = 2 * (m + 1) by omega, show 2 * (m + 2) = 2 * (m + 1) + 2 by ring,
-          ih.1, ih.2] at h
-        rw [show 2 * (m + 1 + 1) + 2 = 2 * (m + 1) + 2 + 2 by ring]
-        simp only [mul_zero, zero_sub, zero_add, neg_eq_zero] at h
-        exact (mul_eq_zero.mp h).resolve_left hq'
-  have hs := hasSum_mathieuFourierA_even_sq n q
-  have : (fun m : ℕ => (if m = 0 then (2 : ℂ) else 1) * mathieuFourierA (2 * n) (2 * m) q ^ 2) =
-      fun _ => 0 := by funext m; rw [(key m).1]; simp
-  rw [this] at hs
-  exact one_ne_zero (hs.unique hasSum_zero)
-
-/-- `A^{2n+1}_1(q) ≠ 0` for real `q ≠ 0` (recurrences and normalizations of §28.4). -/
-theorem mathieuFourierA_odd_one_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
-    mathieuFourierA (2 * n + 1) 1 q ≠ 0 := by
-  intro h0
-  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq
-  have key : ∀ m : ℕ, mathieuFourierA (2 * n + 1) (2 * m + 1) q = 0 ∧
-      mathieuFourierA (2 * n + 1) (2 * m + 3) q = 0 := by
-    intro m
-    induction m with
-    | zero =>
-      refine ⟨by simpa using h0, ?_⟩
-      have h := mathieuFourierA_odd_rec_zero n q
-      rw [h0, mul_zero, zero_sub, neg_eq_zero] at h
-      simpa using (mul_eq_zero.mp h).resolve_left hq'
-    | succ m ih =>
-      refine ⟨by rw [show 2 * (m + 1) + 1 = 2 * m + 3 by ring]; exact ih.2, ?_⟩
-      have h := mathieuFourierA_odd_rec n q (m := m + 1) (by omega)
-      rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, show 2 * (m + 1) + 1 = 2 * m + 3 by ring,
-        ih.1, ih.2] at h
-      rw [show 2 * (m + 1) + 3 = 2 * (m + 1) + 3 by ring]
-      simp only [mul_zero, zero_sub, zero_add, neg_eq_zero] at h
-      exact (mul_eq_zero.mp h).resolve_left hq'
-  have hs := hasSum_mathieuFourierA_odd_sq n q
-  have : (fun m : ℕ => mathieuFourierA (2 * n + 1) (2 * m + 1) q ^ 2) = fun _ => 0 := by
-    funext m; rw [(key m).1]; simp
-  rw [this] at hs
-  exact one_ne_zero (hs.unique hasSum_zero)
-
 /-- `B^{2n+1}_1(q) ≠ 0` for real `q ≠ 0` (recurrences and normalizations of §28.4). -/
 theorem mathieuFourierB_odd_one_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
     mathieuFourierB (2 * n + 1) 1 q ≠ 0 := by
@@ -132,34 +71,6 @@ theorem mathieuFourierB_odd_one_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
       exact (mul_eq_zero.mp h).resolve_left hq'
   have hs := hasSum_mathieuFourierB_odd_sq n q
   have : (fun m : ℕ => mathieuFourierB (2 * n + 1) (2 * m + 1) q ^ 2) = fun _ => 0 := by
-    funext m; rw [(key m).1]; simp
-  rw [this] at hs
-  exact one_ne_zero (hs.unique hasSum_zero)
-
-/-- `B^{2n+2}_2(q) ≠ 0` for real `q ≠ 0` (recurrences and normalizations of §28.4). -/
-theorem mathieuFourierB_even_two_ne_zero (n : ℕ) {q : ℝ} (hq : q ≠ 0) :
-    mathieuFourierB (2 * n + 2) 2 q ≠ 0 := by
-  intro h0
-  have hq' : (q : ℂ) ≠ 0 := by exact_mod_cast hq
-  have key : ∀ m : ℕ, mathieuFourierB (2 * n + 2) (2 * m + 2) q = 0 ∧
-      mathieuFourierB (2 * n + 2) (2 * m + 4) q = 0 := by
-    intro m
-    induction m with
-    | zero =>
-      refine ⟨by simpa using h0, ?_⟩
-      have h := mathieuFourierB_even_rec_zero n q
-      rw [h0, mul_zero, zero_sub, neg_eq_zero] at h
-      simpa using (mul_eq_zero.mp h).resolve_left hq'
-    | succ m ih =>
-      refine ⟨by rw [show 2 * (m + 1) + 2 = 2 * m + 4 by ring]; exact ih.2, ?_⟩
-      have h := mathieuFourierB_even_rec n q (m := m + 2) (by omega)
-      rw [show 2 * (m + 2) - 2 = 2 * m + 2 by omega, show 2 * (m + 2) = 2 * m + 4 by ring,
-        ih.1, ih.2] at h
-      rw [show 2 * (m + 1) + 4 = 2 * m + 4 + 2 by ring]
-      simp only [mul_zero, zero_sub, zero_add, neg_eq_zero] at h
-      exact (mul_eq_zero.mp h).resolve_left hq'
-  have hs := hasSum_mathieuFourierB_even_sq n q
-  have : (fun m : ℕ => mathieuFourierB (2 * n + 2) (2 * m + 2) q ^ 2) = fun _ => 0 := by
     funext m; rw [(key m).1]; simp
   rw [this] at hs
   exact one_ne_zero (hs.unique hasSum_zero)

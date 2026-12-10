@@ -193,6 +193,15 @@ private theorem angularModeNormSq_pos (m j : ℕ) : 0 < angularModeNormSq m j :=
   unfold angularModeNormSq
   positivity
 
+/-- The reciprocal of the prescribed norm is the Ferrers projection weight. -/
+private lemma angularModeNormSq_inv (m j : ℕ) :
+    (angularModeNormSq m j)⁻¹ =
+      (((m + j : ℕ) : ℝ) + 1 / 2) *
+        (((m + j - m).factorial : ℝ) / (m + j + m).factorial) := by
+  unfold angularModeNormSq
+  have h : (0 : ℝ) < 2 * ((m + j : ℕ) : ℝ) + 1 := by positivity
+  field_simp [h.ne']
+
 private abbrev AngularL2 := Lp ℝ 2 angularMeasure
 
 /-- The normalized spheroidal mode in the angular Hilbert space. -/
@@ -211,6 +220,31 @@ private theorem ae_angularMode (m : ℕ) (t : ℝ) (j : ℕ) :
     (memLp_angularMeasure_of_continuous 2 (continuous_angularSpheroidalMode m j t)).coeFn_toLp]
     with x hx hx'
   simpa only [Pi.smul_apply, smul_eq_mul, hx'] using hx
+
+/-- A Hilbert basis projection is the coefficient times the original Ferrers-normalized mode. -/
+private theorem ae_angularMode_projection (m j : ℕ) (t : ℝ) {f : ℝ → ℝ}
+    (hf : MemLp f 2 angularMeasure) :
+    ⇑(⟪angularMode m t j, hf.toLp f⟫_ℝ • angularMode m t j) =ᵐ[angularMeasure]
+      fun x => spheroidalExpansionCoeff m t f (m + j) * spheroidalPs (m + j) m x t := by
+  let d := (Real.sqrt (angularModeNormSq m j))⁻¹
+  let S (x : ℝ) := spheroidalPs (m + j) m x t
+  have hI : ⟪angularMode m t j, hf.toLp f⟫_ℝ = d * ∫ x in (-1 : ℝ)..1, f x * S x := by
+    rw [L2.inner_def, ← integral_angularMeasure, ← integral_const_mul]
+    apply integral_congr_ae
+    filter_upwards [ae_angularMode m t j, hf.coeFn_toLp] with x hx hx'
+    rw [Real.inner_apply, hx, hx']
+    dsimp only [d, S]
+    ring
+  have hsq : d * d = (angularModeNormSq m j)⁻¹ := by
+    rw [← sq, show d ^ 2 = ((Real.sqrt (angularModeNormSq m j))⁻¹) ^ 2 from rfl, inv_pow,
+      Real.sq_sqrt (angularModeNormSq_pos m j).le]
+  have hnorm := angularModeNormSq_inv m j
+  filter_upwards [Lp.coeFn_smul ⟪angularMode m t j, hf.toLp f⟫_ℝ (angularMode m t j),
+    ae_angularMode m t j] with x hx hx'
+  rw [hx, Pi.smul_apply, smul_eq_mul, hx', hI, spheroidalExpansionCoeff_def, ← hnorm, ← hsq]
+  change d * (∫ y in (-1 : ℝ)..1, f y * S y) * (d * S x) =
+    d * d * (∫ y in (-1 : ℝ)..1, f y * S y) * S x
+  ring
 
 /-- The inner product of two normalized angular modes. -/
 private theorem inner_angularMode (m j k : ℕ) (s t : ℝ) :

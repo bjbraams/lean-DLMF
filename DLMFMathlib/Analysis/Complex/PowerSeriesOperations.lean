@@ -10,6 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
 # Derivative identities for scalar power-series operations
@@ -20,6 +21,7 @@ identity, convenient for determining coefficients of powers by convolution.
 
 ## Main results
 
+* `DifferentiableOn.hasSum_taylor_of_closedBall`: the scalar Taylor series on an open disc.
 * `Complex.eventually_hasSum_deriv_powerSeries`: a scalar power series is differentiated near its
   center by shifting its coefficients.
 * `Complex.iteratedDeriv_mul_div_factorial`: normalized Leibniz coefficients.
@@ -31,7 +33,22 @@ identity, convenient for determining coefficients of powers by convolution.
 
 public noncomputable section
 open Filter Finset
-open scoped Topology
+open scoped Topology NNReal ENNReal
+
+/-- A function complex differentiable on a closed disc is represented on its interior by the
+Taylor series with coefficients given by the iterated derivatives at the center. -/
+theorem DifferentiableOn.hasSum_taylor_of_closedBall {F : ℂ → ℂ} {c : ℂ} {r : ℝ≥0}
+    (hF : DifferentiableOn ℂ F (Metric.closedBall c r)) (hr : 0 < r) {z : ℂ} (hz : ‖z‖ < r) :
+    HasSum (fun m : ℕ => iteratedDeriv m F c / (m.factorial : ℂ) * z ^ m) (F (c + z)) := by
+  have hf := hF.hasFPowerSeriesOnBall hr
+  have he := hf.hasFPowerSeriesAt.eq_formalMultilinearSeries hf.analyticAt.hasFPowerSeriesAt
+  have hz' : z ∈ Metric.eball (0 : ℂ) r := by
+    simpa only [Metric.mem_eball, edist_dist, dist_zero_right, ENNReal.ofReal_lt_coe_iff,
+      norm_nonneg] using hz
+  have hs := hf.hasSum hz'
+  rw [he] at hs
+  simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using hs
+
 namespace Complex
 
 /-- Differentiate a scalar power series near its center by shifting its coefficients. -/
@@ -123,7 +140,7 @@ theorem taylorCoeff_recurrence_of_deriv_mul_sub_one {f : ℂ → ℂ} {a : ℕ �
     simp only [iteratedDeriv_fun_id_zero]
     rw [sum_eq_single 1]
     · simpa using ha (m+1)
-    · intro b hb hb1; simp [hb1]
+    · intro b _hb hb1; simp [hb1]
     · simp
   rw [mul_div_assoc, hright] at hd
   have hs : (∑ k ∈ range (m+3+1), (if k=0 then 0 else a k) *

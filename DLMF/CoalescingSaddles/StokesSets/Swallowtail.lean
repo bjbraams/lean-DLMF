@@ -17,7 +17,7 @@ import Mathlib.Algebra.Polynomial.RuleOfSigns
 /-!
 # Swallowtail Stokes sets
 
-DLMF 36.5(iv) describes the Stokes sets of the swallowtail phase. The coordinates
+DLMF 36.5(ii) describes the Stokes sets of the swallowtail phase. The coordinates
 `(x, y, z)` are `(x 0, x 1, x 2)`. In the plane `z = 0`, two of the positive roots
 of 36.5.4 describe the real–complex saddle connections. For `z ≠ 0`, the scaled
 coordinates in 36.5.6 lead to level curves for both real–complex and complex–complex

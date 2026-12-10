@@ -8,6 +8,7 @@ module
 public import DLMF.AsymptoticApproximations.Integrals.Basic
 import DLMFMathlib.RingTheory.Binomial
 import DLMFMathlib.Analysis.Asymptotics.LaplaceReversion
+import DLMFMathlib.Analysis.Asymptotics.EndpointLaplaceSeries
 import DLMFMathlib.Analysis.Asymptotics.WatsonKernel
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
@@ -115,40 +116,6 @@ private lemma mellin_exp_neg_ofReal {s : ℝ} (hs : 0 < s) :
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
   simp only [smul_eq_mul, mul_comm, Complex.ofReal_exp, Complex.ofReal_neg]
 
-/-- The inverse of `t ↦ p(t) - p(a)` on `(a, c)`, for `p` strictly increasing on `[a, c]`,
-tends to `a` from the right as its argument tends to `0` from the right. -/
-private lemma tendsto_invFunOn_sub_nhdsGT {p : ℝ → ℝ} {a c : ℝ} (hac : a < c)
-    (hmono : StrictMonoOn p (Icc a c))
-    (himg : (fun t => p t - p a) '' Ioo a c = Ioo 0 (p c - p a)) :
-    Tendsto (Function.invFunOn (fun t => p t - p a) (Ioo a c)) (𝓝[>] 0) (𝓝[>] a) := by
-  set g : ℝ → ℝ := fun t => p t - p a
-  set V := p c - p a
-  set ι := Function.invFunOn g (Ioo a c)
-  have hV0 : 0 < V := sub_pos.mpr (hmono (left_mem_Icc.mpr hac.le) (right_mem_Icc.mpr hac.le) hac)
-  have hgι : ∀ v ∈ Ioo 0 V, g (ι v) = v := fun v hv =>
-    Function.invFunOn_eq (by rw [← himg] at hv; exact hv)
-  have hιmem : ∀ v ∈ Ioo 0 V, ι v ∈ Ioo a c := fun v hv =>
-    Function.invFunOn_mem (by rw [← himg] at hv; exact hv)
-  rw [tendsto_nhdsWithin_iff]
-  refine ⟨tendsto_order.2 ⟨fun a' ha' => ?_, fun a' ha' => ?_⟩, ?_⟩
-  · filter_upwards [Ioo_mem_nhdsGT hV0] with v hv
-    exact ha'.trans (hιmem v hv).1
-  · set a'' := min a' ((a + c) / 2)
-    have ha''m : a'' ∈ Ioo a c := ⟨lt_min ha' (by linarith), (min_le_right _ _).trans_lt
-      (by linarith)⟩
-    have hg0 : 0 < g a'' := sub_pos.mpr
-      (hmono (left_mem_Icc.mpr hac.le) (Ioo_subset_Icc_self ha''m) ha''m.1)
-    filter_upwards [Ioo_mem_nhdsGT hg0] with v hv
-    have hvV : v ∈ Ioo 0 V := ⟨hv.1, hv.2.trans (himg ▸ mem_image_of_mem g ha''m).2⟩
-    refine lt_of_lt_of_le ?_ (min_le_left a' ((a + c) / 2))
-    by_contra hle
-    have := hmono.le_iff_le (Ioo_subset_Icc_self ha''m) (Ioo_subset_Icc_self (hιmem v hvV))
-    have h2 : g a'' ≤ g (ι v) := sub_le_sub_right (this.mpr (not_lt.mp hle)) _
-    rw [hgι v hvV] at h2
-    exact absurd hv.2 (not_lt.mpr h2)
-  · filter_upwards [Ioo_mem_nhdsGT hV0] with v hv
-    exact (hιmem v hv).1
-
 /-- Laplace's method on a piece `(a, c)` where `p` increases strictly: substituting
 `v = p(t) - p(a)` turns the integral into a Watson integral. -/
 private lemma laplace_local {p : ℝ → ℝ} {q : ℝ → ℂ} {b : ℕ → ℂ} {a c lam mu : ℝ} (hac : a < c)
@@ -192,7 +159,8 @@ private lemma laplace_local {p : ℝ → ℝ} {q : ℝ → ℂ} {b : ℕ → ℂ
     rw [← himg, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo hder hinj]
     exact hqi.congr_fun (fun t ht => (hFg t ht).symm) measurableSet_Ioo
   set G := (Ioo 0 V).indicator F with hG
-  have hιt : Tendsto ι (𝓝[>] 0) (𝓝[>] a) := tendsto_invFunOn_sub_nhdsGT hac hmono himg
+  have hιt : Tendsto ι (𝓝[>] 0) (𝓝[>] a) :=
+    Asymptotics.EndpointLaplace.tendsto_invFunOn_sub_nhdsGT hac hmono himg
   have hexpo : ∀ n : ℕ, ((n : ℝ) + lam - mu) / mu = ((n : ℝ) + lam) / mu - 1 := fun n => by
     field_simp
   have he : ∀ n : ℕ, 0 < ((n : ℝ) + lam) / mu := fun n => by positivity

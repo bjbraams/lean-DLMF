@@ -14,6 +14,8 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import DLMFMathlib.Analysis.SpecificLimits.RecurrenceContinuants
 
@@ -151,6 +153,200 @@ theorem normalized_coefficient_sum {A B : ℕ → ℂ} {β₀ β₁ β₂ γ₀ 
   have herror := (herrorA.add herrorB).add hquadratic
   exact herror.congr_left (fun n => by ring)
 
+/-- A power with its first inverse-power correction. -/
+private def powerModel (σ c : ℂ) (n : ℕ) : ℂ :=
+  (n : ℂ) ^ σ * (1 + c / (n : ℂ))
+
+private theorem isBigO_one_add_cpow_sub_quadratic (σ : ℂ) :
+    (fun z : ℂ => (1 + z) ^ σ - (1 + σ * z + (σ * (σ - 1) / 2) * z ^ 2))
+      =O[𝓝 0] fun z => ‖z‖ ^ 3 := by
+  have H := (Complex.one_add_cpow_hasFPowerSeriesAt_zero (a := σ)).isBigO_sub_partialSum_pow 3
+  apply H.congr_left
+  intro z
+  have hc : Ring.choose σ 2 = σ * (σ - 1) / 2 := by
+    have h := Ring.descPochhammer_eq_factorial_smul_choose σ 2
+    norm_num [descPochhammer_succ_right, Polynomial.smeval_mul, Polynomial.smeval_sub,
+      Polynomial.smeval_natCast, Polynomial.smeval_X, nsmul_eq_mul] at h
+    linear_combination -h / 2
+  simp [FormalMultilinearSeries.partialSum, Finset.sum_range_succ, binomialSeries, hc]
+  ring
+
+set_option maxHeartbeats 1500000 in
+private theorem isBigO_powerModel_ratio_sub_quadratic (σ c : ℂ) :
+    (fun n : ℕ => powerModel σ c (n - 1) / powerModel σ c n -
+      (1 - σ / (n : ℂ) + (σ * (σ - 1) / 2 + c) / (n : ℂ) ^ 2))
+      =O[atTop] fun n : ℕ => (n : ℝ) ^ (-3 : ℝ) := by
+  let G (z : ℂ) := (1 - z) ^ σ
+  let P (z : ℂ) := 1 - σ * z + (σ * (σ - 1) / 2) * z ^ 2
+  let R (z : ℂ) := (1 + c * z / (1 - z)) / (1 + c * z)
+  let Q (z : ℂ) := 1 + c * z ^ 2
+  let H (z : ℂ) := (c - c ^ 2 + c ^ 2 * z) / ((1 - z) * (1 + c * z))
+  have hG : (fun z => G z - P z) =O[𝓝 0] fun z => ‖z‖ ^ 3 := by
+    have hneg : Tendsto (fun z : ℂ => -z) (𝓝 0) (𝓝 0) := by
+      simpa only [neg_zero] using (continuous_neg.continuousAt (x := (0 : ℂ))).tendsto
+    have H := (isBigO_one_add_cpow_sub_quadratic σ).comp_tendsto hneg
+    simpa [G, P, sub_eq_add_neg, Function.comp_def] using H
+  have hH : ContinuousAt H 0 := by
+    dsimp only [H]
+    apply ContinuousAt.div
+    · fun_prop
+    · fun_prop
+    · simp
+  have hR : (fun z => R z - Q z) =O[𝓝 0] fun z => ‖z‖ ^ 3 := by
+    have hBase : (fun z : ℂ => z ^ 3) =O[𝓝 0] fun z => ‖z‖ ^ 3 :=
+      Asymptotics.isBigO_of_le _ (fun z => by simp [norm_pow])
+    have big := hBase.mul (hH.tendsto.isBigO_one ℝ)
+    have h₁ : ∀ᶠ z : ℂ in 𝓝 0, (1 - z) ≠ 0 := by
+      exact ((continuous_const.sub continuous_id).continuousAt (x := (0 : ℂ))).eventually_ne
+        (by simp)
+    have h₂ : ∀ᶠ z : ℂ in 𝓝 0, (1 + c * z) ≠ 0 := by
+      exact ((continuous_const.add (continuous_id.const_mul c)).continuousAt
+        (x := (0 : ℂ))).eventually_ne (by simp)
+    refine big.congr' ?_ (Eventually.of_forall fun _ => mul_one _)
+    filter_upwards [h₁, h₂] with z hz hz'
+    have hre : 1 + c * z / (1 - z) = (1 - z + c * z) / (1 - z) := by
+      field_simp [hz]
+    dsimp only [R, Q, H]
+    rw [hre, div_div, ← mul_div_assoc, div_sub' (mul_ne_zero hz hz')]
+    congr 1
+    ring
+  have hR₀ : ContinuousAt R 0 := by
+    have hc : ContinuousAt (fun z : ℂ => c * z) 0 := by fun_prop
+    have hz : ContinuousAt (fun z : ℂ => 1 - z) 0 := by fun_prop
+    have hh := hc.div hz (by norm_num)
+    exact (hh.const_add 1).div (hc.const_add 1) (by norm_num)
+  have hP₀ : ContinuousAt P 0 := by dsimp [P]; fun_prop
+  have hHQ : (fun z : ℂ => z ^ 3 *
+      (-(σ * c) + (σ * (σ - 1) / 2) * c * z)) =O[𝓝 0] fun z => ‖z‖ ^ 3 := by
+    have hF : ContinuousAt (fun z : ℂ => -(σ * c) + (σ * (σ - 1) / 2) * c * z) 0 :=
+      by fun_prop
+    have hs : (fun z : ℂ => z ^ 3) =O[𝓝 0] fun z => ‖z‖ ^ 3 :=
+      Asymptotics.isBigO_of_le _ (fun z => by simp [norm_pow])
+    simpa only [mul_one] using hs.mul (hF.tendsto.isBigO_one ℝ)
+  have ha := hG.mul (hR₀.tendsto.isBigO_one ℝ)
+  have hb := (hP₀.tendsto.isBigO_one ℝ).mul hR
+  simp only [one_mul, mul_one] at ha hb
+  have hGR : (fun z => G z * R z - (1 - σ * z + (σ * (σ - 1) / 2 + c) * z ^ 2))
+      =O[𝓝 0] fun z => ‖z‖ ^ 3 := by
+    apply ((ha.add hb).add hHQ).congr_left
+    intro z
+    dsimp [P, Q]
+    ring
+  have hinv := tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ)
+  have H := hGR.comp_tendsto hinv
+  refine H.congr' ?_ (Eventually.of_forall fun n => ?_)
+  · filter_upwards [eventually_ge_atTop 2] with n hn
+    have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hn1 : ((n - 1 : ℕ) : ℂ) = (n : ℂ) - 1 := by
+      rw [Nat.cast_sub (by omega), Nat.cast_one]
+    have hq : ((n - 1 : ℕ) : ℂ) / n = 1 - (n : ℂ)⁻¹ := by rw [hn1]; field_simp
+    have hq₁ : ((n - 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hcpow : (1 - (n : ℂ)⁻¹) ^ σ =
+        ((n - 1 : ℕ) : ℂ) ^ σ / (n : ℂ) ^ σ := by
+      rw [← hq]
+      exact div_cpow_ofReal_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _) σ
+    change G ((n : ℂ)⁻¹) * R ((n : ℂ)⁻¹) -
+        (1 - σ * (n : ℂ)⁻¹ + (σ * (σ - 1) / 2 + c) * ((n : ℂ)⁻¹) ^ 2) = _
+    dsimp [G, R, powerModel]
+    rw [hcpow, ← hq]
+    have hde : c * (n : ℂ)⁻¹ / (((n - 1 : ℕ) : ℂ) / n) =
+        c / ((n - 1 : ℕ) : ℂ) := by field_simp [hn0, hq₁]
+    rw [hde, inv_pow, ← div_eq_mul_inv, ← div_eq_mul_inv]
+    rw [div_mul_div_comm, div_eq_mul_inv ((σ * (σ - 1) / 2 + c))]
+  · simp [Function.comp_apply, inv_pow]
+
+
+/-- A tail-nonzero sequence with summable relative increments has a nonzero limit. -/
+private theorem tendsto_of_summable_ratio_sub_one {y : ℕ → ℂ}
+    (hne : ∀ᶠ n in atTop, y n ≠ 0)
+    (hs : Summable (fun n => ‖y (n + 1) / y n - 1‖)) :
+    ∃ d ≠ (0 : ℂ), Tendsto y atTop (𝓝 d) := by
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hne
+  let e (n : ℕ) := y (n + N + 1) / y (n + N) - 1
+  have he (n : ℕ) : 1 + e n = y (n + N + 1) / y (n + N) := by simp [e]
+  have hsum : Summable (fun n => ‖e n‖) :=
+    hs.comp_injective (add_left_injective N)
+  have he' (n : ℕ) : 1 + e n ≠ 0 := by
+    rw [he]
+    exact div_ne_zero (hN _ (by omega)) (hN _ (by omega))
+  let C := ∏' n : ℕ, (1 + e n)
+  have hC : C ≠ 0 := tprod_one_add_ne_zero_of_summable he' hsum
+  have hprod (n : ℕ) : (∏ k ∈ Finset.range n, (1 + e k)) = y (n + N) / y N := by
+    induction n with
+    | zero => simp [hN]
+    | succ n ih =>
+      rw [Finset.prod_range_succ, ih, he, Nat.succ_add]
+      field_simp [hN N le_rfl, hN (n + N) (by omega)]
+  have hlim := (multipliable_one_add_of_summable hsum).hasProd.tendsto_prod_nat
+  simp only [hprod] at hlim
+  have hlim' := (hlim.mul_const (y N)).comp (tendsto_sub_atTop_nat N)
+  refine ⟨C * y N, mul_ne_zero hC (hN N le_rfl), hlim'.congr' ?_⟩
+  filter_upwards [eventually_ge_atTop N] with n hn
+  simp only [Function.comp_apply, Nat.sub_add_cancel hn, div_mul_cancel₀ _ (hN N le_rfl)]
+
+/-- Division by a tail-nonzero solution turns a summable coefficient defect into a
+summable relative increment when the solution ratio converges to one. -/
+private theorem summable_ratio_sub_one_of_defect {A B y : ℕ → ℂ} {α : ℂ}
+    (hα : ‖α‖ < 1) (hB : Tendsto B atTop (𝓝 (-α)))
+    (hdefect : (fun n => A n + B n - 1) =O[atTop]
+      (fun n : ℕ => (n : ℝ) ^ (-3 : ℝ)))
+    (hy : ∀ n, y (n + 2) = A (n + 1) * y (n + 1) + B (n + 1) * y n)
+    (hne : ∀ᶠ n in atTop, y n ≠ 0)
+    (hr : Tendsto (fun n => y (n + 1) / y n) atTop (𝓝 1)) :
+    Summable (fun n => ‖y (n + 1) / y n - 1‖) := by
+  let δ : ℕ → ℂ := fun n => A n + B n - 1
+  let e : ℕ → ℂ := fun n => y (n + 1) / y n - 1
+  obtain ⟨q, hq, hq₁⟩ := exists_between hα
+  have hq₀ : 0 ≤ q := (norm_nonneg α).trans hq.le
+  have hratio : Tendsto (fun n => ‖B (n + 1)‖ / ‖y (n + 1) / y n‖) atTop (𝓝 ‖α‖) := by
+    have H := ((hB.comp (tendsto_add_atTop_nat 1)).norm).div hr.norm (by norm_num)
+    rw [norm_neg, norm_one, div_one] at H
+    exact H.congr fun n => rfl
+  obtain ⟨K, hK, hbound⟩ := hdefect.exists_pos
+  have hb : ∀ᶠ n in atTop, ‖e (n + 1)‖ ≤ q * ‖e n‖ + K / (n : ℝ) ^ (3 : ℝ) := by
+    filter_upwards [hne, (tendsto_add_atTop_nat 1).eventually hne,
+      hratio.eventually_lt_const hq, (tendsto_add_atTop_nat 1).eventually hbound.bound,
+      eventually_gt_atTop 0] with n hn hn' hrn hdn hn₀
+    have he : e (n + 1) = δ (n + 1) - B (n + 1) * e n / (y (n + 1) / y n) := by
+      dsimp only [e, δ]
+      rw [show n + 1 + 1 = n + 2 by omega, hy]
+      field_simp [hn, hn']
+      ring
+    have hd : ‖δ (n + 1)‖ ≤ K / (n : ℝ) ^ (3 : ℝ) := by
+      have hpow : ((n + 1 : ℕ) : ℝ) ^ (-3 : ℝ) ≤ (n : ℝ) ^ (-3 : ℝ) :=
+        Real.rpow_le_rpow_of_nonpos (by exact_mod_cast hn₀) (by norm_cast; omega) (by norm_num)
+      calc
+        ‖δ (n + 1)‖ ≤ K * ((n + 1 : ℕ) : ℝ) ^ (-3 : ℝ) := by
+          simpa only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)]
+            using hdn
+        _ ≤ K * (n : ℝ) ^ (-3 : ℝ) := mul_le_mul_of_nonneg_left hpow hK.le
+        _ = _ := by rw [Real.rpow_neg (Nat.cast_nonneg _), div_eq_mul_inv]
+    rw [he]
+    refine (norm_sub_le _ _).trans ?_
+    have hterm : ‖B (n + 1) * e n / (y (n + 1) / y n)‖ ≤ q * ‖e n‖ := by
+      rw [norm_div, norm_mul, mul_div_right_comm]
+      exact mul_le_mul_of_nonneg_right hrn.le (norm_nonneg _)
+    linarith
+  have hO := Asymptotics.isBigO_rpow_neg_of_eventually_norm_succ_le hq₀ hq₁ hK.le hb
+  exact summable_of_isBigO_nat (Real.summable_nat_rpow.mpr (by norm_num)) hO.norm_left
+
+private theorem tendsto_of_quadratic_asymptotic {a : ℕ → ℂ} {a₀ a₁ a₂ : ℂ}
+    (h : (fun n => a n - (a₀ + a₁ / n + a₂ / (n : ℂ) ^ 2)) =O[atTop]
+      (fun n : ℕ => (n : ℝ) ^ (-3 : ℝ))) :
+    Tendsto a atTop (𝓝 a₀) := by
+  have hsmall := (tendsto_rpow_neg_atTop (show (0 : ℝ) < 3 by norm_num)).comp
+    (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hinv := tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ)
+  have hlim := ((tendsto_const_nhds (x := a₀)).add
+    (tendsto_const_div_atTop_nhds_zero_nat a₁)).add ((hinv.pow 2).const_mul a₂)
+  rw [add_zero, zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero] at hlim
+  have hfinal := (h.trans_tendsto hsmall).add hlim
+  rw [zero_add] at hfinal
+  refine hfinal.congr fun n => ?_
+  simp only [div_eq_mul_inv, inv_pow]
+  ring
+
+set_option maxHeartbeats 1500000 in
 /-- Kristensson, Appendix B, Theorem B.4: a solution that does not tend to zero has
 the dominant power asymptotic with a first correction term. The power uses positive
 integer bases and the principal complex logarithm. -/
@@ -165,7 +361,147 @@ theorem exists_power_asymptotic {A B x : ℕ → ℂ} {α β₁ β₂ γ₁ γ�
     ∃ C c : ℂ, C ≠ 0 ∧
       (fun n => x n / (C * (n : ℂ) ^ ((β₁ + γ₁) / (1 - α))) - 1 - c / n)
         =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
-  sorry
+  let σ := (β₁ + γ₁) / (1 - α)
+  let c₁ := -(β₁ + γ₁) / (1 + α + 2 * (-α))
+  let c₂ := (c₁ * (1 + α - 2 * γ₁ - β₁ + -α - c₁ * (-α)) - γ₂ - β₂) /
+    (1 + α + 2 * (-α))
+  let c := c₂ - σ * (σ - 1) / 2
+  let f (n : ℕ) := 1 + c₁ / (n : ℂ) + c₂ / (n : ℂ) ^ 2
+  let w (n : ℕ) := powerModel σ c n
+  let V (n : ℕ) := if w n = 0 then 1 else w n
+  let u (n : ℕ) := V (n - 1) / V n
+  let A' (n : ℕ) := A n * u (n + 1)
+  let B' (n : ℕ) := B n * u (n + 1) * u n
+  let y (n : ℕ) := x n / V n
+  let scale (n : ℕ) := (n : ℝ) ^ (-3 : ℝ)
+  have hα₁ : 1 - α ≠ 0 := by
+    intro h
+    have e : α = 1 := by linear_combination -h
+    rw [e, norm_one] at hα
+    exact (lt_irrefl _ hα)
+  have hden' : 1 + α + 2 * (-α) = 1 - α := by ring
+  have hc₁ : c₁ = -σ := by dsimp only [c₁, σ]; rw [hden', neg_div]
+  have hcoeff : (fun n => A n * f (n + 1) + B n * f (n + 1) * f n - 1)
+      =O[atTop] scale := by
+    have H := normalized_coefficient_sum (hden'.symm ▸ hα₁) hA hB
+    change (fun n => A n * f (n + 1) + B n * f (n + 1) * f n - (1 + α + -α))
+      =O[atTop] scale at H
+    simpa only [add_neg_cancel_right] using H
+  have hconstA := tendsto_of_quadratic_asymptotic hA
+  have hconstB := tendsto_of_quadratic_asymptotic hB
+  have hconstf : Tendsto f atTop (𝓝 1) := by
+    apply tendsto_of_quadratic_asymptotic (a₁ := c₁) (a₂ := c₂)
+    exact (Asymptotics.isBigO_zero scale atTop).congr_left (by simp [f])
+  have hfac : Tendsto (fun n : ℕ => 1 + c / (n : ℂ)) atTop (𝓝 1) := by
+    simpa only [add_zero] using (tendsto_const_div_atTop_nhds_zero_nat c).const_add 1
+  have hV (n : ℕ) : V n ≠ 0 := by
+    dsimp only [V]
+    split
+    · exact one_ne_zero
+    · assumption
+  have hVw : V =ᶠ[atTop] w := by
+    filter_upwards [hfac.eventually_ne one_ne_zero, eventually_ne_atTop 0] with n hn hn₀
+    have hp : (n : ℂ) ^ σ ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr hn₀))
+    exact ite_eq_right (mul_ne_zero hp hn)
+  have hm : (fun n => u n - f n) =O[atTop] scale := by
+    apply (isBigO_powerModel_ratio_sub_quadratic σ c).congr'
+    · filter_upwards [hVw, (tendsto_sub_atTop_nat 1).eventually hVw] with n hn hn'
+      change _ = V (n - 1) / V n - f n
+      rw [hn', hn]
+      have hcf : σ * (σ - 1) / 2 + c = c₂ := by dsimp only [c]; ring
+      rw [hcf]
+      simp only [f, hc₁, neg_div, sub_eq_add_neg, w]
+    · rfl
+  have his0 : Tendsto scale atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (show (0 : ℝ) < 3 by norm_num)).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hu : Tendsto u atTop (𝓝 1) := by
+    have H := (hm.trans_tendsto his0).add hconstf
+    rw [zero_add] at H
+    exact H.congr fun n => sub_add_cancel _ _
+  have hsu := hu.comp (tendsto_add_atTop_nat 1)
+  have hsf := hconstf.comp (tendsto_add_atTop_nat 1)
+  have hshift : (fun n => scale (n + 1)) =O[atTop] scale := by
+    refine Asymptotics.IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    simp only [scale, one_mul, Real.norm_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)]
+    exact Real.rpow_le_rpow_of_nonpos (by exact_mod_cast hn) (by norm_cast; omega) (by norm_num)
+  have hm' : (fun n => u (n + 1) - f (n + 1)) =O[atTop] scale := by
+    have H := hm.comp_tendsto (tendsto_add_atTop_nat 1)
+    exact H.trans hshift
+  have hprod :
+      (fun n => u (n + 1) * u n - f (n + 1) * f n) =O[atTop] scale := by
+    have H := hm'.mul (hu.isBigO_one ℝ)
+    have H' := (hsf.isBigO_one ℝ).mul hm
+    simp only [one_mul, mul_one] at H H'
+    exact (H.add H').congr_left fun n => by dsimp only [Function.comp_apply]; ring
+  have hdefect : (fun n => A' n + B' n - 1) =O[atTop] scale := by
+    have Ha := (hconstA.isBigO_one ℝ).mul hm'
+    have Hb := (hconstB.isBigO_one ℝ).mul hprod
+    simp only [one_mul] at Ha Hb
+    exact ((hcoeff.add Ha).add Hb).congr_left fun n => by dsimp only [A', B']; ring
+  have hA' : Tendsto A' atTop (𝓝 (1 + α)) := by
+    have H := hconstA.mul hsu
+    rw [mul_one] at H
+    exact H.congr fun n => rfl
+  have hB' : Tendsto B' atTop (𝓝 (-α)) := by
+    have H := (hconstB.mul hsu).mul hu
+    simp only [mul_one] at H
+    exact H.congr fun n => rfl
+  have hy (n : ℕ) : y (n + 2) = A' (n + 1) * y (n + 1) + B' (n + 1) * y n := by
+    dsimp only [y, A', B', u]
+    simp only [Nat.add_sub_cancel]
+    field_simp [hV n, hV (n + 1), hV (n + 2)]
+    linear_combination hx n
+  have hxn : ∃ᶠ n in atTop, x n ≠ 0 := by
+    by_contra! h
+    have hzero : x =ᶠ[atTop] fun _ => 0 := h
+    exact hne (tendsto_const_nhds.congr' hzero.symm)
+  obtain ⟨hx₀, r, hr, hratio⟩ := exists_ratio_limit_of_recurrence
+    (by simpa only [norm_one] using hα)
+    (a := fun n => -A (n + 1)) (b := fun n => -B (n + 1)) (ρ₁ := α) (ρ₂ := 1)
+    (by simpa only [add_comm, Function.comp_apply] using
+      (hconstA.comp (tendsto_add_atTop_nat 1)).neg)
+    (by simpa only [mul_one, neg_neg, Function.comp_apply] using
+      (hconstB.comp (tendsto_add_atTop_nat 1)).neg)
+    (Eventually.of_forall fun n => by rw [hx]; ring) hxn
+  have hratio' : Tendsto (fun n => x (n + 1) / x n) atTop (𝓝 1) := by
+    rcases hr with rfl | rfl
+    · obtain ⟨q, hq, hq'⟩ := exists_between hα
+      have hgeom : ∀ᶠ n in atTop, ‖x (n + 1)‖ ≤ q * ‖x n‖ := by
+        filter_upwards [hx₀, hratio.norm.eventually_lt_const hq] with n hn hratio
+        rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr hn)] at hratio
+        exact hratio.le
+      exact False.elim (hne (summable_of_ratio_norm_eventually_le hq' hgeom).tendsto_atTop_zero)
+    · exact hratio
+  have hy₀ : ∀ᶠ n in atTop, y n ≠ 0 := hx₀.mono fun n hn => div_ne_zero hn (hV n)
+  have hyr : Tendsto (fun n => y (n + 1) / y n) atTop (𝓝 1) := by
+    have H := hratio'.mul hsu
+    rw [mul_one] at H
+    refine H.congr fun n => ?_
+    simp only [y, u, Function.comp_apply, Nat.add_sub_cancel, div_div_eq_mul_div]
+    ring
+  have hsum := summable_ratio_sub_one_of_defect hα hB' hdefect hy hy₀ hyr
+  obtain ⟨d, hd, hlim⟩ := tendsto_of_summable_ratio_sub_one hy₀ hsum
+  obtain ⟨D, hl, hO, -⟩ := exists_limit_of_summable_defect hα (by norm_num) hA' hB' hdefect hy
+  rw [tendsto_nhds_unique hl hlim] at hO
+  refine ⟨d, c, hd, ?_⟩
+  have H := hO.mul (_root_.Filter.Tendsto.isBigO_one ℝ (hfac.div_const d))
+  simp only [mul_one, show (1 - 3 : ℝ) = -2 by norm_num] at H
+  apply H.congr'
+  · filter_upwards [hVw, eventually_ne_atTop 0] with n hn hn₀
+    have hp : (n : ℂ) ^ σ ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl (Nat.cast_ne_zero.mpr hn₀))
+    have hVn : (n : ℂ) ^ σ * (1 + c / (n : ℂ)) ≠ 0 := by
+      simpa only [hn, w, powerModel] using hV n
+    have hfacn := right_ne_zero_of_mul hVn
+    change (y n - d) * ((1 + c / (n : ℂ)) / d) = x n / (d * (n : ℂ) ^ σ) - 1 - c / n
+    simp only [y, hn, w, powerModel]
+    have e (x p z d : ℂ) (hp : p ≠ 0) (hz : z ≠ 0) (hd : d ≠ 0) :
+        (x / (p * z) - d) * (z / d) = x / (d * p) - z := by
+      field_simp [hp, hz, hd]
+    rw [e _ _ _ _ hp hfacn hd]
+    ring
+  · rfl
 
 /-- The inverse square written as a real power. -/
 theorem natCast_rpow_neg_two_eq (n : ℕ) : (n : ℝ) ^ (-2 : ℝ) = ((n : ℝ) ^ 2)⁻¹ := by

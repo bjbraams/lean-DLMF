@@ -158,16 +158,6 @@ private theorem norm_lt_one_or_neg_mem_slitPlane {z : ℂ} (hz : z ∈ cutPlane)
     have he : (z.re : ℂ) = z := Complex.ext rfl (by simpa using hZ.2.symm)
     rwa [← he, norm_real, Real.norm_eq_abs, abs_of_nonneg hZ.1]
 
-private theorem analyticOnNhd_generalizedHypergeometric_cutPlane {a b : Multiset ℂ}
-    (h : a.card ≤ b.card + 1) : AnalyticOnNhd ℂ (generalizedHypergeometric a b) cutPlane := by
-  by_cases he : a.card = b.card + 1
-  · exact analyticOnNhd_const.mul (analyticOnNhd_regularizedGeneralizedHypergeometric he)
-  · have h' : a.card ≤ b.card := by omega
-    have hF : regularizedGeneralizedHypergeometric a b = regularizedHGFun a b :=
-      funext (regularizedGeneralizedHypergeometric_of_card_ne he)
-    exact analyticOnNhd_const.mul
-      ((hF.symm ▸ Complex.analyticOnNhd_regularizedHGFun_of_card_le h').mono (subset_univ _))
-
 private theorem generalizedHypergeometric_eq_meijerHypergeomBranch_slit {A B : List ℂ}
     (hcount : A.length ≤ B.length + 1) (hA : LowerParametersRegular (A : Multiset ℂ))
     (hB : LowerParametersRegular (B : Multiset ℂ)) {z : ℂ} (hz : -z ∈ slitPlane) :

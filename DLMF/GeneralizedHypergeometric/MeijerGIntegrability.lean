@@ -9,6 +9,7 @@ public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
 import DLMF.Gamma.BarnesContours.Integrability
 import DLMF.Gamma.MellinBarnes
 import DLMF.Gamma.Integrals.BarnesAndRamanujan
+import DLMFMathlib.Analysis.Integral.TailIntegrability
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
@@ -94,41 +95,6 @@ private theorem continuous_meijer_integrand {P : MeijerGParameters} {L : MeijerG
   have he : Continuous (fun t => exp (L.path t * w)) :=
     (hc.mul (continuous_const (y := w))).cexp
   exact (L.smooth.continuous_deriv (by norm_num)).mul (hF.mul he)
-
-/-- A continuous integrand with integrable norms on both tails is integrable. -/
-private theorem integrable_of_meijer_tail_bounds {f : ℝ → ℂ} (hf : Continuous f)
-    {gp gm : ℝ → ℝ} (hgp : Integrable gp) (hgm : Integrable gm)
-    (hp : ∀ᶠ t in atTop, ‖f t‖ ≤ gp t) (hm : ∀ᶠ t in atBot, ‖f t‖ ≤ gm t) : Integrable f := by
-  obtain ⟨A, hA⟩ := eventually_atTop.mp hp
-  obtain ⟨B, hB⟩ := eventually_atBot.mp hm
-  let R := max (|A|) (|B|)
-  have hR : 0 ≤ R := (abs_nonneg A).trans (le_max_left _ _)
-  let K := Icc (-R) R
-  have hc : IsCompact K := isCompact_Icc
-  obtain ⟨M, hM⟩ := hc.exists_bound_of_continuousOn hf.continuousOn
-  have hM₀ : 0 ≤ M := (norm_nonneg (f 0)).trans
-    (hM 0 ⟨by linarith, hR⟩)
-  have hi : Integrable (K.indicator fun _ => M) := by
-    rw [integrable_indicator_iff measurableSet_Icc]
-    exact integrableOn_const (measure_Icc_lt_top.ne)
-  refine ((hgp.abs.add hgm.abs).add hi).mono' hf.aestronglyMeasurable
-    (Eventually.of_forall fun t => ?_)
-  change ‖f t‖ ≤ |gp t| + |gm t| + K.indicator (fun _ => M) t
-  have hI : 0 ≤ K.indicator (fun _ => M) t := by
-    by_cases ht : t ∈ K <;> simp [ht, hM₀]
-  by_cases ht : t ∈ K
-  · rw [indicator_of_mem ht]
-    linarith [hM t ht, abs_nonneg (gp t), abs_nonneg (gm t)]
-  · have hh : t < -R ∨ R < t := by
-      by_cases h : t < -R
-      · exact Or.inl h
-      · exact Or.inr (lt_of_not_ge fun h' => ht ⟨le_of_not_gt h, h'⟩)
-    rcases hh with hh | hh
-    · have hB' : t ≤ B := hh.le.trans
-        (neg_le.mpr ((neg_le_abs B).trans (le_max_right _ _)))
-      linarith [hB t hB', le_abs_self (gm t), abs_nonneg (gp t)]
-    · have hA' : A ≤ t := (le_abs_self A).trans ((le_max_left _ _).trans hh.le)
-      linarith [hA t hA', le_abs_self (gp t), abs_nonneg (gm t)]
 
 /-- Fixed offsets and either orientation on a vertical line have the same decay bound. -/
 private theorem exists_gamma_meijer_vertical_bound (a : ℂ) {d : ℝ} (hd : |d| = 1) :
@@ -372,7 +338,7 @@ theorem eventually_inv_real_Gamma_le_exp (D : ℝ) (hD : 0 < D) :
 
 /-- Reflection on a horizontal tail leaves one positive-direction Gamma for each
 upper parameter and one reciprocal Gamma for each lower parameter. -/
-private theorem exists_meijer_right_tail_bound (P : MeijerGParameters) (u w : ℂ)
+theorem exists_meijer_right_tail_bound (P : MeijerGParameters) (u w : ℂ)
     (hsep : ∀ b ∈ P.b.take P.m, b.im ≠ u.im)
     (hw : P.p < P.q ∨ (P.p = P.q ∧ w.re < 0)) :
     ∃ C > 0, ∃ K : ℕ, ∃ δ > 0, ∀ᶠ t : ℝ in atTop,
@@ -543,7 +509,9 @@ private theorem integrable_meijer_of_affine_tails {P : MeijerGParameters} {L : M
   have hmI : Integrable gm := by
     simpa only [gm, mul_assoc, neg_mul] using
       (DLMF.Gamma.integrable_one_add_abs_pow_mul_exp_neg hδm Km).const_mul Cm
-  refine integrable_of_meijer_tail_bounds (continuous_meijer_integrand hL w) hpI hmI ?_ ?_
+  have hc := continuous_meijer_integrand hL w
+  refine integrable_of_integrableOn_Icc_of_eventually_norm_le hc.aestronglyMeasurable
+    (fun R _ => hc.continuousOn.integrableOn_compact isCompact_Icc) hpI hmI ?_ ?_
   · filter_upwards [hkp, eventually_gt_atTop T] with t ht htT
     have hEq : L.path =ᶠ[𝓝 t] fun y : ℝ => v + e * y :=
       mem_of_superset (Ioi_mem_nhds htT) fun y hy => hp y (le_of_lt hy)

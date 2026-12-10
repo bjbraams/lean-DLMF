@@ -15128,3 +15128,11 @@ private declaration	DLMF.Confluent.CylinderUniformExpansion.tendsto_mul_of_abs_s
 private declaration	DLMF.Confluent.CylinderUniformExpansion.abs_le_of_lg_bound	LiouvilleGreen.abs_le_div_pow_of_abs_le_mul_exp	general helper made public in DLMFMathlib.Analysis.ODE.LiouvilleGreenReal, Mathlib-style name (rest round 2026-11-30)
 module	DLMF.Bailey	DLMF.QSeries.BaileyIdentities	Put Bailey identities in QSeries and preserve the original import as a shim
 module	DLMF.BaileyLemma	DLMF.QSeries.BaileyLemma	Put Bailey pair infrastructure in QSeries and preserve the original import as a shim
+module	DLMF.GeneralizedHypergeometric.Integrals	DLMF.GeneralizedHypergeometric.BarnesContours	Move the contour and sector definitions with their names and original public import preserved
+module	DLMF.GeneralizedHypergeometric.Integrals	DLMF.GeneralizedHypergeometric.BarnesVerticalKernel	Move the vertical Barnes evaluation and asymptotic expansion with their names and original public import preserved
+module	DLMF.GeneralizedHypergeometric.Asymptotics	DLMF.GeneralizedHypergeometric.AsymptoticResidues	Move the Barnes residue theorems with their names and original public import preserved
+module	DLMF.GeneralizedHypergeometric.AsymptoticData	DLMF.GeneralizedHypergeometric.AsymptoticResidues	Move the algebraic coefficients and pole sets beside their residue proofs with the original import preserved
+module	DLMF.GeneralizedHypergeometric.DifferentialEquations	DLMF.GeneralizedHypergeometric.InfinityConnection	Move the infinity connection proofs with their names and original public import preserved
+private declaration	DLMF.Hypergeometric.inv_Gamma_sub_nat	DLMF.Hypergeometric.inv_Gamma_sub_nat	Make the reciprocal Gamma shift identity public for the connection proof
+private declaration	DLMF.Hypergeometric.Gamma_add_nat_eq_mul_pochhammer	DLMF.Hypergeometric.Gamma_add_nat_eq_mul_pochhammer	Make the Gamma shift identity public for the connection at a displaced center
+module	DLMF.GeneralizedHypergeometric.Asymptotics	DLMF.GeneralizedHypergeometric.PartialLargeParameter	Move the partial large-parameter expansion with its original name and public import preserved

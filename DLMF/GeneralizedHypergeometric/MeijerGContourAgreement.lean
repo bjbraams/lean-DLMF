@@ -843,67 +843,137 @@ private theorem finite_rightPolesBelow (P : MeijerGParameters) (r : ℝ) :
   intro i hi
   exact mem_iUnion.mpr ⟨i.1, rfl, hi⟩
 
-private theorem tendsto_rightPolesBelow (P : MeijerGParameters) (ρ : ℝ) :
-    Tendsto (fun N : ℕ => (finite_rightPolesBelow P (N + ρ)).toFinset) atTop atTop := by
+/-- The distinct poles from the numerator bottom block. -/
+@[expose]
+def rightPoleSet (P : MeijerGParameters) : Set ℂ :=
+  {z | ∃ b ∈ P.b.take P.m, ∃ n : ℕ, z = b + n}
+
+/-- The potential bottom pole indexed by a numerator bottom parameter and its shift. -/
+@[expose]
+def rightPoleRepresentative (P : MeijerGParameters) (hP : P.Valid)
+    (i : Fin P.m × ℕ) : rightPoleSet P :=
+  ⟨P.b[i.1.val]! + (i.2 : ℂ), P.b[i.1.val]!,
+    (MeijerGParameters.mem_take_bottom_iff hP).mpr ⟨i.1, rfl⟩, i.2, rfl⟩
+
+/-- Every distinct potential bottom pole has at least one representing parameter and shift. -/
+theorem rightPoleRepresentative_surjective (P : MeijerGParameters) (hP : P.Valid) :
+    Function.Surjective (rightPoleRepresentative P hP) := by
+  rintro ⟨z, b, hb, n, rfl⟩
+  obtain ⟨j, rfl⟩ := (MeijerGParameters.mem_take_bottom_iff hP).mp hb
+  exact ⟨(j, n), rfl⟩
+
+private noncomputable def distinctRightPolesBelow (P : MeijerGParameters)
+    (hP : P.Valid) (r : ℝ) : Finset (rightPoleSet P) := by
+  classical
+  exact (finite_rightPolesBelow P r).toFinset.image (rightPoleRepresentative P hP)
+
+private theorem mem_distinctRightPolesBelow (P : MeijerGParameters)
+    (hP : P.Valid) (r : ℝ) (z : rightPoleSet P) :
+    z ∈ distinctRightPolesBelow P hP r ↔ z.1.re < r := by
+  classical
+  obtain ⟨i, rfl⟩ := rightPoleRepresentative_surjective P hP z
+  simp only [distinctRightPolesBelow, Finset.mem_image, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨j, hj, he⟩
+    exact (by rw [← he]; exact hj)
+  · exact fun hz => ⟨i, hz, rfl⟩
+
+private theorem tendsto_distinctRightPolesBelow (P : MeijerGParameters)
+    (hP : P.Valid) (ρ : ℝ) :
+    Tendsto (fun N : ℕ => distinctRightPolesBelow P hP (N + ρ)) atTop atTop := by
   classical
   refine tendsto_atTop.mpr fun s => ?_
-  have h (i : Fin P.m × ℕ) :
-      ∀ᶠ N : ℕ in atTop, (P.b[i.1.val]! + i.2).re < N + ρ :=
+  have h (z : rightPoleSet P) : ∀ᶠ N : ℕ in atTop, z.1.re < (N : ℝ) + ρ :=
     (tendsto_translated_natCast_atTop ρ).eventually_gt_atTop _
-  filter_upwards [s.eventually_all.mpr fun i _ => h i] with N hN
-  exact fun i hi => (Set.Finite.mem_toFinset _).mpr (hN i hi)
+  filter_upwards [s.eventually_all.mpr fun z _ => h z] with N hN
+  exact fun z hz => (mem_distinctRightPolesBelow P hP _ _).mpr (hN z hz)
 
-private theorem isNullHomologous_rightClosure_with_residues {P : MeijerGParameters}
+private theorem isNullHomologous_rightClosure_with_distinctResidues {P : MeijerGParameters}
     {L : MeijerGContour} (hP : P.Valid) {r : ℝ} (C : FiniteClosure P L 1 r)
-    (hInject : Function.Injective (fun i : Fin P.m × ℕ => P.b[i.1.val]! + i.2))
-    (K : Fin P.m × ℕ → Cycle)
-    (hK : ∀ i q, q ∉ P.poleDomain → Cycle.windingNumber q (K i) =
-      if q = P.b[i.1.val]! + i.2 then 1 else 0) :
+    (K : rightPoleSet P → Cycle)
+    (hK : ∀ i q, q ∉ P.poleDomain → Cycle.windingNumber q (K i) = if q = i.1 then 1 else 0) :
     Cycle.IsNullHomologous
-      (L.closedCycle C.ordered r + ∑ i ∈ (finite_rightPolesBelow P r).toFinset, K i)
-      P.poleDomain := by
+      (L.closedCycle C.ordered r + ∑ i ∈ distinctRightPolesBelow P hP r, K i) P.poleDomain := by
   classical
   refine Cycle.isNullHomologous_iff.mpr fun q hq => ?_
   rw [map_add, map_sum]
   simp only [hK _ q hq]
-  rcases notMem_poleDomain hq with ⟨b, hb, k, rfl⟩ | ⟨a, ha, k, rfl⟩
-  · rw [C.lower_winding b hb k]
-    obtain ⟨j, rfl⟩ := (mem_take_bottom_iff hP).mp hb
-    have he (i : Fin P.m × ℕ) : P.b[j.val]! + (k : ℂ) = P.b[i.1.val]! + i.2 ↔
-        i = (j, k) := ⟨fun h => hInject h.symm, by rintro rfl; rfl⟩
-    simp only [zero_lt_one, true_and, one_mul, he, Finset.sum_ite_eq',
-      Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
-    split <;> simp
+  rcases MeijerGParameters.notMem_poleDomain hq with ⟨b, hb, k, rfl⟩ | ⟨a, ha, k, rfl⟩
+  · let p : rightPoleSet P := ⟨b + (k : ℂ), b, hb, k, rfl⟩
+    have he (i : rightPoleSet P) : b + (k : ℂ) = i.1 ↔ p = i :=
+      ⟨fun H => Subtype.ext H, fun H => congrArg Subtype.val H⟩
+    rw [C.lower_winding b hb k]
+    simp only [zero_lt_one, true_and, one_mul, he]
+    let S := distinctRightPolesBelow P hP r
+    have hs : (∑ i ∈ S, if p = i then (1 : ℂ) else 0) = if p ∈ S then 1 else 0 := by
+      by_cases hp : p ∈ S
+      · rw [Finset.sum_eq_single_of_mem p hp (fun i _ h => ite_eq_right h.symm)]
+        simp [hp]
+      · rw [ite_eq_right hp]
+        refine Finset.sum_eq_zero fun i hi => ite_eq_right ?_
+        intro he
+        exact hp (by simpa only [← he] using hi)
+    change (if (b + (k : ℂ)).re < r then (-1 : ℂ) else 0) +
+      (∑ i ∈ S, if p = i then (1 : ℂ) else 0) = 0
+    rw [hs]
+    have hmem : p ∈ S ↔ (b + (k : ℂ)).re < r := mem_distinctRightPolesBelow P hP r p
+    by_cases h : (b + (k : ℂ)).re < r
+    · rw [ite_eq_left h, ite_eq_left (hmem.mpr h), neg_add_cancel]
+    · rw [ite_eq_right h, ite_eq_right (fun hp => h (hmem.mp hp)), zero_add]
   · rw [C.upper_winding a ha k]
-    have he (i : Fin P.m × ℕ) : a - 1 - k ≠ P.b[i.1.val]! + i.2 := by
+    have he (i : rightPoleSet P) : a - 1 - (k : ℂ) ≠ i.1 := by
+      obtain ⟨z, b, hb, n, rfl⟩ := i
       intro H
-      have hb := (mem_take_bottom_iff hP).mpr ⟨i.1, rfl⟩
-      exact hP.2.2 a ha _ hb (k + i.2) (by push_cast; linear_combination H)
+      exact hP.2.2 a ha b hb (k + n) (by push_cast; linear_combination H)
     simp only [one_pos.not_gt, false_and, ite_false, he, Finset.sum_const_zero, add_zero]
 
-private theorem integral_rightClosure_eq_residues {P : MeijerGParameters} {L : MeijerGContour}
-    {w : ℂ} (hP : P.Valid) {r : ℝ} (C : FiniteClosure P L 1 r)
-    (hInject : Function.Injective (fun i : Fin P.m × ℕ => P.b[i.1.val]! + i.2))
-    (K : Fin P.m × ℕ → Cycle) (hIn : ∀ i, (K i).IsIn P.poleDomain)
-    (hK : ∀ i q, q ∉ P.poleDomain → Cycle.windingNumber q (K i) =
-      if q = P.b[i.1.val]! + i.2 then 1 else 0)
-    (R : Fin P.m × ℕ → ℂ) (hR : ∀ i,
+private theorem integral_rightClosure_eq_distinctResidues {P : MeijerGParameters}
+    {L : MeijerGContour} {w : ℂ} (hP : P.Valid) {r : ℝ} (C : FiniteClosure P L 1 r)
+    (K : rightPoleSet P → Cycle) (hIn : ∀ i, (K i).IsIn P.poleDomain)
+    (hK : ∀ i q, q ∉ P.poleDomain → Cycle.windingNumber q (K i) = if q = i.1 then 1 else 0)
+    (R : rightPoleSet P → ℂ) (hR : ∀ i,
       Cycle.integral (meijerGKernelLog P w) (K i) = -(2 * (π : ℂ) * I) * R i) :
     (∫ t in C.lower..C.upper, pathIntegrand P w L t) +
         returnIntegral (meijerGKernelLog P w) (L.path C.upper) (L.path C.lower) r =
-      (2 * (π : ℂ) * I) * ∑ i ∈ (finite_rightPolesBelow P r).toFinset, R i := by
-  let S := ∑ i ∈ (finite_rightPolesBelow P r).toFinset, K i
+      (2 * (π : ℂ) * I) * ∑ i ∈ distinctRightPolesBelow P hP r, R i := by
+  let S := ∑ i ∈ distinctRightPolesBelow P hP r, K i
   have hS : S.IsIn P.poleDomain := Cycle.isIn_iff.mpr ((Cycle.trace_sum_subset _ _).trans
     (iUnion₂_subset fun i _ => Cycle.isIn_iff.mp (hIn i)))
   have hL := L.isIn_closedCycle C.ordered C.avoids C.top C.closing C.bottom
   have hD := differentiableOn_meijerGKernelLog P w
   have H := Cycle.homologyCauchyTheorem P.isOpen_poleDomain (hL.add hS) hD
-    (isNullHomologous_rightClosure_with_residues hP C hInject K hK)
+    (isNullHomologous_rightClosure_with_distinctResidues hP C K hK)
   rw [map_add, map_sum, L.integral_closedCycle C.ordered hD.continuousOn C.avoids
     C.top C.closing C.bottom] at H
   simp only [hR] at H
   rw [← Finset.mul_sum, neg_mul, add_neg_eq_zero] at H
   exact H
+
+/-- A right loop sums the clockwise contributions at distinct bottom poles. A shared pole is
+counted once, with its full local residue. -/
+theorem meijerG_integral_eq_of_distinct_right_residue_sum {P : MeijerGParameters}
+    {L : MeijerGContour} {w : ℂ} (hL : L.Admissible P) (hk : L.kind = .rightLoop)
+    (hw : MeijerGContourRegion P L.kind w)
+    {R : rightPoleSet P → ℂ} {sum : ℂ} (hSum : HasSum R sum)
+    (hCircle : ∀ i : rightPoleSet P, ∃ K : Cycle, K.IsIn P.poleDomain ∧
+      (∀ q ∉ P.poleDomain, Cycle.windingNumber q K = if q = i.1 then 1 else 0) ∧
+      Cycle.integral (meijerGKernelLog P w) K = -(2 * (π : ℂ) * I) * R i) :
+    (∫ t : ℝ, deriv L.path t * meijerGKernelLog P w (L.path t)) =
+      (2 * (π : ℂ) * I) * sum := by
+  classical
+  choose K hIn hK hR using hCircle
+  let hd : (1 : ℝ) = 1 ∧ L.kind = .rightLoop := ⟨rfl, hk⟩
+  obtain ⟨ρ, hρ⟩ := exists_separatedFraction P 1
+  obtain ⟨U, hU, u, v, hlo, hhi⟩ := signed_horizontal_tails hL.2.1 (Or.inl hd)
+  have hC := eventually_horizontal_closure hL (Or.inl hd) hρ hU hlo hhi
+  have hLim := (hSum.comp (tendsto_distinctRightPolesBelow P hL.1 ρ)).const_mul (2 * (π : ℂ) * I)
+  refine tendsto_nhds_unique_of_eventuallyEq
+    (tendsto_horizontal_closed hL hw hρ (Or.inl hd) u v) hLim ?_
+  filter_upwards [hC] with N hCN
+  obtain ⟨C, h₁, h₂, h₃, h₄⟩ := hCN
+  have H := integral_rightClosure_eq_distinctResidues hL.1 C K hIn hK R hR
+  rw [horizontalClosureIntegral_eq_finite C h₁ h₂ h₃ h₄] at H
+  simpa only [Function.comp_apply, one_mul] using H
 
 /-- The right-loop integral is the sum of the clockwise contributions at the simple bottom poles.
 Each local cycle is positively oriented and its integral is minus the normalized contribution. -/
@@ -918,20 +988,15 @@ theorem meijerG_integral_eq_of_right_residue_sum {P : MeijerGParameters} {L : Me
       Cycle.integral (meijerGKernelLog P w) K = -(2 * (π : ℂ) * I) * R i) :
     (∫ t : ℝ, deriv L.path t * meijerGKernelLog P w (L.path t)) =
       (2 * (π : ℂ) * I) * sum := by
-  classical
-  choose K hIn hK hR using hCircle
-  let hd : (1 : ℝ) = 1 ∧ L.kind = .rightLoop := ⟨rfl, hk⟩
-  obtain ⟨ρ, hρ⟩ := exists_separatedFraction P 1
-  obtain ⟨U, hU, u, v, hlo, hhi⟩ := signed_horizontal_tails hL.2.1 (Or.inl hd)
-  have hC := eventually_horizontal_closure hL (Or.inl hd) hρ hU hlo hhi
-  have hLim := (hSum.comp (tendsto_rightPolesBelow P ρ)).const_mul (2 * (π : ℂ) * I)
-  refine tendsto_nhds_unique_of_eventuallyEq
-    (tendsto_horizontal_closed hL hw hρ (Or.inl hd) u v) hLim ?_
-  filter_upwards [hC] with N hCN
-  obtain ⟨C, h₁, h₂, h₃, h₄⟩ := hCN
-  have H := integral_rightClosure_eq_residues hL.1 C hInject K hIn hK R hR
-  rw [horizontalClosureIntegral_eq_finite C h₁ h₂ h₃ h₄] at H
-  simpa only [Function.comp_apply, one_mul] using H
+  let e : (Fin P.m × ℕ) ≃ rightPoleSet P := Equiv.ofBijective
+    (rightPoleRepresentative P hL.1)
+    ⟨fun i j h => hInject (congrArg Subtype.val h), rightPoleRepresentative_surjective P hL.1⟩
+  have hSum' : HasSum (R ∘ e.symm) sum := e.symm.hasSum_iff.mpr hSum
+  refine meijerG_integral_eq_of_distinct_right_residue_sum hL hk hw hSum' (fun z => ?_)
+  obtain ⟨K, hIn, hW, hR⟩ := hCircle (e.symm z)
+  have hPole : P.b[(e.symm z).1.val]! + ((e.symm z).2 : ℂ) = z.1 :=
+    congrArg Subtype.val (e.apply_symm_apply z)
+  exact ⟨K, hIn, fun q hq => by simpa only [hPole] using hW q hq, hR⟩
 
 private theorem integral_eq_of_horizontal {P : MeijerGParameters} {L M : MeijerGContour}
     {w : ℂ} {d : ℝ}

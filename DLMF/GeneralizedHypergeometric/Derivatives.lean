@@ -14,6 +14,7 @@ import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import TauCeti.Analysis.Analytic.OfScalars
+public import DLMF.GeneralizedHypergeometric.Contiguous
 
 /-!
 # Derivatives and contiguous functions (DLMF §16.3)
@@ -59,11 +60,6 @@ namespace DLMF.Hypergeometric
 @[expose]
 def generalizedAnalyticDomain (a b : Multiset ℂ) : Set ℂ :=
   by classical exact if a.card ≤ b.card ∨ IsTerminating a then univ else cutPlane
-
-/-- Generalized contiguity means integer shifts of corresponding vector parameters. -/
-@[expose]
-def GeneralizedContiguous {p q : ℕ} (a a' : Fin p → ℂ) (b b' : Fin q → ℂ) : Prop :=
-  (∀ j, ∃ k : ℤ, a' j - a j = k) ∧ (∀ j, ∃ k : ℤ, b' j - b j = k)
 
 /-- Iterated derivatives depend only on the germ. -/
 private lemma iteratedDeriv_eventuallyEq {f g : ℂ → ℂ} {x : ℂ} (h : f =ᶠ[𝓝 x] g) (n : ℕ) :
@@ -804,16 +800,6 @@ theorem generalizedRaiseOp_iterate (f : ℂ → ℂ) (n : ℕ) {z : ℂ} (hf : A
     rw [hfun, hid]
     simp only [pow_succ]
     ring
-
-/-- Any q+2 contiguous functions are linearly dependent over rational functions. -/
-theorem generalizedContiguous_linear_relation {p q : ℕ} (hpq : p ≤ q + 1)
-    (a : Fin (q + 2) → Fin p → ℂ) (b : Fin (q + 2) → Fin q → ℂ)
-    (hb : ∀ i, LowerParametersRegular (parametersOfFin (b i)))
-    (hc : ∀ i, GeneralizedContiguous (a 0) (a i) (b 0) (b i)) :
-    ∃ P : Fin (q + 2) → Polynomial ℂ, (∃ i, P i ≠ 0) ∧
-      ∀ z ∈ cutPlane, ∑ i, (P i).eval z *
-          generalizedHypergeometric (parametersOfFin (a i)) (parametersOfFin (b i)) z = 0 := by
-  sorry
 
 /-- The three contiguous ordinary 0F1 functions, with all three lower parameters regular. -/
 @[dlmf 16.3.E6]

@@ -8,6 +8,7 @@ module
 public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 import DLMF.Hypergeometric.Basic.GaussSeries
+import TauCeti.Analysis.Analytic.OfScalars
 
 /-!
 # Generalized hypergeometric series and the principal value (DLMF §16.2)
@@ -216,6 +217,27 @@ theorem generalizedScalarSeries_eq_gamma_smul {a b : Multiset ℂ} (hb : LowerPa
     simpa only [Pi.smul_apply, smul_eq_mul] using
         generalizedHypergeometricCoeff_eq_gamma_mul_regularized hb n
   rw [hc, FormalMultilinearSeries.ofScalars_smul]
+  rfl
+
+/-- For `p ≤ q + 1` and regular lower parameters, `pFq` is its series on the unit disk. -/
+theorem hasFPowerSeriesOnBall_generalizedHypergeometric (A L : Multiset ℂ)
+    (h : A.card ≤ L.card + 1)
+    (hL : LowerParametersRegular L) :
+    HasFPowerSeriesOnBall (generalizedHypergeometric A L)
+      (FormalMultilinearSeries.ofScalars ℂ (generalizedHypergeometricCoeff A L)) 0 1 := by
+  have hr : (1 : ENNReal) ≤ (Complex.regularizedHGFunSeries A L).radius := by
+    by_cases hc : A.card ≤ L.card
+    · rw [Complex.radius_regularizedHGFunSeries_eq_top hc]; exact le_top
+    · exact Complex.radius_regularizedHGFunSeries_ge_one (by omega)
+  have hs := (((Complex.regularizedHGFunSeries A L).hasFPowerSeriesOnBall
+    (lt_of_lt_of_le one_pos hr)).mono one_pos hr).const_smul (c := gammaProduct L)
+  rw [generalizedScalarSeries_eq_gamma_smul hL]
+  refine hs.congr fun z hz => ?_
+  have hz' : ‖z‖ < 1 := by
+    rw [Metric.mem_eball, eDist_eq_eNorm_sub, sub_zero, eNorm_eq_nnNorm] at hz
+    exact_mod_cast ENNReal.coe_lt_coe.mp hz
+  simp only [Pi.smul_apply, smul_eq_mul]
+  rw [generalizedHypergeometric, regularizedGeneralizedHypergeometric_eq_series hz']
   rfl
 
 /-- Terminating series are the retained polynomial, with the minimum terminating degree. -/

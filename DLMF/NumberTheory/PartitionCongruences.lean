@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Partitions
-import DLMF.NumberTheory.RamanujanCongruences
+import DLMF.NumberTheory.RamanujanEleven
 
 /-!
 # Ramanujan's partition congruences (DLMF §27.14(v); AAR §11.7)
@@ -21,6 +21,8 @@ import DLMF.NumberTheory.RamanujanCongruences
 
 The congruences modulo 5 and 7 follow from `DLMF.NumberTheory.RamanujanCongruences`, which
 derives them from Jacobi's identity for `∏ (1 - xᵐ)³`.
+The congruence modulo 11 uses the theta expansion of `∏ (1 - xᵐ)¹⁰` in
+`DLMF.NumberTheory.RamanujanEleven`.
 -/
 
 public section
@@ -44,7 +46,7 @@ theorem ramanujan_mod_seven (n : ℕ) : 7 ∣ partitionFunction (7 * n + 5) :=
 /-- Ramanujan's congruence `p(11n + 6) ≡ 0 (mod 11)` for every `n` (DLMF §27.14(v),
 AAR §11.7). -/
 @[dlmf 27.14.v]
-theorem ramanujan_mod_eleven (n : ℕ) : 11 ∣ partitionFunction (11 * n + 6) := by
-  sorry
+theorem ramanujan_mod_eleven (n : ℕ) : 11 ∣ partitionFunction (11 * n + 6) :=
+  DLMF.NumberTheory.RamanujanCongruences.eleven_dvd_card_partition n
 
 end DLMF.NumberTheory

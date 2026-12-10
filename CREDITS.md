@@ -69,11 +69,56 @@ The strict first-kind logarithmic inequalities (DLMF 19.9.15) follow from the
 pointwise error of the comparison kernel in Carlson and Gustafson,
 *Asymptotic Approximations for Symmetric Elliptic Integrals* (1994), (26).
 
+The two factorial-normalized recurrence growth estimates in Temme, Theorem 13.1,
+use a weighted norm in triangular characteristic coordinates. The argument also covers
+a repeated characteristic root. Kristensson's power asymptotic uses an explicit corrected
+power as a model solution. Summable relative increments give a nonzero limiting ratio.
+
+The real Bessel Debye expansion (DLMF 10.19.3) bounds the flux in a common transformed
+differential equation. The elliptic umbilic Stokes curves (DLMF 36.5.11–14) use a
+continuous square root along a polynomial path. The Scorer coefficient limits at
+coalescence use the jointly analytic cubic coordinates.
+
+The zonal polynomial mean-value integral (DLMF 35.4.7) uses the Cholesky factor of
+the Gram matrix and the multiplicativity of leading minors under triangular congruence.
+The beta integral (DLMF 35.4.9) uses the same factorization and the weighted matrix
+beta integral. The two symmetric matrix products have the same characteristic polynomial.
+
+The hyperbolic umbilic Stokes curves (DLMF 36.5.15–21) follow from eliminating
+the critical points and choosing the appropriate square roots along the parameter curves.
+The uniform modified Bessel expansion for `I` (DLMF 10.41.3) uses a flux estimate
+along the progressive path in the lifted Debye equation.
+The derivative expansion (DLMF 10.41.5) uses the same estimate and the recurrence
+for the derivative polynomials. The expansions for `K` and its derivative (DLMF 10.41.4
+and 10.41.6) match the fixed-order asymptotics at infinity along reversed progressive paths.
+
+The generalized hypergeometric contiguous relation (DLMF §16.3(ii)) uses a reduced-order
+inhomogeneous Euler equation for all the contiguous series, including terminating series.
+The fractional Riemann–Liouville expansions (DLMF §2.6(v)) transfer the Stieltjes identities
+by weak convolution with the fractional kernel.
+
+Ramanujan's congruence modulo 11 (DLMF §27.14(v)) uses the fourth derivative of a theta
+addition identity to obtain a double series for the tenth power of Euler's product. The proof
+follows Liu, *Addition formulas for Jacobi theta functions, Dedekind's eta function, and
+Ramanujan's congruences*, Corollary 1.4 and §§7–8.
+
+The Barnes contours (DLMF §16.5) use finite smooth indentations and a winding-number homotopy
+to a clockwise rectangle. The odd modified Mathieu integrals (DLMF 28.28.12–13) use the outgoing
+Hankel matching and integration by parts in the weighted odd moment.
+
+The log-Gamma continued fraction (DLMF 5.10.1) uses the even Binet density and its Bernoulli
+moments. The orthogonal-polynomial representation identifies the convergents, and weighted
+polynomial density gives their convergence at the imaginary spectral parameter.
+
 ## General analysis proofs (2026-12-09)
 
 Moment completeness applies TauCeti's `ae_eq_zero_of_forall_moment_eq_zero` to the real and
 imaginary parts of the product with the weight. Its integrability estimate uses
 `TauCeti.integrable_exp_neg_mul_abs`.
+
+The inverse in Olver's nested exterior sectors uses relative disks about the target point.
+TauCeti's Cauchy derivative estimate gives a contraction on each disk, and uniqueness
+identifies the resulting function with Mathlib's analytic local inverse.
 
 The straight-line power variation uses TauCeti's rescaled beta integral
 `integral_one_add_sq_div_rpow` and the project's interval variation formula.

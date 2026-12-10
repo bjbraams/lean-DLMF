@@ -7,6 +7,9 @@ module
 
 public import DLMF.Airy.Basic.Definitions
 public import DLMF.CoalescingSaddles.Basic.CanonicalIntegrals
+public import DLMF.CoalescingSaddles.IntegralIdentities.Pearcey
+public import DLMF.CoalescingSaddles.IntegralIdentities.Swallowtail
+public import DLMF.CoalescingSaddles.IntegralIdentities.HyperbolicUmbilic
 import DLMF.Airy.SquareTools
 import DLMF.CoalescingSaddles.CanonicalIntegrals.ContoursAndSymmetries
 import DLMF.CoalescingSaddles.CanonicalIntegrals.ContourRotation
@@ -553,69 +556,6 @@ theorem normSq_cuspoidIntegral_one_eq_improper (x : ℝ) :
   simp only [Function.comp_apply]
   rw [integral_rpow_mul_cos_eq x hR, integral_cos_eq_re_scaled]
   ring
-
-/-- `|Ψ₂(x, y)|² = ∫_0^∞ (Ψ₁((4u³ + 2uy + x)/u^{1/3}) + Ψ₁((4u³ + 2uy - x)/u^{1/3})) du/u^{1/3}`
-(DLMF 36.9.4). -/
-@[dlmf 36.9.E4]
-theorem normSq_cuspoidIntegral_two_eq_integral (x y : ℝ) :
-    IntegrableOn (fun u : ℝ =>
-        (cuspoidIntegral 1 ![(4 * u ^ 3 + 2 * u * y + x) / u ^ (1 / 3 : ℝ)] +
-          cuspoidIntegral 1 ![(4 * u ^ 3 + 2 * u * y - x) / u ^ (1 / 3 : ℝ)]) /
-          ((u ^ (1 / 3 : ℝ) : ℝ) : ℂ)) (Ioi 0) ∧
-      ((‖cuspoidIntegral 2 ![x, y]‖ ^ 2 : ℝ) : ℂ) = ∫ u in Ioi (0 : ℝ),
-        (cuspoidIntegral 1 ![(4 * u ^ 3 + 2 * u * y + x) / u ^ (1 / 3 : ℝ)] +
-          cuspoidIntegral 1 ![(4 * u ^ 3 + 2 * u * y - x) / u ^ (1 / 3 : ℝ)]) /
-          ((u ^ (1 / 3 : ℝ) : ℝ) : ℂ) := by
-  sorry
-
-/-- `|Ψ₂(x, y)|² = 2 ∫_0^∞ cos(2xu) Ψ₁(2u^{2/3}(y + 2u²)) du/u^{1/3}` (DLMF 36.9.5). -/
-@[dlmf 36.9.E5]
-theorem normSq_cuspoidIntegral_two_eq_integral_cos (x y : ℝ) :
-    IntegrableOn (fun u : ℝ => ((Real.cos (2 * x * u) / u ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
-        cuspoidIntegral 1 ![2 * u ^ (2 / 3 : ℝ) * (y + 2 * u ^ 2)]) (Ioi 0) ∧
-      ((‖cuspoidIntegral 2 ![x, y]‖ ^ 2 : ℝ) : ℂ) = 2 * ∫ u in Ioi (0 : ℝ),
-        ((Real.cos (2 * x * u) / u ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
-          cuspoidIntegral 1 ![2 * u ^ (2 / 3 : ℝ) * (y + 2 * u ^ 2)] := by
-  sorry
-
-/-- `|Ψ₃(x, y, z)|² = 2^{4/5} ∫_{-∞}^{∞} Ψ₃(2^{4/5}(x + 2uy + 3u²z + 5u⁴), 0, 2^{2/5}(z + 10u²)) du`
-(DLMF 36.9.6). -/
-@[dlmf 36.9.E6]
-theorem normSq_cuspoidIntegral_three_eq_integral (x y z : ℝ) :
-    Integrable (fun u : ℝ => cuspoidIntegral 3
-        ![(2 : ℝ) ^ (4 / 5 : ℝ) * (x + 2 * u * y + 3 * u ^ 2 * z + 5 * u ^ 4), 0,
-          (2 : ℝ) ^ (2 / 5 : ℝ) * (z + 10 * u ^ 2)]) ∧
-      ((‖cuspoidIntegral 3 ![x, y, z]‖ ^ 2 : ℝ) : ℂ) = (((2 : ℝ) ^ (4 / 5 : ℝ) : ℝ) : ℂ) *
-        ∫ u : ℝ, cuspoidIntegral 3
-          ![(2 : ℝ) ^ (4 / 5 : ℝ) * (x + 2 * u * y + 3 * u ^ 2 * z + 5 * u ^ 4), 0,
-            (2 : ℝ) ^ (2 / 5 : ℝ) * (z + 10 * u ^ 2)] := by
-  sorry
-
-/-- `|Ψ₃(x, y, z)|² = (2^{7/4}/5^{1/4}) ∫_0^∞ Re(e^{2iu(u⁴ + zu² + x)}
-  Ψ₂((2^{7/4}/5^{1/4}) y u^{3/4}, √(2u/5)(3z + 10u²))) du/u^{1/4}` (DLMF 36.9.7). -/
-@[dlmf 36.9.E7]
-theorem normSq_cuspoidIntegral_three_eq_integral_re (x y z : ℝ) :
-    IntegrableOn (fun u : ℝ => (exp (2 * I * u * (u ^ 4 + z * u ^ 2 + x)) * cuspoidIntegral 2
-        ![(2 : ℝ) ^ (7 / 4 : ℝ) / (5 : ℝ) ^ (1 / 4 : ℝ) * y * u ^ (3 / 4 : ℝ),
-          Real.sqrt (2 * u / 5) * (3 * z + 10 * u ^ 2)]).re / u ^ (1 / 4 : ℝ)) (Ioi 0) ∧
-      ‖cuspoidIntegral 3 ![x, y, z]‖ ^ 2 = (2 : ℝ) ^ (7 / 4 : ℝ) / (5 : ℝ) ^ (1 / 4 : ℝ) *
-        ∫ u in Ioi (0 : ℝ), (exp (2 * I * u * (u ^ 4 + z * u ^ 2 + x)) * cuspoidIntegral 2
-          ![(2 : ℝ) ^ (7 / 4 : ℝ) / (5 : ℝ) ^ (1 / 4 : ℝ) * y * u ^ (3 / 4 : ℝ),
-            Real.sqrt (2 * u / 5) * (3 * z + 10 * u ^ 2)]).re / u ^ (1 / 4 : ℝ) := by
-  sorry
-
-/-- `|Ψ^{(H)}(x, y, z)|² = 8π²(2/9)^{1/3} ∫∫ Ai((4/3)^{1/3}(x + zv + 3u²))
-  Ai((4/3)^{1/3}(y + zu + 3v²)) du dv` over `ℝ²` (DLMF 36.9.8). -/
-@[dlmf 36.9.E8]
-theorem normSq_hyperbolicUmbilicIntegral_eq_integral (x y z : ℝ) :
-    Integrable (fun p : ℝ × ℝ =>
-        Airy.airyAi (((4 / 3 : ℝ) ^ (1 / 3 : ℝ) * (x + z * p.2 + 3 * p.1 ^ 2) : ℝ) : ℂ) *
-          Airy.airyAi (((4 / 3 : ℝ) ^ (1 / 3 : ℝ) * (y + z * p.1 + 3 * p.2 ^ 2) : ℝ) : ℂ)) ∧
-      ((‖hyperbolicUmbilicIntegral x y z‖ ^ 2 : ℝ) : ℂ) =
-        8 * (π : ℂ) ^ 2 * (((2 / 9 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) * ∫ p : ℝ × ℝ,
-          Airy.airyAi (((4 / 3 : ℝ) ^ (1 / 3 : ℝ) * (x + z * p.2 + 3 * p.1 ^ 2) : ℝ) : ℂ) *
-            Airy.airyAi (((4 / 3 : ℝ) ^ (1 / 3 : ℝ) * (y + z * p.1 + 3 * p.2 ^ 2) : ℝ) : ℂ) := by
-  sorry
 
 /-- `|Ψ^{(E)}(x, y, z)|² = (8π²/3^{2/3}) ∫_0^∞ ∫_0^{2π} Re(Ai(3^{-1/3}(x + iy + 2zue^{iθ} +
   3u²e^{-2iθ})) Bi(3^{-1/3}(x - iy + 2zue^{-iθ} + 3u²e^{2iθ}))) u dθ du` (DLMF 36.9.9), as the

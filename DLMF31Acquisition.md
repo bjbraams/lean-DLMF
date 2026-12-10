@@ -251,24 +251,24 @@ parameters; scripts in the agent's scratch directory, not part of the project):
 
 ## [§31.11 Expansions in Series of Hypergeometric Functions](https://dlmf.nist.gov/31.11)
 
-- [31.11.iv](https://dlmf.nist.gov/31.11.iv): [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L936) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L956) (admitted)
-- [31.11.iii](https://dlmf.nist.gov/31.11.iii): [`DLMF.Heun.heunHypergeometricM_neg_one_eq_zero`](DLMF/Heun/Hypergeometric.lean#L705) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L839) (admitted); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L870) (admitted)
-- [31.11.E1](https://dlmf.nist.gov/31.11.E1): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L839) (admitted); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L854) (admitted)
+- [31.11.iv](https://dlmf.nist.gov/31.11.iv): [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L1012) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L1032) (admitted)
+- [31.11.iii](https://dlmf.nist.gov/31.11.iii): [`DLMF.Heun.heunHypergeometricM_neg_one_eq_zero`](DLMF/Heun/Hypergeometric.lean#L705) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L915) (admitted); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L946) (admitted)
+- [31.11.E1](https://dlmf.nist.gov/31.11.E1): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L915) (admitted); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L930) (admitted)
 - [31.11.E2](https://dlmf.nist.gov/31.11.E2): [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L767) (proved)
 - [31.11.E3](https://dlmf.nist.gov/31.11.E3): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L689) (proved); [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L697) (proved)
 - [31.11.E3_1](https://dlmf.nist.gov/31.11.E3_1): [`DLMF.Heun.heunHypergeometricP5`](DLMF/Heun/Basic/Definitions.lean#L455) (definition); [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L767) (proved)
 - [31.11.E3_2](https://dlmf.nist.gov/31.11.E3_2): [`DLMF.Heun.heunHypergeometricP6`](DLMF/Heun/Basic/Definitions.lean#L472) (definition); [`DLMF.Heun.heunHypergeometricP5_P6_riemann`](DLMF/Heun/Hypergeometric.lean#L767) (proved)
-- [31.11.E4](https://dlmf.nist.gov/31.11.E4): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L839) (admitted)
-- [31.11.E5](https://dlmf.nist.gov/31.11.E5): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L839) (admitted)
+- [31.11.E4](https://dlmf.nist.gov/31.11.E4): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L915) (admitted)
+- [31.11.E5](https://dlmf.nist.gov/31.11.E5): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L915) (admitted)
 - [31.11.E6](https://dlmf.nist.gov/31.11.E6): [`DLMF.Heun.heunHypergeometricK`](DLMF/Heun/Basic/Definitions.lean#L393) (definition)
 - [31.11.E7](https://dlmf.nist.gov/31.11.E7): [`DLMF.Heun.heunHypergeometricL`](DLMF/Heun/Basic/Definitions.lean#L408) (definition)
 - [31.11.E8](https://dlmf.nist.gov/31.11.E8): [`DLMF.Heun.heunHypergeometricM`](DLMF/Heun/Basic/Definitions.lean#L428) (definition)
 - [31.11.E9](https://dlmf.nist.gov/31.11.E9): [`DLMF.Heun.heunHypergeometricM_neg_one_eq_zero`](DLMF/Heun/Hypergeometric.lean#L705) (proved)
-- [31.11.E10](https://dlmf.nist.gov/31.11.E10): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L689) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L839) (admitted)
-- [31.11.E11](https://dlmf.nist.gov/31.11.E11): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L689) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L854) (admitted)
-- [31.11.E12](https://dlmf.nist.gov/31.11.E12): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L839) (admitted)
-- [31.11.E13](https://dlmf.nist.gov/31.11.E13): [`DLMF.Heun.heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Basic/Definitions.lean#L497) (definition); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L870) (admitted)
-- [31.11.E14](https://dlmf.nist.gov/31.11.E14): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L697) (proved); [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L936) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L956) (admitted)
+- [31.11.E10](https://dlmf.nist.gov/31.11.E10): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L689) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L915) (admitted)
+- [31.11.E11](https://dlmf.nist.gov/31.11.E11): [`DLMF.Heun.heunHyp_typeI_add`](DLMF/Heun/Hypergeometric.lean#L689) (proved); [`DLMF.Heun.hasSum_heunHyp_typeI'`](DLMF/Heun/Hypergeometric.lean#L930) (admitted)
+- [31.11.E12](https://dlmf.nist.gov/31.11.E12): [`DLMF.Heun.hasSum_heunHyp_typeI`](DLMF/Heun/Hypergeometric.lean#L915) (admitted)
+- [31.11.E13](https://dlmf.nist.gov/31.11.E13): [`DLMF.Heun.heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Basic/Definitions.lean#L497) (definition); [`DLMF.Heun.tendsto_heunHypergeometricContinuedFractionApprox`](DLMF/Heun/Hypergeometric.lean#L946) (admitted)
+- [31.11.E14](https://dlmf.nist.gov/31.11.E14): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L697) (proved); [`DLMF.Heun.heunHypergeometricP6_typeII_polynomial`](DLMF/Heun/Hypergeometric.lean#L1012) (proved); [`DLMF.Heun.hasSum_heunHyp_typeII`](DLMF/Heun/Hypergeometric.lean#L1032) (admitted)
 - [31.11.E15](https://dlmf.nist.gov/31.11.E15): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L697) (proved). General form 31.11.3 only; see conventions.
 - [31.11.E16](https://dlmf.nist.gov/31.11.E16): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L697) (proved). General form 31.11.3 only; see conventions.
 - [31.11.E17](https://dlmf.nist.gov/31.11.E17): [`DLMF.Heun.heunHyp_typeII_add`](DLMF/Heun/Hypergeometric.lean#L697) (proved). General form 31.11.3 only; see conventions.
@@ -282,9 +282,14 @@ parameters; scripts in the agent's scratch directory, not part of the project):
   the derivatives at `t = 0` are `1/2` for the Gauss term and `0` for the local Heun
   solution. This contradicts the asserted equality for real `z > 2`. Canceling the
   factor `α − μ = λ − μ` in `L₀` before evaluation gives `L₀ = 1/4` and `c₁ = −2`.
-  The source needs an explicit convention or an exclusion where those expressions are
-  indeterminate. The restriction `λ ≠ μ` excludes this example. The Lean Type I
-  expansion statements remain admitted in their present form. [DLMF 31.11.6](https://dlmf.nist.gov/31.11.E6),
+  The source needs an explicit value convention where those expressions are indeterminate.
+  The two Lean Type I expansions now use the continued recurrence. With `d = λ − μ` and
+  `λ = α`, it gives `L₀ = aαμ − q + α(β − μ)(γ − μ)/(d + 1)` and
+  `K₁ = (β − μ)(γ − μ)(1 − μ)/(d + 1)`. The old `L₀` term with the factor `λ − α`
+  is zero on this parameter family. The `M_j ≠ 0` hypothesis excludes negative integers `d`,
+  so the change retains equal parameters. The derivative of the first two corrected Gauss
+  terms after normalization is `0` in the checked example, including the version with `α`
+  and `β` exchanged. The general identities remain admitted. [DLMF 31.11.6](https://dlmf.nist.gov/31.11.E6),
   [31.11.7](https://dlmf.nist.gov/31.11.E7), [Type I expansion](https://dlmf.nist.gov/31.11.iii).
 
 - **Type II, polynomial at zero.** DLMF §31.11(iv) identifies `P_j^6` with a Jacobi polynomial for the pair 31.11.14. For `a = q = 2`,

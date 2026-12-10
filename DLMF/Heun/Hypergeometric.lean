@@ -34,7 +34,7 @@ import DLMF.Hypergeometric.Basic.GaussSeries
 * `heunHyp_typeI_add`, `heunHyp_typeII_add`, `heunHypergeometricM_neg_one_eq_zero`: the parameter
   conditions 31.11.3, 31.11.9–31.11.11, 31.11.14–31.11.17.
 * `hasSum_heunHyp_typeI`, `hasSum_heunHyp_typeI'`: Type I expansions 31.11.12 of the solutions
-  31.3.10 and 31.3.11.
+  31.3.10 and 31.3.11, with the continued coefficients `heunHypergeometricCoeffTypeI`.
 * `tendsto_heunHypergeometricContinuedFractionApprox`: the continued fraction 31.11.13.
 * `heunHypergeometricP6_typeII_polynomial`, `hasSum_heunHyp_typeII`: the Type II expansion of
   `(0,1)`-Heun functions for the pair 31.11.14, with `heunHypergeometricP6TypeIIPolynomial`
@@ -824,12 +824,88 @@ private lemma not_heunHypergeometricP5_P6_riemann_of_degenerate :
     deriv_id'', deriv_const] at h2
   norm_num at h2
 
+/-- The Type I coefficients for `λ = α` in DLMF 31.11.4–6. In `L₀` and `K₁`, the factor
+`λ - μ` cancels on this parameter family. The displayed value at `λ = μ` uses the canceled
+expression. The second summand of `L₀` involving a quotient is identically zero on the family. -/
+@[expose]
+def heunHypergeometricCoeffTypeI (a q α β γ μ : ℂ) : ℕ → ℂ
+  | 0 => 1
+  | 1 => -((a * α * μ - q + (β - μ) * (γ - μ) * α / (α - μ + 1)) /
+      heunHypergeometricM α β γ α μ 0)
+  | n + 2 =>
+    let K := if n = 0 then (β - μ) * (γ - μ) * (1 - μ) / (α - μ + 1)
+      else heunHypergeometricK α β γ α μ ((n : ℂ) + 1)
+    show ℂ from -((K * heunHypergeometricCoeffTypeI a q α β γ μ n +
+      heunHypergeometricL a q α β γ α μ ((n : ℂ) + 1) *
+        heunHypergeometricCoeffTypeI a q α β γ μ (n + 1)) /
+      heunHypergeometricM α β γ α μ ((n : ℂ) + 1))
+
+private theorem heunHypergeometricL_typeI_zero {μ : ℂ} (h : α ≠ μ) :
+    heunHypergeometricL a q α β γ α μ 0 =
+      a * α * μ - q + (β - μ) * (γ - μ) * α / (α - μ + 1) := by
+  simp only [heunHypergeometricL_def, mul_zero, zero_add, sub_zero, zero_sub,
+    neg_add_cancel, zero_mul, zero_div, add_zero]
+  rw [mul_assoc (α - μ), mul_assoc (α - μ),
+    mul_div_mul_left _ _ (sub_ne_zero.mpr h)]
+
+private theorem heunHypergeometricK_typeI_one {μ : ℂ} (h : α ≠ μ) :
+    heunHypergeometricK α β γ α μ 1 =
+      (β - μ) * (γ - μ) * (1 - μ) / (α - μ + 1) := by
+  rw [heunHypergeometricK_def,
+    show 1 + α - μ - 1 = α - μ by ring,
+    show 1 + β - μ - 1 = β - μ by ring,
+    show 1 + γ - μ - 1 = γ - μ by ring,
+    show 2 * 1 + α - μ - 1 = α - μ + 1 by ring,
+    show 2 * 1 + α - μ - 2 = α - μ by ring,
+    mul_assoc (α - μ), mul_assoc (α - μ), mul_comm (α - μ + 1),
+    mul_div_mul_left _ _ (sub_ne_zero.mpr h)]
+
+/-- The Type I continuation agrees with the general recurrence away from `λ = μ`. -/
+theorem heunHypergeometricCoeffTypeI_eq_heunHypergeometricCoeff {μ : ℂ} (h : α ≠ μ) (n : ℕ) :
+    heunHypergeometricCoeffTypeI a q α β γ μ n = heunHypergeometricCoeff a q α β γ α μ n := by
+  induction n using Nat.twoStepInduction with
+  | zero => rfl
+  | one =>
+    simp only [heunHypergeometricCoeffTypeI, heunHypergeometricCoeff,
+      heunHypergeometricL_typeI_zero h]
+  | more n hn hs =>
+    rw [heunHypergeometricCoeffTypeI, heunHypergeometricCoeff, hn, hs]
+    by_cases hz : n = 0
+    · subst n
+      simp [heunHypergeometricK_typeI_one h]
+    · rw [ite_eq_right hz]
+
+private theorem heunHypergeometricCoeff_swap (a q α β γ lam μ : ℂ) (n : ℕ) :
+    heunHypergeometricCoeff a q β α γ lam μ n = heunHypergeometricCoeff a q α β γ lam μ n := by
+  have hK (j : ℂ) : heunHypergeometricK β α γ lam μ j = heunHypergeometricK α β γ lam μ j := by
+    simp only [heunHypergeometricK_def]
+    ring
+  have hL (j : ℂ) : heunHypergeometricL a q β α γ lam μ j =
+      heunHypergeometricL a q α β γ lam μ j := by
+    simp only [heunHypergeometricL_def]
+    ring
+  have hM (j : ℂ) : heunHypergeometricM β α γ lam μ j = heunHypergeometricM α β γ lam μ j := by
+    simp only [heunHypergeometricM_def]
+    ring
+  induction n using Nat.twoStepInduction with
+  | zero => rfl
+  | one => simp only [heunHypergeometricCoeff, hL, hM]
+  | more n hn hs => simp only [heunHypergeometricCoeff, hn, hs, hK, hL, hM]
+
+/-- For the second Type I pair, the continued coefficients agree with the general recurrence
+away from `λ = μ`. -/
+theorem heunHypergeometricCoeffTypeI_swap_eq_heunHypergeometricCoeff {μ : ℂ}
+    (h : β ≠ μ) (n : ℕ) :
+    heunHypergeometricCoeffTypeI a q β α γ μ n = heunHypergeometricCoeff a q α β γ β μ n := by
+  rw [heunHypergeometricCoeffTypeI_eq_heunHypergeometricCoeff h, heunHypergeometricCoeff_swap]
+
 /-- DLMF 31.11.1, 31.11.4–31.11.5, 31.11.10 and 31.11.12 (Type I): the Fuchs–Frobenius solution
 31.3.10 at `∞` with exponent `α` is `∑_j c_j P_j^5(z)` with `λ = α`, `μ = β - ε`, `c₀ = 1` and
 the recurrence 31.11.4–31.11.5, for `z` outside the ellipse `𝓔` with foci `0, 1` through `a`
 (`|z| + |z - 1| > |a| + |a - 1|`), here also with `|z| > max(1, |a|)` so that 31.3.10 is given
 by its series.
 
+The Type I recurrence evaluates `L₀` and `K₁` after canceling the factor `λ - μ`.
 The hypothesis `hM` (no `M_j` vanishes), which DLMF leaves implicit, is needed: it makes the
 recurrence solvable and excludes `α = 0` (`M₀ = 0`), the resonance `α - β + 1 ∈ {0, -1, …}` of
 the local solution at `∞` (the factor `j - β + α + 1`) and the poles of `P_j^5`
@@ -840,7 +916,7 @@ theorem hasSum_heunHyp_typeI (ha : a ≠ 0) (hF : α + β + 1 = γ + δ + ε)
     (hM : ∀ j : ℕ, heunHypergeometricM α β γ α (β - ε) j ≠ 0) {z : ℂ}
     (hz : ‖1 / z‖ < heunLocalRadius (1 / a)) (hz' : z ∈ slitPlane)
     (hE : ‖a‖ + ‖a - 1‖ < ‖z‖ + ‖z - 1‖) :
-    HasSum (fun j => heunHypergeometricCoeff a q α β γ α (β - ε) j *
+    HasSum (fun j => heunHypergeometricCoeffTypeI a q α β γ (β - ε) j *
         heunHypergeometricP5 γ α (β - ε) j z)
       (z ^ (-α) * heunLocal (1 / a) (q / a - α * (β - ε) - α / a * (β - δ)) α (α - γ + 1)
         (α - β + 1) δ (1 / z)) := by
@@ -855,7 +931,7 @@ theorem hasSum_heunHyp_typeI' (ha : a ≠ 0) (hF : α + β + 1 = γ + δ + ε)
     (hM : ∀ j : ℕ, heunHypergeometricM α β γ β (α - ε) j ≠ 0) {z : ℂ}
     (hz : ‖1 / z‖ < heunLocalRadius (1 / a)) (hz' : z ∈ slitPlane)
     (hE : ‖a‖ + ‖a - 1‖ < ‖z‖ + ‖z - 1‖) :
-    HasSum (fun j => heunHypergeometricCoeff a q α β γ β (α - ε) j *
+    HasSum (fun j => heunHypergeometricCoeffTypeI a q β α γ (α - ε) j *
         heunHypergeometricP5 γ β (α - ε) j z)
       (z ^ (-β) * heunLocal (1 / a) (q / a - β * (α - ε) - β / a * (α - δ)) β (β - γ + 1)
         (β - α + 1) δ (1 / z)) := by

@@ -26,6 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import DLMF.Mathieu.Modified.IntegralsDerivLimit
 import all DLMF.Mathieu.Modified.LaplaceRepresentation
 import all DLMF.Mathieu.Modified.BoundaryTransforms
+import all DLMF.Mathieu.Modified.BesselKernelIntegrals
 
 /-!
 # Modified Mathieu functions: integrals and integral equations (DLMF §28.28)
@@ -225,18 +226,18 @@ theorem integral_exp_cosh_modMathieuCe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k
         modMathieuM 3 ν z h :=
   integral_exp_cosh_modMathieuCe_of_im_mem_Ioo hν hh hz him
 
-/-- **Laplace-type integral** (DLMF 28.28.12), `h > 0`, real `ν ≠ 0, -1, -2, …`,
+/-- **Laplace-type integral** (DLMF 28.28.12), `h > 0`, real noninteger `ν`,
 `Re z > 0`, `0 < Im z < π`:
 `∫₀^∞ e^{2ih cosh z cosh t} sinh z sinh t Se_ν(t, h²) dt =
 -(π/(4h)) e^{iνπ/2} se'_ν(0, h²) M^{(3)}_ν(z, h)` (`se'_ν(0, h²) = Se'_ν(0, h²)`). -/
 @[dlmf 28.28.E12, dlmf 28.28.E10]
-theorem integral_exp_cosh_modMathieuSe {ν : ℝ} (hν : ∀ k : ℕ, ν ≠ -(k : ℝ)) {h : ℝ}
+theorem integral_exp_cosh_modMathieuSe {ν : ℝ} (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) {h : ℝ}
     (hh : 0 < h) {z : ℂ} (hz : 0 < z.re) (him : z.im ∈ Ioo (0 : ℝ) π) :
     ∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
         Complex.sinh z * Real.sinh t * modMathieuSe ν t ((h : ℂ) ^ 2) =
       -(π / (4 * h)) * Complex.exp (I * ν * π / 2) *
         deriv (fun x => modMathieuSe ν x ((h : ℂ) ^ 2)) 0 * modMathieuM 3 ν z h := by
-  sorry
+  exact integral_exp_cosh_modMathieuSe_of_im_mem_Ioo hν hh hz him
 
 /-- **Laplace-type integral** (DLMF 28.28.13), `h > 0`, `m = 0, 1, …`, `Re z > 0`, `0 < Im z < π`:
 `∫₀^∞ e^{2ih cosh z cosh t} sinh z sinh t Fe_m(t, h²) dt =
@@ -248,7 +249,7 @@ theorem integral_exp_cosh_modMathieuFe (m : ℕ) {h : ℝ} (hh : 0 < h) {z : ℂ
         Complex.sinh z * Real.sinh t * modMathieuFe m t (h ^ 2) =
       -(π / (4 * h)) * I ^ m * deriv (fun x => mathieuFe m x (h ^ 2)) 0 *
         radialMathieuMc 3 m z h := by
-  sorry
+  exact integral_exp_cosh_modMathieuFe_of_im_mem_Ioo m hh hz him
 
 /-- The even solution attached to `b_m(h²)` has characteristic order `-m`. -/
 private theorem isModMathieuSolution_modMathieuGe_of_real_order {m : ℕ} (hm : m ≠ 0) (h : ℝ) :
@@ -455,7 +456,7 @@ theorem integral_cyl_mathieuMe (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4) {ν
     (π : ℂ)⁻¹ * ∫ t in (0 : ℝ)..π, mathieuCylR j (ν + 2 * s) h z t *
         Complex.exp (-(I * (ν + 2 * s) * mathieuKernelPhi z t)) * mathieuMe ν t ((h : ℂ) ^ 2) =
       (-1 : ℂ) ^ s * mathieuMeCoeff ν ((h : ℂ) ^ 2) s * modMathieuM j ν z h := by
-  sorry
+  exact integral_cyl_mathieuMe_from_graf hj₁ hj₄ hν hh s hz
 
 /-- **Integer order** (DLMF 28.28.20), `j = 1, 2, 3, 4`, `h > 0`, `ℓ, m = 0, 1, …`, `Re z > 0`:
 `(2/π) ∫₀^π 𝒞^{(j)}_{2ℓ}(2hR) cos(2ℓφ) ce_{2m}(t, h²) dt =
@@ -467,7 +468,7 @@ theorem integral_cyl_mathieuCe_even (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4
         Complex.cos (2 * ℓ * mathieuKernelPhi z t) * mathieuCe (2 * m) t (h ^ 2) =
       mathieuEpsilon ℓ * (-1 : ℂ) ^ (ℓ + m) * mathieuFourierA (2 * m) (2 * ℓ) (h ^ 2) *
         radialMathieuMc j (2 * m) z h := by
-  sorry
+  exact integral_cyl_mathieuCe_even_from_graf hj₁ hj₄ ℓ m hh hz
 
 /-- **Integer order** (DLMF 28.28.21; the `4/π ∫₀^{π/2}` form of the 1.0.11 erratum):
 `(4/π) ∫₀^{π/2} 𝒞^{(j)}_{2ℓ+1}(2hR) cos((2ℓ+1)φ) ce_{2m+1}(t, h²) dt =
@@ -479,7 +480,7 @@ theorem integral_cyl_mathieuCe_odd (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4)
         Complex.cos ((2 * ℓ + 1) * mathieuKernelPhi z t) * mathieuCe (2 * m + 1) t (h ^ 2) =
       (-1 : ℂ) ^ (ℓ + m) * mathieuFourierA (2 * m + 1) (2 * ℓ + 1) (h ^ 2) *
         radialMathieuMc j (2 * m + 1) z h := by
-  sorry
+  exact integral_cyl_mathieuCe_odd_from_graf hj₁ hj₄ ℓ m hh hz
 
 /-- **Integer order** (DLMF 28.28.22):
 `(4/π) ∫₀^{π/2} 𝒞^{(j)}_{2ℓ+1}(2hR) sin((2ℓ+1)φ) se_{2m+1}(t, h²) dt =
@@ -491,7 +492,7 @@ theorem integral_cyl_mathieuSe_odd (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4)
         Complex.sin ((2 * ℓ + 1) * mathieuKernelPhi z t) * mathieuSe (2 * m + 1) t (h ^ 2) =
       (-1 : ℂ) ^ (ℓ + m) * mathieuFourierB (2 * m + 1) (2 * ℓ + 1) (h ^ 2) *
         radialMathieuMs j (2 * m + 1) z h := by
-  sorry
+  exact integral_cyl_mathieuSe_odd_from_graf hj₁ hj₄ ℓ m hh hz
 
 /-- **Integer order** (DLMF 28.28.23):
 `(2/π) ∫₀^π 𝒞^{(j)}_{2ℓ+2}(2hR) sin((2ℓ+2)φ) se_{2m+2}(t, h²) dt =
@@ -503,7 +504,7 @@ theorem integral_cyl_mathieuSe_even (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4
         Complex.sin ((2 * ℓ + 2) * mathieuKernelPhi z t) * mathieuSe (2 * m + 2) t (h ^ 2) =
       (-1 : ℂ) ^ (ℓ + m) * mathieuFourierB (2 * m + 2) (2 * ℓ + 2) (h ^ 2) *
         radialMathieuMs j (2 * m + 2) z h := by
-  sorry
+  exact integral_cyl_mathieuSe_even_from_graf hj₁ hj₄ ℓ m hh hz
 
 /-! ### Limits of the integrals of §28.28(iii)–(iv) as `z → 0+` -/
 

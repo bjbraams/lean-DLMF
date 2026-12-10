@@ -22,6 +22,7 @@ import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
 import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.Legendre.Basic.Properties
 import DLMF.Legendre.HarmonicsRodrigues
+import DLMF.Legendre.Integer
 
 /-!
 # Normalized spherical harmonics and endpoint values
@@ -43,6 +44,7 @@ relations live in `DLMF.Legendre.HarmonicsRodrigues`.
 
 * `sphericalHarmonic_orthonormal`: orthonormality on the sphere (DLMF 14.30.8).
 * `sphericalHarmonic_addition`: the addition theorem (DLMF 14.30.9).
+* `factorial_ratio_mul_sq_ferrersPNat_re_le_one`: the bound from its diagonal.
 * `herglotz_generating`: the unnumbered Herglotz generating function of DLMF §14.30(ii).
 * `scaledOblate_real`: the scaled oblate harmonics are real for `x > 0`.
 
@@ -290,6 +292,59 @@ theorem sphericalHarmonic_addition (l : ℕ) (θ₁ θ₂ phi₁ phi₂ : ℝ) (
       rw [Complex.cos, add_comm]; congr 3 <;> ring
     rw [h3, h4, hc]
     field_simp
+
+/-- The diagonal spherical-harmonic addition theorem bounds the squared Ferrers
+function of integer degree and order by the reciprocal factorial weight. -/
+theorem factorial_ratio_mul_sq_ferrersPNat_re_le_one {n m : ℕ} (hmn : m ≤ n) {x : ℝ}
+    (hx : x ∈ Icc (-1 : ℝ) 1) :
+    (((n - m).factorial : ℝ) / (n + m).factorial) * (ferrersPNat n m x).re ^ 2 ≤ 1 := by
+  let θ := Real.arccos x
+  have hθ : θ ∈ Icc (0 : ℝ) π := ⟨Real.arccos_nonneg _, Real.arccos_le_pi _⟩
+  have hcos : Real.cos θ = x := Real.cos_arccos hx.1 hx.2
+  let Y (m : ℤ) := sphericalHarmonic n m θ 0
+  let V := (2 * (n : ℝ) + 1) / (4 * π)
+  have hV : 0 < V := by dsimp only [V]; positivity
+  have hS := sphericalHarmonic_addition n θ θ 0 0 hθ hθ
+  have harg : ((Real.cos θ : ℂ) * Real.cos θ +
+      Real.sin θ * Real.sin θ * Real.cos ((0 : ℝ) - 0) : ℂ) = 1 := by
+    have H : Real.cos θ * Real.cos θ + Real.sin θ * Real.sin θ * Real.cos (0 - 0) = 1 := by
+      simp only [sub_self, Real.cos_zero, mul_one, ← sq]
+      rw [add_comm, Real.sin_sq_add_cos_sq]
+    exact_mod_cast H
+  rw [harg, legendrePolynomialP_one_eq] at hS
+  have hY (k : ℤ) : star (Y k) * Y k = ((‖Y k‖ ^ 2 : ℝ) : ℂ) := by
+    rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  simp only [show ∀ k : ℤ, sphericalHarmonic n k θ 0 = Y k from fun _ => rfl, hY,
+    ← ofReal_sum] at hS
+  have hsum : ∑ k ∈ Finset.Icc (-(n : ℤ)) n, ‖Y k‖ ^ 2 = V := by
+    have hV0 : (2 * (n : ℂ) + 1) ≠ 0 := by
+      exact ne_of_apply_ne re (by simp [mul_re]; positivity)
+    apply Complex.ofReal_injective
+    push_cast
+    dsimp only [V]
+    push_cast
+    field_simp [hV0, Real.pi_ne_zero] at hS ⊢
+    push_cast at hS
+    linear_combination -hS
+  have hm : (m : ℤ) ∈ Finset.Icc (-(n : ℤ)) n := by simp; omega
+  have hle : ‖Y m‖ ^ 2 ≤ V := (Finset.single_le_sum (f := fun k : ℤ => ‖Y k‖ ^ 2)
+    (fun k _ => sq_nonneg _) hm).trans_eq hsum
+  have he : Y m = sphericalHarmonicNonneg n m θ 0 := by
+    simp [Y, sphericalHarmonic_def, Nat.not_lt_of_ge hmn]
+  rw [he, sphericalHarmonicNonneg_def, ofReal_zero, mul_zero, exp_zero, mul_one, hcos, norm_mul,
+    norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt (by positivity)] at hle
+  have hratio : 0 ≤ (((n - m).factorial : ℝ) / (n + m).factorial) := by positivity
+  have hfact : (((n - m).factorial : ℝ) * (2 * (n : ℝ) + 1) /
+      (4 * π * (n + m).factorial)) = V * (((n - m).factorial : ℝ) / (n + m).factorial) := by
+    dsimp only [V]
+    ring
+  rw [hfact, mul_assoc] at hle
+  have hnorm : (ferrersPNat n m x).re ^ 2 ≤ ‖ferrersPNat n m x‖ ^ 2 := by
+    rw [← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) (abs_re_le_norm _) _
+  have H : V * ((((n - m).factorial : ℝ) / (n + m).factorial) * ‖ferrersPNat n m x‖ ^ 2)
+      ≤ V * 1 := by simpa only [mul_one] using hle
+  exact (mul_le_mul_of_nonneg_left hnorm hratio).trans ((mul_le_mul_iff_right₀ hV).mp H)
 
 /-- The null vector appearing in the unnumbered Herglotz generating function. -/
 @[expose]

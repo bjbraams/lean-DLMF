@@ -19,6 +19,9 @@ import DLMFMathlib.Analysis.Integral.HyperbolicLaplace
 import Mathlib.MeasureTheory.Integral.Asymptotics
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import DLMF.Mathieu.Basic.FundamentalSolutions
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.Decay
+import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
 # Laplace representation of the outgoing modified Mathieu function
@@ -308,32 +311,20 @@ private theorem hasDerivAt_laplaceSolutionDerivative {ν h : ℝ} (hh : 0 < h) {
       rw [hSq, hV]
       exact sub_eq_zero.mp hM
 
-/-- The Laplace transform is a linear combination of the radial solutions. -/
-private theorem exists_moment_eq_lincomb {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
-    (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
-    (hu₀ : deriv u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0)) :
-    ∃ A B : ℂ, ∀ z ∈ strip,
-      hyperbolicLaplaceMoment (fun t : ℝ => u t) 0 (-(2 * I * h) * Complex.cosh z) =
-        A * modMathieuM 3 ν z h + B * modMathieuM 4 ν z h := by
-  let a := mathieuLambda ν ((h : ℂ) ^ 2)
-  let q := (h : ℂ) ^ 2
-  let f := laplaceSolution h u
-  let f' := laplaceSolutionDerivative h u
-  have hc : Continuous (fun t : ℝ => u t) := hu.differentiable.continuous.comp continuous_ofReal
-  have hf {z : ℂ} (hz : z ∈ strip) : HasDerivAt f (f' z) z :=
-    hasDerivAt_laplaceSolution hh hc huI hz
-  have hf' {z : ℂ} (hz : z ∈ strip) :
-      HasDerivAt f' ((a - 2 * q * Complex.cosh (2 * z)) * f z) z :=
-    hasDerivAt_laplaceSolutionDerivative hh hu hu₀ huI hz
+/-- A solution on the upper right half strip is a linear combination of the radial solutions. -/
+private theorem exists_eq_radial_combination {ν h : ℝ} (hh : 0 < h) {f f' : ℂ → ℂ}
+    (hf : ∀ z ∈ strip, HasDerivAt f (f' z) z)
+    (hf' : ∀ z ∈ strip, HasDerivAt f'
+      ((mathieuLambda ν ((h : ℂ) ^ 2) - 2 * (h : ℂ) ^ 2 * Complex.cosh (2 * z)) * f z) z) :
+    ∃ A B : ℂ, ∀ z ∈ strip, f z = A * modMathieuM 3 ν z h + B * modMathieuM 4 ν z h := by
   let W (j : ℕ) (z : ℂ) := modMathieuM j ν z h * f' z - f z * deriv (fun z => modMathieuM j ν z h) z
   have hW (j : ℕ) (hj₁ : 1 ≤ j) (hj₄ : j ≤ 4) :
       ∃ c : ℂ, ∀ z ∈ strip, W j z = c := by
     have hsol := isModMathieuSolution_modMathieuM j hj₁ hj₄ (modMathieuAdmissible_ofReal ν h)
       (ofReal_ne_zero.mpr hh.ne')
     have hD (z : ℂ) (hz : z ∈ strip) : HasDerivAt (W j) 0 z := by
-      refine (((hsol.differentiable z).hasDerivAt.mul (hf' hz)).sub
-        ((hf hz).mul (hsol.hasDerivAt_deriv z))).congr_deriv ?_
-      dsimp only [a, q]
+      refine (((hsol.differentiable z).hasDerivAt.mul (hf' z hz)).sub
+        ((hf z hz).mul (hsol.hasDerivAt_deriv z))).congr_deriv ?_
       ring1
     exact isOpen_strip.exists_is_const_of_deriv_eq_zero isPreconnected_strip
       (fun z hz => (hD z hz).differentiableAt.differentiableWithinAt)
@@ -353,6 +344,24 @@ private theorem exists_moment_eq_lincomb {ν h : ℝ} (hh : 0 < h) {u : ℂ → 
   rw [← hc₃ z hz, ← hc₄ z hz, ← hD, ODE.wronskian_def]
   dsimp only [W]
   ring1
+
+/-- The Laplace transform is a linear combination of the radial solutions. -/
+private theorem exists_moment_eq_lincomb {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
+    (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
+    (hu₀ : deriv u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0)) :
+    ∃ A B : ℂ, ∀ z ∈ strip,
+      hyperbolicLaplaceMoment (fun t : ℝ => u t) 0 (-(2 * I * h) * Complex.cosh z) =
+        A * modMathieuM 3 ν z h + B * modMathieuM 4 ν z h := by
+  let f := laplaceSolution h u
+  let f' := laplaceSolutionDerivative h u
+  have hc : Continuous (fun t : ℝ => u t) := hu.differentiable.continuous.comp continuous_ofReal
+  have hf {z : ℂ} (hz : z ∈ strip) : HasDerivAt f (f' z) z :=
+    hasDerivAt_laplaceSolution hh hc huI hz
+  have hf' {z : ℂ} (hz : z ∈ strip) :
+      HasDerivAt f'
+        ((mathieuLambda ν ((h : ℂ) ^ 2) - 2 * (h : ℂ) ^ 2 * Complex.cosh (2 * z)) * f z) z :=
+    hasDerivAt_laplaceSolutionDerivative hh hu hu₀ huI hz
+  exact exists_eq_radial_combination hh (fun _ hz => hf hz) (fun _ hz => hf' hz)
 
 open HankelExpansion
 
@@ -483,11 +492,10 @@ private theorem tendsto_rayScale {h : ℝ} (hh : 0 < h) : Tendsto (rayScale h) a
   (tendsto_const_mul_atTop_of_pos hh).2 Real.tendsto_exp_atTop
 
 /-- The Gaussian Laplace limit in the outgoing Hankel normalization. -/
-private theorem rayWeight_outgoing_moment_limit {h : ℝ} (hh : 0 < h) {w : ℝ → ℂ}
-    (hw : Continuous w) {B : ℝ} (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) :
-    Tendsto (fun x : ℝ => rayWeight true h x * hyperbolicLaplaceMoment w 0 (rayArgument h x)) atTop
-      (𝓝 ((Real.sqrt (π * 2) / 2 : ℝ) * w 0)) := by
-  have hL := (tendsto_sqrt_mul_exp_mul_integral_exp_neg_cosh hw hBW).comp (tendsto_rayArgument hh)
+private theorem tendsto_outgoing_rayWeight {h : ℝ} {f : ℝ → ℂ} {L : ℂ}
+    (hL : Tendsto (fun x : ℝ => (Real.sqrt (rayArgument h x) : ℂ) * exp (rayArgument h x) * f x)
+      atTop (𝓝 L)) :
+    Tendsto (fun x : ℝ => rayWeight true h x * f x) atTop (𝓝 L) := by
   have h₁ : Tendsto (fun x : ℝ => Real.exp (rayScale h x - rayArgument h x)) atTop (𝓝 1) := by
     have H := (Real.tendsto_exp_neg_atTop_nhds_zero.const_mul h).rexp
     refine (by simpa only [mul_zero, Real.exp_zero] using H :
@@ -514,7 +522,7 @@ private theorem rayWeight_outgoing_moment_limit {h : ℝ} (hh : 0 < h) {w : ℝ 
       mul_one]
   have he : Real.exp (rayScale h x - rayArgument h x) * Real.exp (rayArgument h x) =
       Real.exp (rayScale h x) := by rw [← Real.exp_add, sub_add_cancel]
-  simp only [Function.comp_apply, hyperbolicLaplaceMoment, pow_zero, one_mul, ofReal_mul,
+  simp only [one_mul, ofReal_mul,
     ← ofReal_exp, rayWeight, HankelExpansion.sign, ite_true]
   have hA := congrArg (fun y : ℝ => (y : ℂ)) hsqrt
   have hE := congrArg (fun y : ℝ => (y : ℂ)) he
@@ -522,11 +530,19 @@ private theorem rayWeight_outgoing_moment_limit {h : ℝ} (hh : 0 < h) {w : ℝ 
   rw [show ((Real.exp (rayScale h x - rayArgument h x) : ℝ) : ℂ) *
       (Real.sqrt ((1 - Real.exp (-2 * x))⁻¹) : ℂ) *
       ((Real.sqrt (rayArgument h x) : ℂ) * (Real.exp (rayArgument h x) : ℂ) *
-        ∫ t in Ioi (0 : ℝ), exp (-(rayArgument h x : ℂ) * Real.cosh t) * w t) =
+        f x) =
       (((Real.sqrt ((1 - Real.exp (-2 * x))⁻¹) : ℂ) * Real.sqrt (rayArgument h x)) *
         ((Real.exp (rayScale h x - rayArgument h x) : ℂ) * Real.exp (rayArgument h x))) *
-        (∫ t in Ioi (0 : ℝ), exp (-(rayArgument h x : ℂ) * Real.cosh t) * w t) by ring1,
+        (f x) by ring1,
     hA, hE]
+
+private theorem rayWeight_outgoing_moment_limit {h : ℝ} (hh : 0 < h) {w : ℝ → ℂ}
+    (hw : Continuous w) {B : ℝ} (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) :
+    Tendsto (fun x : ℝ => rayWeight true h x * hyperbolicLaplaceMoment w 0 (rayArgument h x)) atTop
+      (𝓝 ((Real.sqrt (π * 2) / 2 : ℝ) * w 0)) := by
+  apply tendsto_outgoing_rayWeight
+  have hL := (tendsto_sqrt_mul_exp_mul_integral_exp_neg_cosh hw hBW).comp (tendsto_rayArgument hh)
+  simpa only [Function.comp_def, hyperbolicLaplaceMoment, pow_zero, one_mul] using hL
 
 /-- The positive horizontal ray belongs to the upper right half strip. -/
 private theorem ray_mem_strip {x : ℝ} (hx : 0 < x) : ray x ∈ strip := by
@@ -590,17 +606,12 @@ private theorem tendsto_rayWeight_incoming_mul_zero {h : ℝ} (hh : 0 < h) {f : 
   rw [rayWeight_incoming_eq, mul_assoc]
 
 /-- The normalized Laplace transform selects the outgoing solution. -/
-private theorem restricted_laplaceRepresentation {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
-    (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
-    (hu₀ : deriv u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
-    {z : ℂ} (hz : z ∈ strip) :
-    (∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) * u t) =
-      π * I / 2 * Complex.exp (I * ν * π / 2) * u 0 * modMathieuM 3 ν z h := by
-  obtain ⟨A, B, hM⟩ := exists_moment_eq_lincomb hh hu hu₀ huI
-  let w (t : ℝ) := u t
-  have hw : Continuous w := hu.differentiable.continuous.comp continuous_ofReal
-  obtain ⟨b, _, hBW⟩ := exists_norm_le_nonneg_of_isBigO_exp_neg_half hw (hu.isBigO_exp_neg_half hh)
-  have hOut := rayWeight_outgoing_moment_limit hh hw hBW
+private theorem eq_outgoing_radial {ν h : ℝ} (hh : 0 < h) {f : ℂ → ℂ} {A₀ : ℂ}
+    (hM : ∃ A B : ℂ, ∀ z ∈ strip, f z = A * modMathieuM 3 ν z h + B * modMathieuM 4 ν z h)
+    (hOut : Tendsto (fun x : ℝ => rayWeight true h x * f (ray x)) atTop
+      (𝓝 (A₀ * rayConstant true ν))) {z : ℂ} (hz : z ∈ strip) :
+    f z = A₀ * modMathieuM 3 ν z h := by
+  obtain ⟨A, B, hM⟩ := hM
   have hIn := tendsto_rayWeight_incoming_mul_zero hh hOut
   have h3 : Tendsto (fun x : ℝ => rayWeight true h x * modMathieuM 3 ν (ray x) h)
       atTop (𝓝 (rayConstant true ν)) := by
@@ -610,35 +621,531 @@ private theorem restricted_laplaceRepresentation {ν h : ℝ} (hh : 0 < h) {u : 
     simpa only [HankelExpansion.kind, Bool.false_eq_true, ite_false] using
       tendsto_rayWeight_mul_modMathieuM ν hh false
   have h3In := tendsto_rayWeight_incoming_mul_zero hh h3
-  have hRay (x : ℝ) (hx : 0 < x) :
-      hyperbolicLaplaceMoment w 0 (rayArgument h x) =
-        A * modMathieuM 3 ν (ray x) h + B * modMathieuM 4 ν (ray x) h := by
-    have H := hM (ray x) (ray_mem_strip hx)
-    rwa [laplace_argument_ray] at H
   have hSum := (h3In.const_mul A).add (h4.const_mul B)
   rw [mul_zero, zero_add] at hSum
   have hIn' : Tendsto
-      (fun x : ℝ => rayWeight false h x * hyperbolicLaplaceMoment w 0 (rayArgument h x))
+      (fun x : ℝ => rayWeight false h x * f (ray x))
       atTop (𝓝 (B * rayConstant false ν)) := by
     refine hSum.congr' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-    rw [hRay x hx]
+    rw [hM (ray x) (ray_mem_strip hx)]
     ring1
   have hB : B = 0 :=
     (mul_eq_zero.mp (tendsto_nhds_unique hIn' hIn)).resolve_right (rayConstant_ne_zero false ν)
   have hOut' : Tendsto
-      (fun x : ℝ => rayWeight true h x * hyperbolicLaplaceMoment w 0 (rayArgument h x)) atTop
+      (fun x : ℝ => rayWeight true h x * f (ray x)) atTop
       (𝓝 (A * rayConstant true ν)) := by
     refine (h3.const_mul A).congr' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-    rw [hRay x hx, hB, zero_mul, add_zero, mul_left_comm]
-  have hA : A = π * I / 2 * Complex.exp (I * ν * π / 2) * u 0 := by
-    apply mul_right_cancel₀ (rayConstant_ne_zero true ν)
+    rw [hM (ray x) (ray_mem_strip hx), hB, zero_mul, add_zero, mul_left_comm]
+  have hA := mul_right_cancel₀ (rayConstant_ne_zero true ν) (tendsto_nhds_unique hOut' hOut)
+  simpa only [hA, hB, zero_mul, add_zero] using hM z hz
+
+private theorem restricted_laplaceRepresentation {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
+    (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
+    (hu₀ : deriv u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
+    {z : ℂ} (hz : z ∈ strip) :
+    (∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) * u t) =
+      π * I / 2 * Complex.exp (I * ν * π / 2) * u 0 * modMathieuM 3 ν z h := by
+  let w (t : ℝ) := u t
+  have hw : Continuous w := hu.differentiable.continuous.comp continuous_ofReal
+  obtain ⟨b, _, hBW⟩ := exists_norm_le_nonneg_of_isBigO_exp_neg_half hw (hu.isBigO_exp_neg_half hh)
+  have hL := rayWeight_outgoing_moment_limit hh hw hBW
+  have hOut : Tendsto (fun x : ℝ => rayWeight true h x * laplaceSolution h u (ray x))
+      atTop (𝓝 ((π * I / 2 * Complex.exp (I * ν * π / 2) * u 0) * rayConstant true ν)) := by
     rw [rayConstant_outgoing_mul]
-    exact tendsto_nhds_unique hOut' hOut
-  have H := hM z hz
-  rw [hA, hB, zero_mul, add_zero] at H
-  simpa only [hyperbolicLaplaceMoment, pow_zero, one_mul, neg_mul, neg_neg] using H
+    exact hL.congr (fun x => by rw [laplaceSolution, laplace_argument_ray])
+  have H := eq_outgoing_radial hh (exists_moment_eq_lincomb hh hu hu₀ huI) hOut hz
+  simpa only [laplaceSolution, hyperbolicLaplaceMoment, pow_zero, one_mul, neg_mul, neg_neg] using H
+
+namespace Odd
+
+private def amplitude (w : ℝ → ℂ) (t : ℝ) : ℂ := (Real.sinh t : ℂ) * w t
+
+private def moment (w : ℝ → ℂ) (j : ℕ) (s : ℂ) : ℂ :=
+  hyperbolicLaplaceMoment (amplitude w) j s
+
+private lemma integrableOn_momentIntegrand {w : ℝ → ℂ} (hw : Continuous w)
+    (hi : IntegrableOn w (Ioi 0)) (j : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    IntegrableOn (fun t : ℝ => (Real.cosh t : ℂ) ^ j * exp (-s * Real.cosh t) *
+      amplitude w t) (Ioi 0) := by
+  refine Integrable.mono' (integrableOn_hyperbolicLaplaceIntegrand hw hi (j + 1) hs).norm ?_ ?_
+  · exact (show Continuous (fun t : ℝ => (Real.cosh t : ℂ) ^ j * exp (-s * Real.cosh t) *
+      amplitude w t) by unfold amplitude; fun_prop).aestronglyMeasurable
+  · apply ae_of_all
+    intro t
+    rw [amplitude]
+    simp only [norm_mul, norm_pow, pow_succ, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.cosh_pos t)]
+    have h := Real.abs_sinh_le_cosh t
+    calc
+      _ ≤ Real.cosh t ^ j * ‖exp (-s * Real.cosh t)‖ * (Real.cosh t * ‖w t‖) := by gcongr
+      _ = _ := by ring
+
+private lemma hasDerivAt_moment {w : ℝ → ℂ} (hw : Continuous w)
+    (hi : IntegrableOn w (Ioi 0)) (j : ℕ) {s : ℂ} (hs : 0 < s.re) :
+    HasDerivAt (moment w j) (-moment w (j + 1) s) s := by
+  let c : ℂ := (s.re / 2 : ℝ)
+  let W (t : ℝ) : ℂ := exp (-c * Real.cosh t) * amplitude w t
+  have hc : 0 < c.re := half_pos hs
+  have hW : Continuous W := by unfold W amplitude; fun_prop
+  have hIW : IntegrableOn W (Ioi 0) := by
+    simpa only [W, pow_zero, one_mul] using integrableOn_momentIntegrand hw hi 0 hc
+  have hs' : 0 < (s - c).re := by
+    change 0 < s.re - s.re / 2
+    exact sub_pos.mpr (half_lt_self hs)
+  have he (k : ℕ) (z : ℂ) : moment w k z = hyperbolicLaplaceMoment W k (z - c) := by
+    unfold moment hyperbolicLaplaceMoment
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro t _
+    dsimp only [W]
+    have h : exp (-z * Real.cosh t) =
+        exp (-(z - c) * Real.cosh t) * exp (-c * Real.cosh t) := by
+      rw [← exp_add]
+      congr 1
+      ring
+    rw [h]
+    ring
+  rw [he (j + 1) s]
+  have hF : moment w j = fun z => hyperbolicLaplaceMoment W j (z - c) := funext (he j)
+  rw [hF]
+  refine ((hasDerivAt_hyperbolicLaplaceMoment hW hIW j hs').comp s
+    ((hasDerivAt_id s).sub_const c)).congr_deriv ?_
+  rw [mul_one]
+
+private def kernel (s : ℂ) (t : ℝ) : ℂ := (Real.sinh t : ℂ) * exp (-s * Real.cosh t)
+
+private def kernelDerivative (s : ℂ) (t : ℝ) : ℂ :=
+  ((Real.cosh t : ℂ) - s * (Real.sinh t : ℂ) ^ 2) * exp (-s * Real.cosh t)
+
+private lemma hasDerivAt_kernel (s : ℂ) (t : ℝ) :
+    HasDerivAt (kernel s) (kernelDerivative s t) t := by
+  have hc := (Real.hasDerivAt_cosh t).ofReal_comp
+  have hs := (Real.hasDerivAt_sinh t).ofReal_comp
+  refine (hs.mul (hc.const_mul (-s)).cexp).congr_deriv ?_
+  unfold kernelDerivative
+  ring
+
+private lemma hasDerivAt_kernelDerivative (s : ℂ) (t : ℝ) :
+    HasDerivAt (kernelDerivative s)
+      ((1 - 3 * s * (Real.cosh t : ℂ) + s ^ 2 * ((Real.cosh t : ℂ) ^ 2 - 1)) * kernel s t) t := by
+  have hc := (Real.hasDerivAt_cosh t).ofReal_comp
+  have hs := (Real.hasDerivAt_sinh t).ofReal_comp
+  refine ((hc.sub ((hs.pow 2).const_mul s)).mul (hc.const_mul (-s)).cexp).congr_deriv ?_
+  have hS : (Real.sinh t : ℂ) ^ 2 = (Real.cosh t : ℂ) ^ 2 - 1 := by
+    exact_mod_cast eq_sub_of_add_eq' (Real.cosh_sq' t).symm
+  simp only [kernel, Pi.sub_apply, Pi.pow_apply]
+  linear_combination (s ^ 2 * (Real.sinh t : ℂ) * exp (-s * Real.cosh t)) * hS
+
+private def kernelWronskian (s : ℂ) (w w' : ℝ → ℂ) (t : ℝ) : ℂ :=
+  kernel s t * w' t - kernelDerivative s t * w t
+
+private lemma hasDerivAt_kernelWronskian {w w' : ℝ → ℂ} {a q : ℂ}
+    (hW : ∀ t : ℝ, HasDerivAt w (w' t) t)
+    (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
+    (s : ℂ) (t : ℝ) :
+    let m (j : ℕ) := (Real.cosh t : ℂ) ^ j * exp (-s * Real.cosh t) * amplitude w t
+    HasDerivAt (kernelWronskian s w w')
+      ((a + 2 * q + s ^ 2 - 1) * m 0 + 3 * s * m 1 - (4 * q + s ^ 2) * m 2) t := by
+  intro m
+  have hc : (Real.cosh (2 * t) : ℂ) = 2 * (Real.cosh t : ℂ) ^ 2 - 1 := by
+    have H : Real.cosh (2 * t) = 2 * Real.cosh t ^ 2 - 1 := by
+      rw [Real.cosh_two_mul]
+      nlinarith [Real.cosh_sq_sub_sinh_sq t]
+    exact_mod_cast H
+  refine (((hasDerivAt_kernel s t).mul (hD t)).sub
+    ((hasDerivAt_kernelDerivative s t).mul (hW t))).congr_deriv ?_
+  dsimp only [m, kernel, amplitude]
+  rw [hc]
+  ring
+
+private lemma norm_wave_deriv_le_polynomial {w w' : ℝ → ℂ} {a q : ℂ} {B : ℝ}
+    (hB : 0 ≤ B) (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) (hw : Continuous w)
+    (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
+    {t : ℝ} (ht : 0 ≤ t) :
+    ‖w' t‖ ≤ (‖w' 0‖ + 8 * (‖a‖ + 2 * ‖q‖) * B) * Real.cosh t ^ 3 := by
+  have hD₁ := norm_wave_deriv_le (w' := fun t => w' t - w' 0) hB hBW hw
+    (fun s => (hD s).sub_const (w' 0)) (sub_self _) ht
+  have hExp : Real.exp (3 * t) ≤ 8 * Real.cosh t ^ 3 := by
+    have hh : Real.exp t ≤ 2 * Real.cosh t := by
+      rw [Real.cosh_eq]
+      nlinarith [Real.exp_pos (-t)]
+    convert pow_le_pow_left₀ (Real.exp_pos t).le hh 3 using 1
+    · rw [← Real.exp_nat_mul]; norm_num
+    · ring1
+  have hc : 1 ≤ Real.cosh t ^ 3 := one_le_pow₀ (Real.one_le_cosh t)
+  calc
+    ‖w' t‖ = ‖w' t - w' 0 + w' 0‖ := by rw [sub_add_cancel]
+    _ ≤ ‖w' t - w' 0‖ + ‖w' 0‖ := norm_add_le _ _
+    _ ≤ (‖a‖ + 2 * ‖q‖) * B * (8 * Real.cosh t ^ 3) + ‖w' 0‖ * Real.cosh t ^ 3 :=
+      add_le_add (hD₁.trans (mul_le_mul_of_nonneg_left hExp (by positivity)))
+        (le_mul_of_one_le_right (norm_nonneg _) hc)
+    _ = _ := by ring
+
+private lemma tendsto_kernelWronskian_zero {w w' : ℝ → ℂ} {a q : ℂ} {B : ℝ}
+    (hB : 0 ≤ B) (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) (hw : Continuous w)
+    (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
+    {s : ℂ} (hs : 0 < s.re) : Tendsto (kernelWronskian s w w') atTop (𝓝 0) := by
+  let D := ‖w' 0‖ + 8 * (‖a‖ + 2 * ‖q‖) * B
+  have hbound (t : ℝ) (ht : 0 ≤ t) :
+      ‖kernelWronskian s w w' t‖ ≤ (D + (1 + ‖s‖) * B) *
+        (Real.cosh t ^ 4 * Real.exp (-s.re * Real.cosh t)) := by
+    let C := Real.cosh t
+    let E := Real.exp (-s.re * C)
+    have hC : 1 ≤ C := Real.one_le_cosh t
+    have hE : ‖exp (-s * Real.cosh t)‖ = E := by
+      simp only [E, C, Complex.norm_exp, mul_re, neg_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
+    have hS : ‖(Real.sinh t : ℂ)‖ ≤ C := by
+      simpa only [C, Complex.norm_real, Real.norm_eq_abs] using Real.abs_sinh_le_cosh t
+    have hK : ‖kernel s t‖ ≤ C * E := by
+      rw [kernel, norm_mul, hE]
+      exact mul_le_mul_of_nonneg_right hS (by unfold E; positivity)
+    have hK' : ‖kernelDerivative s t‖ ≤ (1 + ‖s‖) * C ^ 4 * E := by
+      rw [kernelDerivative, norm_mul, hE]
+      refine mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans ?_) (by unfold E; positivity)
+      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (Real.cosh_pos t).le]
+      have hC₁ : C ≤ C ^ 4 := by simpa using pow_le_pow_right₀ hC (show 1 ≤ 4 by decide)
+      have hC₂ : C ^ 2 ≤ C ^ 4 := pow_le_pow_right₀ hC (by decide)
+      change C + ‖s‖ * ‖(Real.sinh t : ℂ)‖ ^ 2 ≤ (1 + ‖s‖) * C ^ 4
+      rw [add_mul, one_mul]
+      refine add_le_add hC₁ (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+      exact (pow_le_pow_left₀ (norm_nonneg _) hS _).trans hC₂
+    unfold kernelWronskian
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_mul, norm_mul]
+    exact (add_le_add (mul_le_mul hK (norm_wave_deriv_le_polynomial hB hBW hw hD ht)
+      (norm_nonneg _) (by positivity)) (mul_le_mul hK' (hBW t ht) (norm_nonneg _)
+      (by unfold C E; positivity))).trans_eq (by unfold C E D; ring)
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  exact squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _)
+    ((eventually_ge_atTop (0 : ℝ)).mono fun t ht => hbound t ht)
+    (by simpa only [mul_zero] using
+      (Real.tendsto_cosh_pow_mul_exp_neg 4 hs).const_mul (D + (1 + ‖s‖) * B))
+
+private lemma moment_equation {w w' : ℝ → ℂ} {a q : ℂ}
+    (hW : ∀ t : ℝ, HasDerivAt w (w' t) t)
+    (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
+    (h₀ : w 0 = 0) (hdec : w =O[atTop] (fun t : ℝ => Real.exp (-t / 2)))
+    (hwI : IntegrableOn w (Ioi 0)) {s : ℂ} (hs : 0 < s.re) :
+    (s ^ 2 + 4 * q) * moment w 2 s - 3 * s * moment w 1 s -
+      (a + 2 * q + s ^ 2 - 1) * moment w 0 s = 0 := by
+  let ww := kernelWronskian s w w'
+  let m (j : ℕ) (t : ℝ) := (Real.cosh t : ℂ) ^ j * exp (-s * Real.cosh t) * amplitude w t
+  let G (t : ℝ) := (a + 2 * q + s ^ 2 - 1) * m 0 t + 3 * s * m 1 t - (4 * q + s ^ 2) * m 2 t
+  have hzero : ww 0 = 0 := by simp [ww, kernelWronskian, kernel, h₀]
+  have hw : Continuous w := continuous_iff_continuousAt.2 fun t => (hW t).continuousAt
+  obtain ⟨B, hB, hBW⟩ := exists_norm_le_nonneg_of_isBigO_exp_neg_half hw hdec
+  have hI (j : ℕ) : IntegrableOn (m j) (Ioi 0) := integrableOn_momentIntegrand hw hwI j hs
+  have hP := (hI 0).const_mul (a + 2 * q + s ^ 2 - 1)
+  have hQ := (hI 1).const_mul (3 * s)
+  have hR := (hI 2).const_mul (4 * q + s ^ 2)
+  have hIG : IntegrableOn G (Ioi 0) := (hP.add hQ).sub hR
+  have hG (t : ℝ) : HasDerivAt ww (G t) t := hasDerivAt_kernelWronskian hW hD s t
+  have hTail := tendsto_kernelWronskian_zero hB hBW hw hD hs
+  have hZ : (∫ t in Ioi (0 : ℝ), G t) = 0 - ww 0 :=
+    integral_Ioi_of_hasDerivAt_of_tendsto' (fun t _ => hG t) hIG hTail
+  rw [hzero, sub_zero] at hZ
+  change (∫ t in Ioi (0 : ℝ), (a + 2 * q + s ^ 2 - 1) * m 0 t + 3 * s * m 1 t -
+    (4 * q + s ^ 2) * m 2 t) = 0 at hZ
+  have h₁ := integral_sub (hP.add hQ) hR
+  simp only [Pi.add_apply] at h₁
+  rw [h₁, integral_add hP hQ] at hZ
+  simp only [integral_const_mul] at hZ
+  change (a + 2 * q + s ^ 2 - 1) * moment w 0 s + 3 * s * moment w 1 s -
+    (4 * q + s ^ 2) * moment w 2 s = 0 at hZ
+  linear_combination -hZ
+
+private def solution (h : ℝ) (u : ℂ → ℂ) (z : ℂ) : ℂ :=
+  Complex.sinh z * moment (fun t : ℝ => u t) 0 (-(2 * I * h) * Complex.cosh z)
+
+private def solutionDerivative (h : ℝ) (u : ℂ → ℂ) (z : ℂ) : ℂ :=
+  Complex.cosh z * moment (fun t : ℝ => u t) 0 (-(2 * I * h) * Complex.cosh z) -
+    Complex.sinh z * (-(2 * I * h) * Complex.sinh z) *
+      moment (fun t : ℝ => u t) 1 (-(2 * I * h) * Complex.cosh z)
+
+private lemma hasDerivAt_solution {h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
+    (hc : Continuous (fun t : ℝ => u t)) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
+    {z : ℂ} (hz : z ∈ strip) :
+    HasDerivAt (solution h u) (solutionDerivative h u z) z := by
+  have hS := (Complex.hasDerivAt_cosh z).const_mul (-(2 * I * h))
+  have hd := hasDerivAt_moment hc huI 0 (laplace_argument_pos hh hz)
+  refine ((Complex.hasDerivAt_sinh z).mul (hd.comp z hS)).congr_deriv ?_
+  simp only [solutionDerivative, Function.comp_apply, zero_add, moment]
+  ring
+
+private lemma hasDerivAt_solutionDerivative {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
+    (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
+    (hu₀ : u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
+    {z : ℂ} (hz : z ∈ strip) :
+    HasDerivAt (solutionDerivative h u)
+      ((mathieuLambda ν ((h : ℂ) ^ 2) - 2 * (h : ℂ) ^ 2 * Complex.cosh (2 * z)) *
+        solution h u z) z := by
+  let a := mathieuLambda ν ((h : ℂ) ^ 2)
+  let q := (h : ℂ) ^ 2
+  let w (t : ℝ) := u t
+  let w' (t : ℝ) := deriv u t
+  let s (z : ℂ) := -(2 * I * h) * Complex.cosh z
+  let s' (z : ℂ) := -(2 * I * h) * Complex.sinh z
+  have hc : Continuous w := hu.differentiable.continuous.comp continuous_ofReal
+  have hw (t : ℝ) : HasDerivAt w (w' t) t := (hu.differentiable t).hasDerivAt.comp_ofReal
+  have hw' (t : ℝ) : HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t := by
+    simpa only [a, q, w, w', Complex.ofReal_cosh, ofReal_mul, ofReal_ofNat] using
+      (hu.hasDerivAt_deriv t).comp_ofReal
+  have hS : HasDerivAt s (s' z) z := (Complex.hasDerivAt_cosh z).const_mul _
+  have hS' : HasDerivAt s' (s z) z := (Complex.hasDerivAt_sinh z).const_mul _
+  have hs : 0 < (s z).re := laplace_argument_pos hh hz
+  have h0 := (hasDerivAt_moment hc huI 0 hs).comp z hS
+  have h1 := (hasDerivAt_moment hc huI 1 hs).comp z hS
+  have hd := ((Complex.hasDerivAt_cosh z).mul h0).sub
+    (((Complex.hasDerivAt_sinh z).mul hS').mul h1)
+  refine hd.congr_deriv ?_
+  have hM := moment_equation hw hw' hu₀ (hu.isBigO_exp_neg_half hh) huI hs
+  have hSq : (s' z) ^ 2 = (s z) ^ 2 + 4 * q := by
+    have he := Complex.cosh_sq_sub_sinh_sq z
+    dsimp only [s, s', q]
+    ring_nf
+    rw [I_sq]
+    linear_combination 4 * (h : ℂ) ^ 2 * he
+  have hV : a - 2 * q * Complex.cosh (2 * z) = a + 2 * q + (s z) ^ 2 := by
+    dsimp only [s, q]
+    rw [Complex.cosh_two_mul]
+    have he := Complex.cosh_sq_sub_sinh_sq z
+    ring_nf
+    rw [I_sq]
+    linear_combination 2 * (h : ℂ) ^ 2 * he
+  have hprod : Complex.cosh z * s' z = Complex.sinh z * s z := by
+    dsimp only [s, s']
+    ring
+  change _ = (a - 2 * q * Complex.cosh (2 * z)) * (Complex.sinh z * moment w 0 (s z))
+  rw [hV]
+  simp only [Function.comp_apply, Nat.reduceAdd, zero_add, Pi.mul_apply]
+  linear_combination Complex.sinh z * hM +
+    Complex.sinh z * moment w 2 (s z) * hSq - 2 * moment w 1 (s z) * hprod
+
+private lemma integrableOn_damped_derivative {w' : ℝ → ℂ} (hw' : Continuous w') {D : ℝ}
+    (hD : 0 ≤ D) (hD' : ∀ t : ℝ, 0 ≤ t → ‖w' t‖ ≤ D * Real.cosh t ^ 3)
+    {s : ℝ} (hs : 0 < s) :
+    IntegrableOn (fun t : ℝ => exp (-(s : ℂ) * Real.cosh t) * w' t) (Ioi 0) := by
+  let C := (Nat.factorial 3 : ℝ) * (2 / s) ^ 3
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have hI := (integrableOn_exp_mul_Ioi (show -(s / 4) < 0 by linarith) 0).const_mul (D * C)
+  refine Integrable.mono' hI (by fun_prop) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  have hcosh : t / 2 ≤ Real.cosh t := by
+    rw [Real.cosh_eq]
+    linarith [Real.add_one_le_exp t, Real.exp_pos (-t)]
+  have he : Real.exp (-(s / 2) * Real.cosh t) ≤ Real.exp (-(s / 4) * t) := by
+    apply Real.exp_le_exp.mpr
+    nlinarith only [mul_le_mul_of_nonneg_left hcosh (half_pos hs).le]
+  simp only [norm_mul, Complex.norm_exp, mul_re, neg_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
+  calc
+    _ ≤ Real.exp (-s * Real.cosh t) * (D * Real.cosh t ^ 3) :=
+      mul_le_mul_of_nonneg_left (hD' t ht.le) (Real.exp_pos _).le
+    _ = D * (Real.cosh t ^ 3 * Real.exp (-s * Real.cosh t)) := by ring
+    _ ≤ D * (C * Real.exp (-(s / 2) * Real.cosh t)) :=
+      mul_le_mul_of_nonneg_left (Real.pow_mul_exp_neg_le_mul_exp_neg_half 3 hs
+        (Real.cosh_pos t).le) hD
+    _ ≤ D * C * Real.exp (-(s / 4) * t) := by
+      rw [mul_assoc D]
+      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he hC) hD
+
+private lemma moment_zero_mul_eq_derivative {w w' : ℝ → ℂ}
+    (hW : ∀ t : ℝ, HasDerivAt w (w' t) t) (h₀ : w 0 = 0)
+    (hi : IntegrableOn w (Ioi 0)) {B D : ℝ}
+    (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) (hD : 0 ≤ D)
+    (hDW : ∀ t : ℝ, 0 ≤ t → ‖w' t‖ ≤ D * Real.cosh t ^ 3)
+    (hw' : Continuous w') {s : ℝ} (hs : 0 < s) :
+    (s : ℂ) * moment w 0 s =
+      ∫ t in Ioi (0 : ℝ), exp (-(s : ℂ) * Real.cosh t) * w' t := by
+  let K (t : ℝ) := exp (-(s : ℂ) * Real.cosh t)
+  let W (t : ℝ) := K t * w t
+  let G (t : ℝ) := K t * w' t - (s : ℂ) * (K t * amplitude w t)
+  have hc : Continuous w := continuous_iff_continuousAt.2 fun t => (hW t).continuousAt
+  have hI₀ : IntegrableOn (fun t => K t * amplitude w t) (Ioi 0) := by
+    simpa only [K, pow_zero, one_mul] using integrableOn_momentIntegrand hc hi 0 (s := s) hs
+  have hI₁ : IntegrableOn (fun t => K t * w' t) (Ioi 0) :=
+    integrableOn_damped_derivative hw' hD hDW hs
+  have hG (t : ℝ) : HasDerivAt W (G t) t := by
+    have hK := (((Real.hasDerivAt_cosh t).ofReal_comp).const_mul (-(s : ℂ))).cexp
+    refine (hK.mul (hW t)).congr_deriv ?_
+    unfold G K amplitude
+    ring
+  have hTail : Tendsto W atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have he := (Real.tendsto_cosh_pow_mul_exp_neg 0 hs).const_mul B
+    simp only [pow_zero, one_mul, mul_zero] at he
+    refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ he
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    have hK : ‖K t‖ = Real.exp (-s * Real.cosh t) := by
+      simp only [K, Complex.norm_exp, mul_re, neg_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
+    change ‖K t * w t‖ ≤ _
+    rw [norm_mul, hK, mul_comm B]
+    exact mul_le_mul_of_nonneg_left (hBW t ht) (Real.exp_pos _).le
+  have hzero : W 0 = 0 := by simp [W, h₀]
+  have hZ := integral_Ioi_of_hasDerivAt_of_tendsto' (fun t _ => hG t)
+    (hI₁.sub (hI₀.const_mul (s : ℂ))) hTail
+  rw [hzero, sub_zero] at hZ
+  change (∫ t in Ioi (0 : ℝ), K t * w' t - (s : ℂ) * (K t * amplitude w t)) = 0 at hZ
+  rw [integral_sub hI₁ (hI₀.const_mul _), integral_const_mul] at hZ
+  simpa only [moment, hyperbolicLaplaceMoment, K, pow_zero, one_mul] using (sub_eq_zero.mp hZ).symm
+
+private lemma tendsto_sqrt_shift_ratio :
+    Tendsto (fun s : ℝ => Real.sqrt s / Real.sqrt (s - 1)) atTop (𝓝 1) := by
+  have h := (((tendsto_inv_atTop_zero : Tendsto (fun s : ℝ => s⁻¹) atTop (𝓝 0)).const_sub 1).inv₀
+    (by norm_num)).sqrt
+  simp only [sub_zero, inv_one, Real.sqrt_one] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with s hs
+  have hs0 : s ≠ 0 := (zero_lt_one.trans hs).ne'
+  have hsub : 0 < s - 1 := sub_pos.mpr hs
+  have he : (1 - s⁻¹)⁻¹ = s / (s - 1) := by
+    field_simp [hs0, hsub.ne']
+  rw [he, Real.sqrt_div (zero_lt_one.trans hs).le]
+
+private lemma tendsto_damped_derivative {w' : ℝ → ℂ} (hw' : Continuous w') {D : ℝ}
+    (hD : 0 ≤ D) (hDW : ∀ t : ℝ, 0 ≤ t → ‖w' t‖ ≤ D * Real.cosh t ^ 3) :
+    Tendsto (fun s : ℝ => (Real.sqrt s : ℂ) * exp s *
+      ∫ t in Ioi (0 : ℝ), exp (-(s : ℂ) * Real.cosh t) * w' t)
+      atTop (𝓝 ((Real.sqrt (π * 2) / 2 : ℝ) * w' 0)) := by
+  let W (t : ℝ) := exp (1 - (Real.cosh t : ℂ)) * w' t
+  have hc : Continuous W := by unfold W; fun_prop
+  have hB (t : ℝ) (ht : 0 ≤ t) : ‖W t‖ ≤ Real.exp 1 * D * (6 * 2 ^ 3) := by
+    change ‖exp (1 - (Real.cosh t : ℂ)) * w' t‖ ≤ _
+    rw [norm_mul, Complex.norm_exp, sub_re, one_re, ofReal_re, Real.exp_sub, div_eq_mul_inv,
+      ← Real.exp_neg]
+    refine (mul_le_mul_of_nonneg_left (hDW t ht) (by positivity)).trans ?_
+    have h := (Real.pow_mul_exp_neg_le_mul_exp_neg_half 3 one_pos (Real.cosh_pos t).le).trans
+      (mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.mpr
+        (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (Real.cosh_pos t).le)))
+    calc
+      _ = Real.exp 1 * D * (Real.cosh t ^ 3 * Real.exp (-1 * Real.cosh t)) := by
+        simp only [neg_mul, one_mul]; ring
+      _ ≤ _ := by apply mul_le_mul_of_nonneg_left ?_ (by positivity); norm_num at h ⊢; exact h
+  have hL := (tendsto_sqrt_mul_exp_mul_integral_exp_neg_cosh hc hB).comp
+    (tendsto_atTop_add_const_right atTop (-1 : ℝ) tendsto_id)
+  have hW0 : W 0 = w' 0 := by simp [W]
+  rw [hW0] at hL
+  have h := tendsto_sqrt_shift_ratio.ofReal.mul hL
+  simp only [ofReal_one, one_mul] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with s hs
+  have hs' : 0 < s - 1 := sub_pos.mpr hs
+  have hR : ((Real.sqrt s / Real.sqrt (s - 1) : ℝ) : ℂ) * Real.sqrt (s + -1) = Real.sqrt s := by
+    rw [show s + -1 = s - 1 by ring, ← ofReal_mul,
+      div_mul_cancel₀ _ (Real.sqrt_pos.mpr hs').ne']
+  have he : (fun t : ℝ => exp (-((s + -1 : ℝ) : ℂ) * Real.cosh t) * W t) =
+      fun t => exp 1 * (exp (-(s : ℂ) * Real.cosh t) * w' t) := by
+    funext t
+    unfold W
+    rw [← mul_assoc, ← Complex.exp_add, ← mul_assoc, ← Complex.exp_add]
+    push_cast
+    congr 2
+    ring
+  have hex : exp ((s + -1 : ℝ) : ℂ) * exp 1 = exp s := by
+    rw [← Complex.exp_add]
+    push_cast
+    congr 1
+    ring
+  simp only [Function.comp_apply, id_eq, he, integral_const_mul]
+  calc
+    _ = ((((Real.sqrt s / Real.sqrt (s - 1) : ℝ) : ℂ) * Real.sqrt (s + -1)) *
+        (exp ((s + -1 : ℝ) : ℂ) * exp 1)) *
+          ∫ t in Ioi (0 : ℝ), exp (-(s : ℂ) * Real.cosh t) * w' t := by ring
+    _ = _ := by rw [hR, hex]
+
+private lemma sinh_ray (x : ℝ) : Complex.sinh (ray x) = (Real.cosh x : ℂ) * I := by
+  rw [ray, Complex.sinh_add]
+  have hC : Complex.cosh ((π : ℂ) / 2 * I) = 0 := by
+    rw [Complex.cosh_mul_I, Complex.cos_pi_div_two]
+  have hS : Complex.sinh ((π : ℂ) / 2 * I) = I := by
+    rw [Complex.sinh_mul_I, Complex.sin_pi_div_two, one_mul]
+  rw [hC, hS, mul_zero, zero_add, Complex.ofReal_cosh]
+
+private lemma tendsto_sinh_ray_div_argument {h : ℝ} (hh : 0 < h) :
+    Tendsto (fun x : ℝ => Complex.sinh (ray x) / (rayArgument h x : ℂ))
+      atTop (𝓝 (I / (2 * h))) := by
+  have h := (Real.tendsto_tanh_atTop.inv₀ one_ne_zero).ofReal.mul_const (I / (2 * h))
+  simp only [inv_one, ofReal_one, one_mul] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+  have hS := (Real.sinh_pos_iff.mpr hx).ne'
+  have hH := ofReal_ne_zero.mpr hh.ne'
+  rw [Real.tanh_eq_sinh_div_cosh, inv_div, ofReal_div, sinh_ray, rayArgument, ofReal_mul,
+    ofReal_mul, ofReal_ofNat]
+  field_simp [hH, ofReal_ne_zero.mpr hS]
+
+private lemma tendsto_weight_mul_solution {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
+    (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
+    (hu₀ : u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0)) :
+    Tendsto (fun x : ℝ => rayWeight true h x * solution h u (ray x)) atTop
+      (𝓝 ((Real.sqrt (π * 2) / 2 : ℝ) * (I / (2 * h) * deriv u 0))) := by
+  let w (t : ℝ) := u t
+  let w' (t : ℝ) := deriv u t
+  let a := mathieuLambda ν ((h : ℂ) ^ 2)
+  let q := (h : ℂ) ^ 2
+  have hc : Continuous w := hu.differentiable.continuous.comp continuous_ofReal
+  have hw (t : ℝ) : HasDerivAt w (w' t) t := (hu.differentiable t).hasDerivAt.comp_ofReal
+  have hw' (t : ℝ) : HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t := by
+    simpa only [a, q, w, w', Complex.ofReal_cosh, ofReal_mul, ofReal_ofNat] using
+      (hu.hasDerivAt_deriv t).comp_ofReal
+  obtain ⟨B, hB, hBW⟩ := exists_norm_le_nonneg_of_isBigO_exp_neg_half hc (hu.isBigO_exp_neg_half hh)
+  let D := ‖w' 0‖ + 8 * (‖a‖ + 2 * ‖q‖) * B
+  have hD : 0 ≤ D := by unfold D; positivity
+  have hDW (t : ℝ) (ht : 0 ≤ t) : ‖w' t‖ ≤ D * Real.cosh t ^ 3 :=
+    norm_wave_deriv_le_polynomial hB hBW hc hw' ht
+  have hCW : Continuous w' := continuous_iff_continuousAt.2 fun t => (hw' t).continuousAt
+  have hL := (tendsto_damped_derivative hCW hD hDW).comp (tendsto_rayArgument hh)
+  have hQ := (tendsto_sinh_ray_div_argument hh).mul hL
+  have h8 : I / (2 * (h : ℂ)) * ((Real.sqrt (π * 2) / 2 : ℝ) * w' 0) =
+      (Real.sqrt (π * 2) / 2 : ℝ) * (I / (2 * h) * deriv u 0) := by
+    change _ = _ * (I / (2 * (h : ℂ)) * w' 0)
+    ring
+  rw [h8] at hQ
+  apply tendsto_outgoing_rayWeight
+  refine hQ.congr' ?_
+  filter_upwards [(tendsto_rayArgument hh).eventually_gt_atTop 0] with x hx
+  let s := rayArgument h x
+  have hM := moment_zero_mul_eq_derivative hw hu₀ huI hBW hD hDW hCW hx
+  rw [solution, laplace_argument_ray]
+  change Complex.sinh (ray x) / (s : ℂ) * ((Real.sqrt s : ℂ) * exp s * _) =
+    (Real.sqrt s : ℂ) * exp s * (Complex.sinh (ray x) * moment w 0 s)
+  rw [← hM]
+  field_simp [ofReal_ne_zero.mpr (show 0 < s from hx).ne']
+  dsimp only [s]
+  ring
+
+private lemma restricted_laplaceRepresentation {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
+    (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
+    (hu₀ : u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
+    {z : ℂ} (hz : z ∈ strip) :
+    (∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
+        Complex.sinh z * Real.sinh t * u t) =
+      -(π / (4 * h)) * exp (I * ν * π / 2) * deriv u 0 * modMathieuM 3 ν z h := by
+  let A := -(π / (4 * h)) * exp (I * ν * π / 2) * deriv u 0
+  have hc : Continuous (fun t : ℝ => u t) := hu.differentiable.continuous.comp continuous_ofReal
+  have hM := exists_eq_radial_combination (ν := ν) hh
+    (fun z hz => hasDerivAt_solution hh hc huI (z := z) hz)
+    (fun z hz => hasDerivAt_solutionDerivative hh hu hu₀ huI (z := z) hz)
+  have hA : A = π * I / 2 * exp (I * ν * π / 2) * (I / (2 * h) * deriv u 0) := by
+    unfold A
+    field_simp [ofReal_ne_zero.mpr hh.ne']
+    linear_combination -(4 * deriv u 0) * I_sq
+  have hL := tendsto_weight_mul_solution hh hu hu₀ huI
+  have hOut : Tendsto (fun x : ℝ => rayWeight true h x * solution h u (ray x))
+      atTop (𝓝 (A * rayConstant true ν)) := by
+    rw [hA, rayConstant_outgoing_mul]
+    exact hL
+  have h := eq_outgoing_radial hh hM hOut hz
+  rw [← h]
+  unfold solution moment hyperbolicLaplaceMoment
+  rw [← integral_const_mul]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro t _
+  simp only [pow_zero, one_mul, neg_mul, neg_neg, amplitude]
+  ring
+
+end Odd
+
 
 end LaplaceIntegral
 
@@ -748,5 +1255,80 @@ theorem integral_exp_cosh_modMathieuCe_of_im_mem_Ioo {ν : ℝ}
     deriv_zero_of_eventually_even (Eventually.of_forall (modMathieuCe_neg _ _))
   exact LaplaceIntegral.restricted_laplaceRepresentation hh hM h₀ (hM.integrableOn_Ioi_ofReal hh)
     ⟨hz, him.1, him.2⟩
+
+private lemma modMathieuSe_noninteger_branch {ν : ℝ} (hν : ∀ k : ℤ, (k : ℝ) ≠ ν)
+    (z q : ℂ) : modMathieuSe ν z q = -I * mathieuSeNu ν (I * z) q := by
+  apply dite_eq_right
+  rintro ⟨n, -, hn⟩
+  apply hν (n : ℤ)
+  exact_mod_cast hn
+
+private lemma isModMathieuSolution_modMathieuSe_of_not_int {ν h : ℝ}
+    (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) :
+    IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2)
+      (fun z => modMathieuSe ν z ((h : ℂ) ^ 2)) := by
+  have hcν := intCast_ne_ofReal_of_not_int hν
+  have hF := isFloquetSolution_mathieuMe hcν (mathieuNormalSegment_ofReal hν h)
+  have he := (hF.1.1.add (hF.2.1.const_mul (-1))).const_mul (-(1 / 2))
+  have hm := he.isModMathieuSolution_comp (c := I) I_sq
+  convert hm using 1
+  funext z
+  rw [modMathieuSe_noninteger_branch hν, mathieuSeNu_def]
+  ring_nf
+  rw [I_sq]
+  ring
+
+/-- Laplace integral for the odd modified Mathieu solution of noninteger order on
+`Re z > 0`, `0 < Im z < π` (DLMF 28.28.12 with the outgoing branch fixed). -/
+private lemma integral_exp_cosh_modMathieuSe_of_im_mem_Ioo {ν : ℝ}
+    (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) {h : ℝ} (hh : 0 < h) {z : ℂ}
+    (hz : 0 < z.re) (him : z.im ∈ Ioo (0 : ℝ) π) :
+    (∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
+        Complex.sinh z * Real.sinh t * modMathieuSe ν t ((h : ℂ) ^ 2)) =
+      -(π / (4 * h)) * Complex.exp (I * ν * π / 2) *
+        deriv (fun x => modMathieuSe ν x ((h : ℂ) ^ 2)) 0 * modMathieuM 3 ν z h := by
+  have hM := isModMathieuSolution_modMathieuSe_of_not_int (h := h) hν
+  have h₀ : modMathieuSe ν 0 ((h : ℂ) ^ 2) = 0 := by
+    simp [modMathieuSe_noninteger_branch hν, mathieuSeNu_def]
+  exact LaplaceIntegral.Odd.restricted_laplaceRepresentation hh hM h₀
+    (hM.integrableOn_Ioi_ofReal hh) ⟨hz, him.1, him.2⟩
+
+private lemma modMathieuFe_deriv_zero (m : ℕ) {q : ℝ} (hq : q ≠ 0) :
+    deriv (fun z => modMathieuFe m z q) 0 = deriv (fun z => mathieuFe m z q) 0 := by
+  let f (z : ℂ) := mathieuFe m z q
+  have hf : Differentiable ℂ f := (isMathieuSolution_mathieuFe
+    (n := m) (q := q) (fun h => hq h.2)).differentiable
+  have hI : HasDerivAt (fun z : ℂ => I * z) I 0 :=
+    ((hasDerivAt_id (0 : ℂ)).const_mul I).congr_deriv (mul_one I)
+  have hd := (((hf (I * 0)).hasDerivAt.comp (0 : ℂ) hI).const_mul (-I)).deriv
+  simp only [mul_zero, Function.comp_apply] at hd
+  rw [show (fun z => modMathieuFe m z q) = fun z => -I * f (I * z) from rfl, hd]
+  linear_combination -(deriv f 0) * I_sq
+
+/-- Laplace integral for the odd companion of the integer modified Mathieu cosine on
+`Re z > 0`, `0 < Im z < π` (DLMF 28.28.13 with the outgoing branch fixed). -/
+private lemma integral_exp_cosh_modMathieuFe_of_im_mem_Ioo (m : ℕ) {h : ℝ}
+    (hh : 0 < h) {z : ℂ} (hz : 0 < z.re) (him : z.im ∈ Ioo (0 : ℝ) π) :
+    (∫ t in Ioi (0 : ℝ), Complex.exp (2 * I * h * Complex.cosh z * Real.cosh t) *
+        Complex.sinh z * Real.sinh t * modMathieuFe m t (h ^ 2)) =
+      -(π / (4 * h)) * I ^ m * deriv (fun x => mathieuFe m x (h ^ 2)) 0 *
+        radialMathieuMc 3 m z h := by
+  have hq : h ^ 2 ≠ 0 := pow_ne_zero _ hh.ne'
+  have hM : IsModMathieuSolution (mathieuLambda ((m : ℝ) : ℂ) ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2)
+      (fun z => modMathieuFe m z (h ^ 2)) := by
+    have hEq : mathieuLambda ((m : ℝ) : ℂ) (↑(h ^ 2 : ℝ)) = (mathieuA m (h ^ 2) : ℂ) := by
+      simpa only [Int.cast_natCast, ofReal_natCast, ite_eq_left (Int.natCast_nonneg m),
+        Int.toNat_natCast] using mathieuLambda_intCast_eq (m : ℤ) (h ^ 2)
+    rw [← ofReal_pow, hEq]
+    exact isModMathieuSolution_modMathieuFe (fun h => hq h.2)
+  have h₀ : modMathieuFe m 0 (h ^ 2) = 0 := by
+    simp [modMathieuFe, mathieuFe, hq, mathieuWII_apply_zero]
+  have he : exp (I * (m : ℝ) * π / 2) = I ^ m := by
+    rw [show I * ((m : ℝ) : ℂ) * π / 2 = (m : ℂ) * (π / 2 * I) by push_cast; ring,
+      Complex.exp_nat_mul, Complex.exp_pi_div_two_mul_I]
+  have H := LaplaceIntegral.Odd.restricted_laplaceRepresentation hh hM h₀
+    (hM.integrableOn_Ioi_ofReal hh) ⟨hz, him.1, him.2⟩
+  rw [he, modMathieuFe_deriv_zero m hq, ofReal_natCast] at H
+  exact H
 
 end DLMF.Mathieu

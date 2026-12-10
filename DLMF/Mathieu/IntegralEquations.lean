@@ -155,29 +155,27 @@ theorem deriv_mathieuSe_odd_pi_div_two (n : ℕ) (q : ℝ) :
   push_cast
   rw [deriv_mathieuWII_half_pi_mathieuB_odd, mul_zero]
 
-/-- **DLMF 28.10.3**: `(2/π) ∫₀^{π/2} sin(2h cos z cos t) ce_{2n+1}(t, h²) dt
-= -h A^{2n+1}_1(h²)/ce'_{2n+1}(π/2, h²) · ce_{2n+1}(z, h²)`. -/
-@[dlmf 28.10.E3]
-theorem integral_sin_mathieuCe_odd (n : ℕ) (h : ℝ) (z : ℂ) :
+/-- DLMF 28.10.3 for all real Mathieu parameters `q = h²`, allowing a complex square root `h`. -/
+@[dlmf 28.10.E3 "restricted to real Mathieu parameter q, with either complex square root h"]
+theorem integral_sin_mathieuCe_odd_of_sq (n : ℕ) {q : ℝ} {h : ℂ}
+    (hQ : (q : ℂ) = h ^ 2) (z : ℂ) :
     2 / π * ∫ t in (0 : ℝ)..π / 2,
-        Complex.sin (2 * h * Complex.cos z * Real.cos t) * mathieuCe (2 * n + 1) t (h ^ 2) =
-      -(h * mathieuFourierA (2 * n + 1) 1 (h ^ 2) /
-        deriv (fun w => mathieuCe (2 * n + 1) w (h ^ 2)) (π / 2)) *
-        mathieuCe (2 * n + 1) z (h ^ 2) := by
-  set H : ℂ := (h : ℂ) with hH
-  have hQ : (((h ^ 2 : ℝ)) : ℂ) = H ^ 2 := by push_cast; rfl
+        Complex.sin (2 * h * Complex.cos z * Real.cos t) * mathieuCe (2 * n + 1) t q =
+      -(h * mathieuFourierA (2 * n + 1) 1 q /
+        deriv (fun w => mathieuCe (2 * n + 1) w q) (π / 2)) *
+        mathieuCe (2 * n + 1) z q := by
   obtain ⟨hG, hder⟩ := isMathieuSolution_intervalIntegral_mul_comp_kernel (α := 0) (β := π / 2)
     (P := fun _ _ => 1) (Pz := fun _ _ => 0) (Pzz := fun _ _ => 0) (Pt := fun _ _ => 0)
     (Ptt := fun _ _ => 0)
-    (u := fun z t => 2 * H * Complex.cos z * Real.cos t)
-    (uz := fun z t => 2 * H * -Complex.sin z * Real.cos t)
-    (uzz := fun z t => 2 * H * -Complex.cos z * Real.cos t)
-    (ut := fun z t => 2 * H * Complex.cos z * -((Real.sin t : ℝ) : ℂ))
-    (utt := fun z t => 2 * H * Complex.cos z * -((Real.cos t : ℝ) : ℂ))
+    (u := fun z t => 2 * h * Complex.cos z * Real.cos t)
+    (uz := fun z t => 2 * h * -Complex.sin z * Real.cos t)
+    (uzz := fun z t => 2 * h * -Complex.cos z * Real.cos t)
+    (ut := fun z t => 2 * h * Complex.cos z * -((Real.sin t : ℝ) : ℂ))
+    (utt := fun z t => 2 * h * Complex.cos z * -((Real.cos t : ℝ) : ℂ))
     (Φ := Complex.sin) (Φ1 := Complex.cos) (Φ2 := fun w => -Complex.sin w)
-    (f := fun t => mathieuCe (2 * n + 1) t (h ^ 2))
-    (f' := fun t => deriv (fun z => mathieuCe (2 * n + 1) z (h ^ 2)) t)
-    (a := mathieuA (2 * n + 1) (h ^ 2)) (q := ((h ^ 2 : ℝ) : ℂ))
+    (f := fun t => mathieuCe (2 * n + 1) t q)
+    (f' := fun t => deriv (fun z => mathieuCe (2 * n + 1) z q) t)
+    (a := mathieuA (2 * n + 1) q) (q := (q : ℂ))
     hasDerivAt_one_in_z hasDerivAt_zero_in_z hasDerivAt_one_in_t hasDerivAt_zero_in_t
     (fun z t => ((Complex.hasDerivAt_cos z).const_mul _).mul_const _)
     (fun z t => ((Complex.hasDerivAt_sin z).neg.const_mul _).mul_const _)
@@ -185,31 +183,31 @@ theorem integral_sin_mathieuCe_odd (n : ℕ) (h : ℝ) (z : ℂ) :
     (fun z t => (hasDerivAt_ofReal_sin t).neg.const_mul _)
     Complex.hasDerivAt_sin Complex.hasDerivAt_cos (by fun_prop)
     (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
-    (fun z => by fun_prop) (fun z => by fun_prop) (fun z => by fun_prop) (fun z => by fun_prop)
+    (fun _z => by fun_prop) (fun _z => by fun_prop) (fun z => by fun_prop) (fun z => by fun_prop)
     (hasDerivAt_mathieuCe_ofReal _ _) (hasDerivAt_deriv_mathieuCe_ofReal _ _)
     (fun z t => by
       rw [hQ, Complex.cos_two_mul, Complex.cos_two_mul, ← Complex.ofReal_cos]
       have e1 := Complex.sin_sq_add_cos_sq z
       have e2 := Complex.sin_sq_add_cos_sq (t : ℂ)
       rw [← Complex.ofReal_cos, ← Complex.ofReal_sin] at e2
-      linear_combination (-4 * H ^ 2 * (Real.cos t : ℂ) ^ 2 *
-        Complex.sin (2 * H * Complex.cos z * Real.cos t)) * e1 +
-        (4 * H ^ 2 * Complex.cos z ^ 2 * Complex.sin (2 * H * Complex.cos z * Real.cos t)) * e2)
+      linear_combination (-4 * h ^ 2 * (Real.cos t : ℂ) ^ 2 *
+        Complex.sin (2 * h * Complex.cos z * Real.cos t)) * e1 +
+        (4 * h ^ 2 * Complex.cos z ^ 2 * Complex.sin (2 * h * Complex.cos z * Real.cos t)) * e2)
     (fun z => by
       simp only [Real.sin_zero, Real.cos_pi_div_two, Complex.ofReal_zero, mul_zero, neg_zero,
         Complex.sin_zero, zero_mul, add_zero, mathieuCe_odd_pi_div_two, Complex.ofReal_zero,
         deriv_mathieuCe_zero])
-  have hev : ∀ z, (fun z => ∫ t in (0 : ℝ)..π / 2, 1 * Complex.sin (2 * H * Complex.cos z *
-      Real.cos t) * mathieuCe (2 * n + 1) t (h ^ 2)) (-z) = (fun z => ∫ t in (0 : ℝ)..π / 2,
-      1 * Complex.sin (2 * H * Complex.cos z * Real.cos t) * mathieuCe (2 * n + 1) t (h ^ 2)) z :=
+  have hev : ∀ z, (fun z => ∫ t in (0 : ℝ)..π / 2, 1 * Complex.sin (2 * h * Complex.cos z *
+      Real.cos t) * mathieuCe (2 * n + 1) t q) (-z) = (fun z => ∫ t in (0 : ℝ)..π / 2,
+      1 * Complex.sin (2 * h * Complex.cos z * Real.cos t) * mathieuCe (2 * n + 1) t q) z :=
     fun z => by simp only [Complex.cos_neg]
-  have hne : deriv (fun w => mathieuCe (2 * n + 1) w (h ^ 2)) (π / 2) ≠ 0 := fun h0 =>
+  have hne : deriv (fun w => mathieuCe (2 * n + 1) w q) (π / 2) ≠ 0 := fun h0 =>
     mathieuCe_deriv_not_both_zero _ _ (π / 2) (by
-      have := mathieuCe_odd_pi_div_two n (h ^ 2); push_cast at this; exact this) h0
+      have := mathieuCe_odd_pi_div_two n q; push_cast at this; exact this) h0
   have := two_div_pi_mul_eq_mathieuCe_of_deriv hG hev hne
-      (A := -(H * mathieuFourierA (2 * n + 1) 1 (h ^ 2))) (by
-    rw [(hder _).deriv, intervalIntegral.integral_congr (g := fun t : ℝ => (-2 * H) *
-      (((Real.cos t : ℝ) : ℂ) * mathieuCe (2 * n + 1) t (h ^ 2))) (fun t _ => by
+      (A := -(h * mathieuFourierA (2 * n + 1) 1 q)) (by
+    rw [(hder _).deriv, intervalIntegral.integral_congr (g := fun t : ℝ => (-2 * h) *
+      (((Real.cos t : ℝ) : ℂ) * mathieuCe (2 * n + 1) t q)) (fun t _ => by
         simp only [Complex.cos_pi_div_two, mul_zero, zero_mul, Complex.cos_zero,
           Complex.sin_pi_div_two]
         ring)]
@@ -218,6 +216,17 @@ theorem integral_sin_mathieuCe_odd (n : ℕ) (h : ℝ) (z : ℂ) :
     field_simp; ring) z
   rw [← neg_div]
   simpa only [one_mul] using this
+
+/-- **DLMF 28.10.3**: `(2/π) ∫₀^{π/2} sin(2h cos z cos t) ce_{2n+1}(t, h²) dt
+= -h A^{2n+1}_1(h²)/ce'_{2n+1}(π/2, h²) · ce_{2n+1}(z, h²)`. -/
+@[dlmf 28.10.E3]
+theorem integral_sin_mathieuCe_odd (n : ℕ) (h : ℝ) (z : ℂ) :
+    2 / π * ∫ t in (0 : ℝ)..π / 2,
+        Complex.sin (2 * h * Complex.cos z * Real.cos t) * mathieuCe (2 * n + 1) t (h ^ 2) =
+      -(h * mathieuFourierA (2 * n + 1) 1 (h ^ 2) /
+        deriv (fun w => mathieuCe (2 * n + 1) w (h ^ 2)) (π / 2)) *
+        mathieuCe (2 * n + 1) z (h ^ 2) :=
+  integral_sin_mathieuCe_odd_of_sq n (by push_cast; rfl) z
 
 /-- **DLMF 28.10.4**: `(2/π) ∫₀^{π/2} cos z cos t cosh(2h sin z sin t) ce_{2n+1}(t, h²) dt
 = A^{2n+1}_1(h²)/(2 ce_{2n+1}(0, h²)) · ce_{2n+1}(z, h²)`. -/

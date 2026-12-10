@@ -8,7 +8,12 @@ module
 public import DLMFMathlib.Analysis.Asymptotics.LaplaceCoefficients
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
+import DLMFMathlib.Analysis.Asymptotics.LaplaceReversion
+import DLMFMathlib.Analysis.Asymptotics.WatsonComplexKernel
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.Gamma
+import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -27,8 +32,8 @@ small by the phase gap. The differentiated phase equivalent is not needed for it
 
 public noncomputable section
 
-open Filter Set MeasureTheory Asymptotics Finset PowerSeries
-open scoped Topology
+open Filter Set MeasureTheory Asymptotics Finset PowerSeries Complex
+open scoped Topology Real
 
 namespace Asymptotics.EndpointLaplace
 
@@ -195,10 +200,146 @@ theorem tendsto_rpow_mul_integral_Ioo {p : ℝ → ℝ} {q : ℝ → ℂ} {μ la
   exact (integral_rescale (δ := δ) (lam := lam)
     (h := fun t => Real.exp (-x * p t) • q t) hx).symm
 
+
+/-- The inverse of `t ↦ p(t) - p(a)` on `(a, c)`, for `p` strictly increasing on `[a, c]`,
+tends to `a` from the right as its argument tends to `0` from the right. -/
+theorem tendsto_invFunOn_sub_nhdsGT {p : ℝ → ℝ} {a c : ℝ} (hac : a < c)
+    (hmono : StrictMonoOn p (Icc a c))
+    (himg : (fun t => p t - p a) '' Ioo a c = Ioo 0 (p c - p a)) :
+    Tendsto (Function.invFunOn (fun t => p t - p a) (Ioo a c)) (𝓝[>] 0) (𝓝[>] a) := by
+  set g : ℝ → ℝ := fun t => p t - p a
+  set V := p c - p a
+  set ι := Function.invFunOn g (Ioo a c)
+  have hV0 : 0 < V := sub_pos.mpr (hmono (left_mem_Icc.mpr hac.le) (right_mem_Icc.mpr hac.le) hac)
+  have hgι : ∀ v ∈ Ioo 0 V, g (ι v) = v := fun v hv =>
+    Function.invFunOn_eq (by rw [← himg] at hv; exact hv)
+  have hιmem : ∀ v ∈ Ioo 0 V, ι v ∈ Ioo a c := fun v hv =>
+    Function.invFunOn_mem (by rw [← himg] at hv; exact hv)
+  rw [tendsto_nhdsWithin_iff]
+  refine ⟨tendsto_order.2 ⟨fun a' ha' => ?_, fun a' ha' => ?_⟩, ?_⟩
+  · filter_upwards [Ioo_mem_nhdsGT hV0] with v hv
+    exact ha'.trans (hιmem v hv).1
+  · set a'' := min a' ((a + c) / 2)
+    have ha''m : a'' ∈ Ioo a c := ⟨lt_min ha' (by linarith), (min_le_right _ _).trans_lt
+      (by linarith)⟩
+    have hg0 : 0 < g a'' := sub_pos.mpr
+      (hmono (left_mem_Icc.mpr hac.le) (Ioo_subset_Icc_self ha''m) ha''m.1)
+    filter_upwards [Ioo_mem_nhdsGT hg0] with v hv
+    have hvV : v ∈ Ioo 0 V := ⟨hv.1, hv.2.trans (himg ▸ mem_image_of_mem g ha''m).2⟩
+    refine lt_of_lt_of_le ?_ (min_le_left a' ((a + c) / 2))
+    by_contra hle
+    have := hmono.le_iff_le (Ioo_subset_Icc_self ha''m) (Ioo_subset_Icc_self (hιmem v hvV))
+    have h2 : g a'' ≤ g (ι v) := sub_le_sub_right (this.mpr (not_lt.mp hle)) _
+    rw [hgι v hvV] at h2
+    exact absurd hv.2 (not_lt.mpr h2)
+  · filter_upwards [Ioo_mem_nhdsGT hV0] with v hv
+    exact (hιmem v hv).1
+
+/-- Laplace's method on a piece `(a, c)` where `p` increases strictly: substituting
+`v = p(t) - p(a)` turns the integral into a Watson integral. -/
+private lemma laplace_local_cpow {p : ℝ → ℝ} {q : ℝ → ℂ} {b : ℕ → ℂ} {a c mu : ℝ}
+    {lam : ℂ} (hac : a < c)
+    (hlam : 0 < lam.re) (hmu : 0 < mu) (hpc : ContinuousOn p (Icc a c))
+    (hpd : ∀ t ∈ Ioo a c, HasDerivAt p (deriv p t) t) (hpos : ∀ t ∈ Ioo a c, 0 < deriv p t)
+    (hqi : IntegrableOn q (Ioo a c))
+    (hexp : HasAsymptoticExpansion (𝓝[>] a)
+      (fun (s : ℕ) t => ((p t - p a : ℝ) : ℂ) ^ (((s : ℂ) + lam - mu) / mu)) b
+      (fun t => q t / Complex.ofReal (deriv p t))) :
+    HasAsymptoticExpansion atTop (fun (s : ℕ) (x : ℝ) => (x : ℂ) ^ (-(((s : ℂ) + lam) / mu)))
+      (fun s => Complex.Gamma (((s : ℂ) + lam) / mu) * b s)
+      (fun x => ∫ t in Ioo a c, Real.exp (-x * (p t - p a)) • q t) := by
+  set g : ℝ → ℝ := fun t => p t - p a with hg
+  set V := p c - p a with hV
+  have hmono : StrictMonoOn p (Icc a c) :=
+    strictMonoOn_of_deriv_pos (convex_Icc a c) hpc (by rwa [interior_Icc])
+  have hV0 : 0 < V := sub_pos.mpr (hmono (left_mem_Icc.mpr hac.le) (right_mem_Icc.mpr hac.le) hac)
+  have himg : g '' Ioo a c = Ioo 0 V := by
+    refine Subset.antisymm ?_ ?_
+    · rintro _ ⟨t, ht, rfl⟩
+      exact ⟨sub_pos.mpr (hmono (left_mem_Icc.mpr hac.le) (Ioo_subset_Icc_self ht) ht.1),
+        sub_lt_sub_right (hmono (Ioo_subset_Icc_self ht) (right_mem_Icc.mpr hac.le) ht.2) _⟩
+    · have := intermediate_value_Ioo hac.le (f := g) (hpc.sub continuousOn_const)
+      simpa [hg, hV] using this
+  have hinj : InjOn g (Ioo a c) := fun t ht s hs h =>
+    hmono.injOn (Ioo_subset_Icc_self ht) (Ioo_subset_Icc_self hs) (sub_left_injective h)
+  have hder : ∀ t ∈ Ioo a c, HasDerivWithinAt g (deriv p t) (Ioo a c) t :=
+    fun t ht => ((hpd t ht).sub_const _).hasDerivWithinAt
+  set ι := Function.invFunOn g (Ioo a c)
+  have hιg : ∀ t ∈ Ioo a c, ι (g t) = t := fun t ht => hinj.leftInvOn_invFunOn ht
+  have hgι : ∀ v ∈ Ioo 0 V, g (ι v) = v := fun v hv =>
+    Function.invFunOn_eq (by rw [← himg] at hv; exact hv)
+  set F : ℝ → ℂ := fun v => q (ι v) / Complex.ofReal (deriv p (ι v)) with hF
+  have hFg : ∀ t ∈ Ioo a c, |deriv p t| • F (g t) = q t := by
+    intro t ht
+    rw [hF]
+    dsimp only
+    rw [hιg t ht, abs_of_pos (hpos t ht), Complex.real_smul]
+    field_simp [Complex.ofReal_ne_zero.mpr (hpos t ht).ne']
+  have hFi : IntegrableOn F (Ioo 0 V) := by
+    rw [← himg, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo hder hinj]
+    exact hqi.congr_fun (fun t ht => (hFg t ht).symm) measurableSet_Ioo
+  set G := (Ioo 0 V).indicator F with hG
+  have hιt : Tendsto ι (𝓝[>] 0) (𝓝[>] a) := tendsto_invFunOn_sub_nhdsGT hac hmono himg
+  let α (n : ℕ) : ℂ := ((n : ℂ) + lam) / mu
+  have hexpo (n : ℕ) : ((n : ℂ) + lam - mu) / mu = α n - 1 := by
+    dsimp [α]
+    field_simp [Complex.ofReal_ne_zero.mpr hmu.ne']
+  have he (n : ℕ) : 0 < (α n).re := by
+    simp only [α, Complex.div_ofReal_re, Complex.add_re, Complex.natCast_re]
+    positivity
+  have hGexp (N : ℕ) : (fun t => G t - ∑ n ∈ Finset.range N,
+      (t : ℂ) ^ (α n - 1) * b n) =O[𝓝[>] 0] (fun t => t ^ ((α N).re - 1)) := by
+    have H := (hexp.comp_tendsto hιt) N
+    have hC : (fun t => G t - ∑ n ∈ Finset.range N, (t : ℂ) ^ (α n - 1) * b n)
+        =O[𝓝[>] 0] (fun t : ℝ => (t : ℂ) ^ (α N - 1)) := by
+      refine H.congr' ?_ ?_
+      · filter_upwards [Ioo_mem_nhdsGT hV0] with v hv
+        have hv' : p (ι v) - p a = v := hgι v hv
+        simp only [Function.comp_apply, hv', hexpo, hG, indicator_of_mem hv, smul_eq_mul, hF]
+      · filter_upwards [Ioo_mem_nhdsGT hV0] with v hv
+        have hv' : p (ι v) - p a = v := hgι v hv
+        simp only [hv', hexpo]
+    refine hC.trans (IsBigO.of_bound 1 ?_)
+    filter_upwards [self_mem_nhdsWithin] with v (hv : 0 < v)
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hv, Complex.sub_re, Complex.one_re,
+      Real.norm_of_nonneg (Real.rpow_nonneg hv.le _), one_mul]
+  have hGi : LocallyIntegrableOn G (Ioi 0) :=
+    ((hFi.integrable_indicator measurableSet_Ioo).locallyIntegrable).locallyIntegrableOn _
+  have hGb : G =O[atTop] (fun t => Real.exp (1 * t ^ (1 : ℝ))) := by
+    refine (isBigO_zero _ _).congr' ?_ EventuallyEq.rfl
+    filter_upwards [eventually_gt_atTop V] with t ht
+    rw [hG, indicator_of_notMem (fun h : t ∈ Ioo 0 V => absurd h.2 (not_lt.mpr ht.le))]
+  set f : ℝ → ℂ := fun u => ((Real.exp (-u) : ℝ) : ℂ) with hf
+  have hfm : AEStronglyMeasurable f (volume.restrict (Ioi 0)) :=
+    (by fun_prop : Continuous f).aestronglyMeasurable
+  have hfb : ∀ t, 0 < t → ‖f t‖ ≤ 1 * Real.exp (-1 * t ^ (1 : ℝ)) := by
+    intro t _
+    rw [hf, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, Real.rpow_one]
+    simp
+  have hW := hasAsymptoticExpansion_integral_kernel_mul_cpow_seq (d := b) he zero_le_one
+    one_pos one_pos one_pos hfm hfb hGi hGb hGexp
+  have hM (n : ℕ) : mellin f (α n) = Complex.Gamma (α n) := by
+    rw [Complex.Gamma_eq_integral (he n), GammaIntegral, mellin]
+    refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+    simp only [hf, smul_eq_mul, mul_comm]
+  refine (hW.congr_coeff fun n => by rw [hM]).congr'
+    (Eventually.of_forall fun x => ?_)
+  have hind : (fun t => f (x * t) * G t) = (Ioo 0 V).indicator (fun t => f (x * t) * F t) := by
+    funext t
+    by_cases ht : t ∈ Ioo 0 V <;> simp [hG, ht]
+  simp only [hind]
+  rw [setIntegral_indicator measurableSet_Ioo, Set.inter_eq_right.mpr Set.Ioo_subset_Ioi_self,
+    ← himg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hder hinj]
+  refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
+  rw [← mul_smul_comm, hFg t ht, Complex.real_smul, hf, hg]
+  push_cast
+  ring_nf
+
 end Asymptotics.EndpointLaplace
 
 namespace Asymptotics
 
+open EndpointLaplace in
 /-- A separated endpoint minimum with differentiable phase expansion gives the full Laplace
 expansion, for arbitrary complex amplitude exponent of positive real part. Olver,
 Chapter 3, Theorem 8.1. The real phase is normalized to vanish at the
@@ -227,7 +368,183 @@ theorem hasAsymptoticExpansion_integral_exp_of_endpoint_series
         coeff n (Q * logarithmicPower (PowerSeries.map Complex.ofRealHom P)
           (Real.log (constantCoeff P)) (-((n : ℂ) + lam) / μ)))
       (fun x => ∫ t in S, Real.exp (-x * p t) • q t) := by
-  sorry
+  clear hderiv hq
+  let p₀ (t : ℝ) := if t = 0 then 0 else p t
+  have hp0 : p₀ 0 = 0 := by simp [p₀]
+  have hpeq (t : ℝ) (ht : 0 < t) : p₀ t = p t := by simp [p₀, ht.ne']
+  have hpr : Tendsto p (𝓝[>] 0) (𝓝 0) := by
+    have H := hphase 0
+    simp only [Finset.range_zero, Finset.sum_empty, zero_add, sub_zero, Nat.cast_zero] at H
+    exact H.trans_tendsto
+      (by
+        have h := (Real.continuousAt_rpow_const 0 μ (Or.inr hμ.le)).tendsto.mono_left
+          (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
+        simpa [Real.zero_rpow hμ.ne'] using h)
+  have hpr₀ : Tendsto p₀ (𝓝[>] 0) (𝓝 0) := hpr.congr' (by
+    filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t) using (hpeq t ht).symm)
+  have hdpos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < deriv p t := by
+    let D : ℝ⟦X⟧ := PowerSeries.mk (fun n => ((n : ℝ) + μ) * coeff n P)
+    have hD₀ : constantCoeff D = μ * constantCoeff P := by
+      simp only [D, ← coeff_zero_eq_constantCoeff_apply, coeff_mk, Nat.cast_zero, zero_add]
+    have he : HasAsymptoticExpansion (𝓝[>] (0 : ℝ))
+        (fun n t => t ^ ((n : ℝ) + (μ - 1)))
+        (fun n => ((n : ℝ) + μ) * coeff n P) (deriv p) := by
+      refine hphase'.congr_scale fun n => Eventually.of_forall fun t => ?_
+      rw [show (n : ℝ) + μ - 1 = (n : ℝ) + (μ - 1) by ring]
+    have hD : HasAsymptoticPowerSeries (𝓝[>] (0 : ℝ)) id D
+        (fun t => t ^ (-(μ - 1)) * deriv p t) := by
+      simpa only [HasAsymptoticPowerSeries, D, coeff_mk, id_eq, smul_eq_mul] using
+        he.smul_rpow_neg (show ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t from self_mem_nhdsWithin)
+    have H := hD.tendsto (tendsto_id.mono_left nhdsWithin_le_nhds)
+    rw [hD₀] at H
+    have hpos : 0 < μ * constantCoeff P := mul_pos hμ hP
+    filter_upwards [H.eventually (eventually_gt_nhds hpos), self_mem_nhdsWithin]
+      with t ht ht0
+    exact pos_of_mul_pos_right ht (Real.rpow_nonneg (show 0 ≤ t from ht0.le) _)
+  obtain ⟨ε, hε, hεderiv⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hdpos
+  change (0 : ℝ) < ε at hε
+  let c := min δ ε / 2
+  have hc : 0 < c := by dsimp [c]; exact half_pos (lt_min hδ hε)
+  have hcδ : c < δ := by dsimp only [c]; linarith [min_le_left δ ε]
+  have hcε : c < ε := by dsimp only [c]; linarith [min_le_right δ ε]
+  have hNear : Ioo (0 : ℝ) c ⊆ S := (Ioo_subset_Ioo_right hcδ.le).trans hnear
+  have hpEqNhd {t : ℝ} (ht : 0 < t) : p₀ =ᶠ[𝓝 t] p := by
+    filter_upwards [eventually_gt_nhds ht] with r hr using hpeq r hr
+  have hderd {t : ℝ} (ht : 0 < t) : deriv p₀ t = deriv p t := (hpEqNhd ht).deriv_eq
+  have hpc : ContinuousOn p₀ (Icc 0 c) := by
+    intro t ht
+    rcases eq_or_lt_of_le ht.1 with h | h
+    · subst t
+      refine (continuousWithinAt_Ioi_iff_Ici.mp ?_).mono Icc_subset_Ici_self
+      simpa only [ContinuousWithinAt, hp0] using hpr₀
+    · have hcont := ((hdiff t ⟨h, ht.2.trans_lt hcδ⟩).differentiableAt
+          (Ioo_mem_nhds h (ht.2.trans_lt hcδ))).continuousAt
+      exact (hcont.congr_of_eventuallyEq (hpEqNhd h)).continuousWithinAt
+  have hpd (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) c) : HasDerivAt p₀ (deriv p₀ t) t := by
+    rw [hderd ht.1]
+    exact ((hdiff t ⟨ht.1, ht.2.trans hcδ⟩).differentiableAt
+      (Ioo_mem_nhds ht.1 (ht.2.trans hcδ))).hasDerivAt.congr_of_eventuallyEq (hpEqNhd ht.1)
+  have hdp (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) c) : 0 < deriv p₀ t := by
+    rw [hderd ht.1]
+    exact hεderiv ⟨ht.1, ht.2.trans hcε⟩
+  have hqi : IntegrableOn q (Ioo (0 : ℝ) c) := by
+    have h1 : IntegrableOn (fun t => Real.exp (-x₀ * p₀ t) • q t) (Icc 0 c) := by
+      rw [integrableOn_Icc_iff_integrableOn_Ioo]
+      exact (hi.mono_set hNear).congr_fun (fun t ht => by rw [hpeq t ht.1]) measurableSet_Ioo
+    have h2 := h1.continuousOn_smul (f := fun t => Real.exp (x₀ * p₀ t))
+      (Real.continuous_exp.comp_continuousOn (hpc.const_smul x₀)) isCompact_Icc
+    refine (h2.mono_set Ioo_subset_Icc_self).congr_fun (fun t _ => ?_) measurableSet_Ioo
+    dsimp only
+    rw [smul_smul, ← Real.exp_add, show x₀ * p₀ t + -x₀ * p₀ t = 0 by ring,
+      Real.exp_zero, one_smul]
+  let b (n : ℕ) : ℂ := (μ : ℂ)⁻¹ *
+    coeff n (Q * logarithmicPower (PowerSeries.map Complex.ofRealHom P)
+      (Real.log (constantCoeff P)) (-((n : ℂ) + lam) / μ))
+  have hA := hasAsymptoticExpansion_ramified_quotient_cpow
+    (w := id) (P := P) (Q := Q) (lam := lam)
+    (tendsto_id.mono_left nhdsWithin_le_nhds) self_mem_nhdsWithin hP hμ.ne'
+    hphase hphase' hamplitude
+  have hb (n : ℕ) :
+      (μ : ℂ)⁻¹ * Complex.exp (-((lam + n) / μ) * (Real.log (constantCoeff P) : ℂ)) *
+        coeff n (Q * binomialSubstitution
+          (C (constantCoeff (PowerSeries.map Complex.ofRealHom P))⁻¹ *
+            PowerSeries.map Complex.ofRealHom P - 1) (-((lam + n) / μ))) = b n := by
+    unfold b logarithmicPower
+    have he : -((lam + n) / μ) = -((n : ℂ) + lam) / μ := by
+      rw [add_comm, neg_div]
+    rw [he, ← mul_assoc Q (C _), mul_comm Q (C _), mul_assoc (C _), coeff_C_mul, mul_assoc]
+  have hLocalExp : HasAsymptoticExpansion (𝓝[>] (0 : ℝ))
+      (fun n (t : ℝ) => ((p₀ t - p₀ 0 : ℝ) : ℂ) ^ (((n : ℂ) + lam - μ) / μ))
+      b (fun t => q t / ((deriv p₀ t : ℝ) : ℂ)) := by
+    apply ((hA.congr_coeff hb).congr_scale ?_).congr'
+    · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+      simp only [hderd ht]
+    · intro n
+      filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+      simp only [hpeq t ht, hp0, sub_zero]
+  have hLocal := laplace_local_cpow hc hlam hμ hpc hpd hdp hqi hLocalExp
+  have hLocal' : HasAsymptoticExpansion atTop
+      (fun n (x : ℝ) => (x : ℂ) ^ (-((n : ℂ) + lam) / μ))
+      (fun n => Complex.Gamma (((n : ℂ) + lam) / μ) * b n)
+      (fun x => ∫ t in Ioo (0 : ℝ) c, Real.exp (-x * p t) • q t) := by
+    apply (hLocal.congr_scale fun n => Eventually.of_forall fun x => ?_).congr'
+      (Eventually.of_forall fun x => ?_)
+    · rw [neg_div]
+    · refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
+      rw [hpeq t ht.1, hp0, sub_zero]
+  let T := S ∩ Ici c
+  have hT : MeasurableSet T := hS.inter measurableSet_Ici
+  obtain ⟨η, hη, hgap'⟩ := hgap c hc
+  have hpT (t : ℝ) (ht : t ∈ T) : η ≤ p t := hgap' t ht.1 ht.2
+  have hTailInt (x : ℝ) (hx : x₀ ≤ x) :
+      IntegrableOn (fun t => Real.exp (-x * p t) • q t) S := by
+    have hfactor (t : ℝ) :
+        Real.exp (-(x - x₀) * p t) • (Real.exp (-x₀ * p t) • q t) =
+          Real.exp (-x * p t) • q t := by
+      rw [smul_smul, ← Real.exp_add]
+      congr 2
+      ring
+    have hmeas : AEStronglyMeasurable (fun t => Real.exp (-(x - x₀) * p t) •
+        (Real.exp (-x₀ * p t) • q t)) (volume.restrict S) :=
+      (Real.continuous_exp.comp_aestronglyMeasurable
+        (aestronglyMeasurable_const.mul hp)).smul hi.aestronglyMeasurable
+    refine Integrable.mono hi (hmeas.congr (Eventually.of_forall hfactor)) ?_
+    filter_upwards [ae_restrict_mem hS] with t ht
+    have hpt : 0 ≤ p t := by
+      obtain ⟨u, hu, hg⟩ := hgap t (hpositive ht)
+      exact hu.le.trans (hg t ht le_rfl)
+    rw [← hfactor, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
+    exact mul_le_of_le_one_left (norm_nonneg _) (Real.exp_le_one_iff.mpr (by nlinarith))
+  have hTail : HasAsymptoticExpansion atTop
+      (fun n (x : ℝ) => (x : ℂ) ^ (-((n : ℂ) + lam) / μ)) 0
+      (fun x => ∫ t in T, Real.exp (-x * p t) • q t) := by
+    refine hasAsymptoticExpansion_zero_iff.mpr fun N => ?_
+    let C := (∫ t in T, ‖Real.exp (-x₀ * p t) • q t‖) * Real.exp (x₀ * η)
+    have hO : (fun x => ∫ t in T, Real.exp (-x * p t) • q t) =O[atTop]
+        (fun x : ℝ => C * Real.exp (-η * x)) := by
+      refine IsBigO.of_bound 1 ?_
+      filter_upwards [eventually_ge_atTop x₀] with x hx
+      have hB : ∀ᵐ t ∂(volume.restrict T), ‖Real.exp (-x * p t) • q t‖ ≤
+          Real.exp (-(x - x₀) * η) * ‖Real.exp (-x₀ * p t) • q t‖ := by
+        filter_upwards [ae_restrict_mem hT] with t ht
+        rw [norm_smul, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le,
+          Real.norm_of_nonneg (Real.exp_pos _).le, ← mul_assoc, ← Real.exp_add]
+        gcongr
+        nlinarith [hpT t ht]
+      calc
+        _ ≤ ∫ t in T, Real.exp (-(x - x₀) * η) * ‖Real.exp (-x₀ * p t) • q t‖ :=
+          norm_integral_le_of_norm_le ((hi.mono_set inter_subset_left).norm.const_mul _) hB
+        _ = C * Real.exp (-η * x) := by
+          rw [integral_const_mul, show -(x - x₀) * η = x₀ * η + -η * x by ring, Real.exp_add]
+          unfold C
+          ring
+        _ ≤ _ := by rw [one_mul]; exact Real.le_norm_self _
+    refine hO.trans ((isBigO_const_mul_self _ _ _).trans
+      ((isLittleO_exp_neg_mul_rpow_atTop hη ((-((N : ℂ) + lam) / μ).re)).isBigO.trans ?_))
+    refine IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos hx,
+      Real.norm_of_nonneg (Real.rpow_nonneg hx.le _), one_mul]
+  have hSUnion : Ioo (0 : ℝ) c ∪ T = S := by
+    ext t
+    constructor
+    · rintro (ht | ht)
+      · exact hNear ht
+      · exact ht.1
+    · intro ht
+      rcases lt_or_ge t c with h | h
+      · exact Or.inl ⟨hpositive ht, h⟩
+      · exact Or.inr ⟨ht, h⟩
+  have hdis : Disjoint (Ioo (0 : ℝ) c) T :=
+    disjoint_left.mpr fun t ht ht' => not_le.mpr ht.2 ht'.2
+  refine ((hLocal'.add hTail).congr_coeff fun n => ?_).congr' ?_
+  · simp only [Pi.add_apply, Pi.zero_apply, add_zero, b, div_eq_mul_inv]
+    ring
+  · filter_upwards [eventually_ge_atTop x₀] with x hx
+    change (∫ t in Ioo (0 : ℝ) c, Real.exp (-x * p t) • q t) +
+      (∫ t in T, Real.exp (-x * p t) • q t) = _
+    rw [← setIntegral_union hdis hT ((hTailInt x hx).mono_set hNear)
+      ((hTailInt x hx).mono_set inter_subset_left), hSUnion]
 
 open EndpointLaplace in
 /-- The leading endpoint Laplace limit needs only differentiable equivalents, not a complete

@@ -9,6 +9,8 @@ public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import TauCeti.Analysis.Analytic.OfScalars
+import Mathlib.Algebra.Polynomial.BigOperators
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The generalized hypergeometric differential equation (Temme (5.30), DLMF 16.8.3)
@@ -31,12 +33,20 @@ valid on the disc of convergence for all parameters (DLMF 16.8.3; Temme (5.30)).
 
 public section
 
-open Complex FormalMultilinearSeries Polynomial
+open Complex Filter FormalMultilinearSeries Polynomial Set
 open scoped Topology ENNReal Nat
 
 noncomputable section
 
 namespace DLMF.Hypergeometric
+
+/-- Upper-parameter theta polynomial. -/
+@[expose]
+def generalizedThetaA (a : Multiset ℂ) : Polynomial ℂ := (a.map fun x => X + C x).prod
+
+/-- Lower-parameter theta polynomial. -/
+@[expose]
+def generalizedThetaB (b : Multiset ℂ) : Polynomial ℂ := X * (b.map fun x => X + C (x - 1)).prod
 
 /-- The Euler operator `θ f = z f'`. -/
 @[expose,
@@ -51,6 +61,97 @@ theorem eulerTheta_def (f : ℂ → ℂ) :
 @[expose]
 def thetaPoly (P : ℂ[X]) (f : ℂ → ℂ) : ℂ → ℂ :=
   fun z => ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * (eulerTheta^[k] f) z
+
+/-- Iterated theta commutes with constant multiples. -/
+private lemma eulerTheta_iterate_const_mul (c : ℂ) (F : ℂ → ℂ) (k : ℕ) :
+    (eulerTheta^[k] fun z => c * F z) = fun z => c * (eulerTheta^[k] F) z := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+    funext z
+    simp only [eulerTheta, deriv_const_mul_field]
+    ring
+
+/-- Theta polynomials commute with constant multiples. -/
+lemma thetaPoly_const_mul (c : ℂ) (F : ℂ → ℂ) (P : ℂ[X]) (z : ℂ) :
+    thetaPoly P (fun z => c * F z) z = c * thetaPoly P F z := by
+  unfold thetaPoly
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [eulerTheta_iterate_const_mul]
+  ring
+
+/-- Degree of the upper theta polynomial. -/
+lemma generalizedThetaA_natDegree (c : Multiset ℂ) : (generalizedThetaA
+    c).natDegree = c.card := by
+  unfold generalizedThetaA
+  rw [Polynomial.natDegree_multiset_prod_of_monic]
+  · simp only [Multiset.map_map, Function.comp_def, Polynomial.natDegree_X_add_C,
+      Multiset.map_const', Multiset.sum_replicate, smul_eq_mul, mul_one]
+  · intro P hP
+    obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hP
+    exact Polynomial.monic_X_add_C x
+
+/-- The upper theta polynomial is monic. -/
+lemma generalizedThetaA_monic (c : Multiset ℂ) : (generalizedThetaA c).Monic := by
+  unfold generalizedThetaA
+  apply Polynomial.monic_multiset_prod_of_monic
+  intro x _
+  exact Polynomial.monic_X_add_C x
+
+/-- The lower theta polynomial as an upper one with an added zero parameter. -/
+lemma generalizedThetaB_eq_generalizedThetaA (b : Multiset ℂ) :
+    generalizedThetaB b = generalizedThetaA ((0 : ℂ) ::ₘ b.map (fun x => x - 1)) := by
+  simp only [generalizedThetaB, generalizedThetaA, Multiset.map_cons, Multiset.prod_cons,
+    Polynomial.C_0, add_zero, Multiset.map_map, Function.comp_def]
+
+/-- Iterated theta depends only on the germ. -/
+private lemma eulerTheta_iterate_congr {f g : ℂ → ℂ} {z : ℂ} (h : f =ᶠ[𝓝 z] g) (k : ℕ) :
+    eulerTheta^[k] f =ᶠ[𝓝 z] eulerTheta^[k] g := by
+  induction k with
+  | zero => exact h
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    filter_upwards [ih.deriv] with w hw
+    simp only [eulerTheta, hw]
+
+/-- Theta polynomials depend only on the germ. -/
+lemma thetaPoly_congr {f g : ℂ → ℂ} {z : ℂ} (h : f =ᶠ[𝓝 z] g) (P : ℂ[X]) :
+    thetaPoly P f z = thetaPoly P g z := by
+  unfold thetaPoly
+  exact Finset.sum_congr rfl fun k _ => by rw [(eulerTheta_iterate_congr h k).eq_of_nhds]
+
+/-- Iterated theta preserves analyticity on an open set. -/
+lemma analyticOnNhd_eulerTheta_iterate {f : ℂ → ℂ} {U : Set ℂ}
+    (hf : AnalyticOnNhd ℂ f U) (k : ℕ) : AnalyticOnNhd ℂ (eulerTheta^[k] f) U := by
+  induction k with
+  | zero => exact hf
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    exact analyticOnNhd_id.mul ih.deriv
+
+/-- Theta polynomials preserve analyticity on an open set. -/
+lemma analyticOnNhd_thetaPoly {f : ℂ → ℂ} {U : Set ℂ} (hf : AnalyticOnNhd ℂ f U)
+    (P : ℂ[X]) : AnalyticOnNhd ℂ (thetaPoly P f) U := by
+  have : thetaPoly P f = fun z => ∑ k ∈ Finset.range (P.natDegree + 1),
+      P.coeff k * (eulerTheta^[k] f) z := rfl
+  rw [this]
+  exact Finset.analyticOnNhd_fun_sum _ fun k _ =>
+    analyticOnNhd_const.mul (analyticOnNhd_eulerTheta_iterate hf k)
+
+/-- Expand a theta polynomial over any range containing all its coefficients. -/
+theorem thetaPoly_eq_sum_range {P : ℂ[X]} {n : ℕ} (hP : P.natDegree ≤ n)
+    (f : ℂ → ℂ) (z : ℂ) :
+    thetaPoly P f z = ∑ k ∈ Finset.range (n + 1), P.coeff k * (eulerTheta^[k] f) z := by
+  unfold thetaPoly
+  apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hP))
+  intro k hk hk'
+  have hlt : P.natDegree < k := by
+    have := mt Finset.mem_range.mpr hk'
+    omega
+  rw [coeff_eq_zero_of_natDegree_lt hlt, zero_mul]
 
 /-- Multiplying the coefficients by `n` does not decrease the radius, given the derivative
 series. -/

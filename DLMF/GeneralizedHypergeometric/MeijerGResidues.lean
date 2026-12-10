@@ -8,20 +8,27 @@ module
 public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation
 public import DLMF.GeneralizedHypergeometric.MeijerGContourAgreement
+public import TauCeti.Analysis.Contour.Residue.Basic
 import DLMF.Gamma.RecipGammaDeriv
 import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 import DLMF.GeneralizedHypergeometric.MeijerG
+import DLMF.GeneralizedHypergeometric.MeijerGKernelBounds
+import DLMFMathlib.Analysis.Complex.IntegerTranslateCircles
 import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.MeasureTheory.Integral.CircleIntegral
+import TauCeti.Analysis.Contour.Residue.Theorem
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import TauCeti.Analysis.Contour.Cycle.Circle
 
 /-!
-# Simple bottom residues of the Meijer G function
+# Bottom residues of the Meijer G function
 
 DLMF 16.17.2 closes the contour to the right and sums the poles from the
 numerator bottom parameters. The lower hypergeometric coefficients are
-regularized so that zeros of the reciprocal Gamma factors are retained.
+regularized so that zeros of the reciprocal Gamma factors are retained. For equal
+upper and lower counts, fixed-radius circles give absolute convergence of the
+residue series, including shared poles.
 -/
 
 public noncomputable section
@@ -274,7 +281,9 @@ private theorem Gamma_sub_nat_of_noninteger {z : ℂ} (hz : ∀ r : ℤ, z ≠ r
   simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow, inv_neg_one]
   ring
 
-private theorem inv_Gamma_sub_nat (z : ℂ) (k : ℕ) :
+/-- Shifting a reciprocal Gamma factor backward by a natural number uses the reflected rising
+factorial. The identity also holds at the zeros of reciprocal Gamma. -/
+theorem inv_Gamma_sub_nat (z : ℂ) (k : ℕ) :
     (Gamma (z - k))⁻¹ = (-1 : ℂ) ^ k * pochhammer (1 - z) k * (Gamma z)⁻¹ := by
   induction k with
   | zero => simp [pochhammer_zero]
@@ -285,7 +294,8 @@ private theorem inv_Gamma_sub_nat (z : ℂ) (k : ℕ) :
     push_cast
     ring
 
-private theorem Gamma_add_nat_eq_mul_pochhammer {z : ℂ} (hz : ∀ k : ℕ, z ≠ -(k : ℂ))
+/-- At a regular parameter, the Gamma shift multiplies by the rising factorial. -/
+theorem Gamma_add_nat_eq_mul_pochhammer {z : ℂ} (hz : ∀ k : ℕ, z ≠ -(k : ℂ))
     (k : ℕ) : Gamma (z + k) = Gamma z * pochhammer z k := by
   exact ((div_eq_iff (Gamma_ne_zero hz)).mp (Gamma_add_nat_div_Gamma_eq (n := k) z hz)).trans
     (mul_comm _ _)
@@ -579,5 +589,265 @@ theorem meijerG_coalescing_residue_limit {P : MeijerGParameters} (hP : P.Valid) 
   exact (meijerG_regularized_residue_expansion ht hs (by
     simpa only [MeijerResidueRegion, meijerSplitBottom_q, show (meijerSplitBottom P t).p = P.p
       from rfl] using hw))
+
+/-! ## Distinct bottom-pole expansion for equal parameter counts -/
+
+open Metric in
+section
+
+private theorem meromorphicAt_Gamma_for_residues (z : ℂ) : MeromorphicAt Gamma z := by
+  have H := (differentiable_one_div_Gamma.analyticAt z).meromorphicAt.inv
+  change MeromorphicAt (fun t => ((Gamma t)⁻¹)⁻¹) z at H
+  simpa only [inv_inv] using H
+
+private theorem meromorphicAt_meijerGKernelLog (P : MeijerGParameters) (w z : ℂ) :
+    MeromorphicAt (meijerGKernelLog P w) z := by
+  have hProd (L : List ℂ) (F : ℂ → ℂ → ℂ)
+      (hF : ∀ a : ℂ, MeromorphicAt (F a) z) :
+      MeromorphicAt (fun t => (L.map (fun x => F x t)).prod) z := by
+    induction L with
+    | nil => simpa only [List.map_nil, List.prod_nil] using
+        (MeromorphicAt.const (1 : ℂ) z)
+    | cons x L ih =>
+      change MeromorphicAt ((F x) * fun t => (L.map (fun x => F x t)).prod) z
+      exact (hF x).mul ih
+  have h1 (a : ℂ) : MeromorphicAt (fun t => Gamma (a - t)) z :=
+    (meromorphicAt_Gamma_for_residues (a - z)).comp_analyticAt (by fun_prop)
+  have h2 (a : ℂ) : MeromorphicAt (fun t => Gamma (1 - a + t)) z :=
+    (meromorphicAt_Gamma_for_residues (1 - a + z)).comp_analyticAt (by fun_prop)
+  unfold meijerGKernelLog
+  exact ((((hProd _ _ h1).mul (hProd _ _ h2)).mul
+    (hProd _ _ fun a => (h2 a).inv)).mul (hProd _ _ fun a => (h1 a).inv)).mul
+      ((show AnalyticAt ℂ (fun t : ℂ => exp (t * w)) z by fun_prop).meromorphicAt)
+
+private theorem exists_leftPole_re_bound (P : MeijerGParameters) :
+    ∃ B : ℝ, ∀ a ∈ P.a.take P.n, ∀ k : ℕ, (a - 1 - (k : ℂ)).re ≤ B := by
+  classical
+  refine ⟨∑ a ∈ (P.a.take P.n).toFinset, |a.re|, fun a ha k => ?_⟩
+  have hA : |a.re| ≤ ∑ c ∈ (P.a.take P.n).toFinset, |c.re| :=
+    Finset.single_le_sum (f := fun z : ℂ => |z.re|) (fun _ _ => abs_nonneg _)
+      (by simpa using ha)
+  simp only [sub_re, one_re, Complex.natCast_re]
+  linarith [le_abs_self a.re, Nat.cast_nonneg (α := ℝ) k]
+
+private theorem eventually_analyticAt_of_mem_rightPole_disc (P : MeijerGParameters)
+    {r : ℝ} (hSep : ∀ x ∈ P.b.take P.m, ∀ y ∈ P.b.take P.m, ∀ k : ℤ,
+      x ≠ y + k → r < ‖x - (y + k)‖) {x : ℂ} (hx : x ∈ P.b.take P.m) (w : ℂ) :
+    ∀ᶠ n : ℕ in atTop, ∀ z ∈ closedBall (x + (n : ℂ)) r, z ≠ x + (n : ℂ) →
+      AnalyticAt ℂ (meijerGKernelLog P w) z := by
+  obtain ⟨B, hB⟩ := exists_leftPole_re_bound P
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually
+    (eventually_gt_atTop (B - x.re + r))] with n hn z hz hne
+  have hNorm : ‖z - (x + (n : ℂ))‖ ≤ r := by simpa [dist_eq_norm] using hz
+  have hRight (b : ℂ) (hb : b ∈ P.b.take P.m) (k : ℕ) : z ≠ b + k := by
+    intro he
+    have H := hSep x hx b hb ((k : ℤ) - n) (by
+      push_cast
+      intro hx'
+      exact hne (by linear_combination he - hx'))
+    have hEq : z - (x + (n : ℂ)) = -(x - (b + (((k : ℤ) - (n : ℤ)) : ℂ))) := by
+      push_cast
+      linear_combination he
+    rw [hEq, norm_neg] at hNorm
+    exact H.not_ge (by simpa only [Int.cast_sub, Int.cast_natCast] using hNorm)
+  have hLeft (a : ℂ) (ha : a ∈ P.a.take P.n) (k : ℕ) : z ≠ a - 1 - k := by
+    intro he
+    have hRe := (abs_le.mp (abs_re_le_norm (z - (x + (n : ℂ))))).1
+    rw [sub_re, add_re, Complex.natCast_re] at hRe
+    have hH := hB a ha k
+    rw [← he] at hH
+    linarith
+  have hDom : z ∈ P.poleDomain := ⟨hRight, hLeft⟩
+  exact (differentiableOn_meijerGKernelLog P w).analyticOnNhd P.isOpen_poleDomain z hDom
+
+set_option maxHeartbeats 650000 in
+private theorem summable_norm_meijerGKernelLog_residue_rightPole (P : MeijerGParameters)
+    (hP : P.Valid) (hpq : P.p = P.q) {w : ℂ} (hw : w.re < 0)
+    {x : ℂ} (hx : x ∈ P.b.take P.m) :
+    Summable (fun n : ℕ => ‖residue (meijerGKernelLog P w) (x + (n : ℂ))‖) := by
+  obtain ⟨r, hr, hSep⟩ := Complex.exists_dist_min_intTranslate (P.b.take P.m)
+  have hSine (b : ℂ) (hb : b ∈ P.b.take P.m) : ∃ A > 0, ∀ᶠ z in rightCircleTrain x r,
+      A * Real.exp (π * |z.im|) ≤ ‖sin ((π : ℂ) * (b - z))‖ :=
+    Complex.eventually_norm_sin_ge_of_rightCircleTrain hr (hSep x hx b hb)
+  obtain ⟨C, hC, K, hKernel⟩ := eventually_meijerGKernelLog_right_bound_of_tendsto
+    P hP w (Complex.tendsto_re_rightCircleTrain_atTop x r) hSine hpq.le
+  let A : ℝ := 1 + |x.re| + r
+  let B : ℝ := |x.im| + r
+  let D : ℝ := C * A ^ K * (1 + B) ^ K *
+    Real.exp (w.re * (x.re - r) + |P.verticalGap w| * B)
+  have hA : 1 ≤ A := by dsimp only [A]; linarith [abs_nonneg x.re]
+  have hB : 0 ≤ B := by dsimp only [B]; positivity
+  have hD : 0 ≤ D := by dsimp only [D]; positivity
+  have hBound : ∀ᶠ n : ℕ in atTop, ∀ u ∈ sphere (0 : ℂ) r,
+      ‖meijerGKernelLog P w (x + (n : ℂ) + u)‖ ≤
+        D * (1 + (n : ℝ)) ^ K * Real.exp (w.re * n) := by
+    have hRe := (Complex.tendsto_re_rightCircleTrain_atTop x r).eventually (eventually_ge_atTop 0)
+    have hK := (Complex.eventually_rightCircleTrain_iff x r _).mp (hKernel.and hRe)
+    filter_upwards [hK] with n H u hu
+    obtain ⟨hN, hPos⟩ := H u hu
+    let z := x + (n : ℂ) + u
+    have hnorm : ‖u‖ = r := by simpa [Metric.mem_sphere, dist_zero_right] using hu
+    have hRe₁ : x.re + (n : ℝ) - r ≤ z.re := by
+      simp only [z, add_re, Complex.natCast_re]
+      linarith [(abs_le.mp (abs_re_le_norm u)).1]
+    have hRe₂ : 1 + z.re ≤ A * (1 + (n : ℝ)) := by
+      simp only [z, add_re, Complex.natCast_re]
+      dsimp only [A] at hA ⊢
+      nlinarith [(abs_le.mp (abs_re_le_norm u)).2, le_abs_self x.re,
+        mul_nonneg (sub_nonneg.mpr hA) (Nat.cast_nonneg (α := ℝ) n)]
+    have hAbs : |z.im| ≤ B := by
+      simp only [z, B, add_im, Complex.natCast_im, add_zero]
+      exact (abs_add_le _ _).trans (add_le_add_right ((abs_im_le_norm u).trans hnorm.le) _)
+    have hERe : Real.exp (w.re * z.re) ≤
+        Real.exp (w.re * (x.re - r)) * Real.exp (w.re * n) := by
+      rw [← Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      nlinarith [mul_nonneg (neg_nonneg.mpr hw.le) (sub_nonneg.mpr hRe₁)]
+    have hEIm : Real.exp (-(P.verticalGap w * |z.im|)) ≤
+        Real.exp (|P.verticalGap w| * B) := by
+      apply Real.exp_le_exp.mpr
+      calc
+        _ = -P.verticalGap w * |z.im| := by ring
+        _ ≤ |P.verticalGap w| * |z.im| :=
+          mul_le_mul_of_nonneg_right (neg_le_abs _) (abs_nonneg _)
+        _ ≤ _ := mul_le_mul_of_nonneg_left hAbs (abs_nonneg _)
+    simp only [hpq, Nat.sub_self, pow_zero, mul_one] at hN
+    calc
+      ‖meijerGKernelLog P w z‖ ≤
+          C * (1 + z.re) ^ K * Real.exp (w.re * z.re) *
+            ((1 + |z.im|) ^ K * Real.exp (-(P.verticalGap w * |z.im|))) := hN
+      _ ≤ C * (A * (1 + (n : ℝ))) ^ K *
+          (Real.exp (w.re * (x.re - r)) * Real.exp (w.re * n)) *
+            ((1 + B) ^ K * Real.exp (|P.verticalGap w| * B)) := by gcongr
+      _ = _ := by dsimp only [D]; rw [Real.exp_add, mul_pow]; ring
+  have hRes : ∀ᶠ n : ℕ in atTop, ‖residue (meijerGKernelLog P w) (x + (n : ℂ))‖ ≤
+      (r * D) * ((1 + (n : ℝ)) ^ K * Real.exp (w.re * n)) := by
+    filter_upwards [hBound, eventually_analyticAt_of_mem_rightPole_disc P hSep hx w]
+      with n hNb hn
+    let z := x + (n : ℂ)
+    have hCirc := circleIntegral_eq_residue (mem_ball_self hr : z ∈ ball z r)
+      (meromorphicAt_meijerGKernelLog P w z) hn
+    have hNb' (s : ℂ) (hs : s ∈ sphere z r) :
+        ‖meijerGKernelLog P w s‖ ≤ D * (1 + (n : ℝ)) ^ K * Real.exp (w.re * n) := by
+      have hw : s - z ∈ sphere (0 : ℂ) r := by simpa [Metric.mem_sphere, dist_eq_norm] using hs
+      simpa only [z, add_sub_cancel] using hNb (s - z) hw
+    have hR := circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const hr.le hNb'
+    rw [hCirc, smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ (by simp [Real.pi_ne_zero]), one_mul] at hR
+    convert hR using 1 ; ring
+  have hS : Summable (fun n : ℕ => (1 + (n : ℝ)) ^ K * Real.exp (w.re * n)) := by
+    have H := (Real.summable_pow_mul_exp_neg_nat_mul K (neg_pos.mpr hw)).comp_injective
+      Nat.succ_injective
+    have He : ∀ n : ℕ, (1 + (n : ℝ)) ^ K * Real.exp (w.re * n) =
+        Real.exp (-w.re) * ((n + 1 : ℕ) : ℝ) ^ K *
+          Real.exp (-(-w.re) * ((n + 1 : ℕ) : ℝ)) := by
+      intro n
+      simp only [neg_neg, Nat.cast_succ, mul_assoc]
+      rw [add_comm 1 (n : ℝ), mul_left_comm, ← Real.exp_add]
+      congr 2
+      ring
+    exact (H.mul_left (Real.exp (-w.re))).congr (by
+      intro n
+      simpa only [Function.comp_apply, mul_assoc] using (He n).symm)
+  have hBig : Asymptotics.IsBigO atTop
+      (fun n : ℕ => ‖residue (meijerGKernelLog P w) (x + (n : ℂ))‖)
+      (fun n : ℕ => (1 + (n : ℝ)) ^ K * Real.exp (w.re * n)) :=
+    Asymptotics.IsBigO.of_bound (r * D) (by
+      filter_upwards [hRes] with n hn
+      have H : 0 ≤ (1 + (n : ℝ)) ^ K * Real.exp (w.re * n) := by positivity
+      rw [Real.norm_of_nonneg (norm_nonneg _), Real.norm_of_nonneg H]
+      exact hn)
+  exact summable_of_isBigO_nat hS hBig
+
+private theorem summable_meijerGKernelLog_residue_rightPoleSet (P : MeijerGParameters)
+    (hP : P.Valid) (hpq : P.p = P.q) {w : ℂ} (hw : w.re < 0) :
+    Summable (fun z : rightPoleSet P => residue (meijerGKernelLog P w) z.1) := by
+  let c (i : Fin P.m × ℕ) := ‖residue (meijerGKernelLog P w) (rightPoleRepresentative P hP i).1‖
+  have hc : Summable c := (summable_prod_of_nonneg fun _ => norm_nonneg _).mpr (by
+    constructor
+    · intro j
+      have hj : P.b[j.val]! ∈ P.b.take P.m :=
+        (MeijerGParameters.mem_take_bottom_iff hP).mpr ⟨j, rfl⟩
+      change Summable (fun n : ℕ => ‖residue (meijerGKernelLog P w) (P.b[j.val]! + (n : ℂ))‖)
+      exact summable_norm_meijerGKernelLog_residue_rightPole P hP hpq hw hj
+    · exact (hasSum_fintype _).summable)
+  obtain ⟨rep, hrep⟩ := (rightPoleRepresentative_surjective P hP).hasRightInverse
+  have hs : Summable (fun z : rightPoleSet P => c (rep z)) := hc.comp_injective hrep.injective
+  apply Summable.of_norm
+  exact hs.congr fun z => by simp only [c, hrep z]
+
+private theorem exists_rightPole_residue_circle (P : MeijerGParameters)
+    (hP : P.Valid) (w : ℂ) (p : rightPoleSet P) :
+    ∃ K : TauCeti.Contour.Cycle, K.IsIn P.poleDomain ∧
+      (∀ z ∉ P.poleDomain, Cycle.windingNumber z K = if z = p.1 then 1 else 0) ∧
+      Cycle.integral (meijerGKernelLog P w) K =
+        (2 * (π : ℂ) * I) * residue (meijerGKernelLog P w) p.1 := by
+  rcases p with ⟨p, x, hx, n, rfl⟩
+  let p := x + (n : ℂ)
+  let Q : MeijerGParameters := { P with m := 0 }
+  have hQ : p ∈ Q.poleDomain := by
+    refine ⟨by simp [Q], fun a ha k he => ?_⟩
+    exact hP.2.2 a ha x hx (n + k) (by dsimp only [p] at he; push_cast; linear_combination -he)
+  obtain ⟨ε, hε, hBall⟩ := Metric.isOpen_iff.mp Q.isOpen_poleDomain p hQ
+  obtain ⟨δ, hδ, hSep⟩ := exists_dist_min_intTranslate (P.b.take P.m)
+  let r := min (ε / 2) δ
+  have hr : 0 < r := lt_min (half_pos hε) hδ
+  have hrε : r < ε := (min_le_left _ _).trans_lt (by linarith)
+  have hrδ : r ≤ δ := min_le_right _ _
+  have hD {z : ℂ} (hz : z ∈ closedBall p r) (hne : z ≠ p) : z ∈ P.poleDomain := by
+    have hu := hBall (Metric.mem_ball.mpr ((Metric.mem_closedBall.mp hz).trans_lt hrε))
+    refine ⟨fun b hb k he => ?_, hu.2⟩
+    have hX : x ≠ b + (((k : ℤ) - (n : ℤ)) : ℂ) := by
+      push_cast
+      intro hx'
+      exact hne (by dsimp only [p]; linear_combination he - hx')
+    have H := hSep x hx b hb ((k : ℤ) - n)
+      (by simpa only [Int.cast_sub, Int.cast_natCast] using hX)
+    have hNorm : ‖z - p‖ ≤ r := by simpa [dist_eq_norm] using hz
+    have hEq : z - p = -(x - (b + (((k : ℤ) - (n : ℤ)) : ℂ))) := by
+      dsimp only [p]
+      push_cast
+      linear_combination he
+    rw [hEq, norm_neg] at hNorm
+    exact H.not_ge (by simpa only [Int.cast_sub, Int.cast_natCast] using hNorm.trans hrδ)
+  have hne {z : ℂ} (hz : z ∈ sphere p r) : z ≠ p := fun h =>
+    hr.ne' (by simpa only [h, dist_self] using (Metric.mem_sphere.mp hz).symm)
+  refine ⟨circleCycle p r, ?_, ?_, ?_⟩
+  · rw [Cycle.isIn_iff, Cycle.trace_circleCycle, abs_of_pos hr]
+    exact fun z hz => hD (Metric.sphere_subset_closedBall hz) (hne hz)
+  · intro z hz
+    change Cycle.windingNumber z (circleCycle p r) = if z = p then 1 else 0
+    by_cases h : z = p
+    · rw [ite_eq_left h, h]
+      exact Cycle.windingNumber_circleCycle_eq_one_of_dist_lt (by rwa [dist_self])
+    · rw [ite_eq_right h]
+      exact Cycle.windingNumber_circleCycle_eq_zero_of_lt_dist hr.le
+        (lt_of_not_ge fun H => hz (hD (Metric.mem_closedBall.mpr H) h))
+  · rw [Cycle.integral_circleCycle]
+    exact circleIntegral_eq_residue (mem_ball_self hr) (meromorphicAt_meijerGKernelLog P w p)
+      (fun z hz hne => (differentiableOn_meijerGKernelLog P w).analyticOnNhd
+        P.isOpen_poleDomain z (hD hz hne))
+
+/-- For equal parameter counts and a log argument in the left half-plane, the Meijer G value is
+the sum of the signed residues at the distinct bottom poles. -/
+theorem meijerG_hasSum_neg_residue_rightPoleSet (P : MeijerGParameters)
+    (hP : P.Valid) (hpq : P.p = P.q) (hp : 1 ≤ P.p) {w : ℂ} (hw : w.re < 0) :
+    HasSum (fun z : rightPoleSet P => -residue (meijerGKernelLog P w) z.1) (meijerGLog P w) := by
+  let c := ∑' z : rightPoleSet P, -residue (meijerGKernelLog P w) z.1
+  have hc : HasSum (fun z : rightPoleSet P => -residue (meijerGKernelLog P w) z.1) c :=
+    (summable_meijerGKernelLog_residue_rightPoleSet P hP hpq hw).neg.hasSum
+  obtain ⟨L, hkind, hL⟩ := meijerG_contour_exists P hP .rightLoop
+  have hReg : MeijerGContourRegion P L.kind w := by rw [hkind]; exact Or.inr ⟨hpq, hp, hw⟩
+  have hI := meijerG_integral_eq_of_distinct_right_residue_sum hL hkind hReg hc (fun z => by
+    obtain ⟨K, hK, hW, hR⟩ := exists_rightPole_residue_circle P hP w z
+    exact ⟨K, hK, hW, hR.trans (by ring)⟩)
+  have he : meijerGLog P w = c := by
+    have H : MeijerGHasValueLog P w ((2 * π * I)⁻¹ *
+        ∫ t : ℝ, deriv L.path t * meijerGKernelLog P w (L.path t)) :=
+      ⟨L, hL, hReg, meijerG_contour_integrable hL hReg, rfl⟩
+    rw [meijerGLog_eq_of_value H, hI, ← mul_assoc,
+      inv_mul_cancel₀ (by simp [Real.pi_ne_zero]), one_mul]
+  rwa [he]
+
+end
 
 end DLMF.Hypergeometric

@@ -177,14 +177,13 @@ private theorem enorm_deriv_sqrt_abs_mul {f : ℝ → ℂ} {x : ℝ}
     field_simp [Complex.ofReal_ne_zero.mpr hp.ne']
     linear_combination 2 * deriv f x * hs'
 
-/-- The variation of a square-root-weighted differentiable function is half the integral
-of the norm of its scaled Euler derivative. -/
-theorem integral_norm_eulerDerivative_eq_two_mul_variation {f : ℝ → ℂ} {d s : Set ℝ}
-    (hd : IsOpen d) (hf : ContDiffOn ℝ 1 f d) (hs : MeasurableSet s) (hord : s.OrdConnected)
-    (hsd : s ⊆ d) (hBV : BoundedVariationOn (fun x => (Real.sqrt |x| : ℂ) * f x) s) :
-    IntegrableOn (fun x => ‖f x + 2 * (x : ℂ) * deriv f x‖ / Real.sqrt |x|) s ∧
-      (∫ x in s, ‖f x + 2 * (x : ℂ) * deriv f x‖ / Real.sqrt |x|) =
-        2 * (eVariationOn (fun x => (Real.sqrt |x| : ℂ) * f x) s).toReal := by
+/-- The extended variation of a square-root-weighted differentiable function equals
+the integral of the extended norm of its scaled Euler derivative. -/
+theorem eVariationOn_sqrt_abs_mul_eq_lintegral_eNorm_eulerDerivative
+    {f : ℝ → ℂ} {d s : Set ℝ} (hd : IsOpen d) (hf : ContDiffOn ℝ 1 f d)
+    (hs : MeasurableSet s) (hord : s.OrdConnected) (hsd : s ⊆ d) :
+    eVariationOn (fun x => (Real.sqrt |x| : ℂ) * f x) s =
+      ∫⁻ x in s, ‖(f x + 2 * (x : ℂ) * deriv f x) / (2 * (Real.sqrt |x| : ℂ))‖ₑ := by
   let F : ℝ → ℂ := fun x => (Real.sqrt |x| : ℂ) * f x
   let g : ℝ → ℂ := fun x => (f x + 2 * (x : ℂ) * deriv f x) / (2 * (Real.sqrt |x| : ℂ))
   have hAC (a : ℝ) (ha : a ∈ s) (b : ℝ) (hb : b ∈ s) (_ : a ≤ b) :
@@ -194,7 +193,7 @@ theorem integral_norm_eulerDerivative_eq_two_mul_variation {f : ℝ → ℂ} {d 
     have h : AbsolutelyContinuousOnInterval (fun x : ℝ => (Real.sqrt |x| : ℂ)) a b :=
       Complex.isometry_ofReal.lipschitzWith.comp_absolutelyContinuousOnInterval
         (absolutelyContinuousOnInterval_sqrt_abs a b)
-    exact (h.smul H).congr (by intro t ht; rfl)
+    exact (h.smul H).congr (by intro t _; rfl)
   have hV := eVariationOn_eq_lintegral_eNorm_deriv hs hord hAC
   have hAE : (fun x => ‖deriv F x‖ₑ) =ᵐ[volume.restrict s] fun x => ‖g x‖ₑ := by
     have hne : ∀ᵐ x : ℝ ∂volume.restrict s, x ≠ 0 :=
@@ -202,7 +201,19 @@ theorem integral_norm_eulerDerivative_eq_two_mul_variation {f : ℝ → ℂ} {d 
     filter_upwards [hne, ae_restrict_mem hs] with x hxn hxs
     exact enorm_deriv_sqrt_abs_mul hxn
       ((hf.differentiableOn (by norm_num) x (hsd hxs)).differentiableAt (hd.mem_nhds (hsd hxs)))
-  rw [lintegral_congr_ae hAE] at hV
+  exact hV.trans (lintegral_congr_ae hAE)
+
+/-- The variation of a square-root-weighted differentiable function is half the integral
+of the norm of its scaled Euler derivative. -/
+theorem integral_norm_eulerDerivative_eq_two_mul_variation {f : ℝ → ℂ} {d s : Set ℝ}
+    (hd : IsOpen d) (hf : ContDiffOn ℝ 1 f d) (hs : MeasurableSet s) (hord : s.OrdConnected)
+    (hsd : s ⊆ d) (hBV : BoundedVariationOn (fun x => (Real.sqrt |x| : ℂ) * f x) s) :
+    IntegrableOn (fun x => ‖f x + 2 * (x : ℂ) * deriv f x‖ / Real.sqrt |x|) s ∧
+      (∫ x in s, ‖f x + 2 * (x : ℂ) * deriv f x‖ / Real.sqrt |x|) =
+        2 * (eVariationOn (fun x => (Real.sqrt |x| : ℂ) * f x) s).toReal := by
+  let g : ℝ → ℂ := fun x => (f x + 2 * (x : ℂ) * deriv f x) / (2 * (Real.sqrt |x| : ℂ))
+  have hV : _ = ∫⁻ x in s, ‖g x‖ₑ :=
+    eVariationOn_sqrt_abs_mul_eq_lintegral_eNorm_eulerDerivative hd hf hs hord hsd
   have hfm : AEStronglyMeasurable f (volume.restrict s) :=
     (hf.continuousOn.mono hsd).aestronglyMeasurable hs
   have hgm : AEStronglyMeasurable g (volume.restrict s) := by

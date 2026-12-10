@@ -12,6 +12,7 @@ public import DLMF.GeneralizedHypergeometric.Basic.BilateralAndBarnes
 public import DLMF.GeneralizedHypergeometric.Basic.SeriesProperties
 public import DLMF.GeneralizedHypergeometric.Basic.MeijerG
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
+public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationBoundary
 
 /-!
 # Definitions of generalized hypergeometric functions and branches
@@ -23,5 +24,6 @@ bilateral series and Barnes integrals (`DLMF.GeneralizedHypergeometric.Basic.Bil
 the series facts of §16.2 (`DLMF.GeneralizedHypergeometric.Basic.SeriesProperties`), the
 Meijer G function of §16.17 (`DLMF.GeneralizedHypergeometric.Basic.MeijerG`), and the existence
 and analyticity of the principal continuation for all complex parameters with `p = q + 1`
-(`DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence`).
+(`DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence`). The upper and lower
+boundary limits are in `DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationBoundary`.
 -/

@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Parametric integrals along paths
@@ -27,6 +28,8 @@ the elementary bounds used to apply it.
 * `hasDerivAt_intervalIntegral_mul_comp_path`: differentiation under the integral sign along a
   path, for jointly continuous `Φ` and `∂_z Φ`.
 * `continuousOn_intervalIntegral_mul_comp_path`: continuity of such parametric integrals.
+* `MeasureTheory.intervalIntegral_integral_swap_continuous`: Fubini for jointly continuous
+  kernels on compact intervals.
 * `intervalIntegral_integral_swap_zero_one`: Fubini on `[0, 1]²` for a continuous kernel times
   bounded measurable weights.
 -/
@@ -191,3 +194,19 @@ theorem intervalIntegral_integral_swap_zero_one {A : ℝ → ℝ → ℂ}
   exact mul_le_mul (mul_le_mul hb (hM₁ _ h1) (norm_nonneg _) ((norm_nonneg _).trans hb))
     (hM₂ _ h2) (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans hb)
       ((norm_nonneg _).trans (hM₁ _ h1)))
+
+namespace MeasureTheory
+
+/-- Switch the order of integration of a jointly continuous kernel on a compact rectangle. -/
+theorem intervalIntegral_integral_swap_continuous {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {f : ℝ → ℝ → E} (hf : Continuous (Function.uncurry f))
+    {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
+    (∫ x in a..b, ∫ y in c..d, f x y) = ∫ y in c..d, ∫ x in a..b, f x y := by
+  simp only [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd]
+  refine integral_integral_swap ?_
+  rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
+  exact (hf.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
+
+end MeasureTheory

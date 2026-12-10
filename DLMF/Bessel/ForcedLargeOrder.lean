@@ -16,6 +16,8 @@ import DLMF.Bessel.Basic.SecondKind
 import DLMF.Bessel.Basic.Equation
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import DLMF.Bessel.Basic.RegularizedSeries
+import all DLMF.Bessel.ForcedLargeOrder.GreenKernel
+import all DLMF.Bessel.ForcedLargeOrder.GreenRepresentation
 
 /-!
 # Forced modified Bessel equations at large order
@@ -139,14 +141,14 @@ theorem forcedModifiedBesselPartialSum_residual (m N : ℕ) {ν z : ℂ}
   let U : ℕ → ℂ := fun n => forcedModifiedBesselCoefficient m n z / ν ^ (2 * n)
   have hd1 : deriv L z = ∑ n ∈ Finset.range N,
       deriv (forcedModifiedBesselCoefficient m n) z / ν ^ (2 * n + 2) := by
-    exact (HasDerivAt.fun_sum fun n hn =>
+    exact (HasDerivAt.fun_sum fun n _ =>
       (analyticAt_forcedModifiedBesselCoefficient m n hz).differentiableAt.hasDerivAt.div_const
         (ν ^ (2 * n + 2))).deriv
   have hd2 : deriv (deriv L) z = ∑ n ∈ Finset.range N,
       deriv (deriv (forcedModifiedBesselCoefficient m n)) z / ν ^ (2 * n + 2) := by
     have hh := iteratedDeriv_fun_sum (n := 2) (x := z) (I := Finset.range N)
       (f := fun n w => forcedModifiedBesselCoefficient m n w / ν ^ (2 * n + 2))
-      (fun n hn => ((analyticAt_forcedModifiedBesselCoefficient m n hz).div_const).contDiffAt)
+      (fun n _ => ((analyticAt_forcedModifiedBesselCoefficient m n hz).div_const).contDiffAt)
     simp_rw [iteratedDeriv_div_const] at hh
     simpa only [iteratedDeriv_succ, iteratedDeriv_zero] using hh
   have hrec (n : ℕ) :
@@ -166,7 +168,7 @@ theorem forcedModifiedBesselPartialSum_residual (m N : ℕ) {ν z : ℂ}
     rw [pow_add] at *
     field_simp [hν] at hp ⊢
     linear_combination hp
-  have hs := Finset.sum_congr (s₁ := Finset.range N) rfl (fun n hn => hterm n)
+  have hs := Finset.sum_congr (s₁ := Finset.range N) rfl (fun n _ => hterm n)
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum] at hs
   rw [← Finset.sum_sub_distrib, Finset.sum_range_sub] at hs
   rw [← hd1, ← hd2] at hs
@@ -203,7 +205,7 @@ theorem integrable_forcedModifiedBesselParticular (m : ℕ) {ν : ℝ} (hν : 0 
   let κ : ℝ := β / 2
   let C : ℝ := Real.Gamma ν * (β / 4) ^ (-ν)
   have hβ : 0 < β := mul_pos hν hz
-  have hκ : 0 < κ := by dsimp only [κ]; positivity
+  have hκ : 0 < κ := div_pos hβ (by norm_num)
   have hΓ : 0 < Real.Gamma ν := Real.Gamma_pos_of_pos hν
   have hC : 0 ≤ C := mul_nonneg hΓ.le (Real.rpow_nonneg (by positivity) _)
   have hreal (t : ℝ) : (((ν : ℂ) * z * t).re) = β * t := by
@@ -389,6 +391,463 @@ theorem forcedModifiedBesselParticular_equation (m : ℕ) {ν : ℝ} (hν : 0 < 
     z ^ (m + 1) * hW'
 
 
+namespace ForcedExpansion
+
+open Filter
+
+/-- The rational variable in which the large-order coefficients are polynomial. -/
+private def profileVariable (z : ℂ) : ℂ := z ^ 2 / quadratic z
+
+/-- The explicit vanishing and decay factor of a forced coefficient. -/
+private def profileFactor (m n : ℕ) (z : ℂ) : ℂ := z ^ (m + 1) / quadratic z ^ (n + 1)
+
+/-- The normalized rational form of a forced coefficient. -/
+private def profile (m n : ℕ) (P : Polynomial ℂ) (z : ℂ) : ℂ :=
+  profileFactor m n z * P.eval (profileVariable z)
+
+/-- The Euler derivative acts on the polynomial factor by a first-order operator. -/
+private def eulerPolynomial (m n : ℕ) (P : Polynomial ℂ) : Polynomial ℂ :=
+  (Polynomial.C ((m : ℂ) + 1) - Polynomial.C (2 * ((n : ℂ) + 1)) * Polynomial.X) * P +
+    Polynomial.C 2 * Polynomial.X * (1 - Polynomial.X) * P.derivative
+
+/-- The derivative of the quadratic governing the scaled equation. -/
+private lemma hasDerivAt_quadratic (z : ℂ) : HasDerivAt quadratic (2 * z) z := by
+  unfold quadratic
+  simpa only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] using
+    (hasDerivAt_pow 2 z).const_add (1 : ℂ)
+
+/-- The derivative of the rational variable away from the turning points. -/
+private lemma hasDerivAt_profileVariable {z : ℂ} (hD : quadratic z ≠ 0) :
+    HasDerivAt profileVariable (2 * z / quadratic z ^ 2) z := by
+  have H := (hasDerivAt_pow 2 z).fun_div (hasDerivAt_quadratic z) hD
+  change HasDerivAt profileVariable _ z at H
+  refine H.congr_deriv ?_
+  simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+  unfold quadratic
+  ring
+
+/-- The derivative of the explicit rational prefactor. -/
+private lemma hasDerivAt_profileFactor (m n : ℕ) {z : ℂ} (hz : z ≠ 0) (hD : quadratic z ≠ 0) :
+    HasDerivAt (profileFactor m n)
+      (profileFactor m n z * ((m : ℂ) + 1 - 2 * ((n : ℂ) + 1) * profileVariable z) / z) z := by
+  have H := (hasDerivAt_pow (m + 1) z).fun_div
+    ((hasDerivAt_quadratic z).fun_pow (n + 1)) (pow_ne_zero _ hD)
+  change HasDerivAt (profileFactor m n) _ z at H
+  refine H.congr_deriv ?_
+  simp only [profileFactor, profileVariable, Nat.add_one_sub_one, Nat.cast_add, Nat.cast_one,
+    pow_succ (quadratic z) n, pow_succ z m]
+  field_simp
+
+/-- The Euler derivative preserves the polynomial-profile form. -/
+private lemma hasDerivAt_profile (m n : ℕ) (P : Polynomial ℂ) {z : ℂ}
+    (hz : z ≠ 0) (hD : quadratic z ≠ 0) :
+    HasDerivAt (profile m n P) (profile m n (eulerPolynomial m n P) z / z) z := by
+  have H := (hasDerivAt_profileFactor m n hz hD).fun_mul
+    ((P.hasDerivAt (profileVariable z)).comp z (hasDerivAt_profileVariable hD))
+  change HasDerivAt (profile m n P) _ z at H
+  refine H.congr_deriv ?_
+  simp only [profile, eulerPolynomial, Polynomial.eval_add, Polynomial.eval_sub,
+    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one,
+    Function.comp_apply]
+  have hv : z * (2 * z / quadratic z ^ 2) = 2 * profileVariable z * (1 - profileVariable z) := by
+    unfold profileVariable quadratic
+    have hh : 1 + z ^ 2 ≠ 0 := hD
+    field_simp
+    ring
+  rw [eq_div_iff hz]
+  calc
+    _ = profileFactor m n z * ((m : ℂ) + 1 - 2 * ((n : ℂ) + 1) * profileVariable z) *
+          P.eval (profileVariable z) +
+        profileFactor m n z * P.derivative.eval (profileVariable z) *
+          (z * (2 * z / quadratic z ^ 2)) := by
+      field_simp
+    _ = _ := by rw [hv]; ring
+
+/-- Applying the Euler derivative twice acts twice on the polynomial. -/
+private lemma profile_euler_second (m n : ℕ) (P : Polynomial ℂ) {z : ℂ}
+    (hz : z ≠ 0) (hD : quadratic z ≠ 0) :
+    z ^ 2 * deriv (deriv (profile m n P)) z + z * deriv (profile m n P) z =
+      profile m n (eulerPolynomial m n (eulerPolynomial m n P)) z := by
+  let Q := eulerPolynomial m n P
+  have he : deriv (profile m n P) =ᶠ[𝓝 z] fun w => profile m n Q w / w := by
+    have hc : Continuous quadratic := by unfold quadratic; fun_prop
+    filter_upwards [continuous_id.continuousAt.eventually_ne hz, hc.continuousAt.eventually_ne hD]
+      with w hw hDw
+    exact (hasDerivAt_profile m n P hw hDw).deriv
+  rw [he.deriv_eq]
+  have H := ((hasDerivAt_profile m n Q hz hD).fun_div (hasDerivAt_id z) hz).deriv
+  simp only [id_eq] at H
+  rw [H, (hasDerivAt_profile m n P hz hD).deriv]
+  change z ^ 2 * ((profile m n (eulerPolynomial m n Q) z / z * z - profile m n Q z * 1) / z ^ 2) +
+      z * (profile m n Q z / z) = profile m n (eulerPolynomial m n Q) z
+  field_simp
+  ring
+
+/-- All forced coefficients have the rational polynomial-profile form. -/
+private lemma exists_profile_forcedCoefficient (m n : ℕ) :
+    ∃ P : Polynomial ℂ, ∀ z : ℂ, z ≠ 0 → quadratic z ≠ 0 →
+      forcedModifiedBesselCoefficient m n z = profile m n P z := by
+  induction n with
+  | zero =>
+      exact ⟨-1, fun z _ _ => by simp [profile, profileFactor, quadratic, neg_div]⟩
+  | succ n ih =>
+      obtain ⟨P, hP⟩ := ih
+      let Q := eulerPolynomial m n (eulerPolynomial m n P)
+      refine ⟨Q, fun z hz hD => ?_⟩
+      have hc : Continuous quadratic := by unfold quadratic; fun_prop
+      have he : forcedModifiedBesselCoefficient m n =ᶠ[𝓝 z] profile m n P := by
+        filter_upwards [continuous_id.continuousAt.eventually_ne hz,
+          hc.continuousAt.eventually_ne hD] with w hw hDw
+        exact hP w hw hDw
+      have hd : deriv (forcedModifiedBesselCoefficient m n) =ᶠ[𝓝 z] deriv (profile m n P) :=
+        he.deriv
+      rw [forcedModifiedBesselCoefficient_succ, hd.deriv_eq, he.deriv_eq,
+        profile_euler_second m n P hz hD]
+      change profile m n Q z / quadratic z = profile m (n + 1) Q z
+      simp only [profile, profileFactor, pow_succ (quadratic z) (n + 1)]
+      field_simp
+
+/-- The rational variable stays bounded in a closed right subsector. -/
+private lemma norm_profileVariable_le {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2)
+    {z : ℂ} (hz : z ≠ 0) (harg : |z.arg| ≤ π / 2 - δ) :
+    ‖profileVariable z‖ ≤ (Real.sin δ)⁻¹ := by
+  have hsin := sin_margin_pos hδ hδπ
+  have hD := norm_quadratic_lower hδ hz harg
+  have hD0 := norm_pos_iff.mpr (quadratic_ne_zero (re_pos_of_arg_bound hδ hz harg))
+  rw [profileVariable, norm_div, norm_pow, div_le_iff₀ hD0, ← div_eq_inv_mul, le_div_iff₀ hsin]
+  nlinarith only [hD, hsin]
+
+/-- The coefficient profile vanishes at zero and grows at most polynomially at infinity. -/
+private lemma exists_norm_profile_le (m n : ℕ) (P : Polynomial ℂ)
+    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
+      ‖profile m n P z‖ ≤ C * ‖z‖ ^ (m + 1) / (1 + ‖z‖ ^ 2) := by
+  let r := (Real.sin δ)⁻¹
+  have hr : 0 < r := inv_pos.mpr (sin_margin_pos hδ hδπ)
+  have hc : Continuous (fun z : ℂ => ‖P.eval z‖) := P.differentiable.continuous.norm
+  let S := Metric.closedBall (0 : ℂ) r
+  have hS : S.Nonempty := ⟨0, Metric.mem_closedBall_self hr.le⟩
+  obtain ⟨v, _, hmax⟩ := (isCompact_closedBall (0 : ℂ) r).exists_isMaxOn hS hc.continuousOn
+  let M := ‖P.eval v‖ + 1
+  let C := M / (Real.sin δ) ^ (n + 1)
+  refine ⟨C, by dsimp only [C, M]; positivity [sin_margin_pos hδ hδπ], fun z hz harg => ?_⟩
+  have he : ‖P.eval (profileVariable z)‖ ≤ M := by
+    have hmem : profileVariable z ∈ S := by
+      simpa only [S, Metric.mem_closedBall, dist_zero_right, r] using
+        norm_profileVariable_le hδ hδπ hz harg
+    exact (hmax hmem).trans (by dsimp only [M]; linarith)
+  have hden := norm_quadratic_lower hδ hz harg
+  have hbase : 1 ≤ 1 + ‖z‖ ^ 2 := le_add_of_nonneg_right (sq_nonneg _)
+  have hpow : 1 + ‖z‖ ^ 2 ≤ (1 + ‖z‖ ^ 2) ^ (n + 1) := by
+    calc
+      1 + ‖z‖ ^ 2 = (1 + ‖z‖ ^ 2) ^ (1 : ℕ) := by rw [pow_one]
+      _ ≤ _ := pow_le_pow_right₀ hbase (by omega)
+  have hpow' : (Real.sin δ) ^ (n + 1) * (1 + ‖z‖ ^ 2) ≤ ‖quadratic z‖ ^ (n + 1) :=
+    (mul_le_mul_of_nonneg_left hpow (by positivity [sin_margin_pos hδ hδπ])).trans
+      (by rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity [sin_margin_pos hδ hδπ]) hden _)
+  have hp0 : 0 < (Real.sin δ) ^ (n + 1) * (1 + ‖z‖ ^ 2) := by
+    positivity [sin_margin_pos hδ hδπ]
+  rw [profile, profileFactor, norm_mul, norm_div, norm_pow, norm_pow]
+  calc
+    ‖z‖ ^ (m + 1) / ‖quadratic z‖ ^ (n + 1) * ‖P.eval (profileVariable z)‖ ≤
+        ‖z‖ ^ (m + 1) / ((Real.sin δ) ^ (n + 1) * (1 + ‖z‖ ^ 2)) * M :=
+      mul_le_mul (div_le_div_of_nonneg_left (by positivity) hp0 hpow') he (norm_nonneg _)
+        (by positivity)
+    _ = _ := by dsimp only [C]; rw [div_mul_eq_mul_div, ← div_div]; ring
+
+/-- A uniform right-sector bound for the forced coefficients. -/
+private lemma exists_norm_forcedCoefficient_le (m n : ℕ)
+    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) :
+    ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
+      ‖forcedModifiedBesselCoefficient m n z‖ ≤ C * ‖z‖ ^ (m + 1) / (1 + ‖z‖ ^ 2) := by
+  obtain ⟨P, hP⟩ := exists_profile_forcedCoefficient m n
+  obtain ⟨C, hC, hbound⟩ := exists_norm_profile_le m n P hδ hδπ
+  exact ⟨C, hC, fun z hz harg => by
+    rw [hP z hz (quadratic_ne_zero (re_pos_of_arg_bound hδ hz harg))]
+    exact hbound z hz harg⟩
+
+/-- The Green formula with a monomial source gives the selected particular solution. -/
+private lemma greenIntegral_power (m : ℕ) (ν : ℝ) (z : ℂ) :
+    greenIntegral ν z (fun w => w ^ (m + 1)) = forcedModifiedBesselParticular m ν z := by
+  have he (s : ℝ) (hs : 0 < s) : ((s : ℂ) * z) ^ (m + 1) / (s : ℂ) =
+      z ^ (m + 1) * (s : ℂ) ^ m := by
+    have hs0 : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs.ne'
+    rw [mul_pow, pow_succ (s : ℂ)]
+    field_simp
+  have hu : (∫ s in Ioi (1 : ℝ), upperIntegrand ν z (fun w => w ^ (m + 1)) s) =
+      z ^ (m + 1) * besselI ν (ν * z) *
+        ∫ s : ℝ in Ioi 1, besselK ν (ν * z * s) * (s : ℂ) ^ m := by
+    rw [← integral_const_mul]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro s hs
+    simp only [upperIntegrand, lowerWave, upperWave, ofReal_one, one_mul, mul_div_assoc, he s
+      (zero_lt_one.trans (mem_Ioi.mp hs))]
+    rw [show (ν : ℂ) * ((s : ℂ) * z) = ν * z * s by ring]
+    ring
+  have hl : (∫ s in (0 : ℝ)..1, lowerIntegrand ν z (fun w => w ^ (m + 1)) s) =
+      z ^ (m + 1) * besselK ν (ν * z) *
+        ∫ s : ℝ in 0..1, besselI ν (ν * z * s) * (s : ℂ) ^ m := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+    intro s hs
+    simp only [lowerIntegrand, lowerWave, upperWave, ofReal_one, one_mul, mul_div_assoc, he s hs.1]
+    rw [show (ν : ℂ) * ((s : ℂ) * z) = ν * z * s by ring]
+    ring
+  rw [greenIntegral, hu, hl, forcedModifiedBesselParticular_def]
+  ring
+
+/-- The finite inverse-even-power approximation to the forced solution. -/
+private def forcedTruncation (m N : ℕ) (ν : ℝ) (z : ℂ) : ℂ :=
+  ∑ n ∈ Finset.range N, forcedModifiedBesselCoefficient m n z / (ν : ℂ) ^ (2 * n + 2)
+
+/-- The forcing left after substituting the finite approximation. -/
+private def forcedResidual (m N : ℕ) (ν : ℝ) (z : ℂ) : ℂ :=
+  quadratic z * forcedModifiedBesselCoefficient m N z / (ν : ℂ) ^ (2 * N)
+
+/-- The finite approximation is analytic away from the two turning points. -/
+private lemma analyticAt_forcedTruncation (m N : ℕ) (ν : ℝ) {z : ℂ} (hD : quadratic z ≠ 0) :
+    AnalyticAt ℂ (forcedTruncation m N ν) z :=
+  Finset.analyticAt_fun_sum _ fun n _ =>
+    (analyticAt_forcedModifiedBesselCoefficient m n hD).div_const
+
+/-- The truncated series satisfies the equation with its exact residual. -/
+private lemma scaledOperator_forcedTruncation_eq (m N : ℕ) {ν : ℝ} (hν : 0 < ν)
+    {z : ℂ} (hD : quadratic z ≠ 0) :
+    scaledOperator ν (forcedTruncation m N ν) z = z ^ (m + 1) + forcedResidual m N ν z := by
+  rw [scaledOperator_eq (analyticAt_forcedTruncation m N ν hD)]
+  have H := forcedModifiedBesselPartialSum_residual m N (ν := (ν : ℂ))
+    (ofReal_ne_zero.mpr hν.ne') (z := z) hD
+  change z ^ 2 * deriv (deriv (forcedTruncation m N ν)) z + z * deriv (forcedTruncation m N ν) z -
+    (ν : ℂ) ^ 2 * quadratic z * forcedTruncation m N ν z - z ^ (m + 1) =
+    forcedResidual m N ν z at H
+  exact sub_eq_iff_eq_add'.1 H
+
+/-- The Euler derivative distributes over the truncation. -/
+private lemma eulerDerivative_forcedTruncation_eq_sum (m N : ℕ) (ν : ℝ)
+    {z : ℂ} (hD : quadratic z ≠ 0) :
+    eulerDerivative (forcedTruncation m N ν) z = ∑ n ∈ Finset.range N,
+      eulerDerivative (forcedModifiedBesselCoefficient m n) z / (ν : ℂ) ^ (2 * n + 2) := by
+  have H := (HasDerivAt.fun_sum (u := Finset.range N) fun n _ =>
+      ((analyticAt_forcedModifiedBesselCoefficient m n hD).differentiableAt.hasDerivAt).div_const
+        ((ν : ℂ) ^ (2 * n + 2))).deriv
+  change deriv (forcedTruncation m N ν) z = _ at H
+  rw [eulerDerivative, H, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun _ _ => (mul_div_assoc _ _ _).symm
+
+/-- The coefficient and its Euler derivative have the same polynomial growth bound. -/
+private lemma exists_norm_coefficient_and_eulerDeriv_le (m n : ℕ)
+    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
+      ‖forcedModifiedBesselCoefficient m n z‖ +
+      ‖eulerDerivative (forcedModifiedBesselCoefficient m n) z‖ ≤ B * ‖z‖ ^ (m + 1) := by
+  obtain ⟨P, hP⟩ := exists_profile_forcedCoefficient m n
+  obtain ⟨A, hA, hB⟩ := exists_norm_profile_le m n P hδ hδπ
+  obtain ⟨C, hC, hD⟩ := exists_norm_profile_le m n (eulerPolynomial m n P) hδ hδπ
+  refine ⟨A + C, by positivity, fun z hz harg => ?_⟩
+  have hQ := quadratic_ne_zero (re_pos_of_arg_bound hδ hz harg)
+  have he : forcedModifiedBesselCoefficient m n =ᶠ[𝓝 z] profile m n P := by
+    have hc : Continuous quadratic := by unfold quadratic; fun_prop
+    filter_upwards [continuous_id.continuousAt.eventually_ne hz, hc.continuousAt.eventually_ne hQ]
+      with w hw hDw
+    exact hP w hw hDw
+  rw [hP z hz hQ, eulerDerivative, he.deriv_eq, (hasDerivAt_profile m n P hz hQ).deriv,
+    mul_div_cancel₀ _ hz]
+  calc
+    _ ≤ A * ‖z‖ ^ (m + 1) / (1 + ‖z‖ ^ 2) + C * ‖z‖ ^ (m + 1) / (1 + ‖z‖ ^ 2) :=
+      add_le_add (hB z hz harg) (hD z hz harg)
+    _ = (A + C) * ‖z‖ ^ (m + 1) / (1 + ‖z‖ ^ 2) := by ring
+    _ ≤ _ := div_le_self (by positivity) (le_add_of_nonneg_right (sq_nonneg _))
+
+/-- The truncation and its Euler derivative have polynomial growth on the ray. -/
+private lemma exists_norm_forcedTruncation_atTop (m N : ℕ) {ν : ℝ} (hν : 0 < ν)
+    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) {z : ℂ} (hz : z ≠ 0) (harg : |z.arg| ≤ π / 2 - δ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ s : ℝ, 1 ≤ s →
+      ‖forcedTruncation m N ν ((s : ℂ) * z)‖ +
+      ‖eulerDerivative (forcedTruncation m N ν) ((s : ℂ) * z)‖ ≤ M * s ^ (m + 1) := by
+  choose B hB hbound using fun n => exists_norm_coefficient_and_eulerDeriv_le m n hδ hδπ
+  let c (n : ℕ) := B n / ν ^ (2 * n + 2)
+  let M := (∑ n ∈ Finset.range N, c n) * ‖z‖ ^ (m + 1)
+  have hc : ∀ n : ℕ, 0 ≤ c n := fun n => div_nonneg (hB n) (pow_nonneg hν.le _)
+  have hM : 0 ≤ M := mul_nonneg (Finset.sum_nonneg fun n _ => hc n) (by positivity)
+  refine ⟨M, hM, fun s hs => ?_⟩
+  have hs0 : 0 < s := zero_lt_one.trans_le hs
+  let w := (s : ℂ) * z
+  have hw : w ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hs0.ne') hz
+  have hargw : |arg w| ≤ π / 2 - δ := by dsimp only [w]; rwa [arg_real_mul _ hs0]
+  have hD := quadratic_ne_zero (re_pos_of_arg_bound hδ hw hargw)
+  rw [eulerDerivative_forcedTruncation_eq_sum m N ν hD, forcedTruncation]
+  refine (add_le_add (norm_sum_le _ _) (norm_sum_le _ _)).trans ?_
+  rw [← Finset.sum_add_distrib]
+  calc
+    _ ≤ ∑ n ∈ Finset.range N, c n * ‖w‖ ^ (m + 1) := by
+      apply Finset.sum_le_sum
+      intro n _
+      simp only [norm_div, norm_pow, norm_real, Real.norm_of_nonneg hν.le, ← add_div]
+      exact (div_le_div_of_nonneg_right (hbound n w hw hargw) (by positivity)).trans_eq (by
+        dsimp only [c]
+        ring)
+    _ = M * s ^ (m + 1) := by
+      rw [← Finset.sum_mul, show ‖w‖ = s * ‖z‖ by simp [w, Real.norm_of_nonneg hs0.le],
+        mul_pow]
+      dsimp only [M]
+      ring
+
+/-- The residual is continuous in the right half-plane. -/
+private lemma continuousAt_forcedResidual (m N : ℕ) (ν : ℝ) {w : ℂ} (hw : 0 < w.re) :
+    ContinuousAt (forcedResidual m N ν) w := by
+  have hq : ContinuousAt quadratic w := by unfold quadratic; fun_prop
+  exact (hq.mul (analyticAt_forcedModifiedBesselCoefficient m N
+    (quadratic_ne_zero hw)).continuousAt).div_const _
+
+/-- The quadratic in the residual cancels the coefficient's denominator bound. -/
+private lemma norm_forcedResidual_le (m N : ℕ) {ν : ℝ} (hν : 0 < ν) {A : ℝ}
+    {w : ℂ}
+    (h : ‖forcedModifiedBesselCoefficient m N w‖ ≤ A * ‖w‖ ^ (m + 1) / (1 + ‖w‖ ^ 2)) :
+    ‖forcedResidual m N ν w‖ ≤ A / ν ^ (2 * N) * ‖w‖ ^ (m + 1) := by
+  have hQ := norm_quadratic_upper w
+  rw [forcedResidual, norm_div, norm_mul, norm_pow, norm_real, Real.norm_of_nonneg hν.le]
+  refine (div_le_div_of_nonneg_right
+    (mul_le_mul hQ h (norm_nonneg _) (add_nonneg zero_le_one (sq_nonneg _)))
+    (by positivity)).trans_eq ?_
+  have hpos : 0 < 1 + ‖w‖ ^ 2 := by positivity
+  rw [← mul_div_assoc, mul_div_cancel_left₀ (A * ‖w‖ ^ (m + 1)) hpos.ne']
+  ring
+
+/-- The Green integral is additive for integrable ray sources. -/
+private lemma green_integrable_add {ν : ℝ} {z : ℂ} {R S : ℂ → ℂ}
+    (hlR : IntervalIntegrable (lowerIntegrand ν z R) volume 0 1)
+    (huR : IntegrableOn (upperIntegrand ν z R) (Ioi 1))
+    (hlS : IntervalIntegrable (lowerIntegrand ν z S) volume 0 1)
+    (huS : IntegrableOn (upperIntegrand ν z S) (Ioi 1)) :
+    IntervalIntegrable (lowerIntegrand ν z (fun w => R w + S w)) volume 0 1 ∧
+      IntegrableOn (upperIntegrand ν z (fun w => R w + S w)) (Ioi 1) ∧
+      greenIntegral ν z (fun w => R w + S w) = greenIntegral ν z R + greenIntegral ν z S := by
+  have hu : upperIntegrand ν z (fun w => R w + S w) =
+      fun s => upperIntegrand ν z R s + upperIntegrand ν z S s := by
+    funext s
+    simp only [upperIntegrand, mul_add, add_div]
+  have hl : lowerIntegrand ν z (fun w => R w + S w) =
+      fun s => lowerIntegrand ν z R s + lowerIntegrand ν z S s := by
+    funext s
+    simp only [lowerIntegrand, mul_add, add_div]
+  refine ⟨hl ▸ hlR.add hlS, hu ▸ huR.add huS, ?_⟩
+  rw [greenIntegral, hu, hl, integral_add huR huS, intervalIntegral.integral_add hlR hlS]
+  simp only [greenIntegral]
+  ring
+
+/-- The Green integral of the monomial source and residual gives the truncation. -/
+private lemma greenIntegral_power_add_residual_eq (m N : ℕ) {ν : ℝ} (hν : 0 < ν)
+    {z : ℂ} (hz : 0 < z.re)
+    (hl : IntervalIntegrable (lowerIntegrand ν z (fun w => w ^ (m + 1) + forcedResidual m N ν w))
+      volume 0 1)
+    (hu : IntegrableOn (upperIntegrand ν z (fun w => w ^ (m + 1) + forcedResidual m N ν w)) (Ioi 1))
+    (hleft : Tendsto (fun s : ℝ => radialWronskian (scaledCylinder ν false) (forcedTruncation m N ν)
+      ((s : ℂ) * z)) (𝓝[>] 0) (𝓝 0))
+    (hright : Tendsto (fun s : ℝ => radialWronskian (scaledCylinder ν true) (forcedTruncation m N ν)
+      ((s : ℂ) * z)) atTop (𝓝 0)) :
+    greenIntegral ν z (fun w => w ^ (m + 1) + forcedResidual m N ν w) =
+      forcedTruncation m N ν z := by
+  have he (s : ℝ) (hs : 0 < s) :
+      scaledOperator ν (forcedTruncation m N ν) ((s : ℂ) * z) =
+        ((s : ℂ) * z) ^ (m + 1) + forcedResidual m N ν ((s : ℂ) * z) := by
+    exact scaledOperator_forcedTruncation_eq m N hν
+      (quadratic_ne_zero (by simpa [mul_re] using mul_pos hs hz))
+  rw [← greenIntegral_congr he]
+  have hL : IntervalIntegrable (lowerIntegrand ν z (scaledOperator ν (forcedTruncation m N ν)))
+      volume 0 1 := by
+    apply hl.congr
+    intro s hs
+    rw [uIoc_of_le zero_le_one] at hs
+    simp only [lowerIntegrand, he s hs.1]
+  have hU : IntegrableOn (upperIntegrand ν z (scaledOperator ν (forcedTruncation m N ν)))
+      (Ioi 1) := by
+    apply hu.congr_fun _ measurableSet_Ioi
+    intro s hs
+    simp only [upperIntegrand, he s (zero_lt_one.trans (mem_Ioi.mp hs))]
+  exact greenIntegral_scaledOperator_eq hν hz
+    (fun w hw => analyticAt_forcedTruncation m N ν (quadratic_ne_zero hw))
+    hL hU hleft hright
+
+/-- The error is the Green integral of the residual and inherits its norm bound. -/
+private lemma forcedTruncation_sub_eq_greenResidual (m N : ℕ) {δ ν C A : ℝ}
+    (hδ : 0 < δ) (hδπ : δ < π / 2) (hν : 0 < ν) (hC : 0 ≤ C) (hA : 0 ≤ A)
+    (hlarge : 1 ≤ ν * (Real.sin δ / 3)) {z : ℂ} (hz : z ≠ 0) (harg : |z.arg| ≤ π / 2 - δ)
+    (hRate : 2 * ((m : ℝ) + 2) ≤ kernelRate δ ν z)
+    (hb : ∀ w : ℂ, w ≠ 0 → |w.arg| ≤ π / 2 - δ → BesselBounds C ν w)
+    (hCoef : ∀ w : ℂ, w ≠ 0 → |w.arg| ≤ π / 2 - δ →
+      ‖forcedModifiedBesselCoefficient m N w‖ ≤ A * ‖w‖ ^ (m + 1) / (1 + ‖w‖ ^ 2)) :
+    forcedTruncation m N ν z - forcedModifiedBesselParticular m ν z =
+      greenIntegral ν z (forcedResidual m N ν) ∧
+    ‖greenIntegral ν z (forcedResidual m N ν)‖ ≤
+      4 * (kernelAmplitude C δ ν z * ((A / ν ^ (2 * N)) * ‖z‖ ^ (m + 1))) / kernelRate δ ν z := by
+  let source : ℂ → ℂ := fun w => w ^ (m + 1)
+  have hsrc : ∀ w : ℂ, 0 < w.re → ContinuousAt source w := fun w _ => by unfold source; fun_prop
+  obtain ⟨hlS, huS, _⟩ := green_integrable_and_bound m hδ hδπ hν hC zero_le_one hlarge hz harg hRate
+    hb hsrc (fun s _ => by simp [source])
+  obtain ⟨hlR, huR, hRbound⟩ := green_integrable_and_bound m hδ hδπ hν hC
+    (div_nonneg hA (pow_nonneg hν.le _)) hlarge hz harg hRate hb
+    (fun _ hw => continuousAt_forcedResidual m N ν hw) (fun s hs =>
+      norm_forcedResidual_le m N hν (hCoef _ (mul_ne_zero (ofReal_ne_zero.mpr hs.ne') hz)
+        (by rwa [arg_real_mul _ hs])))
+  obtain ⟨hl, hu, hsum⟩ := green_integrable_add hlS huS hlR huR
+  have hzero : quadratic 0 ≠ 0 := by simp [quadratic]
+  have hleft := tendsto_radialWronskian_zero_left (analyticAt_forcedTruncation m N ν hzero)
+    (exists_firstKind_bound_near_zero hδ hδπ hν hC hlarge hz harg hb)
+  have hright := tendsto_radialWronskian_zero_right m hRate
+    (exists_secondKind_bound_atTop hδ hδπ hν hC hz harg hb)
+    (exists_norm_forcedTruncation_atTop m N hν hδ hδπ hz harg)
+  have he := greenIntegral_power_add_residual_eq m N hν (re_pos_of_arg_bound hδ hz harg)
+    hl hu hleft hright
+  rw [← he, hsum, greenIntegral_power]
+  exact ⟨add_sub_cancel_left _ _, hRbound⟩
+
+/-- Olver's uniform bound follows from the Debye estimates for the Green kernel. -/
+private theorem exists_uniform_forcedModifiedBesselParticular_remainder_from_debye (m N : ℕ)
+    {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) :
+    ∃ C ν₀ : ℝ, 0 < C ∧ (m : ℝ) + 2 ≤ ν₀ ∧ ∀ ν : ℝ, ν₀ ≤ ν → ∀ z : ℂ,
+      z ≠ 0 → |arg z| ≤ Real.pi / 2 - δ →
+      ‖forcedModifiedBesselParticular m ν z -
+        ∑ n ∈ Finset.range N, forcedModifiedBesselCoefficient m n z / (ν : ℂ) ^ (2 * n + 2)‖ ≤
+          C * ‖z‖ ^ (m + 1) / ‖1 + z ^ 2‖ / ν ^ (2 * N + 2) := by
+  obtain ⟨B, R, hB, hR, hDebye⟩ := exists_besselBounds hδ hδπ
+  obtain ⟨A, hA, hCoef⟩ := exists_norm_forcedCoefficient_le m N hδ hδπ
+  let c := Real.sin δ / 3
+  let q := Real.sqrt (Real.sin δ)
+  let C := 4 * B ^ 2 * A / (q * c)
+  let ν₀ := max ((m : ℝ) + 2) (max R (2 * ((m : ℝ) + 2) / c))
+  have hc : 0 < c := by dsimp only [c]; positivity [sin_margin_pos hδ hδπ]
+  have hq : 0 < q := Real.sqrt_pos.2 (sin_margin_pos hδ hδπ)
+  have hC : 0 < C := by dsimp only [C]; positivity
+  refine ⟨C, ν₀, hC, le_max_left _ _, fun ν hν z hz harg => ?_⟩
+  have hν0 : 0 < ν := (zero_lt_one.trans_le hR).trans_le
+    ((le_max_of_le_right (le_max_left _ _)).trans hν)
+  have hνR : R ≤ ν := (le_max_of_le_right (le_max_left _ _)).trans hν
+  have hcν : 2 * ((m : ℝ) + 2) ≤ ν * c :=
+    (div_le_iff₀ hc).1 ((le_max_of_le_right (le_max_right _ _)).trans hν)
+  have hlarge : 1 ≤ ν * c := by linarith
+  have hRate : 2 * ((m : ℝ) + 2) ≤ kernelRate δ ν z :=
+    hcν.trans (le_mul_of_one_le_right (by positivity) (rayScale_ge_one z 1))
+  obtain ⟨he, hbound⟩ := forcedTruncation_sub_eq_greenResidual m N hδ hδπ hν0 hB.le hA.le hlarge
+    hz harg hRate (hDebye ν hνR) hCoef
+  change ‖forcedModifiedBesselParticular m ν z - forcedTruncation m N ν z‖ ≤ _
+  rw [norm_sub_rev, he]
+  refine hbound.trans ?_
+  have hD := quadratic_ne_zero (re_pos_of_arg_bound hδ hz harg)
+  have hnorm : ‖quadratic z‖ ≤ rayScale z 1 ^ 2 := by
+    rw [rayScale_one_sq]
+    exact norm_quadratic_upper z
+  have hs := rayScale_pos z 1
+  calc
+    _ = C * ‖z‖ ^ (m + 1) / rayScale z 1 ^ 2 / ν ^ (2 * N + 2) := by
+      dsimp only [C, kernelAmplitude, kernelRate, q, c]
+      rw [pow_add]
+      field_simp [hν0.ne', hq.ne', hc.ne', hs.ne']
+      ring
+    _ ≤ _ := div_le_div_of_nonneg_right
+      (div_le_div_of_nonneg_left (by positivity) (norm_pos_iff.mpr hD) hnorm) (by positivity)
+
+end ForcedExpansion
+
 /-- The same particular solution has every inverse-even-power expansion,
 uniformly on an unbounded proper right subsector. The explicit argument weight
 retains growth when `m>1` and vanishing at the origin. Olver, Chapter 10,
@@ -400,6 +859,7 @@ theorem exists_uniform_forcedModifiedBesselParticular_remainder (m N : ℕ)
       ‖forcedModifiedBesselParticular m ν z -
         ∑ n ∈ Finset.range N, forcedModifiedBesselCoefficient m n z / (ν : ℂ) ^ (2 * n + 2)‖ ≤
           C * ‖z‖ ^ (m + 1) / ‖1 + z ^ 2‖ / ν ^ (2 * N + 2) := by
-  sorry
+  exact ForcedExpansion.exists_uniform_forcedModifiedBesselParticular_remainder_from_debye
+    m N hδ hδπ
 
 end DLMF.Bessel

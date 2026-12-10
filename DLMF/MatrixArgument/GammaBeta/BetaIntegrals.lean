@@ -7,7 +7,7 @@ module
 
 public import DLMF.MatrixArgument.Basic
 import TauCeti.MeasureTheory.Measure.SymmetricMatrix.Congruence
-import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
+public import DLMF.MatrixArgument.GammaBeta.GammaIntegrals
 
 /-!
 # Integrals for the multivariate beta function (DLMF §35.3)
@@ -75,27 +75,24 @@ private lemma posDef_mul_mul_transpose_iff {m : ℕ} (C : Matrix.GeneralLinearGr
   rw [← conjTranspose_eq_transpose_of_trivial, ← star_eq_conjTranspose,
     IsUnit.posDef_star_right_conjugate_iff (Units.isUnit C)]
 
-/-- The beta integrand on `0 < X < T`, extended by zero. -/
-private lemma integrable_indicator_matrixInterval_beta_iff {m : ℕ} {T : Matrix (Fin m) (Fin m) ℝ}
-    (hT : T.PosDef) (a b : ℂ) :
-    (Integrable (fun X : SymMatrix m => (matrixInterval 0 T).indicator (fun X : SymMatrix m =>
-        (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - ((m : ℂ) + 1) / 2)) *
-        (((T - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2))) X)
-        (TauCeti.symmetricLebesgue m) ↔
-      Integrable (fun X : SymMatrix m => (matrixInterval 0 1).indicator (fun X : SymMatrix m =>
-        (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - ((m : ℂ) + 1) / 2)) *
-        (((1 - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2))) X)
-        (TauCeti.symmetricLebesgue m)) ∧
-    ∫ X : SymMatrix m, (matrixInterval 0 T).indicator (fun X : SymMatrix m =>
-        (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - ((m : ℂ) + 1) / 2)) *
-        (((T - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2))) X
-        ∂TauCeti.symmetricLebesgue m =
-      (T.det : ℂ) ^ (a + b - ((m : ℂ) + 1) / 2) *
-      ∫ X : SymMatrix m, (matrixInterval 0 1).indicator (fun X : SymMatrix m =>
-        (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - ((m : ℂ) + 1) / 2)) *
-        (((1 - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2))) X
-        ∂TauCeti.symmetricLebesgue m := by
-  set P : ℂ := ((m : ℂ) + 1) / 2 with hP
+/-- The matrix beta integrand with a factor `Φ`, extended by zero. -/
+private def matrixBetaKernel {m : ℕ} (a b : ℂ) (Φ : Matrix (Fin m) (Fin m) ℝ → ℂ)
+    (T : Matrix (Fin m) (Fin m) ℝ) (X : SymMatrix m) : ℂ :=
+  (matrixInterval 0 T).indicator (fun X : SymMatrix m =>
+    (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - ((m : ℂ) + 1) / 2)) *
+      (((T - X).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2)) * Φ X) X
+
+/-- Scaling the beta integrand by a lower-triangular congruence. -/
+private lemma integrable_matrixBetaKernel_iff {m : ℕ} {T : Matrix (Fin m) (Fin m) ℝ}
+    (hT : T.PosDef) (a b : ℂ) (Φ : Matrix (Fin m) (Fin m) ℝ → ℂ)
+    (hΦ : ∀ L : Matrix (Fin m) (Fin m) ℝ, L.IsLowerTriangular →
+      ∀ X, Φ (L * X * Lᵀ) = Φ (L * Lᵀ) * Φ X) (hΦT : Φ T ≠ 0) :
+    (Integrable (matrixBetaKernel a b Φ T) (TauCeti.symmetricLebesgue m) ↔
+      Integrable (matrixBetaKernel a b Φ 1) (TauCeti.symmetricLebesgue m)) ∧
+    ∫ X, matrixBetaKernel a b Φ T X ∂TauCeti.symmetricLebesgue m =
+      (T.det : ℂ) ^ (a + b - ((m : ℂ) + 1) / 2) * Φ T *
+        ∫ X, matrixBetaKernel a b Φ 1 X ∂TauCeti.symmetricLebesgue m := by
+  let P : ℂ := ((m : ℂ) + 1) / 2
   set A : TauCeti.PosDefMatrix m :=
     ⟨⟨T, Matrix.isHermitian_iff_isSelfAdjoint.mp hT.isHermitian⟩, hT⟩
   set L := (TauCeti.cholesky A).1
@@ -109,17 +106,15 @@ private lemma integrable_indicator_matrixInterval_beta_iff {m : ℕ} {T : Matrix
     rw [h] at hdetLL; simp at hdetLL; exact hTd.ne' hdetLL.symm
   set C := Matrix.GeneralLinearGroup.mkOfDetNeZero L hdetL
   have hC : (C : Matrix (Fin m) (Fin m) ℝ) = L := rfl
-  set βT : SymMatrix m → ℂ := fun X => (matrixInterval 0 T).indicator (fun X : SymMatrix m =>
-    (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - P)) *
-    (((T - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - P))) X with hβT
-  set β1 : SymMatrix m → ℂ := fun X => (matrixInterval 0 1).indicator (fun X : SymMatrix m =>
-    (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - P)) *
-    (((1 - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - P))) X with hβ1
-  set k : ℂ := (T.det : ℂ) ^ (a - P) * (T.det : ℂ) ^ (b - P)
+  let βT := matrixBetaKernel a b Φ T
+  let β1 := matrixBetaKernel a b Φ 1
+  let k : ℂ := (T.det : ℂ) ^ (a - P) * (T.det : ℂ) ^ (b - P) * Φ T
   have hk : k ≠ 0 := by
     have hne : (T.det : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hTd.ne'
-    refine mul_ne_zero ?_ ?_ <;>
-    · rw [Complex.cpow_def_of_ne_zero hne]; exact Complex.exp_ne_zero _
+    have hpow (z : ℂ) : (T.det : ℂ) ^ z ≠ 0 := by
+      rw [Complex.cpow_def_of_ne_zero hne]
+      exact Complex.exp_ne_zero _
+    exact mul_ne_zero (mul_ne_zero (hpow _) (hpow _)) hΦT
   have hpt : ∀ U : SymMatrix m,
       βT (Matrix.GeneralLinearGroup.symmetricCongruence C U) = k * β1 U := by
     intro U
@@ -131,7 +126,7 @@ private lemma integrable_indicator_matrixInterval_beta_iff {m : ℕ} {T : Matrix
       simp only [matrixInterval, Set.mem_ofPred_eq, sub_zero,
         Matrix.GeneralLinearGroup.coe_symmetricCongruence_apply, hC]
       rw [hsub, ← hC, posDef_mul_mul_transpose_iff, posDef_mul_mul_transpose_iff]
-    simp only [hβT, hβ1]
+    dsimp only [βT, β1, matrixBetaKernel]
     by_cases hU : U ∈ matrixInterval 0 1
     · rw [Set.indicator_of_mem (hmemiff.mpr hU), Set.indicator_of_mem hU]
       have hU1 : (U : Matrix (Fin m) (Fin m) ℝ).PosDef := by simpa [matrixInterval] using hU.1
@@ -146,7 +141,8 @@ private lemma integrable_indicator_matrixInterval_beta_iff {m : ℕ} {T : Matrix
         rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, ← hdetLL]; ring
       rw [hd1, hd2, Complex.ofReal_mul, Complex.ofReal_mul,
         Complex.mul_cpow_ofReal_nonneg hTd.le hU1.det_pos.le,
-        Complex.mul_cpow_ofReal_nonneg hTd.le hU2.det_pos.le]
+        Complex.mul_cpow_ofReal_nonneg hTd.le hU2.det_pos.le,
+        hΦ L (TauCeti.cholesky A).2.1, hLL]
       ring
     · rw [Set.indicator_of_notMem (fun h => hU (hmemiff.mp h)), Set.indicator_of_notMem hU,
         mul_zero]
@@ -174,10 +170,12 @@ private lemma integrable_indicator_matrixInterval_beta_iff {m : ℕ} {T : Matrix
     have hne : (T.det : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hTd.ne'
     rw [habs, Complex.ofReal_cpow hTd.le, ← mul_assoc]
     congr 1
-    simp only [k]
-    rw [← Complex.cpow_add _ _ hne, ← Complex.cpow_add _ _ hne]
-    congr 1
-    simp only [P]; push_cast; ring
+    dsimp only [k]
+    rw [← mul_assoc, ← Complex.cpow_add _ _ hne, ← Complex.cpow_add _ _ hne]
+    congr 2
+    simp only [P]
+    push_cast
+    ring
 
 /-- The stated relation follows from the given hypotheses: `M.PosDef`. -/
 private lemma posDef_fin_zero (M : Matrix (Fin 0) (Fin 0) ℝ) : M.PosDef :=
@@ -191,7 +189,7 @@ private lemma mem_matrixInterval_zero_iff {m : ℕ} (T : Matrix (Fin m) (Fin m) 
 
 /-- The stated relation follows from the given hypotheses: `MeasurableSet (matrixInterval 0 (T :
 Matrix (Fin m) (Fin m) ℝ))`. -/
-private lemma measurableSet_matrixInterval_zero {m : ℕ} (T : SymMatrix m) :
+theorem measurableSet_matrixInterval_zero {m : ℕ} (T : SymMatrix m) :
     MeasurableSet (matrixInterval 0 (T : Matrix (Fin m) (Fin m) ℝ)) := by
   have hmc : MeasurableSet (posDefCone m) := TauCeti.measurableSet_posDefMatrix m
   have : matrixInterval 0 (T : Matrix (Fin m) (Fin m) ℝ) =
@@ -212,19 +210,26 @@ private lemma matrixInterval_zero_eq_empty_of_not_posDef {m : ℕ} {T : Matrix (
   have := (show ((X : Matrix (Fin m) (Fin m) ℝ)).PosDef from hX).add hTX
   rwa [add_sub_cancel] at this
 
-/-- DLMF 35.3.3 for `m ≥ 1`. -/
-private lemma hasIntegralOn_matrixInterval_multivariateBeta {m : ℕ} (hm : 1 ≤ m) {a b : ℂ}
-    (ha : ((m : ℝ) - 1) / 2 < a.re)
-    (hb : ((m : ℝ) - 1) / 2 < b.re) :
+/-- The beta integral with a factor that is multiplicative under lower-triangular congruence. -/
+private lemma hasIntegralOn_matrixInterval_multivariateBeta_weighted {m : ℕ}
+    {a b : ℂ} (ha : ((m : ℝ) - 1) / 2 < a.re) (hb : ((m : ℝ) - 1) / 2 < b.re)
+    (Φ : Matrix (Fin m) (Fin m) ℝ → ℂ) (hΦm : Measurable Φ)
+    (hΦ : ∀ L : Matrix (Fin m) (Fin m) ℝ, L.IsLowerTriangular →
+      ∀ X, Φ (L * X * Lᵀ) = Φ (L * Lᵀ) * Φ X)
+    (hΦne : ∀ X : Matrix (Fin m) (Fin m) ℝ, X.PosDef → Φ X ≠ 0)
+    {ga gab : ℂ}
+    (hga : HasIntegralOn (posDefCone m)
+      (fun X => (expTrace (-X) : ℂ) * (X.det : ℂ) ^ (a - ((m : ℂ) + 1) / 2) * Φ X) ga)
+    (hgab : HasIntegralOn (posDefCone m)
+      (fun X => (expTrace (-X) : ℂ) * (X.det : ℂ) ^ (a + b - ((m : ℂ) + 1) / 2) * Φ X) gab)
+    (hgabne : gab ≠ 0) :
     HasIntegralOn (m := m) (matrixInterval 0 1)
       (fun X => ((X.det : ℂ) ^ (a - ((m : ℂ) + 1) / 2)) *
-        (((1 - X).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2)))
-      (multivariateBeta m a b) := by
+        (((1 - X).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2)) * Φ X)
+      (ga * multivariateGamma m b / gab) := by
   set Λ := TauCeti.symmetricLebesgue m
   have hmc : MeasurableSet (posDefCone m) := TauCeti.measurableSet_posDefMatrix m
-  set P : ℂ := ((m : ℂ) + 1) / 2 with hP
-  have hmr : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hab : ((m : ℝ) - 1) / 2 < (a + b).re := by rw [Complex.add_re]; linarith
+  let P : ℂ := ((m : ℂ) + 1) / 2
   set g : ℂ → SymMatrix m → ℂ := fun s => (posDefCone m).indicator (fun X : SymMatrix m =>
     (expTrace (-(X : Matrix (Fin m) (Fin m) ℝ)) : ℂ) *
       (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (s - P))) with hg
@@ -240,25 +245,36 @@ private lemma hasIntegralOn_matrixInterval_multivariateBeta {m : ℕ} (hm : 1 �
     unfold expTrace
     exact (Complex.measurable_ofReal.comp (Real.measurable_exp.comp
       continuous_subtype_val.neg.matrix_trace.measurable)).mul (measurable_det_cpow _)
-  set K : SymMatrix m → SymMatrix m → ℂ := fun X T => g a X * g b (T - X) with hKdef
+  let w (s : ℂ) (X : SymMatrix m) := g s X * Φ X
+  have hw (s : ℂ) (G : ℂ)
+      (h : HasIntegralOn (posDefCone m)
+        (fun X => (expTrace (-X) : ℂ) * (X.det : ℂ) ^ (s - P) * Φ X) G) :
+      Integrable (w s) Λ ∧ (∫ X, w s X ∂Λ) = G := by
+    have he (X : SymMatrix m) : w s X = (posDefCone m).indicator
+        (fun X : SymMatrix m => (expTrace (-(X : Matrix (Fin m) (Fin m) ℝ)) : ℂ) *
+          (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (s - P)) * Φ X) X := by
+      simp only [w, hg, Set.indicator_mul_left]
+    rw [funext he, integrable_indicator_iff hmc, integral_indicator hmc]
+    exact h
+  have hwam : Measurable (w a) := (hgm a).mul (hΦm.comp measurable_subtype_coe)
+  have hwa := hw a ga hga
+  have hwab := hw (a + b) gab hgab
+  set K : SymMatrix m → SymMatrix m → ℂ := fun X T => w a X * g b (T - X) with hKdef
   have hK : Integrable (Function.uncurry K) (Λ.prod Λ) := by
     have hKm : Measurable (Function.uncurry K) :=
-      ((hgm a).comp measurable_fst).mul ((hgm b).comp (measurable_snd.sub measurable_fst))
+      (hwam.comp measurable_fst).mul ((hgm b).comp (measurable_snd.sub measurable_fst))
     rw [integrable_prod_iff hKm.aestronglyMeasurable]
     refine ⟨Filter.Eventually.of_forall fun X => ?_, ?_⟩
-    · exact ((hgint b hb).comp_sub_right X).const_mul (g a X)
-    · refine ((hgint a ha).norm.mul_const (∫ Y, ‖g b Y‖ ∂Λ)).congr
+    · exact ((hgint b hb).comp_sub_right X).const_mul (w a X)
+    · refine (hwa.1.norm.mul_const (∫ Y, ‖g b Y‖ ∂Λ)).congr
         (Filter.Eventually.of_forall fun X => ?_)
       simp only [Function.uncurry_apply_pair, hKdef, norm_mul]
       rw [integral_const_mul, integral_sub_right_eq_self (fun Y => ‖g b Y‖) X]
-  set β : Matrix (Fin m) (Fin m) ℝ → SymMatrix m → ℂ := fun T X =>
-    (matrixInterval 0 T).indicator (fun X : SymMatrix m =>
-      (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - P)) *
-      (((T - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - P))) X with hβ
+  let β := matrixBetaKernel a b Φ
   have hKβ : ∀ X T : SymMatrix m,
       K X T = (expTrace (-(T : Matrix (Fin m) (Fin m) ℝ)) : ℂ) * β T X := by
     intro X T
-    simp only [hKdef, hg, hβ]
+    simp only [hKdef, w, hg, β, matrixBetaKernel, P]
     by_cases hX : X ∈ posDefCone m
     · by_cases hTX : T - X ∈ posDefCone m
       · have hXI : X ∈ matrixInterval 0 (T : Matrix (Fin m) (Fin m) ℝ) :=
@@ -300,49 +316,67 @@ private lemma hasIntegralOn_matrixInterval_multivariateBeta {m : ℕ} (hm : 1 �
     simp only [Function.uncurry_apply_pair]
     rw [hKβ, ← mul_assoc, inv_mul_cancel₀ he, one_mul]
   have hβ1 : Integrable (β 1) Λ :=
-      ((integrable_indicator_matrixInterval_beta_iff hTpos a b).1).mp hβT
+      ((integrable_matrixBetaKernel_iff hTpos a b Φ hΦ (hΦne T hTpos)).1).mp hβT
   -- the value
   set J := ∫ X, β 1 X ∂Λ
-  have hleft : ∫ X, ∫ T, K X T ∂Λ ∂Λ = multivariateGamma m a * multivariateGamma m b := by
-    have : ∀ X, ∫ T, K X T ∂Λ = g a X * multivariateGamma m b := by
+  have hleft : ∫ X, ∫ T, K X T ∂Λ ∂Λ = ga * multivariateGamma m b := by
+    have : ∀ X, ∫ T, K X T ∂Λ = w a X * multivariateGamma m b := by
       intro X
       simp only [hKdef]
       rw [integral_const_mul, integral_sub_right_eq_self (g b) X, hgval b hb]
     simp_rw [this]
-    rw [integral_mul_const, hgval a ha]
-  have hright : ∫ T, ∫ X, K X T ∂Λ ∂Λ = J * multivariateGamma m (a + b) := by
+    rw [integral_mul_const, hwa.2]
+  have hright : ∫ T, ∫ X, K X T ∂Λ ∂Λ = J * gab := by
     have : ∀ T : SymMatrix m, ∫ X, K X T ∂Λ = (posDefCone m).indicator (fun T : SymMatrix m =>
         (expTrace (-(T : Matrix (Fin m) (Fin m) ℝ)) : ℂ) *
-          (((T : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a + b - P)) * J) T := by
+          (((T : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a + b - P)) * Φ T * J) T := by
       intro T
       simp_rw [hKβ]
       rw [integral_const_mul]
       by_cases hT : T ∈ posDefCone m
-      · rw [Set.indicator_of_mem hT, (integrable_indicator_matrixInterval_beta_iff hT a b).2]
+      · rw [Set.indicator_of_mem hT, (integrable_matrixBetaKernel_iff hT a b Φ hΦ (hΦne T hT)).2]
         ring
       · rw [Set.indicator_of_notMem hT]
         have h0 : ∀ X, β T X = 0 := fun X => by
-          simp only [hβ]
+          simp only [β, matrixBetaKernel]
           rw [matrixInterval_zero_eq_empty_of_not_posDef hT, Set.indicator_empty]
         simp [h0]
     simp_rw [this]
-    rw [integral_indicator hmc, integral_mul_const, (multivariateGamma_eq_integral hab).2]
-    ring
+    have he (T : SymMatrix m) :
+        (posDefCone m).indicator (fun T : SymMatrix m =>
+          (expTrace (-(T : Matrix (Fin m) (Fin m) ℝ)) : ℂ) *
+            (((T : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a + b - P)) * Φ T * J) T =
+          w (a + b) T * J := by
+      simp only [w, hg, Set.indicator_mul_left]
+    simp_rw [he]
+    rw [integral_mul_const, hwab.2, mul_comm]
   have hmI1 : MeasurableSet (matrixInterval (m := m) 0 1) :=
     measurableSet_matrixInterval_zero ⟨1, IsSelfAdjoint.one _⟩
   have hβ1eq : β 1 = (matrixInterval 0 1).indicator (fun X : SymMatrix m =>
       (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (a - P)) *
-      (((1 - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - P))) := rfl
+        (((1 - (X : Matrix (Fin m) (Fin m) ℝ)).det : ℂ) ^ (b - P)) * Φ X) := rfl
   refine ⟨(integrable_indicator_iff hmI1).mp (hβ1eq ▸ hβ1), ?_⟩
   rw [← integral_indicator hmI1, ← hβ1eq]
   change J = _
-  have hΓ := multivariateGamma_ne_zero_of_re_gt hab
-  have key : J * multivariateGamma m (a + b) =
-      multivariateGamma m a * multivariateGamma m b := by
+  have key : J * gab = ga * multivariateGamma m b := by
     rw [← hright, ← hleft, integral_integral_swap hK]
-  unfold multivariateBeta
-  rw [← key]
-  field_simp
+  exact (eq_div_iff hgabne).2 key
+
+/-- DLMF 35.3.3 for `m ≥ 1`. -/
+private lemma hasIntegralOn_matrixInterval_multivariateBeta {m : ℕ} (hm : 1 ≤ m) {a b : ℂ}
+    (ha : ((m : ℝ) - 1) / 2 < a.re) (hb : ((m : ℝ) - 1) / 2 < b.re) :
+    HasIntegralOn (m := m) (matrixInterval 0 1)
+      (fun X => ((X.det : ℂ) ^ (a - ((m : ℂ) + 1) / 2)) *
+        (((1 - X).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2)))
+      (multivariateBeta m a b) := by
+  have hmr : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hab : ((m : ℝ) - 1) / 2 < (a + b).re := by rw [Complex.add_re]; linarith
+  simpa only [mul_one, multivariateBeta] using
+    hasIntegralOn_matrixInterval_multivariateBeta_weighted ha hb (fun _ => 1)
+      measurable_const (fun _ _ _ => by simp) (fun _ _ => one_ne_zero)
+      (by simpa only [mul_one] using multivariateGamma_eq_integral ha)
+      (by simpa only [mul_one] using multivariateGamma_eq_integral hab)
+      (multivariateGamma_ne_zero_of_re_gt hab)
 
 /-- DLMF 35.3.3: `B_m(a, b) = ∫_{0<X<I} |X|^{a-(m+1)/2} |I - X|^{b-(m+1)/2} dX` for
 `ℜa, ℜb > (m-1)/2`. -/
@@ -366,6 +400,38 @@ theorem multivariateBeta_eq_integral {m : ℕ} {a b : ℂ} (ha : ((m : ℝ) - 1)
     refine hasIntegralOn_posDefCone_congr h fun X _ => ?_
     simp [expTrace, Matrix.det_isEmpty, Matrix.trace]
   · exact hasIntegralOn_matrixInterval_multivariateBeta hm ha hb
+
+/-- The matrix beta integral weighted by the product of leading principal minors. -/
+theorem hasIntegralOn_leadingMinorPowProd_beta {m : ℕ} (κ : Fin m → ℕ) (hκ : Antitone κ)
+    {a b : ℂ} (ha : ((m : ℝ) - 1) / 2 < a.re) (hb : ((m : ℝ) - 1) / 2 < b.re) :
+    HasIntegralOn (m := m) (matrixInterval 0 1)
+      (fun X => (X.det : ℂ) ^ (a - ((m : ℂ) + 1) / 2) *
+        ((1 - X).det : ℂ) ^ (b - ((m : ℂ) + 1) / 2) * (leadingMinorPowProd κ X : ℂ))
+      (multivariateGammaVec m (fun j => a + κ j) * multivariateGamma m b /
+        multivariateGammaVec m (fun j => a + b + κ j)) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simpa only [leadingMinorPowProd, Finset.univ_eq_empty, Finset.prod_empty, Complex.ofReal_one,
+      mul_one, multivariateGammaVec, multivariateGamma, Nat.cast_zero, zero_mul, zero_div,
+      Complex.cpow_zero, one_mul, div_one, multivariateBeta] using multivariateBeta_eq_integral ha hb
+  let Φ (X : Matrix (Fin m) (Fin m) ℝ) := (leadingMinorPowProd κ X : ℂ)
+  have hmr : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hab : ((m : ℝ) - 1) / 2 < (a + b).re := by rw [Complex.add_re]; linarith
+  have hgabne : multivariateGammaVec m (fun j => a + b + κ j) ≠ 0 := by
+    unfold multivariateGammaVec
+    have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+    refine mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (Or.inl hπ)) ?_
+    refine Finset.prod_ne_zero_iff.mpr fun j _ => Complex.Gamma_ne_zero_of_re_pos ?_
+    have hj : (j : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast (show j.val + 1 ≤ m from j.isLt)
+    simp only [Complex.sub_re, Complex.add_re, Complex.natCast_re, Complex.div_ofNat_re]
+    linarith [show (0 : ℝ) ≤ (κ j : ℝ) from Nat.cast_nonneg _]
+  apply hasIntegralOn_matrixInterval_multivariateBeta_weighted ha hb Φ
+    (Complex.continuous_ofReal.measurable.comp (continuous_leadingMinorPowProd κ).measurable)
+  · intro L hL X
+    simp only [Φ, leadingMinorPowProd_lower_conj κ hL, Complex.ofReal_mul]
+  · exact fun X hX => Complex.ofReal_ne_zero.mpr (leadingMinorPowProd_pos κ hX).ne'
+  · exact hasIntegralOn_expTrace_neg_mul_leadingMinorPowProd κ hκ ha
+  · exact hasIntegralOn_expTrace_neg_mul_leadingMinorPowProd κ hκ hab
+  · exact hgabne
 
 /-- DLMF 35.3.6: `Γ_m(a, …, a) = Γ_m(a)`. -/
 @[dlmf 35.3.E6]
