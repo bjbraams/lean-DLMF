@@ -71,11 +71,13 @@ open DLMF.Gamma
 /-! Scale the contour to Binet's path. The path recurrence gives falling factorials for
 the uncentered moments. The binomial theorem gives the centered moments. -/
 
+/-- Reflection identity for the logarithm along Binet’s path. -/
 private theorem binetPathLog_neg (θ : ℝ) : binetPathLog (-θ) = conj (binetPathLog θ) := by
   simp only [binetPathLog, Real.sin_neg, neg_div_neg_eq, ofReal_neg, map_add, conj_ofReal,
     map_mul, conj_I]
   ring
 
+/-- Reflection law for the logarithmic path derivative. -/
 private theorem binetPathLogDeriv_neg (θ : ℝ) :
     binetPathLogDeriv (-θ) = -conj (binetPathLogDeriv θ) := by
   simp only [binetPathLogDeriv, Real.cot_eq_cos_div_sin, Real.cos_neg, Real.sin_neg, div_neg,
@@ -83,6 +85,7 @@ private theorem binetPathLogDeriv_neg (θ : ℝ) :
   push_cast
   ring
 
+/-- Differentiate the logarithm on the negative part of Binet’s path. -/
 private theorem hasDerivAt_binetPathLog_negative {θ : ℝ} (hθ : θ ∈ Ioo (-π) 0) :
     HasDerivAt binetPathLog (binetPathLogDeriv θ) θ := by
   have hpos : -θ ∈ Ioo 0 π := ⟨neg_pos.mpr hθ.2, neg_lt.mpr hθ.1⟩
@@ -92,6 +95,7 @@ private theorem hasDerivAt_binetPathLog_negative {θ : ℝ} (hθ : θ ∈ Ioo (-
   · change binetPathLog x = conj (binetPathLog (-x))
     rw [binetPathLog_neg, conj_conj]
 
+/-- Express the Hankel point in Binet coordinates. -/
 private theorem betaGammaHankelPoint_eq_binet (μ : ℝ) {θ : ℝ} (hθ : θ ∈ Ioo (-π) π)
     (hθ₀ : θ ≠ 0) :
     betaGammaHankelPoint μ θ = (μ : ℂ) * exp (binetPathLog θ) := by
@@ -107,6 +111,7 @@ private theorem betaGammaHankelPoint_eq_binet (μ : ℝ) {θ : ℝ} (hθ : θ �
   congr 2
   rw [div_div_eq_mul_div, mul_div_assoc]
 
+/-- Express the Hankel tangent in Binet coordinates. -/
 private theorem betaGammaHankelPoint_deriv_binet (μ : ℝ) {θ : ℝ}
     (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0) :
     deriv (betaGammaHankelPoint μ) θ =
@@ -122,6 +127,7 @@ private theorem betaGammaHankelPoint_deriv_binet (μ : ℝ) {θ : ℝ}
   have hd := (h.cexp.const_mul (μ : ℂ)).congr_of_eventuallyEq heq
   rw [hd.deriv, betaGammaHankelPoint_eq_binet μ hθ hθ₀, mul_assoc]
 
+/-- Transform a power weighted contour kernel to Binet’s path. -/
 private theorem betaGammaContourKernel_power_eq_binet {p q μ : ℝ} (hμ : 0 < μ)
     (j : ℕ) {θ : ℝ} (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0) :
     betaGammaContourKernel p q μ (fun s => s ^ j) θ =
@@ -164,11 +170,13 @@ private theorem betaGammaContourKernel_power_eq_binet {p q μ : ℝ} (hμ : 0 < 
       congr 2
       ring
 
+/-- Reflection law for the integrand along Binet’s path. -/
 private theorem binetPathTerm_neg (b c θ : ℝ) : binetPathTerm b c (-θ) =
     -conj (binetPathTerm b c θ) := by
   rw [binetPathTerm, binetPathTerm, binetPathLog_neg, binetPathLogDeriv_neg, mul_neg,
     map_mul, ← exp_conj, map_add, map_mul, map_mul, conj_ofReal, conj_ofReal, ← exp_conj]
 
+/-- Integrability on symmetric truncations of Binet’s path. -/
 private theorem intervalIntegrable_binetPathTerm_symm (b : ℝ) {c : ℝ} (hc : 0 < c) :
     IntervalIntegrable (binetPathTerm b c) volume (-π) π := by
   have hp := integrableOn_binetPathTerm b hc
@@ -184,6 +192,7 @@ private theorem intervalIntegrable_binetPathTerm_symm (b : ℝ) {c : ℝ} (hc : 
       (by simpa only [neg_zero, neg_neg] using hn')
   exact hni.trans hpi
 
+/-- Almost every contour point is nonzero. -/
 private theorem ae_betaGammaContour_nonzero :
     ∀ᵐ θ : ℝ ∂volume.restrict (Ioo (-π) π), θ ∈ Ioo (-π) π ∧ θ ≠ 0 := by
   have hzero : ∀ᵐ θ : ℝ ∂volume, θ ≠ 0 := by
@@ -191,6 +200,7 @@ private theorem ae_betaGammaContour_nonzero :
     simpa only [not_not, ofPred_eq_eq_singleton] using measure_singleton (0 : ℝ)
   exact (ae_restrict_mem measurableSet_Ioo).and (ae_restrict_of_ae hzero)
 
+/-- Integrability of contour moments. -/
 private theorem integrableOn_betaGammaContour_power {p q μ : ℝ} (hp : 0 < p) (hμ : 0 < μ)
     (j : ℕ) :
     IntegrableOn (betaGammaContourKernel p q μ (fun s => s ^ j)) (Ioo (-π) π) := by
@@ -201,6 +211,7 @@ private theorem integrableOn_betaGammaContour_power {p q μ : ℝ} (hp : 0 < p) 
   filter_upwards [ae_betaGammaContour_nonzero] with θ ⟨hθ, hθ₀⟩
   exact (betaGammaContourKernel_power_eq_binet (p := p) (q := q) hμ j hθ hθ₀).symm
 
+/-- Center a polynomial sum in the beta to gamma contour kernel. -/
 private theorem betaGammaContourKernel_centered_sum (p q μ : ℝ) (n : ℕ) (θ : ℝ) :
     betaGammaContourKernel p q μ (fun s => (s - μ) ^ n) θ =
       ∑ j ∈ range (n + 1), (n.choose j : ℂ) * (-(μ : ℂ)) ^ (n - j) *
@@ -225,6 +236,7 @@ theorem integrableOn_betaGammaContour_monomial {p q : ℝ} (hp : 0 < p) (hq : 0 
   exact integrable_finsetSum _ fun j _ =>
     (integrableOn_betaGammaContour_power (q := q) hp (div_pos hq hp) j).const_mul _
 
+/-- Evaluate the symmetric integral of a Binet path term. -/
 private theorem integral_binetPathTerm_symm (b : ℝ) {c : ℝ} (hc : 0 < c) :
     (∫ θ in Ioo (-π) π, binetPathTerm b c θ) = 2 * (binetPathIm b c : ℂ) * I := by
   let f := binetPathTerm b c
@@ -250,6 +262,7 @@ private theorem integral_binetPathTerm_symm (b : ℝ) {c : ℝ} (hc : 0 < c) :
   · simp [Complex.mul_im]
     ring
 
+/-- Cast the imaginary part moments of Binet’s path to complex values. -/
 private theorem ofReal_binetPathIm_moments {q : ℝ} (hq : 0 < q) (j : ℕ) :
     (binetPathIm ((j : ℝ) - q) q : ℂ) =
       (q : ℂ) ^ (q : ℂ) * π / Gamma ((q : ℂ) + 1) *
@@ -280,6 +293,7 @@ private theorem ofReal_binetPathIm_moments {q : ℝ} (hq : 0 < q) (j : ℕ) :
     field_simp [hq₀]
     ring
 
+/-- Evaluate a power moment along the contour. -/
 private theorem integral_betaGammaContour_power {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (j : ℕ) :
     (2 * π * I : ℂ)⁻¹ *
         (∫ θ in Ioo (-π) π, betaGammaContourKernel p q (q / p) (fun s => s ^ j) θ) =
@@ -345,12 +359,14 @@ end HankelMoments
 
 open BetaGammaDeformation
 
+/-- Factor a multiplier out of the contour kernel. -/
 private theorem betaGammaContourKernel_mul {p q μ : ℝ} (f : ℂ → ℂ) (θ : ℝ) :
     betaGammaContourKernel p q μ f θ =
       betaGammaContourKernel p q μ (fun _ => 1) θ * f (betaGammaHankelPoint μ θ) := by
   unfold betaGammaContourKernel
   ring
 
+/-- Integrability of the kernel weighted by the amplitude. -/
 private theorem integrableOn_betaGammaContour_amplitude {p q x : ℝ} (hp : 0 < p) (hq : 0 < q)
     (hx : 0 < x) (hx1 : x < 1) :
     IntegrableOn (betaGammaContourKernel p q (q / p) (betaGammaAmplitude (q / p) x))
@@ -399,6 +415,7 @@ private theorem integrableOn_betaGammaContour_amplitude {p q x : ℝ} (hp : 0 < 
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hS hC) (norm_nonneg _)
     _ = _ := by ring
 
+/-- Subtract a finite moment expansion from the contour kernel. -/
 private theorem betaGammaContourKernel_sub_sum {p q : ℝ} (x : ℝ) (N : ℕ) (θ : ℝ) :
     betaGammaContourKernel p q (q / p) (fun s =>
       betaGammaAmplitude (q / p) x s - ∑ n ∈ range N,

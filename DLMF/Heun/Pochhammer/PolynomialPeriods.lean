@@ -27,10 +27,12 @@ open scoped Topology
 
 namespace DLMF.Heun
 
+/-- Integrand for a weighted moment of a product of Heun polynomials. -/
 private def polynomialPeriodIntegrand (a γ δ ε ζ : ℂ) (P : ℂ[X]) (z : ℂ) : ℂ :=
   localBranchCpow ζ (γ - 1) z * localBranchCpow (ζ - 1) (δ - 1) (z - 1) *
     localBranchCpow (ζ - a) (ε - 1) (z - a) * P.eval z
 
+/-- A weighted primitive gives an affine relation between the two moments. -/
 private theorem polynomialPeriod_affine_relation {a p₁ p₂ ζ γ δ ε c₀ c₁ : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (P : ℂ[X]) {G : ℂ → ℂ}
     (hG : Differentiable ℂ G)
@@ -60,6 +62,7 @@ private theorem polynomialPeriod_affine_relation {a p₁ p₂ ζ γ δ ε c₀ c
       simp only [F, B, polynomialContourWeight_zero, polynomialPeriodIntegrand]
   · simp only [W, A, polynomialContourWeight_one]
 
+/-- Derivative of the weighted polynomial Wronskian along a contour. -/
 private theorem weightedWronskian_deriv_polynomialContour {a p₁ p₂ ζ q₁ q₂ α₁ β₁ α₂ β₂ γ δ ε : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (P₁ P₂ : ℂ[X]) (t : ℝ)
     (h₁ : IsHeunSolutionOn a q₁ α₁ β₁ γ δ ε P₁.eval {z | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ a})
@@ -99,6 +102,7 @@ private theorem weightedWronskian_deriv_polynomialContour {a p₁ p₂ ζ q₁ q
   have hC : D * (c / D) = c := mul_div_cancel₀ _ hD
   linear_combination (B * P₁.eval z * P₂.eval z) * hC
 
+/-- The Wronskian identity gives a period relation with the accessory parameter difference. -/
 private theorem polynomialPeriod_wronskian_relation {a p₁ p₂ ζ q₁ q₂ α₁ β₁ α₂ β₂ γ δ ε : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (P₁ P₂ : ℂ[X])
     (h₁ : IsHeunSolutionOn a q₁ α₁ β₁ γ δ ε P₁.eval {z | z ≠ 0 ∧ z ≠ 1 ∧ z ≠ a})
@@ -116,6 +120,7 @@ private theorem polynomialPeriod_wronskian_relation {a p₁ p₂ ζ q₁ q₂ α
   rw [he]
   exact Polynomial.differentiable _
 
+/-- Derivative of a weighted polynomial along the contour. -/
 private theorem weightedPolynomial_deriv_polynomialContour {a p₁ p₂ ζ γ δ ε c₀ c₁ : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (Q P : ℂ[X]) (t : ℝ)
     (hP : heunPolynomialDerivative a γ δ ε Q = (C c₀ + C c₁ * X) * P) :
@@ -148,6 +153,7 @@ private theorem weightedPolynomial_deriv_polynomialContour {a p₁ p₂ ζ γ δ
   rw [hW]
   linear_combination B * hQ + (B * Q.eval z) * hSP
 
+/-- A polynomial primitive gives a linear relation between the weighted moments. -/
 private theorem polynomialPeriod_primitive_relation {a p₁ p₂ ζ γ δ ε c₀ c₁ : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (Q P : ℂ[X])
     (hP : heunPolynomialDerivative a γ δ ε Q = (C c₀ + C c₁ * X) * P) :
@@ -157,6 +163,7 @@ private theorem polynomialPeriod_primitive_relation {a p₁ p₂ ζ γ δ ε c�
   polynomialPeriod_affine_relation h P Q.differentiable
     (fun t _ => weightedPolynomial_deriv_polynomialContour h Q P t hP)
 
+/-- Two pairs satisfying the same nontrivial homogeneous linear relation have zero determinant. -/
 private theorem determinant_eq_zero_of_affine_relations {c₀ c₁ x₀ x₁ y₀ y₁ : ℂ}
     (hc : c₀ ≠ 0 ∨ c₁ ≠ 0) (hx : c₀ * x₀ + c₁ * x₁ = 0) (hy : c₀ * y₀ + c₁ * y₁ = 0) :
     x₁ * y₀ - x₀ * y₁ = 0 := by
@@ -166,6 +173,7 @@ private theorem determinant_eq_zero_of_affine_relations {c₀ c₁ x₀ x₁ y�
   · have H : c₁ * (x₁ * y₀ - x₀ * y₁) = 0 := by linear_combination y₀ * hx - x₀ * hy
     exact (mul_eq_zero.mp H).resolve_left h
 
+/-- The two pairs of polynomial periods have zero determinant. -/
 private theorem polynomialPeriod_determinant_zero
     {a γ δ ε α₁ β₁ α₂ β₂ q₁ q₂ p₁ p₂ p₃ p₄ ζ₁ ζ₂ : ℂ}
     (ha : a ≠ 0) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))

@@ -26,6 +26,7 @@ open scoped Real
 
 namespace DLMF.Mathieu
 
+/-- Green identity for Mathieu solutions over a full period. -/
 private theorem mathieu_green_period {a d q : ℝ} {u v : ℂ → ℂ}
     (hu : IsMathieuSolution a q u) (hv : IsMathieuSolution d 0 v)
     (hpu : ∀ z, u (z + 2 * π) = u z) (hpv : ∀ z, v (z + 2 * π) = v z) :
@@ -68,6 +69,7 @@ private theorem mathieu_green_period {a d q : ℝ} {u v : ℂ → ℂ}
   rw [intervalIntegral.integral_const_mul] at H
   exact (sub_eq_zero.mp H).symm
 
+/-- Recurrence for overlaps of trace modes. -/
 private theorem traceOverlap_recurrence (sine odd : Bool) (q : ℝ) (j k : ℕ) :
     traceEigenvalue sine odd q j * traceOverlap sine odd q j k =
       (traceSquare sine odd k + q * traceBias sine odd k) * traceOverlap sine odd q j k +

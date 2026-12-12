@@ -26,6 +26,7 @@ open scoped Real Topology
 
 namespace DLMF.Heun
 
+/-- Differentiating the weighted Heun Wronskian gives a weighted product of solutions. -/
 private theorem deriv_weightedHeunWronskian {ζ : ℝ} (hζ : ζ ∈ Ioo (0 : ℝ) 1)
     {a q₁ q₂ α β γ δ ε : ℂ} (ha : 1 < ‖a‖) (ha₁ : 1 - ζ < ‖a - 1‖)
     {u v : ℂ → ℂ} {U : Set ℂ} (t : ℝ)
@@ -59,6 +60,7 @@ private theorem deriv_weightedHeunWronskian {ζ : ℝ} (hζ : ζ ∈ Ioo (0 : �
   field_simp [h₀, sub_ne_zero.mpr h₁, sub_ne_zero.mpr h₂]
   ring
 
+/-- The local Heun solution agrees with its germ at the base point. -/
 private theorem eventuallyEq_heunLocal_at_base {ζ : ℝ} (hζ : ζ ∈ Ioo (0 : ℝ) 1)
     {a q α β γ δ : ℂ} (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))
     {u : ℂ → ℂ} (hu : AnalyticOnNhd ℂ u (heunEigenfunctionDisk a))
@@ -77,6 +79,7 @@ private theorem eventuallyEq_heunLocal_at_base {ζ : ℝ} (hζ : ζ ∈ Ioo (0 :
     exact hζ.2
   exact Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds hζb) (fun _ hz => H hz)
 
+/-- A primitive for the weighted product gives orthogonality along the Pochhammer loop. -/
 private theorem heun_orthogonality_ne_of_primitive {a α β γ δ : ℂ} (ha : 1 < ‖a‖)
     (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ)) (hδ : ∀ n : ℕ, δ ≠ -(n : ℂ))
     {ζ : ℝ} (hζ : ζ ∈ Ioo (0 : ℝ) 1) (ha₁ : 1 - ζ < ‖a - 1‖)

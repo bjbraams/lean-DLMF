@@ -147,7 +147,7 @@ theorem FerrersFourier.coeff_succ (ν μ : ℂ) : ∀ᶠ k : ℕ in atTop,
 
 /-- The coefficients have bounded variation when `Re μ < 1/2`:
 `‖c_{k+1} - c_k‖ = O(k^{2 Re μ - 2})`. -/
-theorem FerrersFourier.coeff_var_summable (ν : ℂ) {μ : ℂ} (hμ : μ.re < 1/2) :
+theorem FerrersFourier.summable_coeff_var (ν : ℂ) {μ : ℂ} (hμ : μ.re < 1/2) :
     Summable (fun k : ℕ => ‖FerrersFourier.coeff ν μ (k+1) - FerrersFourier.coeff ν μ k‖) := by
   obtain ⟨C, hC, hb⟩ := FerrersFourier.coeff_bound ν μ
   set K₀ : ℂ := (ν+μ+1)*(μ+1/2) - (ν+3/2) with hK₀
@@ -211,7 +211,7 @@ theorem FerrersFourier.series_tendsto {ν μ : ℂ} (hr : LegendreQRegular ν μ
     refine (norm_sub_le _ _).trans ?_
     rw [norm_pow, hw]; norm_num
   obtain ⟨l, hl⟩ := FerrersFourier.dirichlet hB (FerrersFourier.coeff_tendsto_zero ν hμ)
-    (FerrersFourier.coeff_var_summable ν hμ)
+    (FerrersFourier.summable_coeff_var ν hμ)
   have ha : ∀ k : ℕ, ν+μ+1 ≠ -(k:ℂ) := fun k h => hr k (by linear_combination h)
   -- Abel's theorem
   have hA := Complex.tendsto_tsum_powerSeries_nhdsWithin_lt

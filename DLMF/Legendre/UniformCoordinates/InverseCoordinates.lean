@@ -22,6 +22,7 @@ import DLMF.Bessel.Basic.Equation
 import DLMF.Bessel.Basic.RegularizedSeries
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import DLMF.Legendre.UniformCoordinates.DegreeAmplitude
+import DLMF.Bessel.Basic.RealCylinder
 
 /-!
 # Inverse uniform coordinates for Legendre functions
@@ -41,6 +42,8 @@ definition of `legendreCylinderZeta` live in `DLMF.Legendre.UniformCoordinates.D
 * `besselEnvelopeCross_spec` and `cylinderEnvelopeCross_spec`: existence and
   normalization of the crossings that define the comparison envelopes.
 
+The real cylinder envelope uses `DLMF.Bessel.besselY_ofReal_eq_re` at positive arguments,
+including integral orders.
 -/
 
 public noncomputable section
@@ -63,7 +66,7 @@ theorem CylinderCoordinate.lhsOscillatory_def (α ζ : ℝ) :
     lhsOscillatory α ζ = α^2/2*Real.arcsin (ζ/α)+ζ/2*Real.sqrt (α^2-ζ^2) := rfl
 
 /-- For `α > 0` and `|ζ| < α`, `lhsOscillatory α` has derivative `√(α² - ζ²)` at `ζ`. -/
-theorem CylinderCoordinate.lhsOscillatory_hasDerivAt {α ζ : ℝ} (hα : 0 < α) (hζ : ζ ∈ Ioo (-α) α) :
+theorem CylinderCoordinate.hasDerivAt_lhsOscillatory {α ζ : ℝ} (hα : 0 < α) (hζ : ζ ∈ Ioo (-α) α) :
     HasDerivAt (CylinderCoordinate.lhsOscillatory α) (Real.sqrt (α^2-ζ^2)) ζ := by
   have hp : 0 < α^2-ζ^2 := by nlinarith [hζ.1, hζ.2]
   set s := Real.sqrt (α^2-ζ^2) with hs
@@ -86,18 +89,18 @@ theorem CylinderCoordinate.lhsOscillatory_hasDerivAt {α ζ : ℝ} (hα : 0 < α
     linear_combination hs2
 
 /-- `lhsOscillatory α` is continuous on `ℝ`. -/
-theorem CylinderCoordinate.lhsOscillatory_continuous (α : ℝ) : Continuous
+theorem CylinderCoordinate.continuous_lhsOscillatory (α : ℝ) : Continuous
     (CylinderCoordinate.lhsOscillatory α) := by
   unfold CylinderCoordinate.lhsOscillatory; fun_prop
 
 /-- For `α > 0`, `lhsOscillatory α` is strictly increasing on `[-α, α]`. -/
-theorem CylinderCoordinate.lhsOscillatory_strictMonoOn {α : ℝ} (hα : 0 < α) : StrictMonoOn
+theorem CylinderCoordinate.strictMonoOn_lhsOscillatory {α : ℝ} (hα : 0 < α) : StrictMonoOn
     (CylinderCoordinate.lhsOscillatory α) (Icc (-α) α) := by
   refine strictMonoOn_of_deriv_pos (convex_Icc _ _)
-      (CylinderCoordinate.lhsOscillatory_continuous α).continuousOn
+      (CylinderCoordinate.continuous_lhsOscillatory α).continuousOn
     fun ζ hζ => ?_
   rw [interior_Icc] at hζ
-  rw [(CylinderCoordinate.lhsOscillatory_hasDerivAt hα hζ).deriv]
+  rw [(CylinderCoordinate.hasDerivAt_lhsOscillatory hα hζ).deriv]
   exact Real.sqrt_pos.2 (by nlinarith [hζ.1, hζ.2])
 
 /-- For `α > 0`, `lhsOscillatory α α = πα²/4`. -/
@@ -128,7 +131,7 @@ theorem CylinderCoordinate.rhsOscillatory_neg (a x : ℝ) : CylinderCoordinate.r
 
 /-- For `0 < a < 1` and `|x| < a`, `rhsOscillatory a` has derivative `√(a² - x²)/(1 - x²)` at `x`.
 -/
-theorem CylinderCoordinate.rhsOscillatory_hasDerivAt {a x : ℝ} (ha : 0 < a) (ha1 : a < 1)
+theorem CylinderCoordinate.hasDerivAt_rhsOscillatory {a x : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (hx : x ∈ Ioo (-a) a) :
     HasDerivAt (CylinderCoordinate.rhsOscillatory a) (Real.sqrt (a^2-x^2)/(1-x^2)) x := by
   have hm2p : 0 < a^2-x^2 := by nlinarith [hx.1, hx.2]
@@ -169,7 +172,7 @@ theorem CylinderCoordinate.rhsOscillatory_hasDerivAt {a x : ℝ} (ha : 0 < a) (h
     rw [hm2, hc2]; ring
 
 /-- For `0 < a < 1`, `rhsOscillatory a x → π/2 - √(1 - a²) π/2` as `x → a⁻`. -/
-theorem CylinderCoordinate.rhsOscillatory_tendsto {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
+theorem CylinderCoordinate.tendsto_rhsOscillatory {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     Tendsto (CylinderCoordinate.rhsOscillatory a) (𝓝[<] a) (𝓝 (π/2 - Real.sqrt (1-a^2)*(π/2))) := by
   have hc2p : 0 < 1 - a^2 := by nlinarith
   have h1 : Tendsto (fun x : ℝ => Real.arcsin (x/a)) (𝓝[<] a) (𝓝 (π/2)) := by
@@ -201,10 +204,10 @@ theorem CylinderCoordinate.rhsOscillatory_bound {a x : ℝ} (ha : 0 < a) (ha1 : 
     CylinderCoordinate.rhsOscillatory a x < π/2 - Real.sqrt (1-a^2)*(π/2) := by
   have hmono : StrictMonoOn (CylinderCoordinate.rhsOscillatory a) (Ioo (-a) a) := by
     refine strictMonoOn_of_deriv_pos (convex_Ioo _ _)
-      (fun y hy => (CylinderCoordinate.rhsOscillatory_hasDerivAt ha ha1
+      (fun y hy => (CylinderCoordinate.hasDerivAt_rhsOscillatory ha ha1
           hy).continuousAt.continuousWithinAt) fun y hy => ?_
     rw [interior_Ioo] at hy
-    rw [(CylinderCoordinate.rhsOscillatory_hasDerivAt ha ha1 hy).deriv]
+    rw [(CylinderCoordinate.hasDerivAt_rhsOscillatory ha ha1 hy).deriv]
     have h1 : 0 < 1 - y^2 := by nlinarith [hy.1, hy.2]
     have h2 : 0 < Real.sqrt (a^2-y^2) := Real.sqrt_pos.2 (by nlinarith [hy.1, hy.2])
     positivity
@@ -213,7 +216,7 @@ theorem CylinderCoordinate.rhsOscillatory_bound {a x : ℝ} (ha : 0 < a) (ha1 : 
   have hxy : CylinderCoordinate.rhsOscillatory a x < CylinderCoordinate.rhsOscillatory a y :=
       hmono hx hy (by linarith [hx.2])
   have hle : CylinderCoordinate.rhsOscillatory a y ≤ π/2 - Real.sqrt (1-a^2)*(π/2) := by
-    refine ge_of_tendsto (CylinderCoordinate.rhsOscillatory_tendsto ha ha1) ?_
+    refine ge_of_tendsto (CylinderCoordinate.tendsto_rhsOscillatory ha ha1) ?_
     filter_upwards [Ioo_mem_nhdsLT hy.2] with z hz
     exact (hmono hy ⟨by linarith [hy.1, hz.1], hz.2⟩ hz.1).le
   linarith
@@ -325,14 +328,14 @@ theorem legendreCylinderZeta_spec {ν μ x : ℝ} (hν : -1/2 < ν) (hμ : 0 < �
           rw [CylinderCoordinate.rhsOscillatory_neg] at hl
           rw [hid] at hu hl
           obtain ⟨ζ, hζ, h⟩ := intermediate_value_Icc (show -α ≤ α by linarith)
-            (CylinderCoordinate.lhsOscillatory_continuous α).continuousOn
+            (CylinderCoordinate.continuous_lhsOscillatory α).continuousOn
             (show CylinderCoordinate.rhsOscillatory a x ∈
                 Icc (CylinderCoordinate.lhsOscillatory α (-α))
                 (CylinderCoordinate.lhsOscillatory α α) from by
               rw [CylinderCoordinate.lhsOscillatory_left hα0,
                   CylinderCoordinate.lhsOscillatory_right hα0]; constructor <;> linarith)
           refine ⟨⟨ζ, abs_le.2 hζ, h⟩, fun ζ₁ ζ₂ h1 h2 => ?_⟩
-          exact (CylinderCoordinate.lhsOscillatory_strictMonoOn hα0).injOn (abs_le.1 h1.1)
+          exact (CylinderCoordinate.strictMonoOn_lhsOscillatory hα0).injOn (abs_le.1 h1.1)
               (abs_le.1 h2.1)
               (h1.2.trans h2.2.symm)
     · simp only [hle, ↓reduceIte]
@@ -370,42 +373,7 @@ theorem legendreUniformFilter_def (S : Set (ℝ × ℝ × ℝ)) :
 
 /-- For real order and positive argument, `Y_ν(x)` is real. -/
 theorem BesselSum.besselY_im (ν x : ℝ) (hx : 0 < x) : (besselY ν x).im = 0 := by
-  have hs : (x : ℂ) ∈ slitPlane := Or.inl (by simpa using hx)
-  have hnot : ∀ μ : ℝ, (∀ k : ℤ, (μ : ℂ) ≠ k) → (besselY μ x).im = 0 := by
-    intro μ hμ
-    rw [besselY_eq_of_not_int hμ, besselD, besselJ_ofReal_eq_re μ x hx,
-      show -(μ : ℂ) = ((-μ : ℝ) : ℂ) by push_cast; ring, besselJ_ofReal_eq_re (-μ) x hx,
-      show (μ : ℂ) * π = ((μ * π : ℝ) : ℂ) by push_cast; ring, ← ofReal_cos, ← ofReal_sin,
-      ← ofReal_mul, ← ofReal_sub, ← ofReal_div, ofReal_im]
-  by_cases hν : ∀ k : ℤ, (ν : ℂ) ≠ k
-  · exact hnot ν hν
-  push Not at hν
-  obtain ⟨k, hk⟩ := hν
-  have hk' : ν = k := by exact_mod_cast hk
-  have hc : ContinuousAt (fun μ : ℝ => (besselY μ x).im) ν := by
-    have h1 := continuousAt_besselY (ν : ℂ) hs
-    have h2 : ContinuousAt (fun μ : ℝ => ((μ : ℂ), (x : ℂ))) ν := by fun_prop
-    exact continuous_im.continuousAt.comp (h1.comp_of_eq h2 rfl)
-  have hev : ∀ᶠ μ : ℝ in 𝓝[≠] ν, (besselY μ x).im = 0 := by
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Metric.ball_mem_nhds ν
-      (show (0:ℝ) < 1/2 by norm_num))] with μ hμ hμb
-    refine hnot μ fun j hj => hμ ?_
-    have hj' : μ = j := by exact_mod_cast hj
-    have hd : |(j:ℝ) - k| < 1/2 := by
-      rw [← hj', ← hk']; simpa [Real.dist_eq] using hμb
-    have : j = k := by
-      have h1 : |((j - k : ℤ) : ℝ)| < 1 := by push_cast; linarith
-      have h2 : |j - k| < 1 := by exact_mod_cast h1
-      have := Int.abs_lt_one_iff.mp h2
-      omega
-    rw [hj', hk', this]; rfl
-  exact tendsto_nhds_unique (hc.tendsto.mono_left nhdsWithin_le_nhds)
-    (tendsto_const_nhds.congr' (hev.mono fun μ h => h.symm))
-
-/-- For real order and positive argument, `Y_ν(x)` is real. -/
-theorem BesselSum.besselY_ofReal_eq_re (ν x : ℝ) (hx : 0 < x) :
-    besselY ν x = ((besselY ν x).re : ℂ) :=
-  Complex.ext (by simp) (by simp [BesselSum.besselY_im ν x hx])
+  rw [DLMF.Bessel.besselY_ofReal_eq_re ν x hx, ofReal_im]
 
 /-- `x ↦ J_ν(x) + Y_ν(x)` is real-continuous on `(0, ∞)`. -/
 theorem BesselSum.continuousOn (ν : ℝ) :
@@ -422,7 +390,7 @@ theorem BesselSum.continuousOn (ν : ℝ) :
 /-- On the positive axis `J_ν + Y_ν` vanishes iff its real part does. -/
 theorem BesselSum.eq_zero_iff {ν x : ℝ} (hx : 0 < x) :
     besselJ ν x + besselY ν x = 0 ↔ (besselJ ν x + besselY ν x).re = 0 := by
-  rw [besselJ_ofReal_eq_re ν x hx, BesselSum.besselY_ofReal_eq_re ν x hx, ← ofReal_add, ofReal_re,
+  rw [besselJ_ofReal_eq_re ν x hx, DLMF.Bessel.besselY_ofReal_eq_re ν x hx, ← ofReal_add, ofReal_re,
     ofReal_eq_zero]
 
 /-- Large-argument positivity: `J_ν + Y_ν > 0` at points `x ≡ νπ/2 + π/4 (mod 2π)` beyond any
@@ -532,7 +500,7 @@ theorem BesselSum.neg_small {ν : ℝ} (hν : 0 ≤ ν) :
   have hW : ∀ t : ℝ, 0 < t → j t * dy t - dj t * y t = 2 / (π * t) := by
     intro t ht
     have h := congrArg Complex.re (wronskian_besselJ_besselY (ν : ℂ) (hs t ht))
-    rw [besselJ_ofReal_eq_re ν t ht, BesselSum.besselY_ofReal_eq_re ν t ht] at h
+    rw [besselJ_ofReal_eq_re ν t ht, DLMF.Bessel.besselY_ofReal_eq_re ν t ht] at h
     rw [show (2 : ℂ) / (π * t) = ((2 / (π * t) : ℝ) : ℂ) by push_cast; ring, ofReal_re] at h
     simpa [sub_re, re_ofReal_mul, re_mul_ofReal] using h
   set k := 2 / (π * M^2) with hk

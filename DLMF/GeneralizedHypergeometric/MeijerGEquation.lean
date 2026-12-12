@@ -38,9 +38,11 @@ def MeijerLogEquation (P : MeijerGParameters) (f : ℂ→ℂ) (w : ℂ) : Prop :
   meijerParity P*Complex.exp w*meijerLogOperator (P.a.map (·-1)) f w-
     meijerLogOperator P.b f w=0
 
+/-- The product of linear factors multiplying the logarithmic Meijer kernel. -/
 private def logKernelMultiplier (A : List ℂ) (s : ℂ) : ℂ :=
   (A.map fun a => s - a).prod
 
+/-- Applying the logarithmic differential operator inserts its polynomial into the integral. -/
 private theorem logOperator_meijerGLog_integral {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (A : List ℂ) {w : ℂ} (hw : MeijerGContourRegion P L.kind w) :
     let F (z : ℂ) (t : ℝ) := logKernelMultiplier A (L.path t) *
@@ -50,8 +52,8 @@ private theorem logOperator_meijerGLog_integral {P : MeijerGParameters} {L : Mei
   induction A generalizing w with
   | nil =>
     simpa only [logKernelMultiplier, meijerLogOperator, List.map_nil, List.prod_nil, one_mul] using
-      And.intro (meijerG_contour_integrable hL hw)
-        (meijerGLog_eq_of_value ⟨L, hL, hw, meijerG_contour_integrable hL hw, rfl⟩)
+      And.intro (integrable_meijerG_contour hL hw)
+        (meijerGLog_eq_of_value ⟨L, hL, hw, integrable_meijerG_contour hL hw, rfl⟩)
   | cons a A ih =>
     let F (z : ℂ) (t : ℝ) := logKernelMultiplier A (L.path t) *
       (deriv L.path t * meijerGKernelLog P z (L.path t))
@@ -81,15 +83,19 @@ private theorem logOperator_meijerGLog_integral {P : MeijerGParameters} {L : Mei
     dsimp only [F, κ]
     ring
 
+/-- Opposite parameter shifts of the two pole blocks. -/
 private def movePoleBlocks (P : MeijerGParameters) (u v : ℕ) : MeijerGParameters :=
   {P with a := P.a.map (fun a => a - u), b := P.b.map (fun b => b + v)}
 
+/-- Moving pole blocks preserves the upper parameter count. -/
 @[simp] private theorem movePoleBlocks_p (P : MeijerGParameters) (u v : ℕ) :
     (movePoleBlocks P u v).p = P.p := by simp [MeijerGParameters.p, movePoleBlocks]
 
+/-- Moving pole blocks preserves the lower parameter count. -/
 @[simp] private theorem movePoleBlocks_q (P : MeijerGParameters) (u v : ℕ) :
     (movePoleBlocks P u v).q = P.q := by simp [MeijerGParameters.q, movePoleBlocks]
 
+/-- The allowed pole displacement preserves parameter validity. -/
 private theorem valid_movePoleBlocks {P : MeijerGParameters} (hP : P.Valid) (u v : ℕ) :
     (movePoleBlocks P u v).Valid := by
   refine ⟨by change P.m ≤ (movePoleBlocks P u v).q; rw [movePoleBlocks_q]; exact hP.1,
@@ -100,6 +106,7 @@ private theorem valid_movePoleBlocks {P : MeijerGParameters} (hP : P.Valid) (u v
   obtain ⟨b, hb, rfl⟩ := hy
   exact hP.2.2 a ha b hb (k + u + v) (by push_cast; linear_combination h)
 
+/-- The separated contour stays admissible under the specified pole displacement. -/
 private theorem admissible_movePoleBlocks {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (u v : ℕ) : L.Admissible (movePoleBlocks P u v) := by
   have hB (x : ℂ) (hx : x ∈ (movePoleBlocks P u v).b.take (movePoleBlocks P u v).m) (k : ℕ) :
@@ -130,6 +137,7 @@ private theorem admissible_movePoleBlocks {P : MeijerGParameters} {L : MeijerGCo
     rw [he]
     exact hL.2.2.2.2 a ha _
 
+/-- Moving the pole blocks preserves the relevant convergence region. -/
 private theorem meijerGContourRegion_movePoleBlocks {P : MeijerGParameters}
     {kind : MeijerContourKind} {w : ℂ} (hw : MeijerGContourRegion P kind w) (u v : ℕ) :
     MeijerGContourRegion (movePoleBlocks P u v) kind w := by
@@ -137,20 +145,24 @@ private theorem meijerGContourRegion_movePoleBlocks {P : MeijerGParameters}
     show (movePoleBlocks P u v).m = P.m from rfl, show (movePoleBlocks P u v).n = P.n from rfl]
       using hw
 
+/-- The top block of the moved data is the shifted upper list. -/
 private theorem movePoleBlocks_top_shift (P : MeijerGParameters) :
     (movePoleBlocks P 1 0).shift 1 = movePoleBlocks P 0 1 := by
   cases P
   simp [movePoleBlocks, MeijerGParameters.shift, List.map_map, Function.comp_def]
 
+/-- Products over an initial block and its complement recover the full product. -/
 private theorem prod_map_take_mul_prod_drop (L : List ℂ) (n : ℕ) (f : ℂ → ℂ) :
     (L.map f).prod = ((L.take n).map f).prod * ((L.drop n).map f).prod := by
   rw [← List.prod_append, ← List.map_append, List.take_append_drop]
 
+/-- Factors agreeing on the list have equal products. -/
 private theorem prod_map_mul_eq_of_mem (L : List ℂ) (f g h : ℂ → ℂ)
     (he : ∀ a ∈ L, f a * g a = h a) : (L.map f).prod * (L.map g).prod = (L.map h).prod := by
   rw [← List.prod_map_mul]
   exact congrArg List.prod (List.map_congr_left he)
 
+/-- Multiplying by the lower polynomial shifts the corresponding Gamma factors. -/
 private theorem logKernelMultiplier_bottom_kernel {P : MeijerGParameters} {s : ℂ}
     (hP : P.Valid) (hS : ∀ b ∈ P.b.take P.m, b - s ≠ 0) (w : ℂ) :
     logKernelMultiplier P.b s * meijerGKernelLog P w s =
@@ -186,6 +198,7 @@ private theorem logKernelMultiplier_bottom_kernel {P : MeijerGParameters} {s : �
       dsimp only [B₁, B₂]
       ring
 
+/-- Multiplying by the upper polynomial shifts the corresponding Gamma factors. -/
 private theorem logKernelMultiplier_top_kernel {P : MeijerGParameters} {s : ℂ}
     (hS : ∀ a ∈ P.a.take P.n, 1 - a + s ≠ 0) (w : ℂ) :
     logKernelMultiplier (P.a.map (· - 1)) s * meijerGKernelLog P w s =
@@ -223,6 +236,7 @@ private theorem logKernelMultiplier_top_kernel {P : MeijerGParameters} {s : ℂ}
       dsimp only [A₁, A₂]
       ring
 
+/-- The upper-block signs combine with the Meijer parity factor. -/
 private theorem meijerParity_mul_topSign {P : MeijerGParameters} (hP : P.Valid) :
     meijerParity P * (-1 : ℂ) ^ (P.p - P.n) = (-1 : ℂ) ^ P.m := by
   have hpn := hP.2.1
@@ -230,6 +244,7 @@ private theorem meijerParity_mul_topSign {P : MeijerGParameters} (hP : P.Valid) 
   rw [meijerParity, he, zpow_add₀ (by norm_num), zpow_neg, zpow_natCast, zpow_natCast,
     ← inv_pow, inv_neg_one, mul_assoc, ← mul_pow, neg_mul_neg, one_mul, one_pow, mul_one]
 
+/-- A pointwise kernel identity yields the logarithmic differential equation. -/
 private theorem logOperator_meijerGLog_eq_of_kernel {P Q : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hQ : L.Admissible Q) {w : ℂ}
     (hw : MeijerGContourRegion P L.kind w) (hwQ : MeijerGContourRegion Q L.kind w)
@@ -239,7 +254,7 @@ private theorem logOperator_meijerGLog_eq_of_kernel {P Q : MeijerGParameters} {L
   have hOp := (logOperator_meijerGLog_integral hL A hw).2
   have hValue : MeijerGHasValueLog Q w ((2 * (π : ℂ) * I)⁻¹ *
       ∫ t : ℝ, deriv L.path t * meijerGKernelLog Q w (L.path t)) :=
-    ⟨L, hQ, hwQ, meijerG_contour_integrable hQ hwQ, rfl⟩
+    ⟨L, hQ, hwQ, integrable_meijerG_contour hQ hwQ, rfl⟩
   have he (t : ℝ) : logKernelMultiplier A (L.path t) *
       (deriv L.path t * meijerGKernelLog P w (L.path t)) =
         c * (deriv L.path t * meijerGKernelLog Q w (L.path t)) := by
@@ -277,7 +292,7 @@ theorem meijerG_log_ode {P : MeijerGParameters} {w : ℂ} (h : MeijerGConvergesL
     apply hL.2.2.1.1 b hb 0 t
     simp only [Nat.cast_zero, add_zero]
     linear_combination -hzero
-  have hConv : MeijerGConvergesLog Q w := ⟨_, L, hQ, hwQ, meijerG_contour_integrable hQ hwQ, rfl⟩
+  have hConv : MeijerGConvergesLog Q w := ⟨_, L, hQ, hwQ, integrable_meijerG_contour hQ hwQ, rfl⟩
   have hShift := meijerGHasValueLog_shift 1 (meijerGLog_has_value hConv)
   rw [show Q.shift 1 = R from movePoleBlocks_top_shift P, one_mul] at hShift
   rw [MeijerLogEquation, hTop, hBottom, meijerGLog_eq_of_value hShift]

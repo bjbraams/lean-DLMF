@@ -41,12 +41,15 @@ namespace DLMF.Confluent.IncompleteGammaZeros
 def parameterZeroPotential (x a : ℝ) : ℝ :=
   (-a) * Real.Gamma a * Real.exp x * (tricomiIncompleteGamma a x).re
 
+/-- Gamma contribution to the potential for parameter zeros. -/
 private def gammaTerm (x a : ℝ) : ℝ :=
   (-a) * Real.Gamma a * Real.exp (x - a * Real.log x)
 
+/-- Laplace integral contribution to the potential for parameter zeros. -/
 private def integralTerm (x a : ℝ) : ℝ :=
   x * ∫ t : ℝ in Ioi 0, Real.exp (-x * t + a * Real.log (1 + t))
 
+/-- Decompose the potential into gamma and integral terms. -/
 private theorem parameterZeroPotential_eq {x a : ℝ} (hx : 0 < x)
     (ha : ∀ k : ℕ, (a : ℂ) ≠ -(k : ℂ)) :
     parameterZeroPotential x a = gammaTerm x a + integralTerm x a - 1 := by
@@ -117,6 +120,7 @@ private theorem parameterZeroPotential_eq {x a : ℝ} (hx : 0 < x)
   simpa only [parameterZeroPotential, Complex.mul_re, ofReal_re, ofReal_im, zero_mul,
     sub_zero, Complex.add_re, Complex.sub_re, one_re] using h
 
+/-- Express the shifted gamma function by a finite product. -/
 private theorem shiftedGamma_product {a : ℝ} (m : ℕ) (hm : a + m < 1) :
     Real.Gamma (a + m) = (-1 : ℝ) ^ m *
       (∏ j ∈ range m, -(a + j)) * Real.Gamma a := by
@@ -128,10 +132,12 @@ private theorem shiftedGamma_product {a : ℝ} (m : ℕ) (hm : a + m < 1) :
       ih (by linarith), prod_range_succ, pow_succ]
     ring
 
+/-- Logarithm of the gamma contribution using a positive shifted argument. -/
 private def logGammaTerm (n : ℕ) (x a : ℝ) : ℝ :=
   x - a * Real.log x + Real.log (Real.Gamma (a + 2 * n)) -
     ∑ j ∈ range (2 * n - 1), Real.log (-(a + 1 + j))
 
+/-- Positivity of the reflected recurrence factors in the parameter gap. -/
 private theorem negative_factors_pos {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
     (ha : a < 1 - 2 * n) {j : ℕ} (hj : j < 2 * n - 1) :
     0 < -(a + 1 + (j : ℝ)) := by
@@ -139,6 +145,7 @@ private theorem negative_factors_pos {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
     exact_mod_cast (by omega : j + 2 ≤ 2 * n)
   linarith
 
+/-- Recover the gamma term by exponentiating its logarithmic expression. -/
 private theorem logGammaTerm_exp_eq {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
     (ha : a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n)) :
     Real.exp (logGammaTerm n x a) = gammaTerm x a := by
@@ -168,7 +175,8 @@ private theorem logGammaTerm_exp_eq {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
   field_simp [hP.ne']
   ring
 
-private theorem integralTerm_integrable {x : ℝ} (hx : 0 < x) {a : ℝ} (ha : a ≤ 0) :
+/-- Integrability of the Laplace integrand defining the integral contribution. -/
+private theorem integrable_integralTerm {x : ℝ} (hx : 0 < x) {a : ℝ} (ha : a ≤ 0) :
     IntegrableOn (fun t : ℝ => Real.exp (-x * t + a * Real.log (1 + t))) (Ioi 0) := by
   refine (integrableOn_exp_mul_Ioi (neg_neg_of_pos hx) 0).mono' (by fun_prop) ?_
   filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
@@ -178,15 +186,16 @@ private theorem integralTerm_integrable {x : ℝ} (hx : 0 < x) {a : ℝ} (ha : a
   have h := mul_nonpos_of_nonpos_of_nonneg ha (Real.log_nonneg (by linarith : 1 ≤ 1 + t))
   linarith
 
+/-- Convexity of the integral contribution for nonpositive parameters. -/
 private theorem integralTerm_convexOn {x : ℝ} (hx : 0 < x) :
     ConvexOn ℝ (Iic 0) (integralTerm x) := by
   refine ⟨convex_Iic _, fun a ha b hb u v hu hv huv => ?_⟩
   let c := u * a + v * b
   have hc : c ≤ 0 := add_nonpos (mul_nonpos_of_nonneg_of_nonpos hu ha)
     (mul_nonpos_of_nonneg_of_nonpos hv hb)
-  have ha' := integralTerm_integrable hx ha
-  have hb' := integralTerm_integrable hx hb
-  have hc' := integralTerm_integrable hx hc
+  have ha' := integrable_integralTerm hx ha
+  have hb' := integrable_integralTerm hx hb
+  have hc' := integrable_integralTerm hx hc
   change x * (∫ t : ℝ in Ioi 0, Real.exp (-x * t + c * Real.log (1 + t))) ≤
     u * (x * ∫ t : ℝ in Ioi 0, Real.exp (-x * t + a * Real.log (1 + t))) +
     v * (x * ∫ t : ℝ in Ioi 0, Real.exp (-x * t + b * Real.log (1 + t)))
@@ -216,20 +225,24 @@ theorem analyticAt_tricomiIncompleteGamma_parameter (x a : ℂ) :
   exact analyticAt_const.mul (analyticAt_regularizedConfluent_comp (by fun_prop)
     (by fun_prop) x a)
 
+/-- Twice continuous differentiability of gamma away from poles. -/
 private theorem gamma_contDiffAt {a : ℝ} (ha : ∀ k : ℕ, (a : ℂ) ≠ -(k : ℂ)) :
     ContDiffAt ℝ 2 Real.Gamma a := by
   have h : ContDiffAt ℂ 2 Complex.Gamma (a : ℂ) :=
     (DLMF.Gamma.analyticAt_Gamma ha).contDiffAt
   simpa only [Complex.Gamma_ofReal, ofReal_re] using h.real_of_complex
 
+/-- Twice continuous differentiability of the potential in a parameter gap. -/
 private theorem parameterZeroPotential_contDiffAt {a : ℝ} (x : ℝ)
     (ha : ∀ k : ℕ, (a : ℂ) ≠ -(k : ℂ)) : ContDiffAt ℝ 2 (parameterZeroPotential x) a := by
   have h : ContDiffAt ℂ 2 (fun c => tricomiIncompleteGamma c x) (a : ℂ) :=
     (analyticAt_tricomiIncompleteGamma_parameter x a).contDiffAt
   exact (((contDiffAt_id.neg.mul (gamma_contDiffAt ha)).mul contDiffAt_const)).mul h.real_of_complex
 
+/-- Logarithm of gamma shifted by an even natural number. -/
 private def logGammaShift (n : ℕ) (a : ℝ) : ℝ := Real.log (Real.Gamma (a + 2 * n))
 
+/-- Twice continuous differentiability of shifted log gamma. -/
 private theorem logGammaShift_contDiffAt {n : ℕ} {a : ℝ}
     (ha : a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n)) :
     ContDiffAt ℝ 2 (logGammaShift n) a := by
@@ -243,6 +256,7 @@ private theorem logGammaShift_contDiffAt {n : ℕ} {a : ℝ}
   have hG := hΓ.comp a hAffine
   exact (Real.contDiffAt_log.mpr (Real.Gamma_pos_of_pos hp).ne').comp a hG
 
+/-- Convexity of shifted log gamma in the parameter gap. -/
 private theorem logGammaShift_convexOn (n : ℕ) :
     ConvexOn ℝ (Ioo (-2 * (n : ℝ)) (1 - 2 * n)) (logGammaShift n) := by
   refine ⟨convex_Ioo _ _, fun a ha b hb u v hu hv huv => ?_⟩
@@ -254,7 +268,8 @@ private theorem logGammaShift_convexOn (n : ℕ) :
     u * a + v * b + 2 * n by linear_combination (2 * (n : ℝ)) * huv] at h
   exact h
 
-private theorem logGammaTerm_hasDerivAt {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
+/-- Differentiate the logarithm of the gamma contribution. -/
+private theorem hasDerivAt_logGammaTerm {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
     (ha : a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n)) :
     HasDerivAt (logGammaTerm n x)
       (-Real.log x + deriv (logGammaShift n) a -
@@ -277,6 +292,7 @@ private theorem logGammaTerm_hasDerivAt {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : 
         ∑ j ∈ range (2 * n - 1), (a + 1 + (j : ℝ))⁻¹ := by rw [one_mul]
   exact (h.congr_deriv he).congr_of_eventuallyEq (Eventually.of_forall fun _ => rfl)
 
+/-- Strict positivity of the second derivative of the logarithmic term. -/
 private theorem logGammaTerm_deriv_hasDerivAt_pos {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
     (ha : a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n)) :
     ∃ d : ℝ, 0 < d ∧ HasDerivAt (deriv (logGammaTerm n x)) d a := by
@@ -307,22 +323,24 @@ private theorem logGammaTerm_deriv_hasDerivAt_pos {n : ℕ} (hn : 1 ≤ n) (x : 
   rw [sum_neg_distrib, sub_neg_eq_add] at h
   apply h.congr_of_eventuallyEq
   filter_upwards [hnhood] with b hb
-  exact (logGammaTerm_hasDerivAt hn x hb).deriv
+  exact (hasDerivAt_logGammaTerm hn x hb).deriv
 
-private theorem gammaTerm_hasDerivAt {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
+/-- Differentiate the gamma contribution via its logarithm. -/
+private theorem hasDerivAt_gammaTerm {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
     (ha : a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n)) :
     HasDerivAt (gammaTerm x) (gammaTerm x a * deriv (logGammaTerm n x) a) a := by
-  have h := ((logGammaTerm_hasDerivAt hn x ha).differentiableAt.hasDerivAt).exp
+  have h := ((hasDerivAt_logGammaTerm hn x ha).differentiableAt.hasDerivAt).exp
   rw [logGammaTerm_exp_eq hn x ha] at h
   apply h.congr_of_eventuallyEq
   filter_upwards [isOpen_Ioo.mem_nhds ha] with b hb
   exact (logGammaTerm_exp_eq hn x hb).symm
 
+/-- Strict positivity of the second derivative of the gamma contribution. -/
 private theorem gammaTerm_deriv_hasDerivAt_pos {n : ℕ} (hn : 1 ≤ n) (x : ℝ) {a : ℝ}
     (ha : a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n)) :
     ∃ d : ℝ, 0 < d ∧ HasDerivAt (deriv (gammaTerm x)) d a := by
   obtain ⟨d, hd, hΨ⟩ := logGammaTerm_deriv_hasDerivAt_pos hn x ha
-  have hF := (gammaTerm_hasDerivAt hn x ha).mul hΨ
+  have hF := (hasDerivAt_gammaTerm hn x ha).mul hΨ
   refine ⟨gammaTerm x a * deriv (logGammaTerm n x) a * deriv (logGammaTerm n x) a +
     gammaTerm x a * d, ?_, ?_⟩
   · have hg : 0 < gammaTerm x a := by rw [← logGammaTerm_exp_eq hn x ha]; positivity
@@ -331,8 +349,9 @@ private theorem gammaTerm_deriv_hasDerivAt_pos {n : ℕ} (hn : 1 ≤ n) (x : ℝ
     nlinarith
   · apply hF.congr_of_eventuallyEq
     filter_upwards [isOpen_Ioo.mem_nhds ha] with b hb
-    exact (gammaTerm_hasDerivAt hn x hb).deriv
+    exact (hasDerivAt_gammaTerm hn x hb).deriv
 
+/-- The potential has strictly positive second derivative in the parameter gap. -/
 private theorem parameterZeroPotential_deriv2_pos {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 < x)
     (hnoPole : ∀ a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n), ∀ k : ℕ, (a : ℂ) ≠ -(k : ℂ))
     {a : ℝ} (ha : a ∈ Ioo (-2 * (n : ℝ)) (1 - 2 * n)) :
@@ -347,7 +366,7 @@ private theorem parameterZeroPotential_deriv2_pos {n : ℕ} (hn : 1 ≤ n) {x : 
         (deriv (parameterZeroPotential x) b - deriv (gammaTerm x) b) b := by
     have hH := ((parameterZeroPotential_contDiffAt x (hnoPole b hb)).differentiableAt
       (by norm_num)).hasDerivAt
-    have hF := (gammaTerm_hasDerivAt hn x hb).differentiableAt.hasDerivAt
+    have hF := (hasDerivAt_gammaTerm hn x hb).differentiableAt.hasDerivAt
     apply ((hH.sub hF).add_const 1).congr_of_eventuallyEq
     filter_upwards [isOpen_Ioo.mem_nhds hb] with c hc
     change integralTerm x c = parameterZeroPotential x c - gammaTerm x c + 1

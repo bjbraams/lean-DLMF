@@ -29,30 +29,37 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Cosine of π times the order is invariant under even integral shifts. -/
 private theorem cos_pi_mul_add_two_mul_int (ν : ℂ) (n : ℤ) :
     Complex.cos (π * (ν + 2 * n)) = Complex.cos (π * ν) := by
   rw [show (π : ℂ) * (ν + 2 * n) = π * ν + n * (2 * π) by ring,
     Complex.cos_add_int_mul_two_pi]
 
+/-- Even integral shifts preserve Mathieu characteristic exponents. -/
 private theorem isMathieuCharExp_add_two_mul_iff (ν q a : ℂ) (n : ℤ) :
     IsMathieuCharExp a q (ν + 2 * n) ↔ IsMathieuCharExp a q ν := by
   simp only [IsMathieuCharExp, cos_pi_mul_add_two_mul_int]
 
+/-- Characteristic function in the spectral variable. -/
 private def mathieuCharacteristic (ν q a : ℂ) : ℂ := localCharacteristic ν (q, a)
 
+/-- Zeros of the characteristic function correspond to characteristic exponents. -/
 private theorem mathieuCharacteristic_eq_zero {ν q a : ℂ} :
     mathieuCharacteristic ν q a = 0 ↔ IsMathieuCharExp a q ν := by
   exact sub_eq_zero.trans eq_comm
 
+/-- Analyticity of the Mathieu characteristic function. -/
 private theorem analyticAt_mathieuCharacteristic (ν q a : ℂ) :
     AnalyticAt ℂ (mathieuCharacteristic ν q) a :=
   (analyticAt_localCharacteristic ν (q, a)).comp (analyticAt_const.prod analyticAt_id)
 
+/-- Continuity of the characteristic function along a segment. -/
 private theorem continuous_mathieuCharacteristic_segment (ν q : ℂ) :
     Continuous (fun p : ℂ × ℝ => mathieuCharacteristic ν ((p.2 : ℂ) * q) p.1) :=
   (continuous_iff_continuousAt.mpr fun p => (analyticAt_localCharacteristic ν p).continuousAt).comp
     ((Complex.continuous_ofReal.comp continuous_snd).mul continuous_const |>.prodMk continuous_fst)
 
+/-- Exclude characteristic roots on the bounding circle. -/
 private theorem mathieuCharacteristic_ne_zero_of_sphere {ν q : ℂ} {R : ℝ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hR : ∀ n : ℤ, 2 * ‖q‖ < |R - ‖mathieuDiagonal ν n‖|)
@@ -60,6 +67,7 @@ private theorem mathieuCharacteristic_ne_zero_of_sphere {ν q : ℂ} {R : ℝ}
     mathieuCharacteristic ν ((t : ℂ) * q) z ≠ 0 :=
   mathieuCharacteristic_eq_zero.not.mpr (mathieuCharExp_ne_sphere hν hR ht hz)
 
+/-- Local Rouché estimate for the characteristic function. -/
 private theorem eventually_mathieuCharacteristic_rouche {ν q : ℂ} {R : ℝ} {t₀ : ℝ}
     (h₀ : ∀ z ∈ sphere (0 : ℂ) R, mathieuCharacteristic ν ((t₀ : ℂ) * q) z ≠ 0) :
     ∀ᶠ t in 𝓝 t₀, ∀ z ∈ sphere (0 : ℂ) R,
@@ -83,9 +91,11 @@ private theorem eventually_mathieuCharacteristic_rouche {ν q : ℂ} {R : ℝ} {
   filter_upwards [hW] with t ht z hz
   exact hVW (show (z, t) ∈ V ×ˢ W from ⟨subset_of_mem_nhdsSet hV hz, ht⟩)
 
+/-- Root count in the disk with analytic multiplicities. -/
 private def mathieuRootCount (ν q : ℂ) (R : ℝ) : ℕ :=
   ∑ᶠ z ∈ ball (0 : ℂ) R, analyticOrderNatAt (mathieuCharacteristic ν q) z
 
+/-- Compare the root count with its value at zero coupling. -/
 private theorem mathieuRootCount_eq_zero_coupling {ν q : ℂ} {R : ℝ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hR : ∀ n : ℤ, 2 * ‖q‖ < |R - ‖mathieuDiagonal ν n‖|) :
@@ -103,9 +113,11 @@ private theorem mathieuRootCount_eq_zero_coupling {ν q : ℂ} {R : ℝ}
   have he := hc.apply_eq_of_preconnectedSpace ⟨1, zero_le_one, le_rfl⟩ ⟨0, le_rfl, zero_le_one⟩
   simpa only [count, ofReal_one, one_mul, ofReal_zero, zero_mul] using he
 
+/-- Characteristic roots inside the counting disk. -/
 private def mathieuRoots (ν q : ℂ) (R : ℝ) : Set ℂ :=
   {z ∈ ball 0 R | mathieuCharacteristic ν q z = 0}
 
+/-- Finiteness of the characteristic roots in the disk. -/
 private theorem finite_mathieuRoots {ν q : ℂ} {R : ℝ}
     (h₀ : ∃ w, mathieuCharacteristic ν q w ≠ 0) : (mathieuRoots ν q R).Finite := by
   obtain ⟨w, hw⟩ := h₀
@@ -115,6 +127,7 @@ private theorem finite_mathieuRoots {ν q : ℂ} {R : ℝ}
     (mem_univ w) hw (isCompact_closedBall (0 : ℂ) R) (subset_univ _)).subset
       (fun _ hz => ⟨ball_subset_closedBall hz.1, hz.2⟩)
 
+/-- Positive order of vanishing characterizes a characteristic root. -/
 private theorem mathieuCharacteristic_order_pos_iff {ν q z : ℂ}
     (h₀ : ∃ w, mathieuCharacteristic ν q w ≠ 0) :
     0 < analyticOrderNatAt (mathieuCharacteristic ν q) z ↔
@@ -126,6 +139,7 @@ private theorem mathieuCharacteristic_order_pos_iff {ν q z : ℂ}
   simp [analyticOrderNatAt, Nat.pos_iff_ne_zero, analyticOrderAt_eq_zero,
     analyticAt_mathieuCharacteristic, hn]
 
+/-- Sum root multiplicities over the finite root set. -/
 private theorem mathieuRootCount_eq_sum {ν q : ℂ} {R : ℝ}
     (h₀ : ∃ w, mathieuCharacteristic ν q w ≠ 0) :
     mathieuRootCount ν q R =
@@ -139,6 +153,7 @@ private theorem mathieuRootCount_eq_sum {ν q : ℂ} {R : ℝ}
   rw [mathieuRootCount, ← finsum_mem_inter_support, hs,
     finsum_mem_eq_finite_toFinset_sum _ (finite_mathieuRoots h₀)]
 
+/-- The number of distinct roots is bounded by the multiplicity count. -/
 private theorem mathieuRoots_card_le_count {ν q : ℂ} {R : ℝ}
     (h₀ : ∃ w, mathieuCharacteristic ν q w ≠ 0) :
     (finite_mathieuRoots (R := R) h₀).toFinset.card ≤ mathieuRootCount ν q R := by
@@ -148,6 +163,7 @@ private theorem mathieuRoots_card_le_count {ν q : ℂ} {R : ℝ}
     _ ≤ _ := Finset.sum_le_sum fun z hz => (mathieuCharacteristic_order_pos_iff h₀).mpr
       (((finite_mathieuRoots h₀).mem_toFinset.mp hz).2)
 
+/-- Characterize the characteristic roots at zero coupling. -/
 private theorem mathieuCharacteristic_zero_coupling_eq_zero {ν a : ℂ} :
     mathieuCharacteristic ν 0 a = 0 ↔ ∃ n : ℤ, a = mathieuDiagonal ν n := by
   have hπ : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
@@ -172,6 +188,7 @@ private theorem mathieuCharacteristic_zero_coupling_eq_zero {ν a : ℂ} :
     change localCharacteristic ν (0, (ν + 2 * n) ^ 2) = 0
     rw [localCharacteristic_q_zero, cos_pi_mul_add_two_mul_int, sub_self]
 
+/-- Multiplicity of a characteristic root at zero coupling. -/
 private theorem mathieuCharacteristic_zero_coupling_order {ν : ℂ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (n : ℤ) :
     analyticOrderNatAt (mathieuCharacteristic ν 0) (mathieuDiagonal ν n) = 1 := by
@@ -187,6 +204,7 @@ private theorem mathieuCharacteristic_zero_coupling_order {ν : ℂ}
   rw [analyticOrderNatAt, ha.analyticOrderAt_eq_one_of_zero_deriv_ne_zero hzero hderiv]
   rfl
 
+/-- The zero coupling root count equals the number of distinct roots. -/
 private theorem mathieuZeroRoots_card_eq_count {ν : ℂ} {R : ℝ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (h₀ : ∃ w, mathieuCharacteristic ν 0 w ≠ 0) :
     (finite_mathieuRoots (R := R) h₀).toFinset.card = mathieuRootCount ν 0 R := by
@@ -201,6 +219,7 @@ private theorem mathieuZeroRoots_card_eq_count {ν : ℂ} {R : ℝ}
       exact mathieuCharacteristic_zero_coupling_order hν n
     _ = _ := by simp
 
+/-- An eigenvalue path realizes the prescribed characteristic exponent. -/
 private theorem IsMathieuLambdaPath.isMathieuCharExp {ν q : ℂ} {Λ : ℝ → ℂ}
     {c : ℝ → ℤ → ℂ} (h : IsMathieuLambdaPath ν q Λ c) (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     {t : ℝ} (ht : t ∈ Icc 0 1) : IsMathieuCharExp (Λ t) ((t : ℂ) * q) ν := by
@@ -217,6 +236,7 @@ private theorem IsMathieuLambdaPath.isMathieuCharExp {ν q : ℂ} {Λ : ℝ → 
   congr 2
   ring
 
+/-- A continuous eigenvalue path cannot cross the bounding circle. -/
 private theorem mathieuLambdaPath_stays_in_disk {ν q : ℂ} {R : ℝ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hR : ∀ n : ℤ, 2 * ‖q‖ < |R - ‖mathieuDiagonal ν n‖|) {n : ℤ}
@@ -231,6 +251,7 @@ private theorem mathieuLambdaPath_stays_in_disk {ν q : ℂ} {R : ℝ}
   exact mathieuCharExp_ne_sphere hν hR ht hz ((isMathieuCharExp_add_two_mul_iff ν _ _ n).mp
     (h.isMathieuCharExp (intCast_ne_add_two_mul_of_not_int hν n) ht))
 
+/-- Existence of an index for a Mathieu eigenvalue. -/
 private theorem exists_mathieuLambda_index {ν q a : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hq : ∀ n : ℤ, MathieuNormalSegment (ν + 2 * n) q) (ha : IsMathieuCharExp a q ν) :
     ∃ n : ℤ, a = mathieuLambda (ν + 2 * n) q := by
@@ -246,7 +267,7 @@ private theorem exists_mathieuLambda_index {ν q a : ℂ} (hν : ∀ m : ℤ, (m
   have hS : S.Finite := Set.Finite.of_injOn (t := mathieuRoots ν 0 R)
     (f := mathieuDiagonal ν)
     (fun n hn => ⟨hn, mathieuCharacteristic_zero_coupling_eq_zero.mpr ⟨n, rfl⟩⟩)
-    (mathieuDiagonal_injective hν).injOn (finite_mathieuRoots h₀)
+    (injective_mathieuDiagonal hν).injOn (finite_mathieuRoots h₀)
   have hS₀ : hS.toFinset.image (mathieuDiagonal ν) = (finite_mathieuRoots (R := R)
     h₀).toFinset := by
     ext z
@@ -284,7 +305,7 @@ private theorem exists_mathieuLambda_index {ν q a : ℂ} (hν : ∀ m : ℤ, (m
   have hbound := (Finset.card_le_card hsub).trans (mathieuRoots_card_le_count (R := R) h₁)
   rw [Finset.card_insert_of_notMem haZ, show Z.card = hS.toFinset.card from
     Finset.card_image_of_injective _ hinj, ← Finset.card_image_of_injective _
-      (mathieuDiagonal_injective hν), hS₀, mathieuZeroRoots_card_eq_count hν h₀,
+      (injective_mathieuDiagonal hν), hS₀, mathieuZeroRoots_card_eq_count hν h₀,
     mathieuRootCount_eq_zero_coupling hν hR] at hbound
   exact Nat.not_succ_le_self _ hbound
 

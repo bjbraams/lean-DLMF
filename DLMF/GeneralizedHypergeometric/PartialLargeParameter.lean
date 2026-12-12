@@ -36,19 +36,24 @@ namespace DLMF.Hypergeometric
 
 namespace PartialLargeParameter
 
+/-- The vertical Barnes line through −1/2. -/
 private def halfVertical (v : ℝ) : ℂ := -(1/2 : ℂ) + (v : ℂ) * I
 
+/-- The line has constant real part −1/2. -/
 @[simp] private theorem halfVertical_re (v : ℝ) : (halfVertical v).re = -1/2 := by
   norm_num [halfVertical, div_eq_mul_inv]
 
+/-- The imaginary coordinate is the integration parameter. -/
 @[simp] private theorem halfVertical_im (v : ℝ) : (halfVertical v).im = v := by
   simp [halfVertical]
 
+/-- The upward tangent is i. -/
 private theorem hasDerivAt_halfVertical (v : ℝ) : HasDerivAt halfVertical I v := by
   have hd : HasDerivAt (fun v : ℝ => (v : ℂ)) 1 v := Complex.ofRealCLM.hasDerivAt
   unfold halfVertical
   simpa only [one_mul] using (hd.mul_const I).const_add (-(1/2 : ℂ))
 
+/-- The parametrization covers the entire vertical line through −1/2. -/
 private theorem range_halfVertical : range halfVertical = {s | s.re = -1/2} := by
   ext s
   constructor
@@ -58,6 +63,7 @@ private theorem range_halfVertical : range halfVertical = {s | s.re = -1/2} := b
     refine ⟨s.im, ?_⟩
     exact Complex.ext ((halfVertical_re _).trans hs.symm) (halfVertical_im _)
 
+/-- The line through −1/2 satisfies the Barnes contour conditions. -/
 private theorem halfVertical_contour {a : Multiset ℂ} (ha : ∀ x ∈ a, 1/2 < x.re) :
     GeneralizedVerticalBarnesContour a halfVertical := by
   have hL : LipschitzWith 1 halfVertical := LipschitzWith.of_dist_le_mul fun x y => by
@@ -104,6 +110,7 @@ private theorem halfVertical_contour {a : Multiset ℂ} (ha : ∀ x ∈ a, 1/2 <
   · refine ⟨-1/2,-1/2,.of_forall ?_,.of_forall ?_⟩ <;> intro t <;>
       simp only [halfVertical, ofReal_div, ofReal_neg, ofReal_one, ofReal_ofNat, neg_div]
 
+/-- Compare the translated contour radius with the translation and height. -/
 private theorem halfVertical_comparison {r : ℝ} (hr : 1 ≤ r) (v : ℝ) :
     r / 2 ≤ ‖(r : ℂ) + halfVertical v‖ ∧
       ‖(r : ℂ) + halfVertical v‖ ≤ r * (1 + |v|) := by
@@ -118,6 +125,7 @@ private theorem halfVertical_comparison {r : ℝ} (hr : 1 ≤ r) (v : ℝ) :
     rw [hre, him, abs_of_nonneg hRp] at H
     nlinarith [mul_nonneg (sub_nonneg.mpr hr) (abs_nonneg v)]
 
+/-- Uniform power bound for a gamma quotient on translated lines. -/
 private theorem eventually_norm_translatedHalfVertical_Gamma_ratio (a b : ℂ) :
     ∃ C > 0, ∀ᶠ r : ℝ in atTop, ∀ v : ℝ,
       ‖Gamma ((r : ℂ)+halfVertical v+a) / Gamma ((r : ℂ)+halfVertical v+b)‖ ≤
@@ -130,6 +138,7 @@ private theorem eventually_norm_translatedHalfVertical_Gamma_ratio (a b : ℂ) :
   exact h _ (by simp only [add_re, ofReal_re, halfVertical_re]; linarith)
     (by linarith)
 
+/-- Power bound for the gamma quotient at large real shifts. -/
 private theorem eventually_norm_real_shift_Gamma_ratio_halfVertical (a b : ℂ) :
     ∃ C > 0, ∀ᶠ r : ℝ in atTop, ‖Gamma ((r : ℂ)+a) / Gamma ((r : ℂ)+b)‖ ≤
       C * r ^ (a-b).re := by
@@ -141,6 +150,7 @@ private theorem eventually_norm_real_shift_Gamma_ratio_halfVertical (a b : ℂ) 
     h (r : ℂ) (by simpa only [ofReal_re] using hr₀)
       (by simpa only [norm_real, Real.norm_eq_abs, abs_of_nonneg hr₀] using hr)
 
+/-- Powers of the relative radius grow at most polynomially in height. -/
 private theorem exists_translatedHalfVertical_rpow_ratio_bound (d : ℝ) :
     ∃ C ≥ 1, ∃ K : ℕ, ∀ r : ℝ, 1 ≤ r → ∀ v : ℝ,
       (‖(r : ℂ)+halfVertical v‖ / r)^d ≤ C * (1+|v|)^K := by
@@ -161,6 +171,7 @@ private theorem exists_translatedHalfVertical_rpow_ratio_bound (d : ℝ) :
     rw [Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), ← Real.inv_rpow (by norm_num : (0 : ℝ) ≤ 2)]
     exact Real.rpow_le_rpow_of_nonpos (by norm_num) h (le_of_not_ge hd)
 
+/-- Each normalized gamma pair grows at most polynomially in height. -/
 private theorem eventually_bound_Gamma_pair_halfVertical (a b : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ r : ℝ in atTop, ∀ v : ℝ,
       ‖Gamma ((r : ℂ)+b) / Gamma ((r : ℂ)+a) *
@@ -184,6 +195,7 @@ private theorem eventually_bound_Gamma_pair_halfVertical (a b : ℂ) :
       rw [mul_assoc (C₁*C₂)]
       exact mul_le_mul_of_nonneg_left (hRatio r hr v) (by positivity)
 
+/-- Exponential bound for the base gamma quotient. -/
 private theorem eventually_bound_Gamma_base_ratio_halfVertical :
     ∃ C > 0, ∀ᶠ r : ℝ in atTop, ∀ v : ℝ,
       ‖Gamma (r : ℂ) / Gamma ((r : ℂ)+halfVertical v)‖ ≤ C * r * Real.exp (π*|v|/2) := by
@@ -215,6 +227,7 @@ private theorem eventually_bound_Gamma_base_ratio_halfVertical :
     _ ≤ _ := mul_le_mul_of_nonneg_right
       (hReal.trans (mul_le_mul_of_nonneg_left hPow hC.le)) (Real.exp_pos _).le
 
+/-- Bound the unpaired lower factor by polynomial and exponential growth. -/
 private theorem eventually_bound_extra_lower_Gamma_halfVertical (b : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ r : ℝ in atTop, ∀ v : ℝ,
       ‖Gamma ((r : ℂ)+b) / Gamma ((r : ℂ)+halfVertical v+b)‖ ≤
@@ -245,16 +258,20 @@ private theorem eventually_bound_extra_lower_Gamma_halfVertical (b : ℂ) :
       mul_le_mul H (hr₂ v) (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
+/-- Upper parameters with a common shift on the paired entries. -/
 private def shiftedUpper (A : Multiset ℂ) (C : Multiset (ℂ × ℂ)) (r : ℝ) : Multiset ℂ :=
   shiftParameters (C.map Prod.fst) r + A
 
+/-- Lower parameters with one additional shifted entry. -/
 private def shiftedLower (B : Multiset ℂ) (C : Multiset (ℂ × ℂ)) (b : ℂ) (r : ℝ) : Multiset ℂ :=
   shiftParameters (C.map Prod.snd) r + (b + r) ::ₘ B
 
+/-- Normalized gamma quotient for one shifted pair. -/
 private def gammaPairRatio (r : ℝ) (s : ℂ) (p : ℂ × ℂ) : ℂ :=
   Gamma ((r : ℂ)+p.2) / Gamma ((r : ℂ)+p.1) *
     (Gamma ((r : ℂ)+s+p.1) / Gamma ((r : ℂ)+s+p.2))
 
+/-- Polynomial growth bound for the product of shifted gamma pairs. -/
 private theorem eventually_bound_Gamma_pairs_halfVertical (C : Multiset (ℂ × ℂ)) :
     ∃ M > 0, ∃ K : ℕ, ∀ᶠ r : ℝ in atTop, ∀ v : ℝ,
       ‖(C.map (gammaPairRatio r (halfVertical v))).prod‖ ≤ M * (1+|v|)^K := by
@@ -271,6 +288,7 @@ private theorem eventually_bound_Gamma_pairs_halfVertical (C : Multiset (ℂ × 
         mul_le_mul (hr' v) (hr v) (norm_nonneg _) (by positivity)
       _ = _ := by ring
 
+/-- The upper real parts eventually exceed one half. -/
 private theorem eventually_shiftedUpper_re (A : Multiset ℂ) (C : Multiset (ℂ × ℂ))
     (hA : ∀ a ∈ A, 1/2 < a.re) :
     ∀ᶠ r : ℝ in atTop, ∀ a ∈ shiftedUpper A C r, 1/2 < a.re := by
@@ -285,6 +303,7 @@ private theorem eventually_shiftedUpper_re (A : Multiset ℂ) (C : Multiset (ℂ
     exact hr p (Multiset.mem_toFinset.mpr hp)
   · exact hA a ha
 
+/-- Positive real parts ensure regular lower parameters. -/
 private theorem regular_of_re_pos {A : Multiset ℂ} (ha : ∀ a ∈ A, 0 < a.re) :
     LowerParametersRegular A := by
   intro x hx n he
@@ -292,6 +311,7 @@ private theorem regular_of_re_pos {A : Multiset ℂ} (ha : ∀ a ∈ A, 0 < a.re
   rw [he, neg_re, natCast_re] at h
   linarith [(show 0 ≤ (n : ℝ) by positivity)]
 
+/-- The partially shifted lower parameters are eventually regular. -/
 private theorem eventually_shiftedLower_regular (B : Multiset ℂ) (C : Multiset (ℂ × ℂ))
     (b : ℂ) (hB : LowerParametersRegular B) :
     ∀ᶠ r : ℝ in atTop, LowerParametersRegular (shiftedLower B C b r) := by
@@ -312,13 +332,16 @@ private theorem eventually_shiftedLower_regular (B : Multiset ℂ) (C : Multiset
       linarith [(show 0 ≤ (n : ℝ) by positivity)]
     · exact hB x hx n
 
+/-- Gamma products multiply under multiset addition. -/
 private theorem gammaProduct_add (A B : Multiset ℂ) :
     gammaProduct (A+B) = gammaProduct A * gammaProduct B := by
   simp [gammaProduct]
 
+/-- Extract one gamma factor from the product. -/
 private theorem gammaProduct_cons (x : ℂ) (A : Multiset ℂ) :
     gammaProduct (x ::ₘ A) = Gamma x * gammaProduct A := by simp [gammaProduct]
 
+/-- Expand a gamma product after successive shifts of paired parameters. -/
 private theorem gammaProduct_shift_pair (C : Multiset (ℂ × ℂ))
     (f : ℂ × ℂ → ℂ) (r s : ℂ) :
     gammaProduct (shiftParameters (shiftParameters (C.map f) r) s) =
@@ -331,12 +354,14 @@ private theorem gammaProduct_shift_pair (C : Multiset (ℂ × ℂ))
   congr 1
   ring
 
+/-- Evaluate the paired gamma product with second shift zero. -/
 private theorem gammaProduct_shift_pair_zero (C : Multiset (ℂ × ℂ))
     (f : ℂ × ℂ → ℂ) (r : ℂ) :
     gammaProduct (shiftParameters (C.map f) r) = (C.map fun p => Gamma (r+f p)).prod := by
   simpa only [shiftParameters, Multiset.map_id', add_zero] using
     gammaProduct_shift_pair C f r 0
 
+/-- Separate the shifted and fixed upper gamma products. -/
 private theorem gammaProduct_shift_shiftedUpper (A : Multiset ℂ) (C : Multiset (ℂ × ℂ))
     (r : ℝ) (s : ℂ) :
     gammaProduct (shiftParameters (shiftedUpper A C r) s) =
@@ -345,6 +370,7 @@ private theorem gammaProduct_shift_shiftedUpper (A : Multiset ℂ) (C : Multiset
     shiftParameters (shiftParameters (C.map Prod.fst) r) s + shiftParameters A s by
       exact Multiset.map_add _ _ _, gammaProduct_add, gammaProduct_shift_pair]
 
+/-- Extract the extra lower gamma factor and separate paired parameters. -/
 private theorem gammaProduct_shift_shiftedLower (B : Multiset ℂ) (C : Multiset (ℂ × ℂ))
     (b : ℂ) (r : ℝ) (s : ℂ) :
     gammaProduct (shiftParameters (shiftedLower B C b r) s) =
@@ -356,6 +382,7 @@ private theorem gammaProduct_shift_shiftedLower (B : Multiset ℂ) (C : Multiset
     gammaProduct_add, gammaProduct_shift_pair, gammaProduct_cons,
     show b+(r : ℂ)+s = r+s+b by ring]
 
+/-- Factor the normalized Barnes integrand into fixed and shifted parts. -/
 private theorem normalized_barnesKernelLog_partial (A B : Multiset ℂ) (C : Multiset (ℂ × ℂ))
     (b : ℂ) (r : ℝ) (v : ℝ) (w : ℂ) :
     (gammaProduct (shiftedLower B C b r) / (2 * π * I * gammaProduct (shiftedUpper A C r))) *
@@ -377,9 +404,11 @@ private theorem normalized_barnesKernelLog_partial (A B : Multiset ℂ) (C : Mul
   rw [show b + (r : ℂ) = r + b by ring]
   ring
 
+/-- Normalized Barnes integrand along the line through −1/2. -/
 private def normalizedHalfVerticalKernel (A B : Multiset ℂ) (w : ℂ) (v : ℝ) : ℂ :=
   (gammaProduct B / (2 * π * I * gammaProduct A)) * (I * barnesKernelLog A B w (halfVertical v))
 
+/-- Translating the logarithmic argument multiplies the norm by an exponential. -/
 private theorem norm_normalizedHalfVerticalKernel_add (A B : Multiset ℂ)
     (w q : ℂ) (v : ℝ) :
     ‖normalizedHalfVerticalKernel A B (w+q) v‖ =
@@ -387,6 +416,7 @@ private theorem norm_normalizedHalfVerticalKernel_add (A B : Multiset ℂ)
   simp only [normalizedHalfVerticalKernel, barnesKernelLog, mul_add, exp_add]
   simp only [norm_mul, norm_exp, mul_assoc]
 
+/-- Absolute integrability of the normalized vertical integrand. -/
 private theorem integrable_norm_normalizedHalfVerticalKernel {A B : Multiset ℂ}
     (hA : ∀ a ∈ A, 1/2 < a.re) {w : ℂ}
     (hw : |w.im| < (A.card+1-B.card : ℝ)*π/2) :
@@ -397,6 +427,7 @@ private theorem integrable_norm_normalizedHalfVerticalKernel {A B : Multiset ℂ
   simp only [(hasDerivAt_halfVertical _).deriv] at h
   exact (h.const_mul (gammaProduct B / (2*π*I*gammaProduct A))).norm
 
+/-- Any positive exponential dominates polynomial growth on the positive ray. -/
 private theorem pow_one_add_le_const_mul_exp {ε : ℝ} (hε : 0 < ε) (K : ℕ) :
     ∃ M > 0, ∀ u : ℝ, 0 ≤ u → (1+u)^K ≤ M * Real.exp (ε*u) := by
   let M := (K.factorial : ℝ) / ε^K * Real.exp ε
@@ -412,6 +443,7 @@ private theorem pow_one_add_le_const_mul_exp {ε : ℝ} (hε : 0 < ε) (K : ℕ)
   dsimp [M]
   rw [show ε*(1+u) = ε+ε*u by ring, Real.exp_add, mul_assoc]
 
+/-- An integrable majorant for the weighted vertical integrand. -/
 private theorem exists_integrable_halfVertical_majorant (A B : Multiset ℂ)
     (hAB : A.card = B.card+2) (hA : ∀ a ∈ A, 1/2 < a.re)
     (w : ℂ) (hw : |w.im| < π) (K : ℕ) :
@@ -467,6 +499,7 @@ private theorem exists_integrable_halfVertical_majorant (A B : Multiset ℂ)
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hShift hM.le
 
+/-- Uniform bound for the partially shifted function on a logarithmic strip. -/
 private theorem eventually_norm_partial_of_log_strip (A B : Multiset ℂ)
     (C : Multiset (ℂ × ℂ)) (b : ℂ)
     (hAB : A.card = B.card+2) (hA : ∀ a ∈ A, 1/2 < a.re)
@@ -531,6 +564,7 @@ private theorem eventually_norm_partial_of_log_strip (A B : Multiset ℂ)
       dsimp [M]
       ring
 
+/-- Geometric bound for a quotient of shifted rising factorials. -/
 private theorem eventually_norm_pochhammer_pair_le (a b : ℂ) {S : ℝ} (hS : 1 < S) :
     ∀ᶠ r : ℝ in atTop, ∀ n : ℕ,
       ‖pochhammer (a+r) n / pochhammer (b+r) n‖ ≤ S^n := by
@@ -559,9 +593,11 @@ private theorem eventually_norm_pochhammer_pair_le (a b : ℂ) {S : ℝ} (hS : 1
     exact mul_le_mul ih (by rw [norm_div]; exact (div_le_iff₀ (hD n)).2 (hN n))
       (norm_nonneg _) (by positivity)
 
+/-- Rising factorial quotient for one shifted parameter pair. -/
 private def pochhammerPairRatio (r : ℝ) (n : ℕ) (p : ℂ × ℂ) : ℂ :=
   pochhammer (p.1+r) n / pochhammer (p.2+r) n
 
+/-- Geometric bound for the product of shifted rising factorial quotients. -/
 private theorem eventually_norm_pochhammer_pairs_le (C : Multiset (ℂ × ℂ)) {S : ℝ}
     (hS : 1 < S) :
     ∀ᶠ r : ℝ in atTop, ∀ n : ℕ,
@@ -575,6 +611,7 @@ private theorem eventually_norm_pochhammer_pairs_le (C : Multiset (ℂ × ℂ)) 
     rw [mul_comm ((S^C.card)^n)]
     exact mul_le_mul (hr n) (hr' n) (norm_nonneg _) (by positivity)
 
+/-- A shifted denominator eventually dominates a fixed rising factorial. -/
 private theorem eventually_norm_pochhammer_fixed_over_shift_le (a b : ℂ) :
     ∀ᶠ r : ℝ in atTop, ∀ n : ℕ, ‖pochhammer a n / pochhammer (b+r) n‖ ≤ 1 := by
   filter_upwards [eventually_ge_atTop (‖a‖+‖b‖+1)] with r hr n
@@ -594,6 +631,7 @@ private theorem eventually_norm_pochhammer_fixed_over_shift_le (a b : ℂ) :
     exact mul_le_mul ih (by rw [norm_div, div_le_one (hD n)]; exact hN n)
       (norm_nonneg _) zero_le_one
 
+/-- Extract one upper and one lower factor from the series coefficient. -/
 private theorem generalizedHypergeometricCoeff_partial_cons
     (a b : ℂ) (A B : Multiset ℂ) (C : Multiset (ℂ × ℂ)) (r : ℝ) (n : ℕ) :
     generalizedHypergeometricCoeff (shiftedUpper (a ::ₘ A) C r) (shiftedLower B C b r) n =
@@ -610,6 +648,7 @@ private theorem generalizedHypergeometricCoeff_partial_cons
     Multiset.prod_cons, Multiset.map_map, Function.comp_apply, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Uniform bound for the partially shifted series inside a disk. -/
 private theorem eventually_norm_partial_of_disk {A B : Multiset ℂ}
     (C : Multiset (ℂ × ℂ)) (b : ℂ) (hAB : A.card = B.card+2)
     (hB : LowerParametersRegular B) {z : ℂ} (hz : ‖z‖ < 1) :
@@ -666,6 +705,7 @@ private theorem eventually_norm_partial_of_disk {A B : Multiset ℂ}
         gcongr
   exact (tsum_of_norm_bounded hg.hasSum Hbound).trans (by linarith)
 
+/-- Bound the shifted function along the segment from zero. -/
 private theorem eventually_norm_partial_on_segment (A B : Multiset ℂ)
     (C : Multiset (ℂ × ℂ)) (b : ℂ) (hAB : A.card = B.card+2)
     (hA : ∀ a ∈ A, 1/2 < a.re) (hB : LowerParametersRegular B)
@@ -712,6 +752,7 @@ private theorem eventually_norm_partial_on_segment (A B : Multiset ℂ)
     rw [Real.rpow_def_of_pos ht.1, show Real.log t * (-(1/2)) = -Real.log t/2 by ring]
     exact hr
 
+/-- Inverse power bound for the partially shifted Pochhammer quotient. -/
 private theorem eventually_pochhammerProduct_partial_ratio_le (A B : Multiset ℂ)
     (C : Multiset (ℂ × ℂ)) (b : ℂ) (n : ℕ) :
     ∃ M > 0, ∀ᶠ r : ℝ in atTop,
@@ -753,6 +794,7 @@ private theorem eventually_pochhammerProduct_partial_ratio_le (A B : Multiset �
       · exact hP n
     _ = _ := by rw [div_pow, inv_div, ← mul_div_assoc]
 
+/-- Natural shifts preserve lower parameter regularity. -/
 private theorem shiftParameters_regular_nat {B : Multiset ℂ}
     (hB : LowerParametersRegular B) (n : ℕ) :
     LowerParametersRegular (shiftParameters B n) := by
@@ -760,6 +802,7 @@ private theorem shiftParameters_regular_nat {B : Multiset ℂ}
   obtain ⟨x,hx,rfl⟩ := Multiset.mem_map.mp hb
   exact not_neg_nat_add_nat (hB x hx) n
 
+/-- Distribute an additional shift over the upper parameters. -/
 private theorem shiftParameters_shiftedUpper (A : Multiset ℂ) (C : Multiset (ℂ × ℂ))
     (r : ℝ) (s : ℂ) :
     shiftParameters (shiftedUpper A C r) s =
@@ -771,6 +814,7 @@ private theorem shiftParameters_shiftedUpper (A : Multiset ℂ) (C : Multiset (�
   change p.1 + (r:ℂ) + s = p.1 + s + r
   ring
 
+/-- Distribute an additional shift over the lower parameters. -/
 private theorem shiftParameters_shiftedLower (B : Multiset ℂ) (C : Multiset (ℂ × ℂ))
     (b : ℂ) (r : ℝ) (s : ℂ) :
     shiftParameters (shiftedLower B C b r) s =
@@ -783,6 +827,7 @@ private theorem shiftParameters_shiftedLower (B : Multiset ℂ) (C : Multiset (�
   change p.2 + (r:ℂ) + s = p.2 + s + r
   ring
 
+/-- The regular hypergeometric series takes value one at zero. -/
 private theorem generalizedHypergeometric_zero_of_regular {A B : Multiset ℂ}
     (hAB : A.card ≤ B.card+1) (hB : LowerParametersRegular B) :
     generalizedHypergeometric A B 0 = 1 := by
@@ -792,6 +837,7 @@ private theorem generalizedHypergeometric_zero_of_regular {A B : Multiset ℂ}
   · intro j hj
     rw [zero_pow hj, mul_zero]
 
+/-- Taylor expansion along a segment with shifted parameters in the remainder. -/
 private theorem generalizedHypergeometric_segment_taylor {A B : Multiset ℂ}
     (hAB : A.card ≤ B.card+1) (hB : LowerParametersRegular B)
     {z : ℂ} (hz : z ∈ cutPlane) (n : ℕ) :
@@ -882,6 +928,7 @@ private theorem generalizedHypergeometric_segment_taylor {A B : Multiset ℂ}
   rw [Set.uIcc_of_le zero_le_one] at ht
   simp only [hWithin (n+1) ht, mul_assoc]
 
+/-- Compare reciprocal powers at positive infinity. -/
 private theorem isBigO_reciprocal_power {m n : ℕ} (hmn : m ≤ n) :
     (fun r : ℝ => 1/r^n) =O[atTop] (fun r : ℝ => 1/r^m) := by
   refine IsBigO.of_bound 1 ?_
@@ -891,6 +938,7 @@ private theorem isBigO_reciprocal_power {m n : ℕ} (hmn : m ≤ n) :
     abs_of_nonneg (show 0 ≤ (1:ℝ)/r^m by positivity), one_mul]
   exact one_div_le_one_div_of_le (pow_pos hr' _) (pow_le_pow_right₀ hr hmn)
 
+/-- The coefficient of degree n decays at least as fast as the inverse nth power. -/
 private theorem isBigO_generalizedHypergeometricCoeff_partial (A B : Multiset ℂ)
     (C : Multiset (ℂ × ℂ)) (b z : ℂ) (n : ℕ) :
     (fun r : ℝ => generalizedHypergeometricCoeff (shiftedUpper A C r)
@@ -907,6 +955,7 @@ private theorem isBigO_generalizedHypergeometricCoeff_partial (A B : Multiset �
         (div_le_div_of_nonneg_right hr (by positivity)) (norm_nonneg _)
     _ = _ := by ring
 
+/-- Inverse power estimate for the partial shift Taylor remainder. -/
 private theorem isBigO_partial_taylor_remainder (A B : Multiset ℂ)
     (C : Multiset (ℂ × ℂ)) (b : ℂ) (hAB : A.card = B.card+2)
     (hB : LowerParametersRegular B) {z : ℂ} (hz : z ∈ cutPlane)
@@ -976,6 +1025,7 @@ private theorem isBigO_partial_taylor_remainder (A B : Multiset ℂ)
       convert h using 1
       ring
 
+/-- Large parameter expansion for partially shifted parameters. -/
 private theorem isBigO_partial_large_parameter (A B : Multiset ℂ)
     (C : Multiset (ℂ × ℂ)) (b : ℂ) (hAB : A.card = B.card+2)
     (hB : LowerParametersRegular B) {z : ℂ} (hz : z ∈ cutPlane) (m : ℕ) :
@@ -1015,6 +1065,7 @@ private theorem isBigO_partial_large_parameter (A B : Multiset ℂ)
   rw [hsum]
   ring
 
+/-- Split a finite parameter list into two consecutive blocks. -/
 private theorem parametersOfFin_split {p l q : ℕ} (a : Fin p → ℂ) (h : l+q=p) :
     parametersOfFin a =
       parametersOfFin (fun i : Fin l => a ⟨i, by omega⟩) +
@@ -1023,10 +1074,12 @@ private theorem parametersOfFin_split {p l q : ℕ} (a : Fin p → ℂ) (h : l+q
   rw [List.ofFn_congr h.symm a, List.ofFn_add]
   rfl
 
+/-- Shift a finite parameter family entrywise. -/
 private theorem shiftParameters_parametersOfFin {p : ℕ} (a : Fin p → ℂ) (s : ℂ) :
     shiftParameters (parametersOfFin a) s = parametersOfFin (fun i => a i + s) := by
   simp only [shiftParameters, parametersOfFin,Multiset.map_coe,List.map_ofFn]; rfl
 
+/-- Decompose partial shifts into pairs and an extra lower parameter. -/
 private theorem partialShift_decompose {p : ℕ} (a : Fin (p+1) → ℂ) (b : Fin p → ℂ)
     {k : ℕ} (hk : 1 ≤ k) (hkp : k ≤ p)
     (hb : ∀ j : Fin p, k ≤ j.val → ∀ n : ℕ, b j ≠ -n) :

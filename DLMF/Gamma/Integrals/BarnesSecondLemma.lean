@@ -27,11 +27,14 @@ open scoped Real
 
 namespace DLMF.Gamma
 
+/-- Open unit interval for the Euler beta integral. -/
 private abbrev betaInterval : Set ℝ := Ioo 0 1
 
+/-- Euler beta density with principal complex powers. -/
 private def betaDensity (a b : ℂ) (x : ℝ) : ℂ :=
   (x : ℂ) ^ (a - 1) * (1 - (x : ℂ)) ^ (b - 1)
 
+/-- Continuity of the beta density in the open interval. -/
 private theorem betaDensity_continuousOn (a b : ℂ) :
     ContinuousOn (betaDensity a b) betaInterval := by
   have hf : ContinuousOn (fun x : ℝ => (x : ℂ) ^ (a - 1)) betaInterval :=
@@ -44,15 +47,18 @@ private theorem betaDensity_continuousOn (a b : ℂ) :
       exact ofReal_mem_slitPlane.mpr (sub_pos.mpr hx.2))
   exact hf.mul hg
 
+/-- Integrability of the beta density for parameters with positive real parts. -/
 private theorem integrableOn_betaDensity {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
     IntegrableOn (betaDensity a b) betaInterval :=
   (betaIntegral_convergent ha hb).1.mono_set Ioo_subset_Ioc_self
 
+/-- Imaginary powers of a positive real number have unit norm. -/
 private theorem norm_cpow_I_mul_real {u : ℝ} (hu : 0 < u) (t : ℝ) :
     ‖(u : ℂ) ^ (I * (t : ℂ))‖ = 1 := by
   rw [norm_cpow_of_ne_zero (ofReal_ne_zero.mpr hu.ne'), arg_ofReal_of_nonneg hu.le]
   simp [mul_re]
 
+/-- Separate the oscillatory factor for one shifted beta parameter. -/
 private theorem betaIntegral_add_I_mul_right (a b : ℂ) (t : ℝ) :
     betaIntegral (a + I * t) b =
       ∫ x in betaInterval, betaDensity a b x * (x : ℂ) ^ (I * (t : ℂ)) := by
@@ -63,6 +69,7 @@ private theorem betaIntegral_add_I_mul_right (a b : ℂ) (t : ℝ) :
     cpow_add _ _ (ofReal_ne_zero.mpr hx.1.ne')]
   ring
 
+/-- Separate the oscillatory factor for opposite imaginary shifts. -/
 private theorem betaIntegral_add_sub_I_mul (a b : ℂ) (t : ℝ) :
     betaIntegral (a + I * t) (b - I * t) =
       ∫ x in betaInterval, betaDensity a b x * ((x / (1 - x) : ℝ) : ℂ) ^ (I * (t : ℂ)) := by
@@ -81,6 +88,7 @@ private theorem betaIntegral_add_sub_I_mul (a b : ℂ) (t : ℝ) :
   simp only [div_eq_mul_inv]
   ring
 
+/-- Interchange beta and Fourier integration against an integrable continuous function. -/
 private theorem integral_beta_fourier_swap {G : ℝ → ℂ} (hGc : Continuous G)
     (hG : Integrable G) {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) {u : ℝ → ℝ}
     (hu : ContinuousOn u betaInterval) (hu₀ : ∀ x ∈ betaInterval, 0 < u x) :
@@ -124,14 +132,17 @@ private theorem integral_beta_fourier_swap {G : ℝ → ℂ} (hGc : Continuous G
     simp_rw [hR] at H
     simpa only [f, ν, integral_const_mul] using H
 
+/-- Product of Gamma factors with opposite imaginary shifts. -/
 private def gammaPair (a b : ℂ) (t : ℝ) : ℂ := Gamma (a + I * t) * Gamma (b - I * t)
 
+/-- A point in the right half-plane avoids every nonpositive integer. -/
 private theorem not_neg_nat_of_re_pos {z : ℂ} (hz : 0 < z.re) (n : ℕ) : z ≠ -n := by
   intro h
   have hn := congrArg Complex.re h
   simp only [neg_re, natCast_re] at hn
   linarith [Nat.cast_nonneg (α := ℝ) n]
 
+/-- Continuity of the shifted Gamma product for right half-plane parameters. -/
 private theorem continuous_gammaPair {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
     Continuous (gammaPair a b) := by
   have ha' (t : ℝ) : 0 < (a + I * (t : ℂ)).re := by simpa [mul_re] using ha
@@ -147,6 +158,7 @@ private theorem continuous_gammaPair {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
       (continuousAt_Gamma _ (not_neg_nat_of_re_pos (hb' t))) h₂.continuousAt
   exact hg₁.mul hg₂
 
+/-- Beta integral representation of the shifted Gamma product. -/
 private theorem gammaPair_eq_beta {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) (t : ℝ) :
     gammaPair a b t = Gamma (a + b) * ∫ x in betaInterval,
       betaDensity a b x * ((x / (1 - x) : ℝ) : ℂ) ^ (I * (t : ℂ)) := by
@@ -155,6 +167,7 @@ private theorem gammaPair_eq_beta {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) (t
     show a + I * (t : ℂ) + (b - I * t) = a + b by ring,
     betaIntegral_add_sub_I_mul]
 
+/-- Uniform bound for the Gamma product from the absolute beta integral. -/
 private theorem norm_gammaPair_le {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) (t : ℝ) :
     ‖gammaPair a b t‖ ≤ ‖Gamma (a + b)‖ * ∫ x in betaInterval, ‖betaDensity a b x‖ := by
   rw [gammaPair_eq_beta ha hb, norm_mul]
@@ -163,6 +176,7 @@ private theorem norm_gammaPair_le {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) (t
   refine setIntegral_congr_fun measurableSet_Ioo fun x hx => ?_
   rw [norm_mul, norm_cpow_I_mul_real (div_pos hx.1 (sub_pos.mpr hx.2)), mul_one]
 
+/-- Integrability of a product of two shifted Gamma pairs. -/
 private theorem integrable_gammaPair_mul {a b d e : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
     (hd : 0 < d.re) (he : 0 < e.re) : Integrable (fun t => gammaPair a d t * gammaPair b e t) := by
   have hG : Integrable (gammaPair a d) := integrable_Gamma_add_mul_Gamma_sub ha hd
@@ -173,6 +187,7 @@ private theorem integrable_gammaPair_mul {a b d e : ℂ} (ha : 0 < a.re) (hb : 0
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left (norm_gammaPair_le hb he t) (norm_nonneg _)
 
+/-- Beta integral expression for a quotient of shifted Gamma factors. -/
 private theorem gamma_div_gamma_eq_beta {c K : ℂ} (hc : 0 < c.re) (hK : 0 < K.re) (t : ℝ) :
     Gamma (c + I * t) / Gamma (c + K + I * t) =
       (∫ x in betaInterval, betaDensity c K x * (x : ℂ) ^ (I * (t : ℂ))) / Gamma K := by
@@ -182,6 +197,7 @@ private theorem gamma_div_gamma_eq_beta {c K : ℂ} (hc : 0 < c.re) (hK : 0 < K.
   rw [h]
   field_simp [Gamma_ne_zero_of_re_pos hK]
 
+/-- Reduction of an oscillatory integral of four Gamma factors. -/
 private theorem integral_four_gamma_cpow {a b d e : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
     (hd : 0 < d.re) (he : 0 < e.re) {x : ℝ} (hx : x ∈ betaInterval) :
     (∫ t : ℝ, gammaPair a d t * gammaPair b e t * (x : ℂ) ^ (I * (t : ℂ))) =
@@ -229,6 +245,7 @@ private theorem integral_four_gamma_cpow {a b d e : ℂ} (ha : 0 < a.re) (hb : 0
       dsimp only [u]
       ring
 
+/-- Combine the beta density with the power from the inner integral. -/
 private theorem betaDensity_mul_cpow {a b d e : ℂ} {x y : ℝ}
     (hx : x ∈ betaInterval) (hy : y ∈ betaInterval) :
     betaDensity b e y * ((x * (y / (1 - y)) : ℝ) : ℂ) ^ d *
@@ -268,6 +285,7 @@ private theorem betaDensity_mul_cpow {a b d e : ℂ} {x y : ℝ}
     div_cpow_ofReal_nonneg hv.le hr.le, cpow_neg (r : ℂ) (a + d), div_inv_eq_mul, ← hyPow, ← hrPow]
   ring
 
+/-- Evaluate the four-Gamma integral through a Gauss hypergeometric function. -/
 private theorem integral_four_gamma_cpow_eq_gauss {a b d e : ℂ} (ha : 0 < a.re)
     (hb : 0 < b.re) (hd : 0 < d.re) (he : 0 < e.re) {x : ℝ} (hx : x ∈ betaInterval) :
     (∫ t : ℝ, gammaPair a d t * gammaPair b e t * (x : ℂ) ^ (I * (t : ℂ))) =
@@ -310,6 +328,7 @@ private theorem integral_four_gamma_cpow_eq_gauss {a b d e : ℂ} (ha : 0 < a.re
   dsimp only [K]
   ring
 
+/-- Evaluate the reflected Gauss integral for right half-plane parameters. -/
 private theorem integral_gauss_reflected {a b c d e : ℂ} (ha : 0 < a.re)
     (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) (he : 0 < e.re) :
     let K := a + b + d + e
@@ -346,6 +365,7 @@ private theorem integral_gauss_reflected {a b c d e : ℂ} (ha : 0 < a.re)
   rw [← hp]
   ring
 
+/-- Reduction of the second Barnes integral to the reflected Gauss integral. -/
 private theorem integral_secondBarnesKernel_eq {a b c d e : ℂ} (ha : 0 < a.re)
     (hb : 0 < b.re) (hc : 0 < c.re) (hd : 0 < d.re) (he : 0 < e.re) :
     let K := a + b + d + e

@@ -29,9 +29,11 @@ open scoped Real Topology NNReal
 
 namespace DLMF.Mathieu
 
+/-- The free Floquet eigenvalue at integer frequency n. -/
 private def mathieuDiagonal (ν : ℂ) (n : ℤ) : ℂ := (ν + 2 * n) ^ 2
 
-private theorem mathieuDiagonal_injective {ν : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) :
+/-- Nonintegral exponent separates the free diagonal values. -/
+private theorem injective_mathieuDiagonal {ν : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) :
     Function.Injective (mathieuDiagonal ν) := by
   intro m n h
   by_contra hmn
@@ -43,6 +45,7 @@ private theorem mathieuDiagonal_injective {ν : ℂ} (hν : ∀ k : ℤ, (k : �
   rw [he]
   exact sub_eq_zero.mpr h
 
+/-- A nonzero decaying Fourier sequence attains its largest modulus. -/
 private theorem exists_max_norm_fourierCoeff {c : ℤ → ℂ} (hs : Summable (fun n => ‖c n‖))
     {m : ℤ} (hm : c m ≠ 0) : ∃ n : ℤ, c n ≠ 0 ∧ ∀ k : ℤ, ‖c k‖ ≤ ‖c n‖ := by
   let S : Set ℤ := {n | ‖c m‖₊ ≤ ‖c n‖₊}
@@ -59,6 +62,8 @@ private theorem exists_max_norm_fourierCoeff {c : ℤ → ℂ} (hs : Summable (f
   · exact hmax k hk
   · exact ((not_le.mp hk).le : ‖c k‖ ≤ ‖c m‖).trans hmle
 
+/-- The characteristic equation forces an eigenvalue within twice the parameter norm of a diagonal
+value. -/
 private theorem mathieuCharExp_near_diagonal {ν q a : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (ha : IsMathieuCharExp a q ν) : ∃ n : ℤ, ‖a - mathieuDiagonal ν n‖ ≤ 2 * ‖q‖ := by
   have hw := isFloquetSolution_mathieuWII_pi_mul_add (exp_pi_mul_I_mul_ne_inv hν) ha
@@ -85,8 +90,10 @@ private theorem mathieuCharExp_near_diagonal {ν q a : ℂ} (hν : ∀ m : ℤ, 
       exact add_le_add (mul_le_mul_of_nonneg_left (hmax _) (norm_nonneg _))
         (mul_le_mul_of_nonneg_left (hmax _) (norm_nonneg _))
 
+/-- The translate of the even integer lattice by a real constant. -/
 private def mathieuRealLattice (c : ℝ) : Set ℝ := range fun n : ℤ => c + 2 * (n : ℝ)
 
+/-- The translated even integer lattice is closed. -/
 private theorem isClosed_mathieuRealLattice (c : ℝ) : IsClosed (mathieuRealLattice c) := by
   have he : mathieuRealLattice c = (fun x : ℝ => (x - c) / 2) ⁻¹' range ((↑) : ℤ → ℝ) := by
     ext x
@@ -98,6 +105,7 @@ private theorem isClosed_mathieuRealLattice (c : ℝ) : IsClosed (mathieuRealLat
   rw [he]
   exact Real.isClosed_range_intCast.preimage ((continuous_id.sub continuous_const).div_const 2)
 
+/-- The two reflected lattices admit a common separating gap. -/
 private theorem exists_gap_in_mathieuRealLattice (c : ℝ) :
     ∃ r δ : ℝ, 0 < δ ∧
       (∀ n : ℤ, δ ≤ |r - (c + 2 * (n : ℝ))|) ∧
@@ -116,12 +124,14 @@ private theorem exists_gap_in_mathieuRealLattice (c : ℝ) :
     exact hball hmem hx
   exact ⟨r, δ, hδ, fun n => hD _ (Or.inl ⟨n, rfl⟩), fun n => hD _ (Or.inr ⟨n, rfl⟩)⟩
 
+/-- The diagonal modulus is the squared real displacement plus the squared imaginary part. -/
 private theorem norm_mathieuDiagonal (ν : ℂ) (n : ℤ) :
     ‖mathieuDiagonal ν n‖ = (ν.re + 2 * (n : ℝ)) ^ 2 + ν.im ^ 2 := by
   rw [mathieuDiagonal, norm_pow, Complex.sq_norm, Complex.normSq_apply]
   norm_num [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im]
   ring
 
+/-- A large separating circle avoids every diagonal modulus by the prescribed margin. -/
 private theorem exists_mathieuDiagonal_separating_radius (ν : ℂ) (C R₀ : ℝ) :
     ∃ R : ℝ, 0 < R ∧ R₀ < R ∧ ∀ n : ℤ, C < |R - ‖mathieuDiagonal ν n‖| := by
   obtain ⟨r, δ, hδ, h₁, h₂⟩ := exists_gap_in_mathieuRealLattice ν.re
@@ -155,6 +165,7 @@ private theorem exists_mathieuDiagonal_separating_radius (ν : ℂ) (C R₀ : �
     exact hsC.trans_le (mul_le_mul he (le_add_of_nonneg_right (abs_nonneg _)) hs0.le
       (abs_nonneg _))
 
+/-- The characteristic equation has no root on the separating circle throughout the homotopy. -/
 private theorem mathieuCharExp_ne_sphere {ν q : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     {R : ℝ} (hR : ∀ n : ℤ, 2 * ‖q‖ < |R - ‖mathieuDiagonal ν n‖|)
     {t : ℝ} (ht : t ∈ Icc 0 1) {z : ℂ} (hz : z ∈ sphere (0 : ℂ) R) :

@@ -44,6 +44,9 @@ Mathlib's `RiemannHypothesis` is the statement (pointer only).
 
 ## Implementation notes
 
+Mathlib's `riemannZeta_eq_zero_iff_of_re_nonpos` characterizes all zeros with `Re s ≤ 0`.
+The symmetry in the open strip follows by applying `riemannZeta_one_sub` in both directions.
+
 The Riemann–Siegel functions `riemannSiegelTheta` and `riemannSiegelZ` (DLMF 25.10.1–25.10.2)
 are defined in `DLMF.Zeta.Basic.Riemann`, and their basic properties (`Z` is Mathlib's `hardyZ`,
 real, with `|Z(t)| = |ζ(½+it)|`) are in `DLMF.Zeta.Basic.RiemannProperties`.
@@ -64,44 +67,13 @@ namespace DLMF.Zeta
 /-! ### §25.10(i) Distribution -/
 
 /-- DLMF §25.10(i): except for the trivial zeros `-2, -4, …`, `ζ(s) ≠ 0` for `Re s ≤ 0`.
-Proved from the functional equation and the nonvanishing of `ζ` on `Re s ≥ 1`. -/
+This follows from Mathlib’s classification of the zeros in the closed left half-plane. -/
 @[dlmf 25.10.i]
 theorem riemannZeta_ne_zero_of_re_nonpos {s : ℂ} (hs : s.re ≤ 0)
     (htriv : ∀ n : ℕ, s ≠ -2 * (n + 1)) : riemannZeta s ≠ 0 := by
-  rcases eq_or_ne s 0 with rfl | hs0
-  · rw [riemannZeta_zero]; norm_num
-  have h1 : ∀ n : ℕ, 1 - s ≠ -n := by
-    intro n h
-    have := congrArg re h
-    simp at this
-    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-  have h2 : 1 - s ≠ 1 := fun h => hs0 (by linear_combination -h)
-  have h := riemannZeta_one_sub h1 h2
-  rw [sub_sub_cancel] at h
-  rw [h]
-  have hre : 1 ≤ (1 - s).re := by simp; linarith
-  refine mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero ?_) ?_) ?_)
-    (riemannZeta_ne_zero_of_one_le_re hre)
-  · exact cpow_ne_zero_iff.mpr (Or.inl (by simp [Real.pi_ne_zero]))
-  · exact Gamma_ne_zero h1
-  · intro hc
-    rw [Complex.cos_eq_zero_iff] at hc
-    obtain ⟨k, hk⟩ := hc
-    have hsk : s = -2 * k := by
-      have hπ : (π : ℂ) ≠ 0 := by simp [Real.pi_ne_zero]
-      have : (π : ℂ) * (1 - s) = (2 * k + 1) * π := by linear_combination 2 * hk
-      have := mul_left_cancel₀ hπ (this.trans (mul_comm _ _))
-      linear_combination -this / 1
-    have hkre : (k : ℝ) ≥ 0 := by
-      have := congrArg re hsk
-      simp at this
-      linarith
-    have hk0 : k ≠ 0 := by rintro rfl; simp at hsk; exact hs0 hsk
-    obtain ⟨n, rfl⟩ : ∃ n : ℕ, k = n + 1 := by
-      refine ⟨(k - 1).toNat, ?_⟩
-      have : (0 : ℤ) < k := lt_of_le_of_ne (by exact_mod_cast hkre) (Ne.symm hk0)
-      omega
-    exact htriv n (by rw [hsk]; push_cast; ring)
+  intro h
+  obtain ⟨n, hn⟩ := (riemannZeta_eq_zero_iff_of_re_nonpos hs).mp h
+  exact htriv n hn
 
 /-- DLMF §25.10(i): the zeros of `ζ` are symmetric about the real axis. -/
 @[dlmf 25.10.i]
@@ -115,43 +87,18 @@ critical line, `ζ(s) = 0 ↔ ζ(1 - s) = 0` (with the conjugation symmetry this
 @[dlmf 25.10.i]
 theorem riemannZeta_one_sub_eq_zero_iff {s : ℂ} (hs0 : 0 < s.re) (hs1 : s.re < 1) :
     riemannZeta (1 - s) = 0 ↔ riemannZeta s = 0 := by
-  have h1 : ∀ n : ℕ, s ≠ -n := by
-    intro n h
-    have := congrArg re h
-    simp at this
-    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-  have h2 : s ≠ 1 := by rintro rfl; simp at hs1
-  rw [riemannZeta_one_sub h1 h2]
-  have hc : cos (π * s / 2) ≠ 0 := by
-    intro hc
-    rw [Complex.cos_eq_zero_iff] at hc
-    obtain ⟨k, hk⟩ := hc
-    have hπ : (π : ℂ) ≠ 0 := by simp [Real.pi_ne_zero]
-    have hsk : s = 2 * k + 1 := by
-      have : (π : ℂ) * s = (2 * k + 1) * π := by linear_combination 2 * hk
-      exact mul_left_cancel₀ hπ (this.trans (mul_comm _ _))
-    have := congrArg re hsk
-    simp at this
-    have hk1 : (k : ℝ) < 0 := by linarith
-    have hk2 : (-1 : ℝ) < k := by linarith
-    have : k < 0 := by exact_mod_cast hk1
-    have : -1 < k := by exact_mod_cast hk2
-    omega
-  have hp : (2 * (π : ℂ)) ^ (-s) ≠ 0 :=
-    cpow_ne_zero_iff.mpr (Or.inl (by simp [Real.pi_ne_zero]))
-  constructor
-  · intro h
-    rcases mul_eq_zero.mp h with h | h
-    · exfalso
-      rcases mul_eq_zero.mp h with h | h
-      · rcases mul_eq_zero.mp h with h | h
-        · rcases mul_eq_zero.mp h with h | h
-          · exact two_ne_zero h
-          · exact hp h
-        · exact Gamma_ne_zero h1 h
-      · exact hc h
-    · exact h
-  · intro h; rw [h, mul_zero]
+  have reflect {z : ℂ} (h0 : 0 < z.re) (h1 : z.re < 1) (hz : riemannZeta z = 0) :
+      riemannZeta (1 - z) = 0 := by
+    have hneg : ∀ n : ℕ, z ≠ -n := by
+      intro n h
+      rw [h, neg_re, natCast_re] at h0
+      exact (neg_nonpos.mpr (Nat.cast_nonneg n)).not_gt h0
+    have hone : z ≠ 1 := by rintro rfl; simp at h1
+    rw [riemannZeta_one_sub hneg hone, hz, mul_zero]
+  refine ⟨fun h => ?_, reflect hs0 hs1⟩
+  have h0 : 0 < (1 - s).re := by simp [hs1]
+  have h1 : (1 - s).re < 1 := by simp [hs0]
+  simpa only [sub_sub_cancel] using reflect h0 h1 h
 
 /-- DLMF §25.10(i): the set of zeros of `ζ` in the critical strip `0 < Re s < 1`. -/
 @[expose,

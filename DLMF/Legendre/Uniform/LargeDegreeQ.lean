@@ -41,9 +41,11 @@ open DLMF.Bessel
 
 namespace LargeDegreeQ
 
+/-- Logarithmic correction comparing a hyperbolic difference with a shifted power. -/
 private def logCorrection (ξ r : ℝ) : ℝ :=
   Real.logSinhRatio (ξ + r / 2) + Real.logSinhRatio (r / 2) - Real.logSinhRatio ξ
 
+/-- Interval bounds for the logarithmic correction. -/
 private theorem logCorrection_mem_Icc {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 < r) :
     logCorrection ξ r ∈ Icc 0 r := by
   obtain ⟨hl, hu⟩ := Real.logSinhRatio_sub_bound hξ (show ξ < ξ + r / 2 by linarith)
@@ -51,6 +53,7 @@ private theorem logCorrection_mem_Icc {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 < r) :
   unfold logCorrection
   constructor <;> linarith
 
+/-- Factor the hyperbolic cosine difference using normalized hyperbolic sines. -/
 private theorem cosh_sub_eq_shiftedPower_base {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 < r) :
     Real.cosh (ξ + r) - Real.cosh ξ =
       (Real.sinh ξ / (2 * ξ)) * ((r * (2 * ξ + r)) * Real.exp (logCorrection ξ r)) := by
@@ -73,8 +76,10 @@ private theorem cosh_sub_eq_shiftedPower_base {ξ r : ℝ} (hξ : 0 < ξ) (hr : 
   unfold p q
   ring
 
+/-- Multiplicative correction for the shifted-power approximation. -/
 private def distortion (a ξ r : ℝ) : ℝ := Real.exp (a * logCorrection ξ r)
 
+/-- Exponential upper bound for the multiplicative correction. -/
 private theorem distortion_le (a : ℝ) {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 < r) :
     distortion a ξ r ≤ Real.exp (|a| * r) ∧
       |distortion a ξ r - 1| ≤ (|a| * r) * Real.exp (|a| * r) := by
@@ -87,6 +92,7 @@ private theorem distortion_le (a : ℝ) {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 < r)
   · exact (TauCeti.abs_exp_sub_one_le_mul_exp_abs _).trans
       (mul_le_mul hB (Real.exp_le_exp.mpr hB) (Real.exp_pos _).le ((abs_nonneg _).trans hB))
 
+/-- Rewrite a real power of the hyperbolic difference with its correction. -/
 private theorem cosh_sub_rpow_eq (a : ℝ) {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 < r) :
     (Real.cosh (ξ + r) - Real.cosh ξ) ^ a =
       (Real.sinh ξ / (2 * ξ)) ^ a * (Real.shiftedPowerWeight a (2 * ξ) r * distortion a ξ r) := by
@@ -97,9 +103,11 @@ private theorem cosh_sub_rpow_eq (a : ℝ) {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 <
     Real.mul_rpow hbase.le (Real.exp_pos _).le, Real.shiftedPowerWeight_def, distortion,
     ← Real.exp_mul, mul_comm (logCorrection ξ r)]
 
+/-- Shifted-power Laplace kernel for comparison with Bessel K. -/
 private def laplaceKernel (a k ξ r : ℝ) : ℝ :=
   Real.shiftedPowerWeight a (2 * ξ) r * Real.exp (-(k * r))
 
+/-- Integrability of the comparison Laplace kernel on the positive ray. -/
 private theorem integrableOn_laplaceKernel {a k ξ : ℝ} (ha : -1 < a) (hk : 0 < k) (hξ : 0 < ξ) :
     IntegrableOn (laplaceKernel a k ξ) (Ioi 0) := by
   have h := Real.integrableOn_rpow_mul_shiftedPowerWeight_exp_neg (b := 2 * ξ) (q := 0)
@@ -107,6 +115,7 @@ private theorem integrableOn_laplaceKernel {a k ξ : ℝ} (ha : -1 < a) (hk : 0 
   change IntegrableOn (fun r => Real.shiftedPowerWeight a (2 * ξ) r * Real.exp (-(k * r))) (Ioi 0)
   simpa only [Real.rpow_zero, one_mul] using h
 
+/-- Integrability after multiplication by the hyperbolic correction. -/
 private theorem integrableOn_distortedKernel {a k ξ : ℝ} (ha : -1 < a) (hk : |a| < k)
     (hξ : 0 < ξ) :
     IntegrableOn (fun r => laplaceKernel a k ξ r * distortion a ξ r) (Ioi 0) := by
@@ -124,13 +133,16 @@ private theorem integrableOn_distortedKernel {a k ξ : ℝ} (ha : -1 < a) (hk : 
   unfold laplaceKernel
   rw [mul_assoc, ← Real.exp_add, show -(k * r) + |a| * r = -((k - |a|) * r) by ring]
 
+/-- Logarithmic coordinate translating the exterior endpoint to zero. -/
 private def exteriorRadialCoordinate (ξ t : ℝ) : ℝ :=
   Real.log (Real.cosh ξ + Real.sinh ξ * Real.cosh t) - ξ
 
+/-- Positivity of the argument of the radial logarithm. -/
 private theorem cosh_plus_sinh_mul_cosh_pos {ξ : ℝ} (hξ : 0 < ξ) (t : ℝ) :
     0 < Real.cosh ξ + Real.sinh ξ * Real.cosh t :=
   add_pos (Real.cosh_pos _) (mul_pos (Real.sinh_pos_iff.mpr hξ) (Real.cosh_pos _))
 
+/-- Derivative of the logarithmic radial coordinate. -/
 private theorem hasDerivAt_exteriorRadialCoordinate {ξ : ℝ} (hξ : 0 < ξ) (t : ℝ) :
     HasDerivAt (exteriorRadialCoordinate ξ)
       (Real.sinh ξ * Real.sinh t / (Real.cosh ξ + Real.sinh ξ * Real.cosh t)) t := by
@@ -139,6 +151,7 @@ private theorem hasDerivAt_exteriorRadialCoordinate {ξ : ℝ} (hξ : 0 < ξ) (t
   unfold exteriorRadialCoordinate
   simpa only [div_eq_mul_inv, mul_comm (Real.sinh ξ * Real.sinh t)] using h.sub_const ξ
 
+/-- Strict increase of the radial coordinate on the positive ray. -/
 private theorem exteriorRadialCoordinate_strictMonoOn {ξ : ℝ} (hξ : 0 < ξ) :
     StrictMonoOn (exteriorRadialCoordinate ξ) (Ici 0) := by
   intro a ha b hb hab
@@ -148,10 +161,12 @@ private theorem exteriorRadialCoordinate_strictMonoOn {ξ : ℝ} (hξ : 0 < ξ) 
   refine add_lt_add_of_le_of_lt le_rfl (mul_lt_mul_of_pos_left ?_ (Real.sinh_pos_iff.mpr hξ))
   exact Real.cosh_lt_cosh.mpr (by rwa [abs_of_nonneg ha, abs_of_nonneg hb])
 
+/-- The radial coordinate maps zero to zero. -/
 private theorem exteriorRadialCoordinate_zero (ξ : ℝ) : exteriorRadialCoordinate ξ 0 = 0 := by
   simp only [exteriorRadialCoordinate, Real.cosh_zero, mul_one, Real.cosh_add_sinh,
     Real.log_exp, sub_self]
 
+/-- Image of the radial interval under the logarithmic coordinate. -/
 private theorem image_exteriorRadialCoordinate {ξ : ℝ} (hξ : 0 < ξ) :
     exteriorRadialCoordinate ξ '' Ioi 0 = Ioi 0 := by
   ext r
@@ -178,6 +193,7 @@ private theorem image_exteriorRadialCoordinate {ξ : ℝ} (hξ : 0 < ξ) :
         Real.exp (ξ + r) - Real.cosh ξ by field_simp [hs.ne'],
       add_sub_cancel, Real.log_exp, add_sub_cancel_left]
 
+/-- Hyperbolic cosine identity in the new radial coordinate. -/
 private theorem cosh_exteriorRadialCoordinate (ξ v : ℝ) (hξ : 0 < ξ) :
     let x := Real.cosh ξ
     let s := Real.sinh ξ
@@ -203,12 +219,15 @@ private theorem cosh_exteriorRadialCoordinate (ξ v : ℝ) (hξ : 0 < ξ) :
     _ = (X ^ 2 + 1 - 2 * X * x) / (2 * X) := by field_simp [hX.ne']
     _ = _ := by rw [hY]
 
+/-- Real exterior integral kernel for Olver Q. -/
 private def exteriorKernel (ν μ ξ v : ℝ) : ℝ :=
   (Real.sinh v) ^ (2 * μ) / (Real.cosh ξ + Real.sinh ξ * Real.cosh v) ^ (ν + μ + 1)
 
+/-- Laplace kernel after the logarithmic radial substitution. -/
 private def translatedKernel (ν μ ξ r : ℝ) : ℝ :=
   (Real.cosh (ξ + r) - Real.cosh ξ) ^ (μ - 1 / 2) * Real.exp (-((ν + 1 / 2) * (ξ + r)))
 
+/-- Express the translated kernel through the corrected comparison kernel. -/
 private theorem translatedKernel_eq_distorted (ν μ : ℝ) {ξ r : ℝ} (hξ : 0 < ξ) (hr : 0 < r) :
     translatedKernel ν μ ξ r =
       ((Real.sinh ξ / (2 * ξ)) ^ (μ - 1 / 2) * Real.exp (-((ν + 1 / 2) * ξ))) *
@@ -218,6 +237,7 @@ private theorem translatedKernel_eq_distorted (ν μ : ℝ) {ξ r : ℝ} (hξ : 
     Real.exp_add, laplaceKernel]
   ring
 
+/-- Jacobian identity for the exterior substitution. -/
 private theorem exteriorKernel_eq_jacobian (ν μ : ℝ) {ξ v : ℝ} (hξ : 0 < ξ) (hv : 0 < v) :
     exteriorKernel ν μ ξ v =
       (Real.sinh ξ * Real.sinh v / (Real.cosh ξ + Real.sinh ξ * Real.cosh v)) *
@@ -262,6 +282,7 @@ private theorem exteriorKernel_eq_jacobian (ν μ : ℝ) {ξ v : ℝ} (hξ : 0 <
     (Real.rpow_pos_of_pos hX k).ne', (Real.rpow_pos_of_pos hs (2 * a)).ne',
     (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 2) a).ne']
 
+/-- Transform the exterior integral to the translated Laplace integral. -/
 private theorem integral_exteriorKernel_eq_translated {ν μ ξ : ℝ} (hμ : 0 ≤ μ)
     (hν : |μ - 1 / 2| < ν + 1 / 2) (hξ : 0 < ξ) :
     IntegrableOn (exteriorKernel ν μ ξ) (Ioi 0) ∧
@@ -301,9 +322,11 @@ private theorem integral_exteriorKernel_eq_translated {ν μ ξ : ℝ} (hμ : 0 
   rw [← h]
   exact integral_const_mul C (translatedKernel ν μ ξ)
 
+/-- Scale factor for the exterior representation of Olver Q. -/
 private def exteriorFactor (ν μ ξ : ℝ) : ℝ :=
   Real.sqrt π * Real.sinh ξ ^ μ / ((2 : ℝ) ^ μ * Real.Gamma (μ + 1 / 2) * Real.Gamma (ν - μ + 1))
 
+/-- Complex integrand including the scale of the exterior representation. -/
 private def complexExteriorKernel (ν μ ξ v : ℝ) : ℂ :=
   let x := Real.cosh ξ
   let s := Real.sinh ξ
@@ -312,6 +335,7 @@ private def complexExteriorKernel (ν μ ξ v : ℝ) : ℂ :=
       (Real.sinh v : ℂ) ^ (2 * (μ : ℂ)) /
         ((x : ℂ) + (s : ℂ) * Real.cosh v) ^ ((ν : ℂ) + μ + 1)
 
+/-- Identify the complex integrand with its real counterpart. -/
 private theorem complexExteriorKernel_eq_ofReal (ν μ : ℝ) {ξ v : ℝ}
     (hξ : 0 < ξ) (hv : 0 < v) :
     complexExteriorKernel ν μ ξ v =
@@ -337,6 +361,7 @@ private theorem complexExteriorKernel_eq_ofReal (ν μ : ℝ) {ξ v : ℝ}
   change _ = _ * (Real.sinh v ^ (2 * μ) / (x + s * Real.cosh v) ^ (ν + μ + 1))
   ring
 
+/-- Exterior integral representation of Olver Q. -/
 private theorem olverQ_eq_exteriorKernel {ν μ ξ : ℝ} (hμ : 0 ≤ μ)
     (hν : |μ - 1 / 2| < ν + 1 / 2) (hν' : μ < ν + 1) (hξ : 0 < ξ) :
     olverQ ν μ (Real.cosh ξ) = Complex.ofReal (exteriorFactor ν μ ξ *
@@ -371,10 +396,12 @@ private theorem olverQ_eq_exteriorKernel {ν μ ξ : ℝ} (hμ : 0 ≤ μ)
   have he' := tendsto_nhds_unique h.tendsto (intervalIntegral_tendsto_integral_Ioi 0 hI tendsto_id)
   rw [he', setIntegral_congr_fun measurableSet_Ioi he, integral_complex_ofReal, integral_const_mul]
 
+/-- Common scale in the Olver Q and Bessel K representations. -/
 private def commonFactor (ν μ ξ : ℝ) : ℝ :=
   Real.sqrt π * (2 * ξ) ^ (-μ) * Real.sqrt (ξ / Real.sinh ξ) /
     (Real.Gamma (μ + 1 / 2) * Real.Gamma (ν - μ + 1)) * Real.exp (-((ν + 1 / 2) * ξ))
 
+/-- Algebraic identity for the common scale. -/
 private theorem commonFactor_eq (ν μ : ℝ) {ξ : ℝ} (hξ : 0 < ξ) :
     exteriorFactor ν μ ξ * (2 ^ (μ - 1 / 2) / Real.sinh ξ ^ (2 * μ)) *
       ((Real.sinh ξ / (2 * ξ)) ^ (μ - 1 / 2) * Real.exp (-((ν + 1 / 2) * ξ))) =
@@ -405,6 +432,7 @@ private theorem commonFactor_eq (ν μ : ℝ) {ξ : ℝ} (hξ : 0 < ξ) :
         (2 ^ a * ((2 * ξ) ^ a)⁻¹ * ((2 : ℝ) ^ μ)⁻¹) * E := by ring
     _ = _ := by rw [hS, hX]; change _ = _ * E; ring
 
+/-- Factor Olver Q into the common scale and the corrected integral. -/
 private theorem olverQ_eq_commonFactor {ν μ ξ : ℝ} (hμ : 0 ≤ μ)
     (hν : |μ - 1 / 2| < ν + 1 / 2) (hν' : μ < ν + 1) (hξ : 0 < ξ) :
     olverQ ν μ (Real.cosh ξ) = Complex.ofReal (commonFactor ν μ ξ *
@@ -420,6 +448,7 @@ private theorem olverQ_eq_commonFactor {ν μ ξ : ℝ} (hμ : 0 ≤ μ)
       translatedKernel_eq_distorted ν μ hξ hr
   rw [he, Complex.ofReal_inj, ← mul_assoc, ← mul_assoc, commonFactor_eq ν μ hξ]
 
+/-- Bound the integral error caused by the hyperbolic correction. -/
 private theorem integral_distortedKernel_error {a k ξ : ℝ} (ha : -1 < a) (hk : 0 < k)
     (hξ : 0 < ξ) (hlarge : |a| ≤ k / 2) :
     |(∫ r in Ioi (0 : ℝ), laplaceKernel a k ξ r * distortion a ξ r) -
@@ -452,10 +481,12 @@ private theorem integral_distortedKernel_error {a k ξ : ℝ} (ha : -1 < a) (hk 
         (abs_nonneg _)
     _ = _ := by ring
 
+/-- Gamma and degree correction between the two normalizations. -/
 private def normalization (μ ν : ℝ) : ℝ :=
   (Real.Gamma (ν + μ + 1) / Real.Gamma (ν - μ + 1) / ν ^ (2 * μ)) *
     (1 + 1 / (2 * ν)) ^ (-μ)
 
+/-- Positivity of the relative normalization. -/
 private theorem normalization_pos {μ ν : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν) (hν' : μ < ν + 1) :
     0 < normalization μ ν := by
   unfold normalization
@@ -463,6 +494,7 @@ private theorem normalization_pos {μ ν : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν) 
     (Real.Gamma_pos_of_pos (by linarith))) (Real.rpow_pos_of_pos hν _))
     (Real.rpow_pos_of_pos (by positivity) _)
 
+/-- Alternative expression for the relative normalization. -/
 private theorem normalization_eq {μ ν : ℝ} (hν : 0 < ν) :
     normalization μ ν =
       Real.Gamma (ν + μ + 1) / (Real.Gamma (ν - μ + 1) * ν ^ μ * (ν + 1 / 2) ^ μ) := by
@@ -472,6 +504,7 @@ private theorem normalization_eq {μ ν : ℝ} (hν : 0 < ν) :
     show 2 * μ = μ + μ by ring, Real.rpow_add hν]
   field_simp [(Real.rpow_pos_of_pos hν μ).ne', (Real.rpow_pos_of_pos hk μ).ne']
 
+/-- Rewrite the leading Bessel K term with the common scale. -/
 private theorem bessel_leading_eq_commonFactor {μ ν ξ : ℝ} (hμ : 0 ≤ μ)
     (hν : 0 < ν) (hν' : μ < ν + 1) (hξ : 0 < ξ) :
     (ν : ℂ) ^ (μ : ℂ) / Complex.Gamma ((ν : ℂ) + μ + 1) *
@@ -499,6 +532,7 @@ private theorem bessel_leading_eq_commonFactor {μ ν ξ : ℝ} (hμ : 0 ≤ μ)
   unfold k laplaceKernel
   field_simp [hG, hG', (Real.rpow_pos_of_pos hν μ).ne', (Real.rpow_pos_of_pos hk μ).ne']
 
+/-- Large-degree estimate for the real Gamma quotient. -/
 private theorem real_gammaRatio_large_degree {μ : ℝ} :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ ν : ℝ in atTop,
       |Real.Gamma (ν + μ + 1) / Real.Gamma (ν - μ + 1) / ν ^ (2 * μ) - 1| ≤ B / ν := by
@@ -525,6 +559,7 @@ private theorem real_gammaRatio_large_degree {μ : ℝ} :
   rw [hpow] at hν
   exact hν.trans_eq (by ring)
 
+/-- Estimate the error from shifting a power of the degree. -/
 private theorem shifted_power_error {μ ν : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν) :
     let b := (1 + 1 / (2 * ν)) ^ (-μ)
     0 ≤ b ∧ b ≤ 1 ∧ |b - 1| ≤ μ / (2 * ν) := by
@@ -544,6 +579,7 @@ private theorem shifted_power_error {μ ν : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν
     exact h'.trans_eq (by ring)
   linarith only [h, hL, mul_neg (Real.log x) μ]
 
+/-- Estimate the deviation of the relative normalization from one. -/
 private theorem normalization_error {μ : ℝ} (hμ : 0 ≤ μ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ ν : ℝ in atTop, |normalization μ ν - 1| ≤ B / ν := by
   obtain ⟨B, hB, h⟩ := real_gammaRatio_large_degree (μ := μ)
@@ -562,6 +598,7 @@ private theorem normalization_error {μ : ℝ} (hμ : 0 ≤ μ) :
     _ ≤ B / ν * 1 + μ / (2 * ν) := add_le_add (mul_le_mul ha hb1 hb (by positivity)) hbE
     _ = _ := by ring
 
+/-- Strict positivity of the comparison Laplace integral. -/
 private theorem integral_laplaceKernel_pos {a k ξ : ℝ} (ha : -1 < a) (hk : 0 < k) (hξ : 0 < ξ) :
     0 < ∫ r in Ioi (0 : ℝ), laplaceKernel a k ξ r := by
   have hI := integrableOn_laplaceKernel ha hk hξ
@@ -571,6 +608,7 @@ private theorem integral_laplaceKernel_pos {a k ξ : ℝ} (ha : -1 < a) (hk : 0 
   have hpos := intervalIntegral.intervalIntegral_pos_of_pos_on hJ (fun r hr => h r hr.1) zero_lt_one
   exact hpos.trans_le (integral_zero_to_le_integral_Ioi zero_le_one hI (fun r hr => (h r hr).le))
 
+/-- Express the ratio of the two functions using the normalized Laplace integrals. -/
 private theorem ratio_eq_normalized_integral {μ ν ξ : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν)
     (hν' : μ < ν + 1) (hlarge : |μ - 1 / 2| < ν + 1 / 2) (hξ : 0 < ξ) :
     olverQ ν μ (Real.cosh ξ) / ((ν : ℂ) ^ (μ : ℂ) / Complex.Gamma ((ν : ℂ) + μ + 1) *
@@ -594,6 +632,7 @@ private theorem ratio_eq_normalized_integral {μ ν ξ : ℝ} (hμ : 0 ≤ μ) (
     ← Complex.ofReal_div, Complex.ofReal_inj]
   field_simp [hC.ne', hN, hJ]
 
+/-- Large-degree error bound uniform in the positive radial variable. -/
 private theorem large_degree_error_bound {μ : ℝ} (hμ : 0 ≤ μ) :
     ∃ B : ℝ, ∀ᶠ ν : ℝ in atTop, ∀ ξ > (0 : ℝ),
       ‖olverQ ν μ (Real.cosh ξ) / ((ν : ℂ) ^ (μ : ℂ) / Complex.Gamma ((ν : ℂ) + μ + 1) *

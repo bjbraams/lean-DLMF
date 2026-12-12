@@ -33,12 +33,15 @@ open MeijerGContour
 def MeijerGParameters.double (P : MeijerGParameters) : MeijerGParameters :=
   ⟨P.a.flatMap (fun a => [a/2,a/2+1/2]),P.b.flatMap (fun b => [b/2,b/2+1/2]),2*P.m,2*P.n⟩
 
+/-- Replace each parameter with its half and its half plus one half. -/
 private abbrev doubledList (l : List ℂ) : List ℂ := l.flatMap (fun x => [x / 2, x / 2 + 1 / 2])
 
+/-- Parameter duplication doubles the list length. -/
 @[simp] private theorem length_doubledList (l : List ℂ) :
     (doubledList l).length = 2 * l.length := by
   simp [doubledList, List.length_flatMap, List.sum_replicate, Nat.mul_comm]
 
+/-- Initial blocks commute with parameter duplication. -/
 private theorem take_doubledList (l : List ℂ) (n : ℕ) :
     (doubledList l).take (2 * n) = doubledList (l.take n) := by
   induction n generalizing l with
@@ -51,6 +54,7 @@ private theorem take_doubledList (l : List ℂ) (n : ℕ) :
         List.take_succ_cons]
       rw [ih]
 
+/-- Dropping doubled blocks commutes with parameter duplication. -/
 private theorem drop_doubledList (l : List ℂ) (n : ℕ) :
     (doubledList l).drop (2 * n) = doubledList (l.drop n) := by
   induction n generalizing l with
@@ -63,6 +67,7 @@ private theorem drop_doubledList (l : List ℂ) (n : ℕ) :
         List.drop_succ_cons]
       exact ih l
 
+/-- Locate the lower poles after duplication. -/
 private theorem doubled_lower_pole {P : MeijerGParameters} {y : ℂ}
     (hy : y ∈ P.double.b.take P.double.m) (n : ℕ) :
     ∃ b ∈ P.b.take P.m, ∃ k : ℕ, y + (n : ℂ) = (b + k) / 2 := by
@@ -74,6 +79,7 @@ private theorem doubled_lower_pole {P : MeijerGParameters} {y : ℂ}
   · exact ⟨b, hb, 2 * n, by push_cast; ring⟩
   · exact ⟨b, hb, 2 * n + 1, by push_cast; ring⟩
 
+/-- Locate the upper poles after duplication. -/
 private theorem doubled_upper_pole {P : MeijerGParameters} {y : ℂ}
     (hy : y ∈ P.double.a.take P.double.n) (n : ℕ) :
     ∃ a ∈ P.a.take P.n, ∃ k : ℕ, y - 1 - (n : ℂ) = (a - 1 - k) / 2 := by
@@ -85,11 +91,13 @@ private theorem doubled_upper_pole {P : MeijerGParameters} {y : ℂ}
   · exact ⟨a, ha, 2 * n + 1, by push_cast; ring⟩
   · exact ⟨a, ha, 2 * n, by push_cast; ring⟩
 
+/-- Contour scaled by one half with doubled parameter speed. -/
 private def halfContour (L : MeijerGContour) : MeijerGContour where
   kind := L.kind
   path t := L.path (2 * t) / 2
   smooth := (L.smooth.comp (contDiff_const.mul contDiff_id)).div_const _
 
+/-- Geometric conditions for the scaled contour. -/
 private theorem geometry_halfContour {L : MeijerGContour} (hL : L.Geometry) :
     (halfContour L).Geometry := by
   obtain ⟨U, hU, u, v, hg⟩ := hL
@@ -106,6 +114,7 @@ private theorem geometry_halfContour {L : MeijerGContour} (hL : L.Geometry) :
       push_cast
       ring
 
+/-- Derivative of the scaled contour. -/
 private theorem deriv_halfContour (L : MeijerGContour) (t : ℝ) :
     deriv (halfContour L).path t = deriv L.path (2 * t) := by
   have hL : HasDerivAt L.path (deriv L.path (2 * t)) (2 * t) :=
@@ -119,6 +128,7 @@ private theorem deriv_halfContour (L : MeijerGContour) (t : ℝ) :
   push_cast
   ring
 
+/-- Pointwise scaling identity for contour points. -/
 private theorem point_half (r : ℝ) (z : ℂ) : point r (z / 2).im = point (2 * r) z.im / 2 := by
   rw [show z / (2 : ℂ) = z * (1 / 2) by ring]
   apply Complex.ext
@@ -128,6 +138,7 @@ private theorem point_half (r : ℝ) (z : ℂ) : point r (z / 2).im = point (2 *
   · rw [point_im, show point (2 * r) z.im / (2 : ℂ) = point (2 * r) z.im * (1 / 2) by ring]
     norm_num [Complex.mul_im, Complex.div_re, Complex.div_im]
 
+/-- Rescale the straight segment integral. -/
 private theorem segmentIntegral_half (u v q : ℂ) :
     DLMF.Core.segmentIntegral (fun z => (z - q / 2)⁻¹) (u / 2) (v / 2) =
       DLMF.Core.segmentIntegral (fun z => (z - q)⁻¹) u v := by
@@ -140,6 +151,7 @@ private theorem segmentIntegral_half (u v q : ℂ) :
   congr 1
   ring
 
+/-- Rescale the return path integral. -/
 private theorem returnIntegral_half (u v q : ℂ) (r : ℝ) :
     returnIntegral (fun z => (z - q / 2)⁻¹) (u / 2) (v / 2) r =
       returnIntegral (fun z => (z - q)⁻¹) u v (2 * r) := by
@@ -147,6 +159,7 @@ private theorem returnIntegral_half (u v q : ℂ) (r : ℝ) :
     segmentIntegral_half]
   rfl
 
+/-- Winding number under positive dilation by one half. -/
 private theorem winding_halfContour (L : MeijerGContour) (q : ℂ) (R : ℝ) :
     (halfContour L).winding (q / 2) R = L.winding q (2 * R) := by
   let L' := halfContour L
@@ -171,6 +184,7 @@ private theorem winding_halfContour (L : MeijerGContour) (q : ℂ) (R : ℝ) :
     rw [winding_eq_rightLoop_integral hk', winding_eq_rightLoop_integral hk, hI, hpath, hpath,
       mul_neg, segmentIntegral_half]
 
+/-- Admissibility of the scaled contour for duplicated parameters. -/
 private theorem admissible_halfContour {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hD : P.double.Valid) : (halfContour L).Admissible P.double := by
   have ht : Tendsto (fun R : ℝ => 2 * R) atTop atTop := tendsto_id.const_mul_atTop (by norm_num)
@@ -192,6 +206,7 @@ private theorem admissible_halfContour {P : MeijerGParameters} {L : MeijerGConto
     simp only [hk, winding_halfContour]
     exact (hL.2.2.2.2 a ha k).comp ht
 
+/-- Group products over duplicated lists into pairs. -/
 private theorem prod_map_doubledList (L : List ℂ) (f : ℂ → ℂ) :
     ((doubledList L).map f).prod = (L.map fun x => f (x / 2) * f (x / 2 + 1 / 2)).prod := by
   induction L with
@@ -201,10 +216,12 @@ private theorem prod_map_doubledList (L : List ℂ) (f : ℂ → ℂ) :
       List.prod_cons, List.map_nil, List.prod_nil, mul_one]
     rw [ih]
 
+/-- Express the positive square root of π as a complex power. -/
 private theorem sqrt_pi_eq_cpow : ((√π : ℝ) : ℂ) = (π : ℂ) ^ (1 / 2 : ℂ) := by
   rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow Real.pi_pos.le]
   norm_num
 
+/-- Apply gamma duplication to a product of pairs. -/
 private theorem prod_Gamma_pairs (L : List ℂ) (f : ℂ → ℂ) :
     (L.map fun x => Gamma (f x / 2) * Gamma (f x / 2 + 1 / 2)).prod =
       (L.map fun x => Gamma (f x)).prod * (2 : ℂ) ^ ((L.length : ℂ) - (L.map f).sum) *
@@ -222,6 +239,7 @@ private theorem prod_Gamma_pairs (L : List ℂ) (f : ℂ → ℂ) :
       show ((L.length : ℂ) + 1) / 2 = 1 / 2 + (L.length : ℂ) / 2 by ring, cpow_add _ _ hπ]
     ring
 
+/-- Simplify gamma products with subtracted arguments after duplication. -/
 private theorem prod_Gamma_doubled_sub (L : List ℂ) (s : ℂ) :
     ((doubledList L).map fun x => Gamma (x - s / 2)).prod =
       (L.map fun x => Gamma (x - s)).prod *
@@ -233,6 +251,7 @@ private theorem prod_Gamma_doubled_sub (L : List ℂ) (s : ℂ) :
     congr 2 <;> ring
   simp only [he, prod_Gamma_pairs L (fun x => x - s)]
 
+/-- Simplify reflected gamma products after duplication. -/
 private theorem prod_Gamma_doubled_one_sub (L : List ℂ) (s : ℂ) :
     ((doubledList L).map fun x => Gamma (1 - x + s / 2)).prod =
       (L.map fun x => Gamma (1 - x + s)).prod *
@@ -245,11 +264,13 @@ private theorem prod_Gamma_doubled_one_sub (L : List ℂ) (s : ℂ) :
     congr 2 <;> ring
   simp only [he, prod_Gamma_pairs L (fun x => 1 - x + s)]
 
+/-- Products of inverse factors are inverses of products. -/
 private theorem prod_map_inv_eq_inv_prod_map (L : List ℂ) (f : ℂ → ℂ) :
     (L.map fun x => (f x)⁻¹).prod = ((L.map f).prod)⁻¹ := by
   rw [List.prod_inv, List.map_map]
   rfl
 
+/-- Sum an affine function over a list. -/
 private theorem sum_map_affine (L : List ℂ) (u v : ℂ) :
     (L.map fun a => u * a + v).sum = u * L.sum + (L.length : ℂ) * v := by
   induction L with
@@ -258,18 +279,23 @@ private theorem sum_map_affine (L : List ℂ) (u v : ℂ) :
     simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_succ, ih]
     ring
 
+/-- Logarithmic argument for the duplicated Meijer function. -/
 private def duplicationArgument (P : MeijerGParameters) (w : ℂ) : ℂ :=
   2 * w + ((2 * P.p : ℂ) - 2 * P.q) * Real.log 2
 
+/-- Exponent of two in the duplication factor. -/
 private def duplicationExponent (P : MeijerGParameters) : ℂ :=
   (P.m : ℂ) + P.n - P.p + P.a.sum - P.b.sum
 
+/-- Exponent of π in the duplication factor. -/
 private def duplicationPiExponent (P : MeijerGParameters) : ℂ :=
   (P.m : ℂ) + P.n - ((P.p : ℂ) + P.q) / 2
 
+/-- Constant multiplying the duplicated Meijer kernel. -/
 private def duplicationKernelFactor (P : MeijerGParameters) : ℂ :=
   (2 : ℂ) ^ duplicationExponent P * (π : ℂ) ^ duplicationPiExponent P
 
+/-- Cancel exponential factors introduced by duplication. -/
 private theorem duplication_exp_cancel (P : MeijerGParameters) (w s : ℂ) :
     (2 : ℂ) ^ ((P.q - (P.p : ℂ)) * s) * exp (s / 2 * duplicationArgument P w) = exp (s * w) := by
   have hlog : log (2 : ℂ) = (Real.log 2 : ℂ) := (ofReal_log two_pos.le).symm
@@ -278,6 +304,7 @@ private theorem duplication_exp_cancel (P : MeijerGParameters) (w s : ℂ) :
   unfold duplicationArgument
   ring
 
+/-- Duplication formula for the logarithmic kernel at a halved coordinate. -/
 private theorem meijerGKernelLog_double_half (P : MeijerGParameters) (hP : P.Valid) (w s : ℂ) :
     meijerGKernelLog P.double (duplicationArgument P w) (s / 2) =
       duplicationKernelFactor P * meijerGKernelLog P w s := by
@@ -341,12 +368,15 @@ private theorem meijerGKernelLog_double_half (P : MeijerGParameters) (hP : P.Val
       rw [hE, hPi, cpow_add _ _ h₂, duplicationKernelFactor, ← duplication_exp_cancel P w s]
       ring
 
+/-- Duplication doubles the upper parameter count. -/
 @[simp] private theorem double_p (P : MeijerGParameters) : P.double.p = 2 * P.p :=
   length_doubledList P.a
 
+/-- Duplication doubles the lower parameter count. -/
 @[simp] private theorem double_q (P : MeijerGParameters) : P.double.q = 2 * P.q :=
   length_doubledList P.b
 
+/-- The imaginary part of the logarithmic argument doubles. -/
 private theorem duplicationArgument_im (P : MeijerGParameters) (w : ℂ) :
     (duplicationArgument P w).im = 2 * w.im := by
   have h : ((2 * P.p : ℂ) - 2 * P.q) * Real.log 2 =
@@ -354,10 +384,12 @@ private theorem duplicationArgument_im (P : MeijerGParameters) (w : ℂ) :
   rw [duplicationArgument, h, add_im, ofReal_im, add_zero]
   simp [Complex.mul_im]
 
+/-- Real part of the transformed argument for equal parameter counts. -/
 private theorem duplicationArgument_re_of_eq (P : MeijerGParameters) (w : ℂ) (h : P.p = P.q) :
     (duplicationArgument P w).re = 2 * w.re := by
   simp [duplicationArgument, h, Complex.mul_re]
 
+/-- Transport the convergence region to the duplicated parameters. -/
 private theorem meijerGContourRegion_double {P : MeijerGParameters} {kind : MeijerContourKind}
     {w : ℂ} (hw : MeijerGContourRegion P kind w) :
     MeijerGContourRegion P.double kind (duplicationArgument P w) := by
@@ -378,6 +410,7 @@ private theorem meijerGContourRegion_double {P : MeijerGParameters} {kind : Meij
     · exact Or.inl (by omega)
     · exact Or.inr ⟨by omega, by omega, by rw [duplicationArgument_re_of_eq P w h]; linarith⟩
 
+/-- Cancel the kernel and contour scaling factors. -/
 private theorem duplication_factor_cancel (P : MeijerGParameters) :
     ((2 : ℂ) ^ ((P.p : ℂ) + 1 + P.b.sum - P.m - P.n - P.a.sum) /
       (π : ℂ) ^ duplicationPiExponent P) * (duplicationKernelFactor P / 2) = 1 := by
@@ -418,7 +451,7 @@ theorem meijerG_duplication {P : MeijerGParameters} {w : ℂ} (h : MeijerGConver
   have hMw : MeijerGContourRegion P.double M.kind u := meijerGContourRegion_double hw
   have hValue : MeijerGHasValueLog P.double u ((2 * (π : ℂ) * I)⁻¹ *
       ∫ t : ℝ, deriv M.path t * meijerGKernelLog P.double u (M.path t)) :=
-    ⟨M, hM, hMw, meijerG_contour_integrable hM hMw, rfl⟩
+    ⟨M, hM, hMw, integrable_meijerG_contour hM hMw, rfl⟩
   have hI : (∫ t : ℝ, deriv M.path t * meijerGKernelLog P.double u (M.path t)) =
       (C / 2) * ∫ t : ℝ, f t := by
     have he (t : ℝ) : deriv M.path t * meijerGKernelLog P.double u (M.path t) = C * f (2 * t) := by

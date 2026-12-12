@@ -433,7 +433,7 @@ theorem ToroidalFourier.diag_split {F : ℕ × ℕ → ℂ} {P : ℂ} {gp gm : �
   · exact sm.hasSum.prod_fiberwise fun n => by simpa [hem, add_comm, add_assoc] using hm n
 
 /-- Absolute convergence of the binomial series `∑ (α)_j z^j/j!` for `|z| < 1`. -/
-theorem ToroidalFourier.binomial_norm_summable (α : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
+theorem ToroidalFourier.summable_binomial_norm (α : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
     Summable (fun j : ℕ => ‖pochhammer α j / (j ! : ℂ) * z^j‖) := by
   set t := ‖z‖
   set r := (1 + t)/2
@@ -510,7 +510,7 @@ theorem ToroidalFourier.binomial_product (α : ℂ) {t : ℝ} (ht0 : 0 ≤ t) (h
       (pochhammer α x.2 / (x.2 ! : ℂ) * ((t:ℂ)*E⁻¹)^x.2)) :=
     summable_mul_of_summable_norm (f := fun j : ℕ => pochhammer α j / (j ! : ℂ) * ((t:ℂ)*E)^j)
       (g := fun j : ℕ => pochhammer α j / (j ! : ℂ) * ((t:ℂ)*E⁻¹)^j)
-      (ToroidalFourier.binomial_norm_summable α hn1) (ToroidalFourier.binomial_norm_summable α hn2)
+      (ToroidalFourier.summable_binomial_norm α hn1) (ToroidalFourier.summable_binomial_norm α hn2)
   have hF := HasSum.mul hs1 hs2 hsm
   obtain ⟨a, b, ha, hb, hab⟩ := ToroidalFourier.diag_split hF
     (gp := fun n => E^n * (t:ℂ)^n * pochhammer α n * regularizedGaussHGFun α (α+n) (n+1) ((t:ℂ)^2))

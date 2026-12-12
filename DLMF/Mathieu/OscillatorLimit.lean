@@ -48,41 +48,55 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu.OscillatorLimit
 
+/-- The scaled Mathieu potential in sinc form, including zero inverse radius. -/
 private def potential (r x : ℝ) : ℝ := x ^ 2 / 4 * (Real.sinc (r * x / 2)) ^ 2
 
+/-- Length of the scaled quarter period at parameter h. -/
 private def length (h : ℝ) : ℝ := π * Real.sqrt h
 
+/-- Reflection and contraction from oscillator position to Mathieu angle. -/
 private def angle (h x : ℝ) : ℝ := π / 2 - x / (2 * Real.sqrt h)
 
+/-- Cosine mode of index m or sine mode of index m+1. -/
 private def mode (sine : Bool) (m : ℕ) (q : ℝ) (x : ℂ) : ℂ :=
   if sine then mathieuSe (m + 1) x q else mathieuCe m x q
 
+/-- Characteristic value corresponding to the chosen cosine or sine mode. -/
 private def characteristicValue (sine : Bool) (m : ℕ) (q : ℝ) : ℝ :=
   if sine then mathieuB (m + 1) q else mathieuA m q
 
+/-- Energy after subtracting the potential minimum and rescaling by 4h. -/
 private def energy (sine : Bool) (m : ℕ) (h : ℝ) : ℝ :=
   (characteristicValue sine m (h ^ 2) + 2 * h ^ 2) / (4 * h)
 
+/-- Inverse square root of the positive scaling parameter. -/
 private def inverseRadius (h : ℝ) : ℝ := (Real.sqrt h)⁻¹
 
+/-- Odd indices impose the Dirichlet condition at the oscillator origin. -/
 private def leftDirichlet (m : ℕ) : Bool := if Even m then false else true
 
+/-- The parity-normalized solution with specified inverse radius and energy. -/
 private def basic (odd : Bool) (p : ℝ × ℝ) : ℝ → ℝ := ODE.basicSolution (potential p.1) odd p.2
 
+/-- Inverse radius and rescaled energy of a Mathieu mode. -/
 private def parameter (sine : Bool) (m : ℕ) (h : ℝ) : ℝ × ℝ :=
   (inverseRadius h, energy sine m h)
 
+/-- The sinc potential is jointly continuous in inverse radius and position. -/
 private theorem continuous_potential : Continuous (Function.uncurry potential) := by
   change Continuous (fun p : ℝ × ℝ =>
     p.2 ^ 2 / 4 * (Real.sinc (p.1 * p.2 / 2)) ^ 2)
   exact (continuous_snd.pow 2 |>.div_const _).mul
     ((Real.continuous_sinc.comp ((continuous_fst.mul continuous_snd).div_const _)).pow 2)
 
+/-- Zero inverse radius gives the harmonic oscillator potential x²/4. -/
 private theorem potential_zero (x : ℝ) : potential 0 x = x ^ 2 / 4 := by
   simp [potential, Real.sinc_zero]
 
+/-- The sinc potential is everywhere nonnegative. -/
 private theorem potential_nonneg (r x : ℝ) : 0 ≤ potential r x := by unfold potential; positivity
 
+/-- The oscillator potential bounds the sinc potential from above. -/
 private theorem potential_le_quadratic (r x : ℝ) : potential r x ≤ x ^ 2 / 4 := by
   have hs := Real.abs_sinc_le_one (r * x / 2)
   have hs' : Real.sinc (r * x / 2) ^ 2 ≤ 1 := by
@@ -90,6 +104,7 @@ private theorem potential_le_quadratic (r x : ℝ) : potential r x ≤ x ^ 2 / 4
     nlinarith [abs_nonneg (Real.sinc (r * x / 2))]
   exact (mul_le_mul_of_nonneg_left hs' (by positivity : 0 ≤ x ^ 2 / 4)).trans_eq (mul_one _)
 
+/-- At positive scale the sinc potential equals h times a squared sine. -/
 private theorem scaled_potential {h : ℝ} (hh : 0 < h) (x : ℝ) :
     potential (inverseRadius h) x = h * Real.sin (x / (2 * Real.sqrt h)) ^ 2 := by
   rcases eq_or_ne x 0 with rfl | hx
@@ -101,18 +116,22 @@ private theorem scaled_potential {h : ℝ} (hh : 0 < h) (x : ℝ) :
   rw [Real.sq_sqrt hh.le]
   ring
 
+/-- The oscillator origin corresponds to angle π/2. -/
 private theorem angle_zero (h : ℝ) : angle h 0 = π / 2 := by simp [angle]
 
+/-- The right endpoint of the scaled interval corresponds to angle zero. -/
 private theorem angle_length {h : ℝ} (hh : 0 < h) : angle h (length h) = 0 := by
   rw [angle, length]
   field_simp [(Real.sqrt_pos.mpr hh).ne']
   ring
 
+/-- The angle map has constant slope given by the negative inverse double square root. -/
 private theorem hasDerivAt_angle (h x : ℝ) : HasDerivAt (angle h) (-(2 * Real.sqrt h)⁻¹) x := by
   change HasDerivAt (fun y : ℝ => π / 2 - y / (2 * Real.sqrt h)) _ x
   simpa only [id_eq, ← one_div] using!
     ((hasDerivAt_id x).div_const (2 * Real.sqrt h)).const_sub (π / 2)
 
+/-- The angle substitution converts the Mathieu equation into the scaled oscillator equation. -/
 private theorem isSturmLiouvilleSolution_comp_angle {a h : ℝ} {w : ℝ → ℝ}
     (hh : 0 < h)
     (hw : ODE.IsSturmLiouvilleSolution (fun x => 2 * h ^ 2 * Real.cos (2 * x)) a w) :
@@ -143,11 +162,13 @@ private theorem isSturmLiouvilleSolution_comp_angle {a h : ℝ} {w : ℝ → ℝ
   field_simp [hh.ne']
   ring
 
+/-- The sine mode index shift gives the prescribed left boundary condition. -/
 private theorem left_odd_sine (m : ℕ) :
     (if Even (m + 1) then true else false) = leftDirichlet m := by
   have he : Even (m + 1) ↔ ¬Even m := by simp only [Nat.even_iff]; omega
   by_cases hm : Even m <;> simp [he, hm, leftDirichlet]
 
+/-- The selected mode satisfies the separated boundary data and has ⌊m/2⌋ interior zeros. -/
 private theorem mode_data (sine : Bool) (m : ℕ) (q : ℝ) :
     let w : ℝ → ℝ := fun x => (mode sine m q x).re
     (∀ x : ℝ, ((w x : ℝ) : ℂ) = mode sine m q x) ∧
@@ -177,6 +198,7 @@ private theorem mode_data (sine : Bool) (m : ℕ) (q : ℝ) :
         simpa [mode, InceLimit.gauge, he] using H.boundary,
       by simpa [mode, InceLimit.gauge] using H.zeros⟩
 
+/-- The angle map identifies the open oscillator interval with the open quarter period. -/
 private theorem angle_mem_Ioo {h : ℝ} (hh : 0 < h) (x : ℝ) :
     x ∈ Ioo 0 (length h) ↔ angle h x ∈ Ioo 0 (π / 2) := by
   have hs : 0 < 2 * Real.sqrt h := by positivity
@@ -196,6 +218,7 @@ private theorem angle_mem_Ioo {h : ℝ} (hh : 0 < h) (x : ℝ) :
       have := (div_lt_iff₀ hs).mp this
       linarith
 
+/-- Rescaling preserves the boundary conditions and the interior zero count. -/
 private theorem rescaled_mode (sine : Bool) (m : ℕ) {h : ℝ} (hh : 0 < h) :
     let U := basic (leftDirichlet m) (parameter sine m h)
     (∃ c : ℝ, c ≠ 0 ∧ ∀ x : ℝ, mode sine m (h ^ 2) (angle h x) = (c * U x : ℝ)) ∧
@@ -271,25 +294,32 @@ private theorem rescaled_mode (sine : Bool) (m : ℕ) {h : ℝ} (hh : 0 < h) :
       have hx := (mul_eq_zero.mp ((hc' x).symm.trans hy.2)).resolve_left hc0
       exact ⟨x, ⟨(angle_mem_Ioo hh x).mpr hy.1, hx⟩, rfl⟩
 
+/-- The reciprocal square root of two used to rescale Hermite functions. -/
 private def hermiteScale : ℝ := (Real.sqrt 2)⁻¹
 
+/-- The Hermite mode evaluated at the scaled oscillator coordinate. -/
 private def hermiteMode (m : ℕ) (x : ℝ) : ℝ := TauCeti.hermiteFunction m (hermiteScale * x)
 
+/-- The Hermite coordinate scale is positive. -/
 private theorem hermiteScale_pos : 0 < hermiteScale := by unfold hermiteScale; positivity
 
+/-- The Hermite coordinate scale has square one half. -/
 private theorem hermiteScale_sq : hermiteScale ^ 2 = 1 / 2 := by
   rw [hermiteScale, inv_pow, Real.sq_sqrt (by norm_num)]
   norm_num
 
+/-- Multiplication by √2 undoes the Hermite scaling. -/
 private theorem hermiteScale_mul_sqrt_two (x : ℝ) : (hermiteScale * x) * Real.sqrt 2 = x := by
   rw [hermiteScale, mul_comm _ x, mul_assoc, inv_mul_cancel₀ (by positivity), mul_one]
 
+/-- The scaled mode vanishes precisely at roots of the Hermite polynomial. -/
 private theorem hermiteMode_zero_iff (m : ℕ) (x : ℝ) :
     hermiteMode m x = 0 ↔ Polynomial.aeval x (Polynomial.hermite m) = (0 : ℝ) := by
   rw [hermiteMode, TauCeti.hermiteFunction_def, hermiteScale_mul_sqrt_two, div_eq_zero_iff,
     mul_eq_zero]
   simp only [Real.exp_ne_zero, TauCeti.sqrt_factorial_mul_sqrt_pi_ne_zero, or_false]
 
+/-- The two Hermite function normalizations have identical zeros. -/
 private theorem hermiteFunction_zero_iff (m : ℕ) (x : ℝ) :
     TauCeti.hermiteFunction m x = 0 ↔
       DLMF.OrthogonalPolynomials.HermiteFixedX.hermiteFunction m x = 0 := by
@@ -305,17 +335,19 @@ private theorem hermiteFunction_zero_iff (m : ℕ) (x : ℝ) :
   simp only [Real.exp_ne_zero, TauCeti.sqrt_factorial_mul_sqrt_pi_ne_zero,
     hp, or_false, false_or]
 
-private theorem hermiteMode_hasDerivAt (m : ℕ) (x : ℝ) :
+/-- Differentiation of the Hermite mode introduces the scale factor. -/
+private theorem hasDerivAt_hermiteMode (m : ℕ) (x : ℝ) :
     HasDerivAt (hermiteMode m) (hermiteScale * deriv (TauCeti.hermiteFunction m) (hermiteScale * x))
       x := by
   have hd := (TauCeti.hasDerivAt_hermiteFunction m (hermiteScale * x)).differentiableAt.hasDerivAt
   have h := hd.comp x ((hasDerivAt_id x).const_mul hermiteScale)
   exact h.congr_deriv (by rw [mul_one, mul_comm])
 
+/-- The scaled Hermite mode solves the oscillator equation with energy m+1/2. -/
 private theorem hermiteMode_equation (m : ℕ) :
     ODE.IsSturmLiouvilleSolution (fun x : ℝ => x ^ 2 / 4) ((m : ℝ) + 1 / 2) (hermiteMode m) := by
-  refine ⟨fun x => (hermiteMode_hasDerivAt m x).differentiableAt, fun x => ?_⟩
-  rw [funext fun y => (hermiteMode_hasDerivAt m y).deriv]
+  refine ⟨fun x => (hasDerivAt_hermiteMode m x).differentiableAt, fun x => ?_⟩
+  rw [funext fun y => (hasDerivAt_hermiteMode m y).deriv]
   have h := (((TauCeti.hasDerivAt_deriv_hermiteFunction m (hermiteScale * x)).comp x
     ((hasDerivAt_id x).const_mul hermiteScale)).const_mul hermiteScale)
   apply h.congr_deriv
@@ -325,6 +357,7 @@ private theorem hermiteMode_equation (m : ℕ) :
   dsimp only [id_eq, hermiteMode]
   ring
 
+/-- Parity selects a vanishing value or derivative at the origin. -/
 private theorem hermiteMode_left (m : ℕ) :
     if Even m then deriv (hermiteMode m) 0 = 0 else hermiteMode m 0 = 0 := by
   have hpar (x : ℝ) : hermiteMode m (-x) = (-1 : ℝ) ^ m * hermiteMode m x := by
@@ -340,6 +373,7 @@ private theorem hermiteMode_left (m : ℕ) :
     rw [neg_zero, hm.neg_one_pow, neg_one_mul] at h
     linarith
 
+/-- The scaled Hermite mode decays at positive infinity. -/
 private theorem hermiteMode_tendsto_zero (m : ℕ) :
     Tendsto (hermiteMode m) atTop (𝓝 0) := by
   have ht := ((TauCeti.hermiteSchwartzMap m).tendsto_cocompact.mono_left atTop_le_cocompact).comp
@@ -347,6 +381,7 @@ private theorem hermiteMode_tendsto_zero (m : ℕ) :
   refine ht.congr (fun x => ?_)
   simp only [Function.comp_apply, id_eq, TauCeti.hermiteSchwartzMap_apply, hermiteMode]
 
+/-- The derivative of the scaled Hermite mode decays at positive infinity. -/
 private theorem hermiteMode_deriv_tendsto_zero (m : ℕ) :
     Tendsto (deriv (hermiteMode m)) atTop (𝓝 0) := by
   let G := SchwartzMap.derivCLM ℝ ℝ (TauCeti.hermiteSchwartzMap m)
@@ -356,8 +391,9 @@ private theorem hermiteMode_deriv_tendsto_zero (m : ℕ) :
     dsimp only [G]
     rw [SchwartzMap.derivCLM_apply, TauCeti.coe_hermiteSchwartzMap]
   simpa only [mul_zero] using ((ht.const_mul hermiteScale).congr (fun x => by
-    rw [Function.comp_apply, id_eq, h, (hermiteMode_hasDerivAt m x).deriv]))
+    rw [Function.comp_apply, id_eq, h, (hasDerivAt_hermiteMode m x).deriv]))
 
+/-- The Hermite mode has exactly ⌊m/2⌋ positive zeros. -/
 private theorem hermiteMode_roots (m : ℕ) :
     {x : ℝ | 0 < x ∧ hermiteMode m x = 0}.Finite ∧
       {x : ℝ | 0 < x ∧ hermiteMode m x = 0}.ncard = m / 2 := by
@@ -392,6 +428,7 @@ private theorem hermiteMode_roots (m : ℕ) :
   exact ⟨finite_range f, by rw [Set.ncard_range_of_injective hf, Nat.card_eq_fintype_card,
     Fintype.card_fin]⟩
 
+/-- The scaled Hermite mode is nontrivial. -/
 private theorem hermiteMode_ne_zero (m : ℕ) : hermiteMode m ≠ 0 := by
   intro h
   have := (hermiteMode_roots m).1
@@ -400,22 +437,27 @@ private theorem hermiteMode_ne_zero (m : ℕ) : hermiteMode m ≠ 0 := by
   rw [he] at this
   exact (Set.Ioi_infinite (0 : ℝ)).not_finite this
 
+/-- At fixed inverse radius the potential is continuous in position. -/
 private theorem continuous_potential' (r : ℝ) : Continuous (potential r) :=
   continuous_potential.comp (continuous_const.prodMk continuous_id)
 
+/-- The basic solution satisfies the initial conditions and the oscillator equation. -/
 private theorem basic_data (odd : Bool) (p : ℝ × ℝ) :
     basic odd p 0 = basicInitValue odd ∧ deriv (basic odd p) 0 = basicInitSlope odd ∧
       ODE.IsSturmLiouvilleSolution (potential p.1) p.2 (basic odd p) :=
   basicSolution_initial_and_isSol (continuous_potential' p.1) odd p.2
 
+/-- Normalized initial data exclude the zero solution. -/
 private theorem basic_ne_zero (odd : Bool) (p : ℝ × ℝ) : basic odd p ≠ 0 :=
   basicSolution_ne_zero (continuous_potential' p.1) odd p.2
 
+/-- Every zero of the basic solution is simple. -/
 private theorem basic_simple (odd : Bool) (p : ℝ × ℝ) {x : ℝ} (hx : basic odd p x = 0) :
     deriv (basic odd p) x ≠ 0 := fun hy => basic_ne_zero odd p
   (isSturmLiouvilleSolution_eq_zero_of_eq_zero_of_deriv_eq_zero (continuous_potential' p.1)
     (basic_data odd p).2.2 hx hy)
 
+/-- The basic solution and derivative vary continuously with parameters and position. -/
 private theorem continuous_basic (odd : Bool) :
     Continuous (Function.uncurry (basic odd)) ∧
       Continuous (Function.uncurry (fun p => deriv (basic odd p))) :=
@@ -424,12 +466,15 @@ private theorem continuous_basic (odd : Bool) :
     (continuous_potential.comp ((continuous_fst.comp continuous_fst).prodMk continuous_snd))
     continuous_snd odd
 
+/-- The scaled interval length tends to infinity. -/
 private theorem tendsto_length : Tendsto length atTop atTop :=
   Real.tendsto_sqrt_atTop.const_mul_atTop Real.pi_pos
 
+/-- The inverse radius tends to zero at large scale. -/
 private theorem tendsto_inverseRadius : Tendsto inverseRadius atTop (𝓝 0) :=
   tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop
 
+/-- The rescaled energies of a fixed mode stay bounded at large scale. -/
 private theorem energy_bounded (sine : Bool) (m : ℕ) :
     ∀ᶠ h in atTop, energy sine m h ∈ Icc 0 (1 + (((m / 2 : ℕ) : ℝ) + 1) ^ 2 * π ^ 2) := by
   filter_upwards [eventually_gt_atTop (0 : ℝ), tendsto_length.eventually_gt_atTop 1] with h hh hL
@@ -460,6 +505,7 @@ private theorem energy_bounded (sine : Bool) (m : ℕ) :
   rw [hz] at hm
   omega
 
+/-- The scaled potential increases weakly on the oscillator interval. -/
 private theorem potential_monoOn {h : ℝ} (hh : 0 < h) :
     MonotoneOn (potential (inverseRadius h)) (Icc 0 (length h)) := by
   intro x hx y hy hxy
@@ -480,6 +526,7 @@ private theorem potential_monoOn {h : ℝ} (hh : 0 < h) :
   have hxsin := Real.sin_nonneg_of_nonneg_of_le_pi hx'.1 (by linarith [hx'.2, Real.pi_pos])
   gcongr
 
+/-- A nonpositive product with the derivative makes the squared solution nonincreasing. -/
 private theorem basic_sq_antitoneOn (odd : Bool) (p : ℝ × ℝ) {S : Set ℝ} (hS : Convex ℝ S)
     (hprod : ∀ x ∈ S, basic odd p x * deriv (basic odd p) x ≤ 0) :
     AntitoneOn (fun x => basic odd p x ^ 2) S := by
@@ -492,6 +539,8 @@ private theorem basic_sq_antitoneOn (odd : Bool) (p : ℝ × ℝ) {S : Set ℝ} 
   intro x hx
   exact mul_nonpos_of_nonneg_of_nonpos (by norm_num) (hprod x (interior_subset hx))
 
+/-- A nontrivial solution cannot vanish at the start of an interval of decreasing squared
+amplitude. -/
 private theorem basic_ne_zero_of_sq_antitoneOn (odd : Bool) (p : ℝ × ℝ) {S : Set ℝ}
     (hmono : AntitoneOn (fun x => basic odd p x ^ 2) S) {a b : ℝ} (ha : a ∈ S) (hab : a < b)
     (hsub : Ioo a b ⊆ S) : basic odd p a ≠ 0 := by
@@ -507,6 +556,7 @@ private theorem basic_ne_zero_of_sq_antitoneOn (odd : Bool) (p : ℝ × ℝ) {S 
     filter_upwards [Ioo_mem_nhds ht.1 ht.2] with x hx using hz x hx
   exact basic_simple odd p (show U t = 0 from hz _ ht) (he.deriv_eq.trans (deriv_const _ _))
 
+/-- On the forbidden tail the basic solution times its derivative is nonpositive. -/
 private theorem tail_product {sine : Bool} {m : ℕ} {R B : ℝ} (hR : 0 < R)
     (hPot : B < potential 0 R) (hE : ∀ᶠ h in atTop, energy sine m h ≤ B) :
     ∀ᶠ h in atTop, R < length h ∧
@@ -532,6 +582,7 @@ private theorem tail_product {sine : Bool} {m : ℕ} {R B : ℝ} (hR : 0 < R)
   change 0 ≤ potential (inverseRadius h) x - energy sine m h
   exact sub_nonneg.mpr (hEh.trans (hPh.le.trans hm))
 
+/-- Reflection preserves the zero set of the basic solution. -/
 private theorem basic_neg_eq_zero_iff (odd : Bool) (p : ℝ × ℝ) (x : ℝ) :
     basic odd p (-x) = 0 ↔ basic odd p x = 0 := by
   have hev (y : ℝ) : potential p.1 (-y) = potential p.1 y := by
@@ -540,6 +591,7 @@ private theorem basic_neg_eq_zero_iff (odd : Bool) (p : ℝ × ℝ) (x : ℝ) :
   rw [(basicSolution_neg_of_even (continuous_potential' p.1) hev odd p.2 x).1, mul_eq_zero]
   cases odd <;> simp [paritySign]
 
+/-- The symmetric zero count doubles the positive count and includes the origin for odd parity. -/
 private theorem ncard_basic_symmetric (odd : Bool) (p : ℝ × ℝ) {R : ℝ} (hR : 0 < R) :
     {x | x ∈ Icc (-R) R ∧ basic odd p x = 0}.ncard =
       2 * {x | x ∈ Ioc 0 R ∧ basic odd p x = 0}.ncard + if odd then 1 else 0 := by
@@ -585,6 +637,7 @@ private theorem ncard_basic_symmetric (odd : Bool) (p : ℝ × ℝ) {R : ℝ} (h
   rw [hWcard, two_mul]
   cases odd <;> simp [C, Z]
 
+/-- Simple zeros with nonvanishing endpoints give a locally stable zero count. -/
 private theorem stable_basic_ncard (odd : Bool) (p : ℝ × ℝ) {R : ℝ}
     (hU : basic odd p R ≠ 0) :
     ∀ᶠ q in 𝓝 p, {x | x ∈ Icc (-R) R ∧ basic odd q x = 0}.ncard =
@@ -596,6 +649,7 @@ private theorem stable_basic_ncard (odd : Bool) (p : ℝ × ℝ) {R : ℝ}
     (fun q _ x _ => (basic_data odd q).2.2.hasDerivAt x)
     (fun q _ x _ => basic_simple odd q) (mem_univ p) hleft hU
 
+/-- The retained zero count identifies the limiting oscillator energy as m+1/2. -/
 private theorem energy_eq_hermite_of_count {m : ℕ} {e : ℝ}
     {U : ℝ → ℝ} (hU : ODE.IsSturmLiouvilleSolution (fun x : ℝ => x ^ 2 / 4) e U)
     (hbc : if Even m then deriv U 0 = 0 else U 0 = 0)
@@ -669,6 +723,7 @@ private theorem energy_eq_hermite_of_count {m : ℕ} {e : ℝ}
     omega
 
 set_option maxHeartbeats 600000 in
+/-- The rescaled Mathieu energy converges to the corresponding oscillator level. -/
 private theorem tendsto_energy (sine : Bool) (m : ℕ) :
     Tendsto (energy sine m) atTop (𝓝 ((m : ℝ) + 1 / 2)) := by
   let B : ℝ := 1 + (((m / 2 : ℕ) : ℝ) + 1) ^ 2 * π ^ 2
@@ -784,6 +839,7 @@ private theorem tendsto_energy (sine : Bool) (m : ℕ) :
     · simp [hm, U, odd, leftDirichlet, (basic_data true (0, e)).1, basicInitValue]
   exact energy_eq_hermite_of_count hUode hbc hFin (by rw [hZset]; exact hLocalCount) hW
 
+/-- A Hermite zero is a zero of the limiting normalized basic solution. -/
 private theorem basic_hermite_zero {m : ℕ} {t : ℝ}
     (hHe : Polynomial.aeval t (Polynomial.hermite m) = (0 : ℝ)) :
     basic (leftDirichlet m) (0, (m : ℝ) + 1 / 2) t = 0 := by
@@ -804,6 +860,7 @@ private theorem basic_hermite_zero {m : ℕ} {t : ℝ}
   rw [hUeq] at H
   exact (mul_eq_zero.mp H).resolve_left hc
 
+/-- Each limiting positive zero is approached by zeros in the scaled coordinate. -/
 private theorem exists_scaled_large_q_zero (sine : Bool) (m : ℕ) {t : ℝ} (ht : 0 < t)
     (hHe : Polynomial.aeval t (Polynomial.hermite m) = (0 : ℝ)) :
     ∃ z : ℝ → ℝ, (∀ᶠ h in atTop, z h ∈ Ioo 0 (length h) ∧
@@ -829,6 +886,7 @@ private theorem exists_scaled_large_q_zero (sine : Bool) (m : ℕ) {t : ℝ} (ht
     tendsto_length.eventually_gt_atTop (t + 1)] with h hh hpos hlarge
   exact ⟨⟨hpos, hh.1.2.trans_lt hlarge⟩, hh.2⟩
 
+/-- Rescaled Mathieu angular zeros approach the prescribed Hermite zero at large positive q. -/
 private theorem exists_large_q_zero (sine : Bool) (m : ℕ) {t : ℝ} (ht : 0 < t)
     (hHe : Polynomial.aeval t (Polynomial.hermite m) = (0 : ℝ)) :
     ∃ Z : ℝ → ℝ, (∀ᶠ q in atTop, Z q ∈ Ioo 0 (π / 2) ∧ mode sine m q (Z q) = 0) ∧

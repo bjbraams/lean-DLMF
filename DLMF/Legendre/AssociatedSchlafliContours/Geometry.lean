@@ -40,19 +40,24 @@ namespace DLMF.Legendre
 
 namespace SchlafliGeometry
 
+/-- Circle about a real center traversed over the unit interval. -/
 private def circularLoop (c r : ℝ) (t : ℝ) : ℂ :=
   circleMap (c : ℂ) r ((2 * π) * t)
 
+/-- Smoothness of the parametrized circle. -/
 private lemma contDiff_circularLoop (c r : ℝ) : ContDiff ℝ 1 (circularLoop c r) := by
   have h : ContDiff ℝ 1 (fun t : ℝ => (2 * π) * t) := by fun_prop
   exact (contDiff_circleMap _ _).comp h
 
+/-- Initial point of the circle. -/
 private lemma circularLoop_zero (c r : ℝ) : circularLoop c r 0 = (c + r : ℝ) := by
   simp [circularLoop, circleMap]
 
+/-- The circle returns to its initial point. -/
 private lemma circularLoop_closed (c r : ℝ) : circularLoop c r 0 = circularLoop c r 1 := by
   simp [circularLoop, circleMap, exp_two_pi_mul_I]
 
+/-- Lower bound for the real coordinate of a point on the circle. -/
 private lemma circularLoop_re_lower {c r : ℝ} (hr : 0 ≤ r) (t : ℝ) :
     c - r ≤ (circularLoop c r t).re := by
   have he : ‖circularLoop c r t - (c : ℂ)‖ = r := by
@@ -62,6 +67,7 @@ private lemma circularLoop_re_lower {c r : ℝ} (hr : 0 ≤ r) (t : ℝ) :
   rw [he, sub_re, ofReal_re] at hh
   linarith
 
+/-- Injectivity of the circle before returning to the initial point. -/
 private lemma circularLoop_injOn {c r : ℝ} (hr : r ≠ 0) : InjOn (circularLoop c r) (Ico 0 1) := by
   intro s hs t ht he
   have hπ : 0 < 2 * π := by positivity
@@ -72,11 +78,14 @@ private lemma circularLoop_injOn {c r : ℝ} (hr : r ≠ 0) : InjOn (circularLoo
   apply mul_left_cancel₀ hπ.ne'
   exact (injOn_circleMap_of_abs_sub_le' (c := (c : ℂ)) hr (by simp)) hs' ht' he
 
+/-- Image of the circle under squaring followed by subtraction of one. -/
 private def squaredLoop (c r : ℝ) (t : ℝ) : ℂ := circularLoop c r t ^ 2 - 1
 
+/-- The transformed circle is closed. -/
 private lemma squaredLoop_closed (c r : ℝ) : squaredLoop c r 0 = squaredLoop c r 1 := by
   simp only [squaredLoop, circularLoop_closed c r]
 
+/-- Simplicity of the transformed circle in the right half-plane. -/
 private lemma squaredLoop_simple {c r : ℝ} (hr : 0 < r) (hc : r < c) :
     IsSimpleClosedContour (squaredLoop c r) 0 1 := by
   have hC := contDiff_circularLoop c r
@@ -97,6 +106,7 @@ private lemma squaredLoop_simple {c r : ℝ} (hr : 0 < r) (hc : r < c) :
     simp only [add_re, zero_re] at h'
     linarith
 
+/-- The square of a right half-plane point avoids the principal cut. -/
 private lemma sq_mem_slitPlane_of_re_pos {w : ℂ} (hw : 0 < w.re) : w ^ 2 ∈ slitPlane := by
   rw [mem_slitPlane_iff, pow_two]
   by_cases h : w.im = 0
@@ -106,6 +116,7 @@ private lemma sq_mem_slitPlane_of_re_pos {w : ℂ} (hw : 0 < w.re) : w ^ 2 ∈ s
     rw [mul_im, mul_comm w.im, ← two_mul]
     exact mul_ne_zero two_ne_zero (mul_ne_zero hw.ne' h)
 
+/-- Winding number of the circular parametrization. -/
 private lemma windingNumber_circularLoop {c r : ℝ} (hr : 0 ≤ r) {q : ℂ}
     (hq : dist q (c : ℂ) ≠ r) :
     windingNumber (circularLoop c r) 0 1 q =
@@ -119,11 +130,13 @@ private lemma windingNumber_circularLoop {c r : ℝ} (hr : 0 ≤ r) {q : ℂ}
   change windingNumber (fun t => circleMap (c : ℂ) r (2 * π * t)) 0 1 q = _
   simpa only [Function.comp_def, add_zero, mul_zero, mul_one] using h
 
+/-- Winding number after translation by the center. -/
 private lemma windingNumber_sub_center (γ : ℝ → ℂ) (z : ℂ) :
     windingNumber (fun t => γ t - z) 0 1 0 = windingNumber γ 0 1 z := by
   simpa only [sub_eq_add_neg, add_neg_cancel] using
     (windingNumber_translate (γ := γ) (a := 0) (b := 1) (z₀ := z) (-z))
 
+/-- Winding number of the transformed circle from its two square roots. -/
 private lemma windingNumber_squaredLoop {c r : ℝ} (hr : 0 ≤ r) (hc : r < c)
     {q : ℂ} (hq : 0 ≤ q.re) (havoid : ∀ t, circularLoop c r t ≠ q) :
     windingNumber (squaredLoop c r) 0 1 (q ^ 2 - 1) =
@@ -175,6 +188,7 @@ private lemma windingNumber_squaredLoop {c r : ℝ} (hr : 0 ≤ r) (hc : r < c)
     windingNumber_const_mul (γ := fun t => L t - q) (a := 0) (b := 1) (z₀ := 0) hC
   exact hh.trans (by simpa only [mul_zero, windingNumber_sub_center] using hscale)
 
+/-- Exclude points from the image of the transformed circle. -/
 private lemma squaredLoop_ne {c r : ℝ} (hr : 0 ≤ r) (hc : r < c)
     {q : ℂ} (hq : 0 ≤ q.re) (havoid : ∀ t, circularLoop c r t ≠ q) (t : ℝ) :
     squaredLoop c r t ≠ q ^ 2 - 1 := by
@@ -188,6 +202,7 @@ private lemma squaredLoop_ne {c r : ℝ} (hr : 0 ≤ r) (hc : r < c)
     simp only [add_re, zero_re] at h'
     linarith [circularLoop_re_lower (c := c) hr t]
 
+/-- Interior criterion for the transformed circle. -/
 private lemma mem_interior_squaredLoop {c r : ℝ} (hr : 0 < r) (hc : r < c)
     {q : ℂ} (hq : 0 ≤ q.re) (hd : dist q (c : ℂ) < r) :
     q ^ 2 - 1 ∈ contourInterior (squaredLoop c r) 0 1 := by
@@ -204,6 +219,7 @@ private lemma mem_interior_squaredLoop {c r : ℝ} (hr : 0 < r) (hc : r < c)
   rw [hwn] at hz
   exact one_ne_zero hz
 
+/-- Infer a disk distance bound from a squared norm bound. -/
 private lemma dist_lt_center_of_norm_sq_lt {w : ℂ} {c : ℝ} (hc : 0 < c)
     (hw : ‖w‖ ^ 2 < 2 * c * w.re) : dist w (c : ℂ) < c := by
   rw [dist_eq_norm]
@@ -214,6 +230,7 @@ private lemma dist_lt_center_of_norm_sq_lt {w : ℂ} {c : ℝ} (hc : 0 < c)
   by_contra!
   nlinarith [mul_nonneg (sub_nonneg.mpr this) (add_nonneg (norm_nonneg (w - (c : ℂ))) hc.le)]
 
+/-- The imaginary axis lies outside a disk contained in the right half-plane. -/
 private lemma dist_center_gt_of_re_zero {w : ℂ} {c r : ℝ} (hc : r < c)
     (hw : w.re = 0) : r < dist w (c : ℂ) := by
   rw [dist_eq_norm]
@@ -221,6 +238,7 @@ private lemma dist_center_gt_of_re_zero {w : ℂ} {c r : ℝ} (hc : r < c)
   simp only [sub_re, hw, ofReal_re, zero_sub, neg_neg] at h
   exact hc.trans_le h
 
+/-- The transformed circle has zero winding on the translated cut. -/
 private lemma squaredLoop_winding_zero_off_slit {c r : ℝ} (hr : 0 < r) (hc : r < c)
     {w : ℂ} (hw : w + 1 ∉ slitPlane) : windingNumber (squaredLoop c r) 0 1 w = 0 := by
   let q := Complex.sqrt (w + 1)
@@ -240,6 +258,7 @@ private lemma squaredLoop_winding_zero_off_slit {c r : ℝ} (hr : 0 < r) (hc : r
     windingNumber_circleMap_eq_zero_of_lt_dist hr.le hd] at he
   exact he
 
+/-- Existence of a logarithmic lift with prescribed normalization. -/
 private lemma exists_normalized_logarithmicLift {f : ℝ → ℂ} (hf : Continuous f)
     (hn : ∀ t, f t ≠ 0) :
     ∃ L, IsLogarithmicLiftOn f (Icc 0 1) L ∧ L 0 = Complex.log (f 0) := by
@@ -383,18 +402,22 @@ theorem nonempty_schlafliPBasedLoop {z : ℂ} (hz : z + 1 ∈ slitPlane) :
 
 namespace SchlafliGeometry
 
+/-- Ellipse with real center and signed horizontal and vertical semiaxes. -/
 private def axisLoop (c a b : ℝ) (t : ℝ) : ℂ :=
   (c : ℂ) + ((a * (circularLoop 0 1 t).re : ℝ) : ℂ) +
     ((b * (circularLoop 0 1 t).im : ℝ) : ℂ) * I
 
+/-- Horizontal coordinate of the elliptical loop. -/
 private lemma axisLoop_re (c a b t : ℝ) :
     (axisLoop c a b t).re = c + a * (circularLoop 0 1 t).re := by
   simp [axisLoop, Complex.mul_re]
 
+/-- Vertical coordinate of the elliptical loop. -/
 private lemma axisLoop_im (c a b t : ℝ) :
     (axisLoop c a b t).im = b * (circularLoop 0 1 t).im := by
   simp [axisLoop, Complex.mul_im]
 
+/-- Smoothness of the elliptical parametrization. -/
 private lemma contDiff_axisLoop (c a b : ℝ) : ContDiff ℝ 1 (axisLoop c a b) := by
   have hc := contDiff_circularLoop 0 1
   have hre : ContDiff ℝ 1 (fun t => (circularLoop 0 1 t).re) :=
@@ -406,25 +429,31 @@ private lemma contDiff_axisLoop (c a b : ℝ) : ContDiff ℝ 1 (axisLoop c a b) 
     Complex.ofRealCLM.contDiff.comp (contDiff_const.mul hf)
   exact (contDiff_const.add (hg a _ hre)).add ((hg b _ him).mul contDiff_const)
 
+/-- Initial point of the elliptical loop. -/
 private lemma axisLoop_zero (c a b : ℝ) : axisLoop c a b 0 = (c + a : ℝ) := by
   simp [axisLoop, circularLoop_zero]
 
+/-- The elliptical loop is closed. -/
 private lemma axisLoop_closed (c a b : ℝ) : axisLoop c a b 0 = axisLoop c a b 1 := by
   simp only [axisLoop, circularLoop_closed 0 1]
 
+/-- The circle centered at zero with radius one has unit norm. -/
 private lemma norm_unitCircularLoop (t : ℝ) : ‖circularLoop 0 1 t‖ = 1 := by
   simp only [circularLoop, ofReal_zero, norm_circleMap_zero, abs_one]
 
+/-- Horizontal extent of the elliptical loop. -/
 private lemma axisLoop_re_bound (c a b t : ℝ) : |(axisLoop c a b t).re - c| ≤ |a| := by
   rw [axisLoop_re, add_sub_cancel_left, abs_mul]
   simpa only [mul_one] using mul_le_mul_of_nonneg_left
     ((Complex.abs_re_le_norm _).trans (norm_unitCircularLoop t).le) (abs_nonneg a)
 
+/-- Vertical extent of the elliptical loop. -/
 private lemma axisLoop_im_bound (c a b t : ℝ) : |(axisLoop c a b t).im| ≤ |b| := by
   rw [axisLoop_im, abs_mul]
   simpa only [mul_one] using mul_le_mul_of_nonneg_left
     ((Complex.abs_im_le_norm _).trans (norm_unitCircularLoop t).le) (abs_nonneg b)
 
+/-- An ellipse with nonzero semiaxes avoids its center. -/
 private lemma axisLoop_ne_center {c a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (t : ℝ) :
     axisLoop c a b t ≠ (c : ℂ) := by
   intro he
@@ -440,6 +469,7 @@ private lemma axisLoop_ne_center {c a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (t 
   rw [hn, norm_zero] at hh
   exact zero_ne_one hh
 
+/-- Injectivity of the ellipse before its return to the initial point. -/
 private lemma axisLoop_injOn {c a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     InjOn (axisLoop c a b) (Ico 0 1) := by
   intro s hs t ht he
@@ -452,6 +482,7 @@ private lemma axisLoop_injOn {c a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     simp only [axisLoop_im] at hh
     exact mul_left_cancel₀ hb hh
 
+/-- Changing the axis lengths while preserving signs preserves winding. -/
 private lemma axisLoop_winding_congr {c a b a₀ b₀ : ℝ} (ha : 0 < a₀ * a)
     (hb : 0 < b₀ * b) :
     windingNumber (axisLoop c a b) 0 1 c = windingNumber (axisLoop c a₀ b₀) 0 1 c := by
@@ -484,6 +515,7 @@ private lemma axisLoop_winding_congr {c a b a₀ b₀ : ℝ} (ha : 0 < a₀ * a)
     (right_mem_Icc.mpr zero_le_one) (left_mem_Icc.mpr zero_le_one)
   simpa only [H, h, sub_self, zero_mul, one_mul, zero_add, sub_zero, add_zero] using hh
 
+/-- Winding about the center when both semiaxes are negative. -/
 private lemma axisLoop_winding_negative_axes (c : ℝ) {a b : ℝ} (ha : a < 0) (hb : b < 0) :
     windingNumber (axisLoop c a b) 0 1 c = 1 := by
   have h := axisLoop_winding_congr (c := c) (a₀ := -1) (b₀ := -1)
@@ -501,6 +533,7 @@ private lemma axisLoop_winding_negative_axes (c : ℝ) {a b : ℝ} (ha : a < 0) 
   rw [ht, hm, windingNumber_circularLoop (r := 1) (c := 0) zero_le_one (by norm_num)]
   exact windingNumber_circleMap_center_eq_one one_ne_zero
 
+/-- Winding about the center for positive horizontal and negative vertical semiaxes. -/
 private lemma axisLoop_winding_positive_negative (c : ℝ) {a b : ℝ} (ha : 0 < a) (hb : b < 0) :
     windingNumber (axisLoop c a b) 0 1 c = -1 := by
   have h := axisLoop_winding_congr (c := c) (a₀ := 1) (b₀ := -1)
@@ -532,22 +565,27 @@ private lemma axisLoop_winding_positive_negative (c : ℝ) {a b : ℝ} (ha : 0 <
   field_simp [Real.pi_ne_zero]
   ring
 
+/-- Affine reparametrization of an ellipse on a general interval. -/
 private def rescaledAxisLoop (l u c a b : ℝ) (t : ℝ) : ℂ :=
   axisLoop c a b ((t - l) / (u - l))
 
+/-- Smoothness after affine reparametrization. -/
 private lemma contDiff_rescaledAxisLoop (l u c a b : ℝ) :
     ContDiff ℝ 1 (rescaledAxisLoop l u c a b) := by
   have h : ContDiff ℝ 1 (fun t : ℝ => (t - l) / (u - l)) := by fun_prop
   exact (contDiff_axisLoop _ _ _).comp h
 
+/-- Value of the rescaled ellipse at the left endpoint. -/
 private lemma rescaledAxisLoop_left (l u c a b : ℝ) :
     rescaledAxisLoop l u c a b l = (c + a : ℝ) := by
   simpa only [rescaledAxisLoop, sub_self, zero_div] using axisLoop_zero c a b
 
+/-- Value of the rescaled ellipse at the right endpoint. -/
 private lemma rescaledAxisLoop_right {l u : ℝ} (h : l < u) (c a b : ℝ) :
     rescaledAxisLoop l u c a b u = (c + a : ℝ) := by
   rw [rescaledAxisLoop, div_self (sub_ne_zero.mpr h.ne'), ← axisLoop_closed, axisLoop_zero]
 
+/-- Rescaling time preserves the winding about the center. -/
 private lemma rescaledAxisLoop_winding {l u c a b : ℝ} (h : l < u)
     (ha : a ≠ 0) (hb : b ≠ 0) :
     windingNumber (rescaledAxisLoop l u c a b) l u c = windingNumber (axisLoop c a b) 0 1 c := by
@@ -567,6 +605,7 @@ private lemma rescaledAxisLoop_winding {l u c a b : ℝ} (h : l < u)
       ((contDiff_axisLoop c a b).continuous_deriv le_rfl).continuousOn
       (fun t _ => axisLoop_ne_center ha hb t), h₀, h₁]
 
+/-- Simplicity of a loop agreeing with a rescaled ellipse. -/
 private lemma simple_of_eq_rescaledAxisLoop {γ : ℝ → ℂ} {l u c a b : ℝ} (h : l < u)
     (ha : a ≠ 0) (hb : b ≠ 0) (he : EqOn γ (rescaledAxisLoop l u c a b) (Icc l u)) :
     IsSimpleClosedContour γ l u := by
@@ -585,6 +624,7 @@ private lemma simple_of_eq_rescaledAxisLoop {γ : ℝ → ℂ} {l u c a b : ℝ}
     have heq := (div_left_inj₀ hpos.ne').mp hst
     linarith
 
+/-- Coordinate bounds for points of an elliptical lobe. -/
 private lemma axisLoop_bounds_of_mem_lobe {γ : ℝ → ℂ} {l u c a b : ℝ} (h : l ≤ u)
     (he : EqOn γ (rescaledAxisLoop l u c a b) (Icc l u)) {w : ℂ}
     (hw : w ∈ γ '' Icc l u ∪ contourInterior γ l u) :
@@ -608,6 +648,7 @@ private lemma axisLoop_bounds_of_mem_lobe {γ : ℝ → ℂ} {l u c a b : ℝ} (
       exact closedConvexHull_min hK hc hcl (filledHull_subset_closedConvexHull hne ht.1)
   exact ⟨ht.1, abs_le.mpr ht.2⟩
 
+/-- The center is interior to a lobe parametrized by a rescaled ellipse. -/
 private lemma center_mem_interior_of_eq_rescaledAxisLoop {γ : ℝ → ℂ} {l u c a b : ℝ}
     (h : l < u) (ha : a ≠ 0) (hb : b ≠ 0)
     (he : EqOn γ (rescaledAxisLoop l u c a b) (Icc l u))
@@ -630,6 +671,7 @@ private lemma center_mem_interior_of_eq_rescaledAxisLoop {γ : ℝ → ℂ} {l u
   exact hw (heq.symm.trans (windingNumber_eq_zero_of_mem_contourExterior h.le
     hs.2.1 hs.2.2.1 hext))
 
+/-- Choose lobe widths satisfying the second-kind contour constraints. -/
 private lemma exists_q_lobe_widths {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     ∃ r d : ℝ, 0 < r ∧ r ≤ 1 ∧ 0 < d ∧
       ∀ w : ℂ, w.re ≤ 1 + r → |w.im| ≤ d → z - w ∈ slitPlane := by

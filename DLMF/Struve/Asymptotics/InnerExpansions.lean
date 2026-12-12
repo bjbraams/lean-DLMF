@@ -211,7 +211,7 @@ theorem ScaledAnger.amplitude_lipschitz {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1
 theorem ScaledAnger.realPhase_ge {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) {s : ℝ} (hs : 0 ≤ s) :
     ScaledAnger.realPhase lam (ScaledAnger.saddle lam) ≤ ScaledAnger.realPhase lam s := by
   have hs0 := ScaledAnger.saddle_pos h0 h1
-  obtain ⟨hm, ha⟩ := ScaledAnger.realPhase_monotone hs0.le (ScaledAnger.critical h0 h1)
+  obtain ⟨hm, ha⟩ := ScaledAnger.monotone_realPhase hs0.le (ScaledAnger.critical h0 h1)
   rcases le_total s (ScaledAnger.saddle lam) with h | h
   · exact ha ⟨hs, h⟩ ⟨hs0.le, le_rfl⟩ h
   · exact hm (mem_Ici.2 le_rfl) (mem_Ici.2 h) h
@@ -228,7 +228,7 @@ theorem ScaledAnger.realPhase_gap {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) {s :
   have hs0 := ScaledAnger.saddle_pos h0 h1
   have hQ := ScaledAnger.halfSecondDeriv_pos h0 h1
   have hQs := ScaledAnger.halfSecondDeriv_lt h0 h1
-  obtain ⟨hm, ha⟩ := ScaledAnger.realPhase_monotone hs0.le (ScaledAnger.critical h0 h1)
+  obtain ⟨hm, ha⟩ := ScaledAnger.monotone_realPhase hs0.le (ScaledAnger.critical h0 h1)
   have key : ∀ t : ℝ, |t| = Q0 / 2 → ScaledAnger.realPhase lam s₀ + Q0 * (Q0 / 2) ^ 2 / 2 ≤
       ScaledAnger.realPhase lam (s₀ + t) := by
     intro t ht

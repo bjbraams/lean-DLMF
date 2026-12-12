@@ -10,6 +10,7 @@ import DLMF.Elliptic.Basic.Amplitude
 public import DLMF.JacobiElliptic.Basic.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 public import DLMF.Elliptic.Basic.Integrals
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Legendre's elliptic integrals: definitions (DLMF §§19.1–19.2)
@@ -37,6 +38,7 @@ integrals and Bulirsch's integrals, and bridges them to the real integrals.
 
 ## Main results
 
+* `completeEllipticD_zero`: `D(0) = π/4`.
 * `completeEllipticK_eq_incompleteEllipticF`: `K(k) = F(π/2, k)` for all complex `k` (DLMF 19.2.8).
 * `complementaryEllipticK_of_re_pos`, `complementaryEllipticK_of_re_neg_of_im_pos`,
   `complementaryEllipticK_of_re_neg_of_im_neg`: the three cases of DLMF 19.2.9.
@@ -73,7 +75,8 @@ integrals and Bulirsch's integrals, and bridges them to the real integrals.
   integrals are `Real.completeEllipticKOfParameter/Em`. The bridges to the real integrals of
   `lean-codes` (Carlson) are in `DLMF.EllipticIntegrals.Legendre`.
 
-Mathlib and TauCeti have no Legendre elliptic integrals of complex argument.
+The zero-modulus evaluation of `D` uses Mathlib's `integral_sin_sq`. The real bridges use
+`Complex.ofReal_cpow` on nonnegative bases.
 
 ## References
 
@@ -233,7 +236,8 @@ def completeEllipticE (k : ℂ) : ℂ := incompleteEllipticE (π / 2) k
 theorem completeEllipticE_def (k : ℂ) :
     completeEllipticE k = incompleteEllipticE (π / 2) k := rfl
 
-/-- The complete integral `D(k) = D(π/2, k) = (K(k) - E(k))/k²` (DLMF 19.2.8). -/
+/-- The complete integral `D(k) = D(π/2, k)` on the principal branch (DLMF 19.2.8).
+For `k ≠ 0` and `1 - k² ∈ slitPlane` it equals `(K(k) - E(k))/k²`. At zero it equals `π/4`. -/
 @[expose,
   dlmf 19.2.E8]
 def completeEllipticD (k : ℂ) : ℂ := incompleteEllipticD (π / 2) k
@@ -409,11 +413,18 @@ theorem completeEllipticD_eq_integral (k : ℂ) :
   rw [completeEllipticD, show ((π : ℂ) / 2) = ((π / 2 : ℝ) : ℂ) by push_cast; ring,
     incompleteEllipticD_ofReal_eq_integral]
 
-/-- For a real exponent and a nonnegative real base the complex power is the real one. -/
-private lemma ofReal_cpow_ofReal_of_nonneg {x : ℝ} (hx : 0 ≤ x) (y : ℝ) :
-    ((x : ℂ) ^ (y : ℂ)) = ((x ^ y : ℝ) : ℂ) := (ofReal_cpow hx y).symm
+/-- At zero modulus the defining integral of `D` reduces to the integral of `sin²`. -/
+@[simp]
+theorem completeEllipticD_zero : completeEllipticD 0 = (π : ℂ) / 4 := by
+  rw [completeEllipticD_eq_integral]
+  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul,
+    sub_zero, Complex.one_cpow, mul_one, ← ofReal_pow]
+  rw [intervalIntegral.integral_ofReal, integral_sin_sq]
+  simp only [Real.sin_zero, zero_mul, Real.cos_pi_div_two, mul_zero, sub_zero, zero_add]
+  push_cast
+  ring
 
-/-- If `k² = m` with `m` real and `1 - m sin²θ ≥ 0`, the complex base is the real one. -/
+/-- If `k² = m` with `m` real, the complex base is the cast of the corresponding real base. -/
 private lemma one_sub_sq_mul_sin_sq_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (θ : ℝ) :
     1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2 = ((1 - m * Real.sin θ ^ 2 : ℝ) : ℂ) := by
   rw [hk]; push_cast; ring
@@ -429,7 +440,7 @@ theorem incompleteEllipticF_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm :
     nlinarith [Real.sin_sq_le_one θ, sq_nonneg (Real.sin θ)]
   rw [one_sub_sq_mul_sin_sq_eq_ofReal hk,
     show (-(1 / 2 : ℂ)) = ((-(1 / 2) : ℝ) : ℂ) by push_cast; ring,
-    ofReal_cpow_ofReal_of_nonneg hpos]
+    ← ofReal_cpow hpos]
 
 /-- Bridge to the real integral of the second kind: if `k² = m` is real with `m ≤ 1` and `φ` is
 real, `E(φ, k) = Real.incompleteEllipticEOfParameter φ m`. -/
@@ -441,7 +452,7 @@ theorem incompleteEllipticE_eq_ofReal {k : ℂ} {m : ℝ} (hk : k ^ 2 = m) (hm :
   have hpos : 0 ≤ 1 - m * Real.sin θ ^ 2 := by
     nlinarith [Real.sin_sq_le_one θ, sq_nonneg (Real.sin θ)]
   rw [one_sub_sq_mul_sin_sq_eq_ofReal hk, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring,
-    ofReal_cpow_ofReal_of_nonneg hpos]
+    ← ofReal_cpow hpos]
 
 /-- Bridge for the complete integral of the first kind: if `k² = m` is real, `m ≤ 1`,
 `K(k) = Real.completeEllipticKOfParameter m`. -/
@@ -506,7 +517,7 @@ theorem incompleteEllipticPi_eq_ofReal {k : ℂ} {m α2 : ℝ} (hk : k ^ 2 = m)
   simp only [DLMF.Elliptic.piIntegrand]
   rw [one_sub_sq_mul_sin_sq_eq_ofReal hk,
     show (-(1 / 2 : ℂ)) = ((-(1 / 2) : ℝ) : ℂ) by push_cast; ring,
-    ofReal_cpow_ofReal_of_nonneg hpos]
+    ← ofReal_cpow hpos]
   push_cast; ring
 
 /-- `K(k') = K'` literal: `completeEllipticK (k') = completeEllipticKPrime k` for the principal

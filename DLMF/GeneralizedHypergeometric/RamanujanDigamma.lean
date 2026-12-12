@@ -163,6 +163,7 @@ theorem tendsto_sum_ramanujan_half_cubed :
         (n.factorial : ℂ) ^ 3) atTop (𝓝 (2 / (Real.pi : ℂ))) := by
   exact RamanujanHalf.evaluation_cubed
 
+/-- Evaluate the gamma expression at quarter parameters. -/
 private theorem ramanujan_quarter_gamma_value :
     Gamma (1 / 2 : ℂ) / (Gamma (5 / 4 : ℂ) * Gamma (3 / 4 : ℂ) ^ 3) =
       (2 : ℂ) ^ (3 / 2 : ℂ) / ((Real.sqrt Real.pi : ℂ) * Gamma (3 / 4 : ℂ) ^ 2) := by
@@ -223,6 +224,7 @@ theorem hasSum_ramanujan_half_fifth :
       (n.factorial : ℂ) ^ 5) (2 / Gamma (3 / 4) ^ 4) :=
   RamanujanHalf.evaluation_fifth
 
+/-- Digamma identity for the repeated half parameter. -/
 private theorem half_repeated_digamma_core {x : ℂ} (hx : x.re < 1) :
     generalizedHypergeometric {x, 1 / 2, 1 / 2} {3 / 2, 3 / 2} 1 =
       Gamma (1 / 2) * Gamma (1 - x) *

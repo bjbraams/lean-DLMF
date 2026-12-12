@@ -121,7 +121,7 @@ theorem Real.analyticAt_gammaTransitionInverse_zero :
 
 /-- The inverse central value and first derivative.
 Temme Exercise 11.4. -/
-theorem Real.gammaTransitionInverse_zero_hasDerivAt :
+theorem Real.hasDerivAt_gammaTransitionInverse_zero :
     Real.gammaTransitionInverse 0 = 1 ∧ HasDerivAt Real.gammaTransitionInverse 1 0 := by
   rw [Real.gammaTransitionInverse_eq_gammaSaddleInverse]
   exact ⟨(DLMF.Gamma.Real.gammaSaddleInverse_spec 0).2.2,

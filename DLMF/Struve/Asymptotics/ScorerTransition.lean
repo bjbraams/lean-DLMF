@@ -79,12 +79,14 @@ theorem coefficient_def (s : ℕ) (a : ℝ) : coefficient s a =
     iteratedDerivWithin s (derivWithin (inverse a) (Ici 0))
       (Ici 0) (Real.sqrt (zeta a)) / s.factorial := rfl
 
+/-- Derivative of the real hyperbolic phase. -/
 private theorem hasDerivAt_phase (a t : ℝ) :
     HasDerivAt (phase a) ((Real.cosh a)⁻¹ * Real.cosh t - 1) t := by
   rw [funext (phase_def a)]
   simpa only [Pi.sub_def, id_eq] using
     ((Real.hasDerivAt_sinh t).const_mul (Real.cosh a)⁻¹).sub (hasDerivAt_id t)
 
+/-- The phase decreases strictly from zero to the saddle. -/
 private theorem strictAntiOn_phase {a : ℝ} (ha : 0 ≤ a) : StrictAntiOn (phase a) (Icc 0 a) := by
   refine strictAntiOn_of_deriv_neg (convex_Icc 0 a)
     (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_phase a t).continuousAt).continuousOn
@@ -97,6 +99,7 @@ private theorem strictAntiOn_phase {a : ℝ} (ha : 0 ≤ a) : StrictAntiOn (phas
   rw [inv_mul_cancel₀ (Real.cosh_pos a).ne'] at hm
   linarith
 
+/-- The phase increases strictly to the right of the saddle. -/
 private theorem strictMonoOn_phase {a : ℝ} (ha : 0 ≤ a) : StrictMonoOn (phase a) (Ici a) := by
   refine strictMonoOn_of_deriv_pos (convex_Ici a)
     (continuous_iff_continuousAt.mpr fun t => (hasDerivAt_phase a t).continuousAt).continuousOn
@@ -456,6 +459,7 @@ theorem hasSum_inverse_jacobian {a : ℝ} (ha : 0 ≤ a) :
 
 /-! ### Parameter dependence at the saddle -/
 
+/-- An analytic representative of the inverse computes each coefficient by differentiation. -/
 private theorem coefficient_eq_of_eventuallyEq_analytic {a : ℝ} {g : ℝ → ℝ}
     (hg : AnalyticAt ℝ g (Real.sqrt (zeta a)))
     (heq : inverse a =ᶠ[𝓝[Ici 0] (Real.sqrt (zeta a))] g) (n : ℕ) :
@@ -472,6 +476,7 @@ private theorem coefficient_eq_of_eventuallyEq_analytic {a : ℝ} {g : ℝ → �
     iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Ici 0) hg.deriv.contDiffAt hr,
     iteratedDeriv_succ']
 
+/-- The phase equation and the side of the saddle uniquely determine the inverse coordinate. -/
 private theorem inverse_eq_of_phase_eq {a t w : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) (hw : 0 ≤ w)
     (hphase : phase a t = w ^ 3 / 3 - zeta a * w)
     (hside : SignType.sign (t - a) = SignType.sign (w - Real.sqrt (zeta a))) :
@@ -494,6 +499,7 @@ private theorem inverse_eq_of_phase_eq {a t w : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ 
     exact (strictMonoOn_phase ha).injOn hip htp he
 
 
+/-- Analytic factorizations of the hyperbolic functions near zero. -/
 private theorem exists_sinh_cosh_factors :
     ∃ H E : ℝ → ℝ, AnalyticAt ℝ H 0 ∧ AnalyticAt ℝ E 0 ∧ H 0 = 1 / 2 ∧
       (∀ᶠ u in 𝓝 0, Real.cosh u - 1 = u ^ 2 * H u) ∧
@@ -529,12 +535,14 @@ private theorem exists_sinh_cosh_factors :
     simpa only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, iteratedDeriv_zero,
       hg₀, hg₁, hg₂, smul_eq_mul, mul_zero, add_zero] using hu
 
+/-- The hyperbolic tangent lies below the identity on the positive ray. -/
 private theorem tanh_lt_of_pos {a : ℝ} (ha : 0 < a) : Real.tanh a < a := by
   have h := strictAntiOn_phase ha.le ⟨le_rfl, ha.le⟩ ⟨ha.le, le_rfl⟩ ha
   simp only [phase_def, Real.sinh_zero, mul_zero, sub_zero, Real.tanh_eq_sinh_div_cosh] at h ⊢
   rw [inv_mul_eq_div] at h
   linarith
 
+/-- The saddle radius is analytic at positive parameters. -/
 private theorem analyticAt_saddleRadius {a : ℝ} (ha : 0 < a) :
     AnalyticAt ℝ (fun x => Real.sqrt (zeta x)) a := by
   let D : ℝ → ℝ := fun x => 3 / 2 * (x - Real.tanh x)
@@ -552,6 +560,7 @@ private theorem analyticAt_saddleRadius {a : ℝ} (ha : 0 < a) :
   congr 1
   ring
 
+/-- Cubic relation between the saddle radius and the critical phase value. -/
 private theorem saddleRadius_cube {a : ℝ} (ha : 0 ≤ a) :
     Real.sqrt (zeta a) ^ 3 = 3 / 2 * (a - Real.tanh a) := by
   have hgap : 0 ≤ a - Real.tanh a := by
@@ -563,6 +572,7 @@ private theorem saddleRadius_cube {a : ℝ} (ha : 0 ≤ a) :
     ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
   norm_num
 
+/-- Existence of a jointly analytic centered inverse near a positive saddle. -/
 private theorem exists_centered_inverse_near_positive {a₀ : ℝ} (ha₀ : 0 < a₀) :
     ∃ G : ℝ × ℝ → ℝ, AnalyticAt ℝ G (a₀, 0) ∧
       ∀ᶠ a in 𝓝 a₀, inverse a =ᶠ[𝓝[Ici 0] (Real.sqrt (zeta a))]
@@ -685,6 +695,7 @@ private theorem exists_centered_inverse_near_positive {a₀ : ℝ} (ha₀ : 0 < 
   simp only [add_sub_cancel] at hp'
   exact inverse_eq_of_phase_eq ha'.le hg'.le hw₀ hp' hsg
 
+/-- Each transition coefficient is continuous at positive parameters. -/
 private theorem continuousAt_coefficient_of_pos {a₀ : ℝ} (ha₀ : 0 < a₀) (n : ℕ) :
     ContinuousAt (coefficient n) a₀ := by
   obtain ⟨G, hG, hGe⟩ := exists_centered_inverse_near_positive ha₀
@@ -709,22 +720,27 @@ private theorem continuousAt_coefficient_of_pos {a₀ : ℝ} (ha₀ : 0 < a₀) 
 
 
 
+/-- Complex extension of the hyperbolic phase. -/
 private def complexPhase (a t : ℂ) : ℂ := (Complex.cosh a)⁻¹ * Complex.sinh t - t
 
+/-- The complex phase restricts to the real phase. -/
 private theorem complexPhase_ofReal (a t : ℝ) :
     complexPhase (a : ℂ) (t : ℂ) = (phase a t : ℂ) := by
   simp [complexPhase, phase_def]
 
+/-- The complex phase is odd in the integration variable. -/
 private theorem complexPhase_neg (a t : ℂ) : complexPhase a (-t) = -complexPhase a t := by
   simp only [complexPhase, Complex.sinh_neg]
   ring
 
+/-- Derivative of the complex phase. -/
 private theorem hasDerivAt_complexPhase (a t : ℂ) :
     HasDerivAt (complexPhase a) ((Complex.cosh a)⁻¹ * Complex.cosh t - 1) t := by
   rw [show complexPhase a = fun t => (Complex.cosh a)⁻¹ * Complex.sinh t - t from rfl]
   simpa only [Pi.sub_def, id_eq] using
     ((Complex.hasDerivAt_sinh t).const_mul (Complex.cosh a)⁻¹).sub (hasDerivAt_id t)
 
+/-- Existence of a normalized analytic inverse giving the cubic normal form near the origin. -/
 private theorem exists_normalized_complex_inverse :
     ∃ T : ℂ → ℂ → ℂ, ∃ Z C : ℂ → ℂ,
       AnalyticAt ℂ (fun p : ℂ × ℂ => T p.1 p.2) (0, 0) ∧ T 0 0 = 0 ∧
@@ -796,6 +812,7 @@ private theorem exists_normalized_complex_inverse :
   rw [mul_pow, hη, one_mul] at he
   simpa [T, mul_comm, mul_left_comm, mul_assoc] using he
 
+/-- Identification of the cubic normal form at the real saddle for small nonnegative parameters. -/
 private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z C : ℂ → ℂ}
     (hT : AnalyticAt ℂ (fun p : ℂ × ℂ => T p.1 p.2) (0, 0))
     (hT₀ : T 0 0 = 0) (hTd : 0 < (deriv (T 0) 0).re)
@@ -949,6 +966,7 @@ private theorem complex_normal_form_at_real_saddle {T : ℂ → ℂ → ℂ} {Z 
     exact ⟨hwroot ▸ ht, hq.symm.trans (by rw [hwroot, ← Complex.ofReal_pow, hζ]), hc⟩
 
 
+/-- Factorization of the complex phase difference by its order of vanishing at the saddle. -/
 private theorem exists_complex_phase_factor (a : ℝ) :
     ∃ H : ℂ → ℂ, AnalyticAt ℂ H (a : ℂ) ∧
       H (a : ℂ) = ((if a = 0 then 1 / 6 else Real.tanh a / 2 : ℝ) : ℂ) ∧
@@ -1023,6 +1041,7 @@ private theorem exists_complex_phase_factor (a : ℝ) :
     rw [← Complex.ofReal_tanh] at ht
     linear_combination ht
 
+/-- A real root represents the difference of the cubic phase from the saddle value. -/
 private theorem exists_real_root_of_phase_difference {a : ℝ} (ha : 0 ≤ a) :
     ∃ q : ℝ → ℝ, ∀ w ≥ 0, q w ^ (if a = 0 then (3 : ℕ) else 2) =
       w ^ 3 / 3 - zeta a * w - phase a a ∧
@@ -1057,6 +1076,7 @@ private theorem exists_real_root_of_phase_difference {a : ℝ} (ha : 0 ≤ a) :
     linear_combination hrq - (w - r) * hr₂
 
 
+/-- The real inverse agrees locally with the real part of the analytic coordinate. -/
 private theorem inverse_eventuallyEq_re_complex_coordinate {a : ℝ} (ha : 0 ≤ a)
     {T : ℂ → ℂ} (ht : AnalyticAt ℂ T (Real.sqrt (zeta a) : ℝ))
     (ht₀ : T (Real.sqrt (zeta a) : ℝ) = (a : ℂ))
@@ -1167,6 +1187,7 @@ private theorem inverse_eventuallyEq_re_complex_coordinate {a : ℝ} (ha : 0 ≤
   rw [heq, Complex.ofReal_re]
 
 
+/-- The transition coefficients are right-continuous at zero. -/
 private theorem continuousWithinAt_coefficient_zero (n : ℕ) :
     ContinuousWithinAt (coefficient n) (Ici 0) 0 := by
   obtain ⟨T, Z, C, hT, hT₀, hTd, hEq⟩ := exists_normalized_complex_inverse

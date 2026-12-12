@@ -31,16 +31,20 @@ open scoped Topology
 
 namespace DLMF.Hypergeometric
 
+/-- Ordered upper and lower parameter vectors together with a complex argument. -/
 private abbrev ParameterPoint (p q : ℕ) := ((Fin p → ℂ) × (Fin q → ℂ)) × ℂ
 
+/-- A regularized power series term evaluated in all coordinates. -/
 private def regularizedHGTerm {p q : ℕ} (n : ℕ) (X : ParameterPoint p q) : ℂ :=
   regularizedHGFunCoeff (parametersOfFin X.1.1) (parametersOfFin X.1.2) n * X.2 ^ n
 
+/-- The product over a parameter multiset equals the product over its vector entries. -/
 private theorem map_prod_parametersOfFin {G : Type*} [CommMonoid G] {p : ℕ}
     (a : Fin p → ℂ) (f : ℂ → G) :
     ((parametersOfFin a).map f).prod = ∏ i, f (a i) := by
   simp [parametersOfFin, List.map_ofFn, List.prod_ofFn]
 
+/-- A finite product of differentiable factors is differentiable. -/
 private theorem differentiable_prod {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [Fintype ι] (A : ι → E → ℂ) (hA : ∀ i, Differentiable ℂ (A i)) :
     Differentiable ℂ (fun x => ∏ i, A i x) := by
@@ -51,6 +55,7 @@ private theorem differentiable_prod {E ι : Type*} [NormedAddCommGroup E] [Norme
     | insert i s hi ih => simpa only [Finset.prod_insert hi] using (hA i).fun_mul ih
   exact h Finset.univ
 
+/-- Regularized terms are differentiable jointly in the parameters and argument. -/
 private theorem differentiable_regularizedHGTerm {p q : ℕ} (n : ℕ) :
     Differentiable ℂ (regularizedHGTerm (p := p) (q := q) n) := by
   have he (X : ParameterPoint p q) : regularizedHGTerm n X =

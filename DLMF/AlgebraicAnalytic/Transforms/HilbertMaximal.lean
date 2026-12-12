@@ -32,9 +32,11 @@ open scoped ENNReal NNReal Real Topology
 
 namespace DLMF.AlgebraicAnalytic
 
+/-- The Hilbert integral at `y` with the closed ball about `x` removed. -/
 private def farHilbertIntegral (f : ℝ → ℂ) (x ε y : ℝ) : ℂ :=
   (π⁻¹ : ℂ) * ∫ t in (closedBall x ε)ᶜ, f t / ((t : ℂ) - y)
 
+/-- Evaluation at the center gives the usual sharp truncation. -/
 private lemma hilbertTruncated_eq_farHilbertIntegral (f : ℝ → ℂ) (x ε : ℝ) :
     hilbertTruncated f x ε = farHilbertIntegral f x ε x := by
   have hset : {t : ℝ | ε < |t - x|} = (closedBall x ε)ᶜ := by
@@ -42,6 +44,7 @@ private lemma hilbertTruncated_eq_farHilbertIntegral (f : ℝ → ℂ) (x ε : �
     simp only [mem_ofPred_eq, mem_compl_iff, mem_closedBall, Real.dist_eq, not_le]
   rw [hilbertTruncated_def, farHilbertIntegral, hset]
 
+/-- The Hilbert integrand is integrable outside the cutoff ball for interior evaluation points. -/
 private lemma integrableOn_farHilbertIntegral {f : ℝ → ℂ} (hf : Integrable f) {x ε y : ℝ}
     (hε : 0 < ε) (hy : y ∈ ball x (ε / 2)) :
     IntegrableOn (fun t => f t / ((t : ℂ) - y)) (closedBall x ε)ᶜ := by
@@ -64,6 +67,7 @@ private lemma integrableOn_farHilbertIntegral {f : ℝ → ℂ} (hf : Integrable
   rw [norm_div, ← ofReal_sub, Complex.norm_real, Real.norm_eq_abs, div_eq_mul_inv, mul_comm]
   exact mul_le_mul_of_nonneg_right (inv_anti₀ (by positivity) hty.le) (norm_nonneg _)
 
+/-- Twice the Poisson kernel bounds the change in reciprocal kernels on the far region. -/
 private lemma abs_inv_sub_inv_le_poisson {x ε y t : ℝ} (hε : 0 < ε)
     (hy : y ∈ ball x (ε / 2)) (ht : t ∈ (closedBall x ε)ᶜ) :
     π⁻¹ * |(t - x)⁻¹ - (t - y)⁻¹| ≤ 2 * Real.poissonKernelLine x ε t := by
@@ -99,6 +103,7 @@ private lemma abs_inv_sub_inv_le_poisson {x ε y t : ℝ} (hε : 0 < ε)
       mul_le_mul_of_nonneg_left (hdiff'.trans hn) (inv_nonneg.mpr Real.pi_pos.le)
     _ = _ := by rw [Real.poissonKernelLine, div_eq_mul_inv _ (_ * _), mul_inv]; ring
 
+/-- The Poisson kernel against the norm of the input is integrable. -/
 private lemma integrable_poisson_mul_norm {f : ℝ → ℂ} (hf : Integrable f) (x : ℝ)
     {ε : ℝ} (hε : 0 < ε) : Integrable (fun t => Real.poissonKernelLine x ε t * ‖f t‖) := by
   refine (hf.norm.const_mul (1 / (π * ε))).mono'
@@ -107,6 +112,7 @@ private lemma integrable_poisson_mul_norm {f : ℝ → ℂ} (hf : Integrable f) 
   rw [Real.norm_of_nonneg (mul_nonneg (Real.poissonKernelLine_nonneg x hε t) (norm_nonneg _))]
   exact mul_le_mul_of_nonneg_right (Real.poissonKernelLine_le x hε t) (norm_nonneg _)
 
+/-- Twice the Poisson average bounds the change in the far integral. -/
 private lemma norm_hilbertTruncated_sub_farHilbertIntegral_le {f : ℝ → ℂ} (hf : Integrable f)
     {x ε y : ℝ} (hε : 0 < ε) (hy : y ∈ ball x (ε / 2)) :
     ‖hilbertTruncated f x ε - farHilbertIntegral f x ε y‖ ≤
@@ -131,6 +137,8 @@ private lemma norm_hilbertTruncated_sub_farHilbertIntegral_le {f : ℝ → ℂ} 
       exact mul_le_mul_of_nonneg_left (setIntegral_le_integral hi (ae_of_all _ fun t =>
         mul_nonneg (Real.poissonKernelLine_nonneg x hε t) (norm_nonneg _))) (by norm_num)
 
+/-- The maximal function bounds the L¹ mass of a centered interval by its length times the level.
+-/
 private lemma integral_norm_closedBall_le_of_maximalFunction_le {f : ℝ → ℂ}
     (hf : Integrable f) {x ρ level : ℝ} (hρ : 0 < ρ) (hlevel : 0 ≤ level)
     (hmax : TauCeti.maximalFunction volume f x ≤ ENNReal.ofReal level) :
@@ -148,6 +156,7 @@ private lemma integral_norm_closedBall_le_of_maximalFunction_le {f : ℝ → ℂ
   exact ((ENNReal.toReal_mono ENNReal.ofReal_ne_top h).trans_eq
     (ENNReal.toReal_ofReal (by positivity)))
 
+/-- A maximal function bound controls the far integral error by twice the level. -/
 private lemma norm_hilbertTruncated_sub_farHilbertIntegral_le_of_maximalFunction_le
     {f : ℝ → ℂ} (hfm : Measurable f) (hf : Integrable f) {x ε y level : ℝ}
     (hε : 0 < ε) (hy : y ∈ ball x (ε / 2)) (hlevel : 0 ≤ level)
@@ -159,17 +168,22 @@ private lemma norm_hilbertTruncated_sub_farHilbertIntegral_le_of_maximalFunction
   exact (norm_hilbertTruncated_sub_farHilbertIntegral_le hf hε hy).trans
     (mul_le_mul_of_nonneg_left hp (by norm_num))
 
+/-- Restriction to the closed cutoff ball preserves square integrability. -/
 private lemma memLp_indicator_closedBall {f : ℝ → ℂ} (hf : MemLp f 2) (x ε : ℝ) :
     MemLp ((closedBall x ε).indicator f) 2 := hf.indicator
   (isClosed_closedBall : IsClosed (closedBall x ε)).measurableSet.nullMeasurableSet
 
+/-- Restriction to the far region preserves square integrability. -/
 private lemma memLp_indicator_compl_closedBall {f : ℝ → ℂ} (hf : MemLp f 2) (x ε : ℝ) :
     MemLp ((closedBall x ε)ᶜ.indicator f) 2 := hf.indicator
   (isClosed_closedBall : IsClosed (closedBall x ε)).measurableSet.compl.nullMeasurableSet
 
+/-- TauCeti’s Riesz transform in the positive unit direction on the real line. -/
 private def riesz (F : Lp ℂ 2 (volume : Measure ℝ)) : Lp ℂ 2 (volume : Measure ℝ) :=
   TauCeti.rieszTransform ℂ (1 : ℝ) F
 
+/-- On the inner ball the far Riesz transform equals the negative far integral almost everywhere.
+-/
 private lemma ae_riesz_far_eq_neg_farHilbertIntegral {f : ℝ → ℂ} (hc : HasCompactSupport f)
     (x ε : ℝ) (hf : MemLp f 2) :
     ∀ᵐ y ∂volume, y ∈ ball x ε →
@@ -209,6 +223,7 @@ private lemma ae_riesz_far_eq_neg_farHilbertIntegral {f : ℝ → ℂ} (hc : Has
     ring
   · rw [indicator_of_notMem ht, indicator_of_notMem ht, smul_zero]
 
+/-- The near and far restrictions add to the original L² class. -/
 private lemma toLp_indicator_closedBall_add_compl {f : ℝ → ℂ} (hf : MemLp f 2) (x ε : ℝ) :
     (memLp_indicator_closedBall hf x ε).toLp ((closedBall x ε).indicator f) +
       (memLp_indicator_compl_closedBall hf x ε).toLp ((closedBall x ε)ᶜ.indicator f) =
@@ -224,26 +239,32 @@ private lemma toLp_indicator_closedBall_add_compl {f : ℝ → ℂ} (hf : MemLp 
   rw [h, Pi.add_apply, htP, htQ, ht]
   by_cases ht : t ∈ S <;> simp [ht]
 
+/-- The Riesz transform of a sum agrees almost everywhere with the pointwise sum. -/
 private lemma riesz_add_ae (F G : Lp ℂ 2 (volume : Measure ℝ)) :
     ∀ᵐ t ∂volume, riesz (F + G) t = riesz F t + riesz G t := by
   have h : riesz (F + G) = riesz F + riesz G := (TauCeti.rieszTransform ℂ (1 : ℝ)).map_add F G
   rw [h]
   exact Lp.coeFn_add (riesz F) (riesz G)
 
+/-- The strict superlevel set of the norm of the Riesz transform. -/
 private def rieszSuperlevel (F : Lp ℂ 2 (volume : Measure ℝ)) (a : ℝ≥0∞) : Set ℝ :=
   {t | a < ‖riesz F t‖ₑ}
 
+/-- Strict Riesz superlevel sets are measurable. -/
 private lemma measurableSet_rieszSuperlevel (F : Lp ℂ 2 (volume : Measure ℝ)) (a : ℝ≥0∞) :
     MeasurableSet (rieszSuperlevel F a) :=
   measurableSet_lt measurable_const (Lp.stronglyMeasurable (riesz F)).measurable.eNorm
 
+/-- Weak type (1,1) estimate with constant `A` for the Riesz transform on L². -/
 private def rieszWeakTypeBound (A : ℝ≥0) : Prop :=
   ∀ (F : Lp ℂ 2 (volume : Measure ℝ)) (a : ℝ≥0∞),
     a * volume (rieszSuperlevel F a) ≤ A * ∫⁻ t, ‖F t‖ₑ
 
+/-- The Riesz transform admits a finite weak type (1,1) constant. -/
 private lemma exists_rieszWeakTypeBound : ∃ A : ℝ≥0, rieszWeakTypeBound A :=
   TauCeti.exists_mul_volume_lt_enorm_rieszTransform_le (F := ℂ) (1 : ℝ)
 
+/-- Divide the weak estimate by the positive threshold to bound the superlevel measure. -/
 private lemma volume_rieszSuperlevel_le {A : ℝ≥0} (hA : rieszWeakTypeBound A)
     (F : Lp ℂ 2 (volume : Measure ℝ)) {a : ℝ} (ha : 0 < a) :
     volume (rieszSuperlevel F (ENNReal.ofReal a)) ≤ A * (∫⁻ t, ‖F t‖ₑ) / ENNReal.ofReal a := by
@@ -252,9 +273,11 @@ private lemma volume_rieszSuperlevel_le {A : ℝ≥0} (hA : rieszWeakTypeBound A
   rw [mul_comm _ (ENNReal.ofReal a)]
   exact hA F (ENNReal.ofReal a)
 
+/-- The real indicator of the strict Riesz superlevel set. -/
 private def rieszSuperlevelIndicator (F : Lp ℂ 2 (volume : Measure ℝ)) (a : ℝ≥0∞) : ℝ → ℝ :=
   (rieszSuperlevel F a).indicator (fun _ => 1)
 
+/-- The restricted integral of the indicator measures the intersection with the superlevel set. -/
 private lemma lintegral_rieszSuperlevelIndicator_restrict (F : Lp ℂ 2 (volume : Measure ℝ))
     (a : ℝ≥0∞) (s : Set ℝ) :
     (∫⁻ t in s, ‖rieszSuperlevelIndicator F a t‖ₑ) = volume (rieszSuperlevel F a ∩ s) := by
@@ -266,11 +289,13 @@ private lemma lintegral_rieszSuperlevelIndicator_restrict (F : Lp ℂ 2 (volume 
     one_mul, Measure.restrict_apply_univ,
     Measure.restrict_apply (measurableSet_rieszSuperlevel F a)]
 
+/-- The integral of the indicator measures the full Riesz superlevel set. -/
 private lemma lintegral_rieszSuperlevelIndicator (F : Lp ℂ 2 (volume : Measure ℝ))
     (a : ℝ≥0∞) : (∫⁻ t, ‖rieszSuperlevelIndicator F a t‖ₑ) = volume (rieszSuperlevel F a) := by
   simpa only [Measure.restrict_univ, inter_univ] using
     lintegral_rieszSuperlevelIndicator_restrict F a univ
 
+/-- The exceptional part of the ball occupies at most one quarter of its measure. -/
 private lemma volume_rieszSuperlevel_inter_ball_le (F : Lp ℂ 2 (volume : Measure ℝ))
     (a : ℝ≥0∞) {x ρ : ℝ} (hρ : 0 < ρ)
     (hmax : TauCeti.maximalFunction volume (rieszSuperlevelIndicator F a) x ≤ 1 / 4) :
@@ -279,10 +304,13 @@ private lemma volume_rieszSuperlevel_inter_ball_le (F : Lp ℂ 2 (volume : Measu
   exact (TauCeti.setLIntegral_ball_le_measure_mul_maximalFunction hρ
     (measure_ball_lt_top.ne : volume (ball x ρ) ≠ ⊤)).trans (by gcongr)
 
+/-- Identify the extended nonnegative quarter with the image of the real quarter. -/
 private lemma one_div_four_eq_ofReal : (1 / 4 : ℝ≥0∞) = ENNReal.ofReal (1 / 4 : ℝ) := by
   rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 4)]
   norm_num
 
+/-- Two sufficiently small exceptional sets leave a point satisfying the almost-everywhere
+condition. -/
 private lemma exists_good_point_of_measures {S U V : Set ℝ} {P : ℝ → Prop}
     (hS0 : 0 < volume S) (hSt : volume S ≠ ⊤)
     (hU : volume (U ∩ S) ≤ volume S * (1 / 4))
@@ -304,6 +332,7 @@ private lemma exists_good_point_of_measures {S U V : Set ℝ} {P : ℝ → Prop}
   exact (not_lt_of_ge he) (by
     simpa only [one_mul, mul_comm] using ENNReal.mul_lt_mul_left hS0.ne' hSt hhalf)
 
+/-- A maximal bound controls the extended L¹ mass of the near restriction. -/
 private lemma lintegral_enorm_indicator_closedBall_le {f : ℝ → ℂ} (hf : Integrable f)
     {x ε level : ℝ} (hε : 0 < ε) (hlevel : 0 ≤ level)
     (hmax : TauCeti.maximalFunction volume f x ≤ ENNReal.ofReal level) :
@@ -319,6 +348,7 @@ private lemma lintegral_enorm_indicator_closedBall_le {f : ℝ → ℂ} (hf : In
   exact ENNReal.ofReal_le_ofReal
     (integral_norm_closedBall_le_of_maximalFunction_le hf hε hlevel hmax)
 
+/-- The near Riesz exceptional set has at most a quarter of the inner ball’s measure. -/
 private lemma volume_rieszSuperlevel_of_near_le {A : ℝ≥0} (hA : rieszWeakTypeBound A)
     {f : ℝ → ℂ} (hfi : Integrable f) (hf : MemLp f 2)
     {x ε level : ℝ} (hε : 0 < ε) (hlevel : 0 < level)
@@ -347,6 +377,7 @@ private lemma volume_rieszSuperlevel_of_near_le {A : ℝ≥0} (hA : rieszWeakTyp
       have h := mul_pos hε hlevel
       nlinarith [mul_nonneg (show 0 ≤ (A : ℝ) by positivity) h.le]
 
+/-- Outside a strict superlevel set the transform norm is at most the threshold. -/
 private lemma norm_le_of_not_mem_rieszSuperlevel (F : Lp ℂ 2 (volume : Measure ℝ))
     {a t : ℝ} (ha : 0 ≤ a) (ht : t ∉ rieszSuperlevel F (ENNReal.ofReal a)) :
     ‖riesz F t‖ ≤ a := by
@@ -354,6 +385,7 @@ private lemma norm_le_of_not_mem_rieszSuperlevel (F : Lp ℂ 2 (volume : Measure
   rw [← ofReal_norm] at h
   exact (ENNReal.ofReal_le_ofReal_iff ha).mp h
 
+/-- The maximal estimates control each Hilbert truncation. -/
 private lemma norm_hilbertTruncated_le_of_maximalFunction_le {A : ℝ≥0} (hA : rieszWeakTypeBound A)
     {f : ℝ → ℂ} (hfm : Measurable f) (hfi : Integrable f)
     (hc : HasCompactSupport f) (hf : MemLp f 2)
@@ -401,6 +433,7 @@ private lemma norm_hilbertTruncated_le_of_maximalFunction_le {A : ℝ≥0} (hA :
   dsimp only [μ] at he
   linarith
 
+/-- Choose one exceptional set for the simultaneous bound on truncations. -/
 private lemma exists_hilbertTruncated_exceptional_set {A : ℝ≥0} (hA : rieszWeakTypeBound A)
     {f : ℝ → ℂ} (hfm : Measurable f) (hfi : Integrable f)
     (hc : HasCompactSupport f) (hf : MemLp f 2)
@@ -446,6 +479,7 @@ private lemma exists_hilbertTruncated_exceptional_set {A : ℝ≥0} (hA : rieszW
       le_of_not_gt (fun h => hx (Or.inr h))
     exact norm_hilbertTruncated_le_of_maximalFunction_le hA hfm hfi hc hf hε hlevel hx₁ hx₂
 
+/-- Truncation commutes with subtraction of integrable functions. -/
 private lemma hilbertTruncated_sub {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g)
     (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     hilbertTruncated (f - g) x ε = hilbertTruncated f x ε - hilbertTruncated g x ε := by
@@ -454,6 +488,7 @@ private lemma hilbertTruncated_sub {f g : ℝ → ℂ} (hf : Integrable f) (hg :
   rw [integral_sub (integrableOn_farHilbertIntegral hf hε hx)
     (integrableOn_farHilbertIntegral hg hε hx), mul_sub]
 
+/-- At fixed positive cutoff the truncated transform is bounded by the L¹ norm times `1/(πε)`. -/
 private lemma norm_hilbertTruncated_le_eLpNorm_one {f : ℝ → ℂ} (hf : Integrable f)
     (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ‖hilbertTruncated f x ε‖ ≤ (π⁻¹ * ε⁻¹) * (eLpNorm f 1 volume).toReal := by
@@ -476,6 +511,7 @@ private lemma norm_hilbertTruncated_le_eLpNorm_one {f : ℝ → ℂ} (hf : Integ
       exact setIntegral_le_integral hi (ae_of_all _ fun t =>
         mul_nonneg (inv_nonneg.mpr hε.le) (norm_nonneg (f t)))
 
+/-- Geometric L¹ approximation gives pointwise convergence at fixed positive cutoff. -/
 private lemma tendsto_hilbertTruncated_of_eLpNorm_one_le_geometric {f : ℝ → ℂ} (hf : Integrable f)
     {g : ℕ → ℝ → ℂ} (hg : ∀ n, Integrable (g n))
     (happrox : ∀ n, eLpNorm (f - g n) 1 volume ≤ ENNReal.ofReal ((1 / 4 : ℝ) ^ n))
@@ -491,6 +527,7 @@ private lemma tendsto_hilbertTruncated_of_eLpNorm_one_le_geometric {f : ℝ → 
     (mul_le_mul_of_nonneg_left ((ENNReal.toReal_mono ENNReal.ofReal_ne_top (happrox n)).trans_eq
       (ENNReal.toReal_ofReal (by positivity))) (by positivity))
 
+/-- Successive differences of the approximants have geometrically decreasing L¹ mass. -/
 private lemma lintegral_eNorm_succ_sub_le_geometric {f : ℝ → ℂ} {g : ℕ → ℝ → ℂ}
     (hgm : ∀ n, Measurable (g n))
     (happrox : ∀ n, eLpNorm (f - g n) 1 volume ≤ ENNReal.ofReal ((1 / 4 : ℝ) ^ n)) (n : ℕ) :
@@ -507,7 +544,8 @@ private lemma lintegral_eNorm_succ_sub_le_geometric {f : ℝ → ℂ} {g : ℕ �
   rw [pow_succ]
   nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 4) n]
 
-private lemma geometric_weakBound_summable {B : ℕ → Set ℝ} {D : ℝ≥0∞} (hD : D ≠ ⊤)
+/-- Geometric weak bounds give a finite sum of exceptional measures. -/
+private lemma summable_geometric_weakBound {B : ℕ → Set ℝ} {D : ℝ≥0∞} (hD : D ≠ ⊤)
     (hB : ∀ n, volume (B n) ≤ D * ENNReal.ofReal ((1 / 2 : ℝ) ^ n)) :
     ∑' n, volume (B n) ≠ ⊤ := by
   have h : (∑' n, volume (B n)) ≤ D * 2 := by
@@ -518,6 +556,7 @@ private lemma geometric_weakBound_summable {B : ℕ → Set ℝ} {D : ℝ≥0∞
     simp only [he, ENNReal.tsum_mul_left, ENNReal.tsum_geometric_two]
   exact ne_top_of_le_ne_top (ENNReal.mul_ne_top hD (by norm_num)) h
 
+/-- Apply the weak estimate to obtain geometric decay of exceptional measures. -/
 private lemma geometric_weakBound {C : ℝ≥0∞} (n : ℕ) :
     C * (2 * ENNReal.ofReal ((1 / 4 : ℝ) ^ n)) / ENNReal.ofReal ((1 / 2 : ℝ) ^ n) =
       (2 * C) * ENNReal.ofReal ((1 / 2 : ℝ) ^ n) := by
@@ -530,6 +569,7 @@ private lemma geometric_weakBound {C : ℝ≥0∞} (n : ℕ) :
   exact ENNReal.mul_div_cancel_right (ENNReal.ofReal_ne_zero_iff.mpr (by positivity))
     ENNReal.ofReal_ne_top
 
+/-- Uniformly small errors transfer existence of the limit from convergent approximants. -/
 private lemma exists_tendsto_of_uniform_approximations {T : ℕ → ℝ → ℂ} {F : ℝ → ℂ} {C : ℝ}
     (hseq : ∀ ε > 0, Tendsto (fun n => T n ε) atTop (𝓝 (F ε)))
     (hlimits : ∀ n, ∃ l : ℂ, Tendsto (T n) (𝓝[>] 0) (𝓝 l))
@@ -569,6 +609,7 @@ private lemma exists_tendsto_of_uniform_approximations {T : ℕ → ℝ → ℂ}
   rw [dist_comm (F ε) (T n ε)] at h₂
   linarith
 
+/-- Choose smooth approximations with geometrically small L¹ error. -/
 private lemma exists_smooth_approximation_hilbert {f : ℝ → ℂ} (hf : Integrable f) :
     ∃ g : ℕ → ℝ → ℂ, (∀ n, HasCompactSupport (g n)) ∧ (∀ n, Continuous (g n)) ∧
       ∀ n, eLpNorm (f - g n) 1 volume ≤ ENNReal.ofReal ((1 / 4 : ℝ) ^ n) := by
@@ -577,6 +618,7 @@ private lemma exists_smooth_approximation_hilbert {f : ℝ → ℂ} (hf : Integr
   choose g hc hd hclose using h
   exact ⟨g, hc, fun n => (hd n).continuous, hclose⟩
 
+/-- Select exceptional sets of geometrically decreasing measure for successive approximants. -/
 private lemma exists_geometric_exceptional_sets_hilbert {A : ℝ≥0} (hA : rieszWeakTypeBound A)
     {f : ℝ → ℂ} {g : ℕ → ℝ → ℂ} (hgc : ∀ n, HasCompactSupport (g n))
     (hg : ∀ n, Continuous (g n))
@@ -590,7 +632,7 @@ private lemma exists_geometric_exceptional_sets_hilbert {A : ℝ≥0} (hA : ries
       (hm.integrable_of_hasCompactSupport hc) hc (hm.memLp_of_hasCompactSupport hc)
       (show 0 < (1 / 2 : ℝ) ^ n by positivity)
   choose B _ hb ht using h
-  refine ⟨B, geometric_weakBound_summable (D := 2 * (4 + 16 * (A : ℝ≥0∞))) ?_ ?_, ht⟩
+  refine ⟨B, summable_geometric_weakBound (D := 2 * (4 + 16 * (A : ℝ≥0∞))) ?_ ?_, ht⟩
   · finiteness
   · intro n
     refine (hb n).trans ?_

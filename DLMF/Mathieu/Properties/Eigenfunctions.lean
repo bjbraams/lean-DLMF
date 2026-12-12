@@ -327,7 +327,7 @@ theorem integral_mathieuCe_mul_mathieuCe {m n : ℕ} (hmn : m ≠ n) (q : ℝ) :
   integral_mul_eq_zero_of_two_pi_periodic (isMathieuSolution_mathieuCe m q)
       (isMathieuSolution_mathieuCe n q)
     (fun z => mathieuCe_add_two_pi m z q) (fun z => mathieuCe_add_two_pi n z q)
-    (fun h => hmn (mathieuA_injective q (by exact_mod_cast h)))
+    (fun h => hmn (injective_mathieuA q (by exact_mod_cast h)))
 
 /-- **Orthogonality** (DLMF 28.2.32): `∫₀^{2π} se_m se_n = 0` for `m ≠ n`, `m, n ≥ 1`. -/
 @[dlmf 28.2.E32]

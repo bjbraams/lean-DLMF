@@ -71,14 +71,17 @@ theorem intervalIntegrable_jacobiSecondKind_integrand {α β : ℝ}
 
 namespace JacobiDegree
 
+/-- Middle coefficient in the monic form of the Jacobi recurrence. -/
 private def centralCoefficient (α β : ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   -((2 * n + α + β + 1) * ((2 * n + α + β) * (2 * n + α + β + 2) * z + α ^ 2 - β ^ 2)) /
     (2 * (n + 1) * (n + α + β + 1) * (2 * n + α + β))
 
+/-- Lower coefficient in the monic form of the Jacobi recurrence. -/
 private def lowerCoefficient (α β : ℝ) (n : ℕ) : ℂ :=
   ((n + α) * (n + β) * (2 * n + α + β + 2)) /
     ((n + 1) * (n + α + β + 1) * (2 * n + α + β))
 
+/-- The lower coefficient at positive indices is nonzero. -/
 private theorem lowerCoefficient_succ_ne_zero {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     (n : ℕ) : lowerCoefficient α β (n + 1) ≠ 0 := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg _
@@ -93,6 +96,7 @@ private theorem lowerCoefficient_succ_ne_zero {α β : ℝ} (hα : -1 < α) (hβ
       (by exact_mod_cast (show (0 : ℝ) < n + 1 + α + β + 1 by linarith).ne'))
       (by exact_mod_cast (show (0 : ℝ) < 2 * (n + 1) + α + β by linarith).ne'))
 
+/-- The first-kind Jacobi polynomials satisfy the normalized recurrence. -/
 private theorem principal_recurrence {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     (z : ℂ) (n : ℕ) :
     jacobiExtended α β (n + 2) z + centralCoefficient α β z (n + 1) *
@@ -114,6 +118,7 @@ private theorem principal_recurrence {α β : ℝ} (hα : -1 < α) (hβ : -1 < �
   field_simp [h₁, h₂', h₃]
   linear_combination jacobiExtended_recurrence (α : ℂ) (β : ℂ) n z
 
+/-- The middle coefficient tends to minus twice the argument. -/
 private theorem tendsto_centralCoefficient (α β : ℝ) (z : ℂ) :
     Tendsto (centralCoefficient α β z) atTop (𝓝 (-2 * z)) := by
   let f (t : ℂ) :=
@@ -142,6 +147,7 @@ private theorem tendsto_centralCoefficient (α β : ℝ) (z : ℂ) :
   field_simp [hN]
   ring
 
+/-- The lower coefficient tends to one. -/
 private theorem tendsto_lowerCoefficient (α β : ℝ) :
     Tendsto (lowerCoefficient α β) atTop (𝓝 1) := by
   let f (t : ℂ) := (1 + α * t) * (1 + β * t) * (2 + (α + β + 2) * t) /
@@ -168,6 +174,7 @@ private theorem tendsto_lowerCoefficient (α β : ℝ) :
   field_simp [hN]
 
 
+/-- An outer characteristic root places the argument outside the orthogonality interval. -/
 private theorem real_point_ne_of_outer_root {z w : ℂ} (hw : 1 < ‖w‖)
     (hzw : w + w⁻¹ = 2 * z) {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) : z ≠ (x : ℂ) := by
   intro he
@@ -201,6 +208,7 @@ private theorem real_point_ne_of_outer_root {z w : ℂ} (hw : 1 < ‖w‖)
   · rw [sub_eq_zero.mp h, hq] at hw
     exact (lt_irrefl _ hw)
 
+/-- Uniform positive lower bound for distance to the closed orthogonality interval. -/
 private theorem exists_pos_le_norm_sub_of_not_mem_interval {z : ℂ}
     (hz : ∀ t ∈ Icc (-1 : ℝ) 1, z ≠ (t : ℂ)) :
     ∃ d : ℝ, 0 < d ∧ ∀ t ∈ Icc (-1 : ℝ) 1, d ≤ ‖z - (t : ℂ)‖ := by
@@ -209,11 +217,13 @@ private theorem exists_pos_le_norm_sub_of_not_mem_interval {z : ℂ}
     (show ContinuousOn (fun t : ℝ => ‖z - (t : ℂ)‖) (Icc (-1) 1) from by fun_prop)
   exact ⟨_, norm_pos_iff.mpr (sub_ne_zero.mpr (hz x hx)), fun t ht => hmin ht⟩
 
+/-- Almost every point for the Jacobi measure lies in the open interval. -/
 private theorem eventually_mem_interval (α β : ℝ) :
     ∀ᵐ t : ℝ ∂jacobiMeasure α β, t ∈ Ioo (-1 : ℝ) 1 := by
   rw [jacobiMeasure_eq_weightMeasure]
   exact ae_weightMeasure_mem measurableSet_Ioo (jacobiWeight α β)
 
+/-- Conversion of a weighted interval integral to the Jacobi measure. -/
 private theorem interval_to_jacobiMeasure (α β : ℝ) (f : ℝ → ℂ) :
     (∫ t in (-1 : ℝ)..1, (jacobiWeight α β t : ℂ) * f t) =
       ∫ t : ℝ, f t ∂jacobiMeasure α β := by
@@ -226,9 +236,11 @@ private theorem interval_to_jacobiMeasure (α β : ℝ) (f : ℝ → ℂ) :
   rw [NNReal.smul_def, Real.coe_toNNReal _ hnon, Complex.real_smul]
 
 
+/-- Sequence of Cauchy transforms of the Jacobi polynomials. -/
 private def cauchySequence (α β : ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   ∫ t : ℝ, jacobiExtended α β n t / (z - t) ∂jacobiMeasure α β
 
+/-- The second-kind Jacobi function is a fixed multiple of the Cauchy transform. -/
 private theorem secondKind_eq_const_mul (α β : ℝ) (z : ℂ) (n : ℕ) :
     jacobiSecondKind α β n z =
       ((z - 1) ^ (-(α : ℂ)) * (z + 1) ^ (-(β : ℂ)) / 2) * cauchySequence α β z n := by
@@ -238,6 +250,7 @@ private theorem secondKind_eq_const_mul (α β : ℝ) (z : ℂ) (n : ℕ) :
   intro t _
   simp only [jacobiWeight, mul_div_assoc]
 
+/-- Positive-degree Jacobi polynomials integrate to zero. -/
 private theorem integral_eval_eq_zero {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
     (∫ t : ℝ, jacobiExtended α β (n + 1) t ∂jacobiMeasure α β) = 0 := by
   let p := jacobiRealPolynomial α β
@@ -253,6 +266,7 @@ private theorem integral_eval_eq_zero {α β : ℝ} (hα : -1 < α) (hβ : -1 < 
   simp_rw [hp0, mul_one] at h0
   simp only [he, integral_complex_ofReal, h0, ofReal_zero]
 
+/-- The Cauchy integrand is integrable off the orthogonality interval. -/
 private theorem integrable_cauchySequence_integrand {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     {z : ℂ} (hz : ∀ t ∈ Icc (-1 : ℝ) 1, z ≠ (t : ℂ)) (n : ℕ) :
     Integrable (fun t : ℝ => jacobiExtended α β n t / (z - t)) (jacobiMeasure α β) := by
@@ -272,6 +286,7 @@ private theorem integrable_cauchySequence_integrand {α β : ℝ} (hα : -1 < α
   rw [div_eq_mul_inv, mul_comm d⁻¹]
   exact mul_le_mul_of_nonneg_left (inv_anti₀ hd (hdz t (Ioo_subset_Icc_self ht))) (norm_nonneg _)
 
+/-- Difference formula for the middle recurrence coefficient at two arguments. -/
 private theorem centralCoefficient_sub (α β : ℝ) (z t : ℂ) (n : ℕ) :
     centralCoefficient α β z n - centralCoefficient α β t n =
       (centralCoefficient α β 1 n - centralCoefficient α β 0 n) * (z - t) := by
@@ -280,6 +295,7 @@ private theorem centralCoefficient_sub (α β : ℝ) (z t : ℂ) (n : ℕ) :
   simp only [div_eq_mul_inv]
   ring
 
+/-- The Cauchy transforms satisfy the normalized Jacobi recurrence. -/
 private theorem cauchy_recurrence {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     {z : ℂ} (hz : ∀ t ∈ Icc (-1 : ℝ) 1, z ≠ (t : ℂ)) (n : ℕ) :
     cauchySequence α β z (n + 2) + centralCoefficient α β z (n + 1) *
@@ -316,6 +332,7 @@ private theorem cauchy_recurrence {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     _ = _ := by rw [integral_const_mul, integral_eval_eq_zero hα hβ, mul_zero]
 
 
+/-- Squared norm of the Jacobi polynomial in the Jacobi measure. -/
 private theorem integral_eval_square_eq {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
     ((∫ t : ℝ, (jacobiRealPolynomial α β (n + 1)).eval t ^ 2 ∂jacobiMeasure α β : ℝ) : ℂ) =
       (2 : ℂ) ^ ((α : ℂ) + β + 1) * Gamma (n + (α : ℂ) + 2) * Gamma (n + (β : ℂ) + 2) /
@@ -330,6 +347,7 @@ private theorem integral_eval_square_eq {α β : ℝ} (hα : -1 < α) (hβ : -1 
     Complex.ofReal_cpow (by linarith [ht'.1] : 0 ≤ 1 + t), ofReal_sub, ofReal_add, ofReal_one]
   ring
 
+/-- The squared norms of the Jacobi polynomials tend to zero. -/
 private theorem tendsto_integral_eval_square_zero {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     Tendsto (fun n : ℕ => ∫ t : ℝ, (jacobiRealPolynomial α β n).eval t ^ 2 ∂jacobiMeasure α β)
       atTop (𝓝 0) := by
@@ -377,6 +395,7 @@ private theorem tendsto_integral_eval_square_zero {α β : ℝ} (hα : -1 < α) 
   have HH := (continuous_re.tendsto (0 : ℂ)).comp (hT.congr' he)
   simpa only [Function.comp_def, Complex.ofReal_re, Complex.zero_re] using HH
 
+/-- The Cauchy transforms are eventually bounded. -/
 private theorem eventually_bounded_cauchySequence {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     {z : ℂ} (hz : ∀ t ∈ Icc (-1 : ℝ) 1, z ≠ (t : ℂ)) :
     ∃ B : ℝ, ∀ᶠ n in atTop, ‖cauchySequence α β z n‖ ≤ B := by
@@ -412,6 +431,7 @@ private theorem eventually_bounded_cauchySequence {α β : ℝ} (hα : -1 < α) 
         smul_eq_mul, mul_one]
       exact mul_le_mul_of_nonneg_left (add_le_add_right hn.le _) (inv_nonneg.mpr hd.le)
 
+/-- The initial Casoratian of the polynomial and Cauchy solutions is nonzero. -/
 private theorem cauchy_initial_casoratian_ne_zero {α β : ℝ} (hα : -1 < α) (hβ : -1 < β)
     {z : ℂ} (hz : ∀ t ∈ Icc (-1 : ℝ) 1, z ≠ (t : ℂ)) :
     jacobiExtended α β 0 z * cauchySequence α β z 1 -
@@ -444,6 +464,7 @@ private theorem cauchy_initial_casoratian_ne_zero {α β : ℝ} (hα : -1 < α) 
     (fun he => hm (Measure.measure_univ_eq_zero.mp he)) (measure_ne_top _ _)).ne')
     (neg_ne_zero.mpr hd)
 
+/-- Successive ratios for the first and second kinds tend to the outer and inner roots. -/
 private theorem tendsto_ratios {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) {z w : ℂ}
     (hw : 1 < ‖w‖) (hzw : w + w⁻¹ = 2 * z) :
     Tendsto (fun n : ℕ => jacobiExtended α β (n + 1) z / jacobiExtended α β n z)

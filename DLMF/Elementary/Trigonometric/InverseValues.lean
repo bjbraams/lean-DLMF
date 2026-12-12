@@ -402,7 +402,7 @@ private lemma arcsin_gauss_coefficient (n : ℕ) :
   field_simp at hhalf ⊢
   linear_combination hhalf
 /-- Gauss convergence at one gives absolute convergence of the arcsine coefficients. -/
-private lemma arcsin_coeff_summable :
+private lemma summable_arcsin_coeff :
     Summable (fun n : ℕ => ((2*n).choose n:ℂ)/((4:ℂ)^n*(2*n+1))) := by
   have h := DLMF.Hypergeometric.ordinaryHypergeometric_summable_of_mem_sphere
     (a:=(1/2:ℂ)) (b:=1/2) (c:=3/2) (z:=1) (by simp) (by norm_num)
@@ -436,7 +436,7 @@ theorem hasSum_arcsin_principal {z : ℂ} (hz : ‖z‖≤1) :
     HasSum (fun n : ℕ => ((2*n).choose n:ℂ)*z^(2*n+1)/(4^n*(2*n+1))) (arcsinPrincipal z) := by
   let c : ℕ → ℂ := fun n => ((2*n).choose n:ℂ)/((4:ℂ)^n*(2*n+1))
   let S := fun w : ℂ => ∑' n, c n*w^(2*n+1)
-  have hsum : Summable (fun n => ‖c n‖) := arcsin_coeff_summable.norm
+  have hsum : Summable (fun n => ‖c n‖) := summable_arcsin_coeff.norm
   have hbound {w : ℂ} (hw : ‖w‖≤1) (n : ℕ) : ‖c n*w^(2*n+1)‖ ≤ ‖c n‖ := by
     rw [norm_mul,norm_pow]
     exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hw)

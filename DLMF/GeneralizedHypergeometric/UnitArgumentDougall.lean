@@ -247,10 +247,10 @@ private lemma dougall_eventually_not_neg_nat_at (z : ℂ) :
     exact eventually_nhdsWithin_ne_neg_nat j
 
 /-- A fixed rising factorial is a polynomial in its parameter, hence continuous. -/
-private lemma dougall_pochhammer_continuous (k : ℕ) : Continuous (fun z : ℂ => pochhammer z k) :=
+private lemma continuous_dougall_pochhammer (k : ℕ) : Continuous (fun z : ℂ => pochhammer z k) :=
   (ascPochhammer ℂ k).continuous
 
-attribute [local fun_prop] dougall_pochhammer_continuous
+attribute [local fun_prop] continuous_dougall_pochhammer
 
 /-- Under the Dougall balance, Pochhammer reflection turns the Whipple prefactor times
 Saalschütz’s value into the finite `₇F₆` product. -/
@@ -341,7 +341,7 @@ private lemma dougall7_generic (n : ℕ) (a b c d f : ℂ)
 
 /-- The difference of the finite Dougall sum and its product is continuous in a varying
 parameter, because the displayed denominators are nonzero at the reference point. -/
-private lemma dougall7_difference_continuous (n : ℕ) (a b c d f : ℂ) (F : ℂ → ℂ)
+private lemma continuous_dougall7_difference (n : ℕ) (a b c d f : ℂ) (F : ℂ → ℂ)
     (hFB : F b = f) (hFc : Continuous F)
     (hbal : 2 * a + 1 = b + c + d + f - n)
     (hb : LowerParametersRegular {a / 2, a - b + 1, a - c + 1, a - d + 1, a - f + 1, a + n + 1}) :
@@ -432,7 +432,7 @@ theorem generalizedHypergeometric_dougall_7F6 (n : ℕ) (a b c d f : ℂ)
     exact sub_eq_zero.mpr (dougall7_generic n a t c d (F t)
       (by dsimp [F]; linear_combination hbal) hbt hYt)
   have hg : ContinuousAt G b :=
-    dougall7_difference_continuous n a b c d f F hFB hFc hbal hb
+    continuous_dougall7_difference n a b c d f F hFB hFc hbal hb
   have hzero : G b = 0 := tendsto_nhds_unique
     (hg.tendsto.mono_left nhdsWithin_le_nhds) (tendsto_const_nhds.congr' heq.symm)
   simpa only [G, hFB, sub_eq_zero] using hzero

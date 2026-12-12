@@ -25,13 +25,17 @@ open scoped Real Topology
 
 namespace DLMF.EllipticIntegrals.SymmetricLogarithmicEndpoint
 
+/-- The product of the square roots of the two shifted variables. -/
 private def pairRoot (x y t : ℝ) : ℝ := √(t + x) * √(t + y)
 
+/-- The symmetric first-kind kernel with third argument one. -/
 private def firstKindKernel (x y t : ℝ) : ℝ := 1 / (pairRoot x y t * √(t + 1))
 
+/-- The two-root singular kernel with an elementary tail correction. -/
 private def approximateFirstKindKernel (x y t : ℝ) : ℝ :=
   1 / pairRoot x y t - 1 / (√(t + 1) * (√(t + 1) + 1))
 
+/-- The approximation underestimates the kernel by a positive bounded error. -/
 private theorem firstKindKernel_error_bounds {x y t : ℝ}
     (hx : 0 ≤ x) (hy : 0 < y) (ht : 0 < t) :
     0 < firstKindKernel x y t - approximateFirstKindKernel x y t ∧
@@ -76,6 +80,7 @@ private theorem firstKindKernel_error_bounds {x y t : ℝ}
   exact ⟨mul_pos (div_pos (sub_pos.mpr htS) (by linarith)) hf,
     mul_lt_mul_of_pos_right hb hf⟩
 
+/-- Complexification identifies the real kernel with the reciprocal Carlson root product. -/
 private theorem ofReal_firstKindKernel {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 < y) (ht : 0 < t) :
     ((firstKindKernel x y t : ℝ) : ℂ) = (carlsonRootProduct x y 1 t)⁻¹ := by
   have htx : 0 ≤ t + x := by linarith
@@ -87,6 +92,7 @@ private theorem ofReal_firstKindKernel {x y t : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
   rw [Carlson.ofReal_cpow_half htx, Carlson.ofReal_cpow_half hty, Carlson.ofReal_cpow_half htz]
   simp [firstKindKernel, pairRoot]
 
+/-- The first-kind kernel is integrable on the positive half-line. -/
 private theorem integrableOn_firstKindKernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) :
     IntegrableOn (firstKindKernel x y) (Ioi 0) := by
   have H := (integrableOn_carlsonRootProduct_inv_of_nonneg (x := 1) (y := x) (z := y)
@@ -97,6 +103,7 @@ private theorem integrableOn_firstKindKernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 
   rw [show carlsonRootProduct 1 x y t = carlsonRootProduct x y 1 t by simp [carlsonRootProduct,
     mul_comm, mul_left_comm, mul_assoc], ← ofReal_firstKindKernel hx hy ht, ofReal_re]
 
+/-- Express the symmetric integral through its real kernel integral. -/
 private theorem integral_firstKindKernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y) :
     (symmetricEllipticRF x y 1).re = (1 / 2) * ∫ t in Ioi (0 : ℝ), firstKindKernel x y t := by
   have heq : (∫ t in Ioi (0 : ℝ), (carlsonRootProduct x y 1 t)⁻¹) =
@@ -106,6 +113,7 @@ private theorem integral_firstKindKernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
       (fun t ht => (ofReal_firstKindKernel hx hy ht).symm)
   rw [symmetricEllipticRF, heq, ← ofReal_one, ← ofReal_ofNat, ← ofReal_div, ← ofReal_mul, ofReal_re]
 
+/-- Strict positivity on the positive half-line gives a positive integral for integrable data. -/
 private theorem integral_Ioi_pos_of_pos {f : ℝ → ℝ} (hf : IntegrableOn f (Ioi 0))
     (hpos : ∀ t ∈ Ioi (0 : ℝ), 0 < f t) :
     0 < ∫ t in Ioi (0 : ℝ), f t := by
@@ -116,6 +124,7 @@ private theorem integral_Ioi_pos_of_pos {f : ℝ → ℝ} (hf : IntegrableOn f (
   · rw [Measure.restrict_apply measurableSet_Ioi, inter_self, Real.volume_Ioi]
     simp
 
+/-- Evaluate the elementary approximation integral in logarithmic form. -/
 private theorem integral_approximateFirstKindKernel {x y : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
     (hA : IntegrableOn (approximateFirstKindKernel x y) (Ioi 0)) :
     (∫ t in Ioi (0 : ℝ), approximateFirstKindKernel x y t) =

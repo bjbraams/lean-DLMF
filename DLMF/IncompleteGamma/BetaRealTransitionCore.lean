@@ -175,7 +175,7 @@ theorem Real.hasDerivAt_betaZeta {μ x : ℝ} (hμ : 0 < μ)
     filter_upwards [isOpen_Ioo.mem_nhds (show x ∈ Ioo (0 : ℝ) 1 from ⟨hx, hx1⟩)] with t ht
     exact (betaZeta_spec hμ ht.1 ht.2).2.1
   have hd := HasDerivAt.of_comp_left (continuousAt_betaZeta hμ hx hx1) hf
-    (IncompleteBetaUniform.betaR_hasDerivAt hx hx1) hf0 he
+    (IncompleteBetaUniform.hasDerivAt_betaR hx hx1) hf0 he
   convert hd using 1
   field_simp [hζμ, hζ, sub_ne_zero.mpr (sub_ne_zero.mp hζμ).symm,
     hx.ne', (sub_pos.mpr hx1).ne']
@@ -218,13 +218,13 @@ theorem betaPhase_derivatives {μ : ℝ} (hμ : 0 < μ) :
   have hm1 : m < 1 := by dsimp only [m]; rw [div_lt_one (by linarith)]; linarith
   have hμ1 : 1 + μ ≠ 0 := by linarith
   have hd0 : deriv R m = 0 := by
-    rw [(IncompleteBetaUniform.betaR_hasDerivAt (μ := μ) hm hm1).deriv]
+    rw [(IncompleteBetaUniform.hasDerivAt_betaR (μ := μ) hm hm1).deriv]
     dsimp only [m]
     field_simp [hμ.ne', hμ1]
     ring
   have he : deriv R =ᶠ[𝓝 m] (fun t => t⁻¹ - μ * (1 - t)⁻¹) := by
     filter_upwards [isOpen_Ioo.mem_nhds (show m ∈ Ioo (0 : ℝ) 1 from ⟨hm, hm1⟩)] with t ht
-    exact (IncompleteBetaUniform.betaR_hasDerivAt (μ := μ) ht.1 ht.2).deriv
+    exact (IncompleteBetaUniform.hasDerivAt_betaR (μ := μ) ht.1 ht.2).deriv
   refine ⟨hd0, ?_⟩
   change iteratedDeriv 2 R m = -(1 + μ) ^ 3 / μ
   rw [iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]

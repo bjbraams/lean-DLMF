@@ -32,6 +32,7 @@ open scoped Topology
 
 namespace DLMF.Statistical.IncompleteBetaUniform
 
+/-- Reflection in the shape parameter complements the inverse eta coordinate. -/
 private theorem etaInverse_reflect {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     Real.betaEtaInverse (1 - s) (-w) = 1 - Real.betaEtaInverse s w := by
   obtain ⟨hl, hh, he⟩ := Real.betaEtaInverse_spec hs hs1 w
@@ -39,6 +40,7 @@ private theorem etaInverse_reflect {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     (sub_pos.mpr hh) (by linarith)
   rw [betaEta_one_sub hs hs1, he]
 
+/-- The initial amplitude is invariant under simultaneous reflection. -/
 private theorem betaUniformInitialAmplitude_reflect {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     betaUniformInitialAmplitude (1 - s, -w) = betaUniformInitialAmplitude (s, w) := by
   by_cases hw : w = 0
@@ -52,6 +54,7 @@ private theorem betaUniformInitialAmplitude_reflect {s w : ℝ} (hs : 0 < s) (hs
     rw [show 1 - Real.betaEtaInverse s w - (1 - s) = -(Real.betaEtaInverse s w - s) by ring,
       neg_div_neg_eq]
 
+/-- Every successive amplitude is invariant under reflection. -/
 private theorem betaUniformAmplitude_reflect (n : ℕ) {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     ∀ w : ℝ, betaUniformAmplitude n (1 - s, -w) = betaUniformAmplitude n (s, w) := by
   induction n with
@@ -67,17 +70,21 @@ private theorem betaUniformAmplitude_reflect (n : ℕ) {s : ℝ} (hs : 0 < s) (h
     rw [he, deriv.fun_neg] at h
     exact (neg_inj.mp h).symm
 
+/-- Amplitude divided differences change sign under reflection. -/
 private theorem betaUniformQuotient_reflect {n : ℕ} {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     betaUniformQuotient n (1 - s, -w) = - betaUniformQuotient n (s, w) :=
   dslope_reflect_zero (betaUniformAmplitude_reflect n hs hs1) w
 
+/-- Holomorphic coordinate map at the left beta endpoint. -/
 private def betaUniformEndpointMap (p : ℂ × ℂ) : ℂ :=
   p.2 * Complex.exp (((1 - p.1) / p.1) * Complex.log (1 - p.2))
 
+/-- Gaussian argument of the inverse endpoint map. -/
 private def betaUniformEndpointArgument (s : ℝ) (z : ℂ) : ℂ :=
   (s : ℂ) * Complex.exp (((1 - s) / s * Real.log (1 - s) : ℝ) : ℂ) *
     Complex.exp (-z ^ 2 / (2 * (s : ℂ)))
 
+/-- Real endpoint equation for the inverse eta coordinate. -/
 private theorem betaUniformEndpointReal_etaInverse {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     let x := Real.betaEtaInverse s w
     let a := (1 - s) / s
@@ -103,6 +110,7 @@ private theorem betaUniformEndpointReal_etaInverse {s w : ℝ} (hs : 0 < s) (hs1
   rw [neg_div, Real.exp_neg, ← div_eq_mul_inv]
   exact h
 
+/-- Evaluate the complex endpoint map on the inverse eta coordinate. -/
 private theorem betaUniformEndpointMap_etaInverse {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     betaUniformEndpointMap ((s : ℂ), (Real.betaEtaInverse s w : ℂ)) =
       betaUniformEndpointArgument s (w : ℂ) := by
@@ -119,6 +127,7 @@ private theorem betaUniformEndpointMap_etaInverse {s w : ℝ} (hs : 0 < s) (hs1 
     ← ofReal_exp, ← ofReal_neg, ← ofReal_pow, ← ofReal_ofNat]
   exact congrArg Complex.ofReal (betaUniformEndpointReal_etaInverse hs hs1 (w := w))
 
+/-- Gaussian upper bound on the inverse eta coordinate in the left tail. -/
 private theorem betaEtaInverse_le_gaussian {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) (hw : w < 0) :
     Real.betaEtaInverse s w ≤ Real.exp (-w ^ 2 / 2) := by
   let x := Real.betaEtaInverse s w
@@ -172,6 +181,7 @@ theorem betaEtaInverse_tendsto_atTop {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   rw [etaInverse_reflect hs hs1]
   ring
 
+/-- Joint analyticity of the endpoint map near the left endpoint. -/
 private theorem analyticAt_endpointMap {s : ℝ} (hs : 0 < s) :
     AnalyticAt ℂ betaUniformEndpointMap ((s : ℂ), 0) := by
   have H : AnalyticAt ℂ (fun p : ℂ × ℂ => 1 - p.2) ((s : ℂ), 0) :=
@@ -181,6 +191,7 @@ private theorem analyticAt_endpointMap {s : ℝ} (hs : 0 < s) :
     (analyticAt_const.fun_sub analyticAt_fst).fun_div analyticAt_fst (ofReal_ne_zero.mpr hs.ne')
   exact analyticAt_snd.fun_mul (K.fun_mul J).cexp
 
+/-- The derivative in the endpoint variable at zero is one. -/
 private theorem hasDerivAt_endpointMap_snd (s : ℝ) :
     HasDerivAt (fun z => betaUniformEndpointMap ((s : ℂ), z)) 1 0 := by
   let f (z : ℂ) := Complex.exp (((1 - (s : ℂ)) / (s : ℂ)) * Complex.log (1 - z))
@@ -193,11 +204,13 @@ private theorem hasDerivAt_endpointMap_snd (s : ℝ) :
       (1 * f 0 + 0 * deriv f 0) 0 := Hd
   simpa only [one_mul, zero_mul, add_zero, f, sub_zero, log_one, mul_zero, exp_zero] using H
 
+/-- Analyticity of the Gaussian endpoint argument. -/
 private theorem analyticAt_endpointArgument (s : ℝ) (z : ℂ) :
     AnalyticAt ℂ (betaUniformEndpointArgument s) z := by
   exact analyticAt_const.fun_mul (((show AnalyticAt ℂ (fun u : ℂ => -(u ^ 2) / (2 * (s : ℂ))) z from
     (analyticAt_id.fun_pow 2).fun_neg.div_const).cexp))
 
+/-- Lower bound for the real part of a square on the tail disk. -/
 private theorem neg_le_sq_re_of_mem_ball {w : ℝ} (hw : w ≤ -4) {z : ℂ}
     (hz : z ∈ ball (w : ℂ) 1) : -w ≤ (z ^ 2).re := by
   have hd : ‖z - (w : ℂ)‖ < 1 := by simpa only [mem_ball, dist_eq_norm] using hz
@@ -211,6 +224,7 @@ private theorem neg_le_sq_re_of_mem_ball {w : ℝ} (hw : w ≤ -4) {z : ℂ}
     mul_nonneg (show 0 ≤ -w - 3 by linarith) (show 0 ≤ -w by linarith),
     mul_pos (show 0 < 1 - z.im by linarith) (show 0 < 1 + z.im by linarith)]
 
+/-- Exponential bound on the endpoint argument throughout a tail disk. -/
 private theorem norm_endpointArgument_le {s w : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hw : w ≤ -4) {z : ℂ} (hz : z ∈ ball (w : ℂ) 1) :
     ‖betaUniformEndpointArgument s z‖ ≤ Real.exp (w / 2) := by
@@ -232,6 +246,7 @@ private theorem norm_endpointArgument_le {s w : ℝ} (hs : 0 < s) (hs1 : s < 1)
       exact Real.exp_le_one_iff.mpr hl
     _ = _ := by ring
 
+/-- Exponential estimate for the inverse coordinate near the left endpoint. -/
 private theorem etaInverse_le_exp_near_left {s w u : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hw : w ≤ -4) (hu : (u : ℂ) ∈ ball (w : ℂ) 1) :
     Real.betaEtaInverse s u ≤ Real.exp (w / 2) := by
@@ -243,11 +258,13 @@ private theorem etaInverse_le_exp_near_left {s w u : ℝ} (hs : 0 < s) (hs1 : s 
   rw [← ofReal_pow, ofReal_re] at h
   exact (betaEtaInverse_le_gaussian hs hs1 heu).trans (Real.exp_le_exp.mpr (by linarith))
 
+/-- Existence of a bounded analytic extension on a disk in the left tail. -/
 private def LeftTailChart (f : ℝ × ℝ → ℝ) (r C s w : ℝ) : Prop :=
   ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F (ball (w : ℂ) r) ∧
     (∀ z ∈ ball (w : ℂ) r, ‖F z‖ ≤ C * (1 + |w|)) ∧
     (∀ u : ℝ, (u : ℂ) ∈ ball (w : ℂ) r → F (u : ℂ) = (f (s, u) : ℂ))
 
+/-- Construct a uniform analytic extension for the initial amplitude in the left tail. -/
 private theorem initial_leftTailChart {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ w : ℝ in atBot, ∀ s ∈ Icc δ (1 - δ),
       LeftTailChart betaUniformInitialAmplitude 1 (2 / δ) s w := by
@@ -337,6 +354,7 @@ private theorem initial_leftTailChart {δ : ℝ} (hδ : 0 < δ) :
   filter_upwards [h] with w hw s hs
   exact ((hw.self_of_nhdsSet s hs) : s ∈ S → _) hs
 
+/-- Locally holomorphic functions are bounded on compact sets. -/
 private theorem abs_le_on_isCompact_of_localHolomorphic {S : Set (ℝ × ℝ)}
     {f : ℝ × ℝ → ℝ} (hf : LocalHolomorphic f) (hS : IsCompact S)
     (hD : S ⊆ Ioo (0 : ℝ) 1 ×ˢ univ) :
@@ -356,6 +374,7 @@ theorem amplitude_zero_abs_bound {δ : ℝ} (hδ : 0 < δ) (n : ℕ) :
     (fun p hp => ⟨⟨hδ.trans_le hp.1.1, hp.1.2.trans_lt (by linarith)⟩, mem_univ _⟩)
   exact ⟨B, hB, fun s hs => hM (s, 0) ⟨hs, rfl⟩⟩
 
+/-- Analytic extension and bounds for the amplitude quotient in the left tail. -/
 private theorem leftTail_quotientData {r C s w : ℝ} {n : ℕ}
     (hr : r ≤ 1) (hC : 0 ≤ C) (hw : w ≤ -3)
     {B : ℝ} (hB : 0 ≤ B) (hM : |betaUniformAmplitude n (s, 0)| ≤ B)
@@ -399,6 +418,7 @@ private theorem leftTail_quotientData {r C s w : ℝ} {n : ℕ}
       ((dslope (fun v => betaUniformAmplitude n (s, v)) 0 u : ℝ) : ℂ)
     simp only [he u hu, dslope_of_ne _ hu₀, slope_def_field, sub_zero, ofReal_div, ofReal_sub]
 
+/-- Pass from one tail amplitude to the next on a smaller disk. -/
 private theorem leftTailChart_succ {r C s w : ℝ} {n : ℕ}
     (hr₀ : 0 < r) (hr : r ≤ 1) (hC : 0 ≤ C) (hw : w ≤ -3)
     {B : ℝ} (hB : 0 ≤ B) (hM : |betaUniformAmplitude n (s, 0)| ≤ B)
@@ -436,6 +456,7 @@ private theorem leftTailChart_succ {r C s w : ℝ} {n : ℕ}
     filter_upwards [hB'] with v hv
     exact hR v hv
 
+/-- Uniform analytic extensions of all amplitudes on left tail disks. -/
 private theorem leftTailChart_amplitude {δ : ℝ} (hδ : 0 < δ) (n : ℕ) :
     ∃ r C : ℝ, 0 < r ∧ r ≤ 1 ∧ 0 ≤ C ∧
       ∀ᶠ w : ℝ in atBot, ∀ s ∈ Icc δ (1 - δ),

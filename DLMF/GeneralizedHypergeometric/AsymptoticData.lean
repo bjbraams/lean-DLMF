@@ -126,13 +126,13 @@ def generalizedPartialShift {n : ℕ} (a : Fin n → ℂ) (k : ℕ) (r : ℝ) (j
   if j.val < k then a j + r else a j
 
 /-- Each augmented lower parameter varies continuously with the parameter vector. -/
-private lemma generalizedAsymptoticAugment_continuous {q : ℕ} (j : Fin (q + 1)) :
+private lemma continuous_generalizedAsymptoticAugment {q : ℕ} (j : Fin (q + 1)) :
     Continuous (fun b : Fin q → ℂ => generalizedAsymptoticAugment b j) := by
   unfold generalizedAsymptoticAugment
   split_ifs <;> fun_prop
 
 /-- The exponential exponent is continuous in the lower parameters. -/
-private lemma generalizedAsymptoticNu_continuous {p q : ℕ} (a : Fin p → ℂ) :
+private lemma continuous_generalizedAsymptoticNu {p q : ℕ} (a : Fin p → ℂ) :
     Continuous (fun b : Fin q → ℂ => generalizedAsymptoticNu a b) := by
   unfold generalizedAsymptoticNu
   fun_prop
@@ -148,15 +148,15 @@ lemma generalizedAsymptoticEkm_continuousAt {p q : ℕ} (a : Fin p → ℂ) (b :
   apply ContinuousAt.div
   · apply ContinuousAt.mul
     · exact (ascPochhammer ℂ _).continuous.continuousAt.comp (by
-        exact (((continuous_const.sub (generalizedAsymptoticNu_continuous a)).sub
-          (continuous_const.mul (generalizedAsymptoticAugment_continuous j))).add
+        exact (((continuous_const.sub (continuous_generalizedAsymptoticNu a)).sub
+          (continuous_const.mul (continuous_generalizedAsymptoticAugment j))).add
               continuous_const).continuousAt)
     · apply tendsto_finsetProd
       intro i hi
-      exact (continuous_const.sub (generalizedAsymptoticAugment_continuous j)).continuousAt
+      exact (continuous_const.sub (continuous_generalizedAsymptoticAugment j)).continuousAt
   · apply tendsto_finsetProd
     intro i hi
-    exact ((generalizedAsymptoticAugment_continuous i).sub (generalizedAsymptoticAugment_continuous
+    exact ((continuous_generalizedAsymptoticAugment i).sub (continuous_generalizedAsymptoticAugment
         j)).continuousAt
   · exact Finset.prod_ne_zero_iff.mpr fun i hi =>
       sub_ne_zero.mpr (fun he => (Finset.mem_erase.mp hi).1 (hb he))
@@ -350,7 +350,7 @@ private lemma augment_perturb {q : ℕ} (b : Fin q → ℂ) (ε : ℂ) (j : Fin 
   split_ifs <;> simp
 
 /-- Distinct augmentation slopes give distinct parameters. -/
-private lemma augmentSlope_injective (q : ℕ) : Function.Injective (augmentSlope q) := by
+private lemma injective_augmentSlope (q : ℕ) : Function.Injective (augmentSlope q) := by
   intro i j h
   unfold augmentSlope at h
   apply Fin.ext
@@ -375,7 +375,7 @@ private lemma eventually_injective_augment {q : ℕ} (b : Fin q → ℂ) :
     · filter_upwards [eventually_affine_ne_zero
         (generalizedAsymptoticAugment b i - generalizedAsymptoticAugment b j)
         (augmentSlope q i - augmentSlope q j)
-        (sub_ne_zero.mpr ((augmentSlope_injective q).ne hij))] with ε hε _
+        (sub_ne_zero.mpr ((injective_augmentSlope q).ne hij))] with ε hε _
       rw [augment_perturb, augment_perturb]
       intro he
       apply hε

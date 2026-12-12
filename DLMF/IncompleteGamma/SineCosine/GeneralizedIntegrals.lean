@@ -176,7 +176,7 @@ noncomputable def GeneralizedTrigIntegrals.trigTerm (z : ℂ) (ε : ℕ) (s : Fi
   if k ∈ s then 0 else (-1:ℂ)^k*z^(2*k+ε)/(((2*k+ε).factorial : ℂ)*(((2*k+ε:ℕ):ℂ)+a))
 
 /-- Summability of the modified trigonometric series for every parameter. -/
-theorem GeneralizedTrigIntegrals.trigTerm_summable (z : ℂ) (ε : ℕ) (s : Finset ℕ) (a : ℂ) :
+theorem GeneralizedTrigIntegrals.summable_trigTerm (z : ℂ) (ε : ℕ) (s : Finset ℕ) (a : ℂ) :
     Summable (fun k => GeneralizedTrigIntegrals.trigTerm z ε s k a) := by
   have h := (summable_genTrig_coeff a z ε).indicator ((↑s : Set ℕ)ᶜ)
   refine h.congr fun k => ?_
@@ -193,7 +193,7 @@ theorem GeneralizedTrigIntegrals.trigTerm_analyticAt (z : ℂ) (ε : ℕ) (s : F
   have hsplit : (fun a => ∑' k, GeneralizedTrigIntegrals.trigTerm z ε s k a) = fun a =>
       (∑ k ∈ Finset.range K, GeneralizedTrigIntegrals.trigTerm z ε s k a) + ∑' j,
           GeneralizedTrigIntegrals.trigTerm z ε s (j+K) a := by
-    funext a; exact ((GeneralizedTrigIntegrals.trigTerm_summable z ε s
+    funext a; exact ((GeneralizedTrigIntegrals.summable_trigTerm z ε s
         a).sum_add_tsum_nat_add K).symm
   rw [hsplit]
   -- each term is differentiable where its denominator does not vanish
@@ -291,7 +291,7 @@ theorem GeneralizedTrigIntegrals.trig_residue (w : ℂ) (ε n : ℕ) :
         (-1:ℂ)^n*(exp w)^(2*n+ε)/(((2*n+ε).factorial : ℂ)*(d+a)) := by
     intro a
     rw [← (hasSum_ite_eq n ((-1:ℂ)^n*(exp w)^(2*n+ε)/(((2*n+ε).factorial : ℂ)*(d+a)))).tsum_eq,
-      ← Summable.tsum_add (GeneralizedTrigIntegrals.trigTerm_summable _ _ _ _)
+      ← Summable.tsum_add (GeneralizedTrigIntegrals.summable_trigTerm _ _ _ _)
           (hasSum_ite_eq _ _).summable]
     refine tsum_congr fun k => ?_
     unfold GeneralizedTrigIntegrals.trigTerm

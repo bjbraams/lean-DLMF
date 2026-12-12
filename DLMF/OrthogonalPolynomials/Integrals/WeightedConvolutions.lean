@@ -303,7 +303,7 @@ private lemma gegenbauerProduct_integral_by_parts {lam : ℝ} (hlam : 0 < lam) (
   rw [div_mul_eq_mul_div, eq_div_iff hlam']
   linear_combination hFTC
 /-- Gegenbauer polynomials are continuous. -/
-private lemma gegenbauerProduct_continuous (lam : ℂ) (n : ℕ) :
+private lemma continuous_gegenbauerProduct (lam : ℂ) (n : ℕ) :
     Continuous (ultrasphericalPolynomial lam n) :=
   continuousOn_univ.1 (analyticOnNhd_ultrasphericalPolynomial lam n).continuousOn
 
@@ -352,7 +352,7 @@ private lemma gegenbauerProduct_step {lam : ℝ} (hlam : 0 < lam) (a v : ℝ) (k
       rw [← ultrasphericalPolynomial_derivative hlre k w]
       exact (analyticAt_ultrasphericalPolynomial _ _ w).differentiableAt.hasDerivAt
     have := gegenbauerProduct_integral_by_parts hlam a v hd
-      ((gegenbauerProduct_continuous _ k).const_mul (2 * (lam : ℂ)))
+      ((continuous_gegenbauerProduct _ k).const_mul (2 * (lam : ℂ)))
     rw [this, intervalIntegral.integral_congr (g := fun t => (2 * (lam : ℂ)) *
       (ultrasphericalPolynomial ((lam : ℂ) + 1) k (z t) * ρ' t))
           (fun t _ => by simp only [hz, hρ']; ring),
@@ -363,7 +363,7 @@ private lemma gegenbauerProduct_step {lam : ℝ} (hlam : 0 < lam) (a v : ℝ) (k
     rw [← mul_assoc, div_mul_eq_mul_div, mul_div_assoc, div_self hl, mul_one]
   -- the three-term recurrence under the integral
   have hcj : ∀ j : ℕ, Continuous fun t => ultrasphericalPolynomial lam j (z t) :=
-    fun j => (gegenbauerProduct_continuous _ j).comp hzc
+    fun j => (continuous_gegenbauerProduct _ j).comp hzc
   have iA : IntervalIntegrable
       (fun t => ultrasphericalPolynomial lam (k + 1) (z t) * ρ t) volume 0 π :=
     gegenbauerProduct_intervalIntegrable hlam (hcj _)

@@ -251,9 +251,11 @@ theorem jacobiThetaNullTau_ne_zero {τ : ℂ} (hτ : 0 < τ.im) :
 
 /-! ### §20.2(ii) The natural boundary -/
 
+/-- Translated Gaussian on the integer lattice with width parameter s. -/
 private def cuspGaussian (x s : ℝ) (m : ℤ) : ℝ :=
   Real.exp (-(Real.pi * ((m : ℝ) - x) ^ 2 / s))
 
+/-- Bound the transformed cusp kernel by a translated Gaussian sum. -/
 private theorem thetaCusp_transform_bound {s : ℝ} (hs : 0 < s) (x r : ℝ) :
     Summable (cuspGaussian x s) ∧
       ‖jacobiTheta₂ ((x : ℂ) + I * (s : ℂ) * r) (I * s)‖ ≤
@@ -312,6 +314,7 @@ private theorem thetaCusp_transform_bound {s : ℝ} (hs : 0 < s) (x r : ℝ) :
     _ ≤ ∑' m : ℤ, ‖F m‖ := norm_tsum_le_tsum_norm hS
     _ = _ := by simp only [hnorm, tsum_mul_left]
 
+/-- A noninteger real number has positive distance from the integers. -/
 private theorem exists_pos_le_abs_sub_int {x : ℝ} (hx : ∀ m : ℤ, x ≠ m) :
     ∃ d : ℝ, 0 < d ∧ ∀ m : ℤ, d ≤ |(m : ℝ) - x| := by
   let k := ⌊x⌋
@@ -328,6 +331,7 @@ private theorem exists_pos_le_abs_sub_int {x : ℝ} (hx : ∀ m : ℤ, x ≠ m) 
     rw [abs_of_nonneg (sub_nonneg.mpr (h₂.le.trans hm'))]
     exact (min_le_right _ _).trans (by linarith)
 
+/-- Uniform bound for the translated Gaussian series at scale two. -/
 private theorem cuspGaussian_tsum_bound {x d s : ℝ} (hd : 0 < d) (hs : 0 < s) (hs₁ : s ≤ 1)
     (hx : ∀ m : ℤ, d ≤ |(m : ℝ) - x|) :
     (∑' m : ℤ, cuspGaussian x s m) ≤
@@ -347,6 +351,7 @@ private theorem cuspGaussian_tsum_bound {x d s : ℝ} (hd : 0 < d) (hs : 0 < s) 
   simp only [add_mul, neg_mul, div_mul_cancel₀ _ hs.ne']
   linarith
 
+/-- Limit of the transformed theta kernel on approach to the cusp. -/
 private theorem tendsto_thetaCusp_kernel {x : ℝ} (hx : ∀ m : ℤ, x ≠ m) (r : ℝ) :
     Tendsto (fun s : ℝ => jacobiTheta₂ ((x : ℂ) + I * (s : ℂ) * r) (I * s)) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨d, hd, hx'⟩ := exists_pos_le_abs_sub_int hx
@@ -379,6 +384,7 @@ private theorem tendsto_thetaCusp_kernel {x : ℝ} (hx : ∀ m : ℤ, x ≠ m) (
 
 -- The identity n² ≡ n (mod 2) puts both cusp parities in the same argument.
 -- Splitting into residue classes then leaves one common real shift in the theta factors.
+/-- Decompose the theta series at a rational cusp into residue classes. -/
 private theorem jacobiTheta₂_cusp_split (x : ℝ) (a : ℤ) {N : ℕ} (hN : 0 < N)
     {t : ℝ} (ht : 0 < t) :
     jacobiTheta₂ x ((a : ℂ) / N + I * t) =
@@ -415,6 +421,7 @@ private theorem jacobiTheta₂_cusp_split (x : ℝ) (a : ℤ) {N : ℕ} (hN : 0 
     linear_combination ((a : ℂ) * (N : ℂ) ^ 2) * hb'
   rw [tsum_congr hterm, tsum_mul_left, ← jacobiTheta₂]
 
+/-- Limit of the theta function along a vertical path to a rational cusp. -/
 private theorem tendsto_jacobiTheta₂_cusp {x : ℝ} {a : ℤ} {N : ℕ} (hN : 0 < N)
     (hx : ∀ m : ℤ, (N : ℝ) * x + (a : ℝ) * N / 2 ≠ m) :
     Tendsto (fun t : ℝ => jacobiTheta₂ x ((a : ℂ) / N + I * t)) (𝓝[>] 0) (𝓝 0) := by
@@ -449,6 +456,7 @@ private theorem tendsto_jacobiTheta₂_cusp {x : ℝ} {a : ℤ} {N : ℕ} (hN : 
 
 -- With odd denominator, switching the numerator parity shifts the real argument
 -- by a half-integer modulo integers. Choose the shift without a zero Gaussian exponent.
+/-- Choose a cusp numerator satisfying the nonresonance condition. -/
 private theorem exists_thetaCusp_numerator (x u : ℝ) {N : ℕ} (hN : Odd N) :
     ∃ a : ℤ, x < (a : ℝ) / N ∧ (a : ℝ) / N ≤ x + 2 / N ∧
       ∀ m : ℤ, (N : ℝ) * u + (a : ℝ) * N / 2 ≠ m := by
@@ -493,6 +501,7 @@ private theorem exists_thetaCusp_numerator (x u : ℝ) {N : ℕ} (hN : Odd N) :
       push_cast at hm ⊢
       linarith
 
+/-- Accumulate zeros using the values at real cusps. -/
 private theorem frequently_zero_of_theta_real_cusps {x z : ℝ} {U : Set ℂ} {f : ℂ → ℂ}
     (hU : IsOpen U) (hx : (x : ℂ) ∈ U) (hf : ContinuousOn f U)
     (hagree : ∀ τ ∈ U, 0 < τ.im → f τ = jacobiThetaThreeTau (z : ℂ) τ) :
@@ -535,6 +544,7 @@ private theorem frequently_zero_of_theta_real_cusps {x z : ℝ} {U : Set ℂ} {f
   rw [Function.comp_apply, hagree _ htU hIm, jacobiThetaThreeTau, ← ofReal_div]
   simp only [v, ofReal_div, ofReal_intCast, ofReal_natCast]
 
+/-- Extract a sequence of zeros in the upper half-plane approaching the boundary. -/
 private theorem exists_thetaZeros_tendsto {z : ℂ} (hz : z.im ≠ 0) (x : ℝ) :
     ∃ τ : ℕ → ℂ, Tendsto τ atTop (𝓝 (x : ℂ)) ∧
       ∀ n, 0 < (τ n).im ∧ jacobiThetaThreeTau z (τ n) = 0 := by
@@ -615,6 +625,7 @@ private theorem exists_thetaZeros_tendsto {z : ℂ} (hz : z.im ≠ 0) (x : ℝ) 
     field_simp [ofReal_ne_zero.mpr Real.pi_ne_zero]
     ring_nf
 
+/-- Accumulate zeros in the nonreal argument case. -/
 private theorem frequently_zero_of_theta_nonreal {z : ℂ} (hz : z.im ≠ 0) {x : ℝ}
     {U : Set ℂ} {f : ℂ → ℂ} (hU : IsOpen U) (hx : (x : ℂ) ∈ U)
     (hagree : ∀ τ ∈ U, 0 < τ.im → f τ = jacobiThetaThreeTau z τ) :
@@ -631,6 +642,7 @@ private theorem frequently_zero_of_theta_nonreal {z : ℂ} (hz : z.im ≠ 0) {x 
   filter_upwards [ht.eventually (hU.mem_nhds hx)] with n hn
   exact (hagree _ hn (hτ n).1).trans (hτ n).2
 
+/-- Choose a cusp height satisfying the required phase condition. -/
 private theorem exists_thetaCusp_height (z : ℂ) :
     ∃ d : ℝ, 0 < d ∧ ∃ k : ℤ, z.im = (k : ℝ) * d * π := by
   rcases lt_trichotomy z.im 0 with h | h | h
@@ -643,6 +655,7 @@ private theorem exists_thetaCusp_height (z : ℂ) :
     push_cast
     field_simp [Real.pi_ne_zero]
 
+/-- Nonvanishing of the third theta function at the selected height. -/
 private theorem thetaThree_ne_zero_at_height {z : ℂ} {d : ℝ} (hd : 0 < d) {k : ℤ}
     (hk : z.im = (k : ℝ) * d * π) (x : ℝ) (n : ℕ) :
     jacobiThetaThreeTau z ((x : ℂ) + I * ((d / ((n : ℝ) + 1) : ℝ) : ℂ)) ≠ 0 := by

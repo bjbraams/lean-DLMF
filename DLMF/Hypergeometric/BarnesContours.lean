@@ -11,7 +11,7 @@ public import DLMF.Hypergeometric.Basic.PrincipalBranch
 import DLMF.Gamma.BarnesContours.Integrability
 import DLMF.Gamma.RecipGammaDeriv
 import DLMF.Gamma.SectorExpansions
-import DLMFMathlib.Analysis.Complex.BarnesContourCycle
+import DLMFMathlib.Analysis.Complex.BarnesRightClosure
 import DLMFMathlib.Analysis.Complex.BarnesResidue
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import DLMF.Gamma.VerticalStripAsymptotics
@@ -24,8 +24,6 @@ import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Analysis.Contour.Cycle.Circle
-import TauCeti.Analysis.Contour.Cycle.HomologyCauchy
-import TauCeti.Analysis.Contour.Winding.Number.Rectangle
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 import TauCeti.Analysis.SpecialFunctions.Gamma.Order
 
@@ -151,10 +149,12 @@ theorem exists_norm_barnesIntegrand_vertical_le (a b c : ℂ) (σ : ℝ)
       exact le_max_left _ _
 
 
+/-- The complement of both pole families of the Gauss Barnes integrand. -/
 private def gaussBarnesDomain (a b : ℂ) : Set ℂ :=
   {s | (∀ i : Fin 2, ∀ k : ℕ, s ≠ -(![a, b] : Fin 2 → ℂ) i - k) ∧
     (∀ j : Fin 1, ∀ k : ℕ, s ≠ (![0] : Fin 1 → ℂ) j + k)}
 
+/-- Continuity of the integrand away from its pole families. -/
 private theorem continuousOn_barnesIntegrand {a b c z : ℂ} (hz : -z ∈ slitPlane) :
     ContinuousOn (barnesIntegrand a b c z) (gaussBarnesDomain a b) := by
   have hΓ : ContinuousOn (fun s : ℂ => Gamma (a + s) * Gamma (b + s) * Gamma (-s))
@@ -171,6 +171,7 @@ private theorem continuousOn_barnesIntegrand {a b c z : ℂ} (hz : -z ∈ slitPl
   rw [he]
   exact (hΓ.mul hInv.continuousOn).mul (continuous_const_cpow' (slitPlane_ne_zero hz)).continuousOn
 
+/-- The vertical baseline avoids all contour poles and gives a continuous integrand. -/
 private theorem continuous_barnesIntegrand_baseline {a b c z : ℂ}
     (C : BarnesContour ![a, b] ![(0 : ℂ)]) (hz : -z ∈ slitPlane) :
     Continuous (fun y : ℝ => I * barnesIntegrand a b c z ((C.baseline : ℂ) + I * (y : ℂ))) := by
@@ -185,6 +186,7 @@ private theorem continuous_barnesIntegrand_baseline {a b c z : ℂ}
         sub_zero, add_zero, natCast_re] using congrArg re he
     linarith [C.baseline_lt_right j, Nat.cast_nonneg (α := ℝ) k]
 
+/-- Bound the Gauss integrand uniformly on a vertical strip by an exponentially decaying tail. -/
 private theorem exists_barnesIntegrand_vertical_majorant (a b c : ℂ) (σ : ℝ)
     {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
     ∃ M > 0, ∃ K : ℕ, ∃ Y ≥ (1 : ℝ), ∀ z : ℂ, -z ∈ slitPlane →
@@ -205,6 +207,7 @@ private theorem exists_barnesIntegrand_vertical_majorant (a b c : ℂ) (σ : ℝ
   rw [mul_assoc (M * ‖z‖ ^ σ), neg_mul]
   gcongr
 
+/-- The integrand is absolutely integrable along the contour baseline. -/
 private theorem integrable_barnesIntegrand_baseline {a b c z : ℂ}
     (C : BarnesContour ![a, b] ![(0 : ℂ)]) (hz : -z ∈ slitPlane) :
     Integrable (fun y : ℝ => I * barnesIntegrand a b c z ((C.baseline : ℂ) + I * (y : ℂ))) := by
@@ -245,6 +248,7 @@ theorem isIntegrable_barnesIntegrand {a b c z : ℂ}
   rw [Set.uIcc_of_le zero_le_one] at ht
   exact ⟨fun i k => C.avoids_left i k t ht, fun j k => C.avoids_right j k t ht⟩
 
+/-- Subtracting the partial integral leaves the two vertical tails. -/
 private theorem barnesContour_integral_sub_partialIntegral {m n : ℕ}
     {left : Fin m → ℂ} {right : Fin n → ℂ} (C : BarnesContour left right)
     {H : ℂ → ℂ} {T : ℝ} (hT : C.height ≤ T)
@@ -325,24 +329,11 @@ theorem tendstoLocallyUniformlyOn_barnesContour {a b c : ℂ}
 
 open TauCeti.Contour
 
-private theorem gauss_barnes_baseline_lt_zero {a b : ℂ}
-    (C : BarnesContour ![a, b] ![(0 : ℂ)]) : C.baseline < 0 := by
-  simpa only [Matrix.cons_val_zero, zero_re] using C.baseline_lt_right 0
-
-private theorem gauss_barnes_left_ne_natCast {a b : ℂ}
-    (C : BarnesContour ![a, b] ![(0 : ℂ)]) (i : Fin 2) (k n : ℕ) :
-    -(![a, b] : Fin 2 → ℂ) i - k ≠ (n : ℂ) := by
-  intro h
-  have H := C.separates_left i k
-  rw [h, natCast_re, ite_eq_left
-    ((gauss_barnes_baseline_lt_zero C).trans_le (Nat.cast_nonneg n))] at H
-  have hR := C.separates_right 0 n
-  simp only [Matrix.cons_val_zero, zero_add] at hR
-  exact zero_ne_one (hR.symm.trans H)
-
+/-- The plane with the two left pole sequences removed. -/
 private def gaussBarnesLeftDomain (a b : ℂ) : Set ℂ :=
   {s | ∀ i : Fin 2, ∀ k : ℕ, s ≠ -(![a, b] : Fin 2 → ℂ) i - k}
 
+/-- The complement of the left pole sequences is open. -/
 private theorem isOpen_gaussBarnesLeftDomain (a b : ℂ) :
     IsOpen (gaussBarnesLeftDomain a b) := by
   convert (BarnesResidue.isOpen_ne_sub_nat (-a)).inter
@@ -350,12 +341,7 @@ private theorem isOpen_gaussBarnesLeftDomain (a b : ℂ) :
   ext s
   simp [gaussBarnesLeftDomain, Fin.forall_fin_two]
 
-private theorem isOpen_gaussBarnesDomain (a b : ℂ) : IsOpen (gaussBarnesDomain a b) := by
-  have H := (BarnesResidue.isOpen_ne_sub_nat 0).preimage (continuous_neg (G := ℂ))
-  convert (isOpen_gaussBarnesLeftDomain a b).inter H using 1
-  ext s
-  simp [gaussBarnesDomain, gaussBarnesLeftDomain]
-
+/-- The factors other than Gamma of the negative argument are analytic off the left poles. -/
 private theorem analyticAt_barnesIntegrand_regularFactors {a b c z p : ℂ}
     (hz : -z ∈ slitPlane) (hp : p ∈ gaussBarnesLeftDomain a b) :
     AnalyticAt ℂ (fun s : ℂ =>
@@ -377,6 +363,7 @@ private theorem analyticAt_barnesIntegrand_regularFactors {a b c z p : ℂ}
       (differentiable_one_div_Gamma.analyticAt (c + p)).comp (analyticAt_const.add analyticAt_id)
   exact ((hA.mul hB).mul hC).mul (analyticAt_const.cpow analyticAt_id hz)
 
+/-- The Barnes integrand is holomorphic away from both pole families. -/
 private theorem differentiableOn_barnesIntegrand {a b c z : ℂ} (hz : -z ∈ slitPlane) :
     DifferentiableOn ℂ (barnesIntegrand a b c z) (gaussBarnesDomain a b) := by
   intro p hp
@@ -392,9 +379,11 @@ private theorem differentiableOn_barnesIntegrand {a b c z : ℂ} (hz : -z ∈ sl
   simp only [barnesIntegrand, div_eq_mul_inv, Pi.mul_apply, Function.comp_apply]
   ring
 
+/-- The negative of the residue of the Gauss integrand at the nonnegative integer `n`. -/
 private def rightBarnesCoefficient (a b c z : ℂ) (n : ℕ) : ℂ :=
   Gamma (a + n) * Gamma (b + n) / Gamma (c + n) * z ^ n / n.factorial
 
+/-- An isolated positive circle about a right pole extracts the signed residue. -/
 private theorem exists_rightBarnesCircle {a b c z : ℂ}
     (C : BarnesContour ![a, b] ![(0 : ℂ)]) (hz : -z ∈ slitPlane) (n : ℕ) :
     ∃ K : Cycle, K.IsIn (gaussBarnesDomain a b) ∧
@@ -404,7 +393,7 @@ private theorem exists_rightBarnesCircle {a b c z : ℂ}
   classical
   let p := (n : ℂ)
   have hp : p ∈ gaussBarnesLeftDomain a b :=
-    fun i k h => gauss_barnes_left_ne_natCast C i k n h.symm
+    fun i k h => C.leftPole_ne_natCast i k n h.symm
   obtain ⟨G, hG, hGp, hGoff⟩ := DLMF.Gamma.exists_Gamma_neg_regular_factor_nat n
   let f (s : ℂ) := Gamma (a + s) * Gamma (b + s) * (Gamma (c + s))⁻¹ * (-z) ^ s
   have hF : AnalyticAt ℂ (fun s => G s * f s) p :=
@@ -472,6 +461,7 @@ private theorem exists_rightBarnesCircle {a b c z : ℂ}
         ring
       _ = _ := by rw [hsign, mul_one]; rfl
 
+/-- Control complex powers along a vertical line by the argument of the base. -/
 private theorem norm_cpow_vertical_le {w : ℂ} (hw : w ≠ 0) (x y : ℝ) :
     ‖w ^ ((x : ℂ) + I * (y : ℂ))‖ ≤ ‖w‖ ^ x * Real.exp (|w.arg| * |y|) := by
   rw [norm_cpow_of_ne_zero hw, div_eq_mul_inv, ← Real.exp_neg]
@@ -481,17 +471,20 @@ private theorem norm_cpow_vertical_le {w : ℂ} (hw : w ≠ 0) (x y : ℝ) :
   apply Real.exp_le_exp.mpr
   simpa only [abs_mul] using neg_le_abs (w.arg * y)
 
+/-- The sine of a half-integral multiple of π has absolute value one. -/
 private theorem abs_sin_pi_halfInteger (N : ℕ) :
     |Real.sin (π * ((N : ℝ) + 1 / 2))| = 1 := by
   rw [show π * ((N : ℝ) + 1 / 2) = π / 2 + N * π by ring,
     Real.sin_add_nat_mul_pi, Real.sin_pi_div_two, mul_one, abs_pow, abs_neg, abs_one, one_pow]
 
+/-- No half-integer on the shifted contour equals a natural number. -/
 private theorem halfInteger_ne_natCast (N k : ℕ) : (N : ℝ) + 1 / 2 ≠ (k : ℝ) := by
   intro h
   have H : 2 * N + 1 = 2 * k := by
     exact_mod_cast (show 2 * (N : ℝ) + 1 = 2 * (k : ℝ) by linarith)
   omega
 
+/-- Bound the reflection factor on a vertical half-integer line by exponential decay. -/
 private theorem norm_pi_div_sin_neg_halfInteger (N : ℕ) (y : ℝ) :
     ‖(π : ℂ) / sin ((π : ℂ) * -(((N : ℝ) + 1 / 2 : ℝ) + I * (y : ℂ)))‖ ≤
       (2 * π) * Real.exp (-π * |y|) := by
@@ -507,6 +500,7 @@ private theorem norm_pi_div_sin_neg_halfInteger (N : ℕ) (y : ℝ) :
       rw [neg_mul, Real.exp_neg]
       ring
 
+/-- Construct a majorant for the integrand along the right closing line. -/
 private theorem exists_barnesIntegrand_right_majorant (a b c : ℂ) :
     ∃ M > 0, ∃ K : ℕ, ∃ R ≥ (1 : ℝ),
       ∀ N : ℕ, R ≤ (N : ℝ) + 1 / 2 →
@@ -573,6 +567,7 @@ private theorem exists_barnesIntegrand_right_majorant (a b c : ℂ) :
           (Real.rpow_nonneg (norm_nonneg _) _)) (Real.exp_pos _).le).trans_eq ?_
       ring
 
+/-- The shifted half-integer line lies in the regular domain beyond the left poles. -/
 private theorem gaussBarnesDomain_halfInteger (a b : ℂ) (N : ℕ)
     (ha : -a.re < (N : ℝ) + 1 / 2) (hb : -b.re < (N : ℝ) + 1 / 2) (y : ℝ) :
     (((N : ℝ) + 1 / 2 : ℝ) + I * (y : ℂ)) ∈ gaussBarnesDomain a b := by
@@ -585,6 +580,7 @@ private theorem gaussBarnesDomain_halfInteger (a b : ℂ) (N : ℕ)
     have h := congrArg re he
     exact halfInteger_ne_natCast N k (by simpa using h)
 
+/-- The integral over the right closing line tends to zero as the line moves to infinity. -/
 private theorem eventually_integral_barnesIntegrand_right {a b c z : ℂ}
     (hz : -z ∈ slitPlane) (hz₁ : ‖z‖ < 1) :
     (∀ᶠ N : ℕ in atTop, Integrable (fun y : ℝ =>
@@ -629,6 +625,7 @@ private theorem eventually_integral_barnesIntegrand_right {a b c z : ℂ}
   exact squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _)
     (h.mono fun N hN => hN.2) hLimit
 
+/-- Bound the integrand on the horizontal closing segments uniformly in the real coordinate. -/
 private theorem exists_norm_barnesIntegrand_horizontal_le {a b c z : ℂ}
     (hz : -z ∈ slitPlane) {l r : ℝ} (hlr : l ≤ r) :
     ∃ M > 0, ∃ K : ℕ, ∃ T : ℝ, ∀ x ∈ Icc l r, ∀ y : ℝ, T ≤ |y| →
@@ -691,6 +688,7 @@ private theorem exists_norm_barnesIntegrand_horizontal_le {a b c z : ℂ}
       rw [pow_add, pow_add, pow_add, ← hexp]
       ring
 
+/-- The two horizontal closing integrals tend to zero at large height. -/
 private theorem tendsto_integral_barnesIntegrand_horizontal {a b c z : ℂ}
     (hz : -z ∈ slitPlane) {l r : ℝ} (hlr : l ≤ r) {d : ℝ} (hd : |d| = 1) :
     Tendsto (fun T : ℝ => ∫ x in l..r,
@@ -714,199 +712,7 @@ private theorem tendsto_integral_barnesIntegrand_horizontal {a b c z : ℂ}
       simpa only [hDT, δ] using hbound x hx' (d * T) (by rwa [hDT]))
   exact H.trans_eq (by ring)
 
-private def gaussBarnesRectPoint (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * I
-
-@[simp] private theorem gaussBarnesRectPoint_re (x y : ℝ) : (gaussBarnesRectPoint x y).re = x := by
-  simp [gaussBarnesRectPoint]
-
-@[simp] private theorem gaussBarnesRectPoint_im (x y : ℝ) : (gaussBarnesRectPoint x y).im = y := by
-  simp [gaussBarnesRectPoint]
-
-private theorem gaussBarnes_badPoint {a b q : ℂ} (hq : q ∉ gaussBarnesDomain a b) :
-    (∃ (i : Fin 2) (k : ℕ), q = -(![a, b] : Fin 2 → ℂ) i - k) ∨ ∃ k : ℕ, q = (k : ℂ) := by
-  classical
-  by_contra h
-  obtain ⟨hl, hr⟩ := not_or.mp h
-  exact hq ⟨fun i k e => hl ⟨i, k, e⟩, fun j k e => by
-    apply hr ⟨k, ?_⟩
-    fin_cases j
-    simpa using e⟩
-
-private theorem gaussBarnes_rect_winding {l r T : ℝ} (hlr : l < r) (hT : 0 < T)
-    {q : ℂ} (hqL : q.re ≠ l) (hqR : q.re ≠ r) (hqY : |q.im| < T) :
-    let A := gaussBarnesRectPoint l (-T)
-    let B := gaussBarnesRectPoint r T
-    q ∉ frontier (Rectangle A B) ∧
-      Cycle.windingNumber q ((rectPolygon A B).contourCycle) =
-        if l < q.re ∧ q.re < r then 1 else 0 := by
-  classical
-  intro A B
-  have hY : -T < T := by linarith
-  have hInt : q ∈ Ioo A.re B.re ×ℂ Ioo A.im B.im ↔ l < q.re ∧ q.re < r := by
-    simp [A, B, mem_reProdIm, (abs_lt.mp hqY).1, (abs_lt.mp hqY).2]
-  have hClosed : q ∈ Rectangle A B ↔ l < q.re ∧ q.re < r := by
-    simp [A, B, Rectangle, mem_reProdIm, uIcc_of_le hlr.le, uIcc_of_le hY.le,
-      (abs_lt.mp hqY).1.le, (abs_lt.mp hqY).2.le, lt_iff_le_and_ne, hqL.symm, hqR]
-  have hw : Cycle.windingNumber q ((rectPolygon A B).contourCycle) =
-      windingNumber (rectBoundary A B) 0 4 q := by
-    rw [Polygon.contourCycle_def, Polygon.contourCurve_def, Cycle.windingNumber_of_raw,
-      Nat.cast_ofNat, ← rectBoundary_def]
-  rw [hw]
-  by_cases h : l < q.re ∧ q.re < r
-  · have H : q ∈ interior (Rectangle A B) := by
-      rw [interior_rectangle (by simpa only [A, B, gaussBarnesRectPoint_re] using hlr.le)
-        (by simpa only [A, B, gaussBarnesRectPoint_im] using hY.le)]
-      exact hInt.mpr h
-    exact ⟨disjoint_left.1 disjoint_interior_frontier H,
-      (windingNumber_rectBoundary_eq_one (hInt.mpr h)).trans (ite_eq_left h).symm⟩
-  · have H : q ∉ Rectangle A B := fun hq => h (hClosed.mp hq)
-    exact ⟨fun hq => H ((isClosed_rectangle A B).frontier_subset hq),
-      (windingNumber_rectBoundary_eq_zero H).trans (ite_eq_right h).symm⟩
-
-private theorem gaussBarnes_rect_pole_geometry {a b : ℂ}
-    (C : BarnesContour ![a, b] ![(0 : ℂ)]) (N : ℕ) {T : ℝ} (hT : C.height < T)
-    (ha : -a.re < (N : ℝ) + 1 / 2) (hb : -b.re < (N : ℝ) + 1 / 2)
-    {q : ℂ} (hq : q ∉ gaussBarnesDomain a b) :
-    q.re ≠ C.baseline ∧ q.re ≠ (N : ℝ) + 1 / 2 ∧ |q.im| < T := by
-  rcases gaussBarnes_badPoint hq with ⟨i, k, rfl⟩ | ⟨k, rfl⟩
-  · refine ⟨(C.baseline_ne_left i k).symm, ?_, ?_⟩
-    · have hlt : (-(![a, b] : Fin 2 → ℂ) i - k).re < (N : ℝ) + 1 / 2 := by
-        fin_cases i <;> simp <;> linarith [Nat.cast_nonneg (α := ℝ) k]
-      exact hlt.ne
-    · exact (by simpa only [sub_im, natCast_im, sub_zero, neg_im, abs_neg] using
-        C.left_height i : |(-(![a, b] : Fin 2 → ℂ) i - k).im| < C.height).trans hT
-  · simp only [natCast_re, natCast_im, abs_zero]
-    exact ⟨((gauss_barnes_baseline_lt_zero C).trans_le (Nat.cast_nonneg k)).ne',
-      (halfInteger_ne_natCast N k).symm, C.height_pos.trans hT⟩
-
-private theorem gaussBarnesDomain_baseline {a b : ℂ} (C : BarnesContour ![a, b] ![(0 : ℂ)])
-    (y : ℝ) : ((C.baseline : ℂ) + I * (y : ℂ)) ∈ gaussBarnesDomain a b := by
-  constructor
-  · intro i k he
-    exact C.baseline_ne_left i k (by simpa using congrArg re he)
-  · intro j k he
-    have H := congrArg re he
-    fin_cases j
-    simp at H
-    linarith [gauss_barnes_baseline_lt_zero C, Nat.cast_nonneg (α := ℝ) k]
-
-private theorem natCast_lt_halfInteger_iff (k N : ℕ) :
-    (k : ℝ) < (N : ℝ) + 1 / 2 ↔ k ≤ N := by
-  constructor
-  · intro h
-    by_contra h'
-    have H : (N : ℝ) + 1 ≤ (k : ℝ) := by exact_mod_cast not_le.mp h'
-    linarith
-  · intro h
-    have H : (k : ℝ) ≤ (N : ℝ) := by exact_mod_cast h
-    linarith
-
-private theorem gaussBarnes_finite_right_closure {a b c z : ℂ}
-    (C : BarnesContour ![a, b] ![(0 : ℂ)]) (hz : -z ∈ slitPlane) (N : ℕ)
-    (ha : -a.re < (N : ℝ) + 1 / 2) (hb : -b.re < (N : ℝ) + 1 / 2) {T : ℝ}
-    (hT : C.height < T) :
-    let H := barnesIntegrand a b c z
-    let r := (N : ℝ) + 1 / 2
-    C.partialIntegral H T + (∫ x in C.baseline..r, H ((x : ℂ) + I * (T : ℂ))) -
-      (∫ x in C.baseline..r, H ((x : ℂ) + I * (-T : ℝ))) -
-      (∫ y in -T..T, I * H ((r : ℂ) + I * (y : ℂ))) =
-        (2 * (π : ℂ) * I) * ∑ k ∈ Finset.range (N + 1), rightBarnesCoefficient a b c z k := by
-  classical
-  intro H r
-  let Ω := gaussBarnesDomain a b
-  let A := gaussBarnesRectPoint C.baseline (-T)
-  let B := gaussBarnesRectPoint r T
-  let Q := (rectPolygon A B).contourCycle
-  have hT₀ := C.height_pos.trans hT
-  have hr₀ : 0 < r := by dsimp only [r]; positivity
-  have hlr := (gauss_barnes_baseline_lt_zero C).trans hr₀
-  have hQtrace : Cycle.trace Q = frontier (Rectangle A B) := by
-    dsimp only [Q]
-    rw [Polygon.trace_contourCycle, boundary_rectPolygon]
-  have hpoles (q : ℂ) (hq : q ∉ Ω) :
-      q ∉ Cycle.trace Q ∧ Cycle.windingNumber q Q =
-        if C.baseline < q.re ∧ q.re < r then 1 else 0 := by
-    obtain ⟨h₁, h₂, h₃⟩ := gaussBarnes_rect_pole_geometry C N hT ha hb hq
-    simpa only [hQtrace, Q, A, B] using gaussBarnes_rect_winding hlr hT₀ h₁ h₂ h₃
-  have hQ : Q.IsIn Ω := Cycle.isIn_iff.mpr fun q hq => by
-    by_contra hq'
-    exact (hpoles q hq').1 hq
-  have hC (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : C.curve t ∈ Ω :=
-    ⟨fun i k => C.avoids_left i k t ht, fun j k => C.avoids_right j k t ht⟩
-  have hBase := gaussBarnesDomain_baseline C
-  have hCorr := C.isIn_correctionCycle hC (fun t _ => hBase t)
-  choose K hKin hKw hKi using (fun k : ℕ => exists_rightBarnesCircle (c := c) C hz k)
-  let S := ∑ k ∈ Finset.range (N + 1), K k
-  have hS : Cycle.IsIn S Ω := Cycle.isIn_iff.mpr ((Cycle.trace_sum_subset _ _).trans
-    (iUnion₂_subset fun k _ => Cycle.isIn_iff.mp (hKin k)))
-  have hIn : Cycle.IsIn (C.correctionCycle - Q + S) Ω := by
-    rw [sub_eq_add_neg]
-    exact (hCorr.add (Cycle.isIn_neg_iff.mpr hQ)).add hS
-  have hW : Cycle.IsNullHomologous (C.correctionCycle - Q + S) Ω := by
-    refine Cycle.isNullHomologous_iff.mpr fun q hq => ?_
-    have hQw := (hpoles q hq).2
-    have hqRe := (gaussBarnes_rect_pole_geometry C N hT ha hb hq).1
-    have hCw := C.windingNumber_correctionCycle hqRe (fun t ht h =>
-      hq (h ▸ hC t ht))
-    rw [map_add, map_sub, hCw, hQw]
-    have hSw : Cycle.windingNumber q S =
-        ∑ k ∈ Finset.range (N + 1), if q = (k : ℂ) then 1 else 0 := by
-      simp only [S, map_sum, hKw _ q hq]
-    rw [hSw]
-    rcases gaussBarnes_badPoint hq with ⟨i, k, rfl⟩ | ⟨k, rfl⟩
-    · have hqr : (-(![a, b] : Fin 2 → ℂ) i - k).re < r := by
-        dsimp only [r]
-        fin_cases i <;> simp <;> linarith [Nat.cast_nonneg (α := ℝ) k]
-      simp only [C.separates_left i k, hqr, and_true,
-        gauss_barnes_left_ne_natCast C i k, ite_false, Finset.sum_const_zero, add_zero,
-        sub_self]
-    · have hcl : C.baseline < (k : ℝ) := (gauss_barnes_baseline_lt_zero C).trans_le
-        (Nat.cast_nonneg _)
-      have hR := C.separates_right 0 k
-      simp only [Matrix.cons_val_zero, zero_add] at hR
-      rw [hR]
-      simp only [natCast_re, hcl, true_and, r, natCast_lt_halfInteger_iff, Nat.cast_inj]
-      by_cases h : k ≤ N <;> simp [h, Finset.mem_range]
-  have hInt := Cycle.homologyCauchyTheorem (isOpen_gaussBarnesDomain a b) hIn
-    (differentiableOn_barnesIntegrand (c := c) hz) hW
-  change Cycle.integral H (C.correctionCycle - Q + S) = 0 at hInt
-  rw [map_add, map_sub] at hInt
-  have hSi : Cycle.integral H S =
-      ∑ k ∈ Finset.range (N + 1), -(2 * (π : ℂ) * I) * rightBarnesCoefficient a b c z k := by
-    simp only [S, map_sum]
-    exact Finset.sum_congr rfl fun k _ => hKi k
-  have hQcont : ContinuousOn H (frontier (Rectangle A B)) :=
-    (continuousOn_barnesIntegrand hz).mono (hQtrace ▸ Cycle.isIn_iff.mp hQ)
-  have hQi : Cycle.integral H Q =
-      (∫ x in C.baseline..r, H ((x : ℂ) + I * (-T : ℝ))) -
-        (∫ x in C.baseline..r, H ((x : ℂ) + I * (T : ℂ))) +
-        (∫ y in -T..T, I * H ((r : ℂ) + I * (y : ℂ))) -
-        (∫ y in -T..T, I * H ((C.baseline : ℂ) + I * (y : ℂ))) := by
-    dsimp only [Q]
-    rw [Polygon.contourCycle_def, Polygon.contourCurve_def, Cycle.integral_of_raw,
-      Nat.cast_ofNat, ← rectBoundary_def, integral_rectBoundary hQcont]
-    have hcomm (y : ℝ) : (y : ℂ) * I = I * (y : ℂ) := mul_comm _ _
-    simp only [A, B, gaussBarnesRectPoint_re, gaussBarnesRectPoint_im, smul_eq_mul, hcomm,
-      ← intervalIntegral.integral_const_mul]
-  have hcH : ContinuousOn H Ω := continuousOn_barnesIntegrand hz
-  have hCi := C.integral_correctionCycle (f := H)
-    (hcH.mono (mapsTo_iff_image_subset.mp hC))
-    (hcH.mono (image_subset_iff.mpr fun y _ => hBase y))
-  have hI := integrable_barnesIntegrand_baseline (c := c) C hz
-  have hsum : (∫ y in -T..(-C.height), I * H ((C.baseline : ℂ) + I * (y : ℂ))) +
-      (∫ y in -C.height..C.height, I * H ((C.baseline : ℂ) + I * (y : ℂ))) +
-      (∫ y in C.height..T, I * H ((C.baseline : ℂ) + I * (y : ℂ))) =
-      ∫ y in -T..T, I * H ((C.baseline : ℂ) + I * (y : ℂ)) := by
-    rw [intervalIntegral.integral_add_adjacent_intervals hI.intervalIntegrable
-      hI.intervalIntegrable, intervalIntegral.integral_add_adjacent_intervals
-      hI.intervalIntegrable hI.intervalIntegrable]
-  have hmid : (∫ t in (0 : ℝ)..1, deriv C.curve t * H (C.curve t)) =
-      (∫ t in (0 : ℝ)..1, H (C.curve t) * deriv C.curve t) :=
-    intervalIntegral.integral_congr fun t _ => mul_comm _ _
-  rw [hCi, hmid, hQi, hSi, ← Finset.mul_sum] at hInt
-  simp only [BarnesContour.partialIntegral_def]
-  linear_combination hInt + hsum
-
+/-- Apply the general right closure formula with the Gauss residues and horizontal tail bounds. -/
 private theorem gaussBarnes_right_closure {a b c z : ℂ}
     (C : BarnesContour ![a, b] ![(0 : ℂ)]) (hz : -z ∈ slitPlane) (N : ℕ)
     (ha : -a.re < (N : ℝ) + 1 / 2) (hb : -b.re < (N : ℝ) + 1 / 2)
@@ -916,34 +722,43 @@ private theorem gaussBarnes_right_closure {a b c z : ℂ}
       (∫ y : ℝ, I * barnesIntegrand a b c z (((N : ℝ) + 1 / 2 : ℝ) + I * (y : ℂ))) =
         (2 * (π : ℂ) * I) * ∑ k ∈ Finset.range (N + 1), rightBarnesCoefficient a b c z k := by
   let r := (N : ℝ) + 1 / 2
-  have hbr : C.baseline ≤ r := (gauss_barnes_baseline_lt_zero C).le.trans
+  have hbr : C.baseline ≤ r := C.baseline_lt_zero_of_right_zero.le.trans
     (by dsimp only [r]; positivity)
   have hc := (tendstoLocallyUniformlyOn_barnesContour (c := c) C).tendsto_at hz
   have ht := tendsto_integral_barnesIntegrand_horizontal (a := a) (b := b) (c := c)
     hz hbr (d := 1) (by simp)
   have hl := tendsto_integral_barnesIntegrand_horizontal (a := a) (b := b) (c := c)
     hz hbr (d := -1) (by simp)
-  have hr := intervalIntegral_tendsto_integral hi
-    (tendsto_neg_atTop_atBot : Tendsto (fun t : ℝ => -t) atTop atBot) tendsto_id
-  have hlim := ((hc.add ht).sub hl).sub hr
-  simp only [add_zero, sub_zero, one_mul, neg_one_mul] at hlim
-  have he := (eventually_gt_atTop C.height).mono fun T hT =>
-    gaussBarnes_finite_right_closure (c := c) C hz N ha hb hT
-  exact tendsto_nhds_unique (hlim.congr' he) tendsto_const_nhds
+  have hd : gaussBarnesDomain a b = BarnesContour.poleAvoidanceDomain ![a, b] := by
+    ext x
+    simp [gaussBarnesDomain, BarnesContour.poleAvoidanceDomain]
+  refine C.right_closure (coeff := rightBarnesCoefficient a b c z) ?_
+    (integrable_barnesIntegrand_baseline C hz) ?_ N ?_ hi hc ?_ ?_
+  · rw [← hd]
+    exact differentiableOn_barnesIntegrand hz
+  · rw [← hd]
+    exact exists_rightBarnesCircle C hz
+  · intro i
+    fin_cases i
+    · simpa using ha
+    · simpa using hb
+  · simpa only [one_mul] using ht
+  · simpa only [neg_one_mul] using hl
 
+/-- The right residues sum to the regularized Gauss function times the two Gamma factors. -/
 private theorem hasSum_rightBarnesCoefficient {a b c z : ℂ}
     (C : BarnesContour ![a, b] ![(0 : ℂ)]) (hz : ‖z‖ < 1) :
     HasSum (rightBarnesCoefficient a b c z)
       (Gamma a * Gamma b * regularizedGaussHGFun a b c z) := by
   have ha (k : ℕ) : a ≠ -(k : ℂ) := by
     intro e
-    apply gauss_barnes_left_ne_natCast C 0 k 0
+    apply C.leftPole_ne_natCast 0 k 0
     simp only [Matrix.cons_val_zero, Nat.cast_zero]
     rw [e]
     ring
   have hb (k : ℕ) : b ≠ -(k : ℂ) := by
     intro e
-    apply gauss_barnes_left_ne_natCast C 1 k 0
+    apply C.leftPole_ne_natCast 1 k 0
     simp only [Matrix.cons_val_one, Matrix.cons_val_zero, Nat.cast_zero]
     rw [e]
     ring
@@ -985,6 +800,8 @@ theorem hasSum_barnesContour_right_residues {a b c z : ℂ}
   change HasSum (rightBarnesCoefficient a b c z) (C.integral H / κ)
   exact hE ▸ hs
 
+/-- Differentiate the parameter integral on the plane where the negative argument avoids the cut.
+-/
 private theorem differentiableOn_barnes_param_integral {γ : ℝ → ℂ} {g : ℝ → ℂ} {l r : ℝ}
     (hγ : ContinuousOn γ (uIcc l r)) (hg : IntervalIntegrable g volume l r) :
     DifferentiableOn ℂ (fun z : ℂ => ∫ t in l..r, g t * (-z) ^ γ t)
@@ -1017,6 +834,7 @@ private theorem differentiableOn_barnes_param_integral {γ : ℝ → ℂ} {g : �
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hM (w, t) ⟨hw, uIoc_subset_uIcc ht⟩) (norm_nonneg _)
 
+/-- The Barnes integral is analytic on the principal domain for the negative argument. -/
 private theorem analyticOnNhd_barnesContour_integral {a b c : ℂ}
     (C : BarnesContour ![a, b] ![(0 : ℂ)]) :
     AnalyticOnNhd ℂ (fun z : ℂ => C.integral (barnesIntegrand a b c z))
@@ -1097,7 +915,7 @@ theorem regularizedGaussHypergeometric_eq_barnesContour {a b c z : ℂ}
     fun w hw => (analyticOnNhd_barnesContour_integral (c := c) C w hw).div_const
   have hs (i : Fin 2) (n : ℕ) : (![a, b] : Fin 2 → ℂ) i ≠ -(n : ℂ) := by
     intro he
-    apply gauss_barnes_left_ne_natCast C i n 0
+    apply C.leftPole_ne_natCast i n 0
     rw [he, neg_neg, sub_self, Nat.cast_zero]
   have hA : Gamma a ≠ 0 := Gamma_ne_zero (by simpa using hs 0)
   have hB : Gamma b ≠ 0 := Gamma_ne_zero (by simpa using hs 1)

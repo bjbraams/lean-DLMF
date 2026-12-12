@@ -25,7 +25,7 @@ including the constants `(2/π)(log 2z + γ)`.
 
 ## Main results
 
-* `IntegratedStruve.term_hasDerivAt`, `IntegratedStruve.term_zero`: the terms of the expansion of
+* `IntegratedStruve.hasDerivAt_term`, `IntegratedStruve.term_zero`: the terms of the expansion of
   `∫₀^z 𝐊₀` differentiate to those of `𝐊₀`.
 * `struveK_primitive_asymptotic`: the expansion DLMF 11.6.3.
 * `IntegratedStruve.primitive_M_ofReal`: Fubini for the primitive of `𝐌₀` on the positive axis.
@@ -75,7 +75,7 @@ theorem IntegratedStruve.Gamma_half_sub_nat (s : ℕ) :
 
 /-- The `k = j+1` term of the expansion of `∫₀^z 𝐊₀` differentiates to the `k`-th term of the
 expansion of `𝐊₀` (DLMF 11.6.1 with `ν = 0`). -/
-theorem IntegratedStruve.term_hasDerivAt (j : ℕ) {z : ℂ} (hz : z ≠ 0) :
+theorem IntegratedStruve.hasDerivAt_term (j : ℕ) {z : ℂ} (hz : z ≠ 0) :
     HasDerivAt (fun w : ℂ => 2 / π * ((-1) ^ (j + 1 + 1) * ((2 * (j + 1)).factorial : ℂ) *
       (2 * (j + 1) - 1).factorial / (((j + 1).factorial : ℂ) ^ 2 * (2 * w) ^ (2 * (j + 1)))))
       (struveAsymptoticTerm 0 z (j + 1)) z := by
@@ -205,7 +205,7 @@ theorem struveK_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π)
       field_simp
     have hsum : HasDerivAt (fun w => ∑ j ∈ Finset.range N, c j w)
         (∑ j ∈ Finset.range N, struveAsymptoticTerm 0 z (j + 1)) z :=
-      HasDerivAt.fun_sum fun j _ => IntegratedStruve.term_hasDerivAt j hz0
+      HasDerivAt.fun_sum fun j _ => IntegratedStruve.hasDerivAt_term j hz0
     convert ((IntegratedStruve.hasDerivAt hz).sub hlog).sub hsum using 1
     rw [Finset.sum_range_succ', IntegratedStruve.term_zero hz0]
     ring
@@ -665,7 +665,7 @@ theorem struveM_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π 
       field_simp
     have hsum : HasDerivAt (fun w => ∑ j ∈ Finset.range N, (-1) ^ (j + 1 + 1) * c j w)
         (∑ j ∈ Finset.range N, (-1) ^ (j + 1 + 1) * struveAsymptoticTerm 0 z (j + 1)) z :=
-      HasDerivAt.fun_sum fun j _ => (IntegratedStruve.term_hasDerivAt j hz0).const_mul _
+      HasDerivAt.fun_sum fun j _ => (IntegratedStruve.hasDerivAt_term j hz0).const_mul _
     convert ((IntegratedStruve.hasDerivAt_M z).add hlog).sub hsum using 1
     rw [Finset.sum_range_succ', IntegratedStruve.term_zero hz0]
     ring

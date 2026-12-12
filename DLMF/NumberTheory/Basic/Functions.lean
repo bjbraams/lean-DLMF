@@ -146,10 +146,13 @@ theorem nthPrime_isEquivalent :
   have hlog := hn.log tendsto_natCast_atTop_atTop
   exact h.trans (hn.mul hlog)
 
-/-- DLMF 27.2.5: `⌊1/n⌋ = 1` for `n = 1` and `0` for `n > 1`. -/
-@[dlmf 27.2.E5]
-theorem floor_one_div {n : ℕ} (hn : 0 < n) :
+/-- The floor of `1/n` detects `n = 1` for every natural number. This is stronger than DLMF,
+which assumes `n > 0` in 27.2.5. At zero, totalized division gives zero. -/
+@[dlmf 27.2.E5 "stronger than DLMF: includes n = 0"]
+theorem floor_one_div' (n : ℕ) :
     ⌊(1 : ℝ) / n⌋ = if n = 1 then 1 else 0 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
   split_ifs with h
   · subst h; simp
   · rw [Int.floor_eq_iff]
@@ -159,6 +162,12 @@ theorem floor_one_div {n : ℕ} (hn : 0 < n) :
     rw [div_lt_iff₀ hpos]
     push_cast
     linarith
+
+/-- DLMF 27.2.5: `⌊1/n⌋ = 1` for `n = 1` and `0` for `n > 1`. -/
+@[dlmf 27.2.E5]
+theorem floor_one_div {n : ℕ} (_hn : 0 < n) :
+    ⌊(1 : ℝ) / n⌋ = if n = 1 then 1 else 0 :=
+  floor_one_div' n
 
 /-- DLMF 27.2.6: `φ_k(n) = ∑_{(m,n)=1} m^k`, the sum of the `k`th powers of the positive
 integers `m ≤ n` that are relatively prime to `n`. -/
@@ -305,6 +314,12 @@ theorem sigmaCpow_zero (n : ℕ) : sigmaCpow 0 n = (σ 0 n : ℂ) := by
 def jordanTotient (k n : ℕ) : ℕ :=
   ((Fintype.piFinset fun _ : Fin k ↦ Finset.Icc 1 n).filter
     fun d ↦ (Finset.univ.gcd d).Coprime n).card
+
+/-- Jordan’s totient vanishes at zero for every order, including order zero. -/
+lemma jordanTotient_zero_right (k : ℕ) : jordanTotient k 0 = 0 := by
+  rcases k with _ | k
+  · decide
+  · simp [jordanTotient]
 
 /-- §27.2(i) after 27.2.11: `J₁(n) = φ(n)`. -/
 @[dlmf 27.2.E11]

@@ -35,6 +35,7 @@ open scoped Topology
 
 namespace DLMF.Hypergeometric
 
+/-- The normalized Gauss coefficient tends to the quotient of Gamma factors. -/
 private theorem tendsto_gaussCoeff_normalized {a b c : ℂ}
     (hc : ∀ k : ℕ, c ≠ -k) :
     Tendsto (fun n : ℕ => gaussHypergeometricCoeff a b c n / (n : ℂ) ^ (a + b - c - 1))
@@ -55,6 +56,7 @@ private theorem tendsto_gaussCoeff_normalized {a b c : ℂ}
     filter_upwards [eventually_gt_atTop k] with n hn
     simp [gaussHypergeometricCoeff, pochhammer_neg_nat_eq_zero hn]
 
+/-- Positive real part excludes all nonpositive integers. -/
 private theorem not_neg_nat_of_re_pos {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
     s ≠ -(n : ℂ) := by
   intro he
@@ -62,8 +64,10 @@ private theorem not_neg_nat_of_re_pos {s : ℂ} (hs : 0 < s.re) (n : ℕ) :
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   linarith
 
+/-- The binomial coefficient weight for the endpoint comparison series. -/
 private def binomialWeight (s : ℂ) (n : ℕ) : ℂ := pochhammer s n / n.factorial
 
+/-- After division by the leading power the binomial weight tends to reciprocal Gamma. -/
 private theorem tendsto_binomialWeight_normalized {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun n : ℕ => binomialWeight s n / (n : ℂ) ^ (s - 1))
       atTop (𝓝 (1 / Gamma s)) := by
@@ -77,6 +81,7 @@ private theorem tendsto_binomialWeight_normalized {s : ℂ} (hs : 0 < s.re) :
   rw [binomialWeight, gaussHypergeometricCoeff, pochhammer_nat_one]
   field_simp
 
+/-- Summing binomial weights increases the parameter by one. -/
 private theorem sum_binomialWeight_succ (s : ℂ) (n : ℕ) :
     ∑ k ∈ range (n + 1), binomialWeight s k = binomialWeight (s + 1) n := by
   induction n with
@@ -89,6 +94,7 @@ private theorem sum_binomialWeight_succ (s : ℂ) (n : ℕ) :
     field_simp
     ring
 
+/-- The normalized binomial partial sum tends to the shifted reciprocal Gamma value. -/
 private theorem tendsto_sum_binomialWeight_normalized {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun n : ℕ => (∑ k ∈ range n, binomialWeight s k) / (n : ℂ) ^ s)
       atTop (𝓝 (1 / Gamma (s + 1))) := by
@@ -119,6 +125,7 @@ private theorem tendsto_sum_binomialWeight_normalized {s : ℂ} (hs : 0 < s.re) 
         field_simp; ring]
     field_simp
 
+/-- For a positive real parameter the binomial weight agrees with its norm after embedding. -/
 private theorem ofReal_norm_binomialWeight {r : ℝ} (hr : 0 ≤ r) (n : ℕ) :
     (↑‖binomialWeight (r : ℂ) n‖ : ℂ) = binomialWeight (r : ℂ) n := by
   have hP (n : ℕ) : ∃ t : ℝ, 0 ≤ t ∧ pochhammer (r : ℂ) n = t := by
@@ -132,11 +139,13 @@ private theorem ofReal_norm_binomialWeight {r : ℝ} (hr : 0 ≤ r) (n : ℕ) :
   rw [binomialWeight, he, ← ofReal_natCast, ← ofReal_div, norm_real, Real.norm_of_nonneg]
   positivity
 
+/-- The norm of a positive integer power depends only on the real part of its exponent. -/
 private theorem norm_natCast_cpow_eventually_eq {s t : ℂ} (h : s.re = t.re) :
     (fun n : ℕ => ‖(n : ℂ) ^ s‖) =ᶠ[atTop] fun n => ‖(n : ℂ) ^ t‖ := by
   filter_upwards [eventually_gt_atTop 0] with n hn
   simpa only [norm_natCast_cpow_of_pos hn] using congrArg (fun x : ℝ => (n : ℝ) ^ x) h
 
+/-- Complex powers with positive real exponent part grow without bound in norm. -/
 private theorem tendsto_norm_natCast_cpow_atTop {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun n : ℕ => ‖(n : ℂ) ^ s‖) atTop atTop := by
   refine ((tendsto_rpow_atTop hs).comp tendsto_natCast_atTop_atTop).congr' ?_
@@ -240,6 +249,7 @@ theorem tendsto_sum_gaussHypergeometricCoeff_div_cpow {a b c : ℂ}
   simpa only [K, s, div_div] using tendsto_sum_div_of_approximation
     (hsmall.trans_isBigO hW) (fun n => norm_nonneg _) hdiv hsumO hsumv'
 
+/-- Harmonic partial sums divided by the logarithm tend to one. -/
 private theorem tendsto_sum_natCast_inv_div_log :
     Tendsto (fun n : ℕ => (∑ k ∈ range n, (k : ℝ)⁻¹) / Real.log n)
       atTop (𝓝 1) := by

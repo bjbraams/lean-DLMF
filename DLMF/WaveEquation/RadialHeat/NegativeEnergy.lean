@@ -25,14 +25,18 @@ open scoped Interval Topology
 
 namespace DLMF.WaveEquation
 
+/-- Radial space-time points with strictly positive time. -/
 private def radialPositiveTimes : Set (ℝ × ℝ) := {p | 0 < p.2}
 
+/-- The positive-time domain is open. -/
 private theorem isOpen_radialPositiveTimes : IsOpen radialPositiveTimes :=
   isOpen_lt continuous_const continuous_snd
 
+/-- Radially weighted integral of the penalty for negative values. -/
 private def radialNegativeEnergy (w : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ r in (0 : ℝ)..1, r * negativePenalty (w r t)
 
+/-- The integral giving the rate of change of the negative energy is nonpositive. -/
 private theorem radialNegativeEnergyDerivative_nonpos {w wr wt : ℝ → ℝ → ℝ} {t : ℝ}
     (hw : ∀ r, HasDerivAt (fun x => w x t) (wr r t) r)
     (hwr : Continuous (fun r => wr r t)) (hwt : Continuous (fun r => wt r t))
@@ -68,6 +72,7 @@ private theorem radialNegativeEnergyDerivative_nonpos {w wr wt : ℝ → ℝ →
     exact mul_nonneg (mul_nonneg hr.1 (negativePenaltySecond_nonneg _)) (sq_nonneg _)
   linarith
 
+/-- The negative energy cannot increase along the radial heat flow. -/
 private theorem radialNegativeEnergy_le {w wr wt : ℝ → ℝ → ℝ}
     (hw : ContinuousOn (fun p : ℝ × ℝ => w p.1 p.2) radialPositiveTimes)
     (hwt : ContinuousOn (fun p : ℝ × ℝ => wt p.1 p.2) radialPositiveTimes)
@@ -124,6 +129,8 @@ private theorem radialNegativeEnergy_le {w wr wt : ℝ → ℝ → ℝ}
   exact neg_nonneg.mpr (radialNegativeEnergyDerivative_nonpos (fun r => hspace r y hy')
     (hwr y hy') hcont (fun r hr => hflux r hr y hy') (hboundary y hy'))
 
+/-- Vanishing initial negative energy implies pointwise nonnegativity of the radial heat solution.
+-/
 private theorem nonneg_of_tendsto_radialNegativeEnergy {w wr wt : ℝ → ℝ → ℝ}
     (hw : ContinuousOn (fun p : ℝ × ℝ => w p.1 p.2) radialPositiveTimes)
     (hwt : ContinuousOn (fun p : ℝ × ℝ => wt p.1 p.2) radialPositiveTimes)

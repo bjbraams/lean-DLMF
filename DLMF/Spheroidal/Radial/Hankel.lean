@@ -88,6 +88,7 @@ private lemma spheroidalPsi_recurrence {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4
   · linear_combination (-((π : ℂ) / (2 * w)) ^ (1 / 2 : ℂ)) * (hJ + I * hY)
   · linear_combination (-((π : ℂ) / (2 * w)) ^ (1 / 2 : ℂ)) * (hJ - I * hY)
 
+/-- Product of the two principal half-order prefactors. -/
 private lemma halfOrder_prefactor_mul {w : ℂ} (hw : w ≠ 0) :
     ((π : ℂ) / (2 * w)) ^ (1 / 2 : ℂ) * (2 / ((π : ℂ) * w)) ^ (1 / 2 : ℂ) = w⁻¹ := by
   let a : ℝ := π / 2
@@ -107,6 +108,7 @@ private lemma halfOrder_prefactor_mul {w : ℂ} (hw : w ≠ 0) :
     ((Real.log b : ℂ) + log w⁻¹) * (1 / 2) = log w⁻¹ by linear_combination hlog / 2,
     exp_log hi]
 
+/-- Convert half-order identities to spherical normalization. -/
 private lemma sphericalHalfOrder {w s : ℂ} (hw : w ≠ 0) {H : ℂ → ℂ}
     (hH₀ : H (1 / 2) = -s * (2 / ((π : ℂ) * w)) ^ (1 / 2 : ℂ) * exp (s * w))
     (hHneg : H (-(1 / 2)) = (2 / ((π : ℂ) * w)) ^ (1 / 2 : ℂ) * exp (s * w))
@@ -129,6 +131,7 @@ private lemma sphericalHalfOrder {w s : ℂ} (hw : w ≠ 0) {H : ℂ → ℂ}
   rw [hzero, hminus] at hh
   linear_combination -hh
 
+/-- Base cases for the two spherical Hankel waves on the slit plane. -/
 private lemma spheroidalPsi_hankel_base {j : ℕ} (hj : j = 3 ∨ j = 4) {w : ℂ}
     (hw : w ∈ slitPlane) :
     let s : ℂ := if j = 3 then I else -I
@@ -150,11 +153,13 @@ private lemma spheroidalPsi_hankel_base {j : ℕ} (hj : j = 3 ∨ j = 4) {w : �
     simpa [spheroidalPsi, spheroidalCylinder, hankelH2,
       show (1 + 2⁻¹ : ℂ) = 3 / 2 by ring] using hb
 
+/-- Polynomial factor of a spherical Hankel wave in the reciprocal argument. -/
 private def hankelPolynomial (s : ℂ) : ℕ → ℂ → ℂ
   | 0, _ => 1
   | 1, u => 1 + s * u
   | N + 2, u => hankelPolynomial s N u + s * (2 * N + 3) * u * hankelPolynomial s (N + 1) u
 
+/-- Polynomial representation of each spherical Hankel wave on the slit plane. -/
 private lemma spheroidalPsi_hankel_eq {j : ℕ} (hj : j = 3 ∨ j = 4) {w : ℂ}
     (hw : w ∈ slitPlane) (N : ℕ) :
     let s : ℂ := if j = 3 then I else -I
@@ -178,18 +183,22 @@ private lemma spheroidalPsi_hankel_eq {j : ℕ} (hj : j = 3 ∨ j = 4) {w : ℂ}
     linear_combination he
 
 
+/-- Product majorant for the Hankel polynomials on a disk. -/
 private def hankelPolynomialMajorant (R : ℝ) (N : ℕ) : ℝ :=
   ∏ i ∈ Finset.range N, ((2 * (i : ℝ) + 1) * R + 1)
 
+/-- Recurrence for the product majorant. -/
 private lemma hankelPolynomialMajorant_succ (R : ℝ) (N : ℕ) :
     hankelPolynomialMajorant R (N + 1) = hankelPolynomialMajorant R N * ((2 * N + 1) * R + 1) := by
   simp [hankelPolynomialMajorant, Finset.prod_range_succ]
 
+/-- Positivity of the majorant at nonnegative radii. -/
 private lemma hankelPolynomialMajorant_pos {R : ℝ} (hR : 0 ≤ R) (N : ℕ) :
     0 < hankelPolynomialMajorant R N := by
   unfold hankelPolynomialMajorant
   exact Finset.prod_pos fun i _ => by positivity
 
+/-- Monotonicity of the majorant in the degree. -/
 private lemma hankelPolynomialMajorant_mono {R : ℝ} (hR : 0 ≤ R) :
     Monotone (hankelPolynomialMajorant R) := by
   refine monotone_nat_of_le_succ fun i => ?_
@@ -197,6 +206,7 @@ private lemma hankelPolynomialMajorant_mono {R : ℝ} (hR : 0 ≤ R) :
   exact le_mul_of_one_le_right (hankelPolynomialMajorant_pos hR i).le
     (le_add_of_nonneg_left (by positivity))
 
+/-- Norm of the recurrence contribution for a unit phase. -/
 private lemma norm_hankelPolynomial_recurrence_term {s u : ℂ} (hs : ‖s‖ = 1) (N : ℕ) :
     ‖s * (2 * N + 3) * u * hankelPolynomial s (N + 1) u‖ =
       (2 * (N : ℝ) + 3) * ‖u‖ * ‖hankelPolynomial s (N + 1) u‖ := by
@@ -204,6 +214,7 @@ private lemma norm_hankelPolynomial_recurrence_term {s u : ℂ} (hs : ‖s‖ = 
   simp only [norm_mul, hs, one_mul, hcast, norm_real, Real.norm_eq_abs,
     abs_of_nonneg (by positivity : 0 ≤ 2 * (N : ℝ) + 3)]
 
+/-- Disk bound for the deviation of a Hankel polynomial from one. -/
 private lemma norm_hankelPolynomial_sub_one_le {s u : ℂ} (hs : ‖s‖ = 1) {R : ℝ} (hu : ‖u‖ ≤ R)
     (N : ℕ) : ‖hankelPolynomial s N u‖ ≤ hankelPolynomialMajorant R N ∧
       ‖hankelPolynomial s N u - 1‖ ≤ (N + 1 : ℝ) ^ 2 * hankelPolynomialMajorant R N * ‖u‖ := by

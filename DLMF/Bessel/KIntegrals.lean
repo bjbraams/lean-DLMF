@@ -126,6 +126,7 @@ theorem besselK_eq_integral_Ioi_one {ν z : ℂ} (hν : -1 / 2 < ν.re) (hz : 0 
   rw [h4, h2z]
   ring
 
+/-- Positive dilation converts Tricomi’s integral to a shifted Laplace integral. -/
 private theorem tricomiIntegral_eq_laplaceKernel (μ τ : ℝ) {θ : ℝ} (hθ : 0 < θ) :
     (∫ t in Ioi (0 : ℝ), Real.exp (-(2 * (τ * θ)) * t) *
         t ^ (μ - 1 / 2) * (1 + t) ^ (μ - 1 / 2)) =

@@ -44,14 +44,18 @@ namespace Contiguous
 
 /-! ### Polynomial coordinates after clearing a common denominator -/
 
+/-- A polynomial linear combination of a finite Euler family after clearing a fixed denominator
+power. -/
 private def HasEulerRepresentation {ι : Type*} [Fintype ι] (R : ℂ[X]) (Y : ι → ℂ → ℂ)
     (U : Set ℂ) (g : ℂ → ℂ) : Prop :=
   ∃ (n : ℕ) (P : ι → ℂ[X]), ∀ z ∈ U, (R.eval z) ^ n * g z = ∑ i, (P i).eval z * Y i z
 
+/-- The zero function admits an Euler representation. -/
 private theorem hasEulerRepresentation_zero {ι : Type*} [Fintype ι] {R : ℂ[X]} {Y : ι → ℂ → ℂ}
     {U : Set ℂ} : HasEulerRepresentation R Y U 0 :=
   ⟨0, fun _ => 0, by simp⟩
 
+/-- Euler representations are closed under addition. -/
 private theorem hasEulerRepresentation_add {ι : Type*} [Fintype ι] {R : ℂ[X]} {Y : ι → ℂ → ℂ}
     {U : Set ℂ} {f g : ℂ → ℂ} (hf : HasEulerRepresentation R Y U f)
     (hg : HasEulerRepresentation R Y U g) : HasEulerRepresentation R Y U (f + g) := by
@@ -63,6 +67,7 @@ private theorem hasEulerRepresentation_add {ι : Type*} [Fintype ι] {R : ℂ[X]
   rw [pow_add]
   ring
 
+/-- Polynomial multiples preserve Euler representability. -/
 private theorem hasEulerRepresentation_mul_polynomial {ι : Type*} [Fintype ι] {R : ℂ[X]}
     {Y : ι → ℂ → ℂ} {U : Set ℂ} {g : ℂ → ℂ} (hg : HasEulerRepresentation R Y U g) (P : ℂ[X]) :
     HasEulerRepresentation R Y U (fun z => P.eval z * g z) := by
@@ -71,6 +76,7 @@ private theorem hasEulerRepresentation_mul_polynomial {ι : Type*} [Fintype ι] 
   simp only [eval_mul, mul_assoc, ← Finset.mul_sum, ← hQ z hz]
   ring
 
+/-- Finite sums preserve Euler representability. -/
 private theorem hasEulerRepresentation_sum {ι τ : Type*} [Fintype ι] {R : ℂ[X]}
     {Y : ι → ℂ → ℂ} {U : Set ℂ} (s : Finset τ) {f : τ → ℂ → ℂ}
     (hf : ∀ i ∈ s, HasEulerRepresentation R Y U (f i)) :
@@ -85,6 +91,7 @@ private theorem hasEulerRepresentation_sum {ι τ : Type*} [Fintype ι] {R : ℂ
     exact hasEulerRepresentation_add (hf j (Finset.mem_insert_self _ _))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
+/-- The Euler derivative preserves representability for a closed differential family. -/
 private theorem hasEulerRepresentation_eulerTheta {ι : Type*} [Fintype ι] {R : ℂ[X]}
     {Y : ι → ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hY : ∀ i, AnalyticOnNhd ℂ (Y i) U)
     (M : ι → ι → ℂ[X])
@@ -135,6 +142,7 @@ private theorem hasEulerRepresentation_eulerTheta {ι : Type*} [Fintype ι] {R :
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ => by ring
 
+/-- Polynomial expressions in the Euler derivative preserve representability. -/
 private theorem hasEulerRepresentation_thetaPoly {ι : Type*} [Fintype ι] {R : ℂ[X]}
     {Y : ι → ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hY : ∀ i, AnalyticOnNhd ℂ (Y i) U)
     (M : ι → ι → ℂ[X])
@@ -153,6 +161,7 @@ private theorem hasEulerRepresentation_thetaPoly {ι : Type*} [Fintype ι] {R : 
   exact hasEulerRepresentation_sum _ fun k _ => by
     simpa only [eval_C] using hasEulerRepresentation_mul_polynomial (hstep k).2 (C (P.coeff k))
 
+/-- Excess functions represented in a finite Euler family satisfy a polynomial dependence. -/
 private theorem exists_polynomial_relation_of_euler_representations {d : ℕ} {R : ℂ[X]}
     {Y : Fin d → ℂ → ℂ} {U : Set ℂ} {f : Fin (d + 1) → ℂ → ℂ} (hR : R ≠ 0)
     (hf : ∀ i, HasEulerRepresentation R Y U (f i)) :
@@ -178,6 +187,7 @@ open scoped ENNReal
 
 /-! ### Integer shifts of the series -/
 
+/-- An integral parameter shift gives a polynomial multiplier on series coefficients. -/
 private theorem exists_coefficient_shift_polynomial {p q : ℕ} {a a₀ : Fin p → ℂ}
     {b b₀ : Fin q → ℂ} (ha₀ : LowerParametersRegular (parametersOfFin a₀))
     (hb : LowerParametersRegular (parametersOfFin b))
@@ -225,6 +235,7 @@ private theorem exists_coefficient_shift_polynomial {p q : ℕ} {a a₀ : Fin p 
   rw [hA, hB]
   ring
 
+/-- A shifted hypergeometric function agrees with an Euler polynomial on the regular domain. -/
 private theorem exists_eqOn_thetaPoly_of_parameter_shift {p q : ℕ} {a a₀ : Fin p → ℂ}
     {b b₀ : Fin q → ℂ} (hpq : p ≤ q + 1) (ha₀ : LowerParametersRegular (parametersOfFin a₀))
     (hb : LowerParametersRegular (parametersOfFin b))
@@ -246,6 +257,7 @@ private theorem exists_eqOn_thetaPoly_of_parameter_shift {p q : ℕ} {a a₀ : F
 
 /-! ### Euler jet equations -/
 
+/-- The leading term of the Euler equation determines its highest derivative. -/
 private theorem theta_equation_leading {A B : ℂ[X]} {d : ℕ} {f : ℂ → ℂ} {z c : ℂ}
     (hA : A.natDegree ≤ d) (hB : B.natDegree ≤ d) (hB₁ : B.coeff d = 1)
     (hEq : thetaPoly B f z = z * thetaPoly A f z + c) :
@@ -258,6 +270,7 @@ private theorem theta_equation_leading {A B : ℂ[X]} {d : ℕ} {f : ℂ → ℂ
   rw [← Finset.mul_sum]
   linear_combination hEq
 
+/-- The differential equation reduces all Euler derivatives to a finite basis. -/
 private theorem exists_euler_basis_of_theta_equation {A B : ℂ[X]} {d : ℕ} {f : ℂ → ℂ}
     {U : Set ℂ} {c : ℂ} (hA : A.natDegree ≤ d) (hB : B.natDegree ≤ d) (hB₁ : B.coeff d = 1)
     {w : ℕ} (hw : d ≤ w) (hwd : w ≤ d + 1) (hw₀ : 0 < w) (hc : w = d → c = 0)
@@ -339,6 +352,7 @@ private theorem exists_euler_basis_of_theta_equation {A B : ℂ[X]} {d : ℕ} {f
       simp [hi]
     · simp
 
+/-- Evaluation of the upper Euler polynomial is the product of shifted parameters. -/
 private theorem generalizedThetaA_eval_prod (a : Multiset ℂ) (z : ℂ) :
     (generalizedThetaA a).eval z = (a.map fun x => z + x).prod := by
   unfold generalizedThetaA
@@ -347,6 +361,7 @@ private theorem generalizedThetaA_eval_prod (a : Multiset ℂ) (z : ℂ) :
   congr 1
   exact Multiset.map_congr rfl fun x _ => by simp
 
+/-- Successive rising-factorial products differ by the evaluated Euler factor. -/
 private theorem pochhammerProduct_succ_by_eval_theta (a : Multiset ℂ) (n : ℕ) :
     pochhammerProduct a (n + 1) = (generalizedThetaA a).eval (n : ℂ) * pochhammerProduct a n := by
   rw [generalizedThetaA_eval_prod, pochhammerProduct, pochhammerProduct, ← Multiset.prod_map_mul]
@@ -355,6 +370,7 @@ private theorem pochhammerProduct_succ_by_eval_theta (a : Multiset ℂ) (n : ℕ
   rw [pochhammer_succ]
   ring
 
+/-- A unit upper parameter gives the specialized Euler equation. -/
 private theorem theta_equation_of_upper_one {a b : Multiset ℂ} (h : a.card ≤ b.card)
     (hb : LowerParametersRegular b) {z : ℂ} (hz : z ∈ Metric.ball 0 1) :
     let f := generalizedHypergeometric (1 ::ₘ a) b
@@ -405,6 +421,7 @@ private theorem theta_equation_of_upper_one {a b : Multiset ℂ} (h : a.card ≤
 
 /-! ### Common parameters for the contiguous family -/
 
+/-- Regularity of a parameter multiset is equivalent to coordinatewise regularity. -/
 private theorem regular_parametersOfFin_iff {p : ℕ} (a : Fin p → ℂ) :
     LowerParametersRegular (parametersOfFin a) ↔ ∀ i (n : ℕ), a i ≠ -(n : ℂ) := by
   constructor
@@ -414,6 +431,7 @@ private theorem regular_parametersOfFin_iff {p : ℕ} (a : Fin p → ℂ) :
     obtain ⟨i, rfl⟩ : ∃ i, a i = x := by simpa [parametersOfFin, List.mem_ofFn] using hx
     exact h i
 
+/-- Nontermination is equivalent to absence of exceptional upper parameters. -/
 private theorem not_isTerminating_iff_regular (a : Multiset ℂ) :
     ¬ IsTerminating a ↔ LowerParametersRegular a := by
   constructor
@@ -422,6 +440,7 @@ private theorem not_isTerminating_iff_regular (a : Multiset ℂ) :
   · rintro h ⟨x, hx, n, he⟩
     exact h x hx n he
 
+/-- A finite family of integer shifts has a common lower bound. -/
 private theorem exists_minimum_integer_shift {ι : Type*} {S : Finset ι} (hS : S.Nonempty)
     {f : ι → ℂ} {x : ℂ} (h : ∀ i, ∃ k : ℤ, f i = x + k) :
     ∃ a : ℂ, (∃ i ∈ S, f i = a) ∧ ∀ i ∈ S, ∃ k : ℕ, f i = a + k := by
@@ -439,6 +458,7 @@ private theorem exists_minimum_integer_shift {ι : Type*} {S : Finset ι} (hS : 
   rw [hk i, hcast]
   ring
 
+/-- The upper parameter shifts admit a strict common offset. -/
 private theorem exists_strict_upper_integer_shift {ι : Type*} [Fintype ι] [Nonempty ι]
     {f : ι → ℂ} {x : ℂ} (h : ∀ i, ∃ k : ℤ, f i = x + k) :
     ∃ b : ℂ, ∀ i, ∃ k : ℕ, b = f i + ((k + 1 : ℕ) : ℂ) := by
@@ -454,6 +474,7 @@ private theorem exists_strict_upper_integer_shift {ι : Type*} [Fintype ι] [Non
   rw [hk i, Nat.cast_add, Nat.cast_one, hcast]
   ring
 
+/-- The contiguous family admits common lower parameters. -/
 private theorem exists_common_lower_parameters {p q : ℕ} {a : Fin (q + 2) → Fin p → ℂ}
     {b : Fin (q + 2) → Fin q → ℂ} (hb : ∀ i, LowerParametersRegular (parametersOfFin (b i)))
     (hc : ∀ i, GeneralizedContiguous (a 0) (a i) (b 0) (b i)) :
@@ -478,6 +499,7 @@ private theorem exists_common_lower_parameters {p q : ℕ} {a : Fin (q + 2) → 
     obtain ⟨m, hm⟩ := hb₀ j i
     exact ⟨m + 1, hm⟩
 
+/-- The contiguous family admits common upper parameters. -/
 private theorem exists_common_upper_parameters {p q : ℕ} {a : Fin (q + 2) → Fin p → ℂ}
     {b : Fin (q + 2) → Fin q → ℂ} (hc : ∀ i, GeneralizedContiguous (a 0) (a i) (b 0) (b i))
     (hne : ∃ i, LowerParametersRegular (parametersOfFin (a i))) :
@@ -542,6 +564,7 @@ private theorem exists_common_upper_parameters {p q : ℕ} {a : Fin (q + 2) → 
   · refine ⟨A, (regular_parametersOfFin_iff A).mpr hRegA, ?_, fun h => (hT h).elim⟩
     exact fun i hi j => (hA j).2 i (Finset.mem_filter.mpr ⟨by simp, hi⟩)
 
+/-- A terminating generalized series agrees with a polynomial. -/
 private theorem exists_polynomial_of_terminating {a b : Multiset ℂ}
     (hb : LowerParametersRegular b) (ha : IsTerminating a) :
     ∃ P : ℂ[X], ∀ z, generalizedHypergeometric a b z = P.eval z := by
@@ -551,6 +574,7 @@ private theorem exists_polynomial_of_terminating {a b : Multiset ℂ}
     Polynomial.eval_finsetSum]
   simp only [eval_mul, eval_C, eval_pow, eval_X]
 
+/-- The generalized series satisfies its Euler equation inside the convergence disk. -/
 private theorem generalizedHypergeometric_theta_equation_on_ball {a b : Multiset ℂ}
     (h : a.card ≤ b.card + 1) {z : ℂ} (hz : z ∈ Metric.ball 0 1) :
     thetaPoly (generalizedThetaB b) (generalizedHypergeometric a b) z =
@@ -573,6 +597,7 @@ private theorem generalizedHypergeometric_theta_equation_on_ball {a b : Multiset
 
 /-! ### A common basis on the disk of convergence -/
 
+/-- The chosen parameter family admits a common finite Euler basis. -/
 private theorem exists_common_euler_basis {p q : ℕ} (hpq : p ≤ q + 1) {a₀ : Fin p → ℂ}
     {b₀ : Fin q → ℂ} (hb₀ : LowerParametersRegular (parametersOfFin b₀)) (t : Prop)
     (hTerm : t → (1 : ℂ) ∈ parametersOfFin a₀) :
@@ -639,6 +664,7 @@ private theorem exists_common_euler_basis {p q : ℕ} (hpq : p ≤ q + 1) {a₀ 
       hA hB.le hB₁ (w := q + 1) le_rfl (by omega) (Nat.succ_pos _) (fun _ => rfl) hf hEq
     exact ⟨R, Y, M, hR, hY, hM, hF, fun h => (ht h).elim⟩
 
+/-- Agreement on the working domain transports an Euler representation. -/
 private theorem hasEulerRepresentation_of_eqOn {ι : Type*} [Fintype ι] {R : ℂ[X]}
     {Y : ι → ℂ → ℂ} {U : Set ℂ} {f g : ℂ → ℂ} (h : EqOn f g U)
     (hg : HasEulerRepresentation R Y U g) : HasEulerRepresentation R Y U f := by

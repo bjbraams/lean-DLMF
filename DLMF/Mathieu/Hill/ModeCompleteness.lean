@@ -32,14 +32,17 @@ namespace DLMF.Mathieu
 
 local instance : Fact (0 < hillPeriod) := ⟨by unfold hillPeriod; positivity⟩
 
+/-- A continuous real periodic solution lifted to a complex-valued circle function. -/
 private def hillRealLoop {f : ℝ → ℝ} (hf : Continuous (fun x => (f x : ℂ)))
     (hp : Function.Periodic f hillPeriod) : C(AddCircle hillPeriod, ℂ) :=
   hillLoop hf (fun x => congrArg Complex.ofReal (hp x))
 
+/-- Evaluating the real loop recovers the original real value in ℂ. -/
 private theorem hillRealLoop_coe {f : ℝ → ℝ} (hf : Continuous (fun x => (f x : ℂ)))
     (hp : Function.Periodic f hillPeriod) (x : ℝ) :
     hillRealLoop hf hp (x : AddCircle hillPeriod) = f x := hillLoop_coe _ _ _
 
+/-- The inner product of real loops is the normalized real interval pairing. -/
 private theorem inner_of_realHillLoops {f g : ℝ → ℝ}
     (hf : Continuous (fun x => (f x : ℂ))) (hg : Continuous (fun x => (g x : ℂ)))
     (pf : Function.Periodic f hillPeriod) (pg : Function.Periodic g hillPeriod) :
@@ -58,14 +61,17 @@ private theorem inner_of_realHillLoops {f g : ℝ → ℝ}
   rw [he, intervalIntegral.integral_ofReal, Complex.real_smul, ← Complex.ofReal_mul]
   simp only [hillIntervalPairing, hillPeriod, inv_eq_one_div]
 
+/-- The continuous circle representative of a selected eigenfunction. -/
 private def hillEigenLoop {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ} (hw : IsHillEigenfunctionFamily Q w)
     (m : ℕ) : C(AddCircle hillPeriod, ℂ) :=
   hillRealLoop (hw.1 m).1.differentiable.continuous (hw.1 m).2
 
+/-- The L² class of the selected circle eigenfunction. -/
 private def hillEigenL2 {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hw : IsHillEigenfunctionFamily Q w) (m : ℕ) : HillSobolev 0 :=
   ofContinuousMap hillPeriod (hillEigenLoop hw m)
 
+/-- The selected Hill modes are orthonormal in circle L². -/
 private theorem hillEigenL2_orthonormal {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hw : IsHillEigenfunctionFamily Q w) : Orthonormal ℂ (hillEigenL2 hw) := by
   rw [orthonormal_iff_ite]
@@ -74,6 +80,7 @@ private theorem hillEigenL2_orthonormal {Q : ℝ → ℝ} {w : ℕ → ℝ → �
   rw [show hillIntervalPairing (w m) (w n) = if m = n then 1 else 0 from hw.2 m n]
   split_ifs <;> simp
 
+/-- A solution with multiplier ±1 has period 2π. -/
 private theorem periodic_of_mem_hillMultiplier {Q : ℝ → ℝ} {lam : ℂ} {b : Bool}
     {u : ℝ → ℂ} (hu : u ∈ hillMultiplierSolutions (fun x => (Q x : ℂ)) lam (hillSign b)) :
     Function.Periodic u hillPeriod := by
@@ -81,10 +88,12 @@ private theorem periodic_of_mem_hillMultiplier {Q : ℝ → ℝ} {lam : ℂ} {b 
   rw [show x + hillPeriod = x + π + π by unfold hillPeriod; ring, hu.2, hu.2]
   rcases hillSign_cases_complex b with h | h <;> simp [h]
 
-private theorem hillSign_complex_injective : Function.Injective (fun b => (hillSign b : ℂ)) := by
+/-- The complex multiplier determines the periodicity flag. -/
+private theorem injective_hillSign_complex : Function.Injective (fun b => (hillSign b : ℂ)) := by
   intro b c h
   cases b <;> cases c <;> first | rfl | norm_num [hillSign] at h
 
+/-- At a counting threshold the discriminant equals twice the selected sign. -/
 private theorem hillDiscriminant_value {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (p : Bool × ℕ) :
     hillDiscriminant (fun x => (Q x : ℂ)) (hillValue Q p) = 2 * (hillSign p.1 : ℂ) :=
@@ -132,6 +141,7 @@ private theorem exists_mem_hillMultiplier_of_periodic {Q : ℝ → ℝ}
     change Au x = (hillSign false : ℂ) * u x
     simpa [hillSign] using (sub_eq_zero.mp he).symm
 
+/-- The selected eigenloop belongs to its prescribed multiplier space. -/
 private theorem hillEigen_mem_multiplier {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w) (m : ℕ) :
     (fun x => (w m x : ℂ)) ∈ hillMultiplierSolutions (fun x => (Q x : ℂ))
@@ -146,7 +156,7 @@ private theorem hillEigen_mem_multiplier {Q : ℝ → ℝ} {w : ℕ → ℝ → 
   have hd := (hillMultiplierSolutions_ne_bot_iff_discriminant hQ (hillSign_cases_complex b)).mp
     ((Submodule.ne_bot_iff _).mpr ⟨_, hb, hne⟩)
   rw [hillEigenvalueHat_eq_value, hillDiscriminant_value hQ] at hd
-  have he : (hillHatIndex m).1 = b := hillSign_complex_injective
+  have he : (hillHatIndex m).1 = b := injective_hillSign_complex
     (mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) hd)
   rwa [he]
 
@@ -155,6 +165,7 @@ private def hillHatPlace : Bool × ℕ → ℕ
   | (true, n) => 4 * (n / 2) + n % 2 + 1
   | (false, n) => if n = 0 then 0 else 4 * ((n - 1) / 2) + (n - 1) % 2 + 3
 
+/-- The combined index inverts the position map. -/
 private theorem hillHatIndex_place (p : Bool × ℕ) : hillHatIndex (hillHatPlace p) = p := by
   rcases p with ⟨b, n⟩
   cases b
@@ -180,22 +191,26 @@ private theorem hillHatIndex_place (p : Bool × ℕ) : hillHatIndex (hillHatPlac
     congr 1
     omega
 
+/-- The combined mode number for a given position in a multiplicity block. -/
 private def hillBlockModeNumber (Q : ℝ → ℝ) (t : ℝ) (b : Bool)
     (i : Fin (hillEigenMultiplicity Q (hillSign b) t)) : ℕ :=
   hillHatPlace (b, (∑ᶠ x ∈ Iio t, hillEigenMultiplicity Q (hillSign b) x) + i.val)
 
+/-- Every mode in a multiplicity block carries the same multiplier. -/
 private theorem hillBlockModeNumber_sign (Q : ℝ → ℝ) (t : ℝ) (b : Bool)
     (i : Fin (hillEigenMultiplicity Q (hillSign b) t)) :
     (hillHatIndex (hillBlockModeNumber Q t b i)).1 = b := by
   rw [hillBlockModeNumber, hillHatIndex_place]
 
-private theorem hillBlockModeNumber_injective (Q : ℝ → ℝ) (t : ℝ) (b : Bool) :
+/-- Distinct positions in a multiplicity block give distinct mode numbers. -/
+private theorem injective_hillBlockModeNumber (Q : ℝ → ℝ) (t : ℝ) (b : Bool) :
     Function.Injective (hillBlockModeNumber Q t b) := by
   intro i j h
   have he := congrArg hillHatIndex h
   rw [hillBlockModeNumber, hillBlockModeNumber, hillHatIndex_place, hillHatIndex_place] at he
   exact Fin.ext (Nat.add_left_cancel (congrArg Prod.snd he))
 
+/-- The combined eigenvalue is constant throughout a multiplicity block. -/
 private theorem hillEigenvalueHat_blockModeNumber {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (t : ℝ) (b : Bool)
     (i : Fin (hillEigenMultiplicity Q (hillSign b) t)) :
@@ -210,6 +225,7 @@ private theorem hillEigenvalueHat_blockModeNumber {Q : ℝ → ℝ}
     (fun u => by rw [he]; exact (hfin u).subset fun _ hx => ⟨hx.2, hx.1⟩)
     (he ▸ hinf) (Nat.le_add_right before i.val) (Nat.add_lt_add_left i.isLt before)
 
+/-- Embedding the space of multiplier solutions into circle L². -/
 private def hillMultiplierL2 {Q : ℝ → ℝ} (t : ℝ) (b : Bool) :
     hillMultiplierSolutions (fun x => (Q x : ℂ)) t (hillSign b) →ₗ[ℂ] HillSobolev 0 :=
   (ofContinuousMap hillPeriod).toLinearMap.comp (show
@@ -248,13 +264,14 @@ private theorem hillMultiplierL2_mem_span {Q : ℝ → ℝ} {w : ℕ → ℝ →
   let L : M →ₗ[ℂ] HillSobolev 0 := hillMultiplierL2 t b
   have hz : L ∘ z = hillEigenL2 hw ∘ k := rfl
   have hli : LinearIndependent ℂ z := LinearIndependent.of_comp L (hz ▸
-    (hillEigenL2_orthonormal hw).linearIndependent.comp k (hillBlockModeNumber_injective Q t b))
+    (hillEigenL2_orthonormal hw).linearIndependent.comp k (injective_hillBlockModeNumber Q t b))
   have hsp := hli.span_eq_top_of_card_eq_finrank' (by exact Fintype.card_fin d)
   have hu : u ∈ (Submodule.span ℂ (range z) : Submodule ℂ M) := by rw [hsp]; trivial
   have hLu := Submodule.mem_map_of_mem (f := L) hu
   rw [Submodule.map_span, ← range_comp, hz] at hLu
   exact Submodule.span_mono (range_comp_subset_range _ _) hLu
 
+/-- Agreement of the real-line lifts determines the circle loops. -/
 private theorem hillLoop_eq_of_coe_eq (F : C(AddCircle hillPeriod, ℂ)) {u : ℝ → ℂ}
     (hu : Continuous u) (hp : Function.Periodic u hillPeriod) (he : ∀ x : ℝ, F x = u x) :
     hillLoop hu hp = F := by
@@ -263,6 +280,7 @@ private theorem hillLoop_eq_of_coe_eq (F : C(AddCircle hillPeriod, ℂ)) {u : �
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
   exact (hillLoop_coe hu hp x).trans (he x).symm
 
+/-- Every Hill eigensolution lies in the span of the selected eigenloops. -/
 private theorem mem_span_hillEigenL2_of_hillSolution {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w) {lam : ℂ}
     {u : ℝ → ℂ} (hu : IsHillSolution (fun x => (Q x : ℂ)) lam u)
@@ -282,6 +300,7 @@ private theorem mem_span_hillEigenL2_of_hillSolution {Q : ℝ → ℝ} {w : ℕ 
   rw [ht] at hb
   exact hillMultiplierL2_mem_span hQ hw (hillValue Q (b, n)) b ⟨u, hb⟩
 
+/-- Every relevant compact inverse eigenvector lies in the span of the Hill modes. -/
 private theorem mem_span_hillEigenL2_of_compactInverse_eigenvector {Q : ℝ → ℝ}
     {w : ℕ → ℝ → ℝ} (hQ : IsHillPotential (fun x => (Q x : ℂ)))
     (hw : IsHillEigenfunctionFamily Q w) {a : HillSobolev 0} {z : ℂ} (hz : z ≠ 0)
@@ -304,13 +323,14 @@ private theorem mem_span_hillEigenL2_of_compactInverse_eigenvector {Q : ℝ → 
     ofContinuousMap_toContinuousMap, hx] at hm
   exact hm
 
+/-- The selected Hill eigenfunctions form a complete orthonormal basis. -/
 private theorem exists_hillEigenbasis {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w) :
     ∃ B : HilbertBasis ℕ ℂ (HillSobolev 0), ⇑B = hillEigenL2 hw := by
   let P := hillPotentialLoop hQ
   let K := hillCompactInverse P
   have hker : LinearMap.ker (K : HillSobolev 0 →ₗ[ℂ] HillSobolev 0) = ⊥ :=
-    LinearMap.ker_eq_bot.mpr (hillCompactInverse_injective P)
+    LinearMap.ker_eq_bot.mpr (injective_hillCompactInverse P)
   obtain ⟨s, B, l, hb, hl, he⟩ :=
     ContinuousLinearMap.exists_hilbertBasis_forall_hasEigenvector_ne_zero
       (hillCompactInverse_isCompact P)

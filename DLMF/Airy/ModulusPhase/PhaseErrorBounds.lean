@@ -26,10 +26,12 @@ open scoped Real Topology
 
 namespace DLMF.Airy.ModulusPhase
 
+/-- Recover a positive argument from its reciprocal cube root. -/
 private theorem inverse_cube_rpow {v : ℝ} (hv : 0 < v) : (((v⁻¹) ^ (1 / 3 : ℝ)) ^ 3)⁻¹ = v := by
   rw [← Real.rpow_mul_natCast (inv_pos.mpr hv).le, show (1 / 3 : ℝ) * (3 : ℕ) = 1 by norm_num,
     Real.rpow_one, inv_inv]
 
+/-- Alternating signs of inverse powers of a negative cube. -/
 private theorem phase_pow_eq {s : ℝ} (hs : 0 < s) (k : ℕ) :
     (-s) ^ (-(3 * k : ℤ)) = (-1 : ℝ) ^ k * ((s ^ 3)⁻¹) ^ k := by
   have h := rpow_mul_zpow hs 0 k
@@ -38,6 +40,7 @@ private theorem phase_pow_eq {s : ℝ} (hs : 0 < s) (k : ℕ) :
     pow_mul, ← inv_pow] at h
   exact h
 
+/-- Transfer a reciprocal asymptotic expansion to the phase scale. -/
 private theorem phase_reciprocal_asymptotic {h g : ℝ → ℝ} {c : ℕ → ℝ}
     (hg : ∀ s > 0, g s = s ^ (1 / 2 : ℝ) * h ((s ^ 3)⁻¹))
     (hO : ∀ N : ℕ, (fun s => g s - ∑ k ∈ Finset.range N, s ^ (1 / 2 : ℝ) *
@@ -71,6 +74,7 @@ private theorem phase_reciprocal_asymptotic {h g : ℝ → ℝ} {c : ℕ → ℝ
     rw [phase_pow_eq hs, hsv]
     field_simp
 
+/-- Higher phase scales decay at infinity. -/
 private theorem phase_scale_tendsto {m : ℕ} (hm : 1 ≤ m) :
     Tendsto (fun s : ℝ => 2 / 3 * s ^ (3 / 2 : ℝ) * (-s) ^ (-(3 * m : ℤ))) atTop (𝓝 0) := by
   have hp : (3 / 2 : ℝ) < 3 * m := by
@@ -85,6 +89,7 @@ private theorem phase_scale_tendsto {m : ℕ} (hm : 1 ≤ m) :
     rpow_mul_zpow hs]
   ring
 
+/-- Comparison of absolute values under a common sign constraint. -/
 private theorem signed_interval_abs {r p ε : ℝ} (hε : ε ^ 2 = 1) (hr : ε * r ≤ 0)
     (hp : ε * p ≤ ε * r) : |r| ≤ |p| ∧ 0 ≤ r * p := by
   rcases sq_eq_one_iff.mp hε with rfl | rfl
@@ -97,6 +102,7 @@ private theorem signed_interval_abs {r p ε : ℝ} (hε : ε ^ 2 = 1) (hr : ε *
     rw [abs_of_nonneg h₁, abs_of_nonneg (h₁.trans h₂)]
     exact ⟨h₂, mul_nonneg h₁ (h₁.trans h₂)⟩
 
+/-- Integrating the signed error bounds the phase remainder. -/
 private theorem integrated_phase_remainder {G g : ℝ → ℝ} {L ε : ℝ} {c : ℕ → ℝ}
     (hG : ∀ s > 0, HasDerivAt G (g s) s) (hε : ε ^ 2 = 1)
     (h : ∀ m : ℕ,
@@ -150,6 +156,7 @@ private theorem integrated_phase_remainder {G g : ℝ → ℝ} {L ε : ℝ} {c :
   have he : E (m + 1) s = E m s - ε * P m s := by simp only [E, Finset.sum_range_succ]; ring
   exact signed_interval_abs hε hl (by rw [he] at hr; linarith)
 
+/-- Reciprocal representation of the Airy phase integrand. -/
 private theorem reciprocal_phase_integrand {s : ℝ} (hs : 0 < s) :
     1 / (π * airyModulus (-s) ^ 2) = s ^ (1 / 2 : ℝ) *
       (Real.sqrt π / nicholsonLaplace (-(1 / 2)) ((s ^ 3)⁻¹)) := by
@@ -180,7 +187,7 @@ theorem phase_error_at_neg {s : ℝ} (hs : 0 < s) (N : ℕ) :
     N (v := (u ^ 3)⁻¹) (by positivity)
   have hE : ((-1 : ℝ) ^ N) ^ 2 = 1 := by rw [← pow_mul, mul_comm N, pow_mul]; norm_num
   have hh := integrated_phase_remainder (c := airyReciprocalCoeff airyModulusCoeff)
-    (fun s _ => phase_hasDerivAt s) hE
+    (fun s _ => hasDerivAt_phase s) hE
     (by simpa only [airyPhaseCoeff] using hExp) (m := N + 1) (by omega)
     (fun u hu => ?_) hs
   · have he : (2 / 3 * s ^ (3 / 2 : ℝ)) * airyPhaseSum false (N + 1) (-s) =
@@ -205,6 +212,7 @@ theorem phase_error_at_neg {s : ℝ} (hs : 0 < s) (N : ℕ) :
     exact ⟨mul_nonneg hp h1, mul_le_mul_of_nonneg_left (by simpa only [mul_assoc] using h2) hp⟩
 
 
+/-- Reciprocal representation of the derivative phase integrand. -/
 private theorem reciprocal_derivPhase_integrand {s : ℝ} (hs : 0 < s) :
     s / (π * airyDerivModulus (-s) ^ 2) = s ^ (1 / 2 : ℝ) * (Real.sqrt π / wG ((s ^ 3)⁻¹)) := by
   have hw := wG_scaling hs
@@ -240,7 +248,7 @@ theorem derivPhase_error_at_neg {s : ℝ} (hs : 0 < s) (N : ℕ) :
     (N + 1) (v := (u ^ 3)⁻¹) (by positivity)
   have hE : ((-1 : ℝ) ^ (N + 1)) ^ 2 = 1 := by rw [← pow_mul, mul_comm (N + 1), pow_mul]; norm_num
   have hh := integrated_phase_remainder (c := airyReciprocalCoeff airyDerivModulusCoeff)
-    (fun s _ => derivPhase_hasDerivAt s) hE
+    (fun s _ => hasDerivAt_derivPhase s) hE
     (by simpa only [airyDerivPhaseCoeff] using hExp) (m := N + 1) (by omega)
     (fun u hu => ?_) hs
   · have he : (2 / 3 * s ^ (3 / 2 : ℝ)) * airyPhaseSum true (N + 1) (-s) =

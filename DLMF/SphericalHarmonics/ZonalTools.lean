@@ -756,7 +756,7 @@ section Addition
 open MvPolynomial
 
 /-- Continuous functions on the unit sphere are integrable. -/
-theorem zonal_integrable {g : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ} (hg : Continuous g) :
+theorem integrable_zonal {g : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ} (hg : Continuous g) :
     Integrable g (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere :=
   hg.integrable_of_hasCompactSupport (.of_compactSpace _)
 
@@ -765,7 +765,7 @@ theorem zonal_eq_zero_of_integral {g : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
     (hg : Continuous g) (h0 : 0 ≤ g)
     (hint : ∫ y, g y ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere = 0) (y) :
     g y = 0 := by
-  have h1 := (integral_eq_zero_iff_of_nonneg h0 (zonal_integrable hg)).mp hint
+  have h1 := (integral_eq_zero_iff_of_nonneg h0 (integrable_zonal hg)).mp hint
   have h2 := (Continuous.ae_eq_iff_eq (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere
     hg continuous_const).mp h1
   exact congrFun h2 y
@@ -868,13 +868,13 @@ theorem zonal_addition_sphere {k : ℕ}
       · refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun m' _ => ?_; ring
     simp_rw [hexp]
     have hi1 : Integrable (fun y => c ^ 2 * (p (t ξ y) * p (t ξ y))) σ :=
-      zonal_integrable (continuous_const.mul
+      integrable_zonal (continuous_const.mul
         ((hp_cont.comp (ht_cont ξ)).mul (hp_cont.comp (ht_cont ξ))))
     have hi2 : ∀ m, Integrable (fun y => (2 * c * a m ξ) * (p (t ξ y) * a m y)) σ :=
-      fun m => zonal_integrable (continuous_const.mul
+      fun m => integrable_zonal (continuous_const.mul
         ((hp_cont.comp (ht_cont ξ)).mul (ha_cont m)))
     have hi3 : ∀ m m', Integrable (fun y => (a m ξ * a m' ξ) * (a m y * a m' y)) σ :=
-      fun m m' => zonal_integrable (continuous_const.mul ((ha_cont m).mul (ha_cont m')))
+      fun m m' => integrable_zonal (continuous_const.mul ((ha_cont m).mul (ha_cont m')))
     have hs2 : Integrable (fun y => ∑ m, (2 * c * a m ξ) * (p (t ξ y) * a m y))
         σ :=
       integrable_finsetSum _ fun m _ => hi2 m
@@ -906,7 +906,7 @@ theorem zonal_addition_sphere {k : ℕ}
     rw [← hQ ξ]; exact integral_nonneg fun y => sq_nonneg _
   have hqint : ∫ ξ, q ξ ∂σ = 0 := by
     have hia : ∀ m, Integrable (fun ξ => a m ξ ^ 2) σ :=
-      fun m => zonal_integrable ((ha_cont m).pow 2)
+      fun m => integrable_zonal ((ha_cont m).pow 2)
     rw [hq, integral_sub (integrable_const c) (integrable_finsetSum _ fun m _ => hia m),
       integral_finsetSum _ fun m _ => hia m, integral_const, smul_eq_mul, zonal_area]
     have : ∀ m, ∫ ξ, a m ξ ^ 2 ∂σ = 1 := by

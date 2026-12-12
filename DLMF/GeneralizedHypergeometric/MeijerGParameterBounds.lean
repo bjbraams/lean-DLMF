@@ -33,6 +33,7 @@ open scoped Real Topology
 
 namespace DLMF.Hypergeometric
 
+/-- Gamma comparison for arguments at least two. -/
 private theorem gamma_le_of_two_le {x y : ℝ} (hx : 2 ≤ x) (hxy : x ≤ y) :
     Real.Gamma x ≤ Real.Gamma y := by
   rcases hxy.eq_or_lt with rfl | hxy
@@ -54,6 +55,7 @@ private theorem gamma_le_of_two_le {x y : ℝ} (hx : 2 ≤ x) (hxy : x ≤ y) :
       div_nonneg (sub_nonneg.mpr (H x hx)) (sub_pos.mpr hx).le
     linarith [(le_div_iff₀ (sub_pos.mpr hxy)).mp (hl.trans h)]
 
+/-- Gamma bound for a natural parameter shift. -/
 private theorem gamma_add_nat_le {x : ℝ} (hx : 0 < x) (n : ℕ) (hn : (n : ℝ) ≤ x) :
     Real.Gamma (x + (n : ℝ)) ≤ (1 + 2 * x) ^ n * Real.Gamma x := by
   induction n with
@@ -68,6 +70,7 @@ private theorem gamma_add_nat_le {x : ℝ} (hx : 0 < x) (n : ℕ) (hn : (n : ℝ
           (Real.Gamma_pos_of_pos (by positivity)).le (by positivity)
       _ = _ := by ring
 
+/-- Eventual uniform bound for gamma in the right half plane. -/
 private theorem eventually_uniform_Gamma_right (M : ℝ) (hM : 0 ≤ M) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ x : ℝ in atTop, ∀ a : ℂ, ‖a‖ ≤ M →
       ‖Gamma ((x : ℂ) + a)‖ ≤ C * (1 + |x|) ^ K * Real.Gamma x ∧
@@ -123,6 +126,7 @@ private theorem eventually_uniform_Gamma_right (M : ℝ) (hM : 0 ≤ M) :
       _ ≤ (2 ^ K * (1 + |x|) ^ K * (Real.Gamma x)⁻¹) * E := by gcongr
       _ = _ := by ring
 
+/-- Bound the norm of a finite product by individual estimates. -/
 private theorem norm_list_map_prod_le {ι : Type*} (L : List ι) (f : ι → ℂ) {A : ℝ}
     (hA : ∀ i ∈ L, ‖f i‖ ≤ A) : ‖(L.map f).prod‖ ≤ A ^ L.length := by
   induction L with
@@ -134,6 +138,7 @@ private theorem norm_list_map_prod_le {ι : Type*} (L : List ι) (f : ι → ℂ
       (ih fun j hj => hA j (List.mem_cons_of_mem _ hj)) (norm_nonneg _)
       ((norm_nonneg _).trans (hA i List.mem_cons_self))
 
+/-- Combine parameter block estimates into a kernel bound. -/
 private theorem norm_kernel_le_block_bounds (P : MeijerGParameters) (hP : P.Valid)
     (w z : ℂ) {A B C D : ℝ}
     (hA : ∀ b ∈ P.b.take P.m, ‖Gamma (b - z)‖ ≤ A)
@@ -162,6 +167,7 @@ private theorem norm_kernel_le_block_bounds (P : MeijerGParameters) (hP : P.Vali
       hc (norm_nonneg _) (mul_nonneg ha₀ hb₀))
       hd (norm_nonneg _) (mul_nonneg (mul_nonneg ha₀ hb₀) hc₀)) (norm_nonneg _)
 
+/-- Uniform gamma estimate along vertical lines. -/
 private theorem exists_uniform_Gamma_vertical (M : ℝ) (hM : 0 ≤ M) :
     ∃ C > 0, ∃ K : ℕ, ∀ a : ℂ, ‖a‖ ≤ M → ∀ y : ℝ, 1 + M ≤ |y| →
       ‖Gamma (a + I * (y : ℂ))‖ ≤ C * (1 + |y|) ^ K * Real.exp (-π * |y| / 2) ∧
@@ -185,6 +191,7 @@ private theorem exists_uniform_Gamma_vertical (M : ℝ) (hM : 0 ≤ M) :
     · exact le_max_right _ _
     · exact le_max_right _ _
 
+/-- Bound the exponential factor on vertical contour tails. -/
 private theorem norm_exp_vertical_tail_le (u w : ℂ) {d : ℝ} (hd : |d| = 1) (t : ℝ) :
     ‖exp ((u + I * (d * t : ℝ)) * w)‖ ≤
       Real.exp ((u * w).re) * Real.exp (|w.im| * |t|) := by
@@ -196,6 +203,7 @@ private theorem norm_exp_vertical_tail_le (u w : ℂ) {d : ℝ} (hd : |d| = 1) (
     zero_mul, mul_zero, one_mul, sub_zero, zero_add]
   linarith [show |t| * |w.im| = |w.im| * |t| by ring]
 
+/-- Factor estimate on vertical tails. -/
 private theorem factor_bound_vertical_tail (M : ℝ) (hM : 0 ≤ M) (u : ℂ) {d : ℝ} (hd : |d| = 1) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ t : ℝ in atTop, ∀ a : ℂ, ‖a‖ ≤ M →
       let z := u + I * (d * t : ℝ)
@@ -270,6 +278,7 @@ theorem exists_uniform_meijer_vertical_tail_bound (P : MeijerGParameters) (hP : 
       simp only [F, pow_add, mul_pow]
       ring
 
+/-- Factor estimate on horizontal tails. -/
 private theorem factor_bound_horizontal_tail (M : ℝ) (hM : 0 ≤ M) (u : ℂ)
     {η : ℝ} (hη : 0 < η) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ t : ℝ in atTop, ∀ a : ℂ, ‖a‖ ≤ M →

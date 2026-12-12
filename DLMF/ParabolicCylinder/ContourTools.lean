@@ -109,7 +109,7 @@ theorem CylinderContour.laplaceIntegrand_integrableOn (a z : ℂ) {r : ℝ} (hr 
   exact CylinderContour.laplaceIntegrand_le hr le_rfl le_rfl (le_of_lt ht)
 
 /-- The tail `∫_r^∞ t^{a-1/2} e^{-t²/2-zt} dt` is entire in `a`. -/
-theorem CylinderContour.tail_differentiable (z : ℂ) {r : ℝ} (hr : 0 < r) :
+theorem CylinderContour.differentiable_tail (z : ℂ) {r : ℝ} (hr : 0 < r) :
     Differentiable ℂ (fun a => ∫ t in Ioi r, CylinderContour.laplaceIntegrand a z t) := by
   refine differentiableOn_univ.mp (differentiableOn_integral_of_locally_dominated isOpen_univ
     (fun a _ => ((CylinderContour.laplaceIntegrand_continuousOn a z).mono
@@ -133,12 +133,12 @@ theorem CylinderContour.tail_differentiable (z : ℂ) {r : ℝ} (hr : 0 < r) :
       _ ≤ ‖a0-1/2‖+1 := by linarith
 
 /-- The circle part is entire in `a`. -/
-theorem CylinderContour.circleIntegral_differentiable (z : ℂ) {r : ℝ} (hr : 0 < r) :
+theorem CylinderContour.differentiable_circleIntegral (z : ℂ) {r : ℝ} (hr : 0 < r) :
     Differentiable ℂ (fun a => CylinderContour.circleIntegral a z r) := by
   have hcont : ∀ a : ℂ,
       Continuous (fun θ : ℝ => I * CylinderContour.loopIntegrand a z (Real.log r + θ*I)) := fun a =>
     continuous_const.mul
-        ((CylinderContour.loopIntegrand_differentiable a z).continuous.comp (by fun_prop))
+        ((CylinderContour.differentiable_loopIntegrand a z).continuous.comp (by fun_prop))
   unfold CylinderContour.circleIntegral
   simp_rw [intervalIntegral.integral_of_le (by linarith [Real.pi_pos] : -π ≤ π)]
   refine differentiableOn_univ.mp (differentiableOn_integral_of_locally_dominated isOpen_univ
@@ -204,8 +204,8 @@ theorem CylinderContour.loop_value (a z : ℂ) {r : ℝ} (hr : 0 < r) :
       (fun a => CylinderContour.jump a * (∫ t in Ioi r, CylinderContour.laplaceIntegrand a z t) +
       CylinderContour.circleIntegral a z r) :=
     ((by unfold CylinderContour.jump; fun_prop : Differentiable ℂ CylinderContour.jump).mul
-      (CylinderContour.tail_differentiable z hr)).add
-          (CylinderContour.circleIntegral_differentiable z hr)
+      (CylinderContour.differentiable_tail z hr)).add
+          (CylinderContour.differentiable_circleIntegral z hr)
   have hg : Differentiable ℂ
       (fun a => 2*π*I * exp (z^2/4) * parabolicCylinderU a z * (Gamma (1/2-a))⁻¹) :=
     ((parabolicCylinderU_entire_order z).const_mul _).mul
@@ -351,7 +351,7 @@ theorem CylinderContour.line_bound (m : ℝ) {x : ℝ} (hx : 0 < x) (u : ℝ) :
     nlinarith
 
 /-- `CylinderContour.stieltjesKernel` is integrable on the real axis for `0 < re μ < 2`. -/
-theorem CylinderContour.stieltjesKernel_real_integrable {μ : ℂ} (hm0 : 0 < μ.re) (hm2 : μ.re < 2)
+theorem CylinderContour.integrable_stieltjesKernel_real {μ : ℂ} (hm0 : 0 < μ.re) (hm2 : μ.re < 2)
     {x : ℝ} (hx : 0 < x)
     (σ : ℝ) : Integrable (fun u : ℝ => CylinderContour.stieltjesKernel μ x σ u) := by
   have hc : Continuous (fun u : ℝ => CylinderContour.stieltjesKernel μ x σ u) := by
@@ -485,8 +485,8 @@ theorem CylinderContour.kernel_shift {μ : ℂ} (hm0 : 0 < μ.re) (hm2 : μ.re <
     rw [key _ (by
       rw [hw]; intro h; have := congrArg Complex.im h; simp [hpim] at this; linarith [Real.pi_pos]),
       hw, CylinderContour.stieltjesKernel_shift]
-  have hint := CylinderContour.stieltjesKernel_real_integrable hm0 hm2 hx σ
-  have hint' := CylinderContour.stieltjesKernel_real_integrable hm0 hm2 hx (-σ)
+  have hint := CylinderContour.integrable_stieltjesKernel_real hm0 hm2 hx σ
+  have hint' := CylinderContour.integrable_stieltjesKernel_real hm0 hm2 hx (-σ)
   have hi₁ : Integrable fun y : ℝ => φ (((0:ℝ):ℂ) + y*I) / (((0:ℝ):ℂ) + y*I - q) := by
     rw [funext hl0]; exact hint.comp_neg
   have hi₂ : Integrable fun y : ℝ => φ ((π:ℂ) + y*I) / ((π:ℂ) + y*I - q) := by
@@ -547,7 +547,7 @@ theorem CylinderContour.kernel {μ : ℂ} (hm0 : 0 < μ.re) (hm2 : μ.re < 2) {x
         CylinderContour.stieltjesIntegrand μ x s (Real.exp u) :=
       funext fun u => CylinderContour.stieltjesKernel_real μ x s u
     refine ⟨(integrable_comp_exp _).mp
-        (hf ▸ CylinderContour.stieltjesKernel_real_integrable hm0 hm2 hx s), ?_⟩
+        (hf ▸ CylinderContour.integrable_stieltjesKernel_real hm0 hm2 hx s), ?_⟩
     rw [hf, integral_comp_exp]
   obtain ⟨i1, v1⟩ := hA σ
   obtain ⟨i2, v2⟩ := hA (-σ)
@@ -603,7 +603,7 @@ theorem CylinderContour.U_decay (P : ℝ) : ∃ M : ℝ, ∀ a : ℂ, ‖-a-1/2�
       Real.sqrt (2*π)
     = ∫ y, Real.exp (-t) * CylinderContour.gaussMajorant 0 P 1 y by
       rw [integral_const_mul]; field_simp]
-  refine norm_integral_le_of_norm_le ((CylinderContour.gaussMajorant_integrable 0 P 1).const_mul _)
+  refine norm_integral_le_of_norm_le ((CylinderContour.integrable_gaussMajorant 0 P 1).const_mul _)
     (Eventually.of_forall fun y => ?_)
   have hb := CylinderContour.vertical_le (z := 0) (p := -a-1/2) (Z := 0) (P := P)
       one_pos (by simp) ha y

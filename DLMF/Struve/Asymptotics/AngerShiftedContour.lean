@@ -35,24 +35,32 @@ open scoped Real Topology Interval ContDiff
 
 namespace DLMF.Struve.ScaledAnger
 
+/-- Phase in the Anger integral. -/
 private def exponent (ν z t : ℂ) : ℂ := ν * t + z * sinh t
 
+/-- Exponential density of the contour integral. -/
 private def density (ν z t : ℂ) : ℂ := exp (-exponent ν z t)
 
+/-- Point on the translated horizontal ray. -/
 private def horizontalPoint (θ x : ℝ) : ℂ := (x : ℂ) + (θ : ℂ) * I
 
+/-- Moment density on the translated ray. -/
 private def horizontalMomentIntegrand (ν : ℂ) (θ : ℝ) (n : ℕ) (z : ℂ) (x : ℝ) : ℂ :=
   (-sinh (horizontalPoint θ x)) ^ n * density ν z (horizontalPoint θ x)
 
+/-- Moment along the horizontal ray. -/
 private def horizontalMoment (ν : ℂ) (θ : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
   ∫ x in Ioi (0 : ℝ), horizontalMomentIntegrand ν θ n z x
 
+/-- Moment density along the vertical connector. -/
 private def verticalMomentIntegrand (ν : ℂ) (n : ℕ) (z : ℂ) (y : ℝ) : ℂ :=
   (-sinh ((y : ℂ) * I)) ^ n * density ν z ((y : ℂ) * I)
 
+/-- Integral over the connector and translated ray. -/
 private def contourIntegral (ν : ℂ) (θ : ℝ) (z : ℂ) : ℂ :=
   (horizontalMoment ν θ 0 z + I * ∫ y in (0 : ℝ)..θ, verticalMomentIntegrand ν 0 z y) / π
 
+/-- Hyperbolic sine on the translated ray. -/
 private theorem sinh_horizontalPoint (θ x : ℝ) :
     sinh (horizontalPoint θ x) = exp ((θ : ℂ) * I) * Real.sinh x +
       I * Real.sin θ * Real.exp (-x) := by
@@ -60,6 +68,7 @@ private theorem sinh_horizontalPoint (θ x : ℝ) :
     ofReal_sin, ofReal_exp, ofReal_neg, ← cosh_sub_sinh]
   ring
 
+/-- Norm estimate for the translated hyperbolic sine. -/
 private theorem norm_sinh_horizontalPoint_le {θ x : ℝ} (hx : 0 ≤ x) :
     ‖sinh (horizontalPoint θ x)‖ ≤ 1 + Real.sinh x := by
   rw [sinh_horizontalPoint]
@@ -74,6 +83,7 @@ private theorem norm_sinh_horizontalPoint_le {θ x : ℝ} (hx : 0 ≤ x) :
   rw [abs_of_nonneg (Real.sinh_nonneg_iff.2 hx)]
   linarith
 
+/-- The real phase on the translated ray admits a hyperbolic lower bound. -/
 private theorem re_exponent_horizontalPoint_lower {ν z : ℂ} {θ x : ℝ} {a B : ℝ}
     (hx : 0 ≤ x) (ha : a ≤ (z * exp ((θ : ℂ) * I)).re) (hB : ‖z‖ ≤ B) :
     a * Real.sinh x - ‖ν‖ * x - (‖ν‖ * |θ| + B) ≤
@@ -100,6 +110,7 @@ private theorem re_exponent_horizontalPoint_lower {ν z : ℂ} {θ x : ℝ} {a B
       simp only [horizontalPoint, mul_add], add_re, hm, ← mul_assoc z, hm]
   linarith
 
+/-- Hyperbolic sine eventually dominates the square. -/
 private theorem eventually_quadratic_le_sinh : ∀ᶠ x : ℝ in atTop, x ^ 2 ≤ Real.sinh x := by
   filter_upwards [eventually_ge_atTop (1 : ℝ),
     (Real.tendsto_exp_div_pow_atTop 2).eventually (eventually_ge_atTop (3 : ℝ))] with x hx h
@@ -111,6 +122,7 @@ private theorem eventually_quadratic_le_sinh : ∀ᶠ x : ℝ in atTop, x ^ 2 �
   rw [Real.sinh_eq]
   linarith
 
+/-- Positive multiples of hyperbolic sine eventually dominate linear functions. -/
 private theorem eventually_linear_le_sinh (A b : ℝ) (hb : 0 < b) :
     ∀ᶠ x : ℝ in atTop, A * x ≤ b * Real.sinh x := by
   filter_upwards [eventually_quadratic_le_sinh, eventually_ge_atTop (max 0 (A / b))]
@@ -124,6 +136,7 @@ private theorem eventually_linear_le_sinh (A b : ℝ) (hb : 0 < b) :
     _ = b * x ^ 2 := by ring
     _ ≤ b * Real.sinh x := mul_le_mul_of_nonneg_left h₁ hb.le
 
+/-- An exponential tail bound gives integrability on the positive half-line. -/
 private theorem integrableOn_of_eventually_exp_bound {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} (hC : Continuous f) {K : ℝ}
     (h : ∀ᶠ x : ℝ in atTop, ‖f x‖ ≤ K * Real.exp (-x)) : IntegrableOn f (Ioi 0) := by
@@ -137,6 +150,7 @@ private theorem integrableOn_of_eventually_exp_bound {E : Type*} [NormedAddCommG
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   simpa using hR x (le_trans (le_max_left _ _) hx.le)
 
+/-- Differentiation raises the horizontal moment index. -/
 private theorem hasDerivAt_horizontalMomentIntegrand (ν : ℂ) (θ : ℝ) (n : ℕ)
     (z : ℂ) (x : ℝ) : HasDerivAt (fun z => horizontalMomentIntegrand ν θ n z x)
       (horizontalMomentIntegrand ν θ (n + 1) z x) z := by
@@ -154,6 +168,7 @@ private theorem hasDerivAt_horizontalMomentIntegrand (ν : ℂ) (θ : ℝ) (n : 
   rw [← he]
   exact hd.cexp.const_mul _
 
+/-- Uniform integrable bound for the horizontal moments. -/
 private theorem horizontalMajorant (ν : ℂ) (θ : ℝ) (n : ℕ) {a B : ℝ} (ha : 0 < a) :
     ∃ majorant : ℝ → ℝ, IntegrableOn majorant (Ioi 0) ∧
       ∀ z : ℂ, a ≤ (z * exp ((θ : ℂ) * I)).re → ‖z‖ ≤ B → ∀ x ≥ 0,
@@ -186,11 +201,13 @@ private theorem horizontalMajorant (ν : ℂ) (θ : ℝ) (n : ℕ) {a B : ℝ} (
         congr 2
         ring
 
+/-- Continuity of the horizontal moment density. -/
 private theorem continuous_horizontalMomentIntegrand (ν : ℂ) (θ : ℝ) (n : ℕ) (z : ℂ) :
     Continuous (horizontalMomentIntegrand ν θ n z) := by
   unfold horizontalMomentIntegrand density exponent horizontalPoint
   fun_prop
 
+/-- Absolute convergence of horizontal moments. -/
 private theorem integrableOn_horizontalMomentIntegrand (ν : ℂ) (θ : ℝ) (n : ℕ) {z : ℂ}
     (hz : 0 < (z * exp ((θ : ℂ) * I)).re) :
     IntegrableOn (horizontalMomentIntegrand ν θ n z) (Ioi 0) := by
@@ -199,6 +216,7 @@ private theorem integrableOn_horizontalMomentIntegrand (ν : ℂ) (θ : ℝ) (n 
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   exact hb z le_rfl le_rfl x hx.le
 
+/-- Differentiation under the horizontal integral. -/
 private theorem hasDerivAt_horizontalMoment (ν : ℂ) (θ : ℝ) (n : ℕ) {z : ℂ}
     (hz : 0 < (z * exp ((θ : ℂ) * I)).re) : HasDerivAt (horizontalMoment ν θ n)
       (horizontalMoment ν θ (n + 1) z) z := by
@@ -221,6 +239,7 @@ private theorem hasDerivAt_horizontalMoment (ν : ℂ) (θ : ℝ) (n : ℕ) {z :
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx w hw
   exact hb w hw.1.le hw.2.le x hx.le
 
+/-- Differentiability of the contour integral in its rotated half-plane. -/
 private theorem differentiableOn_contourIntegral (ν : ℂ) (θ : ℝ) :
     DifferentiableOn ℂ (contourIntegral ν θ) {z | 0 < (z * exp ((θ : ℂ) * I)).re} := by
   intro z hz
@@ -236,6 +255,7 @@ private theorem differentiableOn_contourIntegral (ν : ℂ) (θ : ℝ) :
   exact (((hasDerivAt_horizontalMoment ν θ 0 hz).differentiableAt.add
     (hv.const_mul I)).div_const _).differentiableWithinAt
 
+/-- Contour identity around a finite horizontal rectangle. -/
 private theorem horizontal_rectangle (ν z : ℂ) (θ R : ℝ) :
     (∫ x in (0 : ℝ)..R, density ν z x) =
       (∫ x in (0 : ℝ)..R, density ν z (horizontalPoint θ x)) +
@@ -249,6 +269,7 @@ private theorem horizontal_rectangle (ν z : ℂ) (θ R : ℝ) :
     ofReal_zero, smul_eq_mul] at h ⊢
   linear_combination h
 
+/-- The integral on the distant vertical edge tends to zero. -/
 private theorem tendsto_integral_horizontalFarEdge (ν z : ℂ) (θ : ℝ) {a : ℝ}
     (ha : 0 < a) (h : ∀ y ∈ uIcc 0 θ, a ≤ (z * exp ((y : ℂ) * I)).re) :
     Tendsto (fun R : ℝ => ∫ y in (0 : ℝ)..θ, density ν z (horizontalPoint y R)) atTop (𝓝 0) := by
@@ -268,6 +289,7 @@ private theorem tendsto_integral_horizontalFarEdge (ν z : ℂ) (θ : ℝ) {a : 
       exact Real.exp_le_exp.mpr (by linarith)
     _ = K * Real.exp (-R) := by simp only [K, sub_zero]; ring
 
+/-- Shifted contour representation from the right half-plane. -/
 private theorem angerA_eq_contourIntegral_of_right (ν z : ℂ) (θ : ℝ) {a : ℝ} (ha : 0 < a)
     (h : ∀ y ∈ uIcc 0 θ, a ≤ (z * exp ((y : ℂ) * I)).re) :
     angerA ν z = contourIntegral ν θ z := by
@@ -300,16 +322,20 @@ private theorem angerA_eq_contourIntegral_of_right (ν z : ℂ) (θ : ℝ) {a : 
   refine intervalIntegral.integral_congr fun x _ => ?_
   rw [density, exponent, neg_add, sub_eq_add_neg, ofReal_sinh, neg_mul]
 
+/-- Rotated half-plane of decay for the horizontal ray. -/
 private def halfPlane (θ : ℝ) : Set ℂ := {z | 0 < (z * exp ((θ : ℂ) * I)).re}
 
+/-- The rotated half-plane is open. -/
 private theorem isOpen_halfPlane (θ : ℝ) : IsOpen (halfPlane θ) :=
   isOpen_lt continuous_const (by fun_prop)
 
+/-- The rotated half-plane is convex. -/
 private theorem convex_halfPlane (θ : ℝ) : Convex ℝ (halfPlane θ) := by
   refine convex_halfSpace_gt ?_ _
   exact ⟨fun z w => by simp [add_mul], fun a z => by
     rw [smul_mul_assoc, Complex.smul_re]⟩
 
+/-- The Anger function is analytic on the admissible rotated half-plane. -/
 private theorem analyticOnNhd_angerA_halfPlane (ν : ℂ) {θ : ℝ} (hθ : |θ| < π / 2) :
     AnalyticOnNhd ℂ (angerA ν) (halfPlane θ) := by
   refine DifferentiableOn.analyticOnNhd ?_ (isOpen_halfPlane θ)
@@ -317,12 +343,14 @@ private theorem analyticOnNhd_angerA_halfPlane (ν : ℂ) {θ : ℝ} (hθ : |θ|
     (exp ((θ : ℂ) * I))).const_mul (1 / (π : ℂ)) |>.congr
       (fun z hz => AngerAsymptotics.angerA_eq_rotated ν hθ hz)
 
+/-- Real part identity for a change of rotation. -/
 private theorem re_mul_unit_change {v z : ℂ} (θ : ℝ) :
     (v * exp ((θ : ℂ) * I)).re - ‖z - v‖ ≤ (z * exp ((θ : ℂ) * I)).re := by
   have h := abs_re_le_norm ((z - v) * exp ((θ : ℂ) * I))
   rw [norm_mul, norm_exp_ofReal_mul_I, mul_one, sub_mul, sub_re] at h
   linarith [neg_le_of_abs_le h]
 
+/-- Comparison of the real parts at the rotation anchor. -/
 private theorem rotation_anchor_re_le {θ y : ℝ} (hθ : |θ| < π) (hy : y ∈ uIcc 0 θ) :
     Real.cos (|θ| / 2) ≤ (exp (((-(θ / 2)) : ℝ) * I) * exp ((y : ℂ) * I)).re := by
   rw [← exp_add, show ((-(θ / 2) : ℝ) : ℂ) * I + (y : ℂ) * I = ((y - θ / 2 : ℝ) : ℂ) * I by
@@ -334,6 +362,7 @@ private theorem rotation_anchor_re_le {θ y : ℝ} (hθ : |θ| < π) (hy : y ∈
     · rw [abs_of_nonpos (hθy.trans hy0)]; constructor <;> linarith
   exact Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith [Real.pi_pos]) hy'
 
+/-- Continuation of the contour representation throughout the rotated domain. -/
 private theorem angerA_eq_contourIntegral (ν : ℂ) {θ : ℝ} (hθ : |θ| < π) {z : ℂ}
     (hz : z ∈ halfPlane θ) (hz' : z ∈ halfPlane (θ / 2)) :
     angerA ν z = contourIntegral ν θ z := by
@@ -368,11 +397,13 @@ private theorem angerA_eq_contourIntegral (ν : ℂ) {θ : ℝ} (hθ : |θ| < π
   have he : 2 * a = Real.cos (|θ| / 2) := by dsimp [a]; ring
   linarith [re_mul_unit_change (v := z₀) (z := w) y]
 
+/-- Real part of the rotated order via its argument. -/
 private theorem re_order_mul_unit (ν : ℂ) (θ : ℝ) :
     (ν * exp ((θ : ℂ) * I)).re = ‖ν‖ * Real.cos (arg ν + θ) := by
   conv_lhs => rw [← norm_mul_exp_arg_mul_I ν]
   rw [mul_assoc, ← exp_add, ← add_mul, ← ofReal_add, re_ofReal_mul, exp_ofReal_mul_I_re]
 
+/-- Perturbation estimate for the real phase. -/
 private theorem re_perturbed_exponent_lower (ν : ℂ) (l : ℝ) (w t : ℂ) {r : ℝ}
     (hw : ‖w - (l : ℂ)‖ ≤ r) :
     (exponent ν ((l : ℂ) * ν) t).re - ‖ν‖ * r * ‖sinh t‖ ≤ (exponent ν (w * ν) t).re := by
@@ -386,6 +417,7 @@ private theorem re_perturbed_exponent_lower (ν : ℂ) (l : ℝ) (w t : ℂ) {r 
   rw [he, add_re]
   linarith [neg_le_of_abs_le h]
 
+/-- Lower bound for the phase on the positive real axis. -/
 private theorem re_exponent_real_lower {ν : ℂ} {l c x : ℝ} (hl : 0 < l)
     (hc : 0 ≤ c) (hν : ‖ν‖ * c ≤ ν.re) (hx : 0 ≤ x) :
     ‖ν‖ * (l * c) * Real.sinh x ≤ (exponent ν ((l : ℂ) * ν) (x : ℂ)).re := by
@@ -395,12 +427,14 @@ private theorem re_exponent_real_lower {ν : ℂ} {l c x : ℝ} (hl : 0 < l)
   have h1 := mul_le_mul_of_nonneg_left hν (mul_nonneg hl.le (Real.sinh_nonneg_iff.mpr hx))
   nlinarith
 
+/-- Evaluation of the decaying exponential integral. -/
 private theorem integral_positive_decay (b : ℝ) (hb : 0 < b) :
     (∫ x in Ioi (0 : ℝ), Real.exp (-(b * x))) = b⁻¹ := by
   rw [show (fun x : ℝ => Real.exp (-(b * x))) = fun x => Real.exp ((-b) * x) by
     funext x; ring_nf, integral_exp_mul_Ioi (by linarith : -b < 0)]
   simp
 
+/-- Decay estimate for the real-ray integral. -/
 private theorem norm_integral_density_real_le {ν : ℂ} {l c : ℝ} {w : ℂ}
     (hl : 0 < l) (hc : 0 < c) (hν0 : 0 < ‖ν‖) (hν : ‖ν‖ * c ≤ ν.re)
     (hw : ‖w - (l : ℂ)‖ ≤ l * c / 2) :
@@ -424,6 +458,7 @@ private theorem norm_integral_density_real_le {ν : ℂ} {l c : ℝ} {w : ℂ}
   dsimp [b] at h ⊢
   linarith
 
+/-- Uniform positive lower bound for sine away from sector endpoints. -/
 private theorem sin_min_on_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
     ∃ c > (0 : ℝ), ∀ φ : ℝ, π / 4 ≤ |φ| → |φ| ≤ π - δ → c ≤ |Real.sin φ| := by
   let a := min (π / 4) (π - δ)
@@ -445,6 +480,7 @@ private theorem sin_min_on_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
   rw [he]
   exact h
 
+/-- Horizontal phase estimate at the central parameter. -/
 private theorem re_exponent_horizontal_center (ν : ℂ) (l φ x : ℝ) (hφ : φ = arg ν) :
     (exponent ν ((l : ℂ) * ν) (horizontalPoint (-φ) x)).re =
       ‖ν‖ * (x * Real.cos φ + φ * Real.sin φ +
@@ -469,6 +505,7 @@ private theorem re_exponent_horizontal_center (ν : ℂ) (l φ x : ℝ) (hφ : �
     re_ofReal_mul, mul_I_re, him, Real.sin_neg]
   ring
 
+/-- Horizontal phase estimate in the left sector. -/
 private theorem re_exponent_horizontal_left {ν : ℂ} {l φ x κ c : ℝ} (hl : 1 ≤ l)
     (hφ : φ = arg ν) (hκ₁ : κ ≤ 1) (hk : κ - 1 ≤ Real.cos φ) (hc : c ≤ φ * Real.sin φ)
     (hx : 0 ≤ x) : ‖ν‖ * (κ * Real.sinh x + c) ≤
@@ -482,6 +519,7 @@ private theorem re_exponent_horizontal_left {ν : ℂ} {l φ x κ c : ℝ} (hl :
   have h₀ : 0 ≤ l * Real.sin φ ^ 2 * Real.exp (-x) := by positivity
   nlinarith
 
+/-- Vertical phase estimate in the left sector. -/
 private theorem re_exponent_vertical_left {ν : ℂ} {l φ y c : ℝ} (hl : 0 ≤ l)
     (hφ : φ = arg ν) (hφπ : |φ| < π) (hc : c ≤ |Real.sin φ|) (hy : y ∈ uIcc 0 (-φ)) :
     ‖ν‖ * c * |y| ≤ (exponent ν ((l : ℂ) * ν) ((y : ℂ) * I)).re := by
@@ -518,6 +556,7 @@ private theorem re_exponent_vertical_left {ν : ℂ} {l φ y c : ℝ} (hl : 0 �
       (mul_nonneg (norm_nonneg ν) (neg_nonneg.mpr hsin))
     nlinarith
 
+/-- Bound for the shifted horizontal integral. -/
 private theorem norm_integral_density_horizontal_le {ν : ℂ} {l φ κ c r : ℝ} {w : ℂ}
     (hl : 1 ≤ l) (hν : 0 < ‖ν‖) (hφ : φ = arg ν) (hk₀ : 0 < κ) (hk₁ : κ ≤ 1)
     (hk : κ - 1 ≤ Real.cos φ) (hc : c ≤ φ * Real.sin φ)
@@ -545,6 +584,7 @@ private theorem norm_integral_density_horizontal_le {ν : ℂ} {l φ κ c r : �
   dsimp [b] at hxc ⊢
   nlinarith
 
+/-- Absolute exponential decay integrated along an oriented interval. -/
 private theorem integral_uIoc_abs_decay_le {θ b : ℝ} (hb : 0 < b) :
     (∫ y in uIoc (0 : ℝ) θ, Real.exp (-(b * |y|))) ≤ b⁻¹ := by
   have h (u : ℝ) (hu : 0 ≤ u) : (∫ y in (0 : ℝ)..u, Real.exp (-(b * y))) ≤ b⁻¹ := by
@@ -570,6 +610,7 @@ private theorem integral_uIoc_abs_decay_le {θ b : ℝ} (hb : 0 < b) :
       _ = ∫ y in (0 : ℝ)..(-θ), Real.exp (-(b * y)) := hn
       _ ≤ b⁻¹ := h (-θ) (neg_nonneg.mpr hθ)
 
+/-- Bound for the vertical connector integral. -/
 private theorem norm_integral_density_vertical_le {ν : ℂ} {l φ c : ℝ} {w : ℂ}
     (hl : 0 ≤ l) (hν : 0 < ‖ν‖) (hφ : φ = arg ν) (hφπ : |φ| < π) (hc₀ : 0 < c)
     (hc : c ≤ |Real.sin φ|) (hw : ‖w - (l : ℂ)‖ ≤ c / 2) :
@@ -594,9 +635,11 @@ private theorem norm_integral_density_vertical_le {ν : ℂ} {l φ c : ℝ} {w :
     refine Real.exp_le_exp.mpr ?_
     linarith
 
+/-- Boundary primitive for the Anger differential equation. -/
 private def odePrimitive (ν z : ℂ) (x : ℝ) : ℂ :=
   (ν - z * cosh (x : ℂ)) * density ν z (x : ℂ)
 
+/-- Derivative of the boundary primitive. -/
 private theorem hasDerivAt_odePrimitive (ν z : ℂ) (x : ℝ) :
     HasDerivAt (odePrimitive ν z)
       (z ^ 2 * horizontalMomentIntegrand ν 0 2 z x + z * horizontalMomentIntegrand ν 0 1 z x +
@@ -614,6 +657,7 @@ private theorem hasDerivAt_odePrimitive (ν z : ℂ) (x : ℝ) :
   linear_combination - (z ^ 2 * exp (-exponent ν z (x : ℂ))) *
     (cosh_sq_sub_sinh_sq (x := (x : ℂ)))
 
+/-- The differential equation primitive decays at infinity. -/
 private theorem tendsto_odePrimitive (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
     Tendsto (odePrimitive ν z) atTop (𝓝 0) := by
   let K := (‖ν‖ + ‖z‖) * Real.exp ‖z‖
@@ -644,6 +688,7 @@ private theorem tendsto_odePrimitive (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
       refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
       nlinarith
 
+/-- Differential identity among horizontal moments. -/
 private theorem horizontalMoment_ode {ν z : ℂ} (hz : 0 < z.re) :
     z ^ 2 * horizontalMoment ν 0 2 z + z * horizontalMoment ν 0 1 z +
       (z ^ 2 - ν ^ 2) * horizontalMoment ν 0 0 z = z - ν := by
@@ -661,6 +706,7 @@ private theorem horizontalMoment_ode {ν z : ℂ} (hz : 0 < z.re) :
     sinh_zero, add_zero, neg_zero, exp_zero, zero_sub, neg_sub] at h
   exact h
 
+/-- Horizontal moment representation of Anger A. -/
 private theorem angerA_eq_horizontalMoment (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
     angerA ν z = horizontalMoment ν 0 0 z / π := by
   have h := angerA_eq_contourIntegral_of_right ν z 0 hz (fun y hy => by
@@ -669,9 +715,11 @@ private theorem angerA_eq_horizontalMoment (ν : ℂ) {z : ℂ} (hz : 0 < z.re) 
     simp)
   simpa only [contourIntegral, intervalIntegral.integral_same, mul_zero, add_zero] using h
 
+/-- Differential expression applied to Anger A. -/
 private def odeExpression (ν z : ℂ) : ℂ :=
   z ^ 2 * iteratedDeriv 2 (angerA ν) z + z * deriv (angerA ν) z + (z ^ 2 - ν ^ 2) * angerA ν z
 
+/-- Evaluation of the differential expression on the right half-plane. -/
 private theorem odeExpression_eq_of_re_pos (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
     odeExpression ν z = (z - ν) / π := by
   have hd {w : ℂ} (hw : 0 < w.re) : deriv (angerA ν) w = horizontalMoment ν 0 1 w / π := by
@@ -691,6 +739,7 @@ private theorem odeExpression_eq_of_re_pos (ν : ℂ) {z : ℂ} (hz : 0 < z.re) 
     ← horizontalMoment_ode (ν := ν) hz]
   ring
 
+/-- Continuation of the differential identity. -/
 private theorem odeExpression_eq (ν : ℂ) {θ : ℝ} (hθ : |θ| < π / 2) {z : ℂ}
     (hz : z ∈ halfPlane θ) : odeExpression ν z = (z - ν) / π := by
   have hA := analyticOnNhd_angerA_halfPlane ν hθ
@@ -719,6 +768,7 @@ private theorem odeExpression_eq (ν : ℂ) {θ : ℝ} (hθ : |θ| < π / 2) {z 
     with w hw
   exact odeExpression_eq_of_re_pos ν hw
 
+/-- Nearby scaled parameters remain in the rotated half-plane. -/
 private theorem mem_halfPlane_mul_near {ν : ℂ} {l c r θ : ℝ} {w : ℂ}
     (hν : 0 < ‖ν‖) (hl : 0 < l) (hc : 0 < c) (hθ : c ≤ Real.cos (arg ν + θ))
     (hr : r ≤ l * c / 2) (hw : ‖w - (l : ℂ)‖ ≤ r) : w * ν ∈ halfPlane θ := by
@@ -730,11 +780,13 @@ private theorem mem_halfPlane_mul_near {ν : ℂ} {l c r θ : ℝ} {w : ℂ}
   change 0 < (w * ν * exp ((θ : ℂ) * I)).re
   nlinarith
 
+/-- A sector bound yields a lower bound for the argument cosine. -/
 private theorem cos_arg_lower {β : ℝ} {ν : ℂ} (hβ : β ≤ π) (hν : |arg ν| ≤ β) :
     Real.cos β ≤ Real.cos (arg ν) := by
   rw [← Real.cos_abs (arg ν)]
   exact Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) hβ hν
 
+/-- Uniform estimate in a right-sector disk. -/
 private theorem positive_bound_right {l β : ℝ} (hl : 0 < l) (hβ₀ : 0 ≤ β) (hβ : β < π / 2) :
     ∃ r > (0 : ℝ), ∃ K : ℝ, ∀ {ν w : ℂ}, ν ≠ 0 → |arg ν| ≤ β → ‖w - (l : ℂ)‖ ≤ r →
       ‖angerA ν (w * ν)‖ ≤ K / ‖ν‖ ∧ w * ν ∈ halfPlane 0 := by
@@ -761,6 +813,7 @@ private theorem positive_bound_right {l β : ℝ} (hl : 0 < l) (hβ₀ : 0 ≤ �
   simp only [K, r, mul_inv]
   ring
 
+/-- Uniform estimate in a left-sector disk. -/
 private theorem positive_bound_left {l δ : ℝ} (hl : 1 ≤ l) (hδ : 0 < δ) (hδπ : δ < π) :
     ∃ r > (0 : ℝ), ∃ K : ℝ, ∀ {ν w : ℂ}, ν ≠ 0 → π / 4 ≤ |arg ν| → |arg ν| ≤ π - δ →
       ‖w - (l : ℂ)‖ ≤ r → ‖angerA ν (w * ν)‖ ≤ K / ‖ν‖ ∧
@@ -827,6 +880,7 @@ private theorem positive_bound_left {l δ : ℝ} (hl : 1 ≤ l) (hδ : 0 < δ) (
   simp only [mul_inv]
   ring
 
+/-- A common rotated half-plane contains the scaled disk. -/
 private theorem positive_sector_disc {l δ : ℝ} (hl : 0 < l) (hδ : 0 < δ) (hδπ : δ < π)
     (hsector : 1 ≤ l ∨ π / 2 < δ) : ∃ r > (0 : ℝ), ∃ K : ℝ, ∀ {ν w : ℂ},
       ν ≠ 0 → |arg ν| ≤ π - δ → ‖w - (l : ℂ)‖ ≤ r → ‖angerA ν (w * ν)‖ ≤ K / ‖ν‖ ∧
@@ -850,6 +904,7 @@ private theorem positive_sector_disc {l δ : ℝ} (hl : 0 < l) (hδ : 0 < δ) (h
     rw [abs_div, abs_neg, abs_two]
     linarith
 
+/-- Local analyticity of the scaled Anger profile. -/
 private theorem analyticAt_profile {ν w : ℂ} {θ : ℝ} (hθ : |θ| < π / 2)
     (hw : w * ν ∈ halfPlane θ) : AnalyticAt ℂ (fun u : ℂ => angerA ν (u * ν)) w := by
   let U := (fun u : ℂ => u * ν) ⁻¹' halfPlane θ
@@ -861,6 +916,7 @@ private theorem analyticAt_profile {ν w : ℂ} {θ : ℝ} (hθ : |θ| < π / 2)
     exact (hf.comp u hg).differentiableWithinAt
   exact hD.analyticOnNhd hU w hw
 
+/-- Differential equation for the scaled profile. -/
 private theorem profile_ode {ν w : ℂ} {θ : ℝ} (hθ : |θ| < π / 2) (hw : w * ν ∈ halfPlane θ) :
     let f : ℂ → ℂ := fun u => angerA ν (u * ν)
     w ^ 2 * iteratedDeriv 2 f w + w * deriv f w + ν ^ 2 * (w ^ 2 - 1) * f w =

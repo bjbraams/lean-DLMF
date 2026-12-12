@@ -40,6 +40,7 @@ open scoped Topology Matrix
 
 namespace DLMF.Hypergeometric
 
+/-- Apply a linear factor of a polynomial in the Euler operator. -/
 private theorem thetaPoly_mul_linear_on {D : Set ℂ} {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) {P : ℂ[X]} (hP : P.Monic) (a : ℂ) :
     EqOn (thetaPoly ((X + C a) * P) f)
@@ -70,6 +71,7 @@ private theorem thetaPoly_mul_linear_on {D : Set ℂ} {f : ℂ → ℂ}
     simp only [coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _), mul_zero, zero_mul,
       add_zero, mul_assoc]
 
+/-- Euler derivative of a complex power times a function. -/
 private theorem eulerTheta_cpow_mul {f : ℂ → ℂ} {z r : ℂ}
     (hf : AnalyticAt ℂ f z) (hz : z ∈ slitPlane) :
     eulerTheta (fun w => w ^ r * f w) z =
@@ -82,6 +84,7 @@ private theorem eulerTheta_cpow_mul {f : ℂ → ℂ} {z r : ℂ}
   rw [eulerTheta, hd', cpow_sub _ _ hn, cpow_one, eulerTheta]
   field_simp [hn]
 
+/-- Shift the Euler operator polynomial across a power factor. -/
 private theorem thetaPoly_shift_cpow_on {D : Set ℂ} (hD : IsOpen D) (hS : D ⊆ slitPlane)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f D) (r : ℂ) (a : Multiset ℂ) :
     EqOn (thetaPoly (generalizedThetaA a) (fun z => z ^ r * f z))
@@ -111,9 +114,11 @@ private theorem thetaPoly_shift_cpow_on {D : Set ℂ} (hD : IsOpen D) (hS : D �
       ih hz]
     ring
 
+/-- Euler operator shifted by the Frobenius exponent. -/
 private def frobeniusShiftTheta (r : ℂ) (f : ℂ → ℂ) : ℂ → ℂ :=
   fun z => r * f z + eulerTheta f z
 
+/-- Iterating the shifted Euler operator preserves analyticity. -/
 private theorem analyticOnNhd_iterate_shiftTheta {D : Set ℂ} {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) (r : ℂ) (k : ℕ) : AnalyticOnNhd ℂ
       ((frobeniusShiftTheta r)^[k] f) D := by
@@ -123,6 +128,7 @@ private theorem analyticOnNhd_iterate_shiftTheta {D : Set ℂ} {f : ℂ → ℂ}
     rw [Function.iterate_succ_apply']
     exact (analyticOnNhd_const.mul ih).add (analyticOnNhd_id.mul ih.deriv)
 
+/-- Iterated Euler derivatives of a power times a function. -/
 private theorem iterate_theta_cpow_on {D : Set ℂ} (hD : IsOpen D) (hS : D ⊆ slitPlane)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f D) (r : ℂ) (k : ℕ) :
     EqOn (eulerTheta^[k] (fun z => z ^ r * f z))
@@ -139,6 +145,7 @@ private theorem iterate_theta_cpow_on {D : Set ℂ} (hD : IsOpen D) (hS : D ⊆ 
     exact he.trans (eulerTheta_cpow_mul
       (analyticOnNhd_iterate_shiftTheta hf r k z hz) (hS hz))
 
+/-- Evaluate iterates of the shifted Euler operator at zero. -/
 private theorem iterate_shiftTheta_apply_zero (r : ℂ) (f : ℂ → ℂ) (k : ℕ) :
     ((frobeniusShiftTheta r)^[k] f) 0 = r ^ k * f 0 := by
   induction k with
@@ -148,6 +155,7 @@ private theorem iterate_shiftTheta_apply_zero (r : ℂ) (f : ℂ → ℂ) (k : �
     simp only [frobeniusShiftTheta, eulerTheta, zero_mul, add_zero, ih, pow_succ]
     ring
 
+/-- Iterated Euler derivatives respect equality on an open set. -/
 private theorem iterate_theta_eqOn {D : Set ℂ} (hD : IsOpen D) {f g : ℂ → ℂ}
     (hfg : EqOn f g D) (k : ℕ) : EqOn (eulerTheta^[k] f) (eulerTheta^[k] g) D := by
   induction k with
@@ -157,6 +165,7 @@ private theorem iterate_theta_eqOn {D : Set ℂ} (hD : IsOpen D) {f g : ℂ → 
     intro z hz
     simp only [eulerTheta, ih.deriv hD hz]
 
+/-- Iterated Euler derivatives distribute over linear combinations. -/
 private theorem iterate_theta_linear_combination {ι : Type*} [Fintype ι] {D : Set ℂ}
     (hD : IsOpen D) {f : ι → ℂ → ℂ} (hf : ∀ i, AnalyticOnNhd ℂ (f i) D)
     (c : ι → ℂ) (k : ℕ) :
@@ -175,6 +184,7 @@ private theorem iterate_theta_linear_combination {ι : Type*} [Fintype ι] {D : 
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by ring
 
+/-- Polynomials in the Euler operator preserve linear combinations. -/
 private theorem thetaPoly_linear_combination {ι : Type*} [Fintype ι] {D : Set ℂ}
     (hD : IsOpen D) {f : ι → ℂ → ℂ} (hf : ∀ i, AnalyticOnNhd ℂ (f i) D)
     (c : ι → ℂ) (P : ℂ[X]) {z : ℂ} (hz : z ∈ D) :
@@ -183,6 +193,7 @@ private theorem thetaPoly_linear_combination {ι : Type*} [Fintype ι] {D : Set 
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
+/-- Uniqueness for Euler equation solutions with matching initial jets. -/
 private theorem theta_solution_eqOn_of_jet_eq {a b : Multiset ℂ} (h : a.card ≤ b.card + 1)
     {D : Set ℂ} (hD : IsOpen D)
     (hDc : IsPreconnected D)
@@ -321,6 +332,7 @@ private theorem exists_thetaJet_det_ne_zero {n : ℕ} {D U : Set ℂ} (hD : IsOp
   exact mul_ne_zero (hball hzε) (Finset.prod_ne_zero_iff.mpr
     fun _ _ => cpow_ne_zero_iff.mpr (Or.inl (slitPlane_ne_zero (hS hzD))))
 
+/-- A nonzero jet determinant yields a fundamental system. -/
 private theorem generalizedFundamentalSystem_of_det {n : ℕ} {a b : Multiset ℂ}
     (hn : n = b.card + 1) (h : a.card ≤ b.card + 1) {D : Set ℂ} (hD : IsOpen D)
     (hDc : IsPreconnected D)
@@ -381,11 +393,13 @@ private theorem generalizedFundamentalSystem_of_det {n : ℕ} {a b : Multiset �
       (congrFun hc k).symm.trans (hlin c k).symm
     exact ⟨c, fun z hz => theta_solution_eqOn_of_jet_eq h hD hDc hs hf hg hfe hge hw hfg hz⟩
 
+/-- Embed real points into the Frobenius domain. -/
 private theorem ofReal_mem_frobeniusDomain {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     (t : ℂ) ∈ generalizedFrobeniusDomain := by
   refine ⟨Or.inl (by simpa using ht.1), Or.inl ?_⟩
   simpa only [sub_re, one_re, ofReal_re, sub_pos] using ht.2
 
+/-- Preconnectedness of the Frobenius domain. -/
 private theorem isPreconnected_frobeniusDomain : IsPreconnected generalizedFrobeniusDomain := by
   let c : ℂ := ((1 / 2 : ℝ) : ℂ)
   have hc : c ∈ generalizedFrobeniusDomain := ofReal_mem_frobeniusDomain (by norm_num)
@@ -417,16 +431,19 @@ private theorem isPreconnected_frobeniusDomain : IsPreconnected generalizedFrobe
       simpa only [sub_im, one_im, zero_sub, neg_ne_zero] using hwI
   exact (IsPathConnected.isConnected (hstar.isPathConnected hc)).isPreconnected
 
+/-- Membership in the multiset of a finite parameter family. -/
 private theorem mem_parametersOfFin {p : ℕ} (a : Fin p → ℂ) (i : Fin p) :
     a i ∈ parametersOfFin a := by
   simp [parametersOfFin]
 
+/-- Analyticity of the ordinary hypergeometric function on the cut plane. -/
 private theorem ordinary_analyticOnNhd_cutPlane {a b : Multiset ℂ}
     (h : a.card ≤ b.card + 1) : AnalyticOnNhd ℂ (generalizedHypergeometric a b) cutPlane := by
   by_cases hb : a.card = b.card + 1
   · exact analyticOnNhd_const.mul (analyticOnNhd_regularizedGeneralizedHypergeometric hb)
   · exact (generalizedHypergeometric_entire (by omega)).mono (subset_univ _)
 
+/-- Value of the ordinary hypergeometric function at zero. -/
 private theorem ordinary_apply_zero {a b : Multiset ℂ} (h : a.card ≤ b.card + 1)
     (hb : LowerParametersRegular b) : generalizedHypergeometric a b 0 = 1 := by
   rw [← (generalizedHypergeometric_hasSum_disk h hb (z := 0) (by simp)).tsum_eq,
@@ -435,6 +452,7 @@ private theorem ordinary_apply_zero {a b : Multiset ℂ} (h : a.card ≤ b.card 
   · intro j hj
     simp [zero_pow hj]
 
+/-- Shift the lower parameter polynomial in the Euler operator. -/
 private theorem thetaPolynomial_lower_shift {b : Multiset ℂ} {β : ℂ} (hβ : β ∈ b) :
     shiftParameters ((0 : ℂ) ::ₘ b.map (· - 1)) (1 - β) =
       (0 : ℂ) ::ₘ (((2 - β) ::ₘ shiftParameters (b.erase β) (1 - β)).map (· - 1)) := by
@@ -576,20 +594,27 @@ theorem generalizedFrobeniusZero_fundamental {p q : ℕ} (a : Fin p → ℂ) (b 
 
 namespace FrobeniusInfinity
 
+/-- Negative reciprocal coordinate at infinity. -/
 private def reciprocal (z : ℂ) : ℂ := -z⁻¹
 
+/-- Unit disk intersected with the slit plane. -/
 private def innerDomain : Set ℂ := slitPlane ∩ Metric.ball 0 1
 
+/-- Exterior of the unit disk with the positive real cut removed. -/
 private def exteriorDomain : Set ℂ := {z : ℂ | 1 < ‖z‖ ∧ -z ∈ slitPlane}
 
+/-- The inner slit disk is open. -/
 private theorem isOpen_innerDomain : IsOpen innerDomain := isOpen_slitPlane.inter isOpen_ball
 
+/-- The exterior slit domain is open. -/
 private theorem isOpen_exteriorDomain : IsOpen exteriorDomain :=
   (isOpen_lt continuous_const continuous_norm).inter (isOpen_slitPlane.preimage continuous_neg)
 
+/-- Analyticity of the negative reciprocal off zero. -/
 private theorem analyticAt_reciprocal {z : ℂ} (hz : z ≠ 0) : AnalyticAt ℂ reciprocal z :=
   (analyticAt_id.inv hz).neg
 
+/-- The reciprocal chart maps the exterior into the inner disk. -/
 private theorem reciprocal_mem_innerDomain {z : ℂ} (hz : z ∈ exteriorDomain) :
     reciprocal z ∈ innerDomain := by
   refine ⟨?_, ?_⟩
@@ -597,6 +622,7 @@ private theorem reciprocal_mem_innerDomain {z : ℂ} (hz : z ∈ exteriorDomain)
   · rw [Metric.mem_ball, dist_zero_right, reciprocal, norm_neg, norm_inv]
     exact inv_lt_one_of_one_lt₀ hz.1
 
+/-- The reciprocal chart maps the inner disk into the exterior. -/
 private theorem reciprocal_mem_exteriorDomain {z : ℂ} (hz : z ∈ innerDomain) :
     reciprocal z ∈ exteriorDomain := by
   have h := Metric.mem_ball.mp hz.2
@@ -606,9 +632,11 @@ private theorem reciprocal_mem_exteriorDomain {z : ℂ} (hz : z ∈ innerDomain)
     exact ⟨norm_pos_iff.mpr (slitPlane_ne_zero hz.1), h⟩
   · simpa only [reciprocal, neg_neg] using inv_mem_slitPlane hz.1
 
+/-- The negative reciprocal is an involution. -/
 private theorem reciprocal_reciprocal (z : ℂ) : reciprocal (reciprocal z) = z := by
   simp [reciprocal]
 
+/-- Preconnectedness of the exterior slit domain. -/
 private theorem isPreconnected_exteriorDomain : IsPreconnected exteriorDomain := by
   have h : IsPreconnected innerDomain := by
     rw [innerDomain, inter_comm]
@@ -625,12 +653,14 @@ private theorem isPreconnected_exteriorDomain : IsPreconnected exteriorDomain :=
   rw [← hE]
   exact h.image _ hC
 
+/-- Embed real points in the inner slit disk. -/
 private theorem ofReal_mem_innerDomain {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     (t : ℂ) ∈ innerDomain := by
   refine ⟨Or.inl (by simpa using ht.1), ?_⟩
   rw [mem_ball, dist_zero_right, norm_real, Real.norm_of_nonneg ht.1.le]
   exact ht.2
 
+/-- Euler derivative after a change of coordinates. -/
 private theorem eulerTheta_comp_chart {φ f : ℂ → ℂ} {z s : ℂ} (hf : AnalyticAt ℂ f (φ z))
     (hφ : AnalyticAt ℂ φ z) (hD : z * deriv φ z = s * φ z) :
     eulerTheta (f ∘ φ) z = s * eulerTheta f (φ z) := by
@@ -638,21 +668,25 @@ private theorem eulerTheta_comp_chart {φ f : ℂ → ℂ} {z s : ℂ} (hf : Ana
   rw [eulerTheta, h.deriv, mul_left_comm, hD, eulerTheta]
   ring
 
+/-- Derivative identity for the reciprocal chart. -/
 private theorem reciprocal_chart_deriv {z : ℂ} (hz : z ≠ 0) :
     z * deriv reciprocal z = (-1 : ℂ) * reciprocal z := by
   have h : HasDerivAt reciprocal (-( -(1 : ℂ) / z ^ 2)) z := ((hasDerivAt_id z).inv hz).neg
   rw [h.deriv, reciprocal]
   field_simp [hz]
 
+/-- Derivative identity for the negation chart. -/
 private theorem neg_chart_deriv (z : ℂ) : z * deriv (fun z : ℂ => -z) z = 1 * -z := by
   have h : HasDerivAt (fun z : ℂ => -z) (-1) z := (hasDerivAt_id z).neg
   rw [h.deriv]
   ring
 
+/-- Analyticity after composing with a coordinate chart. -/
 private theorem analyticOnNhd_comp_chart {D E : Set ℂ} {φ f : ℂ → ℂ} (hφ : MapsTo φ D E)
     (haφ : AnalyticOnNhd ℂ φ D) (hf : AnalyticOnNhd ℂ f E) :
     AnalyticOnNhd ℂ (f ∘ φ) D := fun z hz => (hf (φ z) (hφ hz)).comp (haφ z hz)
 
+/-- Transform a polynomial in the Euler operator under a chart. -/
 private theorem thetaPoly_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ f : ℂ → ℂ}
     (hφ : MapsTo φ D E) (haφ : AnalyticOnNhd ℂ φ D) (hf : AnalyticOnNhd ℂ f E)
     {s : ℂ} (hs : s ≠ 0) (hDf : ∀ z ∈ D, z * deriv φ z = s * φ z) (A : Multiset ℂ) :
@@ -683,6 +717,7 @@ private theorem thetaPoly_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ f : 
       (haφ z hz) (hDf z hz), ih hz, pow_succ]
     field_simp [hs]
 
+/-- Transform iterated Euler derivatives under a chart. -/
 private theorem iterate_theta_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ f : ℂ → ℂ}
     (hφ : MapsTo φ D E) (haφ : AnalyticOnNhd ℂ φ D) (hf : AnalyticOnNhd ℂ f E)
     {s : ℂ} (hDf : ∀ z ∈ D, z * deriv φ z = s * φ z) (k : ℕ) :
@@ -705,22 +740,27 @@ private theorem iterate_theta_comp_chart_on {D E : Set ℂ} (hD : IsOpen D) {φ 
     ring
 
 
+/-- Upper parameters of the Frobenius series at infinity. -/
 private def upperParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) : Multiset ℂ :=
   a j ::ₘ (parametersOfFin b).map (fun x => 1 + a j - x)
 
+/-- Lower parameters obtained by omitting the selected exponent. -/
 private def lowerParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) : Multiset ℂ :=
   ((parametersOfFin a).erase (a j)).map (fun x => 1 + a j - x)
 
+/-- Number of upper parameters at infinity. -/
 private theorem card_upperParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) : (upperParameters a b j).card = q + 1 := by
   simp [upperParameters, parametersOfFin]
 
+/-- Number of lower parameters at infinity. -/
 private theorem card_lowerParameters {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) :
     (lowerParameters a j).card = q := by
   rw [lowerParameters, Multiset.card_map, Multiset.card_erase_of_mem (mem_parametersOfFin a j)]
   simp [parametersOfFin]
 
+/-- Regularity of the reflected lower parameters. -/
 private theorem lowerParameters_regular {q : ℕ} {a : Fin (q + 1) → ℂ}
     (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, a i - a j ≠ n) (j : Fin (q + 1)) :
     LowerParametersRegular (lowerParameters a j) := by
@@ -739,6 +779,7 @@ private theorem lowerParameters_regular {q : ℕ} {a : Fin (q + 1) → ℂ}
   push_cast
   linear_combination -he
 
+/-- Reflected shift identity for the upper parameter polynomial. -/
 private theorem upper_reflected_shift {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) :
     shiftParameters ((parametersOfFin a).map (· / (-1))) (a j) =
       (0 : ℂ) ::ₘ (lowerParameters a j).map (· - 1) := by
@@ -751,6 +792,7 @@ private theorem upper_reflected_shift {q : ℕ} (a : Fin (q + 1) → ℂ) (j : F
   simp only [Function.comp_apply]
   ring
 
+/-- Reflected shift identity for the lower parameter polynomial. -/
 private theorem lower_reflected_shift {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) :
     shiftParameters (((0 : ℂ) ::ₘ (parametersOfFin b).map (· - 1)).map (· / (-1))) (a j) =
@@ -763,6 +805,7 @@ private theorem lower_reflected_shift {q : ℕ} (a : Fin (q + 1) → ℂ) (b : F
   simp only [Function.comp_apply]
   ring
 
+/-- Relate the logarithm at infinity to the reciprocal coordinate. -/
 private theorem infinityLog_eq_reciprocal {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) {z : ℂ} (hz : z ∈ exteriorDomain) :
     generalizedFrobeniusInfinityLog a b j (log (-z)) = reciprocal z ^ a j *
@@ -780,12 +823,14 @@ private theorem infinityLog_eq_reciprocal {q : ℕ} (a : Fin (q + 1) → ℂ) (b
   congr 2
   ring
 
+/-- Euler operator polynomials respect local equality. -/
 private theorem thetaPoly_eqOn {D : Set ℂ} (hD : IsOpen D) {f g : ℂ → ℂ} (hfg : EqOn f g D)
     (P : ℂ[X]) : EqOn (thetaPoly P f) (thetaPoly P g) D := by
   intro z hz
   unfold thetaPoly
   exact Finset.sum_congr rfl fun k _ => congrArg (P.coeff k * ·) (iterate_theta_eqOn hD hfg k hz)
 
+/-- Analyticity of the reflected hypergeometric function on the unit disk. -/
 private theorem analyticOnNhd_unitBall_neg_hypergeometric {A B : Multiset ℂ}
     (h : A.card ≤ B.card + 1) : AnalyticOnNhd ℂ (fun u => generalizedHypergeometric A B (-u))
       (Metric.ball 0 1) := by
@@ -797,6 +842,7 @@ private theorem analyticOnNhd_unitBall_neg_hypergeometric {A B : Multiset ℂ}
   exact analyticOnNhd_comp_chart hφ (fun u _ => analyticAt_id.neg)
     (ordinary_analyticOnNhd_cutPlane h)
 
+/-- Euler differential equation for the reflected hypergeometric function. -/
 private theorem thetaODE_neg_hypergeometric {A B : Multiset ℂ} (h : A.card ≤ B.card + 1)
     {u : ℂ} (hu : u ∈ innerDomain) :
     let g : ℂ → ℂ := fun u => generalizedHypergeometric A B (-u)

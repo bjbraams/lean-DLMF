@@ -41,6 +41,7 @@ namespace DLMF.Hypergeometric
 /-- The upward parameterization of a vertical inverse Laplace line. -/
 private def hgVerticalLine (c y : ℝ) : ℂ := c + y * I
 
+/-- Continuity of the vertical inversion contour. -/
 private theorem continuous_hgVerticalLine (c : ℝ) : Continuous (hgVerticalLine c) := by
   unfold hgVerticalLine
   fun_prop
@@ -228,6 +229,7 @@ private theorem hasIntegralWholeLine_hgBromwichKernel {β : ℂ} {c : ℝ}
 private def hgInverseRemainder (f : ℂ → ℂ) (c : ℝ) (β : ℂ) (w : ℂ) (y : ℝ) : ℂ :=
   hgBromwichKernel c (β + 1) y * (w * dslope f 0 (w / hgVerticalLine c y))
 
+/-- Rewrite the inverse Laplace remainder. -/
 private theorem hgInverseRemainder_eq (f : ℂ → ℂ) {c : ℝ} (hc : 0 < c)
     (β w : ℂ) (y : ℝ) :
     hgInverseRemainder f c β w y =
@@ -296,6 +298,7 @@ private theorem hgInverseRemainder_locally_dominated {f : ℂ → ℂ} {U S : Se
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul (hM w hw) (ht w hw y) (norm_nonneg _) hM₀) (norm_nonneg _)
 
+/-- Integrability and analyticity of the inversion remainder. -/
 private theorem hgInverseRemainder_integrable_and_analytic {f : ℂ → ℂ} {U S : Set ℂ}
     (hf : AnalyticOnNhd ℂ f U) (hunit : Metric.closedBall (0 : ℂ) (1 / 2) ⊆ U)
     (hS : IsOpen S) {c : ℝ} (hc : 0 < c) {β : ℂ} (hβ : 0 < β.re)
@@ -333,11 +336,13 @@ private theorem hgInverseRemainder_integrable_and_analytic {f : ℂ → ℂ} {U 
   · obtain ⟨V, hV, g, hg, h⟩ := hdom w hw
     exact ⟨V, hV, g, hg, Eventually.of_forall h⟩
 
+/-- Natural parameter shift in the Bromwich kernel. -/
 private theorem hgBromwichKernel_add_nat {c : ℝ} (hc : 0 < c) (β : ℂ) (n : ℕ) (y : ℝ) :
     hgBromwichKernel c (β + n) y = hgBromwichKernel c β y / hgVerticalLine c y ^ n := by
   simp only [hgBromwichKernel, show -(β + (n : ℂ)) = -β - n by ring,
     cpow_sub _ _ (hgVerticalLine_ne_zero hc y), cpow_natCast, mul_div_assoc]
 
+/-- Adjoining a parameter with positive real part preserves regularity. -/
 private theorem lowerParametersRegular_cons_of_re_pos {β : ℂ} (hβ : 0 < β.re)
     {b : Multiset ℂ} (hb : LowerParametersRegular b) : LowerParametersRegular (β ::ₘ b) := by
   intro t ht
@@ -345,6 +350,7 @@ private theorem lowerParametersRegular_cons_of_re_pos {β : ℂ} (hβ : 0 < β.r
   · exact ne_neg_natCast_of_re_pos hβ
   · exact hb _ ht
 
+/-- Absorb a reciprocal gamma factor into a series coefficient. -/
 private theorem generalizedHypergeometricCoeff_mul_inv_Gamma {a b : Multiset ℂ}
     {β : ℂ} (hβ : 0 < β.re) (n : ℕ) :
     generalizedHypergeometricCoeff a b n / Gamma (β + n) =
@@ -353,6 +359,7 @@ private theorem generalizedHypergeometricCoeff_mul_inv_Gamma {a b : Multiset ℂ
     Multiset.prod_cons, Gamma_add_nat_eq_pochhammer_mul_Gamma hβ, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Identify the hypergeometric value with the constant coefficient. -/
 private theorem generalizedHypergeometric_eq_coeff_zero {a b : Multiset ℂ}
     (hcard : a.card ≤ b.card + 1) (hb : LowerParametersRegular b) :
     generalizedHypergeometric a b 0 = generalizedHypergeometricCoeff a b 0 := by

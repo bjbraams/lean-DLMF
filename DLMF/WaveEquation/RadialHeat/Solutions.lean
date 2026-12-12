@@ -228,11 +228,13 @@ private def radialHeatSummand (j : ℕ → ℝ) (Φ : ℝ → ℂ) (l n : ℕ) (
   (fourierBesselCoefficient 0 j Φ n * (-((j n : ℂ) ^ 2)) ^ l) *
     (besselJ 0 ((j n : ℂ) * p.1) * Complex.exp (-((j n : ℂ) ^ 2) * p.2))
 
+/-- The initial heat summand is the Fourier–Bessel coefficient times its mode. -/
 private theorem radialHeatSummand_real_zero (j : ℕ → ℝ) (Φ : ℝ → ℂ) (n : ℕ) (r t : ℝ) :
     radialHeatSummand j Φ 0 n ((r : ℂ), (t : ℂ)) =
       fourierBesselCoefficient 0 j Φ n * heatMode (j n) r t := by
   simp only [radialHeatSummand, heatMode, pow_zero, mul_one]
 
+/-- Each complex heat summand is differentiable. -/
 private theorem differentiable_radialHeatSummand (j : ℕ → ℝ) (Φ : ℝ → ℂ) (l n : ℕ) :
     Differentiable ℂ (radialHeatSummand j Φ l n) := by
   have hJ : Differentiable ℂ (fun p : ℂ × ℂ => besselJ 0 ((j n : ℂ) * p.1)) :=
@@ -307,6 +309,7 @@ private theorem iteratedDeriv_radialHeatSummand_time (j : ℕ → ℝ) (Φ : ℝ
   simp only [radialHeatSummand]
   ring
 
+/-- Real time differentiation introduces powers of the decay rate. -/
 private theorem iteratedDeriv_radialHeatSummand_real_time (j : ℕ → ℝ) (Φ : ℝ → ℂ)
     (l n : ℕ) (r t : ℝ) :
     iteratedDeriv l (fun w : ℝ => fourierBesselCoefficient 0 j Φ n * heatMode (j n) r w) t =
@@ -351,6 +354,7 @@ private theorem iteratedDeriv_radialHeatSeries_time (j : ℕ → ℝ)
 private def radialHeatMixedSummand (j : ℕ → ℝ) (Φ : ℝ → ℂ) (k l n : ℕ) (p : ℝ × ℝ) : ℂ :=
   iteratedDeriv k (fun z : ℂ => radialHeatSummand j Φ l n (z, (p.2 : ℂ))) (p.1 : ℂ)
 
+/-- The mixed derivative summand agrees with the real-variable formula. -/
 private theorem radialHeatMixedSummand_eq_real (j : ℕ → ℝ) (Φ : ℝ → ℂ) (k l n : ℕ) (p : ℝ × ℝ) :
     radialHeatMixedSummand j Φ k l n p =
       iteratedDeriv k (fun r => iteratedDeriv l
@@ -538,12 +542,10 @@ theorem contDiffOn_radialHeatSeries (j : ℕ → ℝ) (hj : IsPositiveBesselZero
   have hF : AnalyticAt ℝ F (A p) := (hA _ hAp).restrictScalars
   exact (hF.contDiffAt.comp p hA'.contDiffAt).contDiffWithinAt
 
-/-- Axis regularity of the heat expansion, Temme §10.3.1. -/
-theorem deriv_radialHeatSeries_zero (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
-    (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume) {t : ℝ} (ht : 0 < t) :
+/-- Evenness gives a zero derivative at the axis for any data and time. -/
+theorem deriv_radialHeatSeries_zero (j : ℕ → ℝ)
+    (Φ : ℝ → ℂ) {t : ℝ} :
     deriv (fun r => radialHeatSeries j Φ r t) 0 = 0 := by
-  -- Evenness holds for every sequence, datum and time in Temme's heat expansion.
-  clear hj hΦ ht
   have hJ (z : ℂ) : besselJ 0 (-z) = besselJ 0 z := by
     simpa using Complex.besselJ_int_neg 0 z
   have heven : (fun r : ℝ => radialHeatSeries j Φ (-r) t) =

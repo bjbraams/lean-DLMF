@@ -53,7 +53,7 @@ and 12.5.8 of `U(a,z)` and the integrals DLMF 12.12.1–12.12.2.
   the integrands of DLMF 12.12.1–12.12.2 as Laplace kernels of Kummer's `U`, and the value at
   `z = 2`.
 * `CylinderIntegrals.barnesIntegrand_real`: DLMF 12.5.8 for real positive argument.
-* `CylinderIntegrals.norm_barnesIntegrand_le`, `CylinderIntegrals.barnesIntegrand_differentiableOn`:
+* `CylinderIntegrals.norm_barnesIntegrand_le`, `CylinderIntegrals.differentiableOn_barnesIntegrand`:
   a uniform bound for the Barnes integrand and holomorphy of the integral on the sector.
 * `CylinderIntegrals.barnesIntegrand_integral`: DLMF 12.5.8, value and integrability.
 
@@ -673,7 +673,7 @@ theorem CylinderIntegrals.isPreconnected_barnesSector : IsPreconnected
   exact hS.image _ continuous_exp.continuousOn
 
 /-- The 12.5.8 integrand is continuous in `y`. -/
-theorem CylinderIntegrals.barnesIntegrand_continuous (a : ℂ) {z : ℂ} (hz : z ≠ 0)
+theorem CylinderIntegrals.continuous_barnesIntegrand (a : ℂ) {z : ℂ} (hz : z ≠ 0)
     {c : ℝ} (hc : 0 < c)
     (hca : 2*c < 1/2 + a.re) : Continuous (CylinderIntegrals.barnesIntegrand a z c) := by
   refine continuous_iff_continuousAt.mpr fun y => ?_
@@ -688,25 +688,25 @@ theorem CylinderIntegrals.barnesIntegrand_continuous (a : ℂ) {z : ℂ} (hz : z
       (Or.inl hz)).continuousAt
 
 /-- The 12.5.8 integrand is integrable for `|arg z| < 3π/4`. -/
-theorem CylinderIntegrals.barnesIntegrand_integrable (a : ℂ) {z : ℂ} (hz0 : z ≠ 0)
+theorem CylinderIntegrals.integrable_barnesIntegrand (a : ℂ) {z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < 3*π/4) {c : ℝ}
     (hc : 0 < c) (hca : 2*c < 1/2 + a.re) : Integrable
         (CylinderIntegrals.barnesIntegrand a z c) := by
   obtain ⟨C, K, -, hCK⟩ := CylinderIntegrals.norm_barnesIntegrand_le a hc hca
   exact ((DLMF.Gamma.integrable_one_add_abs_pow_mul_exp_neg (c := 3*π/2 - 2*|arg z|)
     (by linarith) K).const_mul (C * ‖z‖^(2*c))).mono'
-    (CylinderIntegrals.barnesIntegrand_continuous a hz0 hc hca).aestronglyMeasurable
+    (CylinderIntegrals.continuous_barnesIntegrand a hz0 hc hca).aestronglyMeasurable
     (Eventually.of_forall fun y => (hCK z hz0 y).trans (le_of_eq (by ring)))
 
 /-- The 12.5.8 integral is holomorphic in `z` on the sector. -/
-theorem CylinderIntegrals.barnesIntegrand_differentiableOn (a : ℂ) {c : ℝ} (hc : 0 < c)
+theorem CylinderIntegrals.differentiableOn_barnesIntegrand (a : ℂ) {c : ℝ} (hc : 0 < c)
     (hca : 2*c < 1/2 + a.re) :
     DifferentiableOn ℂ (fun z => ∫ y, CylinderIntegrals.barnesIntegrand a z c y)
         CylinderIntegrals.barnesSector := by
   obtain ⟨C, K, hC0, hCK⟩ := CylinderIntegrals.norm_barnesIntegrand_le a hc hca
   refine Complex.differentiableOn_integral_of_locally_dominated
       CylinderIntegrals.isOpen_barnesSector
-    (fun z hz => (CylinderIntegrals.barnesIntegrand_continuous a (slitPlane_ne_zero hz.1) hc
+    (fun z hz => (CylinderIntegrals.continuous_barnesIntegrand a (slitPlane_ne_zero hz.1) hc
         hca).aestronglyMeasurable)
     ?_ ?_
   · refine Eventually.of_forall fun y z hz => ?_
@@ -742,7 +742,7 @@ theorem CylinderIntegrals.barnesIntegrand_integral (a : ℂ) {z : ℂ} (hz0 : z 
     (hc : 0 < c) (hca : 2*c < 1/2 + a.re) :
     ∫ y, CylinderIntegrals.barnesIntegrand a z c y =
         2*π*Gamma (1/2+1*a)*(exp (z^2/4)*z^(a+1/2))*parabolicCylinderU a z := by
-  have hF := (CylinderIntegrals.barnesIntegrand_differentiableOn a hc hca).analyticOnNhd
+  have hF := (CylinderIntegrals.differentiableOn_barnesIntegrand a hc hca).analyticOnNhd
       CylinderIntegrals.isOpen_barnesSector
   have hG : AnalyticOnNhd ℂ
       (fun z => 2*π*Gamma (1/2+1*a)*(exp (z^2/4)*z^(a+1/2))*parabolicCylinderU a z)

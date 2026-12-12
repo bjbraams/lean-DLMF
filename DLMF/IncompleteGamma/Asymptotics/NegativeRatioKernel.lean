@@ -126,15 +126,19 @@ private theorem hasDerivAt_lambertLogMapInv {ζ : ℂ} (hζ : ζ ∈ lambertOmeg
   rw [hfactor, div_mul_eq_mul_div, div_eq_iff hv0, one_mul] at hh
   exact hd.congr_deriv ((eq_div_iff hv1).2 (by simpa only [mul_comm] using hh))
 
+/-- Inverse phase expressed through a translated Lambert logarithmic inverse. -/
 private def negativeRatioPhaseInverse (lam0 : ℝ) (u : ℂ) : ℂ :=
   -lambertLogMapInv (u + ↑(lam0 + Real.log lam0))
 
+/-- Domain of the inverse phase for a negative ratio. -/
 private def negativeRatioDomain (lam0 : ℝ) : Set ℂ :=
   {u | u + ↑(lam0 + Real.log lam0) ∈ lambertOmegaDomain}
 
+/-- The translated Lambert domain is open. -/
 private theorem isOpen_negativeRatioDomain (lam0 : ℝ) : IsOpen (negativeRatioDomain lam0) :=
   isOpen_lambertOmegaDomain.preimage (by fun_prop)
 
+/-- The negative ratio inverse avoids the singular value one. -/
 private theorem negativeRatioPhaseInverse_ne_one (lam0 : ℝ) {u : ℂ}
     (hu : u ∈ negativeRatioDomain lam0) :
     negativeRatioPhaseInverse lam0 u ≠ 1 := by
@@ -146,6 +150,7 @@ private theorem negativeRatioPhaseInverse_ne_one (lam0 : ℝ) {u : ℂ}
   rw [he', mem_slitPlane_iff] at hv
   norm_num at hv
 
+/-- Differentiate the inverse phase for a negative ratio. -/
 private theorem hasDerivAt_negativeRatioPhaseInverse (lam0 : ℝ) {u : ℂ}
     (hu : u ∈ negativeRatioDomain lam0) :
     HasDerivAt (negativeRatioPhaseInverse lam0)
@@ -157,6 +162,7 @@ private theorem hasDerivAt_negativeRatioPhaseInverse (lam0 : ℝ) {u : ℂ}
     sub_neg_eq_add, neg_div] using ((hasDerivAt_lambertLogMapInv hu).comp u
       ((hasDerivAt_id u).add_const ↑(lam0 + Real.log lam0))).neg
 
+/-- Real values of the negative ratio inverse. -/
 private theorem negativeRatioPhaseInverse_real {lam0 : ℝ} (hlam0 : 0 < lam0) (t : ℝ) :
     negativeRatioPhaseInverse lam0 (↑(lam0 * (Real.exp t - 1) + t) : ℂ) =
       -(↑(lam0 * Real.exp t) : ℂ) := by
@@ -170,6 +176,7 @@ private theorem negativeRatioPhaseInverse_real {lam0 : ℝ} (hlam0 : 0 < lam0) (
   rw [negativeRatioPhaseInverse, ← hmap,
     lambertLogMapInv_lambertLogMap (ofReal_mem_slitPlane.mpr hpos)]
 
+/-- Bound the density of the negative ratio integral. -/
 private theorem norm_negativeRatioDensity_le {lam0 : ℝ} {u : ℂ} (hu : u ∈ negativeRatioDomain lam0)
     (hR : 4 + π + |lam0 + Real.log lam0| ≤ ‖u‖) :
     ‖fixedRatioDerivative 1 (negativeRatioPhaseInverse lam0) 0 u‖ ≤ 2 := by

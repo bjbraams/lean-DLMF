@@ -239,6 +239,8 @@ theorem IsInceSinPoly.zerosIco_le {p : ℕ} {f : ℂ → ℂ} (hf : IsInceSinPol
   obtain ⟨h1, h2⟩ := zeros_Ico_two_pi_le (poly_ne_zero_of_eval heval hne) hdeg heval
   exact zerosIco_le_of_add_pi (add_pi_eq_zero_iff hf.add_pi') h1 h2
 
+/-- If the zeros are symmetric about `π/2` and finite in `(0,π/2)`, their count on `[0,π)` doubles
+the interior count and adds any zeros at `0` and `π/2` once each. -/
 theorem ncard_zeros_Ico_eq' {u : ℝ → ℂ} (hsym : ∀ x, u (Real.pi - x) = 0 ↔ u x = 0)
     (hL : {x | x ∈ Ioo 0 (Real.pi / 2) ∧ u x = 0}.Finite) :
     {x | x ∈ Ico 0 Real.pi ∧ u x = 0}.ncard =
@@ -402,7 +404,7 @@ variable {u₁ u₂ du₁ du₂ ρ s q : ℝ → ℝ} {η₁ η₂ : ℝ}
 
 /-- The weighted Wronskian `ρ (u₁ u₂' - u₁' u₂)` of two solutions of
 `u'' = -s u' - (η - q) u`, with `ρ' = s ρ`, has derivative `(η₁ - η₂) ρ u₁ u₂`. -/
-theorem wronskian_hasDerivAt (hρ : ∀ x, HasDerivAt ρ (s x * ρ x) x)
+theorem hasDerivAt_wronskian (hρ : ∀ x, HasDerivAt ρ (s x * ρ x) x)
     (h₁ : ∀ x, HasDerivAt u₁ (du₁ x) x)
     (h₁' : ∀ x, HasDerivAt du₁ (-(s x * du₁ x) - (η₁ - q x) * u₁ x) x)
     (h₂ : ∀ x, HasDerivAt u₂ (du₂ x) x)
@@ -451,7 +453,7 @@ theorem sturm_interval (hρ : ∀ x, HasDerivAt ρ (s x * ρ x) x) (hρpos : ∀
     (hη : η₁ < η₂) {a b : ℝ} (hab : a < b) (hp₁ : ∀ x ∈ Ioo a b, 0 < u₁ x)
     (hp₂ : ∀ x ∈ Ioo a b, 0 < u₂ x) (hA : u₁ a = 0 ∨ (du₁ a = 0 ∧ du₂ a = 0))
     (hB : u₁ b = 0 ∨ (du₁ b = 0 ∧ du₂ b = 0)) : False := by
-  have hW := wronskian_hasDerivAt hρ h₁ h₁' h₂ h₂'
+  have hW := hasDerivAt_wronskian hρ h₁ h₁' h₂ h₂'
   have hc : Continuous fun x => (η₁ - η₂) * (ρ x * u₁ x * u₂ x) :=
     continuous_const.mul (((continuous_iff_continuousAt.mpr fun x => (hρ x).continuousAt).mul
       (continuous_iff_continuousAt.mpr fun x => (h₁ x).continuousAt)).mul

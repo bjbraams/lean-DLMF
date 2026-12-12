@@ -102,9 +102,11 @@ theorem hasProd_partitionCountMultiplicityIn_formal (S : Set ℕ) (r : ℕ) :
 
 -- Specialize the formal bounded-multiplicity product to a finite set of parts.
 
+/-- Generating factor for a part with bounded multiplicity. -/
 private def boundedPartFactor (S : Set ℕ) (r : ℕ) (q : ℂ) (j : ℕ) : ℂ :=
   if j + 1 ∈ S then ∑ k ∈ range (r + 1), q ^ ((j + 1) * k) else 1
 
+/-- Generating series for the multiplicity count with a finite part cutoff. -/
 private lemma hasSum_partitionCountMultiplicityIn_trunc (S : Set ℕ) (r N : ℕ) (q : ℂ) :
     HasSum (fun n : ℕ => (partitionCountMultiplicityIn (S ∩ Set.Iic N) r n : ℂ) * q ^ n)
       (∏ j ∈ range N, boundedPartFactor S r q j) := by
@@ -150,6 +152,7 @@ private lemma hasSum_partitionCountMultiplicityIn_trunc (S : Set ℕ) (r N : ℕ
   rw [hc, Int.natCast_eq_zero] at hc0
   simp [hc0]
 
+/-- The bounded multiplicity factors have a convergent product. -/
 private lemma multipliable_boundedPartFactor (S : Set ℕ) (r : ℕ) {q : ℂ}
     (hq : ‖q‖ < 1) : Multipliable (boundedPartFactor S r q) := by
   let h (j : ℕ) := if j + 1 ∈ S then ∑ k ∈ range r, q ^ ((j + 1) * (k + 1)) else 0
@@ -176,6 +179,7 @@ private lemma multipliable_boundedPartFactor (S : Set ℕ) (r : ℕ) {q : ℂ}
   · simp [h, hj]
     positivity
 
+/-- Geometric quotient formula for a bounded multiplicity factor. -/
 private lemma boundedPartFactor_eq_quotient (S : Set ℕ) (r : ℕ) {q : ℂ}
     (hq : ‖q‖ < 1) (j : ℕ) :
     boundedPartFactor S r q j = if j + 1 ∈ S then
@@ -239,11 +243,13 @@ theorem hasProd_partitionCountMultiplicityIn (S : Set ℕ) (r : ℕ)
   rw [← funext (boundedPartFactor_eq_quotient S r hq)]
   rwa [← hprod]
 
+/-- Equivalent formulas for the staircase size. -/
 private lemma staircaseSize_eq (k l m : ℕ) :
     k * m.choose 2 + l * m = l * m + k * m * (m - 1) / 2 := by
   rw [Nat.choose_two_right, ← Nat.mul_div_assoc k m.even_mul_pred_self.two_dvd,
     ← Nat.mul_assoc, add_comm]
 
+/-- Subtracting the staircase reduces the exact gap count to an ordinary count. -/
 private lemma partitionCountExactGap_eq (k l m n : ℕ) (hl : 1 ≤ l) :
     partitionCountExactGap k l m n =
       if l * m + k * m * (m - 1) / 2 ≤ n then
@@ -313,6 +319,7 @@ theorem hasSum_partitionCountExactGap (k m : ℕ) {l : ℕ} (hl : 1 ≤ l)
     Nat.add_sub_cancel, pow_add]
   ring
 
+/-- The bivariate gap generating series records size and length. -/
 private lemma hasSum_partitionCountExactGap_bivariate {q z : ℂ} (hq : ‖q‖ < 1)
     (k : ℕ) {l : ℕ} (hl : 1 ≤ l)
     (hs : Summable fun m : ℕ => ‖z‖ ^ m * ‖q‖ ^ (l * m + k * m * (m - 1) / 2)) :
@@ -355,6 +362,7 @@ private lemma hasSum_partitionCountExactGap_bivariate {q z : ℂ} (hq : ‖q‖ 
   rw [(hF.hasSum.prod_fiberwise hrow).tsum_eq]
   exact hF.hasSum
 
+/-- A quadratic exponent ensures summability against exponential growth. -/
 private lemma summable_pow_choose_two_mul {r x : ℝ} (hr0 : 0 ≤ r) (hr : r < 1)
     (hx : 0 ≤ x) : Summable fun m : ℕ => r ^ m.choose 2 * x ^ m := by
   have ht : Tendsto (fun n : ℕ => r ^ n * x) atTop (𝓝 0) := by
@@ -439,9 +447,11 @@ theorem hasSum_partitionCountExactGap_two_bivariate {q : ℂ}
 
 -- The q-Gauss terms after setting both upper parameters to the reciprocal of t.
 
+/-- Summand in the Durfee square expansion. -/
 private def durfeeTerm (q t : ℂ) (n : ℕ) : ℂ :=
   (∏ j ∈ range n, (t - q ^ j)) ^ 2 * q ^ n / qPochhammer q q n ^ 2
 
+/-- Specialization of the Durfee summand at zero auxiliary parameter. -/
 private lemma durfeeTerm_zero (q : ℂ) (n : ℕ) :
     durfeeTerm q 0 n = q ^ (n ^ 2) / qPochhammer q q n ^ 2 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -455,12 +465,14 @@ private lemma durfeeTerm_zero (q : ℂ) (n : ℕ) :
   rw [Nat.mul_sub_left_distrib, mul_one, pow_two]
   exact Nat.sub_add_cancel (Nat.le_mul_self _)
 
+/-- The Durfee summand varies continuously with the auxiliary parameter. -/
 private lemma continuous_durfeeTerm (q : ℂ) (n : ℕ) :
     Continuous (fun t => durfeeTerm q t n) := by
   change Continuous (fun t => (∏ j ∈ range n, (t - q ^ j)) ^ 2 * q ^ n / _)
   exact ((continuous_finsetProd _ fun _ _ => continuous_id.sub continuous_const).pow 2
     |>.mul_const _).div_const _
 
+/-- The Durfee summand is a basic hypergeometric term. -/
 private lemma durfeeTerm_eq_qPhiTerm {t : ℂ} (ht : t ≠ 0) (q : ℂ) (n : ℕ) :
     durfeeTerm q t n = qPhiTerm [t⁻¹, t⁻¹] [q] q (q * t ^ 2) n := by
   have h (j : ℕ) : t * (1 - t⁻¹ * q ^ j) = t - q ^ j := by field_simp
@@ -472,7 +484,8 @@ private lemma durfeeTerm_eq_qPhiTerm {t : ℂ} (ht : t ≠ 0) (q : ℂ) (n : ℕ
     List.prod_cons, List.prod_nil, mul_one, zpow_zero, mul_pow, ← pow_two]
   ring
 
-private lemma durfeeTerm_summable {q : ℂ} (hq : ‖q‖ < 1) :
+/-- A summable majorant for the Durfee terms. -/
+private lemma summable_durfeeTerm {q : ℂ} (hq : ‖q‖ < 1) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ t : ℂ, ‖t‖ ≤ 1 → ∀ n : ℕ, ‖durfeeTerm q t n‖ ≤ B * ‖q‖ ^ n := by
   obtain ⟨D, hD⟩ := exists_norm_recip_qPochhammer_le hq
   let E := Real.exp (1 / (1 - ‖q‖))
@@ -554,7 +567,7 @@ theorem hasSum_durfee_square {q : ℂ} (hq : ‖q‖ < 1) :
       (𝓝 ((qPochhammerInf q q)⁻¹)) := by
     rw [← hG0]
     exact (hG.mono_left nhdsWithin_le_nhds).congr' hGs.symm
-  obtain ⟨B, -, hB⟩ := durfeeTerm_summable hq
+  obtain ⟨B, -, hB⟩ := summable_durfeeTerm hq
   have hmaj := (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left B
   have hT := tendsto_tsum_of_dominated_convergence (𝓕 := L)
     (f := durfeeTerm q) (g := durfeeTerm q 0) hmaj
@@ -579,14 +592,17 @@ theorem trianglePartitionCount_def (n : ℕ) :
       #{v : Fin 3 → Fin (n + 1) | (v 1).val ≤ (v 0).val ∧ (v 2).val ≤ (v 1).val ∧
         1 ≤ (v 2).val ∧ (v 0).val < (v 1).val + (v 2).val ∧ ∑ i, (v i).val = n} := rfl
 
+/-- Bounded triples representing a given triangular weight. -/
 private def triangleVectors (n : ℕ) : Finset (Fin 3 → Fin (n + 1)) :=
   {v | (v 1).val ≤ (v 0).val ∧ (v 2).val ≤ (v 1).val ∧
     1 ≤ (v 2).val ∧ (v 0).val < (v 1).val + (v 2).val ∧ ∑ i, (v i).val = n}
 
+/-- Weight of a triple of triangular indices. -/
 private def triangleWeight (xyz : ℕ × ℕ × ℕ) : ℕ :=
   3 + 4 * xyz.1 + 2 * xyz.2.1 + 3 * xyz.2.2
 
 -- The three free coordinates are the two gaps and the excess in the triangle inequality.
+/-- A triple as a vector in its weight fiber. -/
 private def triangleVector (xyz : ℕ × ℕ × ℕ) : triangleVectors (triangleWeight xyz) := by
   rcases xyz with ⟨x, y, z⟩
   let c := 1 + x + z
@@ -602,16 +618,19 @@ private def triangleVector (xyz : ℕ × ℕ × ℕ) : triangleVectors (triangle
   change b ≤ a ∧ c ≤ b ∧ 1 ≤ c ∧ a < b + c ∧ a + b + c = n
   exact ⟨Nat.le_add_right _ _, Nat.le_add_right _ _, by omega, by omega, hn⟩
 
+/-- Recovery of ordinary coordinates from a bounded triple. -/
 private def triangleCoordinates {n : ℕ} (a : triangleVectors n) : ℕ × ℕ × ℕ :=
   ((a.val 0).val - (a.val 1).val, (a.val 1).val - (a.val 2).val,
     (a.val 2).val - 1 - ((a.val 0).val - (a.val 1).val))
 
+/-- Coordinate agreement identifies dependent triangular vectors. -/
 private lemma triangleVector_heq {m n : ℕ} (h : m = n)
     {a : triangleVectors m} {b : triangleVectors n}
     (hv : ∀ i, (a.val i).val = (b.val i).val) : a ≍ b := by
   subst n
   exact heq_of_eq (Subtype.ext (funext fun i => Fin.ext (hv i)))
 
+/-- Bijection between triples and the disjoint union of weight fibers. -/
 private def triangleEquiv : (ℕ × ℕ × ℕ) ≃ (Σ n : ℕ, triangleVectors n) where
   toFun xyz := ⟨triangleWeight xyz, triangleVector xyz⟩
   invFun v := triangleCoordinates v.2

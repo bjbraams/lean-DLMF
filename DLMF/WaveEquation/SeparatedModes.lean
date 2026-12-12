@@ -41,14 +41,17 @@ open Complex EuclideanSpace Filter Set
 open scoped Topology
 namespace DLMF.WaveEquation
 
+/-- Smoothness of Euclidean coordinate evaluation. -/
 private theorem contDiff_coordinate {n : WithTop ℕ∞} (j : Fin 3) :
     ContDiff ℝ n (fun p : EuclideanSpace ℝ (Fin 3) => p j) :=
   (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 3 => ℝ) j).contDiff
 
+/-- The second iterated derivative is the derivative of the derivative. -/
 private theorem iteratedDeriv_two_eq_deriv_deriv (f : ℝ → ℂ) :
     iteratedDeriv 2 f = deriv (deriv f) := by
   rw [show (2 : ℕ) = 1 + 1 by decide, iteratedDeriv_succ, iteratedDeriv_one]
 
+/-- Product formula for the Laplacian in three orthogonal coordinates. -/
 private theorem orthogonalLaplacian_three_product
     (X Y Z : ℝ → ℂ) (h : Fin 3 → EuclideanSpace ℝ (Fin 3) → ℝ)
     (q : EuclideanSpace ℝ (Fin 3)) (hh : ∀ j, DifferentiableAt ℝ (h j) q)
@@ -84,11 +87,13 @@ private theorem orthogonalLaplacian_three_product
     Fin.sum_univ_three, hU₀, hU₁, hU₂]
   simp only [Complex.real_smul, ofReal_inv, deriv_const_mul_field', hmul]
 
+/-- The azimuthal exponential has derivative equal to itself times the imaginary frequency. -/
 private theorem hasDerivAt_azimuthalExp (m : ℤ) (t : ℝ) :
     HasDerivAt (fun t : ℝ => exp (I * m * t)) (I * m * exp (I * m * t)) t := by
   have h := (((hasDerivAt_id (t : ℂ)).const_mul (I * (m : ℂ))).cexp).comp_ofReal
   exact h.congr_deriv (by rw [mul_one, mul_comm, id_eq])
 
+/-- The second azimuthal derivative multiplies the mode by minus the squared frequency. -/
 private theorem iteratedDeriv_two_azimuthalExp (m : ℤ) (t : ℝ) :
     iteratedDeriv 2 (fun t : ℝ => exp (I * m * t)) t =
       -((m : ℂ) ^ 2) * exp (I * m * t) := by
@@ -96,6 +101,7 @@ private theorem iteratedDeriv_two_azimuthalExp (m : ℤ) (t : ℝ) :
     ((hasDerivAt_azimuthalExp m t).const_mul (I * (m : ℂ))).deriv]
   linear_combination (m : ℂ) ^ 2 * exp (I * m * t) * I_sq
 
+/-- The azimuthal exponential is smooth. -/
 private theorem contDiff_azimuthalExp {n : WithTop ℕ∞} (m : ℤ) :
     ContDiff ℝ n (fun t : ℝ => exp (I * m * t)) := by
   have hc : ContDiff ℝ n (fun x : ℝ => (x : ℂ)) := Complex.ofRealCLM.contDiff
@@ -152,6 +158,7 @@ theorem helmholtz_cylindrical_product (R Z : ℝ → ℂ) (m : ℤ) (k kz : ℝ)
   field_simp [hz] at hrode ⊢
   linear_combination y * Z (q 2) * hrode
 
+/-- Expansion of the derivative of a quadratic times a first derivative. -/
 private theorem deriv_quadratic_mul_deriv
     (f : ℝ → ℂ) (t c a b : ℝ) (hf : ContDiffAt ℝ 2 f t) :
     deriv (fun u : ℝ => ((c * (a + b * u ^ 2) : ℝ) : ℂ) * deriv f u) t =
@@ -170,7 +177,7 @@ private theorem deriv_quadratic_mul_deriv
 /-- Spherical product separation with a general associated Legendre angular mode,
 Temme §10.2.2. -/
 theorem helmholtz_spherical_product (R : ℝ → ℂ) (l : ℕ) (m : ℤ)
-    (hm : m.natAbs ≤ l) (k : ℝ) (q : EuclideanSpace ℝ (Fin 3))
+    (k : ℝ) (q : EuclideanSpace ℝ (Fin 3))
     (hr : 0 < q 0) (hθ : q 1 ∈ Ioo (0 : ℝ) Real.pi)
     (hR : ContDiffAt ℝ 2 R (q 0))
     (hrode : (q 0 : ℂ) ^ 2 * iteratedDeriv 2 R (q 0) +
@@ -181,7 +188,6 @@ theorem helmholtz_spherical_product (R : ℝ → ℂ) (l : ℕ) (m : ℤ)
       (fun j p => if j = 0 then 1 else if j = 1 then p 0 else p 0 * Real.sin (p 1)) U q +
         k ^ 2 * U q = 0 := by
   -- Temme indexes the angular modes by admissible degree and order.
-  clear hm
   let h := fun j : Fin 3 => fun p : EuclideanSpace ℝ (Fin 3) =>
     if j = 0 then 1 else if j = 1 then p 0 else p 0 * Real.sin (p 1)
   let P := DLMF.Legendre.ferrersP l m
@@ -284,6 +290,7 @@ theorem helmholtz_spherical_product (R : ℝ → ℂ) (l : ℕ) (m : ℤ)
   field_simp [hrC, hsC]
   ring
 
+/-- Cylindrical separated Laplacian for equal transverse scale factors. -/
 private theorem orthogonalLaplacian_cylinder_equal_scales
     (X Y Z : ℝ → ℂ) (H : EuclideanSpace ℝ (Fin 3) → ℝ)
     (q : EuclideanSpace ℝ (Fin 3)) (hH : DifferentiableAt ℝ H q) (hH₀ : H q ≠ 0)

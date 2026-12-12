@@ -238,6 +238,7 @@ theorem exists_uniform_coefficient_variation_bound
         (Ici (-((Real.pi - ε) ^ 2)))).toReal ≤ C := by
   exact Variation.exists_uniform_coefficient_variation_bound hM hε hεpi A B hcoeff n
 
+/-- Sine vanishes only at the origin between −π and π. -/
 private lemma sin_ne_zero_of_abs_lt_pi {y : ℝ} (hy : |y| < π) (hne : y ≠ 0) :
     Real.sin y ≠ 0 := by
   rcases lt_or_gt_of_ne hne with h | h
@@ -246,6 +247,7 @@ private lemma sin_ne_zero_of_abs_lt_pi {y : ℝ} (hy : |y| < π) (hne : y ≠ 0)
     exact (neg_pos.mp hh).ne
   · exact (Real.sin_pos_of_pos_of_lt_pi h (abs_lt.mp hy).2).ne'
 
+/-- Cartesian components of the complex hyperbolic sine. -/
 private lemma sinh_cartesian (z : ℂ) :
     sinh z = (Real.sinh z.re * Real.cos z.im : ℝ) +
       (Real.cosh z.re * Real.sin z.im : ℝ) * I := by
@@ -255,6 +257,7 @@ private lemma sinh_cartesian (z : ℂ) :
     Complex.ofReal_mul]
   ring
 
+/-- Cartesian components of the complex hyperbolic cosine. -/
 private lemma cosh_cartesian (z : ℂ) :
     cosh z = (Real.cosh z.re * Real.cos z.im : ℝ) +
       (Real.sinh z.re * Real.sin z.im : ℝ) * I := by
@@ -264,6 +267,7 @@ private lemma cosh_cartesian (z : ℂ) :
     Complex.ofReal_mul]
   ring
 
+/-- Hyperbolic sine avoids the cut in the right half-strip of height π on either side. -/
 private lemma sinh_mem_slitPlane_of_strip {z : ℂ} (hz : 0 < z.re) (hy : |z.im| < π) :
     sinh z ∈ slitPlane := by
   rw [mem_slitPlane_iff, sinh_cartesian]
@@ -276,6 +280,7 @@ private lemma sinh_mem_slitPlane_of_strip {z : ℂ} (hz : 0 < z.re) (hy : |z.im|
       zero_add]
     exact mul_ne_zero (Real.cosh_pos _).ne' (sin_ne_zero_of_abs_lt_pi hy h)
 
+/-- Hyperbolic cosine minus one avoids the cut in the same right half-strip. -/
 private lemma cosh_sub_one_mem_slitPlane_of_strip {z : ℂ} (hz : 0 < z.re) (hy : |z.im| < π) :
     cosh z - 1 ∈ slitPlane := by
   rw [mem_slitPlane_iff, cosh_cartesian]
@@ -287,14 +292,17 @@ private lemma cosh_sub_one_mem_slitPlane_of_strip {z : ℂ} (hz : 0 < z.re) (hy 
       mul_one, mul_zero, add_zero, zero_add]
     exact mul_ne_zero (Real.sinh_pos_iff.mpr hz).ne' (sin_ne_zero_of_abs_lt_pi hy h)
 
+/-- Principal square root of the hyperbolic sine. -/
 private def sinhWeight (t : ℂ) : ℂ := (sinh t) ^ (1 / 2 : ℂ)
 
+/-- Derivative of the square-root weight where the hyperbolic sine avoids the cut. -/
 private lemma hasDerivAt_sinhWeight {t : ℂ} (ht : sinh t ∈ slitPlane) :
     HasDerivAt sinhWeight (sinhWeight t * (cosh t / sinh t) / 2) t := by
   have h := (Complex.hasDerivAt_sinh t).cpow_const (c := (1 / 2 : ℂ)) ht
   rw [Complex.cpow_sub _ _ (slitPlane_ne_zero ht), Complex.cpow_one] at h
   exact h.congr_deriv (by rw [sinhWeight]; ring)
 
+/-- Derivative of the hyperbolic cotangent away from its poles. -/
 private lemma hasDerivAt_cosh_div_sinh {t : ℂ} (ht : sinh t ≠ 0) :
     HasDerivAt (fun v => cosh v / sinh v) (-1 / sinh t ^ 2) t := by
   have h := (Complex.hasDerivAt_cosh t).div (Complex.hasDerivAt_sinh t) ht
@@ -302,6 +310,7 @@ private lemma hasDerivAt_cosh_div_sinh {t : ℂ} (ht : sinh t ≠ 0) :
   field_simp [ht]
   linear_combination -(Complex.cosh_sq_sub_sinh_sq t)
 
+/-- Second derivative of the principal square-root weight. -/
 private lemma hasDerivAt_deriv_sinhWeight {t : ℂ} (ht : sinh t ∈ slitPlane) :
     HasDerivAt (deriv sinhWeight)
       (sinhWeight t * (1 / 4 - 1 / (4 * sinh t ^ 2))) t := by
@@ -315,6 +324,7 @@ private lemma hasDerivAt_deriv_sinhWeight {t : ℂ} (ht : sinh t ∈ slitPlane) 
   field_simp [hne]
   linear_combination 4 * sinhWeight t * Complex.cosh_sq_sub_sinh_sq t
 
+/-- Second derivative after composition with cosh and multiplication by the weight. -/
 private lemma cosh_weighted_second_derivative {f : ℂ → ℂ} {t : ℂ}
     (ht : sinh t ∈ slitPlane) (hf : AnalyticAt ℂ f (cosh t)) :
     deriv (deriv (fun v => sinhWeight v * f (cosh v))) t =
@@ -346,6 +356,7 @@ private lemma cosh_weighted_second_derivative {f : ℂ → ℂ} {t : ℂ}
   field_simp [hne]
   ring
 
+/-- Normal form of the Legendre equation after the weighted cosh substitution. -/
 private lemma cosh_normal_equation {f : ℂ → ℂ} {u m t : ℂ}
     (ht : sinh t ∈ slitPlane) (hf : AnalyticAt ℂ f (cosh t))
     (hode : (1 - cosh t ^ 2) * iteratedDeriv 2 f (cosh t) -

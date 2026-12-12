@@ -159,10 +159,10 @@ theorem exists_negative_airyAi_eq_airyBi :
     by_cases hx0 : x ≤ 0
     · have hlow : Real.pi / 6 ≤ airyPhase x := by
         rw [← airyPhase_zero]
-        exact airy_phase_monotone.antitoneOn hx0 (mem_Iic.mpr le_rfl) hx0
+        exact monotone_airy_phase.antitoneOn hx0 (mem_Iic.mpr le_rfl) hx0
       have hhigh : airyPhase x ≤ Real.pi / 4 := by
         rw [← hpc]
-        exact airy_phase_monotone.antitoneOn hc hx0 hx
+        exact monotone_airy_phase.antitoneOn hc hx0 hx
       rw [Airy.Real.airyAi_modulus_phase, Airy.Real.airyBi_modulus_phase]
       exact ⟨mul_pos (airyModulus_pos x)
         (Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)),
@@ -415,13 +415,13 @@ branch. -/
 theorem derivativePhase_transition_mem_Ioo :
     airyDerivPhase airyEnvCrit ∈ Ioo (-Real.pi / 2) (Real.pi / 2) := by
   have hπ := Real.pi_pos
-  have hl := airy_derivPhase_monotone
+  have hl := monotone_airy_derivPhase
     (mem_Iic.mpr transition_properties.1.le) (mem_Iic.mpr le_rfl) transition_properties.1
   rw [airyDerivPhase_zero] at hl
   refine ⟨by linarith, ?_⟩
   by_contra hn
   obtain ⟨t, ht, heq⟩ := intermediate_value_Icc' transition_properties.1.le
-    airyDerivPhase_continuous.continuousOn
+    continuous_airyDerivPhase.continuousOn
     (show Real.pi / 2 ∈ Icc (airyDerivPhase 0) (airyDerivPhase airyEnvCrit) from
       ⟨by rw [airyDerivPhase_zero]; linarith, le_of_not_gt hn⟩)
   have hp := airyBiDeriv_pos_of_transition_le ht.1
@@ -462,7 +462,7 @@ theorem continuous_phases : Continuous phase ∧ Continuous derivativePhase := b
       have he : x = airyEnvCrit := by simpa only [hfront, mem_singleton_iff] using hx
       subst x
       exact transition_phase_and_signs.1
-    · exact airyPhase_continuous.continuousOn
+    · exact continuous_airyPhase.continuousOn
     · exact continuousOn_const
   have hw := weight_properties.1
   have hw0 (x : ℝ) : weight x ≠ 0 :=
@@ -491,7 +491,7 @@ theorem continuous_phases : Continuous phase ∧ Continuous derivativePhase := b
     have he : x = airyEnvCrit := by simpa only [hfront, mem_singleton_iff] using hx
     subst x
     exact arg_derivativeVector_transition.symm
-  · exact airyDerivPhase_continuous.continuousOn
+  · exact continuous_airyDerivPhase.continuousOn
   · rw [hset, closure_Ioi]
     exact harg
 

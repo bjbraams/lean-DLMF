@@ -36,19 +36,24 @@ namespace DLMF.Weierstrass.SigmaPowerSeries
 
 open PeriodPair
 
+/-- Specialize invariant polynomials at g₂/2 and 2g₃. -/
 private def evaluateInvariants (g₂ g₃ : ℂ) : Coefficient →+* ℂ :=
   MvPolynomial.eval₂Hom (Rat.castHom ℂ) ![g₂ / 2, 2 * g₃]
 
+/-- First invariant specialization. -/
 @[simp] private theorem evaluateInvariants_x (g₂ g₃ : ℂ) :
     evaluateInvariants g₂ g₃ (MvPolynomial.X 0) = g₂ / 2 := by simp [evaluateInvariants]
 
+/-- Second invariant specialization. -/
 @[simp] private theorem evaluateInvariants_y (g₂ g₃ : ℂ) :
     evaluateInvariants g₂ g₃ (MvPolynomial.X 1) = 2 * g₃ := by simp [evaluateInvariants]
 
+/-- Rational constants specialize by complex coercion. -/
 private theorem evaluateInvariants_rat (g₂ g₃ : ℂ) (r : ℚ) :
     evaluateInvariants g₂ g₃ (algebraMap ℚ Coefficient r) = (r : ℂ) :=
   RingHom.map_rat_algebraMap _ _
 
+/-- From index two the specialized coefficients are Laurent coefficients of ℘. -/
 private theorem evaluateInvariants_ellipticPCoeff (L : PeriodPair) {n : ℕ} (hn : 2 ≤ n) :
     evaluateInvariants L.g₂ L.g₃ (ellipticPCoeff n) = laurentCoeff L n := by
   induction n using Nat.strong_induction_on with
@@ -75,10 +80,12 @@ private theorem evaluateInvariants_ellipticPCoeff (L : PeriodPair) {n : ℕ} (hn
     have h := mem_Icc.mp hi
     rw [map_mul, ih i (by omega) (by omega), ih (n - i) (by omega) (by omega)]
 
+/-- Specialize the invariants and double the series degrees. -/
 private def expandedEvaluation (g₂ g₃ : ℂ) : Series →+* PowerSeries ℂ :=
   (PowerSeries.expand (R := ℂ) 2 (by decide)).toRingHom.comp
     (PowerSeries.map (evaluateInvariants g₂ g₃))
 
+/-- Odd degrees vanish under expanded specialization. -/
 private theorem coeff_expandedEvaluation (g₂ g₃ : ℂ) (f : Series) (n : ℕ) :
     coeff n (expandedEvaluation g₂ g₃ f) =
       if 2 ∣ n then evaluateInvariants g₂ g₃ (coeff (n / 2) f) else 0 := by
@@ -87,14 +94,17 @@ private theorem coeff_expandedEvaluation (g₂ g₃ : ℂ) (f : Series) (n : ℕ
   rw [PowerSeries.coeff_expand]
   simp only [coeff_map]
 
+/-- Even coefficients recover the specialized series. -/
 private theorem coeff_expandedEvaluation_even (g₂ g₃ : ℂ) (f : Series) (n : ℕ) :
     coeff (2 * n) (expandedEvaluation g₂ g₃ f) = evaluateInvariants g₂ g₃ (coeff n f) := by
   change coeff (2 * n) (PowerSeries.expand 2 (by decide)
     (PowerSeries.map (evaluateInvariants g₂ g₃) f)) = _
   rw [coeff_expand_mul, coeff_map]
 
+/-- Ordinary Euler operator on formal series. -/
 private def ordinaryEuler (f : PowerSeries ℂ) : PowerSeries ℂ := PowerSeries.X * derivative f
 
+/-- Euler differentiation multiplies by the degree. -/
 private theorem coeff_ordinaryEuler (f : PowerSeries ℂ) (n : ℕ) :
     coeff n (ordinaryEuler f) = n * coeff n f := by
   unfold ordinaryEuler
@@ -102,6 +112,7 @@ private theorem coeff_ordinaryEuler (f : PowerSeries ℂ) (n : ℕ) :
   | zero => simp [coeff_zero_X_mul]
   | succ n => rw [coeff_succ_X_mul, coeff_derivative, Nat.cast_succ]; ring
 
+/-- Doubling degrees intertwines the Euler operators. -/
 private theorem ordinaryEuler_expandedEvaluation (g₂ g₃ : ℂ) (f : Series) :
     ordinaryEuler (expandedEvaluation g₂ g₃ f) = expandedEvaluation g₂ g₃ (euler f) := by
   apply PowerSeries.ext
@@ -112,13 +123,16 @@ private theorem ordinaryEuler_expandedEvaluation (g₂ g₃ : ℂ) (f : Series) 
       map_ofNat, map_natCast, Nat.cast_mul, Nat.cast_ofNat, mul_assoc]
   · simp only [coeff_ordinaryEuler, coeff_expandedEvaluation, hn, ↓reduceIte, mul_zero]
 
+/-- Remove the pole by extending zζ(z) through zero. -/
 private def regularZeta (L : PeriodPair) (z : ℂ) : ℂ :=
   1 + z * (weierstrassZeta L z - 1 / z)
 
+/-- Regularized zeta has no odd terms. -/
 private theorem coeff_expandedZeta_odd (L : PeriodPair) {n : ℕ} (hn : ¬2 ∣ n) :
     coeff n (expandedEvaluation L.g₂ L.g₃ ellipticZeta) = 0 := by
   simp [coeff_expandedEvaluation, hn]
 
+/-- Even zeta coefficients from the Laurent expansion of ℘. -/
 private theorem coeff_expandedZeta_tail (L : PeriodPair) (n : ℕ) :
     coeff (2 * (n + 2)) (expandedEvaluation L.g₂ L.g₃ ellipticZeta) =
       -(laurentCoeff L (n + 2) / (2 * ((n + 2 : ℕ) : ℂ) - 1)) := by
@@ -127,6 +141,7 @@ private theorem coeff_expandedZeta_tail (L : PeriodPair) (n : ℕ) :
   push_cast
   ring
 
+/-- The formal expansion sums to regularized zeta inside the first lattice radius. -/
 private theorem hasSum_expandedZeta (L : PeriodPair) {z : ℂ}
     (hz : ∀ w ∈ L.lattice, w ≠ 0 → ‖z‖ < ‖w‖) :
     HasSum (fun n : ℕ => coeff n (expandedEvaluation L.g₂ L.g₃ ellipticZeta) * z ^ n)
@@ -170,6 +185,7 @@ private theorem hasSum_expandedZeta (L : PeriodPair) {z : ℂ}
   dsimp only [f]
   split_ifs <;> ring
 
+/-- Nonzero periods have a uniform positive lower norm bound. -/
 private theorem exists_lattice_radius (L : PeriodPair) :
     ∃ r : ℝ, 0 < r ∧ ∀ w ∈ L.lattice, w ≠ 0 → r ≤ ‖w‖ := by
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp
@@ -178,6 +194,7 @@ private theorem exists_lattice_radius (L : PeriodPair) :
   have h := hball (mem_ball_zero_iff.mpr hlt)
   exact h ⟨hw, h₀⟩
 
+/-- Power series of regularized zeta at zero. -/
 private theorem hasFPowerSeriesAt_regularZeta (L : PeriodPair) :
     HasFPowerSeriesAt (regularZeta L) (FormalMultilinearSeries.ofScalars ℂ
       (fun n => coeff n (expandedEvaluation L.g₂ L.g₃ ellipticZeta))) 0 := by
@@ -201,6 +218,7 @@ private theorem hasFPowerSeriesAt_regularZeta (L : PeriodPair) :
       simpa only [Metric.eball_ofReal, mem_ball, dist_zero_right, max_eq_left hr.le] using hz
     simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add] using hs hzr
 
+/-- Regularized zeta realizes the formal Taylor series. -/
 private theorem taylorSeries_regularZeta (L : PeriodPair) :
     TauCeti.taylorSeries (regularZeta L) 0 = expandedEvaluation L.g₂ L.g₃ ellipticZeta := by
   apply PowerSeries.ext
@@ -208,10 +226,12 @@ private theorem taylorSeries_regularZeta (L : PeriodPair) :
   rw [(hasFPowerSeriesAt_regularZeta L).coeff_taylorSeries,
     FormalMultilinearSeries.coeff_ofScalars]
 
+/-- Taylor coefficients via iterated derivatives. -/
 private theorem coeff_taylorAtZero {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (n : ℕ) :
     coeff n (TauCeti.taylorSeries f 0) = iteratedDeriv n f 0 / (n.factorial : ℂ) := by
   rw [hf.hasFPowerSeriesAt.coeff_taylorSeries, FormalMultilinearSeries.coeff_ofScalars]
 
+/-- Differentiating a germ at zero differentiates its Taylor series. -/
 private theorem taylorSeries_derivative {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) :
     TauCeti.taylorSeries (deriv f) 0 = derivative (TauCeti.taylorSeries f 0) := by
   apply PowerSeries.ext
@@ -223,27 +243,34 @@ private theorem taylorSeries_derivative {f : ℂ → ℂ} (hf : AnalyticAt ℂ f
     exact_mod_cast Nat.succ_ne_zero n
   field_simp
 
+/-- The coordinate has Taylor series X. -/
 private theorem taylorSeries_coordinate :
     TauCeti.taylorSeries (fun z : ℂ => z) 0 = PowerSeries.X := by
   simpa only [sub_zero] using TauCeti.taylorSeries_sub_const (a := (0 : ℂ))
 
+/-- Weierstrass sigma is entire. -/
 private theorem analytic_weierstrassSigma (L : PeriodPair) :
     AnalyticOnNhd ℂ (weierstrassSigma L) Set.univ :=
   (differentiable_weierstrassSigma L).differentiableOn.analyticOnNhd isOpen_univ
 
+/-- Remove the simple zero of sigma by divided differences. -/
 private def regularSigma (L : PeriodPair) : ℂ → ℂ := dslope (weierstrassSigma L) 0
 
+/-- Normalized sigma equals one at zero. -/
 private theorem regularSigma_zero (L : PeriodPair) : regularSigma L 0 = 1 := by
   rw [regularSigma, dslope_same, (hasDerivAt_weierstrassSigma_zero L).deriv]
 
+/-- Sigma vanishes at the origin. -/
 private theorem weierstrassSigma_at_zero (L : PeriodPair) : weierstrassSigma L 0 = 0 :=
   (weierstrassSigma_eq_zero_iff L).mpr (zero_mem _)
 
+/-- Away from zero the divided difference is σ(z)/z. -/
 private theorem regularSigma_of_ne_zero (L : PeriodPair) {z : ℂ} (hz : z ≠ 0) :
     regularSigma L z = weierstrassSigma L z / z := by
   rw [regularSigma, dslope_of_ne _ hz, slope_def_field, sub_zero, weierstrassSigma_at_zero,
     sub_zero]
 
+/-- Euler equation for normalized sigma near zero. -/
 private theorem regularSigma_logDerivative (L : PeriodPair) :
     (fun z => z * deriv (regularSigma L) z) =ᶠ[𝓝 0] (regularZeta L - 1) * regularSigma L := by
   obtain ⟨r, hr, hmin⟩ := exists_lattice_radius L
@@ -268,6 +295,7 @@ private theorem regularSigma_logDerivative (L : PeriodPair) :
   field_simp
   ring
 
+/-- Uniqueness for the Euler equation with prescribed constant term. -/
 private theorem eq_of_ordinaryEuler_eq_mul {P Q C : PowerSeries ℂ} (hC : coeff 0 C = 0)
     (hP : ordinaryEuler P = C * P) (hQ : ordinaryEuler Q = C * Q)
     (hzero : coeff 0 P = coeff 0 Q) : P = Q := by
@@ -292,6 +320,7 @@ private theorem eq_of_ordinaryEuler_eq_mul {P Q C : PowerSeries ℂ} (hC : coeff
   rw [map_zero]
   exact hF n
 
+/-- Specialization gives the Taylor series of normalized sigma. -/
 private theorem taylorSeries_regularSigma (L : PeriodPair) :
     TauCeti.taylorSeries (regularSigma L) 0 = expandedEvaluation L.g₂ L.g₃ sigmaNormalized := by
   let e := expandedEvaluation L.g₂ L.g₃
@@ -320,6 +349,7 @@ private theorem taylorSeries_regularSigma (L : PeriodPair) :
   · rw [TauCeti.coeff_taylorSeries, Function.iterate_zero, id_eq, regularSigma_zero]
     simp [coeff_expandedEvaluation]
 
+/-- Restoring the simple zero recovers the Taylor series of sigma. -/
 private theorem taylorSeries_weierstrassSigma (L : PeriodPair) :
     TauCeti.taylorSeries (weierstrassSigma L) 0 =
       PowerSeries.X * expandedEvaluation L.g₂ L.g₃ sigmaDoubleSeries := by
@@ -334,6 +364,7 @@ private theorem taylorSeries_weierstrassSigma (L : PeriodPair) :
   rw [hfunc, TauCeti.taylorSeries_mul hId hS, taylorSeries_coordinate, taylorSeries_regularSigma,
     sigmaDoubleSeries_eq]
 
+/-- Invariant specialization groups terms by weight. -/
 private theorem evaluateInvariants_sigmaDoubleSeries (g₂ g₃ : ℂ) (k : ℕ) :
     evaluateInvariants g₂ g₃ (coeff k sigmaDoubleSeries) =
       ∑ p ∈ weightIndices k, (normalizedDoubleCoeff p.1 p.2 : ℂ) * (g₂ / 2) ^ p.1 *
@@ -350,11 +381,13 @@ private theorem evaluateInvariants_sigmaDoubleSeries (g₂ g₃ : ℂ) (k : ℕ)
   rw [he, map_mul, map_mul, evaluateInvariants_rat, map_pow, map_pow, evaluateInvariants_x,
     evaluateInvariants_y]
 
+/-- Fixing the invariants gives an entire function of z. -/
 private theorem analytic_sigmaInvariantsSeries_slice (g₂ g₃ : ℂ) :
     AnalyticOnNhd ℂ (fun z : ℂ => sigmaInvariantsSeries (z, g₂, g₃)) Set.univ := by
   have h : Differentiable ℂ (fun z : ℂ => (z, g₂, g₃)) := by fun_prop
   exact (differentiable_sigmaInvariantsSeries.comp h).differentiableOn.analyticOnNhd isOpen_univ
 
+/-- Summable local majorant for each invariant slice. -/
 private theorem invSlice_localDominance (g₂ g₃ z : ℂ) :
     ∃ V ∈ 𝓝 z, ∃ M : ℕ × ℕ → ℝ, Summable M ∧
       ∀ p v, v ∈ V → ‖sigmaSeriesTerm p (v, g₂, g₃)‖ ≤ M p := by
@@ -363,6 +396,7 @@ private theorem invSlice_localDominance (g₂ g₃ z : ℂ) :
   have hc : Continuous f := by unfold f; fun_prop
   exact ⟨f ⁻¹' V, hc.continuousAt hV, M, hM, fun p v hv => hbound p _ hv⟩
 
+/-- Only the matching degree contributes to a derivative at zero. -/
 private theorem iteratedDeriv_sigmaSeriesTerm_at_zero (g₂ g₃ : ℂ) (p : ℕ × ℕ) (d : ℕ) :
     iteratedDeriv d (fun z : ℂ => sigmaSeriesTerm p (z, g₂, g₃)) 0 / (d.factorial : ℂ) =
       if d = 2 * weight p.1 p.2 + 1 then
@@ -376,6 +410,7 @@ private theorem iteratedDeriv_sigmaSeriesTerm_at_zero (g₂ g₃ : ℂ) (p : ℕ
   · rw [h, mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))]
   · rw [Nat.cast_zero, mul_zero, zero_div]
 
+/-- Taylor series of the double sum with fixed invariants. -/
 private theorem taylorSeries_sigmaInvariantsSeries (g₂ g₃ : ℂ) :
     TauCeti.taylorSeries (fun z : ℂ => sigmaInvariantsSeries (z, g₂, g₃)) 0 =
       PowerSeries.X * expandedEvaluation g₂ g₃ sigmaDoubleSeries := by
@@ -413,6 +448,7 @@ private theorem taylorSeries_sigmaInvariantsSeries (g₂ g₃ : ℂ) :
       rintro ⟨k, rfl⟩
       exact hd ⟨k, rfl⟩
 
+/-- Equal Taylor series determine equal analytic germs at zero. -/
 private theorem eventuallyEq_of_taylorSeries {f g : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
     (h : TauCeti.taylorSeries f 0 = TauCeti.taylorSeries g 0) :

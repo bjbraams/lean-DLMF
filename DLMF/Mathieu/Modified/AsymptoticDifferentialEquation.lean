@@ -29,11 +29,13 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu.RadialExpansion
 
+/-- Express cosh z plus one as twice the square of cosh at the half argument. -/
 private lemma cosh_add_one (z : ℂ) : Complex.cosh z + 1 = 2 * Complex.cosh (z / 2) ^ 2 := by
   have h := Complex.cosh_two_mul (z / 2)
   rw [show 2 * (z / 2) = z by ring, Complex.sinh_sq] at h
   linear_combination h
 
+/-- Hyperbolic sine duplication formula. -/
 private lemma sinh_half (z : ℂ) : Complex.sinh z =
     2 * Complex.sinh (z / 2) * Complex.cosh (z / 2) := by
   simpa only [show 2 * (z / 2) = z by ring] using Complex.sinh_two_mul (z / 2)
@@ -61,18 +63,22 @@ def potential (σ a h z : ℂ) : ℂ :=
 def operator (σ a h : ℂ) (v : ℂ → ℂ) (z : ℂ) : ℂ :=
   deriv (deriv v) z + drift σ h z * deriv v z + potential σ a h z * v z
 
+/-- Reciprocal of the oscillatory prefactor in the modified Mathieu expansion. -/
 private def inversePrefactor (σ ν h z : ℂ) : ℂ :=
   ((2 * π * h : ℂ) ^ (1 / 2 : ℂ)) * Complex.cosh (z / 2) *
     exp (-(σ * I * (2 * h * Complex.cosh z - (ν / 2 + 1 / 4) * π)))
 
+/-- Logarithmic derivative of the reciprocal asymptotic prefactor. -/
 private def logarithmicDerivative (σ h z : ℂ) : ℂ :=
   Complex.sinh z / (2 * (Complex.cosh z + 1)) - phaseCoefficient σ h * Complex.sinh z
 
+/-- Identify the explicit expression with the inverse prefactor. -/
 private theorem inversePrefactor_eq (σ ν h z : ℂ) : inversePrefactor σ ν h z =
     (modMathieuAsymptoticPrefactor σ ν h z)⁻¹ := by
   rw [inversePrefactor, modMathieuAsymptoticPrefactor_def, inv_div, Complex.exp_neg, div_eq_mul_inv]
   rfl
 
+/-- The reciprocal prefactor is entire. -/
 private theorem differentiable_inversePrefactor (σ ν h : ℂ) :
     Differentiable ℂ (inversePrefactor σ ν h) := by unfold inversePrefactor; fun_prop
 
@@ -82,11 +88,13 @@ theorem differentiable_normalized {a h : ℂ} {w : ℂ → ℂ} (hw : IsModMathi
   simpa only [Pi.mul_def, inversePrefactor_eq, ← div_eq_mul_inv] using
     hw.differentiable.mul (differentiable_inversePrefactor σ ν h)
 
+/-- Derivative of the hyperbolic cosine at half the argument. -/
 private theorem hasDerivAt_cosh_half (z : ℂ) :
     HasDerivAt (fun w : ℂ => Complex.cosh (w / 2)) (Complex.sinh (z / 2) / 2) z := by
   have hdiv : HasDerivAt (fun w : ℂ => w / 2) (1 / 2) z := (hasDerivAt_id z).div_const 2
   exact hdiv.ccosh.congr_deriv (by rw [← mul_div_assoc, mul_one])
 
+/-- Differentiate the reciprocal prefactor using its logarithmic derivative. -/
 private theorem hasDerivAt_inversePrefactor {σ ν h z : ℂ} (hz : 0 < z.re) :
     HasDerivAt (inversePrefactor σ ν h)
       (logarithmicDerivative σ h z * inversePrefactor σ ν h z) z := by
@@ -105,6 +113,7 @@ private theorem hasDerivAt_inversePrefactor {σ ν h z : ℂ} (hz : 0 < z.re) :
     -((2 * π * h : ℂ) ^ (1 / 2 : ℂ)) *
       exp (-(σ * I * (2 * h * Complex.cosh z - (ν / 2 + 1 / 4) * π))) * hquot
 
+/-- Derivative of the logarithmic derivative of the reciprocal prefactor. -/
 private theorem hasDerivAt_logarithmicDerivative {σ h z : ℂ} (hz : 0 < z.re) :
     HasDerivAt (logarithmicDerivative σ h)
       ((2 * (Complex.cosh z + 1))⁻¹ - phaseCoefficient σ h * Complex.cosh z) z := by
@@ -115,6 +124,7 @@ private theorem hasDerivAt_logarithmicDerivative {σ h z : ℂ} (hz : 0 < z.re) 
   field_simp [cosh_add_one_ne_zero hz]
   linear_combination Complex.cosh_sq_sub_sinh_sq z
 
+/-- Second derivative of the reciprocal prefactor. -/
 private theorem hasDerivAt_deriv_inversePrefactor {σ ν h z : ℂ} (hz : 0 < z.re) :
     HasDerivAt (deriv (inversePrefactor σ ν h))
       (((2 * (Complex.cosh z + 1))⁻¹ - phaseCoefficient σ h * Complex.cosh z +
@@ -126,11 +136,13 @@ private theorem hasDerivAt_deriv_inversePrefactor {σ ν h z : ℂ} (hz : 0 < z.
   filter_upwards [hopen.mem_nhds hz] with y hy
   exact (hasDerivAt_inversePrefactor hy).deriv
 
+/-- The drift is minus twice the logarithmic derivative. -/
 private theorem drift_eq (σ h z : ℂ) : drift σ h z = -2 * logarithmicDerivative σ h z := by
   unfold drift logarithmicDerivative
   rw [div_mul_eq_div_div_swap]
   ring
 
+/-- Express the transformed potential through the logarithmic derivative. -/
 private theorem potential_eq {σ a h z : ℂ} (hσ : σ ^ 2 = 1) (hh : h ≠ 0) (hz : 0 < z.re) :
     potential σ a h z =
       logarithmicDerivative σ h z ^ 2 -
@@ -195,6 +207,7 @@ theorem scale_ne_zero {σ h z : ℂ} (hb : phaseCoefficient σ h ≠ 0) (hz : 0 
     scale σ h z ≠ 0 := by
   exact inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hb) (cosh_add_one_ne_zero hz))
 
+/-- Logarithmic derivative of the asymptotic scale. -/
 private def scaleLogarithmicDerivative (z : ℂ) : ℂ := -Complex.sinh z / (Complex.cosh z + 1)
 
 /-- The expansion variable is analytic in the open right half-plane. -/
@@ -205,6 +218,7 @@ theorem analyticOnNhd_scale {σ h : ℂ} (hb : phaseCoefficient σ h ≠ 0) :
     fun_prop
   exact h.inv (mul_ne_zero (mul_ne_zero (by norm_num) hb) (cosh_add_one_ne_zero hz))
 
+/-- Differentiate the asymptotic scale by logarithmic differentiation. -/
 private theorem hasDerivAt_scale {σ h z : ℂ} (hb : phaseCoefficient σ h ≠ 0) (hz : 0 < z.re) :
     HasDerivAt (scale σ h) (scaleLogarithmicDerivative z * scale σ h z) z := by
   let b := phaseCoefficient σ h
@@ -216,6 +230,7 @@ private theorem hasDerivAt_scale {σ h z : ℂ} (hb : phaseCoefficient σ h ≠ 
   have hb' : b ≠ 0 := hb
   field_simp [cosh_add_one_ne_zero hz, hb']
 
+/-- Derivative of the logarithmic derivative of the scale. -/
 private theorem hasDerivAt_scaleLogarithmicDerivative {z : ℂ} (hz : 0 < z.re) :
     HasDerivAt scaleLogarithmicDerivative (-(Complex.cosh z + 1)⁻¹) z := by
   apply (((Complex.hasDerivAt_sinh z).neg).div
@@ -224,11 +239,13 @@ private theorem hasDerivAt_scaleLogarithmicDerivative {z : ℂ} (hz : 0 < z.re) 
   field_simp [cosh_add_one_ne_zero hz]
   linear_combination -(Complex.cosh_sq_sub_sinh_sq z)
 
+/-- Product identity for the phase coefficient and the asymptotic scale. -/
 private theorem mul_scale (σ h : ℂ) {z : ℂ} (hb : phaseCoefficient σ h ≠ 0) (hz : 0 < z.re) :
     2 * phaseCoefficient σ h * scale σ h z = -(Complex.cosh z + 1)⁻¹ := by
   rw [scale]
   field_simp [hb, cosh_add_one_ne_zero hz]
 
+/-- Express the squared logarithmic derivative using the scale. -/
 private theorem scaleLogarithmicDerivative_sq {σ h z : ℂ} (hb : phaseCoefficient σ h ≠ 0)
     (hz : 0 < z.re) :
     scaleLogarithmicDerivative z ^ 2 = 1 + 4 * phaseCoefficient σ h * scale σ h z := by
@@ -237,6 +254,7 @@ private theorem scaleLogarithmicDerivative_sq {σ h z : ℂ} (hb : phaseCoeffici
   field_simp [cosh_add_one_ne_zero hz]
   ring
 
+/-- Product identity for the drift and logarithmic derivative of the scale. -/
 private theorem drift_mul_scaleLogarithmicDerivative {σ h z : ℂ} (hb : phaseCoefficient σ h ≠ 0)
     (hz : 0 < z.re) : drift σ h z * scaleLogarithmicDerivative z =
       (scale σ h z)⁻¹ + 1 + 4 * phaseCoefficient σ h + 4 * phaseCoefficient σ h * scale σ h z := by
@@ -246,6 +264,7 @@ private theorem drift_mul_scaleLogarithmicDerivative {σ h z : ℂ} (hb : phaseC
   rw [Complex.sinh_sq]
   ring
 
+/-- Derivative of a natural power of the asymptotic scale. -/
 private theorem hasDerivAt_scale_pow {σ h z : ℂ} (hb : phaseCoefficient σ h ≠ 0)
     (hz : 0 < z.re) (m : ℕ) : HasDerivAt (fun w => scale σ h w ^ m)
       ((m : ℂ) * scale σ h z ^ m * scaleLogarithmicDerivative z) z := by

@@ -412,12 +412,14 @@ private theorem integrableOn_mul_self_of_halfLine {f : ℝ → ℂ} {R : ℝ}
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1.le]
     exact ht.2)
 
+/-- The half-line pairing depends only on the kernel values at strictly positive arguments. -/
 theorem kPlusPairing_congr_positive {f g : ℝ → ℂ} (h : EqOn f g (Ioi 0)) (n : ℕ)
     (φ : ℝ → ℂ) : kPlusPairing n f φ = kPlusPairing n g φ := by
   unfold kPlusPairing
   congr 1
   exact setIntegral_congr_fun measurableSet_Ioi (fun t ht => by rw [h ht])
 
+/-- For a compact test function, the pairing is additive in kernels integrable on each `(0,R]`. -/
 theorem kPlusPairing_add {f g : ℝ → ℂ}
     (hf : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R))
     (hg : ∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) (n : ℕ)
@@ -428,17 +430,22 @@ theorem kPlusPairing_add {f g : ℝ → ℂ}
   have hgi := integrableOn_mul_of_continuous_hasCompactSupport hg h.1.continuous h.2
   simp only [kPlusPairing, add_mul, integral_add hfi hgi, mul_add]
 
+/-- A complex scalar multiplying the kernel factors out of the half-line pairing. -/
 theorem kPlusPairing_const_mul (c : ℂ) (n : ℕ) (f φ : ℝ → ℂ) :
     kPlusPairing n (fun t => c * f t) φ = c * kPlusPairing n f φ := by
   simp only [kPlusPairing, mul_assoc, integral_const_mul]
   ring
 
+/-- For positive order `μ` the power kernel is integrable on every finite interval `(0,R]` with `R
+> 0`. -/
 theorem integrableOn_rpowKernel {μ R : ℝ} (hμ : 0 < μ) (hR : 0 < R) :
     IntegrableOn (rpowKernel μ) (Ioc 0 R) := by
   have hi := intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := R) (r := μ - 1) (by linarith)
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hR.le] at hi
   exact hi.ofReal (𝕜 := ℂ)
 
+/-- For positive order, differentiating the power kernel times its argument multiplies the kernel
+by its order. -/
 private theorem kPlusPairing_rpowKernel_mul_self_deriv {μ : ℝ} (hμ : 0 < μ)
     {φ : ℝ → ℂ} (hφ : IsCompactTest φ) :
     kPlusPairing 1 (fun t => (t : ℂ) * rpowKernel μ t) φ =
@@ -717,6 +724,8 @@ private theorem kPlusPairing_succ_deriv_pos {f ψ : ℝ → ℂ}
   simp only [kPlusPairing, iteratedDeriv_succ, h, pow_succ]
   ring
 
+/-- For a smooth kernel and a compact test function supported strictly inside the positive
+half-line, the distributional derivative pairs as the ordinary derivative. -/
 theorem kPlusPairing_eq_iteratedDeriv_pos {f ψ : ℝ → ℂ}
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f (Ioi 0)) (hψ : IsCompactTest ψ)
     (hs : tsupport ψ ⊆ Ioi 0) (n : ℕ) :
@@ -727,6 +736,8 @@ theorem kPlusPairing_eq_iteratedDeriv_pos {f ψ : ℝ → ℂ}
     rw [kPlusPairing_succ_deriv_pos hf hψ hs, ih (hf.deriv_of_isOpen isOpen_Ioi (by simp)),
       iteratedDeriv_succ']
 
+/-- The derivative of order `s + 1` of the constant unit kernel on the positive half-line acts on
+compact test functions as the order-`s` derivative of the Dirac mass. -/
 theorem kPlusPairing_one_eq_diracDerivPairing (s : ℕ) {φ : ℝ → ℂ}
     (hφ : IsCompactTest φ) : kPlusPairing (s + 1) (fun _ => 1) φ = diracDerivPairing s φ := by
   have h := (hφ.iteratedDeriv s).1

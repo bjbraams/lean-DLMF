@@ -31,6 +31,7 @@ open scoped Real Topology
 
 namespace DLMF.Confluent.IncompleteGammaZeros
 
+/-- Joint analyticity of Tricomi’s incomplete gamma function. -/
 private theorem analyticAt_tricomiIncompleteGamma_joint (p : ℂ × ℂ) :
     AnalyticAt ℂ (fun q : ℂ × ℂ => tricomiIncompleteGamma q.1 q.2) p := by
   have hc : Differentiable ℂ (fun q : ℂ × ℂ => ((1 : ℂ), q.1 + 1, q.2)) := by fun_prop
@@ -40,6 +41,7 @@ private theorem analyticAt_tricomiIncompleteGamma_joint (p : ℂ × ℂ) :
     (fun a => he.comp (f := fun z : ℂ => (a, z)) (by fun_prop))
   exact ((analyticAt_snd.neg).cexp).mul (hReg p (mem_univ p))
 
+/-- The argument derivative at a parameter zero is real and strictly positive. -/
 private theorem deriv_argument_at_parameter_zero {a x : ℝ} (hx : 0 < x)
     (hΓ : 0 < Real.Gamma a) (ha : ∀ n : ℕ, (a : ℂ) ≠ -(n : ℂ))
     (hzero : tricomiIncompleteGamma a x = 0) :
@@ -82,6 +84,7 @@ private theorem deriv_argument_at_parameter_zero {a x : ℝ} (hx : 0 < x)
     simp only [B, A, X, ofReal_div, ofReal_mul, Complex.ofReal_cpow hx.le,
       ofReal_neg, ofReal_sub, ofReal_one, Complex.Gamma_ofReal, ofReal_exp]
 
+/-- Imaginary part of the inverse positive phase. -/
 private theorem inverse_positive_phase_im {e : OpenPartialHomeomorph ℂ ℂ} {a c : ℝ}
     (hc : 0 < c) (he₀ : e.symm 0 = (a : ℂ))
     (hd : HasDerivAt e.symm ((c : ℂ)⁻¹) 0) :
@@ -107,6 +110,7 @@ private theorem inverse_positive_phase_im {e : OpenPartialHomeomorph ℂ ℂ} {a
   rw [slope_def_field, sub_zero, hreal, sub_zero] at hs
   rwa [← zero_div t, div_lt_div_iff_of_pos_right ht] at hs
 
+/-- Analyticity of the divided difference in the parameter. -/
 private theorem analyticAt_parameter_secant {a x : ℂ} {χ : ℂ → ℂ}
     (hχ : AnalyticAt ℂ χ a) (hχ0 : χ a = x) :
     AnalyticAt ℂ (fun z => dslope (tricomiIncompleteGamma z) x (χ z)) a := by
@@ -122,6 +126,7 @@ private theorem analyticAt_parameter_secant {a x : ℂ} {χ : ℂ → ℂ}
   have hh : AnalyticAt ℂ (G ∘ graph) a := hG.comp_of_eq hgraph he
   exact hh.congr (Eventually.of_forall fun _ => rfl)
 
+/-- Existence of a local argument phase. -/
 private theorem exists_argument_phase {a x : ℝ} (hx : 0 < x) (hΓ : 0 < Real.Gamma a)
     (ha : ∀ n : ℕ, (a : ℂ) ≠ -(n : ℂ))
     (hzero : tricomiIncompleteGamma a x = 0)

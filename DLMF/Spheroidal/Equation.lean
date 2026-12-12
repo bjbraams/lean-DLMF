@@ -157,6 +157,7 @@ theorem isSpheroidalZetaSolution_sphericalJ (n : ℕ) (μ : ℂ) :
 
 /-! ### §30.3(i) Bounded solutions -/
 
+/-- Squaring a half-integral power of a nonnegative base recovers the integer power. -/
 private theorem sq_rpow_natCast_half {p : ℝ} (hp : 0 ≤ p) (m : ℕ) :
     (p ^ ((m : ℝ) / 2)) ^ (2 : ℕ) = p ^ m := by
   calc

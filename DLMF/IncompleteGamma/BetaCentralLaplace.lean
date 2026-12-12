@@ -35,8 +35,10 @@ open scoped Real Topology
 
 namespace DLMF.Statistical.IncompleteBetaUniform
 
+/-- Negative endpoint entropy as the central beta phase. -/
 private def centralPhase (s x : ℝ) : ℝ := -betaEndpointEntropy s x
 
+/-- Analyticity of the central phase. -/
 private theorem analyticAt_centralPhase {s x : ℝ} (hs : 0 < s) (hs₁ : s < 1)
     (hx : 0 < x) (hx₁ : x < 1) : AnalyticAt ℝ (centralPhase s) x := by
   have ha : AnalyticAt ℝ (fun y : ℝ => y / s) x := by fun_prop
@@ -44,6 +46,7 @@ private theorem analyticAt_centralPhase {s x : ℝ} (hs : 0 < s) (hs₁ : s < 1)
   exact ((analyticAt_const.mul (ha.log (div_pos hx hs))).add
     (analyticAt_const.mul (hb.log (div_pos (sub_pos.mpr hx₁) (sub_pos.mpr hs₁))))).neg
 
+/-- First derivative of the central beta phase. -/
 private theorem hasDerivAt_centralPhase {s x : ℝ} (hs : 0 < s) (hs₁ : s < 1)
     (hx : 0 < x) (hx₁ : x < 1) :
     HasDerivAt (centralPhase s) (-s / x + (1 - s) / (1 - x)) x := by
@@ -55,6 +58,7 @@ private theorem hasDerivAt_centralPhase {s x : ℝ} (hs : 0 < s) (hs₁ : s < 1)
   field_simp
   ring
 
+/-- Higher derivatives of the phase at the central point. -/
 private theorem centralPhase_derivatives {s : ℝ} (hs : 0 < s) (hs₁ : s < 1) :
     centralPhase s s = 0 ∧ deriv (centralPhase s) s = 0 ∧
       iteratedDeriv 2 (centralPhase s) s = 1 / (s * (1 - s)) ∧
@@ -146,9 +150,11 @@ private theorem iteratedDeriv_two_quadratic_inverse {F g : ℝ → ℝ} {s : ℝ
   field_simp [hF₂]
   linear_combination 6 * hsum
 
+/-- Jacobian weighted amplitude of the central beta integral. -/
 private def centralAmplitude (g : ℝ → ℝ) (u : ℝ) : ℝ :=
   deriv g u / (g u * (1 - g u))
 
+/-- Values and regularity of the transformed central amplitude. -/
 private theorem centralAmplitude_data {s : ℝ} (hs : 0 < s) (hs₁ : s < 1) :
     ∃ g : ℝ → ℝ, AnalyticAt ℝ g 0 ∧ g 0 = s ∧ deriv g 0 = 1 ∧
       (∀ᶠ u in 𝓝 (0 : ℝ), centralPhase s (g u) = u ^ 2 / (2 * (s * (1 - s)))) ∧
@@ -181,6 +187,7 @@ private theorem centralAmplitude_data {s : ℝ} (hs : 0 < s) (hs₁ : s < 1) :
   field_simp [hσ.ne']
   ring
 
+/-- Evaluate the first Gaussian moment. -/
 private theorem integral_gaussian_first_moment {b : ℝ} (hb : 0 < b) :
     ∫ u in Ioi (0 : ℝ), u * Real.exp (-b * u ^ 2) = 1 / (2 * b) := by
   let P (u : ℝ) := -Real.exp (-b * u ^ 2) / (2 * b)
@@ -293,12 +300,15 @@ private theorem tendsto_oddGaussianIntegral {A : ℝ → ℝ} {b r M : ℝ}
     zero_div, mul_div_cancel_right₀ _ hs.ne', smul_eq_mul, neg_mul, neg_neg, ← mul_assoc,
     ← pow_two, Real.sq_sqrt ht.le]
 
+/-- Regularized incomplete beta function with central scaling. -/
 private def centralMass (s t x : ℝ) : ℝ :=
   TauCeti.regularizedIncompleteBeta (t * s) (t * (1 - s)) x
 
+/-- Beta normalization factor at the central point. -/
 private def centralBetaPrefactor (s t : ℝ) : ℝ :=
   s ^ (t * s) * (1 - s) ^ (t * (1 - s)) / ProbabilityTheory.beta (t * s) (t * (1 - s))
 
+/-- Separate the central phase and normalization in the beta density. -/
 private theorem betaDensity_central_eq {s t x : ℝ} (hs : 0 < s) (hs₁ : s < 1)
     (hx : 0 < x) (hx₁ : x < 1) :
     x ^ (t * s - 1) * (1 - x) ^ (t * (1 - s) - 1) =
@@ -317,6 +327,7 @@ private theorem betaDensity_central_eq {s t x : ℝ} (hs : 0 < s) (hs₁ : s < 1
     Real.rpow_sub_one hx.ne', Real.rpow_sub_one hx'.ne']
   field_simp [(Real.rpow_pos_of_pos hs (t * s)).ne', (Real.rpow_pos_of_pos hs' _).ne']
 
+/-- Differentiate the central mass after a change of coordinates. -/
 private theorem hasDerivAt_centralMass_comp {g : ℝ → ℝ} {s t b u : ℝ}
     (hs : 0 < s) (hs₁ : s < 1) (ht : 0 < t) (hg : DifferentiableAt ℝ g u)
     (hgu : g u ∈ Ioo (0 : ℝ) 1) (hp : centralPhase s (g u) = b * u ^ 2) :
@@ -378,6 +389,7 @@ private theorem centralMass_local_difference {g : ℝ → ℝ} {s t b r : ℝ}
   rw [← hJsub, mul_sub]
   linarith
 
+/-- Limit of the unscaled incomplete beta function at the endpoint. -/
 private theorem tendsto_betaEndpoint_unscaled {s x : ℝ} (hs₁ : s < 1) (hx : 0 < x)
     (hxs : x < s) (hφ : 0 < centralPhase s x) :
     Tendsto (fun t : ℝ => Real.sqrt (2 * π * t) * centralMass s t x) atTop (𝓝 0) := by

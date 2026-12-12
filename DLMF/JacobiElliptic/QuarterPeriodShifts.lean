@@ -67,11 +67,11 @@ def JacobiLetter.swapKp : JacobiLetter → JacobiLetter
   | .n => .s
 
 /-- The letter permutation `swapK` of the shift by `K` (DLMF Table 22.4.3) is injective. -/
-theorem JacobiLetter.swapK_injective : Function.Injective JacobiLetter.swapK := by
+theorem JacobiLetter.injective_swapK : Function.Injective JacobiLetter.swapK := by
   intro a b h; cases a <;> cases b <;> simp_all [JacobiLetter.swapK]
 
 /-- The letter permutation `swapKp` of the shift by `iK'` (DLMF Table 22.4.3) is injective. -/
-theorem JacobiLetter.swapKp_injective : Function.Injective JacobiLetter.swapKp := by
+theorem JacobiLetter.injective_swapKp : Function.Injective JacobiLetter.swapKp := by
   intro a b h; cases a <;> cases b <;> simp_all [JacobiLetter.swapKp]
 
 /-- `r' = θ₄(0|τ)/θ₃(0|τ)`, a square root of `k'`. -/
@@ -177,7 +177,7 @@ private lemma jacobiGlaisher_add_pi_div_two {τ : ℂ} (hτ : 0 < τ.im) (p q : 
   unfold jacobiGlaisher
   by_cases hpq : p = q
   · subst hpq; simp [div_self (jacobiLetterMultiplierK_ne_zero hτ p)]
-  · have : p.swapK ≠ q.swapK := fun h => hpq (JacobiLetter.swapK_injective h)
+  · have : p.swapK ≠ q.swapK := fun h => hpq (JacobiLetter.injective_swapK h)
     simp only [hpq, this, ↓reduceIte]
     rw [jacobiLetterTheta_add_pi_div_two hτ, jacobiLetterTheta_add_pi_div_two hτ, mul_div_mul_comm]
 
@@ -190,7 +190,7 @@ private lemma jacobiGlaisher_add_pi_mul_div_two {τ : ℂ} (hτ : 0 < τ.im)
   unfold jacobiGlaisher
   by_cases hpq : p = q
   · subst hpq; simp [div_self (jacobiLetterMultiplierKp_ne_zero hτ p)]
-  · have : p.swapKp ≠ q.swapKp := fun h => hpq (JacobiLetter.swapKp_injective h)
+  · have : p.swapKp ≠ q.swapKp := fun h => hpq (JacobiLetter.injective_swapKp h)
     simp only [hpq, this, ↓reduceIte]
     rw [jacobiLetterTheta_add_pi_mul_div_two hτ, jacobiLetterTheta_add_pi_mul_div_two hτ, mul_assoc,
       mul_assoc, mul_div_mul_left _ _ (jacobiThetaShiftFactor_ne_zero ζ τ), mul_div_mul_comm]

@@ -33,6 +33,7 @@ open scoped Topology
 
 namespace DLMF.Hypergeometric
 
+/-- Differentiate a local logarithm of the ratio of two linear factors. -/
 private theorem hasDerivAt_of_exp_eq_ratio {α γ z : ℂ} {L : ℂ → ℂ}
     (hα : z ≠ α) (hγ : z ≠ γ) (hL : AnalyticAt ℂ L z)
     (heq : (fun w => exp (L w)) =ᶠ[𝓝 z] fun w => (w - α) / (w - γ)) :
@@ -54,6 +55,7 @@ private theorem hasDerivAt_of_exp_eq_ratio {α γ z : ℂ} {L : ℂ → ℂ}
       field_simp
       ring
 
+/-- The Gauss operator commutes with multiplication by a constant. -/
 private theorem gaussOperator_mul_const_left (a b c k z : ℂ) (f : ℂ → ℂ) :
     gaussOperator a b c (fun w => k * f w) z = k * gaussOperator a b c f z := by
   simp only [gaussOperator, iteratedDeriv_const_mul_field, deriv_const_mul_field]
@@ -66,7 +68,6 @@ theorem riemann_hypergeometric_solution_exp_log
     {α β γ a₁ a₂ b₁ b₂ c₁ c₂ : ℂ}
     (hαβ : α ≠ β) (hαγ : α ≠ γ) (hβγ : β ≠ γ)
     (hfuchs : a₁ + a₂ + b₁ + b₂ + c₁ + c₂ = 1)
-    (hc : ∀ k : ℕ, 1 + a₁ - a₂ ≠ -(k : ℂ))
     {U : Set ℂ} (hU : IsOpen U) {Lα Lβ : ℂ → ℂ}
     (hLα : AnalyticOnNhd ℂ Lα U) (hLβ : AnalyticOnNhd ℂ Lβ U)
     (hreg : ∀ z ∈ U, z ≠ α ∧ z ≠ β ∧ z ≠ γ)
@@ -79,7 +80,6 @@ theorem riemann_hypergeometric_solution_exp_log
     AnalyticOnNhd ℂ y U ∧ ∀ z ∈ U,
       riemannOperator α β γ a₁ a₂ b₁ b₂ c₁ c₂ y z = 0 := by
   -- The regularized equation gives the solution even when the displayed Gamma factor is zero.
-  clear hc
   intro y
   let T (w : ℂ) := (w - α) * (β - γ) / ((w - γ) * (β - α))
   let P (w : ℂ) := exp (a₁ * Lα w + b₁ * Lβ w)

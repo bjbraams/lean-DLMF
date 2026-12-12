@@ -34,6 +34,7 @@ open scoped Real Topology Interval
 
 namespace DLMF.Bessel.TransitionScale
 
+/-- Integral along a line segment in affine coordinates. -/
 private theorem integral_affineLine {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (b u : ℂ) (l r : ℝ) :
     (∫ t in l..r, u * f (b + (t : ℂ) * u)) =
@@ -52,11 +53,13 @@ private theorem integral_affineLine {f : ℂ → ℂ} (hf : Differentiable ℂ f
     simpa only [Function.comp_def, id_eq, one_mul, mul_one] using hh
   exact hd'.congr_deriv (mul_comm _ _)
 
+/-- Identify the Schläfli exponent at the transition argument. -/
 private theorem exponent_eq_at_argument (m : ℝ) (a u : ℂ) :
     exponent m a u = ((m : ℂ) ^ 3 + a * m) * sinh u - (m : ℂ) ^ 3 * u := by
   unfold exponent
   ring
 
+/-- Real part of sinh on a vertical line. -/
 private theorem re_sinh_ofReal_add_mul_I (x y : ℝ) :
     (sinh ((x : ℂ) + y * I)).re = Real.sinh x * Real.cos y := by
   rw [sinh_add, sinh_mul_I, cosh_mul_I]
@@ -64,40 +67,51 @@ private theorem re_sinh_ofReal_add_mul_I (x y : ℝ) :
   simp only [add_re, mul_re, mul_im, ofReal_re, ofReal_im, I_re, I_im, mul_zero,
     mul_one, sub_zero, zero_mul, sub_self, add_zero]
 
+/-- Hyperbolic sine on the imaginary axis. -/
 private theorem sinh_ofReal_mul_I (t : ℝ) :
     sinh ((t : ℂ) * I) = I * (Real.sin t : ℂ) := by
   rw [sinh_mul_I, ofReal_sin]
   ring
 
+/-- The lower saddle direction cubes to minus one. -/
 private theorem saddleRayAngle_neg :
     exp (3 * ((↑(-π / 3 : ℝ) : ℂ) * I)) = -1 := by
   rw [show (3 : ℂ) * (↑(-π / 3 : ℝ) * I) = -(π * I) by push_cast; ring,
     exp_neg_pi_mul_I]
 
+/-- The upper saddle direction cubes to minus one. -/
 private theorem saddleRayAngle_pos :
     exp (3 * ((↑(π / 3 : ℝ) : ℂ) * I)) = -1 := by
   rw [show (3 : ℂ) * (↑(π / 3 : ℝ) * I) = π * I by push_cast; ring, exp_pi_mul_I]
 
+/-- Choice of the upper or lower cubic descent angle. -/
 private def saddleAngle (s : Bool) : ℝ := if s then π / 3 else -π / 3
 
+/-- Radius where the saddle ray meets the vertical contour. -/
 private def saddleRadius : ℝ := 1 / 4
 
+/-- Real coordinate of the end of either saddle ray. -/
 private def saddleAbscissa : ℝ := saddleRadius / 2
 
+/-- Height of the endpoint of the upper saddle ray. -/
 private def saddleOrdinate : ℝ := saddleRadius * Real.sin (π / 3)
 
+/-- Assign the upper or lower sign to a height. -/
 private def signedOrdinate (s : Bool) (x : ℝ) : ℝ := if s then x else -x
 
+/-- The upper saddle endpoint lies above the real axis. -/
 private theorem saddleOrdinate_pos : 0 < saddleOrdinate := by
   unfold saddleOrdinate saddleRadius
   exact mul_pos (by norm_num)
     (Real.sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [Real.pi_pos]))
 
+/-- The upper saddle endpoint has height at most π. -/
 private theorem saddleOrdinate_le_pi : saddleOrdinate ≤ π := by
   have h := Real.sin_le_one (π / 3)
   unfold saddleOrdinate saddleRadius
   linarith [Real.pi_gt_three]
 
+/-- Cartesian coordinates of a saddle ray endpoint. -/
 private theorem saddleRay_endpoint (s : Bool) :
     (saddleRadius : ℂ) * exp (saddleAngle s * I) =
       (saddleAbscissa : ℂ) + signedOrdinate s saddleOrdinate * I := by
@@ -110,12 +124,14 @@ private theorem saddleRay_endpoint (s : Bool) :
     cases s <;> simp [saddleAngle, signedOrdinate, mul_im, saddleOrdinate,
       show -π / 3 = -(π / 3) by ring]
 
+/-- Both saddle directions cube to minus one. -/
 private theorem saddleRayAngle_spec (s : Bool) :
     exp (3 * ((saddleAngle s : ℂ) * I)) = -1 := by
   cases s
   · exact saddleRayAngle_neg
   · exact saddleRayAngle_pos
 
+/-- Upper bound for the real part of sinh minus the argument on the vertical segment. -/
 private theorem re_sinh_sub_self_vertical_le {y : ℝ}
     (hy : saddleOrdinate ≤ |y|) (hy' : |y| ≤ π) :
     (sinh ((saddleAbscissa : ℂ) + y * I) - ((saddleAbscissa : ℂ) + y * I)).re ≤
@@ -136,6 +152,7 @@ private theorem re_sinh_sub_self_vertical_le {y : ℝ}
   exact (sub_le_sub_right (mul_le_mul_of_nonneg_left hc
     ((Real.sinh_nonneg_iff).mpr (by norm_num [saddleAbscissa, saddleRadius]))) _).trans h
 
+/-- Points on either vertical segment lie beyond the saddle height. -/
 private theorem saddleOrdinate_le_abs_of_mem {y : ℝ} (s : Bool)
     (hy : y ∈ uIoc (signedOrdinate s saddleOrdinate) (signedOrdinate s π)) :
     saddleOrdinate ≤ |y| ∧ |y| ≤ π := by
@@ -150,6 +167,7 @@ private theorem saddleOrdinate_le_abs_of_mem {y : ℝ} (s : Bool)
     rw [abs_of_nonneg (saddleOrdinate_pos.le.trans hy.1.le)]
     exact ⟨hy.1.le, hy.2⟩
 
+/-- Pointwise majorant for the radial Schläfli integrand. -/
 private theorem norm_schlafli_radial_integrand_le {ν t : ℝ} {z : ℂ}
     (hz : 0 ≤ z.re) (ht : 0 ≤ t) :
     ‖exp (-(z * Real.sinh t) - (ν : ℂ) * t)‖ ≤ Real.exp (-ν * t) := by
@@ -158,6 +176,7 @@ private theorem norm_schlafli_radial_integrand_le {ν t : ℝ} {z : ℂ}
   have hh := (Real.sinh_nonneg_iff).mpr ht
   linarith [mul_nonneg hz hh]
 
+/-- Absolute convergence of the radial Schläfli integral. -/
 private theorem integrableOn_schlafli_radial {ν : ℝ} (hν : 0 < ν)
     {z : ℂ} (hz : 0 ≤ z.re) :
     IntegrableOn (fun t : ℝ => exp (-(z * Real.sinh t) - (ν : ℂ) * t)) (Ioi 0) := by
@@ -165,6 +184,7 @@ private theorem integrableOn_schlafli_radial {ν : ℝ} (hν : 0 < ν)
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact norm_schlafli_radial_integrand_le hz ht.le
 
+/-- Tail bound for the radial Schläfli integral. -/
 private theorem norm_schlafli_radial_tail_le {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 ≤ z.re)
     {b : ℝ} (hb : 0 ≤ b) :
     ‖∫ t in Ioi b, exp (-(z * Real.sinh t) - (ν : ℂ) * t)‖ ≤ Real.exp (-ν * b) / ν := by
@@ -175,14 +195,17 @@ private theorem norm_schlafli_radial_tail_le {ν : ℝ} (hν : 0 < ν) {z : ℂ}
       exact norm_schlafli_radial_integrand_le hz (hb.trans ht.le)
     _ = _ := by rw [integral_exp_mul_Ioi (neg_lt_zero.mpr hν), div_neg]; ring
 
+/-- Bound for the full radial Schläfli integral. -/
 private theorem norm_schlafli_radial_le {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 < z.re) :
     ‖∫ t in Ioi (0 : ℝ), exp (-(z * Real.sinh t) - (ν : ℂ) * t)‖ ≤ 1 / ν := by
   simpa only [mul_zero, Real.exp_zero] using norm_schlafli_radial_tail_le hν hz.le le_rfl
 
+/-- Unit bound for the sine of a real multiple of π. -/
 private theorem norm_sin_ofReal_mul_pi_le (ν : ℝ) : ‖sin ((ν : ℂ) * π)‖ ≤ 1 := by
   rw [← ofReal_mul, ← ofReal_sin, norm_real, Real.norm_eq_abs]
   exact Real.abs_sin_le_one _
 
+/-- Hyperbolic sine on the horizontal Schläfli segments. -/
 private theorem sinh_schlafli_horizontal (s : Bool) (t : ℝ) :
     sinh ((↑(signedOrdinate s π) : ℂ) * I + (t : ℂ)) = -sinh t := by
   cases s
@@ -190,6 +213,7 @@ private theorem sinh_schlafli_horizontal (s : Bool) (t : ℝ) :
       ← sub_eq_add_neg, sinh_sub_pi_mul_I]
   · rw [show signedOrdinate true π = π from rfl, add_comm, sinh_add_pi_mul_I]
 
+/-- Norm estimate along the horizontal contour. -/
 private theorem norm_horizontal_le {m : ℝ} {a : ℂ} (hm : 0 < m)
     (hz : 0 < (((m : ℂ) ^ 3) + a * m).re) (s : Bool) :
     ‖∫ t in (0 : ℝ)..saddleAbscissa,
@@ -219,6 +243,7 @@ private theorem norm_horizontal_le {m : ℝ} {a : ℂ} (hm : 0 < m)
         (ae_of_all _ fun _ => (Real.exp_pos _).le) (ae_of_all _ Ioc_subset_Ioi_self)
     _ = _ := by rw [integral_exp_mul_Ioi (neg_lt_zero.mpr (pow_pos hm 3))]; simp
 
+/-- Express the angular integral as a difference of primitive values. -/
 private theorem angular_eq_primitive_difference {m : ℝ} {a : ℂ} :
     let z := (m : ℂ) ^ 3 + a * m
     let P := primitive (fun u => exp (exponent m a u))
@@ -242,6 +267,7 @@ private theorem angular_eq_primitive_difference {m : ℝ} {a : ℂ} :
   rw [← h]
   field_simp [I_ne_zero]
 
+/-- Uniform bound for sinh on the vertical contour. -/
 private theorem norm_sinh_abscissa_exists_bound :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ y : ℝ, |y| ≤ π →
       ‖sinh ((saddleAbscissa : ℂ) + y * I)‖ ≤ B := by
@@ -251,6 +277,7 @@ private theorem norm_sinh_abscissa_exists_bound :
         (by fun_prop : Continuous (fun y : ℝ => sinh ((saddleAbscissa : ℂ) + y * I))).continuousOn)
   exact ⟨max B 0, le_max_right _ _, fun y hy => (hB y (abs_le.mp hy)).trans (le_max_left _ _)⟩
 
+/-- Distance between two heights with the same choice of sign. -/
 private theorem abs_signedOrdinate_sub (s : Bool) :
     |signedOrdinate s π - signedOrdinate s saddleOrdinate| ≤ π := by
   have hp := sub_nonneg.mpr saddleOrdinate_le_pi
@@ -262,6 +289,7 @@ private theorem abs_signedOrdinate_sub (s : Bool) :
     rw [abs_of_nonneg hp]
     exact sub_le_self _ saddleOrdinate_pos.le
 
+/-- Exponential estimate for the vertical contour contribution. -/
 private theorem norm_vertical_le_exp {A m B : ℝ} (hA : 0 ≤ A) (hm : 0 < m)
     (hbound : ∀ y : ℝ, |y| ≤ π → ‖sinh ((saddleAbscissa : ℂ) + y * I)‖ ≤ B)
     (hmAB : 2 * A * B / (saddleRadius ^ 3 / 12) ≤ m ^ 2)
@@ -300,6 +328,7 @@ private theorem norm_vertical_le_exp {A m B : ℝ} (hA : 0 ≤ A) (hm : 0 < m)
       rw [mul_comm π]
       exact mul_le_mul_of_nonneg_left (abs_signedOrdinate_sub s) (Real.exp_pos _).le
 
+/-- Bound for the vertical contour contribution. -/
 private theorem norm_vertical_le {A m B : ℝ} (hA : 0 ≤ A) (hm : 0 < m)
     (hbound : ∀ y : ℝ, |y| ≤ π → ‖sinh ((saddleAbscissa : ℂ) + y * I)‖ ≤ B)
     (hmAB : 2 * A * B / (saddleRadius ^ 3 / 12) ≤ m ^ 2)
@@ -322,6 +351,7 @@ private theorem norm_vertical_le {A m B : ℝ} (hA : 0 ≤ A) (hm : 0 < m)
     _ ≤ π * (2 / (m ^ 3 * d)) := mul_le_mul_of_nonneg_left hsmall Real.pi_pos.le
     _ = _ := by ring
 
+/-- Express the primitive error after truncating at the saddle endpoint. -/
 private theorem primitive_sub_saddleRay_eq {m : ℝ} {a : ℂ} (s : Bool) :
     let E := fun u => exp (exponent m a u)
     let w := (↑(signedOrdinate s π) : ℂ) * I
@@ -351,6 +381,7 @@ private theorem primitive_sub_saddleRay_eq {m : ℝ} {a : ℂ} (s : Bool) :
   change P w - P zg = _
   ring
 
+/-- Simultaneous error bounds for the two saddle contours. -/
 private theorem exists_saddleContour_bounds (A : ℝ) :
     ∃ B M : ℝ, 0 < M ∧ (∀ y : ℝ, |y| ≤ π → ‖sinh ((saddleAbscissa : ℂ) + y * I)‖ ≤ B) ∧
       ∀ m : ℝ, M ≤ m → 1 ≤ m ∧ 2 * A * B / (saddleRadius ^ 3 / 12) ≤ m ^ 2 ∧
@@ -400,10 +431,12 @@ private theorem exists_norm_primitive_sub_saddleRay_le {A : ℝ} (hA : 0 ≤ A) 
     _ ≤ (2 * π / d) / m ^ 3 + 1 / m ^ 3 := add_le_add hv hh
     _ = _ := by ring
 
+/-- The positive cube root of two cubes to two. -/
 private theorem two_rpow_one_third_cubed : ((2 : ℝ) ^ (1 / 3 : ℝ)) ^ (3 : ℕ) = 2 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
 
+/-- Rescale the cubic exponential integral to an Airy ray integral. -/
 private theorem integral_cubicExponent_eq_airy_ray {m : ℝ} (hm : 0 < m) (a : ℂ) (θ : ℝ) :
     let c : ℝ := 2 ^ (1 / 3 : ℝ)
     (∫ r in Ioi (0 : ℝ), exp (θ * I) * exp (cubicExponent m a (r * exp (θ * I)))) =
@@ -427,6 +460,7 @@ private theorem integral_cubicExponent_eq_airy_ray {m : ℝ} (hm : 0 < m) (a : �
   rw [integral_comp_mul_left_Ioi G 0 (div_pos hm hc), mul_zero, inv_div,
     Complex.real_smul, DLMF.Airy.rayIntegral]
 
+/-- Express the cubic model integral in terms of Ai. -/
 private theorem modelCubicIntegral_eq_airy {m : ℝ} (hm : 0 < m) (a : ℂ) :
     let c : ℝ := 2 ^ (1 / 3 : ℝ)
     let G (θ : ℝ) := ∫ r in Ioi (0 : ℝ),
@@ -527,12 +561,14 @@ theorem exists_norm_besselJ_cubicOrder_sub_airy_le {A : ℝ} (hA : 0 ≤ A) :
       exact add_le_add (div_le_div_of_nonneg_right hD (by positivity)) hRad
     _ = _ := by ring
 
+/-- Angular Schläfli primitive corrected by the radial integral. -/
 private def schlafliCompensatedPrimitive (m : ℝ) (a : ℂ) (s : Bool) : ℂ :=
   let z := (m : ℂ) ^ 3 + a * m
   let w := (↑(signedOrdinate s π) : ℂ) * I
   primitive (fun u => exp (exponent m a u)) w +
     exp (-(m : ℂ) ^ 3 * w) * ∫ t in Ioi (0 : ℝ), exp (-(z * Real.sinh t) - (m : ℂ) ^ 3 * t)
 
+/-- Represent Bessel J by the two compensated primitives. -/
 private theorem besselJ_eq_compensated_primitives {m : ℝ} {a : ℂ}
     (hz : 0 < (((m : ℂ) ^ 3) + a * m).re) :
     besselJ ((m : ℂ) ^ 3) ((m : ℂ) ^ 3 + a * m) =
@@ -550,6 +586,7 @@ private theorem besselJ_eq_compensated_primitives {m : ℝ} {a : ℂ}
   rw [h, h']
   ring
 
+/-- Bound exponential decay by an inverse square. -/
 private theorem exp_neg_mul_le_inv_sq {b x : ℝ} (hb : 0 < b) (hx : 0 < x) :
     Real.exp (-(b * x)) ≤ 2 / (b ^ 2 * x ^ 2) := by
   rw [Real.exp_neg, le_div_iff₀ (by positivity)]
@@ -648,10 +685,12 @@ private theorem exists_norm_compensatedPrimitive_sub_saddleRay_le {A : ℝ} (hA 
         ((div_le_self (Real.exp_pos _).le hm3).trans (hscale hb))
     _ = _ := by ring
 
+/-- Moment of the Airy exponential along a saddle ray. -/
 private def airySaddleMoment (n : ℕ) (z : ℂ) (θ : ℝ) : ℂ :=
   ∫ r in Ioi (0 : ℝ), exp (θ * I) * ((r : ℂ) * exp (θ * I)) ^ n *
     exp (((r : ℂ) * exp (θ * I)) ^ 3 / 3 - z * ((r : ℂ) * exp (θ * I)))
 
+/-- Identify a saddle moment with the corresponding Reid ray integral. -/
 private theorem airySaddleMoment_eq_reidRay (n : ℕ) (z : ℂ) (θ : ℝ) :
     airySaddleMoment n z θ = (-1 : ℂ) ^ (n + 1) * DLMF.Airy.reidRay z (-n) (θ + π) 0 := by
   rw [airySaddleMoment, DLMF.Airy.reidRay, ← integral_const_mul]
@@ -680,6 +719,7 @@ private theorem airySaddleMoment_eq_reidRay (n : ℕ) (z : ℂ) (θ : ℝ) :
       simp only [hsign, u, mul_pow, mul_one]
     _ = _ := by ring
 
+/-- Differentiate a ray moment by increasing its degree. -/
 private theorem hasDerivAt_airySaddleMoment (n : ℕ) (z : ℂ) {θ : ℝ}
     (hθ : exp (3 * ((θ : ℂ) * I)) = -1) :
     HasDerivAt (fun z => airySaddleMoment n z θ) (-airySaddleMoment (n + 1) z θ) z := by
@@ -695,10 +735,12 @@ private theorem hasDerivAt_airySaddleMoment (n : ℕ) (z : ℂ) {θ : ℝ}
   rw [show -(n : ℂ) - 1 = -((n : ℂ) + 1) by ring, pow_succ]
   ring
 
+/-- Normalized difference of the upper and lower saddle moments. -/
 private def airyContourMoment (n : ℕ) (z : ℂ) : ℂ :=
   (airySaddleMoment n z (saddleAngle true) - airySaddleMoment n z (saddleAngle false)) /
     (2 * π * I)
 
+/-- Derivative recurrence for Airy contour moments. -/
 private theorem hasDerivAt_airyContourMoment (n : ℕ) (z : ℂ) :
     HasDerivAt (airyContourMoment n) (-airyContourMoment (n + 1) z) z := by
   have hp := hasDerivAt_airySaddleMoment n z (saddleRayAngle_spec true)
@@ -707,6 +749,7 @@ private theorem hasDerivAt_airyContourMoment (n : ℕ) (z : ℂ) :
   refine ((hp.sub hn).div_const (2 * π * I)).congr_deriv ?_
   ring
 
+/-- The zeroth contour moment equals Ai. -/
 private theorem airyContourMoment_zero (z : ℂ) : airyContourMoment 0 z = DLMF.Airy.airyAi z := by
   let f (u : ℂ) := exp (u ^ 3 / 3 - z * u)
   have hf : Differentiable ℂ f := by unfold f; fun_prop
@@ -723,6 +766,7 @@ private theorem airyContourMoment_zero (z : ℂ) : airyContourMoment 0 z = DLMF.
     sub_eq_add_neg, add_comm]
 
 open DLMF.Airy in
+/-- Express the third and fifth contour moments in terms of Ai and its derivative. -/
 private theorem airyContourMoment_three_five (z : ℂ) :
     airyContourMoment 3 z = -(DLMF.Airy.airyAi z + z * DLMF.Airy.airyAiDeriv z) ∧
     airyContourMoment 5 z = -(4 * z * DLMF.Airy.airyAi z + z ^ 2 * DLMF.Airy.airyAiDeriv z) := by
@@ -755,6 +799,7 @@ private theorem airyContourMoment_three_five (z : ℂ) :
   simp only [Pi.pow_apply, id_eq] at he
   linear_combination -he
 
+/-- Convert a cubic integral with a monomial weight to an Airy moment. -/
 private theorem integral_cubicExponent_pow_eq_airyMoment {m : ℝ} (hm : 0 < m)
     (a : ℂ) (θ : ℝ) (n : ℕ) :
     let c : ℝ := 2 ^ (1 / 3 : ℝ)
@@ -801,10 +846,12 @@ private theorem integral_cubicExponent_pow_eq_airyMoment {m : ℝ} (hm : 0 < m)
   change ((↑((c / m) ^ n) : ℂ) * ((c / m : ℝ) * airySaddleMoment n (-c * a) θ)) = _
   ring
 
+/-- Cubic ray integral with the first quintic correction. -/
 private def quinticModelRay (m : ℝ) (a : ℂ) (θ : ℝ) : ℂ :=
   ∫ r in Ioi (0 : ℝ), exp (θ * I) * exp (cubicExponent m a (r * exp (θ * I))) *
     (1 + quinticCorrection m a (r * exp (θ * I)))
 
+/-- Decompose the corrected ray integral into cubic moments. -/
 private theorem quinticModelRay_eq {m A : ℝ} (hm : 0 < m) {a : ℂ} (ha : ‖a‖ ≤ A)
     {θ : ℝ} (hθ : exp (3 * ((θ : ℂ) * I)) = -1) :
     let c : ℝ := 2 ^ (1 / 3 : ℝ)
@@ -839,6 +886,7 @@ private theorem quinticModelRay_eq {m A : ℝ} (hm : 0 < m) {a : ℂ} (ha : ‖a
   ring
 
 open DLMF.Airy in
+/-- Evaluate the corrected model via Ai and its derivative. -/
 private theorem quinticModel_eq_airy {m A : ℝ} (hm : 0 < m) {a : ℂ} (ha : ‖a‖ ≤ A) :
     let c : ℝ := 2 ^ (1 / 3 : ℝ)
     let w : ℂ := -c * a

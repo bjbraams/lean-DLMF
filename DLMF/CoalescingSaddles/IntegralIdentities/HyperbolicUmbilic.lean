@@ -33,26 +33,33 @@ noncomputable section
 
 namespace DLMF.CoalescingSaddles
 
+/-- Cubing a positive real cube root recovers its argument. -/
 private theorem rpow_third_pow_three {r : ℝ} (hr : 0 ≤ r) :
     (r ^ (1 / 3 : ℝ)) ^ 3 = r := by
   rw [← Real.rpow_mul_natCast hr]
   norm_num
 
+/-- Scaling factor for the inner cubic integral. -/
 private def hyperbolicSquaredInnerScale : ℝ := (2 : ℝ) ^ (1 / 3 : ℝ)
+/-- Scale of the Airy argument after cubic normalization. -/
 private def hyperbolicSquaredAiryScale : ℝ := (4 / 3 : ℝ) ^ (1 / 3 : ℝ)
+/-- Complex prefactor from the Airy change of variables. -/
 private def hyperbolicSquaredAiryCoefficient : ℂ :=
   2 * π / (((hyperbolicSquaredInnerScale * (3 : ℝ) ^ (1 / 3 : ℝ)) : ℝ) : ℂ)
 
+/-- The inner scale is strictly positive. -/
 private theorem hyperbolicSquaredInnerScale_pos : 0 < hyperbolicSquaredInnerScale := by
   unfold hyperbolicSquaredInnerScale
   positivity
 
+/-- The Airy prefactor is nonzero. -/
 private theorem hyperbolicSquaredAiryCoefficient_ne_zero :
     hyperbolicSquaredAiryCoefficient ≠ 0 := by
   unfold hyperbolicSquaredAiryCoefficient
   exact div_ne_zero (mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero))
     (ofReal_ne_zero.mpr (mul_pos hyperbolicSquaredInnerScale_pos (by positivity)).ne')
 
+/-- Power identity relating the argument and integration scales. -/
 private theorem hyperbolicSquaredAiryScale_eq :
     hyperbolicSquaredAiryScale =
       2 / (hyperbolicSquaredInnerScale * (3 : ℝ) ^ (1 / 3 : ℝ)) := by
@@ -63,6 +70,7 @@ private theorem hyperbolicSquaredAiryScale_eq :
     rpow_third_pow_three (by norm_num), rpow_third_pow_three (by norm_num)]
   norm_num
 
+/-- Squared normalization constant for the two Airy factors. -/
 private theorem hyperbolicSquaredAiryCoefficient_square :
     4 * hyperbolicSquaredAiryCoefficient ^ 2 = 8 * (π : ℂ) ^ 2 *
       (((2 / 9 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) := by
@@ -94,9 +102,11 @@ private theorem hyperbolicSquaredAiryCoefficient_square :
       ring
     _ = _ := by rw [hi]; ring
 
+/-- Cubic integrand in a difference coordinate. -/
 private def hyperbolicSquaredCubicIntegrand (a v : ℝ) : ℂ :=
   exp (I * (2 * ((v : ℂ) + I) ^ 3 + 2 * a * ((v : ℂ) + I)))
 
+/-- Evaluation of the shifted cubic integral by the Airy function. -/
 private theorem integral_hyperbolicSquaredCubicIntegrand (a : ℝ) :
     (∫ v : ℝ, hyperbolicSquaredCubicIntegrand a v) =
       hyperbolicSquaredAiryCoefficient *
@@ -134,11 +144,13 @@ private theorem integral_hyperbolicSquaredCubicIntegrand (a : ℝ) :
   push_cast
   ring
 
+/-- Product of the two Airy factors in the outer integral. -/
 private def hyperbolicSquaredAiryIntegrand (x y z : ℝ) (u : ℝ × ℝ) : ℂ :=
   DLMF.Airy.airyAi ((hyperbolicSquaredAiryScale * (x + z * u.2 + 3 * u.1 ^ 2) : ℝ) : ℂ) *
     DLMF.Airy.airyAi ((hyperbolicSquaredAiryScale * (y + z * u.1 + 3 * u.2 ^ 2) : ℝ) : ℂ)
 
 set_option maxHeartbeats 600000 in
+/-- The squared hyperbolic umbilic modulus reduces to the integral of the Airy product. -/
 private theorem normSq_hyperbolicUmbilic_eq_integral (x y z : ℝ) :
     Integrable (hyperbolicSquaredAiryIntegrand x y z) ∧
     ((‖hyperbolicUmbilicIntegral x y z‖ ^ 2 : ℝ) : ℂ) =

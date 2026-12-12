@@ -373,7 +373,7 @@ theorem AdditionTheorem.differentiable_ferrersP (μ : ℂ) {x : ℝ} (hx : -1 < 
   exact AdditionTheorem.ofReal_mem_cutPlane (by linarith)
 
 /-- The Fourier coefficients in the Ferrers case are entire in the degree. -/
-theorem AdditionTheorem.ferrers_coeff_differentiable {θ₁ θ₂ : ℝ} (h1 : 0 ≤ θ₁) (h2 : 0 ≤ θ₂)
+theorem AdditionTheorem.differentiable_ferrers_coeff {θ₁ θ₂ : ℝ} (h1 : 0 ≤ θ₁) (h2 : 0 ≤ θ₂)
     (hs : θ₁ + θ₂ < π)
     (m : ℤ) :
     Differentiable ℂ (fun ν =>
@@ -597,7 +597,7 @@ theorem AdditionTheorem.ferrers_coeff_eq {θ₁ θ₂ : ℝ} (h1 : 0 ≤ θ₁) 
       (f := fun ν => AdditionTheorem.coeff (fun t => ferrersP ν 0
       (AdditionTheorem.ferrersArg θ₁ θ₂ t)) m - (-1:ℂ) ^ m * ferrersP ν (-(m:ℂ)) (Real.cos θ₁) *
       ferrersP ν m (Real.cos θ₂))
-    ((AdditionTheorem.ferrers_coeff_differentiable h1 h2 hs m).sub
+    ((AdditionTheorem.differentiable_ferrers_coeff h1 h2 hs m).sub
       (((differentiable_const _).mul (AdditionTheorem.differentiable_ferrersP _ hπ1)).mul
         (AdditionTheorem.differentiable_ferrersP _ hπ2)))
     (C := 1 / Real.cos ((θ₁ + θ₂) / 2) + |C|) (A := ε) (B := θ₁ + θ₂ + ε) hε.le

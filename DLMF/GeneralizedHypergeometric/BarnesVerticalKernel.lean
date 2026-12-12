@@ -50,6 +50,7 @@ namespace BarnesKernel
 open MeijerGContour (point point_re point_im point_re_im returnIntegral
   returnIntegral_eq_coordinates)
 
+/-- The affine vertical tail eventually has derivative i. -/
 private theorem eventually_deriv_of_affine_vertical {L : ℝ → ℂ} {σ : ℝ} {l : Filter ℝ}
     (hNhds : ∀ᶠ t : ℝ in l, L =ᶠ[𝓝 t] (fun u => (σ : ℂ) + (u : ℂ) * I)) :
     ∀ᶠ t : ℝ in l, deriv L t = I := by
@@ -59,6 +60,7 @@ private theorem eventually_deriv_of_affine_vertical {L : ℝ → ℂ} {σ : ℝ}
     simpa only [one_mul] using (hd.mul_const I).const_add (σ : ℂ)
   exact (hd'.congr_of_eventuallyEq ht).deriv
 
+/-- Integrability on the vertical tails suffices for the whole regular contour. -/
 private theorem integrable_of_vertical_tails (a b : Multiset ℂ) (w : ℂ)
     (ha : LowerParametersRegular a)
     (L : ℝ → ℂ) (hAC : ∀ T > 0, AbsolutelyContinuousOnInterval L (-T) T)
@@ -110,6 +112,7 @@ private theorem integrable_of_vertical_tails (a b : Multiset ℂ) (w : ℂ)
     simpa only [he, add_im, ofReal_im, mul_im, I_re, I_im, mul_zero, mul_one, zero_add,
       add_zero, ofReal_re, mul_assoc] using h
 
+/-- An integrable admissible contour supplies its own Barnes value. -/
 private theorem hasBarnesValueLog_self_of_integrable (a b : Multiset ℂ) (w : ℂ)
     (ha : LowerParametersRegular a) (hb : LowerParametersRegular b) (L : ℝ → ℂ)
     (hI : Integrable (fun t => deriv L t * barnesKernelLog a b w (L t))) :
@@ -125,6 +128,7 @@ private theorem hasBarnesValueLog_self_of_integrable (a b : Multiset ℂ) (w : �
   rw [hLim.limUnder_eq, ← mul_assoc, hnorm, one_mul]
   exact hasIntegralWholeLine_of_integrable hI
 
+/-- Only finitely many left poles lie beyond a fixed real cutoff. -/
 private theorem finite_left_poles_re_ge (a : Multiset ℂ) (B : ℝ) :
     Set.Finite {z : ℂ | -B ≤ z.re ∧ ∃ x ∈ a, ∃ n : ℕ, z = -x - n} := by
   classical
@@ -143,6 +147,7 @@ private theorem finite_left_poles_re_ge (a : Multiset ℂ) (B : ℝ) :
   exact Finset.mem_image.mpr ⟨(x, n), Finset.mem_product.mpr
     ⟨by simpa using hx, Finset.mem_range.mpr hn⟩, rfl⟩
 
+/-- Points in the same component of the open domain can be joined inside it. -/
 private theorem joinedIn_of_mem_same_connectedComponentIn {U : Set ℂ} (hU : IsOpen U)
     {u p q : ℂ} (hp : p ∈ connectedComponentIn U u) (hq : q ∈ connectedComponentIn U u) :
     JoinedIn U p q :=
@@ -150,6 +155,7 @@ private theorem joinedIn_of_mem_same_connectedComponentIn {U : Set ℂ} (hU : Is
     (hU.joinedIn_of_mem_connectedComponentIn hq)).mono (connectedComponentIn_subset _ _)
 
 set_option maxHeartbeats 600000 in
+/-- Barnes separation eventually fixes the winding of the right-hand return. -/
 private theorem eventually_windingNumber_returnFromRight_of_barnes_separates
     {a : Multiset ℂ} {γ : ℝ → ℂ}
     (hAC : ∀ T > 0, AbsolutelyContinuousOnInterval γ (-T) T)
@@ -229,6 +235,7 @@ private theorem eventually_windingNumber_returnFromRight_of_barnes_separates
     · exact windingNumber_returnFromRight_eq_zero_of_outside (by linarith) (hAC T hT)
         (fun t => (hRe t).trans hBr.le) (Or.inr fun t => (lt_of_not_ge hk).trans_le (hRe' t))
 
+/-- The integrals across bounded widths vanish at large vertical heights. -/
 private theorem tendsto_kernel_horizontal_integral (P : MeijerGParameters) (hP : P.Valid)
     (w : ℂ) (hδ : 0 < P.verticalGap w) (l r : ℝ) {d : ℝ} (hd : |d| = 1) :
     Tendsto (fun T : ℝ => ∫ x in l..r, meijerGKernelLog P w (point x (d * T))) atTop (𝓝 0) := by
@@ -248,6 +255,7 @@ private theorem tendsto_kernel_horizontal_integral (P : MeijerGParameters) (hP :
       simpa only [point_im, he] using hh)
   exact hNorm.trans_eq (by ring)
 
+/-- The hypergeometric parameters simplify the Meijer vertical convergence gap. -/
 private theorem verticalGap_meijerHypergeomData (a b : Multiset ℂ) (w : ℂ) :
     (meijerHypergeomData a.toList b.toList).verticalGap w =
       (a.card + 1 - b.card : ℝ) * π / 2 - |w.im| := by
@@ -256,6 +264,7 @@ private theorem verticalGap_meijerHypergeomData (a b : Multiset ℂ) (w : ℂ) :
     Nat.cast_one, Nat.cast_add]
   ring
 
+/-- The separation conditions imply avoidance of the Barnes poles. -/
 private theorem poleAvoidance_of_barnes_separates {a : Multiset ℂ} {L : ℝ → ℂ}
     (hL : GeneralizedBarnesSeparates a L) :
     (∀ t : ℝ, ∀ x ∈ a, ∀ n : ℕ, L t ≠ -x - n) ∧ (∀ t : ℝ, ∀ n : ℕ, L t ≠ n) := by
@@ -264,15 +273,18 @@ private theorem poleAvoidance_of_barnes_separates {a : Multiset ℂ} {L : ℝ �
       (connectedComponentIn_subset (range L)ᶜ u (hU ⟨x, hx, n, he⟩)) ⟨t, rfl⟩,
     fun t n he => (connectedComponentIn_subset (range L)ᶜ v (hV ⟨n, he⟩)) ⟨t, rfl⟩⟩
 
+/-- The upward integral along a vertical closing line. -/
 private abbrev rightLineIntegral (a b : Multiset ℂ) (w : ℂ) (r : ℝ) : ℂ :=
   ∫ t : ℝ, I * barnesKernelLog a b w (point r t)
 
+/-- An integer cannot equal a half-integer cutoff. -/
 private theorem re_ne_of_half_natCast (N k : ℕ) : (N : ℝ) + 1 / 2 ≠ (k : ℝ) := by
   intro he
   have H : 2 * N + 1 = 2 * k := by
     exact_mod_cast (show 2 * (N : ℝ) + 1 = 2 * k by linarith)
   omega
 
+/-- The kernel on a regular right line is integrable under the vertical decay hypothesis. -/
 private theorem integrable_rightLineKernel (a b : Multiset ℂ) (w : ℂ)
     (ha : LowerParametersRegular a) (N : ℕ)
     (hFar : ∀ x ∈ a, -x.re < (N : ℝ) + 1 / 2)
@@ -303,6 +315,7 @@ private theorem integrable_rightLineKernel (a b : Multiset ℂ) (w : ℂ)
   simpa only [hd] using hI
 
 set_option maxHeartbeats 650000 in
+/-- Closing the vertical contour gives the finite sum of enclosed residues. -/
 private theorem integral_and_returnIntegral_eq_residue_sum_of_vertical
     (a b : Multiset ℂ) (w : ℂ) (ha : LowerParametersRegular a) (hb : LowerParametersRegular b)
     {L : ℝ → ℂ} (hL : GeneralizedVerticalBarnesContour a L) {B : ℝ}
@@ -388,6 +401,7 @@ private theorem integral_and_returnIntegral_eq_residue_sum_of_vertical
   exact he.symm.trans hClosedRes
 
 set_option maxHeartbeats 650000 in
+/-- The original contour integral equals the residue contribution plus the right-line integral. -/
 private theorem integral_eq_residue_sum_add_rightLine (a b : Multiset ℂ) (w : ℂ)
     (ha : LowerParametersRegular a) (hb : LowerParametersRegular b)
     {L : ℝ → ℂ} (hL : GeneralizedVerticalBarnesContour a L) {B : ℝ}
@@ -440,6 +454,7 @@ private theorem integral_eq_residue_sum_add_rightLine (a b : Multiset ℂ) (w : 
     linear_combination hT
   exact sub_eq_iff_eq_add.mp (tendsto_nhds_unique_of_eventuallyEq hLim tendsto_const_nhds hEv)
 
+/-- The normalized Barnes value splits into a partial series and a right-line remainder. -/
 private theorem eq_sum_add_rightLine (a b : Multiset ℂ) (w : ℂ)
     (ha : LowerParametersRegular a) (hb : LowerParametersRegular b)
     {L : ℝ → ℂ} (hL : GeneralizedVerticalBarnesContour a L) {B : ℝ}
@@ -462,6 +477,7 @@ private theorem eq_sum_add_rightLine (a b : Multiset ℂ) (w : ℂ)
     field_simp [hπ, I_ne_zero, gammaProduct_ne_zero ha, gammaProduct_ne_zero hb]
   rw [barnesHypergeometricLog, hLim.limUnder_eq, hShift, mul_add, ← mul_assoc, hNorm, one_mul]
 
+/-- Sufficiently distant cutoffs lie beyond the left poles. -/
 private theorem exists_eventually_rightCutoff (a : Multiset ℂ) (B : ℝ) :
     ∀ᶠ M : ℕ in atTop, B < (M : ℝ) ∧ ∀ x ∈ a, -x.re < (M : ℝ) + 1 / 2 := by
   classical
@@ -477,6 +493,7 @@ private theorem exists_eventually_rightCutoff (a : Multiset ℂ) (B : ℝ) :
 
 
 set_option maxHeartbeats 600000 in
+/-- The return integral vanishes as the half-integer cutoff tends right. -/
 private theorem tendsto_rightLineIntegral_at_halfIntegers (a b : Multiset ℂ) (w : ℂ)
     (ha : LowerParametersRegular a)
     (h : a.card ≤ b.card ∨ (a.card = b.card + 1 ∧ w.re < 0))
@@ -520,6 +537,7 @@ private theorem tendsto_rightLineIntegral_at_halfIntegers (a b : Multiset ℂ) (
   have hPoint := hbound (point (x n) t) (by rwa [point_re]) ⟨n, by rw [point_re]⟩
   simpa only [hEq, point_re, point_im, norm_mul, norm_I, one_mul, g, B, neg_mul] using hPoint
 
+/-- Closing to the right recovers the generalized hypergeometric function. -/
 private theorem eq_generalizedHypergeometric_of_right_region (a b : Multiset ℂ)
     (ha : LowerParametersRegular a) (hb : LowerParametersRegular b) (L : ℝ → ℂ)
     (hL : GeneralizedVerticalBarnesContour a L) (w : ℂ)
@@ -543,6 +561,7 @@ private theorem eq_generalizedHypergeometric_of_right_region (a b : Multiset ℂ
   filter_upwards [exists_eventually_rightCutoff a B] with n hn
   exact eq_sum_add_rightLine a b w ha hb hL hB n hn.1 hn.2 hw
 
+/-- The vertical logarithmic Barnes representation is analytic in its convergence region. -/
 private theorem analyticOnNhd_barnesHypergeometricLog_vertical (a b : Multiset ℂ)
     (ha : LowerParametersRegular a) {L : ℝ → ℂ}
     (hL : GeneralizedVerticalBarnesContour a L) :
@@ -577,6 +596,7 @@ private theorem analyticOnNhd_barnesHypergeometricLog_vertical (a b : Multiset �
   exact (hdiff.const_mul A).differentiableAt.differentiableWithinAt
 
 set_option maxHeartbeats 600000 in
+/-- The balanced Barnes representation agrees with the generalized hypergeometric function. -/
 private theorem eq_generalizedHypergeometric_of_balanced (a b : Multiset ℂ)
     (ha : LowerParametersRegular a) (hb : LowerParametersRegular b) (L : ℝ → ℂ)
     (hL : GeneralizedVerticalBarnesContour a L) (w : ℂ)
@@ -626,6 +646,7 @@ private theorem eq_generalizedHypergeometric_of_balanced (a b : Multiset ℂ)
 
 
 
+/-- An angular margin yields a kernel norm bound. -/
 private theorem barnesKernelNorm_le_of_angle (a b : Multiset ℂ) {θ : ℝ} {w s : ℂ}
     (hw : |w.im| ≤ θ) :
     ‖barnesKernelLog a b w s‖ ≤ Real.exp (s.re * w.re) *
@@ -653,6 +674,7 @@ private theorem barnesKernelNorm_le_of_angle (a b : Multiset ℂ) {θ : ℝ} {w 
     nlinarith only [mul_nonneg (Real.exp_pos (s.re * w.re)).le
       (mul_nonneg (norm_nonneg c) (Real.exp_pos (-(s.im * -θ))).le)]
 
+/-- The angular bound controls the right-line integral uniformly. -/
 private theorem exists_rightLineIntegral_norm_le_of_angle (a b : Multiset ℂ)
     (ha : LowerParametersRegular a) (N : ℕ)
     (hFar : ∀ x ∈ a, -x.re < (N : ℝ) + 1 / 2)

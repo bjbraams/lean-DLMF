@@ -65,38 +65,46 @@ theorem parameter_regular (ℓ : ℝ) (hℓ : -1 / 2 < ℓ) (h0 : ℓ ≠ 0) :
     | zero => exact h0 (by simpa using H)
     | succ n => rw [Nat.cast_succ] at H; linarith [Nat.cast_nonneg (α := ℝ) n]
 
+/-- Reflect a factor in a finite rising factorial. -/
 private theorem reverse_factor (a : ℂ) {n j : ℕ} (hj : j ≤ n) :
     P a (n - j) * P (1 - a - (n : ℂ)) j = (-1 : ℂ) ^ j * P a n := by
   have h := pochhammer_reflect (a + ((n - j : ℕ) : ℂ)) j
   rw [Nat.cast_sub hj, show 1 - (a + ((n : ℂ) - j)) - j = 1 - a - n by ring] at h
   rw [h, ← Nat.cast_sub hj, mul_left_comm, ← pochhammer_add, Nat.sub_add_cancel hj]
 
+/-- Nonvanishing of the reflected factor. -/
 private theorem reverse_factor_ne_zero (a : ℂ) {n j : ℕ} (hj : j ≤ n) (ha : P a n ≠ 0) :
     P (1 - a - (n : ℂ)) j ≠ 0 := by
   intro h
   exact mul_ne_zero (pow_ne_zero j (show (-1 : ℂ) ≠ 0 by norm_num)) ha
     (by simpa only [h, mul_zero] using (reverse_factor a hj).symm)
 
+/-- Quotient identity for reflected factors. -/
 private theorem reverse_factor_div (a : ℂ) {n j : ℕ} (hj : j ≤ n) (ha : P a n ≠ 0) :
     P a (n - j) = (-1 : ℂ) ^ j * P a n / P (1 - a - (n : ℂ)) j :=
   (eq_div_iff (reverse_factor_ne_zero a hj ha)).mpr (reverse_factor a hj)
 
+/-- Split a shifted rising factorial. -/
 private theorem pochhammer_shift (a : ℂ) (n : ℕ) :
     a * P (a + 1) n = (a + n) * P a n := by
   rw [← pochhammer_succ_left, pochhammer_succ, mul_comm]
 
+/-- Express a reflected factorial through a rising factorial. -/
 private theorem factorial_reflect {n k : ℕ} (hk : k ≤ n) :
     P (-(n : ℂ)) k = (-1 : ℂ) ^ k * ((n.factorial : ℂ) / (n-k).factorial) := by
   rw [DLMF.Gamma.pochhammer_neg_nat_eq, ite_eq_left hk]
   ring
 
+/-- A complex factorial is nonzero. -/
 private theorem factorial_ne_zero (n : ℕ) : (n.factorial : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.mpr n.factorial_ne_zero
 
+/-- Even powers of minus one are one. -/
 private theorem pow_neg_one_even (j : ℕ) : (-1 : ℂ) ^ (2 * j) = 1 := by
   rw [pow_mul]
   norm_num
 
+/-- Reverse a rising factorial quotient. -/
 private theorem pochhammer_reverse_ratio (a b : ℂ) {n j : ℕ} (hj : j ≤ n)
     (ha : P a n ≠ 0) (hb : P b n ≠ 0) :
     P a (n - j) / P b (n - j) =
@@ -104,6 +112,7 @@ private theorem pochhammer_reverse_ratio (a b : ℂ) {n j : ℕ} (hj : j ≤ n)
   rw [reverse_factor_div a hj ha, reverse_factor_div b hj hb]
   field_simp [ha, hb, reverse_factor_ne_zero a hj ha, reverse_factor_ne_zero b hj hb]
 
+/-- Simplify the quotient after an even decrement. -/
 private theorem even_decrement_ratio (a : ℂ) {N M j : ℕ} (hN : 2 * j ≤ N) (hM : 2 * j ≤ M)
     (ha : P a M ≠ 0) :
     P a (M - 2 * j) / ((N - 2 * j).factorial : ℂ) =
@@ -127,6 +136,7 @@ private theorem even_decrement_ratio (a : ℂ) {N M j : ℕ} (hN : 2 * j ≤ N) 
   rw [hR, div_eq_mul_inv _ ((N - 2 * j).factorial : ℂ), hInv]
   field_simp [factorial_ne_zero N, pow_ne_zero j (show (4 : ℂ) ≠ 0 by norm_num), h₂, h₃]
 
+/-- Identify the very well poised summand. -/
 private theorem wellPoised_eq (a c d : ℂ) (ha : a ≠ 0) (p j : ℕ) :
     VeryWellPoised.coefficient a {c, d, -(p : ℂ)} j =
       ((a + 2 * (j : ℂ)) / a) *
@@ -159,13 +169,16 @@ private theorem wellPoised_eq (a c d : ℂ) (ha : a ≠ 0) (p j : ℕ) :
       _ = x / a * (a * y * z / B) := h.symm
       _ = _ := by simp only [x, y, z, B, div_eq_mul_inv, mul_inv]; ring
 
+/-- Common factor extracted from the square coefficient sum. -/
 private def commonFactor (ℓ : ℂ) (k : ℕ) : ℂ :=
   (-1 : ℂ) ^ k * P ℓ k / (ℓ * P (ℓ + 1 / 2) k * P (2 * ℓ) k * k.factorial)
 
+/-- Contribution of index j to the coefficient of degree k. -/
 private def coefficientTerm (ℓ : ℂ) (n k j : ℕ) : ℂ :=
   (P (1 / 2) j / j.factorial) * (P (ℓ + 1 / 2) (n - j) / P (ℓ + 1) (n - j)) *
     (ℓ + ((n - 2 * j : ℕ) : ℂ)) * (P (2 * ℓ) (n + k - 2 * j) / (n - k - 2 * j).factorial)
 
+/-- Express a weighted square coefficient as the corresponding summand. -/
 private theorem weight_mul_squareCoefficient {ℓ : ℂ} {n k j : ℕ} (hj : 2 * j + k ≤ n)
     (hℓ : ∀ l : ℕ, ℓ ≠ -l) :
     squareWeight ℓ n j * squareCoefficient ℓ (n - 2 * j) k =
@@ -195,6 +208,7 @@ private theorem weight_mul_squareCoefficient {ℓ : ℂ} {n k j : ℕ} (hj : 2 *
       simp only [commonFactor, coefficientTerm, hn, hn', m, div_eq_mul_inv, mul_inv]
       ring
 
+/-- Separate the numerator factors according to the parity of the termination index. -/
 private theorem quarter_indices_even_odd {N p e : ℕ} (hN : N = 2 * p + e) (he : e ≤ 1) (j : ℕ) :
     P (-(N : ℂ) / 2) j * P (-(N : ℂ) / 2 + 1 / 2) j =
       P (-(p : ℂ)) j * P (1 / 2 - (p : ℂ) - e) j := by
@@ -207,6 +221,7 @@ private theorem quarter_indices_even_odd {N p e : ℕ} (hN : N = 2 * p + e) (he 
     conv_rhs => rw [mul_comm]
     congr 1 <;> congr 1 <;> ring
 
+/-- Separate the denominator factors according to the parity of the termination index. -/
 private theorem quarter_den_indices_even_odd (ℓ : ℂ) {n k p e : ℕ}
     (hN : n = k + 2 * p + e) (he : e ≤ 1) (j : ℕ) :
     P ((1 - 2 * ℓ - ((n + k : ℕ) : ℂ)) / 2) j *
@@ -222,6 +237,7 @@ private theorem quarter_den_indices_even_odd (ℓ : ℂ) {n k p e : ℕ}
     push_cast
     congr 1 <;> congr 1 <;> ring
 
+/-- Reduce the coefficient summand to a well poised term. -/
 private theorem coefficientTerm_eq_wellPoised {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0)
     {n k p e j : ℕ} (hn : 0 < n) (hN : n = k + 2 * p + e) (he : e ≤ 1) (hj : j ≤ p) :
     coefficientTerm (ℓ : ℂ) n k j = coefficientTerm (ℓ : ℂ) n k 0 *
@@ -261,6 +277,7 @@ private theorem coefficientTerm_eq_wellPoised {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) 
   simp only [div_eq_mul_inv, mul_inv]
   ring
 
+/-- Identify the reflected parameters in Dougall’s formula. -/
 private theorem reflected_dougall_parameters {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0)
     {n k p e : ℕ} (hN : n = k + 2 * p + e) :
     ∑ j ∈ range (p + 1), VeryWellPoised.coefficient (-(ℓ : ℂ) - n)
@@ -307,6 +324,7 @@ private theorem reflected_dougall_parameters {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (
     rw [mul_mul_mul_comm, ← pow_two, ← pow_mul, mul_comm p 2, pow_neg_one_even, one_mul]
   rw [h₁, h₂, h₃, h₄, hSign, hSign]
 
+/-- Simplify the quotient in Dougall’s summation. -/
 private theorem dougall_ratio_eq {u : ℂ} (hu : u ≠ 0) (h : -1 / 2 < u.re)
     {p e N : ℕ} (hN : N = 2 * p + e) (he : e ≤ 1) :
     P (u + p + e) p * P (u + 1) p /
@@ -354,6 +372,7 @@ private theorem dougall_ratio_eq {u : ℂ} (hu : u ≠ 0) (h : -1 / 2 < u.re)
       simp only [div_eq_mul_inv, mul_inv]
       ring
 
+/-- Evaluate the weighted sum of base coefficients. -/
 private theorem weighted_baseCoefficient_eq {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0)
     {n k p e : ℕ} (hN : n = k + 2 * p + e) (he : e ≤ 1) :
     commonFactor (ℓ : ℂ) k * coefficientTerm (ℓ : ℂ) n k 0 *

@@ -31,12 +31,15 @@ namespace DLMF.Statistical.BetaGammaDeformation
 @[expose]
 def polarPoint (r θ : ℝ) : ℂ := (r : ℂ) * Complex.exp ((θ : ℂ) * I)
 
+/-- The real projection of a polar point is radius times cosine. -/
 private theorem polarPoint_re (r θ : ℝ) : (polarPoint r θ).re = r * Real.cos θ := by
   simp [polarPoint, Complex.exp_mul_I, Complex.mul_re, ← Complex.ofReal_sin, ← Complex.ofReal_cos]
 
+/-- The imaginary projection of a polar point is radius times sine. -/
 private theorem polarPoint_im (r θ : ℝ) : (polarPoint r θ).im = r * Real.sin θ := by
   simp [polarPoint, Complex.exp_mul_I, Complex.mul_im, ← Complex.ofReal_sin, ← Complex.ofReal_cos]
 
+/-- Within the principal argument range the logarithm separates radius and angle. -/
 private theorem polarPoint_log {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Ioc (-π) π) :
     Complex.log (polarPoint r θ) = (Real.log r : ℂ) + (θ : ℂ) * I := by
   have him : ((θ : ℂ) * I).im = θ := by simp
@@ -62,6 +65,7 @@ theorem hankelPoint_im {μ θ : ℝ} (hθ : θ ∈ Ioo (-π) π) :
     rw [Real.sinc_of_ne_zero h]
     field_simp [h, hs]
 
+/-- Conjugating a Hankel point reverses its angular parameter. -/
 private theorem hankelPoint_conj (μ θ : ℝ) :
     betaGammaHankelPoint μ (-θ) = conj (betaGammaHankelPoint μ θ) := by
   rw [hankelPoint_eq_polar, hankelPoint_eq_polar]
@@ -91,9 +95,11 @@ theorem hankelPoint_slitPlane {μ θ : ℝ} (hμ : 0 < μ) (hθ : θ ∈ Ioo (-�
     exact ofReal_mem_slitPlane.mpr hμ
   · exact Or.inr (by rw [hankelPoint_im hθ]; exact mul_ne_zero hμ.ne' h)
 
+/-- Radius of the beta contour given by a ratio of normalized sines. -/
 private def betaContourRadius (μ ψ : ℝ) : ℝ :=
   Real.sinc ψ / ((1 + μ) * Real.sinc ((1 + μ) * ψ))
 
+/-- Radius of the complementary beta coordinate in normalized sine form. -/
 private def betaContourComplementRadius (μ ψ : ℝ) : ℝ :=
   μ * Real.sinc (μ * ψ) / ((1 + μ) * Real.sinc ((1 + μ) * ψ))
 
@@ -105,6 +111,7 @@ def betaContourPoint (μ ψ : ℝ) : ℂ :=
 def betaContourLevel (μ ψ : ℝ) : ℝ :=
   -Real.log (betaContourRadius μ ψ) - μ * Real.log (betaContourComplementRadius μ ψ)
 
+/-- Off the saddle the radius reduces to a quotient of ordinary sines. -/
 private theorem betaContourRadius_eq {μ ψ : ℝ} (hμ : 0 < μ)
     (hψ : ψ ∈ Ioo 0 (π / (1 + μ))) :
     betaContourRadius μ ψ = Real.sin ψ / Real.sin ((1 + μ) * ψ) ∧
@@ -119,6 +126,7 @@ private theorem betaContourRadius_eq {μ ψ : ℝ} (hμ : 0 < μ)
   rw [betaContourRadius, betaContourComplementRadius, Real.sinc_of_ne_zero hψ₀, H, hP]
   constructor <;> field_simp [hμ.ne', hb.ne', hψ₀, hS]
 
+/-- Both radii are positive on the admissible angular interval. -/
 private theorem betaContour_positiveRadii {μ ψ : ℝ} (hμ : 0 < μ)
     (hψ : ψ ∈ Ico 0 (π / (1 + μ))) :
     0 < betaContourRadius μ ψ ∧ 0 < betaContourComplementRadius μ ψ := by
@@ -135,6 +143,7 @@ private theorem betaContour_positiveRadii {μ ψ : ℝ} (hμ : 0 < μ)
     Real.sinc_pos (by simpa only [abs_of_nonneg hθ.1] using hθ.2)
   exact ⟨div_pos hs (mul_pos hb hS), div_pos (mul_pos hμ hs₁) (mul_pos hb hS)⟩
 
+/-- The complementary point has the prescribed polar coordinates. -/
 private theorem betaContourComplement_eq {μ ψ : ℝ} (hμ : 0 < μ)
     (hψ : ψ ∈ Ico 0 (π / (1 + μ))) :
     1 - betaContourPoint μ ψ = polarPoint (betaContourComplementRadius μ ψ) ψ := by
@@ -174,6 +183,7 @@ theorem betaContour_phase {μ ψ : ℝ} (hμ : 0 < μ)
   simp only [betaContourLevel, ofReal_sub, ofReal_neg, ofReal_mul]
   ring
 
+/-- Positive interior angles place the beta contour in the lower half-plane. -/
 private theorem betaContour_im {μ ψ : ℝ} (hμ : 0 < μ) (hψ : ψ ∈ Ioo 0 (π / (1 + μ))) :
     (betaContourPoint μ ψ).im < 0 := by
   have h := (lt_div_iff₀ (by positivity : 0 < 1 + μ)).mp hψ.2
@@ -182,11 +192,13 @@ private theorem betaContour_im {μ ψ : ℝ} (hμ : 0 < μ) (hψ : ψ ∈ Ioo 0 
   exact mul_neg_of_pos_of_neg H (neg_neg_of_pos (Real.sin_pos_of_pos_of_lt_pi
     (mul_pos hμ hψ.1) (by linarith [hψ.1])))
 
+/-- The contour starts at the real beta saddle. -/
 private theorem betaContour_zero (μ : ℝ) :
     betaContourPoint μ 0 = (1 / (1 + μ) : ℂ) := by
   simp only [betaContourPoint, polarPoint, betaContourRadius, mul_zero, Real.sinc_zero, mul_one,
     neg_zero, ofReal_zero, zero_mul, Complex.exp_zero, ofReal_div, ofReal_one, ofReal_add]
 
+/-- The initial phase level equals the saddle constant. -/
 private theorem betaContourLevel_zero {μ : ℝ} (hμ : 0 < μ) :
     betaContourLevel μ 0 =
       (betaGammaGammaPhase μ (μ : ℂ)).re + Real.betaGammaPhaseConstant μ := by
@@ -197,6 +209,7 @@ private theorem betaContourLevel_zero {μ : ℝ} (hμ : 0 < μ) :
     Real.log_div hμ.ne' hb.ne', ← Complex.ofReal_log hμ.le, ← ofReal_mul, ← ofReal_sub, ofReal_re]
   ring
 
+/-- The function x cot x decreases strictly between zero and π. -/
 private theorem strictAntiOn_angle_mul_cot :
     StrictAntiOn (fun u : ℝ => u * Real.cos u / Real.sin u) (Ioo 0 π) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioo _ _)
@@ -214,6 +227,7 @@ private theorem strictAntiOn_angle_mul_cot :
   simp only [id_eq, Pi.mul_apply]
   nlinarith [Real.sin_sq_add_cos_sq u, congrArg (u * ·) (Real.sin_sq_add_cos_sq u)]
 
+/-- On the positive angular interval cosine lies strictly below sinc. -/
 private theorem cos_lt_sinc_of_pos {θ : ℝ} (hθ : θ ∈ Ioo 0 π) :
     Real.cos θ < Real.sinc θ := by
   let f (u : ℝ) := Real.sin u - u * Real.cos u
@@ -230,6 +244,7 @@ private theorem cos_lt_sinc_of_pos {θ : ℝ} (hθ : θ ∈ Ioo 0 π) :
   rw [Real.sinc_of_ne_zero hθ.1.ne', lt_div_iff₀ hθ.1]
   linarith
 
+/-- Away from the saddle the real Hankel phase is below the saddle level. -/
 private theorem hankelPhase_real_lt {μ θ : ℝ} (hμ : 0 < μ) (hθ : θ ∈ Ioo (-π) π)
     (hθ₀ : θ ≠ 0) :
     (betaGammaGammaPhase μ (betaGammaHankelPoint μ θ)).im = 0 ∧
@@ -260,6 +275,7 @@ private theorem hankelPhase_real_lt {μ θ : ℝ} (hμ : 0 < μ) (hθ : θ ∈ I
     simp only [sub_re, mul_re, add_re, I_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
     linarith [mul_le_mul_of_nonneg_left (Real.log_le_log hμ hrμ) hμ.le]
 
+/-- The normalized sine quotient extends continuously to angle zero. -/
 private theorem continuousOn_betaContourRadius {μ : ℝ} (hμ : 0 < μ) :
     ContinuousOn (betaContourRadius μ) (Ico 0 (π / (1 + μ))) ∧
       ContinuousOn (betaContourComplementRadius μ) (Ico 0 (π / (1 + μ))) := by
@@ -276,17 +292,20 @@ private theorem continuousOn_betaContourRadius {μ : ℝ} (hμ : 0 < μ) :
     ((Real.continuous_sinc.comp (continuous_const.mul continuous_id)).const_mul μ).continuousOn.div
       hD.continuousOn hn⟩
 
+/-- The polar beta contour is continuous through its initial point. -/
 private theorem continuousOn_betaContourPoint {μ : ℝ} (hμ : 0 < μ) :
     ContinuousOn (betaContourPoint μ) (Ico 0 (π / (1 + μ))) := by
   exact (Complex.continuous_ofReal.comp_continuousOn (continuousOn_betaContourRadius hμ).1).mul
     (by fun_prop)
 
+/-- The real phase level varies continuously along the angular interval. -/
 private theorem continuousOn_betaContourLevel {μ : ℝ} (hμ : 0 < μ) :
     ContinuousOn (betaContourLevel μ) (Ico 0 (π / (1 + μ))) := by
   obtain ⟨hr, hv⟩ := continuousOn_betaContourRadius hμ
   exact (hr.log (fun ψ hψ => (betaContour_positiveRadii hμ hψ).1.ne')).neg.sub
     ((hv.log (fun ψ hψ => (betaContour_positiveRadii hμ hψ).2.ne')).const_mul μ)
 
+/-- The beta phase level is a combination of logarithms of sines. -/
 private theorem betaContourLevel_log_sin {μ ψ : ℝ} (hμ : 0 < μ)
     (hψ : ψ ∈ Ioo 0 (π / (1 + μ))) :
     betaContourLevel μ ψ = (1 + μ) * Real.log (Real.sin ((1 + μ) * ψ)) -
@@ -300,6 +319,7 @@ private theorem betaContourLevel_log_sin {μ ψ : ℝ} (hμ : 0 < μ)
   rw [betaContourLevel, hr, hv, Real.log_div hs.ne' hu.ne', Real.log_div ht.ne' hu.ne']
   ring
 
+/-- The derivative of the phase level is a weighted cotangent combination. -/
 private theorem hasDerivAt_betaContourLevel {μ ψ : ℝ} (hμ : 0 < μ)
     (hψ : ψ ∈ Ioo 0 (π / (1 + μ))) :
     HasDerivAt (betaContourLevel μ)
@@ -354,6 +374,7 @@ theorem strictAntiOn_betaContourLevel {μ : ℝ} (hμ : 0 < μ) :
     ring
   exact neg_of_mul_neg_right (he.trans_lt hn) hψ.1.le
 
+/-- The phase level falls to negative infinity at the angular endpoint. -/
 private theorem tendsto_betaContourLevel_endpoint {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (betaContourLevel μ) (𝓝[<] (π / (1 + μ))) atBot := by
   let b := π / (1 + μ)
@@ -396,6 +417,7 @@ private theorem tendsto_betaContourLevel_endpoint {μ : ℝ} (hμ : 0 < μ) :
   dsimp only [r, Function.comp_def] at hru hL
   linarith
 
+/-- The angular interval parametrizes all levels up to the saddle exactly once. -/
 private theorem betaContourLevel_bijOn {μ : ℝ} (hμ : 0 < μ) :
     BijOn (betaContourLevel μ) (Ico 0 (π / (1 + μ))) (Iic (betaContourLevel μ 0)) := by
   let b := π / (1 + μ)
@@ -417,15 +439,18 @@ private theorem betaContourLevel_bijOn {μ : ℝ} (hμ : 0 < μ) :
     (show y ∈ Icc (F u) (F 0) from ⟨hFu.le, hy⟩)
   exact ⟨v, ⟨hv.1, hv.2.trans_lt hu.2⟩, hEq⟩
 
+/-- The inverse angular parameter of the beta contour level. -/
 private def betaContourParameter (μ y : ℝ) : ℝ :=
   Function.invFunOn (betaContourLevel μ) (Ico 0 (π / (1 + μ))) y
 
+/-- The inverse parameter realizes each level at or below the saddle. -/
 private theorem betaContourParameter_spec {μ y : ℝ} (hμ : 0 < μ) (hy : y ≤ betaContourLevel μ 0) :
     betaContourParameter μ y ∈ Ico 0 (π / (1 + μ)) ∧
       betaContourLevel μ (betaContourParameter μ y) = y := by
   exact ⟨(betaContourLevel_bijOn hμ).surjOn.mapsTo_invFunOn hy,
     (betaContourLevel_bijOn hμ).surjOn.rightInvOn_invFunOn hy⟩
 
+/-- The inverse angle varies continuously with the admissible phase level. -/
 private theorem continuousOn_betaContourParameter {μ : ℝ} (hμ : 0 < μ) :
     ContinuousOn (betaContourParameter μ) (Iic (betaContourLevel μ 0)) :=
   continuousOn_strictAnti_inverse (strictAntiOn_betaContourLevel hμ) (betaContourLevel_bijOn hμ)
@@ -447,6 +472,7 @@ theorem betaGammaGammaPhase_conj {μ : ℝ} {w : ℂ} (hw : w ∈ slitPlane) :
   have ha := (mem_slitPlane_iff_arg.mp hw).1
   rw [betaGammaGammaPhase, betaGammaGammaPhase, log_conj _ ha, map_sub, map_mul, conj_ofReal]
 
+/-- Polar reconstruction from norm and principal argument recovers the point. -/
 private theorem polarPoint_norm_arg (w : ℂ) : polarPoint ‖w‖ w.arg = w := by
   rw [polarPoint, Complex.exp_mul_I, norm_mul_cos_add_sin_mul_I]
 
@@ -511,6 +537,7 @@ theorem exists_betaContourPoint_eq_of_im_neg {μ : ℝ} (hμ : 0 < μ) {w : ℂ}
 def hankelPhaseLevel (μ θ : ℝ) : ℝ :=
   (betaGammaGammaPhase μ (betaGammaHankelPoint μ θ)).re + Real.betaGammaPhaseConstant μ
 
+/-- The Hankel level does not exceed the initial beta level. -/
 private theorem hankelPhaseLevel_le {μ θ : ℝ} (hμ : 0 < μ) (hθ : θ ∈ Ioo (-π) π) :
     hankelPhaseLevel μ θ ≤ betaContourLevel μ 0 := by
   rw [betaContourLevel_zero hμ]
@@ -530,9 +557,11 @@ theorem hankelPhase_eq {μ θ : ℝ} (hμ : 0 < μ) (hθ : θ ∈ Ioo (-π) π) 
         ← ofReal_sub, ofReal_im]
     · exact (hankelPhase_real_lt hμ hθ hz).1
 
+/-- The beta point obtained by matching the Hankel level on the lower branch. -/
 private def betaMappedHankelPositive (μ θ : ℝ) : ℂ :=
   betaContourPoint μ (betaContourParameter μ (hankelPhaseLevel μ θ))
 
+/-- At angle zero the level matching returns the real saddle. -/
 private theorem betaMappedHankelPositive_zero {μ : ℝ} (hμ : 0 < μ) :
     betaMappedHankelPositive μ 0 = (1 / (1 + μ) : ℂ) := by
   have hL : hankelPhaseLevel μ 0 = betaContourLevel μ 0 := by
@@ -542,6 +571,7 @@ private theorem betaMappedHankelPositive_zero {μ : ℝ} (hμ : 0 < μ) :
   have h₀ := (strictAntiOn_betaContourLevel hμ).injOn hψ hz (hP.trans hL)
   rw [betaMappedHankelPositive, h₀, betaContour_zero]
 
+/-- Nonzero Hankel angles give lower-half-plane points with the matching beta phase. -/
 private theorem betaMappedHankelPositive_spec {μ θ : ℝ} (hμ : 0 < μ)
     (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0) :
     (betaMappedHankelPositive μ θ).im < 0 ∧
@@ -556,6 +586,7 @@ private theorem betaMappedHankelPositive_spec {μ θ : ℝ} (hμ : 0 < μ)
   refine ⟨betaContour_im hμ ⟨hψ₀, hψ.2⟩, ?_⟩
   rw [betaMappedHankelPositive, betaContour_phase hμ hψ, hP, hankelPhase_eq hμ hθ]
 
+/-- The lower-branch level matching varies continuously for angles between minus π and π. -/
 private theorem continuousOn_betaMappedHankelPositive {μ : ℝ} (hμ : 0 < μ) :
     ContinuousOn (betaMappedHankelPositive μ) (Ioo (-π) π) := by
   have H : ContinuousOn (hankelPhaseLevel μ) (Ioo (-π) π) := by

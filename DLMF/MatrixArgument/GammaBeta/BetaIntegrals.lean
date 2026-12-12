@@ -412,7 +412,8 @@ theorem hasIntegralOn_leadingMinorPowProd_beta {m : ℕ} (κ : Fin m → ℕ) (h
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simpa only [leadingMinorPowProd, Finset.univ_eq_empty, Finset.prod_empty, Complex.ofReal_one,
       mul_one, multivariateGammaVec, multivariateGamma, Nat.cast_zero, zero_mul, zero_div,
-      Complex.cpow_zero, one_mul, div_one, multivariateBeta] using multivariateBeta_eq_integral ha hb
+      Complex.cpow_zero, one_mul, div_one, multivariateBeta]
+        using multivariateBeta_eq_integral ha hb
   let Φ (X : Matrix (Fin m) (Fin m) ℝ) := (leadingMinorPowProd κ X : ℂ)
   have hmr : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hab : ((m : ℝ) - 1) / 2 < (a + b).re := by rw [Complex.add_re]; linarith

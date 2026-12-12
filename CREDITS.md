@@ -4,6 +4,19 @@ The project formalizes material from Andrews, Askey and Roy, *Special Functions*
 (1999), and the NIST Digital Library of Mathematical Functions, using Mathlib.
 Existing module copyright and authorship notices remain authoritative.
 
+## Special function identities and integrals
+
+The zero distribution of the Riemann zeta function uses Mathlib's
+`riemannZeta_eq_zero_iff_of_re_nonpos` and `riemannZeta_one_sub`. The zero-modulus
+evaluation of Legendre's D uses Mathlib's `integral_sin_sq`, and the elliptic
+integral bridges use `Complex.ofReal_cpow`.
+
+The hypergeometric elementary values, Legendre generating function and Darboux
+expansion use `TauCeti.mul_cpow_of_re_pos` for the principal powers of factors in
+the right half-plane. The Fourier–Bessel subordination proof uses
+`TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi`. The Sokhotski–Plemelj argument
+uses TauCeti's `MeasureTheory.integral_eq_zero_of_odd` for the symmetric integral.
+
 ## Further proof work (2026-12-09)
 
 The residue sum for doubly periodic functions adapts TauCeti's

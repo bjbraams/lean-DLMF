@@ -26,12 +26,14 @@ public noncomputable section
 
 namespace DLMF.MatrixArgument
 
+/-- Orthogonal conjugation preserves and reflects positive definiteness. -/
 private theorem posDef_orthogonal_conj_iff {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ)
     (X : Matrix (Fin m) (Fin m) ℝ) :
     ((H : Matrix (Fin m) (Fin m) ℝ) * X * (H : Matrix (Fin m) (Fin m) ℝ)ᵀ).PosDef ↔ X.PosDef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial, ← Matrix.star_eq_conjTranspose]
   exact IsUnit.posDef_star_right_conjugate_iff (Units.isUnit (Unitary.toUnits H))
 
+/-- Orthogonal conjugation preserves the determinant. -/
 private theorem det_orthogonal_conj {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ)
     (X : Matrix (Fin m) (Fin m) ℝ) :
     ((H : Matrix (Fin m) (Fin m) ℝ) * X * (H : Matrix (Fin m) (Fin m) ℝ)ᵀ).det = X.det := by
@@ -40,6 +42,7 @@ private theorem det_orthogonal_conj {m : ℕ} (H : Matrix.orthogonalGroup (Fin m
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
   linear_combination X.det * hh
 
+/-- Taking the complement relative to the identity commutes with orthogonal conjugation. -/
 private theorem one_sub_orthogonal_conj {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ)
     (X : Matrix (Fin m) (Fin m) ℝ) :
     1 - (H : Matrix (Fin m) (Fin m) ℝ) * X * (H : Matrix (Fin m) (Fin m) ℝ)ᵀ =
@@ -47,6 +50,7 @@ private theorem one_sub_orthogonal_conj {m : ℕ} (H : Matrix.orthogonalGroup (F
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
     (Matrix.mem_orthogonalGroup_iff (Fin m) ℝ).mp H.2]
 
+/-- The matrix integration interval is invariant under orthogonal conjugation. -/
 private theorem matrixInterval_orthogonal_conj {m : ℕ} (H : Matrix.orthogonalGroup (Fin m) ℝ) :
     (Matrix.UnitaryGroup.symmetricConj H) ⁻¹' matrixInterval 0 1 = matrixInterval 0 1 := by
   ext X

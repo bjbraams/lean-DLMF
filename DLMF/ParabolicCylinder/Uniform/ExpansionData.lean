@@ -89,15 +89,18 @@ namespace CylinderTurningPoint
 
 /-! ### Analyticity at the turning point -/
 
+/-- The left endpoint of the turning-point interval is negative. -/
 private lemma cylinderTurningPoint_left_lt_zero :
     -(3 * π / 4) ^ (2 / 3 : ℝ) < (0 : ℝ) := by
   have : 0 < (3 * π / 4) ^ (2 / 3 : ℝ) := by positivity
   linarith
 
+/-- The inverse turning coordinate sends zero to one. -/
 private lemma inverseZeta_at_zero : pcfInverseZeta 0 = 1 := by
   rw [← CylinderTurningPoint.inverse_zeta (show (-1 : ℝ) < 1 by norm_num)]
   simp [pcfZeta, CylinderTurningPoint.xi_one]
 
+/-- The inverse turning coordinate is analytic at the turning point. -/
 private lemma analyticAt_inverseZeta_zero :
     AnalyticAt ℝ pcfInverseZeta 0 ∧ HasDerivAt pcfInverseZeta ((2 : ℝ) ^ (-1 / 3 : ℝ)) 0 := by
   have hp : AnalyticAt ℝ (fun s : ℝ => s + 1) 1 := analyticAt_id.add analyticAt_const
@@ -113,6 +116,7 @@ private lemma analyticAt_inverseZeta_zero :
   convert hD.congr_of_eventuallyEq he.symm using 1
   norm_num
 
+/-- The inverse coordinate has derivative equal to the squared amplitude. -/
 private lemma inverseZeta_deriv_eq_phi_sq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     deriv pcfInverseZeta ζ = pcfPhi ζ ^ 2 := by
   by_cases hz : ζ = 0
@@ -129,6 +133,7 @@ private lemma inverseZeta_deriv_eq_phi_sq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 /
         norm_num,
       ← Real.sqrt_eq_rpow, Real.sqrt_inv, Real.sqrt_sq hd.le]
 
+/-- The amplitude is positive throughout the turning interval. -/
 private lemma pcfPhi_pos {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) : 0 < pcfPhi ζ := by
   by_cases hz : ζ = 0
   · subst ζ
@@ -141,6 +146,7 @@ private lemma pcfPhi_pos {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     rw [pcfPhi, ite_eq_right hz, hB]
     positivity
 
+/-- The amplitude is analytic at the turning point. -/
 private lemma analyticAt_phi_zero : AnalyticAt ℝ pcfPhi 0 := by
   have ht := analyticAt_inverseZeta_zero.1.deriv
   have hpos : 0 < deriv pcfInverseZeta 0 := by rw [analyticAt_inverseZeta_zero.2.deriv]; positivity
@@ -149,6 +155,7 @@ private lemma analyticAt_phi_zero : AnalyticAt ℝ pcfPhi 0 := by
   filter_upwards [Ioi_mem_nhds cylinderTurningPoint_left_lt_zero] with ζ hζ
   rw [inverseZeta_deriv_eq_phi_sq hζ, ← Real.sqrt_eq_rpow, Real.sqrt_sq (pcfPhi_pos hζ).le]
 
+/-- The fourth power of the amplitude cancels the quadratic turning factor. -/
 private lemma phi_four_mul_quadratic_eq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     pcfPhi ζ ^ 4 * (pcfInverseZeta ζ ^ 2 - 1) = ζ := by
   by_cases hz : ζ = 0
@@ -162,6 +169,7 @@ private lemma phi_four_mul_quadratic_eq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3
       Real.rpow_one, ← he]
     field_simp [hd.ne']
 
+/-- The squared amplitude gives the derivative of the inverse coordinate. -/
 private lemma hasDerivAt_inverseZeta_phi_sq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     HasDerivAt pcfInverseZeta (pcfPhi ζ ^ 2) ζ := by
   rw [← inverseZeta_deriv_eq_phi_sq hζ]
@@ -171,6 +179,7 @@ private lemma hasDerivAt_inverseZeta_phi_sq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2
   · obtain ⟨_, _, _, h⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
     exact h.differentiableAt.hasDerivAt
 
+/-- The amplitude is differentiable on the turning interval. -/
 private lemma differentiableAt_phi {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     DifferentiableAt ℝ pcfPhi ζ := by
   by_cases hz : ζ = 0
@@ -189,20 +198,24 @@ private lemma differentiableAt_phi {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : �
   filter_upwards [isOpen_ne.mem_nhds hz] with u hu
   simp [pcfPhi, hu]
 
+/-- Potential in the Airy normal form. -/
 private def airyTurningPotential (ζ : ℝ) : ℝ :=
   pcfAiryChi ζ ^ 2 - deriv pcfAiryChi ζ
 
+/-- The transformed potential is analytic at zero. -/
 private lemma analyticAt_airyTurningPotential_zero : AnalyticAt ℝ airyTurningPotential 0 := by
   have ha := analyticAt_phi_zero
   have hn := (pcfPhi_pos cylinderTurningPoint_left_lt_zero).ne'
   have hχ : AnalyticAt ℝ pcfAiryChi 0 := ha.deriv.div ha hn
   exact (hχ.pow 2).sub hχ.deriv
 
+/-- The logarithmic derivative of the amplitude is the Airy correction χ. -/
 private lemma pcfPhi_deriv_eq_chi_mul {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     deriv pcfPhi ζ = pcfAiryChi ζ * pcfPhi ζ := by
   unfold pcfAiryChi
   exact (div_mul_cancel₀ _ (pcfPhi_pos hζ).ne').symm
 
+/-- Multiplication by the squared coordinate clears the potential denominator. -/
 private lemma airyTurningPotential_mul_sq {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
     ζ ^ 2 * airyTurningPotential ζ =
@@ -249,12 +262,15 @@ private lemma airyTurningPotential_mul_sq {ζ : ℝ}
 
 /-! ### Recurrence for the scaled Olver polynomials -/
 
+/-- Olver polynomial evaluated at the inverse turning coordinate and weighted by Φ^(6s). -/
 private def turningNumerator (s : ℕ) (ζ : ℝ) : ℝ :=
   pcfPhi ζ ^ (6 * s) * (pcfOlverU s).eval (pcfInverseZeta ζ)
 
+/-- Shifted Euler differential operator in the turning coordinate. -/
 private def turningEuler (c : ℝ) (f : ℝ → ℝ) (ζ : ℝ) : ℝ :=
   ζ * deriv f ζ - c * f ζ
 
+/-- Each numerator is differentiable on the turning interval. -/
 private lemma differentiableAt_turningNumerator {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (n : ℕ) :
     DifferentiableAt ℝ (turningNumerator n) ζ :=
@@ -262,17 +278,20 @@ private lemma differentiableAt_turningNumerator {ζ : ℝ}
     (((pcfOlverU n).hasDerivAt _).differentiableAt.comp ζ
       (hasDerivAt_inverseZeta_phi_sq hζ).differentiableAt)
 
+/-- The numerators are analytic at zero. -/
 private lemma analyticAt_turningNumerator_zero (s : ℕ) :
     AnalyticAt ℝ (turningNumerator s) 0 :=
   (analyticAt_phi_zero.pow _).mul
     (analyticAt_inverseZeta_zero.1.aeval_polynomial (pcfOlverU s))
 
+/-- The leading numerator is constant one. -/
 private lemma turningNumerator_zero_coeff : turningNumerator 0 = 1 := by
   funext ζ
   simp [turningNumerator, pcfOlverU, pcfOlverPair]
 
 /-! ### Vanishing orders at the turning point -/
 
+/-- Euler differentiation of a weighted polynomial in the inverse coordinate. -/
 private lemma turningEuler_pow_mul_eval {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ)
     (hz : ζ ≠ 0) (k : ℕ) (P : Polynomial ℝ) :
     turningEuler (3 * k / 2) (fun u => pcfPhi u ^ (6 * k) * P.eval (pcfInverseZeta u)) ζ =
@@ -316,6 +335,7 @@ private lemma turningEuler_pow_mul_eval {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3
   linear_combination (6 * k : ℝ) * pcfPhi ζ ^ (6 * k) * P.eval (pcfInverseZeta ζ) * h1 +
     pcfPhi ζ ^ (6 * k) * (derivative P).eval (pcfInverseZeta ζ) * h2
 
+/-- Action of the shifted Euler operator on a numerator. -/
 private lemma turningEuler_turningNumerator {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) (k : ℕ) :
     turningEuler (3 * k / 2) (turningNumerator k) ζ =
@@ -328,6 +348,7 @@ private lemma turningEuler_turningNumerator {ζ : ℝ}
   · have h := (pcfOlverU_spec k).1
     rw [Nat.cast_succ, h, pcfOlverR]
 
+/-- Successive numerators satisfy the transformed second-order recurrence. -/
 private lemma turningNumerator_recurrence {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) (k : ℕ) :
     2 * turningEuler (3 * ((k + 1 : ℕ) : ℝ) / 2) (turningNumerator (k + 1)) ζ =
@@ -361,15 +382,19 @@ private lemma turningNumerator_recurrence {ζ : ℝ}
 
 /-! ### Convolution with the Airy coefficients -/
 
+/-- The leading Airy α coefficient equals one. -/
 private lemma pcfAiryAlpha_zero : pcfAiryAlpha 0 = 1 := by
   norm_num [pcfAiryAlpha]
 
+/-- The leading Airy β coefficient equals one. -/
 private lemma pcfAiryBeta_zero : pcfAiryBeta 0 = 1 := by
   norm_num [pcfAiryBeta, pcfAiryAlpha_zero]
 
+/-- The shifted factor in the Airy recurrence does not vanish. -/
 private lemma airySix_mul_ne {m : ℕ} (a : ℤ) (ha : ¬ a % 6 = 0) : (6 * (m : ℝ) + a) ≠ 0 := by
   exact_mod_cast (show (6 * (m : ℤ) + a) ≠ 0 by omega)
 
+/-- Successive α coefficients are related by a rational factor. -/
 private lemma pcfAiryAlpha_succ (m : ℕ) :
     pcfAiryAlpha (m + 1) = ((6 * (m : ℝ) + 1) * (6 * m + 5)) / (48 * (m + 1)) * pcfAiryAlpha m := by
   let f := fun j : ℕ => 2 * (m : ℝ) + 1 + 2 * j
@@ -400,6 +425,7 @@ private lemma pcfAiryAlpha_succ (m : ℕ) :
   field_simp
   ring
 
+/-- First-order relation between successive α and β coefficients. -/
 private lemma airyAlpha_sub_beta_succ (m : ℕ) :
     pcfAiryAlpha (m + 1) - pcfAiryBeta (m + 1) =
       (1 / 4 - 3 * (m : ℝ) / 2) * pcfAiryBeta m := by
@@ -411,6 +437,7 @@ private lemma airyAlpha_sub_beta_succ (m : ℕ) :
   field_simp [h1, h5]
   ring
 
+/-- Companion first-order relation between successive β and α coefficients. -/
 private lemma airyBeta_sub_alpha_succ (m : ℕ) :
     pcfAiryBeta (m + 1) - pcfAiryAlpha (m + 1) =
       -(1 / 4 + 3 * (m : ℝ) / 2) * pcfAiryAlpha m := by
@@ -420,6 +447,7 @@ private lemma airyBeta_sub_alpha_succ (m : ℕ) :
   field_simp [h5]
   ring
 
+/-- Weighted successor identity for the Airy α sequence. -/
 private lemma airyAlpha_succ_mul_index (m : ℕ) :
     3 * ((m : ℝ) + 1) * pcfAiryAlpha (m + 1) =
       (-((3 * (m : ℝ) / 2) ^ 2) - 3 * m / 2 + 5 / 16) * pcfAiryBeta m := by
@@ -434,6 +462,7 @@ private lemma airyAlpha_succ_mul_index (m : ℕ) :
   field_simp [h1']
   ring
 
+/-- Weighted successor identity for the Airy β sequence. -/
 private lemma airyBeta_succ_mul_index (m : ℕ) :
     3 * ((m : ℝ) + 1) * pcfAiryBeta (m + 1) =
       (-((3 * (m : ℝ) / 2) ^ 2) - 3 * m - 7 / 16) * pcfAiryAlpha m := by
@@ -443,12 +472,15 @@ private lemma airyBeta_succ_mul_index (m : ℕ) :
   field_simp [h5]
   ring
 
+/-- Exponent associated with a turning series index. -/
 private def airyIndex (k : ℕ) : ℝ := 3 * k / 2
 
+/-- Turning exponents add under convolution. -/
 private lemma airyIndex_add (n m : ℕ) : airyIndex (n + m) = airyIndex n + airyIndex m := by
   simp only [airyIndex, Nat.cast_add]
   ring
 
+/-- Finite convolution identity coupling adjacent indices in the Euler recurrence. -/
 private lemma turningConvolutionIdentity (a b v d e : ℕ → ℝ) (q u w : ℝ)
     (h0 : a 0 = b 0) (hd0 : d 0 = 0)
     (hder : ∀ m, b m * (2 * airyIndex m + u + w - 3 / 2) + 2 * (a (m + 1) - b (m + 1)) = 0)
@@ -494,12 +526,15 @@ private lemma turningConvolutionIdentity (a b v d e : ℕ → ℝ) (q u w : ℝ)
   rw [Finset.sum_range_succ, Finset.sum_congr rfl hterm, Finset.sum_add_distrib, hs, hzero, hend]
   ring
 
+/-- Convolution of a coefficient sequence with the turning numerators. -/
 private def turningConvolution (a : ℕ → ℝ) (n : ℕ) (ζ : ℝ) : ℝ :=
   ∑ m ∈ Finset.range (n + 1), a m * turningNumerator (n - m) ζ
 
+/-- Second-order shifted Euler operator. -/
 private def turningSecondEuler (a b : ℝ) (f : ℝ → ℝ) (ζ : ℝ) : ℝ :=
   ζ ^ 2 * deriv (deriv f) ζ + (1 - a - b) * ζ * deriv f ζ + a * b * f ζ
 
+/-- The Euler operator distributes over the numerator convolution. -/
 private lemma turningEuler_convolution (a : ℕ → ℝ) (n : ℕ) (c : ℝ) {ζ : ℝ}
     (h : ∀ j, DifferentiableAt ℝ (turningNumerator j) ζ) :
     turningEuler c (turningConvolution a n) ζ =
@@ -511,6 +546,7 @@ private lemma turningEuler_convolution (a : ℕ → ℝ) (n : ℕ) (c : ℝ) {ζ
   refine Finset.sum_congr rfl fun m _ => ?_
   ring
 
+/-- The second-order operator distributes over the numerator convolution. -/
 private lemma turningSecondEuler_convolution (a : ℕ → ℝ) (n : ℕ) (c d : ℝ) {ζ : ℝ}
     (h : ∀ᶠ u in 𝓝 ζ, ∀ j, AnalyticAt ℝ (turningNumerator j) u) :
     turningSecondEuler c d (turningConvolution a n) ζ =
@@ -529,11 +565,13 @@ private lemma turningSecondEuler_convolution (a : ℕ → ℝ) (n : ℕ) (c d : 
   refine Finset.sum_congr rfl fun m _ => ?_
   ring
 
+/-- Each numerator convolution is analytic at zero. -/
 private lemma analyticAt_turningConvolution_zero (a : ℕ → ℝ) (n : ℕ) :
     AnalyticAt ℝ (turningConvolution a n) 0 :=
   Finset.analyticAt_fun_sum _ fun m _ =>
     (analyticAt_const (v := a m)).mul (analyticAt_turningNumerator_zero (n - m))
 
+/-- Two successive Euler shifts give the second-order operator. -/
 private lemma turningEuler_comp_eq_second (a b : ℝ) {f : ℝ → ℝ} {ζ : ℝ}
     (hf : DifferentiableAt ℝ f ζ) (hf' : DifferentiableAt ℝ (deriv f) ζ) :
     turningEuler a (turningEuler b f) ζ = turningSecondEuler a b f ζ := by
@@ -545,12 +583,14 @@ private lemma turningEuler_comp_eq_second (a b : ℝ) {f : ℝ → ℝ} {ζ : �
   simp only [id_eq]
   ring
 
+/-- All numerators are analytic in a common neighborhood of zero. -/
 private lemma eventually_analyticAt_turningNumerator :
     ∀ᶠ u in 𝓝 (0 : ℝ), ∀ j, AnalyticAt ℝ (turningNumerator j) u := by
   filter_upwards [analyticAt_phi_zero.eventually_analyticAt,
     analyticAt_inverseZeta_zero.1.eventually_analyticAt] with u hu hv j
   exact (hu.pow _).mul (hv.aeval_polynomial _)
 
+/-- Local Euler recurrence for convolutions satisfying the coefficient identities. -/
 private lemma turningConvolution_recurrence {a b : ℕ → ℝ} {δ ε : ℝ}
     (h0 : a 0 = b 0)
     (hder : ∀ m, b m * (2 * airyIndex m + δ + ε - 3 / 2) + 2 * (a (m + 1) - b (m + 1)) = 0)
@@ -601,6 +641,7 @@ private lemma turningConvolution_recurrence {a b : ℕ → ℝ} {δ ε : ℝ}
       simp only [turningSecondEuler, d, e, v, q]
       ring
 
+/-- Local recurrence for the Airy α convolution. -/
 private lemma turningConvolution_alpha_recurrence (n : ℕ) :
     ∀ᶠ ζ in 𝓝[≠] (0 : ℝ),
       2 * turningEuler (airyIndex (n + 1)) (turningConvolution pcfAiryAlpha (n + 1)) ζ =
@@ -614,6 +655,7 @@ private lemma turningConvolution_alpha_recurrence (n : ℕ) :
       push_cast
       linear_combination -(airyAlpha_succ_mul_index m)) n
 
+/-- Local recurrence for the Airy β convolution. -/
 private lemma turningConvolution_beta_recurrence (n : ℕ) :
     ∀ᶠ ζ in 𝓝[≠] (0 : ℝ),
       2 * turningEuler (airyIndex (n + 1)) (turningConvolution pcfAiryBeta (n + 1)) ζ =
@@ -628,6 +670,7 @@ private lemma turningConvolution_beta_recurrence (n : ℕ) :
       push_cast
       linear_combination -(airyBeta_succ_mul_index m)) n
 
+/-- Multiplying by a power shifts the Euler weight. -/
 private lemma turningEuler_pow_mul (a : ℝ) (k : ℕ) {g : ℝ → ℝ} {ζ : ℝ}
     (hg : DifferentiableAt ℝ g ζ) :
     turningEuler a (fun u => u ^ k * g u) ζ =
@@ -645,18 +688,22 @@ private lemma turningEuler_pow_mul (a : ℝ) (k : ℕ) {g : ℝ → ℝ} {ζ : �
     simp only [Nat.cast_succ, pow_succ]
     ring
 
+/-- Euler differentiation preserves analyticity at zero. -/
 private lemma analyticAt_turningEuler_zero {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0) (a : ℝ) :
     AnalyticAt ℝ (turningEuler a f) 0 :=
   (analyticAt_id.mul hf.deriv).sub (analyticAt_const.mul hf)
 
+/-- Locally equal functions have equal Euler derivatives. -/
 private lemma turningEuler_congr {f g : ℝ → ℝ} {ζ : ℝ} (he : f =ᶠ[𝓝 ζ] g) (a : ℝ) :
     turningEuler a f ζ = turningEuler a g ζ := by
   simp only [turningEuler, he.deriv_eq, he.eq_of_nhds]
 
+/-- Equality of germs is preserved by Euler differentiation. -/
 private lemma turningEuler_eventually_congr {f g : ℝ → ℝ} {ζ : ℝ} (he : f =ᶠ[𝓝 ζ] g) (a : ℝ) :
     turningEuler a f =ᶠ[𝓝 ζ] turningEuler a g := by
   filter_upwards [he.eventuallyEq_nhds] with x hx using turningEuler_congr hx a
 
+/-- The second-order potential correction preserves the required vanishing order. -/
 private lemma analyticOrderAt_secondEuler_sub_potential {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0) {k : ℕ}
     (hk : k ≤ analyticOrderAt f 0) :
     (↑(k + 2 : ℕ) : ℕ∞) ≤ analyticOrderAt
@@ -698,6 +745,7 @@ private lemma analyticOrderAt_secondEuler_sub_potential {f : ℝ → ℝ} (hf : 
     ⟨_, hg.deriv.deriv.sub (analyticAt_airyTurningPotential_zero.mul hg), by simpa only [sub_zero,
       smul_eq_mul]⟩
 
+/-- A vanishing bound on the shifted Euler derivative transfers to the function. -/
 private lemma analyticOrderAt_le_of_turningEuler_ge {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0)
     {k : ℕ} {a : ℝ} (ha : ∀ j : ℕ, j < k → (j : ℝ) ≠ a)
     (hord : (k : ℕ∞) ≤ analyticOrderAt (fun ζ => 2 * turningEuler a f ζ) 0) :
@@ -732,6 +780,7 @@ private lemma analyticOrderAt_le_of_turningEuler_ge {f : ℝ → ℝ} (hf : Anal
   rw [hEq] at hord
   exact (not_le_of_gt hlt) (by exact_mod_cast hord)
 
+/-- Inductive step for the order of vanishing of the turning convolutions. -/
 private lemma turningConvolution_ge_order_step {F G : ℝ → ℝ}
     (hF : AnalyticAt ℝ F 0) (hG : AnalyticAt ℝ G 0) {k l : ℕ} {a : ℝ}
     (hk : k ≤ analyticOrderAt G 0) (hl : l ≤ k + 2) (ha : ∀ j : ℕ, j < l → (j : ℝ) ≠ a)
@@ -752,6 +801,7 @@ private lemma turningConvolution_ge_order_step {F G : ℝ → ℝ}
   exact (show (l : ℕ∞) ≤ (↑(k + 2 : ℕ) : ℕ∞) from by exact_mod_cast hl).trans
     (analyticOrderAt_secondEuler_sub_potential hG hk)
 
+/-- Simultaneous vanishing bounds for the α and β convolutions. -/
 private lemma turningConvolution_joint_order (s : ℕ) :
     (↑(3 * s : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution pcfAiryBeta (2 * s)) 0 ∧
       (↑(3 * s + 2 : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution pcfAiryAlpha (2 * s + 1)) 0 :=
@@ -793,14 +843,17 @@ private lemma turningConvolution_joint_order (s : ℕ) :
 
 /-! ### Regularization of the coefficient quotients -/
 
+/-- Quotient by a coordinate power with its removable value at zero. -/
 private def turningRegularizedQuotient (f : ℝ → ℝ) (k : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u => f u / u ^ k)
 
+/-- Away from zero the regularized quotient is ordinary division. -/
 private lemma turningRegularizedQuotient_eq_of_ne_zero {f : ℝ → ℝ} {ζ : ℝ} (hf : ContinuousAt f ζ)
     (hz : ζ ≠ 0) (k : ℕ) : turningRegularizedQuotient f k ζ = f ζ / ζ ^ k :=
   ((hf.div (continuousAt_id.pow k) (pow_ne_zero _ hz)).tendsto.mono_left
     nhdsWithin_le_nhds).limUnder_eq
 
+/-- A numerator vanishing to sufficient order yields an analytic quotient germ. -/
 private lemma turningRegularizedQuotient_nhds_zero {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0) {k : ℕ}
     (hk : k ≤ analyticOrderAt f 0) :
     ∃ g, AnalyticAt ℝ g 0 ∧ turningRegularizedQuotient f k =ᶠ[𝓝 0] g ∧
@@ -823,6 +876,7 @@ private lemma turningRegularizedQuotient_nhds_zero {f : ℝ → ℝ} (hf : Analy
   exact ((haζ.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' (hlim ζ
     heζ).symm).limUnder_eq
 
+/-- The punctured quotient tends to its regularized value. -/
 private lemma tendsto_turningRegularizedQuotient {f : ℝ → ℝ} {ζ : ℝ} {k : ℕ}
     (hf : AnalyticAt ℝ f 0) (hk : k ≤ analyticOrderAt f 0) (hζ : ContinuousAt f ζ) :
     Tendsto (fun u => f u / u ^ k) (𝓝[≠] ζ) (𝓝 (turningRegularizedQuotient f k ζ)) := by
@@ -834,6 +888,7 @@ private lemma tendsto_turningRegularizedQuotient {f : ℝ → ℝ} {ζ : ℝ} {k
   · rw [turningRegularizedQuotient_eq_of_ne_zero hζ hz]
     exact (hζ.div (continuousAt_id.pow _) (pow_ne_zero _ hz)).tendsto.mono_left nhdsWithin_le_nhds
 
+/-- Multiplication by the removed power recovers the numerator. -/
 private lemma turningRegularizedQuotient_mul_pow {f : ℝ → ℝ} {ζ : ℝ} {k : ℕ}
     (hf : AnalyticAt ℝ f 0) (hk : k ≤ analyticOrderAt f 0) (hζ : ContinuousAt f ζ) :
     ζ ^ k * turningRegularizedQuotient f k ζ = f ζ := by
@@ -843,6 +898,7 @@ private lemma turningRegularizedQuotient_mul_pow {f : ℝ → ℝ} {ζ : ℝ} {k
     exact (congrArg (fun w : ℝ => (0 : ℝ) ^ k * w) he.eq_of_nhds).trans hh.eq_of_nhds.symm
   · rw [turningRegularizedQuotient_eq_of_ne_zero hζ hz, mul_div_cancel₀ _ (pow_ne_zero _ hz)]
 
+/-- Finite turning convolutions are differentiable. -/
 private lemma differentiableAt_turningConvolution (a : ℕ → ℝ) (n : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) : DifferentiableAt ℝ (turningConvolution a n) ζ := by
   refine DifferentiableAt.fun_sum fun j _ => DifferentiableAt.const_mul ?_ _
@@ -850,6 +906,7 @@ private lemma differentiableAt_turningConvolution (a : ℕ → ℝ) (n : ℕ) {�
     (((pcfOlverU (n - j)).hasDerivAt _).differentiableAt.comp ζ
       (hasDerivAt_inverseZeta_phi_sq hζ).differentiableAt)
 
+/-- Negation preserves a lower bound on vanishing order. -/
 private lemma analyticOrderAt_neg_ge {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0) {k : ℕ}
     (hk : k ≤ analyticOrderAt f 0) : k ≤ analyticOrderAt (fun ζ => -f ζ) 0 := by
   obtain ⟨g, hg, he⟩ := (natCast_le_analyticOrderAt hf).mp hk
@@ -858,12 +915,14 @@ private lemma analyticOrderAt_neg_ge {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0)
   change -f ζ = _
   rw [hζ, smul_neg]
 
+/-- The regularized even β convolution gives the Airy A coefficient. -/
 private lemma turningRegularizedQuotient_eq_A (s : ℕ) :
     turningRegularizedQuotient (turningConvolution pcfAiryBeta (2 * s)) (3 * s) = pcfAiryA s := by
   funext ζ
   simp only [turningRegularizedQuotient, turningConvolution, turningNumerator, pcfAiryA, add_zero,
     mul_assoc]
 
+/-- The regularized negative odd α convolution gives the Airy B coefficient. -/
 private lemma turningRegularizedQuotient_eq_B (s : ℕ) :
     turningRegularizedQuotient (fun ζ => -turningConvolution pcfAiryAlpha (2 * s + 1) ζ) (3 * s + 2)
       =
@@ -872,11 +931,13 @@ private lemma turningRegularizedQuotient_eq_B (s : ℕ) :
   simp only [turningRegularizedQuotient, turningConvolution, turningNumerator, pcfAiryB, mul_assoc]
 
 
+/-- The regularized quotient is analytic at zero under the order bound. -/
 private lemma analyticAt_turningRegularizedQuotient_zero {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0) {k : ℕ}
     (hk : k ≤ analyticOrderAt f 0) : AnalyticAt ℝ (turningRegularizedQuotient f k) 0 := by
   obtain ⟨_, hg, he, _, _⟩ := turningRegularizedQuotient_nhds_zero hf hk
   exact hg.congr he.symm
 
+/-- Removing the vanishing power gives a differentiable quotient. -/
 private lemma differentiableAt_turningRegularizedQuotient {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0)
     {k : ℕ} (hk : k ≤ analyticOrderAt f 0)
     (hD : ∀ ζ : ℝ, -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ → DifferentiableAt ℝ f ζ)
@@ -888,6 +949,7 @@ private lemma differentiableAt_turningRegularizedQuotient {f : ℝ → ℝ} (hf 
   filter_upwards [Ioi_mem_nhds hζ, isOpen_ne.mem_nhds hz] with u hu hu0
   exact turningRegularizedQuotient_eq_of_ne_zero (hD u hu).continuousAt hu0 k
 
+/-- Factor the even β convolution through the Airy A coefficient. -/
 private lemma turningConvolution_beta_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     turningConvolution pcfAiryBeta (2 * s) ζ = ζ ^ (3 * s) * pcfAiryA s ζ := by
@@ -896,6 +958,7 @@ private lemma turningConvolution_beta_factor (s : ℕ) {ζ : ℝ}
     (turningConvolution_joint_order s).1 (differentiableAt_turningConvolution _ _
       hζ).continuousAt).symm
 
+/-- Factor the odd α convolution through the Airy B coefficient. -/
 private lemma turningConvolution_alpha_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     turningConvolution pcfAiryAlpha (2 * s + 1) ζ = -(ζ ^ (3 * s + 2) * pcfAiryB s ζ) := by
@@ -910,23 +973,27 @@ private lemma turningConvolution_alpha_factor (s : ℕ) {ζ : ℝ}
       (differentiableAt_turningConvolution _ _ hζ).continuousAt.neg
   rw [he, neg_neg]
 
+/-- The Airy A coefficients are analytic at zero. -/
 private lemma analyticAt_pcfAiryA_zero (s : ℕ) : AnalyticAt ℝ (pcfAiryA s) 0 := by
   rw [← turningRegularizedQuotient_eq_A]
   exact analyticAt_turningRegularizedQuotient_zero (analyticAt_turningConvolution_zero _ _)
     (turningConvolution_joint_order s).1
 
+/-- The Airy B coefficients are analytic at zero. -/
 private lemma analyticAt_pcfAiryB_zero (s : ℕ) : AnalyticAt ℝ (pcfAiryB s) 0 := by
   rw [← turningRegularizedQuotient_eq_B]
   have ha := analyticAt_turningConvolution_zero pcfAiryAlpha (2 * s + 1)
   exact analyticAt_turningRegularizedQuotient_zero ha.neg
     (analyticOrderAt_neg_ge ha (turningConvolution_joint_order s).2)
 
+/-- The Airy A coefficients are differentiable on the turning interval. -/
 private lemma differentiableAt_pcfAiryA (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     DifferentiableAt ℝ (pcfAiryA s) ζ := by
   rw [← turningRegularizedQuotient_eq_A]
   exact differentiableAt_turningRegularizedQuotient (analyticAt_turningConvolution_zero _ _)
     (turningConvolution_joint_order s).1 (fun _ hu => differentiableAt_turningConvolution _ _ hu) hζ
 
+/-- The Airy B coefficients are differentiable on the turning interval. -/
 private lemma differentiableAt_pcfAiryB (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     DifferentiableAt ℝ (pcfAiryB s) ζ := by
   rw [← turningRegularizedQuotient_eq_B]
@@ -937,12 +1004,15 @@ private lemma differentiableAt_pcfAiryB (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4
 
 /-! ### Coefficients of the derivatives -/
 
+/-- Numerator of a differentiated turning expansion. -/
 private def turningDerivativeNumerator (s : ℕ) (ζ : ℝ) : ℝ :=
   pcfPhi ζ ^ (6 * s) * (pcfOlverV s).eval (pcfInverseZeta ζ)
 
+/-- The leading derivative numerator equals one. -/
 private lemma turningDerivativeNumerator_zero (ζ : ℝ) : turningDerivativeNumerator 0 ζ = 1 := by
   simp [turningDerivativeNumerator, pcfOlverV]
 
+/-- Successor formula for the differentiated numerators. -/
 private lemma turningDerivativeNumerator_succ {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) (s : ℕ) :
     turningDerivativeNumerator (s + 1) ζ = turningNumerator (s + 1) ζ -
@@ -962,9 +1032,12 @@ private lemma turningDerivativeNumerator_succ {ζ : ℝ}
   rw [show 6 * (s + 1) = 6 * s + 6 by omega, pow_add]
   ring
 
+/-- Convolution with the differentiated numerators. -/
 private def turningDerivativeConvolution (a : ℕ → ℝ) (n : ℕ) (ζ : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (n + 1), a j * turningDerivativeNumerator (n - j) ζ
 
+/-- The derivative convolution is determined by the original convolution and its Euler derivative.
+-/
 private lemma turningDerivativeConvolution_relation {a b : ℕ → ℝ} {δ : ℝ} (h0 : a 0 = b 0)
     (hDiff : ∀ j, a (j + 1) - b (j + 1) = (airyIndex j + δ - 1 / 4) * a j)
     (n : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
@@ -1027,6 +1100,7 @@ private lemma turningDerivativeConvolution_relation {a b : ℕ → ℝ} {δ : �
         exact Finset.sum_congr rfl hterm
   linear_combination he
 
+/-- Euler differentiation of the even β convolution. -/
 private lemma turningEuler_convolution_beta (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     turningEuler (3 * s) (turningConvolution pcfAiryBeta (2 * s)) ζ =
@@ -1040,6 +1114,7 @@ private lemma turningEuler_convolution_beta (s : ℕ) {ζ : ℝ}
     pow_succ]
   ring
 
+/-- Euler differentiation of the odd α convolution. -/
 private lemma turningEuler_convolution_alpha (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     turningEuler (3 * s + 2) (turningConvolution pcfAiryAlpha (2 * s + 1)) ζ =
@@ -1060,6 +1135,7 @@ private lemma turningEuler_convolution_alpha (s : ℕ) {ζ : ℝ}
   rw [pow_succ]
   ring
 
+/-- Factor the odd β derivative convolution through the Airy C coefficient. -/
 private lemma turningDerivativeConvolution_beta_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
     -turningDerivativeConvolution pcfAiryBeta (2 * s + 1) ζ =
@@ -1075,6 +1151,7 @@ private lemma turningDerivativeConvolution_beta_factor (s : ℕ) {ζ : ℝ}
     turningConvolution_beta_factor s hζ, pow_succ (n := 3 * s + 1), pow_succ (n := 3 * s)]
   ring
 
+/-- Factor the even α derivative convolution through the Airy D coefficient. -/
 private lemma turningDerivativeConvolution_alpha_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
     turningDerivativeConvolution pcfAiryAlpha (2 * (s + 1)) ζ =
@@ -1093,6 +1170,7 @@ private lemma turningDerivativeConvolution_alpha_factor (s : ℕ) {ζ : ℝ}
     pow_succ (n := 3 * s + 2)]
   ring
 
+/-- Derivative convolutions are continuous on the turning interval. -/
 private lemma continuousAt_turningDerivativeConvolution (a : ℕ → ℝ) (n : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     ContinuousAt (turningDerivativeConvolution a n) ζ := by
@@ -1103,6 +1181,7 @@ private lemma continuousAt_turningDerivativeConvolution (a : ℕ → ℝ) (n : �
         (hasDerivAt_inverseZeta_phi_sq hζ).differentiableAt)
   exact hd.continuousAt
 
+/-- A continuous factor after cancellation gives the punctured coefficient limit. -/
 private lemma tendsto_rawCoefficient_of_factor {F H : ℝ → ℝ} {k : ℕ} {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hF : ContinuousAt F ζ)
     (hH : ContinuousAt H 0)
@@ -1119,6 +1198,7 @@ private lemma tendsto_rawCoefficient_of_factor {F H : ℝ → ℝ} {k : ℕ} {ζ
     rw [← h']
     exact h.tendsto.mono_left nhdsWithin_le_nhds
 
+/-- The normalized odd derivative convolution tends to C. -/
 private lemma tendsto_turningDerivativeConvolution_C (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     Tendsto (fun u => -turningDerivativeConvolution pcfAiryBeta (2 * s + 1) u / u ^ (3 * s + 1))
@@ -1133,6 +1213,7 @@ private lemma tendsto_turningDerivativeConvolution_C (s : ℕ) {ζ : ℝ}
   have hB := analyticAt_pcfAiryB_zero s
   exact (((hχ.mul hA).add hA.deriv).add (analyticAt_id.mul hB)).continuousAt
 
+/-- The normalized even derivative convolution tends to D. -/
 private lemma tendsto_turningDerivativeConvolution_D (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
     Tendsto (fun u => turningDerivativeConvolution pcfAiryAlpha (2 * (s + 1)) u / u ^ (3 * (s + 1)))

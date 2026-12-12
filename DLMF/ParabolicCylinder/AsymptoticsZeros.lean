@@ -444,7 +444,7 @@ theorem parabolicCylinderU_no_positive_zero {a : ℝ} (h0 : -3/2 < a) {x : ℝ} 
     refine integral_Ioi_ofReal_ne_zero (fun t ht => mul_pos (mul_pos (Real.exp_pos _)
       (Real.rpow_pos_of_pos ht _))
           (Real.rpow_pos_of_pos (by linarith [show (0:ℝ) < t from ht]) _)) ?_
-    exact (kummerU_laplace_integrable (b := 3/2) hα hz).congr_fun heq measurableSet_Ioi
+    exact (integrable_kummerU_laplace (b := 3/2) hα hz).congr_fun heq measurableSet_Ioi
 
 /-- Hermite specialization and enclosure of all real zeros. -/
 theorem parabolicCylinderU_hermite_zero_count (n : ℕ) :
@@ -485,7 +485,7 @@ theorem parabolicCylinderU_hermite_zero_count (n : ℕ) :
 /-! ### Positive zeros of `U(a,x)` by parameter deformation -/
 
 /-- Joint continuity of Kummer's `M` in the first parameter and the argument. -/
-theorem CylinderRealZeros.kummerM_continuous {c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) :
+theorem CylinderRealZeros.continuous_kummerM {c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) :
     Continuous (fun p : ℂ × ℂ => kummerM p.1 c p.2) := by
   rw [continuous_iff_continuousAt]
   rintro ⟨a₀, z₀⟩
@@ -513,11 +513,11 @@ theorem CylinderRealZeros.kummerM_continuous {c : ℂ} (hc : ∀ k : ℕ, c ≠ 
       gcongr
   exact (hc'.continuousAt (hs.mem_nhds hmem))
 
-/-- Composition form of `CylinderRealZeros.kummerM_continuous`. -/
+/-- Composition form of `CylinderRealZeros.continuous_kummerM`. -/
 theorem CylinderRealZeros.kummerM_comp {c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) {f g : ℂ × ℂ → ℂ}
     (hf : Continuous f) (hg : Continuous g) :
     Continuous (fun p => kummerM (f p) c (g p)) :=
-  (CylinderRealZeros.kummerM_continuous hc).comp (hf.prodMk hg)
+  (CylinderRealZeros.continuous_kummerM hc).comp (hf.prodMk hg)
 
 /-- Continuity of `1/Γ` along a continuous map. -/
 theorem CylinderRealZeros.recipGamma_comp {f : ℂ × ℂ → ℂ} (hf : Continuous f) :
@@ -525,7 +525,7 @@ theorem CylinderRealZeros.recipGamma_comp {f : ℂ × ℂ → ℂ} (hf : Continu
   differentiable_one_div_Gamma.continuous.comp hf |>.congr fun p => by simp
 
 /-- `U(a,z)` is jointly continuous in `(a,z)`. -/
-theorem CylinderRealZeros.parabolicCylinderU_continuous : Continuous
+theorem CylinderRealZeros.continuous_parabolicCylinderU : Continuous
     (fun p : ℂ × ℂ => parabolicCylinderU p.1 p.2) := by
   have hb1 : ∀ k : ℕ, (1 / 2 : ℂ) ≠ -k := Complex.one_div_two_ne_neg_natCast
   have hb3 : ∀ k : ℕ, (3 / 2 : ℂ) ≠ -k := Complex.three_div_two_ne_neg_natCast
@@ -543,7 +543,7 @@ theorem CylinderRealZeros.parabolicCylinderU_continuous : Continuous
   fun_prop
 
 /-- `U'(a,z)` is jointly continuous in `(a,z)`. -/
-theorem CylinderRealZeros.parabolicCylinderUDeriv_continuous : Continuous
+theorem CylinderRealZeros.continuous_parabolicCylinderUDeriv : Continuous
     (fun p : ℂ × ℂ => parabolicCylinderUDeriv p.1 p.2) := by
   have hb1 : ∀ k : ℕ, (1 / 2 : ℂ) ≠ -k := Complex.one_div_two_ne_neg_natCast
   have hb3 : ∀ k : ℕ, (3 / 2 : ℂ) ≠ -k := Complex.three_div_two_ne_neg_natCast
@@ -787,10 +787,10 @@ theorem parabolicCylinderU_positive_zero_count {a : ℝ} (n : ℕ) (hn : 0 < n) 
   have hcR : Continuous (fun p : ℝ × ℝ => ((p.1 : ℂ), (p.2 : ℂ))) := by fun_prop
   have hcY : ContinuousOn (Function.uncurry Y) (S ×ˢ univ) :=
     (Complex.continuous_re.comp
-        (CylinderRealZeros.parabolicCylinderU_continuous.comp hcR)).continuousOn
+        (CylinderRealZeros.continuous_parabolicCylinderU.comp hcR)).continuousOn
   have hcY' : ContinuousOn (Function.uncurry Y') (S ×ˢ univ) :=
     (Complex.continuous_re.comp
-        (CylinderRealZeros.parabolicCylinderUDeriv_continuous.comp hcR)).continuousOn
+        (CylinderRealZeros.continuous_parabolicCylinderUDeriv.comp hcR)).continuousOn
   have hY0 : ∀ t ∈ S, Y t 0 ≠ 0 := by
     intro t ht h
     have h' : parabolicCylinderU t 0 = 0 := by

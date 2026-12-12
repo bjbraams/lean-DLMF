@@ -16,6 +16,10 @@ import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Bell numbers, their generating functions and the exact saddle equation
+
+The Bell number `Nat.bell n` counts set partitions. We derive Dobiński’s series for positive
+indices and the exponential generating function `exp(exp x - 1)` for real `x`. The saddle
+equation `N log N = x` has a unique solution with `N ≥ 1` for each `x ≥ 0`.
 -/
 
 public section

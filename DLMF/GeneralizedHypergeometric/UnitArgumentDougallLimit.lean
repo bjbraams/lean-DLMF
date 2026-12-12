@@ -36,18 +36,22 @@ open scoped Classical Nat Topology
 
 namespace DLMF.Hypergeometric
 
+/-- Finite product formula for the rising factorial in Dougall’s sum. -/
 private theorem pochhammer_eq_prod_range_dougall (a : ℂ) (k : ℕ) :
     pochhammer a k = ∏ j ∈ range k, (a + (j : ℂ)) := by
   induction k with
   | zero => simp [pochhammer_zero]
   | succ k ih => rw [pochhammer_succ, prod_range_succ, ih]
 
+/-- Ratio of rising factorials with large positive shift. -/
 private def dougallRisingRatio (a s : ℂ) (N k : ℕ) : ℂ :=
   pochhammer (a + s + N) k / pochhammer (a + 1 + N) k
 
+/-- Ratio of terminating factorials with a negative integer shift. -/
 private def dougallFallingRatio (s : ℂ) (N k : ℕ) : ℂ :=
   pochhammer (-(N : ℂ)) k / pochhammer (1 - s - N) k
 
+/-- The falling ratio denominator stays nonzero through the truncation. -/
 private theorem dougallFalling_den_ne (s : ℂ) (hs : 0 < s.re) (N k : ℕ) (hk : k ≤ N) :
     pochhammer (1 - s - N) k ≠ 0 := by
   have he := pochhammer_reflect (s + (N : ℂ) - k) k
@@ -58,6 +62,7 @@ private theorem dougallFalling_den_ne (s : ℂ) (hs : 0 < s.re) (N k : ℕ) (hk 
   simp only [add_re, sub_re, natCast_re]
   linarith
 
+/-- A uniform norm estimate for the rising factorial ratio. -/
 private theorem dougallRisingRatio_norm_le (a s : ℂ) (N k : ℕ) (hN₀ : 0 < N)
     (hN : (N : ℝ) / 2 ≤ (a + 1 + (N : ℂ)).re) (hk : k ≤ N) :
     ‖dougallRisingRatio a s N k‖ ≤ Real.exp (2 * ‖s - 1‖) := by
@@ -97,6 +102,7 @@ private theorem dougallRisingRatio_norm_le (a s : ℂ) (N k : ℕ) (hN₀ : 0 < 
       rw [← mul_div_assoc, div_le_iff₀ hN']
       simpa only [mul_comm] using mul_le_mul_of_nonneg_right hk' (by positivity : 0 ≤ 2 * ‖s - 1‖)
 
+/-- Norm control of the falling ratio before the terminal index. -/
 private theorem dougallFallingRatio_norm_le_of_lt (s : ℂ) (hs : 0 < s.re) (N k : ℕ)
     (hk : k < N) : ‖dougallFallingRatio s N k‖ ≤ (N : ℝ) / ((N : ℝ) - k) := by
   induction k with
@@ -132,6 +138,7 @@ private theorem dougallFallingRatio_norm_le_of_lt (s : ℂ) (hs : 0 < s.re) (N k
       _ = _ := by
         rw [← mul_div_assoc, div_mul_cancel₀ _ h₂.ne']
 
+/-- The falling ratio bound extends to the terminal index. -/
 private theorem dougallFallingRatio_norm_le (s : ℂ) (hs : 0 < s.re) (N k : ℕ)
     (hN : 0 < N) (hk : k ≤ N) :
     ‖dougallFallingRatio s N k‖ ≤ (2 * max 1 (1 / s.re) * (N : ℝ)) / ((N - k : ℕ) + 1 : ℕ) := by
@@ -170,6 +177,7 @@ private theorem dougallFallingRatio_norm_le (s : ℂ) (hs : 0 < s.re) (N k : ℕ
     exact hP.trans (by nlinarith [mul_nonneg hK (show (0 : ℝ) ≤ N + 1 by positivity)])
 
 
+/-- A quotient of equally growing shifted integers tends to one. -/
 private theorem tendsto_natCast_add_div_natCast_add (u v : ℂ) :
     Tendsto (fun n : ℕ => ((n : ℂ) + u) / ((n : ℂ) + v)) atTop (𝓝 1) := by
   have hU : Tendsto (fun n : ℕ => 1 + u / (n : ℂ)) atTop (𝓝 1) := by
@@ -186,6 +194,7 @@ private theorem tendsto_natCast_add_div_natCast_add (u v : ℂ) :
     show 1 + v / (n : ℂ) = ((n : ℂ) + v) / n by field_simp [hn₀],
     div_div_div_cancel_right₀ hn₀]
 
+/-- At fixed degree the rising ratio tends to one. -/
 private theorem tendsto_dougallRisingRatio (a s : ℂ) (k : ℕ) :
     Tendsto (fun N => dougallRisingRatio a s N k) atTop (𝓝 1) := by
   have H (j : ℕ) : Tendsto (fun N : ℕ => (a + s + (N : ℂ) + j) / (a + 1 + (N : ℂ) + j))
@@ -197,6 +206,7 @@ private theorem tendsto_dougallRisingRatio (a s : ℂ) (k : ℕ) :
   simpa only [prod_const_one, dougallRisingRatio, pochhammer_eq_prod_range_dougall,
     ← prod_div_distrib] using h
 
+/-- At fixed degree the falling ratio tends to one. -/
 private theorem tendsto_dougallFallingRatio (s : ℂ) (k : ℕ) :
     Tendsto (fun N => dougallFallingRatio s N k) atTop (𝓝 1) := by
   have H (j : ℕ) : Tendsto (fun N : ℕ => (-(N : ℂ) + j) / (1 - s - (N : ℂ) + j))
@@ -208,6 +218,7 @@ private theorem tendsto_dougallFallingRatio (s : ℂ) (k : ℕ) :
   simpa only [prod_const_one, dougallFallingRatio, pochhammer_eq_prod_range_dougall,
     ← prod_div_distrib] using h
 
+/-- Scaling removes the leading power of a shifted rising factorial. -/
 private theorem tendsto_pochhammer_scaled (s : ℂ) :
     Tendsto (fun n : ℕ => pochhammer s n * (n : ℂ) ^ (1 - s) / (n.factorial : ℂ))
       atTop (𝓝 (Gamma s)⁻¹) := by
@@ -220,6 +231,7 @@ private theorem tendsto_pochhammer_scaled (s : ℂ) :
     filter_upwards [eventually_gt_atTop k] with n hn
     simp [pochhammer_neg_nat_eq_zero hn]
 
+/-- Scaling a finite product of rising factorials removes its total leading power. -/
 private theorem tendsto_pochhammerProduct_scaled (a : Multiset ℂ) :
     Tendsto (fun n : ℕ => pochhammerProduct a n * (n : ℂ) ^ (a.map (fun x => 1 - x)).sum /
       (n.factorial : ℂ) ^ a.card) atTop (𝓝 (a.map fun x => (Gamma x)⁻¹).prod) := by
@@ -234,6 +246,7 @@ private theorem tendsto_pochhammerProduct_scaled (a : Multiset ℂ) :
       Multiset.card_cons, cpow_add _ _ hn₀, pow_succ]
     ring
 
+/-- Summing complementary parameters subtracts their sum from their count. -/
 private theorem sum_one_sub (a : Multiset ℂ) :
     (a.map (fun x => 1 - x)).sum = (a.card : ℂ) - a.sum := by
   induction a using Multiset.induction_on with
@@ -241,6 +254,7 @@ private theorem sum_one_sub (a : Multiset ℂ) :
   | @cons x a ih => simp only [Multiset.map_cons, Multiset.sum_cons, Multiset.card_cons,
       Nat.cast_add, Nat.cast_one, ih]; ring
 
+/-- The normalized quotient of rising factorial products has a finite limit. -/
 private theorem tendsto_pochhammerProduct_quotient {a b : Multiset ℂ} (hcard : a.card = b.card)
     (hsum : a.sum = b.sum) (hb : LowerParametersRegular b) :
     Tendsto (fun n : ℕ => pochhammerProduct a n / pochhammerProduct b n) atTop
@@ -258,6 +272,7 @@ private theorem tendsto_pochhammerProduct_quotient {a b : Multiset ℂ} (hcard :
     div_div_div_cancel_right₀ (pow_ne_zero _ hfac), mul_div_mul_right _ _ hp]
 
 
+/-- A power majorant eventually bounds the coefficient norms. -/
 private theorem eventually_coeff_norm_le_rpow {a b : Multiset ℂ}
     (hcard : a.card = b.card + 1) (hb : LowerParametersRegular b) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ‖generalizedHypergeometricCoeff a b n‖ ≤
@@ -280,6 +295,7 @@ private theorem eventually_coeff_norm_le_rpow {a b : Multiset ℂ}
     rw [Real.rpow_neg (Nat.cast_nonneg n), ← div_eq_mul_inv]
     exact (le_div_iff₀ hp).2 hn.le
 
+/-- A positive inverse power dominates the growth of the harmonic numbers. -/
 private theorem tendsto_nat_rpow_neg_mul_harmonic_succ (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun n : ℕ => (n : ℝ) ^ (-ε) * (harmonic (n + 1) : ℝ)) atTop (𝓝 0) := by
   have hp : Tendsto (fun n : ℕ => (n : ℝ) ^ (-ε)) atTop (𝓝 0) :=
@@ -308,6 +324,7 @@ private theorem tendsto_nat_rpow_neg_mul_harmonic_succ (ε : ℝ) (hε : 0 < ε)
   simp only [Function.comp_def, Nat.cast_add, Nat.cast_one]
   ring
 
+/-- Reversing the finite reciprocal sum gives the harmonic number. -/
 private theorem sum_reflected_inv_eq_harmonic (N : ℕ) :
     ∑ k ∈ range (N + 1), (((N - k : ℕ) + 1 : ℕ) : ℝ)⁻¹ = (harmonic (N + 1) : ℝ) := by
   calc

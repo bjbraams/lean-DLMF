@@ -153,10 +153,12 @@ theorem cot_div_two_I {t : ℂ} (ht : ∀ k : ℤ, t ≠ k) :
 /-- A path integral `∫_a^b F(p(s)) p'(s) ds` along a real parametrization `p`. -/
 private def pathInt (F : ℂ → ℂ) (p p' : ℝ → ℂ) (a b : ℝ) : ℂ := ∫ s in a..b, F (p s) * p' s
 
+/-- Circular arc integral in path notation. -/
 private lemma arcPathIntegral_eq_pathInt (F : ℂ → ℂ) (c a b : ℝ) :
     arcPathIntegral F c a b = pathInt F (fun θ => c * Complex.exp (I * θ))
       (fun θ => I * c * Complex.exp (I * θ)) a b := rfl
 
+/-- Imaginary segment integral in path notation. -/
 private lemma imagSegmentPathIntegral_eq_pathInt (F : ℂ → ℂ) (a b : ℝ) :
     imagSegmentPathIntegral F a b = pathInt F (fun y => I * y) (fun _ => I) a b := rfl
 
@@ -174,6 +176,7 @@ private lemma notInt_of_im {t : ℂ} (ht : t.im ≠ 0) : ∀ k : ℤ, t ≠ k :=
   rintro k rfl
   simp at ht
 
+/-- A noninteger argument has nontrivial exponential multiplier. -/
 private lemma exp_two_pi_I_ne_one {t : ℂ} (ht : ∀ k : ℤ, t ≠ k) :
     Complex.exp (2 * π * I * t) ≠ 1 := by
   intro h
@@ -182,11 +185,13 @@ private lemma exp_two_pi_I_ne_one {t : ℂ} (ht : ∀ k : ℤ, t ≠ k) :
   have hπ : (2 * π * I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, Complex.I_ne_zero]
   exact mul_left_cancel₀ hπ (by rw [hk]; ring)
 
+/-- The reciprocal exponential multiplier is also nontrivial. -/
 private lemma exp_neg_two_pi_I_ne_one {t : ℂ} (ht : ∀ k : ℤ, t ≠ k) :
     Complex.exp (-(2 * π * I * t)) ≠ 1 := by
   rw [Complex.exp_neg, Ne, inv_eq_one]
   exact exp_two_pi_I_ne_one ht
 
+/-- Cotangent of πt is continuous off the integers. -/
 private lemma continuousOn_cot_pi :
     ContinuousOn (fun t : ℂ => Complex.cot (π * t)) {t | ∀ k : ℤ, t ≠ k} := by
   simp only [Complex.cot_eq_cos_div_sin]
@@ -205,6 +210,7 @@ private lemma intervalIntegrable_cot_path {G : ℂ → ℂ} (hG : Continuous G) 
   (((hG.comp hp).continuousOn.mul (continuousOn_cot_pi.comp hp.continuousOn
     fun s hs => hS s hs)).mul hp'.continuousOn).intervalIntegrable
 
+/-- Additivity over adjacent parameter intervals. -/
 private lemma pathInt_add_adjacent {G : ℂ → ℂ} (hG : Continuous G) {p p' : ℝ → ℂ}
     (hp : Continuous p) (hp' : Continuous p') {a b c : ℝ}
     (hS : ∀ s ∈ uIcc a c, ∀ k : ℤ, p s ≠ k) (hb : b ∈ uIcc a c) :
@@ -264,10 +270,12 @@ private lemma pathInt_eq_sub {G Φ : ℂ → ℂ} (hG : Continuous G) (hΦ : ∀
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => (hΦ (p s)).comp s (hp s))
     (((hG.comp hpc).mul hp').intervalIntegrable a b)
 
+/-- Euler’s formula for a purely imaginary exponent. -/
 private lemma exp_I_mul_ofReal (θ : ℝ) :
     Complex.exp (I * θ) = (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * I := by
   rw [mul_comm, Complex.exp_mul_I, ← ofReal_cos, ← ofReal_sin]
 
+/-- Velocity of the circular arc. -/
 private lemma hasDerivAt_arc (c θ : ℝ) : HasDerivAt (fun θ : ℝ => (c : ℂ) * Complex.exp (I * θ))
     (I * c * Complex.exp (I * θ)) θ := by
   have := (((hasDerivAt_id (θ : ℂ)).const_mul I).cexp.const_mul (c : ℂ)).comp_ofReal
@@ -275,35 +283,44 @@ private lemma hasDerivAt_arc (c θ : ℝ) : HasDerivAt (fun θ : ℝ => (c : ℂ
   convert this using 1
   ring
 
+/-- Unit upward velocity on the imaginary axis. -/
 private lemma hasDerivAt_imag (y : ℝ) : HasDerivAt (fun y : ℝ => I * (y : ℂ)) I y := by
   simpa using ((hasDerivAt_id (y : ℂ)).const_mul I).comp_ofReal
 
+/-- Unit velocity along the real axis. -/
 private lemma hasDerivAt_real (y : ℝ) : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 y := by
   simpa using (hasDerivAt_id (y : ℂ)).comp_ofReal
 
+/-- A circular arc with nonnegative radius has constant norm. -/
 private lemma norm_arc (c θ : ℝ) (hc : 0 ≤ c) : ‖(c : ℂ) * Complex.exp (I * θ)‖ = c := by
   rw [norm_mul, mul_comm I, Complex.norm_exp_ofReal_mul_I, Complex.norm_real, mul_one,
     Real.norm_of_nonneg hc]
 
+/-- A nonzero purely imaginary point avoids the integers. -/
 private lemma notInt_imag {s : ℝ} (hs : s ≠ 0) : ∀ k : ℤ, I * (s : ℂ) ≠ k :=
   notInt_of_im (by simpa using hs)
 
+/-- Initial arc point on the real axis. -/
 private lemma arc_zero (c : ℝ) : (c : ℂ) * Complex.exp (I * ((0 : ℝ) : ℂ)) = c := by
   simp
 
+/-- Arc point after a quarter turn. -/
 private lemma arc_pi_div_two (c : ℝ) :
     (c : ℂ) * Complex.exp (I * ((π / 2 : ℝ) : ℂ)) = c * I := by
   rw [exp_I_mul_ofReal, Real.cos_pi_div_two, Real.sin_pi_div_two]
   simp
 
+/-- Arc point after a clockwise quarter turn. -/
 private lemma arc_neg_pi_div_two (c : ℝ) :
     (c : ℂ) * Complex.exp (I * ((-(π / 2) : ℝ) : ℂ)) = -(c * I) := by
   rw [exp_I_mul_ofReal, Real.cos_neg, Real.sin_neg]
   simp
 
+/-- Arc point after a half turn. -/
 private lemma arc_pi (c : ℝ) : (c : ℂ) * Complex.exp (I * ((π : ℝ) : ℂ)) = -c := by
   simp [exp_I_mul_ofReal]
 
+/-- Arc point after three quarter turns. -/
 private lemma arc_three_pi_div_two (c : ℝ) :
     (c : ℂ) * Complex.exp (I * ((3 * π / 2 : ℝ) : ℂ)) = -(c * I) := by
   rw [exp_I_mul_ofReal, show 3 * π / 2 = π / 2 + π by ring, Real.cos_add_pi, Real.sin_add_pi]

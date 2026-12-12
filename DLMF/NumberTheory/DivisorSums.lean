@@ -148,6 +148,21 @@ theorem sum_divisors_abs_moebius {n : ℕ} (hn : n ≠ 0) :
         cardFactors_apply_prime (Nat.prime_of_mem_primeFactors hp)]; rfl]]
   simp
 
+/-- The sum of μ(d) over square divisors d² of n is |μ(n)|.
+This is stronger than DLMF, which assumes `n > 0` in 27.6.4. Both sides vanish at zero. -/
+@[dlmf 27.6.E4 "stronger than DLMF: includes n = 0"]
+theorem sum_sq_dvd_moebius' (n : ℕ) :
+    ∑ d ∈ n.divisors with d ^ 2 ∣ n, μ d = |μ n| := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  exact sum_divisors_sq_dvd_moebius hn
+
+/-- DLMF 27.6.4: `∑_{d² ∣ n} μ(d) = |μ(n)|`. -/
+@[dlmf 27.6.E4]
+theorem sum_sq_dvd_moebius {n : ℕ} (_hn : n ≠ 0) :
+    ∑ d ∈ n.divisors with d ^ 2 ∣ n, μ d = |μ n| :=
+  sum_sq_dvd_moebius' n
+
 /-- `λ(d)/φ(d)` as a rational arithmetic function. -/
 @[expose]
 def liouvilleDivTotient : ArithmeticFunction ℚ :=
@@ -162,9 +177,13 @@ private lemma isMultiplicative_liouvilleDivTotient : liouvilleDivTotient.IsMulti
   push_cast
   rw [mul_div_mul_comm]
 
-/-- DLMF 27.6.5 (proof). -/
-private lemma sum_divisors_abs_moebius_div_totient_eq_div {n : ℕ} (hn : n ≠ 0) :
+/-- The sum of |μ(d)|/φ(d) over the divisors of n equals n/φ(n).
+This is stronger than DLMF, which assumes `n > 0` in 27.6.5. Both sides vanish at zero. -/
+@[dlmf 27.6.E5 "stronger than DLMF: includes n = 0"]
+theorem sum_divisors_abs_moebius_div_totient' (n : ℕ) :
     ∑ d ∈ n.divisors, (|μ d| : ℚ) / d.totient = n / n.totient := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
   have h := sum_divisors_moebius_mul (R := ℚ) liouvilleDivTotient
     isMultiplicative_liouvilleDivTotient hn
   have habs : ∀ d ∈ n.divisors, (|μ d| : ℚ) / d.totient =
@@ -201,8 +220,15 @@ private lemma sum_divisors_abs_moebius_div_totient_eq_div {n : ℕ} (hn : n ≠ 
     eq_div_iff h2, add_mul, div_mul_cancel₀ _ h2]
   ring
 
-/-- DLMF 27.6.6 (proof): group `m ≤ n` by `n/(m,n)`. -/
-private lemma sum_divisors_totientPowerSum_mul_pow (k n : ℕ) :
+/-- DLMF 27.6.5: `∑_{d∣n} |μ(d)|/φ(d) = n/φ(n)`. -/
+@[dlmf 27.6.E5]
+theorem sum_divisors_abs_moebius_div_totient {n : ℕ} (_hn : n ≠ 0) :
+    ∑ d ∈ n.divisors, (|μ d| : ℚ) / d.totient = n / n.totient :=
+  sum_divisors_abs_moebius_div_totient' n
+
+/-- DLMF 27.6.6: `∑_{d∣n} φ_k(d) (n/d)^k = 1^k + 2^k + ⋯ + n^k`. -/
+@[dlmf 27.6.E6]
+theorem sum_divisors_totientPowerSum (k n : ℕ) :
     ∑ d ∈ n.divisors, totientPowerSum k d * (n / d) ^ k = ∑ m ∈ Finset.Icc 1 n, m ^ k := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -263,34 +289,19 @@ private lemma sum_divisors_totientPowerSum_mul_pow (k n : ℕ) :
     rw [Nat.mem_divisors]
     exact ⟨Nat.div_dvd_of_dvd (Nat.gcd_dvd_right _ _), hn.ne'⟩
 
-/-- DLMF 27.6.4: `∑_{d² ∣ n} μ(d) = |μ(n)|`. -/
-@[dlmf 27.6.E4]
-theorem sum_sq_dvd_moebius {n : ℕ} (hn : n ≠ 0) :
-    ∑ d ∈ n.divisors with d ^ 2 ∣ n, μ d = |μ n| :=
-  sum_divisors_sq_dvd_moebius hn
-
-/-- DLMF 27.6.5: `∑_{d∣n} |μ(d)|/φ(d) = n/φ(n)`. -/
-@[dlmf 27.6.E5]
-theorem sum_divisors_abs_moebius_div_totient {n : ℕ} (hn : n ≠ 0) :
-    ∑ d ∈ n.divisors, (|μ d| : ℚ) / d.totient = n / n.totient :=
-  sum_divisors_abs_moebius_div_totient_eq_div hn
-
-/-- DLMF 27.6.6: `∑_{d∣n} φ_k(d) (n/d)^k = 1^k + 2^k + ⋯ + n^k`. -/
-@[dlmf 27.6.E6]
-theorem sum_divisors_totientPowerSum (k n : ℕ) :
-    ∑ d ∈ n.divisors, totientPowerSum k d * (n / d) ^ k = ∑ m ∈ Finset.Icc 1 n, m ^ k :=
-  sum_divisors_totientPowerSum_mul_pow k n
-
 /-- DLMF 27.6.8: `∑_{d∣n} J_k(d) = n^k`. -/
 @[dlmf 27.6.E8]
 theorem sum_divisors_jordanTotient (k : ℕ) {n : ℕ} (hn : 0 < n) :
     ∑ d ∈ n.divisors, jordanTotient k d = n ^ k :=
   sum_divisors_jordanTotient_eq_pow k hn
 
-/-- DLMF 27.6.7: `∑_{d∣n} μ(d) (n/d)^k = J_k(n)`; the Möbius inverse of 27.6.8. -/
-@[dlmf 27.6.E7]
-theorem sum_divisors_moebius_pow (k : ℕ) {n : ℕ} (hn : 0 < n) :
+/-- The Möbius convolution with the kth power gives the Jordan totient.
+This is stronger than DLMF, which assumes `n > 0` in 27.6.7. Both sides vanish at zero. -/
+@[dlmf 27.6.E7 "stronger than DLMF: includes n = 0"]
+theorem sum_divisors_moebius_pow' (k : ℕ) (n : ℕ) :
     ∑ d ∈ n.divisors, μ d * ((n / d : ℕ) : ℤ) ^ k = jordanTotient k n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [jordanTotient_zero_right]
   have h := (moebius_inversion (fun n ↦ (jordanTotient k n : ℤ)) (fun n ↦ (n : ℤ) ^ k)).mp
     (fun m hm ↦ by exact_mod_cast (sum_divisors_jordanTotient k hm).symm) n hn
   rw [h, ← Nat.sum_div_divisors n (fun d ↦ (μ d : ℤ) * ((n / d : ℕ) : ℤ) ^ k)]
@@ -298,6 +309,12 @@ theorem sum_divisors_moebius_pow (k : ℕ) {n : ℕ} (hn : 0 < n) :
   rw [Nat.div_div_self (Nat.dvd_of_mem_divisors hd) hn.ne']
   push_cast
   ring
+
+/-- DLMF 27.6.7: `∑_{d∣n} μ(d) (n/d)^k = J_k(n)`; the Möbius inverse of 27.6.8. -/
+@[dlmf 27.6.E7]
+theorem sum_divisors_moebius_pow (k : ℕ) {n : ℕ} (_hn : 0 < n) :
+    ∑ d ∈ n.divisors, μ d * ((n / d : ℕ) : ℤ) ^ k = jordanTotient k n :=
+  sum_divisors_moebius_pow' k n
 
 /-! ### §27.7 Lambert series as generating functions -/
 
@@ -371,8 +388,10 @@ private lemma hasSum_lambert_rows_and_diagonals (f : ℕ → ℂ) {x : ℂ} (hx 
     rw [dite_eq_left h0]
     simp only [hc, PNat.mk_coe, hy'.1]
 
-/-- DLMF 27.7.2 (proof). -/
-private lemma hasSum_lambertSeries_rows_and_diagonals (f : ℕ → ℂ) {x : ℂ} (hx : ‖x‖ < 1)
+/-- DLMF 27.7.2: for `|x| < 1`, if `∑ |f(n)| |x|ⁿ < ∞` the Lambert series converges absolutely
+and equals the power series `∑_{n≥1} (∑_{d∣n} f(d)) xⁿ`. -/
+@[dlmf 27.7.E2]
+theorem lambertSeries_hasSum (f : ℕ → ℂ) {x : ℂ} (hx : ‖x‖ < 1)
     (hf : Summable fun n : ℕ ↦ ‖f (n + 1)‖ * ‖x‖ ^ (n + 1)) :
     HasSum (fun n : ℕ ↦ f (n + 1) * x ^ (n + 1) / (1 - x ^ (n + 1))) (lambertSeries f x) ∧
       HasSum (fun n : ℕ ↦ (∑ d ∈ (n + 1).divisors, f d) * x ^ (n + 1)) (lambertSeries f x) := by
@@ -388,8 +407,9 @@ private lemma summable_natCast_succ_pow_mul_pow (k : ℕ) {r : ℝ} (hr0 : 0 ≤
     (by rw [Real.norm_of_nonneg hr0]; exact hr)
   exact (summable_nat_add_iff 1).mpr this
 
-/-- DLMF 27.7.3 (proof). -/
-private lemma hasSum_lambert_moebius {x : ℂ} (hx : ‖x‖ < 1) :
+/-- DLMF 27.7.3: `∑_{n≥1} μ(n) xⁿ/(1 - xⁿ) = x`, `|x| < 1`. -/
+@[dlmf 27.7.E3]
+theorem lambert_moebius {x : ℂ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ ↦ (μ (n + 1) : ℂ) * x ^ (n + 1) / (1 - x ^ (n + 1))) x := by
   have hr0 : 0 ≤ ‖x‖ := norm_nonneg x
   have hf : Summable fun n : ℕ ↦ ‖((μ (n + 1) : ℤ) : ℂ)‖ * ‖x‖ ^ (n + 1) := by
@@ -412,8 +432,9 @@ private lemma hasSum_lambert_moebius {x : ℂ} (hx : ‖x‖ < 1) :
   rw [h2.unique h3] at h1
   exact h1
 
-/-- DLMF 27.7.4 (proof). -/
-private lemma hasSum_lambert_totient {x : ℂ} (hx : ‖x‖ < 1) :
+/-- DLMF 27.7.4: `∑_{n≥1} φ(n) xⁿ/(1 - xⁿ) = x/(1 - x)²`, `|x| < 1`. -/
+@[dlmf 27.7.E4]
+theorem lambert_totient {x : ℂ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ ↦ ((n + 1).totient : ℂ) * x ^ (n + 1) / (1 - x ^ (n + 1)))
       (x / (1 - x) ^ 2) := by
   have hr0 : 0 ≤ ‖x‖ := norm_nonneg x
@@ -434,8 +455,10 @@ private lemma hasSum_lambert_totient {x : ℂ} (hx : ‖x‖ < 1) :
   rw [h2.unique h3] at h1
   exact h1
 
-/-- DLMF 27.7.5 (proof). -/
-private lemma hasSum_lambert_cpow (α : ℂ) {x : ℂ} (hx : ‖x‖ < 1) :
+/-- DLMF 27.7.5: `∑_{n≥1} n^α xⁿ/(1 - xⁿ) = ∑_{n≥1} σ_α(n) xⁿ`, `|x| < 1`, `α ∈ ℂ`; both series
+converge. -/
+@[dlmf 27.7.E5]
+theorem lambert_cpow (α : ℂ) {x : ℂ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ ↦ ((n + 1 : ℕ) : ℂ) ^ α * x ^ (n + 1) / (1 - x ^ (n + 1)))
       (∑' n : ℕ, sigmaCpow α (n + 1) * x ^ (n + 1)) ∧
       Summable fun n : ℕ ↦ sigmaCpow α (n + 1) * x ^ (n + 1) := by
@@ -455,8 +478,9 @@ private lemma hasSum_lambert_cpow (α : ℂ) {x : ℂ} (hx : ‖x‖ < 1) :
   rw [← h3.tsum_eq] at h1
   exact ⟨h1, h3.summable⟩
 
-/-- DLMF 27.7.6 (proof). -/
-private lemma hasSum_lambert_liouville {x : ℂ} (hx : ‖x‖ < 1) :
+/-- DLMF 27.7.6: `∑_{n≥1} λ(n) xⁿ/(1 - xⁿ) = ∑_{n≥1} x^{n²}`, `|x| < 1`. -/
+@[dlmf 27.7.E6]
+theorem lambert_liouville {x : ℂ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ ↦ (liouville (n + 1) : ℂ) * x ^ (n + 1) / (1 - x ^ (n + 1)))
       (∑' n : ℕ, x ^ ((n + 1) ^ 2)) := by
   have hr0 : 0 ≤ ‖x‖ := norm_nonneg x
@@ -502,43 +526,5 @@ private lemma hasSum_lambert_liouville {x : ℂ} (hx : ‖x‖ < 1) :
     simp only
     rw [Nat.sub_add_cancel hr1, sq, ← hr]
     omega
-
-/-- DLMF 27.7.2: for `|x| < 1`, if `∑ |f(n)| |x|ⁿ < ∞` the Lambert series converges absolutely
-and equals the power series `∑_{n≥1} (∑_{d∣n} f(d)) xⁿ`. -/
-@[dlmf 27.7.E2]
-theorem lambertSeries_hasSum (f : ℕ → ℂ) {x : ℂ} (hx : ‖x‖ < 1)
-    (hf : Summable fun n : ℕ ↦ ‖f (n + 1)‖ * ‖x‖ ^ (n + 1)) :
-    HasSum (fun n : ℕ ↦ f (n + 1) * x ^ (n + 1) / (1 - x ^ (n + 1))) (lambertSeries f x) ∧
-      HasSum (fun n : ℕ ↦ (∑ d ∈ (n + 1).divisors, f d) * x ^ (n + 1)) (lambertSeries f x) :=
-  hasSum_lambertSeries_rows_and_diagonals f hx hf
-
-/-- DLMF 27.7.3: `∑_{n≥1} μ(n) xⁿ/(1 - xⁿ) = x`, `|x| < 1`. -/
-@[dlmf 27.7.E3]
-theorem lambert_moebius {x : ℂ} (hx : ‖x‖ < 1) :
-    HasSum (fun n : ℕ ↦ (μ (n + 1) : ℂ) * x ^ (n + 1) / (1 - x ^ (n + 1))) x :=
-  hasSum_lambert_moebius hx
-
-/-- DLMF 27.7.4: `∑_{n≥1} φ(n) xⁿ/(1 - xⁿ) = x/(1 - x)²`, `|x| < 1`. -/
-@[dlmf 27.7.E4]
-theorem lambert_totient {x : ℂ} (hx : ‖x‖ < 1) :
-    HasSum (fun n : ℕ ↦ ((n + 1).totient : ℂ) * x ^ (n + 1) / (1 - x ^ (n + 1)))
-      (x / (1 - x) ^ 2) :=
-  hasSum_lambert_totient hx
-
-/-- DLMF 27.7.5: `∑_{n≥1} n^α xⁿ/(1 - xⁿ) = ∑_{n≥1} σ_α(n) xⁿ`, `|x| < 1`, `α ∈ ℂ`; both series
-converge. -/
-@[dlmf 27.7.E5]
-theorem lambert_cpow (α : ℂ) {x : ℂ} (hx : ‖x‖ < 1) :
-    HasSum (fun n : ℕ ↦ ((n + 1 : ℕ) : ℂ) ^ α * x ^ (n + 1) / (1 - x ^ (n + 1)))
-      (∑' n : ℕ, sigmaCpow α (n + 1) * x ^ (n + 1)) ∧
-      Summable fun n : ℕ ↦ sigmaCpow α (n + 1) * x ^ (n + 1) :=
-  hasSum_lambert_cpow α hx
-
-/-- DLMF 27.7.6: `∑_{n≥1} λ(n) xⁿ/(1 - xⁿ) = ∑_{n≥1} x^{n²}`, `|x| < 1`. -/
-@[dlmf 27.7.E6]
-theorem lambert_liouville {x : ℂ} (hx : ‖x‖ < 1) :
-    HasSum (fun n : ℕ ↦ (liouville (n + 1) : ℂ) * x ^ (n + 1) / (1 - x ^ (n + 1)))
-      (∑' n : ℕ, x ^ ((n + 1) ^ 2)) :=
-  hasSum_lambert_liouville hx
 
 end DLMF.NumberTheory

@@ -34,28 +34,36 @@ open scoped Real Topology Interval
 
 namespace DLMF.Confluent.IncompleteGammaAsymptotics
 
+/-- Taylor coefficient of the derivative of the inverse logarithmic map. -/
 private def diagonalTaylorCoeff (n : ℕ) : ℂ :=
   iteratedDeriv n (deriv gammaUniformInverseLog) 0 / n.factorial
 
+/-- Half integer exponent (n + 1)/2 in Watson’s lemma. -/
 private def diagonalPower (n : ℕ) : ℂ := ((n : ℂ) + 1) / 2
 
+/-- Complex ray direction with modulus √2 and half angle. -/
 private def diagonalRayUnit (y : ℝ) : ℂ := (Real.sqrt 2 : ℂ) * exp ((y / 2 : ℝ) * I)
 
+/-- The diagonal ray direction is nonzero. -/
 private theorem diagonalRayUnit_ne_zero (y : ℝ) : diagonalRayUnit y ≠ 0 :=
   mul_ne_zero (ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num)).ne') (exp_ne_zero _)
 
+/-- Taylor coefficient after parametrizing the diagonal ray. -/
 private def diagonalRayCoeff (y : ℝ) (n : ℕ) : ℂ :=
   diagonalRayUnit y ^ n / diagonalRayUnit y * diagonalTaylorCoeff n
 
+/-- Factor a diagonal ray point into radius and direction. -/
 private theorem diagonalRayPoint_eq (y r : ℝ) :
     diagonalRayPoint y r = diagonalRayUnit y * (Real.sqrt r : ℂ) := by
   rw [diagonalRayPoint, diagonalRayUnit, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), ofReal_mul]
   ring
 
+/-- The Watson exponents have positive real part. -/
 private theorem diagonalPower_pos (n : ℕ) : 0 < (diagonalPower n).re := by
   simp only [diagonalPower, div_ofNat_re, add_re, natCast_re, one_re]
   positivity
 
+/-- Express the real Watson power using a square root. -/
 private theorem rpow_diagonalPower {r : ℝ} (hr : 0 < r) (n : ℕ) :
     r ^ ((diagonalPower n).re - 1) = Real.sqrt r ^ n / Real.sqrt r := by
   have he : (diagonalPower n).re - 1 = (1 / 2) * (n : ℝ) - 1 / 2 := by
@@ -63,24 +71,28 @@ private theorem rpow_diagonalPower {r : ℝ} (hr : 0 < r) (n : ℕ) :
     ring
   rw [he, Real.rpow_sub hr, Real.rpow_mul hr.le, Real.rpow_natCast, Real.sqrt_eq_rpow]
 
+/-- Express the complex Watson power using a square root. -/
 private theorem cpow_diagonalPower {r : ℝ} (hr : 0 < r) (n : ℕ) :
     (r : ℂ) ^ (diagonalPower n - 1) = (Real.sqrt r : ℂ) ^ n / (Real.sqrt r : ℂ) := by
   have he : diagonalPower n - 1 = (↑((diagonalPower n).re - 1) : ℂ) := by
     apply Complex.ext <;> simp [diagonalPower, div_ofNat_re, div_ofNat_im]
   rw [he, ← Complex.ofReal_cpow hr.le, rpow_diagonalPower hr, ofReal_div, ofReal_pow]
 
+/-- Positive radii give nonzero diagonal ray points. -/
 private theorem diagonalRayPoint_ne_zero (y : ℝ) {r : ℝ} (hr : 0 < r) :
     diagonalRayPoint y r ≠ 0 := by
   rw [diagonalRayPoint_eq y r]
   exact mul_ne_zero (diagonalRayUnit_ne_zero y)
     (ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hr).ne')
 
+/-- Separate phase and radius in the diagonal ray power. -/
 private theorem diagonalRayPower_eq {y r : ℝ} (hr : 0 < r) (n : ℕ) :
     (r : ℂ) ^ (diagonalPower n - 1) * diagonalRayCoeff y n =
       diagonalTaylorCoeff n * diagonalRayPoint y r ^ n / diagonalRayPoint y r := by
   rw [diagonalRayCoeff, cpow_diagonalPower hr, diagonalRayPoint_eq y r, mul_pow]
   field_simp [diagonalRayUnit_ne_zero y, ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hr).ne']
 
+/-- Taylor remainder bound for the diagonal ray density. -/
 private theorem isBigO_diagonalRayDensity_sub_sum {y : ℝ} (hy : |y| < 3 * π / 2)
     (N : ℕ) :
     (fun r : ℝ => diagonalRayDensity y r - ∑ n ∈ Finset.range N,
@@ -121,6 +133,7 @@ private theorem isBigO_diagonalRayDensity_sub_sum {y : ℝ} (hy : |y| < 3 * π /
       exact hCr
     _ = _ := by rw [mul_div_assoc, hpow, mul_assoc]
 
+/-- Watson expansion of the diagonal integral. -/
 private theorem hasAsymptoticExpansion_diagonalWatson {y δ : ℝ}
     (hy : |y| < 3 * π / 2) (hδ : 0 < δ) :
     HasAsymptoticExpansion (sectorAtTop δ)
@@ -171,6 +184,7 @@ by their Laplace moments. -/
 @[irreducible] def diagonalCoeff (n : ℕ) : ℂ :=
   Gamma (diagonalPower n) * diagonalRayCoeff 0 n
 
+/-- Extract the angular phase of each ray coefficient. -/
 private theorem diagonalRayCoeff_phase (y : ℝ) (n : ℕ) :
     exp ((1 - diagonalPower n) * y * I) * diagonalRayCoeff y n = diagonalRayCoeff 0 n := by
   let S : ℂ := Real.sqrt 2
@@ -191,6 +205,7 @@ private theorem diagonalRayCoeff_phase (y : ℝ) (n : ℕ) :
           exp ((y / 2 : ℝ) * I)) := by field_simp [hS, exp_ne_zero]
     _ = _ := by rw [hφ, div_self (exp_ne_zero _), mul_one]
 
+/-- Diagonal expansion on a strip in logarithmic coordinates. -/
 private theorem hasAsymptoticExpansion_diagonal_logStrip {y d : ℝ}
     (hy : |y| < 3 * π / 2) (hd : 0 < d) :
     HasAsymptoticExpansion (logStripAtTop y d)
@@ -222,6 +237,7 @@ private theorem hasAsymptoticExpansion_diagonal_logStrip {y d : ℝ}
     rw [upperIncompleteGammaOnLog_diagonal_eq_rayLaplace hy hw', diagonalRayLaplace,
       exp_add w _, exp_add (exp w * w - exp w), mul_assoc]
 
+/-- Cover the logarithmic sector by diagonal strips. -/
 private theorem logSector_le_sup_diagonal_strips {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π) :
     let d := min δ (2 * π - δ)
     let a := 3 * π / 2 - d / 2
@@ -292,6 +308,7 @@ theorem hasAsymptoticExpansion_diagonal_logSector {δ : ℝ}
     (by simpa only [abs_neg] using hθ) hsmall
   exact (((h₁.sup h₂).sup h₃).sup h₄).mono (logSector_le_sup_diagonal_strips hδ hδ')
 
+/-- Identify the Taylor coefficients of the diagonal density. -/
 private theorem diagonalTaylorCoeff_eq (n : ℕ) :
     diagonalTaylorCoeff n = (n + 1 : ℂ) * gammaUniformAlpha (n + 1) -
       if n = 1 then 1 else 0 := by
@@ -345,6 +362,7 @@ theorem diagonalCoeff_eq_moment (n : ℕ) :
   rw [diagonalTaylorCoeff_eq]
   simp only [zero_div, ofReal_zero, zero_mul, exp_zero, mul_one, mul_assoc]
 
+/-- The first six diagonal Taylor coefficients. -/
 private theorem diagonalTaylorCoeff_lt_six {n : ℕ} (hn : n < 6) :
     diagonalTaylorCoeff n = ([1, -1 / 3, 1 / 12, -2 / 135, 1 / 864, 1 / 2835] : List ℂ)[n]! := by
   have h3 := gammaUniformAlpha_printed 0 (by decide)

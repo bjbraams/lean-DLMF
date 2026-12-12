@@ -27,13 +27,16 @@ open scoped ENNReal InnerProductSpace Real Topology
 
 namespace DLMF.AlgebraicAnalytic
 
+/-- Difference of the sharply truncated Hilbert kernel and the conjugate Poisson kernel. -/
 private def hilbertCutoffDifference (y u : ℝ) : ℝ :=
   π⁻¹ * (({u | y < |u|} : Set ℝ).indicator (fun u => u⁻¹) u - u / (u^2 + y^2))
 
+/-- The cutoff difference is measurable at every height. -/
 private lemma measurable_hilbertCutoffDifference (y : ℝ) : Measurable (hilbertCutoffDifference y) :=
   (((measurable_id.inv.indicator (measurableSet_lt measurable_const continuous_abs.measurable)).sub
     (measurable_id.div ((measurable_id.pow_const 2).add_const (y^2)))).const_mul _)
 
+/-- Both kernels are odd, hence so is their difference. -/
 private lemma hilbertCutoffDifference_neg (y u : ℝ) :
     hilbertCutoffDifference y (-u) = -hilbertCutoffDifference y u := by
   unfold hilbertCutoffDifference
@@ -42,6 +45,7 @@ private lemma hilbertCutoffDifference_neg (y u : ℝ) :
     ring
   · simp [Set.indicator, hu, abs_neg, neg_div]
 
+/-- The Poisson kernel dominates the absolute cutoff error at positive height. -/
 private lemma abs_hilbertCutoffDifference_le (x t : ℝ) {y : ℝ} (hy : 0 < y) :
     |hilbertCutoffDifference y (t - x)| ≤ Real.poissonKernelLine x y t := by
   generalize hu : t - x = u
@@ -63,6 +67,7 @@ private lemma abs_hilbertCutoffDifference_le (x t : ℝ) {y : ℝ} (hy : 0 < y) 
       abs_neg, abs_div, abs_of_pos hpos, div_le_div_iff_of_pos_right hpos]
     exact le_of_not_gt h
 
+/-- The Poisson average of the norm of the increment is finite for square-integrable data. -/
 private lemma integrable_poisson_mul_norm_sub {f : ℝ → ℂ} (hf : MemLp f 2) (x : ℝ)
     {y : ℝ} (hy : 0 < y) :
     Integrable (fun t => Real.poissonKernelLine x y t * ‖f t - f x‖) := by
@@ -80,6 +85,7 @@ private lemma integrable_poisson_mul_norm_sub {f : ℝ → ℂ} (hf : MemLp f 2)
   rw [← mul_add]
   exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (Real.poissonKernelLine_nonneg x hy t)
 
+/-- Bound the Poisson approximation error by the Poisson average of the norm of the increment. -/
 private lemma norm_integral_poisson_sub_le {f : ℝ → ℂ} (hf : MemLp f 2) (x : ℝ)
     {y : ℝ} (hy : 0 < y) :
     ‖(∫ t, (Real.poissonKernelLine x y t : ℂ) * f t) - f x‖ ≤
@@ -100,6 +106,7 @@ private lemma norm_integral_poisson_sub_le {f : ℝ → ℂ} (hf : MemLp f 2) (x
   exact le_of_eq (congrArg (fun r : ℝ => r * ‖f t - f x‖)
     (Complex.norm_of_nonneg (Real.poissonKernelLine_nonneg x hy t)))
 
+/-- Oddness cancels the translated cutoff error over the whole line. -/
 private lemma integral_hilbertCutoffDifference_eq_zero (x y : ℝ) :
     (∫ t, hilbertCutoffDifference y (t - x)) = 0 := by
   let D := hilbertCutoffDifference y
@@ -116,6 +123,7 @@ private lemma integral_hilbertCutoffDifference_eq_zero (x y : ℝ) :
     simpa only [MeasurableEquiv.coe_addRight, Function.comp_apply, sub_eq_add_neg] using hs
   exact he.trans hz
 
+/-- The cutoff error at positive height is integrable. -/
 private lemma integrable_hilbertCutoffDifference (x : ℝ) {y : ℝ} (hy : 0 < y) :
     Integrable (fun t => (hilbertCutoffDifference y (t - x) : ℂ)) := by
   refine (Real.integrable_poissonKernelLine x hy).mono'
@@ -124,6 +132,7 @@ private lemma integrable_hilbertCutoffDifference (x : ℝ) {y : ℝ} (hy : 0 < y
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact abs_hilbertCutoffDifference_le x t hy
 
+/-- Multiplication by square-integrable data gives an integrable cutoff error. -/
 private lemma integrable_hilbertCutoffDifference_mul {f : ℝ → ℂ} (hf : MemLp f 2) (x : ℝ)
     {y : ℝ} (hy : 0 < y) : Integrable (fun t => (hilbertCutoffDifference y (t - x) : ℂ) * f t) := by
   have hP := (Real.memLp_ofReal_poissonKernelLine x hy).norm
@@ -134,6 +143,7 @@ private lemma integrable_hilbertCutoffDifference_mul {f : ℝ → ℂ} (hf : Mem
   exact mul_le_mul_of_nonneg_right ((abs_hilbertCutoffDifference_le x t hy).trans_eq
     (Complex.norm_of_nonneg (Real.poissonKernelLine_nonneg x hy t)).symm) (norm_nonneg _)
 
+/-- The cutoff error measures the difference between the two regularizations. -/
 private lemma hilbertTruncated_eq_integral_cutoffDifference {f : ℝ → ℂ} (hf : MemLp f 2)
     (x : ℝ) {y : ℝ} (hy : 0 < y) :
     hilbertTruncated f x y = (∫ t, (hilbertCutoffDifference y (t - x) : ℂ) * f t) +
@@ -157,6 +167,7 @@ private lemma hilbertTruncated_eq_integral_cutoffDifference {f : ℝ → ℂ} (h
     push_cast
     ring
 
+/-- The Poisson average of the increment bounds the truncation error after cancellation. -/
 private lemma norm_hilbertTruncated_sub_conjugatePoisson_le {f : ℝ → ℂ} (hf : MemLp f 2)
     (x : ℝ) {y : ℝ} (hy : 0 < y) :
     ‖hilbertTruncated f x y - (∫ t, (Real.conjugatePoissonKernelLine x y t : ℂ) * f t)‖ ≤
@@ -173,6 +184,7 @@ private lemma norm_hilbertTruncated_sub_conjugatePoisson_le {f : ℝ → ℂ} (h
   rw [← mul_sub, norm_mul, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (abs_hilbertCutoffDifference_le x t hy) (norm_nonneg _)
 
+/-- Poisson averages of the norm of the increment tend to zero almost everywhere. -/
 private lemma ae_tendsto_norm_sub_for_memLp {f : ℝ → ℂ} (hf : MemLp f 2) :
     ∀ᵐ x ∂volume,
       Tendsto (fun y : ℝ => ∫ t, Real.poissonKernelLine x y t * ‖f t - f x‖) (𝓝[>] 0) (𝓝 0) := by
@@ -185,6 +197,7 @@ private lemma ae_tendsto_norm_sub_for_memLp {f : ℝ → ℂ} (hf : MemLp f 2) :
   dsimp only
   rw [ht, hx]
 
+/-- The conjugate Poisson integral is a Poisson regularization of the signed Riesz transform. -/
 private lemma integral_mul_conjugatePoisson_eq_poisson_riesz_of_memLp {f : ℝ → ℂ} (hf : MemLp f 2)
     (x : ℝ) {y : ℝ} (hy : 0 < y) :
     ∫ t, (Real.conjugatePoissonKernelLine x y t : ℂ) * f t =
@@ -195,6 +208,7 @@ private lemma integral_mul_conjugatePoisson_eq_poisson_riesz_of_memLp {f : ℝ �
       (hf.toLp f) x hy)
   rw [ht]
 
+/-- Vanishing Poisson oscillation transfers convergence to the sharp truncations. -/
 private lemma tendsto_hilbertTruncated_of_poisson_norm_sub {f g : ℝ → ℂ} (hf : MemLp f 2)
     (hg : MemLp g 2) (hfg : ⇑(-TauCeti.rieszTransform ℂ (1 : ℝ) (hf.toLp f)) =ᵐ[volume] g)
     (x : ℝ)
@@ -219,6 +233,7 @@ private lemma tendsto_hilbertTruncated_of_poisson_norm_sub {f g : ℝ → ℂ} (
     _ ≤ _ := add_le_add (norm_hilbertTruncated_sub_conjugatePoisson_le hf x hy)
       (by rw [hC]; exact norm_integral_poisson_sub_le hg x hy)
 
+/-- Almost everywhere the sharp truncations converge to the signed Riesz transform. -/
 private lemma ae_tendsto_hilbertTruncated_riesz {f : ℝ → ℂ} (hf : MemLp f 2) :
     ∀ᵐ x ∂volume, Tendsto (hilbertTruncated f x) (𝓝[>] 0)
       (𝓝 ((-TauCeti.rieszTransform ℂ (1 : ℝ) (hf.toLp f)) x)) := by
@@ -256,6 +271,7 @@ theorem ae_tendsto_hilbertTruncated_of_memLp_two {f : ℝ → ℂ} (hf : MemLp f
     with x h hx
   exact hx ▸ h
 
+/-- The integral of the squared pointwise norm is the squared L² norm. -/
 private lemma integral_sq_norm_Lp_eq_sq_norm (F : Lp ℂ 2 (volume : Measure ℝ)) :
     (∫ t, ‖F t‖ ^ 2) = ‖F‖ ^ 2 := by
   have he (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = ⟪z, z⟫_ℂ := by

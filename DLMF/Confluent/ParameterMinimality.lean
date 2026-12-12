@@ -256,7 +256,7 @@ private lemma lowerParameterDensity_moment {a c z : ℝ} (ha : 0 < a) (hz : 0 < 
   have haC : 0 < (a : ℂ).re := by simpa only [ofReal_re]
   have hzC : 0 < (z : ℂ).re := by simpa only [ofReal_re]
   have hiK : IntegrableOn K (Ioi 0) := by
-    refine IntegrableOn.congr_fun (kummerU_laplace_integrable
+    refine IntegrableOn.congr_fun (integrable_kummerU_laplace
       (b := (c : ℂ) + (n + 1 : ℕ)) haC hzC).norm
       (fun t ht => ?_) measurableSet_Ioi
     have ht₀ : 0 < t := ht

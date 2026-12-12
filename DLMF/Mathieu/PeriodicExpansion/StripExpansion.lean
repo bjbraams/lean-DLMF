@@ -28,6 +28,7 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- The signed periodic Mathieu expansion sums to the function on a closed inner strip. -/
 private theorem hasSum_periodicMathieu_closedStrip {f : ℂ → ℂ} {c s : ℝ} (hs : 0 ≤ s)
     (hsc : s < c) (hf : DifferentiableOn ℂ f (periodicStrip c))
     (hper : ∀ z ∈ periodicStrip c, f (z + 2 * π) = f z) (q : ℝ) :
@@ -56,11 +57,13 @@ private theorem hasSum_periodicMathieu_closedStrip {f : ℂ → ℂ} {c s : ℝ}
   exact ⟨hsum.congr_fun (fun n => (hterm n).symm), fun n => (hterm n).symm ▸
     norm_periodicModeEvaluation_le hz (L n x • V n)⟩
 
+/-- The period coefficient times its Mathieu mode at a natural index. -/
 private def periodicMathieuNatTerm (q : ℝ) (f : ℂ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ((1 / π : ℂ) * ∫ t in (0 : ℝ)..2 * π, f t * mathieuCe n t q) * mathieuCe n z q +
     if n = 0 then 0 else
       ((1 / π : ℂ) * ∫ t in (0 : ℝ)..2 * π, f t * mathieuSe n t q) * mathieuSe n z q
 
+/-- Grouping opposite signed indices gives the natural-index contribution. -/
 private theorem periodicMathieuNatTerm_eq_signed (q : ℝ) (f : ℂ → ℂ) (z : ℂ) (n : ℕ) :
     periodicMathieuNatTerm q f n z =
       periodicMathieuExpansionCoeff q f n * periodicMathieuMode q n z +
@@ -74,6 +77,7 @@ private theorem periodicMathieuNatTerm_eq_signed (q : ℝ) (f : ℂ → ℂ) (z 
   simp only [periodicMathieuNatTerm, periodicMathieuMode, periodicMathieuExpansionCoeff,
     h₀, h₁, hn, ↓reduceIte, Int.natAbs_neg, Int.natAbs_natCast]
 
+/-- The natural-index expansion sums to the function on a closed inner strip. -/
 private theorem hasSum_periodicMathieuNat_closedStrip {f : ℂ → ℂ} {c s : ℝ} (hs : 0 ≤ s)
     (hsc : s < c) (hf : DifferentiableOn ℂ f (periodicStrip c))
     (hper : ∀ z ∈ periodicStrip c, f (z + 2 * π) = f z) (q : ℝ) :
@@ -105,6 +109,7 @@ private theorem hasSum_periodicMathieuNat_closedStrip {f : ℂ → ℂ} {c s : �
     exact hB₀ _
   · exact hN _
 
+/-- A compact subset of the open strip lies in a narrower closed strip. -/
 private theorem exists_periodic_closedStrip_of_isCompact {c : ℝ} (hc : 0 < c) {K : Set ℂ}
     (hK : IsCompact K) (hsub : K ⊆ periodicStrip c) :
     ∃ s : ℝ, 0 ≤ s ∧ s < c ∧ ∀ z ∈ K, |z.im| ≤ s := by
@@ -120,6 +125,7 @@ private theorem exists_periodic_closedStrip_of_isCompact {c : ℝ} (hc : 0 < c) 
   exact ⟨s, hs.2 hS₀, hbound, fun z hz => hs.2
     (mem_image_of_mem _ (mem_insert_of_mem _ hz))⟩
 
+/-- The periodic Mathieu expansion recovers the function inside its holomorphic strip. -/
 private theorem hasSum_periodicMathieu_expansion {f : ℂ → ℂ} {c : ℝ} (hc : 0 < c)
     (hf : DifferentiableOn ℂ f (periodicStrip c))
     (hper : ∀ z ∈ periodicStrip c, f (z + 2 * π) = f z) (q : ℝ) :

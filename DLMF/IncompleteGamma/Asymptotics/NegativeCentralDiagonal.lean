@@ -48,10 +48,12 @@ def negativeCentralScaled (a x : ℝ) : ℂ :=
 @[expose]
 def negativeCentralSine (a : ℝ) : ℂ := (Real.sin (π * a) : ℂ) / π
 
+/-- Adding πi to the logarithm reverses the sign after exponentiation. -/
 private theorem exp_log_add_pi_mul_I {x : ℝ} (hx : 0 < x) :
     exp ((Real.log x : ℂ) + π * I) = -(x : ℂ) := by
   rw [Complex.exp_add, Complex.exp_pi_mul_I, ← ofReal_exp, Real.exp_log hx, mul_neg_one]
 
+/-- Reflection rewrites reciprocal Gamma at one minus the argument. -/
 private theorem inverse_Gamma_one_sub {a : ℝ} (ha : 0 < a)
     (hα : ∀ n : ℕ, (1 : ℂ) - a ≠ -(n : ℂ)) :
     (Gamma (1 - (a : ℂ)))⁻¹ = negativeCentralSine a * Gamma a := by
@@ -74,6 +76,7 @@ private theorem inverse_Gamma_one_sub {a : ℝ} (ha : 0 < a)
   rw [mul_comm (a : ℂ) (π : ℂ)]
   linear_combination -hr'
 
+/-- Reflection separates the exponential term in the negative central scaling. -/
 private theorem negativeCentralScaled_eq_reflected {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     negativeCentralScaled a x = -exp (π * I * a) +
       (negativeCentralSine a * Gamma a) * exp (π * I * a) *
@@ -183,6 +186,7 @@ theorem isBigO_gammaScaled_sub_one :
   rw [DLMF.Gamma.scaledGamma_ofReal_eq_exp_binetIntegral ha,
     IncompleteGammaUniform.gammaScaled_ofReal ha, ofReal_exp]
 
+/-- A positive square root equals the exponential of half the logarithm. -/
 private theorem sqrt_as_exp_half_log {a : ℝ} (ha : 0 < a) :
     (Real.sqrt a : ℂ) = exp ((Real.log a : ℂ) / 2) := by
   rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos ha, ofReal_exp]
@@ -222,10 +226,12 @@ theorem Gamma_mul_exp_negativeCentral {a : ℝ} (ha : 0 < a) (x : ℝ) :
     _ = _ := by rw [Complex.exp_add]; unfold S; ring
 
 
+/-- The normalized upper incomplete Gamma value on the negative diagonal. -/
 private def negativeDiagonalQ (a : ℝ) : ℂ :=
   -exp (π * I * a) * Gamma ((a : ℂ) + 1) / (2 * π * I) *
     upperIncompleteGammaOnLog (-a) ((Real.log a : ℂ) + π * I) - 1 / 2
 
+/-- The negative central scaling specializes to the normalized diagonal value. -/
 private theorem negativeCentralScaled_diagonal_eq {a : ℝ} (ha : 0 < a) :
     negativeCentralScaled a a + (Real.cos (π * a) : ℂ) =
       2 * I * (Real.sin (π * a) : ℂ) * negativeDiagonalQ a +
@@ -272,6 +278,7 @@ private theorem negativeCentralScaled_diagonal_eq {a : ℝ} (ha : 0 < a) :
       field_simp [hπ]
       ring
 
+/-- Real logarithms tend to infinity inside a positive logarithmic sector. -/
 private theorem tendsto_ofReal_log_logSector :
     Tendsto (fun a : ℝ => (Real.log a : ℂ)) atTop (logSector (π - π / 2)) := by
   refine tendsto_logSector_iff.mpr ⟨?_, ?_⟩
@@ -282,6 +289,7 @@ private theorem tendsto_ofReal_log_logSector :
       simp only [ofReal_im, abs_zero]
       linarith [Real.pi_pos]
 
+/-- The negative diagonal approximation has a controlled asymptotic error. -/
 private theorem isBigO_negativeDiagonalQ_sub :
     (fun a : ℝ => negativeDiagonalQ a - I / (3 * Real.sqrt (2 * π) * Real.sqrt a)) =O[atTop]
       (fun a : ℝ => (a : ℂ)⁻¹) := by

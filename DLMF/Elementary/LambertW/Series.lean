@@ -575,7 +575,7 @@ private lemma exists_bound_lambertW_log_integrand {z : ℂ} (hz : z ∈ lambertP
 
 /-- The rational principal-branch integral is convergent on the stated domain. -/
 @[dlmf 4.13.E15]
-theorem lambertW_integral_rational_integrable {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
+theorem integrable_lambertW_integral_rational {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
     IntervalIntegrable (fun t : ℝ =>
       (((1 - t * Real.cos t / Real.sin t) ^ 2 + t ^ 2 : ℝ) : ℂ) /
         (z + t * Real.exp (-t * Real.cos t / Real.sin t) / Real.sin t))
@@ -589,7 +589,7 @@ theorem lambertW_integral_rational_integrable {z : ℂ} (hz : z ∈ lambertPrinc
 
 /-- The logarithmic principal-branch integral is convergent on the stated domain. -/
 @[dlmf 4.13.E16]
-theorem lambertW_integral_log_integrable {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
+theorem integrable_lambertW_integral_log {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
     IntervalIntegrable (fun t : ℝ =>
       Complex.log (1 + z * (Real.sin t / t * Real.exp (t * Real.cos t / Real.sin t) : ℝ)))
       MeasureTheory.volume 0 Real.pi := by
@@ -857,6 +857,7 @@ private lemma ofReal_lambertIntegralWeight_eq_binetPathF {t : ℝ} (ht : t ∈ I
 private def lambertIntegralPhaseFactor (t : ℝ) : ℝ :=
   (1 - t * Real.cos t / Real.sin t) ^ 2 + t ^ 2
 
+/-- Differentiate the complex embedding of the real Lambert integral weight. -/
 private lemma hasDerivAt_ofReal_lambertIntegralWeight {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
     HasDerivAt (fun s : ℝ => (lambertIntegralWeight s : ℂ))
       ((-lambertIntegralWeight t * lambertIntegralPhaseFactor t / t : ℝ) : ℂ) t := by
@@ -938,14 +939,14 @@ theorem lambertW_integral_rational {z : ℂ} (hz : z ∈ lambertPrincipalDomain)
   have hR : IntervalIntegrable (lambertIntegralRational z) volume 0 π := by
     unfold lambertIntegralRational lambertIntegralDenominator lambertIntegralPhaseFactor
     simp only [ofReal_div, ofReal_mul]
-    exact lambertW_integral_rational_integrable hz
+    exact integrable_lambertW_integral_rational hz
   have hLg : ∀ t ∈ Ioo (0 : ℝ) π, lambertIntegralLog z t = Complex.log (1 + z *
       (Real.sin t / t * Real.exp (t * Real.cos t / Real.sin t) : ℝ)) := by
     intro t ht
     dsimp only [lambertIntegralLog]
     rw [lambertIntegralWeight_eq ht]
   have hg : IntervalIntegrable (lambertIntegralLog z) volume 0 π := by
-    have h := lambertW_integral_log_integrable hz
+    have h := integrable_lambertW_integral_log hz
     rw [intervalIntegrable_iff_integrableOn_Ioo_of_le Real.pi_pos.le] at h ⊢
     exact h.congr_fun (fun t ht => (hLg t ht).symm) measurableSet_Ioo
   have h₀w : Tendsto (fun t => (lambertIntegralWeight t : ℂ)) (𝓝[>] 0) (𝓝 (Complex.exp 1)) :=
@@ -1068,7 +1069,7 @@ theorem lambertW_other_logarithmic_growth (k : ℤ) (hk : k ≠ 0) :
   exact div_le_div_of_nonneg_right (key z hz hL1) hpos.le
 
 /-- Differential of the inverse substitution `z=w exp w` used in Lambert integrals. -/
-theorem lambert_forward_hasDerivAt (w : ℂ) :
+theorem hasDerivAt_lambert_forward (w : ℂ) :
     HasDerivAt (fun w : ℂ => w * Complex.exp w) ((w + 1) * Complex.exp w) w := by
   simpa only [id_eq, Pi.mul_apply, one_mul, add_mul, add_comm] using
     (hasDerivAt_id w).fun_mul (Complex.hasDerivAt_exp w)

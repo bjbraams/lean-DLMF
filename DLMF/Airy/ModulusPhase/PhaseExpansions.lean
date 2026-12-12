@@ -199,7 +199,7 @@ theorem ModulusPhase.sqrt_eq {s m : ℝ} (hs : 0 < s) (hm : 0 ≤ m) (a : ℝ) :
   ring_nf
 
 /-- The phase `θ(-s)` has derivative `1/(π M(-s)²)`. -/
-theorem ModulusPhase.phase_hasDerivAt (s : ℝ) :
+theorem ModulusPhase.hasDerivAt_phase (s : ℝ) :
     HasDerivAt (fun s => airyPhase (-s)) (1 / (π * airyModulus (-s) ^ 2)) s := by
   convert (hasDerivAt_airyPhase (-s)).comp s (hasDerivAt_neg s) using 1 <;> first | rfl | ring
 
@@ -225,7 +225,7 @@ theorem ModulusPhase.phase_expansion_s : ∃ L,
     ∀ N : ℕ, (fun s => airyPhase (-s) - L - ∑ k ∈ Finset.range N,
       2 / 3 * s ^ (3 / 2 : ℝ) * (-s) ^ (-(3 * k : ℤ)) * airyPhaseCoeff k) =O[atTop]
       (fun s => 2 / 3 * s ^ (3 / 2 : ℝ) * (-s) ^ (-(3 * N : ℤ))) := by
-  obtain ⟨L, hL, hN⟩ := ModulusPhase.expansion_of_deriv (fun s _ => ModulusPhase.phase_hasDerivAt s)
+  obtain ⟨L, hL, hN⟩ := ModulusPhase.expansion_of_deriv (fun s _ => ModulusPhase.hasDerivAt_phase s)
     ModulusPhase.phase_integrand
   refine ⟨L, by simpa [airyReciprocalCoeff] using hL, fun N => ?_⟩
   simpa [airyPhaseCoeff] using hN N
@@ -238,10 +238,10 @@ private lemma ModulusPhase.phase_limit_bounds {L : ℝ}
   have h := ModulusPhase.limit_bounds (E := fun s => airyPhase (-s) - 2 / 3 * s ^ (3 / 2 : ℝ))
     (e := fun s => 1 / (π * airyModulus (-s) ^ 2) - s ^ (1 / 2 : ℝ)) (a := 0) (b := 32 / 27)
     (K := 5 / 27)
-    (((airyPhase_continuous.comp continuous_neg).sub
+    (((continuous_airyPhase.comp continuous_neg).sub
       (continuous_const.mul (Real.continuous_rpow_const (by norm_num)))).continuousOn)
     (fun s hs => by
-      convert (ModulusPhase.phase_hasDerivAt s).sub
+      convert (ModulusPhase.hasDerivAt_phase s).sub
         ((Real.hasDerivAt_rpow_const (p := 3 / 2) (Or.inl hs.ne')).const_mul (2 / 3)) using 1
       norm_num; ring_nf)
     (fun s hs hs1 => by
@@ -414,7 +414,7 @@ theorem ModulusPhase.biDerivReal_neg_sub :
     norm_real]
 
 /-- The derivative phase `φ(-s)` has derivative `s/(π N(-s)²)`. -/
-theorem ModulusPhase.derivPhase_hasDerivAt (s : ℝ) :
+theorem ModulusPhase.hasDerivAt_derivPhase (s : ℝ) :
     HasDerivAt (fun s => airyDerivPhase (-s)) (s / (π * airyDerivModulus (-s) ^ 2)) s := by
   convert (hasDerivAt_airyDerivPhase (-s)).comp s (hasDerivAt_neg s) using 1 <;>
     first | rfl | ring
@@ -445,7 +445,7 @@ theorem ModulusPhase.derivPhase_expansion_s : ∃ L, Tendsto (fun s => airyDeriv
       2 / 3 * s ^ (3 / 2 : ℝ) * (-s) ^ (-(3 * k : ℤ)) * airyDerivPhaseCoeff k) =O[atTop]
       (fun s => 2 / 3 * s ^ (3 / 2 : ℝ) * (-s) ^ (-(3 * N : ℤ))) := by
   obtain ⟨L, hL, hN⟩ :=
-      ModulusPhase.expansion_of_deriv (fun s _ => ModulusPhase.derivPhase_hasDerivAt s)
+      ModulusPhase.expansion_of_deriv (fun s _ => ModulusPhase.hasDerivAt_derivPhase s)
     ModulusPhase.derivPhase_integrand
   refine ⟨L, by simpa [airyReciprocalCoeff] using hL, fun N => ?_⟩
   simpa [airyDerivPhaseCoeff] using hN N
@@ -458,10 +458,10 @@ private lemma ModulusPhase.derivPhase_limit_bounds {L : ℝ}
   have h := ModulusPhase.limit_bounds (E := fun s => airyDerivPhase (-s) - 2 / 3 * s ^ (3 / 2 : ℝ))
     (e := fun s => s / (π * airyDerivModulus (-s) ^ 2) - s ^ (1 / 2 : ℝ)) (a := -1) (b := 0)
     (K := 7 / 32)
-    (((airyDerivPhase_continuous.comp continuous_neg).sub
+    (((continuous_airyDerivPhase.comp continuous_neg).sub
       (continuous_const.mul (Real.continuous_rpow_const (by norm_num)))).continuousOn)
     (fun s hs => by
-      convert (ModulusPhase.derivPhase_hasDerivAt s).sub
+      convert (ModulusPhase.hasDerivAt_derivPhase s).sub
         ((Real.hasDerivAt_rpow_const (p := 3 / 2) (Or.inl hs.ne')).const_mul (2 / 3)) using 1
       norm_num; ring_nf)
     (fun s hs hs1 => by

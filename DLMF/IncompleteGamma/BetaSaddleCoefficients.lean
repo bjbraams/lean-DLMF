@@ -35,6 +35,7 @@ open scoped Real Topology
 
 namespace DLMF.Statistical
 
+/-- Half integer gamma values in terms of odd double factorials. -/
 private theorem two_pow_mul_gamma_nat_add_half (n : ℕ) :
     (2 : ℂ) ^ n * Gamma ((n : ℂ) + 1 / 2) =
       (Real.sqrt π : ℂ) * ((2 * n - 1).doubleFactorial : ℂ) := by
@@ -55,9 +56,11 @@ private theorem two_pow_mul_gamma_nat_add_half (n : ℕ) :
     rw [add_right_comm (n : ℂ) 1 (1 / 2), Complex.Gamma_add_one _ hn, pow_succ]
     linear_combination ((2 : ℂ) * n + 1) * ih
 
+/-- Complex Gaussian normalization of the beta saddle integral. -/
 private def betaSaddleNormalization (t : ℝ) : ℂ :=
   -I * (Real.sqrt (t / 2) : ℂ) / (Real.sqrt π : ℂ)
 
+/-- Product identity for the Gaussian normalization. -/
 private theorem betaSaddleNormalization_mul (t : ℝ) :
     betaSaddleNormalization t * (2 * π * I) = (Real.sqrt (2 * π * t) : ℂ) := by
   have hp : (Real.sqrt π : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
@@ -77,6 +80,7 @@ private theorem betaSaddleNormalization_mul (t : ℝ) :
   rw [I_sq]
   ring
 
+/-- Rescaling the Gaussian normalization. -/
 private theorem betaSaddleNormalization_scale (n : ℕ) {t : ℝ} (ht : 0 < t) :
     betaSaddleNormalization t * (((t / 2 : ℝ) : ℂ) ^ (-((n : ℂ) + 1 / 2))) =
       (-I * (2 : ℂ) ^ n / (Real.sqrt π : ℂ)) * ((t : ℂ)⁻¹) ^ n := by
@@ -91,6 +95,7 @@ private theorem betaSaddleNormalization_scale (n : ℕ) {t : ℝ} (ht : 0 < t) :
     ofReal_div, ofReal_ofNat, div_pow, inv_div, div_eq_mul_inv, inv_pow]
   field_simp [hr]
 
+/-- Estimate the normalized saddle error. -/
 private theorem betaSaddleNormalization_error {r : ℝ} (hr : 0 < r) {F : ℝ → ℂ}
     (hF : ∃ C ≥ (0 : ℝ), ∀ t ≥ 1, ‖F t‖ ≤ C * Real.exp (-(r ^ 2 / 8) * t)) (N : ℕ) :
     (fun t : ℝ => betaSaddleNormalization t * F t) =O[atTop]
@@ -116,12 +121,14 @@ private theorem betaSaddleNormalization_error {r : ℝ} (hr : 0 < r) {F : ℝ �
     Real.rpow_neg ht.le, Real.rpow_natCast]
   simp only [norm_inv, norm_pow, norm_real, Real.norm_of_nonneg ht.le, inv_pow, le_refl]
 
+/-- Exponentially rescaled remainder of the beta saddle approximation. -/
 private def betaSaddleRemainder (s x t : ℝ) : ℂ :=
   (Real.sqrt (2 * π * t) : ℂ) * exp (((t * Real.betaEta s x ^ 2 / 2 : ℝ) : ℂ)) *
     ((TauCeti.regularizedIncompleteBeta (t * s) (t * (1 - s)) x : ℂ) -
       (TauCeti.Real.erfc (-Real.betaEta s x * Real.sqrt (t / 2)) : ℂ) / 2)
 
 set_option maxHeartbeats 600000 in
+/-- Remainder expansion on the lower side of the saddle. -/
 private theorem betaSaddleRemainder_expansion_of_le {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) (hxs : x ≤ s) :
     HasAsymptoticExpansion atTop (fun n (t : ℝ) => ((t : ℂ)⁻¹) ^ n)
@@ -203,17 +210,20 @@ private theorem betaSaddleRemainder_expansion_of_le {s x : ℝ} (hs : 0 < s) (hs
   simp only [mul_sub, ← he]
   ring
 
+/-- Reflection symmetry of the beta phase. -/
 private theorem betaSymmetricPhase_one_sub (s : ℝ) (z : ℂ) :
     betaSymmetricPhase (1 - s) (1 - z) = betaSymmetricPhase s z := by
   simp only [betaSymmetricPhase_def, ofReal_sub, ofReal_one, sub_sub_cancel]
   ring
 
+/-- Derivative of the reflected function with negated argument. -/
 private theorem hasDerivAt_one_sub_comp_neg {g : ℂ → ℂ} {u : ℂ}
     (hg : AnalyticAt ℂ g (-u)) :
     HasDerivAt (fun v => 1 - g (-v)) (deriv g (-u)) u := by
   have H := ((hg.differentiableAt.hasDerivAt).comp u ((hasDerivAt_id u).neg)).const_sub 1
   simpa only [id_eq, Pi.neg_def, Function.comp_def, mul_neg_one, neg_neg] using H
 
+/-- Reflection identity for the inverse saddle map. -/
 private theorem betaSaddleInverse_one_sub {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     betaSymmetricSaddleInverse (1 - s) =ᶠ[𝓝 (0 : ℂ)]
       fun u => 1 - betaSymmetricSaddleInverse s (-u) := by
@@ -252,6 +262,7 @@ private theorem betaSaddleInverse_one_sub {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   exact hflip.eventuallyEq hg' (analyticAt_betaSymmetricPhase hsr hsr1)
     (betaSymmetricPhase_derivatives hsr hsr1).1 hnonzero hd
 
+/-- A sufficiently small nonzero complex number avoids any fixed point. -/
 private theorem eventually_ne_punctured_zero (z : ℂ) : ∀ᶠ u in 𝓝[≠] (0 : ℂ), u ≠ z := by
   by_cases hz : 0 = z
   · subst z
@@ -260,6 +271,7 @@ private theorem eventually_ne_punctured_zero (z : ℂ) : ∀ᶠ u in 𝓝[≠] (
   · filter_upwards [nhdsWithin_le_nhds (compl_singleton_mem_nhds hz)] with u hu
     exact fun h => hu (by rw [h]; exact mem_singleton z)
 
+/-- Reflection identity for the saddle amplitude. -/
 private theorem betaSaddleAmplitude_one_sub {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     betaSymmetricSaddleAmplitude (1 - s) (1 - x) =ᶠ[𝓝 (0 : ℂ)]
@@ -300,6 +312,7 @@ private theorem betaSaddleAmplitude_one_sub {s x : ℝ} (hs : 0 < s) (hs1 : s < 
     (hA.comp_of_eq hneg (neg_zero : -(0 : ℂ) = 0)).neg
   exact (hAr.frequently_eq_iff_eventually_eq hA').mp hpunc.frequently
 
+/-- Reflection law for the saddle coefficients. -/
 private theorem betaSaddleCoefficient_one_sub (n : ℕ) {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     betaSymmetricSaddleCoefficient n (1 - s) (1 - x) = -betaSymmetricSaddleCoefficient n s x := by
@@ -309,6 +322,7 @@ private theorem betaSaddleCoefficient_one_sub (n : ℕ) {s x : ℝ} (hs : 0 < s)
   norm_num
   ring
 
+/-- Reflection identity for the normalized saddle remainder. -/
 private theorem betaSaddleRemainder_one_sub {s x t : ℝ} (hs : 0 < s) (hs1 : s < 1) (ht : 0 < t) :
     betaSaddleRemainder (1 - s) (1 - x) t = -betaSaddleRemainder s x t := by
   simp only [betaSaddleRemainder, betaEta_one_sub hs hs1, neg_sq, sub_sub_cancel, neg_neg]
@@ -320,6 +334,7 @@ private theorem betaSaddleRemainder_one_sub {s x t : ℝ} (hs : 0 < s) (hs1 : s 
   push_cast
   ring
 
+/-- Expansion of the saddle remainder on both sides. -/
 private theorem betaSaddleRemainder_expansion {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     HasAsymptoticExpansion atTop (fun n (t : ℝ) => ((t : ℂ)⁻¹) ^ n)

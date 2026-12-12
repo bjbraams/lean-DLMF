@@ -52,6 +52,7 @@ theorem parameterSector_mono (first : Bool) (h : ℂ) {δ ε : ℝ} (hδε : ε 
   change _ ≤ Complex.arg h + z.im ∧ Complex.arg h + z.im ≤ _ at hz ⊢
   constructor <;> linarith [hz.1, hz.2]
 
+/-- Nonzero complex scaling places the exponential J solution on the chosen logarithmic sheet. -/
 private theorem besselJExp_eq_besselJOnLog_of_ne_zero {h : ℂ} (hh : h ≠ 0) (μ z : ℂ) :
     besselJExp μ h z = DLMF.Bessel.besselJOnLog μ (Complex.log h + z) := by
   rw [besselJExp_def, DLMF.Bessel.besselJOnLog_def, Complex.exp_add, Complex.exp_log hh]
@@ -61,6 +62,7 @@ private theorem besselJExp_eq_besselJOnLog_of_ne_zero {h : ℂ} (hh : h ≠ 0) (
     Real.log_one, zero_sub, Complex.ofReal_neg, ← Complex.exp_add]
   congr 2 <;> ring
 
+/-- Nonzero complex scaling gives the logarithmic Y solution. -/
 private theorem besselYExp_eq_besselYOnLog_of_ne_zero {h : ℂ} (hh : h ≠ 0) (μ z : ℂ) :
     besselYExp μ h z = DLMF.Bessel.besselYOnLog μ (Complex.log h + z) := by
   rw [besselYExp_def]
@@ -70,6 +72,7 @@ private theorem besselYExp_eq_besselYOnLog_of_ne_zero {h : ℂ} (hh : h ≠ 0) (
   · rw [ite_eq_right hm, (DLMF.Bessel.besselYOnLog_def _ _).2 (not_exists.mp hm)]
     simp only [besselJExp_eq_besselJOnLog_of_ne_zero hh]
 
+/-- The exponential Mathieu cylinder uses the logarithm of the nonzero parameter. -/
 private theorem mathieuCylExp_eq_logarithmic_of_ne_zero {h : ℂ} (hh : h ≠ 0)
     (first : Bool) (ν z : ℂ) :
     mathieuCylExp (kind first) ν h z =
@@ -79,6 +82,7 @@ private theorem mathieuCylExp_eq_logarithmic_of_ne_zero {h : ℂ} (hh : h ≠ 0)
     DLMF.Bessel.hankelH2OnLog_def, besselJExp_eq_besselJOnLog_of_ne_zero hh,
     besselYExp_eq_besselYOnLog_of_ne_zero hh]
 
+/-- The parameter sector maps into the logarithmic Hankel sector. -/
 private theorem tendsto_logSector_parameterSector {h : ℂ} (first : Bool) (δ : ℝ) :
     Tendsto (fun z => Complex.log h + z) (parameterSector first h δ)
       (comap (fun w : ℂ => w - (sign first : ℂ) * I * π / 2)
@@ -101,6 +105,7 @@ private theorem tendsto_logSector_parameterSector {h : ℂ} (first : Bool) (δ :
       I_re, I_im, ofReal_im, mul_zero, mul_one, sub_zero, zero_add, add_zero, abs_le]
     exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
 
+/-- The nonzero-scale exponential cylinder has the corresponding Hankel profile estimate. -/
 private theorem mathieuCylExp_sub_profile_isBigO_of_ne_zero {h : ℂ} {δ : ℝ} (hh : h ≠ 0)
     (hδ : 0 < δ) (hδπ : δ < 3 * π / 2) (first : Bool) (ν : ℂ) :
     (fun z => mathieuCylExp (kind first) ν h z - profile first ν (Complex.log h + z))
@@ -138,12 +143,14 @@ private theorem mathieuCylExp_sub_profile_isBigO_of_ne_zero {h : ℂ} {δ : ℝ}
   exact herror.trans <|
     (isBigO_refl (fun z => profile first ν (Complex.log h + z)) _).mul he
 
+/-- Changing Hankel order changes the profile by a constant phase. -/
 private theorem profile_change_order (first : Bool) (μ ν w : ℂ) :
     profile first μ w = exp (-(sign first : ℂ) * I * (μ - ν) * π / 2) * profile first ν w := by
   rw [profile, profile, mul_left_comm, ← Complex.exp_add]
   congr 2
   ring
 
+/-- The leading profile controls the modified Mathieu remainder. -/
 private theorem modMathieuM_sub_profile_isBigO {ν h : ℂ} {δ : ℝ} (hadm : ModMathieuAdmissible ν h)
     (hh : h ≠ 0) (hδ : 0 < δ) (hδπ : δ < 3 * π / 2) (first : Bool) :
     (fun z => modMathieuM (kind first) ν z h - profile first ν (Complex.log h + z))
@@ -214,6 +221,7 @@ theorem cosh_half_ne_zero {z : ℂ} (hz : 0 < z.re) : Complex.cosh (z / 2) ≠ 0
   rw [cosh_half]
   exact div_ne_zero (mul_ne_zero (exp_ne_zero _) (one_add_exp_neg_ne_zero hz)) (by norm_num)
 
+/-- The asymptotic prefactor equals the profile times its explicit exponential correction. -/
 private theorem prefactor_eq_profile_mul {ν h z : ℂ} (hh : h ≠ 0) (first : Bool) :
     modMathieuAsymptoticPrefactor (sign first) ν h z =
       profile first ν (Complex.log h + z) * exp ((sign first : ℂ) * I * h * exp (-z)) /

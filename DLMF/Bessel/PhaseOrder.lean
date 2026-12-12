@@ -26,6 +26,7 @@ open scoped Real Topology
 
 namespace DLMF.Bessel
 
+/-- Small-argument limit of J divided by negative Y at positive order. -/
 private theorem tendsto_re_besselJ_div_neg_besselY {ν : ℝ} (hν : 0 < ν) :
     Tendsto (fun x : ℝ => (besselJ ν x).re / (-(besselY ν x).re))
       (𝓝[>] 0) (𝓝 0) := by
@@ -77,6 +78,7 @@ private theorem tendsto_re_besselJ_div_neg_besselY {ν : ℝ} (hν : 0 < ν) :
   have hS : S x ≠ 0 := (Real.rpow_pos_of_pos (show 0 < x / 2 by positivity) _).ne'
   exact mul_div_mul_left _ _ hS
 
+/-- Initial Hankel phase determined by the local branch bound. -/
 private theorem tendsto_realHankelPhase_at_zero_of_pos {ν : ℝ} (hν : 0 < ν)
     (hNear : ∀ᶠ x in 𝓝[>] (0 : ℝ), realHankelPhase ν x ∈ Ioo (-(π / 2)) 0) :
     Tendsto (realHankelPhase ν) (𝓝[>] 0) (𝓝 (-(π / 2))) := by
@@ -99,6 +101,7 @@ private theorem tendsto_realHankelPhase_at_zero_of_pos {ν : ℝ} (hν : 0 < ν)
   rw [← hT, hθ]
   ring
 
+/-- Strict order comparison of Hankel phases from the initial branch condition. -/
 private theorem realHankelPhase_lt_of_pos_lt {ν μ x : ℝ} (hν : 0 < ν) (hνμ : ν < μ)
     (hx : 0 < x)
     (hNear : ∀ ρ : ℝ, 0 < ρ →

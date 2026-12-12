@@ -118,9 +118,11 @@ theorem marcumBesselCoefficient_def (ν : ℝ) (n : ℕ) :
     marcumBesselCoefficient ν n =
       (-1 : ℂ) ^ n * DLMF.Bessel.largeArgumentCoefficient ν n := rfl
 
+/-- Modified Bessel function scaled by exp(−t) times the square root of 2πt. -/
 private def marcumScaledBessel (ν t : ℝ) : ℂ :=
   (_root_.Real.sqrt (2 * π * t) : ℂ) * (exp (-(t : ℂ)) * besselI ν t)
 
+/-- Remainder bound for the fixed-order expansion of the scaled Bessel function. -/
 private theorem marcumScaledBessel_sub_sum_isBigO (ν : ℝ) (N : ℕ) :
     (fun t : ℝ => marcumScaledBessel ν t -
         ∑ n ∈ range N, marcumBesselCoefficient ν n / (t : ℂ) ^ n) =O[atTop]
@@ -146,6 +148,7 @@ private theorem marcumScaledBessel_sub_sum_isBigO (ν : ℝ) (N : ℕ) :
   simp only [marcumBesselCoefficient_def, smul_eq_mul, zpow_neg, zpow_natCast, div_eq_mul_inv]
   ring
 
+/-- The scaled Bessel function tends to one at infinity. -/
 private theorem tendsto_marcumScaledBessel (ν : ℝ) :
     Tendsto (marcumScaledBessel ν) atTop (𝓝 1) := by
   have hi : Tendsto (fun t : ℝ => ((t : ℂ) ^ (-(1 : ℤ)))) atTop (𝓝 0) := by
@@ -158,11 +161,13 @@ private theorem tendsto_marcumScaledBessel (ν : ℝ) :
   have H := h.add (tendsto_const_nhds (x := (1 : ℂ)) (f := atTop))
   simpa only [sub_add_cancel, zero_add] using H
 
+/-- Norm formula for the scaled Bessel function. -/
 private theorem norm_marcumScaledBessel (ν t : ℝ) :
     ‖marcumScaledBessel ν t‖ =
       _root_.Real.sqrt (2 * π * t) * ‖exp (-(t : ℂ)) * besselI ν t‖ := by
   rw [marcumScaledBessel, norm_mul, norm_real, _root_.Real.norm_of_nonneg (by positivity)]
 
+/-- Continuity of the exponentially damped Bessel function on the positive ray. -/
 private theorem continuousOn_damped_besselI (ν σ : ℝ) :
     ContinuousOn (fun t : ℝ => exp (-((1 + σ) * t : ℝ)) * besselI ν t) (Ioi 0) := by
   have hbel : ContinuousOn (fun t : ℝ => besselI (ν : ℂ) (t : ℂ)) (Ioi 0) := by
@@ -250,14 +255,17 @@ theorem not_integrableOn_marcumBesselTail_kernel_zero (ν : ℝ) {ξ : ℝ}
   have H := (integrableOn_Ioi_rpow_iff hB).mp hp
   norm_num at H
 
+/-- Damping rate (ρ − 1)²/(2ρ) on a fixed ray. -/
 private def marcumRayDamping (ρ : ℝ) : ℝ := (ρ - 1) ^ 2 / (2 * ρ)
 
+/-- Bessel kernel for the radial derivative along a ray of fixed ratio. -/
 private def marcumRayKernel (μ ρ v : ℝ) : ℂ :=
   let σ := marcumRayDamping ρ
   (ρ : ℂ) ^ (μ : ℂ) / 2 *
     (exp (-((1 + σ) * v : ℝ)) * besselI ((μ - 1 : ℝ) : ℂ) v -
       (ρ : ℂ)⁻¹ * (exp (-((1 + σ) * v : ℝ)) * besselI μ v))
 
+/-- Express the Marcum density along a fixed ray by a damped Bessel function. -/
 private theorem marcumBesselDensity_fixed_rho_ray (ν : ℝ) {ρ v : ℝ}
     (hρ : 0 < ρ) (hv : 0 < v) :
     marcumBesselDensity ν ((2 * ρ)⁻¹ * v) (ρ / 2 * v) =
@@ -281,6 +289,7 @@ private theorem marcumBesselDensity_fixed_rho_ray (ν : ℝ) {ρ v : ℝ}
   rw [marcumBesselDensity, marcumCoeff, hp, he, hroot, ofReal_mul, ofReal_cpow hρ.le, ofReal_exp,
     mul_assoc, ofReal_neg]
 
+/-- Derivative of Marcum Q along the ray of fixed ratio. -/
 private theorem hasDerivAt_marcumQ_fixed_rho_ray {μ ρ v : ℝ}
     (hμ : 0 < μ) (hρ : 0 < ρ) (hv : 0 < v) :
     HasDerivAt (fun t => (marcumQ μ ((2 * ρ)⁻¹ * t) (ρ / 2 * t) : ℂ))
@@ -313,6 +322,7 @@ private theorem hasDerivAt_marcumQ_fixed_rho_ray {μ ρ v : ℝ}
   field_simp [ofReal_ne_zero.mpr hρ.ne']
   ring
 
+/-- Derivative of Marcum P along the ray of fixed ratio. -/
 private theorem hasDerivAt_marcumP_fixed_rho_ray {μ ρ v : ℝ}
     (hμ : 0 < μ) (hρ : 0 < ρ) (hv : 0 < v) :
     HasDerivAt (fun t => (marcumP μ ((2 * ρ)⁻¹ * t) (ρ / 2 * t) : ℂ))
@@ -327,6 +337,7 @@ private theorem hasDerivAt_marcumP_fixed_rho_ray {μ ρ v : ℝ}
       marcumQ μ ((2 * ρ)⁻¹ * t) (ρ / 2 * t) = 1 := by exact_mod_cast h₁
   linear_combination h₂
 
+/-- Express the integrated ray kernel through Bessel tails. -/
 private theorem marcumRayKernel_integral {μ ρ ξ : ℝ} (hρ : 0 < ρ) (hρ₁ : ρ ≠ 1) (hξ : 0 < ξ) :
     IntegrableOn (marcumRayKernel μ ρ) (Ioi ξ) ∧
       (∫ t in Ioi ξ, marcumRayKernel μ ρ t) =
@@ -342,6 +353,7 @@ private theorem marcumRayKernel_integral {μ ρ ξ : ℝ} (hρ : 0 < ρ) (hρ₁
   simp only [marcumRayKernel, MeasureTheory.integral_const_mul, integral_sub hμ₁ hi,
     marcumBesselTail_def]
 
+/-- Recover the original variables from the ray coordinates. -/
 private theorem marcumRay_coordinates {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     let ρ := Real.marcumRho x y
     let ξ := Real.marcumXi x y
@@ -589,7 +601,7 @@ theorem Real.marcumTransitionMoment_zero {ξ σ : ℝ} (hξ : 0 < ξ) (hσ : 0 <
 `M t^{-N-1/2}` for `t ≥ ξ`, then the `N`-term expansion of `F_ν(ξ,σ)` in the moments `φₙ` has
 error at most `M φ_N(ξ,σ)`, for every `σ > 0` (Temme (11.73)–(11.76)). -/
 theorem norm_marcumBesselTail_sub_sum_le {ν ξ σ M : ℝ} {N : ℕ}
-    (hξ : 0 < ξ) (hσ : 0 < σ) (hM : 0 ≤ M)
+    (hξ : 0 < ξ) (hσ : 0 < σ)
     (hbound : ∀ t : ℝ, ξ ≤ t →
       ‖exp (-(t : ℂ)) * DLMF.Bessel.besselI ν t -
         (_root_.Real.sqrt (2 * π * t) : ℂ)⁻¹ *
@@ -670,7 +682,7 @@ theorem exists_marcumBesselTail_uniform_remainder (ν : ℝ) (N : ℕ) :
   have hS : 0 < S := _root_.Real.sqrt_pos.mpr (by positivity)
   have hR : 0 < R := zero_lt_one.trans_le (le_max_right _ _)
   refine ⟨C / S, R, div_pos hC hS, hR, fun ξ σ hξ hσ => ?_⟩
-  apply norm_marcumBesselTail_sub_sum_le (hR.trans_le hξ) hσ (div_nonneg hC.le hS.le)
+  apply norm_marcumBesselTail_sub_sum_le (hR.trans_le hξ) hσ
   intro t ht
   have ht0 : 0 < t := hR.trans_le (hξ.trans ht)
   let s := _root_.Real.sqrt (2 * π * t)
@@ -696,10 +708,10 @@ theorem exists_marcumBesselTail_uniform_remainder (ν : ℝ) (N : ℕ) :
   simp only [mul_inv_rev]
   ring
 
-/-- The leading term of `marcumQ_eq_besselTail`: for `μ, x > 0` and `y > x`,
+/-- The leading term of `marcumQ_eq_besselTail`: for real `μ` and `0 < x < y`,
 `ρ^μ/2 (1 - ρ⁻¹) (2π)^{-1/2} φ₀(ξ,σ) = ρ^{μ-1/2} erfc(√y - √x)/2` (Temme (11.78)–(11.80)). -/
 theorem marcumQ_besselTail_leading_term {μ x y : ℝ}
-    (hμ : 0 < μ) (hx : 0 < x) (hxy : x < y) :
+    (hx : 0 < x) (hxy : x < y) :
     (Real.marcumRho x y : ℂ) ^ (μ : ℂ) / 2 *
       (1 - (Real.marcumRho x y : ℂ)⁻¹) * (_root_.Real.sqrt (2 * π) : ℂ)⁻¹ *
         Real.marcumTransitionMoment 0 (Real.marcumXi x y) (Real.marcumSigma x y) =

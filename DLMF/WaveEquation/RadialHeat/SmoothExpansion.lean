@@ -27,6 +27,7 @@ open scoped Real ContDiff ENNReal
 
 namespace DLMF.WaveEquation
 
+/-- Iteration of the negative radial Laplacian preserves smoothness and the support restriction. -/
 private theorem contDiff_iterate_negativeRadialLaplacian {a b : ℝ} (ha : 0 < a)
     {φ : ℝ → ℂ} (hφ : ContDiff ℝ ∞ φ) (hs : EqOn φ 0 (Icc a b)ᶜ) (N : ℕ) :
     ContDiff ℝ ∞ ((negativeRadialLaplacian^[N]) φ) ∧
@@ -38,6 +39,8 @@ private theorem contDiff_iterate_negativeRadialLaplacian {a b : ℝ} (ha : 0 < a
     exact ⟨contDiff_negativeRadialLaplacian ha h.1 h.2,
       negativeRadialLaplacian_eqOn_radialComplement h.2⟩
 
+/-- Each application of the negative radial Laplacian multiplies the coefficient by the squared
+frequency. -/
 private theorem coefficient_iterate_negativeRadialLaplacian (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {a b : ℝ} (ha : 0 < a) (hb : b < 1)
     {φ : ℝ → ℂ} (hφ : ContDiff ℝ ∞ φ) (hs : EqOn φ 0 (Icc a b)ᶜ) (N n : ℕ) :
@@ -56,6 +59,8 @@ private theorem coefficient_iterate_negativeRadialLaplacian (j : ℕ → ℝ)
       congr 3
       omega
 
+/-- Absolute summability of the weighted Fourier–Bessel coefficients for a smooth interior profile.
+-/
 private theorem summable_weighted_fourierBesselCoefficient (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {a b : ℝ} (ha : 0 < a) (hb : b < 1)
     {φ : ℝ → ℂ} (hφ : ContDiff ℝ ∞ φ) (hs : EqOn φ 0 (Icc a b)ᶜ)
@@ -84,9 +89,11 @@ private theorem summable_weighted_fourierBesselCoefficient (j : ℕ → ℝ)
         _ ≤ C * j n := hc
         _ = _ := mul_comm _ _
 
+/-- The Bessel function of order zero has absolute value at most one on the real axis. -/
 private theorem norm_besselJ_zero_real_le_one (x : ℝ) : ‖besselJ 0 (x : ℂ)‖ ≤ 1 := by
   simpa only [ofReal_im, abs_zero, Real.exp_zero] using norm_besselJ_zero_le_exp_im (x : ℂ)
 
+/-- A Fourier–Bessel summand is bounded by the norm of its coefficient. -/
 private theorem norm_fourierBesselSummand_le (j : ℕ → ℝ)
     (φ : ℝ → ℂ) (n : ℕ) (r : ℝ) :
     ‖fourierBesselCoefficient 0 j φ n * besselJ 0 (j n * r : ℝ)‖ ≤
@@ -94,6 +101,7 @@ private theorem norm_fourierBesselSummand_le (j : ℕ → ℝ)
   rw [norm_mul]
   exact mul_le_of_le_one_right (norm_nonneg _) (norm_besselJ_zero_real_le_one _)
 
+/-- The radial heat operator on L² at time zero is the identity. -/
 private theorem radialHeatLp_zero (B : HilbertBasis ℕ ℂ RadialL2) (j : ℕ → ℝ) (u : RadialL2) :
     radialHeatLp B j u 0 = u := by
   have h : radialHeatCoefficients j (B.repr u) 0 = B.repr u := by
@@ -102,6 +110,8 @@ private theorem radialHeatLp_zero (B : HilbertBasis ℕ ℂ RadialL2) (j : ℕ �
     simp [radialHeatFactor]
   rw [radialHeatLp, h, LinearIsometryEquiv.symm_apply_apply]
 
+/-- Absolute summability of the coefficients yields pointwise recovery by the Fourier–Bessel
+expansion. -/
 private theorem hasSum_fourierBessel_of_summable_norm (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {φ : ℝ → ℂ} (hφ : Continuous φ)
     (hS : Summable (fun n => ‖fourierBesselCoefficient 0 j φ n‖))

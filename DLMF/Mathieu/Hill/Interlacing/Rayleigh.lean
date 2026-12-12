@@ -29,10 +29,12 @@ open scoped Real InnerProductSpace ComplexConjugate Topology
 
 namespace DLMF.Mathieu
 
+/-- Hill operator without the spectral shift. -/
 private def hillUnshiftedOperator {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) : HillSobolev 2 →L[ℂ] HillSobolev 0 :=
   hillFreeOperator 0 - (hillPotentialOperator (hillPotentialLoop hQ)).comp hillSobolevL2Inclusion
 
+/-- The unshifted Hill operator is symmetric under the Sobolev inclusion. -/
 private theorem inner_hillUnshiftedOperator_inclusion {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (a b : HillSobolev 2) :
     ⟪hillUnshiftedOperator hQ a, hillSobolevL2Inclusion b⟫_ℂ =
@@ -41,6 +43,7 @@ private theorem inner_hillUnshiftedOperator_inclusion {Q : ℝ → ℝ}
     inner_sub_right, inner_hillFreeOperator_inclusion,
     (hillPotentialOperator_symmetric (hillPotentialLoop_real hQ)).apply_clm]
 
+/-- Existence of a Sobolev representative for a Hill eigenmode. -/
 private theorem exists_hillSobolev_eigenmode {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w) (n : ℕ) :
     ∃ a : HillSobolev 2, hillSobolevL2Inclusion a = hillEigenL2 hw n ∧
@@ -59,6 +62,7 @@ private theorem exists_hillSobolev_eigenmode {Q : ℝ → ℝ} {w : ℕ → ℝ 
     abel
   rw [he, heq, add_smul, add_sub_cancel_left, hJ]
 
+/-- A real weighted product of conjugate pairings gives the weighted squared norm. -/
 private theorem re_inner_mul_inner_eq_norm_sq (x y : HillSobolev 0) (t : ℝ) :
     (⟪x, y⟫_ℂ * ((t : ℂ) * ⟪y, x⟫_ℂ)).re = t * ‖⟪y, x⟫_ℂ‖ ^ 2 := by
   rw [← inner_conj_symm x y]
@@ -66,6 +70,7 @@ private theorem re_inner_mul_inner_eq_norm_sq (x y : HillSobolev 0) (t : ℝ) :
     (t : ℂ) * (⟪y, x⟫_ℂ * conj ⟪y, x⟫_ℂ) by ring,
     Complex.mul_conj, ← ofReal_mul, ofReal_re, Complex.sq_norm]
 
+/-- Spectral expansion of the Hill quadratic form. -/
 private theorem hasSum_hillRayleigh {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w)
     (B : HilbertBasis ℕ ℂ (HillSobolev 0)) (hB : ⇑B = hillEigenL2 hw) (a : HillSobolev 2) :
@@ -81,6 +86,7 @@ private theorem hasSum_hillRayleigh {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
   refine hs.congr_fun fun n => ?_
   rw [Complex.reCLM_apply, hc, re_inner_mul_inner_eq_norm_sq]
 
+/-- Parseval identity in the Hill eigenbasis. -/
 private theorem hasSum_hillBasis_norm_sq (B : HilbertBasis ℕ ℂ (HillSobolev 0))
     (x : HillSobolev 0) : HasSum (fun n => ‖⟪B n, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
   have hs := Complex.reCLM.hasSum (B.hasSum_inner_mul_inner x x)
@@ -90,6 +96,7 @@ private theorem hasSum_hillBasis_norm_sq (B : HilbertBasis ℕ ℂ (HillSobolev 
   simpa only [one_mul, ofReal_one, Complex.reCLM_apply] using
     (re_inner_mul_inner_eq_norm_sq x (B n) 1).symm
 
+/-- Upper spectral bound for the Hill Rayleigh quotient. -/
 private theorem hillRayleigh_le {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w)
     (B : HilbertBasis ℕ ℂ (HillSobolev 0)) (hB : ⇑B = hillEigenL2 hw)
@@ -103,6 +110,7 @@ private theorem hillRayleigh_le {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
   · simp [hn]
   · exact mul_le_mul_of_nonneg_right (hM n hn) (sq_nonneg _)
 
+/-- Lower spectral bound for the Hill Rayleigh quotient. -/
 private theorem hillRayleigh_ge {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w)
     (B : HilbertBasis ℕ ℂ (HillSobolev 0)) (hB : ⇑B = hillEigenL2 hw)
@@ -116,6 +124,7 @@ private theorem hillRayleigh_ge {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
   · simp [hn]
   · exact mul_le_mul_of_nonneg_right (hM n hn) (sq_nonneg _)
 
+/-- Orthogonality of Hill eigenfunctions of opposite signs under translation. -/
 private theorem inner_hillEigenL2_eq_zero_of_opposite_sign {P Q : ℝ → ℝ} {v w : ℕ → ℝ → ℝ}
     (hP : IsHillPotential (fun x => (P x : ℂ))) (hQ : IsHillPotential (fun x => (Q x : ℂ)))
     (hv : IsHillEigenfunctionFamily P v) (hw : IsHillEigenfunctionFamily Q w)

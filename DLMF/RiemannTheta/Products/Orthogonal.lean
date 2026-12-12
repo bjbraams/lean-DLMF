@@ -34,10 +34,12 @@ namespace DLMF.RiemannTheta.OrthogonalProducts
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
 
+/-- Embed integer matrices entrywise into real matrices. -/
 private abbrev integerMatrix (M : Matrix ι κ ℤ) : Matrix ι κ ℝ := M.map Int.cast
 
 omit [Fintype ι] [Fintype κ] [DecidableEq κ] in
-private theorem integerMatrix_injective :
+/-- The real embedding of integer matrices is injective. -/
+private theorem injective_integerMatrix :
     Function.Injective (integerMatrix : Matrix ι κ ℤ → Matrix ι κ ℝ) := by
   intro M N h
   ext i j
@@ -45,23 +47,27 @@ private theorem integerMatrix_injective :
   exact Int.cast_injective (α := ℝ) he
 
 omit [Fintype ι] [Fintype κ] [DecidableEq κ] in
+/-- Embedding integer matrices commutes with addition. -/
 private theorem integerMatrix_add (M N : Matrix ι κ ℤ) :
     integerMatrix (M + N) = integerMatrix M + integerMatrix N := by
   ext i j
   simp [integerMatrix]
 
 omit [Fintype ι] [Fintype κ] [DecidableEq κ] in
+/-- Embedding integer matrices commutes with subtraction. -/
 private theorem integerMatrix_sub (M N : Matrix ι κ ℤ) :
     integerMatrix (M - N) = integerMatrix M - integerMatrix N := by
   ext i j
   simp [integerMatrix]
 
 omit [Fintype ι] [DecidableEq κ] in
+/-- The rotated lattice contains zero. -/
 private theorem mem_riemannKSet_zero (T : Matrix κ κ ℝ) :
     (0 : Matrix ι κ ℝ) ∈ riemannKSet ι T := by
   exact ⟨0, by simp⟩
 
 omit [Fintype ι] [DecidableEq κ] in
+/-- The rotated lattice is closed under addition. -/
 private theorem mem_riemannKSet_add {T : Matrix κ κ ℝ} {M N : Matrix ι κ ℝ}
     (hM : M ∈ riemannKSet ι T) (hN : N ∈ riemannKSet ι T) : M + N ∈ riemannKSet ι T := by
   obtain ⟨a, rfl⟩ := hM
@@ -71,6 +77,7 @@ private theorem mem_riemannKSet_add {T : Matrix κ κ ℝ} {M N : Matrix ι κ �
   rw [integerMatrix_add, Matrix.add_mul]
 
 omit [Fintype ι] [DecidableEq κ] in
+/-- The rotated lattice is closed under subtraction. -/
 private theorem mem_riemannKSet_sub {T : Matrix κ κ ℝ} {M N : Matrix ι κ ℝ}
     (hM : M ∈ riemannKSet ι T) (hN : N ∈ riemannKSet ι T) : M - N ∈ riemannKSet ι T := by
   obtain ⟨a, rfl⟩ := hM
@@ -80,6 +87,7 @@ private theorem mem_riemannKSet_sub {T : Matrix κ κ ℝ} {M N : Matrix ι κ �
   rw [integerMatrix_sub, Matrix.sub_mul]
 
 omit [Fintype ι] [Fintype κ] [DecidableEq κ] in
+/-- A real matrix is integral exactly when each entry is integral. -/
 private theorem isIntegerMatrix_iff_entries (M : Matrix ι κ ℝ) :
     IsIntegerMatrix M ↔ ∀ i j, ∃ n : ℤ, M i j = (n : ℝ) := by
   constructor
@@ -90,6 +98,7 @@ private theorem isIntegerMatrix_iff_entries (M : Matrix ι κ ℝ) :
     exact ⟨N, Matrix.ext hN⟩
 
 omit [Fintype ι] [DecidableEq κ] in
+/-- Membership in the rotated lattice can be tested row by row. -/
 private theorem mem_riemannKSet_iff_rows (T : Matrix κ κ ℝ) (M : Matrix ι κ ℝ) :
     M ∈ riemannKSet ι T ↔ ∀ i, (fun j => M i j) ∈ riemannDSet T := by
   constructor
@@ -103,10 +112,12 @@ private theorem mem_riemannKSet_iff_rows (T : Matrix κ κ ℝ) (M : Matrix ι �
     change M i j = ∑ k, (N i k : ℝ) * T k j
     simpa [Matrix.mulVec, dotProduct, mul_comm] using he
 
+/-- Class of a matrix row modulo the common lattice. -/
 private def rowClass (T : Matrix κ κ ℝ) (M : riemannKSet ι T) (i : ι) :
     Quotient (riemannDSetoid T) :=
   Quotient.mk _ ⟨fun j => M.val i j, (mem_riemannKSet_iff_rows T M.val).mp M.property i⟩
 
+/-- Associate to a matrix class its tuple of row classes. -/
 private def rowClasses (T : Matrix κ κ ℝ) :
     riemannK ι T → (ι → Quotient (riemannDSetoid T)) :=
   Quotient.lift (rowClass T) (by
@@ -118,6 +129,7 @@ private def rowClasses (T : Matrix κ κ ℝ) :
     exact ⟨fun j => A i j, funext fun j => congrFun (congrFun hA i) j⟩)
 
 omit [Fintype ι] [DecidableEq κ] in
+/-- Row classes determine a matrix class bijectively. -/
 private theorem rowClasses_bijective (T : Matrix κ κ ℝ) :
     Function.Bijective (rowClasses (ι := ι) T) := by
   constructor
@@ -142,6 +154,7 @@ private theorem rowClasses_bijective (T : Matrix κ κ ℝ) :
     exact Quotient.out_eq (q i)
 
 omit [DecidableEq κ] in
+/-- The number of coset representatives is the row index raised to the number of rows. -/
 private theorem card_representatives {T : Matrix κ κ ℝ} {R : Finset (Matrix ι κ ℝ)}
     (hR : IsRiemannKRepresentatives T R) : R.card = riemannD T ^ Fintype.card ι := by
   obtain ⟨hr, hq⟩ := hR
@@ -152,6 +165,7 @@ private theorem card_representatives {T : Matrix κ κ ℝ} {R : Finset (Matrix 
     Nat.card_eq_fintype_card (α := ι), ← riemannD_def] at he
   exact he
 
+/-- Identify the integer matrices with their rotated lattice. -/
 private def rotationEquiv {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1) :
     Matrix ι κ ℤ ≃ riemannKSet ι T :=
   Equiv.ofBijective (fun M => ⟨integerMatrix M * T, ⟨M, rfl⟩⟩) (by
@@ -160,13 +174,15 @@ private def rotationEquiv {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1) :
       have he := congrArg (fun X : riemannKSet ι T => X.val * Tᵀ) h
       have he' : (integerMatrix M * T) * Tᵀ = (integerMatrix N * T) * Tᵀ := he
       simp only [Matrix.mul_assoc, hT, Matrix.mul_one] at he'
-      exact integerMatrix_injective he'
+      exact injective_integerMatrix he'
     · rintro ⟨M, N, rfl⟩
       exact ⟨N, rfl⟩)
 
+/-- Matrices in the intersection of the two integer lattices. -/
 private abbrev commonIntegerMatrix (T : Matrix κ κ ℝ) :=
   {M : Matrix ι κ ℤ // integerMatrix M ∈ riemannKSet ι T}
 
+/-- Parametrize the rotated lattice by cosets of the common lattice. -/
 private def latticeCosetEquiv {T : Matrix κ κ ℝ} {R : Finset (Matrix ι κ ℝ)}
     (hR : IsRiemannKRepresentatives T R) :
     R × commonIntegerMatrix (ι := ι) T ≃ riemannKSet ι T := by
@@ -194,7 +210,7 @@ private def latticeCosetEquiv {T : Matrix κ κ ℝ} {R : Finset (Matrix ι κ �
         _ = _ := add_sub_cancel_right _ _
     apply Prod.ext hA
     apply Subtype.ext
-    apply integerMatrix_injective
+    apply injective_integerMatrix
     rw [hA] at he
     exact add_right_cancel he
   · intro X
@@ -210,14 +226,17 @@ private def latticeCosetEquiv {T : Matrix κ κ ℝ} {R : Finset (Matrix ι κ �
     change integerMatrix M + A.val = X.val
     rw [← hM, sub_add_cancel]
 
+/-- Trace pairing of two rectangular matrices. -/
 private def tracePair {K : Type*} [NonUnitalNonAssocSemiring K] (M N : Matrix ι κ K) : K :=
   Matrix.trace (Mᵀ * N)
 
 omit [DecidableEq κ] in
+/-- Express the trace pairing as a sum of entrywise products. -/
 private theorem tracePair_eq_sum {K : Type*} [NonUnitalNonAssocSemiring K] (M N : Matrix ι κ K) :
     tracePair M N = ∑ j, ∑ i, M i j * N i j := by
   simp [tracePair, Matrix.trace, Matrix.diag, Matrix.mul_apply]
 
+/-- Common right multiplication by an orthogonal matrix preserves the trace pairing. -/
 private theorem tracePair_mul_right {K : Type*} [CommSemiring K] (M N : Matrix ι κ K)
     {T : Matrix κ κ K} (hT : T * Tᵀ = 1) :
     tracePair (M * T) (N * T) = tracePair M N := by
@@ -229,23 +248,27 @@ private theorem tracePair_mul_right {K : Type*} [CommSemiring K] (M N : Matrix �
     _ = _ := by rw [Matrix.mul_assoc, hT, Matrix.mul_one]
 
 omit [DecidableEq κ] in
+/-- Transfer a right matrix factor across the trace pairing by transposing it. -/
 private theorem tracePair_mul_transpose (M N : Matrix ι κ ℝ) (T : Matrix κ κ ℝ) :
     tracePair M (N * T) = tracePair (M * Tᵀ) N := by
   rw [tracePair, tracePair, Matrix.transpose_mul, Matrix.transpose_transpose,
     ← Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc]
 
 omit [DecidableEq κ] in
+/-- Additivity of the trace pairing in the second argument. -/
 private theorem tracePair_add_right {K : Type*} [NonUnitalNonAssocSemiring K] (M N P :
   Matrix ι κ K) :
     tracePair M (N + P) = tracePair M N + tracePair M P := by
   simp only [tracePair, Matrix.mul_add, Matrix.trace_add]
 
 omit [DecidableEq κ] in
+/-- Subtraction in the second argument of the trace pairing. -/
 private theorem tracePair_sub_right (M N P : Matrix ι κ ℝ) :
     tracePair M (N - P) = tracePair M N - tracePair M P := by
   simp only [tracePair, Matrix.mul_sub, Matrix.trace_sub]
 
 omit [DecidableEq κ] in
+/-- The trace pairing of integer matrices is integral. -/
 private theorem tracePair_integer (M N : Matrix ι κ ℤ) :
     tracePair (integerMatrix M) (integerMatrix N) = (tracePair M N : ℤ) := by
   simp only [tracePair_eq_sum, integerMatrix, Matrix.map_apply]
@@ -253,6 +276,7 @@ private theorem tracePair_integer (M N : Matrix ι κ ℤ) :
   rfl
 
 omit [DecidableEq κ] in
+/-- The complex trace pairing extends the real pairing. -/
 private theorem complexTracePair_ofReal (M N : Matrix ι κ ℝ) :
     tracePair (realMatrixToComplex M) (realMatrixToComplex N) = ((tracePair M N : ℝ) : ℂ) := by
   simp only [tracePair_eq_sum, Matrix.map_apply]
@@ -260,9 +284,11 @@ private theorem complexTracePair_ofReal (M N : Matrix ι κ ℝ) :
   rfl
 
 
+/-- Exponential character associated with the trace pairing. -/
 private def latticeCharacter (M B : Matrix ι κ ℝ) : ℂ :=
   cexp (2 * π * I * (tracePair M B : ℝ))
 
+/-- The exponential of 2πia equals one for real a exactly when a is integral. -/
 private theorem exp_real_eq_one_iff {a : ℝ} :
     cexp (2 * π * I * (a : ℂ)) = 1 ↔ ∃ n : ℤ, a = n := by
   rw [Complex.exp_eq_one_iff]
@@ -277,6 +303,7 @@ private theorem exp_real_eq_one_iff {a : ℝ} :
     exact ⟨n, by push_cast; ring⟩
 
 omit [DecidableEq κ] in
+/-- Translation in the second argument factors the lattice character. -/
 private theorem latticeCharacter_add (M U V : Matrix ι κ ℝ) :
     latticeCharacter M (U + V) = latticeCharacter M U * latticeCharacter M V := by
   rw [latticeCharacter, tracePair_add_right]
@@ -285,6 +312,7 @@ private theorem latticeCharacter_add (M U V : Matrix ι κ ℝ) :
   rfl
 
 omit [DecidableEq κ] in
+/-- The character of an integer matrix is independent of the chosen representative. -/
 private theorem latticeCharacter_congr (M : Matrix ι κ ℤ) {U V : Matrix ι κ ℝ}
     (h : IsIntegerMatrix (U - V)) :
     latticeCharacter (integerMatrix M) U = latticeCharacter (integerMatrix M) V := by
@@ -296,6 +324,7 @@ private theorem latticeCharacter_congr (M : Matrix ι κ ℤ) {U V : Matrix ι �
   conv_lhs => rw [show U = (U - V) + V by abel,
     latticeCharacter_add, h₁, one_mul]
 
+/-- Triviality of the character on the indicated lattice. -/
 private theorem latticeCharacter_eq_one_of_mem {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
     {M B : Matrix ι κ ℝ} (hM : M ∈ riemannKSet ι T) (hB : B ∈ riemannKSet ι T) :
     latticeCharacter M B = 1 := by
@@ -306,6 +335,7 @@ private theorem latticeCharacter_eq_one_of_mem {T : Matrix κ κ ℝ} (hT : T * 
   rw [latticeCharacter, hN, hL, tracePair_mul_right _ _ hT, tracePair_integer]
   exact exp_real_eq_one_iff.mpr ⟨tracePair N L, rfl⟩
 
+/-- Pairing with a matrix unit extracts its corresponding entry. -/
 private theorem tracePair_single (M : Matrix ι κ ℝ) (i : ι) (j : κ) :
     tracePair M (integerMatrix (Matrix.single i j (1 : ℤ))) = M i j := by
   classical
@@ -321,6 +351,7 @@ private theorem tracePair_single (M : Matrix ι κ ℝ) (i : ι) (j : κ) :
     simp [integerMatrix, Matrix.map_apply, Matrix.single_apply_of_col_ne _ _ hb.symm]
   · simp
 
+/-- An element outside the dual lattice admits a character value different from one. -/
 private theorem exists_latticeCharacter_ne_one {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
     (M : Matrix ι κ ℤ) (hM : integerMatrix M ∉ riemannKSet ι T) :
     ∃ B ∈ riemannKSet ι T, latticeCharacter (integerMatrix M) B ≠ 1 := by
@@ -343,6 +374,7 @@ private theorem exists_latticeCharacter_ne_one {T : Matrix κ κ ℝ} (hT : T * 
   obtain ⟨n, hn⟩ := exp_real_eq_one_iff.mp he
   exact hij n hn
 
+/-- Translation of classes in the lattice quotient. -/
 private def latticeTranslate {T : Matrix κ κ ℝ} (W : riemannKSet ι T) :
     riemannK ι T ≃ riemannK ι T :=
   Quotient.congr
@@ -356,6 +388,7 @@ private def latticeTranslate {T : Matrix κ κ ℝ} (W : riemannKSet ι T) :
         ((U.val + W.val) - (V.val + W.val))
       rw [show (U.val + W.val) - (V.val + W.val) = U.val - V.val by abel])
 
+/-- Orthogonality sum of the lattice character over representatives. -/
 private theorem sum_latticeCharacter {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
     {R : Finset (Matrix ι κ ℝ)} (hR : IsRiemannKRepresentatives T R)
     (M : Matrix ι κ ℤ) :
@@ -393,17 +426,20 @@ private theorem sum_latticeCharacter {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
 
 
 omit [DecidableEq κ] in
+/-- Additivity of the trace pairing in the first argument. -/
 private theorem tracePair_add_left {K : Type*} [NonUnitalNonAssocSemiring K] (M N P :
   Matrix ι κ K) :
     tracePair (M + N) P = tracePair M P + tracePair N P := by
   simp only [tracePair, Matrix.transpose_add, Matrix.add_mul, Matrix.trace_add]
 
 omit [DecidableEq κ] in
+/-- Symmetry of the trace pairing. -/
 private theorem tracePair_comm {K : Type*} [CommSemiring K]
     (M N : Matrix ι κ K) : tracePair M N = tracePair N M := by
   simp [tracePair_eq_sum, mul_comm]
 
 omit [DecidableEq κ] in
+/-- Addition in the first argument multiplies lattice characters. -/
 private theorem latticeCharacter_add_left (M U V : Matrix ι κ ℝ) :
     latticeCharacter (M + U) V = latticeCharacter M V * latticeCharacter U V := by
   rw [latticeCharacter, tracePair_add_left]
@@ -411,29 +447,35 @@ private theorem latticeCharacter_add_left (M U V : Matrix ι κ ℝ) :
   rw [mul_add, Complex.exp_add]
   rfl
 
+/-- Quadratic and linear phase for the product of theta functions. -/
 private def matrixPhase (Ω : Matrix ι ι ℂ) (U V : Matrix ι κ ℂ) : ℂ :=
   (1 / 2 : ℂ) * tracePair U (Ω * U) + tracePair U V
 
 omit [DecidableEq κ] in
+/-- Decompose the matrix phase into column phases. -/
 private theorem matrixPhase_eq_sum (Ω : Matrix ι ι ℂ) (U V : Matrix ι κ ℂ) :
     matrixPhase Ω U V = ∑ j, ((1 / 2 : ℂ) * ((fun i => U i j) ⬝ᵥ (Ω *ᵥ fun i => U i j)) +
       (fun i => U i j) ⬝ᵥ fun i => V i j) := by
   simp only [matrixPhase, tracePair_eq_sum, Matrix.mul_apply, Matrix.mulVec, dotProduct,
     Finset.sum_add_distrib, Finset.mul_sum]
 
+/-- Simultaneous orthogonal rotation preserves the matrix phase. -/
 private theorem matrixPhase_rotate (Ω : Matrix ι ι ℂ) (U V : Matrix ι κ ℂ)
     {T : Matrix κ κ ℂ} (hT : T * Tᵀ = 1) :
     matrixPhase Ω (U * T) (V * T) = matrixPhase Ω U V := by
   rw [matrixPhase, matrixPhase, ← Matrix.mul_assoc Ω U T, tracePair_mul_right _ _ hT,
     tracePair_mul_right _ _ hT]
 
+/-- Single matrix summand of the theta product. -/
 private def matrixThetaTerm (Ω : Matrix ι ι ℂ) (C D : Matrix ι κ ℝ) (Z : Matrix ι κ ℂ)
     (M : Matrix ι κ ℝ) : ℂ :=
   cexp (2 * π * I * matrixPhase Ω (realMatrixToComplex (M + C)) (Z + realMatrixToComplex D))
 
+/-- Product of the theta functions indexed by columns. -/
 private def thetaProduct (Ω : Matrix ι ι ℂ) (C D : Matrix ι κ ℝ) (Z : Matrix ι κ ℂ) : ℂ :=
   ∏ j, riemannThetaChar (fun i => C i j) (fun i => D i j) (fun i => Z i j) Ω
 
+/-- Identify an integer matrix with its family of columns. -/
 private def columnsEquiv : Matrix ι κ ℤ ≃ (κ → ι → ℤ) where
   toFun M j i := M i j
   invFun C i j := C j i
@@ -441,10 +483,12 @@ private def columnsEquiv : Matrix ι κ ℤ ≃ (κ → ι → ℤ) where
   right_inv _ := rfl
 
 omit [Fintype ι] [Fintype κ] [DecidableEq κ] in
+/-- Coordinates of a column under the matrix equivalence. -/
 private theorem columnsEquiv_apply (M : Matrix ι κ ℤ) (j : κ) (i : ι) :
     columnsEquiv M j i = M i j := rfl
 
 omit [DecidableEq κ] in
+/-- Combine the product of characteristic summands into one matrix summand. -/
 private theorem prod_charTerm_eq (Ω : Matrix ι ι ℂ) (C D : Matrix ι κ ℝ) (Z : Matrix ι κ ℂ)
     (M : Matrix ι κ ℤ) :
     ∏ j, riemannThetaCharTerm (fun i => C i j) (fun i => D i j) (fun i => Z i j)
@@ -456,6 +500,7 @@ private theorem prod_charTerm_eq (Ω : Matrix ι ι ℂ) (C D : Matrix ι κ ℝ
     Matrix.add_apply, Complex.ofReal_add, Complex.ofReal_intCast]
 
 omit [DecidableEq κ] in
+/-- The matrix series sums to the theta product. -/
 private theorem hasSum_thetaProduct {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegelUpperHalfSpace ι)
     (C D : Matrix ι κ ℝ) (Z : Matrix ι κ ℂ) :
     HasSum (fun M : Matrix ι κ ℤ => matrixThetaTerm Ω C D Z (integerMatrix M))
@@ -470,22 +515,26 @@ private theorem hasSum_thetaProduct {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegel
   funext M
   exact (prod_charTerm_eq Ω C D Z M).symm
 
+/-- Complexification preserves the orthogonality identity. -/
 private theorem complexRotation_orthogonal {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1) :
     realMatrixToComplex T * (realMatrixToComplex T)ᵀ = 1 := by
   have h := congrArg Complex.ofRealHom.mapMatrix hT
   rw [map_mul, map_one] at h
   exact h
 
+/-- Complexification preserves matrix multiplication. -/
 private theorem realMatrixToComplex_mul {m n o : Type*} [Fintype n]
     (A : Matrix m n ℝ) (B : Matrix n o ℝ) :
     realMatrixToComplex (A * B) = realMatrixToComplex A * realMatrixToComplex B :=
   Matrix.map_mul (f := Complex.ofRealHom)
 
+/-- Complexification preserves matrix addition. -/
 private theorem realMatrixToComplex_add {m n : Type*} (A B : Matrix m n ℝ) :
     realMatrixToComplex (A + B) = realMatrixToComplex A + realMatrixToComplex B := by
   ext i j
   simp [Matrix.map_apply]
 
+/-- Transfer the rotation of theta characteristics to the summation matrix. -/
 private theorem thetaTerm_rotate (Ω : Matrix ι ι ℂ) {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
     (C D : Matrix ι κ ℝ) (Z : Matrix ι κ ℂ) (M : Matrix ι κ ℤ) :
     matrixThetaTerm Ω (C * Tᵀ) (D * Tᵀ) (Z * (realMatrixToComplex T)ᵀ) (integerMatrix M) =
@@ -503,9 +552,11 @@ private theorem thetaTerm_rotate (Ω : Matrix ι ι ℂ) {T : Matrix κ κ ℝ} 
     rfl
   rw [matrixThetaTerm, matrixThetaTerm, hA, hB, matrixPhase_rotate _ _ _ hU']
 
+/-- Phase correcting a shift of the theta characteristics. -/
 private def correctionPhase (B C : Matrix ι κ ℝ) : ℂ :=
   cexp (-2 * π * I * (tracePair B C : ℝ))
 
+/-- Relate a translated summand to the original by the correction phase. -/
 private theorem thetaTerm_shift (Ω : Matrix ι ι ℂ) {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
     {A B : Matrix ι κ ℝ} (hA : A ∈ riemannKSet ι T) (hB : B ∈ riemannKSet ι T)
     (C D : Matrix ι κ ℝ) (Z : Matrix ι κ ℂ) (M : Matrix ι κ ℤ) :
@@ -528,6 +579,7 @@ private theorem thetaTerm_shift (Ω : Matrix ι ι ℂ) {T : Matrix κ κ ℝ} (
   ring
 
 
+/-- Sum the corrected theta terms using character orthogonality. -/
 private theorem sum_thetaCorrection {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegelUpperHalfSpace ι)
     {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1) {R : Finset (Matrix ι κ ℝ)}
     (hR : IsRiemannKRepresentatives T R) {A : Matrix ι κ ℝ} (hA : A ∈ R)
@@ -560,6 +612,7 @@ private theorem sum_thetaCorrection {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegel
       rw [← _root_.tsum_subtype]
       exact tsum_mul_left
 
+/-- Decompose the rotated theta product into sums over lattice cosets. -/
 private theorem thetaProduct_rotate_eq_sum_cosets {Ω : Matrix ι ι ℂ}
     (hΩ : Ω ∈ siegelUpperHalfSpace ι) {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
     {R : Finset (Matrix ι κ ℝ)} (hR : IsRiemannKRepresentatives T R)
@@ -583,6 +636,7 @@ private theorem thetaProduct_rotate_eq_sum_cosets {Ω : Matrix ι ι ℂ}
   rw [← Finset.sum_attach R (fun A => ∑' M : commonIntegerMatrix T, F (integerMatrix M.val + A))]
   rfl
 
+/-- Orthogonal transformation formula for the product of theta functions. -/
 private theorem thetaProduct_rotate {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegelUpperHalfSpace ι)
     {T : Matrix κ κ ℝ} (hT : T * Tᵀ = 1)
     {R : Finset (Matrix ι κ ℝ)} (hR : IsRiemannKRepresentatives T R)
@@ -605,6 +659,7 @@ private theorem thetaProduct_rotate {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegel
   rw [hS, ← Finset.mul_sum, inv_mul_cancel_left₀ hRne]
 
 omit [Fintype ι] [DecidableEq κ] in
+/-- Express a linear combination of columns by multiplication with a transpose. -/
 private theorem column_mul_transpose {K : Type*} [CommSemiring K] (S : Matrix κ κ K)
     (A : Matrix ι κ K) (j : κ) :
     (fun i => ∑ k, S j k * A i k) = fun i => (A * Sᵀ) i j := by

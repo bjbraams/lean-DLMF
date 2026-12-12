@@ -61,10 +61,12 @@ private theorem ae_radialVolume_iff {p : ℝ → Prop} :
     exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, h.1.le, h.2⟩⟩
   rw [he]
 
+/-- Radial volume is supported on the closed unit interval. -/
 private theorem ae_radialVolume_mem_Icc : ∀ᵐ x ∂radialVolume, x ∈ Icc (0 : ℝ) 1 :=
   ae_radialVolume_iff.mpr
     ((ae_restrict_mem measurableSet_Ioc).mono fun _ h => Ioc_subset_Icc_self h)
 
+/-- Restricting radial volume to a subinterval retains the radial density. -/
 private theorem radialVolume_restrict_Ioc {r : ℝ} (hr : r ≤ 1) :
     radialVolume.restrict (Ioc 0 r) =
       (volume.restrict (Ioc 0 r)).withDensity (fun r => ENNReal.ofReal r) := by
@@ -73,6 +75,7 @@ private theorem radialVolume_restrict_Ioc {r : ℝ} (hr : r ≤ 1) :
     inter_eq_left.mpr (show Ioc (0 : ℝ) r ⊆ Icc 0 1 from
       fun x hx => ⟨hx.1.le, hx.2.trans hr⟩)]
 
+/-- Radial integrability implies ordinary integrability after multiplication by the radius. -/
 private theorem integrableOn_mul_of_integrable_radialVolume {f : ℝ → ℂ}
     (hf : Integrable f radialVolume) : IntegrableOn (fun x : ℝ => (x : ℂ) * f x) (Icc 0 1) := by
   have h := (integrable_withDensity_iff_integrable_smul'
@@ -82,6 +85,7 @@ private theorem integrableOn_mul_of_integrable_radialVolume {f : ℝ → ℂ}
   filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
   rw [ENNReal.toReal_ofReal hx.1, Complex.real_smul]
 
+/-- Complex radial integrals are interval integrals with density equal to the radius. -/
 private theorem integral_radialVolume_eq_interval (f : ℝ → ℂ) :
     (∫ x, f x ∂radialVolume) = ∫ x in (0 : ℝ)..1, (x : ℂ) * f x := by
   rw [radialVolume, integral_withDensity_eq_integral_toReal_smul (by fun_prop)
@@ -92,6 +96,7 @@ private theorem integral_radialVolume_eq_interval (f : ℝ → ℂ) :
   dsimp only
   rw [ENNReal.toReal_ofReal hx.1, Complex.real_smul]
 
+/-- The density formula also holds up to an intermediate radius. -/
 private theorem integral_Ioc_radialVolume_eq_interval (f : ℝ → ℂ) {r : ℝ} (hr : r ∈ Icc 0 1) :
     (∫ x in Ioc 0 r, f x ∂radialVolume) = ∫ x in (0 : ℝ)..r, (x : ℂ) * f x := by
   rw [radialVolume_restrict_Ioc hr.2, integral_withDensity_eq_integral_toReal_smul (by fun_prop)
@@ -101,6 +106,7 @@ private theorem integral_Ioc_radialVolume_eq_interval (f : ℝ → ℂ) {r : ℝ
   dsimp only
   rw [ENNReal.toReal_ofReal hx.1.le, Complex.real_smul]
 
+/-- The mass inside a radius is bounded by its square. -/
 private theorem radialVolume_Ioc_le {r : ℝ} (hr : r ∈ Icc 0 1) :
     radialVolume (Ioc 0 r) ≤ (ENNReal.ofReal r) ^ 2 := by
   rw [← Measure.restrict_apply_univ, radialVolume_restrict_Ioc hr.2, withDensity_apply _

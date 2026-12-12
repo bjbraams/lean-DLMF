@@ -846,14 +846,17 @@ theorem IncompleteGammaZeros.existsUnique_parameter_zero_negative_x (m : ℕ) {x
 
 /-! ### Positive-argument parameter zeros -/
 
+/-- Open interval from −2n to 1 − 2n for parameter zeros. -/
 private def parameterZeroGap (n : ℕ) : Set ℝ :=
   Ioo (-2 * (n : ℝ)) (1 - 2 * n)
 
+/-- A parameter gap contains no integer. -/
 private theorem parameterZeroGap_nonInteger {n : ℕ} {a : ℝ} (ha : a ∈ parameterZeroGap n) :
     ∀ k : ℤ, a ≠ k :=
   IncompleteGammaZeros.nonInteger_of_Ioo (m := -2 * n)
     (by push_cast; linarith [ha.1]) (by push_cast; linarith [ha.2])
 
+/-- The gamma function is positive in the parameter gap. -/
 private theorem parameterZeroGap_gamma_pos {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
     (ha : a ∈ parameterZeroGap n) : 0 < Real.Gamma a := by
   have h := IncompleteGammaZeros.Gamma_sign (2 * n - 1) (x := a)
@@ -863,8 +866,10 @@ private theorem parameterZeroGap_gamma_pos {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
   norm_num at h
   linarith
 
+/-- Real part of Tricomi’s incomplete gamma function at real parameters. -/
 private def realParameterValue (a x : ℝ) : ℝ := (tricomiIncompleteGamma a x).re
 
+/-- Recover Tricomi’s incomplete gamma function from the real parameter value. -/
 private theorem tricomiIncompleteGamma_eq_realParameterValue (a x : ℝ) :
     tricomiIncompleteGamma a x = (realParameterValue a x : ℂ) := by
   have h : tricomiIncompleteGamma a x =
@@ -873,15 +878,18 @@ private theorem tricomiIncompleteGamma_eq_realParameterValue (a x : ℝ) :
       ← ofReal_neg, ← ofReal_exp, ← ofReal_mul]
   simp only [realParameterValue, h, ofReal_re]
 
-private theorem realParameterValue_continuous (x : ℝ) :
+/-- Continuity of the real value in the shape parameter. -/
+private theorem continuous_realParameterValue (x : ℝ) :
     Continuous (fun a : ℝ => realParameterValue a x) :=
   continuous_re.comp ((continuous_tricomiIncompleteGamma_param x).comp continuous_ofReal)
 
+/-- At parameter −m the real value is the mth power of the argument. -/
 private theorem realParameterValue_on_parameter_pole (m : ℕ) (x : ℝ) :
     realParameterValue (-(m : ℝ)) x = x ^ m := by
   unfold realParameterValue
   rw [ofReal_neg, ofReal_natCast, tricomiIncompleteGamma_neg_nat, ← ofReal_pow, ofReal_re]
 
+/-- A local minimum in the real parameter forces the complex parameter derivative to vanish. -/
 private theorem deriv_parameter_eq_zero_of_localMin {a x : ℝ}
     (hmin : IsLocalMin (fun b => realParameterValue b x) a) :
     deriv (fun b : ℂ => tricomiIncompleteGamma b x) a = 0 := by
@@ -898,6 +906,7 @@ private theorem deriv_parameter_eq_zero_of_localMin {a x : ℝ}
   rw [hz, deriv_const, Complex.mul_re, I_re, I_im, zero_mul, one_mul, zero_sub] at him
   exact Complex.ext (by simpa using hre.symm) (by rw [zero_im]; linarith)
 
+/-- Determine the sign of the real parameter value from the positive argument zero. -/
 private theorem realParameterValue_sign {n : ℕ} (hn : 1 ≤ n) {a x : ℝ}
     (ha : a ∈ parameterZeroGap n) (hx : 0 < x) :
     (0 < realParameterValue a x ↔ Real.scIncGammaPositiveZero a < x) ∧
@@ -932,6 +941,7 @@ private theorem realParameterValue_sign {n : ℕ} (hn : 1 ≤ n) {a x : ℝ}
   exact ⟨mul_neg_of_pos_of_neg hpos, fun h =>
     lt_of_not_ge (fun hh => (not_lt_of_ge (mul_nonneg hpos.le hh)) h)⟩
 
+/-- Existence of a double zero in the parameter. -/
 private theorem exists_parameter_double_zero {n : ℕ} (hn : 1 ≤ n) :
     ∃ a x : ℝ, a ∈ parameterZeroGap n ∧ 0 < x ∧
       tricomiIncompleteGamma a x = 0 ∧ deriv (fun b : ℂ => tricomiIncompleteGamma b x) a = 0 := by
@@ -979,7 +989,7 @@ private theorem exists_parameter_double_zero {n : ℕ} (hn : 1 ≤ n) :
             positivity
       have hbCt : Tendsto (fun c : ℝ => realParameterValue c x) (𝓝[Icc L H] b)
           (𝓝 (realParameterValue b x)) :=
-        (realParameterValue_continuous x).continuousAt.continuousWithinAt
+        (continuous_realParameterValue x).continuousAt.continuousWithinAt
       have hnear := (tendsto_order.1 hbCt).1 0 hval
       filter_upwards [hnear] with c hc
       by_cases hci : c ∈ parameterZeroGap n
@@ -999,7 +1009,7 @@ private theorem exists_parameter_double_zero {n : ℕ} (hn : 1 ≤ n) :
           (by simpa only [q, hbi, ↓reduceIte] using hxl)
         have hbCt : Tendsto (fun c : ℝ => realParameterValue c x) (𝓝[Icc L H] b)
             (𝓝 (realParameterValue b x)) :=
-          (realParameterValue_continuous x).continuousAt.continuousWithinAt
+          (continuous_realParameterValue x).continuousAt.continuousWithinAt
         have hnear := (tendsto_order.1 hbCt).2 0 hval
         have hinner : ∀ᶠ c in 𝓝[Icc L H] b, c ∈ parameterZeroGap n :=
           nhdsWithin_le_nhds (isOpen_Ioo.mem_nhds hbi)
@@ -1090,6 +1100,7 @@ theorem tricomiIncompleteGamma_two_parameter_zeros_negative_x {n : ℕ} (hn : 1 
   rw [hs]
   exact Set.ncard_pair hab
 
+/-- Characterize the distinguished double zero of the scaled incomplete gamma function. -/
 private theorem scIncGammaDoubleZero_spec {n : ℕ} (hn : 1 ≤ n) :
     let p := scIncGammaDoubleZero n
     p.1 ∈ parameterZeroGap n ∧ 0 < p.2 ∧ tricomiIncompleteGamma p.1 p.2 = 0 ∧
@@ -1101,6 +1112,7 @@ private theorem scIncGammaDoubleZero_spec {n : ℕ} (hn : 1 ≤ n) :
     ⟨(a, x), ha.1, ha.2, hx, hz, hd⟩
   exact ⟨⟨hp.1, hp.2.1⟩, hp.2.2.1, hp.2.2.2⟩
 
+/-- Relate zeros of the potential to zeros of the incomplete gamma function. -/
 private theorem parameterZeroPotential_eq_zero {n : ℕ} (hn : 1 ≤ n) {a : ℝ}
     (ha : a ∈ parameterZeroGap n) (x : ℝ) :
     IncompleteGammaZeros.parameterZeroPotential x a = 0 ↔ tricomiIncompleteGamma a x = 0 := by
@@ -1111,6 +1123,7 @@ private theorem parameterZeroPotential_eq_zero {n : ℕ} (hn : 1 ≤ n) {a : ℝ
     IncompleteGammaZeros.parameterZeroPotential, mul_eq_zero, or_iff_right hpos.ne']
   rfl
 
+/-- There are two parameter zeros below the double zero threshold. -/
 private theorem parameterZeroCount_below {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 < x)
     (hx1 : x < (scIncGammaDoubleZero n).2) :
     ({a : ℝ | -2 * (n : ℝ) < a ∧ a < 1 - 2 * n ∧ tricomiIncompleteGamma a x = 0} :
@@ -1137,7 +1150,7 @@ private theorem parameterZeroCount_below {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx 
       push_cast
       ring, realParameterValue_on_parameter_pole]
     positivity
-  have hf : Continuous f := realParameterValue_continuous x
+  have hf : Continuous f := continuous_realParameterValue x
   obtain ⟨a, ha, hfa⟩ := intermediate_value_Ioo' hp.1.le hf.continuousOn ⟨hfp, hfL⟩
   obtain ⟨b, hb, hfb⟩ := intermediate_value_Ioo hp.2.le hf.continuousOn ⟨hfp, hfH⟩
   have haI : a ∈ parameterZeroGap n := ⟨ha.1, ha.2.trans hp.2⟩

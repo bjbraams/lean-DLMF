@@ -31,17 +31,22 @@ open scoped Real Topology
 
 namespace DLMF.Bessel.Debye.ComplexExpansion
 
+/-- Principal square-root scale for the Bessel K expansion. -/
 private def secondKindScale (ν : ℂ) : ℂ := (2 * ν / π) ^ (1 / 2 : ℂ)
 
+/-- Exponential and algebraic weight normalizing the lifted Bessel K function. -/
 private def secondKindReference (ν w : ℂ) : ℂ :=
   secondKindScale ν * liftedVariable w ^ (-(1 / 2) : ℂ) * exp (ν * Debye.phaseOnLog w)
 
+/-- Logarithmic derivative of the Bessel K weight. -/
 private def secondKindReferenceLogDerivative (ν w : ℂ) : ℂ :=
   -(liftedVariable w ^ 2 - 1) / 2 + ν * liftedRoot w
 
+/-- Derivative of the logarithmic derivative of the weight. -/
 private def secondKindReferenceLogSecondDerivative (ν w : ℂ) : ℂ :=
   -liftedVariable w ^ 2 * (liftedVariable w ^ 2 - 1) + ν * (liftedRoot w - liftedVariable w)
 
+/-- Derivative of the lifted root expressed using its reciprocal. -/
 private lemma liftedRoot_derivative_alt {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     HasDerivAt liftedRoot (liftedRoot w - liftedVariable w) w := by
   have h := hasDerivAt_liftedRoot hw
@@ -52,6 +57,7 @@ private lemma liftedRoot_derivative_alt {w : ℂ} (hw : w ∈ Debye.liftDomain) 
   field_simp
   linear_combination -hsq
 
+/-- Differentiate the weight using its logarithmic derivative. -/
 private lemma hasDerivAt_secondKindReference (ν : ℂ) {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (secondKindReference ν)
       (secondKindReferenceLogDerivative ν w * secondKindReference ν w) w := by
@@ -64,6 +70,7 @@ private lemma hasDerivAt_secondKindReference (ν : ℂ) {w : ℂ} (hw : w ∈ De
   simp only [secondKindReferenceLogDerivative, secondKindReference]
   field_simp [ne_zero_of_re_pos ht]
 
+/-- Differentiate the logarithmic derivative on the lift domain. -/
 private lemma hasDerivAt_secondKindReferenceLogDerivative (ν : ℂ) {w : ℂ}
     (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (secondKindReferenceLogDerivative ν)
@@ -73,11 +80,14 @@ private lemma hasDerivAt_secondKindReferenceLogDerivative (ν : ℂ) {w : ℂ}
   simp only [secondKindReferenceLogSecondDerivative, Nat.cast_ofNat, Nat.reduceSub, pow_one]
   ring
 
+/-- Bessel K in the logarithmic coordinate shifted by the logarithm of the scale. -/
 private def secondKindWave (ν μ w : ℂ) : ℂ := besselKOnLog μ (log ν + w)
 
+/-- Derivative of the shifted solution at matching order and scale. -/
 private def secondKindWaveDerivative (ν w : ℂ) : ℂ :=
   deriv (besselKOnLog ν) (log ν + w)
 
+/-- Differentiate the shifted solution at matching order and scale. -/
 private lemma hasDerivAt_secondKindWave (ν w : ℂ) :
     HasDerivAt (secondKindWave ν ν) (secondKindWaveDerivative ν w) w := by
   have h : HasDerivAt (besselKOnLog ν) (deriv (besselKOnLog ν) (log ν + w)) (log ν + w) :=
@@ -86,6 +96,7 @@ private lemma hasDerivAt_secondKindWave (ν w : ℂ) :
   have hz : HasDerivAt (fun z : ℂ => log ν + z) 1 w := (hasDerivAt_id w).const_add (log ν)
   exact (h.comp w hz).congr_deriv (mul_one _)
 
+/-- Second derivative of the shifted solution from the Bessel equation. -/
 private lemma hasDerivAt_secondKindWaveDerivative {ν : ℂ} (hν : ν ≠ 0) (w : ℂ) :
     HasDerivAt (secondKindWaveDerivative ν)
       (ν ^ 2 * liftedRoot w ^ 2 * secondKindWave ν ν w) w := by
@@ -101,23 +112,28 @@ private lemma hasDerivAt_secondKindWaveDerivative {ν : ℂ} (hν : ν ≠ 0) (w
   norm_num
   exact Or.inl (by ring)
 
+/-- Lifted Bessel K multiplied by its reference weight. -/
 private def secondKindNormalized (ν μ w : ℂ) : ℂ :=
   secondKindReference ν w * secondKindWave ν μ w
 
+/-- Product rule expression for the normalized derivative. -/
 private def secondKindNormalizedDerivative (ν w : ℂ) : ℂ :=
   secondKindReference ν w * (secondKindReferenceLogDerivative ν w * secondKindWave ν ν w +
     secondKindWaveDerivative ν w)
 
+/-- Rewrite the normalized solution using the lifted root. -/
 private lemma secondKindNormalized_eq (ν μ : ℂ) {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     secondKindNormalized ν μ w =
       secondKindScale ν * (1 + exp (2 * w)) ^ (1 / 4 : ℂ) *
         exp (ν * Debye.phaseOnLog w) * besselKOnLog μ (log ν + w) := by
   rw [secondKindNormalized, secondKindReference, liftedVariable_cpow_half hw, secondKindWave]
 
+/-- Explicit logarithmic representation at matching order and scale. -/
 private lemma secondKindNormalized_eq_onLog (ν : ℂ) {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     secondKindNormalized ν ν w = Debye.normalizedFunction 1 ν w :=
   secondKindNormalized_eq ν ν hw
 
+/-- Derivative of normalized Bessel K on the lift domain. -/
 private lemma hasDerivAt_secondKindNormalized (ν : ℂ) {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (secondKindNormalized ν ν) (secondKindNormalizedDerivative ν w) w := by
   apply ((hasDerivAt_secondKindReference ν hw).mul (hasDerivAt_secondKindWave ν w)).congr_deriv
@@ -142,13 +158,16 @@ private lemma hasDerivAt_liftedVariable_mul_secondKindNormalizedDerivative {ν :
   ring
 
 
+/-- Error of the alternating Debye expansion for Bessel K. -/
 private def secondKindError (ν : ℂ) (N : ℕ) (w : ℂ) : ℂ :=
   secondKindNormalized ν ν w - truncated (-ν) N (liftedVariable w)
 
+/-- Derivative error scaled by the lifted variable. -/
 private def secondKindScaledDerivativeError (ν : ℂ) (N : ℕ) (w : ℂ) : ℂ :=
   liftedVariable w * secondKindNormalizedDerivative ν w -
     flux (liftedVariable w) * truncatedDerivative (-ν) N (liftedVariable w)
 
+/-- Negative inverse powers give alternating signs. -/
 private lemma sum_div_neg_pow_eq (S : ℕ → ℂ) (ν : ℂ) (N : ℕ) :
     (∑ s ∈ Finset.range N, S s / (-ν) ^ s) =
       ∑ s ∈ Finset.range N, (-1 : ℂ) ^ s * S s / ν ^ s := by
@@ -159,6 +178,7 @@ private lemma sum_div_neg_pow_eq (S : ℕ → ℂ) (ν : ℂ) (N : ℕ) :
   rw [div_eq_mul_inv, mul_inv, hc, div_eq_mul_inv]
   ring
 
+/-- Identify the normalized error with the Bessel K remainder. -/
 private lemma secondKindError_eq_remainder (ν : ℂ) (N : ℕ) {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     secondKindError ν N w = Debye.remainder 1 ν N w := by
   rw [secondKindError, secondKindNormalized_eq_onLog ν hw]
@@ -175,6 +195,7 @@ private lemma secondKindError_eq_remainder (ν : ℂ) (N : ℕ) {w : ℂ} (hw : 
   rw [div_eq_mul_inv, mul_inv, hc, div_eq_mul_inv]
   ring
 
+/-- Derivative of the error of the alternating expansion. -/
 private lemma hasDerivAt_secondKindError (ν : ℂ) (N : ℕ) {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (secondKindError ν N)
       (secondKindScaledDerivativeError ν N w / liftedVariable w) w := by
@@ -184,6 +205,7 @@ private lemma hasDerivAt_secondKindError (ν : ℂ) (N : ℕ) {w : ℂ} (hw : w 
   unfold secondKindScaledDerivativeError flux
   field_simp
 
+/-- Differential equation for the scaled derivative error. -/
 private lemma hasDerivAt_secondKindScaledDerivativeError {ν : ℂ} (hν : ν ≠ 0) (N : ℕ)
     {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     let t := liftedVariable w
@@ -202,16 +224,20 @@ private lemma hasDerivAt_secondKindScaledDerivativeError {ν : ℂ} (hν : ν �
   field_simp
   ring
 
+/-- Flux correction obtained by dividing the scaled derivative error by negative twice the order. -/
 private def secondKindFluxCorrection (ν : ℂ) (N : ℕ) (w : ℂ) : ℂ :=
   secondKindScaledDerivativeError ν N w / (-(2 * ν))
 
+/-- Error combined with the flux correction. -/
 private def secondKindCompanion (ν : ℂ) (N : ℕ) (w : ℂ) : ℂ :=
   secondKindError ν N w + secondKindFluxCorrection ν N w
 
+/-- Forcing term for the coupled error equations. -/
 private def secondKindDrive (ν : ℂ) (N : ℕ) (w : ℂ) : ℂ :=
   -(deriv (coefficientOnLog 1) w / (-ν) * secondKindError ν N w +
     deriv (coefficientOnLog N) w / (-ν) ^ N)
 
+/-- Evolution of the corrected error under the forcing term. -/
 private lemma hasDerivAt_secondKindCompanion {ν : ℂ} (hν : ν ≠ 0) (N : ℕ)
     {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (secondKindCompanion ν N) (-secondKindDrive ν N w) w := by
@@ -222,6 +248,7 @@ private lemma hasDerivAt_secondKindCompanion {ν : ℂ} (hν : ν ≠ 0) (N : �
   field_simp
   ring
 
+/-- Evolution of the flux correction under the forcing term. -/
 private lemma hasDerivAt_secondKindFluxCorrection {ν : ℂ} (hν : ν ≠ 0) (N : ℕ)
     {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (secondKindFluxCorrection ν N)
@@ -241,6 +268,7 @@ private lemma hasDerivAt_secondKindFluxCorrection {ν : ℂ} (hν : ν ≠ 0) (N
   field_simp
   ring
 
+/-- Separate radial and angular factors in the real part of a scaled exponential. -/
 private lemma re_mul_exp_eq (ν w : ℂ) :
     (ν * exp w).re = Real.exp w.re * (ν * exp (w.im * I)).re := by
   nth_rw 1 [← Complex.re_add_im w]
@@ -249,6 +277,7 @@ private lemma re_mul_exp_eq (ν w : ℂ) :
     ↑(Real.exp w.re) * (ν * exp (↑w.im * I)) by ring]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
+/-- Sector control of a scaled exponential approaching infinity. -/
 private lemma exists_tendsto_mul_exp_sector {l : Filter ℂ} {ν : ℂ} {b : ℝ}
     (hre : Tendsto Complex.re l atTop) (him : Tendsto Complex.im l (𝓝 b))
     (hνb : 0 < (ν * exp (b * I)).re) :
@@ -275,6 +304,7 @@ private lemma exists_tendsto_mul_exp_sector {l : Filter ℂ} {ν : ℂ} {b : ℝ
     rw [← mul_assoc, hδn, mul_comm (c / 2)]
     gcongr
 
+/-- Growth of the real part of the exponential in the central strip. -/
 private lemma tendsto_exp_re_at_infinity {l : Filter ℂ} {b : ℝ}
     (hre : Tendsto Complex.re l atTop) (him : Tendsto Complex.im l (𝓝 b)) (hb : |b| < π / 2) :
     Tendsto (fun w : ℂ => (exp w).re) l atTop := by
@@ -289,12 +319,14 @@ private lemma tendsto_exp_re_at_infinity {l : Filter ℂ} {b : ℝ}
   rw [Complex.exp_re]
   exact mul_le_mul_of_nonneg_left hw.le (Real.exp_pos _).le
 
+/-- Eventual containment in the central strip from an interior limit. -/
 private lemma eventually_small_im {l : Filter ℂ} {b : ℝ}
     (him : Tendsto Complex.im l (𝓝 b)) (hb : |b| < π / 2) :
     ∀ᶠ w in l, -(π / 2) < w.im ∧ w.im < π / 2 := by
   have hb' := abs_lt.mp hb
   exact him.eventually (Ioo_mem_nhds hb'.1 hb'.2)
 
+/-- The central strip lies in the Debye lift domain. -/
 private lemma mem_liftDomain_of_small_im {w : ℂ} (hw : -(π / 2) < w.im ∧ w.im < π / 2) :
     w ∈ Debye.liftDomain := by
   have hp : 0 < (exp w).re := by
@@ -303,12 +335,14 @@ private lemma mem_liftDomain_of_small_im {w : ℂ} (hw : -(π / 2) < w.im ∧ w.
   rw [Debye.mem_liftDomain_iff, two_mul, Complex.exp_add, ← pow_two]
   simpa [rayQuadratic] using rayQuadratic_mem_slitPlane hp 1
 
+/-- A reciprocal tends to zero when the real part diverges to positive infinity. -/
 private lemma tendsto_inv_of_re_atTop {l : Filter ℂ} {f : ℂ → ℂ}
     (h : Tendsto (fun w => (f w).re) l atTop) :
     Tendsto (fun w => (f w)⁻¹) l (𝓝 0) :=
   tendsto_inv₀_cobounded.comp (tendsto_norm_atTop_iff_cobounded.mp
     (tendsto_atTop_mono (fun w => Complex.re_le_norm (f w)) h))
 
+/-- The lifted root differs from the exponential by a term tending to zero. -/
 private lemma tendsto_liftedRoot_sub_exp {l : Filter ℂ}
     (hD : ∀ᶠ w in l, w ∈ Debye.liftDomain)
     (hre : Tendsto (fun w : ℂ => (exp w).re) l atTop) :
@@ -328,6 +362,7 @@ private lemma tendsto_liftedRoot_sub_exp {l : Filter ℂ}
   rw [inv_eq_one_div, div_eq_iff hsum0]
   linear_combination -hs
 
+/-- The lifted root divided by the exponential tends to one. -/
 private lemma tendsto_liftedRoot_div_exp {l : Filter ℂ}
     (hre : Tendsto (fun w : ℂ => (exp w).re) l atTop)
     (hdiff : Tendsto (fun w : ℂ => liftedRoot w - exp w) l (𝓝 0)) :
@@ -339,6 +374,7 @@ private lemma tendsto_liftedRoot_div_exp {l : Filter ℂ}
   field_simp [Complex.exp_ne_zero w]
   ring
 
+/-- The lifted phase differs from the exponential by a term tending to zero. -/
 private lemma tendsto_phaseOnLog_sub_exp {l : Filter ℂ}
     (hsmall : ∀ᶠ w in l, -(π / 2) < w.im ∧ w.im < π / 2)
     (hre : Tendsto (fun w : ℂ => (exp w).re) l atTop)
@@ -365,10 +401,12 @@ private lemma tendsto_phaseOnLog_sub_exp {l : Filter ℂ}
     liftedRoot w + w - log (1 + liftedRoot w) - exp w
   ring
 
+/-- The principal logarithm inverts the exponential in the central strip. -/
 private lemma log_exp_of_small_im {w : ℂ} (hw : -(π / 2) < w.im ∧ w.im < π / 2) :
     log (exp w) = w :=
   Complex.log_exp (by linarith only [hw.1, Real.pi_pos]) (by linarith only [hw.2, Real.pi_pos])
 
+/-- Principal logarithm of a scaled exponential in the central strip. -/
 private lemma log_scaled_exp {ν w : ℂ} (hν : 0 < ν.re)
     (hw : -(π / 2) < w.im ∧ w.im < π / 2) : log (ν * exp w) = log ν + w := by
   have ha := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.2 (Or.inl hν))
@@ -379,6 +417,7 @@ private lemma log_scaled_exp {ν w : ℂ} (hν : 0 < ν.re)
   · linarith only [ha.1, hw.1]
   · linarith only [ha.2, hw.2]
 
+/-- Factor the inverse square root of a scaled exponential. -/
 private lemma scaled_exp_cpow_neg_half {ν w : ℂ} (hν : 0 < ν.re)
     (hw : -(π / 2) < w.im ∧ w.im < π / 2) :
     (2 * (ν * exp w)) ^ (-1 / 2 : ℂ) = (2 * ν) ^ (-1 / 2 : ℂ) * exp (-w / 2) := by
@@ -391,6 +430,7 @@ private lemma scaled_exp_cpow_neg_half {ν w : ℂ} (hν : 0 < ν.re)
   congr 2
   ring
 
+/-- Cancel the leading square-root constants for nonzero scale. -/
 private lemma secondKindScale_cancel {ν : ℂ} (hν : ν ≠ 0) :
     secondKindScale ν * (2 * ν) ^ (-1 / 2 : ℂ) * (Real.sqrt Real.pi : ℂ) = 1 := by
   have hroot (r : ℝ) (hr : 0 ≤ r) (z : ℂ) :
@@ -411,6 +451,7 @@ private lemma secondKindScale_cancel {ν : ℂ} (hν : ν ≠ 0) :
         ((2 * ν) ^ (1 / 2 : ℂ) * (2 * ν) ^ (-1 / 2 : ℂ)) := by ring
     _ = _ := by rw [hcancel, inv_mul_cancel₀ hπ0, mul_one]
 
+/-- Combine the algebraic and exponential weights on the principal branch. -/
 private lemma liftedVariable_cpow_mul_exp {w : ℂ}
     (hw : -(π / 2) < w.im ∧ w.im < π / 2) :
     liftedVariable w ^ (-(1 / 2) : ℂ) * exp (-w / 2) =
@@ -428,6 +469,7 @@ private lemma liftedVariable_cpow_mul_exp {w : ℂ}
   congr 1
   ring
 
+/-- The second-kind amplitude tends to one at infinity. -/
 private lemma tendsto_secondKindAmplitude {l : Filter ℂ}
     (hsmall : ∀ᶠ w in l, -(π / 2) < w.im ∧ w.im < π / 2)
     (hdiv : Tendsto (fun w : ℂ => liftedRoot w / exp w) l (𝓝 1)) :
@@ -439,6 +481,7 @@ private lemma tendsto_secondKindAmplitude {l : Filter ℂ}
   rw [one_cpow] at hc
   exact hc.congr' (hsmall.mono fun _ hw => (liftedVariable_cpow_mul_exp hw).symm)
 
+/-- The normalized second-kind solution tends to one in the admissible sector. -/
 private lemma tendsto_secondKindNormalized {l : Filter ℂ} {ν : ℂ} (hν : 0 < ν.re)
     (μ : ℂ) {b : ℝ} (hb : |b| < π / 2) (hνb : 0 < (ν * exp (b * I)).re)
     (hre : Tendsto Complex.re l atTop) (him : Tendsto Complex.im l (𝓝 b)) :
@@ -483,6 +526,7 @@ private lemma tendsto_secondKindNormalized {l : Filter ℂ} {ν : ℂ} (hν : 0 
       _ = _ := by rw [secondKindScale_cancel (ne_zero_of_re_pos hν), one_mul, hcomb]
   exact ((he.congr_left hleft).congr_right hright).symm.tendsto_nhds hlim
 
+/-- Order recurrence for the derivative of the shifted solution. -/
 private lemma secondKindWaveDerivative_eq {ν : ℂ} (hν : ν ≠ 0) (w : ℂ) :
     secondKindWaveDerivative ν w =
       ν * secondKindWave ν ν w - ν * exp w * secondKindWave ν (ν + 1) w := by
@@ -499,6 +543,7 @@ private lemma secondKindWaveDerivative_eq {ν : ℂ} (hν : ν ≠ 0) (w : ℂ) 
   field_simp at hr ⊢
   linear_combination hr
 
+/-- Express the normalized flux through neighboring orders. -/
 private lemma secondKindNormalized_flux_eq {ν : ℂ} (hν : ν ≠ 0)
     {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     let t := liftedVariable w
@@ -517,6 +562,7 @@ private lemma secondKindNormalized_flux_eq {ν : ℂ} (hν : ν ≠ 0)
     -(t ^ 2 - 1) / 2 + ν * liftedRoot w from rfl, ← he]
   ring
 
+/-- Every nonempty Debye truncation takes value one at zero. -/
 private lemma complex_truncated_at_zero (ν : ℂ) {N : ℕ} (hN : 0 < N) : truncated ν N 0 = 1 := by
   have h (s : ℕ) (hs : s ≠ 0) : Debye.coefficientU s 0 = 0 := by
     obtain ⟨j, rfl⟩ : ∃ j, s = j + 1 := ⟨s - 1, by omega⟩
@@ -524,6 +570,7 @@ private lemma complex_truncated_at_zero (ν : ℂ) {N : ℕ} (hN : 0 < N) : trun
   rw [truncated, Finset.sum_eq_single 0 (fun s _ hs => by rw [h s hs, zero_div]) (by simp [hN])]
   simp [Debye.coefficientU_def]
 
+/-- The lifted variable tends to zero at infinity. -/
 private lemma tendsto_liftedVariable_at_infinity {l : Filter ℂ}
     (hre : Tendsto (fun w : ℂ => (exp w).re) l atTop)
     (hdiv : Tendsto (fun w : ℂ => liftedRoot w / exp w) l (𝓝 1)) :
@@ -534,6 +581,7 @@ private lemma tendsto_liftedVariable_at_infinity {l : Filter ℂ}
   rw [inv_div, div_eq_mul_inv, mul_right_comm, mul_inv_cancel₀ (Complex.exp_ne_zero w), one_mul]
   rfl
 
+/-- The normalized flux tends to zero in the admissible sector. -/
 private lemma tendsto_secondKindNormalized_flux {l : Filter ℂ} {ν : ℂ} (hν : 0 < ν.re)
     {b : ℝ} (hb : |b| < π / 2) (hνb : 0 < (ν * exp (b * I)).re)
     (hre : Tendsto Complex.re l atTop) (him : Tendsto Complex.im l (𝓝 b)) :
@@ -559,6 +607,7 @@ private lemma tendsto_secondKindNormalized_flux {l : Filter ℂ} {ν : ℂ} (hν
   simp only [mul_one, sub_self] at h
   exact h.congr' (hD.mono fun _ hw => (secondKindNormalized_flux_eq (ne_zero_of_re_pos hν) hw).symm)
 
+/-- The coupled error norm tends to zero for a nonempty truncation. -/
 private lemma tendsto_drivenNorm_secondKind {l : Filter ℂ} {ν : ℂ} (hν : 0 < ν.re)
     {N : ℕ} (hN : 0 < N) {b : ℝ} (hb : |b| < π / 2) (hνb : 0 < (ν * exp (b * I)).re)
     (hre : Tendsto Complex.re l atTop) (him : Tendsto Complex.im l (𝓝 b)) :
@@ -617,6 +666,7 @@ private lemma secondKindDrivenNorm_le {ν : ℂ} (hν : 0 < ν.re) {N : ℕ} (hN
     hγ hregular himage hp hV1 hVN hz
   simpa only [norm_neg] using h
 
+/-- Pathwise bound on the Bessel K remainder from coefficient variations. -/
 private theorem norm_remainder_K_le {ν : ℂ} (hν : 0 < ν.re) {n : ℕ} (hn : 0 < n)
     {γ : ℝ → ℂ} (hγ : ContinuousOn γ (Ioc 0 1))
     (hregular : ∀ a : ℝ, 0 < a → a < 1 → TauCeti.IsPiecewiseC1On γ a 1)

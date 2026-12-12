@@ -26,7 +26,7 @@ the bound for the Laplace transform of `𝐌` in its full half-plane of converge
 * `regularizedConfluent_lower_denominator`: lowering the denominator parameter of `𝐌`.
 * `regularizedConfluent_ray_growth`: `𝐌` has polynomial times exponential growth on every
   positive ray, for arbitrary complex parameters.
-* `laplace_regularizedHGFun_integrable`: absolute convergence of the Laplace transform of `𝐌`
+* `integrable_laplace_regularizedHGFun`: absolute convergence of the Laplace transform of `𝐌`
   in its full half-plane, including all exceptional denominator parameters.
 * `differentiableOn_laplace_regularizedHGFun`: holomorphy of the Laplace transform in the
   Laplace variable on that half-plane.
@@ -320,7 +320,7 @@ private lemma norm_kummerLaplaceKernel_le {a b c k z : ℂ} {C δ : ℝ} {N : �
 
 /-- Absolute convergence of the regularized Kummer Laplace transform in its full
 half-plane, including all exceptional denominator parameters. -/
-theorem laplace_regularizedHGFun_integrable {a b c k z : ℂ}
+theorem integrable_laplace_regularizedHGFun {a b c k z : ℂ}
     (hb : 0 < b.re) (hz : max 0 k.re < z.re) :
     IntegrableOn (fun t : ℝ => exp (-z * t) * (t : ℂ) ^ (b - 1) *
       regularizedHGFun {a} {c} (k * t)) (Set.Ioi 0) := by
@@ -368,7 +368,7 @@ theorem differentiableOn_laplace_regularizedHGFun (a b c k : ℂ) (hb : 0 < b.re
       regularizedHGFun {a} {c} (k * t)))
     (bound := fun t : ℝ => C * (t ^ b.re * (1 + t) ^ N * Real.exp (-δ * t)))
     (Metric.ball_mem_nhds _ hδ) (Eventually.of_forall hmeas)
-    (laplace_regularizedHGFun_integrable hb hz₀)
+    (integrable_laplace_regularizedHGFun hb hz₀)
     (Measurable.aestronglyMeasurable (by fun_prop)) ?_
     ((integrableOn_rpow_mul_one_add_pow_mul_exp (s := b.re) (by linarith) hδ N).const_mul C) ?_
   · exact hd.2.differentiableAt.differentiableWithinAt

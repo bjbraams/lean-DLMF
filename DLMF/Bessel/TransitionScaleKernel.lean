@@ -56,6 +56,7 @@ private theorem norm_sinh_sub_cubic_le {u : ℂ} (hu : ‖u‖ ≤ 1) :
   rw [norm_neg] at hm
   linarith [hb u hu, pow_nonneg (norm_nonneg u) 5]
 
+/-- Cubic error in the linear approximation to sinh near zero. -/
 private theorem norm_sinh_sub_self_le {u : ℂ} (hu : ‖u‖ ≤ 1 / 4) :
     ‖sinh u - u‖ ≤ ‖u‖ ^ 3 := by
   have h := norm_add_le (sinh u - u - u ^ 3 / 6) (u ^ 3 / 6)
@@ -69,6 +70,7 @@ private theorem norm_sinh_sub_self_le {u : ℂ} (hu : ‖u‖ ≤ 1 / 4) :
   have hp := mul_le_mul_of_nonneg_right hc (pow_nonneg (norm_nonneg u) 3)
   nlinarith [pow_nonneg (norm_nonneg u) 3]
 
+/-- Linear bound for sinh on the disk of radius one quarter. -/
 private theorem norm_sinh_le {u : ℂ} (hu : ‖u‖ ≤ 1 / 4) : ‖sinh u‖ ≤ 2 * ‖u‖ := by
   have h := norm_add_le (sinh u - u) u
   rw [sub_add_cancel] at h
@@ -76,6 +78,7 @@ private theorem norm_sinh_le {u : ℂ} (hu : ‖u‖ ≤ 1 / 4) : ‖sinh u‖ �
     (show ‖u‖ ^ 2 ≤ 1 by nlinarith [norm_nonneg u]) (norm_nonneg u)
   nlinarith [norm_sinh_sub_self_le hu]
 
+/-- The norm on a ray equals its nonnegative radial parameter. -/
 private theorem norm_rayPoint (θ r : ℝ) (hr : 0 ≤ r) :
     ‖(r : ℂ) * exp (θ * I)‖ = r := by
   rw [norm_mul, norm_exp_ofReal_mul_I, mul_one, norm_real, Real.norm_of_nonneg hr]
@@ -99,6 +102,7 @@ theorem re_sinh_sub_self_ray_le {θ r : ℝ} (hθ : exp (3 * ((θ : ℂ) * I)) =
   change (sinh u - u).re ≤ _
   nlinarith [pow_nonneg hr 3]
 
+/-- Local error of the cubic exponent approximation. -/
 private theorem norm_exponent_sub_cubicExponent_le {m A : ℝ} {a u : ℂ} (hm : 0 ≤ m)
     (ha : ‖a‖ ≤ A) (hu : ‖u‖ ≤ 1 / 4) :
     ‖exponent m a u - cubicExponent m a u‖ ≤
@@ -115,6 +119,7 @@ private theorem norm_exponent_sub_cubicExponent_le {m A : ℝ} {a u : ℂ} (hm :
     (pow_nonneg hm 3)) (mul_le_mul (mul_le_mul_of_nonneg_right ha hm)
       (norm_sinh_sub_self_le hu) (norm_nonneg _) (mul_nonneg hA hm))
 
+/-- Real part estimate on rays where the cubic term is negative. -/
 private theorem re_exponent_ray_le {θ r m A : ℝ} {a : ℂ}
     (hθ : exp (3 * ((θ : ℂ) * I)) = -1) (hm : 0 ≤ m) (ha : ‖a‖ ≤ A)
     (hr : 0 ≤ r) (hr₁ : r ≤ 1 / 4) :
@@ -159,6 +164,7 @@ theorem re_cubicExponent_ray_le {θ r m A : ℝ} {a : ℂ}
     _ ≤ m ^ 3 * -(r ^ 3) / 6 + A * (m * r) := add_le_add le_rfl hb
     _ = _ := by ring
 
+/-- Error of the cubic approximation to the exponential along descent rays. -/
 private theorem norm_exp_exponent_sub_exp_cubicExponent_le {θ r m A : ℝ} {a : ℂ}
     (hθ : exp (3 * ((θ : ℂ) * I)) = -1) (hm : 0 < m) (ha : ‖a‖ ≤ A)
     (hr : 0 ≤ r) (hr₁ : r ≤ 1 / 4) :
@@ -213,12 +219,14 @@ theorem integrableOn_cubicRay_pow {θ m A : ℝ} (hθ : exp (3 * ((θ : ℂ) * I
         re_cubicExponent_ray_le hθ hm.le ha hr.le
     _ = _ := by dsimp only [M]; field_simp [hm.ne']; rw [mul_pow, mul_comm]
 
+/-- Integrability of the cubic model on a descent ray. -/
 private theorem integrableOn_cubicRay {θ m A : ℝ} (hθ : exp (3 * ((θ : ℂ) * I)) = -1)
     (hm : 0 < m) {a : ℂ} (ha : ‖a‖ ≤ A) :
     IntegrableOn (fun r : ℝ => exp (θ * I) * exp (cubicExponent m a (r * exp (θ * I))))
       (Ioi 0) := by
   simpa only [pow_zero, mul_one] using integrableOn_cubicRay_pow hθ hm ha 0
 
+/-- Bound the integral difference using local and tail majorants. -/
 private theorem norm_integral_ray_sub_le {m ε : ℝ} (hm : 0 < m) (hε : 0 < ε) (N : ℕ)
     {B T : ℝ → ℝ} (hB : IntegrableOn B (Ioi 0)) (hT : IntegrableOn T (Ioi 0))
     (hBc : Continuous B) (hBn : ∀ s ≥ 0, 0 ≤ B s) (hTn : ∀ s ≥ 0, 0 ≤ T s)
@@ -339,6 +347,7 @@ theorem exists_norm_integral_exponent_ray_sub_cubic_le {A ε : ℝ}
 @[expose] def quinticCorrection (m : ℝ) (a u : ℂ) : ℂ :=
   (m : ℂ) ^ 3 * u ^ 5 / 120 + a * m * u ^ 3 / 6
 
+/-- Seventh-order remainder of the quintic expansion of sinh. -/
 private theorem norm_sinh_sub_quintic_le {u : ℂ} (hu : ‖u‖ ≤ 1) :
     ‖sinh u - u - u ^ 3 / 6 - u ^ 5 / 120‖ ≤ ‖u‖ ^ 7 := by
   let P (v : ℂ) := 1 + v + v ^ 2 / 2 + v ^ 3 / 6 + v ^ 4 / 24 + v ^ 5 / 120 + v ^ 6 / 720
@@ -359,6 +368,7 @@ private theorem norm_sinh_sub_quintic_le {u : ℂ} (hu : ‖u‖ ≤ 1) :
   rw [norm_neg] at hm
   linarith [hb u hu, pow_nonneg (norm_nonneg u) 7]
 
+/-- Quadratic error bound for linearizing the complex exponential. -/
 private theorem norm_exp_sub_exp_sub_linear_le (z w : ℂ) :
     ‖exp z - exp w - exp w * (z - w)‖ ≤ ‖z - w‖ ^ 2 * Real.exp (max z.re w.re) := by
   let M := max z.re w.re
@@ -390,6 +400,7 @@ private theorem norm_exp_sub_exp_sub_linear_le (z w : ℂ) :
   rw [hf] at h
   exact h.trans_eq (by dsimp only [M]; ring)
 
+/-- Exponent remainder after including the quintic correction. -/
 private theorem norm_exponent_sub_model_le {m A : ℝ} {a u : ℂ} (hm : 0 ≤ m)
     (ha : ‖a‖ ≤ A) (hu : ‖u‖ ≤ 1) :
     ‖exponent m a u - cubicExponent m a u - quinticCorrection m a u‖ ≤
@@ -406,6 +417,7 @@ private theorem norm_exponent_sub_model_le {m A : ℝ} {a u : ℂ} (hm : 0 ≤ m
     (pow_nonneg hm 3)) (mul_le_mul (mul_le_mul_of_nonneg_right ha hm)
       (norm_sinh_sub_cubic_le hu) (norm_nonneg _) (mul_nonneg ((norm_nonneg a).trans ha) hm))
 
+/-- Polynomial majorant for the quintic correction. -/
 private theorem norm_quinticCorrection_le {m A : ℝ} {a u : ℂ} (hm : 0 ≤ m) (ha : ‖a‖ ≤ A) :
     ‖quinticCorrection m a u‖ ≤ m ^ 3 * ‖u‖ ^ 5 + A * m * ‖u‖ ^ 3 := by
   unfold quinticCorrection
@@ -415,6 +427,7 @@ private theorem norm_quinticCorrection_le {m A : ℝ} {a u : ℂ} (hm : 0 ≤ m)
   exact (div_le_self (by positivity) (by norm_num)).trans
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ha hm) (by positivity))
 
+/-- Exponential error on a descent ray after the quintic correction. -/
 private theorem norm_exp_exponent_sub_quintic_model_le {θ r m A : ℝ} {a : ℂ}
     (hθ : exp (3 * ((θ : ℂ) * I)) = -1) (hm : 0 < m) (ha : ‖a‖ ≤ A)
     (hr : 0 ≤ r) (hr₁ : r ≤ 1 / 4) :

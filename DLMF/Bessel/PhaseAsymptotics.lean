@@ -87,6 +87,7 @@ theorem hasAsymptoticPowerSeries_normalizedRealHankel (ν : ℝ) :
     push_cast
     ring
 
+/-- Complex reciprocals of positive real arguments tend to zero at infinity. -/
 private theorem tendsto_inv_ofReal_atTop_zero :
     Tendsto (fun x : ℝ => (x : ℂ)⁻¹) atTop (𝓝 0) := by
   have h := continuous_ofReal.continuousAt.tendsto.comp tendsto_inv_atTop_zero
@@ -98,6 +99,7 @@ theorem tendsto_normalizedRealHankel (ν : ℝ) :
   simpa [PowerSeries.constantCoeff_mk] using
     (hasAsymptoticPowerSeries_normalizedRealHankel ν).tendsto tendsto_inv_ofReal_atTop_zero
 
+/-- First Hankel asymptotic coefficient for real order. -/
 private theorem largeArgumentCoefficient_one_ofReal (ν : ℝ) :
     largeArgumentCoefficient (ν : ℂ) 1 = (↑((4 * ν ^ 2 - 1) / 8 : ℝ) : ℂ) := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, largeArgumentCoefficient_succ,
@@ -119,6 +121,7 @@ theorem isBigO_normalizedRealHankel_sub_first (ν : ℝ) :
     simp only [norm_pow, norm_inv, norm_real, Real.norm_of_nonneg hx.le]
     rw [Real.rpow_neg hx.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) from rfl, Real.rpow_natCast, inv_pow]
 
+/-- Quadratic decay of the normalized squared modulus error. -/
 private theorem norm_normalizedRealHankel_sq_sub_one_isBigO (ν : ℝ) :
     (fun x : ℝ => ‖normalizedRealHankel ν x‖ ^ 2 - 1) =O[atTop]
       (fun x : ℝ => x ^ (-(2 : ℝ))) := by
@@ -166,6 +169,7 @@ private theorem norm_normalizedRealHankel_sq_sub_one_isBigO (ν : ℝ) :
 @[expose] def realHankelPhaseDeriv (ν x : ℝ) : ℝ :=
   2 / (π * x * ‖hankelH1 ν x‖ ^ 2)
 
+/-- Squaring the normalization yields the factor πx/2. -/
 private theorem norm_normalizedRealHankel_sq {ν x : ℝ} (hx : 0 < x) :
     ‖normalizedRealHankel ν x‖ ^ 2 = (π * x / 2) * ‖hankelH1 ν x‖ ^ 2 := by
   have he : exp (-I * (realHankelLeadingPhase ν x : ℂ)) =

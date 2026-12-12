@@ -34,6 +34,7 @@ open Complex
 private def stieltjesTaylorSubtraction (u : SchwartzMap ℝ ℂ) (n : ℕ) (t : ℝ) : ℂ :=
   u t - ∑ j ∈ range n, (t : ℂ) ^ j * iteratedDeriv j u 0 / (j ! : ℂ)
 
+/-- Separate the next Taylor term in the Stieltjes subtraction. -/
 private lemma stieltjesTaylorSubtraction_succ (u : SchwartzMap ℝ ℂ) (n : ℕ) (t : ℝ) :
     stieltjesTaylorSubtraction u n t = stieltjesTaylorSubtraction u (n + 1) t +
       (t : ℂ) ^ n * iteratedDeriv n u 0 / (n ! : ℂ) := by
@@ -278,6 +279,7 @@ private lemma powPairing_eq_integral_taylorSubtraction {α : ℝ} (hα : 0 < α)
               simp [mul_assoc]
       _ = _ := by ring
 
+/-- Mellin transform of the Stieltjes remainder below real part one. -/
 private lemma hasMellin_stieltjesRemainder_of_lt_one {f : ℝ → ℂ} {α : ℝ} {a : ℕ → ℂ}
     (hf : IsStieltjesExpansion f α a) (hα : α < 1) {M : ℂ → ℂ} (hM : IsMellinContinuation f α M)
     (j : ℕ) : HasMellin (stieltjesRemainder f α a (j + 1)) ((j : ℂ) + 1) (M ((j : ℂ) + 1)) := by
@@ -470,12 +472,14 @@ private lemma exists_norm_stieltjesTaylorSubtraction_le_pow (u : SchwartzMap ℝ
     _ = A / n ! * t ^ n := by ring
     _ ≤ _ := by gcongr; linarith
 
+/-- Continuity of the Taylor-subtracted test function. -/
 private lemma continuous_stieltjesTaylorSubtraction (u : SchwartzMap ℝ ℂ) (n : ℕ) :
     Continuous (stieltjesTaylorSubtraction u n) := by
   have hu : Continuous (u : ℝ → ℂ) := (u.smooth 0).continuous
   unfold stieltjesTaylorSubtraction
   fun_prop
 
+/-- Integrability of the extra Taylor subtraction against a singular power near zero. -/
 private lemma integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc
     (u : SchwartzMap ℝ ℂ) (n : ℕ) :
     IntegrableOn (fun t : ℝ => stieltjesTaylorSubtraction u (n + 1) t / (t : ℂ) ^ (n + 1))
@@ -491,6 +495,7 @@ private lemma integrableOn_stieltjesTaylorSubtraction_succ_div_pow_Ioc
   rw [norm_div, norm_pow, norm_real, Real.norm_of_nonneg ht₀.le, div_le_iff₀ (by positivity)]
   exact h t ht₀
 
+/-- Integrability of the weighted Taylor subtraction above the cutoff. -/
 private lemma integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi
     (u : SchwartzMap ℝ ℂ) (n : ℕ) :
     IntegrableOn (fun t : ℝ => stieltjesTaylorSubtraction u n t / (t : ℂ) ^ (n + 1)) (Ioi 1) := by
@@ -528,10 +533,12 @@ private lemma integrableOn_stieltjesTaylorSubtraction_div_pow_Ioi
     hmeas.aestronglyMeasurable ((ae_restrict_iff' measurableSet_Ioi).2
       (Eventually.of_forall hC))
 
+/-- Piecewise Taylor subtraction for the logarithmic Stieltjes pairing. -/
 private def stieltjesLogTaylorKernel (u : SchwartzMap ℝ ℂ) (n : ℕ) (t : ℝ) : ℂ :=
   (if t ≤ 1 then stieltjesTaylorSubtraction u (n + 1) t else stieltjesTaylorSubtraction u n t) /
     (t : ℂ) ^ (n + 1)
 
+/-- Split the logarithmic Taylor integral at the unit cutoff. -/
 private lemma integral_stieltjesLogTaylorKernel_split (u : SchwartzMap ℝ ℂ) (n : ℕ) :
     (∫ t in Ioi (0 : ℝ), stieltjesLogTaylorKernel u n t) =
        (∫ t in Ioc (0 : ℝ) 1, stieltjesTaylorSubtraction u (n + 1) t / (t : ℂ) ^ (n + 1)) +
@@ -551,9 +558,11 @@ private lemma integral_stieltjesLogTaylorKernel_split (u : SchwartzMap ℝ ℂ) 
     setIntegral_congr_fun measurableSet_Ioc hlo.symm,
     setIntegral_congr_fun measurableSet_Ioi hhi.symm]
 
+/-- Weighted Taylor subtraction used in integration by parts. -/
 private def stieltjesLogTaylorPrimitive (u : SchwartzMap ℝ ℂ) (n m : ℕ) (t : ℝ) : ℂ :=
   -stieltjesTaylorSubtraction u (m + 1) t / (((n : ℂ) + 1) * (t : ℂ) ^ (n + 1))
 
+/-- Derivative of the weighted Taylor subtraction. -/
 private lemma hasDerivAt_stieltjesLogTaylorPrimitive (u : SchwartzMap ℝ ℂ) (n m : ℕ)
     {t : ℝ} (ht : 0 < t) :
     HasDerivAt (stieltjesLogTaylorPrimitive u n m)
@@ -574,6 +583,7 @@ private lemma hasDerivAt_stieltjesLogTaylorPrimitive (u : SchwartzMap ℝ ℂ) (
   field_simp
   ring
 
+/-- Right-hand endpoint limit of the weighted Taylor subtraction at zero. -/
 private lemma tendsto_stieltjesLogTaylorPrimitive_right (u : SchwartzMap ℝ ℂ) (n : ℕ) :
     Tendsto (stieltjesLogTaylorPrimitive u n (n + 1)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
   obtain ⟨C, hC, h⟩ := exists_norm_stieltjesTaylorSubtraction_le_pow_succ u (n + 1)
@@ -593,6 +603,7 @@ private lemma tendsto_stieltjesLogTaylorPrimitive_right (u : SchwartzMap ℝ ℂ
       rw [pow_succ t (n + 1)]
       field_simp
 
+/-- Limit of the weighted Taylor subtraction at infinity. -/
 private lemma tendsto_stieltjesLogTaylorPrimitive_atTop (u : SchwartzMap ℝ ℂ) (n : ℕ) :
     Tendsto (stieltjesLogTaylorPrimitive u n n) atTop (𝓝 0) := by
   obtain ⟨C, hC, h⟩ := exists_norm_stieltjesTaylorSubtraction_le_pow u n

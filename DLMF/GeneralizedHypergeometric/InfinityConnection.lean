@@ -40,26 +40,32 @@ open scoped Real Topology ComplexConjugate
 
 namespace DLMF.Hypergeometric
 
+/-- Upper parameters of the infinity solution associated with index j. -/
 private def infinityUpperVector {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) : Fin (q + 1) → ℂ :=
   Fin.cons (a j) (fun i => 1 + a j - b i)
 
+/-- Lower parameter differences omitting the distinguished upper parameter. -/
 private def infinityLowerVector {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) :
     Fin q → ℂ :=
   fun i => 1 + a j - a (j.succAbove i)
 
+/-- Prepending a vector entry inserts one multiset element. -/
 private theorem parametersOfFin_cons {p : ℕ} (x : ℂ) (a : Fin p → ℂ) :
     parametersOfFin (Fin.cons x a) = x ::ₘ parametersOfFin a := by
   simp [parametersOfFin, List.ofFn_succ]
 
+/-- Mapping vector coordinates commutes with forming the parameter multiset. -/
 private theorem parametersOfFin_map {p : ℕ} (a : Fin p → ℂ) (f : ℂ → ℂ) :
     (parametersOfFin a).map f = parametersOfFin (fun j => f (a j)) := by
   simp [parametersOfFin, List.map_ofFn, Function.comp_def]
 
+/-- Parameter multiset membership is witnessed by an index. -/
 private theorem mem_parametersOfFin_iff {p : ℕ} (a : Fin p → ℂ) {x : ℂ} :
     x ∈ parametersOfFin a ↔ ∃ j, a j = x := by
   simp [parametersOfFin, List.mem_ofFn]
 
+/-- Deleting one indexed entry erases one copy from the parameter multiset. -/
 private theorem parametersOfFin_erase {q : ℕ} (a : Fin (q + 1) → ℂ) (j : Fin (q + 1)) :
     (parametersOfFin a).erase (a j) = parametersOfFin (fun i : Fin q => a (j.succAbove i)) := by
   classical
@@ -85,6 +91,7 @@ private theorem parametersOfFin_erase {q : ℕ} (a : Fin (q + 1) → ℂ) (j : F
   simp only [Multiset.map_cons, Multiset.map_coe, List.map_ofFn, Function.comp_def, id_eq] at H
   rw [parametersOfFin, H, Multiset.erase_cons_head, parametersOfFin]
 
+/-- Nonintegral upper differences give regular lower parameters at infinity. -/
 private theorem infinityLower_regular {q : ℕ} {a : Fin (q + 1) → ℂ}
     (hdiff : ∀ i j, i ≠ j → ∀ n : ℤ, a i - a j ≠ n) (j : Fin (q + 1)) :
     LowerParametersRegular (parametersOfFin (infinityLowerVector a j)) := by
@@ -95,6 +102,7 @@ private theorem infinityLower_regular {q : ℕ} {a : Fin (q + 1) → ℂ}
   dsimp only [infinityLowerVector] at he
   linear_combination -he
 
+/-- The infinity logarithmic solution expressed through ordered vectors. -/
 private theorem eq_infinityLog_vectors {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) (w : ℂ) :
     generalizedFrobeniusInfinityLog a b j w =
@@ -105,6 +113,7 @@ private theorem eq_infinityLog_vectors {q : ℕ} (a : Fin (q + 1) → ℂ) (b : 
     ← parametersOfFin_cons, parametersOfFin_map, infinityUpperVector]
   rfl
 
+/-- A product omitting one index equals the product over the remaining ordered indices. -/
 private theorem prod_erase_eq_prod_succAbove {q : ℕ} {M : Type*} [CommMonoid M]
     (j : Fin (q + 1)) (f : Fin (q + 1) → M) :
     ∏ k ∈ univ.erase j, f k = ∏ i : Fin q, f (j.succAbove i) := by
@@ -114,10 +123,12 @@ private theorem prod_erase_eq_prod_succAbove {q : ℕ} {M : Type*} [CommMonoid M
     simp [Fin.image_succAbove_univ]
   rw [← he, Finset.prod_image j.succAbove_right_injective.injOn]
 
+/-- The Gamma product of a parameter vector factors over its indices. -/
 private theorem gammaProduct_applied_parametersOfFin {p : ℕ} (a : Fin p → ℂ) :
     gammaProduct (parametersOfFin a) = ∏ i, Gamma (a i) := by
   simp [gammaProduct, parametersOfFin, List.map_ofFn, List.prod_ofFn, Function.comp_def]
 
+/-- A downward Gamma shift is a signed quotient by a rising factorial. -/
 private theorem Gamma_sub_nat_eq_ratio_pochhammer {z : ℂ} (hz : ∀ r : ℤ, z ≠ r) (n : ℕ) :
     Gamma (z - n) = (-1 : ℂ)^n * Gamma z / pochhammer (1 - z) n := by
   have hP : pochhammer (1 - z) n ≠ 0 := by
@@ -135,6 +146,7 @@ private theorem Gamma_sub_nat_eq_ratio_pochhammer {z : ℂ} (hz : ∀ r : ℤ, z
         rw [hs, mul_one]
     _ = _ := by linear_combination -((-1 : ℂ)^n) * H
 
+/-- Gamma scaling converts the residue coefficient into the infinity connection coefficient. -/
 private theorem scaled_infinityConnectionCoeff {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (ha : LowerParametersRegular (parametersOfFin a))
     (hb : LowerParametersRegular (parametersOfFin b)) (j : Fin (q + 1)) :
@@ -164,6 +176,7 @@ private theorem scaled_infinityConnectionCoeff {q : ℕ} (a : Fin (q + 1) → �
 
 set_option maxRecDepth 3000 in
 set_option maxHeartbeats 500000 in
+/-- The logarithmic residue term is the weighted infinity solution. -/
 private theorem generalizedHTermLog_eq_connection_coeff {q : ℕ} (a : Fin (q + 1) → ℂ)
     (b : Fin q → ℂ) (ha : LowerParametersRegular (parametersOfFin a))
     (hb : LowerParametersRegular (parametersOfFin b))
@@ -216,6 +229,7 @@ private theorem generalizedHTermLog_eq_connection_coeff {q : ℕ} (a : Fin (q + 
           ∏ i : Fin q, (Gamma (b i - a j))⁻¹) *
         (exp (-a j * w) * exp ((n : ℂ) * -w))) * hs
 
+/-- The pole labels correspond bijectively to the nonresonant pole set. -/
 private def generalizedHPoleEquiv {p : ℕ} (a : Fin p → ℂ)
     (hdiff : ∀ i j, i ≠ j → ∀ r : ℤ, a i - a j ≠ r) :
     (Fin p × ℕ) ≃ generalizedHPoleSet a := by
@@ -234,6 +248,8 @@ private def generalizedHPoleEquiv {p : ℕ} (a : Fin p → ℂ)
   · rintro ⟨s, j, k, rfl⟩
     exact ⟨(j, k), rfl⟩
 
+/-- The nonresonant connection formula holds for positive real logarithmic coordinate inside the
+strip. -/
 private theorem generalizedHypergeometric_infinity_connection_exterior {q : ℕ}
     (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (ha : LowerParametersRegular (parametersOfFin a))
@@ -273,21 +289,26 @@ private theorem generalizedHypergeometric_infinity_connection_exterior {q : ℕ}
   rw [← hT.tsum_eq, hT.summable.tsum_prod, Finset.mul_sum]
   simp only [tsum_fintype, (hrow _).tsum_eq]
 
+/-- The logarithmic strip of imaginary part strictly between minus π and π. -/
 private def infinityLogStrip : Set ℂ := {w | |w.im| < π}
 
+/-- The strip is the inverse image of the open argument interval. -/
 private theorem infinityLogStrip_eq_preimage : infinityLogStrip = im ⁻¹' Ioo (-π) π := by
   ext w
   change |w.im| < π ↔ -π < w.im ∧ w.im < π
   exact abs_lt
 
+/-- The strict imaginary-part bounds define an open strip. -/
 private theorem isOpen_infinityLogStrip : IsOpen infinityLogStrip := by
   rw [infinityLogStrip_eq_preimage]
   exact isOpen_Ioo.preimage continuous_im
 
+/-- The logarithmic strip is convex. -/
 private theorem convex_infinityLogStrip : Convex ℝ infinityLogStrip := by
   rw [infinityLogStrip_eq_preimage]
   exact (convex_Ioo (𝕜 := ℝ) (-π : ℝ) (π : ℝ)).linear_preimage imCLM.toLinearMap
 
+/-- The negated exponential maps the strip into the hypergeometric cut plane. -/
 private theorem neg_exp_mem_cutPlane_of_mem_infinityLogStrip {w : ℂ}
     (hw : w ∈ infinityLogStrip) : -exp w ∈ cutPlane := by
   have h := mem_slitPlane_iff.mp (exp_mem_slitPlane_of_abs_im_lt hw)
@@ -297,6 +318,7 @@ private theorem neg_exp_mem_cutPlane_of_mem_infinityLogStrip {w : ℂ}
   · left; simp only [add_re, one_re]; linarith
   · right; simpa only [add_im, one_im, zero_add] using h
 
+/-- The negative logarithmic branch is analytic on the strip. -/
 private theorem analyticOnNhd_generalizedHGNegativeLog_infinityLogStrip {a b : Multiset ℂ}
     (h : a.card ≤ b.card + 1) :
     AnalyticOnNhd ℂ (generalizedHGNegativeLog a b) infinityLogStrip := by
@@ -309,6 +331,7 @@ private theorem analyticOnNhd_generalizedHGNegativeLog_infinityLogStrip {a b : M
   have he : u.im ≠ π := (abs_lt.mp (show |u.im| < π from hu)).2.ne
   simp only [Function.comp_apply, generalizedHGNegativeLog, ite_eq_right he]
 
+/-- Analytic continuation gives the nonresonant connection throughout the open strip. -/
 private theorem generalizedHypergeometric_infinity_connection_interior {q : ℕ}
     (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (ha : LowerParametersRegular (parametersOfFin a))
@@ -350,6 +373,7 @@ private theorem generalizedHypergeometric_infinity_connection_interior {q : ℕ}
   exact hA.eqOn_of_preconnected_of_eventuallyEq hB convex_infinityLogStrip.isPreconnected hOne
     hNear hw
 
+/-- The generalized function depends continuously on regular parameter vectors. -/
 private theorem continuousAt_generalizedHypergeometric_vector {p q : ℕ} (h : p ≤ q + 1)
     {z : ℂ} (hz : p = q + 1 → z ≠ 1) {a : Fin p → ℂ} {b : Fin q → ℂ}
     (hb : LowerParametersRegular (parametersOfFin b)) :
@@ -363,6 +387,7 @@ private theorem continuousAt_generalizedHypergeometric_vector {p q : ℕ} (h : p
   exact (continuousAt_Gamma _ hi).comp (f := fun P : (Fin p → ℂ) × (Fin q → ℂ) => P.2 i)
     (((continuous_apply i).comp continuous_snd).continuousAt)
 
+/-- The negative logarithmic solution varies continuously with the parameter vectors. -/
 private theorem continuousAt_generalizedHGNegativeLog_vector {p q : ℕ} (h : p ≤ q + 1)
     {w : ℂ} (hw : -exp w ≠ 1) {a : Fin p → ℂ} {b : Fin q → ℂ}
     (hb : LowerParametersRegular (parametersOfFin b)) :
@@ -399,13 +424,16 @@ private theorem continuousAt_generalizedHGNegativeLog_vector {p q : ℕ} (h : p 
     rwa [e]
   · exact continuousAt_generalizedHypergeometric_vector h (fun _ => hw) hb
 
+/-- Common imaginary displacement of every vector entry. -/
 private def imaginaryShift {p : ℕ} (a : Fin p → ℂ) (t : ℝ) : Fin p → ℂ :=
   fun i => a i + (t : ℂ) * I
 
+/-- The displaced parameter vector varies continuously with the displacement. -/
 private theorem continuous_imaginaryShift {p : ℕ} (a : Fin p → ℂ) :
     Continuous (imaginaryShift a) := by
   exact continuous_pi fun i => by unfold imaginaryShift; fun_prop
 
+/-- Small nonzero imaginary shifts avoid exceptional parameters. -/
 private theorem eventually_imaginaryShift_regular {p : ℕ} (a : Fin p → ℂ) :
     ∀ᶠ t : ℝ in 𝓝[≠] (0 : ℝ), LowerParametersRegular (parametersOfFin (imaginaryShift a t)) := by
   have H (i : Fin p) : ∀ᶠ t : ℝ in 𝓝[≠] (0 : ℝ), t ≠ -(a i).im := by
@@ -422,6 +450,7 @@ private theorem eventually_imaginaryShift_regular {p : ℕ} (a : Fin p → ℂ) 
     mul_one, zero_mul, add_zero, neg_im, natCast_im, neg_zero] at hI
   exact ht i (by linarith)
 
+/-- The connection coefficient varies continuously under the common imaginary shift. -/
 private theorem continuous_infinityConnectionCoeff_imaginaryShift {q : ℕ}
     (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ) (j : Fin (q + 1)) :
     Continuous (fun t => generalizedInfinityConnectionCoeff (imaginaryShift a t) b j) := by
@@ -439,6 +468,7 @@ private theorem continuous_infinityConnectionCoeff_imaginaryShift {q : ℕ}
   · refine continuous_finsetProd _ fun i _ => ?_
     exact differentiable_one_div_Gamma.continuous.comp (by fun_prop)
 
+/-- The logarithmic infinity term is continuous under the imaginary displacement. -/
 private theorem continuousAt_infinityLog_imaginaryShift {q : ℕ}
     (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (hdiff : ∀ i j, i ≠ j → ∀ r : ℤ, a i - a j ≠ r) (j : Fin (q + 1)) {w : ℂ}
@@ -473,21 +503,26 @@ private theorem continuousAt_infinityLog_imaginaryShift {q : ℕ}
   have hE : Continuous (fun t : ℝ => exp (-(a j + (t : ℂ) * I) * w)) := by fun_prop
   exact hE.continuousAt.mul H
 
+/-- Vertical approach to a signed boundary of the logarithmic strip. -/
 private def logStripApproach (x ε t : ℝ) : ℂ :=
   (x : ℂ) + ((ε * t : ℝ) : ℂ) * I
 
+/-- The imaginary coordinate records the signed approach parameter. -/
 private theorem logStripApproach_im (x ε t : ℝ) : (logStripApproach x ε t).im = ε * t := by
   simp [logStripApproach]
 
+/-- The vertical approach depends continuously on its height. -/
 private theorem continuous_logStripApproach (x ε : ℝ) : Continuous (logStripApproach x ε) := by
   unfold logStripApproach
   fun_prop
 
+/-- Negating the approach reverses the abscissa and the boundary sign. -/
 private theorem neg_logStripApproach (x ε t : ℝ) :
     -logStripApproach x ε t = logStripApproach (-x) (-ε) t := by
   simp only [logStripApproach, neg_mul, ofReal_neg]
   ring
 
+/-- At a strip boundary the negated exponential is positive real. -/
 private theorem neg_exp_logStripApproach_endpoint (x : ℝ) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     -exp (logStripApproach x ε π) = (Real.exp x : ℂ) := by
   rcases hε with rfl | rfl
@@ -495,6 +530,7 @@ private theorem neg_exp_logStripApproach_endpoint (x : ℝ) {ε : ℝ} (hε : ε
   · rw [logStripApproach, neg_one_mul, ofReal_neg, neg_mul, exp_add, exp_neg, exp_pi_mul_I,
       inv_neg_one, ← ofReal_exp, mul_neg_one, neg_neg]
 
+/-- Approaching the endpoint from below reaches the signed strip boundary. -/
 private theorem tendsto_logStripApproach_left (a b : Multiset ℂ)
     (hc : a.card = b.card + 1) (hb : LowerParametersRegular b) (x : ℝ) (hx : x ≠ 0)
     {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
@@ -561,6 +597,7 @@ private theorem tendsto_logStripApproach_left (a b : Multiset ℂ)
       ite_eq_right (by linarith [Real.pi_pos]), neg_exp_logStripApproach_endpoint x (Or.inr rfl)]
     exact ((tendsto_generalizedHypergeometric_upper_cut hc hExp).comp hSide).congr' hEq.symm
 
+/-- The nonresonant infinity connection extends to regular parameters on the chosen sheet. -/
 private theorem generalizedHypergeometric_infinity_connection_regular {q : ℕ}
     (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (ha : LowerParametersRegular (parametersOfFin a))
@@ -658,15 +695,18 @@ section
 
 open ODE
 
+/-- The Taylor coefficient at zero normalized by the factorial. -/
 private def taylorCoefficient (f : ℂ → ℂ) (n : ℕ) : ℂ :=
   iteratedDeriv n f 0 / n.factorial
 
+/-- An analytic power series determines the normalized derivative coefficients. -/
 private theorem eq_taylorCoefficient_of_hasFPowerSeriesAt {f : ℂ → ℂ} {c : ℕ → ℂ}
     (h : HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℂ c) 0) :
     taylorCoefficient f = c := by
   have he := h.eq_formalMultilinearSeries h.analyticAt.hasFPowerSeriesAt
   exact (FormalMultilinearSeries.ofScalars_series_injective ℂ ℂ he).symm
 
+/-- The Taylor coefficients of a negative binomial power with scaled argument. -/
 private theorem taylorCoefficient_one_add_mul_neg_cpow (a c : ℂ) (n : ℕ) :
     taylorCoefficient (fun y : ℂ => (1 + c * y) ^ (-a)) n =
       pochhammer a n / n.factorial * (-c) ^ n := by
@@ -691,16 +731,20 @@ private theorem taylorCoefficient_one_add_mul_neg_cpow (a c : ℂ) (n : ℕ) :
   rw [hg, gaussHypergeometricCoeff_self_right]
   ring
 
+/-- The displaced reciprocal coordinate y/(1+cy). -/
 private def displacedReciprocal (c y : ℂ) : ℂ := y / (1 + c * y)
 
+/-- The hypergeometric factor in displaced reciprocal coordinates with its binomial weight. -/
 private def displacedFrame (c a : ℂ) (f : ℂ → ℂ) (y : ℂ) : ℂ :=
   (1 + c * y) ^ (-a) * f (displacedReciprocal c y)
 
+/-- The binomial factor is analytic near the origin. -/
 private theorem analyticAt_one_add_mul_cpow {c y : ℂ} (h : 1 + c * y ∈ slitPlane) (a : ℂ) :
     AnalyticAt ℂ (fun u : ℂ => (1 + c * u) ^ a) y := by
   exact (show AnalyticAt ℂ (fun u : ℂ => 1 + c * u) y by fun_prop).cpow
     (analyticAt_const (v := a)) h
 
+/-- Differentiation of a Taylor polynomial recovers the corresponding coefficient data. -/
 private theorem iteratedDeriv_taylorPolynomial (f : ℂ → ℂ) {k m : ℕ} (hk : k < m) :
     iteratedDeriv k (fun y : ℂ => ∑ i ∈ range m, taylorCoefficient f i * y ^ i) 0 =
       iteratedDeriv k f 0 := by
@@ -711,6 +755,7 @@ private theorem iteratedDeriv_taylorPolynomial (f : ℂ → ℂ) {k m : ℕ} (hk
   simp only [ite_true, taylorCoefficient]
   exact div_mul_cancel₀ _ (by exact_mod_cast k.factorial_ne_zero)
 
+/-- An analytic germ splits locally into a Taylor polynomial and a higher-order remainder. -/
 private theorem eventuallyEq_taylorPolynomial_add_remainder {f : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 0) (m : ℕ) :
     ∃ R : ℂ → ℂ, AnalyticAt ℂ R 0 ∧ f =ᶠ[𝓝 0] fun y =>
@@ -728,6 +773,7 @@ private theorem eventuallyEq_taylorPolynomial_add_remainder {f : ℂ → ℂ}
   simpa only [sub_zero, smul_eq_mul, add_comm] using eq_add_of_sub_eq hy
 
 set_option maxHeartbeats 1000000 in
+/-- The displaced coefficient is a finite combination of original Taylor coefficients. -/
 private theorem taylorCoefficient_displacedFrame (a c : ℂ) {f : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 0) (n : ℕ) :
     taylorCoefficient (displacedFrame c a f) n =
@@ -802,13 +848,16 @@ private theorem taylorCoefficient_displacedFrame (a c : ℂ) {f : ℂ → ℂ}
   unfold taylorCoefficient
   field_simp [hD₀, hm]
 
+/-- The convergence radius determined by distances from the new center to zero and one. -/
 private def displacedReciprocalRadius (c : ℂ) : ℝ := (max ‖c‖ ‖c - 1‖)⁻¹
 
+/-- The maximum distance to the two distinct singular points is positive. -/
 private theorem max_norm_one_sub_pos (c : ℂ) : 0 < max ‖c‖ ‖c - 1‖ := by
   by_cases h : c = 0
   · simp [h]
   · exact (norm_pos_iff.mpr h).trans_le (le_max_left _ _)
 
+/-- Inside the displaced disk the scaled variable has norm below one. -/
 private theorem norm_mul_lt_one_of_mem_displacedReciprocalBall {c y : ℂ}
     (hy : y ∈ Metric.ball 0 (displacedReciprocalRadius c)) :
     ‖c * y‖ < 1 ∧ ‖(c - 1) * y‖ < 1 := by
@@ -822,10 +871,12 @@ private theorem norm_mul_lt_one_of_mem_displacedReciprocalBall {c y : ℂ}
   exact ⟨(mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg y)).trans_lt hmul,
     (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg y)).trans_lt hmul⟩
 
+/-- Adding one to a point of the open unit disk gives positive real part. -/
 private theorem re_one_add_pos_of_norm_lt_one {z : ℂ} (h : ‖z‖ < 1) : 0 < (1 + z).re := by
   simp only [add_re, one_re]
   linarith [(abs_le.mp (abs_re_le_norm z)).1]
 
+/-- A quotient of two right-half-plane points avoids the branch cut. -/
 private theorem div_mem_slitPlane_of_re_pos {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
     u / v ∈ slitPlane := by
   apply mem_slitPlane_iff_not_le_zero.mpr
@@ -837,6 +888,7 @@ private theorem div_mem_slitPlane_of_re_pos {u v : ℂ} (hu : 0 < u.re) (hv : 0 
   rw [mul_re, hIm, zero_mul, sub_zero] at he
   exact hu.not_ge (he ▸ mul_nonpos_of_nonpos_of_nonneg hRe hv.le)
 
+/-- The displaced reciprocal map takes the convergence disk into the cut plane. -/
 private theorem displacedReciprocal_mem_cutPlane {c y : ℂ}
     (hy : y ∈ Metric.ball 0 (displacedReciprocalRadius c)) :
     displacedReciprocal c y ∈ cutPlane := by
@@ -856,6 +908,7 @@ private theorem displacedReciprocal_mem_cutPlane {c y : ℂ}
   rw [he]
   exact div_mem_slitPlane_of_re_pos hu hv
 
+/-- The weighted displaced function is analytic on its reciprocal disk. -/
 private theorem analyticOnNhd_displacedFrame {A B : Multiset ℂ}
     (hSize : A.card ≤ B.card + 1) (c a : ℂ) :
     AnalyticOnNhd ℂ (displacedFrame c a (generalizedHypergeometric A B))
@@ -870,6 +923,7 @@ private theorem analyticOnNhd_displacedFrame {A B : Multiset ℂ}
     (((analyticOnNhd_generalizedHypergeometric_cutPlane hSize _)
       (displacedReciprocal_mem_cutPlane hy)).comp hφ)
 
+/-- The Taylor series recovers the displaced analytic function in the disk. -/
 private theorem hasSum_displacedFrame {A B : Multiset ℂ}
     (hSize : A.card ≤ B.card + 1) {c : ℂ} (a : ℂ) {y : ℂ}
     (hy : y ∈ Metric.ball 0 (displacedReciprocalRadius c)) :
@@ -882,6 +936,7 @@ private theorem hasSum_displacedFrame {A B : Multiset ℂ}
   simp only [taylorCoefficient, div_eq_mul_inv, sub_zero, smul_eq_mul]
   ring
 
+/-- The Gamma ratio agrees with the normalized infinity coefficient. -/
 private theorem gammaRatio_eq_scaled_infinityCoeff {q : ℕ} (a : Fin (q + 1) → ℂ)
     (b : Fin q → ℂ) (ha : LowerParametersRegular (parametersOfFin a))
     (hb : LowerParametersRegular (parametersOfFin b))
@@ -898,6 +953,7 @@ private theorem gammaRatio_eq_scaled_infinityCoeff {q : ℕ} (a : Fin (q + 1) �
   simp only [div_eq_mul_inv] at *
   linear_combination H
 
+/-- The centered regularized summand expressed through shifted coefficients. -/
 private theorem centered_regularizedSummand_eq {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (hdiff : ∀ i j, i ≠ j → ∀ r : ℤ, a i - a j ≠ r) (j : Fin (q + 1)) {n l : ℕ}
     (hl : l ≤ n) :
@@ -949,6 +1005,7 @@ private theorem centered_regularizedSummand_eq {q : ℕ} (a : Fin (q + 1) → �
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- The centered coefficient summand agrees with the corresponding Taylor contribution. -/
 private theorem centered_coefficient_summand_eq {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (ha : LowerParametersRegular (parametersOfFin a))
     (hb : LowerParametersRegular (parametersOfFin b))
@@ -986,14 +1043,17 @@ private theorem centered_coefficient_summand_eq {q : ℕ} (a : Fin (q + 1) → �
       (∏ i ∈ univ.erase j, Gamma (a i - a j - (n-l : ℕ))) *
       (gammaProduct (shiftParameters (parametersOfFin b) (-a j - (n-l : ℕ))))⁻¹ * c ^ l) * H
 
+/-- The exterior of both singular distances with compatible logarithmic cuts. -/
 private def exteriorDisplacedDomain (c : ℂ) : Set ℂ :=
   {z : ℂ | max ‖c‖ ‖c - 1‖ < ‖z - c‖ ∧ c - z ∈ slitPlane ∧ z ∈ cutPlane}
 
+/-- The displaced exterior domain is open. -/
 private theorem isOpen_exteriorDisplacedDomain (c : ℂ) : IsOpen (exteriorDisplacedDomain c) := by
   have hNorm : Continuous (fun z : ℂ => ‖z-c‖) := by fun_prop
   exact (isOpen_lt continuous_const hNorm).inter
     ((isOpen_slitPlane.preimage (continuous_const.sub continuous_id)).inter isOpen_cutPlane)
 
+/-- A reference argument lies in the displaced exterior domain. -/
 private theorem mem_exteriorDisplacedDomain_anchor (c : ℂ) :
     c - ((max ‖c‖ ‖c - 1‖ + 1 : ℝ) : ℂ) ∈ exteriorDisplacedDomain c := by
   let R := max ‖c‖ ‖c - 1‖
@@ -1013,12 +1073,14 @@ private theorem mem_exteriorDisplacedDomain_anchor (c : ℂ) :
     simp only [sub_re, one_re, ofReal_re]
     linarith [re_le_norm c, le_max_left ‖c‖ ‖c - 1‖]
 
+/-- The reciprocal centered argument belongs to the convergence disk. -/
 private theorem centeredInverse_mem_ball {c z : ℂ} (hz : z ∈ exteriorDisplacedDomain c) :
     (z - c)⁻¹ ∈ Metric.ball 0 (displacedReciprocalRadius c) := by
   have hR : 0 < max ‖c‖ ‖c - 1‖ := max_norm_one_sub_pos c
   rw [Metric.mem_ball, dist_eq_norm, sub_zero, norm_inv, displacedReciprocalRadius]
   exact inv_strictAnti₀ hR hz.1
 
+/-- The centered reciprocal coordinate is nonzero. -/
 private theorem centeredInverse_ne_zero {c z : ℂ} (hz : z ∈ exteriorDisplacedDomain c) :
     z - c ≠ 0 := by
   intro he
@@ -1026,6 +1088,7 @@ private theorem centeredInverse_ne_zero {c z : ℂ} (hz : z ∈ exteriorDisplace
   rw [he, norm_zero] at hp
   exact (max_norm_one_sub_pos c).not_gt hp
 
+/-- The negated argument factors through its displacement from the center. -/
 private theorem neg_eq_centered_mul {c z : ℂ} (h : z - c ≠ 0) :
     -z = (c - z) * (1 + c * (z-c)⁻¹) := by
   have he : c - z = -(z-c) := by ring
@@ -1035,6 +1098,7 @@ private theorem neg_eq_centered_mul {c z : ℂ} (h : z - c ≠ 0) :
       ring
     _ = _ := by ring
 
+/-- The displaced reciprocal substitution restores the original reciprocal variable. -/
 private theorem displacedReciprocal_centeredInverse {c z : ℂ}
     (h : z - c ≠ 0) (hz : z ≠ 0) :
     displacedReciprocal c ((z-c)⁻¹) = z⁻¹ := by
@@ -1051,6 +1115,7 @@ private theorem displacedReciprocal_centeredInverse {c z : ℂ}
         _ = _ := by rw [← mul_assoc, div_mul_cancel₀ _ hv]
     _ = 1 := inv_mul_cancel₀ h
 
+/-- The local solution about infinity written relative to the shifted center. -/
 private def displacedSolution {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) (c z : ℂ) : ℂ :=
   (c - z) ^ (-a j) * displacedFrame c (a j)
@@ -1058,6 +1123,7 @@ private def displacedSolution {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q →
       (parametersOfFin (infinityLowerVector a j))) ((z-c)⁻¹)
 
 set_option maxHeartbeats 850000 in
+/-- The displaced solution is analytic throughout its exterior domain. -/
 private theorem analyticOnNhd_displacedSolution {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (j : Fin (q + 1)) (c : ℂ) : AnalyticOnNhd ℂ (displacedSolution a b j c)
       (exteriorDisplacedDomain c) := by
@@ -1075,6 +1141,7 @@ private theorem analyticOnNhd_displacedSolution {q : ℕ} (a : Fin (q + 1) → �
   unfold displacedSolution
   exact hPow.mul (hC.comp (f := fun u : ℂ => (u-c)⁻¹) hφ)
 
+/-- Compatible logarithms identify the original and displaced infinity solutions. -/
 private theorem eq_displacedSolution_of_log_branches {q : ℕ}
     (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ) (hb : LowerParametersRegular (parametersOfFin b))
     (hdiff : ∀ i j, i ≠ j → ∀ r : ℤ, a i - a j ≠ r) (c : ℂ) {z : ℂ}
@@ -1106,6 +1173,7 @@ private theorem eq_displacedSolution_of_log_branches {q : ℕ}
   rw [hPow, neg_eq_centered_mul (centeredInverse_ne_zero hz), mul_cpow hArg]
   ring
 
+/-- The generalized function is the sum of its displaced infinity solutions. -/
 private theorem generalizedHypergeometric_eq_sum_displacedSolution {q : ℕ}
     (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ) (hb : LowerParametersRegular (parametersOfFin b))
     (hdiff : ∀ i j, i ≠ j → ∀ r : ℤ, a i - a j ≠ r) (c : ℂ) {z : ℂ}
@@ -1162,6 +1230,7 @@ private theorem generalizedHypergeometric_eq_sum_displacedSolution {q : ℕ}
   exact hF.eqOn_of_preconnected_of_eventuallyEq hG hSPre hAnchorS hNear hz
 
 set_option maxHeartbeats 850000 in
+/-- The centered infinity summand equals its weighted Taylor term. -/
 private theorem centeredInfinityTerm_eq_taylor {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (ha : LowerParametersRegular (parametersOfFin a))
     (hb : LowerParametersRegular (parametersOfFin b))
@@ -1203,6 +1272,7 @@ private theorem centeredInfinityTerm_eq_taylor {q : ℕ} (a : Fin (q + 1) → �
   rw [generalizedCenteredInfinityTerm, hC, zpow_neg, zpow_natCast, ← inv_pow, ← mul_assoc C]
   exact congrArg (· * (z-c)⁻¹ ^ n) hPoly
 
+/-- The centered series sums to the corresponding infinity solution. -/
 private theorem hasSum_centeredInfinityTerm {q : ℕ} (a : Fin (q + 1) → ℂ) (b : Fin q → ℂ)
     (ha : LowerParametersRegular (parametersOfFin a))
     (hb : LowerParametersRegular (parametersOfFin b))

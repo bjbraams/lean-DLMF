@@ -225,7 +225,7 @@ theorem GeneralizedTrigIntegrals.genCos_add_tail {a : ℂ} (ha : ∀ n : ℕ, a 
       X*DLMF.Statistical.tricomiIncompleteGamma a (I*z))*hE
 
 /-- Continuity of the indicated function: `Continuous fun b => genSinIntTail b z`. -/
-theorem GeneralizedTrigIntegrals.genSinIntTail_continuous (z : ℂ) : Continuous fun b =>
+theorem GeneralizedTrigIntegrals.continuous_genSinIntTail (z : ℂ) : Continuous fun b =>
     genSinIntTail b z := by
   unfold genSinIntTail genSinIntTailOnLog
   have h1 := continuous_upperIncompleteGammaOnLog_param (log z - π*I/2)
@@ -234,7 +234,7 @@ theorem GeneralizedTrigIntegrals.genSinIntTail_continuous (z : ℂ) : Continuous
     ((by fun_prop : Continuous fun b : ℂ => exp (-π*I*b/2)).mul h2)).div_const _
 
 /-- Continuity of the indicated function: `Continuous fun b => genCosIntTail b z`. -/
-theorem GeneralizedTrigIntegrals.genCosIntTail_continuous (z : ℂ) : Continuous fun b =>
+theorem GeneralizedTrigIntegrals.continuous_genCosIntTail (z : ℂ) : Continuous fun b =>
     genCosIntTail b z := by
   unfold genCosIntTail genCosIntTailOnLog
   have h1 := continuous_upperIncompleteGammaOnLog_param (log z - π*I/2)
@@ -250,7 +250,7 @@ theorem genSinInt_complement {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n+1)) {z : �
     genSinInt a z=gammaSinHalfPiContinued a-genSinIntTail a z := by
   have hcont : ContinuousAt (fun b => genSinInt b z + genSinIntTail b z) a :=
     (genSinInt_parameter_analytic ha (log z)).continuousAt.add
-      (GeneralizedTrigIntegrals.genSinIntTail_continuous z).continuousAt
+      (GeneralizedTrigIntegrals.continuous_genSinIntTail z).continuousAt
   have hlim : Tendsto (fun b : ℂ => Gamma b*sin (π*b/2)) (𝓝[≠] a)
       (𝓝 (genSinInt a z + genSinIntTail a z)) := by
     refine (hcont.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
@@ -266,7 +266,7 @@ theorem genCosInt_complement {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : ℂ)) {z
     genCosInt a z=gammaCosHalfPiContinued a-genCosIntTail a z := by
   have hcont : ContinuousAt (fun b => genCosInt b z + genCosIntTail b z) a :=
     (genCosInt_parameter_analytic ha (log z)).continuousAt.add
-      (GeneralizedTrigIntegrals.genCosIntTail_continuous z).continuousAt
+      (GeneralizedTrigIntegrals.continuous_genCosIntTail z).continuousAt
   have hlim : Tendsto (fun b : ℂ => Gamma b*cos (π*b/2)) (𝓝[≠] a)
       (𝓝 (genCosInt a z + genCosIntTail a z)) := by
     refine (hcont.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_

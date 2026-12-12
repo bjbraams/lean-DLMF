@@ -50,6 +50,7 @@ theorem kummerCubeParameters_mirror (x : Fin 6 → ℂ) :
   funext i
   fin_cases i <;> simp [kummerCubeParameters, Equiv.swap_apply_def, add_comm]
 
+/-- Cube rotations commute with the involution exchanging opposite faces. -/
 private theorem cubeRotation_commutes_opposites (p : cubeRotations) :
     Commute p.val cubeOppositeFace := by
   refine Subgroup.closure_induction (p := fun g _ => Commute g cubeOppositeFace)
@@ -62,17 +63,21 @@ private theorem cubeRotation_commutes_opposites (p : cubeRotations) :
   · intro g _ hg
     exact hg.inv_left
 
+/-- The axis label of each of the six cube faces. -/
 private def cubeAxis : Fin 6 → Fin 3 := ![0, 1, 2, 2, 1, 0]
 
+/-- Two faces have the same axis precisely when equal or opposite. -/
 private theorem cubeAxis_eq_iff : ∀ i j : Fin 6,
     cubeAxis i = cubeAxis j ↔ i = j ∨ i = cubeOppositeFace j := by decide
 
+/-- Opposite faces contribute to the same axis sum. -/
 private theorem cubeAxis_pairSum (x : Fin 6 → ℂ) (i : Fin 6) :
     x i + x (cubeOppositeFace i) =
       ![x 0 + x 5, x 1 + x 4, x 2 + x 3] (cubeAxis i) := by
   fin_cases i <;>
     norm_num [cubeAxis, cubeOppositeFace_apply, add_comm]
 
+/-- The negated quotient lies in the anharmonic orbit. -/
 private theorem neg_div_mem_anharmonic (A B C : ℂ) (hABC : A + B + C = 0)
     (hC : C ≠ 0) {i j : Fin 3} (hij : i ≠ j) :
     let z := -A / C;
@@ -100,11 +105,10 @@ private theorem neg_div_mem_anharmonic (A B C : ℂ) (hABC : A + B + C = 0)
     | simp [h₀₁, h₁₀, h₂₀, h₂₁, ← hp, z]
 
 /-- The argument orbit is contained in the six anharmonic transforms,
-Rao–Lakshminarayanan (3.8)–(3.11). Both displayed
-six-coordinate arguments are required to have a nonzero denominator. -/
+Rao–Lakshminarayanan (3.8)–(3.11). Only the initial denominator must be nonzero.
+The transformed argument uses totalized division. -/
 theorem kummerCubeParameters_argument_mem (x : Fin 6 → ℂ) (hx : ∑ i, x i = 0)
-    (hden : x 2 + x 3 ≠ 0) (g : cubeRotations)
-    (hgden : x (g.val.symm 2) + x (g.val.symm 3) ≠ 0) :
+    (hden : x 2 + x 3 ≠ 0) (g : cubeRotations) :
     let z := kummerCubeParameters x 3
     kummerCubeParameters (x ∘ g.val.symm) 3 ∈
       ({z, 1 - z, 1 / z, 1 / (1 - z), z / (z - 1), (z - 1) / z} : Finset ℂ) := by

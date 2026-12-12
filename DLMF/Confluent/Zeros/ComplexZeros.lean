@@ -689,6 +689,38 @@ theorem kummerU_sectorZeros_gamma_neg {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
     (kummerUSectorZeros a b).encard = Int.toNat ⌊-a⌋ := by
   sorry
 
+/-- If `a < 0` and `Γ(a) Γ(a-b+1) ≠ 0`, then `a` is not an integer. -/
+private lemma ne_intCast_of_kummerU_gamma_product_ne_zero {a b : ℝ} (ha : a < 0)
+    (h : Real.Gamma a * Real.Gamma (a - b + 1) ≠ 0) (n : ℤ) : a ≠ n := by
+  rintro rfl
+  rcases n with n | n
+  · have hn : (0 : ℝ) ≤ (Int.ofNat n : ℝ) := Int.cast_nonneg (Int.natCast_nonneg n)
+    exact hn.not_gt ha
+  · apply h
+    rw [Int.cast_negSucc, Real.Gamma_neg_nat_eq_zero, zero_mul]
+
+/-- For `a < 0`, `b ≤ 1` and nonintegral `b` and `a-b+1`, the positive Gamma-product
+case of DLMF 13.9.11 gives `⌊-a⌋ + 1` sector zeros of `U`. This is stronger than DLMF,
+which assumes explicitly that `a` is nonintegral. -/
+@[dlmf 13.9.E11 "stronger than DLMF: nonintegrality of a follows from the Gamma sign"]
+theorem kummerU_sectorZeros_gamma_pos' {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
+    (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n)
+    (h : 0 < Real.Gamma a * Real.Gamma (a - b + 1)) :
+    (kummerUSectorZeros a b).encard = Int.toNat (⌊-a⌋ + 1) := by
+  exact kummerU_sectorZeros_gamma_pos hb ha
+    (ne_intCast_of_kummerU_gamma_product_ne_zero ha h.ne') hbi habi h
+
+/-- For `a < 0`, `b ≤ 1` and nonintegral `b` and `a-b+1`, the negative Gamma-product
+case of DLMF 13.9.12 gives `⌊-a⌋` sector zeros of `U`. This is stronger than DLMF,
+which assumes explicitly that `a` is nonintegral. -/
+@[dlmf 13.9.E12 "stronger than DLMF: nonintegrality of a follows from the Gamma sign"]
+theorem kummerU_sectorZeros_gamma_neg' {a b : ℝ} (hb : b ≤ 1) (ha : a < 0)
+    (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n)
+    (h : Real.Gamma a * Real.Gamma (a - b + 1) < 0) :
+    (kummerUSectorZeros a b).encard = Int.toNat ⌊-a⌋ := by
+  exact kummerU_sectorZeros_gamma_neg hb ha
+    (ne_intCast_of_kummerU_gamma_product_ne_zero ha h.ne) hbi habi h
+
 /-- `U(a,b,·)` has no zeros on the positive real axis when `a ≥ 0`, for every real `b`.
 This is weaker than DLMF 13.9.13 (`kummerU_sectorZeros_eq_zero`) in its conclusion, which there
 covers the whole sector `|ph z| < π`, and stronger in its hypotheses: it allows `a = 0`, every
@@ -719,7 +751,7 @@ theorem kummerU_posZeros_none {a b : ℝ} (ha : 0 ≤ a) :
       positivity
     have hgi : MeasureTheory.IntegrableOn g (Set.Ioi 0) := by
       refine MeasureTheory.IntegrableOn.congr_fun
-        (kummerU_laplace_integrable (a := (a : ℂ)) (b := b) (z := x)
+        (integrable_kummerU_laplace (a := (a : ℂ)) (b := b) (z := x)
           (by simpa using ha) (by simpa using hx)).norm (fun t ht => ?_) measurableSet_Ioi
       rw [hfg t ht, norm_real, Real.norm_of_nonneg (hgpos t ht).le]
     have hpos : 0 < ∫ t in Set.Ioi 0, g t := by
@@ -740,13 +772,10 @@ theorem kummerU_posZeros_none {a b : ℝ} (ha : 0 ≤ a) :
     rw [hl, hI] at hzero
     simp [hG, hpos.ne'] at hzero
 
-/-- DLMF 13.9.13: `T(a,b) = 0` for `a > 0`, that is, `U(a,b,·)` has no zeros in the sector
-`|ph z| < π`, under DLMF's standing hypotheses of §13.9(ii): `b ≤ 1` and `a`, `b`, `a - b + 1`
-nonintegral. The hypotheses on `a`, `b`, and `a-b+1` are retained from DLMF §13.9(ii).
-The proof also applies to integral values. -/
-@[dlmf 13.9.E13]
-theorem kummerU_sectorZeros_eq_zero {a b : ℝ} (hb : b ≤ 1) (ha : 0 < a)
-    (hai : ∀ n : ℤ, a ≠ n) (hbi : ∀ n : ℤ, b ≠ n) (habi : ∀ n : ℤ, a - b + 1 ≠ n) :
+/-- The function `U(a,b,·)` has no zeros in `|ph z| < π` for `a > 0` and `b ≤ 1`.
+This is stronger than DLMF, which assumes `a`, `b`, `a-b+1` nonintegral in §13.9(ii). -/
+@[dlmf 13.9.E13 "stronger than DLMF: includes integral parameters"]
+theorem kummerU_sectorZeros_eq_zero' {a b : ℝ} (hb : b ≤ 1) (ha : 0 < a) :
     (kummerUSectorZeros a b).encard = 0 := by
   rw [Set.encard_eq_zero, Set.eq_empty_iff_forall_notMem]
   rintro z ⟨hz0, harg, hzero⟩
@@ -758,6 +787,14 @@ theorem kummerU_sectorZeros_eq_zero {a b : ℝ} (hb : b ≤ 1) (ha : 0 < a)
     rw [Set.encard_eq_zero.mp (kummerU_posZeros_none (b := b) ha.le)] at hmem
     exact hmem
   · exact kummerU_ne_zero_of_pos_order_of_im_ne_zero ha hb him hzero
+
+/-- DLMF 13.9.13: for `a > 0`, `b ≤ 1` and `a`, `b`, `a-b+1` nonintegral, the
+number of zeros of `U(a,b,·)` in `|ph z| < π` is zero. -/
+@[dlmf 13.9.E13]
+theorem kummerU_sectorZeros_eq_zero {a b : ℝ} (hb : b ≤ 1) (ha : 0 < a)
+    (_hai : ∀ n : ℤ, a ≠ n) (_hbi : ∀ n : ℤ, b ≠ n) (_habi : ∀ n : ℤ, a - b + 1 ≠ n) :
+    (kummerUSectorZeros a b).encard = 0 :=
+  kummerU_sectorZeros_eq_zero' hb ha
 
 /-- DLMF 13.9.14: the number `P(a,b)` of positive zeros when `a + 1 < b ≤ 1`, with `a`, `b`
 and `a-b+1` nonintegral (DLMF's `P` counts positive zeros). Proved by

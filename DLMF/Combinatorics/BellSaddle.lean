@@ -24,6 +24,7 @@ open scoped Topology
 
 namespace DLMF.Combinatorics.BellSaddle
 
+/-- Quadratic upper estimate for the logarithm of one minus a displacement. -/
 private theorem log_one_sub_le_quadratic {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
     log (1 - t) ≤ -t - t ^ 2 / 2 := by
   let f (x : ℝ) := log (1 - x) + x + x ^ 2 / 2
@@ -55,6 +56,7 @@ private theorem log_one_sub_le_quadratic {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) 
     zero_div, add_zero] at H
   linarith
 
+/-- The saddle gap dominates a quadratic relative displacement. -/
 private theorem saddle_gap_lower {n r s : ℝ} (hr : 0 < r) (hs : 0 < s) (hsr : s ≤ r)
     (hn : exp r * r = n) :
     n * ((r - s) / r) ^ 2 / 2 ≤ exp s - exp r + n * log (r / s) := by
@@ -79,6 +81,7 @@ private theorem saddle_gap_lower {n r s : ℝ} (hr : 0 < r) (hs : 0 < s) (hsr : 
   rw [hLog]
   nlinarith [hNt]
 
+/-- The index divided by twice the fourth power of its logarithm tends to infinity. -/
 private theorem tendsto_nat_div_two_log_pow_atTop :
     Tendsto (fun n : ℕ => (n : ℝ) / (2 * log n ^ 4)) atTop atTop := by
   have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 4 one_ne_zero).comp

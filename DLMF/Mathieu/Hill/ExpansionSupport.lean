@@ -34,8 +34,11 @@ namespace DLMF.Mathieu
 
 local instance : Fact (0 < hillPeriod) := ⟨by unfold hillPeriod; positivity⟩
 
+/-- The Hill period is positive. -/
 private theorem hillPeriod_pos : 0 < hillPeriod := Fact.out
 
+/-- An integral primitive is absolutely continuous with the prescribed derivative almost
+everywhere. -/
 private theorem hillAbsoluteContinuous_of_primitive {v g : ℝ → ℝ}
     (hg : IntervalIntegrable g volume 0 hillPeriod)
     (hv : ∀ x ∈ Icc 0 hillPeriod, v x = v 0 + ∫ t in (0 : ℝ)..x, g t) :
@@ -56,6 +59,7 @@ private theorem hillAbsoluteContinuous_of_primitive {v g : ℝ → ℝ}
   filter_upwards [Ioo_mem_nhds hxo.1 hxo.2] with y hy
   exact hv y (Ioo_subset_Icc_self hy)
 
+/-- Relate Fourier coefficients of a periodic function and its almost everywhere derivative. -/
 private theorem hillFourierCoeffOn_of_ae_deriv {u v : ℝ → ℝ}
     (hu : AbsolutelyContinuousOnInterval u 0 hillPeriod)
     (hv : ∀ᵐ x, x ∈ uIoc 0 hillPeriod → HasDerivAt u (v x) x)
@@ -71,6 +75,7 @@ private theorem hillFourierCoeffOn_of_ae_deriv {u v : ℝ → ℝ}
     fourierCoeffOn_ae_derivative_of_eq_endpoints hillPeriod_pos huC hvC
       (congrArg Complex.ofReal he) n
 
+/-- A periodic primitive with square integrable derivative has a Sobolev representative. -/
 private theorem exists_hillSobolev_of_periodic_primitive {f v g : ℝ → ℝ}
     (hp : Function.Periodic f hillPeriod) (hf : ∀ x, HasDerivAt f (v x) x)
     (hg : MemLp g 2 (volume.restrict (Ioc 0 hillPeriod)))
@@ -117,6 +122,7 @@ private def hillRecovery (P : C(AddCircle hillPeriod, ℂ)) :
     HillSobolev 0 →L[ℂ] C(AddCircle hillPeriod, ℂ) :=
   hillSobolevToLoop.comp (hillResolvent P)
 
+/-- The compact inverse acts by scalar multiplication on a Hill eigenfunction. -/
 private theorem hillRecovery_eigenLoop {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w) (m : ℕ) :
     let P := hillPotentialLoop hQ
@@ -154,6 +160,7 @@ private theorem hillRecovery_eigenLoop {Q : ℝ → ℝ} {w : ℕ → ℝ → �
   · change hillSobolevL2Inclusion (hillResolvent P E) = _
     rw [hr, map_smul, ← hE, ← Complex.ofReal_inv]
 
+/-- Sum the Hill eigenfunction expansion of a continuous periodic loop. -/
 private theorem hasSum_hillEigenLoop_expansion {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w)
     {F : C(AddCircle hillPeriod, ℂ)} {a : HillSobolev 2} (ha : hillSobolevToLoop a = F) :
@@ -181,6 +188,7 @@ private theorem hasSum_hillEigenLoop_expansion {Q : ℝ → ℝ} {w : ℕ → �
     rw [map_smul, hb, hcR, he, smul_smul, mul_comm]
   simpa only [hterm, hR] using R.hasSum (B.hasSum_repr S)
 
+/-- Uniform convergence of the Hill eigenfunction expansion. -/
 private theorem hillUniformExpansion {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w)
     {f f' g : ℝ → ℝ} (hper : Function.Periodic f hillPeriod)

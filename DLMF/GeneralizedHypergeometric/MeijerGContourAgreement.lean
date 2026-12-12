@@ -46,10 +46,12 @@ def MeijerGParameters.poleDomain (P : MeijerGParameters) : Set ℂ :=
 
 open MeijerGParameters
 
+/-- An upper numerator pole `a-1-k` is excluded from the kernel domain. -/
 private theorem upper_pole_notMem (P : MeijerGParameters) {a : ℂ}
     (ha : a ∈ P.a.take P.n) (k : ℕ) : a - 1 - k ∉ poleDomain P :=
   fun hz => hz.2 a ha k rfl
 
+/-- A lower numerator pole `b+k` is excluded from the kernel domain. -/
 private theorem lower_pole_notMem (P : MeijerGParameters) {b : ℂ}
     (hb : b ∈ P.b.take P.m) (k : ℕ) : b + k ∉ poleDomain P :=
   fun hz => hz.1 b hb k rfl
@@ -79,6 +81,8 @@ theorem MeijerGParameters.isOpen_poleDomain (P : MeijerGParameters) : IsOpen (po
   ext z
   simp [poleDomain]
 
+/-- A finite list product of complex differentiable factors is differentiable at their common
+point. -/
 private theorem differentiableAt_list_prod {z : ℂ} {ι : Type*} (L : List ι) (G : ι → ℂ → ℂ)
     (hG : ∀ i ∈ L, DifferentiableAt ℂ (G i) z) :
     DifferentiableAt ℂ (fun w => (L.map fun i => G i w).prod) z := by
@@ -110,6 +114,7 @@ theorem differentiableOn_meijerGKernelLog (P : MeijerGParameters) (w : ℂ) :
     (differentiableAt_id.mul_const w).cexp
   exact ((((hB.mul hA).mul hC).mul hD).mul he).differentiableWithinAt
 
+/-- All numerator poles lie in a horizontal strip of finite height. -/
 private theorem exists_pole_im_bound (P : MeijerGParameters) :
     ∃ B > 0, ∀ q ∉ poleDomain P, |q.im| < B := by
   obtain ⟨B, hB⟩ := ((P.a ++ P.b).finite_toSet.image fun z : ℂ => |z.im|).bddAbove
@@ -123,6 +128,8 @@ private theorem exists_pole_im_bound (P : MeijerGParameters) :
   · simpa only [sub_im, natCast_im, one_im, sub_zero] using
       h a (List.mem_append_left _ (List.mem_of_mem_take ha))
 
+/-- Coordinate separation from every pole keeps the whole connecting segment in the kernel domain.
+-/
 private theorem segment_mem_poleDomain_of_coordinates {P : MeijerGParameters}
     {u v : ℂ} (h : ∀ q ∉ poleDomain P, (q.re ≠ u.re ∧ u.re = v.re) ∨
       (q.im ≠ u.im ∧ u.im = v.im)) :
@@ -136,21 +143,35 @@ private theorem segment_mem_poleDomain_of_coordinates {P : MeijerGParameters}
   · exact hne (by simp [AffineMap.lineMap_apply_module', real_smul, mul_re, ← he])
   · exact hne (by simp [AffineMap.lineMap_apply_module', real_smul, mul_im, ← he])
 
+/-- A pole-free truncation of the Meijer G contour closed on `Re z = r`, with winding numbers
+determined by the sign of `d`. -/
 private structure FiniteClosure (P : MeijerGParameters) (L : MeijerGContour) (d r : ℝ) where
+  /-- The starting parameter of the truncated path. -/
   lower : ℝ
+  /-- The ending parameter of the truncated path. -/
   upper : ℝ
+  /-- The parameter interval is traversed in increasing order. -/
   ordered : lower ≤ upper
+  /-- The truncated path avoids the poles of the kernel. -/
   avoids : MapsTo L.path (Icc lower upper) (poleDomain P)
+  /-- The upper horizontal segment to the line `Re z = r` avoids all poles. -/
   top : segment ℝ (L.path upper) (point r (L.path upper).im) ⊆ poleDomain P
+  /-- The vertical segment on `Re z = r` avoids all poles. -/
   closing : segment ℝ (point r (L.path upper).im) (point r (L.path lower).im) ⊆ poleDomain P
+  /-- The lower horizontal segment back to the path avoids all poles. -/
   bottom : segment ℝ (point r (L.path lower).im) (L.path lower) ⊆ poleDomain P
+  /-- The winding about `b + k` is `-1` for right closure with `Re(b + k) < r`, and zero
+  otherwise. -/
   lower_winding : ∀ b ∈ P.b.take P.m, ∀ k : ℕ,
     Cycle.windingNumber (b + k) (L.closedCycle ordered r) =
       if 0 < d ∧ d * (b + k).re < d * r then -1 else 0
+  /-- The winding about `a - 1 - k` is one for left closure with `Re(a - 1 - k) > r`, and zero
+  otherwise. -/
   upper_winding : ∀ a ∈ P.a.take P.n, ∀ k : ℕ,
     Cycle.windingNumber (a - 1 - k) (L.closedCycle ordered r) =
       if d < 0 ∧ d * (a - 1 - k).re < d * r then 1 else 0
 
+/-- Two finite closures with equal pole windings give equal closed kernel integrals. -/
 private theorem finiteAbridgedIntegral_eq {P : MeijerGParameters} {L M : MeijerGContour}
     {d r : ℝ} (C : FiniteClosure P L d r) (D : FiniteClosure P M d r) (w : ℂ) :
     (∫ t in C.lower..C.upper, deriv L.path t * meijerGKernelLog P w (L.path t)) +
@@ -179,6 +200,8 @@ private theorem finiteAbridgedIntegral_eq {P : MeijerGParameters} {L M : MeijerG
     M.integral_closedCycle D.ordered hF.continuousOn D.avoids D.top D.closing D.bottom] at he
   exact he
 
+/-- A vertical contour can be truncated at prescribed heights and closed on a suitable vertical
+line. -/
 private theorem choose_verticalClosure {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hk : L.kind = .vertical) {d r T : ℝ} (hd : d = 1 ∨ d = -1)
     (hR : ∀ q ∉ poleDomain P, q.re ≠ r) {U : ℝ} {u v : ℂ}
@@ -241,6 +264,7 @@ private theorem choose_verticalClosure {P : MeijerGParameters} {L : MeijerGConto
     rw [hi (upper_pole_notMem P hc k) (hL.2.2.1.2 c hc k) H]
     rcases hd with h | h <;> subst d <;> norm_num
 
+/-- A loop with horizontal tails can be truncated and closed at a suitable common abscissa. -/
 private theorem choose_horizontalClosure {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) {d r U : ℝ}
     (hd : (d = 1 ∧ L.kind = .rightLoop) ∨ (d = -1 ∧ L.kind = .leftLoop))
@@ -304,6 +328,7 @@ private theorem choose_horizontalClosure {P : MeijerGParameters} {L : MeijerGCon
     rw [hi (upper_pole_notMem P hc k) (hL.2.2.1.2 c hc k) (hL.2.2.2.2 c hc k)]
     rcases hd with ⟨h, hk⟩ | ⟨h, hk⟩ <;> subst d <;> norm_num [hk]
 
+/-- The union of all numerator pole families is countable. -/
 private theorem countable_poles (P : MeijerGParameters) : (poleDomain P)ᶜ.Countable := by
   let A := {a : ℂ // a ∈ P.a.take P.n}
   let B := {b : ℂ // b ∈ P.b.take P.m}
@@ -316,9 +341,11 @@ private theorem countable_poles (P : MeijerGParameters) : (poleDomain P)ᶜ.Coun
   · exact Or.inl (mem_iUnion.mpr ⟨⟨b, hb⟩, k, rfl⟩)
   · exact Or.inr (mem_iUnion.mpr ⟨⟨a, ha⟩, k, rfl⟩)
 
+/-- A shift avoiding all signed pole abscissas modulo the integers. -/
 private def SeparatedFraction (P : MeijerGParameters) (d ρ : ℝ) : Prop :=
   ∀ q ∉ poleDomain P, ∀ k : ℤ, d * q.re ≠ ρ + k
 
+/-- Countability of the poles leaves a shift avoiding all their signed abscissas modulo one. -/
 private theorem exists_separatedFraction (P : MeijerGParameters) (d : ℝ) :
     ∃ ρ : ℝ, SeparatedFraction P d ρ := by
   let S := Set.image2 (fun (q : ℂ) (k : ℤ) => d * q.re - k) (poleDomain P)ᶜ univ
@@ -328,6 +355,7 @@ private theorem exists_separatedFraction (P : MeijerGParameters) (d : ℝ) :
   apply hρ
   exact ⟨q, hq, k, mem_univ _, by linarith⟩
 
+/-- A separated shift gives translated vertical lines avoiding every pole. -/
 private theorem separatedFraction_line_avoids {P : MeijerGParameters} {d ρ : ℝ}
     (hρ : SeparatedFraction P d ρ) (hd : d * d = 1) (N : ℕ) {q : ℂ} (hq : q ∉ poleDomain P) :
     q.re ≠ d * ((N : ℝ) + ρ) := by
@@ -335,6 +363,7 @@ private theorem separatedFraction_line_avoids {P : MeijerGParameters} {d ρ : �
   apply hρ q hq (N : ℤ)
   rw [h, ← mul_assoc, hd, one_mul, Int.cast_natCast, add_comm]
 
+/-- Separation modulo one keeps the corresponding sine factors nonzero. -/
 private theorem separatedFraction_sin_ne_zero {P : MeijerGParameters} {d ρ : ℝ}
     (hρ : SeparatedFraction P d ρ) {q : ℂ} (hq : q ∉ poleDomain P) :
     Real.sin (π * (d * q.re - ρ)) ≠ 0 := by
@@ -344,12 +373,14 @@ private theorem separatedFraction_sin_ne_zero {P : MeijerGParameters} {d ρ : �
   have he : π * (d * q.re - ρ) = π * (k : ℝ) := by linarith
   linarith [mul_left_cancel₀ Real.pi_ne_zero he]
 
+/-- The real coordinate of the path is bounded on its compact core. -/
 private theorem exists_core_re_bound (L : MeijerGContour) (U : ℝ) :
     ∃ M : ℝ, ∀ t ∈ Icc (-U) U, |(L.path t).re| ≤ M := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
     ((continuous_re.comp L.smooth.continuous).continuousOn (s := Icc (-U) U))
   exact ⟨M, fun t ht => by simpa only [Real.norm_eq_abs, Function.comp_apply] using hM t ht⟩
 
+/-- An admissible vertical path has bounded real coordinate on the full real line. -/
 private theorem exists_vertical_re_bound {L : MeijerGContour} {U : ℝ} {u v : ℂ}
     (hlo : ∀ t : ℝ, t ≤ -U → L.path t = u + I * t)
     (hhi : ∀ t : ℝ, U ≤ t → L.path t = v + I * t) :
@@ -364,15 +395,18 @@ private theorem exists_vertical_re_bound {L : MeijerGContour} {U : ℝ} {u v : �
     simp [mul_re, (le_max_right |u.re| |v.re|).trans (le_max_right M _)]
   exact (hM t ⟨(lt_of_not_ge h).le, (lt_of_not_ge h').le⟩).trans (le_max_left _ _)
 
+/-- Multiplication by either sign is bounded above by the absolute value. -/
 private theorem signed_re_le_abs {d x : ℝ} (hd : d = 1 ∨ d = -1) : d * x ≤ |x| := by
   rcases hd with rfl | rfl
   · simpa only [one_mul] using le_abs_self x
   · simpa only [neg_mul, one_mul] using neg_le_abs x
 
+/-- A fixed real translate of the natural numbers tends to positive infinity. -/
 private theorem tendsto_translated_natCast_atTop (ρ : ℝ) :
     Tendsto (fun N : ℕ => (N : ℝ) + ρ) atTop atTop :=
   tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
 
+/-- Sufficiently high symmetric truncations of a vertical contour admit finite closures. -/
 private theorem eventually_vertical_closure {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hk : L.kind = .vertical) {d r : ℝ} (hd : d = 1 ∨ d = -1)
     (hR : ∀ q ∉ poleDomain P, q.re ≠ r) {U : ℝ} (hU : 0 < U) {u v : ℂ}
@@ -385,6 +419,7 @@ private theorem eventually_vertical_closure {P : MeijerGParameters} {L : MeijerG
   refine choose_verticalClosure hL hk hd hR hlo hhi hbounded (fun q hq => (hB q hq).trans_le hT)
     ?_ ?_ ?_ <;> linarith [neg_le_abs u.im, le_abs_self v.im, abs_nonneg v.im, abs_nonneg u.im]
 
+/-- Separated translated abscissas eventually give finite closures of the horizontal tails. -/
 private theorem eventually_horizontal_closure {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) {d ρ : ℝ}
     (hd : (d = 1 ∧ L.kind = .rightLoop) ∨ (d = -1 ∧ L.kind = .leftLoop))
@@ -432,12 +467,16 @@ private theorem eventually_horizontal_closure {P : MeijerGParameters} {L : Meije
       ring
     · simp
 
+/-- The Meijer G kernel pulled back to the path with its complex differential. -/
 private abbrev pathIntegrand (P : MeijerGParameters) (w : ℂ) (L : MeijerGContour) (t : ℝ) : ℂ :=
   deriv L.path t * meijerGKernelLog P w (L.path t)
 
+/-- The kernel on a vertical closing line with the upward differential `i dy`. -/
 private abbrev closingLineIntegrand (P : MeijerGParameters) (w : ℂ) (r y : ℝ) : ℂ :=
   I * meijerGKernelLog P w (point r y)
 
+/-- For a vertical convergence gap the kernel integral across a fixed horizontal width vanishes at
+large heights. -/
 private theorem tendsto_kernel_horizontal_integral (P : MeijerGParameters) (hP : P.Valid)
     (w : ℂ) (hδ : 0 < P.verticalGap w) (l r : ℝ) {d : ℝ} (hd : |d| = 1) :
     Tendsto (fun T : ℝ => ∫ x in l..r, meijerGKernelLog P w (point x (d * T))) atTop (𝓝 0) := by
@@ -457,6 +496,8 @@ private theorem tendsto_kernel_horizontal_integral (P : MeijerGParameters) (hP :
       simpa only [point_im, he] using hh)
   exact hNorm.trans_eq (by ring)
 
+/-- For an integrable path kernel, canceling the vertical return gives convergence to the full
+contour integral. -/
 private theorem tendsto_vertical_closed_plus_line_of_integrable {P : MeijerGParameters}
     {L : MeijerGContour} (hP : P.Valid) (hk : L.kind = .vertical) {w : ℂ}
     (hw : MeijerGContourRegion P L.kind w) (hI : Integrable (pathIntegrand P w L)) {U : ℝ} {u v : ℂ}
@@ -491,6 +532,8 @@ private theorem tendsto_vertical_closed_plus_line_of_integrable {P : MeijerGPara
   simp only [point_re, point_im, closingLineIntegrand, intervalIntegral.integral_symm (-T) T]
   ring
 
+/-- In the vertical convergence region the closed integral plus its upward return tends to the
+path integral. -/
 private theorem tendsto_vertical_closed_plus_line {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hk : L.kind = .vertical) {w : ℂ}
     (hw : MeijerGContourRegion P L.kind w) {U : ℝ} {u v : ℂ}
@@ -501,11 +544,14 @@ private theorem tendsto_vertical_closed_plus_line {P : MeijerGParameters} {L : M
         returnIntegral (meijerGKernelLog P w) (L.path (T - v.im)) (L.path (-T - u.im)) r) +
         ∫ y in -T..T, closingLineIntegrand P w r y) atTop (𝓝 (∫ t : ℝ, pathIntegrand P w L t)) :=
   tendsto_vertical_closed_plus_line_of_integrable hL.1 hk hw
-    (meijerG_contour_integrable hL hw) hlo hhi r
+    (integrable_meijerG_contour hL hw) hlo hhi r
 
+/-- The polynomial times exponential majorant in the height variable. -/
 private abbrev heightWeight (δ : ℝ) (K : ℕ) (y : ℝ) : ℝ :=
   (1 + |y|) ^ K * Real.exp (-(δ * |y|))
 
+/-- A separated sequence of vertical lines admits a kernel majorant with a prefactor tending to
+zero. -/
 private theorem exists_ray_kernel_majorant {P : MeijerGParameters} (hP : P.Valid)
     {w : ℂ} {d ρ : ℝ} (hρ : SeparatedFraction P d ρ)
     (hd : (d = 1 ∧ MeijerGContourRegion P .rightLoop w) ∨
@@ -552,6 +598,7 @@ private theorem exists_ray_kernel_majorant {P : MeijerGParameters} (hP : P.Valid
   simpa only [closingLineIntegrand, norm_mul, norm_I, one_mul, E, abs_of_nonneg hx]
     using hN₁ y
 
+/-- The closing integral over a fixed height range tends to zero as the line recedes. -/
 private theorem tendsto_closingLine_segment {P : MeijerGParameters} {w : ℂ}
     {d ρ : ℝ} {K : ℕ} {E : ℕ → ℝ} (hE₀ : ∀ N, 0 ≤ E N) (hE : Tendsto E atTop (𝓝 0))
     (hB : ∀ᶠ N : ℕ in atTop, ∀ y : ℝ, ‖closingLineIntegrand P w (d * ((N : ℝ) + ρ)) y‖ ≤
@@ -573,6 +620,8 @@ private theorem tendsto_closingLine_segment {P : MeijerGParameters} {w : ℂ}
       exact (hN y).trans (mul_le_mul_of_nonneg_left h (hE₀ N)))
   exact hNorm.trans_eq (by ring)
 
+/-- A positive vertical gap gives integrability on distant closing lines and a uniform integral
+estimate. -/
 private theorem eventually_integrable_closingLine_of_vertical_gap {P : MeijerGParameters} {w : ℂ}
     {d ρ : ℝ} (hρ : SeparatedFraction P d ρ) (hd : d * d = 1) (hδ : 0 < P.verticalGap w)
     {K : ℕ} {E : ℕ → ℝ}
@@ -599,11 +648,13 @@ private theorem eventually_integrable_closingLine_of_vertical_gap {P : MeijerGPa
   rw [← integral_const_mul]
   exact integral_mono hF.norm (hi.const_mul _) hN
 
+/-- The truncated horizontal loop integral with a vertical return at the translated abscissa. -/
 private def horizontalClosureIntegral (P : MeijerGParameters) (w : ℂ) (L : MeijerGContour)
     (d ρ : ℝ) (u v : ℂ) (N : ℕ) : ℂ :=
   (∫ t in (d * u.re - ((N : ℝ) + ρ))..((N : ℝ) + ρ - d * v.re), pathIntegrand P w L t) +
     ∫ y in v.im..u.im, closingLineIntegrand P w (d * ((N : ℝ) + ρ)) y
 
+/-- The finite closure with prescribed endpoints computes the horizontal closure integral. -/
 private theorem horizontalClosureIntegral_eq_finite {P : MeijerGParameters} {w : ℂ}
     {L : MeijerGContour} {d ρ : ℝ} {u v : ℂ} {N : ℕ}
     (C : FiniteClosure P L d (d * ((N : ℝ) + ρ)))
@@ -618,6 +669,7 @@ private theorem horizontalClosureIntegral_eq_finite {P : MeijerGParameters} {w :
     segmentIntegral_point_vertical, ha, hb]
   rfl
 
+/-- The horizontal closures converge to the full loop integral in its convergence region. -/
 private theorem tendsto_horizontal_closed {P : MeijerGParameters} {L : MeijerGContour} {w : ℂ}
     (hL : L.Admissible P) (hw : MeijerGContourRegion P L.kind w) {d ρ : ℝ}
     (hρ : SeparatedFraction P d ρ)
@@ -636,10 +688,11 @@ private theorem tendsto_horizontal_closed {P : MeijerGParameters} {L : MeijerGCo
       tendsto_atBot_add_const_right _ (d * u.re) (tendsto_neg_atTop_atBot.comp hN)
   have hb : Tendsto (fun N : ℕ => ((N : ℝ) + ρ) - d * v.re) atTop atTop := by
     simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right _ (-(d * v.re)) hN
-  have hI := intervalIntegral_tendsto_integral (meijerG_contour_integrable hL hw) ha hb
+  have hI := intervalIntegral_tendsto_integral (integrable_meijerG_contour hL hw) ha hb
   rw [← add_zero (∫ t : ℝ, pathIntegrand P w L t)]
   exact hI.add hSeg
 
+/-- Two admissible vertical contours agree in their common convergence region. -/
 private theorem integral_eq_of_vertical {P : MeijerGParameters} {L M : MeijerGContour} {w : ℂ}
     (hL : L.Admissible P) (hM : M.Admissible P)
     (hLk : L.kind = .vertical) (hMk : M.kind = .vertical)
@@ -675,6 +728,8 @@ private theorem integral_eq_of_vertical {P : MeijerGParameters} {L M : MeijerGCo
   rw [hC₁, hC₂, hD₁, hD₂] at he
   exact congrArg (· + ∫ y in -T..T, closingLineIntegrand P w r y) he
 
+/-- The limiting winding of a vertical contour determines its finite closure index to the left of
+the closing line. -/
 private theorem exists_verticalClosure_winding_limit {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hk : L.kind = .vertical) {r : ℝ} (C : FiniteClosure P L 1 r)
     {q : ℂ} (hq : q ∉ P.poleDomain) : ∃ c : ℂ, Tendsto (fun T => L.winding q T) atTop (𝓝 c) ∧
@@ -685,6 +740,7 @@ private theorem exists_verticalClosure_winding_limit {P : MeijerGParameters} {L 
   · exact ⟨0, by simpa [hk] using hL.2.2.2.2 a ha j,
       by simpa only [one_pos.not_gt, false_and, ite_false, ite_self] using C.upper_winding a ha j⟩
 
+/-- The difference of two closed contour integrals equals the enclosed residue contribution. -/
 private theorem finiteVerticalClosure_sub_eq_residues {P Q : MeijerGParameters}
     {L M : MeijerGContour} (hL : L.Admissible P) (hM : M.Admissible Q)
     (hkL : L.kind = .vertical) (hkM : M.kind = .vertical)
@@ -805,6 +861,7 @@ theorem meijerG_integral_vertical_sub_eq_residues {P Q : MeijerGParameters} {L M
   rw [ha, hb, ha', hb'] at he
   simpa only [Function.comp_apply, add_sub_add_right_eq_sub] using he
 
+/-- The two horizontal tails of a loop have affine parametrizations with the prescribed sign. -/
 private theorem signed_horizontal_tails {L : MeijerGContour} (hL : L.Geometry)
     {d : ℝ} (hd : (d = 1 ∧ L.kind = .rightLoop) ∨ (d = -1 ∧ L.kind = .leftLoop)) :
     ∃ U > 0, ∃ u v : ℂ,
@@ -827,6 +884,7 @@ theorem MeijerGParameters.mem_take_bottom_iff {P : MeijerGParameters} (hP : P.Va
   · rintro ⟨j, rfl⟩
     exact ⟨j.val, hlen.symm ▸ j.isLt, by rw [List.getElem_take, getElem!_pos]⟩
 
+/-- Only finitely many indexed right poles lie to the left of a fixed abscissa. -/
 private theorem finite_rightPolesBelow (P : MeijerGParameters) (r : ℝ) :
     {i : Fin P.m × ℕ | (P.b[i.1.val]! + i.2).re < r}.Finite := by
   classical
@@ -856,28 +914,31 @@ def rightPoleRepresentative (P : MeijerGParameters) (hP : P.Valid)
     (MeijerGParameters.mem_take_bottom_iff hP).mpr ⟨i.1, rfl⟩, i.2, rfl⟩
 
 /-- Every distinct potential bottom pole has at least one representing parameter and shift. -/
-theorem rightPoleRepresentative_surjective (P : MeijerGParameters) (hP : P.Valid) :
+theorem surjective_rightPoleRepresentative (P : MeijerGParameters) (hP : P.Valid) :
     Function.Surjective (rightPoleRepresentative P hP) := by
   rintro ⟨z, b, hb, n, rfl⟩
   obtain ⟨j, rfl⟩ := (MeijerGParameters.mem_take_bottom_iff hP).mp hb
   exact ⟨(j, n), rfl⟩
 
+/-- The distinct right poles to the left of the closing line, counting collisions once. -/
 private noncomputable def distinctRightPolesBelow (P : MeijerGParameters)
     (hP : P.Valid) (r : ℝ) : Finset (rightPoleSet P) := by
   classical
   exact (finite_rightPolesBelow P r).toFinset.image (rightPoleRepresentative P hP)
 
+/-- Membership in the finite set of right poles is characterized by the strict abscissa bound. -/
 private theorem mem_distinctRightPolesBelow (P : MeijerGParameters)
     (hP : P.Valid) (r : ℝ) (z : rightPoleSet P) :
     z ∈ distinctRightPolesBelow P hP r ↔ z.1.re < r := by
   classical
-  obtain ⟨i, rfl⟩ := rightPoleRepresentative_surjective P hP z
+  obtain ⟨i, rfl⟩ := surjective_rightPoleRepresentative P hP z
   simp only [distinctRightPolesBelow, Finset.mem_image, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨j, hj, he⟩
     exact (by rw [← he]; exact hj)
   · exact fun hz => ⟨i, hz, rfl⟩
 
+/-- As the line recedes the finite sets exhaust the distinct right poles. -/
 private theorem tendsto_distinctRightPolesBelow (P : MeijerGParameters)
     (hP : P.Valid) (ρ : ℝ) :
     Tendsto (fun N : ℕ => distinctRightPolesBelow P hP (N + ρ)) atTop atTop := by
@@ -888,6 +949,8 @@ private theorem tendsto_distinctRightPolesBelow (P : MeijerGParameters)
   filter_upwards [s.eventually_all.mpr fun z _ => h z] with N hN
   exact fun z hz => (mem_distinctRightPolesBelow P hP _ _).mpr (hN z hz)
 
+/-- Adding one compensating cycle for each distinct enclosed right pole gives a null-homologous
+cycle. -/
 private theorem isNullHomologous_rightClosure_with_distinctResidues {P : MeijerGParameters}
     {L : MeijerGContour} (hP : P.Valid) {r : ℝ} (C : FiniteClosure P L 1 r)
     (K : rightPoleSet P → Cycle)
@@ -927,6 +990,8 @@ private theorem isNullHomologous_rightClosure_with_distinctResidues {P : MeijerG
       exact hP.2.2 a ha b hb (k + n) (by push_cast; linear_combination H)
     simp only [one_pos.not_gt, false_and, ite_false, he, Finset.sum_const_zero, add_zero]
 
+/-- A finite right closure integrates to the signed sum of contributions at distinct right poles.
+-/
 private theorem integral_rightClosure_eq_distinctResidues {P : MeijerGParameters}
     {L : MeijerGContour} {w : ℂ} (hP : P.Valid) {r : ℝ} (C : FiniteClosure P L 1 r)
     (K : rightPoleSet P → Cycle) (hIn : ∀ i, (K i).IsIn P.poleDomain)
@@ -990,7 +1055,7 @@ theorem meijerG_integral_eq_of_right_residue_sum {P : MeijerGParameters} {L : Me
       (2 * (π : ℂ) * I) * sum := by
   let e : (Fin P.m × ℕ) ≃ rightPoleSet P := Equiv.ofBijective
     (rightPoleRepresentative P hL.1)
-    ⟨fun i j h => hInject (congrArg Subtype.val h), rightPoleRepresentative_surjective P hL.1⟩
+    ⟨fun i j h => hInject (congrArg Subtype.val h), surjective_rightPoleRepresentative P hL.1⟩
   have hSum' : HasSum (R ∘ e.symm) sum := e.symm.hasSum_iff.mpr hSum
   refine meijerG_integral_eq_of_distinct_right_residue_sum hL hk hw hSum' (fun z => ?_)
   obtain ⟨K, hIn, hW, hR⟩ := hCircle (e.symm z)
@@ -998,6 +1063,7 @@ theorem meijerG_integral_eq_of_right_residue_sum {P : MeijerGParameters} {L : Me
     congrArg Subtype.val (e.apply_symm_apply z)
   exact ⟨K, hIn, fun q hq => by simpa only [hPole] using hW q hq, hR⟩
 
+/-- Horizontal loops of the same type give equal integrals in their common convergence region. -/
 private theorem integral_eq_of_horizontal {P : MeijerGParameters} {L M : MeijerGContour}
     {w : ℂ} {d : ℝ}
     (hL : L.Admissible P) (hM : M.Admissible P)
@@ -1021,6 +1087,7 @@ private theorem integral_eq_of_horizontal {P : MeijerGParameters} {L M : MeijerG
     horizontalClosureIntegral_eq_finite D hD₁ hD₂ hD₃ hD₄] at he
   exact he
 
+/-- A vertical contour and a horizontal loop give equal integrals where both converge. -/
 private theorem integral_eq_vertical_horizontal {P : MeijerGParameters} {L M : MeijerGContour}
     {w : ℂ} {d : ℝ}
     (hL : L.Admissible P) (hM : M.Admissible P)
@@ -1074,6 +1141,7 @@ private theorem integral_eq_vertical_horizontal {P : MeijerGParameters} {L M : M
   exact tendsto_nhds_unique_of_eventuallyEq tendsto_const_nhds
     ((tendsto_horizontal_closed hM hMw hρ hMk u' v').add hLineLimit) heq
 
+/-- The left-loop and right-loop convergence regions are disjoint. -/
 private theorem opposite_loop_regions_disjoint {P : MeijerGParameters} {w : ℂ}
     (hR : MeijerGContourRegion P .rightLoop w) (hL : MeijerGContourRegion P .leftLoop w) :
     False := by

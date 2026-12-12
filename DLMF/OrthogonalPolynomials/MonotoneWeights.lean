@@ -32,9 +32,11 @@ open scoped Topology
 
 namespace DLMF.OrthogonalPolynomials.MonotoneWeights
 
+/-- Monic polynomial formed from a multiset of real roots. -/
 private def rootProduct (s : Multiset ℝ) : ℝ[X] :=
   (s.map fun r => X - C r).prod
 
+/-- The squared polynomial evaluation factors over the roots. -/
 private theorem eval_rootProduct_sq (s : Multiset ℝ) (x : ℝ) :
     (rootProduct s).eval x ^ 2 = (s.map fun r => (x - r) ^ 2).prod := by
   induction s using Multiset.induction_on with
@@ -44,13 +46,16 @@ private theorem eval_rootProduct_sq (s : Multiset ℝ) (x : ℝ) :
       eval_C, mul_pow]
     rw [← rootProduct, ih]
 
+/-- Multiset addition gives multiplication of root products. -/
 private theorem rootProduct_add (s t : Multiset ℝ) :
     rootProduct (s + t) = rootProduct s * rootProduct t := by
   simp only [rootProduct, Multiset.map_add, Multiset.prod_add]
 
+/-- The product of monic linear factors is monic. -/
 private theorem rootProduct_monic (s : Multiset ℝ) : (rootProduct s).Monic :=
   monic_multiset_prod_of_monic s (fun r => X - C r) (fun r _ => monic_X_sub_C r)
 
+/-- The squared root product increases to the right of all roots. -/
 private theorem monotoneOn_sq_eval_rootProduct {x : ℝ} {s : Multiset ℝ}
     (hs : ∀ r ∈ s, r ≤ x) : MonotoneOn (fun t => (rootProduct s).eval t ^ 2) (Ici x) := by
   intro u hu v _ huv
@@ -62,6 +67,7 @@ private theorem monotoneOn_sq_eval_rootProduct {x : ℝ} {s : Multiset ℝ}
     exact (sq_le_sq₀ (sub_nonneg.mpr (hrx.trans hu'))
       (sub_nonneg.mpr (hrx.trans (hu'.trans huv)))).mpr (sub_le_sub_right huv r)
 
+/-- The squared root product decreases to the left of all roots. -/
 private theorem antitoneOn_sq_eval_rootProduct {x : ℝ} {s : Multiset ℝ}
     (hs : ∀ r ∈ s, x ≤ r) : AntitoneOn (fun t => (rootProduct s).eval t ^ 2) (Iic x) := by
   intro u _ v hv huv
@@ -72,6 +78,7 @@ private theorem antitoneOn_sq_eval_rootProduct {x : ℝ} {s : Multiset ℝ}
     have hvr := hv'.trans (hs r hr)
     nlinarith [mul_nonneg (sub_nonneg.mpr huv) (show 0 ≤ 2 * r - u - v by linarith)]
 
+/-- Sign of the evaluation times the derivative to the left of the roots. -/
 private theorem eval_derivative_mul_nonpos {x t : ℝ} {s : Multiset ℝ}
     (hs : ∀ r ∈ s, x ≤ r) (ht : t < x) :
     (rootProduct s).eval t * (rootProduct s).derivative.eval t ≤ 0 := by
@@ -87,12 +94,14 @@ private theorem eval_derivative_mul_nonpos {x t : ℝ} {s : Multiset ℝ}
   change _ ≤ 0
   linarith
 
+/-- Derivative of a weighted squared polynomial. -/
 private theorem hasDerivAt_mul_eval_sq {w : ℝ → ℝ} {w' y : ℝ} (h : HasDerivAt w w' y)
     (g : ℝ[X]) : HasDerivAt (fun z => w z * g.eval z ^ 2)
       (w' * g.eval y ^ 2 + w y * (2 * g.eval y * g.derivative.eval y)) y := by
   convert h.mul ((g.hasDerivAt y).pow 2) using 1
   simp only [Pi.pow_apply, Nat.reduceSub, pow_one, Nat.cast_ofNat]
 
+/-- Nonnegative integral of the weighted product of a polynomial and its derivative. -/
 private theorem integral_weighted_product_derivative_nonneg {a x b : ℝ} (hax : a ≤ x) (hxb : x ≤ b)
     {W : ℝ → ℝ} {q : ℝ[X]} (hW : ContinuousOn W (Icc a b))
     (hW0 : ∀ y ∈ Icc a b, 0 ≤ W y)
@@ -115,6 +124,7 @@ private theorem integral_weighted_product_derivative_nonneg {a x b : ℝ} (hax :
   change (∫ y in a..b, H y) = 0 at horth
   linarith
 
+/-- An integral sign condition bounds the weighted square by its endpoint value. -/
 private theorem weighted_square_le_of_integral_nonneg {x b : ℝ} (hxb : x ≤ b)
     {W W' : ℝ → ℝ} {q : ℝ[X]} (hW : ContinuousOn W (Icc x b))
     (hW' : ContinuousOn W' (Icc x b))
@@ -146,6 +156,7 @@ private theorem weighted_square_le_of_integral_nonneg {x b : ℝ} (hxb : x ≤ b
   change 0 ≤ ∫ y in x..b, H y at hnonneg
   linarith
 
+/-- Derivative sign estimate when all roots lie to the left. -/
 private theorem nonneg_two_mul_eval_derivative_of_roots_le {x y : ℝ} {s : Multiset ℝ}
     (hs : ∀ r ∈ s, r ≤ x) (hy : x < y) (c : ℝ) :
     let g := C c * rootProduct s

@@ -89,7 +89,7 @@ theorem hasAsymptoticExpansion_kummerU_of_re_pos {a b : ℂ} (ha : 0 < a.re) :
       (tricomiCoeff a b) (fun x : ℝ => kummerU a b x) := by
   set F : ℝ → ℂ := fun t => (t : ℂ) ^ (a - 1) * (1 + (t : ℂ)) ^ (b - a - 1) with hFdef
   have hint : IntegrableOn (fun t => Real.exp (-1 * t) • F t) (Set.Ioi 0) := by
-    refine IntegrableOn.congr_fun (kummerU_laplace_integrable (b := b) ha
+    refine IntegrableOn.congr_fun (integrable_kummerU_laplace (b := b) ha
       (z := 1) (by simp)) (fun t _ => ?_) measurableSet_Ioi
     simp only [hFdef, Complex.real_smul, Complex.ofReal_exp]
     push_cast
@@ -328,7 +328,7 @@ theorem hasAsymptoticExpansion_kummerU_sector_of_re_pos {a b : ℂ} (ha : 0 < a.
       (tricomiCoeff a b) (fun z => kummerU a b z) := by
   set F : ℝ → ℂ := fun t => (t : ℂ) ^ (a - 1) * (1 + (t : ℂ)) ^ (b - a - 1) with hFdef
   have hint : IntegrableOn (fun t => Real.exp (-1 * t) • F t) (Set.Ioi 0) := by
-    refine IntegrableOn.congr_fun (kummerU_laplace_integrable (b := b) ha
+    refine IntegrableOn.congr_fun (integrable_kummerU_laplace (b := b) ha
       (z := 1) (by simp)) (fun t _ => ?_) measurableSet_Ioi
     simp only [hFdef, Complex.real_smul, Complex.ofReal_exp]
     push_cast

@@ -37,8 +37,10 @@ open scoped Real Topology
 
 namespace DLMF.Confluent.ParisTransition
 
+/-- Signed exponential phase with constant and linear terms removed. -/
 private def phase (σ u : ℝ) : ℝ := Real.exp (σ * u) - 1 - σ * u
 
+/-- Quadratic Taylor error bound for the exponential. -/
 private theorem abs_exp_sub_quadratic_le {x : ℝ} (hx : |x| ≤ 1) :
     |Real.exp x - 1 - x - x ^ 2 / 2| ≤ |x| ^ 3 := by
   have h := Real.exp_bound hx (n := 3) (by decide)
@@ -47,6 +49,7 @@ private theorem abs_exp_sub_quadratic_le {x : ℝ} (hx : |x| ≤ 1) :
   rw [he] at h
   exact h.trans (by linarith [pow_nonneg (abs_nonneg x) 3])
 
+/-- Cubic Taylor error bound for the exponential. -/
 private theorem abs_exp_sub_cubic_le {x : ℝ} (hx : |x| ≤ 1) :
     |Real.exp x - 1 - x - x ^ 2 / 2 - x ^ 3 / 6| ≤ (5 / 96) * |x| ^ 4 := by
   have h := Real.exp_bound hx (n := 4) (by decide)
@@ -56,6 +59,7 @@ private theorem abs_exp_sub_cubic_le {x : ℝ} (hx : |x| ≤ 1) :
   rw [he] at h
   exact h.trans_eq (by ring)
 
+/-- Quadratic lower bound for the phase. -/
 private theorem phase_ge_quadratic {σ u : ℝ} (hσ : σ = 1 ∨ σ = -1)
     (hu : 0 ≤ u) (hu' : u ≤ 1) : u ^ 2 / 4 ≤ phase σ u := by
   rcases hσ with rfl | rfl
@@ -78,6 +82,7 @@ private theorem phase_ge_quadratic {σ u : ℝ} (hσ : σ = 1 ∨ σ = -1)
     rw [neg_one_mul]
     nlinarith only [h, h3, h4, sq_nonneg u]
 
+/-- Linear lower bound for the phase. -/
 private theorem phase_ge_linear {σ u : ℝ} (hσ : σ = 1 ∨ σ = -1) (hu : 1 ≤ u) :
     u / 4 ≤ phase σ u := by
   rcases hσ with rfl | rfl
@@ -112,6 +117,7 @@ private theorem phase_ge_linear {σ u : ℝ} (hσ : σ = 1 ∨ σ = -1) (hu : 1 
     dsimp only [f] at h
     linarith
 
+/-- Quadratic approximation to the signed phase with a norm bound. -/
 private theorem norm_phase_sub_quadratic_le {σ u : ℝ} (hσ : σ = 1 ∨ σ = -1)
     (hu : 0 ≤ u) :
     |phase σ u - u ^ 2 / 2| ≤ 4 * u ^ 3 * Real.exp u := by
@@ -146,12 +152,15 @@ private theorem norm_phase_sub_quadratic_le {σ u : ℝ} (hσ : σ = 1 ∨ σ = 
         nlinarith [mul_nonneg (sub_nonneg.mpr h0) (Real.exp_pos u).le,
           mul_nonneg (pow_nonneg hu 3) (sub_nonneg.mpr he)]
 
+/-- Scaled complex exponent of the gamma integral. -/
 private def exponent (σ : ℝ) (χ : ℂ) (m s : ℝ) : ℂ :=
   -(↑(m ^ 2 * phase σ (s / m)) : ℂ) - χ * (↑(σ * s) : ℂ)
 
+/-- Quadratic model exponent including the linear perturbation. -/
 private def gaussianExponent (σ : ℝ) (χ : ℂ) (s : ℝ) : ℂ :=
   -(↑(s ^ 2 / 2 : ℝ) : ℂ) - χ * (↑(σ * s) : ℂ)
 
+/-- Express the exponent difference as a phase remainder. -/
 private theorem exponent_sub_gaussian (σ : ℝ) (χ : ℂ) {m : ℝ} (hm : m ≠ 0) (s : ℝ) :
     exponent σ χ m s - gaussianExponent σ χ s =
       -(↑(m ^ 2 * (phase σ (s / m) - (s / m) ^ 2 / 2) : ℝ) : ℂ) := by
@@ -160,14 +169,17 @@ private theorem exponent_sub_gaussian (σ : ℝ) (χ : ℂ) {m : ℝ} (hm : m �
   field_simp [ofReal_ne_zero.mpr hm]
   ring
 
+/-- Multiplication by a sign preserves absolute value. -/
 private theorem abs_signed_mul {σ s : ℝ} (hσ : σ = 1 ∨ σ = -1) (hs : 0 ≤ s) :
     |σ * s| = s := by rcases hσ with rfl | rfl <;> simp [abs_of_nonneg hs]
 
+/-- Upper bound on the real part of the signed linear term. -/
 private theorem re_signed_linear_le {σ s : ℝ} (hσ : σ = 1 ∨ σ = -1) (hs : 0 ≤ s) (χ : ℂ) :
     -(χ * (↑(σ * s) : ℂ)).re ≤ |χ.re| * s := by
   rw [re_mul_ofReal]
   exact (le_abs_self _).trans_eq (by rw [abs_neg, abs_mul, abs_signed_mul hσ hs])
 
+/-- Bound the larger real part of the two exponents. -/
 private theorem re_max_exponent_le {σ s m : ℝ} (hσ : σ = 1 ∨ σ = -1) (hs : 0 ≤ s)
     (hm : 0 < m) (χ : ℂ) :
     max (exponent σ χ m s).re (gaussianExponent σ χ s).re ≤
@@ -192,6 +204,7 @@ private theorem re_max_exponent_le {σ s m : ℝ} (hσ : σ = 1 ∨ σ = -1) (hs
   · simp only [gaussianExponent, sub_re, neg_re, ofReal_re]
     linarith only [hG, hL]
 
+/-- Estimate the scaled kernel error relative to its Gaussian model. -/
 private theorem norm_scaled_kernel_sub_gaussian_le {σ s m : ℝ} (hσ : σ = 1 ∨ σ = -1)
     (hs : 0 ≤ s) (χ : ℂ) (hm : 4 * (|χ.re| + 2) ≤ m) :
     ‖(m : ℂ) * (exp (exponent σ χ m s) - exp (gaussianExponent σ χ s))‖ ≤
@@ -235,6 +248,7 @@ private theorem norm_scaled_kernel_sub_gaussian_le {σ s m : ℝ} (hσ : σ = 1 
     _ = 4 * s ^ 3 * Real.exp (s / m + K) := by rw [Real.exp_add]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hExp (by positivity)
 
+/-- Scaled limit of the quadratic phase remainder. -/
 private theorem tendsto_mul_phase_sub_quadratic (σ s : ℝ) (hσ : σ = 1 ∨ σ = -1)
     (hs : 0 ≤ s) :
     Tendsto (fun m : ℝ => m ^ 3 * (phase σ (s / m) - (s / m) ^ 2 / 2))
@@ -265,6 +279,7 @@ private theorem tendsto_mul_phase_sub_quadratic (σ s : ℝ) (hσ : σ = 1 ∨ �
   dsimp only [D]
   field_simp [hm0.ne']
 
+/-- Pointwise limit of the scaled difference from the Gaussian kernel. -/
 private theorem tendsto_scaled_kernel_sub_gaussian {σ s : ℝ} (hσ : σ = 1 ∨ σ = -1)
     (hs : 0 ≤ s) (χ : ℂ) :
     Tendsto (fun m : ℝ => (m : ℂ) * (exp (exponent σ χ m s) - exp (gaussianExponent σ χ s)))
@@ -317,6 +332,7 @@ The signs (1) and (-1) represent the upper and lower integrals. -/
 @[expose] def gaussianMoment (n : ℕ) (w : ℂ) : ℂ :=
   ∫ s in Ioi (0 : ℝ), (s : ℂ) ^ n * exp (-(s : ℂ) ^ 2 / 2 - w * s)
 
+/-- Integrability of polynomial moments with quadratic exponential decay. -/
 private theorem integrableOn_pow_exp_quadratic (n : ℕ) (C : ℝ) {b : ℝ} (hb : 0 < b) :
     IntegrableOn (fun s : ℝ => s ^ n * Real.exp (C * s - b * s ^ 2)) (Ioi 0) := by
   let d := C ^ 2 / (2 * b)
@@ -339,6 +355,7 @@ private theorem integrableOn_pow_exp_quadratic (n : ℕ) (C : ℝ) {b : ℝ} (hb
       mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr he) (pow_nonneg hs' _)
     _ = _ := by rw [Real.exp_add]; ring
 
+/-- Integrability of the perturbed Gaussian integrand. -/
 private theorem integrableOn_gaussian_integrand (n : ℕ) (w : ℂ) :
     IntegrableOn (fun s : ℝ => (s : ℂ) ^ n * exp (-(s : ℂ) ^ 2 / 2 - w * s)) (Ioi 0) := by
   refine (integrableOn_pow_exp_quadratic n |w.re| (by norm_num : (0 : ℝ) < 1 / 2)).mono'
@@ -351,12 +368,14 @@ private theorem integrableOn_gaussian_integrand (n : ℕ) (w : ℂ) :
   rw [sub_re, div_ofNat_re, ← ofReal_pow, neg_re, ofReal_re, re_mul_ofReal]
   nlinarith only [mul_le_mul_of_nonneg_right (neg_le_abs w.re) hs']
 
+/-- Rewrite the Gaussian exponent by completing the square. -/
 private theorem gaussianExponent_eq (σ : ℝ) (χ : ℂ) (s : ℝ) :
     gaussianExponent σ χ s = -(s : ℂ) ^ 2 / 2 - ((σ : ℂ) * χ) * s := by
   dsimp only [gaussianExponent]
   push_cast
   ring
 
+/-- Integrability of the kernel majorant. -/
 private theorem integrableOn_kernel_bound (χ : ℂ) :
     IntegrableOn (fun s : ℝ =>
       4 * s ^ 3 * (Real.exp ((|χ.re| + 1) * s - s ^ 2 / 4) + Real.exp (-s))) (Ioi 0) := by
@@ -438,11 +457,14 @@ theorem tendsto_normalizedIntegral {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) (χ : �
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with m hm
   rw [← mul_assoc, inv_mul_cancel₀ (ofReal_ne_zero.mpr hm.ne'), one_mul, sub_add_cancel]
 
+/-- Exponential substitution from the saddle variable to the gamma variable. -/
 private def gammaSubstitution (σ m s : ℝ) : ℝ := m ^ 2 * Real.exp (σ * (s / m))
 
+/-- The substituted gamma variable is positive. -/
 private theorem gammaSubstitution_pos (σ : ℝ) {m : ℝ} (hm : 0 < m) (s : ℝ) :
     0 < gammaSubstitution σ m s := mul_pos (sq_pos_of_pos hm) (Real.exp_pos _)
 
+/-- Image of the integration ray for the positive sign. -/
 private theorem image_gammaSubstitution_pos {m : ℝ} (hm : 0 < m) :
     gammaSubstitution 1 m '' Ioi 0 = Ioi (m ^ 2) := by
   ext x
@@ -461,6 +483,7 @@ private theorem image_gammaSubstitution_pos {m : ℝ} (hm : 0 < m) :
     rw [gammaSubstitution, one_mul, hsm, Real.exp_log (zero_lt_one.trans hq)]
     field_simp [hm.ne']
 
+/-- Image of the integration ray for the negative sign. -/
 private theorem image_gammaSubstitution_neg {m : ℝ} (hm : 0 < m) :
     gammaSubstitution (-1) m '' Ioi 0 = Ioo 0 (m ^ 2) := by
   ext x
@@ -481,6 +504,7 @@ private theorem image_gammaSubstitution_neg {m : ℝ} (hm : 0 < m) :
     rw [gammaSubstitution, neg_one_mul, hsm, Real.exp_log hq0]
     field_simp [hm.ne']
 
+/-- Change variables in the gamma integral by the exponential substitution. -/
 private theorem integral_gammaSubstitution {σ m : ℝ} (hσ : σ = 1 ∨ σ = -1) (hm : 0 < m)
     (f : ℝ → ℂ) :
     (∫ x in gammaSubstitution σ m '' Ioi 0, f x) =
@@ -506,6 +530,7 @@ private theorem integral_gammaSubstitution {σ m : ℝ} (hσ : σ = 1 ∨ σ = -
   rw [abs_div, abs_mul, hσabs, one_mul, abs_of_pos hm,
     abs_of_pos (gammaSubstitution_pos σ hm s)]
 
+/-- Express the normalized integral as a gamma integral. -/
 private theorem normalizedIntegral_eq_gamma_integral {σ m : ℝ} (hσ : σ = 1 ∨ σ = -1)
     (hm : 0 < m) (χ : ℂ) :
     let z : ℂ := ↑(m ^ 2 : ℝ)
@@ -600,6 +625,7 @@ theorem normalized_gamma_eq_integral (upper : Bool) (χ : ℂ) {m : ℝ}
     rw [upperIncompleteGamma_eq_integral a (sq_pos_of_pos hm)]
     exact h
 
+/-- Evaluate a Gaussian moment by the iterated complementary error function. -/
 private theorem gaussianMoment_eq_iteratedErfc (n : ℕ) (w : ℂ) :
     let c : ℂ := Real.sqrt 2
     let z := w / c

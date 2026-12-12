@@ -108,6 +108,7 @@ theorem sphericalH1_ne_zero {k : ℝ} (hk : 0 < k) (n : ℕ) :
   rw [hJ, hY, hJ0, hY0, ofReal_zero, zero_mul, mul_zero, sub_self] at hw
   exact (div_ne_zero two_ne_zero (mul_ne_zero hπ hkC)) hw.symm
 
+/-- Square-root representation of the norm of the outgoing spherical Hankel function. -/
 private theorem norm_sphericalH1_eq_sqrt (n : ℕ) {x : ℝ} (hx : 0 < x) :
     ‖sphericalH1 n (x : ℂ)‖ = Real.sqrt (Real.pi / (2 * x)) *
       Real.sqrt ((besselJ (((n : ℝ) + 1 / 2 : ℝ) : ℂ) x ^ 2 +
@@ -126,7 +127,8 @@ private theorem norm_sphericalH1_eq_sqrt (n : ℕ) {x : ℝ} (hx : 0 < x) :
   congr 2
   simp [Complex.normSq_apply, add_re, add_im, mul_re, mul_im, pow_two]
 
-private theorem norm_sphericalH1_antitone (n : ℕ) :
+/-- The outgoing Hankel norm decreases on the positive ray. -/
+private theorem antitone_norm_sphericalH1 (n : ℕ) :
     AntitoneOn (fun x : ℝ => ‖sphericalH1 n x‖) (Ioi 0) := by
   let ν : ℝ := n + 1 / 2
   intro x hx y hy hxy
@@ -141,7 +143,8 @@ private theorem norm_sphericalH1_antitone (n : ℕ) :
   · change (besselJ ν y ^ 2 + besselY ν y ^ 2).re ≤ (besselJ ν x ^ 2 + besselY ν x ^ 2).re
     exact (DLMF.Bessel.Real.strictAntiOn_besselJ_sq_add_besselY_sq ν).antitoneOn hx hy hxy
 
-private theorem scaled_norm_sphericalH1_antitone (n : ℕ) :
+/-- The outgoing Hankel norm multiplied by the argument decreases on the positive ray. -/
+private theorem antitone_scaled_norm_sphericalH1 (n : ℕ) :
     AntitoneOn (fun x : ℝ => x * ‖sphericalH1 n x‖) (Ioi 0) := by
   let ν : ℝ := n + 1 / 2
   have hform (x : ℝ) (hx : 0 < x) :
@@ -173,6 +176,7 @@ private theorem scaled_norm_sphericalH1_antitone (n : ℕ) :
       linarith
     exact (DLMF.Bessel.Real.strictAntiOn_mul_besselJ_sq_add_besselY_sq hν).antitoneOn hx hy hxy
 
+/-- The outgoing Hankel norm increases with the order at a fixed positive argument. -/
 private theorem norm_sphericalH1_mono_order {x : ℝ} (hx : 0 < x) :
     Monotone (fun n : ℕ => ‖sphericalH1 n x‖) := by
   intro m n hmn
@@ -200,6 +204,7 @@ private theorem norm_sphericalH1_mono_order {x : ℝ} (hx : 0 < x) :
   have hmn' : (m : ℝ) ≤ n := by exact_mod_cast hmn
   gcongr
 
+/-- Derivative of the outgoing spherical Hankel function in the right half-plane. -/
 private theorem hasDerivAt_sphericalH1_pos_re (n : ℕ) {z : ℂ} (hzRe : 0 < z.re) :
     HasDerivAt (sphericalH1 n) (n / z * sphericalH1 n z - sphericalH1 (n + 1) z) z := by
   let ν : ℂ := n + 1 / 2
@@ -242,11 +247,13 @@ private theorem hasDerivAt_sphericalH1_pos_re (n : ℕ) {z : ℂ} (hzRe : 0 < z.
   field_simp [hz]
   ring
 
+/-- The outgoing spherical Hankel function is differentiable in the right half-plane. -/
 private theorem differentiableOn_sphericalH1 (n : ℕ) :
     DifferentiableOn ℂ (sphericalH1 n) {z : ℂ | 0 < z.re} := by
   intro z hz
   exact (hasDerivAt_sphericalH1_pos_re n hz).differentiableAt.differentiableWithinAt
 
+/-- Three-term recurrence for outgoing spherical Hankel functions. -/
 private theorem sphericalH1_recurrence (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     sphericalH1 (n + 2) z = (2 * n + 3 : ℂ) / z * sphericalH1 (n + 1) z -
       sphericalH1 n z := by
@@ -263,6 +270,7 @@ private theorem sphericalH1_recurrence (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane
   change _ = _ / z * (p * _) - p * _
   linear_combination -p * h
 
+/-- Lower growth estimate comparing consecutive outgoing Hankel norms. -/
 private theorem mul_norm_sphericalH1_le {k : ℝ} (hk : 0 < k) (n : ℕ) :
     (2 * (n : ℝ) + 3) * ‖sphericalH1 (n + 1) k‖ ≤ 2 * k * ‖sphericalH1 (n + 2) k‖ := by
   have h := sphericalH1_recurrence n (Or.inl hk : (k : ℂ) ∈ slitPlane)
@@ -282,6 +290,8 @@ private theorem mul_norm_sphericalH1_le {k : ℝ} (hk : 0 < k) (n : ℕ) :
   have h' := (div_le_iff₀ hk).mp hb
   linarith
 
+/-- Uniform geometric bound in the order for the normalized Hankel functions on compact subsets of
+the right half-plane. -/
 private theorem exists_norm_normalized_sphericalH1_le_geometric {k δ : ℝ}
     (hk : 0 < k) (hδ : 0 < δ) {K : Set ℂ} (hK : IsCompact K)
     (hhalf : ∀ z ∈ K, δ ≤ z.re) : ∃ A B : ℝ, 0 ≤ A ∧ 1 ≤ B ∧
@@ -347,6 +357,7 @@ private theorem exists_norm_normalized_sphericalH1_le_geometric {k δ : ℝ}
   rw [norm_div, div_le_iff₀ (hb n)]
   exact h n
 
+/-- Geometric bound with base five for the Legendre polynomial. -/
 private theorem norm_legendrePolynomialP_le_five_pow {z : ℂ} (hz : ‖z‖ ≤ 2) (n : ℕ) :
     ‖legendrePolynomialP n z‖ ≤ (5 : ℝ) ^ n := by
   induction n using Nat.twoStepInduction with
@@ -375,6 +386,7 @@ private theorem norm_legendrePolynomialP_le_five_pow {z : ℂ} (hz : ‖z‖ ≤
         have h₅ : 0 ≤ (5 : ℝ) ^ n := by positivity
         nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) n) h₅]
 
+/-- The normalized radial Hankel function is differentiable in the right half-plane. -/
 private theorem differentiableOn_normalizedRadialHankel {k : ℝ} (hk : 0 < k) (n : ℕ) :
     DifferentiableOn ℂ (fun z : ℂ => sphericalH1 n (k * z) / sphericalH1 n k)
       {z : ℂ | 0 < z.re} := by
@@ -386,9 +398,11 @@ private theorem differentiableOn_normalizedRadialHankel {k : ℝ} (hk : 0 < k) (
   have hz'' : DifferentiableAt ℂ (fun w : ℂ => k * w) z := by fun_prop
   exact ((h.comp z hz'').div_const _).differentiableWithinAt
 
+/-- The complex right half-plane is open. -/
 private theorem isOpen_positiveRealPart : IsOpen {z : ℂ | 0 < z.re} :=
   isOpen_Ioi.preimage Complex.continuous_re
 
+/-- The normalized radial Hankel function is smooth for positive radii. -/
 private theorem contDiffOn_normalizedRadialHankel {k : ℝ} (hk : 0 < k) (n : ℕ) :
     ContDiffOn ℝ ⊤ (fun r : ℝ => sphericalH1 n (k * r) / sphericalH1 n k) (Ioi 0) := by
   let f := fun z : ℂ => sphericalH1 n (k * z) / sphericalH1 n k
@@ -398,6 +412,8 @@ private theorem contDiffOn_normalizedRadialHankel {k : ℝ} (hk : 0 < k) (n : �
   exact (((ha.contDiffAt (n := ⊤)).restrict_scalars ℝ).comp r
     Complex.ofRealCLM.contDiff.contDiffAt).contDiffWithinAt
 
+/-- Factorial derivative bounds with geometric dependence on the order over bounded exterior radii.
+-/
 private theorem exists_iteratedDeriv_normalizedRadialHankel_le {k : ℝ} (hk : 0 < k) (R : ℝ) :
     ∃ A B : ℝ, 0 ≤ A ∧ 1 ≤ B ∧ ∀ (n j : ℕ) (r : ℝ), 1 ≤ r → r ≤ R →
       ‖iteratedDeriv j (fun s : ℝ => sphericalH1 n (k * s) / sphericalH1 n k) r‖ ≤
@@ -450,6 +466,7 @@ private theorem exists_iteratedDeriv_normalizedRadialHankel_le {k : ℝ} (hk : 0
   rw [div_pow, one_pow, div_div_eq_mul_div, div_one]
   ring
 
+/-- Estimate for the iterated derivatives of the Legendre polynomial. -/
 private theorem norm_iteratedDeriv_legendrePolynomialP_le {μ : ℝ} (hμ : |μ| ≤ 1) (n j : ℕ) :
     ‖iteratedDeriv j (fun s : ℝ => legendrePolynomialP n s) μ‖ ≤ j.factorial * (5 : ℝ) ^ n := by
   have h := DLMF.Legendre.differentiable_legendrePolynomialP n
@@ -467,6 +484,7 @@ private theorem norm_iteratedDeriv_legendrePolynomialP_le {μ : ℝ} (hμ : |μ|
     _ ≤ ‖z - μ‖ + ‖(μ : ℂ)‖ := norm_add_le _ _
     _ ≤ 2 := by rw [hz, norm_real, Real.norm_eq_abs]; linarith
 
+/-- Upper bound for the norm of the next Hankel order. -/
 private theorem norm_sphericalH1_succ_le {x : ℝ} (hx : 0 < x) (n : ℕ) :
     ‖sphericalH1 (n + 1) (x : ℂ)‖ ≤ ((2 * n + 1) / x + 1) * ‖sphericalH1 n (x : ℂ)‖ := by
   let z : ℂ := x
@@ -511,6 +529,8 @@ private theorem norm_sphericalH1_succ_le {x : ℝ} (hx : 0 < x) (n : ℕ) :
       rw [norm_mul, hcast, norm_real, Real.norm_of_nonneg (div_nonneg hpos hx.le), add_mul, one_mul]
       exact add_le_add le_rfl hlow
 
+/-- Far-field limit of the outgoing spherical Hankel function after removing oscillation and radial
+decay. -/
 private theorem tendsto_scaled_sphericalH1 (n : ℕ) :
     Tendsto (fun x : ℝ => (x : ℂ) * exp (-I * x) * sphericalH1 n x) atTop
       (𝓝 (exp (-((n + 1 / 2 : ℂ) * Real.pi / 2 + Real.pi / 4) * I))) := by
@@ -576,6 +596,7 @@ private theorem tendsto_scaled_sphericalH1 (n : ℕ) :
   rw [add_zero] at h
   exact h.congr (fun x => by ring)
 
+/-- The outgoing spherical Hankel function satisfies the radial radiation limit. -/
 private theorem tendsto_norm_sphericalH1_radiation (n : ℕ) :
     Tendsto (fun x : ℝ => ‖(x : ℂ) * ((n : ℂ) / x * sphericalH1 n x -
       sphericalH1 (n + 1) x - I * sphericalH1 n x)‖) atTop (𝓝 0) := by
@@ -604,9 +625,11 @@ private theorem tendsto_norm_sphericalH1_radiation (n : ℕ) :
   dsimp only [G]
   ring
 
+/-- Radial derivative expression for the outgoing spherical Hankel mode. -/
 private def sphericalH1RadialSlope (k r : ℝ) (n : ℕ) : ℂ :=
   (n : ℂ) / r * sphericalH1 n (k * r) - k * sphericalH1 (n + 1) (k * r)
 
+/-- Differentiating an outgoing mode in the radial variable gives its stated slope. -/
 private theorem hasDerivAt_sphericalH1_radial {k r : ℝ} (hk : 0 < k) (hr : 0 < r) (n : ℕ) :
     HasDerivAt (fun v : ℝ => sphericalH1 n (k * v)) (sphericalH1RadialSlope k r n) r := by
   have hpos : 0 < (((k * r : ℝ) : ℂ)).re := mul_pos hk hr
@@ -620,13 +643,15 @@ private theorem hasDerivAt_sphericalH1_radial {k r : ℝ} (hk : 0 < k) (hr : 0 <
   · simp only [ofReal_mul, mul_one, sphericalH1RadialSlope, Complex.real_smul]
     field_simp [h₀, hr₀]
 
+/-- The scaled mode outside the sphere is bounded by the boundary norm. -/
 private theorem scaled_norm_sphericalH1_radial_le {k r : ℝ} (hk : 0 < k) (hr : 1 ≤ r)
     (n : ℕ) : r * ‖sphericalH1 n (k * r)‖ ≤ ‖sphericalH1 n k‖ := by
   have hk₁ : k ≤ k * r := le_mul_of_one_le_right hk.le hr
-  have h := scaled_norm_sphericalH1_antitone n hk (hk.trans_le hk₁) hk₁
+  have h := antitone_scaled_norm_sphericalH1 n hk (hk.trans_le hk₁) hk₁
   apply (mul_le_mul_iff_right₀ hk).mp
   simpa only [mul_assoc, ofReal_mul] using h
 
+/-- Bound on the scaled radial slope in terms of the boundary Hankel norm. -/
 private theorem scaled_norm_sphericalH1_radialSlope_le {k r : ℝ} (hk : 0 < k) (hr : 1 ≤ r)
     (n : ℕ) :
     r * ‖sphericalH1RadialSlope k r n‖ ≤ (3 * (n : ℝ) + 1 + k) * ‖sphericalH1 n k‖ := by
@@ -655,6 +680,7 @@ private theorem scaled_norm_sphericalH1_radialSlope_le {k r : ℝ} (hk : 0 < k) 
       apply mul_le_mul _ (scaled_norm_sphericalH1_radial_le hk hr n) (by positivity) (by positivity)
       exact add_le_add (div_le_self (by positivity) hr) le_rfl
 
+/-- Uniform estimate on the scaled radiation residual of a single mode. -/
 private theorem scaled_norm_sphericalH1_radial_radiation_le {k r : ℝ} (hk : 0 < k)
     (hr : 1 ≤ r) (n : ℕ) :
     ‖(r : ℂ) * (sphericalH1RadialSlope k r n - I * k * sphericalH1 n (k * r))‖ ≤
@@ -672,6 +698,7 @@ private theorem scaled_norm_sphericalH1_radial_radiation_le {k r : ℝ} (hk : 0 
         (mul_le_mul_of_nonneg_left (scaled_norm_sphericalH1_radial_le hk hr n) hk.le)
     _ = _ := by ring
 
+/-- The plane-wave summand is bounded by the norm of its Legendre coefficient. -/
 private theorem norm_planeWaveTerm_le (k : ℝ) {μ : ℝ} (hμ : μ ∈ Icc (-1 : ℝ) 1) (n : ℕ) :
     ‖(2 * n + 1 : ℂ) * I ^ n * sphericalJ n k * legendrePolynomialP n μ‖ ≤
       ‖legendreCoeff (fun x : ℝ => exp (I * k * x)) n‖ := by
@@ -685,7 +712,7 @@ theorem summable_sphereScatteringTerm {k r μ : ℝ} (hk : 0 < k)
     Summable (sphereScatteringTerm k r μ) := by
   have hkr : k ≤ k * r := by simpa using mul_le_mul_of_nonneg_left hr hk.le
   refine (summable_norm_legendreCoeff_exp k).of_norm_bounded fun n => ?_
-  have hH := norm_sphericalH1_antitone n hk (lt_of_lt_of_le hk hkr) hkr
+  have hH := antitone_norm_sphericalH1 n hk (lt_of_lt_of_le hk hkr) hkr
   have hHpos : 0 < ‖sphericalH1 n k‖ := norm_pos_iff.mpr (sphericalH1_ne_zero hk n)
   have heq : sphereScatteringTerm k r μ n =
       -((2 * n + 1 : ℂ) * I ^ n * sphericalJ n k * legendrePolynomialP n μ) *
@@ -696,6 +723,7 @@ theorem summable_sphereScatteringTerm {k r μ : ℝ} (hk : 0 < k)
   exact (mul_le_of_le_one_right (norm_nonneg _) ((div_le_one hHpos).2 hH)).trans
     (norm_planeWaveTerm_le k hμ n)
 
+/-- Each scattered mode cancels the corresponding incident mode at the boundary. -/
 private theorem sphereScatteringTerm_boundary {k : ℝ} (hk : 0 < k) (μ : ℝ) (n : ℕ) :
     sphereScatteringTerm k 1 μ n =
       -((2 * n + 1 : ℂ) * I ^ n * DLMF.Bessel.sphericalJ n k * legendrePolynomialP n μ) := by
@@ -721,15 +749,20 @@ theorem sphereScatteredField_boundary {k μ : ℝ} (hk : 0 < k)
   intro n
   simp only [sphereScatteringTerm_boundary hk, c, legendreCoeff_exp_eq_sphericalJ]
 
+/-- Three-dimensional Euclidean space for the sphere scattering problem. -/
 private abbrev SpherePoint := EuclideanSpace ℝ (Fin 3)
 
+/-- Points strictly outside the unit sphere. -/
 private def sphereExterior : Set SpherePoint := {p | 1 < ‖p‖}
 
+/-- The sphere exterior is open. -/
 private theorem isOpen_sphereExterior : IsOpen sphereExterior :=
   isOpen_Ioi.preimage continuous_norm
 
+/-- Cosine of the polar angle relative to the third axis. -/
 private def spherePolarCosine (p : SpherePoint) : ℝ := p 2 / ‖p‖
 
+/-- Away from the origin the polar cosine has absolute value at most one. -/
 private theorem abs_spherePolarCosine_le_one (p : SpherePoint) (hp : p ≠ 0) :
     |spherePolarCosine p| ≤ 1 := by
   have hnorm := norm_pos_iff.mpr hp
@@ -738,17 +771,21 @@ private theorem abs_spherePolarCosine_le_one (p : SpherePoint) (hp : p ≠ 0) :
     Fin.sum_univ_three]
   linarith [sq_nonneg (p 0), sq_nonneg (p 1)]
 
+/-- The radius is smooth in the sphere exterior. -/
 private theorem contDiffOn_sphereRadius :
     ContDiffOn ℝ ⊤ (fun p : SpherePoint => ‖p‖) sphereExterior := by
   intro p hp
   have hp' : p ≠ 0 := norm_ne_zero_iff.mp (by have hp₁ : 1 < ‖p‖ := hp; linarith)
   exact (contDiffAt_norm ℝ hp').contDiffWithinAt
 
+/-- The polar cosine is smooth in the sphere exterior. -/
 private theorem contDiffOn_spherePolarCosine : ContDiffOn ℝ ⊤ spherePolarCosine sphereExterior := by
   have h : ContDiff ℝ ⊤ (fun p : SpherePoint => p 2) :=
     (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 3 => ℝ) (2 : Fin 3)).contDiff
   exact h.contDiffOn.div contDiffOn_sphereRadius (fun p hp => by have hp₁ : 1 < ‖p‖ := hp; linarith)
 
+/-- Factorization of a scattered mode into its incident coefficient and radial and angular factors.
+-/
 private theorem sphereScatteringTerm_factorization (k : ℝ) (n : ℕ) (p : SpherePoint) :
     sphereScatteringTerm k ‖p‖ (spherePolarCosine p) n =
       -legendreCoeff (fun x : ℝ => exp (I * k * x)) n *
@@ -757,6 +794,7 @@ private theorem sphereScatteringTerm_factorization (k : ℝ) (n : ℕ) (p : Sphe
   rw [legendreCoeff_exp_eq_sphericalJ, sphereScatteringTerm_def]
   ring
 
+/-- Each scattering summand is smooth in the exterior. -/
 private theorem contDiffOn_sphereScatteringTerm {k : ℝ} (hk : 0 < k) (n : ℕ) :
     ContDiffOn ℝ ⊤ (fun p : SpherePoint => sphereScatteringTerm k ‖p‖ (spherePolarCosine p) n)
       sphereExterior := by
@@ -770,6 +808,7 @@ private theorem contDiffOn_sphereScatteringTerm {k : ℝ} (hk : 0 < k) (n : ℕ)
     |>.restrict_scalars ℝ).comp Complex.ofRealCLM.contDiff
   exact hrad.mul (han.comp_contDiffOn contDiffOn_spherePolarCosine)
 
+/-- Local summable bounds for the iterated Fréchet derivatives of the scattering terms. -/
 private theorem exists_summable_bound_sphereScatteringTerm_iteratedFDeriv {k : ℝ} (hk : 0 < k)
     {K : Set SpherePoint} (hK : IsCompact K) (hKsub : K ⊆ sphereExterior) (j : ℕ) :
     ∃ majorant : ℕ → ℝ, Summable majorant ∧ ∀ n : ℕ, ∀ p ∈ K,
@@ -895,6 +934,7 @@ private theorem exists_summable_bound_sphereScatteringTerm_iteratedFDeriv {k : �
       _ = (j.choose i : ℝ) * D₀ * D₁ * (B * 5) ^ n := by rw [mul_pow]; ring
   exact (mul_le_mul_of_nonneg_left hsum (norm_nonneg _)).trans_eq (by dsimp only [majorant]; ring)
 
+/-- The scattered field can be differentiated termwise in the exterior. -/
 private theorem iteratedFDeriv_sphereScatteredField_eq_tsum {k : ℝ} (hk : 0 < k)
     {p : SpherePoint} (hp : p ∈ sphereExterior) (j : ℕ) :
     iteratedFDeriv ℝ j (fun q : SpherePoint => sphereScatteredField k ‖q‖ (spherePolarCosine q)) p =
@@ -943,6 +983,7 @@ private theorem iteratedFDeriv_sphereScatteredField_eq_tsum {k : ℝ} (hk : 0 < 
         |>.toContinuousLinearEquiv.map_tsum
   exact hEq j p hpU
 
+/-- The outgoing radial mode solves the separated radial Helmholtz equation. -/
 private theorem sphericalH1_radial_equation {k r : ℝ} (hk : 0 < k) (hr : 0 < r) (n : ℕ) :
     let h := fun s : ℝ => sphericalH1 n (k * s)
     (r : ℂ) ^ 2 * deriv (deriv h) r + 2 * r * deriv h r +
@@ -976,6 +1017,7 @@ private theorem sphericalH1_radial_equation {k r : ℝ} (hk : 0 < k) (hr : 0 < r
   ring
 
 open Gradient InnerProductSpace in
+/-- Gradient norm, Laplacian and vanishing radial derivative of the polar cosine. -/
 private theorem spherePolarCosine_geometry {p : SpherePoint} (hp : p ≠ 0) :
     ‖∇ spherePolarCosine p‖ ^ 2 = (1 - (spherePolarCosine p) ^ 2) / ‖p‖ ^ 2 ∧
       laplacian spherePolarCosine p = -2 * spherePolarCosine p / ‖p‖ ^ 2 ∧
@@ -1033,6 +1075,7 @@ private theorem spherePolarCosine_geometry {p : SpherePoint} (hp : p ≠ 0) :
     ring
 
 open InnerProductSpace in
+/-- Three-dimensional Laplacian of a complex-valued radial function off the origin. -/
 private theorem laplacian_complex_radial {F : ℝ → ℂ} {p : SpherePoint} (hp : p ≠ 0)
     (hF : ContDiffAt ℝ 2 F ‖p‖) : laplacian (fun q : SpherePoint => F ‖q‖) p =
       deriv (deriv F) ‖p‖ + (2 / (‖p‖ : ℂ)) * deriv F ‖p‖ := by
@@ -1058,6 +1101,7 @@ private theorem laplacian_complex_radial {F : ℝ → ℂ} {p : SpherePoint} (hp
   simp only [Nat.cast_ofNat, smul_eq_mul]
   ring
 
+/-- Legendre differential equation in the real angular variable. -/
 private theorem legendre_real_equation (n : ℕ) (x : ℝ) :
     let P := fun s : ℝ => (legendrePolynomialP n s).re
     (1 - x ^ 2) * deriv (deriv P) x - 2 * x * deriv P x + n * (n + 1) * P x = 0 := by
@@ -1083,6 +1127,7 @@ private theorem legendre_real_equation (n : ℕ) (x : ℝ) :
   exact h
 
 open Gradient InnerProductSpace in
+/-- Each scattering summand solves the Helmholtz equation outside the unit sphere. -/
 private theorem helmholtz_sphereScatteringTerm {k : ℝ} (hk : 0 < k) {p : SpherePoint}
     (hp : p ∈ sphereExterior) (n : ℕ) :
     laplacian (fun q : SpherePoint => sphereScatteringTerm k ‖q‖ (spherePolarCosine q) n) p +

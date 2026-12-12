@@ -125,7 +125,7 @@ theorem angularJacobiSum_eq {β : ℝ} (hβ : -1 / 2 < β) (n : ℕ) {x y : ℝ}
     ((x ^ 2 + y ^ 2 : ℂ) ^ n * hpow - (2 : ℂ) ^ n * hspow)
 
 /-- The angular weight is integrable, including the allowed singular endpoint exponents. -/
-theorem angular_weight_integrable {β : ℝ} (hβ : -1 / 2 < β) :
+theorem integrable_angular_weight {β : ℝ} (hβ : -1 / 2 < β) :
     IntervalIntegrable (fun phi : ℝ => (Real.sin phi : ℂ) ^ (2 * β : ℂ)) volume 0 Real.pi := by
   have h := (integral_sin_rpow_two_mul_sub_one (lam := β + 1 / 2) (by linarith)).1
   have hc : IntervalIntegrable (fun phi : ℝ => ((Real.sin phi ^ (2 * β) : ℝ) : ℂ)) volume

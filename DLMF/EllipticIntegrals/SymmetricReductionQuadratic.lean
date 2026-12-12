@@ -33,6 +33,8 @@ noncomputable def derivU (a₁ b₁ a₂ b₂ a t : ℝ) : ℝ :=
     (t * √((a₁ + b₁ * a ^ 2) * (a₂ + b₂ * a ^ 2)) +
       a * √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) * (2 * t)) / (t ^ 2 - a ^ 2) ^ 2
 
+/-- For `t² ≠ a²` and positive product of the two quadratics at `t`, the derivative of `U(t,a)` in
+its first argument is `derivU`. -/
 lemma hasDerivAt_quadraticPairU {a₁ b₁ a₂ b₂ a t : ℝ} (hd : t ^ 2 - a ^ 2 ≠ 0)
     (hR : 0 < (a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2)) :
     HasDerivAt (fun s => quadraticPairU a₁ b₁ a₂ b₂ s a) (derivU a₁ b₁ a₂ b₂ a t) t := by
@@ -506,6 +508,8 @@ lemma quadraticPairU_sq_add_nonneg {a₁ b₁ a₂ b₂ a x : ℝ} (ha : 0 < a) 
   exact ⟨ge_of_tendsto ((hc.pow 2).add_const _) (hev.mono fun t h => h.1.le),
     ge_of_tendsto ((hc.pow 2).add_const _) (hev.mono fun t h => h.2.le)⟩
 
+/-- For `0 ≤ y < x` and two quadratics positive on `(y,x)`, the integrable second moment of their
+reciprocal square-root product reduces to a Carlson `R_D` term and `xy/U` when `U ≠ 0`. -/
 theorem quadratic_second_aux {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 ≤ y) (hxy : y < x)
     (hQ : ∀ t ∈ Ioo y x, 0 < a₁ + b₁ * t ^ 2 ∧ 0 < a₂ + b₂ * t ^ 2)
     (hint : IntegrableOn (fun t => t ^ 2 / √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) (Ioo y x))

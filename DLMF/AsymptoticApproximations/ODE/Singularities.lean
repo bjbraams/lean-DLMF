@@ -552,11 +552,14 @@ namespace RankOne
 
 set_option maxHeartbeats 600000
 
+/-- Horizontal path in the logarithmic plane shifted by the sector center. -/
 private def stokesRay (c : ℂ) (θ r : ℝ) : ℂ := (r : ℂ) + (θ : ℂ) * I - c
 
+/-- Translation by the center recovers the path at the given angle. -/
 private theorem stokesRay_add_center (c : ℂ) (θ r : ℝ) :
     stokesRay c θ r + c = (r : ℂ) + (θ : ℂ) * I := sub_add_cancel _ _
 
+/-- Approach to infinity in the logarithmic sector along a fixed angle. -/
 private theorem tendsto_stokesRay_logSector {c : ℂ} {θ A B : ℝ}
     (hA : A ≤ θ) (hB : θ ≤ B) :
     Tendsto (stokesRay c θ) atTop (Core.logSectorFilter A B c) := by
@@ -569,6 +572,7 @@ private theorem tendsto_stokesRay_logSector {c : ℂ} {θ A B : ℝ}
   · exact Eventually.of_forall fun r => by
       simpa [stokesRay] using And.intro hA hB
 
+/-- The ray eventually belongs to the logarithmic exterior domain. -/
 private theorem eventually_stokesRay_mem_logExterior (c : ℂ) (θ a : ℝ) :
     ∀ᶠ r in atTop, stokesRay c θ r ∈ logExterior a := by
   have h := Real.tendsto_exp_atTop.comp
@@ -577,6 +581,7 @@ private theorem eventually_stokesRay_mem_logExterior (c : ℂ) (θ a : ℝ) :
   simpa [logExterior_def, stokesRay, Function.comp_def, sub_eq_add_neg] using
     h.eventually (eventually_gt_atTop a)
 
+/-- Limit of a normalized Stokes solution along a ray. -/
 private theorem tendsto_stokes_normalized_solution {W : ℂ → ℂ}
     {fs gs : ℕ → ℂ} {c lam μ : ℂ} {θ A B : ℝ} (hA : A ≤ θ) (hB : θ ≤ B)
     (h : HasAsymptoticExpansion (Core.logSectorFilter A B c)
@@ -608,6 +613,7 @@ private theorem tendsto_stokes_normalized_solution {W : ℂ → ℂ}
   rw [sub_div, div_self hscale₀]
   ring
 
+/-- Decay of the recessive scale relative to the dominant scale. -/
 private theorem tendsto_stokes_recessive_scale {c κ lam ν μ : ℂ} {θ : ℝ}
     (hphase : ((κ - lam) * exp ((θ : ℂ) * I - c)).re = -1) :
     Tendsto (fun r => rankOneScale κ ν c 0 (stokesRay c θ r) /
@@ -641,9 +647,11 @@ private theorem tendsto_stokes_recessive_scale {c κ lam ν μ : ℂ} {θ : ℝ}
   have hb := mul_le_mul_of_nonneg_left h1 (abs_nonneg b)
   nlinarith [le_abs_self b]
 
+/-- The logarithmic exterior domain is open. -/
 private theorem isOpen_logExterior (a : ℝ) : IsOpen (logExterior a) :=
   isOpen_lt continuous_const (Real.continuous_exp.comp continuous_re)
 
+/-- The logarithmic exterior domain is preconnected. -/
 private theorem isPreconnected_logExterior {a : ℝ} (ha : 0 ≤ a) :
     IsPreconnected (logExterior a) := by
   rcases ha.eq_or_lt with rfl | ha
@@ -656,12 +664,14 @@ private theorem isPreconnected_logExterior {a : ℝ} (ha : 0 ≤ a) :
     rw [he]
     exact (convex_halfSpace_re_gt _).isPreconnected
 
+/-- Analyticity of solutions on the logarithmic exterior domain. -/
 private theorem analyticOnNhd_logPlane_solution {f g W : ℂ → ℂ} {a : ℝ}
     (hW : IsLogPlaneSolutionOn f g W (logExterior a)) : AnalyticOnNhd ℂ W (logExterior a) := by
   have hd : DifferentiableOn ℂ W (logExterior a) :=
     fun z hz => (hW.differentiableAt z hz).differentiableWithinAt
   exact hd.analyticOnNhd (isOpen_logExterior a)
 
+/-- Second derivative identity for a solution in logarithmic coordinates. -/
 private theorem deriv_deriv_logPlane_solution {f g W : ℂ → ℂ} {a : ℝ}
     (hW : IsLogPlaneSolutionOn f g W (logExterior a)) {z : ℂ} (hz : z ∈ logExterior a) :
     deriv (deriv W) z = (1 - exp z * f (exp z)) * deriv W z -
@@ -669,6 +679,7 @@ private theorem deriv_deriv_logPlane_solution {f g W : ℂ → ℂ} {a : ℝ}
   rw [hW.ode hz]
   ring
 
+/-- Linear combinations preserve the logarithmic differential equation. -/
 private theorem isLogPlaneSolutionOn_linear_combination {f g U V : ℂ → ℂ} {a : ℝ}
     (hU : IsLogPlaneSolutionOn f g U (logExterior a))
     (hV : IsLogPlaneSolutionOn f g V (logExterior a)) (s t : ℂ) :
@@ -692,6 +703,7 @@ private theorem isLogPlaneSolutionOn_linear_combination {f g U V : ℂ → ℂ} 
   dsimp only [p, q]
   ring
 
+/-- Equality of solutions from matching value and derivative at one point. -/
 private theorem eqOn_logPlane_of_jet {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
     {a : ℝ} {l₁ l₂ z₀ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
     (hU : IsLogPlaneSolutionOn f g U (logExterior a))
@@ -718,6 +730,7 @@ private theorem eqOn_logPlane_of_jet {f g U V : ℂ → ℂ} {fs gs : ℕ → �
     (analyticOnNhd_logPlane_solution hU) (analyticOnNhd_logPlane_solution hV) hz₀
     hp.contDiffAt hq.contDiffAt (hODE U hU) (hODE V hV) h₀ h₁
 
+/-- Translate a logarithmic solution by a period. -/
 private theorem logPlane_solution_add_period {f g W : ℂ → ℂ} {a : ℝ} {k : ℂ}
     (hW : IsLogPlaneSolutionOn f g W (logExterior a)) (hk : exp k = 1) :
     IsLogPlaneSolutionOn f g (fun z => W (z + k)) (logExterior a) := by
@@ -738,6 +751,7 @@ private theorem logPlane_solution_add_period {f g W : ℂ → ℂ} {a : ℝ} {k 
   · have H := (hW.hasDerivAt_deriv (z + k) (hdomain z hz)).comp z (hshift z)
     simpa only [mul_one, Function.comp_def, he, he₂] using H
 
+/-- Limit of a normalized Stokes solution after a logarithmic shift. -/
 private theorem tendsto_stokes_normalized_shift {W : ℂ → ℂ}
     {fs gs : ℕ → ℂ} {c lam μ : ℂ} {θ δ A B : ℝ}
     (hk : exp ((δ : ℂ) * I) = 1) (hA : A ≤ θ + δ) (hB : θ + δ ≤ B)
@@ -757,6 +771,7 @@ private theorem tendsto_stokes_normalized_shift {W : ℂ → ℂ}
   simp only [exp_add, div_eq_mul_inv, mul_inv_rev, neg_mul, exp_neg]
   ring
 
+/-- Represent a logarithmic solution in a given solution basis. -/
 private theorem exists_logPlane_basis_combination {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
     {a : ℝ} {l₁ l₂ z₀ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
     (hU : IsLogPlaneSolutionOn f g U (logExterior a))
@@ -779,6 +794,7 @@ private theorem exists_logPlane_basis_combination {f g U V : ℂ → ℂ} {fs gs
     unfold d
     ring
 
+/-- Recessive asymptotics imply a nonzero determinant for the pair. -/
 private theorem logPlane_det_ne_zero_of_recessive {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
     {a : ℝ} {l₁ l₂ z₀ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
     (hU : IsLogPlaneSolutionOn f g U (logExterior a))
@@ -804,11 +820,13 @@ private theorem logPlane_det_ne_zero_of_recessive {f g U V : ℂ → ℂ} {fs gs
   obtain ⟨r, hr, hur⟩ := (hγ.and hUnonzero).exists
   exact hur (by simpa only [hc, zero_mul] using heq hr)
 
+/-- Eventual nonvanishing from a nonzero limit after normalization. -/
 private theorem eventually_ne_zero_of_normalized_limit {U s : ℝ → ℂ}
     (h : Tendsto (fun r => U r / s r) atTop (𝓝 1)) : ∀ᶠ r in atTop, U r ≠ 0 := by
   filter_upwards [h.eventually_ne one_ne_zero] with r hr
   exact fun H => hr (by rw [H, zero_div])
 
+/-- Limit of the recessive solution relative to the dominant solution. -/
 private theorem tendsto_stokes_recessive_solution {U : ℂ → ℂ}
     {fs gs : ℕ → ℂ} {c κ lam ν μ : ℂ} {θ A B : ℝ} (hA : A ≤ θ) (hB : θ ≤ B)
     (h : HasAsymptoticExpansion (Core.logSectorFilter A B c)
@@ -822,6 +840,7 @@ private theorem tendsto_stokes_recessive_solution {U : ℂ → ℂ}
   refine hh.congr fun r => ?_
   rw [div_mul_div_cancel₀ (show rankOneScale κ ν c 0 (stokesRay c θ r) ≠ 0 from exp_ne_zero _)]
 
+/-- Uniqueness of the recessive logarithmic solution with prescribed normalization. -/
 private theorem eqOn_recessive_logPlane_solution
     {U V F : ℂ → ℂ} {γ : ℝ → ℂ} {S : ℝ → ℂ} {a : ℝ} {s t : ℂ}
     (hγ : ∀ᶠ r in atTop, γ r ∈ logExterior a)
@@ -839,6 +858,7 @@ private theorem eqOn_recessive_logPlane_solution
   have hs : s = 0 := tendsto_nhds_unique hh hF
   simpa only [hs, zero_mul, zero_add] using hUV
 
+/-- Find a point where the solution matrix is invertible. -/
 private theorem exists_logPlane_basis_point {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ}
     {a : ℝ} {l₁ l₂ : ℂ} (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)
     (hU : IsLogPlaneSolutionOn f g U (logExterior a))
@@ -861,6 +881,7 @@ private theorem exists_logPlane_basis_point {f g U V : ℂ → ℂ} {fs gs : ℕ
   exact ⟨stokesRay c θ r, hr,
     logPlane_det_ne_zero_of_recessive h hU hV hr hVr hγ hU₀ hV' hratio⟩
 
+/-- Obtain a Stokes multiplier from neighboring sector data. -/
 private theorem exists_stokes_multiplier_of_seam
     {f g U V : ℂ → ℂ} {fs gs : ℕ → ℂ} {a : ℝ} {l₁ l₂ : ℂ}
     (h : IsRankOneAtInfinity f g fs gs a l₁ l₂)

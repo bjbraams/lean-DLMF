@@ -17,6 +17,10 @@ import DLMF.Mathieu.Basic.Eigenfunctions
 
 /-!
 # Identification of the normalized limit with Mathieu functions
+
+For `k → 0⁺` with `k²ν(ν+1) = 4θ`, the normalization integral at zero modulus fixes the Mathieu
+amplitude. The Lamé cosine and sine modes tend to `mathieuCe` and `mathieuSe` at the reflected
+argument `π/2 - x`, with positive mode index in the sine case.
 -/
 
 noncomputable section
@@ -26,6 +30,8 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- The integral over `[0,2π]` of an even `π`-periodic function is four times its quarter
+integral. -/
 private theorem integral_four_of_periodic_even {g : ℝ → ℂ} (hg : Continuous g)
     (hp : Function.Periodic g π) (he : ∀ x, g (-x) = g x) :
     (∫ x in (0 : ℝ)..2 * π, g x) = 4 * (∫ x in (0 : ℝ)..π / 2, g x) := by
@@ -47,21 +53,27 @@ private theorem integral_four_of_periodic_even {g : ℝ → ℂ} (hg : Continuou
   rw [hqr] at J
   linear_combination -H - 2 * J
 
+/-- The Mathieu sine or cosine mode selected by the parity flag. -/
 private def limitMathieuMode (sine : Bool) (m : ℕ) (q : ℝ) (z : ℂ) : ℂ :=
   if sine then mathieuSe m z q else mathieuCe m z q
 
+/-- The characteristic value associated with the selected Mathieu mode. -/
 private def limitMathieuEigenvalue (sine : Bool) (m : ℕ) (q : ℝ) : ℝ :=
   if sine then mathieuB m q else mathieuA m q
 
+/-- The derivative at zero for sine modes or the value at zero for cosine modes. -/
 private def limitMathieuAmplitude (sine : Bool) (m : ℕ) (q : ℝ) : ℝ :=
   if sine then mathieuSeDerivZero m q else mathieuCeZero m q
 
+/-- The selected initial amplitude is positive for an admissible mode index. -/
 private theorem limitMathieuAmplitude_pos (sine : Bool) (m : ℕ) (q : ℝ) :
     0 < limitMathieuAmplitude sine m q := by
   cases sine
   · exact mathieuCeZero_pos m q
   · exact mathieuSeDerivZero_pos m q
 
+/-- At real arguments the Mathieu mode is represented by its real initial amplitude and basic
+solution. -/
 private theorem limitMathieuMode_ofReal (sine : Bool) (m : ℕ) (q x : ℝ) :
     limitMathieuMode sine m q (x : ℂ) =
       ((limitMathieuAmplitude sine m q *
@@ -69,6 +81,7 @@ private theorem limitMathieuMode_ofReal (sine : Bool) (m : ℕ) (q x : ℝ) :
   rw [limitBasicSolution_zero_eq_mathieu, Complex.ofReal_mul, ← fundamentalSolution_eq_ofReal]
   cases sine <;> rfl
 
+/-- The square of each selected Mathieu mode is `π`-periodic. -/
 private theorem periodic_limitMathieuMode_sq (sine : Bool) (m : ℕ) (q : ℝ)
     (hm : sine = true → m ≠ 0) :
     Function.Periodic (fun x : ℝ => limitMathieuMode sine m q (x : ℂ) ^ 2) π := by
@@ -84,6 +97,7 @@ private theorem periodic_limitMathieuMode_sq (sine : Bool) (m : ℕ) (q : ℝ)
       simp [limitMathieuMode, mathieuSe_even_add_pi]
     · simp [limitMathieuMode, mathieuSe_odd_add_pi]
 
+/-- The squared Mathieu mode integrates to `π/4` on the first quarter period. -/
 private theorem integral_limitMathieuMode_sq (sine : Bool) (m : ℕ) (q : ℝ)
     (hm : sine = true → m ≠ 0) :
     (∫ x in (0 : ℝ)..π / 2, limitMathieuMode sine m q (x : ℂ) ^ 2) = (π : ℂ) / 4 := by
@@ -104,10 +118,13 @@ private theorem integral_limitMathieuMode_sq (sine : Bool) (m : ℕ) (q : ℝ)
   rw [hN] at H
   exact (eq_div_iff (by norm_num)).mpr (by linear_combination -H)
 
+/-- At zero modulus the inverse coordinate is reflection about `π/4`. -/
 private theorem limitInverseCoordinate_at_zero (x : ℝ) :
     limitInverseCoordinate 0 x = π / 2 - x := by
   rw [limitInverseCoordinate, limitEllipticK_zero, limitEllipticScale_zero, div_one]
 
+/-- At zero modulus the normalization integral is the squared basic solution integrated to `π/2`.
+-/
 private theorem limitNormalizationIntegral_at_zero (θ : ℝ) (sine : Bool) (a : ℝ) :
     limitNormalizationIntegral θ sine 0 a =
       ∫ x in (0 : ℝ)..π / 2, limitBasicSolution θ sine 0 a x ^ 2 := by
@@ -119,6 +136,7 @@ private theorem limitNormalizationIntegral_at_zero (θ : ℝ) (sine : Bool) (a :
     (fun x => limitBasicSolution θ sine 0 a x ^ 2) (π / 2)
   simpa only [sub_self, sub_zero] using H
 
+/-- The squared initial amplitude times the normalization integral is `π/4`. -/
 private theorem limitMathieuAmplitude_sq_mul_integral (sine : Bool) (m : ℕ) (θ : ℝ)
     (hm : sine = true → m ≠ 0) :
     limitMathieuAmplitude sine m θ ^ 2 *
@@ -128,6 +146,7 @@ private theorem limitMathieuAmplitude_sq_mul_integral (sine : Bool) (m : ℕ) (�
     mul_pow, intervalIntegral.integral_const_mul, ← limitNormalizationIntegral_at_zero] at H
   exact_mod_cast H
 
+/-- At the limiting eigenvalue normalization gives the reflected Mathieu mode. -/
 private theorem limitNormalizedValue_eq_mathieu (sine : Bool) (m : ℕ) (θ x : ℝ)
     (hm : sine = true → m ≠ 0) :
     limitNormalizationIntegral θ sine 0 (limitMathieuEigenvalue sine m θ) ≠ 0 ∧
@@ -140,6 +159,7 @@ private theorem limitNormalizedValue_eq_mathieu (sine : Bool) (m : ℕ) (θ x : 
   have hx : (π : ℂ) / 2 - x = ((π / 2 - x : ℝ) : ℂ) := by push_cast; rfl
   rw [hx, limitMathieuMode_ofReal, limitNormalizedValue, limitInverseCoordinate_at_zero, ← hc]
 
+/-- Under Mathieu scaling the Lamé cosine mode converges to the reflected Mathieu cosine. -/
 private theorem tendsto_lameEc_mathieuCe_of_scaling {θ : ℝ} (m : ℕ) (x : ℝ) {ν k : ℕ → ℝ}
     (hk : Tendsto k atTop (𝓝[>] 0)) (hνk : ∀ j, k j ^ 2 * (ν j * (ν j + 1)) = 4 * θ) :
     Tendsto (fun j => (Real.lameEc (ν j) m x (k j) : ℂ)) atTop
@@ -155,6 +175,8 @@ private theorem tendsto_lameEc_mathieuCe_of_scaling {θ : ℝ} (m : ℕ) (x : �
   rw [he] at H'
   exact H'
 
+/-- Under Mathieu scaling a positive-index Lamé sine mode converges to the reflected Mathieu sine.
+-/
 private theorem tendsto_lameEs_mathieuSe_of_scaling {θ : ℝ} {m : ℕ} (hm : 1 ≤ m)
     (x : ℝ) {ν k : ℕ → ℝ} (hk : Tendsto k atTop (𝓝[>] 0))
     (hνk : ∀ j, k j ^ 2 * (ν j * (ν j + 1)) = 4 * θ) :

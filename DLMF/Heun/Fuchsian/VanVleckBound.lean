@@ -103,9 +103,11 @@ private theorem exists_eval_ofReal_ne_zero {S : ℂ[X]} (hS : S ≠ 0) :
   refine ⟨x, fun h => hx (Finset.mem_image.mpr ⟨x, ?_, ofReal_re x⟩)⟩
   exact Multiset.mem_toFinset.mpr ((mem_roots hS).mpr h)
 
+/-- Product of evaluations of S at the prescribed real coordinates. -/
 private def vanVleckPolynomialProduct {m : ℕ} (S : ℂ[X]) (z : Fin m → ℝ) : ℂ :=
   ∏ j, S.eval (z j : ℂ)
 
+/-- Continuity of the product of polynomial evaluations. -/
 private theorem continuous_vanVleckPolynomialProduct {m : ℕ} (S : ℂ[X]) :
     Continuous (vanVleckPolynomialProduct (m := m) S) :=
   continuous_finsetProd _ fun j _ => S.continuous.comp (continuous_ofReal.comp (continuous_apply j))

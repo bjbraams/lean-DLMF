@@ -295,17 +295,22 @@ theorem ellipticUmbilicRingPlane_eq (n : ℕ) (hn : 1 ≤ n) :
 open DLMF.Airy
 open scoped ComplexConjugate
 
+/-- Polar ray used to evaluate the Airy factors of the umbilic integral. -/
 private def umbilicAiryRay (θ r : ℝ) : ℂ := (r : ℂ) * exp ((θ : ℂ) * I)
 
+/-- Positive radius gives a nonzero point on the ray. -/
 private theorem umbilicAiryRay_ne_zero (θ : ℝ) {r : ℝ} (hr : 0 < r) :
     umbilicAiryRay θ r ≠ 0 := mul_ne_zero (ofReal_ne_zero.mpr hr.ne') (exp_ne_zero _)
 
+/-- The principal argument equals the angle in its principal range. -/
 private theorem umbilicAiryRay_arg (θ : ℝ) (hθ : θ ∈ Ioc (-π) π) {r : ℝ} (hr : 0 < r) :
     (umbilicAiryRay θ r).arg = θ := arg_ofReal_mul_exp_ofReal_mul_I hr hθ
 
+/-- The norm of a ray point is the absolute radius. -/
 private theorem umbilicAiryRay_norm (θ r : ℝ) : ‖umbilicAiryRay θ r‖ = |r| := by
   simp [umbilicAiryRay, norm_exp_ofReal_mul_I, Complex.norm_real, Real.norm_eq_abs]
 
+/-- Complex power on the ray via polar coordinates. -/
 private theorem umbilicAiryRay_cpow (θ : ℝ) (hθ : θ ∈ Ioc (-π) π) {r : ℝ} (hr : 0 < r)
     (p : ℝ) : umbilicAiryRay θ r ^ (p : ℂ) = (r ^ p : ℝ) * exp ((((p * θ : ℝ) : ℂ)) * I) := by
   unfold umbilicAiryRay
@@ -317,6 +322,7 @@ private theorem umbilicAiryRay_cpow (θ : ℝ) (hθ : θ ∈ Ioc (-π) π) {r : 
   congr 2
   ring
 
+/-- The positive ray approaches infinity in the specified sector. -/
 private theorem tendsto_umbilicAiryRay_sector {θ β : ℝ} (hθ : θ ∈ Ioc (-π) π) (hβ : |θ| ≤ β) :
     Tendsto (umbilicAiryRay θ) atTop (airySector β) := by
   change Tendsto (umbilicAiryRay θ) atTop (DLMF.Core.sector β)
@@ -330,6 +336,7 @@ private theorem tendsto_umbilicAiryRay_sector {θ β : ℝ} (hθ : θ ∈ Ioc (-
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
     exact ⟨umbilicAiryRay_ne_zero θ hr, by rw [umbilicAiryRay_arg θ hθ hr]; exact hβ⟩
 
+/-- Asymptotic limit of the normalized Airy function along the ray. -/
 private theorem tendsto_umbilicAiryRay_normalizedAi {θ : ℝ} (hθ : |θ| < π) :
     Tendsto (fun r : ℝ => airyAi (umbilicAiryRay θ r) /
       airyPrefactor .ai (umbilicAiryRay θ r)) atTop (𝓝 1) := by
@@ -362,6 +369,7 @@ private theorem tendsto_umbilicAiryRay_normalizedAi {θ : ℝ} (hθ : |θ| < π)
     hcoeff] at hh
   exact hh.comp (tendsto_umbilicAiryRay_sector hθ' hβ)
 
+/-- Multiplication by a unit exponential rotates the ray. -/
 private theorem umbilicAiryRay_mul_exp (r θ β : ℝ) :
     umbilicAiryRay θ r * exp ((β : ℂ) * I) = umbilicAiryRay (θ + β) r := by
   simp only [umbilicAiryRay, mul_assoc, ← exp_add]
@@ -369,10 +377,12 @@ private theorem umbilicAiryRay_mul_exp (r θ β : ℝ) :
   push_cast
   ring
 
+/-- Conjugation reverses the polar angle. -/
 private theorem conj_umbilicAiryRay (r θ : ℝ) :
     conj (umbilicAiryRay θ r) = umbilicAiryRay (-θ) r := by
   simp [umbilicAiryRay, ← exp_conj, mul_neg]
 
+/-- Reduction of the real Airy product to rotated Airy factors. -/
 private theorem re_airyAi_mul_airyBi_eq_rotated (r θ : ℝ) :
     (airyAi (umbilicAiryRay θ r) * airyBi (umbilicAiryRay (-θ) r)).re =
       (2 * exp (π * I / 6) * airyAi (umbilicAiryRay θ r) *
@@ -402,8 +412,10 @@ private theorem re_airyAi_mul_airyBi_eq_rotated (r θ : ℝ) :
   have hz : airyAi z = conj (airyAi w) := by rw [← airyAi_conj, conj_umbilicAiryRay]
   rw [hz, ← mul_left_comm, Complex.mul_conj, I_mul_re, ofReal_im, neg_zero, zero_add]
 
+/-- Oscillation phase of the normalized umbilic integral. -/
 private def umbilicAiryPhase (θ r : ℝ) : ℝ := (4 / 3) * Real.sin (3 / 2 * θ) * r ^ (3 / 2 : ℝ)
 
+/-- Product identity for the Airy asymptotic prefactors. -/
 private theorem umbilicAiryRay_prefactors {θ r : ℝ} (hθ₀ : 0 ≤ θ) (hθ : θ ≤ π / 3)
     (hr : 0 < r) :
     ((2 * π * r ^ (1 / 2 : ℝ) : ℝ) : ℂ) * (2 * exp (π * I / 6)) *
@@ -461,10 +473,12 @@ private theorem umbilicAiryRay_prefactors {θ r : ℝ} (hθ₀ : 0 ≤ θ) (hθ 
   push_cast
   ring
 
+/-- Normalized real profile for comparison with a cosine. -/
 private def umbilicCosineProfile (θ r : ℝ) : ℝ :=
   (2 * π * r ^ (1 / 2 : ℝ)) *
     (airyAi (umbilicAiryRay θ r) * airyBi (umbilicAiryRay (-θ) r)).re
 
+/-- The profile approaches its oscillatory cosine model. -/
 private theorem tendsto_umbilicCosineProfile_sub_cos {θ : ℝ} (hθ₀ : 0 ≤ θ) (hθ : θ ≤ π / 3) :
     Tendsto (fun r : ℝ => umbilicCosineProfile θ r - Real.cos (umbilicAiryPhase θ r))
       atTop (𝓝 0) := by
@@ -504,6 +518,7 @@ private theorem tendsto_umbilicCosineProfile_sub_cos {θ : ℝ} (hθ₀ : 0 ≤ 
   have hm := Complex.abs_re_le_norm (E * (A θ r * A β r - 1))
   rwa [norm_mul, show ‖E‖ = 1 from Complex.norm_exp_ofReal_mul_I _, one_mul] at hm
 
+/-- Continuity of the normalized profile. -/
 private theorem continuous_umbilicCosineProfile (θ : ℝ) : Continuous (umbilicCosineProfile θ) := by
   have hw (φ : ℝ) : Continuous (umbilicAiryRay φ) := by unfold umbilicAiryRay; fun_prop
   unfold umbilicCosineProfile
@@ -511,6 +526,7 @@ private theorem continuous_umbilicCosineProfile (θ : ℝ) : Continuous (umbilic
     (Complex.continuous_re.comp ((differentiable_airyAi.continuous.comp (hw θ)).mul
       (differentiable_airyBi.continuous.comp (hw (-θ)))))
 
+/-- Existence of profile zeros near the predicted phase values. -/
 private theorem exists_umbilicCosineProfile_zeros {θ : ℝ} (hθ₀ : 0 < θ) (hθ : θ ≤ π / 3) :
     ∃ t : ℕ → ℝ, (∀ᶠ n in atTop, 0 < t n ∧
       umbilicCosineProfile θ ((t n / ((4 / 3) * Real.sin (3 / 2 * θ))) ^ (2 / 3 : ℝ)) = 0 ∧
@@ -570,6 +586,7 @@ private theorem exists_umbilicCosineProfile_zeros {θ : ℝ} (hθ₀ : 0 < θ) (
   rw [show t n = (hN n hn).choose by simp [t, hn]]
   exact (hN n hn).choose_spec
 
+/-- Profile zeros give zeros of the elliptic umbilic integral. -/
 private theorem ellipticUmbilicIntegral_zero_of_umbilicCosineProfile {r θ : ℝ} (hr : 0 < r)
     (hz : umbilicCosineProfile θ r = 0) :
     let R := (12 : ℝ) ^ (1 / 3 : ℝ) * r
@@ -595,6 +612,7 @@ private theorem ellipticUmbilicIntegral_zero_of_umbilicCosineProfile {r θ : ℝ
   change _ * ((airyAi (_ / (d : ℂ)) * airyBi (_ / (d : ℂ))).re : ℂ) = 0
   rw [hw, hv, hq, ofReal_zero, mul_zero]
 
+/-- Existence of large plane zeros in the first angular sector. -/
 private theorem exists_ellipticUmbilicIntegral_plane_zeros_first_sector {θ : ℝ}
     (hθ₀ : 0 < θ) (hθ : θ ≤ π / 3) :
     ∃ r : ℕ → ℝ, (∀ᶠ n in atTop, 0 < r n ∧
@@ -666,6 +684,7 @@ private theorem exists_ellipticUmbilicIntegral_plane_zeros_first_sector {θ : �
         rw [abs_of_nonneg (by positivity), div_le_div_iff₀ ht₀ (by positivity)]
         linarith
 
+/-- Rotational periodicity of the elliptic umbilic integral in polar coordinates. -/
 private theorem periodic_ellipticUmbilicIntegral_polar (r : ℝ) :
     Function.Periodic (fun θ => ellipticUmbilicIntegral (r * Real.cos θ) (r * Real.sin θ) 0)
       (2 * π / 3) := by
@@ -683,6 +702,7 @@ private theorem periodic_ellipticUmbilicIntegral_polar (r : ℝ) :
   change ellipticUmbilicIntegral _ _ 0 = ellipticUmbilicIntegral _ _ 0
   rw [h₁, h₂, (ellipticUmbilicIntegral_rotate _ _ 0).1]
 
+/-- Angular period of the absolute sine with frequency three halves. -/
 private theorem periodic_abs_sin_three_halves :
     Function.Periodic (fun θ : ℝ => |Real.sin (3 / 2 * θ)|) (2 * π / 3) := by
   intro θ
@@ -690,6 +710,7 @@ private theorem periodic_abs_sin_three_halves :
   rw [show (3 / 2 : ℝ) * (θ + 2 * π / 3) = (3 / 2) * θ + π by ring,
     Real.sin_add_pi, abs_neg]
 
+/-- Reflection reduces the polar angle to its absolute value. -/
 private theorem ellipticUmbilicIntegral_polar_abs (r θ : ℝ) :
     ellipticUmbilicIntegral (r * Real.cos |θ|) (r * Real.sin |θ|) 0 =
       ellipticUmbilicIntegral (r * Real.cos θ) (r * Real.sin θ) 0 := by
@@ -697,6 +718,7 @@ private theorem ellipticUmbilicIntegral_polar_abs (r θ : ℝ) :
   · rw [abs_of_nonneg h]
   · rw [abs_of_neg h, Real.cos_neg, Real.sin_neg, mul_neg, ellipticUmbilicIntegral_neg_y]
 
+/-- The absolute sine factor is even in the polar angle. -/
 private theorem abs_sin_three_halves_abs (θ : ℝ) :
     |Real.sin (3 / 2 * |θ|)| = |Real.sin (3 / 2 * θ)| := by
   rcases le_or_gt 0 θ with h | h

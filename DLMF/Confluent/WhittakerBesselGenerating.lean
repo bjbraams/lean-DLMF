@@ -29,7 +29,7 @@ Analyticity and derivatives of the generating function of the Whittaker–Buchho
 
 ## Main results
 
-* `whittakerBesselGenerating_differentiableOn`: the generating function of DLMF 13.24.3 is
+* `differentiableOn_whittakerBesselGenerating`: the generating function of DLMF 13.24.3 is
   holomorphic in `t` on the unit disc.
 * `whittakerBesselGenerating_deriv_z`: `∂_z G(μ,z,t) = -(coth t - 1/t)/2 · G(μ,z,t)`.
 
@@ -180,7 +180,7 @@ private lemma whittakerBesselGenerating_eq_core (μ z t : ℂ) :
   · simp [whittakerBesselGenerating,whittakerBesselBase,ht]
 
 /-- The generating function of DLMF 13.24.3 is holomorphic in `t` on the unit disc. -/
-theorem whittakerBesselGenerating_differentiableOn (μ z : ℂ) :
+theorem differentiableOn_whittakerBesselGenerating (μ z : ℂ) :
     DifferentiableOn ℂ (whittakerBesselGenerating μ z) (Metric.ball 0 1) := by
   have h := whittakerBessel_core_analytic
   have hf : DifferentiableOn ℂ (fun t : ℂ =>
@@ -303,7 +303,7 @@ function. -/
 private lemma whittakerBesselGeneratingDerivZ_t_diff (μ : ℂ) (j : ℕ) (z : ℂ) :
     DifferentiableOn ℂ (whittakerBesselGeneratingDerivZ μ j z) (Metric.ball 0 1) := by
   exact ((((whittakerBessel_core_analytic.1.neg).div_const 2).pow j).mul
-    (whittakerBesselGenerating_differentiableOn μ z))
+    (differentiableOn_whittakerBesselGenerating μ z))
 
 /-- Each `z`-derivative of the generating function is jointly continuous in `(z, t)` for `|t| < 1`.
 -/
@@ -327,7 +327,7 @@ private lemma whittakerBesselGeneratingDerivZ_z_deriv (μ : ℂ) (j : ℕ) (z t 
     ring
 
 /-- The Taylor coefficients commute with `z`-differentiation: `∂_z D_j(s) = D_{j+1}(s)`. -/
-lemma whittakerBesselTaylorCoeffDerivZ_hasDerivAt (μ : ℂ) (j s : ℕ) (z : ℂ) :
+lemma hasDerivAt_whittakerBesselTaylorCoeffDerivZ (μ : ℂ) (j s : ℕ) (z : ℂ) :
     HasDerivAt (fun w => whittakerBesselTaylorCoeffDerivZ μ j w s) (whittakerBesselTaylorCoeffDerivZ
         μ (j+1) z s) z := by
   have hdt (j : ℕ) (z : ℂ) : DifferentiableOn ℂ (whittakerBesselGeneratingDerivZ μ j z)
@@ -408,7 +408,7 @@ lemma whittakerBesselTaylorCoeffDerivZ_recurrence (μ z : ℂ) (s : ℕ) :
         z/2*whittakerBesselTaylorCoeffDerivZ μ 0 z s := by
   let G := whittakerBesselGenerating μ z
   have hG : AnalyticAt ℂ G 0 := by
-    exact (whittakerBesselGenerating_differentiableOn μ z).analyticOnNhd
+    exact (differentiableOn_whittakerBesselGenerating μ z).analyticOnNhd
         Metric.isOpen_ball 0 (by simp)
   have hF (j : ℕ) : AnalyticAt ℂ (whittakerBesselGeneratingDerivZ μ j z) 0 :=
     whittakerBesselGeneratingDerivZ_analyticAt μ j z (by simp)

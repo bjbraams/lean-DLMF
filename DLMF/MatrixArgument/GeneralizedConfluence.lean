@@ -45,11 +45,60 @@ namespace DLMF.MatrixArgument
 
 /-! ## §35.8(iv) Confluence, Laplace transform and Euler integral -/
 
--- stronger than DLMF: `T` need not be symmetric.
+namespace MatrixHypergeometricSeries
+
+/-- Ratio of partitional shifted factorials multiplying the zonal polynomial, before
+the division by the factorial of the weight. -/
+private def coefficient {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) (κ : Fin m → ℕ) : ℂ :=
+  (∏ i, partitionalShiftedFactorial (a i) κ) / (∏ j, partitionalShiftedFactorial (b j) κ)
+
+/-- Homogeneity distributes scalar multiplication across the partition weights. -/
+private lemma smul_eq_tsum {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
+    (T : Matrix (Fin m) (Fin m) ℝ) (r : ℝ) :
+    matrixHypergeometricPFQ a b (r • T) =
+      ∑' k : ℕ, (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k,
+        coefficient a b κ * (r : ℂ) ^ k * (zonalPolynomial κ T : ℂ) := by
+  unfold matrixHypergeometricPFQ
+  refine tsum_congr fun k => congrArg (fun s => (1 / (k ! : ℂ)) * s)
+    (Finset.sum_congr rfl fun κ hκ => ?_)
+  obtain ⟨hanti, hw⟩ := mem_partitions.mp hκ
+  rw [zonalPolynomial_smul κ hanti, hw, coefficient]
+  push_cast
+  ring
+
+/-- Isolate the last upper parameter of the rescaled series for DLMF 35.8.9. -/
+private lemma snoc_numerator_eq_tsum {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
+    (T : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ) :
+    matrixHypergeometricPFQ (Fin.snoc a (γ : ℂ)) b (γ⁻¹ • T) =
+      ∑' k : ℕ, (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, coefficient a b κ *
+        (partitionalShiftedFactorial (γ : ℂ) κ * ((γ : ℂ)⁻¹) ^ k) * (zonalPolynomial κ T : ℂ) := by
+  rw [smul_eq_tsum]
+  refine tsum_congr fun k => congrArg (fun s => (1 / (k ! : ℂ)) * s)
+    (Finset.sum_congr rfl fun κ _ => ?_)
+  simp only [coefficient, Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
+    Complex.ofReal_inv]
+  ring
+
+/-- Isolate the last lower parameter of the rescaled series for DLMF 35.8.10. -/
+private lemma snoc_denominator_eq_tsum {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
+    (T : Matrix (Fin m) (Fin m) ℝ) (γ : ℝ) :
+    matrixHypergeometricPFQ a (Fin.snoc b (γ : ℂ)) (γ • T) =
+      ∑' k : ℕ, (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, coefficient a b κ *
+        ((γ : ℂ) ^ k / partitionalShiftedFactorial (γ : ℂ) κ) * (zonalPolynomial κ T : ℂ) := by
+  rw [smul_eq_tsum]
+  refine tsum_congr fun k => congrArg (fun s => (1 / (k ! : ℂ)) * s)
+    (Finset.sum_congr rfl fun κ _ => ?_)
+  simp only [coefficient, Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
+  ring
+
+end MatrixHypergeometricSeries
+
+open MatrixHypergeometricSeries
+
 /-- DLMF 35.8.9: `lim_{γ→∞} p+1Fq(a, γ; b; γ⁻¹T) = pFq(a; b; T)` (real `γ → +∞`), for `p ≤ q`
 (where the left side converges for large `γ`), real `T` and regular `b`. Stronger than DLMF,
 which assumes `T ∈ 𝓢`. -/
-@[dlmf 35.8.E9]
+@[dlmf 35.8.E9 "stronger than DLMF: T need not be symmetric"]
 theorem tendsto_matrixHypergeometricPFQ_snoc' {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (hb : ∀ j, multivariateGamma m (b j) ≠ 0) (hpq : p ≤ q)
     (T : Matrix (Fin m) (Fin m) ℝ) :
@@ -71,22 +120,8 @@ theorem tendsto_matrixHypergeometricPFQ_snoc' {m p q : ℕ} (a : Fin p → ℂ) 
     rw [hx, show R * (2 / γ₀) * K = (2 * R * K) / γ₀ by ring, div_lt_one hγ₀, hγ₀def]
     nlinarith [mul_nonneg hR0 hK0, (Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
   -- the coefficient of the shifted series
-  set c : (Fin m → ℕ) → ℂ := fun κ => (∏ i, partitionalShiftedFactorial (a i) κ) /
-    (∏ j, partitionalShiftedFactorial (b j) κ) with hc
-  have hrw : ∀ γ : ℝ, matrixHypergeometricPFQ (Fin.snoc a (γ : ℂ)) b (γ⁻¹ • T) =
-      ∑' k : ℕ, (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, c κ *
-        (partitionalShiftedFactorial (γ : ℂ) κ * ((γ : ℂ)⁻¹) ^ k) * (zonalPolynomial κ T : ℂ) := by
-    intro γ
-    unfold matrixHypergeometricPFQ
-    refine tsum_congr fun k => congrArg (fun s => (1 / (k ! : ℂ)) * s)
-      (Finset.sum_congr rfl fun κ hκ => ?_)
-    obtain ⟨hanti, hw⟩ := mem_partitions.mp hκ
-    rw [Fin.prod_univ_castSucc]
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, hc, zonalPolynomial_smul κ hanti, hw]
-    push_cast
-    ring
-  rw [show (fun γ : ℝ => matrixHypergeometricPFQ (Fin.snoc a (γ : ℂ)) b (γ⁻¹ • T)) = _ from
-    funext hrw]
+  let c : (Fin m → ℕ) → ℂ := coefficient a b
+  simp_rw [snoc_numerator_eq_tsum]
   unfold matrixHypergeometricPFQ
   refine tendsto_tsum_of_dominated_convergence (bound := fun k => D * C * x ^ k)
     ((summable_geometric_of_lt_one hx0 hx1).mul_left (D * C)) (fun k => ?_) ?_
@@ -133,8 +168,7 @@ theorem tendsto_matrixHypergeometricPFQ_snoc_denom {m p q : ℕ} (a : Fin p → 
     (hpq : p ≤ q ∨ (p = q + 1 ∧ matrixSpectralNorm T < 1)) :
     Tendsto (fun γ : ℝ => matrixHypergeometricPFQ a (Fin.snoc b (γ : ℂ)) (γ • T)) atTop
       (𝓝 (matrixHypergeometricPFQ a b T)) := by
-  set c : (Fin m → ℕ) → ℂ := fun κ => (∏ i, partitionalShiftedFactorial (a i) κ) /
-    (∏ j, partitionalShiftedFactorial (b j) κ) with hc
+  let c : (Fin m → ℕ) → ℂ := coefficient a b
   obtain ⟨ρ, hρ, hsum⟩ : ∃ ρ : ℝ, 1 < ρ ∧ Summable (fun k : ℕ => ∑ κ ∈ partitions m k,
       ‖c κ * (zonalPolynomial κ (ρ • T) : ℂ)‖ / (k ! : ℝ)) := by
     have hTs : ∀ ρ : ℝ, (ρ • T).IsHermitian := fun ρ => hT.smul (IsSelfAdjoint.all ρ)
@@ -148,20 +182,7 @@ theorem tendsto_matrixHypergeometricPFQ_snoc_denom {m p q : ℕ} (a : Fin p → 
           div_lt_one (by positivity)]
         linarith
   have hρ0 : 0 < ρ := by linarith
-  have hrw : ∀ γ : ℝ, matrixHypergeometricPFQ a (Fin.snoc b (γ : ℂ)) (γ • T) =
-      ∑' k : ℕ, (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, c κ *
-        ((γ : ℂ) ^ k / partitionalShiftedFactorial (γ : ℂ) κ) * (zonalPolynomial κ T : ℂ) := by
-    intro γ
-    unfold matrixHypergeometricPFQ
-    refine tsum_congr fun k => congrArg (fun s => (1 / (k ! : ℂ)) * s)
-      (Finset.sum_congr rfl fun κ hκ => ?_)
-    obtain ⟨hanti, hw⟩ := mem_partitions.mp hκ
-    rw [Fin.prod_univ_castSucc]
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, hc, zonalPolynomial_smul κ hanti, hw]
-    push_cast
-    ring
-  rw [show (fun γ : ℝ => matrixHypergeometricPFQ a (Fin.snoc b (γ : ℂ)) (γ • T)) = _ from
-    funext hrw]
+  simp_rw [snoc_denominator_eq_tsum]
   unfold matrixHypergeometricPFQ
   refine tendsto_tsum_of_dominated_convergence hsum (fun k => ?_) ?_
   · refine tendsto_const_nhds.mul (tendsto_finsetSum _ fun κ hκ => ?_)
@@ -184,6 +205,161 @@ theorem tendsto_matrixHypergeometricPFQ_snoc_denom {m p q : ℕ} (a : Fin p → 
         ≤ ‖c κ‖ * ρ ^ k * |zonalPolynomial κ T| := by gcongr
       _ = _ := by ring
 
+namespace MatrixHypergeometricSeries
+
+variable {m p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
+  {T : Matrix (Fin m) (Fin m) ℝ} {γ : ℂ}
+
+/-- The integrand of the Laplace transform for a single zonal polynomial. -/
+private def kernel (T : Matrix (Fin m) (Fin m) ℝ) (s : ℂ) (κ : Fin m → ℕ)
+    (X : Matrix (Fin m) (Fin m) ℝ) : ℂ :=
+  (expTrace (-(T * X)) : ℂ) * ((X.det : ℂ) ^ (s - ((m : ℂ) + 1) / 2)) *
+    (zonalPolynomial κ X : ℂ)
+
+/-- The Laplace transform of a single zonal polynomial with its shifted factorial. -/
+private def value (T : Matrix (Fin m) (Fin m) ℝ) (s : ℂ) (κ : Fin m → ℕ) : ℂ :=
+  multivariateGamma m s * partitionalShiftedFactorial s κ * (T.det : ℂ) ^ (-s) *
+    (zonalPolynomial κ T⁻¹ : ℂ)
+
+/-- All zonal contributions of weight `k` to the transform integrand of DLMF 35.8.12. -/
+private def term (T : Matrix (Fin m) (Fin m) ℝ) (γ : ℂ) (k : ℕ) (X : SymMatrix m) : ℂ :=
+  (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, coefficient a b κ * ((-1) ^ k * kernel T γ κ X)
+
+/-- The zonal Laplace integral expressed using the partitional shifted factorial. -/
+private lemma hasIntegralOn_kernel (hT : T.PosDef) (s : ℂ) (hs : ((m : ℝ) - 1) / 2 < s.re)
+    (κ : Fin m → ℕ) (hκ : Antitone κ) :
+    HasIntegralOn (posDefCone m) (kernel T s κ) (value T s κ) := by
+  have h := hasIntegralOn_zonalPolynomial_laplace κ hκ hT hs
+  have hG := multivariateGammaVec_add_div s κ (multivariateGamma_ne_zero_of_re_gt hs)
+  rw [div_eq_iff (multivariateGamma_ne_zero_of_re_gt hs)] at hG
+  rw [hG] at h
+  unfold kernel
+  simpa only [value, mul_comm (partitionalShiftedFactorial s κ)] using h
+
+/-- Homogeneity transfers the sign of the matrix argument to the weight. -/
+private lemma term_eq (T : Matrix (Fin m) (Fin m) ℝ) (γ : ℂ) (X : SymMatrix m) (k : ℕ) :
+    (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
+      (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (γ - ((m : ℂ) + 1) / 2)) *
+      ((1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, coefficient a b κ *
+        (zonalPolynomial κ (-(X : Matrix (Fin m) (Fin m) ℝ)) : ℂ)) = term a b T γ k X := by
+  unfold term
+  rw [mul_left_comm, Finset.mul_sum]
+  refine congrArg (fun s => (1 / (k ! : ℂ)) * s) (Finset.sum_congr rfl fun κ hκ => ?_)
+  obtain ⟨hanti, hw⟩ := mem_partitions.mp hκ
+  rw [zonalPolynomial_neg κ hanti, hw]
+  simp only [kernel]
+  push_cast
+  ring
+
+/-- Each finite sum at fixed weight is integrable over the positive definite cone. -/
+private lemma integrable_term (hT : T.PosDef) (hγ : ((m : ℝ) - 1) / 2 < γ.re) (k : ℕ) :
+    Integrable (term a b T γ k) ((TauCeti.symmetricLebesgue m).restrict (posDefCone m)) := by
+  have hLV := hasIntegralOn_kernel hT
+  let c : (Fin m → ℕ) → ℂ := coefficient a b
+  exact (integrable_finsetSum _ fun κ hκ =>
+    (((hLV γ hγ κ (mem_partitions.mp hκ).1).1.const_mul ((-1) ^ k)).const_mul (c κ))).const_mul
+      (1 / (k ! : ℂ))
+
+/-- Integral of the weight-`k` term as a sum of the zonal transforms. -/
+private lemma integral_term (hT : T.PosDef) (hγ : ((m : ℝ) - 1) / 2 < γ.re) (k : ℕ) :
+    ∫ X in posDefCone m, term a b T γ k X ∂TauCeti.symmetricLebesgue m =
+    (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, coefficient a b κ * ((-1) ^ k * value T γ κ) := by
+  have hLV := hasIntegralOn_kernel hT
+  let c : (Fin m → ℕ) → ℂ := coefficient a b
+  simp only [term]
+  rw [integral_const_mul, integral_finsetSum _ fun κ hκ =>
+    ((hLV γ hγ κ (mem_partitions.mp hκ).1).1.const_mul ((-1) ^ k)).const_mul (c κ)]
+  refine congrArg (fun s => (1 / (k ! : ℂ)) * s) (Finset.sum_congr rfl fun κ hκ => ?_)
+  rw [integral_const_mul, integral_const_mul, (hLV γ hγ κ (mem_partitions.mp hκ).1).2]
+
+/-- On the cone the absolute value of the kernel equals the kernel for the real part
+of the exponent, by nonnegativity of the zonal polynomial. -/
+private lemma norm_kernel (T : Matrix (Fin m) (Fin m) ℝ) (γ : ℂ)
+    (κ : Fin m → ℕ) (hκ : Antitone κ) (X : SymMatrix m) (hX : X ∈ posDefCone m) :
+    ‖kernel T γ κ (X : Matrix (Fin m) (Fin m) ℝ)‖ = (kernel T (γ.re : ℂ) κ X).re := by
+  set a' : ℂ := (γ.re : ℂ)
+  have hX' : (X : Matrix (Fin m) (Fin m) ℝ).PosDef := hX
+  have hd := hX'.det_pos
+  have hZ := zonalPolynomial_nonneg hκ hX'
+  have e : a' - ((m : ℂ) + 1) / 2 = ((γ.re - ((m : ℝ) + 1) / 2 : ℝ) : ℂ) := by
+    push_cast; rfl
+  simp only [kernel, expTrace]
+  rw [e, ← Complex.ofReal_cpow hd.le, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
+    Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), abs_of_nonneg hZ,
+    Complex.norm_cpow_eq_rpow_re_of_pos hd, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
+    Complex.ofReal_re]
+  simp
+
+/-- Bound the integral of each absolute term by replacing the exponent by its real part
+and taking absolute values of the coefficients. -/
+private lemma integral_norm_term_le (hT : T.PosDef) (hγ : ((m : ℝ) - 1) / 2 < γ.re) (k : ℕ) :
+    ∫ X in posDefCone m, ‖term a b T γ k X‖ ∂TauCeti.symmetricLebesgue m ≤
+      ∑ κ ∈ partitions m k, ‖coefficient a b κ‖ / (k ! : ℝ) * ‖value T (γ.re : ℂ) κ‖ := by
+  let c : (Fin m → ℕ) → ℂ := coefficient a b
+  have hLV := hasIntegralOn_kernel hT
+  have hFint := integrable_term a b hT hγ
+  have hnormL := norm_kernel T γ
+  have hmc : MeasurableSet (posDefCone m) := TauCeti.measurableSet_posDefMatrix m
+  set a' : ℂ := (γ.re : ℂ)
+  have hγ' : ((m : ℝ) - 1) / 2 < a'.re := by simpa [a'] using hγ
+  set G : ℕ → SymMatrix m → ℝ := fun k X =>
+    ∑ κ ∈ partitions m k, ‖c κ‖ / (k ! : ℝ) * (kernel T a' κ X).re with hG
+  have hFG : ∀ k, ∀ X ∈ posDefCone m, ‖term a b T γ k X‖ ≤ G k X := by
+    intro k X hX
+    unfold term
+    refine (norm_one_div_factorial_mul_sum_le k _).trans
+      (le_of_eq (Finset.sum_congr rfl fun κ hκ => ?_))
+    rw [norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
+      hnormL κ (mem_partitions.mp hκ).1 X hX]
+    ring
+  have hGint : ∀ k, Integrable (G k) ((TauCeti.symmetricLebesgue m).restrict (posDefCone m)) :=
+    fun k => integrable_finsetSum _ fun κ hκ =>
+      ((hLV a' hγ' κ (mem_partitions.mp hκ).1).1.re).const_mul _
+  calc ∫ X in posDefCone m, ‖term a b T γ k X‖ ∂TauCeti.symmetricLebesgue m
+      ≤ ∫ X in posDefCone m, G k X ∂TauCeti.symmetricLebesgue m :=
+        setIntegral_mono_on (hFint k).norm (hGint k) hmc (hFG k)
+    _ = ∑ κ ∈ partitions m k, ‖c κ‖ / (k ! : ℝ) * (value T a' κ).re := by
+        simp only [hG]
+        rw [integral_finsetSum (f := fun κ (X : SymMatrix m) => ‖c κ‖ / (k ! : ℝ) *
+          (kernel T a' κ X).re) _ fun κ hκ =>
+          ((hLV a' hγ' κ (mem_partitions.mp hκ).1).1.re).const_mul _]
+        refine Finset.sum_congr rfl fun κ hκ => ?_
+        rw [integral_const_mul, ← (hLV a' hγ' κ (mem_partitions.mp hκ).1).2]
+        exact congrArg _ (integral_re (hLV a' hγ' κ (mem_partitions.mp hκ).1).1)
+    _ ≤ _ := Finset.sum_le_sum fun κ _ =>
+        mul_le_mul_of_nonneg_left (Complex.re_le_norm _) (by positivity)
+
+/-- The absolute integral bounds sum by convergence of the augmented series at `T⁻¹`. -/
+private lemma summable_integral_norm_term (hb : ∀ j, multivariateGamma m (b j) ≠ 0)
+    (hT : T.PosDef) (hγ : ((m : ℝ) - 1) / 2 < γ.re) (hpq : p < q ∨ (p = q ∧ (T - 1).PosDef)) :
+    Summable fun k => ∫ X in posDefCone m, ‖term a b T γ k X‖ ∂TauCeti.symmetricLebesgue m := by
+  let c : (Fin m → ℕ) → ℂ := coefficient a b
+  have hintF := integral_norm_term_le a b hT hγ
+  set a' : ℂ := (γ.re : ℂ)
+  set K0 : ℝ := ‖multivariateGamma m a'‖ * ‖(T.det : ℂ) ^ (-a')‖ with hK0
+  have hrel : ∀ k, ∑ κ ∈ partitions m k, ‖c κ‖ / (k ! : ℝ) * ‖value T a' κ‖ =
+      K0 * ∑ κ ∈ partitions m k, ‖(∏ i, partitionalShiftedFactorial (Fin.snoc a a' i) κ) /
+        (∏ j, partitionalShiftedFactorial (b j) κ) * (zonalPolynomial κ T⁻¹ : ℂ)‖ / (k ! : ℝ) := by
+    intro k
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun κ _ => ?_
+    rw [Fin.prod_univ_castSucc]
+    simp only [Fin.snoc_castSucc, Fin.snoc_last, value, c, coefficient, hK0,
+      mul_div_right_comm _ (partitionalShiftedFactorial a' κ), norm_mul, norm_div]
+    ring
+  have hsumT : Summable (fun k : ℕ => ∑ κ ∈ partitions m k,
+      ‖(∏ i, partitionalShiftedFactorial (Fin.snoc a a' i) κ) /
+        (∏ j, partitionalShiftedFactorial (b j) κ) * (zonalPolynomial κ T⁻¹ : ℂ)‖ / (k ! : ℝ)) := by
+    have hTi : T⁻¹.IsHermitian := hT.inv.isHermitian
+    rcases hpq with h | ⟨h, hT1⟩
+    · exact (matrixHypergeometricPFQ_summable_of_le' (Fin.snoc a a') b hb (by omega) T⁻¹).1
+    · exact (matrixHypergeometricPFQ_summable_of_eq_succ (Fin.snoc a a') b hb (by omega) T⁻¹
+        hTi (matrixSpectralNorm_inv_lt_one hT hT1)).1
+  exact Summable.of_nonneg_of_le (fun k => integral_nonneg fun _ => norm_nonneg _)
+    (fun k => (hintF k).trans_eq (hrel k)) (hsumT.mul_left K0)
+
+end MatrixHypergeometricSeries
+
 /-- DLMF 35.8.12 (Laplace transform): for `T ∈ Ω` and `ℜγ > (m-1)/2`,
 `∫_Ω expTrace(-TX) |X|^{γ-(m+1)/2} pFq(a; b; -X) dX = Γ_m(γ) |T|^{-γ} p+1Fq(a, γ; b; -T⁻¹)`.
 The regularity hypothesis on `b` is added. Weaker than DLMF, which states the identity for
@@ -199,125 +375,20 @@ theorem hasIntegralOn_matrixHypergeometricPFQ_laplace {m p q : ℕ} (a : Fin p �
         matrixHypergeometricPFQ a b (-X))
       (multivariateGamma m γ * (T.det : ℂ) ^ (-γ) *
         matrixHypergeometricPFQ (Fin.snoc a γ) b (-T⁻¹)) := by
-  have hmc : MeasurableSet (posDefCone m) := TauCeti.measurableSet_posDefMatrix m
   have hpq' : p ≤ q := by rcases hpq with h | ⟨h, -⟩ <;> omega
-  set c : (Fin m → ℕ) → ℂ := fun κ => (∏ i, partitionalShiftedFactorial (a i) κ) /
-    (∏ j, partitionalShiftedFactorial (b j) κ) with hc
-  set a' : ℂ := (γ.re : ℂ)
-  have hγ' : ((m : ℝ) - 1) / 2 < a'.re := by simpa [a'] using hγ
-  set L : ℂ → (Fin m → ℕ) → Matrix (Fin m) (Fin m) ℝ → ℂ := fun s κ X =>
-    (expTrace (-(T * X)) : ℂ) * ((X.det : ℂ) ^ (s - ((m : ℂ) + 1) / 2)) *
-      (zonalPolynomial κ X : ℂ) with hL
-  set V : ℂ → (Fin m → ℕ) → ℂ := fun s κ => multivariateGamma m s *
-    partitionalShiftedFactorial s κ * (T.det : ℂ) ^ (-s) * (zonalPolynomial κ T⁻¹ : ℂ) with hV
-  have hLV : ∀ s : ℂ, ((m : ℝ) - 1) / 2 < s.re → ∀ κ : Fin m → ℕ, Antitone κ →
-      HasIntegralOn (posDefCone m) (L s κ) (V s κ) := by
-    intro s hs κ hκ
-    have h := hasIntegralOn_zonalPolynomial_laplace κ hκ hT hs
-    have hG := multivariateGammaVec_add_div s κ (multivariateGamma_ne_zero_of_re_gt hs)
-    rw [div_eq_iff (multivariateGamma_ne_zero_of_re_gt hs)] at hG
-    rw [hG] at h
-    simpa only [hL, hV, mul_comm (partitionalShiftedFactorial s κ)] using h
-  set F : ℕ → SymMatrix m → ℂ := fun k X => (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k,
-    c κ * ((-1) ^ k * L γ κ X) with hF
-  have hterm : ∀ (X : SymMatrix m) (k : ℕ),
-      (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
-        (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (γ - ((m : ℂ) + 1) / 2)) *
-        ((1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, c κ *
-          (zonalPolynomial κ (-(X : Matrix (Fin m) (Fin m) ℝ)) : ℂ)) = F k X := by
-    intro X k
-    rw [mul_left_comm, Finset.mul_sum]
-    refine congrArg (fun s => (1 / (k ! : ℂ)) * s) (Finset.sum_congr rfl fun κ hκ => ?_)
-    obtain ⟨hanti, hw⟩ := mem_partitions.mp hκ
-    rw [zonalPolynomial_neg κ hanti, hw]
-    simp only [hL]
-    push_cast
-    ring
+  have hterm := term_eq a b T γ
+  have hFint := integrable_term a b hT hγ
+  have hFval := integral_term a b hT hγ
+  have hsumF := summable_integral_norm_term a b hb hT hγ hpq
   have hfF : ∀ X : SymMatrix m, (expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
       (((X : Matrix (Fin m) (Fin m) ℝ).det : ℂ) ^ (γ - ((m : ℂ) + 1) / 2)) *
-      matrixHypergeometricPFQ a b (-(X : Matrix (Fin m) (Fin m) ℝ)) = ∑' k, F k X := by
+      matrixHypergeometricPFQ a b (-(X : Matrix (Fin m) (Fin m) ℝ)) = ∑' k, term a b T γ k X := by
     intro X
     unfold matrixHypergeometricPFQ
     rw [← tsum_mul_left]
     exact tsum_congr fun k => hterm X k
-  have hFint : ∀ k, Integrable (F k) ((TauCeti.symmetricLebesgue m).restrict (posDefCone m)) :=
-    fun k => (integrable_finsetSum _ fun κ hκ =>
-      (((hLV γ hγ κ (mem_partitions.mp hκ).1).1.const_mul ((-1) ^ k)).const_mul (c κ))).const_mul
-        (1 / (k ! : ℂ))
-  have hFval : ∀ k, ∫ X in posDefCone m, F k X ∂TauCeti.symmetricLebesgue m =
-      (1 / (k ! : ℂ)) * ∑ κ ∈ partitions m k, c κ * ((-1) ^ k * V γ κ) := by
-    intro k
-    simp only [hF]
-    rw [integral_const_mul, integral_finsetSum _ fun κ hκ =>
-      ((hLV γ hγ κ (mem_partitions.mp hκ).1).1.const_mul ((-1) ^ k)).const_mul (c κ)]
-    refine congrArg (fun s => (1 / (k ! : ℂ)) * s) (Finset.sum_congr rfl fun κ hκ => ?_)
-    rw [integral_const_mul, integral_const_mul, (hLV γ hγ κ (mem_partitions.mp hκ).1).2]
-  have hnormL : ∀ κ : Fin m → ℕ, Antitone κ → ∀ X ∈ posDefCone m,
-      ‖L γ κ (X : Matrix (Fin m) (Fin m) ℝ)‖ = (L a' κ X).re := by
-    intro κ hκ X hX
-    have hX' : (X : Matrix (Fin m) (Fin m) ℝ).PosDef := hX
-    have hd := hX'.det_pos
-    have hZ := zonalPolynomial_nonneg hκ hX'
-    have e : a' - ((m : ℂ) + 1) / 2 = ((γ.re - ((m : ℝ) + 1) / 2 : ℝ) : ℂ) := by
-      push_cast; rfl
-    simp only [hL, expTrace]
-    rw [e, ← Complex.ofReal_cpow hd.le, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
-      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), abs_of_nonneg hZ,
-      Complex.norm_cpow_eq_rpow_re_of_pos hd, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
-      Complex.ofReal_re]
-    simp
-  set G : ℕ → SymMatrix m → ℝ := fun k X =>
-    ∑ κ ∈ partitions m k, ‖c κ‖ / (k ! : ℝ) * (L a' κ X).re with hG
-  have hFG : ∀ k, ∀ X ∈ posDefCone m, ‖F k X‖ ≤ G k X := by
-    intro k X hX
-    refine (norm_one_div_factorial_mul_sum_le k _).trans
-      (le_of_eq (Finset.sum_congr rfl fun κ hκ => ?_))
-    rw [norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
-      hnormL κ (mem_partitions.mp hκ).1 X hX]
-    ring
-  have hGint : ∀ k, Integrable (G k) ((TauCeti.symmetricLebesgue m).restrict (posDefCone m)) :=
-    fun k => integrable_finsetSum _ fun κ hκ =>
-      ((hLV a' hγ' κ (mem_partitions.mp hκ).1).1.re).const_mul _
-  have hintF : ∀ k, ∫ X in posDefCone m, ‖F k X‖ ∂TauCeti.symmetricLebesgue m ≤
-      ∑ κ ∈ partitions m k, ‖c κ‖ / (k ! : ℝ) * ‖V a' κ‖ := by
-    intro k
-    calc ∫ X in posDefCone m, ‖F k X‖ ∂TauCeti.symmetricLebesgue m
-        ≤ ∫ X in posDefCone m, G k X ∂TauCeti.symmetricLebesgue m :=
-          setIntegral_mono_on (hFint k).norm (hGint k) hmc (hFG k)
-      _ = ∑ κ ∈ partitions m k, ‖c κ‖ / (k ! : ℝ) * (V a' κ).re := by
-          simp only [hG]
-          rw [integral_finsetSum (f := fun κ (X : SymMatrix m) => ‖c κ‖ / (k ! : ℝ) *
-            (L a' κ X).re) _ fun κ hκ =>
-            ((hLV a' hγ' κ (mem_partitions.mp hκ).1).1.re).const_mul _]
-          refine Finset.sum_congr rfl fun κ hκ => ?_
-          rw [integral_const_mul, ← (hLV a' hγ' κ (mem_partitions.mp hκ).1).2]
-          exact congrArg _ (integral_re (hLV a' hγ' κ (mem_partitions.mp hκ).1).1)
-      _ ≤ _ := Finset.sum_le_sum fun κ _ =>
-          mul_le_mul_of_nonneg_left (Complex.re_le_norm _) (by positivity)
-  set K0 : ℝ := ‖multivariateGamma m a'‖ * ‖(T.det : ℂ) ^ (-a')‖ with hK0
-  have hrel : ∀ k, ∑ κ ∈ partitions m k, ‖c κ‖ / (k ! : ℝ) * ‖V a' κ‖ =
-      K0 * ∑ κ ∈ partitions m k, ‖(∏ i, partitionalShiftedFactorial (Fin.snoc a a' i) κ) /
-        (∏ j, partitionalShiftedFactorial (b j) κ) * (zonalPolynomial κ T⁻¹ : ℂ)‖ / (k ! : ℝ) := by
-    intro k
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun κ _ => ?_
-    rw [Fin.prod_univ_castSucc]
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, hV, hc, hK0, mul_div_right_comm _
-      (partitionalShiftedFactorial a' κ), norm_mul, norm_div]
-    ring
-  have hsumT : Summable (fun k : ℕ => ∑ κ ∈ partitions m k,
-      ‖(∏ i, partitionalShiftedFactorial (Fin.snoc a a' i) κ) /
-        (∏ j, partitionalShiftedFactorial (b j) κ) * (zonalPolynomial κ T⁻¹ : ℂ)‖ / (k ! : ℝ)) := by
-    have hTi : T⁻¹.IsHermitian := hT.inv.isHermitian
-    rcases hpq with h | ⟨h, hT1⟩
-    · exact (matrixHypergeometricPFQ_summable_of_le' (Fin.snoc a a') b hb (by omega) T⁻¹).1
-    · exact (matrixHypergeometricPFQ_summable_of_eq_succ (Fin.snoc a a') b hb (by omega) T⁻¹
-        hTi (matrixSpectralNorm_inv_lt_one hT hT1)).1
-  have hsumF : Summable fun k => ∫ X in posDefCone m, ‖F k X‖ ∂TauCeti.symmetricLebesgue m :=
-    Summable.of_nonneg_of_le (fun k => integral_nonneg fun _ => norm_nonneg _)
-      (fun k => (hintF k).trans_eq (hrel k)) (hsumT.mul_left K0)
   have hae : ∀ᵐ X ∂(TauCeti.symmetricLebesgue m).restrict (posDefCone m),
-      Summable fun k => F k X := by
+      Summable fun k => term a b T γ k X := by
     filter_upwards with X
     exact (((matrixHypergeometricPFQ_summable_of_le' a b hb hpq' _).2.summable).mul_left
       ((expTrace (-(T * (X : Matrix (Fin m) (Fin m) ℝ))) : ℂ) *
@@ -337,7 +408,7 @@ theorem hasIntegralOn_matrixHypergeometricPFQ_laplace {m p q : ℕ} (a : Fin p �
   refine Finset.sum_congr rfl fun κ hκ => ?_
   obtain ⟨hanti, hw⟩ := mem_partitions.mp hκ
   rw [Fin.prod_univ_castSucc, zonalPolynomial_neg κ hanti, hw]
-  simp only [Fin.snoc_castSucc, Fin.snoc_last, hV, hc]
+  simp only [Fin.snoc_castSucc, Fin.snoc_last, value, coefficient]
   push_cast
   ring
 
@@ -361,5 +432,30 @@ theorem hasIntegralOn_matrixHypergeometricPFQ_euler {m p q : ℕ} (a₁ b₁ : �
       (multivariateBeta m (b₁ - a₁) a₁ *
           matrixHypergeometricPFQ (Fin.cons a₁ a) (Fin.cons b₁ b) T) := by
   sorry
+
+/-- The Euler integral of DLMF 35.8.13 with factor `B_m(b₁ - a₁, a₁)` on the domain of
+convergent series. The real-part bounds on `a₁` and `b₁ - a₁` imply regularity of `b₁`,
+including dimension zero where the multivariate Gamma function is identically one. -/
+@[dlmf 35.8.E13 "corrected: factor B_m(b₁ - a₁, a₁); weaker than DLMF: convergent series only"]
+theorem hasIntegralOn_matrixHypergeometricPFQ_euler' {m p q : ℕ} (a₁ b₁ : ℂ) (a : Fin p → ℂ)
+    (b : Fin q → ℂ) (hb : ∀ j, multivariateGamma m (b j) ≠ 0)
+    (h₁ : ((m : ℝ) - 1) / 2 < (b₁ - a₁).re) (h₂ : ((m : ℝ) - 1) / 2 < a₁.re)
+    (T : Matrix (Fin m) (Fin m) ℝ) (hT : T.IsHermitian)
+    (hpq : p ≤ q ∨ (p = q + 1 ∧ matrixSpectralNorm T < 1)) :
+    HasIntegralOn (m := m) (matrixInterval 0 1)
+      (fun X => ((X.det : ℂ) ^ (a₁ - ((m : ℂ) + 1) / 2)) *
+        (((1 - X).det : ℂ) ^ (b₁ - a₁ - ((m : ℂ) + 1) / 2)) *
+        matrixHypergeometricPFQ a b (CFC.sqrt X * T * CFC.sqrt X))
+      (multivariateBeta m (b₁ - a₁) a₁ *
+          matrixHypergeometricPFQ (Fin.cons a₁ a) (Fin.cons b₁ b) T) := by
+  have hb₁ : multivariateGamma m b₁ ≠ 0 := by
+    by_cases hm : m = 0
+    · subst m
+      simp [multivariateGamma]
+    apply multivariateGamma_ne_zero_of_re_gt
+    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast Nat.pos_of_ne_zero hm
+    rw [Complex.sub_re] at h₁
+    linarith
+  exact hasIntegralOn_matrixHypergeometricPFQ_euler a₁ b₁ a b hb₁ hb h₁ h₂ T hT hpq
 
 end DLMF.MatrixArgument

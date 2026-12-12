@@ -30,7 +30,7 @@ transformation, then lowers the regularized denominator parameter by contiguous 
   and every exceptional complex denominator parameter.
 * `laplace_regularized0F1`: the Laplace transform of regularized `₀F₁` on a negative quadratic
   ray, for every complex denominator parameter.
-* `besselJ_laplace_integrable`: absolute convergence of the Laplace–Bessel integral.
+* `integrable_besselJ_laplace`: absolute convergence of the Laplace–Bessel integral.
 * `besselJ_laplace_integral`: the Laplace–Bessel integral in regularized Gauss form.
 
 ## Implementation notes
@@ -235,7 +235,7 @@ theorem laplace_regularized0F1_kummer_complex {b c s w : ℂ}
     norm_num [mul_re, mul_im]
     linarith [neg_abs_le w.im]
   have hK : IntegrableOn K (Ioi 0) :=
-    laplace_regularizedHGFun_integrable hb (max_lt hplus hgap)
+    integrable_laplace_regularizedHGFun hb (max_lt hplus hgap)
   have hrepr (t : ℝ) : regularizedHGFun ∅ {c} (-w ^ 2 / 4 * (t : ℂ) ^ 2) =
       C * exp (-I * w * t) * regularizedHGFun {c - 1 / 2} {2 * c - 1} ((2 * I * w) * t) := by
     have h := kummerM_eq_exp_mul_regularized0F1 (ν := c - 1)
@@ -491,7 +491,7 @@ private lemma besselJ_laplaceKernel_eq (μ ν s : ℂ) {w t : ℝ} (hw : 0 < w) 
 
 /-- Absolute convergence of the Laplace–Bessel integral on the full right half-plane,
 including all exceptional complex orders under the stated sufficient condition at zero. -/
-theorem besselJ_laplace_integrable {μ ν s : ℂ} {w : ℝ}
+theorem integrable_besselJ_laplace {μ ν s : ℂ} {w : ℝ}
     (hμν : 0 < (μ + ν).re) (hs : 0 < s.re) (hw : 0 < w) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (μ - 1) * exp (-s * t) * besselJ ν (w * t))
       (Ioi 0) := by

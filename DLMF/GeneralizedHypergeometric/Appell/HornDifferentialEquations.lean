@@ -277,7 +277,7 @@ theorem hornG2_second_order_pde (a a' b b' : ℂ) (ha : ∀ k : ℤ, a ≠ k) (h
   have hSc : ∀ z w : ℂ, ‖z‖+‖w‖ < (1 / 4 : ℝ) →
       Summable (fun q => c q * z ^ q.1 * w ^ q.2) := by
     intro z w hzw
-    exact hornG2_summable a a' b b' (ne_neg_nat_of_ne_int ha)
+    exact summable_hornG2 a a' b b' (ne_neg_nat_of_ne_int ha)
       (ne_neg_nat_of_ne_int ha') hb hb' (by
         constructor <;> have := norm_nonneg z <;> have := norm_nonneg w <;> linarith)
   obtain ⟨A, B, hA, hB, hC, hf⟩ := horn_series_local_data c hSc hxy
@@ -349,7 +349,7 @@ theorem hornG3_second_order_pde (a a' : ℂ) (ha : ∀ k : ℤ, a ≠ k) (ha' : 
   let d : ℕ × ℕ → ℂ := fun p => Gamma (a + 2 * p.2 - p.1) * Gamma (a' + 2 * p.1 - p.2) /
     (Gamma a * Gamma a' * (p.1 ! * p.2 !))
   obtain ⟨C, D, hC', hD, hE, hg⟩ := horn_series_local_data d (fun z w hzw =>
-    hornG3_summable a a' ha ha' hzw) hxy
+    summable_hornG3 a a' ha ha' hzw) hxy
   change AnalyticAt ℂ (Function.uncurry g) (x, y) at hg
   have hdX : ∀ m n : ℕ,
       (m + 1 : ℂ) * (m + (-2) * n + (1 - a)) * d (m + 1, n) =

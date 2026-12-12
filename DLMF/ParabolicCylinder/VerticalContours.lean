@@ -49,7 +49,7 @@ the logarithmic rectangle.
 For `re a > -1/2`, Euler's integral `Γ(a+1/2) t^{-a-1/2} = ∫₀^∞ s^{a-1/2} e^{-ts} ds` (complex
 scale, `integral_cpow_mul_cexp_neg_mul_Ioi`), Fubini and the Gaussian reduce the vertical
 integral to DLMF 12.5.1 (`parabolicCylinderU_eq_integral`); holomorphy in `a`
-(`CylinderContour.vertical_differentiable`) and the identity theorem give all `a`. The horizontal
+(`CylinderContour.differentiable_vertical`) and the identity theorem give all `a`. The horizontal
 lines are the vertical lines rotated by `±π/2`.
 -/
 
@@ -120,7 +120,7 @@ noncomputable def CylinderContour.gaussMajorant (Z P c y : ℝ) : ℝ :=
   Real.exp (Z*c + c^2/2 + P*(|Real.log c| + π) + (Z + P/c)^2) * Real.exp (-(1/4) * y^2)
 
 /-- The majorant `CylinderContour.gaussMajorant` is integrable. -/
-theorem CylinderContour.gaussMajorant_integrable (Z P c : ℝ) : Integrable
+theorem CylinderContour.integrable_gaussMajorant (Z P c : ℝ) : Integrable
     (CylinderContour.gaussMajorant Z P c) :=
   (integrable_exp_neg_mul_sq (by norm_num : (0:ℝ) < 1/4)).const_mul _
 
@@ -163,7 +163,7 @@ theorem CylinderContour.gauss_vertical (w : ℂ) (c : ℝ) :
   ring_nf; rw [I_sq]; ring
 
 /-- Integrability of the Gaussian on a vertical line. -/
-theorem CylinderContour.gauss_vertical_integrable (w : ℂ) (c : ℝ) :
+theorem CylinderContour.integrable_gauss_vertical (w : ℂ) (c : ℝ) :
     Integrable (fun y : ℝ => exp (-w*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2)) := by
   have h : (fun y : ℝ => exp (-w*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2)) =
       fun y : ℝ => exp ((-1/2:ℂ) * y^2 + ((c - w)*I) * y + (c^2/2 - w*c)) := by
@@ -171,17 +171,17 @@ theorem CylinderContour.gauss_vertical_integrable (w : ℂ) (c : ℝ) :
   rw [h]; exact integrable_cexp_quadratic' (by norm_num) _ _
 
 /-- Continuity of the vertical-line integrand in `y`. -/
-theorem CylinderContour.vertical_continuous (z p : ℂ) {c : ℝ} (hc : 0 < c) :
+theorem CylinderContour.continuous_vertical (z p : ℂ) {c : ℝ} (hc : 0 < c) :
     Continuous (fun y : ℝ => exp (-z*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2) * ((c:ℂ)+y*I)^p) := by
   refine (by fun_prop : Continuous fun y : ℝ => exp (-z*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2)).mul ?_
   exact (by fun_prop : Continuous fun y : ℝ => (c:ℂ)+y*I).cpow continuous_const fun y =>
     mem_slitPlane_iff.mpr (Or.inl (by simp [hc]))
 
 /-- Integrability of the vertical-line integrand. -/
-theorem CylinderContour.vertical_integrable (z p : ℂ) {c : ℝ} (hc : 0 < c) :
+theorem CylinderContour.integrable_vertical (z p : ℂ) {c : ℝ} (hc : 0 < c) :
     Integrable (fun y : ℝ => exp (-z*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2) * ((c:ℂ)+y*I)^p) :=
-  (CylinderContour.gaussMajorant_integrable ‖z‖ ‖p‖ c).mono'
-      (CylinderContour.vertical_continuous z p hc).aestronglyMeasurable
+  (CylinderContour.integrable_gaussMajorant ‖z‖ ‖p‖ c).mono'
+      (CylinderContour.continuous_vertical z p hc).aestronglyMeasurable
     (Eventually.of_forall fun y => CylinderContour.vertical_le hc le_rfl le_rfl y)
 
 /-- DLMF 12.5.6 in integral form for `re a > -1/2` (Fubini against Euler's integral). -/
@@ -208,7 +208,7 @@ theorem CylinderContour.vertical_of_re {a : ℂ} (ha : -1/2 < a.re) (z : ℂ) {c
       (by linarith) one_pos hc
     simpa only [Real.rpow_one, IntegrableOn] using this
   have hprod : Integrable F (volume.prod (volume.restrict (Ioi 0))) := by
-    have hP := (CylinderContour.gaussMajorant_integrable ‖z‖ 0 c).mul_prod hSi
+    have hP := (CylinderContour.integrable_gaussMajorant ‖z‖ 0 c).mul_prod hSi
     refine hP.mono' ?_ ?_
     · refine Measurable.aestronglyMeasurable ?_
       simp only [hF, hE, hT]
@@ -256,11 +256,11 @@ theorem CylinderContour.vertical_of_re {a : ℂ} (ha : -1/2 < a.re) (z : ℂ) {c
   field_simp
 
 /-- The vertical-line integral is entire in the parameter. -/
-theorem CylinderContour.vertical_differentiable (z : ℂ) {c : ℝ} (hc : 0 < c) :
+theorem CylinderContour.differentiable_vertical (z : ℂ) {c : ℝ} (hc : 0 < c) :
     Differentiable ℂ (fun a : ℂ =>
       ∫ y : ℝ, exp (-z*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2) * ((c:ℂ)+y*I)^(-a-1/2)) := by
   refine differentiableOn_univ.mp (differentiableOn_integral_of_locally_dominated isOpen_univ
-    (fun a _ => (CylinderContour.vertical_continuous z (-a-1/2) hc).aestronglyMeasurable) ?_ ?_)
+    (fun a _ => (CylinderContour.continuous_vertical z (-a-1/2) hc).aestronglyMeasurable) ?_ ?_)
   · refine Eventually.of_forall fun y a _ => ?_
     have hT0 : ((c:ℂ)+y*I) ≠ 0 := fun h => by
       have := congrArg Complex.re h; simp at this; linarith
@@ -268,7 +268,7 @@ theorem CylinderContour.vertical_differentiable (z : ℂ) {c : ℝ} (hc : 0 < c)
       ((differentiableAt_id.neg.sub_const _).const_cpow (Or.inl hT0))).differentiableWithinAt
   · intro a0 _
     refine ⟨ball a0 1, ball_mem_nhds _ one_pos, CylinderContour.gaussMajorant ‖z‖ (‖a0‖+3/2) c,
-      CylinderContour.gaussMajorant_integrable _ _ _, Eventually.of_forall fun y a ha => ?_⟩
+      CylinderContour.integrable_gaussMajorant _ _ _, Eventually.of_forall fun y a ha => ?_⟩
     refine CylinderContour.vertical_le hc le_rfl ?_ y
     rw [mem_ball, dist_eq_norm] at ha
     calc ‖-a-1/2‖ ≤ ‖a‖ + ‖(1/2:ℂ)‖ := by
@@ -284,7 +284,7 @@ theorem CylinderContour.vertical_differentiable (z : ℂ) {c : ℝ} (hc : 0 < c)
 theorem CylinderContour.vertical (a z : ℂ) {c : ℝ} (hc : 0 < c) :
     ∫ y : ℝ, exp (-z*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2) * ((c:ℂ)+y*I)^(-a-1/2) =
       (Real.sqrt (2*π) : ℂ) * exp (-z^2/4) * parabolicCylinderU a z := by
-  have hf := CylinderContour.vertical_differentiable z hc
+  have hf := CylinderContour.differentiable_vertical z hc
   have hg : Differentiable ℂ
       (fun a : ℂ => (Real.sqrt (2*π) : ℂ) * exp (-z^2/4) * parabolicCylinderU a z) :=
     (parabolicCylinderU_entire_order z).const_mul _
@@ -344,7 +344,7 @@ theorem CylinderContour.horizontal_upper (a z : ℂ) {c : ℝ} (hc : 0 < c) :
         congr 1; linear_combination (-((c:ℂ)+((-x:ℝ):ℂ)*I)^2/2) * I_sq,
       show exp (π/2*I*(a-1/2)) = exp (I*π*(a/2-1/4)) by congr 1; ring]
     ring
-  have hG : Integrable G := CylinderContour.vertical_integrable (-I*z) _ hc
+  have hG : Integrable G := CylinderContour.integrable_vertical (-I*z) _ hc
   have hV := CylinderContour.vertical (-a) (-I*z) hc
   rw [show (-I*z)^2 = -z^2 by rw [mul_pow, neg_sq, I_sq]; ring] at hV
   simp only [neg_neg] at hV
@@ -372,7 +372,7 @@ theorem CylinderContour.horizontal_lower (a z : ℂ) {c : ℝ} (hc : 0 < c) :
         congr 1; linear_combination (-((c:ℂ)+(x:ℂ)*I)^2/2) * I_sq,
       show exp (-(π/2)*I*(a-1/2)) = exp (-I*π*(a/2-1/4)) by congr 1; ring]
     ring
-  have hG : Integrable G := CylinderContour.vertical_integrable (I*z) _ hc
+  have hG : Integrable G := CylinderContour.integrable_vertical (I*z) _ hc
   have hV := CylinderContour.vertical (-a) (I*z) hc
   rw [show (I*z)^2 = -z^2 by rw [mul_pow, I_sq]; ring] at hV
   simp only [neg_neg] at hV
@@ -402,7 +402,7 @@ noncomputable def CylinderContour.circleIntegral (a z : ℂ) (r : ℝ) : ℂ :=
 noncomputable def CylinderContour.jump (a : ℂ) : ℂ := exp (-(a-1/2)*π*I) - exp ((a-1/2)*π*I)
 
 /-- `F` is entire. -/
-theorem CylinderContour.loopIntegrand_differentiable (a z : ℂ) : Differentiable ℂ
+theorem CylinderContour.differentiable_loopIntegrand (a z : ℂ) : Differentiable ℂ
     (CylinderContour.loopIntegrand a z) := by
   unfold CylinderContour.loopIntegrand; fun_prop
 
@@ -453,7 +453,7 @@ theorem CylinderContour.circleIntegral_sub (a z : ℂ) {r₁ r₂ : ℝ} (h₁ :
   have hR := Complex.integral_boundary_rect_eq_zero_of_differentiableOn
       (CylinderContour.loopIntegrand a z)
     ⟨Real.log r₁, -π⟩ ⟨Real.log r₂, π⟩
-        (CylinderContour.loopIntegrand_differentiable a z).differentiableOn
+        (CylinderContour.differentiable_loopIntegrand a z).differentiableOn
   simp only at hR
   have ep : ∀ x : ℝ, CylinderContour.loopIntegrand a z (x + π*I) =
       -exp ((a-1/2)*π*I) *

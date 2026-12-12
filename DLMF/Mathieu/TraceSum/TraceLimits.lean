@@ -13,6 +13,11 @@ import all DLMF.Mathieu.TraceSum.TridiagonalTrace
 
 /-!
 # Trace sums of the Mathieu characteristic values
+
+For each parity and sine or cosine family we sum the differences between characteristic values
+and squared frequencies. The tridiagonal trace estimate makes the residual partial sums tend to
+zero. The resulting trace is zero for even frequencies, `q` for odd cosines and `-q` for odd
+sines.
 -/
 
 noncomputable section
@@ -22,10 +27,12 @@ open scoped Topology Real
 
 namespace DLMF.Mathieu
 
+/-- The absolute signed mode index equals its nonnegative frequency. -/
 private theorem abs_cast_traceModeIndex (sine odd : Bool) (k : ℕ) :
     |(traceModeIndex sine odd k : ℝ)| = (traceFrequency sine odd k : ℝ) := by
   cases sine <;> simp [traceModeIndex]
 
+/-- The differences between characteristic values and squared frequencies are summable. -/
 private theorem summable_traceEigenvalue_sub_square (sine odd : Bool) (q : ℝ) :
     Summable (fun k => traceEigenvalue sine odd q k - traceSquare sine odd k) := by
   let C := |q| ^ 2 * (80 * |q| + 48)
@@ -48,6 +55,7 @@ private theorem summable_traceEigenvalue_sub_square (sine odd : Bool) (q : ℝ) 
   exact div_le_div_of_nonneg_left hc (sq_pos_of_pos hk₀)
     (pow_le_pow_left₀ hk₀.le hkf 2)
 
+/-- The diagonal bias sums to zero for even frequencies and to the parity sign for odd ones. -/
 private theorem hasSum_traceBias (sine odd : Bool) :
     HasSum (traceBias sine odd) (if odd then if sine then -1 else 1 else 0) := by
   cases odd
@@ -55,6 +63,7 @@ private theorem hasSum_traceBias (sine odd : Bool) :
   · exact (hasSum_ite_eq (0 : ℕ) (if sine then (-1 : ℝ) else 1)).congr_fun
       (fun k => by simp [traceBias])
 
+/-- The adjusted gap between successive squared frequencies tends to infinity. -/
 private theorem traceGap_tendsto_atTop (sine odd : Bool) (q : ℝ) :
     Tendsto (fun n => traceSquare sine odd (n + 1) - traceSquare sine odd n - 10 * |q|) atTop
       atTop := by
@@ -68,6 +77,7 @@ private theorem traceGap_tendsto_atTop (sine odd : Bool) (q : ℝ) :
   exact tendsto_atTop_add_const_right _ _ (tendsto_natCast_atTop_atTop.const_mul_atTop
     (by norm_num : (0 : ℝ) < 8))
 
+/-- The difference of the partial diagonal and eigenvalue sums tends to zero. -/
 private theorem tendsto_sum_traceEigenvalue_sub_diagonal (sine odd : Bool) (q : ℝ) :
     Tendsto (fun N => ∑ j ∈ range (N + 1),
       ((traceSquare sine odd j + q * traceBias sine odd j) - traceEigenvalue sine odd q j))
@@ -79,7 +89,7 @@ private theorem tendsto_sum_traceEigenvalue_sub_diagonal (sine odd : Bool) (q : 
   let x := traceOverlap sine odd q
   let g (N : ℕ) := D (N + 1) - D N - 10 * |q|
   have h : TridiagonalSpectralData D d b a x :=
-    ⟨traceSquare_monotone sine odd, (strictMono_traceEigenvalue sine odd q).monotone,
+    ⟨monotone_traceSquare sine odd, (strictMono_traceEigenvalue sine odd q).monotone,
       hasSum_traceOverlap_row_sq sine odd q, hasSum_traceOverlap_column_mul sine odd q,
       traceOverlap_recurrence sine odd q⟩
   have hd (j : ℕ) : |d j - D j| ≤ |q| := by
@@ -103,6 +113,7 @@ private theorem tendsto_sum_traceEigenvalue_sub_diagonal (sine odd : Bool) (q : 
     hd hb N (he.symm ▸ hN)
   rwa [he] at H
 
+/-- The trace shift is zero for even frequencies, `q` for odd cosines and `-q` for odd sines. -/
 private theorem hasSum_traceEigenvalue_sub_square (sine odd : Bool) (q : ℝ) :
     HasSum (fun j => traceEigenvalue sine odd q j - traceSquare sine odd j)
       (q * (if odd then if sine then -1 else 1 else 0)) := by

@@ -24,6 +24,7 @@ open scoped Topology
 
 namespace DLMF.Heun
 
+/-- A normalized polynomial solution agrees locally at zero with the Heun function. -/
 private theorem eventuallyEq_heunLocal_of_normalized_polynomial {a q α β γ δ : ℂ}
     (ha : a ≠ 0) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ)) {P : ℂ[X]} (h₀ : P.eval 0 = 1)
     (hP : IsHeunSolutionOn a q α β γ δ (heunEpsilon α β γ δ) P.eval
@@ -37,6 +38,7 @@ private theorem eventuallyEq_heunLocal_of_normalized_polynomial {a q α β γ δ
     (isLinearODE2On_mono hP he)
   simpa only [h₀, one_mul] using H
 
+/-- Uniqueness of normalized polynomial solutions of the same Heun equation. -/
 private theorem normalized_polynomial_eq_of_same_heun_equation {a q α₁ β₁ α₂ β₂ γ δ ε : ℂ}
     (ha : a ≠ 0) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ))
     (hε : ε = heunEpsilon α₁ β₁ γ δ) (hp : α₁ * β₁ = α₂ * β₂)
@@ -60,6 +62,7 @@ private theorem normalized_polynomial_eq_of_same_heun_equation {a q α₁ β₁ 
     (he₁.trans he₂.symm)
   exact Polynomial.funext fun z => H (mem_univ z)
 
+/-- Coincident equations at distinct indices force resonance and bound the product degree. -/
 private theorem heun_product_resonance_of_same_equation {a q γ δ ε : ℂ} {n₁ n₂ : ℕ}
     (ha : a ≠ 0) (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ)) (hne : n₁ ≠ n₂)
     (hp : (-(n₁ : ℂ)) * (γ + δ + ε - 1 + n₁) =

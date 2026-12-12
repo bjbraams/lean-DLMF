@@ -152,10 +152,15 @@ private theorem sum_hahnRacahTerm (a b β N L x : ℕ)
 
 /-- Four nonnegative integer parameters for a fixed pair of spins and total projection. -/
 private structure ThreeJHahn where
+  /-- The gap `j₁ - m₁` at the first Hahn node. -/
   a : ℕ
+  /-- The gap `j₂ + m₂` at the first Hahn node. -/
   b : ℕ
+  /-- The gap `j₁ + m₁` at the last Hahn node. -/
   β : ℕ
+  /-- The last Hahn node, with nodes numbered from zero. -/
   N : ℕ
+  /-- At the first node either `m₁ = j₁` or `m₂ = -j₂`. -/
   zero_gap : a = 0 ∨ b = 0
 
 /-- The first spin in the integer coordinates. -/

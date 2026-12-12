@@ -23,6 +23,7 @@ open scoped Real Topology
 
 namespace DLMF.Heun
 
+/-- The circle ratio stays in the right half-plane for an exterior pole. -/
 private theorem circleArc_ratio_re_pos {p ζ r : ℂ} (h : ‖ζ - p‖ < ‖r - p‖) (t : ℝ) :
     0 < ((circleArc p ζ t - r) / (p - r)).re := by
   let c := circleArc p ζ t
@@ -41,19 +42,23 @@ private theorem circleArc_ratio_re_pos {p ζ r : ℂ} (h : ‖ζ - p‖ < ‖r -
   rw [sub_re, one_re] at hE
   linarith [(abs_lt.mp hE).1]
 
+/-- Continuous logarithm along a circle relative to a pole. -/
 private def circleLog (p ζ r : ℂ) (t : ℝ) : ℂ :=
   if r = p then log (ζ - r) + 2 * π * I * (t : ℂ)
   else log (ζ - r) - log ((ζ - r) / (p - r)) + log ((circleArc p ζ t - r) / (p - r))
 
+/-- Logarithmic increment of a positive circuit. -/
 private def circleLogJump (p r : ℂ) : ℂ := if r = p then 2 * π * I else 0
 
+/-- The circuit increment has exponential one. -/
 private theorem exp_circleLogJump (p r : ℂ) : cexp (circleLogJump p r) = 1 := by
   simp only [circleLogJump]
   split_ifs
   · exact Complex.exp_two_pi_mul_I
   · exact Complex.exp_zero
 
-private theorem circleLog_continuous {p ζ r : ℂ} (hr : r = p ∨ ‖ζ - p‖ < ‖r - p‖) :
+/-- The lifted circular logarithm is continuous. -/
+private theorem continuous_circleLog {p ζ r : ℂ} (hr : r = p ∨ ‖ζ - p‖ < ‖r - p‖) :
     Continuous (circleLog p ζ r) := by
   change Continuous (fun t => circleLog p ζ r t)
   rcases hr with rfl | hr
@@ -72,6 +77,7 @@ private theorem circleLog_continuous {p ζ r : ℂ} (hr : r = p ∨ ‖ζ - p‖
     exact (Complex.differentiableAt_log hs).continuousAt.comp
       (f := fun u : ℝ => (circleArc p ζ u - r) / (p - r)) hc.continuousAt
 
+/-- Exponentiating the lift recovers the shifted circular path. -/
 private theorem exp_circleLog {p ζ r : ℂ} (hζ : ζ ≠ p)
     (hr : r = p ∨ ‖ζ - p‖ < ‖r - p‖) (t : ℝ) :
     cexp (circleLog p ζ r t) = circleArc p ζ t - r := by
@@ -89,21 +95,25 @@ private theorem exp_circleLog {p ζ r : ℂ} (hζ : ζ ≠ p)
       Complex.exp_log (sub_ne_zero.mpr hζr), Complex.exp_log h₀, Complex.exp_log h₁]
     field_simp [sub_ne_zero.mpr hζr, sub_ne_zero.mpr hne.symm]
 
+/-- The lift starts at the principal logarithm. -/
 private theorem circleLog_zero (p ζ r : ℂ) : circleLog p ζ r 0 = log (ζ - r) := by
   simp only [circleLog, ofReal_zero, mul_zero, add_zero, circleArc_zero, sub_add_cancel]
   split_ifs <;> rfl
 
+/-- A forward circuit adds the logarithmic increment. -/
 private theorem circleLog_one (p ζ r : ℂ) :
     circleLog p ζ r 1 = log (ζ - r) + circleLogJump p r := by
   simp only [circleLog, circleLogJump, ofReal_one, mul_one, circleArc_one, sub_add_cancel]
   split_ifs <;> simp only [add_zero]
 
+/-- A backward circuit subtracts the logarithmic increment. -/
 private theorem circleLog_neg_one (p ζ r : ℂ) :
     circleLog p ζ r (-1) = log (ζ - r) - circleLogJump p r := by
   simp only [circleLog, circleLogJump, ofReal_neg, ofReal_one, mul_neg, mul_one, circleArc_neg_one,
     sub_add_cancel]
   split_ifs <;> simp only [sub_eq_add_neg, neg_zero, add_zero]
 
+/-- Logarithm lifted along the four Pochhammer arcs. -/
 private def pochhammerLog (p₁ p₂ ζ r : ℂ) : ℝ → ℂ :=
   quarterJoin
     (fun t => circleLog p₂ ζ r (4 * t))
@@ -111,15 +121,16 @@ private def pochhammerLog (p₁ p₂ ζ r : ℂ) : ℝ → ℂ :=
     (fun t => circleLogJump p₂ r + circleLogJump p₁ r + circleLog p₂ ζ r (-(4 * t - 2)))
     (fun t => circleLogJump p₁ r + circleLog p₁ ζ r (-(4 * t - 3)))
 
+/-- The logarithm lifts agree continuously at arc junctions. -/
 private theorem continuousOn_pochhammerLog {p₁ p₂ ζ r : ℂ}
     (hr₁ : r = p₁ ∨ ‖ζ - p₁‖ < ‖r - p₁‖) (hr₂ : r = p₂ ∨ ‖ζ - p₂‖ < ‖r - p₂‖) :
     ContinuousOn (pochhammerLog p₁ p₂ ζ r) (Icc 0 1) := by
   unfold pochhammerLog
   refine continuousOn_quarterJoin
-    (((circleLog_continuous hr₂).comp (by fun_prop)).continuousOn)
-    ((((circleLog_continuous hr₁).comp (by fun_prop)).const_add _).continuousOn)
-    ((((circleLog_continuous hr₂).comp (by fun_prop)).const_add _).continuousOn)
-    ((((circleLog_continuous hr₁).comp (by fun_prop)).const_add _).continuousOn) ?_ ?_ ?_
+    (((continuous_circleLog hr₂).comp (by fun_prop)).continuousOn)
+    ((((continuous_circleLog hr₁).comp (by fun_prop)).const_add _).continuousOn)
+    ((((continuous_circleLog hr₂).comp (by fun_prop)).const_add _).continuousOn)
+    ((((continuous_circleLog hr₁).comp (by fun_prop)).const_add _).continuousOn) ?_ ?_ ?_
   · norm_num [circleLog_one, circleLog_zero]
     ring
   · norm_num [circleLog_one, circleLog_zero]
@@ -127,6 +138,7 @@ private theorem continuousOn_pochhammerLog {p₁ p₂ ζ r : ℂ}
   · norm_num [circleLog_neg_one, circleLog_zero]
     ring
 
+/-- Exponentiating the Pochhammer lift recovers the shifted path. -/
 private theorem exp_pochhammerLog {p₁ p₂ ζ r : ℂ} (hζ₁ : ζ ≠ p₁) (hζ₂ : ζ ≠ p₂)
     (hr₁ : r = p₁ ∨ ‖ζ - p₁‖ < ‖r - p₁‖) (hr₂ : r = p₂ ∨ ‖ζ - p₂‖ < ‖r - p₂‖) (t : ℝ) :
     cexp (pochhammerLog p₁ p₂ ζ r t) = pochhammerLoop p₁ p₂ ζ t - r := by
@@ -135,10 +147,12 @@ private theorem exp_pochhammerLog {p₁ p₂ ζ r : ℂ} (hζ₁ : ζ ≠ p₁) 
   split_ifs <;> simp [pochhammerArcs, Complex.exp_add, exp_circleLogJump,
     exp_circleLog hζ₁ hr₁, exp_circleLog hζ₂ hr₂]
 
+/-- The Pochhammer lift starts at the principal logarithm. -/
 private theorem pochhammerLog_zero (p₁ p₂ ζ r : ℂ) :
     pochhammerLog p₁ p₂ ζ r 0 = log (ζ - r) := by
   norm_num [pochhammerLog, quarterJoin, circleLog_zero]
 
+/-- The four logarithmic increments cancel at the endpoint. -/
 private theorem pochhammerLog_one (p₁ p₂ ζ r : ℂ) :
     pochhammerLog p₁ p₂ ζ r 1 = log (ζ - r) := by
   norm_num [pochhammerLog, quarterJoin, circleLog_neg_one]

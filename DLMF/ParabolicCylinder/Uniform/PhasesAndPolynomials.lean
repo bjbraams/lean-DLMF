@@ -378,6 +378,15 @@ theorem CylinderLiouvilleGreen.olverOp_X_pow (k : ℝ) (j : ℕ) :
   apply Polynomial.funext; intro x
   simp; ring
 
+/-- Coefficients two indices apart satisfy a linear recurrence for a polynomial
+in the kernel of the Olver operator of order k. -/
+private lemma olver_homog_coeff_relation {k : ℕ} {q : Polynomial ℝ}
+    (hq : (X^2-1)*derivative q-C (k:ℝ)*X*q=0) (n : ℕ) :
+    ((n:ℝ) - k) * q.coeff n - ((n:ℝ)+2) * q.coeff (n+2) = 0 := by
+  have := olver_homog_coeff (k:ℝ) q n
+  rw [hq, coeff_zero] at this
+  linarith
+
 /-- Homogeneous solutions of the Olver operator below the critical degree vanish. -/
 theorem CylinderLiouvilleGreen.olver_homog {k : ℕ} (hk : 1 ≤ k) {q : Polynomial ℝ}
     (hq : (X^2-1)*derivative q-C (k:ℝ)*X*q=0)
@@ -385,7 +394,7 @@ theorem CylinderLiouvilleGreen.olver_homog {k : ℕ} (hk : 1 ≤ k) {q : Polynom
   by_contra hq0
   set d := q.natDegree with hdd
   have hlc : q.coeff d ≠ 0 := by simpa [hdd] using hq0
-  have e := coeff_relation hq d
+  have e := olver_homog_coeff_relation hq d
   have hd2 : q.coeff (d+2) = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
   rw [hd2, mul_zero, sub_zero] at e
   have hdk : d = k := by
@@ -406,7 +415,7 @@ theorem CylinderLiouvilleGreen.olver_homog {k : ℕ} (hk : 1 ≤ k) {q : Polynom
       | succ j ih =>
         intro hj
         have h1 := ih (by omega)
-        have e' := coeff_relation hq (k - 2*(j+1))
+        have e' := olver_homog_coeff_relation hq (k - 2*(j+1))
         rw [show k - 2*(j+1) + 2 = k - 2*j by omega] at e'
         intro h0
         rw [h0, mul_zero, zero_sub, neg_eq_zero, mul_eq_zero] at e'
@@ -421,12 +430,6 @@ theorem CylinderLiouvilleGreen.olver_homog {k : ℕ} (hk : 1 ≤ k) {q : Polynom
     have e0 := olver_homog_coeff_zero (k:ℝ) q
     rw [hq, coeff_zero] at e0
     exact h1 (by linarith)
-where
-  coeff_relation {k : ℕ} {q : Polynomial ℝ} (hq : (X^2-1)*derivative q-C (k:ℝ)*X*q=0) (n : ℕ) :
-      ((n:ℝ) - k) * q.coeff n - ((n:ℝ)+2) * q.coeff (n+2) = 0 := by
-    have := olver_homog_coeff (k:ℝ) q n
-    rw [hq, coeff_zero] at this
-    linarith
 
 /-- Linearity of the Olver operator. -/
 theorem CylinderLiouvilleGreen.olverOp_sub_C_mul (k a : ℝ) (p q : Polynomial ℝ) :

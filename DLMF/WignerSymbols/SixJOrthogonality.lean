@@ -30,13 +30,17 @@ open Finset Complex DLMF.Hypergeometric
 
 namespace DLMF.WignerSymbols
 
+/-- Casimir eigenvalue for a spin. -/
 private def spinCasimir (x : ℚ) : ℝ := (x : ℝ) * ((x : ℝ) + 1)
 
+/-- Dimension weight for a spin. -/
 private def spinWeight (x : ℚ) : ℝ := 2 * (x : ℝ) + 1
 
+/-- Off-diagonal coefficient in the symmetric 6j recurrence. -/
 private def offDiagonal (a b d e x : ℚ) : ℝ :=
   sixJRecursionE b a e d x / (2 * (x : ℝ))
 
+/-- Diagonal coefficient of the 6j recurrence. -/
 private def diagonal (a b d e x : ℚ) : ℝ :=
   if x = 0 then spinCasimir b + spinCasimir e else
     -((spinCasimir a + spinCasimir b - spinCasimir x) *
@@ -44,15 +48,18 @@ private def diagonal (a b d e x : ℚ) : ℝ :=
       2 * (spinCasimir a * spinCasimir d + spinCasimir b * spinCasimir e)) /
       (2 * spinCasimir x)
 
+/-- The first entry of an admissible triad is nonnegative. -/
 private theorem triad_first_nonneg {a b c : ℚ} (h : IsTriad a b c) : 0 ≤ a := by
   have := h.1.nonneg
   have := h.2.1.nonneg
   linarith
 
+/-- Twice the first entry of an admissible triad is a natural number. -/
 private theorem triad_first_halfInteger {a b c : ℚ} (h : IsTriad a b c) :
     IsNatQ (2 * a) :=
   (h.1.add h.2.1).of_eq (by ring)
 
+/-- A spin in an admissible triad belongs to the half-integers up to the sum of the others. -/
 private theorem triad_mem_halfIntegersUpTo {x a b : ℚ} (h : IsTriad x a b) :
     x ∈ halfIntegersUpTo (a + b) := by
   obtain ⟨k, hk⟩ := triad_first_halfInteger h
@@ -64,6 +71,7 @@ private theorem triad_mem_halfIntegersUpTo {x a b : ℚ} (h : IsTriad x a b) :
   have hkfloor : (k : ℤ) ≤ ⌊2 * (a + b)⌋ := Int.le_floor.2 (by exact_mod_cast hb)
   omega
 
+/-- Jacobi recurrence for the 6j symbol at positive spin. -/
 private theorem sixJ_jacobi_pos {a b d e x y : ℚ}
     (h : IsAdmissible6j x b a y e d) (hx : 0 < x) :
     spinWeight x * (spinCasimir y - diagonal a b d e x) * wigner6j x b a y e d =
@@ -78,15 +86,18 @@ private theorem sixJ_jacobi_pos {a b d e x y : ℚ}
   field_simp [hx'.ne', hxp]
   linear_combination hrec
 
+/-- A zero spin forces equality of the other two spins. -/
 private theorem triad_zero_first_eq {a b : ℚ} (h : IsTriad 0 a b) : a = b := by
   have := h.1.nonneg
   have := h.2.1.nonneg
   linarith
 
+/-- A zero spin and two equal nonnegative half-integer spins form an admissible triad. -/
 private theorem triad_zero_pair {b : ℚ} (hb : IsNatQ (2 * b)) : IsTriad 0 b b :=
   ⟨(isNatQ_natCast 0).of_eq (by push_cast; ring),
     (isNatQ_natCast 0).of_eq (by push_cast; ring), hb.of_eq (by ring)⟩
 
+/-- A unit spin and two equal positive half-integer spins form an admissible triad. -/
 private theorem triad_one_pair {b : ℚ} (hb : IsNatQ (2 * b)) (hbpos : 0 < b) :
     IsTriad 1 b b := by
   obtain ⟨n, hn⟩ := hb
@@ -100,10 +111,12 @@ private theorem triad_one_pair {b : ℚ} (hb : IsNatQ (2 * b)) (hbpos : 0 < b) :
   push_cast
   linarith
 
+/-- Reorientation of the 6j symbol by the column and flip symmetries. -/
 private theorem wigner6j_flip_first_then_last (x b a y e d : ℚ) :
     wigner6j x b a y e d = wigner6j y a e x d b := by
   rw [wigner6j_flip_first_two x b a y e d, wigner6j_swap_columns_two_three]
 
+/-- Explicit value of the off-diagonal coefficient adjacent to spin zero. -/
 private theorem sixJ_jacobi_zero_coefficient (b e : ℚ) :
     offDiagonal b b e e 1 = 2 * Real.sqrt (spinCasimir b * spinCasimir e) := by
   simp only [offDiagonal, sixJRecursionE_def, spinCasimir, Rat.cast_one]
@@ -115,21 +128,25 @@ private theorem sixJ_jacobi_zero_coefficient (b e : ℚ) :
       rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]]
   ring
 
+/-- The Casimir eigenvalue is nonnegative for nonnegative spin. -/
 private theorem spinCasimir_nonneg {a : ℚ} (ha : 0 ≤ a) : 0 ≤ spinCasimir a := by
   have : (0 : ℝ) ≤ a := by exact_mod_cast ha
   unfold spinCasimir
   positivity
 
+/-- The Casimir eigenvalue is positive for positive spin. -/
 private theorem spinCasimir_pos {a : ℚ} (ha : 0 < a) : 0 < spinCasimir a := by
   have : (0 : ℝ) < a := by exact_mod_cast ha
   unfold spinCasimir
   positivity
 
+/-- The dimension weight is positive for nonnegative spin. -/
 private theorem spinWeight_pos {a : ℚ} (ha : 0 ≤ a) : 0 < spinWeight a := by
   have : (0 : ℝ) ≤ a := by exact_mod_cast ha
   unfold spinWeight
   positivity
 
+/-- Jacobi recurrence for the 6j symbol at the zero-spin endpoint. -/
 private theorem sixJ_jacobi_zero {a b d e y : ℚ}
     (h : IsAdmissible6j 0 b a y e d) :
     spinWeight 0 * (spinCasimir y - diagonal a b d e 0) * wigner6j 0 b a y e d =
@@ -187,6 +204,7 @@ private theorem sixJ_jacobi_zero {a b d e y : ℚ}
   simp only [spinCasimir]
   ring
 
+/-- Jacobi recurrence for the 6j symbol including the zero-spin endpoint. -/
 private theorem sixJ_jacobi {a b d e x y : ℚ}
     (h : IsAdmissible6j x b a y e d) :
     spinWeight x * (spinCasimir y - diagonal a b d e x) * wigner6j x b a y e d =
@@ -196,6 +214,7 @@ private theorem sixJ_jacobi {a b d e x y : ℚ}
   · exact sixJ_jacobi_zero h
   · exact sixJ_jacobi_pos h hx
 
+/-- Index shift interchanging adjacent terms in a finite weighted pairing. -/
 private theorem sum_adjacent_mul_swap (S : Finset ℚ) (C f g : ℚ → ℝ)
     (hf : ∀ x ∉ S, f x = 0) (hg : ∀ x ∉ S, g x = 0) :
     (∑ x ∈ S, C (x + 1) * f (x + 1) * g x) = ∑ x ∈ S, C x * g (x - 1) * f x := by
@@ -228,6 +247,7 @@ private theorem sum_adjacent_mul_swap (S : Finset ℚ) (C f g : ℚ → ℝ)
       · rfl
       · rw [hg _ h, mul_zero, zero_mul]
 
+/-- Distinct nonnegative spins have distinct Casimir eigenvalues. -/
 private theorem spinCasimir_ne {a b : ℚ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a ≠ b) :
     spinCasimir a ≠ spinCasimir b := by
   have ha' : (0 : ℝ) ≤ a := by exact_mod_cast ha
@@ -240,6 +260,7 @@ private theorem spinCasimir_ne {a b : ℚ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 
   · exact hab (by exact_mod_cast (sub_eq_zero.mp h₁))
   · linarith
 
+/-- Orthogonality of solutions of the finite Jacobi recurrence at distinct eigenvalues. -/
 private theorem pairwise_of_jacobi (S : Finset ℚ) (C D f g : ℚ → ℝ)
     {α β : ℝ} (hαβ : α ≠ β) (hf₀ : ∀ x ∉ S, f x = 0) (hg₀ : ∀ x ∉ S, g x = 0)
     (hf : ∀ x ∈ S, spinWeight x * (α - D x) * f x =
@@ -261,10 +282,12 @@ private theorem pairwise_of_jacobi (S : Finset ℚ) (C D f g : ℚ → ℝ)
       rw [sum_adjacent_mul_swap S C f g hf₀ hg₀, sum_adjacent_mul_swap S C g f hg₀ hf₀]
       ring
 
+/-- Finite set of intermediate spins allowed by the two triad constraints. -/
 private def allowedSpins (a b d e : ℚ) : Finset ℚ := by
   classical
   exact (halfIntegersUpTo (a + b)).filter fun x => IsTriad x b a ∧ IsTriad x e d
 
+/-- Membership in the allowed spins is equivalent to the two triad constraints. -/
 private theorem mem_allowedSpins {a b d e x : ℚ} :
     x ∈ allowedSpins a b d e ↔ IsTriad x b a ∧ IsTriad x e d := by
   simp only [allowedSpins, Finset.mem_filter]
@@ -273,20 +296,24 @@ private theorem mem_allowedSpins {a b d e x : ℚ} :
   · intro h
     exact ⟨triad_mem_halfIntegersUpTo h.1.symm23, h⟩
 
+/-- Admissibility of a 6j symbol is equivalent to the two intermediate spins being allowed. -/
 private theorem sixJ_admissible_iff {a b d e x y : ℚ} :
     IsAdmissible6j x b a y e d ↔
       x ∈ allowedSpins a b d e ∧ y ∈ allowedSpins a e d b := by
   simp only [mem_allowedSpins, IsAdmissible6j]
   tauto
 
+/-- The symbol vanishes outside the allowed left spins. -/
 private theorem sixJ_zero_of_not_allowed_left {a b d e x y : ℚ}
     (hx : x ∉ allowedSpins a b d e) : wigner6j x b a y e d = 0 :=
   wigner6j_of_not (fun h => hx (sixJ_admissible_iff.mp h).1)
 
+/-- The symbol vanishes outside the allowed right spins. -/
 private theorem sixJ_zero_of_not_allowed_right {a b d e x y : ℚ}
     (hy : y ∉ allowedSpins a e d b) : wigner6j x b a y e d = 0 :=
   wigner6j_of_not (fun h => hy (sixJ_admissible_iff.mp h).2)
 
+/-- Distinct 6j columns are orthogonal with the spin weights. -/
 private theorem sixJ_orthogonal_columns {a b d e y z : ℚ}
     (hy : y ∈ allowedSpins a e d b) (hz : z ∈ allowedSpins a e d b) (hyz : y ≠ z) :
     ∑ x ∈ allowedSpins a b d e, spinWeight x * wigner6j x b a y e d * wigner6j x b a z e d = 0 := by
@@ -298,12 +325,14 @@ private theorem sixJ_orthogonal_columns {a b d e y z : ℚ}
   · exact fun _ hx => sixJ_jacobi (sixJ_admissible_iff.mpr ⟨hx, hy⟩)
   · exact fun _ hx => sixJ_jacobi (sixJ_admissible_iff.mpr ⟨hx, hz⟩)
 
+/-- Distinct 6j rows are orthogonal with the spin weights. -/
 private theorem sixJ_orthogonal_rows {a b d e x z : ℚ}
     (hx : x ∈ allowedSpins a b d e) (hz : z ∈ allowedSpins a b d e) (hxz : x ≠ z) :
     ∑ y ∈ allowedSpins a e d b, spinWeight y * wigner6j x b a y e d * wigner6j z b a y e d = 0 := by
   simpa only [wigner6j_flip_first_two x b a, wigner6j_flip_first_two z b a] using
     (sixJ_orthogonal_columns (a := a) (b := e) (d := d) (e := b) hx hz hxz)
 
+/-- Row and column normalization factors agree after multiplication by the common entry. -/
 private theorem rowNorm_mul_eq_colNorm_mul (X Y : Finset ℚ) (F : ℚ → ℚ → ℝ)
     (hrow : ∀ x ∈ X, ∀ z ∈ X, x ≠ z →
       ∑ y ∈ Y, spinWeight y * F x y * F z y = 0)
@@ -336,8 +365,10 @@ private theorem rowNorm_mul_eq_colNorm_mul (X Y : Finset ℚ) (F : ℚ → ℚ �
       · intro z hz hne
         rw [hcol y hy z hz hne.symm, mul_zero]
 
+/-- Half of a natural number regarded as a rational spin. -/
 private def halfNat (n : ℕ) : ℚ := (n : ℚ) / 2
 
+/-- Every index up to the smaller truncation bound gives an allowed spin at saturation. -/
 private theorem mem_allowedSpins_saturation {n m p q r : ℕ} (hn : r ≤ n) (hm : r ≤ m) :
     halfNat (p + q) + r ∈ allowedSpins (halfNat n) (halfNat (n + p + q))
       (halfNat (m + p)) (halfNat (m + q)) := by
@@ -346,6 +377,7 @@ private theorem mem_allowedSpins_saturation {n m p q r : ℕ} (hn : r ≤ n) (hm
     ⟨⟨q + r, ?_⟩, ⟨p + r, ?_⟩, ⟨m - r, ?_⟩⟩⟩ <;>
     simp only [halfNat, Nat.cast_add, Nat.cast_sub hn, Nat.cast_sub hm] <;> ring
 
+/-- Enumeration of all allowed spins in the saturated parametrization. -/
 private theorem allowedSpins_saturation (n m p q : ℕ) :
     allowedSpins (halfNat n) (halfNat (n + p + q)) (halfNat (m + p)) (halfNat (m + q)) =
       (range (min n m + 1)).image (fun r : ℕ => halfNat (p + q) + r) := by
@@ -370,6 +402,7 @@ private theorem allowedSpins_saturation (n m p q : ℕ) :
     have h := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
     exact mem_allowedSpins_saturation (h.trans (min_le_left _ _)) (h.trans (min_le_right _ _))
 
+/-- The endpoint spin on the right is allowed in the saturated parametrization. -/
 private theorem mem_allowedSpins_saturation_right (n m p q : ℕ) :
     halfNat n + halfNat (m + q) ∈ allowedSpins (halfNat n) (halfNat (m + q))
       (halfNat (m + p)) (halfNat (n + p + q)) := by
@@ -378,12 +411,14 @@ private theorem mem_allowedSpins_saturation_right (n m p q : ℕ) :
     ⟨⟨n + q, ?_⟩, ⟨m, ?_⟩, ⟨p, ?_⟩⟩⟩ <;>
     simp only [halfNat, Nat.cast_add, Nat.cast_zero] <;> ring
 
+/-- An ordered difference of natural-valued rationals is natural-valued. -/
 private theorem isNatQ_sub_of_le {x y : ℚ} (hx : IsNatQ x) (hy : IsNatQ y) (hle : y ≤ x) :
     IsNatQ (x - y) := by
   obtain ⟨m, rfl⟩ := hx
   obtain ⟨n, rfl⟩ := hy
   exact ⟨m - n, (Nat.cast_sub (by exact_mod_cast hle)).symm⟩
 
+/-- Natural parameters for the allowed spins in a saturated column. -/
 private theorem allowedSpins_sat_reparam {a b d e y : ℚ}
     (hy : y ∈ allowedSpins a e d b) (h₁ : a + e ≤ b + d) (h₂ : d - e ≤ b - a) :
     ∃ n m p q : ℕ, a = halfNat n ∧ b = halfNat (n + p + q) ∧
@@ -402,11 +437,13 @@ private theorem allowedSpins_sat_reparam {a b d e y : ℚ}
   obtain ⟨q, hQ⟩ := hqs
   refine ⟨n, m, p, q, ?_, ?_, ?_, ?_⟩ <;> simp only [halfNat, Nat.cast_add] <;> linarith
 
+/-- Common factorial scale for the saturated weights. -/
 private def saturationScale (n m p q : ℕ) : ℝ :=
   ((n + m + p + q + 1).factorial : ℝ) * (n + q).factorial * n.factorial *
       m.factorial * (m + q).factorial /
     ((n + m + q).factorial * p.factorial)
 
+/-- Factorial weight of a term in the norm of the saturated column. -/
 private def saturationWeight (n m p q r : ℕ) : ℝ :=
   ((p + q + 2 * r + 1 : ℕ) : ℝ) * saturationScale n m p q *
     ((p + q + r).factorial : ℝ) * (p + r).factorial *
@@ -414,12 +451,14 @@ private def saturationWeight (n m p q r : ℕ) : ℝ :=
     ((r.factorial : ℝ) * (q + r).factorial *
       (n + p + q + r + 1).factorial * (m + p + q + r + 1).factorial)
 
+/-- Hypergeometric coefficient corresponding to a saturated weight. -/
 private def saturationCoeff (n m p q r : ℕ) : ℂ :=
   let A : ℂ := (p + q + 1 : ℕ)
   let B : ℂ := (p + 1 : ℕ)
   generalizedHypergeometricCoeff {A, A / 2 + 1, B, -(m : ℂ), -(n : ℂ)}
     {A / 2, ((q + 1 : ℕ) : ℂ), ((m + p + q + 2 : ℕ) : ℂ), ((n + p + q + 2 : ℕ) : ℂ)} r
 
+/-- Rising factorial of a positive integer as a factorial quotient. -/
 private theorem pochhammer_nat_succ (n r : ℕ) :
     pochhammer ((n + 1 : ℕ) : ℂ) r = ((n + r).factorial : ℂ) / n.factorial := by
   have H (t : ℕ) : pochhammer (1 + (n : ℂ)) t = ((n + t).factorial : ℂ) / n.factorial := by
@@ -431,11 +470,13 @@ private theorem pochhammer_nat_succ (n r : ℕ) :
       ring
   simpa only [Nat.cast_add, Nat.cast_one, add_comm (n : ℂ)] using H r
 
+/-- A complex number with positive real part avoids the nonpositive integers. -/
 private theorem re_nat_sub_ne_neg (z : ℂ) (h : 0 < z.re) (r : ℕ) : z ≠ -(r : ℂ) := by
   intro H
   rw [H, neg_re, natCast_re] at h
   linarith [Nat.cast_nonneg (α := ℝ) r]
 
+/-- Factorial ratio expression for the saturated hypergeometric coefficient. -/
 private theorem saturationCoeff_eq_ratios (n m p q r : ℕ) :
     saturationCoeff n m p q r =
       (((p + q + 1 : ℕ) : ℂ) + 2 * (r : ℂ)) / ((p + q + 1 : ℕ) : ℂ) *
@@ -475,6 +516,7 @@ private theorem saturationCoeff_eq_ratios (n m p q r : ℕ) :
             pochhammer ((n + p + q + 2 : ℕ) : ℂ) r * r.factorial)) := by ring
     _ = _ := mul_div_mul_left _ _ hc
 
+/-- Evaluation of the terminating sum of saturated coefficients. -/
 private theorem saturationCoeff_sum (n m p q : ℕ) :
     ∑ r ∈ range (n + 1), saturationCoeff n m p q r =
       (((n + p + q + 1).factorial : ℂ) / (p + q + 1).factorial) *
@@ -515,6 +557,7 @@ private theorem saturationCoeff_sum (n m p q : ℕ) :
   simpa only [generalizedHypergeometricTruncated, one_pow, mul_one, saturationCoeff, A, B, C,
     Nat.add_left_comm n, Nat.add_comm n, Nat.add_assoc] using H
 
+/-- Negative integer rising factorial in terms of a reciprocal factorial. -/
 private theorem pochhammer_neg_nat_eq_invFactorial (n r : ℕ) :
     pochhammer (-(n : ℂ)) r = (-1 : ℂ) ^ r * n.factorial *
       (ratInvFactorial ((n : ℚ) - r) : ℂ) := by
@@ -525,9 +568,11 @@ private theorem pochhammer_neg_nat_eq_invFactorial (n r : ℕ) :
   · have hlt : (n : ℚ) < r := by exact_mod_cast Nat.lt_of_not_ge hr
     rw [ite_eq_right hr, ratInvFactorial_of_neg (sub_neg.2 hlt), ofReal_zero, mul_zero]
 
+/-- A natural factorial cast to the complex numbers is nonzero. -/
 private theorem cast_factorial_ne_zero (n : ℕ) : (n.factorial : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
 
+/-- Evaluation of the initial saturated weight. -/
 private theorem saturationWeight_zero (n m p q : ℕ) :
     saturationWeight n m p q 0 =
       ((p + q + 1).factorial : ℝ) * (n + q).factorial * (m + q).factorial /
@@ -539,6 +584,7 @@ private theorem saturationWeight_zero (n m p q : ℕ) :
   push_cast
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)]
 
+/-- A saturated weight is the initial weight times the hypergeometric coefficient. -/
 private theorem saturationWeight_eq_coeff (n m p q r : ℕ) :
     (saturationWeight n m p q r : ℂ) =
       (saturationWeight n m p q 0 : ℂ) * saturationCoeff n m p q r := by
@@ -565,6 +611,7 @@ private theorem saturationWeight_eq_coeff (n m p q r : ℕ) :
     (((p + q + 1 : ℕ) : ℂ)) + 2 * (r : ℂ) by push_cast; ring]
   field_simp (disch := first | exact hpq | simp [Nat.factorial_ne_zero])
 
+/-- The saturated weights sum to one. -/
 private theorem saturationWeight_sum (n m p q : ℕ) :
     ∑ r ∈ range (min n m + 1), saturationWeight n m p q r = 1 := by
   have H : (∑ r ∈ range (min n m + 1), saturationWeight n m p q r) =
@@ -591,11 +638,13 @@ private theorem saturationWeight_sum (n m p q : ℕ) :
   apply div_self
   repeat' first | apply mul_ne_zero | exact cast_factorial_ne_zero _
 
+/-- Symmetry putting a 6j symbol in the ordering used for saturation. -/
 private theorem sixJ_to_saturation (a b d e x y : ℚ) :
     wigner6j x b a y e d = wigner6j d b y a e x := by
   rw [wigner6j_swap_columns_two_three x b a y e d, wigner6j_flip_first_two,
     wigner6j_swap_columns, wigner6j_swap_columns_two_three]
 
+/-- Squared 6j symbol with one saturated triangle in factorial form. -/
 private theorem wigner6j_saturation_square (n m p q r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     let a := halfNat n
     let b := halfNat (n + p + q)
@@ -679,15 +728,18 @@ private theorem wigner6j_saturation_square (n m p q r : ℕ) (hn : r ≤ n) (hm 
   push_cast
   ring
 
+/-- Each saturated weight in the summation range is positive. -/
 private theorem saturationWeight_pos {n m p q r : ℕ} (hn : r ≤ n) (hm : r ≤ m) :
     0 < saturationWeight n m p q r := by
   rw [saturationWeight, saturationScale, ← Nat.cast_sub hn, ← Nat.cast_sub hm,
     ratInvFactorial_natCast, ratInvFactorial_natCast]
   positivity
 
+/-- Weighted squared column norm including the spin weight of its column index. -/
 private def sixJColumnNorm (a b d e y : ℚ) : ℝ :=
   spinWeight y * ∑ x ∈ allowedSpins a b d e, spinWeight x * wigner6j x b a y e d ^ 2
 
+/-- The saturated column is normalized and has no zero entries at allowed spins. -/
 private theorem saturatedColumn_normalized {a b d e y₀ : ℚ}
     (hy₀ : y₀ ∈ allowedSpins a e d b) (h₁ : a + e ≤ b + d) (h₂ : d - e ≤ b - a) :
     let y := a + e
@@ -717,17 +769,20 @@ private theorem saturatedColumn_normalized {a b d e y₀ : ℚ}
     simp only [hzero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero] at he
     exact (ne_of_gt (saturationWeight_pos (p := p) (q := q) hn hm)) he.symm
 
+/-- Swapping the entries in both spin pairs preserves the allowed spins. -/
 private theorem allowedSpins_swap_pair (a b d e : ℚ) :
     allowedSpins a b d e = allowedSpins b a e d := by
   ext x
   simp only [mem_allowedSpins]
   exact ⟨fun h => ⟨h.1.symm23, h.2.symm23⟩, fun h => ⟨h.1.symm23, h.2.symm23⟩⟩
 
+/-- Interchanging the two spin pairs preserves the allowed spins. -/
 private theorem allowedSpins_flip_pair (a b d e : ℚ) :
     allowedSpins a b d e = allowedSpins d e a b := by
   ext x
   simp only [mem_allowedSpins, and_comm]
 
+/-- Transport of a normalized saturated column along symmetries preserving the allowed sets. -/
 private theorem saturatedColumn_transport {a b d e a' b' d' e' y : ℚ}
     (hX : allowedSpins a b d e = allowedSpins a' b' d' e')
     (hY : allowedSpins a e d b = allowedSpins a' e' d' b')
@@ -738,6 +793,7 @@ private theorem saturatedColumn_transport {a b d e a' b' d' e' y : ℚ}
       ∀ x ∈ allowedSpins a b d e, wigner6j x b a y e d ≠ 0 := by
   simpa only [sixJColumnNorm, hX, hY, hF] using H
 
+/-- When the first pair sum is smaller it supplies a normalized saturated column. -/
 private theorem saturatedColumn_of_le {a b d e y₀ : ℚ}
     (hy₀ : y₀ ∈ allowedSpins a e d b) (h₁ : a + e ≤ b + d) :
     let y := a + e
@@ -756,6 +812,7 @@ private theorem saturatedColumn_of_le {a b d e y₀ : ℚ}
       (by linarith : e + a ≤ d + b) (le_of_not_ge h₂)
     simpa only [add_comm a e] using H
 
+/-- Existence of a normalized column with no zeros on the allowed spins. -/
 private theorem saturatedColumn_exists {a b d e y₀ : ℚ}
     (hy₀ : y₀ ∈ allowedSpins a e d b) :
     ∃ y ∈ allowedSpins a e d b, sixJColumnNorm a b d e y = 1 ∧
@@ -768,6 +825,7 @@ private theorem saturatedColumn_exists {a b d e y₀ : ℚ}
   · exact wigner6j_swap_columns_two_three x b a (b + d) e d
   · exact saturatedColumn_of_le (hY ▸ hy₀) (le_of_not_ge h₁)
 
+/-- Every allowed column has unit weighted squared norm. -/
 private theorem sixJColumnNorm_eq_one {a b d e y : ℚ} (hy : y ∈ allowedSpins a e d b) :
     sixJColumnNorm a b d e y = 1 := by
   obtain ⟨v, hv, hnv, hvne⟩ := saturatedColumn_exists hy
@@ -792,6 +850,7 @@ private theorem sixJColumnNorm_eq_one {a b d e y : ℚ} (hy : y ∈ allowedSpins
   · simpa only [wigner6j_flip_first_two u b a] using hune y hy
   · simpa only [huOne, one_mul, mul_one] using (hId hu hy).symm
 
+/-- Orthogonality identity for 6j symbols with allowed intermediate spins. -/
 private theorem sixJ_orthogonality_allowed {a b d e y : ℚ}
     (hy : y ∈ allowedSpins a e d b) (z : ℚ) :
     ∑ x ∈ halfIntegersUpTo (a + b),
@@ -819,6 +878,7 @@ private theorem sixJ_orthogonality_allowed {a b d e y : ℚ}
       · rw [sixJ_orthogonal_columns hy hz hyz, mul_zero]
       · simp only [sixJ_zero_of_not_allowed_right hz, mul_zero, Finset.sum_const_zero]
 
+/-- Interchange of the first and third columns preserves the 6j symbol. -/
 private theorem wigner6j_swap_columns_one_three (j₁ j₂ j₃ l₁ l₂ l₃ : ℚ) :
     wigner6j j₁ j₂ j₃ l₁ l₂ l₃ = wigner6j j₃ j₂ j₁ l₃ l₂ l₁ := by
   rw [wigner6j_swap_columns j₁ j₂ j₃ l₁ l₂ l₃, wigner6j_swap_columns_two_three,

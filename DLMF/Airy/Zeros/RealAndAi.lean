@@ -378,7 +378,7 @@ theorem airyAi_real_zeros_negative {x : ℝ} (hx : DLMF.Airy.Real.airyAi x = 0) 
 theorem phaseZeroData_airyAi : PhaseZeroData DLMF.Airy.Real.airyAi airyPhase 0 := by
   have hπ := Real.pi_pos
   have h0 : airyPhase 0 = π / 6 := by simp [airyPhase]
-  refine ⟨airyPhase_continuous, airy_phase_monotone, tendsto_airyPhase_atBot, ?_, ?_, ?_,
+  refine ⟨continuous_airyPhase, monotone_airy_phase, tendsto_airyPhase_atBot, ?_, ?_, ?_,
     fun x hx => airyAi_real_zeros_negative hx⟩
   · rw [h0]; positivity
   · rw [h0]; linarith
@@ -440,7 +440,7 @@ theorem phaseZeroData_airyAiDeriv : PhaseZeroData DLMF.Airy.Real.airyAiDeriv
     airyDerivPhase (-π) := by
   have hπ := Real.pi_pos
   have h0 : airyDerivPhase 0 = -π / 6 := by simp [airyDerivPhase]
-  refine ⟨airyDerivPhase_continuous, airy_derivPhase_monotone, tendsto_airyDerivPhase_atBot,
+  refine ⟨continuous_airyDerivPhase, monotone_airy_derivPhase, tendsto_airyDerivPhase_atBot,
     ?_, ?_, ?_, fun x hx => airyAiDeriv_real_zeros_negative hx⟩
   · rw [h0]; linarith
   · rw [h0]; linarith
@@ -485,7 +485,7 @@ theorem airyBi_real_zeros_negative {x : ℝ} (hx : DLMF.Airy.Real.airyBi x = 0) 
 theorem phaseZeroData_airyBi : PhaseZeroData DLMF.Airy.Real.airyBi airyPhase (-(π / 2)) := by
   have hπ := Real.pi_pos
   have h0 : airyPhase 0 = π / 6 := by simp [airyPhase]
-  refine ⟨airyPhase_continuous, airy_phase_monotone, tendsto_airyPhase_atBot, ?_, ?_, ?_,
+  refine ⟨continuous_airyPhase, monotone_airy_phase, tendsto_airyPhase_atBot, ?_, ?_, ?_,
     fun x hx => airyBi_real_zeros_negative hx⟩
   · rw [h0]; linarith
   · rw [h0]; linarith
@@ -535,7 +535,7 @@ theorem phaseZeroData_airyBiDeriv : PhaseZeroData DLMF.Airy.Real.airyBiDeriv air
     (-(π / 2)) := by
   have hπ := Real.pi_pos
   have h0 : airyDerivPhase 0 = -π / 6 := by simp [airyDerivPhase]
-  refine ⟨airyDerivPhase_continuous, airy_derivPhase_monotone, tendsto_airyDerivPhase_atBot,
+  refine ⟨continuous_airyDerivPhase, monotone_airy_derivPhase, tendsto_airyDerivPhase_atBot,
     ?_, ?_, ?_, fun x hx => airyBiDeriv_real_zeros_negative hx⟩
   · rw [h0]; linarith
   · rw [h0]; linarith

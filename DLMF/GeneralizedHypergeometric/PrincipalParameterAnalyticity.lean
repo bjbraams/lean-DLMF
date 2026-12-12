@@ -27,8 +27,10 @@ open scoped Topology ComplexOrder
 
 namespace DLMF.Hypergeometric
 
+/-- The pair of ordered upper and lower parameter vectors. -/
 private abbrev ParameterVector (p q : ℕ) := (Fin p → ℂ) × (Fin q → ℂ)
 
+/-- Regularization gives differentiability in the parameter vectors. -/
 private theorem differentiable_regularizedHGFun_parameters {p q : ℕ} (h : p ≤ q + 1)
     (z : ℂ) (hz : p = q + 1 → ‖z‖ < 1) :
     Differentiable ℂ (fun P : ParameterVector p q =>
@@ -38,11 +40,13 @@ private theorem differentiable_regularizedHGFun_parameters {p q : ℕ} (h : p �
   exact ((analyticAt_regularizedHGFun_joint h (P, z) hz).comp
     (f := fun Q : ParameterVector p q => (Q, z)) hc).differentiableAt
 
+/-- The principal branch locally agrees with the defining series in the unit disk. -/
 private theorem eventuallyEq_principal_series_on_disk (a b : Multiset ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
     regularizedGeneralizedHypergeometric a b =ᶠ[𝓝 z] regularizedHGFun a b := by
   filter_upwards [isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr hz)] with w hw
   exact regularizedGeneralizedHypergeometric_eq_series (mem_ball_zero_iff.mp hw)
 
+/-- The principal branch is differentiable in the parameters on the cut plane. -/
 private theorem differentiable_principal_parameters_on_cutPlane (q : ℕ) {z : ℂ}
     (hz : z ∈ cutPlane) (hz₀ : z ≠ 0) :
     Differentiable ℂ (fun P : ParameterVector (q + 1) q =>
@@ -83,6 +87,7 @@ private theorem differentiable_principal_parameters_on_cutPlane (q : ℕ) {z : �
       (by simp [parametersOfFin]) _ (hcut t ht)
   simpa only [F, h₁] using generalizedContinued_parameter_entire γ hc hs h₀ F hF
 
+/-- The upper boundary branch retains differentiability in the parameters. -/
 private theorem differentiable_principal_parameters_upper_side (q : ℕ) {x : ℝ} (hx : 1 < x) :
     Differentiable ℂ (fun P : ParameterVector (q + 1) q =>
       regularizedGeneralizedHypergeometric (parametersOfFin P.1) (parametersOfFin P.2) x) := by

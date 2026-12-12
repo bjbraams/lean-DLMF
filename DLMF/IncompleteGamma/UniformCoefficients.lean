@@ -165,7 +165,7 @@ theorem IncompleteGammaUniform.tendsto_etaQuot :
     _ ≤ ‖w‖ * ‖w‖^2 := by nlinarith [norm_nonneg w]
 
 /-- The factor `2(e^w-1-w)/w²`, filled in by `1` at the origin, is entire. -/
-theorem IncompleteGammaUniform.gammaEtaFactor_differentiable : Differentiable ℂ gammaEtaFactor := by
+theorem IncompleteGammaUniform.differentiable_gammaEtaFactor : Differentiable ℂ gammaEtaFactor := by
   have hne : ∀ w : ℂ, w ≠ 0 → gammaEtaFactor =ᶠ[𝓝 w] fun v => 2*(exp v-1-v)/v^2 := by
     intro w hw
     filter_upwards [isOpen_compl_singleton.mem_nhds hw] with v hv
@@ -230,10 +230,10 @@ theorem IncompleteGammaUniform.gammaEtaFactor_ne_zero {w : ℂ}
       (pow_ne_zero 2 h0)
 
 /-- The logarithmic derivative of the factor is holomorphic on the strip. -/
-theorem IncompleteGammaUniform.logDeriv_differentiableOn :
+theorem IncompleteGammaUniform.differentiableOn_logDeriv :
     DifferentiableOn ℂ (fun t => deriv gammaEtaFactor t/gammaEtaFactor t)
         IncompleteGammaUniform.strip := by
-  have hd := IncompleteGammaUniform.gammaEtaFactor_differentiable
+  have hd := IncompleteGammaUniform.differentiable_gammaEtaFactor
   have hdd : Differentiable ℂ (deriv gammaEtaFactor) := fun w =>
     ((hd.differentiableOn.analyticOnNhd isOpen_univ).deriv w (mem_univ w)).differentiableAt
   exact (hdd.differentiableOn).div hd.differentiableOn fun w hw =>
@@ -250,14 +250,14 @@ theorem IncompleteGammaUniform.hasDerivAt_etaPrimitive {w : ℂ}
   rw [he]
   exact Complex.starPrim_hasDerivAt IncompleteGammaUniform.strip_isOpen
       (IncompleteGammaUniform.strip_convex.starConvex IncompleteGammaUniform.zero_mem_strip)
-    IncompleteGammaUniform.logDeriv_differentiableOn hw
+    IncompleteGammaUniform.differentiableOn_logDeriv hw
 
 /-- `exp` of the primitive of the logarithmic derivative recovers the factor on the strip. -/
 theorem IncompleteGammaUniform.exp_etaPrimitive {w : ℂ} (hw : w ∈ IncompleteGammaUniform.strip) :
     exp (primitive (fun t => deriv gammaEtaFactor t/gammaEtaFactor t) w) = gammaEtaFactor w := by
   set P := primitive (fun t => deriv gammaEtaFactor t/gammaEtaFactor t)
   set f := gammaEtaFactor
-  have hf := IncompleteGammaUniform.gammaEtaFactor_differentiable
+  have hf := IncompleteGammaUniform.differentiable_gammaEtaFactor
   have hD : ∀ v ∈ IncompleteGammaUniform.strip, HasDerivAt (fun v => f v * exp (-P v)) 0 v := by
     intro v hv
     have h1 := (hf v).hasDerivAt

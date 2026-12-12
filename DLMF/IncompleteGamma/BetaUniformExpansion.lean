@@ -33,6 +33,7 @@ open scoped Real Topology
 
 namespace DLMF.Statistical.IncompleteBetaUniform
 
+/-- Evaluate the beta density in the inverse eta coordinate. -/
 private theorem betaDensity_etaInverse_eq {s t w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     let x := Real.betaEtaInverse s w
     x ^ (t * s - 1) * (1 - x) ^ (t * (1 - s) - 1) =
@@ -54,12 +55,15 @@ private theorem betaDensity_etaInverse_eq {s t w : ℝ} (hs : 0 < s) (hs1 : s < 
     Real.rpow_sub_one hx.ne', Real.rpow_sub_one hx'.ne']
   field_simp [(Real.rpow_pos_of_pos hs (t * s)).ne', (Real.rpow_pos_of_pos hs' _).ne']
 
+/-- Regularized incomplete beta function in the uniform coordinate. -/
 private def betaUniformCDF (t s w : ℝ) : ℝ :=
   TauCeti.regularizedIncompleteBeta (t * s) (t * (1 - s)) (Real.betaEtaInverse s w)
 
+/-- Normalization of the beta integral after the uniform substitution. -/
 private def betaUniformPrefactor (t s : ℝ) : ℝ :=
   s ^ (t * s) * (1 - s) ^ (t * (1 - s)) / ProbabilityTheory.beta (t * s) (t * (1 - s))
 
+/-- Differentiate the distribution function in the uniform coordinate. -/
 private theorem hasDerivAt_betaUniformCDF {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (hs1 : s < 1)
     (w : ℝ) :
     HasDerivAt (betaUniformCDF t s)
@@ -75,6 +79,7 @@ private theorem hasDerivAt_betaUniformCDF {t s : ℝ} (ht : 0 < t) (hs : 0 < s) 
   unfold betaUniformPrefactor betaUniformInitialAmplitude
   ring
 
+/-- Endpoint limits of the transformed beta distribution. -/
 private theorem betaUniformCDF_limits {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (hs1 : s < 1) :
     Tendsto (betaUniformCDF t s) atBot (𝓝 0) ∧ Tendsto (betaUniformCDF t s) atTop (𝓝 1) := by
   have ha := mul_pos ht hs
@@ -86,6 +91,7 @@ private theorem betaUniformCDF_limits {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (hs1
   rw [TauCeti.regularizedIncompleteBeta_eq_one_of_one_le ha.le hb le_rfl] at hh
   exact ⟨hl, hh⟩
 
+/-- Represent the transformed beta probability by Gaussian integrals. -/
 private theorem betaUniformCDF_gaussian {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (hs1 : s < 1)
     (hI : Integrable (fun w : ℝ => gaussianWeight t w * betaUniformInitialAmplitude (s, w)))
     (w : ℝ) :
@@ -117,12 +123,14 @@ private theorem betaUniformCDF_gaussian {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (h
   rw [integral_const_mul] at hL
   rw [← hL, mul_assoc, mul_comm (∫ v in Iic w, f v), ← mul_assoc, hW, one_mul]
 
+/-- Scaled error of the uniform Gaussian approximation. -/
 private def betaUniformScaled (t s w : ℝ) : ℂ :=
   let x := Real.betaEtaInverse s w
   Real.sqrt (2 * π * t) * Real.exp (t * w ^ 2 / 2) *
     (regularizedIncompleteBeta (t * s) (t * (1 - s)) x -
       DLMF.Confluent.erfc (-w * Real.sqrt (t / 2)) / 2)
 
+/-- Express the real scaled error by normalized Gaussian integrals. -/
 private theorem real_scaled_betaUniformCDF_gaussian {t s : ℝ}
     (ht : 0 < t) (hs : 0 < s) (hs1 : s < 1)
     (hI : Integrable (fun w : ℝ => gaussianWeight t w * betaUniformInitialAmplitude (s, w)))
@@ -154,6 +162,7 @@ private theorem real_scaled_betaUniformCDF_gaussian {t s : ℝ}
   field_simp [hw, (gaussianMass_pos ht).ne', (gaussianWeight_pos t w).ne']
 
 set_option maxHeartbeats 600000 in
+/-- Complex form of the Gaussian representation of the scaled error. -/
 private theorem betaUniformScaled_gaussian {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (hs1 : s < 1)
     (hI : Integrable (fun w : ℝ => gaussianWeight t w * betaUniformInitialAmplitude (s, w)))
     (w : ℝ) :
@@ -182,6 +191,7 @@ private theorem betaUniformScaled_gaussian {t s : ℝ} (ht : 0 < t) (hs : 0 < s)
   rw [he', harg, DLMF.Confluent.erfc_ofReal]
   simpa only [ofReal_mul, ofReal_sub, ofReal_div, ofReal_ofNat] using H
 
+/-- Uniform amplitude and quotient estimates for Gaussian integration. -/
 private theorem betaUniformAmplitudeFamily {δ : ℝ} (hδ : 0 < δ) :
     ∃ M B : ℕ → ℝ, ∀ s ∈ Icc δ (1 - δ),
         GaussianAmplitudeSequence (fun n w => betaUniformAmplitude n (s, w))
@@ -200,6 +210,7 @@ private theorem betaUniformAmplitudeFamily {δ : ℝ} (hδ : 0 < δ) :
   have hA : AnalyticAt ℝ (fun u => betaUniformQuotient n (s, u)) w := H.comp A
   exact hA.differentiableAt.hasDerivAt
 
+/-- The central initial amplitude is at least one. -/
 private theorem betaUniformAmplitude_zero_lower {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     1 ≤ betaUniformAmplitude 0 (s, 0) := by
   change 1 ≤ betaUniformInitialAmplitude (s, 0)
@@ -209,31 +220,40 @@ private theorem betaUniformAmplitude_zero_lower {s : ℝ} (hs : 0 < s) (hs1 : s 
     Real.sqrt (s * (1 - s)) ≤ Real.sqrt 1 := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg s])
     _ = 1 := Real.sqrt_one
 
+/-- Limit as the scale diverges with shape bounded away from zero and one. -/
 private def betaUniformFilter (δ : ℝ) : Filter (ℝ × ℝ × ℝ) :=
   comap Prod.fst atTop ⊓ 𝓟 {p | p.2.1 ∈ Icc δ (1 - δ)}
 
+/-- Total normalized Gaussian mass with the initial amplitude. -/
 private def betaUniformMassTerm (p : ℝ × ℝ × ℝ) : ℝ :=
   gaussianNormalizedMass p.1 (fun w => betaUniformAmplitude 0 (p.2.1, w))
 
+/-- Normalized Gaussian tail with the initial amplitude. -/
 private def betaUniformTailTerm (p : ℝ × ℝ × ℝ) : ℝ :=
   gaussianNormalizedTail p.1 p.2.2 (fun w => betaUniformAmplitude 0 (p.2.1, w))
 
+/-- Mass coefficient given by the nth central amplitude. -/
 private def betaUniformMassCoeff (n : ℕ) (p : ℝ × ℝ) : ℝ := betaUniformAmplitude n (p.1, 0)
 
+/-- Tail coefficient given by the negative amplitude quotient. -/
 private def betaUniformTailCoeff (n : ℕ) (p : ℝ × ℝ) : ℝ := -betaUniformQuotient n p
 
+/-- Inverse power coefficient of the tail to mass quotient. -/
 private def betaUniformCoeff (n : ℕ) (p : ℝ × ℝ) : ℝ :=
   quotientInversePowerCoeff betaUniformMassCoeff betaUniformTailCoeff n p
 
+/-- The scale tends to infinity along the uniform filter. -/
 private theorem betaUniformFilter_tendsto (δ : ℝ) :
     Tendsto (Prod.fst : ℝ × ℝ × ℝ → ℝ) (betaUniformFilter δ) atTop :=
   tendsto_comap.mono_left inf_le_left
 
+/-- The shape eventually belongs to the prescribed compact interval. -/
 private theorem eventually_betaUniformFilter_mem (δ : ℝ) :
     ∀ᶠ p in betaUniformFilter δ, p.2.1 ∈ Icc δ (1 - δ) :=
   (show ∀ᶠ p in 𝓟 {q : ℝ × ℝ × ℝ | q.2.1 ∈ Icc δ (1 - δ)},
     p.2.1 ∈ Icc δ (1 - δ) from eventually_principal.mpr fun _ hp => hp).filter_mono inf_le_right
 
+/-- Uniform quotient expansion for the normalized Gaussian integrals. -/
 private theorem betaUniformFilter_divExpansion {δ : ℝ} (hδ : 0 < δ) :
     UniformInversePowers (betaUniformFilter δ) Prod.fst
       (fun p => betaUniformTailTerm p / betaUniformMassTerm p)
@@ -334,6 +354,7 @@ private theorem betaUniformFilter_divExpansion {δ : ℝ} (hδ : 0 < δ) :
     (Prod.snd : ℝ × ℝ × ℝ → ℝ × ℝ) n p
   exact congrArg (· * p.1⁻¹ ^ n) H
 
+/-- Uniform inverse power expansion of the scaled approximation error. -/
 private theorem betaUniformFilter_scaledExpansion {δ : ℝ} (hδ : 0 < δ) (N : ℕ) :
     (fun p : ℝ × ℝ × ℝ => betaUniformScaled p.1 p.2.1 p.2.2 -
       ∑ n ∈ Finset.range N, (betaUniformCoeff n p.2 : ℂ) / (p.1 : ℂ) ^ n)
@@ -352,6 +373,7 @@ private theorem betaUniformFilter_scaledExpansion {δ : ℝ} (hδ : 0 < δ) (N :
     ← ofReal_pow, ← ofReal_div, ← ofReal_sum, ← ofReal_sub, norm_real,
     betaUniformTailTerm, betaUniformMassTerm, h₀] using hp
 
+/-- Identify the uniform coefficients with the beta expansion coefficients. -/
 private theorem betaUniformCoeff_eq {δ s w : ℝ} (hδ : 0 < δ) (hs : s ∈ Icc δ (1 - δ)) (n : ℕ) :
     (-1 : ℂ) ^ n * betaSymmetricC n s w = (betaUniformCoeff n (s, w) : ℂ) := by
   let f (t : ℝ) := betaUniformScaled t s w

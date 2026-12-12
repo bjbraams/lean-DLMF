@@ -204,7 +204,7 @@ theorem value_eq_beta_remainder_integral {a : ℝ} (ha : 0 < a) {b : ℂ}
     ring
   have hfull : IntegrableOn (fun t => K 0 t * (1 + (t : ℂ)) ^ b) (Ioi (0 : ℝ)) := by
     simpa only [K, Nat.cast_zero, add_zero, show (a : ℂ) + b + 1 - a - 1 = b by ring] using
-      kummerU_laplace_integrable (b := (a : ℂ) + b + 1) ha' hz
+      integrable_kummerU_laplace (b := (a : ℂ) + b + 1) ha' hz
   have hpoly : IntegrableOn (fun t => ∑ k ∈ Finset.range (m + 1), c k * K k t)
       (Ioi (0 : ℝ)) := integrable_finsetSum _ fun k _ => (hK k).const_mul (c k)
   have hrem : kummerU a ((a : ℂ) + b + 1) z -

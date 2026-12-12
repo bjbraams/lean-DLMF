@@ -985,7 +985,7 @@ theorem eq_bot_or_eq_blockZeroSum (W : Submodule ℂ (Fin 6 → ℂ)) (hle : W �
   · linear_combination (hwV.2 + 2 * h'.1 + h'.2) / 3
 
 /-- The signed action is faithful. -/
-theorem actionRepresentation_injective : Function.Injective actionRepresentation := by
+theorem injective_actionRepresentation : Function.Injective actionRepresentation := by
   intro g h hgh
   have hv : ∀ v, action g v = action h v := fun v => DFunLike.congr_fun hgh v
   have he : epsilon g = epsilon h := by
@@ -1067,7 +1067,7 @@ theorem exists_representation_decomposition :
           fun i => if i.val < 3 then 1 else -1) ∧
         ∀ v : Fin 6 → ℂ, ∃! p : ℂ × ℂ × V,
           v = fun i => p.1 + p.2.1 * (if i.val < 3 then 1 else -1) + p.2.2.val i := by
-  refine ⟨actionRepresentation, fun _ _ _ => rfl, actionRepresentation_injective,
+  refine ⟨actionRepresentation, fun _ _ _ => rfl, injective_actionRepresentation,
     blockZeroSum, mem_blockZeroSum, finrank_blockZeroSum,
     fun g _ hv => action_mem_blockZeroSum g hv, fun W hle hW => eq_bot_or_eq_blockZeroSum W hle hW,
     fun g => ?_, fun g => ?_, existsUnique_blockDecomposition⟩

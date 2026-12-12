@@ -85,9 +85,11 @@ def meijerGKernelLog (P : MeijerGParameters) (w s : ℂ) : ℂ :=
 def MeijerGParameters.dual (P : MeijerGParameters) : MeijerGParameters :=
   ⟨P.b.map (fun b => 1-b),P.a.map (fun a => 1-a),P.n,P.m⟩
 
+/-- The upper parameter count of the dual is the original lower parameter count. -/
 @[simp] theorem MeijerGParameters.dual_p (P : MeijerGParameters) : P.dual.p = P.q := by
   simp [MeijerGParameters.dual, MeijerGParameters.p, MeijerGParameters.q]
 
+/-- The lower parameter count of the dual is the original upper parameter count. -/
 @[simp] theorem MeijerGParameters.dual_q (P : MeijerGParameters) : P.dual.q = P.p := by
   simp [MeijerGParameters.dual, MeijerGParameters.p, MeijerGParameters.q]
 
@@ -116,9 +118,11 @@ theorem meijerGKernelLog_dual_neg (P : MeijerGParameters) (w z : ℂ) :
 def MeijerGParameters.shift (P : MeijerGParameters) (μ : ℂ) : MeijerGParameters :=
   {P with a:=P.a.map (·+μ),b:=P.b.map (·+μ)}
 
+/-- A common parameter shift preserves the number of upper parameters. -/
 @[simp] theorem MeijerGParameters.shift_p (P : MeijerGParameters) (μ : ℂ) :
     (P.shift μ).p = P.p := by simp [MeijerGParameters.shift, MeijerGParameters.p]
 
+/-- A common parameter shift preserves the number of lower parameters. -/
 @[simp] theorem MeijerGParameters.shift_q (P : MeijerGParameters) (μ : ℂ) :
     (P.shift μ).q = P.q := by simp [MeijerGParameters.shift, MeijerGParameters.q]
 

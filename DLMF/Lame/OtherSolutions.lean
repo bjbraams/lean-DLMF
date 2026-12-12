@@ -57,11 +57,13 @@ namespace DLMF.Lame
 
 variable {k : ℝ}
 
+/-- The regular set of the Jacobi functions is open. -/
 private theorem isOpen_jacobiRegular {k : ℂ} (hk : k ∈ jacobiModulusDomain) :
     IsOpen {z | IsJacobiRegular .n z k} :=
   isOpen_compl_singleton.preimage
     (differentiable_jacobiLetterTheta_comp_jacobiThetaArgument hk .n).continuous
 
+/-- Avoiding the Jacobi poles implies regularity. -/
 private theorem isJacobiRegular_of_avoids_poles {k : ℝ} (hk₀ : 0 < k) (hk₁ : k < 1)
     {z : ℂ} (hz : ∀ p q : ℤ,
       z ≠ 2 * p * Real.completeEllipticKOfParameter (k ^ 2) + (2 * q + 1) * I *
@@ -78,6 +80,7 @@ private theorem isJacobiRegular_of_avoids_poles {k : ℝ} (hk₀ : 0 < k) (hk₁
   rw [heq, jacobiLetterPointk, hK, hK']
   ring
 
+/-- A Lamé polynomial is its type prefactor times a polynomial in the Jacobi variable. -/
 private theorem exists_polynomial_lamePolynomialE_basis (t : LamePolynomialType) (n m : ℕ)
     (k : ℝ) : ∃ P : ℂ[X], ∀ z, lamePolynomialE t n m z k =
       t.prefactor z k * P.eval (jacobiSn z k) := by
@@ -95,6 +98,7 @@ private theorem exists_polynomial_lamePolynomialE_basis (t : LamePolynomialType)
   intro z
   simp only [lamePolynomialE_def, eval_finsetSum, eval_mul, eval_C, hCb]
 
+/-- The reciprocal Lamé polynomial has an analytic representative near a pole. -/
 private theorem exists_analytic_reciprocal_lamePolynomialE_near_pole {k : ℝ}
     (hk₀ : 0 < k) (hk₁ : k < 1) (t : LamePolynomialType) {n m : ℕ}
     (hE : ∃ z, lamePolynomialE t n m z k ≠ 0) :
@@ -198,6 +202,7 @@ private theorem exists_analytic_reciprocal_lamePolynomialE_near_pole {k : ℝ}
   have hn' : Q w * P.reverse.eval (ρ w) ≠ 0 := hn
   field_simp [hρw, hn']
 
+/-- The endpoints whose segments from zero stay in an open set form an open set. -/
 private theorem isOpen_segment_reaches {V : Set ℂ} (hV : IsOpen V) :
     IsOpen {w : ℂ | ∀ t ∈ Icc (0 : ℝ) 1, (t : ℂ) * w ∈ V} := by
   rw [Metric.isOpen_iff]
@@ -217,6 +222,7 @@ private theorem isOpen_segment_reaches {V : Set ℂ} (hV : IsOpen V) :
   rw [dist_eq_norm, ← mul_sub, norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
   exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans_lt (by rwa [dist_eq_norm] at hz')
 
+/-- The endpoints reachable by segments from zero form a star-convex set. -/
 private theorem starConvex_segment_reaches (V : Set ℂ) :
     StarConvex ℝ 0 {w : ℂ | ∀ t ∈ Icc (0 : ℝ) 1, (t : ℂ) * w ∈ V} := by
   intro w hw a b ha hb hab t ht

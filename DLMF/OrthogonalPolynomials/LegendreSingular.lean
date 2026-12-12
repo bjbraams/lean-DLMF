@@ -28,7 +28,7 @@ the resulting recurrence has eigenvalue twice the finite harmonic sum.
 
 ## Main results
 
-* `dq_integrable`: integrability on both sides of the diagonal.
+* `integrable_dq`: integrability on both sides of the diagonal.
 * `integral_signed_legendre`: a signed Legendre integral, evaluated by its primitive.
 * `dq_recurrence`: the recurrence for the divided differences.
 * `singular_integral`: the singular integral of a Legendre polynomial, DLMF 18.17.44.
@@ -82,7 +82,7 @@ theorem dq_eq_neg_dslope {x t : ℝ} (h : x < t) (n : ℕ) :
   push_cast
   ring
 /-- Integrability on both sides of the diagonal. -/
-theorem dq_integrable (n : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1) 1) :
+theorem integrable_dq (n : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1) 1) :
     IntervalIntegrable (dq n x) volume (-1) x ∧ IntervalIntegrable (dq n x) volume x 1 := by
   constructor
   · apply ((continuous_dslope n x).intervalIntegrable (-1) x).congr_uIoo
@@ -103,7 +103,7 @@ theorem signKernel_of_gt {x t : ℝ} (h : x < t) : signKernel x t = -1 := by
   have hne : ((x-t : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (sub_neg.mpr h).ne
   rw [ofReal_neg, div_neg, div_self hne]
 /-- Integrability of a signed continuous function. -/
-theorem signed_integrable {f : ℝ → ℂ} (hf : Continuous f) {x : ℝ} (hx : x ∈ Ioo (-1) 1) :
+theorem integrable_signed {f : ℝ → ℂ} (hf : Continuous f) {x : ℝ} (hx : x ∈ Ioo (-1) 1) :
     IntervalIntegrable (fun t => signKernel x t*f t) volume (-1) x ∧
     IntervalIntegrable (fun t => signKernel x t*f t) volume x 1 := by
   constructor
@@ -122,8 +122,8 @@ theorem signed_integrable {f : ℝ → ℂ} (hf : Continuous f) {x : ℝ} (hx : 
 theorem integral_signed {f : ℝ → ℂ} (hf : Continuous f) {x : ℝ} (hx : x ∈ Ioo (-1) 1) :
     (∫ t : ℝ in (-1)..1, signKernel x t*f t) =
       (∫ t : ℝ in (-1)..x, f t) - ∫ t : ℝ in x..1, f t := by
-  rw [← intervalIntegral.integral_add_adjacent_intervals (signed_integrable hf hx).1
-      (signed_integrable hf hx).2]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (integrable_signed hf hx).1
+      (integrable_signed hf hx).2]
   have hL : (∫ t : ℝ in (-1)..x, signKernel x t*f t) = ∫ t : ℝ in (-1)..x, f t := by
     apply intervalIntegral.integral_congr_uIoo
     intro t ht
@@ -215,7 +215,7 @@ theorem harmonicSum_succ (n : ℕ) : harmonicSum (n+1) = harmonicSum n+(n+1 : �
 /-- The singular integral of a Legendre polynomial. -/
 theorem singular_integral (n : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1) 1) :
     (∫ t : ℝ in (-1)..1, dq n x t) = 2*harmonicSum n*legendrePolynomialP n x := by
-  have hI (k : ℕ) := (dq_integrable k hx).1.trans (dq_integrable k hx).2
+  have hI (k : ℕ) := (integrable_dq k hx).1.trans (integrable_dq k hx).2
   have hC (k : ℕ) : Continuous (fun t : ℝ => legendrePolynomialP k t) :=
     (LegendreAddition.diff_jet k 0).continuous.comp continuous_ofReal
   induction n using Nat.twoStepInduction with
@@ -230,7 +230,7 @@ theorem singular_integral (n : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1) 1) :
     norm_num [harmonicSum, legendrePolynomialP_one]
     ring
   | more n ih0 ih1 =>
-    have hS := (signed_integrable (hC (n+1)) hx).1.trans (signed_integrable (hC (n+1)) hx).2
+    have hS := (integrable_signed (hC (n+1)) hx).1.trans (integrable_signed (hC (n+1)) hx).2
     have hr : (n+2)*(∫ t : ℝ in (-1)..1, dq (n+2) x t) =
         (2*n+3)*((x : ℂ)*(∫ t : ℝ in (-1)..1, dq (n+1) x t) +
           (∫ t : ℝ in (-1)..1, signKernel x t*legendrePolynomialP (n+1) t)) -

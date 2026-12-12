@@ -29,7 +29,8 @@ open scoped Real InnerProductSpace ComplexConjugate Topology
 
 namespace DLMF.Mathieu
 
-private theorem hillValue_monotone {Q : ℝ → ℝ}
+/-- The ordered Hill eigenvalues increase weakly within each multiplier class. -/
+private theorem monotone_hillValue {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (b : Bool) :
     Monotone (fun k : ℕ => hillValue Q (b, k)) := by
   obtain ⟨hinf, hfin⟩ := hillDiscriminant_levelSet_infinite_finite_Iic hQ (hillSign_cases_complex b)
@@ -39,24 +40,29 @@ private theorem hillValue_monotone {Q : ℝ → ℝ}
   intro k j hkj
   exact (h.1 k).2.2 ((Nat.succ_le_succ hkj).trans (h.1 j).2.1)
 
-private theorem hillHatPlace_injective : Function.Injective hillHatPlace :=
+/-- Distinct Hill indices occupy distinct positions in the combined enumeration. -/
+private theorem injective_hillHatPlace : Function.Injective hillHatPlace :=
   Function.LeftInverse.injective hillHatIndex_place
 
+/-- Recover the indexed eigenvalue from the combined enumeration. -/
 private theorem hillEigenvalueHat_place (Q : ℝ → ℝ) (b : Bool) (k : ℕ) :
     hillEigenvalueHat Q (hillHatPlace (b, k)) = hillValue Q (b, k) := by
   rw [hillEigenvalueHat_eq_value, hillHatIndex_place]
 
+/-- Span of the first k basis modes with a fixed multiplier. -/
 private def hillInitialModeSpan (B : HilbertBasis ℕ ℂ (HillSobolev 0)) (b : Bool) (k : ℕ) :
     Submodule ℂ (HillSobolev 0) :=
   Submodule.span ℂ (range fun i : Fin k => B (hillHatPlace (b, i)))
 
+/-- The span of the first k modes has dimension k. -/
 private theorem finrank_hillInitialModeSpan (B : HilbertBasis ℕ ℂ (HillSobolev 0))
     (b : Bool) (k : ℕ) : Module.finrank ℂ (hillInitialModeSpan B b k) = k := by
   rw [hillInitialModeSpan, finrank_span_eq_card,
     Fintype.card_fin]
   exact B.orthonormal.linearIndependent.comp _ (fun i j h => Fin.ext
-    (congrArg Prod.snd (hillHatPlace_injective h)))
+    (congrArg Prod.snd (injective_hillHatPlace h)))
 
+/-- Orthogonality to the generating modes implies orthogonality to their span. -/
 private theorem inner_eq_zero_of_mem_hillInitialModeSpan
     {B : HilbertBasis ℕ ℂ (HillSobolev 0)} {b : Bool} {k : ℕ} {x y : HillSobolev 0}
     (hx : x ∈ hillInitialModeSpan B b k) (h : ∀ i : Fin k, ⟪y, B (hillHatPlace (b, i))⟫_ℂ = 0) :
@@ -66,6 +72,7 @@ private theorem inner_eq_zero_of_mem_hillInitialModeSpan
     Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact LinearMap.mem_ker.mpr (h i))
   exact LinearMap.mem_ker.mp (hh hx)
 
+/-- Upper Rayleigh bound on an initial mode span. -/
 private theorem hillRayleigh_le_of_mem_hillInitialModeSpan
     {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w)
@@ -81,9 +88,10 @@ private theorem hillRayleigh_le_of_mem_hillInitialModeSpan
   have he : j ≠ hillHatPlace (b, i) := by
     rintro rfl
     rw [hillEigenvalueHat_place] at h
-    exact h.not_ge (hillValue_monotone hQ b (Nat.le_of_lt_succ i.2))
+    exact h.not_ge (monotone_hillValue hQ b (Nat.le_of_lt_succ i.2))
   rw [(orthonormal_iff_ite.mp B.orthonormal), ite_eq_right he]
 
+/-- Lower Rayleigh bound under orthogonality to the initial modes. -/
 private theorem hillRayleigh_ge_of_mem_hillInitialModeSpan
     {P Q : ℝ → ℝ} {v w : ℕ → ℝ → ℝ}
     (hP : IsHillPotential (fun x => (P x : ℂ))) (hQ : IsHillPotential (fun x => (Q x : ℂ)))
@@ -96,7 +104,7 @@ private theorem hillRayleigh_ge_of_mem_hillInitialModeSpan
       (⟪hillSobolevL2Inclusion a, hillUnshiftedOperator hQ a⟫_ℂ).re := by
   refine hillRayleigh_ge hQ hw C hC a _ fun j hj => ?_
   by_cases hb : (hillHatIndex j).1 = b
-  · have hi : j = hillHatPlace (b, (hillHatIndex j).2) := hillHatIndex_injective (by
+  · have hi : j = hillHatPlace (b, (hillHatIndex j).2) := injective_hillHatIndex (by
       rw [hillHatIndex_place]
       exact Prod.ext hb rfl)
     have hge : k ≤ (hillHatIndex j).2 := by
@@ -104,7 +112,7 @@ private theorem hillRayleigh_ge_of_mem_hillInitialModeSpan
       exact hj (hi ▸ horth ⟨(hillHatIndex j).2, hlt⟩)
     rw [hillEigenvalueHat_eq_value, show hillHatIndex j = (b, (hillHatIndex j).2) from
       Prod.ext hb rfl]
-    exact hillValue_monotone hQ b hge
+    exact monotone_hillValue hQ b hge
   · exfalso
     apply hj
     refine inner_eq_zero_of_mem_hillInitialModeSpan ha fun i => ?_
@@ -112,6 +120,7 @@ private theorem hillRayleigh_ge_of_mem_hillInitialModeSpan
     refine inner_hillEigenL2_eq_zero_of_opposite_sign hQ hP hw hv ?_
     simpa only [hillHatIndex_place] using hb
 
+/-- The initial mode span lies in the range of the Sobolev inclusion. -/
 private theorem hillInitialModeSpan_le_range {Q : ℝ → ℝ} {w : ℕ → ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (hw : IsHillEigenfunctionFamily Q w)
     (B : HilbertBasis ℕ ℂ (HillSobolev 0)) (hB : ⇑B = hillEigenL2 hw) (b : Bool) (k : ℕ) :
@@ -125,6 +134,7 @@ private theorem hillInitialModeSpan_le_range {Q : ℝ → ℝ} {w : ℕ → ℝ 
   obtain ⟨a, ha, -⟩ := exists_hillSobolev_eigenmode hQ hw (hillHatPlace (b, i))
   exact ⟨a, ha⟩
 
+/-- Bound eigenvalue displacement by a bound on the operator difference. -/
 private theorem hillValue_le_of_operator_diff {P Q : ℝ → ℝ}
     (hP : IsHillPotential (fun x => (P x : ℂ))) (hQ : IsHillPotential (fun x => (Q x : ℂ)))
     (D : ℝ) (hD : ∀ a : HillSobolev 2,

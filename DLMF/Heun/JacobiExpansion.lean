@@ -39,10 +39,12 @@ namespace DLMF.Heun.JacobiExpansion
 
 open DLMF.Hypergeometric DLMF.OrthogonalPolynomials
 
+/-- Reciprocals of the positive integer indices tend to zero in the complex plane. -/
 private theorem tendsto_inv_nat_complex :
     Tendsto (fun n : ℕ => (n : ℂ)⁻¹) atTop (𝓝 0) :=
   tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℂ)
 
+/-- The first-order Taylor remainder along reciprocal indices decays quadratically. -/
 private theorem analyticAt_isBigO_inv_nat_sub_first_order {f : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 0) :
     (fun n : ℕ => f ((n : ℂ)⁻¹) - f 0 - deriv f 0 / n) =O[atTop]
@@ -215,6 +217,7 @@ theorem recurrence_coefficients_asymptotic (A h a b c d e : ℂ) :
     filter_upwards [hcomparison] with n hn
     simp only [hn.2, sub_neg_eq_add, neg_div]
 
+/-- Backward contraction with a quadratic error yields reciprocal-square decay. -/
 private theorem isBigO_inv_square_of_backward_contraction {u : ℕ → ℂ}
     (hu : Tendsto u atTop (𝓝 0)) {q C : ℝ} (hq : 0 < q) (hq₁ : q < 1) (hC : 0 ≤ C)
     (hstep : ∀ᶠ n : ℕ in atTop, ‖u n‖ ≤ q * ‖u (n + 1)‖ + C / (n : ℝ) ^ 2) :
@@ -255,6 +258,7 @@ private theorem isBigO_inv_square_of_backward_contraction {u : ℕ → ℂ}
   obtain ⟨m, hm, hmn⟩ := ((hz.eventually_lt_const hpos).and (eventually_ge_atTop n)).exists
   exact (not_lt_of_ge (hlower m hmn)) hm
 
+/-- Growth control for a linear error recursion. -/
 private theorem isBigO_of_linear_error {u p f : ℕ → ℂ} {p₀ : ℂ}
     (hu : Tendsto u atTop (𝓝 0)) (hp : Tendsto p atTop (𝓝 p₀)) (hpp : ‖p₀‖ ≠ 1)
     (hf : f =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)))
@@ -297,6 +301,7 @@ private theorem isBigO_of_linear_error {u p f : ℕ → ℂ} {p₀ : ℂ}
       _ ≤ q * (‖u (n + 1)‖ + C / (n : ℝ) ^ 2) := by gcongr
       _ = q * ‖u (n + 1)‖ + q * C / (n : ℝ) ^ 2 := by ring
 
+/-- A fixed index shift preserves reciprocal-square bounds. -/
 private theorem inv_nat_square_shift_isBigO {f : ℕ → ℂ}
     (hf : f =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ))) :
     (fun n => f (n + 1)) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
@@ -311,6 +316,7 @@ private theorem inv_nat_square_shift_isBigO {f : ℕ → ℂ}
     Real.rpow_two, abs_of_nonneg h₀, abs_of_nonneg h₁, one_mul]
   exact inv_anti₀ (sq_pos_of_pos hnR) (pow_le_pow_left₀ hnR.le hs 2)
 
+/-- The first-order ratio model has reciprocal-square residual. -/
 private theorem residual_isBigO_inv_square {E F : ℕ → ℂ} {a b c t : ℂ}
     (ht : t ≠ 0) (ht₂ : t ^ 2 ≠ 1) (hs : t + t⁻¹ = a)
     (hE : (fun n => E n - (a + b / n)) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)))
@@ -376,6 +382,7 @@ private theorem residual_isBigO_inv_square {E F : ℕ → ℂ} {a b c t : ℂ}
   simp only [R, G]
   ring
 
+/-- First-order asymptotics of the recurrence ratio for the two characteristic roots. -/
 private theorem recurrence_first_order_ratio {E F k : ℕ → ℂ} {a₀ a₁ b₁ t₂ : ℂ}
     (ht₂ : 1 < ‖t₂‖) (hsum : t₂⁻¹ + t₂ = a₀)
     (hE : (fun n => E n - (a₀ + a₁ / n)) =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)))
@@ -474,12 +481,10 @@ private theorem recurrence_first_order_ratio {E F k : ℕ → ℂ} {a₀ a₁ b�
     ring
 
 /-- Kristensson, Lemma 8.3: the two possible ratio asymptotics of a nonterminating
-Jacobi expansion coefficient sequence. The recurrence coefficients are nonzero as in the
-Poincaré–Perron hypotheses. -/
+Jacobi expansion coefficient sequence. The limiting argument permits exceptional initial
+coefficients in the totalized recurrence. -/
 theorem coefficient_ratio_asymptotic {A h a b c d e : ℂ} {k : ℕ → ℂ}
     (hA : A ∉ segment ℝ (0 : ℂ) 1)
-    (hD : ∀ n, 1 ≤ n → recurrenceDenominator a b c d e n ≠ 0)
-    (hF : ∀ n, 1 ≤ n → recurrenceSecondCoefficient a b c d e n ≠ 0)
     (hk : ∀ n, 1 ≤ n → k (n + 1) = recurrenceFirstCoefficient A h a b c d e n * k n +
       recurrenceSecondCoefficient a b c d e n * k (n - 1))
     (hne : ∃ᶠ n in atTop, k n ≠ 0) :
@@ -491,7 +496,6 @@ theorem coefficient_ratio_asymptotic {A h a b c d e : ℂ} {k : ℕ → ℂ}
         =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
   -- The nonzero recurrence denominators in Kristensson ensure the coefficients
   -- can be computed before taking the limit.
-  clear hD hF
   let E := recurrenceFirstCoefficient A h a b c d e
   let F := recurrenceSecondCoefficient a b c d e
   let a₀ := 2 - 4 * A
@@ -525,6 +529,7 @@ theorem coefficient_ratio_asymptotic {A h a b c d e : ℂ} {k : ℕ → ℂ}
   ring
 
 open Polynomial in
+/-- Coefficient data for the Jacobi basis recurrence. -/
 private theorem jacobiBasis_recurrence_data {c d : ℂ}
     (hc : ∀ k : ℕ, c ≠ -(k : ℂ))
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) *
@@ -782,6 +787,7 @@ theorem basis_ratio_asymptotic {c d z : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)
   rw [hd] at hyA
   simpa only [div_div, y, jacobiBasis, t] using hyA
 
+/-- Uniform estimate for the defect of the Jacobi model. -/
 private theorem jacobiBasis_uniform_model_defect {E : ℂ → ℕ → ℂ} {F : ℕ → ℂ}
     {a : ℂ} {K : Set ℂ} {M : ℝ} (hM : 0 ≤ M) (hK : ∀ z ∈ K, ‖z‖ ≤ M)
     (hz : K ⊆ (segment ℝ (0 : ℂ) 1)ᶜ)
@@ -1080,6 +1086,7 @@ theorem basis_ratio_asymptotic_uniform {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k 
   dsimp only [ε, r, R, y, t, a, jacobiBasis]
   ring
 
+/-- Limit of successive norms of the expansion terms. -/
 private theorem tendsto_norm_term_ratio {c d z t : ℂ} {k : ℕ → ℂ}
     (hc : ∀ j : ℕ, c ≠ -(j : ℂ)) (hz : z ∉ segment ℝ (0 : ℂ) 1)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) *
@@ -1130,16 +1137,15 @@ theorem not_summable_of_ratio_gt {c d z t : ℂ} {k : ℕ → ℂ}
     (hc : ∀ j : ℕ, c ≠ -(j : ℂ)) (hz : z ∉ segment ℝ (0 : ℂ) 1)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) *
       (2 * n + c + d - 2) * (2 * n + c + d) ≠ 0)
-    (hk : ∀ᶠ n in atTop, k n ≠ 0)
     (hratio : Tendsto (fun n => k (n + 1) / k n) atTop (𝓝 t))
     (hlt : 1 < ‖t * Complex.Joukowski.outerInverse z‖) :
     ¬Summable (fun n => k n * ordinaryHypergeometric (-(n : ℂ))
       (n + c + d - 1) c z) := by
   -- The ratio limit greater than one itself forces eventual nonvanishing.
-  clear hk
   exact not_summable_of_ratio_test_tendsto_gt_one hlt
     (tendsto_norm_term_ratio hc hz hden hratio)
 
+/-- Asymptotic estimate of the norm of the linear ratio model. -/
 private theorem norm_linear_model_asymptotic (b : ℂ) :
     (fun n : ℕ => ‖1 + b / n‖ - 1 - b.re / n) =O[atTop]
       (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
@@ -1192,7 +1198,6 @@ theorem norm_term_ratio_boundary {c d e z t : ℂ} {k : ℕ → ℂ}
     (hc : ∀ j : ℕ, c ≠ -(j : ℂ)) (hz : z ∉ segment ℝ (0 : ℂ) 1)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) *
       (2 * n + c + d - 2) * (2 * n + c + d) ≠ 0)
-    (hk : ∀ᶠ n in atTop, k n ≠ 0)
     (hratio : (fun n => k (n + 1) / k n - t - t * (2 * c + 2 * e - 5) / (2 * n))
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)))
     (hboundary : ‖t * Complex.Joukowski.outerInverse z‖ = 1) :
@@ -1200,7 +1205,6 @@ theorem norm_term_ratio_boundary {c d e z t : ℂ} {k : ℕ → ℂ}
     (fun n => ‖v (n + 1)‖ / ‖v n‖ - 1 - (e.re - 2) / n)
       =O[atTop] (fun n : ℕ => (n : ℝ) ^ (-2 : ℝ)) := by
   -- The product ratio identity is valid also at zero denominators in Lean.
-  clear hk
   let s := Complex.Joukowski.outerInverse z
   let y := fun n : ℕ => ordinaryHypergeometric (-(n : ℂ)) (n + c + d - 1) c z
   let v := fun n : ℕ => k n * y n
@@ -1290,7 +1294,7 @@ theorem summable_boundary {c d e z t : ℂ} {k : ℕ → ℂ}
   obtain ⟨p, hp₁, hp₂⟩ := exists_between (by linarith : 1 < 2 - e.re)
   let δ : ℝ := 2 - e.re - p
   have hδ : 0 < δ := sub_pos.mpr hp₂
-  have hO := norm_term_ratio_boundary hc hz hden hk hratio hboundary
+  have hO := norm_term_ratio_boundary hc hz hden hratio hboundary
   obtain ⟨C, hC, hbound⟩ := Asymptotics.isBigO_iff'.mp hO
   have hlarge : ∀ᶠ n : ℕ in atTop, C / δ ≤ (n : ℝ) :=
     tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (C / δ))

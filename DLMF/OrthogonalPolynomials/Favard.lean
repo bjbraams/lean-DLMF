@@ -28,18 +28,23 @@ namespace DLMF.OrthogonalPolynomials
 
 namespace Favard
 
+/-- Ratio of successive scales that symmetrizes the recurrence. -/
 private def step (a c : ℕ → ℝ) (i : ℕ) : ℝ := Real.sqrt (c (i + 1) / a i)
 
+/-- Off-diagonal entry of the symmetric recurrence matrix. -/
 private def offDiagonal (a c : ℕ → ℝ) (i : ℕ) : ℝ := a i * step a c i
 
+/-- Cumulative scaling of eigenvector coordinates with prescribed initial factor. -/
 private def eigenvectorScale (a c : ℕ → ℝ) (r : ℝ) : ℕ → ℝ
   | 0 => r
   | i + 1 => eigenvectorScale a c r i * step a c i
 
+/-- Symmetric tridiagonal truncation of the recurrence. -/
 private def recurrenceMatrix (a b c : ℕ → ℝ) (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   fun i j => (if i = j then b i else 0) + (if i.val + 1 = j.val then offDiagonal a c i else 0) +
     (if j.val + 1 = i.val then offDiagonal a c j else 0)
 
+/-- The real tridiagonal recurrence matrix is Hermitian. -/
 private theorem isHermitian_recurrenceMatrix (a b c : ℕ → ℝ) (n : ℕ) :
     (recurrenceMatrix a b c n).IsHermitian := by
   ext i j
@@ -50,6 +55,7 @@ private theorem isHermitian_recurrenceMatrix (a b c : ℕ → ℝ) (n : ℕ) :
   · simp only [ite_eq_right h, ite_eq_right (Ne.symm h), zero_add]
     ring
 
+/-- Coordinate formula for multiplication by the recurrence matrix. -/
 private theorem recurrenceMatrix_mulVec_apply {a b c : ℕ → ℝ} {n i : ℕ}
     (hi : i < n) (v : Fin (n + 1) → ℝ) :
     ((recurrenceMatrix a b c n) *ᵥ v) ⟨i, by omega⟩ =
@@ -93,17 +99,20 @@ private theorem recurrenceMatrix_mulVec_apply {a b c : ℕ → ℝ} {n i : ℕ}
       simp [hn]
     · simp
 
+/-- The eigenvector scale is nonzero for admissible recurrence coefficients. -/
 private theorem scale_ne_zero {a c : ℕ → ℝ} (ha : ∀ i, 0 < a i) (hc : ∀ i, 0 < c (i + 1))
     {r : ℝ} (hr : r ≠ 0) (i : ℕ) : eigenvectorScale a c r i ≠ 0 := by
   induction i with
   | zero => exact hr
   | succ i ih => exact mul_ne_zero ih (Real.sqrt_ne_zero'.mpr (div_pos (hc i) (ha i)))
 
+/-- Scaling the off-diagonal entry gives the forward coefficient times the next scale. -/
 private theorem offDiagonal_scale_eq {a c : ℕ → ℝ} {r : ℝ} (i : ℕ) :
     offDiagonal a c i * eigenvectorScale a c r i = a i * eigenvectorScale a c r (i + 1) := by
   rw [offDiagonal, eigenvectorScale]
   ring
 
+/-- Scaling by the next factor recovers the backward coefficient times the current scale. -/
 private theorem offDiagonal_scale_succ_eq {a c : ℕ → ℝ} (ha : ∀ i, 0 < a i)
     (hc : ∀ i, 0 < c (i + 1)) {r : ℝ} (i : ℕ) :
     offDiagonal a c i * eigenvectorScale a c r (i + 1) =
@@ -112,6 +121,7 @@ private theorem offDiagonal_scale_succ_eq {a c : ℕ → ℝ} (ha : ∀ i, 0 < a
       (eigenvectorScale a c r i * step a c i) = a i * (step a c i ^ 2) * eigenvectorScale a c r i by
         ring, step, Real.sq_sqrt (div_pos (hc i) (ha i)).le, mul_div_cancel₀ _ (ha i).ne']
 
+/-- Scaled eigenvector entries are polynomial values times the initial coordinate. -/
 private theorem scaled_eigenvector_coordinates {p : ℕ → ℝ[X]} {a b c : ℕ → ℝ}
     {r : ℝ} (hr : p 0 = C r) (ha : ∀ i, 0 < a i) (hc : ∀ i, 0 < c (i + 1))
     (hbase : X * p 0 = C (a 0) * p 1 + C (b 0) * p 0)
@@ -148,6 +158,7 @@ private theorem scaled_eigenvector_coordinates {p : ℕ → ℝ[X]} {a b c : ℕ
       (l - b (i + 1)) * ih' - c (i + 1) * ih -
       v ⟨i + 2, by omega⟩ * he - v ⟨i, by omega⟩ * he'
 
+/-- Completeness relation for the orthonormal eigenvector basis. -/
 private theorem sum_eigenvector_coordinates_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     {J : Matrix ι ι ℝ} (hJ : J.IsHermitian) (j k : ι) :
     ∑ i, (hJ.eigenvectorBasis i) j * (hJ.eigenvectorBasis i) k = if j = k then 1 else 0 := by
@@ -156,6 +167,8 @@ private theorem sum_eigenvector_coordinates_mul {ι : Type*} [Fintype ι] [Decid
   simpa only [Matrix.mul_apply, Unitary.coe_star, Matrix.star_apply,
     Matrix.IsHermitian.eigenvectorUnitary_apply, star_trivial, Matrix.one_apply] using h
 
+/-- A finite spectral measure realizes the prescribed polynomial inner products up to the
+truncation. -/
 private theorem exists_finite_spectral_measure {p : ℕ → ℝ[X]} {a b c : ℕ → ℝ}
     {r : ℝ} (hr : p 0 = C r) (ha : ∀ i, 0 < a i) (hc : ∀ i, 0 < c (i + 1))
     (hbase : X * p 0 = C (a 0) * p 1 + C (b 0) * p 0)
@@ -216,6 +229,7 @@ private theorem exists_finite_spectral_measure {p : ℕ → ℝ[X]} {a b c : ℕ
       simp [h, h']
 
 
+/-- The integral of a fixed polynomial square eventually stabilizes under finite orthogonality. -/
 private theorem exists_eventually_integral_polynomial_sq_eq {p : ℕ → ℝ[X]}
     (hdeg : ∀ i, (p i).natDegree = i) (hp : ∀ i, p i ≠ 0)
     {μ : ℕ → ProbabilityMeasure ℝ}

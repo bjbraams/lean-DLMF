@@ -799,7 +799,7 @@ theorem laplaceChi_mixture {m X θ : ℝ} (hm : 0 < m) (hX : 0 < X)
                                              congr 1; funext v; ring
 
 /-- A finite moment of a nonnegative Laplace density supplies product integrability. -/
-theorem laplaceChi_prod_integrable {m : ℝ} (hm : 0 < m) (g : ℝ → ℝ)
+theorem integrable_laplaceChi_prod {m : ℝ} (hm : 0 < m) (g : ℝ → ℝ)
     (hgm : Measurable g) (hg0 : ∀ v ∈ Ioi (0 : ℝ), 0 ≤ g v)
     (hLap : ∀ r ∈ Ioi (0 : ℝ), IntegrableOn
       (fun v : ℝ => Real.exp (-(v * r)) * g v) (Ioi 0))

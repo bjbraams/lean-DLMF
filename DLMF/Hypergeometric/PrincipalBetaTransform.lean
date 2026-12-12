@@ -68,6 +68,7 @@ private theorem intervalIntegrable_and_analyticOnNhd_weighted {W : ℝ → ℂ}
     rw [norm_mul, mul_comm M]
     exact mul_le_mul_of_nonneg_left (hM (u, t) ⟨hu, ht.1.le, ht.2⟩) (norm_nonneg _)
 
+/-- Multiplication by a real number in the unit interval preserves the open unit disk. -/
 private theorem norm_mul_of_mem_Icc_lt_one {z : ℂ} (hz : ‖z‖ < 1)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : ‖z * (t : ℂ)‖ < 1 := by
   rw [norm_mul, norm_real, Real.norm_of_nonneg ht.1]
@@ -157,6 +158,7 @@ private theorem mem_cutPlane_erdelyi_argument {z : ℂ} (hz : z ∈ cutPlane)
     rw [hIm]
     exact div_ne_zero (mul_ne_zero (sub_ne_zero.mpr ht1) hzI) (normSq_pos.mpr hn).ne'
 
+/-- For nonnegative input the transformed Erdélyi argument is bounded in norm by the input. -/
 private theorem norm_erdelyi_argument_of_nonneg {x t : ℝ} (hx₀ : 0 ≤ x) (hx₁ : x < 1)
     (ht : t ∈ Icc (0 : ℝ) 1) :
     ‖(x : ℂ) * (1 - (t : ℂ)) / (1 - (x : ℂ) * t)‖ ≤ x := by

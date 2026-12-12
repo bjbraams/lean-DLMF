@@ -35,7 +35,7 @@ series for `ln(1+z)` with its closed-disc boundary live in `DLMF.Elementary.LogE
   `log_add_hasSum_odd`: logarithmic series including convergent boundary points
   (DLMF 4.6.2–4.6.6).
 * `binomial_hasSum`, `binomial_nat_hasSum`: the binomial series (DLMF 4.6.7).
-* `logSheet_hasDerivAt`, `iteratedDeriv_logSheet`, `powerSheet_hasDerivAt`, `iteratedDeriv_cpow`:
+* `hasDerivAt_logSheet`, `iteratedDeriv_logSheet`, `hasDerivAt_powerSheet`, `iteratedDeriv_cpow`:
   derivatives (DLMF 4.7.2–4.7.11).
 * `logarithmic_ode_solution`, `linear_ode_solution`, `second_order_ode_solution`: differential
   equations (DLMF 4.7.5–4.7.15).
@@ -267,7 +267,7 @@ theorem binomial_nat_hasSum (m : ℕ) (z : ℂ) :
 
 /-- Every logarithm sheet has the same derivative on the slit plane. -/
 @[dlmf 4.7.E2]
-theorem logSheet_hasDerivAt (k : ℤ) {z : ℂ} (hz : z ∈ Complex.slitPlane) :
+theorem hasDerivAt_logSheet (k : ℤ) {z : ℂ} (hz : z ∈ Complex.slitPlane) :
     HasDerivAt (logSheet k) z⁻¹ z := by
   change HasDerivAt (fun z => Complex.log z + k * (2 * Real.pi * I)) z⁻¹ z
   exact (Complex.hasDerivAt_log hz).add_const _
@@ -315,14 +315,14 @@ theorem logarithmic_ode_solution {s : Set ℂ} (hs : IsOpen s) (hc : IsPreconnec
 
 /-- Derivative of an exponential with an arbitrary complex slope. -/
 @[dlmf 4.7.E8]
-theorem exp_mul_hasDerivAt (a z : ℂ) : HasDerivAt (fun z : ℂ => Complex.exp (a * z))
+theorem hasDerivAt_exp_mul (a z : ℂ) : HasDerivAt (fun z : ℂ => Complex.exp (a * z))
     (a * Complex.exp (a * z)) z := by
   simpa only [Function.comp_def, id_eq, mul_one, one_mul, mul_comm] using
     (Complex.hasDerivAt_exp (a * z)).comp z ((hasDerivAt_id z).const_mul a)
 
 /-- A general power uses the logarithm sheet from its definition. -/
 @[dlmf 4.7.E9]
-theorem powerSheet_hasDerivAt (a : ℂ) (k : ℤ) (z : ℂ) :
+theorem hasDerivAt_powerSheet (a : ℂ) (k : ℤ) (z : ℂ) :
     HasDerivAt (fun z : ℂ => Complex.exp (z * logSheet k a))
       (Complex.exp (z * logSheet k a) * logSheet k a) z := by
   simpa only [Function.comp_def, id_eq, mul_one, one_mul, mul_comm] using

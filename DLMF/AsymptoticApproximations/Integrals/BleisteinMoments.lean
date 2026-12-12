@@ -22,9 +22,11 @@ public noncomputable section
 open Complex MeasureTheory Set
 namespace DLMF.AsymptoticApproximations
 
+/-- Parabolic cylinder integral kernel with real linear parameter and positive argument. -/
 private def pcfIntegralTerm (l y : ℝ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ ((l : ℂ) - 1) * exp (-(t : ℂ) ^ 2 / 2 - (-(y : ℂ)) * t)
 
+/-- Evaluate a positive-order half-line moment by a parabolic cylinder function. -/
 private theorem integral_pcfIntegralTerm {l : ℝ} (hl : 0 < l) (y : ℝ) :
     (∫ t in Ioi (0 : ℝ), pcfIntegralTerm l y t) =
       exp ((y : ℂ) ^ 2 / 4) * Gamma l * DLMF.Confluent.parabolicCylinderU (l - 1 / 2) (-y) := by

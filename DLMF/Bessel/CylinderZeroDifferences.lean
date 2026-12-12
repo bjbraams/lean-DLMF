@@ -13,9 +13,9 @@ import DLMFMathlib.Analysis.ODE.SturmZeroGaps
 /-!
 # Alternating forward differences of cylinder-function zeros
 
-Andrews, Askey and Roy, *Special Functions*, Corollary 4.15.2, pp. 230–231. Real coefficients
-specify a nontrivial cylinder
-solution. Index zero is the first zero in the selected consecutive sequence.
+Andrews, Askey and Roy, *Special Functions*, Corollary 4.15.2, pp. 230–231. The absence of
+zeros between consecutive terms of a strictly increasing sequence rules out the
+identically zero cylinder solution. Index zero starts the chosen consecutive sequence.
 -/
 
 public noncomputable section
@@ -25,7 +25,7 @@ namespace DLMF.Bessel
 /-- Every order of arch and zero differences for real cylinder solutions of order
 `|ν|>1/2`. Andrews–Askey–Roy, Corollary 4.15.2. -/
 theorem cylinder_arch_and_zero_forwardDifferences_pos {nu A B : ℝ}
-    (hnu : 1 / 2 < |nu|) (hAB : A ≠ 0 ∨ B ≠ 0) {x : ℕ → ℝ}
+    (hnu : 1 / 2 < |nu|) {x : ℕ → ℝ}
     (hx : StrictMono x) (hxpositive : ∀ k, 0 < x k)
     (hzero : ∀ k, A * (Complex.besselJ nu (x k)).re + B * (besselY nu (x k)).re = 0)
     (hnext : ∀ k, ∀ t ∈ Ioo (x k) (x (k + 1)),
@@ -102,7 +102,7 @@ theorem cylinder_consecutive_zero_gaps_strictMono_or_strictAnti {nu A B : ℝ} {
 /-- All alternating differences of corresponding cylinder zeros, allowing a fixed index
 shift. Andrews–Askey–Roy, Corollary 4.15.2, final assertion. -/
 theorem cylinder_zero_offset_forwardDifferences_pos {nu A B C D : ℝ}
-    (hnu : 1 / 2 < |nu|) (hAB : A ≠ 0 ∨ B ≠ 0) (hCD : C ≠ 0 ∨ D ≠ 0)
+    (hnu : 1 / 2 < |nu|)
     {x z : ℕ → ℝ} (hx : StrictMono x) (hz : StrictMono z)
     (hxpositive : ∀ k, 0 < x k) (hzpositive : ∀ k, 0 < z k)
     (hzero : ∀ k,

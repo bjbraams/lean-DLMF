@@ -51,7 +51,7 @@ open scoped Real Topology Nat
 namespace DLMF.Legendre
 
 /-- `L₂'(s) = -s²/(α² - s²)`. -/
-theorem DegreeCoordinate.lhsRight_hasDerivAt {a s : ℝ} (hsa : a^2 - s^2 ≠ 0) (hsa' : s + a ≠ 0) :
+theorem DegreeCoordinate.hasDerivAt_lhsRight {a s : ℝ} (hsa : a^2 - s^2 ≠ 0) (hsa' : s + a ≠ 0) :
     HasDerivAt (DegreeCoordinate.lhsRight a) (-s^2/(a^2 - s^2)) s := by
   have h1 : HasDerivAt (fun s : ℝ => a^2 - s^2) (-(2*s)) s := by
     simpa using (hasDerivAt_pow 2 s).const_sub (a^2)
@@ -73,7 +73,7 @@ theorem DegreeCoordinate.lhsRight_strictAntiOn {a : ℝ} (ha : 0 < a) : StrictAn
   intro s hs
   rw [interior_Ico] at hs
   have hp : 0 < a^2 - s^2 := by nlinarith [hs.1, hs.2]
-  rw [(DegreeCoordinate.lhsRight_hasDerivAt hp.ne' (by linarith [hs.1])).deriv]
+  rw [(DegreeCoordinate.hasDerivAt_lhsRight hp.ne' (by linarith [hs.1])).deriv]
   have : 0 < s^2 := by nlinarith [hs.1]
   exact div_neg_of_neg_of_pos (by linarith) hp
 
@@ -88,7 +88,7 @@ theorem DegreeCoordinate.lhsRight_strictMonoOn {a : ℝ} (ha : 0 ≤ a) : Strict
   rw [interior_Ioi] at hs
   have hs : a < s := hs
   have hp : a^2 - s^2 < 0 := by nlinarith
-  rw [(DegreeCoordinate.lhsRight_hasDerivAt hp.ne (by linarith)).deriv]
+  rw [(DegreeCoordinate.hasDerivAt_lhsRight hp.ne (by linarith)).deriv]
   have : 0 < s^2 := by nlinarith
   exact div_pos_of_neg_of_neg (by linarith) hp
 
@@ -195,7 +195,7 @@ theorem DegreeCoordinate.rhsLeft_zero_alpha (x : ℝ) : DegreeCoordinate.rhsLeft
   simp [DegreeCoordinate.rhsLeft]
 
 /-- Derivative of the right side of 14.15.21: `-√(1-α²-x²)/(1-x²)`. -/
-theorem DegreeCoordinate.rhsLeft_hasDerivAt {a x : ℝ} (ha : 0 < a) (ha1 : a < 1) (hx : 0 < x)
+theorem DegreeCoordinate.hasDerivAt_rhsLeft {a x : ℝ} (ha : 0 < a) (ha1 : a < 1) (hx : 0 < x)
     (hx1 : x < Real.sqrt (1 - a^2)) :
     HasDerivAt (DegreeCoordinate.rhsLeft a) (-Real.sqrt (1 - a^2 - x^2) / (1 - x^2)) x := by
   set c := Real.sqrt (1 - a^2) with hc
@@ -269,7 +269,7 @@ theorem DegreeCoordinate.rhsLeft_strictAntiOn {a : ℝ} (ha : 0 ≤ a) (ha1 : a 
           (by fun_prop : Continuous fun x : ℝ => (1-a^2)*(1-x^2)).continuousAt hD)))
   · intro x hx
     rw [interior_Icc] at hx
-    rw [(DegreeCoordinate.rhsLeft_hasDerivAt ha ha1 hx.1 hx.2).deriv]
+    rw [(DegreeCoordinate.hasDerivAt_rhsLeft ha ha1 hx.1 hx.2).deriv]
     have hx2 : 0 < 1 - x^2 := by nlinarith [hx.1, hx.2]
     have : 0 < Real.sqrt (1 - a^2 - x^2) := Real.sqrt_pos.2 (by nlinarith [hx.1, hx.2])
     exact div_neg_of_neg_of_pos (by linarith) hx2
@@ -312,7 +312,7 @@ theorem DegreeCoordinate.turningPoint_lt_iff {a x : ℝ} (ha : 0 ≤ a) (ha1 : a
     rwa [Real.sqrt_sq hx] at this
 
 /-- Derivative of the right side of 14.15.22: `√(x²-1+α²)/(x²-1)`. -/
-theorem DegreeCoordinate.rhsRight_hasDerivAt {a x : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (hx : 0 ≤ x)
+theorem DegreeCoordinate.hasDerivAt_rhsRight {a x : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (hx : 0 ≤ x)
     (hx0 : Real.sqrt (1 - a^2) < x) (hx1 : x ≠ 1) :
     HasDerivAt (DegreeCoordinate.rhsRight a) (Real.sqrt (x^2 - 1 + a^2) / (x^2 - 1)) x := by
   have hW0' := (DegreeCoordinate.turningPoint_lt_iff ha ha1 hx).1 hx0
@@ -425,7 +425,7 @@ theorem DegreeCoordinate.rhsRight_strictAntiOn {a : ℝ} (ha : 0 < a) (ha1 : a <
   · intro x hx
     rw [interior_Ico] at hx
     have hx0 : 0 ≤ x := h0.le.trans hx.1.le
-    rw [(DegreeCoordinate.rhsRight_hasDerivAt ha.le ha1 hx0 hx.1 hx.2.ne).deriv]
+    rw [(DegreeCoordinate.hasDerivAt_rhsRight ha.le ha1 hx0 hx.1 hx.2.ne).deriv]
     have hW := (DegreeCoordinate.turningPoint_lt_iff ha.le ha1 hx0).1 hx.1
     exact div_neg_of_pos_of_neg (Real.sqrt_pos.2 hW) (by nlinarith [hx.2])
 
@@ -447,7 +447,7 @@ theorem DegreeCoordinate.rhsRight_strictMonoOn {a : ℝ} (ha : 0 ≤ a) (ha1 : a
     StrictMonoOn (DegreeCoordinate.rhsRight a) (Ioi 1) := by
   have hd : ∀ x ∈ Ioi (1:ℝ), HasDerivAt (DegreeCoordinate.rhsRight a)
       (Real.sqrt (x^2 - 1 + a^2) / (x^2 - 1)) x := fun x hx =>
-    DegreeCoordinate.rhsRight_hasDerivAt ha ha1 (by linarith [show (1:ℝ) < x from hx])
+    DegreeCoordinate.hasDerivAt_rhsRight ha ha1 (by linarith [show (1:ℝ) < x from hx])
       (lt_of_le_of_lt (DegreeCoordinate.turningPoint_le_one a) hx) (ne_of_gt hx)
   refine strictMonoOn_of_deriv_pos (convex_Ioi 1)
     (fun x hx => (hd x hx).continuousAt.continuousWithinAt) ?_

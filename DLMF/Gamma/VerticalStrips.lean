@@ -126,6 +126,7 @@ theorem exists_norm_Gamma_le_strip_of_one_le_abs_im {u v : ℝ} :
   refine ⟨C, hC, K, fun x hx y hy => hb x hx y fun n => ?_⟩
   exact hy.trans (by simpa using (abs_im_le_norm ((x : ℂ) + I * y + n)))
 
+/-- Bounded translation costs a uniform factor in a polynomial-exponential weight. -/
 private theorem shifted_poly_exp_le {B β : ℝ} (hB : 0 ≤ B) (hβ : |β| ≤ B)
     (y v : ℝ) (K : ℕ) :
     (1 + |β + y|) ^ K * Real.exp (v * |β + y|) ≤

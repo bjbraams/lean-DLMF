@@ -16,6 +16,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import TauCeti.Algebra.MvPolynomial.PDeriv
 import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
+import TauCeti.MeasureTheory.Integral.RpowLaplace
 
 /-!
 # Analytic helpers for the Fourier–Bessel reduction
@@ -24,6 +25,9 @@ Polar coordinates for integrable functions, termwise integration of an exponenti
 the unit sphere, the series of the regularized `₀F₁`, and Gaussian subordination of negative
 powers `‖x‖^{-2s}` tested against Schwartz functions. Used in
 `DLMF.SphericalHarmonics.FourierBessel` (Andrews–Askey–Roy, §9.10).
+
+The Gamma kernel in the subordination formula is integrable by
+`TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi`.
 -/
 
 public section
@@ -148,13 +152,6 @@ theorem integrable_norm_rpow_mul_schwartz {n : ℕ} (hn : 1 ≤ n) {γ : ℝ} (h
     rw [← Real.rpow_natCast]
     exact Real.rpow_le_rpow_of_exponent_le hx1 hm
 
-/-- Integrability of the Gamma kernel `t^{a-1} e^{-rt}` on `(0, ∞)`. -/
-theorem integrableOn_rpow_mul_exp_neg_mul_Ioi {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
-    IntegrableOn (fun t : ℝ => t ^ (a - 1) * Real.exp (-(r * t))) (Ioi 0) := by
-  refine Integrable.of_integral_ne_zero ?_
-  rw [Real.integral_rpow_mul_exp_neg_mul_Ioi ha hr]
-  exact (mul_pos (Real.rpow_pos_of_pos (by positivity) _) (Real.Gamma_pos_of_pos ha)).ne'
-
 /-- Subordination of a negative power to Gaussians:
 `|x|^{-2s} = π^s / Γ(s) ∫₀^∞ t^{s-1} e^{-πt|x|²} dt` for `x ≠ 0` and `0 < re s`. -/
 theorem norm_cpow_eq_integral_gaussian {E : Type*} [NormedAddCommGroup E] {x : E}
@@ -265,7 +262,7 @@ theorem integral_norm_cpow_mul_eq_integral_gaussian {n k : ℕ} (hn : 1 ≤ n)
     constructor
     · refine (hae.and hmeas.prodMk_left).mono fun x ⟨hx, hxm⟩ => ?_
       have hr : 0 < Real.pi * ‖x‖ ^ 2 := by positivity [norm_pos_iff.mpr hx]
-      refine ((integrableOn_rpow_mul_exp_neg_mul_Ioi hs hr).const_mul
+      refine ((TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi hs hr).const_mul
         ‖eval (fun i => (x i : ℂ)) P * ψ x‖).mono' ?_ ?_
       · exact hxm
       · exact (ae_restrict_iff' measurableSet_Ioi).mpr

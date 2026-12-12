@@ -74,6 +74,7 @@ def legCp (m K : ℕ) : ℂ :=
   ((K : ℂ) + 2 * m - 1) * ((K : ℂ) + 2 * m) /
     ((2 * (K : ℂ) + 2 * m - 1) * (2 * (K : ℂ) + 2 * m + 1))
 
+/-- A natural number plus a positive real is nonzero in the complex field. -/
 private theorem natCast_add_ne_zero (a : ℕ) {c : ℝ} (hc : 0 < c) : ((a : ℂ) + (c : ℂ)) ≠ 0 := by
   have : (0 : ℝ) < (a : ℝ) + c := by positivity
   exact_mod_cast this.ne'
@@ -126,10 +127,12 @@ theorem sq_mul_jet (m K : ℕ) (z : ℂ) :
   ring
 
 
+/-- Twice a natural number plus a positive real is nonzero in the complex field. -/
 private theorem two_mul_natCast_add_ne_zero (m : ℕ) {c : ℝ} (hc : 0 < c) :
     2 * (m : ℂ) + (c : ℂ) ≠ 0 := by
   have := natCast_add_ne_zero (2 * m) hc; push_cast at this; exact this
 
+/-- Twice a natural number cannot equal one. -/
 private theorem two_mul_natCast_sub_one_ne_zero (m : ℕ) : 2 * (m : ℂ) - 1 ≠ 0 := by
   have h1 : 2 * (m : ℝ) - 1 ≠ 0 := by
     intro h

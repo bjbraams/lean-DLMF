@@ -87,6 +87,7 @@ def linearGroup : Subgroup (Equiv.Perm (Fin 5 → ℂ)) :=
 /-- The generating description of the Thomae linear group. -/
 theorem linearGroup_def : linearGroup = Subgroup.closure (Set.range linearGenerator) := rfl
 
+/-- Equivalence between Thomae parameters and permutation coordinates. -/
 private def parameterCoordinateEquiv : (Fin 5 → ℂ) ≃ (Fin 5 → ℂ) where
   toFun := parameters
   invFun v :=
@@ -97,10 +98,12 @@ private def parameterCoordinateEquiv : (Fin 5 → ℂ) ≃ (Fin 5 → ℂ) where
   left_inv x := by ext i; fin_cases i <;> norm_num [parameters, Fin.sum_univ_succ] <;> ring
   right_inv x := by ext i; fin_cases i <;> norm_num [parameters, Fin.sum_univ_succ] <;> ring
 
+/-- Transport a coordinate permutation to Thomae parameters. -/
 private def thomaeConjugatePerm (σ : Equiv.Perm (Fin 5)) : Equiv.Perm (Fin 5 → ℂ) :=
   parameterCoordinateEquiv.symm.trans
     ((Equiv.arrowCongr σ (Equiv.refl ℂ)).trans parameterCoordinateEquiv)
 
+/-- Action of the transported permutation on a parameter vector. -/
 private theorem thomaeConjugatePerm_apply (σ : Equiv.Perm (Fin 5)) (x : Fin 5 → ℂ) :
     thomaeConjugatePerm σ (parameters x) = parameters (x ∘ σ.symm) := by
   change parameterCoordinateEquiv ((Equiv.arrowCongr σ (Equiv.refl ℂ))
@@ -108,6 +111,7 @@ private theorem thomaeConjugatePerm_apply (σ : Equiv.Perm (Fin 5)) (x : Fin 5 �
   rw [parameterCoordinateEquiv.symm_apply_apply]
   rfl
 
+/-- Transport respects permutation multiplication. -/
 private theorem thomaeConjugatePerm_mul (σ τ : Equiv.Perm (Fin 5)) :
     thomaeConjugatePerm (σ * τ) = thomaeConjugatePerm σ * thomaeConjugatePerm τ := by
   apply Equiv.ext
@@ -117,6 +121,7 @@ private theorem thomaeConjugatePerm_mul (σ τ : Equiv.Perm (Fin 5)) :
     thomaeConjugatePerm_apply, thomaeConjugatePerm_apply, thomaeConjugatePerm_apply]
   rfl
 
+/-- Permutation representation on the Thomae parameter space. -/
 private def thomaeConjugate : Equiv.Perm (Fin 5) →* Equiv.Perm (Fin 5 → ℂ) where
   toFun := thomaeConjugatePerm
   map_one' := by
@@ -126,7 +131,8 @@ private def thomaeConjugate : Equiv.Perm (Fin 5) →* Equiv.Perm (Fin 5 → ℂ)
     exact thomaeConjugatePerm_apply 1 x
   map_mul' := thomaeConjugatePerm_mul
 
-private theorem thomaeConjugate_injective : Function.Injective thomaeConjugate := by
+/-- Faithfulness of the transported permutation representation. -/
+private theorem injective_thomaeConjugate : Function.Injective thomaeConjugate := by
   intro σ τ h
   let x (i : Fin 5) := (i.val : ℂ)
   have he : thomaeConjugatePerm σ (parameters x) = thomaeConjugatePerm τ (parameters x) :=
@@ -140,12 +146,15 @@ private theorem thomaeConjugate_injective : Function.Injective thomaeConjugate :
   have H : ((σ.symm i).val : ℂ) = (τ.symm i).val := congrFun hx i
   exact Fin.ext (by exact_mod_cast H)
 
+/-- Five cycle generating the Thomae action with coordinate swaps. -/
 private def thomaeCycle : Equiv.Perm (Fin 5) := ([0, 2, 4, 1, 3] : List (Fin 5)).formPerm
 
 
+/-- Three transpositions and a five cycle in Thomae coordinates. -/
 private def thomaeCoordinateGenerator : Fin 4 → Equiv.Perm (Fin 5) :=
   ![Equiv.swap 0 1, Equiv.swap 1 2, Equiv.swap 3 4, thomaeCycle]
 
+/-- Identify the transported coordinate generators. -/
 private theorem thomaeCoordinateGenerator_conjugate (i : Fin 4) :
     thomaeConjugate (thomaeCoordinateGenerator i) = linearGenerator i := by
   apply Equiv.ext
@@ -170,6 +179,7 @@ private theorem thomaeCoordinateGenerator_conjugate (i : Fin 4) :
     funext j
     fin_cases j <;> rfl
 
+/-- Transported permutations belong to the Thomae linear group. -/
 private theorem thomaeConjugate_mem_linearGroup (σ : Equiv.Perm (Fin 5)) :
     thomaeConjugate σ ∈ linearGroup := by
   let H := linearGroup.comap thomaeConjugate
@@ -200,7 +210,7 @@ theorem exists_linearGroup_mulEquiv_perm_five :
       ∀ g x, g.val (parameters x) = parameters (x ∘ (e g).symm) := by
   let ψ := thomaeConjugate.codRestrict linearGroup thomaeConjugate_mem_linearGroup
   have hi : Function.Injective ψ := fun _ _ he =>
-    thomaeConjugate_injective (congrArg Subtype.val he)
+    injective_thomaeConjugate (congrArg Subtype.val he)
   have hLe : linearGroup ≤ thomaeConjugate.range := by
     rw [linearGroup_def, Subgroup.closure_le]
     rintro g ⟨i, rfl⟩

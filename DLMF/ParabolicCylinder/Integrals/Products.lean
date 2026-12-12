@@ -170,7 +170,7 @@ theorem CylinderContour.integral_3_strip {a : ℂ} (ha1 : -1/2 < a.re) (ha2 : a.
   have hG1 : IntegrableOn G1 (Ioi 0) := by
     have h := (integrable_comp_exp (CylinderContour.stieltjesIntegrand μ x 0)).mp
       ((funext (CylinderContour.stieltjesKernel_real μ x 0)) ▸
-          CylinderContour.stieltjesKernel_real_integrable hm0 hm2 hx 0)
+          CylinderContour.integrable_stieltjesKernel_real hm0 hm2 hx 0)
     refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
     simp [CylinderContour.stieltjesIntegrand, G1, hμ1]
   have hc : -1 < (-a-1/2).re := by simp; linarith

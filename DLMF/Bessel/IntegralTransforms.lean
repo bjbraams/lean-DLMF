@@ -180,7 +180,7 @@ theorem besselJ_gaussian_integrable_complex {μ ν s : ℂ} {w : ℝ}
     (hμν : 0 < (μ + ν).re) (hs : 0 < s.re) (hw : 0 < w) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (μ - 1) * exp (-s * (t : ℂ) ^ 2) *
       besselJ ν (w * t)) (Ioi 0) := by
-  have hi := besselJ_laplace_integrable (s := 1) hμν (by norm_num) hw
+  have hi := integrable_besselJ_laplace (s := 1) hμν (by norm_num) hw
   have hm : AEStronglyMeasurable (fun t : ℝ => exp (-s * (t : ℂ) ^ 2 + t))
       (volume.restrict (Ioi 0)) := by
     exact (by fun_prop : Continuous (fun t : ℝ => exp (-s * (t : ℂ) ^ 2 + t))).aestronglyMeasurable

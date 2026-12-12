@@ -97,11 +97,13 @@ theorem moment_def (s : ℕ) (a x : ℝ) : moment s a x =
     ∫ w in Ioi (0 : ℝ), Real.exp (-x * (w - saddle a) ^ 2 / 2) *
       (w - saddle a) ^ s := rfl
 
+/-- First derivative of the cosine endpoint phase. -/
 private theorem phase_deriv (a θ : ℝ) :
     deriv (phase a) θ = -Real.sin θ + Real.sin a :=
   ((Real.hasDerivAt_cos θ).add ((hasDerivAt_id θ).mul_const (Real.sin a))).deriv.trans
     (by rw [one_mul])
 
+/-- Second derivative of the cosine endpoint phase. -/
 private theorem phase_second_deriv (a θ : ℝ) :
     iteratedDeriv 2 (phase a) θ = -Real.cos θ := by
   rw [show (2 : ℕ) = 1 + 1 by decide, iteratedDeriv_succ, iteratedDeriv_one,
@@ -131,6 +133,7 @@ private theorem phase_mono_anti {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
 
 section InverseBranches
 
+/-- Quadratic comparison phase with a stationary point at the transformed saddle. -/
 private def cosineQuadratic (a w : ℝ) : ℝ := 1 + saddle a * w - w ^ 2 / 2
 
 /-- The quadratic has the same maximum value as the original phase. -/
@@ -250,12 +253,14 @@ theorem inverse_spec {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     · exact (hleft ⟨hw.1, hs⟩).2
     · exact (hright ⟨hs.le, hw.2⟩ hs).2
 
+/-- The transformed saddle lies below the upper endpoint. -/
 private theorem saddle_lt_upperEndpoint {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     saddle a < upperEndpoint a := by
   have hn := (phase_mono_anti ha).2
   exact lt_add_of_pos_right _ (Real.sqrt_pos.mpr
     (by linarith [hn (left_mem_Icc.mpr ha.2.le) (right_mem_Icc.mpr ha.2.le) ha.2]))
 
+/-- The phase at the saddle is at least one. -/
 private theorem phase_saddle_ge_one {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     1 ≤ phase a a := by
   have hm := (phase_mono_anti ha).1.monotoneOn
@@ -296,6 +301,7 @@ private theorem exists_inverse_analytic {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2
     change phase a (g ((w - saddle a) / c)) = _
     linear_combination hw / 2
 
+/-- Local agreement of inverse coordinates from the phase identity. -/
 private theorem eventuallyEq_inverse_of_phase {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     {G : ℝ → ℝ} (hG0 : G (saddle a) = a)
     (hGd : HasDerivAt G (1 / Real.sqrt (Real.cos a)) (saddle a))
@@ -344,6 +350,7 @@ private theorem eventuallyEq_inverse_of_phase {a : ℝ} (ha : a ∈ Ico 0 (Real.
     rw [← hwPhase]
     exact hn.injOn.leftInvOn_invFunOn ⟨hga.le, hwTop.le⟩
 
+/-- Local agreement of the inverse Jacobians. -/
 private theorem eventuallyEq_inverse_jacobian {a w₀ : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     {G : ℝ → ℝ} (hG : AnalyticAt ℝ G w₀)
     (he : inverse a =ᶠ[𝓝[Icc 0 (upperEndpoint a)] w₀] G) :
@@ -360,6 +367,7 @@ private theorem eventuallyEq_inverse_jacobian {a w₀ : ℝ} (ha : a ∈ Ico 0 (
   exact (hw.derivWithin_eq_of_mem hwS).trans
     (hwd.hasDerivAt.hasDerivWithinAt.derivWithin (hu _ hwS))
 
+/-- Local agreement of functions implies equality of the expansion coefficient. -/
 private theorem coefficient_eq_of_eventuallyEq {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     {G : ℝ → ℝ} (hG : AnalyticAt ℝ G (saddle a))
     (he : derivWithin (inverse a) (Icc 0 (upperEndpoint a))
@@ -394,12 +402,14 @@ theorem hasSum_inverse_jacobian {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     coefficient_eq_of_eventuallyEq ha hG he] using
     hr.hasSum_sub hwball
 
+/-- Analyticity of real iterated derivatives. -/
 private theorem analyticAt_iteratedDeriv_real {f : ℝ → ℝ} {x : ℝ}
     (h : AnalyticAt ℝ f x) (n : ℕ) : AnalyticAt ℝ (iteratedDeriv n f) x := by
   induction n with
   | zero => simpa only [iteratedDeriv_zero] using h
   | succ n ih => simpa only [iteratedDeriv_succ] using ih.deriv
 
+/-- Derivative of a real iterated derivative. -/
 private theorem hasDerivAt_iteratedDeriv_real {f : ℝ → ℝ} {x : ℝ}
     (h : AnalyticAt ℝ f x) (n : ℕ) :
     HasDerivAt (iteratedDeriv n f) (iteratedDeriv (n + 1) f x) x := by
@@ -440,17 +450,20 @@ private theorem iteratedDeriv_comp_four_of_critical {f g : ℝ → ℝ} {x : ℝ
   norm_num [Function.comp_apply, hcrit, Pi.mul_apply, Pi.pow_apply]
   ring
 
+/-- Third derivative of the cosine phase. -/
 private theorem phase_third_deriv (a θ : ℝ) :
     iteratedDeriv 3 (phase a) θ = Real.sin θ := by
   rw [show (3 : ℕ) = 2 + 1 by decide, iteratedDeriv_succ, funext (phase_second_deriv a)]
   change deriv (-Real.cos) θ = _
   simpa only [neg_neg] using (Real.hasDerivAt_cos θ).neg.deriv
 
+/-- Fourth derivative of the cosine phase. -/
 private theorem phase_fourth_deriv (a θ : ℝ) :
     iteratedDeriv 4 (phase a) θ = Real.cos θ := by
   rw [show (4 : ℕ) = 3 + 1 by decide, iteratedDeriv_succ, funext (phase_third_deriv a)]
   exact (Real.hasDerivAt_sin θ).deriv
 
+/-- Derivative of the comparison quadratic. -/
 private theorem cosineQuadratic_deriv (a w : ℝ) :
     deriv (cosineQuadratic a) w = saddle a - w := by
   have h := ((hasDerivAt_id w).const_mul (saddle a)).const_add (1 : ℝ) |>.sub
@@ -460,6 +473,7 @@ private theorem cosineQuadratic_deriv (a w : ℝ) :
   simp only [id_eq]
   ring
 
+/-- The third derivative of the comparison quadratic vanishes. -/
 private theorem cosineQuadratic_third_deriv (a : ℝ) :
     iteratedDeriv 3 (cosineQuadratic a) = fun _ => 0 := by
   have h2 (w : ℝ) : iteratedDeriv 2 (cosineQuadratic a) w = -1 := by
@@ -468,6 +482,7 @@ private theorem cosineQuadratic_third_deriv (a : ℝ) :
     exact ((hasDerivAt_id w).const_sub (saddle a)).deriv
   rw [show (3 : ℕ) = 2 + 1 by decide, iteratedDeriv_succ, funext h2, deriv_const']
 
+/-- Derivatives of the inverse cosine chart. -/
 private theorem cosineInverse_derivatives {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     {G : ℝ → ℝ} (hG : AnalyticAt ℝ G (saddle a)) (hG0 : G (saddle a) = a)
     (hGd : HasDerivAt G (1 / Real.sqrt (Real.cos a)) (saddle a))
@@ -570,9 +585,11 @@ theorem moment_eq_bleisteinF (s : ℕ) (a : ℝ) {x : ℝ} (hx : 0 < x) :
 
 section Uniform
 
+/-- Divide by the square of the argument using half the second derivative at zero. -/
 private def quadraticQuotient (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   if x = 0 then iteratedDeriv 2 f 0 / 2 else f x / x ^ 2
 
+/-- Analytic extension of a quadratic quotient at a double zero. -/
 private theorem analyticAt_quadraticQuotient {f : ℝ → ℝ}
     (h : ∀ x, AnalyticAt ℝ f x) (h0 : f 0 = 0) (hd : deriv f 0 = 0) (x : ℝ) :
     AnalyticAt ℝ (quadraticQuotient f) x := by
@@ -592,20 +609,25 @@ private theorem analyticAt_quadraticQuotient {f : ℝ → ℝ}
     filter_upwards [eventually_ne_nhds hx] with y hy
     rw [quadraticQuotient, ite_eq_right hy]
 
+/-- Quadratic quotient of one minus cosine. -/
 private def cosineDefect : ℝ → ℝ := quadraticQuotient (fun x => 1 - Real.cos x)
 
+/-- Quadratic quotient of the argument minus its sine. -/
 private def sineDefect : ℝ → ℝ := quadraticQuotient (fun x => x - Real.sin x)
 
+/-- Real analyticity of the cosine quotient. -/
 private theorem analyticAt_cosineDefect (x : ℝ) : AnalyticAt ℝ cosineDefect x := by
   refine analyticAt_quadraticQuotient (fun _ => analyticAt_const.sub Real.analyticAt_cos)
     (by simp) ?_ x
   exact ((Real.hasDerivAt_cos 0).const_sub 1).deriv.trans (by simp)
 
+/-- Real analyticity of the sine quotient. -/
 private theorem analyticAt_sineDefect (x : ℝ) : AnalyticAt ℝ sineDefect x := by
   refine analyticAt_quadraticQuotient (fun _ => analyticAt_id.sub Real.analyticAt_sin)
     (by simp) ?_ x
   exact ((hasDerivAt_id 0).sub (Real.hasDerivAt_sin 0)).deriv.trans (by simp)
 
+/-- The cosine quotient equals one half at the origin. -/
 private theorem cosineDefect_zero : cosineDefect 0 = 1 / 2 := by
   have hd : deriv (fun x : ℝ => 1 - Real.cos x) = Real.sin := by
     funext x
@@ -614,6 +636,7 @@ private theorem cosineDefect_zero : cosineDefect 0 = 1 / 2 := by
   rw [show (2 : ℕ) = 1 + 1 by decide, iteratedDeriv_succ, iteratedDeriv_one, hd,
     (Real.hasDerivAt_sin 0).deriv, Real.cos_zero]
 
+/-- The sine quotient vanishes at the origin. -/
 private theorem sineDefect_zero : sineDefect 0 = 0 := by
   have hd : deriv (fun x : ℝ => x - Real.sin x) = fun x => 1 - Real.cos x := by
     funext x
@@ -628,6 +651,7 @@ the square of the displacement. -/
 private def phaseQuadraticFactor (p : ℝ × ℝ) : ℝ :=
   Real.cos p.1 * cosineDefect (p.2 - p.1) - Real.sin p.1 * sineDefect (p.2 - p.1)
 
+/-- Analyticity of the quadratic factor of the phase difference. -/
 private theorem analyticAt_phaseQuadraticFactor (p : ℝ × ℝ) :
     AnalyticAt ℝ phaseQuadraticFactor p := by
   have h₁ : AnalyticAt ℝ (fun p : ℝ × ℝ => p.1) p :=
@@ -638,6 +662,7 @@ private theorem analyticAt_phaseQuadraticFactor (p : ℝ × ℝ) :
   exact ((Real.analyticAt_cos.comp h₁).mul ((analyticAt_cosineDefect _).comp hd)).sub
     ((Real.analyticAt_sin.comp h₁).mul ((analyticAt_sineDefect _).comp hd))
 
+/-- Extract the squared distance to the saddle from the phase difference. -/
 private theorem phase_sub_eq_mul_factor (a t : ℝ) :
     phase a a - phase a t = (t - a) ^ 2 * phaseQuadraticFactor (a, t) := by
   by_cases h : t = a
@@ -651,6 +676,7 @@ private theorem phase_sub_eq_mul_factor (a t : ℝ) :
   field_simp [hd]
   ring_nf
 
+/-- Positivity of the quadratic factor on the admissible region. -/
 private theorem phaseQuadraticFactor_pos {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (ht : t ∈ Icc 0 (Real.pi / 2)) : 0 < phaseQuadraticFactor (a, t) := by
   rcases lt_trichotomy t a with h | rfl | h
@@ -665,6 +691,7 @@ private theorem phaseQuadraticFactor_pos {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi 
     exact pos_of_mul_pos_right
       (by rw [← phase_sub_eq_mul_factor]; exact sub_pos.mpr hn) (sq_nonneg _)
 
+/-- Analyticity of the square root at positive arguments. -/
 private theorem analyticAt_sqrt_positive {x : ℝ} (hx : 0 < x) :
     AnalyticAt ℝ Real.sqrt x := by
   let L : ℝ → ℝ := fun y => y / x
@@ -688,9 +715,11 @@ private theorem analyticAt_sqrt_positive {x : ℝ} (hx : 0 < x) :
   change T (L y) * Real.sqrt x = Real.sqrt y
   rw [← Real.sqrt_sq (mul_nonneg hy.le (Real.sqrt_nonneg _)), hs]
 
+/-- Signed square-root coordinate centered at the stationary point. -/
 private def centeredChart (p : ℝ × ℝ) : ℝ :=
   (p.2 - p.1) * Real.sqrt (2 * phaseQuadraticFactor p)
 
+/-- Joint analyticity of the centered coordinate. -/
 private theorem analyticAt_centeredChart {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (ht : t ∈ Icc 0 (Real.pi / 2)) : AnalyticAt ℝ centeredChart (a, t) := by
   have harg : AnalyticAt ℝ (fun p => 2 * phaseQuadraticFactor p) (a, t) :=
@@ -702,27 +731,33 @@ private theorem analyticAt_centeredChart {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi 
     (ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ).analyticAt (a, t)
   exact hd.mul hs
 
+/-- Square of the centered coordinate as twice the phase drop. -/
 private theorem centeredChart_sq {a t : ℝ} (h : 0 ≤ phaseQuadraticFactor (a, t)) :
     centeredChart (a, t) ^ 2 = 2 * (phase a a - phase a t) := by
   rw [centeredChart, mul_pow, Real.sq_sqrt (mul_nonneg (by norm_num) h),
     phase_sub_eq_mul_factor]
   ring
 
+/-- Partial derivative in the second coordinate. -/
 private def secondPartial (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := fderiv ℝ f p (0, 1)
 
+/-- Analyticity of the second-coordinate partial derivative. -/
 private theorem analyticAt_secondPartial {f : ℝ × ℝ → ℝ} {p : ℝ × ℝ}
     (h : AnalyticAt ℝ f p) : AnalyticAt ℝ (secondPartial f) p :=
   ((ContinuousLinearMap.apply ℝ ℝ ((0, 1) : ℝ × ℝ)).analyticAt _).comp h.fderiv
 
+/-- Analyticity after fixing the first coordinate. -/
 private theorem analyticAt_slice {f : ℝ × ℝ → ℝ} {a t : ℝ}
     (h : AnalyticAt ℝ f (a, t)) : AnalyticAt ℝ (fun u => f (a, u)) t :=
   h.comp (analyticAt_const.prod analyticAt_id)
 
+/-- Derivative of the slice with the first coordinate fixed. -/
 private theorem hasDerivAt_slice {f : ℝ × ℝ → ℝ} {a t : ℝ}
     (h : DifferentiableAt ℝ f (a, t)) :
     HasDerivAt (fun u => f (a, u)) (secondPartial f (a, t)) t :=
   h.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_const t a).prodMk (hasDerivAt_id t))
 
+/-- Partial derivative of the centered coordinate at the saddle. -/
 private theorem secondPartial_centeredChart_self {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     secondPartial centeredChart (a, a) = Real.sqrt (2 * phaseQuadraticFactor (a, a)) := by
   have hp := phaseQuadraticFactor_pos ha ⟨ha.1, ha.2.le⟩
@@ -737,6 +772,7 @@ private theorem secondPartial_centeredChart_self {a : ℝ} (ha : a ∈ Ico 0 (Re
   exact (hasDerivAt_slice
     (analyticAt_centeredChart ha ⟨ha.1, ha.2.le⟩).differentiableAt).deriv.symm.trans hder
 
+/-- Differentiate the square identity of the centered coordinate. -/
 private theorem centeredChart_mul_secondPartial {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (ht : t ∈ Icc 0 (Real.pi / 2)) :
     centeredChart (a, t) * secondPartial centeredChart (a, t) = Real.sin t - Real.sin a := by
@@ -755,6 +791,7 @@ private theorem centeredChart_mul_secondPartial {a t : ℝ} (ha : a ∈ Ico 0 (R
   norm_num at h
   linear_combination h / 2
 
+/-- Positivity of the partial derivative of the centered coordinate. -/
 private theorem secondPartial_centeredChart_pos {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (ht : t ∈ Icc 0 (Real.pi / 2)) : 0 < secondPartial centeredChart (a, t) := by
   have hq := Real.sqrt_pos.mpr (mul_pos (by norm_num : (0 : ℝ) < 2)
@@ -775,17 +812,21 @@ private theorem secondPartial_centeredChart_pos {a t : ℝ} (ha : a ∈ Ico 0 (R
     by_contra! h
     linarith only [he, hS, mul_nonpos_of_nonneg_of_nonpos hC.le h]
 
+/-- Quadratic normal coordinate obtained by translating the centered chart. -/
 private def forwardChart (a t : ℝ) : ℝ := saddle a + centeredChart (a, t)
 
+/-- Analyticity of the forward coordinate. -/
 private theorem analyticAt_forwardChart {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (ht : t ∈ Icc 0 (Real.pi / 2)) : AnalyticAt ℝ (forwardChart a) t :=
   analyticAt_const.add (analyticAt_slice (analyticAt_centeredChart ha ht))
 
+/-- Derivative of the forward coordinate in the integration variable. -/
 private theorem hasDerivAt_forwardChart {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (ht : t ∈ Icc 0 (Real.pi / 2)) :
     HasDerivAt (forwardChart a) (secondPartial centeredChart (a, t)) t :=
   (hasDerivAt_slice (analyticAt_centeredChart ha ht).differentiableAt).const_add _
 
+/-- The inverse coordinate takes values in the original interval. -/
 private theorem mapsTo_inverse {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     MapsTo (inverse a) (Icc 0 (upperEndpoint a)) (Icc 0 (Real.pi / 2)) := by
   intro w hw
@@ -794,6 +835,7 @@ private theorem mapsTo_inverse {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
   exact ⟨h.2.1 ▸ h.1.monotoneOn (left_mem_Icc.mpr hu) hw hw.1,
     h.2.2.2.1 ▸ h.1.monotoneOn hw (right_mem_Icc.mpr hu) hw.2⟩
 
+/-- Composition of the forward and inverse coordinates. -/
 private theorem forwardChart_inverse {a w : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (hw : w ∈ Icc 0 (upperEndpoint a)) : forwardChart a (inverse a w) = w := by
   have hinv := inverse_spec ha
@@ -821,6 +863,7 @@ private theorem forwardChart_inverse {a w : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)
       mul_nonneg (sub_nonneg.mpr hlt.le) (Real.sqrt_nonneg _)
     linarith
 
+/-- Continuity of the inverse on the transformed interval. -/
 private theorem continuousOn_inverse {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     ContinuousOn (inverse a) (Icc 0 (upperEndpoint a)) := by
   let T := Icc (0 : ℝ) (Real.pi / 2)
@@ -857,6 +900,7 @@ private theorem continuousOn_inverse {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) 
   rw [hEq]
   exact continuous_subtype_val.comp he
 
+/-- Local inverse chart for the phase transformation. -/
 private theorem exists_local_inverse_chart {a w : ℝ}
     (ha : a ∈ Ico 0 (Real.pi / 2)) (hw : w ∈ Icc 0 (upperEndpoint a)) :
     ∃ G : ℝ → ℝ, AnalyticAt ℝ G w ∧
@@ -881,10 +925,12 @@ private theorem exists_local_inverse_chart {a w : ℝ}
     change G (forwardChart a (inverse a u)) = inverse a u at hu
     rwa [forwardChart_inverse ha huS, eq_comm] at hu
 
+/-- Iterated derivative of the inverse Jacobian in local coordinates. -/
 private def inverseJacobianJet : ℕ → (ℝ × ℝ → ℝ)
   | 0 => fun p => (secondPartial centeredChart p)⁻¹
   | n + 1 => fun p => secondPartial (inverseJacobianJet n) p * (secondPartial centeredChart p)⁻¹
 
+/-- Analyticity of the local inverse Jacobian derivatives. -/
 private theorem analyticAt_inverseJacobianJet {a t : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (ht : t ∈ Icc 0 (Real.pi / 2)) (n : ℕ) : AnalyticAt ℝ (inverseJacobianJet n) (a, t) := by
   have hbase : AnalyticAt ℝ (inverseJacobianJet 0) (a, t) := by
@@ -894,6 +940,7 @@ private theorem analyticAt_inverseJacobianJet {a t : ℝ} (ha : a ∈ Ico 0 (Rea
   | zero => exact hbase
   | succ n ih => exact (analyticAt_secondPartial ih).mul hbase
 
+/-- Derivative of the inverse within the transformed interval. -/
 private theorem hasDerivWithinAt_inverse {a w : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
     (hw : w ∈ Icc 0 (upperEndpoint a)) :
     HasDerivWithinAt (inverse a) (inverseJacobianJet 0 (a, inverse a w)) (Icc 0 (upperEndpoint a))
@@ -901,6 +948,7 @@ private theorem hasDerivWithinAt_inverse {a w : ℝ} (ha : a ∈ Ico 0 (Real.pi 
   obtain ⟨G, _, hd, he⟩ := exists_local_inverse_chart ha hw
   exact hd.hasDerivWithinAt.congr_of_eventuallyEq_of_mem he hw
 
+/-- Smoothness of the inverse Jacobian up to the endpoints. -/
 private theorem contDiffOn_inverseJacobian {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) (n : ℕ) :
     ContDiffOn ℝ n (derivWithin (inverse a) (Icc 0 (upperEndpoint a)))
       (Icc 0 (upperEndpoint a)) := by
@@ -909,6 +957,7 @@ private theorem contDiffOn_inverseJacobian {a : ℝ} (ha : a ∈ Ico 0 (Real.pi 
   have he' := eventuallyEq_inverse_jacobian ha hG he
   exact hG.deriv.contDiffAt.contDiffWithinAt.congr_of_eventuallyEq_of_mem he' hw
 
+/-- Identify derivatives within the interval with the analytic inverse Jacobian derivatives. -/
 private theorem iteratedDerivWithin_inverseJacobian {a : ℝ}
     (ha : a ∈ Ico 0 (Real.pi / 2)) (n : ℕ) :
     EqOn (iteratedDerivWithin n (derivWithin (inverse a) (Icc 0 (upperEndpoint a)))
@@ -929,6 +978,7 @@ private theorem iteratedDerivWithin_inverseJacobian {a : ℝ}
     have hc := (hasDerivAt_slice hf).comp_hasDerivWithinAt w (hasDerivWithinAt_inverse ha hw)
     exact hc.derivWithin (hdiff w hw)
 
+/-- Uniform bound on derivatives of the inverse Jacobian. -/
 private theorem exists_uniform_inverseJacobianJet_bound {a₀ : ℝ}
     (ha₀ : a₀ ∈ Ico 0 (Real.pi / 2)) (n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ a ∈ Icc 0 a₀, ∀ t ∈ Icc 0 (Real.pi / 2),
@@ -943,6 +993,7 @@ private theorem exists_uniform_inverseJacobianJet_bound {a₀ : ℝ}
   rw [Real.norm_eq_abs] at h
   linarith [le_abs_self C]
 
+/-- Uniform bound on the expansion coefficients. -/
 private theorem uniform_coefficient_bound {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0 (Real.pi / 2)) (n : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ a ∈ Icc 0 a₀, |coefficient n a| ≤ C := by
   obtain ⟨C, hC, h⟩ := exists_uniform_inverseJacobianJet_bound ha₀ n
@@ -956,6 +1007,7 @@ private theorem uniform_coefficient_bound {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0 (
   exact (div_le_self (abs_nonneg _) (by exact_mod_cast n.factorial_pos)).trans
     (h a ha a ⟨ha.1, ha'.2.le⟩)
 
+/-- Taylor polynomial of the inverse Jacobian on the interval joining two points. -/
 private theorem taylorWithinEval_inverseJacobian_uIcc {a w : ℝ}
     (ha : a ∈ Ico 0 (Real.pi / 2)) (hw : w ∈ Icc 0 (upperEndpoint a))
     (hne : saddle a ≠ w) (n : ℕ) :
@@ -975,6 +1027,7 @@ private theorem taylorWithinEval_inverseJacobian_uIcc {a w : ℝ}
   simp only [iteratedDerivWithin, he]
   ring
 
+/-- Taylor remainder estimate for the inverse Jacobian. -/
 private theorem abs_inverseJacobian_sub_sum {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0 (Real.pi / 2)) (N : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ a ∈ Icc 0 a₀, ∀ w ∈ Icc 0 (upperEndpoint a),
       |derivWithin (inverse a) (Icc 0 (upperEndpoint a)) w -
@@ -1019,9 +1072,11 @@ private theorem abs_inverseJacobian_sub_sum {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0
       · exact_mod_cast (n + 1).factorial_pos
       · exact mul_le_mul_of_nonneg_right hjet (pow_nonneg (abs_nonneg _) _)
 
+/-- Inverse Jacobian extended by zero outside the transformed interval. -/
 private def cutoffJacobian (a : ℝ) : ℝ → ℝ :=
   (Ioc 0 (upperEndpoint a)).indicator (derivWithin (inverse a) (Icc 0 (upperEndpoint a)))
 
+/-- Almost everywhere strong measurability of the extended Jacobian. -/
 private theorem aestronglyMeasurable_cutoffJacobian {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     AEStronglyMeasurable (cutoffJacobian a) (volume.restrict (Ioi 0)) := by
   apply (aestronglyMeasurable_indicator_iff measurableSet_Ioc).mpr
@@ -1029,6 +1084,7 @@ private theorem aestronglyMeasurable_cutoffJacobian {a : ℝ} (ha : a ∈ Ico 0 
   exact ((contDiffOn_inverseJacobian ha 0).continuousOn.mono
     Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
 
+/-- Uniform separation of the saddle from the upper endpoint. -/
 private theorem exists_uniform_gap {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0 (Real.pi / 2)) :
     ∃ δ > 0, ∀ a ∈ Icc 0 a₀, δ ≤ upperEndpoint a - saddle a := by
   let gap := fun a => upperEndpoint a - saddle a
@@ -1038,6 +1094,7 @@ private theorem exists_uniform_gap {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0 (Real.pi
   have ha' : a ∈ Ico 0 (Real.pi / 2) := ⟨ha.1, ha.2.trans_lt ha₀.2⟩
   exact ⟨gap a, sub_pos.mpr (saddle_lt_upperEndpoint ha'), fun _ ht => hmin ht⟩
 
+/-- Taylor error estimate after extending the Jacobian by zero. -/
 private theorem abs_cutoffJacobian_sub_sum {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0 (Real.pi / 2)) (N : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ a ∈ Icc 0 a₀, ∀ w > 0,
       ‖cutoffJacobian a w - ∑ j ∈ Finset.range N, (w - saddle a) ^ j • coefficient j a‖ ≤
@@ -1078,6 +1135,7 @@ private theorem abs_cutoffJacobian_sub_sum {a₀ : ℝ} (ha₀ : a₀ ∈ Ico 0 
       _ = M * |w - saddle a| ^ N := by rw [Finset.sum_mul]
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
 
+/-- Change variables from the original phase to its quadratic normal form. -/
 private theorem integral_exp_phase_eq {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) (x : ℝ) :
     (∫ θ in (0 : ℝ)..(Real.pi / 2), Real.exp (x * phase a θ)) =
       Real.exp x * ∫ w in Ioi (0 : ℝ),
@@ -1125,8 +1183,10 @@ private theorem integral_exp_phase_eq {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2))
   rw [hF, setIntegral_indicator measurableSet_Ioc,
     inter_eq_right.mpr Ioc_subset_Ioi_self]
 
+/-- Gaussian multiplied by an absolute monomial. -/
 private def gaussianAbs (N : ℕ) (u : ℝ) : ℝ := Real.exp (-(u ^ 2 / 2)) * |u| ^ N
 
+/-- Integrability of all absolute Gaussian moments. -/
 private theorem integrable_gaussianAbs (N : ℕ) : Integrable (gaussianAbs N) := by
   have hn : (-1 : ℝ) < N := by linarith [Nat.cast_nonneg (α := ℝ) N]
   have h := (integrable_rpow_mul_exp_neg_mul_sq (b := 1 / 2) (by norm_num) hn).norm
@@ -1137,11 +1197,14 @@ private theorem integrable_gaussianAbs (N : ℕ) : Integrable (gaussianAbs N) :=
   congr 2
   ring
 
+/-- Absolute Gaussian moment augmented by one. -/
 private def gaussianMass (N : ℕ) : ℝ := (∫ u : ℝ, gaussianAbs N u) + 1
 
+/-- The augmented Gaussian moment is positive. -/
 private theorem gaussianMass_pos (N : ℕ) : 0 < gaussianMass N :=
   add_pos_of_nonneg_of_pos (integral_nonneg (fun _ => by unfold gaussianAbs; positivity)) one_pos
 
+/-- Bound the Bleistein moment at parameter one by a shifted absolute Gaussian moment. -/
 private theorem bleisteinG_one_le (N : ℕ) (y : ℝ) :
     TauCeti.bleisteinG 1 N y ≤ Real.exp (y ^ 2 / 2) * gaussianMass N := by
   have hint : Integrable (fun u => gaussianAbs N (u - y)) := by
@@ -1164,22 +1227,26 @@ private theorem bleisteinG_one_le (N : ℕ) (y : ℝ) :
     funext fun _ => by rw [sub_eq_add_neg], integral_add_right_eq_self]
   exact le_add_of_nonneg_right zero_le_one
 
+/-- Identity relating the squared saddle coordinate to the phase maximum. -/
 private theorem saddle_sq {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) :
     saddle a ^ 2 = 2 * (phase a a - 1) :=
   Real.sq_sqrt (mul_nonneg (by norm_num) (sub_nonneg.mpr (phase_saddle_ge_one ha)))
 
+/-- Center the phase exponential at the saddle. -/
 private theorem exp_phase_centering {a : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) (x : ℝ) :
     Real.exp (x * phase a a) * Real.exp (-x * saddle a ^ 2 / 2) = Real.exp x := by
   rw [← Real.exp_add, saddle_sq ha]
   congr 1
   ring
 
+/-- Combine the exponential weights using the squared saddle identity. -/
 private theorem exp_mul_exp_squared_saddle {a x : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) (hx : 0 ≤ x) :
     Real.exp x * Real.exp ((saddle a * Real.sqrt x) ^ 2 / 2) = Real.exp (x * phase a a) := by
   rw [← Real.exp_add, mul_pow, Real.sq_sqrt hx, saddle_sq ha]
   congr 1
   ring
 
+/-- Collect the integrated Taylor terms as a sum of moments. -/
 private theorem sum_moment_eq {a x : ℝ} (ha : a ∈ Ico 0 (Real.pi / 2)) (hx : 0 < x)
     (N : ℕ) :
     Real.exp (x * phase a a) * ∑ j ∈ Finset.range N, coefficient j a * moment j a x =

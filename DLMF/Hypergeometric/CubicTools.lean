@@ -107,7 +107,7 @@ theorem CubicTransformation.ode_algebra {t a u P h0 h1 h2 : ℂ} (ht : t ^ 2 = -
   ring_nf
 
 /-- The cubic map `φ(u) = K u (u - 1) / (1 + m u)³` and its derivatives. -/
-theorem CubicTransformation.phi_hasDerivAt {K m u : ℂ} (hq : 1 + m * u ≠ 0) :
+theorem CubicTransformation.hasDerivAt_phi {K m u : ℂ} (hq : 1 + m * u ≠ 0) :
     HasDerivAt (fun v => K * v * (v - 1) / (1 + m * v) ^ 3)
       (K * ((2 * u - 1) * (1 + m * u) - 3 * m * u * (u - 1)) / (1 + m * u) ^ 4) u := by
   have h : HasDerivAt (fun v => K * v * (v - 1) / (1 + m * v) ^ 3) _ u :=
@@ -119,7 +119,7 @@ theorem CubicTransformation.phi_hasDerivAt {K m u : ℂ} (hq : 1 + m * u ≠ 0) 
   ring
 
 /-- Second derivative of the cubic map. -/
-theorem CubicTransformation.phi_deriv_hasDerivAt {K m u : ℂ} (hq : 1 + m * u ≠ 0) :
+theorem CubicTransformation.hasDerivAt_phi_deriv {K m u : ℂ} (hq : 1 + m * u ≠ 0) :
     HasDerivAt (fun v => K * ((2 * v - 1) * (1 + m * v) - 3 * m * v * (v - 1)) / (1 + m * v) ^ 4)
       (K * ((2 * (1 + m * u) - 2 * m * (2 * u - 1)) * (1 + m * u) -
         4 * m * ((2 * u - 1) * (1 + m * u) - 3 * m * u * (u - 1))) / (1 + m * u) ^ 5) u := by
@@ -238,9 +238,9 @@ theorem CubicTransformation.cubic_near_zero {a : ℂ} (hc : ∀ k : ℕ, 2 * a +
     have hev : deriv φ =ᶠ[𝓝 w] fun v =>
         3 * t * ((2 * v - 1) * (1 + m * v) - 3 * m * v * (v - 1)) / (1 + m * v) ^ 4 := by
       filter_upwards [hballo.mem_nhds hw] with v hv
-      exact (CubicTransformation.phi_hasDerivAt (hq0 v hv)).deriv
+      exact (CubicTransformation.hasDerivAt_phi (hq0 v hv)).deriv
     rw [hev.deriv_eq]
-    exact (CubicTransformation.phi_deriv_hasDerivAt (hq0 w hw)).deriv
+    exact (CubicTransformation.hasDerivAt_phi_deriv (hq0 w hw)).deriv
   have hG : ∀ w ∈ Metric.ball (0 : ℂ) (1 / 10), (fun v => P v * H (φ v)) w =
       ₂F₁ (a + 1 / 3) (3 * a) (2 * a + 2 / 3) w := by
     refine eq_ordinaryHypergeometric_of_gaussOperator hc (by norm_num) (by norm_num) ?_ ?_ ?_
@@ -254,7 +254,7 @@ theorem CubicTransformation.cubic_near_zero {a : ℂ} (hc : ∀ k : ℕ, 2 * a +
       rw [gaussOperator_mul_comp (hPa w hw1) (hφa w hw1) hHa,
         show deriv P w = _ from deriv_affine_cpow (hslit w hw1),
         show deriv (deriv P) w = _ from deriv_deriv_affine_cpow (hslit w hw1),
-        (CubicTransformation.phi_hasDerivAt (hq0 w hw1)).deriv, hφdd w hw1]
+        (CubicTransformation.hasDerivAt_phi (hq0 w hw1)).deriv, hφdd w hw1]
       have hode := gaussOperator_ordinaryHypergeometric (a := a) (b := a + 1 / 3) hc (hφn w hw1)
       simp only [gaussOperator] at hode
       simp only [hP, hφdef, hH] at hode ⊢

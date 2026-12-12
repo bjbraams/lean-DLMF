@@ -64,9 +64,11 @@ namespace ConicalFirstKind
 /-! A first-moment estimate for the modified Bessel Poisson kernel controls the relative error
 uniformly, including the small-angle regime. -/
 
+/-- Poisson kernel for the first-kind conical comparison. -/
 private def poissonKernel (a z u : ℝ) : ℝ :=
   Real.cosh (z * u) * (1 - u ^ 2) ^ a
 
+/-- Integrability of the Poisson kernel for exponents above minus one. -/
 private theorem intervalIntegrable_poissonKernel {a z : ℝ} (ha : -1 < a) :
     IntervalIntegrable (poissonKernel a z) volume 0 1 :=
   Real.intervalIntegrable_mul_one_sub_sq_rpow ha (by fun_prop)
@@ -74,8 +76,10 @@ private theorem intervalIntegrable_poissonKernel {a z : ℝ} (ha : -1 < a) :
 /-! Factoring the cosine difference through sinc isolates a distortion that equals one at the
 upper endpoint and is uniformly Lipschitz there. -/
 
+/-- Sinc correction in the angular integral. -/
 private def distortion (a θ t : ℝ) : ℝ := Real.sincPowerRatio a θ (t - θ)
 
+/-- Continuity of the sinc correction on the angular interval. -/
 private theorem continuousOn_distortion (a : ℝ) {θ : ℝ} (hθ : 0 < θ) (hθπ : θ < π) :
     ContinuousOn (distortion a θ) (Icc 0 θ) := by
   have hC := Real.continuousOn_sincPowerRatio a θ (l := -θ) (r := 0) hθπ
@@ -83,6 +87,7 @@ private theorem continuousOn_distortion (a : ℝ) {θ : ℝ} (hθ : 0 < θ) (hθ
     (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2, hθ]⟩)
   exact hC.comp (by fun_prop) (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
 
+/-- Uniform estimate of the deviation of the correction from one. -/
 private theorem exists_abs_distortion_sub_one_le (a : ℝ) {T : ℝ}
     (hT : 0 ≤ T) (hTπ : T < π) :
     ∃ B : ℝ, 0 < B ∧ ∀ θ ∈ Icc 0 T, ∀ t ∈ Icc 0 θ,
@@ -96,6 +101,7 @@ private theorem exists_abs_distortion_sub_one_le (a : ℝ) {T : ℝ}
   have h₃ : |(t - θ) / 2| ≤ T := by rw [abs_le]; constructor <;> linarith [hθ.2, ht.1, ht.2]
   simpa only [distortion, abs_of_nonpos (sub_nonpos.mpr ht.2), neg_sub] using h h₁ h₂ h₃
 
+/-- Factor the real power of a cosine difference into the model weight and correction. -/
 private theorem cos_sub_cos_rpow {a θ u : ℝ} (hθ : 0 < θ) (hθπ : θ < π)
     (hu : u ∈ Ioo (0 : ℝ) 1) :
     (Real.cos (θ * u) - Real.cos θ) ^ a =
@@ -121,6 +127,7 @@ private theorem cos_sub_cos_rpow {a θ u : ℝ} (hθ : 0 < θ) (hθπ : θ < π)
 /-! After scaling the integration variable, the Mehler–Dirichlet and modified Bessel Poisson
 integrals have the same normalizing factor and differ by the distortion. -/
 
+/-- Simplify the powers after angular rescaling. -/
 private theorem angular_scale_eq (μ : ℝ) {θ : ℝ} (hθ : 0 < θ) (hs : 0 < Real.sin θ) :
     Real.sqrt 2 * Real.sin θ ^ (-μ) * θ * (θ * Real.sin θ / 2) ^ (μ - 1 / 2) =
       2 * (θ / 2) ^ μ * Real.sqrt (θ / Real.sin θ) := by
@@ -142,10 +149,12 @@ private theorem angular_scale_eq (μ : ℝ) {θ : ℝ} (hθ : 0 < θ) (hs : 0 < 
         (Real.sin θ ^ (-μ) * Real.sin θ ^ (μ - 1 / 2)) := by ring
     _ = _ := by rw [htheta, hsin]; ring
 
+/-- Scale common to conical P and its Bessel comparison. -/
 private def commonFactor (μ θ : ℝ) : ℂ :=
   (↑(2 * (θ / 2) ^ μ * Real.sqrt (θ / Real.sin θ) : ℝ) : ℂ) /
     (Real.sqrt π * Complex.Gamma ((μ : ℂ) + 1 / 2))
 
+/-- The common scale does not vanish at interior angles and nonnegative order. -/
 private theorem commonFactor_ne_zero {μ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) (hθπ : θ < π) :
     commonFactor μ θ ≠ 0 := by
   have hs := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
@@ -156,6 +165,7 @@ private theorem commonFactor_ne_zero {μ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < �
   exact div_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
     (mul_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne') hG)
 
+/-- Write the comparison function using the common scale. -/
 private theorem comparison_eq_commonFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) (hθπ : θ < π) :
     (τ : ℂ) ^ (-(μ : ℂ)) * (θ / Real.sin θ : ℂ) ^ (1 / 2 : ℂ) * DLMF.Bessel.besselI μ (τ * θ) =
@@ -179,6 +189,7 @@ private theorem comparison_eq_commonFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (h�
       ring
     _ = _ := by rw [hpow]
 
+/-- Rescale the conical integral to the unit interval. -/
 private theorem conical_integral_scaled {μ τ θ : ℝ} (hθ : 0 < θ) (hθπ : θ < π) :
     (∫ t : ℝ in (0 : ℝ)..θ,
       Complex.cos (((-1 / 2 + Complex.I * τ : ℂ) + 1 / 2) * t) /
@@ -216,6 +227,7 @@ private theorem conical_integral_scaled {μ τ θ : ℝ} (hθ : 0 < θ) (hθπ :
   rw [show τ * (θ * u) = τ * θ * u by ring]
   ring
 
+/-- Express conical P through the corrected Poisson integral. -/
 private theorem conicalP_eq_commonFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) (hθπ : θ < π) :
     conicalP τ μ (Real.cos θ) =
       commonFactor μ θ *
@@ -237,6 +249,7 @@ private theorem conicalP_eq_commonFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ 
   push_cast
   ring
 
+/-- Relative error bound for the first-kind conical approximation. -/
 private theorem first_kind_relative_error_bound {μ : ℝ} (hμ : 0 ≤ μ) {T : ℝ}
     (hT : 0 ≤ T) (hTπ : T < π) :
     ∃ B : ℝ, 0 < B ∧ ∀ τ > (0 : ℝ), ∀ θ ∈ Ioc 0 T,
@@ -297,6 +310,7 @@ private theorem first_kind_relative_error_bound {μ : ℝ} (hμ : 0 ≤ μ) {T :
     Complex.norm_real, Real.norm_eq_abs, div_sub_one hK.ne', abs_div, abs_of_pos hK]
   exact (div_le_iff₀ hK).mpr herror
 
+/-- Asymptotic relative error estimate in the frequency parameter. -/
 private theorem isBigO_relative_error {μ : ℝ} (hμ : 0 ≤ μ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
     (fun p : ℝ × ℝ => conicalP p.1 μ
         (Real.cos p.2)/((p.1:ℂ)^(-(μ:ℂ))*(p.2/Real.sin p.2:ℂ)^(1/2:ℂ)*
@@ -383,7 +397,7 @@ theorem ConicalEta.lhs_def (α η : ℝ) :
     lhs α η = Real.sqrt (α^2+η)+α/2*Real.log η-α*Real.log (Real.sqrt (α^2+η)+α) := rfl
 
 /-- `L'(η) = √(α²+η)/(2η)`. -/
-theorem ConicalEta.lhs_hasDerivAt {α η : ℝ} (hα : 0 ≤ α) (hη : 0 < η) :
+theorem ConicalEta.hasDerivAt_lhs {α η : ℝ} (hα : 0 ≤ α) (hη : 0 < η) :
     HasDerivAt (ConicalEta.lhs α) (Real.sqrt (α^2+η)/(2*η)) η := by
   have hp : 0 < α^2+η := by positivity
   set s := Real.sqrt (α^2+η) with hs
@@ -405,10 +419,10 @@ theorem ConicalEta.lhs_hasDerivAt {α η : ℝ} (hα : 0 ≤ α) (hη : 0 < η) 
 theorem ConicalEta.lhs_strictMonoOn {α : ℝ} (hα : 0 ≤ α) : StrictMonoOn
     (ConicalEta.lhs α) (Ioi 0) := by
   refine strictMonoOn_of_deriv_pos (convex_Ioi 0)
-    (fun η hη => (ConicalEta.lhs_hasDerivAt hα hη).continuousAt.continuousWithinAt) fun η hη => ?_
+    (fun η hη => (ConicalEta.hasDerivAt_lhs hα hη).continuousAt.continuousWithinAt) fun η hη => ?_
   rw [interior_Ioi] at hη
   have hη : (0:ℝ) < η := hη
-  rw [(ConicalEta.lhs_hasDerivAt hα hη).deriv]
+  rw [(ConicalEta.hasDerivAt_lhs hα hη).deriv]
   have : 0 < Real.sqrt (α^2+η) := Real.sqrt_pos.2 (by positivity)
   positivity
 
@@ -463,7 +477,7 @@ theorem conicalEta_spec {α x : ℝ} (hα : 0 ≤ α) (hx : x ∈ Ioo (-1:ℝ) 1
   have hex : ∃ η : ℝ, 0 < η ∧ ConicalEtaRelation α x η := by
     rcases hα.lt_or_eq with hα | hα
     · obtain ⟨η, hη, h⟩ := DoubleZeroSqrt.exists_eq_of_tendsto
-        (fun η hη => (ConicalEta.lhs_hasDerivAt hα.le hη).continuousAt.continuousWithinAt)
+        (fun η hη => (ConicalEta.hasDerivAt_lhs hα.le hη).continuousAt.continuousWithinAt)
         (ConicalEta.lhs_tendsto_zero hα) (ConicalEta.lhs_tendsto_atTop hα.le) _
       exact ⟨η, hη, (hrel η).2 h⟩
     · subst hα
@@ -504,7 +518,7 @@ theorem ConicalEta.logArg_pos {α x : ℝ} (hα : 0 < α) (hx : x ∈ Ioo (-1:�
   nlinarith
 
 /-- `R'(x) = -√(1+α²-x²)/(1-x²)`. -/
-theorem ConicalEta.rhs_hasDerivAt {α x : ℝ} (hα : 0 < α) (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ConicalEta.hasDerivAt_rhs {α x : ℝ} (hα : 0 < α) (hx : x ∈ Ioo (-1:ℝ) 1) :
     HasDerivAt (ConicalEta.rhs α) (-(Real.sqrt (1+α^2-x^2)/(1-x^2))) x := by
   have hx2 : 0 < 1 - x^2 := by nlinarith [hx.1, hx.2]
   have hA : 0 < 1 + α^2 := by positivity
@@ -633,11 +647,11 @@ theorem conicalEta_mapping {α : ℝ} (hα : 0 < α) :
     fun x hx => ⟨(conicalEta_spec hα.le hx).1, (conicalEta_spec hα.le hx).2.1⟩
   have hL := ConicalEta.lhs_strictMonoOn hα.le
   have hRc : ContinuousOn (ConicalEta.rhs α) (Ioo (-1:ℝ) 1) :=
-    fun x hx => (ConicalEta.rhs_hasDerivAt hα hx).continuousAt.continuousWithinAt
+    fun x hx => (ConicalEta.hasDerivAt_rhs hα hx).continuousAt.continuousWithinAt
   have hR : StrictAntiOn (ConicalEta.rhs α) (Ioo (-1:ℝ) 1) := by
     refine strictAntiOn_of_deriv_neg (convex_Ioo _ _) hRc fun x hx => ?_
     rw [interior_Ioo] at hx
-    rw [(ConicalEta.rhs_hasDerivAt hα hx).deriv, neg_lt_zero]
+    rw [(ConicalEta.hasDerivAt_rhs hα hx).deriv, neg_lt_zero]
     have hx2 : 0 < 1 - x^2 := by nlinarith [hx.1, hx.2]
     have : 0 < Real.sqrt (1+α^2-x^2) := Real.sqrt_pos.2 (by nlinarith [sq_nonneg α])
     positivity

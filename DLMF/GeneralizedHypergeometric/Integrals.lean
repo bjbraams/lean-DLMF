@@ -1053,10 +1053,11 @@ private theorem regularizedHGFun_laplace_full {a b : Multiset ℂ} (hc : a.card 
       simpa only [S, hlt, false_or] using hhalf
   exact hL.eqOn_of_preconnected_of_eventuallyEq hR hS h0 hnear hz
 
-/-- Laplace integral with the z restriction removed whenever p<q. -/
-@[dlmf 16.5.E3]
-theorem generalizedHypergeometric_laplace_integral (a b : Multiset ℂ) (a₀ : ℂ)
-    (hb : LowerParametersRegular b)
+/-- The Laplace integral for the totalized hypergeometric function holds when
+`p ≤ q` and either `p < q` or `Re z < 1`. This is stronger than DLMF, which assumes
+regular lower parameters. The fixed Gamma product also permits exceptional parameters. -/
+@[dlmf 16.5.E3 "stronger than DLMF: all lower parameters under totalization"]
+theorem generalizedHypergeometric_laplace_integral' (a b : Multiset ℂ) (a₀ : ℂ)
     (ha₀ : 0 < a₀.re) (hpq : a.card ≤ b.card) {z : ℂ}
     (hz : a.card < b.card ∨ z.re < 1) :
     IntegrableOn (fun t : ℝ => Complex.exp (-t) * (t : ℂ) ^ (a₀ - 1) *
@@ -1077,6 +1078,19 @@ theorem generalizedHypergeometric_laplace_integral (a b : Multiset ℂ) (a₀ : 
   have h := DLMF.Core.hasIntegralAtTop_of_integrableOn (hi.const_mul (gammaProduct b))
   rw [integral_const_mul, hI] at h
   simpa only [generalizedHypergeometric, mul_left_comm] using h
+
+/-- Laplace integral with the z restriction removed whenever p<q. -/
+@[dlmf 16.5.E3]
+theorem generalizedHypergeometric_laplace_integral (a b : Multiset ℂ) (a₀ : ℂ)
+    (_hb : LowerParametersRegular b)
+    (ha₀ : 0 < a₀.re) (hpq : a.card ≤ b.card) {z : ℂ}
+    (hz : a.card < b.card ∨ z.re < 1) :
+    IntegrableOn (fun t : ℝ => Complex.exp (-t) * (t : ℂ) ^ (a₀ - 1) *
+        generalizedHypergeometric a b (z * t)) (Ioi 0) ∧
+    DLMF.Core.HasIntegralAtTop
+      (fun t : ℝ => Complex.exp (-t) * (t : ℂ) ^ (a₀ - 1) * generalizedHypergeometric a b (z * t)) 0
+      (Gamma a₀ * generalizedHypergeometric (a₀ ::ₘ a) b z) := by
+  exact generalizedHypergeometric_laplace_integral' a b a₀ ha₀ hpq hz
 
 end GeneralizedLaplace
 

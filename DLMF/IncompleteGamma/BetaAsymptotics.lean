@@ -71,6 +71,7 @@ theorem incompleteBeta_large_a_uniform {b : ℝ} (hb : 0 < b) (N : ℕ) (hN : 1 
         (fun p => (p.1 : ℂ)^(-(N : ℤ))*betaAuxF 0 p.1 b (Real.betaXi p.2)) := by
   exact DLMF.Confluent.incompleteBeta_large_a_uniform_of_pos_order hb hN
 
+/-- For positive u the scaled complementary error function tends to 1/u. -/
 private theorem tendsto_betaEndpoint_erfc {u : ℝ} (hu : 0 < u) :
     Tendsto (fun t : ℝ => Real.sqrt (2 * π * t) * Real.exp (t * u ^ 2 / 2) *
       (TauCeti.Real.erfc (u * Real.sqrt (t / 2)) / 2)) atTop (𝓝 u⁻¹) := by
@@ -112,6 +113,7 @@ private theorem tendsto_betaEndpoint_erfc {u : ℝ} (hu : 0 < u) :
   field_simp [hu.ne']
 
 
+/-- The scaled endpoint difference converges to the first correction for the beta tail. -/
 private theorem tendsto_betaEndpoint_difference {s x η : ℝ} (hs : 0 < s) (hs₁ : s < 1)
     (hx : 0 < x) (hx₁ : x < 1) (hη : η ≠ 0) (hEta : Real.betaEta s x = η) :
     Tendsto (fun t : ℝ => Real.sqrt (2 * π * t) * Real.exp (t * η ^ 2 / 2) *

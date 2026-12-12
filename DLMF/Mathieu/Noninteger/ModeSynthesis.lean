@@ -26,27 +26,34 @@ open scoped ENNReal Topology
 
 namespace DLMF.Mathieu
 
+/-- The space of absolutely summable complex sequences indexed by the integers. -/
 private abbrev ModeL1 := lp (fun _ : ℤ => ℂ) 1
 
+/-- The sequence norm is the sum of the coefficient moduli. -/
 private theorem modeL1_norm_eq (x : ModeL1) : ‖x‖ = ∑' n, ‖x n‖ := by
   rw [lp.norm_eq_tsum_rpow (p := 1) (by simp)]
   simp
 
+/-- The coefficient norms of each mode vector form a summable family. -/
 private theorem modeL1_summable_norm (x : ModeL1) : Summable (fun n => ‖x n‖) := by
   simpa using x.2.summable
 
+/-- An absolutely summable sequence bundled as a mode vector. -/
 private def modeL1Of (x : ℤ → ℂ) (hx : Summable (fun n => ‖x n‖)) : ModeL1 :=
   ⟨x, memℓp_gen (by simpa using hx)⟩
 
+/-- The coordinate vector concentrated at integer index n. -/
 private def modeUnit (n : ℤ) : ModeL1 := lp.single 1 n 1
 
+/-- Each coordinate vector has unit norm. -/
 private theorem norm_modeUnit (n : ℤ) : ‖modeUnit n‖ = 1 := by
   rw [modeUnit, lp.norm_single one_pos, norm_one]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
 omit [CompleteSpace E] in
-private theorem modeSynthesis_summable (v : ℤ → E) {B : ℝ} (hB : ∀ n, ‖v n‖ ≤ B)
+/-- Bounded columns give an absolutely summable synthesis series. -/
+private theorem summable_modeSynthesis (v : ℤ → E) {B : ℝ} (hB : ∀ n, ‖v n‖ ≤ B)
     (x : ModeL1) : Summable (fun n => ‖x n • v n‖) := by
   refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
     (fun n => ?_) ((modeL1_summable_norm x).mul_right B)
@@ -54,43 +61,49 @@ private theorem modeSynthesis_summable (v : ℤ → E) {B : ℝ} (hB : ∀ n, �
   exact mul_le_mul_of_nonneg_left (hB n) (norm_nonneg _)
 
 omit [CompleteSpace E] in
+/-- The uniform column bound controls synthesis by the coefficient norm. -/
 private theorem norm_tsum_smul_le (v : ℤ → E) {B : ℝ} (hB : ∀ n, ‖v n‖ ≤ B)
     (x : ModeL1) :
     ‖∑' n, x n • v n‖ ≤ B * ‖x‖ := by
   rw [modeL1_norm_eq, ← tsum_mul_left]
-  refine (norm_tsum_le_tsum_norm (modeSynthesis_summable v hB x)).trans ?_
-  apply (modeSynthesis_summable v hB x).tsum_le_tsum _
+  refine (norm_tsum_le_tsum_norm (summable_modeSynthesis v hB x)).trans ?_
+  apply (summable_modeSynthesis v hB x).tsum_le_tsum _
     ((modeL1_summable_norm x).mul_left B)
   intro n
   rw [norm_smul, mul_comm B]
   exact mul_le_mul_of_nonneg_left (hB n) (norm_nonneg _)
 
+/-- The continuous linear map synthesizing a vector from bounded columns and summable
+coefficients. -/
 private def modeSynthesis (v : ℤ → E) {B : ℝ} (hB : ∀ n, ‖v n‖ ≤ B) :
     ModeL1 →L[ℂ] E :=
   LinearMap.mkContinuous
     { toFun := fun x => ∑' n, x n • v n
       map_add' x y := by
         simpa only [lp.coeFn_add, Pi.add_apply, add_smul] using
-          ((modeSynthesis_summable v hB x).of_norm.tsum_add
-            (modeSynthesis_summable v hB y).of_norm)
+          ((summable_modeSynthesis v hB x).of_norm.tsum_add
+            (summable_modeSynthesis v hB y).of_norm)
       map_smul' c x := by
         simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_smul, RingHom.id_apply]
-        exact ((modeSynthesis_summable v hB x).of_norm.tsum_const_smul c) }
+        exact ((summable_modeSynthesis v hB x).of_norm.tsum_const_smul c) }
     B (norm_tsum_smul_le v hB)
 
+/-- Evaluation of the synthesis operator gives its defining vector series. -/
 private theorem modeSynthesis_apply (v : ℤ → E) {B : ℝ} (hB : ∀ n, ‖v n‖ ≤ B) (x : ModeL1) :
     modeSynthesis v hB x = ∑' n, x n • v n := rfl
 
+/-- Uniformly close columns give equally close synthesis operators in operator norm. -/
 private theorem modeSynthesis_norm_sub_le (v w : ℤ → E) {B C ε : ℝ}
     (hB : ∀ n, ‖v n‖ ≤ B) (hC : ∀ n, ‖w n‖ ≤ C) (hε : 0 ≤ ε)
     (h : ∀ n, ‖v n - w n‖ ≤ ε) : ‖modeSynthesis v hB - modeSynthesis w hC‖ ≤ ε := by
   apply ContinuousLinearMap.opNorm_le_bound _ hε
   intro x
   change ‖(∑' n, x n • v n) - (∑' n, x n • w n)‖ ≤ ε * ‖x‖
-  rw [← (modeSynthesis_summable v hB x).of_norm.tsum_sub (modeSynthesis_summable w hC x).of_norm]
+  rw [← (summable_modeSynthesis v hB x).of_norm.tsum_sub (summable_modeSynthesis w hC x).of_norm]
   simp only [← smul_sub]
   exact norm_tsum_smul_le _ h x
 
+/-- Columns tending to zero off finite sets give a compact synthesis operator. -/
 private theorem isCompactOperator_modeSynthesis {v : ℤ → ModeL1} {B : ℝ}
     (hB : ∀ n, ‖v n‖ ≤ B) (h₀ : Tendsto (fun n => ‖v n‖) cofinite (𝓝 0)) :
     IsCompactOperator (modeSynthesis v hB) := by
@@ -135,6 +148,8 @@ private theorem isCompactOperator_modeSynthesis {v : ℤ → ModeL1} {B : ℝ}
     exact isCompactOperator_of_locallyCompactSpace_rng
       (ContinuousLinearMap.toSpanSingleton ℂ (v n)) |>.comp_clm _
 
+/-- Biorthogonal coordinates give absolute reconstruction when columns approach the coordinate
+vectors. -/
 private theorem hasSum_of_modeSynthesis {v : ℤ → ModeL1}
     (h₀ : Tendsto (fun n => ‖v n - modeUnit n‖) cofinite (𝓝 0))
     (L : ℤ → ModeL1 →L[ℂ] ℂ)
@@ -148,7 +163,7 @@ private theorem hasSum_of_modeSynthesis {v : ℤ → ModeL1}
     _ ≤ B + 1 := by rw [norm_modeUnit]; exact add_le_add (hB (mem_range_self n)) le_rfl
   let T := modeSynthesis v hv
   have hd (d : ModeL1) : HasSum (fun n => d n • v n) (T d) :=
-    (modeSynthesis_summable v hv d).of_norm.hasSum
+    (summable_modeSynthesis v hv d).of_norm.hasSum
   have hrow (d : ModeL1) (n : ℤ) : L n (T d) = d n := by
     have h := (L n).hasSum (hd d)
     simp_rw [map_smul, hL, smul_eq_mul] at h
@@ -187,7 +202,7 @@ private theorem hasSum_of_modeSynthesis {v : ℤ → ModeL1}
         ContinuousLinearMap.isUnit_iff_bijective] at h
       exact h.2
   obtain ⟨d, rfl⟩ := hsurj x
-  exact ⟨by simpa only [hrow] using modeSynthesis_summable v hv d,
+  exact ⟨by simpa only [hrow] using summable_modeSynthesis v hv d,
     by simpa only [hrow] using hd d⟩
 
 end DLMF.Mathieu

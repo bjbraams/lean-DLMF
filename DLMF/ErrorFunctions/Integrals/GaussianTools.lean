@@ -508,7 +508,7 @@ theorem goodwinStatonG_eq_E1_of_re_pos_of_im_pos {z : ℂ} (hr : 0 < z.re) (hi :
     goodwinStatonG z = exp (-z^2)/2*expIntegralE 1 (-z^2)-π*I/2*faddeevaW z := by
   let A := ∫ t : ℝ in Ioi 0, exp (-(t:ℂ)^2)/((t:ℂ)-z)
   have hA := (ErrorFunctionIntegrals.integrable_gauss_div hi).integrableOn (s := Ioi (0:ℝ))
-  have hB := goodwinStatonG_integrable (z := z) (Or.inl hr)
+  have hB := integrable_goodwinStatonG (z := z) (Or.inl hr)
   have hne (t : ℝ) : (t:ℂ)-z ≠ 0 := by
     intro h
     have := congrArg im h

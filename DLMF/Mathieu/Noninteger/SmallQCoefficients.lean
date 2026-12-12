@@ -29,6 +29,7 @@ namespace DLMF.Mathieu
 private def mathieuModeGap (ν : ℂ) (m : ℤ) : ℂ :=
   ν ^ 2 - (ν + 2 * m) ^ 2
 
+/-- The free modal gap simplifies to a product of linear factors. -/
 private theorem mathieuModeGap_eq (ν : ℂ) (m : ℤ) :
     mathieuModeGap ν m = -4 * m * (ν + m) := by
   dsimp only [mathieuModeGap]
@@ -75,6 +76,7 @@ private theorem exists_pos_le_norm_mathieuModeGap {ν : ℂ} (hν : ∀ m : ℤ,
 private def mathieuModeRatio (ν : ℂ) (m : ℤ) (q : ℂ) : ℂ :=
   mathieuMeCoeff ν q m / mathieuMeCoeff ν q 0
 
+/-- The central Floquet coefficient remains nonzero near zero coupling. -/
 private theorem eventually_mathieuMeCoeff_center_ne_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     ∀ᶠ q in 𝓝 (0 : ℂ), mathieuMeCoeff ν q 0 ≠ 0 := by
   have he : mathieuMeCoeff ν 0 0 = 1 := by
@@ -82,6 +84,7 @@ private theorem eventually_mathieuMeCoeff_center_ne_zero {ν : ℂ} (hν : ∀ m
     simp
   exact (continuousAt_mathieuMeCoeff_zero hν 0).eventually_ne (by rw [he]; exact one_ne_zero)
 
+/-- The central normalized ratio is locally constant at one. -/
 private theorem eventually_mathieuModeRatio_center {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     mathieuModeRatio ν 0 =ᶠ[𝓝 0] fun _ => 1 :=
   (eventually_mathieuMeCoeff_center_ne_zero hν).mono fun _ h => div_self h
@@ -304,6 +307,7 @@ private def leadingMathieuModeRatio (ν : ℂ) : ℕ → ℂ
   | 0 => 1
   | m + 1 => (mathieuModeGap ν ((m + 1 : ℕ) : ℤ))⁻¹ * leadingMathieuModeRatio ν m
 
+/-- The mode ratio differs from its leading term by a higher-order error. -/
 private theorem mathieuModeRatio_sub_leading_isBigO_zero {ν : ℂ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (m : ℕ) :
     (fun q : ℂ => mathieuModeRatio ν (m : ℤ) q - leadingMathieuModeRatio ν m * q ^ m)
@@ -347,6 +351,7 @@ private theorem mathieuModeRatio_sub_leading_isBigO_zero {ν : ℂ}
     change _ = Z q * q * (R ((m + 2 : ℕ) : ℤ) q + R m q) - (D⁻¹ * A) * (q ^ m * q)
     ring
 
+/-- Nonintegrality excludes a zero shifted order. -/
 private theorem mathieuOrder_add_succ_ne_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (m : ℕ) :
     ν + (m : ℂ) + 1 ≠ 0 := by
   intro h
@@ -354,6 +359,7 @@ private theorem mathieuOrder_add_succ_ne_zero {ν : ℂ} (hν : ∀ m : ℤ, (m 
   push_cast
   linear_combination -h
 
+/-- Gamma at the shifted nonintegral order is nonzero. -/
 private theorem gamma_mathieuOrder_add_succ_ne_zero {ν : ℂ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (m : ℕ) : Complex.Gamma (ν + (m : ℂ) + 1) ≠ 0 := by
   apply Complex.Gamma_ne_zero

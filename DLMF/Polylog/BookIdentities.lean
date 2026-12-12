@@ -320,6 +320,7 @@ private lemma integral_weighted_polylogRatio {R : ℝ → ℝ} {a c A : ℂ}
   dsimp only [F]
   ring
 
+/-- The imaginary exponential argument of the polylogarithm avoids the slit. -/
 private lemma cexp_two_I_mul_mem_slitOne {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
     cexp (2 * I * (t : ℂ)) ∈ DLMF.Zeta.slitOne := by
   rw [show (2 : ℂ) * I * (t : ℂ) = ((2 * t : ℝ) : ℂ) * I by push_cast; ring]
@@ -331,12 +332,14 @@ private lemma cexp_two_I_mul_mem_slitOne {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π)
     (by linarith [ht.1, Real.pi_pos]) (by linarith [ht.2])).mp hc
   linarith [ht.1]
 
+/-- The decaying real exponential argument of the polylogarithm avoids the slit. -/
 private lemma cexp_neg_two_mul_mem_slitOne {t : ℝ} (ht : 0 < t) :
     cexp (-2 * (t : ℂ)) ∈ DLMF.Zeta.slitOne := by
   apply DLMF.Zeta.mem_slitOne_of_norm_lt_one
   rw [norm_exp]
   exact Real.exp_lt_one_iff.mpr (by simp; linarith)
 
+/-- Express the cotangent through the polylogarithm of order zero. -/
 private lemma cot_eq_polylog_zero {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
     (Real.cot t : ℂ) = -I - 2 * I *
       DLMF.Zeta.polylog 0 (cexp (2 * I * (t : ℂ))) := by
@@ -369,6 +372,7 @@ private lemma cot_eq_polylog_zero {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) π) :
   field_simp
   linear_combination (z + 1) * Complex.I_mul_I
 
+/-- Express the hyperbolic cotangent through the polylogarithm of order zero. -/
 private lemma coth_eq_polylog_zero {t : ℝ} (ht : 0 < t) :
     ((Real.cosh t / Real.sinh t : ℝ) : ℂ) = 1 + 2 *
       DLMF.Zeta.polylog 0 (cexp (-2 * (t : ℂ))) := by
@@ -392,6 +396,7 @@ private lemma coth_eq_polylog_zero {t : ℝ} (ht : 0 < t) :
   field_simp
   ring
 
+/-- Reverse the finite sum defining the polylogarithm moment primitive. -/
 private lemma polylogMomentPrimitive_reflect (p : ℕ) (c : ℂ) (t : ℝ) :
     polylogMomentPrimitive p c t =
       ∑ k ∈ range (p + 1), (-c * (t : ℂ)) ^ (p - k) / (p - k).factorial *
@@ -404,6 +409,7 @@ private lemma polylogMomentPrimitive_reflect (p : ℕ) (c : ℂ) (t : ℝ) :
     omega
   simp only [polylogMomentWeight, Nat.add_sub_cancel, h]
 
+/-- The square of an alternating sign is one. -/
 private lemma neg_one_pow_sq (n : ℕ) : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
   rw [← mul_pow]
   norm_num

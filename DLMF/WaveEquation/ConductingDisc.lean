@@ -74,6 +74,8 @@ theorem continuous_conductingDiscPotential : Continuous conductingDiscPotential 
   unfold conductingDiscPotential conductingDiscCoordinate
   fun_prop
 
+/-- The Laplacian in three dimensions is the sum of the second derivatives along the coordinate
+lines. -/
 private theorem laplacian_eq_sum_second_coordinateLine
     (f : EuclideanSpace ℝ (Fin 3) → ℝ) (p : EuclideanSpace ℝ (Fin 3))
     (hf : ContDiffAt ℝ 2 f p) : laplacian f p =
@@ -95,6 +97,7 @@ private theorem laplacian_eq_sum_second_coordinateLine
   rw [he, orthogonalLaplacian_eq_sum_deriv_coordinateLine h f p hh hn hf]
   simp [h]
 
+/-- The exterior of the closed conducting disc is open. -/
 private theorem isOpen_conductingDiscExterior :
     IsOpen {p : EuclideanSpace ℝ (Fin 3) | p 2 ≠ 0 ∨ 1 < (p 0) ^ 2 + (p 1) ^ 2} := by
   have hz : Continuous (fun p : EuclideanSpace ℝ (Fin 3) => p 2) := by fun_prop

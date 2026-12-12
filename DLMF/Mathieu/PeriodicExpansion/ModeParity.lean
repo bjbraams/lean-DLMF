@@ -24,6 +24,7 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Reflection relates opposite Fourier coefficients. -/
 private theorem periodicFourierCoeff_neg_eq {f : ℂ → ℂ}
     (hper : ∀ z, f (z + 2 * π) = f z) (n : ℤ) :
     periodicFourierCoeff f (-n) = periodicFourierCoeff (fun z => f (-z)) n := by
@@ -39,6 +40,7 @@ private theorem periodicFourierCoeff_neg_eq {f : ℂ → ℂ}
   simp only [periodicFourierCoeff, Int.cast_neg, neg_mul, neg_neg, he]
   rw [intervalIntegral.integral_comp_neg F, neg_zero, h]
 
+/-- Mathieu parity determines the sign of the opposite coefficient. -/
 private theorem periodicMathieuMode_coeff_neg (q : ℝ) (n k : ℤ) :
     periodicFourierCoeff (periodicMathieuMode q n) (-k) =
       if n < 0 then -periodicFourierCoeff (periodicMathieuMode q n) k
@@ -49,6 +51,7 @@ private theorem periodicMathieuMode_coeff_neg (q : ℝ) (n k : ℤ) :
       neg_mul, intervalIntegral.integral_neg, mul_neg]
   · simp only [hn, periodicMathieuMode, ↓reduceIte, periodicFourierCoeff, mathieuCe_neg]
 
+/-- Opposite frequencies have the same weighted Fourier mass. -/
 private theorem periodicModeFourierMass_neg (s q : ℝ) (n k : ℤ) :
     periodicModeFourierMass s q n (-k) = periodicModeFourierMass s q n k := by
   unfold periodicModeFourierMass
@@ -57,9 +60,11 @@ private theorem periodicModeFourierMass_neg (s q : ℝ) (n k : ℤ) :
   · rw [norm_neg]
   · rfl
 
+/-- The signed Mathieu mode represented by its weighted trigonometric coefficients. -/
 private def periodicWeightedMathieuMode {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) : ModeL1 :=
-  periodicTrigData (periodicMathieuMode_coeff_summable hs q n)
+  periodicTrigData (summable_periodicMathieuMode_coeff hs q n)
 
+/-- The modulus of each trigonometric entry is controlled by the weighted Fourier data. -/
 private theorem norm_periodicWeightedMathieuMode_apply {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n k : ℤ) :
     ‖periodicWeightedMathieuMode hs q n k‖ =
       ‖periodicTrigCoeff (periodicFourierCoeff (periodicMathieuMode q n)) k‖ *
@@ -67,6 +72,7 @@ private theorem norm_periodicWeightedMathieuMode_apply {s : ℝ} (hs : 0 ≤ s) 
   change ‖(periodicFourierWeight s k : ℂ) * _‖ = _
   rw [norm_mul, norm_real, Real.norm_of_nonneg (periodicFourierWeight_pos _ _).le, mul_comm]
 
+/-- At nonzero index parity eliminates the opposite trigonometric entry. -/
 private theorem periodicWeightedMathieuMode_apply_neg_index {s : ℝ} (hs : 0 ≤ s)
     (q : ℝ) {n : ℤ} (hn : n ≠ 0) : periodicWeightedMathieuMode hs q n (-n) = 0 := by
   let c := periodicFourierCoeff (periodicMathieuMode q n)
@@ -80,6 +86,7 @@ private theorem periodicWeightedMathieuMode_apply_neg_index {s : ℝ} (hs : 0 �
     simp only [periodicTrigCoeff, neg_ne_zero.mpr hn, hh, ↓reduceIte, neg_neg, he,
       hp, sub_self, mul_zero]
 
+/-- The central trigonometric coefficient accounts for both central Fourier masses. -/
 private theorem norm_periodicWeightedMathieuMode_apply_self {s : ℝ} (hs : 0 ≤ s)
     (q : ℝ) {n : ℤ} (hn : n ≠ 0) :
     ‖periodicWeightedMathieuMode hs q n n‖ = 2 * periodicModeFourierMass s q n n := by
@@ -93,6 +100,7 @@ private theorem norm_periodicWeightedMathieuMode_apply_self {s : ℝ} (hs : 0 �
     rw [show -c n - c n = -(c n + c n) by ring, norm_neg, h, mul_assoc]
   · simp only [periodicTrigCoeff, hn, hp, ↓reduceIte, he, h, mul_assoc]
 
+/-- Total weighted mass splits into the central entry and the remaining Fourier tail. -/
 private theorem periodicModeFourierMass_eq_add_tail {s : ℝ} (hs : 0 ≤ s) (q : ℝ)
     {n : ℤ} (hn : n ≠ 0) :
     (∑' k, periodicModeFourierMass s q n k) =

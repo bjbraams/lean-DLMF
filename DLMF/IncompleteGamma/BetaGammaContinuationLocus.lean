@@ -45,6 +45,7 @@ theorem betaGeneralX_inverse {μ s : ℝ} (hμ : 0 < μ) (hs : 0 < s) :
   rw [← hEq, (Real.betaZeta_spec hμ hx.1 hx.2).2.2.1]
   exact ⟨hx, rfl⟩
 
+/-- Continuity of the real inverse beta coordinate on its positive domain. -/
 private theorem continuousOn_betaGeneralX {μ : ℝ} (hμ : 0 < μ) :
     ContinuousOn (Real.betaGeneralX μ) (Ioi 0) := by
   obtain ⟨hm, hb⟩ := Real.betaZeta_strictAntiOn_bijOn hμ
@@ -55,15 +56,18 @@ private theorem continuousOn_betaGeneralX {μ : ℝ} (hμ : 0 < μ) :
 theorem betaGeneralX_saddle (μ : ℝ) : Real.betaGeneralX μ μ = betaGammaSaddle μ := by
   simp [Real.betaGeneralX, betaGammaSaddle]
 
+/-- At real interior arguments the complex beta phase reduces to real logarithms. -/
 private theorem betaGammaBetaPhase_ofReal {μ x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     betaGammaBetaPhase μ (x : ℂ) = ((-Real.log x - μ * Real.log (1 - x) : ℝ) : ℂ) := by
   rw [betaGammaBetaPhase, ← ofReal_one, ← ofReal_sub, ← ofReal_log hx.1.le,
     ← ofReal_log (sub_nonneg.mpr hx.2.le), ← ofReal_neg, ← ofReal_mul, ← ofReal_sub]
 
+/-- On the positive axis the complex Gamma phase reduces to the real phase. -/
 private theorem betaGammaGammaPhase_ofReal {μ s : ℝ} (hs : 0 < s) :
     betaGammaGammaPhase μ (s : ℂ) = ((s - μ * Real.log s : ℝ) : ℂ) := by
   rw [betaGammaGammaPhase, ← ofReal_log hs.le, ← ofReal_mul, ← ofReal_sub]
 
+/-- The inverse beta coordinate matches the two real phases. -/
 private theorem betaGeneralX_phase {μ s : ℝ} (hμ : 0 < μ) (hs : 0 < s) :
     betaGammaBetaPhase μ (Real.betaGeneralX μ s : ℂ) =
       betaGammaGammaPhase μ (s : ℂ) + Real.betaGammaPhaseConstant μ := by
@@ -74,6 +78,7 @@ private theorem betaGeneralX_phase {μ s : ℝ} (hμ : 0 < μ) (hs : 0 < s) :
     Real.betaGammaPhaseConstant]
   linarith
 
+/-- The beta phase at its saddle gives the matching constant. -/
 private theorem betaGammaBetaPhase_saddle {μ : ℝ} (hμ : 0 < μ) :
     betaGammaBetaPhase μ (betaGammaSaddle μ : ℂ) =
       betaGammaGammaPhase μ (μ : ℂ) + Real.betaGammaPhaseConstant μ := by
@@ -84,9 +89,11 @@ private theorem betaGammaBetaPhase_saddle {μ : ℝ} (hμ : 0 < μ) :
 def betaGammaSkeleton (μ : ℝ) : Set ℂ :=
   Complex.ofReal '' Ioi (0 : ℝ) ∪ betaGammaHankelPoint μ '' Ioo (-π) π
 
+/-- The real-axis values prescribed for the continuation. -/
 private def betaGammaSkeletonRealValue (μ : ℝ) (s : ℂ) : ℂ :=
   (Real.betaGeneralX μ s.re : ℂ)
 
+/-- The phase-matched values prescribed along the Hankel curve. -/
 private def betaGammaSkeletonContourValue (μ : ℝ) (s : ℂ) : ℂ :=
   betaMappedHankel μ (s.im / μ)
 
@@ -187,12 +194,14 @@ theorem betaGammaSkeleton_value_ne_saddle {μ : ℝ} (hμ : 0 < μ) {z : ℂ}
       (fun h => ((betaMappedHankel_im_sign hμ hθ).2 h).ne' hi)
       (fun h => ((betaMappedHankel_im_sign hμ hθ).1 h).ne hi)
 
+/-- The real-axis data are continuous at admissible points. -/
 private theorem continuousAt_betaGammaSkeletonRealValue {μ : ℝ} (hμ : 0 < μ) {z : ℂ}
     (hz : 0 < z.re) : ContinuousAt (betaGammaSkeletonRealValue μ) z :=
   continuous_ofReal.continuousAt.comp
     (((continuousOn_betaGeneralX hμ).continuousAt (Ioi_mem_nhds hz)).comp
       continuous_re.continuousAt)
 
+/-- The contour data are continuous at interior Hankel angles. -/
 private theorem continuousAt_betaGammaSkeletonContourValue {μ : ℝ} (hμ : 0 < μ) {z : ℂ}
     (hz : z.im / μ ∈ Ioo (-π) π) : ContinuousAt (betaGammaSkeletonContourValue μ) z := by
   have H : ContinuousAt (fun w : ℂ => w.im / μ) z := continuous_im.continuousAt.div_const μ
@@ -319,6 +328,7 @@ theorem eventually_betaGammaLocal_phase {μ : ℝ} (hμ : 0 < μ) :
   rw [betaGammaBetaPhase_saddle hμ] at he
   linear_combination he
 
+/-- The local matching map respects conjugation near the real saddle. -/
 private theorem eventually_betaGammaLocal_conj {μ : ℝ} (hμ : 0 < μ) :
     betaGammaLocalInverse μ =ᶠ[𝓝 (μ : ℂ)] conj ∘ betaGammaLocalInverse μ ∘ conj := by
   let F := betaGammaBetaPhase μ
@@ -372,6 +382,7 @@ private theorem eventually_betaGammaLocal_conj {μ : ℝ} (hμ : 0 < μ) :
     exact div_ne_zero (pow_ne_zero _ hb) hm
   exact hg.eventuallyEq hc H.1 h₁ h₂ (ofReal_ne_zero.mpr (betaGammaSaddleDerivative_neg hμ).ne)
 
+/-- A negative derivative gives negative nearby secant slopes. -/
 private theorem eventually_neg_slope {f : ℝ → ℝ} {a d : ℝ}
     (hd : HasDerivAt f d a) (hn : d < 0) :
     ∀ᶠ u in 𝓝 a, u ≠ a → (f u - f a) / (u - a) < 0 := by
@@ -448,6 +459,7 @@ theorem eventually_betaGammaLocal_ofReal {μ : ℝ} (hμ : 0 < μ) :
       rcases div_pos_iff.mp hsign with H | H <;> linarith [H.1, H.2]
     exact (IncompleteBetaUniform.betaR_strictMonoOn hμ).injOn ⟨hx.1, h₁.le⟩ ⟨hy, h₂.le⟩ he
 
+/-- The normalized sine has derivative zero at the origin. -/
 private theorem hasDerivAt_sinc_zero : HasDerivAt Real.sinc 0 0 := by
   have he : Real.sinc = dslope Real.sin 0 := by
     funext x
@@ -461,6 +473,7 @@ private theorem hasDerivAt_sinc_zero : HasDerivAt Real.sinc 0 0 := by
     Real.sin_zero, neg_zero, smul_eq_mul] at hd
   exact (he ▸ (hA.dslope 0).differentiableAt.hasDerivAt).congr_deriv (by linarith)
 
+/-- The Hankel parametrization has a vertical tangent at its saddle. -/
 private theorem hasDerivAt_hankelPoint_zero (μ : ℝ) :
     HasDerivAt (betaGammaHankelPoint μ) ((μ : ℂ) * I) (0 : ℝ) := by
   have hR : HasDerivAt (fun θ : ℝ => μ / Real.sinc θ) 0 (0 : ℝ) := by
@@ -480,6 +493,7 @@ private theorem hasDerivAt_hankelPoint_zero (μ : ℝ) :
     simpa only [funext (hankelPoint_eq_polar μ), polarPoint] using h
   simpa only [Real.sinc_zero, div_one, ofReal_zero, zero_mul, zero_add] using hF
 
+/-- The lower-half-plane phase condition identifies the beta contour point. -/
 private theorem betaContourPoint_eq_of_lower_phase {μ : ℝ} (hμ : 0 < μ) {t u : ℂ}
     (ht : t.im < 0) (hu : u.im < 0) (hphase : (betaGammaBetaPhase μ u).im = 0)
     (he : betaGammaBetaPhase μ t = betaGammaBetaPhase μ u) : t = u := by

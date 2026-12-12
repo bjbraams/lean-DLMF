@@ -108,8 +108,9 @@ theorem matrixHypergeometric2F1_euler {m : ℕ} (a b : ℂ) {c : ℂ} (hc : mult
 
 Weaker than DLMF, which states the identities for `0 < T < I`. The restriction to `T < I/2` is
 the range where `‖T(I - T)⁻¹‖ < 1`, so that the series `matrixHypergeometric2F1` on the right
-converges; off `‖·‖ < 1` the series-defined `₂F₁` is the junk value `0`, and the analytic
-continuation that DLMF uses on `I/2 ≤ T < I` is not formalized. -/
+converges. Outside this ball a nonsummable series has value `0` in Lean, while a
+terminating series still gives a polynomial. The analytic continuation used by DLMF
+on `I/2 ≤ T < I` is not formalized. -/
 @[dlmf 35.7.E6 "weaker than DLMF: restricted to 0 < T < I/2"]
 theorem matrixHypergeometric2F1_pfaff {m : ℕ} (a b : ℂ) {c : ℂ} (hc : multivariateGamma m c ≠ 0)
     {T : Matrix (Fin m) (Fin m) ℝ} (hT : T.PosDef) (hT1 : (1 - (2 : ℝ) • T).PosDef) :

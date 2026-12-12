@@ -35,13 +35,16 @@ open scoped Topology
 
 namespace DLMF.Hypergeometric.MeijerGContour
 
+/-- Extension of a path beyond time `b` by a unit-time affine segment to `z`. -/
 private def appendSegment (γ : ℝ → ℂ) (b : ℝ) (z : ℂ) (t : ℝ) : ℂ :=
   if t ≤ b then γ t else AffineMap.lineMap (γ b) z (t - b)
 
+/-- The appended segment reaches its target after one unit of time. -/
 @[simp] private theorem appendSegment_end (γ : ℝ → ℂ) (b : ℝ) (z : ℂ) :
     appendSegment γ b z (b + 1) = z := by
   simp [appendSegment, show ¬ b + 1 ≤ b by linarith]
 
+/-- Appending a straight segment preserves piecewise continuous differentiability. -/
 private theorem appendSegment_isPiecewiseC1 {γ : ℝ → ℂ} {a b : ℝ} {z : ℂ}
     (hγ : IsPiecewiseC1On γ a b) (hab : a ≤ b) :
     IsPiecewiseC1On (appendSegment γ b z) a (b + 1) := by
@@ -50,6 +53,7 @@ private theorem appendSegment_isPiecewiseC1 {γ : ℝ → ℂ} {a b : ℝ} {z : 
       (contDiff_id.sub (contDiff_const (c := b)))
   exact hγ.if_le (.of_contDiffOn H.contDiffOn) hab (by linarith) (by simp)
 
+/-- A path and its appended segment stay in a set containing both pieces. -/
 private theorem mapsTo_appendSegment {γ : ℝ → ℂ} {a b : ℝ} {z : ℂ} {S : Set ℂ}
     (hγ : MapsTo γ (Icc a b) S) (hz : segment ℝ (γ b) z ⊆ S) :
     MapsTo (appendSegment γ b z) (Icc a (b + 1)) S := by
@@ -62,10 +66,14 @@ private theorem mapsTo_appendSegment {γ : ℝ → ℂ} {a b : ℝ} {z : ℂ} {S
     rw [segment_eq_image_lineMap]
     exact ⟨t - b, ⟨by linarith, by linarith [ht.2]⟩, rfl⟩
 
+/-- Affine parametrization gives the segment integral as a unit-interval integral times the
+displacement. -/
 private theorem segmentIntegral_eq_lineMap (f : ℂ → ℂ) (u v : ℂ) :
     DLMF.Core.segmentIntegral f u v = (v - u) * ∫ t in (0 : ℝ)..1, f (AffineMap.lineMap u v t) := by
   simp only [DLMF.Core.segmentIntegral_def, AffineMap.lineMap_apply_module', real_smul, add_comm u]
 
+/-- The integral over an extended path splits into the original path integral and the segment
+integral. -/
 private theorem integral_appendSegment {γ : ℝ → ℂ} {a b : ℝ} {z : ℂ} {S : Set ℂ}
     {f : ℂ → ℂ} (hab : a ≤ b) (hγ : IsPiecewiseC1On γ a b)
     (hf : ContinuousOn f S) (hmap : MapsTo γ (Icc a b) S) (hz : segment ℝ (γ b) z ⊆ S) :
@@ -104,10 +112,13 @@ private theorem integral_appendSegment {γ : ℝ → ℂ} {a b : ℝ} {z : ℂ} 
 @[expose]
 def point (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * I
 
+/-- The real part of a contour point is its horizontal coordinate. -/
 @[simp] theorem point_re (x y : ℝ) : (point x y).re = x := by simp [point]
 
+/-- The imaginary part of a contour point is its vertical coordinate. -/
 @[simp] theorem point_im (x y : ℝ) : (point x y).im = y := by simp [point]
 
+/-- The real and imaginary coordinates reconstruct the original contour point. -/
 theorem point_re_im (z : ℂ) : point z.re z.im = z := Complex.re_add_im z
 
 /-- The three straight segments returning from the last point to the first at abscissa `r`. -/
@@ -136,12 +147,14 @@ theorem segmentIntegral_point_vertical (f : ℂ → ℂ) (x y Y : ℝ) :
   simp only [point_re, point_im] at H
   simpa only [point] using H
 
+/-- The truncated path closed by horizontal connectors and a vertical segment at abscissa `r`. -/
 private def closeCurve (L : MeijerGContour) (a b r : ℝ) : ℝ → ℂ :=
   appendSegment
     (appendSegment (appendSegment L.path b (point r (L.path b).im))
       (b + 1) (point r (L.path a).im))
     (b + 1 + 1) (L.path a)
 
+/-- The contour with three closing segments is piecewise continuously differentiable. -/
 private theorem closeCurve_isPiecewiseC1 (L : MeijerGContour) {a b : ℝ} (hab : a ≤ b)
     (r : ℝ) : IsPiecewiseC1On (closeCurve L a b r) a (b + 1 + 1 + 1) :=
   appendSegment_isPiecewiseC1
@@ -150,6 +163,7 @@ private theorem closeCurve_isPiecewiseC1 (L : MeijerGContour) {a b : ℝ} (hab :
       (by linarith))
     (by linarith)
 
+/-- The final closing segment returns to the initial point of the truncation. -/
 private theorem closeCurve_closed (L : MeijerGContour) {a b : ℝ} (hab : a ≤ b)
     (r : ℝ) : closeCurve L a b r a = closeCurve L a b r (b + 1 + 1 + 1) := by
   rw [closeCurve, appendSegment_end]
@@ -192,6 +206,7 @@ theorem integral_closedCycle (L : MeijerGContour) {a b r : ℝ} (hab : a ≤ b) 
   simp only [appendSegment_end, returnIntegral, smul_eq_mul]
   abel
 
+/-- The Cauchy kernel is continuous away from its pole. -/
 private theorem continuousOn_cauchyKernel (q : ℂ) :
     ContinuousOn (fun s : ℂ => (s - q)⁻¹) {q}ᶜ :=
   (continuousOn_id.sub continuousOn_const).inv₀ (fun _ hz => sub_ne_zero.mpr hz)
@@ -211,8 +226,10 @@ theorem windingNumber_closedCycle (L : MeijerGContour) {a b r : ℝ} (hab : a �
   rw [Cycle.windingNumber_eq_integral_of_not_mem_trace _ hoff,
     integral_closedCycle L hab (continuousOn_cauchyKernel q) hL h₁ h₂ h₃]
 
+/-- The open half-plane where `d(z-q)` has positive real part. -/
 private def poleHalfPlane (d q : ℂ) : Set ℂ := {z | 0 < (d * (z - q)).re}
 
+/-- The half-plane defined by the signed real part is convex. -/
 private theorem convex_poleHalfPlane (d q : ℂ) : Convex ℝ (poleHalfPlane d q) := by
   intro u hu v hv α β hα hβ hsum
   change 0 < (d * (u - q)).re at hu
@@ -228,28 +245,34 @@ private theorem convex_poleHalfPlane (d q : ℂ) : Convex ℝ (poleHalfPlane d q
     simpa only [← h, hm, zero_smul, one_smul, zero_add] using hv
   · exact add_pos_of_pos_of_nonneg (mul_pos h hu) (mul_nonneg hβ hv.le)
 
+/-- The pole lies outside its open half-plane. -/
 private theorem poleHalfPlane_subset_compl (d q : ℂ) : poleHalfPlane d q ⊆ {q}ᶜ := by
   intro w hw he
   have H : w = q := he
   subst w
   simp [poleHalfPlane] at hw
 
+/-- Direction one selects the half-plane right of the pole. -/
 @[simp] private theorem mem_poleHalfPlane_one {q z : ℂ} :
     z ∈ poleHalfPlane 1 q ↔ q.re < z.re := by
   simp [poleHalfPlane, sub_re]
 
+/-- Direction minus one selects the half-plane left of the pole. -/
 @[simp] private theorem mem_poleHalfPlane_neg_one {q z : ℂ} :
     z ∈ poleHalfPlane (-1) q ↔ z.re < q.re := by
   simp [poleHalfPlane, sub_re]
 
+/-- Direction `i` selects the half-plane below the pole. -/
 @[simp] private theorem mem_poleHalfPlane_I {q z : ℂ} :
     z ∈ poleHalfPlane I q ↔ z.im < q.im := by
   simp [poleHalfPlane, mul_re, sub_im]
 
+/-- Direction `-i` selects the half-plane above the pole. -/
 @[simp] private theorem mem_poleHalfPlane_neg_I {q z : ℂ} :
     z ∈ poleHalfPlane (-I) q ↔ q.im < z.im := by
   simp [poleHalfPlane, mul_re, sub_im]
 
+/-- On the selected half-plane the logarithm of `d(z-q)` is a primitive of the Cauchy kernel. -/
 private theorem cauchyKernel_primitive {d q z : ℂ} (hz : z ∈ poleHalfPlane d q) :
     HasDerivAt (fun s => log (d * (s - q))) (z - q)⁻¹ z := by
   change 0 < (d * (z - q)).re at hz
@@ -261,6 +284,7 @@ private theorem cauchyKernel_primitive {d q z : ℂ} (hz : z ∈ poleHalfPlane d
   convert H using 1
   field_simp
 
+/-- On a path inside the half-plane the Cauchy integral is a difference of logarithms. -/
 private theorem eq_cauchyIntegral_sub_log {d q : ℂ} {a b : ℝ} {γ : ℝ → ℂ}
     (hγ : ContDiff ℝ 1 γ) (hmap : MapsTo γ (uIcc a b) (poleHalfPlane d q)) :
     (∫ t in a..b, deriv γ t * (γ t - q)⁻¹) =
@@ -275,6 +299,7 @@ private theorem eq_cauchyIntegral_sub_log {d q : ℂ} {a b : ℝ} {γ : ℝ → 
       (continuousOn_cauchyKernel q) (hmap.mono_right (poleHalfPlane_subset_compl d q)))
   simpa only [smul_eq_mul] using H
 
+/-- The Cauchy integral along a segment in the half-plane is a difference of logarithms. -/
 private theorem segmentIntegral_cauchyKernel_eq_sub_log {d q u v : ℂ}
     (hu : u ∈ poleHalfPlane d q) (hv : v ∈ poleHalfPlane d q) :
     DLMF.Core.segmentIntegral (fun s => (s - q)⁻¹) u v =
@@ -290,11 +315,13 @@ private theorem segmentIntegral_cauchyKernel_eq_sub_log {d q u v : ℂ}
     AffineMap.hasDerivAt_lineMap.deriv, AffineMap.lineMap_apply_zero,
     AffineMap.lineMap_apply_one] using H
 
+/-- A segment between points of the same open half-plane avoids its boundary pole. -/
 private theorem segment_subset_compl_of_halfPlane {d q u v : ℂ}
     (hu : u ∈ poleHalfPlane d q) (hv : v ∈ poleHalfPlane d q) :
     segment ℝ u v ⊆ {q}ᶜ :=
   ((convex_poleHalfPlane d q).segment_subset hu hv).trans (poleHalfPlane_subset_compl d q)
 
+/-- The Cauchy integral on a contour avoiding its pole is additive across adjacent intervals. -/
 private theorem cauchyKernel_integral_add_adjacent {L : MeijerGContour} {q : ℂ}
     (hL : ∀ t : ℝ, L.path t ≠ q) (a b c : ℝ) :
     (∫ t in a..b, deriv L.path t * (L.path t - q)⁻¹) +
@@ -306,6 +333,7 @@ private theorem cauchyKernel_integral_add_adjacent {L : MeijerGContour} {q : ℂ
   exact intervalIntegral.integral_add_adjacent_intervals
     (hcont.intervalIntegrable _ _) (hcont.intervalIntegrable _ _)
 
+/-- Integrating along a segment from a point to itself gives zero. -/
 private theorem segmentIntegral_self (f : ℂ → ℂ) (z : ℂ) :
     DLMF.Core.segmentIntegral f z z = 0 := by simp [DLMF.Core.segmentIntegral_def]
 
@@ -317,6 +345,8 @@ theorem returnIntegral_eq_segmentIntegral (f : ℂ → ℂ) {u v : ℂ} {r : ℝ
   have hV : point r v.im = v := hv ▸ point_re_im v
   simp [returnIntegral, hU, hV, segmentIntegral_self]
 
+/-- Extending both ends within one pole-free half-plane preserves the straight-closed Cauchy
+integral. -/
 private theorem extends_cauchyIntegral_horizontal {L : MeijerGContour} {q d : ℂ}
     (hL : ∀ t, L.path t ≠ q) {A a b B : ℝ}
     (hAa : A ≤ a) (hbB : b ≤ B)
@@ -336,12 +366,15 @@ private theorem extends_cauchyIntegral_horizontal {L : MeijerGContour} {q d : �
     ← cauchyKernel_integral_add_adjacent hL A a b, hA', hB', hAB, hab]
   ring
 
+/-- A vertical line avoiding the pole lies wholly in a left or right half-plane. -/
 private theorem left_or_right_halfPlane {q : ℂ} {r : ℝ} (hr : q.re ≠ r) :
     ∃ d : ℂ, ∀ z : ℂ, z.re = r → z ∈ poleHalfPlane d q := by
   rcases hr.lt_or_gt with h | h
   · exact ⟨1, fun z hz => mem_poleHalfPlane_one.mpr (hz ▸ h)⟩
   · exact ⟨-1, fun z hz => mem_poleHalfPlane_neg_one.mpr (hz ▸ h)⟩
 
+/-- The two horizontal connectors and vertical return avoid the pole under coordinate separation.
+-/
 private theorem vertical_returnSegments_avoid {q u v : ℂ} {r : ℝ}
     (hr : q.re ≠ r) (hu : q.im < u.im) (hv : v.im < q.im) :
     segment ℝ u (point r u.im) ⊆ {q}ᶜ ∧
@@ -391,6 +424,7 @@ private theorem windingNumber_closedCycle_eq_zero_of_halfPlane (L : MeijerGConto
     segmentIntegral_cauchyKernel_eq_sub_log hV hA]
   ring
 
+/-- For a real direction the half-plane condition compares the signed real coordinates. -/
 private theorem mem_poleHalfPlane_ofReal {d : ℝ} {q z : ℂ} :
     z ∈ poleHalfPlane (d : ℂ) q ↔ d * q.re < d * z.re := by
   simp [poleHalfPlane, mul_re, sub_re, mul_sub]
@@ -454,6 +488,8 @@ theorem windingNumber_closedCycle_eq_of_horizontalTails {L : MeijerGContour}
   rw [winding_eq_rightLoop_integral hk,
     extends_cauchyIntegral_horizontal hL hRa hbR hLo hHi]
 
+/-- Extending the vertical tails with the same return line preserves the closed Cauchy integral
+under half-plane separation. -/
 private theorem extends_cauchyIntegral_vertical {L : MeijerGContour} {q : ℂ}
     (hL : ∀ t, L.path t ≠ q) {A a b B r : ℝ}
     (hAa : A ≤ a) (hbB : b ≤ B) (hr : q.re ≠ r)
@@ -670,6 +706,8 @@ theorem windingNumber_closedCycle_left_eq_add_one {L : MeijerGContour} {a b r R 
 
 open Complex.AbsolutelyContinuousContour (returnFromRight absolutelyContinuous_appendSegment)
 
+/-- For an absolutely continuous path the appended segment contributes its own segment integral.
+-/
 private theorem integral_appendSegment_absolutelyContinuous {γ : ℝ → ℂ} {a b : ℝ}
     {z : ℂ} {S : Set ℂ} {f : ℂ → ℂ} (hab : a ≤ b)
     (hγ : AbsolutelyContinuousOnInterval γ a b)

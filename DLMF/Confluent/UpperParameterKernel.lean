@@ -70,7 +70,7 @@ private theorem integrableOn_upperParameterKernel {a z : ℝ} (ha : 0 < a) (hz :
   have hn : 0 < ((a : ℂ) + n).re := by
     simp only [Complex.add_re, Complex.ofReal_re, Complex.natCast_re]
     positivity
-  have h := (kummerU_laplace_integrable (a := (a : ℂ) + n) (b := c) (z := z)
+  have h := (integrable_kummerU_laplace (a := (a : ℂ) + n) (b := c) (z := z)
     hn (by simpa only [Complex.ofReal_re] using hz)).norm
   refine IntegrableOn.congr_fun h (fun t ht => ?_) measurableSet_Ioi
   rw [← ofReal_upperParameterKernel _ _ _ _ (show 0 < t from ht), Complex.norm_real,

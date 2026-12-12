@@ -73,7 +73,7 @@ theorem IncompleteBetaUniform.betaPhi_strictAntiOn {μ : ℝ} (hμ : 0 < μ) :
 
 /-- At `x`, the function `(fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)` has
 derivative `(x⁻¹ - μ*(1-x)⁻¹)`. -/
-theorem IncompleteBetaUniform.betaR_hasDerivAt {μ x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
+theorem IncompleteBetaUniform.hasDerivAt_betaR {μ x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     HasDerivAt (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)
       (x⁻¹ - μ*(1-x)⁻¹) x := by
   have h1 := Real.hasDerivAt_log hx.ne'
@@ -87,7 +87,7 @@ theorem IncompleteBetaUniform.betaR_hasDerivAt {μ x : ℝ} (hx : 0 < x) (hx1 : 
 at `x`. -/
 theorem IncompleteBetaUniform.betaR_continuousAt {μ x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     ContinuousAt (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ) x :=
-  (IncompleteBetaUniform.betaR_hasDerivAt hx hx1).continuousAt
+  (IncompleteBetaUniform.hasDerivAt_betaR hx hx1).continuousAt
 
 /-- `R` increases strictly on `(0, 1/(1+μ)]`. -/
 theorem IncompleteBetaUniform.betaR_strictMonoOn {μ : ℝ} (hμ : 0 < μ) :
@@ -100,7 +100,7 @@ theorem IncompleteBetaUniform.betaR_strictMonoOn {μ : ℝ} (hμ : 0 < μ) :
   · intro x hx
     rw [interior_Ioc] at hx
     have h1 : x < 1 := hx.2.trans hx0
-    rw [(IncompleteBetaUniform.betaR_hasDerivAt hx.1 h1).deriv]
+    rw [(IncompleteBetaUniform.hasDerivAt_betaR hx.1 h1).deriv]
     have hlt : x*(1+μ) < 1 := by have h := hx.2; rw [lt_div_iff₀ (by linarith)] at h; linarith
     have : 0 < 1 - x := by linarith
     rw [sub_pos, ← div_eq_mul_inv, ← one_div, div_lt_div_iff₀ this hx.1]; nlinarith
@@ -116,7 +116,7 @@ theorem IncompleteBetaUniform.betaR_strictAntiOn {μ : ℝ} (hμ : 0 < μ) :
   · intro x hx
     rw [interior_Ico] at hx
     have h0 : 0 < x := hx0.trans hx.1
-    rw [(IncompleteBetaUniform.betaR_hasDerivAt h0 hx.2).deriv]
+    rw [(IncompleteBetaUniform.hasDerivAt_betaR h0 hx.2).deriv]
     have hgt : 1 < x*(1+μ) := by have h := hx.1; rw [div_lt_iff₀ (by linarith)] at h; linarith
     have : 0 < 1 - x := by linarith [hx.2]
     rw [sub_neg, ← div_eq_mul_inv, ← one_div, div_lt_div_iff₀ h0 this]; nlinarith

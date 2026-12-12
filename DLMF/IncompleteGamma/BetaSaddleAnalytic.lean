@@ -29,6 +29,7 @@ open scoped ComplexConjugate Real Topology
 
 namespace DLMF.Statistical
 
+/-- Conjugation commutes with the symmetric beta phase. -/
 private theorem betaSymmetricPhase_conj {s : ℝ} (hs : 0 < s) (hs1 : s < 1)
     {z : ℂ} (hz : z.re ∈ Ioo 0 1) :
     betaSymmetricPhase s (conj z) = conj (betaSymmetricPhase s z) := by
@@ -44,6 +45,7 @@ private theorem betaSymmetricPhase_conj {s : ℝ} (hs : 0 < s) (hs1 : s < 1)
     ← log_conj _ (slitPlane_arg_ne_pi hp₁), ← log_conj _ (slitPlane_arg_ne_pi hp₂),
     map_div₀]
 
+/-- Local reflection symmetry of the inverse saddle coordinate under conjugation. -/
 private theorem betaSaddleInverse_conj {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     betaSymmetricSaddleInverse s =ᶠ[𝓝 (0 : ℂ)]
       fun u => conj (betaSymmetricSaddleInverse s (conj (-u))) := by
@@ -60,20 +62,25 @@ private theorem betaSaddleInverse_conj {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   filter_upwards [hU.mem_nhds hsI] with w hw
   exact betaSymmetricPhase_conj hs hs1 hw
 
+/-- Purely imaginary coordinate −iη for the symmetric saddle. -/
 private def betaSaddleParameter (η : ℝ) : ℂ := -I * (η : ℂ)
 
+/-- Real analyticity of the imaginary parameter map. -/
 private theorem analyticAt_betaSaddleParameter (u : ℝ) :
     AnalyticAt ℝ betaSaddleParameter u :=
   analyticAt_const.mul (Complex.ofRealCLM.analyticAt u)
 
+/-- The imaginary saddle parameter tends to zero with η. -/
 private theorem betaSaddleParameter_tendsto : Tendsto betaSaddleParameter (𝓝 0) (𝓝 0) := by
   have H := (analyticAt_betaSaddleParameter 0).continuousAt.tendsto
   simpa only [betaSaddleParameter, ofReal_zero, mul_zero] using H
 
+/-- Conjugation reverses the sign of the saddle parameter. -/
 private theorem betaSaddleParameter_conj_neg (u : ℝ) :
     conj (-betaSaddleParameter u) = betaSaddleParameter u := by
   simp only [betaSaddleParameter, map_mul, conj_I, conj_ofReal, neg_neg, neg_mul]
 
+/-- The inverse saddle coordinate takes real values on the nearby imaginary axis. -/
 private theorem betaSaddleInverse_eventually_real {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     ∀ᶠ η : ℝ in 𝓝 0,
       (betaSymmetricSaddleInverse s (betaSaddleParameter η)).im = 0 := by
@@ -83,6 +90,7 @@ private theorem betaSaddleInverse_eventually_real {s : ℝ} (hs : 0 < s) (hs1 : 
   rw [conj_im] at H
   linarith
 
+/-- Identify the inverse eta coordinate with the local saddle parametrization. -/
 private theorem betaSaddleEtaInverse_chart {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     ∀ᶠ η : ℝ in 𝓝 0,
       (Real.betaEtaInverse s η : ℂ) = betaSymmetricSaddleInverse s (betaSaddleParameter η) := by
@@ -147,15 +155,18 @@ private theorem betaSaddleEtaInverse_chart {s : ℝ} (hs : 0 < s) (hs1 : s < 1) 
   have hX := betaEta_injOn hs hs1 ⟨hy₀, hy₁⟩ hx (hy.trans hEta.symm)
   rw [hX, hReal]
 
+/-- Logarithmic derivative of the divided difference of the inverse saddle map. -/
 private def betaSaddleLogDeriv (s : ℝ) (p : ℂ × ℂ) : ℂ :=
   logDeriv (dslope (betaSymmetricSaddleInverse s) p.2) p.1
 
+/-- The divided difference at the saddle is nonzero. -/
 private theorem dslope_betaSymmetricSaddleInverse_zero_ne {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     dslope (betaSymmetricSaddleInverse s) 0 0 ≠ 0 := by
   rw [dslope_same, (betaSymmetricSaddleInverse_spec hs hs1).derivative]
   exact mul_ne_zero I_ne_zero
     (ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (mul_pos hs (sub_pos.mpr hs1))).ne')
 
+/-- Joint analyticity of the logarithmic derivative near the saddle. -/
 private theorem analyticAt_betaSaddleLogDeriv {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     AnalyticAt ℂ (betaSaddleLogDeriv s) ((0, 0) : ℂ × ℂ) := by
   let g := betaSymmetricSaddleInverse s
@@ -165,6 +176,7 @@ private theorem analyticAt_betaSaddleLogDeriv {s : ℝ} (hs : 0 < s) (hs1 : s < 
   have h₀ := dslope_betaSymmetricSaddleInverse_zero_ne hs hs1
   exact (Complex.analyticAt_deriv_fst hD).fun_div hD h₀
 
+/-- Represent the local saddle amplitude by the logarithmic derivative. -/
 private theorem betaSaddleAmplitude_chart_germ {s x η : ℝ} {w : ℂ}
     (hs : 0 < s) (hs1 : s < 1) (hx : 0 < x) (hx1 : x < 1)
     (hη : Real.betaEta s x = η) (hw : w = betaSaddleParameter η)

@@ -231,7 +231,8 @@ theorem leadingMinorPowProd_lower_conj {m : ℕ} (κ : Fin m → ℕ)
       leadingMinorPowProd κ (L * Lᵀ) * leadingMinorPowProd κ X := by
   have leadingSubmatrix_lower_mul {q : ℕ} (hq : q ≤ m) (X : Matrix (Fin m) (Fin m) ℝ) :
       (L * X).submatrix (Fin.castLE hq) (Fin.castLE hq) =
-        L.submatrix (Fin.castLE hq) (Fin.castLE hq) * X.submatrix (Fin.castLE hq) (Fin.castLE hq) := by
+        L.submatrix (Fin.castLE hq) (Fin.castLE hq)
+          * X.submatrix (Fin.castLE hq) (Fin.castLE hq) := by
     ext i j
     simp only [Matrix.submatrix_apply, Matrix.mul_apply]
     have hvanish : ∀ k ∈ (Finset.univ : Finset (Fin m)),
@@ -257,7 +258,8 @@ theorem leadingMinorPowProd_lower_conj {m : ℕ} (κ : Fin m → ℕ)
       X.submatrix (Fin.castLE le) (Fin.castLE le) *
         (L.submatrix (Fin.castLE le) (Fin.castLE le))ᵀ := by
     have h := congrArg Matrix.transpose (leadingSubmatrix_lower_mul le Xᵀ)
-    simpa only [Matrix.transpose_submatrix, Matrix.transpose_mul, Matrix.transpose_transpose] using h
+    simpa only [Matrix.transpose_submatrix, Matrix.transpose_mul,
+      Matrix.transpose_transpose] using h
   simp only [leadingMinor, le, dite_true, Matrix.mul_assoc L X Lᵀ]
   rw [leadingSubmatrix_lower_mul _, hright, hL.submatrix_castLE_mul_transpose,
     Matrix.det_mul, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]

@@ -41,13 +41,16 @@ private def flux (t : ℝ) : ℝ := t ^ 2 * (t ^ 2 - 1)
 /-- The lower-order coefficient of the normalized Debye equation. -/
 private def potential (t : ℝ) : ℝ := (5 * t ^ 2 - 1) / 4
 
+/-- Debye polynomial with complex coefficients. -/
 private def polynomial (n : ℕ) : Polynomial ℂ :=
   (Debye.polynomialU n).map (algebraMap ℚ ℂ)
 
+/-- Realization of the Debye coefficient by evaluation. -/
 private lemma coefficientU_eq_eval (n : ℕ) (z : ℂ) :
     Debye.coefficientU n z = (polynomial n).eval z := by
   rw [Debye.coefficientU_def, polynomial, Polynomial.eval_map]
 
+/-- Differentiability of the complex coefficient. -/
 private lemma hasDerivAt_coefficientU (n : ℕ) (z : ℂ) :
     HasDerivAt (Debye.coefficientU n) (deriv (Debye.coefficientU n) z) z := by
   have he (z : ℂ) : Debye.coefficientU n z = (polynomial n).eval z := coefficientU_eq_eval n z
@@ -55,6 +58,7 @@ private lemma hasDerivAt_coefficientU (n : ℕ) (z : ℂ) :
   simp_rw [← he] at h
   exact h.differentiableAt.hasDerivAt
 
+/-- Differentiability of its first derivative. -/
 private lemma hasDerivAt_deriv_coefficientU (n : ℕ) (z : ℂ) :
     HasDerivAt (deriv (Debye.coefficientU n)) (deriv (deriv (Debye.coefficientU n)) z) z := by
   have he : deriv (Debye.coefficientU n) = fun t => (polynomial n).derivative.eval t := by
@@ -65,25 +69,32 @@ private lemma hasDerivAt_deriv_coefficientU (n : ℕ) (z : ℂ) :
   rw [he]
   exact ((polynomial n).derivative.hasDerivAt z).differentiableAt.hasDerivAt
 
+/-- Real Debye coefficient. -/
 private def coefficient (n : ℕ) (t : ℝ) : ℝ := (Debye.coefficientU n t).re
 
+/-- Real coefficient derivative. -/
 private def coefficientDerivative (n : ℕ) (t : ℝ) : ℝ := (deriv (Debye.coefficientU n) t).re
 
+/-- Derivative identity for the real coefficient. -/
 private lemma hasDerivAt_coefficient (n : ℕ) (t : ℝ) :
     HasDerivAt (coefficient n) (coefficientDerivative n t) t :=
   (hasDerivAt_coefficientU n t).real_of_complex
 
+/-- Second derivative of the real coefficient. -/
 private lemma hasDerivAt_coefficientDerivative (n : ℕ) (t : ℝ) :
     HasDerivAt (coefficientDerivative n) (deriv (deriv (Debye.coefficientU n)) t).re t :=
   (hasDerivAt_deriv_coefficientU n t).real_of_complex
 
+/-- The initial coefficient is one. -/
 private lemma coefficient_zero (t : ℝ) : coefficient 0 t = 1 := by
   simp [coefficient, Debye.coefficientU]
 
+/-- Its derivative vanishes. -/
 private lemma coefficientDerivative_zero (t : ℝ) : coefficientDerivative 0 t = 0 := by
   rw [← (hasDerivAt_coefficient 0 t).deriv, show coefficient 0 = fun _ => 1 from funext
     coefficient_zero, deriv_const]
 
+/-- Complex differentiated Debye recurrence. -/
 private lemma coefficient_succ_derivative_complex (n : ℕ) (z : ℂ) :
     HasDerivAt (fun t => t ^ 2 * (t ^ 2 - 1) * deriv (Debye.coefficientU n) t)
       (-(5 * z ^ 2 - 1) / 4 * Debye.coefficientU n z -
@@ -102,6 +113,7 @@ private lemma coefficient_succ_derivative_complex (n : ℕ) (z : ℂ) :
   simp only [f]
   ring
 
+/-- Real recurrence for the coefficient flux. -/
 private lemma hasDerivAt_flux_mul_coefficientDerivative (n : ℕ) (t : ℝ) :
     HasDerivAt (fun x => flux x * coefficientDerivative n x)
       (-potential t * coefficient n t - 2 * coefficientDerivative (n + 1) t) t := by
@@ -115,8 +127,10 @@ private lemma hasDerivAt_flux_mul_coefficientDerivative (n : ℕ) (t : ℝ) :
 /-- The Debye variable's shared regularized hypergeometric argument. -/
 private def argument (ν t : ℝ) : ℝ := ν ^ 2 * ((t ^ 2)⁻¹ - 1) / 4
 
+/-- Derivative factor for the series argument. -/
 private def argumentDerivative (ν t : ℝ) : ℝ := -ν ^ 2 / (2 * t ^ 3)
 
+/-- First derivative of the argument. -/
 private lemma hasDerivAt_argument (ν : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (argument ν) (argumentDerivative ν t) t := by
   have h := ((((hasDerivAt_pow 2 t).inv (pow_ne_zero _ ht.ne')).sub_const 1).const_mul
@@ -126,6 +140,7 @@ private lemma hasDerivAt_argument (ν : ℝ) {t : ℝ} (ht : 0 < t) :
   field_simp
   ring
 
+/-- Second derivative of the argument. -/
 private lemma hasDerivAt_argumentDerivative (ν : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (argumentDerivative ν) (3 * ν ^ 2 / (2 * t ^ 4)) t := by
   have h := (hasDerivAt_const t (-ν ^ 2)).div ((hasDerivAt_pow 3 t).const_mul 2)
@@ -138,6 +153,7 @@ private lemma hasDerivAt_argumentDerivative (ν : ℝ) {t : ℝ} (ht : 0 < t) :
 private def series (ν : ℝ) (j : ℕ) (t : ℝ) : ℝ :=
   (regularizedHGFun (∅ : Multiset ℂ) {(ν : ℂ) + 1 + j} (argument ν t)).re
 
+/-- Derivative of the shifted series. -/
 private lemma hasDerivAt_series (ν : ℝ) (j : ℕ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (series ν j) (argumentDerivative ν t * series ν (j + 1) t) t := by
   have hp : (ν : ℂ) + 1 + j + 1 = (ν : ℂ) + 1 + ((j + 1 : ℕ) : ℂ) := by push_cast; ring
@@ -147,6 +163,7 @@ private lemma hasDerivAt_series (ν : ℝ) (j : ℕ) {t : ℝ} (ht : 0 < t) :
   change HasDerivAt (series ν j) (series ν (j + 1) t * argumentDerivative ν t) t at h
   exact h.congr_deriv (mul_comm _ _)
 
+/-- Regularized hypergeometric equation for the shifted series. -/
 private lemma series_ode (ν t : ℝ) :
     argument ν t * series ν 2 t + (ν + 1) * series ν 1 t - series ν 0 t = 0 := by
   have h := regularized0F1_ode ((ν : ℂ) + 1) (argument ν t)
@@ -161,11 +178,14 @@ private lemma series_ode (ν t : ℝ) :
 private def weight (ν t : ℝ) : ℝ :=
   (Real.sqrt t)⁻¹ * Real.exp (ν * (Real.log (1 + t⁻¹) - t⁻¹))
 
+/-- Logarithmic derivative of the weight. -/
 private def logarithmicDerivative (ν t : ℝ) : ℝ := -(2 * t)⁻¹ + ν / (t ^ 2 * (t + 1))
 
+/-- Second derivative of the weight logarithm. -/
 private def logarithmicSecondDerivative (ν t : ℝ) : ℝ :=
   (2 * t ^ 2)⁻¹ - ν * (3 * t + 2) / (t ^ 3 * (t + 1) ^ 2)
 
+/-- Derivative of the exponential factor. -/
 private lemma hasDerivAt_weightExponential (ν : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun x : ℝ => Real.exp (ν * (Real.log (1 + x⁻¹) - x⁻¹)))
       (ν / (t ^ 2 * (t + 1)) * Real.exp (ν * (Real.log (1 + t⁻¹) - t⁻¹))) t := by
@@ -181,6 +201,7 @@ private lemma hasDerivAt_weightExponential (ν : ℝ) {t : ℝ} (ht : 0 < t) :
       (ν * (-1 / t ^ 2 / (1 + t⁻¹) - -1 / t ^ 2)) = _
   rw [hcoef, mul_comm]
 
+/-- Derivative of the inverse square root on the positive axis. -/
 private lemma hasDerivAt_inverseSqrt {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun x => (Real.sqrt x)⁻¹) (-(Real.sqrt t)⁻¹ / (2 * t)) t := by
   have hs := (Real.sqrt_pos.mpr ht).ne'
@@ -188,12 +209,14 @@ private lemma hasDerivAt_inverseSqrt {t : ℝ} (ht : 0 < t) :
   field_simp [hs]
   nlinarith [Real.sq_sqrt ht.le]
 
+/-- Logarithmic form of the weight derivative. -/
 private lemma hasDerivAt_weight (ν : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (weight ν) (logarithmicDerivative ν t * weight ν t) t := by
   apply ((hasDerivAt_inverseSqrt ht).mul (hasDerivAt_weightExponential ν ht)).congr_deriv
   simp only [weight, logarithmicDerivative, div_eq_mul_inv]
   ring
 
+/-- Differentiation of the logarithmic derivative. -/
 private lemma hasDerivAt_logarithmicDerivative (ν : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (logarithmicDerivative ν) (logarithmicSecondDerivative ν t) t := by
   have h := ((hasDerivAt_id t).const_mul 2).inv (mul_ne_zero two_ne_zero ht.ne')
@@ -205,23 +228,28 @@ private lemma hasDerivAt_logarithmicDerivative (ν : ℝ) {t : ℝ} (ht : 0 < t)
   field_simp [ht.ne', (show 0 < t + 1 by linarith).ne']
   ring
 
+/-- Weighted series solution. -/
 private def solution (ν t : ℝ) : ℝ := weight ν t * series ν 0 t
 
+/-- First derivative expression for the solution. -/
 private def solutionDerivative (ν t : ℝ) : ℝ :=
   weight ν t * (logarithmicDerivative ν t * series ν 0 t +
     argumentDerivative ν t * series ν 1 t)
 
+/-- Second derivative expression for the solution. -/
 private def solutionSecondDerivative (ν t : ℝ) : ℝ :=
   weight ν t * ((logarithmicDerivative ν t ^ 2 + logarithmicSecondDerivative ν t) * series ν 0 t +
     (2 * logarithmicDerivative ν t * argumentDerivative ν t + 3 * ν ^ 2 / (2 * t ^ 4)) *
       series ν 1 t + argumentDerivative ν t ^ 2 * series ν 2 t)
 
+/-- First derivative identity for the weighted series. -/
 private lemma hasDerivAt_solution (ν : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (solution ν) (solutionDerivative ν t) t := by
   apply ((hasDerivAt_weight ν ht).mul (hasDerivAt_series ν 0 ht)).congr_deriv
   simp only [solutionDerivative, Nat.zero_add]
   ring
 
+/-- Second derivative identity for the weighted series. -/
 private lemma hasDerivAt_solutionDerivative (ν : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (solutionDerivative ν) (solutionSecondDerivative ν t) t := by
   have h₀ := (hasDerivAt_logarithmicDerivative ν ht).mul (hasDerivAt_series ν 0 ht)
@@ -230,6 +258,7 @@ private lemma hasDerivAt_solutionDerivative (ν : ℝ) {t : ℝ} (ht : 0 < t) :
   simp only [solutionSecondDerivative, Nat.zero_add, Pi.add_apply, Pi.mul_apply]
   ring
 
+/-- Derivative of the Debye flux polynomial. -/
 private lemma hasDerivAt_flux (t : ℝ) :
     HasDerivAt flux (2 * t * (2 * t ^ 2 - 1)) t := by
   have h := (hasDerivAt_pow 2 t).mul ((hasDerivAt_pow 2 t).sub_const 1)
@@ -330,13 +359,16 @@ private lemma abs_error_le {T ν B D : ℝ} (hT : 1 ≤ T) (hν : 0 < ν)
 private def truncated (ν : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
   ∑ s ∈ Finset.range N, coefficient s t / ν ^ s
 
+/-- Differentiated finite Debye expansion. -/
 private def truncatedDerivative (ν : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
   ∑ s ∈ Finset.range N, coefficientDerivative s t / ν ^ s
 
+/-- Termwise differentiation of the truncation. -/
 private lemma hasDerivAt_truncated (ν : ℝ) (N : ℕ) (t : ℝ) :
     HasDerivAt (truncated ν N) (truncatedDerivative ν N t) t :=
   HasDerivAt.fun_sum fun s _ => (hasDerivAt_coefficient s t).div_const _
 
+/-- Shift the finite derivative sum by one index. -/
 private lemma truncatedDerivative_sum_succ {ν : ℝ} (hν : ν ≠ 0) (N : ℕ) (t : ℝ) :
     (∑ s ∈ Finset.range N, coefficientDerivative (s + 1) t / ν ^ s) =
       ν * (truncatedDerivative ν N t + coefficientDerivative N t / ν ^ N) := by
@@ -350,6 +382,7 @@ private lemma truncatedDerivative_sum_succ {ν : ℝ} (hν : ν ≠ 0) (N : ℕ)
   rw [pow_succ]
   field_simp
 
+/-- Flux equation for the truncated series. -/
 private lemma hasDerivAt_flux_mul_truncatedDerivative {ν : ℝ} (hν : ν ≠ 0) (N : ℕ) (t : ℝ) :
     HasDerivAt (fun x => flux x * truncatedDerivative ν N x)
       (-(2 * ν * truncatedDerivative ν N t) - potential t * truncated ν N t -
@@ -366,6 +399,7 @@ private lemma hasDerivAt_flux_mul_truncatedDerivative {ν : ℝ} (hν : ν ≠ 0
   unfold truncated truncatedDerivative
   ring
 
+/-- Compatibility of the coefficient with complex coercion. -/
 private lemma coefficient_cast (n : ℕ) (x : ℝ) :
     (coefficient n x : ℂ) = Debye.coefficientU n x := by
   have he : Debye.coefficientU n x =
@@ -378,11 +412,13 @@ private lemma coefficient_cast (n : ℕ) (x : ℝ) :
     rfl
   simp [coefficient, he]
 
+/-- Debye coefficients of positive index vanish at zero. -/
 private lemma coefficient_at_zero (n : ℕ) (hn : 0 < n) :
     coefficient n 0 = 0 := by
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
   simp [coefficient, Debye.coefficientU_succ, ← primitive_def]
 
+/-- Value of the truncation at zero. -/
 private lemma truncated_at_zero (ν : ℝ) (N : ℕ) (hN : 0 < N) : truncated ν N 0 = 1 := by
   rw [truncated, Finset.sum_eq_single 0 (fun s _ hs => by
     rw [coefficient_at_zero s (Nat.pos_of_ne_zero hs), zero_div]) (by simp [hN])]
@@ -391,8 +427,10 @@ private lemma truncated_at_zero (ν : ℝ) (N : ℕ) (hN : 0 < N) : truncated ν
 /-- The constant multiplier that puts the common real solution in Debye normalization. -/
 private def scale (ν : ℝ) : ℝ := Real.sqrt (2 * π * ν) * (ν / 2) ^ ν
 
+/-- Normalized weighted series. -/
 private def normalized (ν t : ℝ) : ℝ := scale ν * solution ν t
 
+/-- Positivity of the normalized value at one. -/
 private lemma normalized_one_pos {ν : ℝ} (hν : 0 < ν) : 0 < normalized ν 1 := by
   have hp : 0 < (Real.Gamma (ν + 1))⁻¹ := inv_pos.mpr (Real.Gamma_pos_of_pos (by linarith))
   have h0 : series ν 0 1 = (Real.Gamma (ν + 1))⁻¹ := by
@@ -406,6 +444,7 @@ private lemma normalized_one_pos {ν : ℝ} (hν : 0 < ν) : 0 < normalized ν 1
   have hw : 0 < weight ν 1 := by simp [weight, Real.exp_pos]
   exact mul_pos (by unfold scale; positivity) (mul_pos hw hp)
 
+/-- Flux derivative for the matched solution. -/
 private lemma hasDerivAt_flux_mul_matchedDerivative {ν : ℝ} (hν : ν ≠ 0)
     (m : ℝ) (N : ℕ) {x : ℝ} (hx : 0 < x) :
     let e : ℝ → ℝ := fun t => m * solution ν t - truncated ν N t
@@ -475,6 +514,7 @@ private theorem exists_abs_matched_remainder_le {T : ℝ} (hT : 1 ≤ T) (N : �
   convert h using 1
   field_simp
 
+/-- Compatibility of the shifted series with complex coercion. -/
 private lemma series_cast (ν : ℝ) (j : ℕ) (t : ℝ) :
     (series ν j t : ℂ) =
       regularizedHGFun (∅ : Multiset ℂ) {(ν : ℂ) + 1 + j} (argument ν t) := by
@@ -488,6 +528,7 @@ private lemma series_cast (ν : ℝ) (j : ℕ) (t : ℝ) :
 /-- The modified Bessel function traverses the interval from one toward zero. -/
 private def positiveVariable (w : ℝ) : ℝ := (Real.sqrt (1 + Real.exp (2 * w)))⁻¹
 
+/-- Positive argument maps into the Debye interval. -/
 private lemma positiveVariable_mem (w : ℝ) : positiveVariable w ∈ Ioc (0 : ℝ) 1 := by
   unfold positiveVariable
   have h : 0 < Real.sqrt (1 + Real.exp (2 * w)) := by positivity
@@ -497,6 +538,7 @@ private lemma positiveVariable_mem (w : ℝ) : positiveVariable w ∈ Ioc (0 : �
     1 = Real.sqrt 1 := Real.sqrt_one.symm
     _ ≤ _ := Real.sqrt_le_sqrt (by linarith [Real.exp_pos (2 * w)])
 
+/-- The transformed variable decays at infinity. -/
 private lemma tendsto_positiveVariable_atTop : Tendsto positiveVariable atTop (𝓝 0) := by
   have hw : Tendsto (fun w : ℝ => 2 * w) atTop atTop :=
     tendsto_id.const_mul_atTop' (by norm_num : (0 : ℝ) < 2)
@@ -504,12 +546,14 @@ private lemma tendsto_positiveVariable_atTop : Tendsto positiveVariable atTop (�
   unfold positiveVariable
   exact (Real.tendsto_sqrt_atTop.comp hc).inv_tendsto_atTop
 
+/-- Principal half power of a positive real argument. -/
 private lemma cpow_half_of_pos {x : ℝ} (hx : 0 ≤ x) :
     (x : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt x : ℂ) := by
   rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow hx]
   push_cast
   norm_num
 
+/-- Quarter-power normalization in the positive variable. -/
 private lemma positiveVariable_cpow_quarter (w : ℝ) :
     (1 + Complex.exp (2 * (w : ℂ))) ^ (1 / 4 : ℂ) =
       (↑((Real.sqrt (positiveVariable w))⁻¹) : ℂ) := by
@@ -523,6 +567,7 @@ private lemma positiveVariable_cpow_quarter (w : ℝ) :
   rw [Real.sqrt_inv, inv_inv, Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul hq]
   norm_num
 
+/-- Logarithmic phase in terms of the real Debye variable. -/
 private lemma phaseOnLog_eq_positiveVariable (w : ℝ) :
     Debye.phaseOnLog w =
       (↑((positiveVariable w)⁻¹ + w - Real.log (1 + (positiveVariable w)⁻¹)) : ℂ) := by
@@ -541,6 +586,7 @@ private lemma phaseOnLog_eq_positiveVariable (w : ℝ) :
   push_cast
   rfl
 
+/-- Series argument in the positive variable. -/
 private lemma argument_positiveVariable (ν w : ℝ) :
     argument ν (positiveVariable w) = ν ^ 2 * (Real.exp w) ^ 2 / 4 := by
   simp only [argument, positiveVariable, inv_pow, inv_inv,
@@ -548,6 +594,7 @@ private lemma argument_positiveVariable (ν w : ℝ) :
   rw [show 2 * w = w + w by ring, Real.exp_add]
   ring
 
+/-- Modified Bessel I on the logarithmic plane as a series. -/
 private lemma besselIOnLog_eq_series {ν : ℝ} (hν : 0 < ν) (w : ℝ) :
     besselIOnLog (ν : ℂ) (Complex.log (ν : ℂ) + w) =
       (↑(Real.exp (ν * (Real.log (ν / 2) + w)) * series ν 0 (positiveVariable w)) : ℂ) := by
@@ -568,6 +615,7 @@ private lemma besselIOnLog_eq_series {ν : ℝ} (hν : 0 < ν) (w : ℝ) :
     ring
   rw [he, ← Complex.ofReal_exp, ← Complex.ofReal_mul]
 
+/-- Identification of the normalized modified Bessel solution. -/
 private lemma normalized_eq_modified {ν : ℝ} (hν : 0 < ν) (w : ℝ) :
     (normalized ν (positiveVariable w) : ℂ) = Debye.normalizedFunction 0 ν w := by
   have hs : (2 * (π : ℂ) * (ν : ℂ)) ^ (1 / 2 : ℂ) = (Real.sqrt (2 * π * ν) : ℂ) := by
@@ -595,9 +643,11 @@ private lemma normalized_eq_modified {ν : ℝ} (hν : 0 < ν) (w : ℝ) :
           series ν 0 t := by ring
     _ = _ := by rw [hex]; simp only [neg_mul, mul_assoc]
 
+/-- Hyperbolic tangent preserves positivity. -/
 private lemma tanh_pos {α : ℝ} (hα : 0 < α) : 0 < Real.tanh α := by
   simpa only [Real.tanh_zero] using Real.tanh_strictMono hα
 
+/-- Series argument under the reciprocal hyperbolic tangent substitution. -/
 private lemma argument_inv_tanh (ν α : ℝ) :
     argument ν (Real.tanh α)⁻¹ = -((ν / Real.cosh α) ^ 2 / 4) := by
   have hc := (Real.cosh_pos α).ne'
@@ -605,6 +655,7 @@ private lemma argument_inv_tanh (ν α : ℝ) :
   field_simp
   nlinarith only [Real.cosh_sq_sub_sinh_sq α]
 
+/-- Identification of the normalized ordinary Bessel solution. -/
 private lemma normalized_eq_ordinary {ν α : ℝ} (hν : 0 < ν) (hα : 0 < α) :
     (normalized ν (Real.tanh α)⁻¹ : ℂ) =
       (↑(Real.sqrt (2 * π * ν * Real.tanh α) *
@@ -669,6 +720,7 @@ private lemma exists_abs_truncated_le {T : ℝ} (hT : 1 ≤ T) (N : ℕ) :
   exact (div_le_self (abs_nonneg _) (one_le_pow₀ hν)).trans
     (by simpa only [Real.norm_eq_abs] using hK s t ht)
 
+/-- Limiting matched remainder at infinity. -/
 private lemma tendsto_matched_remainder_atTop {ν : ℝ} (hν : 0 < ν) {N : ℕ} (hN : 0 < N) :
     Tendsto (fun w : ℝ => |truncated ν N 1 / normalized ν 1 *
       normalized ν (positiveVariable w) - truncated ν N (positiveVariable w)|)
@@ -682,6 +734,7 @@ private lemma tendsto_matched_remainder_atTop {ν : ℝ} (hν : 0 < ν) {N : ℕ
     simpa only [Function.comp_def, truncated_at_zero ν N hN] using h
   simpa only [mul_one] using ((hP.const_mul _).sub hS).abs
 
+/-- Absolute error estimate from matching. -/
 private lemma abs_remainder_le_of_matched {δ K a y S : ℝ} (hδ : 0 ≤ δ) (hK : 0 ≤ K)
     (hδ' : δ ≤ 1 / 2) (ha : |a - 1| ≤ δ) (he : |a * y - S| ≤ δ) (hS : |S| ≤ K) :
     |y - S| ≤ 2 * δ * (1 + K) := by
@@ -718,6 +771,7 @@ private lemma exists_abs_remainder_le_of_pos {T : ℝ} (hT : 1 ≤ T) {N : ℕ} 
   convert h using 1
   ring
 
+/-- Existence of a bound on the absolute remainder. -/
 private lemma exists_abs_remainder_le {T : ℝ} (hT : 1 ≤ T) (N : ℕ) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ν : ℝ, R ≤ ν → ∀ t ∈ Ioc 0 T,
       |normalized ν t - truncated ν N t| ≤ C / ν ^ N := by

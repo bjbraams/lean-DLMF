@@ -110,6 +110,7 @@ private lemma cuspoidPotential_three_polynomial (X Y Z : ℝ) (t : ℂ) :
   simp [cuspoidPotential_def, Fin.sum_univ_three]
   ring
 
+/-- The derivative of the swallowtail phase is the quartic saddle equation. -/
 private lemma deriv_cuspoidPotential_three_polynomial (X Y Z : ℝ) (t : ℂ) :
     deriv (fun v => cuspoidPotential 3 v ![X, Y, Z]) t =
       5 * t ^ 4 + 3 * (Z : ℂ) * t ^ 2 + 2 * (Y : ℂ) * t + (X : ℂ) := by
@@ -529,15 +530,19 @@ section
 
 open Polynomial
 
+/-- The quintic in the rescaled saddle variable arising from phase matching. -/
 private def swallowtailSaddleQuintic (s : ℝ) : ℝ :=
   s ^ 5 - 5 * s ^ 3 - 15 * s ^ 2 - 20 * s - 6
 
+/-- The change of variable `1/(1+(s+1)²)` from saddle roots to Stokes roots. -/
 private def swallowtailRootCoordinate (s : ℝ) : ℝ := (1 + (s + 1) ^ 2)⁻¹
 
+/-- The transformed root coordinate is positive for every real saddle parameter. -/
 private lemma swallowtailRootCoordinate_pos (s : ℝ) : 0 < swallowtailRootCoordinate s := by
   unfold swallowtailRootCoordinate
   positivity
 
+/-- The root coordinate sends a saddle quintic root to a Stokes quintic root. -/
 private lemma swallowtailStokesQuintic_root_of_saddle {s : ℝ}
     (hs : swallowtailSaddleQuintic s = 0) :
     swallowtailStokesQuintic (swallowtailRootCoordinate s) = 0 := by
@@ -546,13 +551,16 @@ private lemma swallowtailStokesQuintic_root_of_saddle {s : ℝ}
   unfold swallowtailSaddleQuintic at hs
   linear_combination -(s ^ 5 + 10 * s ^ 4 + 35 * s ^ 3 + 65 * s ^ 2 + 60 * s + 18) * hs
 
+/-- The real polynomial representing the swallowtail Stokes quintic. -/
 private def swallowtailStokesPolynomial : ℝ[X] :=
   C 80 * X ^ 5 - C 40 * X ^ 4 - C 55 * X ^ 3 + C 5 * X ^ 2 + C 20 * X - 1
 
+/-- Evaluating the polynomial gives the scalar Stokes quintic. -/
 private lemma swallowtailStokesPolynomial_eval (x : ℝ) :
     swallowtailStokesPolynomial.eval x = swallowtailStokesQuintic x := by
   simp [swallowtailStokesPolynomial, swallowtailStokesQuintic]
 
+/-- The coefficients of the Stokes quintic vanish outside degrees zero through five. -/
 private lemma swallowtailStokesPolynomial_coeff (n : ℕ) :
     swallowtailStokesPolynomial.coeff n =
       (if n = 5 then 80 else 0) - (if n = 4 then 40 else 0) -
@@ -561,11 +569,13 @@ private lemma swallowtailStokesPolynomial_coeff (n : ℕ) :
   simp [swallowtailStokesPolynomial, coeff_C_mul, coeff_X_pow,
     coeff_X, coeff_one, mul_ite, eq_comm]
 
+/-- The Stokes quintic is a nonzero polynomial. -/
 private lemma swallowtailStokesPolynomial_ne_zero : swallowtailStokesPolynomial ≠ 0 := by
   intro h
   have h5 := swallowtailStokesPolynomial_coeff 5
   norm_num [h] at h5
 
+/-- The Stokes polynomial has degree five. -/
 private lemma swallowtailStokesPolynomial_degree : swallowtailStokesPolynomial.degree = 5 := by
   apply le_antisymm
   · apply (degree_le_iff_coeff_zero _ _).mpr
@@ -577,6 +587,7 @@ private lemma swallowtailStokesPolynomial_degree : swallowtailStokesPolynomial.d
   · apply le_degree_of_ne_zero
     norm_num [swallowtailStokesPolynomial_coeff]
 
+/-- The nonzero coefficients of the Stokes quintic have three sign changes. -/
 private lemma swallowtailStokesPolynomial_signVariations :
     swallowtailStokesPolynomial.signVariations = 3 := by
   have hdeg := swallowtailStokesPolynomial_degree
@@ -605,6 +616,7 @@ private lemma swallowtailStokesQuintic_positiveRoots :
   rw [← Multiset.countP_eq_card_filter, ← swallowtailStokesPolynomial_signVariations]
   exact swallowtailStokesPolynomial.roots_countP_pos_le_signVariations
 
+/-- Three disjoint intervals isolate candidates for real roots of the saddle quintic. -/
 private lemma swallowtailSaddleQuintic_roots :
     ∃ a b c : ℝ, a ∈ Ioo 3 4 ∧ b ∈ Ioo (-1 / 2) 0 ∧ c ∈ Ioo (-3 / 2) (-7 / 5) ∧
       swallowtailSaddleQuintic a = 0 ∧ swallowtailSaddleQuintic b = 0 ∧
@@ -744,10 +756,13 @@ private lemma swallowtailStokesQuintic_small_root_iff {ξ : ℝ} :
 
 end
 
+/-- At zero third coordinate the swallowtail phase has only quintic, quadratic and linear terms.
+-/
 private lemma swallowtail_zero_phase {x y : ℝ} (w : ℂ) :
     cuspoidPotential 3 w ![x, y, 0] = w ^ 5 + (y : ℂ) * w ^ 2 + (x : ℂ) * w := by
   simpa using cuspoidPotential_three_polynomial x y 0 w
 
+/-- The real part of the reduced phase is even in the imaginary coordinate. -/
 private lemma swallowtail_zero_phase_re {x y : ℝ} (w : ℂ) :
     (cuspoidPotential 3 w ![x, y, 0]).re =
       w.re ^ 5 + y * w.re ^ 2 + x * w.re -
@@ -757,11 +772,14 @@ private lemma swallowtail_zero_phase_re {x y : ℝ} (w : ℂ) :
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, one_mul, sub_zero]
   ring
 
+/-- The reduced phase derivative has only quartic, linear and constant terms. -/
 private lemma swallowtail_zero_phase_deriv {x y : ℝ} (w : ℂ) :
     deriv (fun v => cuspoidPotential 3 v ![x, y, 0]) w =
       5 * w ^ 4 + 2 * (y : ℂ) * w + (x : ℂ) := by
   simpa using deriv_cuspoidPotential_three_polynomial x y 0 w
 
+/-- For positive second coordinate a saddle connection constrains the coordinates and the common
+phase. -/
 private lemma swallowtail_zero_connection {x y : ℝ} (hy : 0 < y)
     (h : ![x, y, 0] ∈ cuspoidStokesSet 3) :
     ∃ u t : ℝ, 0 < u ∧ -u ≤ t ∧
@@ -775,7 +793,8 @@ private lemma swallowtail_zero_connection {x y : ℝ} (hy : 0 < y)
   rw [swallowtail_zero_phase_deriv] at htd hμd
   have hyuv : y = 10 * u * (v ^ 2 - u ^ 2) := by
     have hh := congrArg Complex.im hμd
-    simp only [pow_succ, pow_zero, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+    simp only [pow_succ, pow_zero, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re,
       Complex.ofReal_im, Complex.zero_im, Complex.re_ofNat,
       Complex.im_ofNat, zero_mul, mul_zero, one_mul, sub_zero, add_zero] at hh
     apply (mul_left_injective₀ hv)
@@ -783,7 +802,8 @@ private lemma swallowtail_zero_connection {x y : ℝ} (hy : 0 < y)
     linear_combination hh / 2
   have hxuv : x = 15 * u ^ 4 + 10 * u ^ 2 * v ^ 2 - 5 * v ^ 4 := by
     have hh := congrArg Complex.re hμd
-    simp only [pow_succ, pow_zero, Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+    simp only [pow_succ, pow_zero, Complex.add_re, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re,
       Complex.ofReal_im, Complex.zero_re, Complex.re_ofNat,
       Complex.im_ofNat, zero_mul, mul_zero, one_mul, sub_zero, add_zero] at hh
     dsimp [u, v] at hyuv ⊢
@@ -874,6 +894,8 @@ private lemma swallowtail_zero_connection {x y : ℝ} (hy : 0 < y)
     rw [hh]
     linear_combination hph + t * htcrit
 
+/-- The saddle expression for the first coordinate equals the Stokes coefficient times `y^(4/3)`.
+-/
 private lemma swallowtailStokesB_mul_rpow {u y ξ : ℝ} (hu : 0 < u) (hy : 0 < y) (hξ : 0 < ξ)
     (hcube : u ^ 3 = ξ * y / 10) :
     20 * u ^ 4 - y ^ 2 / (20 * u ^ 2) = swallowtailStokesB ξ * y ^ ((4 : ℝ) / 3) := by
@@ -913,6 +935,7 @@ private lemma swallowtailStokesB_mul_rpow {u y ξ : ℝ} (hu : 0 < u) (hy : 0 < 
       rw [hfour, htwo, hycombine, swallowtailStokesB]
       ring
 
+/-- Rescaling the phase-matching equation extracts the saddle quintic. -/
 private lemma swallowtailSaddleQuintic_eq_scaled_phase {u s y : ℝ} (hu : 0 < u)
     (hy : y = 10 * u ^ 3 * (1 + (s + 1) ^ 2)) :
     16 * u ^ 5 - y ^ 2 / (10 * u) + 4 * (u * s) ^ 5 + y * (u * s) ^ 2 =
@@ -922,6 +945,8 @@ private lemma swallowtailSaddleQuintic_eq_scaled_phase {u s y : ℝ} (hu : 0 < u
   field_simp [hu.ne']
   ring
 
+/-- On the zero third-coordinate slice the Stokes condition is invariant under reflection of `y`.
+-/
 private lemma cuspoidStokesSet_three_z_zero_abs {x y : ℝ} :
     ![x, y, 0] ∈ cuspoidStokesSet 3 ↔ ![x, |y|, 0] ∈ cuspoidStokesSet 3 := by
   rcases le_or_gt 0 y with hy | hy
@@ -935,6 +960,8 @@ private lemma cuspoidStokesSet_three_z_zero_abs {x y : ℝ} :
       norm_num at h' ⊢
       exact h'
 
+/-- For positive `y` the slice is characterized by a saddle quintic root at least minus one and
+its scaled first coordinate. -/
 private lemma cuspoidStokesSet_three_z_zero_of_pos {x y : ℝ} (hy : 0 < y) :
     ![x, y, 0] ∈ cuspoidStokesSet 3 ↔
       ∃ s : ℝ, -1 ≤ s ∧ swallowtailSaddleQuintic s = 0 ∧

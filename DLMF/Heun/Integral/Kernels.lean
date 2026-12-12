@@ -10,6 +10,7 @@ public import DLMF.Heun.Basic.Definitions
 import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.CosSqChainRule
 import DLMF.Heun.KernelExamples
 import DLMF.Heun.IntegralPath
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import DLMFMathlib.Analysis.Calculus.Deriv.CompCurve
 import DLMF.Hypergeometric.Basic.GaussSeries
 
@@ -195,11 +196,24 @@ theorem heun_kernel_example₁_pde (hF : α + β + 1 = γ + δ + ε) (ha0 : a �
   field_simp
   ring
 
+/-- The power in the first Heun kernel is jointly analytic near the initial point
+when anchored there, even when the initial base lies on the negative real axis. -/
+theorem analyticAt_localBranchCpow_mul_sub {ζ a : ℂ} (h : ζ ^ 2 ≠ a) (s : ℂ) :
+    AnalyticAt ℂ (fun p : ℂ × ℂ => localBranchCpow (ζ ^ 2 - a) s (p.1 * p.2 - a)) (ζ, ζ) := by
+  have H : AnalyticAt ℂ (fun p : ℂ × ℂ => (p.1 * p.2 - a) / (ζ ^ 2 - a)) (ζ, ζ) :=
+    ((analyticAt_fst.mul analyticAt_snd).sub analyticAt_const).div_const
+  have hbase : (ζ * ζ - a) / (ζ ^ 2 - a) ∈ slitPlane := by
+    rw [← sq, div_self (sub_ne_zero.mpr h)]
+    exact one_mem_slitPlane
+  exact (analyticAt_const.mul (analyticAt_const.add (H.clog hbase))).cexp
+
 /-- DLMF §31.10(i), Example 1: for `ℜγ > 0`, `ℜδ > 0`, an eigenvalue `q_m` (pair `(0, 1)`) and
 `C` the Pochhammer loop `(1+, 0+, 1-, 0-)` based at `ζ ∈ (0, 1)`, the Heun function
 `w_m = (0,1)Hf_m` satisfies the integral equation
 `κ_m w_m(z) = ∫_C 𝒦(z, t) w_m(t) ρ(t) dt` with the kernel 31.10.10, for some eigenvalue `κ_m` and
-all `z` near `ζ` (branches continued along `C`, principal at the start). -/
+all `z` near `ζ`. The branch of the kernel power is anchored at `ζ² - a`, so its logarithm
+has the principal value there and varies analytically near `(ζ, ζ)`. The initial germ is
+continued along `C`. -/
 @[dlmf 31.10.E10, dlmf 31.10.E1]
 theorem heun_integralEquation_example₁ (hF : α + β + 1 = γ + δ + ε) (ha : 1 < ‖a‖)
     (hγ : 0 < γ.re) (hδ : 0 < δ.re) (σ : ℂ) {ζ : ℝ} (hζ : ζ ∈ Ioo (0 : ℝ) 1)
@@ -207,7 +221,7 @@ theorem heun_integralEquation_example₁ (hF : α + β + 1 = γ + δ + ε) (ha :
     (hm : IsHeunEigenvalue01 a qm α β γ δ) :
     ∃ κ : ℂ, ∀ᶠ z in 𝓝 (ζ : ℂ),
       continuedPathIntegral (pochhammerLoop 0 1 ζ)
-        (fun t => (z * t - a) ^ (1 / 2 - δ - σ) *
+        (fun t => localBranchCpow ((ζ : ℂ) ^ 2 - a) (1 / 2 - δ - σ) (z * t - a) *
           ordinaryHypergeometric (1 / 2 - δ - σ + α) (1 / 2 - δ - σ + β) γ (z * t / a) *
           ordinaryHypergeometric (-1 / 2 + δ + σ) (-1 / 2 + ε - σ) δ
             (a * (z - 1) * (t - 1) / ((a - 1) * (z * t - a))) *

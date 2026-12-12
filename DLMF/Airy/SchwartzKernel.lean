@@ -29,22 +29,27 @@ open scoped FourierTransform Real SchwartzMap Topology
 
 namespace DLMF.Airy
 
+/-- Cubic oscillatory factor for the Airy integral. -/
 private def oscillation (u t : ℝ) : ℂ :=
   Complex.exp (((t^3/3 + u*t : ℝ) : ℂ) * I)
 
+/-- Identify the oscillatory factor with the Airy integral kernel. -/
 private lemma oscillation_eq (u t : ℝ) :
     oscillation u t = IntegralRepresentation.oscillatory u t :=
   (IntegralRepresentation.oscillatory_ofReal u t).symm
 
+/-- The cubic oscillatory factor has unit norm. -/
 private lemma norm_oscillation (u t : ℝ) : ‖oscillation u t‖ = 1 := by
   rw [oscillation, Complex.norm_exp, Complex.mul_re]
   simp only [Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero,
     zero_mul, sub_zero, Real.exp_zero]
 
+/-- Continuity in the oscillatory integration variable. -/
 private lemma continuous_oscillation (u : ℝ) : Continuous (oscillation u) := by
   unfold oscillation
   fun_prop
 
+/-- Derivative of the cubic Airy phase. -/
 private lemma hasDerivAt_phase (u t : ℝ) :
     HasDerivAt (fun t : ℝ => t^3/3 + u*t) (t^2+u) t := by
   have h₁ : HasDerivAt (fun t : ℝ => t^3/3) (t^2) t := by
@@ -54,6 +59,7 @@ private lemma hasDerivAt_phase (u t : ℝ) :
     simpa only [one_mul, mul_one, id_eq] using (hasDerivAt_id t).const_mul u
   exact h₁.fun_add h₂
 
+/-- Differentiate the oscillatory factor using the phase slope. -/
 private lemma hasDerivAt_oscillation (u t : ℝ) :
     HasDerivAt (oscillation u) (oscillation u t * ((t^2+u : ℝ) : ℂ) * I) t := by
   have h := (((hasDerivAt_phase u t).ofReal_comp).mul_const I).cexp
@@ -61,15 +67,18 @@ private lemma hasDerivAt_oscillation (u t : ℝ) :
   · rfl
   · simp only [oscillation, mul_assoc]
 
+/-- Derivative of the reciprocal phase slope away from stationary points. -/
 private lemma hasDerivAt_reciprocal_phaseSlope {u t : ℝ} (h : 0 < t^2+u) :
     HasDerivAt (fun t : ℝ => (t^2+u)⁻¹) (-(2*t/(t^2+u)^2)) t := by
   convert ((hasDerivAt_pow 2 t).add_const u).inv h.ne' using 1
   norm_num
   ring
 
+/-- First integration by parts term for the cubic oscillation. -/
 private def oscillationAntiderivativeApprox (u t : ℝ) : ℂ :=
   (-I) * oscillation u t * (↑((t^2+u : ℝ)⁻¹) : ℂ)
 
+/-- Derivative of the approximate primitive with its slope correction. -/
 private lemma hasDerivAt_oscillationAntiderivativeApprox {u t : ℝ} (h : 0 < t^2+u) :
     HasDerivAt (oscillationAntiderivativeApprox u)
       (oscillation u t + I * (↑(2*t/(t^2+u)^2 : ℝ) : ℂ) * oscillation u t) t := by
@@ -82,11 +91,13 @@ private lemma hasDerivAt_oscillationAntiderivativeApprox {u t : ℝ} (h : 0 < t^
   linear_combination
     (oscillation u t * ((t:ℂ)^2 + (u:ℂ))^2 : ℂ) * Complex.I_sq
 
+/-- Norm of the approximate primitive in terms of the phase slope. -/
 private lemma norm_oscillationAntiderivativeApprox {u t : ℝ} (h : 0 < t^2+u) :
     ‖oscillationAntiderivativeApprox u t‖ = (t^2+u)⁻¹ := by
   simp only [oscillationAntiderivativeApprox, norm_mul, norm_neg, norm_I, norm_oscillation,
     one_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr h)]
 
+/-- Integrate the correction from differentiating the reciprocal phase slope. -/
 private lemma integral_phaseSlopeCorrection {u A R : ℝ} (hAR : A ≤ R)
     (hD : ∀ t ∈ Icc A R, 0 < t ^ 2 + u) :
     (∫ t in A..R, 2 * t / (t ^ 2 + u) ^ 2) = (A ^ 2 + u)⁻¹ - (R ^ 2 + u)⁻¹ := by
@@ -103,6 +114,7 @@ private lemma integral_phaseSlopeCorrection {u A R : ℝ} (hAR : A ≤ R)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable_of_Icc hAR)]
   ring
 
+/-- Bound the oscillatory integral on a finite interval. -/
 private lemma norm_intervalIntegral_oscillation_le {u A R : ℝ} (hA : 0 ≤ A) (hAR : A ≤ R)
     (hu : 0 < A^2+u) : ‖∫ t in A..R, oscillation u t‖ ≤ 2/(A^2+u) := by
   have hD (t : ℝ) (ht : t ∈ Icc A R) : 0 < t^2+u := by
@@ -154,6 +166,7 @@ private lemma norm_intervalIntegral_oscillation_le {u A R : ℝ} (hA : 0 ≤ A) 
     norm_oscillationAntiderivativeApprox (hD R ⟨hAR, le_rfl⟩)] at hnorm₁
   linarith
 
+/-- Growth estimate for the oscillatory integral in the Airy parameter. -/
 private lemma norm_intervalIntegral_oscillation_le_growth (u : ℝ) {R : ℝ} (hR : 0 ≤ R) :
     ‖∫ t in (0 : ℝ)..R, oscillation u t‖ ≤ 4 + |u| := by
   let A := 2+|u|
@@ -174,9 +187,11 @@ private lemma norm_intervalIntegral_oscillation_le_growth (u : ℝ) {R : ℝ} (h
   have hp := div_le_self (show (0:ℝ) ≤ 2 by norm_num) hu
   exact (norm_add_le _ _).trans (by dsimp [A] at *; linarith [hshort hA])
 
+/-- Symmetrically truncated Airy integral with Fourier normalization. -/
 private def truncatedAiryIntegral (R u : ℝ) : ℂ :=
   (↑((2*π)⁻¹ : ℝ) : ℂ) * ∫ t in -R..R, oscillation u t
 
+/-- Pair the negative and positive halves of the oscillatory integral. -/
 private lemma integral_symmetric_oscillation (u R : ℝ) :
     (∫ t in -R..R, oscillation u t) =
       2 * ∫ t in (0 : ℝ)..R, (Real.cos (t^3/3 + u*t) : ℂ) := by
@@ -198,6 +213,7 @@ private lemma integral_symmetric_oscillation (u R : ℝ) :
   push_cast
   ring
 
+/-- The symmetric truncations converge to Ai. -/
 private lemma tendsto_truncatedAiryIntegral (u : ℝ) :
     Tendsto (fun R : ℝ => truncatedAiryIntegral R u) atTop (𝓝 (airyAi u)) := by
   have h := (airyAi_cos_integral u).tendsto.const_mul (↑(π⁻¹ : ℝ) : ℂ)
@@ -211,6 +227,7 @@ private lemma tendsto_truncatedAiryIntegral (u : ℝ) :
   congr 1
   field_simp [Real.pi_ne_zero]
 
+/-- Continuous dependence of the truncated integral on the Airy parameter. -/
 private lemma continuous_truncatedAiryIntegral (R : ℝ) : Continuous (truncatedAiryIntegral R) := by
   apply Continuous.const_mul
   refine intervalIntegral.continuous_of_dominated_interval (μ := volume) (bound := fun _ => 1)
@@ -220,6 +237,7 @@ private lemma continuous_truncatedAiryIntegral (R : ℝ) : Continuous (truncated
   unfold oscillation
   fun_prop
 
+/-- Growth bound uniform in the truncation radius. -/
 private lemma norm_truncatedAiryIntegral_le (u : ℝ) {R : ℝ} (hR : 0 ≤ R) :
     ‖truncatedAiryIntegral R u‖ ≤ (4/π)*(1+‖u‖) := by
   have he :
@@ -240,10 +258,12 @@ private lemma norm_truncatedAiryIntegral_le (u : ℝ) {R : ℝ} (hR : 0 ≤ R) :
   field_simp [Real.pi_ne_zero]
   linarith [abs_nonneg u]
 
+/-- Growth estimate for Ai on the real axis. -/
 private lemma norm_airyAi_le_growth (u : ℝ) : ‖airyAi u‖ ≤ (4/π)*(1+‖u‖) :=
   le_of_tendsto (tendsto_truncatedAiryIntegral u).norm
     ((eventually_ge_atTop (0 : ℝ)).mono fun _ hR => norm_truncatedAiryIntegral_le u hR)
 
+/-- Integrability of a Schwartz norm with a linear weight. -/
 private lemma integrable_one_add_norm_mul_norm_schwartz (g : 𝓢(ℝ, ℂ)) :
     Integrable (fun x : ℝ => (1+‖x‖)*‖g x‖) := by
   have H := SchwartzMap.integrable_norm_rpow_mul_norm (μ := (volume : Measure ℝ))
@@ -253,12 +273,14 @@ private lemma integrable_one_add_norm_mul_norm_schwartz (g : 𝓢(ℝ, ℂ)) :
   simp only [Real.rpow_one, Pi.add_apply]
   ring
 
+/-- Linear control of the norm after an affine change. -/
 private lemma norm_one_add_affine_le (u b x : ℝ) :
     1+‖u+b*x‖ ≤ (1+‖u‖+‖b‖)*(1+‖x‖) := by
   have h := norm_add_le u (b*x)
   rw [norm_mul] at h
   nlinarith [mul_nonneg (norm_nonneg u) (norm_nonneg x), norm_nonneg b, norm_nonneg x]
 
+/-- Separate the linear modulation in the cubic oscillation. -/
 private lemma oscillation_add_affine (u b x s : ℝ) :
     oscillation (u+b*x) s = oscillation u s * cexp ((↑(b*x*s : ℝ) : ℂ)*I) := by
   unfold oscillation
@@ -267,6 +289,7 @@ private lemma oscillation_add_affine (u b x s : ℝ) :
   push_cast
   ring
 
+/-- Integrate the modulated oscillation against a Schwartz function. -/
 private lemma integral_oscillation_affine (g : 𝓢(ℝ, ℂ)) (u b s : ℝ) :
     (∫ x, oscillation (u+b*x) s * g x) =
       oscillation u s * (𝓕 g) (-b*s/(2*π)) := by
@@ -280,6 +303,7 @@ private lemma integral_oscillation_affine (g : 𝓢(ℝ, ℂ)) (u b s : ℝ) :
   push_cast
   field_simp [Real.pi_ne_zero]
 
+/-- Fourier expression for the truncated affine Airy pairing. -/
 private lemma integral_truncatedAiry_affine (g : 𝓢(ℝ, ℂ)) (u b : ℝ) {R : ℝ} (hR : 0 ≤ R) :
     (∫ x, truncatedAiryIntegral R (u+b*x) * g x) =
       (↑((2*π)⁻¹ : ℝ) : ℂ) * ∫ s in -R..R, oscillation u s * (𝓕 g) (-b*s/(2*π)) := by
@@ -312,6 +336,7 @@ private lemma integral_truncatedAiry_affine (g : 𝓢(ℝ, ℂ)) (u b : ℝ) {R 
       simp_rw [F, integral_oscillation_affine]
       rfl
 
+/-- Integrability of the transformed Schwartz function after affine substitution. -/
 private lemma integrable_fourier_affine (g : 𝓢(ℝ, ℂ)) {b : ℝ} (hb : b ≠ 0) :
     Integrable (fun s : ℝ => (𝓕 g) (-b*s/(2*π))) := by
   have h := (𝓕 g).integrable.comp_mul_left' (R := -b/(2*π))
@@ -319,6 +344,7 @@ private lemma integrable_fourier_affine (g : 𝓢(ℝ, ℂ)) {b : ℝ} (hb : b �
   have he (s : ℝ) : -b*s/(2*π) = (-b/(2*π))*s := by ring
   simpa only [he] using h
 
+/-- Limit formula for the affine Ai pairing before Fourier normalization. -/
 private lemma integral_airyAi_affine_raw (g : 𝓢(ℝ, ℂ)) (u b : ℝ) (hb : b ≠ 0) :
     (∫ x : ℝ, airyAi (u+b*x : ℝ) * g x) =
       (↑((2*π)⁻¹ : ℝ) : ℂ) * ∫ s, oscillation u s * (𝓕 g) (-b*s/(2*π)) := by
@@ -362,18 +388,22 @@ private lemma integral_airyAi_affine_raw (g : 𝓢(ℝ, ℂ)) (u b : ℝ) (hb : 
   exact tendsto_nhds_unique ht (hres.congr' ((eventually_ge_atTop (0 : ℝ)).mono fun R hR =>
     (integral_truncatedAiry_affine g u b hR).symm))
 
+/-- Cubic Fourier multiplier for the Airy transform. -/
 private def airyPhase (ξ : ℝ) : ℂ :=
   cexp ((↑((2*π*ξ)^3/3 : ℝ) : ℂ) * I)
 
+/-- Opposite frequencies give reciprocal Airy multipliers. -/
 private lemma airyPhase_mul_neg (ξ : ℝ) : airyPhase (-ξ) * airyPhase ξ = 1 := by
   rw [airyPhase, airyPhase, ← Complex.exp_add, ← add_mul, ← Complex.ofReal_add]
   have h : (2*π*(-ξ))^3/3 + (2*π*ξ)^3/3 = 0 := by ring
   rw [h, Complex.ofReal_zero, zero_mul, Complex.exp_zero]
 
+/-- The Airy phase has temperate growth. -/
 private lemma airyPhase_hasTemperateGrowth : airyPhase.HasTemperateGrowth := by
   exact Complex.hasTemperateGrowth_exp_mul_I.comp
     (by simp_rw [div_eq_mul_inv]; fun_prop : (fun ξ : ℝ => (2*π*ξ)^3/3).HasTemperateGrowth)
 
+/-- Fourier formula for the affine pairing of Ai with a Schwartz function. -/
 private lemma integral_airyAi_affine (g : 𝓢(ℝ, ℂ)) (u b : ℝ) (hb : b ≠ 0) :
     (∫ x : ℝ, airyAi (u+b*x : ℝ) * g x) =
       ∫ ξ : ℝ, cexp ((↑(2*π*(ξ*u) : ℝ) : ℂ)*I) * airyPhase ξ * (𝓕 g) (-b*ξ) := by
@@ -393,9 +423,11 @@ private lemma integral_airyAi_affine (g : 𝓢(ℝ, ℂ)) (u b : ℝ) (hb : b �
   push_cast
   ring
 
+/-- Schwartz transform defined by multiplication by the cubic Airy phase in frequency. -/
 private def airyTransform (g : 𝓢(ℝ, ℂ)) : 𝓢(ℝ, ℂ) :=
   𝓕⁻ (SchwartzMap.smulLeftCLM ℂ airyPhase (𝓕 g))
 
+/-- Integral formula for the Airy transform at a point. -/
 private lemma airyTransform_apply (g : 𝓢(ℝ, ℂ)) (u : ℝ) :
     (∫ x : ℝ, airyAi (u-x : ℝ) * g x) = airyTransform g u := by
   have H := integral_airyAi_affine g u (-1) (by norm_num)
@@ -407,6 +439,7 @@ private lemma airyTransform_apply (g : 𝓢(ℝ, ℂ)) (u : ℝ) :
   rw [SchwartzMap.smulLeftCLM_apply_apply airyPhase_hasTemperateGrowth, Real.inner_apply,
     smul_eq_mul, smul_eq_mul, mul_assoc]
 
+/-- Pair Ai with the transformed Schwartz function. -/
 private lemma integral_airyAi_mul_airyTransform (g : 𝓢(ℝ, ℂ)) (a : ℝ) :
     (∫ t : ℝ, airyAi (t-a : ℝ) * airyTransform g t) = g a := by
   let F : ℝ → ℂ := fun ξ =>
@@ -431,12 +464,14 @@ end DLMF.Airy
 
 namespace DLMF.Airy
 
+/-- Growth bound for Ai after affine substitution. -/
 private lemma norm_airyAi_affine_le (u b x : ℝ) :
     ‖airyAi (u+b*x : ℝ)‖ ≤ (4/π)*(1+‖u‖+‖b‖)*(1+‖x‖) :=
   (norm_airyAi_le_growth _).trans <| by
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left (norm_one_add_affine_le u b x) (by positivity)
 
+/-- Integrability of an affine Ai factor times a Schwartz function. -/
 private lemma integrable_airyAi_affine_mul_schwartz (g : 𝓢(ℝ, ℂ)) (u b : ℝ) :
     Integrable (fun x : ℝ => airyAi (u+b*x : ℝ) * g x) := by
   let C := (4/π)*(1+‖u‖+‖b‖)
@@ -449,6 +484,7 @@ private lemma integrable_airyAi_affine_mul_schwartz (g : 𝓢(ℝ, ℂ)) (u b : 
   rw [norm_mul, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (norm_airyAi_affine_le u b x) (norm_nonneg _)
 
+/-- Bound for Ai evaluated at a difference. -/
 private lemma norm_airyAi_sub_le {R t : ℝ} (ht : ‖t‖ ≤ R) (x : ℝ) :
     ‖airyAi (t-x : ℝ)‖ ≤ (4/π)*(1+R)*(1+‖x‖) := by
   refine (norm_airyAi_le_growth _).trans ?_
@@ -457,6 +493,7 @@ private lemma norm_airyAi_sub_le {R t : ℝ} (ht : ‖t‖ ≤ R) (x : ℝ) :
   have h := norm_sub_le t x
   nlinarith [mul_nonneg ((norm_nonneg t).trans ht) (norm_nonneg x)]
 
+/-- Evaluate the truncated Airy kernel pairing. -/
 private lemma integral_airy_kernel_truncated (g : 𝓢(ℝ, ℂ)) (a : ℝ)
     {R : ℝ} (hR : 0 ≤ R) :
     (∫ x : ℝ, (∫ t in -R..R, airyAi (t-x : ℝ) * airyAi (t-a : ℝ)) * g x) =

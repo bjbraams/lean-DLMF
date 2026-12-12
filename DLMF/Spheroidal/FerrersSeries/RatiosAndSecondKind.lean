@@ -257,34 +257,17 @@ private lemma eventually_spheroidalCoeff_ne_zero_and_ratio_le {n m : ℕ} (hmn :
     rw [ih (by omega), abs_zero, zero_div] at h
     exact abs_nonpos_iff.mp h
 
-/-- **Ratio asymptotics** (DLMF 30.8.7): `k² a^m_{n,k}(γ²)/a^m_{n,k-1}(γ²) = γ²/16 + O(1/k)` as
-`k → ∞`. Proved: for `γ² = 0` the coefficients vanish for `k ≥ 1`; otherwise they are eventually
-nonzero with `|a_{k+1}/a_k| ≤ 1/4`, and 30.8.4 gives
-`k² a_k/a_{k-1} = -k² A_k/(B_k - λ + C_k a_{k+1}/a_k)`. -/
-@[dlmf 30.8.E7]
-theorem spheroidalCoeff_ratio_isBigO {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
-    (fun k : ℕ => (k : ℝ) ^ 2 * spheroidalCoeff n m γ2 k / spheroidalCoeff n m γ2 ((k : ℤ) - 1) -
-        γ2 / 16) =O[atTop] (fun k : ℕ => (k : ℝ)⁻¹) := by
-  by_cases hγ : γ2 = 0
-  · subst hγ
-    refine (isBigO_zero (fun k : ℕ => (k : ℝ)⁻¹) atTop).congr' ?_ EventuallyEq.rfl
-    filter_upwards [eventually_ge_atTop 1] with k hk
-    have hrec := spheroidalCoeff_recurrence_of_le hmn 0 (k := (k : ℤ)) (by omega)
-    have hA : spheroidalRecurrenceA n m 0 k = 0 := by simp [spheroidalRecurrenceA]
-    have hC : spheroidalRecurrenceC n m 0 k = 0 := by simp [spheroidalRecurrenceC]
-    have hB : spheroidalRecurrenceB n m 0 k = ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) := by
-      simp [spheroidalRecurrenceB]
-    rw [hA, hC, hB, spheroidalEigenvalue_gamma_zero hmn] at hrec
-    have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    have hpos : ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) - n * (n + 1) ≠ 0 := by
-      have : (0 : ℝ) < ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) - n * (n + 1) := by nlinarith
-      exact this.ne'
-    have h0 : spheroidalCoeff n m 0 k = 0 := by
-      simp only [zero_mul, zero_add, add_zero] at hrec
-      exact (mul_eq_zero.mp hrec).resolve_left hpos
-    simp [h0]
-  -- `γ² ≠ 0`
+/-- For nonzero spheroidal parameter, the recurrence gives both a quadratic bound
+on consecutive ratios and a reciprocal error bound for the scaled ratios. -/
+private lemma eventually_spheroidalCoeff_ratio_bounds {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ}
+    (hγ : γ2 ≠ 0) :
+    ∃ B : ℝ, ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
+      |(k : ℝ) ^ 2 * spheroidalCoeff n m γ2 k / spheroidalCoeff n m γ2 ((k : ℤ) - 1) -
+        γ2 / 16| ≤ B * (k : ℝ)⁻¹ ∧
+      spheroidalCoeff n m γ2 ((k : ℤ) - 1) ≠ 0 ∧
+      spheroidalCoeff n m γ2 (k : ℤ) ≠ 0 ∧
+      |spheroidalCoeff n m γ2 (k : ℤ) / spheroidalCoeff n m γ2 ((k : ℤ) - 1)| ≤
+        |γ2| / (k : ℝ) ^ 2 := by
   obtain ⟨J1, hJ1⟩ := eventually_spheroidalCoeff_ne_zero_and_ratio_le hmn hγ
   set R := (n - m) / 2 with hR
   set lam := spheroidalEigenvalue n m γ2
@@ -292,8 +275,7 @@ theorem spheroidalCoeff_ratio_isBigO {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
   set c₂ : ℝ := (n : ℝ) ^ 2 + 5 * n + 2 + c₀ with hc₂
   set c₃ : ℝ := |γ2| * (4 * m ^ 2 + 12 * m + 7) with hc₃
   obtain ⟨K0, hK0⟩ := exists_nat_ge c₀
-  refine IsBigO.of_bound ((4 * c₃ + |γ2| * c₂) / 16) ?_
-  filter_upwards [eventually_ge_atTop (J1 + 2 + K0)] with k hk
+  refine ⟨(4 * c₃ + |γ2| * c₂) / 16, J1 + 2 + K0, fun k hk => ?_⟩
   have ha0 : spheroidalCoeff n m γ2 ((k : ℤ) - 1) ≠ 0 := by
     have := (hJ1 (k - 1 + R) (by omega)).1
     have h1k : 1 ≤ k := by omega
@@ -367,86 +349,7 @@ theorem spheroidalCoeff_ratio_isBigO {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     rw [mul_div_assoc, ← hr]
     linear_combination 16 * (k : ℝ) ^ 2 * hrD
   have hfin := abs_le_of_sixteen_mul_eq (c₃ := c₃) (by linarith) hDk hE (by rw [hc₃]; exact hX) hY
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) k)]
-  exact hfin
-
-/-- For `γ² ≠ 0`, eventually `a_{k-1} ≠ 0`, `a_k ≠ 0` and `|a_k/a_{k-1}| ≤ |γ²|/k²`. -/
-private lemma eventually_abs_spheroidalCoeff_ratio_le {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ}
-    (hγ : γ2 ≠ 0) :
-    ∃ K : ℕ, ∀ k : ℕ, K ≤ k → spheroidalCoeff n m γ2 ((k : ℤ) - 1) ≠ 0 ∧
-      spheroidalCoeff n m γ2 (k : ℤ) ≠ 0 ∧
-      |spheroidalCoeff n m γ2 (k : ℤ) / spheroidalCoeff n m γ2 ((k : ℤ) - 1)| ≤
-        |γ2| / (k : ℝ) ^ 2 := by
-  -- `γ² ≠ 0`
-  obtain ⟨J1, hJ1⟩ := eventually_spheroidalCoeff_ne_zero_and_ratio_le hmn hγ
-  set R := (n - m) / 2 with hR
-  set lam := spheroidalEigenvalue n m γ2
-  set c₀ : ℝ := 2 * |γ2| * (1 + m ^ 2) + |lam| + |γ2| / 4 with hc₀
-  set c₂ : ℝ := (n : ℝ) ^ 2 + 5 * n + 2 + c₀ with hc₂
-  set c₃ : ℝ := |γ2| * (4 * m ^ 2 + 12 * m + 7) with hc₃
-  obtain ⟨K0, hK0⟩ := exists_nat_ge c₀
-  refine ⟨J1 + 2 + K0, fun k hk => ?_⟩
-  have ha0 : spheroidalCoeff n m γ2 ((k : ℤ) - 1) ≠ 0 := by
-    have := (hJ1 (k - 1 + R) (by omega)).1
-    have h1k : 1 ≤ k := by omega
-    rwa [show ((k - 1 + R : ℕ) : ℤ) - R = (k : ℤ) - 1 by push_cast [Nat.cast_sub h1k]; ring]
-      at this
-  have ha1 : spheroidalCoeff n m γ2 (k : ℤ) ≠ 0 := by
-    have := (hJ1 (k + R) (by omega)).1
-    rwa [show ((k + R : ℕ) : ℤ) - R = (k : ℤ) by push_cast; ring] at this
-  have hs : |spheroidalCoeff n m γ2 ((k : ℤ) + 1)| ≤ |spheroidalCoeff n m γ2 (k : ℤ)| / 4 := by
-    have := (hJ1 (k + R) (by omega)).2
-    rwa [show ((k + R + 1 : ℕ) : ℤ) - R = (k : ℤ) + 1 by push_cast; ring,
-      show ((k + R : ℕ) : ℤ) - R = (k : ℤ) by push_cast; ring] at this
-  have hk2 : (2 : ℤ) ≤ (k : ℤ) := by omega
-  have hk1 : (1 : ℤ) ≤ (k : ℤ) := by omega
-  have hkr : (2 : ℝ) ≤ k := by exact_mod_cast hk2
-  have hkc : c₀ ≤ (k : ℝ) := by
-    have : (K0 : ℝ) ≤ k := by exact_mod_cast (by omega : K0 ≤ k)
-    linarith
-  have hrec := spheroidalCoeff_recurrence_of_le hmn γ2 (k := (k : ℤ)) (by omega)
-  simp only [show -(((n - m) / 2 : ℕ) : ℤ) ≤ (k : ℤ) - 1 by omega, ↓reduceIte] at hrec
-  obtain ⟨hA, hC, -⟩ := spheroidalRec_bounds hmn γ2 hk1
-  have hBc := abs_spheroidalRecurrenceB_sub_le (n := n) (m := m) γ2 hk1
-  have hX := abs_neg_four_mul_spheroidalRecurrenceA_sub_le hmn γ2 hk2
-  set a0 := spheroidalCoeff n m γ2 ((k : ℤ) - 1)
-  set a1 := spheroidalCoeff n m γ2 (k : ℤ)
-  set a2 := spheroidalCoeff n m γ2 ((k : ℤ) + 1)
-  set A := spheroidalRecurrenceA n m γ2 k
-  set B := spheroidalRecurrenceB n m γ2 k
-  set C := spheroidalRecurrenceC n m γ2 k
-  set sr := a2 / a1 with hsr
-  have hsr4 : |sr| ≤ 1 / 4 := by
-    rw [hsr, abs_div, div_le_iff₀ (abs_pos.mpr ha1)]; linarith
-  have hCs : |C * sr| ≤ |γ2| / 4 := by
-    rw [abs_mul]
-    calc |C| * |sr| ≤ |γ2| * (1 / 4) := mul_le_mul hC hsr4 (abs_nonneg _) (abs_nonneg _)
-      _ = _ := by ring
-  set D := B - lam + C * sr with hD
-  set r := a1 / a0 with hr
-  have hrD : r * D = -A := by
-    rw [hr, hD, hsr]
-    field_simp
-    linear_combination hrec
-  set ν : ℝ := (n : ℝ) + 2 * k with hν
-  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hlam := abs_le.mp (le_refl |lam|)
-  have hBc' := abs_le.mp hBc
-  have hCs' := abs_le.mp hCs
-  have hlam' : -|lam| ≤ lam ∧ lam ≤ |lam| := ⟨neg_abs_le lam, le_abs_self lam⟩
-  simp only [Int.cast_natCast] at hBc' hX
-  have hkk : (k : ℝ) ≤ (k : ℝ) ^ 2 := by nlinarith
-  have hk1r : (1 : ℝ) ≤ k := by linarith
-  have hc0 : 0 ≤ c₀ := by positivity
-  set t := B - ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) with ht
-  have hid : D = 4 * (k : ℝ) ^ 2 + ((n : ℝ) ^ 2 + n + (4 * n + 2) * k) + t - lam + C * sr := by
-    rw [hD, ht]; ring
-  have hpos : 0 ≤ (n : ℝ) ^ 2 + n + (4 * n + 2) * k := by positivity
-  have hDk : (k : ℝ) ^ 2 ≤ D := by
-    rw [hid]; linarith [hBc'.1, hCs'.1, hlam'.2]
-  have h1 : (n : ℝ) ^ 2 + n + c₀ ≤ ((n : ℝ) ^ 2 + n + c₀) * k :=
-    le_mul_of_one_le_right (by positivity) hk1r
-  refine ⟨ha0, ha1, ?_⟩
+  refine ⟨hfin, ha0, ha1, ?_⟩
   have hk0 : (0 : ℝ) < (k : ℝ) ^ 2 := by positivity
   have hD0 : 0 < D := lt_of_lt_of_le hk0 hDk
   have hrA : |r| * D = |A| := by
@@ -456,6 +359,49 @@ private lemma eventually_abs_spheroidalCoeff_ratio_le {n m : ℕ} (hmn : m ≤ n
   calc |r| * (k : ℝ) ^ 2 ≤ |r| * D := mul_le_mul_of_nonneg_left hDk (abs_nonneg _)
     _ = |A| := hrA
     _ ≤ |γ2| := hA
+
+/-- **Ratio asymptotics** (DLMF 30.8.7): `k² a^m_{n,k}(γ²)/a^m_{n,k-1}(γ²) = γ²/16 + O(1/k)` as
+`k → ∞`. Proved: for `γ² = 0` the coefficients vanish for `k ≥ 1`; otherwise they are eventually
+nonzero with `|a_{k+1}/a_k| ≤ 1/4`, and 30.8.4 gives
+`k² a_k/a_{k-1} = -k² A_k/(B_k - λ + C_k a_{k+1}/a_k)`. -/
+@[dlmf 30.8.E7]
+theorem spheroidalCoeff_ratio_isBigO {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
+    (fun k : ℕ => (k : ℝ) ^ 2 * spheroidalCoeff n m γ2 k / spheroidalCoeff n m γ2 ((k : ℤ) - 1) -
+        γ2 / 16) =O[atTop] (fun k : ℕ => (k : ℝ)⁻¹) := by
+  by_cases hγ : γ2 = 0
+  · subst hγ
+    refine (isBigO_zero (fun k : ℕ => (k : ℝ)⁻¹) atTop).congr' ?_ EventuallyEq.rfl
+    filter_upwards [eventually_ge_atTop 1] with k hk
+    have hrec := spheroidalCoeff_recurrence_of_le hmn 0 (k := (k : ℤ)) (by omega)
+    have hA : spheroidalRecurrenceA n m 0 k = 0 := by simp [spheroidalRecurrenceA]
+    have hC : spheroidalRecurrenceC n m 0 k = 0 := by simp [spheroidalRecurrenceC]
+    have hB : spheroidalRecurrenceB n m 0 k = ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) := by
+      simp [spheroidalRecurrenceB]
+    rw [hA, hC, hB, spheroidalEigenvalue_gamma_zero hmn] at hrec
+    have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hpos : ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) - n * (n + 1) ≠ 0 := by
+      have : (0 : ℝ) < ((n : ℝ) + 2 * k) * ((n : ℝ) + 2 * k + 1) - n * (n + 1) := by nlinarith
+      exact this.ne'
+    have h0 : spheroidalCoeff n m 0 k = 0 := by
+      simp only [zero_mul, zero_add, add_zero] at hrec
+      exact (mul_eq_zero.mp hrec).resolve_left hpos
+    simp [h0]
+  obtain ⟨B, K, hK⟩ := eventually_spheroidalCoeff_ratio_bounds hmn hγ
+  refine IsBigO.of_bound B ?_
+  filter_upwards [eventually_ge_atTop K] with k hk
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_inv, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) k)]
+  exact (hK k hk).1
+
+/-- For `γ² ≠ 0`, eventually `a_{k-1} ≠ 0`, `a_k ≠ 0` and `|a_k/a_{k-1}| ≤ |γ²|/k²`. -/
+private lemma eventually_abs_spheroidalCoeff_ratio_le {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ}
+    (hγ : γ2 ≠ 0) :
+    ∃ K : ℕ, ∀ k : ℕ, K ≤ k → spheroidalCoeff n m γ2 ((k : ℤ) - 1) ≠ 0 ∧
+      spheroidalCoeff n m γ2 (k : ℤ) ≠ 0 ∧
+      |spheroidalCoeff n m γ2 (k : ℤ) / spheroidalCoeff n m γ2 ((k : ℤ) - 1)| ≤
+        |γ2| / (k : ℝ) ^ 2 := by
+  obtain ⟨_, K, hK⟩ := eventually_spheroidalCoeff_ratio_bounds hmn hγ
+  exact ⟨K, fun k hk => (hK k hk).2⟩
 
 /-- `|A_k| ≥ |γ²|/16` when `n + 2k ≥ 2m + 2`. -/
 private lemma abs_spheroidalRecurrenceA_ge {n m : ℕ} (γ2 : ℝ) {k : ℤ}

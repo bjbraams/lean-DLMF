@@ -34,6 +34,7 @@ namespace DLMF.AsymptoticApproximations.Real
 
 namespace AiryEnvelope
 
+/-- Exact normalized product of the Airy moduli at zero. -/
 private theorem normalized_modulus_product_zero :
     Real.sqrt 3 * (π * airyModulus 0 * airyDerivModulus 0) = 2 := by
   have h := wronskian_airyReal 0
@@ -61,7 +62,7 @@ private theorem pi_mul_modulus_add_abs_deriv_le {x : ℝ} (hx : x ≤ 0) :
   have hP : 0 ≤ P := by dsimp [P]; positivity
   have hQ : 0 ≤ Q := by dsimp [Q]; positivity
   have hPbound : Real.sqrt 3 * P ≤ 2 := by
-    have H := airy_modulus_product_monotone.monotoneOn hx (mem_Iic.mpr le_rfl) hx
+    have H := monotone_airy_modulus_product.monotoneOn hx (mem_Iic.mpr le_rfl) hx
     calc
       _ = (Real.sqrt 3 * π) * (airyModulus x * airyDerivModulus x) := by dsimp [P]; ring
       _ ≤ (Real.sqrt 3 * π) * (airyModulus 0 * airyDerivModulus 0) := by gcongr
@@ -91,6 +92,7 @@ private theorem pi_mul_modulus_add_abs_deriv_le {x : ℝ} (hx : x ≤ 0) :
 private def relativeAiryError (W C : ℝ → ℝ) (v x : ℝ) : ℝ :=
   (W x - C (v * x)) / airyModulus (v * x)
 
+/-- Derivative formula for the Airy error relative to its modulus. -/
 private theorem hasDerivAt_relativeAiryError {W C : ℝ → ℝ} {v x : ℝ}
     (hW : DifferentiableAt ℝ W x) (hC : DifferentiableAt ℝ C (v * x)) :
     HasDerivAt (relativeAiryError W C v)
@@ -105,6 +107,7 @@ private theorem hasDerivAt_relativeAiryError {W C : ℝ → ℝ} {v x : ℝ}
   simp only [Function.comp_apply, Pi.sub_apply, mul_one]
   ring
 
+/-- Bound for the derivative of the relative Airy error. -/
 private theorem abs_deriv_relativeAiryError_le {W C : ℝ → ℝ} {v x σ : ℝ}
     (hv : 0 < v) (hx : v * x ≤ 0) (hσ : 0 ≤ σ)
     (hW : DifferentiableAt ℝ W x) (hC : DifferentiableAt ℝ C (v * x))
@@ -130,6 +133,7 @@ private theorem abs_deriv_relativeAiryError_le {W C : ℝ → ℝ} {v x σ : ℝ
   have H := mul_le_mul_of_nonneg_right hbd (mul_nonneg (mul_nonneg hv.le hσ) (sq_nonneg M))
   convert H using 1 <;> ring
 
+/-- Bound for the Airy error after division by the modulus. -/
 private theorem abs_relativeAiryError_le {W C : ℝ → ℝ} {v x σ : ℝ}
     (h : |W x - C (v * x)| ≤ airyModulus (v * x) * σ) : |relativeAiryError W C v x| ≤ σ := by
   have hm := airyModulus_pos (v * x)
@@ -140,6 +144,7 @@ private theorem abs_relativeAiryError_le {W C : ℝ → ℝ} {v x σ : ℝ}
 private def phaseCorrectedError (W C : ℝ → ℝ) (v s x : ℝ) : ℝ :=
   Real.arcsin (s * relativeAiryError W C v x)
 
+/-- Absolute bound for the phase correction. -/
 private theorem abs_phaseCorrectedError_le {W C : ℝ → ℝ} {v s x σ : ℝ}
     (hs : |s| = 1) (hσ : σ < 1 / 2) (h0 : |W x - C (v * x)| ≤ airyModulus (v * x) * σ) :
     |phaseCorrectedError W C v s x| < π / 6 ∧
@@ -153,6 +158,7 @@ private theorem abs_phaseCorrectedError_le {W C : ℝ → ℝ} {v s x σ : ℝ}
     _ < π / 3 * (1 / 2) := mul_lt_mul_of_pos_left hσ (by positivity)
     _ = _ := by ring
 
+/-- Derivative formula for the phase correction. -/
 private theorem hasDerivAt_phaseCorrectedError {W C : ℝ → ℝ} {v s x : ℝ}
     (hW : DifferentiableAt ℝ W x) (hC : DifferentiableAt ℝ C (v * x))
     (hs : |s * relativeAiryError W C v x| < 1 / 2) :
@@ -164,6 +170,7 @@ private theorem hasDerivAt_phaseCorrectedError {W C : ℝ → ℝ} {v s x : ℝ}
   have has := (Real.hasDerivAt_arcsin (by linarith [hs'.1]) (by linarith [hs'.2])).comp x hδ
   exact has.congr_deriv (by ring)
 
+/-- Strict upper estimate on the absolute derivative of the correction. -/
 private theorem abs_phaseCorrectedError_deriv_lt {W C : ℝ → ℝ} {v s x σ : ℝ}
     (hv : 0 < v) (hx : v * x ≤ 0) (hs : |s| = 1) (hσ : 0 ≤ σ) (hσ' : σ < 1 / 2)
     (hW : DifferentiableAt ℝ W x) (hC : DifferentiableAt ℝ C (v * x))
@@ -196,6 +203,7 @@ private theorem abs_phaseCorrectedError_deriv_lt {W C : ℝ → ℝ} {v s x σ :
   rw [div_mul_eq_mul_div]
   exact div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hcomp hv) (mul_pos hp (sq_pos_of_pos hm))
 
+/-- Phase derivative after dilation of the Airy argument. -/
 private theorem hasDerivAt_scaled_airyPhase (v x : ℝ) :
     HasDerivAt (fun t => airyPhase (v * t)) (-v / (π * airyModulus (v * x) ^ 2)) x := by
   apply ((hasDerivAt_airyPhase (v * x)).comp x ((hasDerivAt_id x).const_mul v)).congr_deriv
@@ -205,6 +213,7 @@ private theorem hasDerivAt_scaled_airyPhase (v x : ℝ) :
 private def phaseComparison (W C : ℝ → ℝ) (v s center x : ℝ) : ℝ :=
   airyPhase (v * x) - center - phaseCorrectedError W C v s x
 
+/-- Equivalence between solution zeros and corrected phase zeros within a bracket. -/
 private theorem zero_iff_phaseComparison_zero {W C : ℝ → ℝ} {v s center x σ : ℝ}
     (hs : |s| = 1) (hσ : σ < 1 / 2) (h0 : |W x - C (v * x)| ≤ airyModulus (v * x) * σ)
     (hphase : airyPhase (v * x) - center ∈ Icc (-(π / 2)) (π / 2))
@@ -239,6 +248,7 @@ private theorem zero_iff_phaseComparison_zero {W C : ℝ → ℝ} {v s center x 
         obtain ⟨hl, hr⟩ := abs_lt.mp hδ
         rwa [Real.sin_arcsin (by linarith) (by linarith)] at H'
 
+/-- Strict decrease of the corrected phase on a comparison interval. -/
 private theorem phaseComparison_strictAnti {W C σ : ℝ → ℝ} {v s center l r : ℝ}
     (hv : 0 < v) (hr : v * r ≤ 0) (hs : |s| = 1)
     (hW : ∀ t ∈ Icc l r, DifferentiableAt ℝ W t)
@@ -270,6 +280,7 @@ private theorem phaseComparison_strictAnti {W C σ : ℝ → ℝ} {v s center l 
   have h := (abs_lt.mp H).1
   linarith
 
+/-- Existence and uniqueness of a solution zero by phase comparison. -/
 private theorem existsUnique_zero_of_phaseComparison {W C σ : ℝ → ℝ} {v s center l r : ℝ}
     (hv : 0 < v) (hlr : l < r) (hr : v * r ≤ 0) (hs : |s| = 1)
     (hW : ∀ t ∈ Icc l r, DifferentiableAt ℝ W t)
@@ -314,16 +325,17 @@ private theorem existsUnique_zero_of_phaseComparison {W C σ : ℝ → ℝ} {v s
     rw [he]
     exact (abs_phaseCorrectedError_le hs (hdata t ht').2.1 (hdata t ht').2.2.1).2
 
+/-- Control the argument displacement by the Airy phase difference. -/
 private theorem abs_sub_le_airyPhase_gap {x y r : ℝ} (hx : x ≤ r) (hy : y ≤ r) (hr : r ≤ 0) :
     |x - y| ≤ (π * airyModulus r ^ 2) * |airyPhase x - airyPhase y| := by
   wlog hxy : x ≤ y generalizing x y
   · rw [abs_sub_comm x y, abs_sub_comm (airyPhase x) (airyPhase y)]
     exact this hy hx (le_of_not_ge hxy)
   rcases hxy.lt_or_eq with hxy | rfl
-  · obtain ⟨t, ht, ht'⟩ := exists_deriv_eq_slope airyPhase hxy airyPhase_continuous.continuousOn
+  · obtain ⟨t, ht, ht'⟩ := exists_deriv_eq_slope airyPhase hxy continuous_airyPhase.continuousOn
       (fun z _ => (hasDerivAt_airyPhase z).differentiableAt.differentiableWithinAt)
     have htlt := ht.2.le.trans hy
-    have H := airy_phase_deriv_monotone.monotoneOn (htlt.trans hr) hr htlt
+    have H := monotone_airy_phase_deriv.monotoneOn (htlt.trans hr) hr htlt
     rw [ht', deriv_airyPhase] at H
     have hp : 0 < π * airyModulus r ^ 2 := mul_pos Real.pi_pos (sq_pos_of_pos (airyModulus_pos r))
     have hd := sub_pos.mpr hxy
@@ -331,11 +343,12 @@ private theorem abs_sub_le_airyPhase_gap {x y r : ℝ} (hx : x ≤ r) (hy : y �
     have H' := mul_le_mul_of_nonneg_right H hp.le
     rw [show -(1 / (π * airyModulus r ^ 2)) * (y - x) * (π * airyModulus r ^ 2) =
         -(y - x) by field_simp [Real.pi_ne_zero, (airyModulus_pos r).ne']] at H'
-    have hgap := airy_phase_monotone.antitoneOn (hx.trans hr) (hy.trans hr) hxy.le
+    have hgap := monotone_airy_phase.antitoneOn (hx.trans hr) (hy.trans hr) hxy.le
     rw [abs_of_nonpos (sub_nonpos.mpr hxy.le), abs_of_nonneg (sub_nonneg.mpr hgap)]
     nlinarith only [H']
   · simp
 
+/-- Place the Airy phase in the comparison bracket. -/
 private theorem airyPhase_mem_comparison_bracket {v l r center : ℝ} (hv : 0 < v)
     (hr : v * r ≤ 0) (hleft : airyPhase (v * l) - center ≤ π / 2)
     (hright : -(π / 2) ≤ airyPhase (v * r) - center) :
@@ -344,9 +357,10 @@ private theorem airyPhase_mem_comparison_bracket {v l r center : ℝ} (hv : 0 < 
   have h₁ := mul_le_mul_of_nonneg_left hx.1 hv.le
   have h₂ := mul_le_mul_of_nonneg_left hx.2 hv.le
   have hxn := h₂.trans hr
-  exact ⟨hright.trans (sub_le_sub_right (airy_phase_monotone.antitoneOn hxn hr h₂) _),
-    (sub_le_sub_right (airy_phase_monotone.antitoneOn (h₁.trans hxn) hxn h₁) _).trans hleft⟩
+  exact ⟨hright.trans (sub_le_sub_right (monotone_airy_phase.antitoneOn hxn hr h₂) _),
+    (sub_le_sub_right (monotone_airy_phase.antitoneOn (h₁.trans hxn) hxn h₁) _).trans hleft⟩
 
+/-- Bound the displacement of a zero from its model location. -/
 private theorem abs_zero_displacement_le {v x r center ζ σ : ℝ} (hv : 0 < v)
     (hx : x ≤ r) (hζ : ζ ≤ v * r) (hn : v * r ≤ 0) (hphase : airyPhase ζ = center)
     (hgap : |airyPhase (v * x) - center| ≤ π / 3 * σ) :
@@ -355,34 +369,41 @@ private theorem abs_zero_displacement_le {v x r center ζ σ : ℝ} (hv : 0 < v)
   rw [hphase] at H
   exact H.trans ((mul_le_mul_of_nonneg_left hgap (by positivity)).trans_eq (by ring))
 
+/-- Formula for the Airy modulus on the oscillatory side of the transition. -/
 private theorem modulus_of_le_transition {z : ℝ} (hz : z ≤ airyEnvCrit) :
     modulus z = airyModulus z ∧ derivativeModulus z = airyDerivModulus z := by
   simp [modulus_def, derivativeModulus_def, weight_of_le hz, airyModulus, airyDerivModulus]
 
+/-- Value of the unadjusted phase at the transition. -/
 private theorem rawPhase_at_transition : airyPhase airyEnvCrit = π / 4 :=
   transition_phase_and_signs.1
 
+/-- Phase formula beyond the transition. -/
 private theorem phase_of_transition_le {z : ℝ} (hz : airyEnvCrit ≤ z) :
     phase z = π / 4 := by
   rcases hz.eq_or_lt with rfl | hz
   · exact phase_properties.2.2.1
   · rw [phase_def, ite_eq_right hz.not_ge]
 
+/-- Airy phase at a zero of Ai. -/
 private theorem phase_airyAiZero {n : ℕ} (hn : 1 ≤ n) :
     airyPhase (airyAiZero n) = (n : ℝ) * π := by
   simpa only [airyAiZero, zero_add] using (phaseZeroData_airyAi.spec hn).2.2.2
 
+/-- Airy phase at a zero of Bi. -/
 private theorem phase_airyBiZero {n : ℕ} (hn : 1 ≤ n) :
     airyPhase (airyBiZero n) = (n : ℝ) * π - π / 2 := by
   have h := (phaseZeroData_airyBi.spec hn).2.2.2
   rw [← airyBiZero] at h
   linarith
 
+/-- Recover the ordering of arguments from strict phase inequality. -/
 private theorem lt_of_airyPhase_lt {x y : ℝ} (hx : x ≤ 0) (hy : y ≤ 0)
     (h : airyPhase y < airyPhase x) : x < y := by
   by_contra! hxy
-  exact (airy_phase_monotone.antitoneOn hy hx hxy).not_gt h
+  exact (monotone_airy_phase.antitoneOn hy hx hxy).not_gt h
 
+/-- Zeros of Ai lie below the transition. -/
 private theorem airyAiZero_lt_transition {n : ℕ} (hn : 1 ≤ n) :
     airyAiZero n < airyEnvCrit := by
   apply lt_of_airyPhase_lt (airyAiZero_spec hn).1.le transition_properties.1.le
@@ -390,6 +411,7 @@ private theorem airyAiZero_lt_transition {n : ℕ} (hn : 1 ≤ n) :
   have h : (1 : ℝ) ≤ n := by exact_mod_cast hn
   nlinarith [Real.pi_pos]
 
+/-- Zeros of Bi lie below the transition. -/
 private theorem airyBiZero_lt_transition {n : ℕ} (hn : 1 ≤ n) :
     airyBiZero n < airyEnvCrit := by
   apply lt_of_airyPhase_lt (airyBiZero_spec hn).1.le transition_properties.1.le
@@ -397,6 +419,7 @@ private theorem airyBiZero_lt_transition {n : ℕ} (hn : 1 ≤ n) :
   have h : (1 : ℝ) ≤ n := by exact_mod_cast hn
   nlinarith [Real.pi_pos]
 
+/-- The square root of two divided by two is at least one half. -/
 private theorem half_le_sqrt_two_div_two : (1 : ℝ) / 2 ≤ Real.sqrt 2 / 2 := by
   have h : (1 : ℝ) ≤ Real.sqrt 2 := by
     apply nonneg_le_nonneg_of_sq_le_sq (Real.sqrt_nonneg _)
@@ -404,6 +427,7 @@ private theorem half_le_sqrt_two_div_two : (1 : ℝ) / 2 ≤ Real.sqrt 2 / 2 := 
     norm_num
   linarith
 
+/-- Exclude zeros by comparing with Bi under an envelope error bound. -/
 private theorem bi_ne_zero_of_envelope_error {z w σ : ℝ} (hz : airyEnvCrit ≤ z) (hσ : σ < 1 / 2)
     (h : |w - Airy.Real.airyBi z| ≤ weight z * modulus z * σ) : w ≠ 0 := by
   have hM := (modulus_properties.2.2 z).1
@@ -418,6 +442,7 @@ private theorem bi_ne_zero_of_envelope_error {z w σ : ℝ} (hz : airyEnvCrit �
   have h' := (mul_le_mul_iff_right₀ (mul_pos hE hM)).1 h
   exact (h'.trans_lt hσ).not_ge half_le_sqrt_two_div_two
 
+/-- Exclude zeros by comparing with Ai under an envelope error bound. -/
 private theorem ai_ne_zero_of_envelope_error {z w σ : ℝ} (hz : airyBiZero 1 ≤ z) (hσ : σ < 1 / 2)
     (h : |w - Airy.Real.airyAi z| ≤ (weight z)⁻¹ * modulus z * σ) : w ≠ 0 := by
   have hπ := Real.pi_pos
@@ -428,8 +453,8 @@ private theorem ai_ne_zero_of_envelope_error {z w σ : ℝ} (hz : airyBiZero 1 �
     · have hzz : z ≤ airyEnvCrit := le_of_not_ge hn
       have hz0 := hzz.trans transition_properties.1.le
       rw [phase_def, ite_eq_left hzz]
-      have hB := airy_phase_monotone.antitoneOn (airyBiZero_spec le_rfl).1.le hz0 hz
-      have hC := airy_phase_monotone.antitoneOn hz0 transition_properties.1.le hzz
+      have hB := monotone_airy_phase.antitoneOn (airyBiZero_spec le_rfl).1.le hz0 hz
+      have hC := monotone_airy_phase.antitoneOn hz0 transition_properties.1.le hzz
       rw [phase_airyBiZero (by norm_num)] at hB
       rw [rawPhase_at_transition] at hC
       exact ⟨hC, by simpa only [Nat.cast_one, one_mul, sub_half] using hB⟩
@@ -451,6 +476,7 @@ private theorem ai_ne_zero_of_envelope_error {z w σ : ℝ} (hz : airyBiZero 1 �
   have h' := (mul_le_mul_iff_right₀ (mul_pos (inv_pos.mpr hE) hM)).1 h
   exact (h'.trans_lt hσ).not_ge hhalf
 
+/-- Unique zero in a bracket with an explicit displacement bound. -/
 private theorem existsUnique_zero_with_displacement {W C σ : ℝ → ℝ} {v s center l r ζ σbound : ℝ}
     (hv : 0 < v) (hlr : l < r) (hr : v * r ≤ airyEnvCrit) (hs : |s| = 1)
     (hζ : ζ ≤ v * r) (hcenter : airyPhase ζ = center)
@@ -477,13 +503,16 @@ private theorem existsUnique_zero_with_displacement {W C σ : ℝ → ℝ} {v s 
   exact (abs_zero_displacement_le hv ht.2.le hζ hr' hcenter (hgap t ht hzero)).trans
     (mul_le_mul_of_nonneg_left (hσbound t (Ioo_subset_Icc_self ht)) (by positivity))
 
+/-- Absolute value of the alternating sign factor. -/
 private theorem neg_pow_neg_one_abs (n : ℕ) : |-((-1 : ℝ) ^ n)| = 1 := by
   simp [abs_pow]
 
+/-- The square of an alternating sign is one. -/
 private theorem neg_one_pow_sq (n : ℕ) : (((-1 : ℝ) ^ n) ^ 2) = 1 := by
   rw [← pow_mul, mul_comm n, pow_mul]
   simp
 
+/-- Signed sine representation of Bi relative to its zero phase. -/
 private theorem bi_phase_signed_sin (z : ℝ) (n : ℕ) :
     Airy.Real.airyBi z / airyModulus z =
       -(-((-1 : ℝ) ^ n)) * Real.sin (airyPhase z - ((n : ℝ) * π - π / 2)) := by
@@ -492,12 +521,14 @@ private theorem bi_phase_signed_sin (z : ℝ) (n : ℕ) :
     Real.sin_sub_nat_mul_pi, Real.sin_add_pi_div_two, neg_neg, ← mul_assoc, ← sq, neg_one_pow_sq,
     one_mul]
 
+/-- Signed sine representation of Ai relative to its zero phase. -/
 private theorem ai_phase_signed_sin (z : ℝ) (n : ℕ) :
     Airy.Real.airyAi z / airyModulus z = -(-((-1 : ℝ) ^ n)) *
       Real.sin (airyPhase z - (n : ℝ) * π) := by
   rw [Airy.Real.airyAi_modulus_phase, mul_div_cancel_left₀ _ (airyModulus_pos z).ne',
     Real.sin_sub_nat_mul_pi, neg_neg, ← mul_assoc, ← sq, neg_one_pow_sq, one_mul]
 
+/-- Geometry of the phase bracket around a Bi zero. -/
 private theorem bi_comparison_bracket_geometry {v : ℝ} (hv : 0 < v) {n : ℕ} (hn : 1 ≤ n) :
     let l := airyAiZero n / v
     let r := (if n = 1 then airyEnvCrit else airyAiZero (n - 1)) / v
@@ -540,6 +571,7 @@ private theorem bi_comparison_bracket_geometry {v : ℝ} (hv : 0 < v) {n : ℕ} 
   · apply (lt_of_airyPhase_lt (airyBiZero_spec hn).1.le hr0 ?_).le
     linarith only [hζ, hright.2, Real.pi_pos]
 
+/-- Geometry of the phase bracket around an Ai zero. -/
 private theorem ai_comparison_bracket_geometry {v : ℝ} (hv : 0 < v) {n : ℕ} (hn : 1 ≤ n) :
     let l := airyBiZero (n + 1) / v
     let r := airyBiZero n / v
@@ -574,9 +606,11 @@ private theorem ai_comparison_bracket_geometry {v : ℝ} (hv : 0 < v) {n : ℕ} 
     linarith only [H, hright, Real.pi_pos]
 
 
+/-- Select Bi at index zero and Ai at index one. -/
 private def comparisonComponent (k : Fin 2) : ℝ → ℝ :=
   if k = 0 then DLMF.Airy.Real.airyBi else DLMF.Airy.Real.airyAi
 
+/-- Derivative of the selected Airy component. -/
 private theorem hasDerivAt_comparisonComponent (k : Fin 2) (z : ℝ) :
     HasDerivAt (comparisonComponent k)
       ((if k = 0 then DLMF.Airy.Real.airyBiDeriv else DLMF.Airy.Real.airyAiDeriv) z) z := by

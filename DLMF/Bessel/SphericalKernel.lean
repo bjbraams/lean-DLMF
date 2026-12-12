@@ -30,21 +30,27 @@ open scoped Real Topology
 
 namespace DLMF.Bessel
 
+/-- Spherical Bessel J multiplied by its argument. -/
 private def sphericalWave (n : ℕ) (x : ℝ) : ℂ := (x : ℂ) * sphericalJ n x
 
+/-- Phase-shifted sine giving the leading spherical wave. -/
 private def leadingWave (n : ℕ) (x : ℝ) : ℂ := Real.sin (x - n * π / 2)
 
+/-- Continuity of each spherical wave. -/
 private lemma continuous_sphericalWave (n : ℕ) : Continuous (sphericalWave n) :=
   Complex.continuous_ofReal.mul
     ((show Differentiable ℂ (sphericalJ n) from
       fun z => (SphericalProduct.hasDerivAt_sphericalJ n z).differentiableAt).continuous.comp
         Complex.continuous_ofReal)
 
+/-- The scaled wave vanishes at zero. -/
 private lemma sphericalWave_zero (n : ℕ) : sphericalWave n 0 = 0 := by simp [sphericalWave]
 
+/-- A leading wave has norm at most one. -/
 private lemma bound_leadingWave (n : ℕ) (x : ℝ) : ‖leadingWave n x‖ ≤ 1 := by
   simpa only [leadingWave, Complex.norm_real, Real.norm_eq_abs] using Real.abs_sin_le_one _
 
+/-- Three-term recurrence for scaled spherical Bessel functions. -/
 private lemma sphericalWave_recurrence (n : ℕ) {x : ℝ} (hx : x ≠ 0) :
     sphericalWave (n + 2) x =
       ((2 * n + 3 : ℂ) / (x : ℂ)) * sphericalWave (n + 1) x - sphericalWave n x := by
@@ -54,11 +60,13 @@ private lemma sphericalWave_recurrence (n : ℕ) {x : ℝ} (hx : x ≠ 0) :
   field_simp [hc]
   linear_combination hh
 
+/-- Increasing the order by two negates the leading wave. -/
 private lemma leadingWave_add_two (n : ℕ) (x : ℝ) :
     leadingWave (n + 2) x = -leadingWave n x := by
   have he : x - ((n + 2 : ℕ) : ℝ) * π / 2 = (x - n * π / 2) - π := by push_cast; ring
   simp only [leadingWave, he, Real.sin_sub_pi, Complex.ofReal_neg]
 
+/-- Simultaneous leading-wave asymptotics for consecutive orders. -/
 private lemma tendsto_sphericalWave_sub_leadingWave_pair (n : ℕ) :
     Tendsto (fun x : ℝ => sphericalWave n x - leadingWave n x) atTop (𝓝 0) ∧
     Tendsto (fun x : ℝ => sphericalWave (n + 1) x - leadingWave (n + 1) x) atTop (𝓝 0) := by
@@ -107,10 +115,12 @@ private lemma tendsto_sphericalWave_sub_leadingWave_pair (n : ℕ) :
     rw [sphericalWave_recurrence n hx.ne', leadingWave_add_two, div_eq_mul_inv]
     ring
 
+/-- The error of the leading sine approximation tends to zero. -/
 private lemma tendsto_sphericalWave_sub_leadingWave (n : ℕ) :
     Tendsto (fun x : ℝ => sphericalWave n x - leadingWave n x) atTop (𝓝 0) :=
   (tendsto_sphericalWave_sub_leadingWave_pair n).1
 
+/-- Uniform bound for a spherical wave of fixed order. -/
 private lemma exists_bound_sphericalWave (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 0 ≤ x → ‖sphericalWave n x‖ ≤ C := by
   have h := (tendsto_sphericalWave_sub_leadingWave n).norm.eventually_le_const
@@ -125,6 +135,7 @@ private lemma exists_bound_sphericalWave (n : ℕ) :
   rw [sub_add_cancel] at hh
   exact hh.trans (le_trans (by linarith [hQ x hge, bound_leadingWave n x]) (le_max_right _ _))
 
+/-- Derivative of the scaled wave under dilation. -/
 private lemma hasDerivAt_sphericalWave_scale (n : ℕ) (x t : ℝ) :
     HasDerivAt (fun t : ℝ => sphericalWave n (x * t))
       ((x : ℂ) * ((n + 1 : ℂ) * sphericalJ n (x * t : ℝ) - sphericalWave (n + 1) (x * t))) t := by
@@ -139,6 +150,7 @@ private lemma hasDerivAt_sphericalWave_scale (n : ℕ) (x t : ℝ) :
     simp only [Function.comp_apply, Complex.real_smul]
     linear_combination -(x : ℂ) * hm
 
+/-- Derivative formula for the next order under dilation. -/
 private lemma hasDerivAt_sphericalWave_scale_succ (n : ℕ) (x t : ℝ) :
     HasDerivAt (fun t : ℝ => sphericalWave (n + 1) (x * t))
       ((x : ℂ) * (sphericalWave n (x * t) - (n + 1 : ℂ) * sphericalJ (n + 1) (x * t : ℝ))) t := by
@@ -148,6 +160,7 @@ private lemma hasDerivAt_sphericalWave_scale_succ (n : ℕ) (x t : ℝ) :
   push_cast at h ⊢
   linear_combination -(x : ℂ) * h
 
+/-- Boundary formula for a difference of spherical wave integrals. -/
 private lemma integral_sphericalWave_sub (n : ℕ) {x a R : ℝ} (hR : 0 ≤ R) :
     (↑(x + a : ℝ) : ℂ) *
       ((∫ t in (0:ℝ)..R, sphericalWave n (x * t) * sphericalWave n (a * t)) -
@@ -181,9 +194,11 @@ private lemma integral_sphericalWave_sub (n : ℕ) {x a R : ℝ} (hR : 0 ≤ R) 
       ((hG (n + 1)).intervalIntegrable 0 R)] at hI
   simpa only [F, G, mul_zero, sphericalWave_zero, zero_add, sub_zero] using hI
 
+/-- Symmetrized product of waves of adjacent orders. -/
 private def crossWave (f : ℕ → ℝ → ℂ) (n : ℕ) (u v : ℝ) : ℂ :=
   f (n + 1) u * f n v + f n u * f (n + 1) v
 
+/-- Trigonometric evaluation of the symmetrized leading product. -/
 private lemma crossWave_leadingWave (n : ℕ) (u v : ℝ) :
     crossWave leadingWave n u v = (-1 : ℂ) ^ (n + 1) * (Real.sin (u + v) : ℂ) := by
   let c : ℝ := n * π / 2
@@ -202,6 +217,7 @@ private lemma crossWave_leadingWave (n : ℕ) (u v : ℝ) :
   push_cast at hC ⊢
   linear_combination -hC
 
+/-- Asymptotic replacement of wave products by their leading terms. -/
 private lemma tendsto_sphericalWave_product_sub (i j : ℕ) {x a : ℝ} (hx : 0 < x) (ha : 0 < a) :
     Tendsto (fun R : ℝ => sphericalWave i (x * R) * sphericalWave j (a * R) -
       leadingWave i (x * R) * leadingWave j (a * R)) atTop (𝓝 0) := by
@@ -219,6 +235,7 @@ private lemma tendsto_sphericalWave_product_sub (i j : ℕ) {x a : ℝ} (hx : 0 
   rw [zero_add] at ht
   exact ht.congr fun R => by dsimp only [Function.comp_apply]; ring
 
+/-- Bound a symmetrized product using individual wave bounds. -/
 private lemma crossWave_norm_le {f : ℕ → ℝ → ℂ} {n : ℕ} {u v C : ℝ} (hC : 0 ≤ C)
     (hu : ‖f n u‖ ≤ C) (hu' : ‖f (n + 1) u‖ ≤ C)
     (hv : ‖f n v‖ ≤ C) (hv' : ‖f (n + 1) v‖ ≤ C) :
@@ -230,16 +247,19 @@ private lemma crossWave_norm_le {f : ℕ → ℝ → ℂ} {n : ℕ} {u v C : ℝ
   have h₂ := mul_le_mul hu hv' (norm_nonneg _) hC
   nlinarith
 
+/-- Continuity of a symmetrized product of continuous waves. -/
 private lemma continuous_crossWave {f : ℕ → ℝ → ℂ} (hf : ∀ n : ℕ, Continuous (f n))
     (n : ℕ) (R v : ℝ) : Continuous (fun x : ℝ => crossWave f n (x * R) v) := by
   have h : Continuous (fun x : ℝ => x * R) := continuous_id.mul continuous_const
   exact (((hf (n + 1)).comp h).mul continuous_const).add
     (((hf n).comp h).mul continuous_const)
 
+/-- Continuity of each leading sine wave. -/
 private lemma continuous_leadingWave (n : ℕ) : Continuous (leadingWave n) :=
   Complex.continuous_ofReal.comp (Real.continuous_sin.comp
     (continuous_id.sub continuous_const))
 
+/-- Integrated error in replacing adjacent waves by their leading terms. -/
 private lemma tendsto_integral_crossWave_sub (n : ℕ) {a : ℝ} (ha : 0 < a)
     {g : ℝ → ℂ} (hg : IntegrableOn g (Ioi 0)) :
     Tendsto (fun R : ℝ => ∫ x in Ioi (0 : ℝ),
@@ -284,6 +304,7 @@ private lemma tendsto_integral_crossWave_sub (n : ℕ) {a : ℝ} (ha : 0 < a)
     (fun x => (2 * C ^ 2 + 2) * ‖g x‖) (Eventually.of_forall hm) hbound
     (hg.norm.const_mul _) ht
 
+/-- Oscillatory limit for the symmetrized leading waves. -/
 private lemma tendsto_integral_crossWave_leading (n : ℕ) (a : ℝ)
     {g : ℝ → ℂ} (hg : IntegrableOn g (Ioi 0)) :
     Tendsto (fun R : ℝ => ∫ x in Ioi (0 : ℝ),
@@ -307,6 +328,7 @@ private lemma tendsto_integral_crossWave_leading (n : ℕ) (a : ℝ)
     ring
   · rw [show k x = 0 from indicator_of_notMem hx _, indicator_of_notMem hx, zero_mul, mul_zero]
 
+/-- Integrability of the weighted symmetrized wave product. -/
 private lemma integrable_crossWave {f : ℕ → ℝ → ℂ} (hf : ∀ n : ℕ, Continuous (f n))
     (n : ℕ) {a R : ℝ} (ha : 0 ≤ a) (hR : 0 ≤ R) {g : ℝ → ℂ} (hg : IntegrableOn g (Ioi 0))
     {C : ℝ} (hC : 0 ≤ C) (h : ∀ j ∈ ({n,n + 1} : Finset ℕ), ∀ x : ℝ, 0 ≤ x → ‖f j x‖ ≤ C) :
@@ -322,6 +344,7 @@ private lemma integrable_crossWave {f : ℕ → ℝ → ℂ} (hf : ∀ n : ℕ, 
       (crossWave_norm_le hC (h n (by simp) _ hxR) (h (n + 1) (by simp) _ hxR)
         (h n (by simp) _ haR) (h (n + 1) (by simp) _ haR)) (norm_nonneg _)
 
+/-- Oscillatory limit for the symmetrized spherical waves. -/
 private lemma tendsto_integral_crossWave_spherical (n : ℕ) {a : ℝ} (ha : 0 < a)
     {g : ℝ → ℂ} (hg : IntegrableOn g (Ioi 0)) :
     Tendsto (fun R : ℝ => ∫ x in Ioi (0 : ℝ),
@@ -345,9 +368,11 @@ private lemma tendsto_integral_crossWave_spherical (n : ℕ) {a : ℝ} (ha : 0 <
   simp_rw [sub_mul]
   rw [integral_sub hU hV', sub_add_cancel]
 
+/-- Finite integral of two dilated spherical waves of the same order. -/
 private def truncatedWaveKernel (n : ℕ) (R x a : ℝ) : ℂ :=
   ∫ t in (0:ℝ)..R, sphericalWave n (x * t) * sphericalWave n (a * t)
 
+/-- Integrability of the weighted truncated wave kernel. -/
 private lemma integrable_truncatedWaveKernel (n : ℕ) {a R : ℝ} (ha : 0 ≤ a)
     (hR : 0 ≤ R) {φ : ℝ → ℂ} (hφ : IntegrableOn φ (Ioi 0)) :
     IntegrableOn (fun x => truncatedWaveKernel n R x a * φ x) (Ioi 0) := by
@@ -376,6 +401,7 @@ private lemma integrable_truncatedWaveKernel (n : ℕ) {a R : ℝ} (ha : 0 ≤ a
     intervalIntegral.norm_integral_le_of_norm_le_const
       (fun t ht => hb t (uIoc_subset_uIcc ht))
 
+/-- Integrability after dividing by a shifted argument. -/
 private lemma integrable_div_add (a : ℝ) (ha : 0 < a) {φ : ℝ → ℂ}
     (hφ : IntegrableOn φ (Ioi 0)) :
     IntegrableOn (fun x => φ x / (↑(x + a : ℝ) : ℂ)) (Ioi 0) := by
@@ -391,6 +417,7 @@ private lemma integrable_div_add (a : ℝ) (ha : 0 < a) {φ : ℝ → ℂ}
   rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (by positivity), div_eq_mul_inv, mul_comm]
   exact mul_le_mul_of_nonneg_right (inv_anti₀ ha (by linarith)) (norm_nonneg _)
 
+/-- Limit of the difference of adjacent truncated kernel pairings. -/
 private lemma tendsto_integral_truncatedWaveKernel_sub (n : ℕ) {a : ℝ} (ha : 0 < a)
     {φ : ℝ → ℂ} (hφ : IntegrableOn φ (Ioi 0)) :
     Tendsto (fun R : ℝ =>
@@ -414,6 +441,7 @@ private lemma tendsto_integral_truncatedWaveKernel_sub (n : ℕ) {a : ℝ} (ha :
   rw [← he]
   field_simp [hxa]
 
+/-- The order-zero kernel is a truncated sine product integral. -/
 private lemma truncatedWaveKernel_zero (R x a : ℝ) :
     truncatedWaveKernel 0 R x a = ((∫ t in (0:ℝ)..R,
       Real.sin (x * t) * Real.sin (a * t)) : ℝ) := by

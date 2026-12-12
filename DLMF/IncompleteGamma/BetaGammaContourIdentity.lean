@@ -32,11 +32,14 @@ open scoped Real Topology
 
 namespace DLMF.Statistical.BetaGammaDeformation
 
+/-- Hankel integrand after separating the pole from the beta amplitude. -/
 private def betaPoleFreeKernel (p q μ x : ℝ) (s : ℂ) : ℂ :=
   exp ((p : ℂ) * s) * s ^ (-(q : ℂ) - 1) * betaGammaAmplitude μ x s
 
+/-- Exponential scale from the constant phase difference. -/
 private def betaPhaseScale (p μ : ℝ) : ℂ := exp (-(p : ℂ) * Real.betaGammaPhaseConstant μ)
 
+/-- Match the exponentials in the beta and gamma phases. -/
 private theorem betaGamma_exp_phase_eq {p q μ : ℝ} {s t : ℂ} (hM : p * μ = q)
     (hS : s ∈ slitPlane) (ht : t ∈ slitPlane) (ht' : 1 - t ∈ slitPlane)
     (hφ : betaGammaBetaPhase μ t = betaGammaGammaPhase μ s + Real.betaGammaPhaseConstant μ) :
@@ -50,6 +53,7 @@ private theorem betaGamma_exp_phase_eq {p q μ : ℝ} {s t : ℂ} (hM : p * μ =
   unfold betaGammaBetaPhase betaGammaGammaPhase at hφ
   linear_combination -(p : ℂ) * hφ + (log s - log (1 - t)) * hQ
 
+/-- Write the regular integrand as a difference of kernels. -/
 private theorem betaPoleFreeKernel_eq_sub {p q μ x : ℝ} {s : ℂ} (hM : p * μ = q)
     (hs : s ∈ slitPlane)
     (ht : betaGammaContinuation μ s ∈ slitPlane)
@@ -76,6 +80,7 @@ private theorem betaPoleFreeKernel_eq_sub {p q μ x : ℝ} {s : ℂ} (hM : p * �
   simp only [div_eq_mul_inv]
   linear_combination (deriv g s * (g s - (x : ℂ))⁻¹) * H
 
+/-- Combine the gamma scaling factor with the phase exponential. -/
 private theorem gammaRawScale_mul_exp_phase {p q η : ℝ} (hη : 0 < η) :
     gammaRawScale p q η * (exp ((p : ℂ) * η) * (η : ℂ) ^ (-(q : ℂ))) = 1 := by
   rw [gammaRawScale, cpow_neg]
@@ -87,6 +92,7 @@ private theorem gammaRawScale_mul_exp_phase {p q η : ℝ} (hη : 0 < η) :
       ((η : ℂ) ^ (q : ℂ) * ((η : ℂ) ^ (q : ℂ))⁻¹) := by ring
     _ = _ := by rw [hE, mul_inv_cancel₀ hPow, mul_one]
 
+/-- Identify the contour prefactor with the unscaled gamma normalization. -/
 private theorem betaGammaContourPrefactor_eq_gammaRawScale {p q μ x : ℝ}
     (hM : p * μ = q) (hμ : 0 < μ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     betaRawScale p q x * exp ((p : ℂ) * Real.betaGammaPhaseConstant μ) =
@@ -119,17 +125,20 @@ private theorem betaGammaContourPrefactor_eq_gammaRawScale {p q μ x : ℝ}
         exp (-(p : ℂ) * Real.betaGammaPhaseConstant μ)) := by ring
     _ = _ := by rw [hE, betaRawScale_mul_numerator p q hx, mul_one]
 
+/-- Analyticity of the integrand after pole subtraction. -/
 private theorem betaPoleFreeKernel_analyticAt {p q μ x : ℝ} {s : ℂ}
     (hs : s ∈ slitPlane) (hA : AnalyticAt ℂ (betaGammaAmplitude μ x) s) :
     AnalyticAt ℂ (betaPoleFreeKernel p q μ x) s :=
   (((analyticAt_const.fun_mul analyticAt_id).cexp').fun_mul
     (analyticAt_id.cpow analyticAt_const hs)).fun_mul hA
 
+/-- Pull back the beta integral along the Hankel transformation. -/
 private theorem betaHankelPullback_eq {p q μ x θ : ℝ} :
     betaGammaContourKernel p q μ (betaGammaAmplitude μ x) θ =
       betaPoleFreeKernel p q μ x (betaGammaHankelPoint μ θ) * deriv (betaGammaHankelPoint
         μ) θ := rfl
 
+/-- Sign of the imaginary part of the continuation near the saddle. -/
 private theorem betaGammaContinuation_im_sign_near_saddle {μ r : ℝ} (hμ : 0 < μ)
     {U : Set ℂ} (hg : AnalyticOnNhd ℂ (betaGammaContinuation μ) U)
     (hN : ∀ s ∈ Metric.ball (μ : ℂ) r, s ∈ U ∧ 0 < s.re ∧
@@ -184,6 +193,7 @@ private theorem betaGammaContinuation_im_sign_near_saddle {μ r : ℝ} (hμ : 0 
     have H := ha right_mem_uIcc left_mem_uIcc hm
     rwa [he, hz] at H
 
+/-- Convexity keeps the connecting segment inside the domain. -/
 private theorem mapsTo_betaSegment_of_convex {U : Set ℂ} (hU : Convex ℝ U)
     {z w : ℂ} (hz : z ∈ U) (hw : w ∈ U) : MapsTo (betaSegment z w) (Icc 0 1) U := by
   intro t ht
@@ -235,6 +245,7 @@ private theorem integral_piecewise_primitive {F P Q : ℂ → ℂ} {U V : Set �
       (hi (neg_le_neg hbu) hbu (by linarith : -b ≤ b)), hn, hc, hp]
   linear_combination he (S b) (by simp) - he (S (-b)) (by simp)
 
+/-- Symmetric truncations converge to the integral over the open interval. -/
 private theorem tendsto_integral_symmetric_to_Ioo {F : ℝ → ℂ} {u : ℝ} (hu : 0 < u)
     (hF : IntegrableOn F (Ioo (-u) u)) :
     Tendsto (fun v => ∫ θ in (-v)..v, F θ) (𝓝[<] u) (𝓝 (∫ θ in Ioo (-u) u, F θ)) := by
@@ -279,6 +290,7 @@ private theorem tendsto_integral_symmetric_to_Ioo {F : ℝ → ℂ} {u : ℝ} (h
   dsimp only [G]
   rw [← intervalIntegral.integral_add_adjacent_intervals h₁ h₂, add_sub_cancel_left]
 
+/-- Existence of a neighborhood supporting the saddle transformation. -/
 private theorem exists_betaGammaSaddle_ball {p q μ x : ℝ} (hμ : 0 < μ)
     (hx : x ∈ Ioo (0 : ℝ) 1) {U : Set ℂ} (hU : IsOpen U) (hμU : (μ : ℂ) ∈ U)
     (hg : AnalyticOnNhd ℂ (betaGammaContinuation μ) U)
@@ -300,6 +312,7 @@ private theorem exists_betaGammaSaddle_ball {p q μ x : ℝ} (hμ : 0 < μ)
   exact Metric.mem_nhds_iff.mp
     (Filter.Eventually.and (hU.mem_nhds hμU) (hr.and (he.and hA.eventually_analyticAt)))
 
+/-- Existence of a central Hankel arc within the saddle neighborhood. -/
 private theorem exists_betaGammaHankel_central_arc (μ : ℝ) {r : ℝ} (hr : 0 < r) :
     ∃ b : ℝ, 0 < b ∧ b < π ∧ MapsTo (betaGammaHankelPoint μ) (Icc (-b) b)
       (Metric.ball (μ : ℂ) r) := by
@@ -318,6 +331,7 @@ private theorem exists_betaGammaHankel_central_arc (μ : ℝ) {r : ℝ} (hr : 0 
   have hbε : b < ε := (min_le_left _ _).trans_lt (by linarith)
   exact ⟨(neg_lt_neg hbε).trans_le ht.1, ht.2.trans_lt hbε⟩
 
+/-- Recover the beta identity from the value of the contour integral. -/
 private theorem eq_of_betaGammaContour_value {p q x μ : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hx : x ∈ Ioo (0 : ℝ) 1) (hm : μ = q / p)
     {c d : ℝ} (hc : c ∈ Ioo (0 : ℝ) 1) (hcX : c ≠ x)

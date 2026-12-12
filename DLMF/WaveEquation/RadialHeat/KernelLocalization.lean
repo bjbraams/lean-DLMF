@@ -27,6 +27,8 @@ open scoped ENNReal InnerProductSpace ComplexConjugate
 
 namespace DLMF.WaveEquation
 
+/-- The mass outside a fixed neighborhood and the deficit of total kernel mass are bounded by a
+constant times t². -/
 private theorem radialHeatKernel_localization (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
     {r δ : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hδ : 0 < δ) (hδ₀ : δ < r) (hδ₁ : r + δ < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t > 0,
@@ -61,6 +63,7 @@ private theorem radialHeatKernel_localization (j : ℕ → ℝ) (hj : IsPositive
   change (∫ s, K s ∂radialVolume) ≤ 1 at hmass
   exact ⟨by linarith, by linarith, by linarith⟩
 
+/-- The heat kernel times a square-integrable radial profile is integrable. -/
 private theorem integrable_radialHeatKernel_mul (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume)
     (r : ℝ) {t : ℝ} (ht : 0 < t) :
@@ -75,6 +78,7 @@ private theorem integrable_radialHeatKernel_mul (j : ℕ → ℝ)
     rw [norm_mul, norm_real]
     exact mul_le_mul_of_nonneg_right (hC r s t ht) (norm_nonneg _)
 
+/-- The local kernel integral is bounded by the local supremum bound for the profile. -/
 private theorem norm_integral_radialHeatKernel_near_le (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume)
     {r δ t η : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) (hη : 0 ≤ η)
@@ -99,6 +103,7 @@ private theorem norm_integral_radialHeatKernel_near_le (j : ℕ → ℝ)
         (integral_radialHeatKernel_le_one j hj hr ht)) hη
     _ = η := mul_one _
 
+/-- Cauchy–Schwarz bound for the radial pairing of a real function with a complex one. -/
 private theorem norm_integral_ofReal_mul_le_radialL2 {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume)
     {g : ℝ → ℝ} (hg : MemLp (fun s => (g s : ℂ)) 2 radialVolume) :
     ‖∫ s, (g s : ℂ) * f s ∂radialVolume‖ ≤ ‖hg.toLp _‖ * ‖hf.toLp f‖ := by
@@ -110,6 +115,7 @@ private theorem norm_integral_ofReal_mul_le_radialL2 {f : ℝ → ℂ} (hf : Mem
   rw [h]
   exact norm_inner_le_norm _ _
 
+/-- An amplitude bound and a mass bound control the L² norm of a restricted kernel. -/
 private theorem norm_radialL2_indicator_kernel_le {K : ℝ → ℝ} (hK : 0 ≤ᵐ[radialVolume] K)
     {B : Set ℝ} (hB : MeasurableSet B)
     (hG : MemLp (fun s => ((B.indicator K s : ℝ) : ℂ)) 2 radialVolume)
@@ -150,6 +156,8 @@ private theorem norm_radialL2_indicator_kernel_le {K : ℝ → ℝ} (hK : 0 ≤�
   nlinarith [norm_nonneg (hG.toLp _), Real.sqrt_nonneg (A * M),
     mul_nonneg (norm_nonneg (hG.toLp _)) (Real.sqrt_nonneg (A * M))]
 
+/-- Estimate of the radial kernel integral outside a fixed neighborhood by the L² norm of the
+profile. -/
 private theorem norm_integral_radialHeatKernel_far_le (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume)
     {r δ t C S : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) (hC : 0 ≤ C) (hS : 0 ≤ S)

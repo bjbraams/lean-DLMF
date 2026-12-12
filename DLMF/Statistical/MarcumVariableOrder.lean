@@ -143,6 +143,7 @@ theorem Real.marcumQZeroOrder_def (x y : ℝ) :
     Real.marcumQZeroOrder x y = marcumQ 1 x y - _root_.Real.exp (-x - y) *
       (DLMF.Bessel.besselI 0 (2 * _root_.Real.sqrt (x * y))).re := rfl
 
+/-- Analyticity of the saddle phase away from its cut. -/
 private theorem analyticAt_marcumSaddlePhase {β : ℝ} {z : ℂ} (hz : z ∈ slitPlane) :
     AnalyticAt ℂ (marcumSaddlePhase β) z := by
   have ha : AnalyticAt ℂ (fun w : ℂ => (w + w⁻¹) / 2) z :=
@@ -150,6 +151,7 @@ private theorem analyticAt_marcumSaddlePhase {β : ℝ} {z : ℂ} (hz : z ∈ sl
   have hb : AnalyticAt ℂ (fun w : ℂ => log w) z := analyticAt_clog hz
   exact ha.sub (analyticAt_const.mul hb)
 
+/-- Complex derivative of the saddle phase. -/
 private theorem hasDerivAt_marcumSaddlePhase {β : ℝ} {z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (marcumSaddlePhase β) (((z - z⁻¹) / 2 - (β : ℂ)) / z) z := by
   have hn := slitPlane_ne_zero hz
@@ -161,6 +163,7 @@ private theorem hasDerivAt_marcumSaddlePhase {β : ℝ} {z : ℂ} (hz : z ∈ sl
   field_simp [hn]
   ring
 
+/-- Evaluate the derivatives of the phase at the saddle. -/
 private theorem marcumSaddlePhase_derivatives (β : ℝ) :
     let γ := _root_.Real.arsinh β
     let r := _root_.Real.exp γ
@@ -300,6 +303,7 @@ theorem Real.marcumPoleCoordinate_sq {β ρ : ℝ} (_hβ : 0 ≤ β) (_hρ : 0 <
         (_root_.Real.arsinh β - _root_.Real.log ρ) * β :=
   Real.marcumPoleCoordinate_sq' β ρ
 
+/-- The hyperbolic cosine lies strictly above its tangent away from contact. -/
 private theorem cosh_sub_tangent_pos {γ θ : ℝ} (h : γ ≠ θ) :
     0 < _root_.Real.cosh θ - _root_.Real.cosh γ + (γ - θ) * _root_.Real.sinh γ := by
   have h₁ := _root_.Real.add_one_lt_exp (sub_ne_zero.mpr h.symm)
@@ -316,6 +320,7 @@ private theorem cosh_sub_tangent_pos {γ θ : ℝ} (h : γ ≠ θ) :
   nlinarith only [mul_pos (_root_.Real.exp_pos γ) (sub_pos.mpr h₁),
     mul_nonneg (_root_.Real.exp_pos (-γ)).le (sub_nonneg.mpr h₂)]
 
+/-- Characterize the vanishing pole coordinate in terms of the logarithmic ratio. -/
 private theorem marcumPoleCoordinate_eq_zero_iff_log {β ρ : ℝ} (hβ : 0 ≤ β) (hρ : 0 < ρ) :
     Real.marcumPoleCoordinate β ρ = 0 ↔ _root_.Real.log ρ = _root_.Real.arsinh β := by
   let γ := _root_.Real.arsinh β
@@ -409,6 +414,7 @@ theorem analyticAt_marcumSaddleAmplitude {β ρ : ℝ} (hβ : 0 ≤ β) (hρ : 0
     rw [marcumSaddleAmplitude_def, ite_eq_right hu]
     rfl
 
+/-- Conjugation symmetry of the local inverse at the saddle. -/
 private theorem marcumSaddleInverse_conj {β : ℝ} :
     marcumSaddleInverse β =ᶠ[𝓝 (0 : ℂ)] fun u => conj (marcumSaddleInverse β (conj (-u))) := by
   let γ := _root_.Real.arsinh β
@@ -435,6 +441,7 @@ private theorem marcumSaddleInverse_conj {β : ℝ} :
   simp only [marcumSaddlePhase_def, map_div₀, map_add, map_inv₀, map_sub, map_mul,
     conj_ofReal, htwo, ← log_conj _ (slitPlane_arg_ne_pi hzs)]
 
+/-- Conjugation symmetry of the saddle amplitude. -/
 private theorem marcumSaddleAmplitude_conj {β ρ : ℝ} (hβ : 0 ≤ β) (hρ : 0 < ρ) :
     marcumSaddleAmplitude β ρ =ᶠ[𝓝 (0 : ℂ)]
       fun u => -conj (marcumSaddleAmplitude β ρ (conj (-u))) := by
@@ -503,6 +510,7 @@ theorem im_marcumSaddleCoefficient_even (n : ℕ) {β ρ : ℝ}
   change ((iteratedDeriv (2 * n) A 0) / (I * ((2 * n).factorial : ℂ))).im = 0
   simp [Complex.div_im, mul_re, him]
 
+/-- Continuity of the regularized gamma function in the shape parameter. -/
 private theorem continuousAt_regularizedGamma_shape {a y : ℝ} (ha : 0 < a) (hy : 0 < y) :
     ContinuousAt (fun b : ℝ => TauCeti.regularizedGamma b y) a := by
   let F (b t : ℝ) := t ^ (b - 1) * _root_.Real.exp (-t)
@@ -545,6 +553,7 @@ private theorem continuousAt_regularizedGamma_shape {a y : ℝ} (ha : 0 < a) (hy
   simp_rw [TauCeti.regularizedGamma_eq_div, TauCeti.lowerIncompleteGamma_eq_integral hy.le]
   exact hθ.div hΓ (_root_.Real.Gamma_pos_of_pos ha).ne'
 
+/-- Continuity of Marcum Q in its order. -/
 private theorem continuousAt_marcumQ_shape {a x y : ℝ} (ha : 0 < a) (hx : 0 ≤ x) (hy : 0 < y) :
     ContinuousAt (fun b : ℝ => marcumQ b x y) a := by
   rw [ContinuousAt]
@@ -594,6 +603,7 @@ theorem Real.tendsto_marcumQ_zero_order {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   simp only [add_re, ofReal_re, mul_re, ofReal_im, zero_mul, sub_zero] at h
   exact sub_eq_of_eq_add h
 
+/-- Express the scaled hyperbolic sine of the logarithmic ratio in the original coordinates. -/
 private theorem marcumXi_mul_sinh_log_rho {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     Real.marcumXi x y * _root_.Real.sinh (_root_.Real.log (Real.marcumRho x y)) = y - x := by
   have hρ : 0 < Real.marcumRho x y := by

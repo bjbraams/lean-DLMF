@@ -543,7 +543,7 @@ theorem KummerContinuedFraction.exists_pos_real_eq_kummerU {c d x : ℝ} (hc : 0
     positivity
   have hgi : MeasureTheory.IntegrableOn g (Set.Ioi 0) := by
     refine MeasureTheory.IntegrableOn.congr_fun
-      (kummerU_laplace_integrable (a := (c : ℂ)) (b := d) (z := x)
+      (integrable_kummerU_laplace (a := (c : ℂ)) (b := d) (z := x)
         (by simpa using hc) (by simpa using hx)).norm (fun t ht => ?_) measurableSet_Ioi
     rw [hfg t ht, norm_real, Real.norm_of_nonneg (hgpos t ht).le]
   have hpos : 0 < ∫ t in Set.Ioi 0, g t := by

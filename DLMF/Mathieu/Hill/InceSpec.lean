@@ -56,14 +56,18 @@ def cosE (c : ℂ) : entireSubmodule :=
 def sinE (c : ℂ) : entireSubmodule :=
   ⟨fun z => Complex.sin (c * z), mem_entireSubmodule.mpr (differentiable_sin_mul c)⟩
 
+/-- The entire cosine mode of frequency `c` takes the value `cos(cz)` at `z`. -/
 theorem cosE_apply (c z : ℂ) : (cosE c : ℂ → ℂ) z = Complex.cos (c * z) := by rfl
 
+/-- The entire sine mode of frequency `c` takes the value `sin(cz)` at `z`. -/
 theorem sinE_apply (c z : ℂ) : (sinE c : ℂ → ℂ) z = Complex.sin (c * z) := by rfl
 
+/-- Differentiating a complex cosine mode gives the matching sine mode scaled by `-c`. -/
 theorem deriv_cos_mul (c : ℂ) : deriv (fun z => Complex.cos (c * z)) =
     fun z => -(c * Complex.sin (c * z)) := funext fun z => by
   rw [((hasDerivAt_id' z).const_mul c).ccos.deriv]; ring
 
+/-- Differentiating a complex sine mode gives the matching cosine mode scaled by `c`. -/
 theorem deriv_sin_mul (c : ℂ) : deriv (fun z => Complex.sin (c * z)) =
     fun z => c * Complex.cos (c * z) := funext fun z => by
   rw [((hasDerivAt_id' z).const_mul c).csin.deriv]; ring
@@ -102,19 +106,24 @@ def cosSpan (p : ℕ) : Submodule ℂ entireSubmodule :=
 def sinSpan (p : ℕ) : Submodule ℂ entireSubmodule :=
   Submodule.span ℂ (Set.range fun k : (inceFrequencies p).filter (fun k => 1 ≤ k) => sinE k)
 
+/-- Each allowed Ince frequency gives a cosine in the degree-`p` cosine span. -/
 theorem cosE_mem {p k : ℕ} (hk : k ∈ inceFrequencies p) : cosE k ∈ cosSpan p :=
   Submodule.subset_span ⟨⟨k, hk⟩, rfl⟩
 
+/-- Each positive allowed Ince frequency gives a sine in the degree-`p` sine span. -/
 theorem sinE_mem {p k : ℕ} (hk : k ∈ inceFrequencies p) (h1 : 1 ≤ k) : sinE k ∈ sinSpan p :=
   Submodule.subset_span ⟨⟨k, Finset.mem_filter.mpr ⟨hk, h1⟩⟩, rfl⟩
 
+/-- Negating the frequency preserves the entire cosine mode. -/
 theorem cosE_neg (c : ℂ) : cosE (-c) = cosE c :=
   Subtype.ext (funext fun z => by simp only [cosE_apply, neg_mul, Complex.cos_neg])
 
+/-- Negating the frequency negates the entire sine mode. -/
 theorem sinE_neg (c : ℂ) : sinE (-c) = -sinE c :=
   Subtype.ext (funext fun z => by
     simp only [sinE_apply, neg_mul, Complex.sin_neg, Submodule.coe_neg, Pi.neg_apply])
 
+/-- The zero-frequency sine mode vanishes identically. -/
 theorem sinE_zero : sinE 0 = 0 :=
   Subtype.ext (funext fun z => by simp [sinE_apply])
 
@@ -212,6 +221,7 @@ def d2Op : entireSubmodule →ₗ[ℂ] entireSubmodule where
     simp only [Submodule.coe_smul, deriv_smul_fun c hf, deriv_smul_fun c hf.deriv,
       RingHom.id_apply]
 
+/-- The second derivative operator acts by differentiating an entire function twice. -/
 private theorem d2Op_apply (f : entireSubmodule) :
     (d2Op f : ℂ → ℂ) = deriv (deriv (f : ℂ → ℂ)) := by rfl
 
@@ -266,8 +276,10 @@ theorem linearIndependent_sinE (p : ℕ) :
 /-- The weight `ρ(x) = e^{-ξ cos(2x)/2}` of Ince's equation. -/
 def inceWeight (ξ x : ℝ) : ℝ := Real.exp (-ξ * Real.cos (2 * x) / 2)
 
+/-- The Ince weight is strictly positive for every real parameter and argument. -/
 theorem inceWeight_pos (ξ x : ℝ) : 0 < inceWeight ξ x := Real.exp_pos _
 
+/-- For fixed real parameter the Ince weight is continuous on the real axis. -/
 theorem continuous_inceWeight (ξ : ℝ) : Continuous (inceWeight ξ) := by
   unfold inceWeight; fun_prop
 
@@ -275,12 +287,15 @@ theorem continuous_inceWeight (ξ : ℝ) : Continuous (inceWeight ξ) := by
 def inceInner (ξ : ℝ) (f g : ℂ → ℂ) : ℂ :=
   ∫ x in (0 : ℝ)..2 * Real.pi, (inceWeight ξ x : ℂ) * (starRingEnd ℂ (f x) * g x)
 
+/-- Continuous functions give a continuous weighted inner-product integrand on the real axis. -/
 theorem continuous_inceIntegrand (ξ : ℝ) {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuous g) :
     Continuous fun x : ℝ => (inceWeight ξ x : ℂ) * (starRingEnd ℂ (f x) * g x) :=
   (Complex.continuous_ofReal.comp (continuous_inceWeight ξ)).mul
     ((Complex.continuous_conj.comp (hf.comp Complex.continuous_ofReal)).mul
       (hg.comp Complex.continuous_ofReal))
 
+/-- The Ince pairing of a function with itself integrates its weighted squared norm over one
+period. -/
 theorem inceInner_self (ξ : ℝ) (f : ℂ → ℂ) :
     inceInner ξ f f = ((∫ x in (0 : ℝ)..2 * Real.pi, inceWeight ξ x * ‖f x‖ ^ 2 : ℝ) : ℂ) := by
   rw [inceInner, ← intervalIntegral.integral_ofReal]
@@ -361,9 +376,11 @@ def periodicSubmodule : Submodule ℂ entireSubmodule where
   zero_mem' z := rfl
   smul_mem' c f hf z := by simp only [Submodule.coe_smul, Pi.smul_apply, hf z]
 
+/-- Membership in the periodic submodule means invariance under translation by `2π`. -/
 theorem mem_periodicSubmodule {f : entireSubmodule} :
     f ∈ periodicSubmodule ↔ ∀ z, (f : ℂ → ℂ) (z + 2 * Real.pi) = (f : ℂ → ℂ) z := by rfl
 
+/-- Every element of the Ince cosine span is `2π`-periodic. -/
 theorem cosSpan_le_periodic (p : ℕ) : cosSpan p ≤ periodicSubmodule :=
   Submodule.span_le.mpr (by
     rintro _ ⟨k, rfl⟩
@@ -372,6 +389,7 @@ theorem cosSpan_le_periodic (p : ℕ) : cosSpan p ≤ periodicSubmodule :=
     rw [mul_add, show ((k : ℕ) : ℂ) * (2 * Real.pi) = ((k : ℕ) : ℂ) * (2 * Real.pi) from rfl,
       Complex.cos_add_nat_mul_two_pi])
 
+/-- Every element of the Ince sine span is `2π`-periodic. -/
 theorem sinSpan_le_periodic (p : ℕ) : sinSpan p ≤ periodicSubmodule :=
   Submodule.span_le.mpr (by
     rintro _ ⟨k, rfl⟩
@@ -467,11 +485,13 @@ def oddSubmodule : Submodule ℂ entireSubmodule where
   zero_mem' z := by simp
   smul_mem' c f hf z := by simp only [Submodule.coe_smul, Pi.smul_apply, hf z, smul_neg]
 
+/-- Every element of the Ince cosine span is even. -/
 theorem cosSpan_le_even (p : ℕ) : cosSpan p ≤ evenSubmodule :=
   Submodule.span_le.mpr (by
     rintro _ ⟨k, rfl⟩ z
     simp only [cosE_apply, mul_neg, Complex.cos_neg])
 
+/-- Every element of the Ince sine span is odd. -/
 theorem sinSpan_le_odd (p : ℕ) : sinSpan p ≤ oddSubmodule :=
   Submodule.span_le.mpr (by
     rintro _ ⟨k, rfl⟩ z

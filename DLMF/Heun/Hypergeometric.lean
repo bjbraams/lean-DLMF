@@ -840,6 +840,7 @@ def heunHypergeometricCoeffTypeI (a q α β γ μ : ℂ) : ℕ → ℂ
         heunHypergeometricCoeffTypeI a q α β γ μ (n + 1)) /
       heunHypergeometricM α β γ α μ ((n : ℂ) + 1))
 
+/-- Initial Type I diagonal coefficient for distinct expansion parameters. -/
 private theorem heunHypergeometricL_typeI_zero {μ : ℂ} (h : α ≠ μ) :
     heunHypergeometricL a q α β γ α μ 0 =
       a * α * μ - q + (β - μ) * (γ - μ) * α / (α - μ + 1) := by
@@ -848,6 +849,7 @@ private theorem heunHypergeometricL_typeI_zero {μ : ℂ} (h : α ≠ μ) :
   rw [mul_assoc (α - μ), mul_assoc (α - μ),
     mul_div_mul_left _ _ (sub_ne_zero.mpr h)]
 
+/-- First Type I off-diagonal coefficient for distinct expansion parameters. -/
 private theorem heunHypergeometricK_typeI_one {μ : ℂ} (h : α ≠ μ) :
     heunHypergeometricK α β γ α μ 1 =
       (β - μ) * (γ - μ) * (1 - μ) / (α - μ + 1) := by
@@ -875,6 +877,7 @@ theorem heunHypergeometricCoeffTypeI_eq_heunHypergeometricCoeff {μ : ℂ} (h : 
       simp [heunHypergeometricK_typeI_one h]
     · rw [ite_eq_right hz]
 
+/-- Interchanging the two upper parameters preserves the recurrence coefficients. -/
 private theorem heunHypergeometricCoeff_swap (a q α β γ lam μ : ℂ) (n : ℕ) :
     heunHypergeometricCoeff a q β α γ lam μ n = heunHypergeometricCoeff a q α β γ lam μ n := by
   have hK (j : ℂ) : heunHypergeometricK β α γ lam μ j = heunHypergeometricK α β γ lam μ j := by

@@ -26,26 +26,32 @@ open Polynomial
 
 namespace DLMF.Heun
 
+/-- Cubic denominator of the Heun differential equation. -/
 private def heunPolynomialD (a : ℂ) : ℂ[X] := X * (X - 1) * (X - C a)
 
+/-- Polynomial numerator of the first derivative coefficient in the Heun equation. -/
 private def heunPolynomialS (a γ δ ε : ℂ) : ℂ[X] :=
   C γ * (X - 1) * (X - C a) + C δ * X * (X - C a) + C ε * X * (X - 1)
 
+/-- Twisted derivative of a polynomial after clearing the Heun denominator. -/
 private def heunPolynomialDerivative (a γ δ ε : ℂ) : ℂ[X] →ₗ[ℂ] ℂ[X] where
   toFun p := heunPolynomialD a * p.derivative + heunPolynomialS a γ δ ε * p
   map_add' p q := by simp only [derivative_add, mul_add]; abel
   map_smul' c p := by simp
 
+/-- Formula for the twisted polynomial derivative in terms of ordinary differentiation. -/
 private theorem heunPolynomialDerivative_apply (a γ δ ε : ℂ) (p : ℂ[X]) :
     heunPolynomialDerivative a γ δ ε p =
       heunPolynomialD a * p.derivative + heunPolynomialS a γ δ ε * p := rfl
 
+/-- Coefficient of a polynomial acted on by the Euler operator. -/
 private theorem coeff_eulerPolynomial (p : ℂ[X]) (k : ℕ) :
     (X * p.derivative).coeff k = (k : ℂ) * p.coeff k := by
   cases k
   · simp
   · rw [coeff_X_mul, coeff_derivative, mul_comm, Nat.cast_succ]
 
+/-- Coefficient formula for the twisted derivative. -/
 private theorem coeff_heunPolynomialDerivative (a γ δ ε : ℂ) (p : ℂ[X]) (k : ℕ) :
     (heunPolynomialDerivative a γ δ ε p).coeff k =
       (if 2 ≤ k then (((k - 2 : ℕ) : ℂ) + (γ + δ + ε)) * p.coeff (k - 2) else 0) -
@@ -63,7 +69,8 @@ private theorem coeff_heunPolynomialDerivative (a γ δ ε : ℂ) (p : ℂ[X]) (
   simp only [coeff_add, coeff_sub, coeff_C_mul, coeff_X_pow_mul', E, coeff_eulerPolynomial]
   split_ifs <;> ring
 
-private theorem heunPolynomialDerivative_injective {a γ δ ε : ℂ} (ha : a ≠ 0)
+/-- The twisted derivative is injective under the nonresonance assumptions. -/
+private theorem injective_heunPolynomialDerivative {a γ δ ε : ℂ} (ha : a ≠ 0)
     (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ)) :
     Function.Injective (heunPolynomialDerivative a γ δ ε) := by
   apply LinearMap.ker_eq_bot.mp
@@ -89,6 +96,7 @@ private theorem heunPolynomialDerivative_injective {a γ δ ε : ℂ} (ha : a �
     exact hγ k (by linear_combination he)
   exact (mul_ne_zero (mul_ne_zero ha hkγ) (coeff_natTrailingDegree_ne_zero.mpr hn)) H
 
+/-- Coefficients above the degree bound for the twisted derivative vanish. -/
 private theorem coeff_heunPolynomialDerivative_eq_zero_of_le {a γ δ ε : ℂ} {m k : ℕ}
     (hs : γ + δ + ε = -(m : ℂ)) {p : ℂ[X]} (hp : p.natDegree ≤ m) (hk : m + 2 ≤ k) :
     (heunPolynomialDerivative a γ δ ε p).coeff k = 0 := by
@@ -100,12 +108,15 @@ private theorem coeff_heunPolynomialDerivative_eq_zero_of_le {a γ δ ε : ℂ} 
   · simp
   · rw [coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
 
+/-- Linear map taking the first n coefficients of a polynomial. -/
 private def heunPolynomialCoordinates (n : ℕ) : ℂ[X] →ₗ[ℂ] (Fin n → ℂ) :=
   LinearMap.pi fun i => lcoeff ℂ i
 
+/-- Linear reconstruction of a polynomial from n coefficients. -/
 private def heunPolynomialFromCoordinates (n : ℕ) : (Fin n → ℂ) →ₗ[ℂ] ℂ[X] :=
   (degreeLT ℂ n).subtype.comp (degreeLTEquiv ℂ n).symm.toLinearMap
 
+/-- Linear map multiplying a fixed polynomial by an affine factor. -/
 private def heunPolynomialLinearFactor (P : ℂ[X]) : ℂ × ℂ →ₗ[ℂ] ℂ[X] where
   toFun c := (C c.1 + C c.2 * X) * P
   map_add' c d := by simp only [Prod.fst_add, Prod.snd_add, map_add]; ring
@@ -113,6 +124,7 @@ private def heunPolynomialLinearFactor (P : ℂ[X]) : ℂ × ℂ →ₗ[ℂ] ℂ
     simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, map_mul, smul_eq_C_mul, RingHom.id_apply]
     ring
 
+/-- Multiplication by an affine factor increases the degree by at most one. -/
 private theorem heunPolynomialLinearFactor_natDegree_le (P : ℂ[X]) (c : ℂ × ℂ) :
     (heunPolynomialLinearFactor P c).natDegree ≤ P.natDegree + 1 := by
   have h : (C c.1 + C c.2 * (X : ℂ[X])).natDegree ≤ 1 := by
@@ -120,6 +132,7 @@ private theorem heunPolynomialLinearFactor_natDegree_le (P : ℂ[X]) (c : ℂ ×
     exact (natDegree_mul_le ..).trans (by simp)
   exact (natDegree_mul_le ..).trans (by omega)
 
+/-- A nontrivial affine combination of the moments admits a twisted polynomial primitive. -/
 private theorem exists_heunPolynomial_primitive {a γ δ ε : ℂ} (ha : a ≠ 0)
     (hγ : ∀ n : ℕ, γ ≠ -(n : ℂ)) {m : ℕ} (hs : γ + δ + ε = -(m : ℂ))
     {P : ℂ[X]} (hP : P.natDegree ≤ m) :
@@ -156,7 +169,7 @@ private theorem exists_heunPolynomial_primitive {a γ δ ε : ℂ} (ha : a ≠ 0
   have hc : c ≠ 0 := by
     intro he'
     rw [he', map_zero] at hpol
-    have hDz := heunPolynomialDerivative_injective ha (δ := δ) (ε := ε) hγ
+    have hDz := injective_heunPolynomialDerivative ha (δ := δ) (ε := ε) hγ
     have hz₀ : Q = 0 := hDz (hpol.trans (map_zero D).symm)
     have hL : Function.Injective L :=
       Subtype.val_injective.comp (degreeLTEquiv ℂ (m + 1)).symm.injective

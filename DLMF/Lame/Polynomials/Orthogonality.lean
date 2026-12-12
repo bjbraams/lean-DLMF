@@ -59,6 +59,8 @@ noncomputable section
 
 namespace DLMF.Lame
 
+open DLMF.Lame.Real
+
 variable {k : ℝ}
 
 /-- 29.14.1–29.14.10, orthogonality: for each type `t`, the products `lameProduct t n m` and
@@ -113,17 +115,20 @@ private def lameProductPolynomial (t : LamePolynomialType) (k : ℝ) (n m : ℕ)
     (z : Fin 2 → ℝ) : ℂ :=
   ∏ j, ((lameSqPoly t n m k).map Complex.ofRealHom).eval (z j : ℂ)
 
+/-- The polynomial factor of a Lamé product depends continuously on both coordinates. -/
 private lemma continuous_lameProductPolynomial (t : LamePolynomialType) (k : ℝ) (n m : ℕ) :
     Continuous (lameProductPolynomial t k n m) :=
   continuous_finsetProd _ fun j _ => ((lameSqPoly t n m k).map Complex.ofRealHom).continuous.comp
     (continuous_ofReal.comp (continuous_apply j))
 
+/-- The real polynomial evaluation agrees with its complexification. -/
 private lemma lameProductPolynomial_ofReal (t : LamePolynomialType) (k : ℝ) (n m : ℕ)
     (z : Fin 2 → ℝ) : lameProductPolynomial t k n m z =
       ((∏ j, (lameSqPoly t n m k).eval (z j) : ℝ) : ℂ) := by
   simp only [lameProductPolynomial, ofReal_prod, eval_map]
   exact Finset.prod_congr rfl fun j _ => Polynomial.eval₂_at_apply Complex.ofRealHom (z j)
 
+/-- For admissible modulus the two-variable Lamé product is jointly continuous. -/
 private lemma continuous_lameProduct_uncurry {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) (n m : ℕ) : Continuous (Function.uncurry (lameProduct t n m k)) := by
   change Continuous (fun p : ℝ × ℝ => lameProduct t n m k p.1 p.2)
@@ -222,6 +227,7 @@ private lemma lameInner_self_ne_zero {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (t : 
     (productPrefactor_sq_signed hk0 hk1 t hp).2) (sq_pos_of_ne_zero (mul_ne_zero hps hpτ))
   exact hpos.ne' h0
 
+/-- The orthogonal family of Lamé products gives linearly independent polynomial factors. -/
 private lemma linearIndependent_lameProducts {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) {ι : Type*} [Fintype ι] {n m : ι → ℕ} (hm : ∀ i, m i ≤ n i)
     (hinj : Function.Injective (fun i => (n i, m i))) :
@@ -316,6 +322,7 @@ private def lameSymmetricEval {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
       continuous_subtype_val)⟩ : C(productRectangle k, ℝ)))).comp
       (MvPolynomial.symmetricSubalgebra (Fin 2) ℝ).val
 
+/-- Symmetric evaluation substitutes the two elliptic coordinates into the polynomial. -/
 private lemma lameSymmetricEval_apply {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (p : MvPolynomial.symmetricSubalgebra (Fin 2) ℝ) (z : productRectangle k) :
     lameSymmetricEval hk0 hk1 p z = p.1.eval (productCoordinates k z.1) := by
@@ -329,6 +336,7 @@ private lemma lameSymmetricEval_apply {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     rfl
   exact congrArg (fun e : MvPolynomial (Fin 2) ℝ →ₐ[ℝ] ℝ => e p.1) he
 
+/-- Symmetric polynomials separate points of the ordered elliptic coordinate rectangle. -/
 private lemma lameSymmetricEval_separatesPoints {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     (lameSymmetricEval hk0 hk1).range.SeparatesPoints := by
   classical
@@ -354,8 +362,8 @@ private lemma lameSymmetricEval_separatesPoints {k : ℝ} (hk0 : 0 < k) (hk1 : k
   let d := productVertical k y.1.2
   change a + b = c + d at hs
   change a * b = c * d at hp
-  have hab : a ≤ b := (productHorizontal_le_one _).trans (productVertical_one_le hk0 hk1 _)
-  have hcd : c ≤ d := (productHorizontal_le_one _).trans (productVertical_one_le hk0 hk1 _)
+  have hab : a ≤ b := (productHorizontal_le_one _).trans (one_le_productVertical hk0 hk1 _)
+  have hcd : c ≤ d := (productHorizontal_le_one _).trans (one_le_productVertical hk0 hk1 _)
   have hroots : (a - c) * (a - d) = 0 := by linear_combination a * hs - hp
   have hac : a = c := by
     rcases mul_eq_zero.mp hroots with h₁ | h₂

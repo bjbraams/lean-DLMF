@@ -33,6 +33,7 @@ open scoped Real Topology Asymptotics
 
 namespace DLMF.Bessel
 
+/-- Error after the first displacement correction at a simple analytic zero. -/
 private theorem isBigO_sub_first_zero_correction {F G : ℂ → ℂ} {a : ℝ → ℂ} {z : ℂ}
     (hF : AnalyticAt ℂ F z) (hG : AnalyticAt ℂ G z) (hz : F z = 0)
     (hD : deriv F z ≠ 0) (ha : Tendsto a atTop (𝓝 z))
@@ -99,6 +100,7 @@ private def airyTransitionCorrection (x : ℂ) : ℂ :=
   (-(x / 5) * TransitionScale.scaledAiryAi x +
     3 * c * x ^ 2 / 10 * DLMF.Airy.airyAiDeriv (-(c : ℂ) * x))
 
+/-- Estimate the Airy approximation at a rescaled Bessel J zero. -/
 private theorem isBigO_airy_model_at_besselJ_zero
     (j : ℝ → ℕ → ℝ) (hj : ∀ ν : ℝ, 0 < ν → IsPositiveBesselZeroSequence ν (j ν))
     (n : ℕ) {z : ℝ} (hu : Tendsto (fun m : ℝ => (j (m ^ 3) n - m ^ 3) / m) atTop (𝓝 z)) :
@@ -145,6 +147,7 @@ private theorem isBigO_airy_model_at_besselJ_zero
   rw [norm_pow, norm_inv, norm_real, Real.norm_of_nonneg hm0.le]
   field_simp [hm0.ne', hc.ne']
 
+/-- Fixed-index Bessel J zero estimate in the cube-root parameter. -/
 private theorem isBigO_besselJ_fixed_zero_in_cube_root
     (j : ℝ → ℕ → ℝ) (hj : ∀ ν : ℝ, 0 < ν → IsPositiveBesselZeroSequence ν (j ν)) (n : ℕ) :
     let c : ℝ := 2 ^ (1 / 3 : ℝ)

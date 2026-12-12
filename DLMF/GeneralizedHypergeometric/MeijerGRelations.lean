@@ -162,7 +162,7 @@ theorem generalizedBarnes_meijerG (A B : List ℂ) (hA : LowerParametersRegular 
         (meijerHypergeomData A B) w := by
   let P := meijerHypergeomData A B
   set K : ℝ → ℂ := fun t => deriv L.path t * meijerGKernelLog P w (L.path t)
-  have hK : Integrable K := meijerG_contour_integrable hL hw
+  have hK : Integrable K := integrable_meijerG_contour hL hw
   have hv : MeijerGHasValueLog P w ((2 * π * I)⁻¹ * ∫ t : ℝ, K t) := ⟨L, hL, hw, hK, rfl⟩
   have hBarnes' := hBarnes
   unfold HasBarnesValueLog at hBarnes'
@@ -271,6 +271,7 @@ theorem meijerG_cancel_parameter {P : MeijerGParameters} (a : ℂ) {w : ℂ}
   exact (meijerGLog_eq_of_value ⟨L, hadm, hreg, hint, hv⟩).trans
     (meijerGLog_eq_of_value hv').symm
 
+/-- Lowering the first parameter changes the associated upper pole family. -/
 private theorem meijer_lowerFirst_topPole {P : MeijerGParameters} (hP : P.Valid)
     (hn : 0 < P.n) {a : ℂ} (ha : a ∈ P.lowerFirst.a.take P.n) (k : ℕ) :
     ∃ b ∈ P.a.take P.n, ∃ j : ℕ, a - 1 - (k : ℂ) = b - 1 - (j : ℂ) := by
@@ -289,6 +290,7 @@ private theorem meijer_lowerFirst_topPole {P : MeijerGParameters} (hP : P.Valid)
         ring
       · exact ⟨a, by simpa only [List.take_succ_cons] using List.mem_cons_of_mem h ha, k, rfl⟩
 
+/-- The prescribed contour remains admissible for the lowered parameter. -/
 private theorem meijer_lowerFirst_admissible {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hP : P.lowerFirst.Valid) (hn : 0 < P.n) :
     L.Admissible P.lowerFirst := by
@@ -300,6 +302,7 @@ private theorem meijer_lowerFirst_admissible {P : MeijerGParameters} {L : Meijer
     obtain ⟨b, hb, j, he⟩ := meijer_lowerFirst_topPole hL.1 hn ha k
     exact he ▸ hL.2.2.2.2 b hb j
 
+/-- Lowering the first parameter preserves the stated contour region. -/
 private theorem meijer_lowerFirst_region {P : MeijerGParameters} {kind : MeijerContourKind}
     {w : ℂ} (h : MeijerGContourRegion P kind w) :
     MeijerGContourRegion P.lowerFirst kind w := by
@@ -308,6 +311,7 @@ private theorem meijer_lowerFirst_region {P : MeijerGParameters} {kind : MeijerC
   cases kind <;> simpa only [MeijerGContourRegion, hp, show P.lowerFirst.q = P.q from rfl,
     show P.lowerFirst.m = P.m from rfl, show P.lowerFirst.n = P.n from rfl] using h
 
+/-- The lowered parameter kernel is related by Gamma recurrence. -/
 private theorem meijer_lowerFirst_kernel {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (hn : 0 < P.n) (w : ℂ) (t : ℝ) :
     meijerGKernelLog P.lowerFirst w (L.path t) =
@@ -346,7 +350,7 @@ theorem meijerG_log_derivative {P : MeijerGParameters} (hn : 0<P.n) {w : ℂ}
   obtain ⟨_, _, hL', _, _, _⟩ := hl
   have hLa := meijer_lowerFirst_admissible hL hL'.1 hn
   have hra := meijer_lowerFirst_region hr
-  have hIa := meijerG_contour_integrable hLa hra
+  have hIa := integrable_meijerG_contour hLa hra
   have hd := (hasDerivAt_meijerGLog_of_contour hL hr).deriv
   have hK (t : ℝ) : L.path t * (deriv L.path t * meijerGKernelLog P w (L.path t)) =
       deriv L.path t * meijerGKernelLog P.lowerFirst w (L.path t) +
@@ -372,6 +376,7 @@ def MeijerGBetaCertificate (P : MeijerGParameters) (w a b : ℂ) (L : MeijerGCon
   IntegrableOn (fun p : ℝ×ℝ => (p.1:ℂ)^(-a)*((1-p.1:ℝ):ℂ)^(a-b-1)*
     deriv L.path p.2*meijerGKernelLog P (w+Real.log p.1) (L.path p.2)) (Ioo (0:ℝ) 1×ˢuniv)
 
+/-- The beta extension introduces a Gamma ratio in the kernel. -/
 private theorem meijerG_betaExtension_kernel (P : MeijerGParameters)
     (hm : P.m ≤ P.b.length) (a b w s : ℂ) :
     meijerGKernelLog (P.betaExtension a b) w s =
@@ -384,6 +389,7 @@ private theorem meijerG_betaExtension_kernel (P : MeijerGParameters)
     List.map_nil, List.prod_nil, mul_one, div_eq_mul_inv]
   ring
 
+/-- Adding logarithmic arguments separates an exponential factor. -/
 private theorem meijerGKernelLog_add_argument (P : MeijerGParameters) (w v s : ℂ) :
     meijerGKernelLog P (w + v) s = meijerGKernelLog P w s * Complex.exp (s * v) := by
   simp only [meijerGKernelLog, mul_add, Complex.exp_add, mul_assoc]
@@ -417,7 +423,7 @@ theorem meijerG_beta_convolution {P : MeijerGParameters} {w a b : ℂ} {L : Meij
     filter_upwards [ae_restrict_mem (show MeasurableSet S from measurableSet_Ioo)] with t ht
     have hr := hreg t ht
     have hG := meijerGLog_eq_of_value
-      ⟨L, hL, hr, meijerG_contour_integrable hL hr, rfl⟩
+      ⟨L, hL, hr, integrable_meijerG_contour hL hr, rfl⟩
     change (∫ u : ℝ, K (t, u)) = B t * meijerGLog P (w + Real.log t)
     rw [hG]
     change (∫ u : ℝ, K (t, u)) = B t * (N * ∫ u : ℝ,
@@ -471,7 +477,7 @@ theorem meijerG_beta_convolution {P : MeijerGParameters} {w a b : ℂ} {L : Meij
       fun u => Gamma (a - b) * (N *
         (deriv L.path u * meijerGKernelLog (P.betaExtension a b) w (L.path u))) := funext hku
   rw [he, integral_const_mul, integral_const_mul,
-    meijerGLog_eq_of_value ⟨L, hE, hRE, meijerG_contour_integrable hE hRE, rfl⟩]
+    meijerGLog_eq_of_value ⟨L, hE, hRE, integrable_meijerG_contour hE hRE, rfl⟩]
 
 /-- Coefficients of a product of Euler operators, as ordinary-derivative polynomials. -/
 @[expose]

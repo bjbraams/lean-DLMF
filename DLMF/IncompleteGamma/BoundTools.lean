@@ -287,7 +287,7 @@ def IncompleteGammaBounds.secondDerivGautschiSign (a l w : ℝ) : ℝ :=
     (1-a)*(1+w)^(a-3)*((l-2) + (l-a)*w)
 
 /-- Derivative of `IncompleteGammaBounds.gautschiSign`. -/
-theorem IncompleteGammaBounds.gautschiSign_hasDerivAt {a l w : ℝ} (ha : 0 < a) (hw : 0 < w) :
+theorem IncompleteGammaBounds.hasDerivAt_gautschiSign {a l w : ℝ} (ha : 0 < a) (hw : 0 < w) :
     HasDerivAt (IncompleteGammaBounds.gautschiSign a l)
         (IncompleteGammaBounds.derivGautschiSign a l w) w := by
   have h1 : (1:ℝ) + w ≠ 0 := by linarith
@@ -306,7 +306,7 @@ theorem IncompleteGammaBounds.gautschiSign_hasDerivAt {a l w : ℝ} (ha : 0 < a)
   ring
 
 /-- Derivative of `IncompleteGammaBounds.derivGautschiSign`. -/
-theorem IncompleteGammaBounds.derivGautschiSign_hasDerivAt {a l w : ℝ} (hw : 0 < w) :
+theorem IncompleteGammaBounds.hasDerivAt_derivGautschiSign {a l w : ℝ} (hw : 0 < w) :
     HasDerivAt (IncompleteGammaBounds.derivGautschiSign a l)
         (IncompleteGammaBounds.secondDerivGautschiSign a l w) w := by
   have h1 : (1:ℝ) + w ≠ 0 := by linarith
@@ -371,10 +371,10 @@ theorem IncompleteGammaBounds.gautschiSign_rightPropagation {a l : ℝ} (ha : 0 
   have hd := IncompleteGammaBounds.rightPropagation
       IncompleteGammaBounds.derivGautschiSign_continuousOn
       IncompleteGammaBounds.derivGautschiSign_zero
-      (fun w hw => IncompleteGammaBounds.derivGautschiSign_hasDerivAt hw) hdd
+      (fun w hw => IncompleteGammaBounds.hasDerivAt_derivGautschiSign hw) hdd
   exact IncompleteGammaBounds.rightPropagation IncompleteGammaBounds.gautschiSign_continuousOn
       IncompleteGammaBounds.gautschiSign_zero
-      (fun w hw => IncompleteGammaBounds.gautschiSign_hasDerivAt ha hw) hd
+      (fun w hw => IncompleteGammaBounds.hasDerivAt_gautschiSign ha hw) hd
 
 /-- A function vanishing at `0` with positive derivative on `(0,∞)` is positive there. -/
 theorem IncompleteGammaBounds.pos_of_deriv_pos {F F' : ℝ → ℝ}
@@ -396,11 +396,11 @@ theorem IncompleteGammaBounds.gautschiSign_two_pos {a w : ℝ} (ha : 0 < a) (ha1
   have hd : ∀ w, 0 < w → 0 < IncompleteGammaBounds.derivGautschiSign a 2 w := fun w hw =>
     IncompleteGammaBounds.pos_of_deriv_pos IncompleteGammaBounds.derivGautschiSign_continuousOn
         IncompleteGammaBounds.derivGautschiSign_zero
-        (fun w hw => IncompleteGammaBounds.derivGautschiSign_hasDerivAt hw)
+        (fun w hw => IncompleteGammaBounds.hasDerivAt_derivGautschiSign hw)
       hdd hw
   exact IncompleteGammaBounds.pos_of_deriv_pos IncompleteGammaBounds.gautschiSign_continuousOn
       IncompleteGammaBounds.gautschiSign_zero
-    (fun w hw => IncompleteGammaBounds.gautschiSign_hasDerivAt ha hw) hd hw
+    (fun w hw => IncompleteGammaBounds.hasDerivAt_gautschiSign ha hw) hd hw
 
 /-- `e^{-x}((x+λ)^a-x^a)/(aλ) - Γ(a,x)`, the comparison function for DLMF 8.10.10. -/
 @[expose]
@@ -408,7 +408,7 @@ def IncompleteGammaBounds.gautschiComparison (a l x : ℝ) : ℝ :=
   Real.exp (-x) * (((x+l)^a - x^a)/(a*l)) - (Real.Gamma a - TauCeti.lowerIncompleteGamma a x)
 
 /-- `G' = e^{-x} x^a λ^{-2} Q(λ/x)`. -/
-theorem IncompleteGammaBounds.gautschiComparison_hasDerivAt {a l x : ℝ} (ha : 0 < a)
+theorem IncompleteGammaBounds.hasDerivAt_gautschiComparison {a l x : ℝ} (ha : 0 < a)
     (hl : 0 < l) (hx : 0 < x) :
     HasDerivAt (IncompleteGammaBounds.gautschiComparison a l)
         (Real.exp (-x) * x^a / l^2 * IncompleteGammaBounds.gautschiSign a l (l/x)) x := by
@@ -479,7 +479,7 @@ theorem IncompleteGammaBounds.upper_gt {a x : ℝ} (ha : 0 < a) (ha1 : a < 1) (h
     Real.exp (-x) * (((x+2)^a - x^a)/(a*2)) < Real.Gamma a - TauCeti.lowerIncompleteGamma a x := by
   have := IncompleteGammaBounds.neg_of_deriv_pos
       (IncompleteGammaBounds.gautschiComparison_tendsto ha ha1.le two_pos)
-    (fun x hx => IncompleteGammaBounds.gautschiComparison_hasDerivAt ha two_pos hx)
+    (fun x hx => IncompleteGammaBounds.hasDerivAt_gautschiComparison ha two_pos hx)
     (fun x hx => mul_pos (by positivity)
         (IncompleteGammaBounds.gautschiSign_two_pos ha ha1 (by positivity))) hx
   unfold IncompleteGammaBounds.gautschiComparison at this
@@ -517,7 +517,7 @@ theorem IncompleteGammaBounds.upper_lt {a x : ℝ} (ha : 0 < a) (ha1 : a < 1) (h
   have := IncompleteGammaBounds.pos_of_leftPropagation
       (IncompleteGammaBounds.continuous_gautschiComparison ha).continuousOn h0
     (IncompleteGammaBounds.gautschiComparison_tendsto ha ha1.le hc0)
-        (fun x hx => IncompleteGammaBounds.gautschiComparison_hasDerivAt ha hc0 hx)
+        (fun x hx => IncompleteGammaBounds.hasDerivAt_gautschiComparison ha hc0 hx)
     (fun x y hx hxy hy => by
       have hy0 := hx.trans hxy
       have hpos : ∀ t : ℝ, 0 < t → 0 < Real.exp (-t) * t^a / c^2 := fun t ht => by positivity
@@ -602,7 +602,7 @@ theorem IncompleteGammaBounds.alzerLog_strictAnti : StrictAntiOn IncompleteGamma
       (IncompleteGammaBounds.oneSubExpNegDiv_strictAnti hu hv huv)
 
 /-- `ℓ'(u) = 1/(e^u-1) - 1/u`. -/
-theorem IncompleteGammaBounds.alzerLog_hasDerivAt {u : ℝ} (hu : 0 < u) :
+theorem IncompleteGammaBounds.hasDerivAt_alzerLog {u : ℝ} (hu : 0 < u) :
     HasDerivAt IncompleteGammaBounds.alzerLog ((Real.exp u - 1)⁻¹ - u⁻¹) u := by
   have he : Real.exp (-u) < 1 := (by rw [← Real.exp_zero]; exact Real.exp_lt_exp.mpr (by linarith))
   have hne : 1 - Real.exp (-u) ≠ 0 := by linarith
@@ -670,7 +670,7 @@ theorem IncompleteGammaBounds.alzerLog_continuousOn : ContinuousOn
     rw [Real.log_one] at this
     rw [ContinuousWithinAt, IncompleteGammaBounds.alzerLog_zero]
     exact this
-  · exact (IncompleteGammaBounds.alzerLog_hasDerivAt h0).continuousAt.continuousWithinAt
+  · exact (IncompleteGammaBounds.hasDerivAt_alzerLog h0).continuousAt.continuousWithinAt
 
 /-- `ℓ` is strictly convex on `[0,∞)`. -/
 theorem IncompleteGammaBounds.alzerLog_strictConvexOn : StrictConvexOn ℝ (Ici 0)
@@ -679,8 +679,8 @@ theorem IncompleteGammaBounds.alzerLog_strictConvexOn : StrictConvexOn ℝ (Ici 
       IncompleteGammaBounds.alzerLog_continuousOn ?_
   rw [interior_Ici]
   intro u hu v hv huv
-  rw [(IncompleteGammaBounds.alzerLog_hasDerivAt hu).deriv,
-      (IncompleteGammaBounds.alzerLog_hasDerivAt hv).deriv]
+  rw [(IncompleteGammaBounds.hasDerivAt_alzerLog hu).deriv,
+      (IncompleteGammaBounds.hasDerivAt_alzerLog hv).deriv]
   exact IncompleteGammaBounds.derivAlzerLog_strictMono hu hv huv
 
 /-- `ℓ(u)/u` is strictly increasing on `(0,∞)`. -/
@@ -748,7 +748,7 @@ theorem IncompleteGammaBounds.sign_neg_lt {B k : ℝ} (hB : 0 < B) : 0 <
     sub_pos, ← Real.exp_zero, Real.exp_lt_exp]
 
 /-- Derivative of `(1-e^{-γx})^a - P(a,x)`. -/
-theorem IncompleteGammaBounds.alzerDifference_hasDerivAt {a γ x : ℝ} (ha : 0 < a)
+theorem IncompleteGammaBounds.hasDerivAt_alzerDifference {a γ x : ℝ} (ha : 0 < a)
     (hγ : 0 < γ) (hx : 0 < x) :
     HasDerivAt (fun x => (1 - Real.exp (-(γ*x)))^a - TauCeti.regularizedGamma a x)
       (γ*Real.exp (-(γ*x))*a*(1-Real.exp (-(γ*x)))^(a-1) -
@@ -792,7 +792,7 @@ theorem IncompleteGammaBounds.regGamma_lt_pow {a γ : ℝ} (ha : 0 < a) (hγ : 0
       (IncompleteGammaBounds.continuous_alzerDifference (γ := γ) ha).continuousOn
       (IncompleteGammaBounds.alzerDifference_zero ha)
     (IncompleteGammaBounds.alzerDifference_tendsto ha hγ)
-        (fun x hx => IncompleteGammaBounds.alzerDifference_hasDerivAt ha hγ hx)
+        (fun x hx => IncompleteGammaBounds.hasDerivAt_alzerDifference ha hγ hx)
         (fun x y hx hxy hy => by
       rw [IncompleteGammaBounds.deriv_eq ha hγ (hx.trans hxy),
           IncompleteGammaBounds.sign_le (hB y (hx.trans hxy))] at hy
@@ -813,7 +813,7 @@ theorem IncompleteGammaBounds.pow_lt_regGamma {a γ : ℝ} (ha : 0 < a) (hγ : 0
     (by simp only [Pi.neg_apply]; rw [IncompleteGammaBounds.alzerDifference_zero ha, neg_zero])
     (by have := (IncompleteGammaBounds.alzerDifference_tendsto ha hγ).neg;
         rw [neg_zero] at this; exact this)
-        (fun x hx => (IncompleteGammaBounds.alzerDifference_hasDerivAt ha hγ hx).neg)
+        (fun x hx => (IncompleteGammaBounds.hasDerivAt_alzerDifference ha hγ hx).neg)
     (fun x y hx hxy hy => by
       rw [IncompleteGammaBounds.deriv_eq ha hγ (hx.trans hxy),
           IncompleteGammaBounds.sign_neg_le (hB y (hx.trans hxy))] at hy

@@ -11,6 +11,10 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-!
 # The fundamental theorem along the continued contour
+
+We integrate a continued derivative on each quarter of the Pochhammer loop and sum the changes
+in its primitive. The resulting `continuedPathIntegral` vanishes when the primitive returns to
+its starting value at the base point.
 -/
 
 noncomputable section
@@ -20,6 +24,7 @@ open scoped Real Topology Interval
 
 namespace DLMF.Heun
 
+/-- Evaluating the continued germs along their path gives a continuous function. -/
 private theorem continuation_value_continuousOn {γ : ℝ → ℂ} {F : ℝ → ℂ → ℂ} {S : Set ℝ}
     (h : IsAnalyticContinuationAlong F γ S) :
     ContinuousOn (fun t => F t (γ t)) S := by
@@ -28,14 +33,18 @@ private theorem continuation_value_continuousOn {γ : ℝ → ℂ} {F : ℝ → 
   exact H.congr_of_eventuallyEq_of_mem
     ((h.locallyEq t ht).mono fun u hu => hu.eq_of_nhds) ht
 
+/-- Initial time of the indexed quarter of the loop. -/
 private def arcStart (j : Fin 4) : ℝ := ((j : ℕ) / 4 : ℝ)
 
+/-- Final time of the indexed quarter of the loop. -/
 private def arcEnd (j : Fin 4) : ℝ := (((j : ℕ) + 1) / 4 : ℝ)
 
+/-- The initial time of each arc precedes its final time. -/
 private theorem arcStart_le_arcEnd (j : Fin 4) : arcStart j ≤ arcEnd j := by
   unfold arcStart arcEnd
   linarith
 
+/-- Each arc parameter interval lies in the unit interval. -/
 private theorem arc_mem_unitInterval {j : Fin 4} {t : ℝ} (ht : t ∈ Icc (arcStart j) (arcEnd j)) :
     t ∈ Icc (0 : ℝ) 1 := by
   have hn : (j : ℕ) < 4 := j.isLt
@@ -46,6 +55,7 @@ private theorem arc_mem_unitInterval {j : Fin 4} {t : ℝ} (ht : t ∈ Icc (arcS
   · have hh : arcEnd j ≤ 1 := by unfold arcEnd; linarith
     exact ht.2.trans hh
 
+/-- Inside each quarter the loop has the derivative of the corresponding arc. -/
 private theorem hasDerivAt_pochhammerLoop_interior {p₁ p₂ ζ : ℂ} {j : Fin 4} {t : ℝ}
     (ht : t ∈ Ioo (arcStart j) (arcEnd j)) :
     HasDerivAt (pochhammerLoop p₁ p₂ ζ) (deriv (pochhammerArcs p₁ p₂ ζ j) t) t := by
@@ -54,6 +64,7 @@ private theorem hasDerivAt_pochhammerLoop_interior {p₁ p₂ ζ : ℂ} {j : Fin
   exact (((contDiff_pochhammerArcs p₁ p₂ ζ j).differentiable (by simp)) t).hasDerivAt
     |>.congr_of_eventuallyEq he
 
+/-- The continued integrand times the path derivative is integrable on each quarter. -/
 private theorem intervalIntegrable_pochhammerArc {p₁ p₂ ζ : ℂ} {f : ℝ → ℂ}
     (hf : ContinuousOn f (Icc 0 1)) (j : Fin 4) :
     IntervalIntegrable (fun t => f t * deriv (pochhammerLoop p₁ p₂ ζ) t)
@@ -66,6 +77,8 @@ private theorem intervalIntegrable_pochhammerArc {p₁ p₂ ζ : ℂ} {f : ℝ �
   rw [uIoo_of_le (arcStart_le_arcEnd j)]
   exact fun _ ht => congrArg (fun z => f _ * z) (hasDerivAt_pochhammerLoop_interior ht).deriv.symm
 
+/-- The integral of a continued derivative along one arc is the endpoint change of its primitive.
+-/
 private theorem integral_continued_derivative_pochhammerArc {p₁ p₂ ζ : ℂ} {F : ℝ → ℂ → ℂ}
     (h : IsAnalyticContinuationAlong F (pochhammerLoop p₁ p₂ ζ) (Icc 0 1)) (j : Fin 4) :
     let γ := pochhammerLoop p₁ p₂ ζ
@@ -91,6 +104,7 @@ private theorem integral_continued_derivative_pochhammerArc {p₁ p₂ ζ : ℂ}
   rw [nhdsWithin_eq_nhds.mpr (Icc_mem_nhds ht'.1 ht'.2)] at hEq
   exact hEq.mono fun u hu => hu.eq_of_nhds
 
+/-- The four arc integrals telescope to the total change of the continued primitive. -/
 private theorem integral_continued_derivative_pochhammer {p₁ p₂ ζ : ℂ} {F : ℝ → ℂ → ℂ}
     (h : IsAnalyticContinuationAlong F (pochhammerLoop p₁ p₂ ζ) (Icc 0 1)) :
     let γ := pochhammerLoop p₁ p₂ ζ
@@ -127,6 +141,7 @@ private theorem integral_continued_derivative_pochhammer {p₁ p₂ ζ : ℂ} {F
   change (∫ t in (0 : ℝ)..1, f t) = _
   linear_combination -H - I - J + P₀ + P₁ + P₂ + P₃ + hζ
 
+/-- Any continuation agreeing with the initial germ computes the continued path integral. -/
 private theorem continuedPathIntegral_eq_integral {γ : ℝ → ℂ} {f : ℂ → ℂ} {F : ℝ → ℂ → ℂ}
     (hF : IsAnalyticContinuationAlong F γ (Icc 0 1)) (h₀ : F 0 =ᶠ[𝓝 (γ 0)] f) :
     continuedPathIntegral γ f = ∫ t in (0 : ℝ)..1, F t (γ t) * deriv γ t := by
@@ -141,6 +156,7 @@ private theorem continuedPathIntegral_eq_integral {γ : ℝ → ℂ} {f : ℂ �
   rw [h.choose_spec.1.eq_of_eventuallyEq hF (convex_Icc 0 1).isPreconnected
     (by norm_num) ht (h.choose_spec.2.trans h₀.symm)]
 
+/-- The integral of a derivative vanishes if its continued primitive has equal endpoint values. -/
 private theorem continuedPathIntegral_eq_zero_of_closed_primitive {p₁ p₂ ζ c : ℂ}
     {f : ℂ → ℂ} {F W : ℝ → ℂ → ℂ}
     (hF : IsAnalyticContinuationAlong F (pochhammerLoop p₁ p₂ ζ) (Icc 0 1))

@@ -30,12 +30,15 @@ open scoped Real Topology
 
 namespace DLMF.Gamma.BarnesSecond
 
+/-- Five Gamma factors divided by a Gamma factor with free shift. -/
 private def quotient (a b c d e q s : ℂ) : ℂ :=
   Gamma (a + s) * Gamma (b + s) * Gamma (c + s) * Gamma (d - s) * Gamma (e - s) /
     Gamma (q + s)
 
+/-- Second Barnes kernel obtained by balancing the denominator shift. -/
 private abbrev kernel (a b c d e : ℂ) : ℂ → ℂ := quotient a b c d e (a + b + c + d + e)
 
+/-- Complex differentiability of the Gamma quotient away from numerator poles. -/
 private theorem differentiableOn_quotient (a b c d e q : ℂ) :
     DifferentiableOn ℂ (quotient a b c d e q) (BarnesContour.poleDomain ![a, b, c] ![d, e]) := by
   intro s hs
@@ -51,6 +54,7 @@ private theorem differentiableOn_quotient (a b c d e q : ℂ) :
   simp only [div_eq_mul_inv]
   exact ((((((hL 0).mul (hL 1)).mul (hL 2)).mul (hR 0)).mul (hR 1)).mul hInv).differentiableWithinAt
 
+/-- Uniform strip estimates for Gamma factors with either vertical sign. -/
 private theorem exists_Gamma_signed_strip_bounds (a : ℂ) (l r : ℝ) {v : ℝ} (hv : |v| = 1) :
     (∃ C > 0, ∃ K : ℕ, ∀ z : ℂ, z.re ∈ Icc l r → 1 + |a.im| ≤ |z.im| →
       ‖Gamma (a + (v : ℂ) * z)‖ ≤ C * (1 + |z.im|) ^ K * Real.exp (-π * |z.im| / 2)) ∧
@@ -80,6 +84,7 @@ private theorem exists_Gamma_signed_strip_bounds (a : ℂ) (l r : ℝ) {v : ℝ}
   · rw [he]
     simpa only [hY] using hI _ (hX z hz) _ le_rfl (v * z.im)
 
+/-- Uniform strip bound for the quotient of Gamma factors. -/
 private theorem exists_norm_quotient_strip_le (a b c d e q : ℂ) (l r : ℝ) :
     ∃ C > 0, ∃ K : ℕ, ∃ T : ℝ, ∀ z : ℂ, z.re ∈ Icc l r → T ≤ |z.im| →
       ‖quotient a b c d e q z‖ ≤ C * (1 + |z.im|) ^ K * Real.exp (-(2 * π * |z.im|)) := by
@@ -124,6 +129,7 @@ private theorem exists_norm_quotient_strip_le (a b c d e q : ℂ) (l r : ℝ) :
       simp only [← show H = 1 + |z.im| from rfl, pow_add]
       ring
 
+/-- Integrability of the quotient along the contour baseline. -/
 private theorem integrable_quotient_baseline {a b c d e q : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) :
     Integrable (fun y : ℝ => I * quotient a b c d e q ((C.baseline : ℂ) + I * (y : ℂ))) := by
@@ -151,6 +157,7 @@ private theorem integrable_quotient_baseline {a b c d e q : ℂ}
   · exact integrableAtFilter_atTop_iff.mpr ⟨T, hI (Ici T) measurableSet_Ici
       (fun t ht => ht.trans (le_abs_self t))⟩
 
+/-- Integrability of the Gamma quotient on a Barnes contour. -/
 private theorem isIntegrable_quotient {a b c d e q : ℂ} (C : BarnesContour ![a, b, c] ![d, e]) :
     C.IsIntegrable (quotient a b c d e q) := by
   have h := integrable_quotient_baseline (q := q) C
@@ -159,6 +166,7 @@ private theorem isIntegrable_quotient {a b c d e q : ℂ} (C : BarnesContour ![a
   exact (differentiableOn_quotient a b c d e q).continuousOn.comp C.piecewiseC1.continuousOn
     (fun t ht => C.curve_mem_poleDomain (by rwa [← uIcc_of_le zero_le_one]))
 
+/-- Vanishing of the horizontal quotient integrals at infinity. -/
 private theorem tendsto_integral_horizontal (a b c d e q : ℂ) (l r : ℝ) {v : ℝ} (hv : |v| = 1) :
     Tendsto (fun T : ℝ => ∫ x in l..r, quotient a b c d e q ((x : ℂ) + I * (v * T : ℝ)))
       atTop (𝓝 0) := by
@@ -181,6 +189,7 @@ private theorem tendsto_integral_horizontal (a b c d e q : ℂ) (l r : ℝ) {v :
       simpa only [f, him] using hC _ hre (him.symm ▸ hT₀)
   exact hN.trans_eq (by ring)
 
+/-- Contour comparison for the integral of the Gamma quotient. -/
 private theorem integral_quotient_eq {a b c d e q : ℂ} (C D : BarnesContour ![a, b, c] ![d, e]) :
     C.integral (quotient a b c d e q) = D.integral (quotient a b c d e q) := by
   refine C.integral_eq_of_horizontal_decay D (differentiableOn_quotient a b c d e q)
@@ -190,6 +199,7 @@ private theorem integral_quotient_eq {a b c d e q : ℂ} (C D : BarnesContour ![
   · simpa only [neg_one_mul] using
       tendsto_integral_horizontal a b c d e q C.baseline D.baseline (v := -1) (by simp)
 
+/-- Barnes contour with the five pole parameters shifted by natural numbers. -/
 private def shifted {a b c d e a' b' c' d' e' : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) (i j k l m : ℕ)
     (ha : a + i = a') (hb : b + j = b') (hc : c + k = c') (hd : d + l = d') (he : e + m = e') :
@@ -198,18 +208,21 @@ private def shifted {a b c d e a' b' c' d' e' : ℂ}
     (by ext u; fin_cases u <;> first | exact ha | exact hb | exact hc)
     (by ext u; fin_cases u <;> first | exact hd | exact he)
 
+/-- Shifting the pole data leaves the contour integral unchanged. -/
 @[simp] private theorem shifted_integral {a b c d e a' b' c' d' e' : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) (i j k l m : ℕ)
     (ha : a + i = a') (hb : b + j = b') (hc : c + k = c') (hd : d + l = d') (he : e + m = e')
     (f : ℂ → ℂ) : (shifted C i j k l m ha hb hc hd he).integral f = C.integral f := by
   simp only [shifted, BarnesContour.integral_congrPoles, BarnesContour.integral_shift]
 
+/-- Shifting the pole data preserves the baseline. -/
 @[simp] private theorem shifted_baseline {a b c d e a' b' c' d' e' : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) (i j k l m : ℕ)
     (ha : a + i = a') (hb : b + j = b') (hc : c + k = c') (hd : d + l = d') (he : e + m = e') :
     (shifted C i j k l m ha hb hc hd he).baseline = C.baseline := by
   simp only [shifted, BarnesContour.baseline_congrPoles, BarnesContour.baseline_shift]
 
+/-- Integrability of the quotient for shifted pole parameters. -/
 private theorem isIntegrable_shifted_quotient {a b c d e q : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) (i j k l m : ℕ) :
     C.IsIntegrable (quotient (a + i) (b + j) (c + k) (d + l) (e + m) q) := by
@@ -217,6 +230,7 @@ private theorem isIntegrable_shifted_quotient {a b c d e q : ℂ}
     BarnesContour.isIntegrable_shift_iff] using
       isIntegrable_quotient (q := q) (shifted C i j k l m rfl rfl rfl rfl rfl)
 
+/-- Integral identity from shifting both families of poles. -/
 private theorem integral_shift_both_eq {a b c d e q : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) :
     C.integral (quotient (a + 1) (b + 1) (c + 1) d e (q + 1)) =
@@ -241,6 +255,7 @@ private theorem integral_shift_both_eq {a b c d e q : ℂ}
       simp only [D, BarnesContour.integral_congrPoles, BarnesContour.integral_translate, he]
     _ = _ := by simp only [R, shifted_integral]
 
+/-- Linear factors from the Gamma recurrence under pole shifts. -/
 private theorem quotient_shift_factors {a b c d e s : ℂ}
     (hs : s ∈ BarnesContour.poleDomain ![a, b, c] ![d, e]) :
     let S := a + b + c + d + e
@@ -270,6 +285,7 @@ private theorem quotient_shift_factors {a b c d e s : ℂ}
       show e + 1 - s = e - s + 1 by ring, Gamma_add_one _ ha, Gamma_add_one _ hb,
       Gamma_add_one _ hc, Gamma_add_one _ hd, Gamma_add_one _ he, hS] <;> ring
 
+/-- Recurrence for the second Barnes kernel integral. -/
 private theorem integral_kernel_recurrence {a b c d e : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) :
     ((a + b + d + e) * (a + c + d + e)) * C.integral (kernel (a + 1) b c d e) =
@@ -302,16 +318,19 @@ private theorem integral_kernel_recurrence {a b c d e : ℂ}
     C.integral_const_mul, hEq] at h
   linear_combination -h
 
+/-- Gamma quotient in the second Barnes evaluation. -/
 private def value (a b c d e : ℂ) : ℂ :=
   Gamma (a + d) * Gamma (b + d) * Gamma (c + d) *
     Gamma (a + e) * Gamma (b + e) * Gamma (c + e) /
       (Gamma (a + b + d + e) * Gamma (a + c + d + e) * Gamma (b + c + d + e))
 
+/-- Opposite pole parameters have nonzero sum on a separating contour. -/
 private theorem add_poleSeeds_ne_zero {a b c d e : ℂ} (C : BarnesContour ![a, b, c] ![d, e])
     (i : Fin 3) (j : Fin 2) : (![a, b, c] : Fin 3 → ℂ) i + (![d, e] : Fin 2 → ℂ) j ≠ 0 := by
   intro h
   exact C.leftPole_ne_rightPole i j 0 0 (by linear_combination -h)
 
+/-- Shift recurrence for the second Barnes value. -/
 private theorem value_recurrence {a b c d e : ℂ} (C : BarnesContour ![a, b, c] ![d, e]) :
     ((a + b + d + e) * (a + c + d + e)) * value (a + 1) b c d e =
       ((a + d) * (a + e)) * value a b c d e := by
@@ -326,11 +345,14 @@ private theorem value_recurrence {a b c d e : ℂ} (C : BarnesContour ![a, b, c]
     one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (a + c + d + e)]
   ring
 
+/-- Complex contour normalization of twice π times the imaginary unit. -/
 private abbrev normFactor : ℂ := 2 * (π : ℂ) * I
 
+/-- Second Barnes integral evaluation for a given separating contour. -/
 private abbrev Evaluation {a b c d e : ℂ} (C : BarnesContour ![a, b, c] ![d, e]) : Prop :=
   C.integral (kernel a b c d e) = normFactor * value a b c d e
 
+/-- Descend the evaluation from a unit increment of the first parameter. -/
 private theorem evaluation_of_inc_first {a b c d e : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e])
     (h : C.integral (kernel (a + 1) b c d e) = normFactor * value (a + 1) b c d e) :
@@ -341,25 +363,30 @@ private theorem evaluation_of_inc_first {a b c d e : ℂ}
   rw [← integral_kernel_recurrence C, h]
   linear_combination normFactor * value_recurrence C
 
+/-- Symmetry of the kernel in the first two parameters. -/
 private theorem kernel_swap_first_second (a b c d e : ℂ) :
     kernel b a c d e = kernel a b c d e := by
   funext s
   simp only [quotient, add_comm b a, mul_comm (Gamma (b + s)) (Gamma (a + s))]
 
+/-- Symmetry of the kernel in the first and third parameters. -/
 private theorem kernel_swap_first_third (a b c d e : ℂ) :
     kernel c b a d e = kernel a b c d e := by
   funext s
   simp only [quotient, show c + b + a = a + b + c by ring]
   ring
 
+/-- Symmetry of the proposed value in the first two parameters. -/
 private theorem value_swap_first_second (a b c d e : ℂ) : value b a c d e = value a b c d e := by
   simp only [value, add_comm b a, div_eq_mul_inv, mul_inv]
   ring
 
+/-- Symmetry of the proposed value in the first and third parameters. -/
 private theorem value_swap_first_third (a b c d e : ℂ) : value c b a d e = value a b c d e := by
   simp only [value, add_comm c b, add_comm c a, add_comm b a, div_eq_mul_inv, mul_inv]
   ring
 
+/-- Descend the evaluation from a unit increment of the second parameter. -/
 private theorem evaluation_of_inc_second {a b c d e : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e])
     (h : C.integral (kernel a (b + 1) c d e) = normFactor * value a (b + 1) c d e) :
@@ -372,6 +399,7 @@ private theorem evaluation_of_inc_second {a b c d e : ℂ}
     simpa only [hD, kernel_swap_first_second a (b + 1), value_swap_first_second a (b + 1)] using h)
   simpa only [Evaluation, hD, kernel_swap_first_second a b, value_swap_first_second a b] using H
 
+/-- Descend the evaluation from a unit increment of the third parameter. -/
 private theorem evaluation_of_inc_third {a b c d e : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e])
     (h : C.integral (kernel a b (c + 1) d e) = normFactor * value a b (c + 1) d e) :
@@ -385,6 +413,7 @@ private theorem evaluation_of_inc_third {a b c d e : ℂ}
       value_swap_first_third a b (c + 1)] using h)
   simpa only [Evaluation, hD, kernel_swap_first_third a b c, value_swap_first_third a b c] using H
 
+/-- Descend the evaluation from simultaneous increments. -/
 private theorem evaluation_of_inc_all {a b c d e : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e])
     (h : C.integral (kernel (a + 1) (b + 1) (c + 1) d e) =
@@ -398,6 +427,7 @@ private theorem evaluation_of_inc_all {a b c d e : ℂ}
     (by simpa only [Evaluation, A, B, shifted_integral] using hB)
   exact evaluation_of_inc_first C (by simpa only [Evaluation, A, shifted_integral] using hA)
 
+/-- Evaluation when a straight line separates the two pole families. -/
 private theorem evaluation_of_straight_separator {a b c d e : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e])
     (hleft : ∀ i : Fin 3, 0 < ((![a, b, c] : Fin 3 → ℂ) i + (C.baseline : ℂ)).re) :
@@ -441,6 +471,7 @@ private theorem evaluation_of_straight_separator {a b c d e : ℂ}
   rw [hF, integral_const_mul, hI]
   ring
 
+/-- Transfer the evaluation along a common shift of parameters. -/
 private theorem evaluation_of_common_shift {a b c d e : ℂ}
     (C : BarnesContour ![a, b, c] ![d, e]) (N : ℕ)
     (hL : ∀ i : Fin 3, 0 < ((![a, b, c] : Fin 3 → ℂ) i + (N : ℂ) + (C.baseline : ℂ)).re) :

@@ -61,29 +61,38 @@ theorem marcumVerticalKernel_def (μ x y c t : ℝ) :
       exp (x / (c + t * I) + y * (c + t * I)) *
         (c + t * I) ^ (-(μ : ℂ)) / (1 - (c + t * I)) := rfl
 
+/-- Vertical contour with real part c, parametrized by height t. -/
 private def marcumLine (c t : ℝ) : ℂ := c + t * I
 
+/-- Coordinate formula for the vertical contour. -/
 private theorem marcumLine_def (c t : ℝ) : marcumLine c t = c + t * I := rfl
 
+/-- The vertical contour has constant real part. -/
 @[simp] private theorem marcumLine_re (c t : ℝ) : (marcumLine c t).re = c := by simp [marcumLine]
 
+/-- The contour height equals its imaginary part. -/
 @[simp] private theorem marcumLine_im (c t : ℝ) : (marcumLine c t).im = t := by simp [marcumLine]
 
+/-- Continuity of the vertical parametrization. -/
 private theorem continuous_marcumLine (c : ℝ) : Continuous (marcumLine c) := by
   unfold marcumLine
   fun_prop
 
+/-- A vertical line in the open right half-plane avoids the branch cut. -/
 private theorem marcumLine_slit {c : ℝ} (hc : 0 < c) (t : ℝ) : marcumLine c t ∈ slitPlane :=
   Or.inl (by simpa only [marcumLine_re] using hc)
 
+/-- The real coordinate bounds the contour norm from below. -/
 private theorem le_norm_marcumLine {c : ℝ} (t : ℝ) : c ≤ ‖marcumLine c t‖ := by
   calc
     c = (marcumLine c t).re := (marcumLine_re c t).symm
     _ ≤ _ := (le_abs_self _).trans (abs_re_le_norm _)
 
+/-- The horizontal distance to one bounds the distance to the pole from below. -/
 private theorem le_norm_sub_marcumLine {c : ℝ} (t : ℝ) : |1 - c| ≤ ‖1 - marcumLine c t‖ := by
   simpa only [sub_re, one_re, marcumLine_re] using abs_re_le_norm (1 - marcumLine c t)
 
+/-- Continuity of the Marcum kernel along an admissible vertical line. -/
 private theorem continuous_marcumVerticalKernel {μ x y c : ℝ} (hc : 0 < c) (hc1 : c ≠ 1) :
     Continuous (marcumVerticalKernel μ x y c) := by
   have hc' : 0 < |1 - c| := abs_pos.mpr (sub_ne_zero.mpr hc1.symm)
@@ -98,6 +107,7 @@ private theorem continuous_marcumVerticalKernel {μ x y c : ℝ} (hc : 0 < c) (h
   have hPow := hL.cpow hConst (marcumLine_slit hc t)
   exact (hExp.mul hPow).div (continuousAt_const.sub hL) hD
 
+/-- Uniform bound for the exponential factor on the vertical line. -/
 private theorem norm_marcumLine_exp_le {x y c : ℝ} (hc : 0 < c) (t : ℝ) :
     ‖exp ((x : ℂ) / marcumLine c t + y * marcumLine c t)‖ ≤ Real.exp (|x| / c + y * c) := by
   let s := marcumLine c t
@@ -110,6 +120,7 @@ private theorem norm_marcumLine_exp_le {x y c : ℝ} (hc : 0 < c) (t : ℝ) :
     show s.re = c from marcumLine_re _ _]
   exact Real.exp_le_exp.mpr (add_le_add_left hRe _)
 
+/-- Norm of the negative real power along the vertical line. -/
 private theorem norm_marcumLine_cpow_neg {μ c : ℝ} (hc : 0 < c) (t : ℝ) :
     ‖marcumLine c t ^ (-(μ : ℂ))‖ = ‖marcumLine c t‖ ^ (-μ) := by
   let s := marcumLine c t
@@ -118,6 +129,7 @@ private theorem norm_marcumLine_cpow_neg {μ c : ℝ} (hc : 0 < c) (t : ℝ) :
   rw [norm_cpow_of_ne_zero (norm_pos_iff.mp hs)]
   simp only [neg_re, ofReal_re, neg_im, ofReal_im, neg_zero, mul_zero, Real.exp_zero, div_one]
 
+/-- Decay estimate for the vertical kernel. -/
 private theorem norm_marcumVerticalKernel_le {μ x y c : ℝ} (hc : 0 < c) (hc1 : c ≠ 1) (t : ℝ) :
     ‖marcumVerticalKernel μ x y c t‖ ≤
       (Real.exp (|x| / c + y * c) * (1 + |1 - c|⁻¹)) * ‖marcumLine c t‖ ^ (-(μ+1)) := by
@@ -163,15 +175,18 @@ theorem integrable_marcumVerticalKernel {μ x y c : ℝ} (hμ : 0 < μ)
     Integrable (marcumVerticalKernel μ x y c) :=
   integrable_marcumVerticalKernel' hμ hc hc1
 
+/-- Regularized gamma function tilted by the factor exp(−wt). -/
 private def marcumGammaTilt (ν : ℝ) (w : ℂ) (t : ℝ) : ℂ :=
   exp (-w * t) * (TauCeti.regularizedGamma ν t : ℂ)
 
+/-- Continuity of the exponentially tilted regularized gamma function. -/
 private theorem continuous_marcumGammaTilt (ν : ℝ) (w : ℂ) :
     Continuous (marcumGammaTilt ν w) := by
   have h : Continuous (fun t : ℝ => (TauCeti.regularizedGamma ν t : ℂ)) :=
     continuous_ofReal.comp (TauCeti.continuous_regularizedGamma ν)
   exact (by fun_prop : Continuous (fun t : ℝ => exp (-w * t))).mul h
 
+/-- Exponential majorant for the tilted regularized gamma function. -/
 private theorem norm_marcumGammaTilt_le (ν : ℝ) (w : ℂ) (t : ℝ) :
     ‖marcumGammaTilt ν w t‖ ≤ Real.exp (-w.re * t) := by
   have he : ‖exp (-w * (t : ℂ))‖ = Real.exp (-w.re * t) := by rw [norm_exp]; simp
@@ -179,6 +194,7 @@ private theorem norm_marcumGammaTilt_le (ν : ℝ) (w : ℂ) (t : ℝ) :
     _ _)]
   exact mul_le_of_le_one_right (Real.exp_pos _).le (TauCeti.regularizedGamma_le_one _ _)
 
+/-- Restricting the tilt to its support leaves it unchanged. -/
 private theorem marcumGammaTilt_eq_indicator (ν : ℝ) (w : ℂ) :
     (Ioi (0 : ℝ)).indicator (marcumGammaTilt ν w) = marcumGammaTilt ν w := by
   funext t
@@ -187,20 +203,24 @@ private theorem marcumGammaTilt_eq_indicator (ν : ℝ) (w : ℂ) :
   · rw [indicator_of_notMem (show t ∉ Ioi (0 : ℝ) from ht), marcumGammaTilt,
       TauCeti.regularizedGamma_eq_zero_of_nonpos_right _ (le_of_not_gt ht), ofReal_zero, mul_zero]
 
+/-- Integrability of the tilted gamma function on the positive ray. -/
 private theorem integrableOn_marcumGammaTilt (ν : ℝ) {w : ℂ} (hw : 0 < w.re) :
     IntegrableOn (marcumGammaTilt ν w) (Ioi 0) :=
   (exp_neg_integrableOn_Ioi 0 hw).mono'
     (continuous_marcumGammaTilt ν w).aestronglyMeasurable.restrict
     (Eventually.of_forall (norm_marcumGammaTilt_le ν w))
 
+/-- Integrability of the tilted gamma function on the real line. -/
 private theorem integrable_marcumGammaTilt (ν : ℝ) {w : ℂ} (hw : 0 < w.re) :
     Integrable (marcumGammaTilt ν w) := by
   rw [← marcumGammaTilt_eq_indicator ν w, integrable_indicator_iff measurableSet_Ioi]
   exact integrableOn_marcumGammaTilt ν hw
 
+/-- Gamma density multiplied by the exponential tilt. -/
 private def marcumGammaTiltDensity (ν : ℝ) (w : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ ((ν : ℂ) - 1) * exp (-((w + 1) * t)) / Gamma ν
 
+/-- Integrability of the tilted gamma density on the positive ray. -/
 private theorem integrableOn_marcumGammaTiltDensity {ν : ℝ} (hν : 0 < ν)
     {w : ℂ} (hw : 0 < w.re) : IntegrableOn (marcumGammaTiltDensity ν w) (Ioi 0) := by
   have hW : 0 < (w+1).re := by simp; linarith
@@ -214,6 +234,7 @@ private theorem integrableOn_marcumGammaTiltDensity {ν : ℝ} (hν : 0 < ν)
       simp only [neg_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero, neg_mul]
     rw [he, mul_comm]
 
+/-- Derivative of the tilted regularized gamma function on the positive ray. -/
 private theorem hasDerivAt_marcumGammaTilt {ν t : ℝ} (hν : 0 < ν) (ht : 0 < t) (w : ℂ) :
     HasDerivAt (marcumGammaTilt ν w)
       (marcumGammaTiltDensity ν w t - w * marcumGammaTilt ν w t) t := by
@@ -231,6 +252,7 @@ private theorem hasDerivAt_marcumGammaTilt {ν t : ℝ} (hν : 0 < ν) (ht : 0 <
         w * (exp (-w * t) * (TauCeti.regularizedGamma ν t : ℂ)) := by ring
     _ = _ := by rw [hExp]
 
+/-- Decay of the tilted regularized gamma function at infinity. -/
 private theorem tendsto_marcumGammaTilt {ν : ℝ} {w : ℂ} (hw : 0 < w.re) :
     Tendsto (marcumGammaTilt ν w) atTop (𝓝 0) := by
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
@@ -238,6 +260,7 @@ private theorem tendsto_marcumGammaTilt {ν : ℝ} {w : ℂ} (hw : 0 < w.re) :
     (Eventually.of_forall (norm_marcumGammaTilt_le ν w)) ?_
   exact Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_neg_of_pos hw))
 
+/-- Evaluate the integral of the tilted gamma function. -/
 private theorem integral_marcumGammaTilt {ν : ℝ} (hν : 0 < ν) {w : ℂ} (hw : 0 < w.re) :
     (∫ t : ℝ, marcumGammaTilt ν w t) = (w + 1) ^ (-(ν : ℂ)) / w := by
   have hA := integrableOn_marcumGammaTilt ν hw
@@ -262,6 +285,7 @@ private theorem integral_marcumGammaTilt {ν : ℝ} (hν : 0 < ν) {w : ℂ} (hw
   rw [hT]
   exact (eq_div_iff (fun h => hw.ne' (by rw [h, zero_re]))).mpr (by linear_combination -hF)
 
+/-- Vertical integral representation of the regularized gamma function at zero noncentrality. -/
 private theorem regularizedGamma_eq_marcumVertical_at_zero {ν y c : ℝ} (hν : 0 < ν)
     (hc : 1 < c) : (TauCeti.regularizedGamma ν y : ℂ) =
       -exp (-(y : ℂ)) / (2 * π) * ∫ t : ℝ, marcumVerticalKernel ν 0 y c t := by
@@ -306,6 +330,7 @@ private theorem regularizedGamma_eq_marcumVertical_at_zero {ν y c : ℝ} (hν :
   rw [← hi]
   ring
 
+/-- Absorb an order shift into the zero-noncentrality kernel. -/
 private theorem marcumVerticalKernel_zero_x_shift {ν y c : ℝ} (hc : 0 < c) (n : ℕ) (t : ℝ) :
     marcumVerticalKernel (ν + n) 0 y c t =
       marcumVerticalKernel ν 0 y c t / (marcumLine c t) ^ n := by
@@ -318,6 +343,7 @@ private theorem marcumVerticalKernel_zero_x_shift {ν y c : ℝ} (hc : 0 < c) (n
   simp only [div_eq_mul_inv]
   ring
 
+/-- Factor out the exponential in the noncentrality parameter. -/
 private theorem marcumVerticalKernel_x_factor (μ x y c t : ℝ) :
     marcumVerticalKernel μ x y c t =
       exp ((x : ℂ) / marcumLine c t) * marcumVerticalKernel μ 0 y c t := by
@@ -325,6 +351,7 @@ private theorem marcumVerticalKernel_x_factor (μ x y c t : ℝ) :
     exp_add, div_eq_mul_inv, zero_mul, exp_zero]
   ring
 
+/-- Expand the vertical kernel into shifted zero-noncentrality kernels. -/
 private theorem hasSum_marcumVerticalKernels {μ x y c : ℝ} (hc : 0 < c) (t : ℝ) :
     HasSum (fun n : ℕ => (poissonWeight x n : ℂ) * marcumVerticalKernel (μ + n) 0 y c t)
       (exp (-(x : ℂ)) * marcumVerticalKernel μ x y c t) := by
@@ -338,6 +365,7 @@ private theorem hasSum_marcumVerticalKernels {μ x y c : ℝ} (hc : 0 < c) (t : 
     ofReal_natCast, div_pow]
   ring
 
+/-- Summability of the integrated norms in the kernel expansion. -/
 private theorem summable_integral_norm_marcumVerticalTerms {μ x y c : ℝ} (hμ : 0 < μ)
     (hx : 0 ≤ x) (hc : 0 < c) (hc1 : c ≠ 1) :
     Summable (fun n : ℕ => ∫ t : ℝ,
@@ -365,7 +393,11 @@ private theorem summable_integral_norm_marcumVerticalTerms {μ x y c : ℝ} (hμ
   rw [Real.norm_of_nonneg (integral_nonneg (fun _ => norm_nonneg _)), ← integral_const_mul]
   exact integral_mono (hi n) (hK.const_mul _) (hh n)
 
-private theorem marcumP_eq_vertical_integral_all_y {μ x y c : ℝ} (hμ : 0 < μ)
+/-- Contour integral for the noncentral chi-squared distribution: for `μ, x > 0`, real `y` and
+`c > 1` (the line passes to the right of the pole `s = 1`),
+`P_μ(x,y) = -e^{-x-y}/(2π) ∫_{-∞}^{∞} e^{x/s + ys} s^{-μ}/(1 - s) dt` with `s = c + it`
+(Temme (11.67)–(11.69)). -/
+theorem marcumP_eq_vertical_integral {μ x y c : ℝ} (hμ : 0 < μ)
     (hx : 0 < x) (hc : 1 < c) :
     (marcumP μ x y : ℂ) = -exp (-(x : ℂ) - y) / (2 * π) *
       ∫ t : ℝ, marcumVerticalKernel μ x y c t := by
@@ -396,15 +428,18 @@ private theorem marcumP_eq_vertical_integral_all_y {μ x y c : ℝ} (hμ : 0 < �
       rw [tsum_mul_left, hInter, sub_eq_add_neg, exp_add]
       ring
 
+/-- Signed exponential and power factor in the Marcum contour integrand. -/
 private def marcumContourNumerator (μ x y : ℝ) (s : ℂ) : ℂ :=
   -(exp ((x : ℂ) / s + y * s) * s ^ (-(μ : ℂ)))
 
+/-- Separate the numerator and pole of the vertical kernel. -/
 private theorem marcumVerticalKernel_eq_contourNumerator (μ x y c t : ℝ) :
     marcumVerticalKernel μ x y c t =
       marcumContourNumerator μ x y (marcumLine c t) / (marcumLine c t - 1) := by
   simp only [marcumVerticalKernel_def, ← marcumLine_def, marcumContourNumerator, neg_div]
   rw [show 1 - marcumLine c t = -(marcumLine c t - 1) by ring, div_neg]
 
+/-- Holomorphy of the contour numerator in the right half-plane. -/
 private theorem differentiableOn_marcumContourNumerator (μ x y : ℝ) {c d : ℝ} (hc : 0 < c) :
     DifferentiableOn ℂ (marcumContourNumerator μ x y) (re ⁻¹' Icc c d) := by
   intro s hs
@@ -418,6 +453,7 @@ private theorem differentiableOn_marcumContourNumerator (μ x y : ℝ) {c d : �
     hI.cpow_const hSlit
   exact ((hE.cexp.mul hP).neg).differentiableWithinAt
 
+/-- Bound the contour integrand along the horizontal edges. -/
 private theorem norm_marcumContour_horizontal_le {μ x y c d u t : ℝ}
     (hμ : 0 < μ) (hc : 0 < c) (hy : 0 ≤ y) (hu : u ∈ Icc c d) (ht : 0 < |t|) :
     ‖marcumContourNumerator μ x y (marcumLine u t) / (marcumLine u t - 1)‖ ≤
@@ -445,6 +481,7 @@ private theorem norm_marcumContour_horizontal_le {μ x y c d u t : ℝ}
       congr 2
       ring
 
+/-- The horizontal integrals vanish as the contour height tends to infinity. -/
 private theorem tendsto_integral_marcumContour_horizontal {μ x y c d : ℝ}
     (hμ : 0 < μ) (hc : 0 < c) (hy : 0 ≤ y) (hcd : c ≤ d) {l : Filter ℝ}
     (h : Tendsto (fun t : ℝ => |t|) l atTop) :
@@ -463,6 +500,7 @@ private theorem tendsto_integral_marcumContour_horizontal {μ x y c d : ℝ}
       (uIcc_of_le hcd ▸ uIoc_subset_uIcc hu) ht)
   exact H.trans_eq (by simp only [Function.comp_apply]; ring)
 
+/-- Shift the vertical line and account for the pole at one. -/
 private theorem integral_marcumVerticalKernel_shift {μ x y c d : ℝ}
     (hμ : 0 < μ) (hc : 0 < c) (hcl : c < 1) (hd : 1 < d) (hy : 0 ≤ y) :
     (∫ t : ℝ, marcumVerticalKernel μ x y d t) -
@@ -498,7 +536,7 @@ theorem marcumQ_eq_vertical_integral {μ x y c : ℝ} (hμ : 0 < μ)
   have hShift : R - L = -(2 * π * exp ((x : ℂ) + y)) :=
     integral_marcumVerticalKernel_shift hμ hc hc1 (by norm_num) hy.le
   have hP : (marcumP μ x y : ℂ) = -A * R := by
-    simpa only [A, R, neg_div] using marcumP_eq_vertical_integral_all_y (y := y) hμ hx
+    simpa only [A, R, neg_div] using marcumP_eq_vertical_integral (y := y) hμ hx
       (show 1 < (2 : ℝ) by norm_num)
   have hQ : (marcumQ μ x y : ℂ) = 1 - (marcumP μ x y : ℂ) := by
     exact_mod_cast eq_sub_of_add_eq' (marcumP_add_marcumQ μ hx.le y)
@@ -514,16 +552,5 @@ theorem marcumQ_eq_vertical_integral {μ x y c : ℝ} (hμ : 0 < μ)
   change (marcumQ μ x y : ℂ) = A * L
   rw [hQ, hP]
   linear_combination A * hShift - hE
-
-/-- Contour integral for the noncentral chi-squared distribution: for `μ, x, y > 0` and
-`c > 1` (the line passes to the right of the pole `s = 1`),
-`P_μ(x,y) = -e^{-x-y}/(2π) ∫_{-∞}^{∞} e^{x/s + ys} s^{-μ}/(1 - s) dt` with `s = c + it`
-(Temme (11.67)–(11.69)). -/
-theorem marcumP_eq_vertical_integral {μ x y c : ℝ} (hμ : 0 < μ)
-    (hx : 0 < x) (hy : 0 < y) (hc : 1 < c) :
-    (marcumP μ x y : ℂ) = -exp (-(x : ℂ) - y) / (2 * π) *
-      ∫ t : ℝ, marcumVerticalKernel μ x y c t := by
-  clear hy
-  exact marcumP_eq_vertical_integral_all_y hμ hx hc
 
 end DLMF.Statistical

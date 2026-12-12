@@ -927,6 +927,7 @@ uniformly on the central interval.
 
 namespace IncompleteGammaCentral
 
+/-- Approximation error for the phase in the negative central regime. -/
 private theorem negativeCentralPhase_estimate {B a s y : ℝ} (hB : 0 < B) (hs : 0 < s)
     (hs₁ : s ≤ 1) (hsB : s * B ≤ 1 / 2)
     (hsK : s * (2 / 3 * B ^ 3 + 4 * B ^ 4) ≤ 1) (ha : a = 2 / s ^ 2)
@@ -1000,11 +1001,13 @@ private theorem negativeCentralPhase_estimate {B a s y : ℝ} (hB : 0 < B) (hs :
       mul_le_mul (Real.exp_le_exp.mpr hysq) hsum (abs_nonneg _) (Real.exp_nonneg _)
     _ = _ := by unfold K; ring
 
+/-- Central approximation involving the Dawson integral and the oscillatory factor. -/
 private def negativeCentralModel (a y : ℝ) : ℂ :=
   negativeCentralSine a *
     (2 * Real.sqrt π * dawsonF y +
       ((2 / 3 * Real.sqrt (2 * π / a) * (1 - y ^ 2) : ℝ) : ℂ)) * Real.exp (y ^ 2)
 
+/-- Differentiate the negative central approximation. -/
 private theorem hasDerivAt_negativeCentralModel (a y : ℝ) :
     HasDerivAt (negativeCentralModel a)
       (negativeCentralSine a * (2 * Real.sqrt π) *
@@ -1043,6 +1046,7 @@ private theorem hasDerivAt_negativeCentralModel (a y : ℝ) :
         push_cast
         ring
 
+/-- Differentiate the exact negative central expression. -/
 private theorem hasDerivAt_negativeCentralActual {a s y : ℝ} (ha : 0 < a)
     (hs : s = Real.sqrt (2 / a)) (hy : 0 < 1 + s * y) :
     HasDerivAt (fun z => negativeCentralScaled a (a + Real.sqrt (2 * a) * z))

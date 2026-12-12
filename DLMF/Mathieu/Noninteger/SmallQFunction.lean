@@ -87,6 +87,7 @@ private theorem mathieuModeTail_isBigO_zero {F : ℂ → ℤ → ℂ} {M A : ℝ
 /-- The window of modes of distance strictly less than the cutoff. -/
 private def mathieuModeWindow (d : ℕ) : Finset ℤ := Finset.Icc (1 - (d : ℤ)) ((d : ℤ) - 1)
 
+/-- An index belongs to the mode window exactly when its absolute value is below d. -/
 private theorem mem_mathieuModeWindow {m : ℤ} {d : ℕ} :
     m ∈ mathieuModeWindow d ↔ m.natAbs < d := by
   rw [mathieuModeWindow, Finset.mem_Icc, ← Nat.cast_lt (α := ℤ), Int.natCast_natAbs, abs_lt]
@@ -185,6 +186,7 @@ private theorem mathieuModeRatio_sq_sum_sub_quadratic_isBigO_zero {ν : ℂ}
 private def mathieuNormalizationFactor (ν q : ℂ) : ℂ :=
   -(mathieuMeCoeff ν q 0) ^ 2 / (mathieuMeCoeff ν q 0 + 1)
 
+/-- The central coefficient plus one stays nonzero near zero coupling. -/
 private theorem eventually_mathieuMeCoeff_center_add_one_ne_zero {ν : ℂ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     ∀ᶠ q in 𝓝 (0 : ℂ), mathieuMeCoeff ν q 0 + 1 ≠ 0 :=
@@ -204,6 +206,7 @@ private theorem eventually_mathieuMeCoeff_center_sub_one_eq {ν : ℂ}
   field_simp [h₀, h₁]
   ring
 
+/-- The normalization factor is bounded near zero coupling. -/
 private theorem mathieuNormalizationFactor_isBigO_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     mathieuNormalizationFactor ν =O[𝓝 0] (fun q : ℂ => q ^ (0 : ℕ)) := by
   have hC := continuousAt_mathieuMeCoeff_zero hν 0
@@ -225,6 +228,7 @@ private theorem mathieuMeCoeff_center_sub_one_isBigO_zero {ν : ℂ}
       (by filter_upwards [eventually_mathieuMeCoeff_center_sub_one_eq hν] with q hq; exact hq.symm)
       (EventuallyEq.refl _ _)
 
+/-- The normalization factor differs from −1/2 by a quadratic error. -/
 private theorem mathieuNormalizationFactor_add_half_isBigO_zero {ν : ℂ}
     (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     (fun q => mathieuNormalizationFactor ν q + 1 / 2) =O[𝓝 0] (fun q : ℂ => q ^ 2) := by
@@ -269,6 +273,7 @@ private theorem mathieuMeCoeff_center_sub_quadratic_isBigO_zero {ν : ℂ}
 private def mathieuFourierMode (ν z : ℂ) (m : ℤ) : ℂ :=
   Complex.exp (I * (ν + 2 * m) * z)
 
+/-- Exponential growth estimate for a Mathieu Fourier mode. -/
 private theorem norm_mathieuFourierMode_le (ν z : ℂ) (m : ℤ) :
     ‖mathieuFourierMode ν z m‖ ≤
       Real.exp (‖ν‖ * ‖z‖) * Real.exp (2 * ‖z‖) ^ m.natAbs := by
@@ -380,6 +385,7 @@ private theorem mathieuMe_sub_fourier_quadratic_isBigO_zero {ν : ℂ}
   dsimp only [C, e, L, M, B]
   ring
 
+/-- Evaluate the second resolvent power sum. -/
 private theorem mathieuResolventPowerSum_two_eq {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     mathieuResolventPowerSum ν 2 = (ν ^ 2 + 1) / (8 * (ν ^ 2 - 1) ^ 2) := by
   have hp : ν + 1 ≠ 0 := by simpa using mathieuOrder_add_nat_ne_zero hν 1
@@ -390,6 +396,7 @@ private theorem mathieuResolventPowerSum_two_eq {ν : ℂ} (hν : ∀ m : ℤ, (
   field_simp [hp, hm, hs]
   ring
 
+/-- Explicit linear coupling coefficient in terms of neighboring Fourier modes. -/
 private theorem mathieuFourierLinearCoeff_eq {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (z : ℂ) :
     mathieuFourierLinearCoeff ν z =
       -(1 / 4) * (mathieuFourierMode ν z 1 / (ν + 1) - mathieuFourierMode ν z (-1) / (ν - 1)) := by
@@ -401,6 +408,8 @@ private theorem mathieuFourierLinearCoeff_eq {ν : ℂ} (hν : ∀ m : ℤ, (m :
   field_simp [hp, hm]
   ring
 
+/-- Explicit quadratic coupling coefficient in terms of the central and second neighboring modes.
+-/
 private theorem mathieuFourierQuadraticCoeff_eq {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (z : ℂ) :
     mathieuFourierQuadraticCoeff ν z =
       (mathieuFourierMode ν z 2 / ((ν + 1) * (ν + 2)) +

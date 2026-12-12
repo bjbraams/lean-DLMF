@@ -465,6 +465,7 @@ theorem picard_great {f : ℂ → ℂ} {z₀ : ℂ} {r₂ : ℝ} (hr₂ : 0 < r�
 
 /-! ## §1.10(iv) Residue theorem -/
 
+/-- TauCeti’s circular coefficient agrees with the Laurent coefficient at the same radius. -/
 private lemma circleLaurentCoeff_eq_laurentCoeff (f : ℂ → ℂ) (c : ℂ) (r : ℝ) (n : ℤ) :
     TauCeti.circleLaurentCoeff f c r n = laurentCoeff f c r n := by
   simp only [TauCeti.circleLaurentCoeff_def, laurentCoeff_def, smul_eq_mul]
@@ -552,6 +553,7 @@ private lemma tendsto_contourIntegral_of_tendstoUniformlyOn {ι : Type*} {l : Fi
       have he : η * (L + 1) = ε := div_mul_cancel₀ _ (by linarith)
       linarith
 
+/-- Contour integration commutes with finite sums of integrable terms. -/
 private lemma contourIntegral_finsetSum {ι : Type*} {γ : ℝ → ℂ} {a b : ℝ}
     (hγ : TauCeti.IsPiecewiseC1On γ a b) (s : Finset ι) (V : ι → ℂ → ℂ)
     (hV : ∀ i ∈ s, ContinuousOn (V i) (γ '' uIcc a b)) :
@@ -561,6 +563,7 @@ private lemma contourIntegral_finsetSum {ι : Type*} {γ : ℝ → ℂ} {a b : �
     hγ.absolutelyContinuousOnInterval.intervalIntegrable_deriv_of_finiteDimensional.mul_continuousOn
       ((hV i hi).comp hγ.continuousOn (fun _ hz => mem_image_of_mem γ hz))
 
+/-- A complex scalar factors out of a contour integral. -/
 private lemma contourIntegral_const_mul {γ : ℝ → ℂ} {a b : ℝ} {f : ℂ → ℂ} (c : ℂ) :
     contourIntegral γ a b (fun z => c * f z) = c * contourIntegral γ a b f := by
   simp only [contourIntegral_def, smul_eq_mul, ← intervalIntegral.integral_const_mul]
@@ -644,6 +647,7 @@ private def removeLaurentPrincipalParts {S : Finset ℂ} (f : ℂ → ℂ)
   if hz : z ∈ S then regularPartNear A ⟨z, hz⟩ z
   else f z - ∑ j : (↑S : Set ℂ), TauCeti.laurentNegPart (A j) j z
 
+/-- The negative Laurent series is analytic away from its center. -/
 private lemma analyticAt_laurentNegPart_of_ne {S : Finset ℂ} {f : ℂ → ℂ}
     {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ}
     (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))
@@ -651,6 +655,7 @@ private lemma analyticAt_laurentNegPart_of_ne {S : Finset ℂ} {f : ℂ → ℂ}
     AnalyticAt ℂ (TauCeti.laurentNegPart (A s) s) z :=
   (hA s).analyticOnNhd_laurentNegPart z (by rwa [closedBall_zero, mem_compl_iff, mem_singleton_iff])
 
+/-- Subtracting all principal parts gives an analytic extension at each listed singularity. -/
 private lemma analyticAt_removeLaurentPrincipalParts_mem {S : Finset ℂ} {f : ℂ → ℂ}
     {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ} {U : Set ℂ}
     [DecidableEq ℂ] (hr : ∀ s, 0 < r s)
@@ -683,6 +688,7 @@ private lemma analyticAt_removeLaurentPrincipalParts_mem {S : Finset ℂ} {f : �
     simp only [Pi.sub_apply]
     ring
 
+/-- Off the listed poles, subtraction of the principal parts preserves relative continuity. -/
 private lemma continuousWithinAt_removeLaurentPrincipalParts_of_notMem {S : Finset ℂ}
     {f : ℂ → ℂ} {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ} {K : Set ℂ}
     [DecidableEq ℂ] (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))
@@ -699,6 +705,7 @@ private lemma continuousWithinAt_removeLaurentPrincipalParts_of_notMem {S : Fins
   exact (hf.sub hn.continuousAt.continuousWithinAt).congr_of_eventuallyEq
     (he.filter_mono nhdsWithin_le_nhds) (by simp [removeLaurentPrincipalParts, hz])
 
+/-- Subtracting the principal parts preserves differentiability away from their centers. -/
 private lemma differentiableAt_removeLaurentPrincipalParts_of_notMem {S : Finset ℂ}
     {f : ℂ → ℂ} {A : (↑S : Set ℂ) → ℤ → ℂ} {r : (↑S : Set ℂ) → ℝ}
     [DecidableEq ℂ] (hA : ∀ s, TauCeti.HasLaurentSeriesOnAnnulus f (A s) s 0 (ENNReal.ofReal (r s)))

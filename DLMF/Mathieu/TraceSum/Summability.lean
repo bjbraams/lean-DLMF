@@ -26,6 +26,7 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Lower bound for the periodic spectral gap. -/
 private theorem abs_periodicModeGap_ge {q : ℝ} {n k : ℤ} {ρ : ℝ} (hρ : 2 * |q| < ρ)
     (hn : 2 * ρ < |(n : ℝ)|) (hk : k.natAbs ≠ n.natAbs) :
     |(n : ℝ)| / 2 ≤ |periodicMathieuEigenvalue q n - (k : ℝ) ^ 2| := by
@@ -35,6 +36,7 @@ private theorem abs_periodicModeGap_ge {q : ℝ} {n k : ℤ} {ρ : ℝ} (hρ : 2
   rw [abs_sub_comm ((n : ℝ) ^ 2) (periodicMathieuEigenvalue q n)] at hc
   linarith
 
+/-- Estimate Fourier coefficients away from the central periodic mode. -/
 private theorem periodicMode_fourierCoeff_offcenter_le {q : ℝ} {n : ℤ}
     (hn : max 5 (8 * |q| + 2) < |(n : ℝ)|) :
     let c := periodicFourierCoeff (periodicMathieuMode q n)
@@ -86,6 +88,7 @@ private theorem periodicMode_fourierCoeff_offcenter_le {q : ℝ} {n : ℤ}
     _ ≤ (4 * |q| / r) * (4 * ‖c n‖) := mul_le_mul_of_nonneg_left hh (by positivity)
     _ = _ := by ring
 
+/-- Bound the result of eliminating two adjacent modes. -/
 private theorem norm_two_neighbor_elimination_le {q a dl dr : ℝ} {L l c r R : ℂ}
     (hdl : dl ≠ 0) (hdr : dr ≠ 0)
     (he : (a : ℂ) * c = (q : ℂ) * (l + r))
@@ -113,6 +116,7 @@ private theorem norm_two_neighbor_elimination_le {q a dl dr : ℝ} {L l c r R : 
   exact ((norm_add_le (X + Y) Z).trans (add_le_add (norm_add_le X Y) le_rfl)).trans_eq
     (by simp only [X, Y, Z, norm_mul, norm_div, norm_real, Real.norm_eq_abs])
 
+/-- Control the deviation from a square by the neighboring mode estimate. -/
 private theorem abs_sub_sq_of_two_neighbor_bound {q r dl dr a : ℝ} {c L R : ℂ}
     (hr : 0 < r) (hl : r / 2 ≤ |dl|) (hr' : r / 2 ≤ |dr|) (hd : |dl + dr| ≤ 4 * |q| + 10)
     (hp : 0 < ‖c‖) (hcL : ‖L‖ ≤ (16 * |q| / r) * ‖c‖)
@@ -150,6 +154,7 @@ private theorem abs_sub_sq_of_two_neighbor_bound {q r dl dr a : ℝ} {c L R : �
         (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _))
           (sq_nonneg r)) hp.le
 
+/-- Inverse square bound on the difference between the periodic eigenvalue and n². -/
 private theorem abs_sub_sq_periodicMathieuEigenvalue_le {q : ℝ} {n : ℤ}
     (hn : max 5 (8 * |q| + 2) < |(n : ℝ)|) :
     |periodicMathieuEigenvalue q n - (n : ℝ) ^ 2| ≤

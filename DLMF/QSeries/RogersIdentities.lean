@@ -279,6 +279,7 @@ theorem andrewsGordonTerm_def (k : ℕ) (q : ℂ) (v : Fin (k + 1) → ℕ) :
 
 namespace AndrewsGordon
 
+/-- Prepending n preserves antitonicity exactly when n bounds the first entry of the tail. -/
 private theorem antitone_cons_iff {k : ℕ} (n : ℕ) (v : Fin (k + 1) → ℕ) :
     Antitone (Fin.cons n v) ↔ v 0 ≤ n ∧ Antitone v := by
   constructor
@@ -297,9 +298,11 @@ private theorem antitone_cons_iff {k : ℕ} (n : ℕ) (v : Fin (k + 1) → ℕ) 
       · intro hij
         exact hv (Fin.succ_le_succ_iff.mp hij)
 
+/-- Andrews–Gordon summand truncated at n with the extra q-Pochhammer denominator. -/
 private def boundedTerm (q : ℂ) (k n : ℕ) (v : Fin (k + 1) → ℕ) : ℂ :=
   if v 0 ≤ n then andrewsGordonTerm k q v / qPochhammer q q (n - v 0) else 0
 
+/-- Separate the leading quadratic factor from an Andrews–Gordon term. -/
 private theorem term_cons {q : ℂ} {k : ℕ} (n : ℕ) (v : Fin (k + 1) → ℕ) :
     andrewsGordonTerm (k + 1) q (Fin.cons n v) = q ^ (n * n) * boundedTerm q k n v := by
   classical
@@ -310,12 +313,13 @@ private theorem term_cons {q : ℂ} {k : ℕ} (n : ℕ) (v : Fin (k + 1) → ℕ
   simp only [Fin.castSucc_zero, Fin.cons_zero, Fin.cons_succ, hcast, pow_add, pow_two]
   ring
 
+/-- Finite Bailey recursion starting from the unit sequence. -/
 private def beta (q : ℂ) : ℕ → ℕ → ℂ
   | 0, n => if n = 0 then 1 else 0
   | k + 1, n => ∑ j ∈ range (n + 1), q ^ (j * j) * beta q k j / qPochhammer q q (n - j)
 
 /-- The extra constraint on the first coordinate bounds every coordinate. -/
-private theorem boundedTerm_summable (q : ℂ) (k n : ℕ) :
+private theorem summable_boundedTerm (q : ℂ) (k n : ℕ) :
     Summable (boundedTerm q k n) := by
   classical
   refine (hasSum_sum_of_ne_finset_zero (s := Fintype.piFinset (fun _ => range (n + 1)))
@@ -329,6 +333,7 @@ private theorem boundedTerm_summable (q : ℂ) (k n : ℕ) :
   · simp
   · rfl
 
+/-- The bounded sum is the next iterate of the Bailey recursion. -/
 private theorem tsum_boundedTerm (q : ℂ) (k : ℕ) (n : ℕ) :
     (∑' v, boundedTerm q k n v) = beta q (k + 1) n := by
   induction k generalizing n with
@@ -347,7 +352,7 @@ private theorem tsum_boundedTerm (q : ℂ) (k : ℕ) (n : ℕ) :
   | succ k ih =>
     let e := Fin.consEquiv (fun _ : Fin (k + 2) => ℕ)
     have hsum : Summable (fun p => boundedTerm q (k + 1) n (e p)) :=
-      e.summable_iff.mpr (boundedTerm_summable q (k + 1) n)
+      e.summable_iff.mpr (summable_boundedTerm q (k + 1) n)
     rw [← e.tsum_eq (boundedTerm q _ n), hsum.tsum_prod]
     have hf (j : ℕ) : (∑' v : Fin (k + 1) → ℕ,
           boundedTerm q (k + 1) n (e (j, v))) =
@@ -408,6 +413,7 @@ private theorem summable_term {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) :
   · simp only [norm_zero]
     positivity
 
+/-- Sum the quadratic weighting of the Bailey iterates. -/
 private theorem hasSum_weightedBeta {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) :
     HasSum (fun n => q ^ (n * n) * beta q (k + 1) n)
       (∑' v, andrewsGordonTerm (k + 1) q v) := by
@@ -444,6 +450,7 @@ private theorem beta_pair {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) :
     simp only [Nat.add_mul, one_mul, pow_add]
     ring
 
+/-- The degree-zero Andrews–Gordon sum is one. -/
 private theorem term_zero_degree (q : ℂ) :
     HasSum (andrewsGordonTerm 0 q) 1 := by
   have hanti : Antitone (0 : Fin 1 → ℕ) := fun _ _ _ => le_rfl
@@ -459,6 +466,7 @@ private theorem term_zero_degree (q : ℂ) :
       exact hv (funext fun i => by rw [show i = 0 by ext; omega]; exact h)
     simp [andrewsGordonTerm_def, hv, hv']
 
+/-- Quadratic weighting of the initial Bailey sequence gives a sum of one. -/
 private theorem hasSum_weightedBeta_zero_degree (q : ℂ) :
     HasSum (fun n => q ^ (n * n) * beta q 0 n) (∑' v, andrewsGordonTerm 0 q v) := by
   rw [(term_zero_degree q).tsum_eq]
@@ -467,6 +475,7 @@ private theorem hasSum_weightedBeta_zero_degree (q : ℂ) :
   · subst n; simp [beta]
   · simp [beta, hn]
 
+/-- At base zero only the zero tuple contributes to the Andrews–Gordon sum. -/
 private theorem term_zero_base (k : ℕ) :
     HasSum (andrewsGordonTerm k 0) 1 := by
   have hanti : Antitone (0 : Fin (k + 1) → ℕ) := fun _ _ _ => le_rfl

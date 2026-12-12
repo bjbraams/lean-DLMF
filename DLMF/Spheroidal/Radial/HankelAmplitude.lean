@@ -27,6 +27,7 @@ open scoped Real Topology
 
 namespace DLMF.Spheroidal
 
+/-- Preconnectedness of the exterior oscillatory domain. -/
 private lemma isPreconnected_spheroidalRadialOscillatoryDomain {γ : ℂ} (hγ : γ ≠ 0) :
     IsPreconnected (spheroidalRadialOscillatoryDomain γ) := by
   let V := {v : ℂ | Real.log ‖γ‖ < v.re} ∩ ({v : ℂ | -π < v.im} ∩ {v : ℂ | v.im < π})
@@ -56,23 +57,27 @@ private lemma isPreconnected_spheroidalRadialOscillatoryDomain {γ : ℂ} (hγ :
   rw [← he]
   exact hV.isPreconnected.image f (continuous_exp.div_const γ).continuousOn
 
+/-- Subtracting a point of the open unit disk from one avoids the cut. -/
 private lemma one_sub_mem_slitPlane_of_norm_lt_one {u : ℂ} (hu : ‖u‖ < 1) : 1 - u ∈ slitPlane := by
   apply Or.inl
   simp only [sub_re, one_re]
   linarith [Complex.abs_re_le_norm u, le_abs_self u.re]
 
+/-- The base of the radial power avoids the cut outside the unit disk. -/
 private lemma one_sub_zpow_neg_two_mem_slitPlane {z : ℂ} (hz : 1 < ‖z‖) :
     1 - z ^ (-2 : ℤ) ∈ slitPlane := by
   apply one_sub_mem_slitPlane_of_norm_lt_one
   rw [norm_zpow, zpow_neg, zpow_ofNat]
   exact inv_lt_one_of_one_lt₀ (one_lt_pow₀ hz (by decide : 2 ≠ 0))
 
+/-- Every Hankel polynomial has constant term one. -/
 private lemma hankelPolynomial_at_zero (s : ℂ) (N : ℕ) : hankelPolynomial s N 0 = 1 := by
   induction N using Nat.twoStepInduction with
   | zero => rfl
   | one => simp [hankelPolynomial]
   | more N h₀ _h₁ => simp [hankelPolynomial, h₀]
 
+/-- Complex differentiability of the Hankel polynomial. -/
 private lemma differentiable_hankelPolynomial (s : ℂ) (N : ℕ) :
     Differentiable ℂ (hankelPolynomial s N) := by
   induction N using Nat.twoStepInduction with
@@ -85,25 +90,31 @@ private lemma differentiable_hankelPolynomial (s : ℂ) (N : ℕ) :
       fun u => hankelPolynomial s N u + s * (2 * N + 3) * u * hankelPolynomial s (N + 1) u from rfl]
     exact h₀.add ((differentiable_const _ |>.mul differentiable_id).mul h₁)
 
+/-- Weighted contribution from a Hankel polynomial minus its constant term. -/
 private def radialHankelErrorTerm (n m : ℕ) (γ2 : ℝ) (s u : ℂ) (k : ℤ) : ℂ :=
   (spheroidalCoeffNeg n m γ2 k : ℂ) * (-1 : ℂ) ^ k *
     (hankelPolynomial s ((n : ℤ) + 2 * k).toNat u - 1)
 
+/-- Normalized radial Hankel amplitude as a function of reciprocal argument. -/
 private def radialHankelAmplitude (n m : ℕ) (γ s u : ℂ) : ℂ :=
   (1 - (γ * u) ^ 2) ^ ((m : ℂ) / 2) *
     (1 + (∑' k : ℤ, radialHankelErrorTerm n m (γ ^ 2).re s u k) / spheroidalANeg n m (γ ^ 2).re)
 
+/-- The normalized Hankel amplitude equals one at the origin. -/
 private lemma radialHankelAmplitude_at_zero (n m : ℕ) (γ s : ℂ) :
     radialHankelAmplitude n m γ s 0 = 1 := by
   simp [radialHankelAmplitude, radialHankelErrorTerm, hankelPolynomial_at_zero]
 
+/-- Disk radius for the reciprocal-argument amplitude. -/
 private def radialHankelAmplitudeRadius (γ : ℂ) : ℝ := (2 * ‖γ‖)⁻¹
 
+/-- A nonzero scale gives a positive disk radius. -/
 private lemma radialHankelAmplitudeRadius_pos {γ : ℂ} (hγ : γ ≠ 0) :
     0 < radialHankelAmplitudeRadius γ := by
   dsimp [radialHankelAmplitudeRadius]
   positivity
 
+/-- Summability of the amplitude majorant. -/
 private lemma summable_radialHankelAmplitudeMajorant {n m : ℕ} (hmn : m ≤ n) {γ : ℂ}
     (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     let R := radialHankelAmplitudeRadius γ
@@ -118,6 +129,7 @@ private lemma summable_radialHankelAmplitudeMajorant {n m : ℕ} (hmn : m ≤ n)
   field_simp
   nlinarith [sq_pos_of_ne_zero hγ0]
 
+/-- Uniform disk estimate for each Hankel error term. -/
 private lemma norm_radialHankelErrorTerm_le_of_norm_le (n m : ℕ) {γ2 : ℝ} {s u : ℂ} {R : ℝ}
     (hs : ‖s‖ = 1) (hu : ‖u‖ ≤ R) (k : ℤ) :
     ‖radialHankelErrorTerm n m γ2 s u k‖ ≤ |spheroidalCoeffNeg n m γ2 k| *
@@ -132,6 +144,7 @@ private lemma norm_radialHankelErrorTerm_le_of_norm_le (n m : ℕ) {γ2 : ℝ} {
   exact mul_le_mul_of_nonneg_left hu
     (mul_nonneg (sq_nonneg _) (hankelPolynomialMajorant_pos hR _).le)
 
+/-- Holomorphy of the amplitude in its disk of convergence. -/
 private lemma differentiableOn_radialHankelAmplitude {n m : ℕ} (hmn : m ≤ n) {γ : ℂ}
     (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) {s : ℂ} (hs : ‖s‖ = 1) :
     DifferentiableOn ℂ (radialHankelAmplitude n m γ s)
@@ -159,6 +172,7 @@ private lemma differentiableOn_radialHankelAmplitude {n m : ℕ} (hmn : m ≤ n)
     exact (hd.hasDerivAt.cpow_const hb').differentiableAt.differentiableWithinAt
   exact hP.mul ((hE.div_const _).const_add _)
 
+/-- Simplify the phase of a shifted radial Hankel wave. -/
 private lemma radialHankel_phase {s : ℂ} (hs : (-s) ^ 2 = -1) {ν n : ℕ} {k : ℤ}
     (hν : (ν : ℤ) = (n : ℤ) + 2 * k) :
     (-s) ^ (ν + 1) = (-s) ^ (n + 1) * (-1 : ℂ) ^ k := by
@@ -167,8 +181,10 @@ private lemma radialHankel_phase {s : ℂ} (hs : (-s) ^ 2 = -1) {ν n : ℕ} {k 
     show ((ν + 1 : ℕ) : ℤ) = ((n + 1 : ℕ) : ℤ) + 2 * k by push_cast; omega,
     zpow_add₀ hs0, zpow_mul, zpow_ofNat, hs]
 
+/-- Leading exponential wave divided by its argument with degree-dependent phase. -/
 private def radialHankelLeading (n : ℕ) (s w : ℂ) : ℂ := (-s) ^ (n + 1) * (exp (s * w) / w)
 
+/-- Sum of the coefficients of the leading wave. -/
 private lemma hasSum_radialHankelCoefficient {n m : ℕ} (hmn : m ≤ n) {γ : ℂ}
     (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     HasSum (fun k : ℤ =>
@@ -186,6 +202,7 @@ private lemma hasSum_radialHankelCoefficient {n m : ℕ} (hmn : m ≤ n) {γ : �
   simp only [Real.norm_eq_abs, abs_mul, abs_zpow, abs_neg, abs_one, one_zpow, one_mul]
   exact le_mul_of_one_le_right (abs_nonneg _) (one_le_mul_of_one_le_of_one_le hN hB)
 
+/-- Complex Hankel representation of the oscillatory radial functions. -/
 private lemma spheroidalRadial_hankel_eq_complex {j n m : ℕ}
     (hj : j = 3 ∨ j = 4) (hmn : m ≤ n) {γ z : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0)
     (hz : 2 ≤ ‖z‖) (hslit : γ * z ∈ slitPlane) :
@@ -233,6 +250,7 @@ private lemma spheroidalRadial_hankel_eq_complex {j n m : ℕ}
   rw [hS.tsum_eq]
   ring
 
+/-- Factor out the leading wave to recover the radial amplitude. -/
 private lemma spheroidalRadial_eq_radialHankelAmplitude {j n m : ℕ}
     (hj : j = 3 ∨ j = 4) (hmn : m ≤ n) {γ z : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0)
     (hz : 2 < ‖z‖) (hslit : γ * z ∈ slitPlane) :
@@ -259,6 +277,7 @@ private lemma spheroidalRadial_eq_radialHankelAmplitude {j n m : ℕ}
   simp only [L, radialHankelLeading, div_eq_mul_inv, ← show u = (γ * z)⁻¹ from rfl]
   field_simp [hA0]
 
+/-- The reciprocal scaled argument belongs to the amplitude disk. -/
 private lemma norm_radialHankelInverse_lt_radius {γ z : ℂ} (hγ : γ ≠ 0) (hz : 2 < ‖z‖) :
     ‖(γ * z)⁻¹‖ < radialHankelAmplitudeRadius γ := by
   rw [norm_inv, norm_mul, radialHankelAmplitudeRadius]
@@ -266,6 +285,7 @@ private lemma norm_radialHankelInverse_lt_radius {γ z : ℂ} (hγ : γ ≠ 0) (
   exact inv_lt_inv₀ (by positivity) (by positivity) |>.mpr
     (by simpa [mul_comm] using mul_lt_mul_of_pos_left hz hγ0)
 
+/-- Differentiate the radial wave through its reciprocal-argument amplitude. -/
 private lemma hasDerivAt_spheroidalRadial_of_radialHankelAmplitude {j n m : ℕ}
     (hj : j = 3 ∨ j = 4) (hmn : m ≤ n) {γ z : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0)
     (hz : 2 < ‖z‖) (hslit : γ * z ∈ slitPlane) :
@@ -300,12 +320,14 @@ private lemma hasDerivAt_spheroidalRadial_of_radialHankelAmplitude {j n m : ℕ}
     filter_upwards [hN,hS] with w hw hw'
     exact spheroidalRadial_eq_radialHankelAmplitude hj hmn hγ hγ2 hw hw'
 
+/-- Weighted Wronskian expressed through the two amplitudes in reciprocal coordinates. -/
 private def radialHankelWronskianAtInverse (n m : ℕ) (γ u : ℂ) : ℂ :=
   let F := radialHankelAmplitude n m γ I
   let G := radialHankelAmplitude n m γ (-I)
   γ * (u ^ 2 - (γ ^ 2)⁻¹) *
     (-2 * I * F u * G u + u ^ 2 * (deriv F u * G u - F u * deriv G u))
 
+/-- Continuity of the amplitude Wronskian at the origin. -/
 private lemma continuousAt_radialHankelWronskianAtInverse {n m : ℕ} (hmn : m ≤ n) {γ : ℂ}
     (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     ContinuousAt (radialHankelWronskianAtInverse n m γ) 0 := by
@@ -320,6 +342,7 @@ private lemma continuousAt_radialHankelWronskianAtInverse {n m : ℕ} (hmn : m �
   unfold radialHankelWronskianAtInverse
   fun_prop
 
+/-- Express the weighted Wronskian of kinds three and four through the amplitudes. -/
 private lemma weighted_wronskian_spheroidalRadial_three_four_eq {n m : ℕ} (hmn : m ≤ n) {γ z : ℂ}
     (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) (hz : 2 < ‖z‖) (hslit : γ * z ∈ slitPlane) :
     (1 - z ^ 2) * (spheroidalRadial 3 n m z γ * deriv (fun z => spheroidalRadial 4 n m z γ) z -
@@ -360,12 +383,14 @@ private lemma weighted_wronskian_spheroidalRadial_three_four_eq {n m : ℕ} (hmn
         (-2 * I * F u * G u + u ^ 2 * (deriv F u * G u - F u * deriv G u)) := by ring
     _ = _ := by rw [hab, hef, hu, one_mul, one_mul]; rfl
 
+/-- The limiting Wronskian at zero is twice the imaginary unit divided by the scale. -/
 private lemma radialHankelWronskianAtInverse_zero {n m : ℕ} {γ : ℂ} (hγ : γ ≠ 0) :
     radialHankelWronskianAtInverse n m γ 0 = 2 * I / γ := by
   simp only [radialHankelWronskianAtInverse, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow, radialHankelAmplitude_at_zero, zero_sub, mul_one, zero_mul, add_zero]
   field_simp [hγ]
 
+/-- Limit of the Wronskian in reciprocal coordinates. -/
 private lemma tendsto_radialHankelWronskianAtInverse {n m : ℕ} (hmn : m ≤ n) {γ : ℂ}
     (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     Tendsto (fun u : ℝ => radialHankelWronskianAtInverse n m γ u) (𝓝[>] 0) (𝓝 (2 * I / γ)) := by
@@ -375,6 +400,7 @@ private lemma tendsto_radialHankelWronskianAtInverse {n m : ℕ} (hmn : m ≤ n)
   simpa only [radialHankelWronskianAtInverse_zero hγ, Function.comp_def] using
     (continuousAt_radialHankelWronskianAtInverse hmn hγ hγ2).tendsto.comp hc
 
+/-- Recover membership in the oscillatory domain from the inverse argument. -/
 private lemma mem_spheroidalRadialOscillatoryDomain_of_inv {γ : ℂ} (hγ : γ ≠ 0) {u : ℝ}
     (hu : 0 < u) (hsmall : u < radialHankelAmplitudeRadius γ) :
     2 < ‖(γ * (u : ℂ))⁻¹‖ ∧ γ * (γ * (u : ℂ))⁻¹ ∈ slitPlane := by

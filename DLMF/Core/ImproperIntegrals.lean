@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Core.Basic
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Arithmetic of improper integrals
@@ -13,6 +14,7 @@ public import DLMF.Core.Basic
 Addition, multiplication by constants, and congruence preserve the finite
 integrability and convergence of right-tail improper integrals. Multiplication by a
 constant and translation preserve convergence of whole-line improper integrals.
+`HasIntegralAtTop.eq_integral_Ioi` identifies an integrable tail with its improper limit.
 -/
 
 public noncomputable section
@@ -21,6 +23,11 @@ open Filter Set MeasureTheory
 open scoped Topology Interval
 
 namespace DLMF.Core
+
+/-- A convergent improper integral of an integrable function is its Lebesgue integral. -/
+theorem HasIntegralAtTop.eq_integral_Ioi {f : ℝ → ℂ} {a : ℝ} {v : ℂ}
+    (h : HasIntegralAtTop f a v) (hi : IntegrableOn f (Ioi a)) : ∫ t in Ioi a, f t = v :=
+  tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi a hi tendsto_id) h.tendsto
 
 /-- Convergent improper integrals add. -/
 theorem HasIntegralAtTop.add {f g : ℝ → ℂ} {a : ℝ} {u v : ℂ}

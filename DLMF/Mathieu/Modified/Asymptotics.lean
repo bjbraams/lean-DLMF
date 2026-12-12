@@ -115,12 +115,15 @@ private theorem operator_partialSum {σ a h z : ℂ} (hb : phaseCoefficient σ h
 /-- The order `N` exponential weight on the right half-plane. -/
 private def weight (N : ℕ) (z : ℂ) : ℝ := Real.exp (-(N : ℝ) * z.re)
 
+/-- The weight of order N is the Nth power of the first weight. -/
 private theorem weight_eq_pow (N : ℕ) (z : ℂ) : weight N z = Real.exp (-z.re) ^ N := by
   rw [weight, show -(N : ℝ) * z.re = (N : ℝ) * (-z.re) by ring, Real.exp_nat_mul]
 
+/-- Multiplying weights adds their orders. -/
 private theorem weight_mul (m n : ℕ) (z : ℂ) : weight m z * weight n z = weight (m + n) z := by
   simp only [weight_eq_pow, pow_add]
 
+/-- A higher order weight is bounded by a lower order weight at infinity. -/
 private theorem isBigO_weight_of_le {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     {m n : ℕ} (hmn : m ≤ n) : weight n =O[l] weight m := by
   apply IsBigO.of_bound 1
@@ -129,18 +132,21 @@ private theorem isBigO_weight_of_le {l : Filter ℂ} (hre : Tendsto Complex.re l
     Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_exp]
   gcongr
 
+/-- Every positive order weight tends to zero. -/
 private theorem tendsto_weight {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) {N : ℕ}
     (hN : 0 < N) : Tendsto (weight N) l (𝓝 0) := by
   have ht := hre.const_mul_atTop (show 0 < (N : ℝ) from by exact_mod_cast hN)
   change Tendsto (fun z : ℂ => Real.exp (-(N : ℝ) * z.re)) l (𝓝 0)
   simpa only [Function.comp_def, ← neg_mul] using Real.tendsto_exp_neg_atTop_nhds_zero.comp ht
 
+/-- The exponential of the negated argument tends to zero. -/
 private theorem tendsto_exp_neg_re {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
     Tendsto (fun z : ℂ => exp (-z)) l (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
   simpa only [Function.comp_def, Complex.norm_exp, Complex.neg_re] using
     Real.tendsto_exp_neg_atTop_nhds_zero.comp hre
 
+/-- Factor cosh z plus one using exponentials. -/
 private theorem cosh_add_one_eq (z : ℂ) :
     cosh z + 1 = exp z * (1 + exp (-z)) ^ 2 / 2 := by
   have h := calc
@@ -149,6 +155,7 @@ private theorem cosh_add_one_eq (z : ℂ) :
   rw [Complex.cosh]
   linear_combination -(exp (-z) + 2) / 2 * h
 
+/-- Factor the asymptotic scale into a bounded factor and a decaying exponential. -/
 private theorem scale_eq (σ h z : ℂ) :
     scale σ h z = ((-phaseCoefficient σ h)⁻¹ / (1 + exp (-z)) ^ 2) * exp (-z) := by
   rw [scale, cosh_add_one_eq, show -2 * phaseCoefficient σ h *
@@ -156,6 +163,7 @@ private theorem scale_eq (σ h z : ℂ) :
         (-phaseCoefficient σ h) * (1 + exp (-z)) ^ 2 * exp z by ring,
     mul_inv, mul_inv, Complex.exp_neg, div_eq_mul_inv]
 
+/-- Limit of the scale after removing its decaying exponential. -/
 private theorem tendsto_scale_factor {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     (σ h : ℂ) : Tendsto (fun z : ℂ => (-phaseCoefficient σ h)⁻¹ / (1 + exp (-z)) ^ 2)
       l (𝓝 ((-phaseCoefficient σ h)⁻¹)) := by
@@ -163,15 +171,18 @@ private theorem tendsto_scale_factor {l : Filter ℂ} (hre : Tendsto Complex.re 
   simpa only [Pi.div_def, add_zero, one_pow, div_one] using
     (tendsto_const_nhds (x := (-phaseCoefficient σ h)⁻¹)).div (ht.pow 2) (by simp)
 
+/-- The asymptotic scale tends to zero. -/
 private theorem tendsto_scale {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) (σ h : ℂ) :
     Tendsto (scale σ h) l (𝓝 0) := by
   simpa only [mul_zero] using
     ((tendsto_scale_factor hre σ h).mul (tendsto_exp_neg_re hre)).congr
       (fun z => (scale_eq σ h z).symm)
 
+/-- The first weight is the norm of the decaying exponential. -/
 private theorem weight_one_eq_norm_exp (z : ℂ) : weight 1 z = ‖exp (-z)‖ := by
   simp [weight, norm_exp]
 
+/-- Powers of the scale are bounded by the corresponding weights. -/
 private theorem isBigO_scale_pow_weight {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     (σ h : ℂ) (N : ℕ) : (fun z => scale σ h z ^ N) =O[l] weight N := by
   have hbound := (tendsto_scale_factor hre σ h).isBigO_one ℂ |>.mul
@@ -181,6 +192,7 @@ private theorem isBigO_scale_pow_weight {l : Filter ℂ} (hre : Tendsto Complex.
   refine (hO.pow N).norm_right.congr_right (fun z => ?_)
   rw [norm_pow, ← weight_one_eq_norm_exp, weight_eq_pow, weight_eq_pow, pow_one]
 
+/-- Bound the weights by the corresponding powers of the scale. -/
 private theorem isBigO_weight_scale_pow {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     {σ h : ℂ} (hb : phaseCoefficient σ h ≠ 0) (N : ℕ) :
     weight N =O[l] (fun z => scale σ h z ^ N) := by
@@ -197,6 +209,7 @@ private theorem isBigO_weight_scale_pow {l : Filter ℂ} (hre : Tendsto Complex.
   refine (hO.pow N).norm_left.congr_left (fun z => ?_)
   rw [norm_pow, ← weight_one_eq_norm_exp, weight_eq_pow, weight_eq_pow, pow_one]
 
+/-- Express the drift times the decaying exponential using negative exponentials. -/
 private theorem drift_mul_exp_neg_eq {σ h z : ℂ} (hz : 0 < z.re) : drift σ h z * exp (-z) =
     phaseCoefficient σ h * (1 - exp (-z) ^ 2) -
       exp (-z) * (1 - exp (-z)) / (1 + exp (-z)) := by
@@ -213,6 +226,7 @@ private theorem drift_mul_exp_neg_eq {σ h z : ℂ} (hz : 0 < z.re) : drift σ h
   rw [hr, Complex.sinh]
   linear_combination phaseCoefficient σ h * hE
 
+/-- The exponentially rescaled drift tends to the phase coefficient. -/
 private theorem tendsto_drift_mul_exp_neg {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     (σ h : ℂ) :
     Tendsto (fun z => drift σ h z * exp (-z)) l (𝓝 (phaseCoefficient σ h)) := by
@@ -225,6 +239,7 @@ private theorem tendsto_drift_mul_exp_neg {l : Filter ℂ} (hre : Tendsto Comple
   rw [drift_mul_exp_neg_eq hz]
   rfl
 
+/-- The reciprocal drift is bounded by the first weight. -/
 private theorem isBigO_inv_drift {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     {σ h : ℂ} (hb : phaseCoefficient σ h ≠ 0) :
     (fun z => (drift σ h z)⁻¹) =O[l] weight 1 := by
@@ -234,11 +249,13 @@ private theorem isBigO_inv_drift {l : Filter ℂ} (hre : Tendsto Complex.re l at
     (fun z => (weight_one_eq_norm_exp z).symm)
   rw [mul_inv, inv_mul_cancel_right₀ (exp_ne_zero _)]
 
+/-- The drift is eventually nonzero. -/
 private theorem eventually_drift_ne_zero {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     {σ h : ℂ} (hb : phaseCoefficient σ h ≠ 0) : ∀ᶠ z in l, drift σ h z ≠ 0 := by
   filter_upwards [(tendsto_drift_mul_exp_neg hre σ h).eventually (eventually_ne_nhds hb)] with z hz
   exact fun h => hz (by rw [h, zero_mul])
 
+/-- The transformed potential is asymptotically bounded. -/
 private theorem isBigO_potential_one {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     (σ a h : ℂ) : potential σ a h =O[l] (fun _ => (1 : ℝ)) := by
   have h := (tendsto_scale hre σ h).const_mul (2 * phaseCoefficient σ h) |>.const_add
@@ -247,6 +264,7 @@ private theorem isBigO_potential_one {l : Filter ℂ} (hre : Tendsto Complex.re 
 
 open HankelExpansion
 
+/-- Estimate the differential equation residual of a truncated expansion. -/
 private theorem isBigO_operator_partialSum {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     {σ a h : ℂ} (hb : phaseCoefficient σ h ≠ 0) (n : ℕ) :
     operator σ a h (partialSum σ a h (n + 1)) =O[l] weight n := by
@@ -260,6 +278,7 @@ private theorem isBigO_operator_partialSum {l : Filter ℂ} (hre : Tendsto Compl
   filter_upwards [hre.eventually (eventually_gt_atTop (0 : ℝ))] with z hz
   exact (operator_partialSum hb hz n).symm
 
+/-- Express the parameter sector in logarithmic coordinates as a half strip. -/
 private theorem parameterSector_eq_halfStrip (first : Bool) (h : ℂ) (δ : ℝ) :
     parameterSector first h δ = comap Complex.re atTop ⊓
       𝓟 {z : ℂ | |z.im - (sign first * π / 2 - Complex.arg h)| ≤ 3 * π / 2 - δ} := by
@@ -270,6 +289,7 @@ private theorem parameterSector_eq_halfStrip (first : Bool) (h : ℂ) (δ : ℝ)
   rw [abs_le]
   constructor <;> rintro ⟨hl, hu⟩ <;> exact ⟨by linarith, by linarith⟩
 
+/-- A holomorphic derivative retains the weight estimate on smaller sectors. -/
 private theorem isBigO_deriv_weight {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f {z : ℂ | 0 < z.re}) (first : Bool) (h : ℂ) (N : ℕ)
     (hO : ∀ δ > 0, f =O[parameterSector first h δ] weight N) :
@@ -280,6 +300,7 @@ private theorem isBigO_deriv_weight {f : ℂ → ℂ}
   exact Complex.isBigO_deriv_exp_halfStrip (by linarith : 3 * π / 2 - δ < 3 * π / 2 - δ / 2)
     (N : ℝ) (hf.mono (fun _ hz => hz.1)) ht
 
+/-- Advance the normalized remainder estimate by one term. -/
 private theorem normalized_sub_partialSum_succ {ν h : ℂ} (hadm : ModMathieuAdmissible ν h)
     (hh : h ≠ 0) (first : Bool) (N : ℕ) :
     ∀ δ > 0,
@@ -357,6 +378,7 @@ private theorem normalized_sub_partialSum_succ {ν h : ℂ} (hadm : ModMathieuAd
     exact Complex.isBigO_exp_halfStrip_of_deriv (by positivity : 0 < ((n + 1 + 1 : ℕ) : ℝ))
       hgA.differentiableOn hlim hgderiv
 
+/-- Asymptotic expansion of the selected modified Mathieu solution. -/
 private theorem modMathieuM_hasAsymptoticExpansion {ν h : ℂ} (hadm : ModMathieuAdmissible ν h)
     (hh : h ≠ 0) (first : Bool) {δ : ℝ} (hδ : 0 < δ) :
     HasAsymptoticExpansion (parameterSector first h δ)

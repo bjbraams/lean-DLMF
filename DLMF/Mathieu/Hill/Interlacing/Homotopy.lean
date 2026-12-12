@@ -31,8 +31,10 @@ open scoped Real InnerProductSpace ComplexConjugate Topology NNReal
 
 namespace DLMF.Mathieu
 
+/-- Linear deformation from the zero potential to Q. -/
 private def hillScaled (Q : ℝ → ℝ) (t : ℝ) (x : ℝ) : ℝ := t * Q x
 
+/-- Real scaling preserves the Hill potential hypotheses. -/
 private theorem isHillPotential_scaled {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (t : ℝ) :
     IsHillPotential (fun x => (hillScaled Q t x : ℂ)) := by
@@ -44,6 +46,7 @@ private theorem isHillPotential_scaled {Q : ℝ → ℝ}
   · simp only [hillScaled, ofReal_mul, intervalIntegral.integral_const_mul, hQ.integral_eq_zero,
       mul_zero]
 
+/-- The potential operator scales linearly with the potential. -/
 private theorem hillPotentialOperator_scaled {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (t : ℝ) :
     hillPotentialOperator (hillPotentialLoop (isHillPotential_scaled hQ t)) =
@@ -57,6 +60,7 @@ private theorem hillPotentialOperator_scaled {Q : ℝ → ℝ}
       hillScaled, ofReal_mul, smul_eq_mul]
   simp only [hillPotentialOperator, he, map_smul, CircleSobolev.multiplicationOperator_smul]
 
+/-- Estimate the quadratic form difference for two scaling parameters. -/
 private theorem hillScaled_operator_diff_le {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (t s : ℝ) (a : HillSobolev 2) :
     (⟪hillSobolevL2Inclusion a, hillUnshiftedOperator (isHillPotential_scaled hQ t) a -
@@ -86,6 +90,7 @@ private theorem hillScaled_operator_diff_le {Q : ℝ → ℝ}
         (norm_nonneg _)
     _ = _ := by ring
 
+/-- Continuity of each ordered eigenvalue along the scaling deformation. -/
 private theorem continuous_hillValue_scaled {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (p : Bool × ℕ) :
     Continuous (fun t => hillValue (hillScaled Q t) p) := by
@@ -104,6 +109,7 @@ private theorem continuous_hillValue_scaled {Q : ℝ → ℝ}
     constructor <;> linarith
   exact hL.continuous
 
+/-- Strict ordering between multiplier classes persists from the free problem. -/
 private theorem hillValue_lt_of_free_lt {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {p r : Bool × ℕ}
     (hs : p.1 ≠ r.1) (hzero : hillValue (fun _ : ℝ => 0) p < hillValue (fun _ : ℝ => 0) r) :
@@ -121,13 +127,16 @@ private theorem hillValue_lt_of_free_lt {Q : ℝ → ℝ}
   obtain ⟨t, -, ht⟩ := intermediate_value_Icc zero_le_one hc.continuousOn ⟨h₀, h₁⟩
   exact hs (hillSign_eq_of_value_eq (isHillPotential_scaled hQ t) (sub_eq_zero.mp ht))
 
+/-- Identify the periodic entries of the combined enumeration. -/
 private theorem hillValue_eq_periodic (Q : ℝ → ℝ) (k : ℕ) :
     hillValue Q (false, k) = hillPeriodicEigenvalue Q k := rfl
 
+/-- Identify the antiperiodic entries of the combined enumeration. -/
 private theorem hillValue_eq_antiperiodic (Q : ℝ → ℝ) (k : ℕ) :
     hillValue Q (true, k) = hillAntiperiodicEigenvalue Q (k + 1) := by
   simp [hillValue, hillAntiperiodicEigenvalue, hillSign]
 
+/-- Deduce Hill interlacing by comparison along the deformation. -/
 private theorem hill_interlacing_of_comparison {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (k : ℕ) :
     hillPeriodicEigenvalue Q (2 * k) < hillAntiperiodicEigenvalue Q (2 * k + 1) ∧
@@ -136,9 +145,9 @@ private theorem hill_interlacing_of_comparison {Q : ℝ → ℝ}
       hillPeriodicEigenvalue Q (2 * k + 1) ≤ hillPeriodicEigenvalue Q (2 * k + 2) := by
   have hfree := hillFreeValue_interlace k
   have h₁ := hillValue_lt_of_free_lt hQ (by decide : false ≠ true) hfree.1
-  have h₂ := hillValue_monotone hQ true (show 2 * k ≤ 2 * k + 1 by omega)
+  have h₂ := monotone_hillValue hQ true (show 2 * k ≤ 2 * k + 1 by omega)
   have h₃ := hillValue_lt_of_free_lt hQ (by decide : true ≠ false) hfree.2
-  have h₄ := hillValue_monotone hQ false (show 2 * k + 1 ≤ 2 * k + 2 by omega)
+  have h₄ := monotone_hillValue hQ false (show 2 * k + 1 ≤ 2 * k + 2 by omega)
   exact ⟨by simpa only [hillValue_eq_periodic, hillValue_eq_antiperiodic] using h₁,
     by simpa only [hillValue_eq_antiperiodic] using h₂,
     by simpa only [hillValue_eq_periodic, hillValue_eq_antiperiodic] using h₃,

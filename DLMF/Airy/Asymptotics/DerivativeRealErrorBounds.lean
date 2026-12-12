@@ -315,7 +315,7 @@ private lemma DerivativeRemainders.J_bound {N : ℕ} (hN : 1 ≤ N) {X θ : ℝ}
     have := StieltjesRemainder.integrableOn_rpow_exp (m := ((N - 1 : ℕ) : ℝ))
       (by have := (N - 1 : ℕ).cast_nonneg (α := ℝ); linarith) one_pos
     simpa using this
-  have hprod := laplaceChi_prod_integrable hm airyDerivLaplace continuous_airyDerLaplace.measurable
+  have hprod := integrable_laplaceChi_prod hm airyDerivLaplace continuous_airyDerLaplace.measurable
     (fun v _ => airyDerivLaplace_nonneg v) (fun r hr => integrableOn_airyDerLaplace_exp hr)
     (hMomN1.congr_fun (fun r (hr : 0 < r) => by
       change r ^ (N - 1) * DerivativeRemainders.density r = _

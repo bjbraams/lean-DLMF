@@ -118,10 +118,9 @@ private theorem log_norm_iteratedErfc_eq {n : ℕ} (hn : 0 < n) (z : ℝ)
     Real.log_div hz.ne' hS.ne']
   ring
 
-/-- The precise logarithmic separation of repeated Gaussian tails,
-Temme §13.3, Example 6. The hypothesis `0 < z` is retained from the source,
-although the limit formula holds for all real `z`. -/
-theorem Real.tendsto_log_norm_iteratedErfc_div_reflected_order {z : ℝ} (hz : 0 < z) :
+/-- The logarithmic separation of repeated Gaussian tails in Temme §13.3, Example 6
+extends to all real arguments, including zero and negative arguments. -/
+theorem Real.tendsto_log_norm_iteratedErfc_div_reflected_order (z : ℝ) :
     Tendsto (fun n : ℕ => Real.log ‖iteratedErfc n z / iteratedErfc n (-z)‖ /
       Real.sqrt n) atTop (𝓝 (-2 * z * Real.sqrt 2)) := by
   have hs : Tendsto (fun n : ℕ => Real.sqrt n) atTop atTop :=
@@ -148,7 +147,7 @@ theorem Real.tendsto_iteratedErfc_div_reflected_order {z : ℝ} (hz : 0 < z) :
     Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
   have hneg : -2 * z * Real.sqrt 2 < 0 := by
     nlinarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]
-  have h := hs.atTop_mul_neg hneg (Real.tendsto_log_norm_iteratedErfc_div_reflected_order hz)
+  have h := hs.atTop_mul_neg hneg (Real.tendsto_log_norm_iteratedErfc_div_reflected_order z)
   have hl : Tendsto (fun n : ℕ => Real.log ‖iteratedErfc n z / iteratedErfc n (-z)‖)
       atTop atBot := h.congr' (by
         filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn

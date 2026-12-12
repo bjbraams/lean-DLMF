@@ -74,24 +74,30 @@ namespace HermiteExtrema
 
 open TauCeti (hermiteFunction)
 
+/-- Ladder coefficient coupling consecutive Hermite functions. -/
 private def ladderCoefficient (n : ℕ) : ℝ := Real.sqrt (2 * ((n : ℝ) + 1))
 
+/-- The Hermite ladder coefficient is positive. -/
 private theorem ladderCoefficient_pos (n : ℕ) : 0 < ladderCoefficient n := by
   unfold ladderCoefficient
   positivity
 
+/-- The Hermite ladder coefficients increase with the index. -/
 private theorem ladderCoefficient_mono : Monotone ladderCoefficient := by
   intro m n hmn
   apply Real.sqrt_le_sqrt
   have h : (m : ℝ) ≤ n := by exact_mod_cast hmn
   linarith
 
+/-- Hermite function multiplied by a real scalar. -/
 private def signedFunction (n : ℕ) (s x : ℝ) : ℝ := s * hermiteFunction n x
 
+/-- A scaled Hermite function is continuous. -/
 private theorem continuous_signedFunction (n : ℕ) (s : ℝ) :
     Continuous (signedFunction n s) :=
   (TauCeti.continuous_hermiteFunction n).const_mul s
 
+/-- Derivative in terms of the next scaled Hermite function. -/
 private theorem hasDerivAt_signedFunction (n : ℕ) (s x : ℝ) :
     HasDerivAt (signedFunction n s)
       (x * signedFunction n s x - ladderCoefficient n * signedFunction (n + 1) s x) x := by
@@ -102,6 +108,7 @@ private theorem hasDerivAt_signedFunction (n : ℕ) (s x : ℝ) :
   unfold ladderCoefficient signedFunction
   linear_combination -s * he
 
+/-- Derivative of the next scaled Hermite function in terms of its predecessor. -/
 private theorem hasDerivAt_signedFunction_succ (n : ℕ) (s x : ℝ) :
     HasDerivAt (signedFunction (n + 1) s)
       (ladderCoefficient n * signedFunction n s x - x * signedFunction (n + 1) s x) x := by
@@ -113,6 +120,7 @@ private theorem hasDerivAt_signedFunction_succ (n : ℕ) (s x : ℝ) :
   simp only [ladderCoefficient, signedFunction, Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel]
   linear_combination s * he
 
+/-- Three-term recurrence for scaled Hermite functions. -/
 private theorem signedFunction_recurrence (n : ℕ) (s x : ℝ) :
     ladderCoefficient (n + 1) * signedFunction (n + 2) s x +
       ladderCoefficient n * signedFunction n s x = 2 * x * signedFunction (n + 1) s x := by
@@ -120,16 +128,20 @@ private theorem signedFunction_recurrence (n : ℕ) (s x : ℝ) :
   have h₂ := (hasDerivAt_signedFunction_succ n s x).deriv
   linear_combination h₁ - h₂
 
+/-- Three-term recurrence for the normalized Hermite functions. -/
 private theorem hermiteFunction_recurrence (n : ℕ) (x : ℝ) :
     ladderCoefficient (n + 1) * hermiteFunction (n + 2) x +
       ladderCoefficient n * hermiteFunction n x = 2 * x * hermiteFunction (n + 1) x := by
   simpa only [signedFunction, one_mul] using signedFunction_recurrence n 1 x
 
+/-- Value of the ground state at zero, equal to π raised to the power −1/4. -/
 private def originValue : ℝ := (Real.sqrt (Real.sqrt Real.pi))⁻¹
 
+/-- The ground state is positive at zero. -/
 private theorem originValue_pos : 0 < originValue :=
   inv_pos.mpr (Real.sqrt_pos.mpr (Real.sqrt_pos.mpr Real.pi_pos))
 
+/-- The ground state bounds every Hermite function in absolute value at zero. -/
 private theorem abs_hermiteFunction_origin_le (n : ℕ) :
     |hermiteFunction n 0| ≤ originValue := by
   induction n using Nat.twoStepInduction with
@@ -153,6 +165,7 @@ private theorem abs_hermiteFunction_origin_le (n : ℕ) :
         (mul_le_mul_of_nonneg_right (ladderCoefficient_mono (Nat.le_succ n)) originValue_pos.le)
     exact le_of_mul_le_mul_left hbound (ladderCoefficient_pos (n + 1))
 
+/-- One of two adjacent Hermite functions vanishes at zero. -/
 private theorem adjacent_signedFunction_origin (n : ℕ) (s : ℝ) :
     signedFunction n s 0 = 0 ∨ signedFunction (n + 1) s 0 = 0 := by
   induction n with
@@ -167,6 +180,7 @@ private theorem adjacent_signedFunction_origin (n : ℕ) (s : ℝ) :
       exact (mul_eq_zero.mp he).resolve_left (ladderCoefficient_pos _).ne'
     · exact Or.inl h
 
+/-- Adjacent Hermite functions with nonzero scaling have no common zero. -/
 private theorem adjacent_signedFunction_not_both_zero (n : ℕ) (x : ℝ) {s : ℝ} (hs : s ≠ 0) :
     ¬ (signedFunction n s x = 0 ∧ signedFunction (n + 1) s x = 0) := by
   induction n with
@@ -181,12 +195,15 @@ private theorem adjacent_signedFunction_not_both_zero (n : ℕ) (x : ℝ) {s : �
     simp only [h₁, h₂, mul_zero, zero_add] at h
     exact ih ⟨(mul_eq_zero.mp h).resolve_left (ladderCoefficient_pos _).ne', h₁⟩
 
+/-- Normalization factor converting Hermite polynomials to Hermite functions. -/
 private def normalization (n : ℕ) : ℝ := Real.sqrt (2 ^ n * (n.factorial : ℝ))
 
+/-- The polynomial normalization factor is positive. -/
 private theorem normalization_pos (n : ℕ) : 0 < normalization n := by
   unfold normalization
   positivity
 
+/-- Successive normalization factors differ by a ladder coefficient. -/
 private theorem normalization_succ (n : ℕ) :
     normalization (n + 1) = ladderCoefficient n * normalization n := by
   unfold normalization ladderCoefficient
@@ -195,6 +212,7 @@ private theorem normalization_succ (n : ℕ) :
   congr 1
   ring
 
+/-- Gaussian-weighted polynomial evaluation in terms of a Hermite function. -/
 private theorem weighted_aeval_eq (n : ℕ) (x : ℝ) :
     Real.exp (-(x ^ 2) / 2) * (aeval x (hermitePolynomialH n) : ℝ) =
       (Real.sqrt (Real.sqrt Real.pi) * normalization n) * hermiteFunction n x := by
@@ -209,6 +227,7 @@ private theorem weighted_aeval_eq (n : ℕ) (x : ℝ) :
   rw [Real.sqrt_mul (by positivity : 0 ≤ (n.factorial : ℝ))]
   ring
 
+/-- Turán inequality for the scaled Hermite functions. -/
 private theorem signed_turan (n : ℕ) (s x : ℝ) :
     0 ≤ ladderCoefficient n * signedFunction (n + 1) s x ^ 2 -
       ladderCoefficient (n + 1) * signedFunction n s x * signedFunction (n + 2) s x := by
@@ -240,6 +259,7 @@ private theorem signed_turan (n : ℕ) (s x : ℝ) :
   unfold c d signedFunction
   ring
 
+/-- At a left endpoint zero with both stated nonnegativity conditions the next mode vanishes. -/
 private theorem signedFunction_succ_eq_zero_of_left_min (n : ℕ) {s a b : ℝ}
     (hab : a < b) (hua : signedFunction n s a = 0)
     (hu : ∀ t ∈ Ioc a b, 0 ≤ signedFunction n s t)
@@ -264,6 +284,7 @@ private theorem signedFunction_succ_eq_zero_of_left_min (n : ℕ) {s a b : ℝ}
   rw [hua', mul_zero, zero_sub, neg_nonneg] at hnonneg
   exact le_antisymm (nonpos_of_mul_nonpos_right hnonneg (ladderCoefficient_pos n)) hva
 
+/-- Existence of a positivity interval for the next mode starting at a zero. -/
 private theorem signedFunction_succ_pos_interval (n : ℕ) {s b : ℝ} (hs : s ≠ 0) (hb : 0 < b)
     (hu : 0 < signedFunction n s b) (hv : 0 < signedFunction (n + 1) s b) :
     ∃ a : ℝ, a < b ∧ signedFunction (n + 1) s a = 0 ∧ 0 < signedFunction n s a ∧
@@ -310,10 +331,12 @@ private theorem signedFunction_succ_pos_interval (n : ℕ) {s b : ℝ} (hs : s �
 /-! On an interval of positivity for a pair of adjacent modes, freeze the coefficient at the
 point where the modes agree. The resulting energy decreases across the interval. -/
 
+/-- Quadratic form on adjacent modes with the cross coefficient frozen at m. -/
 private def frozenEnergy (n : ℕ) (s m t : ℝ) : ℝ :=
   signedFunction n s t ^ 2 + signedFunction (n + 1) s t ^ 2 -
     (2 * m / ladderCoefficient n) * (signedFunction n s t * signedFunction (n + 1) s t)
 
+/-- Derivative of the quadratic form for fixed m. -/
 private theorem hasDerivAt_frozenEnergy (n : ℕ) (s m t : ℝ) :
     HasDerivAt (frozenEnergy n s m)
       (2 * (t - m) * (signedFunction n s t ^ 2 - signedFunction (n + 1) s t ^ 2)) t := by
@@ -325,6 +348,7 @@ private theorem hasDerivAt_frozenEnergy (n : ℕ) (s m t : ℝ) :
   field_simp [(ladderCoefficient_pos n).ne']
   ring
 
+/-- The frozen quadratic form decreases under the interval comparison hypotheses. -/
 private theorem frozenEnergy_nonincreasing (n : ℕ) (s : ℝ) {a b m : ℝ}
     (hm : m ∈ Icc a b) (hbc : b < ladderCoefficient n)
     (hpos : ∀ t ∈ Icc a b, 0 < signedFunction n s t ∧ 0 < signedFunction (n + 1) s t)
@@ -365,6 +389,7 @@ private theorem frozenEnergy_nonincreasing (n : ℕ) (s : ℝ) {a b m : ℝ}
     exact mul_nonpos_of_nonneg_of_nonpos (by linarith)
       (sub_nonpos.mpr (pow_le_pow_left₀ (hpos t ht').1.le h' 2))
 
+/-- Before a positive critical point the two modes attain the reciprocal ratio. -/
 private theorem exists_reflected_ratio (n : ℕ) {s b : ℝ} (hs : s ≠ 0) (hb : 0 < b)
     (hb' : b < ladderCoefficient n) (hv : 0 < signedFunction (n + 1) s b)
     (hcrit : ladderCoefficient n * signedFunction n s b = b * signedFunction (n + 1) s b) :
@@ -403,6 +428,7 @@ private theorem exists_reflected_ratio (n : ℕ) {s b : ℝ} (hs : s ≠ 0) (hb 
   rw [div_mul_eq_mul_div, eq_div_iff hc.ne', mul_comm (v l) c, he]
 
 -- At reciprocal ratios the frozen energy has the same factor relative to the larger mode.
+/-- A critical value of the next mode is bounded by a value of its predecessor. -/
 private theorem exists_le_signedFunction_of_critical (n : ℕ) {s b : ℝ} (hs : s ≠ 0)
     (hb : 0 < b) (hv : 0 < signedFunction (n + 1) s b)
     (hcrit : ladderCoefficient n * signedFunction n s b = b * signedFunction (n + 1) s b) :
@@ -456,11 +482,13 @@ private theorem exists_le_signedFunction_of_critical (n : ℕ) {s b : ℝ} (hs :
   exact ⟨a, le_of_sq_le_sq (le_of_mul_le_mul_left hE hcoef)
     (hp a (left_mem_Icc.mpr hab.le)).1.le⟩
 
+/-- The absolute value of a Hermite function is even. -/
 private theorem abs_hermiteFunction_neg (n : ℕ) (x : ℝ) :
     |hermiteFunction n (-x)| = |hermiteFunction n x| := by
   rw [TauCeti.hermiteFunction_neg, abs_mul, abs_pow]
   simp
 
+/-- The absolute value of a Hermite function attains its maximum. -/
 private theorem exists_abs_hermiteFunction_max {n : ℕ} {x : ℝ} (hx : 0 < |hermiteFunction n x|) :
     ∃ b : ℝ, 0 ≤ b ∧ ∀ t : ℝ, |hermiteFunction n t| ≤ |hermiteFunction n b| := by
   let F (t : ℝ) := |hermiteFunction n t|
@@ -484,6 +512,7 @@ private theorem exists_abs_hermiteFunction_max {n : ℕ} {x : ℝ} (hx : 0 < |he
   rw [he]
   exact hmax (mem_insert_of_mem _ (mem_range_self t))
 
+/-- The ground state at zero bounds all normalized Hermite functions. -/
 private theorem abs_hermiteFunction_le_originValue (n : ℕ) (x : ℝ) :
     |hermiteFunction n x| ≤ originValue := by
   induction n generalizing x with
@@ -531,6 +560,7 @@ private theorem abs_hermiteFunction_le_originValue (n : ℕ) (x : ℝ) :
       _ = |hermiteFunction n a| := hsign _
       _ ≤ originValue := ih a
 
+/-- Uniform Gaussian-weighted bound for Hermite polynomials. -/
 private theorem bound (n : ℕ) (x : ℝ) :
     Real.exp (-(x ^ 2) / 2) * |aeval x (hermitePolynomialH n)| ≤
         Real.sqrt (2 ^ n * n.factorial) := by

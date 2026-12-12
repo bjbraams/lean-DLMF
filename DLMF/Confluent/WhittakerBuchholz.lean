@@ -64,9 +64,9 @@ private noncomputable def buchholzC2 (μ : ℂ) (s : ℕ) (z : ℂ) : ℂ :=
         s)
 
 /-- `buchholzC μ s` has `z`-derivative `buchholzC1 μ s`. -/
-private lemma buchholzC_hasDerivAt (μ : ℂ) (s : ℕ) (z : ℂ) :
+private lemma hasDerivAt_buchholzC (μ : ℂ) (s : ℕ) (z : ℂ) :
     HasDerivAt (buchholzC μ s) (buchholzC1 μ s z) z := by
-  convert (((hasDerivAt_id' z).pow s).mul (whittakerBesselTaylorCoeffDerivZ_hasDerivAt μ 0 s
+  convert (((hasDerivAt_id' z).pow s).mul (hasDerivAt_whittakerBesselTaylorCoeffDerivZ μ 0 s
       z)).const_mul
     ((-1/2:ℂ)^s) using 1
   · funext w
@@ -75,11 +75,11 @@ private lemma buchholzC_hasDerivAt (μ : ℂ) (s : ℕ) (z : ℂ) :
   · simp only [buchholzC1,Pi.pow_apply,Nat.zero_add,mul_one]
 
 /-- `buchholzC1 μ s` has `z`-derivative `buchholzC2 μ s`. -/
-private lemma buchholzC1_hasDerivAt (μ : ℂ) (s : ℕ) (z : ℂ) :
+private lemma hasDerivAt_buchholzC1 (μ : ℂ) (s : ℕ) (z : ℂ) :
     HasDerivAt (buchholzC1 μ s) (buchholzC2 μ s z) z := by
   have h := (((((hasDerivAt_id' z).pow (s-1)).const_mul (s:ℂ)).mul
-    (whittakerBesselTaylorCoeffDerivZ_hasDerivAt μ 0 s z)).add
-    (((hasDerivAt_id' z).pow s).mul (whittakerBesselTaylorCoeffDerivZ_hasDerivAt μ 1 s
+    (hasDerivAt_whittakerBesselTaylorCoeffDerivZ μ 0 s z)).add
+    (((hasDerivAt_id' z).pow s).mul (hasDerivAt_whittakerBesselTaylorCoeffDerivZ μ 1 s
         z))).const_mul
       ((-1/2:ℂ)^s)
   convert h using 1
@@ -140,7 +140,7 @@ theorem whittakerBesselCoeff_hasSum {μ z t : ℂ} (ht : t ≠ 0) (hz : z ≠ 0)
     (hsmall : ‖t‖ < 1) :
     HasSum (fun s : ℕ => whittakerBesselCoeff μ z s * (-t / z) ^ s)
       (exp (-z / 2 * (cosh t / sinh t - 1 / t)) * (t / sinh t) ^ (1 - 2 * μ)) := by
-  have hGd := whittakerBesselGenerating_differentiableOn μ z
+  have hGd := differentiableOn_whittakerBesselGenerating μ z
   have hT := Complex.hasSum_taylorSeries_on_ball hGd (z := t) (by simpa using hsmall)
   convert hT using 1
   · funext s
@@ -319,10 +319,10 @@ private noncomputable def buchholzTerm (κ μ : ℂ) (s : ℕ) (z : ℂ) : ℂ :
   buchholzC μ s z*regularizedHGFun (∅ : Multiset ℂ) {2*μ+s+1} (-(κ*z))
 
 /-- Every Buchholz summand is entire in its argument. -/
-private lemma buchholzTerm_differentiable (κ μ : ℂ) (s : ℕ) :
+private lemma differentiable_buchholzTerm (κ μ : ℂ) (s : ℕ) :
     Differentiable ℂ (buchholzTerm κ μ s) := by
   intro z
-  exact ((buchholzC_hasDerivAt μ s z).differentiableAt.mul
+  exact ((hasDerivAt_buchholzC μ s z).differentiableAt.mul
     ((analyticAt_regularized0F1 _ _).differentiableAt.comp z
       (((hasDerivAt_id z).const_mul κ).neg.differentiableAt)))
 
@@ -367,7 +367,7 @@ private lemma buchholzTerm_deriv (κ μ : ℂ) (s : ℕ) (z : ℂ) :
     deriv (buchholzTerm κ μ s) z =
       buchholzC1 μ s z*regularizedHGFun (∅ : Multiset ℂ) {2*μ+s+1} (-(κ*z))-
       κ*buchholzC μ s z*regularizedHGFun (∅ : Multiset ℂ) {2*μ+s+1+1} (-(κ*z)) := by
-  have hd := (buchholzC_hasDerivAt μ s z).mul
+  have hd := (hasDerivAt_buchholzC μ s z).mul
     ((hasDerivAt_regularized0F1 (2*μ+s+1) (-(κ*z))).comp z
       (((hasDerivAt_id z).const_mul κ).neg))
   convert hd.deriv using 1
@@ -383,8 +383,8 @@ private lemma buchholzTerm_second (κ μ : ℂ) (s : ℕ) (z : ℂ) :
       κ^2*buchholzC μ s z*regularizedHGFun (∅ : Multiset ℂ) {2*μ+s+1+1+1} (-(κ*z)) := by
   have hφ (c : ℂ) := (hasDerivAt_regularized0F1 c (-(κ*z))).comp z
     (((hasDerivAt_id z).const_mul κ).neg)
-  have hd := ((buchholzC1_hasDerivAt μ s z).mul (hφ (2*μ+s+1))).sub
-    (((buchholzC_hasDerivAt μ s z).const_mul κ).mul (hφ (2*μ+s+1+1)))
+  have hd := ((hasDerivAt_buchholzC1 μ s z).mul (hφ (2*μ+s+1))).sub
+    (((hasDerivAt_buchholzC μ s z).const_mul κ).mul (hφ (2*μ+s+1+1)))
   have he : deriv (buchholzTerm κ μ s) = fun w =>
       buchholzC1 μ s w*regularizedHGFun (∅ : Multiset ℂ) {2*μ+s+1} (-(κ*w))-
       κ*buchholzC μ s w*regularizedHGFun (∅ : Multiset ℂ) {2*μ+s+1+1} (-(κ*w)) :=
@@ -429,8 +429,8 @@ private lemma BuchholzExpansion.partial_ode (κ μ : ℂ) (N : ℕ) (z : ℂ) :
   have hder : deriv (fun w => ∑ s ∈ Finset.range N, buchholzTerm κ μ s w) =
       fun w => ∑ s ∈ Finset.range N, deriv (buchholzTerm κ μ s) w := by
     funext w
-    exact deriv_fun_sum fun s _ => buchholzTerm_differentiable κ μ s w
-  rw [hder,deriv_fun_sum (fun s _ => (buchholzTerm_differentiable κ μ s).deriv z)]
+    exact deriv_fun_sum fun s _ => differentiable_buchholzTerm κ μ s w
+  rw [hder,deriv_fun_sum (fun s _ => (differentiable_buchholzTerm κ μ s).deriv z)]
   simp only [Finset.mul_sum,← Finset.sum_add_distrib]
   calc (∑ s ∈ Finset.range N,
       z*(z*deriv (deriv (buchholzTerm κ μ s)) z+(2*μ+1)*deriv (buchholzTerm κ μ s) z+
@@ -442,12 +442,12 @@ private lemma BuchholzExpansion.partial_ode (κ μ : ℂ) (N : ℕ) (z : ℂ) :
     _ = _ := by rw [Finset.sum_range_sub']; simp [buchholzA_zero]
 
 /-- The Buchholz series defines an entire function. -/
-private lemma BuchholzExpansion.sum_differentiable (κ μ : ℂ) :
+private lemma BuchholzExpansion.differentiable_sum (κ μ : ℂ) :
     Differentiable ℂ (fun z => ∑' s, buchholzTerm κ μ s z) := by
   intro z
   obtain ⟨u,hu,hb⟩ := buchholzTerm_uniform_bound κ μ (show 0 ≤ ‖z‖+1 by positivity)
   have hd := Complex.differentiableOn_tsum_of_summable_norm hu
-    (fun s => (buchholzTerm_differentiable κ μ s).differentiableOn) Metric.isOpen_ball
+    (fun s => (differentiable_buchholzTerm κ μ s).differentiableOn) Metric.isOpen_ball
     (fun s w hw => hb s w (by simpa using (mem_ball_zero_iff.mp hw).le))
   exact hd.differentiableAt (Metric.isOpen_ball.mem_nhds (by simp : z ∈ Metric.ball (0:ℂ) (‖z‖+1)))
 
@@ -469,7 +469,7 @@ private lemma BuchholzExpansion.sum_weighted_ode (κ μ z : ℂ) :
     obtain ⟨t,ht,het⟩ := hf V hV w hw
     exact ⟨t,ht,tendsto_finset_range.eventually het⟩
   have hP (N : ℕ) : Differentiable ℂ (P N) :=
-    Differentiable.fun_sum fun s _ => buchholzTerm_differentiable κ μ s
+    Differentiable.fun_sum fun s _ => differentiable_buchholzTerm κ μ s
   have hdiff : ∀ᶠ N in atTop, DifferentiableOn ℂ (P N) (Metric.ball (0:ℂ) R) :=
     Eventually.of_forall fun N => (hP N).differentiableOn
   have hdiff' : ∀ᶠ N in atTop, DifferentiableOn ℂ (deriv (P N)) (Metric.ball (0:ℂ) R) :=
@@ -493,7 +493,7 @@ private lemma BuchholzExpansion.sum_ode (κ μ z : ℂ) :
       (2*μ+1)*deriv (fun w => ∑' s, buchholzTerm κ μ s w) z+
       (κ-z/4)*(∑' s, buchholzTerm κ μ s z)=0 := by
   let S : ℂ → ℂ := fun w => ∑' s, buchholzTerm κ μ s w
-  have hs := BuchholzExpansion.sum_differentiable κ μ
+  have hs := BuchholzExpansion.differentiable_sum κ μ
   have hc : Continuous (fun w : ℂ =>
       w*deriv (deriv S) w+(2*μ+1)*deriv S w+(κ-w/4)*S w) := by
     exact ((continuous_id.mul hs.deriv.deriv.continuous).add
@@ -606,7 +606,7 @@ private lemma BuchholzExpansion.sum_eq_normalized (κ μ z : ℂ)
   let S : ℂ → ℂ := fun w => ∑' s, buchholzTerm κ μ s w
   let H : ℂ → ℂ := fun w => exp (-w/2)*regularizedHGFun {μ-κ+1/2} {2*μ+1} w
   let d : ℂ → ℂ := fun w => S w-H w
-  have hs := BuchholzExpansion.sum_differentiable κ μ
+  have hs := BuchholzExpansion.differentiable_sum κ μ
   have hh : Differentiable ℂ H := by
     exact ((differentiable_id.neg.div_const 2).cexp).mul
       (fun w => differentiableAt_regularizedConfluent _ _ w)

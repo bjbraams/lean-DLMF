@@ -65,7 +65,7 @@ def pairHalf (a b : ℝ) (y : ℝ) : ℂ :=
 theorem pairHalf_def (a b : ℝ) (y : ℝ) :
     pairHalf a b y = Gamma ((a:ℂ)+I*(y/2)) * Gamma ((b:ℂ)-I*(y/2)) := rfl
 /-- The rescaled Gamma pair is continuous for positive real parameters. -/
-theorem pairHalf_continuous {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+theorem continuous_pairHalf {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     Continuous (pairHalf a b) := by
   apply continuous_iff_continuousAt.mpr
   intro y
@@ -98,10 +98,10 @@ theorem pairHalf_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       gcongr
       linarith [abs_nonneg y]
 /-- The rescaled Mellin--Barnes transform is holomorphic in the right half-plane. -/
-theorem pairHalf_transform_differentiable {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+theorem differentiable_pairHalf_transform {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     DifferentiableOn ℂ (fun w : ℂ => ∫ y : ℝ, pairHalf a b y*w^(I*y)) {w | 0 < w.re} := by
   obtain ⟨C,K,h⟩ := pairHalf_bound ha hb
-  simpa using DLMF.Gamma.differentiableOn_integral_mul_cpow (pairHalf_continuous ha hb) h 0
+  simpa using DLMF.Gamma.differentiableOn_integral_mul_cpow (continuous_pairHalf ha hb) h 0
 
 
 /-- Evaluation of the rescaled transform on the positive real axis. -/
@@ -175,7 +175,7 @@ theorem pairHalf_transform {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {w : ℂ} (hw :
     (∫ y : ℝ, pairHalf a b y*w^(I*y)) =
       4*π*Gamma ((a:ℂ)+b)*w^(2*(b:ℂ))*(1+w^2)^(-((a:ℂ)+b)) := by
   have hU : IsOpen {w : ℂ | 0 < w.re} := isOpen_lt continuous_const continuous_re
-  have hf := (pairHalf_transform_differentiable ha hb).analyticOnNhd hU
+  have hf := (differentiable_pairHalf_transform ha hb).analyticOnNhd hU
   have hg : AnalyticOnNhd ℂ (fun w : ℂ =>
       4*π*Gamma ((a:ℂ)+b)*w^(2*(b:ℂ))*(1+w^2)^(-((a:ℂ)+b))) {w | 0 < w.re} := by
     apply DifferentiableOn.analyticOnNhd _ hU
@@ -274,7 +274,7 @@ theorem integrable_tilted_Gamma {a b θ : ℝ} (ha : 0 < a) (hb : 0 < b) (hθ : 
   apply hi.mono' (show AEStronglyMeasurable _ volume from ?_) (Eventually.of_forall fun y => ?_)
   · apply Continuous.aestronglyMeasurable
     have hc : Continuous (fun y : ℝ => pairHalf a b (2*y)) :=
-        (pairHalf_continuous ha hb).comp (by fun_prop)
+        (continuous_pairHalf ha hb).comp (by fun_prop)
     have hc' : Continuous (fun y : ℝ => Gamma ((a:ℂ)+I*y)*Gamma ((b:ℂ)-I*y)) := by
       simpa [pairHalf] using hc
     exact hc'.mul (show Continuous (fun y : ℝ => exp ((θ:ℂ)*y)) by fun_prop)

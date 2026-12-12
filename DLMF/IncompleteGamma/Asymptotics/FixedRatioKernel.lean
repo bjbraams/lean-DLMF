@@ -39,6 +39,7 @@ namespace DLMF.Confluent.IncompleteGammaAsymptotics
 @[expose] def fixedRatioDerivative (ε : ℂ) (v : ℂ → ℂ) (n : ℕ) (u : ℂ) : ℂ :=
   ε ^ n * (incGammaLambdaPolynomial n).eval (v u) / (ε * (1 - v u)) ^ (2 * n + 1)
 
+/-- Differentiation raises the fixed-ratio kernel derivative index by one. -/
 private theorem hasDerivAt_fixedRatioDerivative {ε : ℂ} {f : ℂ → ℂ} (n : ℕ) {u : ℂ}
     (hu : HasDerivAt f (f u / (ε * (1 - f u))) u) (hε : ε ≠ 0) (hv : f u ≠ 1) :
     HasDerivAt (fixedRatioDerivative ε f n) (fixedRatioDerivative ε f (n + 1) u) u := by

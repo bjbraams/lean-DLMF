@@ -61,6 +61,8 @@ theorem integral_pow_five_mul_exp_neg_mul_cube {b : ℝ} (hb : 0 < b) :
   rw [e, h]
   norm_num
 
+/-- The fifth moment of the cubic exponential `exp(-b r³)` on the positive half-line is finite for
+`b > 0`. -/
 theorem integrableOn_pow_five_mul_exp_neg_mul_cube {b : ℝ} (hb : 0 < b) :
     IntegrableOn (fun r : ℝ => r ^ 5 * Real.exp (-b * r ^ 3)) (Ioi 0) := by
   have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 3) (s := 5) (b := b) (by norm_num)

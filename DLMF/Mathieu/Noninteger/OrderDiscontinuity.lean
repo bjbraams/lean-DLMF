@@ -38,17 +38,21 @@ namespace DLMF.Mathieu
 
 open SpectralContinuity
 
+/-- Real fundamental solution value at π defining the Mathieu trace. -/
 private def mathieuRealTrace (a q : ℝ) : ℝ := realFundamentalSolution false a q π
 
+/-- Complexification of the real Mathieu trace. -/
 private theorem ofReal_mathieuRealTrace (a q : ℝ) :
     (mathieuRealTrace a q : ℂ) = mathieuWI a q π := by
   simpa only [mathieuRealTrace, fundamentalSolution, Bool.false_eq_true, ite_false]
     using (fundamentalSolution_eq_ofReal false a q π).symm
 
+/-- Continuous dependence of the real Mathieu trace. -/
 private theorem continuous_mathieuRealTrace (q : ℝ) : Continuous fun a => mathieuRealTrace a q :=
   (continuous_realFundamentalSolution false).comp (by fun_prop :
     Continuous (fun a : ℝ => (a, q, π)))
 
+/-- Complexification of a real Mathieu characteristic value. -/
 private theorem ofReal_characteristicValue (e b : Bool) (a q : ℝ) :
     (characteristicValue e b a q : ℂ) =
       if e then deriv (fundamentalSolution b a q) (π / 2)
@@ -61,8 +65,10 @@ private theorem ofReal_characteristicValue (e b : Bool) (a q : ℝ) :
     push_cast at h
     simpa only [characteristicValue, ite_true] using h
 
+/-- Floquet sign for periodic or antiperiodic boundary conditions. -/
 private def mathieuEdgeSign (antiperiodic : Bool) : ℝ := if antiperiodic then -1 else 1
 
+/-- Factor the trace difference at a spectral edge. -/
 private theorem mathieuRealTrace_sub_edge (b : Bool) (a q : ℝ) :
     mathieuRealTrace a q - mathieuEdgeSign b =
       2 * characteristicValue (!b) false a q * characteristicValue b true a q := by
@@ -75,6 +81,7 @@ private theorem mathieuRealTrace_sub_edge (b : Bool) (a q : ℝ) :
   · simpa only [mathieuEdgeSign, Bool.not_true, Bool.false_eq_true, ite_true, ite_false,
       ofReal_neg, ofReal_one, fundamentalSolution, sub_neg_eq_add] using mathieuWI_pi_add_one a q
 
+/-- Exclude a shared Floquet multiplier for distinct Mathieu branches. -/
 private theorem false_of_shared_mathieu_multiplier {a q ν : ℂ} (hq : q ≠ 0)
     (hI : ∀ z, mathieuWI a q (z + π) = exp (π * I * ν) * mathieuWI a q z)
     (hII : ∀ z, mathieuWII a q (z + π) = exp (π * I * ν) * mathieuWII a q z) : False := by
@@ -96,6 +103,7 @@ private theorem false_of_shared_mathieu_multiplier {a q ν : ℂ} (hq : q ≠ 0)
   have hz : mathieuWII a q = 0 := by simpa only [← he, zero_mul, Pi.zero_def] using hc
   exact hvne hz
 
+/-- The two spectral edge factors cannot vanish simultaneously. -/
 private theorem mathieuEdgeFactors_not_both_zero {a q : ℝ} (hq : q ≠ 0) (b : Bool)
     (hI : characteristicValue (!b) false a q = 0)
     (hII : characteristicValue b true a q = 0) : False := by
@@ -125,6 +133,7 @@ private def mathieuEdgeProductSlope (b : Bool) (x y q : ℝ) : ℝ :=
   differenceSlope (!b) false x y q * characteristicValue b true y q +
     characteristicValue (!b) false x q * differenceSlope b true x y q
 
+/-- Express a difference of Mathieu traces through the edge factors. -/
 private theorem mathieuRealTrace_sub (b : Bool) (x y q : ℝ) :
     mathieuRealTrace y q - mathieuRealTrace x q =
       2 * ((y - x) * mathieuEdgeProductSlope b x y q) := by
@@ -140,6 +149,7 @@ private theorem mathieuRealTrace_sub (b : Bool) (x y q : ℝ) :
   dsimp only [A, B, mathieuEdgeProductSlope]
   ring
 
+/-- Continuity of the slope of the edge product. -/
 private theorem continuous_mathieuEdgeProductSlope (b : Bool) (q : ℝ) :
     Continuous (fun p : ℝ × ℝ => mathieuEdgeProductSlope b p.1 p.2 q) := by
   have hxy : Continuous (fun p : ℝ × ℝ => (p.1, p.2, q)) :=
@@ -149,6 +159,7 @@ private theorem continuous_mathieuEdgeProductSlope (b : Bool) (q : ℝ) :
     (((continuous_characteristicValue (!b) false).comp (continuous_fst.prodMk continuous_const)).mul
       ((continuous_differenceSlope b true).comp hxy))
 
+/-- Nonvanishing of the edge product slope. -/
 private theorem mathieuEdgeProductSlope_ne_zero {a q : ℝ} (hq : q ≠ 0) (b : Bool)
     (ha : mathieuRealTrace a q = mathieuEdgeSign b) : mathieuEdgeProductSlope b a a q ≠ 0 := by
   have he := mathieuRealTrace_sub_edge b a q
@@ -182,6 +193,7 @@ private theorem mathieuRealTrace_injOn_nhds {a q : ℝ} (hq : q ≠ 0) (b : Bool
   have hp := (mul_eq_zero.mp hz).resolve_left two_ne_zero
   exact (sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_right hn)).symm
 
+/-- Recover a real Mathieu eigenvalue from its real part. -/
 private theorem ofReal_re_mathieuLambda_real (ν q : ℝ) (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) :
     ((mathieuLambda ν q).re : ℂ) = mathieuLambda ν q := by
   have h := congrArg Prod.fst (mathieuLambdaData_conj (ν : ℂ) (q : ℂ))
@@ -189,6 +201,7 @@ private theorem ofReal_re_mathieuLambda_real (ν q : ℝ) (hν : ∀ k : ℤ, (k
   rw [mathieuLambda_of_not_int hν]
   exact Complex.conj_eq_iff_re.mp h.symm
 
+/-- Evaluate the real trace at a Mathieu eigenvalue. -/
 private theorem mathieuRealTrace_mathieuLambda (ν q : ℝ) (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) :
     mathieuRealTrace (mathieuLambda ν q).re q = Real.cos (π * ν) := by
   have h := isMathieuCharExp_mathieuLambda hν (mathieuNormalSegment_real (q := q) hν).1
@@ -196,6 +209,7 @@ private theorem mathieuRealTrace_mathieuLambda (ν q : ℝ) (hν : ∀ k : ℤ, 
   rw [ofReal_mathieuRealTrace, ofReal_re_mathieuLambda_real ν q hν, ofReal_cos, ofReal_mul]
   exact h.symm
 
+/-- Exclude equality with a shifted real eigenvalue. -/
 private theorem mathieuLambda_real_ne_shift (ν q : ℝ) (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     {m : ℤ} (hm : m ≠ 0) : mathieuLambda ν q ≠ mathieuLambda ((ν : ℂ) + 2 * m) q := by
   let μ : ℝ := ν + 2 * (m : ℝ)
@@ -216,6 +230,7 @@ private theorem mathieuLambda_real_ne_shift (ν q : ℝ) (hν : ∀ k : ℤ, (k 
   rw [mathieuLambda_of_not_int hν, mathieuLambda_of_not_int hμ, ← h₁, ← h₂]
   exact hx
 
+/-- Distinct eigenvalues at orders reflected about an integer. -/
 private theorem mathieuLambda_ne_integer_reflection (q : ℝ) {n : ℤ} (hn : n ≠ 0) {s : ℝ}
     (hp : ∀ k : ℤ, (k : ℂ) ≠ ((n : ℝ) + s : ℝ))
     (hm : ∀ k : ℤ, (k : ℂ) ≠ ((n : ℝ) - s : ℝ)) :
@@ -226,6 +241,7 @@ private theorem mathieuLambda_ne_integer_reflection (q : ℝ) {n : ℤ} (hn : n 
     ring
   rwa [he, (mathieuLambda_neg_q_and_neg_nu hm (q : ℂ)).2] at h
 
+/-- Small nonzero perturbations of an integer are nonintegral. -/
 private theorem noninteger_near_int (n : ℤ) {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1) :
     (∀ k : ℤ, (k : ℂ) ≠ ((n : ℝ) + s : ℝ)) ∧ (∀ k : ℤ, (k : ℂ) ≠ ((n : ℝ) - s : ℝ)) := by
   constructor <;> intro k hk
@@ -238,11 +254,13 @@ private theorem noninteger_near_int (n : ℤ) {s : ℝ} (hs : s ∈ Ioo (0 : ℝ
     have h₁ : k < n := by exact_mod_cast (show (k : ℝ) < n by linarith [hs.1])
     omega
 
+/-- Cosine symmetry about integer multiples of π. -/
 private theorem cos_int_add_eq_cos_int_sub (n : ℤ) (s : ℝ) :
     Real.cos (π * ((n : ℝ) + s)) = Real.cos (π * ((n : ℝ) - s)) := by
   have hs : Real.sin (π * (n : ℝ)) = 0 := by rw [mul_comm]; exact Real.sin_int_mul_pi n
   rw [mul_add, mul_sub, Real.cos_add, Real.cos_sub, hs, zero_mul, sub_zero, add_zero]
 
+/-- Cosine at an integral multiple of π gives the edge sign. -/
 private theorem cos_int_eq_mathieuEdgeSign (n : ℤ) :
     ∃ b, Real.cos (π * (n : ℝ)) = mathieuEdgeSign b := by
   have h : |Real.cos (π * (n : ℝ))| = 1 := by rw [mul_comm]; exact Real.abs_cos_int_mul_pi n
@@ -255,6 +273,7 @@ private theorem cos_int_eq_mathieuEdgeSign (n : ℤ) :
     simp only [mathieuEdgeSign, ite_true]
     linarith
 
+/-- Discontinuity of the Mathieu eigenvalue at integral order. -/
 private theorem mathieuLambda_discontinuous_integer {q : ℝ} (hq : q ≠ 0) {n : ℤ} (hn : n ≠ 0) :
     ¬ ContinuousAt (fun ν : ℝ => mathieuLambda ν q) n := by
   intro hc

@@ -33,6 +33,7 @@ open DLMF.Bessel
 
 /-! ### Differential equations for the spherical kernels -/
 
+/-- The argument of the half-order prefactor avoids the branch cut. -/
 private lemma halfOrderArgument_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) :
     (π : ℂ) / (2 * z) ∈ slitPlane := by
   have hz0 := slitPlane_ne_zero hz
@@ -45,6 +46,7 @@ private lemma halfOrderArgument_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) :
     rw [im_ofReal_mul, inv_im]
     exact mul_ne_zero (by positivity) (div_ne_zero (neg_ne_zero.mpr hi) hnorm.ne')
 
+/-- Derivative of the half-order square-root prefactor. -/
 private lemma hasDerivAt_spheroidalHalfOrderPrefactor {z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (fun z : ℂ => ((π : ℂ)/(2*z)) ^ (1 / 2 : ℂ))
       (-(1 / (2 * z)) * ((π : ℂ)/(2*z)) ^ (1 / 2 : ℂ)) z := by
@@ -58,6 +60,7 @@ private lemma hasDerivAt_spheroidalHalfOrderPrefactor {z : ℂ} (hz : z ∈ slit
   have hp : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp [hp]
 
+/-- First derivative of the spherical wave used in the radial series. -/
 private lemma hasDerivAt_spheroidalPsi {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4) (N : ℕ)
     {z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (spheroidalPsi j N)
@@ -87,6 +90,7 @@ private lemma hasDerivAt_spheroidalPsi {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4
     ring
   · simp [spheroidalPsi_def, ν, hj1]
 
+/-- Second derivative of the spherical wave used in the radial series. -/
 private lemma hasDerivAt_deriv_spheroidalPsi {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4) (N : ℕ)
     {z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (deriv (spheroidalPsi j N))
@@ -111,18 +115,22 @@ private lemma hasDerivAt_deriv_spheroidalPsi {j : ℕ} (hj : j = 2 ∨ j = 3 ∨
 
 /-! ### Recurrence and convergence of the radial series -/
 
+/-- Lower coefficient in the radial three-term recurrence. -/
 private def spheroidalRadialLowerCoefficient (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   -γ2 * (((n : ℝ) + m + 2 * k - 1) * ((n : ℝ) + m + 2 * k)) /
     ((2 * (n : ℝ) + 4 * k - 3) * (2 * (n : ℝ) + 4 * k - 1))
 
+/-- Upper coefficient in the radial three-term recurrence. -/
 private def spheroidalRadialUpperCoefficient (n m : ℕ) (γ2 : ℝ) (k : ℤ) : ℝ :=
   -γ2 * (((n : ℝ) - m + 2 * k + 1) * ((n : ℝ) - m + 2 * k + 2)) /
     ((2 * (n : ℝ) + 4 * k + 3) * (2 * (n : ℝ) + 4 * k + 5))
 
+/-- Factorial weight converting spheroidal coefficients to negative order. -/
 private def spheroidalCoeffNegWeight (n m : ℕ) (k : ℤ) : ℝ :=
   ((n - m).factorial : ℝ) * (((n : ℤ) + m + 2 * k).toNat.factorial : ℝ) /
     (((n + m).factorial : ℝ) * (((n : ℤ) - m + 2 * k).toNat.factorial : ℝ))
 
+/-- Successive relation for the factorial weight. -/
 private lemma spheroidalCoeffNegWeight_succ {n m : ℕ} (hmn : m ≤ n) {k : ℤ}
     (hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k) :
     spheroidalCoeffNegWeight n m (k + 1) * (((n : ℝ) - m + 2 * k + 1) * ((n : ℝ) - m + 2 * k + 2)) =
@@ -141,6 +149,7 @@ private lemma spheroidalCoeffNegWeight_succ {n m : ℕ} (hmn : m ≤ n) {k : ℤ
     factorial_add_two_cast b, factorial_add_two_cast a]
   field_simp
 
+/-- Transport the upper recurrence coefficient through the factorial weight. -/
 private lemma spheroidalRadialUpperCoefficient_mul_weight {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) {k : ℤ}
     (hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k) :
     spheroidalRadialUpperCoefficient n m γ2 k * spheroidalCoeffNegWeight n m (k + 1) =
@@ -149,6 +158,7 @@ private lemma spheroidalRadialUpperCoefficient_mul_weight {n m : ℕ} (hmn : m �
   linear_combination (-γ2 * ((2 * (n : ℝ) + 4 * k + 3) * (2 * (n : ℝ) + 4 * k + 5))⁻¹) *
     spheroidalCoeffNegWeight_succ hmn hk
 
+/-- Transport the lower recurrence coefficient through the factorial weight. -/
 private lemma spheroidalRadialLowerCoefficient_mul_weight {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) {k : ℤ}
     (hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k - 1) :
     spheroidalRadialLowerCoefficient n m γ2 k * spheroidalCoeffNegWeight n m (k - 1) =
@@ -159,6 +169,7 @@ private lemma spheroidalRadialLowerCoefficient_mul_weight {n m : ℕ} (hmn : m �
   simp only [spheroidalRadialLowerCoefficient, spheroidalRecurrenceA_def, div_eq_mul_inv]
   linear_combination (γ2 * ((2 * (n : ℝ) + 4 * k - 3) * (2 * (n : ℝ) + 4 * k - 1))⁻¹) * he
 
+/-- Three-term recurrence for the negative-order coefficients. -/
 private lemma spheroidalCoeffNeg_recurrence {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) {k : ℤ}
     (hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k) :
     spheroidalRadialLowerCoefficient n m γ2 k * spheroidalCoeffNeg n m γ2 (k - 1) +
@@ -186,9 +197,11 @@ private lemma spheroidalCoeffNeg_recurrence {n m : ℕ} (hmn : m ≤ n) (γ2 : �
     (spheroidalCoeffNegWeight n m k * spheroidalCoeff n m γ2 k) + _ = 0
   linear_combination spheroidalCoeffNegWeight n m k * h
 
+/-- Spherical wave evaluated at the scaled radial argument. -/
 private def radialCylinderFunction (j N : ℕ) (γ : ℂ) (z : ℂ) : ℂ :=
   spheroidalPsi j N (γ * z)
 
+/-- First derivative of the scaled radial wave. -/
 private lemma hasDerivAt_radialCylinderFunction {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4) (N : ℕ)
     {γ z : ℂ} (hz : γ * z ∈ slitPlane) :
     HasDerivAt (radialCylinderFunction j N γ)
@@ -203,6 +216,7 @@ private lemma hasDerivAt_radialCylinderFunction {j : ℕ} (hj : j = 2 ∨ j = 3 
   simp only [radialCylinderFunction, mul_one]
   field_simp
 
+/-- Second derivative of the scaled radial wave. -/
 private lemma hasDerivAt_deriv_radialCylinderFunction {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4) (N : ℕ)
     {γ z : ℂ} (hz : γ * z ∈ slitPlane) :
     HasDerivAt (deriv (radialCylinderFunction j N γ))
@@ -224,6 +238,7 @@ private lemma hasDerivAt_deriv_radialCylinderFunction {j : ℕ} (hj : j = 2 ∨ 
   · filter_upwards [((hZ z).continuousAt.eventually (isOpen_slitPlane.mem_nhds hz))] with x hx
     exact he x hx
 
+/-- Express the weighted inverse-square term using adjacent radial orders. -/
 private lemma radialCylinderFunction_div_sq_weighted {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4)
     {m N : ℕ} (hm : m ≤ N) {γ z : ℂ} (hz : γ * z ≠ 0) :
     let L := ((N : ℂ) - m) * ((N : ℂ) - m - 1)
@@ -271,10 +286,12 @@ private lemma radialCylinderFunction_div_sq_weighted {j : ℕ} (hj : j = 2 ∨ j
     change L * f N / z ^ 2 = γ ^ 2 * L / (2 * N + 1) * _
     simp only [hL, zero_mul, mul_zero, zero_div]
 
+/-- Radial differential operator after removing the algebraic prefactor. -/
 private def spheroidalRadialOperator (m : ℕ) (γ2 lam : ℝ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   (1 - z ^ 2) * deriv (deriv f) z - 2 * (z + m / z) * deriv f z +
     ((lam : ℂ) + γ2 * (1 - z ^ 2) + (m : ℂ) * (m + 1) / z ^ 2) * f z
 
+/-- Action of the radial operator on a scaled spherical wave. -/
 private lemma spheroidalRadialOperator_radialCylinderFunction {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4)
     {m N : ℕ} (hm : m ≤ N) {γ z : ℂ} (hz : γ * z ∈ slitPlane) {γ2 lam : ℝ}
     (hγ2 : (γ2 : ℂ) = γ ^ 2) :
@@ -320,37 +337,46 @@ private lemma spheroidalRadialOperator_radialCylinderFunction {j : ℕ} (hj : j 
   field_simp [h1, h2, h3]
   ring
 
+/-- Translate a natural summation index to the signed radial recurrence index. -/
 private def spheroidalRadialSeriesIndex (n m : ℕ) (i : ℕ) : ℤ :=
   (i : ℤ) - ((n - m) / 2 : ℕ)
 
+/-- Advancing the summation index advances the recurrence index by one. -/
 private lemma spheroidalRadialSeriesIndex_succ (n m i : ℕ) :
     spheroidalRadialSeriesIndex n m (i + 1) = spheroidalRadialSeriesIndex n m i + 1 := by
   simp only [spheroidalRadialSeriesIndex, Nat.cast_add, Nat.cast_one]
   ring
 
-private lemma spheroidalRadialSeriesIndex_injective (n m : ℕ) :
+/-- Distinct summation indices give distinct recurrence indices. -/
+private lemma injective_spheroidalRadialSeriesIndex (n m : ℕ) :
     Function.Injective (spheroidalRadialSeriesIndex n m) := by
   intro i j h
   dsimp [spheroidalRadialSeriesIndex] at h
   omega
 
+/-- Negative-order coefficient at the real part of the squared scale. -/
 private def spheroidalRadialSeriesCoefficient (n m : ℕ) (γ : ℂ) (k : ℤ) : ℂ :=
   spheroidalCoeffNeg n m (γ ^ 2).re k
 
+/-- Scaled radial wave of degree shifted by twice the signed index. -/
 private def spheroidalRadialSeriesKernel (j n : ℕ) (γ : ℂ) (k : ℤ) (z : ℂ) : ℂ :=
   radialCylinderFunction j ((n : ℤ) + 2 * k).toNat γ z
 
+/-- Radial kernel multiplied by its negative-order coefficient. -/
 private def spheroidalRadialSeriesTerm (j n m : ℕ) (γ : ℂ) (k : ℤ) (z : ℂ) : ℂ :=
   spheroidalRadialSeriesCoefficient n m γ k * spheroidalRadialSeriesKernel j n γ k z
 
+/-- Exterior of the unit disk with scaled argument in the slit plane. -/
 private def spheroidalRadialOscillatoryDomain (γ : ℂ) : Set ℂ :=
   {z : ℂ | 1 < ‖z‖ ∧ γ * z ∈ slitPlane}
 
+/-- The oscillatory domain is open. -/
 private lemma isOpen_spheroidalRadialOscillatoryDomain (γ : ℂ) :
     IsOpen (spheroidalRadialOscillatoryDomain γ) :=
   (isOpen_lt continuous_const continuous_norm).inter
     (isOpen_slitPlane.preimage (continuous_const.mul continuous_id))
 
+/-- Bound the scaled spherical wave using the Hankel polynomial majorant. -/
 private lemma radialCylinderFunction_majorant {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4)
     {γ : ℂ} (hγ : γ ≠ 0) {z : ℂ} (hz : z ∈ spheroidalRadialOscillatoryDomain γ) :
     ∃ (K : Set ℂ), K ∈ 𝓝 z ∧ ∃ (R C : ℝ), 0 < R ∧ 0 < C ∧ ‖γ‖ ^ 2 * R ^ 2 < 1 ∧
@@ -396,6 +422,7 @@ private lemma radialCylinderFunction_majorant {j : ℕ} (hj : j = 2 ∨ j = 3 �
   rw [div_eq_mul_inv]
   gcongr
 
+/-- Summability of the radial majorant including the coefficient weights. -/
 private lemma summable_radialSeries_weightedMajorant {n m : ℕ} (hmn : m ≤ n) {γ2 R : ℝ}
     (hγ2 : γ2 ≠ 0) (hR : 0 < R) (hsmall : |γ2| * R ^ 2 < 1) :
     Summable fun k : ℤ => |spheroidalCoeffNeg n m γ2 k| *
@@ -418,10 +445,12 @@ private lemma summable_radialSeries_weightedMajorant {n m : ℕ} (hmn : m ≤ n)
     have hlt : ¬(-(((n - m) / 2 : ℕ) : ℤ) ≤ -(k : ℤ)) := by omega
     simp only [spheroidalCoeffNeg_def, hlt, ↓reduceIte, abs_zero, zero_mul]
 
+/-- Absolute real part of a real square in terms of the norm. -/
 private lemma abs_re_sq_eq_norm_sq {γ : ℂ} (hγ2 : (γ ^ 2).im = 0) : |(γ ^ 2).re| = ‖γ‖ ^ 2 := by
   have hcast : (((γ ^ 2).re : ℝ) : ℂ) = γ ^ 2 := Complex.ext (by simp) (by simp [hγ2])
   rw [← norm_pow, ← hcast, norm_real, Real.norm_eq_abs, ofReal_re]
 
+/-- A real square of a nonzero complex scale has nonzero real part. -/
 private lemma re_sq_ne_zero {γ : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     (γ ^ 2).re ≠ 0 := by
   intro h
@@ -429,6 +458,7 @@ private lemma re_sq_ne_zero {γ : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0)
   rw [h, abs_zero] at he
   exact (sq_pos_of_pos (norm_pos_iff.mpr hγ)).ne' he.symm
 
+/-- Local uniform convergence of the oscillatory radial series. -/
 private lemma tendstoLocallyUniformlyOn_spheroidalRadialSeries {j n m : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (hmn : m ≤ n) {γ : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     let f := fun (i : ℕ) (z : ℂ) =>
@@ -436,7 +466,7 @@ private lemma tendstoLocallyUniformlyOn_spheroidalRadialSeries {j n m : ℕ}
     TendstoLocallyUniformlyOn (fun N => fun z => ∑ i ∈ Finset.range N, f i z)
       (fun z => ∑' i, f i z) atTop (spheroidalRadialOscillatoryDomain γ) := by
   let e := spheroidalRadialSeriesIndex n m
-  have hinj := spheroidalRadialSeriesIndex_injective n m
+  have hinj := injective_spheroidalRadialSeriesIndex n m
   have hγ0 := re_sq_ne_zero hγ hγ2
   apply tendstoLocallyUniformlyOn_of_forall_exists_nhds
   intro z hz
@@ -463,6 +493,7 @@ private lemma tendstoLocallyUniformlyOn_spheroidalRadialSeries {j n m : ℕ}
       gcongr
       exact le_mul_of_one_le_left hB hN
 
+/-- Differentiability of each radial term on the oscillatory domain. -/
 private lemma differentiableOn_spheroidalRadialSeriesTerm {j : ℕ} (hj : j = 2 ∨ j = 3 ∨ j = 4)
     (n m : ℕ) (γ : ℂ) (k : ℤ) :
     DifferentiableOn ℂ (spheroidalRadialSeriesTerm j n m γ k)
@@ -470,6 +501,7 @@ private lemma differentiableOn_spheroidalRadialSeriesTerm {j : ℕ} (hj : j = 2 
   ((hasDerivAt_radialCylinderFunction hj _ hz.2).const_mul
     _).differentiableAt.differentiableWithinAt
 
+/-- Differentiability of the first derivative of each radial term. -/
 private lemma differentiableOn_deriv_spheroidalRadialSeriesTerm {j : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (n m : ℕ) (γ : ℂ) (k : ℤ) :
     DifferentiableOn ℂ (deriv (spheroidalRadialSeriesTerm j n m γ k))
@@ -481,6 +513,7 @@ private lemma differentiableOn_deriv_spheroidalRadialSeriesTerm {j : ℕ}
   exact ((hasDerivAt_deriv_radialCylinderFunction hj _ hz.2).const_mul
     _).differentiableAt.differentiableWithinAt
 
+/-- The radial operator commutes with multiplication by a constant. -/
 private lemma spheroidalRadialOperator_const_mul (f : ℂ → ℂ) (z : ℂ)
     (m : ℕ) (γ2 lam : ℝ) (a : ℂ) :
     spheroidalRadialOperator m γ2 lam (fun z => a * f z) z =
@@ -488,6 +521,7 @@ private lemma spheroidalRadialOperator_const_mul (f : ℂ → ℂ) (z : ℂ)
   simp only [spheroidalRadialOperator, deriv_const_mul_field']
   ring
 
+/-- Three-term action of the radial operator on a series kernel. -/
 private lemma spheroidalRadialOperator_spheroidalRadialSeriesKernel {j n m : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (hmn : m ≤ n) {k : ℤ}
     (hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k) {γ z : ℂ} (hz : γ * z ∈ slitPlane)
@@ -515,6 +549,7 @@ private lemma spheroidalRadialOperator_spheroidalRadialSeriesKernel {j n m : ℕ
   rw [hγ, hN]
   ring
 
+/-- Boundary contribution in the telescoping radial recurrence. -/
 private def spheroidalRadialBoundary (j n m : ℕ) (γ : ℂ) (k : ℤ) (z : ℂ) : ℂ :=
   let γ2 := (γ ^ 2).re
   let a := spheroidalRadialSeriesCoefficient n m γ
@@ -522,6 +557,7 @@ private def spheroidalRadialBoundary (j n m : ℕ) (γ : ℂ) (k : ℤ) (z : ℂ
   spheroidalRadialLowerCoefficient n m γ2 k * a (k - 1) * f k -
     spheroidalRadialUpperCoefficient n m γ2 (k - 1) * a k * f (k - 1)
 
+/-- The radial operator on a series term gives a boundary difference. -/
 private lemma spheroidalRadialOperator_spheroidalRadialSeriesTerm {j n m : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (hmn : m ≤ n) {k : ℤ}
     (hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k) {γ z : ℂ} (hz : z ∈ spheroidalRadialOscillatoryDomain γ)
@@ -537,6 +573,7 @@ private lemma spheroidalRadialOperator_spheroidalRadialSeriesTerm {j n m : ℕ}
   push_cast at hr ⊢
   linear_combination -spheroidalRadialSeriesKernel j n γ k z * hr
 
+/-- Vanishing of the initial boundary contribution. -/
 private lemma spheroidalRadialBoundary_first (j : ℕ) {n m : ℕ} (hmn : m ≤ n) (γ z : ℂ) :
     spheroidalRadialBoundary j n m γ (spheroidalRadialSeriesIndex n m 0) z = 0 := by
   let k := -(((n - m) / 2 : ℕ) : ℤ)
@@ -559,6 +596,7 @@ private lemma spheroidalRadialBoundary_first (j : ℕ) {n m : ℕ} (hmn : m ≤ 
 
 /-! ### Cancellation of the boundary terms -/
 
+/-- Bound for a two-step increase of the Hankel polynomial majorant. -/
 private lemma hankelPolynomialMajorant_succ_succ_le {R : ℝ} (hR : 0 ≤ R) (N : ℕ) :
     hankelPolynomialMajorant R (N + 2) ≤
       (3 * R + 1) ^ 2 * ((N + 1 : ℝ) ^ 2 * hankelPolynomialMajorant R N) := by
@@ -579,6 +617,7 @@ private lemma hankelPolynomialMajorant_succ_succ_le {R : ℝ} (hR : 0 ≤ R) (N 
       exact mul_le_mul (mul_le_mul_of_nonneg_left ha hB) hb (by positivity) (mul_nonneg hB hc)
     _ = _ := by dsimp [C]; ring
 
+/-- Asymptotic ratios of the radial recurrence terms. -/
 private lemma tendsto_radialRatios (a b c d : ℝ) :
     Tendsto (fun i : ℕ => (a + 2 * (i : ℝ)) * (b + 2 * i) / (4 * (c + 2 * i) * (d + 2 * i)))
       atTop (𝓝 (1 / 4)) := by
@@ -593,6 +632,7 @@ private lemma tendsto_radialRatios (a b c d : ℝ) :
     ring
   · norm_num
 
+/-- Limit of the shifted lower radial coefficient. -/
 private lemma tendsto_spheroidalRadialLowerCoefficient_succ (n m : ℕ) (γ2 : ℝ) :
     Tendsto (fun i : ℕ =>
       (spheroidalRadialLowerCoefficient n m γ2 (spheroidalRadialSeriesIndex n m (i + 1)) : ℂ))
@@ -607,6 +647,7 @@ private lemma tendsto_spheroidalRadialLowerCoefficient_succ (n m : ℕ) (γ2 : �
     ring
   · ring
 
+/-- Limit of the upper radial coefficient. -/
 private lemma tendsto_spheroidalRadialUpperCoefficient (n m : ℕ) (γ2 : ℝ) :
     Tendsto (fun i : ℕ =>
       (spheroidalRadialUpperCoefficient n m γ2 (spheroidalRadialSeriesIndex n m i) : ℂ))
@@ -621,6 +662,7 @@ private lemma tendsto_spheroidalRadialUpperCoefficient (n m : ℕ) (γ2 : ℝ) :
     ring
   · ring
 
+/-- Summability of radial terms with shifted indices. -/
 private lemma summable_spheroidalRadialShiftedTerms {j n m : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (hmn : m ≤ n) {γ z : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0)
     (hz : z ∈ spheroidalRadialOscillatoryDomain γ) :
@@ -644,7 +686,7 @@ private lemma summable_spheroidalRadialShiftedTerms {j n m : ℕ}
   have hs : Summable M :=
     (summable_radialSeries_weightedMajorant hmn (re_sq_ne_zero hγ hγ2) hR
       (by rwa [abs_re_sq_eq_norm_sq hγ2])).comp_injective
-      (spheroidalRadialSeriesIndex_injective n m)
+      (injective_spheroidalRadialSeriesIndex n m)
   constructor
   · refine Summable.of_norm_bounded (hs.mul_left (C * (3 * R + 1) ^ 2)) fun i => ?_
     change ‖(spheroidalCoeffNeg n m (γ ^ 2).re (e i) : ℂ) *
@@ -677,6 +719,7 @@ private lemma summable_spheroidalRadialShiftedTerms {j n m : ℕ}
         gcongr
         exact hm.trans (le_mul_of_one_le_left (hankelPolynomialMajorant_pos hR.le _).le hN1)
 
+/-- The terminal boundary contribution tends to zero. -/
 private lemma tendsto_spheroidalRadialBoundary {j n m : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (hmn : m ≤ n) {γ z : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0)
     (hz : z ∈ spheroidalRadialOscillatoryDomain γ) :
@@ -694,6 +737,7 @@ private lemma tendsto_spheroidalRadialBoundary {j n m : ℕ}
       add_sub_cancel_right, mul_assoc]
   · simp
 
+/-- Interchange the radial operator with finite summation. -/
 private lemma spheroidalRadialOperator_sum {ι : Type*} (s : Finset ι) {U : Set ℂ} (hU : IsOpen U)
     {f : ι → ℂ → ℂ} (hf : ∀ i, DifferentiableOn ℂ (f i) U)
     (hf' : ∀ i, DifferentiableOn ℂ (deriv (f i)) U) {z : ℂ} (hz : z ∈ U) (m : ℕ) (γ2 lam : ℝ) :
@@ -707,6 +751,7 @@ private lemma spheroidalRadialOperator_sum {ι : Type*} (s : Finset ι) {U : Set
   rw [he.deriv_eq, he.eq_of_nhds,
     deriv_fun_sum fun i _ => (hf' i).differentiableAt (hU.mem_nhds hz)]
 
+/-- The radial series solves the differential equation without the prefactor. -/
 private lemma spheroidalRadialSeries_satisfiesEquation {j n m : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (hmn : m ≤ n) {γ : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     let F := fun z => ∑' i : ℕ,
@@ -762,10 +807,11 @@ private lemma spheroidalRadialSeries_satisfiesEquation {j n m : ℕ}
   have hzero := (tendsto_spheroidalRadialBoundary hj hmn hγ hγ2 hz).neg
   exact tendsto_nhds_unique hlim (by simpa only [hPartial, neg_zero] using hzero)
 
+/-- Identify the sum of the indexed radial terms with the radial series. -/
 private lemma tsum_spheroidalRadialSeries (j n m : ℕ) (γ z : ℂ) :
     (∑' i : ℕ, spheroidalRadialSeriesTerm j n m γ (spheroidalRadialSeriesIndex n m i) z) =
       ∑' k : ℤ, spheroidalRadialSeriesTerm j n m γ k z := by
-  refine (spheroidalRadialSeriesIndex_injective n m).tsum_eq
+  refine (injective_spheroidalRadialSeriesIndex n m).tsum_eq
     (f := fun k => spheroidalRadialSeriesTerm j n m γ k z) ?_
   intro k hk
   have hk0 : -(((n - m) / 2 : ℕ) : ℤ) ≤ k := by
@@ -777,9 +823,11 @@ private lemma tsum_spheroidalRadialSeries (j n m : ℕ) (γ z : ℂ) :
   dsimp [spheroidalRadialSeriesIndex]
   omega
 
+/-- Domain of the principal radial prefactor away from zero. -/
 private def spheroidalRadialPrefactorDomain : Set ℂ :=
   {z : ℂ | z ≠ 0 ∧ 1 - z ^ (-2 : ℤ) ∈ slitPlane}
 
+/-- The domain of the principal radial prefactor is open. -/
 private lemma isOpen_spheroidalRadialPrefactorDomain : IsOpen spheroidalRadialPrefactorDomain := by
   have hU : IsOpen {z : ℂ | z ≠ 0} := isOpen_ne_fun continuous_id continuous_const
   refine isOpen_iff_mem_nhds.mpr fun z hz => ?_
@@ -788,6 +836,7 @@ private lemma isOpen_spheroidalRadialPrefactorDomain : IsOpen spheroidalRadialPr
   filter_upwards [hU.mem_nhds hz.1, hp.eventually (isOpen_slitPlane.mem_nhds hz.2)] with w hw1 hw2
   exact ⟨hw1, hw2⟩
 
+/-- The radial prefactor domain excludes 1 and −1. -/
 private lemma one_sub_sq_ne_zero_of_mem_spheroidalRadialPrefactorDomain {z : ℂ}
     (hz : z ∈ spheroidalRadialPrefactorDomain) : 1 - z ^ 2 ≠ 0 := by
   intro h
@@ -795,6 +844,7 @@ private lemma one_sub_sq_ne_zero_of_mem_spheroidalRadialPrefactorDomain {z : ℂ
   rw [zpow_neg, zpow_ofNat, show z ^ 2 = 1 by linear_combination -h]
   norm_num
 
+/-- Derivative of the principal radial power on its branch domain. -/
 private lemma hasDerivAt_spheroidalRadialPower (m : ℕ) {z : ℂ} (hz : z ≠ 0)
     (hq : 1 - z ^ (-2 : ℤ) ∈ slitPlane) :
     HasDerivAt (fun z : ℂ => (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2))
@@ -814,6 +864,7 @@ private lemma hasDerivAt_spheroidalRadialPower (m : ℕ) {z : ℂ} (hz : z ≠ 0
   field_simp [he']
   ring
 
+/-- Restore the radial prefactor to recover the spheroidal equation. -/
 private lemma isSpheroidalSolutionOn_mul_of_spheroidalRadialOperator {m : ℕ} {γ2 lam : ℝ}
     {U : Set ℂ} (hU : IsOpen U) (hU0 : ∀ z ∈ U, z ≠ 0) (hU1 : ∀ z ∈ U, 1 - z ^ 2 ≠ 0)
     {f p : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) (hf' : DifferentiableOn ℂ (deriv f) U)
@@ -845,6 +896,7 @@ private lemma isSpheroidalSolutionOn_mul_of_spheroidalRadialOperator {m : ℕ} {
   field_simp [hU0 z hz, hU1 z hz]
   ring
 
+/-- The oscillatory radial function solves the spheroidal differential equation. -/
 private lemma isSpheroidalSolutionOn_spheroidalRadial_oscillatory {j n m : ℕ}
     (hj : j = 2 ∨ j = 3 ∨ j = 4) (hmn : m ≤ n) {γ : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) :
     IsSpheroidalSolutionOn (spheroidalEigenvalue n m (γ ^ 2).re) (γ ^ 2).re m

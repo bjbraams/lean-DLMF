@@ -871,7 +871,7 @@ theorem realKernel_shift (x : ℝ) : (fun v => realKernel x v) = fun v =>
       indicator_of_notMem (by simpa using hv)]
 
 /-- The real kernel `v ↦ 1_{v > x}(v-x)^{-1/2} Ai(cv)` is integrable. -/
-theorem realKernel_integrable (x : ℝ) : Integrable (fun v => realKernel x v) := by
+theorem integrable_realKernel (x : ℝ) : Integrable (fun v => realKernel x v) := by
   rw [realKernel_shift]
   have h := IntegrableOn.integrable_indicator ((integrableOn_half x).mul_const 2)
       measurableSet_Ioi
@@ -906,14 +906,14 @@ theorem mellinKernel_measurable (α : ℂ) : Measurable fun p : ℝ × ℝ => me
   fun_prop
 
 /-- For `Re α > 0`, the kernel `Φ(α; x, v)` is integrable on `(0, ∞) × ℝ`. -/
-theorem mellinKernel_integrable {α : ℂ} (hα : 0 < α.re) :
+theorem integrable_mellinKernel {α : ℂ} (hα : 0 < α.re) :
     Integrable (fun p : ℝ × ℝ => mellinKernel α p.1 p.2)
         ((volume.restrict (Ioi 0)).prod volume) := by
   rw [integrable_prod_iff (mellinKernel_measurable α).aestronglyMeasurable]
   constructor
   · refine Eventually.of_forall fun x => ?_
     simp_rw [mellinKernel_eq]
-    exact (realKernel_integrable x).ofReal.const_mul _
+    exact (integrable_realKernel x).ofReal.const_mul _
   · have hm := (integrableOn_mellin (α := (α.re : ℂ)) (by simpa using hα)).norm
     have hπ := Real.pi_pos.ne'
     have hc := scale_pos.ne'
@@ -958,7 +958,7 @@ theorem integral_integral_mellinKernel {α : ℂ} (hα : 0 < α.re) :
     ∫ x in Ioi 0, ∫ v, mellinKernel α x v = betaIntegral α (1 / 2) *
       ∫ v : ℝ in Ioi 0, (v : ℂ) ^ (α + 1 / 2 - 1) *
           ((DLMF.Airy.Real.airyAi (scale * v) : ℝ) : ℂ) := by
-  rw [integral_integral_swap (f := fun x v => mellinKernel α x v) (mellinKernel_integrable hα)]
+  rw [integral_integral_swap (f := fun x v => mellinKernel α x v) (integrable_mellinKernel hα)]
   simp_rw [integral_mellinKernel]
   rw [integral_indicator measurableSet_Ioi, integral_const_mul]
 

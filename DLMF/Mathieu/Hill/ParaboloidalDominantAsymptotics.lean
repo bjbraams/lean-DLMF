@@ -44,12 +44,15 @@ open scoped Topology Real
 
 namespace DLMF.Mathieu.InceFourier
 
+/-- Lower coefficient in the Ince Fourier recurrence. -/
 private def lowerCoefficient (p s : ℕ) (ξ : ℝ) (n : ℕ) : ℂ :=
   (ξ : ℂ) / 2 * (2 * n + s - p)
 
+/-- Diagonal coefficient in the Ince Fourier recurrence. -/
 private def diagonalCoefficient (s : ℕ) (η : ℂ) (n : ℕ) : ℂ :=
   (2 * (n + 1) + s) ^ 2 - η
 
+/-- Upper coefficient in the Ince Fourier recurrence. -/
 private def upperCoefficient (p s : ℕ) (ξ : ℝ) (n : ℕ) : ℂ :=
   (ξ : ℂ) / 2 * (2 * (n + 2) + s + p)
 
@@ -58,6 +61,7 @@ private def IsFourierRecurrence (p s : ℕ) (ξ : ℝ) (η : ℂ) (b : ℕ → �
   ∀ n : ℕ, diagonalCoefficient s η n * b (n + 1) =
     lowerCoefficient p s ξ n * b n - upperCoefficient p s ξ n * b (n + 2)
 
+/-- Eventual bounds on the three recurrence coefficients. -/
 private theorem eventually_coefficient_bounds (p s : ℕ) {ξ : ℝ} (hξ : 0 < ξ) (η : ℂ) :
     ∃ N : ℕ, 1 ≤ N ∧ ∀ n ≥ N,
       3 * (n : ℝ) ^ 2 ≤ ‖diagonalCoefficient s η n‖ ∧
@@ -100,6 +104,7 @@ private theorem eventually_coefficient_bounds (p s : ℕ) {ξ : ℝ} (hξ : 0 < 
   · rw [hupp, show 2 * ξ * n = ξ / 2 * (4 * n) by ring]
     exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
+/-- Estimate successive Fourier coefficient ratios using the recurrence. -/
 private theorem eventually_ratios_le {p s : ℕ} {ξ : ℝ} (hξ : 0 < ξ)
     {η : ℂ} {b : ℕ → ℂ} (hb : IsFourierRecurrence p s ξ η b)
     (ht : Tendsto b atTop (𝓝 0)) (hnz : ∀ N, ∃ n ≥ N, b n ≠ 0) :
@@ -300,45 +305,57 @@ private theorem exists_tendsto_gamma_mul_coeff_div_pow {p s : ℕ} {ξ : ℝ} (h
 
 /-! ### Fourier coefficients of periodic Ince solutions -/
 
+/-- Complex exponential mode of integer frequency k. -/
 private def mode (k : ℤ) (z : ℂ) : ℂ := Complex.exp (k * z * I)
 
+/-- Fourier coefficient over a period of length 2π. -/
 private def coeff (f : ℂ → ℂ) (k : ℤ) : ℂ :=
   (1 / (2 * π) : ℂ) * ∫ x in (0 : ℝ)..2 * π, f x * mode (-k) x
 
+/-- Adding frequencies multiplies exponential modes. -/
 private theorem mode_add (k l : ℤ) (z : ℂ) : mode (k + l) z = mode k z * mode l z := by
   simp only [mode, Int.cast_add, add_mul, Complex.exp_add]
 
+/-- Negating both frequency and argument preserves the mode. -/
 private theorem mode_neg_neg (k : ℤ) (z : ℂ) : mode (-k) (-z) = mode k z := by
   simp [mode]
 
+/-- The integer modes are periodic with period 2π. -/
 private theorem mode_periodic (k : ℤ) : Function.Periodic (mode k) (2 * Real.pi) := by
   intro z
   rw [mode, mode, show (k : ℂ) * (z + 2 * π) * I = k * z * I + k * (2 * π * I) by ring,
     Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
+/-- Every mode equals one at the origin. -/
 private theorem mode_at_zero (k : ℤ) : mode k 0 = 1 := by simp [mode]
 
+/-- Translation by π multiplies a mode by its parity sign. -/
 private theorem mode_add_pi (k : ℤ) (z : ℂ) :
     mode k (z + π) = (-1 : ℂ) ^ k * mode k z := by
   rw [mode, mode, show (k : ℂ) * (z + π) * I = k * z * I + k * (π * I) by ring,
     Complex.exp_add, Complex.exp_int_mul, Complex.exp_pi_mul_I, mul_comm]
 
+/-- Continuity of a complex exponential mode. -/
 private theorem continuous_mode (k : ℤ) : Continuous (mode k) := by unfold mode; fun_prop
 
+/-- Complex differentiability of a Fourier mode. -/
 private theorem differentiable_mode (k : ℤ) : Differentiable ℂ (mode k) := by unfold mode; fun_prop
 
+/-- Derivative of the mode of frequency k. -/
 private theorem hasDerivAt_mode (k : ℤ) (z : ℂ) :
     HasDerivAt (mode k) ((k : ℂ) * I * mode k z) z := by
   have hk : HasDerivAt (fun w : ℂ => k * w * I) (k * I) z := by
     simpa only [id_eq, mul_one] using (((hasDerivAt_id z).const_mul (k : ℂ)).mul_const I)
   exact hk.cexp.congr_deriv (by rw [mode, mul_comm])
 
+/-- Reconstruct the function by summing its Fourier modes. -/
 private theorem hasSum_mode_mul_coeff {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hper : Function.Periodic f (2 * Real.pi)) (z : ℂ) :
     HasSum (fun k : ℤ => coeff f k * mode k z) (f z) := by
   simpa only [coeff, mode, Int.cast_neg, neg_mul] using
     Complex.hasSum_fourier_of_differentiable_periodic hf hper z
 
+/-- Fourier coefficients distribute over addition. -/
 private theorem coeff_add {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuous g) (k : ℤ) :
     coeff (fun z => f z + g z) k = coeff f k + coeff g k := by
   have hc := (continuous_mode (-k)).comp Complex.continuous_ofReal
@@ -350,6 +367,7 @@ private theorem coeff_add {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuo
   rw [intervalIntegral.integral_add
     (hf'.intervalIntegrable _ _) (hg'.intervalIntegrable _ _), mul_add]
 
+/-- Fourier coefficients distribute over subtraction. -/
 private theorem coeff_sub {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuous g) (k : ℤ) :
     coeff (fun z => f z - g z) k = coeff f k - coeff g k := by
   have hc := (continuous_mode (-k)).comp Complex.continuous_ofReal
@@ -361,15 +379,18 @@ private theorem coeff_sub {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuo
   rw [intervalIntegral.integral_sub
     (hf'.intervalIntegrable _ _) (hg'.intervalIntegrable _ _), mul_sub]
 
+/-- Pull a constant multiplier through a Fourier coefficient. -/
 private theorem coeff_const_mul (f : ℂ → ℂ) (c : ℂ) (k : ℤ) :
     coeff (fun z => c * f z) k = c * coeff f k := by
   simp_rw [coeff, mul_assoc, intervalIntegral.integral_const_mul]
   ring
 
+/-- Multiplication by a mode shifts the coefficient index. -/
 private theorem coeff_mul_mode (f : ℂ → ℂ) (m k : ℤ) :
     coeff (fun z => f z * mode m z) k = coeff f (k - m) := by
   simp_rw [coeff, mul_assoc, ← mode_add, neg_sub, sub_eq_add_neg]
 
+/-- Express a derivative coefficient using the original frequency. -/
 private theorem coeff_deriv {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hper : Function.Periodic f (2 * Real.pi)) (k : ℤ) :
     coeff (deriv f) k = (k : ℂ) * I * coeff f k := by
@@ -399,6 +420,7 @@ private theorem coeff_deriv {f : ℂ → ℂ} (hf : Differentiable ℂ f)
   unfold coeff
   linear_combination (1 / (2 * (π : ℂ))) * hd
 
+/-- Fourier coefficient after multiplication by the sine of twice the argument. -/
 private theorem coeff_mul_sin_two {f : ℂ → ℂ} (hf : Continuous f) (k : ℤ) :
     coeff (fun z => f z * Complex.sin (2 * z)) k =
       (coeff f (k - 2) - coeff f (k + 2)) / (2 * I) := by
@@ -413,6 +435,7 @@ private theorem coeff_mul_sin_two {f : ℂ → ℂ} (hf : Continuous f) (k : ℤ
   rw [he, coeff_const_mul, coeff_sub h₁ h₂,
     coeff_mul_mode, coeff_mul_mode, sub_neg_eq_add, div_eq_mul_inv, mul_comm]
 
+/-- Fourier coefficient after multiplication by the cosine of twice the argument. -/
 private theorem coeff_mul_cos_two {f : ℂ → ℂ} (hf : Continuous f) (k : ℤ) :
     coeff (fun z => f z * Complex.cos (2 * z)) k =
       (coeff f (k - 2) + coeff f (k + 2)) / 2 := by
@@ -427,6 +450,7 @@ private theorem coeff_mul_cos_two {f : ℂ → ℂ} (hf : Continuous f) (k : ℤ
   rw [he, coeff_const_mul, coeff_add h₁ h₂,
     coeff_mul_mode, coeff_mul_mode, sub_neg_eq_add, div_eq_mul_inv, mul_comm]
 
+/-- Three term recurrence for the Fourier coefficients of an Ince solution. -/
 private theorem coeff_recurrence {f : ℂ → ℂ} {ξ η p : ℂ}
     (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi)) (k : ℤ) :
     ((k : ℂ) ^ 2 - η) * coeff f k =
@@ -460,6 +484,7 @@ private theorem coeff_recurrence {f : ℂ → ℂ} {ξ η p : ℂ}
   rw [Complex.I_sq, show -2 + k = k - 2 by ring, show 2 + k = k + 2 by ring] at H
   linear_combination -(1 / 2 : ℂ) * H
 
+/-- Coefficients outside the prescribed parity class vanish. -/
 private theorem coeff_zero_of_emod_ne {f : ℂ → ℂ}
     (hper : Function.Periodic f (2 * Real.pi)) {s : ℕ} (hs : s < 2)
     (hhalf : ∀ z, f (z + Real.pi) = ((-1 : ℂ) ^ s) * f z)
@@ -492,6 +517,7 @@ private theorem coeff_zero_of_emod_ne {f : ℂ → ℂ}
   change (1 / (2 * π) : ℂ) * (∫ x in (0 : ℝ)..2 * π, g x) = 0
   rw [hz, mul_zero]
 
+/-- Absolute summability of the Fourier coefficients. -/
 private theorem summable_norm_coeff {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hper : Function.Periodic f (2 * Real.pi)) :
     Summable fun k : ℤ => ‖coeff f k‖ := by
@@ -502,6 +528,7 @@ private theorem summable_norm_coeff {f : ℂ → ℂ} (hf : Differentiable ℂ f
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
   simpa only [mode, Int.cast_neg, neg_mul, one_mul, Int.cast_abs] using hbound k
 
+/-- Reflection identity for coefficients of an even function. -/
 private theorem coeff_even_eq (f : ℂ → ℂ) (hf : Continuous f)
     (hper : Function.Periodic f (2 * Real.pi)) (hpar : ∀ z, f (-z) = f z) (n : ℕ) :
     coeff f n = (1 / (2 * π) : ℂ) *
@@ -514,6 +541,7 @@ private theorem coeff_even_eq (f : ℂ → ℂ) (hf : Continuous f)
   simp only [coeff, mode, Int.cast_neg, neg_mul]
   rw [Complex.fourierIntegral_eq_cos_sub_I_mul_sin hf, hsin, mul_zero, sub_zero, Int.cast_natCast]
 
+/-- Reflection identity for coefficients of an odd function. -/
 private theorem coeff_odd_eq (f : ℂ → ℂ) (hf : Continuous f)
     (hper : Function.Periodic f (2 * Real.pi)) (hpar : ∀ z, f (-z) = -f z) (n : ℕ) :
     coeff f n = (1 / (2 * π) : ℂ) * (-I *
@@ -525,6 +553,7 @@ private theorem coeff_odd_eq (f : ℂ → ℂ) (hf : Continuous f)
   simp only [coeff, mode, Int.cast_neg, neg_mul]
   rw [Complex.fourierIntegral_eq_cos_sub_I_mul_sin hf, hcos, zero_sub, Int.cast_natCast]
 
+/-- Represent an even function with the prescribed finite support by a cosine sum. -/
 private theorem exists_cos_sum_of_support_subset {p : ℕ} {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) (hper : Function.Periodic f (2 * Real.pi))
     (hpar : ∀ z, f (-z) = f z) (hzero : ∀ n : ℕ, n ∉ inceFrequencies p → coeff f n = 0) :
@@ -543,6 +572,7 @@ private theorem exists_cos_sum_of_support_subset {p : ℕ} {f : ℂ → ℂ}
     (div_ne_zero one_ne_zero (mul_ne_zero (by norm_num) hπ))
   simp only [c, h, mul_zero, zero_mul]
 
+/-- Represent an odd function with the prescribed finite support by a sine sum. -/
 private theorem exists_sin_sum_of_support_subset {p : ℕ} {f : ℂ → ℂ}
     (hf : Differentiable ℂ f) (hper : Function.Periodic f (2 * Real.pi))
     (hpar : ∀ z, f (-z) = -f z) (hzero : ∀ n : ℕ, n ∉ inceFrequencies p → coeff f n = 0) :
@@ -561,6 +591,7 @@ private theorem exists_sin_sum_of_support_subset {p : ℕ} {f : ℂ → ℂ}
   have h := (mul_eq_zero.mp hi).resolve_left (neg_ne_zero.mpr Complex.I_ne_zero)
   simp only [c, h, mul_zero, zero_mul]
 
+/-- Index the Ince recurrence by natural numbers in a single parity class. -/
 private theorem coeff_nat_recurrence {f : ℂ → ℂ} {ξ η p : ℂ}
     (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi)) (s n : ℕ) :
     let b (m : ℕ) := coeff f (2 * (m : ℤ) + s)
@@ -575,6 +606,7 @@ private theorem coeff_nat_recurrence {f : ℂ → ℂ} {ξ η p : ℂ}
   push_cast at H ⊢
   linear_combination H
 
+/-- A terminating sequence is supported on the Ince frequencies. -/
 private theorem coeff_supported_of_terminating {f : ℂ → ℂ} {ξ η : ℂ} {p s : ℕ}
     (hξ : ξ ≠ 0) (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi))
     (hs : s < 2) (hhalf : ∀ z, f (z + Real.pi) = ((-1 : ℂ) ^ s) * f z)
@@ -613,6 +645,7 @@ private theorem coeff_supported_of_terminating {f : ℂ → ℂ} {ξ η : ℂ} {
   · apply coeff_zero_of_emod_ne hper hs hhalf
     exact_mod_cast hpar
 
+/-- The characteristic parameter η is real. -/
 private theorem eta_eq_ofReal_re {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p : ℕ}
     (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi))
     (hne : f ≠ 0) : (η.re : ℂ) = η := by
@@ -656,6 +689,7 @@ private theorem eta_eq_ofReal_re {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p : �
   exact Complex.ext (by simp) (by simpa only [Complex.ofReal_im] using
     (Complex.conj_eq_iff_im.mp hconj).symm)
 
+/-- A supported even solution is a scalar multiple of an Ince cosine polynomial. -/
 private theorem scalar_cos_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p : ℕ}
     (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi))
     (hne : f ≠ 0) (hpar : ∀ z, f (-z) = f z)
@@ -684,6 +718,7 @@ private theorem scalar_cos_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : 
   rw [hη] at hf'
   exact ⟨m, _, funext (eq_mul_of_even hspec.2.1 hgnz' hgpar hf' hpar)⟩
 
+/-- A supported odd solution is a scalar multiple of an Ince sine polynomial. -/
 private theorem scalar_sin_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p : ℕ}
     (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi))
     (hne : f ≠ 0) (hpar : ∀ z, f (-z) = -f z)
@@ -724,6 +759,7 @@ private theorem scalar_sin_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : 
   rw [hη] at hf'
   exact ⟨m, _, funext (eq_mul_of_odd hspec.2.1 hgnz' hgpar hf' hpar)⟩
 
+/-- A nonterminating solution has nonzero coefficients arbitrarily far along its parity class. -/
 private theorem nonterminating_coefficients {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p s : ℕ}
     (hξ : ξ ≠ 0) (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi))
     (hs : s < 2) (hhalf : ∀ z, f (z + Real.pi) = ((-1 : ℂ) ^ s) * f z)
@@ -742,6 +778,7 @@ private theorem nonterminating_coefficients {f : ℂ → ℂ} {ξ : ℝ} {η : �
 
 /-! ### Limits on the imaginary axis -/
 
+/-- Evaluate a Fourier mode on the negative imaginary axis. -/
 private theorem mode_neg_I_mul (k : ℤ) (y : ℝ) :
     mode k (-I * (y : ℂ)) = (Real.exp ((k : ℝ) * y) : ℂ) := by
   rw [mode, Complex.ofReal_exp]
@@ -749,6 +786,7 @@ private theorem mode_neg_I_mul (k : ℤ) (y : ℝ) :
   congr 1
   linear_combination (-(k : ℂ) * y) * Complex.I_sq
 
+/-- Split the Fourier expansion into nonnegative and negative frequencies. -/
 private theorem eq_tsum_add_neg_modes {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hper : Function.Periodic f (2 * Real.pi)) {s : ℕ} (hs : s < 2)
     (hhalf : ∀ z, f (z + Real.pi) = ((-1 : ℂ) ^ s) * f z) (z : ℂ) :
@@ -778,6 +816,7 @@ private theorem eq_tsum_add_neg_modes {f : ℂ → ℂ} (hf : Differentiable ℂ
     simp only [hz, zero_mul, tsum_zero, zero_add, Nat.cast_one] at hspl ⊢
     exact hspl
 
+/-- The weighted contribution of negative modes tends to zero. -/
 private theorem tendsto_weighted_neg_modes_zero {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hper : Function.Periodic f (2 * Real.pi)) {q a : ℝ} (hq : 0 < q)
     {s : ℕ} :
@@ -821,6 +860,7 @@ private theorem tendsto_weighted_neg_modes_zero {f : ℂ → ℂ} (hf : Differen
   exact mul_le_mul_of_nonneg_left ((norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hterm hg))
     (by dsimp only [m, X]; positivity)
 
+/-- Existence of a limit for the gamma weighted Fourier expansion. -/
 private theorem exists_tendsto_gamma_weighted_fourier {f : ℂ → ℂ}
     {ξ : ℝ} (hξ : 0 < ξ) {η : ℂ} {p s : ℕ}
     (hf : IsInceSolution ξ η p f) (hper : Function.Periodic f (2 * Real.pi))
@@ -886,10 +926,12 @@ private theorem exists_tendsto_gamma_weighted_fourier {f : ℂ → ℂ}
   refine H.congr fun y => ?_
   rw [hCut, mul_add]
 
+/-- Cosine at a purely imaginary argument equals the real hyperbolic cosine. -/
 private theorem cos_I_mul_eq_ofReal_cosh (y : ℝ) :
     Complex.cos (I * (y : ℂ)) = (Real.cosh y : ℂ) := by
   rw [mul_comm, Complex.cos_mul_I, Complex.ofReal_cosh]
 
+/-- Rewrite the exponential normalization using a power of the hyperbolic cosine. -/
 private theorem normalization_factor (p s : ℕ) {q : ℝ} (hq : 0 < q) (y : ℝ) :
     let a := ((p : ℝ) + s + 2) / 2
     let X := q * Real.exp (2 * y)

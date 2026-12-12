@@ -601,6 +601,8 @@ theorem heunLocal_eq_heunPoly (ha : a ≠ 0) {n : ℕ} (hγ : ∀ k : ℕ, k < n
     rw [hc j (by simpa using hj), zero_mul]]
   simp [heunPoly, eval_finsetSum]
 
+/-- A characteristic root gives a polynomial solution when the recurrence denominators are regular.
+-/
 private theorem heunPoly_solution (ha : a ≠ 0) {n : ℕ}
     (hγ : ∀ k : ℕ, k < n → γ ≠ -(k : ℂ))
     (hq : (heunPolyMatrix a β γ δ n).charpoly.IsRoot q) :
@@ -718,25 +720,18 @@ theorem heun_orthogonality_self (ha : 1 < ‖a‖) (hγ : ∀ n : ℕ, γ ≠ -(
             heunLocal (1 - a) (α * β - q) α β δ γ (1 - ζ)) qm := by
   sorry
 
-/-- DLMF 31.9.5–31.9.6, double orthogonality of Heun polynomials. Fix `a, γ, δ, ε`; for
-`i = 1, 2` let `w_i = Hp_{n_i}(a, q_i; -n_i, β_i, γ, δ; ·)` with `β_i = γ + δ + ε - 1 + n_i`
-(so that `ε` is the same) and `q_i` an eigenvalue of the matrix 31.5.1, the two being different.
-For Pochhammer loops `𝓛₁`, `𝓛₂` around two distinct pairs `{p₁, p₂}`, `{p₃, p₄}` of
-singularities from `{0, 1, a}` (base points `ζ₁, ζ₂` on the joining segments, the third
-singularity outside both circles of each loop),
-`∫_{𝓛₁}∫_{𝓛₂} ρ(s,t) w₁(s)w₁(t)w₂(s)w₂(t) ds dt = 0` with
-`ρ(s,t) = (s-t)(st)^{γ-1}((s-1)(t-1))^{δ-1}((s-a)(t-a))^{ε-1}`. Since `ρ(s,t) = (s-t)h(s)h(t)`,
-the double integral is stated in its factorized form
-`(∫_{𝓛₁} s u(s) ds)(∫_{𝓛₂} u(t) dt) - (∫_{𝓛₁} u(s) ds)(∫_{𝓛₂} t u(t) dt)`,
-`u = h w₁ w₂`, `h(x) = x^{γ-1}(x-1)^{δ-1}(x-a)^{ε-1}` (any initial branch). -/
-@[dlmf 31.9.E5, dlmf 31.9.E6]
-theorem heunPoly_double_orthogonality (ha0 : a ≠ 0) (ha1 : a ≠ 1) {n₁ n₂ : ℕ} {q₁ q₂ : ℂ}
-    (hγ : ∀ k : ℕ, γ ≠ -(k : ℂ)) (hδ : ∀ k : ℕ, δ ≠ -(k : ℂ))
+/-- Double orthogonality for Heun polynomials with distinct spectral data and
+two Pochhammer loops satisfying the stated segment and separation conditions.
+This is stronger than DLMF, which assumes distinct pairs of singular endpoints.
+The argument also permits `a = 1` and exceptional values of `δ`. -/
+@[dlmf 31.9.E5 "stronger than DLMF: fewer restrictions on the loops and parameters",
+  dlmf 31.9.E6 "stronger than DLMF: fewer restrictions on the loops and parameters"]
+theorem heunPoly_double_orthogonality' (ha0 : a ≠ 0) {n₁ n₂ : ℕ} {q₁ q₂ : ℂ}
+    (hγ : ∀ k : ℕ, γ ≠ -(k : ℂ))
     (hq₁ : (heunPolyMatrix a (γ + δ + ε - 1 + n₁) γ δ n₁).charpoly.IsRoot q₁)
     (hq₂ : (heunPolyMatrix a (γ + δ + ε - 1 + n₂) γ δ n₂).charpoly.IsRoot q₂)
     (hne : n₁ ≠ n₂ ∨ q₁ ≠ q₂) {p₁ p₂ p₃ p₄ ζ₁ ζ₂ : ℂ}
-    (hp : ∀ p ∈ ({p₁, p₂, p₃, p₄} : Set ℂ), p = 0 ∨ p = 1 ∨ p = a)
-    (hp₁₂ : p₁ ≠ p₂) (hp₃₄ : p₃ ≠ p₄) (hpairs : ({p₁, p₂} : Set ℂ) ≠ {p₃, p₄})
+    (hp₁₂ : p₁ ≠ p₂) (hp₃₄ : p₃ ≠ p₄)
     (hζ₁ : ∃ s ∈ Ioo (0 : ℝ) 1, ζ₁ = p₁ + s * (p₂ - p₁))
     (hζ₂ : ∃ s ∈ Ioo (0 : ℝ) 1, ζ₂ = p₃ + s * (p₄ - p₃))
     (hout₁ : ∀ r ∈ ({0, 1, a} : Set ℂ), r ≠ p₁ → r ≠ p₂ →
@@ -751,7 +746,6 @@ theorem heunPoly_double_orthogonality (ha0 : a ≠ 0) (ha1 : a ≠ 1) {n₁ n₂
         continuedPathIntegral (pochhammerLoop p₃ p₄ ζ₂) (u ζ₂) -
       continuedPathIntegral (pochhammerLoop p₁ p₂ ζ₁) (u ζ₁) *
         continuedPathIntegral (pochhammerLoop p₃ p₄ ζ₂) (fun t => t * u ζ₂ t) = 0 := by
-  clear ha1 hδ hp hpairs
   let B (n : ℕ) := γ + δ + ε - 1 + (n : ℂ)
   let P₁ := heunPoly a q₁ (B n₁) γ δ n₁
   let P₂ := heunPoly a q₂ (B n₂) γ δ n₂
@@ -791,5 +785,40 @@ theorem heunPoly_double_orthogonality (ha0 : a ≠ 0) (ha1 : a ≠ 1) {n₁ n₂
     simp only [polynomialPeriodIntegrand, eval_mul, mul_assoc]
   rw [hP ζ₁, hP ζ₂] at H
   exact H
+
+/-- DLMF 31.9.5–31.9.6, double orthogonality of Heun polynomials. Fix `a, γ, δ, ε`; for
+`i = 1, 2` let `w_i = Hp_{n_i}(a, q_i; -n_i, β_i, γ, δ; ·)` with `β_i = γ + δ + ε - 1 + n_i`
+(so that `ε` is the same) and `q_i` an eigenvalue of the matrix 31.5.1, the two being different.
+For Pochhammer loops `𝓛₁`, `𝓛₂` around two distinct pairs `{p₁, p₂}`, `{p₃, p₄}` of
+singularities from `{0, 1, a}` (base points `ζ₁, ζ₂` on the joining segments, the third
+singularity outside both circles of each loop),
+`∫_{𝓛₁}∫_{𝓛₂} ρ(s,t) w₁(s)w₁(t)w₂(s)w₂(t) ds dt = 0` with
+`ρ(s,t) = (s-t)(st)^{γ-1}((s-1)(t-1))^{δ-1}((s-a)(t-a))^{ε-1}`. Since `ρ(s,t) = (s-t)h(s)h(t)`,
+the double integral is stated in its factorized form
+`(∫_{𝓛₁} s u(s) ds)(∫_{𝓛₂} u(t) dt) - (∫_{𝓛₁} u(s) ds)(∫_{𝓛₂} t u(t) dt)`,
+`u = h w₁ w₂`, `h(x) = x^{γ-1}(x-1)^{δ-1}(x-a)^{ε-1}` (any initial branch). -/
+@[dlmf 31.9.E5, dlmf 31.9.E6]
+theorem heunPoly_double_orthogonality (ha0 : a ≠ 0) (_ha1 : a ≠ 1) {n₁ n₂ : ℕ} {q₁ q₂ : ℂ}
+    (hγ : ∀ k : ℕ, γ ≠ -(k : ℂ)) (_hδ : ∀ k : ℕ, δ ≠ -(k : ℂ))
+    (hq₁ : (heunPolyMatrix a (γ + δ + ε - 1 + n₁) γ δ n₁).charpoly.IsRoot q₁)
+    (hq₂ : (heunPolyMatrix a (γ + δ + ε - 1 + n₂) γ δ n₂).charpoly.IsRoot q₂)
+    (hne : n₁ ≠ n₂ ∨ q₁ ≠ q₂) {p₁ p₂ p₃ p₄ ζ₁ ζ₂ : ℂ}
+    (_hp : ∀ p ∈ ({p₁, p₂, p₃, p₄} : Set ℂ), p = 0 ∨ p = 1 ∨ p = a)
+    (hp₁₂ : p₁ ≠ p₂) (hp₃₄ : p₃ ≠ p₄) (_hpairs : ({p₁, p₂} : Set ℂ) ≠ {p₃, p₄})
+    (hζ₁ : ∃ s ∈ Ioo (0 : ℝ) 1, ζ₁ = p₁ + s * (p₂ - p₁))
+    (hζ₂ : ∃ s ∈ Ioo (0 : ℝ) 1, ζ₂ = p₃ + s * (p₄ - p₃))
+    (hout₁ : ∀ r ∈ ({0, 1, a} : Set ℂ), r ≠ p₁ → r ≠ p₂ →
+      ‖ζ₁ - p₁‖ < ‖r - p₁‖ ∧ ‖ζ₁ - p₂‖ < ‖r - p₂‖)
+    (hout₂ : ∀ r ∈ ({0, 1, a} : Set ℂ), r ≠ p₃ → r ≠ p₄ →
+      ‖ζ₂ - p₃‖ < ‖r - p₃‖ ∧ ‖ζ₂ - p₄‖ < ‖r - p₄‖) :
+    let u : ℂ → ℂ → ℂ := fun ζ x => localBranchCpow ζ (γ - 1) x *
+      localBranchCpow (ζ - 1) (δ - 1) (x - 1) * localBranchCpow (ζ - a) (ε - 1) (x - a) *
+      (heunPoly a q₁ (γ + δ + ε - 1 + n₁) γ δ n₁).eval x *
+      (heunPoly a q₂ (γ + δ + ε - 1 + n₂) γ δ n₂).eval x
+    continuedPathIntegral (pochhammerLoop p₁ p₂ ζ₁) (fun s => s * u ζ₁ s) *
+        continuedPathIntegral (pochhammerLoop p₃ p₄ ζ₂) (u ζ₂) -
+      continuedPathIntegral (pochhammerLoop p₁ p₂ ζ₁) (u ζ₁) *
+        continuedPathIntegral (pochhammerLoop p₃ p₄ ζ₂) (fun t => t * u ζ₂ t) = 0 := by
+  exact heunPoly_double_orthogonality' ha0 hγ hq₁ hq₂ hne hp₁₂ hp₃₄ hζ₁ hζ₂ hout₁ hout₂
 
 end DLMF.Heun

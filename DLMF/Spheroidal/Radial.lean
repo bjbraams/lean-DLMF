@@ -299,6 +299,7 @@ theorem spheroidalRadial_three_four {n m : ℕ} (hmn : m ≤ n) {z γ : ℂ} (h�
 
 /-! ### §30.11(iii) Asymptotic behaviour -/
 
+/-- Summability of the Hankel error majorant with radial coefficients. -/
 private lemma summable_hankelPolynomialErrorMajorant {n m : ℕ} (hmn : m ≤ n) {γ : ℝ}
     (hγ : 0 < γ) :
     let R := (2 * γ)⁻¹
@@ -330,11 +331,13 @@ private lemma summable_hankelPolynomialErrorMajorant {n m : ℕ} (hmn : m ≤ n)
     simp only [spheroidalCoeffNeg_def, hlt, ↓reduceIte, abs_zero, zero_mul]
 
 
+/-- Coefficient bound for the reciprocal-argument Hankel error. -/
 private def radialHankelErrorMajorant (n m : ℕ) (γ : ℝ) (k : ℤ) : ℝ :=
   let ν := ((n : ℤ) + 2 * k).toNat
   |spheroidalCoeffNeg n m (γ ^ 2) k| * ((ν + 1 : ℝ) ^ 2 *
     hankelPolynomialMajorant (2 * γ)⁻¹ ν)
 
+/-- Majorize a radial Hankel error term. -/
 private lemma norm_radialHankelErrorTerm_le {n m : ℕ} {γ : ℝ} {s u : ℂ}
     (hs : ‖s‖ = 1) (hu : ‖u‖ ≤ (2 * γ)⁻¹) (k : ℤ) :
     ‖radialHankelErrorTerm n m (γ ^ 2) s u k‖ ≤ radialHankelErrorMajorant n m γ k * ‖u‖ := by
@@ -343,6 +346,7 @@ private lemma norm_radialHankelErrorTerm_le {n m : ℕ} {γ : ℝ} {s u : ℂ}
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (norm_hankelPolynomial_sub_one_le hs hu _).2 (abs_nonneg _)
 
+/-- Absolute summability of the radial Hankel errors. -/
 private lemma summable_norm_radialHankelErrorTerm {n m : ℕ} (hmn : m ≤ n) {γ : ℝ} (hγ : 0 < γ)
     {s u : ℂ} (hs : ‖s‖ = 1) (hu : ‖u‖ ≤ (2 * γ)⁻¹) :
     Summable fun k : ℤ => ‖radialHankelErrorTerm n m (γ ^ 2) s u k‖ := by
@@ -352,6 +356,7 @@ private lemma summable_norm_radialHankelErrorTerm {n m : ℕ} (hmn : m ≤ n) {�
   rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
   exact norm_radialHankelErrorTerm_le hs hu k
 
+/-- Bound the sum of the radial Hankel errors. -/
 private lemma norm_tsum_radialHankelErrorTerm_le {n m : ℕ} (hmn : m ≤ n) {γ : ℝ} (hγ : 0 < γ)
     {s u : ℂ} (hs : ‖s‖ = 1) (hu : ‖u‖ ≤ (2 * γ)⁻¹) :
     ‖∑' k : ℤ, radialHankelErrorTerm n m (γ ^ 2) s u k‖ ≤
@@ -363,6 +368,7 @@ private lemma norm_tsum_radialHankelErrorTerm_le {n m : ℕ} (hmn : m ≤ n) {γ
   rw [← tsum_mul_right]
   exact hnorm.tsum_le_tsum (norm_radialHankelErrorTerm_le hs hu) (hsum.mul_right _)
 
+/-- Represent the radial functions of kinds three and four by Hankel waves. -/
 private lemma spheroidalRadial_hankel_eq {j n m : ℕ} (hj : j = 3 ∨ j = 4) (hmn : m ≤ n)
     {γ : ℝ} (hγ : 0 < γ) {z : ℂ} (hz : 2 ≤ ‖z‖) (hslit : (γ : ℂ) * z ∈ slitPlane) :
     let s : ℂ := if j = 3 then I else -I
@@ -376,17 +382,20 @@ private lemma spheroidalRadial_hankel_eq {j n m : ℕ} (hj : j = 3 ∨ j = 4) (h
   simpa only [← ofReal_pow, ofReal_re] using
     spheroidalRadial_hankel_eq_complex hj hmn hγ0 hγ2 hz hslit
 
+/-- The norm tends to infinity along the sector filter. -/
 private lemma tendsto_norm_sector (α : ℝ) :
     Tendsto (fun z : ℂ => ‖z‖) (DLMF.Core.sector α) atTop := by
   rw [DLMF.Core.sector_def]
   exact tendsto_comap.mono_left inf_le_left
 
+/-- Reciprocals tend to zero along the sector filter. -/
 private lemma tendsto_inv_sector (α : ℝ) :
     Tendsto (fun z : ℂ => z⁻¹) (DLMF.Core.sector α) (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
   refine (tendsto_norm_sector α).inv_tendsto_atTop.congr fun z => ?_
   exact (norm_inv z).symm
 
+/-- Eventual admissibility of scaled sector arguments on the slit plane. -/
 private lemma eventually_mul_mem_slitPlane_sector {γ δ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) :
     ∀ᶠ z : ℂ in DLMF.Core.sector (π - δ), (γ : ℂ) * z ∈ slitPlane := by
   have hmem : ∀ᶠ z : ℂ in DLMF.Core.sector (π - δ), z ≠ 0 ∧ |arg z| ≤ π - δ :=
@@ -397,16 +406,19 @@ private lemma eventually_mul_mem_slitPlane_sector {γ δ : ℝ} (hγ : 0 < γ) (
   rw [arg_real_mul z hγ]
   exact ne_of_lt ((le_abs_self _).trans_lt (hz.2.trans_lt (by linarith)))
 
+/-- Norm of the reciprocal of a real multiple. -/
 private lemma norm_inv_real_mul {γ : ℝ} (hγ : 0 < γ) (z : ℂ) :
     ‖((γ : ℂ) * z)⁻¹‖ = γ⁻¹ * ‖z⁻¹‖ := by
   rw [norm_inv, norm_mul, norm_real, Real.norm_eq_abs, abs_of_pos hγ, mul_inv, norm_inv]
 
+/-- Eventual sector bound for the reciprocal of a real multiple. -/
 private lemma eventually_norm_inv_real_mul_le {γ : ℝ} (hγ : 0 < γ) (α : ℝ) :
     ∀ᶠ z : ℂ in DLMF.Core.sector α, ‖((γ : ℂ) * z)⁻¹‖ ≤ (2 * γ)⁻¹ := by
   filter_upwards [(tendsto_norm_sector α).eventually_ge_atTop (2 : ℝ)] with z hz
   rw [norm_inv, norm_mul, norm_real, Real.norm_eq_abs, abs_of_pos hγ]
   exact inv_anti₀ (by positivity) (by nlinarith [mul_nonneg hγ.le (sub_nonneg.mpr hz)])
 
+/-- Estimate the deviation of the radial prefactor from one at infinity. -/
 private lemma spheroidalRadialPrefactor_sub_one_isBigO (m : ℕ) (α : ℝ) :
     (fun z : ℂ => (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) - 1) =O[DLMF.Core.sector α]
       (fun z : ℂ => z⁻¹) := by
@@ -425,6 +437,7 @@ private lemma spheroidalRadialPrefactor_sub_one_isBigO (m : ℕ) (α : ℝ) :
   rw [norm_pow, one_mul, pow_two]
   exact mul_le_of_le_one_right (norm_nonneg _) hz
 
+/-- Asymptotic bound for the summed Hankel correction. -/
 private lemma radialHankelErrorSum_isBigO {n m : ℕ} (hmn : m ≤ n) {γ : ℝ} (hγ : 0 < γ)
     {s : ℂ} (hs : ‖s‖ = 1) (α : ℝ) :
     (fun z : ℂ => ∑' k : ℤ, radialHankelErrorTerm n m (γ ^ 2) s ((γ : ℂ) * z)⁻¹ k)
@@ -435,6 +448,7 @@ private lemma radialHankelErrorSum_isBigO {n m : ℕ} (hmn : m ≤ n) {γ : ℝ}
   simpa only [norm_inv_real_mul hγ, ← mul_assoc, C] using
     norm_tsum_radialHankelErrorTerm_le hmn hγ hs hz
 
+/-- Bound the Hankel polynomial minus one at a reciprocal scaled argument. -/
 private lemma hankelPolynomial_inv_real_mul_sub_one_isBigO (n : ℕ) {γ : ℝ} (hγ : 0 < γ)
     {s : ℂ} (hs : ‖s‖ = 1) (α : ℝ) :
     (fun z : ℂ => hankelPolynomial s n ((γ : ℂ) * z)⁻¹ - 1) =O[DLMF.Core.sector α]
@@ -446,6 +460,7 @@ private lemma hankelPolynomial_inv_real_mul_sub_one_isBigO (n : ℕ) {γ : ℝ} 
     (norm_hankelPolynomial_sub_one_le hs hz n).2
 
 
+/-- Sector error bound for the radial Hankel approximation. -/
 private lemma spheroidalRadial_hankel_sub_isBigO {j n m : ℕ} (hj : j = 3 ∨ j = 4) (hmn : m ≤ n)
     {γ δ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) :
     let s : ℂ := if j = 3 then I else -I
@@ -481,6 +496,7 @@ private lemma spheroidalRadial_hankel_sub_isBigO {j n m : ℕ} (hj : j = 3 ∨ j
   change L z * (p z / A * (A + E z) - P z) = L z * (p z / A) * (A + E z) - L z * P z
   ring
 
+/-- Compare the leading Hankel wave with the spherical wave. -/
 private lemma radialHankelLeading_isBigO_psi {j n : ℕ} (hj : j = 3 ∨ j = 4)
     {γ δ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ) :
     let s : ℂ := if j = 3 then I else -I
@@ -510,6 +526,7 @@ private lemma radialHankelLeading_isBigO_psi {j n : ℕ} (hj : j = 3 ∨ j = 4)
   rw [norm_mul]
   nlinarith [mul_le_mul_of_nonneg_left hPt (norm_nonneg L)]
 
+/-- Estimate the leading Hankel wave divided by the argument. -/
 private lemma radialHankelLeading_mul_inv_isBigO {j n : ℕ} (hj : j = 3 ∨ j = 4)
     {γ : ℝ} (hγ : 0 < γ) (α : ℝ) :
     let s : ℂ := if j = 3 then I else -I
@@ -589,6 +606,7 @@ theorem spheroidalRadial_isBigO_three_four {j n m : ℕ} (hmn : m ≤ n) {γ δ 
 
 open DLMF.Bessel DLMF.Legendre DLMF.OrthogonalPolynomials MeasureTheory
 
+/-- Endpoint behavior of the iterated derivatives of the spheroidal weight. -/
 private lemma iteratedDeriv_spheroidalWeight_endpoint {degree k : ℕ} (h : k < degree)
     {u : ℝ} (hu : u = -1 ∨ u = 1) :
     iteratedDeriv k (fun x : ℝ => (1 - x ^ 2) ^ degree) u = 0 := by
@@ -605,6 +623,7 @@ private lemma iteratedDeriv_spheroidalWeight_endpoint {degree k : ℕ} (h : k < 
       AnalyticAt ℝ (fun x : ℝ => (-(x + u)) ^ degree) z)) hfactor
   rw [hderiv, sub_self, zero_pow hpos, zero_mul]
 
+/-- Integrate an exponential against iterated derivatives of the weight. -/
 private lemma integral_cexp_mul_iteratedDeriv_spheroidalWeight (w : ℂ) (degree : ℕ) {k : ℕ}
     (hk : k ≤ degree) :
     (∫ x in (-1 : ℝ)..1, exp (-(I * w * x)) *
@@ -642,6 +661,7 @@ private lemma integral_cexp_mul_iteratedDeriv_spheroidalWeight (w : ℂ) (degree
     rw [hb, ih (by omega), pow_succ]
     ring
 
+/-- Analytic dependence of the weighted exponential integral on its parameter. -/
 private lemma analyticAt_integral_spheroidalWeight (degree : ℕ) (w : ℂ) :
     AnalyticAt ℂ (fun w : ℂ => ∫ x in (-1 : ℝ)..1,
       exp (-(I * w * x)) * ((1 - x ^ 2) ^ degree : ℝ)) w := by
@@ -669,6 +689,7 @@ private lemma analyticAt_integral_spheroidalWeight (degree : ℕ) (w : ℂ) :
   simp [φ, clipped, min_eq_right hx.2, max_eq_right hx.1.le, W, smul_eq_mul, mul_comm]
 
 
+/-- Real-argument integral formula for the spherical wave of the first kind. -/
 private lemma spheroidalPsi_one_eq_integral_ofReal {degree : ℕ} (z : ℝ) (hz : 0 < z) :
     spheroidalPsi 1 degree z = (z : ℂ) ^ degree / (2 ^ (degree + 1) * (degree.factorial : ℂ)) *
       ∫ x in (-1 : ℝ)..1, exp (-(I * (z : ℂ) * x)) * ((1 - x ^ 2) ^ degree : ℝ) := by
@@ -722,6 +743,7 @@ private lemma spheroidalPsi_one_eq_integral_ofReal {degree : ℕ} (z : ℝ) (hz 
     field_simp
   exact_mod_cast hre
 
+/-- Complex-argument integral formula for the spherical wave of the first kind. -/
 private lemma spheroidalPsi_one_eq_integral {degree : ℕ} (w : ℂ) :
     spheroidalPsi 1 degree w = w ^ degree / (2 ^ (degree + 1) * (degree.factorial : ℂ)) *
       ∫ x in (-1 : ℝ)..1, exp (-(I * w * x)) * ((1 - x ^ 2) ^ degree : ℝ) := by
@@ -747,6 +769,7 @@ private lemma spheroidalPsi_one_eq_integral {degree : ℕ} (w : ℂ) :
     hfreq (mem_univ w)
 
 
+/-- Convert the weighted Legendre jet into a derivative of the weight. -/
 private lemma weight_mul_jet_eq {degree m : ℕ} (hm : m ≤ degree) {x : ℝ}
     (hx : x ∈ Ioo (-1 : ℝ) 1) :
     (((1 - x ^ 2) ^ m * (LegendreAddition.jet degree m x).re : ℝ) : ℂ) =
@@ -780,6 +803,7 @@ private lemma weight_mul_jet_eq {degree m : ℕ} (hm : m ≤ degree) {x : ℝ}
   field_simp
   ring
 
+/-- Evaluate the scaled Fourier integral of the weighted jet. -/
 private lemma mul_integral_cexp_mul_weight_jet (w : ℂ) {degree m : ℕ} (hm : m ≤ degree) :
     w ^ m * (∫ x in (-1 : ℝ)..1, exp (-(I * w * x)) *
       ((1 - x ^ 2) ^ m * (LegendreAddition.jet degree m x).re : ℝ)) =
@@ -813,12 +837,14 @@ private lemma mul_integral_cexp_mul_weight_jet (w : ℂ) {degree m : ℕ} (hm : 
   ring
 
 
+/-- One parity-compatible term of the Ferrers expansion. -/
 private def ferrersExpansionTerm (n m : ℕ) (γ2 : ℝ) (j : ℕ) (x : ℝ) : ℝ :=
   let k := (j : ℤ) - ((n - m) / 2 : ℕ)
   let degree := n - 2 * ((n - m) / 2) + 2 * j
   ((-1 : ℝ) ^ k * (-1) ^ m) * spheroidalCoeff n m γ2 k *
     (LegendreAddition.jet degree m x).re
 
+/-- Identify a Ferrers term with its weighted Legendre jet. -/
 private lemma ferrersExpansionTerm_eq {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) (j : ℕ) (x : ℝ) :
     let ν := n - 2 * ((n - m) / 2) + 2 * j
     ferrersExpansionTerm n m γ2 j x =
@@ -836,6 +862,7 @@ private lemma ferrersExpansionTerm_eq {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) (j
   change σ * (σ * _) * _ = _
   rw [← mul_assoc, hσ, one_mul]
 
+/-- Integrate the Ferrers expansion termwise. -/
 private lemma hasSum_integral_ferrersExpansionTerm {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) (w : ℂ) :
     HasSum (fun j : ℕ => ∫ x in (-1 : ℝ)..1,
       (exp (-(I * w * x)) * ((1 - x ^ 2) ^ m : ℝ)) * (ferrersExpansionTerm n m γ2 j x : ℂ))
@@ -876,6 +903,7 @@ private lemma hasSum_integral_ferrersExpansionTerm {n m : ℕ} (hmn : m ≤ n) (
       exact funext fun j => ferrersExpansionTerm_eq hmn γ2 j x
     exact (Complex.hasSum_ofReal.mpr hg).mul_left (E x)
 
+/-- Evaluate each scaled Fourier integral in the Ferrers expansion. -/
 private lemma mul_integral_ferrersExpansionTerm_eq {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) (w : ℂ)
     (j : ℕ) :
     let k := (j : ℤ) - ((n - m) / 2 : ℕ)
@@ -923,6 +951,7 @@ private lemma mul_integral_ferrersExpansionTerm_eq {n m : ℕ} (hmn : m ≤ n) (
       push_cast
       rfl
 
+/-- Sum the integrated expansion for the radial function of the first kind. -/
 private lemma hasSum_spheroidalRadial_one_integral {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) (w : ℂ) :
     HasSum (fun k : ℤ => (spheroidalCoeffNeg n m γ2 k : ℂ) *
       spheroidalPsi 1 ((n : ℤ) + 2 * k).toNat w)
@@ -951,18 +980,16 @@ private lemma hasSum_spheroidalRadial_one_integral {n m : ℕ} (hmn : m ≤ n) (
     ring
 
 
-/-- **Integral representation** (DLMF 30.11.12): for `z ∈ ℂ ∖ (-∞, 1]`,
-`A^{-m}_n(γ²) S^{m(1)}_n(z, γ) = ½ i^{m+n} γ^m (n-m)!/(n+m)! z^m (1-z⁻²)^{m/2}
-  ∫_{-1}^1 e^{-iγzt} (1-t²)^{m/2} 𝖯s^m_n(t, γ²) dt`. -/
-@[dlmf 30.11.E12]
-theorem spheroidalRadial_one_integral {n m : ℕ} (hmn : m ≤ n) {z γ : ℂ} (hγ : γ ≠ 0)
-    (hγ2 : (γ ^ 2).im = 0) (hz : z ∈ spheroidalCutPlane) :
+/-- The first radial integral identity holds for all complex arguments and nonzero
+`γ`, with angular parameter `Re (γ²)` and the totalized principal power. This is
+stronger than DLMF, which assumes real `γ²` and an argument off the cut. -/
+@[dlmf 30.11.E12 "stronger than DLMF: all arguments with the totalized power"]
+theorem spheroidalRadial_one_integral' {n m : ℕ} (hmn : m ≤ n) {z γ : ℂ} (hγ : γ ≠ 0) :
     spheroidalANeg n m (γ ^ 2).re * spheroidalRadial 1 n m z γ =
       1 / 2 * I ^ (m + n) * γ ^ m * (((n - m).factorial : ℂ) / (n + m).factorial) * z ^ m *
         (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) *
         ∫ t in (-1 : ℝ)..1, Complex.exp (-(I * γ * z * t)) *
           (((1 - t ^ 2) ^ ((m : ℝ) / 2) * spheroidalPs n m t (γ ^ 2).re : ℝ) : ℂ) := by
-  clear hγ2 hz
   let γ2 := (γ ^ 2).re
   let P := fun t : ℝ => (spheroidalPsFactor n m γ2 t).re
   have hA : (spheroidalANeg n m γ2 : ℂ) ≠ 0 := ofReal_ne_zero.mpr (spheroidalANeg_ne_zero hmn γ2)
@@ -980,11 +1007,26 @@ theorem spheroidalRadial_one_integral {n m : ℕ} (hmn : m ≤ n) {z γ : ℂ} (
   rw [hs.tsum_eq, hIntegral, mul_pow]
   field_simp [hA]
 
+/-- **Integral representation** (DLMF 30.11.12): for `z ∈ ℂ ∖ (-∞, 1]`,
+`A^{-m}_n(γ²) S^{m(1)}_n(z, γ) = ½ i^{m+n} γ^m (n-m)!/(n+m)! z^m (1-z⁻²)^{m/2}
+  ∫_{-1}^1 e^{-iγzt} (1-t²)^{m/2} 𝖯s^m_n(t, γ²) dt`. -/
+@[dlmf 30.11.E12]
+theorem spheroidalRadial_one_integral {n m : ℕ} (hmn : m ≤ n) {z γ : ℂ} (hγ : γ ≠ 0)
+    (_hγ2 : (γ ^ 2).im = 0) (_hz : z ∈ spheroidalCutPlane) :
+    spheroidalANeg n m (γ ^ 2).re * spheroidalRadial 1 n m z γ =
+      1 / 2 * I ^ (m + n) * γ ^ m * (((n - m).factorial : ℂ) / (n + m).factorial) * z ^ m *
+        (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) *
+        ∫ t in (-1 : ℝ)..1, Complex.exp (-(I * γ * z * t)) *
+          (((1 - t ^ 2) ^ ((m : ℝ) / 2) * spheroidalPs n m t (γ ^ 2).re : ℝ) : ℂ) := by
+  exact spheroidalRadial_one_integral' hmn hγ
+
 /-! ### Differential equation of the radial functions -/
 
+/-- Power prefactor relating a regular factor to a radial solution. -/
 private def spheroidalRadialPrefactor (m : ℕ) (z : ℂ) : ℂ :=
   z ^ m * (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2)
 
+/-- Derivative of the principal radial prefactor. -/
 private lemma hasDerivAt_spheroidalRadialPrefactor (m : ℕ) {z : ℂ} (hz : z ≠ 0)
     (hq : 1 - z ^ (-2 : ℤ) ∈ slitPlane) :
     HasDerivAt (spheroidalRadialPrefactor m)
@@ -999,6 +1041,7 @@ private lemma hasDerivAt_spheroidalRadialPrefactor (m : ℕ) {z : ℂ} (hz : z �
   field_simp [he]
   ring
 
+/-- Factorization of the first radial function using the principal prefactor. -/
 private lemma spheroidalRadial_one_eq_prefactor {n m : ℕ} (hmn : m ≤ n) {z γ : ℂ}
     (hγ2 : (γ ^ 2).im = 0) :
     spheroidalRadial 1 n m z γ = spheroidalRadialPrefactor m z *
@@ -1031,6 +1074,7 @@ private lemma spheroidalRadial_one_eq_prefactor {n m : ℕ} (hmn : m ≤ n) {z �
       change _ = (z ^ m * p) * ((-1 : ℂ)^m * spheroidalK n m γ * G z)
       field_simp [hA]
 
+/-- Constant multiples preserve the spheroidal factor equation. -/
 private lemma isSpheroidalFactor_const_mul {m : ℕ} {γ2 lam : ℝ} {g : ℂ → ℂ}
     (hg : IsSpheroidalFactor m γ2 lam g) (c : ℂ) :
     IsSpheroidalFactor m γ2 lam (fun z => c * g z) := by
@@ -1038,6 +1082,7 @@ private lemma isSpheroidalFactor_const_mul {m : ℕ} {γ2 lam : ℝ} {g : ℂ �
   obtain ⟨h1, h2, _⟩ := isFactorSolution_linear_combination hd hd hs hs c 0
   exact isSpheroidalFactor_iff.mpr ⟨by simpa using h1, by simpa using h2⟩
 
+/-- The first radial function satisfies the spheroidal equation. -/
 private lemma isSpheroidalSolutionOn_spheroidalRadial_one {n m : ℕ} (hmn : m ≤ n) {γ : ℂ}
     (hγ2 : (γ ^ 2).im = 0) :
     IsSpheroidalSolutionOn (spheroidalEigenvalue n m (γ ^ 2).re) (γ ^ 2).re m
@@ -1074,6 +1119,7 @@ theorem isSpheroidalSolutionOn_spheroidalRadial {j n m : ℕ} (hmn : m ≤ n)
 
 /-! ### §30.11(iv) Wronskian -/
 
+/-- Weighted Wronskian identity for the third and fourth radial functions. -/
 private lemma weighted_wronskian_spheroidalRadial_three_four {n m : ℕ} (hmn : m ≤ n) {γ z : ℂ}
     (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) (hz : z ∈ spheroidalRadialOscillatoryDomain γ) :
     (1 - z ^ 2) * (spheroidalRadial 3 n m z γ * deriv (fun z => spheroidalRadial 4 n m z γ) z -
@@ -1108,6 +1154,7 @@ private lemma weighted_wronskian_spheroidalRadial_three_four {n m : ℕ} (hmn : 
   exact tendsto_nhds_unique (tendsto_const_nhds.congr' he)
     (tendsto_radialHankelWronskianAtInverse hmn hγ hγ2)
 
+/-- Recover the ordinary Wronskian of the third and fourth radial functions. -/
 private lemma wronskian_spheroidalRadial_three_four_eq_mul {n m : ℕ} (hmn : m ≤ n)
     {γ z : ℂ} (hγ : γ ≠ 0) (hγ2 : (γ ^ 2).im = 0) (hz : z ∈ spheroidalRadialOscillatoryDomain γ) :
     spheroidalRadial 3 n m z γ * deriv (fun t => spheroidalRadial 4 n m t γ) z -

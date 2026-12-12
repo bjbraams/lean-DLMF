@@ -333,7 +333,7 @@ theorem tendsto_integral_besselJ_mellin {ν s : ℂ}
           regularizedGaussHypergeometric ((ν + s) / 2) ((ν + s + 1) / 2) (ν + 1)
             (-1 / (ε : ℂ) ^ 2))) := by
     have hεc : 0 < (ε : ℂ).re := by simpa using hε
-    have hi := besselJ_laplace_integrable (μ := s) (ν := ν) hsum hεc (w := 1) one_pos
+    have hi := integrable_besselJ_laplace (μ := s) (ν := ν) hsum hεc (w := 1) one_pos
     have heq : (fun t : ℝ => Real.exp (-(ε * t)) •
         ((t : ℂ) ^ (s - 1) * besselJ ν t)) =
         (fun t : ℝ => (t : ℂ) ^ (s - 1) * exp (-(ε : ℂ) * t) * besselJ ν (1 * t)) := by

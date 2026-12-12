@@ -47,6 +47,7 @@ private theorem mathieuModeRatio_neg_order {ν : ℂ} (hν : ∀ m : ℤ, (m : �
 /-- The central eigenvalue shift from the unperturbed mode. -/
 private def mathieuEigenvalueShift (ν q : ℂ) : ℂ := mathieuLambda ν q - ν ^ 2
 
+/-- Effect of negating the order on the eigenvalue shift. -/
 private theorem mathieuEigenvalueShift_neg_order {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) (q : ℂ) :
     mathieuEigenvalueShift (-ν) q = mathieuEigenvalueShift ν q := by
   rw [mathieuEigenvalueShift, mathieuEigenvalueShift, (mathieuLambda_neg_q_and_neg_nu hν q).2,
@@ -424,6 +425,7 @@ private theorem mathieuOrder_sq_sub_nat_sq_ne_zero {ν : ℂ} (hν : ∀ m : ℤ
   exact mul_ne_zero (mathieuOrder_add_nat_ne_zero hν n) (sub_ne_zero.mpr (by
     exact (hν (n : ℤ)).symm))
 
+/-- Evaluate the first resolvent power sum. -/
 private theorem mathieuResolventPowerSum_one_eq {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     mathieuResolventPowerSum ν 1 = 1 / (2 * (ν ^ 2 - 1)) := by
   have h₁ : ν + 1 ≠ 0 := by simpa using mathieuOrder_add_nat_ne_zero hν 1
@@ -434,6 +436,7 @@ private theorem mathieuResolventPowerSum_one_eq {ν : ℂ} (hν : ∀ m : ℤ, (
   field_simp [h₁, h₁', hS]
   ring
 
+/-- Explicit quartic coefficient of the Mathieu eigenvalue shift. -/
 private theorem mathieuShiftQuarticCoeff_eq {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     mathieuShiftQuarticCoeff ν =
       (5 * ν ^ 2 + 7) / (32 * (ν ^ 2 - 1) ^ 3 * (ν ^ 2 - 4)) := by
@@ -453,6 +456,7 @@ private theorem mathieuShiftQuarticCoeff_eq {ν : ℂ} (hν : ∀ m : ℤ, (m : 
   field_simp [h₁, h₁', h₂, h₂', hS₁, hS₂]
   ring
 
+/-- Explicit sextic coefficient of the Mathieu eigenvalue shift. -/
 private theorem mathieuShiftSexticCoeff_eq {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     mathieuShiftSexticCoeff ν = (9 * ν ^ 4 + 58 * ν ^ 2 + 29) /
       (64 * (ν ^ 2 - 1) ^ 5 * (ν ^ 2 - 4) * (ν ^ 2 - 9)) := by

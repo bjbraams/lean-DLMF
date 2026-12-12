@@ -90,7 +90,7 @@ theorem RotatedExpansions.re_W_pos (z : ℂ) {y : ℝ} (hy : |3 / 2 * arg z + y|
 
 /-- The rotated Tricomi integral `A e^{pL - ζ} Γ(a)⁻¹ e^{iθ} L_θ(2 e^{ζ̃ + iθ})` is holomorphic on
 the part of the slit plane where `Re (2 e^{ζ̃(z) + iθ}) > 0`. -/
-private lemma RotatedExpansions.rotation_differentiableOn (A p : ℂ) (a β : ℝ) (ha : 0 < a) {θ : ℝ}
+private lemma RotatedExpansions.differentiableOn_rotation (A p : ℂ) (a β : ℝ) (ha : 0 < a) {θ : ℝ}
     (hθ : |θ| < π) :
     DifferentiableOn ℂ (fun z => A * exp (p * airyLogZeta z - airyZetaComplex z) *
       (1 / Gamma a * (exp (θ * I) *
@@ -154,7 +154,7 @@ theorem RotatedExpansions.eq_of_anchor {f : ℂ → ℂ} (hf : Differentiable �
       (differentiableAt_const _)).cexp).continuousAt.continuousWithinAt
   have hOo : IsOpen O := hWc.isOpen_inter_preimage isOpen_slitPlane
     (isOpen_lt continuous_const continuous_re)
-  have hgd : DifferentiableOn ℂ g O := RotatedExpansions.rotation_differentiableOn A p a β ha hθ
+  have hgd : DifferentiableOn ℂ g O := RotatedExpansions.differentiableOn_rotation A p a β ha hθ
   have hUO : U ⊆ O := fun w hw => ⟨(hUsub w hw).1, RotatedExpansions.re_W_pos w (hUsub w hw).2⟩
   have hfa : AnalyticOnNhd ℂ f U := fun w _ => hf.analyticAt w
   have hga : AnalyticOnNhd ℂ g U := fun w hw => hgd.analyticOnNhd hOo w (hUO hw)

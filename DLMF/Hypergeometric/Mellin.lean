@@ -34,6 +34,7 @@ public noncomputable section
 open Complex MeasureTheory Set Filter
 namespace DLMF.Hypergeometric
 
+/-- The scaled beta integrand in the Mellin transform of the Gauss function. -/
 private def gaussMellinBetaKernel (a s : ℂ) (u t : ℝ) : ℂ :=
   (t : ℂ) ^ (s - 1) * ((1 + u * t : ℝ) : ℂ) ^ (-a)
 
@@ -47,6 +48,7 @@ private theorem gaussMellinBetaKernel_eq_dilate (a s : ℂ) {u t : ℝ}
     ← cpow_add _ _ (ofReal_ne_zero.mpr hu.ne'),
     show 1 - s + (s - 1) = 0 by ring, cpow_zero, one_mul]
 
+/-- The scaled beta kernel is integrable in the fundamental Mellin strip. -/
 private theorem integrableOn_gaussMellinBetaKernel {a s : ℂ}
     (hs : 0 < s.re) (hsa : s.re < a.re) {u : ℝ} (hu : 0 < u) :
     IntegrableOn (gaussMellinBetaKernel a s u) (Ioi 0) := by
@@ -66,6 +68,7 @@ private theorem integrableOn_gaussMellinBetaKernel {a s : ℂ}
   exact IntegrableOn.congr_fun (hD.const_mul ((u : ℂ) ^ (1 - s)))
     (fun t ht => (gaussMellinBetaKernel_eq_dilate a s hu ht).symm) measurableSet_Ioi
 
+/-- The Mellin integral of the scaled kernel is a power times a beta value. -/
 private theorem integral_gaussMellinBetaKernel {a s : ℂ}
     (hs : 0 < s.re) (hsa : s.re < a.re) {u : ℝ} (hu : 0 < u) :
     (∫ t in Ioi (0 : ℝ), gaussMellinBetaKernel a s u t) =
@@ -80,6 +83,7 @@ private theorem integral_gaussMellinBetaKernel {a s : ℂ}
   have h := DLMF.Gamma.mellin_one_add_cpow_neg (a := a) (s := s) hs hsa
   simpa only [mellin, f, gaussMellinBetaKernel, one_mul, smul_eq_mul] using h
 
+/-- Negating a positive real argument avoids the Gauss cut. -/
 private theorem neg_ofReal_mem_cutPlane {t : ℝ} (ht : 0 ≤ t) :
     -(t : ℂ) ∈ cutPlane := by
   refine mem_cutPlane.mpr (Or.inl ?_)
@@ -189,6 +193,7 @@ private theorem gaussMellin_of_re_lower_gap_pos {a b c s : ℂ}
   have hcs : 0 < (c - s).re := by simp only [sub_re] at hbs hcb ⊢; linarith
   field_simp [hga, hgb, hgc, Gamma_ne_zero_of_re_pos hcs]
 
+/-- Simplify the Gamma factors associated with shifting the lower parameter. -/
 private theorem gaussMellin_lower_shift_value {a b c s : ℂ} (ha : 0 < a.re)
     (has : 0 < (a - s).re) :
     (c - a) * (Gamma s * Gamma (a - s) * Gamma (b - s) /
@@ -209,6 +214,7 @@ private theorem gaussMellin_lower_shift_value {a b c s : ℂ} (ha : 0 < a.re)
   field_simp [ha₀]
   ring
 
+/-- The contiguous relation transports the Mellin integral through a lower-parameter shift. -/
 private theorem gaussMellin_with_lower_shift (N : ℕ) {a b c s : ℂ}
     (hs : 0 < s.re) (has : 0 < (a - s).re) (hbs : 0 < (b - s).re)
     (hN : 0 < (c - b).re + N) :

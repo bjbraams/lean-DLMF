@@ -127,7 +127,7 @@ private lemma lbsq_moment (n k : ℕ) :
   rw [sq, hs, mul_one]
 
 /-- `x ↦ P_n(1 - 2x²)` is continuous. -/
-private lemma lbsq_continuous (n : ℕ) :
+private lemma continuous_lbsq (n : ℕ) :
     Continuous fun x : ℝ => legendrePolynomialP n (1 - 2 * (x : ℂ) ^ 2) := by
   simp_rw [legendre_eq_ultrasphericalPolynomial]
   exact (continuousOn_univ.1
@@ -139,12 +139,12 @@ private lemma lbsq_hasSum_integral (n : ℕ) (y : ℝ) :
         ∫ x : ℝ in (0 : ℝ)..1, (x : ℂ) ^ (2 * k + 1) * legendrePolynomialP n (1 - 2 * (x : ℂ) ^ 2))
       (∫ x : ℝ in (0 : ℝ)..1, legendrePolynomialP n (1 - 2 * (x : ℂ) ^ 2) * Real.sin (x * y)) := by
   obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (lbsq_continuous n).continuousOn (s := Set.Icc (0 : ℝ) 1)
+    (continuous_lbsq n).continuousOn (s := Set.Icc (0 : ℝ) 1)
   set F : ℕ → ℝ → ℂ := fun k x => (-1 : ℂ) ^ k * (y : ℂ) ^ (2 * k + 1) / ((2 * k + 1) ! : ℂ) *
     ((x : ℂ) ^ (2 * k + 1) * legendrePolynomialP n (1 - 2 * (x : ℂ) ^ 2)) with hF
   have hc : ∀ k, Continuous (F k) := fun k => by
     simp only [hF]; exact continuous_const.mul ((by fun_prop : Continuous fun x : ℝ =>
-      (x : ℂ) ^ (2 * k + 1)).mul (lbsq_continuous n))
+      (x : ℂ) ^ (2 * k + 1)).mul (continuous_lbsq n))
   have h := intervalIntegral.hasSum_integral_of_dominated_convergence
     (F := F) (a := 0) (b := 1) (μ := volume)
     (f := fun x => legendrePolynomialP n (1 - 2 * (x : ℂ) ^ 2) * Real.sin (x * y))

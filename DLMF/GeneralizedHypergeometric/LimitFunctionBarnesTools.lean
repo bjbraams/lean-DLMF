@@ -33,17 +33,20 @@ open scoped Real Topology
 
 namespace DLMF.Hypergeometric.BarnesLimitFunction
 
+/-- Gamma quotient Γ(−s) divided by Γ(c + s). -/
 private def gammaRatio (c s : ℂ) : ℂ := Gamma (-s) / Gamma (c + s)
 
 /-- The Barnes kernel with positive real Mellin argument `x=-z`. -/
 @[expose]
 def kernel (c : ℂ) (x : ℝ) (s : ℂ) : ℂ := Gamma (-s) * (x : ℂ) ^ s / Gamma (c + s)
 
+/-- Absolute value of the Barnes kernel. -/
 private theorem norm_kernel (c : ℂ) {x : ℝ} (hx : 0 < x) (s : ℂ) :
     ‖kernel c x s‖ = x ^ s.re * ‖gammaRatio c s‖ := by
   simp only [kernel, gammaRatio, norm_div, norm_mul, norm_cpow_eq_rpow_re_of_pos hx]
   ring
 
+/-- Differentiability of the kernel away from poles. -/
 private theorem differentiableAt_kernel {c s : ℂ} {x : ℝ} (hx : 0 < x)
     (hs : ∀ n : ℕ, s ≠ n) : DifferentiableAt ℂ (kernel c x) s := by
   have h₁ : DifferentiableAt ℂ (fun z : ℂ => Gamma (-z)) s :=
@@ -57,6 +60,7 @@ private theorem differentiableAt_kernel {c s : ℂ} {x : ℝ} (hx : 0 < x)
   simp only [div_eq_mul_inv]
   exact (h₁.mul h₃).mul h₂
 
+/-- Holomorphy of the kernel on a pole free domain. -/
 private theorem differentiableOn_kernel {c : ℂ} {x : ℝ} (hx : 0 < x) {u v : ℝ}
     (h : ∀ n : ℕ, (n : ℝ) ∉ Icc u v) :
     DifferentiableOn ℂ (kernel c x) (re ⁻¹' Icc u v) := by
@@ -65,6 +69,7 @@ private theorem differentiableOn_kernel {c : ℂ} {x : ℝ} (hx : 0 < x) {u v : 
   have hs' : s.re ∈ Icc u v := hs
   simpa only [hsn, natCast_re] using hs'
 
+/-- Continuity of the kernel along the vertical line. -/
 private theorem continuous_kernel_line {c : ℂ} {x u : ℝ} (hx : 0 < x)
     (hu : ∀ n : ℕ, u ≠ n) : Continuous (fun t : ℝ => kernel c x ((u : ℂ) + (t : ℂ) * I)) := by
   have hU : Continuous (fun t : ℝ => (u : ℂ) + (t : ℂ) * I) := by fun_prop
@@ -73,6 +78,7 @@ private theorem continuous_kernel_line {c : ℂ} {x u : ℝ} (hx : 0 < x)
   apply (differentiableAt_kernel hx (fun n h => hu n ?_)).continuousAt
   simpa [mul_re] using congrArg Complex.re h
 
+/-- Growth estimate for the gamma quotient. -/
 private theorem exists_norm_gammaRatio_le (c : ℂ) (u v : ℝ) :
     ∃ C > 0, ∃ T ≥ (1 : ℝ), ∀ σ ∈ Icc u v, ∀ t : ℝ, T ≤ |t| →
       ‖gammaRatio c ((σ : ℂ) + (t : ℂ) * I)‖ ≤ C * |t| ^ (-c.re - 2 * u) := by
@@ -146,6 +152,7 @@ theorem integrable_kernel_line {c : ℂ} {x σ : ℝ} (hx : 0 < x)
   · exact integrableAtFilter_atTop_iff.mpr ⟨T, hF (Ici T) measurableSet_Ici hpos
       (fun t ht => ht.trans (le_abs_self t))⟩
 
+/-- Uniform kernel bound on a vertical strip. -/
 private theorem exists_norm_kernel_strip_le {c : ℂ} {x u v : ℝ} (hx : 0 < x) (huv : u ≤ v) :
     ∃ C > 0, ∃ T ≥ (1 : ℝ), ∀ σ ∈ Icc u v, ∀ t : ℝ, T ≤ |t| →
       ‖kernel c x ((σ : ℂ) + (t : ℂ) * I)‖ ≤ C * |t| ^ (-c.re - 2 * u) := by
@@ -158,6 +165,7 @@ private theorem exists_norm_kernel_strip_le {c : ℂ} {x u v : ℝ} (hx : 0 < x)
   rw [norm_kernel _ hx, hr, mul_assoc]
   exact mul_le_mul (hmax hσ) (hΓ σ hσ t ht) (norm_nonneg _) (Real.rpow_nonneg hx.le _)
 
+/-- Decay of the integrals along horizontal segments. -/
 private theorem kernel_horizontal_decay {c : ℂ} {x u v : ℝ} (hx : 0 < x)
     (hu : (1 - c.re) / 2 < u) (huv : u ≤ v) :
     Tendsto (fun T : ℝ => ∫ t in u..v, kernel c x ((t : ℂ) + (T : ℂ) * I)) atTop (𝓝 0) ∧
@@ -187,9 +195,11 @@ private theorem kernel_horizontal_decay {c : ℂ} {x u v : ℝ} (hx : 0 < x)
       filter_upwards [eventually_le_atBot (0 : ℝ)] with t ht
       exact (abs_of_nonpos ht).symm)
 
+/-- Vertical integral of the limit function kernel. -/
 private abbrev lineIntegral (c : ℂ) (x σ : ℝ) : ℂ :=
   ∫ t : ℝ, kernel c x ((σ : ℂ) + (t : ℂ) * I)
 
+/-- The translated vertical line avoids natural numbers. -/
 private theorem shifted_line_ne_nat {ρ : ℝ} (hρ₁ : -1 < ρ) (hρ₂ : ρ < 0) (n k : ℕ) :
     ρ + (n : ℝ) ≠ (k : ℝ) := by
   intro h
@@ -197,6 +207,7 @@ private theorem shifted_line_ne_nat {ρ : ℝ} (hρ₁ : -1 < ρ) (hρ₂ : ρ <
   have hk' : (k + 1 : ℝ) ≤ n := by exact_mod_cast Nat.succ_le_of_lt (by exact_mod_cast hk : k < n)
   linarith
 
+/-- Identify the unique natural number in a shifted strip. -/
 private theorem only_nat_in_shifted_strip {ρ : ℝ} (hρ₁ : -1 < ρ) (hρ₂ : ρ < 0) (n k : ℕ)
     (hk : (k : ℝ) ∈ Icc (ρ + n) (ρ + ((n + 1 : ℕ) : ℝ))) : k = n := by
   have hk₁ : (n : ℝ) < k + 1 := by linarith [hk.1]
@@ -205,6 +216,7 @@ private theorem only_nat_in_shifted_strip {ρ : ℝ} (hρ₁ : -1 < ρ) (hρ₂ 
   have h₂ : k < n + 1 := by exact_mod_cast hk₂
   omega
 
+/-- Shift the line by one and extract a residue. -/
 private theorem lineIntegral_step {c : ℂ} {x ρ : ℝ} (hx : 0 < x)
     (hρ₀ : (1 - c.re) / 2 < ρ) (hρ₁ : -1 < ρ) (hρ₂ : ρ < 0) (n : ℕ) :
     lineIntegral c x (ρ + ((n + 1 : ℕ) : ℝ)) - lineIntegral c x (ρ + (n : ℝ)) =
@@ -271,6 +283,7 @@ private theorem lineIntegral_step {c : ℂ} {x ρ : ℝ} (hx : 0 < x)
   simp only [φ, hGp, cpow_natCast, div_eq_mul_inv, mul_inv]
   ring
 
+/-- Shift the line repeatedly and sum the crossed residues. -/
 private theorem lineIntegral_eq_shift_add_sum {c : ℂ} {x ρ : ℝ} (hx : 0 < x)
     (hρ₀ : (1 - c.re) / 2 < ρ) (hρ₁ : -1 < ρ) (hρ₂ : ρ < 0) (N : ℕ) :
     lineIntegral c x ρ = lineIntegral c x (ρ + (N : ℝ)) +
@@ -283,6 +296,7 @@ private theorem lineIntegral_eq_shift_add_sum {c : ℂ} {x ρ : ℝ} (hx : 0 < x
     rw [Finset.sum_range_succ]
     linear_combination ih - h
 
+/-- Unit translation identity for the Barnes kernel. -/
 private theorem kernel_add_one {c s : ℂ} {x : ℝ} (hx : 0 < x)
     (hs : -1 < s.re) (hc : 0 < (c + s).re) :
     kernel c x (s + 1) = -(x : ℂ) * kernel c x s / ((s + 1) * (c + s)) := by
@@ -300,6 +314,7 @@ private theorem kernel_add_one {c s : ℂ} {x : ℝ} (hx : 0 < x)
   simp only [kernel, hNum, hDen, cpow_add _ _ (ofReal_ne_zero.mpr hx.ne'), cpow_one]
   field_simp [hs₀, hc₀, hΓ]
 
+/-- Norm recurrence for successive kernel shifts. -/
 private theorem norm_kernel_shift_succ {c : ℂ} {x ρ : ℝ} (hx : 0 < x) (hc : 1 < c.re)
     (hρ : -1 / 2 < ρ) (n : ℕ) (t : ℝ) :
     ‖kernel c x (((ρ + ((n + 1 : ℕ) : ℝ) : ℝ) : ℂ) + (t : ℂ) * I)‖ ≤
@@ -333,6 +348,7 @@ private theorem norm_kernel_shift_succ {c : ℂ} {x ρ : ℝ} (hx : 0 < x) (hc :
       field_simp [hn₁]
       ring
 
+/-- Bound the kernel after finitely many shifts. -/
 private theorem norm_kernel_shift_le {c : ℂ} {x ρ : ℝ} (hx : 0 < x) (hc : 1 < c.re)
     (hρ : -1 / 2 < ρ) (N : ℕ) (t : ℝ) :
     ‖kernel c x (((ρ + (N : ℝ) : ℝ) : ℂ) + (t : ℂ) * I)‖ ≤
@@ -346,6 +362,7 @@ private theorem norm_kernel_shift_le {c : ℂ} {x ρ : ℝ} (hx : 0 < x) (hc : 1
       div_eq_mul_inv, mul_inv]
     ring
 
+/-- The translated vertical integral tends to zero. -/
 private theorem tendsto_lineIntegral_shift_zero {c : ℂ} {x ρ : ℝ} (hx : 0 < x) (hc : 1 < c.re)
     (hρ₀ : (1 - c.re) / 2 < ρ) (hρ₁ : -1 / 2 < ρ) (hρ₂ : ρ < 0) :
     Tendsto (fun N : ℕ => lineIntegral c x (ρ + (N : ℝ))) atTop (𝓝 0) := by
@@ -374,6 +391,7 @@ private theorem tendsto_lineIntegral_shift_zero {c : ℂ} {x ρ : ℝ} (hx : 0 <
   simpa only [zero_mul] using
     (FloorSemiring.tendsto_pow_div_factorial_atTop (4 * x)).mul_const (∫ t : ℝ, ‖f t‖)
 
+/-- Residue coefficients sum to the limit function. -/
 private theorem hasSum_residue_coefficients (c : ℂ) (x : ℝ) :
     HasSum (fun n : ℕ => (-1 : ℂ) ^ n * (x : ℂ) ^ n / (n.factorial * Gamma (c + n)))
       (regularizedHGFun (∅ : Multiset ℂ) {c} (-(x : ℂ))) := by
@@ -423,6 +441,7 @@ theorem integral_kernel_line_eq {c : ℂ} {x σ : ℝ} (hc : 1 < c.re) (hx : 0 <
     hLim.congr fun N => (lineIntegral_eq_shift_add_sum hx hρ₀ (by linarith) hρ₂ N).symm
   exact hMove.symm.trans (tendsto_nhds_unique tendsto_const_nhds hConst)
 
+/-- Express the difference of line integrals using interval integrals. -/
 private theorem integral_sub_intervalIntegral {f : ℝ → ℂ} (hi : Integrable f) (T : ℝ) :
     (∫ t : ℝ, f t) - (∫ t in -T..T, f t) =
       (∫ t in Iio (-T), f t) + ∫ t in Ioi T, f t := by

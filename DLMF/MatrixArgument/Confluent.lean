@@ -201,6 +201,21 @@ theorem hasIntegralOn_matrixHypergeometric1F1_laplace {m : ℕ} (a : ℂ) {b : �
       (multivariateGamma m b * ((1 - S * T⁻¹).det : ℂ) ^ (-a) * (T.det : ℂ) ^ (-b)) := by
   sorry
 
+/-- The Laplace transform of `₁F₁` (DLMF 35.6.5) for positive definite `T` and `T - S`,
+with `ℜb > (m-1)/2`. This is stronger than DLMF, which assumes symmetry of `S`
+explicitly. It follows here by subtracting the two positive definite matrices. -/
+@[dlmf 35.6.E5 "stronger than DLMF: symmetry of S follows from the positivity hypotheses"]
+theorem hasIntegralOn_matrixHypergeometric1F1_laplace' {m : ℕ} (a : ℂ) {b : ℂ}
+    (hb : ((m : ℝ) - 1) / 2 < b.re)
+    {S T : Matrix (Fin m) (Fin m) ℝ} (hT : T.PosDef) (hTS : (T - S).PosDef) :
+    HasIntegralOn (posDefCone m)
+      (fun X => (expTrace (-(T * X)) : ℂ) * ((X.det : ℂ) ^ (b - ((m : ℂ) + 1) / 2)) *
+        matrixHypergeometric1F1 a b (CFC.sqrt X * S * CFC.sqrt X))
+      (multivariateGamma m b * ((1 - S * T⁻¹).det : ℂ) ^ (-a) * (T.det : ℂ) ^ (-b)) := by
+  have hS : S.IsHermitian := by
+    simpa only [sub_sub_cancel] using hT.isHermitian.sub hTS.isHermitian
+  exact hasIntegralOn_matrixHypergeometric1F1_laplace a hb hS hT hTS
+
 /-- DLMF 35.6.6: for `ℜb₁, ℜb₂ > (m-1)/2` and `T ∈ Ω`,
 `B_m(b₁, b₂) |T|^{b₁+b₂-(m+1)/2} ₁F₁(a₁ + a₂; b₁ + b₂; T) = ∫_{0<X<T} |X|^{b₁-(m+1)/2}
   ₁F₁(a₁; b₁; X) |T - X|^{b₂-(m+1)/2} ₁F₁(a₂; b₂; T - X) dX`. -/

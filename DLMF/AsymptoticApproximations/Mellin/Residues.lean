@@ -84,7 +84,7 @@ theorem residueAt_eq_of_eq_div {f g : ℂ → ℂ} {z₀ : ℂ} {R : ℝ} (hR : 
 private def sincPi : ℂ → ℂ := dslope (fun w => Complex.sin (π * w)) 0
 
 /-- `w ↦ sin(πw)/w` is entire. -/
-private lemma sincPi_differentiable : Differentiable ℂ sincPi := by
+private lemma differentiable_sincPi : Differentiable ℂ sincPi := by
   intro w
   have h : DifferentiableOn ℂ (dslope (fun w => Complex.sin (π * w)) 0) univ :=
     (differentiableOn_dslope univ_mem).2
@@ -131,10 +131,10 @@ private lemma sincPi_neg (w : ℂ) : sincPi (-w) = sincPi w := by
 private def piDivSincSq (w : ℂ) : ℂ := ((π : ℂ) / sincPi w) ^ 2
 
 /-- `(πw/sin(πw))²` is holomorphic on the unit disc. -/
-private lemma piDivSincSq_differentiableOn : DifferentiableOn ℂ piDivSincSq (ball 0 1) := by
+private lemma differentiableOn_piDivSincSq : DifferentiableOn ℂ piDivSincSq (ball 0 1) := by
   intro w hw
   have hw' : ‖w‖ < 1 := by simpa using hw
-  exact ((differentiableAt_const _).div (sincPi_differentiable w)
+  exact ((differentiableAt_const _).div (differentiable_sincPi w)
     (sincPi_ne_zero hw')).pow 2 |>.differentiableWithinAt
 
 /-- The value `(πw/sin(πw))² = 1` at `w = 0`. -/
@@ -176,7 +176,7 @@ theorem residueAt_mul_pi_div_sin_sq_add {f u v : ℂ → ℂ} {n : ℤ} {R : ℝ
     have hz' : z - n ∈ ball (0 : ℂ) 1 := by
       rw [mem_ball, dist_zero_right, ← dist_eq_norm]
       exact lt_of_lt_of_le hz (min_le_right _ _)
-    exact (piDivSincSq_differentiableOn.differentiableAt (isOpen_ball.mem_nhds hz')).comp z
+    exact (differentiableOn_piDivSincSq.differentiableAt (isOpen_ball.mem_nhds hz')).comp z
       ((hasDerivAt_id z).sub_const (n : ℂ)).differentiableAt
   have hgd : DifferentiableOn ℂ g (ball (n : ℂ) R') := by
     intro z hz
@@ -201,7 +201,7 @@ theorem residueAt_mul_pi_div_sin_sq_add {f u v : ℂ → ℂ} {n : ℤ} {R : ℝ
   have hun := (hu.mono hsub).differentiableAt (isOpen_ball.mem_nhds hn)
   have hvn := (hv.mono hsub).differentiableAt (isOpen_ball.mem_nhds hn)
   have hφn : HasDerivAt (fun z => piDivSincSq (z - n)) 0 n := by
-    have := (piDivSincSq_differentiableOn.differentiableAt
+    have := (differentiableOn_piDivSincSq.differentiableAt
       (isOpen_ball.mem_nhds (mem_ball_self one_pos))).hasDerivAt
     rw [deriv_piDivSincSq_zero] at this
     have h0 : HasDerivAt piDivSincSq 0 ((n : ℂ) - n) := by rwa [sub_self]

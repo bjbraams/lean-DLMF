@@ -35,6 +35,7 @@ open scoped Topology
 
 namespace DLMF.Hypergeometric
 
+/-- Factor a vanishing analytic function locally by the displacement from its zero. -/
 private theorem analyticAt_factor_sub {f : ℂ → ℂ} {c : ℂ} (hf : AnalyticAt ℂ f c) :
     ∃ G : ℂ → ℂ, AnalyticAt ℂ G c ∧
       (fun z => f z) =ᶠ[𝓝 c] (fun z => f c + (z - c) * G z) := by
@@ -56,9 +57,11 @@ private theorem analyticAt_factor_sub {f : ℂ → ℂ} {c : ℂ} (hf : Analytic
     zero_add]
     using hz
 
+/-- Replace the values at zero and one by the two prescribed extensions. -/
 private def extendAtZeroOne (f : ℂ → ℂ) (v₀ v₁ : ℂ) (z : ℂ) : ℂ :=
   if z = 0 then v₀ else if z = 1 then v₁ else f z
 
+/-- Compatible local extensions at zero and one give an entire function. -/
 private theorem analyticOnNhd_extendAtZeroOne {f u v : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f ({0, 1} : Set ℂ)ᶜ)
     (hu : AnalyticAt ℂ u 0) (hv : AnalyticAt ℂ v 1)
@@ -87,6 +90,7 @@ private theorem analyticOnNhd_extendAtZeroOne {f u v : ℂ → ℂ}
   filter_upwards [eventually_ne_nhds hz₀, eventually_ne_nhds hz₁] with w hw₀ hw₁
   simp [extendAtZeroOne, hw₀, hw₁]
 
+/-- Inversion sends the cocompact filter to the punctured neighborhood of zero. -/
 private theorem tendsto_inv_cocompact_punctured :
     Tendsto (fun z : ℂ => z⁻¹) (cocompact ℂ) (𝓝[≠] 0) := by
   refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
@@ -97,6 +101,7 @@ private theorem tendsto_inv_cocompact_punctured :
   · filter_upwards [isCompact_singleton (x := (0 : ℂ)) |>.compl_mem_cocompact] with z hz
     exact inv_ne_zero (show z ≠ 0 from hz)
 
+/-- Points escaping every compact set eventually avoid zero and one. -/
 private theorem eventually_ne_zero_one_cocompact :
     ∀ᶠ z : ℂ in cocompact ℂ, z ≠ 0 ∧ z ≠ 1 := by
   have h : ∀ᶠ z : ℂ in cocompact ℂ, z ∈ ({0, 1} : Set ℂ)ᶜ :=
@@ -104,6 +109,7 @@ private theorem eventually_ne_zero_one_cocompact :
   filter_upwards [h] with z hz
   simpa using hz
 
+/-- The first derivative coefficient after inversion includes the cubic chain-rule correction. -/
 private theorem reciprocal_raw_one (p q : ℂ → ℂ) (t : ℂ) :
     linearODEReciprocalRaw ![q, p] 1 t = 2 * t ^ 3 - p t⁻¹ * t ^ 2 := by
   have hd : ∀ z : ℂ, deriv (fun z : ℂ => z⁻¹ - t) z = -(z ^ 2)⁻¹ := by
@@ -125,6 +131,8 @@ private theorem reciprocal_raw_one (p q : ℂ → ℂ) (t : ℂ) :
   simp only [inv_inv, sub_self, mul_zero, zero_add, inv_pow, mul_neg]
   ring
 
+/-- The highest derivative coefficient after inversion is the fourth power of the new coordinate.
+-/
 private theorem reciprocal_raw_two (p q : ℂ → ℂ) {t : ℂ} (ht : t ≠ 0) :
     linearODEReciprocalRaw ![q, p] 2 t = t ^ 4 := by
   let F (z : ℂ) := (z⁻¹ - t) ^ 2 / 2
@@ -157,6 +165,7 @@ private theorem reciprocal_raw_two (p q : ℂ → ℂ) {t : ℂ} (ht : t ≠ 0) 
     ∑ j : Fin 2, ![q, p] j t⁻¹ * iteratedDeriv j.val F t⁻¹ = t ^ 4
   simp [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, h₀, h₁, h₂]
 
+/-- Express the normalized first derivative coefficient at infinity in the inverted variable. -/
 private theorem tendsto_p_inverse_div {p q : ℂ → ℂ}
     (hinfty : LinearODEAtMostRegularAtInfinity ![q, p]) :
     ∃ P : ℂ, Tendsto (fun t : ℂ => p t⁻¹ / t) (𝓝[≠] 0) (𝓝 P) := by

@@ -28,10 +28,10 @@ at orders `±1/2` (DLMF 14.5.11–14.5.17).
 
 ## Main results
 
-* `ferrersP_half_order_11`.
-* `ferrersQ_half_order_14`.
-* `associatedP_half_order_15`.
-* `olverQ_half_order_2`.
+* `ferrersP_one_half_cos`.
+* `ferrersQ_neg_one_half_cos`.
+* `associatedP_one_half_cosh`.
+* `olverQ_neg_one_half_cosh`.
 -/
 
 public noncomputable section
@@ -43,7 +43,7 @@ namespace DLMF.Legendre
 
 /-- DLMF 14.5.11: for `0 < θ < π`, `𝖯^{1/2}_ν(cos θ) = (2/(π sin θ))^{1/2} cos((ν+1/2)θ)`. -/
 @[dlmf 14.5.E11]
-theorem ferrersP_half_order_11 (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
+theorem ferrersP_one_half_cos (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
     ferrersP ν (1/2) (Real.cos θ)=(2/(π*Real.sin θ):ℂ)^(1/2:ℂ)*cos ((ν+1/2)*θ)/(1) := by
   set t := θ/2 with ht
   have ht0 : 0 < t := by positivity
@@ -90,7 +90,7 @@ theorem ferrersP_half_order_11 (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < �
 /-- DLMF 14.5.12: for `0 < θ < π`, `𝖯^{-1/2}_ν(cos θ) = (2/(π sin θ))^{1/2} sin((ν+1/2)θ)/(ν+1/2)`,
 with the limiting value `(2/(π sin θ))^{1/2} θ` at `ν = -1/2`. -/
 @[dlmf 14.5.E12]
-theorem ferrersP_half_order_12 (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
+theorem ferrersP_neg_one_half_cos (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
     ferrersP ν (-1/2) (Real.cos θ)=if ν=-1/2 then (2/(π*Real.sin θ):ℂ)^(1/2:ℂ)*θ else
         (2/(π*Real.sin θ):ℂ)^(1/2:ℂ)*sin ((ν+1/2)*θ)/(ν+1/2) := by
   set t := θ/2 with ht
@@ -177,7 +177,7 @@ theorem ferrersP_half_order_12 (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < �
 /-- DLMF 14.5.13: for `ν+1/2 ∉ {-1,-2,…}` and `0 < θ < π`, `𝖰^{1/2}_ν(cos θ) = -(π/(2 sin θ))^{1/2}
 sin((ν+1/2)θ)`. -/
 @[dlmf 14.5.E13]
-theorem ferrersQ_half_order_13 (ν : ℂ) (h : LegendreQRegular ν (1/2)) {θ : ℝ}
+theorem ferrersQ_one_half_cos (ν : ℂ) (h : LegendreQRegular ν (1/2)) {θ : ℝ}
     (h0 : 0 < θ) (hπ : θ < π) :
     ferrersQ ν (1/2) (Real.cos θ)=-(π/(2*Real.sin θ):ℂ)^(1/2:ℂ)*sin ((ν+1/2)*θ)/(1) := by
   set ph := π/2 - θ with hph
@@ -268,7 +268,7 @@ theorem ferrersQ_half_order_13 (ν : ℂ) (h : LegendreQRegular ν (1/2)) {θ : 
 /-- DLMF 14.5.14: for `ν-1/2 ∉ {-1,-2,…}` and `0 < θ < π`, `𝖰^{-1/2}_ν(cos θ) = (π/(2 sin θ))^{1/2}
 cos((ν+1/2)θ)/(ν+1/2)`. -/
 @[dlmf 14.5.E14]
-theorem ferrersQ_half_order_14 (ν : ℂ) (h : LegendreQRegular ν (-1/2)) {θ : ℝ}
+theorem ferrersQ_neg_one_half_cos (ν : ℂ) (h : LegendreQRegular ν (-1/2)) {θ : ℝ}
     (h0 : 0 < θ) (hπ : θ < π) :
     ferrersQ ν (-1/2) (Real.cos θ)=(π/(2*Real.sin θ):ℂ)^(1/2:ℂ)*cos ((ν+1/2)*θ)/(ν+1/2) := by
   set ph := π/2 - θ with hph
@@ -374,7 +374,7 @@ theorem ferrersQ_half_order_14 (ν : ℂ) (h : LegendreQRegular ν (-1/2)) {θ :
 
 /-- DLMF 14.5.15: for `ξ > 0`, `P^{1/2}_ν(cosh ξ) = (2/(π sinh ξ))^{1/2} cosh((ν+1/2)ξ)`. -/
 @[dlmf 14.5.E15]
-theorem associatedP_half_order_15 (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
+theorem associatedP_one_half_cosh (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     associatedP ν (1/2) (Real.cosh ξ)=(2/(π*Real.sinh ξ):ℂ)^(1/2:ℂ)*cosh ((ν+1/2)*ξ) := by
   set s := ξ/2 with hsdef
   set S := Real.sinh s
@@ -456,7 +456,7 @@ theorem associatedP_half_order_15 (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
 /-- DLMF 14.5.16: for `ξ > 0`, `P^{-1/2}_ν(cosh ξ) = (2/(π sinh ξ))^{1/2} sinh((ν+1/2)ξ)/(ν+1/2)`,
 with the limiting value `(2/(π sinh ξ))^{1/2} ξ` at `ν = -1/2`. -/
 @[dlmf 14.5.E16]
-theorem associatedP_half_order_16 (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
+theorem associatedP_neg_one_half_cosh (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     associatedP ν (-1/2) (Real.cosh ξ)=if ν=-1/2 then (2/(π*Real.sinh ξ):ℂ)^(1/2:ℂ)*ξ else
         (2/(π*Real.sinh ξ):ℂ)^(1/2:ℂ)*sinh ((ν+1/2)*ξ)/(ν+1/2) := by
   set s := ξ/2 with hsdef
@@ -554,7 +554,7 @@ theorem associatedP_half_order_16 (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
 /-- DLMF 14.5.17 (order `+1/2`): for `ξ > 0`, `𝑸^{1/2}_ν(cosh ξ) = (π/(2 sinh ξ))^{1/2}
 e^{-(ν+1/2)ξ}/Γ(ν+3/2)`. -/
 @[dlmf 14.5.E17]
-theorem olverQ_half_order_1 (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
+theorem olverQ_one_half_cosh (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     olverQ ν (1/2) (Real.cosh ξ)=(π/(2*Real.sinh ξ):ℂ)^(1/2:ℂ)*exp (-(ν+1/2)*ξ)/Gamma (ν+3/2) := by
   set Z := Real.cosh ξ
   set Sh := Real.sinh ξ
@@ -630,7 +630,7 @@ theorem olverQ_half_order_1 (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
 /-- DLMF 14.5.17 (order `-1/2`): for `ξ > 0`, `𝑸^{-1/2}_ν(cosh ξ) = (π/(2 sinh ξ))^{1/2}
 e^{-(ν+1/2)ξ}/Γ(ν+3/2)`. -/
 @[dlmf 14.5.E17]
-theorem olverQ_half_order_2 (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
+theorem olverQ_neg_one_half_cosh (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     olverQ ν (-1/2) (Real.cosh ξ)=(π/(2*Real.sinh ξ):ℂ)^(1/2:ℂ)*exp (-(ν+1/2)*ξ)/Gamma (ν+3/2) := by
   set Z := Real.cosh ξ
   set Sh := Real.sinh ξ

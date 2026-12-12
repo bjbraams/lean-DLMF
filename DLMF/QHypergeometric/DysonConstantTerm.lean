@@ -269,7 +269,7 @@ private def qDysonExponentCast (n : ℕ) : (Fin n →₀ ℕ) →+ (Fin n → �
   map_add' := by intros; ext i; simp
 
 /-- The exponent cast preserves coefficients since it is injective. -/
-private theorem qDysonExponentCast_injective (n : ℕ) :
+private theorem injective_qDysonExponentCast (n : ℕ) :
     Function.Injective (qDysonExponentCast n) := by
   intro f g h
   ext i
@@ -348,7 +348,7 @@ private theorem qDyson_coeff_eq_constantTerm {n : ℕ} (a : Fin n → ℕ) (q : 
     · simp
   have hmap : (M (qDysonPolynomial a q)).coeff (qDysonExponentCast n (qDysonDegree a)) =
       (qDysonPolynomial a q).coeff (qDysonDegree a) :=
-    Finsupp.mapDomain_apply_of_injective (qDysonExponentCast_injective n) _ _
+    Finsupp.mapDomain_apply_of_injective (injective_qDysonExponentCast n) _ _
   rw [hP] at hmap
   simp_rw [AddMonoidAlgebra.prod_single, prod_const_one] at hmap
   rw [hpow] at hmap

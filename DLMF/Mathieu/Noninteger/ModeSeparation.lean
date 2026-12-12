@@ -26,6 +26,7 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- The absolute integer index eventually exceeds any threshold off finite sets. -/
 private theorem eventually_cofinite_int_abs_ge (C : ℝ) :
     ∀ᶠ n : ℤ in cofinite, C ≤ |(n : ℝ)| := by
   obtain ⟨N, hN⟩ := exists_nat_ge C
@@ -35,6 +36,7 @@ private theorem eventually_cofinite_int_abs_ge (C : ℝ) :
       exact ⟨by exact_mod_cast h.1.le, by exact_mod_cast h.2.le⟩
   simpa only [eventually_cofinite, not_le] using hf
 
+/-- A nonintegral complex number has positive distance from the integer lattice. -/
 private theorem exists_pos_le_norm_add_intCast {ν : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) :
     ∃ δ > 0, ∀ k : ℤ, δ ≤ ‖ν + k‖ := by
   have hmem : ν ∈ (range ((↑) : ℤ → ℂ))ᶜ := fun ⟨k, hk⟩ => hν k hk
@@ -46,6 +48,7 @@ private theorem exists_pos_le_norm_add_intCast {ν : ℂ} (hν : ∀ k : ℤ, (k
     rwa [mem_ball, dist_eq_norm, Int.cast_neg, show -(k : ℂ) - ν = -(ν + k) by ring, norm_neg]
   exact hball hn ⟨-k, rfl⟩
 
+/-- The difference of two free diagonal values factors into sum and difference terms. -/
 private theorem norm_mathieuDiagonal_sub (ν : ℂ) (n m : ℤ) :
     ‖mathieuDiagonal ν n - mathieuDiagonal ν m‖ =
       4 * ‖((n - m : ℤ) : ℂ)‖ * ‖ν + ((n + m : ℤ) : ℂ)‖ := by
@@ -54,6 +57,7 @@ private theorem norm_mathieuDiagonal_sub (ν : ℂ) (n m : ℤ) :
     dsimp only [mathieuDiagonal]; push_cast; ring]
   norm_num [norm_mul]
 
+/-- The triangle inequality bounds twice the central modulus by the sum and difference norms. -/
 private theorem two_mul_abs_le_norm_sub_add (ν : ℂ) (n m : ℤ) :
     2 * |(n : ℝ)| ≤ ‖((n - m : ℤ) : ℂ)‖ + ‖ν + ((n + m : ℤ) : ℂ)‖ + ‖ν‖ := by
   have he : ‖(2 : ℂ) * n‖ = 2 * |(n : ℝ)| := by rw [norm_mul, Complex.norm_intCast]; norm_num
@@ -61,6 +65,7 @@ private theorem two_mul_abs_le_norm_sub_add (ν : ℂ) (n m : ℤ) :
     push_cast; ring]
   exact (norm_sub_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
 
+/-- High free diagonal entries separate uniformly from all other entries. -/
 private theorem eventually_mathieuDiagonal_gap_gt {ν : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (M : ℝ) : ∀ᶠ n in cofinite, ∀ m : ℤ, m ≠ n →
       M < ‖mathieuDiagonal ν n - mathieuDiagonal ν m‖ := by
@@ -90,6 +95,7 @@ private theorem eventually_mathieuDiagonal_gap_gt {ν : ℂ} (hν : ∀ k : ℤ,
   dsimp only [C] at hn
   linarith [abs_nonneg (n : ℝ)]
 
+/-- A diagonal gap confines the continued characteristic root to its own neighborhood. -/
 private theorem mathieuLambdaPath_dist_lt_of_diagonal_gap {ν q : ℂ} {n : ℤ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {ρ : ℝ} (hρ : 2 * ‖q‖ < ρ)
     (hgap : ∀ m : ℤ, m ≠ n → 2 * ρ < ‖mathieuDiagonal ν n - mathieuDiagonal ν m‖)
@@ -117,6 +123,7 @@ private theorem mathieuLambdaPath_dist_lt_of_diagonal_gap {ν q : ℂ} {n : ℤ}
     norm_sub_rev (mathieuDiagonal ν m) (Λ t), he] at htri
   linarith [hgap m hmn]
 
+/-- High continued characteristic values eventually separate from the other free frequencies. -/
 private theorem eventually_mathieuLambda_gap_gt {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (hq : ∀ n : ℤ, MathieuNormalSegment (ν + 2 * n) q) (M : ℝ) :
     ∀ᶠ n in cofinite, ∀ m : ℤ, m ≠ n →

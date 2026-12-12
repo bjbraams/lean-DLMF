@@ -29,6 +29,7 @@ open scoped NNReal Real Topology
 
 namespace DLMF.Statistical
 
+/-- Chernoff estimate along a ray of fixed ratio. -/
 private theorem marcumRay_chernoff {μ ρ v : ℝ} (hμ : 0 < μ) (hρ : 0 < ρ) (hv : 0 < v) :
     let bound := ρ ^ μ * Real.exp (-((ρ - 1) ^ 2 / (2 * ρ)) * v)
     (1 < ρ → marcumQ μ ((2 * ρ)⁻¹ * v) (ρ / 2 * v) ≤ bound) ∧
@@ -84,6 +85,7 @@ private theorem marcumRay_chernoff {μ ρ v : ℝ} (hμ : 0 < μ) (hρ : 0 < ρ)
     rw [← hmp, ← he]
     exact measure_le_le_exp_mul_mgf (μ := M) (X := id) y hcp hi
 
+/-- The exponential ray bound vanishes at infinity away from the diagonal. -/
 private theorem tendsto_marcumRay_bound {μ ρ : ℝ} (hρ : 0 < ρ) (hne : ρ ≠ 1) :
     Tendsto (fun v : ℝ => ρ ^ μ * Real.exp (-((ρ - 1) ^ 2 / (2 * ρ)) * v)) atTop (𝓝 0) := by
   have hσ : 0 < (ρ - 1) ^ 2 / (2 * ρ) := div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hne))

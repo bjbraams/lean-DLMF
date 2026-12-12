@@ -35,9 +35,9 @@ integrability of the Euler integral for `F₄`.
 
 ## Main results
 
-* `appellF1_euler_integrable`, `appellF1_euler_analytic`, `appellF1_euler_germ`: the Euler integral
+* `integrable_appellF1_euler`, `appellF1_euler_analytic`, `appellF1_euler_germ`: the Euler integral
   of `F₁`, DLMF 16.15.1; likewise for `F₂`, `F₃` (16.15.2–16.15.3).
-* `appellF4_euler_integrable`: integrability of the Euler integral of `F₄` (DLMF 16.15.4).
+* `integrable_appellF4_euler`: integrability of the Euler integral of `F₄` (DLMF 16.15.4).
 
 -/
 
@@ -275,7 +275,7 @@ private lemma Gamma_div_mul_betaIntegral_eq_pochhammer_div_pochhammer {b c : ℂ
 `0 < re a < re c`, at every `(x, y)` with `1 - x` and `1 - y` off the cut `(-∞, 0]`
 (`appellEulerDomain`). -/
 @[dlmf 16.15.E1]
-theorem appellF1_euler_integrable (a b b' c : ℂ) (ha : 0<a.re) (hca : 0<(c-a).re) {x y : ℂ}
+theorem integrable_appellF1_euler (a b b' c : ℂ) (ha : 0<a.re) (hca : 0<(c-a).re) {x y : ℂ}
     (hxy : (x, y)∈appellEulerDomain) :
     IntegrableOn (appellF1EulerKernel a b b' c x y) (Icc (0:ℝ) 1) := by
   obtain ⟨M1, hM1⟩ := exists_norm_inv_cpow_le_of_isCompact
@@ -466,7 +466,7 @@ theorem appellF1_euler_germ (a b b' c : ℂ) (ha : 0<a.re) (hca : 0<(c-a).re) :
 `0 < re b < re c` and `0 < re b' < re c'`, at every `(x, y)` with `1 - u x - v y` off the cut
 `(-∞, 0]` for all `u, v ∈ [0, 1]` (`AppellSquareSlit`). -/
 @[dlmf 16.15.E2]
-theorem appellF2_euler_integrable (a b b' c c' : ℂ) (hb : 0<b.re) (hb' : 0<b'.re) (hcb : b.re<c.re)
+theorem integrable_appellF2_euler (a b b' c c' : ℂ) (hb : 0<b.re) (hb' : 0<b'.re) (hcb : b.re<c.re)
     (hcb' : b'.re<c'.re) {x y : ℂ} (hxy : (x, y)∈{p | AppellSquareSlit p}) :
     IntegrableOn (appellF2EulerKernel a b b' c c' x y) (Icc (0:ℝ) 1×ˢIcc (0:ℝ) 1) := by
   obtain ⟨M, hM⟩ := exists_norm_inv_cpow_le_of_isCompact
@@ -661,7 +661,7 @@ private lemma mem_Icc_of_mem_appellTriangle {p : ℝ × ℝ} (hp : p ∈ appellT
 `0 < re b`, `0 < re b'` and `0 < re (c - b - b')`, at every `(x, y)` with `1 - x` and `1 - y` off
 the cut `(-∞, 0]` (`appellEulerDomain`). -/
 @[dlmf 16.15.E3]
-theorem appellF3_euler_integrable (a a' b b' c : ℂ) (hb : 0<b.re) (hb' : 0<b'.re)
+theorem integrable_appellF3_euler (a a' b b' c : ℂ) (hb : 0<b.re) (hb' : 0<b'.re)
     (hrest : 0<(c-b-b').re) {x y : ℂ} (hxy : (x, y)∈appellEulerDomain) :
     IntegrableOn (appellF3EulerKernel a a' b b' c x y) appellTriangle := by
   obtain ⟨M1, hM1⟩ := exists_norm_inv_cpow_le_of_isCompact
@@ -854,7 +854,7 @@ theorem appellF3_euler_germ (a a' b b' c : ℂ) (hb : 0<b.re) (hb' : 0<b'.re)
 `0 < re a < re c` and `0 < re b < re c'`, at every `(x, y)` with `1 - u x - v y` off the cut
 `(-∞, 0]` for all `u, v ∈ [0, 1]` (`AppellSquareSlit`). -/
 @[dlmf 16.15.E4]
-theorem appellF4_euler_integrable (a b c c' : ℂ) (ha : 0<a.re) (hb : 0<b.re) (hca : a.re<c.re)
+theorem integrable_appellF4_euler (a b c c' : ℂ) (ha : 0<a.re) (hb : 0<b.re) (hca : a.re<c.re)
     (hcb : b.re<c'.re) {x y : ℂ} (hxy : (x, y)∈{p | AppellSquareSlit p}) :
     IntegrableOn (appellF4EulerKernel a b c c' x y) (Icc (0:ℝ) 1×ˢIcc (0:ℝ) 1) := by
   have hK : IsCompact (Icc (0:ℝ) 1 ×ˢ Icc (0:ℝ) 1) := isCompact_Icc.prod isCompact_Icc

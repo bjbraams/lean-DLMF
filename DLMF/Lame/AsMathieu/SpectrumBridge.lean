@@ -24,13 +24,16 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- Spectrum of the rescaled separated boundary problem. -/
 private def limitSpectrum (θ : ℝ) (oddRight oddLeft : Bool) (k : ℝ) : Set ℝ :=
   ODE.separatedSpectrum (lameMathieuPotential θ k) (π / 2) oddRight oddLeft
 
+/-- Spectral membership is equivalent to vanishing of the characteristic function. -/
 private theorem mem_limitSpectrum_iff {θ k a : ℝ} {oddRight oddLeft : Bool} :
     a ∈ limitSpectrum θ oddRight oddLeft k ↔ limitCharacteristic θ oddRight oddLeft k a = 0 :=
   ODE.mem_separatedSpectrum_iff (continuous_lameMathieuPotential θ k) oddRight oddLeft
 
+/-- Reflection exchanges the separated endpoint conditions. -/
 private theorem reflectedBC_iff {V w : ℝ → ℝ} {h : ℝ}
     (hw : ODE.IsSturmLiouvilleSolution V h w) (k : ℝ) (oddLeft oddRight : Bool) :
     ODE.SatisfiesSeparatedBC (π / 2) oddRight oddLeft (fun u => w (limitCoordinate k u)) ↔
@@ -40,6 +43,7 @@ private theorem reflectedBC_iff {V w : ℝ → ℝ} {h : ℝ}
   cases oddLeft <;> cases oddRight <;>
     simp [mul_eq_zero, (limitEllipticScale_pos k).ne', and_comm]
 
+/-- The rescaled spectrum is the image of the Lamé spectrum. -/
 private theorem limitSpectrum_eq_image_lameSpectrum {θ ν k : ℝ}
     (hk : k ^ 2 ≤ 1 / 2) (hνk : k ^ 2 * (ν * (ν + 1)) = 4 * θ)
     (oddLeft oddRight : Bool) :
@@ -78,6 +82,7 @@ private theorem limitSpectrum_eq_image_lameSpectrum {θ ν k : ℝ}
     have H := congrFun he (limitInverseCoordinate k x)
     simpa only [limitCoordinate_inverse, Pi.zero_apply] using H
 
+/-- The ordered rescaled eigenvalues correspond to the Lamé eigenvalues. -/
 private theorem nthLeast_limitSpectrum_eq_lameEigenvalue {θ ν k : ℝ}
     (hk0 : 0 < k) (hk1 : k < 1) (hk : k ^ 2 ≤ 1 / 2)
     (hνk : k ^ 2 * (ν * (ν + 1)) = 4 * θ) (oddLeft oddRight : Bool) (j : ℕ) :
@@ -103,6 +108,7 @@ private theorem nthLeast_limitSpectrum_eq_lameEigenvalue {θ ν k : ℝ}
 
 open DLMF.Mathieu DLMF.Mathieu.SpectralContinuity
 
+/-- At zero modulus the basic solution is the corresponding Mathieu solution. -/
 private theorem limitBasicSolution_zero_eq_mathieu (θ : ℝ) (oddRight : Bool) (a : ℝ) :
     limitBasicSolution θ oddRight 0 a = realFundamentalSolution oddRight a θ := by
   have hV := continuous_lameMathieuPotential θ 0
@@ -118,6 +124,7 @@ private theorem limitBasicSolution_zero_eq_mathieu (θ : ℝ) (oddRight : Bool) 
     (h₀.trans (realFundamentalSolution_zero oddRight a θ).symm)
     (h₁.trans (by rw [hd]; exact (realFundamentalDerivative_zero oddRight a θ).symm))
 
+/-- At zero modulus the characteristic function is the Mathieu characteristic function. -/
 private theorem limitCharacteristic_zero_eq_mathieu (θ : ℝ) (oddRight oddLeft : Bool)
     (a : ℝ) : limitCharacteristic θ oddRight oddLeft 0 a =
       characteristicValue (!oddLeft) oddRight a θ := by
@@ -128,6 +135,7 @@ private theorem limitCharacteristic_zero_eq_mathieu (θ : ℝ) (oddRight oddLeft
   rw [limitBasicSolution_zero_eq_mathieu, hd]
   cases oddLeft <;> rfl
 
+/-- The even endpoint problem at zero modulus gives the Mathieu A spectrum. -/
 private theorem limitSpectrum_zero_eq_mathieuSpecA (θ : ℝ) (m : ℕ) :
     limitSpectrum θ false m.bodd 0 = mathieuSpecA m θ := by
   ext a
@@ -137,6 +145,7 @@ private theorem limitSpectrum_zero_eq_mathieuSpecA (θ : ℝ) (m : ℕ) :
   rw [he]
   rfl
 
+/-- The odd endpoint problem at zero modulus gives the Mathieu B spectrum. -/
 private theorem limitSpectrum_zero_eq_mathieuSpecB (θ : ℝ) (m : ℕ) :
     limitSpectrum θ true (!m.bodd) 0 = mathieuSpecB m θ := by
   ext a

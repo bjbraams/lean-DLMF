@@ -24,6 +24,7 @@ import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import DLMF.Hypergeometric.Elementary.ElementaryValueTools
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Elementary and algebraic values of `₂F₁` (DLMF §15.4)
@@ -38,6 +39,8 @@ import DLMF.Hypergeometric.Elementary.ElementaryValueTools
 * `value_neg_one_third`, `value_one_ninth`: DLMF 15.4.31–15.4.32.
 See `DLMF.Hypergeometric.Elementary` for the conventions.
 
+TauCeti's `mul_cpow_of_re_pos` factors principal powers when both factors have positive
+real part.
 -/
 
 public section
@@ -127,9 +130,9 @@ theorem complementary_parameters_odd_sqrt (a : ℂ) {z : ℂ} (hz : ‖z‖ < 1)
       show (3 / 2 : ℂ) - (1 - a) = a + 1 / 2 by ring,
       show (1 : ℂ) - -w ^ 2 = R ^ 2 by rw [hrsq]; ring, sq_cpow hrre]
     have e1 : R ^ (1 - 2 * a) * (1 + t) ^ (1 - 2 * a) = (R + w) ^ (1 - 2 * a) := by
-      rw [cpow_mul_cpow_of_re_pos hrre h1p]; congr 1; rw [hwt]; ring
+      rw [← TauCeti.mul_cpow_of_re_pos hrre h1p]; congr 1; rw [hwt]; ring
     have e2 : R ^ (1 - 2 * a) * (1 - t) ^ (1 - 2 * a) = (R - w) ^ (1 - 2 * a) := by
-      rw [cpow_mul_cpow_of_re_pos hrre h1m]; congr 1; rw [hwt]; ring
+      rw [← TauCeti.mul_cpow_of_re_pos hrre h1m]; congr 1; rw [hwt]; ring
     have e3 : R ^ (1 - 2 * a) = R * R ^ (2 * -a) := by
       rw [show 1 - 2 * a = 1 + 2 * -a by ring, cpow_add _ _ hr0, cpow_one]
     rw [← e1, ← e2, e3]

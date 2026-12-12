@@ -154,6 +154,7 @@ theorem gammaWeightedIntegral_step {m a l r : ℝ} (hm : 0 < m)
   dsimp only [F, W] at he
   linear_combination he
 
+/-- Right tail estimate for the weighted gamma integral. -/
 private theorem gammaWeightedIntegral_right_le {m a u r : ℝ}
     (hm : 0 < m) (ha : 0 < a) (hu : m < u) (hr : u ≤ r) :
     gammaWeightedIntegral m a u r (fun _ => 1) ≤ gammaWeight m a u / (a * (u - m)) := by
@@ -186,6 +187,7 @@ private theorem gammaWeightedIntegral_right_le {m a u r : ℝ}
       exact add_le_of_nonpos_left (neg_nonpos.mpr (div_nonneg (gammaWeight_pos _ _ _).le
         (mul_nonneg ha.le (sub_nonneg.mpr hu.le))))
 
+/-- Left tail estimate for the weighted gamma integral. -/
 private theorem gammaWeightedIntegral_left_le {m a l u : ℝ}
     (hm : 0 < m) (ha : 0 < a) (hl : 0 < l) (hu : l ≤ u) (hur : u < m) :
     gammaWeightedIntegral m a l u (fun _ => 1) ≤ gammaWeight m a u / (a * (m - u)) := by
@@ -249,6 +251,7 @@ theorem truncatedGammaFraction_nonneg_le_one {m a l r w : ℝ} (hm : 0 < m)
   have hW : 0 < W := gammaWeightedIntegral_const_pos hm hl hr
   exact ⟨div_nonneg hR hW.le, (div_le_one hW).mpr (by linarith)⟩
 
+/-- Complement identity for a truncated gamma fraction. -/
 private theorem truncatedGammaFraction_complement {m a l r w : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hr : l < r) (hw : w ∈ Icc l r) :
     1 - truncatedGammaFraction m a l r w =
@@ -286,6 +289,7 @@ theorem truncatedGammaNormalizedDifference_step {m a l r w : ℝ}
   field_simp [ha.ne', (gammaWeight_pos m a w).ne']
   ring
 
+/-- Bound the weighted integral of the absolute displacement. -/
 private theorem gammaWeightedIntegral_absDisplacement_le {m a l r : ℝ}
     (hm : 0 < m) (ha : 0 < a) (hl : 0 < l) (hlm : l ≤ m) (hmr : m ≤ r) :
     gammaWeightedIntegral m a l r (fun u => |u - m|) ≤ 2 / a := by

@@ -36,6 +36,7 @@ open scoped Real Topology
 
 namespace DLMF.Bessel.TransitionScale
 
+/-- Every positive zero of Bessel J exceeds its positive order. -/
 private theorem lt_of_besselJ_eq_zero {ν x : ℝ} (hν : 0 < ν) (hx : 0 < x)
     (hJ : besselJ ν x = 0) : ν < x := by
   obtain ⟨d, hmono, _, _, hfirst, hcomplete⟩ :=
@@ -45,6 +46,7 @@ private theorem lt_of_besselJ_eq_zero {ν x : ℝ} (hν : 0 < ν) (hx : 0 < x)
   have hlt : ν < d k := lt_of_lt_of_le hfirst (hmono.monotone (Nat.zero_le k))
   exact lt_trans hlt (hk ▸ hu.2)
 
+/-- Count positive real zeros in a disk by the corresponding open interval. -/
 private theorem ncard_ball_eq_ncard_Ioo_of_positiveZeros {f : ℂ → ℂ} {R : ℝ}
     (hpos : ∀ z ∈ ball (0 : ℂ) R, f z = 0 → z.im = 0 ∧ 0 < z.re) :
     {z ∈ ball (0 : ℂ) R | f z = 0}.ncard = {x : ℝ | x ∈ Ioo 0 R ∧ f x = 0}.ncard := by
@@ -62,6 +64,7 @@ private theorem ncard_ball_eq_ncard_Ioo_of_positiveZeros {f : ℂ → ℂ} {R : 
         hzero⟩
   rw [hS, Set.ncard_image_of_injective _ Complex.ofReal_injective]
 
+/-- Bessel J in the cubic turning-point scaling with Airy normalization. -/
 private def scaledBesselJ (m : ℝ) (z : ℂ) : ℂ :=
   (m / (2 : ℝ) ^ (1 / 3 : ℝ) : ℝ) * besselJ ((m : ℂ) ^ 3) ((m : ℂ) ^ 3 + z * m)
 
@@ -74,12 +77,14 @@ theorem scaledAiryAi_entire : AnalyticOnNhd ℂ scaledAiryAi univ := by
   intro z _
   exact (DLMF.Airy.differentiable_airyAi.analyticAt _).comp (by fun_prop)
 
+/-- The scaled Airy function does not vanish at zero. -/
 private theorem scaledAiryAi_zero_ne : scaledAiryAi 0 ≠ 0 := by
   simp only [scaledAiryAi, mul_zero]
   intro hz
   have hp := (DLMF.Airy.airyAi_complex_zeros_real hz).2
   simp only [zero_re, lt_irrefl] at hp
 
+/-- Every zero of the scaled Airy function is real and strictly positive. -/
 private theorem scaledAiryAi_zero_pos {z : ℂ} (hz : scaledAiryAi z = 0) :
     z.im = 0 ∧ 0 < z.re := by
   let c : ℝ := 2 ^ (1 / 3 : ℝ)
@@ -114,6 +119,7 @@ theorem scaledAiryAi_deriv_ne_zero {z : ℂ} (hz : scaledAiryAi z = 0) :
   rw [hAi, hD, zero_mul, zero_mul, zero_sub, neg_zero] at hW
   exact (one_div_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)) hW.symm
 
+/-- Uniform convergence of the rescaled Bessel function to the Airy model. -/
 private theorem scaledBesselJ_tendstoUniformlyOn (R : ℝ) (hR : 0 ≤ R) :
     TendstoUniformlyOn scaledBesselJ scaledAiryAi atTop (sphere (0 : ℂ) R) := by
   obtain ⟨C, M, _, hM, hbound⟩ := exists_norm_besselJ_cubicOrder_sub_airy_le hR
@@ -141,6 +147,7 @@ private theorem scaledBesselJ_tendstoUniformlyOn (R : ℝ) (hR : 0 ≤ R) :
     field_simp [hm0.ne', hc.ne']
   exact ((mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ m / c)).trans_eq he).trans_lt hεm
 
+/-- Eventual agreement of the zero counts in the turning-point scaling. -/
 private theorem scaledBesselJ_eventually_count {R : ℝ} (hR : 0 < R)
     (hRne : scaledAiryAi R ≠ 0) :
     ∀ᶠ m : ℝ in atTop, {x : ℝ | x ∈ Ioo 0 R ∧ scaledBesselJ m x = 0}.ncard =
@@ -225,6 +232,7 @@ private theorem scaledBesselJ_eventually_count {R : ℝ} (hR : 0 < R)
     ncard_ball_eq_ncard_Ioo_of_positiveZeros (fun _ _ => scaledAiryAi_zero_pos)] at hcount
   exact hcount
 
+/-- Translate a scaled zero back to a zero of Bessel J. -/
 private theorem scaledBesselJ_eq_zero_iff {m : ℝ} (hm : 0 < m) (x : ℝ) :
     scaledBesselJ m x = 0 ↔
       besselJ (↑(m ^ 3 : ℝ) : ℂ) (↑(m ^ 3 + x * m : ℝ) : ℂ) = 0 := by
@@ -232,6 +240,7 @@ private theorem scaledBesselJ_eq_zero_iff {m : ℝ} (hm : 0 < m) (x : ℝ) :
   simp only [scaledBesselJ, ofReal_add, ofReal_pow, ofReal_mul, mul_eq_zero,
     ofReal_eq_zero, or_iff_right (div_ne_zero hm.ne' hc.ne')]
 
+/-- Finiteness of the scaled Bessel zero set in the specified region. -/
 private theorem scaledBesselJ_finite {m : ℝ} (hm : 0 < m) (R : ℝ) :
     {x : ℝ | x ∈ Ioo 0 R ∧ scaledBesselJ m x = 0}.Finite := by
   let f (x : ℝ) := m ^ 3 + x * m

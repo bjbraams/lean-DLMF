@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import DLMF.AlgebraicAnalytic.Algebra.Means
+import DLMFMathlib.Analysis.SpecialFunctions.WeightedPower
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 
@@ -131,8 +131,9 @@ theorem tendsto_lpNorm_atTop [Nonempty n] (v : n → ℂ) :
   have hsup : (⨆ i, ‖v i‖) = ‖v i₀‖ :=
     le_antisymm (ciSup_le hi₀) (le_ciSup (Set.finite_range fun i => ‖v i‖).bddAbove i₀)
   rw [hsup]
-  simpa using tendsto_weighted_sum_rpow_rpow_inv_atTop (w := fun _ => (1 : ℝ)) (c := fun i => ‖v i‖)
-    (fun _ => one_pos) (fun i => norm_nonneg _) hi₀
+  simpa using Real.tendsto_weighted_sum_rpow_rpow_inv_atTop
+    (w := fun _ => (1 : ℝ)) (c := fun i => ‖v i‖)
+    (fun _ => zero_le_one) (fun i => norm_nonneg _) hi₀ one_pos
 
 /-! ### Square matrices (§1.2(vi)) -/
 

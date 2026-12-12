@@ -31,12 +31,15 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- The periodic Mathieu mode with negative indices denoting sine modes. -/
 private def periodicMathieuMode (q : ℝ) (n : ℤ) : ℂ → ℂ :=
   if n < 0 then (fun z => mathieuSe n.natAbs z q) else (fun z => mathieuCe n.natAbs z q)
 
+/-- The characteristic value at a signed Mathieu mode index. -/
 private def periodicMathieuEigenvalue (q : ℝ) (n : ℤ) : ℝ :=
   if n < 0 then mathieuB n.natAbs q else mathieuA n.natAbs q
 
+/-- Each signed mode solves the Mathieu equation at its characteristic value. -/
 private theorem isMathieuSolution_periodicMathieuMode (q : ℝ) (n : ℤ) :
     IsMathieuSolution (periodicMathieuEigenvalue q n : ℂ) (q : ℂ) (periodicMathieuMode q n) := by
   by_cases hn : n < 0
@@ -45,6 +48,7 @@ private theorem isMathieuSolution_periodicMathieuMode (q : ℝ) (n : ℤ) :
   · simpa only [periodicMathieuMode, periodicMathieuEigenvalue, hn, ↓reduceIte] using
       isMathieuSolution_mathieuCe n.natAbs q
 
+/-- The signed Mathieu mode has period 2π. -/
 private theorem periodicMathieuMode_periodic (q : ℝ) (n : ℤ) (z : ℂ) :
     periodicMathieuMode q n (z + 2 * π) = periodicMathieuMode q n z := by
   by_cases hn : n < 0
@@ -52,6 +56,7 @@ private theorem periodicMathieuMode_periodic (q : ℝ) (n : ℤ) (z : ℂ) :
     simpa only [periodicMathieuMode, hn, ↓reduceIte] using mathieuSe_periodic_two_pi hn' q z
   · simpa only [periodicMathieuMode, hn, ↓reduceIte] using mathieuCe_periodic_two_pi n.natAbs q z
 
+/-- The period pairing of two modes is π times the Kronecker delta. -/
 private theorem periodicMathieuMode_integral_pair (q : ℝ) (n m : ℤ) :
     (∫ t in (0 : ℝ)..2 * π, periodicMathieuMode q m t * periodicMathieuMode q n t) =
       if m = n then (π : ℂ) else 0 := by
@@ -79,12 +84,14 @@ private theorem periodicMathieuMode_integral_pair (q : ℝ) (n m : ℤ) :
       simpa only [periodicMathieuMode, hm, hn, ↓reduceIte] using
         integral_mathieuCe_mul_mathieuCe hne q
 
+/-- The period normalization excludes an identically zero mode. -/
 private theorem periodicMathieuMode_ne_zero (q : ℝ) (n : ℤ) : periodicMathieuMode q n ≠ 0 := by
   intro h
   have he := periodicMathieuMode_integral_pair q n n
   simp only [h, Pi.zero_apply, zero_mul, intervalIntegral.integral_zero, ite_true] at he
   exact (ofReal_ne_zero.mpr Real.pi_ne_zero) he.symm
 
+/-- The Fourier equation couples each coefficient with the two neighbors at distance two. -/
 private theorem mathieuMode_fourierRecurrence {a q : ℂ} {f : ℂ → ℂ}
     (hf : IsMathieuSolution a q f) (hper : ∀ z, f (z + 2 * π) = f z) (n : ℤ) :
     (a - (n : ℂ) ^ 2) * periodicFourierCoeff f n =
@@ -94,13 +101,15 @@ private theorem mathieuMode_fourierRecurrence {a q : ℂ} {f : ℂ → ℂ}
   linear_combination (1 / (2 * π) : ℂ) * integral_mul_cos_rec hf hper n -
     (I / (2 * π) : ℂ) * integral_mul_sin_rec hf hper n
 
-private theorem periodicMathieuMode_coeff_summable {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) :
+/-- Weighted Fourier coefficients of each entire periodic mode are absolutely summable. -/
+private theorem summable_periodicMathieuMode_coeff {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) :
     Summable fun k => ‖periodicFourierCoeff (periodicMathieuMode q n) k‖ *
       periodicFourierWeight s k :=
   summable_periodicFourierCoeff_weight (c := s + 1) hs (by linarith)
     (isMathieuSolution_periodicMathieuMode q n).differentiable.differentiableOn
     (fun z _ => periodicMathieuMode_periodic q n z)
 
+/-- Every periodic mode has a nonzero Fourier coefficient. -/
 private theorem periodicMathieuMode_coeff_ne_zero (q : ℝ) (n : ℤ) :
     ∃ k : ℤ, periodicFourierCoeff (periodicMathieuMode q n) k ≠ 0 := by
   by_contra! h
@@ -113,12 +122,13 @@ private theorem periodicMathieuMode_coeff_ne_zero (q : ℝ) (n : ℤ) :
   simp only [h, zero_mul] at hfseries
   exact hfseries.unique hasSum_zero
 
+/-- A periodic characteristic value is within 2|q| of some integer square. -/
 private theorem periodicMathieuEigenvalue_near_square (q : ℝ) (n : ℤ) :
     ∃ k : ℤ, |periodicMathieuEigenvalue q n - (k : ℝ) ^ 2| ≤ 2 * |q| := by
   let c := periodicFourierCoeff (periodicMathieuMode q n)
   have hc : Summable (fun k => ‖c k‖) := by
     simpa only [c, periodicFourierWeight, zero_mul, Real.exp_zero, mul_one] using
-      periodicMathieuMode_coeff_summable (s := 0) le_rfl q n
+      summable_periodicMathieuMode_coeff (s := 0) le_rfl q n
   obtain ⟨j, hj⟩ := periodicMathieuMode_coeff_ne_zero q n
   obtain ⟨k, hk, hmax⟩ := exists_max_norm_fourierCoeff hc hj
   have h := mathieuMode_fourierRecurrence (isMathieuSolution_periodicMathieuMode q n)
@@ -136,12 +146,14 @@ private theorem periodicMathieuEigenvalue_near_square (q : ℝ) (n : ℤ) :
         (abs_nonneg _)
     _ = _ := by ring
 
+/-- The signed characteristic value varies continuously with the real parameter. -/
 private theorem continuous_periodicMathieuEigenvalue (n : ℤ) :
     Continuous (fun q : ℝ => periodicMathieuEigenvalue q n) := by
   by_cases hn : n < 0
   · simpa only [periodicMathieuEigenvalue, hn, ↓reduceIte] using continuous_mathieuB n.natAbs
   · simpa only [periodicMathieuEigenvalue, hn, ↓reduceIte] using continuous_mathieuA n.natAbs
 
+/-- At zero parameter the characteristic value is the squared index. -/
 private theorem periodicMathieuEigenvalue_zero (n : ℤ) :
     periodicMathieuEigenvalue 0 n = (n : ℝ) ^ 2 := by
   rw [← sq_abs (n : ℝ), ← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
@@ -150,6 +162,8 @@ private theorem periodicMathieuEigenvalue_zero (n : ℤ) :
       mathieuB_zero (Int.natAbs_ne_zero.mpr hn.ne)
   · simpa only [periodicMathieuEigenvalue, hn, ↓reduceIte] using mathieuA_zero n.natAbs
 
+/-- Distinct absolute integer frequencies have squared gap at least the first absolute frequency.
+-/
 private theorem int_abs_le_abs_sq_sub_sq {n k : ℤ} (h : k.natAbs ≠ n.natAbs) :
     |(n : ℝ)| ≤ |(n : ℝ) ^ 2 - (k : ℝ) ^ 2| := by
   rw [← sq_abs (n : ℝ), ← sq_abs (k : ℝ), ← Int.cast_abs, ← Int.cast_abs,
@@ -163,6 +177,7 @@ private theorem int_abs_le_abs_sq_sub_sq {n k : ℤ} (h : k.natAbs ≠ n.natAbs)
   exact (le_add_of_nonneg_right (Nat.cast_nonneg _)).trans
     (le_mul_of_one_le_right (by positivity) he)
 
+/-- Isolation from neighboring squares confines the characteristic value near its own square. -/
 private theorem periodicMathieuEigenvalue_abs_sub_sq_lt {q : ℝ} {n : ℤ} {ρ : ℝ}
     (hρ : 2 * |q| < ρ) (hn : 2 * ρ < |(n : ℝ)|) :
     |periodicMathieuEigenvalue q n - (n : ℝ) ^ 2| < ρ := by
@@ -192,6 +207,7 @@ private theorem periodicMathieuEigenvalue_abs_sub_sq_lt {q : ℝ} {n : ℤ} {ρ 
     show |periodicMathieuEigenvalue (t * q) n - (n : ℝ) ^ 2| = ρ from he] at htri
   linarith [int_abs_le_abs_sq_sub_sq hkn]
 
+/-- At high frequencies the gap from every other squared frequency exceeds any fixed bound. -/
 private theorem eventually_periodicMathieuEigenvalue_gap (q R : ℝ) :
     ∀ᶠ n : ℤ in cofinite, ∀ k : ℤ, k.natAbs ≠ n.natAbs →
       R < |periodicMathieuEigenvalue q n - (k : ℝ) ^ 2| := by

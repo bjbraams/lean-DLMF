@@ -11,6 +11,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # An affine relation between continued contour integrals
+
+For a germ `f` continued around the Pochhammer loop, suppose `(c₀ + c₁ z) f(z)` has a continued
+primitive with equal endpoint values. Then `continuedPathIntegral_affine_relation` shows that
+the integrals of `f` and `z f` have zero linear combination with coefficients `c₀, c₁`.
 -/
 
 noncomputable section
@@ -20,6 +24,7 @@ open scoped Topology Interval
 
 namespace DLMF.Heun
 
+/-- The four integrable arc contributions give an integrable function on the full loop. -/
 private theorem intervalIntegrable_pochhammer {p₁ p₂ ζ : ℂ} {f : ℝ → ℂ}
     (hf : ContinuousOn f (Icc 0 1)) :
     IntervalIntegrable (fun t => f t * deriv (pochhammerLoop p₁ p₂ ζ) t) volume 0 1 := by
@@ -36,6 +41,8 @@ private theorem intervalIntegrable_pochhammer {p₁ p₂ ζ : ℂ} {f : ℝ → 
     convert H 3 using 1 <;> norm_num [arcStart, arcEnd]
   exact ((h₀.trans h₁).trans h₂).trans h₃
 
+/-- A closed primitive for `(c₀ + c₁ z) f` gives a linear relation between the periods of `f` and
+`z f`. -/
 private theorem continuedPathIntegral_affine_relation {p₁ p₂ ζ c₀ c₁ : ℂ}
     {f : ℂ → ℂ} {F W : ℝ → ℂ → ℂ}
     (hF : IsAnalyticContinuationAlong F (pochhammerLoop p₁ p₂ ζ) (Icc 0 1))

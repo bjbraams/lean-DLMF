@@ -35,10 +35,12 @@ open scoped Real Topology
 namespace DLMF.Spheroidal
 open DLMF.OrthogonalPolynomials
 
+/-- Weighted finite Fourier integral with a power of the phase derivative. -/
 private def spheroidalFourierMoment (γ : ℂ) (m : ℕ) (g : ℂ → ℂ) (q : ℕ) (z : ℂ) : ℂ :=
   ∫ x in (-1 : ℝ)..1, ((1 - x ^ 2) ^ m : ℝ) * g x * (-(I * γ * x)) ^ q *
     exp (z * -(I * γ * x))
 
+/-- Partial derivative of the exponential product in the first variable. -/
 private lemma fderiv_exp_product_comp_inl (z v : ℂ) :
     (fderiv ℂ (fun p : ℂ × ℂ => exp (p.1 * p.2)) (z, v)).comp
         (ContinuousLinearMap.inl ℂ ℂ ℂ) =
@@ -52,6 +54,7 @@ private lemma fderiv_exp_product_comp_inl (z v : ℂ) :
     simpa [mul_comm] using ((hasDerivAt_id z).mul_const v).cexp
   exact hD.unique hd.hasFDerivAt
 
+/-- Differentiating a Fourier moment increases its order by one. -/
 private lemma hasDerivAt_spheroidalFourierMoment (γ : ℂ) (m : ℕ) {g : ℂ → ℂ}
     (hg : Continuous g) (q : ℕ) (z : ℂ) :
     HasDerivAt (spheroidalFourierMoment γ m g q) (spheroidalFourierMoment γ m g (q + 1) z) z := by
@@ -94,12 +97,15 @@ private lemma hasDerivAt_spheroidalFourierMoment (γ : ℂ) (m : ℕ) {g : ℂ �
       ring)
 
 
+/-- Differential part of the spheroidal factor equation. -/
 private def spheroidalPrincipalPart (m : ℕ) (g : ℂ → ℂ) (x : ℂ) : ℂ :=
   (1 - x ^ 2) * deriv (deriv g) x - 2 * ((m : ℂ) + 1) * x * deriv g x
 
+/-- Wronskian weighted by the endpoint factor to power one above the order. -/
 private def weightedSpheroidalWronskian (m : ℕ) (g f : ℂ → ℂ) (x : ℝ) : ℂ :=
   (1 - (x : ℂ) ^ 2) ^ (m + 1) * (g x * deriv f x - deriv g x * f x)
 
+/-- Derivative identity for the weighted Wronskian. -/
 private lemma hasDerivAt_weightedSpheroidalWronskian {m : ℕ} {g f : ℂ → ℂ}
     (hg : Differentiable ℂ g) (hf : Differentiable ℂ f) (x : ℝ) :
     HasDerivAt (weightedSpheroidalWronskian m g f)
@@ -116,11 +122,13 @@ private lemma hasDerivAt_weightedSpheroidalWronskian {m : ℕ} {g f : ℂ → �
     id_eq, Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, ofReal_one, mul_one]
   ring
 
+/-- Derivative of an exponential with linear argument. -/
 private lemma deriv_exp_mul (a : ℂ) :
     deriv (fun z : ℂ => exp (a * z)) = fun z => a * exp (a * z) := by
   funext z
   simpa [mul_assoc, mul_comm, mul_left_comm] using (((hasDerivAt_id z).const_mul a).cexp).deriv
 
+/-- Green identity for the finite Fourier moment. -/
 private lemma spheroidalFourierMoment_green {n m : ℕ} {γ : ℂ} {γ2 : ℝ}
     (hγ2 : (γ2 : ℂ) = γ ^ 2) {g : ℂ → ℂ}
     (hg : IsSpheroidalFactor m γ2 (spheroidalEigenvalue n m γ2) g) (z : ℂ) :
@@ -162,6 +170,7 @@ private lemma spheroidalFourierMoment_green {n m : ℕ} {γ : ℂ} {γ2 : ℝ}
     (hIntegrand.intervalIntegrable (-1) 1)
   simpa [weightedSpheroidalWronskian] using hi
 
+/-- The Fourier moment satisfies the spheroidal factor equation. -/
 private lemma isSpheroidalFactor_spheroidalFourierMoment {n m : ℕ} {γ : ℂ} {γ2 : ℝ}
     (hγ2 : (γ2 : ℂ) = γ ^ 2) {g : ℂ → ℂ}
     (hg : IsSpheroidalFactor m γ2 (spheroidalEigenvalue n m γ2) g) :
@@ -190,6 +199,7 @@ private lemma isSpheroidalFactor_spheroidalFourierMoment {n m : ℕ} {γ : ℂ} 
   ring
 
 
+/-- Value of the lowest admissible Legendre jet. -/
 private lemma legendreJet_lowestOrder (m : ℕ) {r : ℕ} (hr : r ≤ 1) (z : ℂ) :
     LegendreAddition.jet (m + r) m z =
       (((2 * m + r).factorial : ℂ) / (2 ^ m * (m.factorial : ℂ))) * z ^ r := by
@@ -205,6 +215,7 @@ private lemma legendreJet_lowestOrder (m : ℕ) {r : ℕ} (hr : r ≤ 1) (z : �
     field_simp
     ring
 
+/-- Gamma factor in the normalization of the radial integral. -/
 private lemma radialGammaFactor (d : ℕ) :
     (Real.sqrt π : ℂ) / (2 ^ (d + 1) * Gamma ((d : ℂ) + 3 / 2)) =
       2 ^ d * (d.factorial : ℂ) / ((2 * d + 1).factorial : ℂ) := by
@@ -225,6 +236,7 @@ private lemma radialGammaFactor (d : ℕ) :
   push_cast at hc
   exact hc
 
+/-- Specialize the Gamma factor to the lowest admissible order. -/
 private lemma radialGammaFactor_lowestOrder (m : ℕ) {r : ℕ} (hr : r ≤ 1) :
     (Real.sqrt π : ℂ) / (2 ^ (m + r + 1) * Gamma (((m + r : ℕ) : ℂ) + 3 / 2)) *
       (2 * ((m + r : ℕ) : ℂ) + 1) *
@@ -250,6 +262,7 @@ private lemma radialGammaFactor_lowestOrder (m : ℕ) {r : ℕ} (hr : r ≤ 1) :
     ring
 
 
+/-- The base of the radial prefactor avoids the branch cut. -/
 private lemma one_sub_zpow_neg_two_mem_slitPlane {z : ℂ} (hz : z ∈ spheroidalCutPlane) :
     1 - z ^ (-2 : ℤ) ∈ slitPlane := by
   have hz0 : z ≠ 0 := by rintro rfl; norm_num [mem_spheroidalCutPlane_iff'] at hz
@@ -275,6 +288,7 @@ private lemma one_sub_zpow_neg_two_mem_slitPlane {z : ℂ} (hz : z ∈ spheroida
       linarith
   · exact Or.inr hi
 
+/-- Real interpretation of the principal radial prefactor. -/
 private lemma spheroidalRadialPrefactor_eq_ofReal (m : ℕ) {x : ℝ} (hx : 1 < x) :
     ((x : ℂ) - 1) ^ ((m : ℂ) / 2) * ((x : ℂ) + 1) ^ ((m : ℂ) / 2) =
       (x : ℂ) ^ m * (1 - (x : ℂ) ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) := by
@@ -297,6 +311,7 @@ private lemma spheroidalRadialPrefactor_eq_ofReal (m : ℕ) {x : ℝ} (hx : 1 < 
     ← ofReal_cpow (by linarith : 0 ≤ x + 1), ← ofReal_cpow hup]
   exact_mod_cast he
 
+/-- Power formula for the radial prefactor. -/
 private lemma spheroidalRadialPrefactor_eq (m : ℕ) {z : ℂ} (hz : z ∈ spheroidalCutPlane) :
     (z - 1) ^ ((m : ℂ) / 2) * (z + 1) ^ ((m : ℂ) / 2) =
       z ^ m * (1 - z ^ (-2 : ℤ)) ^ ((m : ℂ) / 2) := by
@@ -330,10 +345,12 @@ private lemma spheroidalRadialPrefactor_eq (m : ℕ) {z : ℂ} (hz : z ∈ spher
     (starConvex_spheroidalCutPlane.isPathConnected h2).isConnected.isPreconnected h2 hfreq hz
 
 
+/-- Lowest moment compatible with the parity of the spheroidal factor. -/
 private def spheroidalLowestMoment (n m : ℕ) (γ2 : ℝ) : ℂ :=
   ∫ x in (-1 : ℝ)..1, ((1 - x ^ 2) ^ m : ℝ) * spheroidalPsFactor n m γ2 x *
     (x : ℂ) ^ ((n - m) % 2)
 
+/-- Identify the lowest negative-order coefficient with the lowest moment. -/
 private lemma spheroidalCoeffNeg_lowest_eq_moment {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     let r := (n - m) % 2
     let k : ℤ := -(((n - m) / 2 : ℕ) : ℤ)
@@ -378,6 +395,7 @@ private lemma spheroidalCoeffNeg_lowest_eq_moment {n m : ℕ} (hmn : m ≤ n) (�
   push_cast
   ring_nf
 
+/-- Fourier moment at zero in terms of the lowest moment. -/
 private lemma spheroidalFourierMoment_zero_eq {n m : ℕ} (γ : ℂ) (γ2 : ℝ) :
     let r := (n - m) % 2
     let G := spheroidalPsFactor n m γ2
@@ -388,6 +406,7 @@ private lemma spheroidalFourierMoment_zero_eq {n m : ℕ} (γ : ℂ) (γ2 : ℝ)
   simp only [zero_mul, exp_zero, mul_one, ← neg_mul, mul_pow]
   ring
 
+/-- Simplify the phase in the radial Fourier integral. -/
 private lemma radialIntegral_phase {degree n m : ℕ} (hm : m ≤ degree) {k : ℤ}
     (hdeg : (degree : ℤ) = n + 2 * k) :
     I ^ (m + n) * (-1 : ℂ) ^ k * (-1 : ℂ) ^ m * (-I) ^ (degree - m) = 1 := by
@@ -401,6 +420,7 @@ private lemma radialIntegral_phase {degree n m : ℕ} (hm : m ≤ degree) {k : �
     _ = I ^ (4 * (m : ℤ)) := by congr 1; push_cast; omega
     _ = 1 := by rw [zpow_mul, zpow_ofNat, I_pow_four, one_zpow]
 
+/-- Determine the scale of the lowest Fourier moment. -/
 private lemma spheroidalFourierMoment_lowest_scaled {n m : ℕ} (hmn : m ≤ n) (γ : ℂ) (γ2 : ℝ) :
     let r := (n - m) % 2
     let k : ℤ := -(((n - m) / 2 : ℕ) : ℤ)
@@ -445,6 +465,7 @@ private lemma spheroidalFourierMoment_lowest_scaled {n m : ℕ} (hmn : m ≤ n) 
       linear_combination -(σ * γ ^ d * A * M / 2) * he
 
 
+/-- Two regular spheroidal factors have zero Wronskian. -/
 private lemma spheroidalFactor_wronskian_zero {m : ℕ} {γ2 lam : ℝ} {g f : ℂ → ℂ}
     (hg : IsSpheroidalFactor m γ2 lam g) (hf : IsSpheroidalFactor m γ2 lam f) :
     g 0 * deriv f 0 - deriv g 0 * f 0 = 0 := by
@@ -458,6 +479,7 @@ private lemma spheroidalFactor_wronskian_zero {m : ℕ} {γ2 lam : ℝ} {g f : �
     simpa [weightedSpheroidalWronskian] using he.symm
   linear_combination -he'
 
+/-- Proportionality of regular factors from their initial data. -/
 private lemma spheroidalFactor_scaled_eq_of_data {m : ℕ} {γ2 lam : ℝ} {g f : ℂ → ℂ}
     (hg : IsSpheroidalFactor m γ2 lam g) (hf : IsSpheroidalFactor m γ2 lam f) (C D : ℂ)
     (h0 : C * f 0 = D * g 0) (h1 : C * deriv f 0 = D * deriv g 0) (z : ℂ) :
@@ -471,6 +493,7 @@ private lemma spheroidalFactor_scaled_eq_of_data {m : ℕ} {γ2 lam : ℝ} {g f 
   apply sub_eq_zero.mp
   simpa only [Pi.zero_apply, neg_mul, ← sub_eq_add_neg] using hz
 
+/-- The parity-selected initial value or derivative is nonzero. -/
 private lemma spheroidalDatum_ne_zero {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     (if Even (n - m) then spheroidalPs n m 0 γ2
       else deriv (fun x => spheroidalPs n m x γ2) 0) ≠ 0 := by
@@ -486,6 +509,7 @@ private lemma spheroidalDatum_ne_zero {n m : ℕ} (hmn : m ≤ n) (γ2 : ℝ) :
     rw [h0, mul_zero] at hp
     exact (lt_irrefl _ hp)
 
+/-- Cancel the initial datum in the spheroidal normalization. -/
 private lemma spheroidalK_cancel_datum (m : ℕ) {A P H B T : ℂ} (hA : A ≠ 0) (hP : P ≠ 0) :
     (-1 : ℂ) ^ m * (H * ((-1 : ℂ) ^ m * T) / (B * A * P)) * A * P = H * T / B := by
   have hσ : (-1 : ℂ) ^ m * (-1) ^ m = 1 := by rw [← mul_pow]; norm_num
@@ -495,6 +519,7 @@ private lemma spheroidalK_cancel_datum (m : ℕ) {A P H B T : ℂ} (hA : A ≠ 0
       ring
     _ = _ := by rw [hσ, mul_inv_cancel₀ hA, mul_inv_cancel₀ hP, mul_one, mul_one, mul_one]
 
+/-- Product identity for the normalization and the selected datum. -/
 private lemma spheroidalK_mul_datum {n m : ℕ} (hmn : m ≤ n) (γ : ℂ) :
     let γ2 := (γ ^ 2).re
     let r := (n - m) % 2
@@ -524,6 +549,7 @@ private lemma spheroidalK_mul_datum {n m : ℕ} (hmn : m ≤ n) (γ : ℂ) :
     rw [show (5 / 2 : ℂ) + m = 3 / 2 + ((m + 1 : ℕ) : ℂ) by push_cast; ring]
     exact spheroidalK_cancel_datum m hA hb
 
+/-- Identify the scaled Fourier moment with the spheroidal factor. -/
 private lemma spheroidalFourierMoment_scaled_eq {n m : ℕ} (hmn : m ≤ n) {γ : ℂ}
     (hγ2 : (γ ^ 2).im = 0) (z : ℂ) :
     let γ2 := (γ ^ 2).re

@@ -40,6 +40,8 @@ dlmf_upstream 25.6.E11 deriv_riemannZeta_zero "exact: ζ'(0) = -log(2π)/2"
 dlmf_upstream 25.10.i riemannZeta_ne_zero_of_one_le_re
   "partial: ζ(s) ≠ 0 for Re s ≥ 1 (Re s > 1 and the line Re s = 1, Hadamard–de la Vallée Poussin)"
 dlmf_upstream 25.10.i riemannZeta_neg_two_mul_nat_add_one "partial: the trivial zeros ζ(-2n) = 0"
+dlmf_upstream 25.10.i riemannZeta_eq_zero_iff_of_re_nonpos
+  "partial: in the closed left half-plane the zeros are exactly the negative even integers"
 dlmf_upstream 25.10.i RiemannHypothesis
   "conjecture: the statement that all nontrivial zeros lie on Re s = 1/2, as a Prop; not a theorem"
 dlmf_upstream 25.10.i hardyZ_eq_zero_iff

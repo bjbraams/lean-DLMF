@@ -138,18 +138,23 @@ theorem integral_beukers_kernel_inner (r s : ℕ) {x : ℝ} (hx : x ∈ Set.Ioo 
     ← integral_tsum_of_summable_integral_norm hint hsum]
   simp_rw [hval]
 
-/-- The Beukers monomial double integral as a series of rational terms. -/
-theorem integral_beukers_kernel_eq_tsum (r s : ℕ) :
-    (∫ x : ℝ in Set.Ioo 0 1, ∫ y : ℝ in Set.Ioo 0 1,
-      -Real.log (x * y) / (1 - x * y) * x ^ r * y ^ s) =
-      ∑' k : ℕ, (1 / (((r + k : ℕ) + 1 : ℝ) ^ 2 * ((s + k : ℕ) + 1 : ℝ)) +
-        1 / (((r + k : ℕ) + 1 : ℝ) * ((s + k : ℕ) + 1 : ℝ) ^ 2)) := by
-  rw [setIntegral_congr_fun measurableSet_Ioo fun x hx => integral_beukers_kernel_inner r s hx]
-  set g : ℕ → ℝ → ℝ := fun k x => x ^ (r + k) *
-    (-Real.log x / ((s + k : ℕ) + 1 : ℝ) + 1 / ((s + k : ℕ) + 1 : ℝ) ^ 2)
+/-- The summand obtained by integrating the Beukers kernel in its second variable. -/
+private def beukersOuterTerm (r s k : ℕ) (x : ℝ) : ℝ :=
+  x ^ (r + k) * (-Real.log x / ((s + k : ℕ) + 1 : ℝ) + 1 / ((s + k : ℕ) + 1 : ℝ) ^ 2)
+
+/-- The outer terms are nonnegative and integrable, have explicit rational integrals,
+and their integral norms are summable by comparison with the reciprocal squares. -/
+private theorem beukersOuterTerm_integrals (r s : ℕ) :
+    (∀ k, IntegrableOn (beukersOuterTerm r s k) (Set.Ioo 0 1)) ∧
+    (∀ k x, x ∈ Set.Ioo (0 : ℝ) 1 → 0 ≤ beukersOuterTerm r s k x) ∧
+    (∀ k, (∫ x in Set.Ioo 0 1, beukersOuterTerm r s k x) =
+      1 / (((r + k : ℕ) + 1 : ℝ) ^ 2 * ((s + k : ℕ) + 1 : ℝ)) +
+        1 / (((r + k : ℕ) + 1 : ℝ) * ((s + k : ℕ) + 1 : ℝ) ^ 2)) ∧
+    Summable (fun k => ∫ x in Set.Ioo 0 1, ‖beukersOuterTerm r s k x‖) := by
+  let g := beukersOuterTerm r s
   have hsplit (k : ℕ) (x : ℝ) : g k x = 1 / ((s + k : ℕ) + 1 : ℝ) * (-Real.log x * x ^ (r + k)) +
       1 / ((s + k : ℕ) + 1 : ℝ) ^ 2 * x ^ (r + k) := by
-    simp only [g]
+    simp only [g, beukersOuterTerm]
     ring
   have hpow (n : ℕ) : Integrable (fun y : ℝ => y ^ n) (volume.restrict (Set.Ioo 0 1)) :=
     (continuous_pow n).integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
@@ -170,7 +175,7 @@ theorem integral_beukers_kernel_eq_tsum (r s : ℕ) :
   have hnn (k : ℕ) (x : ℝ) (hx : x ∈ Set.Ioo (0 : ℝ) 1) : 0 ≤ g k x := by
     have := neg_nonneg.mpr (Real.log_nonpos hx.1.le hx.2.le)
     have := hx.1.le
-    simp only [g]
+    simp only [g, beukersOuterTerm]
     positivity
   have hsum : Summable fun k => ∫ x in Set.Ioo 0 1, ‖g k x‖ := by
     have he (k : ℕ) : (∫ x in Set.Ioo 0 1, ‖g k x‖) = ∫ x in Set.Ioo 0 1, g k x :=
@@ -192,8 +197,17 @@ theorem integral_beukers_kernel_eq_tsum (r s : ℕ) :
     have t2 : 1 / (((r + k : ℕ) + 1 : ℝ) * ((s + k : ℕ) + 1 : ℝ) ^ 2) ≤ 1 / ((k : ℝ) + 1) ^ 2 :=
       one_div_le_one_div_of_le (by positivity) (by nlinarith [hk, hAB])
     linarith
-  rw [← integral_tsum_of_summable_integral_norm hint hsum]
-  exact tsum_congr hval
+  exact ⟨hint, hnn, hval, hsum⟩
+
+/-- The Beukers monomial double integral as a series of rational terms. -/
+theorem integral_beukers_kernel_eq_tsum (r s : ℕ) :
+    (∫ x : ℝ in Set.Ioo 0 1, ∫ y : ℝ in Set.Ioo 0 1,
+      -Real.log (x * y) / (1 - x * y) * x ^ r * y ^ s) =
+      ∑' k : ℕ, (1 / (((r + k : ℕ) + 1 : ℝ) ^ 2 * ((s + k : ℕ) + 1 : ℝ)) +
+        1 / (((r + k : ℕ) + 1 : ℝ) * ((s + k : ℕ) + 1 : ℝ) ^ 2)) := by
+  rw [setIntegral_congr_fun measurableSet_Ioo fun x hx => integral_beukers_kernel_inner r s hx]
+  obtain ⟨hint, -, hval, hsum⟩ := beukersOuterTerm_integrals r s
+  exact (integral_tsum_of_summable_integral_norm hint hsum).symm.trans (tsum_congr hval)
 
 /-- The square reciprocals shifted by `s + 1` are summable. -/
 theorem summable_one_div_nat_add_one_sq (s : ℕ) :
@@ -609,53 +623,8 @@ theorem integrableOn_beukers_kernel_inner (r s : ℕ) {x : ℝ} (hx : x ∈ Set.
 theorem integrableOn_beukers_kernel_outer (r s : ℕ) :
     IntegrableOn (fun x => ∫ y : ℝ in Set.Ioo 0 1,
       -Real.log (x * y) / (1 - x * y) * x ^ r * y ^ s) (Set.Ioo 0 1) := by
-  set g : ℕ → ℝ → ℝ := fun k x => x ^ (r + k) *
-    (-Real.log x / ((s + k : ℕ) + 1 : ℝ) + 1 / ((s + k : ℕ) + 1 : ℝ) ^ 2)
-  have hsplit (k : ℕ) (x : ℝ) : g k x = 1 / ((s + k : ℕ) + 1 : ℝ) * (-Real.log x * x ^ (r + k)) +
-      1 / ((s + k : ℕ) + 1 : ℝ) ^ 2 * x ^ (r + k) := by
-    simp only [g]
-    ring
-  have hpow (n : ℕ) : Integrable (fun y : ℝ => y ^ n) (volume.restrict (Set.Ioo 0 1)) :=
-    (continuous_pow n).integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self
-  have hint (k : ℕ) : IntegrableOn (g k) (Set.Ioo 0 1) := by
-    have h1 : IntegrableOn (fun x => 1 / ((s + k : ℕ) + 1 : ℝ) * (-Real.log x * x ^ (r + k)) +
-        1 / ((s + k : ℕ) + 1 : ℝ) ^ 2 * x ^ (r + k)) (Set.Ioo 0 1) :=
-      ((integrableOn_Ioo_zero_one_neg_log_mul_pow (r + k)).const_mul _).add
-        ((hpow (r + k)).const_mul _)
-    exact h1.congr_fun (fun x _ => (hsplit k x).symm) measurableSet_Ioo
-  have hval (k : ℕ) : (∫ x in Set.Ioo 0 1, g k x) =
-      1 / (((r + k : ℕ) + 1 : ℝ) ^ 2 * ((s + k : ℕ) + 1 : ℝ)) +
-        1 / (((r + k : ℕ) + 1 : ℝ) * ((s + k : ℕ) + 1 : ℝ) ^ 2) := by
-    simp_rw [hsplit]
-    rw [integral_add ((integrableOn_Ioo_zero_one_neg_log_mul_pow (r + k)).const_mul _)
-      ((hpow (r + k)).const_mul _), integral_const_mul, integral_const_mul,
-      integral_Ioo_zero_one_pow, integral_Ioo_zero_one_neg_log_mul_pow]
-    field_simp
-  have hnn (k : ℕ) (x : ℝ) (hx : x ∈ Set.Ioo (0 : ℝ) 1) : 0 ≤ g k x := by
-    have := neg_nonneg.mpr (Real.log_nonpos hx.1.le hx.2.le)
-    have := hx.1.le
-    simp only [g]
-    positivity
-  have hsum : Summable fun k => ∫ x in Set.Ioo 0 1, ‖g k x‖ := by
-    have he (k : ℕ) : (∫ x in Set.Ioo 0 1, ‖g k x‖) = ∫ x in Set.Ioo 0 1, g k x :=
-      setIntegral_congr_fun measurableSet_Ioo fun x hx => Real.norm_of_nonneg (hnn k x hx)
-    simp_rw [he, hval]
-    have hs2 : Summable fun k : ℕ => 2 * (1 / ((k : ℝ) + 1) ^ 2) := by
-      refine Summable.mul_left 2 ?_
-      have := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
-      simpa only [Nat.cast_add, Nat.cast_one] using this
-    refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) hs2
-    have hA : (k : ℝ) + 1 ≤ ((r + k : ℕ) + 1 : ℝ) := by
-      push_cast; linarith [Nat.cast_nonneg (α := ℝ) r]
-    have hB : (k : ℝ) + 1 ≤ ((s + k : ℕ) + 1 : ℝ) := by
-      push_cast; linarith [Nat.cast_nonneg (α := ℝ) s]
-    have hk : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-    have hAB := mul_le_mul hA hB (by positivity) (by positivity)
-    have t1 : 1 / (((r + k : ℕ) + 1 : ℝ) ^ 2 * ((s + k : ℕ) + 1 : ℝ)) ≤ 1 / ((k : ℝ) + 1) ^ 2 :=
-      one_div_le_one_div_of_le (by positivity) (by nlinarith [hk, hAB])
-    have t2 : 1 / (((r + k : ℕ) + 1 : ℝ) * ((s + k : ℕ) + 1 : ℝ) ^ 2) ≤ 1 / ((k : ℝ) + 1) ^ 2 :=
-      one_div_le_one_div_of_le (by positivity) (by nlinarith [hk, hAB])
-    linarith
+  let g := beukersOuterTerm r s
+  obtain ⟨hint, hnn, -, hsum⟩ := beukersOuterTerm_integrals r s
   have hsum' : Summable fun k => ∫ x in Set.Ioo 0 1, g k x := by
     refine hsum.congr fun k => setIntegral_congr_fun measurableSet_Ioo fun x hx => ?_
     exact Real.norm_of_nonneg (hnn k x hx)

@@ -81,14 +81,17 @@ namespace NassrallahRahman
 open Complex Filter Metric Set
 open scoped Topology
 
+/-- Angular weight in the continuous beta integral. -/
 private def weight (a b c d e q : ℂ) (θ : ℝ) : ℂ :=
   pairedShiftedFactorial 1 q (2 * θ) * pairedShiftedFactorial (a * b * (c * d * e)) q θ /
     (pairedShiftedFactorial a q θ * pairedShiftedFactorial b q θ *
       pairedShiftedFactorial c q θ * pairedShiftedFactorial d q θ * pairedShiftedFactorial e q θ)
 
+/-- Continuous beta integral over the angle. -/
 private def integral (a b c d e q : ℂ) : ℂ :=
   ∫ θ in (0 : ℝ)..Real.pi, weight a b c d e q θ
 
+/-- Infinite product evaluating the beta integral. -/
 private def product (a b c d e q : ℂ) : ℂ :=
   2 * Real.pi *
     (qPochhammerInf (b * c * d * e) q * qPochhammerInf (a * c * d * e) q *
@@ -99,6 +102,7 @@ private def product (a b c d e q : ℂ) : ℂ :=
       qPochhammerInf (b * d) q * qPochhammerInf (b * e) q * qPochhammerInf (c * d) q *
       qPochhammerInf (c * e) q * qPochhammerInf (d * e) q)
 
+/-- Continuity of the angular weight for admissible parameters. -/
 private theorem continuous_weight {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     Continuous (weight a b c d e q) := by
@@ -110,9 +114,11 @@ private theorem continuous_weight {a b c d e q : ℂ} (hq : ‖q‖ < 1)
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
     (hn a ha t) (hn b hb t)) (hn c hc t)) (hn d hd t)) (hn e he t)
 
+/-- Conjugate-angle pair of shifted factorials with complex parameter. -/
 private def complexPaired (q : ℂ) (a t : ℂ) : ℂ :=
   qPochhammerInf (a * exp (I * t)) q * qPochhammerInf (a * exp (-I * t)) q
 
+/-- Analyticity of the paired factors in the parameter. -/
 private theorem analyticAt_complexPaired {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {q : ℂ} (hq : ‖q‖ < 1) {r s : E → ℂ} {x : E}
     (hr : AnalyticAt ℂ r x) (hs : AnalyticAt ℂ s x) :
@@ -123,16 +129,19 @@ private theorem analyticAt_complexPaired {E : Type*} [NormedAddCommGroup E] [Nor
   exact (hp _ (hr.fun_mul (analyticAt_const.fun_mul hs).cexp)).fun_mul
     (hp _ (hr.fun_mul (analyticAt_const.fun_mul hs).cexp))
 
+/-- Angular weight with complex first parameter. -/
 private def complexWeight (b c d e q : ℂ) (p : ℂ × ℂ) : ℂ :=
   complexPaired q 1 (2 * p.2) * complexPaired q (p.1 * b * (c * d * e)) p.2 /
     (complexPaired q p.1 p.2 * complexPaired q b p.2 * complexPaired q c p.2 *
       complexPaired q d p.2 * complexPaired q e p.2)
 
+/-- Real specialization recovers the original weight. -/
 private theorem complexWeight_ofReal (a b c d e q : ℂ) (t : ℝ) :
     complexWeight b c d e q (a, t) = weight a b c d e q t := by
   simp only [complexWeight, complexPaired, weight, pairedShiftedFactorial_def, ofReal_mul,
     ofReal_ofNat]
 
+/-- Analyticity of the complex weight in its first parameter. -/
 private theorem analyticAt_complexWeight {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) (t : ℝ) :
     AnalyticAt ℂ (complexWeight b c d e q) (a, (t : ℂ)) := by
@@ -151,6 +160,7 @@ private theorem analyticAt_complexWeight {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (hcst e))) (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
       (hn a ha) (hn b hb)) (hn c hc)) (hn d hd)) (hn e he))
 
+/-- The integral is analytic in the first parameter. -/
 private theorem analyticOnNhd_integral_left {b c d e q : ℂ} (hq : ‖q‖ < 1)
     (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     AnalyticOnNhd ℂ (fun a => integral a b c d e q) (ball 0 1) := by
@@ -179,6 +189,7 @@ private theorem analyticOnNhd_integral_left {b c d e q : ℂ} (hq : ‖q‖ < 1)
     simp only [one_smul, φ, projIcc_of_mem Real.pi_pos.le (Ioc_subset_Icc_self ht)]
     exact complexWeight_ofReal r b c d e q t
 
+/-- The product is analytic in the first parameter. -/
 private theorem analyticOnNhd_product_left {b c d e q : ℂ} (hq : ‖q‖ < 1)
     (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     AnalyticOnNhd ℂ (fun a => product a b c d e q) (ball 0 1) := by
@@ -208,21 +219,26 @@ private theorem analyticOnNhd_product_left {b c d e q : ℂ} (hq : ‖q‖ < 1)
       (hn _ _ ha' hd)) (hn _ _ ha' he)) (hn _ _ hb hc)) (hn _ _ hb hd)) (hn _ _ hb he))
       (hn _ _ hc hd)) (hn _ _ hc he)) (hn _ _ hd he)
 
+/-- The weight is symmetric in its first two parameters. -/
 private theorem weight_swap (a b c d e q : ℂ) (t : ℝ) :
     weight a b c d e q t = weight b a c d e q t := by
   simp only [weight, mul_comm a b, mul_comm (pairedShiftedFactorial a q t) _]
 
+/-- Swapping the first two parameters preserves the integral. -/
 private theorem integral_swap (a b c d e q : ℂ) :
     integral a b c d e q = integral b a c d e q := by
   simp only [integral, weight_swap a b]
 
+/-- Swapping the first two parameters preserves the product. -/
 private theorem product_swap (a b c d e q : ℂ) :
     product a b c d e q = product b a c d e q := by
   simp only [product, mul_assoc, mul_comm, mul_left_comm]
 
+/-- Paired elementary factor for a single base shift. -/
 private def linearFactor (a : ℂ) (θ : ℝ) : ℂ :=
   (1 - a * exp (I * θ)) * (1 - a * exp (-I * θ))
 
+/-- One base shift removes the leading paired factor. -/
 private theorem pairedShiftedFactorial_shift {a q : ℂ} (hq : ‖q‖ < 1) (t : ℝ) :
     pairedShiftedFactorial a q t = linearFactor a t * pairedShiftedFactorial (a * q) q t := by
   simp only [pairedShiftedFactorial_def, linearFactor]
@@ -232,18 +248,21 @@ private theorem pairedShiftedFactorial_shift {a q : ℂ} (hq : ‖q‖ < 1) (t :
     show a * exp (-I * t) * q = (a * q) * exp (-I * t) by ring]
   ac_rfl
 
+/-- The paired factor does not vanish inside the parameter disk. -/
 private theorem linearFactor_ne_zero {a q : ℂ} (hq : ‖q‖ < 1) (ha : ‖a‖ < 1) (t : ℝ) :
     linearFactor a t ≠ 0 := by
   intro h
   exact pairedShiftedFactorial_ne_zero ha hq t
     ((pairedShiftedFactorial_shift hq t).trans (by rw [h, zero_mul]))
 
+/-- Expansion of the paired factor through the angular cosine. -/
 private theorem linearFactor_eq (a : ℂ) (θ : ℝ) :
     linearFactor a θ = 1 - a * (exp (I * θ)+exp (-I * θ)) + a ^ 2 := by
   have h : exp (I * θ) * exp (-I * θ) = 1 := by rw [← exp_add]; simp [neg_mul]
   unfold linearFactor
   linear_combination a ^ 2 * h
 
+/-- Transformation of the weight under a first-parameter shift. -/
 private theorem weight_shift_left {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) (t : ℝ) :
     linearFactor (a * b * (c * d * e)) t * weight (a * q) b c d e q t =
@@ -256,6 +275,7 @@ private theorem weight_shift_left {a b c d e q : ℂ} (hq : ‖q‖ < 1)
   field_simp [hn _ (TauCeti.norm_mul_lt_one _ _ ha hq), hn _ hb, hn _ hc, hn _ hd, hn _ he,
     linearFactor_ne_zero hq ha t]
 
+/-- Two-parameter shift identity for the weight. -/
 private theorem weight_shift_equation {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) (t : ℝ) :
     (b - a * b * (c * d * e)) * (1 - b * (a * b * (c * d * e))) * weight (a * q) b c d e q t -
@@ -280,6 +300,7 @@ private theorem weight_shift_equation {a b c d e q : ℂ} (hq : ‖q‖ < 1)
   linear_combination (b - A) * (1 - b * A) * hl - (a - A) * (1 - a * A) * hr +
     weight a b c d e q t * hlin
 
+/-- Integration preserves the shift identity. -/
 private theorem integral_shift_equation {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     (b - a * b * (c * d * e)) * (1 - b * (a * b * (c * d * e))) * integral (a * q) b c d e q -
@@ -294,6 +315,7 @@ private theorem integral_shift_equation {a b c d e q : ℂ} (hq : ‖q‖ < 1)
   rw [← intervalIntegral.integral_sub (h₁.const_mul _) (h₂.const_mul _)]
   exact intervalIntegral.integral_congr fun t _ => weight_shift_equation hq ha hb hc hd he t
 
+/-- First-parameter shift formula for the product. -/
 private theorem product_shift_left {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     ((1 - a * c * d * e) * (1 - a * b * d * e) * (1 - a * b * c * e) * (1 - a * b * c * d)) *
@@ -340,6 +362,7 @@ private theorem product_shift_left {a b c d e q : ℂ} (hq : ‖q‖ < 1)
         factor_four_pairs (qPochhammerInf q q)]
       simp only [F, G, mul_assoc]
 
+/-- The product satisfies the same shift relation as the integral. -/
 private theorem product_shift_equation {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     (b - a * b * (c * d * e)) * (1 - b * (a * b * (c * d * e))) * product (a * q) b c d e q -
@@ -359,12 +382,14 @@ private theorem product_shift_equation {a b c d e q : ℂ} (hq : ‖q‖ < 1)
   linear_combination b * (1 - b * (a * b * (c * d * e))) * hl -
     a * (1 - a * (a * b * (c * d * e))) * hr
 
+/-- Evaluation when the first parameter vanishes. -/
 private theorem integral_eq_product_zero_left {b c d e q : ℂ} (hq : ‖q‖ < 1)
     (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     integral 0 b c d e q = product 0 b c d e q := by
   simpa only [integral, weight, pairedShiftedFactorial_def 0, product, zero_mul, mul_zero,
     qPochhammerInf_zero_param, one_mul, mul_one] using integral_askeyWilson_weight hq hb hc hd he
 
+/-- The continuous beta integral equals its infinite product. -/
 private theorem integral_eq_product {a b c d e q : ℂ} (hq : ‖q‖ < 1)
     (ha : ‖a‖ < 1) (hb : ‖b‖ < 1) (hc : ‖c‖ < 1) (hd : ‖d‖ < 1) (he : ‖e‖ < 1) :
     integral a b c d e q = product a b c d e q := by

@@ -47,6 +47,7 @@ theorem isIntegrable_barnes_binomial {a z : ℂ}
   simpa only [Fin.prod_univ_one, Matrix.cons_val_zero, zero_sub] using hg
 
 
+/-- Binomial evaluation of the diagonal regularized Gauss function on its principal domain. -/
 private theorem regularizedGaussHypergeometric_diagonal_eq_binomial {a z : ℂ}
     (ha : ∀ k : ℕ, a ≠ -k) (hz : z ∈ cutPlane) :
     regularizedGaussHypergeometric a a a z = (1 - z) ^ (-a) / Gamma a := by
@@ -62,6 +63,7 @@ private theorem regularizedGaussHypergeometric_diagonal_eq_binomial {a z : ℂ}
   field [pochhammer_ne_zero_of_not_neg_nat ha n, Gamma_ne_zero ha,
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)]
 
+/-- Duplicate the left pole parameter without changing the contour. -/
 private def duplicateLeft {a : ℂ} (C : BarnesContour ![a] ![(0 : ℂ)]) :
     BarnesContour ![a, a] ![(0 : ℂ)] where
   baseline := C.baseline
@@ -80,6 +82,7 @@ private def duplicateLeft {a : ℂ} (C : BarnesContour ![a] ![(0 : ℂ)]) :
   separates_left := fun i => by fin_cases i <;> exact C.separates_left 0
   separates_right := C.separates_right
 
+/-- Reduce the diagonal Gauss contour integral to the binomial contour integral. -/
 private theorem integral_gauss_diagonal_eq_binomial {a z : ℂ}
     (C : BarnesContour ![a] ![(0 : ℂ)]) :
     (duplicateLeft C).integral (barnesIntegrand a a a z) =

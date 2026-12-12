@@ -826,19 +826,25 @@ namespace ScaledAnger
 
 open scoped ContDiff
 
+/-- Point at radial parameter r on the ray at angle −a. -/
 private def ray (a r : ℝ) : ℂ := (r : ℂ) * cexp ((-a : ℝ) * I)
 
+/-- Order parameter along the ray. -/
 private def orderOnRay (ρ a : ℝ) : ℂ := (ρ : ℂ) * cexp ((2 * a : ℝ) * I)
 
+/-- Reciprocal principal square root of one plus the square of the ray point. -/
 private def amplitude (a r : ℝ) : ℂ := (1 + ray a r ^ 2) ^ (-(1 / 2 : ℂ))
 
+/-- Integrand of the weighted ray moment. -/
 private def momentIntegrand (ρ a : ℝ) (n : ℕ) (lam r : ℝ) : ℂ :=
   (-(orderOnRay ρ a * ray a r)) ^ n * cexp (-(orderOnRay ρ a * phase lam (ray a r))) *
     amplitude a r
 
+/-- Integral defining the scaled moment. -/
 private def moment (ρ a : ℝ) (n : ℕ) (lam : ℝ) : ℂ :=
   ∫ r in Ioi (0 : ℝ), momentIntegrand ρ a n lam r
 
+/-- The moment integrand is continuous on the integration interval. -/
 private theorem continuousOn_momentIntegrand (ρ a : ℝ) (n : ℕ) (lam : ℝ)
     (ha : |a| < π / 2) : ContinuousOn (momentIntegrand ρ a n lam) (Ici 0) := by
   intro r hr
@@ -856,6 +862,7 @@ private theorem continuousOn_momentIntegrand (ρ a : ℝ) (n : ℕ) (lam : ℝ)
     (((hl.comp_ofReal.continuousAt.const_mul _).neg).pow n).continuousWithinAt
   exact (hn.mul (((hp.const_mul _).neg).cexp)).mul ham
 
+/-- Parameter derivative of the moment integrand. -/
 private theorem hasDerivAt_momentIntegrand (ρ a : ℝ) (n : ℕ) (lam r : ℝ) :
     HasDerivAt (fun lam => momentIntegrand ρ a n lam r)
       (momentIntegrand ρ a (n + 1) lam r) lam := by
@@ -869,6 +876,7 @@ private theorem hasDerivAt_momentIntegrand (ρ a : ℝ) (n : ℕ) (lam r : ℝ) 
   simp only [pow_succ, Pi.neg_apply]
   ring
 
+/-- An integrable envelope for the moment integrand. -/
 private theorem norm_momentIntegrand_le {ρ a K b lam r : ℝ} (n : ℕ) (hρ : 0 ≤ ρ)
     (ha : |a| < π / 2) (hbl : b ≤ lam) (hr : 0 ≤ r)
     (hK : ‖amplitude a r‖ ≤ K) :
@@ -889,6 +897,7 @@ private theorem norm_momentIntegrand_le {ρ a K b lam r : ℝ} (n : ℕ) (hρ : 
       exact hp
     _ = _ := by ring
 
+/-- The weighted moment integral converges absolutely. -/
 private theorem integrableOn_momentIntegrand {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
     (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
     IntegrableOn (momentIntegrand ρ a n lam) (Ioi 0) := by
@@ -900,6 +909,7 @@ private theorem integrableOn_momentIntegrand {ρ a K lam : ℝ} (n : ℕ) (hρ :
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
     exact norm_momentIntegrand_le n hρ.le ha le_rfl hr.le (hK r hr.le)
 
+/-- Differentiation raises the moment index. -/
 private theorem hasDerivAt_moment {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
     (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
     HasDerivAt (moment ρ a n) (moment ρ a (n + 1) lam) lam := by
@@ -923,6 +933,7 @@ private theorem hasDerivAt_moment {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
     exact norm_momentIntegrand_le (n + 1) hρ.le ha hl.1.le hr.le (hK r hr.le)
   · exact Eventually.of_forall fun r l _ => hasDerivAt_momentIntegrand ρ a n l r
 
+/-- Iterated parameter derivatives are higher moments with scaling factors. -/
 private theorem iteratedDeriv_moment {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
     (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) (n k : ℕ) :
     EqOn (iteratedDeriv k (moment ρ a n)) (moment ρ a (n + k)) (Ioi 1) := by
@@ -934,6 +945,7 @@ private theorem iteratedDeriv_moment {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < �
     rw [iteratedDeriv_succ, Nat.add_succ]
     exact (hd.congr_of_eventuallyEq (ih.eventuallyEq_of_mem (isOpen_Ioi.mem_nhds hl))).deriv
 
+/-- The moment is smooth on the parameter domain. -/
 private theorem contDiffOn_moment {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
     (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) (n : ℕ) :
     ContDiffOn ℝ ∞ (moment ρ a n) (Ioi 1) := by
@@ -952,6 +964,7 @@ private theorem contDiffOn_moment {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π /
         intro l hl
         exact (hasDerivAt_moment n hρ ha hl hK).deriv)
 
+/-- Uniform bound on the scaled moment. -/
 private theorem norm_moment_le {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
     (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
     ‖moment ρ a n lam‖ ≤ K * n.factorial / ((lam - 1) * Real.cos a) ^ (n + 1) / ρ := by
@@ -968,6 +981,7 @@ private theorem norm_moment_le {ρ a K lam : ℝ} (n : ℕ) (hρ : 0 < ρ)
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with r hr
   exact norm_momentIntegrand_le n hρ.le ha le_rfl hr.le (hK r hr.le)
 
+/-- The Anger function is a scaled zeroth moment. -/
 private theorem angerA_eq_moment {ρ a lam : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
     (hlam : 1 < lam) :
     angerA (-orderOnRay ρ a) (lam * orderOnRay ρ a) =
@@ -987,14 +1001,17 @@ private theorem angerA_eq_moment {ρ a lam : ℝ} (hρ : 0 < ρ) (ha : |a| < π 
     (integrand_eq lam ha (orderOnRay ρ a) hr.le)
 
 
+/-- Boundary expression used in the moment differential equation. -/
 private def boundaryPrimitive (ρ a lam r : ℝ) : ℂ :=
   -((lam : ℂ) * orderOnRay ρ a * (1 + ray a r ^ 2) ^ (1 / 2 : ℂ) + orderOnRay ρ a) *
     cexp (-(orderOnRay ρ a * phase lam (ray a r)))
 
+/-- Lower endpoint contribution to the inhomogeneous term. -/
 private theorem boundaryPrimitive_zero (ρ a lam : ℝ) :
     boundaryPrimitive ρ a lam 0 = -((lam : ℂ) * orderOnRay ρ a + orderOnRay ρ a) := by
   simp [boundaryPrimitive, ray, phase_zero]
 
+/-- The boundary expression vanishes at infinity. -/
 private theorem boundaryPrimitive_tendsto_zero {ρ a lam : ℝ} (hρ : 0 < ρ)
     (ha : |a| < π / 2) (hlam : 1 < lam) :
     Tendsto (boundaryPrimitive ρ a lam) atTop (𝓝 0) := by
@@ -1037,6 +1054,7 @@ private theorem boundaryPrimitive_tendsto_zero {ρ a lam : ℝ} (hρ : 0 < ρ)
   exact tendsto_zero_iff_norm_tendsto_zero.mpr
     (squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) hBound hL)
 
+/-- Differentiation of the boundary expression gives a combination of moments. -/
 private theorem hasDerivAt_boundaryPrimitive {ρ a lam r : ℝ} (ha : |a| < π / 2) (hr : 0 ≤ r) :
     HasDerivAt (boundaryPrimitive ρ a lam)
       (cexp ((-a : ℝ) * I) *
@@ -1078,6 +1096,7 @@ private theorem hasDerivAt_boundaryPrimitive {ρ a lam r : ℝ} (ha : |a| < π /
       (cexp ((-a : ℝ) * I) * cexp (-(orderOnRay ρ a * phase lam (ray a r))) *
           (lam : ℂ) * orderOnRay ρ a ^ 2) * hRq
 
+/-- Integration of the derivative yields the inhomogeneous moment relation. -/
 private theorem moment_inhomogeneous_eq {ρ a K lam : ℝ} (hρ : 0 < ρ)
     (ha : |a| < π / 2) (hlam : 1 < lam) (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) :
     cexp ((-a : ℝ) * I) *
@@ -1099,6 +1118,7 @@ private theorem moment_inhomogeneous_eq {ρ a K lam : ℝ} (hρ : 0 < ρ)
     boundaryPrimitive_zero, zero_sub, neg_neg] at hF
   exact hF
 
+/-- Derivatives of the scaled Anger function in moment coordinates. -/
 private theorem scaledAnger_derivatives {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
     (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) {lam : ℝ} (hlam : 1 < lam) :
     let ν := orderOnRay ρ a
@@ -1119,6 +1139,7 @@ private theorem scaledAnger_derivatives {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| 
   congr 1
   simpa using iteratedDeriv_moment hρ ha hK 0 n hlam
 
+/-- The scaled Anger function satisfies the inhomogeneous differential equation. -/
 private theorem scaledAnger_inhomogeneous_eq {ρ a K : ℝ} (hρ : 0 < ρ) (ha : |a| < π / 2)
     (hK : ∀ r ≥ 0, ‖amplitude a r‖ ≤ K) {lam : ℝ} (hlam : 1 < lam) :
     let ν := orderOnRay ρ a

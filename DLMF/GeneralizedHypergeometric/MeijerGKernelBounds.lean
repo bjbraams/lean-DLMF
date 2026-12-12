@@ -36,6 +36,7 @@ namespace DLMF.Hypergeometric
 def MeijerGParameters.verticalGap (P : MeijerGParameters) (w : ℂ) : ℝ :=
   ((P.m : ℝ) + P.n - ((P.p : ℝ) + P.q) / 2) * π - |w.im|
 
+/-- The endpoint absolute values bound absolute value throughout a closed interval. -/
 private theorem abs_le_max_abs_of_mem_Icc {u v x : ℝ} (hx : x ∈ Icc u v) :
     |x| ≤ max |u| |v| := by
   refine abs_le.mpr ⟨?_, ?_⟩
@@ -43,6 +44,7 @@ private theorem abs_le_max_abs_of_mem_Icc {u v x : ℝ} (hx : x ∈ Icc u v) :
     linarith [hx.1]
   · exact hx.2.trans ((le_abs_self v).trans (le_max_right _ _))
 
+/-- An eventual bound along a restricted pullback holds above one uniform threshold. -/
 private theorem eventually_comap_atTop_inf_principal_iff {α : Type*}
     (f : α → ℝ) (S : Set α) {p : α → Prop} :
     (∀ᶠ z in Filter.comap f atTop ⊓ 𝓟 S, p z) ↔
@@ -54,14 +56,18 @@ private theorem eventually_comap_atTop_inf_principal_iff {α : Type*}
   · rintro ⟨T, hT⟩
     exact ⟨T, fun _ ht z hz => hT z (hz.symm ▸ ht)⟩
 
+/-- The filter of large absolute heights in the closed vertical strip. -/
 private def highVerticalStrip (u v : ℝ) : Filter ℂ :=
   Filter.comap (fun z : ℂ => |z.im|) atTop ⊓ 𝓟 {z | z.re ∈ Icc u v}
 
+/-- Eventual properties on a vertical strip hold uniformly above a fixed absolute height. -/
 private theorem eventually_highVerticalStrip_iff {u v : ℝ} {p : ℂ → Prop} :
     (∀ᶠ z in highVerticalStrip u v, p z) ↔
       ∃ T : ℝ, ∀ z : ℂ, T ≤ |z.im| → z.re ∈ Icc u v → p z :=
   eventually_comap_atTop_inf_principal_iff _ _
 
+/-- Gamma and reciprocal Gamma have uniform polynomial-exponential bounds in a shifted vertical
+strip. -/
 private theorem exists_Gamma_add_signed_strip_bounds (a : ℂ) {u v d : ℝ} (hd : |d| = 1) :
     (∃ C > 0, ∃ K : ℕ, ∀ᶠ z in highVerticalStrip u v,
       ‖Gamma (a + (d : ℂ) * z)‖ ≤ C * (1 + |z.im|) ^ K * Real.exp (-π * |z.im| / 2)) ∧
@@ -92,6 +98,7 @@ private theorem exists_Gamma_add_signed_strip_bounds (a : ℂ) {u v d : ℝ} (hd
     rw [he]
     simpa only [hY] using hGB _ (hX z hz) _ le_rfl (d * z.im)
 
+/-- The strip width controls the real-coordinate part of the exponential kernel bound. -/
 private theorem norm_exp_mul_le_strip {u v : ℝ} {z : ℂ} (hz : z.re ∈ Icc u v) (w : ℂ) :
     ‖exp (z * w)‖ ≤ Real.exp (max |u| |v| * |w.re|) * Real.exp (|w.im| * |z.im|) := by
   rw [norm_exp, ← Real.exp_add, mul_re]
@@ -166,17 +173,21 @@ theorem exists_meijerGKernelLog_vertical_strip_bound (P : MeijerGParameters) (hP
       simp only [pow_add, ← he, ← show X z = 1 + |z.im| from rfl]
       ring
 
+/-- The filter of vertical lines with abscissas tending right in a shifted integer progression. -/
 private def rightLines (ρ : ℝ) : Filter ℂ :=
   Filter.comap Complex.re atTop ⊓ 𝓟 {z | ∃ n : ℕ, z.re = (n : ℝ) + ρ}
 
+/-- An eventual property of right lines holds uniformly beyond an abscissa threshold. -/
 private theorem eventually_rightLines_iff {ρ : ℝ} {p : ℂ → Prop} :
     (∀ᶠ z in rightLines ρ, p z) ↔
       ∃ T : ℝ, ∀ z : ℂ, T ≤ z.re → (∃ n : ℕ, z.re = (n : ℝ) + ρ) → p z :=
   eventually_comap_atTop_inf_principal_iff _ _
 
+/-- Real parts on the translated lines eventually exceed every fixed bound. -/
 private theorem eventually_rightLines_re_ge (ρ T : ℝ) : ∀ᶠ z in rightLines ρ, T ≤ z.re :=
   eventually_rightLines_iff.mpr ⟨T, fun _ hz _ => hz⟩
 
+/-- The ratio of two shifted Gamma factors grows at most polynomially towards the right. -/
 private theorem eventually_norm_Gamma_ratio_of_tendsto_re {l : Filter ℂ}
     (hre : Tendsto re l atTop) (a b : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
@@ -193,6 +204,7 @@ private theorem eventually_norm_Gamma_ratio_of_tendsto_re {l : Filter ℂ}
       exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le (hR.trans hn) hK) hC.le
     _ ≤ C * (1 + ‖z‖) ^ K := by gcongr; linarith
 
+/-- A fixed shift of Gamma incurs at most polynomial growth relative to unshifted Gamma. -/
 private theorem eventually_norm_Gamma_add_of_tendsto_re {l : Filter ℂ}
     (hre : Tendsto re l atTop) (a : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
@@ -205,6 +217,7 @@ private theorem eventually_norm_Gamma_add_of_tendsto_re {l : Filter ℂ}
   rw [add_zero, ← norm_mul, div_mul_cancel₀ _ hΓ] at H
   exact H
 
+/-- A fixed shift of reciprocal Gamma incurs at most polynomial relative growth. -/
 private theorem eventually_norm_inv_Gamma_add_of_tendsto_re {l : Filter ℂ}
     (hre : Tendsto re l atTop) (a : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
@@ -219,6 +232,7 @@ private theorem eventually_norm_inv_Gamma_add_of_tendsto_re {l : Filter ℂ}
       rw [div_eq_mul_inv, mul_comm (Gamma z), mul_assoc, mul_inv_cancel₀ hΓ, mul_one]] at H
   exact H
 
+/-- Reflection gives a reciprocal Gamma bound with exponential decay in height. -/
 private theorem eventually_norm_reflected_Gamma_of_tendsto_re {l : Filter ℂ}
     (hre : Tendsto re l atTop) {a : ℂ}
     (hs : ∃ A > 0, ∀ᶠ z in l,
@@ -242,6 +256,8 @@ private theorem eventually_norm_reflected_Gamma_of_tendsto_re {l : Filter ℂ}
         (norm_nonneg _) (by positivity)
     _ = _ := by simp only [neg_mul, Real.exp_neg, div_eq_mul_inv, mul_inv]; ring
 
+/-- Reflected reciprocal Gamma is bounded by Gamma times polynomial and exponential growth
+factors. -/
 private theorem eventually_norm_reflected_inv_Gamma_of_tendsto_re {l : Filter ℂ}
     (hre : Tendsto re l atTop) (a : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ z in l,
@@ -265,6 +281,7 @@ private theorem eventually_norm_reflected_inv_Gamma_of_tendsto_re {l : Filter �
          (Real.exp (π * |a.im|) * Real.exp (π * |z.im|)) / π := by gcongr
     _ = _ := by dsimp only [A]; ring
 
+/-- Horizontal separation from the zeros gives an exponential lower bound for the sine. -/
 private theorem abs_sin_pi_sub_mul_exp_le (a z : ℂ) {ρ : ℝ} {n : ℕ}
     (hz : z.re = (n : ℝ) + ρ) :
     (|Real.sin (π * (a.re - ρ))| / 2 * Real.exp (-π * |a.im|)) *
@@ -407,6 +424,7 @@ theorem eventually_meijerGKernelLog_right_bound_of_tendsto (P : MeijerGParameter
       gcongr
     _ = _ := by rw [mul_pow, ← hExp]; ring
 
+/-- The Meijer kernel on distant right lines has height decay governed by the vertical gap. -/
 private theorem eventually_meijerGKernelLog_right_bound (P : MeijerGParameters) (hP : P.Valid)
     (w : ℂ) {ρ : ℝ} (hρ : ∀ b ∈ P.b.take P.m, Real.sin (π * (b.re - ρ)) ≠ 0)
     (hpq : P.p ≤ P.q) :
@@ -467,6 +485,7 @@ theorem exists_meijerGKernelLog_right_line_bound (P : MeijerGParameters) (hP : P
     filter_upwards [hb] with z hz
     simpa only [hpq, Nat.sub_self, pow_zero, mul_one, neg_neg] using hz
 
+/-- Duality and negation of the logarithmic argument preserve the vertical gap. -/
 private theorem verticalGap_dual_neg (P : MeijerGParameters) (w : ℂ) :
     P.dual.verticalGap (-w) = P.verticalGap w := by
   rw [MeijerGParameters.verticalGap, MeijerGParameters.verticalGap,

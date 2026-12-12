@@ -536,6 +536,7 @@ private theorem tendsto_outgoing_rayWeight {h : ℝ} {f : ℝ → ℂ} {L : ℂ}
         (f x) by ring1,
     hA, hE]
 
+/-- Outgoing limit for the weighted ray moment. -/
 private theorem rayWeight_outgoing_moment_limit {h : ℝ} (hh : 0 < h) {w : ℝ → ℂ}
     (hw : Continuous w) {B : ℝ} (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) :
     Tendsto (fun x : ℝ => rayWeight true h x * hyperbolicLaplaceMoment w 0 (rayArgument h x)) atTop
@@ -641,6 +642,7 @@ private theorem eq_outgoing_radial {ν h : ℝ} (hh : 0 < h) {f : ℂ → ℂ} {
   have hA := mul_right_cancel₀ (rayConstant_ne_zero true ν) (tendsto_nhds_unique hOut' hOut)
   simpa only [hA, hB, zero_mul, add_zero] using hM z hz
 
+/-- Restricted Laplace representation for solutions with zero initial derivative. -/
 private theorem restricted_laplaceRepresentation {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
     (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
     (hu₀ : deriv u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
@@ -660,11 +662,14 @@ private theorem restricted_laplaceRepresentation {ν h : ℝ} (hh : 0 < h) {u : 
 
 namespace Odd
 
+/-- Wave amplitude weighted by the hyperbolic sine. -/
 private def amplitude (w : ℝ → ℂ) (t : ℝ) : ℂ := (Real.sinh t : ℂ) * w t
 
+/-- Hyperbolic Laplace moment of the weighted wave. -/
 private def moment (w : ℝ → ℂ) (j : ℕ) (s : ℂ) : ℂ :=
   hyperbolicLaplaceMoment (amplitude w) j s
 
+/-- Integrability of the weighted moment integrand. -/
 private lemma integrableOn_momentIntegrand {w : ℝ → ℂ} (hw : Continuous w)
     (hi : IntegrableOn w (Ioi 0)) (j : ℕ) {s : ℂ} (hs : 0 < s.re) :
     IntegrableOn (fun t : ℝ => (Real.cosh t : ℂ) ^ j * exp (-s * Real.cosh t) *
@@ -682,6 +687,7 @@ private lemma integrableOn_momentIntegrand {w : ℝ → ℂ} (hw : Continuous w)
       _ ≤ Real.cosh t ^ j * ‖exp (-s * Real.cosh t)‖ * (Real.cosh t * ‖w t‖) := by gcongr
       _ = _ := by ring
 
+/-- Differentiate the moment in the Laplace parameter. -/
 private lemma hasDerivAt_moment {w : ℝ → ℂ} (hw : Continuous w)
     (hi : IntegrableOn w (Ioi 0)) (j : ℕ) {s : ℂ} (hs : 0 < s.re) :
     HasDerivAt (moment w j) (-moment w (j + 1) s) s := by
@@ -713,11 +719,14 @@ private lemma hasDerivAt_moment {w : ℝ → ℂ} (hw : Continuous w)
     ((hasDerivAt_id s).sub_const c)).congr_deriv ?_
   rw [mul_one]
 
+/-- Hyperbolic Laplace kernel weighted by the hyperbolic sine. -/
 private def kernel (s : ℂ) (t : ℝ) : ℂ := (Real.sinh t : ℂ) * exp (-s * Real.cosh t)
 
+/-- First derivative of the weighted kernel in the integration variable. -/
 private def kernelDerivative (s : ℂ) (t : ℝ) : ℂ :=
   ((Real.cosh t : ℂ) - s * (Real.sinh t : ℂ) ^ 2) * exp (-s * Real.cosh t)
 
+/-- Differentiate the weighted hyperbolic kernel. -/
 private lemma hasDerivAt_kernel (s : ℂ) (t : ℝ) :
     HasDerivAt (kernel s) (kernelDerivative s t) t := by
   have hc := (Real.hasDerivAt_cosh t).ofReal_comp
@@ -726,6 +735,7 @@ private lemma hasDerivAt_kernel (s : ℂ) (t : ℝ) :
   unfold kernelDerivative
   ring
 
+/-- Second derivative of the weighted hyperbolic kernel. -/
 private lemma hasDerivAt_kernelDerivative (s : ℂ) (t : ℝ) :
     HasDerivAt (kernelDerivative s)
       ((1 - 3 * s * (Real.cosh t : ℂ) + s ^ 2 * ((Real.cosh t : ℂ) ^ 2 - 1)) * kernel s t) t := by
@@ -737,9 +747,11 @@ private lemma hasDerivAt_kernelDerivative (s : ℂ) (t : ℝ) :
   simp only [kernel, Pi.sub_apply, Pi.pow_apply]
   linear_combination (s ^ 2 * (Real.sinh t : ℂ) * exp (-s * Real.cosh t)) * hS
 
+/-- Wronskian of the Laplace kernel and the wave. -/
 private def kernelWronskian (s : ℂ) (w w' : ℝ → ℂ) (t : ℝ) : ℂ :=
   kernel s t * w' t - kernelDerivative s t * w t
 
+/-- Differentiate the kernel and wave Wronskian. -/
 private lemma hasDerivAt_kernelWronskian {w w' : ℝ → ℂ} {a q : ℂ}
     (hW : ∀ t : ℝ, HasDerivAt w (w' t) t)
     (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
@@ -759,6 +771,7 @@ private lemma hasDerivAt_kernelWronskian {w w' : ℝ → ℂ} {a q : ℂ}
   rw [hc]
   ring
 
+/-- Bound the wave derivative by a constant times the cube of the hyperbolic cosine. -/
 private lemma norm_wave_deriv_le_polynomial {w w' : ℝ → ℂ} {a q : ℂ} {B : ℝ}
     (hB : 0 ≤ B) (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) (hw : Continuous w)
     (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
@@ -782,6 +795,7 @@ private lemma norm_wave_deriv_le_polynomial {w w' : ℝ → ℂ} {a q : ℂ} {B 
         (le_mul_of_one_le_right (norm_nonneg _) hc)
     _ = _ := by ring
 
+/-- The kernel Wronskian tends to zero at infinity. -/
 private lemma tendsto_kernelWronskian_zero {w w' : ℝ → ℂ} {a q : ℂ} {B : ℝ}
     (hB : 0 ≤ B) (hBW : ∀ t : ℝ, 0 ≤ t → ‖w t‖ ≤ B) (hw : Continuous w)
     (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
@@ -822,6 +836,7 @@ private lemma tendsto_kernelWronskian_zero {w w' : ℝ → ℂ} {a q : ℂ} {B :
     (by simpa only [mul_zero] using
       (Real.tendsto_cosh_pow_mul_exp_neg 4 hs).const_mul (D + (1 + ‖s‖) * B))
 
+/-- Differential identity relating the weighted Laplace moments. -/
 private lemma moment_equation {w w' : ℝ → ℂ} {a q : ℂ}
     (hW : ∀ t : ℝ, HasDerivAt w (w' t) t)
     (hD : ∀ t : ℝ, HasDerivAt w' ((a - 2 * q * Real.cosh (2 * t)) * w t) t)
@@ -855,14 +870,17 @@ private lemma moment_equation {w w' : ℝ → ℂ} {a q : ℂ}
     (4 * q + s ^ 2) * moment w 2 s = 0 at hZ
   linear_combination -hZ
 
+/-- Candidate modified Mathieu solution from the zeroth moment. -/
 private def solution (h : ℝ) (u : ℂ → ℂ) (z : ℂ) : ℂ :=
   Complex.sinh z * moment (fun t : ℝ => u t) 0 (-(2 * I * h) * Complex.cosh z)
 
+/-- First derivative formula for the moment solution. -/
 private def solutionDerivative (h : ℝ) (u : ℂ → ℂ) (z : ℂ) : ℂ :=
   Complex.cosh z * moment (fun t : ℝ => u t) 0 (-(2 * I * h) * Complex.cosh z) -
     Complex.sinh z * (-(2 * I * h) * Complex.sinh z) *
       moment (fun t : ℝ => u t) 1 (-(2 * I * h) * Complex.cosh z)
 
+/-- Differentiate the candidate moment solution. -/
 private lemma hasDerivAt_solution {h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
     (hc : Continuous (fun t : ℝ => u t)) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
     {z : ℂ} (hz : z ∈ strip) :
@@ -873,6 +891,7 @@ private lemma hasDerivAt_solution {h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
   simp only [solutionDerivative, Function.comp_apply, zero_add, moment]
   ring
 
+/-- The moment solution satisfies the modified Mathieu differential equation. -/
 private lemma hasDerivAt_solutionDerivative {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
     (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
     (hu₀ : u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
@@ -922,6 +941,7 @@ private lemma hasDerivAt_solutionDerivative {ν h : ℝ} (hh : 0 < h) {u : ℂ �
   linear_combination Complex.sinh z * hM +
     Complex.sinh z * moment w 2 (s z) * hSq - 2 * moment w 1 (s z) * hprod
 
+/-- Integrability of the exponentially damped wave derivative. -/
 private lemma integrableOn_damped_derivative {w' : ℝ → ℂ} (hw' : Continuous w') {D : ℝ}
     (hD : 0 ≤ D) (hD' : ∀ t : ℝ, 0 ≤ t → ‖w' t‖ ≤ D * Real.cosh t ^ 3)
     {s : ℝ} (hs : 0 < s) :
@@ -949,6 +969,7 @@ private lemma integrableOn_damped_derivative {w' : ℝ → ℂ} (hw' : Continuou
       rw [mul_assoc D]
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left he hC) hD
 
+/-- Relate the zeroth moment to the transform of the derivative. -/
 private lemma moment_zero_mul_eq_derivative {w w' : ℝ → ℂ}
     (hW : ∀ t : ℝ, HasDerivAt w (w' t) t) (h₀ : w 0 = 0)
     (hi : IntegrableOn w (Ioi 0)) {B D : ℝ}
@@ -989,6 +1010,7 @@ private lemma moment_zero_mul_eq_derivative {w w' : ℝ → ℂ}
   rw [integral_sub hI₁ (hI₀.const_mul _), integral_const_mul] at hZ
   simpa only [moment, hyperbolicLaplaceMoment, K, pow_zero, one_mul] using (sub_eq_zero.mp hZ).symm
 
+/-- Asymptotic ratio of shifted square roots. -/
 private lemma tendsto_sqrt_shift_ratio :
     Tendsto (fun s : ℝ => Real.sqrt s / Real.sqrt (s - 1)) atTop (𝓝 1) := by
   have h := (((tendsto_inv_atTop_zero : Tendsto (fun s : ℝ => s⁻¹) atTop (𝓝 0)).const_sub 1).inv₀
@@ -1002,6 +1024,7 @@ private lemma tendsto_sqrt_shift_ratio :
     field_simp [hs0, hsub.ne']
   rw [he, Real.sqrt_div (zero_lt_one.trans hs).le]
 
+/-- Limit of the damped derivative integral. -/
 private lemma tendsto_damped_derivative {w' : ℝ → ℂ} (hw' : Continuous w') {D : ℝ}
     (hD : 0 ≤ D) (hDW : ∀ t : ℝ, 0 ≤ t → ‖w' t‖ ≤ D * Real.cosh t ^ 3) :
     Tendsto (fun s : ℝ => (Real.sqrt s : ℂ) * exp s *
@@ -1053,6 +1076,7 @@ private lemma tendsto_damped_derivative {w' : ℝ → ℂ} (hw' : Continuous w')
           ∫ t in Ioi (0 : ℝ), exp (-(s : ℂ) * Real.cosh t) * w' t := by ring
     _ = _ := by rw [hR, hex]
 
+/-- Evaluate the hyperbolic sine on the chosen ray. -/
 private lemma sinh_ray (x : ℝ) : Complex.sinh (ray x) = (Real.cosh x : ℂ) * I := by
   rw [ray, Complex.sinh_add]
   have hC : Complex.cosh ((π : ℂ) / 2 * I) = 0 := by
@@ -1061,6 +1085,7 @@ private lemma sinh_ray (x : ℝ) : Complex.sinh (ray x) = (Real.cosh x : ℂ) * 
     rw [Complex.sinh_mul_I, Complex.sin_pi_div_two, one_mul]
   rw [hC, hS, mul_zero, zero_add, Complex.ofReal_cosh]
 
+/-- Asymptotic ratio of the hyperbolic sine to the ray argument. -/
 private lemma tendsto_sinh_ray_div_argument {h : ℝ} (hh : 0 < h) :
     Tendsto (fun x : ℝ => Complex.sinh (ray x) / (rayArgument h x : ℂ))
       atTop (𝓝 (I / (2 * h))) := by
@@ -1074,6 +1099,7 @@ private lemma tendsto_sinh_ray_div_argument {h : ℝ} (hh : 0 < h) :
     ofReal_mul, ofReal_ofNat]
   field_simp [hH, ofReal_ne_zero.mpr hS]
 
+/-- Limit of the weighted solution along the ray. -/
 private lemma tendsto_weight_mul_solution {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
     (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
     (hu₀ : u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0)) :
@@ -1114,6 +1140,7 @@ private lemma tendsto_weight_mul_solution {ν h : ℝ} (hh : 0 < h) {u : ℂ →
   dsimp only [s]
   ring
 
+/-- Restricted Laplace representation for solutions vanishing at zero. -/
 private lemma restricted_laplaceRepresentation {ν h : ℝ} (hh : 0 < h) {u : ℂ → ℂ}
     (hu : IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2) u)
     (hu₀ : u 0 = 0) (huI : IntegrableOn (fun t : ℝ => u t) (Ioi 0))
@@ -1256,6 +1283,7 @@ theorem integral_exp_cosh_modMathieuCe_of_im_mem_Ioo {ν : ℝ}
   exact LaplaceIntegral.restricted_laplaceRepresentation hh hM h₀ (hM.integrableOn_Ioi_ofReal hh)
     ⟨hz, him.1, him.2⟩
 
+/-- Select the nonintegral branch of the modified Mathieu sine. -/
 private lemma modMathieuSe_noninteger_branch {ν : ℝ} (hν : ∀ k : ℤ, (k : ℝ) ≠ ν)
     (z q : ℂ) : modMathieuSe ν z q = -I * mathieuSeNu ν (I * z) q := by
   apply dite_eq_right
@@ -1263,6 +1291,7 @@ private lemma modMathieuSe_noninteger_branch {ν : ℝ} (hν : ∀ k : ℤ, (k :
   apply hν (n : ℤ)
   exact_mod_cast hn
 
+/-- The modified Mathieu sine solves the equation at nonintegral orders. -/
 private lemma isModMathieuSolution_modMathieuSe_of_not_int {ν h : ℝ}
     (hν : ∀ k : ℤ, (k : ℝ) ≠ ν) :
     IsModMathieuSolution (mathieuLambda ν ((h : ℂ) ^ 2)) ((h : ℂ) ^ 2)
@@ -1293,6 +1322,7 @@ private lemma integral_exp_cosh_modMathieuSe_of_im_mem_Ioo {ν : ℝ}
   exact LaplaceIntegral.Odd.restricted_laplaceRepresentation hh hM h₀
     (hM.integrableOn_Ioi_ofReal hh) ⟨hz, him.1, him.2⟩
 
+/-- The modified and ordinary Mathieu functions Fe have equal derivatives at zero. -/
 private lemma modMathieuFe_deriv_zero (m : ℕ) {q : ℝ} (hq : q ≠ 0) :
     deriv (fun z => modMathieuFe m z q) 0 = deriv (fun z => mathieuFe m z q) 0 := by
   let f (z : ℂ) := mathieuFe m z q

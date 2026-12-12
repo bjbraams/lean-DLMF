@@ -759,15 +759,19 @@ open scoped ContDiff
 
 open Finset
 
+/-- Coefficient in the positive-argument expansion. -/
 private def positiveCoefficient (n : ℕ) (w : ℂ) : ℂ :=
   (((2 * n).factorial : ℂ) / π) * angerScaledA n w
 
+/-- Differential expression generating the next coefficient. -/
 private def differentialExpression (f : ℂ → ℂ) (w : ℂ) : ℂ :=
   w ^ 2 * iteratedDeriv 2 f w + w * deriv f w
 
+/-- Analyticity of the positive-argument coefficient. -/
 private theorem analyticAt_positiveCoefficient (n : ℕ) {w : ℂ} (hw : w ≠ -1) :
     AnalyticAt ℂ (positiveCoefficient n) w := analyticAt_const.mul (analyticAt_angerScaledA n hw)
 
+/-- Weighted successor identity for the expansion coefficients. -/
 private theorem positiveCoefficient_weighted_succ (n : ℕ) {w : ℂ} (hw : w ≠ -1) :
     (1 - w ^ 2) * positiveCoefficient (n + 1) w =
       differentialExpression (positiveCoefficient n) w := by
@@ -786,10 +790,12 @@ private theorem positiveCoefficient_weighted_succ (n : ℕ) {w : ℂ} (hw : w �
   rw [eq_div_iff (mul_ne_zero h1 h2)] at h
   linear_combination ((2 * n).factorial : ℂ) / π * h
 
+/-- Remainder in the positive-argument expansion. -/
 private def positiveRemainder (ν : ℂ) : ℕ → ℂ → ℂ
   | 0 => fun w => angerA ν (w * ν)
   | n + 1 => fun w => positiveRemainder ν n w - (ν⁻¹) ^ (2 * n + 1) * positiveCoefficient n w
 
+/-- Finite-sum representation of the positive remainder. -/
 private theorem positiveRemainder_eq_sum (ν : ℂ) (N : ℕ) (w : ℂ) :
     positiveRemainder ν N w = angerA ν (w * ν) -
       ∑ n ∈ Finset.range N, (ν⁻¹) ^ (2 * n + 1) * positiveCoefficient n w := by
@@ -801,6 +807,7 @@ private theorem positiveRemainder_eq_sum (ν : ℂ) (N : ℕ) (w : ℂ) :
     rw [ih, sum_range_succ]
     ring
 
+/-- Analyticity of the positive remainder. -/
 private theorem analyticAt_positiveRemainder {ν w : ℂ} (hw : w ≠ -1)
     (hA : AnalyticAt ℂ (fun u : ℂ => angerA ν (u * ν)) w) (n : ℕ) :
     AnalyticAt ℂ (positiveRemainder ν n) w := by
@@ -808,6 +815,7 @@ private theorem analyticAt_positiveRemainder {ν w : ℂ} (hw : w ≠ -1)
   | zero => exact hA
   | succ n ih => exact ih.sub (analyticAt_const.mul (analyticAt_positiveCoefficient n hw))
 
+/-- The differential expression respects subtraction of a scaled coefficient. -/
 private theorem differentialExpression_sub_scaled {ν w : ℂ} (hw : w ≠ -1)
     (hA : AnalyticAt ℂ (fun u : ℂ => angerA ν (u * ν)) w) (n : ℕ) :
     differentialExpression (positiveRemainder ν (n + 1)) w =
@@ -828,6 +836,7 @@ private theorem differentialExpression_sub_scaled {ν w : ℂ} (hw : w ≠ -1)
     ← iteratedDeriv_one (f := positiveCoefficient n), he]
   ring
 
+/-- Weighted recurrence for successive remainders. -/
 private theorem positiveRemainder_weighted_succ {ν w : ℂ} (hν : ν ≠ 0) (hw : w ≠ -1)
     (hA : AnalyticAt ℂ (fun u : ℂ => angerA ν (u * ν)) w)
     (hE : differentialExpression (fun u : ℂ => angerA ν (u * ν)) w +
@@ -860,6 +869,7 @@ private theorem positiveRemainder_weighted_succ {ν w : ℂ} (hν : ν ≠ 0) (h
       pow_add]
     ring
 
+/-- Derivative bounds for products via the Leibniz rule. -/
 private theorem isBigO_iteratedDeriv_mul {L : Filter ℂ} {w : ℂ} {g : ℂ → ℂ}
     {f : ℂ → ℂ → ℂ} {p : ℂ → ℂ} (hp : AnalyticAt ℂ p w)
     (hA : ∀ᶠ ν in L, AnalyticAt ℂ (f ν) w)
@@ -877,9 +887,11 @@ private theorem isBigO_iteratedDeriv_mul {L : Filter ℂ} {w : ℂ} {g : ℂ →
   filter_upwards [hA] with ν hf
   exact (iteratedDeriv_fun_mul hp.contDiffAt hf.contDiffAt).symm
 
+/-- Normalized differential expression for the error analysis. -/
 private def normalizedDifferentialExpression (f : ℂ → ℂ) (w : ℂ) : ℂ :=
   (1 + w)⁻¹ * differentialExpression f w
 
+/-- Normalization preserves the required derivative bounds. -/
 private theorem isBigO_iteratedDeriv_normalizedDifferentialExpression {L : Filter ℂ}
     {w : ℂ} (hw : w ≠ -1) {f : ℂ → ℂ → ℂ} {g : ℂ → ℂ}
     (hA : ∀ᶠ ν in L, AnalyticAt ℂ (f ν) w)
@@ -909,6 +921,7 @@ private theorem isBigO_iteratedDeriv_normalizedDifferentialExpression {L : Filte
       linear_combination h))
   exact isBigO_iteratedDeriv_mul hq hA' hB m
 
+/-- Evaluation of derivatives after multiplication by the vanishing linear factor. -/
 private theorem iteratedDeriv_one_sub_mul_at_one {f : ℂ → ℂ} (hA : AnalyticAt ℂ f 1) (m : ℕ) :
     iteratedDeriv (m + 1) (fun u : ℂ => (1 - u) * f u) 1 =
       -((m : ℂ) + 1) * iteratedDeriv m f 1 := by
@@ -921,6 +934,7 @@ private theorem iteratedDeriv_one_sub_mul_at_one {f : ℂ → ℂ} (hA : Analyti
   simp only [Nat.add_sub_cancel, one_mul, Nat.cast_add, Nat.cast_one]
   ring
 
+/-- Recover derivative bounds by removing the vanishing factor. -/
 private theorem isBigO_iteratedDeriv_of_one_sub_mul {L : Filter ℂ} {w : ℂ}
     {f : ℂ → ℂ → ℂ} {g : ℂ → ℂ} (hA : ∀ᶠ ν in L, AnalyticAt ℂ (f ν) w)
     (hO : ∀ j : ℕ, (fun ν => iteratedDeriv j (fun u => (1 - u) * f ν u) w) =O[L] g) (m : ℕ) :
@@ -1018,17 +1032,21 @@ open scoped ContDiff
 
 open Finset
 
+/-- Differential operator for the scaled Anger expansion. -/
 private def differentialOperator (f : ℝ → ℂ) (l : ℝ) : ℂ :=
   (l : ℂ) / (1 - (l : ℂ) ^ 2) * ((l : ℂ) * iteratedDeriv 2 f l + deriv f l)
 
+/-- Coefficient of the scaled expansion. -/
 private def scaleCoefficient (n : ℕ) (l : ℝ) : ℂ :=
   -((2 * n).factorial : ℂ) * angerScaledA n (-(l : ℂ)) / π
 
+/-- Quotient defining the coefficient recurrence. -/
 private def coefficientQuotient (n : ℕ) (l : ℂ) : ℂ :=
   l / (1 - l ^ 2) * (l * iteratedDeriv 2 (angerScaledA n) l + deriv (angerScaledA n) l) /
     ((2 * n + 1 : ℂ) * (2 * n + 2))
 
 set_option maxHeartbeats 600000 in
+/-- Analyticity of the recurrence quotient away from poles. -/
 private theorem analyticAt_quotient {n : ℕ} {l : ℂ} (hl : 1 - l ^ 2 ≠ 0)
     (hA : AnalyticAt ℂ (angerScaledA n) l) : AnalyticAt ℂ (coefficientQuotient n) l := by
   have ha : AnalyticAt ℂ (fun l : ℂ => l / (1 - l ^ 2)) l :=
@@ -1039,6 +1057,7 @@ private theorem analyticAt_quotient {n : ℕ} {l : ℂ} (hl : 1 - l ^ 2 ≠ 0)
   exact (ha.mul ((analyticAt_id.mul hb).add hA.deriv)).div_const
 
 set_option maxHeartbeats 600000 in
+/-- Analyticity of the scaled Anger coefficients. -/
 private theorem analyticOnNhd_angerScaledA (n : ℕ) :
     AnalyticOnNhd ℂ (angerScaledA n) {l | 1 - l ^ 2 ≠ 0} := by
   have hU : IsOpen {l : ℂ | 1 - l ^ 2 ≠ 0} := isOpen_ne_fun (by fun_prop) continuous_const
@@ -1060,11 +1079,13 @@ private theorem analyticOnNhd_angerScaledA (n : ℕ) :
     refine (hQ l hl).congr ?_
     filter_upwards [hU.mem_nhds hl] with x hx using (hE x hx).symm
 
+/-- The successor coefficient agrees with its quotient away from poles. -/
 private theorem angerScaledA_succ_of_nonpole {n : ℕ} {l : ℂ} (hl : 1 - l ^ 2 ≠ 0) :
     angerScaledA (n + 1) l = coefficientQuotient n l :=
   ((analyticAt_quotient hl (analyticOnNhd_angerScaledA n l hl)).continuousAt.tendsto.mono_left
     nhdsWithin_le_nhds).limUnder_eq
 
+/-- Explicit leading scaled coefficient. -/
 private theorem scaleCoefficient_zero {l : ℝ} (hl : 1 < l) :
     scaleCoefficient 0 l = 1 / (π * ((l : ℂ) - 1)) := by
   have hl' : 1 - (l : ℂ) ≠ 0 := by norm_cast; linarith
@@ -1074,6 +1095,7 @@ private theorem scaleCoefficient_zero {l : ℝ} (hl : 1 < l) :
   field_simp [Real.pi_ne_zero]
   ring
 
+/-- Analyticity of the scaled coefficient at the negative argument. -/
 private theorem analyticAt_angerScaledA_neg {l : ℝ} (hl : 1 < l) (n : ℕ) :
     AnalyticAt ℂ (angerScaledA n) (-(l : ℂ)) := by
   apply analyticOnNhd_angerScaledA
@@ -1082,6 +1104,7 @@ private theorem analyticAt_angerScaledA_neg {l : ℝ} (hl : 1 < l) (n : ℕ) :
   have hh : (1 : ℝ) - l ^ 2 = 0 := by exact_mod_cast h
   nlinarith
 
+/-- Real analyticity of the scale coefficient. -/
 private theorem analyticAt_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
     AnalyticAt ℝ (scaleCoefficient n) l := by
   have hAn := analyticAt_angerScaledA_neg hl n
@@ -1091,6 +1114,7 @@ private theorem analyticAt_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
     hR.comp_of_eq hc rfl
   exact (analyticAt_const.fun_mul hF).div_const
 
+/-- First derivative of the scale coefficient. -/
 private theorem hasDerivAt_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
     HasDerivAt (scaleCoefficient n)
       (-((2 * n).factorial : ℂ) * -(deriv (angerScaledA n) (-(l : ℂ))) / π) l := by
@@ -1100,6 +1124,7 @@ private theorem hasDerivAt_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
   · rfl
   · ring
 
+/-- Second derivative of the scale coefficient. -/
 private theorem iteratedDeriv_two_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : ℕ) :
     iteratedDeriv 2 (scaleCoefficient n) l =
       -((2 * n).factorial : ℂ) * iteratedDeriv 2 (angerScaledA n) (-(l : ℂ)) / π := by
@@ -1115,6 +1140,7 @@ private theorem iteratedDeriv_two_scaleCoefficient {l : ℝ} (hl : 1 < l) (n : �
   rw [iteratedDeriv_succ, iteratedDeriv_one, iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]
   simpa only [Function.comp_apply, Pi.neg_apply, mul_neg_one, neg_neg] using hm.deriv
 
+/-- Recurrence for the scaled coefficients. -/
 private theorem scaleCoefficient_succ {l : ℝ} (hl : 1 < l) (n : ℕ) :
     scaleCoefficient (n + 1) l = differentialOperator (scaleCoefficient n) l := by
   have hC : (1 - (l : ℂ) ^ 2) ≠ 0 := by
@@ -1133,10 +1159,12 @@ private theorem scaleCoefficient_succ {l : ℝ} (hl : 1 < l) (n : ℕ) :
   field_simp
   ring
 
+/-- Error after truncating the scaled Anger expansion. -/
 private def remainder (ν : ℂ) : ℕ → ℝ → ℂ
   | 0 => fun l => angerA (-ν) (l * ν)
   | n + 1 => fun l => remainder ν n l - (ν⁻¹) ^ (2 * n + 1) * scaleCoefficient n l
 
+/-- The scaled remainder equals the function minus its finite expansion. -/
 private theorem remainder_eq_sum (ν : ℂ) (N : ℕ) (lam : ℝ) :
     remainder ν N lam = angerA (-ν) (lam * ν) -
       ∑ n ∈ Finset.range N, (ν⁻¹) ^ (2 * n + 1) * scaleCoefficient n lam := by
@@ -1148,6 +1176,7 @@ private theorem remainder_eq_sum (ν : ℂ) (N : ℕ) (lam : ℝ) :
     rw [ih, sum_range_succ]
     ring
 
+/-- The scaled remainder is smooth locally. -/
 private theorem contDiffAt_remainder {ν : ℂ} {l : ℝ} (hl : 1 < l)
     (hC : ContDiffAt ℝ ∞ (fun l : ℝ => angerA (-ν) (l * ν)) l) (n : ℕ) :
     ContDiffAt ℝ ∞ (remainder ν n) l := by
@@ -1156,6 +1185,7 @@ private theorem contDiffAt_remainder {ν : ℂ} {l : ℝ} (hl : 1 < l)
   | succ n ih =>
     exact ih.sub (contDiffAt_const.mul (analyticAt_scaleCoefficient hl n).contDiffAt)
 
+/-- The operator distributes over scaled subtraction. -/
 private theorem operator_sub_scaled {ν : ℂ} {l : ℝ} (hl : 1 < l)
     (hC : ContDiffAt ℝ ∞ (fun l : ℝ => angerA (-ν) (l * ν)) l) (n : ℕ) :
     differentialOperator (remainder ν (n + 1)) l =
@@ -1178,6 +1208,7 @@ private theorem operator_sub_scaled {ν : ℂ} {l : ℝ} (hl : 1 < l)
   rw [h1]
   ring
 
+/-- Successive remainders are related by the scaled differential operator. -/
 private theorem remainder_succ {ν : ℂ} (hν : ν ≠ 0) {l : ℝ} (hl : 1 < l)
     (hC : ContDiffAt ℝ ∞ (fun l : ℝ => angerA (-ν) (l * ν)) l)
     (hODE : (l : ℂ) ^ 2 * iteratedDeriv 2 (fun l : ℝ => angerA (-ν) (l * ν)) l +
@@ -1211,6 +1242,7 @@ private theorem remainder_succ {ν : ℂ} (hν : ν ≠ 0) {l : ℝ} (hl : 1 < l
     ring
 
 set_option maxHeartbeats 800000 in
+/-- Growth bound for iterated derivatives of the differential expression. -/
 private theorem isBigO_iteratedDeriv_operator {l : ℝ} (hl : 1 < l) {L : Filter ℂ}
     {f : ℂ → ℝ → ℂ} {g : ℂ → ℂ}
     (hC : ∀ᶠ ν in L, ContDiffAt ℝ ∞ (f ν) l)

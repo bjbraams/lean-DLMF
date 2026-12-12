@@ -29,23 +29,28 @@ namespace DLMF.Mathieu
 
 local instance : Fact (0 < hillPeriod) := ⟨by unfold hillPeriod; positivity⟩
 
+/-- The continuous circle representative of a second-order Sobolev vector. -/
 private abbrev hillSobolevToLoop : HillSobolev 2 →L[ℂ] C(AddCircle hillPeriod, ℂ) :=
   toContinuousMap hillPeriod (by norm_num)
 
+/-- The continuous circle representative of its first derivative. -/
 private abbrev hillSobolevDerivativeToLoop : HillSobolev 2 →L[ℂ] C(AddCircle hillPeriod, ℂ) :=
   (toContinuousMap hillPeriod (s := 1) (by norm_num)).comp
     (derivative hillPeriod (s := 1) (t := 2) (by norm_num))
 
+/-- The quotient map gives a periodic lift with the Hill period. -/
 private theorem hillQuotientLoop_periodic (f : C(AddCircle hillPeriod, ℂ)) :
     Function.Periodic (fun x : ℝ => f x) hillPeriod := fun x =>
   congrArg f (AddCircle.coe_add_period hillPeriod x)
 
+/-- Differentiation preserves the period of a periodic complex-valued function. -/
 private theorem hillPeriodic_deriv_complex {u : ℝ → ℂ} (hu : Function.Periodic u hillPeriod) :
     Function.Periodic (deriv u) hillPeriod := fun x => by
   have h := congrArg (fun f => deriv f x)
     (show (fun x => u (x + hillPeriod)) = u from funext hu)
   rwa [deriv_comp_add_const] at h
 
+/-- Embedding continuous circle data recovers their original L² class. -/
 private theorem toLp_ofContinuousMap_hill (F : C(AddCircle hillPeriod, ℂ)) :
     toLpₗᵢ hillPeriod (ofContinuousMap hillPeriod F) =
       ContinuousMap.toLp 2 AddCircle.haarAddCircle ℂ F := by
@@ -53,6 +58,8 @@ private theorem toLp_ofContinuousMap_hill (F : C(AddCircle hillPeriod, ℂ)) :
   rw [fourierBasis_repr, fourierBasis_repr, fourierCoeff_toLpₗᵢ, coeff_ofContinuousMap,
     fourierCoeff_toLp]
 
+/-- Multiplication by the Hill potential agrees with pointwise multiplication of continuous
+representatives. -/
 private theorem hillPotentialOperator_apply_inclusion (P : C(AddCircle hillPeriod, ℂ))
     (a : HillSobolev 2) : hillPotentialOperator P (hillSobolevL2Inclusion a) =
       ofContinuousMap hillPeriod (P * hillSobolevToLoop a) := by
@@ -85,22 +92,27 @@ private theorem exists_hillSobolev_of_fourier (F : C(AddCircle hillPeriod, ℂ))
   exact ⟨a, (toContinuousMap_eq_iff hillPeriod (by norm_num) a F).2 (fun n => (hc n).symm),
     CircleSobolev.ext (funext fun n => by rw [coeff_hillSobolevSecondDerivative, hc, hg])⟩
 
-private theorem hillSobolev_toLoop_hasDerivAt (a : HillSobolev 2) (x : ℝ) :
+/-- The lifted first derivative differentiates the continuous Sobolev representative. -/
+private theorem hasDerivAt_hillSobolev_toLoop (a : HillSobolev 2) (x : ℝ) :
     HasDerivAt (fun y : ℝ => hillSobolevToLoop a y) (hillSobolevDerivativeToLoop a x) x :=
   hasDerivAt_toContinuousMap hillPeriod (by norm_num : (1 : ℝ) / 2 < 1)
     (by norm_num) a x
 
-private theorem hillSobolev_derivativeToLoop_hasDerivAt (a : HillSobolev 2)
+/-- A continuous second derivative representative differentiates the first derivative pointwise.
+-/
+private theorem hasDerivAt_hillSobolev_derivativeToLoop (a : HillSobolev 2)
     (g : C(AddCircle hillPeriod, ℂ))
     (hg : hillSobolevSecondDerivative a = ofContinuousMap hillPeriod g) (x : ℝ) :
     HasDerivAt (fun y : ℝ => hillSobolevDerivativeToLoop a y) (g x) x :=
   hasDerivAt_toContinuousMap_of_derivative_eq hillPeriod
     (derivative hillPeriod (s := 1) (t := 2) (by norm_num) a) g hg x
 
+/-- Evaluation of the potential loop recovers the real Hill potential. -/
 private theorem hillPotentialLoop_coe {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (x : ℝ) :
     hillPotentialLoop hQ (x : AddCircle hillPeriod) = Q x := hillLoop_coe _ _ _
 
+/-- The source loop evaluates to the right-hand side of the Hill equation. -/
 private theorem hillSourceLoop_coe {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (lam : ℂ)
     (F : C(AddCircle hillPeriod, ℂ)) (x : ℝ) :
@@ -134,13 +146,13 @@ private theorem isHillSolution_of_shiftedOperator_apply {Q : ℝ → ℝ}
           ofContinuousMap hillPeriod (P * F) - ((hillShift P : ℂ) • ofContinuousMap hillPeriod F -
             hillSobolevSecondDerivative a - ofContinuousMap hillPeriod (P * F)) := by abel
       _ = _ := by rw [ha]; abel
-  have hd (x : ℝ) := hillSobolev_toLoop_hasDerivAt a x
+  have hd (x : ℝ) := hasDerivAt_hillSobolev_toLoop a x
   refine ⟨fun x => (hd x).differentiableAt, fun x => ?_⟩
   have hderiv : deriv (fun x : ℝ => F x) = fun x : ℝ => hillSobolevDerivativeToLoop a x :=
     funext fun x => (hd x).deriv
   change HasDerivAt (deriv fun x : ℝ => F x) _ x
   rw [hderiv]
-  simpa only [G, P, hillSourceLoop_coe] using hillSobolev_derivativeToLoop_hasDerivAt a G hD x
+  simpa only [G, P, hillSourceLoop_coe] using hasDerivAt_hillSobolev_derivativeToLoop a G hD x
 
 /-- A classical `2π`-periodic solution lies in the domain of the shifted operator. -/
 private theorem exists_hillSobolev_of_isHillSolution {Q : ℝ → ℝ}

@@ -33,8 +33,10 @@ namespace DLMF.Airy.CubicProducts
 
 open DLMF.Core
 
+/-- Oscillatory Airy phase shifted by −π/4. -/
 private def airyPhase (t : ℝ) : ℝ := airyZeta t - π / 4
 
+/-- The derivative of the shifted Airy phase is the positive square root. -/
 private theorem hasDerivAt_airyPhase {t : ℝ} (ht : 0 < t) :
     HasDerivAt airyPhase (t ^ (1 / 2 : ℝ)) t := by
   have H := ((Real.hasDerivAt_rpow_const (p := (3 / 2 : ℝ)) (Or.inl ht.ne')).const_mul
@@ -44,13 +46,16 @@ private theorem hasDerivAt_airyPhase {t : ℝ} (ht : 0 < t) :
     ring
   exact H.congr_deriv he
 
+/-- Airy phase oscillation with inverse three-quarter power amplitude. -/
 private def productOscillation (k t : ℝ) : ℂ :=
   (t ^ (-(3 / 4) : ℝ) : ℝ) * exp (((k * airyPhase t : ℝ) : ℂ) * I)
 
+/-- Continuity of the shifted phase on the positive ray. -/
 private theorem continuousOn_airyPhase : ContinuousOn airyPhase (Ioi 0) := by
   intro t ht
   exact (hasDerivAt_airyPhase ht).continuousAt.continuousWithinAt
 
+/-- Continuity of the weighted oscillation on the positive ray. -/
 private theorem continuousOn_productOscillation (k : ℝ) :
     ContinuousOn (productOscillation k) (Ioi 0) := by
   intro t ht
@@ -59,6 +64,7 @@ private theorem continuousOn_productOscillation (k : ℝ) :
   unfold productOscillation
   fun_prop
 
+/-- Convergence of the improper integral of the weighted oscillation. -/
 private theorem tendsto_productOscillation_integral {k : ℝ} (hk : k ≠ 0) :
     ∃ L : ℂ, Tendsto (fun R : ℝ => ∫ t in (1 : ℝ)..R, productOscillation k t) atTop (𝓝 L) := by
   let c : ℂ := (k : ℂ) * I
@@ -144,6 +150,7 @@ private theorem tendsto_productOscillation_integral {k : ℝ} (hk : k ≠ 0) :
   simp only [id_eq]
   linear_combination -heq
 
+/-- Comparison of real powers in the Airy tail. -/
 private theorem rpow_comparison {a b : ℝ} (h : a ≤ b) :
     (fun t : ℝ => t ^ a) =O[atTop] (fun t : ℝ => t ^ b) := by
   refine IsBigO.of_bound 1 ?_
@@ -151,10 +158,12 @@ private theorem rpow_comparison {a b : ℝ} (h : a ≤ b) :
   simp only [Real.norm_of_nonneg (Real.rpow_nonneg (zero_le_one.trans ht) _), one_mul]
   exact Real.rpow_le_rpow_of_exponent_le ht h
 
+/-- Unit norm of the imaginary phase exponential. -/
 private theorem exp_phase_norm (k t : ℝ) :
     ‖exp (((k * airyPhase t : ℝ) : ℂ) * I)‖ = 1 :=
   norm_exp_ofReal_mul_I _
 
+/-- Remainder estimate for the oscillatory product on the negative axis. -/
 private theorem product_negative_residual :
     (fun t : ℝ => airyCubicProduct (-t) -
       ((Real.sqrt π : ℂ)⁻¹ ^ 3 / 4) *
@@ -267,12 +276,14 @@ private theorem product_negative_residual :
 
 open DLMF.Core
 
+/-- Continuity of the cubic Airy product. -/
 private theorem continuous_airyCubicProduct : Continuous airyCubicProduct := by
   have hA := differentiable_airyAi.continuous
   have hB := differentiable_airyBi.continuous
   unfold airyCubicProduct
   fun_prop
 
+/-- Convergence of the cubic Airy product integral at negative infinity. -/
 private theorem exists_tendsto_airyCubicProduct_negative :
     ∃ L : ℂ, Tendsto (fun R : ℝ => ∫ t in (0 : ℝ)..R, airyCubicProduct (-t)) atTop (𝓝 L) := by
   let C := (Real.sqrt π : ℂ)⁻¹ ^ 3 / 4
@@ -314,6 +325,7 @@ private theorem exists_tendsto_airyCubicProduct_negative :
   rw [intervalIntegral.integral_add_adjacent_intervals (hF.intervalIntegrable _ _)
     (hF.intervalIntegrable _ _)]
 
+/-- Remove exponential damping from the negative half-line integral. -/
 private theorem tendsto_airyCubicProduct_damped_left {L : ℂ}
     (hL : Tendsto (fun R : ℝ => ∫ t in (0 : ℝ)..R, airyCubicProduct (-t)) atTop (𝓝 L)) :
     Tendsto (fun δ : ℝ => ∫ t : ℝ in Iic 0, exp ((δ : ℂ) * t) * airyCubicProduct t)
@@ -358,6 +370,7 @@ private theorem tendsto_airyCubicProduct_damped_left {L : ℂ}
   simpa only [h, neg_zero, ofReal_neg] using integral_comp_neg_Ioi 0
     (fun t : ℝ => exp ((δ : ℂ) * t) * airyCubicProduct t)
 
+/-- Remove exponential damping from the positive half-line integral. -/
 private theorem tendsto_airyCubicProduct_damped_right :
     Tendsto (fun δ : ℝ => ∫ t : ℝ in Ioi 0, exp ((δ : ℂ) * t) * airyCubicProduct t)
       (𝓝[>] 0) (𝓝 (∫ t : ℝ in Ioi 0, airyCubicProduct t)) := by
@@ -381,6 +394,7 @@ private theorem tendsto_airyCubicProduct_damped_right :
     simpa only [F, ofReal_zero, zero_mul, exp_zero, one_mul] using
       H.tendsto.mono_left nhdsWithin_le_nhds
 
+/-- Integrability of the cubic Airy product on the positive half-line. -/
 private theorem airyCubicProduct_integrable_right :
     IntegrableOn airyCubicProduct (Ioi 0) := by
   have h := (airyCubicProduct_damped (δ := 1) zero_lt_one le_rfl).1
@@ -389,6 +403,7 @@ private theorem airyCubicProduct_integrable_right :
   simp only [norm_mul, norm_exp, re_mul_ofReal, ofReal_re, one_mul]
   exact le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (show 0 ≤ t from (mem_Ioi.mp ht).le))
 
+/-- Simplify the Gamma expression in the limiting integral. -/
 private theorem airyCubicProduct_limit_value :
     (((Real.sqrt 3 : ℂ) + I) / 2 * (Gamma (1 / 6) * (4 : ℂ) ^ (1 / 6 : ℂ) / 3)) /
       (2 * π * Real.sqrt π) =
@@ -457,6 +472,7 @@ theorem hasIntegralWholeLine_airyCubicProduct :
 
 open DLMF.Core
 
+/-- A continuous real-linear map commutes with the improper whole-line integral. -/
 private theorem hasIntegralWholeLine_map {f : ℝ → ℂ} {v : ℂ} (h : HasIntegralWholeLine f v)
     (L : ℂ →L[ℝ] ℂ) : HasIntegralWholeLine (fun t => L (f t)) (L v) := by
   obtain ⟨u, w, hu, hw, hEq⟩ := h
@@ -475,6 +491,7 @@ private theorem hasIntegralWholeLine_map {f : ℝ → ℂ} {v : ℂ} (h : HasInt
     exact (L.intervalIntegral_comp_comm (hw.intervalIntegrable hR)).symm
   · rw [← map_add, hEq]
 
+/-- The cubic Airy product has real part Ai³ and imaginary part Ai² Bi on the real axis. -/
 private theorem airyCubicProduct_eq (x : ℝ) :
     airyCubicProduct x = (DLMF.Airy.Real.airyAi x ^ 3 : ℝ) +
       I * (DLMF.Airy.Real.airyAi x ^ 2 * DLMF.Airy.Real.airyBi x : ℝ) := by

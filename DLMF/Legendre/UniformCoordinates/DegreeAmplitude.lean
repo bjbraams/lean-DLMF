@@ -181,7 +181,7 @@ private lemma DegreeCoordinate.strictAntiOn {α : ℝ} (hα : 0 ≤ α) (hα1 : 
       linarith
 
 /-- Mapping and endpoint properties in DLMF 14.15(iv). -/
-theorem legendreDegreeY_monotone {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) :
+theorem monotone_legendreDegreeY {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) :
     StrictAntiOn (legendreDegreeY α) (Ici 0) ∧ legendreDegreeY α (Real.sqrt (1-α^2))=α^2 ∧
         legendreDegreeY α 1=0 ∧ Tendsto (legendreDegreeY α) atTop atBot := by
   set a := α
@@ -369,7 +369,7 @@ theorem CylinderCoordinate.lhsHyperbolic_def (α ζ : ℝ) :
     lhsHyperbolic α ζ = ζ*Real.sqrt (ζ^2+α^2)/2+α^2/2*Real.arsinh (ζ/α) := rfl
 
 /-- For `α > 0`, `lhsHyperbolic α` has derivative `√(ζ² + α²)` at every `ζ`. -/
-theorem CylinderCoordinate.lhsHyperbolic_hasDerivAt {α : ℝ} (hα : 0 < α) (ζ : ℝ) :
+theorem CylinderCoordinate.hasDerivAt_lhsHyperbolic {α : ℝ} (hα : 0 < α) (ζ : ℝ) :
     HasDerivAt (CylinderCoordinate.lhsHyperbolic α) (Real.sqrt (ζ^2+α^2)) ζ := by
   have hp : 0 < ζ^2+α^2 := by positivity
   set s := Real.sqrt (ζ^2+α^2) with hs
@@ -393,7 +393,7 @@ theorem CylinderCoordinate.lhsHyperbolic_hasDerivAt {α : ℝ} (hα : 0 < α) (�
 theorem CylinderCoordinate.lhsHyperbolic_strictMono {α : ℝ} (hα : 0 < α) : StrictMono
     (CylinderCoordinate.lhsHyperbolic α) :=
   strictMono_of_deriv_pos fun ζ => by
-    rw [(CylinderCoordinate.lhsHyperbolic_hasDerivAt hα ζ).deriv];
+    rw [(CylinderCoordinate.hasDerivAt_lhsHyperbolic hα ζ).deriv];
         exact Real.sqrt_pos.2 (by positivity)
 
 /-- `lhsHyperbolic α` is odd: `lhsHyperbolic α (-ζ) = -lhsHyperbolic α ζ`. -/
@@ -414,7 +414,7 @@ theorem CylinderCoordinate.lhsHyperbolic_surj {α : ℝ} (hα : 0 < α) (c : ℝ
     CylinderCoordinate.lhsHyperbolic α ζ = c := by
   have hc : Continuous (CylinderCoordinate.lhsHyperbolic α) :=
       continuous_iff_continuousAt.2 fun ζ =>
-    (CylinderCoordinate.lhsHyperbolic_hasDerivAt hα ζ).continuousAt
+    (CylinderCoordinate.hasDerivAt_lhsHyperbolic hα ζ).continuousAt
   set T := |c| + 2
   have hT : |c| < CylinderCoordinate.lhsHyperbolic α T := by
     have := CylinderCoordinate.lhsHyperbolic_ge hα (show 0 ≤ T by positivity)
@@ -438,7 +438,7 @@ theorem CylinderCoordinate.lhsOuter_def (α ζ : ℝ) :
     lhsOuter α ζ = ζ*Real.sqrt (ζ^2-α^2)/2-α^2/2*Real.arcosh (ζ/α) := rfl
 
 /-- For `0 < α < ζ`, `lhsOuter α` has derivative `√(ζ² - α²)` at `ζ`. -/
-theorem CylinderCoordinate.lhsOuter_hasDerivAt {α ζ : ℝ} (hα : 0 < α) (hζ : α < ζ) :
+theorem CylinderCoordinate.hasDerivAt_lhsOuter {α ζ : ℝ} (hα : 0 < α) (hζ : α < ζ) :
     HasDerivAt (CylinderCoordinate.lhsOuter α) (Real.sqrt (ζ^2-α^2)) ζ := by
   have hp : 0 < ζ^2-α^2 := by nlinarith
   set s := Real.sqrt (ζ^2-α^2) with hs
@@ -476,7 +476,7 @@ theorem CylinderCoordinate.lhsOuter_strictMonoOn {α : ℝ} (hα : 0 < α) : Str
       (CylinderCoordinate.lhsOuter_continuousOn hα) fun ζ hζ => ?_
   rw [interior_Ici] at hζ
   have hζ : α < ζ := hζ
-  rw [(CylinderCoordinate.lhsOuter_hasDerivAt hα hζ).deriv]
+  rw [(CylinderCoordinate.hasDerivAt_lhsOuter hα hζ).deriv]
   exact Real.sqrt_pos.2 (by nlinarith)
 
 /-- For `α > 0`, `lhsOuter α α = 0`. -/
@@ -553,7 +553,7 @@ theorem CylinderCoordinate.rhsOuter_sqrt_div {a x : ℝ} (ha : 0 < a) (ha1 : a <
   rw [Real.sqrt_div' _ (by nlinarith), div_div]
 
 /-- For `0 < a < x < 1`, `rhsOuter a` has derivative `√(x² - a²)/(1 - x²)` at `x`. -/
-theorem CylinderCoordinate.rhsOuter_hasDerivAt {a x : ℝ} (ha : 0 < a) (ha1 : a < 1)
+theorem CylinderCoordinate.hasDerivAt_rhsOuter {a x : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (hx : x ∈ Ioo a 1) :
     HasDerivAt (CylinderCoordinate.rhsOuter a) (Real.sqrt (x^2-a^2)/(1-x^2)) x := by
   have hx0 : 0 < x := ha.trans hx.1
@@ -638,11 +638,11 @@ theorem CylinderCoordinate.rhsOuter_nonneg {a x : ℝ} (ha : 0 < a) (ha1 : a < 1
     refine monotoneOn_of_deriv_nonneg (convex_Ico a 1) hcont ?_ ?_
     · intro y hy
       rw [interior_Ico] at hy
-      exact (CylinderCoordinate.rhsOuter_hasDerivAt ha ha1
+      exact (CylinderCoordinate.hasDerivAt_rhsOuter ha ha1
           hy).differentiableAt.differentiableWithinAt
     · intro y hy
       rw [interior_Ico] at hy
-      rw [(CylinderCoordinate.rhsOuter_hasDerivAt ha ha1 hy).deriv]
+      rw [(CylinderCoordinate.hasDerivAt_rhsOuter ha ha1 hy).deriv]
       have : 0 < 1 - y^2 := by nlinarith [hy.2, ha.trans hy.1]
       positivity
   have h0 : CylinderCoordinate.rhsOuter a a = 0 := by

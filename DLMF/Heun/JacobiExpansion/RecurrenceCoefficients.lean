@@ -134,10 +134,12 @@ def jacobiBasis (c d : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
 theorem jacobiBasis_def (c d : ℂ) (n : ℕ) (z : ℂ) :
     jacobiBasis c d n z = ordinaryHypergeometric (-(n : ℂ)) (n + c + d - 1) c z := rfl
 
+/-- The Jacobi basis starts with one. -/
 private theorem jacobiBasis_zero (c d z : ℂ) : jacobiBasis c d 0 z = 1 := by
   rw [jacobiBasis, ordinaryHypergeometric_eq_sum_neg_nat]
   simp [gaussHypergeometricCoeff, pochhammer_zero]
 
+/-- Explicit linear Jacobi basis element. -/
 private theorem jacobiBasis_one (c d z : ℂ) :
     jacobiBasis c d 1 z = 1 - (c + d) / c * z := by
   rw [jacobiBasis, ordinaryHypergeometric_eq_sum_neg_nat]
@@ -266,6 +268,7 @@ theorem analyticOnNhd_jacobiBasis (c d : ℂ) (n : ℕ) :
   rw [h]
   fun_prop
 
+/-- Lowering identity in the Jacobi basis. -/
 private theorem jacobiBasis_lowering {c d : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ))
     (k : ℕ) (z : ℂ) :
     let N := (k : ℂ) + 1

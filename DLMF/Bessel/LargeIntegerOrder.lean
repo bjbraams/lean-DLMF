@@ -31,7 +31,7 @@ def normalizedBesselJ (m : ℕ) (z : ℂ) : ℂ :=
     ((k.factorial : ℂ) * ((m + k).factorial : ℂ))
 
 /-- The normalized factorial series converges absolutely. -/
-theorem normalizedBesselJ_summable (m : ℕ) (z : ℂ) :
+theorem summable_normalizedBesselJ (m : ℕ) (z : ℂ) :
     Summable fun k : ℕ => (-(z / 2) ^ 2) ^ k * (m.factorial : ℂ) /
       ((k.factorial : ℂ) * ((m + k).factorial : ℂ)) := by
   have H := ((hasSum_regularized0F1 ((m : ℂ) + 1) (-(z / 2) ^ 2)).mul_left
@@ -48,7 +48,7 @@ theorem normalizedBesselJ_summable (m : ℕ) (z : ℂ) :
 theorem besselJ_nat_eq_monomial_mul_normalized (m : ℕ) (z : ℂ) :
     besselJ (m : ℂ) z = (z / 2) ^ m / (m.factorial : ℂ) * normalizedBesselJ m z := by
   rw [besselJ_eq_regularized, Complex.cpow_natCast]
-  have h := (normalizedBesselJ_summable m z).hasSum.mul_left ((z / 2) ^ m / (m.factorial : ℂ))
+  have h := (summable_normalizedBesselJ m z).hasSum.mul_left ((z / 2) ^ m / (m.factorial : ℂ))
   refine ((hasSum_regularized0F1 ((m : ℂ) + 1) (-(z ^ 2 / 4))).mul_left _).unique
     (h.congr_fun ?_)
   intro k
@@ -85,7 +85,7 @@ theorem norm_normalizedBesselJ_sub_partialSum_le (m l : ℕ) {R : ℝ} {z : ℂ}
   let f (k : ℕ) := (-(z / 2) ^ 2) ^ k * (m.factorial : ℂ) /
     ((k.factorial : ℂ) * ((m + k).factorial : ℂ))
   let a := (R / 2) ^ 2
-  have hf := normalizedBesselJ_summable m z
+  have hf := summable_normalizedBesselJ m z
   change Summable f at hf
   have htail : normalizedBesselJ m z - ∑ k ∈ Finset.range l, f k =
       ∑' k : ℕ, f (k + l) := by
@@ -137,7 +137,7 @@ theorem continuous_normalizedBesselJ (m : ℕ) :
     Continuous (normalizedBesselJ m) := by
   have he (z : ℂ) : normalizedBesselJ m z =
       (m.factorial : ℂ) * regularizedHGFun (∅ : Multiset ℂ) {(m : ℂ) + 1} (-(z / 2) ^ 2) := by
-    refine (normalizedBesselJ_summable m z).hasSum.unique
+    refine (summable_normalizedBesselJ m z).hasSum.unique
       (((hasSum_regularized0F1 _ _).mul_left (m.factorial : ℂ)).congr_fun fun k => ?_)
     have hΓ : Gamma ((m : ℂ) + 1 + k) = ((m + k).factorial : ℂ) := by
       rw [show (m : ℂ) + 1 + k = ((m + k : ℕ) : ℂ) + 1 by push_cast; ring]

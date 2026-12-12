@@ -55,6 +55,7 @@ open Complex Finset Filter
 open scoped Nat Topology
 namespace DLMF.Hypergeometric.KampeDeFeriet
 
+/-- Norm bound for a shifted rising factorial. -/
 private theorem norm_pochhammer_le_shift {d : ℂ} {n : ℕ} (hn : -2 * d.re ≤ (n : ℝ))
     (m : ℕ) : ‖pochhammer d m‖ ≤ ‖pochhammer (d + n) m‖ := by
   have hp (z : ℂ) : ‖pochhammer z m‖ = ∏ j ∈ Finset.range m, ‖z + (j : ℂ)‖ := by
@@ -68,6 +69,7 @@ private theorem norm_pochhammer_le_shift {d : ℂ} {n : ℕ} (hn : -2 * d.re ≤
   have h₂ : 0 ≤ (2 * d.re + 2 * (j : ℝ) + (n : ℝ)) := by linarith only [hn, hj]
   nlinarith only [mul_nonneg (Nat.cast_nonneg (α := ℝ) n) h₂]
 
+/-- Bound the coupling quotient by one. -/
 private theorem norm_pochhammer_coupling_le_one {d : ℂ} (hd : ∀ j : ℕ, d ≠ -(j : ℂ))
     {n : ℕ} (hn : -2 * d.re ≤ (n : ℝ)) (m : ℕ) :
     ‖pochhammer d m * pochhammer d n / pochhammer d (m + n)‖ ≤ 1 := by
@@ -82,6 +84,7 @@ private theorem norm_pochhammer_coupling_le_one {d : ℂ} (hd : ∀ j : ℕ, d �
   gcongr
   exact norm_pochhammer_le_shift hn m
 
+/-- Uniform bound for the coupling quotient. -/
 private theorem norm_pochhammer_coupling_bounded {d : ℂ} (hd : ∀ j : ℕ, d ≠ -(j : ℂ)) :
     ∃ C : ℝ, ∀ m n : ℕ,
       ‖pochhammer d m * pochhammer d n / pochhammer d (m + n)‖ ≤ C := by
@@ -137,6 +140,7 @@ theorem summable_term_one {B B' D D' : Multiset ℂ} {d : ℂ}
   rw [hterm p.1 p.2, norm_mul]
   exact mul_le_mul_of_nonneg_right (hC' p.1 p.2) (norm_nonneg _)
 
+/-- Identify a row of the double series at unit argument. -/
 private theorem term_one_eq_row (d : ℂ) (B B' D D' : Multiset ℂ) (m n : ℕ) :
     term ∅ B B' {d} D D' 1 1 (m, n) =
       generalizedHypergeometricCoeff B' (d ::ₘ D') n *
@@ -148,17 +152,20 @@ private theorem term_one_eq_row (d : ℂ) (B B' D D' : Multiset ℂ) (m n : ℕ)
   rw [add_comm m n, pochhammer_add]
   ring
 
+/-- Interchange the two infinite sums. -/
 private theorem tsum_term_comm (f : ℕ × ℕ → ℂ) (hf : Summable f) :
     (∑' u, f u) = ∑' n, ∑' m, f (m, n) := by
   rw [← (Equiv.prodComm ℕ ℕ).tsum_eq f]
   exact hf.prod_symm.tsum_prod' (fun n => hf.prod_symm.prod_factor n)
 
+/-- Regularity of a parameter pair. -/
 private theorem regular_pair {a b : ℂ} (ha : ∀ j : ℕ, a ≠ -(j : ℂ))
     (hb : ∀ j : ℕ, b ≠ -(j : ℂ)) : LowerParametersRegular {a, b} := by
   intro u hu
   simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hu
   rcases hu with rfl | rfl <;> assumption
 
+/-- Regularity of a parameter triple. -/
 private theorem regular_triple {a b c : ℂ} (ha : ∀ j : ℕ, a ≠ -(j : ℂ))
     (hb : ∀ j : ℕ, b ≠ -(j : ℂ)) (hc : ∀ j : ℕ, c ≠ -(j : ℂ)) :
     LowerParametersRegular {a, b, c} := by
@@ -166,6 +173,7 @@ private theorem regular_triple {a b c : ℂ} (ha : ∀ j : ℕ, a ≠ -(j : ℂ)
   simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hu
   rcases hu with rfl | rfl | rfl <;> assumption
 
+/-- Series representation of ₃F₂ at one. -/
 private theorem threeF2_one_tsum (a b c d e : ℂ) (hd : ∀ j : ℕ, d ≠ -(j : ℂ))
     (he : ∀ j : ℕ, e ≠ -(j : ℂ)) (hs : 0 < (d + e - a - b - c).re) :
     (∑' n, generalizedHypergeometricCoeff {a, b, c} (d ::ₘ {e}) n) =
@@ -176,10 +184,12 @@ private theorem threeF2_one_tsum (a b c d e : ℂ) (hd : ∀ j : ℕ, d ≠ -(j 
     Multiset.sum_singleton, sub_re, add_re] at hs ⊢
   linarith only [hs]
 
+/-- Gamma recurrence for a natural shift. -/
 private theorem Gamma_nat_shift (s : ℂ) (hs : ∀ j : ℕ, s ≠ -(j : ℂ)) (n : ℕ) :
     Gamma (s + n) = pochhammer s n * Gamma s := by
   exact (div_eq_iff (Gamma_ne_zero hs)).mp (Gamma_add_nat_div_Gamma_eq s hs)
 
+/-- Scalar factor after applying Euler’s transformation to a row. -/
 private theorem euler_row_scalar (a b c d e : ℂ) (F G : Multiset ℂ) (n : ℕ)
     (hd : ∀ j : ℕ, d ≠ -(j : ℂ)) (hx' : ∀ j : ℕ, d - a ≠ -(j : ℂ))
     (hs : 0 < (d + e - a - b - c).re) (ht : ∀ j : ℕ, d + e - b - c ≠ -(j : ℂ)) :
@@ -207,6 +217,7 @@ private theorem euler_row_scalar (a b c d e : ℂ) (F G : Multiset ℂ) (n : ℕ
       ring
     _ = _ := by rw [hP _ hd, hP _ hx', hP _ hs', mul_one, mul_one, mul_one]
 
+/-- Evaluate the Euler transformed double sum. -/
 private theorem euler_value (a b c d e : ℂ) (F G : Multiset ℂ)
     (hreg₁ : LowerParametersRegular {d, e, d + e - a - b - c})
     (hΓ : Gamma (d - a) ≠ 0 ∧ Gamma (d + e - b - c) ≠ 0)
@@ -299,6 +310,7 @@ theorem euler_transformation (a b c d e : ℂ) (F G : Multiset ℂ)
     (by simp only [sub_re, add_re] at h₁ h₃ ⊢; linarith only [h₁, h₃])
   exact ⟨hleft, hright, euler_value a b c d e F G hreg₁ hΓ h₂ h₃ hleft hright⟩
 
+/-- A negative integral rising factorial divided by a factorial is a signed binomial. -/
 private theorem pochhammer_neg_nat_div_factorial (n k : ℕ) (hk : k ≤ n) :
     pochhammer (-(n : ℂ)) k / (k ! : ℂ) = (-1) ^ k * n.choose k := by
   have hC : (n.choose k : ℂ) * k ! * (n - k)! = n ! := by
@@ -307,10 +319,12 @@ private theorem pochhammer_neg_nat_div_factorial (n k : ℕ) (hk : k ≤ n) :
   field_simp [Nat.cast_ne_zero.mpr k.factorial_ne_zero,
     Nat.cast_ne_zero.mpr (n - k).factorial_ne_zero]
 
+/-- Vanishing beyond the termination index. -/
 private theorem pochhammer_neg_nat_eq_zero {n k : ℕ} (hk : n < k) :
     pochhammer (-(n : ℂ)) k = 0 := by
   simp [DLMF.Gamma.pochhammer_neg_nat_eq, not_le.mpr hk]
 
+/-- Finite convolution for terminating ₃F₂ with regular denominators. -/
 private theorem terminating_3F2_convolution_of_finite_regular (P Q R D : ℂ) (n : ℕ)
     (hR : pochhammer R n ≠ 0) :
     (∑ k ∈ range (n + 1), (-1 : ℂ) ^ k * n.choose k * pochhammer P k * pochhammer Q k /
@@ -343,6 +357,7 @@ private theorem terminating_3F2_convolution_of_finite_regular (P Q R D : ℂ) (n
   exact terminating_3F2_convolution P Q w D
     (pochhammer_ne_zero_of_not_neg_nat (not_neg_nat_of_mem_integerComplement hw)) n
 
+/-- Reverse a terminating ₃F₂ series. -/
 private theorem terminating_threeF2_reverse (N : ℕ) (a b d e : ℂ)
     (hd : pochhammer d N ≠ 0)
     (hfinite : ∀ k ≤ N, pochhammer e k * pochhammer (1 + a - e - N) k *
@@ -400,6 +415,7 @@ private theorem terminating_threeF2_reverse (N : ℕ) (a b d e : ℂ)
   ring_nf
   rw [hS, mul_one]
 
+/-- Summability when the first parameter forces termination. -/
 private theorem summable_of_terminating_first {f : ℕ × ℕ → ℂ} (N : ℕ)
     (hs : ∀ k ≤ N, Summable (fun l : ℕ => f (k,l))) (hz : ∀ k l, N < k → f (k,l) = 0) :
     Summable f := by
@@ -419,7 +435,8 @@ private theorem summable_of_terminating_first {f : ℕ × ℕ → ℂ} (N : ℕ)
   rw [← hf]
   exact summable_sum hF
 
-private theorem terminating_to_coupled_summable (N : ℕ) (a b a' b' d e e' : ℂ)
+/-- Transfer summability from terminating rows to the coupled series. -/
+private theorem summable_terminating_to_coupled (N : ℕ) (a b a' b' d e e' : ℂ)
     (hd : ∀ j : ℕ, d ≠ -(j : ℂ)) (he' : ∀ j : ℕ, e' ≠ -(j : ℂ))
     (hdb : ∀ j : ℕ, d - b ≠ -(j : ℂ)) (hex : 0 < (e' - a' - b' - N).re) :
     Summable (term ∅ {-(N : ℂ), a, b} {d + N, a', b'} {d} {e} {e'} 1 1) ∧
@@ -477,7 +494,7 @@ theorem terminating_to_coupled (N : ℕ) (a b a' b' d e e' : ℂ)
   have hd : ∀ j : ℕ, d ≠ -(j : ℂ) := hreg d (by simp)
   have he' : ∀ j : ℕ, e' ≠ -(j : ℂ) := hreg e' (by simp)
   have hdb : ∀ j : ℕ, d - b ≠ -(j : ℂ) := hreg (d - b) (by simp)
-  obtain ⟨hF, hG⟩ := terminating_to_coupled_summable N a b a' b' d e e' hd he' hdb hex
+  obtain ⟨hF, hG⟩ := summable_terminating_to_coupled N a b a' b' d e e' hd he' hdb hex
   refine ⟨hF, hG, ?_⟩
   let F := term ∅ {-(N : ℂ), a, b} {d + N, a', b'} {d} {e} {e'} 1 1
   let G := term {d - b} {-(N : ℂ), 1 - e - N} {a', b'} ∅
@@ -541,6 +558,7 @@ theorem terminating_to_coupled (N : ℕ) (a b a' b' d e e' : ℂ)
   rw [h₁, h₂, terminating_threeF2_reverse N a b (d + l) e hdNl hfinite,
     ← mul_assoc, hC, mul_assoc]
 
+/-- Gauss summation for a shifted factorial moment. -/
 private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
     (hc : ∀ j : ℕ, c ≠ -(j : ℂ)) (he : 0 < (c - a - b - k).re) :
     HasSum (fun l : ℕ => gaussHypergeometricCoeff a b c l * pochhammer (-(l : ℂ)) k)
@@ -591,6 +609,7 @@ private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
     norm_num
   exact hsum ▸ hf.hasSum
 
+/-- Binomial convolution from the terminating Saalschütz identity. -/
 private theorem saalschutz_binomial_convolution_of_finite_regular (a b c : ℂ) (N : ℕ)
     (hc : pochhammer c N ≠ 0) :
     ∑ k ∈ range (N + 1), (N.choose k : ℂ) * pochhammer a k * pochhammer b k /
@@ -1070,6 +1089,7 @@ theorem triangular_transformation (N : ℕ) (a b a' c c' d : ℂ)
   rw [hγ, hA, hC]
   field_simp
 
+/-- Shifted Vandermonde summation for the Carlitz identity. -/
 private theorem carlitz_shifted_vandermonde (a c : ℂ) (m k : ℕ) (hc : pochhammer c m ≠ 0) :
     (∑ l ∈ range (m + 1), pochhammer a l * pochhammer (-(m : ℂ)) l *
       pochhammer (-(l : ℂ)) k / (pochhammer c l * l !)) =
@@ -1115,6 +1135,7 @@ private theorem carlitz_shifted_vandermonde (a c : ℂ) (m k : ℕ) (hc : pochha
     have hlt : l < k := by have := mem_range.mp hl; omega
     rw [pochhammer_neg_nat_eq_zero hlt, mul_zero, zero_div]
 
+/-- Reduce the Carlitz value to a finite sum. -/
 private theorem carlitz_value_eq_sum (m n : ℕ) (a a' c c' e : ℂ)
     (ha' : a' = 1 + a - c - n) (hc : pochhammer c n ≠ 0) (hc' : pochhammer c' m ≠ 0)
     (hen : pochhammer e n ≠ 0) (hem : pochhammer e m ≠ 0) :
@@ -1223,6 +1244,7 @@ theorem carlitz_sum (m n : ℕ) (a a' c c' e : ℂ)
   rw [hM, pochhammer_add e m n]
   field_simp [hc, hc', hen, hem]
 
+/-- Exchange indices in a binomial times a negative integral rising factorial. -/
 private theorem choose_mul_pochhammer_neg_nat_swap (n m k : ℕ) :
     (n.choose k : ℂ) * pochhammer (-(m : ℂ)) k =
       (m.choose k : ℂ) * pochhammer (-(n : ℂ)) k := by
@@ -1237,6 +1259,7 @@ private theorem choose_mul_pochhammer_neg_nat_swap (n m k : ℕ) :
   · rw [pochhammer_neg_nat_eq_zero (lt_of_not_ge hn), Nat.choose_eq_zero_of_lt (lt_of_not_ge hn)]
     simp
 
+/-- Evaluate the complementary factorial moment in Carlitz’s sum. -/
 private theorem carlitz_complementary_moment (m n : ℕ) (a e : ℂ) (he : pochhammer e m ≠ 0) :
     ∑ k ∈ range (n + 1), (n.choose k : ℂ) * pochhammer a k * pochhammer (-(m : ℂ)) k /
         pochhammer e k * pochhammer (e - a + n) (m - k) =

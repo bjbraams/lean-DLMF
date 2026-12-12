@@ -42,23 +42,29 @@ open scoped Nat Topology Real
 
 namespace DLMF.Hypergeometric.RamanujanHalf
 
+/-- Rising factorial of one half divided by the factorial. -/
 private def halfRatio (n : ℕ) : ℝ := (ascPochhammer ℝ n).eval (1 / 2) / (n.factorial : ℝ)
 
+/-- The initial half ratio equals one. -/
 private theorem halfRatio_zero : halfRatio 0 = 1 := by simp [halfRatio]
 
+/-- Successive quotient recurrence for the half ratio. -/
 private theorem halfRatio_succ (n : ℕ) :
     halfRatio (n + 1) = halfRatio n * ((n : ℝ) + 1 / 2) / (n + 1) := by
   simp only [halfRatio, ascPochhammer_succ_eval, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ,
     div_eq_mul_inv, mul_inv]
   ring
 
+/-- Positivity of the half ratio. -/
 private theorem halfRatio_pos (n : ℕ) : 0 < halfRatio n := by
   induction n with
   | zero => rw [halfRatio_zero]; positivity
   | succ n ih => rw [halfRatio_succ]; positivity
 
+/-- Nonnegativity of the half ratio. -/
 private theorem halfRatio_nonneg (n : ℕ) : 0 ≤ halfRatio n := (halfRatio_pos n).le
 
+/-- Cast the real half ratio to a complex Pochhammer quotient. -/
 private theorem ofReal_halfRatio (n : ℕ) :
     (halfRatio n : ℂ) = pochhammer (1 / 2) n / (n.factorial : ℂ) := by
   induction n with
@@ -69,6 +75,7 @@ private theorem ofReal_halfRatio (n : ℕ) :
     simp only [div_eq_mul_inv, mul_inv]
     ring
 
+/-- Upper bound for the squared half ratio. -/
 private theorem halfRatio_sq_le (n : ℕ) : halfRatio n ^ 2 ≤ 1 / ((n : ℝ) + 1) := by
   induction n with
   | zero => simp [halfRatio_zero]
@@ -83,13 +90,16 @@ private theorem halfRatio_sq_le (n : ℕ) : halfRatio n ^ 2 ≤ 1 / ((n : ℝ) +
         field_simp [h₁.ne']
         nlinarith only [hp]
 
+/-- Unsigned amplitude in Ramanujan’s alternating cubic series. -/
 private def amplitude (n : ℕ) : ℝ := (4 * (n : ℝ) + 1) * halfRatio n ^ 3
 
+/-- Nonnegativity of the cubic amplitude. -/
 private theorem amplitude_nonneg (n : ℕ) : 0 ≤ amplitude n := by
   have h := halfRatio_nonneg n
   unfold amplitude
   positivity
 
+/-- The cubic amplitude decreases with the index. -/
 private theorem antitone_amplitude : Antitone amplitude := by
   apply antitone_nat_of_succ_le
   intro n
@@ -102,6 +112,7 @@ private theorem antitone_amplitude : Antitone amplitude := by
     nlinarith [sq_nonneg (n : ℝ), pow_nonneg hn 3]
   linear_combination halfRatio n ^ 3 * hP
 
+/-- Estimate the squared amplitude. -/
 private theorem amplitude_sq_le (n : ℕ) : amplitude n ^ 2 ≤ 16 / ((n : ℝ) + 1) := by
   have h₁ : 0 < (n : ℝ) + 1 := by positivity
   have hb := halfRatio_sq_le n
@@ -114,6 +125,7 @@ private theorem amplitude_sq_le (n : ℕ) : amplitude n ^ 2 ≤ 16 / ((n : ℝ) 
       gcongr
     _ = _ := by field_simp [h₁.ne']
 
+/-- The cubic amplitude tends to zero. -/
 private theorem tendsto_amplitude : Tendsto amplitude atTop (𝓝 0) := by
   have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 16
   simp only [mul_zero, mul_one_div] at h
@@ -121,11 +133,14 @@ private theorem tendsto_amplitude : Tendsto amplitude atTop (𝓝 0) := by
   rw [Real.sqrt_zero] at hS
   exact squeeze_zero amplitude_nonneg (fun n => Real.le_sqrt_of_sq_le (amplitude_sq_le n)) hS
 
+/-- Unsigned complex summand of the cubic series. -/
 private def unsignedTerm (n : ℕ) : ℂ :=
   (4 * n + 1 : ℂ) * pochhammer (1 / 2) n ^ 3 / (n.factorial : ℂ) ^ 3
 
+/-- Alternating summand of the cubic series. -/
 private def signedTerm (n : ℕ) : ℂ := (-1 : ℂ) ^ n * unsignedTerm n
 
+/-- Existence of the limit of alternating partial sums. -/
 private theorem exists_tendsto_signedTerm :
     ∃ V : ℂ, Tendsto (fun N => ∑ n ∈ range N, signedTerm n) atTop (𝓝 V) := by
   obtain ⟨L, hL⟩ := antitone_amplitude.tendsto_alternating_series_of_tendsto_zero tendsto_amplitude
@@ -137,10 +152,13 @@ private theorem exists_tendsto_signedTerm :
     ofReal_one, ofReal_natCast, ofReal_ofNat, ofReal_add, ofReal_halfRatio, div_pow]
   ring
 
+/-- Three upper parameters equal to one half. -/
 private abbrev upper : Multiset ℂ := {1 / 2, 1 / 2, 1 / 2}
 
+/-- Two lower parameters equal to one. -/
 private abbrev lower : Multiset ℂ := {1, 1}
 
+/-- Coefficient formula for the three half parameters. -/
 private theorem halfCoeff (n : ℕ) : regularizedHGFunCoeff upper lower n =
     pochhammer (1 / 2) n ^ 3 / (n.factorial : ℂ) ^ 3 := by
   simp only [regularizedHGFunCoeff, upper, lower, Multiset.insert_eq_cons, Multiset.map_cons,
@@ -148,6 +166,7 @@ private theorem halfCoeff (n : ℕ) : regularizedHGFunCoeff upper lower n =
     add_comm (1 : ℂ), Gamma_nat_eq_factorial]
   ring
 
+/-- Series summation inside the unit disk. -/
 private theorem disk_hasSum {z : ℂ} (hz : ‖z‖ < 1) :
     HasSum (fun n => unsignedTerm n * z ^ n)
       (regularizedHGFun upper lower z + 4 * (z * deriv (regularizedHGFun upper lower) z)) := by
@@ -168,12 +187,16 @@ private theorem disk_hasSum {z : ℂ} (hz : ‖z‖ < 1) :
   unfold unsignedTerm
   ring
 
+/-- Gauss function with two quarter parameters and lower parameter one. -/
 private abbrev F : ℂ → ℂ := ordinaryHypergeometric (1 / 4 : ℂ) (1 / 4) (1 : ℂ)
 
+/-- Contiguous Gauss function with one raised quarter parameter. -/
 private abbrev G : ℂ → ℂ := ordinaryHypergeometric (5 / 4 : ℂ) (1 / 4) (2 : ℂ)
 
+/-- Contiguous Gauss function with both quarter parameters raised. -/
 private abbrev J : ℂ → ℂ := ordinaryHypergeometric (5 / 4 : ℂ) (5 / 4) (2 : ℂ)
 
+/-- Square identity for the Gauss function inside the disk. -/
 private theorem disk_square {z : ℂ} (hz : ‖z‖ < 1) :
     regularizedHGFun upper lower z = F z ^ 2 := by
   have hc : ∀ k : ℕ, (1 : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by norm_num)
@@ -192,6 +215,7 @@ private theorem disk_square {z : ℂ} (hz : ‖z‖ < 1) :
   simpa only [regularizedHGFun, hC] using (hp.hasSum_mul_pow (Metric.eball_subset_eball hr
     (mem_eball_one_of_norm_lt_one hz))).unique (by simpa only [hC] using h)
 
+/-- Evaluate the weighted cubic series inside the disk. -/
 private theorem disk_value {z : ℂ} (hz : ‖z‖ < 1) :
     (∑' n, unsignedTerm n * z ^ n) = F z * ((3 / 4 : ℂ) * G z + (z + 1) / 4 * J z) := by
   have hc : ∀ k : ℕ, (1 : ℂ) ≠ -k := Complex.ne_neg_natCast_of_re_pos (by norm_num)
@@ -216,16 +240,21 @@ private theorem disk_value {z : ℂ} (hz : ‖z‖ < 1) :
   rw [h₁, disk_square hz, hEq.deriv_eq, h₂]
   linear_combination -4 * F z * h₃
 
+/-- Regularized Gauss function with both upper parameters one quarter. -/
 private abbrev Fp := regularizedGaussHypergeometric (1 / 4) (1 / 4) 1
 
+/-- Regularized contiguous function with one raised parameter. -/
 private abbrev Gp := regularizedGaussHypergeometric (5 / 4) (1 / 4) 2
 
+/-- Regularized contiguous function with both parameters raised. -/
 private abbrev Jp := regularizedGaussHypergeometric (5 / 4) (5 / 4) 2
 
+/-- Value of complex gamma at one half. -/
 private theorem Gamma_half : Gamma (1 / 2 : ℂ) = ((√π : ℝ) : ℂ) := by
   rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, Gamma_ofReal,
     Real.Gamma_one_half_eq]
 
+/-- Simplify the gamma denominator at the endpoint. -/
 private theorem endpoint_denominator :
     Gamma (5 / 8 : ℂ) * Gamma (7 / 8 : ℂ) * (Gamma (9 / 8 : ℂ) * Gamma (11 / 8 : ℂ)) =
       (3 / 16 : ℂ) * ((√π : ℝ) : ℂ) ^ 4 * (2 : ℂ) ^ (-(1 / 2) : ℂ) := by
@@ -268,6 +297,7 @@ private theorem endpoint_denominator :
       rw [← hP]
       ring
 
+/-- The continued expression takes value 2/π at −1. -/
 private theorem endpoint_value : Fp (-1) * ((3 / 4 : ℂ) * Gp (-1)) = 2 / (π : ℂ) := by
   have hF := regularizedGaussHypergeometric_neg_one_kummer (1 / 4) (1 / 4)
   have hG := regularizedGaussHypergeometric_neg_one_kummer (5 / 4) (1 / 4)
@@ -308,9 +338,11 @@ private theorem endpoint_value : Fp (-1) * ((3 / 4 : ℂ) * Gp (-1)) = 2 / (π :
       field_simp [hπ, hp0]
       norm_num
 
+/-- Continuation of the weighted product of Gauss functions. -/
 private def continuedValue (z : ℂ) : ℂ :=
   Fp z * ((3 / 4 : ℂ) * Gp z + (z + 1) / 4 * Jp z)
 
+/-- Continuity of the continued expression at the endpoint. -/
 private theorem continuousAt_continuedValue : ContinuousAt continuedValue (-1) := by
   have hcut : (-1 : ℂ) ∈ cutPlane := by
     refine mem_slitPlane_iff.mpr (Or.inl ?_)
@@ -324,6 +356,7 @@ private theorem continuousAt_continuedValue : ContinuousAt continuedValue (-1) :
   have hZ : ContinuousAt (fun z : ℂ => (z + 1) / 4) (-1) := by fun_prop
   exact hF.mul ((hG.const_mul _).add (hZ.mul hJ))
 
+/-- Regularized and ordinary Gauss functions agree in the disk when the gamma factor is one. -/
 private theorem principal_eq_ordinary_disk (a b : ℂ) {c z : ℂ} (hc : 0 < c.re)
     (hΓ : Gamma c = 1) (hz : ‖z‖ < 1) :
     regularizedGaussHypergeometric a b c z = ₂F₁ a b c z := by
@@ -331,6 +364,7 @@ private theorem principal_eq_ordinary_disk (a b : ℂ) {c z : ℂ} (hc : 0 < c.r
     regularizedGaussHypergeometricFun_eq_div_Gamma (Complex.ne_neg_natCast_of_re_pos hc),
     hΓ, div_one]
 
+/-- Express the disk value by the principal Gauss functions. -/
 private theorem disk_value_principal {z : ℂ} (hz : ‖z‖ < 1) :
     (∑' n, unsignedTerm n * z ^ n) = continuedValue z := by
   have hΓ : Gamma (2 : ℂ) = 1 := by
@@ -341,6 +375,7 @@ private theorem disk_value_principal {z : ℂ} (hz : ‖z‖ < 1) :
   simp only [Fp, Gp, Jp, principal_eq_ordinary_disk _ _ (by norm_num) Gamma_one hz,
     principal_eq_ordinary_disk _ _ (by norm_num) hΓ hz]
 
+/-- Evaluate the power series with alternating cubic coefficients. -/
 private theorem tsum_signedTerm_mul_pow {r : ℝ} (hr : r ∈ Set.Ioo 0 1) :
     (∑' n, signedTerm n * (r : ℂ) ^ n) = continuedValue (-(r : ℂ)) := by
   have hz : ‖-(r : ℂ)‖ < 1 := by simpa [norm_real, Real.norm_eq_abs, abs_of_pos hr.1] using hr.2
@@ -374,6 +409,7 @@ theorem evaluation_cubed :
   simp only [signedTerm, unsignedTerm]
   ring
 
+/-- Sum the cubes of the half ratios. -/
 private theorem hasSum_halfRatio_cube :
     HasSum (fun n => (halfRatio n : ℂ) ^ 3) (generalizedHypergeometric upper lower 1) := by
   have hb : LowerParametersRegular lower := by
@@ -389,19 +425,23 @@ private theorem hasSum_halfRatio_cube :
       Multiset.prod_cons, Multiset.prod_singleton, pochhammer_nat_one]
     ring
 
+/-- Summability of the cubed half ratios. -/
 private theorem summable_halfRatio_cube : Summable (fun n => halfRatio n ^ 3) := by
   simpa only [← Complex.ofReal_pow, Function.comp_apply, Complex.reCLM_apply, Complex.ofReal_re]
     using hasSum_halfRatio_cube.summable.mapL Complex.reCLM
 
+/-- Alternating fifth power summand with linear weight. -/
 private def fifthTerm (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ n * (4 * n + 1) * pochhammer (1 / 2) n ^ 5 / (n.factorial : ℂ) ^ 5
 
+/-- Rewrite the fifth power term using real half ratios. -/
 private theorem fifthTerm_eq (n : ℕ) :
     fifthTerm n = (-1 : ℂ) ^ n * (((4 * (n : ℝ) + 1) * halfRatio n ^ 5 : ℝ) : ℂ) := by
   simp only [fifthTerm, ofReal_mul, ofReal_pow, ofReal_add, ofReal_one, ofReal_natCast,
     ofReal_ofNat, ofReal_halfRatio, div_pow]
   ring
 
+/-- Absolute summability of the fifth power terms. -/
 private theorem summable_norm_fifthTerm : Summable fun n => ‖fifthTerm n‖ := by
   refine (summable_halfRatio_cube.mul_left 4).of_nonneg_of_le (fun n => norm_nonneg _) fun n => ?_
   have hq := halfRatio_nonneg n
@@ -416,6 +456,7 @@ private theorem summable_norm_fifthTerm : Summable fun n => ‖fifthTerm n‖ :=
       · exact halfRatio_sq_le n
     _ = _ := by field_simp [hn.ne']
 
+/-- Convolution identity for the half ratios. -/
 private theorem halfRatio_convolution (N : ℕ) :
     (∑ k ∈ range (N + 1), halfRatio k * halfRatio (N - k)) = 1 := by
   apply Complex.ofReal_injective
@@ -437,6 +478,7 @@ private theorem halfRatio_convolution (N : ℕ) :
   field_simp [hN, hK, hNK]
   linear_combination -pochhammer (1 / 2) k * pochhammer (1 / 2) (N - k) * hF
 
+/-- Half ratios decrease with the index. -/
 private theorem antitone_halfRatio : Antitone halfRatio := by
   apply antitone_nat_of_succ_le
   intro n
@@ -445,6 +487,7 @@ private theorem antitone_halfRatio : Antitone halfRatio := by
   gcongr
   linarith
 
+/-- The index times the half ratio is monotone. -/
 private theorem monotone_nat_mul_halfRatio : Monotone (fun n : ℕ => (n : ℝ) * halfRatio n) := by
   apply monotone_nat_of_le_succ
   intro n
@@ -456,6 +499,7 @@ private theorem monotone_nat_mul_halfRatio : Monotone (fun n : ℕ => (n : ℝ) 
   gcongr
   norm_num
 
+/-- Two sided estimates for quotients of half ratios. -/
 private theorem halfRatio_ratio_bounds {m N : ℕ} (hm : 0 < m) (hmN : m ≤ N) :
     1 ≤ halfRatio m / halfRatio N ∧ halfRatio m / halfRatio N ≤ (N : ℝ) / m := by
   have hN := halfRatio_pos N
@@ -466,6 +510,7 @@ private theorem halfRatio_ratio_bounds {m N : ℕ} (hm : 0 < m) (hmN : m ≤ N) 
   · rw [div_le_div_iff₀ hN hm', mul_comm (halfRatio m) _, mul_comm (N : ℝ) _]
     simpa only [mul_comm] using monotone_nat_mul_halfRatio hmN
 
+/-- Asymptotic quotient of shifted half ratios. -/
 private theorem tendsto_halfRatio_ratio (k : ℕ) :
     Tendsto (fun N => halfRatio (N - k) / halfRatio N) atTop (𝓝 1) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
@@ -476,6 +521,7 @@ private theorem tendsto_halfRatio_ratio (k : ℕ) :
     simpa only [Nat.cast_sub hN.le, sub_eq_add_neg] using
       (halfRatio_ratio_bounds (by omega : 0 < N - k) (Nat.sub_le ..)).2
 
+/-- Limit of the square root scaled half ratio. -/
 private theorem tendsto_sqrt_nat_mul_halfRatio :
     Tendsto (fun N : ℕ => √(N : ℝ) * halfRatio N) atTop (𝓝 (√π)⁻¹) := by
   have h := tendsto_pochhammer_mul_cpow_div_factorial (s := 1 / 2)
@@ -493,6 +539,7 @@ private theorem tendsto_sqrt_nat_mul_halfRatio :
       (N.factorial : ℂ) = ((√(N : ℝ) : ℝ) : ℂ) * (halfRatio N : ℂ) by rw [ofReal_halfRatio]; ring,
     ← ofReal_mul, ofReal_re]
 
+/-- Asymptotic behavior of the index times the half ratio. -/
 private theorem tendsto_nat_mul_halfRatio :
     Tendsto (fun N : ℕ => (N : ℝ) * halfRatio N) atTop atTop := by
   have hπ : 0 < (√π)⁻¹ := inv_pos.mpr (Real.sqrt_pos.mpr Real.pi_pos)
@@ -502,6 +549,7 @@ private theorem tendsto_nat_mul_halfRatio :
   refine hM.congr fun N => ?_
   rw [← mul_assoc, ← pow_two, Real.sq_sqrt (Nat.cast_nonneg N)]
 
+/-- Limit of the prefactor in Whipple’s transformation. -/
 private theorem tendsto_whipplePrefactor :
     Tendsto (fun N : ℕ => (2 * (N : ℝ) + 1) * halfRatio N ^ 2) atTop (𝓝 (2 / π)) := by
   have h0 := squeeze_zero (fun N => sq_nonneg (halfRatio N)) halfRatio_sq_le
@@ -512,9 +560,11 @@ private theorem tendsto_whipplePrefactor :
   rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N)]
   ring
 
+/-- Finite product weight on the left of Whipple’s identity. -/
 private def leftWeight (N k : ℕ) : ℝ :=
   ∏ j ∈ range k, ((N : ℝ) - j) / ((N : ℝ) + 3 / 2 + j)
 
+/-- The left weight lies in the closed unit interval. -/
 private theorem leftWeight_mem_Icc {N k : ℕ} (hk : k ≤ N) : leftWeight N k ∈ Set.Icc 0 1 := by
   have hf (j : ℕ) (hj : j ∈ range k) :
       0 ≤ ((N : ℝ) - j) / ((N : ℝ) + 3 / 2 + j) ∧
@@ -528,6 +578,7 @@ private theorem leftWeight_mem_Icc {N k : ℕ} (hk : k ≤ N) : leftWeight N k �
   exact ⟨prod_nonneg (fun j hj => (hf j hj).1),
     prod_le_one₀ (fun j hj => (hf j hj).1) (fun j hj => (hf j hj).2)⟩
 
+/-- The left weight tends to one for fixed index. -/
 private theorem tendsto_leftWeight (k : ℕ) :
     Tendsto (fun N => leftWeight N k) atTop (𝓝 1) := by
   have h (j : ℕ) : Tendsto (fun N : ℕ =>
@@ -546,6 +597,7 @@ private theorem tendsto_leftWeight (k : ℕ) :
     ring
   simpa only [leftWeight, prod_const_one] using tendsto_finsetProd (range k) (fun j _ => h j)
 
+/-- Identify the signed left weight with a Pochhammer quotient. -/
 private theorem leftWeight_eq (N k : ℕ) :
     (-1 : ℂ) ^ k * (leftWeight N k : ℂ) =
       pochhammer (-(N : ℂ)) k / pochhammer ((N : ℂ) + 3 / 2) k := by
@@ -558,6 +610,7 @@ private theorem leftWeight_eq (N k : ℕ) :
   push_cast
   ring
 
+/-- Limit of the left side of Whipple’s transformation. -/
 private theorem tendsto_leftWhipple :
     Tendsto (fun N => ∑ k ∈ range (N + 1), fifthTerm k * (leftWeight N k : ℂ)) atTop
       (𝓝 (∑' k, fifthTerm k)) := by
@@ -580,6 +633,7 @@ private theorem tendsto_leftWhipple :
   refine sum_congr rfl fun k hk => ?_
   simp [f, show k ≤ N by simpa using hk]
 
+/-- Express the right weight using half ratios. -/
 private theorem rightWeight_eq (N k : ℕ) (hk : k ≤ N) :
     pochhammer (-(N : ℂ)) k / pochhammer (1 / 2 - (N : ℂ)) k =
       (halfRatio (N - k) / halfRatio N : ℝ) := by
@@ -601,12 +655,15 @@ private theorem rightWeight_eq (N k : ℕ) (hk : k ≤ N) :
     ofReal_halfRatio, hP]
   field_simp [hK, hN, h₁, h₂]
 
+/-- Lower half of the weighted sum on the right. -/
 private def rightLow (N k : ℕ) : ℝ :=
   if 2 * k ≤ N then halfRatio k ^ 3 * (halfRatio (N - k) / halfRatio N) else 0
 
+/-- Upper half of the weighted sum on the right. -/
 private def rightHigh (N k : ℕ) : ℝ :=
   if N < 2 * k then halfRatio k ^ 3 * (halfRatio (N - k) / halfRatio N) else 0
 
+/-- Limit of the contribution from the lower indices. -/
 private theorem tendsto_sum_rightLow :
     Tendsto (fun N => ∑ k ∈ range (N + 1), rightLow N k) atTop
       (𝓝 (∑' k, halfRatio k ^ 3)) := by
@@ -635,6 +692,7 @@ private theorem tendsto_sum_rightLow :
     have hk' : N < k := by simpa using hk
     simp [rightLow, show ¬2 * k ≤ N by omega]
 
+/-- Bounds for the contribution from the upper indices. -/
 private theorem sum_rightHigh_bounds {N : ℕ} (hN : 0 < N) :
     (∑ k ∈ range (N + 1), rightHigh N k) ∈ Set.Icc 0 (2 / ((N : ℝ) * halfRatio N)) := by
   have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
@@ -662,6 +720,7 @@ private theorem sum_rightHigh_bounds {N : ℕ} (hN : 0 < N) :
         _ = _ := by ring
     · positivity
 
+/-- Limit of the right side of Whipple’s transformation. -/
 private theorem tendsto_rightWhipple :
     Tendsto (fun N => ∑ k ∈ range (N + 1), halfRatio k ^ 3 *
       (halfRatio (N - k) / halfRatio N)) atTop (𝓝 (∑' k, halfRatio k ^ 3)) := by
@@ -677,6 +736,7 @@ private theorem tendsto_rightWhipple :
   refine sum_congr rfl fun k _ => ?_
   by_cases hk : 2 * k ≤ N <;> simp [rightLow, rightHigh, hk, Nat.not_lt.mpr, Nat.not_le.mp]
 
+/-- A half integer differs from every nonpositive integer. -/
 private theorem half_sub_nat_ne_neg_natCast (N j : ℕ) : (1 / 2 - (N : ℂ)) ≠ -(j : ℂ) := by
   intro h
   have hh := congrArg Complex.re h
@@ -684,6 +744,7 @@ private theorem half_sub_nat_ne_neg_natCast (N j : ℕ) : (1 / 2 - (N : ℂ)) �
   have hi : ((2 * N : ℕ) : ℝ) = ((2 * j + 1 : ℕ) : ℝ) := by push_cast; linarith
   exact (by omega : 2 * N ≠ 2 * j + 1) (Nat.cast_injective hi)
 
+/-- Whipple’s transformation specialized at one half. -/
 private theorem whipple_at_half (N : ℕ) :
     (∑ k ∈ range (N + 1), fifthTerm k * (leftWeight N k : ℂ)) =
       (((2 * (N : ℝ) + 1) * halfRatio N ^ 2 : ℝ) : ℂ) *
@@ -741,6 +802,7 @@ private theorem whipple_at_half (N : ℕ) :
         pochhammer_nat_one]
       ring
 
+/-- Evaluate the alternating fifth power series. -/
 private theorem half_fifth_value :
     (2 / (π : ℂ)) * generalizedHypergeometric upper lower 1 = 2 / Gamma (3 / 4) ^ 4 := by
   have h := WhippleSummation.generalizedHypergeometric_dixon

@@ -34,6 +34,7 @@ noncomputable section
 
 namespace DLMF.Gamma
 
+/-- Simplify the power weight under the simplex substitution. -/
 private theorem powerSimplex_weight {a p r y : ℝ} (ha : 0 < a)
     (hr : 0 < r) (hy : 0 < y) (α : ℂ) :
     ((a * p⁻¹ * (r * y) ^ (p⁻¹ - 1) * r : ℝ) : ℂ) *
@@ -165,15 +166,18 @@ private theorem powerSimplex_change {n : ℕ} (a p : Fin n → ℝ) (α : Fin n 
       integral_congr_ae heq, integral_const_mul]
 
 
+/-- Open simplex with positive coordinates summing to less than one. -/
 private def openUnitSimplex (n : ℕ) : Set (Fin n → ℝ) :=
   {y | (∀ i, 0 < y i) ∧ (∑ i, y i) < 1}
 
+/-- Measurability of the open simplex. -/
 private theorem openUnitSimplex_measurable (n : ℕ) : MeasurableSet (openUnitSimplex n) := by
   rw [show openUnitSimplex n = ((Set.pi univ fun _ => Ioi (0 : ℝ)) ∩
       {y | (∑ i, y i) < 1}) by ext y; simp [openUnitSimplex]]
   exact (MeasurableSet.univ_pi fun _ => measurableSet_Ioi).inter
     (measurableSet_lt (by fun_prop) measurable_const)
 
+/-- The boundary of the unit simplex does not affect integration. -/
 private theorem openUnitSimplex_ae_eq (n : ℕ) :
     openUnitSimplex n =ᵐ[volume]
       ((Set.pi Set.univ fun _ => Set.Ioi (0 : ℝ)) ∩ {y : Fin n → ℝ | ∑ i, y i ≤ 1}) := by
@@ -186,6 +190,7 @@ private theorem openUnitSimplex_ae_eq (n : ℕ) :
     Set.mem_Ioi, true_implies]
   exact and_congr_right (fun _ => ⟨le_of_lt, fun hy' => lt_of_le_of_ne hy' hy⟩)
 
+/-- Integral and integrability of the power weight on the open simplex. -/
 private theorem integral_and_integrable_openUnitSimplex {n : ℕ} (β : Fin n → ℂ)
     (hβ : ∀ i, 0 < (β i).re) :
     IntegrableOn (fun y : Fin n → ℝ => ∏ i, (y i : ℂ) ^ (β i - 1)) (openUnitSimplex n) ∧
@@ -238,6 +243,7 @@ theorem integral_power_simplex {n : ℕ} (a p : Fin n → ℝ) (α : Fin n → �
 
 
 
+/-- Full weighted integral formula on the open simplex. -/
 private theorem integral_and_integrable_openUnitSimplex_full {n : ℕ} (β : Fin (n + 1) → ℂ)
     (hβ : ∀ i, 0 < (β i).re) :
     let W : (Fin n → ℝ) → ℂ := fun t =>
@@ -262,10 +268,12 @@ private theorem integral_and_integrable_openUnitSimplex_full {n : ℕ} (β : Fin
   rw [integral_undef h] at hval
   exact hne hval.symm
 
+/-- Scale simplex coordinates by the final radial variable. -/
 private def liouvilleRadialMap {n : ℕ} (v : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   Fin.snoc (fun i : Fin n => v (Fin.last n) * v i.castSucc)
     (v (Fin.last n) * (1 - ∑ i : Fin n, v i.castSucc))
 
+/-- Linearization of the radial simplex substitution. -/
 private def liouvilleRadialDerivative {n : ℕ} (v : Fin (n + 1) → ℝ) :
     (Fin (n + 1) → ℝ) →L[ℝ] (Fin (n + 1) → ℝ) :=
   ContinuousLinearMap.pi (Fin.snoc
@@ -274,11 +282,13 @@ private def liouvilleRadialDerivative {n : ℕ} (v : Fin (n + 1) → ℝ) :
     ((1 - ∑ i : Fin n, v i.castSucc) • ContinuousLinearMap.proj (Fin.last n) -
       v (Fin.last n) • ∑ i : Fin n, ContinuousLinearMap.proj i.castSucc))
 
+/-- The transformed coordinates sum to the radial variable. -/
 private theorem sum_liouvilleRadialMap {n : ℕ} (v : Fin (n + 1) → ℝ) :
     ∑ i, liouvilleRadialMap v i = v (Fin.last n) := by
   simp only [liouvilleRadialMap, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last, ← mul_sum]
   ring
 
+/-- Fréchet derivative of the radial simplex substitution. -/
 private theorem hasFDerivAt_liouvilleRadialMap {n : ℕ} (v : Fin (n + 1) → ℝ) :
     HasFDerivAt liouvilleRadialMap (liouvilleRadialDerivative v) v := by
   rw [liouvilleRadialDerivative, hasFDerivAt_pi]
@@ -500,6 +510,7 @@ private theorem integral_and_integrable_liouville_standard {n : ℕ} (β : Fin (
   · rw [integral_image_eq_integral_abs_det_fderiv_smul volume hS hder hinj,
       integral_congr_ae heq, hGI]
 
+/-- Radial reduction of the multidimensional Liouville integral. -/
 private theorem integral_liouville_core {n : ℕ} (hn : 0 < n)
     (a p : Fin n → ℝ) (α : Fin n → ℂ) (ha : ∀ i, 0 < a i)
     (hp : ∀ i, 0 < p i) (hα : ∀ i, 0 < (α i).re)
@@ -570,13 +581,13 @@ theorem integral_liouville {n : ℕ} (hn : 0 < n) (a p : Fin n → ℝ)
     exact mul_le_mul_of_nonneg_left (hC u (Ioo_subset_Icc_self hu)) (norm_nonneg _)
   exact integral_liouville_core hn a p α ha hp hα ht₁ f hI
 
-/-- The measurable, absolutely integrable extension of Liouville's formula.
+/-- Liouville's formula under integrability of the weighted radial factor.
 Andrews–Askey–Roy, *Special Functions*, Theorem 1.8.5. -/
 theorem integral_liouville_of_integrable {n : ℕ} (hn : 0 < n)
     (a p : Fin n → ℝ) (α : Fin n → ℂ) (ha : ∀ i, 0 < a i)
     (hp : ∀ i, 0 < p i) (hα : ∀ i, 0 < (α i).re)
-    {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (ht : t₁ < t₂)
-    (f : ℝ → ℂ) (hf : Measurable f)
+    {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁)
+    (f : ℝ → ℂ)
     (hint : IntegrableOn
       (fun u : ℝ => (u : ℂ) ^ ((∑ i, α i / p i) - 1) * f u) (Set.Ioo t₁ t₂)) :
     IntegrableOn
@@ -591,7 +602,6 @@ theorem integral_liouville_of_integrable {n : ℕ} (hn : 0 < n)
         Complex.Gamma (∑ i, α i / p i) *
         ∫ u in Set.Ioo t₁ t₂, (u : ℂ) ^ ((∑ i, α i / p i) - 1) * f u := by
   -- The change of variables uses absolute integrability of the weighted radial factor.
-  clear ht hf
   exact integral_liouville_core hn a p α ha hp hα ht₁ f hint
 
 

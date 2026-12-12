@@ -35,18 +35,24 @@ noncomputable section
 
 namespace DLMF.CoalescingSaddles
 
+/-- Quartic phase of the Pearcey integral. -/
 private def pearceyPhase (x y t : ℝ) : ℝ := t ^ 4 + y * t ^ 2 + x * t
+/-- Exponential of the imaginary Pearcey phase. -/
 private def pearceyIntegrand (x y t : ℝ) : ℂ := exp ((pearceyPhase x y t : ℂ) * I)
 
+/-- Continuity of the Pearcey integrand. -/
 private theorem continuous_pearceyIntegrand (x y : ℝ) : Continuous (pearceyIntegrand x y) := by
   unfold pearceyIntegrand pearceyPhase
   fun_prop
 
+/-- Half-length of the section in sum and difference coordinates. -/
 private abbrev pearceySectionLength := Complex.symmetricSquareSectionLength
 
+/-- One-dimensional section of the truncated conjugate product. -/
 private abbrev pearceySection (swap : Bool) (x y R u : ℝ) : ℂ :=
   Complex.symmetricSquareSection swap (pearceyIntegrand x y) R u
 
+/-- Integrating the section recovers the conjugate product with its Jacobian. -/
 private theorem integral_pearceySection (x y R : ℝ) (hR : 0 ≤ R) (swap : Bool) :
     Integrable (pearceySection swap x y R) ∧
       ((‖∫ t in -R..R, pearceyIntegrand x y t‖ ^ 2 : ℝ) : ℂ) =
@@ -54,20 +60,26 @@ private theorem integral_pearceySection (x y R : ℝ) (hR : 0 ≤ R) (swap : Boo
   Complex.normSq_intervalIntegral_eq_integral_symmetricSquareSection
     (continuous_pearceyIntegrand x y) hR swap
 
+/-- Constant term after reducing the phase difference to a cubic. -/
 private def pearceyCubicOffset (swap : Bool) (x : ℝ) : ℝ := if swap then 0 else x
 
+/-- Linear coefficient in the cubic phase difference. -/
 private def pearceyCubicLinear (swap : Bool) (x y u : ℝ) : ℝ :=
   8 * u ^ 3 + 4 * u * y + 2 * pearceyCubicOffset swap x
 
+/-- Cubic phase in the integration coordinate. -/
 private def pearceyCubicPhase (swap : Bool) (x y u v : ℝ) : ℝ :=
   8 * u * v ^ 3 + pearceyCubicLinear swap x y u * v
 
+/-- Constant phase factor of a cubic section. -/
 private def pearceySectionFactor (swap : Bool) (x u : ℝ) : ℂ :=
   exp (((if swap then 2 * x * u else 0 : ℝ) : ℂ) * I)
 
+/-- The constant phase factor has norm one. -/
 private theorem pearceySectionFactor_norm (swap : Bool) (x u : ℝ) :
     ‖pearceySectionFactor swap x u‖ = 1 := norm_exp_ofReal_mul_I _
 
+/-- A section is a phase factor times a cubic oscillatory integral. -/
 private theorem pearceySection_eq_cubic (swap : Bool) (x y R u : ℝ) :
     pearceySection swap x y R u = pearceySectionFactor swap x u *
       ∫ v in -(pearceySectionLength R u)..pearceySectionLength R u,
@@ -82,6 +94,7 @@ private theorem pearceySection_eq_cubic (swap : Bool) (x y R u : ℝ) :
     push_cast
     ring
 
+/-- Transformation of the section under reversal of the outer coordinate. -/
 private theorem pearceySection_neg (swap : Bool) (x y R u : ℝ) :
     pearceySection swap x y R (-u) = pearceySection swap (-x) y R u := by
   have hL : symmetricSquareSectionLength R (-u) = symmetricSquareSectionLength R u := by
@@ -110,24 +123,30 @@ private theorem pearceySection_neg (swap : Bool) (x y R u : ℝ) :
       pearceyIntegrand (-x) y (-v + u) * conj (pearceyIntegrand (-x) y (-v - u))
     rw [show v + -u = -(-v + u) by ring, show v - -u = -(-v - u) by ring, he, he]
 
+/-- Scale reducing the cubic section to a fold integral. -/
 private def pearceySectionScale (u : ℝ) : ℝ := 2 * u ^ (1 / 3 : ℝ)
 
+/-- The section scale is positive for positive outer coordinate. -/
 private theorem pearceySectionScale_pos {u : ℝ} (hu : 0 < u) : 0 < pearceySectionScale u := by
   unfold pearceySectionScale
   positivity
 
+/-- The cube of the scale gives the cubic coefficient. -/
 private theorem pearceySectionScale_cube {u : ℝ} (hu : 0 ≤ u) :
     pearceySectionScale u ^ 3 = 8 * u := by
   rw [pearceySectionScale, mul_pow, ← Real.rpow_mul_natCast hu]
   norm_num
 
+/-- Argument of the normalized fold integral. -/
 private def pearceyFoldArgument (swap : Bool) (x y u : ℝ) : ℝ :=
   pearceyCubicLinear swap x y u / pearceySectionScale u
 
+/-- Limiting section after removing the symmetric cutoff. -/
 private def pearceySectionLimit (swap : Bool) (x y u : ℝ) : ℂ :=
   (pearceySectionFactor swap x u / (pearceySectionScale u : ℂ)) *
     cuspoidIntegral 1 ![pearceyFoldArgument swap x y u]
 
+/-- Rescaling converts a section to a truncated fold integral. -/
 private theorem pearceySection_eq_scaled (swap : Bool) (x y R : ℝ) {u : ℝ} (hu : 0 < u) :
     pearceySection swap x y R u =
       (pearceySectionFactor swap x u / (pearceySectionScale u : ℂ)) *
@@ -159,6 +178,7 @@ private theorem pearceySection_eq_scaled (swap : Bool) (x y R : ℝ) {u : ℝ} (
   change _ = _
   rw [neg_mul, Complex.real_smul, ofReal_inv, div_eq_mul_inv, mul_assoc]
 
+/-- Convergence of the rescaled section to the limiting fold expression. -/
 private theorem tendsto_pearceySection (swap : Bool) (x y : ℝ) {u : ℝ} (hu : 0 < u) :
     Tendsto (fun R => pearceySection swap x y R u) atTop (𝓝 (pearceySectionLimit swap x y u)) := by
   let f (t : ℝ) := exp (I * cuspoidPotential 1 (t : ℂ) ![pearceyFoldArgument swap x y u])
@@ -183,6 +203,7 @@ private theorem tendsto_pearceySection (swap : Bool) (x y : ℝ) {u : ℝ} (hu :
     (fun R => (pearceySection_eq_scaled swap x y R hu).symm)
 
 
+/-- Bound for a section near the origin. -/
 private theorem norm_pearceySection_small (swap : Bool) (x y R : ℝ) {u : ℝ} (hu : 0 < u) :
     ‖pearceySection swap x y R u‖ ≤ 5 / u ^ (1 / 3 : ℝ) := by
   let L := pearceySectionLength R u * pearceySectionScale u
@@ -200,12 +221,15 @@ private theorem norm_pearceySection_small (swap : Bool) (x y R : ℝ) {u : ℝ} 
       mul_le_mul_of_nonneg_left hc (by positivity)
     _ = _ := by ring
 
+/-- Threshold for separating local and tail estimates. -/
 private def pearceyDominationSplit (x y : ℝ) : ℝ := 1 + |x| + |y|
 
+/-- The domination threshold is positive. -/
 private theorem pearceyDominationSplit_pos (x y : ℝ) : 0 < pearceyDominationSplit x y := by
   unfold pearceyDominationSplit
   positivity
 
+/-- Decay estimate for a section beyond the threshold. -/
 private theorem norm_pearceySection_large (swap : Bool) (x y R : ℝ) {u : ℝ}
     (hu : pearceyDominationSplit x y ≤ u) : ‖pearceySection swap x y R u‖ ≤ 2 / u ^ 3 := by
   let L := pearceySectionLength R u
@@ -275,11 +299,13 @@ private theorem norm_pearceySection_large (swap : Bool) (x y R : ℝ) {u : ℝ}
   change ‖∫ t in (0 : ℝ)..L, f t‖ ≤ 2 / d 0 at hhalf
   exact (add_le_add (hhalf.trans hquot) (hhalf.trans hquot)).trans_eq (by ring)
 
+/-- Piecewise majorant combining the local and tail bounds. -/
 private def pearceySectionMajorant (x y u : ℝ) : ℝ :=
   (Ioc 0 (pearceyDominationSplit x y)).indicator
       (fun u : ℝ => 5 * u ^ (-(1 / 3) : ℝ)) u +
     (Ioi (pearceyDominationSplit x y)).indicator (fun u : ℝ => 2 * u ^ (-3 : ℝ)) u
 
+/-- The section majorant is integrable. -/
 private theorem integrable_pearceySectionMajorant (x y : ℝ) :
     Integrable (pearceySectionMajorant x y) := by
   let M := pearceyDominationSplit x y
@@ -293,6 +319,7 @@ private theorem integrable_pearceySectionMajorant (x y : ℝ) :
   exact ((integrable_indicator_iff measurableSet_Ioc).mpr hnear).add
     ((integrable_indicator_iff measurableSet_Ioi).mpr hfar)
 
+/-- The majorant bounds the truncated section uniformly in the cutoff. -/
 private theorem norm_pearceySection_le_majorant (swap : Bool) (x y R : ℝ) {u : ℝ} (hu : 0 < u) :
     ‖pearceySection swap x y R u‖ ≤ pearceySectionMajorant x y u := by
   by_cases hm : u ≤ pearceyDominationSplit x y
@@ -307,10 +334,12 @@ private theorem norm_pearceySection_le_majorant (swap : Bool) (x y R : ℝ) {u :
       Real.rpow_neg hu.le, ← div_eq_mul_inv]
     simpa only [Real.rpow_ofNat] using norm_pearceySection_large swap x y R hm'.le
 
+/-- The section majorant is even. -/
 private theorem pearceySectionMajorant_neg (x y u : ℝ) :
     pearceySectionMajorant (-x) y u = pearceySectionMajorant x y u := by
   simp only [pearceySectionMajorant, pearceyDominationSplit, abs_neg]
 
+/-- Splitting the section integral at the origin pairs opposite arguments. -/
 private theorem integral_pearceySection_split (swap : Bool) (x y R : ℝ) (hR : 0 ≤ R) :
     (∫ u : ℝ, pearceySection swap x y R u) =
       ∫ u in Ioi (0 : ℝ), pearceySection swap x y R u + pearceySection swap (-x) y R u := by
@@ -326,6 +355,7 @@ private theorem integral_pearceySection_split (swap : Bool) (x y R : ℝ) (hR : 
   rw [← integral_add_compl measurableSet_Ioi hF, compl_Ioi, hneg,
     integral_add hF.integrableOn hG.integrableOn]
 
+/-- The squared Pearcey modulus is expressed by the limiting section integral. -/
 private theorem normSq_cuspoidIntegral_two_eq_sectionLimit (swap : Bool) (x y : ℝ) :
     IntegrableOn (fun u : ℝ => pearceySectionLimit swap x y u + pearceySectionLimit swap (-x) y u)
       (Ioi 0) ∧
@@ -389,6 +419,7 @@ private theorem normSq_cuspoidIntegral_two_eq_sectionLimit (swap : Bool) (x y : 
   rw [(integral_pearceySection x y R hR swap).2, integral_pearceySection_split swap x y R hR]
 
 
+/-- Explicit paired limit for the original coordinate order. -/
 private theorem pearceySectionLimit_add_false (x y : ℝ) {u : ℝ} (hu : 0 < u) :
     2 * (pearceySectionLimit false x y u + pearceySectionLimit false (-x) y u) =
       (cuspoidIntegral 1 ![(4 * u ^ 3 + 2 * u * y + x) / u ^ (1 / 3 : ℝ)] +
@@ -404,6 +435,7 @@ private theorem pearceySectionLimit_add_false (x y : ℝ) {u : ℝ} (hu : 0 < u)
     sub_eq_add_neg]
   ring
 
+/-- Explicit paired limit for the interchanged coordinate order. -/
 private theorem pearceySectionLimit_add_true (x y : ℝ) {u : ℝ} (hu : 0 < u) :
     pearceySectionLimit true x y u + pearceySectionLimit true (-x) y u =
       ((Real.cos (2 * x * u) / u ^ (1 / 3 : ℝ) : ℝ) : ℂ) *

@@ -460,7 +460,7 @@ lemma isBigO_integral_of_re_pos {a : ℂ} (ha : 0 < a.re) :
   refine h.congr' ?_ EventuallyEq.rfl
   filter_upwards [eventually_gt_atTop 0] with b hb
   rw [kummerU_laplace ha (by simpa using hb)]
-  have hi := kummerU_laplace_integrable (a := a) (b := (b:ℂ)) (z := (b:ℂ)) ha (by simpa using hb)
+  have hi := integrable_kummerU_laplace (a := a) (b := (b:ℂ)) (z := (b:ℂ)) ha (by simpa using hb)
   have hker : (fun t : ℝ => exp (-(b:ℂ)*t)*(t:ℂ)^(a-1)*
       (1+(t:ℂ))^((b:ℂ)-a-1)) =ᶠ[ae (volume.restrict (Ioi 0))]
       (fun t : ℝ => (Real.exp (-b*phase t):ℂ)*(t:ℂ)^(a-1)*((1+t:ℝ):ℂ)^(-a-1)) := by

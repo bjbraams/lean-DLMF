@@ -34,28 +34,37 @@ open scoped Real Topology
 
 namespace DLMF.Theta.Watson
 
+/-- Watson summand at integer index n in the rescaled variable t. -/
 private def term (τ : ℂ) (n : ℤ) (t : ℂ) : ℂ :=
   cexp (π * I * τ * n ^ 2 + 2 * π * I * n * t) / sin (π * (t + n * τ))
 
+/-- Bilateral series of Watson summands. -/
 private def series (τ t : ℂ) : ℂ := ∑' n : ℤ, term τ n t
 
+/-- Watson summand with the central term replaced by zero. -/
 private def regularTerm (τ : ℂ) (n : ℤ) (t : ℂ) : ℂ :=
   if n = 0 then 0 else term τ n t
 
+/-- Sum of the noncentral terms of Watson’s series. -/
 private def regularPart (τ t : ℂ) : ℂ := ∑' n : ℤ, regularTerm τ n t
 
+/-- Horizontal strip of heights less than three quarters of Im τ in absolute value. -/
 private def centralStrip (τ : ℂ) : Set ℂ := {t | |t.im| < 3 / 4 * τ.im}
 
+/-- The central strip is open. -/
 private lemma isOpen_centralStrip (τ : ℂ) : IsOpen (centralStrip τ) :=
   isOpen_lt (continuous_abs.comp continuous_im) continuous_const
 
+/-- Hyperbolic sine bound for noncentral sine denominators in the strip. -/
 private def sineLowerBound (τ : ℂ) : ℝ := Real.sinh (π * τ.im / 4)
 
+/-- The sine lower bound is positive for τ in the upper half-plane. -/
 private lemma sineLowerBound_pos {τ : ℂ} (hτ : 0 < τ.im) : 0 < sineLowerBound τ := by
   have h : 0 < π * τ.im / 4 := by positivity
   rw [sineLowerBound, Real.sinh_eq]
   exact div_pos (sub_pos.mpr (Real.exp_lt_exp.mpr (by linarith))) (by norm_num)
 
+/-- The sine lower bound controls all noncentral denominators in the strip. -/
 private lemma sineLowerBound_le {τ t : ℂ} (hτ : 0 < τ.im)
     (ht : |t.im| ≤ 3 / 4 * τ.im) {n : ℤ} (hn : n ≠ 0) :
     sineLowerBound τ ≤ ‖sin (π * (t + n * τ))‖ := by
@@ -74,9 +83,11 @@ private lemma sineLowerBound_le {τ t : ℂ} (hτ : 0 < τ.im)
   exact div_le_div_of_nonneg_right (sub_le_sub (Real.exp_le_exp.mpr hmin)
     (Real.exp_le_exp.mpr (neg_le_neg hmin))) (by norm_num)
 
+/-- Summable bound for the regular terms uniform throughout the central strip. -/
 private def majorant (τ : ℂ) (n : ℤ) : ℝ :=
   Real.exp (-(π * τ.im) * (n : ℝ) ^ 2 + (3 / 2 * π * τ.im) * |(n : ℝ)|) / sineLowerBound τ
 
+/-- Summability of the uniform majorant. -/
 private lemma summable_majorant {τ : ℂ} (hτ : 0 < τ.im) : Summable (majorant τ) := by
   let a := -(π * τ.im)
   let b := 3 / 2 * π * τ.im
@@ -99,6 +110,7 @@ private lemma summable_majorant {τ : ℂ} (hτ : 0 < τ.im) : Summable (majoran
       exact le_add_of_nonneg_left (Real.exp_pos _).le
   exact hm.div_const _
 
+/-- Uniform bound for each noncentral Watson term. -/
 private lemma norm_regularTerm_le {τ t : ℂ} (hτ : 0 < τ.im)
     (ht : |t.im| ≤ 3 / 4 * τ.im) (n : ℤ) : ‖regularTerm τ n t‖ ≤ majorant τ n := by
   by_cases hn : n = 0
@@ -120,11 +132,13 @@ private lemma norm_regularTerm_le {τ t : ℂ} (hτ : 0 < τ.im)
   rw [Real.exp_le_exp, him]
   linarith
 
+/-- Summability of the noncentral terms in the strip. -/
 private lemma summable_regularTerm {τ t : ℂ} (hτ : 0 < τ.im)
     (ht : |t.im| ≤ 3 / 4 * τ.im) : Summable (fun n => regularTerm τ n t) :=
   (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => norm_regularTerm_le hτ ht n)
     (summable_majorant hτ)).of_norm
 
+/-- Separate the central term from the series in the strip. -/
 private lemma hasSum_term_of_strip {τ t : ℂ} (hτ : 0 < τ.im) (ht : |t.im| ≤ 3 / 4 * τ.im) :
     HasSum (fun n => term τ n t) (1 / sin (π * t) + regularPart τ t) := by
   have h := (hasSum_ite_eq (0 : ℤ) (term τ 0 t)).add (summable_regularTerm hτ ht).hasSum
@@ -133,6 +147,7 @@ private lemma hasSum_term_of_strip {τ t : ℂ} (hτ : 0 < τ.im) (ht : |t.im| �
     by_cases hn : n = 0 <;> simp [regularTerm, hn]
   · simp [term, regularPart]
 
+/-- Holomorphy of the regular part on the central strip. -/
 private lemma differentiableOn_regularPart {τ : ℂ} (hτ : 0 < τ.im) :
     DifferentiableOn ℂ (regularPart τ) (centralStrip τ) := by
   refine differentiableOn_tsum_of_summable_norm (F := regularTerm τ) (summable_majorant hτ)
@@ -148,6 +163,7 @@ private lemma differentiableOn_regularPart {τ : ℂ} (hτ : 0 < τ.im) :
     have h := (sineLowerBound_pos hτ).trans_le (sineLowerBound_le hτ (le_of_lt ht) hn)
     exact norm_pos_iff.mp h
 
+/-- Translate any point within half a period of the real axis. -/
 private theorem exists_central_translate {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
     ∃ j : ℤ, |(t - j * τ).im| ≤ 1 / 2 * τ.im := by
   refine ⟨round (t.im / τ.im), ?_⟩
@@ -161,24 +177,30 @@ private theorem exists_central_translate {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) 
 
 open DLMF.Elliptic
 
+/-- Exponential multiplier for translation by j periods. -/
 private def multiplier (τ : ℂ) (j : ℤ) (t : ℂ) : ℂ :=
   cexp (-(π * I * τ * j ^ 2) - 2 * π * I * j * t)
 
+/-- The exponential translation multiplier never vanishes. -/
 private lemma multiplier_ne_zero (τ : ℂ) (j : ℤ) (t : ℂ) : multiplier τ j t ≠ 0 :=
   Complex.exp_ne_zero _
 
+/-- The square of each integer sign factor is one. -/
 private lemma sign_sq (m : ℤ) : ((-1 : ℂ) ^ m) ^ 2 = 1 := by
   rcases Int.even_or_odd m with hm | hm <;> simp [hm.neg_one_zpow]
 
+/-- Each integer sign factor is its own inverse. -/
 private lemma sign_inv (m : ℤ) : (((-1 : ℂ) ^ m)⁻¹) = (-1 : ℂ) ^ m :=
   inv_eq_of_mul_eq_one_left (by simpa only [pow_two] using sign_sq m)
 
+/-- Passing to the natural absolute value preserves the parity sign. -/
 private lemma sign_natAbs (m : ℤ) : (-1 : ℂ) ^ m.natAbs = (-1 : ℂ) ^ m := by
   cases m with
   | ofNat m => simp
   | negSucc m =>
     rw [Int.natAbs_negSucc, zpow_negSucc, ← inv_pow, inv_neg, inv_one]
 
+/-- Transformation of a summand under a lattice translation. -/
 private lemma term_add_lattice (τ : ℂ) (m j n : ℤ) (t : ℂ) :
     term τ n (t + (m + j * τ)) =
       (-1 : ℂ) ^ m * multiplier τ j t * term τ (n + j) t := by
@@ -198,6 +220,7 @@ private lemma term_add_lattice (τ : ℂ) (m j n : ℤ) (t : ℂ) :
   simp only [div_eq_mul_inv, mul_inv_rev, sign_inv]
   ring
 
+/-- Reflection negates the summand with opposite index. -/
 private lemma term_neg (τ : ℂ) (n : ℤ) (t : ℂ) : term τ n (-t) = -term τ (-n) t := by
   rw [term, term, ← div_neg]
   congr 1
@@ -210,12 +233,14 @@ private lemma term_neg (τ : ℂ) (n : ℤ) (t : ℂ) : term τ n (-t) = -term �
     push_cast
     ring
 
+/-- Transformation of the full series under lattice translation. -/
 private lemma series_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
     series τ (t + (m + j * τ)) = (-1 : ℂ) ^ m * multiplier τ j t * series τ t := by
   simp only [series, term_add_lattice, tsum_mul_left]
   congr 1
   exact (Equiv.addRight j).tsum_eq fun n => term τ n t
 
+/-- Summability of Watson’s bilateral series. -/
 private lemma summable_term {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
     Summable fun n : ℤ => term τ n t := by
   obtain ⟨j, hj⟩ := exists_central_translate hτ t
@@ -225,6 +250,7 @@ private lemma summable_term {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
   simp_rw [ht]
   exact ((Equiv.addRight j).summable_iff.mpr h).mul_left _
 
+/-- Cancellation of the noncentral terms at zero. -/
 private lemma regularPart_zero (τ : ℂ) : regularPart τ 0 = 0 := by
   have ht (n : ℤ) : regularTerm τ n 0 = -regularTerm τ (-n) 0 := by
     by_cases hn : n = 0
@@ -238,15 +264,20 @@ private lemma regularPart_zero (τ : ℂ) : regularPart τ 0 = 0 := by
       ((Equiv.neg ℤ).tsum_eq (fun n => regularTerm τ n 0))
   linear_combination h / 2
 
+/-- First theta function evaluated at πt. -/
 private def thetaDenominator (τ t : ℂ) : ℂ := jacobiThetaOneTau (π * t) τ
 
+/-- Product of the second theta constant and the third and fourth theta values at πt. -/
 private def thetaNumerator (τ t : ℂ) : ℂ :=
   jacobiThetaTwoNullTau τ * jacobiThetaThreeTau (π * t) τ * jacobiThetaFourTau (π * t) τ
 
+/-- Theta quotient in Watson’s expansion. -/
 private def quotient (τ t : ℂ) : ℂ := thetaNumerator τ t / thetaDenominator τ t
 
+/-- Difference of the series and the quotient divided by the first theta function. -/
 private def comparison (τ t : ℂ) : ℂ := (series τ t - quotient τ t) / thetaDenominator τ t
 
+/-- The first theta denominator vanishes precisely on the period lattice. -/
 private lemma thetaDenominator_eq_zero_iff {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
     thetaDenominator τ t = 0 ↔ ∃ m j : ℤ, t = m + j * τ := by
   rw [thetaDenominator, (jacobiThetaTau_eq_zero_iff hτ _).1]
@@ -257,6 +288,7 @@ private lemma thetaDenominator_eq_zero_iff {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ
   · rintro ⟨m, j, rfl⟩
     exact ⟨m, j, mul_comm _ _⟩
 
+/-- Lattice translation formula for the first theta denominator. -/
 private lemma thetaDenominator_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
     thetaDenominator τ (t + (m + j * τ)) =
       (-1 : ℂ) ^ (m + j) * multiplier τ j t * thetaDenominator τ t := by
@@ -268,6 +300,7 @@ private lemma thetaDenominator_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
   simp only [thetaDenominator, show (π : ℂ) * (t + (m + j * τ)) =
     π * t + (m + j * τ) * π by ring, jacobiThetaOneTau_add_lattice, hm, mul_assoc]
 
+/-- Lattice translation formula for the product in the numerator. -/
 private lemma thetaNumerator_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
     thetaNumerator τ (t + (m + j * τ)) =
       (-1 : ℂ) ^ j * multiplier τ j t ^ 2 * thetaNumerator τ t := by
@@ -281,6 +314,7 @@ private lemma thetaNumerator_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
     jacobiThetaFourTau_add_lattice, hm]
   ring
 
+/-- Lattice translation formula for Watson’s theta quotient. -/
 private lemma quotient_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
     quotient τ (t + (m + j * τ)) = (-1 : ℂ) ^ m * multiplier τ j t * quotient τ t := by
   rw [quotient, thetaNumerator_add_lattice, thetaDenominator_add_lattice, quotient,
@@ -294,6 +328,7 @@ private lemma quotient_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
         (((-1 : ℂ) ^ j) ^ 2 * (multiplier τ j t * (multiplier τ j t)⁻¹)) := by ring
     _ = _ := by rw [hm₁, hm₂, mul_one, mul_one]
 
+/-- The comparison function transforms by a sign under lattice translations. -/
 private lemma comparison_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
     comparison τ (t + (m + j * τ)) = (-1 : ℂ) ^ j * comparison τ t := by
   rw [comparison, series_add_lattice, quotient_add_lattice, ← mul_sub,
@@ -306,13 +341,16 @@ private lemma comparison_add_lattice (τ : ℂ) (m j : ℤ) (t : ℂ) :
         (((-1 : ℂ) ^ m) ^ 2 * (multiplier τ j t * (multiplier τ j t)⁻¹)) := by ring
     _ = _ := by rw [hm₁, hm₂, mul_one, mul_one]
 
+/-- Central sine denominator sin(πt). -/
 private def sineDenominator (t : ℂ) : ℂ := sin (π * t)
 
+/-- Analyticity of the first theta denominator. -/
 private lemma analyticAt_thetaDenominator {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
     AnalyticAt ℂ (thetaDenominator τ) t :=
   ((differentiable_jacobiThetaTau 1 hτ).comp
     (differentiable_id.const_mul (π : ℂ))).analyticAt t
 
+/-- Analyticity of the product in the numerator. -/
 private lemma analyticAt_thetaNumerator {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
     AnalyticAt ℂ (thetaNumerator τ) t := by
   have h₃ := ((differentiable_jacobiThetaTau 3 hτ).comp
@@ -321,10 +359,12 @@ private lemma analyticAt_thetaNumerator {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
     (differentiable_id.const_mul (π : ℂ))).analyticAt t
   exact (analyticAt_const.mul h₃).mul h₄
 
+/-- Analyticity of the regular part inside the strip. -/
 private lemma analyticAt_regularPart {τ t : ℂ} (hτ : 0 < τ.im) (ht : t ∈ centralStrip τ) :
     AnalyticAt ℂ (regularPart τ) t :=
   (differentiableOn_regularPart hτ).analyticAt ((isOpen_centralStrip τ).mem_nhds ht)
 
+/-- Nonvanishing of the theta denominator implies nonvanishing of the sine denominator. -/
 private lemma sineDenominator_ne_zero_of_theta {τ t : ℂ} (hτ : 0 < τ.im)
     (ht : thetaDenominator τ t ≠ 0) : sineDenominator t ≠ 0 := by
   intro h
@@ -336,6 +376,7 @@ private lemma sineDenominator_ne_zero_of_theta {τ t : ℂ} (hτ : 0 < τ.im)
   push_cast
   linear_combination hm
 
+/-- Analyticity of the series away from the lattice. -/
 private lemma analyticAt_series {τ t : ℂ} (hτ : 0 < τ.im)
     (ht : thetaDenominator τ t ≠ 0) : AnalyticAt ℂ (series τ) t := by
   obtain ⟨j, hj⟩ := exists_central_translate hτ t
@@ -364,16 +405,19 @@ private lemma analyticAt_series {τ t : ℂ} (hτ : 0 < τ.im)
   rw [e]
   exact congrArg (multiplier τ j (v s) * ·) hstrip.symm
 
+/-- Analyticity of the comparison function away from the lattice. -/
 private lemma analyticAt_comparison {τ t : ℂ} (hτ : 0 < τ.im)
     (ht : thetaDenominator τ t ≠ 0) : AnalyticAt ℂ (comparison τ) t :=
   ((analyticAt_series hτ ht).sub
     ((analyticAt_thetaNumerator hτ t).div (analyticAt_thetaDenominator hτ t) ht)).div
       (analyticAt_thetaDenominator hτ t) ht
 
+/-- Factor a function vanishing at zero using its divided difference. -/
 private lemma factor_dslope_zero {f : ℂ → ℂ} (hf : f 0 = 0) (t : ℂ) :
     f t = t * dslope f 0 t := by
   simpa only [sub_zero, hf, smul_eq_mul] using (sub_smul_dslope f 0 t).symm
 
+/-- The divided difference at zero of an odd function is even. -/
 private lemma dslope_even_of_odd {f : ℂ → ℂ} (hf : Function.Odd f) :
     Function.Even (dslope f 0) := by
   intro t
@@ -384,6 +428,7 @@ private lemma dslope_even_of_odd {f : ℂ → ℂ} (hf : Function.Odd f) :
     h0, hf t]
   simp
 
+/-- The central sine denominator has derivative π at zero. -/
 private lemma sineDenominator_hasDerivAt_zero :
     HasDerivAt sineDenominator (π : ℂ) 0 := by
   change HasDerivAt (fun t : ℂ => sin (π * t)) (π : ℂ) 0
@@ -391,6 +436,7 @@ private lemma sineDenominator_hasDerivAt_zero :
     (Complex.hasDerivAt_sin 0).comp_of_eq 0 (hasDerivAt_const_mul (x := (0 : ℂ)) π)
       (by simp)
 
+/-- Derivative of the first theta denominator at zero. -/
 private lemma thetaDenominator_hasDerivAt_zero {τ : ℂ} (hτ : 0 < τ.im) :
     HasDerivAt (thetaDenominator τ) (π * thetaNumerator τ 0) 0 := by
   have hd := ((differentiable_jacobiThetaTau 1 hτ) 0).hasDerivAt
@@ -402,17 +448,20 @@ private lemma thetaDenominator_hasDerivAt_zero {τ : ℂ} (hτ : 0 < τ.im) :
   change HasDerivAt (fun t : ℂ => jacobiThetaTau 1 (π * t) τ) (π * thetaNumerator τ 0) 0
   simpa only [Function.comp_def, mul_comm (thetaNumerator τ 0) (π : ℂ)] using he
 
+/-- The theta numerator does not vanish at zero. -/
 private lemma thetaNumerator_zero_ne_zero {τ : ℂ} (hτ : 0 < τ.im) :
     thetaNumerator τ 0 ≠ 0 := by
   obtain ⟨h₂, h₃, h₄⟩ := jacobiThetaNullTau_ne_zero hτ
   simpa [thetaNumerator] using mul_ne_zero (mul_ne_zero h₂ h₃) h₄
 
+/-- The derivative of an even function vanishes at zero. -/
 private lemma deriv_zero_of_even {f : ℂ → ℂ} (hf : Function.Even f) : deriv f 0 = 0 := by
   have h := iteratedDeriv_comp_neg 1 f 0
   have he : (fun x => f (-x)) = f := funext hf
   simp only [iteratedDeriv_one, he, neg_zero, pow_one, smul_eq_mul, neg_one_mul] at h
   exact CharZero.eq_neg_self_iff.mp h
 
+/-- Construct an analytic germ representing the comparison on a punctured neighborhood. -/
 private lemma exists_analyticAt_comparison_germ {τ : ℂ} (hτ : 0 < τ.im) :
     ∃ G : ℂ → ℂ, AnalyticAt ℂ G 0 ∧ comparison τ =ᶠ[𝓝[≠] 0] G := by
   let a := dslope sineDenominator 0
@@ -475,6 +524,7 @@ private lemma exists_analyticAt_comparison_germ {τ : ℂ} (hτ : 0 < τ.im) :
   change R t / (t * b t) = _
   rw [hR_t, mul_div_mul_left _ _ ht₀]
 
+/-- Meromorphicity and order bound for the comparison function. -/
 private lemma meromorphicAt_and_order_comparison {τ : ℂ} (hτ : 0 < τ.im) (t : ℂ) :
     MeromorphicAt (comparison τ) t ∧ 0 ≤ meromorphicOrderAt (comparison τ) t := by
   by_cases ht : thetaDenominator τ t = 0
@@ -501,6 +551,7 @@ private lemma meromorphicAt_and_order_comparison {τ : ℂ} (hτ : 0 < τ.im) (t
   · have h := analyticAt_comparison hτ ht
     exact ⟨h.meromorphicAt, h.meromorphicOrderAt_nonneg⟩
 
+/-- The comparison function vanishes identically. -/
 private lemma comparison_eq_zero {τ t : ℂ} (hτ : 0 < τ.im)
     (ht : thetaDenominator τ t ≠ 0) : comparison τ t = 0 := by
   have hind : LinearIndependent ℝ ![(1 : ℂ), 2 * τ] := by
@@ -531,6 +582,7 @@ private lemma comparison_eq_zero {τ t : ℂ} (hτ : 0 < τ.im)
   rw [hc₂, hc₁] at hs
   exact hc₁.trans (CharZero.eq_neg_self_iff.mp hs)
 
+/-- Watson’s bilateral series sums to the theta quotient. -/
 private lemma hasSum_term {τ t : ℂ} (hτ : 0 < τ.im) (ht : thetaDenominator τ t ≠ 0) :
     HasSum (fun n => term τ n t) (quotient τ t) := by
   have he : series τ t = quotient τ t := by
@@ -538,6 +590,7 @@ private lemma hasSum_term {τ t : ℂ} (hτ : 0 < τ.im) (ht : thetaDenominator 
     exact (div_eq_zero_iff.mp (comparison_eq_zero hτ ht)).resolve_right ht
   exact he ▸ (summable_term hτ t).hasSum
 
+/-- Identify the original summand after reversing the integer index. -/
 private lemma original_term_eq_neg (τ t : ℂ) (n : ℤ) :
     let z := π * t + π / 2
     let q := cexp (π * I * τ)

@@ -25,8 +25,10 @@ open scoped Topology
 
 namespace DLMF.WaveEquation
 
+/-- Cutoff used to smooth the penalty for negative values. -/
 private def negativeCutoff (f : ℝ → ℝ) (x : ℝ) : ℝ := if x ≤ 0 then f x else 0
 
+/-- Derivative of the cutoff. -/
 private theorem hasDerivAt_negativeCutoff {f f' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (h₀ : f 0 = 0) (h₀' : f' 0 = 0) (x : ℝ) :
     HasDerivAt (negativeCutoff f) (negativeCutoff f' x) x := by
@@ -55,6 +57,7 @@ private theorem hasDerivAt_negativeCutoff {f f' : ℝ → ℝ}
     filter_upwards [Ioi_mem_nhds hx] with y hy
     exact ite_eq_right hy.not_ge
 
+/-- The cutoff is continuous. -/
 private theorem continuous_negativeCutoff {f : ℝ → ℝ} (hf : Continuous f) (h₀ : f 0 = 0) :
     Continuous (negativeCutoff f) := by
   apply continuous_iff_continuousAt.mpr
@@ -75,19 +78,26 @@ private theorem continuous_negativeCutoff {f : ℝ → ℝ} (hf : Continuous f) 
     filter_upwards [Ioi_mem_nhds hx] with y hy
     exact (ite_eq_right hy.not_ge).symm
 
+/-- Penalty formula on the negative half-line. -/
 private def negativePenaltyRaw (x : ℝ) : ℝ := x ^ 2 - 1 + (1 + x ^ 2)⁻¹
 
+/-- First derivative formula on the negative half-line. -/
 private def negativePenaltyRawDeriv (x : ℝ) : ℝ := 2 * x - (2 * x) / (1 + x ^ 2) ^ 2
 
+/-- Second derivative formula on the negative half-line. -/
 private def negativePenaltyRawSecond (x : ℝ) : ℝ :=
   2 - 2 / (1 + x ^ 2) ^ 2 + 8 * x ^ 2 / (1 + x ^ 2) ^ 3
 
+/-- Penalty vanishing on nonnegative arguments. -/
 private def negativePenalty : ℝ → ℝ := negativeCutoff negativePenaltyRaw
 
+/-- First derivative of the extended penalty. -/
 private def negativePenaltyDeriv : ℝ → ℝ := negativeCutoff negativePenaltyRawDeriv
 
+/-- Second derivative of the extended penalty. -/
 private def negativePenaltySecond : ℝ → ℝ := negativeCutoff negativePenaltyRawSecond
 
+/-- The extended penalty has its prescribed derivative across zero. -/
 private theorem hasDerivAt_negativePenalty (x : ℝ) :
     HasDerivAt negativePenalty (negativePenaltyDeriv x) x := by
   refine hasDerivAt_negativeCutoff (fun y => ?_) (by norm_num [negativePenaltyRaw])
@@ -101,6 +111,7 @@ private theorem hasDerivAt_negativePenalty (x : ℝ) :
   simp only [negativePenaltyRawDeriv, Nat.cast_ofNat]
   ring
 
+/-- The extended derivative is differentiable across zero. -/
 private theorem hasDerivAt_negativePenaltyDeriv (x : ℝ) :
     HasDerivAt negativePenaltyDeriv (negativePenaltySecond x) x := by
   refine hasDerivAt_negativeCutoff (fun y => ?_) (by norm_num [negativePenaltyRawDeriv])
@@ -116,6 +127,7 @@ private theorem hasDerivAt_negativePenaltyDeriv (x : ℝ) :
   field_simp [hne]
   ring
 
+/-- The second derivative of the penalty is continuous. -/
 private theorem continuous_negativePenaltySecond : Continuous negativePenaltySecond :=
   continuous_negativeCutoff
     (by
@@ -125,16 +137,19 @@ private theorem continuous_negativePenaltySecond : Continuous negativePenaltySec
       fun_prop (disch := assumption))
     (by norm_num [negativePenaltyRawSecond])
 
+/-- Alternative expression for the negative-side formula. -/
 private theorem negativePenaltyRaw_eq (x : ℝ) :
     negativePenaltyRaw x = x ^ 4 / (1 + x ^ 2) := by
   dsimp only [negativePenaltyRaw]
   field_simp [show 1 + x ^ 2 ≠ 0 by positivity]
   ring
 
+/-- The penalty is everywhere nonnegative. -/
 private theorem negativePenalty_nonneg (x : ℝ) : 0 ≤ negativePenalty x := by
   rw [negativePenalty, negativeCutoff, negativePenaltyRaw_eq]
   split_ifs <;> positivity
 
+/-- The penalty is bounded by the square of its argument. -/
 private theorem negativePenalty_le_sq (x : ℝ) : negativePenalty x ≤ x ^ 2 := by
   rw [negativePenalty, negativeCutoff]
   split_ifs
@@ -144,6 +159,7 @@ private theorem negativePenalty_le_sq (x : ℝ) : negativePenalty x ≤ x ^ 2 :=
     linarith
   · positivity
 
+/-- The penalty detects precisely the nonnegative half-line by its zero set. -/
 private theorem negativePenalty_eq_zero_iff (x : ℝ) : negativePenalty x = 0 ↔ 0 ≤ x := by
   rw [negativePenalty, negativeCutoff, negativePenaltyRaw_eq]
   rcases lt_trichotomy x 0 with hx | rfl | hx
@@ -155,12 +171,14 @@ private theorem negativePenalty_eq_zero_iff (x : ℝ) : negativePenalty x = 0 �
   · norm_num
   · simp [hx.not_ge, hx.le]
 
+/-- The first derivative vanishes on nonnegative inputs. -/
 private theorem negativePenaltyDeriv_eq_zero_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
     negativePenaltyDeriv x = 0 := by
   rcases hx.lt_or_eq with h | rfl
   · simp [negativePenaltyDeriv, negativeCutoff, h.not_ge]
   · norm_num [negativePenaltyDeriv, negativeCutoff, negativePenaltyRawDeriv]
 
+/-- Nonnegativity of the second derivative gives convexity. -/
 private theorem negativePenaltySecond_nonneg (x : ℝ) : 0 ≤ negativePenaltySecond x := by
   rw [negativePenaltySecond, negativeCutoff]
   split_ifs

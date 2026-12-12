@@ -332,7 +332,8 @@ theorem factorial_ratio_mul_sq_ferrersPNat_re_le_one {n m : ℕ} (hmn : m ≤ n)
   have he : Y m = sphericalHarmonicNonneg n m θ 0 := by
     simp [Y, sphericalHarmonic_def, Nat.not_lt_of_ge hmn]
   rw [he, sphericalHarmonicNonneg_def, ofReal_zero, mul_zero, exp_zero, mul_one, hcos, norm_mul,
-    norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt (by positivity)] at hle
+    norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow,
+      Real.sq_sqrt (by positivity)] at hle
   have hratio : 0 ≤ (((n - m).factorial : ℝ) / (n + m).factorial) := by positivity
   have hfact : (((n - m).factorial : ℝ) * (2 * (n : ℝ) + 1) /
       (4 * π * (n + m).factorial)) = V * (((n - m).factorial : ℝ) / (n + m).factorial) := by

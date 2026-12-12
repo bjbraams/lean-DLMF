@@ -578,7 +578,7 @@ theorem IntegratedStruve.quotient_bounds {τ : ℝ} (hτ0 : 0 < τ) :
   linarith
 
 /-- Integrability of the remainder integrand `e^{-xτ}(1 - (1+τ²)^{-1/2})/τ` on `(0, ∞)`. -/
-theorem IntegratedStruve.remainder_integrable {x : ℝ} (hx : 0 < x) :
+theorem IntegratedStruve.integrable_remainder {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun τ : ℝ => Real.exp (-(x * τ)) * ((1 - 1 / Real.sqrt (1 + τ ^ 2)) / τ))
       (Ioi 0) := by
   have hS : ∀ τ : ℝ, 0 < Real.sqrt (1 + τ ^ 2) := fun τ => Real.sqrt_pos.2 (by positivity)
@@ -603,7 +603,7 @@ theorem IntegratedStruve.remainder_ofReal {x : ℝ} (hx : 0 < x) :
   have hsplit : ∫ τ in Ioi (0 : ℝ), (1 / Real.sqrt (1 + τ ^ 2)) * ((1 - Real.exp (-(x * τ))) / τ) =
       (∫ τ in Ioi (0 : ℝ), (1 / Real.sqrt (1 + τ ^ 2) - Real.exp (-(x * τ))) / τ) +
         ∫ τ in Ioi (0 : ℝ), Real.exp (-(x * τ)) * ((1 - 1 / Real.sqrt (1 + τ ^ 2)) / τ) := by
-    rw [← integral_add i1 (IntegratedStruve.remainder_integrable hx)]
+    rw [← integral_add i1 (IntegratedStruve.integrable_remainder hx)]
     refine setIntegral_congr_fun measurableSet_Ioi fun τ _ => ?_
     ring
   rw [IntegratedStruve.primitive_ofReal hx, hsplit, e1,
@@ -622,7 +622,7 @@ theorem IntegratedStruve.tendsto_ofReal :
     rw [IntegratedStruve.remainder_ofReal hx, norm_real, Real.norm_eq_abs]
     have hle : ∫ τ in Ioi (0 : ℝ), Real.exp (-(x * τ)) * ((1 - 1 / Real.sqrt (1 + τ ^ 2)) / τ) ≤
         ∫ τ in Ioi (0 : ℝ), Real.exp ((-x) * τ) := by
-      refine setIntegral_mono_on (IntegratedStruve.remainder_integrable hx)
+      refine setIntegral_mono_on (IntegratedStruve.integrable_remainder hx)
         (by simpa [neg_mul] using exp_neg_integrableOn_Ioi 0 hx) measurableSet_Ioi fun τ hτ => ?_
       obtain ⟨_, hq⟩ := IntegratedStruve.quotient_bounds (show (0 : ℝ) < τ from hτ)
       rw [neg_mul]

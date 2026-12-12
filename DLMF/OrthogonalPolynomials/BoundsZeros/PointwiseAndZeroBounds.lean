@@ -522,7 +522,7 @@ theorem jacobi_turan {α β x : ℝ} (hα : -1 < α) (hαβ : α ≤ β) (hx : |
 /-- Turán's inequality for Laguerre polynomials, via the identity
 `(n+2)Δₙ = (L_{n+1} - Lₙ)² + (n+α)Δ_{n-1}` for `Δₙ = L_{n+1}² - Lₙ L_{n+2}`.
 This is stronger than DLMF, which assumes `0 ≤ x`; the inequality holds for all real `x`. -/
-@[dlmf 18.14.E12]
+@[dlmf 18.14.E12 "stronger than DLMF: all real x"]
 theorem laguerrePolynomialL_turan' {α x : ℝ} (hα : 0 ≤ α) (n : ℕ) :
     (laguerrePolynomialL α (n + 1) x).re ^ 2 ≥ (laguerrePolynomialL α n x).re
         * (laguerrePolynomialL α (n + 2) x).re := by
@@ -692,6 +692,7 @@ namespace JacobiWeights
 open Set MeasureTheory
 open scoped ComplexOrder
 
+/-- The real Jacobi polynomial with first parameter zero takes value one at the right endpoint. -/
 private theorem jacobiRealPolynomial_zero_first_eval_one (β : ℝ) (n : ℕ) :
     (jacobiRealPolynomial 0 β n).eval 1 = 1 := by
   have h := eval_jacobiRealPolynomial (by norm_num : (-1 : ℝ) < 0) β n 1
@@ -699,6 +700,7 @@ private theorem jacobiRealPolynomial_zero_first_eval_one (β : ℝ) (n : ℕ) :
     DLMF.Hypergeometric.pochhammer_nat_one, div_self (by exact_mod_cast n.factorial_ne_zero)] at h
   exact_mod_cast h
 
+/-- With first parameter zero the Jacobi polynomial is orthogonal to lower-degree polynomials. -/
 private theorem integral_jacobi_zero_first_mul_of_degree_lt {β : ℝ} (hβ : -1 < β)
     (n : ℕ) {q : ℝ[X]} (hq : q.degree < (jacobiRealPolynomial 0 β n).degree) :
     ∫ y in (-1 : ℝ)..1, ((1 + y) / 2) ^ β * (jacobiRealPolynomial 0 β n).eval y * q.eval y = 0 := by
@@ -727,6 +729,8 @@ private theorem integral_jacobi_zero_first_mul_of_degree_lt {β : ℝ} (hβ : -1
     _ = 0 := by rw [ho, mul_zero]
 
 set_option maxHeartbeats 1500000 in
+/-- For `β ≥ 0` and `|x| ≤ 1` the Jacobi polynomial with parameters `0, β` has norm at most one
+after weighting by `((1+x)/2)^(β/2)`. -/
 private theorem jacobi_zero_first_weighted_bound {β x : ℝ} (hβ : 0 ≤ β) (hx : |x| ≤ 1) (n : ℕ) :
     ((1 + x) / 2) ^ (β / 2) * ‖jacobiPolynomialP 0 β n x‖ ≤ 1 := by
   have h0 : (-1 : ℝ) < 0 := by norm_num
@@ -777,6 +781,7 @@ private theorem jacobi_zero_first_weighted_bound {β x : ℝ} (hβ : 0 ≤ β) (
   rw [mul_pow, ← Real.rpow_mul_natCast hb (β / 2) 2, sq_abs]
   simpa only [Nat.cast_ofNat, div_mul_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), one_pow, w] using h
 
+/-- A nonnegative real initial value gives a nonnegative complex rising factorial. -/
 private theorem pochhammer_ofReal_nonneg {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
     0 ≤ pochhammer (a : ℂ) n := by
   induction n with
@@ -786,15 +791,19 @@ private theorem pochhammer_ofReal_nonneg {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
     apply mul_nonneg ih
     exact_mod_cast (show 0 ≤ a + (n : ℝ) by positivity)
 
+/-- A positive real initial value gives a positive complex rising factorial. -/
 private theorem pochhammer_ofReal_pos {a : ℝ} (ha : 0 < a) (n : ℕ) :
     0 < pochhammer (a : ℂ) n := by
   obtain ⟨r, hr, h⟩ := exists_pochhammer_ofReal_eq ha n
   exact h ▸ (RCLike.ofReal_pos (K := ℂ)).mpr hr
 
+/-- Division preserves nonnegativity in the real cone of the complex numbers. -/
 private theorem div_nonneg_complex {a b : ℂ} (ha : 0 ≤ a) (hb : 0 < b) : 0 ≤ a / b := by
   rw [div_eq_mul_inv]
   exact mul_nonneg ha (RCLike.inv_pos_of_pos hb).le
 
+/-- Jacobi polynomials with `α, β ≥ 0` expand with nonnegative coefficients in the family with
+parameters `0, β`. -/
 private theorem exists_nonneg_jacobi_zero_first_connection {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (n : ℕ) : ∃ coeff : ℕ → ℂ, (∀ k, 0 ≤ coeff k) ∧ ∀ z : ℂ,
       jacobiPolynomialP α β n z =

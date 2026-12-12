@@ -40,6 +40,7 @@ namespace DLMF.Statistical
 
 /-! ## The normalized vertical integral -/
 
+/-- Write the exponential of the symmetric phase as a product of complex powers. -/
 private theorem betaSymmetricPhase_exp_eq_cpow {s t : ℝ} (hs : 0 < s) (hs1 : s < 1)
     {z : ℂ} (hz : 0 < z.re) (hz1 : z.re < 1) :
     exp ((t : ℂ) * betaSymmetricPhase s z) =
@@ -67,6 +68,7 @@ private theorem betaSymmetricPhase_exp_eq_cpow {s t : ℝ} (hs : 0 < s) (hs1 : s
   push_cast
   ring
 
+/-- Vertical contour representation of the regularized incomplete beta function. -/
 private theorem betaSymmetricSaddleVertical {s t x c : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (ht : 0 < t) (hx : 0 < x) (hxc : x < c) (hc1 : c < 1) :
     let F (y : ℝ) := let z : ℂ := c + y * I
@@ -119,6 +121,7 @@ private theorem betaSymmetricSaddleVertical {s t x c : ℝ} (hs : 0 < s) (hs1 : 
 
 /-! ## The local quadratic contour -/
 
+/-- Relative error bound for the quadratic approximation to the saddle phase. -/
 private theorem betaSymmetricPhase_quadratic_bound {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     let α := Real.sqrt (s * (1 - s))
     ∀ᶠ z : ℂ in 𝓝 (s : ℂ),
@@ -160,6 +163,7 @@ private theorem betaSymmetricPhase_quadratic_bound {s : ℝ} (hs : 0 < s) (hs1 :
   rw [he, div_eq_mul_one_div, ← hDs, ← mul_sub, norm_mul, norm_pow, div_eq_mul_one_div]
   exact mul_le_mul_of_nonneg_left h (by positivity)
 
+/-- Relative error bound for the linear approximation to the inverse phase. -/
 private theorem betaSymmetricSaddleInverse_linear_bound {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     let α := Real.sqrt (s * (1 - s))
     ∀ᶠ u : ℂ in 𝓝 (0 : ℂ),
@@ -173,6 +177,7 @@ private theorem betaSymmetricSaddleInverse_linear_bound {s : ℝ} (hs : 0 < s) (
   filter_upwards [hError] with u h
   simpa only [sub_zero, hg.value, smul_eq_mul, mul_comm u _] using h
 
+/-- Local upper bound for the real part of the symmetric phase. -/
 private theorem betaSymmetricPhase_re_bound {s α r : ℝ} {z : ℂ}
     (hα : 0 < α) (hr : 0 < r)
     (hRe : |z.re - s| ≤ 5 * α * r / 16)
@@ -207,8 +212,10 @@ private theorem betaSymmetricPhase_re_bound {s α r : ℝ} {z : ℂ}
     linarith [sq_nonneg (α * r)]
   linarith
 
+/-- Translate the integration line down by one quarter of the radius. -/
 private def betaSaddleShift (r v : ℝ) : ℂ := (v : ℂ) - I * (r / 4 : ℝ)
 
+/-- Norm estimate for the translated saddle coordinate. -/
 private theorem norm_betaSaddleShift_le {r v : ℝ} (hr : 0 < r) (hv : v ∈ Icc (-r) r) :
     ‖betaSaddleShift r v‖ ≤ 5 * r / 4 := by
   have H := norm_sub_le (v : ℂ) (I * (r / 4 : ℝ))
@@ -218,6 +225,7 @@ private theorem norm_betaSaddleShift_le {r v : ℝ} (hr : 0 < r) (hv : v ∈ Icc
   rw [Real.norm_eq_abs] at H
   linarith [(abs_le.2 hv : |v| ≤ r)]
 
+/-- Bounds on the components of the translated coordinate. -/
 private theorem betaSaddleShift_re_im_bounds {s r α v : ℝ} (hα : 0 < α) (hr : 0 < r)
     (hv : v ∈ Icc (-r) r) (g : ℂ → ℂ)
     (hg : ‖g (betaSaddleShift r v) - s - I * (α : ℂ) * betaSaddleShift r v‖ ≤
@@ -240,6 +248,7 @@ private theorem betaSaddleShift_re_im_bounds {s r α v : ℝ} (hα : 0 < α) (hr
     simp [betaSaddleShift, mul_re, mul_im]
   exact ⟨hre ▸ (abs_re_le_norm e).trans he, him ▸ (abs_im_le_norm e).trans he⟩
 
+/-- Bound the imaginary displacement of the shifted line. -/
 private theorem abs_im_betaSaddleShift_bound {r α v : ℝ} (hα : 0 < α)
     (hv : |v| = r) (g : ℂ → ℂ)
     (hg : |(g (betaSaddleShift r v)).im - α * v| ≤ α * r / 16) :
@@ -249,6 +258,7 @@ private theorem abs_im_betaSaddleShift_bound {r α v : ℝ} (hα : 0 < α)
   rw [abs_mul, abs_of_pos hα, hv] at H
   exact ⟨by linarith [(abs_le.mp (H.trans hg)).1], by linarith [(abs_le.mp (H.trans hg)).2]⟩
 
+/-- Collect the local estimates for the saddle phase and its inverse. -/
 private theorem betaSaddlePhase_local_data {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     ∃ r > (0 : ℝ),
@@ -345,18 +355,23 @@ private theorem betaSaddlePhase_local_data {s x : ℝ} (hs : 0 < s) (hs1 : s < 1
 
 /-! ## Bounds for the vertical line and connecting segments -/
 
+/-- Vertical line through the real abscissa c. -/
 private def betaSaddleVertical (c y : ℝ) : ℂ := (c : ℂ) + y * I
 
+/-- The vertical line has constant real part c. -/
 @[simp] private theorem betaSaddleVertical_re (c y : ℝ) : (betaSaddleVertical c y).re = c := by
   simp [betaSaddleVertical, mul_re]
 
+/-- The imaginary part of the vertical line equals its height. -/
 @[simp] private theorem betaSaddleVertical_im (c y : ℝ) : (betaSaddleVertical c y).im = y := by
   simp [betaSaddleVertical, mul_im]
 
+/-- Express a point using its real and imaginary coordinates. -/
 private theorem betaSaddleVertical_re_im (z : ℂ) : betaSaddleVertical z.re z.im = z := by
   apply Complex.ext <;> simp only [betaSaddleVertical_re, betaSaddleVertical_im]
 
-private theorem betaSymmetricPhase_re_vertical_antitone {s c y₁ y₂ : ℝ}
+/-- The real phase decreases with height along the vertical line. -/
+private theorem antitone_betaSymmetricPhase_re_vertical {s c y₁ y₂ : ℝ}
     (hs : 0 < s) (hs1 : s < 1) (hc : 0 < c) (hc1 : c < 1)
     (hy : |y₁| ≤ |y₂|) :
     (betaSymmetricPhase s (betaSaddleVertical c y₂)).re ≤
@@ -396,9 +411,11 @@ private theorem betaSymmetricPhase_re_vertical_antitone {s c y₁ y₂ : ℝ}
     ofReal_im, neg_zero, zero_mul, sub_zero, one_re, sub_im, one_im, sub_self]
   linarith
 
+/-- Exponential saddle kernel with a simple pole at x. -/
 private def betaSaddleKernel (s x t : ℝ) (z : ℂ) : ℂ :=
   exp ((t : ℂ) * betaSymmetricPhase s z) / (z - x)
 
+/-- Analyticity of the saddle kernel away from the pole and branch cuts. -/
 private theorem analyticAt_betaSaddleKernel {s x t : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) {z : ℂ} (hz : z.re ∈ Ioo x 1) :
     AnalyticAt ℂ (betaSaddleKernel s x t) z := by
@@ -426,6 +443,7 @@ private theorem analyticAt_betaSaddleKernel {s x t : ℝ} (hs : 0 < s) (hs1 : s 
     exact (sub_pos.mpr hz.1).ne' H
   exact ((analyticAt_const.mul hΦ).cexp').div (analyticAt_id.sub analyticAt_const) hne
 
+/-- Existence of a primitive of the saddle kernel on the deformation region. -/
 private theorem isExactOn_betaSaddleKernel {s x t : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     IsExactOn (betaSaddleKernel s x t) (Complex.re ⁻¹' Ioo x 1) := by
@@ -439,16 +457,19 @@ private theorem isExactOn_betaSaddleKernel {s x t : ℝ} (hs : 0 < s) (hs1 : s <
     (hconv.starConvex hmem) (fun z hz =>
       (analyticAt_betaSaddleKernel (t := t) hs hs1 hx hz).differentiableAt.differentiableWithinAt)
 
+/-- Derivative of the vertical parametrization with respect to height. -/
 private theorem hasDerivAt_betaSaddleVertical_y (c y : ℝ) :
     HasDerivAt (betaSaddleVertical c) I y := by
   have H := ((Complex.ofRealCLM.hasDerivAt (x := y)).mul_const I).const_add (c : ℂ)
   simpa only [betaSaddleVertical, ofRealCLM_apply, ofReal_one, one_mul] using! H
 
+/-- Derivative of the vertical parametrization with respect to abscissa. -/
 private theorem hasDerivAt_betaSaddleVertical_c (c y : ℝ) :
     HasDerivAt (fun q : ℝ => betaSaddleVertical q y) (1 : ℂ) c := by
   have H := (Complex.ofRealCLM.hasDerivAt (x := c)).add_const ((y : ℂ) * I)
   simpa only [betaSaddleVertical, ofRealCLM_apply, ofReal_one] using H
 
+/-- Tail estimate for the saddle kernel. -/
 private theorem betaSaddleKernel_tail_bound {s x c l h d : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hxc : x < c) (hc1 : c < 1) (hl : l < 0) (hh : 0 < h)
     (hd₁ : (betaSymmetricPhase s (betaSaddleVertical c l)).re ≤ -d)
@@ -464,11 +485,11 @@ private theorem betaSaddleKernel_tail_bound {s x c l h d : ℝ} (hs : 0 < s) (hs
   have hd (y : ℝ) (hy : y ∈ (Ioc l h)ᶜ) :
       (betaSymmetricPhase s (betaSaddleVertical c y)).re ≤ -d := by
     by_cases hyl : y ≤ l
-    · refine (betaSymmetricPhase_re_vertical_antitone hs hs1 (hx.trans hxc) hc1 ?_).trans hd₁
+    · refine (antitone_betaSymmetricPhase_re_vertical hs hs1 (hx.trans hxc) hc1 ?_).trans hd₁
       rw [abs_of_neg hl, abs_of_neg (hyl.trans_lt hl)]
       exact neg_le_neg hyl
     · have hhy : h < y := lt_of_not_ge (fun H => hy ⟨lt_of_not_ge hyl, H⟩)
-      refine (betaSymmetricPhase_re_vertical_antitone hs hs1 (hx.trans hxc) hc1 ?_).trans hd₂
+      refine (antitone_betaSymmetricPhase_re_vertical hs hs1 (hx.trans hxc) hc1 ?_).trans hd₂
       rw [abs_of_pos hh, abs_of_pos (hh.trans hhy)]
       exact hhy.le
   have hb (y : ℝ) (hy : y ∈ (Ioc l h)ᶜ) :
@@ -495,6 +516,7 @@ private theorem betaSaddleKernel_tail_bound {s x c l h d : ℝ} (hs : 0 < s) (hs
 
 /-! ## Deformation into the saddle coordinate -/
 
+/-- The eta coordinate is nonpositive to the left of the saddle. -/
 private theorem betaEta_nonpos_of_le {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) (hxs : x ≤ s) : Real.betaEta s x ≤ 0 := by
   rcases hxs.lt_or_eq with h | rfl
@@ -504,11 +526,13 @@ private theorem betaEta_nonpos_of_le {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     · exact H'.1.le
   · simp [Real.betaEta, hs.ne', (sub_pos.mpr hs1).ne']
 
+/-- Imaginary part of the shifted coordinate relative to the pole. -/
 private theorem betaSaddleShift_add_pole_im (r v η : ℝ) :
     (betaSaddleShift r v + I * (η : ℂ)).im = η - r / 4 := by
   simp [betaSaddleShift, mul_im]
   ring
 
+/-- The translated contour avoids the pole. -/
 private theorem betaSaddleShift_add_pole_ne_zero {r η : ℝ} (hr : 0 < r) (hη : η ≤ 0) (v : ℝ) :
     betaSaddleShift r v + I * (η : ℂ) ≠ 0 := by
   intro h
@@ -516,6 +540,7 @@ private theorem betaSaddleShift_add_pole_ne_zero {r η : ℝ} (hr : 0 < r) (hη 
   rw [betaSaddleShift_add_pole_im, zero_im] at H
   linarith
 
+/-- Separate the pole term from the shifted saddle amplitude. -/
 private theorem betaSaddleAmplitude_of_shift {s x r : ℝ} (hr : 0 < r)
     (hη : Real.betaEta s x ≤ 0) (v : ℝ) :
     let u := betaSaddleShift r v
@@ -528,11 +553,13 @@ private theorem betaSaddleAmplitude_of_shift {s x r : ℝ} (hr : 0 < r)
     exact h (by rw [he, neg_mul, neg_add_cancel])
   rw [betaSymmetricSaddleAmplitude_def, ite_eq_right hu, sub_add_cancel]
 
+/-- The translated coordinate has unit derivative. -/
 private theorem hasDerivAt_betaSaddleShift (r v : ℝ) :
     HasDerivAt (betaSaddleShift r) (1 : ℂ) v := by
   have H := (Complex.ofRealCLM.hasDerivAt (x := v)).sub_const (I * (r / 4 : ℝ))
   simpa only [betaSaddleShift, ofRealCLM_apply, ofReal_one] using! H
 
+/-- Exponential estimate for horizontal connecting integrals. -/
 private theorem betaSaddleKernel_horizontal_bound {s x t a b y d : ℝ}
     (ht : 0 ≤ t) (ha : x < a) (hb : x < b)
     (hphi : ∀ q ∈ uIcc a b, (betaSymmetricPhase s (betaSaddleVertical q y)).re ≤ -d) :
@@ -562,6 +589,7 @@ private theorem betaSaddleKernel_horizontal_bound {s x t a b y d : ℝ}
 @[expose]
 def betaSaddleGaussian (t : ℝ) (u : ℂ) : ℂ := exp (-(t : ℂ) * u ^ 2 / 2)
 
+/-- Factor the transformed kernel into the Gaussian and a meromorphic amplitude. -/
 private theorem betaSaddleGaussian_mul_eq {s x r : ℝ}
     (hr : 0 < r) (hη : Real.betaEta s x ≤ 0) (t v : ℝ)
     (hphase : betaSymmetricPhase s (betaSymmetricSaddleInverse s (betaSaddleShift r v)) =
@@ -579,6 +607,7 @@ private theorem betaSaddleGaussian_mul_eq {s x r : ℝ}
   simp only [div_eq_mul_inv]
   ring
 
+/-- Deform the original contour to the shifted segment with exponentially small error. -/
 private theorem betaSaddleInitialDeformation {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) (hxs : x ≤ s) :
     ∃ r > (0 : ℝ), AnalyticOnNhd ℂ (betaSymmetricSaddleAmplitude s x) (Metric.ball 0 (2 * r)) ∧
@@ -716,19 +745,23 @@ private theorem betaSaddleInitialDeformation {s x : ℝ} (hs : 0 < s) (hs1 : s <
 
 /-! ## Pole subtraction and return to the real segment -/
 
+/-- The translated saddle coordinate has height −r/4. -/
 private theorem betaSaddleShift_eq_vertical (r v : ℝ) :
     betaSaddleShift r v = betaSaddleVertical v (-r / 4) := by
   simp only [betaSaddleShift, betaSaddleVertical, neg_div, ofReal_neg]
   ring
 
+/-- At height zero the vertical coordinate equals its abscissa. -/
 private theorem betaSaddleVertical_zero (v : ℝ) :
     betaSaddleVertical v 0 = (v : ℂ) := by simp [betaSaddleVertical]
 
+/-- Bound the vertical point norm by the sum of absolute coordinates. -/
 private theorem norm_betaSaddleVertical_le (v y : ℝ) :
     ‖betaSaddleVertical v y‖ ≤ |v| + |y| := by
   have H := norm_add_le (v : ℂ) ((y : ℂ) * I)
   simpa only [betaSaddleVertical, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs] using H
 
+/-- Norm of the Gaussian at a complex point in vertical coordinates. -/
 private theorem norm_betaSaddleGaussian_vertical (t v y : ℝ) :
     ‖betaSaddleGaussian t (betaSaddleVertical v y)‖ = Real.exp (t * (y ^ 2 - v ^ 2) / 2) := by
   rw [betaSaddleGaussian, norm_exp]
@@ -737,17 +770,21 @@ private theorem norm_betaSaddleGaussian_vertical (t v y : ℝ) :
   simp [mul_re, mul_im, pow_two]
   ring
 
+/-- The saddle Gaussian is entire. -/
 private theorem analyticAt_betaSaddleGaussian (t : ℝ) (z : ℂ) :
     AnalyticAt ℂ (betaSaddleGaussian t) z := by
   change AnalyticAt ℂ (fun u : ℂ => exp (-(t : ℂ) * u ^ 2 / 2)) z
   fun_prop
 
+/-- Continuity of the saddle Gaussian. -/
 private theorem continuous_betaSaddleGaussian (t : ℝ) : Continuous (betaSaddleGaussian t) :=
   continuous_iff_continuousAt.mpr fun z => (analyticAt_betaSaddleGaussian t z).continuousAt
 
+/-- Continuity of the translated coordinate. -/
 private theorem continuous_betaSaddleShift (r : ℝ) : Continuous (betaSaddleShift r) :=
   continuous_iff_continuousAt.mpr fun v => (hasDerivAt_betaSaddleShift r v).continuousAt
 
+/-- Move the analytic amplitude integral back to the real segment. -/
 private theorem betaSaddleDeformAmplitude {A : ℂ → ℂ} {r : ℝ}
     (hr : 0 < r) (hA : AnalyticOnNhd ℂ A (Metric.ball 0 (2 * r))) :
     ∃ C ≥ (0 : ℝ), ∀ t ≥ 1,
@@ -848,9 +885,11 @@ private theorem betaSaddleDeformAmplitude {A : ℂ → ℂ} {r : ℝ}
         (r / 4 * M) * Real.exp (-(r ^ 2 / 8) * t) := add_le_add (hb (-r) hnr) (hb r hpr)
     _ = _ := by dsimp only [C]; ring
 
+/-- Gaussian times the simple pole factor on the shifted contour. -/
 private def betaSaddlePole (r η t v : ℝ) : ℂ :=
   betaSaddleGaussian t (betaSaddleShift r v) * (betaSaddleShift r v + I * (η : ℂ))⁻¹
 
+/-- Gaussian norm bound for the shifted pole term. -/
 private theorem betaSaddlePole_norm_le {r η : ℝ} (hr : 0 < r) (hη : η ≤ 0) (t v : ℝ) :
     ‖betaSaddlePole r η t v‖ ≤ Real.exp (t * ((r / 4) ^ 2 - v ^ 2) / 2) / (r / 4) := by
   have h₀ : 0 < r / 4 := div_pos hr (by norm_num)
@@ -863,6 +902,7 @@ private theorem betaSaddlePole_norm_le {r η : ℝ} (hr : 0 < r) (hη : η ≤ 0
   rw [betaSaddleShift_eq_vertical, neg_div] at hden
   exact div_le_div_of_nonneg_left (Real.exp_pos _).le h₀ hden
 
+/-- Integrability of the shifted pole term. -/
 private theorem integrable_betaSaddlePole {r η t : ℝ} (hr : 0 < r) (hη : η ≤ 0) (ht : 0 < t) :
     Integrable (betaSaddlePole r η t) := by
   have H := ((integrable_exp_neg_mul_sq (show 0 < t / 2 by positivity)).const_mul
@@ -877,6 +917,7 @@ private theorem integrable_betaSaddlePole {r η t : ℝ} (hr : 0 < r) (hη : η 
   congr 2
   ring
 
+/-- Exponential error bound for truncating the pole integral. -/
 private theorem betaSaddlePole_tail {r η : ℝ} (hr : 0 < r) (hη : η ≤ 0) :
     ∃ C ≥ (0 : ℝ), ∀ t ≥ 1,
       ‖(∫ v : ℝ, betaSaddlePole r η t v) - (∫ v in -r..r, betaSaddlePole r η t v)‖ ≤
@@ -915,6 +956,7 @@ private theorem betaSaddlePole_tail {r η : ℝ} (hr : 0 < r) (hη : η ≤ 0) :
   have h₃ : 0 ≤ (t - 1) * r ^ 2 := mul_nonneg (sub_nonneg.mpr ht) (sq_nonneg r)
   nlinarith only [h₁, h₂, h₃, sq_nonneg r]
 
+/-- Evaluate the full shifted Gaussian pole integral. -/
 private theorem betaSaddlePole_whole {r t η : ℝ} (hr : 0 < r) (ht : 0 < t) (hη : η ≤ 0) :
     (∫ v : ℝ, betaSaddlePole r η t v) =
       (π : ℂ) * I * exp (((t * η ^ 2 / 2 : ℝ) : ℂ)) *

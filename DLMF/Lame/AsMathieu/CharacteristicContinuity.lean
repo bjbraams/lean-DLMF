@@ -23,12 +23,15 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- Wronskian sign determined by the order of the even and odd solutions. -/
 private def limitWronskianSign (odd : Bool) : ℝ := if odd then -1 else 1
 
+/-- The Wronskian sign squares to one. -/
 private theorem limitWronskianSign_mul_self (odd : Bool) :
     limitWronskianSign odd * limitWronskianSign odd = 1 := by
   cases odd <;> norm_num [limitWronskianSign]
 
+/-- Wronskian of the two normalized solutions of opposite parity. -/
 private theorem limitBasicSolution_wronskian (θ : ℝ) (odd : Bool) (k a x : ℝ) :
     limitBasicSolution θ odd k a x * deriv (limitBasicSolution θ (!odd) k a) x -
         deriv (limitBasicSolution θ odd k a) x * limitBasicSolution θ (!odd) k a x =
@@ -49,10 +52,12 @@ private theorem limitBasicSolution_wronskian (θ : ℝ) (odd : Bool) (k a x : �
   simp only [W, y, z, hy₀, hy₁, hz₀, hz₁]
   cases odd <;> norm_num [ODE.basicInitValue, ODE.basicInitSlope, limitWronskianSign]
 
+/-- Integral of the product of two normalized solutions with given spectral parameters. -/
 private def limitBasicProductIntegral (θ : ℝ) (odd other : Bool) (k a a' : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..(π / 2),
     limitBasicSolution θ odd k a' u * limitBasicSolution θ other k a u
 
+/-- The product integral varies continuously in the modulus and spectral parameters. -/
 private theorem continuous_limitBasicProductIntegral (θ : ℝ) (odd other : Bool) :
     Continuous (fun p : ℝ × ℝ × ℝ => limitBasicProductIntegral θ odd other p.1 p.2.1 p.2.2) := by
   simp only [limitBasicProductIntegral]
@@ -69,6 +74,7 @@ private theorem continuous_limitBasicProductIntegral (θ : ℝ) (odd other : Boo
         ((continuous_fst.fst.prodMk continuous_fst.snd.fst).prodMk continuous_snd)
   exact h₁.mul h₂
 
+/-- Lagrange identity for two solutions at different spectral parameters. -/
 private theorem limitBasic_lagrange (θ : ℝ) (odd other : Bool) (k a a' : ℝ) :
     let y := limitBasicSolution θ other k a
     let Y := limitBasicSolution θ odd k a'
@@ -87,11 +93,13 @@ private theorem limitBasic_lagrange (θ : ℝ) (odd other : Bool) (k a a' : ℝ)
   exact (((hY.hasDerivAt u).mul (hy.2 u)).sub
     ((hY.2 u).mul (hy.hasDerivAt u))).congr_deriv (by ring)
 
+/-- Continuous divided difference of the characteristic function. -/
 private def limitCharacteristicSlope (θ : ℝ) (odd other : Bool) (k a a' : ℝ) : ℝ :=
   limitWronskianSign odd * (limitCharacteristic θ odd other k a *
       limitBasicProductIntegral θ odd (!odd) k a a' -
     limitCharacteristic θ (!odd) other k a * limitBasicProductIntegral θ odd odd k a a')
 
+/-- The characteristic difference factors through the spectral parameter difference. -/
 private theorem limitCharacteristic_sub (θ : ℝ) (odd other : Bool) (k a a' : ℝ) :
     limitCharacteristic θ odd other k a' - limitCharacteristic θ odd other k a =
       (a' - a) * limitCharacteristicSlope θ odd other k a a' := by
@@ -124,6 +132,7 @@ private theorem limitCharacteristic_sub (θ : ℝ) (odd other : Bool) (k a a' : 
     linear_combination -(s * y L) * H2 + (s * z L) * H1 -
       s * Y L * hW + s * y L * hW₀ - (Y L - y L) * hS
 
+/-- The divided difference is continuous including on the diagonal. -/
 private theorem continuous_limitCharacteristicSlope (θ : ℝ) (odd other : Bool) :
     Continuous (fun p : ℝ × ℝ × ℝ => limitCharacteristicSlope θ odd other p.1 p.2.1 p.2.2) := by
   have h (b : Bool) :
@@ -134,6 +143,7 @@ private theorem continuous_limitCharacteristicSlope (θ : ℝ) (odd other : Bool
     (((h odd).mul (continuous_limitBasicProductIntegral θ odd (!odd))).sub
       ((h (!odd)).mul (continuous_limitBasicProductIntegral θ odd odd))) _
 
+/-- The diagonal value of the divided difference is the spectral derivative. -/
 private theorem hasDerivAt_limitCharacteristic (θ : ℝ) (odd other : Bool) (k a : ℝ) :
     HasDerivAt (limitCharacteristic θ odd other k)
       (limitCharacteristicSlope θ odd other k a a) a := by
@@ -147,6 +157,7 @@ private theorem hasDerivAt_limitCharacteristic (θ : ℝ) (odd other : Bool) (k 
   rw [slope_def_field, limitCharacteristic_sub]
   field_simp [sub_ne_zero.mpr ha']
 
+/-- The spectral derivative is nonzero at a characteristic root. -/
 private theorem limitCharacteristicSlope_ne_zero (θ : ℝ) (odd other : Bool) {k a : ℝ}
     (h : limitCharacteristic θ odd other k a = 0) :
     limitCharacteristicSlope θ odd other k a a ≠ 0 := by

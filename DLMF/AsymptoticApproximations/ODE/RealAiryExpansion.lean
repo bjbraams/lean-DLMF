@@ -32,6 +32,7 @@ open scoped Real Topology Asymptotics
 
 namespace DLMF.AsymptoticApproximations.Real
 
+/-- Power identities for the positive Airy turning-point scale. -/
 private theorem airy_scale_powers {u : ℝ} (hu : 0 < u) :
     let scale := u ^ (2 / 3 : ℝ)
     0 < scale ∧ scale ^ 3 = u ^ 2 ∧ scale * Real.sqrt scale = u := by
@@ -44,6 +45,7 @@ private theorem airy_scale_powers {u : ℝ} (hu : 0 < u) :
     rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hu.le, ← Real.rpow_add hu,
       show (2 / 3 + 2 / 3 * (1 / 2) : ℝ) = 1 by ring, Real.rpow_one]
 
+/-- Smoothness of the finite turning-point expansion. -/
 private theorem contDiffOn_turningPointPartialSum {ψ : ℝ → ℂ} {A B : ℕ → ℝ → ℂ}
     {D : Set ℝ} (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     {C : ℂ → ℂ} (hC : AnalyticOnNhd ℂ C univ) (u v : ℂ) (n : ℕ) :
@@ -65,6 +67,7 @@ private theorem contDiffOn_turningPointPartialSum {ψ : ℝ → ℂ} {A B : ℕ 
   exact (hF.contDiffOn.mul (ContDiffOn.sum fun s _ => hA s)).add
     (hG.contDiffOn.mul (ContDiffOn.sum fun s _ => hB s))
 
+/-- Differential equation for the partial sum plus its error. -/
 private theorem turningPointPartialSum_add_error_ode {ψ : ℝ → ℂ} {A B : ℕ → ℝ → ℂ}
     {D : Set ℝ} (hD : IsOpen D) (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     {C : ℂ → ℂ} (hC : AnalyticOnNhd ℂ C univ) (hCode : ∀ w, deriv (deriv C) w = w * C w)
@@ -99,9 +102,11 @@ private theorem turningPointPartialSum_add_error_ode {ψ : ℝ → ℂ} {A B : �
   linear_combination hres
 
 
+/-- Scaled Euler derivative combination of a turning-point coefficient. -/
 private def turningPointEulerControl (B : ℝ → ℂ) (u : ℝ) (k : ℕ) (x : ℝ) : ℂ :=
   (B x + 2 * (x : ℂ) * deriv B x) / (u : ℂ) ^ k
 
+/-- Regularity and variation estimates for the scaled Euler combination. -/
 private theorem turningPointEulerControl_properties {D : Set ℝ} (hD : IsOpen D)
     (hord : D.OrdConnected) {B : ℝ → ℂ} (hB : ContDiffOn ℝ 1 B D)
     (hVar : BoundedVariationOn (fun x => (Real.sqrt |x| : ℂ) * B x) D)
@@ -131,6 +136,7 @@ private theorem turningPointEulerControl_properties {D : Set ℝ} (hD : IsOpen D
     rw [(integral_norm_eulerDerivative_eq_two_mul_variation hD hB hs hsord hsub
       (hVar.mono hsub)).2]
 
+/-- The coefficient recurrence cancels the perturbation against the Euler control. -/
 private theorem eqOn_perturbation_turningPointEulerControl_zero {D : Set ℝ} (hD : IsOpen D)
     {ψ : ℝ → ℂ} {A B : ℕ → ℝ → ℂ} (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     (u : ℝ) : EqOn ψ (turningPointEulerControl (B 0) u 0) D := by
@@ -149,6 +155,7 @@ private theorem eqOn_perturbation_turningPointEulerControl_zero {D : Set ℝ} (h
   change 2 * (x : ℂ) * deriv (B 0) x + B 0 x = ψ x at he
   simpa only [turningPointEulerControl, pow_zero, div_one, add_comm] using he.symm
 
+/-- Separate one component from the normalized compound error bound. -/
 private theorem compound_component_bound {u e d f Φ V : ℝ} {n : ℕ} (he : 0 < e)
     (h : f / (d * e) ≤ 2 * V / u ^ (2 * n) / u * Real.exp Φ) :
     f / d ≤ 2 * e * Real.exp Φ * V / u ^ (2 * n + 1) := by
@@ -158,6 +165,7 @@ private theorem compound_component_bound {u e d f Φ V : ℝ} {n : ℕ} (he : 0 
   ring
 
 
+/-- Regularity and variation estimates for the turning-point perturbation control. -/
 private theorem turningPointPerturbationControl_properties {D : Set ℝ} (hD : IsOpen D)
     (hord : D.OrdConnected) {ψ : ℝ → ℂ} {A B : ℕ → ℝ → ℂ}
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)

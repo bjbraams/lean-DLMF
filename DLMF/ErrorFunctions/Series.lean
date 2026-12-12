@@ -171,7 +171,7 @@ theorem factorial_le_norm_oddProduct (k : ℕ) : (k ! : ℝ) ≤ ‖oddProduct k
   exact_mod_cast h
 
 /-- The series defining `fresnelAlternateSeries` (DLMF 7.6.5, 7.6.7) converge for every `z`. -/
-theorem fresnelAlternateSeries_summable (odd : Bool) (z : ℂ) :
+theorem summable_fresnelAlternateSeries (odd : Bool) (z : ℂ) :
     Summable (fun n : ℕ =>
         (-1 : ℂ)^n*π^(2*n+if odd then 1 else 0)*z^(4*n+if odd then 3 else 1)/oddProduct
         (2*n+if odd then 1 else 0)) := by
@@ -228,8 +228,8 @@ theorem fresnel_signed_alternate (z : ℂ) {ε : ℝ} (hε : ε = 1 ∨ ε = -1)
     rw [show 2/(Real.sqrt π:ℂ)*exp (-ζ^2)*(2:ℂ)^n*ζ^(2*n+1)/oddProduct n =
       2/(Real.sqrt π:ℂ)*exp (-ζ^2)*((2:ℂ)^n*ζ^(2*n+1))/oddProduct n by ring, hp]
     linear_combination (-((1+ε*I)/2*(2/Real.sqrt π)*ζ*X^n/oddProduct n))*hE - (X^n/oddProduct n)*hz1
-  have hA := (fresnelAlternateSeries_summable false z).hasSum
-  have hB := ((fresnelAlternateSeries_summable true z).hasSum).mul_left (-(ε*I))
+  have hA := (summable_fresnelAlternateSeries false z).hasSum
+  have hB := ((summable_fresnelAlternateSeries true z).hasSum).mul_left (-(ε*I))
   have hsplit : HasSum c
       (fresnelAlternateSeries false z + -(ε*I)*fresnelAlternateSeries true z) := by
     refine HasSum.even_add_odd (f := c) ?_ ?_

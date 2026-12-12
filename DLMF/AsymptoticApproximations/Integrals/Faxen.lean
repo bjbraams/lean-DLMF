@@ -48,11 +48,14 @@ theorem faxenIntegral_def (a b y : ℂ) :
     faxenIntegral a b y =
       ∫ t in Ioi (0 : ℝ), exp (-(t : ℂ) + y * (t : ℂ) ^ a) * (t : ℂ) ^ (b - 1) := rfl
 
+/-- Faxén integrand on the positive ray with principal complex powers. -/
 private def faxenIntegrand (a b y : ℂ) (t : ℝ) : ℂ :=
   exp (-(t : ℂ) + y * (t : ℂ) ^ a) * (t : ℂ) ^ (b - 1)
 
+/-- Real majorant for the Faxén integrand on a parameter disk. -/
 private def faxenMajorant (p q R t : ℝ) : ℝ := Real.exp (-t + R * t ^ p) * t ^ (q - 1)
 
+/-- A sublinear power perturbation preserves exponential decay. -/
 private theorem faxen_exponent_bound {p R : ℝ} (hp : 0 ≤ p) (hp' : p < 1) (hR : 0 ≤ R) :
     ∃ C : ℝ, ∀ t > 0, -t + R * t ^ p ≤ C - t / 2 := by
   have htend : Tendsto (fun t : ℝ => R * t ^ (p - 1)) atTop (𝓝 0) := by
@@ -74,6 +77,7 @@ private theorem faxen_exponent_bound {p R : ℝ} (hp : 0 ≤ p) (hp' : p < 1) (h
     rw [mul_assoc, ← hpow] at h
     linarith [mul_nonneg hR (Real.rpow_nonneg hT p)]
 
+/-- Integrability of the majorant for a positive endpoint exponent parameter. -/
 private theorem integrable_faxenMajorant {p q R : ℝ} (hp : 0 ≤ p) (hp' : p < 1)
     (hq : 0 < q) (hR : 0 ≤ R) :
     IntegrableOn (faxenMajorant p q R) (Ioi 0) := by
@@ -91,6 +95,7 @@ private theorem integrable_faxenMajorant {p q R : ℝ} (hp : 0 ≤ p) (hp' : p <
   simpa only [faxenMajorant, sub_eq_add_neg, Real.exp_add, div_eq_mul_inv, mul_one, one_mul,
     mul_left_comm, mul_assoc, mul_comm] using he
 
+/-- Almost everywhere strong measurability on the positive ray. -/
 private theorem faxenIntegrand_measurable (a b y : ℂ) :
     AEStronglyMeasurable (faxenIntegrand a b y) (volume.restrict (Ioi 0)) := by
   have hc (z : ℂ) : ContinuousOn (fun t : ℝ => (t : ℂ) ^ z) (Ioi 0) :=
@@ -101,6 +106,7 @@ private theorem faxenIntegrand_measurable (a b y : ℂ) :
   exact ((Complex.continuous_exp.comp_continuousOn hh).mul
     (hc (b - 1))).aestronglyMeasurable measurableSet_Ioi
 
+/-- Bound the integrand by the majorant on a parameter disk. -/
 private theorem norm_faxenIntegrand_le {a b y : ℂ} {R t : ℝ} (ht : 0 < t) (hR : ‖y‖ ≤ R) :
     ‖faxenIntegrand a b y t‖ ≤ faxenMajorant a.re b.re R t := by
   rw [faxenIntegrand, faxenMajorant, norm_mul, Complex.norm_exp,
@@ -214,6 +220,7 @@ theorem hasSum_faxenIntegral {a b : ℂ} (ha : 0 ≤ a.re) (ha' : a.re < 1)
   simp only [faxenIntegrand, zero_mul, add_zero, ofReal_exp, ofReal_neg]
   ring_nf
 
+/-- Power substitution for equal positive reciprocal parameters. -/
 private theorem faxenIntegral_inv_inv {p : ℝ} (hp : 0 < p) (y : ℂ) :
     faxenIntegral ((p : ℂ)⁻¹) ((p : ℂ)⁻¹) y =
       (p : ℂ) * ∫ t in Ioi (0 : ℝ), exp (-((t ^ p : ℝ) : ℂ) + y * t) := by
@@ -234,6 +241,7 @@ private theorem faxenIntegral_inv_inv {p : ℝ} (hp : 0 < p) (y : ℂ) :
       rw [← Real.rpow_add ht, show p - 1 + (1 - p) = 0 by ring_nf,
         Real.rpow_zero, ofReal_one, mul_one]
 
+/-- Half-line integrability of a Gaussian with a complex linear perturbation. -/
 private theorem integrableOn_gaussian_half_line (y : ℂ) :
     IntegrableOn (fun t : ℝ => exp (-(t : ℂ) ^ 2 + y * t)) (Ioi 0) := by
   have h := (integrable_exp_neg_mul_sq (b := (1 / 2 : ℝ)) (by norm_num)).integrableOn

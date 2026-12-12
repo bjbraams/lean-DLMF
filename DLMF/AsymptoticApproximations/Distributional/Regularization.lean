@@ -571,6 +571,7 @@ private lemma mellinConvergent_comp_inv_iff {f : ℝ → ℂ} {z : ℂ} :
   simpa only [Real.rpow_neg_one, ofReal_neg, ofReal_one, div_neg, div_one] using
     MellinConvergent.comp_rpow (f := f) (s := z) (a := -1) (by norm_num)
 
+/-- Agreement on the positive axis preserves the Mellin transform. -/
 private lemma hasMellin_congr_positive {f g : ℝ → ℂ} {s m : ℂ}
     (h : HasMellin f s m) (heq : EqOn f g (Ioi 0)) : HasMellin g s m := by
   have h' : EqOn (fun t : ℝ => (t : ℂ) ^ (s - 1) • f t)
@@ -610,6 +611,7 @@ private lemma sub_sum_range_rpow_isBigO_of_le {f : ℝ → ℂ} {a : ℕ → ℂ
   rw [he]
   ring
 
+/-- Smaller real powers are dominated at infinity. -/
 private lemma isBigO_rpow_atTop_of_le {p q : ℝ} (h : p ≤ q) :
     (fun t : ℝ => t ^ p) =O[atTop] (fun t => t ^ q) := by
   refine IsBigO.of_bound 1 ?_
@@ -617,6 +619,7 @@ private lemma isBigO_rpow_atTop_of_le {p q : ℝ} (h : p ≤ q) :
   simp only [one_mul, Real.norm_of_nonneg (Real.rpow_nonneg (zero_le_one.trans ht) _)]
   exact Real.rpow_le_rpow_of_exponent_le ht h
 
+/-- Integrability up to each positive endpoint implies local integrability. -/
 private lemma locallyIntegrableOn_positive_of_integrableOn_Ioc {f : ℝ → ℂ}
     (hf : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R)) : LocallyIntegrableOn f (Ioi 0) := by
   rw [locallyIntegrableOn_iff isOpen_Ioi.isLocallyClosed]
@@ -681,6 +684,7 @@ private lemma isMellinContinuationOn_comp_inv {h : ℝ → ℂ} {M : ℂ → ℂ
     obtain ⟨hconv, hM⟩ := hI (-w) hw
     exact ⟨mellinConvergent_comp_inv_iff.2 hconv, by rwa [mellin_comp_inv]⟩
 
+/-- Inversion preserves continuity on the positive axis. -/
 private lemma continuousOn_inv_comp {h : ℝ → ℂ} (hh : ContinuousOn h (Ioi 0)) :
     ContinuousOn (fun t => h t⁻¹) (Ioi 0) := by
   exact hh.comp (continuousOn_id.inv₀ (fun t ht => (show 0 < t from ht).ne'))
@@ -710,6 +714,7 @@ private lemma integrableOn_Ioc_inv_comp_of_isBigO_atTop {h : ℝ → ℂ} {β : 
     rw [← Ioc_union_Ioc_eq_Ioc hr.le (le_of_not_ge hRr)]
     exact hgInt.union (hrc.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
 
+/-- Transfer a power bound under positive dilation. -/
 private lemma isBigO_rpow_comp_mul_left {h : ℝ → ℂ} {l k : Filter ℝ} {a x : ℝ}
     (hh : h =O[k] fun t => t ^ a) (hx : 0 < x)
     (ht : Tendsto (fun t => x * t) l k) (hpos : ∀ᶠ t : ℝ in l, 0 ≤ t) :
@@ -1299,6 +1304,7 @@ private theorem stieltjesLogRemainder_eq_sub_indicator {f : ℝ → ℂ} {a : �
       indicator_of_notMem (fun ht' : t ∈ Set.Ioc 0 1 => h ht'.2)]
     ring
 
+/-- Mellin transform of the logarithmic remainder below the next pole. -/
 private lemma hasMellin_stieltjesLogRemainder_of_lt
     {f : ℝ → ℂ} {a : ℕ → ℂ} (hf : IsStieltjesExpansion f 1 a)
     {M : ℂ → ℂ} (hM : IsMellinContinuation f 1 M) {j : ℕ} {σ : ℝ} (hσ1 : σ < 1)
@@ -1332,6 +1338,7 @@ private lemma hasMellin_stieltjesLogRemainder_of_lt
   rw [stieltjesLogRemainder_eq_sub_indicator ht]
   simp [sub_eq_add_neg]
 
+/-- Mellin transform of the logarithmic remainder above the pole. -/
 private lemma hasMellin_stieltjesLogRemainder_of_gt
     {f : ℝ → ℂ} {a : ℕ → ℂ} (hf : IsStieltjesExpansion f 1 a)
     {M : ℂ → ℂ} (hM : IsMellinContinuation f 1 M) {j : ℕ} {σ : ℝ} (hσ1 : σ < 1)

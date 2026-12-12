@@ -220,7 +220,7 @@ theorem airyAiZeroContinuous_natCast {k : ℕ} (hk : 1 ≤ k) :
   have hP : airyAiZero k ≤ 0 ∧ airyPhase (airyAiZero k) = k * π := ⟨h1.le, by
     rw [airyAiZero, hθ, zero_add]⟩
   have hε := Classical.epsilon_spec (p := fun x : ℝ => x ≤ 0 ∧ airyPhase x = k * π) ⟨_, hP⟩
-  exact airy_phase_monotone.injOn hε.1 hP.1 (hε.2.trans hP.2.symm)
+  exact monotone_airy_phase.injOn hε.1 hP.1 (hε.2.trans hP.2.symm)
 
 /-- `Ai'(a_k) = (-1)^{k-1} (-a'(k))^{-1/2}`, with `a(k)` the continuous zero function
 (DLMF 9.9.5). -/
@@ -234,7 +234,7 @@ theorem airyAiZeroContinuous_derivative_value {k : ℕ} (hk : 1 ≤ k) :
       fun t : ℝ => Classical.epsilon fun x : ℝ => x ≤ 0 ∧ airyPhase x = (t + 0) * π := by
     funext t; simp only [add_zero]; rfl
   have hnat := airyAiZeroContinuous_natCast hk
-  have hd := hasDerivAt_phaseLevel (d := 0) (t₀ := k) airyPhase_continuous airy_phase_monotone
+  have hd := hasDerivAt_phaseLevel (d := 0) (t₀ := k) continuous_airyPhase monotone_airy_phase
     tendsto_airyPhase_atBot (by simp [airyPhase]; nlinarith)
     (hasDerivAt_airyPhase _)
     (neg_ne_zero.mpr (one_div_pos.mpr (mul_pos hπ (pow_pos (airyModulus_pos _) 2))).ne')
@@ -257,7 +257,7 @@ theorem airyAiDerivZeroContinuous_natCast {k : ℕ} (hk : 1 ≤ k) :
     rw [airyAiDerivZero, hθ]; ring⟩
   have hε := Classical.epsilon_spec
     (p := fun x : ℝ => x ≤ 0 ∧ airyDerivPhase x = ((k : ℝ) - 1) * π) ⟨_, hP⟩
-  exact airy_derivPhase_monotone.injOn hε.1 hP.1 (hε.2.trans hP.2.symm)
+  exact monotone_airy_derivPhase.injOn hε.1 hP.1 (hε.2.trans hP.2.symm)
 
 /-- `Ai(a'_k) = (-1)^{k-1} (a'_k · da'(k)/dk)^{-1/2}`, with `a'(k)` the continuous zero
 function (DLMF 9.9.5). -/
@@ -274,8 +274,8 @@ theorem airyAiDerivZeroContinuous_derivative_value {k : ℕ} (hk : 1 ≤ k) :
   have hneg := (airyAiDerivZero_spec hk).1
   have hε : (Classical.epsilon fun x : ℝ => x ≤ 0 ∧ airyDerivPhase x = ((k : ℝ) + -1) * π) =
       airyAiDerivZero k := by rw [← hnat, hfun]
-  have hd := hasDerivAt_phaseLevel (d := -1) (t₀ := k) airyDerivPhase_continuous
-    airy_derivPhase_monotone tendsto_airyDerivPhase_atBot
+  have hd := hasDerivAt_phaseLevel (d := -1) (t₀ := k) continuous_airyDerivPhase
+    monotone_airy_derivPhase tendsto_airyDerivPhase_atBot
     (by simp [airyDerivPhase]; nlinarith) (hasDerivAt_airyDerivPhase _)
     (by
       rw [hε]

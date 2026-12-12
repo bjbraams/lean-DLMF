@@ -217,20 +217,24 @@ private theorem gamma_sub_nat_reflection {u : ℂ} (hu : ∀ k : ℤ, u ≠ (k :
       ring
 
 /-- The analytic coefficient multiplying one reflected Gauss function. -/
-private def left_barnes_amplitude (a b c z : ℂ) : ℂ :=
+private def leftBarnesAmplitude (a b c z : ℂ) : ℂ :=
   (Real.pi / sin (Real.pi * (b - a))) * (-z) ^ (-a) / (Gamma b * Gamma (c - a))
+
+/-- The nonresonance condition for the two left pole families is symmetric. -/
+private lemma sub_ne_intCast_swap {a b : ℂ} (hab : ∀ k : ℤ, a - b ≠ (k : ℂ))
+    (k : ℤ) : b - a ≠ (k : ℂ) := by
+  intro h
+  apply hab (-k)
+  push_cast
+  linear_combination -h
 
 /-- Each left residue is the corresponding coefficient in the reflected Gauss series. -/
 private theorem leftResidueCoefficient_eq_reflected {a b c z : ℂ}
     (hab : ∀ k : ℤ, a - b ≠ (k : ℂ)) (hz : z ≠ 0) (j : ℕ) :
-    leftResidueCoefficient a b c z j = left_barnes_amplitude a b c z *
+    leftResidueCoefficient a b c z j = leftBarnesAmplitude a b c z *
       (pochhammer a j * pochhammer (1 + a - c) j /
         (j.factorial * Gamma (1 + a - b + j)) * z⁻¹ ^ j) := by
-  have hba (k : ℤ) : b - a ≠ (k : ℂ) := by
-    intro h
-    apply hab (-k)
-    push_cast
-    linear_combination -h
+  have hba := sub_ne_intCast_swap hab
   have hG := gamma_sub_nat_reflection hba j
   rw [show 1 - (b - a) + (j : ℂ) = 1 + a - b + j by ring] at hG
   have hs : (-1 : ℂ) ^ j * (-1 : ℂ) ^ j = 1 := by rw [← mul_pow]; norm_num
@@ -246,7 +250,7 @@ private theorem leftResidueCoefficient_eq_reflected {a b c z : ℂ}
   have h4 : (((-1 : ℂ) ^ j) ^ 4) = 1 := by
     have hsq : ((-1 : ℂ) ^ j) ^ 2 = 1 := by simpa only [pow_two] using hs
     rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, hsq, one_pow]
-  unfold leftResidueCoefficient left_barnes_amplitude
+  unfold leftResidueCoefficient leftBarnesAmplitude
   simp only [div_eq_mul_inv, mul_inv_rev, hG, hInv, hp]
   linear_combination
     ((Real.pi * (sin (Real.pi * (b - a)))⁻¹ : ℂ) * (-z) ^ (-a) *
@@ -258,32 +262,28 @@ private theorem leftResidueCoefficient_eq_reflected {a b c z : ℂ}
 private theorem hasSum_leftResidueCoefficient_family {a b c z : ℂ}
     (hab : ∀ k : ℤ, a - b ≠ (k : ℂ)) (hz : 1 < ‖z‖) :
     HasSum (leftResidueCoefficient a b c z)
-      (left_barnes_amplitude a b c z *
+      (leftBarnesAmplitude a b c z *
         regularizedGaussHypergeometric a (1 + a - c) (1 + a - b) z⁻¹) := by
   have hnorm : ‖z⁻¹‖ < 1 := by
     rw [norm_inv, ← one_div]
     exact (div_lt_one (zero_lt_one.trans hz)).2 hz
   have hne : z ≠ 0 := ne_zero_of_norm_ne_zero (ne_of_gt (zero_lt_one.trans hz))
   have H := (hasSum_regularizedGaussHypergeometricFun_coeff a (1 + a - c)
-    (1 + a - b) hnorm).mul_left (left_barnes_amplitude a b c z)
+    (1 + a - b) hnorm).mul_left (leftBarnesAmplitude a b c z)
   rw [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hnorm]
   exact H.congr_fun fun j => leftResidueCoefficient_eq_reflected hab hne j
 
 /-- The sign change in the sine factor exchanges the two left pole families. -/
-private theorem left_barnes_amplitude_add_eq {a b c z : ℂ}
+private theorem leftBarnesAmplitude_add_eq {a b c z : ℂ}
     (hab : ∀ k : ℤ, a - b ≠ (k : ℂ)) (hz : -z ∈ slitPlane) :
-    left_barnes_amplitude a b c z *
+    leftBarnesAmplitude a b c z *
         regularizedGaussHypergeometric a (1 + a - c) (1 + a - b) z⁻¹ +
-      left_barnes_amplitude b a c z *
+      leftBarnesAmplitude b a c z *
         regularizedGaussHypergeometric b (1 + b - c) (1 + b - a) z⁻¹ =
       regularizedGaussHypergeometric a b c z := by
-  have hba (k : ℤ) : b - a ≠ (k : ℂ) := by
-    intro h
-    apply hab (-k)
-    push_cast
-    linear_combination -h
+  have hba := sub_ne_intCast_swap hab
   rw [regularizedGaussHypergeometric_eq_connection_inv a b c hba hz]
-  unfold left_barnes_amplitude GaussConnection.atInfinity
+  unfold leftBarnesAmplitude GaussConnection.atInfinity
   rw [show (Real.pi : ℂ) * (a - b) = -(Real.pi * (b - a)) by ring, Complex.sin_neg]
   simp only [div_eq_mul_inv, mul_inv_rev, inv_neg]
   ring
@@ -291,20 +291,13 @@ private theorem left_barnes_amplitude_add_eq {a b c z : ℂ}
 /-- Closing the Barnes contour to the left gives both full convergent residue
 families. Olver, Chapter 8, §6, pp. 299–302. -/
 theorem hasSum_leftResidueCoefficient {a b c z : ℂ}
-    (ha : ∀ n : ℕ, a ≠ -(n : ℂ)) (hb : ∀ n : ℕ, b ≠ -(n : ℂ))
     (hab : ∀ k : ℤ, a - b ≠ (k : ℂ)) (hz : -z ∈ slitPlane) (hz₁ : 1 < ‖z‖) :
     HasSum (fun j : ℕ => leftResidueCoefficient a b c z j +
       leftResidueCoefficient b a c z j) (regularizedGaussHypergeometric a b c z) := by
-  -- Olver's contour statement supplies both upper-parameter regularity assumptions.
-  clear ha hb
-  have hba (k : ℤ) : b - a ≠ (k : ℂ) := by
-    intro h
-    apply hab (-k)
-    push_cast
-    linear_combination -h
+  have hba := sub_ne_intCast_swap hab
   have H := (hasSum_leftResidueCoefficient_family (c := c) hab hz₁).add
     (hasSum_leftResidueCoefficient_family (c := c) hba hz₁)
-  simpa only [left_barnes_amplitude_add_eq hab hz] using H
+  simpa only [leftBarnesAmplitude_add_eq hab hz] using H
 
 /-- The reflected regularized Gauss series converges locally uniformly on the unit disk. -/
 private theorem tendstoLocallyUniformlyOn_reflected_gauss_series (a b c : ℂ) :
@@ -331,7 +324,7 @@ private theorem tendstoLocallyUniformlyOn_leftResidueCoefficient_family {a b c :
     (hab : ∀ k : ℤ, a - b ≠ (k : ℂ)) :
     TendstoLocallyUniformlyOn (fun N : ℕ => fun z : ℂ =>
       ∑ j ∈ Finset.range N, leftResidueCoefficient a b c z j)
-      (fun z => left_barnes_amplitude a b c z *
+      (fun z => leftBarnesAmplitude a b c z *
         regularizedGaussHypergeometric a (1 + a - c) (1 + a - b) z⁻¹)
       atTop {z | -z ∈ slitPlane ∧ 1 < ‖z‖} := by
   let S : Set ℂ := {z | -z ∈ slitPlane ∧ 1 < ‖z‖}
@@ -356,15 +349,15 @@ private theorem tendstoLocallyUniformlyOn_leftResidueCoefficient_family {a b c :
     have hc : z⁻¹ ∈ cutPlane := mem_cutPlane_of_norm_lt_one (hnorm hz)
     exact ((analyticAt_regularizedGaussHypergeometric _ _ _ hc).comp
       (analyticAt_id.inv (hne hz))).continuousAt.continuousWithinAt
-  have hcA : ContinuousOn (left_barnes_amplitude a b c) S := by
+  have hcA : ContinuousOn (leftBarnesAmplitude a b c) S := by
     intro z hz
     have hpow : AnalyticAt ℂ (fun w : ℂ => (-w) ^ (-a)) z :=
       analyticAt_id.neg.cpow analyticAt_const hz.1
-    have H : AnalyticAt ℂ (left_barnes_amplitude a b c) z :=
+    have H : AnalyticAt ℂ (leftBarnesAmplitude a b c) z :=
       (analyticAt_const.mul hpow).div_const
     exact H.continuousAt.continuousWithinAt
   have ha : TendstoLocallyUniformlyOn
-      (fun _ : ℕ => left_barnes_amplitude a b c) (left_barnes_amplitude a b c) atTop S := by
+      (fun _ : ℕ => leftBarnesAmplitude a b c) (leftBarnesAmplitude a b c) atTop S := by
     apply TendstoUniformlyOn.tendstoLocallyUniformlyOn
     exact Metric.tendstoUniformlyOn_iff.mpr fun ε hε =>
       Eventually.of_forall fun _ _ _ => by rwa [dist_self]
@@ -375,22 +368,15 @@ private theorem tendstoLocallyUniformlyOn_leftResidueCoefficient_family {a b c :
 /-- Both left-pole series converge normally on compact subsets of their
 exterior principal-cut domain. Olver, Chapter 8, §6, pp. 299–302. -/
 theorem tendstoLocallyUniformlyOn_sum_leftResidueCoefficient {a b c : ℂ}
-    (ha : ∀ n : ℕ, a ≠ -(n : ℂ)) (hb : ∀ n : ℕ, b ≠ -(n : ℂ))
     (hab : ∀ k : ℤ, a - b ≠ (k : ℂ)) :
     TendstoLocallyUniformlyOn
       (fun N : ℕ => fun z : ℂ => ∑ j ∈ Finset.range N,
         (leftResidueCoefficient a b c z j + leftResidueCoefficient b a c z j))
       (regularizedGaussHypergeometric a b c) atTop {z | -z ∈ slitPlane ∧ 1 < ‖z‖} := by
-  -- The upper-parameter regularity assumptions are those of Olver's Barnes statement.
-  clear ha hb
-  have hba (k : ℤ) : b - a ≠ (k : ℂ) := by
-    intro h
-    apply hab (-k)
-    push_cast
-    linear_combination -h
+  have hba := sub_ne_intCast_swap hab
   have H := (tendstoLocallyUniformlyOn_leftResidueCoefficient_family (c := c) hab).add
     (tendstoLocallyUniformlyOn_leftResidueCoefficient_family (c := c) hba)
-  refine (H.congr fun N z _ => ?_).congr_right fun z hz => left_barnes_amplitude_add_eq hab hz.1
+  refine (H.congr fun N z _ => ?_).congr_right fun z hz => leftBarnesAmplitude_add_eq hab hz.1
   simp only [Pi.add_apply, Finset.sum_add_distrib]
 
 /-- The sine-cleared connection numerator at infinity. Its derivative in b

@@ -26,6 +26,7 @@ open scoped Real ComplexConjugate
 
 namespace DLMF.Mathieu
 
+/-- Positivity of the real coordinate times the sine along a ray in the strip. -/
 private theorem re_mul_sin_ray_pos {x t : ℝ} (hx : x ≠ 0) (hπ : |x| < π / 2)
     (ht : t ∈ Ioo (0 : ℝ) 1) : 0 < x * Real.sin (2 * t * x) := by
   have ht₀ := ht.1
@@ -40,6 +41,7 @@ private theorem re_mul_sin_ray_pos {x t : ℝ} (hx : x ≠ 0) (hπ : |x| < π / 
       nlinarith [mul_pos (sub_pos.mpr ht.2) hx]
     exact mul_pos hx (Real.sin_pos_of_pos_of_lt_pi (by positivity) hh)
 
+/-- Positivity of the imaginary coordinate times the hyperbolic sine along a ray. -/
 private theorem im_mul_sinh_ray_pos {y t : ℝ} (hy : y ≠ 0) (ht : 0 < t) :
     0 < y * Real.sinh (2 * t * y) := by
   rcases lt_or_gt_of_ne hy with hy | hy
@@ -47,6 +49,7 @@ private theorem im_mul_sinh_ray_pos {y t : ℝ} (hy : y ≠ 0) (ht : 0 < t) :
       (Real.sinh_neg_iff.mpr (mul_neg_of_pos_of_neg (by positivity) hy))
   · exact mul_pos hy (Real.sinh_pos_iff.mpr (by positivity))
 
+/-- Imaginary part of the cosine of twice a point on the ray. -/
 private theorem im_cos_ray (z : ℂ) (t : ℝ) :
     (Complex.cos (2 * ((t : ℂ) * z))).im =
       -(Real.sin (2 * t * z.re) * Real.sinh (2 * t * z.im)) := by
@@ -61,6 +64,7 @@ private theorem im_cos_ray (z : ℂ) (t : ℝ) :
     ← Complex.ofReal_sinh, ← Complex.ofReal_mul, sub_im, ofReal_im, mul_im, I_re, I_im,
     ofReal_re, mul_one, mul_zero, add_zero, zero_sub]
 
+/-- Negativity of the weighted imaginary part of the Mathieu potential. -/
 private theorem weighted_im_mathieuPotential_neg {a q t : ℝ} (hq : 0 < q)
     {z : ℂ} (hx : z.re ≠ 0) (hy : z.im ≠ 0) (hz : |z.re| < π / 2)
     (ht : t ∈ Ioo (0 : ℝ) 1) :
@@ -75,6 +79,7 @@ private theorem weighted_im_mathieuPotential_neg {a q t : ℝ} (hq : 0 < q)
   rw [he]
   exact neg_lt_zero.mpr (mul_pos (by positivity) (mul_pos h₁ h₂))
 
+/-- Negativity of the weighted imaginary part of the inverse square. -/
 private theorem weighted_im_inv_sq_neg {z : ℂ} (hx : z.re ≠ 0) (hy : z.im ≠ 0) :
     z.re * z.im * ((z ^ 2)⁻¹).im < 0 := by
   have hz : z ≠ 0 := fun h => hx (by simp [h])
@@ -84,6 +89,7 @@ private theorem weighted_im_inv_sq_neg {z : ℂ} (hx : z.re ≠ 0) (hy : z.im �
   apply div_neg_of_neg_of_pos _ (Complex.normSq_pos.mpr (pow_ne_zero 2 hz))
   nlinarith [sq_pos_of_ne_zero (mul_ne_zero hx hy)]
 
+/-- Differentiate the Mathieu solution and its ray derivative along the ray. -/
 private theorem hasDerivAt_mathieuRay {a q : ℝ} {w : ℂ → ℂ}
     (hw : IsMathieuSolution a q w) (z : ℂ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => w ((s : ℂ) * z)) (z * deriv w ((t : ℂ) * z)) t ∧
@@ -94,9 +100,11 @@ private theorem hasDerivAt_mathieuRay {a q : ℝ} {w : ℂ → ℂ}
   refine ⟨((hw.differentiable _).hasDerivAt.comp t ht').congr_deriv (by ring), ?_⟩
   exact (((hw.hasDerivAt_deriv _).comp t ht').const_mul z).congr_deriv (by ring)
 
+/-- Weighted imaginary flux of a Mathieu solution along the segment from zero to z. -/
 private def mathieuRayFlux (w : ℂ → ℂ) (z : ℂ) (t : ℝ) : ℝ :=
   z.re * z.im * (((z ^ 2)⁻¹) * conj (w ((t : ℂ) * z)) * (z * deriv w ((t : ℂ) * z))).im
 
+/-- Differentiate the ray flux using the Mathieu differential equation. -/
 private theorem hasDerivAt_mathieuRayFlux {a q : ℝ} {w : ℂ → ℂ}
     (hw : IsMathieuSolution a q w) {z : ℂ} (hz : z ≠ 0) (t : ℝ) :
     HasDerivAt (mathieuRayFlux w z)
@@ -124,6 +132,8 @@ private theorem hasDerivAt_mathieuRayFlux {a q : ℝ} {w : ℂ → ℂ}
   simp only [mul_im, ofReal_re, ofReal_im, mul_zero, zero_add]
   ring
 
+/-- A Mathieu solution with the prescribed initial data cannot vanish off the axes in the strip.
+-/
 private theorem mathieu_ne_zero_off_axes {a q : ℝ} (hq : 0 < q) {w : ℂ → ℂ}
     (hw : IsMathieuSolution a q w) (hwn : w ≠ 0) (h₀ : w 0 = 0 ∨ deriv w 0 = 0)
     {z : ℂ} (hz : |z.re| < π / 2) (hx : z.re ≠ 0) (hy : z.im ≠ 0) :
@@ -159,6 +169,7 @@ private theorem mathieu_ne_zero_off_axes {a q : ℝ} (hq : 0 < q) {w : ℂ → �
   rw [hF] at H
   simp [mathieuRayFlux, hzero] at H
 
+/-- Deduce the axial location of Mathieu zeros in the strip from the differential equation. -/
 private theorem mathieu_zeros_strip_of_ode (m : ℕ) {q : ℝ} (hq : 0 < q)
     {z : ℂ} (hz : |z.re| < π / 2) :
     (mathieuCe m z q = 0 → z.re = 0 ∨ z.im = 0) ∧

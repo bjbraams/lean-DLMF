@@ -27,6 +27,7 @@ open scoped Real Topology ENNReal ComplexConjugate
 
 namespace DLMF.WaveEquation
 
+/-- The order-zero Bessel function is real on the real axis. -/
 private theorem ofReal_re_besselJ_zero (x : ℝ) :
     (((besselJ 0 (x : ℂ)).re : ℝ) : ℂ) = besselJ 0 (x : ℂ) := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
@@ -38,19 +39,23 @@ private theorem ofReal_re_besselJ_zero (x : ℝ) :
   · simp [Complex.besselJ_zero]
   · simpa using (besselJ_ofReal_eq_re 0 x hx).symm
 
+/-- The order-one Bessel square agrees with its squared norm on real arguments. -/
 private theorem besselJ_one_sq_eq_ofReal_norm_sq {x : ℝ} (hx : 0 < x) :
     besselJ 1 (x : ℂ) ^ 2 = ((‖besselJ 1 (x : ℂ)‖ ^ 2 : ℝ) : ℂ) := by
   have he : conj (besselJ 1 (x : ℂ)) = besselJ 1 (x : ℂ) := Complex.conj_eq_iff_re.mpr
     (by simpa using (besselJ_ofReal_eq_re 1 x hx).symm)
   rw [Complex.sq_norm, ← Complex.mul_conj, he, pow_two]
 
+/-- Single Fourier–Bessel mode of the radial heat kernel. -/
 private def radialHeatKernelSummand (j : ℕ → ℝ) (r t : ℝ) (n : ℕ) (s : ℝ) : ℝ :=
   (2 * ‖besselJ 1 (j n : ℂ)‖⁻¹ ^ 2 * Real.exp (-(j n ^ 2) * t)) *
     ((besselJ 0 (j n * r : ℝ)).re * (besselJ 0 (j n * s : ℝ)).re)
 
+/-- Radial heat kernel summed over modes. -/
 private def radialHeatKernel (j : ℕ → ℝ) (r t s : ℝ) : ℝ :=
   ∑' n : ℕ, radialHeatKernelSummand j r t n s
 
+/-- A cubic times a Gaussian is bounded by two on the positive axis. -/
 private theorem cubic_mul_gaussian_le_two {y : ℝ} (hy : 0 ≤ y) :
     y ^ 3 * Real.exp (-y ^ 2) ≤ 2 := by
   by_cases h : y ≤ 1
@@ -66,6 +71,7 @@ private theorem cubic_mul_gaussian_le_two {y : ℝ} (hy : 0 ≤ y) :
     rw [Real.exp_neg, ← div_eq_mul_inv]
     exact (div_le_iff₀ (Real.exp_pos _)).mpr (hp.trans (by linarith))
 
+/-- Linear prefactor estimate for a decaying heat Gaussian. -/
 private theorem radialHeatGaussian_linear_bound {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :
     x * Real.exp (-(x ^ 2) * t) ≤ 2 / (Real.sqrt t) ^ 3 * (x ^ 2)⁻¹ := by
   have hg := cubic_mul_gaussian_le_two (mul_nonneg (Real.sqrt_nonneg t) hx.le)
@@ -80,8 +86,9 @@ private theorem radialHeatGaussian_linear_bound {x t : ℝ} (hx : 0 < x) (ht : 0
       field_simp [hx.ne', hs.ne']
     _ ≤ _ := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hg hs.le) (by positivity)
 
+/-- Uniform modal bound at positive time. -/
 private theorem exists_radialHeatKernelSummand_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
+    ∃ C : ℝ, 0 < C ∧ ∀ (j : ℕ → ℝ) (_ : IsPositiveBesselZeroSequence 0 j)
         (r s : ℝ) (n : ℕ) {t : ℝ}, 0 < t →
       ‖radialHeatKernelSummand j r t n s‖ ≤ C / (Real.sqrt t) ^ 3 * (j n ^ 2)⁻¹ := by
   obtain ⟨C, hC, h⟩ := exists_inv_norm_besselJ_one_sq_le
@@ -106,6 +113,7 @@ private theorem exists_radialHeatKernelSummand_bound :
       mul_le_mul_of_nonneg_left (radialHeatGaussian_linear_bound (hj.pos n) ht) (by positivity)
     _ = _ := by ring
 
+/-- Continuity of each heat kernel mode. -/
 private theorem continuous_radialHeatKernelSummand (j : ℕ → ℝ) (r t : ℝ) (n : ℕ) :
     Continuous (radialHeatKernelSummand j r t n) := by
   have hc : Continuous (fun s : ℝ => besselJ 0 (j n * s : ℝ)) :=
@@ -113,6 +121,7 @@ private theorem continuous_radialHeatKernelSummand (j : ℕ → ℝ) (r t : ℝ)
   unfold radialHeatKernelSummand
   fun_prop
 
+/-- A summable majorant for the radial heat kernel modes. -/
 private theorem exists_radialHeatKernel_majorant (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {t : ℝ} (ht : 0 < t) :
     ∃ M : ℕ → ℝ, Summable M ∧ ∀ r s n, ‖radialHeatKernelSummand j r t n s‖ ≤ M n := by
@@ -120,11 +129,13 @@ private theorem exists_radialHeatKernel_majorant (j : ℕ → ℝ)
   exact ⟨_, (summable_inv_sq_besselJ_zero j hj).mul_left (C / Real.sqrt t ^ 3),
     fun r s n => hC j hj r s n ht⟩
 
+/-- Continuity of the radial heat kernel at positive times. -/
 private theorem continuous_radialHeatKernel (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
     (r : ℝ) {t : ℝ} (ht : 0 < t) : Continuous (radialHeatKernel j r t) := by
   obtain ⟨M, hM, h⟩ := exists_radialHeatKernel_majorant j hj ht
   exact continuous_tsum (continuous_radialHeatKernelSummand j r t) hM (fun n s => h r s n)
 
+/-- Uniform spatial estimate for the heat kernel. -/
 private theorem exists_radialHeatKernel_bound (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r s t, 0 < t → ‖radialHeatKernel j r t s‖ ≤ C / Real.sqrt t ^ 3 := by
   obtain ⟨C, hC, h⟩ := exists_radialHeatKernelSummand_bound
@@ -137,6 +148,7 @@ private theorem exists_radialHeatKernel_bound (j : ℕ → ℝ) (hj : IsPositive
   exact (norm_tsum_le_tsum_norm hs).trans ((hs.tsum_le_tsum hb hsum).trans_eq
     (by rw [tsum_mul_left]; dsimp only [S]; ring))
 
+/-- Integration of a single kernel mode gives the matching solution summand. -/
 private theorem integral_radialHeatKernelSummand (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (r t : ℝ) (n : ℕ) :
     (∫ s, (radialHeatKernelSummand j r t n s : ℂ) * Φ s ∂radialVolume) =
@@ -156,6 +168,7 @@ private theorem integral_radialHeatKernelSummand (j : ℕ → ℝ)
   simp only [a, fourierBesselCoefficient, zero_add, ofReal_zero, ← ofReal_mul, ← mul_assoc]
   ring
 
+/-- The radial heat series equals the integral against the heat kernel. -/
 private theorem radialHeatSeries_eq_integral_kernel (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume)
     (r : ℝ) {t : ℝ} (ht : 0 < t) :

@@ -32,9 +32,11 @@ open scoped Topology
 
 namespace DLMF.Statistical.IncompleteBetaUniform
 
+/-- Complex logarithmic entropy governing the uniform beta expansion. -/
 private def betaUniformEntropy (p : ℂ × ℂ) : ℂ :=
   -p.1 * log (p.2 / p.1) - (1 - p.1) * log ((1 - p.2) / (1 - p.1))
 
+/-- Joint analyticity of the entropy near real interior points. -/
 private theorem analyticAt_betaUniformEntropy {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     AnalyticAt ℂ betaUniformEntropy ((s : ℂ), (x : ℂ)) := by
@@ -53,11 +55,13 @@ private theorem analyticAt_betaUniformEntropy {s x : ℝ} (hs : 0 < s) (hs1 : s 
   exact (analyticAt_fst.neg.fun_mul hl₁).fun_sub
     ((analyticAt_const.fun_sub analyticAt_fst).fun_mul hl₂)
 
+/-- Identify the complex entropy with its real restriction. -/
 private theorem betaUniformEntropy_ofReal {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     betaUniformEntropy ((s : ℂ), (x : ℂ)) = ((Real.betaEta s x ^ 2 / 2 : ℝ) : ℂ) :=
   betaSymmetricPhase_ofReal hs hs1 hx hx1
 
+/-- Differentiate the entropy in its second variable. -/
 private theorem hasDerivAt_betaUniformEntropy_snd {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     HasDerivAt (fun z => betaUniformEntropy ((s : ℂ), z))
@@ -71,12 +75,15 @@ private theorem hasDerivAt_betaUniformEntropy_snd {s x : ℝ} (hs : 0 < s) (hs1 
   push_cast
   exact hasDerivAt_betaSymmetricPhase hs.ne' hs1.ne ha hb
 
+/-- Entropy in coordinates centered at the shape parameter. -/
 private def betaUniformShiftedEntropy (p : ℂ × ℂ) : ℂ :=
   betaUniformEntropy (p.1, p.1 + p.2)
 
+/-- Analytic factor after removing the double zero of the shifted entropy. -/
 private def betaUniformQuadraticFactor (p : ℂ × ℂ) : ℂ :=
   dslope (dslope (fun v => betaUniformShiftedEntropy (p.1, v)) 0) 0 p.2
 
+/-- Recover the shifted entropy from the quadratic factor. -/
 private theorem betaUniformQuadraticFactor_eq {s : ℝ} (hs : 0 < s) (hs1 : s < 1) (u : ℂ) :
     betaUniformShiftedEntropy ((s : ℂ), u) = u ^ 2 * betaUniformQuadraticFactor ((s : ℂ), u) := by
   let f (z : ℂ) := betaUniformShiftedEntropy ((s : ℂ), z)
@@ -99,6 +106,7 @@ private theorem betaUniformQuadraticFactor_eq {s : ℝ} (hs : 0 < s) (hs1 : s < 
   ring
 
 set_option maxHeartbeats 600000 in
+/-- Analyticity of the quadratic factor across the center. -/
 private theorem analyticAt_betaUniformQuadraticFactor {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     AnalyticAt ℂ betaUniformQuadraticFactor ((s : ℂ), 0) := by
   have hf : AnalyticAt ℂ betaUniformShiftedEntropy ((s : ℂ), 0) := by
@@ -111,6 +119,7 @@ private theorem analyticAt_betaUniformQuadraticFactor {s : ℝ} (hs : 0 < s) (hs
       ((s : ℂ), 0) := Complex.analyticAt_dslope_snd hf
   exact Complex.analyticAt_dslope_snd H
 
+/-- Evaluate the quadratic factor at zero displacement. -/
 private theorem betaUniformQuadraticFactor_zero {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     betaUniformQuadraticFactor ((s : ℂ), 0) = ((1 / (2 * s * (1 - s)) : ℝ) : ℂ) := by
   let f (z : ℂ) := betaUniformShiftedEntropy ((s : ℂ), z)
@@ -134,9 +143,11 @@ private theorem betaUniformQuadraticFactor_zero {s : ℝ} (hs : 0 < s) (hs1 : s 
   field_simp [hsC, hs1C] at H ⊢
   linear_combination H
 
+/-- Signed square root coordinate defined through the quadratic factor. -/
 private def betaUniformCentralCoordinate (p : ℂ × ℂ) : ℂ :=
   p.2 * (2 * betaUniformQuadraticFactor p) ^ (1 / 2 : ℂ)
 
+/-- Analyticity of the central coordinate. -/
 private theorem analyticAt_betaUniformCentralCoordinate {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     AnalyticAt ℂ betaUniformCentralCoordinate ((s : ℂ), 0) := by
   have hc : AnalyticAt ℂ (fun _ : ℂ × ℂ => (2 : ℂ)) ((s : ℂ), 0) := analyticAt_const
@@ -146,6 +157,7 @@ private theorem analyticAt_betaUniformCentralCoordinate {s : ℝ} (hs : 0 < s) (
     positivity
   exact analyticAt_snd.fun_mul (hD.cpow analyticAt_const (Or.inl hRe))
 
+/-- Identify the real restriction of the central coordinate with eta. -/
 private theorem betaUniformCentralCoordinate_ofReal {s u : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < s + u) (hx1 : s + u < 1) :
     betaUniformCentralCoordinate ((s : ℂ), (u : ℂ)) = (Real.betaEta s (s + u) : ℂ) := by
@@ -183,11 +195,13 @@ theorem betaEtaInverse_eq_of_betaEta {s x η : ℝ} (hs : 0 < s) (hs1 : s < 1)
   obtain ⟨hl, hh, he⟩ := Real.betaEtaInverse_spec hs hs1 η
   exact betaEta_injOn hs hs1 ⟨hl, hh⟩ ⟨hx, hx1⟩ (he.trans hη.symm)
 
+/-- The inverse eta map takes zero to the shape parameter. -/
 private theorem betaEtaInverse_zero {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     Real.betaEtaInverse s 0 = s :=
   betaEtaInverse_eq_of_betaEta hs hs1 hs hs1 (by
     simp [Real.betaEta, hs.ne', (sub_pos.mpr hs1).ne'])
 
+/-- Derivative in the displacement variable of the central coordinate. -/
 private theorem hasDerivAt_betaUniformCentralCoordinate_snd {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     HasDerivAt (fun z => betaUniformCentralCoordinate ((s : ℂ), z))
       (Real.sqrt (1 / (s * (1 - s))) : ℂ) 0 := by
@@ -214,6 +228,7 @@ private theorem hasDerivAt_betaUniformCentralCoordinate_snd {s : ℝ} (hs : 0 < 
   have hF : HasDerivAt (fun z => betaUniformCentralCoordinate ((s : ℂ), z)) _ 0 := D
   simpa only [id_eq, zero_mul, one_mul, add_zero, hH₀] using hF
 
+/-- Construct the inverse coordinate near the center. -/
 private theorem betaUniformCentralChart {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     ∃ G : ℂ × ℂ → ℂ,
       AnalyticAt ℂ G ((s : ℂ), 0) ∧ G ((s : ℂ), 0) = (s : ℂ) ∧
@@ -259,9 +274,11 @@ private theorem betaUniformCentralChart {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   change (p.1 : ℂ) + U ((p.1 : ℂ), (p.2 : ℂ)) = _
   rw [hgu, ofReal_add]
 
+/-- Signed square root of twice the entropy away from the center. -/
 private def betaUniformOffCenterCoordinate (σ : ℝ) (p : ℂ × ℂ) : ℂ :=
   (σ : ℂ) * (2 * betaUniformEntropy p) ^ (1 / 2 : ℂ)
 
+/-- Identify the real off center coordinate with eta. -/
 private theorem betaUniformOffCenterCoordinate_ofReal {s x σ : ℝ}
     (hs : 0 < s) (hs1 : s < 1) (hx : 0 < x) (hx1 : x < 1)
     (hσ : σ = if x < s then -1 else 1) :
@@ -284,6 +301,7 @@ private theorem betaUniformOffCenterCoordinate_ofReal {s x σ : ℝ}
   · have hn := le_of_not_gt (fun he => h ((betaEta_sign hs hs1 hx hx1).1.mpr he))
     rw [hσ, ite_eq_right h, abs_of_nonneg hn, one_mul]
 
+/-- Construct the inverse coordinate away from the center. -/
 private theorem betaUniformOffCenterChart {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) (hxs : x ≠ s) :
     let w := Real.betaEta s x
@@ -376,6 +394,7 @@ private theorem betaUniformOffCenterChart {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
   rw [hQ, ofReal_inj] at hEq
   rw [hGR, betaEtaInverse_eq_of_betaEta hp.1.1 hp.1.2 hp.2.1 hp.2.2 hEq]
 
+/-- Combine the central and outer charts for the inverse eta map. -/
 private theorem betaUniformChart {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     ∃ G : ℂ × ℂ → ℂ,
       AnalyticAt ℂ G ((s : ℂ), (w : ℂ)) ∧
@@ -404,6 +423,7 @@ def LocalHolomorphic (f : ℝ × ℝ → ℝ) : Prop :=
     AnalyticAt ℂ F ((s : ℂ), (w : ℂ)) ∧
       (∀ᶠ p : ℝ × ℝ in 𝓝 (s, w), F ((p.1 : ℂ), (p.2 : ℂ)) = (f p : ℂ))
 
+/-- Local holomorphic extension of the inverse eta coordinate. -/
 private theorem localHolomorphic_etaInverse :
     LocalHolomorphic (fun p => Real.betaEtaInverse p.1 p.2) :=
   fun _ _ hs hs1 => betaUniformChart hs hs1
@@ -429,6 +449,7 @@ theorem continuousOn_of_localHolomorphic {f : ℝ × ℝ → ℝ} (hf : LocalHol
   intro p hp
   exact (analyticAt_real_of_localHolomorphic hf hp.1.1 hp.1.2).continuousAt.continuousWithinAt
 
+/-- Local holomorphic extensions persist under differentiation in the second variable. -/
 private theorem localHolomorphic_fibreDeriv {f : ℝ × ℝ → ℝ} (hf : LocalHolomorphic f) :
     LocalHolomorphic (fun p => deriv (fun u => f (p.1, u)) p.2) := by
   intro s w hs hs1
@@ -441,6 +462,7 @@ private theorem localHolomorphic_fibreDeriv {f : ℝ × ℝ → ℝ} (hf : Local
   exact Complex.deriv_snd_eq_ofReal_of_eventuallyEq (s := p.1) (w := p.2) hp hpe
 
 set_option maxHeartbeats 600000 in
+/-- Local holomorphic extensions persist under divided differences in the second variable. -/
 private theorem localHolomorphic_fibreDslope {f : ℝ × ℝ → ℝ} (hf : LocalHolomorphic f) :
     LocalHolomorphic (fun p => dslope (fun u => f (p.1, u)) 0 p.2) := by
   intro s w hs hs1
@@ -490,6 +512,7 @@ theorem analyticAt_etaInverse {s w : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   have HG : AnalyticAt ℝ (f ∘ g) w := HA.comp A
   exact HG
 
+/-- Evaluate the derivative of the inverse eta map at the center. -/
 private theorem deriv_etaInverse_zero {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     deriv (Real.betaEtaInverse s) 0 = Real.sqrt (s * (1 - s)) := by
   let X := Real.betaEtaInverse s
@@ -526,6 +549,7 @@ def betaUniformInitialAmplitude (p : ℝ × ℝ) : ℝ :=
   deriv (Real.betaEtaInverse p.1) p.2 /
     (Real.betaEtaInverse p.1 p.2 * (1 - Real.betaEtaInverse p.1 p.2))
 
+/-- Local holomorphic extension of the initial beta amplitude. -/
 private theorem localHolomorphic_initialAmplitude :
     LocalHolomorphic betaUniformInitialAmplitude := by
   intro s w hs hs1

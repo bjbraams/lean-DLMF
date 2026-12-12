@@ -22,7 +22,7 @@ principal slit-plane branches. Real complete elliptic integrals take the paramet
 
 * `ferrersP_zero_1`, `ferrersQ_zero_3`: zero-argument values.
 * `ferrersP_degree_2`, `olverQ_degree_2`: integer-degree formulas.
-* `ferrersP_half_order_11`, `associatedP_half_order_15`: half-order formulas.
+* `ferrersP_one_half_cos`, `associatedP_one_half_cosh`: half-order formulas.
 * `ferrersP_negative_degree_order`: equal and opposite degree and order.
 * `legendre_elliptic_20` through `legendre_elliptic_27`: complete elliptic integral forms.
 -/

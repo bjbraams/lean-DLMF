@@ -37,12 +37,15 @@ open scoped ComplexConjugate Real Topology
 namespace DLMF.Combinatorics.BellSaddle
 
 -- The Bell coefficient is a Fourier coefficient on the circle through the exact saddle.
+/-- Circular parametrization at the Bell saddle. -/
 private def bellCircle (r θ : ℝ) : ℂ :=
   (r : ℂ) * cexp ((θ : ℂ) * I)
 
+/-- Complex exponential along the saddle circle. -/
 private def bellAngle (r θ : ℝ) : ℂ :=
   cexp (bellCircle r θ)
 
+/-- Angular derivatives of the exponential along the circle through order four, zero thereafter. -/
 private def bellAngleDerivative (r : ℝ) (k : ℕ) (θ : ℝ) : ℂ :=
   let w := bellCircle r θ
   let g := cexp w
@@ -54,6 +57,7 @@ private def bellAngleDerivative (r : ℝ) (k : ℕ) (θ : ℝ) : ℂ :=
   | 4 => g * (w + 7 * w ^ 2 + 6 * w ^ 3 + w ^ 4)
   | _ => 0
 
+/-- The angular velocity is the circle point times i. -/
 private theorem hasDerivAt_bellCircle (r θ : ℝ) :
     HasDerivAt (bellCircle r) (I * bellCircle r θ) θ := by
   have h := ((ofRealCLM.hasDerivAt (x := θ)).mul_const I).cexp.const_mul (r : ℂ)
@@ -62,6 +66,7 @@ private theorem hasDerivAt_bellCircle (r θ : ℝ) :
   · simp only [bellCircle, ofRealCLM_apply, ofReal_one, one_mul]
     ring
 
+/-- Differentiation raises the angular derivative index. -/
 private theorem hasDerivAt_bellAngleDerivative (r θ : ℝ) {k : ℕ} (hk : k < 4) :
     HasDerivAt (bellAngleDerivative r k) (bellAngleDerivative r (k + 1) θ) θ := by
   let w := bellCircle r θ
@@ -85,6 +90,7 @@ private theorem hasDerivAt_bellAngleDerivative (r θ : ℝ) {k : ℕ} (hk : k < 
     ring_nf
     simp [Complex.I_sq]
 
+/-- Recursive derivatives agree with iterated angular derivatives. -/
 private theorem iteratedDeriv_bellAngle (r : ℝ) {k : ℕ} (hk : k ≤ 4) :
     iteratedDeriv k (bellAngle r) = bellAngleDerivative r k := by
   induction k with
@@ -94,24 +100,29 @@ private theorem iteratedDeriv_bellAngle (r : ℝ) {k : ℕ} (hk : k ≤ 4) :
     funext θ
     exact (hasDerivAt_bellAngleDerivative r θ (by omega)).deriv
 
+/-- The angular exponential is analytic. -/
 private theorem contDiff_bellAngle (r : ℝ) : ContDiff ℝ ⊤ (bellAngle r) := by
   have h : ContDiff ℝ ⊤ (fun θ : ℝ => (θ : ℂ)) := ofRealCLM.contDiff
   have hI : ContDiff ℝ ⊤ (fun _ : ℝ => I) := contDiff_const
   have hr : ContDiff ℝ ⊤ (fun _ : ℝ => (r : ℂ)) := contDiff_const
   exact (hr.mul ((h.mul hI).cexp)).cexp
 
+/-- The circle point has norm equal to the radius. -/
 private theorem norm_bellCircle {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) :
     ‖bellCircle r θ‖ = r := by
   simp only [bellCircle, norm_mul, norm_exp_ofReal_mul_I, norm_real, Real.norm_eq_abs,
     abs_of_nonneg hr, mul_one]
 
+/-- Exponential radius bound for the angular function. -/
 private theorem norm_bellAngle_le {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) :
     ‖bellAngle r θ‖ ≤ Real.exp r := by
   rw [bellAngle, norm_exp, Real.exp_le_exp]
   exact (Complex.re_le_norm _).trans_eq (norm_bellCircle hr θ)
 
+/-- Complex natural numbers have norm equal to their real value. -/
 private theorem complex_norm_nat (k : ℕ) : ‖(k : ℂ)‖ = k := Complex.norm_natCast k
 
+/-- Uniform third derivative estimate on the circle. -/
 private theorem norm_bellAngleDerivative_three {r : ℝ} (hr : 1 ≤ r) (θ : ℝ) :
     ‖bellAngleDerivative r 3 θ‖ ≤ 5 * Real.exp r * r ^ 3 := by
   let w := bellCircle r θ
@@ -133,6 +144,7 @@ private theorem norm_bellAngleDerivative_three {r : ℝ} (hr : 1 ≤ r) (θ : �
   calc _ ≤ Real.exp r * (5 * r ^ 3) := by gcongr
     _ = _ := by ring
 
+/-- Uniform fourth derivative estimate on the circle. -/
 private theorem norm_bellAngleDerivative_four {r : ℝ} (hr : 1 ≤ r) (θ : ℝ) :
     ‖bellAngleDerivative r 4 θ‖ ≤ 15 * Real.exp r * r ^ 4 := by
   let w := bellCircle r θ
@@ -161,11 +173,14 @@ private theorem norm_bellAngleDerivative_four {r : ℝ} (hr : 1 ≤ r) (θ : ℝ
   calc _ ≤ Real.exp r * (15 * r ^ 4) := by gcongr
     _ = _ := by ring
 
+/-- Quadratic scale of the Bell saddle. -/
 private def bellVariance (r : ℝ) : ℝ := Real.exp r * r * (r + 1)
 
+/-- Centered phase of the Fourier integral. -/
 private def bellPhase (r θ : ℝ) : ℂ :=
   bellAngle r θ - (Real.exp r : ℂ) - I * ((Real.exp r * r * θ : ℝ) : ℂ)
 
+/-- Second-order Taylor estimate at the saddle. -/
 private theorem taylor_bellAngle_two (r θ : ℝ) (hθ : 0 < θ) :
     taylorWithinEval (bellAngle r) 2 (Icc 0 θ) 0 θ =
       (Real.exp r : ℂ) + I * ((Real.exp r * r * θ : ℝ) : ℂ) -
@@ -181,6 +196,7 @@ private theorem taylor_bellAngle_two (r θ : ℝ) (hθ : 0 < θ) :
   push_cast
   ring
 
+/-- Third-order Taylor estimate at the saddle. -/
 private theorem taylor_bellAngle_three (r θ : ℝ) (hθ : 0 < θ) :
     taylorWithinEval (bellAngle r) 3 (Icc 0 θ) 0 θ =
       taylorWithinEval (bellAngle r) 2 (Icc 0 θ) 0 θ -
@@ -194,6 +210,7 @@ private theorem taylor_bellAngle_three (r θ : ℝ) (hθ : 0 < θ) :
   push_cast
   ring
 
+/-- Cubic estimate for the imaginary phase. -/
 private theorem bellPhase_im_bound {r θ : ℝ} (hr : 1 ≤ r) (hθ : 0 ≤ θ) :
     |(bellPhase r θ).im| ≤ 5 * Real.exp r * r ^ 3 * θ ^ 3 := by
   rcases hθ.eq_or_lt with rfl | hθ
@@ -217,6 +234,7 @@ private theorem bellPhase_im_bound {r θ : ℝ} (hr : 1 ≤ r) (hθ : 0 ≤ θ) 
   norm_num
   nlinarith
 
+/-- Quartic estimate for the real phase after removing its quadratic term. -/
 private theorem bellPhase_re_bound {r θ : ℝ} (hr : 1 ≤ r) (hθ : 0 ≤ θ) :
     |(bellPhase r θ).re + bellVariance r * θ ^ 2 / 2| ≤
       15 * Real.exp r * r ^ 4 * θ ^ 4 := by
@@ -244,6 +262,7 @@ private theorem bellPhase_re_bound {r θ : ℝ} (hr : 1 ≤ r) (hθ : 0 ≤ θ) 
   nlinarith
 
 
+/-- Real exponential generating series for Bell numbers. -/
 private theorem hasSum_bellCoefficient_real (x : ℝ) :
     HasSum (fun n : ℕ => coefficient n * x ^ n) (Real.exp (Real.exp x)) := by
   convert (hasSum_bell_div_factorial x).mul_left (Real.exp 1) using 1
@@ -254,6 +273,7 @@ private theorem hasSum_bellCoefficient_real (x : ℝ) :
     congr 1
     ring
 
+/-- Complex exponential generating series for Bell numbers. -/
 private theorem hasSum_bellCoefficient_complex (z : ℂ) :
     HasSum (fun n : ℕ => (coefficient n : ℂ) * z ^ n) (cexp (cexp z)) := by
   let F (nm : ℕ × ℕ) := (nm.1.stirlingSecond nm.2 : ℂ) * z ^ nm.1 / nm.1.factorial
@@ -285,6 +305,7 @@ private theorem hasSum_bellCoefficient_complex (z : ℂ) :
     congr 1
     ring
 
+/-- Fourier orthogonality over one period. -/
 private theorem integral_fourier_weight (k : ℤ) :
     ∫ θ in (0 : ℝ)..2 * π, cexp (I * (k : ℂ) * (θ : ℂ)) =
       if k = 0 then ((2 * π : ℝ) : ℂ) else 0 := by
@@ -298,6 +319,7 @@ private theorem integral_fourier_weight (k : ℤ) :
       ring
     simp [h1]
 
+/-- Fourier expansion of the centered saddle exponential. -/
 private theorem hasSum_fourier_bellPhase {r : ℝ} (n : ℕ)
     (hn : Real.exp r * r = n) (θ : ℝ) :
     HasSum (fun m : ℕ => ((coefficient m * r ^ m * Real.exp (-Real.exp r) : ℝ) : ℂ) *
@@ -318,6 +340,7 @@ private theorem hasSum_fourier_bellPhase {r : ℝ} (n : ℕ)
     push_cast
     ring
 
+/-- Integration over a period extracts the Bell coefficient. -/
 private theorem bellPhase_integral_period {r : ℝ} (n : ℕ) (hn : Real.exp r * r = n) :
     ∫ θ in (0 : ℝ)..2 * π, cexp (bellPhase r θ) =
       ((2 * π * (coefficient n * r ^ n * Real.exp (-Real.exp r)) : ℝ) : ℂ) := by
@@ -355,6 +378,7 @@ private theorem bellPhase_integral_period {r : ℝ} (n : ℕ) (hn : Real.exp r *
   simp only [hterm] at H
   exact H.unique (hasSum_ite_eq n ((2 * π * w n : ℝ) : ℂ))
 
+/-- Real part of the Fourier integral for the coefficient. -/
 private theorem bellPhase_re_integral {r : ℝ} (n : ℕ) (hn : Real.exp r * r = n) :
     ∫ θ in (0 : ℝ)..π, (cexp (bellPhase r θ)).re =
       π * (coefficient n * r ^ n * Real.exp (-Real.exp r)) := by
@@ -403,25 +427,33 @@ private theorem bellPhase_re_integral {r : ℝ} (n : ℕ) (hn : Real.exp r * r =
   linarith
 
 
+/-- Real integrand of the centered saddle integral. -/
 private def bellIntegrand (r θ : ℝ) : ℝ := (cexp (bellPhase r θ)).re
 
+/-- Gaussian scaling factor. -/
 private def bellScale (r : ℝ) : ℝ := Real.sqrt (bellVariance r)
 
+/-- Gaussian approximation to the centered integrand. -/
 private def bellGaussian (x : ℝ) : ℝ := Real.exp (-x ^ 2 / 2)
 
+/-- Local error majorant for the Gaussian approximation. -/
 private def bellNearMajorant (x : ℝ) : ℝ :=
   (15 * x ^ 4 + 13 * x ^ 6) * Real.exp (-x ^ 2 / 4)
 
+/-- The saddle variance is positive. -/
 private theorem bellVariance_pos {r : ℝ} (hr : 0 < r) : 0 < bellVariance r := by
   unfold bellVariance
   positivity
 
+/-- The Gaussian scale is positive. -/
 private theorem bellScale_pos {r : ℝ} (hr : 0 < r) : 0 < bellScale r :=
   Real.sqrt_pos.mpr (bellVariance_pos hr)
 
+/-- The squared scale equals the variance. -/
 private theorem bellScale_sq {r : ℝ} (hr : 0 < r) : bellScale r ^ 2 = bellVariance r :=
   Real.sq_sqrt (bellVariance_pos hr).le
 
+/-- Mean-value bound for differences of exponentials. -/
 private theorem abs_exp_sub_exp_le (u v : ℝ) :
     |Real.exp u - Real.exp v| ≤ Real.exp (max u v) * |u - v| := by
   have H (a b : ℝ) (h : b ≤ a) : Real.exp a - Real.exp b ≤ Real.exp a * (a - b) := by
@@ -437,6 +469,7 @@ private theorem abs_exp_sub_exp_le (u v : ℝ) :
       abs_of_nonneg (sub_nonneg.mpr h)]
     exact H u v h
 
+/-- Quadratic upper bound for one minus cosine. -/
 private theorem one_sub_cos_le_sq_div_two (t : ℝ) : 1 - Real.cos t ≤ t ^ 2 / 2 := by
   have h := Real.cos_two_mul (t / 2)
   rw [show 2 * (t / 2) = t by ring] at h
@@ -445,6 +478,7 @@ private theorem one_sub_cos_le_sq_div_two (t : ℝ) : 1 - Real.cos t ≤ t ^ 2 /
   nlinarith
 
 -- The odd cubic part of the phase contributes quadratically to its real exponential.
+/-- Local difference estimate between the integrand and the Gaussian. -/
 private theorem bellIntegrand_near {r θ : ℝ} (hr : 1 ≤ r) (hθ : 0 ≤ θ)
     (hδ : θ ≤ 1 / (20 * r)) :
     |bellIntegrand r θ - bellGaussian (bellScale r * θ)| ≤
@@ -525,6 +559,7 @@ private theorem bellIntegrand_near {r θ : ℝ} (hr : 1 ≤ r) (hθ : 0 ≤ θ)
       have H := add_le_add ex1 ex2
       linear_combination H
 
+/-- Linear upper bound for a decaying exponential near zero. -/
 private theorem exp_neg_le_one_sub_half {v : ℝ} (hv : 0 ≤ v) (hv1 : v ≤ 1) :
     Real.exp (-v) ≤ 1 - v / 2 := by
   rw [Real.exp_neg]
@@ -535,6 +570,7 @@ private theorem exp_neg_le_one_sub_half {v : ℝ} (hv : 0 ≤ v) (hv1 : v ≤ 1)
       rw [← one_div, div_le_iff₀ (by positivity)]
       nlinarith [mul_nonneg hv (sub_nonneg.mpr hv1)]
 
+/-- Exponential decay of the integrand away from the saddle. -/
 private theorem bellIntegrand_far {r θ : ℝ} (hr : 1 ≤ r) (hδ : 1 / (20 * r) ≤ θ)
     (hθ : θ ≤ π) : |bellIntegrand r θ| ≤ Real.exp (-(Real.exp r / (6400 * r))) := by
   have hr0 : 0 < r := zero_lt_one.trans_le hr
@@ -578,10 +614,12 @@ private theorem bellIntegrand_far {r θ : ℝ} (hr : 1 ≤ r) (hδ : 1 / (20 * r
 
 open MeasureTheory Asymptotics
 
+/-- Global majorant for the scaled saddle error. -/
 private def bellErrorMajorant (x : ℝ) : ℝ :=
   bellNearMajorant x + 400 * x ^ 2 * bellGaussian x + (1 + π ^ 2) / (1 + x ^ 2)
 
-private theorem bellErrorMajorant_integrable : Integrable bellErrorMajorant := by
+/-- The global error majorant is integrable. -/
+private theorem integrable_bellErrorMajorant : Integrable bellErrorMajorant := by
   have hG (b : ℝ) (hb : 0 < b) (n : ℕ) :
       Integrable (fun x : ℝ => x ^ n * Real.exp (-(b * x ^ 2))) := by
     simpa only [Real.rpow_natCast, neg_mul] using
@@ -597,13 +635,15 @@ private theorem bellErrorMajorant_integrable : Integrable bellErrorMajorant := b
   rw [div_eq_mul_inv]
   ring_nf
 
-private theorem bellGaussian_integrable : Integrable bellGaussian := by
+/-- The comparison Gaussian is integrable. -/
+private theorem integrable_bellGaussian : Integrable bellGaussian := by
   convert integrable_exp_neg_mul_sq (b := 1 / 2) (by norm_num) using 1
   funext x
   unfold bellGaussian
   congr 1
   ring
 
+/-- Exact integral of the comparison Gaussian. -/
 private theorem integral_bellGaussian :
     ∫ x in Ioi (0 : ℝ), bellGaussian x = Real.sqrt (π / 2) := by
   have H := integral_gaussian_Ioi (1 / 2)
@@ -624,6 +664,7 @@ private theorem integral_bellGaussian :
     (nonneg_le_nonneg_of_sq_le_sq h1 hh.ge)
 
 -- A scaled integrable majorant bounds the error both near the saddle and on its tail.
+/-- Error estimate for replacing the saddle integral by its Gaussian. -/
 private theorem bell_saddle_integral_estimate :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {r : ℝ}, 153600 ≤ r →
       |bellScale r * (∫ θ in (0 : ℝ)..π, bellIntegrand r θ) - Real.sqrt (π / 2)| ≤
@@ -741,18 +782,19 @@ private theorem bell_saddle_integral_estimate :
     rw [hset, ← intervalIntegral.integral_of_le hA, intervalIntegral.integral_comp_div _ hs.ne']
     simp [A, hs.ne', smul_eq_mul]
   have hF : IntegrableOn (fun x => Q x - bellGaussian x) (Ioi (0 : ℝ)) :=
-    (hQI'.sub bellGaussian_integrable).integrableOn
+    (hQI'.sub integrable_bellGaussian).integrableOn
   have hM : IntegrableOn (fun x => bellErrorMajorant x / N) (Ioi (0 : ℝ)) :=
-    (bellErrorMajorant_integrable.div_const _).integrableOn
+    (integrable_bellErrorMajorant.div_const _).integrableOn
   calc |s * (∫ θ in (0 : ℝ)..π, bellIntegrand r θ) - Real.sqrt (π / 2)| =
       ‖∫ x in Ioi (0 : ℝ), Q x - bellGaussian x‖ := by
-        rw [Real.norm_eq_abs, integral_sub hQI'.integrableOn bellGaussian_integrable.integrableOn,
+        rw [Real.norm_eq_abs, integral_sub hQI'.integrableOn integrable_bellGaussian.integrableOn,
           hQ, integral_bellGaussian]
     _ ≤ ∫ x in Ioi (0 : ℝ), ‖Q x - bellGaussian x‖ := norm_integral_le_integral_norm _
     _ ≤ ∫ x in Ioi (0 : ℝ), bellErrorMajorant x / N :=
       setIntegral_mono_on hF.norm hM measurableSet_Ioi hpoint
     _ = _ := integral_div _ _
 
+/-- The normalized Bell ratio is a scaled saddle integral. -/
 private theorem ratio_eq_scaled_bell_integral {n : ℕ} {r : ℝ} (hr : 0 < r)
     (hn : Real.exp r * r = n) :
     coefficient n /

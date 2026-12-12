@@ -98,14 +98,16 @@ private theorem norm_weighted_airy_forcing_le
     _ = _ := by ring
 
 /-- Forcing of the Airy remainder with the coefficient coupling included. -/
-private def airy_remainder_forcing (u v : ℂ) (j : ℤ) (n : ℕ)
+private def airyRemainderForcing (u v : ℂ) (j : ℤ) (n : ℕ)
     (ψ B ε : ℂ → ℂ) (z : ℂ) : ℂ :=
   ψ z * ε z + solution j (v * z) * (B z + 2 * z * deriv B z) / u ^ (2 * n)
 
-private theorem analyticOnNhd_airy_remainder_forcing {D : Set ℂ}
+/-- Analytic coefficient and error functions give an analytic forcing term for the Airy remainder.
+-/
+private theorem analyticOnNhd_airyRemainderForcing {D : Set ℂ}
     {ψ B ε : ℂ → ℂ} (hψ : AnalyticOnNhd ℂ ψ D) (hB : AnalyticOnNhd ℂ B D)
     (hε : AnalyticOnNhd ℂ ε D) (u v : ℂ) (j : ℤ) (n : ℕ) :
-    AnalyticOnNhd ℂ (airy_remainder_forcing u v j n ψ B ε) D := by
+    AnalyticOnNhd ℂ (airyRemainderForcing u v j n ψ B ε) D := by
   have harg : AnalyticOnNhd ℂ (fun z : ℂ => v * z) D := analyticOnNhd_const.mul analyticOnNhd_id
   have hC := (analyticOnNhd_solution_univ j).comp harg (mapsTo_univ _ _)
   have he : AnalyticOnNhd ℂ (fun z : ℂ => B z + 2 * z * deriv B z) D :=
@@ -180,7 +182,7 @@ private theorem exists_airy_coefficient_variation_density
     {u v : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2) (j : ℤ)
     {γ p : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b) (hγ : TauCeti.IsPiecewiseC1On γ a b)
     (himage : MapsTo γ (Icc a b) D)
-    (hbranch : ∀ t ∈ Icc a b, p t = scaled_root u v j (γ t) ∧
+    (hbranch : ∀ t ∈ Icc a b, p t = scaledRoot u v j (γ t) ∧
       rotation j * (v * γ t) ∈ slitPlane) :
     ∃ r : ℝ → ℝ, IntervalIntegrable r volume a b ∧ (∀ t, 0 ≤ r t) ∧
       (∀ t ∈ Icc a b, ‖B (γ t) + 2 * γ t * deriv B (γ t)‖ * ‖deriv γ t‖ =
@@ -188,9 +190,9 @@ private theorem exists_airy_coefficient_variation_density
       ∀ t ∈ Icc a b, (∫ s in a..t, r s) =
         (eVariationOn (fun s => p s * B (γ s)) (Icc a t)).toReal := by
   let Ω := D ∩ {z | rotation j * (v * z) ∈ slitPlane}
-  let F := fun z => scaled_root u v j z * B z
+  let F := fun z => scaledRoot u v j z * B z
   have hF : AnalyticOnNhd ℂ F Ω :=
-    ((analyticOnNhd_scaled_root u v j).mono inter_subset_right).mul (hB.mono inter_subset_left)
+    ((analyticOnNhd_scaledRoot u v j).mono inter_subset_right).mul (hB.mono inter_subset_left)
   have hmaps : MapsTo γ (uIcc a b) Ω := by
     rw [uIcc_of_le hab]
     exact fun t ht => ⟨himage ht, (hbranch t ht).2⟩
@@ -200,8 +202,8 @@ private theorem exists_airy_coefficient_variation_density
       (hF.deriv.continuousOn.comp hγ.continuousOn hmaps)).norm
   refine ⟨r, hr, fun t => norm_nonneg _, ?_, ?_⟩
   · intro t ht
-    have H := deriv_scaled_root_mul_euler hu hscale j (hbranch t ht).2 (hB _ (himage ht))
-    change 2 * scaled_root u v j (γ t) * deriv F (γ t) = _ at H
+    have H := deriv_scaledRoot_mul_euler hu hscale j (hbranch t ht).2 (hB _ (himage ht))
+    change 2 * scaledRoot u v j (γ t) * deriv F (γ t) = _ at H
     rw [← H, ← (hbranch t ht).1]
     simp only [r, norm_mul, norm_ofNat, mul_assoc]
   · intro t ht
@@ -212,7 +214,7 @@ private theorem exists_airy_coefficient_variation_density
       (hmaps.mono_left hsub)
     have he : EqOn (F ∘ γ) (fun t => p t * B (γ t)) (Icc a t) := by
       intro s hs
-      change scaled_root u v j (γ s) * B (γ s) = _
+      change scaledRoot u v j (γ s) * B (γ s) = _
       rw [← (hbranch s (Icc_subset_Icc_right ht.2 hs)).1]
     simpa only [eVariationOn.congr he] using H
 
@@ -223,7 +225,7 @@ private theorem norm_airy_remainder_le_of_densities
     {j σ : ℤ} (hσ : σ = 1 ∨ σ = -1) (n : ℕ) {ψ B ε : ℂ → ℂ}
     (hψ : AnalyticOnNhd ℂ ψ D) (hB : AnalyticOnNhd ℂ B D) (hε : AnalyticOnNhd ℂ ε D)
     (hODE : ∀ z ∈ D, deriv (deriv ε) z = (u ^ 2 * z) * ε z +
-      airy_remainder_forcing u v j n ψ B ε z)
+      airyRemainderForcing u v j n ψ B ε z)
     {γ p : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b) (hγ : TauCeti.IsPiecewiseC1On γ a b)
     (himage : MapsTo γ (Icc a b) D) (h₀ : ε (γ a) = 0) (h₁ : deriv ε (γ a) = 0)
     (hpair : ∀ t ∈ Icc a b, v * γ t ∈ sector j ∪ sector (j - σ))
@@ -245,7 +247,7 @@ private theorem norm_airy_remainder_le_of_densities
   obtain ⟨hv, _, _⟩ := norm_scale_relations hu hscale
   let U := fun z => solution j (v * z)
   let V := fun z => solution (j - σ) (v * z)
-  let F := airy_remainder_forcing u v j n ψ B ε
+  let F := airyRemainderForcing u v j n ψ B ε
   have harg : AnalyticOnNhd ℂ (fun z : ℂ => v * z) D := analyticOnNhd_const.mul analyticOnNhd_id
   have hUa : AnalyticOnNhd ℂ U D := (analyticOnNhd_solution_univ j).comp harg (mapsTo_univ _ _)
   have hVa : AnalyticOnNhd ℂ V D :=
@@ -267,7 +269,7 @@ private theorem norm_airy_remainder_le_of_densities
   let k := fun t => 4 * firstErrorConstant / ‖u‖ * r₀ t
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   have hR := norm_green_pair_le_mul_exp_of_pointwise_bounds hD hUa hVa hε
-    (analyticOnNhd_airy_remainder_forcing hψ hB hε u v j n)
+    (analyticOnNhd_airyRemainderForcing hψ hB hε u v j n)
     (fun z _ => deriv_deriv_scaled_solution hscale j z)
     (fun z _ => deriv_deriv_scaled_solution hscale (j - σ) z) hODE hW hab hγ himage h₀ h₁ hP₀ hP₁
     (fun t _ => div_pos ((envelope_properties (j + σ)).2.2.2 _).1 (weight_pos j _))
@@ -322,13 +324,13 @@ private theorem norm_airy_remainder_le_on_compact_path
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     (hε : AnalyticOnNhd ℂ ε D)
     (hODE : ∀ z ∈ D, deriv (deriv ε) z = (u ^ 2 * z) * ε z +
-      airy_remainder_forcing u v j n ψ (B n) ε z)
+      airyRemainderForcing u v j n ψ (B n) ε z)
     {γ p : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b) (hγ : TauCeti.IsPiecewiseC1On γ a b)
     (himage : MapsTo γ (Icc a b) D) (h₀ : ε (γ a) = 0) (h₁ : deriv ε (γ a) = 0)
     (hpair : ∀ t ∈ Icc a b, v * γ t ∈ sector j ∪ sector (j - σ))
     (hE : AntitoneOn (fun t => weight j (v * γ t)) (Icc a b))
     (hroot : ∀ t ∈ Icc a b, p t ^ 2 = γ t)
-    (hbranch : ∀ t ∈ Icc a b, p t = scaled_root u v j (γ t) ∧
+    (hbranch : ∀ t ∈ Icc a b, p t = scaledRoot u v j (γ t) ∧
       rotation j * (v * γ t) ∈ slitPlane) :
     let M := modulus (j + σ) (v * γ b)
     let N := derivativeModulus (j + σ) (v * γ b)
@@ -352,6 +354,8 @@ private theorem norm_airy_remainder_le_on_compact_path
   rw [hvar₀ b ⟨hab, le_rfl⟩, hvarₙ b ⟨hab, le_rfl⟩] at H
   exact H
 
+/-- A bound for the weighted maximum gives separate bounds for the normalized error and
+derivative. -/
 private theorem norm_airy_remainder_le_div_weight
     {z u v ε ε' : ℂ} {j k : ℤ} {C : ℝ} (hv : ‖v‖ = ‖u‖ ^ (2 / 3 : ℝ))
     (h : max (‖ε‖ / (modulus k z / weight j z))
@@ -374,11 +378,11 @@ private theorem norm_airy_remainder_le_on_branch_path
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     (hε : AnalyticOnNhd ℂ ε D)
     (hODE : ∀ z ∈ D, deriv (deriv ε) z = (u ^ 2 * z) * ε z +
-      airy_remainder_forcing u v j n ψ (B n) ε z)
+      airyRemainderForcing u v j n ψ (B n) ε z)
 
     {γ p : ℝ → ℂ} {a b : ℝ} (hab : a < b) (hγ : TauCeti.IsPiecewiseC1On γ a b)
     (himage : MapsTo γ (Icc a b) D) (h₀ : ε (γ a) = 0) (h₁ : deriv ε (γ a) = 0)
-    (hbranch : ∀ t ∈ Ico a b, p t = scaled_root u v j (γ t) ∧
+    (hbranch : ∀ t ∈ Ico a b, p t = scaledRoot u v j (γ t) ∧
       rotation j * (v * γ t) ∈ slitPlane)
     (hpair : ∀ t ∈ Icc a b, v * γ t ∈ sector j ∪ sector (j - σ))
     (hE : AntitoneOn (fun t => weight j (v * γ t)) (Icc a b))
@@ -404,10 +408,10 @@ private theorem norm_airy_remainder_le_on_branch_path
       rw [uIcc_of_le ht.1, uIcc_of_le hab.le]
       exact hsub)
     have hbr (s : ℝ) (hs : s ∈ Icc a t) :
-        p s = scaled_root u v j (γ s) ∧ rotation j * (v * γ s) ∈ slitPlane :=
+        p s = scaledRoot u v j (γ s) ∧ rotation j * (v * γ s) ∈ slitPlane :=
       hbranch s ⟨hs.1, hs.2.trans_lt ht.2⟩
     have hroot (s : ℝ) (hs : s ∈ Icc a t) : p s ^ 2 = γ s :=
-      ((congrArg (· ^ (2 : ℕ)) (hbr s hs).1).trans (scaled_root_sq hu hscale j _))
+      ((congrArg (· ^ (2 : ℕ)) (hbr s hs).1).trans (scaledRoot_sq hu hscale j _))
     have H := norm_airy_remainder_le_on_compact_path hD hu hscale hσ n hcoeff hε hODE
       ht.1 hγt (himage.mono_left hsub) h₀ h₁ (fun s hs => hpair s (hsub hs)) (hE.mono hsub)
       hroot hbr
@@ -439,7 +443,7 @@ private theorem norm_airy_remainder_le_on_path
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     (hε : AnalyticOnNhd ℂ ε D)
     (hODE : ∀ z ∈ D, deriv (deriv ε) z = (u ^ 2 * z) * ε z +
-      airy_remainder_forcing u v j n ψ (B n) ε z)
+      airyRemainderForcing u v j n ψ (B n) ε z)
     {γ p : ℝ → ℂ} (hγ : TauCeti.IsPiecewiseC1On γ 0 1)
     (himage : MapsTo γ (Icc 0 1) D) (h₀ : ε (γ 0) = 0) (h₁ : deriv ε (γ 0) = 0)
     (hγne : ∀ t ∈ Ico (0 : ℝ) 1, γ t ≠ 0) (hp : ContinuousOn p (Icc 0 1))
@@ -483,7 +487,7 @@ private theorem exists_airy_remainder_with_zero_jet {D : Set ℂ} (hD : IsOpen D
         let W := fun t => turningPointPartialSum A B (solution j) u v n t + ε t
         deriv (deriv W) z = (u ^ 2 * z + ψ z) * W z) ∧
       ∀ z ∈ D, deriv (deriv ε) z = (u ^ 2 * z) * ε z +
-        airy_remainder_forcing u v j n ψ (B n) ε z := by
+        airyRemainderForcing u v j n ψ (B n) ε z := by
   let P := turningPointPartialSum A B (solution j) u v n
   have hP := analyticOnNhd_turningPointPartialSum hD hcoeff j u v n
   have hψ := (hcoeff.1.differentiableOn (by simp)).analyticOnNhd hD
@@ -513,17 +517,17 @@ private theorem exists_airy_remainder_with_zero_jet {D : Set ℂ} (hD : IsOpen D
       -solution j (v * z) * (B n z + 2 * z * deriv (B n) z) / u ^ (2 * n) at hres
     rw [he.deriv_eq, deriv_fun_sub (hWa.deriv z hz).differentiableAt
       (hP.deriv z hz).differentiableAt]
-    dsimp only [airy_remainder_forcing, ε]
+    dsimp only [airyRemainderForcing, ε]
     linear_combination hWe z hz - hres
 
 /-- In a strict recessive sector the prescribed phase fixes the scaled square
 root and keeps the rotated argument in the slit plane. -/
-private theorem eq_scaled_root_of_recessive_phase
+private theorem eq_scaledRoot_of_recessive_phase
     {u v z p : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2)
     (j : ℤ) (hz : z ≠ 0) (hp : p ^ 2 = z)
     (hsector : |arg (rotation j * (v * z))| < Real.pi / 3)
     (hphase : u * z * p = (rotation j * (v * z)) ^ (3 / 2 : ℂ)) :
-    p = scaled_root u v j z ∧ rotation j * (v * z) ∈ slitPlane := by
+    p = scaledRoot u v j z ∧ rotation j * (v * z) ∈ slitPlane := by
   let R := rotation j * v
   let Z := rotation j * (v * z)
   have hv := norm_pos_iff.mp (norm_scale_relations hu hscale).1
@@ -546,6 +550,7 @@ private theorem eq_scaled_root_of_recessive_phase
       (hsector.trans (by linarith [Real.pi_pos]))).resolve_right hZ)
     exact Or.inl hre
 
+/-- Cutting off a continuous function at a zero preserves continuity on the interval. -/
 private theorem continuousOn_indicator_Ioi_of_zero_at_cut
     {f : ℝ → ℂ} {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
     (hf : ContinuousOn f (Icc a b)) (hzero : f c = 0) :
@@ -564,15 +569,15 @@ private theorem continuousOn_indicator_Ioi_of_zero_at_cut
 The coefficient of the surviving residual is supported before the cut. -/
 private theorem airy_cut_forcing_eq
     (u v : ℂ) (j : ℤ) (n : ℕ) {ψ B ε₀ ε₁ : ℂ → ℂ} {γ : ℝ → ℂ} (c s : ℝ) :
-    airy_remainder_forcing u v j n ψ B ε₀ (γ s) -
-      (Ioi c).indicator (airy_remainder_forcing u v j n ψ B ε₁ ∘ γ) s =
+    airyRemainderForcing u v j n ψ B ε₀ (γ s) -
+      (Ioi c).indicator (airyRemainderForcing u v j n ψ B ε₁ ∘ γ) s =
     ψ (γ s) * (ε₀ (γ s) - (Ioi c).indicator (ε₁ ∘ γ) s) +
       solution j (v * γ s) *
         (Iic c).indicator (fun s => B (γ s) + 2 * γ s * deriv B (γ s)) s / u ^ (2 * n) := by
   rcases le_or_gt s c with hs | hs
-  · simp only [airy_remainder_forcing, indicator_of_mem (show s ∈ Iic c from hs),
+  · simp only [airyRemainderForcing, indicator_of_mem (show s ∈ Iic c from hs),
       indicator_of_notMem (show s ∉ Ioi c from not_lt.mpr hs), sub_zero]
-  · simp only [airy_remainder_forcing, indicator_of_mem (show s ∈ Ioi c from hs),
+  · simp only [airyRemainderForcing, indicator_of_mem (show s ∈ Ioi c from hs),
       indicator_of_notMem (show s ∉ Iic c from not_le.mpr hs), Function.comp_apply,
       mul_zero, zero_div, add_zero]
     ring
@@ -634,9 +639,9 @@ private theorem airy_cut_green_integral
     (hψ : AnalyticOnNhd ℂ ψ D) (hB : AnalyticOnNhd ℂ B D)
     (hε₀ : AnalyticOnNhd ℂ ε₀ D) (hε₁ : AnalyticOnNhd ℂ ε₁ D)
     (hODE₀ : ∀ z ∈ D, deriv (deriv ε₀) z = (u ^ 2 * z) * ε₀ z +
-      airy_remainder_forcing u v j n ψ B ε₀ z)
+      airyRemainderForcing u v j n ψ B ε₀ z)
     (hODE₁ : ∀ z ∈ D, deriv (deriv ε₁) z = (u ^ 2 * z) * ε₁ z +
-      airy_remainder_forcing u v j n ψ B ε₁ z)
+      airyRemainderForcing u v j n ψ B ε₁ z)
     {γ : ℝ → ℂ} {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
     (hγ : TauCeti.IsPiecewiseC1On γ a b) (himage : MapsTo γ (Icc a b) D)
     (h₀ : ε₀ (γ a) = 0) (h₀' : deriv ε₀ (γ a) = 0)
@@ -644,8 +649,8 @@ private theorem airy_cut_green_integral
     let U := fun z => solution j (v * z)
     let V := fun z => solution (j - σ) (v * z)
     let W := fun z => U z * deriv V z - deriv U z * V z
-    let F₀ := airy_remainder_forcing u v j n ψ B ε₀
-    let F₁ := airy_remainder_forcing u v j n ψ B ε₁
+    let F₀ := airyRemainderForcing u v j n ψ B ε₀
+    let F₁ := airyRemainderForcing u v j n ψ B ε₁
     let L := fun s => F₀ (γ s) - (Ioi c).indicator (F₁ ∘ γ) s
     let K := fun (s : ℝ) (u v : ℂ) =>
       (U (γ s) * v - V (γ s) * u) / W (γ s) * L s * deriv γ s
@@ -666,8 +671,8 @@ private theorem airy_cut_green_integral
     rw [norm_wronskian_scaled_solution hσ]
     positivity
   exact complexGreen_forcing_integral_sub_at_cut hD hUa hVa hε₀ hε₁
-    (analyticOnNhd_airy_remainder_forcing hψ hB hε₀ u v j n)
-    (analyticOnNhd_airy_remainder_forcing hψ hB hε₁ u v j n)
+    (analyticOnNhd_airyRemainderForcing hψ hB hε₀ u v j n)
+    (analyticOnNhd_airyRemainderForcing hψ hB hε₁ u v j n)
     (fun z _ => deriv_deriv_scaled_solution hscale j z)
     (fun z _ => deriv_deriv_scaled_solution hscale (j - σ) z)
     hODE₀ hODE₁ hW hac hcb hγ himage h₀ h₀' h₁ h₁'
@@ -680,9 +685,9 @@ private theorem norm_airy_cut_remainder_le_of_densities
     (hψ : AnalyticOnNhd ℂ ψ D) (hB : AnalyticOnNhd ℂ B D)
     (hε₀ : AnalyticOnNhd ℂ ε₀ D) (hε₁ : AnalyticOnNhd ℂ ε₁ D)
     (hODE₀ : ∀ z ∈ D, deriv (deriv ε₀) z = (u ^ 2 * z) * ε₀ z +
-      airy_remainder_forcing u v j n ψ B ε₀ z)
+      airyRemainderForcing u v j n ψ B ε₀ z)
     (hODE₁ : ∀ z ∈ D, deriv (deriv ε₁) z = (u ^ 2 * z) * ε₁ z +
-      airy_remainder_forcing u v j n ψ B ε₁ z)
+      airyRemainderForcing u v j n ψ B ε₁ z)
     {γ p : ℝ → ℂ} {a c b : ℝ} (hac : a ≤ c) (hcb : c ≤ b)
     (hγ : TauCeti.IsPiecewiseC1On γ a b) (himage : MapsTo γ (Icc a b) D)
     (h₀ : ε₀ (γ a) = 0) (h₀' : deriv ε₀ (γ a) = 0)
@@ -762,9 +767,9 @@ private theorem norm_airy_cut_remainder_le_on_compact_path
     {A B : ℕ → ℂ → ℂ} (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     (hε₀ : AnalyticOnNhd ℂ ε₀ D) (hε₁ : AnalyticOnNhd ℂ ε₁ D)
     (hODE₀ : ∀ z ∈ D, deriv (deriv ε₀) z = (u ^ 2 * z) * ε₀ z +
-      airy_remainder_forcing u v j n ψ (B n) ε₀ z)
+      airyRemainderForcing u v j n ψ (B n) ε₀ z)
     (hODE₁ : ∀ z ∈ D, deriv (deriv ε₁) z = (u ^ 2 * z) * ε₁ z +
-      airy_remainder_forcing u v j n ψ (B n) ε₁ z)
+      airyRemainderForcing u v j n ψ (B n) ε₁ z)
     {γ p : ℝ → ℂ} {a c b : ℝ} (hac : a ≤ c) (hcb : c < b)
     (hγ : TauCeti.IsPiecewiseC1On γ a b) (himage : MapsTo γ (Icc a b) D)
     (h₀ : ε₀ (γ a) = 0) (h₀' : deriv ε₀ (γ a) = 0)
@@ -772,7 +777,7 @@ private theorem norm_airy_cut_remainder_le_on_compact_path
     (hpair : ∀ t ∈ Icc a b, v * γ t ∈ sector j ∪ sector (j - σ))
     (hE : AntitoneOn (fun t => weight j (v * γ t)) (Icc a b))
     (hroot : ∀ t ∈ Icc a b, p t ^ 2 = γ t)
-    (hbranch : ∀ t ∈ Icc a b, p t = scaled_root u v j (γ t) ∧
+    (hbranch : ∀ t ∈ Icc a b, p t = scaledRoot u v j (γ t) ∧
       rotation j * (v * γ t) ∈ slitPlane) :
     let M := modulus (j + σ) (v * γ b)
     let N := derivativeModulus (j + σ) (v * γ b)
@@ -838,7 +843,7 @@ private theorem cauchySeq_airy_remainder_jets_at_tail
     (hpair : ∀ t ∈ Ioc (0 : ℝ) 1, v * γ t ∈ sector j)
     (hE : AntitoneOn (fun t => weight j (v * γ t)) (Ioc 0 1))
     (hroot : ∀ t ∈ Ioc (0 : ℝ) 1, p t ^ 2 = γ t)
-    (hbranch : ∀ t ∈ Ioc (0 : ℝ) 1, p t = scaled_root u v j (γ t) ∧
+    (hbranch : ∀ t ∈ Ioc (0 : ℝ) 1, p t = scaledRoot u v j (γ t) ∧
       rotation j * (v * γ t) ∈ slitPlane)
     (hV₀ : BoundedVariationOn (fun t => p t * B 0 (γ t)) (Ioc 0 1))
     (hVₙ : BoundedVariationOn (fun t => p t * B n (γ t)) (Ioc 0 1))
@@ -846,7 +851,7 @@ private theorem cauchySeq_airy_remainder_jets_at_tail
     (haT : Tendsto a atTop (𝓝[>] 0))
     {ε : ℕ → ℂ → ℂ} (hε : ∀ i, AnalyticOnNhd ℂ (ε i) D)
     (hODE : ∀ i z, z ∈ D → deriv (deriv (ε i)) z = (u ^ 2 * z) * ε i z +
-      airy_remainder_forcing u v j n ψ (B n) (ε i) z)
+      airyRemainderForcing u v j n ψ (B n) (ε i) z)
     (h₀ : ∀ i, ε i (γ (a i)) = 0) (h₁ : ∀ i, deriv (ε i) (γ (a i)) = 0) :
     CauchySeq (fun i => (ε i (γ 1), deriv (ε i) (γ 1))) := by
   let Vzero := (eVariationOn (fun t => p t * B 0 (γ t)) (Ioc 0 1)).toReal
@@ -896,13 +901,13 @@ private theorem norm_airy_remainder_le_on_tail_at_finite
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     (hε : AnalyticOnNhd ℂ ε D)
     (hODE : ∀ z ∈ D, deriv (deriv ε) z = (u ^ 2 * z) * ε z +
-      airy_remainder_forcing u v j n ψ (B n) ε z)
+      airyRemainderForcing u v j n ψ (B n) ε z)
     {γ₀ p₀ : ℝ → ℂ} (hregular : ∀ a : ℝ, 0 < a → a < 1 → TauCeti.IsPiecewiseC1On γ₀ a 1)
     (himage : MapsTo γ₀ (Ioc 0 1) D)
     (hsector : ∀ t ∈ Ioc (0 : ℝ) 1, v * γ₀ t ∈ sector j)
     (hE : AntitoneOn (fun t => weight j (v * γ₀ t)) (Ioc 0 1))
     (hroot : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t ^ 2 = γ₀ t)
-    (hbranch : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t = scaled_root u v j (γ₀ t) ∧
+    (hbranch : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t = scaledRoot u v j (γ₀ t) ∧
       rotation j * (v * γ₀ t) ∈ slitPlane)
     (hV₀ : BoundedVariationOn (fun t => p₀ t * B 0 (γ₀ t)) (Ioc 0 1))
     (hVₙ : BoundedVariationOn (fun t => p₀ t * B n (γ₀ t)) (Ioc 0 1))
@@ -942,7 +947,7 @@ private theorem exists_airy_progressive_concat
     (hbase : γ 0 = γ₀ s) (hi₀ : MapsTo γ₀ (Icc a s) D) (hi : MapsTo γ (Icc 0 1) D)
     (hpair₀ : ∀ t ∈ Icc a s, v * γ₀ t ∈ sector j)
     (hE₀ : AntitoneOn (fun t => weight j (v * γ₀ t)) (Icc a s))
-    (hbranch₀ : ∀ t ∈ Icc a s, p₀ t = scaled_root u v j (γ₀ t) ∧
+    (hbranch₀ : ∀ t ∈ Icc a s, p₀ t = scaledRoot u v j (γ₀ t) ∧
       rotation j * (v * γ₀ t) ∈ slitPlane)
     (hγne : ∀ t ∈ Ico (0 : ℝ) 1, γ t ≠ 0) (hp : ContinuousOn p (Icc 0 1))
     (hroot : ∀ t ∈ Icc (0 : ℝ) 1, p t ^ 2 = γ t)
@@ -956,7 +961,7 @@ private theorem exists_airy_progressive_concat
       (∀ t ∈ Icc a (s + 1), v * Γ t ∈ sector j ∪ sector (j - σ)) ∧
       (∀ t ∈ Ico a (s + 1), rotation j * (v * Γ t) ∈ slitPlane) ∧
       ∀ B : ℂ → ℂ,
-        eVariationOn (fun t => scaled_root u v j (Γ t) * B (Γ t)) (Icc a (s + 1)) =
+        eVariationOn (fun t => scaledRoot u v j (Γ t) * B (Γ t)) (Icc a (s + 1)) =
           eVariationOn (fun t => p₀ t * B (γ₀ t)) (Icc a s) +
             eVariationOn (fun t => p t * B (γ t)) (Icc 0 1) := by
   have hγc : ContinuousOn γ (Icc 0 1) := uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ hγ.continuousOn
@@ -994,7 +999,7 @@ private theorem exists_airy_progressive_concat
       have hts' : t - s ∈ Ico (0 : ℝ) 1 := ⟨by linarith, by linarith [ht.2]⟩
       exact (hbranch _ (Ico_subset_Icc_self hts')).2 (hγne _ hts')
   · intro B
-    let C := fun z => scaled_root u v j z * B z
+    let C := fun z => scaledRoot u v j z * B z
     have hc₀ : EqOn (C ∘ γ₀) (fun t => p₀ t * B (γ₀ t)) (Icc a s) :=
       fun t ht => congrArg (· * B (γ₀ t)) (hbranch₀ t ht).1.symm
     have hc : EqOn (C ∘ γ) (fun t => p t * B (γ t)) (Icc 0 1) :=
@@ -1009,12 +1014,12 @@ private theorem norm_airy_remainder_le_on_joined_path_at_finite
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     (hε : AnalyticOnNhd ℂ ε D)
     (hODE : ∀ z ∈ D, deriv (deriv ε) z = (u ^ 2 * z) * ε z +
-      airy_remainder_forcing u v j n ψ (B n) ε z)
+      airyRemainderForcing u v j n ψ (B n) ε z)
     {γ₀ p₀ : ℝ → ℂ} (hregular : ∀ a : ℝ, 0 < a → a < 1 → TauCeti.IsPiecewiseC1On γ₀ a 1)
     (himage : MapsTo γ₀ (Ioc 0 1) D)
     (hpair₀ : ∀ t ∈ Ioc (0 : ℝ) 1, v * γ₀ t ∈ sector j)
     (hE₀ : AntitoneOn (fun t => weight j (v * γ₀ t)) (Ioc 0 1))
-    (hbranch₀ : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t = scaled_root u v j (γ₀ t) ∧
+    (hbranch₀ : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t = scaledRoot u v j (γ₀ t) ∧
       rotation j * (v * γ₀ t) ∈ slitPlane)
     (hV₀ : BoundedVariationOn (fun t => p₀ t * B 0 (γ₀ t)) (Ioc 0 1))
     (hVₙ : BoundedVariationOn (fun t => p₀ t * B n (γ₀ t)) (Ioc 0 1))
@@ -1048,7 +1053,7 @@ private theorem norm_airy_remainder_le_on_joined_path_at_finite
     exists_airy_progressive_concat hu hscale hσ has hγ₀ hγ hbase (himage.mono_left hsub) hi
       (fun t ht => hpair₀ t (hsub ht)) (hE₀.mono hsub) (fun t ht => hbranch₀ t (hsub ht))
       hγne hp hroot hsector hphase hprogressive hend
-  let P := fun t => scaled_root u v j (Γ t)
+  let P := fun t => scaledRoot u v j (Γ t)
   have hVar (m : ℕ) (hVtail : BoundedVariationOn (fun t => p₀ t * B m (γ₀ t)) (Ioc 0 1))
       (hVγ : BoundedVariationOn (fun t => p t * B m (γ t)) (Icc 0 1)) :
       BoundedVariationOn (fun t => P t * B m (Γ t)) (Icc a (s + 1)) ∧
@@ -1190,14 +1195,14 @@ private theorem tendsto_airy_remainder_zero_of_finite_tail_limits
     (hsector : ∀ t ∈ Ioc (0 : ℝ) 1, v * γ₀ t ∈ sector j)
     (hE : AntitoneOn (fun t => weight j (v * γ₀ t)) (Ioc 0 1))
     (hroot : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t ^ 2 = γ₀ t)
-    (hbranch : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t = scaled_root u v j (γ₀ t) ∧
+    (hbranch : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t = scaledRoot u v j (γ₀ t) ∧
       rotation j * (v * γ₀ t) ∈ slitPlane)
     (hV₀ : BoundedVariationOn (fun t => p₀ t * B 0 (γ₀ t)) (Ioc 0 1))
     (hVₙ : BoundedVariationOn (fun t => p₀ t * B n (γ₀ t)) (Ioc 0 1))
     {a : ℕ → ℝ} (ha : ∀ i, a i ∈ Ioo (0 : ℝ) 1) (haT : Tendsto a atTop (𝓝 0))
     {ε : ℕ → ℂ → ℂ} (hε : ∀ i, AnalyticOnNhd ℂ (ε i) D)
     (hODE : ∀ i z, z ∈ D → deriv (deriv (ε i)) z = (u ^ 2 * z) * ε i z +
-      airy_remainder_forcing u v j n ψ (B n) (ε i) z)
+      airyRemainderForcing u v j n ψ (B n) (ε i) z)
     (h₀ : ∀ i, ε i (γ₀ (a i)) = 0) (h₁ : ∀ i, deriv (ε i) (γ₀ (a i)) = 0)
     (hLim : ∀ z ∈ D, Tendsto (fun i => ε i z) atTop (𝓝 (η z)) ∧
       Tendsto (fun i => deriv (ε i) z) atTop (𝓝 (deriv η z))) :
@@ -1345,8 +1350,8 @@ theorem exists_complex_airy_expansion_endpoint_reference {D : Set ℂ}
       rw [← hphase t ht, ← hphase r hr]
       exact hprogressive hr ht hrt)
   have hbranch (t : ℝ) (ht : t ∈ Ioc 0 1) :
-      p₀ t = scaled_root u v j (γ₀ t) ∧ rotation j * (v * γ₀ t) ∈ slitPlane :=
-    eq_scaled_root_of_recessive_phase hu hscale j (himage t ht).2
+      p₀ t = scaledRoot u v j (γ₀ t) ∧ rotation j * (v * γ₀ t) ∈ slitPlane :=
+    eq_scaledRoot_of_recessive_phase hu hscale j (himage t ht).2
       (hroot t ht) (hsector t ht) (hphase t ht)
   have hi : MapsTo γ₀ (Ioc 0 1) D := fun _ ht => (himage _ ht).1
   have hex (i : ℕ) := exists_airy_remainder_with_zero_jet hD hsc hcoeff hu hscale

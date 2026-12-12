@@ -11,6 +11,10 @@ import all DLMF.WaveEquation.RadialHeat.Order
 
 /-!
 # Positivity and mass of the radial heat kernel
+
+For positive time and an interior radius, the kernel built from the positive zeros of `J₀` is
+nonnegative almost everywhere for `radialVolume`. Its integral against that measure is at most
+one, as follows by applying the heat series to the constant function.
 -/
 
 noncomputable section
@@ -19,6 +23,8 @@ open Complex Set Filter MeasureTheory DLMF.Bessel
 
 namespace DLMF.WaveEquation
 
+/-- Integrating real initial data against the heat kernel recovers the corresponding complex heat
+series. -/
 private theorem integral_ofReal_mul_radialHeatKernel (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {f : ℝ → ℝ}
     (hf : MemLp (fun s => (f s : ℂ)) 2 radialVolume) (r : ℝ) {t : ℝ} (ht : 0 < t) :
@@ -28,12 +34,14 @@ private theorem integral_ofReal_mul_radialHeatKernel (j : ℕ → ℝ)
   simp_rw [← ofReal_mul]
   exact integral_complex_ofReal
 
+/-- At positive time the radial heat kernel is integrable in the source radius. -/
 private theorem integrable_radialHeatKernel (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
     (r : ℝ) {t : ℝ} (ht : 0 < t) : Integrable (radialHeatKernel j r t) radialVolume := by
   have : IsFiniteMeasure radialVolume := radialVolume_isFiniteMeasure
   exact (memLp_radialVolume_of_continuous (continuous_radialHeatKernel j hj r ht) 1).integrable
     le_rfl
 
+/-- For interior radii and positive time the heat kernel is nonnegative almost everywhere. -/
 private theorem radialHeatKernel_nonneg_ae (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
     {r t : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) :
     0 ≤ᵐ[radialVolume] radialHeatKernel j r t := by
@@ -72,6 +80,7 @@ private theorem radialHeatKernel_nonneg_ae (j : ℕ → ℝ) (hj : IsPositiveBes
   rw [indicator_of_mem hmem, neg_eq_zero] at hs'
   exact h.ne hs'
 
+/-- At positive time and an interior radius the total mass of the heat kernel is at most one. -/
 private theorem integral_radialHeatKernel_le_one (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {r t : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) :
     (∫ s, radialHeatKernel j r t s ∂radialVolume) ≤ 1 := by

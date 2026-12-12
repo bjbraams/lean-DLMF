@@ -27,6 +27,7 @@ open scoped Real Topology Nat
 
 namespace DLMF.Hypergeometric
 
+/-- Eventual regularity after adjoining an upper parameter. -/
 private theorem eventually_regular_upper_cons {A : List ℂ}
     (hA : LowerParametersRegular (A : Multiset ℂ)) (N : ℕ) :
     ∀ᶠ a : ℂ in 𝓝[≠] (-(N : ℂ)), LowerParametersRegular ((a :: A) : Multiset ℂ) := by
@@ -47,6 +48,7 @@ private theorem eventually_regular_upper_cons {A : List ℂ}
     exact H
   · exact hA b (Multiset.mem_coe.mpr hb) k
 
+/-- Continuity in an additional upper hypergeometric parameter. -/
 private theorem continuous_generalizedHypergeometric_upper_cons (A B : List ℂ)
     (hcount : A.length + 1 ≤ B.length + 1) {z : ℂ} (hz : z ∈ cutPlane) :
     Continuous (fun a : ℂ =>
@@ -68,6 +70,7 @@ private theorem continuous_generalizedHypergeometric_upper_cons (A B : List ℂ)
   simp only [Function.comp_def, h₁, h₂] at h
   exact continuous_const.mul h
 
+/-- Terminating limit of the Meijer branch under the parameter count condition. -/
 private theorem meijerHypergeomBranch_terminating_limit_of_count (A B : List ℂ)
     (hcount : A.length + 1 ≤ B.length + 1) (hB : LowerParametersRegular (B : Multiset ℂ))
     (hA : LowerParametersRegular (A : Multiset ℂ)) (N : ℕ) {z : ℂ} (hz : z ∈ cutPlane) :
@@ -82,17 +85,21 @@ private theorem meijerHypergeomBranch_terminating_limit_of_count (A B : List ℂ
   refine hT.congr' ((eventually_regular_upper_cons hA N).mono fun a ha => ?_)
   exact generalizedHypergeometric_meijerG (a :: A) B hcount ha hB hz
 
+/-- Shifted Meijer data with leading lower parameter N + 1. -/
 private def terminatingShiftedData (A B : List ℂ) (N : ℕ) (a : ℂ) : MeijerGParameters :=
   {meijerHypergeomData (a :: A) B with b := ((N + 1 : ℕ) : ℂ) :: B.map (fun b => 1 - b)}
 
+/-- Upper count of the shifted data. -/
 @[simp] private theorem terminatingShiftedData_p (A B : List ℂ) (N : ℕ) (a : ℂ) :
     (terminatingShiftedData A B N a).p = A.length + 1 := by
   simp [terminatingShiftedData, meijerHypergeomData, MeijerGParameters.p]
 
+/-- Lower count of the shifted data. -/
 @[simp] private theorem terminatingShiftedData_q (A B : List ℂ) (N : ℕ) (a : ℂ) :
     (terminatingShiftedData A B N a).q = B.length + 1 := by
   simp [terminatingShiftedData, MeijerGParameters.q]
 
+/-- Validity of the shifted data at the terminating parameter. -/
 private theorem valid_terminatingShiftedData_at_limit {A B : List ℂ}
     (hA : LowerParametersRegular (A : Multiset ℂ)) (N : ℕ) :
     (terminatingShiftedData A B N (-(N : ℂ))).Valid := by
@@ -110,6 +117,7 @@ private theorem valid_terminatingShiftedData_at_limit {A B : List ℂ}
     linarith [Nat.cast_nonneg (α := ℝ) k]
   · exact hA a (Multiset.mem_coe.mpr ha) (N + k + 1) (by push_cast at he ⊢; linear_combination -he)
 
+/-- Vertical contour region when upper parameters outnumber lower ones. -/
 private theorem verticalRegion_of_q_lt_p {P : MeijerGParameters} (hpq : P.q < P.p)
     (hm : P.m = 1) (hn : P.n = P.p) (z : ℂ) : MeijerGContourRegion P .vertical (log (-z)) := by
   have h : (P.q : ℝ) < P.p := by exact_mod_cast hpq
@@ -120,11 +128,13 @@ private theorem verticalRegion_of_q_lt_p {P : MeijerGParameters} (hpq : P.q < P.
   simpa only [one_mul] using mul_lt_mul_of_pos_right
     (show (1 : ℝ) < 1 + P.p - ((P.p : ℝ) + P.q) / 2 by linarith) Real.pi_pos
 
+/-- Finite parameter coordinates for the shifted data. -/
 private def terminatingShiftedCoordinates (A B : List ℂ) (N : ℕ) (a : ℂ) :
     (terminatingShiftedData A B N (-(N : ℂ))).Coordinates :=
   let Q := terminatingShiftedData A B N (-(N : ℂ))
   (fun i : Fin Q.p => if i.val = 0 then 1 - a else Q.a[i.val], fun j : Fin Q.q => Q.b[j.val])
 
+/-- Recover the shifted upper list from its coordinates. -/
 private theorem ofFn_terminatingShiftedCoordinates_top (A B : List ℂ) (N : ℕ) (a : ℂ) :
     List.ofFn (terminatingShiftedCoordinates A B N a).1 = (terminatingShiftedData A B N a).a := by
   apply List.ext_getElem
@@ -133,10 +143,12 @@ private theorem ofFn_terminatingShiftedCoordinates_top (A B : List ℂ) (N : ℕ
     simp only [List.getElem_ofFn, terminatingShiftedCoordinates]
     cases j <;> simp [terminatingShiftedData, meijerHypergeomData]
 
+/-- Recover the shifted lower list from its coordinates. -/
 private theorem ofFn_terminatingShiftedCoordinates_bottom (A B : List ℂ) (N : ℕ) (a : ℂ) :
     List.ofFn (terminatingShiftedCoordinates A B N a).2 = (terminatingShiftedData A B N a).b :=
   List.ofFn_getElem
 
+/-- Continuity of the shifted parameter coordinates. -/
 private theorem continuous_terminatingShiftedCoordinates (A B : List ℂ) (N : ℕ) :
     Continuous (terminatingShiftedCoordinates A B N) := by
   refine (continuous_pi fun i => ?_).prodMk continuous_const
@@ -146,6 +158,7 @@ private theorem continuous_terminatingShiftedCoordinates (A B : List ℂ) (N : �
   · simp only [h, ite_false]
     exact continuous_const
 
+/-- Existence of a vertical contour for the shifted data. -/
 private theorem exists_verticalContour_terminatingShiftedData {A B : List ℂ}
     (hpq : B.length + 1 < A.length + 1) (hA : LowerParametersRegular (A : Multiset ℂ))
     (N : ℕ) (z : ℂ) :
@@ -174,30 +187,36 @@ private theorem exists_verticalContour_terminatingShiftedData {A B : List ℂ}
     rfl
   simpa only [meijerGCoordinateIntegrand, hQ] using ha
 
+/-- Comparison data with leading upper parameter N + 1. -/
 private def terminatingComparisonData (A B : List ℂ) (N : ℕ) (a : ℂ) : MeijerGParameters :=
   let Q := terminatingShiftedData A B N a
   {Q with a := ((N + 1 : ℕ) : ℂ) :: Q.a, n := Q.n + 1}
 
+/-- Membership in the right pole family of the hypergeometric data. -/
 private theorem mem_right_hypergeomData {A B : List ℂ} {b : ℂ} :
     b ∈ (meijerHypergeomData A B).b.take (meijerHypergeomData A B).m ↔ b = 0 := by
   simp [meijerHypergeomData]
 
+/-- Membership in the right pole family of the shifted data. -/
 private theorem mem_right_shiftedData {A B : List ℂ} {N : ℕ} {a b : ℂ} :
     b ∈ (terminatingShiftedData A B N a).b.take (terminatingShiftedData A B N a).m ↔
       b = ((N + 1 : ℕ) : ℂ) := by
   simp [terminatingShiftedData, meijerHypergeomData]
 
+/-- Membership in the left pole family of the comparison data. -/
 private theorem mem_left_comparisonData {A B : List ℂ} {N : ℕ} {a u : ℂ} :
     u ∈ (terminatingComparisonData A B N a).a.take (terminatingComparisonData A B N a).n ↔
       u = ((N + 1 : ℕ) : ℂ) ∨
         u ∈ (terminatingShiftedData A B N a).a.take (terminatingShiftedData A B N a).n := by
   simp only [terminatingComparisonData, List.take_succ_cons, List.mem_cons]
 
+/-- Left poles of the shifted data at termination. -/
 private theorem mem_left_shiftedData_at_limit (A B : List ℂ) (N : ℕ) :
     ((N + 1 : ℕ) : ℂ) ∈ (terminatingShiftedData A B N (-(N : ℂ))).a.take
       (terminatingShiftedData A B N (-(N : ℂ))).n := by
   simp [terminatingShiftedData, meijerHypergeomData, add_comm]
 
+/-- Admissibility of the comparison contour. -/
 private theorem admissible_comparisonData {A B : List ℂ} {N : ℕ} {a : ℂ} {M : MeijerGContour}
     (hM₀ : M.Admissible (terminatingShiftedData A B N (-(N : ℂ))))
     (hM : M.Admissible (terminatingShiftedData A B N a)) :
@@ -225,16 +244,19 @@ private theorem admissible_comparisonData {A B : List ℂ} {N : ℕ} {a : ℂ} {
     · exact hM₀.2.2.2.2 _ hSeed k
     · exact hM.2.2.2.2 u hu k
 
+/-- Identify the left comparison poles. -/
 private theorem comparison_left_pole_eq {N k : ℕ} (h : k ≤ N) :
     ((N + 1 : ℕ) : ℂ) - 1 - ((N - k : ℕ) : ℂ) = (k : ℂ) := by
   rw [Nat.cast_add, Nat.cast_one, Nat.cast_sub h]
   ring
 
+/-- Identify the right comparison poles. -/
 private theorem comparison_right_pole_eq {N k : ℕ} (h : N + 1 ≤ k) :
     ((N + 1 : ℕ) : ℂ) + ((k - (N + 1) : ℕ) : ℂ) = (k : ℂ) := by
   rw [Nat.cast_sub h]
   ring
 
+/-- Inclusion of the comparison pole domain. -/
 private theorem poleDomain_comparisonData_subset (A B : List ℂ) (N : ℕ) (a : ℂ) :
     (terminatingComparisonData A B N a).poleDomain ⊆
       (meijerHypergeomData (a :: A) B).poleDomain := by
@@ -252,6 +274,7 @@ private theorem poleDomain_comparisonData_subset (A B : List ℂ) (N : ℕ) (a :
   · intro u hu k
     exact hz.2 u (mem_left_comparisonData.mpr (Or.inr hu)) k
 
+/-- Winding number difference for the comparison data. -/
 private theorem windingDifference_comparisonData {A B : List ℂ} {N : ℕ} {a : ℂ}
     {L M : MeijerGContour} (hL : L.Admissible (meijerHypergeomData (a :: A) B))
     (hM : M.Admissible (terminatingComparisonData A B N a))
@@ -286,18 +309,21 @@ private theorem windingDifference_comparisonData {A B : List ℂ} {N : ℕ} {a :
       linear_combination h
     simp [hc', hd', hne]
 
+/-- Write a rising factorial as a product of consecutive factors. -/
 private theorem pochhammer_eq_prod_range (z : ℂ) (n : ℕ) :
     pochhammer z n = ∏ j ∈ Finset.range n, (z + (j : ℂ)) := by
   induction n with
   | zero => simp [pochhammer_zero]
   | succ n ih => rw [pochhammer_succ, Finset.prod_range_succ, ih]
 
+/-- Nonvanishing of a reflected rising factorial away from its roots. -/
 private theorem pochhammer_neg_ne_zero_of_avoids (N : ℕ) (s : ℂ)
     (hs : ∀ k ≤ N, s ≠ (k : ℂ)) : pochhammer (-s) (N + 1) ≠ 0 := by
   rw [pochhammer_eq_prod_range]
   refine Finset.prod_ne_zero_iff.mpr fun k hk he => ?_
   exact hs k (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) (by linear_combination -he)
 
+/-- Continuity and boundedness of the terminating weight. -/
 private theorem continuous_bounded_terminating_weight {A B : List ℂ} {N : ℕ} {M : MeijerGContour}
     (hk : M.kind = .vertical)
     (hM : M.Admissible (terminatingShiftedData A B N (-(N : ℂ)))) :
@@ -344,6 +370,7 @@ private theorem continuous_bounded_terminating_weight {A B : List ℂ} {N : ℕ}
   rw [norm_inv]
   exact (inv_le_one_of_one_le₀ hN).trans (le_max_right _ _)
 
+/-- Express the kernel by the shifted kernel times a rational weight. -/
 private theorem meijerGKernelLog_eq_weighted_shifted {A B : List ℂ} (N : ℕ) (a w s : ℂ)
     (hs : ∀ k : ℕ, s ≠ (k : ℂ)) :
     meijerGKernelLog (meijerHypergeomData (a :: A) B) w s =
@@ -361,6 +388,7 @@ private theorem meijerGKernelLog_eq_weighted_shifted {A B : List ℂ} (N : ℕ) 
   rw [← he]
   ring
 
+/-- Uniform bound for the integrals near termination. -/
 private theorem bounded_terminating_integrals {A B : List ℂ} {N : ℕ} {M : MeijerGContour}
     (hpq : B.length + 1 < A.length + 1) (hk : M.kind = .vertical)
     (hM₀ : M.Admissible (terminatingShiftedData A B N (-(N : ℂ)))) {z : ℂ} {H : ℝ → ℝ}
@@ -396,7 +424,7 @@ private theorem bounded_terminating_integrals {A B : List ℂ} {N : ℕ} {M : Me
     simpa only [Q, terminatingShiftedData_p, terminatingShiftedData_q] using hpq
   have hQw : MeijerGContourRegion Q M.kind w := hk.symm ▸
     verticalRegion_of_q_lt_p hQ rfl (terminatingShiftedData_p A B N _).symm z
-  have hGi : Integrable G := meijerG_contour_integrable ha.1 hQw
+  have hGi : Integrable G := integrable_meijerG_contour ha.1 hQw
   have hbound (t : ℝ) : ‖F t‖ ≤ C * H t := by
     rw [he, norm_mul]
     exact mul_le_mul (hC t) (ha.2 t) (norm_nonneg _) hC₀
@@ -406,9 +434,11 @@ private theorem bounded_terminating_integrals {A B : List ℂ} {N : ℕ} {M : Me
   rw [← integral_const_mul]
   exact integral_mono hFi.norm (hH.const_mul C) hbound
 
+/-- Gamma normalization of the terminating hypergeometric branch. -/
 private def terminatingNormalization (A B : List ℂ) (a : ℂ) : ℂ :=
   gammaProduct (B : Multiset ℂ) / gammaProduct ((a :: A) : Multiset ℂ) * (2 * (π : ℂ) * I)⁻¹
 
+/-- Limit of the gamma normalization at termination. -/
 private theorem tendsto_terminatingNormalization (A B : List ℂ) (N : ℕ) :
     Tendsto (terminatingNormalization A B) (𝓝[≠] (-(N : ℂ))) (𝓝 0) := by
   let c := gammaProduct (B : Multiset ℂ) / gammaProduct (A : Multiset ℂ) * (2 * (π : ℂ) * I)⁻¹
@@ -423,6 +453,7 @@ private theorem tendsto_terminatingNormalization (A B : List ℂ) (N : ℕ) :
   simp only [terminatingNormalization, c, hA, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Continuity of the truncated series in an additional upper parameter. -/
 private theorem continuous_generalizedHypergeometricTruncated_upper_cons (A B : List ℂ) (N : ℕ)
     (z : ℂ) : Continuous (fun a : ℂ => generalizedHypergeometricTruncated N
       ((a :: A) : Multiset ℂ) (B : Multiset ℂ) z) := by
@@ -434,6 +465,7 @@ private theorem continuous_generalizedHypergeometricTruncated_upper_cons (A B : 
     Multiset.prod_cons]
   exact (((ascPochhammer ℂ k).continuous.mul_const _).div_const _).mul_const _
 
+/-- Separate a finite truncation from the contour integral. -/
 private theorem meijerHypergeomBranch_eq_truncation_add_integral {A B : List ℂ} {N : ℕ} {a z : ℂ}
     (hpq : B.length + 1 < A.length + 1) (hA : LowerParametersRegular ((a :: A) : Multiset ℂ))
     (hB : LowerParametersRegular (B : Multiset ℂ)) (hz : z ≠ 0)
@@ -481,7 +513,7 @@ private theorem meijerHypergeomBranch_eq_truncation_add_integral {A B : List ℂ
   rw [← Finset.mul_sum] at hI
   have hValue : MeijerGHasValueLog P w (κ⁻¹ *
       ∫ t : ℝ, deriv L.path t * meijerGKernelLog P w (L.path t)) :=
-    ⟨L, hL, hLw, meijerG_contour_integrable hL hLw, rfl⟩
+    ⟨L, hL, hLw, integrable_meijerG_contour hL hLw, rfl⟩
   have hTr : generalizedHypergeometricTruncated N ((a :: A) : Multiset ℂ) (B : Multiset ℂ) z =
       GB * ∑ k ∈ Finset.range (N + 1), C k := by
     rw [generalizedHypergeometricTruncated, Finset.mul_sum]
@@ -500,6 +532,7 @@ private theorem meijerHypergeomBranch_eq_truncation_add_integral {A B : List ℂ
       ∫ t : ℝ, deriv M.path t * meijerGKernelLog P w (M.path t)
   linear_combination (GB / GA * κ⁻¹) * hI + (∑ k ∈ Finset.range (N + 1), C k) * hCancel
 
+/-- Terminating limit when the upper parameter count is larger. -/
 private theorem meijerHypergeomBranch_terminating_limit_of_gt {A B : List ℂ}
     (hpq : B.length + 1 < A.length + 1) (hB : LowerParametersRegular (B : Multiset ℂ))
     (hA : LowerParametersRegular (A : Multiset ℂ)) (N : ℕ) {z : ℂ} (hz : z ≠ 0) :

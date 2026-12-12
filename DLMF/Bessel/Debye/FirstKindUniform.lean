@@ -35,13 +35,17 @@ namespace DLMF.Bessel.Debye.ComplexExpansion
 /-- A positive radial segment in logarithmic coordinates. -/
 private def ray (z : ℂ) (s : ℝ) : ℂ := Complex.log ((s : ℂ) * z)
 
+/-- Quadratic under the Debye square root along a ray. -/
 private def rayQuadratic (z : ℂ) (s : ℝ) : ℂ := 1 + ((s : ℂ) * z) ^ 2
 
+/-- Inverse principal square root along a ray. -/
 private def rayVariable (z : ℂ) (s : ℝ) : ℂ := (Complex.sqrt (rayQuadratic z s))⁻¹
 
+/-- Positive multiples of right half-plane points avoid the cut. -/
 private lemma mul_ofReal_mem_slitPlane {s : ℝ} (hs : 0 < s) {z : ℂ} (hz : 0 < z.re) :
     (s : ℂ) * z ∈ slitPlane := Or.inl (by simp [Complex.mul_re, hs, hz])
 
+/-- The ray quadratic avoids the cut for right half-plane directions. -/
 private lemma rayQuadratic_mem_slitPlane {z : ℂ} (hz : 0 < z.re) (s : ℝ) :
     rayQuadratic z s ∈ slitPlane := by
   by_cases hs : s = 0
@@ -60,6 +64,7 @@ private lemma rayQuadratic_mem_slitPlane {z : ℂ} (hz : 0 < z.re) (s : ℝ) :
       2 * s ^ 2 * z.re * z.im by ring]
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero _ hs)) hz.ne') hi
 
+/-- Positive ray parameters give admissible logarithmic arguments. -/
 private lemma rayArgument_mem_liftDomain {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 < s) :
     ray z s ∈ Debye.liftDomain := by
   have hh := slitPlane_ne_zero (mul_ofReal_mem_slitPlane hs hz)
@@ -68,6 +73,7 @@ private lemma rayArgument_mem_liftDomain {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs
     Complex.exp_add, Complex.exp_log hh, ← pow_two]
   exact rayQuadratic_mem_slitPlane hz s
 
+/-- The lifted variable restricts to the inverse square root on rays. -/
 private lemma liftedVariable_ray {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 < s) :
     liftedVariable (ray z s) = rayVariable z s := by
   have hh := slitPlane_ne_zero (mul_ofReal_mem_slitPlane hs hz)
@@ -75,6 +81,7 @@ private lemma liftedVariable_ray {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 < s
   rw [show 2 * log ((s : ℂ) * z) = log ((s : ℂ) * z) + log ((s : ℂ) * z) by ring,
     Complex.exp_add, Complex.exp_log hh, ← pow_two]
 
+/-- Derivative of the logarithm after multiplication by a fixed ray direction. -/
 private lemma hasDerivAt_log_mul {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 < s) :
     HasDerivAt (fun w : ℂ => Complex.log (w * z)) ((s : ℂ)⁻¹) (s : ℂ) := by
   have h := (Complex.hasDerivAt_log (mul_ofReal_mem_slitPlane hs hz)).comp
@@ -85,10 +92,12 @@ private lemma hasDerivAt_log_mul {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 < s
   simp only [one_mul]
   field_simp
 
+/-- The logarithmic ray has derivative one over the parameter. -/
 private lemma hasDerivAt_ray {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 < s) :
     HasDerivAt (ray z) ((s : ℂ)⁻¹) s :=
   (hasDerivAt_log_mul hz hs).comp_ofReal
 
+/-- Piecewise smoothness away from the zero endpoint. -/
 private lemma piecewiseC1_ray {z : ℂ} (hz : 0 < z.re) {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
     TauCeti.IsPiecewiseC1On (ray z) a 1 := by
   apply TauCeti.IsPiecewiseC1On.of_contDiffOn
@@ -99,10 +108,12 @@ private lemma piecewiseC1_ray {z : ℂ} (hz : 0 < z.re) {a : ℝ} (ha : 0 < a) (
   have hc := (hlin.clog (mul_ofReal_mem_slitPlane hs0 hz)).contDiffAt (n := (1 : ℕ∞))
   exact ((hc.restrict_scalars ℝ).comp s Complex.ofRealCLM.contDiff.contDiffAt).contDiffWithinAt
 
+/-- Continuity of the logarithmic ray on the positive unit interval. -/
 private lemma continuousOn_ray {z : ℂ} (hz : 0 < z.re) :
     ContinuousOn (ray z) (Ioc 0 1) := fun _ hs =>
   (hasDerivAt_ray hz hs.1).continuousAt.continuousWithinAt
 
+/-- The real part of the scaled phase increases along the ray. -/
 private lemma phaseOnLog_ray_isProgressive {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 < z.re) :
     MonotoneOn (fun s => ((ν : ℂ) * Debye.phaseOnLog (ray z s)).re) (Ioc 0 1) := by
   have hd (s : ℝ) (hs : 0 < s) :
@@ -125,6 +136,7 @@ private lemma phaseOnLog_ray_isProgressive {ν : ℝ} (hν : 0 < ν) {z : ℂ} (
   exact div_nonneg (mul_nonneg hν.le
     (liftedRoot_re_pos (rayArgument_mem_liftDomain hz hs'.1)).le) hs'.1.le
 
+/-- Endpoint limits of the logarithmic ray at zero. -/
 private lemma ray_at_origin {z : ℂ} (hz : 0 < z.re) :
     Tendsto (fun s => (ray z s).re) (𝓝[>] 0) atBot ∧
       Tendsto (fun s => (ray z s).im) (𝓝[>] 0) (𝓝 z.arg) := by
@@ -140,6 +152,7 @@ private lemma ray_at_origin {z : ℂ} (hz : 0 < z.re) :
     filter_upwards [hlog] with s hs
     rw [hs, Complex.add_im, Complex.ofReal_im, zero_add, Complex.log_im]
 
+/-- Derivative of the inverse square root along the ray. -/
 private lemma hasDerivAt_rayVariable {z : ℂ} (hz : 0 < z.re) (s : ℝ) :
     HasDerivAt (rayVariable z) (-(s : ℂ) * z ^ 2 * rayVariable z s ^ 3) s := by
   let Q : ℂ → ℂ := fun u => 1 + (u * z) ^ 2
@@ -162,6 +175,7 @@ private lemma hasDerivAt_rayVariable {z : ℂ} (hz : 0 < z.re) (s : ℝ) :
   simp only [rayVariable, rayQuadratic, Q, div_eq_mul_inv]
   ring
 
+/-- Sector bound for the real part relative to the modulus. -/
 private lemma re_div_norm_lower_of_arg_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ≠ 0)
     (harg : |z.arg| ≤ π / 2 - δ) : Real.sin δ ≤ z.re / ‖z‖ := by
   have harg0 : 0 ≤ |z.arg| := abs_nonneg _
@@ -170,6 +184,7 @@ private lemma re_div_norm_lower_of_arg_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (h
   rw [← Real.cos_abs, ← Real.cos_pi_div_two_sub]
   exact Real.cos_le_cos_of_nonneg_of_le_pi harg0 hπ harg
 
+/-- Sector lower bound for the modulus of the ray quadratic. -/
 private lemma rayQuadratic_norm_lower {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ≠ 0)
     (harg : |z.arg| ≤ π / 2 - δ) (s : ℝ) :
     Real.sin δ * (1 + s ^ 2 * ‖z‖ ^ 2) ≤ ‖rayQuadratic z s‖ := by
@@ -193,12 +208,15 @@ private lemma rayQuadratic_norm_lower {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : 
     _ ≤ ‖p * rayQuadratic z s‖ := Complex.re_le_norm _
     _ = _ := by rw [norm_mul, hp, one_mul]
 
+/-- The norm commutes with the principal square root. -/
 private lemma norm_sqrt_eq_sqrt_norm (w : ℂ) : ‖Complex.sqrt w‖ = Real.sqrt ‖w‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp
   rw [← norm_pow, Complex.sq_sqrt, Real.sq_sqrt (norm_nonneg _)]
 
+/-- Radial comparison function for the Debye variable. -/
 private def rayMajorant (z : ℂ) (s : ℝ) : ℝ := (Real.sqrt (1 + s ^ 2 * ‖z‖ ^ 2))⁻¹
 
+/-- Derivative of the radial comparison function. -/
 private lemma hasDerivAt_rayMajorant (z : ℂ) (s : ℝ) :
     HasDerivAt (rayMajorant z) (-(s * ‖z‖ ^ 2 * rayMajorant z s ^ 3)) s := by
   have hq : 0 < 1 + s ^ 2 * ‖z‖ ^ 2 := by positivity
@@ -210,6 +228,7 @@ private lemma hasDerivAt_rayMajorant (z : ℂ) (s : ℝ) :
   rw [div_eq_mul_inv, mul_inv, hh]
   ring
 
+/-- The radial comparison function is bounded by one. -/
 private lemma rayMajorant_le_one (z : ℂ) (s : ℝ) : rayMajorant z s ≤ 1 := by
   unfold rayMajorant
   apply inv_le_one_of_one_le₀
@@ -217,6 +236,7 @@ private lemma rayMajorant_le_one (z : ℂ) (s : ℝ) : rayMajorant z s ≤ 1 := 
     1 = Real.sqrt 1 := Real.sqrt_one.symm
     _ ≤ _ := Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
 
+/-- Sector comparison for the inverse square root. -/
 private lemma norm_rayVariable_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ≠ 0)
     (harg : |z.arg| ≤ π / 2 - δ) (s : ℝ) :
     ‖rayVariable z s‖ ≤ (Real.sqrt (Real.sin δ))⁻¹ * rayMajorant z s := by
@@ -229,6 +249,7 @@ private lemma norm_rayVariable_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z �
   rw [← mul_inv, ← Real.sqrt_mul hδs.le]
   exact (inv_le_inv₀ (Real.sqrt_pos.mpr hq) (Real.sqrt_pos.mpr hlPos)).2 (Real.sqrt_le_sqrt hl)
 
+/-- Sector bound for the derivative of the ray variable. -/
 private lemma norm_deriv_rayVariable_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ≠ 0)
     (hzr : 0 < z.re) (harg : |z.arg| ≤ π / 2 - δ) {s : ℝ} (hs : 0 ≤ s) :
     ‖deriv (rayVariable z) s‖ ≤ (Real.sqrt (Real.sin δ))⁻¹ ^ 3 * (-deriv (rayMajorant z) s) := by
@@ -241,6 +262,7 @@ private lemma norm_deriv_rayVariable_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz 
       exact norm_rayVariable_le hδ hz harg s
     _ = _ := by ring
 
+/-- Piecewise smoothness of the Debye variable including the origin. -/
 private lemma piecewiseC1_rayVariable {z : ℂ} (hz : 0 < z.re) :
     TauCeti.IsPiecewiseC1On (rayVariable z) 0 1 := by
   apply TauCeti.IsPiecewiseC1On.of_contDiffOn
@@ -260,6 +282,7 @@ private lemma piecewiseC1_rayVariable {z : ℂ} (hz : 0 < z.re) :
   convert hreal using 1
   exact he.symm
 
+/-- Bound on the length of the image of the ray. -/
 private lemma integral_norm_deriv_rayVariable_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ≠ 0)
     (hzr : 0 < z.re) (harg : |z.arg| ≤ π / 2 - δ) :
     (∫ s in (0 : ℝ)..1, ‖deriv (rayVariable z) s‖) ≤ (Real.sqrt (Real.sin δ))⁻¹ ^ 3 := by
@@ -288,6 +311,7 @@ private lemma integral_norm_deriv_rayVariable_le {δ : ℝ} (hδ : 0 < δ) {z : 
   rw [hZ]
   exact (mul_le_mul_of_nonneg_left (by linarith only [hS]) hC).trans_eq (mul_one _)
 
+/-- Uniform sector bound on the variation of each Debye coefficient. -/
 private lemma exists_uniform_ray_coefficient_variation {δ : ℝ} (hδ : 0 < δ)
     (hδπ : δ < π / 2) (j : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
@@ -343,6 +367,7 @@ private lemma exists_uniform_ray_coefficient_variation {δ : ℝ} (hδ : 0 < δ)
   rw [eVariationOn.congr heq.symm] at hbound
   exact ⟨ne_top_of_le_ne_top hBV hbound, (ENNReal.toReal_mono hBV hbound).trans hVI⟩
 
+/-- Uniform sector estimate for the total error at orders at least one. -/
 private lemma exists_totalError_bound {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) (N : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ ν : ℝ, 1 ≤ ν → ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
       totalError ν N (Complex.log z) ≤ C / ν ^ N := by
@@ -371,6 +396,7 @@ private lemma exists_totalError_bound {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π
     _ ≤ 2 / ν ^ N * Cₙ * Real.exp (2 * C₁) := by gcongr
     _ = _ := by ring)
 
+/-- Sector bound for the lifted variable on the principal branch. -/
 private lemma norm_liftedVariable_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z ≠ 0)
     (harg : |z.arg| ≤ π / 2 - δ) :
     ‖liftedVariable (Complex.log z)‖ ≤ (Real.sqrt (Real.sin δ))⁻¹ := by
@@ -381,11 +407,13 @@ private lemma norm_liftedVariable_le {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : z
   exact (norm_rayVariable_le hδ hz harg 1).trans
     ((mul_le_mul_of_nonneg_left (rayMajorant_le_one z 1) (by positivity)).trans_eq (mul_one _))
 
+/-- Complexification preserves the truncated real Debye expansion. -/
 private lemma truncated_cast (ν : ℝ) (N : ℕ) (t : ℝ) :
     (Debye.RealExpansion.truncated ν N t : ℂ) = truncated ν N t := by
   simp only [Debye.RealExpansion.truncated, truncated, Complex.ofReal_sum, Complex.ofReal_div,
     Complex.ofReal_pow, Debye.RealExpansion.coefficient_cast]
 
+/-- The real normalization at one yields the complex origin factor. -/
 private lemma normalized_one_cast {ν : ℝ} (hν : 0 < ν) :
     (Debye.RealExpansion.normalized ν 1 : ℂ) = Debye.originFactor ν := by
   have hw : Tendsto (fun w : ℝ => 2 * w) atBot atBot :=
@@ -407,6 +435,7 @@ private lemma normalized_one_cast {ν : ℝ} (hν : 0 < ν) :
     (ht.congr fun w => Debye.RealExpansion.normalized_eq_modified hν w)
     (Debye.tendsto_normalizedFunction_I_atBot (ν : ℂ))
 
+/-- Large-order estimate for the deviation of the matching factor from one. -/
 private lemma exists_matchingFactor_bound {N : ℕ} (hN : 0 < N) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ν ≥ R, ‖matchingFactor (ν : ℂ) N - 1‖ ≤ C / ν ^ N := by
   obtain ⟨C, R, hC, hR, hM⟩ := Debye.RealExpansion.exists_abs_matched_remainder_le
@@ -422,6 +451,7 @@ private lemma exists_matchingFactor_bound {N : ℕ} (hN : 0 < N) :
       ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
   exact hM1
 
+/-- Uniform bound for the truncated expansion on a closed disk. -/
 private lemma exists_norm_truncated_le_closedBall (N : ℕ) {K : ℝ} (hK : 0 ≤ K) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ ν : ℝ, 1 ≤ ν → ∀ t : ℂ, ‖t‖ ≤ K → ‖truncated ν N t‖ ≤ B := by
   have hc (j : ℕ) : Continuous (Debye.coefficientU j) := continuous_iff_continuousAt.mpr
@@ -440,6 +470,7 @@ private lemma exists_norm_truncated_le_closedBall (N : ℕ) {K : ℝ} (hK : 0 �
   exact (div_le_self (norm_nonneg _) (one_le_pow₀ hν)).trans
     (hM j t (by rwa [Metric.mem_closedBall, dist_zero_right]))
 
+/-- Remove a multiplier close to one from an approximation estimate. -/
 private lemma norm_unmatched_le {a y S : ℂ} {ε η B : ℝ} (hε : 0 ≤ ε) (hη : η ≤ 1 / 2)
     (ha : ‖a - 1‖ ≤ η) (he : ‖a * y - S‖ ≤ ε) (hS : ‖S‖ ≤ B) :
     ‖y - S‖ ≤ 2 * (ε + η * B) := by
@@ -459,6 +490,7 @@ private lemma norm_unmatched_le {a y S : ℂ} {ε η B : ℝ} (hε : 0 ≤ ε) (
     _ ≤ _ := mul_le_mul_of_nonneg_left ha' (mul_nonneg (by norm_num)
       (add_nonneg hε (mul_nonneg ((norm_nonneg _).trans ha) ((norm_nonneg _).trans hS))))
 
+/-- Uniform error after removing the matching factor for positive truncation length. -/
 private lemma exists_norm_unmatched_bound_of_pos {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2)
     {N : ℕ} (hN : 0 < N) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ν : ℝ, R ≤ ν → ∀ z : ℂ, z ≠ 0 →
@@ -485,6 +517,7 @@ private lemma exists_norm_unmatched_bound_of_pos {δ : ℝ} (hδ : 0 < δ) (hδ�
   convert h using 1
   ring
 
+/-- Uniform error after removing the matching factor for any truncation length. -/
 private lemma exists_norm_unmatched_bound {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) (N : ℕ) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ν : ℝ, R ≤ ν → ∀ z : ℂ, z ≠ 0 →
       |z.arg| ≤ π / 2 - δ →
@@ -503,6 +536,7 @@ private lemma exists_norm_unmatched_bound {δ : ℝ} (hδ : 0 < δ) (hδπ : δ 
       _ ≤ _ := add_le_add (he.trans (div_le_self hC.le (hR.trans hν))) (by simp)
   · exact exists_norm_unmatched_bound_of_pos hδ hδπ hN
 
+/-- Principal logarithm of a quotient of right half-plane points. -/
 private lemma log_div_eq_sub_log {z w : ℂ} (hz : 0 < z.re) (hw : 0 < w.re) :
     Complex.log (z / w) = Complex.log z - Complex.log w := by
   have ha := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.2 (Or.inl hz))
@@ -512,6 +546,7 @@ private lemma log_div_eq_sub_log {z w : ℂ} (hz : 0 < z.re) (hw : 0 < w.re) :
     ⟨by linarith only [ha.1, hb.1], by linarith only [ha.2, hb.2]⟩,
     Complex.log_inv _ (by linarith only [hc, Real.pi_pos]), sub_eq_add_neg]
 
+/-- The lifted phase recovers the principal phase on the right half-plane. -/
 private lemma phaseOnLog_log {z : ℂ} (hz : 0 < z.re) :
     Debye.phaseOnLog (Complex.log z) = Debye.phase z := by
   have hq : 1 + z ^ 2 ∈ slitPlane := by simpa [rayQuadratic] using rayQuadratic_mem_slitPlane hz 1
@@ -524,6 +559,7 @@ private lemma phaseOnLog_log {z : ℂ} (hz : 0 < z.re) :
     simp only [Complex.add_re, Complex.one_re]
     linarith only [hs]
 
+/-- Principal power formula for the lifted Debye variable. -/
 private lemma liftedVariable_log_cpow {z : ℂ} (hz : 0 < z.re) :
     liftedVariable (Complex.log z) = (1 + z ^ 2) ^ (-(1 / 2) : ℂ) := by
   have he : Complex.exp (2 * Complex.log z) = z ^ 2 := by
@@ -531,6 +567,7 @@ private lemma liftedVariable_log_cpow {z : ℂ} (hz : 0 < z.re) :
       Complex.exp_log (ne_zero_of_re_pos hz), pow_two]
   rw [liftedVariable, liftedRoot, he, sqrt_eq_cpow_half, Complex.cpow_neg]
 
+/-- Express the normalized solution through the principal Bessel I function. -/
 private lemma normalized_eq_besselI {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 < z.re) :
     normalized ν (liftedVariable (Complex.log z)) =
       (Real.sqrt (2 * Real.pi * ν) : ℂ) * (1 + z ^ 2) ^ (1 / 4 : ℂ) *
@@ -552,6 +589,7 @@ private lemma normalized_eq_besselI {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 
     besselIOnLog ν (Complex.log (ν : ℂ) + Complex.log z) = _
   rw [hS, hE, phaseOnLog_log hz, hlog, besselIOnLog_log _ hνz]
 
+/-- Uniform sector remainder for the large-order expansion of Bessel I. -/
 private theorem exists_uniform_besselI_remainder {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) (N : ℕ) :
     ∃ C ν₀ : ℝ, 0 < C ∧ 1 ≤ ν₀ ∧ ∀ ν : ℝ, ν₀ ≤ ν → ∀ z : ℂ,
@@ -576,6 +614,7 @@ private def normalizedDerivative (ν t : ℂ) : ℂ :=
   (1 + t * (t ^ 2 - 1) / (2 * ν)) * normalized ν t +
     flux t / ν * (scale ν * solutionDerivative ν t)
 
+/-- Derivative of the square root of the lifted variable. -/
 private lemma hasDerivAt_liftedVariable_half {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (fun u => liftedVariable u ^ (1 / 2 : ℂ))
       (liftedVariable w ^ (1 / 2 : ℂ) * (liftedVariable w ^ 2 - 1) / 2) w := by
@@ -585,6 +624,7 @@ private lemma hasDerivAt_liftedVariable_half {w : ℂ} (hw : w ∈ Debye.liftDom
   rw [Complex.cpow_sub _ _ ht0, Complex.cpow_one]
   field_simp
 
+/-- Derivative of the lifted Bessel I function at a principal logarithm. -/
 private lemma hasDerivAt_besselIOnLog_log {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 < z.re) :
     HasDerivAt (fun w => besselIOnLog (ν : ℂ) (log (ν : ℂ) + w))
       (deriv (besselI (ν : ℂ)) ((ν : ℂ) * z) * ((ν : ℂ) * z)) (log z) := by
@@ -619,13 +659,16 @@ private lemma hasDerivAt_besselIOnLog_log {ν : ℝ} (hν : 0 < ν) {z : ℂ} (h
   rw [← hlog, besselIOnLog_log _ hslit]
   rfl
 
+/-- Square-root normalization for Bessel I at positive real order. -/
 private def principalNormalizer (ν : ℝ) : ℂ := Real.sqrt (2 * Real.pi * ν)
 
+/-- The normalization is nonzero at positive orders. -/
 private lemma principalNormalizer_ne_zero {ν : ℝ} (hν : 0 < ν) : principalNormalizer ν ≠ 0 := by
   have h : 0 < Real.sqrt (2 * Real.pi * ν) := by positivity
   unfold principalNormalizer
   exact_mod_cast h.ne'
 
+/-- Recover lifted Bessel I from the weighted normalized solution. -/
 private lemma besselIOnLog_eq_weighted_normalized {ν : ℝ} (hν : 0 < ν) {w : ℂ}
     (hw : w ∈ Debye.liftDomain) :
     besselIOnLog (ν : ℂ) (log (ν : ℂ) + w) =
@@ -644,6 +687,7 @@ private lemma besselIOnLog_eq_weighted_normalized {ν : ℝ} (hν : 0 < ν) {w :
   field_simp [principalNormalizer_ne_zero hν, Complex.exp_ne_zero _,
     Complex.cpow_ne_zero_iff.mpr (Or.inl ht)]
 
+/-- The square root of the lifted variable is the principal power of 1 + z² of exponent −¼. -/
 private lemma liftedVariable_half_log_cpow {z : ℂ} (hz : 0 < z.re) :
     liftedVariable (Complex.log z) ^ (1 / 2 : ℂ) = (1 + z ^ 2) ^ (-(1 / 4) : ℂ) := by
   have hw : Complex.log z ∈ Debye.liftDomain := by
@@ -653,11 +697,13 @@ private lemma liftedVariable_half_log_cpow {z : ℂ} (hz : 0 < z.re) :
       Complex.exp_log (ne_zero_of_re_pos hz), pow_two]
   rw [Complex.cpow_neg, ← he, ← liftedVariable_cpow_half hw, Complex.cpow_neg, inv_inv]
 
+/-- Derivative of the normalized solution including the logarithmic weight term. -/
 private def liftedJet (ν w : ℂ) : ℂ :=
   let t := liftedVariable w
   ((t ^ 2 - 1) / 2 + ν * liftedRoot w) * normalized ν t +
     (scale ν * solutionDerivative ν t) * (t * (t ^ 2 - 1))
 
+/-- Weighted derivative formula for the lifted Bessel I function. -/
 private lemma hasDerivAt_besselIOnLog_weighted {ν : ℝ} (hν : 0 < ν) {w : ℂ}
     (hw : w ∈ Debye.liftDomain) :
     HasDerivAt (fun u => besselIOnLog (ν : ℂ) (log (ν : ℂ) + u))
@@ -676,6 +722,7 @@ private lemma hasDerivAt_besselIOnLog_weighted {ν : ℝ} (hν : 0 < ν) {w : �
   simp only [Function.comp_apply, liftedJet, normalized, Pi.mul_apply]
   ring
 
+/-- Relate the scaled derivative expression to the normalized derivative. -/
 private lemma mul_liftedJet {ν : ℂ} (hν : ν ≠ 0) {w : ℂ} (hw : w ∈ Debye.liftDomain) :
     liftedVariable w * liftedJet ν w = ν * normalizedDerivative ν (liftedVariable w) := by
   let t := liftedVariable w
@@ -686,6 +733,7 @@ private lemma mul_liftedJet {ν : ℂ} (hν : ν ≠ 0) {w : ℂ} (hw : w ∈ De
   field_simp
   linear_combination (2 * ν * normalized ν t) * ht
 
+/-- Cancellation of the normalization and derivative weights. -/
 private lemma derivative_weight_mul {ν : ℝ} (hν : 0 < ν) (w : ℂ) :
     principalNormalizer ν * liftedVariable w ^ (1 / 2 : ℂ) *
       exp (-(ν : ℂ) * Debye.phaseOnLog w) *
@@ -704,6 +752,7 @@ private lemma derivative_weight_mul {ν : ℝ} (hν : 0 < ν) (w : ℂ) :
         (exp (-(ν : ℂ) * Debye.phaseOnLog w) * exp ((ν : ℂ) * Debye.phaseOnLog w)) := by ring
     _ = _ := by rw [ha, he, hs, one_mul, mul_one]
 
+/-- Express the normalized derivative through the principal Bessel I derivative. -/
 private lemma normalizedDerivative_eq_besselI_derivative {ν : ℝ} (hν : 0 < ν) {z : ℂ}
     (hz : 0 < z.re) :
     normalizedDerivative (ν : ℂ) (liftedVariable (log z)) =
@@ -729,9 +778,11 @@ private lemma normalizedDerivative_eq_besselI_derivative {ν : ℝ} (hν : 0 < �
     ← hd]
   ring
 
+/-- Correction from differentiating a weighted Debye coefficient. -/
 private def derivativeCorrection (n : ℕ) (t : ℂ) : ℂ :=
   t * (t ^ 2 - 1) / 2 * Debye.coefficientU n t + flux t * coefficientDerivative n t
 
+/-- Decompose the next V coefficient into the U term and its derivative correction. -/
 private lemma coefficientV_succ (n : ℕ) (t : ℂ) :
     Debye.coefficientV (n + 1) t = Debye.coefficientU (n + 1) t + derivativeCorrection n t := by
   have he : deriv (Debye.coefficientU n) t = (polynomial n).derivative.eval t := by
@@ -749,13 +800,16 @@ private lemma coefficientV_succ (n : ℕ) (t : ℂ) :
   unfold derivativeCorrection flux
   ring
 
+/-- Truncation of the Debye V expansion in inverse powers of the order. -/
 private def truncatedV (ν : ℂ) (N : ℕ) (t : ℂ) : ℂ :=
   ∑ j ∈ Finset.range N, Debye.coefficientV j t / ν ^ j
 
+/-- Weighted derivative operator applied to the truncated U expansion. -/
 private def truncatedDerivativeAction (ν : ℂ) (N : ℕ) (t : ℂ) : ℂ :=
   (1 + t * (t ^ 2 - 1) / (2 * ν)) * truncated ν N t +
     flux t / ν * truncatedDerivative ν N t
 
+/-- Separate the final correction from the differentiated truncation. -/
 private lemma derivativeAction_succ {ν : ℂ} (hν : ν ≠ 0) (N : ℕ) (t : ℂ) :
     truncatedDerivativeAction ν (N + 1) t =
       truncatedV ν (N + 1) t + derivativeCorrection N t / ν ^ (N + 1) := by
@@ -784,6 +838,7 @@ private lemma derivativeAction_succ {ν : ℂ} (hν : ν ≠ 0) (N : ℕ) (t : �
       Finset.sum_range_succ _ _, coefficientV_succ]
     ring
 
+/-- Decompose the matched derivative into a V expansion and error terms. -/
 private lemma matchedDerivative_eq {ν : ℂ} (hν : ν ≠ 0) (N : ℕ) (t : ℂ) :
     matchingFactor ν (N + 1) * normalizedDerivative ν t - truncatedV ν (N + 1) t =
       (1 + t * (t ^ 2 - 1) / (2 * ν)) * error ν (N + 1) t +
@@ -793,6 +848,7 @@ private lemma matchedDerivative_eq {ν : ℂ} (hν : ν ≠ 0) (N : ℕ) (t : �
   simp only [normalizedDerivative, error, fluxCorrection, errorDerivative]
   linear_combination h
 
+/-- Pointwise error bound for the matched derivative expansion. -/
 private lemma norm_matchedDerivative_le {ν : ℝ} (hν : 1 ≤ ν) (N : ℕ) {w : ℂ} {B M : ℝ}
     (hB : ‖liftedVariable w * (liftedVariable w ^ 2 - 1) / 2‖ ≤ B)
     (hM : ‖derivativeCorrection N (liftedVariable w)‖ ≤ M) :
@@ -821,6 +877,7 @@ private lemma norm_matchedDerivative_le {ν : ℝ} (hν : 1 ≤ ν) (N : ℕ) {w
   · rw [norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hν0.le]
     exact div_le_div_of_nonneg_right hM (by positivity)
 
+/-- Uniform sector estimate for the matched derivative remainder. -/
 private lemma exists_norm_matchedDerivative_le {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) (N : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ ν : ℝ, 1 ≤ ν → ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
       ‖matchingFactor (ν : ℂ) (N + 1) * normalizedDerivative ν (liftedVariable (log z)) -
@@ -854,6 +911,7 @@ private lemma exists_norm_matchedDerivative_le {δ : ℝ} (hδ : 0 < δ) (hδπ 
     _ ≤ (3 + B') * (C / ν ^ (N + 1)) + M' / ν ^ (N + 1) := by gcongr; exact hT ν hν z hz harg
     _ = _ := by ring)
 
+/-- Uniform disk bound for the truncated V expansion. -/
 private lemma exists_norm_truncatedV_le_closedBall (N : ℕ) {K : ℝ} (hK : 0 ≤ K) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ ν : ℝ, 1 ≤ ν → ∀ t : ℂ, ‖t‖ ≤ K → ‖truncatedV ν N t‖ ≤ B := by
   have hc (j : ℕ) : Continuous (Debye.coefficientV j) := by
@@ -877,6 +935,7 @@ private lemma exists_norm_truncatedV_le_closedBall (N : ℕ) {K : ℝ} (hK : 0 �
   exact (div_le_self (norm_nonneg _) (one_le_pow₀ hν)).trans
     (hM j t (by rwa [Metric.mem_closedBall, dist_zero_right]))
 
+/-- Estimate after removing the derivative matching factor at positive lengths. -/
 private lemma exists_norm_unmatchedDerivative_bound_succ {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2)
     (N : ℕ) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ν : ℝ, R ≤ ν → ∀ z : ℂ, z ≠ 0 →
@@ -902,6 +961,7 @@ private lemma exists_norm_unmatchedDerivative_bound_succ {δ : ℝ} (hδ : 0 < �
   convert h using 1
   ring
 
+/-- Derivative remainder after removing the matching factor at arbitrary lengths. -/
 private lemma exists_norm_unmatchedDerivative_bound {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) (N : ℕ) :
     ∃ C R : ℝ, 0 < C ∧ 1 ≤ R ∧ ∀ ν : ℝ, R ≤ ν → ∀ z : ℂ, z ≠ 0 →
       |z.arg| ≤ π / 2 - δ →
@@ -921,6 +981,7 @@ private lemma exists_norm_unmatchedDerivative_bound {δ : ℝ} (hδ : 0 < δ) (h
       _ ≤ _ := add_le_add (he.trans (div_le_self hC.le (hR.trans hν))) (by simp)
   | succ N => exact exists_norm_unmatchedDerivative_bound_succ hδ hδπ N
 
+/-- Uniform sector remainder for the derivative of Bessel I. -/
 private theorem exists_uniform_deriv_besselI_remainder {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) (N : ℕ) :
     ∃ C ν₀ : ℝ, 0 < C ∧ 1 ≤ ν₀ ∧ ∀ ν : ℝ, ν₀ ≤ ν → ∀ z : ℂ,

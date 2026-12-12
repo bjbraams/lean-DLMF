@@ -24,35 +24,44 @@ open scoped Real ComplexConjugate
 
 namespace DLMF.Mathieu
 
+/-- The frequency in the selected sine or cosine parity block. -/
 private def traceFrequency (sine odd : Bool) (k : ℕ) : ℕ :=
   2 * k + if odd then 1 else if sine then 2 else 0
 
+/-- The signed index encoding the chosen trace family. -/
 private def traceModeIndex (sine odd : Bool) (k : ℕ) : ℤ :=
   if sine then -(traceFrequency sine odd k : ℤ) else traceFrequency sine odd k
 
+/-- The Mathieu mode at the signed trace index. -/
 private def traceMode (sine odd : Bool) (q : ℝ) (k : ℕ) : ℂ → ℂ :=
   periodicMathieuMode q (traceModeIndex sine odd k)
 
+/-- The characteristic value of the indexed trace mode. -/
 private def traceEigenvalue (sine odd : Bool) (q : ℝ) (k : ℕ) : ℝ :=
   periodicMathieuEigenvalue q (traceModeIndex sine odd k)
 
+/-- The unperturbed squared trace frequency. -/
 private def traceSquare (sine odd : Bool) (k : ℕ) : ℝ :=
   (traceFrequency sine odd k : ℝ) ^ 2
 
+/-- All trace frequencies except the constant cosine mode are positive. -/
 private theorem traceFrequency_pos {sine odd : Bool} (k : ℕ)
     (h : sine = true ∨ odd = true ∨ k ≠ 0) :
     0 < traceFrequency sine odd k := by
   cases sine <;> cases odd <;> simp [traceFrequency] at h ⊢; omega
 
+/-- The absolute trace index equals the corresponding frequency. -/
 private theorem traceModeIndex_natAbs (sine odd : Bool) (k : ℕ) :
     (traceModeIndex sine odd k).natAbs = traceFrequency sine odd k := by
   cases sine <;> simp [traceModeIndex]
 
+/-- The parity bit of the trace frequency equals the block flag. -/
 private theorem traceModeIndex_bodd (sine odd : Bool) (k : ℕ) :
     (traceModeIndex sine odd k).natAbs.bodd = odd := by
   rw [traceModeIndex_natAbs]
   cases sine <;> cases odd <;> simp [traceFrequency, Nat.bodd_mul]
 
+/-- Negative trace indices encode precisely the sine block. -/
 private theorem traceModeIndex_neg_iff (sine odd : Bool) (k : ℕ) :
     traceModeIndex sine odd k < 0 ↔ sine = true := by
   cases sine
@@ -60,7 +69,8 @@ private theorem traceModeIndex_neg_iff (sine odd : Bool) (k : ℕ) :
   · have h := traceFrequency_pos k (sine := true) (odd := odd) (Or.inl rfl)
     simp [traceModeIndex, h]
 
-private theorem traceModeIndex_injective (sine odd : Bool) :
+/-- Within each block the trace index determines the position. -/
+private theorem injective_traceModeIndex (sine odd : Bool) :
     Function.Injective (traceModeIndex sine odd) := by
   intro i j h
   have H := congrArg Int.natAbs h
@@ -68,6 +78,7 @@ private theorem traceModeIndex_injective (sine odd : Bool) :
   unfold traceFrequency at H
   omega
 
+/-- Each signed frequency of the selected type has a trace index. -/
 private theorem exists_traceModeIndex_eq {n : ℤ} {sine odd : Bool}
     (hs : (n < 0 ↔ sine = true)) (ho : n.natAbs.bodd = odd) :
     ∃ k : ℕ, traceModeIndex sine odd k = n := by
@@ -103,6 +114,7 @@ private theorem exists_traceModeIndex_eq {n : ℤ} {sine odd : Bool}
     subst odd
     exact ⟨j, h j (by simp [traceFrequency, hj])⟩
 
+/-- The trace mode evaluates to the chosen Mathieu cosine or sine. -/
 private theorem traceMode_eq (sine odd : Bool) (q : ℝ) (k : ℕ) (z : ℂ) :
     traceMode sine odd q k z = if sine then mathieuSe (traceFrequency sine odd k) z q
       else mathieuCe (traceFrequency sine odd k) z q := by
@@ -110,6 +122,7 @@ private theorem traceMode_eq (sine odd : Bool) (q : ℝ) (k : ℕ) (z : ℂ) :
   simp only [traceModeIndex_neg_iff, traceModeIndex_natAbs]
   split_ifs <;> rfl
 
+/-- The trace eigenvalue is the corresponding A or B characteristic value. -/
 private theorem traceEigenvalue_eq (sine odd : Bool) (q : ℝ) (k : ℕ) :
     traceEigenvalue sine odd q k =
       if sine then mathieuB (traceFrequency sine odd k) q
@@ -117,6 +130,7 @@ private theorem traceEigenvalue_eq (sine odd : Bool) (q : ℝ) (k : ℕ) :
   unfold traceEigenvalue periodicMathieuEigenvalue
   simp only [traceModeIndex_neg_iff, traceModeIndex_natAbs]
 
+/-- The eigenvalues increase strictly within a fixed trace family. -/
 private theorem strictMono_traceEigenvalue (sine odd : Bool) (q : ℝ) :
     StrictMono (traceEigenvalue sine odd q) := by
   apply strictMono_nat_of_lt_succ
@@ -129,28 +143,34 @@ private theorem strictMono_traceEigenvalue (sine odd : Bool) (q : ℝ) :
   · exact mathieuA_lt_mathieuA_add_two _ _
   · exact mathieuB_lt_mathieuB_add_two (traceFrequency_pos k (Or.inl rfl)).ne' q
 
-private theorem traceSquare_monotone (sine odd : Bool) : Monotone (traceSquare sine odd) := by
+/-- The squared trace frequencies are nondecreasing. -/
+private theorem monotone_traceSquare (sine odd : Bool) : Monotone (traceSquare sine odd) := by
   intro i j hij
   have h : traceFrequency sine odd i ≤ traceFrequency sine odd j := by
     unfold traceFrequency
     omega
   exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast h) 2
 
+/-- Squaring removes the sign from the mode index. -/
 private theorem traceSquare_eq (sine odd : Bool) (k : ℕ) :
     traceSquare sine odd k = (traceModeIndex sine odd k : ℝ) ^ 2 := by
   cases sine <;> simp [traceSquare, traceModeIndex]
 
+/-- At zero coupling each characteristic value equals its frequency squared. -/
 private theorem traceEigenvalue_zero (sine odd : Bool) (k : ℕ) :
     traceEigenvalue sine odd 0 k = traceSquare sine odd k := by
   rw [traceSquare_eq]
   exact periodicMathieuEigenvalue_zero _
 
+/-- Neighboring tridiagonal coupling with the constant cosine normalization. -/
 private def traceLink (sine odd : Bool) (k : ℕ) : ℝ :=
   if sine || odd then 1 else if k = 0 then Real.sqrt 2 else 1
 
+/-- Diagonal correction concentrated at the initial odd frequency. -/
 private def traceBias (sine odd : Bool) (k : ℕ) : ℝ :=
   if k = 0 ∧ odd = true then if sine then -1 else 1 else 0
 
+/-- The coupling weights have absolute value at most two. -/
 private theorem abs_traceLink_le (sine odd : Bool) (k : ℕ) : |traceLink sine odd k| ≤ 2 := by
   unfold traceLink
   split_ifs
@@ -160,34 +180,41 @@ private theorem abs_traceLink_le (sine odd : Bool) (k : ℕ) : |traceLink sine o
     norm_num
   · norm_num
 
+/-- The diagonal correction has absolute value at most one. -/
 private theorem abs_traceBias_le (sine odd : Bool) (k : ℕ) : |traceBias sine odd k| ≤ 1 := by
   unfold traceBias
   split_ifs <;> norm_num
 
+/-- The free cosine mode in trace normalization. -/
 private theorem traceFreeA (odd : Bool) {k : ℕ} (h : odd = true ∨ k ≠ 0) (z : ℂ) :
     traceMode false odd 0 k z = Complex.cos (traceFrequency false odd k * z) := by
   simp only [traceMode_eq, Bool.false_eq_true, ↓reduceIte]
   exact mathieuCe_q_zero (traceFrequency_pos k (Or.inr h)).ne' z
 
+/-- The free sine mode in trace normalization. -/
 private theorem traceFreeB (odd : Bool) (k : ℕ) (z : ℂ) :
     traceMode true odd 0 k z = Complex.sin (traceFrequency true odd k * z) := by
   simp only [traceMode_eq, ↓reduceIte]
   exact mathieuSe_q_zero (traceFrequency_pos k (Or.inl rfl)).ne' z
 
+/-- The normalized constant cosine equals the reciprocal square root of two. -/
 private theorem traceFreeA_zero (z : ℂ) : traceMode false false 0 0 z = (1 : ℂ) / Real.sqrt 2 := by
   simpa only [traceMode_eq, traceFrequency, Bool.false_eq_true, ↓reduceIte, mul_zero, add_zero]
     using mathieuCe_zero_zero z
 
+/-- Twice the cosine product is the sum of two cosines. -/
 private theorem two_cos_mul_cos (w z : ℂ) :
     2 * Complex.cos w * Complex.cos z = Complex.cos (z - w) + Complex.cos (z + w) := by
   rw [Complex.cos_sub, Complex.cos_add]
   ring
 
+/-- Twice a cosine-sine product splits into two sine modes. -/
 private theorem two_cos_mul_sin (w z : ℂ) :
     2 * Complex.cos w * Complex.sin z = Complex.sin (z - w) + Complex.sin (z + w) := by
   rw [Complex.sin_sub, Complex.sin_add]
   ring
 
+/-- The double-angle cosine acts on the first free mode by a boundary recurrence. -/
 private theorem traceFreeMode_mul_cos_at_zero (sine odd : Bool) (z : ℂ) :
     2 * Complex.cos (2 * z) * traceMode sine odd 0 0 z =
       traceBias sine odd 0 * traceMode sine odd 0 0 z +
@@ -209,6 +236,7 @@ private theorem traceFreeMode_mul_cos_at_zero (sine odd : Bool) (z : ℂ) :
     rw [two_cos_mul_sin, show z - 2 * z = -z by ring, Complex.sin_neg,
       show z + 2 * z = 3 * z by ring]
 
+/-- Multiplication by the double-angle cosine couples neighboring free modes. -/
 private theorem traceFreeMode_mul_cos (sine odd : Bool) (k : ℕ) (z : ℂ) :
     2 * Complex.cos (2 * z) * traceMode sine odd 0 k z =
       traceBias sine odd k * traceMode sine odd 0 k z +

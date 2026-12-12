@@ -47,13 +47,16 @@ def MeijerGenericFrame (P : MeijerGParameters) : Prop :=
   (∀ j<P.q,∀ k<P.q,j≠k→∀ r : ℤ,P.b[j]!-P.b[k]!≠r) ∧
   (∀ a∈P.a,∀ b∈P.b,∀ k : ℕ,a-b≠(k:ℂ)+1)
 
+/-- Characteristic polynomial of the differential operator in logarithmic coordinates. -/
 private def logOperatorPoly (A : List ℂ) : ℂ[X] := (A.map fun a => X - C a).prod
 
+/-- The logarithmic operator polynomial is monic. -/
 private theorem monic_logOperatorPoly (A : List ℂ) : (logOperatorPoly A).Monic := by
   induction A with
   | nil => exact monic_one
   | cons a A ih => exact (monic_X_sub_C a).mul ih
 
+/-- Degree of the operator polynomial. -/
 private theorem natDegree_logOperatorPoly (A : List ℂ) :
     (logOperatorPoly A).natDegree = A.length := by
   induction A with
@@ -62,20 +65,24 @@ private theorem natDegree_logOperatorPoly (A : List ℂ) :
     change ((X - C a) * logOperatorPoly A).natDegree = A.length + 1
     rw [(monic_X_sub_C a).natDegree_mul (monic_logOperatorPoly A), natDegree_X_sub_C, ih, add_comm]
 
+/-- Leading coefficient at the parameter list length. -/
 private theorem coeff_logOperatorPoly_length (A : List ℂ) :
     (logOperatorPoly A).coeff A.length = 1 := by
   rw [← natDegree_logOperatorPoly A]
   exact (monic_logOperatorPoly A).coeff_natDegree
 
+/-- Permuting parameters preserves the operator polynomial. -/
 private theorem logOperatorPoly_eq_of_perm {A B : List ℂ} (h : A.Perm B) :
     logOperatorPoly A = logOperatorPoly B := (h.map _).prod_eq
 
+/-- Analyticity of all iterated derivatives. -/
 private theorem analyticOnNhd_iteratedDeriv {D : Set ℂ} {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) (n : ℕ) : AnalyticOnNhd ℂ (iteratedDeriv n f) D := by
   induction n with
   | zero => exact hf
   | succ n ih => rw [iteratedDeriv_succ]; exact ih.deriv
 
+/-- Express the logarithmic operator as a sum of derivatives. -/
 private theorem logOperator_eq_sum {D : Set ℂ} (hD : IsOpen D) {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) (A : List ℂ) {w : ℂ} (hw : w ∈ D) :
     meijerLogOperator A f w = ∑ k ∈ range (A.length + 1),
@@ -109,6 +116,7 @@ private theorem logOperator_eq_sum {D : Set ℂ} (hD : IsOpen D) {f : ℂ → �
       simp only [coeff_C_mul, hz, mul_zero, zero_mul, add_zero, Finset.mul_sum, mul_assoc]
       rfl
 
+/-- Index the operator expansion by a finite range. -/
 private theorem logOperator_eq_sum_range {D : Set ℂ} (hD : IsOpen D) {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) (A : List ℂ) {q : ℕ} (hA : A.length ≤ q) {w : ℂ} (hw : w ∈ D) :
     meijerLogOperator A f w = ∑ k ∈ range (q + 1),
@@ -120,6 +128,7 @@ private theorem logOperator_eq_sum_range {D : Set ℂ} (hD : IsOpen D) {f : ℂ 
       exact Nat.lt_of_succ_le (Nat.le_of_not_gt fun h => hk (mem_range.mpr h))
     rw [coeff_eq_zero_of_natDegree_lt hdeg, zero_mul]
 
+/-- Operator invariance under parameter permutation and translation of the argument. -/
 private theorem logOperator_congr_add_perm {D : Set ℂ} (hD : IsOpen D) {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) {A B : List ℂ} (hAB : A.Perm B) (c : ℂ) {w : ℂ}
     (hw : w + c ∈ D) :
@@ -132,12 +141,15 @@ private theorem logOperator_congr_add_perm {D : Set ℂ} (hD : IsOpen D) {f : �
     hAB.length_eq, logOperatorPoly_eq_of_perm hAB]
   exact sum_congr rfl fun k _ => by rw [iteratedDeriv_comp_add_const]
 
+/-- Companion matrix for the logarithmic differential equation. -/
 private def logJetMatrix (q : ℕ) (A B : ℂ[X]) (σ z : ℂ) : Matrix (Fin q) (Fin q) ℂ :=
   fun i j => if i.val + 1 < q then if j.val = i.val + 1 then 1 else 0 else
     (σ * exp z * A.coeff j.val - B.coeff j.val) / (B.coeff q - σ * exp z * A.coeff q)
 
+/-- Vector of derivatives in logarithmic coordinates. -/
 private def logJet (q : ℕ) (f : ℂ → ℂ) (z : ℂ) (i : Fin q) : ℂ := iteratedDeriv i.val f z
 
+/-- Analyticity of the companion matrix entries. -/
 private theorem logJetMatrix_analyticAt (q : ℕ) (A B : ℂ[X]) (σ : ℂ) {z : ℂ}
     (h : B.coeff q - σ * exp z * A.coeff q ≠ 0) (i j : Fin q) :
     AnalyticAt ℂ (fun z => logJetMatrix q A B σ z i j) z := by
@@ -148,6 +160,7 @@ private theorem logJetMatrix_analyticAt (q : ℕ) (A B : ℂ[X]) (σ : ℂ) {z :
   · exact (((analyticAt_const.mul analyticAt_cexp).mul analyticAt_const).sub analyticAt_const).div
       (analyticAt_const.sub ((analyticAt_const.mul analyticAt_cexp).mul analyticAt_const)) h
 
+/-- Nonvanishing of the highest derivative coefficient. -/
 private theorem coefficient_log_ode_ne_zero {P : MeijerGParameters} (hpq : P.p ≤ P.q) {w : ℂ}
     (hw : w.re < 0) :
     (logOperatorPoly P.b).coeff P.q - meijerParity P * exp w *
@@ -169,6 +182,7 @@ private theorem coefficient_log_ode_ne_zero {P : MeijerGParameters} (hpq : P.p �
       one_mul] at heq
     linarith
 
+/-- The companion matrix shifts successive jet entries. -/
 private theorem logJetMatrix_mulVec_succ {q : ℕ} (A B : ℂ[X]) (σ z : ℂ) (Y : Fin q → ℂ)
     (i : Fin q) (hi : i.val + 1 < q) :
     (logJetMatrix q A B σ z *ᵥ Y) i = Y ⟨i.val + 1, hi⟩ := by
@@ -180,6 +194,7 @@ private theorem logJetMatrix_mulVec_succ {q : ℕ} (A B : ℂ[X]) (σ z : ℂ) (
     exact ite_eq_right fun hj' => hj (Fin.ext hj')
   · simp
 
+/-- Separate the highest derivative from the finite operator sum. -/
 private theorem logOperator_eq_sum_fin_plus_top {D : Set ℂ} (hD : IsOpen D) {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) (A : List ℂ) {q : ℕ} (hA : A.length ≤ q) {z : ℂ} (hz : z ∈ D) :
     meijerLogOperator A f z = (∑ j : Fin q, (logOperatorPoly A).coeff j.val * logJet q f z j) +
@@ -187,6 +202,7 @@ private theorem logOperator_eq_sum_fin_plus_top {D : Set ℂ} (hD : IsOpen D) {f
   rw [logOperator_eq_sum_range hD hf A hA hz, Finset.sum_range_succ, ← Fin.sum_univ_eq_sum_range]
   rfl
 
+/-- A solution jet satisfies the companion differential system. -/
 private theorem hasDerivAt_logJet_of_solution {P : MeijerGParameters} (hpq : P.p ≤ P.q)
     {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f {z : ℂ | z.re < 0}) {z : ℂ} (hz : z.re < 0)
     (hEq : MeijerLogEquation P f z) :
@@ -220,28 +236,35 @@ private theorem hasDerivAt_logJet_of_solution {P : MeijerGParameters} (hpq : P.p
   rw [he, iteratedDeriv_succ]
   exact (analyticOnNhd_iteratedDeriv hf i.val z hz).differentiableAt.hasDerivAt
 
+/-- Move the selected lower parameter to the front for one frame element. -/
 private def frameParameters (P : MeijerGParameters) (j : Fin P.q) : MeijerGParameters :=
   ⟨P.a, P.b[j.val]! :: P.b.eraseIdx j.val, 1, P.p⟩
 
+/-- Imaginary logarithmic translation for the chosen frame. -/
 private def frameOffset (P : MeijerGParameters) : ℂ :=
   (((P.p : ℤ) - P.m - P.n - 1 : ℤ) : ℂ) * π * I
 
+/-- The frame translation has zero real part. -/
 private theorem frameOffset_re (P : MeijerGParameters) : (frameOffset P).re = 0 := by
   simp [frameOffset, mul_re, mul_im]
 
+/-- Frame parameters preserve the upper count. -/
 @[simp] private theorem frameParameters_p (P : MeijerGParameters) (j : Fin P.q) :
     (frameParameters P j).p = P.p := rfl
 
+/-- Frame parameters preserve the lower count. -/
 @[simp] private theorem frameParameters_q (P : MeijerGParameters) (j : Fin P.q) :
     (frameParameters P j).q = P.q := by
   simpa only [frameParameters, MeijerGParameters.q, List.length_cons] using
     List.length_eraseIdx_add_one (l := P.b) j.isLt
 
+/-- Reordering the lower parameters preserves their multiset. -/
 private theorem frameParameters_bottom_perm (P : MeijerGParameters) (j : Fin P.q) :
     (frameParameters P j).b.Perm P.b := by
   simpa only [frameParameters, getElem!_pos P.b j.val j.isLt] using
     List.getElem_cons_eraseIdx_perm (l := P.b) j.isLt
 
+/-- Validity of the frame parameters. -/
 private theorem valid_frameParameters {P : MeijerGParameters} (hg : MeijerGenericFrame P)
     (j : Fin P.q) : (frameParameters P j).Valid := by
   refine ⟨by change 1 ≤ (frameParameters P j).q; rw [frameParameters_q]; exact hg.2.1,
@@ -252,6 +275,7 @@ private theorem valid_frameParameters {P : MeijerGParameters} (hg : MeijerGeneri
   rw [he, getElem!_pos P.b j.val j.isLt]
   exact hg.2.2.2 a ha' _ (List.getElem_mem _) k
 
+/-- Simplicity of the lower poles in the reordered frame. -/
 private theorem simpleBottom_frameParameters (P : MeijerGParameters) (j : Fin P.q) :
     (frameParameters P j).SimpleBottom := by
   intro i hi k hk h
@@ -259,6 +283,7 @@ private theorem simpleBottom_frameParameters (P : MeijerGParameters) (j : Fin P.
   have hk' : k < 1 := hk
   exact False.elim (h (by omega))
 
+/-- Residue expansion region for the frame. -/
 private theorem residueRegion_frameParameters {P : MeijerGParameters} (hg : MeijerGenericFrame P)
     (j : Fin P.q) {u : ℂ} (hu : u.re < 0) : MeijerResidueRegion (frameParameters P j) u := by
   simp only [MeijerResidueRegion, frameParameters_p, frameParameters_q]
@@ -266,12 +291,14 @@ private theorem residueRegion_frameParameters {P : MeijerGParameters} (hg : Meij
   · exact Or.inl h
   · exact Or.inr ⟨h, h.symm ▸ hg.2.1, hu⟩
 
+/-- Parity factor of the reordered parameters. -/
 private theorem parity_frameParameters (P : MeijerGParameters) (j : Fin P.q) :
     meijerParity (frameParameters P j) = -1 := by
   rw [meijerParity, frameParameters_p]
   change (-1 : ℂ) ^ ((P.p : ℤ) - 1 - P.p) = -1
   rw [show (P.p : ℤ) - 1 - P.p = -1 by ring, zpow_neg_one, inv_neg_one]
 
+/-- Evaluate the exponential of the frame translation. -/
 private theorem exp_frameOffset (P : MeijerGParameters) (hP : P.Valid) :
     -exp (frameOffset P) = meijerParity P := by
   have he : (P.p : ℤ) - P.m - P.n - 1 = ((P.p - P.n : ℕ) : ℤ) - P.m - 1 := by
@@ -287,12 +314,14 @@ private theorem exp_frameOffset (P : MeijerGParameters) (hP : P.Valid) :
     -exp (frameOffset P) = (-1 : ℂ) ^ (1 : ℤ) * (-1 : ℂ) ^ n := by rw [h, zpow_one, neg_one_mul]
     _ = _ := by rw [← zpow_add₀ (by norm_num), hn, meijerParity]
 
+/-- Analyticity of the translated logarithmic Meijer function. -/
 private theorem analyticOnNhd_frameMeijerLog {P : MeijerGParameters} (hg : MeijerGenericFrame P)
     (j : Fin P.q) : AnalyticOnNhd ℂ (meijerGLog (frameParameters P j)) {z : ℂ | z.re < 0} := by
   have hQ := valid_frameParameters hg j
   refine (analyticOnNhd_meijerGLog _ hQ).mono fun u hu => ?_
   exact meijerG_converges_of_region hQ .rightLoop (residueRegion_frameParameters hg j hu)
 
+/-- Each frame element solves the differential equation. -/
 private theorem frame_solution_on {P : MeijerGParameters} (hP : P.Valid) (hg : MeijerGenericFrame P)
     (j : Fin P.q) : AnalyticOnNhd ℂ (meijerFundamentalTerm P j.val) {z : ℂ | z.re < 0} ∧
       ∀ w : ℂ, w.re < 0 → MeijerLogEquation P (meijerFundamentalTerm P j.val) w := by
@@ -322,18 +351,23 @@ private theorem frame_solution_on {P : MeijerGParameters} (hP : P.Valid) (hg : M
     logOperator_congr_add_perm hD hG hPerm c hw', ← hPhase]
   exact hO
 
+/-- Upper parameters of the frame residue series. -/
 private def frameUpper (P : MeijerGParameters) (j : Fin P.q) : Multiset ℂ :=
   meijerResidueUpper (frameParameters P j) 0
 
+/-- Lower parameters of the frame residue series. -/
 private def frameLower (P : MeijerGParameters) (j : Fin P.q) : Multiset ℂ :=
   meijerResidueLower (frameParameters P j) 0
 
+/-- Regularized hypergeometric factor in a frame element. -/
 private def frameHG (P : MeijerGParameters) (j : Fin P.q) : ℂ → ℂ :=
   regularizedGeneralizedHypergeometric (frameUpper P j) (frameLower P j)
 
+/-- Scalar coefficient in the frame residue expansion. -/
 private def frameCoefficient (P : MeijerGParameters) (j : Fin P.q) : ℂ :=
   meijerResidueRegularCoeff (frameParameters P j) 0 (frameOffset P)
 
+/-- Express a logarithmic frame element by its residue series. -/
 private theorem frame_log_residue_eq {P : MeijerGParameters} (hP : P.Valid)
     (hg : MeijerGenericFrame P) (j : Fin P.q) {w : ℂ} (hw : w.re < 0) :
     meijerFundamentalTerm P j.val w =
@@ -358,15 +392,18 @@ private theorem frame_log_residue_eq {P : MeijerGParameters} (hP : P.Valid)
   simp only [frameHG, frameUpper, frameLower, c]
   ring
 
+/-- Number of upper frame parameters. -/
 private theorem frameUpper_card (P : MeijerGParameters) (j : Fin P.q) :
     (frameUpper P j).card = P.p := by
   simp [frameUpper, meijerResidueUpper, frameParameters, MeijerGParameters.p]
 
+/-- Number of lower frame parameters. -/
 private theorem frameLower_card (P : MeijerGParameters) (j : Fin P.q) :
     (frameLower P j).card + 1 = P.q := by
   simpa [frameLower, meijerResidueLower, frameParameters, MeijerGParameters.q] using
     List.length_eraseIdx_add_one (l := P.b) j.isLt
 
+/-- The frame has distinct lower exponents. -/
 private theorem nodup_frameBottom {P : MeijerGParameters} (hg : MeijerGenericFrame P) :
     P.b.Nodup := by
   refine List.nodup_iff_eq_of_getElem_eq.mpr fun i j hi hj h => ?_
@@ -374,6 +411,7 @@ private theorem nodup_frameBottom {P : MeijerGParameters} (hg : MeijerGenericFra
   exact hg.2.2.1 i hi j hj he 0 (by rw [getElem!_pos P.b i hi, getElem!_pos P.b j hj,
     h, sub_self, Int.cast_zero])
 
+/-- Regularity of the lower hypergeometric parameters. -/
 private theorem frameLower_regular {P : MeijerGParameters} (hg : MeijerGenericFrame P)
     (j : Fin P.q) : LowerParametersRegular (frameLower P j) := by
   intro x hx n hn
@@ -394,6 +432,7 @@ private theorem frameLower_regular {P : MeijerGParameters} (hg : MeijerGenericFr
   push_cast
   linear_combination -hn
 
+/-- The frame series has nonzero constant term. -/
 private theorem frameHG_zero_ne_zero {P : MeijerGParameters} (hg : MeijerGenericFrame P)
     (j : Fin P.q) : frameHG P j 0 ≠ 0 := by
   have h := gammaProduct_ne_zero (frameLower_regular hg j)
@@ -404,6 +443,7 @@ private theorem frameHG_zero_ne_zero {P : MeijerGParameters} (hg : MeijerGeneric
   rw [he]
   exact inv_ne_zero h
 
+/-- The frame residue coefficient is nonzero. -/
 private theorem frameCoefficient_ne_zero {P : MeijerGParameters} (hg : MeijerGenericFrame P)
     (j : Fin P.q) : frameCoefficient P j ≠ 0 := by
   have hA : LowerParametersRegular (frameUpper P j) := by
@@ -421,6 +461,7 @@ private theorem frameCoefficient_ne_zero {P : MeijerGParameters} (hg : MeijerGen
   rw [he]
   exact mul_ne_zero h (exp_ne_zero _)
 
+/-- Analyticity of the regularized frame series. -/
 private theorem frameHG_analyticOnNhd {P : MeijerGParameters} (hpq : P.p ≤ P.q) (j : Fin P.q) :
     AnalyticOnNhd ℂ (frameHG P j) {z : ℂ | ‖z‖ < 1} := by
   let A := frameUpper P j
@@ -437,8 +478,10 @@ private theorem frameHG_analyticOnNhd {P : MeijerGParameters} (hpq : P.p ≤ P.q
   · exact (analyticOnNhd_regularizedGeneralizedHypergeometric h).mono
       fun z hz => mem_cutPlane_of_norm_lt_one hz
 
+/-- Euler operator shifted by a scalar b. -/
 private def shiftedEuler (b : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ := b * f z + z * deriv f z
 
+/-- Repeated shifted Euler differentiation preserves analyticity. -/
 private theorem analyticOnNhd_shiftedEuler_iterate {D : Set ℂ} {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f D) (b : ℂ) (n : ℕ) : AnalyticOnNhd ℂ ((shiftedEuler b)^[n] f) D := by
   induction n with
@@ -447,6 +490,7 @@ private theorem analyticOnNhd_shiftedEuler_iterate {D : Set ℂ} {f : ℂ → �
     rw [Function.iterate_succ_apply']
     exact (analyticOnNhd_const.mul ih).add (analyticOnNhd_id.mul ih.deriv)
 
+/-- Evaluate iterates of the shifted Euler operator at zero. -/
 private theorem shiftedEuler_iterate_zero (b : ℂ) (g : ℂ → ℂ) (n : ℕ) :
     ((shiftedEuler b)^[n] g) 0 = b ^ n * g 0 := by
   induction n with
@@ -455,11 +499,13 @@ private theorem shiftedEuler_iterate_zero (b : ℂ) (g : ℂ → ℂ) (n : ℕ) 
     rw [Function.iterate_succ_apply', shiftedEuler, zero_mul, add_zero, ih, pow_succ']
     ring
 
+/-- The phased exponential lies inside the unit disk. -/
 private theorem norm_meijerPhase_exp_lt_one {P : MeijerGParameters} {w : ℂ} (hw : w.re < 0) :
     ‖meijerParity P * exp w‖ < 1 := by
   simpa only [norm_mul, meijerParity, norm_zpow, norm_neg, norm_one, one_zpow, one_mul, norm_exp]
     using Real.exp_lt_one_iff.mpr hw
 
+/-- Differentiate an exponential times a function of the exponential. -/
 private theorem hasDerivAt_exp_mul_comp_cexp {b σ C : ℂ} {w : ℂ} {g : ℂ → ℂ}
     (hg : AnalyticAt ℂ g (σ * exp w)) :
     HasDerivAt (fun z => C * exp (b * z) * g (σ * exp z))
@@ -472,6 +518,7 @@ private theorem hasDerivAt_exp_mul_comp_cexp {b σ C : ℂ} {w : ℂ} {g : ℂ �
   · simp only [id_eq, shiftedEuler, Function.comp_apply]
     ring
 
+/-- Express frame derivatives by shifted Euler operators. -/
 private theorem iteratedDeriv_frame_term {P : MeijerGParameters} (hP : P.Valid)
     (hg : MeijerGenericFrame P) (j : Fin P.q) (n : ℕ) {w : ℂ} (hw : w.re < 0) :
     iteratedDeriv n (meijerFundamentalTerm P j.val) w =
@@ -494,9 +541,11 @@ private theorem iteratedDeriv_frame_term {P : MeijerGParameters} (hP : P.Valid)
     rw [iteratedDeriv_succ, Function.iterate_succ_apply']
     exact hd
 
+/-- Matrix of logarithmic derivatives of the fundamental solutions. -/
 private def frameJetMatrix (P : MeijerGParameters) (w : ℂ) : Matrix (Fin P.q) (Fin P.q) ℂ :=
   fun i j => iteratedDeriv i.val (meijerFundamentalTerm P j.val) w
 
+/-- Existence of a point with nonzero frame determinant. -/
 private theorem exists_frameJetMatrix_det_ne_zero {P : MeijerGParameters} (hP : P.Valid)
     (hg : MeijerGenericFrame P) : ∃ w : ℂ, w.re < 0 ∧ (frameJetMatrix P w).det ≠ 0 := by
   let b (j : Fin P.q) := P.b[j.val]!
@@ -544,6 +593,7 @@ private theorem exists_frameJetMatrix_det_ne_zero {P : MeijerGParameters} (hP : 
   exact mul_ne_zero (hBall hZ) (Finset.prod_ne_zero_iff.mpr
     fun j _ => mul_ne_zero (frameCoefficient_ne_zero hg j) (exp_ne_zero _))
 
+/-- Nonvanishing of the determinant of the frame jets. -/
 private theorem frameJetMatrix_det_ne_zero {P : MeijerGParameters} (hP : P.Valid)
     (hg : MeijerGenericFrame P) {w : ℂ} (hw : w.re < 0) : (frameJetMatrix P w).det ≠ 0 := by
   let D := {z : ℂ | z.re < 0}
@@ -599,19 +649,23 @@ def meijerGenericDeformation (P : MeijerGParameters) (t : ℂ) : MeijerGParamete
   ⟨P.a.zipIdx.map (fun p => p.1+((p.2+P.q+1:ℕ):ℂ)*t),
     P.b.zipIdx.map (fun p => p.1+(p.2:ℂ)*t),P.m,P.n⟩
 
+/-- Deformation preserves the upper parameter count. -/
 @[simp] private theorem meijerGenericDeformation_p (P : MeijerGParameters) (t : ℂ) :
     (meijerGenericDeformation P t).p = P.p := by
   simp [meijerGenericDeformation, MeijerGParameters.p]
 
+/-- Deformation preserves the lower parameter count. -/
 @[simp] private theorem meijerGenericDeformation_q (P : MeijerGParameters) (t : ℂ) :
     (meijerGenericDeformation P t).q = P.q := by
   simp [meijerGenericDeformation, MeijerGParameters.q]
 
+/-- Deformation at zero recovers the original data. -/
 private theorem meijerGenericDeformation_zero (P : MeijerGParameters) :
     meijerGenericDeformation P 0 = P := by
   cases P
   simp [meijerGenericDeformation, List.zipIdx_map_fst]
 
+/-- Coordinate formula for a deformed upper parameter. -/
 private theorem getElem!_meijerGenericDeformation_a (P : MeijerGParameters) (t : ℂ)
     (i : Fin P.p) : (meijerGenericDeformation P t).a[i.val]! =
       P.a[i.val]! + ((i.val + P.q + 1 : ℕ) : ℂ) * t := by
@@ -623,6 +677,7 @@ private theorem getElem!_meijerGenericDeformation_a (P : MeijerGParameters) (t :
   simp [meijerGenericDeformation, List.getElem_zipIdx]
   rfl
 
+/-- Coordinate formula for a deformed lower parameter. -/
 private theorem getElem!_meijerGenericDeformation_b (P : MeijerGParameters) (t : ℂ)
     (i : Fin P.q) : (meijerGenericDeformation P t).b[i.val]! = P.b[i.val]! + (i.val : ℂ) * t := by
   have hi : i.val < (meijerGenericDeformation P t).b.length := by
@@ -633,6 +688,7 @@ private theorem getElem!_meijerGenericDeformation_b (P : MeijerGParameters) (t :
   simp [meijerGenericDeformation, List.getElem_zipIdx]
   rfl
 
+/-- Small punctured deformations yield generic frames. -/
 private theorem eventually_meijerGenericFrame_deformation (P : MeijerGParameters) (hpq : P.p ≤ P.q)
     (hq : 0 < P.q) : ∀ᶠ t : ℂ in 𝓝[≠] 0, MeijerGenericFrame (meijerGenericDeformation P t) := by
   have hB (i j : Fin P.q) : ∀ᶠ t : ℂ in 𝓝[≠] 0, i ≠ j → ∀ k : ℤ,
@@ -674,6 +730,7 @@ private theorem eventually_meijerGenericFrame_deformation (P : MeijerGParameters
     getElem!_pos (meijerGenericDeformation P t).b j hj, Int.cast_add, Int.cast_one,
     Int.cast_natCast] using H
 
+/-- Validity of the deformation under the generic frame hypotheses. -/
 private theorem valid_deformation_of_genericFrame {P : MeijerGParameters} (hP : P.Valid) {t : ℂ}
     (h : MeijerGenericFrame (meijerGenericDeformation P t)) :
     (meijerGenericDeformation P t).Valid := by
@@ -686,6 +743,7 @@ private theorem valid_deformation_of_genericFrame {P : MeijerGParameters} (hP : 
     rw [meijerGenericDeformation_p]
     exact hP.2.1
 
+/-- Analytic dependence of the polynomial coefficients on analytic roots. -/
 private theorem analyticOnNhd_logOperatorPoly_coeff_of_functions (L : List (ℂ → ℂ))
     (hL : ∀ f ∈ L, AnalyticOnNhd ℂ f univ) (n : ℕ) :
     AnalyticOnNhd ℂ (fun t => (logOperatorPoly (L.map (fun f => f t))).coeff n) univ := by
@@ -705,6 +763,7 @@ private theorem analyticOnNhd_logOperatorPoly_coeff_of_functions (L : List (ℂ 
       simp only [coeff_X_mul]
       exact (h k).sub (hf.mul (h (k + 1)))
 
+/-- Analyticity of the deformed upper polynomial coefficients. -/
 private theorem analyticOnNhd_logOperatorPoly_deformation_top (P : MeijerGParameters) (n : ℕ) :
     AnalyticOnNhd ℂ (fun t =>
       (logOperatorPoly ((meijerGenericDeformation P t).a.map (· - 1))).coeff n) univ := by
@@ -717,6 +776,7 @@ private theorem analyticOnNhd_logOperatorPoly_deformation_top (P : MeijerGParame
   simpa only [L, meijerGenericDeformation, List.map_map, Function.comp_def] using
     analyticOnNhd_logOperatorPoly_coeff_of_functions L hL n
 
+/-- Analyticity of the deformed lower polynomial coefficients. -/
 private theorem analyticOnNhd_logOperatorPoly_deformation_bottom (P : MeijerGParameters) (n : ℕ) :
     AnalyticOnNhd ℂ (fun t => (logOperatorPoly (meijerGenericDeformation P t).b).coeff n) univ := by
   let L := P.b.zipIdx.map (fun p t => p.1 + (p.2 : ℂ) * t)
@@ -727,16 +787,19 @@ private theorem analyticOnNhd_logOperatorPoly_deformation_bottom (P : MeijerGPar
   simpa only [L, meijerGenericDeformation, List.map_map, Function.comp_def] using
     analyticOnNhd_logOperatorPoly_coeff_of_functions L hL n
 
+/-- The Meijer parity factor is invariant under deformation. -/
 private theorem meijerParity_deformation (P : MeijerGParameters) (t : ℂ) :
     meijerParity (meijerGenericDeformation P t) = meijerParity P := by
   rw [meijerParity, meijerParity, meijerGenericDeformation_p]
   rfl
 
+/-- Companion matrix for the deformed logarithmic equation. -/
 private def deformedLogJetMatrix (P : MeijerGParameters) (t z : ℂ) : Matrix (Fin P.q) (Fin P.q) ℂ :=
   logJetMatrix P.q (logOperatorPoly ((meijerGenericDeformation P t).a.map (· - 1)))
     (logOperatorPoly (meijerGenericDeformation P t).b)
     (meijerParity (meijerGenericDeformation P t)) z
 
+/-- Analytic dependence of individual companion entries on the deformation. -/
 private theorem analyticOnNhd_deformedLogJetMatrix_entry {P : MeijerGParameters} (hpq : P.p ≤ P.q)
     (i j : Fin P.q) :
     AnalyticOnNhd ℂ (fun x : ℂ × ℂ => deformedLogJetMatrix P x.1 x.2 i j)
@@ -765,9 +828,11 @@ private theorem analyticOnNhd_deformedLogJetMatrix_entry {P : MeijerGParameters}
       analyticAt_const.mul hexp
     exact ((H.mul (hA j.val)).sub (hB j.val)).div ((hB P.q).sub (H.mul (hA P.q))) hden
 
+/-- Linear differential system associated with the deformed companion matrix. -/
 private def deformedLogJetSystem (P : MeijerGParameters) (t z : ℂ) :
     (Fin P.q → ℂ) →L[ℂ] (Fin P.q → ℂ) := (deformedLogJetMatrix P t z).mulVecCLM
 
+/-- Analyticity of the deformed differential system. -/
 private theorem analyticOnNhd_deformedLogJetSystem {P : MeijerGParameters} (hpq : P.p ≤ P.q) :
     AnalyticOnNhd ℂ (fun x : ℂ × ℂ => deformedLogJetSystem P x.1 x.2)
       (univ ×ˢ {z : ℂ | z.re < 0}) := by
@@ -776,11 +841,13 @@ private theorem analyticOnNhd_deformedLogJetSystem {P : MeijerGParameters} (hpq 
   exact Finset.analyticOnNhd_fun_sum _ fun i _ => Finset.analyticOnNhd_fun_sum _ fun j _ =>
     (analyticOnNhd_deformedLogJetMatrix_entry hpq i j).smul analyticOnNhd_const
 
+/-- The undeformed companion matrix is recovered at zero. -/
 private theorem deformedLogJetMatrix_zero (P : MeijerGParameters) (z : ℂ) :
     deformedLogJetMatrix P 0 z = logJetMatrix P.q (logOperatorPoly (P.a.map (· - 1)))
       (logOperatorPoly P.b) (meijerParity P) z := by
   rw [deformedLogJetMatrix, meijerGenericDeformation_zero]
 
+/-- Nonvanishing of the frame determinant with a fixed lower count. -/
 private theorem frameJetMatrix_det_ne_zero_fixed_count {P : MeijerGParameters}
     (hP : P.Valid) (hg : MeijerGenericFrame P) {q : ℕ} (h : P.q = q) {w : ℂ} (hw : w.re < 0) :
     Matrix.det ((fun i j : Fin q => iteratedDeriv i.val (meijerFundamentalTerm P j.val) w) :
@@ -788,6 +855,7 @@ private theorem frameJetMatrix_det_ne_zero_fixed_count {P : MeijerGParameters}
   subst q
   exact frameJetMatrix_det_ne_zero hP hg hw
 
+/-- Jet differential equation with a fixed number of coordinates. -/
 private theorem hasDerivAt_logJet_of_solution_fixed_count {P : MeijerGParameters}
     (hpq : P.p ≤ P.q) {q : ℕ} (h : P.q = q) {f : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f {z : ℂ | z.re < 0}) {z : ℂ} (hz : z.re < 0)
@@ -797,6 +865,7 @@ private theorem hasDerivAt_logJet_of_solution_fixed_count {P : MeijerGParameters
   subst q
   exact hasDerivAt_logJet_of_solution hpq hf hz hEq
 
+/-- Each deformed frame jet solves the deformed system. -/
 private theorem hasDerivAt_deformedLogJet_frame {P : MeijerGParameters} {t : ℂ}
     (hP : (meijerGenericDeformation P t).Valid)
     (hg : MeijerGenericFrame (meijerGenericDeformation P t)) (j : Fin P.q) {z : ℂ} (hz : z.re < 0) :
@@ -808,6 +877,7 @@ private theorem hasDerivAt_deformedLogJet_frame {P : MeijerGParameters} {t : ℂ
   have H := frame_solution_on hP hg ⟨j.val, hj⟩
   exact hasDerivAt_logJet_of_solution_fixed_count hg.1 hQ H.1 hz (H.2 z hz)
 
+/-- Recover the scalar logarithmic equation from the companion system. -/
 private theorem meijerLogEquation_of_logJetSystem {P : MeijerGParameters} (hpq : P.p ≤ P.q)
     (hq : 0 < P.q) {U : Set ℂ} (hU : IsOpen U) (hD : U ⊆ {z : ℂ | z.re < 0})
     {Y : ℂ → Fin P.q → ℂ} (hY : ∀ z ∈ U, HasDerivAt Y
@@ -857,10 +927,12 @@ private theorem meijerLogEquation_of_logJetSystem {P : MeijerGParameters} (hpq :
   simp only [A, B, sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum] at hLin
   linear_combination -hLin
 
+/-- Jet matrix of the deformed fundamental solutions. -/
 private def deformedFrameJetMatrix (P : MeijerGParameters) (t w : ℂ) :
     Matrix (Fin P.q) (Fin P.q) ℂ :=
   fun i j => iteratedDeriv i.val (meijerFundamentalTerm (meijerGenericDeformation P t) j.val) w
 
+/-- Represent a solution by a linear combination of deformed frame elements. -/
 private theorem eqOn_combination_deformedFrame {P : MeijerGParameters} (hP : P.Valid)
     {t w : ℂ} (hg : MeijerGenericFrame (meijerGenericDeformation P t))
     (hq : 0 < P.q) {U : Set ℂ} (hU : IsOpen U) (hUc : IsPreconnected U)

@@ -40,6 +40,7 @@ namespace DLMF.NumberTheory.RamanujanCongruences
 
 /-! ## The addition identity at half the lattice parameter -/
 
+/-- Express θ₄ at τ as a difference of θ₃ and θ₂ at 4τ. -/
 private lemma jacobiThetaFourTau_eq_four_mul_tau (z τ : ℂ) (hτ : 0 < τ.im) :
     jacobiThetaFourTau z τ =
       jacobiThetaThreeTau (2 * z) (4 * τ) - jacobiThetaTwoTau (2 * z) (4 * τ) := by
@@ -48,6 +49,7 @@ private lemma jacobiThetaFourTau_eq_four_mul_tau (z τ : ℂ) (hτ : 0 < τ.im) 
     jacobiThetaThreeTau_add_pi, jacobiThetaTwoTau_add_pi, ← sub_eq_add_neg] at h
   exact h
 
+/-- Addition formula for the product of θ₁ at the sum and difference of two arguments. -/
 private lemma two_mul_jacobiThetaOneTau_add_sub (x y τ : ℂ) (hτ : 0 < τ.im) :
     2 * jacobiThetaOneTau (x + y) τ * jacobiThetaOneTau (x - y) τ =
       jacobiThetaThreeTau y (τ / 2) * jacobiThetaFourTau x (τ / 2) -
@@ -64,19 +66,23 @@ private lemma two_mul_jacobiThetaOneTau_add_sub (x y τ : ℂ) (hτ : 0 < τ.im)
 
 /-! ## Fourier expansion of the theta products -/
 
+/-- The exponential exp(2πiτa), with the exponent specified before passing to the nome. -/
 private def nomePower (τ a : ℂ) : ℂ := cexp (2 * π * I * τ * a)
 
+/-- Addition of nome exponents corresponds to multiplication. -/
 private lemma nomePower_add (τ a b : ℂ) :
     nomePower τ (a + b) = nomePower τ a * nomePower τ b := by
   rw [nomePower, mul_add, exp_add]
   rfl
 
+/-- A natural exponent gives an ordinary power of the nome. -/
 private lemma nomePower_natCast (τ : ℂ) (n : ℕ) :
     nomePower τ n = nomePower τ 1 ^ n := by
   rw [nomePower, nomePower, mul_one, ← exp_nat_mul]
   congr 1
   ring
 
+/-- The integer parity sign equals the complex exponential at πin. -/
 private lemma negOnePow_eq_exp (n : ℤ) :
     (n.negOnePow : ℂ) = cexp (π * I * n) := by
   rw [Int.coe_negOnePow, ← neg_one_zpow_eq_exp]
@@ -84,6 +90,7 @@ private lemma negOnePow_eq_exp (n : ℤ) :
   | ofNat m => simp
   | negSucc m => rw [zpow_negSucc, ← inv_pow, inv_neg, inv_one]; rfl
 
+/-- Exponential series for the first Jacobi theta function. -/
 private lemma hasSum_jacobiThetaOneTau_exp (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
     HasSum (fun m : ℤ => -I * (m.negOnePow : ℂ) *
       nomePower τ (((m : ℂ) + 1 / 2) ^ 2 / 2) * cexp ((2 * (m : ℂ) + 1) * I * z))
@@ -107,6 +114,7 @@ private lemma hasSum_jacobiThetaOneTau_exp (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im
   rw [he, ← negOnePow_eq_exp, exp_pi_div_two_mul_I]
   ring
 
+/-- Exponential series for the third Jacobi theta function with scaled parameter. -/
 private lemma hasSum_jacobiThetaThreeTau_half (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
     HasSum (fun n : ℤ => nomePower τ ((n : ℂ) ^ 2 / 4) * cexp (2 * I * n * z))
       (jacobiThetaThreeTau z (τ / 2)) := by
@@ -119,20 +127,24 @@ private lemma hasSum_jacobiThetaThreeTau_half (z : ℂ) {τ : ℂ} (hτ : 0 < τ
   congr 1
   ring
 
+/-- Integer change of variables separating the frequency in the product of two theta series. -/
 private def thetaProductReindex : ℤ × ℤ ≃ ℤ × ℤ where
   toFun p := (p.2, p.1 - (2 * p.2 + 1))
   invFun p := (2 * p.1 + 1 + p.2, p.1)
   left_inv p := by simp
   right_inv p := by simp
 
+/-- Quadratic exponent of the nome after the change of variables. -/
 private def thetaProductExponent (k m : ℤ) : ℂ :=
   (3 / 2) * (m : ℂ) ^ 2 + (3 / 2 - k) * m + (k : ℂ) ^ 2 / 4 - k / 2 + 3 / 8
 
+/-- The reindexed theta product summand at frequency 2k. -/
 private def thetaProductTerm (z τ : ℂ) (k m : ℤ) : ℂ :=
   -I * (m.negOnePow : ℂ) * nomePower τ (thetaProductExponent k m) *
     cexp (2 * I * k * z)
 
 set_option maxHeartbeats 600000 in
+/-- The reindexed double series sums to the product of theta functions. -/
 private lemma hasSum_thetaProduct (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
     HasSum (fun p : ℤ × ℤ => thetaProductTerm z τ p.1 p.2)
       (jacobiThetaOneTau (2 * z) τ * jacobiThetaThreeTau z (τ / 2)) := by
@@ -156,8 +168,10 @@ private lemma hasSum_thetaProduct (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
   congr 3
   ring
 
+/-- Quadratic exponent of the nome in the sine expansion. -/
 private def sineExponent (r : ℤ) : ℂ := 3 * (r : ℂ) ^ 2 / 4 + r + 3 / 8
 
+/-- The nome has norm less than one for τ in the upper half-plane. -/
 private lemma norm_nomePower_one_lt_one {τ : ℂ} (hτ : 0 < τ.im) :
     ‖nomePower τ 1‖ < 1 := by
   rw [nomePower, mul_one, norm_exp, Real.exp_lt_one_iff]
@@ -166,12 +180,14 @@ private lemma norm_nomePower_one_lt_one {τ : ℂ} (hτ : 0 < τ.im) :
   rw [h]
   exact neg_neg_of_pos (by positivity)
 
+/-- Complex polynomial expression for the generalized pentagonal number. -/
 private lemma cast_pentagonal_eq (n : ℤ) :
     (pentagonal n : ℂ) = (n : ℂ) * (3 * n - 1) / 2 := by
   apply (eq_div_iff (by norm_num)).mpr
   have h := two_mul_natCast_pentagonal n
   exact_mod_cast (show (pentagonal n : ℤ) * 2 = n * (3 * n - 1) by linarith)
 
+/-- Sum the row of frequency index 3r + 2 using Euler’s pentagonal series. -/
 private lemma hasSum_thetaProduct_row_mul_three_add_two (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im)
     (r : ℤ) :
     HasSum (thetaProductTerm z τ (3 * r + 2))
@@ -199,17 +215,20 @@ private lemma hasSum_thetaProduct_row_mul_three_add_two (z : ℂ) {τ : ℂ} (h�
   push_cast
   ring
 
+/-- Reflection of the integer lattice by n ↦ r − n. -/
 private def reflection (r : ℤ) : ℤ ≃ ℤ where
   toFun n := r - n
   invFun n := r - n
   left_inv n := by dsimp; omega
   right_inv n := by dsimp; omega
 
+/-- Reflection transforms the parity sign by a constant factor. -/
 private lemma negOnePow_reflection (r m : ℤ) (hr : Odd r) :
     ((r - m).negOnePow : ℂ) = -(m.negOnePow : ℂ) := by
   rw [Int.negOnePow_sub, Int.negOnePow_odd r hr]
   simp only [Units.val_neg, Int.cast_neg, neg_one_mul]
 
+/-- Cancellation of the row with frequency index divisible by three. -/
 private lemma hasSum_thetaProduct_row_mul_three (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) (r : ℤ) :
     HasSum (thetaProductTerm z τ (3 * r)) 0 := by
   have hs : Summable (thetaProductTerm z τ (3 * r)) :=
@@ -234,6 +253,7 @@ private lemma hasSum_thetaProduct_row_mul_three (z : ℂ) {τ : ℂ} (hτ : 0 < 
     linear_combination (h₁.unique h₂) / 2
   simpa only [hzero] using hs.hasSum
 
+/-- Opposite frequency rows have opposite sums. -/
 private lemma hasSum_thetaProduct_row_neg (z : ℂ) {τ : ℂ} (k : ℤ) {a : ℂ}
     (h : HasSum (thetaProductTerm (-z) τ k) a) :
     HasSum (thetaProductTerm z τ (-k)) (-a) := by
@@ -250,6 +270,7 @@ private lemma hasSum_thetaProduct_row_neg (z : ℂ) {τ : ℂ} (k : ℤ) {a : �
   rw [show 2 * I * -(k : ℂ) * z = 2 * I * k * -z by ring]
   ring
 
+/-- Partition of the integer lattice into three residue classes modulo three. -/
 private def thetaResidueEquiv : (ℤ ⊕ (ℤ ⊕ ℤ)) ≃ ℤ :=
   Equiv.ofBijective
     (Sum.elim (fun r : ℤ => 3 * r)
@@ -266,9 +287,11 @@ private def thetaResidueEquiv : (ℤ ⊕ (ℤ ⊕ ℤ)) ≃ ℤ :=
       · exact ⟨Sum.inr (Sum.inr ((-k) / 3)), by dsimp; omega⟩
       · exact ⟨Sum.inr (Sum.inl (k / 3)), by dsimp; omega⟩⟩
 
+/-- The frequency 6r + 4 appearing in the sine expansion. -/
 private def sineFrequency (r : ℤ) : ℂ := 6 * (r : ℂ) + 4
 
 set_option maxHeartbeats 600000 in
+/-- Pair the nonzero residue classes to obtain the sine expansion. -/
 private lemma hasSum_thetaProduct_sin (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
     HasSum (fun r : ℤ => 2 * eulerFunction (nomePower τ 1) * (r.negOnePow : ℂ) *
       nomePower τ (sineExponent r) * sin (sineFrequency r * z))
@@ -317,6 +340,7 @@ private lemma hasSum_thetaProduct_sin (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
       ring]
   ring
 
+/-- Translation by half a period contributes a parity sign at frequency 6r + 4. -/
 private lemma sin_sineFrequency_add_half_pi (z : ℂ) (r : ℤ) :
     sin (sineFrequency r * (z + π / 2)) =
       (r.negOnePow : ℂ) * sin (sineFrequency r * z) := by
@@ -337,6 +361,7 @@ private lemma sin_sineFrequency_add_half_pi (z : ℂ) (r : ℤ) :
   rw [hw, sin, sin, neg_add, add_mul, add_mul, exp_add, exp_add, hpos, hneg]
   ring
 
+/-- Sine expansion of the theta product with the fourth theta function. -/
 private lemma hasSum_thetaProduct_four_sin (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
     HasSum (fun r : ℤ => -2 * eulerFunction (nomePower τ 1) *
       nomePower τ (sineExponent r) * sin (sineFrequency r * z))
@@ -354,24 +379,28 @@ private lemma hasSum_thetaProduct_four_sin (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im
 
 /-! ## Derivatives and Gaussian bounds -/
 
+/-- Scaling the argument multiplies the nth derivative at zero by the nth power of the scale. -/
 private lemma iteratedDeriv_scalar_comp_at_zero {f : ℂ → ℂ} (h : ContDiff ℂ ⊤ f)
     (n : ℕ) (c : ℂ) :
     iteratedDeriv n (fun z => f (c * z)) 0 = c ^ n * iteratedDeriv n f 0 := by
   rw [iteratedDeriv_comp_const_mul (h.of_le le_top)]
   simp only [mul_zero]
 
+/-- First derivative of a product at zero. -/
 private lemma iteratedDeriv_one_product_at_zero {f g : ℂ → ℂ}
     (hf : ContDiff ℂ ⊤ f) (hg : ContDiff ℂ ⊤ g) (hf0 : f 0 = 0) (hg0 : g 0 = 0) :
     iteratedDeriv 1 (fun z => f z * g z) 0 = 0 := by
   rw [iteratedDeriv_fun_mul (hf.of_le le_top).contDiffAt (hg.of_le le_top).contDiffAt]
   norm_num [Finset.sum_range_succ, iteratedDeriv_zero, hf0, hg0]
 
+/-- Second derivative of a product at zero. -/
 private lemma iteratedDeriv_two_product_at_zero {f g : ℂ → ℂ}
     (hf : ContDiff ℂ ⊤ f) (hg : ContDiff ℂ ⊤ g) (hf0 : f 0 = 0) (hg0 : g 0 = 0) :
     iteratedDeriv 2 (fun z => f z * g z) 0 = 2 * iteratedDeriv 1 f 0 * iteratedDeriv 1 g 0 := by
   rw [iteratedDeriv_fun_mul (hf.of_le le_top).contDiffAt (hg.of_le le_top).contDiffAt]
   norm_num [Finset.sum_range_succ, iteratedDeriv_zero, hf0, hg0, Nat.choose]
 
+/-- Fourth derivative of a product at zero. -/
 private lemma iteratedDeriv_four_product_at_zero {f g : ℂ → ℂ}
     (hf : ContDiff ℂ ⊤ f) (hg : ContDiff ℂ ⊤ g) (hf0 : f 0 = 0) (hg0 : g 0 = 0) :
     iteratedDeriv 4 (fun z => f z * g z) 0 =
@@ -381,6 +410,7 @@ private lemma iteratedDeriv_four_product_at_zero {f g : ℂ → ℂ}
   rw [iteratedDeriv_fun_mul (hf.of_le le_top).contDiffAt (hg.of_le le_top).contDiffAt]
   norm_num [Finset.sum_range_succ, iteratedDeriv_zero, hf0, hg0, Nat.choose]
 
+/-- Differentiate the four-factor identity to relate the first and third derivatives at zero. -/
 private lemma fourth_derivative_identity {f g θ : ℂ → ℂ}
     (hf : ContDiff ℂ ⊤ f) (hg : ContDiff ℂ ⊤ g) (hθ : ContDiff ℂ ⊤ θ)
     (hf0 : f 0 = 0) (hg0 : g 0 = 0) (hθ0 : θ 0 = 0)
@@ -415,15 +445,18 @@ private lemma fourth_derivative_identity {f g θ : ℂ → ℂ}
     iteratedDeriv_scalar_comp_at_zero hg] at hd
   linear_combination -hd / 24
 
+/-- Gaussian majorant for the sine terms on the disk of radius R. -/
 private def sineMajorant (τ : ℂ) (R : ℝ) (r : ℤ) : ℝ :=
   Real.exp (-π * (τ.im * (r : ℝ) ^ 2 - 2 * (τ.im + 3 * R / π) * |(r : ℝ)|))
 
+/-- Polynomial multiples of the Gaussian majorant are summable. -/
 private lemma summable_sineMajorant_mul_pow {τ : ℂ} (hτ : 0 < τ.im) (R : ℝ) (j : ℕ) :
     Summable (fun r : ℤ => |(r : ℝ)| ^ j * sineMajorant τ R r) := by
   unfold sineMajorant
   simp only [← Int.cast_abs]
   exact summable_pow_mul_jacobiTheta₂_term_bound (τ.im + 3 * R / π) hτ j
 
+/-- Linear growth bound for the sine frequencies. -/
 private lemma norm_sineFrequency_le (r : ℤ) :
     ‖sineFrequency r‖ ≤ 6 * |(r : ℝ)| + 4 := by
   have he : sineFrequency r = ((6 * (r : ℝ) + 4 : ℝ) : ℂ) := by
@@ -434,12 +467,14 @@ private lemma norm_sineFrequency_le (r : ℤ) :
     _ = _ := by rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 6),
       abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4)]
 
+/-- Norm of a real power of the nome in terms of the imaginary part of τ. -/
 private lemma norm_nomePower_real (τ : ℂ) (x : ℝ) :
     ‖nomePower τ x‖ = Real.exp (-(2 * π * τ.im * x)) := by
   rw [nomePower, norm_exp]
   congr 1
   simp [mul_re, mul_im, I_re, I_im]
 
+/-- Bound the nome factor times exponential growth in the frequency by the Gaussian majorant. -/
 private lemma norm_nomePower_mul_exp_le {τ : ℂ} (hτ : 0 < τ.im) (r : ℤ) {R : ℝ}
     (hR : 0 ≤ R) :
     ‖nomePower τ (sineExponent r)‖ * Real.exp (R * ‖sineFrequency r‖) ≤
@@ -457,6 +492,7 @@ private lemma norm_nomePower_mul_exp_le {τ : ℂ} (hτ : 0 < τ.im) (r : ℤ) {
         mul_nonneg h₂ (show 0 ≤ (r : ℝ) + |(r : ℝ)| by linarith [neg_le_abs (r : ℝ)])]
     _ = _ := by field_simp [Real.pi_ne_zero]; ring
 
+/-- Summability of the nome factors weighted by powers of the frequency. -/
 private lemma summable_norm_nomePower_mul_pow_frequency {τ : ℂ} (hτ : 0 < τ.im) (j : ℕ) :
     Summable (fun r : ℤ => ‖nomePower τ (sineExponent r) * sineFrequency r ^ j‖) := by
   have hs := ((summable_sineMajorant_mul_pow hτ 0 j).add
@@ -486,6 +522,7 @@ private lemma summable_norm_nomePower_mul_pow_frequency {τ : ℂ} (hτ : 0 < τ
       mul_le_mul hM he (pow_nonneg (norm_nonneg _) _) (by unfold sineMajorant; positivity)
     _ = _ := by simp only [pow_zero, one_mul]; ring
 
+/-- Iterated differentiation of the weighted Fourier sine series. -/
 private lemma iteratedDeriv_fourier_sine_series {τ : ℂ} (hτ : 0 < τ.im) (c : ℤ → ℂ)
     (hc : ∀ r, ‖c r‖ ≤ 1) (j : ℕ) :
     iteratedDeriv j (fun z => ∑' r : ℤ,
@@ -529,14 +566,18 @@ private lemma iteratedDeriv_fourier_sine_series {τ : ℂ} (hτ : 0 < τ.im) (c 
 
 /-! ## Integer coefficients of the double series -/
 
+/-- Integer pairs whose coordinates have opposite parity. -/
 private def oppositeParity : Type := {p : ℤ × ℤ // p.1 % 2 ≠ p.2 % 2}
 
+/-- Degree of the term indexed by u and v in the tenth power expansion. -/
 private def tenthPowerIndex (u v : ℤ) : ℕ :=
   ((3 * u ^ 2 + 3 * v ^ 2 + 4 * u + 4 * v + 1) / 4).toNat
 
+/-- Signed integer weight of the term indexed by u and v. -/
 private def tenthPowerWeight (u v : ℤ) : ℤ :=
   ((u.negOnePow : ℤ) - v.negOnePow) * (3 * u + 2) * (3 * v + 2) ^ 3
 
+/-- Completing squares expresses the degree in terms of two squared linear forms. -/
 private lemma square_sum_of_tenthPowerIndex (u v : ℤ) (hp : u % 2 ≠ v % 2) :
     (3 * u + 2) ^ 2 + (3 * v + 2) ^ 2 = 12 * (tenthPowerIndex u v : ℤ) + 5 := by
   set S : ℤ := 3 * u ^ 2 + 3 * v ^ 2 + 4 * u + 4 * v + 1
@@ -580,6 +621,7 @@ private lemma square_sum_of_tenthPowerIndex (u v : ℤ) (hp : u % 2 ≠ v % 2) :
   dsimp [S] at hd
   nlinarith
 
+/-- Weights of opposite-parity pairs in degree 6 modulo 11 are divisible by 11. -/
 private lemma eleven_dvd_tenthPowerWeight (u v : ℤ) (hp : u % 2 ≠ v % 2)
     (hi : tenthPowerIndex u v % 11 = 6) : (11 : ℤ) ∣ tenthPowerWeight u v := by
   have h : ∀ a b : ZMod 11, a ^ 2 + b ^ 2 = 0 → a = 0 ∧ b = 0 := by decide
@@ -599,18 +641,23 @@ private lemma eleven_dvd_tenthPowerWeight (u v : ℤ) (hp : u % 2 ≠ v % 2)
   unfold tenthPowerWeight
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hd _) _
 
+/-- Degree of a pair of opposite parity. -/
 private def pairIndex (p : oppositeParity) : ℕ := tenthPowerIndex p.1.1 p.1.2
 
+/-- Signed weight of a pair of opposite parity. -/
 private def pairWeight (p : oppositeParity) : ℤ := tenthPowerWeight p.1.1 p.1.2
 
+/-- Pairs of opposite parity contributing to degree n. -/
 private abbrev indexFiber (n : ℕ) := {p : oppositeParity // pairIndex p = n}
 
+/-- A nonnegative integer bounding the square also bounds the absolute value. -/
 private lemma abs_le_of_sq_le {x B : ℤ} (hB : 0 ≤ B) (h : x ^ 2 ≤ B) : |x| ≤ B := by
   by_contra! hn
   have hx : 0 ≤ |x| - 1 := by omega
   have hxs : |x| ^ 2 = x ^ 2 := sq_abs x
   nlinarith [mul_nonneg (abs_nonneg x) hx]
 
+/-- Bound both coordinates of a pair in a fixed degree. -/
 private lemma indexFiber_bound {n : ℕ} (p : indexFiber n) :
     |p.1.1.1| ≤ 12 * (n : ℤ) + 7 ∧ |p.1.1.2| ≤ 12 * (n : ℤ) + 7 := by
   obtain ⟨⟨⟨u, v⟩, huv⟩, hp⟩ := p
@@ -637,9 +684,11 @@ private noncomputable instance (n : ℕ) : Fintype (indexFiber n) := by
   apply Subtype.ext
   exact Prod.ext (congrArg (fun w => w.1.1) h) (congrArg (fun w => w.2.1) h)
 
+/-- Sum of the integer weights in degree n. -/
 private def tenthPowerCoefficient (n : ℕ) : ℤ :=
   ∑ p : indexFiber n, pairWeight p.1
 
+/-- The sum of weights in degree 6 modulo 11 is divisible by 11. -/
 private lemma eleven_dvd_tenthPowerCoefficient {n : ℕ} (hn : n % 11 = 6) :
     (11 : ℤ) ∣ tenthPowerCoefficient n := by
   unfold tenthPowerCoefficient
@@ -649,6 +698,7 @@ private lemma eleven_dvd_tenthPowerCoefficient {n : ℕ} (hn : n % 11 = 6) :
   change pairIndex p.1 % 11 = 6
   rw [p.2, hn]
 
+/-- Group the pair expansion by degree to obtain the coefficient series. -/
 private lemma hasSum_tenthPowerCoefficient_of_pair {q w : ℂ}
     (h : HasSum (fun p : oppositeParity => (pairWeight p : ℂ) * q ^ pairIndex p) w) :
     HasSum (fun n : ℕ => (tenthPowerCoefficient n : ℂ) * q ^ n) w := by
@@ -663,6 +713,7 @@ private lemma hasSum_tenthPowerCoefficient_of_pair {q w : ℂ}
   simp only [Function.comp_apply, Equiv.sigmaFiberEquiv_apply, he]
 
 set_option maxHeartbeats 600000 in
+/-- Power series agreeing on a punctured neighborhood of zero have equal coefficients. -/
 private lemma eq_of_hasSum_mul_pow_punctured {c d : ℕ → ℂ} {g : ℂ → ℂ}
     (hc : ∀ z : ℂ, z ≠ 0 → ‖z‖ < 1 → HasSum (fun n => c n * z ^ n) (g z))
     (hd : ∀ z : ℂ, z ≠ 0 → ‖z‖ < 1 → HasSum (fun n => d n * z ^ n) (g z)) : c = d := by
@@ -690,12 +741,15 @@ private lemma eq_of_hasSum_mul_pow_punctured {c d : ℕ → ℂ} {g : ℂ → �
 
 /-! ## The tenth power identity -/
 
+/-- The jth frequency moment summand of the weighted sine series. -/
 private def sineMoment (τ : ℂ) (c : ℤ → ℂ) (j : ℕ) (r : ℤ) : ℂ :=
   c r * nomePower τ (sineExponent r) * sineFrequency r ^ j
 
+/-- The complex parity sign has norm one. -/
 private lemma norm_cast_negOnePow (r : ℤ) : ‖(r.negOnePow : ℂ)‖ = 1 := by
   simp [Int.coe_negOnePow]
 
+/-- Absolute summability of the frequency moments. -/
 private lemma summable_norm_sineMoment {τ : ℂ} (hτ : 0 < τ.im) (c : ℤ → ℂ)
     (hc : ∀ r, ‖c r‖ ≤ 1) (j : ℕ) :
     Summable (fun r : ℤ => ‖sineMoment τ c j r‖) := by
@@ -705,6 +759,7 @@ private lemma summable_norm_sineMoment {τ : ℂ} (hτ : 0 < τ.im) (c : ℤ →
   rw [sineMoment, mul_assoc, norm_mul]
   exact mul_le_of_le_one_left (norm_nonneg _) (hc r)
 
+/-- Express the iterated derivative at zero as a sum of frequency moments. -/
 private lemma iteratedDeriv_eq_sine_moment {τ : ℂ} (hτ : 0 < τ.im) (c : ℤ → ℂ)
     (hc : ∀ r, ‖c r‖ ≤ 1) (A : ℂ) {f : ℂ → ℂ}
     (hf : ∀ z, HasSum (fun r : ℤ =>
@@ -725,12 +780,14 @@ private lemma iteratedDeriv_eq_sine_moment {τ : ℂ} (hτ : 0 < τ.im) (c : ℤ
       ring
     _ = _ := by rw [tsum_mul_left, mul_assoc]
 
+/-- Raising a nome power to a natural power multiplies its exponent. -/
 private lemma nomePower_pow (τ a : ℂ) (n : ℕ) :
     nomePower τ a ^ n = nomePower τ ((n : ℂ) * a) := by
   rw [nomePower, nomePower, ← exp_nat_mul]
   congr 1
   ring
 
+/-- Euler’s product has no zeros in the open unit disk. -/
 private lemma eulerFunction_ne_zero_of_norm_lt_one {q : ℂ} (hq : ‖q‖ < 1) :
     eulerFunction q ≠ 0 := by
   rw [← (hasProd_eulerFunction hq).tprod_eq]
@@ -744,6 +801,7 @@ private lemma eulerFunction_ne_zero_of_norm_lt_one {q : ℂ} (hq : ‖q‖ < 1) 
   · simp only [norm_neg, norm_pow]
     exact (summable_nat_add_iff 1).2 (summable_geometric_of_lt_one (norm_nonneg q) hq)
 
+/-- First derivative of the first Jacobi theta function at zero. -/
 private lemma iteratedDeriv_one_jacobiThetaOneTau {τ : ℂ} (hτ : 0 < τ.im) :
     iteratedDeriv 1 (fun z => jacobiThetaOneTau z τ) 0 =
       2 * nomePower τ (1 / 8) * eulerFunction (nomePower τ 1) ^ 3 := by
@@ -768,10 +826,12 @@ private lemma iteratedDeriv_one_jacobiThetaOneTau {τ : ℂ} (hτ : 0 < τ.im) :
     ring
   rw [he]
 
+/-- Integers of the same parity have the same sign factor. -/
 private lemma sameParity_negOnePow {m n : ℤ} (h : m % 2 = n % 2) :
     m.negOnePow = n.negOnePow :=
   (Int.negOnePow_eq_iff _ _).mpr ⟨(m - n) / 2, by omega⟩
 
+/-- The two sine exponents add to the pair degree plus a half. -/
 private lemma sineExponent_add_eq {m n : ℤ} (hp : m % 2 ≠ n % 2) :
     sineExponent m + sineExponent n = (tenthPowerIndex m n : ℂ) + 1 / 2 := by
   have hc : (3 * (m : ℂ) + 2) ^ 2 + (3 * (n : ℂ) + 2) ^ 2 =
@@ -780,6 +840,7 @@ private lemma sineExponent_add_eq {m n : ℤ} (hp : m % 2 ≠ n % 2) :
   unfold sineExponent
   linear_combination hc / 12
 
+/-- The sum over pairs represents twelve times the tenth power of Euler’s function. -/
 private lemma hasSum_nomePower_tenth {τ : ℂ} (hτ : 0 < τ.im) :
     HasSum (fun p : oppositeParity => (pairWeight p : ℂ) * (nomePower τ 1) ^ pairIndex p)
       (12 * eulerFunction (nomePower τ 1) ^ 10) := by
@@ -890,6 +951,7 @@ private lemma hasSum_nomePower_tenth {τ : ℂ} (hτ : 0 < τ.im) :
 
 /-! ## The partition congruence -/
 
+/-- Represent a nonzero point of the open unit disk by a nome in the upper half-plane. -/
 private lemma exists_nomePower_eq {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
     ∃ τ : ℂ, 0 < τ.im ∧ nomePower τ 1 = q := by
   let τ : ℂ := Complex.log q / (2 * π * I)
@@ -907,11 +969,13 @@ private lemma exists_nomePower_eq {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
     exact div_pos (by linarith) (by positivity)
   · rw [nomePower, mul_one, hτI, exp_log hq0]
 
+/-- The grouped coefficient series sums to twelve times the tenth power of Euler’s function. -/
 private lemma hasSum_tenthPowerCoefficient {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ => (tenthPowerCoefficient n : ℂ) * q ^ n) (12 * eulerFunction q ^ 10) := by
   obtain ⟨τ, hτ, rfl⟩ := exists_nomePower_eq hq0 hq
   exact hasSum_tenthPowerCoefficient_of_pair (hasSum_nomePower_tenth hτ)
 
+/-- Identify the degree weights with twelve times the coefficients of the tenth power. -/
 private lemma twelve_mul_coeff_pentagonalSeries_pow_ten (n : ℕ) :
     12 * PowerSeries.coeff n (pentagonalSeries ℤ ^ 10) = tenthPowerCoefficient n := by
   let P : PowerSeries ℤ := pentagonalSeries ℤ ^ 10
@@ -929,6 +993,7 @@ private lemma twelve_mul_coeff_pentagonalSeries_pow_ten (n : ℕ) :
   change 12 * PowerSeries.coeff n P = _
   exact_mod_cast hn
 
+/-- Divisibility by eleven of the tenth power coefficients in degree 6 modulo 11. -/
 private lemma eleven_dvd_coeff_pentagonalSeries_pow_ten {n : ℕ} (hn : n % 11 = 6) :
     (11 : ℤ) ∣ PowerSeries.coeff n (pentagonalSeries ℤ ^ 10) := by
   have h := eleven_dvd_tenthPowerCoefficient hn

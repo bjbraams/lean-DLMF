@@ -397,6 +397,7 @@ section ComponentBounds
 
 open Complex MeasureTheory
 
+/-- Rotation identity for the sum of squares of the Airy functions. -/
 private theorem rotated_modulus_sq (z : ℂ) :
     exp (-(π * I / 6)) *
       (airyAi (z * exp (2 * π * I / 3)) ^ 2 + airyBi (z * exp (2 * π * I / 3)) ^ 2) =
@@ -430,6 +431,7 @@ private theorem rotated_modulus_sq (z : ℂ) :
       rw [hcω, hcωω, hc]; push_cast
       ring
 
+/-- Bound the Airy sum of squares in the left half-plane. -/
 private theorem norm_modulus_sq_le {z : ℂ} (hz : z.re < 0) :
     ‖airyAi z ^ 2 + airyBi z ^ 2‖ ≤ 1 / (π * Real.sqrt (-z.re)) := by
   let a : ℝ := -z.re
@@ -473,6 +475,7 @@ private theorem norm_modulus_sq_le {z : ℂ} (hz : z.re < 0) :
   change (Real.sqrt a)⁻¹ * Real.sqrt π = 1 / (π * Real.sqrt a) * (π * Real.sqrt π)
   field_simp [Real.pi_ne_zero, (Real.sqrt_pos.mpr Real.pi_pos).ne', (Real.sqrt_pos.mpr ha).ne']
 
+/-- Upper bound for the scaled Ai and Bi product on the positive axis. -/
 private theorem positive_product_bound {x : ℝ} (hx : 0 < x) :
     π * Real.sqrt 2 * Real.sqrt x * Airy.Real.airyAi x * Airy.Real.airyBi x ≤ 1 := by
   let ω : ℂ := exp (2 * π * I / 3)
@@ -509,6 +512,7 @@ private theorem positive_product_bound {x : ℝ} (hx : 0 < x) :
       linear_combination -π * Airy.Real.airyAi x * Airy.Real.airyBi x * hs'
     _ ≤ 1 := hn
 
+/-- Unit bound on the weighted squared modulus for negative arguments. -/
 private theorem modulus_density_le_one_of_neg {x : ℝ} (hx : x < 0) :
     π * |x| ^ (1 / 2 : ℝ) * modulus x ^ 2 ≤ 1 := by
   have hM : modulus x ^ 2 ≤ Airy.Real.airyAi x ^ 2 + Airy.Real.airyBi x ^ 2 := by
@@ -525,6 +529,7 @@ private theorem modulus_density_le_one_of_neg {x : ℝ} (hx : x < 0) :
   rw [mul_comm]
   exact (le_div_iff₀ hpos).1 (hM.trans h)
 
+/-- Identify the two weighted component densities on the positive axis. -/
 private theorem component_densities_eq_of_pos {x : ℝ} (hx : 0 < x) :
     π * weight x * modulus x * |x| ^ (1 / 2 : ℝ) * |Airy.Real.airyAi x| =
       π * Real.sqrt 2 * Real.sqrt x * Airy.Real.airyAi x * Airy.Real.airyBi x ∧
@@ -759,7 +764,7 @@ theorem zero_interlacing_below_transition :
   have horder {x y : ℝ} (hx : x ≤ 0) (hy : y ≤ 0)
       (hxy : airyPhase y < airyPhase x) : x < y := by
     by_contra hn
-    have he := airy_phase_monotone.antitoneOn hy hx (le_of_not_gt hn)
+    have he := monotone_airy_phase.antitoneOn hy hx (le_of_not_gt hn)
     exact (not_lt_of_ge he) hxy
   have hπ := Real.pi_pos
   have hc := AsymptoticApproximations.Real.AiryEnvelope.transition_properties.1
@@ -799,7 +804,7 @@ theorem derivative_zero_interlacing_below_transition :
   have horder {x y : ℝ} (hx : x ≤ 0) (hy : y ≤ 0)
       (hxy : airyDerivPhase y < airyDerivPhase x) : x < y := by
     by_contra hn
-    have he := airy_derivPhase_monotone.antitoneOn hy hx (le_of_not_gt hn)
+    have he := monotone_airy_derivPhase.antitoneOn hy hx (le_of_not_gt hn)
     exact (not_lt_of_ge he) hxy
   have hπ := Real.pi_pos
   have hc := AsymptoticApproximations.Real.AiryEnvelope.transition_properties.1

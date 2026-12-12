@@ -475,7 +475,7 @@ theorem kummerU_poincare_finite {a b x : ℝ} (ha : 0 < a) (hb : b ≤ a + 1)
   set P : ℝ → ℂ := fun t => ∑ k ∈ Finset.range n, (t : ℂ) ^ ((k : ℂ) + a - 1) • c k with hP
   have hsk : ∀ k : ℕ, 0 < ((k : ℂ) + a).re := fun k => by simp; positivity
   have hFint : IntegrableOn (fun t => Real.exp (-x * t) • F t) (Set.Ioi 0) := by
-    refine IntegrableOn.congr_fun (kummerU_laplace_integrable (b := (b : ℂ)) haC
+    refine IntegrableOn.congr_fun (integrable_kummerU_laplace (b := (b : ℂ)) haC
       (z := (x : ℂ)) (by simpa using hx)) (fun t _ => ?_) measurableSet_Ioi
     simp only [hF, Complex.real_smul, Complex.ofReal_exp]
     push_cast

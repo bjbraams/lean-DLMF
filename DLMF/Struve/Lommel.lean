@@ -282,7 +282,7 @@ private lemma lommelNumerator_neg_nat_right (a : ℂ) (n : ℕ) {z : ℂ} (hz : 
   rw [lommelNumerator_symm a _ hz,lommelNumerator_neg_nat_left n a hz]
 
 /-- The numerator is jointly entire in its two half-parameters. -/
-private lemma lommelNumerator_differentiable {z : ℂ} (hz : z ∈ slitPlane) :
+private lemma differentiable_lommelNumerator {z : ℂ} (hz : z ∈ slitPlane) :
     Differentiable ℂ (fun p : ℂ × ℂ => lommelNumerator p.1 p.2 z) := by
   have hJ := differentiable_besselJ_order (slitPlane_ne_zero hz)
   have hY := differentiable_besselY_order hz
@@ -379,7 +379,7 @@ private lemma lommelNumerator_diagonal_deriv_zero (μ ν : ℂ) (n k : ℕ) {z :
   let B : ℂ → ℂ := fun w => (w - ν + 1) / 2
   let F : ℂ × ℂ → ℂ := fun p => lommelNumerator p.1 p.2 z
   let L := fderiv ℂ F (A μ,B μ)
-  have hd : HasFDerivAt F L (A μ,B μ) := (lommelNumerator_differentiable hz (A μ,B μ)).hasFDerivAt
+  have hd : HasFDerivAt F L (A μ,B μ) := (differentiable_lommelNumerator hz (A μ,B μ)).hasFDerivAt
   have hA : HasDerivAt A (1 / 2) μ := (((hasDerivAt_id' μ).add_const ν).add_const 1).div_const 2
   have hB : HasDerivAt B (1 / 2) μ := (((hasDerivAt_id' μ).sub_const ν).add_const 1).div_const 2
   have hleft := hd.comp_hasDerivAt μ (HasDerivAt.prodMk hA (hasDerivAt_const μ (B μ)))
@@ -445,7 +445,7 @@ private lemma lommelCapital_exists_parameter_limit (μ ν : ℂ) {z : ℂ} (hz :
   have hF : Differentiable ℂ F := by
     change Differentiable ℂ ((fun p : ℂ × ℂ => lommelNumerator p.1 p.2 z) ∘
       (fun w : ℂ => (A w,B w)))
-    exact (lommelNumerator_differentiable hz).comp hAB
+    exact (differentiable_lommelNumerator hz).comp hAB
   have hevent : ∀ᶠ w in 𝓝[≠] μ,
       lommelCapitalRegular w ν z=Gamma (A w) * Gamma (B w) * F w := by
     filter_upwards [lommel_eventually_affine_regular (ν + 1) μ,
@@ -537,7 +537,7 @@ theorem lommelCapital_parameter_limit (μ ν : ℂ) {z : ℂ} (hz : z ∈ slitPl
 
 /-- The Lommel cancellation numerator is jointly continuous in degree and argument on the
  slit plane. -/
-private lemma lommelNumerator_joint_continuous (ν : ℂ) {μ z : ℂ} (hz : z ∈ slitPlane) :
+private lemma continuous_lommelNumerator_joint (ν : ℂ) {μ z : ℂ} (hz : z ∈ slitPlane) :
     ContinuousAt (fun p : ℂ × ℂ => lommelNumerator ((p.1+ν+1)/2) ((p.1-ν+1)/2) p.2) (μ,z) := by
   have hF := continuous_regularized1F2_one.comp
     (show Continuous (fun p : ℂ × ℂ => (((p.1+ν+1)/2)+1,((p.1-ν+1)/2)+1,-(p.2^2/4))) by fun_prop)
@@ -587,10 +587,10 @@ private lemma lommelCapital_parameter_locallyUniform (μ ν : ℂ) :
     intro z hz
     change Differentiable ℂ ((fun p : ℂ × ℂ => lommelNumerator p.1 p.2 z) ∘
       (fun m : ℂ => (A m,B m)))
-    exact (lommelNumerator_differentiable hz).comp (by dsimp only [A,B]; fun_prop)
+    exact (differentiable_lommelNumerator hz).comp (by dsimp only [A,B]; fun_prop)
   have hHc : ContinuousOn (fun p : ℂ × ℂ => H p.1 p.2) (slitPlane ×ˢ univ) := by
     intro p hp
-    exact ((lommelNumerator_joint_continuous ν (μ:=p.2) hp.1).comp
+    exact ((continuous_lommelNumerator_joint ν (μ:=p.2) hp.1).comp
       (f:=Prod.swap) (x:=p) continuous_swap.continuousAt).continuousWithinAt
   have hD₁c := continuousOn_dslope_param isOpen_slitPlane hHc hHd μ
   have hD₁d : ∀ z ∈ slitPlane, Differentiable ℂ (fun t => D₁ t z) := by
@@ -689,7 +689,7 @@ private lemma lommelCapital_parameter_locallyUniform (μ ν : ℂ) :
         nhdsWithin_le_nhds isOpen_slitPlane ?_ ?_ hpoint
       · intro z hz
         exact ((hG.comp (x:=(μ,z)) continuousAt_fst).mul
-          (hG'.comp (x:=(μ,z)) continuousAt_fst)).mul (lommelNumerator_joint_continuous ν hz)
+          (hG'.comp (x:=(μ,z)) continuousAt_fst)).mul (continuous_lommelNumerator_joint ν hz)
       · filter_upwards [hrepr] with m hm
         intro z hz
         exact (hm z).symm

@@ -9,7 +9,7 @@ public import DLMFMathlib.Analysis.Complex.BarnesContour
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 
-import DLMF.Confluent.BarnesRightClosure
+import DLMFMathlib.Analysis.Complex.BarnesRightClosure
 import DLMF.Confluent.Basic.KummerProperties
 import DLMF.Gamma.RecipGammaDeriv
 import DLMF.Gamma.VerticalStrips
@@ -389,6 +389,8 @@ theorem tendstoLocallyUniformlyOn_kummerBarnesContour {a c : ℂ}
 
 open TauCeti.Contour
 
+/-- Away from the left poles the remaining Kummer factors are analytic for admissible power base.
+-/
 private theorem analyticAt_kummerBarnesRegularFactors {a c z p : ℂ}
     (hz : -z ∈ slitPlane) (hp : ∀ k : ℕ, p ≠ -a - k) :
     AnalyticAt ℂ (fun s : ℂ => Gamma (a + s) * (Gamma (c + s))⁻¹ * (-z) ^ s) p := by
@@ -402,6 +404,7 @@ private theorem analyticAt_kummerBarnesRegularFactors {a c z p : ℂ}
       (differentiable_one_div_Gamma.analyticAt (c + p)).comp (analyticAt_const.add analyticAt_id)
   exact (hA.mul hC).mul (analyticAt_const.cpow analyticAt_id hz)
 
+/-- The Kummer Barnes integrand is analytic off its pole families for `-z` in the slit plane. -/
 private theorem analyticAt_kummerBarnesIntegrand {a c z p : ℂ} (hz : -z ∈ slitPlane)
     (hp : p ∈ BarnesContour.poleAvoidanceDomain ![a]) :
     AnalyticAt ℂ (kummerBarnesIntegrand a c z) p := by
@@ -414,9 +417,11 @@ private theorem analyticAt_kummerBarnesIntegrand {a c z p : ℂ} (hz : -z ∈ sl
   simp only [kummerBarnesIntegrand, div_eq_mul_inv, Pi.mul_apply, Function.comp_apply]
   ring
 
+/-- The negative of the right residue at the nonnegative integer `n` in the Kummer integral. -/
 private def kummerRightResidueCoefficient (a c z : ℂ) (n : ℕ) : ℂ :=
   Gamma (a + n) / Gamma (c + n) * z ^ n / n.factorial
 
+/-- A small circle isolates one right pole and integrates to minus its coefficient times `2πi`. -/
 private theorem exists_kummerRightBarnesCircle {a c z : ℂ}
     (C : BarnesContour ![a] ![(0 : ℂ)]) (hz : -z ∈ slitPlane) (n : ℕ) :
     ∃ K : Cycle, K.IsIn (BarnesContour.poleAvoidanceDomain ![a]) ∧
@@ -497,6 +502,7 @@ private theorem exists_kummerRightBarnesCircle {a c z : ℂ}
         ring
       _ = _ := by rw [hsign, mul_one]; rfl
 
+/-- The principal argument controls the growth of a complex power along a vertical line. -/
 private theorem norm_cpow_kummer_vertical_le {w : ℂ} (hw : w ≠ 0) (x y : ℝ) :
     ‖w ^ ((x : ℂ) + I * (y : ℂ))‖ ≤ ‖w‖ ^ x * Real.exp (|w.arg| * |y|) := by
   rw [norm_cpow_of_ne_zero hw, div_eq_mul_inv, ← Real.exp_neg]
@@ -506,6 +512,8 @@ private theorem norm_cpow_kummer_vertical_le {w : ℂ} (hw : w ≠ 0) (x y : ℝ
   apply Real.exp_le_exp.mpr
   simpa only [abs_mul] using neg_le_abs (w.arg * y)
 
+/-- In a fixed strip the Kummer kernel admits a polynomial times exponential bound at large
+heights. -/
 private theorem exists_norm_kummerBarnesIntegrand_horizontal_le {a c z : ℂ}
     (hz : z.re < 0) {l r : ℝ} (hlr : l ≤ r) :
     ∃ M > 0, ∃ K : ℕ, ∃ T : ℝ, ∀ x ∈ Icc l r, ∀ y : ℝ, T ≤ |y| →
@@ -566,6 +574,8 @@ private theorem exists_norm_kummerBarnesIntegrand_horizontal_le {a c z : ℂ}
       rw [pow_add, pow_add, ← hexp]
       ring
 
+/-- The Kummer integrals along bounded horizontal segments tend to zero at large absolute heights.
+-/
 private theorem tendsto_integral_kummerBarnesIntegrand_horizontal {a c z : ℂ}
     (hz : z.re < 0) {l r : ℝ} (hlr : l ≤ r) {d : ℝ} (hd : |d| = 1) :
     Tendsto (fun T : ℝ => ∫ x in l..r,
@@ -591,6 +601,8 @@ private theorem tendsto_integral_kummerBarnesIntegrand_horizontal {a c z : ℂ}
       simpa only [hDT, δ] using hbound x hx' (d * T) (by rwa [hDT]))
   exact H.trans_eq (by ring)
 
+/-- A vertical line avoiding the pole families gives an integrable Kummer kernel for negative real
+part of `z`. -/
 private theorem integrable_kummerBarnesVertical {a c z : ℂ} (hz : z.re < 0) {σ : ℝ}
     (hline : ∀ y : ℝ, ((σ : ℂ) + I * (y : ℂ)) ∈ BarnesContour.poleAvoidanceDomain ![a]) :
     Integrable (fun y : ℝ => I * kummerBarnesIntegrand a c z ((σ : ℂ) + I * (y : ℂ))) := by
@@ -621,6 +633,8 @@ private theorem integrable_kummerBarnesVertical {a c z : ℂ} (hz : z.re < 0) {�
   · exact integrableAtFilter_atTop_iff.mpr ⟨Y, hI (Ici Y) measurableSet_Ici
       (fun t ht => ht.trans (le_abs_self t))⟩
 
+/-- A unit shift of the Barnes variable multiplies the integrand by the Gamma recurrence factors.
+-/
 private theorem kummerBarnesIntegrand_add_one {a c z s : ℂ} (ha : a + s ≠ 0)
     (hc : c + s ≠ 0) (hs : s + 1 ≠ 0) (hz : z ≠ 0) :
     kummerBarnesIntegrand a c z (s + 1) =
@@ -633,6 +647,7 @@ private theorem kummerBarnesIntegrand_add_one {a c z s : ℂ} (ha : a + s ≠ 0)
     hn', cpow_add _ _ (neg_ne_zero.mpr hz), cpow_one, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Successive right shifts of the Kummer kernel have a factorially decaying norm bound. -/
 private theorem norm_kummerBarnesIntegrand_shift_nat_le {a c z : ℂ} {σ : ℝ}
     (hσ : 0 < σ) (ha : 0 < a.re + σ) (hc : 0 < c.re + σ) (hz : z ≠ 0) (n : ℕ) (y : ℝ) :
     ‖kummerBarnesIntegrand a c z ((σ + (n : ℝ) : ℝ) + I * (y : ℂ))‖ ≤
@@ -700,6 +715,7 @@ private theorem norm_kummerBarnesIntegrand_shift_nat_le {a c z : ℂ} {σ : ℝ}
         rw [pow_succ, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
         field_simp
 
+/-- The contribution from the translated right vertical line tends to zero. -/
 private theorem tendsto_integral_kummerBarnesIntegrand_right {a c z : ℂ} {σ : ℝ}
     (hσ : 0 < σ) (ha : 0 < a.re + σ) (hc : 0 < c.re + σ) (hz : z ≠ 0)
     (hi : Integrable (fun y : ℝ => I * kummerBarnesIntegrand a c z ((σ : ℂ) + I * (y : ℂ)))) :
@@ -719,12 +735,14 @@ private theorem tendsto_integral_kummerBarnesIntegrand_right {a c z : ℂ} {σ :
   simpa only [f, K, norm_mul, norm_I, one_mul] using
     norm_kummerBarnesIntegrand_shift_nat_le hσ ha hc hz n y
 
+/-- Separation of the Barnes poles excludes nonpositive integral upper parameters. -/
 private theorem kummerBarnes_not_gammaPole {a : ℂ} (C : BarnesContour ![a] ![(0 : ℂ)])
     (k : ℕ) : a ≠ -(k : ℂ) := by
   intro h
   apply C.leftPole_ne_natCast 0 k 0
   simp only [Matrix.cons_val_zero, Nat.cast_zero, h, neg_neg, sub_self]
 
+/-- The right residue coefficients sum to `Γ(a)` times the regularized Kummer function. -/
 private theorem hasSum_kummerRightBarnesCoefficient {a c z : ℂ}
     (C : BarnesContour ![a] ![(0 : ℂ)]) :
     HasSum (kummerRightResidueCoefficient a c z) (Gamma a * regularizedHGFun {a} {c} z) := by

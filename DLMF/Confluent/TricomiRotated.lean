@@ -298,7 +298,7 @@ def tricomiRotated (a b : ℂ) (α : ℝ) (z : ℂ) : ℂ :=
 /-- A real majorant `e^{-δr} r^{s} (1+r)^N` is integrable on `(0, ∞)` for `s > -1`, `δ > 0`. -/
 theorem integrableOn_exp_mul_rpow_mul_one_add_pow {s δ : ℝ} (hs : -1 < s) (hδ : 0 < δ) (N : ℕ) :
     IntegrableOn (fun r : ℝ => Real.exp (-δ * r) * r ^ s * (1 + r) ^ N) (Ioi 0) := by
-  have h := (kummerU_laplace_integrable (a := (s + 1 : ℝ)) (b := (s + 1 : ℝ) + N + 1)
+  have h := (integrable_kummerU_laplace (a := (s + 1 : ℝ)) (b := (s + 1 : ℝ) + N + 1)
     (z := (δ : ℂ)) (by simp; linarith) (by simpa using hδ)).norm
   refine IntegrableOn.congr_fun h (fun r hr => ?_) measurableSet_Ioi
   have hr : (0 : ℝ) < r := hr

@@ -36,9 +36,11 @@ namespace DLMF.Gamma.VolterraHankel
 @[expose]
 def point (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * I
 
+/-- The real coordinate of a point on the logarithmic plane is its abscissa. -/
 @[simp]
 theorem point_re (x y : ℝ) : (point x y).re = x := by simp [point, mul_re]
 
+/-- The imaginary coordinate of a point on the logarithmic plane is its ordinate. -/
 @[simp]
 theorem point_im (x y : ℝ) : (point x y).im = y := by simp [point, mul_im]
 
@@ -52,20 +54,25 @@ def contourIntegral (f : ℂ → ℂ) (c : ℝ) : ℂ :=
   (∫ u in Ioi c, f (point u π)) - (∫ u in Ioi c, f (point u (-π))) +
     I * ∫ y in -π..π, f (point c y)
 
+/-- The exponential of a logarithmic point factors into modulus and phase. -/
 private theorem exp_point (x y : ℝ) :
     exp (point x y) = (Real.exp x : ℂ) * exp ((y : ℂ) * I) := by
   rw [point, exp_add, ← ofReal_exp]
 
+/-- The upper bank maps to the negative real ray under exponentiation. -/
 private theorem exp_point_pi (x : ℝ) : exp (point x π) = -(Real.exp x : ℂ) := by
   rw [exp_point, exp_pi_mul_I, mul_neg_one]
 
+/-- The lower bank maps to the negative real ray under exponentiation. -/
 private theorem exp_point_neg_pi (x : ℝ) : exp (point x (-π)) = -(Real.exp x : ℂ) := by
   rw [exp_point, ofReal_neg, neg_mul, exp_neg, exp_pi_mul_I, inv_neg, inv_one, mul_neg_one]
 
+/-- The sum of the absolute coordinates bounds the norm on the logarithmic plane. -/
 theorem norm_point_le (x y : ℝ) : ‖point x y‖ ≤ |x| + |y| := by
   simpa only [point, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs] using
     norm_add_le (x : ℂ) ((y : ℂ) * I)
 
+/-- A point on either bank with nonnegative abscissa has norm at most its abscissa plus `π`. -/
 private theorem norm_point_pi_le {x : ℝ} (hx : 0 ≤ x) {y : ℝ} (hy : |y| = π) :
     ‖point x y‖ ≤ x + π := by
   simpa only [abs_of_nonneg hx, hy] using norm_point_le x y
@@ -152,6 +159,7 @@ theorem integrableOn_lower_moment (s : ℂ) (n : ℕ) {c : ℝ} (hc : 0 ≤ c) :
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
   simpa only [norm_mul, norm_pow] using (norm_kernel_bank_mul_pow_le le_rfl (hc.trans hu.le) n).2
 
+/-- The exponential substitution on a bank recovers the signed Hankel kernel. -/
 private theorem bank_change (s : ℂ) (u y : ℝ)
     (hy : exp (point u y) = -(Real.exp u : ℂ)) :
     (Real.exp u : ℂ) * (exp (-(Real.exp u : ℂ)) * exp (-s * point u y)) =
@@ -209,6 +217,7 @@ theorem inv_Gamma_eq_contourIntegral (s : ℂ) {c : ℝ} (hc : 0 ≤ c) :
   rw [hB, hV] at h
   exact h
 
+/-- A unit gap in the real parts gives an exponential bound for the shifted Laplace kernel. -/
 private theorem norm_exp_laplace_le {a ℓ v : ℝ} {w : ℂ}
     (hw : ℓ + 1 ≤ w.re) (hv : a < v) :
     ‖exp (((ℓ : ℂ) - w) * ((v : ℂ) - a))‖ ≤ Real.exp (-(v - a)) := by
@@ -219,6 +228,7 @@ private theorem norm_exp_laplace_le {a ℓ v : ℝ} {w : ℂ}
       mul_le_mul_of_nonneg_right (by linarith only [hw]) (sub_nonneg.mpr hv.le)
     _ = _ := by ring
 
+/-- The shifted Laplace integral gives the reciprocal distance from the pole. -/
 private theorem integral_exp_shift (a ℓ : ℝ) {w : ℂ} (hw : ℓ < w.re) :
     (∫ v in Ioi a, exp (((ℓ : ℂ) - w) * ((v : ℂ) - a))) = (w - ℓ)⁻¹ := by
   let d : ℂ := (ℓ : ℂ) - w
@@ -237,6 +247,7 @@ private theorem integral_exp_shift (a ℓ : ℝ) {w : ℂ} (hw : ℓ < w.re) :
       rw [← mul_div_assoc, mul_neg, h]
     _ = _ := by rw [neg_div, ← div_neg, show -d = w - ℓ by simp [d], one_div]
 
+/-- Exchanging the Laplace and contour parameters inserts the reciprocal pole factor. -/
 private theorem integral_laplace_swap (a ℓ : ℝ) {μ : Measure ℝ} [SigmaFinite μ]
     {q : ℝ → ℂ} (hq : Continuous q) (hK : Integrable (fun r => kernel a (q r)) μ)
     (hre : ∀ᵐ r ∂μ, ℓ + 1 ≤ (q r).re) :
@@ -282,6 +293,8 @@ private theorem integral_laplace_swap (a ℓ : ℝ) {μ : Measure ℝ} [SigmaFin
     (fun v : ℝ => kernel a (q r) * exp (((ℓ : ℂ) - q r) * ((v : ℂ) - a))) from rfl,
     integral_const_mul, integral_exp_shift a ℓ hr', div_eq_mul_inv]
 
+/-- The exponentially weighted reciprocal Gamma integral is a normalized shifted Hankel integral.
+-/
 private theorem integral_weighted_inv_Gamma (a ℓ : ℝ) (hℓ : 0 < ℓ) :
     (∫ v in Ioi a, exp ((ℓ : ℂ) * ((v : ℂ) - a)) * (Complex.Gamma v)⁻¹) =
       contourIntegral (fun w => kernel a w / (w - ℓ)) (ℓ + 1) / (2 * (π : ℂ) * I) := by
@@ -378,6 +391,7 @@ theorem integrableOn_polar_bank (s : ℂ) (ℓ : ℝ) {c : ℝ} (hc : 0 ≤ c)
   rw [norm_div]
   exact div_le_div_of_nonneg_left (norm_nonneg _) Real.pi_pos (norm_sub_real_ge_pi u hy' ℓ)
 
+/-- A convergent half-line integral splits at an intermediate endpoint. -/
 private theorem integral_Ioi_eq_interval_add {c d : ℝ} {f : ℝ → ℂ}
     (hcd : c ≤ d) (hf : IntegrableOn f (Ioi c)) :
     (∫ x in Ioi c, f x) = (∫ x in c..d, f x) + ∫ x in Ioi d, f x := by
@@ -386,6 +400,7 @@ private theorem integral_Ioi_eq_interval_add {c d : ℝ} {f : ℝ → ℂ}
     Ioc_union_Ioi_eq_Ioi hcd]
 
 open TauCeti.Contour in
+/-- Closing the rectangle about the real pole contributes the kernel value times `2πi`. -/
 private theorem rectangle_integral_pole (s : ℂ) {ℓ : ℝ} (hℓ : 0 < ℓ) :
     let f := fun w => kernel s w / (w - (ℓ : ℂ))
     (∫ x in (0 : ℝ)..(ℓ + 1), f (point x (-π))) -

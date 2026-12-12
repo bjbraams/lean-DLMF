@@ -10,6 +10,10 @@ import all DLMF.Mathieu.PeriodicExpansion.ModeData
 
 /-!
 # Weighted localization at the two central Fourier frequencies
+
+For weight parameter `s ≥ 0` the weighted Fourier mass of mode `n` is summable. If the
+eigenvalue is separated from `k²` by at least `R > 0` for `k ≠ ±n`, the mass outside the two
+central frequencies is at most `2 |q| exp(2s) / R` times the total mass.
 -/
 
 noncomputable section
@@ -19,20 +23,26 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- The norm of the Fourier coefficient at `k` of Mathieu mode `n`, multiplied by its Fourier
+weight. -/
 private def periodicModeFourierMass (s q : ℝ) (n k : ℤ) : ℝ :=
   ‖periodicFourierCoeff (periodicMathieuMode q n) k‖ * periodicFourierWeight s k
 
+/-- The weighted Fourier mass with both frequencies `±n` removed. -/
 private def periodicModeFourierTail (s q : ℝ) (n k : ℤ) : ℝ :=
   if k.natAbs = n.natAbs then 0 else periodicModeFourierMass s q n k
 
+/-- Each weighted Fourier mass is nonnegative. -/
 private theorem periodicModeFourierMass_nonneg (s q : ℝ) (n k : ℤ) :
     0 ≤ periodicModeFourierMass s q n k :=
   mul_nonneg (norm_nonneg _) (periodicFourierWeight_pos _ _).le
 
+/-- For nonnegative weight parameter the Fourier masses are summable. -/
 private theorem summable_periodicModeFourierMass {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) :
     Summable (periodicModeFourierMass s q n) :=
-  periodicMathieuMode_coeff_summable hs q n
+  summable_periodicMathieuMode_coeff hs q n
 
+/-- Removing the two central frequencies preserves summability of the weighted masses. -/
 private theorem summable_periodicModeFourierTail {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) :
     Summable (periodicModeFourierTail s q n) := by
   refine Summable.of_nonneg_of_le ?_ ?_ (summable_periodicModeFourierMass hs q n)
@@ -47,6 +57,7 @@ private theorem summable_periodicModeFourierTail {s : ℝ} (hs : 0 ≤ s) (q : �
     · exact periodicModeFourierMass_nonneg ..
     · exact le_rfl
 
+/-- The Fourier recurrence bounds the mass times its spectral gap by the neighboring masses. -/
 private theorem periodicModeFourierMass_mul_gap_le {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n k : ℤ) :
     periodicModeFourierMass s q n k * |periodicMathieuEigenvalue q n - (k : ℝ) ^ 2| ≤
       (|q| * Real.exp (2 * s)) *
@@ -81,6 +92,7 @@ private theorem periodicModeFourierMass_mul_gap_le {s : ℝ} (hs : 0 ≤ s) (q :
         (mul_le_mul_of_nonneg_left h₂ (norm_nonneg _))) (abs_nonneg _)
     _ = _ := by dsimp only [periodicModeFourierMass, W, c]; ring
 
+/-- A positive gap away from `±n` bounds the weighted tail in terms of the total mass. -/
 private theorem periodicModeFourierTail_sum_le {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ)
     {R : ℝ} (hR : 0 < R)
     (hgap : ∀ k : ℤ, k.natAbs ≠ n.natAbs → R ≤ |periodicMathieuEigenvalue q n - (k : ℝ) ^ 2|) :

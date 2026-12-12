@@ -30,19 +30,24 @@ open scoped Real Topology ENNReal InnerProductSpace
 
 namespace DLMF.WaveEquation
 
+/-- Modal heat multiplier with time truncated below at zero. -/
 private def radialHeatFactor (a t : ℝ) : ℂ := (Real.exp (-(a ^ 2) * max t 0) : ℂ)
 
+/-- Heat multipliers have norm at most one. -/
 private theorem norm_radialHeatFactor_le (a t : ℝ) : ‖radialHeatFactor a t‖ ≤ 1 := by
   rw [radialHeatFactor, norm_real, Real.norm_of_nonneg (Real.exp_nonneg _), Real.exp_le_one_iff]
   exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (le_max_right _ _)
 
+/-- Each heat multiplier tends to one as time tends to zero. -/
 private theorem radialHeatFactor_tendsto_zero (a : ℝ) :
     Tendsto (radialHeatFactor a) (𝓝 0) (𝓝 1) := by
   have h : Continuous (radialHeatFactor a) := by unfold radialHeatFactor; fun_prop
   simpa only [radialHeatFactor, max_self, mul_zero, Real.exp_zero, ofReal_one] using h.tendsto 0
 
+/-- Square-summable complex sequences of radial mode coefficients. -/
 private abbrev RadialCoefficients := lp (fun _ : ℕ => ℂ) 2
 
+/-- Coefficient sequence obtained by applying the heat multipliers. -/
 private def radialHeatCoefficients (j : ℕ → ℝ) (x : RadialCoefficients) (t : ℝ) :
     RadialCoefficients :=
   ⟨fun n => radialHeatFactor (j n) t * x n, by
@@ -55,6 +60,7 @@ private def radialHeatCoefficients (j : ℕ → ℝ) (x : RadialCoefficients) (t
       rw [norm_mul]
       exact mul_le_of_le_one_left (norm_nonneg _) (norm_radialHeatFactor_le _ _)⟩
 
+/-- The damped coefficient sequence tends in norm to the initial sequence. -/
 private theorem radialHeatCoefficients_tendsto (j : ℕ → ℝ) (x : RadialCoefficients) :
     Tendsto (radialHeatCoefficients j x) (𝓝 0) (𝓝 x) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
@@ -87,10 +93,12 @@ private theorem radialHeatCoefficients_tendsto (j : ℕ → ℝ) (x : RadialCoef
   have hh := (Real.continuous_sqrt.tendsto 0).comp (h.congr he)
   simpa only [Function.comp_def, Real.sqrt_zero, Real.sqrt_sq (norm_nonneg _)] using hh
 
+/-- Heat evolution obtained by synthesis in the radial Hilbert basis. -/
 private def radialHeatLp (B : HilbertBasis ℕ ℂ RadialL2) (j : ℕ → ℝ) (f : RadialL2)
     (t : ℝ) : RadialL2 :=
   B.repr.symm (radialHeatCoefficients j (B.repr f) t)
 
+/-- The heat evolution tends in norm to its initial data. -/
 private theorem radialHeatLp_tendsto (B : HilbertBasis ℕ ℂ RadialL2)
     (j : ℕ → ℝ) (f : RadialL2) : Tendsto (radialHeatLp B j f) (𝓝 0) (𝓝 f) := by
   have h := (B.repr.symm.continuous.tendsto (B.repr f)).comp
@@ -98,6 +106,7 @@ private theorem radialHeatLp_tendsto (B : HilbertBasis ℕ ℂ RadialL2)
   rw [LinearIsometryEquiv.symm_apply_apply] at h
   exact h
 
+/-- Hilbert-space expansion of the evolved data as a sum of damped modes. -/
 private theorem hasSum_radialHeatLp (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
     {B : HilbertBasis ℕ ℂ RadialL2} (hB : ⇑B = fun n => normalizedRadialBesselMode (j n))
     {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume) (t : ℝ) :
@@ -111,6 +120,7 @@ private theorem hasSum_radialHeatLp (j : ℕ → ℝ) (hj : IsPositiveBesselZero
   rw [funext he] at h
   exact h
 
+/-- The vector of one heat mode agrees almost everywhere with the pointwise mode. -/
 private theorem radialHeatMode_ae (j : ℕ → ℝ) (f : ℝ → ℂ) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
     ((radialHeatFactor (j n) t * fourierBesselCoefficient 0 j f n) •
       radialBesselMode (j n) : RadialL2) =ᵐ[radialVolume] fun r =>
@@ -122,6 +132,7 @@ private theorem radialHeatMode_ae (j : ℕ → ℝ) (f : ℝ → ℂ) {t : ℝ} 
     ofReal_mul, ofReal_neg, ofReal_pow]
   ring
 
+/-- The Hilbert-space heat vector is represented by the Fourier–Bessel series. -/
 private theorem radialHeatLp_ae_eq_series (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
     {B : HilbertBasis ℕ ℂ RadialL2} (hB : ⇑B = fun n => normalizedRadialBesselMode (j n))
     {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume) {t : ℝ} (ht : 0 ≤ t) {u : ℝ → ℂ}
@@ -144,6 +155,7 @@ private theorem radialHeatLp_ae_eq_series (j : ℕ → ℝ) (hj : IsPositiveBess
   have htr := (hU r).tendsto_sum_nat.comp hS.tendsto_atTop
   exact tendsto_nhds_unique hr (htr.congr (fun n => (hSumr (S n)).symm))
 
+/-- The integrated squared error tends to zero at the initial time. -/
 private theorem tendsto_radialBesselHeat_mean_sq (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume)
     {u : ℝ → ℝ → ℂ}

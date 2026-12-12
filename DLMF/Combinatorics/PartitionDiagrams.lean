@@ -37,15 +37,19 @@ open scoped Classical Topology NNReal ENNReal PowerSeries.WithPiTopology
 
 namespace DLMF.Combinatorics
 
+/-- Generating series for partitions into at most the prescribed number of parts. -/
 private def atMostSeries (m : ℕ) : PowerSeries ℚ :=
   PowerSeries.mk (fun n : ℕ => (partitionCountAtMostParts m n : ℚ))
 
+/-- Finite Euler denominator for bounded partition length. -/
 private def atMostDenominator (m : ℕ) : PowerSeries ℚ :=
   ∏ j : Fin m, (1 - (PowerSeries.X : PowerSeries ℚ) ^ (j.val + 1))
 
+/-- The bounded-length series cancels its Euler denominator. -/
 private lemma atMostSeries_mul (m : ℕ) : atMostSeries m * atMostDenominator m = 1 :=
   partitionCountAtMostParts_formal_mul_prod ℚ m
 
+/-- The reciprocal finite denominator is the bounded-length partition series. -/
 private lemma atMostDenominator_inv (m : ℕ) : (atMostDenominator m)⁻¹ = atMostSeries m := by
   have hc : constantCoeff (atMostDenominator m) ≠ 0 := by simp [atMostDenominator]
   calc
@@ -54,6 +58,7 @@ private lemma atMostDenominator_inv (m : ℕ) : (atMostDenominator m)⁻¹ = atM
       rw [atMostSeries_mul, one_mul]
     _ = _ := by rw [mul_assoc, PowerSeries.mul_inv_cancel _ hc, mul_one]
 
+/-- The reciprocal pentagonal series generates partitions. -/
 private lemma pentagonalSeries_inv_eq_partitionSeries :
     (PowerSeries.pentagonalSeries ℚ)⁻¹ =
       PowerSeries.mk (fun n : ℕ => (partitionFunction n : ℚ)) := by
@@ -80,16 +85,19 @@ private lemma pentagonalSeries_inv_eq_partitionSeries :
   change P⁻¹ = G
   rw [← one_mul (P⁻¹), ← hmul, mul_assoc, PowerSeries.mul_inv_cancel _ hc, mul_one]
 
+/-- Partition count associated with one Durfee square size. -/
 private def durfeeCoefficient (m n : ℕ) : ℕ :=
   if m ^ 2 ≤ n then
     ∑ kl ∈ Finset.antidiagonal (n - m ^ 2),
       partitionCountAtMostParts m kl.1 * partitionCountAtMostParts m kl.2
   else 0
 
+/-- A Durfee square exceeding the total size contributes zero. -/
 private lemma durfeeCoefficient_zero_of_lt {m n : ℕ} (hn : n < m) :
     durfeeCoefficient m n = 0 := by
   rw [durfeeCoefficient, ite_eq_right (not_le_of_gt (hn.trans_le (Nat.le_self_pow (by decide) m)))]
 
+/-- Coefficient formula for an individual Durfee term. -/
 private lemma coeff_durfeeTerm (m n : ℕ) :
     coeff n ((PowerSeries.X : PowerSeries ℚ) ^ (m ^ 2) * (atMostDenominator m)⁻¹ ^ 2) =
       (durfeeCoefficient m n : ℚ) := by
@@ -99,6 +107,7 @@ private lemma coeff_durfeeTerm (m n : ℕ) :
     simp [atMostSeries]
   · simp
 
+/-- Generating series at fixed Durfee square size. -/
 private lemma hasSum_durfeeCoefficient_row {q : ℂ} (hq : ‖q‖ < 1) (m : ℕ) :
     HasSum (fun n : ℕ => (durfeeCoefficient m n : ℂ) * q ^ n)
       (q ^ (m ^ 2) / qPochhammer q q m ^ 2) := by
@@ -128,9 +137,11 @@ private lemma hasSum_durfeeCoefficient_row {q : ℂ} (hq : ‖q‖ < 1) (m : ℕ
   rw [← hkl', pow_add]
   ring
 
+/-- Total count over possible Durfee square sizes. -/
 private def durfeeCoefficientSum (n : ℕ) : ℕ :=
   ∑ m ∈ range (n + 1), durfeeCoefficient m n
 
+/-- The Durfee count generates the reciprocal infinite Euler product. -/
 private lemma hasSum_durfeeCoefficientSum {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ => (durfeeCoefficientSum n : ℂ) * q ^ n)
       (qPochhammerInf q q)⁻¹ := by
@@ -159,6 +170,7 @@ private lemma hasSum_durfeeCoefficientSum {q : ℂ} (hq : ‖q‖ < 1) :
   have hm' : n < m := by simp only [mem_range] at hm; omega
   simp [F, durfeeCoefficient_zero_of_lt hm']
 
+/-- The partition function generates the reciprocal infinite Euler product. -/
 private lemma hasSum_partitionFunction {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ => (partitionFunction n : ℂ) * q ^ n) (qPochhammerInf q q)⁻¹ := by
   have H := (hasSum_partitionCountIn_and_hasProd hq Set.univ).1
@@ -171,6 +183,7 @@ private lemma hasSum_partitionFunction {q : ℂ} (hq : ‖q‖ < 1) :
   simpa only [partitionCountIn, Nat.Partition.restricted, Set.mem_univ, implies_true, filter_true,
     Finset.card_univ, ite_true, hM.tprod_inv₀ hn, qPochhammerInf, pow_succ'] using H
 
+/-- Natural coefficients determine an analytic expansion at the origin. -/
 private lemma hasFPowerSeriesAt_of_natCoeff {c : ℕ → ℕ} {f : ℂ → ℂ}
     (h : ∀ {q : ℂ}, ‖q‖ < 1 → HasSum (fun n : ℕ => (c n : ℂ) * q ^ n) (f q)) :
     HasFPowerSeriesAt f (FormalMultilinearSeries.ofScalars ℂ (fun n => (c n : ℂ))) 0 := by
@@ -192,6 +205,7 @@ private lemma hasFPowerSeriesAt_of_natCoeff {c : ℕ → ℕ} {f : ℂ → ℂ}
   simpa only [P, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add]
     using h (hy'.trans hr1)
 
+/-- The sum over Durfee sizes equals the partition function. -/
 private lemma durfeeCoefficientSum_eq_partitionFunction :
     durfeeCoefficientSum = partitionFunction := by
   have hD := hasFPowerSeriesAt_of_natCoeff (c := durfeeCoefficientSum)

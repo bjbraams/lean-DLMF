@@ -174,7 +174,7 @@ theorem parabolicCylinderU_vertical_integral (a z : ℂ) {c : ℝ} (hc : 0 < c) 
       fun y : ℝ => K * (exp (-z*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2) * ((c:ℂ)+y*I)^(-a-1/2)) := by
     funext y; simp only [K]; ring
   have h := CylinderIntegrals.hasIntegralWholeLine
-      ((CylinderContour.vertical_integrable z (-a-1/2) hc).const_mul K)
+      ((CylinderContour.integrable_vertical z (-a-1/2) hc).const_mul K)
   have hs : (Real.sqrt (2*π) : ℂ) ≠ 0 :=
     ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by positivity))
   have he : exp (z^2/4) * exp (-z^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
@@ -293,7 +293,7 @@ theorem parabolicCylinderU_barnes_integral {a z : ℂ} (hz0 : z ≠ 0) (hz : |ar
       CylinderIntegrals.barnesIntegrand a z c := rfl
   rw [hfun, ← CylinderIntegrals.barnesIntegrand_integral a hz0 hz hc hca']
   exact CylinderIntegrals.hasIntegralWholeLine
-      (CylinderIntegrals.barnesIntegrand_integrable a hz0 hz hc hca')
+      (CylinderIntegrals.integrable_barnesIntegrand a hz0 hz hc hca')
 
 
 /-- `arg (±i z) = arg z ± π/2` for `|arg z| < π/2`. -/
@@ -338,8 +338,8 @@ theorem parabolicCylinderV_barnes_integral {a z : ℂ} (hz0 : z ≠ 0) (hz : |ar
     have q1 : exp (π/2*I*(2*((c:ℂ)+y*I))) = exp (π*((c:ℂ)+y*I)*I) := by congr 1; ring
     have q2 : exp (-(π/2)*I*(2*((c:ℂ)+y*I))) = exp (-(π*((c:ℂ)+y*I))*I) := by congr 1; ring
     rw [q1, q2]; ring
-  have i1 := CylinderIntegrals.barnesIntegrand_integrable (-a) hp0 hpa hc hca'
-  have i2 := CylinderIntegrals.barnesIntegrand_integrable (-a) hm0 hma hc hca'
+  have i1 := CylinderIntegrals.integrable_barnesIntegrand (-a) hp0 hpa hc hca'
+  have i2 := CylinderIntegrals.integrable_barnesIntegrand (-a) hm0 hma hc hca'
   rw [hfun]
   suffices hI : ∫ y, (CylinderIntegrals.barnesIntegrand (-a) (I*z) c y +
       CylinderIntegrals.barnesIntegrand (-a) (-I*z) c y)/2 =

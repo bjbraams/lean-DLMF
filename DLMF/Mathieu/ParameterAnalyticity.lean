@@ -28,18 +28,22 @@ open scoped Topology BigOperators
 
 namespace DLMF.Mathieu
 
+/-- Linear operator for the first order Mathieu system. -/
 private def jetMap (p : ℂ × ℂ) (z : ℂ) : (ℂ × ℂ) →L[ℂ] ℂ × ℂ :=
   (ContinuousLinearMap.snd ℂ ℂ ℂ).prod
     ((2 * p.2 * Complex.cos (2 * z) - p.1) • ContinuousLinearMap.fst ℂ ℂ ℂ)
 
+/-- Action of the Mathieu system on a function and its derivative. -/
 private theorem jetMap_apply (p : ℂ × ℂ) (z : ℂ) (u : ℂ × ℂ) :
     jetMap p z u = (u.2, (2 * p.2 * Complex.cos (2 * z) - p.1) * u.1) := rfl
 
+/-- Successive Picard increments for the Mathieu system. -/
 private def picardIncrement (u : ℂ × ℂ) : ℕ → ((ℂ × ℂ) × ℂ) → ℂ × ℂ
   | 0, _ => u
   | n + 1, (p, z) => z • ∫ s : ℝ in (0 : ℝ)..1,
       jetMap p ((s : ℂ) * z) (picardIncrement u n (p, (s : ℂ) * z))
 
+/-- Analyticity of each Picard increment. -/
 private theorem analyticAt_picardIncrement (u : ℂ × ℂ) (n : ℕ) (x : (ℂ × ℂ) × ℂ) :
     AnalyticAt ℂ (picardIncrement u n) x := by
   induction n generalizing x with
@@ -89,12 +93,15 @@ private theorem analyticAt_picardIncrement (u : ℂ × ℂ) (n : ℕ) (x : (ℂ 
     rw [hEq]
     exact analyticAt_snd.smul hag
 
+/-- Uniform bound for the system on a disk. -/
 private def jetBound (p : ℂ × ℂ) (R : ℝ) : ℝ := 1 + (2 * Real.exp (2 * R) + 1) * ‖p‖
 
+/-- The system bound is nonnegative. -/
 private theorem jetBound_nonneg (p : ℂ × ℂ) (R : ℝ) : 0 ≤ jetBound p R := by
   unfold jetBound
   positivity
 
+/-- Estimate the operator norm of the Mathieu system. -/
 private theorem norm_jetMap_le (p : ℂ × ℂ) {R : ℝ} {z : ℂ} (hz : ‖z‖ ≤ R) (u : ℂ × ℂ) :
     ‖jetMap p z u‖ ≤ jetBound p R * ‖u‖ := by
   have hcos : ‖Complex.cos (2 * z)‖ ≤ Real.exp (2 * R) := by
@@ -161,16 +168,19 @@ private theorem norm_le_factorial_of_segmentRecurrence (p : ℂ × ℂ) (R : ℝ
     field_simp
     ring
 
+/-- Factorial decay estimate for Picard increments. -/
 private theorem norm_picardIncrement_le (u : ℂ × ℂ) (p : ℂ × ℂ) (R : ℝ)
     (n : ℕ) {z : ℂ} (hz : ‖z‖ ≤ R) :
     ‖picardIncrement u n (p, z)‖ ≤ ‖u‖ * (jetBound p R * ‖z‖) ^ n / n.factorial :=
   norm_le_factorial_of_segmentRecurrence p R (fun n z => picardIncrement u n (p, z))
     (fun _ _ => le_rfl) (fun _ _ => rfl) n z hz
 
+/-- Summability of the factorial majorant. -/
 private theorem summable_factorialMajorant (M x : ℝ) :
     Summable (fun n : ℕ => M * x ^ n / n.factorial) := by
   simpa only [mul_div_assoc] using (Real.summable_pow_div_factorial x).mul_left M
 
+/-- Analyticity of the sum of Picard increments. -/
 private theorem analyticAt_picardSum (u : ℂ × ℂ) (x : (ℂ × ℂ) × ℂ) :
     AnalyticAt ℂ (fun y => ∑' n, picardIncrement u n y) x := by
   have hd : DifferentiableOn ℂ (fun y => ∑' n, picardIncrement u n y) univ := by
@@ -195,6 +205,7 @@ private theorem analyticAt_picardSum (u : ℂ × ℂ) (x : (ℂ × ℂ) × ℂ) 
     gcongr
   exact hd.analyticOnNhd_of_finiteDimensional isOpen_univ x (mem_univ _)
 
+/-- Continuity of the system applied to a jet. -/
 private theorem continuous_jetMap_apply {x : Type*} [TopologicalSpace x]
     (p : ℂ × ℂ) {z : x → ℂ} {Y : x → ℂ × ℂ} (hz : Continuous z) (hY : Continuous Y) :
     Continuous (fun t => jetMap p (z t) (Y t)) := by

@@ -25,24 +25,30 @@ open scoped Real Topology Interval
 
 namespace DLMF.Gamma.VolterraHankel
 
+/-- The Hankel kernel multiplied by the logarithmic moment factor `(-w)ⁿ`. -/
 private def moment (n : ℕ) (s w : ℂ) : ℂ := kernel s w * (-w) ^ n
 
+/-- The moment norm factors into the kernel norm and the corresponding power of `‖w‖`. -/
 private theorem norm_moment (n : ℕ) (s w : ℂ) :
     ‖moment n s w‖ = ‖kernel s w‖ * ‖w‖ ^ n := by
   simp only [moment, norm_mul, norm_pow, norm_neg]
 
+/-- The moment is jointly continuous in the order and logarithmic coordinate. -/
 private theorem continuous_moment (n : ℕ) : Continuous (fun p : ℂ × ℂ => moment n p.1 p.2) := by
   unfold moment kernel
   fun_prop
 
+/-- A horizontal line at fixed height is continuously parametrized by its real coordinate. -/
 private theorem continuous_horizontal (y : ℝ) : Continuous (fun u => point u y) := by
   unfold point
   fun_prop
 
+/-- The imaginary-axis parametrization is continuous. -/
 private theorem continuous_vertical : Continuous (point 0) := by
   unfold point
   fun_prop
 
+/-- Differentiating the moment in the order increases the moment index by one. -/
 private theorem hasDerivAt_moment (n : ℕ) (s w : ℂ) :
     HasDerivAt (fun z => moment n z w) (moment (n + 1) s w) s := by
   have hlin : HasDerivAt (fun z : ℂ => exp w + (1 - z) * w) (-w) s := by
@@ -54,6 +60,7 @@ private theorem hasDerivAt_moment (n : ℕ) (s w : ℂ) :
   rw [he]
   exact hlin.cexp.mul_const _
 
+/-- Double exponential decay dominates the polynomial moment on either bank for bounded order. -/
 private theorem norm_moment_bank_le {B : ℝ} {s : ℂ} (hs : ‖1 - s‖ ≤ B)
     {u : ℝ} (hu : 0 ≤ u) (n : ℕ) {y : ℝ} (hy : y = π ∨ y = -π) :
     ‖moment n s (point u y)‖ ≤
@@ -63,6 +70,7 @@ private theorem norm_moment_bank_le {B : ℝ} {s : ℂ} (hs : ‖1 - s‖ ≤ B)
   · exact (norm_kernel_bank_mul_pow_le hs hu n).1
   · exact (norm_kernel_bank_mul_pow_le hs hu n).2
 
+/-- Each moment is integrable along either Hankel bank. -/
 private theorem integrableOn_moment_bank (n : ℕ) (s : ℂ) {y : ℝ} (hy : y = π ∨ y = -π) :
     IntegrableOn (fun u => moment n s (point u y)) (Ioi (0 : ℝ)) := by
   have hcont : Continuous (fun u => moment n s (point u y)) :=
@@ -72,6 +80,7 @@ private theorem integrableOn_moment_bank (n : ℕ) (s : ℂ) {y : ℝ} (hy : y =
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
   exact norm_moment_bank_le le_rfl hu.le n hy
 
+/-- Order differentiation under a bank integral raises the moment by one. -/
 private theorem hasDerivAt_integral_bank (n : ℕ) (s : ℂ) {y : ℝ} (hy : y = π ∨ y = -π) :
     HasDerivAt (fun z => ∫ u in Ioi (0 : ℝ), moment n z (point u y))
       (∫ u in Ioi (0 : ℝ), moment (n + 1) s (point u y)) s := by
@@ -96,6 +105,7 @@ private theorem hasDerivAt_integral_bank (n : ℕ) (s : ℂ) {y : ℝ} (hy : y =
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu z hz
   exact norm_moment_bank_le (hB z hz) hu.le (n + 1) hy
 
+/-- Order differentiation under the vertical integral raises the moment by one. -/
 private theorem hasDerivAt_integral_vertical (n : ℕ) (s : ℂ) :
     HasDerivAt (fun z => ∫ y in -π..π, moment n z (point 0 y))
       (∫ y in -π..π, moment (n + 1) s (point 0 y)) s := by
@@ -118,9 +128,11 @@ private theorem hasDerivAt_integral_vertical (n : ℕ) (s : ℂ) :
   rw [uIoc_of_le (neg_le_self Real.pi_pos.le)] at hy
   exact hC (z, y) ⟨Metric.ball_subset_closedBall hz, Ioc_subset_Icc_self hy⟩
 
+/-- The Hankel moment at abscissa zero divided by `2πi`. -/
 private def normalizedMoment (n : ℕ) (s : ℂ) : ℂ :=
   contourIntegral (moment n s) 0 / (2 * (π : ℂ) * I)
 
+/-- Differentiation raises the index of the normalized Hankel moment. -/
 private theorem hasDerivAt_normalizedMoment (n : ℕ) (s : ℂ) :
     HasDerivAt (normalizedMoment n) (normalizedMoment (n + 1) s) s := by
   have hU := hasDerivAt_integral_bank n s (Or.inl rfl : (π : ℝ) = π ∨ π = -π)
@@ -128,6 +140,8 @@ private theorem hasDerivAt_normalizedMoment (n : ℕ) (s : ℂ) :
   have hV := hasDerivAt_integral_vertical n s
   exact (((hU.sub hL).add (hV.const_mul I)).div_const _)
 
+/-- The real reciprocal Gamma derivative is the real part of the corresponding normalized moment.
+-/
 private theorem iteratedDeriv_eq_normalizedMoment_re (n : ℕ) (a : ℝ) :
     iteratedDeriv n (fun v => (Real.Gamma v)⁻¹) a = (normalizedMoment n a).re := by
   induction n generalizing a with
@@ -141,11 +155,17 @@ private theorem iteratedDeriv_eq_normalizedMoment_re (n : ℕ) (a : ℝ) :
     rw [iteratedDeriv_succ, funext ih]
     exact (hasDerivAt_normalizedMoment n (a : ℂ)).real_of_complex.deriv
 
+/-- Integrability of `f` on both infinite rays and the connecting segment of the logarithmic
+Hankel contour. -/
 private structure ContourIntegrable (f : ℂ → ℂ) : Prop where
+  /-- Integrability along the upper ray of imaginary part `π`. -/
   upper : IntegrableOn (fun u => f (point u π)) (Ioi (0 : ℝ))
+  /-- Integrability along the lower ray of imaginary part `-π`. -/
   lower : IntegrableOn (fun u => f (point u (-π))) (Ioi (0 : ℝ))
+  /-- Integrability along the segment joining the two rays on the imaginary axis. -/
   vertical : IntervalIntegrable (fun y => f (point 0 y)) volume (-π) π
 
+/-- The contour integral at abscissa zero is additive on integrable summands. -/
 private theorem contourIntegral_add_zero {f g : ℂ → ℂ} (hf : ContourIntegrable f)
     (hg : ContourIntegrable g) :
     contourIntegral (fun z => f z + g z) 0 = contourIntegral f 0 + contourIntegral g 0 := by
@@ -154,12 +174,14 @@ private theorem contourIntegral_add_zero {f g : ℂ → ℂ} (hf : ContourIntegr
     intervalIntegral.integral_add hf.vertical hg.vertical]
   ring
 
+/-- A constant multiple factors out of the Hankel integral at abscissa zero. -/
 private theorem contourIntegral_const_mul_zero (k : ℂ) (f : ℂ → ℂ) :
     contourIntegral (fun z => k * f z) 0 = k * contourIntegral f 0 := by
   unfold contourIntegral
   simp only [integral_const_mul, intervalIntegral.integral_const_mul]
   ring
 
+/-- Finite sums preserve integrability on all three contour pieces. -/
 private theorem contourIntegrable_finset_sum {ι : Type*} (S : Finset ι) {f : ι → ℂ → ℂ}
     (hf : ∀ i ∈ S, ContourIntegrable (f i)) :
     ContourIntegrable (fun z => ∑ i ∈ S, f i z) := by
@@ -169,6 +191,7 @@ private theorem contourIntegrable_finset_sum {ι : Type*} (S : Finset ι) {f : �
   · rw [intervalIntegrable_iff]
     exact integrable_finsetSum S (fun i hi => intervalIntegrable_iff.mp (hf i hi).vertical)
 
+/-- The Hankel integral at abscissa zero distributes over finite integrable sums. -/
 private theorem contourIntegral_finsetSum_zero {ι : Type*} (S : Finset ι) {f : ι → ℂ → ℂ}
     (hf : ∀ i ∈ S, ContourIntegrable (f i)) :
     contourIntegral (fun z => ∑ i ∈ S, f i z) 0 = ∑ i ∈ S, contourIntegral (f i) 0 := by
@@ -178,11 +201,13 @@ private theorem contourIntegral_finsetSum_zero {ι : Type*} (S : Finset ι) {f :
     intervalIntegral.integral_finsetSum (s := S) (fun i hi => (hf i hi).vertical)]
   simp only [sum_add_distrib, sum_sub_distrib, mul_sum]
 
+/-- Neither horizontal bank meets the real axis. -/
 private theorem bank_ne_real (u : ℝ) {y : ℝ} (hy : y = π ∨ y = -π) (ℓ : ℝ) :
     point u y ≠ (ℓ : ℂ) := by
   have hy' : |y| = π := by rcases hy with rfl | rfl <;> simp [abs_of_pos Real.pi_pos]
   exact sub_ne_zero.mp (norm_pos_iff.mp (Real.pi_pos.trans_le (norm_sub_real_ge_pi u hy' ℓ)))
 
+/-- The imaginary axis avoids a positive real pole. -/
 private theorem vertical_ne_real {ℓ : ℝ} (hℓ : 0 < ℓ) (y : ℝ) :
     point 0 y ≠ (ℓ : ℂ) := by
   intro h
@@ -190,6 +215,7 @@ private theorem vertical_ne_real {ℓ : ℝ} (hℓ : 0 < ℓ) (y : ℝ) :
   simp only [point_re, ofReal_re] at hh
   exact hℓ.ne hh
 
+/-- Agreement away from a real pole off the contour suffices for equality of the integrals. -/
 private theorem contourIntegral_congr_off_real_zero {ℓ : ℝ} (hℓ : 0 < ℓ) {f g : ℂ → ℂ}
     (hfg : ∀ w ≠ (ℓ : ℂ), f w = g w) :
     contourIntegral f 0 = contourIntegral g 0 := by
@@ -198,14 +224,18 @@ private theorem contourIntegral_congr_off_real_zero {ℓ : ℝ} (hℓ : 0 < ℓ)
     setIntegral_congr_fun measurableSet_Ioi fun _ _ => hfg _ (bank_ne_real _ (Or.inr rfl) _),
     intervalIntegral.integral_congr fun _ _ => hfg _ (vertical_ne_real hℓ _)]
 
+/-- The Hankel kernel with a simple pole at the real coordinate `ℓ`. -/
 private def polar (a ℓ : ℝ) (w : ℂ) : ℂ := kernel a w / (w - (ℓ : ℂ))
 
+/-- The geometric remainder multiplied by the compensating power of the pole coordinate. -/
 private def scaledRemainder (a ℓ : ℝ) (N : ℕ) (w : ℂ) : ℂ :=
   kernel a w * w ^ N * ((ℓ : ℂ) / (w - (ℓ : ℂ)))
 
+/-- The signed moment term of order `n` in the inverse-power expansion. -/
 private def seriesTerm (a ℓ : ℝ) (n : ℕ) (w : ℂ) : ℂ :=
   ((-1 : ℂ) ^ n / (ℓ : ℂ) ^ (n + 1)) * moment n a w
 
+/-- A positive real pole leaves the polar kernel integrable along the Hankel contour. -/
 private theorem contourIntegrable_polar (a : ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) :
     ContourIntegrable (polar a ℓ) := by
   refine ⟨integrableOn_polar_bank a ℓ le_rfl (Or.inl rfl),
@@ -217,6 +247,7 @@ private theorem contourIntegrable_polar (a : ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) :
     · exact continuous_vertical.sub continuous_const
   exact h.intervalIntegrable _ _
 
+/-- Each inverse-power coefficient times its moment is contour integrable. -/
 private theorem contourIntegrable_seriesTerm (a ℓ : ℝ) (n : ℕ) :
     ContourIntegrable (seriesTerm a ℓ n) := by
   refine ⟨(integrableOn_moment_bank n a (Or.inl rfl)).const_mul _,
@@ -225,6 +256,7 @@ private theorem contourIntegrable_seriesTerm (a ℓ : ℝ) (n : ℕ) :
     (continuous_moment n).comp (continuous_const.prodMk continuous_vertical)
   exact (h.const_mul _).intervalIntegrable _ _
 
+/-- A finite geometric sum isolates the scaled remainder of the reciprocal difference. -/
 private theorem scaled_geom_sum (w z : ℂ) (hz : z ≠ 0) (hw : w ≠ z) (N : ℕ) :
     (w - z)⁻¹ + (∑ n ∈ range N, (w / z) ^ n / z) =
       (w ^ N * (z / (w - z))) / z ^ (N + 1) := by
@@ -240,6 +272,7 @@ private theorem scaled_geom_sum (w z : ℂ) (hz : z ≠ 0) (hw : w ≠ z) (N : �
   rw [h', div_pow, pow_succ]
   field_simp [hz, sub_ne_zero.mpr hw]
 
+/-- The signs in the moment expansion cancel to give the geometric kernel term. -/
 private theorem seriesTerm_eq (a ℓ : ℝ) (n : ℕ) (w : ℂ) :
     seriesTerm a ℓ n w = kernel a w * ((w / (ℓ : ℂ)) ^ n / (ℓ : ℂ)) := by
   have h : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by rw [← mul_pow]; simp
@@ -247,6 +280,7 @@ private theorem seriesTerm_eq (a ℓ : ℝ) (n : ℕ) (w : ℂ) :
   simp only [pow_succ, div_eq_mul_inv, mul_inv]
   linear_combination (kernel a w * w ^ n * ((ℓ : ℂ)⁻¹) ^ n * (ℓ : ℂ)⁻¹) * h
 
+/-- The finite moment expansion has an exact contour integral remainder. -/
 private theorem contour_expansion (a : ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) (N : ℕ) :
     contourIntegral (polar a ℓ) 0 +
       (∑ n ∈ range N, ((-1 : ℂ) ^ n / (ℓ : ℂ) ^ (n + 1)) * contourIntegral (moment n a) 0) =
@@ -271,6 +305,7 @@ private theorem contour_expansion (a : ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) (N : �
       ring
     _ = _ := by rw [contourIntegral_const_mul_zero]; ring
 
+/-- The distance from a bank to the real axis bounds the pole ratio by `1 + ‖w‖/π`. -/
 private theorem norm_ratio_bank_le (u : ℝ) {y : ℝ} (hy : |y| = π) (ℓ : ℝ) :
     ‖(ℓ : ℂ) / (point u y - (ℓ : ℂ))‖ ≤ 1 + ‖point u y‖ / π := by
   let w := point u y
@@ -284,6 +319,7 @@ private theorem norm_ratio_bank_le (u : ℝ) {y : ℝ} (hy : |y| = π) (ℓ : �
     _ = 1 + ‖w‖ / ‖w - (ℓ : ℂ)‖ := by rw [add_div, div_self hp'.ne', add_comm]
     _ ≤ _ := add_le_add_right (div_le_div_of_nonneg_left (norm_nonneg _) Real.pi_pos hp) _
 
+/-- The pole ratio has norm at most one on the imaginary axis. -/
 private theorem norm_ratio_vertical_le {ℓ : ℝ} (hℓ : 0 < ℓ) (y : ℝ) :
     ‖(ℓ : ℂ) / (point 0 y - (ℓ : ℂ))‖ ≤ 1 := by
   have h : ℓ ≤ ‖point 0 y - (ℓ : ℂ)‖ := by
@@ -292,6 +328,7 @@ private theorem norm_ratio_vertical_le {ℓ : ℝ} (hℓ : 0 < ℓ) (y : ℝ) :
   rw [norm_div, norm_real, Real.norm_eq_abs, abs_of_pos hℓ]
   exact (div_le_one (hℓ.trans_le h)).mpr h
 
+/-- Along a continuous path avoiding the pole the scaled remainder is continuous. -/
 private theorem continuous_scaledRemainder_of_avoid (a ℓ : ℝ) (N : ℕ) {q : ℝ → ℂ}
     (hq : Continuous q) (hne : ∀ u, q u ≠ (ℓ : ℂ)) :
     Continuous (fun u => scaledRemainder a ℓ N (q u)) := by
@@ -300,9 +337,11 @@ private theorem continuous_scaledRemainder_of_avoid (a ℓ : ℝ) (N : ℕ) {q :
     continuous_const.div (hq.sub continuous_const) fun u => sub_ne_zero.mpr (hne u)
   exact h₁.mul h₂
 
+/-- The sum of two successive moment norms with the higher one divided by `π`. -/
 private def bankBound (a : ℝ) (N : ℕ) (y u : ℝ) : ℝ :=
   ‖moment N a (point u y)‖ + ‖moment (N + 1) a (point u y)‖ / π
 
+/-- The two-moment majorant bounds the scaled remainder along either bank. -/
 private theorem norm_scaledRemainder_bank_le (a ℓ : ℝ) (N : ℕ) {y : ℝ}
     (hy : y = π ∨ y = -π) (u : ℝ) :
     ‖scaledRemainder a ℓ N (point u y)‖ ≤ bankBound a N y u := by
@@ -312,6 +351,7 @@ private theorem norm_scaledRemainder_bank_le (a ℓ : ℝ) (N : ℕ) {y : ℝ}
   simp only [bankBound, norm_moment, pow_succ]
   ring
 
+/-- The integrated two-moment bound controls each bank contribution. -/
 private theorem norm_scaledRemainder_bank_integral_le (a ℓ : ℝ) (N : ℕ) {y : ℝ}
     (hy : y = π ∨ y = -π) :
     ‖∫ u in Ioi (0 : ℝ), scaledRemainder a ℓ N (point u y)‖ ≤
@@ -327,6 +367,7 @@ private theorem norm_scaledRemainder_bank_integral_le (a ℓ : ℝ) (N : ℕ) {y
   exact (norm_integral_le_integral_norm _).trans
     (setIntegral_mono_on hR.norm hB measurableSet_Ioi fun u _ => hb u)
 
+/-- The integrated moment norm controls the vertical remainder contribution. -/
 private theorem norm_scaledRemainder_vertical_integral_le (a : ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) (N : ℕ) :
     ‖∫ y in -π..π, scaledRemainder a ℓ N (point 0 y)‖ ≤
       ∫ y in -π..π, ‖moment N a (point 0 y)‖ := by
@@ -342,6 +383,8 @@ private theorem norm_scaledRemainder_vertical_integral_le (a : ℝ) {ℓ : ℝ} 
   simp only [scaledRemainder, norm_moment, norm_mul, norm_pow]
   exact mul_le_of_le_one_right (by positivity) (norm_ratio_vertical_le hℓ y)
 
+/-- The normalized scaled contour remainder is bounded uniformly in the positive pole coordinate.
+-/
 private theorem exists_norm_scaledRemainder_le (a : ℝ) (N : ℕ) :
     ∃ C : ℝ, ∀ ℓ : ℝ, 0 < ℓ →
       ‖contourIntegral (scaledRemainder a ℓ N) 0 / (2 * (π : ℂ) * I)‖ ≤ C := by
@@ -359,6 +402,7 @@ private theorem exists_norm_scaledRemainder_le (a : ℝ) (N : ℕ) :
   · rw [norm_mul, norm_I, one_mul]
     exact norm_scaledRemainder_vertical_integral_le a hℓ N
 
+/-- Division by `2πi` gives the expansion in normalized moments with explicit remainder. -/
 private theorem normalized_expansion (a : ℝ) {ℓ : ℝ} (hℓ : 0 < ℓ) (N : ℕ) :
     contourIntegral (polar a ℓ) 0 / (2 * (π : ℂ) * I) +
       (∑ n ∈ range N, ((-1 : ℂ) ^ n / (ℓ : ℂ) ^ (n + 1)) * normalizedMoment n a) =

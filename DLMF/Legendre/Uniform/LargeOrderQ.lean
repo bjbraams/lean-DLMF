@@ -38,12 +38,15 @@ open DLMF.Bessel
 
 namespace LargeOrderQ
 
+/-- Real interval kernel for Olver Q at an exterior argument. -/
 private def intervalKernel (ν μ x t : ℝ) : ℝ :=
   (1 - t ^ 2) ^ ν * (x - t) ^ (-(ν + μ + 1))
 
+/-- Euler kernel corresponding to the affine interval substitution. -/
 private def eulerKernel (ν μ x t : ℝ) : ℝ :=
   t ^ ν * (1 - t) ^ ν * (1 - (2 / (x + 1)) * t) ^ (-(ν + μ + 1))
 
+/-- Transform the interval integral to the Euler integral. -/
 private theorem integral_intervalKernel_eq_eulerKernel (ν μ : ℝ) {x : ℝ} (hx : 1 < x) :
     (∫ t in (-1 : ℝ)..1, intervalKernel ν μ x t) =
       2 * 4 ^ ν * (x + 1) ^ (-(ν + μ + 1)) * ∫ t in (0 : ℝ)..1, eulerKernel ν μ x t := by
@@ -68,6 +71,7 @@ private theorem integral_intervalKernel_eq_eulerKernel (ν μ : ℝ) {x : ℝ} (
     Real.mul_rpow ht.1.le (sub_nonneg.mpr ht.2.le), Real.mul_rpow hxp.le h1.le]
   ring
 
+/-- Ordinary Gauss function as a real Euler integral. -/
 private theorem real_ordinaryGauss_eq_euler (ν μ x : ℝ)
     (hν : -1 < ν) (hx : 1 < x) :
     ₂F₁ ((ν : ℂ) + μ + 1) ((ν : ℂ) + 1) (2 * ((ν : ℂ) + 1)) ((2 / (x + 1) : ℝ) : ℂ) =
@@ -101,6 +105,7 @@ private theorem real_ordinaryGauss_eq_euler (ν μ x : ℝ)
   rw [hInt, show 2 * (b : ℂ) - b = b by ring, ← pow_two] at hE
   simpa only [a, b, z, Complex.ofReal_add, Complex.ofReal_one] using hE
 
+/-- Quadratic transformation at the affine Euler argument. -/
 private theorem quadratic_at_affine_argument (a b : ℝ) (hb : 0 < b) {x : ℝ} (hx : 1 < x) :
     ₂F₁ (a : ℂ) (b : ℂ) (2 * (b : ℂ)) ((2 / (x + 1) : ℝ) : ℂ) =
       ((x / (x + 1) : ℝ) : ℂ) ^ (-(a : ℂ)) *
@@ -150,6 +155,7 @@ private theorem quadratic_at_affine_argument (a b : ℝ) (hb : 0 < b) {x : ℝ} 
   rw [quadratic_double_denominator hb' hc' hz, hxyz, hzz,
     ordinaryHypergeometric_eq_Gamma_mul_regularizedGaussHypergeometric hc' hzn]
 
+/-- Simplify the powers in the quadratic transformation. -/
 private theorem algebra_quadratic_normalization (X Y G H U V J : ℂ) (hG : G ≠ 0)
     (he : U / V * J = X * (G * H)) : X * Y * H = Y * (U / (V * G)) * J := by
   calc
@@ -162,6 +168,7 @@ private theorem algebra_quadratic_normalization (X Y G H U V J : ℂ) (hG : G �
         _ = _ := by ring
     _ = _ := by rw [← he]; ring
 
+/-- Euler representation of the regularized Gauss function at the inverse square. -/
 private theorem regularizedGauss_at_inv_sq_eq_euler (ν μ : ℝ) (hν : -1 < ν)
     {x : ℝ} (hx : 1 < x) :
     (x : ℂ) ^ (-(ν + μ + 1 : ℝ) : ℂ) *
@@ -201,6 +208,7 @@ private theorem regularizedGauss_at_inv_sq_eq_euler (ν μ : ℝ) (hν : -1 < ν
   rw [← hpow, show (a : ℂ) = (ν : ℂ) + μ + 1 by unfold a; push_cast; ring]
   exact algebra_quadratic_normalization _ _ _ _ _ _ _ hG he
 
+/-- Gamma normalization identity for the interval representation. -/
 private theorem gammaScale (b : ℝ) (hb : 0 < b) :
     Real.sqrt π / (2 : ℝ) ^ b * (Real.Gamma (2 * b) /
       (Real.Gamma b ^ 2 * Real.Gamma (b + 1 / 2))) =
@@ -227,6 +235,7 @@ private theorem gammaScale (b : ℝ) (hb : 0 < b) :
       rw [he]
       field_simp [hgb.ne', hgc.ne', h2.ne']
 
+/-- Collect the powers introduced by scaling the interval kernel. -/
 private theorem intervalKernel_scaling (ν : ℝ) :
     2 * (4 : ℝ)^ν / (2 : ℝ)^(ν + 1) = 2^ν := by
   have h4 : (4 : ℝ) ^ ν = (2 : ℝ)^ν * 2^ν := by
@@ -237,6 +246,7 @@ private theorem intervalKernel_scaling (ν : ℝ) :
   rw [h4, Real.rpow_add_one (by norm_num : (2 : ℝ) ≠ 0)]
   field_simp [(Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 2) ν).ne']
 
+/-- Express Olver Q through the real interval kernel. -/
 private theorem olverQ_eq_intervalKernel {ν μ x : ℝ} (hν : -1 < ν) (hx : 1 < x) :
     olverQ ν μ x = (((x ^ 2 - 1) ^ (μ / 2) / ((2 : ℝ) ^ (ν + 1) * Real.Gamma (ν + 1)) : ℝ) : ℂ) *
       (↑(∫ t in (-1 : ℝ)..1, intervalKernel ν μ x t) : ℂ) := by
@@ -288,6 +298,7 @@ private theorem olverQ_eq_intervalKernel {ν μ x : ℝ} (hν : -1 < ν) (hx : 1
       rw [gammaScale b hb, intervalKernel_scaling ν, show b - 1 = ν by unfold b; ring]
     _ = _ := by ring
 
+/-- Integrability of the interval kernel between the two endpoints. -/
 private theorem intervalIntegrable_intervalKernel {ν μ x : ℝ} (hν : -1 < ν) (hx : 1 < x) :
     IntervalIntegrable (intervalKernel ν μ x) volume (-1) 1 := by
   have hw : IntervalIntegrable (fun t : ℝ => t ^ ν) volume 0 1 :=
@@ -324,15 +335,18 @@ private theorem intervalIntegrable_intervalKernel {ν μ x : ℝ} (hν : -1 < ν
     simp [Pi.mul_apply, mul_left_comm, mul_assoc]
   exact hL'.trans hR'
 
+/-- Exponential coordinate on the interval for exterior arguments. -/
 private def exponentialCoordinate (x v : ℝ) : ℝ :=
   x - Real.sqrt (x ^ 2 - 1) * Real.exp (-v)
 
+/-- Jacobian of the exponential substitution. -/
 private theorem hasDerivAt_exponentialCoordinate (x v : ℝ) :
     HasDerivAt (exponentialCoordinate x) (Real.sqrt (x ^ 2 - 1) * Real.exp (-v)) v := by
   refine ((hasDerivAt_const v x).sub
     (((hasDerivAt_id v).neg.exp).const_mul (Real.sqrt (x ^ 2 - 1)))).congr_deriv ?_
   simp
 
+/-- Image of the hyperbolic interval under the exponential coordinate. -/
 private theorem image_exponentialCoordinate {x : ℝ} (hx : 1 < x) :
     exponentialCoordinate x '' Ioo (-legendreUCoordinate x) (legendreUCoordinate x) =
       Ioo (-1 : ℝ) 1 := by
@@ -355,6 +369,7 @@ private theorem image_exponentialCoordinate {x : ℝ} (hx : 1 < x) :
     show exponentialCoordinate x (-u) = -1 by unfold exponentialCoordinate; rw [neg_neg]; linarith,
     show exponentialCoordinate x u = 1 by unfold exponentialCoordinate; linarith]
 
+/-- Strict increase of the exponential coordinate. -/
 private theorem exponentialCoordinate_strictMono {x : ℝ} (hx : 1 < x) :
     StrictMono (exponentialCoordinate x) := by
   intro w v hwv
@@ -362,9 +377,11 @@ private theorem exponentialCoordinate_strictMono {x : ℝ} (hx : 1 < x) :
   exact sub_lt_sub_left (mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (neg_lt_neg hwv))
     (Real.sqrt_pos.mpr (by nlinarith))) _
 
+/-- Hyperbolic difference kernel with an exponential order weight. -/
 private def hyperbolicKernel (ν μ u v : ℝ) : ℝ :=
   ((Real.cosh u - Real.cosh v) / Real.sinh u) ^ ν * Real.exp (μ * v)
 
+/-- Transform the interval integrand by the exponential coordinate. -/
 private theorem intervalKernel_comp_exponentialCoordinate {ν μ x v : ℝ} (hx : 1 < x)
     (hv : v ∈ Ioo (-legendreUCoordinate x) (legendreUCoordinate x)) :
     (Real.sqrt (x ^ 2 - 1) * Real.exp (-v)) * intervalKernel ν μ x (exponentialCoordinate x v) =
@@ -413,6 +430,7 @@ private theorem intervalKernel_comp_exponentialCoordinate {ν μ x v : ℝ} (hx 
         unfold e; rw [← Real.exp_mul]; congr 1; ring]
       ring
 
+/-- Change variables to the integrable hyperbolic kernel. -/
 private theorem integral_and_integrable_hyperbolicKernel {ν μ x : ℝ} (hν : -1 < ν)
     (hx : 1 < x) :
     let u := legendreUCoordinate x
@@ -456,9 +474,11 @@ private theorem integral_and_integrable_hyperbolicKernel {ν μ x : ℝ} (hν : 
     (exponentialCoordinate_strictMono hx).injective.injOn]
   exact setIntegral_congr_fun measurableSet_Ioo he
 
+/-- Symmetrized hyperbolic kernel with a hyperbolic cosine weight. -/
 private def foldedKernel (ν μ u v : ℝ) : ℝ :=
   ((Real.cosh u - Real.cosh v) / Real.sinh u) ^ ν * Real.cosh (μ * v)
 
+/-- Fold opposite halves of the hyperbolic integral. -/
 private theorem fold_hyperbolicKernel {ν μ u : ℝ} (hu : 0 < u)
     (hi : IntervalIntegrable (hyperbolicKernel ν μ u) volume (-u) u) :
     IntervalIntegrable (foldedKernel ν μ u) volume 0 u ∧
@@ -517,11 +537,14 @@ theorem olverQ_eq_hyperbolicIntegral {ν μ x : ℝ} (hν : -1 < ν) (hx : 1 < x
 
 namespace LargeOrderQ
 
+/-- Poisson comparison kernel for the modified Bessel function. -/
 private def poissonKernel (a z t : ℝ) : ℝ := Real.cosh (z * t) * (1 - t ^ 2) ^ a
 
+/-- Logarithm of the correction to the Poisson weight. -/
 private def logDistortion (u v : ℝ) : ℝ :=
   Real.logSinhRatio ((u + v) / 2) + Real.logSinhRatio ((u - v) / 2) - Real.logSinhRatio u
 
+/-- Control the exponential of the logarithmic correction relative to one. -/
 private theorem exp_logDistortion_sub_one_bound (ν : ℝ) {u v : ℝ} (hu : 0 < u)
     (hv : v ∈ Ioo 0 u) :
     |Real.exp (ν * logDistortion u v) - 1| ≤
@@ -532,8 +555,10 @@ private theorem exp_logDistortion_sub_one_bound (ν : ℝ) {u v : ℝ} (hu : 0 <
   exact (TauCeti.abs_exp_sub_one_le_mul_exp_abs _).trans (mul_le_mul hB (Real.exp_le_exp.mpr hB)
     (Real.exp_pos _).le ((abs_nonneg _).trans hB))
 
+/-- Degree-dependent multiplicative correction for the Poisson kernel. -/
 private def distortion (ν u t : ℝ) : ℝ := Real.exp (ν * logDistortion u (u * t))
 
+/-- Rescale the folded kernel to the corrected Poisson kernel. -/
 private theorem foldedKernel_scale (ν μ : ℝ) {u t : ℝ} (hu : 0 < u) (ht : t ∈ Ioo 0 1) :
     foldedKernel ν μ u (u * t) =
       (u / 2) ^ ν * (poissonKernel ν (μ * u) t * distortion ν u t) := by
@@ -550,6 +575,7 @@ private theorem foldedKernel_scale (ν μ : ℝ) {u t : ℝ} (hu : 0 < u) (ht : 
   rw [mul_comm _ ν]
   ring
 
+/-- Integrability of the corrected Poisson kernel. -/
 private theorem intervalIntegrable_distortedKernel {ν μ x : ℝ} (hν : -1 < ν) (hx : 1 < x) :
     let u := legendreUCoordinate x
     IntervalIntegrable (fun t => poissonKernel ν (μ * u) t * distortion ν u t) volume 0 1 := by
@@ -565,12 +591,15 @@ private theorem intervalIntegrable_distortedKernel {ν μ x : ℝ} (hν : -1 < �
   change ((u / 2) ^ ν)⁻¹ * foldedKernel ν μ u (u * t) = _
   rw [foldedKernel_scale ν μ hu ht, ← mul_assoc, inv_mul_cancel₀ hp.ne', one_mul]
 
+/-- Scale common to Olver Q and its Bessel comparison. -/
 private def commonFactor (ν u : ℝ) : ℝ := u * (u / 2) ^ ν / Real.Gamma (ν + 1)
 
+/-- Positivity of the common scale. -/
 private theorem commonFactor_pos {ν u : ℝ} (hν : -1 < ν) (hu : 0 < u) :
     0 < commonFactor ν u := div_pos (mul_pos hu (Real.rpow_pos_of_pos (half_pos hu) _))
       (Real.Gamma_pos_of_pos (by linarith))
 
+/-- Factor Olver Q through the corrected Poisson integral. -/
 private theorem olverQ_eq_commonFactor {ν μ x : ℝ} (hν : -1 < ν) (hx : 1 < x) :
     let u := legendreUCoordinate x
     olverQ ν μ x =
@@ -593,6 +622,7 @@ private theorem olverQ_eq_commonFactor {ν μ x : ℝ} (hν : -1 < ν) (hx : 1 <
   simp only [Complex.ofReal_inj, commonFactor]
   ring
 
+/-- Simplify the normalization in the Bessel comparison. -/
 private theorem comparisonFactor_eq (ν : ℝ) {μ u : ℝ} (hμ : 0 < μ) (hu : 0 < u) :
     μ ^ (-(ν + 1 / 2)) * Real.sqrt (π * u / 2) *
       (2 * (μ * u / 2) ^ (ν + 1 / 2) / (Real.sqrt π * Real.Gamma (ν + 1))) =
@@ -620,6 +650,7 @@ private theorem comparisonFactor_eq (ν : ℝ) {μ u : ℝ} (hμ : 0 < μ) (hu :
             Real.rpow_add_one hp.ne', commonFactor]
           ring
 
+/-- Express the Bessel comparison using the common scale. -/
 private theorem besselComparison_eq_commonFactor {ν μ u : ℝ} (hν : -1 / 2 ≤ ν)
     (hμ : 0 < μ) (hu : 0 < u) :
     (μ : ℂ) ^ (-(ν : ℂ) - 1 / 2) * ((π : ℂ) * u / 2) ^ (1 / 2 : ℂ) *
@@ -644,6 +675,7 @@ private theorem besselComparison_eq_commonFactor {ν μ u : ℝ} (hν : -1 / 2 �
   rw [← mul_assoc, comparisonFactor_eq ν hμ hu]
   rfl
 
+/-- Bound the integral error due to the Poisson weight correction. -/
 private theorem distortedIntegral_error_le {ν μ x B : ℝ} (hν : -1 < ν) (hx : 1 < x)
     (hμ : 0 < μ) (hlarge : 2 * |ν| ≤ μ)
     (hB : ∀ {z η : ℝ}, 0 < z → η ≤ z / 2 →
@@ -692,6 +724,7 @@ private theorem distortedIntegral_error_le {ν μ x B : ℝ} (hν : -1 < ν) (hx
       field_simp [hμ.ne', hu.ne']
       rfl
 
+/-- Uniform relative error estimate for large positive order. -/
 private theorem relative_error_bound {ν : ℝ} (hν : -1 / 2 ≤ ν) :
     ∃ B : ℝ, ∀ {μ x : ℝ}, 0 < μ → 2 * |ν| ≤ μ → 1 < x →
       ‖olverQ ν μ x / ((μ : ℂ) ^ (-(ν : ℂ) - 1 / 2) *

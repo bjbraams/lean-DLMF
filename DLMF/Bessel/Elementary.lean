@@ -388,7 +388,7 @@ theorem besselK_ofReal_pos_of_gt {ν x : ℝ} (hν : -1 / 2 < ν) (hx : 0 < x) :
       ofReal_cpow (by linarith)]
     push_cast
     rfl
-  have hint := DLMF.Confluent.kummerU_laplace_integrable (a := (ν : ℂ) + 1 / 2)
+  have hint := DLMF.Confluent.integrable_kummerU_laplace (a := (ν : ℂ) + 1 / 2)
     (b := 2 * ν + 1) (z := 2 * x) (by simp; linarith) (by simp; linarith)
   have hexp1 : (ν : ℂ) + 1 / 2 - 1 = ν - 1 / 2 := by ring
   have hexp2 : 2 * (ν : ℂ) + 1 - (ν + 1 / 2) - 1 = ν - 1 / 2 := by ring

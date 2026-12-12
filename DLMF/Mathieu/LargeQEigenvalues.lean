@@ -40,7 +40,7 @@ private def coordinate (h x : ℝ) : ℝ :=
   2 * Real.sqrt h * Real.sin (x / (2 * Real.sqrt h))
 
 /-- The first derivative of the Hermite coordinate. -/
-private theorem coordinate_hasDerivAt {h : ℝ} (hh : 0 < h) (x : ℝ) :
+private theorem hasDerivAt_coordinate {h : ℝ} (hh : 0 < h) (x : ℝ) :
     HasDerivAt (coordinate h) (Real.cos (x / (2 * Real.sqrt h))) x := by
   have H := (((hasDerivAt_id x).div_const (2 * Real.sqrt h)).sin).const_mul (2 * Real.sqrt h)
   apply H.congr_deriv
@@ -48,7 +48,7 @@ private theorem coordinate_hasDerivAt {h : ℝ} (hh : 0 < h) (x : ℝ) :
   field_simp [Real.sqrt_ne_zero'.mpr hh]
 
 /-- The derivative of the cosine appearing in the coordinate change. -/
-private theorem coordinate_cos_hasDerivAt (h x : ℝ) :
+private theorem hasDerivAt_coordinate_cos (h x : ℝ) :
     HasDerivAt (fun x => Real.cos (x / (2 * Real.sqrt h))) (-coordinate h x / (4 * h)) x := by
   by_cases hh : 0 < h
   · have H := ((hasDerivAt_id x).div_const (2 * Real.sqrt h)).cos
@@ -223,12 +223,12 @@ private def approximateWave (m : ℕ) (h x : ℝ) : ℝ :=
   waveApproximation m h⁻¹ (coordinate h x)
 
 /-- The first derivative of the composed Hermite quasimode. -/
-private theorem approximateWave_hasDerivAt (m : ℕ) {h : ℝ} (hh : 0 < h) (x : ℝ) :
+private theorem hasDerivAt_approximateWave (m : ℕ) {h : ℝ} (hh : 0 < h) (x : ℝ) :
     HasDerivAt (approximateWave m h)
       (deriv (waveApproximation m h⁻¹ : ℝ → ℝ) (coordinate h x) *
         Real.cos (x / (2 * Real.sqrt h))) x :=
-  ((waveApproximation_hasDerivAt m h⁻¹ (coordinate h x)).differentiableAt.hasDerivAt.comp x
-    (coordinate_hasDerivAt hh x))
+  ((hasDerivAt_waveApproximation m h⁻¹ (coordinate h x)).differentiableAt.hasDerivAt.comp x
+    (hasDerivAt_coordinate hh x))
 
 /-- The second derivative of the composed Hermite quasimode. -/
 private theorem approximateWave_hasDerivAt_deriv (m : ℕ) {h : ℝ} (hh : 0 < h) (x : ℝ) :
@@ -236,10 +236,10 @@ private theorem approximateWave_hasDerivAt_deriv (m : ℕ) {h : ℝ} (hh : 0 < h
       (deriv (deriv (waveApproximation m h⁻¹ : ℝ → ℝ)) (coordinate h x) *
         Real.cos (x / (2 * Real.sqrt h)) ^ 2 -
         deriv (waveApproximation m h⁻¹ : ℝ → ℝ) (coordinate h x) * coordinate h x / (4 * h)) x := by
-  rw [funext fun y => (approximateWave_hasDerivAt m hh y).deriv]
+  rw [funext fun y => (hasDerivAt_approximateWave m hh y).deriv]
   have H := (((waveApproximation_hasDerivAt_deriv m h⁻¹
-    (coordinate h x)).differentiableAt.hasDerivAt.comp x (coordinate_hasDerivAt hh x)).mul
-      (coordinate_cos_hasDerivAt h x))
+    (coordinate h x)).differentiableAt.hasDerivAt.comp x (hasDerivAt_coordinate hh x)).mul
+      (hasDerivAt_coordinate_cos h x))
   exact H.congr_deriv (by simp only [Function.comp_apply]; ring1)
 
 /-- The composed quasimode solves the scaled Mathieu equation up to its residual. -/
@@ -287,7 +287,7 @@ private theorem waveCoefficient_left (m k : ℕ) :
       rw [ite_eq_right hnot] at h
       simp only [he, h, mul_zero]
   by_cases hm : Even m
-  · rw [ite_eq_left hm, waveCoefficient, (wave_hasDerivAt m v 0).deriv]
+  · rw [ite_eq_left hm, waveCoefficient, (hasDerivAt_wave m v 0).deriv]
     apply Finset.sum_eq_zero
     intro i hi
     have H := hProfile i hi
@@ -304,8 +304,8 @@ private theorem waveCoefficient_left (m k : ℕ) :
 private theorem approximateWave_left (m : ℕ) {h : ℝ} (hh : 0 < h) :
     if Even m then deriv (approximateWave m h) 0 = 0 else approximateWave m h 0 = 0 := by
   by_cases hm : Even m
-  · rw [ite_eq_left hm, (approximateWave_hasDerivAt m hh 0).deriv, coordinate_zero,
-      (waveApproximation_hasDerivAt m h⁻¹ 0).deriv]
+  · rw [ite_eq_left hm, (hasDerivAt_approximateWave m hh 0).deriv, coordinate_zero,
+      (hasDerivAt_waveApproximation m h⁻¹ 0).deriv]
     rw [Finset.sum_eq_zero fun k _ => by simp [show deriv (waveCoefficient m k : ℝ → ℝ) 0 = 0
       by simpa [hm] using waveCoefficient_left m k], zero_mul]
   · rw [ite_eq_right hm]
@@ -318,7 +318,7 @@ private theorem approximateWave_left (m : ℕ) {h : ℝ} (hh : 0 < h) :
 /-- The quasimode derivative vanishes at the far endpoint. -/
 private theorem approximateWave_deriv_length (m : ℕ) {h : ℝ} (hh : 0 < h) :
     deriv (approximateWave m h) (length h) = 0 := by
-  rw [(approximateWave_hasDerivAt m hh (length h)).deriv, (coordinate_length hh).2, mul_zero]
+  rw [(hasDerivAt_approximateWave m hh (length h)).deriv, (coordinate_length hh).2, mul_zero]
 
 /-- The quasimode converges pointwise to its central Hermite profile. -/
 private theorem tendsto_approximateWave (m : ℕ) (x : ℝ) :
@@ -481,7 +481,7 @@ private theorem tendsto_pairing (sine : Bool) (m : ℕ) :
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with h hh
     have hE := (basic_data (leftDirichlet m) (parameter sine m h)).2.2.1.continuous
     have hA := (show Differentiable ℝ (approximateWave m h) from fun x =>
-      (approximateWave_hasDerivAt m hh x).differentiableAt).continuous
+      (hasDerivAt_approximateWave m hh x).differentiableAt).continuous
     exact ((hE.mul hA).stronglyMeasurable.indicator measurableSet_Iic).aestronglyMeasurable
   have hBound : ∀ᶠ h in atTop, ∀ᵐ x ∂μ, ‖F h x‖ ≤ H x := by
     filter_upwards [eventually_ge_atTop (1 : ℝ), hExact] with h hh hE
@@ -573,7 +573,7 @@ private theorem pairing_residual_identity (sine : Bool) (m : ℕ) {h : ℝ} (hh 
   have hF : ODE.IsSturmLiouvilleSolution V E F :=
     (basic_data (leftDirichlet m) (parameter sine m h)).2.2
   have hQ (x : ℝ) : HasDerivAt Q (deriv Q x) x :=
-    (approximateWave_hasDerivAt m hh x).differentiableAt.hasDerivAt
+    (hasDerivAt_approximateWave m hh x).differentiableAt.hasDerivAt
   have hQ₂ (x : ℝ) : HasDerivAt (deriv Q) ((V x - A) * Q x - h⁻¹ ^ 7 * R x) x :=
     (approximateWave_hasDerivAt_deriv m hh x).differentiableAt.hasDerivAt.congr_deriv (by
       have H := approximateWave_residual m hh x

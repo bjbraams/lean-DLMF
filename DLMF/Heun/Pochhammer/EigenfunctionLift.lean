@@ -24,6 +24,8 @@ open scoped Real Topology
 
 namespace DLMF.Heun
 
+/-- The analytic solution at one agrees locally with the reflected normalized solution up to scale.
+-/
 private theorem analyticAt_one_eq_reflected_local {a q α β γ δ : ℂ} {f : ℂ → ℂ}
     (ha : 1 < ‖a‖) (hδ : ∀ n : ℕ, δ ≠ -(n : ℂ))
     (hf : AnalyticOnNhd ℂ f (Metric.ball 0 ‖a‖))
@@ -72,6 +74,7 @@ private theorem analyticAt_one_eq_reflected_local {a q α β γ δ : ℂ} {f : �
     simpa only [sub_self] using hc.tendsto 1
   simpa only [w, Function.comp_def, sub_zero, sub_sub_cancel] using h.comp_tendsto ht
 
+/-- Constant multiples preserve the Heun equation. -/
 private theorem isHeunSolutionOn_const_mul {a q α β γ δ ε c : ℂ} {w : ℂ → ℂ} {U : Set ℂ}
     (hU : IsOpen U) (hw : IsHeunSolutionOn a q α β γ δ ε w U) :
     IsHeunSolutionOn a q α β γ δ ε (fun z => c * w z) U :=
@@ -80,9 +83,11 @@ private theorem isHeunSolutionOn_const_mul {a q α β γ δ ε c : ℂ} {w : ℂ
     (fun z _ => by simpa only [zero_mul] using hasDerivAt_const z c)
     (fun z _ => hasDerivAt_const z 0) (fun _ _ => by simp) (fun _ _ => by simp) hw
 
+/-- Disk used for the normalized eigenfunction lift. -/
 private def heunEigenfunctionDisk (a : ℂ) : Set ℂ :=
   Metric.ball 0 ‖a‖ ∪ Metric.ball 1 (heunLocalRadius (1 - a))
 
+/-- Existence of compatible eigenfunction germs on two disks. -/
 private theorem exists_heunEigenfunction_on_two_disks {a q α β γ δ : ℂ}
     (ha : 1 < ‖a‖) (hδ : ∀ n : ℕ, δ ≠ -(n : ℂ)) (h : IsHeunEigenvalue01 a q α β γ δ) :
     ∃ F : ℂ → ℂ, AnalyticOnNhd ℂ F (heunEigenfunctionDisk a) ∧

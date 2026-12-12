@@ -34,7 +34,7 @@ derivatives, entireness, power series and real restrictions are in
 * `erf_sector_limit`: `erf z → 1` and `erfc z → 0` in the sector `|ph z| < π/4 - δ`
   (DLMF 7.2.4).
 * `fresnelTail_horizontal_integral`: the tail Fresnel integral (DLMF 7.2.6).
-* `goodwinStatonG_integrable`: integrability of the Goodwin–Staton kernel (DLMF 7.2.12).
+* `integrable_goodwinStatonG`: integrability of the Goodwin–Staton kernel (DLMF 7.2.12).
 * `erfc_eq_laplace`, `norm_erf_le`, `norm_erfc_le`, `norm_erfc_le_one`,
   `tendsto_erfc_zero_of_re`: Laplace form, bounds and limits of `erf` and `erfc`.
 -/
@@ -391,7 +391,7 @@ theorem fresnelTail_horizontal_integral (z : ℂ) :
 
 /-- The kernel `(fun t : ℝ => exp (-(t : ℂ)^2)/(t+z))` is integrable on `(Ioi 0)`. -/
 @[dlmf 7.2.E12]
-theorem goodwinStatonG_integrable {z : ℂ} (hz : z ∈ slitPlane) :
+theorem integrable_goodwinStatonG {z : ℂ} (hz : z ∈ slitPlane) :
     IntegrableOn (fun t : ℝ => exp (-(t : ℂ)^2)/(t+z)) (Ioi 0) := by
   obtain ⟨m, hm, hb⟩ : ∃ m : ℝ, 0 < m ∧ ∀ t : ℝ, 0 ≤ t → m ≤ ‖(t:ℂ)+z‖ := by
     rcases mem_slitPlane_iff.mp hz with h | h

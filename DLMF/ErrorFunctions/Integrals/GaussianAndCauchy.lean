@@ -59,7 +59,7 @@ theorem tendsto_goodwinStatonG_vertical {x : ℝ} (hx : 0 < x) :
     Tendsto (fun ε : ℝ => goodwinStatonG ((x:ℂ)+I*ε)) (𝓝 0) (𝓝 (goodwinStatonG x)) := by
   unfold goodwinStatonG
   refine tendsto_integral_filter_of_dominated_convergence (fun t => Real.exp (-t^2)/x)
-    (Eventually.of_forall fun ε => (goodwinStatonG_integrable (z := (x:ℂ)+I*ε)
+    (Eventually.of_forall fun ε => (integrable_goodwinStatonG (z := (x:ℂ)+I*ε)
       (Or.inl (by simpa using hx))).aestronglyMeasurable) ?_ ?_ ?_
   · refine Eventually.of_forall fun ε => (ae_restrict_iff' measurableSet_Ioi).mpr
       (ae_of_all _ fun t ht => ?_)

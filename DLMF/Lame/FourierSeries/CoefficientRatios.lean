@@ -129,7 +129,7 @@ theorem LamePolynomialType.eq_order_of_gamma_eq_zero (t : LamePolynomialType) {�
     rcases h with h | h <;> linarith
 
 /-- The order `t.order n` determines `n`. -/
-theorem LamePolynomialType.order_injective (t : LamePolynomialType) :
+theorem LamePolynomialType.injective_order (t : LamePolynomialType) :
     Function.Injective t.order := by
   intro a b h
   cases t <;> simp only [LamePolynomialType.order] at h <;> omega
@@ -301,7 +301,7 @@ theorem LamePolynomialType.tendsto_coeff_ratio (t : LamePolynomialType) {ν k : 
       have hsupp : ∀ p, n < p → c p = 0 := fun p hp => back P p (by omega) fun q hq hγ => by
         have h := t.eq_order_of_gamma_eq_zero hν hk (by omega) hγ
         rw [hn] at h
-        have := t.order_injective (Nat.cast_injective h)
+        have := t.injective_order (Nat.cast_injective h)
         omega
       subst hn
       exact hp₀ (t.eq_zero_of_eq_zero_of_lt hk0 hk1 hnm hrec0 hrec hsupp p₀)

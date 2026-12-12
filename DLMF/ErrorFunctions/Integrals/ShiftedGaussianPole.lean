@@ -25,6 +25,7 @@ open scoped Real Topology
 
 namespace DLMF.Confluent
 
+/-- Complete the square to evaluate the Gaussian half-line integral with linear tilt. -/
 private theorem integral_gaussian_exp_linear_Ioi {a η : ℝ} (ha : 0 < a) (hη : η ≤ 0) :
     ∫ w in Ioi (0 : ℝ), Real.exp (η * w - w ^ 2 / (4 * a)) =
       Real.exp (a * η ^ 2) * (Real.sqrt π * Real.sqrt a) *

@@ -41,6 +41,7 @@ open scoped Topology
 namespace DLMF.Mathieu
 
 
+/-- Integrate a cosine with integer frequency over a full period. -/
 private lemma integral_cos_intCast_mul (n : ℤ) :
     ∫ x in (0 : ℝ)..2 * Real.pi, Real.cos (n * x) = if n = 0 then 2 * Real.pi else 0 := by
   split_ifs with hn
@@ -52,6 +53,7 @@ private lemma integral_cos_intCast_mul (n : ℤ) :
       exact Real.sin_int_mul_pi _
     simp [this]
 
+/-- Orthogonality and norms of cosine modes on a full period. -/
 private lemma integral_cos_mul_cos (j k : ℕ) :
     ∫ x in (0 : ℝ)..2 * Real.pi, Real.cos (j * x) * Real.cos (k * x) =
       if j = k then (if j = 0 then 2 * Real.pi else Real.pi) else 0 := by
@@ -73,6 +75,7 @@ private lemma integral_cos_mul_cos (j k : ℕ) :
       simp [hjk, h1, h2]
   all_goals exact (Continuous.intervalIntegrable (by fun_prop) _ _)
 
+/-- Orthogonality and norms of sine modes on a full period. -/
 private lemma integral_sin_mul_sin (j k : ℕ) :
     ∫ x in (0 : ℝ)..2 * Real.pi, Real.sin (j * x) * Real.sin (k * x) =
       if j = k ∧ j ≠ 0 then Real.pi else 0 := by
@@ -189,6 +192,7 @@ private noncomputable def cellIdx (k : ℕ) (θ x : ℝ) : ℤ := ⌊(k * x - θ
 private noncomputable def cellOff (k : ℕ) (θ x : ℝ) : ℝ :=
   k * x - θ * Real.pi - cellIdx k θ x * Real.pi - Real.pi / 2
 
+/-- The phase offset lies in the centered cell of width π. -/
 private lemma cellOff_mem (k : ℕ) (θ x : ℝ) :
     -(Real.pi / 2) ≤ cellOff k θ x ∧ cellOff k θ x < Real.pi / 2 := by
   have hp := Real.pi_pos
@@ -199,15 +203,18 @@ private lemma cellOff_mem (k : ℕ) (θ x : ℝ) :
   unfold cellOff cellIdx
   constructor <;> nlinarith
 
+/-- Decompose the phase into cell index and centered offset. -/
 private lemma cellOff_eq (k : ℕ) (θ x : ℝ) :
     k * x - θ * Real.pi = cellOff k θ x + Real.pi / 2 + cellIdx k θ x * Real.pi := by
   unfold cellOff; ring
 
+/-- The absolute cosine equals the absolute sine of the cell offset. -/
 private lemma abs_cos_eq (k : ℕ) (θ x : ℝ) :
     |Real.cos (k * x - θ * Real.pi)| = |Real.sin (cellOff k θ x)| := by
   rw [cellOff_eq, Real.cos_add_int_mul_pi, Real.cos_add_pi_div_two, abs_mul, abs_neg,
     abs_neg_one_zpow, one_mul]
 
+/-- The absolute sine equals the absolute cosine of the cell offset. -/
 private lemma abs_sin_eq (k : ℕ) (θ x : ℝ) :
     |Real.sin (k * x - θ * Real.pi)| = |Real.cos (cellOff k θ x)| := by
   rw [cellOff_eq, Real.sin_add_int_mul_pi, Real.sin_add_pi_div_two, abs_mul,

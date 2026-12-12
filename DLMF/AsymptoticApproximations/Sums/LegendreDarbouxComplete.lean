@@ -16,6 +16,7 @@ import Mathlib.Analysis.Analytic.Binomial
 import DLMFMathlib.Analysis.Complex.TrigSeriesExtension
 import DLMF.OrthogonalPolynomials.Series.ClassicalGenerating
 import DLMF.OrthogonalPolynomials.Legendre
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Full Darboux coefficients and the convergent-series warning
@@ -24,6 +25,9 @@ Olver, *Asymptotics and Special Functions*, Chapter 8, §10,
 (10.02)–(10.05), pp. 312–313. The truncation is indexed
 by its final retained term, so m means m+1 terms. The complete convergent
 coefficient series sums to twice the Legendre polynomial.
+
+TauCeti's `mul_cpow_of_re_pos` factors principal powers when both factors have positive
+real part.
 -/
 
 public noncomputable section
@@ -249,14 +253,6 @@ private lemma summable_complexTerm_mul_pow {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 π
     exact summable_outer (norm_nonneg ((1 - (exp (θ * I) ^ 2)⁻¹) ^ (-1 / 2 : ℂ))) ht0 hr0
       (by linarith)
 
-/-- Principal powers are multiplicative on the open right half-plane. -/
-private lemma mul_cpow_of_re_pos {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) (c : ℂ) :
-    (a * b) ^ c = a ^ c * b ^ c := by
-  have h1 := abs_arg_lt_pi_div_two_iff.mpr (Or.inl ha)
-  have h2 := abs_arg_lt_pi_div_two_iff.mpr (Or.inl hb)
-  rw [abs_lt] at h1 h2
-  exact mul_cpow ⟨by linarith, by linarith⟩ c
-
 /-- `0 < Re(1 + z)` for `‖z‖ < 1`. -/
 private lemma re_one_add_pos {z : ℂ} (hz : ‖z‖ < 1) : 0 < (1 + z).re := by
   have := neg_le_of_abs_le (abs_re_le_norm z)
@@ -293,10 +289,10 @@ private lemma generating_factorization (θ : ℝ) {h : ℂ}
       (1 - 2 * (Real.cos θ : ℂ) * h + h ^ 2) ^ (-1 / 2 : ℂ) := by
   set u := exp (θ * I) with hudef
   have hu0 : u ≠ 0 := exp_ne_zero _
-  rw [← mul_cpow_of_re_pos hre3 (re_one_add_pos hw),
+  rw [← TauCeti.mul_cpow_of_re_pos hre3 (re_one_add_pos hw),
     show (1 - (u ^ 2)⁻¹) * (1 + (1 - h * u) / (u ^ 2 - 1)) = 1 - h * u⁻¹ by
       field_simp; ring,
-    ← mul_cpow_of_re_pos hre1 hre2]
+    ← TauCeti.mul_cpow_of_re_pos hre1 hre2]
   congr 1
   rw [ofReal_cos, Complex.cos, ← hudef, show -(θ : ℂ) * I = -(θ * I) by ring, exp_neg,
     ← hudef]

@@ -25,11 +25,14 @@ open scoped Interval Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Horizontal strip with imaginary part between a and b. -/
 private def mathieuStrip (a b : ℝ) : Set ℂ := {z | a < z.im ∧ z.im < b}
 
+/-- The horizontal strip is open. -/
 private theorem isOpen_mathieuStrip (a b : ℝ) : IsOpen (mathieuStrip a b) :=
   isOpen_Ioo.preimage Complex.continuous_im
 
+/-- Periodic holomorphic functions have equal period integrals on horizontal translates. -/
 private theorem integral_horizontal_eq_of_periodic {a b y : ℝ} {F : ℂ → ℂ}
     (hF : DifferentiableOn ℂ F (mathieuStrip a b))
     (hper : ∀ z ∈ mathieuStrip a b, F (z + π) = F z)
@@ -54,11 +57,13 @@ private theorem integral_horizontal_eq_of_periodic {a b y : ℝ} {F : ℂ → �
   rw [hV, add_sub_cancel_right] at hh
   exact (sub_eq_zero.mp hh).symm
 
+/-- The Fourier exponential is π-periodic. -/
 private theorem exp_neg_two_mul_add_pi (n : ℤ) (z : ℂ) :
     Complex.exp (-(2 * n * (z + π) * I)) = Complex.exp (-(2 * n * z * I)) := by
   rw [show -(2 * n * (z + π) * I) = -(2 * n * z * I) + (-n : ℤ) * (2 * π * I) by
     push_cast; ring, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
+/-- Express the translated Fourier integral using an exponential factor. -/
 private theorem integral_stripFourier_eq_exp_mul_horizontal {a b y : ℝ} {F : ℂ → ℂ}
     (hF : DifferentiableOn ℂ F (mathieuStrip a b))
     (hper : ∀ z ∈ mathieuStrip a b, F (z + π) = F z)
@@ -77,17 +82,20 @@ private theorem integral_stripFourier_eq_exp_mul_horizontal {a b y : ℝ} {F : �
   push_cast
   ring
 
+/-- Fourier coefficient over one real period of length π. -/
 private def stripFourierCoeff (F : ℂ → ℂ) (n : ℤ) : ℂ :=
   (1 / π : ℂ) * ∫ x in (0 : ℝ)..π, F x * Complex.exp (-(2 * n * x * I))
 
 private instance : Fact (0 < Real.pi) := ⟨Real.pi_pos⟩
 
+/-- Real coordinate formula for the Fourier character of period π. -/
 private theorem fourier_pi_coe_apply (n : ℤ) (x : ℝ) :
     fourier n (x : AddCircle π) = Complex.exp (2 * n * x * I) := by
   rw [fourier_coe_apply]
   congr 1
   field_simp [show (π : ℂ) ≠ 0 from ofReal_ne_zero.mpr Real.pi_ne_zero]
 
+/-- Horizontal integral representation of the strip coefficient. -/
 private theorem exists_stripFourier_horizontal {a b y : ℝ} {F : ℂ → ℂ}
     (hF : DifferentiableOn ℂ F (mathieuStrip a b))
     (hper : ∀ z ∈ mathieuStrip a b, F (z + π) = F z)
@@ -124,6 +132,7 @@ private theorem exists_stripFourier_horizontal {a b y : ℝ} {F : ℂ → ℂ}
   linear_combination -(1 / π : ℂ) *
     (∫ x in (0 : ℝ)..π, F (x + y * I) * Complex.exp (-(2 * n * x * I))) * he
 
+/-- Norm estimate for Fourier coefficients of period π. -/
 private theorem norm_fourierCoeff_pi_le (φ : C(AddCircle π, ℂ)) (n : ℤ) :
     ‖fourierCoeff φ n‖ ≤ ‖φ‖ := by
   rw [fourierCoeff_eq_intervalIntegral φ n 0, zero_add, norm_smul,
@@ -140,6 +149,7 @@ private theorem norm_fourierCoeff_pi_le (φ : C(AddCircle π, ℂ)) (n : ℤ) :
     _ ≤ (1 / Real.pi) * (‖φ‖ * π) := mul_le_mul_of_nonneg_left hi (by positivity)
     _ = ‖φ‖ := by field_simp
 
+/-- Summability of exponential decay over the integers. -/
 private theorem summable_exp_neg_mul_abs_int {σ : ℝ} (hσ : 0 < σ) :
     Summable fun n : ℤ => Real.exp (-(σ * |(n : ℝ)|)) := by
   have hs : Summable fun n : ℕ => Real.exp (-(σ * n)) := by
@@ -153,6 +163,7 @@ private theorem summable_exp_neg_mul_abs_int {σ : ℝ} (hσ : 0 < σ) :
   · simpa only [Int.cast_neg, Int.cast_natCast, abs_neg,
       abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _)] using hs
 
+/-- Summability of strip Fourier coefficients with exponential weights. -/
 private theorem summable_stripFourierCoeff_weight {a b l u : ℝ} {F : ℂ → ℂ}
     (hF : DifferentiableOn ℂ F (mathieuStrip a b))
     (hper : ∀ z ∈ mathieuStrip a b, F (z + π) = F z)
@@ -195,6 +206,7 @@ private theorem summable_stripFourierCoeff_weight {a b l u : ℝ} {F : ℂ → �
     exact mul_le_mul ((hψb n).trans (le_add_of_nonneg_left (norm_nonneg _))) he
       (Real.exp_pos _).le (by positivity)
 
+/-- Fourier reconstruction inside the strip. -/
 private theorem hasSum_stripFourier {a b : ℝ} {F : ℂ → ℂ}
     (hF : DifferentiableOn ℂ F (mathieuStrip a b))
     (hper : ∀ z ∈ mathieuStrip a b, F (z + π) = F z)

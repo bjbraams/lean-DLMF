@@ -101,9 +101,11 @@ theorem card_range_riemannLabelAction : Nat.card (Set.range riemannLabelAction) 
 private def riemannPairSwap : Perm (Fin 3 × Fin 2) :=
   Equiv.prodCongr (Equiv.refl (Fin 3)) (Equiv.swap 0 1)
 
+/-- Involution exchanging opposite faces of the Riemann labeling. -/
 private def oppositeFaces : Perm (Fin 6) :=
   (Equiv.permCongr riemannFaceLabelEquiv) riemannPairSwap
 
+/-- The label action commutes with the opposite face involution. -/
 private theorem commute_oppositeFaces (g : cubeSymmetries) : Commute g.val oppositeFaces := by
   apply Subgroup.mem_centralizer_singleton_iff.mp
   apply (show cubeSymmetries ≤ Subgroup.centralizer {oppositeFaces} from ?_) g.property
@@ -118,6 +120,7 @@ private theorem commute_oppositeFaces (g : cubeSymmetries) : Commute g.val oppos
     change Equiv.swap 2 3 * oppositeFaces = oppositeFaces * Equiv.swap 2 3
     decide +kernel
 
+/-- First component of the action on Riemann labels. -/
 private theorem riemannLabelAction_fst (g : cubeSymmetries) (i : Fin 3) (j : Fin 2) :
     (riemannLabelAction g (i, j)).1 = riemannPointAction g i := by
   fin_cases j
@@ -128,6 +131,7 @@ private theorem riemannLabelAction_fst (g : cubeSymmetries) (i : Fin 3) (j : Fin
     simpa [Perm.mul_apply, oppositeFaces, riemannPairSwap, Prod.map,
       riemannLabelAction, riemannPointAction] using congrArg Prod.fst hc
 
+/-- Formula for the inverse action on Riemann points. -/
 private theorem riemannPointAction_inv_apply (g : cubeSymmetries) (i : Fin 3) :
     riemannPointAction g⁻¹ (riemannPointAction g i) = i := by
   let p := riemannLabelAction g (i, 0)

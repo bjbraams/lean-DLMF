@@ -33,22 +33,30 @@ namespace DLMF.RiemannTheta
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- Real Euclidean space indexed by the finite coordinate type. -/
 private abbrev Eucl (ι : Type*) [Fintype ι] := EuclideanSpace ℝ ι
 
+/-- Express the inner product with a matrix image as a coordinate pairing. -/
 private theorem inner_toEuclideanLin_real (A : Matrix ι ι ℝ) (x y : Eucl ι) :
     ⟪x, A.toEuclideanLin y⟫ = x.ofLp ⬝ᵥ (A *ᵥ y.ofLp) := by
   simp [PiLp.inner_apply, Matrix.toEuclideanLin, Matrix.toLpLin_apply, dotProduct, mul_comm]
 
 omit [DecidableEq ι] in
+/-- Express the Euclidean inner product as a dot product. -/
 private theorem inner_euclidean_real (x y : Eucl ι) : ⟪x, y⟫ = x.ofLp ⬝ᵥ y.ofLp := by
   simp [PiLp.inner_apply, dotProduct, mul_comm]
 
+/-- Embed a real coordinate vector into complex space. -/
 private abbrev realVector (v : ι → ℝ) : ι → ℂ := fun i => (v i : ℂ)
+/-- View an integer vector as a real coordinate vector. -/
 private abbrev integerVector (n : ι → ℤ) : ι → ℝ := fun i => (n i : ℝ)
+/-- Embed a real matrix entrywise into the complex matrices. -/
 private abbrev realMatrix (A : Matrix ι ι ℝ) : Matrix ι ι ℂ := Complex.ofRealHom.mapMatrix A
 
+/-- Multiply the complex embedding of a real matrix by i. -/
 private def imaginaryMatrix (A : Matrix ι ι ℝ) : Matrix ι ι ℂ := I • realMatrix A
 
+/-- A positive definite real matrix times i belongs to the Siegel upper half-space. -/
 private theorem imaginaryMatrix_mem_siegel (A : Matrix ι ι ℝ) (hA : A.PosDef) :
     imaginaryMatrix A ∈ siegelUpperHalfSpace ι := by
   refine ⟨?_, ?_⟩
@@ -63,6 +71,7 @@ private theorem imaginaryMatrix_mem_siegel (A : Matrix ι ι ℝ) (hA : A.PosDef
     rw [h]
     exact hA
 
+/-- The inverse of iA is the complex embedding of the inverse scaled by −i. -/
 private theorem imaginaryMatrix_inv (A : Matrix ι ι ℝ) (hA : A.det ≠ 0) :
     (imaginaryMatrix A)⁻¹ = -I • realMatrix A⁻¹ := by
   apply Matrix.inv_eq_right_inv
@@ -71,10 +80,12 @@ private theorem imaginaryMatrix_inv (A : Matrix ι ι ℝ) (hA : A.det ≠ 0) :
     ← map_mul, Matrix.mul_nonsing_inv A (isUnit_iff_ne_zero.mpr hA), map_one]
 
 omit [DecidableEq ι] in
+/-- The complex embedding preserves the real dot product. -/
 private theorem realVector_dotProduct (a b : ι → ℝ) :
     realVector a ⬝ᵥ realVector b = ((a ⬝ᵥ b : ℝ) : ℂ) := by
   simp [dotProduct, Complex.ofReal_sum, Complex.ofReal_mul]
 
+/-- The complex embedding intertwines matrix action on vectors. -/
 private theorem realMatrix_mulVec (A : Matrix ι ι ℝ) (a : ι → ℝ) :
     realMatrix A *ᵥ realVector a = realVector (A *ᵥ a) := by
   funext i
@@ -82,6 +93,7 @@ private theorem realMatrix_mulVec (A : Matrix ι ι ℝ) (a : ι → ℝ) :
   push_cast
   rfl
 
+/-- Separate the Gaussian and oscillatory factors at a purely imaginary period matrix. -/
 private theorem thetaTerm_imaginaryMatrix (A : Matrix ι ι ℝ) (z : ι → ℂ) (n : ι → ℤ) :
     riemannThetaTerm z (imaginaryMatrix A) n =
       cexp (-π * ((integerVector n ⬝ᵥ (A *ᵥ integerVector n) : ℝ) : ℂ)) *
@@ -94,6 +106,7 @@ private theorem thetaTerm_imaginaryMatrix (A : Matrix ι ι ℝ) (z : ι → ℂ
   congr 1
   linear_combination (π * ((integerVector n ⬝ᵥ (A *ᵥ integerVector n) : ℝ) : ℂ)) * Complex.I_sq
 
+/-- Simplify the theta summand at an imaginary argument. -/
 private theorem thetaTerm_imaginaryVector (A : Matrix ι ι ℝ) (b : ι → ℝ) (n : ι → ℤ) :
     riemannThetaTerm (I • realVector b) (imaginaryMatrix A) n =
       cexp (-π * ((integerVector n ⬝ᵥ (A *ᵥ integerVector n) : ℝ) : ℂ) -
@@ -103,11 +116,13 @@ private theorem thetaTerm_imaginaryVector (A : Matrix ι ι ℝ) (b : ι → ℝ
   congr 1
   linear_combination (2 * π * ((integerVector n ⬝ᵥ b : ℝ) : ℂ)) * Complex.I_sq
 
+/-- Identify integer coordinate vectors with the standard Euclidean lattice. -/
 private def standardLatticeEquiv :
     (ι → ℤ) ≃ₗ[ℤ] Submodule.span ℤ (Set.range (EuclideanSpace.basisFun ι ℝ)) :=
   ((EuclideanSpace.basisFun ι ℝ).toBasis.restrictScalars ℤ).equivFun.symm
 
 omit [DecidableEq ι] in
+/-- The standard lattice equivalence preserves the integer coordinates. -/
 private theorem standardLatticeEquiv_ofLp (n : ι → ℤ) :
     (standardLatticeEquiv n : Eucl ι).ofLp = integerVector n := by
   ext i
@@ -119,6 +134,7 @@ private theorem standardLatticeEquiv_ofLp (n : ι → ℤ) :
   simp
 
 
+/-- Poisson summation for theta at an imaginary period matrix. -/
 private theorem riemannTheta_imaginary_poisson (A : Matrix ι ι ℝ) (hA : A.PosDef)
     (b : ι → ℝ) :
     riemannTheta (realVector (A⁻¹ *ᵥ b)) (imaginaryMatrix A⁻¹) =
@@ -179,12 +195,14 @@ private theorem riemannTheta_imaginary_poisson (A : Matrix ι ι ℝ) (hA : A.Po
         riemannTheta (realVector a) (imaginaryMatrix A⁻¹)) := by rw [mul_inv_cancel_left₀ hr]
     _ = _ := by rw [← hP', mul_assoc]
 
+/-- Determinant of a real matrix scaled by i. -/
 private theorem imaginaryMatrix_det (A : Matrix ι ι ℝ) :
     (-I • imaginaryMatrix A).det = (A.det : ℂ) := by
   rw [imaginaryMatrix, smul_smul, show -I * I = 1 by rw [neg_mul, Complex.I_mul_I, neg_neg],
     one_smul]
   exact (RingHom.map_det Complex.ofRealHom A).symm
 
+/-- Evaluate the determinant root on the imaginary locus. -/
 private theorem root_imaginaryMatrix {s : Matrix ι ι ℂ → ℂ}
     (hs : ContinuousOn s (siegelUpperHalfSpace ι))
     (hs2 : ∀ Ω ∈ siegelUpperHalfSpace ι, s Ω ^ 2 = (-I • Ω).det)
@@ -239,6 +257,7 @@ private theorem root_imaginaryMatrix {s : Matrix ι ι ℂ → ℂ}
     rw [hf1] at hfpos
     linarith [Real.sqrt_nonneg A.det]
 
+/-- Theta inversion on the imaginary locus. -/
 private theorem riemannTheta_inversion_imaginary {s : Matrix ι ι ℂ → ℂ}
     (hs : ContinuousOn s (siegelUpperHalfSpace ι))
     (hs2 : ∀ Ω ∈ siegelUpperHalfSpace ι, s Ω ^ 2 = (-I • Ω).det)
@@ -260,6 +279,7 @@ private theorem riemannTheta_inversion_imaginary {s : Matrix ι ι ℂ → ℂ}
   linear_combination -(π * ((b ⬝ᵥ (A⁻¹ *ᵥ b) : ℝ) : ℂ)) * Complex.I_sq
 
 
+/-- A Siegel matrix is invertible and its negative inverse lies in the same domain. -/
 private theorem inversion_mem_siegel {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegelUpperHalfSpace ι) :
     IsUnit Ω.det ∧ -Ω⁻¹ ∈ siegelUpperHalfSpace ι := by
   have hΓ : IsSymplecticBlocks (0 : Matrix ι ι ℤ) (-1) 1 0 := by
@@ -269,6 +289,7 @@ private theorem inversion_mem_siegel {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siege
   simpa [intMatrixToComplex, Matrix.map_one, Matrix.map_zero, Matrix.map_neg] using h
 
 omit [DecidableEq ι] in
+/-- Holomorphic dependence of the theta value along the parameter path. -/
 private theorem differentiableOn_theta_path {U : Set ℂ} (hU : IsOpen U)
     {z : ℂ → ι → ℂ} {Ω : ℂ → Matrix ι ι ℂ}
     (hz : DifferentiableOn ℂ z U) (hΩ : DifferentiableOn ℂ Ω U)
@@ -285,6 +306,7 @@ private theorem differentiableOn_theta_path {U : Set ℂ} (hU : IsOpen U)
   simp only [L, riemannThetaTerm, dotProduct, Matrix.mulVec]
   fun_prop
 
+/-- Holomorphic dependence of the determinant along the parameter path. -/
 private theorem differentiableOn_det_path {U : Set ℂ} {A : ℂ → Matrix ι ι ℂ}
     (hA : DifferentiableOn ℂ A U) : DifferentiableOn ℂ (fun t => (A t).det) U := by
   have h (i j : ι) : DifferentiableOn ℂ (fun t => A t i j) U :=
@@ -292,6 +314,7 @@ private theorem differentiableOn_det_path {U : Set ℂ} {A : ℂ → Matrix ι �
   simp only [Matrix.det_apply]
   fun_prop
 
+/-- Holomorphic dependence of the adjugate along the parameter path. -/
 private theorem differentiableOn_adjugate_path {U : Set ℂ} {A : ℂ → Matrix ι ι ℂ}
     (hA : DifferentiableOn ℂ A U) : DifferentiableOn ℂ (fun t => (A t).adjugate) U := by
   apply differentiableOn_pi.mpr
@@ -311,6 +334,7 @@ private theorem differentiableOn_adjugate_path {U : Set ℂ} {A : ℂ → Matrix
       differentiableOn_pi.mp (differentiableOn_pi.mp hA k) l
     simpa [Matrix.updateRow_apply, h, Ne.symm h] using hh
 
+/-- Holomorphic dependence of the matrix inverse along the parameter path. -/
 private theorem differentiableOn_inv_path {U : Set ℂ} {A : ℂ → Matrix ι ι ℂ}
     (hA : DifferentiableOn ℂ A U) (hn : ∀ t ∈ U, (A t).det ≠ 0) :
     DifferentiableOn ℂ (fun t => (A t)⁻¹) U := by
@@ -324,6 +348,7 @@ private theorem differentiableOn_inv_path {U : Set ℂ} {A : ℂ → Matrix ι �
   have hh := differentiableOn_pi.mp (differentiableOn_pi.mp hadj i) j
   simpa only [Matrix.smul_apply, smul_eq_mul, Pi.mul_def, Pi.inv_def] using (hd.inv hn).mul hh
 
+/-- A continuous square root of a nonvanishing holomorphic function is holomorphic. -/
 private theorem differentiableOn_nondegenerate_sqrt {U : Set ℂ} (hU : IsOpen U)
     {f g : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) (hg : ContinuousOn g U)
     (hs : ∀ t ∈ U, g t ^ 2 = f t) (h0 : ∀ t ∈ U, g t ≠ 0) :
@@ -345,6 +370,7 @@ private theorem differentiableOn_nondegenerate_sqrt {U : Set ℂ} (hU : IsOpen U
   ring
 
 omit [DecidableEq ι] in
+/-- Bound a real quadratic form using the absolute values of its entries. -/
 private theorem abs_quadratic_le {A : Matrix ι ι ℝ} (x : ι → ℝ) :
     |x ⬝ᵥ (A *ᵥ x)| ≤ (∑ i, ∑ j, |A i j|) * ∑ i, x i ^ 2 := by
   let N := ∑ i, x i ^ 2
@@ -365,6 +391,7 @@ private theorem abs_quadratic_le {A : Matrix ι ι ℝ} (x : ι → ℝ) :
     _ = _ := by simp only [Finset.sum_mul, N]
 
 omit [DecidableEq ι] in
+/-- Small symmetric perturbations preserve positive definiteness. -/
 private theorem matrixLine_posDef {A B : Matrix ι ι ℝ} (hB : Bᵀ = B)
     (hA : A.PosDef) {c : ℝ} (hc : 0 < c)
     (hLow : ∀ x : ι → ℝ, c * (∑ i, x i ^ 2) ≤ x ⬝ᵥ (A *ᵥ x)) {t : ℝ}
@@ -401,6 +428,7 @@ private theorem matrixLine_posDef {A B : Matrix ι ι ℝ} (hB : Bᵀ = B)
     rw [Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul]
     linarith [hLow x, mul_pos hc hN]
 
+/-- Real symmetric translations preserve the Siegel upper half-space. -/
 private theorem realLine_mem_siegel {A B : Matrix ι ι ℝ} (hA : Aᵀ = A) (hB : Bᵀ = B)
     {t : ℂ} (ht : (A + t.im • B).PosDef) :
     imaginaryMatrix A + t • realMatrix B ∈ siegelUpperHalfSpace ι := by
@@ -540,6 +568,7 @@ theorem riemannTheta_inversion {s : Matrix ι ι ℂ → ℂ}
     (hR.analyticOnNhd hU) hUconv.isPreconnected hU0 heq hU1
   simpa only [L, R, Q, hP1, hZ1] using hiden
 
+/-- Slit-plane criterion for the determinant in dimension two. -/
 private theorem det_mem_slitPlane_fin_two (M : Matrix (Fin 2) (Fin 2) ℂ)
     (ht : Mᵀ = M) (hpos : (M.map re).PosDef) : M.det ∈ slitPlane := by
   by_cases hi : M.det.im = 0
@@ -572,6 +601,7 @@ private theorem det_mem_slitPlane_fin_two (M : Matrix (Fin 2) (Fin 2) ℂ)
     nlinarith
   · exact Or.inr hi
 
+/-- Slit-plane criterion for the determinant in dimensions at most two. -/
 private theorem det_mem_slitPlane_of_card_le_two (hg : Fintype.card ι ≤ 2)
     {M : Matrix ι ι ℂ} (ht : Mᵀ = M) (hpos : (M.map re).PosDef) :
     M.det ∈ slitPlane := by
@@ -588,6 +618,7 @@ private theorem det_mem_slitPlane_of_card_le_two (hg : Fintype.card ι ≤ 2)
     · exact congrArg (Matrix.reindex e e) ht
     · exact hpos.submatrix e.symm.injective
 
+/-- The normalized Siegel determinant avoids the cut in dimensions at most two. -/
 private theorem negI_smul_det_mem_slitPlane (hg : Fintype.card ι ≤ 2)
     {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegelUpperHalfSpace ι) : (-I • Ω).det ∈ slitPlane := by
   apply det_mem_slitPlane_of_card_le_two hg
@@ -599,6 +630,7 @@ private theorem negI_smul_det_mem_slitPlane (hg : Fintype.card ι ≤ 2)
     rw [h]
     exact hΩ.2
 
+/-- Continuity of the principal determinant root on the low-dimensional Siegel domain. -/
 private theorem continuousOn_principal_root (hg : Fintype.card ι ≤ 2) :
     ContinuousOn (fun Ω : Matrix ι ι ℂ => (-I • Ω).det ^ (1 / 2 : ℂ))
       (siegelUpperHalfSpace ι) := by

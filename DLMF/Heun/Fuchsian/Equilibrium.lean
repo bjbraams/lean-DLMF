@@ -36,15 +36,18 @@ theorem stieltjes_mem_Ioo_ne {N : ℕ} {a : Fin (N + 1) → ℝ} (ha : StrictMon
       exact Fin.le_def.mpr (Nat.succ_le_of_lt (Fin.lt_def.mp (lt_of_not_ge hk)))
     exact (lt_of_lt_of_le ht.2 (ha.monotone hk')).ne
 
+/-- Product of weighted distances for the equilibrium problem. -/
 private def equilibriumProduct {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     (a γ : κ → ℝ) (x : ι → ℝ) : ℝ :=
   (∏ i, ∏ k, |x i - a k| ^ γ k) * ∏ i, ∏ j ∈ Finset.univ.erase i, |x i - x j|
 
+/-- Logarithmic interaction energy of the configuration. -/
 private def equilibriumLog {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     (a γ : κ → ℝ) (x : ι → ℝ) : ℝ :=
   (∑ i, ∑ k, γ k * Real.log (x i - a k)) +
     ∑ i, ∑ j ∈ Finset.univ.erase i, Real.log (x i - x j)
 
+/-- The distance product is positive on admissible configurations. -/
 private theorem equilibriumProduct_pos {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     {a γ : κ → ℝ} {x : ι → ℝ} (hx : Function.Injective x) (hxa : ∀ i k, x i ≠ a k) :
     0 < equilibriumProduct a γ x :=
@@ -53,6 +56,7 @@ private theorem equilibriumProduct_pos {ι κ : Type*} [Fintype ι] [Fintype κ]
     (Finset.prod_pos fun _ _ => Finset.prod_pos fun _ hj =>
       abs_pos.mpr (sub_ne_zero.mpr (hx.ne (Finset.ne_of_mem_erase hj).symm)))
 
+/-- The interaction energy is the logarithm of the distance product. -/
 private theorem equilibriumLog_eq {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     {a γ : κ → ℝ} {x : ι → ℝ} (hx : Function.Injective x) (hxa : ∀ i k, x i ≠ a k) :
     equilibriumLog a γ x = Real.log (equilibriumProduct a γ x) := by
@@ -69,6 +73,7 @@ private theorem equilibriumLog_eq {ι κ : Type*} [Fintype ι] [Fintype κ] [Dec
   simp only [equilibriumLog, Real.log_abs,
     Real.log_rpow (abs_pos.mpr (sub_ne_zero.mpr (hxa _ _)))]
 
+/-- Derivative of the logarithmic energy when one coordinate varies. -/
 private theorem hasDerivAt_equilibriumLog_update {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] {a γ : κ → ℝ} {x : ι → ℝ}
     (hx : Function.Injective x) (hxa : ∀ i k, x i ≠ a k) (i : ι) :

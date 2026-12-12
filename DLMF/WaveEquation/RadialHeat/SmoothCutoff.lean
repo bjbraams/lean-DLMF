@@ -25,6 +25,7 @@ open scoped Real ContDiff Topology
 
 namespace DLMF.WaveEquation
 
+/-- Quadratic remainder estimate for the exponential at a nonpositive argument. -/
 private theorem exp_neg_sub_one_add_le_sq {x : ℝ} (hx : 0 ≤ x) :
     0 ≤ Real.exp (-x) - 1 + x ∧ Real.exp (-x) - 1 + x ≤ x ^ 2 := by
   constructor
@@ -38,6 +39,7 @@ private theorem exp_neg_sub_one_add_le_sq {x : ℝ} (hx : 0 ≤ x) :
       _ = x ^ 2 / (1 + x) := by field_simp; ring
       _ ≤ _ := div_le_self (sq_nonneg _) (by linarith)
 
+/-- Bound for a single mode in the first-order time expansion of the heat series. -/
 private theorem norm_radialHeatTaylorSummand_le (c : ℂ) {a t r : ℝ} (ht : 0 ≤ t) :
     ‖c * heatMode a r t - c * besselJ 0 (a * r : ℝ) +
       (t : ℂ) * (((a ^ 2 : ℝ) : ℂ) * c * besselJ 0 (a * r : ℝ))‖ ≤
@@ -57,6 +59,7 @@ private theorem norm_radialHeatTaylorSummand_le (c : ℂ) {a t r : ℝ} (ht : 0 
       exact norm_besselJ_zero_real_le_one (a * r)
     _ = _ := by dsimp only [x]; ring
 
+/-- The radial heat series has a quadratic time remainder after the Laplacian correction. -/
 private theorem norm_radialHeatSeries_sub_taylor_le (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {a b : ℝ} (ha : 0 < a) (hb : b < 1)
     {φ : ℝ → ℂ} (hφ : ContDiff ℝ ∞ φ) (hs : EqOn φ 0 (Icc a b)ᶜ)
@@ -94,6 +97,7 @@ private theorem norm_radialHeatSeries_sub_taylor_le (j : ℕ → ℝ)
   exact (norm_tsum_le_tsum_norm hsV).trans ((hsV.tsum_le_tsum hbnd (hm.mul_left _)).trans_eq
     (by rw [tsum_mul_left, mul_comm]))
 
+/-- A continuous local cutoff has heat-kernel average within a constant times t² of one. -/
 private theorem exists_radialHeat_cutoff (j : ℕ → ℝ) (hj : IsPositiveBesselZeroSequence 0 j)
     {r δ : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hδ : 0 < δ) (hδ₀ : δ < r) (hδ₁ : r + δ < 1) :
     ∃ ψ : ℝ → ℝ, Continuous ψ ∧ (∀ s, ψ s ∈ Icc (0 : ℝ) 1) ∧

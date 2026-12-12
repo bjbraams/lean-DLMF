@@ -138,7 +138,7 @@ private lemma twelvefoldRel_unlabeled_labeled_iff {n k : ℕ} (f g : Fin n → F
     exact ⟨σ, 1, fun h => Labeling.noConfusion h, fun _ => rfl, by simpa using h⟩
 
 /-- The number of classes is `1` if `n ≤ k` and `0` otherwise, for injections. -/
-private lemma natCard_quot_injective {n k : ℕ} (r : {f : Fin n → Fin k // Function.Injective f} →
+private lemma injective_natCard_quot {n k : ℕ} (r : {f : Fin n → Fin k // Function.Injective f} →
     {f : Fin n → Fin k // Function.Injective f} → Prop) (hr : ∀ a b, r a b) :
     Nat.card (Quot r) = if n ≤ k then 1 else 0 := by
   split_ifs with h
@@ -625,7 +625,7 @@ theorem twelvefoldCount_LU_unrestricted {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
 @[dlmf 26.17.T1]
 theorem twelvefoldCount_LU_injective (n k : ℕ) :
     twelvefoldCount .labeled .unlabeled .injective n k = if n ≤ k then 1 else 0 := by
-  refine natCard_quot_injective _ fun a b => ?_
+  refine injective_natCard_quot _ fun a b => ?_
   obtain ⟨τ, hτ⟩ := Function.Injective.exists_perm_comp_eq a.2 b.2
   exact ⟨1, τ, fun _ => rfl, fun h => Labeling.noConfusion h, by simpa using hτ⟩
 
@@ -651,7 +651,7 @@ theorem twelvefoldCount_UU_unrestricted (n k : ℕ) :
 @[dlmf 26.17.T1]
 theorem twelvefoldCount_UU_injective (n k : ℕ) :
     twelvefoldCount .unlabeled .unlabeled .injective n k = if n ≤ k then 1 else 0 := by
-  refine natCard_quot_injective _ fun a b => ?_
+  refine injective_natCard_quot _ fun a b => ?_
   obtain ⟨τ, hτ⟩ := Function.Injective.exists_perm_comp_eq a.2 b.2
   exact ⟨1, τ, fun h => Labeling.noConfusion h, fun h => Labeling.noConfusion h, by simpa using hτ⟩
 

@@ -170,6 +170,7 @@ theorem coeff_besselZeroCorrectionSeries_le_three (ν : ℂ) :
     norm_num [largeArgumentCoefficient_succ, largeArgumentCoefficient_zero]
     ring
 
+/-- Conjugation formula for the large-argument coefficients. -/
 private theorem conj_largeArgumentCoefficient (ν : ℝ) (n : ℕ) :
     conj (largeArgumentCoefficient (ν : ℂ) n) = largeArgumentCoefficient (ν : ℂ) n := by
   induction n with
@@ -178,6 +179,7 @@ private theorem conj_largeArgumentCoefficient (ν : ℝ) (n : ℕ) :
     rw [largeArgumentCoefficient_succ]
     simp [map_div₀, map_ofNat, ih]
 
+/-- Identify the normalized Hankel series in coefficient form. -/
 private theorem normalizedHankelSeries_eq (ν : ℝ) :
     (PowerSeries.mk fun n => I ^ n * largeArgumentCoefficient ν n) =
       hankelCosineSeries ν + C I * hankelSineSeries ν := by
@@ -194,12 +196,14 @@ private theorem normalizedHankelSeries_eq (ν : ℝ) :
       conv_lhs => rw [he, pow_succ, pow_mul, I_sq, mul_comm]
     simp [hn', hI, mul_assoc]
 
+/-- Formal power series differentiation commutes with conjugation of coefficients. -/
 private theorem derivative_map_conj (F : ℂ⟦X⟧) :
     derivative (PowerSeries.map (starRingEnd ℂ) F) =
       PowerSeries.map (starRingEnd ℂ) (derivative F) := by
   ext n
   simp [coeff_derivative, map_mul]
 
+/-- Identify the formal logarithmic series with the logarithm. -/
 private theorem logSeries_eq_log : logSeries = PowerSeries.log ℂ := by
   ext n
   by_cases hn : n = 0
@@ -208,6 +212,7 @@ private theorem logSeries_eq_log : logSeries = PowerSeries.log ℂ := by
   · rw [coeff_logSeries, coeff_log, ite_eq_right hn, map_div₀, map_pow, map_neg, map_one,
       map_natCast]
 
+/-- Imaginary coefficients of the logarithm of the normalized Hankel expansion. -/
 private theorem coeff_logOf_normalizedHankelSeries_im (ν : ℝ) (n : ℕ) :
     (↑((coeff n (logOf (PowerSeries.mk fun k =>
       I ^ k * largeArgumentCoefficient ν k))).im) : ℂ) = coeff n (besselZeroPhaseSeries ν) := by
@@ -296,6 +301,7 @@ private theorem coeff_logOf_normalizedHankelSeries_im (ν : ℝ) (n : ℕ) :
       rw [← h, Nat.cast_add, Nat.cast_one, mul_div_cancel_right₀ _ hk]
   exact (hcoeff n).symm.trans (congrArg (coeff n) hEq)
 
+/-- Sign change under rescaling the Bessel zero phase series by minus one. -/
 private theorem rescale_neg_one_besselZeroPhaseSeries (ν : ℝ) :
     PowerSeries.rescale (-1) (besselZeroPhaseSeries ν) = -besselZeroPhaseSeries ν := by
   let T : ℂ⟦X⟧ := PowerSeries.mk fun n => I ^ n * largeArgumentCoefficient ν n
@@ -352,6 +358,7 @@ theorem coeff_four_besselZeroCorrectionSeries (ν : ℝ) :
   rw [hf, neg_zero] at h
   exact (mul_eq_zero.mp h).resolve_left (by norm_num)
 
+/-- Eventual formula for the imaginary logarithm of the normalized real Hankel wave. -/
 private theorem eventually_log_normalizedRealHankel_im (ν : ℝ) :
     (fun x => (Complex.log (normalizedRealHankel ν x)).im) =ᶠ[atTop]
       fun x => realHankelPhase ν x - realHankelLeadingPhase ν x := by
@@ -383,11 +390,13 @@ private theorem eventually_log_normalizedRealHankel_im (ν : ℝ) :
       ⟨(abs_lt.mp he').1, by linarith [(abs_lt.mp he').2]⟩
   rw [Complex.log_im, hF, arg_real_mul _ hr, arg_exp_mul_I, ha]
 
+/-- The reciprocal of a real variable tends to complex zero at infinity. -/
 private theorem tendsto_inv_ofReal_zero_atTop :
     Tendsto (fun x : ℝ => (x : ℂ)⁻¹) atTop (𝓝 0) := by
   have h := continuous_ofReal.continuousAt.tendsto.comp tendsto_inv_atTop_zero
   simpa only [Function.comp_def, ofReal_inv, ofReal_zero] using h
 
+/-- Power series asymptotics of the real Hankel phase after subtracting the leading phase. -/
 private theorem hasAsymptoticPowerSeries_realHankelPhase_sub_leading (ν : ℝ) :
     HasAsymptoticPowerSeries atTop (fun x : ℝ => (x : ℂ)⁻¹) (besselZeroPhaseSeries ν)
       (fun x => (↑(realHankelPhase ν x - realHankelLeadingPhase ν x : ℝ) : ℂ)) := by

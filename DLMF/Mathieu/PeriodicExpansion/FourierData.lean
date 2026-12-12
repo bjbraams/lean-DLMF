@@ -23,28 +23,36 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- The open horizontal strip of half-width c about the real axis. -/
 private def periodicStrip (c : ℝ) : Set ℂ := {z | |z.im| < c}
 
+/-- The strict imaginary-part bound defines an open strip. -/
 private theorem isOpen_periodicStrip (c : ℝ) : IsOpen (periodicStrip c) :=
   isOpen_lt Complex.continuous_im.abs continuous_const
 
+/-- The Fourier coefficient normalized by the full period 2π. -/
 private def periodicFourierCoeff (f : ℂ → ℂ) (n : ℤ) : ℂ :=
   (1 / (2 * π) : ℂ) * ∫ t in (0 : ℝ)..2 * π, f t * Complex.exp (-(n * t * I))
 
+/-- The exponential weight at absolute frequency |n| and strip width s. -/
 private def periodicFourierWeight (s : ℝ) (n : ℤ) : ℝ :=
   Real.exp (s * |(n : ℝ)|)
 
+/-- Every exponential Fourier weight is positive. -/
 private theorem periodicFourierWeight_pos (s : ℝ) (n : ℤ) :
     0 < periodicFourierWeight s n := Real.exp_pos _
 
+/-- Negating the frequency preserves the weight. -/
 private theorem periodicFourierWeight_neg (s : ℝ) (n : ℤ) :
     periodicFourierWeight s (-n) = periodicFourierWeight s n := by
   simp only [periodicFourierWeight, Int.cast_neg, abs_neg]
 
+/-- For nonnegative width the Fourier weight is at least one. -/
 private theorem periodicFourierWeight_one_le {s : ℝ} (hs : 0 ≤ s) (n : ℤ) :
     1 ≤ periodicFourierWeight s n :=
   Real.one_le_exp (mul_nonneg hs (abs_nonneg _))
 
+/-- A frequency shift costs at most the exponential weight of the shift. -/
 private theorem periodicFourierWeight_shift_le {s : ℝ} (hs : 0 ≤ s) (n k : ℤ) :
     periodicFourierWeight s n ≤ periodicFourierWeight s (n + k) * Real.exp (s * |(k : ℝ)|) := by
   rw [periodicFourierWeight, periodicFourierWeight, ← Real.exp_add, Real.exp_le_exp, ← mul_add]
@@ -52,6 +60,7 @@ private theorem periodicFourierWeight_shift_le {s : ℝ} (hs : 0 ≤ s) (n k : �
   push_cast
   simpa only [add_sub_cancel_right] using abs_sub ((n : ℝ) + k) (k : ℝ)
 
+/-- The half-width strip normalization gives the periodic Fourier weight. -/
 private theorem stripWeight_eq_periodicFourierWeight {s : ℝ} (hs : 0 ≤ s) (n : ℤ) :
     stripWeight (-s / 2) (s / 2) n = periodicFourierWeight s n := by
   unfold stripWeight periodicFourierWeight
@@ -67,6 +76,7 @@ private theorem stripWeight_eq_periodicFourierWeight {s : ℝ} (hs : 0 ≤ s) (n
     · apply Real.exp_le_exp.mpr
       nlinarith [mul_nonpos_of_nonneg_of_nonpos hs h.le]
 
+/-- Argument doubling identifies the π-periodic and 2π-periodic Fourier coefficients. -/
 private theorem stripFourierCoeff_dilation (f : ℂ → ℂ) (n : ℤ) :
     stripFourierCoeff (fun z => f (2 * z)) n = periodicFourierCoeff f n := by
   let g (t : ℝ) := f t * Complex.exp (-(n * t * I))
@@ -80,6 +90,7 @@ private theorem stripFourierCoeff_dilation (f : ℂ → ℂ) (n : ℤ) :
   field_simp
   rfl
 
+/-- Doubling maps the half-width strip into the original strip. -/
 private theorem periodic_dilation_mem {c : ℝ} {z : ℂ}
     (hz : z ∈ mathieuStrip (-c / 2) (c / 2)) : 2 * z ∈ periodicStrip c := by
   change -c / 2 < z.im ∧ z.im < c / 2 at hz
@@ -88,11 +99,13 @@ private theorem periodic_dilation_mem {c : ℝ} {z : ℂ}
   rw [him, abs_lt]
   exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
 
+/-- Doubling the argument preserves holomorphy on the narrower strip. -/
 private theorem differentiableOn_periodic_dilation {f : ℂ → ℂ} {c : ℝ}
     (hf : DifferentiableOn ℂ f (periodicStrip c)) :
     DifferentiableOn ℂ (fun z => f (2 * z)) (mathieuStrip (-c / 2) (c / 2)) :=
   hf.comp (by fun_prop) (fun _ hz => periodic_dilation_mem hz)
 
+/-- Doubling the argument converts period 2π into period π. -/
 private theorem periodic_dilation {f : ℂ → ℂ} {c : ℝ}
     (hper : ∀ z ∈ periodicStrip c, f (z + 2 * π) = f z) :
     ∀ z ∈ mathieuStrip (-c / 2) (c / 2), f (2 * (z + π)) = f (2 * z) := by
@@ -100,6 +113,8 @@ private theorem periodic_dilation {f : ℂ → ℂ} {c : ℝ}
   rw [mul_add]
   exact hper _ (periodic_dilation_mem hz)
 
+/-- Holomorphic periodic functions have absolutely summable weighted coefficients on narrower
+strips. -/
 private theorem summable_periodicFourierCoeff_weight {f : ℂ → ℂ} {c s : ℝ}
     (hs : 0 ≤ s) (hsc : s < c) (hf : DifferentiableOn ℂ f (periodicStrip c))
     (hper : ∀ z ∈ periodicStrip c, f (z + 2 * π) = f z) :
@@ -110,6 +125,7 @@ private theorem summable_periodicFourierCoeff_weight {f : ℂ → ℂ} {c s : �
       (show -c / 2 < -s / 2 by linarith) (show s / 2 < c / 2 by linarith)
       (by linarith : -s / 2 ≤ s / 2)
 
+/-- The Fourier series of a holomorphic periodic function recovers it inside the strip. -/
 private theorem hasSum_periodicFourier {f : ℂ → ℂ} {c : ℝ}
     (hf : DifferentiableOn ℂ f (periodicStrip c))
     (hper : ∀ z ∈ periodicStrip c, f (z + 2 * π) = f z) {z : ℂ} (hz : z ∈ periodicStrip c) :

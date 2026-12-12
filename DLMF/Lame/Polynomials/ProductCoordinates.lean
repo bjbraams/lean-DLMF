@@ -30,13 +30,19 @@ open Complex DLMF.Elliptic DLMF.JacobiElliptic Set Polynomial
 
 namespace DLMF.Lame
 
+namespace Real
+
+/-- The horizontal Lamé coordinate `sn²(s,k)` for real argument `s` and modulus `k`. -/
 abbrev productHorizontal (k s : ℝ) : ℝ := Real.jacobiSnOfParameter s (k ^ 2) ^ 2
+/-- The vertical Lamé coordinate `1/dn²(τ,k')` with complementary parameter `1 - k²`. -/
 abbrev productVertical (k τ : ℝ) : ℝ := (Real.jacobiDnOfParameter τ (1 - k ^ 2) ^ 2)⁻¹
 
+/-- The closed rectangle `[0,K(k)] × [0,K(k')]` for Lamé product orthogonality. -/
 abbrev productRectangle (k : ℝ) : Set (ℝ × ℝ) :=
   Icc 0 (Real.completeEllipticKOfParameter (k ^ 2)) ×ˢ
     Icc 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))
 
+/-- The open rectangle `(0,K(k)) × (0,K(k'))` for the two Lamé coordinates. -/
 abbrev productOpenRectangle (k : ℝ) : Set (ℝ × ℝ) :=
   Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2)) ×ˢ
     Ioo 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))
@@ -46,15 +52,19 @@ abbrev productOpenRectangle (k : ℝ) : Set (ℝ × ℝ) :=
 def productCoordinates (k : ℝ) (p : ℝ × ℝ) : Fin 2 → ℝ :=
   ![productHorizontal k p.1, productVertical k p.2]
 
+/-- The squared Jacobi sine is continuous on the real axis for `0 < k < 1`. -/
 lemma continuous_productHorizontal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     Continuous (productHorizontal k) := by
   exact (Real.continuous_jacobiSnOfParameter (by nlinarith : k ^ 2 < 1)).pow 2
 
+/-- For `k > 0` the reciprocal squared Jacobi delta amplitude at parameter `1 - k²` is continuous
+on the real axis. -/
 lemma continuous_productVertical {k : ℝ} (hk0 : 0 < k) : Continuous (productVertical k) := by
   have hm : 1 - k ^ 2 < 1 := by nlinarith
   exact ((Real.continuous_jacobiDnOfParameter hm).pow 2).inv₀
     (fun τ => (pow_pos (Real.jacobiDnOfParameter_pos hm τ) 2).ne')
 
+/-- The pair of Lamé coordinates is jointly continuous for fixed `0 < k < 1`. -/
 lemma continuous_productCoordinates {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     Continuous (productCoordinates k) := by
   refine continuous_pi fun i => ?_
@@ -62,6 +72,7 @@ lemma continuous_productCoordinates {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
   · exact (continuous_productHorizontal hk0 hk1).comp continuous_fst
   · exact (continuous_productVertical hk0).comp continuous_snd
 
+/-- The horizontal coordinate increases strictly on `[0,K(k)]` for `0 < k < 1`. -/
 lemma strictMonoOn_productHorizontal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     StrictMonoOn (productHorizontal k) (Icc 0 (Real.completeEllipticKOfParameter (k ^ 2))) := by
   have hm : k ^ 2 < 1 := by nlinarith
@@ -72,6 +83,7 @@ lemma strictMonoOn_productHorizontal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
   exact mul_pos (mul_pos (by norm_num) (pow_pos (jacobiSnOfParameter_pos_of_mem_Ioo hk0 hk1 hs) 1))
     (mul_pos (jacobiCnOfParameter_pos_of_mem_Ioo hk0 hk1 hs) (Real.jacobiDnOfParameter_pos hm s))
 
+/-- The vertical coordinate increases strictly on `[0,K(k')]` for `0 < k < 1`. -/
 lemma strictMonoOn_productVertical {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     StrictMonoOn (productVertical k) (Icc 0 (Real.completeEllipticKOfParameter (1 - k ^ 2))) := by
   obtain ⟨hl, hh, hsq⟩ := comodulus_mem_Ioo hk0 hk1
@@ -95,11 +107,13 @@ lemma strictMonoOn_productVertical {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
   intro x hx y hy hxy
   exact inv_strictAnti₀ (pow_pos (Real.jacobiDnOfParameter_pos hm y) 2) (hanti hx hy hxy)
 
+/-- For every real modulus and real argument the squared Jacobi sine is at most one. -/
 lemma productHorizontal_le_one {k : ℝ} (s : ℝ) : productHorizontal k s ≤ 1 := by
   nlinarith [Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq s (k ^ 2),
     sq_nonneg (Real.jacobiCnOfParameter s (k ^ 2))]
 
-lemma productVertical_one_le {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (τ : ℝ) :
+/-- For `0 < k < 1` the vertical coordinate is at least one on the real axis. -/
+lemma one_le_productVertical {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (τ : ℝ) :
     1 ≤ productVertical k τ := by
   have hm : 1 - k ^ 2 < 1 := by nlinarith
   have hd := pow_pos (Real.jacobiDnOfParameter_pos hm τ) 2
@@ -110,17 +124,7 @@ lemma productVertical_one_le {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (τ : ℝ) :
   rw [productVertical, ← one_div, le_div_iff₀ hd, one_mul]
   exact hdn
 
-lemma lameOrthWeight_eq_ofReal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (p : ℝ × ℝ) :
-    lameOrthWeight k p.1 p.2 = ((productVertical k p.2 - productHorizontal k p.1 : ℝ) : ℂ) := by
-  rw [lameOrthWeight_def, jacobiSn_K_add_I_mul hk0 hk1, jacobiSn_ofReal hk0 hk1]
-  simp only [inv_pow, ofReal_sub, ofReal_inv, ofReal_pow]
-
-lemma continuous_lameOrthWeight_uncurry {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
-    Continuous (fun p : ℝ × ℝ => lameOrthWeight k p.1 p.2) := by
-  simp only [lameOrthWeight_eq_ofReal hk0 hk1]
-  exact continuous_ofReal.comp (((continuous_productVertical hk0).comp continuous_snd).sub
-    ((continuous_productHorizontal hk0 hk1).comp continuous_fst))
-
+/-- The horizontal coordinate is strictly below one on `(0,K(k))` for `0 < k < 1`. -/
 lemma productHorizontal_lt_one {k s : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (hs : s ∈ Ioo 0 (Real.completeEllipticKOfParameter (k ^ 2))) : productHorizontal k s < 1 := by
   nlinarith [Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq s (k ^ 2),
@@ -129,7 +133,25 @@ lemma productHorizontal_lt_one {k s : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
 /-- The weight is positive in the interior of the rectangle. -/
 lemma productWeight_pos {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {p : ℝ × ℝ}
     (hp : p ∈ productOpenRectangle k) : 0 < productVertical k p.2 - productHorizontal k p.1 :=
-  sub_pos.mpr ((productHorizontal_lt_one hk0 hk1 hp.1).trans_le (productVertical_one_le hk0 hk1 _))
+  sub_pos.mpr ((productHorizontal_lt_one hk0 hk1 hp.1).trans_le (one_le_productVertical hk0 hk1 _))
+
+end Real
+
+open DLMF.Lame.Real
+
+/-- For `0 < k < 1` the Lamé orthogonality weight is the real difference of the vertical and
+horizontal coordinates, viewed in `ℂ`. -/
+lemma lameOrthWeight_eq_ofReal {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (p : ℝ × ℝ) :
+    lameOrthWeight k p.1 p.2 = ((productVertical k p.2 - productHorizontal k p.1 : ℝ) : ℂ) := by
+  rw [lameOrthWeight_def, jacobiSn_K_add_I_mul hk0 hk1, jacobiSn_ofReal hk0 hk1]
+  simp only [inv_pow, ofReal_sub, ofReal_inv, ofReal_pow]
+
+/-- The Lamé orthogonality weight is jointly continuous for fixed `0 < k < 1`. -/
+lemma continuous_lameOrthWeight_uncurry {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+    Continuous (fun p : ℝ × ℝ => lameOrthWeight k p.1 p.2) := by
+  simp only [lameOrthWeight_eq_ofReal hk0 hk1]
+  exact continuous_ofReal.comp (((continuous_productVertical hk0).comp continuous_snd).sub
+    ((continuous_productHorizontal hk0 hk1).comp continuous_fst))
 
 /-- The factor, common to a fixed type, accompanying the two polynomial evaluations. -/
 def productPrefactor (t : LamePolynomialType) (k : ℝ) (p : ℝ × ℝ) : ℂ :=
@@ -138,6 +160,7 @@ def productPrefactor (t : LamePolynomialType) (k : ℝ) (p : ℝ × ℝ) : ℂ :
   t.prefactor a k * (if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t = .scdE then jacobiSn a k else 1) *
     (t.prefactor b k * (if t = .sE ∨ t = .scE ∨ t = .sdE ∨ t = .scdE then jacobiSn b k else 1))
 
+/-- For `0 < k < 1` each Lamé type has a continuous product prefactor on the real plane. -/
 lemma continuous_productPrefactor {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) : Continuous (productPrefactor t k) := by
   let a (p : ℝ × ℝ) := (p.1 : ℂ)
@@ -232,6 +255,8 @@ lemma productPrefactor_sq_signed {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     · try simp only [show (1 - y : ℝ) = -(y - 1) by ring, mul_neg, neg_mul, neg_lt_zero]
       positivity
 
+/-- For `0 < k < 1` the Lamé product factors into its type-dependent prefactor and two evaluations
+of the same polynomial at the horizontal and vertical coordinates. -/
 lemma lameProduct_eq_prefactor_mul_eval {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     (t : LamePolynomialType) (n m : ℕ) (p : ℝ × ℝ) :
     lameProduct t n m k p.1 p.2 = productPrefactor t k p *

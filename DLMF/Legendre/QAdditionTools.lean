@@ -47,7 +47,7 @@ The complex addition theorem 14.28.1 for `Re z₁, Re z₂ > 0`, `z₁, z₂ ∉
   `zᵢ + 1 = bᵢ²`, `zᵢ - 1 = aᵢ²`, `aᵢbᵢ = sᵢ`, one has `1 + z₁z₂ - c s₁s₂ = (1+c)/4 X² + (1-c)/4 Y²`
   for `X, Y = b₁b₂ ∓ a₁a₂`, and `Re (X Ȳ) = |z₁+1||z₂+1| - |z₁-1||z₂-1| > 0`,
   `Re (XY) = 2 Re (z₁ + z₂) > 0` exclude a real nonpositive value;
-* `SecondKindAddition.coeff_differentiableOn`, `SecondKindAddition.extend`: the Fourier coefficients
+* `SecondKindAddition.differentiableOn_coeff`, `SecondKindAddition.extend`: the Fourier coefficients
   in `φ` are holomorphic in each `zᵢ` on `D`, and the identity theorem on convex half-plane pieces
   of `D` carries 14.18.4 (`AdditionTheorem.hyperbolic_coeff_eq`, at `zᵢ = cosh ξᵢ`) to all of
   `D × D` (`SecondKindAddition.complex_coeff_eq`), with `P^m_ν = (ν-m+1)_{2m} P^{-m}_ν` for every
@@ -631,7 +631,7 @@ theorem SecondKindAddition.continuousOn_joint (ν : ℂ) {z₂ : ℂ}
 
 /-- The Fourier coefficients of `t ↦ P_ν(SecondKindAddition.combinedArg z z₂ t)` are holomorphic in
 `z ∈ D`. -/
-theorem SecondKindAddition.coeff_differentiableOn (ν : ℂ) {z₂ : ℂ}
+theorem SecondKindAddition.differentiableOn_coeff (ν : ℂ) {z₂ : ℂ}
     (hz₂ : z₂ ∈ SecondKindAddition.domain) (m : ℤ) :
     DifferentiableOn ℂ (fun z =>
         AdditionTheorem.coeff (fun t => associatedP ν 0 (SecondKindAddition.combinedArg z z₂ t)) m)
@@ -846,7 +846,7 @@ theorem SecondKindAddition.complex_coeff_eq (ν : ℂ) {z₁ z₂ : ℂ}
           (fun t => associatedP ν 0 (SecondKindAddition.combinedArg z (Real.cosh ξ₂) t)) m =
         (-1:ℂ) ^ m / pochhammer (ν - m + 1) (2 * m) * associatedP ν m z *
           associatedP ν m (Real.cosh ξ₂) := fun ξ₂ h2 z hz =>
-    SecondKindAddition.extend (SecondKindAddition.coeff_differentiableOn ν (hcD ξ₂ h2) m)
+    SecondKindAddition.extend (SecondKindAddition.differentiableOn_coeff ν (hcD ξ₂ h2) m)
       ((hP.const_mul _).mul_const _)
           (fun ξ₁ h1 => SecondKindAddition.hyperbolic_coeff_eq' ν h1 h2 m) hz
   have hsym : ∀ w : ℂ, (fun t => associatedP ν 0 (SecondKindAddition.combinedArg z₁ w t)) =
@@ -857,7 +857,7 @@ theorem SecondKindAddition.complex_coeff_eq (ν : ℂ) {z₁ z₂ : ℂ}
           (fun t => associatedP ν 0 (SecondKindAddition.combinedArg w z₁ t)) m)
     (G := fun w => (-1:ℂ) ^ m / pochhammer (ν - m + 1) (2 * m) * associatedP ν m z₁ *
         associatedP ν m w)
-    (SecondKindAddition.coeff_differentiableOn ν hz₁ m) ((differentiableOn_const _).mul hP)
+    (SecondKindAddition.differentiableOn_coeff ν hz₁ m) ((differentiableOn_const _).mul hP)
     (fun ξ₂ h2 => by
       rw [← hsym]
       exact step1 ξ₂ h2 z₁ hz₁) hz₂

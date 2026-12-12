@@ -250,7 +250,7 @@ def heunLocalCoeff (a q α β γ δ : ℂ) : ℕ → ℂ
   | (j + 2) => ((heunRecurrenceQ a α β γ δ (j + 1) + q) * heunLocalCoeff a q α β γ δ (j + 1) -
       heunRecurrenceP α β (j + 1) * heunLocalCoeff a q α β γ δ j) / heunRecurrenceR a γ (j + 1)
 
-/-- The radius `min(1, |a|)` of the disk on which the Maclaurin series of `Hl` converges
+/-- The guaranteed radius `min(1, |a|)` of the disk on which the Maclaurin series of `Hl` converges
 (DLMF 31.3.1 with the singularities `1` and `a`; DLMF's standing assumption `|a| ≥ 1` makes it
 `1`, but the eight local solutions of §31.3(ii) use parameters such as `1 - a` and `1/a`). -/
 @[expose]
@@ -263,7 +263,8 @@ theorem heunLocalRadius_def (a : ℂ) :
 /-- DLMF 31.3.1: the local Heun function `Hl(a, q; α, β, γ, δ; z) = ∑_{j ≥ 0} c_j z^j`, the
 solution of Heun's equation with exponent `0` at `z = 0` normalized by `Hl(0) = 1`; here
 `ε = α + β + 1 - γ - δ`. Meaningful for `a ≠ 0`, `γ ∉ {0, -1, -2, …}` and
-`|z| < min(1, |a|)`; elsewhere the `tsum` is a junk value. -/
+`|z| < min(1, |a|)`; the series can also converge beyond this disk, for example
+when it terminates. A nonsummable series has totalized sum zero. -/
 @[expose,
   dlmf 31.3.E1]
 def heunLocal (a q α β γ δ : ℂ) (z : ℂ) : ℂ :=

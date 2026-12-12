@@ -34,20 +34,25 @@ open scoped Real Topology ComplexConjugate
 
 namespace DLMF.Airy.BesselProduct
 
+/-- Airy oscillatory kernel restricted to real arguments. -/
 private def osc (x t : ℝ) : ℂ := IntegralRepresentation.oscillatory x (t : ℂ)
 
+/-- Continuity in the real oscillation variable. -/
 private theorem continuous_osc (x : ℝ) : Continuous (osc x) :=
   (IntegralRepresentation.continuous_oscillatory x).comp continuous_ofReal
 
+/-- The real-axis kernel has unit modulus. -/
 private theorem norm_osc (x t : ℝ) : ‖osc x t‖ = 1 := by
   rw [osc, IntegralRepresentation.oscillatory_ofReal, norm_exp_ofReal_mul_I]
 
+/-- Reflection identity for the real-axis kernel. -/
 private theorem osc_neg (x t : ℝ) : osc x (-t) = conj (osc x t) := by
   unfold osc
   rw [IntegralRepresentation.oscillatory_ofReal, IntegralRepresentation.oscillatory_ofReal]
   have h : (-t) ^ 3 / 3 + x * (-t) = -(t ^ 3 / 3 + x * t) := by ring
   rw [h, ← exp_conj, ofReal_neg, neg_mul, map_mul, conj_ofReal, conj_I, mul_neg]
 
+/-- Derivative of the cubic oscillatory kernel. -/
 private theorem hasDerivAt_osc (x t : ℝ) : HasDerivAt (osc x) (I * (t ^ 2 + x : ℝ) * osc
   x t) t := by
   let Φ (t : ℝ) := t ^ 3 / 3 + x * t
@@ -65,6 +70,7 @@ private theorem hasDerivAt_osc (x t : ℝ) : HasDerivAt (osc x) (I * (t ^ 2 + x 
       Φ, osc, IntegralRepresentation.oscillatory_ofReal]
     ring
 
+/-- Derivative of the reciprocal phase slope away from stationary points. -/
 private theorem hasDerivAt_inversePhaseDerivative (x : ℝ) {t : ℝ} (ht : 0 < t ^ 2 + x) :
     HasDerivAt (fun u : ℝ => (u ^ 2 + x)⁻¹) (-(2 * t) / (t ^ 2 + x) ^ 2) t := by
   have h := ((hasDerivAt_pow 2 t).add_const x).inv ht.ne'
@@ -134,30 +140,39 @@ private theorem norm_integral_osc_le {x a b : ℝ} (hx : 0 ≤ x) (ha : 0 < a) (
       unfold g
       ring
 
+/-- Quadratic form defining the elliptical truncation. -/
 private def ellQuad (p : ℝ × ℝ) : ℝ := (p.1 + p.2) ^ 2 + 3 * (p.1 - p.2) ^ 2
 
+/-- Expanded form of the elliptical quadratic form. -/
 private theorem ellQuad_alt (u v : ℝ) : ellQuad (u, v) = 4 * (u ^ 2 - u * v + v ^ 2) := by
   unfold ellQuad
   ring
 
+/-- Coordinate exchange preserves the quadratic form. -/
 private theorem ellQuad_swap (p : ℝ × ℝ) : ellQuad p.swap = ellQuad p := by
   rcases p with ⟨u, v⟩
   simp only [ellQuad_alt, Prod.swap_prod_mk]
   ring
 
+/-- Simultaneous negation preserves the quadratic form. -/
 private theorem ellQuad_neg (u v : ℝ) : ellQuad (-u, -v) = ellQuad (u, v) := by
   simp only [ellQuad_alt]
   ring
 
+/-- Continuity of the elliptical quadratic form. -/
 private theorem continuous_ellQuad : Continuous ellQuad := by unfold ellQuad; fun_prop
 
+/-- Closed square centered at the origin. -/
 private def square (R : ℝ) : Set (ℝ × ℝ) := Icc (-R) R ×ˢ Icc (-R) R
 
+/-- Open ellipse bounded by a level set of the quadratic form. -/
 private def ellipse (R : ℝ) : Set (ℝ × ℝ) := {p | ellQuad p < R ^ 2}
 
+/-- Measurability of the elliptical truncation. -/
 private theorem measurable_ellipse (R : ℝ) : MeasurableSet (ellipse R) :=
   (isOpen_lt continuous_ellQuad continuous_const).measurableSet
 
+/-- Containment of the ellipse in the centered square. -/
 private theorem ellipse_subset_square {R : ℝ} (hR : 0 < R) : ellipse R ⊆ square R := by
   rintro ⟨u, v⟩ hp
   change ellQuad (u, v) < R ^ 2 at hp
@@ -173,9 +188,11 @@ private theorem ellipse_subset_square {R : ℝ} (hR : 0 < R) : ellipse R ⊆ squ
       nlinarith
   exact ⟨h u (h₁.trans_lt hp), h v (h₂.trans_lt hp)⟩
 
+/-- Positive horizontal slice of the tail with dominant first coordinate. -/
 private def positiveSlice (R v : ℝ) : Set ℝ :=
   Icc 0 R ∩ {u | |v| ≤ u ∧ R ^ 2 ≤ ellQuad (u, v)}
 
+/-- Compactness of the positive slice. -/
 private theorem positiveSlice_isCompact (R v : ℝ) : IsCompact (positiveSlice R v) := by
   unfold positiveSlice
   have h : Continuous (fun u : ℝ => ellQuad (u, v)) :=
@@ -183,6 +200,7 @@ private theorem positiveSlice_isCompact (R v : ℝ) : IsCompact (positiveSlice R
   apply isCompact_Icc.inter_right
   exact (isClosed_le continuous_const continuous_id).inter (isClosed_le continuous_const h)
 
+/-- The positive slice is an interval in the order sense. -/
 private theorem positiveSlice_ordConnected (R v : ℝ) : OrdConnected (positiveSlice R v) := by
   constructor
   intro a ha b hb u hu
@@ -193,6 +211,7 @@ private theorem positiveSlice_ordConnected (R v : ℝ) : OrdConnected (positiveS
   rw [ellQuad_alt, ellQuad_alt]
   nlinarith [mul_nonneg h₁ h₂]
 
+/-- The positive slice begins at least one quarter of the radius from zero. -/
 private theorem quarter_le_of_mem_positiveSlice {R v u : ℝ} (hR : 0 < R)
     (hu : u ∈ positiveSlice R v) : R / 4 ≤ u := by
   have hu₀ := hu.1.1
@@ -210,6 +229,7 @@ private theorem quarter_le_of_mem_positiveSlice {R v u : ℝ} (hR : 0 < R)
   have H := mul_pos (sub_pos.mpr h) (show 0 < R / 4 + u by positivity)
   nlinarith [sq_nonneg u]
 
+/-- Oscillatory integral estimate on a positive slice. -/
 private theorem norm_integral_positiveSlice_le {x R : ℝ} (hx : 0 ≤ x) (hR : 0 < R) (v : ℝ) :
     ‖∫ u in positiveSlice R v, osc x u‖ ≤ 32 / R ^ 2 := by
   let S := positiveSlice R v
@@ -235,9 +255,11 @@ private theorem norm_integral_positiveSlice_le {x R : ℝ} (hx : 0 ≤ x) (hR : 
     rw [he, setIntegral_empty, norm_zero]
     positivity
 
+/-- Horizontal slice of the tail with dominant absolute first coordinate. -/
 private def largeSlice (R v : ℝ) : Set ℝ :=
   Icc (-R) R ∩ {u | |v| ≤ |u| ∧ R ^ 2 ≤ ellQuad (u, v)}
 
+/-- Decompose a dominant slice into positive and reflected pieces. -/
 private theorem largeSlice_union {R v : ℝ} (hR : 0 < R) :
     largeSlice R v = positiveSlice R v ∪ (fun u : ℝ => -u) ⁻¹' positiveSlice R (-v) := by
   ext u
@@ -258,6 +280,7 @@ private theorem largeSlice_union {R v : ℝ} (hR : 0 < R) :
       exact ⟨⟨by linarith [h.1.2], h₁.trans hR.le⟩,
         by simpa only [abs_of_nonpos h₁] using h.2⟩
 
+/-- Disjointness of the positive and reflected slices. -/
 private theorem positiveSlice_neg_disjoint {R v : ℝ} (hR : 0 < R) :
     Disjoint (positiveSlice R v) ((fun u : ℝ => -u) ⁻¹' positiveSlice R (-v)) := by
   apply disjoint_left.mpr
@@ -272,6 +295,7 @@ private theorem positiveSlice_neg_disjoint {R v : ℝ} (hR : 0 < R) :
   norm_num at h
   exact hR.ne' h
 
+/-- Oscillatory integral bound for the full dominant slice. -/
 private theorem norm_integral_largeSlice_le {x R : ℝ} (hx : 0 ≤ x) (hR : 0 < R) (v : ℝ) :
     ‖∫ u in largeSlice R v, osc x u‖ ≤ 64 / R ^ 2 := by
   let S := positiveSlice R v
@@ -301,26 +325,34 @@ private theorem norm_integral_largeSlice_le {x R : ℝ} (hx : 0 ≤ x) (hR : 0 <
     (norm_integral_positiveSlice_le hx hR (-v))
   exact h.trans_eq (by ring)
 
+/-- Product of Airy oscillations in two coordinates. -/
 private def oscProduct (x : ℝ) (p : ℝ × ℝ) : ℂ := osc x p.1 * osc x p.2
 
+/-- Joint continuity of the oscillatory product. -/
 private theorem continuous_oscProduct (x : ℝ) : Continuous (oscProduct x) :=
   ((continuous_osc x).comp continuous_fst).mul ((continuous_osc x).comp continuous_snd)
 
+/-- Measurability of the closed square. -/
 private theorem measurable_square (R : ℝ) : MeasurableSet (square R) :=
   measurableSet_Icc.prod measurableSet_Icc
 
+/-- Integrability of the oscillatory product on the square. -/
 private theorem integrableOn_oscProduct_square (x R : ℝ) : IntegrableOn (oscProduct x) (square R) :=
   (continuous_oscProduct x).continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)
 
+/-- Portion of the centered square outside the ellipse. -/
 private def tailOutside (R : ℝ) : Set (ℝ × ℝ) := square R \ ellipse R
 
+/-- Part of the tail where the first coordinate dominates. -/
 private def dominantTail (R : ℝ) : Set (ℝ × ℝ) :=
   tailOutside R ∩ {p | |p.2| ≤ |p.1|}
 
+/-- Measurability of the dominant part of the tail. -/
 private theorem measurable_dominantTail (R : ℝ) : MeasurableSet (dominantTail R) :=
   ((measurable_square R).diff (measurable_ellipse R)).inter
     (isClosed_le continuous_snd.abs continuous_fst.abs).measurableSet
 
+/-- Integrate the dominant part of the tail by horizontal slices. -/
 private theorem integral_dominantTail_slice (x R : ℝ) :
     (∫ p in dominantTail R, oscProduct x p) =
       ∫ v in Icc (-R) R, osc x v * ∫ u in largeSlice R v, osc x u := by
@@ -357,6 +389,7 @@ private theorem integral_dominantTail_slice (x R : ℝ) :
         exact indicator_of_notMem (fun h => hv (by exact h.1.1.2)) _
       simp_rw [he, integral_zero]
 
+/-- Bound the integral over the dominant part of the tail. -/
 private theorem norm_integral_dominantTail_le {x R : ℝ} (hx : 0 ≤ x) (hR : 0 < R) :
     ‖∫ p in dominantTail R, oscProduct x p‖ ≤ 128 / R := by
   rw [integral_dominantTail_slice]
@@ -373,6 +406,7 @@ private theorem norm_integral_dominantTail_le {x R : ℝ} (hx : 0 ≤ x) (hR : 0
   field_simp [hR.ne']
   ring
 
+/-- The absolute coordinates are almost everywhere distinct. -/
 private theorem ae_abs_fst_ne_abs_snd :
     ∀ᵐ p : ℝ × ℝ ∂(volume : Measure (ℝ × ℝ)), |p.1| ≠ |p.2| := by
   change ∀ᵐ p : ℝ × ℝ ∂((volume : Measure ℝ).prod volume), |p.1| ≠ |p.2|
@@ -392,6 +426,7 @@ private theorem ae_abs_fst_ne_abs_snd :
     · exact hv h
     · exact hv' h
 
+/-- Symmetry doubles the contribution of the dominant tail. -/
 private theorem integral_tailOutside_eq_two (x R : ℝ) :
     (∫ p in tailOutside R, oscProduct x p) = 2 * ∫ p in dominantTail R, oscProduct x p := by
   let T := tailOutside R
@@ -439,6 +474,7 @@ private theorem integral_tailOutside_eq_two (x R : ℝ) :
     integral_add ((integrable_indicator_iff hD).mpr hiD) ((integrable_indicator_iff hE).mpr hiE),
     integral_indicator hD, integral_indicator hE, heu, two_mul]
 
+/-- Bound the difference between the elliptical and square integrals. -/
 private theorem dist_integral_ellipse_square_le {x R : ℝ} (hx : 0 ≤ x) (hR : 0 < R) :
     ‖(∫ p in ellipse R, oscProduct x p) - ∫ p in square R, oscProduct x p‖ ≤ 256 / R := by
   have hSub := ellipse_subset_square hR
@@ -455,6 +491,7 @@ private theorem dist_integral_ellipse_square_le {x R : ℝ} (hx : 0 ≤ x) (hR :
   exact (mul_le_mul_of_nonneg_left (norm_integral_dominantTail_le hx hR) (by norm_num)).trans_eq
     (by ring)
 
+/-- Limit of the symmetrically truncated Airy oscillation. -/
 private theorem tendsto_integral_osc_symm (x : ℝ) :
     Tendsto (fun R : ℝ => ∫ t in (-R)..R, osc x t) atTop (𝓝 (2 * π * airyAi x)) := by
   have H := (airyAi_cos_integral x).tendsto.const_mul 2
@@ -466,6 +503,7 @@ private theorem tendsto_integral_osc_symm (x : ℝ) :
   exact intervalIntegral.integral_congr fun t _ => (IntegralRepresentation.oscillatory_add_neg
     x t).symm
 
+/-- Limit of the product integral over expanding squares. -/
 private theorem tendsto_integral_oscProduct_square (x : ℝ) :
     Tendsto (fun R : ℝ => ∫ p in square R, oscProduct x p) atTop (𝓝 ((2 * π * airyAi x) ^ 2)) := by
   apply (tendsto_integral_osc_symm x).pow 2 |>.congr'
@@ -496,15 +534,19 @@ namespace DLMF.Airy.BesselProduct
 
 open DLMF.Core
 
+/-- Open disk used to transform the elliptical integral. -/
 private def disk (R : ℝ) : Set (ℝ × ℝ) := {p | p.1 ^ 2 + p.2 ^ 2 < R ^ 2}
 
+/-- Oscillatory kernel in the transformed disk coordinates. -/
 private def diskKernel (x : ℝ) (p : ℝ × ℝ) : ℂ :=
   exp (I * ((((p.1 ^ 2 + p.2 ^ 2) / 12 + x) * p.1 : ℝ) : ℂ))
 
+/-- Measurability of the disk. -/
 private theorem measurable_disk (R : ℝ) : MeasurableSet (disk R) := by
   apply (isOpen_lt (f := fun p : ℝ × ℝ => p.1 ^ 2 + p.2 ^ 2) (g := fun _ => R ^ 2)
     (by fun_prop) continuous_const).measurableSet
 
+/-- The disk lies inside the centered square. -/
 private theorem disk_subset_square {R : ℝ} (hR : 0 < R) : disk R ⊆ square R := by
   rintro ⟨s,t⟩ h
   change s ^ 2 + t ^ 2 < R ^ 2 at h
@@ -513,6 +555,7 @@ private theorem disk_subset_square {R : ℝ} (hR : 0 < R) : disk R ⊆ square R 
     exact abs_le.mp ((pow_lt_pow_iff_left₀ (abs_nonneg _) hR.le two_ne_zero).mp hu₂).le
   exact ⟨H s (by linarith [sq_nonneg t]), H t (by linarith [sq_nonneg s])⟩
 
+/-- Linear coordinate change recovering two variables from their sum and half-difference. -/
 private def inverseShear : (ℝ × ℝ) ≃ᵐ (ℝ × ℝ) where
   toEquiv := {
     toFun := fun p => (p.1 / 2 + p.2, p.1 / 2 - p.2)
@@ -531,9 +574,11 @@ private def inverseShear : (ℝ × ℝ) ≃ᵐ (ℝ × ℝ) where
     change Measurable (fun p : ℝ × ℝ => (p.1 + p.2, (p.1 - p.2) / 2))
     fun_prop
 
+/-- Explicit coordinates of the inverse shear. -/
 private theorem inverseShear_apply (p : ℝ × ℝ) :
     inverseShear p = (p.1 / 2 + p.2, p.1 / 2 - p.2) := rfl
 
+/-- The inverse shear preserves planar volume. -/
 private theorem measurePreserving_inverseShear :
     MeasurePreserving inverseShear volume volume := by
   let μ : Measure ℝ := volume
@@ -553,6 +598,7 @@ private theorem measurePreserving_inverseShear :
   rw [hE]
   exact h₃.comp (h₂.comp h₁)
 
+/-- Change of scale in the second coordinate of a product integral. -/
 private theorem integral_prod_scale_second (f : ℝ × ℝ → ℂ) (hf : Measurable f)
     (hi : Integrable f (volume.prod volume)) {c : ℝ} (hc : 0 < c) :
     (∫ p : ℝ × ℝ, f (p.1, c * p.2)) = (c⁻¹ : ℝ) * ∫ p : ℝ × ℝ, f p := by
@@ -579,6 +625,7 @@ private theorem integral_prod_scale_second (f : ℝ × ℝ → ℂ) (hf : Measur
     simpa only [abs_of_pos (inv_pos.mpr hc), Complex.real_smul] using
       Measure.integral_comp_mul_left (fun y : ℝ => f (x, y)) c
 
+/-- Combine the two cubic phases after the linear change of variables. -/
 private theorem phase_oscProduct (x u v : ℝ) :
     oscProduct x (u,v) =
       exp (I * ((((ellQuad (u,v) / 12 + x) * (u + v) : ℝ) : ℂ))) := by
@@ -589,6 +636,7 @@ private theorem phase_oscProduct (x u v : ℝ) :
   congr 1
   rw [mul_comm I, ← add_mul, ← ofReal_add, h]
 
+/-- Transform the elliptical product integral to a disk integral. -/
 private theorem integral_ellipse_eq_disk (x : ℝ) {R : ℝ} (hR : 0 < R) :
     (∫ p in ellipse R, oscProduct x p) =
       ((2 * Real.sqrt 3 : ℝ)⁻¹ : ℝ) * ∫ p in disk R, diskKernel x p := by
@@ -628,6 +676,7 @@ private theorem integral_ellipse_eq_disk (x : ℝ) {R : ℝ} (hR : 0 < R) :
   simp_rw [hE]
   exact integral_prod_scale_second F hFm hF hc
 
+/-- Evaluate the angular integral by the Bessel J representation. -/
 private theorem integral_angle_eq_besselJ (z : ℂ) :
     (∫ θ in (-π : ℝ)..π, exp (I * z * Real.cos θ)) = 2 * π * Complex.besselJ 0 z := by
   let f (θ : ℝ) := exp (I * z * Real.sin θ)
@@ -653,9 +702,11 @@ private theorem integral_angle_eq_besselJ (z : ℂ) :
   simp_rw [he]
   rw [hb, ← mul_assoc, mul_inv_cancel₀ hπ, one_mul]
 
+/-- Disk kernel in polar coordinates including the radial Jacobian. -/
 private def polarKernel (x : ℝ) (p : ℝ × ℝ) : ℂ :=
   (p.1 : ℂ) * exp (I * (((p.1 : ℂ)^3 / 12) + (x : ℂ) * p.1) * Real.cos p.2)
 
+/-- Identify the polar integrand after substitution. -/
 private theorem polarKernel_eq (x : ℝ) (p : ℝ × ℝ) :
     p.1 • diskKernel x (polarCoord.symm p) = polarKernel x p := by
   rcases p with ⟨r, θ⟩
@@ -669,6 +720,7 @@ private theorem polarKernel_eq (x : ℝ) (p : ℝ × ℝ) :
   congr 2
   ring
 
+/-- Express the disk integral as a radial Bessel integral. -/
 private theorem integral_disk_bessel (x : ℝ) {R : ℝ} (hR : 0 < R) :
     (∫ p in disk R, diskKernel x p) =
       (2 * π : ℂ) * ∫ r in (0 : ℝ)..R,

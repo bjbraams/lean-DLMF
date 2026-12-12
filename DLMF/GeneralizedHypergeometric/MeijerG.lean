@@ -31,7 +31,7 @@ The definitions (parameters, contours, the kernel, `meijerGLog` and `meijerG`) a
 
 ## Main results
 
-* `meijerG_contour_exists`, `meijerG_contour_integrable`: admissible contours exist and the
+* `meijerG_contour_exists`, `integrable_meijerG_contour`: admissible contours exist and the
   integrals converge in the regions stated by DLMF.
 * `meijerG_contour_independent`: the value does not depend on the contour type.
 * `meijerGLog_eq_of_value`, `analyticOnNhd_meijerGLog`,
@@ -46,43 +46,55 @@ namespace DLMF.Hypergeometric
 
 open TauCeti.Contour
 
+/-- The point of the contour plane with real coordinates `x,y`. -/
 private def contourPoint (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * I
 
+/-- The horizontal coordinate is the real part. -/
 @[simp] private theorem contourPoint_re (x y : ℝ) : (contourPoint x y).re = x := by
   simp [contourPoint]
 
+/-- The vertical coordinate is the imaginary part. -/
 @[simp] private theorem contourPoint_im (x y : ℝ) : (contourPoint x y).im = y := by
   simp [contourPoint]
 
+/-- The winding-number normalization `1/(2πi)`. -/
 private def contourIndexFactor : ℂ := (2 * (π : ℂ) * I)⁻¹
 
+/-- The winding-number normalization is nonzero. -/
 private theorem contourIndexFactor_ne_zero : contourIndexFactor ≠ 0 := by
   simp [contourIndexFactor, Real.pi_ne_zero, I_ne_zero]
 
+/-- The unnormalized Cauchy integral on a horizontal segment at height `y`. -/
 private def horizontalIndexIntegral (q : ℂ) (x X y : ℝ) : ℂ :=
   ∫ t : ℝ in x..X, (contourPoint t y - q)⁻¹
 
+/-- The unnormalized Cauchy integral on a vertical segment at abscissa `x`. -/
 private def verticalIndexIntegral (q : ℂ) (x y Y : ℝ) : ℂ :=
   I * ∫ t : ℝ in y..Y, (contourPoint x t - q)⁻¹
 
+/-- Reversing the horizontal segment negates its integral. -/
 private theorem horizontalIndexIntegral_symm (q : ℂ) (x X y : ℝ) :
     horizontalIndexIntegral q X x y = -horizontalIndexIntegral q x X y :=
   intervalIntegral.integral_symm x X
 
+/-- Reversing the vertical segment negates its integral. -/
 private theorem verticalIndexIntegral_symm (q : ℂ) (x y Y : ℝ) :
     verticalIndexIntegral q x Y y = -verticalIndexIntegral q x y Y := by
   rw [verticalIndexIntegral, intervalIntegral.integral_symm y Y, mul_neg]
   rfl
 
+/-- The integral of `dz/(z-q)` along the parametrized curve from time `a` to `b`. -/
 private def curveIndexIntegral (γ : ℝ → ℂ) (q : ℂ) (a b : ℝ) : ℂ :=
   ∫ t : ℝ in a..b, deriv γ t / (γ t - q)
 
+/-- The affine segment parametrization extracts the displacement as a scalar factor. -/
 private theorem segmentIntegral_eq_lineMap (f : ℂ → ℂ) (a b : ℂ) :
     DLMF.Core.segmentIntegral f a b =
       (b - a) • ∫ t in (0 : ℝ)..1, f (AffineMap.lineMap a b t) := by
   simp only [DLMF.Core.segmentIntegral_def, smul_eq_mul, AffineMap.lineMap_apply_module',
     real_smul, add_comm a]
 
+/-- On a horizontal segment the Cauchy integral reduces to integration in the real coordinate. -/
 private theorem segmentIntegral_eq_horizontal (q : ℂ) (x X y : ℝ) :
     DLMF.Core.segmentIntegral (fun z => (z - q)⁻¹) (contourPoint x y) (contourPoint X y) =
       horizontalIndexIntegral q x X y := by
@@ -92,6 +104,7 @@ private theorem segmentIntegral_eq_horizontal (q : ℂ) (x X y : ℝ) :
   simp only [contourPoint_re, contourPoint_im] at H
   exact H
 
+/-- On a vertical segment the Cauchy integral reduces to integration in height times `i`. -/
 private theorem segmentIntegral_eq_vertical (q : ℂ) (x y Y : ℝ) :
     DLMF.Core.segmentIntegral (fun z => (z - q)⁻¹) (contourPoint x y) (contourPoint x Y) =
       verticalIndexIntegral q x y Y := by
@@ -101,6 +114,7 @@ private theorem segmentIntegral_eq_vertical (q : ℂ) (x y Y : ℝ) :
   simp only [contourPoint_re, contourPoint_im, smul_eq_mul] at H
   exact H
 
+/-- Normalizing the curve integral gives the winding number about `q`. -/
 private theorem windingNumber_eq_factor_mul_curveIndexIntegral {γ : ℝ → ℂ} {q : ℂ}
     (hγ : ContDiff ℝ 1 γ) (hq : ∀ t : ℝ, γ t ≠ q) (a b : ℝ) :
     windingNumber γ a b q = contourIndexFactor * curveIndexIntegral γ q a b := by
@@ -110,6 +124,7 @@ private theorem windingNumber_eq_factor_mul_curveIndexIntegral {γ : ℝ → ℂ
   congr 1
   exact intervalIntegral.integral_congr fun t _ => by rw [div_eq_mul_inv, mul_comm]
 
+/-- A smooth change of parameter preserves the Cauchy integral with transformed endpoints. -/
 private theorem curveIndexIntegral_eq_reparam {γ ξ : ℝ → ℂ} {reparam : ℝ → ℝ} {a b : ℝ}
     {q : ℂ} (hγ : ContDiff ℝ 1 γ) (hξ : ContDiff ℝ 1 ξ) (hreparam : ContDiff ℝ 1 reparam)
     (hγq : ∀ t, γ t ≠ q) (hξq : ∀ t, ξ t ≠ q)
@@ -125,6 +140,7 @@ private theorem curveIndexIntegral_eq_reparam {γ ξ : ℝ → ℂ} {reparam : �
     (fun t _ => hξ.differentiable (by norm_num) t)
     (hξ.continuous_deriv le_rfl).continuousOn (fun t _ => hξq t)
 
+/-- The curve integral is additive on adjacent integrable pieces. -/
 private theorem curveIndexIntegral_add_adjacent {γ : ℝ → ℂ} {q : ℂ}
     (hγ : ContDiff ℝ 1 γ) (hq : ∀ t : ℝ, γ t ≠ q) (a b c : ℝ) :
     curveIndexIntegral γ q a b + curveIndexIntegral γ q b c =
@@ -134,6 +150,8 @@ private theorem curveIndexIntegral_add_adjacent {γ : ℝ → ℂ} {q : ℂ}
   exact intervalIntegral.integral_add_adjacent_intervals
     (H.intervalIntegrable _ _) (H.intervalIntegrable _ _)
 
+/-- For a pole between the horizontal sides and off the vertical lines the rectangle index detects
+whether its abscissa lies inside. -/
 private theorem rectangleIndex_eq (q : ℂ) {x X y Y : ℝ}
     (hx : x < X) (hy : y < Y) (hyq : y < q.im) (hqY : q.im < Y)
     (hqx : q.re ≠ x) (hqX : q.re ≠ X) :
@@ -181,20 +199,24 @@ private theorem rectangleIndex_eq (q : ℂ) {x X y Y : ℝ}
   · rw [ite_eq_right h]
     exact windingNumber_rectBoundary_eq_zero (fun hz => h (ho.mp hz))
 
+/-- A horizontal line is continuously differentiable in the real coordinate. -/
 private theorem contDiff_contourPoint_horizontal (y : ℝ) :
     ContDiff ℝ 1 (fun t : ℝ => contourPoint t y) :=
   ofRealCLM.contDiff.add contDiff_const
 
+/-- A vertical line is continuously differentiable in height. -/
 private theorem contDiff_contourPoint_vertical (x : ℝ) :
     ContDiff ℝ 1 (contourPoint x) :=
   contDiff_const.add (ofRealCLM.contDiff.mul contDiff_const)
 
+/-- Horizontal parametrization gives the horizontal index integral. -/
 private theorem curveIndexIntegral_horizontal (q : ℂ) (x X y : ℝ) :
     curveIndexIntegral (fun t : ℝ => contourPoint t y) q x X = horizontalIndexIntegral q x X y := by
   have hd (t : ℝ) : deriv (fun u : ℝ => contourPoint u y) t = 1 :=
     ((hasDerivAt_id t).ofReal_comp.add_const ((y : ℂ) * I)).deriv.trans ofReal_one
   simp only [curveIndexIntegral, horizontalIndexIntegral, hd, one_div]
 
+/-- Vertical parametrization gives the vertical index integral. -/
 private theorem curveIndexIntegral_vertical (q : ℂ) (x y Y : ℝ) :
     curveIndexIntegral (contourPoint x) q y Y = verticalIndexIntegral q x y Y := by
   have hd (t : ℝ) : deriv (contourPoint x) t = I := by
@@ -205,6 +227,7 @@ private theorem curveIndexIntegral_vertical (q : ℂ) (x y Y : ℝ) :
   simp only [curveIndexIntegral, verticalIndexIntegral, hd,
     ← intervalIntegral.integral_const_mul, div_eq_mul_inv]
 
+/-- Adjacent vertical index integrals combine when the intervening segment avoids the pole. -/
 private theorem verticalIndexIntegral_add_adjacent {q : ℂ} {x : ℝ} (hq : q.re ≠ x)
     (a b c : ℝ) : verticalIndexIntegral q x a b + verticalIndexIntegral q x b c =
       verticalIndexIntegral q x a c := by
@@ -212,19 +235,24 @@ private theorem verticalIndexIntegral_add_adjacent {q : ℂ} {x : ℝ} (hq : q.r
   exact curveIndexIntegral_add_adjacent (contDiff_contourPoint_vertical x)
     (fun t h => hq ((congrArg re h).symm.trans (contourPoint_re x t))) a b c
 
+/-- A smooth transition from zero to the identity for attaching affine contour tails. -/
 private def contourRamp (t : ℝ) : ℝ := t * Real.smoothTransition (t - 1)
 
+/-- The transition function joining the core to the tails is continuously differentiable. -/
 private theorem contDiff_contourRamp : ContDiff ℝ 1 contourRamp :=
   contDiff_id.mul (Real.smoothTransition.contDiff.comp (contDiff_id.sub contDiff_const))
 
+/-- The transition function vanishes up to time one. -/
 @[simp] private theorem contourRamp_eq_zero {t : ℝ} (ht : t ≤ 1) :
     contourRamp t = 0 := by
   simp [contourRamp, Real.smoothTransition.zero_of_nonpos (sub_nonpos.mpr ht)]
 
+/-- From time two onward the transition function is the identity. -/
 @[simp] private theorem contourRamp_eq_self {t : ℝ} (ht : 2 ≤ t) :
     contourRamp t = t := by
   simp [contourRamp, Real.smoothTransition.one_of_one_le (by linarith : 1 ≤ t - 1)]
 
+/-- The two outward unit directions of the vertical, right-loop or left-loop contour. -/
 private def contourTailDirections : MeijerContourKind → ℂ × ℂ
   | .vertical => (-I, I)
   | .rightLoop => (1, 1)
@@ -234,6 +262,7 @@ section BarnesExtension
 
 variable {m n : ℕ} {left : Fin m → ℂ} {right : Fin n → ℂ}
 
+/-- The Meijer contour obtained by attaching smooth tails to the compact Barnes curve. -/
 private def contourFromBarnes (C : BarnesContour left right) (hC : ContDiff ℝ 1 C.curve)
     (kind : MeijerContourKind) : MeijerGContour where
   path t := C.curve t + (contourTailDirections kind).1 * (contourRamp (-t) : ℂ) +
@@ -244,6 +273,7 @@ private def contourFromBarnes (C : BarnesContour left right) (hC : ContDiff ℝ 
     exact (hC.add (contDiff_const.mul hl)).add (contDiff_const.mul hh)
   kind := kind
 
+/-- Before time zero the path extends from the lower endpoint in the first tail direction. -/
 private theorem contourFromBarnes_path_left (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (kind : MeijerContourKind)
@@ -255,6 +285,7 @@ private theorem contourFromBarnes_path_left (C : BarnesContour left right)
     ofReal_zero, mul_zero, add_zero, C.lower_endpoint]
   simp [contourPoint, sub_eq_add_neg, mul_comm]
 
+/-- After time one the path extends from the upper endpoint in the second tail direction. -/
 private theorem contourFromBarnes_path_right (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1)
     (kind : MeijerContourKind)
@@ -266,6 +297,7 @@ private theorem contourFromBarnes_path_right (C : BarnesContour left right)
     C.upper_endpoint]
   simp [contourPoint, mul_comm]
 
+/-- On the unit interval the augmented path agrees with the Barnes curve. -/
 private theorem contourFromBarnes_path_center (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (kind : MeijerContourKind)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
@@ -274,6 +306,8 @@ private theorem contourFromBarnes_path_center (C : BarnesContour left right)
   simp only [contourFromBarnes, contourRamp_eq_zero ht.2, contourRamp_eq_zero hn, ofReal_zero,
     mul_zero, add_zero]
 
+/-- Attaching the prescribed tails to a constant-ended Barnes curve gives the required geometry.
+-/
 private theorem contourFromBarnes_geometry (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -288,6 +322,7 @@ private theorem contourFromBarnes_geometry (C : BarnesContour left right)
     | rw [contourFromBarnes_path_right C hC hcr _ (by linarith), contourRamp_eq_self ht]
       simp [contourTailDirections, sub_eq_add_neg]
 
+/-- A point avoided by the core and separated from the tails stays off the augmented contour. -/
 private theorem contourFromBarnes_avoids (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -311,6 +346,7 @@ private theorem contourFromBarnes_avoids (C : BarnesContour left right)
   rw [contourFromBarnes_path_center C hC kind ht]
   exact hqCore t ht
 
+/-- Avoidance on the compact Barnes core extends to the constant end pieces. -/
 private theorem barnesCurve_avoids (C : BarnesContour left right)
     (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1)
@@ -325,6 +361,8 @@ private theorem barnesCurve_avoids (C : BarnesContour left right)
     exact hq 1 ⟨zero_le_one, le_rfl⟩
   exact hq t ⟨le_of_not_ge hl, le_of_not_ge hr⟩
 
+/-- The index integral over the central interval equals the original Barnes integral of the Cauchy
+kernel. -/
 private theorem contourFromBarnes_centerIntegral (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -340,6 +378,7 @@ private theorem contourFromBarnes_centerIntegral (C : BarnesContour left right)
       rw [min_eq_left zero_le_one, max_eq_right zero_le_one] at ht
       exact contourFromBarnes_path_center C hC kind (Ioo_subset_Icc_self ht))
 
+/-- The vertical tails contribute ordinary vertical index integrals. -/
 private theorem contourFromBarnes_verticalIntegrals (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1)
@@ -377,6 +416,7 @@ private theorem contourFromBarnes_verticalIntegrals (C : BarnesContour left righ
     rw [curveIndexIntegral_vertical] at h
     simpa [reparam, contourRamp_eq_self hR] using h
 
+/-- The loop tails contribute horizontal index integrals with signed displacement. -/
 private theorem contourFromBarnes_horizontalIntegrals (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -417,6 +457,7 @@ private theorem contourFromBarnes_horizontalIntegrals (C : BarnesContour left ri
     rw [curveIndexIntegral_horizontal] at h
     simpa [reparam, contourRamp_eq_self hR] using h
 
+/-- The vertical contour closes by two horizontal segments and a vertical return. -/
 private theorem contourFromBarnes_verticalClosing (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1)
@@ -441,6 +482,7 @@ private theorem contourFromBarnes_verticalClosing (C : BarnesContour left right)
   rw [hpt, hpt, segmentIntegral_eq_horizontal, segmentIntegral_eq_vertical,
     segmentIntegral_eq_horizontal]
 
+/-- The loop contour closes by a single vertical return segment. -/
 private theorem contourFromBarnes_horizontalClosing (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -465,6 +507,8 @@ private theorem contourFromBarnes_horizontalClosing (C : BarnesContour left righ
   change L.closingIntegral _ R = _
   rw [hc, hu, hl, segmentIntegral_eq_vertical]
 
+/-- The Barnes relative index subtracts the straight baseline contribution from the core integral.
+-/
 private theorem barnesRelativeIndex_eq (C : BarnesContour left right)
     (q : ℂ) :
     barnesRelativeIndex C.curve C.baseline C.height q = contourIndexFactor *
@@ -474,6 +518,7 @@ private theorem barnesRelativeIndex_eq (C : BarnesContour left right)
     contourIndexFactor, div_eq_mul_inv, one_mul, ← intervalIntegral.integral_const_mul,
     contourPoint, mul_comm]
 
+/-- The truncated index integral splits into a lower tail, the Barnes core and an upper tail. -/
 private theorem contourFromBarnes_indexIntegral (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -489,6 +534,8 @@ private theorem contourFromBarnes_indexIntegral (C : BarnesContour left right)
     curveIndexIntegral_add_adjacent L.smooth hq (-R) 0 1,
     curveIndexIntegral_add_adjacent L.smooth hq (-R) 1 R]
 
+/-- The vertical winding adds a clockwise turn to the relative index for points right of the
+baseline. -/
 private theorem contourFromBarnes_verticalWinding (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1)
@@ -524,6 +571,7 @@ private theorem contourFromBarnes_verticalWinding (C : BarnesContour left right)
   · simp only [h, false_and, ite_false] at hRect ⊢
     linear_combination contourIndexFactor * hsum - hRect
 
+/-- The loop winding is the relative index plus the rectangular tail contribution. -/
 private theorem contourFromBarnes_horizontalWinding (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -550,6 +598,8 @@ private theorem contourFromBarnes_horizontalWinding (C : BarnesContour left righ
     verticalIndexIntegral_symm q (C.baseline + e * R) (-C.height) C.height]
   ring
 
+/-- The limiting winding equals the Barnes relative index plus the signed contribution of the
+chosen side. -/
 private theorem contourFromBarnes_tendsto_winding (C : BarnesContour left right)
     (hC : ContDiff ℝ 1 C.curve) (hcl : ∀ t : ℝ, t ≤ 0 → C.curve t = C.curve 0)
     (hcr : ∀ t : ℝ, 1 ≤ t → C.curve t = C.curve 1) (kind : MeijerContourKind)
@@ -594,6 +644,8 @@ private theorem contourFromBarnes_tendsto_winding (C : BarnesContour left right)
 
 end BarnesExtension
 
+/-- A separating Barnes curve with the required tail clearances yields an admissible Meijer
+contour. -/
 private theorem contourFromBarnes_admissible (P : MeijerGParameters) (hP : P.Valid)
     {m n : ℕ} {left : Fin m → ℂ} {right : Fin n → ℂ}
     (C : BarnesContour left right) (hC : ContDiff ℝ 1 C.curve)
@@ -702,7 +754,7 @@ theorem meijerG_converges_of_region {P : MeijerGParameters} (hP : P.Valid)
     {w : ℂ} (hw : MeijerGContourRegion P kind w) : MeijerGConvergesLog P w := by
   obtain ⟨L, hkind, hL⟩ := meijerG_contour_exists P hP kind
   have hw' : MeijerGContourRegion P L.kind w := hkind.symm ▸ hw
-  exact ⟨_, L, hL, hw', meijerG_contour_integrable hL hw', rfl⟩
+  exact ⟨_, L, hL, hw', integrable_meijerG_contour hL hw', rfl⟩
 
 /-- If an admissible convergent contour integral at `z = e^w` has value `v`, then
 `meijerGLog P w = v` (independence of the contour, DLMF §16.17). -/
@@ -772,11 +824,11 @@ theorem hasDerivAt_meijerGLog_of_contour {P : MeijerGParameters} {L : MeijerGCon
       ((2 * π * I)⁻¹ *
         ∫ t : ℝ, L.path t * (deriv L.path t * meijerGKernelLog P w (L.path t))) w := by
   have H := (integrable_and_hasDerivAt_integral_meijerContour (fun _ => 1)
-    (fun z hz => by simpa only [one_mul] using meijerG_contour_integrable hL hz) hw).2
+    (fun z hz => by simpa only [one_mul] using integrable_meijerG_contour hL hz) hw).2
   simp only [one_mul] at H
   refine (H.const_mul _).congr_of_eventuallyEq ?_
   filter_upwards [(isOpen_meijerGContourRegion P L.kind).mem_nhds hw] with z hz
-  exact meijerGLog_eq_of_value ⟨L, hL, hz, meijerG_contour_integrable hL hz, rfl⟩
+  exact meijerGLog_eq_of_value ⟨L, hL, hz, integrable_meijerG_contour hL hz, rfl⟩
 
 /-- The Meijer G function `w ↦ G(e^w)` is analytic on the open set where its contour integral
 converges, DLMF §16.17. -/
@@ -792,12 +844,14 @@ theorem analyticOnNhd_meijerGLog (P : MeijerGParameters) (hP : P.Valid) :
   exact fun z hz =>
     (hasDerivAt_meijerGLog_of_contour hL' hz).differentiableAt.differentiableWithinAt
 
+/-- The distance between points controls the change in absolute imaginary part. -/
 private theorem abs_im_le_abs_im_add_dist' (z w : ℂ) : |z.im| ≤ |w.im| + dist z w := by
   have H := abs_im_le_norm (z - w)
   rw [sub_im, ← dist_eq_norm] at H
   have h := abs_abs_sub_abs_le z.im w.im
   linarith [(le_abs_self (|z.im| - |w.im|)).trans (h.trans H)]
 
+/-- Identical Barnes curves give identical augmented contours of a fixed type. -/
 private theorem contourFromBarnes_eq_of_curve_eq {m n : ℕ}
     {left left' : Fin m → ℂ} {right right' : Fin n → ℂ}
     {C : BarnesContour left right} {D : BarnesContour left' right'}
@@ -807,25 +861,40 @@ private theorem contourFromBarnes_eq_of_curve_eq {m n : ℕ}
   congr 1
   rw [h]
 
+/-- A Meijer G contour of type `k` that remains admissible under small independent perturbations
+of the upper and lower parameters about `u` and `v`. -/
 private structure StableContour (P : MeijerGParameters) (u : Fin P.p → ℂ) (v : Fin P.q → ℂ)
     (k : MeijerContourKind) where
+  /-- The common integration contour for all nearby parameter vectors. -/
   L : MeijerGContour
+  /-- The real coordinate from which the two affine tails are measured. -/
   baseline : ℝ
+  /-- The positive vertical offset of the upper tail and its reflection. -/
   height : ℝ
+  /-- The common radius for coordinatewise changes in the parameters. -/
   radius : ℝ
+  /-- The contour has the prescribed type. -/
   kind_eq : L.kind = k
+  /-- The upper and lower offsets have strictly positive separation. -/
   height_pos : 0 < height
+  /-- The perturbation radius is strictly positive. -/
   radius_pos : 0 < radius
+  /-- For `t ≤ -2` the path follows the lower affine tail. -/
   lower : ∀ t : ℝ, t ≤ -2 →
     L.path t = contourPoint baseline (-height) + (contourTailDirections k).1 * (-(t : ℂ))
+  /-- For `t ≥ 2` the path follows the upper affine tail. -/
   upper : ∀ t : ℝ, 2 ≤ t →
     L.path t = contourPoint baseline height + (contourTailDirections k).2 * (t : ℂ)
+  /-- Within the closed polydisk the contour stays admissible and the numerator parameters have
+  imaginary parts bounded in absolute value by `height - radius`. -/
   stable : ∀ (a : Fin P.p → ℂ) (b : Fin P.q → ℂ),
     (∀ i, dist (a i) (u i) ≤ radius) → (∀ j, dist (b j) (v j) ≤ radius) →
     L.Admissible (withCoordinates P a b) ∧
       (∀ a' ∈ (List.ofFn a).take P.n, |a'.im| ≤ height - radius) ∧
       (∀ b' ∈ (List.ofFn b).take P.m, |b'.im| ≤ height - radius)
 
+/-- Valid parameters admit a contour of the prescribed type stable under nearby parameter changes.
+-/
 private theorem exists_stable_contour_ofFn (P : MeijerGParameters) (hP : P.Valid)
     (u : Fin P.p → ℂ) (v : Fin P.q → ℂ) (hu : List.ofFn u = P.a) (hv : List.ofFn v = P.b)
     (kind : MeijerContourKind) : Nonempty (StableContour P u v kind) := by
@@ -905,6 +974,7 @@ private theorem exists_stable_contour_ofFn (P : MeijerGParameters) (hP : P.Valid
       linarith [hR j, hb (Fin.castLE hP.1 j),
         abs_im_le_abs_im_add_dist' (b (Fin.castLE hP.1 j)) (v (Fin.castLE hP.1 j))]
 
+/-- The upper and lower parameter norms have a common bound in a coordinate neighborhood. -/
 private theorem coordinateNeighborhood_norm_bounds (P : MeijerGParameters)
     (x : P.Coordinates) {ε : ℝ} (hε : 0 ≤ ε) :
     ∃ M ≥ 0, ∀ y ∈ P.coordinateNeighborhood x ε,
@@ -937,24 +1007,30 @@ private theorem coordinateNeighborhood_norm_bounds (P : MeijerGParameters)
     dsimp only [M]
     linarith [H (y.2 j) (x.2 j), h₂ j]
 
+/-- The outward contour direction selected by the sign of the tail. -/
 private def tailDirection (kind : MeijerContourKind) (d : ℝ) : ℂ :=
   match kind with
   | .vertical => I * (d : ℂ)
   | .rightLoop => 1
   | .leftLoop => -1
 
+/-- Positive sign selects the upper tail direction. -/
 private theorem tailDirection_one (kind : MeijerContourKind) :
     tailDirection kind 1 = (contourTailDirections kind).2 := by
   cases kind <;> simp [tailDirection, contourTailDirections]
 
+/-- Negative sign selects the lower tail direction. -/
 private theorem tailDirection_neg_one (kind : MeijerContourKind) :
     tailDirection kind (-1) = (contourTailDirections kind).1 := by
   cases kind <;> simp [tailDirection, contourTailDirections]
 
+/-- Both affine contour directions have unit norm. -/
 private theorem norm_tailDirections (kind : MeijerContourKind) :
     ‖(contourTailDirections kind).1‖ = 1 ∧ ‖(contourTailDirections kind).2‖ = 1 := by
   cases kind <;> simp [contourTailDirections]
 
+/-- On a stable tail in the convergence region the kernel decays exponentially up to a polynomial
+uniformly in nearby parameters. -/
 private theorem StableContour.exists_uniform_kernel_tail {P : MeijerGParameters}
     {x : P.Coordinates} {kind : MeijerContourKind} (C : StableContour P x.1 x.2 kind)
     (hP : P.Valid) {w : ℂ} (hw : MeijerGContourRegion P kind w)
@@ -992,6 +1068,7 @@ private theorem StableContour.exists_uniform_kernel_tail {P : MeijerGParameters}
       ht _ (hStable y hy).1.1 (counts_withCoordinates P y.1 y.2) (hN y hy).1 (hN y hy).2
         (fun a ha => hGap a ((hStable y hy).2.1 a ha))
 
+/-- A locally affine unit-speed path has derivative of norm one. -/
 private theorem norm_deriv_eq_one_of_affine {γ : ℝ → ℂ} {t : ℝ} {a d : ℂ}
     (hd : ‖d‖ = 1) (hγ : γ =ᶠ[𝓝 t] fun s : ℝ => a + d * (s : ℂ)) :
     ‖deriv γ t‖ = 1 := by
@@ -1000,6 +1077,8 @@ private theorem norm_deriv_eq_one_of_affine {γ : ℝ → ℂ} {t : ℝ} {a d : 
       (((hasDerivAt_id t).ofReal_comp.const_mul d).const_add a)
   rw [(hD.congr_of_eventuallyEq hγ).deriv, hd]
 
+/-- The two tails of a stable contour admit integrable majorants uniform in the parameter
+neighborhood. -/
 private theorem StableContour.exists_uniform_integrand_tails {P : MeijerGParameters}
     {x : P.Coordinates} {kind : MeijerContourKind} (C : StableContour P x.1 x.2 kind)
     (hP : P.Valid) {w : ℂ} (hw : MeijerGContourRegion P kind w) :
@@ -1105,7 +1184,7 @@ theorem tendsto_meijerGLog_withCoordinates (P : MeijerGParameters) (hP : P.Valid
         κ * ∫ t : ℝ, meijerGCoordinateIntegrand P C.L w (x u) t := by
     have hR := (meijerGContourRegion_withCoordinates_iff P (x u).1 (x u).2 C.L.kind w).mpr hCw
     exact meijerGLog_eq_of_value
-      ⟨C.L, hC _ hu, hR, meijerG_contour_integrable (hC _ hu) hR, rfl⟩
+      ⟨C.L, hC _ hu, hR, integrable_meijerG_contour (hC _ hu) hR, rfl⟩
   have h₀ : x t₀ ∈ P.coordinateNeighborhood (x t₀) C.radius :=
     MeijerGParameters.mem_coordinateNeighborhood.mpr
       ⟨fun _ => by simpa only [dist_self] using C.radius_pos.le,

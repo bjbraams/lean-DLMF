@@ -29,11 +29,13 @@ open scoped Real Topology
 
 namespace DLMF.Airy.CubicProducts
 
+/-- Cube of the scaling factor in the cubic integral. -/
 private theorem scale_cube :
     (((2 : ℝ) ^ (2 / 3 : ℝ) : ℝ) : ℂ) ^ 3 = 4 := by
   rw [← ofReal_pow, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
 
+/-- Half-line Gaussian integral for a complex rate with positive real part. -/
 private theorem gaussian_factor {p : ℂ} (hp : 0 < p.re) :
     (∫ t : ℝ in Ioi 0, exp (-p * (t : ℂ)^2)) =
       (Real.sqrt π : ℂ) * p ^ (-(1 / 2) : ℂ) / 2 := by
@@ -117,6 +119,7 @@ theorem airyAi_sq_bilateral_laplace {p : ℂ} (hp : 0 < p.re) :
 
 open IntegralRepresentation
 
+/-- Real part of the kernel exponent along a vertical contour. -/
 private theorem re_kernelExponent_vertical (x c y : ℝ) :
     (((c : ℂ) + y * I) ^ 3 / 3 - (x : ℂ) * (c + y * I)).re =
       c ^ 3 / 3 - x * c - c * y ^ 2 := by
@@ -128,12 +131,14 @@ private theorem re_kernelExponent_vertical (x c y : ℝ) :
     zero_mul, mul_zero, mul_one, sub_zero, add_zero, zero_add]
   ring
 
+/-- Real part of the exponent difference on a vertical contour. -/
 private theorem re_kernelExponent_vertical_sub (x c y : ℝ) :
     (((c : ℂ) - y * I) ^ 3 / 3 - (x : ℂ) * (c - y * I)).re =
       c ^ 3 / 3 - x * c - c * y ^ 2 := by
   simpa only [ofReal_neg, neg_mul, ← sub_eq_add_neg, neg_sq] using
     re_kernelExponent_vertical x c (-y)
 
+/-- Integrability along the shifted vertical contour. -/
 private theorem integrable_shiftedVertical (x : ℝ) {c : ℝ} (hc : 0 < c) :
     Integrable (fun t : ℝ => kernel x ((c : ℂ) - t * I)) := by
   refine ((integrable_exp_neg_mul_sq hc).const_mul (Real.exp (c ^ 3 / 3 - x * c))).mono'
@@ -141,6 +146,7 @@ private theorem integrable_shiftedVertical (x : ℝ) {c : ℝ} (hc : 0 < c) :
       fun t => ?_)
   rw [kernel_def, norm_exp, re_kernelExponent_vertical_sub, sub_eq_add_neg, Real.exp_add, neg_mul]
 
+/-- Vanishing of the horizontal contributions at infinity. -/
 private theorem tendsto_shiftedHorizontal (x : ℝ) {c : ℝ} (hc : 0 < c) :
     Tendsto (fun R : ℝ => ∫ t in (0 : ℝ)..c, kernel x ((t : ℂ) - R * I)) atTop (𝓝 0) := by
   let C := Real.exp (c ^ 3 / 3 + |x| * c)
@@ -216,6 +222,7 @@ private theorem w_eq_shiftedVertical (x : ℝ) {c : ℝ} (hc : 0 < c) :
   rw [sub_zero] at h
   exact tendsto_nhds_unique hL (h.congr fun R => (he R).symm)
 
+/-- Identity obtained by shifting the real integration line. -/
 private theorem shiftedReal_eq (x : ℝ) {c : ℝ} (hc : 0 < c) :
     (∫ t in Ioi (0 : ℝ), kernel x ((c : ℂ) - t)) =
       (∫ t : ℝ in Ioi 0, exp (-(t : ℂ) ^ 3 / 3 + x * t)) +
@@ -297,9 +304,11 @@ open IntegralRepresentation
 @[expose]
 def airyCubicProduct (x : ℝ) : ℂ := airyAi x ^ 2 * (airyAi x + I * airyBi x)
 
+/-- Weighted Airy square times the cubic contour kernel. -/
 private def airyCubicFubiniKernel (δ : ℝ) (s : ℂ) (x : ℝ) : ℂ :=
   exp ((δ : ℂ) * x) * airyAi x ^ 2 * kernel x s
 
+/-- Separate the variables of the weighted cubic kernel. -/
 private theorem airyCubicFubiniKernel_factor (δ : ℝ) (s : ℂ) (x : ℝ) :
     airyCubicFubiniKernel δ s x =
       exp (s ^ 3 / 3) * (exp (((δ : ℂ) - s) * x) * airyAi x ^ 2) := by
@@ -311,12 +320,14 @@ private theorem airyCubicFubiniKernel_factor (δ : ℝ) (s : ℂ) (x : ℝ) :
     ring
   linear_combination airyAi x ^ 2 * h
 
+/-- Norm of the Laplace transform of the Airy square. -/
 private theorem airySquareLaplace_norm (p : ℂ) (x : ℝ) :
     ‖exp (p * x) * airyAi x ^ 2‖ =
       Real.exp (p.re * x) * DLMF.Airy.Real.airyAi x ^ 2 := by
   rw [norm_mul, norm_exp, re_mul_ofReal, airyAi_ofReal_eq, norm_pow, norm_real, Real.norm_eq_abs,
     sq_abs]
 
+/-- Integrate the absolute value of the weighted cubic kernel. -/
 private theorem integral_norm_airyCubicFubiniKernel (δ : ℝ) (s : ℂ) (h : s.re < δ) :
     (∫ x : ℝ, ‖airyCubicFubiniKernel δ s x‖) =
       Real.exp ((s ^ 3 / 3).re) *
@@ -345,6 +356,7 @@ private theorem integral_norm_airyCubicFubiniKernel (δ : ℝ) (s : ℂ) (h : s.
   simp_rw [hn]
   rw [integral_const_mul, hN]
 
+/-- Evaluate the inner integral using the Airy square transform. -/
 private theorem integral_airyCubicFubiniKernel (δ : ℝ) (s : ℂ) (h : s.re < δ) :
     (∫ x : ℝ, airyCubicFubiniKernel δ s x) =
       productLaplaceKernel δ s / (2 * Real.sqrt π) := by
@@ -353,6 +365,7 @@ private theorem integral_airyCubicFubiniKernel (δ : ℝ) (s : ℂ) (h : s.re < 
   rw [(airyAi_sq_bilateral_laplace hp).2, productLaplaceKernel, exp_add]
   ring
 
+/-- Joint integrability of the weighted cubic kernel. -/
 private theorem integrable_prod_airyCubicFubiniKernel {δ : ℝ} {S : ℝ → ℂ}
     (hS : Continuous S) (h : ∀ t : ℝ, 0 < t → (S t).re < δ)
     (hM : IntegrableOn (fun t : ℝ => ∫ x : ℝ, ‖airyCubicFubiniKernel δ (S t) x‖) (Ioi 0)) :
@@ -370,6 +383,7 @@ private theorem integrable_prod_airyCubicFubiniKernel {δ : ℝ} {S : ℝ → �
   simp_rw [airyCubicFubiniKernel_factor]
   exact ((airyAi_sq_bilateral_laplace hγ).1).const_mul _
 
+/-- Interchange the Airy and contour integrations. -/
 private theorem integral_airyCubicFubiniKernel_swap {δ : ℝ} {S : ℝ → ℂ}
     (h : ∀ t : ℝ, 0 < t → (S t).re < δ)
     (hI : Integrable (fun p : ℝ × ℝ => airyCubicFubiniKernel δ (S p.1) p.2)

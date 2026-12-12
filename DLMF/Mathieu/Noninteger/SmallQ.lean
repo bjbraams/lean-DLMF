@@ -44,12 +44,14 @@ private theorem sin_pi_mul_ne_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ 
 private def localCharacteristic (ν : ℂ) (p : ℂ × ℂ) : ℂ :=
   mathieuWI p.2 p.1 π - Complex.cos (π * ν)
 
+/-- The local Floquet characteristic is analytic in its parameters. -/
 private theorem analyticAt_localCharacteristic (ν : ℂ) (p : ℂ × ℂ) :
     AnalyticAt ℂ (localCharacteristic ν) p := by
   let E (p : ℂ × ℂ) : (ℂ × ℂ) × ℂ := ((p.2, p.1), π)
   have hE : AnalyticAt ℂ E p := (analyticAt_snd.prod analyticAt_fst).prod analyticAt_const
   exact ((analyticAt_fst.comp (analyticAt_mathieuWI_jet (E p))).comp hE).sub analyticAt_const
 
+/-- At zero coupling the characteristic reduces to a cosine difference. -/
 private theorem localCharacteristic_q_zero (ν s : ℂ) :
     localCharacteristic ν (0, s ^ 2) = Complex.cos (π * s) - Complex.cos (π * ν) := by
   rw [localCharacteristic, mathieuWI_q_zero rfl, mul_comm s]
@@ -113,6 +115,7 @@ private theorem exists_localMathieuRoot {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ)
 /-- The initial scale of the explicit Floquet solution. -/
 private def localFloquetScale (ν : ℂ) : ℂ := mathieuWII (ν ^ 2) 0 π
 
+/-- Nonintegrality excludes a vanishing local Floquet scale. -/
 private theorem localFloquetScale_ne_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     localFloquetScale ν ≠ 0 := by
   have h₀ : ν ≠ 0 := by simpa using (hν 0).symm
@@ -180,6 +183,7 @@ private def localFloquetCoeff (ν a q : ℂ) (n : ℤ) : ℂ :=
   (π : ℂ)⁻¹ * ∫ x in (0 : ℝ)..π,
     localFloquetSolution ν a q x * Complex.exp (-(I * (ν + 2 * n) * x))
 
+/-- The local Fourier coefficients depend continuously on the parameters. -/
 private theorem continuous_localFloquetCoeff (ν : ℂ) (n : ℤ) :
     Continuous (fun p : ℂ × ℂ => localFloquetCoeff ν p.2 p.1 n) := by
   unfold localFloquetCoeff
@@ -214,6 +218,7 @@ private theorem localFloquetCoeff_fourier {ν a q : ℂ} (hν : ∀ m : ℤ, (m 
 private def localFloquetNorm (ν a q : ℂ) : ℂ :=
   (π : ℂ)⁻¹ * ∫ x in (0 : ℝ)..π, localFloquetSolution ν a q x * localFloquetSolution ν a q (-x)
 
+/-- The quadratic Floquet normalization varies continuously. -/
 private theorem continuous_localFloquetNorm (ν : ℂ) :
     Continuous (fun p : ℂ × ℂ => localFloquetNorm ν p.2 p.1) := by
   unfold localFloquetNorm
@@ -223,6 +228,7 @@ private theorem continuous_localFloquetNorm (ν : ℂ) :
   exact (hW.comp (by fun_prop : Continuous (fun p : (ℂ × ℂ) × ℝ => (p.1, (p.2 : ℂ))))).mul
     (hW.comp (by fun_prop : Continuous (fun p : (ℂ × ℂ) × ℝ => (p.1, -(p.2 : ℂ)))))
 
+/-- The unperturbed Floquet normalization equals one. -/
 private theorem localFloquetNorm_q_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     localFloquetNorm ν (ν ^ 2) 0 = 1 := by
   have h (x : ℝ) :
@@ -234,6 +240,7 @@ private theorem localFloquetNorm_q_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ)
   have hp : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   simpa only [Complex.real_smul, mul_one] using inv_mul_cancel₀ hp
 
+/-- At zero coupling the central coefficient is one. -/
 private theorem localFloquetCoeff_q_zero_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     localFloquetCoeff ν (ν ^ 2) 0 0 = 1 := by
   rw [← localFloquetNorm_q_zero hν]
@@ -243,6 +250,7 @@ private theorem localFloquetCoeff_q_zero_zero {ν : ℂ} (hν : ∀ m : ℤ, (m 
   intro x _
   simp only [localFloquetSolution_q_zero hν, Int.cast_zero, mul_zero, add_zero, mul_neg]
 
+/-- The squared Fourier coefficients sum to the local normalization. -/
 private theorem hasSum_localFloquetCoeff_sq {ν a q : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν)
     (hc : IsMathieuCharExp a q ν) :
     HasSum (fun n => localFloquetCoeff ν a q n ^ 2) (localFloquetNorm ν a q) := by
@@ -264,15 +272,18 @@ private theorem hasSum_localFloquetCoeff_sq {ν a q : ℂ} (hν : ∀ m : ℤ, (
 private def localNormedCoeff (ν a q : ℂ) (n : ℤ) : ℂ :=
   localFloquetCoeff ν a q n / (localFloquetNorm ν a q ^ ((1 / 2 : ℂ)))
 
+/-- The normalized central coefficient starts at one. -/
 private theorem localNormedCoeff_q_zero_zero {ν : ℂ} (hν : ∀ m : ℤ, (m : ℂ) ≠ ν) :
     localNormedCoeff ν (ν ^ 2) 0 0 = 1 := by
   simp [localNormedCoeff, localFloquetCoeff_q_zero_zero hν, localFloquetNorm_q_zero hν]
 
+/-- Squaring the principal half power recovers the local normalization. -/
 private theorem localFloquetNorm_cpow_sq (ν a q : ℂ) :
     (localFloquetNorm ν a q ^ (1 / 2 : ℂ)) ^ 2 = localFloquetNorm ν a q := by
   rw [← Complex.cpow_nat_mul, show ((2 : ℕ) : ℂ) * (1 / 2) = 1 by norm_num,
     Complex.cpow_one]
 
+/-- The square root stays nonzero where the normalization avoids the cut. -/
 private theorem localFloquetNorm_cpow_ne_zero {ν a q : ℂ} (hN : 0 < (localFloquetNorm ν a q).re) :
     localFloquetNorm ν a q ^ (1 / 2 : ℂ) ≠ 0 := by
   intro hz
@@ -280,6 +291,7 @@ private theorem localFloquetNorm_cpow_ne_zero {ν a q : ℂ} (hN : 0 < (localFlo
   rw [hz, zero_pow (by decide : (2 : ℕ) ≠ 0)] at he
   simp only [← he, Complex.zero_re, lt_self_iff_false] at hN
 
+/-- The normalized coefficients vary continuously at regular parameters. -/
 private theorem continuousAt_localNormedCoeff {ν : ℂ} {p : ℂ × ℂ}
     (hN : 0 < (localFloquetNorm ν p.2 p.1).re) (n : ℤ) :
     ContinuousAt (fun p : ℂ × ℂ => localNormedCoeff ν p.2 p.1 n) p := by

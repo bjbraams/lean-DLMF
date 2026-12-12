@@ -489,7 +489,8 @@ private def hillMultiplierInitialData (Q : ℝ → ℂ) (lam s : ℂ) :
       have hu : IsHillSolution Q lam u.1 := u.2.1
       ext <;> simp [deriv_const_smul c (hu.differentiable 0)] }
 
-private theorem hillMultiplierInitialData_injective {Q : ℝ → ℂ} (hQ : Continuous Q) (lam s : ℂ) :
+/-- Initial value and slope determine a Hill multiplier solution uniquely. -/
+private theorem injective_hillMultiplierInitialData {Q : ℝ → ℂ} (hQ : Continuous Q) (lam s : ℂ) :
     Function.Injective (hillMultiplierInitialData Q lam s) := by
   intro u v h
   apply Subtype.ext
@@ -499,13 +500,13 @@ private theorem hillMultiplierInitialData_injective {Q : ℝ → ℂ} (hQ : Cont
 private lemma finite_hillMultiplierSolutions {Q : ℝ → ℂ} (hQ : Continuous Q) (lam s : ℂ) :
     Module.Finite ℂ (hillMultiplierSolutions Q lam s) :=
   Module.Finite.of_injective (hillMultiplierInitialData Q lam s)
-    (hillMultiplierInitialData_injective hQ lam s)
+    (injective_hillMultiplierInitialData hQ lam s)
 
 /-- At most two independent initial data can satisfy the multiplier condition. -/
 private theorem finrank_hillMultiplierSolutions_le_two {Q : ℝ → ℂ} (hQ : Continuous Q)
     (lam s : ℂ) : Module.finrank ℂ (hillMultiplierSolutions Q lam s) ≤ 2 := by
   simpa using LinearMap.finrank_le_finrank_of_injective
-    (hillMultiplierInitialData_injective hQ lam s)
+    (injective_hillMultiplierInitialData hQ lam s)
 
 /-- The Hill discriminant is real at real eigenvalue parameters. -/
 private lemma ofReal_re_hillDiscriminant {Q : ℝ → ℝ} (hQ : Continuous Q) (t : ℝ) :
@@ -586,6 +587,8 @@ private lemma hillDiscriminant_levelSet_infinite_finite_Iic {Q : ℝ → ℝ}
 private def hillEigenMultiplicity (Q : ℝ → ℝ) (s : ℂ) (x : ℝ) : ℕ :=
   Module.finrank ℂ (hillMultiplierSolutions (fun y => (Q y : ℂ)) x s)
 
+/-- The multiplier spectrum is the level set where the discriminant equals twice the multiplier.
+-/
 private theorem support_hillEigenMultiplicity {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {s : ℂ} (hs : s = 1 ∨ s = -1) :
     Function.support (hillEigenMultiplicity Q s) =

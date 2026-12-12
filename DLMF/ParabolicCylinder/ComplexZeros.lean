@@ -50,20 +50,26 @@ def pcfZeroLambda (a : ℝ) (s : ℕ) : ℂ :=
 
 /-! ### The logarithmic equation -/
 
+/-- Half the principal logarithm of twice the argument plus the rotation angle times i. -/
 private def zeroLog (t : ℝ) (x : ℂ) : ℂ := log (2 * x) / 2 + t * I
 
+/-- Rotated square root defined by exponentiating the chosen logarithm. -/
 private def zeroArg (t : ℝ) (x : ℂ) : ℂ := exp (zeroLog t x)
 
+/-- The exponential defining the rotated argument never vanishes. -/
 private theorem zeroArg_ne_zero (t : ℝ) (x : ℂ) : zeroArg t x ≠ 0 :=
   exp_ne_zero _
 
+/-- Doubling a point in the right half-plane gives a nonzero complex number. -/
 private theorem two_mul_ne_zero_of_re_pos {x : ℂ} (hx : 0 < x.re) : 2 * x ≠ 0 :=
   mul_ne_zero two_ne_zero fun h => by simp [h] at hx
 
+/-- Imaginary part of the logarithm in terms of the principal argument. -/
 private theorem zeroLog_im {x : ℂ} (t : ℝ) :
     (zeroLog t x).im = arg (2 * x) / 2 + t := by
   simp [zeroLog, Complex.div_ofNat_im, Complex.log_im]
 
+/-- Bounds on the imaginary part that keep the logarithm on the chosen branch. -/
 private theorem zeroLog_im_bounds {x : ℂ} (hx : 0 < x.re) {t : ℝ} (ht : |t| ≤ π / 4) :
     -(π / 2) < (zeroLog t x).im ∧ (zeroLog t x).im < π / 2 := by
   have ha : |arg (2 * x)| < π / 2 := abs_arg_lt_pi_div_two_iff.mpr (Or.inl (by simp [hx]))
@@ -72,6 +78,7 @@ private theorem zeroLog_im_bounds {x : ℂ} (hx : 0 < x.re) {t : ℝ} (ht : |t| 
   rw [zeroLog_im]
   constructor <;> linarith
 
+/-- Squaring the rotated argument doubles the rotation angle. -/
 private theorem zeroArg_sq {x : ℂ} (hx : 0 < x.re) (t : ℝ) :
     zeroArg t x ^ 2 = 2 * x * exp (2 * t * I) := by
   rw [zeroArg, ← Complex.exp_nat_mul]
@@ -79,18 +86,21 @@ private theorem zeroArg_sq {x : ℂ} (hx : 0 < x.re) (t : ℝ) :
   rw [show 2 * zeroLog t x = log (2 * x) + 2 * t * I by unfold zeroLog; ring,
     Complex.exp_add, Complex.exp_log (two_mul_ne_zero_of_re_pos hx)]
 
+/-- A rotation by −π/4 gives the square −2ix. -/
 private theorem zeroArg_sq_neg {x : ℂ} (hx : 0 < x.re) :
     zeroArg (-(π / 4)) x ^ 2 = -(2 * I * x) := by
   rw [zeroArg_sq hx, show 2 * ((-(π / 4) : ℝ) : ℂ) * I = -(π / 2 * I) by push_cast; ring,
     Complex.exp_neg, Complex.exp_pi_div_two_mul_I, Complex.inv_I]
   ring
 
+/-- A rotation by π/4 gives the square 2ix. -/
 private theorem zeroArg_sq_pos {x : ℂ} (hx : 0 < x.re) :
     zeroArg (π / 4) x ^ 2 = 2 * I * x := by
   rw [zeroArg_sq hx, show 2 * ((π / 4 : ℝ) : ℂ) * I = π / 2 * I by push_cast; ring,
     Complex.exp_pi_div_two_mul_I]
   ring
 
+/-- Adding an angle multiplies the argument by the corresponding phase. -/
 private theorem zeroArg_rotation (t u : ℝ) (x : ℂ) :
     zeroArg (t + u) x = exp (u * I) * zeroArg t x := by
   rw [zeroArg, zeroArg, ← Complex.exp_add]
@@ -99,6 +109,7 @@ private theorem zeroArg_rotation (t u : ℝ) (x : ℂ) :
   push_cast
   ring
 
+/-- Principal square-root formula for rotation by 3π/4. -/
 private theorem zeroArg_three_quarters {x : ℂ} (hx : 0 < x.re) :
     zeroArg (3 * π / 4) x = exp (3 * π * I / 4) * (2 * x) ^ (1 / 2 : ℂ) := by
   rw [Complex.cpow_def_of_ne_zero (two_mul_ne_zero_of_re_pos hx), zeroArg, zeroLog,
@@ -106,6 +117,7 @@ private theorem zeroArg_three_quarters {x : ℂ} (hx : 0 < x.re) :
   rw [show log (2 * x) * (1 / 2) = log (2 * x) / 2 by ring,
     show (((3 * π / 4 : ℝ) : ℂ) * I) = 3 * π * I / 4 by push_cast; ring]
 
+/-- Rotation by 3π/4 puts the square root in the upper half-plane. -/
 private theorem zeroArg_three_quarters_im_pos {x : ℂ} (hx : 0 < x.re) :
     0 < (zeroArg (3 * π / 4) x).im := by
   have ha : |arg (2 * x)| < π / 2 := abs_arg_lt_pi_div_two_iff.mpr (Or.inl (by simp [hx]))
@@ -115,9 +127,11 @@ private theorem zeroArg_three_quarters_im_pos {x : ℂ} (hx : 0 < x.re) :
   exact mul_pos (Real.exp_pos _) (Real.sin_pos_of_pos_of_lt_pi (by linarith [Real.pi_pos])
     (by linarith))
 
+/-- Normalized parabolic cylinder factor at the rotated argument. -/
 private def zeroFactor (b : ℂ) (t : ℝ) (x : ℂ) : ℂ :=
   CylinderSectorAsymptotics.normalizedU b (zeroArg t x)
 
+/-- The normalized factor is analytic in the right half-plane. -/
 private theorem zeroFactor_analytic (b : ℂ) (t : ℝ) (x : ℂ) (hx : 0 < x.re) (ht : |t| ≤ π / 4) :
     AnalyticAt ℂ (zeroFactor b t) x := by
   have hw : AnalyticAt ℂ (zeroLog t) x := by
@@ -135,6 +149,7 @@ private theorem zeroFactor_analytic (b : ℂ) (t : ℝ) (x : ℂ) (hx : 0 < x.re
   refine (((hz.pow 2).div_const).cexp.mul (hz.cpow analyticAt_const hbranch)).mul ?_
   exact ((parabolicCylinderU_entire b).analyticAt (zeroArg t x)).comp hz
 
+/-- Reconstruction of the parabolic cylinder function from the normalized factor. -/
 private theorem zeroFactor_exp (b : ℂ) {t : ℝ} {x : ℂ} (hx : 0 < x.re) (ht : |t| ≤ π / 4) :
     parabolicCylinderU b (zeroArg t x) =
       exp (-(zeroArg t x ^ 2) / 4 - (b + 1 / 2) * zeroLog t x) * zeroFactor b t x := by
@@ -144,9 +159,11 @@ private theorem zeroFactor_exp (b : ℂ) {t : ℝ} {x : ℂ} (hx : 0 < x.re) (ht
   exact CylinderSectorAsymptotics.parabolicCylinderU_exp b (by linarith [h.1, Real.pi_pos])
     (by linarith [h.2, Real.pi_pos])
 
+/-- Phase factor in the connection formula for the zero equation. -/
 private def zeroPhaseFactor (a : ℝ) : ℂ :=
   (π : ℂ) ^ (-1 / 2 : ℂ) * 2 ^ (-a - 1 / 2 : ℂ) * Gamma (1 / 2 + a)
 
+/-- The phase factor is nonzero for a > −1/2. -/
 private theorem zeroPhaseFactor_ne_zero {a : ℝ} (ha : -1 / 2 < a) :
     zeroPhaseFactor a ≠ 0 := by
   unfold zeroPhaseFactor
@@ -159,6 +176,7 @@ private theorem zeroPhaseFactor_ne_zero {a : ℝ} (ha : -1 / 2 < a) :
     (Complex.cpow_ne_zero_iff.mpr (Or.inl (by exact_mod_cast Real.pi_ne_zero)))
     (Complex.cpow_ne_zero_iff.mpr (Or.inl two_ne_zero))) hΓ'
 
+/-- The reciprocal phase factor equals √(2π) times 2^a divided by Γ(a + 1/2) for a > −1/2. -/
 private theorem zeroPhaseFactor_inv {a : ℝ} (ha : -1 / 2 < a) :
     (Real.sqrt (2 * π) : ℂ) / Gamma (1 / 2 + a) * exp (a * Real.log (2 : ℝ)) =
       (zeroPhaseFactor a)⁻¹ := by
@@ -195,12 +213,15 @@ private theorem zeroPhaseFactor_inv {a : ℝ} (ha : -1 / 2 < a) :
         show (1 / 2 : ℂ) + a + (-a - 1 / 2) = 0 by ring,
         show (1 / 2 : ℂ) + -1 / 2 = 0 by ring, Complex.cpow_zero, Complex.cpow_zero, mul_one]
 
+/-- Logarithmic correction from the two normalized cylinder factors. -/
 private def zeroLogCorrection (a : ℝ) (x : ℂ) : ℂ :=
   -log (zeroFactor a (-(π / 4)) x) + log (zeroFactor (-a) (π / 4) x)
 
+/-- Logarithmic equation for the transformed zeros. -/
 private def zeroEquation (a : ℝ) (s : ℕ) (x : ℂ) : ℂ :=
   x - pcfZeroTau a s + I * (a * (log x - π * I / 2) + zeroLogCorrection a x)
 
+/-- A solution of the logarithmic equation yields a zero at the rotated argument. -/
 private theorem zero_of_zeroEquation {a : ℝ} (ha : -1 / 2 < a) (s : ℕ) {x : ℂ}
     (hx : 0 < x.re) (hA : zeroFactor a (-(π / 4)) x ≠ 0)
     (hB : zeroFactor (-a) (π / 4) x ≠ 0) (h : zeroEquation a s x = 0) :
@@ -279,6 +300,7 @@ private theorem zero_of_zeroEquation {a : ℝ} (ha : -1 / 2 < a) (s : ℕ) {x : 
 
 /-! ### Uniform estimates for the logarithmic equation -/
 
+/-- First-order expansion of the normalized factor with a uniform sector error bound. -/
 private theorem zeroFactor_sector_bound (b : ℂ) (t : ℝ) (ht : |t| ≤ π / 4)
     (c : ℂ) (hc : ‖c‖ = 2)
     (hsq : ∀ x : ℂ, 0 < x.re → zeroArg t x ^ 2 = c * x) :
@@ -334,10 +356,13 @@ private theorem zeroFactor_sector_bound (b : ℂ) (t : ℝ) (ht : |t| ≤ π / 4
       gcongr
       nlinarith [norm_nonneg x]
 
+/-- Inverse-power coefficient for the factor rotated by −π/4. -/
 private def zeroFactorCoeff₁ (a : ℝ) : ℂ := -I * (a + 1 / 2) * (a + 3 / 2) / 4
 
+/-- Inverse-power coefficient for the factor rotated by π/4. -/
 private def zeroFactorCoeff₂ (a : ℝ) : ℂ := I * (1 / 2 - a) * (3 / 2 - a) / 4
 
+/-- Uniform second-order error estimates for the two normalized factors. -/
 private theorem zeroFactor_bounds (a : ℝ) :
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ x : ℂ, R ≤ x.re →
       ‖zeroFactor a (-(π / 4)) x - (1 + zeroFactorCoeff₁ a / x)‖ ≤ C / ‖x‖ ^ 2 ∧
@@ -371,6 +396,7 @@ private theorem zeroFactor_bounds (a : ℝ) :
     exact (h₂ x ((le_max_right _ _).trans hx)).trans
       (div_le_div_of_nonneg_right (le_max_right _ _) (sq_nonneg _))
 
+/-- Quadratic bound for the error in the linearization of the principal logarithm at one. -/
 private theorem log_one_add_quadratic_bound {d : ℂ} (hd : ‖d‖ ≤ 1 / 2) :
     ‖log (1 + d) - d‖ ≤ ‖d‖ ^ 2 := by
   refine (Complex.norm_log_one_add_sub_self_le (by linarith)).trans ?_
@@ -381,6 +407,7 @@ private theorem log_one_add_quadratic_bound {d : ℂ} (hd : ‖d‖ ≤ 1 / 2) :
     ‖d‖ ^ 2 * (1 - ‖d‖)⁻¹ / 2 ≤ ‖d‖ ^ 2 * 2 / 2 := by gcongr
     _ = ‖d‖ ^ 2 := by ring
 
+/-- Logarithmic expansion of a factor with a first-order inverse-power expansion. -/
 private theorem log_of_factor_bound {F : ℂ → ℂ} {g : ℂ} {C R : ℝ} (hC : 0 ≤ C)
     (hF : ∀ x : ℂ, R ≤ x.re → ‖F x - (1 + g / x)‖ ≤ C / ‖x‖ ^ 2) :
     ∃ D S : ℝ, 0 ≤ D ∧ 1 ≤ S ∧ R ≤ S ∧ ∀ x : ℂ, S ≤ x.re →
@@ -432,8 +459,10 @@ private theorem log_of_factor_bound {F : ℂ → ℂ} {g : ℂ} {C R : ℝ} (hC 
         exact add_le_add (hlogerr.trans (by gcongr)) hF'
       _ ≤ D / ‖x‖ ^ 2 := by rw [div_pow, ← add_div]; gcongr; dsimp [D]; linarith
 
+/-- Leading inverse-power coefficient in the logarithmic correction. -/
 private def zeroLogCoeff (a : ℝ) : ℂ := I * ((a : ℂ)^2 / 2 + 3 / 8)
 
+/-- Analyticity and asymptotic bounds for the logarithmic correction far to the right. -/
 private theorem zeroLogCorrection_bounds (a : ℝ) :
     ∃ D R : ℝ, 0 ≤ D ∧ 1 ≤ R ∧ ∀ x : ℂ, R ≤ x.re →
       zeroFactor a (-(π / 4)) x ≠ 0 ∧ zeroFactor (-a) (π / 4) x ≠ 0 ∧
@@ -467,6 +496,7 @@ private theorem zeroLogCorrection_bounds (a : ℝ) :
         rw [he, zeroLogCorrection, add_div, neg_div]; ring, add_div]
     exact (norm_add_le _ _).trans (by rw [norm_neg]; exact add_le_add hh₁.2.2 hh₂.2.2)
 
+/-- Cauchy estimate for the derivative of the logarithmic correction. -/
 private theorem zeroLogCorrection_deriv_bound {a R D : ℝ} (hR : 1 ≤ R)
     (hD : 0 ≤ D) (h : ∀ x : ℂ, R ≤ x.re →
         AnalyticAt ℂ (zeroLogCorrection a) x ∧ ‖zeroLogCorrection a x‖ ≤ D / ‖x‖)
@@ -502,6 +532,7 @@ private theorem zeroLogCorrection_deriv_bound {a R D : ℝ} (hR : 1 ≤ R)
       linarith [Complex.re_le_norm x]
     _ = 2 * D / ‖x‖ := by ring
 
+/-- Derivative estimate for the transformed zero equation in a right half-plane. -/
 private theorem zeroEquation_deriv {a R D : ℝ} (hR : 1 ≤ R)
     (hD : 0 ≤ D) (h : ∀ x : ℂ, R ≤ x.re →
         AnalyticAt ℂ (zeroLogCorrection a) x ∧ ‖zeroLogCorrection a x‖ ≤ D / ‖x‖)
@@ -526,6 +557,7 @@ private theorem zeroEquation_deriv {a R D : ℝ} (hR : 1 ≤ R)
 
 /-! ### Localizing the zeros -/
 
+/-- The real part of the leading zero parameter tends to positive infinity. -/
 private theorem zeroTau_re_tendsto (a : ℝ) :
     Tendsto (fun s => (pcfZeroTau a s).re) atTop atTop := by
   have he (s : ℕ) : (pcfZeroTau a s).re =
@@ -538,6 +570,7 @@ private theorem zeroTau_re_tendsto (a : ℝ) :
   exact tendsto_atTop_add_const_right _ _ (tendsto_natCast_atTop_atTop.atTop_mul_const
     (by positivity : 0 < 2 * π))
 
+/-- Eventually the norm of the leading parameter is at most twice its real part. -/
 private theorem zeroTau_norm_le (a : ℝ) :
     ∀ᶠ s in atTop, ‖pcfZeroTau a s‖ ≤ 2 * (pcfZeroTau a s).re := by
   have him (s : ℕ) : (pcfZeroTau a s).im = (log (zeroPhaseFactor a)).re := by
@@ -550,11 +583,13 @@ private theorem zeroTau_norm_le (a : ℝ) :
   rw [abs_of_nonneg hnon, him]
   linarith
 
+/-- The leading zero parameter tends to infinity in norm. -/
 private theorem zeroTau_norm_tendsto (a : ℝ) :
     Tendsto (fun s => ‖pcfZeroTau a s‖) atTop atTop :=
   tendsto_atTop.mpr fun R => (eventually_ge_atTop R |> (zeroTau_re_tendsto a).eventually).mono
     fun _ hs => hs.trans (Complex.re_le_norm _)
 
+/-- The logarithmic parameter eventually has norm at least one. -/
 private theorem zeroLambda_norm_ge_one (a : ℝ) :
     ∀ᶠ s in atTop, 1 ≤ ‖pcfZeroLambda a s‖ := by
   filter_upwards [(Real.tendsto_log_atTop.comp (zeroTau_norm_tendsto a)).eventually_ge_atTop 1]
@@ -563,6 +598,7 @@ private theorem zeroLambda_norm_ge_one (a : ℝ) :
     simp [pcfZeroLambda, Complex.log_re, Complex.mul_re, Complex.div_ofNat_re]
   exact (by rwa [he] : 1 ≤ (pcfZeroLambda a s).re).trans (Complex.re_le_norm _)
 
+/-- The logarithmic parameter is negligible relative to the leading parameter. -/
 private theorem zeroLambda_isLittleO (a : ℝ) :
     pcfZeroLambda a =o[atTop] pcfZeroTau a := by
   have hl := Real.isLittleO_log_id_atTop.add (isLittleO_const_id_atTop (3 * π / 2))
@@ -588,18 +624,23 @@ private theorem zeroLambda_isLittleO (a : ℝ) :
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (norm_nonneg _)] at hs
   exact hb.trans hs
 
+/-- Ratio of the logarithmic parameter to the leading zero parameter. -/
 private def zeroPhaseRatio (a : ℝ) (s : ℕ) : ℂ := pcfZeroLambda a s / pcfZeroTau a s
 
+/-- The phase ratio tends to zero. -/
 private theorem zeroPhaseRatio_tendsto (a : ℝ) :
     Tendsto (zeroPhaseRatio a) atTop (𝓝 0) :=
   (zeroLambda_isLittleO a).tendsto_div_nhds_zero
 
+/-- Coefficient of the inverse leading parameter in the approximate zero. -/
 private def zeroCenterCoeff (a : ℝ) (s : ℕ) : ℂ :=
   -(a : ℂ)^2 * pcfZeroLambda a s + (a : ℂ)^2 / 2 + 3 / 8
 
+/-- Approximate transformed zero including the logarithmic and inverse-power corrections. -/
 private def zeroCenter (a : ℝ) (s : ℕ) : ℂ :=
   pcfZeroTau a s - I * a * pcfZeroLambda a s + zeroCenterCoeff a s / pcfZeroTau a s
 
+/-- The inverse-power coefficient grows at most on the logarithmic scale. -/
 private theorem zeroCenterCoeff_isBigO (a : ℝ) : zeroCenterCoeff a =O[atTop] pcfZeroLambda a := by
   have h : (fun _ : ℕ => (a : ℂ)^2 / 2 + (3 / 8 : ℂ)) =O[atTop] pcfZeroLambda a := by
     refine IsBigO.of_bound ‖(a : ℂ)^2 / 2 + (3 / 8 : ℂ)‖ ?_
@@ -610,6 +651,7 @@ private theorem zeroCenterCoeff_isBigO (a : ℝ) : zeroCenterCoeff a =O[atTop] p
   unfold zeroCenterCoeff
   ring
 
+/-- The distance of the center from the leading parameter is of logarithmic order at most. -/
 private theorem zeroCenter_sub_tau_isBigO (a : ℝ) :
     (fun s => zeroCenter a s - pcfZeroTau a s) =O[atTop] pcfZeroLambda a := by
   obtain ⟨C, _, h⟩ := (zeroCenterCoeff_isBigO a).exists_nonneg
@@ -623,6 +665,7 @@ private theorem zeroCenter_sub_tau_isBigO (a : ℝ) :
   unfold zeroCenter
   ring
 
+/-- The center moves to the right and retains at least half the leading norm eventually. -/
 private theorem zeroCenter_geometry (a : ℝ) :
     Tendsto (fun s => (zeroCenter a s).re) atTop atTop ∧
       ∀ᶠ s in atTop, ‖pcfZeroTau a s‖ / 2 ≤ ‖zeroCenter a s‖ := by
@@ -642,6 +685,7 @@ private theorem zeroCenter_geometry (a : ℝ) :
     rw [norm_sub_rev] at hh
     linarith [norm_nonneg (pcfZeroTau a s)]
 
+/-- Principal logarithm of a product with a small relative perturbation. -/
 private theorem log_mul_one_add {τ d : ℂ} (hτ : 0 < τ.re) (hd : ‖d‖ ≤ 1 / 2) :
     log (τ * (1 + d)) = log τ + log (1 + d) := by
   have hp := Complex.abs_re_le_norm d
@@ -654,6 +698,7 @@ private theorem log_mul_one_add {τ d : ℂ} (hτ : 0 < τ.re) (hd : ‖d‖ ≤
   exact Complex.log_mul (fun h => by simp [h] at hτ) (fun h => by simp [h] at hd')
     ⟨by linarith [ha.1, hb.1], by linarith [ha.2, hb.2]⟩
 
+/-- Bound on the center coefficient divided by the squared leading parameter. -/
 private theorem zeroCenterCoeff_div_tau_sq_isBigO (a : ℝ) :
     (fun s => zeroCenterCoeff a s / pcfZeroTau a s ^ 2) =O[atTop]
       (fun s => zeroPhaseRatio a s ^ 2) := by
@@ -663,6 +708,7 @@ private theorem zeroCenterCoeff_div_tau_sq_isBigO (a : ℝ) :
   rw [norm_div, norm_pow, zeroPhaseRatio, norm_pow, norm_div, div_pow, ← mul_div_assoc]
   exact div_le_div_of_nonneg_right (hc.trans (by gcongr; nlinarith)) (sq_nonneg _)
 
+/-- Expansion of the logarithmic increment from the leading parameter to the center. -/
 private theorem zeroCenter_log_increment (a : ℝ) :
     (fun s => log (zeroCenter a s) - log (pcfZeroTau a s) +
       I * a * zeroPhaseRatio a s) =O[atTop] (fun s => zeroPhaseRatio a s ^ 2) := by
@@ -697,6 +743,7 @@ private theorem zeroCenter_log_increment (a : ℝ) :
       ring)
   exact ((hlog.trans (hδ.pow 2)).add hsecond).congr_left (fun s => by ring)
 
+/-- Expansion of the logarithmic correction at the approximate zero. -/
 private theorem zeroCenter_logCorrection (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
     (h : ∀ x : ℂ, R ≤ x.re → ‖zeroLogCorrection a x - zeroLogCoeff a / x‖ ≤ D / ‖x‖ ^ 2) :
     (fun s => zeroLogCorrection a (zeroCenter a s) - zeroLogCoeff a / pcfZeroTau a s) =O[atTop]
@@ -744,6 +791,7 @@ private theorem zeroCenter_logCorrection (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
         nlinarith
   exact (hfirst.add hsecond).congr_left (fun s => by ring)
 
+/-- The residual at the center is bounded by a constant times the squared phase ratio. -/
 private theorem zeroEquation_center_isBigO (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
     (h : ∀ x : ℂ, R ≤ x.re → ‖zeroLogCorrection a x - zeroLogCoeff a / x‖ ≤ D / ‖x‖ ^ 2) :
     (fun s => zeroEquation a s (zeroCenter a s)) =O[atTop]
@@ -762,6 +810,8 @@ private theorem zeroEquation_center_isBigO (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
   simp only [I_sq, show I ^ 3 = -I by rw [pow_succ, I_sq, neg_one_mul]]
   ring
 
+/-- Existence of transformed zeros near the predicted centers for all sufficiently large indices.
+-/
 private theorem eventually_zero_near_center {a : ℝ} (ha : -1 / 2 < a) :
     ∃ x : ℕ → ℂ, (fun s => x s - zeroCenter a s) =O[atTop]
       (fun s => zeroPhaseRatio a s ^ 2) ∧
@@ -826,6 +876,7 @@ private theorem eventually_zero_near_center {a : ℝ} (ha : -1 / 2 < a) :
 
 /-! ### Returning to the original variable -/
 
+/-- Cubic error bound for the quadratic Taylor approximation of the square root at one. -/
 private theorem sqrt_one_add_cubic_bound {d : ℂ} (hd : ‖d‖ ≤ 1 / 2) :
     ‖(1 + d) ^ (1 / 2 : ℂ) - 1 - d / 2 + d ^ 2 / 8‖ ≤ ‖d‖ ^ 3 := by
   let q := (1 + d) ^ (1 / 2 : ℂ)
@@ -875,6 +926,7 @@ private theorem sqrt_one_add_cubic_bound {d : ℂ} (hd : ‖d‖ ≤ 1 / 2) :
     ‖u‖ ^ 3 * ‖4 + u‖ / ‖(8 : ℂ)‖ ≤ ‖d‖ ^ 3 * 8 / ‖(8 : ℂ)‖ := by gcongr
     _ = ‖d‖ ^ 3 := by rw [Complex.norm_ofNat]; ring
 
+/-- The quotient of two rotated arguments reduces to a principal square root. -/
 private theorem zeroArg_div_eq_sqrt {τ x : ℂ} (hτ : 0 < τ.re) (hx : 0 < x.re)
     (hd : ‖(x - τ) / τ‖ ≤ 1 / 2) :
     zeroArg (3 * π / 4) x / (exp (3 * π * I / 4) * (2 * τ) ^ (1 / 2 : ℂ)) =
@@ -903,6 +955,7 @@ private theorem zeroArg_div_eq_sqrt {τ x : ℂ} (hτ : 0 < τ.re) (hx : 0 < x.r
   congr 1
   ring
 
+/-- The reciprocal leading parameter is bounded in order by the phase ratio. -/
 private theorem inverse_tau_isBigO_phase_ratio (a : ℝ) :
     (fun s => (pcfZeroTau a s)⁻¹) =O[atTop] zeroPhaseRatio a := by
   refine IsBigO.of_bound 1 ?_
@@ -910,6 +963,7 @@ private theorem inverse_tau_isBigO_phase_ratio (a : ℝ) :
   rw [one_mul, norm_inv, zeroPhaseRatio, norm_div, inv_eq_one_div]
   exact div_le_div_of_nonneg_right hs (norm_nonneg _)
 
+/-- An extra positive power of the phase ratio preserves an asymptotic upper bound. -/
 private theorem phase_ratio_power_step (a : ℝ) (n : ℕ) :
     (fun s => zeroPhaseRatio a s ^ (n + 1)) =O[atTop] (fun s => zeroPhaseRatio a s ^ n) := by
   refine IsBigO.of_bound 1 ?_
@@ -919,6 +973,7 @@ private theorem phase_ratio_power_step (a : ℝ) (n : ℕ) :
   rw [pow_succ, norm_mul, one_mul]
   exact mul_le_of_le_one_right (norm_nonneg _) hs.le
 
+/-- Expansion of the rotated zero argument for solutions close to the predicted centers. -/
 private theorem zeroArg_asymptotic (a : ℝ) {x : ℕ → ℂ}
     (hx : (fun s => x s - zeroCenter a s) =O[atTop] (fun s => zeroPhaseRatio a s ^ 2))
     (hre : ∀ᶠ s in atTop, 0 < (x s).re) :

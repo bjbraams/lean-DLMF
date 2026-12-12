@@ -126,6 +126,7 @@ def gammaParisA (k : ℕ) (χ : ℂ) : ℂ :=
 def gammaParisB (k : ℕ) (χ : ℂ) : ℂ :=
   gammaParisD χ*gammaParisA k χ-gammaParisRawCoeff true χ k
 
+/-- The first two Paris coefficients are Gaussian moment combinations with the chosen sign. -/
 private theorem gammaParisRawCoeff_zero_one (upper : Bool) (χ : ℂ) :
     let σ : ℝ := if upper then 1 else -1
     gammaParisRawCoeff upper χ 0 = ParisTransition.gaussianMoment 0 ((σ : ℂ) * χ) ∧
@@ -158,6 +159,7 @@ private theorem gammaParisRawCoeff_zero_one (upper : Bool) (χ : ℂ) :
   simpa only [Nat.zero_add, Finset.sum_range_one, Nat.sub_zero, Int.natCast_zero,
     neg_zero, zpow_zero, mul_one, pow_one, h0] using h.limUnder_eq
 
+/-- The sum of the two opposite Paris factors never vanishes. -/
 private theorem gammaParisD_add_neg_ne_zero (χ : ℂ) :
     gammaParisD χ + gammaParisD (-χ) ≠ 0 := by
   have he : gammaParisD χ + gammaParisD (-χ) =
@@ -324,6 +326,8 @@ section Median
 
 open PowerSeries Finset IncompleteGammaAsymptotics IncompleteGammaUniform
 
+/-- At positive shape the centered mass equals the scaled deficit of the lower Gamma value from
+half the total. -/
 private theorem gammaMedianCenter_eq_lower {a : ℝ} (ha : 0 < a) :
     gammaMedianCenter a = Real.exp (a - (a - 1) * Real.log a) *
       (Real.Gamma a / 2 - TauCeti.lowerIncompleteGamma a a) := by
@@ -339,6 +343,7 @@ private theorem gammaMedianCenter_eq_lower {a : ℝ} (ha : 0 < a) :
   congr 1
   linarith
 
+/-- Matching the centered mass at a positive shifted point identifies the median offset. -/
 private theorem gammaMedian_same_of_mass {a d : ℝ} (ha : 0 < a) (hd : 0 < a + d)
     (h : medianLocalMass (a⁻¹, d) = gammaMedianCenter a) :
     (gammaQInverse a (1 / 2)).toReal - a = d := by
@@ -362,6 +367,7 @@ private theorem gammaMedian_same_of_mass {a d : ℝ} (ha : 0 < a) (hd : 0 < a + 
   change x - a = d
   rw [hi]; ring
 
+/-- The median offset has an inverse-shape expansion with four explicit leading coefficients. -/
 private theorem gammaMedian_offset_expansion :
     ∃ P : ℝ⟦X⟧,
       (∀ k < 4, coeff k P = ([-1/3, 8/405, 184/25515, 2248/3444525] : List ℝ)[k]!) ∧
@@ -402,7 +408,7 @@ private theorem gammaMedian_offset_expansion :
   let p : ℝ → ℝ := fun a => printedOffset (u a)
   have hpt : Tendsto p atTop (𝓝 (-1 / 3)) := by
     simpa only [p, Function.comp_def, printedOffset_zero] using
-      printedOffset_continuous.continuousAt.tendsto.comp hu
+      continuous_printedOffset.continuousAt.tendsto.comp hu
   have hu0 : Tendsto u atTop (𝓝[>] 0) := tendsto_nhdsWithin_iff.mpr ⟨hu,
     (eventually_gt_atTop 0).mono (fun _ ha => inv_pos.mpr ha)⟩
   have hmass := (medianLocalMass_printedOffset.comp_tendsto hu0)

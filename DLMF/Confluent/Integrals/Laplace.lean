@@ -484,7 +484,7 @@ private lemma integrable_mellin_kummerU_kernel {a b lam : ℂ}
     exact (hnormIntegral u hu).symm
 
 /-- Tricomi's Mellin transform is absolutely integrable throughout its stated strip. -/
-theorem mellin_kummerU_integrable {a b lam : ℂ}
+theorem integrable_mellin_kummerU {a b lam : ℂ}
     (hlam0 : (b - 1).re < lam.re) (hlam1 : 0 < lam.re) (ha : lam.re < a.re) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (lam - 1) * kummerU a b t) (Set.Ioi 0) := by
   have ha0 : 0 < a.re := hlam1.trans ha

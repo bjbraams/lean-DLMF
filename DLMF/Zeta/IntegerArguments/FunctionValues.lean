@@ -689,18 +689,23 @@ section
 open Nat
 set_option maxHeartbeats 600000
 
+/-- Partial sum of the reciprocal squares through n. -/
 private def harmonicSquare (n : ℕ) : ℝ := ∑ m ∈ range n, 1 / ((m : ℝ) + 1)^2
 
+/-- Increment of the partial sum of reciprocal squares. -/
 private lemma harmonicSquare_succ (n : ℕ) :
     harmonicSquare (n+1) = harmonicSquare n + 1 / ((n : ℝ) + 1)^2 := by
   simp [harmonicSquare, sum_range_succ]
 
+/-- Factorial weight in Leshchiner’s summation for the fourth zeta value. -/
 private def leshchinerWeight (n k : ℕ) : ℝ :=
   (-1)^k * (k ! : ℝ) * (n ! : ℝ)^2 / ((2*n+k+1)! : ℝ)
 
+/-- Factorial weight in the Bailey–Borwein–Bradley summation. -/
 private def baileyBorweinBradleyWeight (n k : ℕ) : ℝ :=
   (n ! : ℝ)^4 * (k ! : ℝ)^2 / ((2*n)! * ((n+k+1)! : ℝ)^2)
 
+/-- Shift the first index of the Leshchiner weight. -/
 private lemma leshchinerWeight_succ_left (n k : ℕ) :
     leshchinerWeight (n+1) k = leshchinerWeight n k *
       (((n : ℝ)+1)^2 / ((2*n+k+2:ℝ)*(2*n+k+3))) := by
@@ -711,6 +716,7 @@ private lemma leshchinerWeight_succ_left (n k : ℕ) :
   field_simp
   ring
 
+/-- Shift the second index of the Leshchiner weight. -/
 private lemma leshchinerWeight_succ_right (n k : ℕ) :
     leshchinerWeight n (k+1) = leshchinerWeight n k * (-((k:ℝ)+1)/(2*n+k+2)) := by
   unfold leshchinerWeight
@@ -720,6 +726,7 @@ private lemma leshchinerWeight_succ_right (n k : ℕ) :
   field_simp
   ring
 
+/-- Shift the first index of the Bailey–Borwein–Bradley weight. -/
 private lemma baileyBorweinBradleyWeight_succ_left (n k : ℕ) :
     baileyBorweinBradleyWeight (n+1) k = baileyBorweinBradleyWeight n k *
       (((n:ℝ)+1)^4 / ((2*n+2:ℝ)*(2*n+1)*(n+k+2)^2)) := by
@@ -731,6 +738,7 @@ private lemma baileyBorweinBradleyWeight_succ_left (n k : ℕ) :
   field_simp
   ring
 
+/-- Shift the second index of the Bailey–Borwein–Bradley weight. -/
 private lemma baileyBorweinBradleyWeight_succ_right (n k : ℕ) :
     baileyBorweinBradleyWeight n (k+1) = baileyBorweinBradleyWeight n k *
       (((k:ℝ)+1)^2 / (n+k+2)^2) := by
@@ -740,22 +748,27 @@ private lemma baileyBorweinBradleyWeight_succ_right (n k : ℕ) :
   field_simp
   ring
 
+/-- Row summand of the Leshchiner telescoping identity. -/
 private def leshchinerF (n k : ℕ) : ℝ :=
   let s : ℝ := n+k+1
   leshchinerWeight n k * ((1/s^2 - harmonicSquare n) / s)
 
+/-- Column summand of the Leshchiner telescoping identity. -/
 private def leshchinerG (n k : ℕ) : ℝ :=
   let s : ℝ := n+k+1
   let b : ℝ := 3*((n:ℝ)+1)^2 + (k:ℝ)^2 + 4*(k:ℝ)*((n:ℝ)+1)
   leshchinerWeight n k * ((1 + b * (1/s^2 - harmonicSquare n)) / (2*(2*n+k+2)*s^2))
 
+/-- Row summand of the Bailey–Borwein–Bradley telescoping identity. -/
 private def baileyBorweinBradleyF (n k : ℕ) : ℝ :=
   baileyBorweinBradleyWeight n k *
     (harmonicSquare (n+k+1) - 4*harmonicSquare n - harmonicSquare k)
 
+/-- Column summand of the Bailey–Borwein–Bradley telescoping identity. -/
 private def baileyBorweinBradleyG (n k : ℕ) : ℝ :=
   baileyBorweinBradleyF n k * ((3*((n:ℝ)+1)+2*k) / (2*(2*n+1)))
 
+/-- Leshchiner’s identity equating consecutive differences in the two indices. -/
 private lemma leshchiner_recurrence (n k : ℕ) :
     leshchinerF (n+1) k - leshchinerF n k = leshchinerG n (k+1) - leshchinerG n k := by
   simp only [leshchinerF, leshchinerG, leshchinerWeight_succ_left, leshchinerWeight_succ_right,
@@ -763,6 +776,7 @@ private lemma leshchiner_recurrence (n k : ℕ) :
   field_simp
   ring
 
+/-- Bailey–Borwein–Bradley identity equating consecutive differences in the two indices. -/
 private lemma baileyBorweinBradley_recurrence (n k : ℕ) :
     baileyBorweinBradleyF (n+1) k - baileyBorweinBradleyF n k =
       baileyBorweinBradleyG n (k+1) - baileyBorweinBradleyG n k := by
@@ -774,20 +788,25 @@ private lemma baileyBorweinBradley_recurrence (n k : ℕ) :
   field_simp
   ring
 
+/-- Six times the Leshchiner row term minus the Bailey–Borwein–Bradley row term. -/
 private def zetaFourF (n k : ℕ) : ℝ := 6*leshchinerF n k - baileyBorweinBradleyF n k
+/-- Six times the Leshchiner column term minus the Bailey–Borwein–Bradley column term. -/
 private def zetaFourG (n k : ℕ) : ℝ := 6*leshchinerG n k - baileyBorweinBradleyG n k
 
+/-- Telescoping relation for the combined fourth zeta summands. -/
 private lemma zetaFour_recurrence (n k : ℕ) :
     zetaFourF (n+1) k - zetaFourF n k = zetaFourG n (k+1) - zetaFourG n k := by
   unfold zetaFourF zetaFourG
   linear_combination 6 * leshchiner_recurrence n k - baileyBorweinBradley_recurrence n k
 
+/-- A finite sum of consecutive differences reduces to the endpoint difference. -/
 private lemma range_sum_consecutive_difference (f : ℕ → ℝ) (N : ℕ) :
     (∑ k ∈ range N, (f (k+1) - f k)) = f N - f 0 := by
   induction N with
   | zero => simp
   | succ N hN => rw [sum_range_succ, hN]; ring
 
+/-- Sum the fourth zeta recurrence over a finite rectangle. -/
 private lemma zetaFour_rectangle (N : ℕ) :
     (∑ k ∈ range N, zetaFourF 0 k) =
       (∑ n ∈ range N, zetaFourG n 0) +
@@ -808,6 +827,7 @@ private lemma zetaFour_rectangle (N : ℕ) :
   rw [hl, hr, sum_sub_distrib, sum_sub_distrib] at H
   linarith
 
+/-- The product of two factorials is bounded by the factorial of the sum. -/
 private lemma factorial_mul_le_factorial_add (n k : ℕ) :
     (n ! : ℝ) * (k ! : ℝ) ≤ ((n+k)! : ℝ) := by
   have he := Nat.choose_mul_factorial_mul_factorial (n := n+k) (k := n) (by omega)
@@ -819,10 +839,12 @@ private lemma factorial_mul_le_factorial_add (n k : ℕ) :
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hc)
       _ = (n+k)! := he)
 
+/-- The square of n factorial is bounded by the factorial of 2n. -/
 private lemma factorial_sq_le_factorial_two_mul (n : ℕ) :
     (n ! : ℝ)^2 ≤ ((2*n)! : ℝ) := by
   simpa only [two_mul, pow_two] using factorial_mul_le_factorial_add n n
 
+/-- The central binomial coefficient of order n is at least n + 1. -/
 private lemma centralBinomial_ge_succ (n : ℕ) : (n : ℝ)+1 ≤ ((2*n).choose n : ℝ) := by
   by_cases hn : n=0
   · subst n
@@ -831,6 +853,7 @@ private lemma centralBinomial_ge_succ (n : ℕ) : (n : ℝ)+1 ≤ ((2*n).choose 
   rw [Nat.choose_succ_self_right] at H
   exact_mod_cast H
 
+/-- Absolute bound on the Leshchiner factorial weight. -/
 private lemma abs_leshchinerWeight_le (n k : ℕ) :
     |leshchinerWeight n k| ≤ 1 / (2*(n:ℝ)+k+1) := by
   unfold leshchinerWeight
@@ -847,6 +870,7 @@ private lemma abs_leshchinerWeight_le (n k : ℕ) :
   simpa only [mul_comm (2*(n:ℝ)+k+1)] using
     mul_le_mul_of_nonneg_right h (by positivity : 0 ≤ 2*(n:ℝ)+k+1)
 
+/-- Factorial expression for the Bailey–Borwein–Bradley weight. -/
 private lemma baileyBorweinBradleyWeight_eq (n k : ℕ) :
     baileyBorweinBradleyWeight n k =
       1 / ((2*n).choose n : ℝ) * ((n ! : ℝ) * (k ! : ℝ) / ((n+k+1)! : ℝ))^2 := by
@@ -859,6 +883,7 @@ private lemma baileyBorweinBradleyWeight_eq (n k : ℕ) :
   rw [← h]
   field_simp
 
+/-- Upper bound on the Bailey–Borwein–Bradley weight. -/
 private lemma baileyBorweinBradleyWeight_le (n k : ℕ) :
     baileyBorweinBradleyWeight n k ≤ 1 / (((n:ℝ)+1)*(n+k+1)^2) := by
   rw [baileyBorweinBradleyWeight_eq]
@@ -877,10 +902,12 @@ private lemma baileyBorweinBradleyWeight_le (n k : ℕ) :
       mul_le_mul h1 h2 (by positivity) (by positivity)
     _ = _ := by rw [one_div, one_div, one_div, mul_inv_rev, inv_pow, mul_comm]
 
+/-- Nonnegativity of the reciprocal square partial sums. -/
 private lemma harmonicSquare_nonneg (n : ℕ) : 0 ≤ harmonicSquare n := by
   unfold harmonicSquare
   positivity
 
+/-- The partial sums of reciprocal squares have a common bound at least one. -/
 private lemma exists_harmonicSquare_bound : ∃ C ≥ (1:ℝ), ∀ n, harmonicSquare n ≤ C := by
   have h := (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
   have hs : Summable (fun m : ℕ => 1 / ((m : ℝ)+1)^2) :=
@@ -888,9 +915,11 @@ private lemma exists_harmonicSquare_bound : ∃ C ≥ (1:ℝ), ∀ n, harmonicSq
   refine ⟨max 1 (∑' m : ℕ, 1 / ((m:ℝ)+1)^2), le_max_left _ _, fun n => ?_⟩
   exact (hs.sum_le_tsum (range n) (fun _ _ => by positivity)).trans (le_max_right _ _)
 
+/-- The absolute difference is at most the sum of absolute values. -/
 private lemma abs_sub_le_abs_add (a b : ℝ) : |a - b| ≤ |a| + |b| := by
   simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
 
+/-- Control the harmonic factor of the Leshchiner summand. -/
 private lemma abs_leshchiner_factor_le {C : ℝ} (hH : ∀ n, harmonicSquare n ≤ C)
     (n k : ℕ) : |1 / ((n:ℝ)+k+1)^2 - harmonicSquare n| ≤ 1+C := by
   calc |1 / ((n:ℝ)+k+1)^2 - harmonicSquare n| ≤
@@ -902,6 +931,7 @@ private lemma abs_leshchiner_factor_le {C : ℝ} (hH : ∀ n, harmonicSquare n �
       rw [div_le_iff₀ (by positivity), one_mul]
       nlinarith [show 0 ≤ (n:ℝ)+(k:ℝ) by positivity]
 
+/-- Control the harmonic factor of the Bailey–Borwein–Bradley summand. -/
 private lemma abs_baileyBorweinBradley_factor_le {C : ℝ}
     (hH : ∀ n, harmonicSquare n ≤ C) (n k : ℕ) :
     |harmonicSquare (n+k+1) - 4*harmonicSquare n - harmonicSquare k| ≤ 6*C := by
@@ -913,6 +943,7 @@ private lemma abs_baileyBorweinBradley_factor_le {C : ℝ}
     abs_of_nonneg (mul_nonneg (by norm_num) (harmonicSquare_nonneg n))]
   linarith [hH (n+k+1), hH n, hH k]
 
+/-- Absolute bound on the Leshchiner row term. -/
 private lemma abs_leshchinerF_le {C : ℝ} (hC : 1 ≤ C) (hH : ∀ n, harmonicSquare n ≤ C)
     (n k : ℕ) : |leshchinerF n k| ≤ (1+C) / ((n:ℝ)+k+1)^2 := by
   let s : ℝ := n+k+1
@@ -928,6 +959,7 @@ private lemma abs_leshchinerF_le {C : ℝ} (hC : 1 ≤ C) (hH : ∀ n, harmonicS
       (by positivity) (by positivity)
     _ = _ := by field_simp [hs.ne']
 
+/-- Absolute bound on the Leshchiner column term. -/
 private lemma abs_leshchinerG_le {C : ℝ} (hC : 1 ≤ C) (hH : ∀ n, harmonicSquare n ≤ C)
     (n k : ℕ) : |leshchinerG n k| ≤ (1+3*(1+C)) / ((n:ℝ)+k+1)^2 := by
   let s : ℝ := n+k+1
@@ -974,6 +1006,7 @@ private lemma abs_leshchinerG_le {C : ℝ} (hC : 1 ≤ C) (hH : ∀ n, harmonicS
     _ ≤ (1/s)*((1+3*(1+C))/s) := mul_le_mul hw hbound (by positivity) (by positivity)
     _ = _ := by field_simp [hs.ne']
 
+/-- Absolute bound on the Bailey–Borwein–Bradley row term. -/
 private lemma abs_baileyBorweinBradleyF_le {C : ℝ}
     (hH : ∀ n, harmonicSquare n ≤ C) (n k : ℕ) :
     |baileyBorweinBradleyF n k| ≤ (6*C) / (((n:ℝ)+1)*(n+k+1)^2) := by
@@ -985,6 +1018,7 @@ private lemma abs_baileyBorweinBradleyF_le {C : ℝ}
         (abs_baileyBorweinBradley_factor_le hH n k) (abs_nonneg _) (by positivity)
     _ = _ := by ring
 
+/-- Absolute bound on the Bailey–Borwein–Bradley column term. -/
 private lemma abs_baileyBorweinBradleyG_le {C : ℝ} (hC : 0 ≤ C)
     (hH : ∀ n, harmonicSquare n ≤ C) (n k : ℕ) :
     |baileyBorweinBradleyG n k| ≤ (18*C) / (((n:ℝ)+1)^2*(n+k+1)) := by
@@ -1007,11 +1041,13 @@ private lemma abs_baileyBorweinBradleyG_le {C : ℝ} (hC : 0 ≤ C)
       field_simp [ha.ne', hs.ne']
       ring
 
-private lemma real_pSeries_succ_summable {p : ℕ} (hp : 1 < p) :
+/-- Summability of the shifted real p-series for p greater than one. -/
+private lemma summable_real_pSeries_succ {p : ℕ} (hp : 1 < p) :
     Summable (fun n : ℕ => 1/((n:ℝ)+1)^p) := by
   have h := (Real.summable_one_div_nat_pow (p := p)).mpr hp
   exact (summable_nat_add_iff 1).mpr h |>.congr fun n => by simp
 
+/-- A reciprocal square bound forces the boundary sum to vanish in the limit. -/
 private lemma tendsto_zero_boundary_of_square_bound {f : ℕ → ℕ → ℝ} {M : ℝ}
     (hM : 0 ≤ M) (h : ∀ N k, |f N k| ≤ M / ((N:ℝ)+1)^2) :
     Tendsto (fun N => ∑ k ∈ range N, f N k) atTop (𝓝 0) := by
@@ -1029,6 +1065,7 @@ private lemma tendsto_zero_boundary_of_square_bound {f : ℕ → ℕ → ℝ} {M
       rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith [mul_nonneg hM (Nat.cast_nonneg (α := ℝ) N)]
 
+/-- The final row of the fourth zeta rectangle tends to zero. -/
 private lemma tendsto_zero_zetaFour_row :
     Tendsto (fun N => ∑ k ∈ range N, zetaFourF N k) atTop (𝓝 0) := by
   obtain ⟨C, hC, hH⟩ := exists_harmonicSquare_bound
@@ -1054,6 +1091,7 @@ private lemma tendsto_zero_zetaFour_row :
           (div_le_div_of_nonneg_left (by positivity) (by positivity) hs2'))
     _ = _ := by change _ = _ / a^2; ring
 
+/-- The final Leshchiner column tends to zero. -/
 private lemma tendsto_zero_leshchiner_column {C : ℝ} (hC : 1 ≤ C)
     (hH : ∀ n, harmonicSquare n ≤ C) :
     Tendsto (fun N => ∑ n ∈ range N, leshchinerG n N) atTop (𝓝 0) := by
@@ -1064,11 +1102,12 @@ private lemma tendsto_zero_leshchiner_column {C : ℝ} (hC : 1 ≤ C)
   exact pow_le_pow_left₀ (by positivity)
     (by linarith [Nat.cast_nonneg (α := ℝ) k] : (N:ℝ)+1 ≤ (k:ℝ)+N+1) 2
 
+/-- The final Bailey–Borwein–Bradley column tends to zero. -/
 private lemma tendsto_zero_baileyBorweinBradley_column {C : ℝ} (hC : 0 ≤ C)
     (hH : ∀ n, harmonicSquare n ≤ C) :
     Tendsto (fun N => ∑ n ∈ range N, baileyBorweinBradleyG n N) atTop (𝓝 0) := by
   let h (n : ℕ) := 1/((n:ℝ)+1)^2
-  have hh : Summable h := real_pSeries_succ_summable (p := 2) (by norm_num)
+  have hh : Summable h := summable_real_pSeries_succ (p := 2) (by norm_num)
   let M := (18*C)*(∑' n, h n)
   have ht := (tendsto_one_div_add_atTop_nhds_zero_nat).const_mul M
   rw [mul_zero] at ht
@@ -1095,6 +1134,7 @@ private lemma tendsto_zero_baileyBorweinBradley_column {C : ℝ} (hC : 0 ≤ C)
         (by positivity)
     _ = _ := by dsimp only [M]; ring
 
+/-- The final column of the fourth zeta rectangle tends to zero. -/
 private lemma tendsto_zero_zetaFour_column :
     Tendsto (fun N => ∑ n ∈ range N, zetaFourG n N) atTop (𝓝 0) := by
   obtain ⟨C, hC, hH⟩ := exists_harmonicSquare_bound
@@ -1102,12 +1142,15 @@ private lemma tendsto_zero_zetaFour_column :
     (tendsto_zero_baileyBorweinBradley_column (zero_le_one.trans hC) hH)
   simpa only [mul_zero, sub_zero, zetaFourG, sum_sub_distrib, ← mul_sum] using h
 
+/-- Reciprocal fourth power divided by the corresponding central binomial coefficient. -/
 private def binomialFourthTerm (n : ℕ) : ℝ :=
   1/((((n:ℝ)+1)^4) * ((2*n+2).choose (n+1) : ℝ))
 
+/-- Positivity of the central binomial coefficient at a successor. -/
 private lemma centralBinomial_succ_pos (n : ℕ) : (0 : ℝ) < ((2*n+2).choose (n+1) : ℝ) := by
   exact_mod_cast Nat.choose_pos (by omega)
 
+/-- Express the factorial at twice a successor using the central binomial coefficient. -/
 private lemma factorial_two_succ_eq (n : ℕ) :
     (((2*n+2)! : ℕ) : ℝ) = ((2*n+2).choose (n+1) : ℝ)*((n:ℝ)+1)^2*(n ! : ℝ)^2 := by
   have he := Nat.choose_mul_factorial_mul_factorial (n := 2*n+2) (k := n+1) (by omega)
@@ -1117,6 +1160,7 @@ private lemma factorial_two_succ_eq (n : ℕ) :
   rw [← he']
   ring
 
+/-- Evaluate the Leshchiner weight in column zero. -/
 private lemma leshchinerWeight_zero_right (n : ℕ) :
     leshchinerWeight n 0 = 2/(((n:ℝ)+1)*((2*n+2).choose (n+1) : ℝ)) := by
   unfold leshchinerWeight
@@ -1134,6 +1178,7 @@ private lemma leshchinerWeight_zero_right (n : ℕ) :
       have hc := centralBinomial_succ_pos n
       field_simp
 
+/-- Evaluate the Bailey–Borwein–Bradley weight in column zero. -/
 private lemma baileyBorweinBradleyWeight_zero_right (n : ℕ) :
     baileyBorweinBradleyWeight n 0 =
       2*(2*(n:ℝ)+1)/(((n:ℝ)+1)^3*((2*n+2).choose (n+1) : ℝ)) := by
@@ -1153,6 +1198,7 @@ private lemma baileyBorweinBradleyWeight_zero_right (n : ℕ) :
       have hc := centralBinomial_succ_pos n
       field_simp
 
+/-- The initial column is nine times the reciprocal binomial term. -/
 private lemma zetaFourG_zero_right (n : ℕ) : zetaFourG n 0 = 9*binomialFourthTerm n := by
   unfold zetaFourG leshchinerG baileyBorweinBradleyG baileyBorweinBradleyF binomialFourthTerm
   rw [leshchinerWeight_zero_right, baileyBorweinBradleyWeight_zero_right]
@@ -1162,6 +1208,7 @@ private lemma zetaFourG_zero_right (n : ℕ) : zetaFourG n 0 = 9*binomialFourthT
   field_simp
   ring
 
+/-- The initial Leshchiner row gives the alternating reciprocal fourth powers. -/
 private lemma leshchinerF_zero_left (k : ℕ) :
     leshchinerF 0 k = (-1)^k/((k:ℝ)+1)^4 := by
   unfold leshchinerF leshchinerWeight
@@ -1171,6 +1218,7 @@ private lemma leshchinerF_zero_left (k : ℕ) :
   push_cast
   field_simp
 
+/-- Evaluate the initial Bailey–Borwein–Bradley row. -/
 private lemma baileyBorweinBradleyF_zero_left (k : ℕ) :
     baileyBorweinBradleyF 0 k = 1/((k:ℝ)+1)^4 := by
   unfold baileyBorweinBradleyF baileyBorweinBradleyWeight
@@ -1181,11 +1229,13 @@ private lemma baileyBorweinBradleyF_zero_left (k : ℕ) :
   field_simp
   ring
 
+/-- The initial combined row gives a signed reciprocal fourth power series. -/
 private lemma zetaFourF_zero_left (k : ℕ) :
     zetaFourF 0 k = (6*(-1)^k-1)/((k:ℝ)+1)^4 := by
   rw [zetaFourF, leshchinerF_zero_left, baileyBorweinBradleyF_zero_left]
   ring
 
+/-- Group an even number of consecutive summands into adjacent pairs. -/
 private lemma sum_range_two_mul_pair (f : ℕ → ℝ) (N : ℕ) :
     (∑ k ∈ range (2*N), f k) = ∑ k ∈ range N, (f (2*k) + f (2*k+1)) := by
   induction N with
@@ -1194,20 +1244,22 @@ private lemma sum_range_two_mul_pair (f : ℕ → ℝ) (N : ℕ) :
     rw [show 2*(N+1)=2*N+1+1 by omega, sum_range_succ, sum_range_succ, hN, sum_range_succ]
     ring
 
-private lemma binomialFourthTerm_summable : Summable binomialFourthTerm := by
-  have ha := real_pSeries_succ_summable (p := 4) (by norm_num)
+/-- Summability of the reciprocal binomial fourth power series. -/
+private lemma summable_binomialFourthTerm : Summable binomialFourthTerm := by
+  have ha := summable_real_pSeries_succ (p := 4) (by norm_num)
   refine Summable.of_norm_bounded ha fun n => ?_
   have hc : (1 : ℝ) ≤ ((2*n+2).choose (n+1) : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega)
   rw [Real.norm_eq_abs, abs_of_nonneg (by unfold binomialFourthTerm; positivity)]
   exact one_div_le_one_div_of_le (by positivity) (le_mul_of_one_le_right (by positivity) hc)
 
+/-- Evaluate the limit of the initial row in terms of the fourth zeta series. -/
 private lemma tendsto_zetaFour_initial_row :
     Tendsto (fun N => ∑ k ∈ range (2*N), zetaFourF 0 k) atTop
       (𝓝 ((17/4)*(∑' n : ℕ, 1/((n:ℝ)+1)^4))) := by
   let a (n : ℕ) : ℝ := 1/((n:ℝ)+1)^4
   let K := ∑' n, a n
-  have ha : Summable a := real_pSeries_succ_summable (by norm_num)
+  have ha : Summable a := summable_real_pSeries_succ (by norm_num)
   have hindex : Tendsto (fun N : ℕ => 2*N) atTop atTop := by
     exact tendsto_atTop_mono (fun N => show N ≤ 2*N by omega) tendsto_id
   have hpair := ha.hasSum.tendsto_sum_nat.comp hindex
@@ -1235,11 +1287,12 @@ private lemma tendsto_zetaFour_initial_row :
   dsimp only [a]
   ring
 
+/-- Evaluate the reciprocal binomial fourth power sum via the fourth zeta series. -/
 private lemma tsum_binomialFourthTerm_eq :
     (9 : ℝ) * (∑' n, binomialFourthTerm n) = (17/4)*(∑' n : ℕ, 1/((n:ℝ)+1)^4) := by
   have hindex : Tendsto (fun N : ℕ => 2*N) atTop atTop :=
     tendsto_atTop_mono (fun N => show N ≤ 2*N by omega) tendsto_id
-  have h := (binomialFourthTerm_summable.hasSum.tendsto_sum_nat.comp hindex).const_mul 9
+  have h := (summable_binomialFourthTerm.hasSum.tendsto_sum_nat.comp hindex).const_mul 9
   have hcol :
       Tendsto (fun N => ∑ n ∈ range (2*N), zetaFourG n 0) atTop
         (𝓝 ((9:ℝ)*(∑' n, binomialFourthTerm n))) := by
@@ -1257,7 +1310,7 @@ theorem hasSum_riemannZeta_four_central_binom :
         (((k : ℂ) + 1) ^ 4 * ((2 * k + 2).choose (k + 1) : ℂ))) (riemannZeta 4) := by
   let K : ℝ := ∑' n : ℕ, 1/((n:ℝ)+1)^4
   have hsum : HasSum (fun n => (36/17:ℝ) * binomialFourthTerm n) K := by
-    convert binomialFourthTerm_summable.hasSum.mul_left (36/17:ℝ) using 1
+    convert summable_binomialFourthTerm.hasSum.mul_left (36/17:ℝ) using 1
     have H := tsum_binomialFourthTerm_eq
     change (9:ℝ)*(∑' n, binomialFourthTerm n) = (17/4)*K at H
     linarith

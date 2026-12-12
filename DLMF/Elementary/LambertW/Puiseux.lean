@@ -104,8 +104,10 @@ theorem lambertD_recurrence {n : ℕ} (hn : 1 ≤ n) :
 
 -- The logarithmic change of variable on the square-root disk.
 
+/-- The divided difference of `-log(1-v)` at zero with its removable value filled in. -/
 private def logarithmicSlope : ℂ → ℂ := dslope (fun v => -log (1 - v)) 0
 
+/-- The removable value of the logarithmic slope at zero is one. -/
 private theorem logarithmicSlope_zero : logarithmicSlope 0 = 1 := by
   have hLine : HasDerivAt (fun v : ℂ => 1 - v) (-1) 0 :=
     ((hasDerivAt_id' (0 : ℂ)).const_sub 1).congr_deriv (by simp)
@@ -116,11 +118,13 @@ private theorem logarithmicSlope_zero : logarithmicSlope 0 = 1 := by
   have he : HasDerivAt (fun v : ℂ => -log (1 - v)) 1 0 := by simpa using hn
   rw [logarithmicSlope, dslope_same, he.deriv]
 
+/-- Away from zero the divided difference equals the usual logarithmic quotient. -/
 private theorem logarithmicSlope_eq_div {v : ℂ} (hv : v ≠ 0) :
     logarithmicSlope v = -log (1 - v) / v := by
   rw [logarithmicSlope, dslope_of_ne _ hv, slope_def_field, sub_zero, sub_zero, log_one, neg_zero,
     sub_zero]
 
+/-- The segment denominator has positive real part inside the unit disk. -/
 private theorem one_sub_mul_real_re_pos {v : ℂ} (hv : ‖v‖ < 1)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : 0 < (1 - v * (t : ℂ)).re := by
   have h := (mul_le_mul_of_nonneg_right (re_le_norm v) ht.1).trans
@@ -128,6 +132,7 @@ private theorem one_sub_mul_real_re_pos {v : ℂ} (hv : ‖v‖ < 1)
   simpa only [sub_re, one_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
     using sub_pos.mpr (h.trans_lt hv)
 
+/-- The logarithmic slope is analytic across its removable singularity. -/
 private theorem analyticAt_logarithmicSlope {v : ℂ} (hv : ‖v‖ < 1) :
     AnalyticAt ℂ logarithmicSlope v := by
   have h : 0 < (1 - v).re := by
@@ -139,6 +144,7 @@ private theorem analyticAt_logarithmicSlope {v : ℂ} (hv : ‖v‖ < 1) :
     exact hl.neg
   exact hf.dslope 0
 
+/-- Represent the logarithmic slope as an integral of reciprocal affine functions. -/
 private theorem logarithmicSlope_eq_integral {v : ℂ} (hv : ‖v‖ < 1) :
     logarithmicSlope v = ∫ t in (0 : ℝ)..1, (1 - v * (t : ℂ))⁻¹ := by
   by_cases hv0 : v = 0
@@ -166,6 +172,7 @@ private theorem logarithmicSlope_eq_integral {v : ℂ} (hv : ‖v‖ < 1) :
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi, logarithmicSlope_eq_div hv0]
   simp [F]
 
+/-- The slope has positive real part by the integral representation. -/
 private theorem logarithmicSlope_re_pos {v : ℂ} (hv : ‖v‖ < 1) :
     0 < (logarithmicSlope v).re := by
   let G (t : ℝ) := (1 - v * (t : ℂ))⁻¹
@@ -189,10 +196,13 @@ private theorem logarithmicSlope_re_pos {v : ℂ} (hv : ‖v‖ < 1) :
   · exact fun t ht => (hr t (Ioc_subset_Icc_self ht)).le
   · exact ⟨0, by simp, hr 0 (by simp)⟩
 
+/-- The quadratic coordinate `(p²-1)/e` at the Lambert branch point. -/
 private def branchPointArgument (p : ℂ) : ℂ := (Real.exp (-1) : ℂ) * (p ^ 2 - 1)
 
+/-- The signed saddle parameter built from the principal square root of the logarithmic slope. -/
 private def saddleParameter (p : ℂ) : ℂ := p * (2 * logarithmicSlope (p ^ 2)) ^ (1 / 2 : ℂ)
 
+/-- The square of the signed saddle parameter is `-2 log(1-p²)`. -/
 private theorem saddleParameter_sq (p : ℂ) :
     saddleParameter p ^ 2 = -2 * log (1 - p ^ 2) := by
   unfold saddleParameter
@@ -204,6 +214,7 @@ private theorem saddleParameter_sq (p : ℂ) :
   rw [logarithmicSlope_eq_div (pow_ne_zero 2 hp)]
   field_simp
 
+/-- The square-root factor in the saddle parameter is analytic on the chosen disk. -/
 private theorem analyticAt_saddleParameterFactor {p : ℂ} (hp : ‖p‖ < 1) :
     AnalyticAt ℂ (fun q : ℂ => (2 * logarithmicSlope (q ^ 2)) ^ (1 / 2 : ℂ)) p := by
   have hN : ‖p ^ 2‖ < 1 := by
@@ -227,10 +238,12 @@ private theorem analyticAt_saddleParameterFactor {p : ℂ} (hp : ‖p‖ < 1) :
     rw [cpow_def_of_ne_zero hq]
   exact hc
 
+/-- The signed saddle parameter is analytic on the chosen disk. -/
 private theorem analyticAt_saddleParameter {p : ℂ} (hp : ‖p‖ < 1) :
     AnalyticAt ℂ saddleParameter p :=
   analyticAt_id.mul (analyticAt_saddleParameterFactor hp)
 
+/-- The saddle parameter stays inside the disk of radius `2√π`. -/
 private theorem saddleParameter_norm_lt {p : ℂ} (hp : ‖p‖ < 1) (hre : |p.re| < 1 / 2) :
     ‖saddleParameter p‖ < 2 * Real.sqrt π := by
   let q := 1 - p ^ 2
@@ -271,6 +284,7 @@ private theorem saddleParameter_norm_lt {p : ℂ} (hp : ‖p‖ < 1) (hre : |p.r
     (show 0 ≤ 2 * Real.sqrt π by positivity)
   nlinarith [Real.sq_sqrt Real.pi_pos.le]
 
+/-- Exponentiation recovers the quadratic branch-point argument. -/
 private theorem saddleParameter_exponential (p : ℂ) (hp : ‖p‖ < 1) :
     -cexp (-1 - saddleParameter p ^ 2 / 2) = branchPointArgument p := by
   rw [saddleParameter_sq, show (-1 : ℂ) - -2 * log (1 - p ^ 2) / 2 =
@@ -286,9 +300,11 @@ private theorem saddleParameter_exponential (p : ℂ) (hp : ‖p‖ < 1) :
 
 -- The two half-plane values of the branch below -1 on the real interval.
 
+/-- Glue the two lower boundary determinations according to the sign of the imaginary part. -/
 private def lowerLambertValue (z : ℂ) : ℂ :=
   if 0 ≤ z.im then lambertW (-1) z else lambertWLower 1 z
 
+/-- Analyticity of the lower determination with index one on its branch domain. -/
 private theorem analyticAt_lambertWLower_one {z : ℂ} (hz : z ∈ slitPlane) :
     AnalyticAt ℂ (lambertWLower 1) z := by
   have hs : conj z ∈ slitPlane := by
@@ -299,6 +315,7 @@ private theorem analyticAt_lambertWLower_one {z : ℂ} (hz : z ∈ slitPlane) :
   change AnalyticAt ℂ (fun w => conj (lambertW (-1) (conj w))) z
   simpa only [Complex.star_def, Function.comp_def, conj_conj] using h.star_star
 
+/-- The lower determination solves the Lambert equation off the real axis. -/
 private theorem lowerLambertValue_mul_exp_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) :
     lowerLambertValue z * cexp (lowerLambertValue z) = z := by
   unfold lowerLambertValue
@@ -315,6 +332,7 @@ private theorem lowerLambertValue_mul_exp_of_im_ne_zero {z : ℂ} (hz : z.im ≠
       exact Or.inr (by simpa using hz)
     rw [lambertW_mul_exp_lambertW hs, conj_conj]
 
+/-- The lower boundary values glue analytically at interior real points. -/
 private theorem analyticAt_lowerLambertValue_real {x : ℝ} (hx₁ : -Real.exp (-1) < x)
     (hx₂ : x < 0) : AnalyticAt ℂ lowerLambertValue (x : ℂ) := by
   obtain ⟨hw, hwe⟩ := lambertRealLower_spec hx₁.le hx₂
@@ -435,6 +453,7 @@ private theorem analyticAt_lowerLambertValue_real {x : ℝ} (hx₁ : -Real.exp (
   rw [eventually_sup, eventually_sup]
   exact ⟨hU, hL, hR⟩
 
+/-- Analyticity of the glued lower determination. -/
 private theorem analyticAt_lowerLambertValue {z : ℂ} (hz : z.re < 0)
     (hcut : -Real.exp (-1) < z.re ∨ z.im ≠ 0) : AnalyticAt ℂ lowerLambertValue z := by
   rcases lt_trichotomy 0 z.im with h | h | h
@@ -454,6 +473,7 @@ private theorem analyticAt_lowerLambertValue {z : ℂ} (hz : z.re < 0)
     unfold lowerLambertValue
     rw [ite_eq_right hz'.not_ge]
 
+/-- For real input the saddle parameter is real and preserves the sign. -/
 private theorem saddleParameter_ofReal {x : ℝ} (hx : ‖(x : ℂ)‖ < 1) :
     ∃ t : ℝ, saddleParameter (x : ℂ) = t ∧ (0 ≤ t ↔ 0 ≤ x) := by
   let L := logarithmicSlope ((x : ℂ) ^ 2)
@@ -487,9 +507,11 @@ private theorem saddleParameter_ofReal {x : ℝ} (hx : ‖(x : ℂ)‖ < 1) :
   · change 0 ≤ x * Real.sqrt (2 * L.re) ↔ 0 ≤ x
     exact mul_nonneg_iff_of_pos_right hS
 
+/-- The local inverse near the branch point obtained from the inverse Gamma coordinate. -/
 private def branchPointSeed (p : ℂ) : ℂ :=
   -cexp (DLMF.Confluent.gammaUniformInverseLog (-saddleParameter p))
 
+/-- The inverse Gamma coordinate provides an analytic branch-point seed. -/
 private theorem analyticAt_branchPointSeed {p : ℂ} (hp : ‖p‖ < 1)
     (hre : |p.re| < 1 / 2) : AnalyticAt ℂ branchPointSeed p := by
   have ht := saddleParameter_norm_lt hp hre
@@ -499,11 +521,13 @@ private theorem analyticAt_branchPointSeed {p : ℂ} (hp : ‖p‖ < 1)
     (analyticAt_saddleParameter hp).neg
   exact hc.cexp.neg
 
+/-- The seed solves the Lambert equation in the quadratic coordinate. -/
 private theorem branchPointSeed_mul_exp {p : ℂ} (hp : ‖p‖ < 1) (hre : |p.re| < 1 / 2) :
     branchPointSeed p * cexp (branchPointSeed p) = branchPointArgument p := by
   unfold branchPointSeed
   rw [lambertC_inverse_equation (saddleParameter_norm_lt hp hre), saddleParameter_exponential p hp]
 
+/-- On real inputs the sign selects the principal or lower Lambert branch. -/
 private theorem branchPointSeed_ofReal {x : ℝ} (hx : ‖(x : ℂ)‖ < 1) (hx' : |x| < 1 / 2) :
     branchPointSeed (x : ℂ) =
       if 0 ≤ x then lambertW 0 (branchPointArgument x)
@@ -520,6 +544,7 @@ private theorem branchPointSeed_ofReal {x : ℝ} (hx : ‖(x : ℂ)‖ < 1) (hx'
   rw [ofReal_neg] at hZ
   simp only [hs, hZ]
 
+/-- The quadratic image of the open unit disk lies in the left half-plane. -/
 private theorem branchPointArgument_re_neg {p : ℂ} (h : ‖p‖ < 1) :
     (branchPointArgument p).re < 0 := by
   have hh : (p ^ 2).re < 1 := (re_le_norm _).trans_lt (by
@@ -529,6 +554,7 @@ private theorem branchPointArgument_re_neg {p : ℂ} (h : ‖p‖ < 1) :
   simp only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, sub_re, one_re]
   exact mul_neg_of_pos_of_neg (Real.exp_pos _) (sub_neg.mpr hh)
 
+/-- Away from the imaginary diameter the quadratic image avoids the branch cut. -/
 private theorem branchPointArgument_off_cut {p : ℂ} (hp : p.re ≠ 0) :
     -Real.exp (-1) < (branchPointArgument p).re ∨ (branchPointArgument p).im ≠ 0 := by
   by_cases h : p.im = 0
@@ -544,6 +570,7 @@ private theorem branchPointArgument_off_cut {p : ℂ} (hp : p.re ≠ 0) :
       mul_comm p.im p.re, ← two_mul]
     exact mul_ne_zero (Real.exp_ne_zero _) (mul_ne_zero two_ne_zero (mul_ne_zero hp h))
 
+/-- The principal determination composed with the quadratic argument is analytic off the cut. -/
 private theorem analyticAt_branchPointPrincipal {p : ℂ} (hp : p.re ≠ 0) :
     AnalyticAt ℂ (fun q => lambertW 0 (branchPointArgument q)) p := by
   have hz : branchPointArgument p ∈ lambertPrincipalDomain := branchPointArgument_off_cut hp
@@ -551,6 +578,7 @@ private theorem analyticAt_branchPointPrincipal {p : ℂ} (hp : p.re ≠ 0) :
   exact AnalyticAt.comp (f := branchPointArgument) (x := p)
     (lambertW_principal_analytic _ hz) ha
 
+/-- The lower determination composed with the quadratic argument is analytic off the cut. -/
 private theorem analyticAt_branchPointLower {p : ℂ} (hp : ‖p‖ < 1) (hRe : p.re ≠ 0) :
     AnalyticAt ℂ (fun q => lowerLambertValue (branchPointArgument q)) p := by
   have ha : AnalyticAt ℂ branchPointArgument p := by unfold branchPointArgument; fun_prop
@@ -558,6 +586,7 @@ private theorem analyticAt_branchPointLower {p : ℂ} (hp : ‖p‖ < 1) (hRe : 
     (analyticAt_lowerLambertValue (branchPointArgument_re_neg hp)
       (branchPointArgument_off_cut hRe)) ha
 
+/-- Equality along a real segment propagates to the connected analytic domain. -/
 private theorem eqOn_of_eqOn_real_part {f g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hconn : IsPreconnected U) (hf : AnalyticOnNhd ℂ f U) (hg : AnalyticOnNhd ℂ g U)
     {r : ℝ} (hr : (r : ℂ) ∈ U) (he : ∀ x : ℝ, (x : ℂ) ∈ U → f x = g x) :
@@ -571,6 +600,7 @@ private theorem eqOn_of_eqOn_real_part {f g : ℂ → ℂ} {U : Set ℂ} (hU : I
     (hT.mono_right nhdsWithin_le_nhds).eventually (hU.mem_nhds hr) |>.mono he
   exact hf.eqOn_of_preconnected_of_frequently_eq hg hconn hr (hT.frequently hEv.frequently)
 
+/-- In the right half of the local disk the seed equals the principal determination. -/
 private theorem branchPointSeed_eq_principal {p : ℂ} (hp : ‖p‖ < 1)
     (hpos : 0 < p.re) (hupper : p.re < 1 / 2) :
     branchPointSeed p = lambertW 0 (branchPointArgument p) := by
@@ -594,6 +624,7 @@ private theorem branchPointSeed_eq_principal {p : ℂ} (hp : ‖p‖ < 1)
     rw [branchPointSeed_ofReal (by simpa only [Metric.mem_ball, dist_zero_right] using hx.1)
       (by rw [abs_of_pos hxp]; exact hx.2.2), ite_eq_left hxp.le]
 
+/-- In the left half of the local disk the seed equals the lower determination. -/
 private theorem branchPointSeed_eq_lower {p : ℂ} (hp : ‖p‖ < 1)
     (hlower : -(1 / 2) < p.re) (hneg : p.re < 0) :
     branchPointSeed p = lowerLambertValue (branchPointArgument p) := by
@@ -627,11 +658,13 @@ private theorem branchPointSeed_eq_lower {p : ℂ} (hp : ‖p‖ < 1)
 
 -- Glue the two branches using the saddle inverse on their overlaps.
 
+/-- The lift in the quadratic coordinate, with the seed on the imaginary axis. -/
 private def branchPointLift (p : ℂ) : ℂ :=
   if 0 < p.re then lambertW 0 (branchPointArgument p)
   else if p.re < 0 then lowerLambertValue (branchPointArgument p)
   else branchPointSeed p
 
+/-- The piecewise lift agrees locally with the analytic seed. -/
 private theorem branchPointLift_eq_seed {p : ℂ} (hp : ‖p‖ < 1) (hr : |p.re| < 1 / 2) :
     branchPointLift p = branchPointSeed p := by
   unfold branchPointLift
@@ -642,6 +675,7 @@ private theorem branchPointLift_eq_seed {p : ℂ} (hp : ‖p‖ < 1) (hr : |p.re
   · rw [ite_eq_right h.not_gt, ite_eq_left h]
     exact (branchPointSeed_eq_lower hp (abs_lt.mp hr).1 h).symm
 
+/-- The lift is analytic across the seams between its determinations. -/
 private theorem analyticAt_branchPointLift {p : ℂ} (hp : ‖p‖ < 1) :
     AnalyticAt ℂ branchPointLift p := by
   rcases lt_trichotomy 0 p.re with hr | hr | hr
@@ -666,6 +700,7 @@ private theorem analyticAt_branchPointLift {p : ℂ} (hp : ‖p‖ < 1) :
     unfold branchPointLift
     rw [ite_eq_right hq.not_gt, ite_eq_left hq]
 
+/-- The lift solves the Lambert equation throughout its disk. -/
 private theorem branchPointLift_mul_exp {p : ℂ} (hp : ‖p‖ < 1) :
     branchPointLift p * cexp (branchPointLift p) = branchPointArgument p := by
   have hn := branchPointArgument_re_neg hp
@@ -682,9 +717,11 @@ private theorem branchPointLift_mul_exp {p : ℂ} (hp : ‖p‖ < 1) :
       exact Or.inl fun he => by simp [he] at hn
     · exact lowerLambertValue_mul_exp_of_im_ne_zero hz
 
+/-- The signed saddle parameter vanishes at zero. -/
 private theorem saddleParameter_zero : saddleParameter 0 = 0 := by
   simp [saddleParameter]
 
+/-- Compute the derivative of the signed saddle parameter at zero. -/
 private theorem saddleParameter_hasDerivAt_zero :
     HasDerivAt saddleParameter (Real.sqrt 2 : ℂ) 0 := by
   have hf := (analyticAt_saddleParameterFactor (p := 0) (by simp)).differentiableAt.hasDerivAt
@@ -696,10 +733,12 @@ private theorem saddleParameter_hasDerivAt_zero :
   simpa only [zero_pow two_ne_zero, logarithmicSlope_zero, mul_one, one_mul, zero_mul,
     add_zero, he] using h
 
+/-- The lift sends zero to the critical Lambert value `-1`. -/
 private theorem branchPointLift_zero : branchPointLift 0 = -1 := by
   rw [branchPointLift_eq_seed (by simp) (by simp), branchPointSeed, saddleParameter_zero,
     neg_zero, DLMF.Confluent.gammaUniformInverseLog_spec.1, exp_zero]
 
+/-- Compute the initial derivative of the analytic lift. -/
 private theorem branchPointLift_hasDerivAt_zero :
     HasDerivAt branchPointLift (Real.sqrt 2 : ℂ) 0 := by
   let G := DLMF.Confluent.gammaUniformInverseLog
@@ -726,6 +765,7 @@ private theorem branchPointLift_hasDerivAt_zero :
   filter_upwards [hN, hR] with p hp hr
   exact branchPointLift_eq_seed hp hr
 
+/-- Differentiating the implicit Lambert equation gives a local identity for the lift. -/
 private theorem branchPointLift_derivative_equation :
     ∀ᶠ p : ℂ in 𝓝 0,
       (1 - p ^ 2) * deriv branchPointLift p * (branchPointLift p + 1) =
@@ -755,9 +795,11 @@ private theorem branchPointLift_derivative_equation :
 
 -- Compare the Taylor convolution from the Lambert equation with the given recurrence.
 
+/-- The Taylor coefficient of order `n` at zero. -/
 private def taylorCoeff (f : ℂ → ℂ) (n : ℕ) : ℂ :=
   iteratedDeriv n f 0 / (n.factorial : ℂ)
 
+/-- Differentiation shifts Taylor coefficients by one and multiplies by the new index. -/
 private theorem taylorCoeff_deriv (f : ℂ → ℂ) (n : ℕ) :
     taylorCoeff (deriv f) n = (n + 1 : ℂ) * taylorCoeff f (n + 1) := by
   unfold taylorCoeff
@@ -767,6 +809,7 @@ private theorem taylorCoeff_deriv (f : ℂ → ℂ) (n : ℕ) :
   have hn' : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
   field_simp
 
+/-- Multiplication by the variable shifts the coefficient index up by one. -/
 private theorem taylorCoeff_id_mul {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (n : ℕ) :
     taylorCoeff (fun z => z * f z) (n + 1) = taylorCoeff f n := by
   have h := iteratedDeriv_mul_div_factorial (f := fun z : ℂ => z) (g := f) (x := 0)
@@ -779,13 +822,16 @@ private theorem taylorCoeff_id_mul {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (
     simp [iteratedDeriv_fun_id_zero, hj]
   · simp
 
+/-- The constant Taylor coefficient of the lift is minus one. -/
 private theorem taylorCoeff_branchPointLift_zero : taylorCoeff branchPointLift 0 = -1 := by
   simp [taylorCoeff, branchPointLift_zero]
 
+/-- Compute the linear Taylor coefficient of the lift. -/
 private theorem taylorCoeff_branchPointLift_one :
     taylorCoeff branchPointLift 1 = (Real.sqrt 2 : ℂ) := by
   simp [taylorCoeff, branchPointLift_hasDerivAt_zero.deriv]
 
+/-- The differential identity determines successive Taylor coefficients of the lift. -/
 private theorem taylorCoeff_branchPointLift_recurrence (m : ℕ) :
     let a := taylorCoeff branchPointLift
     (m + 3 : ℂ) * a 1 * a (m + 2) = -2 * a (m + 1) +
@@ -857,6 +903,7 @@ private theorem taylorCoeff_branchPointLift_recurrence (m : ℕ) :
   push_cast at h
   linear_combination h / 2
 
+/-- The Lambert coefficients satisfy the recurrence over its valid index range. -/
 private theorem lambertD_recurrence_in_range (m : ℕ) :
     let b (k : ℕ) := (lambertD k : ℂ)
     (m + 3 : ℂ) * b 1 * b (m + 2) = -2 * b (m + 1) +
@@ -886,6 +933,7 @@ private theorem lambertD_recurrence_in_range (m : ℕ) :
   push_cast at h'
   linear_combination h'
 
+/-- Identify the Taylor coefficients of the lift with the Lambert coefficients. -/
 private theorem taylorCoeff_branchPointLift_eq_lambertD (n : ℕ) :
     taylorCoeff branchPointLift n = (lambertD n : ℂ) := by
   let a := taylorCoeff branchPointLift
@@ -930,6 +978,7 @@ private theorem taylorCoeff_branchPointLift_eq_lambertD (n : ℕ) :
       exact ofReal_ne_zero.mpr (by positivity)
     exact mul_ne_zero (by exact_mod_cast (show m + 3 ≠ 0 by omega)) hb1
 
+/-- Sum the Taylor series of the lift inside the convergence disk. -/
 private theorem branchPointLift_hasSum {p : ℂ} (hp : ‖p‖ < 1) :
     HasSum (fun n : ℕ => (lambertD n : ℂ) * p ^ n) (branchPointLift p) := by
   have ha : DifferentiableOn ℂ branchPointLift (Metric.ball 0 1) := by
@@ -945,9 +994,11 @@ private theorem branchPointLift_hasSum {p : ℂ} (hp : ‖p‖ < 1) :
 
 -- Recover the three series by the two choices of square root.
 
+/-- The principal square root of `1+ez`. -/
 private def branchPointRoot (z : ℂ) : ℂ :=
   ((Real.exp 1 : ℂ) * z + 1) ^ (1 / 2 : ℂ)
 
+/-- Powers of the chosen square root agree with the corresponding principal half powers. -/
 private theorem branchPointRoot_pow (z : ℂ) (n : ℕ) :
     branchPointRoot z ^ n = ((Real.exp 1 : ℂ) * z + 1) ^ ((n : ℂ) / 2) := by
   unfold branchPointRoot
@@ -955,6 +1006,7 @@ private theorem branchPointRoot_pow (z : ℂ) (n : ℕ) :
   congr 1
   ring
 
+/-- The root lies in the lift disk and inverts the quadratic argument. -/
 private theorem branchPointRoot_spec {z : ℂ} (hz : ‖(Real.exp 1 : ℂ) * z + 1‖ < 1)
     (harg : |(z + (Real.exp (-1) : ℂ)).arg| < π) :
     ‖branchPointRoot z‖ < 1 ∧ branchPointArgument (branchPointRoot z) = z ∧
@@ -995,6 +1047,7 @@ private theorem branchPointRoot_spec {z : ℂ} (hz : ‖(Real.exp 1 : ℂ) * z +
     have h := abs_lt.mp hArg
     exact mul_pos (Real.exp_pos _) (Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩)
 
+/-- The principal and lower determinations coincide at the branch point. -/
 private theorem lambertValues_at_branchPoint :
     lambertW 0 (branchPointArgument 0) = -1 ∧
       lambertW (-1) (branchPointArgument 0) = -1 ∧
@@ -1030,6 +1083,7 @@ theorem lambertW_puiseux_hasSum {z : ℂ} (hz : ‖(Real.exp 1 : ℂ) * z + 1‖
     · rw [branchPointLift, ite_eq_left hP, hZ]
   simpa only [branchPointRoot_pow, hV] using branchPointLift_hasSum hN
 
+/-- The negative root selects the lower Lambert branch. -/
 private theorem branchPointLift_neg_root_eq_lower {z : ℂ}
     (hz : ‖(Real.exp 1 : ℂ) * z + 1‖ < 1) (harg : |(z + (Real.exp (-1) : ℂ)).arg| < π)
     (him : 0 ≤ z.im) :

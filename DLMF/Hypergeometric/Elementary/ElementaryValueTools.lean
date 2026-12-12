@@ -23,6 +23,7 @@ import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Tools for elementary values of `₂F₁`
@@ -36,6 +37,8 @@ Power, logarithm and parity tools for the elementary values of `₂F₁`.
 * `opposite_parameters_sqrt`, `sin_sq_cos`: DLMF 15.4.11–15.4.12.
 * `complementary_parameters_sqrt`: DLMF 15.4.13.
 
+TauCeti's `mul_cpow_of_re_pos` factors principal powers when both factors have positive
+real part.
 -/
 
 public section
@@ -64,18 +67,7 @@ theorem log_ratio {z : ℂ} (hz : ‖z‖ < 1) :
   have hh := congrArg (fun w : ℂ => 2 * I * w) h
   ring_nf at hh
   simp only [I_sq] at hh
-  convert hh.symm using 1 <;> ring
-
-/-- Principal powers of right-half-plane numbers are multiplicative. -/
-theorem cpow_mul_cpow_of_re_pos {x y : ℂ} (hx : 0 < x.re) (hy : 0 < y.re) (s : ℂ) :
-    x ^ s * y ^ s = (x * y) ^ s := by
-  have hx0 : x ≠ 0 := by rintro rfl; simp at hx
-  have hy0 : y ≠ 0 := by rintro rfl; simp at hy
-  have hax := abs_lt.mp (abs_arg_lt_pi_div_two_iff.mpr (Or.inl hx))
-  have hay := abs_lt.mp (abs_arg_lt_pi_div_two_iff.mpr (Or.inl hy))
-  rw [cpow_def_of_ne_zero hx0, cpow_def_of_ne_zero hy0, cpow_def_of_ne_zero (mul_ne_zero hx0 hy0),
-    log_mul hx0 hy0 ⟨by linarith, by linarith⟩, ← exp_add]
-  ring_nf
+  convert hh.symm using 1 <;> ring_nf
 
 /-- The square root `r = √(1+z²)` on the unit disk, with `u = r + z`, `v = r - z`, `uv = 1`. -/
 theorem sqrt_one_add_sq_data {z : ℂ} (hz : ‖z‖ < 1) :
@@ -392,9 +384,9 @@ theorem opposite_parameters_sqrt (a : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
       show -(-a) = a by ring, show -2 * -a = 2 * a by ring,
       show (1 : ℂ) - -w ^ 2 = R ^ 2 by rw [hrsq]; ring, sq_cpow hrre]
     have e1 : R ^ (2 * a) * (1 + t) ^ (2 * a) = (R + w) ^ (2 * a) := by
-      rw [cpow_mul_cpow_of_re_pos hrre h1p, htdef]; congr 1; field_simp
+      rw [← TauCeti.mul_cpow_of_re_pos hrre h1p, htdef]; congr 1; field_simp
     have e2 : R ^ (2 * a) * (1 - t) ^ (2 * a) = (R - w) ^ (2 * a) := by
-      rw [cpow_mul_cpow_of_re_pos hrre h1m, htdef]; congr 1; field_simp
+      rw [← TauCeti.mul_cpow_of_re_pos hrre h1m, htdef]; congr 1; field_simp
     rw [← e1, ← e2]
     ring
   -- Continuation over the unit disk.

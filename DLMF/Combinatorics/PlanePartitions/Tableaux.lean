@@ -111,7 +111,7 @@ private lemma card_planeColumn_le (π : Finset (ℕ × ℕ × ℕ)) (s h k : ℕ
   simpa [planeColumn] using card_le_card (filter_subset (fun j => (h, j, k) ∈ π) (Icc 1 s))
 
 /-- Column heights of a plane partition are antitone. -/
-lemma card_planeColumn_antitone {π : Finset (ℕ × ℕ × ℕ)} (hπ : IsPlanePartition π)
+lemma antitone_card_planeColumn {π : Finset (ℕ × ℕ × ℕ)} (hπ : IsPlanePartition π)
     {s h k h' k' : ℕ}
     (h1 : 1 ≤ h') (h2 : h' ≤ h) (k1 : 1 ≤ k') (k2 : k' ≤ k) :
     #(planeColumn π s h k) ≤ #(planeColumn π s h' k') := by
@@ -140,7 +140,7 @@ def planePartitionToTableau (r s t : ℕ) (π : Finset (ℕ × ℕ × ℕ)) (hπ
     rw [mem_rectangleDiagram] at hcell
     have e1 : i < r ∧ c1 < t := ⟨hcell.1, by omega⟩
     simp only [e1, hcell, and_self, ↓reduceIte]
-    have := card_planeColumn_antitone (s := s) hπ (h := r - i) (h' := r - i)
+    have := antitone_card_planeColumn (s := s) hπ (h := r - i) (h' := r - i)
         (k := t - c1) (k' := t - c2)
       (by omega) le_rfl (by omega) (by omega)
     omega
@@ -149,7 +149,7 @@ def planePartitionToTableau (r s t : ℕ) (π : Finset (ℕ × ℕ × ℕ)) (hπ
     rw [mem_rectangleDiagram] at hcell
     have e1 : i1 < r ∧ c < t := ⟨by omega, hcell.2⟩
     simp only [e1, hcell, and_self, ↓reduceIte]
-    have := card_planeColumn_antitone (s := s) hπ (h := r - i1) (h' := r - i2)
+    have := antitone_card_planeColumn (s := s) hπ (h := r - i1) (h' := r - i2)
         (k := t - c) (k' := t - c)
       (by omega) (by omega) (by omega) le_rfl
     omega

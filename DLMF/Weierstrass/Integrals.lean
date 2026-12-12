@@ -81,14 +81,19 @@ def integralKernelTwo (s τ : ℂ) : ℂ :=
 
 open IntegralRepresentation
 
+/-- Regularized lattice summand of the Weierstrass P function. -/
 private def pLatticeTerm (z w : ℂ) : ℂ := 1 / (z - w) ^ 2 - 1 / w ^ 2
 
+/-- Regularized lattice summand of the Weierstrass zeta function. -/
 private def zetaLatticeTerm (z w : ℂ) : ℂ := 1 / (z - w) + 1 / w + z / w ^ 2
 
+/-- Hyperbolic sine squared factor in the Laplace representation of P. -/
 private def pLaplaceTerm (z : ℂ) (s : ℝ) : ℂ := (s : ℂ) * Complex.sinh (z * s / 2) ^ 2
 
+/-- Linear term minus hyperbolic sine in the Laplace representation of zeta. -/
 private def zetaLaplaceTerm (z : ℂ) (s : ℝ) : ℂ := z * s - Complex.sinh (z * s)
 
+/-- Laplace integral of a natural power for rates with positive real part. -/
 private theorem cexp_neg_mul_integral_pow {w : ℂ} (hw : 0 < w.re) (n : ℕ) :
     (∫ s in Ioi (0 : ℝ), (s : ℂ) ^ n * cexp (-(w * s))) =
       (n.factorial : ℂ) / w ^ (n + 1) := by
@@ -99,12 +104,14 @@ private theorem cexp_neg_mul_integral_pow {w : ℂ} (hw : 0 < w.re) (n : ℕ) :
     simpa only [Nat.cast_add, Nat.cast_one] using Complex.Gamma_nat_eq_factorial n
   simpa only [he, cpow_natCast, hG, cpow_neg, ← div_eq_mul_inv] using h
 
+/-- Absolute integrability of an exponentially damped power on the positive ray. -/
 private theorem integrableOn_cexp_neg_mul_pow {w : ℂ} (hw : 0 < w.re) (n : ℕ) :
     IntegrableOn (fun s : ℝ => (s : ℂ) ^ n * cexp (-(w * s))) (Ioi 0) := by
   have hn : (0 : ℝ) < ((n + 1 : ℕ) : ℂ).re := by rw [natCast_re]; positivity
   have H := Complex.integrableOn_cpow_mul_exp_neg_mul hn hw
   simpa only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, cpow_natCast, neg_mul] using H
 
+/-- Double-angle identity for the square of the hyperbolic sine. -/
 private theorem four_mul_sinh_half_sq (u : ℂ) :
     4 * Complex.sinh (u / 2) ^ 2 = cexp u + cexp (-u) - 2 := by
   have h₁ : cexp (u / 2) ^ 2 = cexp u := by
@@ -122,12 +129,14 @@ private theorem four_mul_sinh_half_sq (u : ℂ) :
         2 * (cexp (u / 2) * cexp (-(u / 2))) := by ring
     _ = _ := by rw [h₁, h₂, h₃, mul_one]
 
+/-- Combine a Laplace exponential with an exponential shift. -/
 private theorem cexp_neg_mul_exp_shift (w z : ℂ) (s : ℝ) :
     cexp (-(w * s)) * cexp (z * s) = cexp (-((w - z) * s)) := by
   rw [← exp_add]
   congr 1
   ring
 
+/-- Integral representation of the paired lattice summands for P. -/
 private theorem pLatticeTerm_pair_eq_integral {z w : ℂ} (hw : |z.re| < w.re) :
     pLatticeTerm z w + pLatticeTerm z (-w) =
       4 * ∫ s in Ioi (0 : ℝ), cexp (-(w * s)) * pLaplaceTerm z s := by
@@ -158,6 +167,7 @@ private theorem pLatticeTerm_pair_eq_integral {z w : ℂ} (hw : |z.re| < w.re) :
   rw [show z - w = -(w - z) by ring, neg_sq, add_comm z w]
   ring
 
+/-- Integral representation of the paired lattice summands for zeta. -/
 private theorem zetaLatticeTerm_pair_eq_integral {z w : ℂ} (hw : |z.re| < w.re) :
     zetaLatticeTerm z w + zetaLatticeTerm z (-w) =
       2 * ∫ s in Ioi (0 : ℝ), cexp (-(w * s)) * zetaLaplaceTerm z s := by
@@ -193,14 +203,17 @@ private theorem zetaLatticeTerm_pair_eq_integral {z w : ℂ} (hw : |z.re| < w.re
   rw [show z - w = -(w - z) by ring, div_neg, add_comm z w]
   ring
 
+/-- Real part of a complex number scaled by a real argument. -/
 private theorem mul_real_re (z : ℂ) (s : ℝ) : (z * (s : ℂ)).re = z.re * s := by
   simp [mul_re]
 
+/-- Bound the hyperbolic sine using the modulus and absolute real part. -/
 private theorem norm_sinh_le_norm_mul_exp_abs_re (z : ℂ) :
     ‖Complex.sinh z‖ ≤ ‖z‖ * Real.exp |z.re| := by
   simpa only [sin_mul_I, norm_mul, norm_I, mul_one, mul_I_im] using
     norm_sin_le_norm_mul_exp_abs_im (z * I)
 
+/-- Bound the squared hyperbolic sine at half the argument. -/
 private theorem norm_sinh_half_sq_le (z : ℂ) :
     ‖Complex.sinh (z / 2) ^ 2‖ ≤ (‖z‖ / 2) ^ 2 * Real.exp |z.re| := by
   have H := norm_sinh_le_norm_mul_exp_abs_re (z / 2)
@@ -214,6 +227,7 @@ private theorem norm_sinh_half_sq_le (z : ℂ) :
     _ = _ := by
       rw [mul_pow, pow_two (Real.exp _), ← Real.exp_add, add_halves]
 
+/-- Quadratic bound for the hyperbolic cosine minus one. -/
 private theorem norm_cosh_sub_one_le (z : ℂ) :
     ‖Complex.cosh z - 1‖ ≤ ‖z‖ ^ 2 / 2 * Real.exp |z.re| := by
   have h : Complex.cosh z - 1 = 2 * Complex.sinh (z / 2) ^ 2 := by
@@ -225,6 +239,7 @@ private theorem norm_cosh_sub_one_le (z : ℂ) :
       mul_le_mul_of_nonneg_left (norm_sinh_half_sq_le z) (by norm_num)
     _ = _ := by ring
 
+/-- Cubic bound for the difference between the argument and its hyperbolic sine. -/
 private theorem norm_sub_sinh_le (z : ℂ) :
     ‖z - Complex.sinh z‖ ≤ ‖z‖ ^ 3 / 2 * Real.exp |z.re| := by
   let G (t : ℝ) := -z * (cosh (z * t) - 1)
@@ -260,6 +275,7 @@ private theorem norm_sub_sinh_le (z : ℂ) :
   rw [hi] at h
   simpa using h
 
+/-- Majorant for the Laplace factor of P. -/
 private theorem norm_pLaplaceTerm_le (z : ℂ) {s : ℝ} (hs : 0 ≤ s) :
     ‖pLaplaceTerm z s‖ ≤ (‖z‖ ^ 2 / 4) * s ^ 3 * Real.exp (|z.re| * s) := by
   have he : |(z * (s : ℂ)).re| = |z.re| * s := by
@@ -270,6 +286,7 @@ private theorem norm_pLaplaceTerm_le (z : ℂ) {s : ℝ} (hs : 0 ≤ s) :
       mul_le_mul_of_nonneg_left (norm_sinh_half_sq_le _) hs
     _ = _ := by rw [he, norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg hs]; ring
 
+/-- Majorant for the Laplace factor of zeta. -/
 private theorem norm_zetaLaplaceTerm_le (z : ℂ) {s : ℝ} (hs : 0 ≤ s) :
     ‖zetaLaplaceTerm z s‖ ≤ (‖z‖ ^ 3 / 2) * s ^ 3 * Real.exp (|z.re| * s) := by
   have he : |(z * (s : ℂ)).re| = |z.re| * s := by
@@ -278,18 +295,23 @@ private theorem norm_zetaLaplaceTerm_le (z : ℂ) {s : ℝ} (hs : 0 ≤ s) :
     _ ≤ ‖z * (s : ℂ)‖ ^ 3 / 2 * Real.exp |(z * (s : ℂ)).re| := norm_sub_sinh_le _
     _ = _ := by rw [he, norm_mul, norm_real, Real.norm_eq_abs, abs_of_nonneg hs]; ring
 
+/-- Real part after rotation by minus π over two. -/
 private theorem neg_I_mul_re (w : ℂ) : (-I * w).re = w.im := by simp [mul_re]
 
+/-- Absolute real part after rotation by minus π over two. -/
 private theorem abs_neg_I_mul_re (w : ℂ) : |(-I * w).re| = |w.im| := by rw [neg_I_mul_re]
 
+/-- Horizontal sector density in hyperbolic form. -/
 private theorem sectorDensity_horizontal (τ : ℂ) (s : ℝ) :
     sectorDensity 1 τ s = 2 * cexp (-s) * integralKernelOne s τ := by
   rw [sectorDensity_formula]
   simp only [one_mul, mul_one, integralKernelOne, neg_mul, mul_div_assoc]
 
+/-- Convert the rotated hyperbolic cosine to cosine. -/
 private theorem cosh_neg_I_mul (w : ℂ) : cosh (-I * w) = cos w := by
   rw [show -I * w = -(w * I) by ring, cosh_neg, cosh_mul_I]
 
+/-- Vertical sector density in trigonometric form. -/
 private theorem sectorDensity_vertical (τ : ℂ) (s : ℝ) :
     sectorDensity (-I * τ) (-I) s = 2 * cexp (I * τ * s) * integralKernelTwo s τ := by
   rw [sectorDensity_formula, show -I * (s : ℂ) / 2 = -I * ((s : ℂ) / 2) by ring,
@@ -297,28 +319,34 @@ private theorem sectorDensity_vertical (τ : ℂ) (s : ℝ) :
   simp only [integralKernelTwo, mul_div_assoc, neg_mul, neg_neg]
   ring
 
+/-- Convert the rotated hyperbolic sine to sine. -/
 private theorem sinh_neg_I_mul (w : ℂ) : sinh (-I * w) = -I * sin w := by
   rw [show -I * w = -(w * I) by ring, sinh_neg, sinh_mul_I]
   ring
 
+/-- Rotation identity for the Laplace factor of P. -/
 private theorem pLaplaceTerm_rotate (z : ℂ) (s : ℝ) :
     pLaplaceTerm (-I * z) s = -(s : ℂ) * sin (z * s / 2) ^ 2 := by
   rw [pLaplaceTerm, show (-I * z) * (s : ℂ) / 2 = -I * (z * s / 2) by ring,
     sinh_neg_I_mul, mul_pow, neg_sq, I_sq]
   ring
 
+/-- Rotation identity for the Laplace factor of zeta. -/
 private theorem zetaLaplaceTerm_rotate (z : ℂ) (s : ℝ) :
     zetaLaplaceTerm (-I * z) s = -I * (z * s - sin (z * s)) := by
   rw [zetaLaplaceTerm, mul_assoc, sinh_neg_I_mul, mul_sub]
 
+/-- Rotation identity for the regularized P summand. -/
 private theorem pLatticeTerm_rotate (z w : ℂ) :
     pLatticeTerm z w = -pLatticeTerm (-I * z) (-I * w) := by
   simp only [pLatticeTerm, ← mul_sub, mul_pow, neg_sq, I_sq, neg_one_mul, div_neg]
   ring
 
+/-- Reciprocal of a point rotated by minus π over two. -/
 private theorem inv_neg_I_mul (w : ℂ) : 1 / (-I * w) = I * (1 / w) := by
   rw [one_div, mul_inv_rev, inv_neg, inv_I, neg_neg, one_div, mul_comm]
 
+/-- Rotation identity for the regularized zeta summand. -/
 private theorem zetaLatticeTerm_rotate (z w : ℂ) :
     zetaLatticeTerm z w = -I * zetaLatticeTerm (-I * z) (-I * w) := by
   rw [zetaLatticeTerm, zetaLatticeTerm,
@@ -328,6 +356,7 @@ private theorem zetaLatticeTerm_rotate (z w : ℂ) :
   simp only [I_sq, mul_neg, neg_neg]
   ring
 
+/-- Pair vertical lattice contributions for P after rotation. -/
 private theorem pLatticeTerm_vertical_pair {z w : ℂ} (hw : |z.im| < w.im) :
     pLatticeTerm z w + pLatticeTerm z (-w) =
       -4 * ∫ s in Ioi (0 : ℝ), cexp (-((-I * w) * s)) * pLaplaceTerm (-I * z) s := by
@@ -337,6 +366,7 @@ private theorem pLatticeTerm_vertical_pair {z w : ℂ} (hw : |z.im| < w.im) :
     pLatticeTerm_pair_eq_integral h]
   ring
 
+/-- Pair vertical lattice contributions for zeta after rotation. -/
 private theorem zetaLatticeTerm_vertical_pair {z w : ℂ} (hw : |z.im| < w.im) :
     zetaLatticeTerm z w + zetaLatticeTerm z (-w) =
       (-2 * I) * ∫ s in Ioi (0 : ℝ), cexp (-((-I * w) * s)) * zetaLaplaceTerm (-I * z) s := by
@@ -346,6 +376,7 @@ private theorem zetaLatticeTerm_vertical_pair {z w : ℂ} (hw : |z.im| < w.im) :
     zetaLatticeTerm_pair_eq_integral h]
   ring
 
+/-- Combine horizontal and vertical Laplace integrals. -/
 private theorem combine_sector_integrals {F₁ F₂ F : ℝ → ℂ} {A B K : ℂ}
     (h₁ : IntegrableOn F₁ (Ioi 0)) (h₂ : IntegrableOn F₂ (Ioi 0)) (hK : K ≠ 0)
     (hE : ∀ s ∈ Ioi (0 : ℝ), A * F₁ s + B * F₂ s = K * F s) :
@@ -360,12 +391,14 @@ private theorem combine_sector_integrals {F₁ F₂ F : ℝ → ℂ} {A B K : �
   rw [← integral_const_mul, ← integral_const_mul, ← integral_add (h₁.const_mul A) (h₂.const_mul B),
     setIntegral_congr_fun measurableSet_Ioi hE, integral_const_mul]
 
+/-- Lattice coordinates in terms of the full periods. -/
 private theorem full_period_coordinate (H : HalfPeriods) (hω : H.ω₁ = 1 / 2) (u : ℤ × ℤ) :
     (H.periodPair.latticeEquivProd.symm u : ℂ) = latticeCoordinate H.tau u := by
   rw [H.periodPair.latticeEquiv_symm_apply, HalfPeriods.periodPair_ω₁, HalfPeriods.periodPair_ω₂,
     H.tau_def, hω, latticeCoordinate]
   ring
 
+/-- Express a lattice sum in normalized period coordinates. -/
 private theorem latticeSum_normalized (H : HalfPeriods) (hω : H.ω₁ = 1 / 2) (F : ℂ → ℂ)
     (hf : Summable (fun p : H.periodPair.lattice => F p)) :
     Summable (fun u : ℤ × ℤ => F (latticeCoordinate H.tau u)) ∧

@@ -26,7 +26,7 @@ the Appell double series, coefficient recurrences and the partial differential e
 
 ## Main results
 
-* `hornG2_summable`, `hornG3_summable`, `hornG3_nonmaximal_region`: Horn's `G₂`, `G₃`,
+* `summable_hornG2`, `summable_hornG3`, `hornG3_nonmaximal_region`: Horn's `G₂`, `G₃`,
   DLMF 16.14.5–16.14.6 and §16.14(ii).
 * `appell_continuation_unique`: uniqueness of continued Appell branches (DLMF §16.16).
 
@@ -119,7 +119,7 @@ private lemma exists_norm_Gamma_add_sub_mul_Gamma_le {b b' : ℂ} (hb : ∀ k : 
 `a`,
 `a'` are not non-positive integers and `b`, `b'` are not integers. -/
 @[dlmf 16.14.E5]
-theorem hornG2_summable (a a' b b' : ℂ) (ha : AppellRegular a) (ha' : AppellRegular a')
+theorem summable_hornG2 (a a' b b' : ℂ) (ha : AppellRegular a) (ha' : AppellRegular a')
     (hb : ∀ k : ℤ,b≠k) (hb' : ∀ k : ℤ,b'≠k) {x y : ℂ} (hxy : (x,y)∈appellBidisc) :
     Summable (fun p : ℕ × ℕ => Gamma (a+p.1)*Gamma (a'+p.2)*Gamma (b+p.2-p.1)*Gamma (b'+p.1-p.2)/
       (Gamma a*Gamma a'*Gamma b*Gamma b'*(p.1 !*p.2 !))*x^p.1*y^p.2) := by
@@ -418,7 +418,7 @@ lemma hornG3_gammaPair_bound_five {a a' : ℂ} (ha : ∀ k : ℤ, a ≠ k) (ha' 
 not
 integers. -/
 @[dlmf 16.14.E6]
-theorem hornG3_summable (a a' : ℂ) (ha : ∀ k : ℤ,a≠k) (ha' : ∀ k : ℤ,a'≠k)
+theorem summable_hornG3 (a a' : ℂ) (ha : ∀ k : ℤ,a≠k) (ha' : ∀ k : ℤ,a'≠k)
     {x y : ℂ} (hxy : ‖x‖+‖y‖<(1/4:ℝ)) :
     Summable (fun p : ℕ × ℕ => Gamma (a+2*p.2-p.1)*Gamma (a'+2*p.1-p.2)/
       (Gamma a*Gamma a'*(p.1 !*p.2 !))*x^p.1*y^p.2) := by

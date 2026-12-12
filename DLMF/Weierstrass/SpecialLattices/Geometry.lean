@@ -36,10 +36,10 @@ the roots, the discriminant, and their special invariants, quasi-periods and mod
 
 * `weierstrassP_real_iff`: DLMF §23.5(i), reality on the real axis.
 * `IsRectangular.discriminant_pos`, `IsRectangular.roots`, `IsRectangular.e_two_g₃`,
-  `rectangular_roots_monotone`: rectangular lattices (DLMF 23.5.1, §23.5(ii)).
+  `monotone_rectangular_roots`: rectangular lattices (DLMF 23.5.1, §23.5(ii)).
 * `IsLemniscatic.eta`, `IsLemniscatic.roots`, `IsLemniscatic.invariants`,
   `IsLemniscatic.modulus_sq`, `completeEllipticKOfParameter_lemniscatic`: DLMF 23.5.2–23.5.5.
-* `IsRhombic.discriminant_neg`, `IsRhombic.roots`, `rhombic_e_one_monotone`: rhombic lattices
+* `IsRhombic.discriminant_neg`, `IsRhombic.roots`, `monotone_rhombic_e_one`: rhombic lattices
   (DLMF §23.5(iv)).
 * `IsEquianharmonic.eta`: quasi-periods of the equianharmonic lattice (DLMF 23.5.6).
 
@@ -354,7 +354,7 @@ open DLMF.Theta in
 /-- DLMF §23.5(ii): with `ω₁` fixed, `e₁` and `e₂` are decreasing and `e₃` is increasing
 functions of `ℑω₃`. -/
 @[dlmf 23.5.ii]
-theorem rectangular_roots_monotone (a b₁ b₂ : ℝ) (ha : 0 < a) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
+theorem monotone_rectangular_roots (a b₁ b₂ : ℝ) (ha : 0 < a) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
     (hb : b₁ < b₂) :
     ((rectangular a b₂ ha hb₂).e 1).re < ((rectangular a b₁ ha hb₁).e 1).re ∧
       ((rectangular a b₂ ha hb₂).e 2).re < ((rectangular a b₁ ha hb₁).e 2).re ∧
@@ -953,12 +953,12 @@ The comparison is made in `ℑω₃`. As a function of `ℑe₃` the root `e₁`
 `-4.00` at `b = 0.4`, while `e₁` increases from about `-41.1` to `-1.38`. DLMF prints "as a
 function of `ℑe₃`"; the monotonicity holds in `ℑω₃`. -/
 @[dlmf 23.5.iv "corrected: increasing in ℑω₃ (printed: in ℑe₃)"]
-theorem rhombic_e_one_monotone (a b₁ b₂ : ℝ) (ha : 0 < a) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
+theorem monotone_rhombic_e_one (a b₁ b₂ : ℝ) (ha : 0 < a) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂)
     (hb : b₁ < b₂) :
     ((rhombic a b₁ ha hb₁).e 1).re < ((rhombic a b₂ ha hb₂).e 1).re := by
   rw [rhombic_e_one_eq_neg_two_mul_rectangular_e_two,
     rhombic_e_one_eq_neg_two_mul_rectangular_e_two]
-  have h := (rectangular_roots_monotone a (2 * b₁) (2 * b₂) ha (by positivity)
+  have h := (monotone_rectangular_roots a (2 * b₁) (2 * b₂) ha (by positivity)
     (by positivity) (by linarith)).2.1
   simp [neg_mul, mul_re]
   linarith

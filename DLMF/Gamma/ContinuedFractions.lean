@@ -196,19 +196,23 @@ theorem logGammaContFractCoeff_printed :
 open MeasureTheory Set Polynomial
 open scoped Polynomial
 
+/-- Logarithmic Binet density on the positive half-line. -/
 private def binetHalfLineDensity (t : ℝ) : ℝ :=
   -Real.log (1 - Real.exp (-2 * π * t)) / π
 
+/-- Positivity of the logarithmic density at positive arguments. -/
 private theorem binetHalfLineDensity_pos {t : ℝ} (ht : 0 < t) :
     0 < binetHalfLineDensity t := by
   have h := Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos] : -2 * π * t < 0)
   exact div_pos (neg_pos.mpr (Real.log_neg (by linarith) (by linarith [Real.exp_pos (-2 * π * t)])))
     Real.pi_pos
 
+/-- Measurability of the half-line density. -/
 private theorem measurable_binetHalfLineDensity : Measurable binetHalfLineDensity := by
   unfold binetHalfLineDensity
   fun_prop
 
+/-- Exponential series representation of the half-line density. -/
 private theorem hasSum_binetHalfLineDensity (j : ℕ) {t : ℝ} (ht : 0 < t) :
     HasSum (fun m : ℕ => Real.exp (-(2 * π * (m + 1)) * t) * t ^ j / (π * (m + 1)))
       (binetHalfLineDensity t * t ^ j) := by
@@ -225,6 +229,7 @@ private theorem hasSum_binetHalfLineDensity (j : ℕ) {t : ℝ} (ht : 0 < t) :
   · unfold binetHalfLineDensity
     ring
 
+/-- Integrability of power moments of the half-line density. -/
 private theorem binetHalfLineDensity_integrable_moment (j : ℕ) :
     IntegrableOn (fun t => binetHalfLineDensity t * t ^ j) (Ioi 0) ∧
       (∫ t in Ioi (0 : ℝ), binetHalfLineDensity t * t ^ j) =
@@ -266,6 +271,7 @@ private theorem binetHalfLineDensity_integrable_moment (j : ℕ) :
     _ = ∑' m, ∫ t in Ioi (0 : ℝ), F m t := (integral_tsum_of_summable_integral_norm hF hs).symm
     _ = _ := by simp_rw [hi, tsum_mul_left]
 
+/-- Even moments of the half-line density are the Binet moments. -/
 private theorem integral_binetHalfLineDensity_even_moment (k : ℕ) :
     (∫ t in Ioi (0 : ℝ), binetHalfLineDensity t * t ^ (2 * k)) = (binetMoment k : ℝ) := by
   have h := (binetHalfLineDensity_integrable_moment (2 * k)).2
@@ -286,6 +292,7 @@ private theorem integral_binetHalfLineDensity_even_moment (k : ℕ) :
   field_simp
   ring
 
+/-- Represent the Binet correction by the half-line density. -/
 private theorem logGammaBinet_eq_integral_halfLineDensity {x : ℝ} (hx : 0 < x) :
     logGammaBinet x = ∫ t in Ioi (0 : ℝ), binetHalfLineDensity t * (x / (x ^ 2 + t ^ 2)) := by
   rw [logGammaBinet, log_Gamma_binet_log hx]
@@ -299,25 +306,32 @@ private theorem logGammaBinet_eq_integral_halfLineDensity {x : ℝ} (hx : 0 < x)
   rw [h]
   ring
 
+/-- Even extension of the half-line density with half its mass on each side. -/
 private def binetDensity (t : ℝ) : ℝ := binetHalfLineDensity |t| / 2
 
+/-- Reflection preserves the Binet density. -/
 private theorem binetDensity_neg (t : ℝ) : binetDensity (-t) = binetDensity t := by
   simp [binetDensity]
 
+/-- Positivity of the even density away from zero. -/
 private theorem binetDensity_pos {t : ℝ} (ht : t ≠ 0) : 0 < binetDensity t :=
   half_pos (binetHalfLineDensity_pos (abs_pos.mpr ht))
 
+/-- Nonnegativity of the Binet density. -/
 private theorem binetDensity_nonneg (t : ℝ) : 0 ≤ binetDensity t := by
   obtain rfl | ht := eq_or_ne t 0
   · simp [binetDensity, binetHalfLineDensity]
   · exact (binetDensity_pos ht).le
 
+/-- Measurability of the even Binet density. -/
 private theorem measurable_binetDensity : Measurable binetDensity :=
   (measurable_binetHalfLineDensity.comp continuous_abs.measurable).div_const _
 
+/-- Strict positivity of the Binet density almost everywhere. -/
 private theorem binetDensity_pos_ae : ∀ᵐ t : ℝ ∂volume, 0 < binetDensity t :=
   ((volume : Measure ℝ).ae_ne 0).mono fun _ ht => binetDensity_pos ht
 
+/-- Integrability of the Binet density times each monomial. -/
 private theorem integrable_binetDensity_mul_pow (j : ℕ) :
     Integrable (fun t => binetDensity t * t ^ j) := by
   have hpos : IntegrableOn (fun t => binetDensity t * t ^ j) (Ioi 0) := by
@@ -341,6 +355,7 @@ private theorem integrable_binetDensity_mul_pow (j : ℕ) :
   rw [← integrableOn_univ, ← @Iic_union_Ioi ℝ _ 0, integrableOn_union]
   exact ⟨hneg, hpos⟩
 
+/-- Symmetrization preserves all even moments. -/
 private theorem integral_binetDensity_mul_even_pow (k : ℕ) :
     (∫ t, binetDensity t * t ^ (2 * k)) = (binetMoment k : ℝ) := by
   have he (t : ℝ) : binetDensity t * t ^ (2 * k) =
@@ -352,6 +367,7 @@ private theorem integral_binetDensity_mul_even_pow (k : ℕ) :
     integral_binetHalfLineDensity_even_moment]
   ring
 
+/-- Integrability of a polynomial against the Binet density. -/
 private theorem integrable_binetDensity_mul_eval (p : ℝ[X]) :
     Integrable (fun t => binetDensity t * p.eval t) := by
   simp_rw [Polynomial.eval_eq_sum_range, Finset.mul_sum]
@@ -372,6 +388,7 @@ private def binetFunctional : ℝ[X] →ₗ[ℝ] ℝ where
     funext t
     ring
 
+/-- The moment functional is invariant under negating the polynomial variable. -/
 private theorem binetFunctional_comp_neg_X (p : ℝ[X]) :
     binetFunctional (p.comp (-X)) = binetFunctional p := by
   have hn : MeasurableEmbedding fun t : ℝ => -t :=
@@ -383,6 +400,7 @@ private theorem binetFunctional_comp_neg_X (p : ℝ[X]) :
   rw [hn.integral_map]
   simp only [binetDensity_neg]
 
+/-- Strict positivity of the moment functional on squares of nonzero polynomials. -/
 private theorem binetFunctional_sq_pos (p : ℝ[X]) (hp : p ≠ 0) :
     0 < binetFunctional (p ^ 2) := by
   have hnn : ∀ t : ℝ, 0 ≤ binetDensity t * p.eval t ^ 2 := fun _ =>
@@ -401,12 +419,14 @@ private theorem binetFunctional_sq_pos (p : ℝ[X]) (hp : p ≠ 0) :
   change 0 < ∫ t : ℝ, binetDensity t * (p ^ 2).eval t
   simpa only [eval_pow] using (integral_nonneg hnn).lt_of_ne' hq
 
+/-- Odd monomials have zero Binet moment. -/
 private theorem binetFunctional_odd_monomial (j : ℕ) (hj : Odd j) :
     binetFunctional (X ^ j) = 0 := by
   have h := binetFunctional_comp_neg_X (X ^ j)
   rw [pow_comp, X_comp, hj.neg_pow, map_neg] at h
   linarith
 
+/-- Evaluate the functional on an even monomial. -/
 private theorem binetFunctional_even_monomial (k : ℕ) :
     binetFunctional (X ^ (2 * k)) = (binetMoment k : ℝ) := by
   simpa only [binetFunctional, LinearMap.coe_mk, AddHom.coe_mk, eval_pow, eval_X] using
@@ -418,6 +438,7 @@ open Polynomial.SymmetricMoments
 
 open Matrix
 
+/-- Reindex a finite family by the parity of the index. -/
 private def parityIndexEquiv (n : ℕ) : Fin ((n + 1) / 2) ⊕ Fin (n / 2) ≃ Fin n := by
   let e : Fin ((n + 1) / 2) ⊕ Fin (n / 2) → Fin n := Sum.elim (fun i => ⟨2 * i.val, by omega⟩)
     (fun i => ⟨2 * i.val + 1, by omega⟩)
@@ -440,6 +461,7 @@ private def parityIndexEquiv (n : ℕ) : Fin ((n + 1) / 2) ⊕ Fin (n / 2) ≃ F
       change 2 * (j.val / 2) + 1 = j.val
       omega
 
+/-- Factor the Hankel determinant into even and odd blocks. -/
 private theorem det_binetHankel_blocks (n : ℕ) :
     (hankel binetFunctional n).det =
       (binetHankelDet ((n + 1) / 2) 0 : ℝ) * (binetHankelDet (n / 2) 1 : ℝ) := by
@@ -467,12 +489,15 @@ private theorem det_binetHankel_blocks (n : ℕ) :
       rfl
   rw [← Matrix.det_submatrix_equiv_self e, hblocks, Matrix.det_fromBlocks_zero₂₁, hA, hA]
 
+/-- Orthogonal polynomial for the Binet moment functional. -/
 private def binetPolynomial (n : ℕ) : ℝ[X] := polynomial binetFunctional n
 
+/-- Initial mass and subsequent ratios of consecutive squared polynomial norms. -/
 private def binetCoefficient (j : ℕ) : ℝ :=
   if j = 0 then binetFunctional 1 else
     binetFunctional (binetPolynomial j ^ 2) / binetFunctional (binetPolynomial (j - 1) ^ 2)
 
+/-- Positivity of every Binet recurrence coefficient. -/
 private theorem binetCoefficient_pos (j : ℕ) : 0 < binetCoefficient j := by
   unfold binetCoefficient
   split
@@ -481,6 +506,7 @@ private theorem binetCoefficient_pos (j : ℕ) : 0 < binetCoefficient j := by
   · exact div_pos (apply_sq_polynomial_pos binetFunctional binetFunctional_sq_pos j)
       (apply_sq_polynomial_pos binetFunctional binetFunctional_sq_pos (j - 1))
 
+/-- Identify the log Gamma continued fraction coefficients with the real recurrence. -/
 private theorem logGammaContFractCoeff_eq_ofReal_binetCoefficient (j : ℕ) :
     logGammaContFractCoeff j = (binetCoefficient j : ℂ) := by
   rcases Nat.eq_zero_or_pos j with rfl | hj
@@ -532,6 +558,7 @@ private theorem logGammaContFractCoeff_eq_ofReal_binetCoefficient (j : ℕ) :
 
 /-! ### The divided-difference approximants -/
 
+/-- Integrability of a complex polynomial against the Binet density. -/
 private theorem integrable_binetDensity_mul_eval_complex (p : ℂ[X]) :
     Integrable (fun t : ℝ => (binetDensity t : ℂ) * p.eval (t : ℂ)) := by
   simp_rw [Polynomial.eval_eq_sum_range, Finset.mul_sum]
@@ -542,15 +569,19 @@ private theorem integrable_binetDensity_mul_eval_complex (p : ℂ[X]) :
       rw [Complex.ofReal_mul, Complex.ofReal_pow]
       ring)
 
+/-- Complexification of the real Binet orthogonal polynomial. -/
 private def binetPolynomialComplex (n : ℕ) : ℂ[X] :=
   (binetPolynomial n).map (algebraMap ℝ ℂ)
 
+/-- The polynomial of degree zero is one. -/
 private theorem binetPolynomialComplex_zero : binetPolynomialComplex 0 = 1 := by
   simp [binetPolynomialComplex, binetPolynomial, polynomial_zero]
 
+/-- The polynomial of degree one is the variable. -/
 private theorem binetPolynomialComplex_one : binetPolynomialComplex 1 = X := by
   simp [binetPolynomialComplex, binetPolynomial, polynomial_one]
 
+/-- Three-term recurrence of the complexified orthogonal polynomials. -/
 private theorem binetPolynomialComplex_succ_succ (n : ℕ) :
     binetPolynomialComplex (n + 2) = X * binetPolynomialComplex (n + 1) -
       C (binetCoefficient (n + 1) : ℂ) * binetPolynomialComplex n := by
@@ -559,11 +590,13 @@ private theorem binetPolynomialComplex_succ_succ (n : ℕ) :
   rw [polynomial_succ_succ]
   simp [binetCoefficient, binetPolynomial]
 
+/-- The complexified polynomial has degree equal to its index. -/
 private theorem binetPolynomialComplex_natDegree (n : ℕ) :
     (binetPolynomialComplex n).natDegree = n := by
   rw [binetPolynomialComplex, natDegree_map_eq_of_injective Complex.ofReal_injective]
   exact natDegree_eq_of_degree_eq_some (degree_polynomial binetFunctional n)
 
+/-- Positive-degree Binet polynomials integrate to zero. -/
 private theorem integral_binetDensity_mul_eval_binetPolynomialComplex_succ (n : ℕ) :
     ∫ t : ℝ, (binetDensity t : ℂ) * (binetPolynomialComplex (n + 1)).eval (t : ℂ) = 0 := by
   have h := apply_polynomial_mul_monomial_eq_zero binetFunctional binetFunctional_comp_neg_X
@@ -575,9 +608,11 @@ private theorem integral_binetDensity_mul_eval_binetPolynomialComplex_succ (n : 
   rw [integral_complex_ofReal]
   exact_mod_cast h
 
+/-- Polynomial divided difference at the complex point z. -/
 private def binetDividedDifference (z : ℂ) (n : ℕ) : ℂ[X] :=
   binetPolynomialComplex n /ₘ (X - C z)
 
+/-- Clear the linear denominator in the divided difference. -/
 private theorem mul_eval_binetDividedDifference (z t : ℂ) (n : ℕ) :
     (z - t) * (binetDividedDifference z n).eval (t : ℂ) =
       (binetPolynomialComplex n).eval z - (binetPolynomialComplex n).eval (t : ℂ) := by
@@ -588,12 +623,14 @@ private theorem mul_eval_binetDividedDifference (z t : ℂ) (n : ℕ) :
     (binetPolynomialComplex n).eval (t : ℂ) at h
   linear_combination -h
 
+/-- The divided difference of the constant polynomial vanishes. -/
 private theorem binetDividedDifference_zero (z : ℂ) : binetDividedDifference z 0 = 0 := by
   unfold binetDividedDifference
   rw [binetPolynomialComplex_zero]
   apply (divByMonic_eq_zero_iff (monic_X_sub_C z)).mpr
   simp
 
+/-- The divided difference of the linear polynomial is one. -/
 private theorem binetDividedDifference_one (z : ℂ) : binetDividedDifference z 1 = 1 := by
   unfold binetDividedDifference
   rw [binetPolynomialComplex_one]
@@ -601,22 +638,27 @@ private theorem binetDividedDifference_one (z : ℂ) : binetDividedDifference z 
   · ring
   · exact degree_C_le.trans_lt (by simp)
 
+/-- Degree bound for the polynomial divided difference. -/
 private theorem binetDividedDifference_natDegree (z : ℂ) (n : ℕ) :
     (binetDividedDifference z n).natDegree = n - 1 := by
   rw [binetDividedDifference, natDegree_divByMonic _ (monic_X_sub_C _),
     binetPolynomialComplex_natDegree, natDegree_X_sub_C]
 
+/-- Numerator obtained by integrating the divided difference against the Binet density. -/
 private def binetNumerator (z : ℂ) (n : ℕ) : ℂ :=
   ∫ t : ℝ, (binetDensity t : ℂ) * (binetDividedDifference z n).eval (t : ℂ)
 
+/-- The initial numerator vanishes. -/
 private theorem binetNumerator_zero (z : ℂ) : binetNumerator z 0 = 0 := by
   simp [binetNumerator, binetDividedDifference_zero]
 
+/-- Value of the first numerator from the total Binet mass. -/
 private theorem binetNumerator_one (z : ℂ) : binetNumerator z 1 = (binetCoefficient 0 : ℂ) := by
   simp only [binetNumerator, binetDividedDifference_one, eval_one, mul_one, integral_complex_ofReal,
     binetCoefficient]
   simp [binetFunctional]
 
+/-- Three-term recurrence for the numerator off the real axis. -/
 private theorem binetNumerator_succ_succ {z : ℂ} (hz : z.im ≠ 0) (n : ℕ) :
     binetNumerator z (n + 2) = z * binetNumerator z (n + 1) -
       (binetCoefficient (n + 1) : ℂ) * binetNumerator z n := by
@@ -655,6 +697,7 @@ private theorem binetNumerator_succ_succ {z : ℂ} (hz : z.im ≠ 0) (n : ℕ) :
   rw [hnorm, hadd, hsub, integral_const_mul, integral_const_mul,
     show ∫ t, V t = 0 from integral_binetDensity_mul_eval_binetPolynomialComplex_succ n, add_zero]
 
+/-- Continued fraction denominators are positive real at positive arguments. -/
 private theorem binetContinuedFraction_dens_pos_real {x : ℝ} (hx : 0 < x) (n : ℕ) :
     0 < ((logGammaContinuedFraction x).dens n).re ∧
       ((logGammaContinuedFraction x).dens n).im = 0 := by
@@ -670,6 +713,7 @@ private theorem binetContinuedFraction_dens_pos_real {x : ℝ} (hx : 0 < x) (n :
       h0.2, h1.2, mul_zero, and_true]
     exact add_pos (mul_pos hx h1.1) (mul_pos (binetCoefficient_pos (n + 1)) h0.1)
 
+/-- Identify the continuants via Binet polynomials and their integrated differences. -/
 private theorem binetContinuedFraction_continuants {x : ℝ} (hx : 0 < x) (n : ℕ) :
     (binetPolynomialComplex n).eval (I * x) = I ^ n * (logGammaContinuedFraction x).dens n ∧
       I * binetNumerator (I * x) n = I ^ n * (logGammaContinuedFraction x).nums n := by
@@ -703,6 +747,7 @@ private theorem binetContinuedFraction_continuants {x : ℝ} (hx : 0 < x) (n : �
         h1.2, h0.2, pow_succ I (n + 1), pow_succ I n]
       linear_combination -(I ^ n * (binetCoefficient (n + 1) : ℂ) * F.nums n) * Complex.I_sq
 
+/-- Formula for the convergents as quotients of polynomial expressions. -/
 private theorem binetContinuedFraction_convs_eq {x : ℝ} (hx : 0 < x) (n : ℕ) :
     (logGammaContinuedFraction x).convs n =
       I * (binetNumerator (I * x) n / (binetPolynomialComplex n).eval (I * x)) := by
@@ -710,6 +755,7 @@ private theorem binetContinuedFraction_convs_eq {x : ℝ} (hx : 0 < x) (n : ℕ)
     (binetContinuedFraction_continuants hx n).2, mul_div_mul_left _ _ (pow_ne_zero _ I_ne_zero),
     GenContFract.conv_eq_num_div_den]
 
+/-- Binet polynomials do not vanish on the positive imaginary axis. -/
 private theorem binetPolynomialComplex_eval_ne_zero {x : ℝ} (hx : 0 < x) (n : ℕ) :
     (binetPolynomialComplex n).eval (I * x) ≠ 0 := by
   rw [(binetContinuedFraction_continuants hx n).1]
@@ -720,20 +766,25 @@ private theorem binetPolynomialComplex_eval_ne_zero {x : ℝ} (hx : 0 < x) (n : 
 
 open scoped InnerProductSpace ENNReal Topology ComplexConjugate
 
+/-- Nonnegative square root of the Binet density viewed as complex. -/
 private def binetSquareRootDensity (t : ℝ) : ℂ := (Real.sqrt (binetDensity t) : ℝ)
 
+/-- Squaring the weight recovers the Binet density. -/
 private theorem binetSquareRootDensity_mul_self (t : ℝ) :
     binetSquareRootDensity t * binetSquareRootDensity t = (binetDensity t : ℂ) := by
   unfold binetSquareRootDensity
   rw [← ofReal_mul, Real.mul_self_sqrt (binetDensity_nonneg t)]
 
+/-- Complex conjugation fixes the square-root weight. -/
 private theorem conj_binetSquareRootDensity (t : ℝ) :
     conj (binetSquareRootDensity t) = binetSquareRootDensity t := by simp [binetSquareRootDensity]
 
+/-- Measurability of the square-root weight. -/
 private theorem measurable_binetSquareRootDensity : Measurable binetSquareRootDensity :=
   Complex.continuous_ofReal.measurable.comp
     (Real.continuous_sqrt.measurable.comp measurable_binetDensity)
 
+/-- Each monomial times the square-root weight belongs to L². -/
 private theorem memLp_binetSquareRootDensity_mul_pow (j : ℕ) :
     MemLp (fun t : ℝ => binetSquareRootDensity t * (t : ℂ) ^ j) 2 volume := by
   apply (memLp_two_iff_integrable_sq_norm
@@ -745,8 +796,10 @@ private theorem memLp_binetSquareRootDensity_mul_pow (j : ℕ) :
     abs_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt (binetDensity_nonneg t)]
   rw [pow_right_comm |t| j 2, sq_abs, pow_mul t 2 j]
 
+/-- Square-root weight multiplied by the linear factor z minus the real variable. -/
 private def binetGraphDensity (z : ℂ) (t : ℝ) : ℂ := (z - (t : ℂ)) * binetSquareRootDensity t
 
+/-- Each monomial times the modified weight belongs to L². -/
 private theorem memLp_binetGraphDensity_mul_pow (z : ℂ) (j : ℕ) :
     MemLp (fun t : ℝ => binetGraphDensity z t * (t : ℂ) ^ j) 2 volume := by
   refine (memLp_congr_ae (Eventually.of_forall fun t => ?_)).mp
@@ -755,6 +808,7 @@ private theorem memLp_binetGraphDensity_mul_pow (z : ℂ) (j : ℕ) :
   simp only [binetGraphDensity, Pi.sub_apply, pow_succ]
   ring
 
+/-- Exponential tail estimate for the Binet density. -/
 private theorem binetDensity_le_exp {t : ℝ} (ht : 1 ≤ |t|) :
     binetDensity t ≤ ((2 * π * (1 - Real.exp (-2 * π)))⁻¹) * Real.exp (-2 * π * |t|) := by
   let q := Real.exp (-2 * π * |t|)
@@ -777,6 +831,7 @@ private theorem binetDensity_le_exp {t : ℝ} (ht : 1 ≤ |t|) :
         (sub_pos.mpr hE) (by linarith)) hden.le
     _ = _ := by rw [div_div, mul_comm (1 - Real.exp (-2 * π)), div_eq_inv_mul]
 
+/-- Density of polynomials multiplied by the modified weight. -/
 private theorem denseRange_binetGraphEval {z : ℂ} (hz : z.im ≠ 0) :
     DenseRange (Lp.weightedEval (memLp_binetGraphDensity_mul_pow z)) := by
   let B : ℝ := (2 * π * (1 - Real.exp (-2 * π)))⁻¹
@@ -815,16 +870,20 @@ private theorem denseRange_binetGraphEval {z : ℂ} (hz : z.im ≠ 0) :
         rw [Real.exp_add]
         ring
 
+/-- Polynomial evaluation in L² weighted by the square root of the Binet density. -/
 private def binetBaseEval : ℂ[X] →ₗ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   Lp.weightedEval memLp_binetSquareRootDensity_mul_pow
 
+/-- Weighted polynomial evaluation including the linear factor z minus the argument. -/
 private def binetGraphEval (z : ℂ) : ℂ[X] →ₗ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   Lp.weightedEval (memLp_binetGraphDensity_mul_pow z)
 
+/-- Almost everywhere formula for the base weighted evaluation. -/
 private theorem coeFn_binetBaseEval (p : ℂ[X]) :
     (binetBaseEval p : ℝ → ℂ) =ᵐ[volume] fun t => binetSquareRootDensity t * p.eval (t : ℂ) :=
   Lp.coeFn_weightedEval memLp_binetSquareRootDensity_mul_pow p
 
+/-- Almost everywhere formula for evaluation with the extra linear factor. -/
 private theorem coeFn_binetGraphEval (z : ℂ) (p : ℂ[X]) :
     (binetGraphEval z p : ℝ → ℂ) =ᵐ[volume] fun t => (z - (t : ℂ)) *
       (binetSquareRootDensity t * p.eval (t : ℂ)) := by
@@ -832,13 +891,16 @@ private theorem coeFn_binetGraphEval (z : ℂ) (p : ℂ[X]) :
     (Eventually.of_forall fun t => ?_)
   simp only [binetGraphDensity, mul_assoc]
 
+/-- Norm estimate for the imaginary-axis Cauchy denominator. -/
 private theorem binetCauchy_den_norm_le {x : ℝ} (hx : 0 < x) (t : ℝ) :
     x ≤ ‖I * (x : ℂ) - (t : ℂ)‖ := by
   simpa [Complex.mul_im, abs_of_pos hx] using Complex.abs_im_le_norm (I * (x : ℂ) - (t : ℂ))
 
+/-- The Cauchy denominator is nonzero for positive imaginary argument. -/
 private theorem binetCauchy_den_ne {x : ℝ} (hx : 0 < x) (t : ℝ) :
     I * (x : ℂ) - (t : ℂ) ≠ 0 := norm_pos_iff.mp (hx.trans_le (binetCauchy_den_norm_le hx t))
 
+/-- The weighted Cauchy kernel is square integrable. -/
 private theorem memLp_binetCauchy {x : ℝ} (hx : 0 < x) :
     MemLp (fun t : ℝ => binetSquareRootDensity t / (I * (x : ℂ) - (t : ℂ))) 2 volume := by
   have hi := (memLp_binetSquareRootDensity_mul_pow 0).const_mul ((x⁻¹ : ℝ) : ℂ)
@@ -851,9 +913,11 @@ private theorem memLp_binetCauchy {x : ℝ} (hx : 0 < x) :
   rw [mul_comm (x⁻¹), ← div_eq_mul_inv]
   exact div_le_div_of_nonneg_left (norm_nonneg _) hx (binetCauchy_den_norm_le hx t)
 
+/-- Weighted Cauchy kernel as an element of L². -/
 private def binetCauchyLp {x : ℝ} (hx : 0 < x) : Lp ℂ 2 (volume : Measure ℝ) :=
   (memLp_binetCauchy hx).toLp _
 
+/-- Bound the error in the weighted Cauchy approximation. -/
 private theorem binetCauchy_norm_sub_le {x : ℝ} (hx : 0 < x) (p : ℂ[X]) :
     ‖binetBaseEval p - binetCauchyLp hx‖ ≤ x⁻¹ * ‖binetGraphEval (I * x) p - binetBaseEval 1‖ := by
   apply Lp.norm_le_mul_norm_of_ae_le_mul
@@ -876,6 +940,7 @@ private theorem binetCauchy_norm_sub_le {x : ℝ} (hx : 0 < x) (p : ℂ[X]) :
 
 /-! ### Orthogonality estimate and identification of the limit -/
 
+/-- Orthogonality of Binet polynomials to lower-degree weighted monomials. -/
 private theorem inner_binetBaseEval_monomial_binetPolynomialComplex {n j : ℕ} (hj : j < n) :
     ⟪binetBaseEval (X ^ j), binetBaseEval (binetPolynomialComplex n)⟫_ℂ = 0 := by
   have hz := apply_polynomial_mul_monomial_eq_zero binetFunctional binetFunctional_comp_neg_X
@@ -900,6 +965,7 @@ private theorem inner_binetBaseEval_monomial_binetPolynomialComplex {n j : ℕ} 
       change (binetFunctional (binetPolynomial n * X ^ j) : ℂ) = 0
       exact_mod_cast hz
 
+/-- Orthogonality to weighted polynomials of lower degree. -/
 private theorem inner_binetBaseEval_binetPolynomialComplex {n : ℕ} {p : ℂ[X]}
     (hp : p.natDegree < n) :
     ⟪binetBaseEval p, binetBaseEval (binetPolynomialComplex n)⟫_ℂ = 0 := by
@@ -909,15 +975,18 @@ private theorem inner_binetBaseEval_binetPolynomialComplex {n : ℕ} {p : ℂ[X]
   rw [C_mul', map_smul, inner_smul_left,
     inner_binetBaseEval_monomial_binetPolynomialComplex (Finset.mem_range.mp hj), mul_zero]
 
+/-- Divided difference normalized by the value of the orthogonal polynomial at z. -/
 private def binetApproximant (z : ℂ) (n : ℕ) : ℂ[X] :=
   ((binetPolynomialComplex n).eval z)⁻¹ • binetDividedDifference z n
 
+/-- The approximating polynomial has degree below the truncation index. -/
 private theorem binetApproximant_natDegree_lt (z : ℂ) {n : ℕ} (hn : 0 < n) :
     (binetApproximant z n).natDegree < n := by
   unfold binetApproximant
   rw [smul_eq_C_mul]
   exact (natDegree_C_mul_le _ _).trans_lt (by rw [binetDividedDifference_natDegree]; omega)
 
+/-- Weighted residual identity for the normalized divided difference. -/
 private theorem binetGraphEval_approximant {x : ℝ} (hx : 0 < x) (n : ℕ) :
     binetGraphEval (I * x) (binetApproximant (I * x) n) = binetBaseEval 1 -
       ((binetPolynomialComplex n).eval (I * x))⁻¹ • binetBaseEval (binetPolynomialComplex n) := by
@@ -945,6 +1014,7 @@ private theorem binetGraphEval_approximant {x : ℝ} (hx : 0 < x) (n : ℕ) :
         inv_mul_cancel₀ (binetPolynomialComplex_eval_ne_zero hx n), one_mul]]
   ring
 
+/-- Imaginary part of the inner product of the two weighted evaluations. -/
 private theorem im_inner_binetBaseEval_graphEval (x : ℝ) (p : ℂ[X]) :
     (⟪binetBaseEval p, binetGraphEval (I * x) p⟫_ℂ).im = x * ‖binetBaseEval p‖ ^ 2 := by
   let f := binetBaseEval p
@@ -970,6 +1040,7 @@ private theorem im_inner_binetBaseEval_graphEval (x : ℝ) (p : ℂ[X]) :
       rw [hr, ← L2.inner_def]
       exact congrArg (x * ·) (inner_self_eq_norm_sq (𝕜 := ℂ) f)
 
+/-- L² error estimate for the polynomial approximation to the Cauchy kernel. -/
 private theorem norm_binetBaseEval_approximant_sub_le {x : ℝ} (hx : 0 < x) {n : ℕ}
     {q : ℂ[X]} (hq : q.natDegree < n) :
     ‖binetBaseEval (binetApproximant (I * x) n) - binetBaseEval q‖ ≤
@@ -1004,6 +1075,7 @@ private theorem norm_binetBaseEval_approximant_sub_le {x : ℝ} (hx : 0 < x) {n 
     rw [← div_eq_inv_mul]
     exact (le_div_iff₀ hx).mpr (by simpa [mul_comm] using hb)
 
+/-- The weighted polynomial approximants converge to the weighted Cauchy kernel. -/
 private theorem tendsto_binetBaseEval_approximant {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n => binetBaseEval (binetApproximant (I * x) n)) atTop (𝓝 (binetCauchyLp hx)) := by
   let z : ℂ := I * x
@@ -1029,6 +1101,7 @@ private theorem tendsto_binetBaseEval_approximant {x : ℝ} (hx : 0 < x) :
       have heq : x⁻¹ * (ε * x / 2) = ε / 2 := by field_simp
       linarith
 
+/-- Pairing with the weighted constant polynomial computes a Binet integral. -/
 private theorem inner_binetBaseEval_one (p : ℂ[X]) :
     ⟪binetBaseEval 1, binetBaseEval p⟫_ℂ = ∫ t : ℝ, (binetDensity t : ℂ) * p.eval (t : ℂ) := by
   rw [L2.inner_def]
@@ -1037,6 +1110,7 @@ private theorem inner_binetBaseEval_one (p : ℂ[X]) :
   rw [h1, hp, eval_one, mul_one, RCLike.inner_apply, conj_binetSquareRootDensity, mul_right_comm,
     binetSquareRootDensity_mul_self]
 
+/-- Pairing the weighted constant with the Cauchy kernel gives the Binet transform. -/
 private theorem inner_binetBaseEval_one_binetCauchyLp {x : ℝ} (hx : 0 < x) :
     ⟪binetBaseEval 1, binetCauchyLp hx⟫_ℂ = ∫ t : ℝ, (binetDensity t : ℂ) / (I * x - (t : ℂ)) := by
   rw [L2.inner_def]
@@ -1046,6 +1120,7 @@ private theorem inner_binetBaseEval_one_binetCauchyLp {x : ℝ} (hx : 0 < x) :
   rw [h1, hp, eval_one, mul_one, RCLike.inner_apply, conj_binetSquareRootDensity,
     div_mul_eq_mul_div, binetSquareRootDensity_mul_self]
 
+/-- Convergence of the numerator divided by the orthogonal polynomial. -/
 private theorem tendsto_binetNumerator_div {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n => binetNumerator (I * x) n / (binetPolynomialComplex n).eval (I * x)) atTop
       (𝓝 (∫ t : ℝ, (binetDensity t : ℂ) / (I * x - (t : ℂ)))) := by
@@ -1061,6 +1136,7 @@ private theorem tendsto_binetNumerator_div {x : ℝ} (hx : 0 < x) :
 
 /-! ### Binet’s function as a Cauchy transform -/
 
+/-- Identify the Binet correction with the Cauchy transform expression. -/
 private theorem logGammaBinet_eq_cauchy {x : ℝ} (hx : 0 < x) :
     (logGammaBinet x : ℂ) = I * ∫ t : ℝ, (binetDensity t : ℂ) / (I * x - (t : ℂ)) := by
   let g (t : ℝ) : ℂ := (binetDensity t : ℂ) / (I * x - (t : ℂ))

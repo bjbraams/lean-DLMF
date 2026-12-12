@@ -41,12 +41,14 @@ open scoped Classical Nat Topology
 
 namespace DLMF.Hypergeometric
 
+/-- Normalized summand for Bailey’s finite reciprocity identity. -/
 private def baileyNormalizedTerm (x y u : ℂ) (j m : ℕ) : ℂ :=
   pochhammer x (m + 1) * pochhammer y (m + 1) * pochhammer x j * pochhammer y j *
     pochhammer u (m + j) /
     ((m ! : ℂ) * j.factorial * pochhammer u m * pochhammer u j *
       pochhammer (x + y + 1) (m + j))
 
+/-- Partial sum of the normalized Bailey terms. -/
 private def baileyNormalizedSum (x y u : ℂ) (n m : ℕ) : ℂ :=
   ∑ j ∈ range (n + 1), baileyNormalizedTerm x y u j m
 
@@ -99,10 +101,12 @@ private theorem baileyNormalizedTerm_mixed (x y u : ℂ) (n m : ℕ)
   dsimp only [w]
   ring
 
+/-- Boundary factor for Bailey’s telescoping identity. -/
 private def baileyNormalizedEdge (x y : ℂ) (j : ℕ) : ℂ :=
   pochhammer x (j + 1) * pochhammer y (j + 1) /
     ((j ! : ℂ) * pochhammer (x + y + 1) j)
 
+/-- Evaluate the normalized sum at index zero. -/
 private theorem baileyNormalizedSum_zero (x y u : ℂ) (m : ℕ)
     (hu : ∀ k : ℕ, u ≠ -k) :
     baileyNormalizedSum x y u 0 m = baileyNormalizedEdge x y m := by
@@ -110,6 +114,7 @@ private theorem baileyNormalizedSum_zero (x y u : ℂ) (m : ℕ)
     baileyNormalizedEdge, pochhammer_zero, Nat.add_zero, Nat.factorial_zero, Nat.cast_one, mul_one]
   field_simp [pochhammer_ne_zero_of_not_neg_nat hu m]
 
+/-- Successive boundary differences for the normalized terms. -/
 private theorem baileyNormalizedEdge_step (x y u : ℂ) (j : ℕ)
     (hu : ∀ k : ℕ, u ≠ -k) (hw : ∀ k : ℕ, x + y + 1 ≠ -k) :
     baileyNormalizedEdge x y (j + 1) - baileyNormalizedEdge x y j =
@@ -164,11 +169,13 @@ private theorem baileyNormalizedSum_symm (x y u : ℂ) (n m : ℕ)
         _ = S (m + 1) (n + 1) := by rw [← hStep n m, hm, ← hStep m (n + 1)]
 
 
+/-- Gamma quotient form of Bailey’s finite sum. -/
 private def baileyGammaSum (x y u : ℂ) (n m : ℕ) : ℂ :=
   Gamma (x + (m + 1 : ℕ)) * Gamma (y + (m + 1 : ℕ)) /
       (Gamma (↑(m + 1 : ℕ)) * Gamma (x + y + (m + 1 : ℕ))) *
     generalizedHypergeometricTruncated n {x, y, u + m} {u, x + y + (m + 1 : ℕ)} 1
 
+/-- Extract the gamma factors from the normalized sum. -/
 private theorem baileyGammaSum_factor (x y u : ℂ) (n m : ℕ)
     (hx : ∀ k : ℕ, x ≠ -k) (hy : ∀ k : ℕ, y ≠ -k)
     (hu : ∀ k : ℕ, u ≠ -k) (hw : ∀ k : ℕ, x + y + 1 ≠ -k) :
@@ -210,6 +217,7 @@ private theorem baileyGammaSum_factor (x y u : ℂ) (n m : ℕ)
           (Gamma (w + m) * pochhammer (w + m) j) := by ring
       _ = _ := by rw [hden]; change _ = Gamma w * (_ * pochhammer w (m + j)); ring
 
+/-- Eventual regularity of Bailey parameters. -/
 private theorem bailey_eventually_regular (z : ℂ) :
     ∀ᶠ w in 𝓝[≠] z, ∀ j : ℕ, w ≠ -(j : ℂ) := by
   by_cases hz : ∀ j : ℕ, z ≠ -(j : ℂ)
@@ -218,6 +226,7 @@ private theorem bailey_eventually_regular (z : ℂ) :
     obtain ⟨j, rfl⟩ := hz
     exact eventually_nhdsWithin_ne_neg_nat j
 
+/-- Eventual regularity after affine parameter substitution. -/
 private theorem bailey_eventually_regular_affine (z a : ℂ) (ha : a ≠ 0) :
     ∀ᶠ t in 𝓝[≠] (0 : ℂ), ∀ j : ℕ, z + a * t ≠ -(j : ℂ) := by
   have ht : Tendsto (fun t : ℂ => z + a * t) (𝓝[≠] (0 : ℂ)) (𝓝[≠] z) := by
@@ -231,11 +240,13 @@ private theorem bailey_eventually_regular_affine (z a : ℂ) (ha : a ≠ 0) :
       exact mul_ne_zero ha ht (by linear_combination he)
   exact ht.eventually (bailey_eventually_regular z)
 
+/-- Continuous dependence of the rising factorial on Bailey parameters. -/
 private theorem bailey_continuous_pochhammer (j : ℕ) :
     Continuous (fun z : ℂ => pochhammer z j) :=
   (ascPochhammer ℂ j).continuous
 
-private theorem baileyGammaSum_continuous (x y u : ℂ) (n m : ℕ)
+/-- Continuity of Bailey’s gamma sum away from poles. -/
+private theorem continuous_baileyGammaSum (x y u : ℂ) (n m : ℕ)
     (hu : ∀ k ≤ n, pochhammer u k ≠ 0)
     (hc : ∀ k ≤ n, pochhammer (x + y + (m + 1 : ℕ)) k ≠ 0)
     (hx : ∀ k : ℕ, x + (m + 1 : ℕ) ≠ -k)
@@ -314,10 +325,10 @@ theorem bailey_finite_sum_reciprocity {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   have huN (k : ℕ) (hk : k ≤ N) : pochhammer u k ≠ 0 :=
     hu k (le_max_of_le_right (by omega))
   have hL : ContinuousAt (fun t : ℂ => baileyGammaSum (x + t) (y + t) (u + t) N M) 0 :=
-    baileyGammaSum_continuous x y u N M huN (fun k hk => hcm k (by omega))
+    continuous_baileyGammaSum x y u N M huN (fun k hk => hcm k (by omega))
       (hgamma _ (by simp)) (hgamma _ (by simp)) (hgamma _ (by simp))
   have hR : ContinuousAt (fun t : ℂ => baileyGammaSum (x + t) (y + t) (u + t) M N) 0 :=
-    baileyGammaSum_continuous x y u M N huM (fun k hk => hcn k (by omega))
+    continuous_baileyGammaSum x y u M N huM (fun k hk => hcn k (by omega))
       (hgamma _ (by simp)) (hgamma _ (by simp)) (hgamma _ (by simp))
   have heq : ∀ᶠ t : ℂ in 𝓝[≠] (0 : ℂ),
       baileyGammaSum (x + t) (y + t) (u + t) N M =
@@ -340,18 +351,22 @@ theorem bailey_finite_sum_reciprocity {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   exact h
 
 
+/-- Formal binomial series for (1 − X) raised to a complex power. -/
 private def baileyBinomial (a : ℂ) : ℂ⟦X⟧ :=
   rescale (-1) (PowerSeries.binomialSeries ℂ a)
 
+/-- Adding exponents multiplies the binomial series. -/
 private theorem baileyBinomial_add (a b : ℂ) :
     baileyBinomial (a + b) = baileyBinomial a * baileyBinomial b := by
   simp only [baileyBinomial, binomialSeries_add, map_mul]
 
+/-- Binomial series for a natural exponent. -/
 private theorem baileyBinomial_nat (n : ℕ) :
     baileyBinomial n = (1 - X) ^ n := by
   simp only [baileyBinomial, binomialSeries_nat, map_pow, map_add, map_one, rescale_neg_one_X,
     ← sub_eq_add_neg]
 
+/-- Coefficient formula for the reflected binomial series. -/
 private theorem baileyBinomial_coeff (a : ℂ) (n : ℕ) :
     coeff n (baileyBinomial a) = pochhammer (-a) n / n ! := by
   simp only [baileyBinomial, coeff_rescale, binomialSeries_coeff, smul_eq_mul, mul_one]
@@ -360,6 +375,7 @@ private theorem baileyBinomial_coeff (a : ℂ) (n : ℕ) :
     _ = ((-1 : ℂ) * -1) ^ n * pochhammer (-a) n / n ! := by rw [mul_pow]; ring
     _ = _ := by norm_num
 
+/-- Natural powers of the binomial series. -/
 private theorem baileyBinomial_pow (a : ℂ) (n : ℕ) :
     baileyBinomial a ^ n = baileyBinomial (a * n) := by
   induction n with
@@ -367,21 +383,26 @@ private theorem baileyBinomial_pow (a : ℂ) (n : ℕ) :
   | succ n ih =>
     rw [pow_succ, ih, Nat.cast_succ, mul_add, mul_one, baileyBinomial_add]
 
+/-- Quadratic substitution X divided by (1 − X)². -/
 private def baileyQuadraticCoordinate : ℂ⟦X⟧ :=
   X * ((1 - X) ^ 2 : ℂ⟦X⟧)⁻¹
 
+/-- The quadratic substitution has zero constant coefficient. -/
 private theorem baileyQuadraticCoordinate_constant :
     constantCoeff baileyQuadraticCoordinate = 0 := by
   simp [baileyQuadraticCoordinate]
 
+/-- The linear coefficient of the quadratic substitution is a unit. -/
 private theorem baileyQuadraticCoordinate_unit :
     IsUnit (coeff 1 baileyQuadraticCoordinate) := by
   change IsUnit (coeff (0 + 1) (X * ((1 - X) ^ 2 : ℂ⟦X⟧)⁻¹))
   simp [coeff_succ_X_mul, coeff_zero_eq_constantCoeff_apply, constantCoeff_inv]
 
+/-- Compositional inverse of Bailey’s quadratic substitution. -/
 private def baileyQuadraticInverse : ℂ⟦X⟧ :=
   baileyQuadraticCoordinate.substInvOfIsUnit baileyQuadraticCoordinate_unit
 
+/-- Inverse square factor as a binomial series. -/
 private theorem baileyBinomial_invSquare :
     ((1 - X) ^ 2 : ℂ⟦X⟧)⁻¹ = baileyBinomial (-2) := by
   have hB := baileyBinomial_add (-2) 2
@@ -390,6 +411,7 @@ private theorem baileyBinomial_invSquare :
   apply (inv_eq_iff_mul_eq_one (by simp : constantCoeff ((1 - X) ^ 2 : ℂ⟦X⟧) ≠ 0)).2
   simpa only [Nat.cast_two, mul_comm] using hB.symm
 
+/-- Jacobian factor for the quadratic substitution. -/
 private theorem baileyBinomial_jacobian (a : ℂ) :
     baileyBinomial a *
       (1 - X * derivative (((1 - X) ^ 2) : ℂ⟦X⟧) * ((1 - X) ^ 2 : ℂ⟦X⟧)⁻¹) =
@@ -406,6 +428,7 @@ private theorem baileyBinomial_jacobian (a : ℂ) :
 
 -- The coordinate is X/(1-X)². Its logarithmic Jacobian multiplies the binomial
 -- series by (1+X)/(1-X), so Bürmann extraction stays within binomial series.
+/-- Intermediate coefficient identity for Lagrange inversion. -/
 private theorem baileyBinomial_inverseCoeff_aux (a : ℂ) (n : ℕ) :
     coeff n ((baileyBinomial a).subst baileyQuadraticInverse) =
       coeff n (baileyBinomial (a + 2 * n - 1) * (1 + X)) := by
@@ -420,6 +443,7 @@ private theorem baileyBinomial_inverseCoeff_aux (a : ℂ) (n : ℕ) :
   push_cast
   ring_nf
 
+/-- Coefficient formula after inverse quadratic substitution. -/
 private theorem baileyBinomial_inverseCoeff (a : ℂ) (k : ℕ)
     (ha : pochhammer (a + 1) k ≠ 0) :
     coeff k ((baileyBinomial a).subst baileyQuadraticInverse) =
@@ -452,6 +476,7 @@ private theorem baileyBinomial_inverseCoeff (a : ℂ) (k : ℕ)
 
 -- After substitution into the original coordinate, multiply by (1-X)^(-b)
 -- and compare coefficients. Degree n only uses the first n+1 inverse coefficients.
+/-- Finite sum for the coefficient after inverse substitution. -/
 private theorem baileyBinomial_inverseCoeff_sum (a b : ℂ) (n : ℕ)
     (ha : ∀ k ≤ n, pochhammer (a + 1) k ≠ 0) :
     ∑ k ∈ range (n + 1), (-1 : ℂ) ^ k * pochhammer a (2 * k) /

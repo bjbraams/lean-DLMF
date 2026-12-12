@@ -442,6 +442,7 @@ theorem card_partsDiffer_exactLength (k s m n : ℕ) (hs : 1 ≤ s) :
   · exact card_partsDiffer_eq_zero k s m (by omega)
 
 
+/-- The largest entry of a decreasing list is its head, with default zero. -/
 private lemma sup_coe_list_eq_headD (L : List ℕ) (hL : L.Pairwise (· ≥ ·)) :
     Multiset.sup (L : Multiset ℕ) = L.headD 0 := by
   cases L with
@@ -455,6 +456,7 @@ private lemma sup_coe_list_eq_headD (L : List ℕ) (hL : L.Pairwise (· ≥ ·))
       · exact (List.pairwise_cons.mp hL).1 b hb
     · exact Multiset.le_sup (Multiset.mem_coe.mpr (List.mem_cons_self ..))
 
+/-- Adding the staircase increases the largest part by its first step. -/
 private lemma sup_staircaseAdd (k s : ℕ) (L : List ℕ) (hL : L.Pairwise (· ≥ ·)) :
     Multiset.sup (staircaseAdd k s L : Multiset ℕ) = Multiset.sup (L : Multiset ℕ) +
       (if L.length = 0 then 0 else k * (L.length - 1) + s) := by
@@ -463,6 +465,7 @@ private lemma sup_staircaseAdd (k s : ℕ) (L : List ℕ) (hL : L.Pairwise (· �
   rw [sup_coe_list_eq_headD _ hA, sup_coe_list_eq_headD _ hL]
   cases L <;> simp [staircaseAdd, List.headD]
 
+/-- The inverse staircase bijection shifts the largest part by the staircase height. -/
 private lemma partition_largest_staircaseEquiv_symm (k s m : ℕ) (hs : 1 ≤ s) {n N : ℕ}
     (hN : N + (k * m.choose 2 + s * m) = n)
     (q : ↥({q : N.Partition | q.parts.card ≤ m} : Finset N.Partition)) :

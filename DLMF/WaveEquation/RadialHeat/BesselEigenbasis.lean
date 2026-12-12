@@ -29,6 +29,7 @@ open scoped Real Topology InnerProductSpace ComplexConjugate
 
 namespace DLMF.WaveEquation
 
+/-- A radial Bessel mode represents a nonzero vector. -/
 private theorem radialBesselMode_ne_zero (a : ℝ) : radialBesselMode a ≠ 0 := by
   intro h
   have he := (radialBesselMode_ae a).symm.trans
@@ -43,6 +44,7 @@ private theorem radialBesselMode_ne_zero (a : ℝ) : radialBesselMode a ≠ 0 :=
   simp only [radialBesselFun_zero, Pi.zero_apply] at h₀
   exact one_ne_zero h₀
 
+/-- The order-zero radial Bessel profile is real-valued. -/
 private theorem conj_radialBesselFun {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     conj (radialBesselFun a r) = radialBesselFun a r := by
   have h : radialBesselFun a r = ((radialBesselFun a r).re : ℂ) :=
@@ -51,6 +53,7 @@ private theorem conj_radialBesselFun {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     _ = conj (↑(radialBesselFun a r).re : ℂ) := congrArg (starRingEnd ℂ) h
     _ = _ := by rw [conj_ofReal, ← h]
 
+/-- Integral formula for the inner product with a Bessel mode. -/
 private theorem inner_radialBesselMode_integral {a : ℝ} (ha : 0 < a) (f : RadialL2) :
     ⟪radialBesselMode a, f⟫_ℂ = ∫ r, f r * radialBesselFun a r ∂radialVolume := by
   rw [MeasureTheory.L2.inner_def]
@@ -59,6 +62,7 @@ private theorem inner_radialBesselMode_integral {a : ℝ} (ha : 0 < a) (f : Radi
     ae_radialVolume_iff.mpr (ae_restrict_mem measurableSet_Ioc)] with r hJ hr
   rw [RCLike.inner_apply, hJ, conj_radialBesselFun ha hr.1]
 
+/-- Inner products of two modes are weighted products of Bessel functions integrated in radius. -/
 private theorem inner_radialBesselMode_mode {a b : ℝ} (ha : 0 < a) :
     ⟪radialBesselMode a, radialBesselMode b⟫_ℂ = ∫ r in (0 : ℝ)..1,
       (r : ℂ) * besselJ 0 (a * r) * besselJ 0 (b * r) := by
@@ -71,6 +75,7 @@ private theorem inner_radialBesselMode_mode {a b : ℝ} (ha : 0 < a) :
   rw [he, integral_radialVolume_eq_interval]
   simp only [radialBesselFun, ofReal_mul, mul_assoc]
 
+/-- The squared norm of a radial mode is determined by the order-one Bessel value. -/
 private theorem radialBesselMode_norm_sq {a : ℝ} (ha : 0 < a) (hz : besselJ 0 a = 0) :
     (‖radialBesselMode a‖ : ℂ) ^ 2 = besselJ 1 a ^ 2 / 2 := by
   calc
@@ -80,9 +85,11 @@ private theorem radialBesselMode_norm_sq {a : ℝ} (ha : 0 < a) (hz : besselJ 0 
       simpa only [pow_two, mul_assoc, zero_add] using
         integral_mul_besselJ_sq (ν := 0) (by norm_num) ha hz
 
+/-- Radial Bessel mode divided by its norm. -/
 private def normalizedRadialBesselMode (a : ℝ) : RadialL2 :=
   ((‖radialBesselMode a‖ : ℂ)⁻¹) • radialBesselMode a
 
+/-- Normalized modes at distinct prescribed zeros form an orthonormal family. -/
 private theorem normalizedRadialBesselMode_orthonormal (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) :
     Orthonormal ℂ (fun n => normalizedRadialBesselMode (j n)) := by
@@ -102,6 +109,7 @@ private theorem normalizedRadialBesselMode_orthonormal (j : ℕ → ℝ)
         (fun hh => h (hj.1.injective hh)) (hj.eq_zero m) (hj.eq_zero n)
     rw [he, mul_zero, mul_zero, ite_eq_right h]
 
+/-- Existence of a Hilbert basis formed by the normalized modes. -/
 private theorem exists_radialBesselHilbertBasis (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) :
     ∃ B : HilbertBasis ℕ ℂ RadialL2, ⇑B = fun n => normalizedRadialBesselMode (j n) := by
@@ -130,6 +138,7 @@ private theorem exists_radialBesselHilbertBasis (j : ℕ → ℝ)
   exact ⟨HilbertBasis.mk (normalizedRadialBesselMode_orthonormal j hj) htop,
     HilbertBasis.coe_mk _ _⟩
 
+/-- The inner product with a function class gives the weighted Bessel integral. -/
 private theorem inner_radialBesselMode_toLp {a : ℝ} (ha : 0 < a)
     {f : ℝ → ℂ} (hf : MemLp f 2 radialVolume) :
     ⟪radialBesselMode a, hf.toLp f⟫_ℂ = ∫ r in (0 : ℝ)..1,
@@ -143,6 +152,7 @@ private theorem inner_radialBesselMode_toLp {a : ℝ} (ha : 0 < a)
   rw [he, integral_radialVolume_eq_interval]
   simp only [radialBesselFun, mul_assoc]
 
+/-- A basis coordinate times its unit mode gives the Fourier–Bessel projection. -/
 private theorem radialBesselHilbertBasis_repr_smul (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {B : HilbertBasis ℕ ℂ RadialL2}
     (hB : ⇑B = fun n => normalizedRadialBesselMode (j n))

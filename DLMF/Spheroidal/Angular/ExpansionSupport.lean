@@ -68,9 +68,11 @@ private theorem exists_hilbertBasis_of_summable_sq_sub [CompleteSpace H]
 /-- In a real Hilbert space, a change of sign makes the diagonal inner product nonnegative. -/
 private def positiveInnerSign (a : ℝ) : ℝ := if a < 0 then -1 else 1
 
+/-- The sign choice has unit modulus even at zero. -/
 private theorem abs_positiveInnerSign (a : ℝ) : |positiveInnerSign a| = 1 := by
   by_cases h : a < 0 <;> simp [positiveInnerSign, h]
 
+/-- The sign choice makes the product nonnegative. -/
 private theorem positiveInnerSign_mul (a : ℝ) : positiveInnerSign a * a = |a| := by
   by_cases h : a < 0
   · simp [positiveInnerSign, h, abs_of_neg h]
@@ -138,9 +140,11 @@ private instance : IsFiniteMeasure angularMeasure := by
 /-- The angular weight coming from the regular exponent at each endpoint. -/
 private def angularWeight (m : ℕ) (x : ℝ) : ℝ := (1 - x ^ 2) ^ ((m : ℝ) / 2)
 
+/-- Continuity of the angular weight. -/
 private theorem continuous_angularWeight (m : ℕ) : Continuous (angularWeight m) :=
   (Real.continuous_rpow_const (by positivity)).comp (by fun_prop)
 
+/-- Strict positivity of the weight between the endpoints. -/
 private theorem angularWeight_pos (m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     0 < angularWeight m x :=
   Real.rpow_pos_of_pos (by nlinarith [hx.1, hx.2]) _
@@ -189,6 +193,7 @@ private theorem continuous_angularSpheroidalMode (m j : ℕ) (t : ℝ) :
 private def angularModeNormSq (m j : ℕ) : ℝ :=
   2 / (2 * ((m + j : ℕ) : ℝ) + 1) * (((m + j + m).factorial : ℝ) / (m + j - m).factorial)
 
+/-- Angular modes have positive squared norm. -/
 private theorem angularModeNormSq_pos (m j : ℕ) : 0 < angularModeNormSq m j := by
   unfold angularModeNormSq
   positivity
@@ -202,6 +207,7 @@ private lemma angularModeNormSq_inv (m j : ℕ) :
   have h : (0 : ℝ) < 2 * ((m + j : ℕ) : ℝ) + 1 := by positivity
   field_simp [h.ne']
 
+/-- Real square-integrable functions for the angular measure. -/
 private abbrev AngularL2 := Lp ℝ 2 angularMeasure
 
 /-- The normalized spheroidal mode in the angular Hilbert space. -/
@@ -210,6 +216,7 @@ private def angularMode (m : ℕ) (t : ℝ) (j : ℕ) : AngularL2 :=
     (memLp_angularMeasure_of_continuous 2 (continuous_angularSpheroidalMode m j t)).toLp
       (fun x => spheroidalPs (m + j) m x t)
 
+/-- Pointwise representative of the normalized angular mode almost everywhere. -/
 private theorem ae_angularMode (m : ℕ) (t : ℝ) (j : ℕ) :
     ⇑(angularMode m t j) =ᵐ[angularMeasure]
       fun x => (Real.sqrt (angularModeNormSq m j))⁻¹ * spheroidalPs (m + j) m x t := by
@@ -263,10 +270,12 @@ private def angularPotentialMul (f : AngularL2) : AngularL2 :=
     (by fun_prop : Continuous fun x : ℝ => 1 - x ^ 2)).toLp
       (fun x => (1 - x ^ 2) * f x)
 
+/-- Potential multiplication acts almost everywhere by the factor 1 − x². -/
 private theorem ae_angularPotentialMul (f : AngularL2) :
     ⇑(angularPotentialMul f) =ᵐ[angularMeasure] fun x => (1 - x ^ 2) * f x :=
   MemLp.coeFn_toLp _
 
+/-- Potential multiplication contracts the angular norm weakly. -/
 private theorem norm_angularPotentialMul_le (f : AngularL2) :
     ‖angularPotentialMul f‖ ≤ ‖f‖ := by
   refine (Lp.norm_le_mul_norm_of_ae_le_mul (c := 1) ?_).trans_eq (one_mul _)

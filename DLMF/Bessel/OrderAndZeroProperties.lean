@@ -161,6 +161,7 @@ theorem eventually_realHankelPhase_mem_Ioo {ν : ℝ} (hν : -1 < ν) :
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hr)] with x hx hxr
   exact hR ν hν' x ⟨hx, hxr.le⟩
 
+/-- A branch interval for the negative Hankel phase near zero. -/
 private theorem eventually_realHankelPhase_mem_Ioo_neg {ν : ℝ} (hν : -(1 / 2) < ν) :
     ∀ᶠ x in 𝓝[>] (0 : ℝ), realHankelPhase ν x ∈ Ioo (-(Real.pi / 2)) 0 := by
   filter_upwards [eventually_realHankelPhase_mem_Ioo (by linarith : -1 < ν),
@@ -522,6 +523,7 @@ theorem existsUnique_cylinder_zero_between {ν A B C D a b : ℝ}
   exact div_ne_zero (mul_ne_zero hindependent two_ne_zero)
     (mul_ne_zero Real.pi_ne_zero (ha.trans_le hx.1).ne')
 
+/-- Local eventual nonvanishing of the second-kind Bessel function. -/
 private theorem exists_eventually_besselY_ne_zero {ν : ℝ} (hν : -(1 / 2) < ν) :
     ∃ d : ℝ, 0 < d ∧ ∀ᶠ ρ : ℝ in 𝓝 ν, ∀ x ∈ Ioc (0 : ℝ) d, besselY ρ x ≠ 0 := by
   let ε := min ((ν + 1) / 2) 1
@@ -545,6 +547,7 @@ private theorem exists_eventually_besselY_ne_zero {ν : ℝ} (hν : -(1 / 2) < �
   rw [sin_realHankelPhase ρ hx.1, hzero, zero_re, zero_div] at hs
   exact (lt_irrefl _ hs)
 
+/-- Real logarithmic-plane specialization of Bessel Y. -/
 private theorem re_besselYOnLog_ofReal (ρ t : ℝ) :
     (besselYOnLog ρ t).re = (besselY ρ (Real.exp t)).re := by
   have ht := besselYOnLog_log (ρ : ℂ)
@@ -552,6 +555,7 @@ private theorem re_besselYOnLog_ofReal (ρ t : ℝ) :
   rw [← Complex.ofReal_log (Real.exp_pos t).le, Real.log_exp] at ht
   exact congrArg Complex.re ht
 
+/-- Smoothness of its real part in logarithmic coordinates. -/
 private theorem contDiff_re_besselYOnLog (m : ℕ∞ω) :
     ContDiff ℝ m (fun p : ℝ × ℝ => (besselYOnLog p.1 p.2).re) := by
   have hc : ContDiff ℂ m (fun p : ℂ × ℂ => besselYOnLog p.1 p.2) :=
@@ -561,6 +565,7 @@ private theorem contDiff_re_besselYOnLog (m : ℕ∞ω) :
     (ofRealCLM.contDiff.comp contDiff_fst).prodMk (ofRealCLM.contDiff.comp contDiff_snd)
   exact reCLM.contDiff.comp ((hc.restrict_scalars ℝ).comp hmap)
 
+/-- For real order, the real part of Bessel Y in log coordinates has only simple real zeros. -/
 private theorem deriv_re_besselYOnLog_ne_zero (ρ t : ℝ)
     (hz : (besselYOnLog ρ t).re = 0) :
     deriv (fun s : ℝ => (besselYOnLog ρ s).re) t ≠ 0 := by

@@ -53,7 +53,7 @@ lemma CylinderSquareIntegral.sqrt_sinh_lower {t : ℝ} (ht : 1 ≤ t) :
 
 /-- The hyperbolic weight in the cylinder square integral is integrable
 precisely on the needed exponential side of the parameter bound. -/
-lemma CylinderSquareIntegral.weight_integrable {b : ℝ} (hb : b < 1) :
+lemma CylinderSquareIntegral.integrable_weight {b : ℝ} (hb : b < 1) :
     IntegrableOn (fun t : ℝ => Real.exp (b*t) / Real.sqrt (Real.sinh (2*t))) (Ioi 0) := by
   have hc : ContinuousOn (fun t : ℝ => Real.exp (b*t) / Real.sqrt (Real.sinh (2*t))) (Ioi 0) := by
     refine (by fun_prop : Continuous (fun t : ℝ => Real.exp (b*t))).continuousOn.div
@@ -145,21 +145,21 @@ lemma CylinderSquareIntegral.kernel_continuousOn (a z : ℂ) :
     (Real.sinh_pos_iff.mpr (mul_pos (by norm_num) ht))))
 
 /-- Absolute convergence of the cylinder square-integral kernel. -/
-lemma CylinderSquareIntegral.kernel_integrable {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
+lemma CylinderSquareIntegral.integrable_kernel {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
     IntegrableOn (fun t : ℝ =>
       exp (2*a*t + z^2/2*Real.tanh t) / (Real.sqrt (Real.sinh (2*t)) : ℂ)) (Ioi 0) := by
-  refine ((CylinderSquareIntegral.weight_integrable (b := 2*a.re) (by linarith)).const_mul
+  refine ((CylinderSquareIntegral.integrable_weight (b := 2*a.re) (by linarith)).const_mul
     (Real.exp (‖z‖^2/2))).mono'
     ((CylinderSquareIntegral.kernel_continuousOn a z).aestronglyMeasurable measurableSet_Ioi) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact CylinderSquareIntegral.kernel_norm_le a z
 
 /-- Absolute convergence, including the original normalization, of DLMF 12.12.4. -/
-theorem pcf_integral_4_integrable {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
+theorem integrable_pcf_integral_4 {a : ℂ} (ha : a.re < 1/2) (z : ℂ) :
     IntegrableOn (fun t : ℝ => 2^(3/2:ℂ)/π*Gamma (1/2-a)*
       exp (2*a*t+z^2/2*Real.tanh t)/(Real.sqrt (Real.sinh (2*t)):ℂ)) (Ioi 0) := by
   simpa only [mul_div_assoc, IntegrableOn] using
-    (CylinderSquareIntegral.kernel_integrable ha z).const_mul ((2:ℂ)^(3/2:ℂ)/π*Gamma (1/2-a))
+    (CylinderSquareIntegral.integrable_kernel ha z).const_mul ((2:ℂ)^(3/2:ℂ)/π*Gamma (1/2-a))
 
 /-- Products of Weber solutions obey the common symmetric-square equation.
 This is the ODE needed to identify the convergent integral in DLMF 12.12.4. -/
@@ -185,7 +185,7 @@ def pcfIntegral4Moment (a : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∫ t : ℝ in Ioi 0, (Real.tanh t : ℂ)^n * pcfIntegral4Kernel a z t
 
 /-- Continuity of the hyperbolic factor in the moment kernels. -/
-lemma CylinderSquareIntegral.tanh_continuous : Continuous (fun t : ℝ => (Real.tanh t : ℂ)) := by
+lemma CylinderSquareIntegral.continuous_tanh : Continuous (fun t : ℝ => (Real.tanh t : ℂ)) := by
   have htan : Continuous (fun t : ℝ => Real.tanh t) := by
     simp only [Real.tanh_eq_sinh_div_cosh]
     exact Real.continuous_sinh.div Real.continuous_cosh fun t => ne_of_gt (Real.cosh_pos t)
@@ -199,10 +199,10 @@ lemma CylinderSquareIntegral.moment_norm_le (a z : ℂ) (n : ℕ) (t : ℝ) :
       (pow_le_one₀ (abs_nonneg _) (Real.abs_tanh_lt_one t).le)
 
 /-- Every nonnegative hyperbolic moment is absolutely integrable. -/
-lemma CylinderSquareIntegral.moment_integrable {a : ℂ} (ha : a.re < 1/2) (n : ℕ) (z : ℂ) :
+lemma CylinderSquareIntegral.integrable_moment {a : ℂ} (ha : a.re < 1/2) (n : ℕ) (z : ℂ) :
     IntegrableOn (fun t : ℝ => (Real.tanh t : ℂ)^n * pcfIntegral4Kernel a z t) (Ioi 0) := by
-  refine (CylinderSquareIntegral.kernel_integrable ha z).norm.mono'
-    (((CylinderSquareIntegral.tanh_continuous.pow n).continuousOn.mul
+  refine (CylinderSquareIntegral.integrable_kernel ha z).norm.mono'
+    (((CylinderSquareIntegral.continuous_tanh.pow n).continuousOn.mul
       (CylinderSquareIntegral.kernel_continuousOn a z)).aestronglyMeasurable measurableSet_Ioi) ?_
   exact Eventually.of_forall (CylinderSquareIntegral.moment_norm_le a z n)
 
@@ -223,7 +223,7 @@ lemma CylinderSquareIntegral.hasDerivAt_moment {a : ℂ} (ha : a.re < 1/2) (n : 
   have hm (w : ℂ) (k : ℕ) : AEStronglyMeasurable
       (fun t : ℝ => (Real.tanh t : ℂ)^k * pcfIntegral4Kernel a w t)
       (volume.restrict (Ioi 0)) :=
-    (((CylinderSquareIntegral.tanh_continuous.pow k).continuousOn.mul
+    (((CylinderSquareIntegral.continuous_tanh.pow k).continuousOn.mul
       (CylinderSquareIntegral.kernel_continuousOn a w)).aestronglyMeasurable measurableSet_Ioi)
   have he := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (μ := volume.restrict (Ioi 0))
@@ -233,9 +233,9 @@ lemma CylinderSquareIntegral.hasDerivAt_moment {a : ℂ} (ha : a.re < 1/2) (n : 
       (Real.exp (2*a.re*t) / Real.sqrt (Real.sinh (2*t)))))
     (Metric.ball_mem_nhds z zero_lt_one)
     (Eventually.of_forall fun w => hm w n)
-    (CylinderSquareIntegral.moment_integrable ha n z)
+    (CylinderSquareIntegral.integrable_moment ha n z)
     ((hm z (n+1)).const_mul z) ?_
-    (((CylinderSquareIntegral.weight_integrable (b := 2*a.re) (by linarith)).const_mul
+    (((CylinderSquareIntegral.integrable_weight (b := 2*a.re) (by linarith)).const_mul
       (Real.exp ((‖z‖+1)^2/2))).const_mul (‖z‖+1))
     (Eventually.of_forall fun t w _ => CylinderSquareIntegral.hasDerivAt_kernel_arg a w n t)
   · convert he.2 using 1 <;> first | rfl | simp [pcfIntegral4Moment, integral_const_mul]
@@ -257,7 +257,7 @@ lemma CylinderSquareIntegral.hasDerivAt_moment {a : ℂ} (ha : a.re < 1/2) (n : 
         gcongr
 
 /-- The hyperbolic derivative in the cylinder kernel. -/
-lemma CylinderSquareIntegral.tanh_hasDerivAt (t : ℝ) :
+lemma CylinderSquareIntegral.hasDerivAt_tanh (t : ℝ) :
     HasDerivAt Real.tanh (1 - Real.tanh t ^ 2) t := by
   have hc : Real.cosh t ≠ 0 := (Real.cosh_pos t).ne'
   convert ((Real.hasDerivAt_sinh t).div (Real.hasDerivAt_cosh t) hc) using 1
@@ -277,7 +277,7 @@ lemma CylinderSquareIntegral.hasDerivAt_kernel_time (a z : ℂ) {t : ℝ} (ht : 
     exact_mod_cast (Real.sq_sqrt hs.le).symm
   have hr : HasDerivAt (fun u : ℝ => (Real.tanh u : ℂ))
       (1-(Real.tanh t : ℂ)^2) t := by
-    convert (CylinderSquareIntegral.tanh_hasDerivAt t).ofReal_comp using 1; push_cast; rfl
+    convert (CylinderSquareIntegral.hasDerivAt_tanh t).ofReal_comp using 1; push_cast; rfl
   have hnum := (((hasDerivAt_id t).ofReal_comp.const_mul (2*a)).add
     (hr.const_mul (z^2/2))).cexp
   have hden := (((Real.hasDerivAt_sinh (2*t)).comp t
@@ -296,7 +296,7 @@ lemma CylinderSquareIntegral.hasDerivAt_tanh_kernel (a z : ℂ) {t : ℝ} (ht : 
         z^2/2*((Real.tanh t : ℂ) - (Real.tanh t : ℂ)^3)) * pcfIntegral4Kernel a z t) t := by
   have hr : HasDerivAt (fun u : ℝ => (Real.tanh u : ℂ))
       (1-(Real.tanh t : ℂ)^2) t := by
-    convert (CylinderSquareIntegral.tanh_hasDerivAt t).ofReal_comp using 1; push_cast; rfl
+    convert (CylinderSquareIntegral.hasDerivAt_tanh t).ofReal_comp using 1; push_cast; rfl
   have hc : (Real.cosh t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.cosh_pos t).ne'
   have hs : (Real.sinh t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr
     (Real.sinh_pos_iff.mpr ht).ne'
@@ -352,7 +352,7 @@ lemma CylinderSquareIntegral.tanh_kernel_continuous_zero (a z : ℂ) :
     linear_combination -hsq
   have hc : Continuous (fun t : ℝ => exp (2*a*t+z^2/2*Real.tanh t) *
       (Real.sqrt (Real.sinh (2*t)) : ℂ)/(2*(Real.cosh t : ℂ)^2)) := by
-    have := CylinderSquareIntegral.tanh_continuous
+    have := CylinderSquareIntegral.continuous_tanh
     apply Continuous.div (by fun_prop) (by fun_prop)
     intro t
     exact mul_ne_zero two_ne_zero (pow_ne_zero _ (Complex.ofReal_ne_zero.mpr (Real.cosh_pos t).ne'))
@@ -364,7 +364,7 @@ lemma CylinderSquareIntegral.moment_relation {a : ℂ} (ha : a.re < 1/2) (z : �
       3*pcfIntegral4Moment a 2 z + z^2*(pcfIntegral4Moment a 1 z - pcfIntegral4Moment a 3 z) = 0 :=
           by
   let T (n : ℕ) (t : ℝ) : ℂ := (Real.tanh t : ℂ)^n * pcfIntegral4Kernel a z t
-  have hT (n : ℕ) : IntegrableOn (T n) (Ioi 0) := CylinderSquareIntegral.moment_integrable ha n z
+  have hT (n : ℕ) : IntegrableOn (T n) (Ioi 0) := CylinderSquareIntegral.integrable_moment ha n z
   let R' (t : ℝ) := (1/2:ℂ)*T 0 t + 2*a*T 1 t - (3/2:ℂ)*T 2 t +
     z^2/2*(T 1 t - T 3 t)
   have hA := (hT 0).const_mul (1/2:ℂ)
@@ -415,7 +415,7 @@ lemma CylinderSquareIntegral.isThirdOrderSolution {a : ℂ} (ha : a.re < 1/2) :
 
 /-- The convergent integral in DLMF 12.12.4 is entire in the argument.
 This is the zeroth case of the common moment derivative theorem. -/
-lemma CylinderSquareIntegral.kernel_differentiable {a : ℂ} (ha : a.re < 1/2) :
+lemma CylinderSquareIntegral.differentiable_kernel {a : ℂ} (ha : a.re < 1/2) :
     Differentiable ℂ (fun z : ℂ => ∫ t : ℝ in Ioi 0,
       exp (2*a*t + z^2/2*Real.tanh t) / (Real.sqrt (Real.sinh (2*t)) : ℂ)) := by
   intro z
@@ -673,11 +673,11 @@ lemma CylinderSquareIntegral.first_moment {a : ℂ} (ha : a.re < 1/2) :
     linear_combination -(pcfIntegral4Kernel a 0 t)*hrat + (1-2*a)*hshift
   have ha' : (a-1).re < 1/2 := by simp; linarith
   have hi0 : IntegrableOn (pcfIntegral4Kernel a 0) (Ioi 0) := by
-    simpa using CylinderSquareIntegral.moment_integrable ha 0 0
+    simpa using CylinderSquareIntegral.integrable_moment ha 0 0
   have hi1 : IntegrableOn (pcfIntegral4Kernel (a-1) 0) (Ioi 0) := by
-    simpa using CylinderSquareIntegral.moment_integrable ha' 0 0
+    simpa using CylinderSquareIntegral.integrable_moment ha' 0 0
   have hit : IntegrableOn (fun t => (Real.tanh t : ℂ)*pcfIntegral4Kernel a 0 t) (Ioi 0) := by
-    simpa using CylinderSquareIntegral.moment_integrable ha 1 0
+    simpa using CylinderSquareIntegral.integrable_moment ha 1 0
   have hig : IntegrableOn g (Ioi 0) := ((hi0.const_mul (2*a)).add (hi1.const_mul (1-2*a))).sub hit
   have ht : Tendsto F atTop (𝓝 0) := by
     have he : Tendsto (fun t : ℝ => exp (-2*(t : ℂ))) atTop (𝓝 0) := by
@@ -754,6 +754,6 @@ theorem hasIntegralAtTop_sq_parabolicCylinderU_add_sq_parabolicCylinderUBar {a :
     simp only [pcfIntegral4Moment, pow_zero, one_mul, C, pcfIntegral4Kernel,
       mul_div_assoc, integral_const_mul]
   rw [← hv]
-  exact hasIntegralAtTop_of_integrableOn (pcf_integral_4_integrable ha z)
+  exact hasIntegralAtTop_of_integrableOn (integrable_pcf_integral_4 ha z)
 
 end DLMF.Confluent

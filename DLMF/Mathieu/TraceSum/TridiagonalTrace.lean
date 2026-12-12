@@ -22,14 +22,24 @@ open scoped Topology
 
 namespace DLMF.Mathieu
 
+/-- Ordered spectral data for a symmetric tridiagonal matrix with reference diagonal `D`, actual
+diagonal `d` and adjacent entries `b`. -/
 private structure TridiagonalSpectralData (D d b lam : ℕ → ℝ) (x : ℕ → ℕ → ℝ) : Prop where
+  /-- The comparison diagonal `D` is nondecreasing. -/
   diagonal_monotone : Monotone D
+  /-- The eigenvalues are listed in nondecreasing order. -/
   eigenvalue_monotone : Monotone lam
+  /-- Each row of eigenvector coefficients has squared norm one. -/
   row_norm (j : ℕ) : HasSum (fun k => x j k ^ 2) 1
+  /-- The columns are orthonormal under summation over the eigenvalue index. -/
   column_pair (k l : ℕ) : HasSum (fun j => x j k * x j l) (if k = l then 1 else 0)
+  /-- The rows solve the eigenvector recurrence with diagonal `d` and adjacent entries `b`,
+  omitting the backward term at zero. -/
   recurrence (j k : ℕ) : lam j * x j k =
     d k * x j k + b k * x j (k + 1) + if k = 0 then 0 else b (k - 1) * x j (k - 1)
 
+/-- Weighting eigenvalues by squared column entries recovers the corresponding diagonal element.
+-/
 private theorem hasSum_tridiagonal_eigenvalue_mul_sq {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (k : ℕ) :
     HasSum (fun j => lam j * x j k ^ 2) (d k) := by
@@ -49,15 +59,19 @@ private theorem hasSum_tridiagonal_eigenvalue_mul_sq {D d b lam : ℕ → ℝ} {
   simp only [add_mul, mul_assoc, ← sq] at he ⊢
   linear_combination he
 
+/-- The squared mass of row `j` in coordinates zero through `N`. -/
 private def tridiagonalLowMass (x : ℕ → ℕ → ℝ) (N j : ℕ) : ℝ :=
   ∑ k ∈ range (N + 1), x j k ^ 2
 
+/-- The squared mass of row `j` in coordinates strictly above `N`. -/
 private def tridiagonalHighMass (x : ℕ → ℕ → ℝ) (N j : ℕ) : ℝ :=
   ∑' k, x j (k + N + 1) ^ 2
 
+/-- The coupling term between coordinates `N` and `N+1` for row `j`. -/
 private def tridiagonalFlux (b : ℕ → ℝ) (x : ℕ → ℕ → ℝ) (N j : ℕ) : ℝ :=
   b N * x j N * x j (N + 1)
 
+/-- The two coordinate blocks partition the unit mass of an eigenvector. -/
 private theorem tridiagonalMass_partition {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (N j : ℕ) :
     tridiagonalLowMass x N j + tridiagonalHighMass x N j = 1 := by
@@ -65,12 +79,15 @@ private theorem tridiagonalMass_partition {D d b lam : ℕ → ℝ} {x : ℕ →
   rw [(h.row_norm j).tsum_eq] at H
   simpa only [tridiagonalLowMass, tridiagonalHighMass, Nat.add_assoc] using H
 
+/-- The sum of squared entries in the lower block is nonnegative. -/
 private theorem tridiagonalLowMass_nonneg (x : ℕ → ℕ → ℝ) (N j : ℕ) :
     0 ≤ tridiagonalLowMass x N j := sum_nonneg fun _ _ => sq_nonneg _
 
+/-- The squared tail mass is nonnegative. -/
 private theorem tridiagonalHighMass_nonneg (x : ℕ → ℕ → ℝ) (N j : ℕ) :
     0 ≤ tridiagonalHighMass x N j := tsum_nonneg fun _ => sq_nonneg _
 
+/-- The lower block masses sum over eigenvectors to the dimension `N+1`. -/
 private theorem hasSum_tridiagonalLowMass {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (N : ℕ) :
     HasSum (tridiagonalLowMass x N) (N + 1 : ℝ) := by
@@ -80,12 +97,14 @@ private theorem hasSum_tridiagonalLowMass {D d b lam : ℕ → ℝ} {x : ℕ →
   simpa only [sum_const, card_range, nsmul_eq_mul, mul_one,
     Nat.cast_add, Nat.cast_one] using hasSum_sum (s := range (N + 1)) (fun k _ => H k)
 
+/-- The eigenvalue-weighted lower masses sum to the lower block trace. -/
 private theorem hasSum_tridiagonalLowEnergy {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (N : ℕ) :
     HasSum (fun j => lam j * tridiagonalLowMass x N j) (∑ k ∈ range (N + 1), d k) := by
   simpa only [tridiagonalLowMass, mul_sum] using
     hasSum_sum (s := range (N + 1)) (fun k _ => hasSum_tridiagonal_eigenvalue_mul_sq h k)
 
+/-- Orthogonality of adjacent columns makes the total coupling vanish. -/
 private theorem hasSum_tridiagonalFlux {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (N : ℕ) :
     HasSum (tridiagonalFlux b x N) 0 := by
@@ -93,6 +112,7 @@ private theorem hasSum_tridiagonalFlux {D d b lam : ℕ → ℝ} {x : ℕ → �
   simpa only [mul_assoc, Nat.ne_of_lt (Nat.lt_succ_self N), ↓reduceIte, mul_zero]
     using (h.column_pair N (N + 1)).mul_left (b N)
 
+/-- The lower mass in high modes equals the upper mass in low modes. -/
 private theorem tridiagonalLowMass_tail {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (N : ℕ) :
     (∑' j, tridiagonalLowMass x N (j + (N + 1))) =
@@ -104,6 +124,8 @@ private theorem tridiagonalLowMass_tail {D d b lam : ℕ → ℝ} {x : ℕ → �
     Nat.cast_add, Nat.cast_one] at J
   linarith
 
+/-- The finite trace discrepancy is the difference of the two eigenvalue-weighted crossing masses.
+-/
 private theorem tridiagonalTrace_difference {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (N : ℕ) :
     (∑ k ∈ range (N + 1), d k) - (∑ j ∈ range (N + 1), lam j) =
@@ -119,6 +141,7 @@ private theorem tridiagonalTrace_difference {D d b lam : ℕ → ℝ} {x : ℕ �
   linarith
 
 set_option maxHeartbeats 800000 in
+/-- Ordering the eigenvalues makes the finite diagonal sum dominate the finite eigenvalue sum. -/
 private theorem tridiagonalTrace_difference_nonneg {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) (N : ℕ) :
     0 ≤ (∑ k ∈ range (N + 1), d k) - (∑ j ∈ range (N + 1), lam j) := by
@@ -145,6 +168,7 @@ private theorem tridiagonalTrace_difference_nonneg {D d b lam : ℕ → ℝ} {x 
       (tridiagonalLowMass_nonneg x N (j + (N + 1)))) hT
   exact h₁.trans (h₂.le.trans h₃)
 
+/-- A positive gap parameter splits the mixed product into two weighted squares. -/
 private theorem two_mul_abs_mul_le_gap {g B a c : ℝ} (hg : 0 < g) :
     2 * B * (|a| * |c|) ≤ g * c ^ 2 + B ^ 2 / g * a ^ 2 := by
   apply (mul_le_mul_iff_right₀ hg).mp
@@ -153,6 +177,7 @@ private theorem two_mul_abs_mul_le_gap {g B a c : ℝ} (hg : 0 < g) :
   rw [he, ← sq_abs a, ← sq_abs c]
   nlinarith [sq_nonneg (g * |c| - B * |a|)]
 
+/-- A bound on the coupling controls the negative flux by the tail mass and reciprocal gap. -/
 private theorem sum_neg_tridiagonalFlux_le {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) {M g : ℝ} (hb : ∀ k, |b k| ≤ M)
     (N : ℕ) (hg : 0 < g) :
@@ -182,6 +207,8 @@ private theorem sum_neg_tridiagonalFlux_le {D d b lam : ℕ → ℝ} {x : ℕ �
   have hcomb₂ := mul_le_mul_of_nonneg_left hCb (show 0 ≤ M ^ 2 / g by positivity)
   linarith
 
+/-- A positive adjusted diagonal gap bounds the trace error by the squared coupling divided by
+that gap. -/
 private theorem tridiagonalTrace_difference_le {D d b lam : ℕ → ℝ} {x : ℕ → ℕ → ℝ}
     (h : TridiagonalSpectralData D d b lam x) {C M : ℝ} (hM : 0 ≤ M)
     (hd : ∀ k, |d k - D k| ≤ C) (hb : ∀ k, |b k| ≤ M)

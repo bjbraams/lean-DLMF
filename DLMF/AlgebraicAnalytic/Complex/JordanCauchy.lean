@@ -35,6 +35,7 @@ open scoped ENNReal Real Topology Interval
 
 namespace DLMF.AlgebraicAnalytic
 
+/-- The lift of the boundary parametrization spans at most one full turn. -/
 private lemma norm_angle_difference_le {γ : ℝ → ℂ} {a b : ℝ} (hab : a < b)
     {g : ℂ → ℂ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc a b))
     (hγ : InjOn γ (Ico a b)) (heq : ∀ t ∈ Icc a b, γ t = g (circleMap 0 1 (θ t))) :
@@ -135,6 +136,7 @@ private lemma jordan_trace_angles {γ : ℝ → ℂ} {a b : ℝ} (hab : a < b)
     (hangle a (left_mem_Icc.mpr hab.le)).symm.trans
       (hχclosed.trans (hangle b (right_mem_Icc.mpr hab.le))), heq⟩
 
+/-- Holomorphy in the disk and continuity on the closed disk give `DiffContOnCl`. -/
 private lemma diffContOnCl_of_closedUnitBall {g : ℂ → ℂ}
     (hg : ContinuousOn g (closedBall 0 1)) (hgd : DifferentiableOn ℂ g (ball 0 1)) :
     DiffContOnCl ℂ g (ball 0 1) :=
@@ -186,6 +188,7 @@ private lemma tendsto_radial_chordSum {g : ℂ → ℂ} (hgc : ContinuousOn g (c
     simpa only [X, dist_eq_norm] using hr.2 s
   exact tendsto_finsetSum _ fun i _ => tendsto_const_nhds.mul ((hv _).sub (hv _))
 
+/-- Control the boundary chord sum by the oscillation of the integrand and the curve length. -/
 private lemma norm_radial_chordSum_le {g f : ℂ → ℂ} {U C : Set ℂ} {γ : ℝ → ℂ}
     {a b ε : ℝ} (hε : 0 < ε)
     (hg : DiffContOnCl ℂ g (ball 0 1)) (hginj : InjOn g (sphere 0 1))
@@ -252,6 +255,7 @@ private lemma norm_radial_chordSum_le {g f : ℂ → ℂ} {U C : Set ℂ} {γ : 
   · rw [min_eq_right h, max_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)] at *
     linarith
 
+/-- Radial approximation makes the contour integral around the Jordan boundary vanish. -/
 private lemma integral_eq_zero_of_radial_approximation {γ : ℝ → ℂ} {a b : ℝ} (hab : a < b)
     (hγ : AbsolutelyContinuousOnInterval γ a b) {g f : ℂ → ℂ} {U C : Set ℂ}
     (hg : DiffContOnCl ℂ g (ball 0 1)) (hgs : BijOn g (sphere 0 1) C)

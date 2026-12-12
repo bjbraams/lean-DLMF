@@ -32,6 +32,7 @@ open scoped Topology BigOperators Real Interval
 namespace DLMF.Heun.JacobiExpansion
 open DLMF.Hypergeometric DLMF.OrthogonalPolynomials
 
+/-- A complex number with positive real part avoids the nonpositive integers. -/
 private theorem not_neg_nat_of_re_pos {c : ℂ} (hc : 0 < c.re) (n : ℕ) :
     c ≠ -(n : ℂ) := by
   intro h
@@ -39,8 +40,10 @@ private theorem not_neg_nat_of_re_pos {c : ℂ} (hc : 0 < c.re) (n : ℕ) :
   simp only [neg_re, natCast_re] at H
   linarith [Nat.cast_nonneg (α := ℝ) n]
 
+/-- Eigenvalue parameter of the shifted Jacobi differential equation. -/
 private def jacobiLambda (c d : ℂ) (n : ℕ) : ℂ := n * (n + c + d - 1)
 
+/-- Each shifted Jacobi basis polynomial solves the Jacobi equation. -/
 private theorem jacobiBasis_ode {c d : ℂ} (hc : 0 < c.re) (n : ℕ) (z : ℂ) :
     z * (1 - z) * deriv (deriv (jacobiBasis c d n)) z +
       (c - (c + d) * z) * deriv (jacobiBasis c d n) z +
@@ -67,18 +70,22 @@ private theorem jacobiBasis_ode {c d : ℂ} (hc : 0 < c.re) (n : ℕ) (z : ℂ) 
   exact hG.eqOn_of_preconnected_of_eventuallyEq (analyticOnNhd_const (v := (0 : ℂ)))
     isPreconnected_univ (mem_univ 0) hl (mem_univ z)
 
+/-- Complex Jacobi weight on the unit interval. -/
 private def jacobiWeight (c d : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ (c - 1) * (1 - (t : ℂ)) ^ (d - 1)
 
+/-- Positive real parts of the parameters make the Jacobi weight integrable. -/
 private theorem jacobiWeight_intervalIntegrable {c d : ℂ} (hc : 0 < c.re) (hd : 0 < d.re) :
     IntervalIntegrable (jacobiWeight c d) volume 0 1 :=
   betaIntegral_convergent hc hd
 
+/-- The Jacobi basis restricted to the real line is continuous. -/
 private theorem jacobiBasis_continuous_real (c d : ℂ) (n : ℕ) :
     Continuous fun t : ℝ => jacobiBasis c d n t :=
   (continuous_iff_continuousAt.mpr fun w =>
     (analyticOnNhd_jacobiBasis c d n w (mem_univ w)).continuousAt).comp continuous_ofReal
 
+/-- Distinct Jacobi modes are orthogonal for the bilinear weighted pairing. -/
 private theorem jacobiBasis_orthogonal {c d : ℂ} (hc : 0 < c.re) (hd : 0 < d.re)
     {m n : ℕ} (hmn : m ≠ n) :
     (∫ t in (0 : ℝ)..1, jacobiWeight c d t * jacobiBasis c d n t * jacobiBasis c d m t) = 0 := by
@@ -154,6 +161,7 @@ private theorem jacobiBasis_orthogonal {c d : ℂ} (hc : 0 < c.re) (hd : 0 < d.r
   exact (mul_eq_zero.mp (by simpa using hFTC)).resolve_left hL
 
 
+/-- The lower recurrence coefficient is nonzero at every positive index. -/
 private theorem jacobiLower_succ_ne_zero {c d : ℂ} (hc : 0 < c.re) (hd : 0 < d.re) (n : ℕ) :
     lowerCoefficient c d (n + 1) ≠ 0 := by
   have hNZ (z : ℂ) (hz : 0 < z.re) : z ≠ 0 := fun h => by simp [h] at hz
@@ -163,6 +171,7 @@ private theorem jacobiLower_succ_ne_zero {c d : ℂ} (hc : 0 < c.re) (hd : 0 < d
   all_goals norm_num [add_re, sub_re, mul_re, natCast_re, natCast_im]
   all_goals linarith
 
+/-- The weighted integral of the square of a Jacobi mode is nonzero. -/
 private theorem jacobiBasis_sq_integral_ne_zero {c d : ℂ} (hc : 0 < c.re) (hd : 0 < d.re)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) * (2 * n + c + d - 2) *
       (2 * n + c + d) ≠ 0) (n : ℕ) :
@@ -229,19 +238,24 @@ private theorem jacobiBasis_sq_integral_ne_zero {c d : ℂ} (hc : 0 < c.re) (hd 
     rw [h, mul_zero, hM₁] at hM₀
     exact mul_ne_zero (jacobiLower_succ_ne_zero hc hd n) ih hM₀
 
+/-- Coefficient of the next mode in the Heun residual of a Jacobi polynomial. -/
 private def heunJacobiUpper (a b c d e : ℂ) (n : ℕ) : ℂ :=
   e * derivativeUpperCoefficient c d n + (a * b + jacobiLambda c d n) * upperCoefficient c d n
 
+/-- Coefficient of the current Jacobi mode in the Heun residual. -/
 private def heunJacobiDiagonal (A h a b c d e : ℂ) (n : ℕ) : ℂ :=
   e * derivativeDiagonalCoefficient c d n + (a * b + jacobiLambda c d n) *
     diagonalCoefficient c d n - a * b * h - A * jacobiLambda c d n
 
+/-- Coefficient of the preceding Jacobi mode in the Heun residual. -/
 private def heunJacobiLower (a b c d e : ℂ) (n : ℕ) : ℂ :=
   e * derivativeLowerCoefficient c d n + (a * b + jacobiLambda c d n) * lowerCoefficient c d n
 
+/-- Left side of the Heun equation after clearing denominators. -/
 private def heunResidual (A h a b c d e : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   heunOperator A a b c d e f z - (a * b * h) * f z
 
+/-- The Heun operator acts tridiagonally on the Jacobi basis. -/
 private theorem heunResidual_jacobiBasis {A h a b c d e : ℂ} (hc : 0 < c.re) (hd : 0 < d.re)
     (n : ℕ) (hden : n = 0 ∨ (2 * (n : ℂ) + c + d - 1) * (2 * n + c + d - 2) *
       (2 * n + c + d) ≠ 0) (z : ℂ) :
@@ -267,14 +281,17 @@ private theorem heunResidual_jacobiBasis {A h a b c d e : ℂ} (hc : 0 < c.re) (
   dsimp only [heunResidual, heunOperator, heunJacobiUpper, heunJacobiDiagonal, heunJacobiLower]
   linear_combination (A - z) * hJ + e * hD + (a * b + jacobiLambda c d n) * hM
 
+/-- Partial sums of the Jacobi expansion with coefficients k. -/
 private def heunJacobiSums (c d : ℂ) (k : ℕ → ℂ) (N : ℕ) (z : ℂ) : ℂ :=
   ∑ n ∈ Finset.range N, k n * jacobiBasis c d n z
 
+/-- Finite Jacobi sums are analytic. -/
 private theorem analyticAt_heunJacobiSums (c d : ℂ) (k : ℕ → ℂ) (N : ℕ) (z : ℂ) :
     AnalyticAt ℂ (heunJacobiSums c d k N) z :=
   Finset.analyticAt_fun_sum _ fun n _ =>
     analyticAt_const.mul (analyticOnNhd_jacobiBasis c d n z (mem_univ z))
 
+/-- The Heun residual of a Jacobi sum is the sum of the individual residuals. -/
 private theorem heunResidual_heunJacobiSums {A h a b c d e : ℂ} (c₀ : 0 < c.re) (d₀ : 0 < d.re)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) * (2 * n + c + d - 2) *
       (2 * n + c + d) ≠ 0) (k : ℕ → ℂ) (N : ℕ) (z : ℂ) :
@@ -315,11 +332,13 @@ private theorem heunResidual_heunJacobiSums {A h a b c d e : ℂ} (c₀ : 0 < c.
   ring
 
 
+/-- Row of the tridiagonal system for the Jacobi coefficients. -/
 private def heunJacobiRow (A h a b c d e : ℂ) (k : ℕ → ℂ) (n : ℕ) : ℂ :=
   k (n + 1) * heunJacobiLower a b c d e (n + 1) +
     k n * heunJacobiDiagonal A h a b c d e n +
       (if n = 0 then 0 else k (n - 1) * heunJacobiUpper a b c d e (n - 1))
 
+/-- Reindexing the residual gives complete rows and boundary terms. -/
 private theorem heunJacobiRows_boundary {A h a b c d e : ℂ} (c₀ : 0 < c.re) (d₀ : 0 < d.re)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) * (2 * n + c + d - 2) *
       (2 * n + c + d) ≠ 0) (k : ℕ → ℂ) (N : ℕ) (z : ℂ) :
@@ -363,11 +382,13 @@ private theorem heunJacobiRows_boundary {A h a b c d e : ℂ} (c₀ : 0 < c.re) 
   abel
 
 
+/-- A constant sequence converges locally uniformly to its value. -/
 private theorem locallyUniformly_const_seq {U : Set ℂ} (f : ℂ → ℂ) :
     TendstoLocallyUniformlyOn (fun _ : ℕ => f) f atTop U := by
   intro u hu z _
   exact ⟨univ, univ_mem, .of_forall fun _ w _ => refl_mem_uniformity hu⟩
 
+/-- Shifting the sequence one step preserves local uniform convergence. -/
 private theorem locallyUniformly_succ {U : Set ℂ} {F : ℕ → ℂ → ℂ} {u : ℂ → ℂ}
     (h : TendstoLocallyUniformlyOn F u atTop U) :
     TendstoLocallyUniformlyOn (fun n => F (n + 1)) u atTop U := by
@@ -375,12 +396,14 @@ private theorem locallyUniformly_succ {U : Set ℂ} {F : ℕ → ℂ → ℂ} {u
   obtain ⟨T, hT, H⟩ := h r hr z hz
   exact ⟨T, hT, (tendsto_add_atTop_nat 1).eventually H⟩
 
+/-- Multiplication by a fixed continuous factor preserves local uniform convergence. -/
 private theorem locallyUniformly_mul_fixed {U : Set ℂ} {F : ℕ → ℂ → ℂ} {u : ℂ → ℂ}
     (hF : TendstoLocallyUniformlyOn F u atTop U) (hu : ContinuousOn u U)
     {g : ℂ → ℂ} (hg : ContinuousOn g U) :
     TendstoLocallyUniformlyOn (fun n z => g z * F n z) (fun z => g z * u z) atTop U :=
   (locallyUniformly_const_seq g).fun_mul₀ hF hg hu
 
+/-- The Heun operator preserves local uniform convergence of analytic sums on an open set. -/
 private theorem locallyUniformly_heunResidual {A h a b c d e : ℂ} {U : Set ℂ}
     {F : ℕ → ℂ → ℂ} {u : ℂ → ℂ} (hU : IsOpen U)
     (hF : ∀ n z, AnalyticAt ℂ (F n) z) (hlim : TendstoLocallyUniformlyOn F u atTop U) :
@@ -403,9 +426,11 @@ private theorem locallyUniformly_heunResidual {A h a b c d e : ℂ} {U : Set ℂ
     (locallyUniformly_mul_fixed (g := fun _ => a * b * h) hlim hu.continuousOn continuousOn_const)
   exact H
 
+/-- Weighted pairing with a Jacobi basis polynomial. -/
 private def jacobiProjection (c d : ℂ) (j : ℕ) (f : ℂ → ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, (jacobiWeight c d t * jacobiBasis c d j t) * f t
 
+/-- Pairing a finite residual with a Jacobi mode extracts its row times its squared norm. -/
 private theorem jacobiProjection_heunResidual_succ {A h a b c d e : ℂ}
     (hc : 0 < c.re) (hd : 0 < d.re)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) * (2 * n + c + d - 2) *
@@ -462,6 +487,7 @@ private theorem jacobiProjection_heunResidual_succ {A h a b c d e : ℂ}
   simp only [ite_eq_right (show N + 1 ≠ j by omega), ite_eq_right (show N ≠ j by omega),
     mul_zero, add_zero, sub_zero, R, P]
 
+/-- The Jacobi projections of the partial residuals tend to zero for a solution. -/
 private theorem jacobiProjection_tendsto_zero {A h a b c d e : ℂ} {U : Set ℂ} {u : ℂ → ℂ}
     {k : ℕ → ℂ} (hU : IsOpen U) (hseg : segment ℝ (0 : ℂ) 1 ⊆ U)
     (hA : 1 < ‖A‖) (hc : 0 < c.re) (hd : 0 < d.re)
@@ -532,6 +558,7 @@ private theorem jacobiProjection_tendsto_zero {A h a b c d e : ℂ} {U : Set ℂ
     rw [hz t ht'] at H
     simpa only [mul_zero] using H.const_mul (w t)
 
+/-- A Heun solution with a convergent Jacobi expansion satisfies every row equation. -/
 private theorem heunJacobiRows_eq_zero_of_solution {A h a b c d e : ℂ} {U : Set ℂ}
     {u : ℂ → ℂ} {k : ℕ → ℂ} (hU : IsOpen U) (hseg : segment ℝ (0 : ℂ) 1 ⊆ U)
     (hA : 1 < ‖A‖) (hc : 0 < c.re) (hd : 0 < d.re)
@@ -552,14 +579,17 @@ private theorem heunJacobiRows_eq_zero_of_solution {A h a b c d e : ℂ} {U : Se
   exact (mul_eq_zero.mp H.symm).resolve_right hJ
 
 
+/-- Reciprocals of natural numbers in the complex field tend to zero. -/
 private theorem tendsto_natCast_inv_complex : Tendsto (fun n : ℕ => (n : ℂ)⁻¹) atTop (𝓝 0) := by
   have H := (tendsto_inv_atTop_zero.comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop)).ofReal
   simpa only [Function.comp_apply, ofReal_inv, ofReal_natCast, ofReal_zero] using H
 
+/-- Factor giving the Jacobi eigenvalue after multiplication by the squared index. -/
 private def jacobiLambdaRatio (c d : ℂ) (n : ℕ) : ℂ :=
   1 + (c + d - 1) * (n : ℂ)⁻¹
 
+/-- The normalized Jacobi eigenvalue tends to one. -/
 private theorem tendsto_jacobiLambdaRatio (c d : ℂ) :
     Tendsto (jacobiLambdaRatio c d) atTop (𝓝 1) := by
   change Tendsto (fun n : ℕ => 1 + (c + d - 1) * (n : ℂ)⁻¹) atTop (𝓝 1)
@@ -567,6 +597,8 @@ private theorem tendsto_jacobiLambdaRatio (c d : ℂ) :
     (tendsto_const_nhds.add (tendsto_natCast_inv_complex.const_mul (c + d - 1)) :
       Tendsto (fun n : ℕ => 1 + (c + d - 1) * (n : ℂ)⁻¹) atTop (𝓝 (1 + (c + d - 1) * 0)))
 
+/-- The series terms scaled by n² and their derivatives scaled by n tend locally uniformly to zero.
+-/
 private theorem jacobiScaledTerm_tendsto {c d : ℂ} {U : Set ℂ} {u : ℂ → ℂ}
     {k : ℕ → ℂ} (hU : IsOpen U) (hc : 0 < c.re) (hd : 0 < d.re)
     (hlim : TendstoLocallyUniformlyOn (heunJacobiSums c d k) u atTop U) :
@@ -670,6 +702,8 @@ private theorem jacobiScaledTerm_tendsto {c d : ℂ} {U : Set ℂ} {u : ℂ → 
     rfl
 
 
+/-- The Jacobi diagonal tends to one half and the derivative diagonal divided by n tends to zero.
+-/
 private theorem jacobiDiagonalLimits (c d : ℂ) :
     Tendsto (diagonalCoefficient c d) atTop (𝓝 (1 / 2)) ∧
       Tendsto (fun n : ℕ => derivativeDiagonalCoefficient c d n * (n : ℂ)⁻¹) atTop (𝓝 0) := by
@@ -728,6 +762,7 @@ private theorem jacobiDiagonalLimits (c d : ℂ) :
     field_simp [hcN, hvn, hwn]
     ring
 
+/-- The boundary terms of the truncated recurrence tend to zero. -/
 private theorem jacobiBoundaryTerms_tendsto {a b c d e : ℂ} {U : Set ℂ} {u : ℂ → ℂ}
     {k : ℕ → ℂ} (hU : IsOpen U) (hc : 0 < c.re) (hd : 0 < d.re)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) * (2 * n + c + d - 2) *
@@ -862,6 +897,7 @@ private theorem jacobiBoundaryTerms_tendsto {a b c d e : ℂ} {U : Set ℂ} {u :
     ring
 
 
+/-- Vanishing of the recurrence rows forces the limiting Heun residual to vanish. -/
 private theorem heunResidual_eq_zero_of_jacobiRows_eq_zero {A h a b c d e : ℂ}
     {U : Set ℂ} {u : ℂ → ℂ} {k : ℕ → ℂ} (hU : IsOpen U) (hc : 0 < c.re) (hd : 0 < d.re)
     (hden : ∀ n : ℕ, 1 ≤ n → (2 * (n : ℂ) + c + d - 1) * (2 * n + c + d - 2) *
@@ -883,6 +919,7 @@ private theorem heunResidual_eq_zero_of_jacobiRows_eq_zero {A h a b c d e : ℂ}
     simp only [hrow, zero_mul, Finset.sum_const_zero, zero_add]
   exact tendsto_nhds_unique H (H'.congr he)
 
+/-- The row equations amount to the initial relation and the three-term recurrence. -/
 private theorem heunJacobiRows_iff_recurrence {A h a b c d e : ℂ} {k : ℕ → ℂ}
     (hD : ∀ n, recurrenceDenominator a b c d e n ≠ 0) :
     (∀ n, heunJacobiRow A h a b c d e k n = 0) ↔
@@ -924,6 +961,7 @@ private theorem heunJacobiRows_iff_recurrence {A h a b c d e : ℂ} {k : ℕ →
     · simpa only [hn] using hzero.mpr h₀
     · exact (hs n (by omega)).mpr (hS n (by omega))
 
+/-- The Jacobi recurrence characterizes solutions of the Heun equation off its singularities. -/
 private theorem heunJacobi_recurrence {A h a b c d e : ℂ} {k : ℕ → ℂ}
     {u : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hseg : segment ℝ (0 : ℂ) 1 ⊆ U)
     (hc : 0 < c.re) (hd : 0 < d.re) (hA : 1 < ‖A‖)

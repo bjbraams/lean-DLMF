@@ -226,12 +226,6 @@ theorem sum_divisors_jordanTotient_eq_pow (k : ℕ) {n : ℕ} (hn : 0 < n) :
     rw [mem_coe, Nat.mem_divisors]
     exact ⟨Nat.div_dvd_of_dvd (Nat.gcd_dvd_right _ _), hn.ne'⟩
 
-/-- `J_k(0) = 0`. -/
-private lemma jordanTotient_zero_right (k : ℕ) : jordanTotient k 0 = 0 := by
-  rcases k with _ | k
-  · decide
-  · simp [jordanTotient]
-
 /-- Jordan's totient as an integer-valued arithmetic function. -/
 @[expose]
 def jordanArithmeticFunction (k : ℕ) : ArithmeticFunction ℤ :=

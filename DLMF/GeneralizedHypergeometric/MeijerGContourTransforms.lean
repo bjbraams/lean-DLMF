@@ -29,6 +29,7 @@ namespace DLMF.Hypergeometric
 
 open MeijerGContour
 
+/-- Translation of both endpoints shifts the segment integrand. -/
 private theorem segmentIntegral_translate (f : ℂ → ℂ) (u v μ : ℂ) :
     DLMF.Core.segmentIntegral (fun z => f (z - μ)) (u + μ) (v + μ) =
       DLMF.Core.segmentIntegral f u v := by
@@ -36,10 +37,12 @@ private theorem segmentIntegral_translate (f : ℂ → ℂ) (u v μ : ℂ) :
   have h (t : ℝ) : u + μ + (t : ℂ) * (v - u) - μ = u + (t : ℂ) * (v - u) := by ring
   simp only [h]
 
+/-- Translation adds the respective real and imaginary displacements to the point. -/
 private theorem point_translate (r y : ℝ) (μ : ℂ) :
     point (r + μ.re) (y + μ.im) = point r y + μ := by
   apply Complex.ext <;> simp
 
+/-- Translation shifts the return path and closing abscissa together. -/
 private theorem returnIntegral_translate (f : ℂ → ℂ) (u v μ : ℂ) (r : ℝ) :
     returnIntegral (fun z => f (z - μ)) (u + μ) (v + μ) r =
       returnIntegral f u v (r - μ.re) := by
@@ -49,11 +52,13 @@ private theorem returnIntegral_translate (f : ℂ → ℂ) (u v μ : ℂ) (r : �
     segmentIntegral_translate]
   rfl
 
+/-- The contour translated by a fixed complex displacement. -/
 private def translateContour (L : MeijerGContour) (μ : ℂ) : MeijerGContour where
   path t := L.path t + μ
   smooth := L.smooth.add contDiff_const
   kind := L.kind
 
+/-- Translation preserves the affine tail geometry. -/
 private theorem geometry_translateContour (L : MeijerGContour) (μ : ℂ)
     (hL : L.Geometry) : (translateContour L μ).Geometry := by
   obtain ⟨U, hU, u, v, hg⟩ := hL
@@ -62,6 +67,7 @@ private theorem geometry_translateContour (L : MeijerGContour) (μ : ℂ)
   all_goals
     exact ⟨fun t ht => by rw [hg.1 t ht]; ring, fun t ht => by rw [hg.2 t ht]; ring⟩
 
+/-- Vertical truncations eventually bracket a fixed height. -/
 private theorem eventually_vertical_brackets (L : MeijerGContour) (hL : L.Geometry)
     (hk : L.kind = .vertical) (q : ℂ) :
     ∀ᶠ R : ℝ in atTop, (L.path (-R)).im < q.im ∧ q.im < (L.path R).im := by
@@ -73,6 +79,7 @@ private theorem eventually_vertical_brackets (L : MeijerGContour) (hL : L.Geomet
   simp only [add_im, mul_im, I_re, I_im, ofReal_im, ofReal_re, zero_mul, one_mul, zero_add]
   exact ⟨by linarith, by linarith⟩
 
+/-- Translated winding agrees eventually with winding about the translated-back pole. -/
 private theorem eventually_winding_translateContour (L : MeijerGContour) (hL : L.Geometry)
     (q μ : ℂ) :
     (fun R : ℝ => (translateContour L μ).winding (q + μ) R) =ᶠ[atTop]
@@ -103,6 +110,7 @@ private theorem eventually_winding_translateContour (L : MeijerGContour) (hL : L
       intervalIntegral.integral_congr (fun t _ => he t), hpath, hpath, hκ,
       segmentIntegral_translate (fun z => (z - q)⁻¹) _ _ μ]
 
+/-- Shifting the parameters and contour together preserves admissibility. -/
 private theorem admissible_translateContour {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) (μ : ℂ) : (translateContour L μ).Admissible (P.shift μ) := by
   refine ⟨hL.1.shift μ, geometry_translateContour L μ hL.2.1, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
@@ -157,6 +165,7 @@ theorem meijerGHasValueLog_shift {P : MeijerGParameters} (μ : ℂ) {w v : ℂ}
   rw [he, integral_const_mul]
   ring
 
+/-- Reversing a segment changes the sign of its integral. -/
 private theorem segmentIntegral_symm (f : ℂ → ℂ) (u v : ℂ) :
     DLMF.Core.segmentIntegral f v u = -DLMF.Core.segmentIntegral f u v := by
   have h (t : ℝ) : v + (t : ℂ) * (u - v) = u + ((1 - t : ℝ) : ℂ) * (v - u) := by
@@ -166,6 +175,7 @@ private theorem segmentIntegral_symm (f : ℂ → ℂ) (u v : ℂ) :
     intervalIntegral.integral_comp_sub_left (fun t : ℝ => f (u + (t : ℂ) * (v - u))),
     sub_self, sub_zero, ← neg_mul, neg_sub]
 
+/-- Reflection of a segment introduces the sign of the differential. -/
 private theorem segmentIntegral_reflect (f : ℂ → ℂ) (u v : ℂ) :
     DLMF.Core.segmentIntegral (fun z => -f (-z)) (-u) (-v) =
       DLMF.Core.segmentIntegral f u v := by
@@ -173,6 +183,7 @@ private theorem segmentIntegral_reflect (f : ℂ → ℂ) (u v : ℂ) :
   have he (t : ℝ) : -(-u + (t : ℂ) * -(v - u)) = u + (t : ℂ) * (v - u) := by ring
   simp only [DLMF.Core.segmentIntegral_def, he, hd, intervalIntegral.integral_neg, neg_mul_neg]
 
+/-- Reflection converts the return integral to the reflected integrand. -/
 private theorem returnIntegral_reflect (f : ℂ → ℂ) (u v : ℂ) (R : ℝ) :
     returnIntegral (fun z => -f (-z)) (-v) (-u) R = -returnIntegral f u v (-R) := by
   have hp (z : ℂ) : point R (-z).im = -point (-R) z.im := by
@@ -184,20 +195,24 @@ private theorem returnIntegral_reflect (f : ℂ → ℂ) (u v : ℂ) (R : ℝ) :
     segmentIntegral_symm f u (point (-R) u.im)]
   ring
 
+/-- Dual contour type exchanging right and left loops and preserving vertical paths. -/
 private def reflectKind : MeijerContourKind → MeijerContourKind
   | .vertical => .vertical
   | .rightLoop => .leftLoop
   | .leftLoop => .rightLoop
 
+/-- The negated contour with parameter direction reversed. -/
 private def reflectContour (L : MeijerGContour) : MeijerGContour where
   path t := -L.path (-t)
   smooth := (L.smooth.comp contDiff_id.neg).neg
   kind := reflectKind L.kind
 
+/-- The two signs in the reflected path derivative cancel. -/
 private theorem deriv_reflectContour (L : MeijerGContour) (t : ℝ) :
     deriv (reflectContour L).path t = deriv L.path (-t) := by
   simp only [reflectContour, deriv.fun_neg, deriv_comp_neg, neg_neg]
 
+/-- Reflection gives the prescribed dual tail geometry. -/
 private theorem geometry_reflectContour (L : MeijerGContour) (hL : L.Geometry) :
     (reflectContour L).Geometry := by
   obtain ⟨U, hU, u, v, hg⟩ := hL
@@ -206,6 +221,7 @@ private theorem geometry_reflectContour (L : MeijerGContour) (hL : L.Geometry) :
   all_goals exact ⟨fun t ht => by rw [hg.2 (-t) (by linarith)]; push_cast; ring,
     fun t ht => by rw [hg.1 (-t) (neg_le_neg ht)]; push_cast; ring⟩
 
+/-- Reflection relates the two Cauchy integrals at opposite poles. -/
 private theorem cauchyIntegral_reflect (L : MeijerGContour) (q : ℂ) (R : ℝ) :
     (∫ t in -R..R, deriv (reflectContour L).path t * ((reflectContour L).path t - -q)⁻¹) =
       -(∫ t in -R..R, deriv L.path t * (L.path t - q)⁻¹) := by
@@ -215,6 +231,7 @@ private theorem cauchyIntegral_reflect (L : MeijerGContour) (q : ℂ) (R : ℝ) 
   simp only [deriv_reflectContour, h, inv_neg, mul_neg, intervalIntegral.integral_neg]
   rw [intervalIntegral.integral_comp_neg (fun t => deriv L.path t * (L.path t - q)⁻¹), neg_neg]
 
+/-- The reflected winding eventually satisfies the dual winding relation. -/
 private theorem eventually_winding_reflectContour (L : MeijerGContour) (hL : L.Geometry)
     (q : ℂ) :
     (fun R : ℝ => (reflectContour L).winding (-q) R) =ᶠ[atTop]
@@ -251,6 +268,7 @@ private theorem eventually_winding_reflectContour (L : MeijerGContour) (hL : L.G
     dsimp only [f]
     ring
 
+/-- Reflection transports the limiting winding constraints. -/
 private theorem tendsto_winding_reflectContour {L : MeijerGContour} (hL : L.Geometry) {q κ : ℂ}
     (h : Tendsto (fun R : ℝ => L.winding q R) atTop (𝓝 κ)) :
     Tendsto (fun R : ℝ => (reflectContour L).winding (-q) R) atTop
@@ -262,6 +280,7 @@ private theorem tendsto_winding_reflectContour {L : MeijerGContour} (hL : L.Geom
   · simp only [hk, ite_false] at he ⊢
     exact h.neg.congr' he.symm
 
+/-- The reflected contour is admissible for the dual parameters. -/
 private theorem admissible_reflectContour {P : MeijerGParameters} {L : MeijerGContour}
     (hL : L.Admissible P) : (reflectContour L).Admissible P.dual := by
   refine ⟨hL.1.dual, geometry_reflectContour L hL.2.1, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
@@ -290,6 +309,7 @@ private theorem admissible_reflectContour {P : MeijerGParameters} {L : MeijerGCo
     rw [show 1 - b - 1 - (k : ℂ) = -(b + k) by ring]
     cases hk : L.kind <;> simpa [reflectContour, reflectKind, hk] using H
 
+/-- Negating the logarithmic argument transports the convergence region to the dual contour. -/
 private theorem region_reflectContour {P : MeijerGParameters} {L : MeijerGContour} {w : ℂ}
     (hw : MeijerGContourRegion P L.kind (-w)) :
     MeijerGContourRegion P.dual (reflectContour L).kind w := by

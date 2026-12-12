@@ -27,9 +27,9 @@ reciprocal expansions and termwise integration give the expansions of `M²` and 
 ## Main results
 
 * `ModulusPhase.wG_scaling`: `π^{3/2} s^{-1/2} N(-s)² = G(s^{-3})`.
-* `airy_weighted_modulus_monotone`, `airy_weighted_derivModulus_monotone`,
-  `airy_modulus_product_monotone`, `airy_phase_deriv_monotone`,
-  `airy_derivPhase_deriv_monotone`, `airy_phase_monotone`, `airy_derivPhase_monotone`:
+* `monotone_airy_weighted_modulus`, `monotone_airy_weighted_derivModulus`,
+  `monotone_airy_modulus_product`, `monotone_airy_phase_deriv`,
+  `monotone_airy_derivPhase_deriv`, `monotone_airy_phase`, `monotone_airy_derivPhase`:
   the monotonicity properties of DLMF §9.8(iii).
 * `ModulusPhase.expansion_of_deriv`, `ModulusPhase.integrand_expansion`: termwise integration and
   reciprocal expansions at infinity.
@@ -155,7 +155,7 @@ private lemma ModulusPhase.wG_deriv_bound {u v w : ℝ} (hu : 0 < u)
     _ = _ := by ring
 
 /-- `G'(v) = ∫₀^∞ e^{-u}(u^{3/2}/2 - u^{5/2}/12 - (v/24) u^{9/2}) e^{-vu³/12} du` for `v > 0`. -/
-theorem ModulusPhase.wG_hasDerivAt {v : ℝ} (hv : 0 < v) :
+theorem ModulusPhase.hasDerivAt_wG {v : ℝ} (hv : 0 < v) :
     HasDerivAt ModulusPhase.wG (∫ u in Ioi (0 : ℝ), Real.exp (-u) *
       (u ^ (3 / 2 : ℝ) / 2 - u ^ 3 / 12 * (u ^ (-(1 / 2) : ℝ) + v / 2 * u ^ (3 / 2 : ℝ))) *
         Real.exp (-(v * u ^ 3 / 12))) v := by
@@ -295,7 +295,7 @@ theorem ModulusPhase.wG_deriv_eq {v : ℝ} (hv : 0 < v) :
 
 /-- `G'(v) > 0` for `v > 0`. -/
 theorem ModulusPhase.wG_deriv_pos {v : ℝ} (hv : 0 < v) : 0 < deriv ModulusPhase.wG v := by
-  rw [(ModulusPhase.wG_hasDerivAt hv).deriv, ModulusPhase.wG_deriv_eq hv]
+  rw [(ModulusPhase.hasDerivAt_wG hv).deriv, ModulusPhase.wG_deriv_eq hv]
   have i32 := ModulusPhase.wIntegral (a := 3 / 2) (by norm_num) hv.le
   have i52 := ModulusPhase.wIntegral (a := 5 / 2) (by norm_num) hv.le
   refine mul_pos (by norm_num) (ModulusPhase.integral_pos
@@ -305,7 +305,7 @@ theorem ModulusPhase.wG_deriv_pos {v : ℝ} (hv : 0 < v) : 0 < deriv ModulusPhas
 /-- `G` is strictly increasing on `(0, ∞)`. -/
 theorem ModulusPhase.wG_strictMono : StrictMonoOn ModulusPhase.wG (Ioi 0) := by
   refine strictMonoOn_of_deriv_pos (convex_Ioi 0) ?_ ?_
-  · exact fun v hv => (ModulusPhase.wG_hasDerivAt hv).continuousAt.continuousWithinAt
+  · exact fun v hv => (ModulusPhase.hasDerivAt_wG hv).continuousAt.continuousWithinAt
   · intro v hv
     rw [interior_Ioi] at hv
     exact ModulusPhase.wG_deriv_pos hv
@@ -372,7 +372,7 @@ theorem ModulusPhase.wG_scaling {s : ℝ} (hs : 0 < s) :
         u ^ (-(1 / 2) : ℝ) * Real.exp (-((s ^ 3)⁻¹ * u ^ 3 / 12))) * e2
 
 /-- `|x|^{-1/4} N(x)` is strictly increasing on `(-∞, 0)`, DLMF §9.8(iii). -/
-theorem airy_weighted_derivModulus_monotone :
+theorem monotone_airy_weighted_derivModulus :
     StrictMonoOn (fun x : ℝ => |x| ^ (-1 / 4 : ℝ) * airyDerivModulus x) (Iio 0) := by
   intro x (hx : x < 0) y (hy : y < 0) hxy
   have hsq : ∀ z : ℝ, z < 0 → (|z| ^ (-1 / 4 : ℝ) * airyDerivModulus z) ^ 2 =
@@ -392,7 +392,7 @@ theorem airy_weighted_derivModulus_monotone :
   exact ModulusPhase.wG_strictMono (inv_pos.mpr hx3) (inv_pos.mpr hy3) (inv_strictAnti₀ hy3 h3)
 
 /-- `M(x) N(x)` is strictly increasing on `(-∞, 0]`, DLMF §9.8(iii). -/
-theorem airy_modulus_product_monotone :
+theorem monotone_airy_modulus_product :
     StrictMonoOn (fun x => airyModulus x * airyDerivModulus x) (Iic 0) := by
   intro x _ y _ hxy
   have hπ := Real.pi_pos
@@ -427,7 +427,7 @@ theorem airy_modulus_product_monotone :
   nlinarith
 
 /-- `θ'(x)` is strictly increasing on `(-∞, 0]`, DLMF §9.8(iii). -/
-theorem airy_phase_deriv_monotone :
+theorem monotone_airy_phase_deriv :
     StrictMonoOn (deriv airyPhase) (Iic 0) := by
   intro x _ y _ hxy
   rw [deriv_airyPhase]
@@ -439,7 +439,7 @@ theorem airy_phase_deriv_monotone :
   exact one_div_lt_one_div_of_lt (by positivity) (mul_lt_mul_of_pos_left h hπ)
 
 /-- `φ'(x)` is strictly increasing on `(-∞, 0]`, DLMF §9.8(iii). -/
-theorem airy_derivPhase_deriv_monotone :
+theorem monotone_airy_derivPhase_deriv :
     StrictMonoOn (deriv airyDerivPhase) (Iic 0) := by
   have hπ := Real.pi_pos
   rw [deriv_airyDerivPhase]
@@ -448,10 +448,10 @@ theorem airy_derivPhase_deriv_monotone :
         ∫ t in Ioi (0 : ℝ), ModulusPhase.kernel x t)) := by
     intro x hx
     have p2 : 0 < ∫ t in Ioi (0 : ℝ), ModulusPhase.kernel2 x t :=
-      ModulusPhase.integral_pos (ModulusPhase.kernel2_integrable x) fun t ht => by
+      ModulusPhase.integral_pos (ModulusPhase.integrable_kernel2 x) fun t ht => by
         unfold ModulusPhase.kernel2; positivity
     have p0 : 0 < ∫ t in Ioi (0 : ℝ), ModulusPhase.kernel x t :=
-      ModulusPhase.integral_pos (ModulusPhase.kernel_integrable x)
+      ModulusPhase.integral_pos (ModulusPhase.integrable_kernel x)
           (fun t ht => ModulusPhase.kernel_pos x ht)
     have hN := pow_pos (airyDerivModulus_pos x) 2
     have hsp : 0 < Real.sqrt π := Real.sqrt_pos.mpr hπ
@@ -478,10 +478,10 @@ theorem airy_derivPhase_deriv_monotone :
     have i2 := ModulusPhase.integral_exp_strictMono w2
         (fun a => ModulusPhase.integrableOn_exp_pow a 2) hxy
     have p2 : 0 < ∫ t in Ioi (0 : ℝ), ModulusPhase.kernel2 x t :=
-      ModulusPhase.integral_pos (ModulusPhase.kernel2_integrable x) fun t ht => by
+      ModulusPhase.integral_pos (ModulusPhase.integrable_kernel2 x) fun t ht => by
         unfold ModulusPhase.kernel2; positivity
     have p0 : 0 < ∫ t in Ioi (0 : ℝ), ModulusPhase.kernel x t :=
-      ModulusPhase.integral_pos (ModulusPhase.kernel_integrable x)
+      ModulusPhase.integral_pos (ModulusPhase.integrable_kernel x)
           (fun t ht => ModulusPhase.kernel_pos x ht)
     simp only [ModulusPhase.kernel, ModulusPhase.kernel2] at i0 i2 p0 p2 ⊢
     have hc : 0 < π * (π * Real.sqrt π)⁻¹ := by positivity
@@ -495,10 +495,10 @@ theorem airy_derivPhase_deriv_monotone :
         ∫ t in Ioi (0 : ℝ), Real.exp (z * t) * (Real.exp (-(t ^ 3 / 12)) * t ^ (-(1 / 2) : ℝ)) := by
       intro z hz
       have a2 : 0 < ∫ t in Ioi (0 : ℝ), ModulusPhase.kernel2 z t :=
-        ModulusPhase.integral_pos (ModulusPhase.kernel2_integrable z) fun t ht => by
+        ModulusPhase.integral_pos (ModulusPhase.integrable_kernel2 z) fun t ht => by
           unfold ModulusPhase.kernel2; positivity
       have a0 : 0 < ∫ t in Ioi (0 : ℝ), ModulusPhase.kernel z t :=
-        ModulusPhase.integral_pos (ModulusPhase.kernel_integrable z)
+        ModulusPhase.integral_pos (ModulusPhase.integrable_kernel z)
             (fun t ht => ModulusPhase.kernel_pos z ht)
       simp only [ModulusPhase.kernel, ModulusPhase.kernel2] at a0 a2
       have : 0 < (∫ t in Ioi (0 : ℝ), Real.exp (z * t) *
@@ -513,7 +513,7 @@ theorem airy_derivPhase_deriv_monotone :
     exact div_neg_of_neg_of_pos hxn (by positivity)
 
 /-- `|x|^{1/4} M(x)` is strictly decreasing on `(-∞, 0)`, DLMF §9.8(iii). -/
-theorem airy_weighted_modulus_monotone :
+theorem monotone_airy_weighted_modulus :
     StrictAntiOn (fun x : ℝ => |x| ^ (1 / 4 : ℝ) * airyModulus x) (Iio 0) := by
   intro x (hx : x < 0) y (hy : y < 0) hxy
   have hπ := Real.pi_pos
@@ -529,11 +529,11 @@ theorem airy_weighted_modulus_monotone :
   refine lt_of_pow_lt_pow_left₀ 2 (hpos x hx) ?_
   rw [hsq x hx, hsq y hy]
   refine div_lt_div_of_pos_right ?_ (by positivity)
-  rw [← sub_pos, ← integral_sub (ModulusPhase.scaled_integrable (by linarith))
-      (ModulusPhase.scaled_integrable (by linarith))]
+  rw [← sub_pos, ← integral_sub (ModulusPhase.integrable_scaled (by linarith))
+      (ModulusPhase.integrable_scaled (by linarith))]
   refine ModulusPhase.integral_pos
-      ((ModulusPhase.scaled_integrable (by linarith)).sub
-          (ModulusPhase.scaled_integrable (by linarith)))
+      ((ModulusPhase.integrable_scaled (by linarith)).sub
+          (ModulusPhase.integrable_scaled (by linarith)))
     fun u hu => ?_
   have h3 : (-y) ^ 3 < (-x) ^ 3 := by
     have : 0 < -y := by linarith
@@ -547,7 +547,7 @@ theorem airy_weighted_modulus_monotone :
   nlinarith
 
 /-- Monotonicity in DLMF §9.8(iii); singular endpoints are excluded from weighted expressions. -/
-theorem airy_phase_monotone :
+theorem monotone_airy_phase :
     StrictAntiOn (airyPhase) (Iic 0) := by
   refine (strictAnti_of_deriv_neg fun x => ?_).strictAntiOn _
   rw [deriv_airyPhase]
@@ -555,9 +555,9 @@ theorem airy_phase_monotone :
   simp only [neg_lt_zero]; positivity
 
 /-- Monotonicity in DLMF §9.8(iii); singular endpoints are excluded from weighted expressions. -/
-theorem airy_derivPhase_monotone :
+theorem monotone_airy_derivPhase :
     StrictAntiOn (airyDerivPhase) (Iic 0) := by
-  refine strictAntiOn_of_deriv_neg (convex_Iic 0) airyDerivPhase_continuous.continuousOn
+  refine strictAntiOn_of_deriv_neg (convex_Iic 0) continuous_airyDerivPhase.continuousOn
     fun x hx => ?_
   rw [interior_Iic, mem_Iio] at hx
   rw [deriv_airyDerivPhase]
@@ -941,7 +941,7 @@ theorem airyDerivModulus_error {x : ℝ} (hx : x < 0) {N : ℕ} (hN : 1 ≤ N) :
     rw [show G = ∫ t in Ioi (0 : ℝ), Real.exp (-s * t) *
         t ^ ((((3 * K + 2 : ℕ) : ℝ) + 1 / 2) - 1) * c₀ by
       rw [integral_mul_const, hI.2], ← integral_const_mul]
-    exact setIntegral_mono_on ((ModulusPhase.derivError_integrable s hs K).const_mul _)
+    exact setIntegral_mono_on ((ModulusPhase.integrable_derivError s hs K).const_mul _)
       (hI.1.mul_const _) measurableSet_Ioi fun t (ht : 0 < t) =>
         (ModulusPhase.derivError_pointwise s K ht).2
   have hsq : ((-1 : ℝ) ^ K) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num

@@ -44,8 +44,10 @@ def askeyGasperPolynomial (n : ℕ) (α x : ℝ) : ℝ :=
 namespace AskeyGasper
 
 local notation "P" => pochhammer
+/-- Rising factorial of a real parameter. -/
 private abbrev realPochhammer (a : ℝ) (n : ℕ) : ℝ := (ascPochhammer ℝ n).eval a
 
+/-- Casting the real rising factorial to ℂ. -/
 private theorem ofReal_ascPochhammer (a : ℝ) (n : ℕ) : (realPochhammer a n : ℂ) = P (a : ℂ) n := by
   induction n with
   | zero => simp [realPochhammer, pochhammer_zero]
@@ -53,6 +55,7 @@ private theorem ofReal_ascPochhammer (a : ℝ) (n : ℕ) : (realPochhammer a n :
     rw [realPochhammer, ascPochhammer_succ_eval, ofReal_mul, ih, pochhammer_succ, ofReal_add,
       ofReal_natCast]
 
+/-- Positivity of rising factorials at positive parameters. -/
 private theorem ascPochhammer_pos {a : ℝ} (ha : 0 < a) (n : ℕ) : 0 < realPochhammer a n := by
   induction n with
   | zero => simp [realPochhammer]
@@ -60,13 +63,16 @@ private theorem ascPochhammer_pos {a : ℝ} (ha : 0 < a) (n : ℕ) : 0 < realPoc
     rw [realPochhammer, ascPochhammer_succ_eval]
     exact mul_pos ih (add_pos_of_pos_of_nonneg ha (Nat.cast_nonneg _))
 
+/-- Continuity of the rising factorial in its argument. -/
 private theorem continuous_ascPochhammer (n : ℕ) : Continuous (fun x : ℝ => realPochhammer x n) :=
   (ascPochhammer ℝ n).continuous
 
+/-- Ratio factor in the Askey–Gasper weights. -/
 private def weightRatio (ℓ : ℝ) : ℕ → ℝ
   | 0 => 1
   | m + 1 => 2 * realPochhammer (2 * ℓ + 1) m / realPochhammer (ℓ + 1) m
 
+/-- Positivity of the weight ratio. -/
 private theorem weightRatio_pos {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (m : ℕ) : 0 < weightRatio ℓ m := by
   cases m with
   | zero => exact one_pos
@@ -75,6 +81,7 @@ private theorem weightRatio_pos {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (m : ℕ) : 0 
     exact div_pos (mul_pos (by norm_num) (ascPochhammer_pos (by linarith) m))
       (ascPochhammer_pos (by linarith) m)
 
+/-- Continuity of the weight ratio at admissible parameters. -/
 private theorem continuousAt_weightRatio (m : ℕ) : ContinuousAt (fun ℓ => weightRatio ℓ m) 0 := by
   cases m with
   | zero => exact continuousAt_const
@@ -85,6 +92,7 @@ private theorem continuousAt_weightRatio (m : ℕ) : ContinuousAt (fun ℓ => we
     · exact ((continuous_ascPochhammer m).comp (by fun_prop)).continuousAt
     · simpa only [zero_add] using (ascPochhammer_pos (a := 1) one_pos m).ne'
 
+/-- Complexification of the real weight ratio. -/
 private theorem ofReal_weightRatio {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0) (m : ℕ) :
     (weightRatio ℓ m : ℂ) = P (2 * (ℓ : ℂ)) m / P (ℓ : ℂ) m := by
   cases m with
@@ -96,11 +104,13 @@ private theorem ofReal_weightRatio {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ
       (by simp; linarith) m
     field_simp [ofReal_ne_zero.mpr h₀, h]
 
+/-- Real coefficient weighting a square in the Askey–Gasper expansion. -/
 private def weight (ℓ : ℝ) (n j : ℕ) : ℝ :=
   (realPochhammer (1 / 2) j / j.factorial) *
     (realPochhammer (ℓ + 1 / 2) (n - j) / realPochhammer (ℓ + 1) (n - j)) *
     (realPochhammer (ℓ + 1) (n - 2 * j) * weightRatio ℓ (n - 2 * j) / (n - 2 * j).factorial)
 
+/-- Positivity of each square weight. -/
 private theorem weight_pos {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (n j : ℕ) : 0 < weight ℓ n j := by
   unfold weight
   have h₁ (k : ℕ) : 0 < realPochhammer (ℓ + 1) k := ascPochhammer_pos (by linarith) k
@@ -110,6 +120,7 @@ private theorem weight_pos {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (n j : ℕ) : 0 < w
   exact mul_pos (mul_pos (div_pos h₃ (by positivity)) (div_pos (h₂ _) (h₁ _)))
     (div_pos (mul_pos (h₁ _) h₄) (by positivity))
 
+/-- Continuity of the square weights in the parameter. -/
 private theorem continuousAt_weight (n j : ℕ) : ContinuousAt (fun ℓ => weight ℓ n j) 0 := by
   unfold weight
   have h₁ (k : ℕ) : Continuous (fun ℓ : ℝ => realPochhammer (ℓ + 1) k) :=
@@ -121,6 +132,7 @@ private theorem continuousAt_weight (n j : ℕ) : ContinuousAt (fun ℓ => weigh
   exact (continuousAt_const.mul (h₂.continuousAt.div (h₁ _).continuousAt hDen)).mul
     (((h₁ _).continuousAt.mul (continuousAt_weightRatio _)).div_const _)
 
+/-- Complexification of the real square weights. -/
 private theorem ofReal_weight {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0) (n j : ℕ) :
     (weight ℓ n j : ℂ) = squareWeight (ℓ : ℂ) n j := by
   simp only [weight, squareWeight, ofReal_div, ofReal_mul, ofReal_add,
@@ -129,6 +141,7 @@ private theorem ofReal_weight {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 
   simp only [div_eq_mul_inv, mul_inv]
   ring
 
+/-- Successive coefficient relation for the Askey–Gasper polynomial. -/
 private theorem coefficient_succ {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0) (n k : ℕ) :
     coefficient (ℓ : ℂ) n (k + 1) =
       P (-(n : ℂ)) (k + 1) * P ((n : ℂ) + 2 * ℓ + 1) (k + 1) /
@@ -148,6 +161,7 @@ private theorem coefficient_succ {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ �
       2 * ((ℓ : ℂ) + 1 + k) by push_cast; ring]
   field_simp [hl, hP₁, hP₂, hk, hf]
 
+/-- Evaluate the polynomial by its finite coefficient sum. -/
 private theorem polynomial_eq_sum {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0) (n : ℕ) (x : ℝ) :
     (askeyGasperPolynomial n (2 * ℓ - 1) x : ℂ) =
       ∑ k ∈ range (n + 1), coefficient (ℓ : ℂ) n k * (x : ℂ) ^ k := by
@@ -167,9 +181,11 @@ private theorem polynomial_eq_sum {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ 
     ring
   rw [hA, hB, hC]
 
+/-- Truncated coefficient sum representing a hypergeometric square. -/
 private def squareValue (ℓ : ℝ) (n m : ℕ) (x : ℝ) : ℂ :=
   ∑ k ∈ range (n + 1), squareCoefficient (ℓ : ℂ) m k * (x : ℂ) ^ k
 
+/-- Reduce the square sum to its degree. -/
 private theorem squareValue_degree {ℓ x : ℝ} {n m : ℕ} (hm : m ≤ n) :
     squareValue ℓ n m x = squareValue ℓ m m x := by
   unfold squareValue
@@ -179,6 +195,7 @@ private theorem squareValue_degree {ℓ x : ℝ} {n m : ℕ} (hm : m ≤ n) :
   have hk : m < k := by simpa [Finset.mem_range, Nat.lt_succ_iff] using hkm
   rw [squareCoefficient_eq_zero hk, zero_mul]
 
+/-- The ordinary hypergeometric value has zero imaginary part. -/
 private theorem ordinary_im_eq_zero {a b c x : ℝ} (hx : ‖(x : ℂ)‖ < 1) :
     (₂F₁ (a : ℂ) (b : ℂ) (c : ℂ) (x : ℂ)).im = 0 := by
   have h := ((hasFPowerSeriesOnBall_ordinaryHypergeometric (a : ℂ) (b : ℂ) (c : ℂ)).hasSum_mul_pow
@@ -188,6 +205,7 @@ private theorem ordinary_im_eq_zero {a b c x : ℝ} (hx : ‖(x : ℂ)‖ < 1) :
   simp only [gaussHypergeometricCoeff, ← ofReal_ascPochhammer, ← ofReal_natCast,
     ← ofReal_mul, ← ofReal_div, ← ofReal_pow, ofReal_im]
 
+/-- Nonnegativity of the hypergeometric square. -/
 private theorem squareValue_nonneg {ℓ x : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0)
     (hx : ‖(x : ℂ)‖ < 1) {n m : ℕ} (hm : m ≤ n) : 0 ≤ (squareValue ℓ n m x).re := by
   let a : ℝ := -(m : ℝ) / 2
@@ -227,15 +245,18 @@ private theorem squareValue_nonneg {ℓ x : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : �
   rw [hF, pow_two, Complex.mul_re, hi, zero_mul, sub_zero, ← pow_two]
   exact sq_nonneg _
 
+/-- Last square contribution, equal to one or one minus x according to parity. -/
 private def lastSquare (n : ℕ) (x : ℝ) : ℝ :=
   if n - 2 * (n / 2) = 0 then 1 else 1 - x
 
+/-- Strict positivity of the last square. -/
 private theorem lastSquare_pos (n : ℕ) {x : ℝ} (hx : x < 1) : 0 < lastSquare n x := by
   unfold lastSquare
   split_ifs
   · exact one_pos
   · exact sub_pos.mpr hx
 
+/-- Evaluate the final square in the expansion. -/
 private theorem squareValue_last {ℓ x : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0) (n : ℕ) :
     squareValue ℓ n (n - 2 * (n / 2)) x = (lastSquare n x : ℂ) := by
   let m := n - 2 * (n / 2)
@@ -267,14 +288,18 @@ private theorem squareValue_last {ℓ x : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ
       hzero, mul_one, pow_zero, ofReal_sub, ofReal_one]
     ring
 
+/-- Overall rising factorial normalization of the expansion. -/
 private def scale (ℓ : ℝ) (n : ℕ) : ℝ := realPochhammer (2 * ℓ + 1) n / (n.factorial : ℝ)
 
+/-- Positivity of the normalization. -/
 private theorem scale_pos {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (n : ℕ) : 0 < scale ℓ n :=
   div_pos (ascPochhammer_pos (by linarith) n) (by positivity)
 
+/-- Continuity of the normalization. -/
 private theorem continuousAt_scale (n : ℕ) : ContinuousAt (fun ℓ => scale ℓ n) 0 :=
   ((continuous_ascPochhammer n).comp (by fun_prop)).continuousAt.div_const _
 
+/-- Expand the Askey–Gasper polynomial into weighted squares. -/
 private theorem expansion {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0) (n : ℕ) (x : ℝ) :
     (scale ℓ n * askeyGasperPolynomial n (2 * ℓ - 1) x : ℝ) =
       (∑ j ∈ range (n / 2 + 1), (weight ℓ n j : ℂ) * squareValue ℓ n (n - 2 * j) x).re := by
@@ -290,6 +315,7 @@ private theorem expansion {ℓ : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0) (
     rw [← sum_mul, sum_squareWeights_coefficient hℓ h₀ (Nat.le_of_lt_succ (mem_range.mp hk))]
   simpa only [ofReal_re] using congrArg Complex.re h
 
+/-- Lower bound from the final square for nonzero parameter. -/
 private theorem lower_bound_of_ne_zero {ℓ x : ℝ} (hℓ : -1 / 2 < ℓ) (h₀ : ℓ ≠ 0)
     (hx : ‖(x : ℂ)‖ < 1) (n : ℕ) :
     weight ℓ n (n / 2) * lastSquare n x ≤ scale ℓ n * askeyGasperPolynomial n (2 * ℓ - 1) x := by
@@ -301,6 +327,7 @@ private theorem lower_bound_of_ne_zero {ℓ x : ℝ} (hℓ : -1 / 2 < ℓ) (h₀
     (Finset.mem_range.mpr (Nat.lt_succ_self (n / 2)))
   simpa only [squareValue_last hℓ h₀, ofReal_re] using h
 
+/-- Continuous dependence of the polynomial on the parameter. -/
 private theorem continuousAt_polynomial (n : ℕ) (x : ℝ) :
     ContinuousAt (fun ℓ : ℝ => askeyGasperPolynomial n (2 * ℓ - 1) x) 0 := by
   unfold askeyGasperPolynomial
@@ -326,6 +353,7 @@ private theorem continuousAt_polynomial (n : ℕ) (x : ℝ) :
   change ContinuousAt (fun ℓ => realPochhammer (-(n : ℝ)) (k + 1) * a ℓ / c ℓ * x ^ (k + 1)) 0
   exact ((continuousAt_const.mul ha.continuousAt).div hc.continuousAt hcn).mul continuousAt_const
 
+/-- Extend the lower bound to parameter zero. -/
 private theorem lower_bound_at_zero (n : ℕ) {x : ℝ} (hx : ‖(x : ℂ)‖ < 1) :
     weight 0 n (n / 2) * lastSquare n x ≤ scale 0 n * askeyGasperPolynomial n (2 * 0 - 1) x := by
   have hL := ((continuousAt_weight n (n / 2)).mul_const (lastSquare n x)).tendsto.mono_left

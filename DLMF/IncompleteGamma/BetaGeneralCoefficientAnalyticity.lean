@@ -47,27 +47,33 @@ namespace DLMF.Statistical.IncompleteBetaGeneral
 
 open IncompleteBetaUniform
 
+/-- Central beta coordinate for shape ratio m. -/
 private def betaGeneralCenter (m : ℝ) : ℝ := 1 / (1 + m)
 
+/-- The central beta coordinate lies inside the unit interval. -/
 private theorem betaGeneralCenter_mem {m : ℝ} (hm : 0 < m) :
     betaGeneralCenter m ∈ Ioo (0 : ℝ) 1 :=
   ⟨by unfold betaGeneralCenter; positivity, (div_lt_one (by positivity)).mpr (by linarith)⟩
 
+/-- Inverse relation for the general beta coordinate. -/
 private theorem betaGeneralX_inverse {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     Real.betaGeneralX m s ∈ Ioo (0 : ℝ) 1 ∧ Real.betaZeta m (Real.betaGeneralX m s) = s := by
   obtain ⟨x, hx, hEq⟩ := (Real.betaZeta_strictAntiOn_bijOn hm).2.surjOn hs
   rw [← hEq, (Real.betaZeta_spec hm hx.1 hx.2).2.2.1]
   exact ⟨hx, rfl⟩
 
+/-- The saddle maps to the central beta coordinate. -/
 private theorem betaGeneralX_center (m : ℝ) : Real.betaGeneralX m m = betaGeneralCenter m := by
   simp [Real.betaGeneralX, betaGeneralCenter]
 
+/-- Continuity of the beta coordinate at the saddle. -/
 private theorem continuousAt_betaGeneralX {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     ContinuousAt (Real.betaGeneralX m) s := by
   obtain ⟨hanti, hb⟩ := Real.betaZeta_strictAntiOn_bijOn hm
   exact (continuousOn_strictAnti_inverse hanti hb (fun _ hs => (betaGeneralX_inverse hm hs).1)
     (fun _ hs => (betaGeneralX_inverse hm hs).2)).continuousAt (Ioi_mem_nhds hs)
 
+/-- Transfer analyticity by cancelling a locally invertible outer function. -/
 private theorem analyticAt_cancel_comp_left {s : ℝ} {f g : ℝ → ℝ}
     (hg : ContinuousAt g s) (hf : AnalyticAt ℝ f (g s)) (hd : deriv f (g s) ≠ 0)
     (h : AnalyticAt ℝ (f ∘ g) s) : AnalyticAt ℝ g s := by
@@ -75,16 +81,19 @@ private theorem analyticAt_cancel_comp_left {s : ℝ} {f g : ℝ → ℝ}
   have hR : AnalyticAt ℝ R ((f ∘ g) s) := hf.analyticAt_localInverse hd
   exact (hR.comp h).congr (hg.eventually (hf.hasStrictDerivAt.eventually_left_inverse hd))
 
+/-- Derivative of the zeta coordinate at the beta center. -/
 private theorem hasDerivAt_betaZeta_center {m : ℝ} (hm : 0 < m) :
     HasDerivAt (Real.betaZeta m) (-((1 + m) ^ (3 / 2 : ℝ))) (Real.betaGeneralX m m) := by
   rw [betaGeneralX_center]
   exact Real.hasDerivAt_betaZeta_saddle hm
 
+/-- The zeta transformation inverts the general beta coordinate. -/
 private theorem betaZeta_comp_betaGeneralX {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     Real.betaZeta m ∘ Real.betaGeneralX m =ᶠ[𝓝 s] id := by
   filter_upwards [Ioi_mem_nhds hs] with t ht
   exact (betaGeneralX_inverse hm ht).2
 
+/-- Analyticity of the inverse beta coordinate. -/
 private theorem analyticAt_betaGeneralX {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     AnalyticAt ℝ (Real.betaGeneralX m) s := by
   have hC := continuousAt_betaGeneralX hm hs
@@ -116,7 +125,7 @@ private theorem analyticAt_betaGeneralX {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
       fun_prop (disch := positivity)
     have hG : AnalyticAt ℝ G s := by unfold G; fun_prop (disch := positivity)
     have hD : HasDerivAt B (x⁻¹ - m * (1-x)⁻¹) x :=
-      IncompleteBetaUniform.betaR_hasDerivAt hx.1 hx.2
+      IncompleteBetaUniform.hasDerivAt_betaR hx.1 hx.2
     have hD' : deriv B x ≠ 0 := by
       rw [hD.deriv]
       intro he
@@ -135,6 +144,7 @@ private theorem analyticAt_betaGeneralX {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
       exact H
     exact analyticAt_cancel_comp_left hC hB hD' (hG.congr hE)
 
+/-- The inverse coordinate has negative derivative at the saddle. -/
 private theorem deriv_betaGeneralX_saddle_neg {m : ℝ} (hm : 0 < m) :
     deriv (Real.betaGeneralX m) m < 0 := by
   have h : -((1 + m) ^ (3 / 2 : ℝ)) < 0 :=
@@ -143,9 +153,11 @@ private theorem deriv_betaGeneralX_saddle_neg {m : ℝ} (hm : 0 < m) :
     (hasDerivAt_id m) h.ne (betaZeta_comp_betaGeneralX hm hm)).deriv]
   exact div_neg_of_pos_of_neg zero_lt_one h
 
+/-- Initial amplitude after the beta to gamma substitution. -/
 private def betaInitialAmplitude (m s : ℝ) : ℝ :=
   -s * deriv (Real.betaGeneralX m) s / (Real.betaGeneralX m s * (1 - Real.betaGeneralX m s))
 
+/-- Analyticity of the initial amplitude. -/
 private theorem analyticAt_betaInitialAmplitude {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     AnalyticAt ℝ (betaInitialAmplitude m) s := by
   have H := analyticAt_betaGeneralX hm hs
@@ -153,6 +165,7 @@ private theorem analyticAt_betaInitialAmplitude {m s : ℝ} (hm : 0 < m) (hs : 0
   exact (analyticAt_id.neg.fun_mul H.deriv).fun_div
     (H.fun_mul (analyticAt_const.fun_sub H)) (mul_pos hx.1 (sub_pos.mpr hx.2)).ne'
 
+/-- Strict positivity of the initial amplitude at the saddle. -/
 private theorem betaInitialAmplitude_pos_saddle {m : ℝ} (hm : 0 < m) :
     0 < betaInitialAmplitude m m := by
   rw [betaInitialAmplitude, betaGeneralX_center]
@@ -160,6 +173,7 @@ private theorem betaInitialAmplitude_pos_saddle {m : ℝ} (hm : 0 < m) :
   exact div_pos (mul_pos_of_neg_of_neg (neg_neg_of_pos hm) (deriv_betaGeneralX_saddle_neg hm))
     (mul_pos hx.1 (sub_pos.mpr hx.2))
 
+/-- Match beta entropy to the gamma phase. -/
 private theorem betaEntropy_gammaPhase {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     let x := Real.betaGeneralX m s
     let x₀ := betaGeneralCenter m
@@ -183,29 +197,36 @@ private theorem betaEntropy_gammaPhase {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     (1 + m) * Real.log (1 + m) - m at h0
   linarith
 
+/-- Beta distribution function in the transformed coordinate. -/
 private def betaCDF (m a s : ℝ) : ℝ :=
   TauCeti.regularizedIncompleteBeta a (a * m) (Real.betaGeneralX m s)
 
+/-- Complementary regularized gamma function in the transformed coordinate. -/
 private def gammaCDF (m a s : ℝ) : ℝ :=
   1 - TauCeti.regularizedGamma (a * m) (a * s)
 
+/-- Central normalization of the transformed beta density. -/
 private def betaNormalizer (m a : ℝ) : ℝ :=
   (betaGeneralCenter m) ^ a * (1 - betaGeneralCenter m) ^ (a * m) /
     ProbabilityTheory.beta a (a * m)
 
+/-- Scaled gamma normalization for shape a times m. -/
 private def gammaNormalizer (m a : ℝ) : ℝ :=
   Real.Gamma (a * m) * Real.exp (a * m - (a * m) * Real.log (a * m))
 
+/-- Positivity of the gamma normalization. -/
 private theorem gammaNormalizer_pos {m a : ℝ} (hm : 0 < m) (ha : 0 < a) :
     0 < gammaNormalizer m a :=
   mul_pos (Real.Gamma_pos_of_pos (mul_pos ha hm)) (Real.exp_pos _)
 
+/-- Positivity of the beta normalization. -/
 private theorem betaNormalizer_pos {m a : ℝ} (hm : 0 < m) (ha : 0 < a) :
     0 < betaNormalizer m a := by
   have hx := betaGeneralCenter_mem hm
   exact div_pos (mul_pos (Real.rpow_pos_of_pos hx.1 a) (Real.rpow_pos_of_pos (sub_pos.mpr hx.2) _))
     (ProbabilityTheory.beta_pos ha (mul_pos ha hm))
 
+/-- Express the transformed beta density through the gamma phase. -/
 private theorem betaDensity_gammaPhase {m a s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     let x := Real.betaGeneralX m s
     let x₀ := betaGeneralCenter m
@@ -229,6 +250,7 @@ private theorem betaDensity_gammaPhase {m a s : ℝ} (hm : 0 < m) (hs : 0 < s) :
     Real.rpow_sub_one hx.1.ne', Real.rpow_sub_one hx'.ne']
   field_simp [(Real.rpow_pos_of_pos hx₀.1 a).ne', (Real.rpow_pos_of_pos hx₀' _).ne']
 
+/-- Differentiate the transformed beta distribution function. -/
 private theorem hasDerivAt_betaCDF {m a s : ℝ} (hm : 0 < m) (ha : 0 < a) (hs : 0 < s) :
     HasDerivAt (betaCDF m a) (-betaNormalizer m a * (gammaWeight m a s / s * betaInitialAmplitude
       m s)) s := by
@@ -242,6 +264,7 @@ private theorem hasDerivAt_betaCDF {m a s : ℝ} (hm : 0 < m) (ha : 0 < a) (hs :
   unfold betaNormalizer betaInitialAmplitude
   field_simp [hs.ne']
 
+/-- Differentiate the transformed gamma distribution function. -/
 private theorem hasDerivAt_gammaCDF {m a s : ℝ} (hm : 0 < m) (ha : 0 < a) (hs : 0 < s) :
     HasDerivAt (gammaCDF m a) (-(gammaNormalizer m a)⁻¹ * (gammaWeight m a s / s * 1)) s := by
   let ν := a * m
@@ -263,6 +286,7 @@ private theorem hasDerivAt_gammaCDF {m a s : ℝ} (hm : 0 < m) (ha : 0 < a) (hs 
   field_simp [ha.ne', hs.ne', (Real.Gamma_pos_of_pos hn).ne', hN]
   ring
 
+/-- Represent a gamma distribution difference by a weighted integral. -/
 private theorem gammaCDF_difference {m a l r : ℝ} (hm : 0 < m) (ha : 0 < a)
     (hl : 0 < l) (hr : l ≤ r) :
     gammaCDF m a l - gammaCDF m a r =
@@ -277,6 +301,7 @@ private theorem gammaCDF_difference {m a l r : ℝ} (hm : 0 < m) (ha : 0 < a)
   rw [div_eq_mul_inv]
   linarith
 
+/-- Represent a beta distribution difference by a weighted integral. -/
 private theorem betaCDF_difference {m a l r : ℝ} (hm : 0 < m) (ha : 0 < a)
     (hl : 0 < l) (hr : l ≤ r) :
     betaCDF m a l - betaCDF m a r =
@@ -291,11 +316,14 @@ private theorem betaCDF_difference {m a l r : ℝ} (hm : 0 < m) (ha : 0 < a)
   change -betaNormalizer m a * gammaWeightedIntegral m a l r (betaInitialAmplitude m) = _ at h
   linarith
 
+/-- Successive amplitudes obtained by differentiating divided differences. -/
 private def betaAmplitude (m : ℝ) (n : ℕ) : ℝ → ℝ :=
   Nat.recOn n (betaInitialAmplitude m) (fun _ f s => s * deriv (dslope f m) s)
 
+/-- Divided difference of the nth amplitude at the saddle. -/
 private def betaAmplitudeQuotient (m : ℝ) (n : ℕ) : ℝ → ℝ := dslope (betaAmplitude m n) m
 
+/-- Analyticity of every successive beta amplitude. -/
 private theorem analyticAt_betaAmplitude {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (n : ℕ) :
     AnalyticAt ℝ (betaAmplitude m n) s := by
   induction n with
@@ -303,10 +331,12 @@ private theorem analyticAt_betaAmplitude {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (
   | succ n ih =>
     exact analyticAt_id.fun_mul (ih.dslope m).deriv
 
+/-- Analyticity of the amplitude divided differences. -/
 private theorem analyticAt_betaAmplitudeQuotient {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (n : ℕ) :
     AnalyticAt ℝ (betaAmplitudeQuotient m n) s :=
   (analyticAt_betaAmplitude hm hs n).dslope m
 
+/-- Split an amplitude into its saddle value and a displacement term. -/
 private theorem betaAmplitude_split (m : ℝ) (n : ℕ) (u : ℝ) :
     betaAmplitude m n u = betaAmplitude m n m + (u - m) * betaAmplitudeQuotient m n u := by
   have h := sub_smul_dslope (betaAmplitude m n) m u
@@ -314,15 +344,18 @@ private theorem betaAmplitude_split (m : ℝ) (n : ℕ) (u : ℝ) :
   change (u - m) * betaAmplitudeQuotient m n u = betaAmplitude m n u - betaAmplitude m n m at h
   linarith
 
+/-- Differentiate the amplitude quotient in terms of the next amplitude. -/
 private theorem hasDerivAt_betaAmplitudeQuotient {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (n : ℕ) :
     HasDerivAt (betaAmplitudeQuotient m n) (betaAmplitude m (n + 1) s / s) s := by
   refine (analyticAt_betaAmplitudeQuotient hm hs n).differentiableAt.hasDerivAt.congr_deriv ?_
   change deriv (betaAmplitudeQuotient m n) s = s * deriv (betaAmplitudeQuotient m n) s / s
   rw [mul_comm, mul_div_cancel_right₀ _ hs.ne']
 
+/-- Decay at infinity bounded by every inverse integral power. -/
 private def AllInversePowerBounds (f : ℝ → ℝ) : Prop :=
   ∀ N : ℕ, f =O[atTop] (fun a => a⁻¹ ^ N)
 
+/-- Exponential decay gives bounds by all inverse powers. -/
 private theorem allInversePowerBounds_of_expBound {f : ℝ → ℝ} {b : ℝ} (hb : 0 < b)
     (h : f =O[atTop] (fun a => Real.exp (-b * a))) : AllInversePowerBounds f := by
   intro N
@@ -331,6 +364,7 @@ private theorem allInversePowerBounds_of_expBound {f : ℝ → ℝ} {b : ℝ} (h
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha
   rw [Real.rpow_neg ha.le, Real.rpow_natCast, inv_pow]
 
+/-- Extract an exponential estimate from a weighted bound. -/
 private theorem isBigO_expBound_of_weighted {f P : ℝ → ℝ} {b : ℝ}
     (h : (fun a => P a * Real.exp (a * b) * f a) =O[atTop] (fun _ => (1 : ℝ)))
     (hI : (fun a => (P a)⁻¹) =O[atTop] (fun _ => (1 : ℝ)))
@@ -345,8 +379,10 @@ private theorem isBigO_expBound_of_weighted {f P : ℝ → ℝ} {b : ℝ}
     (fun a => ?_) (fun _ => mul_one _)
   rw [← mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
 
+/-- Gamma normalization multiplied by the shape parameter. -/
 private def gammaNormalizationScale (m a : ℝ) : ℝ := a * m * gammaNormalizer m a
 
+/-- Cast the real gamma scale to its complex expression. -/
 private theorem gammaNormalizationScale_ofReal {m a : ℝ} (hm : 0 < m) (ha : 0 < a) :
     (gammaNormalizationScale m a : ℂ) =
       gammaScaled ((a * m : ℝ) : ℂ) * (Real.sqrt (2 * π * (a * m)) : ℂ) := by
@@ -373,11 +409,13 @@ private theorem gammaNormalizationScale_ofReal {m a : ℝ} (hm : 0 < m) (ha : 0 
     gammaScaled (ν : ℂ) * (Real.sqrt (2 * π * ν) : ℂ)
   rw [Complex.ofReal_mul, hG, ← mul_assoc, hP, mul_comm]
 
+/-- Restrict a complex norm estimate to a real asymptotic estimate. -/
 private theorem isBigO_real_of_complex_bound {f : ℝ → ℝ}
     (h : (fun a => (f a : ℂ)) =O[atTop] (fun _ => (1 : ℂ))) :
     f =O[atTop] (fun _ => (1 : ℝ)) := by
   simpa only [isBigO_iff, norm_real, norm_one, mul_one] using h
 
+/-- Asymptotic bound for the reciprocal square root scale. -/
 private theorem sqrtScale_inv_bigO {c : ℝ} (hc : 0 < c) :
     (fun a : ℝ => (Real.sqrt (c * a))⁻¹) =O[atTop] (fun _ => (1 : ℝ)) := by
   apply IsBigO.of_bound (Real.sqrt c)⁻¹
@@ -387,6 +425,7 @@ private theorem sqrtScale_inv_bigO {c : ℝ} (hc : 0 < c) :
   simp only [Real.norm_eq_abs, norm_one, mul_one, abs_of_nonneg (inv_nonneg.mpr H.le)]
   exact inv_anti₀ (Real.sqrt_pos.mpr hc) h
 
+/-- Asymptotic bound for the square root scale. -/
 private theorem sqrtScale_bigO {c : ℝ} (hc : 0 < c) :
     (fun a : ℝ => Real.sqrt (c * a)) =O[atTop] (fun a => a) := by
   apply IsBigO.of_bound (Real.sqrt c)
@@ -399,6 +438,7 @@ private theorem sqrtScale_bigO {c : ℝ} (hc : 0 < c) :
     abs_of_pos ha₀]
   exact mul_le_mul_of_nonneg_left he (Real.sqrt_nonneg _)
 
+/-- Upper and lower growth estimates for the gamma normalization scale. -/
 private theorem gammaNormalizationScale_bounds {m : ℝ} (hm : 0 < m) :
     ((fun a => gammaNormalizationScale m a) =O[atTop] (fun a => a)) ∧
       ((fun a => (gammaNormalizationScale m a)⁻¹) =O[atTop] (fun _ => (1 : ℝ))) := by
@@ -435,17 +475,20 @@ private theorem gammaNormalizationScale_bounds {m : ℝ} (hm : 0 < m) :
     rw [hh]
     simpa only [norm_mul, norm_norm] using ha
 
+/-- Complexification of the transformed gamma distribution function. -/
 private theorem gammaCDF_ofReal {m a s : ℝ} (hm : 0 < m) (ha : 0 < a) (hs : 0 < s) :
     regularizedIncompleteGammaQ (a * m) (a * s) = (gammaCDF m a s : ℂ) := by
   rw [← ofReal_mul, ← ofReal_mul, regularizedIncompleteGammaQ_ofReal (mul_pos ha hm)
     (mul_pos ha hs)]
   simp only [gammaCDF, ofReal_sub, ofReal_one]
 
+/-- Complexification of the complementary gamma probability. -/
 private theorem gammaCDF_complement_ofReal {m a s : ℝ} (hm : 0 < m) (ha : 0 < a) (hs : 0 < s) :
     regularizedGamma (a * m) (a * s) = ((1 - gammaCDF m a s : ℝ) : ℂ) := by
   rw [← ofReal_mul, ← ofReal_mul, regularizedGamma_ofReal (mul_pos ha hm) (mul_pos ha hs)]
   simp only [gammaCDF, sub_sub_cancel]
 
+/-- Endpoint estimate for the transformed gamma probability. -/
 private theorem gammaCDF_endpoint_bigO {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (h : s ≠ m) :
     (fun a => if s < m then 1 - gammaCDF m a s else gammaCDF m a s) =O[atTop]
       (fun a => gammaWeight m a s) := by
@@ -484,6 +527,7 @@ private theorem gammaCDF_endpoint_bigO {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (h 
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha
   exact (mul_pos (mul_pos ha hm) (gammaNormalizer_pos hm ha)).ne'
 
+/-- Endpoint estimate for the transformed beta probability. -/
 private theorem betaCDF_endpoint_bigO {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (h : s ≠ m) :
     (fun a => if s < m then 1 - betaCDF m a s else betaCDF m a s) =O[atTop]
       (fun a => gammaWeight m a s) := by
@@ -540,16 +584,19 @@ private theorem betaCDF_endpoint_bigO {m s : ℝ} (hm : 0 < m) (hs : 0 < s) (h :
     change Real.sqrt (2 * π * (a * (1 + m))) ≠ 0
     exact (Real.sqrt_pos.mpr (by positivity)).ne'
 
+/-- Subtraction preserves decay of every inverse power order. -/
 private theorem allInversePowerBounds_sub {f g : ℝ → ℝ} (hf : AllInversePowerBounds f)
     (hg : AllInversePowerBounds g) : AllInversePowerBounds (fun a => f a - g a) :=
   fun N => (hf N).sub (hg N)
 
+/-- Bounded multipliers preserve decay of every inverse power order. -/
 private theorem allInversePowerBounds_mul_bounded {f g : ℝ → ℝ} (hf : AllInversePowerBounds f)
     (hg : g =O[atTop] (fun _ => (1 : ℝ))) :
     AllInversePowerBounds (fun a => g a * f a) := by
   intro N
   exact ((hg.mul (hf N)).congr_right fun _ => one_mul _)
 
+/-- Linear growth preserves decay of every inverse power order. -/
 private theorem allInversePowerBounds_mul_linear {f g : ℝ → ℝ} (hf : AllInversePowerBounds f)
     (hg : g =O[atTop] (fun a => a)) : AllInversePowerBounds (fun a => g a * f a) := by
   intro N
@@ -557,10 +604,12 @@ private theorem allInversePowerBounds_mul_linear {f g : ℝ → ℝ} (hf : AllIn
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with a ha
   rw [pow_succ', ← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
 
+/-- Transfer decay of every inverse power order by comparison. -/
 private theorem allInversePowerBounds_trans {f g : ℝ → ℝ} (h : f =O[atTop] g)
     (hg : AllInversePowerBounds g) : AllInversePowerBounds f :=
   fun N => h.trans (hg N)
 
+/-- The weight quotient decays faster than any inverse power. -/
 private theorem weight_ratio_flat {m v s : ℝ} (h : gammaPhase m s < gammaPhase m v) :
     AllInversePowerBounds (fun a => gammaWeight m a v / gammaWeight m a s) := by
   apply allInversePowerBounds_of_expBound (sub_pos.mpr h)
@@ -569,6 +618,7 @@ private theorem weight_ratio_flat {m v s : ℝ} (h : gammaPhase m s < gammaPhase
   rw [← Real.exp_sub, show -a * gammaPhase m v - -a * gammaPhase m s =
     -(gammaPhase m v - gammaPhase m s) * a by ring, one_mul]
 
+/-- Derive a power expansion from a recurrence with rapidly decaying error. -/
 private theorem expansion_of_flat_recurrence {u e : ℕ → ℝ → ℝ} {c : ℕ → ℝ}
     (hu : ∀ n : ℕ, u n =O[atTop] (fun _ => (1 : ℝ)))
     (he : ∀ n : ℕ, AllInversePowerBounds (e n))
@@ -598,12 +648,14 @@ private theorem expansion_of_flat_recurrence {u e : ℕ → ℝ → ℝ} {c : �
       ring
   exact fun n N => H N n
 
+/-- The gamma weight away from the saddle decays faster than any inverse power. -/
 private theorem gammaWeight_flat {m v : ℝ} (h : 0 < gammaPhase m v) :
     AllInversePowerBounds (fun a => gammaWeight m a v) := by
   apply allInversePowerBounds_of_expBound h
   exact (isBigO_refl (fun a => Real.exp (-gammaPhase m v * a)) atTop).congr_left
     (fun a => congrArg Real.exp (by rw [neg_mul, neg_mul, mul_comm]))
 
+/-- Gamma truncation error decays faster than any inverse power. -/
 private theorem gammaCDF_truncation_flat {m l r : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hlm : l < m) (hmr : m < r) :
     AllInversePowerBounds (fun a => gammaCDF m a l - gammaCDF m a r - 1) := by
@@ -620,17 +672,21 @@ private theorem gammaCDF_truncation_flat {m l r : ℝ} (hm : 0 < m)
   change -(1 - gammaCDF m a l) + -(gammaCDF m a r) = gammaCDF m a l - gammaCDF m a r - 1
   ring
 
+/-- Normalized gamma mass on a truncated interval with amplitude p. -/
 private def truncatedGammaMass (m a l r : ℝ) (p : ℝ → ℝ) : ℝ :=
   gammaWeightedIntegral m a l r p / gammaNormalizer m a
 
+/-- Continuity of the beta amplitudes on the truncation interval. -/
 private theorem continuousOn_betaAmplitude {m l r : ℝ} (hm : 0 < m) (hl : 0 < l)
     (n : ℕ) : ContinuousOn (betaAmplitude m n) (Icc l r) := fun _ hs =>
   (analyticAt_betaAmplitude hm (hl.trans_le hs.1) n).continuousAt.continuousWithinAt
 
+/-- Continuity of the divided differences on the truncation interval. -/
 private theorem continuousOn_betaAmplitudeQuotient {m l r : ℝ} (hm : 0 < m) (hl : 0 < l)
     (n : ℕ) : ContinuousOn (betaAmplitudeQuotient m n) (Icc l r) := fun _ hs =>
   (analyticAt_betaAmplitudeQuotient hm (hl.trans_le hs.1) n).continuousAt.continuousWithinAt
 
+/-- Expansion of the truncated weighted gamma mass. -/
 private theorem truncatedGammaMass_expansion {m l r : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hlm : l < m) (hmr : m < r) :
     UniformInversePowers atTop id (fun a => truncatedGammaMass m a l r (betaAmplitude m 0))
@@ -700,6 +756,7 @@ private theorem truncatedGammaMass_expansion {m l r : ℝ} (hm : 0 < m)
     ring
   simpa only [Nat.zero_add] using expansion_of_flat_recurrence h₀ hF hRec 0
 
+/-- Expansion of the normalized difference of truncated integrals. -/
 private theorem truncatedGammaNormalizedDifference_expansion {m l r s : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hlm : l < m) (hmr : m < r) (hs : s ∈ Icc l r)
     (hφl : gammaPhase m s < gammaPhase m l) (hφr : gammaPhase m s < gammaPhase m r) :
@@ -745,6 +802,7 @@ private theorem truncatedGammaNormalizedDifference_expansion {m l r s : ℝ} (hm
     ring
   simpa only [Nat.zero_add] using expansion_of_flat_recurrence h₀ hF hRec 0
 
+/-- The scaled tail decays faster than any inverse power. -/
 private theorem scale_tail_flat {m v s : ℝ} (hm : 0 < m)
     (hφ : gammaPhase m s < gammaPhase m v) {f : ℝ → ℝ}
     (h : f =O[atTop] (fun a => gammaWeight m a v)) :
@@ -759,6 +817,7 @@ private theorem scale_tail_flat {m v s : ℝ} (hm : 0 < m)
   · simp only [V, div_eq_mul_inv, mul_assoc]
   · exact allInversePowerBounds_mul_linear (weight_ratio_flat hφ) (isBigO_refl _ _)
 
+/-- Rapid decay of the distribution function truncation error. -/
 private theorem cdf_truncation_error_flat {m l r s : ℝ} (hm : 0 < m)
     (hφl : gammaPhase m s < gammaPhase m l) (hφr : gammaPhase m s < gammaPhase m r)
     {F : ℝ → ℝ → ℝ} {T : ℝ → ℝ}
@@ -783,10 +842,12 @@ private theorem cdf_truncation_error_flat {m l r s : ℝ} (hm : 0 < m)
   change (1 - T a) * (S a * F a r) - T a * (S a * (1 - F a l)) = S a * (F a s - T a)
   linear_combination -S a * ha
 
+/-- Ratio of truncated weighted beta masses above the specified coordinate. -/
 private def truncatedBetaFraction (m a l r s : ℝ) : ℝ :=
   gammaWeightedIntegral m a s r (betaInitialAmplitude m) /
     gammaWeightedIntegral m a l r (betaInitialAmplitude m)
 
+/-- Positivity of the gamma integral with initial beta amplitude. -/
 private theorem gammaWeightedIntegral_beta_pos {m a l r : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hr : l < r) (h : ∀ s ∈ Icc l r, 0 < betaInitialAmplitude m s) :
     0 < gammaWeightedIntegral m a l r (betaInitialAmplitude m) := by
@@ -802,6 +863,7 @@ private theorem gammaWeightedIntegral_beta_pos {m a l r : ℝ} (hm : 0 < m)
       (h s ⟨hs.1.le, hs.2⟩)).le
   · exact mul_pos (div_pos (gammaWeight_pos _ _ _) hl) (h l ⟨le_rfl, hr.le⟩)
 
+/-- The truncated beta fraction lies between zero and one. -/
 private theorem truncatedBetaFraction_mem {m a l r s : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hr : l < r) (hs : s ∈ Icc l r)
     (h : ∀ u ∈ Icc l r, 0 < betaInitialAmplitude m u) :
@@ -818,6 +880,7 @@ private theorem truncatedBetaFraction_mem {m a l r s : ℝ} (hm : 0 < m)
   have hB : 0 < B := gammaWeightedIntegral_beta_pos hm hl hr h
   exact ⟨div_nonneg hR hB.le, (div_le_one hB).mpr (by linarith)⟩
 
+/-- Rapid decay of the gamma distribution truncation error. -/
 private theorem gammaCDF_truncation_error_flat {m l r s : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hlm : l < m) (hmr : m < r) (hs : s ∈ Icc l r)
     (hφl : gammaPhase m s < gammaPhase m l) (hφr : gammaPhase m s < gammaPhase m r) :
@@ -835,6 +898,7 @@ private theorem gammaCDF_truncation_error_flat {m l r s : ℝ} (hm : 0 < m)
   · simpa only [ite_eq_left hlm] using gammaCDF_endpoint_bigO hm hl hlm.ne
   · simpa only [ite_eq_right hmr.not_gt] using gammaCDF_endpoint_bigO hm (hm.trans hmr) hmr.ne'
 
+/-- Rapid decay of the beta distribution truncation error. -/
 private theorem betaCDF_truncation_error_flat {m l r s : ℝ} (hm : 0 < m)
     (hl : 0 < l) (hlm : l < m) (hmr : m < r) (hs : s ∈ Icc l r)
     (hA : ∀ u ∈ Icc l r, 0 < betaInitialAmplitude m u)
@@ -852,6 +916,7 @@ private theorem betaCDF_truncation_error_flat {m l r s : ℝ} (hm : 0 < m)
   · simpa only [ite_eq_left hlm] using betaCDF_endpoint_bigO hm hl hlm.ne
   · simpa only [ite_eq_right hmr.not_gt] using betaCDF_endpoint_bigO hm (hm.trans hmr) hmr.ne'
 
+/-- Scaled difference of the transformed gamma and beta probabilities. -/
 private def betaGeneralScaledCDF (m s a : ℝ) : ℝ :=
   gammaNormalizationScale m a / gammaWeight m a s * (gammaCDF m a s - betaCDF m a s)
 
@@ -865,6 +930,7 @@ def betaGeneralScaledDifference (m s a : ℝ) : ℂ :=
     Real.exp (-a * Real.log (x / x₀) - a * m * Real.log ((1 - x) / (1 - x₀))) *
     (regularizedIncompleteBeta a (a * m) x - regularizedIncompleteGammaQ (a * m) (a * s)))
 
+/-- Complexification of the scaled distribution difference. -/
 private theorem betaGeneralScaledCDF_ofReal {m a s : ℝ} (hm : 0 < m) (ha : 0 < a) (hs : 0 < s) :
     betaGeneralScaledDifference m s a = (betaGeneralScaledCDF m s a : ℂ) := by
   let x := Real.betaGeneralX m s
@@ -890,6 +956,7 @@ private theorem betaGeneralScaledCDF_ofReal {m a s : ℝ} (hm : 0 < m) (ha : 0 <
     ofReal_mul, ofReal_sub, ofReal_exp]
   ring
 
+/-- Uniform inverse power estimates imply an asymptotic power series. -/
 private theorem hasAsymptoticPowerSeries_of_uniformInversePowers {u : ℝ → ℝ} {c : ℕ → ℝ}
     (h : UniformInversePowers atTop id u (fun n _ => c n)) :
     HasAsymptoticPowerSeries atTop (fun a : ℝ => (a : ℂ)⁻¹)
@@ -903,6 +970,7 @@ private theorem hasAsymptoticPowerSeries_of_uniformInversePowers {u : ℝ → �
     ← ofReal_pow, mul_comm, ← ofReal_mul, ← ofReal_sum, ← ofReal_sub, norm_real]
     using (h N).norm_left.norm_right
 
+/-- Exact identity for the scaled difference of truncated probabilities. -/
 private theorem exact_scaled_truncated_difference {m a l r s : ℝ}
     (hm : 0 < m) (ha : 0 < a) (hl : 0 < l) (hr : l < r)
     (hA : ∀ u ∈ Icc l r, 0 < betaInitialAmplitude m u) :
@@ -922,12 +990,15 @@ private theorem exact_scaled_truncated_difference {m a l r s : ℝ}
   field_simp [hW.ne', hG.ne', hZ.ne']
   ring
 
+/-- Formal series of the successive saddle amplitudes. -/
 private def betaGeneralMassSeries (m : ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (fun n => (betaAmplitude m n m : ℂ))
 
+/-- Formal series of the amplitude divided differences. -/
 private def betaGeneralDifferenceSeries (m s : ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (fun n => (betaAmplitudeQuotient m n s : ℂ))
 
+/-- Identify the general beta expansion coefficients. -/
 private theorem betaGeneralCoeff_eq {m l r s : ℝ} (hm : 0 < m) (hl : 0 < l) (hlm : l < m)
   (hmr : m < r)
     (hs : s ∈ Icc l r) (hA : ∀ u ∈ Icc l r, 0 < betaInitialAmplitude m u)

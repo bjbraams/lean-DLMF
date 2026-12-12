@@ -32,6 +32,7 @@ open scoped Real Topology ComplexConjugate
 
 namespace DLMF.Statistical.BetaGammaDeformation
 
+/-- The local inverse agrees nearby with the prescribed skeleton values. -/
 private theorem eventually_betaGammaLocal_agrees {μ : ℝ} (hμ : 0 < μ) :
     ∀ᶠ z : ℂ in 𝓝 (μ : ℂ), z ∈ betaGammaSkeleton μ →
       betaGammaLocalInverse μ z = betaGammaSkeletonValue μ z := by
@@ -48,10 +49,12 @@ private theorem eventually_betaGammaLocal_agrees {μ : ℝ} (hμ : 0 < μ) :
   · simpa only [betaGammaSkeletonValue_hankel hμ hθ, hankelPoint_im hθ, mul_comm μ θ,
       mul_div_cancel_right₀ _ hμ.ne'] using hz'
 
+/-- Slit plane and phase conditions for extending the beta to gamma transformation. -/
 private def betaGammaExtensionProperty (μ : ℝ) (s t : ℂ) : Prop :=
   s ∈ slitPlane ∧ t ∈ slitPlane ∧ 1 - t ∈ slitPlane ∧
     betaGammaBetaPhase μ t = betaGammaGammaPhase μ s + Real.betaGammaPhaseConstant μ
 
+/-- Construct a local analytic extension of the phase transformation. -/
 private theorem exists_local_betaGamma_extension {μ : ℝ} (hμ : 0 < μ) :
     ∀ z ∈ betaGammaSkeleton μ, ∃ g : ℂ → ℂ, AnalyticAt ℂ g z ∧
       ∀ᶠ w in 𝓝 z, (w ∈ betaGammaSkeleton μ → g w = betaGammaSkeletonValue μ w) ∧
@@ -123,6 +126,7 @@ private theorem exists_local_betaGamma_extension {μ : ℝ} (hμ : 0 < μ) :
     exact ⟨hw, hgw, hgw', he⟩
   exact hP.and hQ
 
+/-- Existence of a continuation agreeing with the skeleton. -/
 private theorem exists_betaGammaContinuation_extends_skeleton {μ : ℝ} (hμ : 0 < μ) :
     ∃ t : ℂ → ℂ, IsBetaGammaContinuation μ t ∧
       EqOn t (betaGammaSkeletonValue μ) (betaGammaSkeleton μ) := by
@@ -178,6 +182,7 @@ end DLMF.Statistical
 
 namespace DLMF.Statistical.BetaGammaDeformation
 
+/-- The chosen continuation takes the prescribed skeleton values. -/
 private theorem betaGammaContinuation_eq_skeleton {μ : ℝ} (hμ : 0 < μ) :
     EqOn (betaGammaContinuation μ) (betaGammaSkeletonValue μ) (betaGammaSkeleton μ) := by
   obtain ⟨g, hg, hEq⟩ := exists_betaGammaContinuation_extends_skeleton hμ
@@ -216,6 +221,7 @@ end DLMF.Statistical
 
 namespace DLMF.Statistical.BetaGammaDeformation
 
+/-- Analyticity of the continuation at skeleton points. -/
 private theorem analyticAt_betaGammaContinuation_onSkeleton {μ : ℝ} (hμ : 0 < μ)
     {s : ℂ} (hs : s ∈ betaGammaSkeleton μ) :
     AnalyticAt ℂ (betaGammaContinuation μ) s := by
@@ -227,6 +233,7 @@ private theorem analyticAt_betaGammaContinuation_onSkeleton {μ : ℝ} (hμ : 0 
   · exact hR w hw
   · exact hH θ hθ
 
+/-- The derivative of the continuation at the saddle. -/
 private theorem betaGammaContinuation_deriv_saddle {μ : ℝ} (hμ : 0 < μ) :
     deriv (betaGammaContinuation μ) (μ : ℂ) = (betaGammaSaddleDerivative μ : ℂ) := by
   obtain ⟨_, _, _, _, _, _, _, hE⟩ :
@@ -234,6 +241,7 @@ private theorem betaGammaContinuation_deriv_saddle {μ : ℝ} (hμ : 0 < μ) :
       Classical.epsilon_spec (exists_isBetaGammaContinuation hμ)
   exact hE.deriv_eq.trans (betaGammaLocal_spec hμ).derivative
 
+/-- The transformed argument equals μ exactly at the saddle. -/
 private theorem betaZeta_eq_mu_iff {μ x : ℝ} (hμ : 0 < μ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     Real.betaZeta μ x = μ ↔ x = betaGammaSaddle μ := by
   have hZ := (betaGeneralX_inverse hμ hμ).2
@@ -327,11 +335,13 @@ end DLMF.Statistical
 
 namespace DLMF.Statistical.BetaGammaDeformation
 
+/-- Hankel points away from the saddle have nonzero imaginary part. -/
 private theorem hankel_im_ne_zero {μ θ : ℝ} (hμ : 0 < μ) (hθ : θ ∈ Ioo (-π) π)
     (ht : θ ≠ 0) : (betaGammaHankelPoint μ θ).im ≠ 0 := by
   rw [hankelPoint_im hθ]
   exact mul_ne_zero hμ.ne' ht
 
+/-- The continuation takes nonreal values off the Hankel saddle. -/
 private theorem betaGammaContinuation_im_ne_zero {μ θ : ℝ} (hμ : 0 < μ)
     (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0) :
     (betaGammaContinuation μ (betaGammaHankelPoint μ θ)).im ≠ 0 := by
@@ -370,6 +380,7 @@ theorem analyticAt_betaGammaAmplitude_hankel {μ x θ : ℝ} (hμ : 0 < μ)
   simp only [betaGammaAmplitude_def, g, η] at hz ⊢
   rw [ite_eq_right hz]
 
+/-- Continuity of the amplitude quotient along the open Hankel contour. -/
 private theorem continuousOn_betaGammaAmplitude_ratio {μ x : ℝ} (hμ : 0 < μ)
     (hx : 0 < x) (hx1 : x < 1) :
     ContinuousOn (fun θ : ℝ => betaGammaAmplitude μ x (betaGammaHankelPoint μ θ) /
@@ -381,6 +392,7 @@ private theorem continuousOn_betaGammaAmplitude_ratio {μ x : ℝ} (hμ : 0 < μ
       (hP θ hθ))
   exact hc.div hP (fun θ hθ => slitPlane_ne_zero (hankelPoint_slitPlane hμ hθ))
 
+/-- The Hankel radius is μ divided by the sinc function. -/
 private theorem norm_hankelPoint {μ θ : ℝ} (hμ : 0 < μ) (hθ : θ ∈ Ioo (-π) π) :
     ‖betaGammaHankelPoint μ θ‖ = μ / Real.sinc θ := by
   have hpos : 0 < μ / Real.sinc θ := div_pos hμ (Real.sinc_pos (abs_lt.mpr hθ))
@@ -407,6 +419,7 @@ theorem tendsto_norm_hankelPoint {μ : ℝ} (hμ : 0 < μ) {l : Filter ℝ}
   rw [norm_hankelPoint hμ hθ, div_eq_mul_inv]
   rfl
 
+/-- The comparison phase tends to negative infinity at a contour endpoint. -/
 private theorem tendsto_hankelComparisonPhase_atBot {μ : ℝ} (hμ : 0 < μ) {l : Filter ℝ}
     (hθ : ∀ᶠ θ in l, θ ∈ Ioo (-π) π) (hs : Tendsto Real.sinc l (𝓝 0))
     (hc : ∀ᶠ θ in l, Real.cos θ ≤ -1 / 2) :
@@ -454,9 +467,11 @@ theorem tendsto_norm_betaGammaContinuation_hankel_atTop {μ : ℝ} (hμ : 0 < μ
     linarith [mul_le_mul_of_nonneg_left hL₂ hμ.le]
   exact (le_max_left b (1 : ℝ)).trans hDiff.le
 
+/-- The sinc function vanishes at π. -/
 private theorem betaGammaSinc_pi : Real.sinc π = 0 := by
   rw [Real.sinc_of_ne_zero Real.pi_ne_zero, Real.sin_pi, zero_div]
 
+/-- Differentiate the phase transformation along the Hankel contour. -/
 private theorem betaGammaContinuation_deriv_of_hankel {μ θ : ℝ} (hμ : 0 < μ)
     (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0) :
     let s := betaGammaHankelPoint μ θ
@@ -502,6 +517,7 @@ private theorem betaGammaContinuation_deriv_of_hankel {μ θ : ℝ} (hμ : 0 < �
       ring
     _ = _ := by rw [hD, mul_comm]
 
+/-- Bound the amplitude quotient by seventeen under the phase estimates. -/
 private theorem abs_betaGammaAmplitude_ratio_le {μ x θ : ℝ} (hμ : 0 < μ)
     (hx : 0 < x) (hx1 : x < 1) (hθ : θ ∈ Ioo (-π) π) (hθ₀ : θ ≠ 0)
     (hS : max μ (|Real.betaZeta μ x| + 1) ≤ ‖betaGammaHankelPoint μ θ‖)
@@ -562,6 +578,7 @@ private theorem abs_betaGammaAmplitude_ratio_le {μ x θ : ℝ} (hμ : 0 < μ)
   rw [ite_eq_right hη, mul_comm, mul_div_cancel_right₀ _ hs]
   exact (norm_sub_le _ _).trans (by linarith)
 
+/-- The amplitude quotient is eventually bounded by seventeen. -/
 private theorem eventually_amplitude_ratio_bound {μ x : ℝ} (hμ : 0 < μ)
     (hx : 0 < x) (hx1 : x < 1) {l : Filter ℝ}
     (hθ : ∀ᶠ θ in l, θ ∈ Ioo (-π) π ∧ θ ≠ 0)
@@ -575,6 +592,7 @@ private theorem eventually_amplitude_ratio_bound {μ x : ℝ} (hμ : 0 < μ)
     hT.eventually_ge_atTop 2] with θ hθ hR hT
   exact abs_betaGammaAmplitude_ratio_le hμ hx hx1 hθ.1 hθ.2 hR hT
 
+/-- Bound the amplitude quotient near the left endpoint. -/
 private theorem eventually_amplitude_ratio_left {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hx1 : x < 1) :
     ∀ᶠ θ in 𝓝[>] (-π), ‖betaGammaAmplitude μ x (betaGammaHankelPoint μ θ) /
       betaGammaHankelPoint μ θ‖ ≤ 17 := by
@@ -590,6 +608,7 @@ private theorem eventually_amplitude_ratio_left {μ x : ℝ} (hμ : 0 < μ) (hx 
       H.eventually_lt continuousAt_const (by rw [Real.cos_neg, Real.cos_pi]; norm_num)
     exact (H'.filter_mono nhdsWithin_le_nhds).mono fun _ h => h.le
 
+/-- Bound the amplitude quotient near the right endpoint. -/
 private theorem eventually_amplitude_ratio_right {μ x : ℝ} (hμ : 0 < μ) (hx : 0 < x) (hx1 : x < 1) :
     ∀ᶠ θ in 𝓝[<] π, ‖betaGammaAmplitude μ x (betaGammaHankelPoint μ θ) /
       betaGammaHankelPoint μ θ‖ ≤ 17 := by

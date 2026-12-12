@@ -30,9 +30,11 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Mathieu expansion coefficient obtained by integration against a reflected mode. -/
 private def mathieuExpansionCoeff (ν q : ℂ) (f : ℂ → ℂ) (n : ℤ) : ℂ :=
   (1 / π : ℂ) * ∫ t in (0 : ℝ)..π, f t * mathieuMe (ν + 2 * n) (-t) q
 
+/-- Existence of weighted Fourier data representing the function on a closed strip. -/
 private theorem exists_mathieuModeFourierData {ν : ℂ} {a b l u : ℝ} {f : ℂ → ℂ}
     (h0 : (0 : ℝ) ∈ Ioo a b) (hl : a < l) (hu : u < b) (hlu : l ≤ u)
     (hf : DifferentiableOn ℂ f (mathieuStrip a b))
@@ -64,6 +66,7 @@ private theorem exists_mathieuModeFourierData {ν : ℂ} {a b l u : ℝ} {f : �
   dsimp only [F]
   rw [← mul_assoc, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_mul]
 
+/-- Summation of the Mathieu expansion on a closed strip. -/
 private theorem hasSum_mathieuExpansion_closedStrip {ν q : ℂ}
     (hν : ∀ n : ℤ, (n : ℂ) ≠ ν) (hq : ∀ n : ℤ, MathieuNormalSegment (ν + 2 * n) q)
     {a b l u : ℝ} (ha : a < l) (hb : u < b) (hl : l ≤ 0) (hu : 0 ≤ u)
@@ -100,6 +103,7 @@ private theorem hasSum_mathieuExpansion_closedStrip {ν q : ℂ}
   exact ⟨hs.congr_fun (fun n => (he n).symm), fun n => (he n).symm ▸
     norm_mathieuModeEvaluation_le ν h₁ h₂ (L n x • V n)⟩
 
+/-- Enclose a compact subset of an open strip in a closed substrip. -/
 private theorem exists_closedStrip_containing_compact {a b : ℝ} (ha : a < 0) (hb : 0 < b)
     {K : Set ℂ} (hK : IsCompact K) (hsub : K ⊆ mathieuStrip a b) :
     ∃ l u : ℝ, a < l ∧ u < b ∧ l ≤ 0 ∧ 0 ≤ u ∧ ∀ z ∈ K, l ≤ z.im ∧ z.im ≤ u := by
@@ -117,6 +121,7 @@ private theorem exists_closedStrip_containing_compact {a b : ℝ} (ha : a < 0) (
     ⟨hl.2 (mem_image_of_mem _ (mem_insert_of_mem _ hz)),
      hu.2 (mem_image_of_mem _ (mem_insert_of_mem _ hz))⟩⟩
 
+/-- Summation of the Mathieu expansion throughout the open strip. -/
 private theorem mathieuStrip_hasSumExpansion {ν q : ℂ}
     (hν : ∀ n : ℤ, (n : ℂ) ≠ ν) (hq : ∀ n : ℤ, MathieuNormalSegment (ν + 2 * n) q)
     {a b : ℝ} (ha : a < 0) (hb : 0 < b) {f : ℂ → ℂ}
@@ -150,6 +155,7 @@ private theorem mathieuStrip_hasSumExpansion {ν q : ℂ}
     exact (tendstoUniformlyOn_tsum (hM.mul_left (Real.exp (‖ν‖ * R))) hB).congr_right
       (fun z hz => (h z (hlu z hz).1 (hlu z hz).2).1.tsum_eq)
 
+/-- Mathieu expansion of an exponential mode. -/
 private theorem hasSum_mathieuExpansion_exp {ν q : ℂ}
     (hν : ∀ n : ℤ, (n : ℂ) ≠ ν) (hq : ∀ n : ℤ, MathieuNormalSegment (ν + 2 * n) q)
     (z : ℂ) :

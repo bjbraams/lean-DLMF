@@ -30,17 +30,20 @@ open scoped BoundedContinuousFunction Topology BigOperators
 
 namespace DLMF.Heun
 
+/-- Continuity of products of Stieltjes polynomials. -/
 private theorem continuous_stieltjesProduct {N : ℕ} (a γ : Fin (N + 1) → ℝ) (m : Fin N → ℕ) :
     Continuous (stieltjesProduct a γ m) := by
   unfold stieltjesProduct
   exact continuous_finsetProd _ fun j _ => (stieltjesPoly a γ m).continuous.comp
     (continuous_ofReal.comp (continuous_apply j))
 
+/-- Conjugation rule for the Stieltjes polynomial product. -/
 private theorem stieltjesProduct_conj_eq {N : ℕ} {a γ : Fin (N + 1) → ℝ}
     (ha : StrictMono a) (hγ : ∀ k, 0 < γ k) (m : Fin N → ℕ) (z : Fin N → ℝ) :
     (starRingEnd ℂ) (stieltjesProduct a γ m z) = stieltjesProduct a γ m z := by
   simp only [stieltjesProduct, map_prod, stieltjesPoly_eval_conj_eq ha hγ m]
 
+/-- Linear independence of the indexed Stieltjes products. -/
 private theorem linearIndependent_stieltjesProducts {N : ℕ} {ι : Type*} [Fintype ι]
     {a γ : Fin (N + 1) → ℝ} (ha : StrictMono a) (hγ : ∀ k, 0 < γ k) {m : ι → Fin N → ℕ}
     (hm : Function.Injective m) : LinearIndependent ℂ (fun i => stieltjesProduct a γ (m i)) := by
@@ -75,6 +78,7 @@ private theorem linearIndependent_stieltjesProducts {N : ℕ} {ι : Type*} [Fint
     change 0 < (stieltjesInner a γ (P j) (P j)).re at this
     simp [h] at this)
 
+/-- The products span the prescribed symmetric polynomial space. -/
 private theorem span_stieltjesProduct_eq_symmetricSpan {N : ℕ} {a γ : Fin (N + 1) → ℝ}
     (ha : StrictMono a) (hγ : ∀ k, 0 < γ k) (d : ℕ) :
     Submodule.span ℂ (Set.range (fun s : Sym (Fin (N + 1)) d =>
@@ -104,6 +108,7 @@ private def symmetricContinuousEval {N : ℕ} (K : Set (Fin N → ℝ)) :
     (continuous_apply i).comp continuous_subtype_val⟩ : C(K, ℝ)))).comp
       (MvPolynomial.symmetricSubalgebra (Fin N) ℝ).val
 
+/-- Pointwise evaluation of the continuous realization of a symmetric polynomial. -/
 private theorem symmetricContinuousEval_apply {N : ℕ} {K : Set (Fin N → ℝ)}
     (p : MvPolynomial.symmetricSubalgebra (Fin N) ℝ) (z : K) :
     symmetricContinuousEval K p z = p.1.eval z.1 := by
@@ -115,6 +120,7 @@ private theorem symmetricContinuousEval_apply {N : ℕ} {K : Set (Fin N → ℝ)
     simp [c]
   exact congrArg (fun e : MvPolynomial (Fin N) ℝ →ₐ[ℝ] ℝ => e p.1) he
 
+/-- Roots of a product of linear factors indexed by coordinates. -/
 private theorem roots_prod_sub_coord {N : ℕ} (z : Fin N → ℝ) :
     (∏ i, (X - C (z i))).roots = (List.ofFn z : Multiset ℝ) := by
   rw [← Fin.univ_val_map, ← roots_multiset_prod_X_sub_C (Finset.univ.val.map z),

@@ -67,11 +67,6 @@ def expIntAsymptoticRemainder (aux : Bool) (N : ℕ) (z : ℂ) : ℂ :=
   (if aux then sinIntegralAuxiliaryG z else sinIntegralAuxiliaryF z) - ∑ n ∈ Finset.range N,
       expIntAsymptoticTerm aux n z
 
-/-- A convergent improper integral of an integrable function is its Lebesgue integral. -/
-theorem _root_.DLMF.Core.HasIntegralAtTop.eq_integral_Ioi {f : ℝ → ℂ} {a : ℝ} {v : ℂ}
-    (h : HasIntegralAtTop f a v) (hi : IntegrableOn f (Ioi a)) : ∫ t in Ioi a, f t = v :=
-  tendsto_nhds_unique (intervalIntegral_tendsto_integral_Ioi a hi tendsto_id) h.tendsto
-
 /-- Laplace transforms of natural powers, `∫₀^∞ e^{-zt} t^m dt = m!/z^{m+1}`. -/
 theorem laplace_nat_pow {z : ℂ} (hz : 0 < z.re) (m : ℕ) :
     IntegrableOn (fun t : ℝ => exp (-z*t)*(t:ℂ)^m) (Ioi 0) ∧
@@ -82,7 +77,7 @@ theorem laplace_nat_pow {z : ℂ} (hz : 0 < z.re) (m : ℕ) :
     rw [show (m:ℂ)+1-1 = (m:ℕ) by ring, cpow_natCast, show (m:ℂ)+1+1-((m:ℂ)+1)-1 =
                                     0 by ring, cpow_zero, mul_one]
   constructor
-  · have := kummerU_laplace_integrable (b := (m:ℂ)+1+1) ha hz
+  · have := integrable_kummerU_laplace (b := (m:ℂ)+1+1) ha hz
     simpa only [he] using this
   · have h1 := kummerU_laplace_shift_one ha hz
     rw [kummerU_shift_one _ (Or.inl hz)] at h1

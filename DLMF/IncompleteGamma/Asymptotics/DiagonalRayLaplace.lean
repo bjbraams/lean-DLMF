@@ -100,9 +100,11 @@ private theorem norm_diagonalRayDensity_le_atTop {r y : ℝ} (hr : 5 + 2 * π �
   rw [norm_div, norm_pow, norm_diagonalRayPoint, Real.sq_sqrt (by positivity)]
   simpa using hr
 
+/-- Rotated square root coordinate for the diagonal saddle. -/
 private def diagonalRayChart (c : ℝ) (u : ℂ) : ℂ :=
   exp ((c / 2 : ℝ) * I) * ((2 : ℂ) * u) ^ (1 / 2 : ℂ)
 
+/-- Evaluate the rotated chart along a ray. -/
 private theorem diagonalRayChart_apply {c θ r : ℝ} (hθ : |θ| < π) (hr : 0 < r) :
     diagonalRayChart c (r * exp (θ * I)) = diagonalRayPoint (c + θ) r := by
   rw [diagonalRayChart, ← mul_assoc, ← ofReal_ofNat, ← ofReal_mul,
@@ -113,18 +115,22 @@ private theorem diagonalRayChart_apply {c θ r : ℝ} (hθ : |θ| < π) (hr : 0 
   congr 2
   ring
 
+/-- Saddle density in the rotated square root coordinate. -/
 private def diagonalChartDensity (c : ℝ) (u : ℂ) : ℂ :=
   diagonalSaddleDensity (diagonalRayChart c u)
 
+/-- Admissible angles for the rotated diagonal chart. -/
 private def diagonalChartAngles (c : ℝ) : Set ℝ :=
   Ioo (max (-π) (-3 * π / 2 - c)) (min π (3 * π / 2 - c))
 
+/-- Characterize the admissible angles by inequalities. -/
 private theorem mem_diagonalChartAngles {c θ : ℝ} :
     θ ∈ diagonalChartAngles c ↔ |θ| < π ∧ |c + θ| < 3 * π / 2 := by
   simp only [diagonalChartAngles, mem_Ioo, max_lt_iff, lt_min_iff, abs_lt]
   constructor <;> rintro ⟨⟨ha, hb⟩, hc, hd⟩ <;> exact
     ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
+/-- Differentiability of the saddle density in chart coordinates. -/
 private theorem differentiableAt_diagonalChartDensity {c θ r : ℝ} (hr : 0 < r)
     (hθ : θ ∈ diagonalChartAngles c) :
     DifferentiableAt ℂ (diagonalChartDensity c) (r * exp (θ * I)) := by
@@ -144,6 +150,7 @@ private theorem differentiableAt_diagonalChartDensity {c θ r : ℝ} (hr : 0 < r
     exact diagonalRayPoint_mem hθlim hr
   exact (differentiableAt_diagonalSaddleDensity he).comp _ hd
 
+/-- Laplace growth estimates for the rotated saddle density. -/
 private theorem hasRayLaplaceBounds_diagonalChartDensity (c : ℝ) :
     HasRayLaplaceBounds (diagonalChartDensity c) 0 (1 / 2) (diagonalChartAngles c) := by
   have hsub {θ θ' y : ℝ} (hθ : θ ∈ diagonalChartAngles c)
@@ -171,6 +178,7 @@ private theorem hasRayLaplaceBounds_diagonalChartDensity (c : ℝ) :
   exp (y * I) * ∫ r in Ioi (0 : ℝ),
     exp (-(exp (w + y * I) * r)) * diagonalRayDensity y r
 
+/-- Identify the diagonal ray integral with the chart integral. -/
 private theorem diagonalRayLaplace_eq_chart {c θ : ℝ} (hθ : |θ| < π) (w : ℂ) :
     diagonalRayLaplace (c + θ) w =
       exp (c * I) * rayLaplace (diagonalChartDensity c) θ (w + c * I) := by
@@ -180,6 +188,7 @@ private theorem diagonalRayLaplace_eq_chart {c θ : ℝ} (hθ : |θ| < π) (w : 
   intro r hr
   simp only [diagonalChartDensity, diagonalRayChart_apply hθ hr, diagonalRayDensity, add_assoc]
 
+/-- Describe the ray Laplace domain for angle zero. -/
 private theorem rayLaplaceDomain_zero (y : ℝ) :
     rayLaplaceDomain 0 y = {w : ℂ | |w.im + y| < π / 2} := by
   ext w
@@ -188,6 +197,7 @@ private theorem rayLaplaceDomain_zero (y : ℝ) :
   rw [exp_add, re_cexp_mul_exp]
   exact mul_pos (Real.exp_pos _) (Real.cos_pos_of_mem_Ioo (abs_lt.mp hw))
 
+/-- Convexity of the ray Laplace domain at angle zero. -/
 private theorem convex_rayLaplaceDomain_zero (y : ℝ) : Convex ℝ (rayLaplaceDomain 0 y) := by
   rw [rayLaplaceDomain_zero]
   convert (convex_halfSpace_im_gt (r := -π / 2 - y)).inter
@@ -197,11 +207,13 @@ private theorem convex_rayLaplaceDomain_zero (y : ℝ) : Convex ℝ (rayLaplaceD
   rw [abs_lt]
   constructor <;> rintro ⟨hl, hr⟩ <;> exact ⟨by linarith, by linarith⟩
 
+/-- Translate the logarithmic coordinate into the appropriate Laplace domain. -/
 private theorem mem_rayLaplaceDomain_translate (w : ℂ) (c θ : ℝ) :
     w + c * I ∈ rayLaplaceDomain 0 θ ↔ w ∈ rayLaplaceDomain 0 (c + θ) := by
   rw [rayLaplaceDomain_zero, rayLaplaceDomain_zero]
   simp [mul_im, add_assoc]
 
+/-- Analyticity of the diagonal Laplace integral. -/
 private theorem analyticOnNhd_diagonalRayLaplace {y : ℝ} (hy : |y| < 3 * π / 2) :
     AnalyticOnNhd ℂ (diagonalRayLaplace y) (rayLaplaceDomain 0 y) := by
   have h := rayLaplace_differentiableOn_and_eqOn (σ := 0) le_rfl (by norm_num)
@@ -221,6 +233,7 @@ private theorem analyticOnNhd_diagonalRayLaplace {y : ℝ} (hy : |y| < 3 * π / 
       (c := y) (θ := 0) (by simpa using Real.pi_pos) v
   exact (analyticAt_const.fun_mul ha).congr (Eventually.of_forall fun v => (he v).symm)
 
+/-- Agreement of the diagonal Laplace representations on their overlap. -/
 private theorem eqOn_diagonalRayLaplace {y y' : ℝ} (hy : |y| < 3 * π / 2)
     (hy' : |y'| < 3 * π / 2) (hstep : |y' - y| < π) :
     EqOn (diagonalRayLaplace y) (diagonalRayLaplace y')
@@ -243,12 +256,15 @@ private theorem eqOn_diagonalRayLaplace {y y' : ℝ} (hy : |y| < 3 * π / 2)
   rw [add_sub_cancel] at hb
   rw [ha, hb, hr.2 0 hy0 (y' - y) hyθ ⟨hw0, hwθ⟩]
 
+/-- Continued Tricomi function with parameter and argument on the diagonal. -/
 private def diagonalTricomi (w : ℂ) : ℂ := kummerUContinuedOnLog 1 (1 + exp w) w
 
+/-- Analyticity of the continued diagonal Tricomi function. -/
 private theorem analyticAt_diagonalTricomi (w : ℂ) : AnalyticAt ℂ diagonalTricomi w := by
   exact (analyticAt_kummerUContinuedOnLog 1 (1 + exp w) w).comp_of_eq
     (analyticAt_const.prod ((analyticAt_const.fun_add analyticAt_cexp).prod analyticAt_id)) rfl
 
+/-- Identify Tricomi values on the real axis with the unrotated integral. -/
 private theorem diagonalTricomi_ofReal_eq_diagonalRayLaplace_zero (w : ℝ) :
     diagonalTricomi w = diagonalRayLaplace 0 w := by
   have hq (t : ℝ) (ht : 0 < t) :
@@ -275,6 +291,7 @@ private theorem diagonalTricomi_ofReal_eq_diagonalRayLaplace_zero (w : ℝ) :
   simpa only [one_mul, ofReal_one, Real.log_one, ofReal_zero, add_zero,
     diagonalTricomi, he'] using h
 
+/-- Continue the unrotated diagonal identity throughout its domain. -/
 private theorem eqOn_diagonalTricomi_diagonalRayLaplace_zero :
     EqOn diagonalTricomi (diagonalRayLaplace 0) (rayLaplaceDomain 0 0) := by
   have h0 : (0 : ℂ) ∈ rayLaplaceDomain 0 0 := by
@@ -287,6 +304,7 @@ private theorem eqOn_diagonalTricomi_diagonalRayLaplace_zero :
   exact (Complex.tendsto_ofReal_nhdsNE 0).frequently
     (Eventually.frequently (Eventually.of_forall diagonalTricomi_ofReal_eq_diagonalRayLaplace_zero))
 
+/-- Propagate the diagonal identity between adjacent ray domains. -/
 private theorem eqOn_diagonalTricomi_diagonalRayLaplace_step {y y' : ℝ}
     (hy : |y| < 3 * π / 2) (hy' : |y'| < 3 * π / 2) (hstep : |y' - y| < π)
     (h0 : EqOn diagonalTricomi (diagonalRayLaplace y) (rayLaplaceDomain 0 y)) :

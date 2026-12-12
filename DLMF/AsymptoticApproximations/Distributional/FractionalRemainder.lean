@@ -31,6 +31,7 @@ namespace DLMF.AsymptoticApproximations
 private def eulerDerivativeTest (k : ℕ) (φ : ℝ → ℂ) (t : ℝ) : ℂ :=
   -((t : ℂ) * deriv φ t + ((k : ℂ) + 1) * φ t)
 
+/-- The shifted Euler operator preserves compact test functions. -/
 private theorem isCompactTest_eulerDerivativeTest {φ : ℝ → ℂ} (hφ : IsCompactTest φ) (k : ℕ) :
     IsCompactTest (eulerDerivativeTest k φ) := by
   have hD : IsCompactTest (deriv φ) := by
@@ -62,6 +63,7 @@ private theorem kPlusPairing_pow_succ_test {f φ : ℝ → ℂ} (hφ : IsCompact
   simp only [iteratedDeriv_neg, mul_neg, integral_neg, pow_succ]
   ring
 
+/-- For a locally integrable kernel the order-zero pairing is additive in compact tests. -/
 private theorem kPlusPairing_zero_add_test {f φ ψ : ℝ → ℂ}
     (hf : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R))
     (hφ : IsCompactTest φ) (hψ : IsCompactTest ψ) :
@@ -70,11 +72,14 @@ private theorem kPlusPairing_zero_add_test {f φ ψ : ℝ → ℂ}
   have hψ' := integrableOn_mul_of_continuous_hasCompactSupport hf hψ.1.continuous hψ.2
   simp only [kPlusPairing, iteratedDeriv_zero, pow_zero, one_mul, mul_add, integral_add hφ' hψ']
 
+/-- Complex scalar multiplication of the test factors out of the order-zero pairing. -/
 private theorem kPlusPairing_zero_const_mul_test (f φ : ℝ → ℂ) (c : ℂ) :
     kPlusPairing 0 f (fun t => c * φ t) = c * kPlusPairing 0 f φ := by
   simp only [kPlusPairing, iteratedDeriv_zero, pow_zero, one_mul, mul_left_comm (f _),
     integral_const_mul]
 
+/-- The shifted Euler action on a fractional integral splits into a multiple of the original
+pairing and a pairing with the differentiated data. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_shifted_euler {μ : ℝ} (hμ : 0 < μ)
     {h d φ : ℝ → ℂ} (hhc : ContinuousOn h (Ioi 0)) (hdc : ContinuousOn d (Ioi 0))
     (hh : ∀ R, 0 < R → IntegrableOn h (Ioc 0 R))
@@ -206,10 +211,12 @@ private theorem hasDerivAt_tail_pow_succ {f : ℝ → ℂ}
       exact ((integrableOn_pow_sub_mul_of_weighted hf (by omega) hP t hy).const_mul _).mul_const _
   simpa only [A, Nat.add_sub_cancel] using hD.congr_of_eventuallyEq heq.symm
 
+/-- The order-zero remainder is the input function. -/
 private theorem repeatedRemainder_zero (f : ℝ → ℂ) : repeatedRemainder 0 f = f := by
   funext t
   simp [repeatedRemainder_def]
 
+/-- The remainder of order `j+1` is the signed tail integral with weight `(τ-t)^j/j!`. -/
 private theorem repeatedRemainder_succ (j : ℕ) (f : ℝ → ℂ) : repeatedRemainder (j + 1) f =
     fun t => (-1 : ℂ) ^ (j + 1) / (j.factorial : ℂ) *
       ∫ τ in Ioi t, (((τ - t) ^ j : ℝ) : ℂ) * f τ := by
@@ -246,6 +253,8 @@ private theorem hasDerivAt_repeatedRemainder_succ {f : ℝ → ℂ}
     rw [repeatedRemainder_succ (j + 1) f, repeatedRemainder_succ j f]
     exact h
 
+/-- If `f` is continuous on the positive half-line and `tⁿ ‖f(t)‖ / (1 + t)` is integrable there,
+each repeated remainder of order at most `n` is continuous there. -/
 theorem continuousOn_repeatedRemainder {f : ℝ → ℂ} (hf : ContinuousOn f (Ioi 0))
     {n j : ℕ} (hj : j ≤ n) (hP : IntegrableOn (fun τ : ℝ => τ ^ n * ‖f τ‖ / (1 + τ)) (Ioi 0)) :
     ContinuousOn (repeatedRemainder j f) (Ioi 0) := by
@@ -448,6 +457,8 @@ private theorem tendsto_pow_mul_repeatedRemainder_zero {f : ℝ → ℂ}
   dsimp [C]
   ring
 
+/-- The binomial coefficient times the falling factorial of `μ` in the iterated Euler expansion.
+-/
 private def fractionalEulerWeight (μ : ℝ) (k j : ℕ) : ℂ :=
   ((k.choose j : ℕ) : ℂ) * ∏ i ∈ range (k - j), ((μ : ℂ) - i)
 

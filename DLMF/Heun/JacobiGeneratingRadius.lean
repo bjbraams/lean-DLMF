@@ -31,6 +31,7 @@ namespace DLMF.Heun.JacobiExpansion
 
 open DLMF.OrthogonalPolynomials
 
+/-- The product of two points in the right half-plane lies in the slit plane. -/
 private theorem mul_mem_slitPlane_of_re_pos {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
     u * v ∈ slitPlane := by
   by_cases h : (u * v).im = 0

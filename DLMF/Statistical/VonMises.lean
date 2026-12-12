@@ -66,15 +66,18 @@ theorem Real.vonMisesGaussianMoment_def (n : ℕ) (θ κ : ℝ) :
     Real.vonMisesGaussianMoment n θ κ =
       ∫ u : ℝ in (0 : ℝ)..Real.sin (θ / 2), Real.exp (-2 * κ * u ^ 2) * u ^ (2 * n) := rfl
 
+/-- The normalizing denominator 2π I₀(κ) is nonzero. -/
 private theorem besselI_zero_mul_two_pi_ne_zero (κ : ℝ) :
     2 * π * Real.besselI 0 κ ≠ 0 :=
   mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) (Real.besselI_zero_left_pos κ).ne'
 
+/-- Evaluate the von Mises integral over a full period. -/
 private theorem integral_vonMises_full (κ : ℝ) :
     (∫ t in -π..π, Real.exp (κ * Real.cos t)) = 2 * π * Real.besselI 0 κ := by
   simpa only [Nat.cast_zero, zero_mul, Real.cos_zero, mul_one]
     using Real.integral_exp_mul_cos_mul_cos κ 0
 
+/-- Reflect the integral at a negative angular endpoint. -/
 private theorem integral_vonMises_neg (θ κ : ℝ) :
     (∫ t in -π..-θ, Real.exp (κ * Real.cos t)) =
       ∫ t in θ..π, Real.exp (κ * Real.cos t) := by
@@ -94,6 +97,7 @@ theorem Real.vonMisesCDF_neg (θ κ : ℝ) :
   simp only [DLMF.Statistical.Real.vonMisesCDF_def, integral_vonMises_neg]
   rw [← div_self (besselI_zero_mul_two_pi_ne_zero κ), ← sub_div, ← h, add_sub_cancel_left]
 
+/-- Fourier cosine expansion with modified Bessel coefficients. -/
 private theorem hasSum_real_besselI_cos (κ θ : ℝ) :
     HasSum (fun n : ℕ => 2 * Real.besselI (n + 1) κ * Real.cos ((n + 1) * θ))
       (Real.exp (κ * Real.cos θ) - Real.besselI 0 κ) := by
@@ -118,6 +122,7 @@ private theorem hasSum_real_besselI_cos (κ θ : ℝ) :
       ring
     _ = _ := congrArg Complex.re (he n).symm
 
+/-- Absolute summability of the positive-order Bessel coefficients. -/
 private theorem summable_norm_real_besselI_succ (κ : ℝ) :
     Summable (fun n : ℕ => ‖Real.besselI (n + 1) κ‖) := by
   have h0 : Summable (fun n : ℤ => ‖DLMF.Bessel.besselI n κ‖) := by
@@ -137,6 +142,7 @@ private theorem summable_norm_real_besselI_succ (κ : ℝ) :
   simpa only [Complex.ofReal_natCast, Real.norm_eq_abs] using Complex.abs_re_le_norm
     (DLMF.Bessel.besselI ((n + 1 : ℕ) : ℂ) κ)
 
+/-- Integrate the cosine at a positive integer frequency. -/
 private theorem integral_cos_nat_succ (n : ℕ) (θ : ℝ) :
     (∫ t in -π..θ, Real.cos (((n : ℝ) + 1) * t)) =
       Real.sin ((n + 1) * θ) / (n + 1) := by
@@ -208,16 +214,21 @@ theorem Real.hasSum_vonMisesCDF_fourier (κ : ℝ) {θ : ℝ}
       (Real.vonMisesCDF θ κ - (θ + Real.pi) / (2 * Real.pi)) :=
   Real.hasSum_vonMisesCDF_fourier' κ θ
 
+/-- Reciprocal square root weight from the sine half-angle substitution. -/
 private def vonMisesWeight (u : ℝ) : ℝ := (Real.sqrt (1 - u ^ 2))⁻¹
 
+/-- Gaussian factor exp(−2κu²) in the transformed von Mises integral. -/
 private def vonMisesGaussian (κ u : ℝ) : ℝ := Real.exp (-2 * κ * u ^ 2)
 
+/-- Coefficient of degree 2n in the reciprocal square root weight. -/
 private def vonMisesCoeff (n : ℕ) : ℝ := (ascPochhammer ℝ n).eval (1 / 2) / n.factorial
 
+/-- Nonnegativity of the reciprocal square root weight. -/
 private theorem vonMisesWeight_nonneg (u : ℝ) : 0 ≤ vonMisesWeight u := by
   unfold vonMisesWeight
   positivity
 
+/-- Upper bound for the weight in terms of the distance to the endpoint. -/
 private theorem vonMisesWeight_le {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     vonMisesWeight u ≤ (1 - u) ^ (-(1 / 2) : ℝ) := by
   rw [vonMisesWeight, Real.rpow_neg (by linarith [hu.2]), ← Real.sqrt_eq_rpow]
@@ -225,6 +236,7 @@ private theorem vonMisesWeight_le {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
   apply Real.sqrt_le_sqrt
   nlinarith [mul_nonneg hu.1.le (sub_nonneg.mpr hu.2.le)]
 
+/-- Bound the Gaussian factor by a constant depending on the concentration. -/
 private theorem vonMisesGaussian_le (κ : ℝ) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     vonMisesGaussian κ u ≤ Real.exp (2 * |κ|) := by
   unfold vonMisesGaussian
@@ -236,6 +248,7 @@ private theorem vonMisesGaussian_le (κ : ℝ) {u : ℝ} (hu : u ∈ Ioo (0 : �
     _ ≤ 2 * |κ| := by
       simpa only [mul_one] using mul_le_mul_of_nonneg_left hu' (by positivity : 0 ≤ 2 * |κ|)
 
+/-- Integrability of the weighted Gaussian on the integration interval. -/
 private theorem intervalIntegrable_vonMisesGaussian_weight (κ : ℝ) :
     IntervalIntegrable (fun u => vonMisesGaussian κ u * vonMisesWeight u) volume 0 1 := by
   have hi : IntervalIntegrable (fun u : ℝ => u ^ (-(1 / 2) : ℝ)) volume 1 0 :=
@@ -255,6 +268,7 @@ private theorem intervalIntegrable_vonMisesGaussian_weight (κ : ℝ) :
     exact mul_le_mul (vonMisesGaussian_le κ hu) (vonMisesWeight_le hu)
       (vonMisesWeight_nonneg u) (Real.exp_pos _).le
 
+/-- Integrability of the weighted Gaussian up to the sine half-angle. -/
 private theorem intervalIntegrable_vonMisesGaussian_weight_to_sin (θ κ : ℝ) :
     IntervalIntegrable (fun u => vonMisesGaussian κ u * vonMisesWeight u) volume
       0 (Real.sin (θ / 2)) := by
@@ -269,6 +283,7 @@ private theorem intervalIntegrable_vonMisesGaussian_weight_to_sin (θ κ : ℝ) 
   rw [uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
   exact uIcc_subset_Icc (by norm_num) (Real.sin_mem_Icc _)
 
+/-- Express the centered distribution by the integral starting at angle zero. -/
 private theorem vonMises_centeredIntegral (θ κ : ℝ) :
     (DLMF.Statistical.Real.vonMisesCDF θ κ - 1 / 2) * (2 * π * Real.besselI 0 κ) =
       ∫ t in (0 : ℝ)..θ, Real.exp (κ * Real.cos t) := by
@@ -283,6 +298,7 @@ private theorem vonMises_centeredIntegral (θ κ : ℝ) :
     (hc.intervalIntegrable (μ := volume) (-π) 0) (hc.intervalIntegrable 0 θ)]
   ring
 
+/-- Transform the centered distribution into a weighted Gaussian integral. -/
 private theorem vonMises_centered_eq_Gaussian {θ : ℝ} (hθ : θ ∈ Icc (-π) π) (κ : ℝ) :
     (DLMF.Statistical.Real.vonMisesCDF θ κ - 1 / 2) *
         (π * Real.besselI 0 κ) / Real.exp κ =
@@ -340,9 +356,11 @@ private theorem vonMises_centered_eq_Gaussian {θ : ℝ} (hθ : θ ∈ Icc (-π)
   rw [← vonMises_centeredIntegral]
   ring
 
+/-- The constant coefficient of the weight expansion is one. -/
 private theorem vonMisesCoeff_zero : vonMisesCoeff 0 = 1 := by
   simp [vonMisesCoeff]
 
+/-- Recurrence for successive coefficients of the weight expansion. -/
 private theorem vonMisesCoeff_succ (n : ℕ) :
     vonMisesCoeff (n + 1) = ((n : ℝ) + 1 / 2) / ((n : ℝ) + 1) * vonMisesCoeff n := by
   rw [vonMisesCoeff, ascPochhammer_succ_eval, Nat.factorial_succ]
@@ -353,6 +371,7 @@ private theorem vonMisesCoeff_succ (n : ℕ) :
   field_simp
   ring
 
+/-- Nonnegativity of the expansion coefficients. -/
 private theorem vonMisesCoeff_nonneg (n : ℕ) : 0 ≤ vonMisesCoeff n := by
   induction n with
   | zero => simp [vonMisesCoeff_zero]
@@ -360,6 +379,7 @@ private theorem vonMisesCoeff_nonneg (n : ℕ) : 0 ≤ vonMisesCoeff n := by
     rw [vonMisesCoeff_succ]
     exact mul_nonneg (by positivity) ih
 
+/-- Even power series for the reciprocal square root weight inside the unit interval. -/
 private theorem hasSum_vonMisesWeight {u : ℝ} (hu : u ∈ Ioo (-1 : ℝ) 1) :
     HasSum (fun n : ℕ => vonMisesCoeff n * u ^ (2 * n)) (vonMisesWeight u) := by
   have hp₁ : 0 < 1 + u := by linarith [hu.1]
@@ -434,6 +454,7 @@ theorem Real.hasSum_vonMisesGaussianMoment {κ θ : ℝ} (_hκ : 0 < κ)
         (Real.pi * Real.besselI 0 κ) / Real.exp κ) :=
   Real.hasSum_vonMisesGaussianMoment' hθ
 
+/-- Evaluate the Gaussian moment for a positive upper endpoint. -/
 private theorem vonMisesGaussianMoment_of_pos_endpoint {κ x : ℝ} (hκ : 0 < κ) (hx : 0 < x)
     (n : ℕ) :
     ((∫ u in (0 : ℝ)..x, vonMisesGaussian κ u * u ^ (2 * n) : ℝ) : ℂ) =
@@ -525,20 +546,26 @@ theorem Real.vonMisesGaussianMoment_eq_lowerIncompleteGamma {κ : ℝ} (hκ : 0 
   · simp only [hb.not_gt, hb.ne', ↓reduceIte, Complex.ofReal_one, one_mul]
     exact vonMisesGaussianMoment_of_pos_endpoint hκ hb n
 
+/-- Normalization exp(κ)/(π I₀(κ)) of the transformed integral. -/
 private def vonMisesNormalization (κ : ℝ) : ℝ := Real.exp κ / (π * Real.besselI 0 κ)
 
+/-- Modified Bessel function I₀ scaled by √κ exp(−κ). -/
 private def besselI0Scale (κ : ℝ) : ℝ := Real.sqrt κ * Real.exp (-κ) * Real.besselI 0 κ
 
+/-- Limiting constant 1/√(2π) of the scaled Bessel function. -/
 private def besselI0Limit : ℝ := (Real.sqrt (2 * π))⁻¹
 
+/-- Positivity of the limiting constant of the scaled Bessel function. -/
 private theorem besselI0Limit_pos : 0 < besselI0Limit := by
   unfold besselI0Limit
   positivity
 
+/-- Positivity of the normalization factor. -/
 private theorem vonMisesNormalization_pos (κ : ℝ) : 0 < vonMisesNormalization κ := by
   unfold vonMisesNormalization
   exact div_pos (Real.exp_pos _) (mul_pos Real.pi_pos (Real.besselI_zero_left_pos _))
 
+/-- Express the normalization in terms of the scaled Bessel function. -/
 private theorem vonMisesNormalization_eq {κ : ℝ} (hκ : 0 < κ) :
     vonMisesNormalization κ = Real.sqrt κ / (π * besselI0Scale κ) := by
   have hI := (Real.besselI_zero_left_pos κ).ne'
@@ -548,6 +575,7 @@ private theorem vonMisesNormalization_eq {κ : ℝ} (hκ : 0 < κ) :
   rw [Real.exp_neg]
   field_simp
 
+/-- Eventual bounds on the scaled Bessel function. -/
 private theorem besselI0Scale_bounds :
     ∃ C A : ℝ, 0 < C ∧ 0 < A ∧ ∀ κ ≥ A,
       besselI0Limit / 2 ≤ besselI0Scale κ ∧ besselI0Scale κ ≤ 3 * besselI0Limit / 2 ∧
@@ -601,6 +629,7 @@ private theorem besselI0Scale_bounds :
   have h := abs_le.mp (hb.trans hCκ)
   exact ⟨by linarith [h.1], by linarith [h.2], hb⟩
 
+/-- Ratio formula comparing the normalization with its leading asymptotic term. -/
 private theorem vonMisesNormalization_ratio {κ : ℝ} (hκ : 0 < κ)
     (h₁ : besselI0Limit / 2 ≤ besselI0Scale κ)
     (h₂ : besselI0Scale (κ / 2) ≤ 3 * besselI0Limit / 2) :
@@ -626,6 +655,7 @@ private theorem vonMisesNormalization_ratio {κ : ℝ} (hκ : 0 < κ)
       exact (Real.sqrt_le_left (by norm_num : (0 : ℝ) ≤ 2)).mpr (by norm_num)
     _ = _ := by norm_num
 
+/-- Evaluate the weighted Gaussian integral up to the full endpoint. -/
 private theorem integral_vonMisesGaussian_weight_full (κ : ℝ) :
     (∫ u in (0 : ℝ)..1, vonMisesGaussian κ u * vonMisesWeight u) =
       1 / (2 * vonMisesNormalization κ) := by
@@ -665,7 +695,8 @@ private theorem abs_integral_even_le {f g : ℝ → ℝ} (hf : IntervalIntegrabl
     have h' := h (-b) (by linarith) (by linarith [hb.1])
     rwa [hh, abs_neg] at h'
 
-private theorem vonMisesCoeff_antitone : Antitone vonMisesCoeff := by
+/-- The coefficients of the weight expansion decrease with the index. -/
+private theorem antitone_vonMisesCoeff : Antitone vonMisesCoeff := by
   apply antitone_nat_of_succ_le
   intro n
   rw [vonMisesCoeff_succ]
@@ -673,9 +704,11 @@ private theorem vonMisesCoeff_antitone : Antitone vonMisesCoeff := by
     (div_le_one (by positivity)).mpr (by linarith)
   exact mul_le_of_le_one_left (vonMisesCoeff_nonneg _) hr
 
+/-- Truncated even power series of the reciprocal square root weight. -/
 private def vonMisesPolynomial (N : ℕ) (u : ℝ) : ℝ :=
   ∑ n ∈ range N, vonMisesCoeff n * u ^ (2 * n)
 
+/-- Bound the tail after truncating the weight expansion. -/
 private theorem vonMisesWeight_remainder_bound {u : ℝ} (hu : u ∈ Ioo (-1 : ℝ) 1) (N : ℕ) :
     0 ≤ vonMisesWeight u - vonMisesPolynomial N u ∧
       vonMisesWeight u - vonMisesPolynomial N u ≤ u ^ (2 * N) * vonMisesWeight u := by
@@ -701,10 +734,11 @@ private theorem vonMisesWeight_remainder_bound {u : ℝ} (hu : u ∈ Ioo (-1 : �
     rw [pow_add]
     calc
       _ ≤ vonMisesCoeff n * (r ^ n * r ^ N) :=
-        mul_le_mul_of_nonneg_right (vonMisesCoeff_antitone (Nat.le_add_right n N))
+        mul_le_mul_of_nonneg_right (antitone_vonMisesCoeff (Nat.le_add_right n N))
           (mul_nonneg (pow_nonneg hr _) (pow_nonneg hr _))
       _ = _ := by ring
 
+/-- Gaussian decay bound after multiplication by an even power. -/
 private theorem vonMisesGaussian_mul_pow_le {κ : ℝ} (hκ : 0 < κ) (u : ℝ) (N : ℕ) :
     vonMisesGaussian κ u * u ^ (2 * N) ≤
       (N.factorial / κ ^ N) * vonMisesGaussian (κ / 2) u := by
@@ -723,6 +757,7 @@ private theorem vonMisesGaussian_mul_pow_le {κ : ℝ} (hκ : 0 < κ) (u : ℝ) 
     _ = _ := by rw [← Real.exp_add, show -2 * κ * u ^ 2 + κ * u ^ 2 =
         -2 * (κ / 2) * u ^ 2 by ring]
 
+/-- Continuity of the Gaussian times the truncated weight expansion. -/
 private theorem continuous_vonMisesGaussian_mul_polynomial (κ : ℝ) (N : ℕ) :
     Continuous (fun u => vonMisesGaussian κ u * vonMisesPolynomial N u) := by
   unfold vonMisesGaussian vonMisesPolynomial
@@ -811,6 +846,7 @@ theorem Real.vonMisesCDF_gaussian_uniform (N : ℕ) :
       rw [Real.rpow_neg hκ'.le, Real.rpow_natCast]
       ring
 
+/-- The weight is at least one in the interior of the unit interval. -/
 private theorem vonMisesWeight_one_le {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     1 ≤ vonMisesWeight u := by
   have ht : 0 < 1 - u ^ 2 := by
@@ -820,6 +856,7 @@ private theorem vonMisesWeight_one_le {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
   rw [one_le_inv₀ (Real.sqrt_pos.mpr ht), Real.sqrt_le_one]
   nlinarith
 
+/-- Bound the normalized zeroth Gaussian moment in absolute value. -/
 private theorem abs_vonMisesGaussianMoment_zero_mul_normalization (θ κ : ℝ) :
     vonMisesNormalization κ * |DLMF.Statistical.Real.vonMisesGaussianMoment 0 θ κ| ≤ 1 / 2 := by
   have hi : Continuous (vonMisesGaussian κ) := by unfold vonMisesGaussian; fun_prop
@@ -842,6 +879,7 @@ private theorem abs_vonMisesGaussianMoment_zero_mul_normalization (θ κ : ℝ) 
       mul_le_mul_of_nonneg_left h hpos.le
     _ = _ := by field_simp [hpos.ne']
 
+/-- Evaluate the zeroth Gaussian moment with the limiting normalization. -/
 private theorem vonMisesGaussianMoment_zero_scaled {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) :
     (Real.sqrt κ / (π * besselI0Limit)) *
         DLMF.Statistical.Real.vonMisesGaussianMoment 0 θ κ =

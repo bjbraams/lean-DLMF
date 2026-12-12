@@ -28,16 +28,19 @@ namespace DLMF.Mathieu
 private def IsRealHillMultiplierMode (Q : ℝ → ℝ) (lam s : ℝ) (w : ℝ → ℝ) : Prop :=
   (fun x => (w x : ℂ)) ∈ hillMultiplierSolutions (fun x => (Q x : ℂ)) lam s
 
+/-- A real multiplier mode solves the Hill equation. -/
 private theorem IsRealHillMultiplierMode.solution {Q : ℝ → ℝ} {lam s : ℝ} {w : ℝ → ℝ}
     (hw : IsRealHillMultiplierMode Q lam s w) :
     IsHillSolution (fun x => (Q x : ℂ)) lam (fun x => (w x : ℂ)) := hw.1
 
+/-- Translation by π multiplies the mode by its Floquet multiplier. -/
 private theorem IsRealHillMultiplierMode.multiplier {Q : ℝ → ℝ} {lam s : ℝ} {w : ℝ → ℝ}
     (hw : IsRealHillMultiplierMode Q lam s w) (x : ℝ) : w (x + Real.pi) = s * w x := by
   apply Complex.ofReal_injective
   rw [Complex.ofReal_mul]
   exact hw.2 x
 
+/-- Constant multiples preserve the real multiplier conditions. -/
 private theorem IsRealHillMultiplierMode.const_smul {Q : ℝ → ℝ} {lam s c : ℝ} {w : ℝ → ℝ}
     (hw : IsRealHillMultiplierMode Q lam s w) : IsRealHillMultiplierMode Q lam s (c • w) := by
   unfold IsRealHillMultiplierMode at hw ⊢
@@ -47,6 +50,7 @@ private theorem IsRealHillMultiplierMode.const_smul {Q : ℝ → ℝ} {lam s c :
   rw [he]
   exact (hillMultiplierSolutions (fun x => (Q x : ℂ)) lam s).smul_mem (c : ℂ) hw
 
+/-- Subtracting modes with matching energy and multiplier preserves both conditions. -/
 private theorem IsRealHillMultiplierMode.sub {Q : ℝ → ℝ} {lam s : ℝ} {u v : ℝ → ℝ}
     (hu : IsRealHillMultiplierMode Q lam s u) (hv : IsRealHillMultiplierMode Q lam s v) :
     IsRealHillMultiplierMode Q lam s (u - v) := by
@@ -57,6 +61,7 @@ private theorem IsRealHillMultiplierMode.sub {Q : ℝ → ℝ} {lam s : ℝ} {u 
   rw [he]
   exact (hillMultiplierSolutions (fun x => (Q x : ℂ)) lam s).sub_mem hu hv
 
+/-- Taking the real part of a complex solution commutes with real differentiation. -/
 private theorem hasDerivAt_hillSolution_re {Q : ℝ → ℂ} {lam : ℂ} {w : ℝ → ℂ}
     (hw : IsHillSolution Q lam w) (x : ℝ) :
     HasDerivAt (fun x => (w x).re) (deriv w x).re x :=
@@ -115,6 +120,7 @@ private theorem exists_ne_zero_realHillMultiplierMode {Q : ℝ → ℝ} {lam s :
       simpa [v, Pi.smul_apply, smul_eq_mul, Complex.mul_re] using h'
   · exact ⟨_, hre, isRealHillMultiplierMode_re hw⟩
 
+/-- A mode with multiplier ±1 is periodic with period 2π. -/
 private theorem IsRealHillMultiplierMode.periodic {Q : ℝ → ℝ} {lam s : ℝ} {w : ℝ → ℝ}
     (hw : IsRealHillMultiplierMode Q lam s w) (hs : s = 1 ∨ s = -1) :
     Function.Periodic w (2 * Real.pi) := by
@@ -122,12 +128,14 @@ private theorem IsRealHillMultiplierMode.periodic {Q : ℝ → ℝ} {lam s : ℝ
   rw [show x + 2 * Real.pi = (x + Real.pi) + Real.pi by ring, hw.multiplier, hw.multiplier]
   rcases hs with rfl | rfl <;> simp
 
+/-- A real Hill solution is continuous. -/
 private theorem continuous_of_realHillSolution {Q : ℝ → ℝ} {lam : ℝ} {w : ℝ → ℝ}
     (hw : IsHillSolution (fun x => (Q x : ℂ)) lam (fun x => (w x : ℂ))) :
     Continuous w := by
   simpa only [Function.comp_def, Complex.ofReal_re] using
     Complex.continuous_re.comp hw.differentiable.continuous
 
+/-- The Hill equation gives the derivative of the first derivative. -/
 private theorem hasDerivAt_deriv_realHillSolution {Q : ℝ → ℝ} {lam : ℝ} {w : ℝ → ℝ}
     (hw : IsHillSolution (fun x => (Q x : ℂ)) lam (fun x => (w x : ℂ))) (x : ℝ) :
     HasDerivAt (deriv w) (-(lam + Q x) * w x) x := by
@@ -137,20 +145,24 @@ private theorem hasDerivAt_deriv_realHillSolution {Q : ℝ → ℝ} {lam : ℝ} 
 private def hillIntervalPairing (u v : ℝ → ℝ) : ℝ :=
   (1 / (2 * Real.pi)) * ∫ x in (0 : ℝ)..2 * Real.pi, u x * v x
 
+/-- The real interval pairing is symmetric. -/
 private theorem hillIntervalPairing_comm (u v : ℝ → ℝ) :
     hillIntervalPairing u v = hillIntervalPairing v u := by
   simp only [hillIntervalPairing, mul_comm (u _)]
 
+/-- Scaling the left mode scales the pairing. -/
 private theorem hillIntervalPairing_smul_left (c : ℝ) (u v : ℝ → ℝ) :
     hillIntervalPairing (c • u) v = c * hillIntervalPairing u v := by
   simp only [hillIntervalPairing, Pi.smul_apply, smul_eq_mul, mul_assoc,
     intervalIntegral.integral_const_mul]
   ring
 
+/-- Scaling the right mode scales the pairing. -/
 private theorem hillIntervalPairing_smul_right (c : ℝ) (u v : ℝ → ℝ) :
     hillIntervalPairing u (c • v) = c * hillIntervalPairing u v := by
   rw [hillIntervalPairing_comm, hillIntervalPairing_smul_left, hillIntervalPairing_comm v u]
 
+/-- The pairing distributes over subtraction of integrable right modes. -/
 private theorem hillIntervalPairing_sub_right {u v w : ℝ → ℝ}
     (hu : Continuous u) (hv : Continuous v) (hw : Continuous w) :
     hillIntervalPairing u (v - w) = hillIntervalPairing u v - hillIntervalPairing u w := by
@@ -186,6 +198,7 @@ private theorem hillIntervalPairing_pos_self {Q : ℝ → ℝ} {lam s : ℝ} {w 
 private def normalizedRealHillMode (w : ℝ → ℝ) : ℝ → ℝ :=
   (Real.sqrt (hillIntervalPairing w w))⁻¹ • w
 
+/-- Normalization gives unit self-pairing for a nonzero real mode. -/
 private theorem hillIntervalPairing_normalized_self {w : ℝ → ℝ}
     (h : 0 < hillIntervalPairing w w) :
     hillIntervalPairing (normalizedRealHillMode w) (normalizedRealHillMode w) = 1 := by
@@ -242,7 +255,7 @@ private theorem exists_realHillModes_with_initialData {Q : ℝ → ℝ} {lam s :
     simpa using h₂
   have hsurj : Function.Surjective J :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank he).mp
-      (hillMultiplierInitialData_injective hQc lam s)
+      (injective_hillMultiplierInitialData hQc lam s)
   obtain ⟨U, hU⟩ := hsurj (1, 0)
   obtain ⟨V, hV⟩ := hsurj (0, 1)
   have hU₀ := congrArg Prod.fst hU
@@ -338,28 +351,35 @@ private def hillHatIndex (m : ℕ) : Bool × ℕ :=
   else if (m - 1) % 4 < 2 then (true, 2 * ((m - 1) / 4) + (m - 1) % 4)
   else (false, 2 * ((m - 1) / 4) + (m - 1) % 4 - 1)
 
-private theorem hillHatIndex_injective : Function.Injective hillHatIndex := by
+/-- The combined periodic and antiperiodic indexing distinguishes mode indices. -/
+private theorem injective_hillHatIndex : Function.Injective hillHatIndex := by
   intro m n h
   unfold hillHatIndex at h
   split_ifs at h <;> simp at h <;> omega
 
+/-- The multiplier selected by periodic or antiperiodic boundary conditions. -/
 private def hillSign (antiperiodic : Bool) : ℝ := if antiperiodic then -1 else 1
 
+/-- Every selected multiplier equals one or minus one. -/
 private theorem hillSign_cases (b : Bool) : hillSign b = 1 ∨ hillSign b = -1 := by
   cases b <;> simp [hillSign]
 
+/-- The complexified multiplier still equals one or minus one. -/
 private theorem hillSign_cases_complex (b : Bool) :
     (hillSign b : ℂ) = 1 ∨ (hillSign b : ℂ) = -1 := by
   rcases hillSign_cases b with h | h <;> simp [h]
 
+/-- The spectral threshold where the count first exceeds the index. -/
 private def hillValue (Q : ℝ → ℝ) (p : Bool × ℕ) : ℝ :=
   sInf {t : ℝ | p.2 + 1 ≤ hillEigenCount Q (hillSign p.1) t}
 
+/-- The combined eigenvalue sequence uses the corresponding signed counting threshold. -/
 private theorem hillEigenvalueHat_eq_value (Q : ℝ → ℝ) (m : ℕ) :
     hillEigenvalueHat Q m = hillValue Q (hillHatIndex m) := by
   unfold hillEigenvalueHat hillHatIndex
   split_ifs <;> simp [hillValue, hillSign, hillPeriodicEigenvalue, hillAntiperiodicEigenvalue]
 
+/-- The position of a spectral index inside its multiplicity block. -/
 private def hillMultiplicityIndex {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {p : Bool × ℕ} {t : ℝ}
     (ht : t = hillValue Q p) : Fin (hillEigenMultiplicity Q (hillSign p.1) t) := by
@@ -373,17 +393,20 @@ private def hillMultiplicityIndex {Q : ℝ → ℝ}
   have := h.2
   omega
 
+/-- The multiplicity index subtracts the number of preceding modes. -/
 private theorem hillMultiplicityIndex_val {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {p : Bool × ℕ} {t : ℝ}
     (ht : t = hillValue Q p) :
     (hillMultiplicityIndex hQ ht).val =
       p.2 - (∑ᶠ x ∈ Iio t, hillEigenMultiplicity Q (hillSign p.1) x) := rfl
 
+/-- A chosen orthonormal family spanning the prescribed multiplier eigenspace. -/
 private def hillOrthonormalModes {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (t : ℝ) (b : Bool) :
     Fin (hillEigenMultiplicity Q (hillSign b) t) → ℝ → ℝ :=
   Classical.choose (exists_orthonormal_realHillMultiplierModes hQ.continuous t (hillSign b))
 
+/-- The selected real modes satisfy the multiplier equation and orthonormality relations. -/
 private theorem hillOrthonormalModes_spec {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) (t : ℝ) (b : Bool) :
     let W := hillOrthonormalModes hQ t b
@@ -391,17 +414,20 @@ private theorem hillOrthonormalModes_spec {Q : ℝ → ℝ}
       ∀ i j, hillIntervalPairing (W i) (W j) = if i = j then 1 else 0 :=
   Classical.choose_spec (exists_orthonormal_realHillMultiplierModes hQ.continuous t (hillSign b))
 
+/-- The orthonormal mode at a specified position in a multiplicity block. -/
 private def hillSelectedMode {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {p : Bool × ℕ} {t : ℝ}
     (ht : t = hillValue Q p) : ℝ → ℝ :=
   hillOrthonormalModes hQ t p.1 (hillMultiplicityIndex hQ ht)
 
+/-- The selected mode solves the equation with the prescribed multiplier. -/
 private theorem hillSelectedMode_solution {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {p : Bool × ℕ} {t : ℝ}
     (ht : t = hillValue Q p) : IsRealHillMultiplierMode Q t (hillSign p.1)
       (hillSelectedMode hQ ht) :=
   (hillOrthonormalModes_spec hQ t p.1).1 _
 
+/-- Coincident eigenvalues require matching periodicity flags. -/
 private theorem hillSign_eq_of_value_eq {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {p q : Bool × ℕ}
     (he : hillValue Q p = hillValue Q q) : p.1 = q.1 := by
@@ -415,6 +441,7 @@ private theorem hillSign_eq_of_value_eq {Q : ℝ → ℝ}
   rcases q with ⟨c, j⟩
   cases b <;> cases c <;> first | rfl | norm_num [hillSign] at hs
 
+/-- Distinct indices in one eigenspace give distinct multiplicity positions. -/
 private theorem hillMultiplicityIndex_ne {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {b : Bool} {i j : ℕ} {t : ℝ}
     (hi : t = hillValue Q (b, i)) (hj : t = hillValue Q (b, j)) (hne : i ≠ j) :
@@ -430,6 +457,7 @@ private theorem hillMultiplicityIndex_ne {Q : ℝ → ℝ}
   have := hle j hj
   exact hne (by dsimp only at hval; omega)
 
+/-- Selected modes at distinct spectral indices are orthogonal. -/
 private theorem hillSelectedMode_pairing_zero {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) {p q : Bool × ℕ} {t u : ℝ}
     (ht : t = hillValue Q p) (hu : u = hillValue Q q) (hne : p ≠ q) :
@@ -450,6 +478,7 @@ private theorem hillSelectedMode_pairing_zero {Q : ℝ → ℝ}
     exact hillIntervalPairing_eq_zero_of_ne hs.solution hs'.solution
       (hs.periodic (hillSign_cases p.1)) (hs'.periodic (hillSign_cases q.1)) he
 
+/-- The counting thresholds admit an orthonormal family of real Hill eigenfunctions. -/
 private theorem exists_orthonormal_hillEigenfunctionFamily {Q : ℝ → ℝ}
     (hQ : IsHillPotential (fun x => (Q x : ℂ))) :
     ∃ w : ℕ → ℝ → ℝ, IsHillEigenfunctionFamily Q w := by
@@ -463,6 +492,6 @@ private theorem exists_orthonormal_hillEigenfunctionFamily {Q : ℝ → ℝ}
       simp only [w, hillSelectedMode, (hillOrthonormalModes_spec hQ _ _).2]
     · rw [ite_eq_right h]
       exact hillSelectedMode_pairing_zero hQ (hillEigenvalueHat_eq_value Q m)
-        (hillEigenvalueHat_eq_value Q n) (fun he => h (hillHatIndex_injective he))
+        (hillEigenvalueHat_eq_value Q n) (fun he => h (injective_hillHatIndex he))
 
 end DLMF.Mathieu

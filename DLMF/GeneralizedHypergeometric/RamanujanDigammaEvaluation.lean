@@ -155,8 +155,10 @@ theorem repeated_digamma_core {x a : ℂ} (hx : x.re < 1)
   dsimp only [F, id_eq] at hid
   linear_combination -hid
 
+/-- Signed binomial coefficient expressed by a negative rising factorial. -/
 private def negBinomial (N k : ℕ) : ℂ := pochhammer (-(N : ℂ)) k / (k.factorial : ℂ)
 
+/-- Separate the zeroth term from the positive indices. -/
 private theorem sum_range_eq_add_Icc (N : ℕ) (f : ℕ → ℂ) :
     (∑ k ∈ range (N + 1), f k) = f 0 + ∑ k ∈ Icc 1 N, f k := by
   have he : range (N + 1) = insert 0 (Finset.Icc 1 N) := by
@@ -165,6 +167,7 @@ private theorem sum_range_eq_add_Icc (N : ℕ) (f : ℕ → ℂ) :
     omega
   rw [he, sum_insert (by simp)]
 
+/-- Evaluate the signed binomial sum with a linear denominator. -/
 private theorem sum_negBinomial_div (N : ℕ) {s : ℂ} (hs : ∀ j : ℕ, s ≠ -(j : ℂ)) :
     (∑ k ∈ range (N + 1), negBinomial N k / (s + k)) =
       (N.factorial : ℂ) / pochhammer s (N + 1) := by
@@ -188,12 +191,14 @@ private theorem sum_negBinomial_div (N : ℕ) {s : ℂ} (hs : ∀ j : ℕ, s ≠
   rw [h, pochhammer_succ_left]
   field_simp [h0, hp N]
 
+/-- Express the derivative of gamma using digamma. -/
 private theorem hasDerivAt_Gamma_digamma {s : ℂ} (hs : ∀ k : ℕ, s ≠ -(k : ℂ)) :
     HasDerivAt Gamma (Gamma s * digamma s) s := by
   refine (differentiableAt_Gamma s hs).hasDerivAt.congr_deriv ?_
   rw [digamma_def, logDeriv_apply]
   field_simp [Gamma_ne_zero hs]
 
+/-- Signed binomial quotient sum at natural arguments. -/
 private theorem sum_negBinomial_div_nat (N : ℕ) :
     (∑ k ∈ Icc 1 N, negBinomial N k / (k : ℂ)) =
       -digamma (N + 1) - Real.eulerMascheroniConstant := by
@@ -267,11 +272,14 @@ private theorem sum_negBinomial_div_nat (N : ℕ) :
   simp only [Complex.digamma_one, F, zero_add, add_comm (1 : ℂ) (N : ℂ)] at h
   linear_combination -h
 
+/-- Gamma quotient for the beta factor with parameters a and 1 − x. -/
 private def betaQuot (x a : ℂ) : ℂ := Gamma a * Gamma (1 - x) * (Gamma (a + 1 - x))⁻¹
 
+/-- Reciprocal gamma expression from differentiating the beta factor. -/
 private def betaDerivFactor (x a : ℂ) : ℂ :=
   -DLMF.Gamma.recipGammaDeriv 1 (a + 1 - x) - (Gamma (a + 1 - x))⁻¹ * digamma a
 
+/-- Beta series with squared reciprocal denominators. -/
 private theorem hasSum_beta_reciprocal_sq {x a : ℂ} (hx : x.re < 1)
     (ha : ∀ j : ℕ, a ≠ -(j : ℂ)) :
     HasSum (fun n : ℕ => pochhammer x n / (n.factorial : ℂ) / (a + n) ^ 2)
@@ -299,6 +307,7 @@ private theorem hasSum_beta_reciprocal_sq {x a : ℂ} (hx : x.re < 1)
   rw [hcoeff, pochhammer_div_one_add ha, div_pow]
   field_simp [ha₀]
 
+/-- Beta series with paired reciprocal denominators. -/
 private theorem hasSum_beta_reciprocal_pair {x a : ℂ} (hx : x.re < 1)
     (ha : ∀ j : ℕ, a ≠ -(j : ℂ)) {k : ℕ} (hk : k ≠ 0) :
     HasSum (fun n : ℕ => pochhammer x n / (n.factorial : ℂ) / ((a + n) * (a + n + k)))
@@ -315,11 +324,13 @@ private theorem hasSum_beta_reciprocal_pair {x a : ℂ} (hx : x.re < 1)
   field_simp [hn, hnk, Nat.cast_ne_zero.mpr hk]
   ring
 
+/-- Digamma correction for the repeated parameter identity. -/
 private def repeatedDigammaFactor (N : ℕ) (a x : ℂ) : ℂ :=
   betaDerivFactor x a - (Gamma (a + 1 - x))⁻¹ *
     (digamma (N + 1) + Real.eulerMascheroniConstant) -
       ∑ k ∈ Icc 1 N, negBinomial N k / (k : ℂ) * pochhammer a k * (Gamma (a + 1 - x + k))⁻¹
 
+/-- Expand the repeated parameter coefficient as a finite sum. -/
 private theorem repeatedCoeff_eq_sum (N n : ℕ) {a x : ℂ}
     (ha : ∀ j : ℕ, a ≠ -(j : ℂ)) :
     generalizedHypergeometricCoeff {a, a, x} {a + 1, a + N + 1} n =
@@ -352,10 +363,12 @@ private theorem repeatedCoeff_eq_sum (N n : ℕ) {a x : ℂ}
   rw [hc, pochhammer_div_one_add ha, hratio]
   field_simp [Nat.cast_ne_zero.mpr N.factorial_ne_zero]
 
+/-- Differentiate the gamma shift using digamma. -/
 private theorem gamma_shift_digamma {a : ℂ} (ha : ∀ j : ℕ, a ≠ -(j : ℂ)) (n : ℕ) :
     Gamma (a + n) = pochhammer a n * Gamma a :=
   (div_eq_iff (Gamma_ne_zero ha)).mp (Gamma_add_nat_div_Gamma_eq a ha)
 
+/-- Repeated parameter identity on the initial domain. -/
 private theorem repeated_digamma_small (N : ℕ) {a x : ℂ} (hx : x.re < 1)
     (ha : ∀ j : ℕ, a ≠ -(j : ℂ)) :
     generalizedHypergeometric {a, a, x} {a + 1, a + N + 1} 1 =
@@ -402,6 +415,7 @@ private theorem repeated_digamma_small (N : ℕ) {a x : ℂ} (hx : x.re < 1)
   unfold Q repeatedDigammaFactor
   ring
 
+/-- Analyticity of the repeated parameter correction. -/
 private theorem analyticAt_repeatedDigammaFactor (N : ℕ) (a x : ℂ) :
     AnalyticAt ℂ (fun u => repeatedDigammaFactor N a u) x := by
   have hlin (c : ℂ) : AnalyticAt ℂ (fun u : ℂ => c - u) x :=
@@ -424,6 +438,7 @@ private theorem analyticAt_repeatedDigammaFactor (N : ℕ) (a x : ℂ) :
     analyticAt_const
   exact ((hderiv.neg.sub (h0.mul hψ)).sub (h0.mul hH)).sub (hfin.analyticAt x)
 
+/-- Simplify the reciprocal gamma correction in terms of digamma. -/
 private theorem repeated_digamma_factor_eq (N : ℕ) {a x : ℂ}
     (hy : ∀ j : ℕ, a + 1 - x ≠ -(j : ℂ)) :
     repeatedDigammaFactor N a x = (Gamma (a + 1 - x))⁻¹ *
@@ -446,6 +461,7 @@ private theorem repeated_digamma_factor_eq (N : ℕ) {a x : ℂ}
   rw [hsum, DLMF.Gamma.recipGammaDeriv_one_eq hy]
   ring
 
+/-- Continue the repeated parameter identity beyond the initial domain. -/
 private theorem repeated_digamma_extended (N : ℕ) {a x : ℂ}
     (ha : ∀ k : ℕ, a ≠ -k) (hx : x.re < N + 2)
     (hxΓ : ∀ k : ℕ, 1 - x ≠ -k) :

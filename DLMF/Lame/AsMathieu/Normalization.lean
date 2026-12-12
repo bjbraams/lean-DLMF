@@ -14,6 +14,11 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Continuity of the normalization under reflection
+
+The normalization integral `I` of the reflected basic solution varies continuously with the
+modulus and spectral parameter. Where `I ≠ 0` the factor `√(π/(4I))` yields a continuous
+normalized value, so convergence of eigenvalues gives pointwise convergence of the normalized
+modes.
 -/
 
 noncomputable section
@@ -23,10 +28,12 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- The integral fixing the amplitude of the reflected basic solution. -/
 private def limitNormalizationIntegral (θ : ℝ) (oddRight : Bool) (k a : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..limitEllipticK k, Real.jacobiDnOfParameter x (limitEllipticParameter k) *
     limitBasicSolution θ oddRight k a (limitInverseCoordinate k x) ^ 2
 
+/-- The solution in the inverse coordinate varies continuously with parameters and position. -/
 private theorem continuous_limitReflectedBasicSolution (θ : ℝ) (oddRight : Bool) :
     Continuous (fun p : (ℝ × ℝ) × ℝ =>
       limitBasicSolution θ oddRight p.1.1 p.1.2 (limitInverseCoordinate p.1.1 p.2)) := by
@@ -35,6 +42,7 @@ private theorem continuous_limitReflectedBasicSolution (θ : ℝ) (oddRight : Bo
   simpa only [Function.comp_def] using
     (continuous_limitBasicSolution θ oddRight).comp (continuous_fst.prodMk hc)
 
+/-- The normalization integral depends continuously on the modulus and spectral parameter. -/
 private theorem continuous_limitNormalizationIntegral (θ : ℝ) (oddRight : Bool) :
     Continuous (fun p : ℝ × ℝ => limitNormalizationIntegral θ oddRight p.1 p.2) := by
   let f (p : ℝ × ℝ) (x : ℝ) : ℝ :=
@@ -51,10 +59,14 @@ private theorem continuous_limitNormalizationIntegral (θ : ℝ) (oddRight : Boo
     continuous_id.prodMk (continuous_limitEllipticK.comp continuous_fst)
   simpa only [Function.comp_def, limitNormalizationIntegral, f] using H.comp hK
 
+/-- The reflected mode scaled by the positive square root of `π/(4I)` for normalization integral
+`I`. -/
 private def limitNormalizedValue (θ : ℝ) (oddRight : Bool) (k a x : ℝ) : ℝ :=
   Real.sqrt (π / (4 * limitNormalizationIntegral θ oddRight k a)) *
     limitBasicSolution θ oddRight k a (limitInverseCoordinate k x)
 
+/-- Where the normalization integral is nonzero the normalized value is continuous in the
+parameters. -/
 private theorem continuousAt_limitNormalizedValue (θ : ℝ) (oddRight : Bool) (k a x : ℝ)
     (hI : limitNormalizationIntegral θ oddRight k a ≠ 0) :
     ContinuousAt (fun p : ℝ × ℝ => limitNormalizedValue θ oddRight p.1 p.2 x) (k, a) := by
@@ -69,6 +81,7 @@ private theorem continuousAt_limitNormalizedValue (θ : ℝ) (oddRight : Bool) (
   funext p
   rfl
 
+/-- The positive amplitude satisfying the integral normalization is the positive square root. -/
 private theorem positive_eq_sqrt_normalization {I c : ℝ} (hc : 0 < c) (h : c ^ 2 * I = π / 4) :
     c = Real.sqrt (π / (4 * I)) := by
   have hI : 0 < I := by
@@ -78,6 +91,7 @@ private theorem positive_eq_sqrt_normalization {I c : ℝ} (hc : 0 < c) (h : c ^
     (by linear_combination 4 * h)
   rw [← he, Real.sqrt_sq hc.le]
 
+/-- Under the scaling relation the Lamé eigenfunction equals the normalized reflected solution. -/
 private theorem lameEigenfunction_eq_limitNormalizedValue {θ ν k : ℝ}
     (hk0 : 0 < k) (hk1 : k < 1) (hk : k ^ 2 ≤ 1 / 2)
     (hνk : k ^ 2 * (ν * (ν + 1)) = 4 * θ) (oddLeft oddRight : Bool) (j : ℕ) (x : ℝ) :
@@ -127,6 +141,8 @@ private theorem lameEigenfunction_eq_limitNormalizedValue {θ ν k : ℝ}
   rw [congrFun hw' x, positive_eq_sqrt_normalization hc hI]
   rfl
 
+/-- Convergence of transformed eigenvalues gives pointwise convergence of the normalized
+eigenfunctions. -/
 private theorem tendsto_lameEigenfunction_of_eigenvalue_limit {θ a : ℝ} {ν k : ℕ → ℝ}
     (hk : Tendsto k atTop (𝓝[>] 0)) (hνk : ∀ j, k j ^ 2 * (ν j * (ν j + 1)) = 4 * θ)
     (oddLeft oddRight : Bool) (p : ℕ) (x : ℝ)

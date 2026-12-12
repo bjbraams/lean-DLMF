@@ -26,12 +26,15 @@ open scoped Topology
 
 namespace DLMF.Weierstrass.SigmaPowerSeries
 
+/-- Factorial majorant 8ᵏ/k!. -/
 private def coefficientBound (k : ℕ) : ℝ := 8 ^ k / (k.factorial : ℝ)
 
+/-- Nonnegativity of the factorial majorant. -/
 private theorem coefficientBound_nonneg (k : ℕ) : 0 ≤ coefficientBound k := by
   unfold coefficientBound
   positivity
 
+/-- One-step recursion for positive weight. -/
 private theorem coefficientBound_pred {k : ℕ} (hk : 0 < k) :
     8 * coefficientBound (k - 1) = k * coefficientBound k := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
@@ -42,6 +45,7 @@ private theorem coefficientBound_pred {k : ℕ} (hk : 0 < k) :
   have h₃ : (j.factorial : ℝ) ≠ 0 := by positivity
   field_simp
 
+/-- Two-step recursion from weight two onward. -/
 private theorem coefficientBound_pred_two {k : ℕ} (hk : 2 ≤ k) :
     64 * coefficientBound (k - 2) = k * (k - 1 : ℝ) * coefficientBound k := by
   have h₁ := coefficientBound_pred (show 0 < k by omega)
@@ -49,6 +53,7 @@ private theorem coefficientBound_pred_two {k : ℕ} (hk : 2 ≤ k) :
   rw [show k - 1 - 1 = k - 2 by omega, Nat.cast_sub (show 1 ≤ k by omega), Nat.cast_one] at h₂
   linear_combination 8 * h₂ + (k - 1 : ℝ) * h₁
 
+/-- Factorial bound for normalized sigma coefficients. -/
 private theorem abs_normalizedDoubleCoeff (m n : ℕ) :
     |(normalizedDoubleCoeff m n : ℝ)| ≤ coefficientBound (weight m n) := by
   let a (m n : ℕ) := (normalizedDoubleCoeff m n : ℝ)
@@ -142,15 +147,18 @@ private theorem abs_normalizedDoubleCoeff (m n : ℕ) :
 @[expose] def sigmaInvariantsSeries (u : ℂ × ℂ × ℂ) : ℂ :=
   ∑' p : ℕ × ℕ, sigmaSeriesTerm p u
 
+/-- Product exponential majorant on a ball of radius R. -/
 private def majorantTerm (R : ℝ) (p : ℕ × ℕ) : ℝ :=
   R * (((8 ^ 2 * R ^ 5) ^ p.1 / (p.1.factorial : ℝ)) *
     ((8 ^ 3 * 2 * R ^ 7) ^ p.2 / (p.2.factorial : ℝ)))
 
+/-- Summability of the product majorant over index pairs. -/
 private theorem summable_majorantTerm (R : ℝ) : Summable (majorantTerm R) := by
   have hf := (Real.summable_pow_div_factorial (8 ^ 2 * R ^ 5)).norm
   have hg := (Real.summable_pow_div_factorial (8 ^ 3 * 2 * R ^ 7)).norm
   exact (summable_mul_of_summable_norm hf hg).mul_left R
 
+/-- Uniform term bound throughout a closed ball. -/
 private theorem norm_sigmaSeriesTerm_le {R : ℝ} (hR : 0 ≤ R) {u : ℂ × ℂ × ℂ}
     (hu : ‖u‖ ≤ R) (p : ℕ × ℕ) : ‖sigmaSeriesTerm p u‖ ≤ majorantTerm R p := by
   obtain ⟨m, n⟩ := p

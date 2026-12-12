@@ -28,6 +28,7 @@ open scoped Real Topology ContDiff InnerProductSpace ComplexConjugate
 
 namespace DLMF.WaveEquation
 
+/-- Agreement at a base point and equality of derivatives determine the radial profile. -/
 private theorem eqOn_radialInterval_of_same_deriv {f g d : ℝ → ℂ}
     (hf : ContinuousOn f RadialInterval) (hg : ContinuousOn g RadialInterval)
     (hD : ∀ r ∈ Ioo (0 : ℝ) 1, HasDerivAt f (d r) r ∧ HasDerivAt g (d r) r)
@@ -45,6 +46,7 @@ private theorem eqOn_radialInterval_of_same_deriv {f g d : ℝ → ℂ}
   apply sub_eq_zero.mp
   exact (hc' hr).trans ((hc' hr₀).symm.trans (sub_eq_zero.mpr he))
 
+/-- A prescribed flux identifies the Green image. -/
 private theorem radialGreenOperator_eq_of_flux {u p f : ℝ → ℂ} {g v : RadialL2}
     (hu : ContinuousOn u RadialInterval) (hp : ContinuousOn p RadialInterval)
     (hf : ContinuousOn f RadialInterval) (hp₀ : p 0 = 0) (hu₁ : u 1 = 0)
@@ -64,7 +66,7 @@ private theorem radialGreenOperator_eq_of_flux {u p f : ℝ → ℂ} {g v : Radi
       (r₀ := 0) ⟨le_rfl, zero_le_one⟩ (by simp [hp₀, radialPrimitive])
   have hG : EqOn (radialGreenFun g) u RadialInterval := by
     refine eqOn_radialInterval_of_same_deriv hgC
-      hu (d := fun r => -radialFlux g r) (fun r hr => ⟨radialGreenFun_hasDerivAt g hr, ?_⟩)
+      hu (d := fun r => -radialFlux g r) (fun r hr => ⟨hasDerivAt_radialGreenFun g hr, ?_⟩)
       (r₀ := 1) ⟨zero_le_one, le_rfl⟩ (by simp [hu₁, radialGreenFun])
     have hd := hU r hr
     rw [hprim (Ioo_subset_Icc_self hr), mul_neg, ← ofReal_inv, ← Complex.real_smul] at hd
@@ -73,6 +75,7 @@ private theorem radialGreenOperator_eq_of_flux {u p f : ℝ → ℂ} {g v : Radi
   filter_upwards [radialGreenOperator_ae g, hv, ae_radialVolume_mem_Icc] with r hr hvr hmem
   exact hr.trans ((hG hmem).trans hvr.symm)
 
+/-- The radial Green operator acts diagonally on a Bessel mode. -/
 private theorem radialGreenOperator_smul_besselMode {a : ℝ} (hz : besselJ 0 a = 0) :
     radialGreenOperator (((a ^ 2 : ℝ) : ℂ) • radialBesselMode a) = radialBesselMode a := by
   have hh := radialBesselFun_isRegular a
@@ -88,9 +91,11 @@ private theorem radialGreenOperator_smul_besselMode {a : ℝ} (hz : besselJ 0 a 
       radialBesselMode_ae a] with r h₁ h₂
     rw [h₁, Pi.smul_apply, h₂, smul_eq_mul]
 
+/-- Negative Laplacian in radial coordinates. -/
 private def negativeRadialLaplacian (φ : ℝ → ℂ) (r : ℝ) : ℂ :=
   -deriv (deriv φ) r - (r : ℂ)⁻¹ * deriv φ r
 
+/-- The derivative of a profile supported in a closed interval vanishes outside that interval. -/
 private theorem deriv_eqOn_radialComplement {a b : ℝ} {φ : ℝ → ℂ}
     (hs : EqOn φ 0 (Icc a b)ᶜ) : EqOn (deriv φ) 0 (Icc a b)ᶜ := by
   intro r hr
@@ -99,6 +104,7 @@ private theorem deriv_eqOn_radialComplement {a b : ℝ} {φ : ℝ → ℂ}
   rw [he.deriv_eq]
   exact deriv_const _ _
 
+/-- The negative radial Laplacian vanishes off the supporting interval. -/
 private theorem negativeRadialLaplacian_eqOn_radialComplement {a b : ℝ} {φ : ℝ → ℂ}
     (hs : EqOn φ 0 (Icc a b)ᶜ) : EqOn (negativeRadialLaplacian φ) 0 (Icc a b)ᶜ := by
   intro r hr
@@ -106,6 +112,7 @@ private theorem negativeRadialLaplacian_eqOn_radialComplement {a b : ℝ} {φ : 
     deriv_eqOn_radialComplement hs hr]
   simp
 
+/-- The negative radial Laplacian preserves smoothness away from the support endpoints. -/
 private theorem contDiff_negativeRadialLaplacian {a b : ℝ} (ha : 0 < a) {φ : ℝ → ℂ}
     (hφ : ContDiff ℝ ∞ φ) (hs : EqOn φ 0 (Icc a b)ᶜ) :
     ContDiff ℝ ∞ (negativeRadialLaplacian φ) := by
@@ -124,6 +131,7 @@ private theorem contDiff_negativeRadialLaplacian {a b : ℝ} (ha : 0 < a) {φ : 
       Complex.ofRealCLM.contDiff.contDiffAt.inv (ofReal_ne_zero.mpr hr)
     exact hdd.contDiffAt.neg.sub (hi.mul hd.contDiffAt)
 
+/-- Applying the Green operator inverts the negative radial Laplacian on smooth test profiles. -/
 private theorem radialGreenOperator_toLp_of_smooth {a b : ℝ} (hb : b < 1)
     {φ : ℝ → ℂ} (hφ : ContDiff ℝ ∞ φ) (hs : EqOn φ 0 (Icc a b)ᶜ)
     (hφL : MemLp φ 2 radialVolume) (hfL : MemLp (negativeRadialLaplacian φ) 2 radialVolume)
@@ -146,6 +154,7 @@ private theorem radialGreenOperator_toLp_of_smooth {a b : ℝ} (hb : b < 1)
     field_simp [ofReal_ne_zero.mpr hr.1.ne']
     ring
 
+/-- The negative radial Laplacian multiplies a Bessel coefficient by the squared frequency. -/
 private theorem fourierBesselCoefficient_negativeRadialLaplacian (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {a b : ℝ} (ha : 0 < a) (hb : b < 1)
     {φ : ℝ → ℂ} (hφ : ContDiff ℝ ∞ φ) (hs : EqOn φ 0 (Icc a b)ᶜ)

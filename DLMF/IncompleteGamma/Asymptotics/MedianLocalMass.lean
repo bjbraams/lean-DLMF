@@ -29,22 +29,27 @@ open scoped Real Topology
 
 namespace DLMF.Confluent.IncompleteGammaUniform
 
+/-- Divided difference of the logarithm of one plus the argument at zero. -/
 private def medianLogDiv (w : ℂ) : ℂ := dslope (fun w : ℂ => Complex.log (1 + w)) 0 w
 
+/-- Analyticity of the logarithmic divided difference at zero. -/
 private theorem analyticAt_medianLogDiv : AnalyticAt ℂ medianLogDiv 0 := by
   have h : AnalyticAt ℂ (fun w : ℂ => Complex.log (1 + w)) 0 :=
     (analyticAt_const.fun_add analyticAt_id).clog (by simp)
   exact h.dslope 0
 
+/-- The logarithmic divided difference equals one at zero. -/
 private theorem medianLogDiv_zero : medianLogDiv 0 = 1 := by
   rw [medianLogDiv, dslope_same]
   have he : HasDerivAt (fun w : ℂ => Complex.log (1 + w)) 1 0 := by
     simpa using ((hasDerivAt_id (0 : ℂ)).const_add 1).clog (by simp)
   exact he.deriv
 
+/-- Complex local density kernel for the gamma median. -/
 private def medianKernel (p : ℂ × ℂ) : ℂ :=
   Complex.exp (p.2 * (medianLogDiv (p.1 * p.2) - 1) - Complex.log (1 + p.1 * p.2))
 
+/-- Joint analyticity of the median kernel. -/
 private theorem analyticAt_medianKernel (r : ℂ) : AnalyticAt ℂ medianKernel (0, r) := by
   have h : AnalyticAt ℂ (fun p : ℂ × ℂ => p.1 * p.2) (0, r) := by fun_prop
   have hL := analyticAt_medianLogDiv.comp_of_eq h (by simp)
@@ -52,13 +57,16 @@ private theorem analyticAt_medianKernel (r : ℂ) : AnalyticAt ℂ medianKernel 
     ((analyticAt_const (v := (1 : ℂ))).fun_add h).clog (by simp)
   exact ((analyticAt_snd.fun_mul (hL.fun_sub analyticAt_const)).fun_sub hc).cexp
 
+/-- Value of the median kernel at zero. -/
 private theorem medianKernel_zero (r : ℂ) : medianKernel (0, r) = 1 := by
   simp [medianKernel, medianLogDiv_zero]
 
+/-- Local gamma mass given by a complex segment integral. -/
 private def medianLocalMassComplex (p : ℂ × ℂ) : ℂ :=
   p.2 * ∫ t : ℝ in 0..1, medianKernel (p.1, p.2 * (t : ℂ))
 
 set_option maxHeartbeats 600000 in
+/-- Analyticity of the complex local mass. -/
 private theorem analyticAt_medianLocalMassComplex (d : ℂ) :
     AnalyticAt ℂ medianLocalMassComplex (0, d) := by
   let c (t : ℝ) := min 1 (max 0 t)
@@ -106,6 +114,7 @@ theorem analyticAt_medianLocalMass (d : ℝ) : AnalyticAt ℝ medianLocalMass (0
 theorem medianLocalMass_zero (d : ℝ) : medianLocalMass (0, d) = d := by
   simp [medianLocalMass, medianLocalMassComplex, medianKernel_zero]
 
+/-- Restriction of the median kernel to real arguments. -/
 private theorem medianKernel_ofReal {a r : ℝ} (ha : 0 < a) (hr : 0 < a + r) :
     medianKernel ((a⁻¹ : ℝ), r) = ((Real.exp (a - (a - 1) * Real.log a) *
       (a + r) ^ (a - 1) * Real.exp (-(a + r)) : ℝ) : ℂ) := by
@@ -171,14 +180,19 @@ theorem medianLocalMass_eq_lowerGamma {a d : ℝ} (ha : 0 < a) (hd : 0 < a + d) 
 
 
 
+/-- Linear coefficient in the expansion of the median exponent. -/
 private def exponent₁ (r : ℝ) : ℝ := -r - r ^ 2 / 2
+/-- Quadratic coefficient in the expansion of the median exponent. -/
 private def exponent₂ (r : ℝ) : ℝ := r ^ 2 / 2 + r ^ 3 / 3
+/-- Cubic coefficient in the expansion of the median exponent. -/
 private def exponent₃ (r : ℝ) : ℝ := -r ^ 3 / 3 - r ^ 4 / 4
 
+/-- Polynomial approximation to the local median kernel. -/
 private def kernelPoly (v r : ℝ) : ℝ := 1 + v * exponent₁ r +
   v ^ 2 * (r ^ 2 + 5 * r ^ 3 / 6 + r ^ 4 / 8) +
   v ^ 3 * (-r ^ 3 - 13 * r ^ 4 / 12 - 7 * r ^ 5 / 24 - r ^ 6 / 48)
 
+/-- Bound the Taylor remainder of the logarithm at small arguments. -/
 private theorem log_small_remainder :
     (fun z : ℝ => Real.log (1 + z) - (z - z ^ 2 / 2 + z ^ 3 / 3 - z ^ 4 / 4))
       =O[𝓝 0] fun z => z ^ 5 := by
@@ -198,6 +212,7 @@ private theorem log_small_remainder :
   nlinarith [mul_nonneg (show 0 ≤ 1 - 2 * |z| by linarith) (pow_nonneg (abs_nonneg z) 5)]
 
 set_option maxHeartbeats 800000 in
+/-- Real remainder estimate for the local kernel expansion. -/
 private theorem medianKernel_real_remainder :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ v : ℝ in 𝓝[>] 0, ∀ r ∈ Icc (-1 : ℝ) 1,
       |Real.exp ((v⁻¹ - 1) * Real.log (1 + v * r) - r) - kernelPoly v r| ≤ C * v ^ 4 := by
@@ -327,6 +342,7 @@ private theorem medianKernel_real_remainder :
   simpa only [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hpos.le _), E, u, z] using h r hr
 
 
+/-- Exponential expression for the median kernel. -/
 private theorem medianKernel_eq_exp {v r : ℝ} (hv : 0 < v) (hr : 0 < 1 + v * r) :
     medianKernel (v, r) = (Real.exp ((v⁻¹ - 1) * Real.log (1 + v * r) - r) : ℂ) := by
   have hL : (r : ℂ) * medianLogDiv ((v : ℂ) * r) = (v : ℂ)⁻¹ * Complex.log (1 + (v : ℂ) * r) := by
@@ -343,6 +359,7 @@ private theorem medianKernel_eq_exp {v r : ℝ} (hv : 0 < v) (hr : 0 < 1 + v * r
   congr 1
   ring
 
+/-- Integral representation of the local mass by the exponential kernel. -/
 private theorem medianLocalMass_eq_integral_exp {v d : ℝ} (hv : 0 < v)
     (h : ∀ t ∈ uIcc 0 d, 0 < 1 + v * t) :
     medianLocalMass (v, d) = ∫ t : ℝ in 0..d, Real.exp ((v⁻¹ - 1) * Real.log (1 + v * t) - t) := by
@@ -358,10 +375,12 @@ private theorem medianLocalMass_eq_integral_exp {v d : ℝ} (hv : 0 < v)
     intervalIntegral.integral_congr fun t ht => medianKernel_eq_exp hv (h t ht)
   rw [hF, intervalIntegral.integral_ofReal, ofReal_re]
 
+/-- Primitive of the kernel polynomial vanishing at zero. -/
 private def primitivePoly (v d : ℝ) : ℝ := d + v * (-d ^ 2 / 2 - d ^ 3 / 6) +
   v ^ 2 * (d ^ 3 / 3 + 5 * d ^ 4 / 24 + d ^ 5 / 40) +
   v ^ 3 * (-d ^ 4 / 4 - 13 * d ^ 5 / 60 - 7 * d ^ 6 / 144 - d ^ 7 / 336)
 
+/-- Integrate the polynomial approximation to the kernel. -/
 private theorem integral_kernelPoly (v d : ℝ) :
     ∫ t : ℝ in 0..d, kernelPoly v t = primitivePoly v d := by
   have hd (t : ℝ) : HasDerivAt (fun t => primitivePoly v t) (kernelPoly v t) t := by
@@ -395,6 +414,7 @@ def printedOffset (v : ℝ) : ℝ := -1 / 3 + 8 / 405 * v + 184 / 25515 * v ^ 2 
 @[expose]
 def printedCenter (v : ℝ) : ℝ := -1 / 3 - 4 / 135 * v + 8 / 2835 * v ^ 2 + 16 / 8505 * v ^ 3
 
+/-- Evaluate the primitive at the stated median offset. -/
 private theorem primitivePoly_printedOffset :
     (fun v => primitivePoly v (printedOffset v) - printedCenter v) =O[𝓝 (0 : ℝ)]
       (fun v => v ^ 4) := by
@@ -415,7 +435,7 @@ private theorem primitivePoly_printedOffset :
     (fun v => (he v).symm)).congr_right (fun _ => mul_one _)
 
 /-- The printed offset is continuous. -/
-theorem printedOffset_continuous : Continuous printedOffset := by
+theorem continuous_printedOffset : Continuous printedOffset := by
   unfold printedOffset; fun_prop
 
 /-- The first printed median offset. -/
@@ -429,7 +449,7 @@ theorem medianLocalMass_printedOffset :
   have hsmall : ∀ᶠ v : ℝ in 𝓝[>] 0, v < 1 / 2 :=
     (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1 / 2)).filter_mono nhdsWithin_le_nhds
   have hp : ∀ᶠ v : ℝ in 𝓝[>] 0, |printedOffset v| < 1 := by
-    have hl := printedOffset_continuous.continuousAt.tendsto (x := 0)
+    have hl := continuous_printedOffset.continuousAt.tendsto (x := 0)
     rw [printedOffset_zero] at hl
     exact (hl.eventually (Ioo_mem_nhds (show (-1 : ℝ) < -1 / 3 by norm_num)
       (show (-1 / 3 : ℝ) < 1 by norm_num))).filter_mono nhdsWithin_le_nhds |>.mono

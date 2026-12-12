@@ -70,20 +70,26 @@ abbrev li (x : ℝ) : ℝ := DLMF.Confluent.Real.logIntegralLi x
 @[dlmf 27.12.E1]
 theorem tendsto_nthPrime_div :
     Tendsto (fun n : ℕ ↦ (nthPrime n : ℝ) / (n * Real.log n)) atTop (nhds 1) := by
-  have h := nthPrime_isEquivalent.div (IsEquivalent.refl (u := fun n : ℕ ↦ (n : ℝ) * Real.log n))
-  have h1 : Tendsto ((fun n : ℕ ↦ (n : ℝ) * Real.log n) / fun n : ℕ ↦ (n : ℝ) * Real.log n)
-      atTop (nhds 1) := by
-    refine tendsto_const_nhds.congr' ?_
+  have hz : ∀ᶠ n : ℕ in atTop, (n : ℝ) * Real.log n ≠ 0 := by
     filter_upwards [eventually_ge_atTop 2] with n hn
     have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
     have hlog : 0 < Real.log n := Real.log_pos (by linarith)
-    rw [Pi.div_apply, div_self (by positivity)]
-  exact h.symm.tendsto_nhds h1
+    positivity
+  exact (isEquivalent_iff_tendsto_one (v := fun n : ℕ ↦ (n : ℝ) * Real.log n) hz).mp
+    nthPrime_isEquivalent
 
 /-- DLMF 27.12.2 (Rosser): `p_n > n ln n`, `n = 1, 2, …`. -/
 @[dlmf 27.12.E2]
 theorem nthPrime_gt {n : ℕ} (hn : 0 < n) : (n : ℝ) * Real.log n < nthPrime n := by
   sorry
+
+/-- Rosser's bound also holds at the totalized index zero, where `nthPrime 0 = 2` and
+`0 log 0 = 0`. This is stronger than DLMF, which assumes `n > 0` in 27.12.2. -/
+@[dlmf 27.12.E2 "stronger than DLMF: includes n = 0"]
+theorem nthPrime_gt' (n : ℕ) : (n : ℝ) * Real.log n < nthPrime n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · norm_num [nthPrime, Nat.nth_prime_zero_eq_two]
+  exact nthPrime_gt hn
 
 /-- Inclusion–exclusion (sieve of Eratosthenes): the number of `1 ≤ n ≤ N` divisible by no
 prime of a set `T` of primes is `∑_{S ⊆ T} (-1)^{|S|} ⌊N/∏S⌋`. -/

@@ -15,6 +15,10 @@ import DLMF.Mathieu.Basic.SpectralExistence
 
 /-!
 # Ordered eigenvalue limits for the reflected Lamé problem
+
+A lower spectral bound and continuity of the characteristic function control the ordered
+eigenvalues. Under `k²ν(ν+1) = 4θ` as `k → 0⁺`, the transformed Lamé eigenvalue converges to the
+member of the limiting spectrum with the same number of predecessors.
 -/
 
 noncomputable section
@@ -24,12 +28,15 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- A uniform spatial bound for the absolute reflected potential at modulus `k`. -/
 private def limitPotentialBound (θ k : ℝ) : ℝ :=
   4 * |θ| * limitEllipticScale k ^ 2 + 2 * |θ|
 
+/-- The potential bound depends continuously on the modulus. -/
 private theorem continuous_limitPotentialBound (θ : ℝ) : Continuous (limitPotentialBound θ) :=
   ((continuous_limitEllipticScale.pow 2).const_mul (4 * |θ|)).add_const _
 
+/-- The characteristic cannot vanish below the negative potential bound. -/
 private theorem limitCharacteristic_ne_zero_of_lt (θ k : ℝ) (oddRight oddLeft : Bool) {a : ℝ}
     (ha : a < -limitPotentialBound θ k) : limitCharacteristic θ oddRight oddLeft k a ≠ 0 := by
   obtain ⟨h₀, h₁, hw⟩ := limitBasicSolution_initial_and_isSol θ oddRight k a
@@ -41,6 +48,7 @@ private theorem limitCharacteristic_ne_zero_of_lt (θ k : ℝ) (oddRight oddLeft
   · exact H.2
   · exact H.1
 
+/-- At vanishing modulus the ordered spectral value tends to the limit root of the same index. -/
 private theorem tendsto_nthLeast_limitSpectrum (θ : ℝ) (oddRight oddLeft : Bool) (j : ℕ)
     {z : ℝ} (hz : z ∈ limitSpectrum θ oddRight oddLeft 0)
     (hzj : (limitSpectrum θ oddRight oddLeft 0 ∩ Iio z).encard = j) :
@@ -79,6 +87,8 @@ private theorem tendsto_nthLeast_limitSpectrum (θ : ℝ) (oddRight oddLeft : Bo
   rw [Set.nthLeast_eq_of (mem_limitSpectrum_iff.mpr hf) hj, Real.dist_eq]
   exact ha
 
+/-- A modulus tending to zero from above eventually has square at most one half and lies in
+`(0,1)`. -/
 private theorem eventually_lame_modulus_small {k : ℕ → ℝ} (hk : Tendsto k atTop (𝓝[>] 0)) :
     ∀ᶠ j in atTop, 0 < k j ∧ k j < 1 ∧ k j ^ 2 ≤ 1 / 2 := by
   have h := hk.mono_right nhdsWithin_le_nhds
@@ -88,6 +98,8 @@ private theorem eventually_lame_modulus_small {k : ℕ → ℝ} (hk : Tendsto k 
   change k j < 1 / 2 at hj'
   exact ⟨hj, by linarith, by nlinarith⟩
 
+/-- Under Mathieu scaling each transformed eigenvalue tends to the corresponding ordered limit
+root. -/
 private theorem tendsto_limitEigenvalueTransform_of_mathieu {θ : ℝ} {ν k : ℕ → ℝ}
     (hk : Tendsto k atTop (𝓝[>] 0)) (hνk : ∀ j, k j ^ 2 * (ν j * (ν j + 1)) = 4 * θ)
     (oddLeft oddRight : Bool) (p : ℕ) {z : ℝ} (hz : z ∈ limitSpectrum θ oddRight oddLeft 0)

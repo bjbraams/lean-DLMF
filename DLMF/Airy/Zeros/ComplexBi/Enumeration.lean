@@ -442,7 +442,7 @@ theorem ComplexBiZeros.differentiableAt_inverseZeta {u : ℂ} (hu : u.im < 0) :
   exact ((differentiableAt_id.const_mul _).clog hs)
 
 /-- The normalized `Bi` is holomorphic on the lower half-plane. -/
-theorem ComplexBiZeros.normalizedBi_differentiableOn : DifferentiableOn ℂ
+theorem ComplexBiZeros.differentiableOn_normalizedBi : DifferentiableOn ℂ
     ComplexBiZeros.normalizedBi {u | u.im < 0} := by
   intro u hu
   have hL := ComplexBiZeros.differentiableAt_inverseZeta hu
@@ -454,7 +454,7 @@ theorem ComplexBiZeros.normalizedBi_differentiableOn : DifferentiableOn ℂ
       ((differentiableAt_id.div_const _).cexp))
 
 /-- The normalized `Bi'` is holomorphic on the lower half-plane. -/
-theorem ComplexBiZeros.normalizedBiDeriv_differentiableOn : DifferentiableOn ℂ
+theorem ComplexBiZeros.differentiableOn_normalizedBiDeriv : DifferentiableOn ℂ
     ComplexBiZeros.normalizedBiDeriv {u | u.im < 0} := by
   intro u hu
   have hL := ComplexBiZeros.differentiableAt_inverseZeta hu
@@ -739,7 +739,7 @@ theorem airyBi_infinite_complex_zeros :
     · exact h
     · exact absurd h (Real.sqrt_pos.mpr Real.pi_pos).ne'
   refine ComplexBiZeros.zero_near (by norm_num [abs_of_neg])
-      ComplexBiZeros.normalizedBi_differentiableOn
+      ComplexBiZeros.differentiableOn_normalizedBi
     (fun η hη => ComplexBiZeros.small_ai hη) (fun η hη => ComplexBiZeros.small_ai hη)
     (fun u hu0 hu => ComplexBiZeros.normalizedBi_eq hu0 hu) ?_
   rw [ComplexBiZeros.center, exp_sub, ← ofReal_exp, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
@@ -792,7 +792,7 @@ theorem airyBiDeriv_infinite_complex_zeros :
     · exact h
     · exact absurd h (Real.sqrt_pos.mpr Real.pi_pos).ne'
   refine ComplexBiZeros.zero_near (c := -(I / 2)) (by norm_num [abs_of_pos])
-      ComplexBiZeros.normalizedBiDeriv_differentiableOn
+      ComplexBiZeros.differentiableOn_normalizedBiDeriv
     (fun η hη => ComplexBiZeros.small_aiDeriv hη) (fun η hη => ComplexBiZeros.small_aiDeriv hη)
     (fun u hu0 hu => by rw [ComplexBiZeros.normalizedBiDeriv_eq hu0 hu]; ring) ?_
   rw [ComplexBiZeros.center, exp_sub, ← ofReal_exp, Real.exp_log (by norm_num : (0 : ℝ) < 2)]

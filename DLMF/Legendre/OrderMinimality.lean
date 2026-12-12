@@ -41,6 +41,7 @@ namespace DegreeRatio
 
 open DLMF.Hypergeometric Finset
 
+/-- Natural shifts eventually lie in the right half-plane. -/
 private lemma eventually_re_pos (c : ℂ) :
     ∀ᶠ n : ℕ in atTop, 0 < ((n : ℂ) + c).re := by
   filter_upwards [(tendsto_natCast_atTop_atTop :
@@ -50,6 +51,7 @@ private lemma eventually_re_pos (c : ℂ) :
   simp only [add_re, natCast_re]
   linarith
 
+/-- The right half-plane contains no nonpositive integer. -/
 private lemma ne_neg_nat_of_re_pos {c : ℂ} (hc : 0 < c.re) (k : ℕ) :
     c ≠ -(k : ℂ) := by
   intro h
@@ -57,6 +59,7 @@ private lemma ne_neg_nat_of_re_pos {c : ℂ} (hc : 0 < c.re) (k : ℕ) :
   simp only [neg_re, natCast_re] at hh
   linarith [Nat.cast_nonneg (α := ℝ) k]
 
+/-- Limit of the quotient of two shifted indices. -/
 private lemma tendsto_shift_div (b c : ℂ) :
     Tendsto (fun n : ℕ => ((n : ℂ) + b) / ((n : ℂ) + c)) atTop (𝓝 1) := by
   have hb : Tendsto (fun n : ℕ => 1 + b / (n : ℂ)) atTop (𝓝 1) := by
@@ -78,6 +81,7 @@ private lemma tendsto_shift_div (b c : ℂ) :
   change (1 + b / (n : ℂ)) / (1 + c / (n : ℂ)) = _
   field_simp [h₀, hden, h']
 
+/-- Eventual norm estimate for a quotient of shifted indices. -/
 private lemma eventually_norm_shift_div_le (b c : ℂ) {q : ℝ} (hq : 1 < q) :
     ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,
       ‖((n : ℂ) + b + k) / ((n : ℂ) + c + k)‖ ≤ q := by
@@ -112,6 +116,7 @@ private lemma eventually_norm_shift_div_le (b c : ℂ) {q : ℝ} (hq : 1 < q) :
       linarith)
   linarith
 
+/-- Limit of a quotient of shifted rising factorials. -/
 private lemma tendsto_pochhammer_ratio (b c : ℂ) (k : ℕ) :
     Tendsto (fun n : ℕ => pochhammer ((n : ℂ) + b) k / pochhammer ((n : ℂ) + c) k)
       atTop (𝓝 1) := by
@@ -121,6 +126,7 @@ private lemma tendsto_pochhammer_ratio (b c : ℂ) (k : ℕ) :
     have h := ih.mul (tendsto_shift_div (b + k) (c + k))
     simpa only [pochhammer_succ, mul_div_mul_comm, add_assoc, one_mul] using h
 
+/-- Norm bound for the rising factorial quotient. -/
 private lemma norm_pochhammer_ratio_le (b c : ℂ) {q : ℝ} (hq : 1 < q) :
     ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,
       ‖pochhammer ((n : ℂ) + b) k / pochhammer ((n : ℂ) + c) k‖ ≤ q ^ k := by
@@ -131,12 +137,14 @@ private lemma norm_pochhammer_ratio_le (b c : ℂ) {q : ℝ} (hq : 1 < q) :
     rw [pochhammer_succ, pochhammer_succ, mul_div_mul_comm, norm_mul, pow_succ]
     exact mul_le_mul ih (hn k) (norm_nonneg _) (pow_nonneg (by linarith) _)
 
+/-- Express a term of the Gauss series using the rising factorial quotient. -/
 private lemma gauss_term_eq_pochhammer_ratio (a b c z : ℂ) (k : ℕ) :
     gaussHypergeometricCoeff a b c k * z ^ k =
       (pochhammer a k / k.factorial * z ^ k) * (pochhammer b k / pochhammer c k) := by
   simp only [gaussHypergeometricCoeff, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Limit of the Gauss function under parameter shifts. -/
 private lemma tendsto_gauss_of_shift (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1) :
     Tendsto (fun n : ℕ => ₂F₁ a ((n : ℂ) + b) ((n : ℂ) + c) z)
       atTop (𝓝 ((1 - z) ^ (-a))) := by
@@ -167,14 +175,17 @@ private lemma tendsto_gauss_of_shift (a b c : ℂ) {z : ℂ} (hz : ‖z‖ < 1) 
       Real.norm_of_nonneg (by linarith : 0 ≤ q)]
     ring
 
+/-- Gamma of a shifted index is eventually nonzero. -/
 private lemma eventually_gamma_shift_ne_zero (c : ℂ) :
     ∀ᶠ n : ℕ in atTop, Gamma ((n : ℂ) + c) ≠ 0 :=
   (eventually_re_pos c).mono fun _ h => Gamma_ne_zero (ne_neg_nat_of_re_pos h)
 
+/-- A shifted natural index is eventually nonzero. -/
 private lemma eventually_shift_ne_zero (c : ℂ) :
     ∀ᶠ n : ℕ in atTop, (n : ℂ) + c ≠ 0 := (eventually_re_pos c).mono fun _ h =>
   fun he => by rw [he, zero_re] at h; exact lt_irrefl _ h
 
+/-- Eventual recurrence for the quotient of shifted Gamma factors. -/
 private lemma eventually_gamma_quotient_succ (b c : ℂ) :
     ∀ᶠ n : ℕ in atTop,
       Gamma (((n + 1 : ℕ) : ℂ) + b) / Gamma (((n + 1 : ℕ) : ℂ) + c) =
@@ -184,6 +195,7 @@ private lemma eventually_gamma_quotient_succ (b c : ℂ) :
     show (((n + 1 : ℕ) : ℂ) + c) = ((n : ℂ) + c) + 1 by push_cast; ring,
     Gamma_add_one _ hn, Gamma_add_one _ hm, mul_div_mul_comm]
 
+/-- Represent the second-kind function at hyperbolic cosine by a Gauss function. -/
 private lemma q_cosh_as_gauss (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     let w : ℂ := Real.exp (-2 * ξ)
     ∀ᶠ n : ℕ in atTop,
@@ -212,6 +224,7 @@ private lemma q_cosh_as_gauss (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
   rw [show (n : ℂ) + ν + μ + 1 = (n : ℂ) + (ν + μ + 1) by ring]
   ring
 
+/-- Limit and eventual nonvanishing for the normalized second-kind sequence. -/
 private lemma tendsto_q_and_eventually_nonzero (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     Tendsto (fun n : ℕ => associatedQ ((n : ℂ) + ν + 1) μ (Real.cosh ξ) /
       associatedQ ((n : ℂ) + ν) μ (Real.cosh ξ)) atTop (𝓝 (cexp (-(ξ : ℂ)))) ∧
@@ -274,6 +287,7 @@ private lemma tendsto_q_and_eventually_nonzero (ν μ : ℂ) {ξ : ℝ} (hξ : 0
   rw [hs, hn, hEs, hGs]
   field_simp [hK, hE n, hg, hf]
 
+/-- Eventual regularity of shifted second-kind parameters. -/
 private lemma eventually_legendreQRegular_shift (ν μ : ℂ) :
     ∀ᶠ n : ℕ in atTop, LegendreQRegular ((n : ℂ) + ν) μ := by
   filter_upwards [eventually_re_pos (ν + μ + 1)] with n hn
@@ -281,6 +295,7 @@ private lemma eventually_legendreQRegular_shift (ν μ : ℂ) :
   apply ne_neg_nat_of_re_pos hn k
   linear_combination hk
 
+/-- Limit of the degree recurrence ratio via the Casoratian. -/
 private lemma tendsto_ratio_degree_casoratian (ν μ : ℂ) :
     let W (n : ℕ) := cexp (μ * π * I) *
       (Gamma ((n : ℂ) + (ν + μ + 1)) / Gamma ((n : ℂ) + (ν - μ + 2)))
@@ -301,6 +316,7 @@ private lemma tendsto_ratio_degree_casoratian (ν μ : ℂ) :
     ring
   rw [he, mul_div_cancel_right₀ _ hn]
 
+/-- Consecutive first-kind ratio limit at a hyperbolic cosine. -/
 private lemma tendsto_p_ratio_cosh (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     let P (n : ℕ) := associatedP ((n : ℂ) + ν) μ (Real.cosh ξ)
     Tendsto (fun n : ℕ => P (n + 1) / P n) atTop (𝓝 (cexp (ξ : ℂ))) ∧
@@ -411,6 +427,7 @@ private lemma tendsto_p_ratio_cosh (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     P (n + 1) / P n
   field_simp [hn, hs, hpn]
 
+/-- Limit of the second-kind to first-kind quotient at a hyperbolic cosine. -/
 private lemma tendsto_q_div_p_cosh (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     Tendsto (fun n : ℕ => associatedQ ((n : ℂ) + ν) μ (Real.cosh ξ) /
       associatedP ((n : ℂ) + ν) μ (Real.cosh ξ)) atTop (𝓝 0) := by
@@ -503,6 +520,7 @@ namespace OrderRatio
 
 open DegreeRatio DLMF.Hypergeometric
 
+/-- Nonvanishing of Gamma after adding an integral order to a nonintegral degree. -/
 private lemma gamma_add_order_ne_zero (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n) (n : ℕ) :
     Gamma ((n : ℂ) + ν + 1) ≠ 0 := by
   apply Gamma_ne_zero
@@ -511,6 +529,7 @@ private lemma gamma_add_order_ne_zero (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n) (
   push_cast
   linear_combination hk
 
+/-- Nonvanishing of Gamma after subtracting an integral order from a nonintegral degree. -/
 private lemma gamma_sub_order_ne_zero (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n) (n : ℕ) :
     Gamma (ν - n + 1) ≠ 0 := by
   apply Gamma_ne_zero
@@ -519,6 +538,7 @@ private lemma gamma_sub_order_ne_zero (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n) (
   push_cast
   linear_combination hk
 
+/-- An integral order shift of a nonintegral degree avoids the Gamma poles. -/
 private lemma shift_sub_order_ne_neg_nat (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n) (n k : ℕ) :
     ν - n + 1 ≠ -(k : ℂ) := by
   intro hk
@@ -526,11 +546,13 @@ private lemma shift_sub_order_ne_neg_nat (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n
   push_cast
   linear_combination hk
 
+/-- Infer eventual nonvanishing from a nonzero quotient limit. -/
 private lemma eventually_ne_zero_of_ratio {f : ℕ → ℂ} {r : ℂ}
     (hr : r ≠ 0) (h : Tendsto (fun n => f (n + 1) / f n) atTop (𝓝 r)) :
     ∀ᶠ n in atTop, f n ≠ 0 :=
   (h.eventually_ne hr).mono fun n hn hf => hn (by rw [hf, div_zero])
 
+/-- Scaled consecutive-order ratio limit for associated Q at exterior real arguments. -/
 private theorem tendsto_associatedQ_order_ratio_div_aux (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n)
     {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedQ ν (m + 1) z / associatedQ ν m z / m)
@@ -611,6 +633,7 @@ private theorem tendsto_associatedQ_order_ratio_div_aux (ν : ℂ) (hν : ∀ n 
   field_simp [hK, show E m ≠ 0 from Complex.exp_ne_zero _, hGm, hne,
     Nat.cast_ne_zero.mpr hm.ne', hp]
 
+/-- Limit of the quotient involving a negative index shift. -/
 private lemma tendsto_negative_shift_div (ν : ℂ) :
     Tendsto (fun m : ℕ => (ν - (m : ℂ)) / (m : ℂ)) atTop (𝓝 (-1)) := by
   have h := (tendsto_const_div_atTop_nhds_zero_nat ν).sub_const 1
@@ -619,6 +642,7 @@ private lemma tendsto_negative_shift_div (ν : ℂ) :
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with m hm
   rw [sub_div, div_self (Nat.cast_ne_zero.mpr hm.ne')]
 
+/-- Ratio of gauge factors at a real exterior argument. -/
 private lemma gauge_ratio_of_real {z : ℝ} (hz : 1 < z) :
     cexp ((log ((z : ℂ) - 1) - log ((z : ℂ) + 1)) / 2) =
       (z - 1) / (Real.sqrt (z ^ 2 - 1) : ℂ) := by
@@ -649,6 +673,7 @@ private lemma gauge_ratio_of_real {z : ℝ} (hz : 1 < z) :
     exact (sq_eq_sq₀ (Real.exp_pos _).le hh).mp (hD.trans hd.symm)
   rw [hL, ← Complex.ofReal_exp, he, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_one]
 
+/-- Scaled consecutive-order ratio limit for associated P at exterior real arguments. -/
 private theorem tendsto_associatedP_order_ratio_div_aux (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n)
     {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedP ν (m + 1) z / associatedP ν m z / m)
@@ -767,6 +792,7 @@ private theorem tendsto_associatedP_order_ratio_div_aux (ν : ℂ) (hν : ∀ n 
   push_cast
   ring
 
+/-- Large-order limit of the quotient of associated P and associated Q. -/
 private theorem tendsto_associatedP_div_associatedQ_order_aux (ν : ℂ)
     (hν : ∀ n : ℤ, ν ≠ n) {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedP ν m z / associatedQ ν m z) atTop (𝓝 0) := by

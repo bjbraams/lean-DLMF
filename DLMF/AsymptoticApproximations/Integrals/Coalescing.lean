@@ -23,7 +23,7 @@ of variable of Chester, Friedman and Ursell.
 * `bleistein_quadratic`: `p(α,t) = ½w² - aw + b` (DLMF 2.3.25) with `a = bleisteinA p α`,
   `b = bleisteinB p α` (2.3.26) and `w = bleisteinW p α t` (2.3.27).
 * `bleisteinW_zero`, `bleisteinW_self`: `t = 0` corresponds to `w = 0` and `t = α` to `w = a`.
-* `bleisteinW_hasDerivAt`, `bleisteinW_hasDerivAt_self`, `bleisteinW_hasDerivAt_self'`: the
+* `hasDerivAt_bleisteinW`, `bleisteinW_hasDerivAt_self`, `bleisteinW_hasDerivAt_self'`: the
   derivative 2.3.28 and regularity of `t ↦ w`.
 * `bleistein_transform`, `bleistein_transform'`: the transformation 2.3.24, 2.3.29–2.3.30.
 * `bleistein_uniform`: Bleistein's uniform expansion (DLMF 2.3.31–2.3.33).
@@ -83,7 +83,7 @@ theorem bleisteinW_self : bleisteinW p α α = bleisteinA p α := by
 /-- DLMF 2.3.28: for `t ≠ α` with `p(α, t) > p(α, α)` and `p(α, ·)` differentiable at `t`,
 `dw/dt = ± (2p(α,t) - 2p(α,α))^{-1/2} ∂p(α,t)/∂t`, upper sign for `t > α`. -/
 @[dlmf 2.3.E28]
-theorem bleisteinW_hasDerivAt {p' : ℝ} (hd : HasDerivAt (p α) p' t) (hpt : p α α < p α t)
+theorem hasDerivAt_bleisteinW {p' : ℝ} (hd : HasDerivAt (p α) p' t) (hpt : p α α < p α t)
     (hne : t ≠ α) :
     HasDerivAt (bleisteinW p α) ((if α < t then 1 else -1) * p' /
       Real.sqrt (2 * p α t - 2 * p α α)) t := by

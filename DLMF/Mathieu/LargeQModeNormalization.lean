@@ -167,7 +167,7 @@ private theorem integral_approximateWave_sq_cutoff (m : ℕ) {h : ℝ} (hh : 0 <
   have hg : ContinuousOn g (coordinate h '' uIcc 0 (cutoff h)) :=
     (((waveApproximation m h⁻¹).continuous.pow 2).continuousOn.mul hJac).mono hRange
   have H := intervalIntegral.integral_comp_mul_deriv'
-    (fun x _ => coordinate_hasDerivAt hh x) (by fun_prop) hg
+    (fun x _ => hasDerivAt_coordinate hh x) (by fun_prop) hg
   rw [coordinate_zero, coordinate_cutoff hh] at H
   refine Eq.trans ?_ H
   apply intervalIntegral.integral_congr
@@ -401,7 +401,7 @@ private theorem approximateNormSq_sub_weighted_isBigO (m : ℕ) :
   let f (y : ℝ) := q y ^ 2 * jacobian t y
   let w := weightedWaveSq m t
   have hCtn : Continuous (approximateWave m h) := q.continuous.comp
-    (continuous_iff_continuousAt.mpr fun x => (coordinate_hasDerivAt hh' x).continuousAt)
+    (continuous_iff_continuousAt.mpr fun x => (hasDerivAt_coordinate hh' x).continuousAt)
   have hc : ∫ x in (0 : ℝ)..length h, approximateWave m h x ^ 2 =
       (∫ y in (0 : ℝ)..Real.sqrt h, f y) +
       (∫ x in cutoff h..length h, approximateWave m h x ^ 2) := by

@@ -24,9 +24,11 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Multiplicity weight one at the periodic zero mode and two elsewhere. -/
 private def hillFreeModeWeight (b : Bool) (n : ℕ) : ℕ :=
   if b = false ∧ n = 0 then 1 else 2
 
+/-- Each free eigenvalue has its prescribed mode weight. -/
 private theorem hillFreeMultiplicity_level (b : Bool) (n : ℕ) :
     hillEigenMultiplicity (fun _ : ℝ => 0) (hillSign b) (hillFreeLevel b n) =
       hillFreeModeWeight b n := by
@@ -40,9 +42,11 @@ private theorem hillFreeMultiplicity_level (b : Bool) (n : ℕ) :
       omega
     · simp [hillFreeFrequency]
 
+/-- Number of free modes preceding level n within a multiplier class. -/
 private def hillFreePreviousCount (b : Bool) (n : ℕ) : ℕ :=
   if b then 2 * n else 2 * n - 1
 
+/-- Summing the preceding weights gives the free mode count. -/
 private theorem sum_range_hillFreeModeWeight (b : Bool) (n : ℕ) :
     ∑ j ∈ Finset.range n, hillFreeModeWeight b j = hillFreePreviousCount b n := by
   cases b
@@ -56,6 +60,7 @@ private theorem sum_range_hillFreeModeWeight (b : Bool) (n : ℕ) :
       omega
   · simp [hillFreeModeWeight, hillFreePreviousCount, Nat.mul_comm]
 
+/-- Count all free eigenvalues strictly below the selected level with multiplicity. -/
 private theorem hillFreeCount_before (b : Bool) (n : ℕ) :
     (∑ᶠ t ∈ Iio (hillFreeLevel b n),
       hillEigenMultiplicity (fun _ : ℝ => 0) (hillSign b) t) = hillFreePreviousCount b n := by
@@ -77,6 +82,7 @@ private theorem hillFreeCount_before (b : Bool) (n : ℕ) :
     Finset.sum_image (hillFreeLevel_strictMono b).injective.injOn]
   simp only [hillFreeMultiplicity_level, sum_range_hillFreeModeWeight]
 
+/-- Identify the free eigenvalue at an index in a multiplicity block. -/
 private theorem hillFreeValue_index {b : Bool} {j n : ℕ}
     (hbefore : hillFreePreviousCount b j ≤ n)
     (hafter : n < hillFreePreviousCount b j + hillFreeModeWeight b j) :
@@ -89,6 +95,7 @@ private theorem hillFreeValue_index {b : Bool} {j n : ℕ}
   · rwa [hillFreeCount_before]
   · rwa [hillFreeCount_before, hillFreeMultiplicity_level]
 
+/-- Periodic free eigenvalue at index n from level (n + 1)/2. -/
 private theorem hillFreeValue_periodic (n : ℕ) :
     hillValue (fun _ : ℝ => 0) (false, n) = hillFreeLevel false ((n + 1) / 2) := by
   apply hillFreeValue_index
@@ -97,6 +104,7 @@ private theorem hillFreeValue_periodic (n : ℕ) :
   · simp only [hillFreePreviousCount, hillFreeModeWeight, Bool.false_eq_true, ite_false, true_and]
     split_ifs <;> omega
 
+/-- Antiperiodic free eigenvalue at index n from level n/2. -/
 private theorem hillFreeValue_antiperiodic (n : ℕ) :
     hillValue (fun _ : ℝ => 0) (true, n) = hillFreeLevel true (n / 2) := by
   apply hillFreeValue_index
@@ -106,6 +114,7 @@ private theorem hillFreeValue_antiperiodic (n : ℕ) :
       false_and, ite_false]
     omega
 
+/-- Interlacing of free periodic and antiperiodic eigenvalues. -/
 private theorem hillFreeValue_interlace (k : ℕ) :
     hillValue (fun _ : ℝ => 0) (false, 2 * k) < hillValue (fun _ : ℝ => 0) (true, 2 * k) ∧
       hillValue (fun _ : ℝ => 0) (true, 2 * k + 1) <

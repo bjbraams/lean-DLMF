@@ -28,6 +28,7 @@ open scoped Real Topology ContDiff ENNReal
 
 namespace DLMF.WaveEquation
 
+/-- Continuous data have finite radial power norm. -/
 private theorem memLp_radialVolume_of_continuous {E : Type*} [NormedAddCommGroup E]
     {f : ℝ → E} (hf : Continuous f) (p : ℝ≥0∞) : MemLp f p radialVolume := by
   have : IsFiniteMeasure radialVolume := radialVolume_isFiniteMeasure
@@ -36,6 +37,7 @@ private theorem memLp_radialVolume_of_continuous {E : Type*} [NormedAddCommGroup
   exact MemLp.of_bound hf.aestronglyMeasurable C
     (ae_radialVolume_mem_Icc.mono (fun x hx => hC x hx))
 
+/-- The real radial integral has density equal to the radius. -/
 private theorem integral_radialVolume_eq_interval_real (f : ℝ → ℝ) :
     (∫ x, f x ∂radialVolume) = ∫ x in (0 : ℝ)..1, x * f x := by
   have h := integral_radialVolume_eq_interval (fun x => (f x : ℂ))
@@ -43,6 +45,7 @@ private theorem integral_radialVolume_eq_interval_real (f : ℝ → ℝ) :
   simpa only [← Complex.ofReal_mul, integral_complex_ofReal, intervalIntegral.integral_ofReal]
     using h
 
+/-- At positive time the radial heat profile is smooth in space. -/
 private theorem contDiff_radialHeatSlice_space (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume)
     {t : ℝ} (ht : 0 < t) : ContDiff ℝ ∞ (fun r => radialHeatSeries j Φ r t) := by
@@ -52,6 +55,7 @@ private theorem contDiff_radialHeatSlice_space (j : ℕ → ℝ)
     (isOpen_radialPositiveTimes.mem_nhds (show (r, t) ∈ radialPositiveTimes from ht))
   exact hU.comp r (contDiffAt_id.prodMk contDiffAt_const)
 
+/-- The time derivative of a heat slice is the vertical directional derivative. -/
 private theorem hasDerivAt_radialHeatSlice_time (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume)
     (r : ℝ) {t : ℝ} (ht : 0 < t) :
@@ -62,6 +66,7 @@ private theorem hasDerivAt_radialHeatSlice_time (j : ℕ → ℝ)
   exact (hU.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt t
     ((hasDerivAt_const t r).prodMk (hasDerivAt_id t))
 
+/-- The time derivative is continuous on the heat region. -/
 private theorem continuousOn_deriv_radialHeatSlice_time (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume) :
     ContinuousOn (fun p : ℝ × ℝ => deriv (radialHeatSeries j Φ p.1) p.2)
@@ -71,6 +76,7 @@ private theorem continuousOn_deriv_radialHeatSlice_time (j : ℕ → ℝ)
   have he := hU.clm_apply (continuousOn_const (c := ((0, 1) : ℝ × ℝ)))
   exact he.congr fun p hp => (hasDerivAt_radialHeatSlice_time j hj Φ hΦ p.1 hp).deriv
 
+/-- The real part of the radial derivative agrees with the real flux expression. -/
 private theorem radialHeatSeries_re_flux_eq (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume)
     {r t : ℝ} (hr : 0 ≤ r) (ht : 0 < t) :
@@ -84,8 +90,9 @@ private theorem radialHeatSeries_re_flux_eq (j : ℕ → ℝ)
     field_simp [hr.ne']
     ring
   · subst r
-    simp [deriv_radialHeatSeries_zero j hj Φ hΦ ht]
+    simp [deriv_radialHeatSeries_zero j Φ (t := t)]
 
+/-- The squared distance to a nonnegative value bounds the negative penalty. -/
 private theorem negativePenalty_le_sq_sub_of_nonneg (x y : ℝ) (hy : 0 ≤ y) :
     negativePenalty x ≤ (x - y) ^ 2 := by
   by_cases hx : 0 ≤ x
@@ -94,6 +101,7 @@ private theorem negativePenalty_le_sq_sub_of_nonneg (x y : ℝ) (hy : 0 ≤ y) :
   · have hh := mul_nonneg (neg_nonneg.mpr (le_of_not_ge hx)) hy
     exact (negativePenalty_le_sq x).trans (by nlinarith [sq_nonneg y])
 
+/-- The negative energy of the affine real profile tends to zero for nonnegative initial data. -/
 private theorem tendsto_radialNegativeEnergy_of_affine_re (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume)
     (c a : ℝ) (hΦ₀ : ∀ᵐ r ∂radialVolume, 0 ≤ c + a * (Φ r).re) :
@@ -134,6 +142,7 @@ private theorem tendsto_radialNegativeEnergy_of_affine_re (j : ℕ → ℝ)
         rw [← sq_abs ((U r t - Φ r).re)]
         exact pow_le_pow_left₀ (abs_nonneg _) (abs_re_le_norm _) 2
 
+/-- An initially nonnegative affine real profile stays nonnegative. -/
 private theorem radialHeatSeries_affine_re_nonneg_at (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) (Φ : ℝ → ℂ) (hΦ : MemLp Φ 2 radialVolume)
     (c a : ℝ) (hc : 0 ≤ c) (hΦ₀ : ∀ᵐ r ∂radialVolume, 0 ≤ c + a * (Φ r).re)

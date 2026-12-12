@@ -176,15 +176,18 @@ namespace Verblunsky
 
 open Set
 
+/-- Sequence of monic polynomials constructed from prescribed Verblunsky coefficients. -/
 private def monicPolynomial (a : ℕ → ℂ) : ℕ → ℂ[X]
   | 0 => 1
   | n + 1 => X * monicPolynomial a n -
       C (star (a n)) * reflectedPolynomial n (monicPolynomial a n)
 
+/-- Szegő recurrence for the constructed polynomials. -/
 private theorem monicPolynomial_succ (a : ℕ → ℂ) (n : ℕ) :
     monicPolynomial a (n + 1) = X * monicPolynomial a n -
       C (star (a n)) * reflectedPolynomial n (monicPolynomial a n) := rfl
 
+/-- The nth polynomial is monic of degree n. -/
 private theorem isMonicOfDegree_monicPolynomial (a : ℕ → ℂ) (n : ℕ) :
     IsMonicOfDegree (monicPolynomial a n) n := by
   induction n with
@@ -197,17 +200,20 @@ private theorem isMonicOfDegree_monicPolynomial (a : ℕ → ℂ) (n : ℕ) :
     exact hX.sub ((natDegree_C_mul_le _ _).trans_lt
       ((natDegree_reflectedPolynomial_le _ _).trans_lt (Nat.lt_succ_self _)))
 
+/-- The reflected polynomial of a monic polynomial has constant term one. -/
 private theorem reflectedPolynomial_monicPolynomial_zero (a : ℕ → ℂ) (n : ℕ) :
     (reflectedPolynomial n (monicPolynomial a n)).eval 0 = 1 := by
   rw [reflectedPolynomial_eval_zero]
   have h := isMonicOfDegree_monicPolynomial a n
   rw [(isMonicOfDegree_iff _ _).mp h |>.2, star_one]
 
+/-- The constructed sequence recovers the prescribed Verblunsky coefficients. -/
 private theorem verblunskyCoefficient_monicPolynomial (a : ℕ → ℂ) :
     verblunskyCoefficient (monicPolynomial a) = a := by
   funext n
   simp [verblunskyCoefficient_def, monicPolynomial_succ, reflectedPolynomial_monicPolynomial_zero]
 
+/-- Reflected Szegő recurrence for the constructed sequence. -/
 private theorem reflectedPolynomial_monicPolynomial_succ (a : ℕ → ℂ) (n : ℕ) :
     reflectedPolynomial (n + 1) (monicPolynomial a (n + 1)) =
       reflectedPolynomial n (monicPolynomial a n) - C (a n) * X * monicPolynomial a n := by
@@ -217,6 +223,7 @@ private theorem reflectedPolynomial_monicPolynomial_succ (a : ℕ → ℂ) (n : 
     reflectedPolynomial_reflectedPolynomial h.natDegree_eq.le, map_neg]
   ring
 
+/-- Inverse relation recovering the preceding polynomial up to multiplication by X. -/
 private theorem inverse_monicPolynomial_succ (a : ℕ → ℂ) (n : ℕ) :
     C (1 - ((‖a n‖ ^ 2 : ℝ) : ℂ)) * X * monicPolynomial a n =
       monicPolynomial a (n + 1) + C (star (a n)) *
@@ -225,6 +232,7 @@ private theorem inverse_monicPolynomial_succ (a : ℕ → ℂ) (n : ℕ) :
     IsUnitCircleOP.norm_sq_eq_mul_star, map_mul]
   ring
 
+/-- Disk contraction inequality for the numerator and denominator of the Szegő recursion. -/
 private theorem norm_sub_star_le_norm_one_sub_mul {a w : ℂ} (ha : ‖a‖ ≤ 1) (hw : ‖w‖ ≤ 1) :
     ‖w - star a‖ ≤ ‖1 - a * w‖ := by
   have h : ‖1 - a * w‖ ^ 2 - ‖w - star a‖ ^ 2 = (1 - ‖a‖ ^ 2) * (1 - ‖w‖ ^ 2) := by
@@ -236,6 +244,7 @@ private theorem norm_sub_star_le_norm_one_sub_mul {a w : ℂ} (ha : ‖a‖ ≤ 
   have hW : 0 ≤ 1 - ‖w‖ ^ 2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hw) (norm_nonneg w)]
   nlinarith [mul_nonneg hA hW, norm_nonneg (w - star a), norm_nonneg (1 - a * w)]
 
+/-- On the closed disk the reflected polynomial is nonzero and dominates the original in norm. -/
 private theorem eval_reflectedPolynomial_ne_and_norm_monicPolynomial_le
     {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1) (n : ℕ) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     let P := monicPolynomial a n
@@ -274,9 +283,11 @@ private theorem eval_reflectedPolynomial_ne_and_norm_monicPolynomial_le
       (norm_sub_star_le_norm_one_sub_mul (ha n).le hw) (norm_nonneg R)⟩
 
 
+/-- Bernstein density associated with the nth monic polynomial on the unit circle. -/
 private def bernsteinDensity (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℝ :=
   (‖(monicPolynomial a n).eval z‖ ^ 2)⁻¹
 
+/-- The constructed monic polynomials have no zeros on the unit circle. -/
 private theorem eval_monicPolynomial_ne_of_norm_eq_one {a : ℕ → ℂ}
     (ha : ∀ n : ℕ, ‖a n‖ < 1) (n : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
     (monicPolynomial a n).eval z ≠ 0 := by
@@ -285,6 +296,7 @@ private theorem eval_monicPolynomial_ne_of_norm_eq_one {a : ℕ → ℂ}
     (isMonicOfDegree_monicPolynomial a n).natDegree_eq.le hz] at H
   exact star_ne_zero.mp (right_ne_zero_of_mul H)
 
+/-- The Bernstein density is integrable around the unit circle. -/
 private theorem circleIntegrable_bernsteinDensity {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1) (n : ℕ) :
     CircleIntegrable (bernsteinDensity a n) 0 1 := by
   refine ContinuousOn.circleIntegrable zero_le_one ?_
@@ -294,13 +306,16 @@ private theorem circleIntegrable_bernsteinDensity {a : ℕ → ℂ} (ha : ∀ n 
     by fun_prop).continuousWithinAt).inv₀ (pow_ne_zero _ (norm_ne_zero_iff.mpr
       (eval_monicPolynomial_ne_of_norm_eq_one ha n hz')))
 
+/-- Measure on the circle with Bernstein density. -/
 private def bernsteinMeasure (a : ℕ → ℂ) (n : ℕ) : Measure Circle :=
   TauCeti.circleDensityMeasure (bernsteinDensity a n)
 
+/-- The Bernstein measure has finite mass. -/
 private theorem isFiniteMeasure_bernsteinMeasure {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1)
     (n : ℕ) : IsFiniteMeasure (bernsteinMeasure a n) :=
   TauCeti.isFiniteMeasure_circleDensityMeasure (circleIntegrable_bernsteinDensity ha n)
 
+/-- The top monic polynomial has squared norm one for its Bernstein measure. -/
 private theorem bernstein_integ_top {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1)
     (n : ℕ) :
     (∫ z : Circle, ‖(monicPolynomial a n).eval (z : ℂ)‖ ^ 2 ∂(bernsteinMeasure a n)) = 1 := by
@@ -317,6 +332,7 @@ private theorem bernstein_integ_top {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n�
     exact inv_mul_cancel₀ (pow_ne_zero _ (norm_ne_zero_iff.mpr H))
   rw [Real.circleAverage_congr_sphere hh, Real.circleAverage_const]
 
+/-- The top monic polynomial is orthogonal to lower monomials for its Bernstein measure. -/
 private theorem bernstein_integ_monomial_top {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1)
     {n j : ℕ} (hj : j < n) :
     (∫ z : Circle, (monicPolynomial a n).eval (z : ℂ) * star ((z : ℂ) ^ j)
@@ -361,6 +377,7 @@ private theorem bernstein_integ_monomial_top {a : ℕ → ℂ} (ha : ∀ n : ℕ
     Real.circleAverage_congr_sphere he, hmean]
   simp [F, zero_pow (show n - j ≠ 0 by omega)]
 
+/-- The Bernstein measure has nonzero mass. -/
 private theorem bernsteinMeasure_univ_ne_zero {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1) (n : ℕ) :
     bernsteinMeasure a n univ ≠ 0 := by
   intro h
@@ -368,9 +385,11 @@ private theorem bernsteinMeasure_univ_ne_zero {a : ℕ → ℂ} (ha : ∀ n : �
   rw [Measure.measure_univ_eq_zero.mp h, integral_zero_measure] at H
   exact zero_ne_one H
 
+/-- Probability measure obtained by normalizing the Bernstein measure. -/
 private def bernsteinProbability (a : ℕ → ℂ) (n : ℕ) : Measure Circle :=
   (bernsteinMeasure a n univ)⁻¹ • bernsteinMeasure a n
 
+/-- The normalized Bernstein measure has total mass one. -/
 private theorem isProbabilityMeasure_bernsteinProbability {a : ℕ → ℂ}
     (ha : ∀ n : ℕ, ‖a n‖ < 1) (n : ℕ) : IsProbabilityMeasure (bernsteinProbability a n) := by
   have : IsFiniteMeasure (bernsteinMeasure a n) := isFiniteMeasure_bernsteinMeasure ha n
@@ -378,6 +397,7 @@ private theorem isProbabilityMeasure_bernsteinProbability {a : ℕ → ℂ}
   rw [bernsteinProbability, smul_apply, smul_eq_mul, ENNReal.inv_mul_cancel
     (bernsteinMeasure_univ_ne_zero ha n) (measure_ne_top _ _)]
 
+/-- The top polynomial has positive squared norm for the normalized measure. -/
 private theorem bernsteinProbability_integ_norm_sq_top_pos {a : ℕ → ℂ}
     (ha : ∀ n : ℕ, ‖a n‖ < 1) (n : ℕ) :
     0 < ∫ z : Circle, ‖(monicPolynomial a n).eval (z : ℂ)‖ ^ 2 ∂(bernsteinProbability a n) := by
@@ -386,6 +406,7 @@ private theorem bernsteinProbability_integ_norm_sq_top_pos {a : ℕ → ℂ}
   rw [ENNReal.toReal_inv]
   exact inv_pos.mpr (ENNReal.toReal_pos (bernsteinMeasure_univ_ne_zero ha n) (measure_ne_top _ _))
 
+/-- Normalization preserves orthogonality of the top polynomial to lower monomials. -/
 private theorem bernsteinProbability_integ_monomial_top {a : ℕ → ℂ}
     (ha : ∀ n : ℕ, ‖a n‖ < 1) {n j : ℕ} (hj : j < n) :
     (∫ z : Circle, (monicPolynomial a n).eval (z : ℂ) * star ((z : ℂ) ^ j)
@@ -393,17 +414,21 @@ private theorem bernsteinProbability_integ_monomial_top {a : ℕ → ℂ}
   rw [bernsteinProbability, integral_smul_measure, bernstein_integ_monomial_top ha hj, smul_zero]
 
 
+/-- Continuous functions on the circle are integrable against a finite measure. -/
 private theorem integrable_continuous_circle {μ : Measure Circle} [IsFiniteMeasure μ]
     {f : Circle → ℂ} (hf : Continuous f) : Integrable f μ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
+/-- Pairing of a polynomial with a monomial on the circle. -/
 private def monomialPairing (μ : Measure Circle) (P : ℂ[X]) (j : ℕ) : ℂ :=
   ∫ z : Circle, P.eval (z : ℂ) * star ((z : ℂ) ^ j) ∂μ
 
+/-- A point of the circle times its conjugate equals one. -/
 private theorem coe_circle_mul_star (z : Circle) : (z : ℂ) * star (z : ℂ) = 1 := by
   rw [← IsUnitCircleOP.norm_sq_eq_mul_star]
   simp
 
+/-- Reflection of a polynomial reverses and conjugates its monomial pairings. -/
 private theorem monomialPairing_reflectedPolynomial (μ : Measure Circle) (P : ℂ[X])
     {n j : ℕ} (hP : P.natDegree ≤ n) (hj : j ≤ n) :
     monomialPairing μ (reflectedPolynomial n P) j = star (monomialPairing μ P (n - j)) := by
@@ -420,6 +445,7 @@ private theorem monomialPairing_reflectedPolynomial (μ : Measure Circle) (P : �
   rw [star_mul', star_star]
   linear_combination star (P.eval (z : ℂ)) * he
 
+/-- The inverse recurrence passes monomial orthogonality to the previous polynomial. -/
 private theorem monomialPairing_monicPolynomial_prev {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1)
     (μ : Measure Circle) [IsFiniteMeasure μ] {n : ℕ}
     (horth : ∀ j < n + 1, monomialPairing μ (monicPolynomial a (n + 1)) j = 0)
@@ -459,6 +485,8 @@ private theorem monomialPairing_monicPolynomial_prev {a : ℕ → ℂ} (ha : ∀
   · exact integrable_continuous_circle (by fun_prop)
   · exact integrable_continuous_circle (by fun_prop)
 
+/-- The Bernstein probability measure realizes monomial orthogonality through the truncation
+degree. -/
 private theorem monomialPairing_bernsteinProbability_eq_zero {a : ℕ → ℂ}
     (ha : ∀ n : ℕ, ‖a n‖ < 1) {n N j : ℕ} (hn : n ≤ N) (hj : j < n) :
     monomialPairing (bernsteinProbability a N) (monicPolynomial a n) j = 0 := by
@@ -472,12 +500,15 @@ private theorem monomialPairing_bernsteinProbability_eq_zero {a : ℕ → ℂ}
     exact bernsteinProbability_integ_monomial_top ha hj
 
 
+/-- Integer moment of a measure on the circle. -/
 private def circleMoment (μ : Measure Circle) (n : ℤ) : ℂ :=
   ∫ z : Circle, (z : ℂ) ^ n ∂μ
 
+/-- Conjugation on the unit circle agrees with inversion. -/
 private theorem star_coe_circle (z : Circle) : star (z : ℂ) = (z : ℂ)⁻¹ :=
   (Circle.coe_inv_eq_conj z).symm
 
+/-- Opposite integer moments are complex conjugates. -/
 private theorem circleMoment_neg (μ : Measure Circle) (n : ℤ) :
     circleMoment μ (-n) = star (circleMoment μ n) := by
   simp only [circleMoment, Complex.star_def, ← integral_conj]
@@ -489,6 +520,7 @@ private theorem circleMoment_neg (μ : Measure Circle) (n : ℤ) :
     _ = (star w) ^ n := congrArg (fun x : ℂ => x ^ n) (star_coe_circle z).symm
     _ = _ := (map_zpow₀ (starRingEnd ℂ) w n).symm
 
+/-- A polynomial pairing is the corresponding coefficient sum of shifted moments. -/
 private theorem monomialPairing_eq_moment_sum (μ : Measure Circle) [IsFiniteMeasure μ]
     (P : ℂ[X]) {n : ℕ} (hP : P.natDegree ≤ n) (j : ℕ) :
     monomialPairing μ P j =
@@ -509,9 +541,11 @@ private theorem monomialPairing_eq_moment_sum (μ : Measure Circle) [IsFiniteMea
       ((continuous_subtype_val : Continuous ((↑) : Circle → ℂ)).continuousOn.zpow₀
         ((i : ℤ) - j) (fun z _ => Or.inl (Circle.coe_ne_zero z)))
 
+/-- The zeroth moment of a probability measure is one. -/
 private theorem circleMoment_zero (μ : Measure Circle) [IsProbabilityMeasure μ] :
     circleMoment μ 0 = 1 := by simp [circleMoment]
 
+/-- Orthogonality of the same monic sequence through degree N determines the first N moments. -/
 private theorem circleMoment_nat_eq_of_monicPolynomial_orthogonal {a : ℕ → ℂ}
     {μ ν : Measure Circle} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {N : ℕ}
     (hμ : ∀ n : ℕ, 0 < n → n ≤ N → monomialPairing μ (monicPolynomial a n) 0 = 0)
@@ -538,6 +572,7 @@ private theorem circleMoment_nat_eq_of_monicPolynomial_orthogonal {a : ℕ → �
       rw [hS] at hμ'
       exact add_left_cancel (hμ'.trans hν'.symm)
 
+/-- Agreement of nonnegative moments extends to negative indices by conjugation. -/
 private theorem circleMoment_eq_of_nat_eq {μ ν : Measure Circle} {N : ℕ}
     (h : ∀ n : ℕ, n ≤ N → circleMoment μ n = circleMoment ν n)
     (k : ℤ) (hk : k.natAbs ≤ N) : circleMoment μ k = circleMoment ν k := by
@@ -546,6 +581,7 @@ private theorem circleMoment_eq_of_nat_eq {μ ν : Measure Circle} {N : ℕ}
   · rw [show (Int.negSucc k : ℤ) = -((k + 1 : ℕ) : ℤ) by omega,
       circleMoment_neg, circleMoment_neg, h (k + 1) hk]
 
+/-- Agreement of the required moments gives equal monomial pairings. -/
 private theorem monomialPairing_eq_of_moments {μ ν : Measure Circle}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] {N : ℕ}
     (h : ∀ n : ℕ, n ≤ N → circleMoment μ n = circleMoment ν n)
@@ -556,6 +592,7 @@ private theorem monomialPairing_eq_of_moments {μ ν : Measure Circle}
   have hi' := Finset.mem_range.mp hi
   rw [circleMoment_eq_of_nat_eq h _ (by omega)]
 
+/-- A polynomial inner product expands into monomial pairings with conjugated coefficients. -/
 private theorem integral_eval_mul_star_eval_eq_monomialPairing_sum
     (μ : Measure Circle) [IsFiniteMeasure μ] (P Q : ℂ[X]) {n : ℕ} (hQ : Q.natDegree ≤ n) :
     (∫ z : Circle, P.eval (z : ℂ) * star (Q.eval (z : ℂ)) ∂μ) =
@@ -571,6 +608,7 @@ private theorem integral_eval_mul_star_eval_eq_monomialPairing_sum
   · intro j hj
     exact integrable_continuous_circle (by fun_prop)
 
+/-- The relevant moments determine the squared norm of a polynomial. -/
 private theorem integral_norm_sq_eq_of_moments {μ ν : Measure Circle}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] {N : ℕ}
     (h : ∀ n : ℕ, n ≤ N → circleMoment μ n = circleMoment ν n)
@@ -587,6 +625,8 @@ private theorem integral_norm_sq_eq_of_moments {μ ν : Measure Circle}
   simpa only [← IsUnitCircleOP.norm_sq_eq_mul_star, integral_complex_ofReal, ofReal_inj] using he
 
 
+/-- Existence of a probability measure making the constructed sequence orthogonal with positive
+norms. -/
 private theorem exists_probability_with_monicPolynomial_orthogonal {a : ℕ → ℂ}
     (ha : ∀ n : ℕ, ‖a n‖ < 1) :
     ∃ μ : Measure Circle, IsProbabilityMeasure μ ∧
@@ -630,9 +670,11 @@ private theorem exists_probability_with_monicPolynomial_orthogonal {a : ℕ → 
   rw [integral_norm_sq_eq_of_moments hmom (isMonicOfDegree_monicPolynomial a n).natDegree_eq.le]
   exact bernsteinProbability_integ_norm_sq_top_pos ha n
 
+/-- Inclusion of the unit circle into the complex plane is a measurable embedding. -/
 private theorem circle_coe_measurableEmbedding : MeasurableEmbedding ((↑) : Circle → ℂ) :=
   MeasurableEmbedding.subtype_coe Metric.isClosed_sphere.measurableSet
 
+/-- A measure on the complex plane realizes the constructed sequence as unit circle polynomials. -/
 private theorem exists_isUnitCircleOP_monicPolynomial {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ < 1) :
     ∃ μ : Measure ℂ, IsUnitCircleOP μ (monicPolynomial a) := by
   obtain ⟨μ, hμ, ho, hp⟩ := exists_probability_with_monicPolynomial_orthogonal ha
@@ -672,6 +714,7 @@ private theorem exists_isUnitCircleOP_monicPolynomial {a : ℕ → ℂ} (ha : �
     · exact hmn' m n h
 
 
+/-- The recurrence identifies any monic orthogonal sequence with the constructed one. -/
 private theorem eq_monicPolynomial {a : ℕ → ℂ} {p : ℕ → ℂ[X]} {μ : Measure ℂ}
     (h : IsUnitCircleOP μ p) (hCoeff : verblunskyCoefficient p = a) :
     p = monicPolynomial a := by
@@ -686,6 +729,7 @@ private theorem eq_monicPolynomial {a : ℕ → ℂ} {p : ℕ → ℂ[X]} {μ : 
   | succ n ih =>
     rw [szego_recurrence h, hCoeff, ih, monicPolynomial_succ]
 
+/-- Pullback to the circle followed by pushforward recovers a measure supported there. -/
 private theorem map_comap_circle_eq {μ : Measure ℂ} (h : ∀ᵐ z ∂μ, ‖z‖ = 1) :
     (μ.comap ((↑) : Circle → ℂ)).map ((↑) : Circle → ℂ) = μ := by
   rw [circle_coe_measurableEmbedding.map_comap]
@@ -694,6 +738,7 @@ private theorem map_comap_circle_eq {μ : Measure ℂ} (h : ∀ᵐ z ∂μ, ‖z
     simpa only [Metric.mem_sphere, dist_zero_right] using hz
   exact ⟨⟨z, hS⟩, rfl⟩
 
+/-- The monic orthogonal sequence determines its probability measure. -/
 private theorem eq_of_isUnitCircleOP_monicPolynomial {a : ℕ → ℂ} {μ ν : Measure ℂ}
     (hμ : IsUnitCircleOP μ (monicPolynomial a))
     (hν : IsUnitCircleOP ν (monicPolynomial a)) : μ = ν := by
@@ -730,6 +775,7 @@ private theorem eq_of_isUnitCircleOP_monicPolynomial {a : ℕ → ℂ} {μ ν : 
       k le_rfl
   rw [← hu, ← hv, hEq]
 
+/-- Existence and uniqueness of the realization of prescribed Verblunsky coefficients. -/
 private theorem existsUnique_isUnitCircleOP_verblunskyCoefficient (a : ℕ → ℂ)
     (ha : ∀ n : ℕ, ‖a n‖ < 1) :
     ∃! μ : Measure ℂ, ∃ p : ℕ → ℂ[X], IsUnitCircleOP μ p ∧ verblunskyCoefficient p = a := by

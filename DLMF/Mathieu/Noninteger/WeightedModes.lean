@@ -28,9 +28,11 @@ open scoped ENNReal Topology
 
 namespace DLMF.Mathieu
 
+/-- Mathieu Fourier coefficient recentered at index n. -/
 private def mathieuShiftedCoeff (ν q : ℂ) (n m : ℤ) : ℂ :=
   mathieuMeCoeff (ν + 2 * n) q (m - n)
 
+/-- Exponential summability of Mathieu Fourier coefficients. -/
 private theorem summable_norm_mathieuMeCoeff_exp {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) (hq : MathieuNormalSegment ν q) (C : ℝ) :
     Summable (fun k : ℤ => ‖mathieuMeCoeff ν q k‖ * Real.exp (C * |(k : ℝ)|)) := by
@@ -38,6 +40,7 @@ private theorem summable_norm_mathieuMeCoeff_exp {ν q : ℂ}
   simpa only [mathieuMeCoeff_of_not_int hν] using
     summable_norm_mul_exp_of_rec hh.1 hh.2.1 C
 
+/-- Recurrence for the recentered Mathieu coefficients. -/
 private theorem mathieuShiftedCoeff_recurrence {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {n : ℤ} (hq : MathieuNormalSegment (ν + 2 * n) q)
     (m : ℤ) :
@@ -49,6 +52,7 @@ private theorem mathieuShiftedCoeff_recurrence {ν q : ℂ}
   dsimp only [mathieuShiftedCoeff, mathieuDiagonal]
   linear_combination -h
 
+/-- Summable Mathieu mode with relative strip weights. -/
 private def mathieuWeightedMode {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (l u : ℝ) (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q) : ModeL1 :=
   modeL1Of (fun m => ((stripWeight l u m : ℂ) / stripWeight l u n) *
@@ -63,16 +67,19 @@ private def mathieuWeightedMode {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ �
       simpa only [mul_comm] using mul_le_mul_of_nonneg_right h
         (norm_nonneg (mathieuMeCoeff (ν + 2 * n) q (m - n))))
 
+/-- Coordinate formula for a weighted mode. -/
 private theorem mathieuWeightedMode_apply {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (l u : ℝ) (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q) (m : ℤ) :
     mathieuWeightedMode hν l u n hq m =
       ((stripWeight l u m : ℂ) / stripWeight l u n) * mathieuShiftedCoeff ν q n m := rfl
 
+/-- The central coordinate is unchanged by weighting. -/
 private theorem mathieuWeightedMode_apply_self {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (l u : ℝ) (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q) :
     mathieuWeightedMode hν l u n hq n = mathieuShiftedCoeff ν q n n := by
   rw [mathieuWeightedMode_apply, div_self (ofReal_ne_zero.mpr (stripWeight_pos l u n).ne'), one_mul]
 
+/-- The weighted Mathieu mode is nonzero. -/
 private theorem mathieuWeightedMode_ne_zero {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (l u : ℝ) (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q) :
     mathieuWeightedMode hν l u n hq ≠ 0 := by
@@ -89,6 +96,7 @@ private theorem mathieuWeightedMode_ne_zero {ν q : ℂ} (hν : ∀ k : ℤ, (k 
   have hz : HasSum (fun _ : ℤ => (0 : ℂ)) 0 := by simp
   exact one_ne_zero (hs.unique hz)
 
+/-- Control the weighted mode by the spectral gap. -/
 private theorem norm_mathieuWeightedMode_mul_gap_le {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (l u : ℝ) (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q) (m : ℤ) :
     ‖mathieuWeightedMode hν l u n hq m‖ *
@@ -122,6 +130,7 @@ private theorem norm_mathieuWeightedMode_mul_gap_le {ν q : ℂ} (hν : ∀ k : 
       exact add_le_add (mul_le_mul_of_nonneg_right hplus (norm_nonneg _))
         (mul_le_mul_of_nonneg_right hminus (norm_nonneg _))
 
+/-- Bound the contribution outside the central coordinate. -/
 private theorem norm_sub_central_le {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (l u : ℝ) (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q)
     {M : ℝ} (hM : 0 < M) (hgap : ∀ m : ℤ, m ≠ n →
@@ -169,19 +178,23 @@ private theorem norm_sub_central_le {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) �
         tsum_mul_left, tsum_mul_left, hsumShift 1, hsumShift (-1)]
       ring
 
+/-- Central coefficient with fallback value one. -/
 private def mathieuModeScale (ν q : ℂ) (n : ℤ) : ℂ :=
   if mathieuShiftedCoeff ν q n n = 0 then 1 else mathieuShiftedCoeff ν q n n
 
+/-- The scaling coefficient is nonzero. -/
 private theorem mathieuModeScale_ne_zero (ν q : ℂ) (n : ℤ) : mathieuModeScale ν q n ≠ 0 := by
   simp only [mathieuModeScale]
   split_ifs with h
   · exact one_ne_zero
   · exact h
 
+/-- Weighted Mathieu mode divided by its central scale. -/
 private def mathieuNormalizedWeightedMode {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (l u : ℝ) (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q) : ModeL1 :=
   (mathieuModeScale ν q n)⁻¹ • mathieuWeightedMode hν l u n hq
 
+/-- Norm convergence of the normalized modes to their central vectors. -/
 private theorem tendsto_mathieuNormalizedWeightedMode_sub_norm {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) (hq : ∀ n : ℤ, MathieuNormalSegment (ν + 2 * n) q) (l u : ℝ) :
     Tendsto (fun n => ‖mathieuNormalizedWeightedMode hν l u n (hq n) - modeUnit n‖)

@@ -175,28 +175,35 @@ private theorem integral_kernel_at_zero {a q : ℂ} {L : ℝ}
   linear_combination -hconst
 
 
+/-- Regularized ₀F₁ series for the Bessel kernel. -/
 private def besselKernelSeries (c : ℂ) : ℂ → ℂ := regularizedHGFun (∅ : Multiset ℂ) {c}
 
+/-- Differentiation shifts the lower kernel parameter by one. -/
 private theorem hasDerivAt_besselKernelSeries (c w : ℂ) :
     HasDerivAt (besselKernelSeries c) (besselKernelSeries (c + 1) w) w :=
   DLMF.Bessel.hasDerivAt_regularized0F1 c w
 
+/-- Continuity of the Bessel kernel series. -/
 private theorem continuous_besselKernelSeries (c : ℂ) : Continuous (besselKernelSeries c) :=
   continuous_iff_continuousAt.2 fun w => (hasDerivAt_besselKernelSeries c w).continuousAt
 
+/-- The kernel with parameter one takes value one at zero. -/
 private theorem besselKernelSeries_one_zero : besselKernelSeries 1 0 = 1 := by
   rw [besselKernelSeries, DLMF.Bessel.regularized0F1_eq_tsum, tsum_eq_single 0]
   · simp [Gamma_one]
   · intro n hn
     simp [zero_pow hn]
 
+/-- Represent the order zero Bessel function by the kernel series. -/
 private theorem besselJ_zero_eq_besselKernelSeries (z : ℂ) :
     besselJ 0 z = besselKernelSeries 1 (-(z ^ 2 / 4)) := by
   rw [Bessel.besselJ_eq_regularized, cpow_zero, one_mul, zero_add, besselKernelSeries]
 
+/-- Squaring the principal complex square root recovers its argument. -/
 private theorem sq_cpow_half (z : ℂ) : (z ^ (1 / 2 : ℂ)) ^ (2 : ℕ) = z := by
   rw [← Complex.cpow_ofNat_mul, show (2 : ℂ) * (1 / 2) = 1 by ring, cpow_one]
 
+/-- Express the kernel with parameter one by the Bessel function of order zero. -/
 private theorem besselKernelSeries_eq_besselJ (w : ℂ) :
     besselKernelSeries 1 (-w) = besselJ 0 (2 * w ^ (1 / 2 : ℂ)) := by
   rw [besselJ_zero_eq_besselKernelSeries, mul_pow, sq_cpow_half]
@@ -284,6 +291,7 @@ private theorem integral_besselKernelSeries_mathieuCe (n : ℕ) (q : ℝ) (L : �
   exact H
 
 
+/-- Bessel integral identity for even indexed Mathieu cosine modes. -/
 private theorem integral_besselJ_mathieuCe_even_of_kernel (n : ℕ) (q : ℝ) (ζ : ℂ) :
     ∫ t in (0 : ℝ)..π / 2, besselJ 0
         (2 * ((q : ℂ) * ((Real.cos t : ℂ) ^ 2 - sin ζ ^ 2)) ^ (1 / 2 : ℂ)) *
@@ -358,6 +366,7 @@ private theorem integral_besselJ_mathieuCe_even_of_kernel (n : ℕ) (q : ℝ) (�
     ring
   rw [h]
 
+/-- The derivative of the Mathieu cosine vanishes at π. -/
 private theorem deriv_mathieuCe_pi (n : ℕ) (q : ℝ) :
     deriv (fun z => mathieuCe n z q) (π : ℂ) = 0 := by
   obtain ⟨m, hm | hm⟩ := Nat.even_or_odd' n
@@ -378,6 +387,7 @@ private theorem deriv_mathieuCe_pi (n : ℕ) (q : ℝ) :
     rw [funext (fun z => mathieuCe_odd_add_pi m z q), zero_add, hneg] at H
     exact H.symm
 
+/-- Deduce the Mathieu cosine integral formula from the Bessel kernel. -/
 private theorem integral_besselJ_mathieuCe_of_kernel (n : ℕ) (q : ℝ) (ζ : ℂ) :
     ∫ t in (0 : ℝ)..π, besselJ 0
         (2 * (q : ℂ) ^ (1 / 2 : ℂ) * (Real.cos t + cos ζ)) * mathieuCe n t q =

@@ -15,6 +15,10 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Period-integral pairings for weighted Mathieu columns
+
+The period integral against a Mathieu kernel gives a bounded row on weighted coefficients. The
+rows are dual to the normalized Mathieu columns. In particular `periodicMathieuRow_normalized`
+gives one for matching indices and zero for distinct indices.
 -/
 
 noncomputable section
@@ -24,6 +28,7 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Evaluating a normalized Mathieu column gives the mode divided by its amplitude. -/
 private theorem periodicModeEvaluation_normalized {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ)
     {z : ℂ} (hz : |z.im| ≤ s) :
     periodicModeEvaluation hz (periodicNormalizedMathieuMode hs q n) =
@@ -35,9 +40,11 @@ private theorem periodicModeEvaluation_normalized {s : ℝ} (hs : 0 ≤ s) (q : 
     (isMathieuSolution_periodicMathieuMode q n).differentiable.differentiableOn
     (fun z _ => periodicMathieuMode_periodic q n z) (lt_of_le_of_lt hz (by linarith))
 
+/-- The trigonometric mode divided by its Fourier weight on the real axis. -/
 private def periodicModeKernel (s : ℝ) (m : ℤ) (t : ℝ) : ℂ :=
   periodicTrigMode m (t : ℂ) / (periodicFourierWeight s m : ℂ)
 
+/-- The weighted trigonometric kernel varies continuously with the real argument. -/
 private theorem continuous_periodicModeKernel (s : ℝ) (m : ℤ) :
     Continuous (periodicModeKernel s m) := by
   change Continuous (fun t : ℝ => periodicTrigMode m (t : ℂ) / (periodicFourierWeight s m : ℂ))
@@ -47,10 +54,12 @@ private theorem continuous_periodicModeKernel (s : ℝ) (m : ℤ) :
   · simp only [periodicTrigMode, hm, ↓reduceIte]
     fun_prop
 
+/-- For nonnegative weight parameter the kernel has norm at most one. -/
 private theorem norm_periodicModeKernel_le {s : ℝ} (hs : 0 ≤ s) (m : ℤ) (t : ℝ) :
     ‖periodicModeKernel s m t‖ ≤ 1 :=
   norm_periodicTrigMode_div_le (z := (t : ℂ)) (by simpa only [ofReal_im, abs_zero] using hs) m
 
+/-- Integrating the kernels against a continuous function gives a bound uniform in frequency. -/
 private theorem exists_periodicIntegralRow_bound {s : ℝ} (hs : 0 ≤ s)
     {F : ℝ → ℂ} (hF : Continuous F) :
     ∃ B : ℝ, ∀ m : ℤ, ‖∫ t in (0 : ℝ)..2 * π, periodicModeKernel s m t * F t‖ ≤ B := by
@@ -63,11 +72,13 @@ private theorem exists_periodicIntegralRow_bound {s : ℝ} (hs : 0 ≤ s)
   exact (mul_le_of_le_one_left (norm_nonneg _) (norm_periodicModeKernel_le hs m t)).trans
     (hC t (Ioc_subset_Icc_self ht))
 
+/-- The bounded linear functional pairing a weighted Fourier series with a continuous function. -/
 private def periodicIntegralRow {s : ℝ} (hs : 0 ≤ s) {F : ℝ → ℂ} (hF : Continuous F) :
     ModeL1 →L[ℂ] ℂ :=
   modeSynthesis (fun m => ∫ t in (0 : ℝ)..2 * π, periodicModeKernel s m t * F t)
     (Classical.choose_spec (exists_periodicIntegralRow_bound hs hF))
 
+/-- Integration against the test function commutes with weighted Fourier synthesis. -/
 private theorem periodicIntegralRow_apply {s : ℝ} (hs : 0 ≤ s) {F : ℝ → ℂ} (hF : Continuous F)
     (x : ModeL1) :
     periodicIntegralRow hs hF x = ∫ t in (0 : ℝ)..2 * π,
@@ -93,7 +104,7 @@ private theorem periodicIntegralRow_apply {s : ℝ} (hs : 0 ≤ s) {F : ℝ → 
     (intervalIntegrable_const)
     (Eventually.of_forall fun t _ => by
       have ht : |((t : ℝ) : ℂ).im| ≤ s := by simpa only [ofReal_im, abs_zero] using hs
-      have h := (modeSynthesis_summable (fun m => periodicModeKernel s m t)
+      have h := (summable_modeSynthesis (fun m => periodicModeKernel s m t)
         (norm_periodicTrigMode_div_le ht) x).of_norm.hasSum.mul_right (F t)
       simpa only [periodicModeEvaluation, modeSynthesis_apply, smul_eq_mul, periodicModeKernel]
         using h)
@@ -101,14 +112,18 @@ private theorem periodicIntegralRow_apply {s : ℝ} (hs : 0 ≤ s) {F : ℝ → 
   rw [periodicIntegralRow, modeSynthesis_apply]
   simpa only [smul_eq_mul] using hD.tsum_eq
 
+/-- The Mathieu coefficient obtained by integration over a period and division by `π`. -/
 private def periodicMathieuExpansionCoeff (q : ℝ) (f : ℂ → ℂ) (n : ℤ) : ℂ :=
   (1 / π : ℂ) * ∫ t in (0 : ℝ)..2 * π, f t * periodicMathieuMode q n t
 
+/-- The period pairing scaled to extract the coefficient of a normalized Mathieu mode. -/
 private def periodicMathieuRow {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) : ModeL1 →L[ℂ] ℂ :=
   (periodicModeAmplitude hs q n * (1 / π : ℂ)) •
     periodicIntegralRow hs
       ((isMathieuSolution_periodicMathieuMode q n).differentiable.continuous.comp continuous_ofReal)
 
+/-- The row applied to Fourier data equals the amplitude times the Mathieu expansion coefficient.
+-/
 private theorem periodicMathieuRow_eq_integral {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ)
     (x : ModeL1) (f : ℂ → ℂ)
     (he : ∀ t : ℝ, periodicModeEvaluation (z := (t : ℂ))
@@ -118,6 +133,7 @@ private theorem periodicMathieuRow_eq_integral {s : ℝ} (hs : 0 ≤ s) (q : ℝ
   simp only [periodicMathieuRow, smul_apply, smul_eq_mul,
     periodicIntegralRow_apply, he, periodicMathieuExpansionCoeff, mul_assoc, Function.comp_apply]
 
+/-- Pairing a row with a normalized column gives the Kronecker delta. -/
 private theorem periodicMathieuRow_normalized {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n m : ℤ) :
     periodicMathieuRow hs q n (periodicNormalizedMathieuMode hs q m) = if m = n then 1 else 0 := by
   let A := periodicModeAmplitude hs q m

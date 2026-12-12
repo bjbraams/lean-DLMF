@@ -32,12 +32,15 @@ open scoped Convolution ENNReal FourierTransform Real RealInnerProductSpace Topo
 
 namespace DLMF.Struve
 
+/-- Poisson weight on the open unit interval extended by zero. -/
 private def positivePoissonWeight (ν : ℂ) : ℝ → ℂ :=
   (Ioo (0 : ℝ) 1).indicator (fun u => (1 - (u : ℂ) ^ 2) ^ (ν - 1 / 2))
 
+/-- Odd extension of the Poisson weight from the positive half-line. -/
 private def oddPoissonWeight (ν : ℂ) (u : ℝ) : ℂ :=
   positivePoissonWeight ν u - positivePoissonWeight ν (-u)
 
+/-- The positive-side weight belongs to Lᵖ under the endpoint exponent condition. -/
 private theorem memLp_positivePoissonWeight {ν : ℂ} {p : ℝ} (hp : 0 < p)
     (hν : -1 < p * (ν.re - 1 / 2)) :
     MemLp (positivePoissonWeight ν) (ENNReal.ofReal p) volume := by
@@ -75,18 +78,21 @@ private theorem memLp_positivePoissonWeight {ν : ℂ} {p : ℝ} (hp : 0 < p)
     ENNReal.ofReal_ne_top, memLp_one_iff_integrable]
   exact hAll
 
+/-- The odd Poisson weight belongs to Lᵖ under the endpoint exponent condition. -/
 private theorem memLp_oddPoissonWeight {ν : ℂ} {p : ℝ} (hp : 0 < p)
     (hν : -1 < p * (ν.re - 1 / 2)) :
     MemLp (oddPoissonWeight ν) (ENNReal.ofReal p) volume := by
   have h := memLp_positivePoissonWeight hp hν
   exact h.sub (h.comp_measurePreserving (Measure.measurePreserving_neg volume))
 
+/-- Integrability of the positive-side Poisson weight. -/
 private theorem integrable_positivePoissonWeight {ν : ℂ} (hν : -1 / 2 < ν.re) :
     Integrable (positivePoissonWeight ν) := by
   have h := memLp_positivePoissonWeight (p := 1) (by norm_num) (by linarith :
     -1 < 1 * (ν.re - 1 / 2))
   simpa only [ENNReal.ofReal_one, memLp_one_iff_integrable] using h
 
+/-- Conjugate Hölder exponents satisfying both Poisson endpoint conditions exist. -/
 private theorem exists_holderExponents {μ ν : ℂ} (hμ : -1 / 2 < μ.re) (hν : -1 / 2 < ν.re)
     (h : 0 < (μ + ν).re) :
     ∃ p q : ℝ, p.HolderConjugate q ∧ -1 < p * (μ.re - 1 / 2) ∧ -1 < q * (ν.re - 1 / 2) := by
@@ -105,6 +111,7 @@ private theorem exists_holderExponents {μ ν : ℂ} (hμ : -1 / 2 < μ.re) (hν
   · rw [← div_eq_inv_mul, lt_div_iff₀ hs]
     linarith [hr₂.trans_le (min_le_right 1 (1 / 2 + ν.re))]
 
+/-- The convolution of the two functions is continuous at zero under the Hölder hypotheses. -/
 private theorem continuousAt_mul_convolution_zero {f g : ℝ → ℂ} {p q : ℝ≥0∞}
     [p.HolderConjugate q] (hf : MemLp f p volume) (hg : MemLp g q volume)
     (hq : 1 ≤ q) (hq' : q ≠ ∞) :
@@ -131,9 +138,11 @@ private theorem continuousAt_mul_convolution_zero {f g : ℝ → ℂ} {p q : ℝ
   rw [eDist_eq_eNorm_sub, hD]
   simpa only [mul_assoc, w] using eNorm_convolution_le L hf.aestronglyMeasurable (hM a) 0
 
+/-- Sine transform of the positive-side Poisson weight. -/
 private def sinePoissonIntegral (ν : ℂ) (t : ℝ) : ℂ :=
   ∫ u in (0 : ℝ)..1, (1 - (u : ℂ) ^ 2) ^ (ν - 1 / 2) * sin ((t : ℂ) * u)
 
+/-- The Poisson sine transform is odd. -/
 private theorem sinePoissonIntegral_neg (ν : ℂ) (t : ℝ) :
     sinePoissonIntegral ν (-t) = -sinePoissonIntegral ν t := by
   rw [sinePoissonIntegral, sinePoissonIntegral, ← intervalIntegral.integral_neg]
@@ -141,6 +150,7 @@ private theorem sinePoissonIntegral_neg (ν : ℂ) (t : ℝ) :
   intro u _
   simp only [ofReal_neg, neg_mul, sin_neg, mul_neg]
 
+/-- Fourier transform of the odd weight in terms of its sine integral. -/
 private theorem fourier_oddPoissonWeight {ν : ℂ} (hν : -1 / 2 < ν.re) (v : ℝ) :
     𝓕 (oddPoissonWeight ν) v = -2 * I * sinePoissonIntegral ν (2 * π * v) := by
   let w := positivePoissonWeight ν
@@ -190,15 +200,18 @@ private theorem fourier_oddPoissonWeight {ν : ℂ} (hν : -1 / 2 < ν.re) (v : 
   simp_rw [hmod]
   rw [integral_indicator measurableSet_Ioo]
 
+/-- Normalization relating the weighted Struve function to the sine transform. -/
 private def struveSineFactor (ν : ℂ) : ℂ :=
   2 * (1 / 2 : ℂ) ^ ν / (Real.sqrt π * Gamma (ν + 1 / 2))
 
+/-- The Struve sine normalization is nonzero for admissible orders. -/
 private theorem struveSineFactor_ne_zero {ν : ℂ} (hν : -1 / 2 < ν.re) : struveSineFactor ν ≠ 0 := by
   unfold struveSineFactor
   refine div_ne_zero (mul_ne_zero (by norm_num) (cpow_ne_zero_iff.mpr (Or.inl (by norm_num)))) ?_
   exact mul_ne_zero (ofReal_ne_zero.mpr (by positivity))
     (Gamma_ne_zero_of_re_pos (by simp only [add_re, div_ofNat_re, one_re]; linarith))
 
+/-- The weighted Struve function equals a constant times the Poisson sine integral. -/
 private theorem weighted_struveH_eq_sine {ν : ℂ} (hν : -1 / 2 < ν.re) {t : ℝ} (ht : 0 < t) :
     (t : ℂ) ^ (-ν) * struveH ν t = struveSineFactor ν * sinePoissonIntegral ν t := by
   rw [struveH_integral hν (ofReal_mem_slitPlane.mpr ht), struveSineFactor, sinePoissonIntegral,
@@ -210,6 +223,7 @@ private theorem weighted_struveH_eq_sine {ν : ℂ} (hν : -1 / 2 < ν.re) {t : 
   linear_combination (2 * (1 / 2 : ℂ) ^ ν / (Real.sqrt π * Gamma (ν + 1 / 2)) *
     (∫ u in (0 : ℝ)..1, (1 - (u : ℂ) ^ 2) ^ (ν - 1 / 2) * sin ((t : ℂ) * u))) * he
 
+/-- Integrability on the positive half-line suffices for an even function. -/
 private theorem integrable_even_of_Ioi {F : ℝ → ℂ} (hF : Function.Even F)
     (hi : IntegrableOn F (Ioi 0)) : Integrable F := by
   have h := ((Measure.measurePreserving_neg (volume : Measure ℝ)).integrableOn_comp_preimage
@@ -219,6 +233,7 @@ private theorem integrable_even_of_Ioi {F : ℝ → ℂ} (hF : Function.Even F)
   rw [← integrableOn_univ, ← Iio_union_Ici, integrableOn_union]
   exact ⟨h, by rwa [integrableOn_Ici_iff_integrableOn_Ioi]⟩
 
+/-- The integral of an even function is twice its positive half-line integral. -/
 private theorem integral_even_eq_two_mul_Ioi {F : ℝ → ℂ} (hF : Function.Even F)
     (hi : Integrable F) : (∫ x : ℝ, F x) = 2 * ∫ x in Ioi (0 : ℝ), F x := by
   have he : (∫ x in Iic (0 : ℝ), F x) = ∫ x in Ioi (0 : ℝ), F x := by
@@ -226,6 +241,7 @@ private theorem integral_even_eq_two_mul_Ioi {F : ℝ → ℂ} (hF : Function.Ev
       neg_zero] using integral_comp_neg_Iic (0 : ℝ) F
   rw [← integral_add_compl measurableSet_Iic hi, compl_Iic, he, two_mul]
 
+/-- Evaluation of the integral of a product of odd Poisson weights. -/
 private theorem integral_oddPoissonWeight_pair {μ ν : ℂ} (h : 0 < (μ + ν).re)
     (hi : Integrable (fun x => oddPoissonWeight μ x * oddPoissonWeight ν x)) :
     ∫ x : ℝ, oddPoissonWeight μ x * oddPoissonWeight ν x =

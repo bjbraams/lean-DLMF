@@ -11,6 +11,10 @@ import all DLMF.Heun.Pochhammer.Path
 
 /-!
 # Heun weights on a contour about an arbitrary pair of singularities
+
+The predicate `HeunContourGeometry` ensures that the circles through `ζ` avoid `0, 1, a`. We
+continue the three powers of the polynomial orthogonality weight around the loop, identify the
+initial and final germs and compute the derivative of the weight.
 -/
 
 noncomputable section
@@ -20,12 +24,19 @@ open scoped Real
 
 namespace DLMF.Heun
 
+/-- Geometric conditions for the two Pochhammer circles through `ζ` to avoid the finite
+singularities `0, 1, a`. -/
 private structure HeunContourGeometry (a p₁ p₂ ζ : ℂ) : Prop where
+  /-- The circle about `p₁` has nonzero radius. -/
   ne_left : ζ ≠ p₁
+  /-- The circle about `p₂` has nonzero radius. -/
   ne_right : ζ ≠ p₂
+  /-- Each closed disk excludes every finite Heun singularity other than its center. -/
   circles : ∀ r ∈ ({0, 1, a} : Set ℂ),
     (r = p₁ ∨ ‖ζ - p₁‖ < ‖r - p₁‖) ∧ (r = p₂ ∨ ‖ζ - p₂‖ < ‖r - p₂‖)
 
+/-- An interior base point on the joining segment yields valid circles if other singularities lie
+outside both disks. -/
 private theorem heunContourGeometry_of_segment {a p₁ p₂ ζ : ℂ} (hp : p₁ ≠ p₂)
     (hζ : ∃ s ∈ Ioo (0 : ℝ) 1, ζ = p₁ + s * (p₂ - p₁))
     (hout : ∀ r ∈ ({0, 1, a} : Set ℂ), r ≠ p₁ → r ≠ p₂ →
@@ -63,22 +74,28 @@ private theorem heunContourGeometry_of_segment {a p₁ p₂ ζ : ℂ} (hp : p₁
   · exact ⟨Or.inr hlt₁, Or.inl rfl⟩
   exact ⟨Or.inr (hout r hr hr₁ hr₂).1, Or.inr (hout r hr hr₁ hr₂).2⟩
 
+/-- The lifted logarithm recovers the displacement from each finite singularity under
+exponentiation. -/
 private theorem HeunContourGeometry.exp_log {a p₁ p₂ ζ : ℂ} (h : HeunContourGeometry a p₁ p₂ ζ)
     {r : ℂ} (hr : r ∈ ({0, 1, a} : Set ℂ)) (t : ℝ) :
     cexp (pochhammerLog p₁ p₂ ζ r t) = pochhammerLoop p₁ p₂ ζ t - r :=
   exp_pochhammerLog h.ne_left h.ne_right (h.circles r hr).1 (h.circles r hr).2 t
 
+/-- The geometric separation conditions exclude singularities along the loop. -/
 private theorem HeunContourGeometry.avoid {a p₁ p₂ ζ : ℂ} (h : HeunContourGeometry a p₁ p₂ ζ)
     (t : ℝ) : ∀ r ∈ ({0, 1, a} : Set ℂ), pochhammerLoop p₁ p₂ ζ t ≠ r :=
   fun _ hr => sub_ne_zero.mp (h.exp_log hr t ▸ Complex.exp_ne_zero _)
 
+/-- A power germ around a finite singularity on the two-center loop without logarithmic offset. -/
 private def polynomialContourPower (p₁ p₂ ζ r s : ℂ) : ℝ → ℂ → ℂ :=
   liftedPower (pochhammerLoop p₁ p₂ ζ) (pochhammerLog p₁ p₂ ζ r) r 0 s
 
+/-- The continued product of powers of `z`, `z-1` and `z-a` for Heun polynomials. -/
 private def polynomialContourWeight (p₁ p₂ ζ a γ δ ε : ℂ) (t : ℝ) (z : ℂ) : ℂ :=
   polynomialContourPower p₁ p₂ ζ 0 γ t z * polynomialContourPower p₁ p₂ ζ 1 δ t z *
     polynomialContourPower p₁ p₂ ζ a ε t z
 
+/-- Each individual power continues along a loop satisfying the separation conditions. -/
 private theorem polynomialContourPower_isContinuation {a p₁ p₂ ζ : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) {r : ℂ} (hr : r ∈ ({0, 1, a} : Set ℂ)) (s : ℂ) :
     IsAnalyticContinuationAlong (polynomialContourPower p₁ p₂ ζ r s)
@@ -87,6 +104,7 @@ private theorem polynomialContourPower_isContinuation {a p₁ p₂ ζ : ℂ}
     (continuousOn_pochhammerLog (h.circles r hr).1 (h.circles r hr).2)
     (fun t _ => h.exp_log hr t) 0 s
 
+/-- The polynomial weight continues analytically along the two-center loop. -/
 private theorem polynomialContourWeight_isContinuation {a p₁ p₂ ζ : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (γ δ ε : ℂ) :
     IsAnalyticContinuationAlong (polynomialContourWeight p₁ p₂ ζ a γ δ ε)
@@ -95,6 +113,7 @@ private theorem polynomialContourWeight_isContinuation {a p₁ p₂ ζ : ℂ}
     (polynomialContourPower_isContinuation h (r := 1) (by simp) δ)).mul
     (polynomialContourPower_isContinuation h (r := a) (by simp) ε)
 
+/-- At time zero the polynomial weight uses the branches anchored at `ζ`. -/
 private theorem polynomialContourWeight_zero (p₁ p₂ ζ a γ δ ε z : ℂ) :
     polynomialContourWeight p₁ p₂ ζ a γ δ ε 0 z =
       localBranchCpow ζ γ z * localBranchCpow (ζ - 1) δ (z - 1) *
@@ -102,12 +121,14 @@ private theorem polynomialContourWeight_zero (p₁ p₂ ζ a γ δ ε z : ℂ) :
   simp only [polynomialContourWeight, polynomialContourPower, liftedPower, liftedLog,
     pochhammerLog_zero, pochhammerLoop_zero, localBranchCpow, zero_add, sub_zero]
 
+/-- The polynomial weight returns to its initial branch. -/
 private theorem polynomialContourWeight_one (p₁ p₂ ζ a γ δ ε z : ℂ) :
     polynomialContourWeight p₁ p₂ ζ a γ δ ε 1 z =
       polynomialContourWeight p₁ p₂ ζ a γ δ ε 0 z := by
   simp only [polynomialContourWeight, polynomialContourPower, liftedPower, liftedLog,
     pochhammerLog_zero, pochhammerLog_one, pochhammerLoop_zero, pochhammerLoop_one]
 
+/-- The Heun coefficient of the first derivative multiplies the weight to give its derivative. -/
 private theorem hasDerivAt_polynomialContourWeight {a p₁ p₂ ζ : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (γ δ ε : ℂ) (t : ℝ) :
     let z := pochhammerLoop p₁ p₂ ζ t
@@ -124,6 +145,7 @@ private theorem hasDerivAt_polynomialContourWeight {a p₁ p₂ ζ : ℂ}
   simp only [heunCoeffP, polynomialContourWeight, polynomialContourPower, sub_zero, Pi.mul_apply]
   ring
 
+/-- Lowering all three exponents by one extracts the factor `z(z-1)(z-a)`. -/
 private theorem polynomialContourWeight_sub_one {a p₁ p₂ ζ : ℂ}
     (h : HeunContourGeometry a p₁ p₂ ζ) (γ δ ε : ℂ) (t : ℝ) :
     let z := pochhammerLoop p₁ p₂ ζ t

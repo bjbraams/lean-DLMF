@@ -298,7 +298,7 @@ theorem AdditionTheorem.differentiable_associatedP_zero {z : ℂ} (hz : (1 - z) 
     (C := fun _ => 1) (by fun_prop) (by fun_prop) (by fun_prop) hz
 
 /-- The Fourier coefficients in the hyperbolic case are entire in the degree. -/
-theorem AdditionTheorem.hyperbolic_coeff_differentiable {ξ₁ ξ₂ : ℝ} (h1 : 0 ≤ ξ₁)
+theorem AdditionTheorem.differentiable_hyperbolic_coeff {ξ₁ ξ₂ : ℝ} (h1 : 0 ≤ ξ₁)
     (h2 : 0 ≤ ξ₂) (m : ℤ) :
     Differentiable ℂ (fun ν =>
         AdditionTheorem.coeff
@@ -618,7 +618,7 @@ theorem AdditionTheorem.hyperbolic_coeff_eq (ν : ℂ) {ξ₁ ξ₂ : ℝ} (h1 :
       (AdditionTheorem.hyperbolicArg ξ₁ ξ₂ t)) m - (-1:ℂ) ^ m *
           associatedP ν (-(m:ℂ)) (Real.cosh ξ₁) *
       associatedP ν m (Real.cosh ξ₂))
-    ((AdditionTheorem.hyperbolic_coeff_differentiable h1.le h2.le m).sub
+    ((AdditionTheorem.differentiable_hyperbolic_coeff h1.le h2.le m).sub
       (((differentiable_const _).mul (AdditionTheorem.differentiable_associatedP _ (hz _ hc1))).mul
         (AdditionTheorem.differentiable_associatedP _ (hz _ hc2))))
     (C := 1 + |C|) (A := Real.log K + A) (B := 1) (by linarith) zero_le_one

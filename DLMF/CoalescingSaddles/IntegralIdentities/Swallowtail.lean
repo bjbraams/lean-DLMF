@@ -32,14 +32,17 @@ noncomputable section
 
 namespace DLMF.CoalescingSaddles
 
+/-- Complex exponential of the quintic swallowtail phase. -/
 private def swallowtailIntegrand (x y z t : ℝ) : ℂ :=
   exp (I * cuspoidPotential 3 (t : ℂ) ![x, y, z])
 
+/-- The swallowtail integrand is continuous. -/
 private theorem continuous_swallowtailIntegrand (x y z : ℝ) :
     Continuous (swallowtailIntegrand x y z) := by
   unfold swallowtailIntegrand cuspoidPotential
   fun_prop
 
+/-- Symmetric truncations converge to the swallowtail integral. -/
 private theorem tendsto_swallowtailIntegrand (x y z : ℝ) :
     Tendsto (fun R : ℝ => ∫ t in -R..R, swallowtailIntegrand x y z t) atTop
       (𝓝 (cuspoidIntegral 3 ![x, y, z])) := by
@@ -50,16 +53,21 @@ private theorem tendsto_swallowtailIntegrand (x y z : ℝ) :
     ((continuous_swallowtailIntegrand x y z).intervalIntegrable (-R) 0)
     ((continuous_swallowtailIntegrand x y z).intervalIntegrable 0 R)
 
+/-- Cubic coefficient of the quintic section phase. -/
 private def swallowtailSectionCubic (z u : ℝ) : ℝ := 2 * (z + 10 * u ^ 2)
+/-- Linear coefficient of the quintic section phase. -/
 private def swallowtailSectionLinear (x y z u : ℝ) : ℝ :=
   2 * (x + 2 * u * y + 3 * u ^ 2 * z + 5 * u ^ 4)
 
+/-- Quintic phase of the conjugate-product section. -/
 private def swallowtailSectionPhase (x y z u v : ℝ) : ℝ :=
   2 * v ^ 5 + swallowtailSectionCubic z u * v ^ 3 + swallowtailSectionLinear x y z u * v
 
+/-- Truncated section in sum and difference coordinates. -/
 private abbrev swallowtailSection (x y z R u : ℝ) : ℂ :=
   symmetricSquareSection false (swallowtailIntegrand x y z) R u
 
+/-- The section equals an oscillatory integral with quintic phase. -/
 private theorem swallowtailSection_eq_quintic (x y z R u : ℝ) :
     swallowtailSection x y z R u =
       ∫ v in -(symmetricSquareSectionLength R u)..symmetricSquareSectionLength R u,
@@ -76,31 +84,38 @@ private theorem swallowtailSection_eq_quintic (x y z R u : ℝ) :
   push_cast
   ring
 
+/-- Fifth root of two normalizing the leading quintic coefficient. -/
 private def swallowtailSectionScale : ℝ := (2 : ℝ) ^ (1 / 5 : ℝ)
 
+/-- The quintic normalization scale is positive. -/
 private theorem swallowtailSectionScale_pos : 0 < swallowtailSectionScale := by
   unfold swallowtailSectionScale
   positivity
 
+/-- The fifth power of the scale equals two. -/
 private theorem swallowtailSectionScale_pow : swallowtailSectionScale ^ 5 = 2 := by
   rw [swallowtailSectionScale, ← Real.rpow_mul_natCast (by positivity)]
   norm_num
 
+/-- Scale identity for the linear rescaling factor. -/
 private theorem swallowtailSectionScale_mul_four_fifths :
     (2 : ℝ) ^ (4 / 5 : ℝ) * swallowtailSectionScale = 2 := by
   rw [swallowtailSectionScale, ← Real.rpow_add (by positivity)]
   norm_num
 
+/-- Scale identity for the cubic rescaling factor. -/
 private theorem swallowtailSectionScale_cube_mul_two_fifths :
     (2 : ℝ) ^ (2 / 5 : ℝ) * swallowtailSectionScale ^ 3 = 2 := by
   rw [swallowtailSectionScale, ← Real.rpow_mul_natCast (by positivity),
     ← Real.rpow_add (by positivity)]
   norm_num
 
+/-- Three parameters of the normalized swallowtail section. -/
 private def swallowtailSectionArguments (x y z u : ℝ) : Fin 3 → ℝ :=
   ![(2 : ℝ) ^ (4 / 5 : ℝ) * (x + 2 * u * y + 3 * u ^ 2 * z + 5 * u ^ 4), 0,
     (2 : ℝ) ^ (2 / 5 : ℝ) * (z + 10 * u ^ 2)]
 
+/-- The normalized cuspoid potential reproduces the section phase. -/
 private theorem swallowtailSectionPotential (x y z u v : ℝ) :
     cuspoidPotential 3 ((v * swallowtailSectionScale : ℝ) : ℂ)
       (swallowtailSectionArguments x y z u) = (swallowtailSectionPhase x y z u v : ℂ) := by
@@ -120,6 +135,7 @@ private theorem swallowtailSectionPotential (x y z u v : ℝ) :
   linear_combination ((v : ℂ) ^ 3 * (z + 10 * (u : ℂ) ^ 2)) * h3 +
     ((v : ℂ) * (x + 2 * (u : ℂ) * y + 3 * (u : ℂ) ^ 2 * z + 5 * (u : ℂ) ^ 4)) * h1
 
+/-- Change of scale to the canonical quintic integral. -/
 private theorem swallowtailSection_eq_scaled (x y z R u : ℝ) :
     swallowtailSection x y z R u = (swallowtailSectionScale : ℂ)⁻¹ *
       ∫ v in -(symmetricSquareSectionLength R u * swallowtailSectionScale)..
@@ -140,6 +156,7 @@ private theorem swallowtailSection_eq_scaled (x y z R u : ℝ) :
   rw [intervalIntegral.integral_comp_mul_right (f := F) swallowtailSectionScale_pos.ne',
     neg_mul, Complex.real_smul, ofReal_inv]
 
+/-- The section converges to the rescaled swallowtail integral. -/
 private theorem tendsto_swallowtailSection (x y z u : ℝ) :
     Tendsto (fun R => swallowtailSection x y z R u) atTop
       (𝓝 ((swallowtailSectionScale : ℂ)⁻¹ *
@@ -160,17 +177,21 @@ private theorem tendsto_swallowtailSection (x y z u : ℝ) :
   rw [hv] at hlim
   exact hlim.congr (fun R => (swallowtailSection_eq_scaled x y z R u).symm)
 
+/-- Threshold beyond which the tail estimate applies. -/
 private def swallowtailDominationSplit (x y z : ℝ) : ℝ := 1 + |x| + 2 * |y| + 3 * |z|
 
+/-- The threshold is at least one. -/
 private theorem swallowtailDominationSplit_one_le (x y z : ℝ) :
     1 ≤ swallowtailDominationSplit x y z := by
   unfold swallowtailDominationSplit
   linarith [abs_nonneg x, abs_nonneg y, abs_nonneg z]
 
+/-- Size bound for sections in the compact region. -/
 private def swallowtailDominationSize (x y z : ℝ) : ℝ :=
   let M := swallowtailDominationSplit x y z
   1 + 6 * (|z| + 10 * M ^ 2) + 2 * (|x| + 2 * M * |y| + 3 * M ^ 2 * |z| + 5 * M ^ 4)
 
+/-- Uniform estimate in the compact region. -/
 private theorem norm_swallowtailSection_compact (x y z R u : ℝ)
     (hu : |u| ≤ swallowtailDominationSplit x y z) :
     ‖swallowtailSection x y z R u‖ ≤ 2 * swallowtailDominationSize x y z + 4 := by
@@ -205,6 +226,7 @@ private theorem norm_swallowtailSection_compact (x y z R u : ℝ)
   rw [swallowtailSection_eq_quintic]
   exact norm_intervalIntegral_exp_quintic_le _ _ _ (le_max_right _ _) hK
 
+/-- Decay of the quintic section in the tails. -/
 private theorem norm_swallowtailSection_tail (x y z R u : ℝ)
     (hu : swallowtailDominationSplit x y z ≤ |u|) :
     ‖swallowtailSection x y z R u‖ ≤ |u| ^ (-4 : ℝ) := by
@@ -244,12 +266,14 @@ private theorem norm_swallowtailSection_tail (x y z R u : ℝ)
   rw [swallowtailSection_eq_quintic]
   exact (norm_intervalIntegral_exp_quintic_le_of_nonneg _ _ (le_max_right _ _) hc hlin).trans hquot
 
+/-- Combined local and tail majorant for the quintic section. -/
 private def swallowtailSectionMajorant (x y z u : ℝ) : ℝ :=
   let M := swallowtailDominationSplit x y z
   (Icc (-M) M).indicator (fun _ => 2 * swallowtailDominationSize x y z + 4) u +
     (Ioi M).indicator (fun v : ℝ => v ^ (-4 : ℝ)) u +
     (Ioi M).indicator (fun v : ℝ => v ^ (-4 : ℝ)) (-u)
 
+/-- The majorant is integrable over the real line. -/
 private theorem integrable_swallowtailSectionMajorant (x y z : ℝ) :
     Integrable (swallowtailSectionMajorant x y z) := by
   let M := swallowtailDominationSplit x y z
@@ -267,6 +291,7 @@ private theorem integrable_swallowtailSectionMajorant (x y z : ℝ) :
   change Integrable (fun u => near u + far u + far (-u))
   exact (hn.add hf).add hflip
 
+/-- Uniform domination of the quintic sections. -/
 private theorem norm_swallowtailSection_le_majorant (x y z R u : ℝ) :
     ‖swallowtailSection x y z R u‖ ≤ swallowtailSectionMajorant x y z u := by
   let M := swallowtailDominationSplit x y z
@@ -297,6 +322,7 @@ private theorem norm_swallowtailSection_le_majorant (x y z R u : ℝ) :
       indicator_of_mem hu₂, zero_add] using ht
 
 
+/-- The squared swallowtail modulus equals an integral of rescaled swallowtail functions. -/
 private theorem normSq_swallowtail_eq_integral (x y z : ℝ) :
     Integrable (fun u : ℝ => cuspoidIntegral 3 (swallowtailSectionArguments x y z u)) ∧
     ((‖cuspoidIntegral 3 ![x, y, z]‖ ^ 2 : ℝ) : ℂ) =
@@ -355,15 +381,19 @@ theorem normSq_cuspoidIntegral_three_eq_integral (x y z : ℝ) :
             (2 : ℝ) ^ (2 / 5 : ℝ) * (z + 10 * u ^ 2)] := by
   exact normSq_swallowtail_eq_integral x y z
 
+/-- Truncated section after interchanging sum and difference coordinates. -/
 private abbrev swallowtailSwappedSection (x y z R u : ℝ) : ℂ :=
   symmetricSquareSection true (swallowtailIntegrand x y z) R u
 
+/-- Quartic phase in the interchanged section. -/
 private def swallowtailQuarticSectionPhase (y z u v : ℝ) : ℝ :=
   (10 * u) * v ^ 4 + (2 * u * (3 * z + 10 * u ^ 2)) * v ^ 2 + (4 * u * y) * v
 
+/-- Constant phase factor in the interchanged section. -/
 private def swallowtailQuarticSectionFactor (x z u : ℝ) : ℂ :=
   exp (2 * I * u * (u ^ 4 + z * u ^ 2 + x))
 
+/-- The quartic section factor has unit modulus. -/
 private theorem norm_swallowtailQuarticSectionFactor (x z u : ℝ) :
     ‖swallowtailQuarticSectionFactor x z u‖ = 1 := by
   have he : 2 * I * (u : ℂ) * (u ^ 4 + z * u ^ 2 + x) =
@@ -372,6 +402,7 @@ private theorem norm_swallowtailQuarticSectionFactor (x z u : ℝ) :
     ring
   rw [swallowtailQuarticSectionFactor, he, norm_exp_ofReal_mul_I]
 
+/-- The interchanged section reduces to a quartic oscillatory integral. -/
 private theorem swallowtailSwappedSection_eq_quartic (x y z R u : ℝ) :
     swallowtailSwappedSection x y z R u = swallowtailQuarticSectionFactor x z u *
       ∫ v in -(symmetricSquareSectionLength R u)..symmetricSquareSectionLength R u,
@@ -388,6 +419,7 @@ private theorem swallowtailSwappedSection_eq_quartic (x y z R u : ℝ) :
   push_cast
   ring
 
+/-- Reflection law for interchanged sections. -/
 private theorem swallowtailSwappedSection_neg (x y z R u : ℝ) :
     swallowtailSwappedSection x y z R (-u) = conj (swallowtailSwappedSection x y z R u) := by
   unfold swallowtailSwappedSection symmetricSquareSection
@@ -397,30 +429,37 @@ private theorem swallowtailSwappedSection_neg (x y z R u : ℝ) :
   simp only [ite_true, hL, map_mul, conj_conj, sub_neg_eq_add, ← sub_eq_add_neg]
   exact intervalIntegral.integral_congr (fun v _ => mul_comm _ _)
 
+/-- Fourth root scale for the quartic section. -/
 private def swallowtailQuarticSectionScale (u : ℝ) : ℝ := (10 * u) ^ (1 / 4 : ℝ)
 
+/-- Positivity of the quartic scale at positive arguments. -/
 private theorem swallowtailQuarticSectionScale_pos {u : ℝ} (hu : 0 < u) :
     0 < swallowtailQuarticSectionScale u := by
   unfold swallowtailQuarticSectionScale
   positivity
 
+/-- Fourth power identity for the quartic scale. -/
 private theorem swallowtailQuarticSectionScale_four {u : ℝ} (hu : 0 ≤ u) :
     swallowtailQuarticSectionScale u ^ 4 = 10 * u := by
   rw [swallowtailQuarticSectionScale, ← Real.rpow_mul_natCast (by positivity)]
   norm_num
 
+/-- Square of the quartic scale in radical form. -/
 private theorem swallowtailQuarticSectionScale_square {u : ℝ} (hu : 0 ≤ u) :
     swallowtailQuarticSectionScale u ^ 2 = Real.sqrt (10 * u) := by
   rw [swallowtailQuarticSectionScale, ← Real.rpow_mul_natCast (by positivity),
     Real.sqrt_eq_rpow]
   norm_num
 
+/-- Numerical normalization in the Pearcey reduction. -/
 private def swallowtailQuarticSectionConstant : ℝ := (2 : ℝ) ^ (7 / 4 : ℝ) / (5 : ℝ) ^ (1 / 4 : ℝ)
 
+/-- The Pearcey normalization constant is positive. -/
 private theorem swallowtailQuarticSectionConstant_pos : 0 < swallowtailQuarticSectionConstant := by
   unfold swallowtailQuarticSectionConstant
   positivity
 
+/-- Product identity for the normalization and quartic scale. -/
 private theorem swallowtailQuarticSectionConstant_mul_scale :
     swallowtailQuarticSectionConstant * (10 : ℝ) ^ (1 / 4 : ℝ) = 4 := by
   have h5 : 0 < (5 : ℝ) ^ (1 / 4 : ℝ) := by positivity
@@ -433,6 +472,7 @@ private theorem swallowtailQuarticSectionConstant_mul_scale :
         show (7 / 4 : ℝ) + 1 / 4 = 2 by norm_num, Real.rpow_ofNat]
       norm_num
 
+/-- Normalized power identity for the rescaled linear term. -/
 private theorem swallowtailQuarticSectionConstant_mul_rpow_mul_scale {u : ℝ} (hu : 0 ≤ u) :
     swallowtailQuarticSectionConstant * u ^ (3 / 4 : ℝ) * swallowtailQuarticSectionScale u =
       4 * u := by
@@ -447,16 +487,19 @@ private theorem swallowtailQuarticSectionConstant_mul_rpow_mul_scale {u : ℝ} (
         rw [swallowtailQuarticSectionConstant_mul_scale, ← Real.rpow_add h,
           show (3 / 4 : ℝ) + 1 / 4 = 1 by norm_num, Real.rpow_one]
 
+/-- Square-root identity for the rescaled quadratic term. -/
 private theorem swallowtailQuarticSectionSqrt_mul_scale_square {u : ℝ} (hu : 0 ≤ u) :
     Real.sqrt (2 * u / 5) * swallowtailQuarticSectionScale u ^ 2 = 2 * u := by
   rw [swallowtailQuarticSectionScale_square hu, ← Real.sqrt_mul (by positivity)]
   have he : 2 * u / 5 * (10 * u) = (2 * u) ^ 2 := by ring
   rw [he, Real.sqrt_sq (by positivity)]
 
+/-- Pair of parameters in the normalized Pearcey section. -/
 private def swallowtailQuarticSectionArguments (y z u : ℝ) : Fin 2 → ℝ :=
   ![swallowtailQuarticSectionConstant * y * u ^ (3 / 4 : ℝ),
     Real.sqrt (2 * u / 5) * (3 * z + 10 * u ^ 2)]
 
+/-- The Pearcey potential reproduces the quartic phase after scaling. -/
 private theorem swallowtailQuarticSectionPotential (y z v : ℝ) {u : ℝ} (hu : 0 ≤ u) :
     cuspoidPotential 2 ((v * swallowtailQuarticSectionScale u : ℝ) : ℂ)
       (swallowtailQuarticSectionArguments y z u) =
@@ -475,6 +518,7 @@ private theorem swallowtailQuarticSectionPotential (y z v : ℝ) {u : ℝ} (hu :
   rw [mul_pow _ _ 4, h4, mul_pow _ _ 2]
   linear_combination ((v : ℂ) ^ 2 * (3 * z + 10 * (u : ℂ) ^ 2)) * h2 + ((v : ℂ) * y) * h1
 
+/-- The interchanged section is a rescaled truncated Pearcey integral. -/
 private theorem swallowtailSwappedSection_eq_scaled (x y z R : ℝ) {u : ℝ} (hu : 0 < u) :
     swallowtailSwappedSection x y z R u =
       (swallowtailQuarticSectionFactor x z u / (swallowtailQuarticSectionScale u : ℂ)) *
@@ -492,6 +536,7 @@ private theorem swallowtailSwappedSection_eq_scaled (x y z R : ℝ) {u : ℝ} (h
     (swallowtailQuarticSectionScale_pos hu).ne', neg_mul, Complex.real_smul, ofReal_inv,
     div_eq_mul_inv, mul_assoc]
 
+/-- The interchanged section converges to a scaled Pearcey integral. -/
 private theorem tendsto_swallowtailSwappedSection (x y z : ℝ) {u : ℝ} (hu : 0 < u) :
     Tendsto (fun R => swallowtailSwappedSection x y z R u) atTop
       (𝓝 ((swallowtailQuarticSectionFactor x z u / (swallowtailQuarticSectionScale u : ℂ)) *
@@ -516,6 +561,7 @@ private theorem tendsto_swallowtailSwappedSection (x y z : ℝ) {u : ℝ} (hu : 
   exact ((hwhole.comp hcut).const_mul _).congr
     (fun R => (swallowtailSwappedSection_eq_scaled x y z R hu).symm)
 
+/-- Uniform bound for the quartic oscillatory integral. -/
 private theorem exists_swallowtailQuarticSectionBound (y z M : ℝ) (hM : 0 ≤ M) :
     ∃ B > 0, ∀ R : ℝ, ∀ u ∈ Ioc 0 M, ∀ x : ℝ,
       ‖swallowtailSwappedSection x y z R u‖ ≤ B * u ^ (-(1 / 4) : ℝ) := by
@@ -557,6 +603,7 @@ private theorem exists_swallowtailQuarticSectionBound (y z M : ℝ) (hM : 0 ≤ 
       dsimp [B]
       ring
 
+/-- Tail bound for the interchanged section. -/
 private theorem norm_swallowtailSwappedSection_tail (x y z R : ℝ) {u : ℝ}
     (hu : 1 + |z| ≤ u) :
     ‖swallowtailSwappedSection x y z R u‖ ≤ (2 * (1 + |y|) + 4) * u ^ (-(3 / 2) : ℝ) := by
@@ -612,10 +659,12 @@ private theorem norm_swallowtailSwappedSection_tail (x y z R : ℝ) {u : ℝ}
   dsimp [K, A]
   ring
 
+/-- Majorant for the quartic representation of the section. -/
 private def swallowtailQuarticSectionMajorant (y z B u : ℝ) : ℝ :=
   (Ioc 0 (1 + |z|)).indicator (fun u : ℝ => B * u ^ (-(1 / 4) : ℝ)) u +
     (Ioi (1 + |z|)).indicator (fun u : ℝ => (2 * (1 + |y|) + 4) * u ^ (-(3 / 2) : ℝ)) u
 
+/-- Integrability of the quartic majorant. -/
 private theorem integrable_swallowtailQuarticSectionMajorant (y z B : ℝ) :
     Integrable (swallowtailQuarticSectionMajorant y z B) := by
   have hM : 0 < 1 + |z| := by positivity
@@ -628,6 +677,7 @@ private theorem integrable_swallowtailQuarticSectionMajorant (y z B : ℝ) :
   exact ((integrable_indicator_iff measurableSet_Ioc).mpr hc).add
     ((integrable_indicator_iff measurableSet_Ioi).mpr ht)
 
+/-- The interchanged sections are bounded by the quartic majorant. -/
 private theorem norm_swallowtailSwappedSection_le_majorant (x y z B R : ℝ)
     (hB : ∀ R : ℝ, ∀ u ∈ Ioc 0 (1 + |z|), ∀ x : ℝ,
       ‖swallowtailSwappedSection x y z R u‖ ≤ B * u ^ (-(1 / 4) : ℝ)) {u : ℝ} (hu : 0 < u) :
@@ -643,6 +693,7 @@ private theorem norm_swallowtailSwappedSection_le_majorant (x y z B R : ℝ)
     simpa only [swallowtailQuarticSectionMajorant, indicator_of_notMem hc, indicator_of_mem ht,
       zero_add] using norm_swallowtailSwappedSection_tail x y z R hm'.le
 
+/-- Integral representation of the squared modulus using interchanged sections. -/
 private theorem normSq_swallowtail_eq_integral_swappedSection (x y z R : ℝ) (hR : 0 ≤ R) :
     ‖∫ t in -R..R, swallowtailIntegrand x y z t‖ ^ 2 =
       4 * ∫ u in Ioi (0 : ℝ), (swallowtailSwappedSection x y z R u).re := by
@@ -667,11 +718,13 @@ private theorem normSq_swallowtail_eq_integral_swappedSection (x y z R : ℝ) (h
   change 2 * _ = 4 * ∫ u in Ioi (0 : ℝ), G u
   ring
 
+/-- Limiting real part of the quartic section. -/
 private def swallowtailQuarticSectionLimit (x y z u : ℝ) : ℝ :=
   (swallowtailQuarticSectionFactor x z u *
     cuspoidIntegral 2 (swallowtailQuarticSectionArguments y z u)).re /
       swallowtailQuarticSectionScale u
 
+/-- The real parts converge to the quartic limit. -/
 private theorem tendsto_swallowtailSwappedSection_re (x y z : ℝ) {u : ℝ} (hu : 0 < u) :
     Tendsto (fun R => (swallowtailSwappedSection x y z R u).re) atTop
       (𝓝 (swallowtailQuarticSectionLimit x y z u)) := by
@@ -683,6 +736,7 @@ private theorem tendsto_swallowtailSwappedSection_re (x y z : ℝ) {u : ℝ} (hu
   change Tendsto (fun R => (swallowtailSwappedSection x y z R u).re) atTop (𝓝 _) at h
   simpa only [swallowtailQuarticSectionLimit, he] using h
 
+/-- The squared swallowtail modulus reduces to a real integral of limiting sections. -/
 private theorem normSq_swallowtail_eq_integral_quarticSectionLimit (x y z : ℝ) :
     IntegrableOn (swallowtailQuarticSectionLimit x y z) (Ioi 0) ∧
     ‖cuspoidIntegral 3 ![x, y, z]‖ ^ 2 =
@@ -725,10 +779,12 @@ private theorem normSq_swallowtail_eq_integral_quarticSectionLimit (x y z : ℝ)
       exact (normSq_swallowtail_eq_integral_swappedSection x y z R hR).symm)
   exact tendsto_nhds_unique hsq hdiff
 
+/-- Real integrand of the final Pearcey representation. -/
 private def swallowtailQuarticSectionFinalIntegrand (x y z u : ℝ) : ℝ :=
   (swallowtailQuarticSectionFactor x z u *
     cuspoidIntegral 2 (swallowtailQuarticSectionArguments y z u)).re / u ^ (1 / 4 : ℝ)
 
+/-- Normalization identity for the limiting real section. -/
 private theorem swallowtailQuarticSectionLimit_eq (x y z : ℝ) {u : ℝ} (hu : 0 < u) :
     4 * swallowtailQuarticSectionLimit x y z u =
       swallowtailQuarticSectionConstant * swallowtailQuarticSectionFinalIntegrand x y z u := by
@@ -745,6 +801,7 @@ private theorem swallowtailQuarticSectionLimit_eq (x y z : ℝ) {u : ℝ} (hu : 
   field_simp [hs.ne', hu'.ne']
   linear_combination -a * he
 
+/-- Final quartic integral formula for the squared swallowtail modulus. -/
 private theorem normSq_swallowtail_eq_integral_quartic (x y z : ℝ) :
     IntegrableOn (swallowtailQuarticSectionFinalIntegrand x y z) (Ioi 0) ∧
     ‖cuspoidIntegral 3 ![x, y, z]‖ ^ 2 =

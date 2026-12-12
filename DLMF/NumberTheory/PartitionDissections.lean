@@ -314,7 +314,7 @@ private theorem sect_mul_expand {p j : ℕ} [NeZero p] (hj : j < p) (f h : R⟦X
   · intro h; simp at h; omega
 
 /-- `n ↦ n(n+1)/2` is injective. -/
-private lemma tri_injective : Function.Injective fun n : ℕ => n * (n + 1) / 2 := by
+private lemma injective_tri : Function.Injective fun n : ℕ => n * (n + 1) / 2 := by
   refine StrictMono.injective (strictMono_nat_of_lt_succ fun n => ?_)
   have h1 := Nat.div_mul_cancel (Nat.even_mul_succ_self n).two_dvd
   have h2 := Nat.div_mul_cancel (Nat.even_mul_succ_self (n + 1)).two_dvd
@@ -325,7 +325,7 @@ private lemma two_mul_tri (n : ℕ) : 2 * (n * (n + 1) / 2) = n * (n + 1) :=
   Nat.mul_div_cancel' (Nat.even_mul_succ_self n).two_dvd
 
 /-- `expand p` is injective. -/
-private theorem expand_injective {A : Type*} [CommRing A] (p : ℕ) [NeZero p] :
+private theorem injective_expand {A : Type*} [CommRing A] (p : ℕ) [NeZero p] :
     Function.Injective (expand p (NeZero.ne p) : A⟦X⟧ → A⟦X⟧) := by
   intro a b h
   ext n
@@ -512,7 +512,7 @@ private theorem sect_three_jacobiCubeSeries :
     rw [tri_five_mul_add_two] at ha
     obtain rfl : n = 5 * (m * (m + 1) / 2) := by omega
     rw [coeff_expand_mul, coeff_mk, coeff_mk, ← ha, ← tri_five_mul_add_two,
-      tri_injective.extend_apply, tri_injective.extend_apply]
+      injective_tri.extend_apply, injective_tri.extend_apply]
     push_cast
     rw [pow_add, pow_mul]
     norm_num
@@ -753,7 +753,7 @@ private theorem norm_identity :
     ring
   have hN := norm_pentagonalSeries hζ
   simp only [hres, prod_norm_form hw] at hN
-  apply expand_injective 5
+  apply injective_expand 5
   apply map_injective (Int.castRingHom ℂ) Int.cast_injective
   simp only [map_sub, map_mul, map_neg, map_pow, map_expand, map_X, map_pentagonalSeries,
     map_ofNat, expand_X]
@@ -900,7 +900,7 @@ private theorem sect_six_jacobiCubeSeries :
     rw [tri_seven_mul_add_three] at ha
     obtain rfl : n = 7 * (m * (m + 1) / 2) := by omega
     rw [coeff_expand_mul, coeff_mk, coeff_mk, ← ha, ← tri_seven_mul_add_three,
-      tri_injective.extend_apply, tri_injective.extend_apply]
+      injective_tri.extend_apply, injective_tri.extend_apply]
     push_cast
     rw [pow_add, pow_mul]
     norm_num
@@ -1438,7 +1438,7 @@ private theorem norm_identity :
     ring
   have hN := norm_pentagonalSeries hζ
   simp only [hres, prod_dissected hw] at hN
-  apply expand_injective 7
+  apply injective_expand 7
   apply map_injective (Int.castRingHom ℂ) Int.cast_injective
   simp only [map_mul, map_dForm, map_pow, map_neg, map_expand, map_X, map_pentagonalSeries,
     expand_X]

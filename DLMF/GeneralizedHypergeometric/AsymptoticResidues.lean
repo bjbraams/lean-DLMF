@@ -403,6 +403,8 @@ theorem generalizedH_resonant_log_polynomial {p q : ℕ} (a : Fin p → ℂ) (b 
 
 section
 
+/-- The interior Meijer value is the generalized hypergeometric function at minus the exponential.
+-/
 private theorem meijerHypergeomData_value_interior (a b : Multiset ℂ)
     (hCount : a.card ≤ b.card + 1) (ha : LowerParametersRegular a)
     (hb : LowerParametersRegular b) {w : ℂ} (hw : |w.im| < π) :
@@ -422,6 +424,7 @@ private theorem meijerHypergeomData_value_interior (a b : Multiset ℂ)
   field_simp [gammaProduct_ne_zero ha, gammaProduct_ne_zero hb]
 
 
+/-- The balanced data admit a convergent left contour in the prescribed region. -/
 private theorem meijerHypergeomData_converges_balanced_left (a b : Multiset ℂ)
     (h : a.card = b.card + 1) (ha : LowerParametersRegular a) {w : ℂ} (hw : 0 < w.re) :
     MeijerGConvergesLog (meijerHypergeomData a.toList b.toList) w := by
@@ -432,6 +435,7 @@ private theorem meijerHypergeomData_converges_balanced_left (a b : Multiset ℂ)
   exact ⟨h, by omega, hw⟩
 
 set_option maxHeartbeats 650000 in
+/-- The closed-region value agrees with the negative logarithmic hypergeometric branch. -/
 private theorem meijerHypergeomData_value_closed (a b : Multiset ℂ)
     (hCount : a.card = b.card + 1) (ha : LowerParametersRegular a)
     (hb : LowerParametersRegular b) {w : ℂ} (hw : 0 < w.re) (hIm : |w.im| ≤ π) :
@@ -526,11 +530,13 @@ private theorem meijerHypergeomData_value_closed (a b : Multiset ℂ)
 
 open TauCeti.Contour
 
+/-- The dual lower numerator block consists of the original upper parameters. -/
 private theorem take_meijerHypergeomData_dual_bottom (A B : List ℂ) :
     ((meijerHypergeomData A B).dual.b.take (meijerHypergeomData A B).dual.m) = A := by
   simp only [meijerHypergeomData, MeijerGParameters.dual, List.map_map, Function.comp_def,
     sub_sub_cancel, List.map_id', List.take_length]
 
+/-- Negation identifies the right poles of the dual with the generalized pole set. -/
 private theorem balancedMeijer_rightPole_iff {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     {z : ℂ} :
     z ∈ rightPoleSet
@@ -544,7 +550,8 @@ private theorem balancedMeijer_rightPole_iff {p q : ℕ} (a : Fin p → ℂ) (b 
   · rintro ⟨i, n, he⟩
     exact ⟨a i, ⟨i, rfl⟩, n, by linear_combination -he⟩
 
-private def balancedMeijer_rightPoleEquiv {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) :
+/-- The pole-set equivalence induced by negation of the Barnes variable. -/
+private def balancedMeijerRightPoleEquiv {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ) :
     generalizedHPoleSet a ≃ rightPoleSet
       (meijerHypergeomData (parametersOfFin a).toList (parametersOfFin b).toList).dual where
   toFun z := ⟨-z.1, (balancedMeijer_rightPole_iff a b).mpr (by simpa only [neg_neg] using z.2)⟩
@@ -552,6 +559,7 @@ private def balancedMeijer_rightPoleEquiv {p q : ℕ} (a : Fin p → ℂ) (b : F
   left_inv z := Subtype.ext (neg_neg z.1)
   right_inv z := Subtype.ext (neg_neg z.1)
 
+/-- The change of variable to the dual kernel reverses the residue sign. -/
 private theorem eq_neg_meijerDual_residue {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (w z : ℂ) :
     generalizedHResidueLog a b w z =
@@ -610,7 +618,7 @@ theorem generalizedH_balanced_converges {q : ℕ} (a : Fin (q + 1) → ℂ) (b :
   have hwD : (-w).re < 0 := by simpa only [neg_re, neg_lt_zero] using hr
   have hSum := meijerG_hasSum_neg_residue_rightPoleSet P.dual hP.dual hpqD hpD hwD
   rw [hM] at hSum
-  have H := (balancedMeijer_rightPoleEquiv a b).hasSum_iff.mpr hSum
+  have H := (balancedMeijerRightPoleEquiv a b).hasSum_iff.mpr hSum
   exact H.congr_fun (fun z => (eq_neg_meijerDual_residue a b w z.1))
 
 end

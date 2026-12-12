@@ -90,21 +90,25 @@ theorem symbol_def (R : Matrix (Fin 3) (Fin 3) ℕ) (J : ℕ) :
     symbol R J = wigner3j (spin R J 0) (spin R J 1) (spin R J 2)
       (projection R 0) (projection R 1) (projection R 2) := rfl
 
+/-- Row sum of a balanced array viewed in the rationals. -/
 private theorem row_sum_q {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) (i : Fin 3) :
     (R i 0 : ℚ) + R i 1 + R i 2 = J := by
   exact_mod_cast (by simpa only [Fin.sum_univ_three] using hR.1 i)
 
+/-- Column sum of a balanced array viewed in the rationals. -/
 private theorem col_sum_q {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) (j : Fin 3) :
     (R 0 j : ℚ) + R 1 j + R 2 j = J := by
   exact_mod_cast (by simpa only [Fin.sum_univ_three] using hR.2 j)
 
+/-- The three spins extracted from the array sum to J. -/
 private theorem spin_sum {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) : spin R J 0 + spin R J 1 + spin R J 2 = J := by
   simp only [spin_def]
   linarith only [row_sum_q hR 0]
 
+/-- Each projection extracted from the array is admissible for its spin. -/
 private theorem isProjection_spin_projection {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) (j : Fin 3) : IsProjection (spin R J j) (projection R j) := by
   refine ⟨⟨R 1 j, ?_⟩, ⟨R 2 j, ?_⟩⟩ <;>
@@ -134,26 +138,32 @@ theorem symbol_transpose {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     linarith only [row_sum_q hR 0, row_sum_q hR 1, row_sum_q hR 2,
       col_sum_q hR 0, col_sum_q hR 1, col_sum_q hR 2]
 
+/-- Cyclic permutation of the three columns. -/
 private def cycle012 : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
 
+/-- Transposition of the first two columns. -/
 private def swap01 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
 
+/-- Enumeration of the six permutations of three indices. -/
 private theorem perm_fin_three_cases : ∀ q : Equiv.Perm (Fin 3),
     q = 1 ∨ q = cycle012 ∨ q = cycle012 * cycle012 ∨ q = swap01 ∨
       q = cycle012 * swap01 ∨ q = (cycle012 * cycle012) * swap01 := by
   decide
 
+/-- Column permutations preserve balance. -/
 private theorem balance_perm_columns {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) (q : Equiv.Perm (Fin 3)) :
     IsBalanced (fun i j => R i (q j)) J :=
   ⟨fun i => (Equiv.sum_comp q (R i)).trans (hR.1 i), fun j => hR.2 (q j)⟩
 
+/-- Cycling the columns preserves the symbol. -/
 private theorem symbol_cycle_columns (R : Matrix (Fin 3) (Fin 3) ℕ) (J : ℕ) :
     symbol (fun i j => R i (cycle012 j)) J = symbol R J := by
   change wigner3j (spin R J 1) (spin R J 2) (spin R J 0)
     (projection R 1) (projection R 2) (projection R 0) = symbol R J
   exact (wigner3j_cycle ..).symm
 
+/-- Swapping the first two columns contributes the parity factor. -/
 private theorem symbol_swap_columns {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) :
     symbol (fun i j => R i (swap01 j)) J = (-1 : ℝ) ^ J * symbol R J := by
@@ -162,6 +172,7 @@ private theorem symbol_swap_columns {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
   rw [wigner3j_swap, add_comm (spin R J 1) (spin R J 0), spin_sum hR, signPow_def]
   simp only [Int.floor_natCast, zpow_natCast, symbol_def]
 
+/-- The symbol transforms by the parity factor under arbitrary column permutations. -/
 private theorem symbol_perm_columns {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) (q : Equiv.Perm (Fin 3)) :
     symbol (fun i j => R i (q j)) J = (if q.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol R J := by
@@ -208,6 +219,7 @@ theorem symbol_row_column_perm {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
       (if q.sign = 1 then 1 else (-1 : ℝ) ^ J) * symbol R J from symbol_perm_columns hR q,
     mul_assoc]
 
+/-- Racah sum expression for the symbol in the identity ordering. -/
 private theorem symbol_eq_racahSum_identity {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
     (hR : IsBalanced R J) :
     symbol R J = signPow ((R 2 0 : ℚ) - R 1 1) *
@@ -289,12 +301,15 @@ theorem symbol_eq_symmetricRacahSum {R : Matrix (Fin 3) (Fin 3) ℕ} {J : ℕ}
   rw [hsign]
 
 open DLMF.Hypergeometric in
+/-- A Pochhammer symbol beginning at the successor of a natural number gives a factorial quotient.
+-/
 private theorem pochhammer_add_one_mul_factorial (n k : ℕ) :
     pochhammer ((n : ℂ) + 1) k * (n.factorial : ℂ) = ((n + k).factorial : ℂ) := by
   rw [← Nat.cast_one, ← Nat.cast_add, pochhammer,
     ascPochhammer_nat_eq_natCast_ascFactorial, ← Nat.cast_mul, mul_comm,
     Nat.factorial_mul_ascFactorial]
 
+/-- Finite summation formula for the symmetric Racah sum. -/
 private theorem symmetricRacahSum_eq_sum (a b c d e : ℕ) :
     symmetricRacahSum a b c 0 (-d : ℚ) (-e : ℚ) =
       ∑ k ∈ range (min (min a b) c + 1), (-1 : ℝ) ^ k *
@@ -322,6 +337,7 @@ private theorem symmetricRacahSum_eq_sum (a b c d e : ℕ) :
     exact Finset.mem_map.mpr ⟨j.toNat, mem_range.mpr (by omega), Int.toNat_of_nonneg hj₀⟩
 
 open DLMF.Hypergeometric in
+/-- Truncation of the symmetric Racah sum to its contributing indices. -/
 private theorem symmetricRacahSum_eq_truncated (a b c d e : ℕ) :
     (symmetricRacahSum a b c 0 (-d : ℚ) (-e : ℚ) : ℂ) =
       generalizedHypergeometricTruncated (min (min a b) c)
@@ -400,10 +416,12 @@ theorem arrayGroup_def : arrayGroup = Subgroup.closure
     (Set.range (fun p : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) =>
       Equiv.prodCongr p.1 p.2) ∪ {Equiv.prodComm (Fin 3) (Fin 3)}) := rfl
 
+/-- Row and column permutations with optional transposition of the array. -/
 private def arrayPermutation (p : (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) × Bool) :
     Equiv.Perm (Fin 3 × Fin 3) :=
   Equiv.prodCongr p.1.1 p.1.2 * (if p.2 then Equiv.prodComm _ _ else 1)
 
+/-- Subgroup of position permutations arising from the array symmetries. -/
 private def arrayPermutationSubgroup : Subgroup (Equiv.Perm (Fin 3 × Fin 3)) where
   carrier := Set.range arrayPermutation
   one_mem' := ⟨((1, 1), false), Equiv.ext fun _ => rfl⟩
@@ -420,6 +438,7 @@ private def arrayPermutationSubgroup : Subgroup (Equiv.Perm (Fin 3 × Fin 3)) wh
     · exact ⟨((p⁻¹, q⁻¹), false), Equiv.ext fun _ => rfl⟩
     · exact ⟨((q⁻¹, p⁻¹), true), Equiv.ext fun _ => rfl⟩
 
+/-- Every element of the array group has a row and column description with optional transpose. -/
 private theorem arrayGroup_eq_range : arrayGroup = arrayPermutationSubgroup := by
   apply le_antisymm
   · refine (Subgroup.closure_le arrayPermutationSubgroup).2 ?_
@@ -436,7 +455,8 @@ private theorem arrayGroup_eq_range : arrayGroup = arrayPermutationSubgroup := b
     · exact arrayGroup.one_mem
     · exact Subgroup.subset_closure (Or.inr rfl)
 
-private theorem arrayPermutation_injective : Function.Injective arrayPermutation := by
+/-- The row and column permutations and transpose flag uniquely specify each array symmetry. -/
+private theorem injective_arrayPermutation : Function.Injective arrayPermutation := by
   rintro ⟨⟨p, q⟩, b⟩ ⟨⟨p', q'⟩, b'⟩ h
   have hp (i j : Fin 3) :=
     congrArg (fun e : Equiv.Perm (Fin 3 × Fin 3) => (e (i, j)).1) h
@@ -460,7 +480,7 @@ private theorem arrayPermutation_injective : Function.Injective arrayPermutation
 theorem card_arrayGroup : Nat.card arrayGroup = 72 := by
   rw [arrayGroup_eq_range]
   change Nat.card (Set.range arrayPermutation) = 72
-  rw [← Nat.card_congr (Equiv.ofInjective arrayPermutation arrayPermutation_injective)]
+  rw [← Nat.card_congr (Equiv.ofInjective arrayPermutation injective_arrayPermutation)]
   norm_num [Fintype.card_perm]
 
 end DLMF.WignerSymbols.ReggeArrays

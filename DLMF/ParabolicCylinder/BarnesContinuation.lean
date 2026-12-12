@@ -254,7 +254,7 @@ theorem CylinderBarnesContinuation.sin_lower (m : ℤ) : ∃ δ : ℝ, 0 < δ �
     push_cast at this; linarith [hx₁.2]
 
 /-- On a fixed admissible line the Barnes integral is holomorphic in `A` near `A₀`. -/
-theorem CylinderBarnesContinuation.integral_differentiableOn {z : ℂ} (hz0 : z ≠ 0)
+theorem CylinderBarnesContinuation.differentiableOn_integral {z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < 3*π/4) (A₀ : ℂ) :
     DifferentiableOn ℂ (fun A => ∫ y : ℝ,
         CylinderBarnesContinuation.integrand A z
@@ -313,7 +313,7 @@ theorem CylinderBarnesContinuation.integral_differentiableOn {z : ℂ} (hz0 : z 
     (CylinderBarnesContinuation.integrand_differentiableAt_param
         (CylinderBarnesContinuation.ne_pole (hav A hA) y)).differentiableWithinAt
   refine Complex.differentiableOn_integral_of_locally_dominated Metric.isOpen_ball
-    (fun A hA => (CylinderBarnesContinuation.integrand_continuous hz0 hc0
+    (fun A hA => (CylinderBarnesContinuation.continuous_integrand hz0 hc0
         (hav A hA)).aestronglyMeasurable)
     (Eventually.of_forall hdiff) (fun A hA => ⟨_, Metric.isOpen_ball.mem_nhds hA,
       fun y => K0 * ((1+|y|)^(K1+K2) * Real.exp (-(b*|y|))),
@@ -379,7 +379,7 @@ theorem CylinderBarnesContinuation.canonicalValue_differentiableAt {z : ℂ} (hz
   refine DifferentiableAt.congr_of_eventuallyEq ?_ heq
   refine DifferentiableAt.sub ?_ ((DifferentiableAt.fun_sum fun n _ =>
     CylinderBarnesContinuation.residue_differentiableAt hz0 ha n).const_mul _)
-  have hI := (CylinderBarnesContinuation.integral_differentiableOn hz0 hz A₀).differentiableAt
+  have hI := (CylinderBarnesContinuation.differentiableOn_integral hz0 hz A₀).differentiableAt
     (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (by norm_num)))
   exact hI.comp (f := fun a : ℂ => 1/2+1*a) a₀ (by fun_prop)
 
@@ -477,7 +477,7 @@ theorem parabolicCylinderU_barnes_continued {a z : ℂ} (ha : ∀ n : ℕ, 1*a �
   rw [hfun, CylinderBarnesContinuation.sum_false,
       ← CylinderBarnesContinuation.U_integral ha' hz0 hz hc hav]
   exact CylinderIntegrals.hasIntegralWholeLine
-      (CylinderBarnesContinuation.integrand_integrable hz0 hz hc hav)
+      (CylinderBarnesContinuation.integrable_integrand hz0 hz hc hav)
 
 /-- All regular parameters: crossed residues encode the deformed separating contour instead of
 strengthening the real-part hypothesis. -/
@@ -512,8 +512,8 @@ theorem parabolicCylinderV_barnes_continued {a z : ℂ} (ha : ∀ n : ℕ, -1*a 
     have q1 : exp (π/2*I*(2*((c:ℂ)+y*I))) = exp (π*((c:ℂ)+y*I)*I) := by congr 1; ring
     have q2 : exp (-(π/2)*I*(2*((c:ℂ)+y*I))) = exp (-(π*((c:ℂ)+y*I))*I) := by congr 1; ring
     rw [q1, q2]; ring
-  have i1 := CylinderBarnesContinuation.integrand_integrable hp0 hpa hc hav
-  have i2 := CylinderBarnesContinuation.integrand_integrable hm0 hma hc hav
+  have i1 := CylinderBarnesContinuation.integrable_integrand hp0 hpa hc hav
+  have i2 := CylinderBarnesContinuation.integrable_integrand hm0 hma hc hav
   rw [hfun]
   suffices hI : ∫ y : ℝ,
       (CylinderBarnesContinuation.integrand (1/2+1*(-a)) (I*z) (c + y*I) +

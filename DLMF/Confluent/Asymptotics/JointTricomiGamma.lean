@@ -30,15 +30,19 @@ open scoped Real Topology
 
 namespace DLMF.Confluent.JointTricomiGamma
 
+/-- The Gamma density with shape and rate both equal to `b`. -/
 private def density (b t : ℝ) : ℝ := gammaPDFReal b b t
 
+/-- On the positive axis the density is a normalized Gamma kernel. -/
 private theorem density_eq {b t : ℝ} (ht : 0 < t) :
     density b t = b ^ b / Real.Gamma b * (t ^ (b - 1) * Real.exp (-(b * t))) := by
   rw [density, gammaPDFReal, ite_eq_left ht.le, mul_assoc]
 
+/-- The power factor left in the Tricomi integral after scaling the integration variable. -/
 private def amplitude (ν : ℝ) (z : ℂ) (b t : ℝ) : ℂ :=
   (1 + z / (↑(b * t) : ℂ)) ^ (↑((1 - ν) * b) : ℂ)
 
+/-- Scaling the Tricomi variable by `b/z` separates the Gamma kernel from the amplitude. -/
 private theorem eq_tricomiKernel_rescale {a b : ℝ} (hb : 0 < b) {z : ℂ} (hz : 0 < z.re)
     {t : ℝ} (ht : 0 < t) :
     tricomiKernel (a : ℂ) ((b : ℂ) + 1) z (↑(b * t) / z) =
@@ -90,6 +94,7 @@ private theorem eq_tricomiKernel_rescale {a b : ℝ} (hb : 0 < b) {z : ℂ} (hz 
   simp only [ofReal_mul]
   ring
 
+/-- Represent Tricomi’s function by averaging the amplitude under the rescaled Gamma law. -/
 private theorem kummerU_eq_gamma_average {ν b : ℝ} (hν : 0 < ν) (hb : 0 < b) {z : ℂ}
     (hz : 0 < z.re) :
     kummerU (↑(ν * b) : ℂ) ((b : ℂ) + 1) z =
@@ -155,9 +160,11 @@ private theorem kummerU_eq_gamma_average {ν b : ℝ} (hν : 0 < ν) (hb : 0 < b
   have hbB : (↑(b ^ b) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hb _).ne'
   field_simp [hz0, hb₀, hbB, hG]
 
+/-- The Gamma density is nonnegative. -/
 private theorem density_nonneg {b : ℝ} (hb : 0 < b) (t : ℝ) : 0 ≤ density b t :=
   gammaPDFReal_nonneg hb hb t
 
+/-- Multiplication by a natural power shifts the exponent of the Gamma kernel. -/
 private theorem density_mul_pow_eq {b t : ℝ} (ht : 0 < t) (k : ℕ) :
     density b t * t ^ k =
       (b ^ b / Real.Gamma b) * (t ^ (b + (k : ℝ) - 1) * Real.exp (-(b * t))) := by
@@ -165,6 +172,7 @@ private theorem density_mul_pow_eq {b t : ℝ} (ht : 0 < t) (k : ℕ) :
     Real.rpow_add ht, Real.rpow_natCast]
   ring
 
+/-- The Gamma density has finite moments of all natural orders. -/
 private theorem integrableOn_density_mul_pow {b : ℝ} (hb : 0 < b) (k : ℕ) :
     IntegrableOn (fun t : ℝ => density b t * t ^ k) (Ioi 0) := by
   have H : IntegrableOn
@@ -173,6 +181,7 @@ private theorem integrableOn_density_mul_pow {b : ℝ} (hb : 0 < b) (k : ℕ) :
     (by linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]) hb).const_mul (b ^ b / Real.Gamma b)
   exact H.congr_fun (fun t ht => (density_mul_pow_eq ht k).symm) measurableSet_Ioi
 
+/-- Iterating the Gamma recurrence factors a natural shift into a finite product. -/
 private theorem Gamma_add_natCast_eq {b : ℝ} (hb : 0 < b) (k : ℕ) :
     Real.Gamma (b + k) = Real.Gamma b * ∏ j ∈ Finset.range k, (b + (j : ℝ)) := by
   induction k with
@@ -181,6 +190,7 @@ private theorem Gamma_add_natCast_eq {b : ℝ} (hb : 0 < b) (k : ℕ) :
     rw [Nat.cast_succ, ← add_assoc, Real.Gamma_add_one (by positivity), ih, Finset.prod_range_succ]
     ring
 
+/-- Evaluate the raw moment by the shifted Gamma quotient and the rate factor. -/
 private theorem integral_density_mul_pow {b : ℝ} (hb : 0 < b) (k : ℕ) :
     (∫ t : ℝ in Ioi 0, density b t * t ^ k) =
         (∏ j ∈ Finset.range k, (b + (j : ℝ))) / b ^ k := by
@@ -190,17 +200,20 @@ private theorem integral_density_mul_pow {b : ℝ} (hb : 0 < b) (k : ℕ) :
   have hbB : b ^ b ≠ 0 := (Real.rpow_pos_of_pos hb _).ne'
   field_simp [hbB, hb.ne', (Real.Gamma_pos_of_pos hb).ne']
 
+/-- Expand the centered power against the density by the binomial theorem. -/
 private theorem density_mul_centered_pow_eq (b t : ℝ) (k : ℕ) :
     density b t * (t - 1) ^ k =
       ∑ j ∈ Finset.range (k + 1), ((k.choose j : ℝ) * (-1) ^ (k - j)) * (density b t * t ^ j) := by
   rw [sub_eq_add_neg, add_pow, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by ring
 
+/-- Each power centered at one is integrable against the Gamma density. -/
 private theorem integrableOn_density_mul_centered_pow {b : ℝ} (hb : 0 < b) (k : ℕ) :
     IntegrableOn (fun t : ℝ => density b t * (t - 1) ^ k) (Ioi 0) := by
   simp_rw [density_mul_centered_pow_eq b _ k]
   exact integrable_finsetSum _ (fun j _ => (integrableOn_density_mul_pow hb j).const_mul _)
 
+/-- Express centered moments as alternating binomial sums of raw moments. -/
 private theorem integral_density_mul_centered_pow {b : ℝ} (hb : 0 < b) (k : ℕ) :
     (∫ t : ℝ in Ioi 0, density b t * (t - 1) ^ k) =
       ∑ j ∈ Finset.range (k + 1), ((k.choose j : ℝ) * (-1) ^ (k - j)) *
@@ -209,6 +222,7 @@ private theorem integral_density_mul_centered_pow {b : ℝ} (hb : 0 < b) (k : �
   rw [integral_finsetSum _ (fun j _ => (integrableOn_density_mul_pow hb j).const_mul _)]
   simp_rw [integral_const_mul, integral_density_mul_pow hb]
 
+/-- Evaluate the low centered moments needed for the fourth-order remainder. -/
 private theorem integral_density_centered_moments {b : ℝ} (hb : 0 < b) :
     (∫ t : ℝ in Ioi 0, density b t * (t - 1) ^ (0 : ℕ)) = 1 ∧
     (∫ t : ℝ in Ioi 0, density b t * (t - 1) ^ (1 : ℕ)) = 0 ∧
@@ -221,23 +235,31 @@ private theorem integral_density_centered_moments {b : ℝ} (hb : 0 < b) :
   ring_nf
   simp
 
+/-- Leading term of the logarithm of the scaled power factor. -/
 private def logLeading (ν : ℝ) (z t : ℂ) : ℂ := (1 - (ν : ℂ)) * z / t
 
+/-- Coefficient of the first inverse power of `b` in the logarithm. -/
 private def logCorrection (ν : ℝ) (z t : ℂ) : ℂ := -(1 - (ν : ℂ)) * z ^ 2 / (2 * t ^ 2)
 
+/-- The limiting exponential factor at fixed nonzero `t`. -/
 private def leadingAmplitude (ν : ℝ) (z t : ℂ) : ℂ := exp (logLeading ν z t)
 
+/-- The first correction to the limiting amplitude. -/
 private def correctionAmplitude (ν : ℝ) (z t : ℂ) : ℂ :=
   leadingAmplitude ν z t * logCorrection ν z t
 
+/-- The compact interval from one half to three halves around the mean. -/
 private def centralInterval : Set ℝ := Icc (1 / 2) (3 / 2)
 
+/-- The large-shape limit uniform over the central interval. -/
 private def centralFilter : Filter (ℝ × ℝ) := atTop ×ˢ 𝓟 centralInterval
 
+/-- The central filter eventually imposes any fixed lower bound on the shape. -/
 private theorem eventually_central (B : ℝ) :
     ∀ᶠ p in centralFilter, B ≤ p.1 ∧ p.2 ∈ centralInterval :=
   eventually_prod_principal_iff.mpr ((eventually_ge_atTop B).mono (fun _ hx _ hy => ⟨hx, hy⟩))
 
+/-- Continuous functions of the central variable are uniformly bounded on the central filter. -/
 private theorem central_bound_bounded (f : ℝ → ℂ) (hf : ContinuousOn f centralInterval) :
     (fun p : ℝ × ℝ => f p.2) =O[centralFilter] (fun _ => (1 : ℂ)) := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hf
@@ -245,6 +267,7 @@ private theorem central_bound_bounded (f : ℝ → ℂ) (hf : ContinuousOn f cen
   filter_upwards [eventually_central 1] with p hp
   simpa only [norm_one, mul_one] using hC p.2 hp.2
 
+/-- The inverse square of the shape is bounded by the inverse shape for large shape. -/
 private theorem central_inv_sq_isBigO_inv :
     (fun p : ℝ × ℝ => ((p.1 : ℂ)⁻¹) ^ 2) =O[centralFilter] (fun p => (p.1 : ℂ)⁻¹) := by
   refine IsBigO.of_bound 1 ?_
@@ -351,17 +374,21 @@ private theorem isBigO_amplitude_sub_leading {ν : ℝ} {z : ℂ} (hz : 0 < z.re
   rw [mul_sub, mul_sub, hfac, mul_one]
   simp only [leadingAmplitude, correctionAmplitude, Y, Z, v, div_eq_mul_inv, mul_assoc]
 
+/-- The normalized derivative of order `k` at the mean one. -/
 private def taylorCoefficient (f : ℂ → ℂ) (k : ℕ) : ℂ := iteratedDeriv k f 1 / k.factorial
 
+/-- Cubic Taylor approximation of the leading term plus the linearized correction. -/
 private def truncatedAmplitude (ν : ℝ) (z : ℂ) (b t : ℝ) : ℂ :=
   ∑ j ∈ Finset.range 4, taylorCoefficient (leadingAmplitude ν z) j * ((t : ℂ) - 1) ^ j +
     (∑ j ∈ Finset.range 2, taylorCoefficient (correctionAmplitude ν z) j * ((t : ℂ) - 1) ^ j) / b
 
+/-- The leading amplitude is analytic near the mean. -/
 private theorem analyticAt_leadingAmplitude (ν : ℝ) (z : ℂ) :
     AnalyticAt ℂ (leadingAmplitude ν z) 1 := by
   change AnalyticAt ℂ (fun t => exp ((1 - (ν : ℂ)) * z / t)) 1
   exact (analyticAt_const.fun_div analyticAt_id one_ne_zero).cexp
 
+/-- The first amplitude correction is analytic near the mean. -/
 private theorem analyticAt_correctionAmplitude (ν : ℝ) (z : ℂ) :
     AnalyticAt ℂ (correctionAmplitude ν z) 1 := by
   change AnalyticAt ℂ
@@ -369,6 +396,7 @@ private theorem analyticAt_correctionAmplitude (ν : ℝ) (z : ℂ) :
   exact (analyticAt_leadingAmplitude ν z).fun_mul
     (analyticAt_const.fun_div (analyticAt_const.fun_mul (analyticAt_id.pow 2)) (by norm_num))
 
+/-- A Taylor truncation near one has remainder bounded by the first omitted power. -/
 private theorem exists_local_taylor_bound {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 1) (N : ℕ) :
     ∃ C ε : ℝ, 0 ≤ C ∧ 0 < ε ∧ ∀ t : ℝ, |t - 1| < ε →
       ‖f t - ∑ j ∈ Finset.range N, taylorCoefficient f j * ((t : ℂ) - 1) ^ j‖ ≤
@@ -389,6 +417,7 @@ private theorem exists_local_taylor_bound {f : ℂ → ℂ} (hf : AnalyticAt ℂ
     he, smul_eq_mul, hn] at h
   exact h.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
 
+/-- Compute the quadratic Taylor coefficient of the leading amplitude. -/
 private theorem taylorCoefficient_leading_two (ν : ℝ) (z : ℂ) :
     taylorCoefficient (leadingAmplitude ν z) 2 =
       exp ((1 - (ν : ℂ)) * z) *
@@ -413,6 +442,7 @@ private theorem taylorCoefficient_leading_two (ν : ℝ) (z : ℂ) :
   norm_num [A, leadingAmplitude, logLeading, d]
   ring
 
+/-- Complex centered monomials remain integrable against the density. -/
 private theorem integrableOn_density_mul_complex_centered_pow {b : ℝ} (hb : 0 < b) (j : ℕ) :
     IntegrableOn (fun t : ℝ => (density b t : ℂ) * ((t : ℂ) - 1) ^ j) (Ioi 0) := by
   have H : IntegrableOn (fun t : ℝ => density b t * (t - 1) ^ j) (Ioi 0) :=
@@ -420,6 +450,7 @@ private theorem integrableOn_density_mul_complex_centered_pow {b : ℝ} (hb : 0 
   have H' : IntegrableOn (fun t : ℝ => (↑(density b t * (t - 1) ^ j) : ℂ)) (Ioi 0) := H.ofReal
   simpa only [ofReal_mul, ofReal_pow, ofReal_sub, ofReal_one] using H'
 
+/-- Complexification commutes with the centered Gamma moment integral. -/
 private theorem integral_density_mul_complex_centered_pow (b : ℝ) (j : ℕ) :
     (∫ t : ℝ in Ioi 0, (density b t : ℂ) * ((t : ℂ) - 1) ^ j) =
       ↑(∫ t : ℝ in Ioi 0, density b t * (t - 1) ^ j) := by
@@ -429,6 +460,7 @@ private theorem integral_density_mul_complex_centered_pow (b : ℝ) (j : ℕ) :
       simp only [ofReal_mul, ofReal_pow, ofReal_sub, ofReal_one]
     _ = _ := integral_ofReal (𝕜 := ℂ)
 
+/-- The polynomial approximation is integrable against the density. -/
 private theorem integrableOn_density_mul_truncatedAmplitude {b : ℝ} (hb : 0 < b) (ν : ℝ) (z : ℂ) :
     IntegrableOn (fun t : ℝ => (density b t : ℂ) * truncatedAmplitude ν z b t) (Ioi 0) := by
   simp_rw [truncatedAmplitude, mul_add, ← mul_div_assoc, Finset.mul_sum,
@@ -439,6 +471,7 @@ private theorem integrableOn_density_mul_truncatedAmplitude {b : ℝ} (hb : 0 < 
   · exact (integrable_finsetSum _ (fun j _ =>
       (integrableOn_density_mul_complex_centered_pow hb j).const_mul _)).div_const _
 
+/-- Evaluate the truncated average from the first three centered moments. -/
 private theorem integral_truncatedAmplitude {b : ℝ} (hb : 0 < b) (ν : ℝ) (z : ℂ) :
     (∫ t : ℝ in Ioi 0, (density b t : ℂ) * truncatedAmplitude ν z b t) =
       exp ((1 - (ν : ℂ)) * z) * (1 + (1 - (ν : ℂ)) * z * (2 - (ν : ℂ) * z) / (2 * (b : ℂ))) +
@@ -481,15 +514,19 @@ private theorem integral_truncatedAmplitude {b : ℝ} (hb : 0 < b) (ν : ℝ) (z
     one_pow, mul_one]
   ring
 
+/-- The fixed positive cutoff `exp(-2)/2` separating the origin from the central region. -/
 private def originCut : ℝ := Real.exp (-2) / 2
 
+/-- The origin cutoff is strictly positive. -/
 private theorem originCut_pos : 0 < originCut := by unfold originCut; positivity
 
+/-- The origin cutoff lies to the left of the central interval. -/
 private theorem originCut_lt_half : originCut < 1 / 2 := by
   unfold originCut
   have h := Real.exp_lt_one_iff.mpr (by norm_num : (-2 : ℝ) < 0)
   linarith
 
+/-- Bound the Gamma normalizing factor by `b exp(b+1)`. -/
 private theorem gamma_normalizing_constant_le {b : ℝ} (hb : 1 ≤ b) :
     b ^ b / Real.Gamma b ≤ Real.exp (b + 1) * b := by
   have hpos : 0 < b := zero_lt_one.trans_le hb
@@ -534,6 +571,7 @@ private def originMajorant (ν b t : ℝ) : ℝ :=
   (Ioc 0 originCut).indicator
     (fun t => (b ^ b / Real.Gamma b) * (2 * originCut) ^ ((1 - ν) * b) * t ^ (ν * b - 1)) t
 
+/-- The power majorant near the origin is nonnegative. -/
 private theorem originMajorant_nonneg {ν b : ℝ} (hb : 0 < b) (t : ℝ) :
     0 ≤ originMajorant ν b t := by
   by_cases ht : t ∈ Ioc 0 originCut
@@ -541,6 +579,7 @@ private theorem originMajorant_nonneg {ν b : ℝ} (hb : 0 < b) (t : ℝ) :
     exact mul_nonneg (by positivity [originCut_pos]) (Real.rpow_nonneg ht.1.le _)
   · rw [originMajorant, indicator_of_notMem ht]
 
+/-- The origin majorant is integrable for positive shape and positive shape ratio. -/
 private theorem integrableOn_originMajorant {ν b : ℝ} (hν : 0 < ν) (hb : 0 < b) :
     IntegrableOn (originMajorant ν b) (Ioi 0) := by
   apply Integrable.integrableOn
@@ -549,6 +588,7 @@ private theorem integrableOn_originMajorant {ν b : ℝ} (hν : 0 < ν) (hb : 0 
   exact ((intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := originCut)
     (show -1 < ν * b - 1 by linarith [mul_pos hν hb])).1).const_mul _
 
+/-- On the origin interval the majorant dominates the weighted amplitude. -/
 private theorem weighted_amplitude_le_originMajorant {ν b : ℝ} {z : ℂ} (hν : ν < 1)
     (hb : 0 < b) (hz : ‖z‖ / originCut ≤ b) {t : ℝ} (ht : t ∈ Ioc 0 originCut) :
     density b t * ‖amplitude ν z b t‖ ≤ originMajorant ν b t := by
@@ -586,6 +626,7 @@ private theorem weighted_amplitude_le_originMajorant {ν b : ℝ} {z : ℂ} (hν
           (t ^ (b - 1) / t ^ ((1 - ν) * b)) := by ring
         _ = _ := by rw [he]
 
+/-- The integral of the origin majorant decays at least quadratically in inverse shape. -/
 private theorem integral_originMajorant_le {ν b : ℝ} (hν : 0 < ν) (hν1 : ν < 1) (hb : 1 ≤ b) :
     (∫ t : ℝ in Ioi 0, originMajorant ν b t) ≤ (2 * Real.exp 1 / ν) * b⁻¹ ^ 2 := by
   have hbpos := zero_lt_one.trans_le hb
@@ -629,6 +670,7 @@ private theorem integral_originMajorant_le {ν b : ℝ} (hν : 0 < ν) (hν1 : �
             mul_le_mul_of_nonneg_left hExp (by positivity)
         _ = _ := by ring
 
+/-- Away from the origin an exponential bound controls the amplitude uniformly in the shape. -/
 private theorem norm_amplitude_le {ν b : ℝ} {z : ℂ} (hν : ν < 1) (hb : 0 < b)
     {t : ℝ} (ht : originCut ≤ t) :
     ‖amplitude ν z b t‖ ≤ Real.exp ((1 - ν) * ‖z‖ / originCut) := by
@@ -656,6 +698,7 @@ private theorem norm_amplitude_le {ν b : ℝ} {z : ℂ} (hν : ν < 1) (hb : 0 
       rw [Real.exp_le_exp]
       exact div_le_div_of_nonneg_left (by positivity [sub_nonneg.mpr hν.le]) originCut_pos ht
 
+/-- Outside a fixed neighborhood of zero the fourth power controls the lower powers. -/
 private theorem abs_pow_le_of_far {ε x : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hx : ε ≤ x)
     {k : ℕ} (hk : k ≤ 4) :
     x ^ k ≤ ε⁻¹ ^ 4 * x ^ 4 := by
@@ -669,6 +712,7 @@ private theorem abs_pow_le_of_far {ε x : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) 
   · exact (pow_le_pow_right₀ h hk).trans
       (le_mul_of_one_le_left (by positivity) (one_le_pow₀ (one_le_inv₀ hε |>.mpr hε1)))
 
+/-- The fourth centered power bounds the polynomial approximation away from the mean. -/
 private theorem norm_truncatedAmplitude_far (ν : ℝ) (z : ℂ) {b t ε : ℝ}
     (hb : 1 ≤ b) (hε : 0 < ε) (hε1 : ε ≤ 1) (h : ε ≤ |t - 1|) :
     ‖truncatedAmplitude ν z b t‖ ≤
@@ -692,6 +736,7 @@ private theorem norm_truncatedAmplitude_far (ν : ℝ) (z : ℂ) {b t ε : ℝ}
     (div_le_self (norm_nonneg _) hb).trans (hB 2 (by decide) _)
   exact (add_le_add (hB 4 le_rfl _) h₂).trans_eq (by ring)
 
+/-- Control the local truncation error uniformly for large shape in a neighborhood of one. -/
 private theorem exists_local_truncation_bound (ν : ℝ) {z : ℂ} (hz : 0 < z.re) :
     ∃ B C ε : ℝ, 1 ≤ B ∧ 0 ≤ C ∧ 0 < ε ∧ ε ≤ 1 / 2 ∧ ∀ b : ℝ, B ≤ b → ∀ t : ℝ,
       |t - 1| < ε →
@@ -810,6 +855,7 @@ private theorem exists_weighted_truncation_bound {ν : ℝ} (hν : ν < 1) {z : 
         (le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity))
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum hW) hK
 
+/-- The integrated amplitude error is of order `b⁻²`. -/
 private theorem isBigO_integral_amplitude_sub_truncatedAmplitude {ν : ℝ} (hν : 0 < ν)
     (hν1 : ν < 1) {z : ℂ} (hz : 0 < z.re) :
     (fun b : ℝ => (∫ t : ℝ in Ioi 0, (density b t : ℂ) * amplitude ν z b t) -
@@ -875,6 +921,7 @@ private theorem isBigO_integral_amplitude_sub_truncatedAmplitude {ν : ℝ} (hν
     ring
   exact (add_le_add h1 (integral_originMajorant_le hν hν1 hb₁)).trans_eq (by ring)
 
+/-- The Gamma average admits a two-term expansion with error of order `b⁻²`. -/
 private theorem isBigO_gamma_average (ν : ℝ) (z : ℂ) (hν : 0 < ν) (hν1 : ν < 1)
     (hz : 0 < z.re) :
     (fun b : ℝ => (∫ t : ℝ in Ioi 0, (density b t : ℂ) * amplitude ν z b t) -

@@ -7,6 +7,7 @@ module
 
 public import DLMF.NumberTheory.Basic.Functions
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import DLMFMathlib.NumberTheory.ArithmeticFunction.DirichletInverse
 import DLMF.NumberTheory.Functions
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 
@@ -92,18 +93,6 @@ private lemma LSeriesHasSum_cpowArithmeticFunction_riemannZeta_sub (α : ℂ) {s
 
 /-! ### Helpers for §27.4 -/
 
-/-- Dirichlet convolution at a prime power. -/
-theorem arithmeticFunction_mul_apply_prime_pow {R : Type*} [Semiring R]
-    (f g : ArithmeticFunction R) {p : ℕ}
-    (hp : p.Prime) (e : ℕ) :
-    (f * g) (p ^ e) = ∑ i ∈ range (e + 1), f (p ^ i) * g (p ^ (e - i)) := by
-  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun a b ↦ f a * g b),
-    Nat.divisors_prime_pow hp,
-    sum_map]
-  refine sum_congr rfl fun i hi ↦ ?_
-  simp only [Function.Embedding.coeFn_mk]
-  rw [Nat.pow_div (by simpa [Nat.lt_succ_iff] using hi) hp.pos]
-
 /-- The Dirichlet series of the unit `δ` is `1`. -/
 private lemma LSeriesHasSum_arithmeticFunction_one {s : ℂ} : LSeriesHasSum
     ↗(1 : ArithmeticFunction ℂ) s 1 := by
@@ -165,8 +154,9 @@ private lemma zeta_mul_totientC : (ζ : ArithmeticFunction ℂ) * totientC =
   change ∑ i ∈ n.divisors, ((i.totient : ℕ) : ℂ) = _
   exact_mod_cast Nat.sum_totient n
 
-/-- DLMF 27.4.6 (proof). -/
-private lemma LSeriesHasSum_totient_riemannZeta_div {s : ℂ} (hs : 2 < s.re) :
+/-- DLMF 27.4.6: `∑ φ(n) n^{-s} = ζ(s - 1)/ζ(s)`, `ℜs > 2`. -/
+@[dlmf 27.4.E6]
+theorem LSeriesHasSum_totient {s : ℂ} (hs : 2 < s.re) :
     LSeriesHasSum (fun n ↦ (n.totient : ℂ)) s (riemannZeta (s - 1) / riemannZeta s) := by
   have h1 : 1 < s.re := by linarith
   have hsum : LSeriesSummable ↗totientC s := by
@@ -183,7 +173,7 @@ private lemma LSeriesHasSum_totient_riemannZeta_div {s : ℂ} (hs : 2 < s.re) :
     (riemannZeta_ne_zero_of_one_lt_re h1) hsum hpow
 
 
-/-- DLMF 27.6.2 (core): `∑_{d²∣n} μ(d) = |μ(n)|`. -/
+/-- DLMF 27.6.4 (core): `∑_{d²∣n} μ(d) = |μ(n)|`. -/
 theorem sum_divisors_sq_dvd_moebius {n : ℕ} (hn : n ≠ 0) :
     ∑ d ∈ n.divisors with d ^ 2 ∣ n, μ d = |μ n| := by
   obtain ⟨b, a, hab, hsq⟩ := exists_sq_mul_squarefree n
@@ -263,7 +253,7 @@ private lemma liouville_mul_absMoebius :
     isMultiplicative_one).mpr fun p i hp ↦ ?_
   rcases i with _ | e
   · simp [absMoebius_apply, liouville_apply_one]
-  rw [arithmeticFunction_mul_apply_prime_pow _ _ hp,
+  rw [ArithmeticFunction.mul_apply_prime_pow _ _ hp,
       one_apply_ne (Nat.one_lt_pow (Nat.succ_ne_zero e)
     hp.one_lt).ne', sum_range_succ, sum_range_succ, sum_eq_zero]
   · simp only [absMoebius_prime_pow hp, liouville_apply (pow_ne_zero _ hp.ne_zero),
@@ -343,8 +333,9 @@ private lemma zeta_mul_moebiusOnSquares :
   · intro d _
     rfl
 
-/-- DLMF 27.4.8 (proof). -/
-private lemma LSeriesHasSum_abs_moebius_riemannZeta_div {s : ℂ} (hs : 1 < s.re) :
+/-- DLMF 27.4.8: `∑ |μ(n)| n^{-s} = ζ(s)/ζ(2s)`, `ℜs > 1`. -/
+@[dlmf 27.4.E8]
+theorem LSeriesHasSum_abs_moebius {s : ℂ} (hs : 1 < s.re) :
     LSeriesHasSum (fun n ↦ ((|μ n| : ℤ) : ℂ)) s (riemannZeta s / riemannZeta (2 * s)) := by
   have h2 : 1 < (2 * s).re := by
     rw [show (2 : ℂ) * s = ((2 : ℝ) : ℂ) * s by norm_num, Complex.re_ofReal_mul]; linarith
@@ -359,8 +350,9 @@ private lemma LSeriesHasSum_abs_moebius_riemannZeta_div {s : ℂ} (hs : 1 < s.re
   rw [hfun]
   exact h
 
-/-- DLMF 27.4.7 (proof). -/
-private lemma LSeriesHasSum_liouville_riemannZeta_div {s : ℂ} (hs : 1 < s.re) :
+/-- DLMF 27.4.7: `∑ λ(n) n^{-s} = ζ(2s)/ζ(s)`, `ℜs > 1`. -/
+@[dlmf 27.4.E7]
+theorem LSeriesHasSum_liouville {s : ℂ} (hs : 1 < s.re) :
     LSeriesHasSum (fun n ↦ (liouville n : ℂ)) s (riemannZeta (2 * s) / riemannZeta s) := by
   have h2 : 1 < (2 * s).re := by
     rw [show (2 : ℂ) * s = ((2 : ℝ) : ℂ) * s by norm_num, Complex.re_ofReal_mul]; linarith
@@ -368,7 +360,7 @@ private lemma LSeriesHasSum_liouville_riemannZeta_div {s : ℂ} (hs : 1 < s.re) 
       (riemannZeta s / riemannZeta (2 * s)) := by
     have hfun : ↗(absMoebius : ArithmeticFunction ℂ) = (fun n ↦ ((|μ n| : ℤ) : ℂ)) := by
       funext n; rw [intCoe_apply, absMoebius_apply]
-    rw [hfun]; exact LSeriesHasSum_abs_moebius_riemannZeta_div hs
+    rw [hfun]; exact LSeriesHasSum_abs_moebius hs
   have hne : riemannZeta s / riemannZeta (2 * s) ≠ 0 :=
     div_ne_zero (riemannZeta_ne_zero_of_one_lt_re hs) (riemannZeta_ne_zero_of_one_lt_re h2)
   have hsum : LSeriesSummable ↗(liouville : ArithmeticFunction ℂ) s := by
@@ -384,15 +376,16 @@ private lemma LSeriesHasSum_liouville_riemannZeta_div {s : ℂ} (hs : 1 < s.re) 
   rw [hfun]
   exact h
 
-/-- DLMF 27.4.9 (proof). -/
-private lemma LSeriesHasSum_two_pow_cardDistinctFactors_riemannZeta_div {s : ℂ} (hs : 1 < s.re) :
+/-- DLMF 27.4.9: `∑ 2^{ω(n)} n^{-s} = ζ(s)²/ζ(2s)`, `ℜs > 1`. -/
+@[dlmf 27.4.E9]
+theorem LSeriesHasSum_two_pow_cardDistinctFactors {s : ℂ} (hs : 1 < s.re) :
     LSeriesHasSum (fun n ↦ if n = 0 then 0 else (2 : ℂ) ^ ω n) s
       (riemannZeta s ^ 2 / riemannZeta (2 * s)) := by
   have habs : LSeriesHasSum ↗(absMoebius : ArithmeticFunction ℂ) s
       (riemannZeta s / riemannZeta (2 * s)) := by
     have hfun : ↗(absMoebius : ArithmeticFunction ℂ) = (fun n ↦ ((|μ n| : ℤ) : ℂ)) := by
       funext n; rw [intCoe_apply, absMoebius_apply]
-    rw [hfun]; exact LSeriesHasSum_abs_moebius_riemannZeta_div hs
+    rw [hfun]; exact LSeriesHasSum_abs_moebius hs
   have h := LSeriesHasSum_mul (f := (ζ : ArithmeticFunction ℂ)) (LSeriesHasSum_zeta hs) habs
   have hfun : (fun n ↦ if n = 0 then 0 else (2 : ℂ) ^ ω n) =
       ↗((ζ : ArithmeticFunction ℂ) * (absMoebius : ArithmeticFunction ℂ)) := by
@@ -411,8 +404,9 @@ private lemma natCoe_arithmeticFunction_pow (f : ArithmeticFunction ℕ) (k : �
   | zero => simp
   | succ k ih => rw [pow_succ, natCoe_mul, ih, pow_succ]
 
-/-- DLMF 27.4.10 (proof). -/
-private lemma LSeriesHasSum_divisorCountK_riemannZeta_pow (k : ℕ) {s : ℂ} (hs : 1 < s.re) :
+/-- DLMF 27.4.10: `∑ d_k(n) n^{-s} = ζ(s)^k`, `ℜs > 1`. -/
+@[dlmf 27.4.E10]
+theorem LSeriesHasSum_divisorCountK (k : ℕ) {s : ℂ} (hs : 1 < s.re) :
     LSeriesHasSum (fun n ↦ (divisorCountK k n : ℂ)) s (riemannZeta s ^ k) := by
   have hfun : (fun n ↦ (divisorCountK k n : ℂ)) = ↗((ζ : ArithmeticFunction ℂ) ^ k) := by
     funext n
@@ -424,37 +418,6 @@ private lemma LSeriesHasSum_divisorCountK_riemannZeta_pow (k : ℕ) {s : ℂ} (h
   | succ k ih =>
     rw [pow_succ, pow_succ]
     exact LSeriesHasSum_mul ih (LSeriesHasSum_zeta hs)
-
-/-- DLMF 27.4.6: `∑ φ(n) n^{-s} = ζ(s - 1)/ζ(s)`, `ℜs > 2`. -/
-@[dlmf 27.4.E6]
-theorem LSeriesHasSum_totient {s : ℂ} (hs : 2 < s.re) :
-    LSeriesHasSum (fun n ↦ (n.totient : ℂ)) s (riemannZeta (s - 1) / riemannZeta s) :=
-  LSeriesHasSum_totient_riemannZeta_div hs
-
-/-- DLMF 27.4.7: `∑ λ(n) n^{-s} = ζ(2s)/ζ(s)`, `ℜs > 1`. -/
-@[dlmf 27.4.E7]
-theorem LSeriesHasSum_liouville {s : ℂ} (hs : 1 < s.re) :
-    LSeriesHasSum (fun n ↦ (liouville n : ℂ)) s (riemannZeta (2 * s) / riemannZeta s) :=
-  LSeriesHasSum_liouville_riemannZeta_div hs
-
-/-- DLMF 27.4.8: `∑ |μ(n)| n^{-s} = ζ(s)/ζ(2s)`, `ℜs > 1`. -/
-@[dlmf 27.4.E8]
-theorem LSeriesHasSum_abs_moebius {s : ℂ} (hs : 1 < s.re) :
-    LSeriesHasSum (fun n ↦ ((|μ n| : ℤ) : ℂ)) s (riemannZeta s / riemannZeta (2 * s)) :=
-  LSeriesHasSum_abs_moebius_riemannZeta_div hs
-
-/-- DLMF 27.4.9: `∑ 2^{ν(n)} n^{-s} = ζ(s)²/ζ(2s)`, `ℜs > 1`. -/
-@[dlmf 27.4.E9]
-theorem LSeriesHasSum_two_pow_cardDistinctFactors {s : ℂ} (hs : 1 < s.re) :
-    LSeriesHasSum (fun n ↦ if n = 0 then 0 else (2 : ℂ) ^ ω n) s
-      (riemannZeta s ^ 2 / riemannZeta (2 * s)) :=
-  LSeriesHasSum_two_pow_cardDistinctFactors_riemannZeta_div hs
-
-/-- DLMF 27.4.10: `∑ d_k(n) n^{-s} = ζ(s)^k`, `ℜs > 1`. -/
-@[dlmf 27.4.E10]
-theorem LSeriesHasSum_divisorCountK (k : ℕ) {s : ℂ} (hs : 1 < s.re) :
-    LSeriesHasSum (fun n ↦ (divisorCountK k n : ℂ)) s (riemannZeta s ^ k) :=
-  LSeriesHasSum_divisorCountK_riemannZeta_pow k hs
 
 /-- DLMF 27.4.11: `∑ σ_α(n) n^{-s} = ζ(s) ζ(s - α)`, `ℜs > max(1, 1 + ℜα)`. -/
 @[dlmf 27.4.E11]

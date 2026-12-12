@@ -62,6 +62,7 @@ def appellF4InfinityBranch (a b c c' : ℂ) (p : ℂ × ℂ) : ℂ :=
 def appellInfinityDomain : Set (ℂ × ℂ) :=
   {p | (p.1/p.2,1/p.2)∈appellF4Domain ∧ -p.2∈slitPlane}
 
+/-- The inequalities and branch restrictions defining the infinity domain are open. -/
 private theorem isOpen_appellInfinityDomain : IsOpen appellInfinityDomain := by
   let U : Set (ℂ × ℂ) := {p | -p.2 ∈ slitPlane}
   have hU : IsOpen U := isOpen_slitPlane.preimage continuous_snd.neg
@@ -77,13 +78,16 @@ private theorem isOpen_appellInfinityDomain : IsOpen appellInfinityDomain := by
   change IsOpen ((fun p : ℂ × ℂ => (p.1 / p.2, 1 / p.2)) ⁻¹' appellF4Domain ∩ U)
   simpa only [inter_comm] using hT.isOpen_inter_preimage hU hF
 
+/-- The regularized continuation term at infinity attached to one upper parameter. -/
 private def infinityRegularizedTerm (a b c d : ℂ) (p : ℂ × ℂ) : ℂ :=
   Gamma d * Gamma c * (Gamma (d - a))⁻¹ * (Gamma b)⁻¹ * (-p.2) ^ (-a) *
     regularizedAppellF4 a (a - d + 1) c (a - b + 1) (p.1 / p.2) (1 / p.2)
 
+/-- Antisymmetric difference of the two regularized continuation terms. -/
 private def infinityNumerator (b c d : ℂ) (q : (ℂ × ℂ) × ℂ) : ℂ :=
   infinityRegularizedTerm q.2 b c d q.1 - infinityRegularizedTerm b q.2 c d q.1
 
+/-- The regularized continuation term is analytic on the chosen infinity branch. -/
 private theorem analyticAt_infinityRegularizedTerm {f g : (ℂ × ℂ) × ℂ → ℂ}
     {q : (ℂ × ℂ) × ℂ} (hf : AnalyticAt ℂ f q) (hg : AnalyticAt ℂ g q)
     (c d : ℂ) (hq : q.1 ∈ appellInfinityDomain) :
@@ -111,12 +115,15 @@ private theorem analyticAt_infinityRegularizedTerm {f g : (ℂ × ℂ) × ℂ �
     exact (cpow_def_of_ne_zero (slitPlane_ne_zero hw.2) (-f w)).symm
   exact ((((analyticAt_const.mul hB).mul hC).mul hpow).mul hA)
 
+/-- The difference of regularized terms is analytic throughout the infinity domain. -/
 private theorem analyticOnNhd_infinityNumerator (b c d : ℂ) :
     AnalyticOnNhd ℂ (infinityNumerator b c d) (appellInfinityDomain ×ˢ univ) := by
   intro q hq
   exact (analyticAt_infinityRegularizedTerm analyticAt_snd analyticAt_const c d hq.1).sub
     (analyticAt_infinityRegularizedTerm analyticAt_const analyticAt_snd c d hq.1)
 
+/-- Off resonance the infinity expression equals the numerator times π divided by the sine factor.
+-/
 private theorem infinityExpression_eq_sin_mul_numerator (a b c d : ℂ) (p : ℂ × ℂ)
     (hc : AppellRegular c) (hab : ∀ k : ℤ, a - b ≠ k) :
     appellF4InfinityExpression a b c d p =
@@ -144,6 +151,7 @@ private theorem infinityExpression_eq_sin_mul_numerator (a b c d : ℂ) (p : ℂ
       ring
     _ = _ := by rw [hR₁, hR₂]; dsimp [infinityNumerator]; ring
 
+/-- An integral parameter shift relates the regularized infinity terms. -/
 private theorem infinityRegularizedTerm_add_nat (b c d : ℂ) (p : ℂ × ℂ) (N : ℕ)
     (hy : -p.2 ≠ 0) :
     infinityRegularizedTerm (b + N) b c d p = infinityRegularizedTerm b (b + N) c d p := by
@@ -170,6 +178,7 @@ private theorem infinityRegularizedTerm_add_nat (b c d : ℂ) (p : ℂ × ℂ) (
       ring
     _ = _ := by ring
 
+/-- At integral upper-parameter differences the two terms cancel. -/
 private theorem infinityNumerator_eq_zero_of_sub_eq_int (a b c d : ℂ) (p : ℂ × ℂ)
     (hy : -p.2 ≠ 0) {k : ℤ} (hab : a - b = k) : infinityNumerator b c d (p,a) = 0 := by
   cases k with
@@ -185,6 +194,7 @@ private theorem infinityNumerator_eq_zero_of_sub_eq_int (a b c d : ℂ) (p : ℂ
     subst b
     exact sub_eq_zero.mpr (infinityRegularizedTerm_add_nat a c d p (N + 1) hy).symm
 
+/-- A punctured neighborhood avoids all integral parameter differences. -/
 private theorem eventually_sub_ne_intCast (a b : ℂ) : ∀ᶠ u in 𝓝[≠] a, ∀ k : ℤ, u - b ≠ k := by
   have hcont : ContinuousAt (fun u : ℂ => u - b) a := by fun_prop
   have hT : Tendsto (fun u : ℂ => u - b) (𝓝[≠] a) (𝓝[≠] (a - b)) :=
@@ -195,6 +205,7 @@ private theorem eventually_sub_ne_intCast (a b : ℂ) : ∀ᶠ u in 𝓝[≠] a,
   exact (hT.eventually (eventually_mem_integerComplement_nhdsNE (a - b))).mono
     (fun u hu => forall_of_mem_integerComplement hu)
 
+/-- Cancellation at resonance gives an analytic extension of the infinity formula. -/
 private theorem exists_analytic_infinityExtension (a b c d : ℂ) (hc : AppellRegular c) :
     ∃ G : ℂ → (ℂ × ℂ) → ℂ,
       (∀ p ∈ appellInfinityDomain, AnalyticAt ℂ (fun q : ℂ × (ℂ × ℂ) => G q.1 q.2) (a,p)) ∧
@@ -256,6 +267,7 @@ private theorem exists_analytic_infinityExtension (a b c d : ℂ) (hc : AppellRe
     · filter_upwards [eventually_sub_ne_intCast a b] with u hu p _
       exact infinityExpression_eq_sin_mul_numerator u b c d p hc hu
 
+/-- Analytic extension yields locally uniform convergence in the remaining arguments. -/
 private theorem tendstoLocallyUniformlyOn_of_extension {a : ℂ} {U : Set (ℂ × ℂ)} (hU : IsOpen U)
     {F G : ℂ → (ℂ × ℂ) → ℂ}
     (hG : ∀ p ∈ U, ContinuousAt (fun q : ℂ × (ℂ × ℂ) => G q.1 q.2) (a,p))
@@ -284,18 +296,28 @@ private theorem tendstoLocallyUniformlyOn_of_extension {a : ℂ} {U : Set (ℂ �
   filter_upwards [hsnd.eventually (hU.mem_nhds hp), hfst.eventually hEq] with q hq he
   simp only [hlim q.2 hq, he q.2 hq]
 
-/-- The combined connection terms have an actual locally uniform upper-parameter limit. -/
-@[dlmf 16.16.E10]
-theorem appellF4_infinity_parameter_limit (a b c c' : ℂ)
-    (hc : AppellRegular c) (hc' : AppellRegular c') :
+/-- The combined connection terms have a locally uniform upper-parameter limit.
+This is stronger than DLMF, which assumes regularity of both lower parameters.
+Only the first is needed because the second Gamma prefactor is fixed. -/
+@[dlmf 16.16.E10 "stronger than DLMF: regularity only for the first lower parameter"]
+theorem appellF4_infinity_parameter_limit' (a b c c' : ℂ)
+    (hc : AppellRegular c) :
     TendstoLocallyUniformlyOn (fun a' p => appellF4InfinityExpression a' b c c' p)
       (appellF4InfinityBranch a b c c') (𝓝[≠] a) appellInfinityDomain := by
   -- The regularity of `c'` is part of the connection formula. Its Gamma prefactor is fixed here.
-  clear hc'
   obtain ⟨G, hG, hEq⟩ := exists_analytic_infinityExtension a b c c' hc
   exact tendstoLocallyUniformlyOn_of_extension isOpen_appellInfinityDomain
     (fun p hp => (hG p hp).continuousAt) hEq
 
+/-- The combined connection terms have an actual locally uniform upper-parameter limit. -/
+@[dlmf 16.16.E10]
+theorem appellF4_infinity_parameter_limit (a b c c' : ℂ)
+    (hc : AppellRegular c) (_hc' : AppellRegular c') :
+    TendstoLocallyUniformlyOn (fun a' p => appellF4InfinityExpression a' b c c' p)
+      (appellF4InfinityBranch a b c c') (𝓝[≠] a) appellInfinityDomain := by
+  exact appellF4_infinity_parameter_limit' a b c c' hc
+
+/-- Inversion preserves the complex slit plane. -/
 private theorem inv_mem_slitPlane_local {u : ℂ} (hu : u ∈ slitPlane) : u⁻¹ ∈ slitPlane := by
   have hn := normSq_pos.mpr (slitPlane_ne_zero hu)
   rcases mem_slitPlane_iff.mp hu with hre | him
@@ -304,6 +326,7 @@ private theorem inv_mem_slitPlane_local {u : ℂ} (hu : u ∈ slitPlane) : u⁻�
     rw [inv_im]
     exact div_ne_zero (neg_ne_zero.mpr him) hn.ne'
 
+/-- A common reference point lies in the infinity domain. -/
 private theorem mem_appellInfinityDomain_anchor : ((0,-2) : ℂ × ℂ) ∈ appellInfinityDomain := by
   refine ⟨?_, ?_⟩
   · change Real.sqrt ‖(0 : ℂ) / (-2)‖ + Real.sqrt ‖(1 : ℂ) / (-2)‖ < 1
@@ -314,6 +337,7 @@ private theorem mem_appellInfinityDomain_anchor : ((0,-2) : ℂ × ℂ) ∈ appe
   · exact mem_slitPlane_iff.mpr (Or.inl (by norm_num))
 
 set_option maxHeartbeats 600000 in
+/-- The infinity domain is path connected. -/
 private theorem isPathConnected_appellInfinityDomain : IsPathConnected appellInfinityDomain := by
   let D : Set ℂ := slitPlane ∩ Metric.ball 0 1
   let m (u : ℂ) : ℂ × ℂ := (0,-u⁻¹)
@@ -366,6 +390,7 @@ private theorem isPathConnected_appellInfinityDomain : IsPathConnected appellInf
     exact (add_le_add_left (Real.sqrt_le_sqrt H) _).trans_lt hp.1
   exact hp0.trans hx
 
+/-- Agreement on overlapping domains identifies an Appell branch. -/
 private theorem isAppellBranchAt_of_agreement_on_two_domains (seed f g : ℂ × ℂ → ℂ)
     {p : ℂ × ℂ} (hp : p ∈ appellInfinityDomain)
     (hf : AnalyticOnNhd ℂ f appellF4PfaffDomain)
@@ -417,6 +442,7 @@ private theorem isAppellBranchAt_of_agreement_on_two_domains (seed f g : ℂ × 
   · filter_upwards [isOpen_appellInfinityDomain.mem_nhds hp] with q hq
     exact heG q hq
 
+/-- The nonresonant infinity expression agrees with the Pfaff chart on the overlap. -/
 private theorem eq_regularizedF4PfaffChart_infinityExpression_nonresonant
     (a b c d : ℂ) (hc : AppellRegular c) (hab : ∀ k : ℤ, a-b ≠ k)
     {p : ℂ × ℂ} (hφ : p ∈ appellF4PfaffDomain) (hp : p ∈ appellInfinityDomain) :
@@ -432,6 +458,7 @@ private theorem eq_regularizedF4PfaffChart_infinityExpression_nonresonant
     div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- The nonresonant infinity formula is analytic on its domain. -/
 private theorem analyticOnNhd_appellF4InfinityExpression_nonresonant
     (a b c d : ℂ) (hc : AppellRegular c) (hab : ∀ k : ℤ, a-b ≠ k) :
     AnalyticOnNhd ℂ (appellF4InfinityExpression a b c d) appellInfinityDomain := by
@@ -443,6 +470,7 @@ private theorem analyticOnNhd_appellF4InfinityExpression_nonresonant
   filter_upwards [isOpen_appellInfinityDomain.mem_nhds hp] with u hu
   exact (infinityExpression_eq_sin_mul_numerator a b c d u hc hab).symm
 
+/-- The extended infinity branch is analytic also at resonance. -/
 private theorem analyticOnNhd_appellF4InfinityBranch
     (a b c d : ℂ) (hc : AppellRegular c) :
     AnalyticOnNhd ℂ (appellF4InfinityBranch a b c d) appellInfinityDomain := by
@@ -460,6 +488,7 @@ private theorem analyticOnNhd_appellF4InfinityBranch
   filter_upwards [isOpen_appellInfinityDomain.mem_nhds hp] with u hu
   exact (hValue u hu).symm
 
+/-- The continued infinity branch agrees with the Pfaff chart on the overlap. -/
 private theorem eq_regularizedF4PfaffChart_infinityBranch
     (a b c d : ℂ) (hc : AppellRegular c) (hd : AppellRegular d)
     {p : ℂ × ℂ} (hφ : p ∈ appellF4PfaffDomain) (hp : p ∈ appellInfinityDomain) :

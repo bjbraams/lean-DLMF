@@ -133,7 +133,7 @@ theorem ReciprocalFactorialSeries.normalizedFalling_at_zero (k : ℕ) :
   rw [ReciprocalFactorialSeries.normalizedFalling, Finset.prod_eq_zero (i := 0) (by simp) (by simp)]
 
 /-- The function `(ReciprocalFactorialSeries.normalizedFalling k)` is continuous. -/
-theorem ReciprocalFactorialSeries.normalizedFalling_continuous (k : ℕ) : Continuous
+theorem ReciprocalFactorialSeries.continuous_normalizedFalling (k : ℕ) : Continuous
     (ReciprocalFactorialSeries.normalizedFalling k) := by
   unfold ReciprocalFactorialSeries.normalizedFalling
   fun_prop
@@ -354,7 +354,7 @@ theorem ReciprocalFactorialSeries.integrable_normalizedFalling (k : ℕ) :
         ReciprocalFactorialSeries.normalizedFalling k t) (Ioi 0) := by
   refine ReciprocalFactorialSeries.integrable_fallingBound.mono' ?_ ?_
   · exact ((Real.continuous_exp.comp continuous_neg).mul
-      (ReciprocalFactorialSeries.normalizedFalling_continuous k)).aestronglyMeasurable
+      (ReciprocalFactorialSeries.continuous_normalizedFalling k)).aestronglyMeasurable
   · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
     rw [norm_mul, Real.norm_eq_abs, Real.abs_exp, Real.norm_eq_abs]
     gcongr

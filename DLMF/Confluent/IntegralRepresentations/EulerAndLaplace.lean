@@ -315,7 +315,7 @@ theorem regularized_bessel_integral {a b z : ℂ} (ha : 0 < a.re) (hz : 0 < z.re
 
 /-- Absolute convergence of Tricomi's Laplace kernel throughout its stated
 parameter region. A natural power of `1+t` supplies a finite Gamma majorant. -/
-theorem kummerU_laplace_integrable {a b z : ℂ} (ha : 0 < a.re) (hz : 0 < z.re) :
+theorem integrable_kummerU_laplace {a b z : ℂ} (ha : 0 < a.re) (hz : 0 < z.re) :
     IntegrableOn (fun t : ℝ => exp (-z * t) * (t : ℂ) ^ (a - 1) *
       (1 + (t : ℂ)) ^ (b - a - 1)) (Set.Ioi 0) := by
   let N : ℕ := ⌈(b - a - 1).re⌉₊
@@ -365,7 +365,7 @@ theorem continuous_kummerU_laplace_integral {a z : ℂ} (ha : 0 < a.re) (hz : 0 
   have hmeas (b : ℂ) : AEStronglyMeasurable (F b) (volume.restrict (Set.Ioi 0)) :=
     Measurable.aestronglyMeasurable (by dsimp [F]; fun_prop)
   apply continuousAt_of_dominated (F := F) (bound := fun t => ‖F (a + N + 1) t‖)
-    (Eventually.of_forall hmeas) ?_ (kummerU_laplace_integrable (b := a + N + 1) ha hz).norm ?_
+    (Eventually.of_forall hmeas) ?_ (integrable_kummerU_laplace (b := a + N + 1) ha hz).norm ?_
   · filter_upwards [Metric.ball_mem_nhds b₀ (by norm_num : (0 : ℝ) < 1)] with b hb
     have hbR : b.re < b₀.re + 1 := by
       rw [Metric.mem_ball, dist_eq_norm] at hb
@@ -632,7 +632,7 @@ theorem differentiableOn_kummerU_laplace_integral {a b : ℂ} (ha : 0 < a.re) :
     (1 + (t : ℂ)) ^ (b - a - 1)‖
   have hG : IntegrableOn G (Set.Ioi 0) := by
     change Integrable G (volume.restrict (Set.Ioi 0))
-    have h := (kummerU_laplace_integrable (a := a + 1) (b := b + 1) (z := (δ : ℂ))
+    have h := (integrable_kummerU_laplace (a := a + 1) (b := b + 1) (z := (δ : ℂ))
       (by simp; linarith) (by simpa using hδ)).norm
     simpa only [G, add_sub_cancel_right, show (b + 1) - (a + 1) - 1 = b - a - 1 by ring] using h
   have hmeas (z : ℂ) : AEStronglyMeasurable (F z) (volume.restrict (Set.Ioi 0)) :=
@@ -640,7 +640,7 @@ theorem differentiableOn_kummerU_laplace_integral {a b : ℂ} (ha : 0 < a.re) :
   have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (μ := volume.restrict (Set.Ioi 0)) (F := F) (F' := fun z t => -(t : ℂ) * F z t)
     (bound := G) (Metric.ball_mem_nhds _ hδ) (Eventually.of_forall hmeas)
-    (kummerU_laplace_integrable ha hz₀)
+    (integrable_kummerU_laplace ha hz₀)
     (Measurable.aestronglyMeasurable (by dsimp [F]; fun_prop)) ?_ hG ?_
   · exact (hd.2.const_mul (1 / Gamma a)).differentiableAt.differentiableWithinAt
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht z hz

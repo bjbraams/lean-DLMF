@@ -781,6 +781,7 @@ theorem lambertW_lower_asymptotic (N : ℕ) :
   rw [← div_pow, norm_pow]
   exact h
 
+/-- Real part at least one implies membership in the principal slit plane. -/
 private lemma mem_slitPlane_of_one_le_re {v : ℂ} (hv : 1 ≤ v.re) : v ∈ slitPlane :=
   mem_slitPlane_iff.mpr (Or.inl (zero_lt_one.trans_le hv))
 
@@ -852,19 +853,23 @@ private lemma logarithmicEquation_unique {u : ℝ} {ζ v w : ℂ}
   rw [mul_assoc, one_mul] at this
   linarith
 
+/-- The inverse parameter `(u-v)/log v` of the logarithmic equation. -/
 private def logarithmicParameter (u : ℝ) (v : ℂ) : ℂ := ((u : ℂ) - v) / Complex.log v
 
+/-- A point with real part greater than one cannot have zero logarithm. -/
 private lemma log_ne_zero_of_one_lt_re {v : ℂ} (hv : 1 < v.re) : Complex.log v ≠ 0 := by
   intro h
   have he := congrArg Complex.re h
   rw [log_re, zero_re] at he
   exact (Real.log_pos (hv.trans_le (re_le_norm v))).ne' he
 
+/-- The parameter equation is equivalent to `v + ζ log v = u`. -/
 private lemma logarithmicEquation_parameter {u : ℝ} {v ζ : ℂ} (hv : 1 < v.re) :
     logarithmicParameter u v = ζ ↔ v + ζ * Complex.log v = u := by
   rw [logarithmicParameter, div_eq_iff (log_ne_zero_of_one_lt_re hv)]
   constructor <;> intro h <;> linear_combination -h
 
+/-- Differentiate the parameter quotient in the strict sense. -/
 private lemma hasStrictDerivAt_logarithmicParameter (u : ℝ) {v : ℂ} (hv : 1 < v.re) :
     HasStrictDerivAt (logarithmicParameter u)
       (-(1 + logarithmicParameter u v / v) / Complex.log v) v := by
@@ -879,6 +884,7 @@ private lemma hasStrictDerivAt_logarithmicParameter (u : ℝ) {v : ℂ} (hv : 1 
   rw [heq]
   exact h
 
+/-- The parameter derivative does not vanish on its domain. -/
 private lemma derivative_logarithmicParameter_ne_zero {u : ℝ} {v : ℂ}
     (hv : 1 < v.re) (hp : ‖logarithmicParameter u v‖ < v.re) :
     -(1 + logarithmicParameter u v / v) / Complex.log v ≠ 0 := by
@@ -891,9 +897,11 @@ private lemma derivative_logarithmicParameter_ne_zero {u : ℝ} {v : ℂ}
   rw [hneg, norm_neg, norm_one] at hnorm
   exact (lt_irrefl _ hnorm)
 
+/-- The right-half-plane region where the parameter norm is below the real part of `v`. -/
 private def logarithmicParameterDomain (u : ℝ) : Set ℂ :=
   {v | 1 < v.re ∧ ‖logarithmicParameter u v‖ < v.re}
 
+/-- Both strict domain inequalities persist in a neighborhood. -/
 private lemma isOpen_logarithmicParameterDomain (u : ℝ) :
     IsOpen (logarithmicParameterDomain u) := by
   rw [isOpen_iff_mem_nhds]
@@ -907,6 +915,7 @@ private lemma isOpen_logarithmicParameterDomain (u : ℝ) :
     ((isOpen_lt continuous_const continuous_re).mem_nhds hv.1)
     (hcont.tendsto.eventually_lt continuous_re.continuousAt.tendsto hv.2)
 
+/-- Local invertibility makes the image of the parameter domain open. -/
 private lemma isOpen_image_logarithmicParameter (u : ℝ) :
     IsOpen (logarithmicParameter u '' logarithmicParameterDomain u) := by
   rw [isOpen_iff_mem_nhds]

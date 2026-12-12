@@ -214,14 +214,18 @@ theorem summable_mul_quadratic_mul {c : ℕ → ℝ} {J : ℕ → ℝ}
         exact hT i
     _ = _ := by ring
 
+/-- The diagonal Lamé recurrence coefficient is an even quadratic in the frequency `j`. -/
 theorem diagCoeff_eq (h ν k j : ℝ) :
     diagCoeff h ν k j = (2 - k ^ 2) * j ^ 2 + 0 * j + -(2 * h - ν * (ν + 1) * k ^ 2) := by
   unfold diagCoeff; ring
 
+/-- The upward Lamé recurrence coefficient has equal linear and quadratic coefficients `-k²/2`. -/
 theorem upCoeff_eq (ν k j : ℝ) :
     upCoeff ν k j = -(k ^ 2 / 2) * j ^ 2 + -(k ^ 2 / 2) * j + k ^ 2 / 2 * (ν * (ν + 1)) := by
   unfold upCoeff; ring
 
+/-- The downward Lamé recurrence coefficient has linear coefficient `k²/2` and quadratic
+coefficient `-k²/2`. -/
 theorem downCoeff_eq (ν k j : ℝ) :
     downCoeff ν k j = -(k ^ 2 / 2) * j ^ 2 + k ^ 2 / 2 * j + k ^ 2 / 2 * (ν * (ν + 1)) := by
   unfold downCoeff; ring

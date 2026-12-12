@@ -481,7 +481,7 @@ theorem mathieuB_lt_mathieuB_add_two {n : ℕ} (hn : n ≠ 0) (q : ℝ) :
   exact nthLeast_lt_nthLeast_succ (mathieuSpecB_exists n q _) (mathieuSpecB_exists n q _)
 
 /-- The eigenvalues `a_n(q)` are pairwise distinct. -/
-lemma mathieuA_injective (q : ℝ) : Function.Injective fun n => mathieuA n q := by
+lemma injective_mathieuA (q : ℝ) : Function.Injective fun n => mathieuA n q := by
   intro m n hmn
   simp only at hmn
   have hW := mathieuWI_wronskian (mathieuA m q) q (π / 2)

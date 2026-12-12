@@ -40,9 +40,11 @@ open DLMF.Bessel
 
 namespace LargeDegreeP
 
+/-- Euler integrand with equal endpoint exponents. -/
 private def eulerKernel (a b z t : ℝ) : ℝ :=
   t ^ (b - 1) * (1 - t) ^ (b - 1) * (1 - z * t) ^ (-a)
 
+/-- Real Euler representation for the ordinary Gauss function. -/
 private theorem ordinaryGauss_eq_realEuler (a b : ℝ) (hb : 0 < b) {z : ℝ} (hz : z ∈ Ioo 0 1) :
     ₂F₁ (a : ℂ) (b : ℂ) (2 * (b : ℂ)) (z : ℂ) =
       Complex.ofReal (Real.Gamma (2 * b) / Real.Gamma b ^ 2 *
@@ -70,6 +72,7 @@ private theorem ordinaryGauss_eq_realEuler (a b : ℝ) (hb : 0 < b) {z : ℝ} (h
     Complex.Gamma_ofReal, Complex.Gamma_ofReal, ← Complex.ofReal_pow,
     ← Complex.ofReal_div, ← Complex.ofReal_mul]
 
+/-- Quadratic transformation in the real Euler representation. -/
 private theorem quadratic_realEuler (a b : ℝ) (hb : 0 < b) {z : ℝ} (hz : z ∈ Ioo 0 1) :
     (((1 - z / 2 : ℝ) : ℂ) ^ (-(a : ℂ))) *
       regularizedGaussHypergeometric ((a : ℂ) / 2) (((a : ℂ) + 1) / 2)
@@ -122,9 +125,11 @@ private theorem quadratic_realEuler (a b : ℝ) (hb : 0 < b) {z : ℝ} (hz : z �
       rw [div_mul_eq_div_div]
       field_simp [show G ≠ 0 from hgb.ne']
 
+/-- Exterior integral kernel with symmetric endpoint weights. -/
 private def exteriorKernel (a b x s t : ℝ) : ℝ :=
   (1 - t ^ 2) ^ (b - 1) * (x + s * t) ^ (-a)
 
+/-- Relate the symmetric interval integral to the Euler integral. -/
 private theorem intervalKernel_eq_euler (a b : ℝ) {x s : ℝ} (hs : 0 < s) (hxs : s < x) :
     (∫ t in (-1 : ℝ)..1, exteriorKernel a b x s t) =
       (2 * 4 ^ (b - 1) * (x + s) ^ (-a)) *
@@ -156,6 +161,7 @@ private theorem intervalKernel_eq_euler (a b : ℝ) {x s : ℝ} (hs : 0 < s) (hx
       rw [hI]
       ring
 
+/-- Gamma coefficient identity for Euler normalization. -/
 private theorem gammaEulerCoeff (b : ℝ) (hb : 0 < b) :
     Real.Gamma (2 * b) / (Real.Gamma b ^ 2 * Real.Gamma (b + 1 / 2)) =
       (2 * (4 : ℝ) ^ (b - 1)) / (Real.sqrt π * Real.Gamma b) := by
@@ -177,6 +183,7 @@ private theorem gammaEulerCoeff (b : ℝ) (hb : 0 < b) :
   linear_combination -(2 : ℝ) ^ (2 * b - 1) * Real.Gamma b * hg -
     Real.sqrt π * Real.Gamma (2 * b) * Real.Gamma b * hprod
 
+/-- Scale factor for the affine Euler substitution. -/
 private theorem affineEuler_factor {a b x s : ℝ} (hb : 0 < b) (hs : 0 < s) (hxs : s < x) :
     (x : ℂ) ^ (-(a : ℂ)) * regularizedGaussHypergeometric ((a : ℂ) / 2) (((a : ℂ) + 1) / 2)
         ((b : ℂ) + 1 / 2) (((s / x) ^ 2 : ℝ) : ℂ) =
@@ -201,6 +208,7 @@ private theorem affineEuler_factor {a b x s : ℝ} (hb : 0 < b) (hs : 0 < s) (hx
     intervalKernel_eq_euler a b hs hxs]
   ring
 
+/-- Associated Legendre P as an exterior integral. -/
 private theorem associatedP_eq_exteriorKernel {ν μ ξ : ℝ} (hμ : 0 ≤ μ) (hξ : 0 < ξ) :
     associatedP ν (-μ) (Real.cosh ξ) = Complex.ofReal
       ((Real.sinh ξ ^ μ / ((2 : ℝ) ^ μ * Real.sqrt π * Real.Gamma (μ + 1 / 2))) *
@@ -247,6 +255,7 @@ private theorem associatedP_eq_exteriorKernel {ν μ ξ : ℝ} (hμ : 0 ≤ μ) 
       rw [Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2)]
       ring
 
+/-- Integrability of the exterior kernel on the symmetric interval. -/
 private theorem intervalIntegrable_exteriorKernel (A b : ℝ) (hb : 0 < b) {x s : ℝ}
     (hs : 0 < s) (hxs : s < x) : IntervalIntegrable (exteriorKernel A b x s) volume (-1) 1 := by
   have ha : -1 < b - 1 := by linarith
@@ -273,18 +282,22 @@ private theorem intervalIntegrable_exteriorKernel (A b : ℝ) (hb : 0 < b) {x s 
     rw [zero_sub, neg_neg]
   exact hback.trans hpos
 
+/-- Normalized exponential coordinate for the exterior integral. -/
 private def exponentialCoordinate (ξ t : ℝ) : ℝ :=
   (Real.exp t - Real.cosh ξ) / Real.sinh ξ
 
+/-- Jacobian of the normalized exponential coordinate. -/
 private theorem hasDerivAt_exponentialCoordinate (ξ t : ℝ) :
     HasDerivAt (exponentialCoordinate ξ) (Real.exp t / Real.sinh ξ) t :=
   ((Real.hasDerivAt_exp t).sub_const (Real.cosh ξ)).div_const (Real.sinh ξ)
 
+/-- Strict increase of the normalized exponential coordinate. -/
 private theorem exponentialCoordinate_strictMono {ξ : ℝ} (hξ : 0 < ξ) :
     StrictMono (exponentialCoordinate ξ) := fun _ _ hab =>
   div_lt_div_of_pos_right (sub_lt_sub_right (Real.exp_lt_exp.mpr hab) _)
     (Real.sinh_pos_iff.mpr hξ)
 
+/-- Image of the symmetric hyperbolic interval. -/
 private theorem image_exponentialCoordinate {ξ : ℝ} (hξ : 0 < ξ) :
     exponentialCoordinate ξ '' Ioo (-ξ) ξ = Ioo (-1 : ℝ) 1 := by
   have hC : Continuous (exponentialCoordinate ξ) := continuous_iff_continuousAt.mpr fun t =>
@@ -296,9 +309,11 @@ private theorem image_exponentialCoordinate {ξ : ℝ} (hξ : 0 < ξ) :
   rw [← Real.cosh_sub_sinh ξ, ← Real.cosh_add_sinh ξ]
   constructor <;> field_simp [hs.ne'] <;> ring
 
+/-- Hyperbolic difference kernel weighted by an exponential. -/
 private def hyperbolicKernel (b k ξ t : ℝ) : ℝ :=
   (Real.cosh ξ - Real.cosh t) ^ (b - 1) * Real.exp (k * t)
 
+/-- Transform the exterior kernel by the exponential coordinate. -/
 private theorem exteriorKernel_comp_exponentialCoordinate (A b : ℝ) {ξ t : ℝ} (hξ : 0 < ξ)
     (ht : t ∈ Ioo (-ξ) ξ) :
     (Real.exp t / Real.sinh ξ) * exteriorKernel A b (Real.cosh ξ) (Real.sinh ξ)
@@ -345,6 +360,7 @@ private theorem exteriorKernel_comp_exponentialCoordinate (A b : ℝ) {ξ t : �
     ← hsp, ← hy]
   ring
 
+/-- Integrability and substitution identity for the hyperbolic kernel. -/
 private theorem integral_and_integrable_hyperbolicKernel (A b : ℝ) (hb : 0 < b)
     {ξ : ℝ} (hξ : 0 < ξ) :
     IntervalIntegrable (hyperbolicKernel b (b - A) ξ) volume (-ξ) ξ ∧
@@ -387,9 +403,11 @@ private theorem integral_and_integrable_hyperbolicKernel (A b : ℝ) (hb : 0 < b
     (exponentialCoordinate_strictMono hξ).injective.injOn]
   exact setIntegral_congr_fun measurableSet_Ioo he
 
+/-- Even kernel obtained by pairing opposite hyperbolic arguments. -/
 private def foldedKernel (b k ξ t : ℝ) : ℝ :=
   (Real.cosh ξ - Real.cosh t) ^ (b - 1) * Real.cosh (k * t)
 
+/-- Reduce the symmetric integral to a positive half-interval. -/
 private theorem fold_hyperbolicKernel {b k ξ : ℝ} (hξ : 0 < ξ)
     (hi : IntervalIntegrable (hyperbolicKernel b k ξ) volume (-ξ) ξ) :
     IntervalIntegrable (foldedKernel b k ξ) volume 0 ξ ∧
@@ -417,11 +435,14 @@ private theorem fold_hyperbolicKernel {b k ξ : ℝ} (hξ : 0 < ξ)
       ← intervalIntegral.integral_add hm hp, ← intervalIntegral.integral_const_mul]
     exact intervalIntegral.integral_congr_Ioo_of_le hξ.le fun t _ => hsym t
 
+/-- Hyperbolic sine correction to the Poisson weight. -/
 private def distortion (a ξ t : ℝ) : ℝ := Real.exp (a *
   (Real.logSinhRatio ((ξ + ξ * t) / 2) + Real.logSinhRatio ((ξ - ξ * t) / 2) - Real.logSinhRatio ξ))
 
+/-- Poisson integral kernel for comparison with Bessel I. -/
 private def poissonKernel (a z t : ℝ) : ℝ := Real.cosh (z * t) * (1 - t ^ 2) ^ a
 
+/-- Rescale the folded kernel to the corrected Poisson weight. -/
 private theorem foldedKernel_scale (b k : ℝ) {ξ t : ℝ} (hξ : 0 < ξ) (ht : t ∈ Ioo 0 1) :
     foldedKernel b k ξ (ξ * t) =
       (ξ * Real.sinh ξ / 2) ^ (b - 1) *
@@ -452,6 +473,7 @@ private theorem foldedKernel_scale (b k : ℝ) {ξ t : ℝ} (hξ : 0 < ξ) (ht :
   rw [mul_comm L a]
   ring
 
+/-- Integrability of the corrected Poisson integrand. -/
 private theorem intervalIntegrable_distortedKernel (b k : ℝ) (hb : 0 < b) {ξ : ℝ} (hξ : 0 < ξ) :
     IntervalIntegrable (fun t => poissonKernel (b - 1) (k * ξ) t * distortion (b - 1) ξ t)
       volume 0 1 := by
@@ -467,9 +489,11 @@ private theorem intervalIntegrable_distortedKernel (b k : ℝ) (hb : 0 < b) {ξ 
   change ((ξ * Real.sinh ξ / 2) ^ (b - 1))⁻¹ * foldedKernel b k ξ (ξ * t) = _
   rw [foldedKernel_scale b k hξ ht, ← mul_assoc, inv_mul_cancel₀ hC.ne', one_mul]
 
+/-- Scale shared by associated Legendre P and its Bessel comparison. -/
 private def commonFactor (μ ξ : ℝ) : ℝ :=
   2 * (ξ / 2) ^ μ * Real.sqrt (ξ / Real.sinh ξ) / (Real.sqrt π * Real.Gamma (μ + 1 / 2))
 
+/-- Positivity of the shared scale. -/
 private theorem commonFactor_pos {μ ξ : ℝ} (hμ : 0 ≤ μ) (hξ : 0 < ξ) :
     0 < commonFactor μ ξ := by
   have hs := Real.sinh_pos_iff.mpr hξ
@@ -477,6 +501,7 @@ private theorem commonFactor_pos {μ ξ : ℝ} (hμ : 0 ≤ μ) (hξ : 0 < ξ) :
   unfold commonFactor
   positivity
 
+/-- Identify the scale factors of the two integral representations. -/
 private theorem scaleFactors_eq (μ : ℝ) {ξ : ℝ} (hξ : 0 < ξ) :
     (Real.sinh ξ ^ μ / ((2 : ℝ) ^ μ * Real.sqrt π * Real.Gamma (μ + 1 / 2))) *
       ((2 : ℝ) ^ (μ - 1 / 2) / Real.sinh ξ ^ (2 * μ)) *
@@ -503,6 +528,7 @@ private theorem scaleFactors_eq (μ : ℝ) {ξ : ℝ} (hξ : 0 < ξ) :
       field_simp [(Real.rpow_pos_of_pos h₂ a).ne']
     _ = _ := by rw [hS, hX]; ring
 
+/-- Express associated Legendre P through the corrected Poisson integral. -/
 private theorem associatedP_eq_commonFactor {ν μ ξ : ℝ} (hμ : 0 ≤ μ) (hξ : 0 < ξ) :
     associatedP ν (-μ) (Real.cosh ξ) = Complex.ofReal (commonFactor μ ξ *
       ∫ t in (0 : ℝ)..1, poissonKernel (μ - 1 / 2) ((ν + 1 / 2) * ξ) t *
@@ -532,6 +558,7 @@ private theorem associatedP_eq_commonFactor {ν μ ξ : ℝ} (hμ : 0 ≤ μ) (h
       ring
     _ = _ := by rw [scaleFactors_eq μ hξ]
 
+/-- Bound the difference of the correction from one. -/
 private theorem distortion_sub_one_le (a : ℝ) {ξ t : ℝ} (hξ : 0 < ξ) (ht : t ∈ Ioo 0 1) :
     |distortion a ξ t - 1| ≤ |a| * ξ * (1 - t) * Real.exp (|a| * ξ * (1 - t)) := by
   let L := Real.logSinhRatio ((ξ + ξ * t) / 2) + Real.logSinhRatio ((ξ - ξ * t) / 2) -
@@ -545,6 +572,7 @@ private theorem distortion_sub_one_le (a : ℝ) {ξ t : ℝ} (hξ : 0 < ξ) (ht 
   exact (TauCeti.abs_exp_sub_one_le_mul_exp_abs (a * L)).trans
     (mul_le_mul he (Real.exp_le_exp.mpr he) (Real.exp_pos _).le ((abs_nonneg _).trans he))
 
+/-- Integrated error bound for the corrected Poisson kernel. -/
 private theorem integral_distortion_error_le {b k ξ B : ℝ} (hb : 0 < b) (hk : 0 < k)
     (hξ : 0 < ξ) (hlarge : 2 * |b - 1| ≤ k)
     (hB : ∀ {z η : ℝ}, 0 < z → η ≤ z / 2 →
@@ -586,6 +614,7 @@ private theorem integral_distortion_error_le {b k ξ B : ℝ} (hb : 0 < b) (hk :
       unfold η
       field_simp [hk.ne', hξ.ne']
 
+/-- Rewrite the Bessel I comparison in Poisson integral form. -/
 private theorem besselI_comparison_eq {μ ν ξ : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν) (hξ : 0 < ξ) :
     (ν : ℂ) ^ (-(μ : ℂ)) * (ξ / Real.sinh ξ : ℂ) ^ (1 / 2 : ℂ) *
       DLMF.Bessel.besselI μ ((ν + 1 / 2) * ξ) = Complex.ofReal
@@ -615,6 +644,7 @@ private theorem besselI_comparison_eq {μ ν ξ : ℝ} (hμ : 0 ≤ μ) (hν : 0
           ∫ t in (0 : ℝ)..1, poissonKernel (μ - 1 / 2) (k * ξ) t := by unfold poissonKernel; ring
     _ = _ := by rw [hpow]; ring
 
+/-- Estimate the effect of shifting a negative power of the degree. -/
 private theorem neg_rpow_degree_shift_bound {μ ν : ℝ} (hμ : 0 ≤ μ) (hν : 0 < ν) :
     let N := ((ν + 1 / 2) / ν) ^ (-μ)
     0 ≤ N ∧ N ≤ 1 ∧ |N - 1| ≤ (μ / 2) / ν := by
@@ -634,6 +664,7 @@ private theorem neg_rpow_degree_shift_bound {μ ν : ℝ} (hμ : 0 ≤ μ) (hν 
     exact h'.trans_eq (by ring)
   linarith only [h, hL, mul_neg (Real.log x) μ]
 
+/-- Uniform error bound at sufficiently large degrees. -/
 private theorem degree_error_bound {μ : ℝ} (hμ : 0 ≤ μ) :
     ∃ B : ℝ, ∀ {ν ξ : ℝ}, 1 + 2 * |μ - 1 / 2| ≤ ν → 0 < ξ →
       ‖associatedP ν (-μ) (Real.cosh ξ) / ((ν : ℂ) ^ (-(μ : ℂ)) *
@@ -689,6 +720,7 @@ private theorem degree_error_bound {μ : ℝ} (hμ : 0 ≤ μ) :
       add_le_add (mul_le_mul hN₁ hR (abs_nonneg _) zero_le_one) hN₂
     _ = _ := by ring
 
+/-- Asymptotic comparison estimate for associated Legendre P at large degree. -/
 private theorem isBigO_associatedP_large_degree {μ : ℝ} (hμ : 0 ≤ μ) :
     (fun p : ℝ × ℝ => let ν := p.1; let ξ := p.2;
       associatedP ν (-μ) (Real.cosh ξ)/((ν:ℂ)^(-(μ:ℂ))*(ξ/Real.sinh ξ:ℂ)^(1/2:ℂ)*

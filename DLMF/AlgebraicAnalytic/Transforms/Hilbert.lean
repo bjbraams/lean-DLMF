@@ -67,9 +67,11 @@ theorem hilbertTruncated_eq_integral_Ioi {f : ℝ → ℂ} {p : ℝ≥0∞} (hp 
   unfold hilbertTruncated
   exact congrArg (fun z : ℂ => (Real.pi⁻¹ : ℂ) * z) he
 
+/-- The symmetric difference about `u` divided by the positive displacement `t`. -/
 private def hilbertDifference (f : ℝ → ℂ) (u t : ℝ) : ℂ :=
   (f (u + t) - f (u - t)) / (t : ℂ)
 
+/-- The symmetric difference of an Lᵖ function is integrable away from zero. -/
 private lemma integrableOn_hilbertDifference_of_memLp {f : ℝ → ℂ} {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p) (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (hilbertDifference f x) (Ioi ε) := by
@@ -84,6 +86,7 @@ private lemma integrableOn_hilbertDifference_of_memLp {f : ℝ → ℂ} {p : ℝ
   change f (x + t) / (t : ℂ) - f (x - t) / (t : ℂ) = (f (x + t) - f (x - t)) / (t : ℂ)
   rw [sub_div]
 
+/-- Locally coincident functions have a constant difference of sufficiently small truncations. -/
 private lemma hilbertTruncated_sub_eq_const_of_agree {f g : ℝ → ℂ} {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p) (hg : MemLp g p)
     (x : ℝ) {ε δ : ℝ} (hε : 0 < ε) (hεδ : ε < δ)
@@ -117,6 +120,7 @@ private lemma hilbertTruncated_sub_eq_const_of_agree {f g : ℝ → ℂ} {p : �
   rw [← Ioc_union_Ioi_eq_Ioi hεδ.le, setIntegral_union hd measurableSet_Ioi
     (hi.mono_set fun _ ht => ht.1) (hi.mono_set (Ioi_subset_Ioi hεδ.le)), he, zero_add]
 
+/-- Local agreement transfers existence of the principal value. -/
 private lemma exists_tendsto_hilbertTruncated_of_local_agreement {f g : ℝ → ℂ} {p : ℝ≥0∞}
     (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p) (hg : MemLp g p)
     (x : ℝ) {δ : ℝ} (hδ : 0 < δ) (hfg : ∀ t ∈ closedBall x δ, f t = g t)
@@ -158,6 +162,7 @@ theorem ae_tendsto_hilbertTruncated {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 �
   rw [hilbertTransform_def, hL.limUnder_eq]
   exact hL
 
+/-- Convergence of Hilbert truncations gives the same limit for conjugate Poisson integrals. -/
 private lemma tendsto_conjugatePoisson_of_tendsto_truncated {f : ℝ → ℂ}
     {p : ℝ≥0∞} (hp : 1 ≤ p) (hpt : p ≠ ∞) (hf : MemLp f p) (hfm : Measurable f)
     (x : ℝ) {L : ℂ} (hlim : Tendsto (hilbertTruncated f x) (𝓝[>] 0) (𝓝 L)) :
@@ -269,6 +274,7 @@ theorem hilbertTransform_lp_bound {f : ℝ → ℂ} {p : ℝ} (hp : 1 < p)
   exact integral_congr_ae (ae_of_all _ fun t => by
     simp only [Real.conjugatePoissonKernelLine, Complex.ofReal_mul, Complex.ofReal_inv, mul_assoc])
 
+/-- A compactly supported function vanishes beyond some absolute radius. -/
 private lemma exists_zero_outside_abs_of_hasCompactSupport {f : ℝ → ℂ} (hc : HasCompactSupport f) :
     ∃ B > 0, ∀ u : ℝ, B ≤ |u| → f u = 0 := by
   obtain ⟨K, hK⟩ := hc.isBounded.exists_norm_le
@@ -278,6 +284,7 @@ private lemma exists_zero_outside_abs_of_hasCompactSupport {f : ℝ → ℂ} (hc
   rw [Real.norm_eq_abs] at h
   linarith [(le_max_right 1 (K + 1)).trans hu]
 
+/-- The continuous derivative of a compactly supported function is bounded. -/
 private lemma exists_norm_deriv_le_of_hasCompactSupport {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f)
     (hc : HasCompactSupport f) : ∃ K : ℝ, 0 ≤ K ∧ ∀ u : ℝ, ‖deriv f u‖ ≤ K := by
   have hdc : HasCompactSupport (deriv f) := hc.deriv
@@ -288,6 +295,7 @@ private lemma exists_norm_deriv_le_of_hasCompactSupport {f : ℝ → ℂ} (hf : 
   · rw [image_eq_zero_of_notMem_tsupport hu, norm_zero]
     exact le_max_left _ _
 
+/-- A derivative bound controls the symmetric difference by twice that bound. -/
 private lemma norm_hilbertDifference_le {f : ℝ → ℂ} (hf : Differentiable ℝ f)
     {K : ℝ} (hK : 0 ≤ K) (hD : ∀ u : ℝ, ‖deriv f u‖ ≤ K) (u t : ℝ) :
     ‖hilbertDifference f u t‖ ≤ 2 * K := by
@@ -300,6 +308,7 @@ private lemma norm_hilbertDifference_le {f : ℝ → ℂ} (hf : Differentiable �
   rw [hilbertDifference, norm_div, Complex.norm_real, div_le_iff₀ (norm_pos_iff.mpr ht)]
   nlinarith only [h]
 
+/-- The symmetric difference vanishes when both arguments are outside the support. -/
 private lemma hilbertDifference_eq_zero_of_large_abs {f : ℝ → ℂ} {B : ℝ}
     (hB : ∀ s : ℝ, B ≤ |s| → f s = 0) {u t : ℝ} (ht : B + |u| ≤ |t|) :
     hilbertDifference f u t = 0 := by
@@ -313,6 +322,7 @@ private lemma hilbertDifference_eq_zero_of_large_abs {f : ℝ → ℂ} {B : ℝ}
     linarith
   rw [hilbertDifference, hB _ hp, hB _ hm, sub_self, zero_div]
 
+/-- The symmetric difference is jointly measurable in its center and displacement. -/
 private lemma measurable_hilbertDifference {f : ℝ → ℂ} (hf : Measurable f) :
     Measurable (fun p : ℝ × ℝ => hilbertDifference f p.1 p.2) := by
   exact ((hf.comp (measurable_fst.add measurable_snd)).sub
@@ -351,6 +361,7 @@ private lemma hilbertTransform_eq_symmetricDifference {f : ℝ → ℂ} (hf : Co
   rw [hilbertTransform_def]
   exact ((hlim.const_mul (π⁻¹ : ℂ)).congr' he.symm).limUnder_eq
 
+/-- The Hilbert transform of a smooth compactly supported function is continuous. -/
 private lemma continuous_hilbertTransform_of_contDiff {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f)
     (hc : HasCompactSupport f) : Continuous (hilbertTransform f) := by
   obtain ⟨B, hB0, hB⟩ := exists_zero_outside_abs_of_hasCompactSupport hc
@@ -388,6 +399,7 @@ private lemma continuous_hilbertTransform_of_contDiff {f : ℝ → ℂ} (hf : Co
   have he (u : ℝ) := hilbertTransform_eq_symmetricDifference hf hc u
   exact ((h.const_mul (π⁻¹ : ℂ)).congr (fun u => (he u).symm)).trans_eq (congrArg 𝓝 (he x).symm)
 
+/-- Applying the negative Riesz transform twice on the line gives minus the input. -/
 private lemma neg_rieszTransform_apply_neg_rieszTransform (F : Lp ℂ 2 (volume : Measure ℝ)) :
     (-TauCeti.rieszTransform ℂ (1 : ℝ)) (-TauCeti.rieszTransform ℂ (1 : ℝ) F) = -F := by
   have h := TauCeti.sum_rieszTransform_compL_rieszTransform (F := ℂ)
@@ -424,19 +436,24 @@ theorem hilbertTransform_hilbertTransform {f : ℝ → ℂ} (hf : ContDiff ℝ 1
   dsimp only [g] at h
   simp only [h, Pi.neg_apply, neg_neg]
 
+/-- The positive Fourier phase `exp(iωu)`. -/
 private def fourierPhase (ω u : ℝ) : ℂ := Complex.exp (Complex.I * (ω : ℂ) * (u : ℂ))
 
+/-- The Fourier phase has unit modulus. -/
 private lemma norm_fourierPhase (ω u : ℝ) : ‖fourierPhase ω u‖ = 1 := by
   rw [fourierPhase, Complex.norm_exp]
   simp [Complex.mul_re, Complex.mul_im]
 
+/-- Translation multiplies the phase by a constant phase factor. -/
 private lemma fourierPhase_add (ω u v : ℝ) :
     fourierPhase ω (u + v) = fourierPhase ω u * fourierPhase ω v := by
   rw [fourierPhase, fourierPhase, fourierPhase, Complex.ofReal_add, mul_add, Complex.exp_add]
 
+/-- The Fourier integral of the symmetric difference on the window `[-R,R]`. -/
 private def hilbertWindowIntegral (f : ℝ → ℂ) (ω R t : ℝ) : ℂ :=
   ∫ u in -R..R, hilbertDifference f u t * fourierPhase ω u
 
+/-- Compact support reduces the integral of the symmetric difference to a finite interval. -/
 private lemma integral_hilbertDifference_eq_window {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f)
     (hc : HasCompactSupport f) {B : ℝ} (hB0 : 0 < B) (hB : ∀ s : ℝ, B ≤ |s| → f s = 0)
     {R : ℝ} (hR : 0 ≤ R)
@@ -457,6 +474,7 @@ private lemma integral_hilbertDifference_eq_window {f : ℝ → ℂ} (hf : ContD
     setIntegral_union hd measurableSet_Ioi (hq.mono_set (fun _ ht => ht.1))
       (hq.mono_set (Ioi_subset_Ioi (add_nonneg hR hB0.le))), htail, add_zero]
 
+/-- Exchange integration in the Fourier window and the displacement variable. -/
 private lemma integral_hilbert_fourier_eq_window {f : ℝ → ℂ} (hf : ContDiff ℝ 1 f)
     (hc : HasCompactSupport f) {B K : ℝ} (hB0 : 0 < B) (hB : ∀ s : ℝ, B ≤ |s| → f s = 0)
     (hK : 0 ≤ K) (hD : ∀ u : ℝ, ‖deriv f u‖ ≤ K) {R : ℝ} (hR : 0 ≤ R) (ω : ℝ) :
@@ -495,9 +513,11 @@ private lemma integral_hilbert_fourier_eq_window {f : ℝ → ℂ} (hf : ContDif
       simp only [hilbertWindowIntegral, G, intervalIntegral.integral_of_le hR']
 
 
+/-- At fixed frequency the Fourier phase is continuous. -/
 private lemma continuous_fourierPhase (ω : ℝ) : Continuous (fourierPhase ω) :=
   Complex.continuous_exp.comp (continuous_const.mul continuous_ofReal)
 
+/-- A shift inside a window containing the translated support contributes a phase factor. -/
 private lemma intervalIntegral_shifted_fourier_eq {f : ℝ → ℂ}
     {B : ℝ} (hB : ∀ s : ℝ, B ≤ |s| → f s = 0)
     {R v : ℝ} (hR : 0 ≤ R) (hv : |v| ≤ R - B) (ω : ℝ) :
@@ -522,6 +542,7 @@ private lemma intervalIntegral_shifted_fourier_eq {f : ℝ → ℂ}
   rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_comp_add_right,
     intervalIntegral.integral_of_le hR', hfull]
 
+/-- Opposite Fourier phases differ by twice the imaginary unit times a sine. -/
 private lemma fourierPhase_sub_eq_sin (ω t : ℝ) :
     fourierPhase ω (-t) - fourierPhase ω t = -2 * I * (Real.sin (ω * t) : ℂ) := by
   have he (v : ℝ) : fourierPhase ω v = Complex.exp (((ω * v : ℝ) : ℂ) * I) := by
@@ -532,6 +553,7 @@ private lemma fourierPhase_sub_eq_sin (ω t : ℝ) :
     Complex.ofReal_neg, Complex.cos_neg, Complex.sin_neg, ← Complex.ofReal_sin]
   ring
 
+/-- In the inner window both translated supports contribute their full Fourier integrals. -/
 private lemma hilbertWindowIntegral_eq_of_abs_le {f : ℝ → ℂ} (hf : Continuous f)
     {B : ℝ} (hB : ∀ s : ℝ, B ≤ |s| → f s = 0) {R t : ℝ} (hR : 0 ≤ R)
     (ht : |t| ≤ R - B) (ω : ℝ) :
@@ -553,6 +575,7 @@ private lemma hilbertWindowIntegral_eq_of_abs_le {f : ℝ → ℂ} (hf : Continu
   push_cast
   ring
 
+/-- Away from zero the window integral is bounded by twice the L¹ mass over the cutoff. -/
 private lemma norm_hilbertWindowIntegral_le {f : ℝ → ℂ} (hf : Integrable f) {R D t : ℝ}
     (hR : 0 ≤ R) (hD : 0 < D) (ht : D ≤ t) (ω : ℝ) :
     ‖hilbertWindowIntegral f ω R t‖ ≤ (2 * ∫ u, ‖f u‖) / D := by
@@ -590,6 +613,7 @@ private lemma norm_hilbertWindowIntegral_le {f : ℝ → ℂ} (hf : Integrable f
       apply div_le_div_of_nonneg_right _ hD.le
       linarith [hAbs t, hAbs (-t)]
 
+/-- The outer strip of the Fourier window makes a vanishing contribution as its radius grows. -/
 private lemma tendsto_integral_hilbertWindow_outer {f : ℝ → ℂ} (hf : Integrable f)
     {B : ℝ} (hB : 0 < B) (ω : ℝ) :
     Tendsto (fun R : ℝ => ∫ t in R - B..R + B, hilbertWindowIntegral f ω R t) atTop (𝓝 0) := by
@@ -610,6 +634,7 @@ private lemma tendsto_integral_hilbertWindow_outer {f : ℝ → ℂ} (hf : Integ
   dsimp only [M]
   ring
 
+/-- The sine integral at frequency `ω` tends to `sign(ω)π/2`. -/
 private lemma tendsto_integral_sin_frequency_div (ω : ℝ) :
     Tendsto (fun R : ℝ => ∫ t in 0..R, Real.sin (ω * t) / t) atTop
       (𝓝 (Real.sign ω * (π / 2))) := by

@@ -52,17 +52,21 @@ public import DLMFMathlib.Combinatorics.StirlingPositivity
 public import DLMFMathlib.Analysis.Complex.SteepestDescent
 public import DLMFMathlib.Analysis.PDE.CartesianSeparation
 public import DLMFMathlib.Analysis.ContinuedFraction.PositiveBracketing
+public import DLMFMathlib.Analysis.SpecialFunctions.WeightedPower
+public import DLMFMathlib.NumberTheory.ArithmeticFunction.DirichletInverse
 public import DLMFMathlib.NumberTheory.FiniteField.ResultantCharacter
 public import DLMFMathlib.Analysis.Complex.ImproperParameterIntegral
 public import DLMFMathlib.Analysis.Complex.BarnesContour
 public import DLMFMathlib.Analysis.Complex.BarnesContourAgreement
 public import DLMFMathlib.Analysis.Complex.BarnesContourCycle
+public import DLMFMathlib.Analysis.Complex.BarnesRightClosure
 public import DLMFMathlib.Analysis.Complex.AbsolutelyContinuousContour
 public import DLMFMathlib.Analysis.Complex.VerticalContourClosure
 public import DLMFMathlib.Analysis.Complex.IndentedContours
 public import DLMFMathlib.Analysis.Complex.SmoothContourSegments
 public import DLMFMathlib.Algebra.BigOperators.CreativeTelescoping
 public import DLMFMathlib.Algebra.BigOperators.BinomialTransform
+public import DLMFMathlib.RingTheory.MvPolynomial.EulerIdentity
 public import DLMFMathlib.RingTheory.Polynomial.Gosper
 public import DLMFMathlib.RingTheory.PowerSeries.LagrangeIdentities
 public import DLMFMathlib.LinearAlgebra.Matrix.PowerSeriesResolvent
@@ -452,6 +456,15 @@ public import DLMFMathlib.Analysis.ODE.ThreeReferenceScattering
 
 /-!
 # Supporting results for Mathlib
+
+* `DLMFMathlib.Analysis.SpecialFunctions.WeightedPower`
+  Limits of weighted power sums.
+
+* `DLMFMathlib.NumberTheory.ArithmeticFunction.DirichletInverse`
+  Multiplicativity of Dirichlet inverses.
+
+* `DLMFMathlib.Analysis.Complex.BarnesRightClosure` closes Barnes contours to the right.
+* `DLMFMathlib.RingTheory.MvPolynomial.EulerIdentity` evaluates Euler’s homogeneous identity.
 
 * `DLMFMathlib.Analysis.Asymptotics`:
   Asymptotic expansions, Watson, Laplace and stationary-phase methods;

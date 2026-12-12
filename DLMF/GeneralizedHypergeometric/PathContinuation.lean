@@ -60,6 +60,7 @@ private theorem analyticOnNhd_partial_iteratedDeriv {P B : Type*}
     rw [iteratedDeriv_succ]
     exact hderiv.symm
 
+/-- The propagator coefficients are differentiable in the parameters. -/
 private theorem differentiable_parameter_propagatorCoeff {P B : Type*}
     [NormedAddCommGroup P] [NormedSpace ℂ P]
     [NormedRing B] [NormedAlgebra ℂ B] [CompleteSpace B]
@@ -347,18 +348,23 @@ private theorem exists_operator_continuation_family_along {P V : Type*}
   rw [he]
   exact hparam _ (mem_ball_self hr)
 
+/-- The finite argument plane excluding the singularities zero and one. -/
 private def hypergeometricArgumentDomain : Set ℂ := {z | z ≠ 0 ∧ z ≠ 1}
 
+/-- Removing the two singularities leaves an open set. -/
 private theorem isOpen_hypergeometricArgumentDomain : IsOpen hypergeometricArgumentDomain :=
   (isOpen_ne_fun continuous_id continuous_const).inter
     (isOpen_ne_fun continuous_id continuous_const)
 
+/-- The Euler polynomial with roots at the negated upper parameters. -/
 private def thetaPolynomialUpper (a : Multiset ℂ) : ℂ[X] :=
   (a.map fun x => X + C x).prod
 
+/-- The Euler polynomial with a zero root and shifted lower roots. -/
 private def thetaPolynomialLower (b : Multiset ℂ) : ℂ[X] :=
   X * (b.map fun x => X + C (x - 1)).prod
 
+/-- The companion system for the balanced hypergeometric Euler equation. -/
 private def balancedThetaMatrix (n : ℕ) (a b : Multiset ℂ) (z : ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   fun i j => if i.val + 1 < n then
@@ -366,9 +372,11 @@ private def balancedThetaMatrix (n : ℕ) (a b : Multiset ℂ) (z : ℂ) :
   else (z * (thetaPolynomialUpper a).coeff j.val - (thetaPolynomialLower b).coeff j.val) /
     (z * (1 - z))
 
+/-- The vector of successive Euler derivatives of the regularized function. -/
 private def regularizedThetaJet (n : ℕ) (a b : Multiset ℂ) (z : ℂ) (i : Fin n) : ℂ :=
   (eulerTheta^[i.val] (regularizedHGFun a b)) z
 
+/-- The regularized Euler jet solves the companion system. -/
 private theorem hasDerivAt_regularizedThetaJet {n : ℕ} {a b : Multiset ℂ}
     (hn : n = b.card + 1) (h : a.card = b.card + 1) {z : ℂ}
     (hz : z ∈ hypergeometricArgumentDomain) (hz' : ‖z‖ < 1) :
@@ -444,6 +452,7 @@ private theorem hasDerivAt_regularizedThetaJet {n : ℕ} {a b : Multiset ℂ}
     exact hstep i.val
   exact hderiv z hz hz'
 
+/-- The Euler polynomial coefficients vary analytically with the parameters. -/
 private theorem analyticOnNhd_thetaPolynomial_coeff {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] {n : ℕ} {S : Set E}
     (A : E → Fin n → ℂ) (ha : ∀ i, AnalyticOnNhd ℂ (fun x => A x i) S)
@@ -459,8 +468,10 @@ private theorem analyticOnNhd_thetaPolynomial_coeff {E : Type*}
   exact Finset.analyticOnNhd_fun_sum _ fun _ _ =>
     Finset.analyticOnNhd_fun_prod _ fun i _ => ha i
 
+/-- Ordered parameter coordinates with one more upper than lower entry. -/
 private abbrev BalancedParameterVector (q : ℕ) := (Fin (q + 1) → ℂ) × (Fin q → ℂ)
 
+/-- The balanced companion matrix depends analytically on the regular data. -/
 private theorem analyticOnNhd_balancedThetaMatrix {q : ℕ} (i j : Fin (q + 1)) :
     AnalyticOnNhd ℂ (fun X : BalancedParameterVector q × ℂ =>
       balancedThetaMatrix (q + 1) (parametersOfFin X.1.1) (parametersOfFin X.1.2) X.2 i j)
@@ -498,6 +509,7 @@ private theorem analyticOnNhd_balancedThetaMatrix {q : ℕ} (i j : Fin (q + 1)) 
   · exact ((hz.mul hP).sub hQ).div (hz.mul (analyticOnNhd_const.sub hz))
       fun X hX => mul_ne_zero hX.2.1 (sub_ne_zero.mpr hX.2.2.symm)
 
+/-- The regularized balanced Euler jet varies analytically with the parameters. -/
 private theorem analyticOnNhd_balanced_theta_jet (q : ℕ) (j : ℕ) :
     AnalyticOnNhd ℂ (fun X : BalancedParameterVector q × ℂ =>
       (eulerTheta^[j] (regularizedHGFun (parametersOfFin X.1.1) (parametersOfFin X.1.2))) X.2)
@@ -517,6 +529,7 @@ private theorem analyticOnNhd_balanced_theta_jet (q : ℕ) (j : ℕ) :
     have hF := analyticOnNhd_partial_iteratedDeriv (A := F) isOpen_ball ih 1
     simpa only [Function.iterate_succ_apply', eulerTheta, iteratedDeriv_one, F] using hz.mul hF
 
+/-- Continuation in one coordinate transports the initial solution. -/
 private theorem continuation_along_coordinate {n : ℕ} {W : ℝ → ℂ → Fin n → ℂ}
     {γ : ℝ → ℂ} (hW : TauCeti.IsAnalyticContinuationAlong W γ (Icc 0 1)) (i : Fin n) :
     TauCeti.IsAnalyticContinuationAlong (fun t z => W t z i) γ (Icc 0 1) := by
@@ -524,6 +537,7 @@ private theorem continuation_along_coordinate {n : ℕ} {W : ℝ → ℂ → Fin
   intro t ht
   exact (hW.locallyEq t ht).mono fun u hu => hu.mono fun z hz => congrFun hz i
 
+/-- The regularized jet equation holds locally around regular arguments. -/
 private theorem eventually_hasDerivAt_regularizedThetaJet {n : ℕ} {a b : Multiset ℂ}
     (hn : n = b.card + 1) (h : a.card = b.card + 1)
     {z₀ : ℂ} (hz₀ : z₀ ∈ hypergeometricArgumentDomain) (hz₀' : ‖z₀‖ < 1) :
@@ -534,6 +548,7 @@ private theorem eventually_hasDerivAt_regularizedThetaJet {n : ℕ} {a b : Multi
   rw [Matrix.mulVecCLM_apply]
   exact hasDerivAt_regularizedThetaJet hn h hz (mem_ball_zero_iff.mp hz')
 
+/-- The balanced matrix is differentiable away from its argument singularities. -/
 private theorem differentiableOn_balancedThetaMatrix {n : ℕ} (a b : Multiset ℂ)
     (i j : Fin n) :
     DifferentiableOn ℂ (fun z => balancedThetaMatrix n a b z i j) hypergeometricArgumentDomain := by

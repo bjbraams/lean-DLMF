@@ -25,6 +25,7 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Bound the periodic mode away from its center. -/
 private theorem norm_sub_periodicModeCenter_le {s : ℝ} (hs : 0 ≤ s) (q : ℝ)
     {n : ℤ} (hn : n ≠ 0) :
     ‖periodicWeightedMathieuMode hs q n -
@@ -66,9 +67,11 @@ private theorem norm_sub_periodicModeCenter_le {s : ℝ} (hs : 0 ≤ s) (q : ℝ
       rw [Summable.tsum_add hT hT', show (∑' k, T (-k)) = ∑' k, T k from (Equiv.neg ℤ).tsum_eq T,
         two_mul]
 
+/-- Central periodic coefficient with fallback value one. -/
 private def periodicModeAmplitude {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) : ℂ :=
   if periodicWeightedMathieuMode hs q n n = 0 then 1 else periodicWeightedMathieuMode hs q n n
 
+/-- The periodic scaling factor never vanishes. -/
 private theorem periodicModeAmplitude_ne_zero {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) :
     periodicModeAmplitude hs q n ≠ 0 := by
   unfold periodicModeAmplitude
@@ -76,9 +79,11 @@ private theorem periodicModeAmplitude_ne_zero {s : ℝ} (hs : 0 ≤ s) (q : ℝ)
   · exact one_ne_zero
   · exact h
 
+/-- Periodic mode scaled by its central amplitude. -/
 private def periodicNormalizedMathieuMode {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) : ModeL1 :=
   (periodicModeAmplitude hs q n)⁻¹ • periodicWeightedMathieuMode hs q n
 
+/-- Positivity of the total periodic Fourier mass. -/
 private theorem periodicModeFourierMass_sum_pos {s : ℝ} (hs : 0 ≤ s) (q : ℝ) (n : ℤ) :
     0 < ∑' k, periodicModeFourierMass s q n k := by
   obtain ⟨k, hk⟩ := periodicMathieuMode_coeff_ne_zero q n
@@ -86,6 +91,7 @@ private theorem periodicModeFourierMass_sum_pos {s : ℝ} (hs : 0 ≤ s) (q : �
     ((summable_periodicModeFourierMass hs q n).le_tsum k
       (fun j _ => periodicModeFourierMass_nonneg s q n j))
 
+/-- Eventual estimate for the central periodic coefficient. -/
 private theorem eventually_norm_periodicWeightedMode_center (q : ℝ) {s δ : ℝ}
     (hs : 0 ≤ s) (hδ : 0 < δ) (hδ' : δ ≤ 1 / 2) :
     ∀ᶠ n : ℤ in cofinite, let v := periodicWeightedMathieuMode hs q n
@@ -118,6 +124,7 @@ private theorem eventually_norm_periodicWeightedMode_center (q : ℝ) {s δ : �
   change ‖v - v n • modeUnit n‖ ≤ 2 * T at H
   exact H.trans (by nlinarith [mul_le_mul_of_nonneg_left hV hδ.le])
 
+/-- Normalized periodic modes approach their central vectors in norm. -/
 private theorem tendsto_periodicNormalizedMathieuMode_sub_norm (q : ℝ) {s : ℝ} (hs : 0 ≤ s) :
     Tendsto (fun n => ‖periodicNormalizedMathieuMode hs q n - modeUnit n‖) cofinite (𝓝 0) := by
   apply Metric.tendsto_nhds.2

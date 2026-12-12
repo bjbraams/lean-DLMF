@@ -73,19 +73,24 @@ namespace SecondKindPolynomial
 
 open DLMF.OrthogonalPolynomials Polynomial
 
+/-- Legendre polynomial with coefficients extended to the complex numbers. -/
 private abbrev firstKind (n : ℕ) : Polynomial ℂ := (legendrePolyR n).map ofRealHom
 
+/-- Evaluate the complexified Legendre polynomial. -/
 private lemma firstKind_eval (n : ℕ) (z : ℂ) :
     (firstKind n).eval z = legendrePolynomialP n z :=
   (legendrePolynomialP_eq_eval n z).symm
 
+/-- Identify polynomial evaluation with the Legendre function of the first kind. -/
 private lemma firstKind_function (n : ℕ) : (fun z => (firstKind n).eval z) =
     legendrePolynomialP n := funext (firstKind_eval n)
 
+/-- Evaluation of the polynomial derivative gives the analytic derivative. -/
 private lemma derivative_eval (p : Polynomial ℂ) :
     (fun z => p.derivative.eval z) = deriv (fun z => p.eval z) :=
   funext fun z => (Polynomial.hasDerivAt p z).deriv.symm
 
+/-- Evaluation of the iterated polynomial derivative gives the second derivative. -/
 private lemma derivative_derivative_eval (p : Polynomial ℂ) :
     (fun z => p.derivative.derivative.eval z) = deriv (deriv (fun z => p.eval z)) := by
   rw [derivative_eval, derivative_eval]
@@ -94,6 +99,7 @@ private lemma derivative_derivative_eval (p : Polynomial ℂ) :
 private def operator (a : ℂ) (p : Polynomial ℂ) : Polynomial ℂ :=
   (1 - X ^ 2) * p.derivative.derivative - C 2 * X * p.derivative + C a * p
 
+/-- Evaluate the polynomial Legendre operator in terms of analytic derivatives. -/
 private lemma operator_eval (a : ℂ) (p : Polynomial ℂ) (z : ℂ) :
     (operator a p).eval z =
       (1 - z ^ 2) * deriv (deriv (fun w => p.eval w)) z -
@@ -101,16 +107,19 @@ private lemma operator_eval (a : ℂ) (p : Polynomial ℂ) (z : ℂ) :
   simp only [operator, eval_add, eval_sub, eval_mul, eval_pow, eval_one, eval_X, eval_C]
   rw [congrFun (derivative_derivative_eval p) z, congrFun (derivative_eval p) z]
 
+/-- The polynomial Legendre operator preserves subtraction. -/
 private lemma operator_sub (a : ℂ) (p q : Polynomial ℂ) :
     operator a (p - q) = operator a p - operator a q := by
   simp only [operator, derivative_sub]
   ring
 
+/-- The polynomial Legendre operator preserves addition. -/
 private lemma operator_add (a : ℂ) (p q : Polynomial ℂ) :
     operator a (p + q) = operator a p + operator a q := by
   simp only [operator, derivative_add]
   ring
 
+/-- The polynomial Legendre operator commutes with finite sums. -/
 private lemma operator_sum {ι : Type*} (a : ℂ) (s : Finset ι) (p : ι → Polynomial ℂ) :
     operator a (∑ k ∈ s, p k) = ∑ k ∈ s, operator a (p k) := by
   classical
@@ -118,11 +127,13 @@ private lemma operator_sum {ι : Type*} (a : ℂ) (s : Finset ι) (p : ι → Po
   | empty => simp [operator]
   | insert i s hi ih => rw [Finset.sum_insert hi, operator_add, ih, Finset.sum_insert hi]
 
+/-- The polynomial Legendre operator commutes with constant factors. -/
 private lemma operator_C_mul (a b : ℂ) (p : Polynomial ℂ) :
     operator a (C b * p) = C b * operator a p := by
   simp only [operator, derivative_C_mul]
   ring
 
+/-- Legendre equation for the polynomial of the first kind. -/
 private lemma firstKind_operator (n : ℕ) :
     operator ((n : ℂ) * (n + 1)) (firstKind n) = 0 := by
   apply Polynomial.funext
@@ -130,6 +141,7 @@ private lemma firstKind_operator (n : ℕ) :
   rw [operator_eval, firstKind_function, firstKind_eval, eval_zero]
   exact legendre_differential_equation n z
 
+/-- Action of the Legendre operator on a first-kind polynomial at a general eigenvalue. -/
 private lemma operator_firstKind (a : ℂ) (k : ℕ) :
     operator a (firstKind k) = C (a - k * (k + 1)) * firstKind k := by
   have h := firstKind_operator k
@@ -137,12 +149,14 @@ private lemma operator_firstKind (a : ℂ) (k : ℕ) :
   simp only [operator, map_sub]
   ring
 
+/-- Coefficient of the derivative multiplied by the variable. -/
 private lemma coeff_X_mul_derivative (p : Polynomial ℂ) (m : ℕ) :
     (X * p.derivative).coeff m = (m : ℂ) * p.coeff m := by
   cases m with
   | zero => simp
   | succ m => rw [coeff_X_mul, coeff_derivative, mul_comm, Nat.cast_succ]
 
+/-- Coefficient of the second derivative multiplied by the squared variable. -/
 private lemma coeff_X_sq_mul_derivative_derivative (p : Polynomial ℂ) (m : ℕ) :
     (X ^ 2 * p.derivative.derivative).coeff m =
       (m : ℂ) * ((m : ℂ) - 1) * p.coeff m := by
@@ -153,6 +167,7 @@ private lemma coeff_X_sq_mul_derivative_derivative (p : Polynomial ℂ) (m : ℕ
   rw [h, coeff_sub, coeff_X_mul_derivative, coeff_X_mul_derivative]
   ring
 
+/-- Top-degree coefficient of the Legendre operator. -/
 private lemma operator_coeff_natDegree (a : ℂ) (p : Polynomial ℂ) :
     (operator a p).coeff p.natDegree =
       (a - (p.natDegree : ℂ) * (p.natDegree + 1)) * p.leadingCoeff := by
@@ -163,12 +178,14 @@ private lemma operator_coeff_natDegree (a : ℂ) (p : Polynomial ℂ) :
     coeff_X_mul_derivative, coeff_X_sq_mul_derivative_derivative, coeff_natDegree]
   ring
 
+/-- Distinct natural degrees in increasing order have distinct eigenvalues. -/
 private lemma eigenvalue_ne_of_lt {k n : ℕ} (h : k < n) :
     (n : ℂ) * (n + 1) - k * (k + 1) ≠ 0 := by
   rw [show (n : ℂ) * (n + 1) - k * (k + 1) = ((n : ℂ) - k) * (n + k + 1) by ring]
   exact mul_ne_zero (sub_ne_zero.mpr (by exact_mod_cast h.ne')) (by
     exact_mod_cast (show n + k + 1 ≠ 0 by omega))
 
+/-- A polynomial solution below the prescribed degree must vanish. -/
 private lemma eq_zero_of_operator_eq_zero {n : ℕ} {p : Polynomial ℂ}
     (hdeg : p.natDegree < n) (h : operator ((n : ℂ) * (n + 1)) p = 0) : p = 0 := by
   by_contra hp
@@ -176,6 +193,7 @@ private lemma eq_zero_of_operator_eq_zero {n : ℕ} {p : Polynomial ℂ}
   rw [operator_coeff_natDegree, coeff_zero] at hc
   exact mul_ne_zero (eigenvalue_ne_of_lt hdeg) (leadingCoeff_ne_zero.mpr hp) hc
 
+/-- Degree bound for the complex first-kind polynomial. -/
 private lemma firstKind_natDegree_le (n : ℕ) : (firstKind n).natDegree ≤ n := by
   unfold firstKind legendrePolyR
   apply natDegree_map_le.trans
@@ -185,6 +203,7 @@ private lemma firstKind_natDegree_le (n : ℕ) : (firstKind n).natDegree ≤ n :
     (natDegree_C_mul_le _ _).trans ((natDegree_sub_le _ _).trans (by simp))
   exact natDegree_comp_le.trans ((Nat.mul_le_mul hm ha).trans (by simp))
 
+/-- Degree bound for the polynomial part of the second-kind function. -/
 private lemma secondKind_natDegree_le (n : ℕ) : (legendreQPoly n).natDegree ≤ n - 1 := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -205,21 +224,26 @@ private lemma secondKind_natDegree_le (n : ℕ) : (legendreQPoly n).natDegree �
         omega
       · exact (natDegree_C_mul_le _ _).trans (by omega)
 
+/-- Principal exterior domain obtained by translating the slit plane by one. -/
 private def exterior : Set ℂ := {z | z - 1 ∈ slitPlane}
 
+/-- The exterior domain is open. -/
 private lemma isOpen_exterior : IsOpen exterior := isOpen_sub_one_mem_slitPlane
 
+/-- The exterior domain contains infinitely many points. -/
 private lemma exterior_infinite : exterior.Infinite := by
   refine ((Ioi_infinite (1 : ℝ)).image ofReal_injective.injOn).mono ?_
   rintro z ⟨x, hx, rfl⟩
   left
   simpa using (sub_pos.mpr hx : 0 < x - 1)
 
+/-- The leading coefficient of the Legendre equation is nonzero on the exterior. -/
 private lemma one_sub_sq_ne_zero {z : ℂ} (hz : z ∈ exterior) : 1 - z ^ 2 ≠ 0 := by
   rw [show 1 - z ^ 2 = -((z - 1) * (z + 1)) by ring]
   exact neg_ne_zero.mpr (mul_ne_zero (slitPlane_ne_zero hz) (slitPlane_ne_zero (by
     simpa only [add_comm] using one_add_mem_slitPlane_of_sub_one hz)))
 
+/-- Derivative identity for successive first-kind polynomials. -/
 private lemma derivative_firstKind_succ (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
     (1 - z ^ 2) * deriv (legendrePolynomialP (n + 1)) z =
       ((n : ℂ) + 1) * (legendrePolynomialP n z - z * legendrePolynomialP (n + 1) z) := by
@@ -231,6 +255,7 @@ private lemma derivative_firstKind_succ (n : ℕ) {z : ℂ} (hz : z ∈ exterior
   rw [he.deriv_eq, he.eq_of_nhds, add_sub_cancel_right, legendreP_nat n hz'] at h
   exact h
 
+/-- Difference identity for derivatives of first-kind polynomials. -/
 private lemma derivative_firstKind_sub (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
     deriv (legendrePolynomialP (n + 2)) z - deriv (legendrePolynomialP n) z =
       (2 * (n : ℂ) + 3) * legendrePolynomialP (n + 1) z := by
@@ -254,18 +279,22 @@ private lemma derivative_firstKind_sub (n : ℕ) {z : ℂ} (hz : z ∈ exterior)
     push_cast at h hr ⊢
     linear_combination h - g - z * hr - gr
 
+/-- Parity-dependent coefficient in the first-kind derivative expansion. -/
 private def derivativeWeight (n k : ℕ) : ℂ :=
   ((2 * k + 1 : ℕ) : ℂ) * (1 - (-1 : ℂ) ^ (n + k))
 
+/-- Period-two identity for the derivative weight. -/
 private lemma derivativeWeight_add_two (n k : ℕ) :
     derivativeWeight (n + 2) k = derivativeWeight n k := by
   rw [derivativeWeight, derivativeWeight, show n + 2 + k = n + k + 2 by omega, pow_add]
   norm_num
 
+/-- The derivative expansion has no diagonal term. -/
 private lemma derivativeWeight_self (n : ℕ) : derivativeWeight n n = 0 := by
   rw [derivativeWeight, ← two_mul n, pow_mul]
   norm_num
 
+/-- Derivative weight for neighboring degrees. -/
 private lemma derivativeWeight_succ (n : ℕ) :
     derivativeWeight (n + 2) (n + 1) = 2 * (2 * (n : ℂ) + 3) := by
   rw [derivativeWeight, show n + 2 + (n + 1) = 2 * (n + 1) + 1 by omega, pow_succ, pow_mul]
@@ -273,6 +302,7 @@ private lemma derivativeWeight_succ (n : ℕ) :
   norm_num
   ring
 
+/-- Pointwise Legendre expansion of the derivative. -/
 private lemma firstKind_derivative_sum_eval (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
     2 * deriv (legendrePolynomialP n) z =
       ∑ k ∈ range n, derivativeWeight n k * legendrePolynomialP k z := by
@@ -288,6 +318,7 @@ private lemma firstKind_derivative_sum_eval (n : ℕ) {z : ℂ} (hz : z ∈ exte
     simp only [derivativeWeight_add_two, derivativeWeight_self, zero_mul, add_zero, ← h₀]
     linear_combination 2 * derivative_firstKind_sub n hz
 
+/-- Polynomial identity for the Legendre expansion of the derivative. -/
 private lemma firstKind_derivative_sum (n : ℕ) :
     C 2 * (firstKind n).derivative =
       ∑ k ∈ range n, C (derivativeWeight n k) * firstKind k := by
@@ -301,11 +332,14 @@ private lemma firstKind_derivative_sum (n : ℕ) :
   rw [firstKind_function] at hh
   simpa only [hh] using firstKind_derivative_sum_eval n hz
 
+/-- Principal logarithmic kernel in the second-kind representation. -/
 private def logKernel (z : ℂ) : ℂ := 1 / 2 * log ((z + 1) / (z - 1))
 
+/-- Derivative of the logarithmic kernel on the exterior. -/
 private lemma hasDerivAt_logKernel {z : ℂ} (hz : z ∈ exterior) :
     HasDerivAt logKernel (1 / (1 - z ^ 2)) z := hasDerivAt_legendreQ_zero hz
 
+/-- Second derivative of the logarithmic kernel on the exterior. -/
 private lemma hasDerivAt_logKernel_deriv {z : ℂ} (hz : z ∈ exterior) :
     HasDerivAt (deriv logKernel) (2 * z / (1 - z ^ 2) ^ 2) z := by
   have hn := one_sub_sq_ne_zero hz
@@ -316,6 +350,7 @@ private lemma hasDerivAt_logKernel_deriv {z : ℂ} (hz : z ∈ exterior) :
   filter_upwards [isOpen_exterior.mem_nhds hz] with w hw
   exact (hasDerivAt_logKernel hw).deriv
 
+/-- Evaluate the inhomogeneous equation for the second-kind polynomial part. -/
 private lemma secondKind_operator_eval (n : ℕ) {z : ℂ} (hz : z ∈ exterior) :
     (operator ((n : ℂ) * (n + 1)) (legendreQPoly n)).eval z =
       (C 2 * (firstKind n).derivative).eval z := by
@@ -369,17 +404,21 @@ private lemma secondKind_operator_eval (n : ℕ) {z : ℂ} (hz : z ∈ exterior)
   linear_combination (norm := skip) logKernel z * ep - he
   field_simp [hn]; ring
 
+/-- Polynomial identity for the second-kind inhomogeneous equation. -/
 private lemma secondKind_operator (n : ℕ) :
     operator ((n : ℂ) * (n + 1)) (legendreQPoly n) = C 2 * (firstKind n).derivative :=
   Polynomial.eq_of_infinite_eval_eq _ _
     (exterior_infinite.mono fun _ hz => secondKind_operator_eval n hz)
 
+/-- Derivative weight divided by the eigenvalue gap. -/
 private def expansionCoefficient (n k : ℕ) : ℂ :=
   derivativeWeight n k / (((n - k : ℕ) : ℂ) * ((n + k + 1 : ℕ) : ℂ))
 
+/-- Candidate first-kind expansion of the second-kind polynomial part. -/
 private def expansion (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ range n, C (expansionCoefficient n k) * firstKind k
 
+/-- Degree bound for the candidate expansion. -/
 private lemma expansion_natDegree_le (n : ℕ) : (expansion n).natDegree ≤ n - 1 := by
   apply natDegree_sum_le_of_forall_le
   intro k hk
@@ -387,6 +426,7 @@ private lemma expansion_natDegree_le (n : ℕ) : (expansion n).natDegree ≤ n -
     have := Finset.mem_range.mp hk
     omega))
 
+/-- Apply the polynomial Legendre operator termwise to the candidate expansion. -/
 private lemma expansion_operator (n : ℕ) :
     operator ((n : ℂ) * (n + 1)) (expansion n) = C 2 * (firstKind n).derivative := by
   rw [expansion, operator_sum, firstKind_derivative_sum]
@@ -401,6 +441,7 @@ private lemma expansion_operator (n : ℕ) :
     ring
   rw [expansionCoefficient, he, div_mul_cancel₀ _ (eigenvalue_ne_of_lt hkn)]
 
+/-- Identify the second-kind polynomial part by uniqueness. -/
 private lemma secondKind_eq_expansion (n : ℕ) :
     legendreQPoly n = expansion n := by
   cases n with

@@ -35,18 +35,21 @@ namespace DLMF.Confluent.IncompleteGammaAsymptotics
     ((0 < ζ.im ∧ 0 < v.im) ∨ (ζ.im < 0 ∧ v.im < 0) ∨
       (ζ.im = 0 ∧ v.im = 0 ∧ 1 < v.re))
 
+/-- Negation subtracts iπ from the logarithm in the upper half plane. -/
 private theorem log_neg_of_im_pos {v : ℂ} (hv : 0 < v.im) :
     log (-v) = log v - π * I := by
   apply Complex.ext
   · simp [log_re, mul_re]
   · simp [log_im, mul_im, arg_neg_eq_arg_sub_pi_of_im_pos hv]
 
+/-- Negation adds iπ to the logarithm in the lower half plane. -/
 private theorem log_neg_of_im_neg {v : ℂ} (hv : v.im < 0) :
     log (-v) = log v + π * I := by
   apply Complex.ext
   · simp [log_re, mul_re]
   · simp [log_im, mul_im, arg_neg_eq_arg_add_pi_of_im_neg hv]
 
+/-- The function x − log x increases strictly from one onwards. -/
 private theorem strictMonoOn_sub_log : StrictMonoOn (fun x : ℝ => x - Real.log x) (Ici 1) := by
   refine strictMonoOn_of_deriv_pos (convex_Ici 1) ?_ ?_
   · exact continuous_id.continuousOn.sub fun x hx =>
@@ -59,6 +62,7 @@ private theorem strictMonoOn_sub_log : StrictMonoOn (fun x : ℝ => x - Real.log
     rw [hd.deriv]
     exact sub_pos.mpr (inv_lt_one_of_one_lt₀ hx')
 
+/-- The function x − log x diverges at infinity. -/
 private theorem tendsto_sub_log : Tendsto (fun x : ℝ => x - Real.log x) atTop atTop := by
   refine tendsto_atTop_mono' atTop ?_ (tendsto_id.atTop_mul_const (by norm_num : (0 : ℝ) < 1 / 2))
   filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
@@ -68,6 +72,7 @@ private theorem tendsto_sub_log : Tendsto (fun x : ℝ => x - Real.log x) atTop 
   dsimp only [id_eq]
   linarith
 
+/-- Existence of a positive ratio root for real input. -/
 private theorem positiveRatioRoot_real_exists {ζ : ℂ} (hi : ζ.im = 0) (hr : 1 < ζ.re) :
     ∃ v, IsPositiveRatioRoot ζ v := by
   have hcont : ContinuousOn (fun x : ℝ => x - Real.log x) (Ici 1) :=
@@ -85,6 +90,7 @@ private theorem positiveRatioRoot_real_exists {ζ : ℂ} (hi : ζ.im = 0) (hr : 
   rw [← ofReal_log hx'.le, ← ofReal_sub, h, ← Complex.re_add_im ζ, hi]
   simp
 
+/-- Existence of a root on the positive ratio branch. -/
 private theorem positiveRatioRoot_exists {ζ : ℂ} (hζ : ζ - 1 ∈ slitPlane) :
     ∃ v, IsPositiveRatioRoot ζ v := by
   rcases lt_trichotomy ζ.im 0 with hi | hi | hi
@@ -133,6 +139,7 @@ private theorem positiveRatioRoot_exists {ζ : ℂ} (hζ : ζ - 1 ∈ slitPlane)
     rw [log_neg_of_im_neg hxi]
     linear_combination -hvw
 
+/-- Uniqueness on the positive ratio branch. -/
 private theorem positiveRatioRoot_unique {ζ v₁ v₂ : ℂ}
     (h₁ : IsPositiveRatioRoot ζ v₁) (h₂ : IsPositiveRatioRoot ζ v₂) : v₁ = v₂ := by
   rcases lt_trichotomy ζ.im 0 with h | h | h

@@ -57,12 +57,14 @@ private def weight (forward : Bool) (scale x : ℝ) : ℝ :=
 private def coefficient (forward : Bool) (scale x : ℝ) : ℝ :=
   scale ^ 2 * argument forward scale x
 
+/-- The oriented and scaled Airy argument is continuous. -/
 private theorem continuous_argument (forward : Bool) (scale : ℝ) :
     Continuous (argument forward scale) := by
   cases forward
   · exact continuous_const.mul continuous_id
   · exact continuous_const.mul continuous_id
 
+/-- The oriented Airy weight is strictly positive. -/
 private theorem weight_pos (forward : Bool) (scale x : ℝ) : 0 < weight forward scale x := by
   have h : 0 < AiryEnvelope.weight (argument forward scale x) :=
     zero_lt_one.trans_le (AiryEnvelope.weight_properties.2.2 _)
@@ -71,6 +73,7 @@ private theorem weight_pos (forward : Bool) (scale x : ℝ) : 0 < weight forward
   · exact h
   · exact inv_pos.mpr h
 
+/-- The oriented Airy weight varies continuously. -/
 private theorem continuous_weight (forward : Bool) (scale : ℝ) :
     Continuous (weight forward scale) := by
   have h := AiryEnvelope.weight_properties.1.comp (continuous_argument forward scale)
@@ -80,6 +83,7 @@ private theorem continuous_weight (forward : Bool) (scale : ℝ) :
   · exact h.inv₀ (fun x => (hpos x).ne')
   · exact h
 
+/-- For positive scale the oriented Airy weight is nondecreasing. -/
 private theorem monotone_weight (forward : Bool) {scale : ℝ} (hscale : 0 < scale) :
     Monotone (weight forward scale) := by
   have hmono := AiryEnvelope.weight_properties.2.1
@@ -91,6 +95,7 @@ private theorem monotone_weight (forward : Bool) {scale : ℝ} (hscale : 0 < sca
     exact hmono (mul_le_mul_of_nonpos_left hxy (neg_nonpos.mpr hscale.le))
   · exact hmono (mul_le_mul_of_nonneg_left hxy hscale.le)
 
+/-- The scaled Airy pair differentiates componentwise to its derivative pair. -/
 private theorem hasDerivAt_pair (forward : Bool) (scale x : ℝ) :
     HasDerivAt (fun t => (pair forward scale t).1) (pairDeriv forward scale x).1 x ∧
       HasDerivAt (fun t => (pair forward scale t).2) (pairDeriv forward scale x).2 x := by
@@ -106,6 +111,7 @@ private theorem hasDerivAt_pair (forward : Bool) (scale x : ℝ) :
       ((Airy.Real.hasDerivAt_airyBi (scale * x)).comp x h).congr_deriv
         (by simp [pairDeriv, argument]; ring)⟩
 
+/-- Both components of the scaled pair satisfy the unperturbed second-order equation. -/
 private theorem hasDerivAt_pairDeriv (forward : Bool) (scale x : ℝ) :
     HasDerivAt (fun t => (pairDeriv forward scale t).1)
       (coefficient forward scale x * (pair forward scale x).1) x ∧
@@ -129,12 +135,14 @@ private theorem hasDerivAt_pairDeriv (forward : Bool) (scale x : ℝ) :
         scale).congr_deriv
       simp [coefficient, pair, argument]; ring
 
+/-- The Wronskian of the oriented solution pair is the scale divided by `π`. -/
 private theorem wronskian_pair (forward : Bool) (scale x : ℝ) :
     (pair forward scale x).1 * (pairDeriv forward scale x).2 -
       (pairDeriv forward scale x).1 * (pair forward scale x).2 = scale / π := by
   have h := Airy.wronskian_airyReal (argument forward scale x)
   cases forward <;> simp [pair, pairDeriv] <;> linear_combination scale * h
 
+/-- The weighted sum of squares of the solution pair equals the squared Airy modulus. -/
 private theorem pair_weight_sq (forward : Bool) (scale x : ℝ) :
     (weight forward scale x * (pair forward scale x).1) ^ 2 +
       ((pair forward scale x).2 / weight forward scale x) ^ 2 =
@@ -146,6 +154,8 @@ private theorem pair_weight_sq (forward : Bool) (scale x : ℝ) :
     ring
   · rfl
 
+/-- The weighted derivative squares sum to the squared scale times the squared derivative modulus.
+-/
 private theorem pairDeriv_weight_sq (forward : Bool) (scale x : ℝ) :
     (weight forward scale x * (pairDeriv forward scale x).1) ^ 2 +
       ((pairDeriv forward scale x).2 / weight forward scale x) ^ 2 =
@@ -212,13 +222,16 @@ private def speed (scale x : ℝ) : ℝ := 1 + (scale * x) ^ 2
 /-- The derivative of the positive cubic speed. -/
 private def speedDeriv (scale x : ℝ) : ℝ := 2 * scale ^ 2 * x
 
+/-- The coordinate speed is strictly positive at positive scale. -/
 private theorem speed_pos (scale x : ℝ) : 0 < speed scale x := by unfold speed; positivity
 
+/-- The derivative of the transformed coordinate is its speed. -/
 private theorem hasDerivAt_coordinate (scale x : ℝ) :
     HasDerivAt (coordinate scale) (speed scale x) x := by
   have h := (hasDerivAt_id x).add ((((hasDerivAt_id x).pow 3).const_mul (scale ^ 2)).div_const 3)
   exact h.congr_deriv (by simp [speed]; ring)
 
+/-- The speed differentiates to the prescribed speed derivative. -/
 private theorem hasDerivAt_speed (scale x : ℝ) :
     HasDerivAt (speed scale) (speedDeriv scale x) x := by
   have h := (((hasDerivAt_id x).const_mul scale).pow 2).const_add 1
@@ -245,12 +258,14 @@ private def kernelSecond (forward : Bool) (scale : ℝ) (factor : ℝ → ℝ) (
   (coefficient forward scale t * kernelValue forward scale factor t s -
     speedDeriv scale t * kernelFirst forward scale factor t s) / speed scale t ^ 2
 
+/-- Differentiation in the first variable gives the Green kernel derivative. -/
 private theorem hasDerivAt_kernelValue (forward : Bool) (scale : ℝ) (factor : ℝ → ℝ) (t s : ℝ) :
     HasDerivAt (fun x => kernelValue forward scale factor x s)
       (kernelDeriv forward scale factor t s) t := by
   have h := hasDerivAt_pair forward scale t
   exact ((h.2.mul_const _).sub (h.1.mul_const _)).const_mul _
 
+/-- The second Green kernel derivative is the equation coefficient times the kernel. -/
 private theorem hasDerivAt_kernelDeriv (forward : Bool) (scale : ℝ) (factor : ℝ → ℝ) (t s : ℝ) :
     HasDerivAt (fun x => kernelDeriv forward scale factor x s)
       (coefficient forward scale t * kernelValue forward scale factor t s) t := by
@@ -259,6 +274,7 @@ private theorem hasDerivAt_kernelDeriv (forward : Bool) (scale : ℝ) (factor : 
   unfold kernelValue
   ring
 
+/-- Differentiating the first normalized kernel gives the second times the coordinate speed. -/
 private theorem hasDerivAt_kernelFirst (forward : Bool) (scale : ℝ) (factor : ℝ → ℝ) (t s : ℝ) :
     HasDerivAt (fun x => kernelFirst forward scale factor x s)
       (speed scale t * kernelSecond forward scale factor t s) t := by
@@ -268,11 +284,13 @@ private theorem hasDerivAt_kernelFirst (forward : Bool) (scale : ℝ) (factor : 
   unfold kernelSecond kernelFirst
   field_simp [hp.ne']
 
+/-- The Green kernel vanishes on the diagonal. -/
 private theorem kernelValue_diagonal (forward : Bool) (scale : ℝ) (factor : ℝ → ℝ) (t : ℝ) :
     kernelValue forward scale factor t t = 0 := by
   unfold kernelValue
   rw [mul_comm (pair forward scale t).2, sub_self, mul_zero]
 
+/-- For positive scale the diagonal derivative equals the input factor at the scaled argument. -/
 private theorem kernelDeriv_diagonal (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     (factor : ℝ → ℝ) (t : ℝ) :
     kernelDeriv forward scale factor t t = factor (argument forward scale t) := by
@@ -308,14 +326,17 @@ private def secondWeight (forward : Bool) (scale t : ℝ) : ℝ :=
 private def inputWeight (forward : Bool) (scale : ℝ) (factor : ℝ → ℝ) (s : ℝ) : ℝ :=
   π / scale * factor (argument forward scale s) * (modulus forward scale s / weight forward scale s)
 
+/-- The weight for the kernel value is strictly positive at positive scale. -/
 private theorem valueWeight_pos (forward : Bool) (scale t : ℝ) : 0 < valueWeight forward scale t :=
   mul_pos (AiryEnvelope.modulus_properties.2.2 _).1 (weight_pos forward scale t)
 
+/-- The first derivative weight is strictly positive at positive scale. -/
 private theorem firstWeight_pos (forward : Bool) {scale : ℝ} (hscale : 0 < scale) (t : ℝ) :
     0 < firstWeight forward scale t :=
   div_pos (mul_pos (mul_pos hscale (AiryEnvelope.modulus_properties.2.2 _).2)
     (weight_pos forward scale t)) (speed_pos scale t)
 
+/-- The second derivative weight is strictly positive at positive scale. -/
 private theorem secondWeight_pos (forward : Bool) {scale : ℝ} (hscale : 0 < scale) (t : ℝ) :
     0 < secondWeight forward scale t := by
   have h₀ := mul_nonneg (abs_nonneg (coefficient forward scale t))
@@ -324,11 +345,13 @@ private theorem secondWeight_pos (forward : Bool) {scale : ℝ} (hscale : 0 < sc
   exact div_pos (add_pos_of_nonneg_of_pos (add_nonneg h₀ h₁) zero_lt_one)
     (sq_pos_of_pos (speed_pos scale t))
 
+/-- Positive scale and factor give a positive input weight. -/
 private theorem inputWeight_pos (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     {f : ℝ → ℝ} (hf : ∀ t, 0 < f t) (s : ℝ) : 0 < inputWeight forward scale f s :=
   mul_pos (mul_pos (div_pos Real.pi_pos hscale) (hf _))
     (div_pos (AiryEnvelope.modulus_properties.2.2 _).1 (weight_pos forward scale s))
 
+/-- The product of output and input weights bounds the absolute Green kernel. -/
 private theorem abs_kernelValue_le (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     {f : ℝ → ℝ} (hf : ∀ x, 0 < f x) {t s : ℝ} (hst : s ≤ t) :
     |kernelValue forward scale f t s| ≤
@@ -340,6 +363,7 @@ private theorem abs_kernelValue_le (forward : Bool) {scale : ℝ} (hscale : 0 < 
   rw [abs_mul, abs_of_pos hp]
   exact (mul_le_mul_of_nonneg_left h hp.le).trans_eq (by ring)
 
+/-- The first derivative weight times the input weight bounds the normalized first kernel. -/
 private theorem abs_kernelFirst_le (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     {f : ℝ → ℝ} (hf : ∀ x, 0 < f x) {t s : ℝ} (hst : s ≤ t) :
     |kernelFirst forward scale f t s| ≤
@@ -354,6 +378,7 @@ private theorem abs_kernelFirst_le (forward : Bool) {scale : ℝ} (hscale : 0 < 
   exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h hp.le)
     (speed_pos scale t).le).trans_eq (by ring)
 
+/-- The second derivative weight times the input weight bounds the normalized second kernel. -/
 private theorem abs_kernelSecond_le (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     {f : ℝ → ℝ} (hf : ∀ x, 0 < f x) {t s : ℝ} (hst : s ≤ t) :
     |kernelSecond forward scale f t s| ≤
@@ -375,6 +400,7 @@ private theorem abs_kernelSecond_le (forward : Bool) {scale : ℝ} (hscale : 0 <
     _ ≤ _ := by
       linear_combination hi
 
+/-- The diagonal weight product is bounded by the Airy error constant divided by the scale. -/
 private theorem valueWeight_mul_inputWeight (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     {f : ℝ → ℝ} (hf : ∀ x, π * AiryEnvelope.modulus x ^ 2 * f x ≤ AiryEnvelope.errorConstant)
     (t : ℝ) :
@@ -387,6 +413,7 @@ private theorem valueWeight_mul_inputWeight (forward : Bool) {scale : ℝ} (hsca
       field_simp [hscale.ne', hp]
     _ ≤ _ := div_le_div_of_nonneg_right (hf _) hscale.le
 
+/-- The normalized derivative estimate controls the first weight times the input weight. -/
 private theorem firstWeight_mul_inputWeight (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     {f : ℝ → ℝ} (hf : ∀ x, 0 < f x)
     (hfactor : ∀ x, π * AiryEnvelope.modulus x ^ 2 * f x ≤ AiryEnvelope.errorConstant)
@@ -408,6 +435,7 @@ private theorem firstWeight_mul_inputWeight (forward : Bool) {scale : ℝ} (hsca
     _ ≤ _ := mul_le_mul (by rw [hs]; exact hbound z) (hfactor z)
       (mul_nonneg (mul_nonneg Real.pi_pos.le (sq_nonneg _)) (hf z).le) hC.le
 
+/-- The weighted second solution is bounded by the reciprocal scale. -/
 private theorem inputWeight_mul_abs_second (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     {f : ℝ → ℝ}
     (hAi : ∀ x, π * AiryEnvelope.weight x * AiryEnvelope.modulus x *
@@ -432,17 +460,27 @@ private theorem inputWeight_mul_abs_second (forward : Bool) {scale : ℝ} (hscal
 
 /-- The factor and its feedback, forcing, and normalized derivative bounds. -/
 private structure InputBounds where
+  /-- A real weight for the Volterra kernel estimates. -/
   factor : ℝ → ℝ
+  /-- The weight varies continuously along the real axis. -/
   continuous_factor : Continuous factor
+  /-- The weight is strictly positive, so division by it preserves inequalities. -/
   factor_pos : ∀ x, 0 < factor x
+  /-- The weight dominates the square root of the absolute argument. -/
   sqrt_le_factor : ∀ x, Real.sqrt |x| ≤ factor x
+  /-- The weighted squared Airy modulus times `π` is bounded by the error constant. -/
   feedback_bound : ∀ x, π * AiryEnvelope.modulus x ^ 2 * factor x ≤ AiryEnvelope.errorConstant
+  /-- The weighted `Ai` forcing term has absolute value at most one. -/
   ai_bound : ∀ x, π * AiryEnvelope.weight x * AiryEnvelope.modulus x *
     |Airy.Real.airyAi x| * factor x ≤ 1
+  /-- The `Bi` forcing term with reciprocal Airy weight has absolute value at most one. -/
   bi_bound : ∀ x, π / AiryEnvelope.weight x * AiryEnvelope.modulus x *
     |Airy.Real.airyBi x| * factor x ≤ 1
+  /-- A uniform bound for the normalized Airy derivative modulus. -/
   derivativeBound : ℝ
+  /-- The derivative estimate uses a strictly positive constant. -/
   derivativeBound_pos : 0 < derivativeBound
+  /-- The derivative modulus divided by `(1 + x²)` times the modulus obeys the uniform bound. -/
   derivative_bound : ∀ x, AiryEnvelope.derivativeModulus x /
     ((1 + x ^ 2) * AiryEnvelope.modulus x) ≤ derivativeBound
 
@@ -458,6 +496,7 @@ private def inputCoefficient (forward : Bool) (scale : ℝ) (B : InputBounds)
     (g : ℝ → ℂ) (t : ℝ) : ℂ :=
   g t / ((B.factor (argument forward scale t) * speed scale t : ℝ) : ℂ)
 
+/-- A continuous perturbation gives a continuous input coefficient. -/
 private theorem continuousOn_inputCoefficient (forward : Bool) (scale : ℝ) (B : InputBounds)
     {g : ℝ → ℂ} {s : Set ℝ} (hg : ContinuousOn g s) :
     ContinuousOn (inputCoefficient forward scale B g) s := by
@@ -466,10 +505,13 @@ private theorem continuousOn_inputCoefficient (forward : Bool) (scale : ℝ) (B 
   exact hg.div (Complex.continuous_ofReal.comp (h.mul hs)).continuousOn
     (fun t _ => Complex.ofReal_ne_zero.mpr (mul_pos (B.factor_pos _) (speed_pos scale t)).ne')
 
+/-- Complexifying the real coordinate gives the complexified speed as derivative. -/
 private theorem deriv_coordinate_ofReal (scale t : ℝ) :
     deriv (fun x => (coordinate scale x : ℂ)) t = (speed scale t : ℂ) :=
   (hasDerivAt_coordinate scale t).ofReal_comp.deriv
 
+/-- The input coefficient norm times the speed cancels to the perturbation norm divided by the
+factor. -/
 private theorem norm_inputCoefficient_mul_speed (forward : Bool) (scale : ℝ) (B : InputBounds)
     (g : ℝ → ℂ) (t : ℝ) :
     ‖inputCoefficient forward scale B g t‖ * ‖deriv (fun x => (coordinate scale x : ℂ)) t‖ =
@@ -479,6 +521,8 @@ private theorem norm_inputCoefficient_mul_speed (forward : Bool) (scale : ℝ) (
     Real.norm_of_nonneg hp.le, Real.norm_of_nonneg (mul_pos (B.factor_pos _) hp).le,
     div_mul_eq_div_div, div_mul_cancel₀ _ hp.ne']
 
+/-- The square-root bound on the factor controls the weighted input by the singular perturbation
+norm. -/
 private theorem norm_inputCoefficient_mul_speed_le (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     (B : InputBounds) (g : ℝ → ℂ) {t : ℝ} (ht : t ≠ 0) :
     ‖inputCoefficient forward scale B g t‖ * ‖deriv (fun x => (coordinate scale x : ℂ)) t‖ ≤
@@ -490,6 +534,8 @@ private theorem norm_inputCoefficient_mul_speed_le (forward : Bool) {scale : ℝ
   exact div_le_div_of_nonneg_left (norm_nonneg _)
     (by rw [habs]; exact Real.sqrt_pos.mpr (mul_pos hscale (abs_pos.mpr ht))) (B.sqrt_le_factor _)
 
+/-- Weighted integrability of the perturbation implies integrability of the input norm times
+speed. -/
 private theorem integrableOn_inputCoefficient_mul_speed (forward : Bool) {scale : ℝ}
     (hscale : 0 < scale) (B : InputBounds) {g : ℝ → ℂ} {s : Set ℝ} (hs : MeasurableSet s)
     (hg : ContinuousOn g s) (hgi : IntegrableOn (fun x => ‖g x‖ / Real.sqrt |x|) s) :
@@ -507,12 +553,14 @@ private theorem integrableOn_inputCoefficient_mul_speed (forward : Bool) {scale 
     rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _))]
     exact norm_inputCoefficient_mul_speed_le forward hscale B g ht
 
+/-- Both members of the oriented Airy pair are continuous. -/
 private theorem continuous_pair_components (forward : Bool) (scale : ℝ) :
     Continuous (fun x => (pair forward scale x).1) ∧
       Continuous (fun x => (pair forward scale x).2) :=
   ⟨continuous_iff_continuousAt.2 (fun x => (hasDerivAt_pair forward scale x).1.continuousAt),
     continuous_iff_continuousAt.2 (fun x => (hasDerivAt_pair forward scale x).2.continuousAt)⟩
 
+/-- Both derivatives of the oriented Airy pair are continuous. -/
 private theorem continuous_pairDeriv_components (forward : Bool) (scale : ℝ) :
     Continuous (fun x => (pairDeriv forward scale x).1) ∧
       Continuous (fun x => (pairDeriv forward scale x).2) :=
@@ -529,6 +577,7 @@ private def kernel (forward : Bool) (scale : ℝ) (B : InputBounds) : Fin 3 → 
 private def kernelWeight (forward : Bool) (scale : ℝ) : Fin 3 → ℝ → ℝ :=
   ![valueWeight forward scale, firstWeight forward scale, secondWeight forward scale]
 
+/-- The indexed Volterra kernels are jointly continuous in their two arguments. -/
 private theorem continuous_kernel (forward : Bool) (scale : ℝ) (B : InputBounds) (j : Fin 3) :
     Continuous (Function.uncurry (kernel forward scale B j)) := by
   have hc := continuous_argument forward scale
@@ -555,6 +604,7 @@ private theorem continuous_kernel (forward : Bool) (scale : ℝ) (B : InputBound
   · exact Complex.continuous_ofReal.comp h₄
   · exact Complex.continuous_ofReal.comp h₅
 
+/-- The indexed kernel weights vary continuously. -/
 private theorem continuous_kernelWeight (forward : Bool) (scale : ℝ) (j : Fin 3) :
     Continuous (kernelWeight forward scale j) := by
   have hc := continuous_argument forward scale
@@ -575,6 +625,7 @@ private theorem continuous_kernelWeight (forward : Bool) (scale : ℝ) (j : Fin 
   · exact h₁
   · exact h₂
 
+/-- The continuous positive factor yields a continuous input weight. -/
 private theorem continuous_inputWeight (forward : Bool) (scale : ℝ) (B : InputBounds) :
     Continuous (inputWeight forward scale B.factor) := by
   have hc := continuous_argument forward scale
@@ -582,6 +633,7 @@ private theorem continuous_inputWeight (forward : Bool) (scale : ℝ) (B : Input
     ((AiryEnvelope.modulus_properties.1.comp hc).div (continuous_weight forward scale)
       (fun x => (weight_pos forward scale x).ne'))
 
+/-- Each of the first two indexed kernels differentiates to the next times the speed. -/
 private theorem hasDerivAt_kernel (forward : Bool) (scale : ℝ) (B : InputBounds)
     (j : Fin 2) (t s : ℝ) :
     HasDerivAt (fun x => kernel forward scale B j.castSucc x s)
@@ -597,6 +649,7 @@ private theorem hasDerivAt_kernel (forward : Bool) (scale : ℝ) (B : InputBound
       ((speed scale t : ℂ) * (kernelSecond forward scale B.factor t s : ℂ)) t
     simpa only [Complex.ofReal_mul] using hh
 
+/-- Every indexed output weight is positive for positive scale. -/
 private theorem kernelWeight_pos (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     (j : Fin 3) (t : ℝ) :
     0 < kernelWeight forward scale j t := by
@@ -605,6 +658,7 @@ private theorem kernelWeight_pos (forward : Bool) {scale : ℝ} (hscale : 0 < sc
   · exact firstWeight_pos forward hscale t
   · exact secondWeight_pos forward hscale t
 
+/-- The kernel norm is bounded by the corresponding output weight times the input weight. -/
 private theorem norm_kernel_le (forward : Bool) {scale : ℝ} (hscale : 0 < scale) (B : InputBounds)
     (j : Fin 3) {t s : ℝ} (hst : s ≤ t) :
     ‖kernel forward scale B j t s‖ ≤
@@ -689,6 +743,8 @@ private abbrev solutionInput {a b : EReal} (V : Data a b) (H : ℝ → ℂ × �
   V.forcingCoefficient s * V.forcingFunction s + V.valueCoefficient s * (H s).1 +
     V.derivativeCoefficient s * (H s).2
 
+/-- The integrated second kernel is determined by the two solution components and the coordinate
+speed. -/
 private theorem integral_kernelSecond_eq {a b : EReal} {forward : Bool} {scale : ℝ}
     {hscale : 0 < scale} {B : InputBounds} {hab : a < b} {φ ψ : ℝ → ℂ}
     {hφ : ContinuousOn φ (interval a b)} {hψ : ContinuousOn ψ (interval a b)}
@@ -732,6 +788,7 @@ private theorem integral_kernelSecond_eq {a b : EReal} {forward : Bool} {scale :
     integral_const_mul, integral_const_mul, h0, h1]
   ring
 
+/-- The Volterra solution satisfies the differentiated forced Airy equation. -/
 private theorem hasDerivAt_volterraSolution {a b : EReal} {forward : Bool} {scale : ℝ}
     {hscale : 0 < scale} {B : InputBounds} {hab : a < b} {φ ψ : ℝ → ℂ}
     {hφ : ContinuousOn φ (interval a b)} {hψ : ContinuousOn ψ (interval a b)}
@@ -769,6 +826,8 @@ private theorem hasDerivAt_volterraSolution {a b : EReal} {forward : Bool} {scal
   field_simp [hp₀, hf₀]
   ring
 
+/-- The first component of the Volterra solution is twice continuously differentiable on the
+interval. -/
 private theorem contDiffOn_volterraSolution {a b : EReal} {forward : Bool} {scale : ℝ}
     {hscale : 0 < scale} {B : InputBounds} {hab : a < b} {φ ψ : ℝ → ℂ}
     {hφ : ContinuousOn φ (interval a b)} {hψ : ContinuousOn ψ (interval a b)}
@@ -797,6 +856,7 @@ private theorem contDiffOn_volterraSolution {a b : EReal} {forward : Bool} {scal
   rw [contDiffOn_congr heq', contDiffOn_zero]
   exact ((hq.continuousOn.mul hH.1.fst).add (hφ.mul hf.continuousOn)).add (hψ.mul hH.1.fst)
 
+/-- The weighted perturbation integral bounds the input variation after rescaling. -/
 private theorem variation_input_le (forward : Bool) {scale : ℝ} (hscale : 0 < scale)
     (B : InputBounds) {g : ℝ → ℂ} {s : Set ℝ} (hs : MeasurableSet s)
     (hg : ContinuousOn g s) (hgi : IntegrableOn (fun x => ‖g x‖ / Real.sqrt |x|) s) :
@@ -811,6 +871,7 @@ private theorem variation_input_le (forward : Bool) {scale : ℝ} (hscale : 0 < 
   filter_upwards [hne] with t ht
   exact norm_inputCoefficient_mul_speed_le forward hscale B g ht
 
+/-- The self-forcing estimate is bounded by an exponential increment in the scaled variation. -/
 private theorem selfForcingBound_le {scale Φ variation : ℝ} (hscale : 0 < scale)
     (hvar : Φ ≤ variation / Real.sqrt scale) :
     let lam := AiryEnvelope.errorConstant
@@ -953,10 +1014,12 @@ theorem exists_left_perturbation {scale : ℝ} (hscale : 0 < scale)
     rw [initialSegment_eq_interval_inter_Iic hx] at H
     exact H
 
+/-- Negation reflects the interval and reverses its endpoints. -/
 private theorem mapsTo_neg_interval (a b : EReal) :
     MapsTo (fun x : ℝ => -x) (interval a b) (interval (-b) (-a)) :=
   fun _ hx => mem_interval_neg_iff.mpr (by simpa only [neg_neg] using hx)
 
+/-- Reflection takes the upper endpoint filter to the reflected lower endpoint filter. -/
 private theorem tendsto_neg_interval {a b : EReal} :
     Tendsto (fun x : ℝ => -x)
       (comap (fun x : ℝ => (x : EReal)) (nhds b) ⊓ 𝓟 (interval a b))
@@ -969,6 +1032,7 @@ private theorem tendsto_neg_interval {a b : EReal} :
       ((continuous_neg : Continuous (fun x : EReal => -x)).tendsto b).comp hc
   · exact eventually_inf_principal.mpr (Eventually.of_forall (mapsTo_neg_interval a b))
 
+/-- Reflection preserves integrability with the reciprocal square-root weight. -/
 private theorem integrableOn_reflected_perturbation {a b : EReal} {ψ : ℝ → ℂ}
     (hint : IntegrableOn (fun x => ‖ψ x‖ / Real.sqrt |x|) (interval a b)) :
     IntegrableOn (fun y => ‖ψ (-y)‖ / Real.sqrt |y|) (interval (-b) (-a)) := by
@@ -979,6 +1043,7 @@ private theorem integrableOn_reflected_perturbation {a b : EReal} {ψ : ℝ → 
     (Homeomorph.neg ℝ).measurableEmbedding
   simpa only [he, Function.comp_def, abs_neg] using H.mpr hint
 
+/-- The initial integral after reflection equals the original terminal integral. -/
 private theorem integral_reflected_perturbation {a b : EReal} {ψ : ℝ → ℂ}
     {x : ℝ} (hx : x ∈ interval a b) :
     (∫ y in initialSegment (-b) (-x), ‖ψ (-y)‖ / Real.sqrt |y|) =
@@ -1057,6 +1122,8 @@ theorem exists_right_perturbation {scale : ℝ} (hscale : 0 < scale)
     simpa only [valueWeight, modulus, derivativeModulus, harg, hback, M, N, div_eq_mul_inv]
       using Hb
 
+/-- Scaled forcing and perturbation variations give the exponential majorant for the forced
+solution. -/
 private theorem forcedMajorant_le {scale Φ Ψ Vφ Vψ : ℝ} (hscale : 0 < scale)
     (hΦ : 0 ≤ Φ) (hφVar : Φ ≤ Vφ / Real.sqrt scale) (hψVar : Ψ ≤ Vψ / Real.sqrt scale) :
     let lam := AiryEnvelope.errorConstant

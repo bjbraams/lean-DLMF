@@ -11,6 +11,10 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Reflection and rescaling of the separated boundary problem
+
+The affine map `x ↦ K - c x` reverses the endpoints of the Lamé interval, where `c` is the
+elliptic scale. We transport solutions in both directions and show that the eigenvalue
+transformation `h ↦ c² h - 2θ` preserves strict order.
 -/
 
 noncomputable section
@@ -20,6 +24,7 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- An affine coordinate change multiplies the solution derivative by its slope. -/
 private theorem hasDerivAt_sturm_comp_affine {V w : ℝ → ℝ} {h : ℝ}
     (hw : ODE.IsSturmLiouvilleSolution V h w) (A B u : ℝ) :
     HasDerivAt (fun x => w (A + B * x)) (B * deriv w (A + B * u)) u := by
@@ -27,6 +32,7 @@ private theorem hasDerivAt_sturm_comp_affine {V w : ℝ → ℝ} {h : ℝ}
     (((hasDerivAt_id u).const_mul B).const_add A)
   simpa only [Function.comp_def, id_eq, mul_one, mul_comm] using h
 
+/-- Affine reparametrization scales the Sturm–Liouville equation by the squared slope. -/
 private theorem isSturmLiouvilleSolution_comp_affine {V w : ℝ → ℝ} {h : ℝ}
     (hw : ODE.IsSturmLiouvilleSolution V h w) (A B C : ℝ) :
     ODE.IsSturmLiouvilleSolution (fun u => B ^ 2 * V (A + B * u) - C)
@@ -41,40 +47,50 @@ private theorem isSturmLiouvilleSolution_comp_affine {V w : ℝ → ℝ} {h : �
   simp only [mul_one]
   ring
 
+/-- The reflected elliptic coordinate `K - c x` with scale `c`. -/
 private def limitCoordinate (k x : ℝ) : ℝ := limitEllipticK k - limitEllipticScale k * x
 
+/-- The inverse reflected coordinate `(K - x)/c`. -/
 private def limitInverseCoordinate (k x : ℝ) : ℝ :=
   (limitEllipticK k - x) / limitEllipticScale k
 
+/-- Reflection takes the origin to the elliptic quarter period. -/
 private theorem limitCoordinate_zero (k : ℝ) : limitCoordinate k 0 = limitEllipticK k := by
   simp [limitCoordinate]
 
+/-- Reflection takes `π/2` to the origin. -/
 private theorem limitCoordinate_half_pi (k : ℝ) : limitCoordinate k (π / 2) = 0 := by
   rw [limitCoordinate, limitEllipticScale_mul_half_pi, sub_self]
 
+/-- The inverse coordinate takes the origin to `π/2`. -/
 private theorem limitInverseCoordinate_zero (k : ℝ) : limitInverseCoordinate k 0 = π / 2 := by
   rw [limitInverseCoordinate, sub_zero, ← limitEllipticScale_mul_half_pi k, mul_div_cancel_left₀ _
     (limitEllipticScale_pos k).ne']
 
+/-- The inverse coordinate takes the elliptic quarter period to zero. -/
 private theorem limitInverseCoordinate_K (k : ℝ) :
     limitInverseCoordinate k (limitEllipticK k) = 0 := by simp [limitInverseCoordinate]
 
+/-- Applying the coordinate after its inverse recovers the original point. -/
 private theorem limitCoordinate_inverse (k x : ℝ) :
     limitCoordinate k (limitInverseCoordinate k x) = x := by
   rw [limitCoordinate, limitInverseCoordinate, mul_div_cancel₀ _ (limitEllipticScale_pos k).ne']
   ring
 
+/-- Applying the inverse after the reflected coordinate recovers the original point. -/
 private theorem limitInverseCoordinate_inverse (k u : ℝ) :
     limitInverseCoordinate k (limitCoordinate k u) = u := by
   rw [limitInverseCoordinate, limitCoordinate, sub_sub_cancel]
   exact mul_div_cancel_left₀ _ (limitEllipticScale_pos k).ne'
 
+/-- The inverse coordinate varies continuously with modulus and position. -/
 private theorem continuous_uncurry_limitInverseCoordinate :
     Continuous (fun p : ℝ × ℝ => limitInverseCoordinate p.1 p.2) :=
   ((continuous_limitEllipticK.comp continuous_fst).sub continuous_snd).div
     (continuous_limitEllipticScale.comp continuous_fst)
       (fun p => (limitEllipticScale_pos p.1).ne')
 
+/-- The reflected derivative carries the negative elliptic scale. -/
 private theorem hasDerivAt_sturm_comp_limitCoordinate {V w : ℝ → ℝ} {h : ℝ}
     (hw : ODE.IsSturmLiouvilleSolution V h w) (k u : ℝ) :
     HasDerivAt (fun x => w (limitCoordinate k x))
@@ -82,6 +98,7 @@ private theorem hasDerivAt_sturm_comp_limitCoordinate {V w : ℝ → ℝ} {h : �
   simpa only [limitCoordinate, neg_mul, sub_eq_add_neg] using
     hasDerivAt_sturm_comp_affine hw (limitEllipticK k) (-limitEllipticScale k) u
 
+/-- The inverse reflection multiplies the derivative by the negative reciprocal scale. -/
 private theorem hasDerivAt_sturm_comp_limitInverseCoordinate {V w : ℝ → ℝ} {h : ℝ}
     (hw : ODE.IsSturmLiouvilleSolution V h w) (k u : ℝ) :
     HasDerivAt (fun x => w (limitInverseCoordinate k x))
@@ -93,14 +110,17 @@ private theorem hasDerivAt_sturm_comp_limitInverseCoordinate {V w : ℝ → ℝ}
   simpa only [← he] using hasDerivAt_sturm_comp_affine hw
     (limitEllipticK k / limitEllipticScale k) (-(limitEllipticScale k)⁻¹) u
 
+/-- The transformed eigenvalue `c²h - 2θ` for elliptic scale `c`. -/
 private def limitEigenvalueTransform (θ k h : ℝ) : ℝ :=
   limitEllipticScale k ^ 2 * h - 2 * θ
 
+/-- The eigenvalue transformation preserves strict order. -/
 private theorem limitEigenvalueTransform_strictMono (θ k : ℝ) :
     StrictMono (limitEigenvalueTransform θ k) :=
   fun _ _ hab => sub_lt_sub_right (mul_lt_mul_of_pos_left hab (sq_pos_of_pos
     (limitEllipticScale_pos k))) _
 
+/-- Reflection carries a Lamé solution to the rescaled boundary equation. -/
 private theorem reflected_lameSolution {θ ν k h : ℝ} {w : ℝ → ℝ}
     (hk : k ^ 2 ≤ 1 / 2) (hνk : k ^ 2 * (ν * (ν + 1)) = 4 * θ)
     (hw : ODE.IsSturmLiouvilleSolution (lamePotential ν k) h w) :
@@ -121,6 +141,7 @@ private theorem reflected_lameSolution {θ ν k h : ℝ} {w : ℝ → ℝ}
   rw [hV] at H
   simpa only [hc, neg_sq, limitEigenvalueTransform] using H
 
+/-- Inverse reflection carries a solution of the rescaled equation back to Lamé’s equation. -/
 private theorem unreflected_lameSolution {θ ν k a : ℝ} {y : ℝ → ℝ}
     (hk : k ^ 2 ≤ 1 / 2) (hνk : k ^ 2 * (ν * (ν + 1)) = 4 * θ)
     (hy : ODE.IsSturmLiouvilleSolution (lameMathieuPotential θ k) a y) :

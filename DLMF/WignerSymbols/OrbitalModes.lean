@@ -127,6 +127,7 @@ theorem value_spherical (l : ℕ) (m : ℤ) {r θ : ℝ} (hr : 0 < r)
 
 local notation "E" => Fin 3 → ℝ
 
+/-- The radius is positive off the origin. -/
 private theorem radius_pos {x : E} (hx : x ≠ 0) : 0 < radius x := by
   rw [radius_def, Real.sqrt_pos]
   refine lt_of_le_of_ne (Finset.sum_nonneg fun i _ => sq_nonneg (x i)) ?_
@@ -143,6 +144,7 @@ private theorem radius_pos {x : E} (hx : x ≠ 0) : 0 < radius x := by
 private def radiusGradient (x : E) : E →L[ℝ] ℝ :=
   (radius x)⁻¹ • ∑ i : Fin 3, x i • ContinuousLinearMap.proj i
 
+/-- Fréchet derivative of the radius away from zero. -/
 private theorem hasFDerivAt_radius {x : E} (hx : x ≠ 0) :
     HasFDerivAt radius (radiusGradient x) x := by
   have hd : HasFDerivAt (fun y : E => ∑ i : Fin 3, (y i) ^ 2)
@@ -164,6 +166,7 @@ private theorem hasFDerivAt_radius {x : E} (hx : x ≠ 0) :
   change (radius x)⁻¹ * _ = (1 / (2 * radius x)) * _
   field_simp [(radius_pos hx).ne']
 
+/-- Derivative of the complex-valued reciprocal radius. -/
 private theorem hasFDerivAt_invRadius {x : E} (hx : x ≠ 0) :
     HasFDerivAt (fun y : E => ofReal (radius y)⁻¹)
       (ofRealCLM.comp ((-((radius x) ^ 2)⁻¹) • radiusGradient x)) x :=
@@ -174,6 +177,7 @@ private theorem hasFDerivAt_invRadius {x : E} (hx : x ≠ 0) :
 private def normalizedLinear (L : E →L[ℝ] ℂ) (x : E) : ℂ :=
   ofReal (radius x)⁻¹ * L x
 
+/-- A normalized linear functional is differentiable off the origin. -/
 private theorem differentiableAt_normalizedLinear (L : E →L[ℝ] ℂ) {x : E} (hx : x ≠ 0) :
     DifferentiableAt ℝ (normalizedLinear L) x :=
   (hasFDerivAt_invRadius hx).differentiableAt.mul L.differentiableAt
@@ -182,10 +186,12 @@ private theorem differentiableAt_normalizedLinear (L : E →L[ℝ] ℂ) {x : E} 
 private def rotationDeriv (i : Fin 3) (f : E → ℂ) (x : E) : ℂ :=
   fderiv ℝ f x (rotationField i x)
 
+/-- Infinitesimal rotations are tangent to spheres. -/
 private theorem dot_rotationField (i : Fin 3) (x : E) :
     ∑ k : Fin 3, x k * rotationField i x k = 0 := by
   fin_cases i <;> norm_num [rotationField_apply, orientation, Fin.sum_univ_three] <;> ring
 
+/-- The rotation derivative of a normalized linear functional acts on its numerator. -/
 private theorem rotationDeriv_normalizedLinear (i : Fin 3) (L : E →L[ℝ] ℂ) {x : E}
     (hx : x ≠ 0) :
     rotationDeriv i (normalizedLinear L) x = normalizedLinear (L.comp (rotationField i)) x := by
@@ -197,6 +203,7 @@ private theorem rotationDeriv_normalizedLinear (i : Fin 3) (L : E →L[ℝ] ℂ)
     rw [dot_rotationField, mul_zero]
   simp [hz, normalizedLinear, mul_comm]
 
+/-- Product rule for rotation derivatives. -/
 private theorem rotationDeriv_mul (i : Fin 3) {f g : E → ℂ} {x : E}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     rotationDeriv i (fun y => f y * g y) x =
@@ -207,6 +214,7 @@ private theorem rotationDeriv_mul (i : Fin 3) {f g : E → ℂ} {x : E}
   simp only [add_apply, smul_apply, smul_eq_mul, rotationDeriv]
   ring
 
+/-- Power rule for rotation derivatives. -/
 private theorem rotationDeriv_pow (i : Fin 3) (k : ℕ) {f : E → ℂ} {x : E}
     (hf : DifferentiableAt ℝ f x) :
     rotationDeriv i (fun y => (f y) ^ k) x =
@@ -215,10 +223,13 @@ private theorem rotationDeriv_pow (i : Fin 3) (k : ℕ) {f : E → ℂ} {x : E}
   rw [rotationDeriv, h.fderiv]
   simp only [smul_apply, smul_eq_mul, nsmul_eq_mul, rotationDeriv]
 
+/-- Differentiability of a Legendre polynomial derivative composed with a differentiable function.
+-/
 private theorem differentiableAt_jet_comp (l k : ℕ) {f : E → ℂ} {x : E}
     (hf : DifferentiableAt ℝ f x) : DifferentiableAt ℝ (fun y => jet l k (f y)) x :=
   (((hderiv_jet l k (f x)).hasFDerivAt.restrictScalars ℝ).comp x hf.hasFDerivAt).differentiableAt
 
+/-- Chain rule for the rotation derivative of a Legendre jet. -/
 private theorem rotationDeriv_jet (i : Fin 3) (l k : ℕ) {f : E → ℂ} {x : E}
     (hf : DifferentiableAt ℝ f x) :
     rotationDeriv i (fun y => jet l k (f y)) x = jet l (k + 1) (f x) * rotationDeriv i f x := by
@@ -237,18 +248,22 @@ private def transverse (ε : ℝ) : E →L[ℝ] ℂ :=
 /-- The third Cartesian coordinate as a complex linear form over ℝ. -/
 private def axial : E →L[ℝ] ℂ := ofRealCLM.comp (ContinuousLinearMap.proj 2)
 
+/-- Coordinate expression for the complex transverse functional. -/
 private theorem transverse_apply (ε : ℝ) (x : E) :
     transverse ε x = (x 0 : ℂ) + I * (ε : ℂ) * x 1 := rfl
 
+/-- Coordinate expression for the axial functional. -/
 private theorem axial_apply (x : E) : axial x = (x 2 : ℂ) := rfl
 
 /-- The sign of the azimuthal order, with value one at zero. -/
 private def orderSign (m : ℤ) : ℝ := if m < 0 then -1 else 1
 
+/-- The sign used for the azimuthal order squares to one. -/
 private theorem orderSign_sq (m : ℤ) : orderSign m ^ 2 = 1 := by
   unfold orderSign
   split_ifs <;> norm_num
 
+/-- The order sign times the natural absolute value recovers the signed order. -/
 private theorem orderSign_mul_natAbs (m : ℤ) : (orderSign m : ℂ) * (m.natAbs : ℂ) = m := by
   by_cases hm : m < 0
   · have hc : (m : ℂ) = -(m.natAbs : ℂ) := by
@@ -259,6 +274,7 @@ private theorem orderSign_mul_natAbs (m : ℤ) : (orderSign m : ℂ) * (m.natAbs
         (Int.natAbs_of_nonneg (le_of_not_gt hm)).symm
     simp [orderSign, hm, hc]
 
+/-- Orbital mode expressed in terms of normalized linear functionals. -/
 private theorem value_eq_normalized (l : ℕ) (m : ℤ) : value l m = fun x =>
     normalizedLinear (transverse (orderSign m)) x ^ m.natAbs *
       jet l m.natAbs (normalizedLinear axial x) := by
@@ -268,6 +284,7 @@ private theorem value_eq_normalized (l : ℕ) (m : ℤ) : value l m = fun x =>
       ite_true, ite_false, ofReal_neg, ofReal_one, jet, ofReal_inv, div_eq_mul_inv] <;>
     ring_nf
 
+/-- Rotation field about the third axis in Cartesian coordinates. -/
 private theorem rotationField_two (x : E) : rotationField 2 x = ![-x 1, x 0, 0] := by
   ext i
   fin_cases i <;> norm_num [rotationField_apply, orientation, Fin.sum_univ_three]
@@ -311,11 +328,13 @@ theorem angularMomentum_two_value (l : ℕ) (m : ℤ) {x : Fin 3 → ℝ}
   rw [hpow, hm]
   linear_combination -(m : ℂ) * w x ^ k * jet l k (a x) * I_mul_I
 
+/-- Rotation derivatives distribute over sums. -/
 private theorem rotationDeriv_add (i : Fin 3) {f g : E → ℂ} {x : E}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     rotationDeriv i (fun y => f y + g y) x = rotationDeriv i f x + rotationDeriv i g x := by
   simp only [rotationDeriv, fderiv_fun_add hf hg, add_apply]
 
+/-- Constant complex factors commute with rotation derivatives. -/
 private theorem rotationDeriv_const_mul (i : Fin 3) (c : ℂ) {f : E → ℂ} {x : E}
     (hf : DifferentiableAt ℝ f x) :
     rotationDeriv i (fun y => c * f y) x = c * rotationDeriv i f x := by
@@ -326,11 +345,13 @@ private theorem rotationDeriv_const_mul (i : Fin 3) (c : ℂ) {f : E → ℂ} {x
 private def normalizedJet (l k d : ℕ) (W A : E →L[ℝ] ℂ) (x : E) : ℂ :=
   normalizedLinear W x ^ d * jet l k (normalizedLinear A x)
 
+/-- Differentiability of the normalized jet off the origin. -/
 private theorem differentiableAt_normalizedJet (l k d : ℕ) (W A : E →L[ℝ] ℂ) {x : E}
     (hx : x ≠ 0) : DifferentiableAt ℝ (normalizedJet l k d W A) x :=
   ((differentiableAt_normalizedLinear W hx).pow d).mul
     (differentiableAt_jet_comp _ _ (differentiableAt_normalizedLinear A hx))
 
+/-- First rotation derivative of the normalized jet. -/
 private theorem rotationDeriv_normalizedJet (i : Fin 3) (l k d : ℕ) (W A : E →L[ℝ] ℂ)
     {x : E} (hx : x ≠ 0) :
     rotationDeriv i (normalizedJet l k d W A) x =
@@ -346,6 +367,7 @@ private theorem rotationDeriv_normalizedJet (i : Fin 3) (l k d : ℕ) (W A : E �
     rotationDeriv_normalizedLinear _ _ hx]
   ring
 
+/-- Second rotation derivative of the normalized jet. -/
 private theorem rotationDeriv_twice_normalizedJet (i : Fin 3) (l k d : ℕ)
     (W A : E →L[ℝ] ℂ) {x : E} (hx : x ≠ 0) :
     let Wi := W.comp (rotationField i)
@@ -393,10 +415,12 @@ private theorem rotationDeriv_twice_normalizedJet (i : Fin 3) (l k d : ℕ)
   simp only [normalizedJet, show d - 1 - 1 = d - 2 by omega]
   ring
 
+/-- Rotation field about the first axis in Cartesian coordinates. -/
 private theorem rotationField_zero (x : E) : rotationField 0 x = ![0, -x 2, x 1] := by
   ext i
   fin_cases i <;> norm_num [rotationField_apply, orientation, Fin.sum_univ_three]
 
+/-- Rotation field about the second axis in Cartesian coordinates. -/
 private theorem rotationField_one (x : E) : rotationField 1 x = ![x 2, 0, -x 0] := by
   ext i
   fin_cases i <;> norm_num [rotationField_apply, orientation, Fin.sum_univ_three]
@@ -409,6 +433,8 @@ private theorem rotationField_sq_sum (x : E) :
     norm_num [Fin.sum_univ_three, rotationField_zero, rotationField_one, rotationField_two,
       Pi.smul_apply, smul_eq_mul] <;> ring
 
+/-- Summing the squared rotation generators on a linear functional gives minus twice that
+functional after normalization. -/
 private theorem normalizedLinear_rotationField_sq_sum (L : E →L[ℝ] ℂ) (x : E) :
     ∑ i : Fin 3, normalizedLinear ((L.comp (rotationField i)).comp (rotationField i)) x =
       -2 * normalizedLinear L x := by
@@ -420,6 +446,7 @@ private theorem normalizedLinear_rotationField_sq_sum (L : E →L[ℝ] ℂ) (x :
   rw [h]
   ring
 
+/-- Quadratic identity for the normalized coordinates. -/
 private theorem sq_normalized_coords {x : E} (hx : x ≠ 0) :
     ofReal (radius x)⁻¹ ^ 2 * ((x 0 : ℂ) ^ 2 + (x 1 : ℂ) ^ 2 + (x 2 : ℂ) ^ 2) = 1 := by
   have h : (radius x) ^ 2 = (x 0) ^ 2 + (x 1) ^ 2 + (x 2) ^ 2 := by
@@ -449,11 +476,13 @@ private theorem rotation_contractions (ε : ℝ) (hε : (ε : ℂ) ^ 2 = 1) {x :
     rw [ofReal_inv] at hr
     linear_combination hr
 
+/-- Restoring one power after formal differentiation including exponent zero. -/
 private theorem pow_lower_mul (w : ℂ) (n : ℕ) :
     (n : ℂ) * w ^ (n - 1) * w = (n : ℂ) * w ^ n := by
   cases n <;> simp [pow_succ]
   ring
 
+/-- Restoring two powers after formal differentiation including exponents zero and one. -/
 private theorem pow_lower_two_mul (w : ℂ) (n : ℕ) :
     (n : ℂ) * ((n - 1 : ℕ) : ℂ) * w ^ (n - 2) * w ^ 2 =
       (n : ℂ) * ((n : ℂ) - 1) * w ^ n := by
@@ -463,6 +492,7 @@ private theorem pow_lower_two_mul (w : ℂ) (n : ℕ) :
   · simp [pow_succ]
     ring
 
+/-- Second angular momentum action on a normalized jet. -/
 private theorem angularMomentum_twice_normalizedJet (i : Fin 3) (l k d : ℕ)
     (W A : E →L[ℝ] ℂ) {x : E} (hx : x ≠ 0) :
     angularMomentum i (angularMomentum i (normalizedJet l k d W A)) x =
@@ -556,10 +586,13 @@ private theorem sum_rotation_hessian (H : E →L[ℝ] E →L[ℝ] ℂ) (x : E) :
   simp only [map_add, map_smul, add_apply, smul_apply, hs, ofReal_neg]
   ring
 
+/-- The Fréchet derivative of a twice continuously differentiable function is differentiable. -/
 private theorem differentiableAt_fderiv_of_contDiffAt {f : E → ℂ} {x : E}
     (hf : ContDiffAt ℝ 2 f x) : DifferentiableAt ℝ (fderiv ℝ f) x :=
   (hf.fderiv_right (m := 1) (by decide)).differentiableAt (by decide)
 
+/-- Differentiability of an angular momentum component acting on a twice differentiable function.
+-/
 private theorem differentiableAt_angularMomentum (i : Fin 3) {f : E → ℂ} {x : E}
     (hf : ContDiffAt ℝ 2 f x) : DifferentiableAt ℝ (angularMomentum i f) x := by
   rw [show angularMomentum i f = _ from funext (angularMomentum_eq_fderiv i f)]
@@ -621,6 +654,7 @@ private theorem casimir_mul_of_rotationDeriv_eq_zero {a f : E → ℂ} {x : E} (
   rw [rotationDeriv_mul _ (ha x hx) (differentiableAt_angularMomentum i (hf x hx)), hda i x hx]
   ring
 
+/-- The radius is twice continuously differentiable off the origin. -/
 private theorem contDiffAt_radius {x : E} (hx : x ≠ 0) : ContDiffAt ℝ 2 radius x := by
   have h (i : Fin 3) : ContDiffAt ℝ 2 (fun y : E => (y i) ^ 2) x :=
     (ContinuousLinearMap.proj i : E →L[ℝ] ℝ).contDiff.contDiffAt.pow 2
@@ -633,6 +667,7 @@ private theorem contDiffAt_radius {x : E} (hx : x ≠ 0) : ContDiffAt ℝ 2 radi
     rwa [radius_def, Real.sqrt_pos] at this
   exact hd.sqrt hsum.ne'
 
+/-- Orbital modes are twice continuously differentiable off the origin. -/
 private theorem contDiffAt_value (l : ℕ) (m : ℤ) {x : E} (hx : x ≠ 0) :
     ContDiffAt ℝ 2 (value l m) x := by
   have hi := (contDiffAt_radius hx).inv (radius_pos hx).ne'
@@ -645,11 +680,13 @@ private theorem contDiffAt_value (l : ℕ) (m : ℤ) {x : E} (hx : x ≠ 0) :
     ((analytic_jet l m.natAbs) _ (Set.mem_univ _)).contDiffAt
   exact ((hN _).pow _).mul ((hJ.restrict_scalars ℝ).comp x (hN axial))
 
+/-- The radius is homogeneous of degree one under positive scaling. -/
 private theorem radius_smul_of_pos (t : ℝ) (ht : 0 < t) (x : E) :
     radius (t • x) = t * radius x := by
   simp only [radius_def, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
   rw [Real.sqrt_mul (sq_nonneg t), Real.sqrt_sq_eq_abs, abs_of_pos ht]
 
+/-- Normalized linear functionals are invariant under positive scaling. -/
 private theorem normalizedLinear_smul_of_pos (L : E →L[ℝ] ℂ) (t : ℝ) (ht : 0 < t) (x : E) :
     normalizedLinear L (t • x) = normalizedLinear L x := by
   have hs : t • L x = (t : ℂ) * L x := rfl
@@ -660,10 +697,12 @@ private theorem normalizedLinear_smul_of_pos (L : E →L[ℝ] ℂ) (t : ℝ) (ht
         ((t : ℂ)⁻¹ * t) * ((radius x : ℂ)⁻¹ * L x) := by ring
     _ = _ := by rw [inv_mul_cancel₀ (ofReal_ne_zero.mpr ht.ne'), one_mul]
 
+/-- Orbital modes are invariant under positive scaling. -/
 private theorem value_smul_of_pos (l : ℕ) (m : ℤ) (t : ℝ) (ht : 0 < t) (x : E) :
     value l m (t • x) = value l m x := by
   simp only [value_eq_normalized, normalizedLinear_smul_of_pos _ t ht x]
 
+/-- Rotation derivatives annihilate powers of the radius. -/
 private theorem rotationDeriv_radius_pow (i : Fin 3) (l : ℕ) {x : E} (hx : x ≠ 0) :
     rotationDeriv i (fun y => (radius y : ℂ) ^ l) x = 0 := by
   have h := ofRealCLM.hasFDerivAt.comp x (hasFDerivAt_radius hx)

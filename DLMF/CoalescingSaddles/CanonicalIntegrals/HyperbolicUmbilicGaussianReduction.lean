@@ -293,6 +293,7 @@ private lemma integrable_exp_cubic_add_mul_I (c : ℂ) {δ : ℝ} (hδ : 0 < δ)
   change ‖exp (I * (((s : ℂ) + d * I) ^ 3 + c * ((s : ℂ) + d * I)))‖ ≤ _
   rw [h, exp_add, norm_mul, ← ofReal_pow, mul_comm I, norm_exp_ofReal_mul_I, one_mul]
 
+/-- A unit upward shift makes the cubic exponential integrable. -/
 private lemma integrable_exp_cubic_add_I (c : ℂ) :
     Integrable (fun s : ℝ => exp (I * (((s : ℂ) + I) ^ 3 + c * ((s : ℂ) + I)))) := by
   simpa only [ofReal_one, one_mul] using integrable_exp_cubic_add_mul_I c zero_lt_one
@@ -448,6 +449,7 @@ private lemma integral_exp_cubicContour_eq_add_mul_I (c : ℂ) {δ : ℝ} (hδ :
   dsimp only [s]
   ring
 
+/-- The cubic contour integral agrees with the integral on the line of height one. -/
 private lemma integral_exp_cubicContour_eq_add_I (c : ℂ)
     (hc : Integrable (fun r : ℝ => cuspoidContourDir 1 r *
       exp (I * (cuspoidContour 1 r ^ 3 + c * cuspoidContour 1 r)))) :

@@ -52,18 +52,22 @@ theorem mem_diagonalHookLengths_iff {n a : ℕ} (p : Nat.Partition n) :
         (2 * i + 1) = a := by
   simp [diagonalHookLengths, Multiset.mem_map, Multiset.mem_filter, and_assoc]
 
+/-- A diagonal cell index is below the diagram size. -/
 private theorem diag_index_lt_card {μ : YoungDiagram} {i : ℕ} (hi : (i, i) ∈ μ) :
     i < μ.card := by
   refine (mem_iff_lt_rowLen.mp hi).trans_le ?_
   rw [rowLen_eq_card]
   exact card_le_card fun c hc => (mem_row_iff.mp hc).1
 
+/-- Every finite diagram omits some diagonal cell. -/
 private theorem exists_missing_diag (μ : YoungDiagram) : ∃ i : ℕ, (i, i) ∉ μ :=
   ⟨μ.card, fun h => (lt_irrefl _ (diag_index_lt_card h))⟩
 
+/-- Number of occupied diagonal positions. -/
 private def diagLength (μ : YoungDiagram) : ℕ :=
   Nat.find (exists_missing_diag μ)
 
+/-- Diagonal membership is equivalent to lying below the diagonal length. -/
 private theorem mem_diag_iff {μ : YoungDiagram} {i : ℕ} :
     (i, i) ∈ μ ↔ i < diagLength μ := by
   constructor
@@ -73,13 +77,16 @@ private theorem mem_diag_iff {μ : YoungDiagram} {i : ℕ} :
   · intro hi
     exact not_not.mp (Nat.find_min (exists_missing_diag μ) hi)
 
+/-- The diagonal length cannot exceed the diagram size. -/
 private theorem diagLength_le_card (μ : YoungDiagram) : diagLength μ ≤ μ.card :=
   Nat.find_min' (exists_missing_diag μ) (fun h => (lt_irrefl _ (diag_index_lt_card h)))
 
+/-- Rows and columns have equal lengths for a self-conjugate diagram. -/
 private theorem colLen_eq_rowLen {μ : YoungDiagram} (h : μ.transpose = μ) (i : ℕ) :
     μ.colLen i = μ.rowLen i := by
   rw [← rowLen_transpose, h]
 
+/-- Membership in a symmetric diagram via the nearer diagonal row. -/
 private theorem mem_iff_diagonal_row (μ : YoungDiagram) (h : μ.transpose = μ) (i j : ℕ) :
     (i, j) ∈ μ ↔ min i j < diagLength μ ∧ max i j < μ.rowLen (min i j) := by
   rcases le_total i j with hij | hji
@@ -91,12 +98,15 @@ private theorem mem_iff_diagonal_row (μ : YoungDiagram) (h : μ.transpose = μ)
     rw [hs, min_eq_right hji, max_eq_left hji, mem_iff_lt_rowLen]
     exact ⟨fun h => ⟨mem_diag_iff.mp (mem_iff_lt_rowLen.mpr (hji.trans_lt h)), h⟩, And.right⟩
 
+/-- Size of the hook based at a diagonal cell. -/
 private def diagonalHookSize (μ : YoungDiagram) (i : ℕ) : ℕ :=
   2 * (μ.rowLen i - (i + 1)) + 1
 
+/-- List of diagonal hook sizes in order. -/
 private def diagonalHookList (μ : YoungDiagram) : List ℕ :=
   List.ofFn (fun i : Fin (diagLength μ) => diagonalHookSize μ i.val)
 
+/-- Later diagonal hooks are strictly smaller. -/
 private theorem diagonalHookSize_strict {μ : YoungDiagram} {i j : ℕ}
     (hij : i < j) (hj : j < diagLength μ) :
     diagonalHookSize μ j < diagonalHookSize μ i := by
@@ -105,6 +115,7 @@ private theorem diagonalHookSize_strict {μ : YoungDiagram} {i j : ℕ}
   unfold diagonalHookSize
   omega
 
+/-- The diagonal hook list is strictly decreasing. -/
 private theorem diagonalHookList_strict (μ : YoungDiagram) :
     (diagonalHookList μ).Pairwise (· > ·) := by
   rw [List.pairwise_iff_getElem]
@@ -112,19 +123,23 @@ private theorem diagonalHookList_strict (μ : YoungDiagram) :
   intro i j _ hj hij
   exact diagonalHookSize_strict hij hj
 
+/-- Symmetric diagonal hooks have odd size. -/
 private theorem diagonalHookList_odd (μ : YoungDiagram) {a : ℕ}
     (ha : a ∈ diagonalHookList μ) : Odd a := by
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
   exact ⟨μ.rowLen i.val - (i.val + 1), rfl⟩
 
+/-- Cells forming a diagonal hook with specified endpoints. -/
 private def diagonalHookCells (u v i : ℕ) : Finset (ℕ × ℕ) :=
   (({i} : Finset ℕ) ×ˢ Ico i u) ∪ (Ico (i + 1) v ×ˢ ({i} : Finset ℕ))
 
+/-- Coordinate characterization of a diagonal hook. -/
 private theorem mem_diagonalHookCells {u v i a b : ℕ} :
     (a, b) ∈ diagonalHookCells u v i ↔
       (a = i ∧ i ≤ b ∧ b < u) ∨ (i + 1 ≤ a ∧ a < v ∧ b = i) := by
   simp only [diagonalHookCells, mem_union, mem_product, mem_singleton, mem_Ico, and_assoc]
 
+/-- Symmetric hook membership via the minimum and maximum coordinates. -/
 private theorem mem_diagonalHookCells_symm {u i a b : ℕ} :
     (a, b) ∈ diagonalHookCells u u i ↔ min a b = i ∧ max a b < u := by
   rw [mem_diagonalHookCells]
@@ -134,6 +149,7 @@ private theorem mem_diagonalHookCells_symm {u i a b : ℕ} :
   · rw [min_eq_right hba, max_eq_left hba]
     omega
 
+/-- Cardinality formula for a diagonal hook. -/
 private theorem card_diagonalHookCells (u v i : ℕ) :
     (diagonalHookCells u v i).card = u - i + (v - (i + 1)) := by
   unfold diagonalHookCells
@@ -145,6 +161,7 @@ private theorem card_diagonalHookCells (u v i : ℕ) :
   rw [card_union_of_disjoint hd]
   simp
 
+/-- The smaller coordinate indexes the hook containing a diagram cell. -/
 private theorem diagonalHook_fiber (μ : YoungDiagram) (hμ : μ.transpose = μ) (i : ℕ) :
     μ.cells.filter (fun c => min c.1 c.2 = i) =
       diagonalHookCells (μ.rowLen i) (μ.rowLen i) i := by
@@ -161,6 +178,7 @@ private theorem diagonalHook_fiber (μ : YoungDiagram) (hμ : μ.transpose = μ)
       exact H.trans_lt (h.symm ▸ hx)
     · exact h.symm ▸ hx
 
+/-- Diagonal hook sizes sum to the diagram size. -/
 private theorem sum_diagonalHookList (μ : YoungDiagram) (hμ : μ.transpose = μ) :
     (diagonalHookList μ).sum = μ.card := by
   have hcount : μ.card = ∑ i ∈ range (diagLength μ),
@@ -177,6 +195,7 @@ private theorem sum_diagonalHookList (μ : YoungDiagram) (hμ : μ.transpose = �
   unfold diagonalHookSize
   omega
 
+/-- Multiset representation of the diagonal hook sizes. -/
 private theorem diagonalHookList_coe (p : ℕ) (μ : YoungDiagram) (hμ : μ.transpose = μ)
     (hp : μ.card = p) :
     (↑(diagonalHookList μ) : Multiset ℕ) =
@@ -203,12 +222,15 @@ private theorem diagonalHookList_coe (p : ℕ) (μ : YoungDiagram) (hμ : μ.tra
   simp [diagonalHookList]
 
 
+/-- Exclusive endpoint computed from an odd hook size. -/
 private def hookEnd (L : List ℕ) (i : ℕ) : ℕ :=
   if h : i < L.length then i + 1 + L[i] / 2 else 0
 
+/-- Endpoint formula at a valid list index. -/
 private theorem hookEnd_eq {L : List ℕ} {i : ℕ} (hi : i < L.length) :
     hookEnd L i = i + 1 + L[i] / 2 := by simp [hookEnd, hi]
 
+/-- Endpoints decrease weakly along a strictly decreasing odd hook list. -/
 private theorem hookEnd_anti {L : List ℕ} (hS : L.Pairwise (· > ·))
     (hO : ∀ a ∈ L, Odd a) {i j : ℕ} (hij : i ≤ j) (hj : j < L.length) :
     hookEnd L j ≤ hookEnd L i := by
@@ -224,9 +246,11 @@ private theorem hookEnd_anti {L : List ℕ} (hS : L.Pairwise (· > ·))
   | succ k hik ih =>
     exact (hadj hj).trans (ih (Nat.lt_of_succ_lt hj))
 
+/-- Cells reconstructed from the hook lengths. -/
 private def hookDiagramCells (L : List ℕ) : Finset (ℕ × ℕ) :=
   (range L.length).biUnion fun i => diagonalHookCells (hookEnd L i) (hookEnd L i) i
 
+/-- Coordinate criterion for membership in the reconstructed cells. -/
 private theorem mem_hookDiagramCells {L : List ℕ} {a b : ℕ} :
     (a, b) ∈ hookDiagramCells L ↔
       min a b < L.length ∧ max a b < hookEnd L (min a b) := by
@@ -238,6 +262,7 @@ private theorem mem_hookDiagramCells {L : List ℕ} {a b : ℕ} :
   · rintro ⟨hi, hM⟩
     exact mem_biUnion.mpr ⟨min a b, mem_range.mpr hi, mem_diagonalHookCells_symm.mpr ⟨rfl, hM⟩⟩
 
+/-- Young diagram reconstructed from decreasing odd hooks. -/
 private def diagramOfHookList (L : List ℕ) (hS : L.Pairwise (· > ·))
     (hO : ∀ a ∈ L, Odd a) : YoungDiagram where
   cells := hookDiagramCells L
@@ -250,12 +275,14 @@ private def diagramOfHookList (L : List ℕ) (hS : L.Pairwise (· > ·))
     exact mem_hookDiagramCells.mpr ⟨hmin.trans_lt hi,
       (hmax.trans_lt hM).trans_le (hookEnd_anti hS hO hmin hi)⟩
 
+/-- Membership via diagonal index and reconstructed endpoint. -/
 private theorem mem_diagramOfHookList {L : List ℕ} {hS : L.Pairwise (· > ·)}
     {hO : ∀ a ∈ L, Odd a} {a b : ℕ} :
     (a, b) ∈ diagramOfHookList L hS hO ↔
       min a b < L.length ∧ max a b < hookEnd L (min a b) :=
   mem_hookDiagramCells
 
+/-- The reconstructed diagram is symmetric. -/
 private theorem diagramOfHookList_transpose (L : List ℕ) (hS : L.Pairwise (· > ·))
     (hO : ∀ a ∈ L, Odd a) :
     (diagramOfHookList L hS hO).transpose = diagramOfHookList L hS hO := by
@@ -266,6 +293,7 @@ private theorem diagramOfHookList_transpose (L : List ℕ) (hS : L.Pairwise (· 
   simp only [mem_cells, mem_transpose, Prod.swap_prod_mk]
   exact H a b
 
+/-- Reconstruction gives one diagonal cell per hook. -/
 private theorem diagLength_diagramOfHookList (L : List ℕ) (hS : L.Pairwise (· > ·))
     (hO : ∀ a ∈ L, Odd a) :
     diagLength (diagramOfHookList L hS hO) = L.length := by
@@ -278,6 +306,7 @@ private theorem diagLength_diagramOfHookList (L : List ℕ) (hS : L.Pairwise (·
   · by_contra! hlt
     exact (lt_irrefl _ ((h _).mpr hlt))
 
+/-- Row length at each reconstructed diagonal position. -/
 private theorem rowLen_diagramOfHookList {L : List ℕ} (hS : L.Pairwise (· > ·))
     (hO : ∀ a ∈ L, Odd a) {i : ℕ} (hi : i < L.length) :
     (diagramOfHookList L hS hO).rowLen i = hookEnd L i := by
@@ -295,6 +324,7 @@ private theorem rowLen_diagramOfHookList {L : List ℕ} (hS : L.Pairwise (· > �
   · by_contra! hlt
     exact (lt_irrefl _ ((h _).mpr hlt))
 
+/-- Taking diagonal hooks recovers the original list. -/
 private theorem diagonalHookList_diagramOfHookList {L : List ℕ} (hS : L.Pairwise (· > ·))
     (hO : ∀ a ∈ L, Odd a) :
     diagonalHookList (diagramOfHookList L hS hO) = L := by
@@ -305,6 +335,7 @@ private theorem diagonalHookList_diagramOfHookList {L : List ℕ} (hS : L.Pairwi
   obtain ⟨k, hk⟩ := hO L[i] (List.getElem_mem hi)
   omega
 
+/-- Diagonal hooks determine a self-conjugate diagram. -/
 private theorem diagonalHookList_injective_of_transpose_eq
     {μ ν : YoungDiagram} (hμ : μ.transpose = μ) (hν : ν.transpose = ν)
     (h : diagonalHookList μ = diagonalHookList ν) : μ = ν := by
@@ -329,14 +360,17 @@ private theorem diagonalHookList_injective_of_transpose_eq
   exact and_congr_right (fun hh => by rw [hrow _ hh])
 
 
+/-- Conjugation of a partition transposes its diagram. -/
 private theorem ofPartition_conjugate {n : ℕ} (p : n.Partition) :
     ofPartition p.conjugate = (ofPartition p).transpose := by
   rw [Nat.Partition.conjugate, ofPartition_toPartition]
 
+/-- Transposition criterion for the partition diagram. -/
 private theorem transpose_ofPartition_eq {n : ℕ} {p : n.Partition} (hp : p.conjugate = p) :
     (ofPartition p).transpose = ofPartition p :=
   (ofPartition_conjugate p).symm.trans (congrArg ofPartition hp)
 
+/-- Map from self-conjugate partitions to distinct odd parts. -/
 private def partitionHookMap (n : ℕ) (p : {p : n.Partition // p.conjugate = p}) :
     {p : n.Partition // p.parts.Nodup ∧ ∀ a ∈ p.parts, Odd a} := by
   let μ := ofPartition p.val
@@ -350,7 +384,8 @@ private def partitionHookMap (n : ℕ) (p : {p : n.Partition // p.conjugate = p}
   · refine ⟨Multiset.coe_nodup.mpr ((diagonalHookList_strict μ).imp (fun h => h.ne')),
       fun a ha => diagonalHookList_odd μ (Multiset.mem_coe.mp ha)⟩
 
-private theorem partitionHookMap_injective (n : ℕ) : Function.Injective (partitionHookMap n) := by
+/-- The diagonal hook map is injective. -/
+private theorem injective_partitionHookMap (n : ℕ) : Function.Injective (partitionHookMap n) := by
   intro p q hpq
   have hparts := congrArg
     (fun p : {p : n.Partition // p.parts.Nodup ∧ ∀ a ∈ p.parts, Odd a} => p.val.parts) hpq
@@ -365,7 +400,8 @@ private theorem partitionHookMap_injective (n : ℕ) : Function.Injective (parti
   exact diagonalHookList_injective_of_transpose_eq
     (transpose_ofPartition_eq p.property) (transpose_ofPartition_eq q.property) hL
 
-private theorem partitionHookMap_surjective (n : ℕ) : Function.Surjective (partitionHookMap n) := by
+/-- Every partition into distinct odd parts arises from diagonal hooks. -/
+private theorem surjective_partitionHookMap (n : ℕ) : Function.Surjective (partitionHookMap n) := by
   intro q
   let L := partsSortDesc q.val
   have hL : (L : Multiset ℕ) = q.val.parts := Multiset.sort_eq _ _
@@ -405,7 +441,7 @@ theorem exists_equiv_selfConjugate_distinct_odd_diagonalHooks (n : ℕ) :
       {p : n.Partition // p.parts.Nodup ∧ ∀ a ∈ p.parts, Odd a},
       ∀ p, (e p).val.parts = diagonalHookLengths p.val := by
   let e := Equiv.ofBijective (partitionHookMap n)
-    ⟨partitionHookMap_injective n, partitionHookMap_surjective n⟩
+    ⟨injective_partitionHookMap n, surjective_partitionHookMap n⟩
   refine ⟨e, fun p => ?_⟩
   exact diagonalHookList_coe n (ofPartition p.val) (transpose_ofPartition_eq p.property)
     (card_ofPartition p.val)

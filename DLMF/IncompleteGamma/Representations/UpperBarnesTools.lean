@@ -211,7 +211,7 @@ theorem IncompleteGammaBarnes.ne_pole {a : ℂ} {x : ℝ} (hav : ∀ n : ℕ, a.
 
 /-- Continuity of the indicated function:
 `Continuous fun y : ℝ => IncompleteGammaBarnes.integrand a w (c + y*I)`. -/
-theorem IncompleteGammaBarnes.integrand_continuous {a w : ℂ} {c : ℝ} (hs : Real.sin (π*c) ≠ 0)
+theorem IncompleteGammaBarnes.continuous_integrand {a w : ℂ} {c : ℝ} (hs : Real.sin (π*c) ≠ 0)
     (hav : ∀ n : ℕ, a.re - 1 - n ≠ c) : Continuous fun y : ℝ =>
         IncompleteGammaBarnes.integrand a w (c + y*I) :=
   continuous_iff_continuousAt.mpr fun y => by
@@ -221,7 +221,7 @@ theorem IncompleteGammaBarnes.integrand_continuous {a w : ℂ} {c : ℝ} (hs : R
     exact h.comp (f := fun y : ℝ => (c:ℂ) + y*I) (by fun_prop)
 
 /-- The 8.6.12 integrand is integrable on admissible lines. -/
-theorem IncompleteGammaBarnes.integrand_integrable {a w : ℂ} (hw : |w.im| < 3*π/2) {c : ℝ}
+theorem IncompleteGammaBarnes.integrable_integrand {a w : ℂ} (hw : |w.im| < 3*π/2) {c : ℝ}
     (hs : Real.sin (π*c) ≠ 0)
     (hav : ∀ n : ℕ, a.re - 1 - n ≠ c) : Integrable fun y : ℝ =>
         IncompleteGammaBarnes.integrand a w (c + y*I) := by
@@ -230,7 +230,7 @@ theorem IncompleteGammaBarnes.integrand_integrable {a w : ℂ} (hw : |w.im| < 3*
   have hS : 0 < |Real.sin (π*c)|/2 := by positivity
   refine ((DLMF.Gamma.integrable_one_add_abs_pow_mul_exp_neg (c := 3*π/2 - |w.im|)
     (by linarith) K).const_mul _).mono'
-        (IncompleteGammaBarnes.integrand_continuous hs hav).aestronglyMeasurable
+        (IncompleteGammaBarnes.continuous_integrand hs hav).aestronglyMeasurable
     (Eventually.of_forall fun y =>
         IncompleteGammaBarnes.norm_integrand_le c y hC hS (h _)
             (Complex.BarnesResidue.abs_sin_mul_exp_le_norm_sin c y))
@@ -300,8 +300,8 @@ theorem IncompleteGammaBarnes.shift_none {a w : ℂ} (hw : |w.im| < 3*π/2) {c�
   have h1I : c₁ ∈ Icc c₁ c₂ := ⟨le_rfl, h12.le⟩
   have h2I : c₂ ∈ Icc c₁ c₂ := ⟨h12.le, le_rfl⟩
   refine Complex.BarnesResidue.vertical_shift_of_differentiableOn h12 (fun t htS => ?_)
-    (IncompleteGammaBarnes.integrand_integrable hw (hsin c₁ h1I) (hav c₁ h1I))
-    (IncompleteGammaBarnes.integrand_integrable hw (hsin c₂ h2I) (hav c₂ h2I)) ht hb
+    (IncompleteGammaBarnes.integrable_integrand hw (hsin c₁ h1I) (hav c₁ h1I))
+    (IncompleteGammaBarnes.integrable_integrand hw (hsin c₂ h2I) (hav c₂ h2I)) ht hb
   have htS' : t.re ∈ Icc c₁ c₂ := htS
   refine (IncompleteGammaBarnes.integrand_differentiableAt
       (Complex.BarnesResidue.sin_ne_zero_of_re (hsin _ htS')) fun m h => ?_
@@ -419,9 +419,9 @@ theorem IncompleteGammaBarnes.shift_one {a w : ℂ} (hw : |w.im| < 3*π/2) {c₁
   have key := Complex.BarnesResidue.vertical_shift (p := p)
     (by rw [hpre]; exact hn₁) (by rw [hpre]; exact hn₂) hΦ
     (by rw [hline c₁ h1I hn1];
-        exact IncompleteGammaBarnes.integrand_integrable hw (hsin c₁ h1I) (hav c₁ h1I hn1))
+        exact IncompleteGammaBarnes.integrable_integrand hw (hsin c₁ h1I) (hav c₁ h1I hn1))
     (by rw [hline c₂ h2I hn2];
-        exact IncompleteGammaBarnes.integrand_integrable hw (hsin c₂ h2I) (hav c₂ h2I hn2))
+        exact IncompleteGammaBarnes.integrable_integrand hw (hsin c₂ h2I) (hav c₂ h2I hn2))
     (ht.congr' (by
       filter_upwards [eventually_gt_atTop a.im] with T hT
       exact (hH T hT.ne').symm))

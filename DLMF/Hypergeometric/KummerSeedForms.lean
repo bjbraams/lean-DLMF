@@ -152,16 +152,20 @@ theorem expression_eq_first (a b c : ℂ) (i : Fin 6) (j : Fin 4) {z : ℂ}
 vanishing at exceptional parameters. Rao–Lakshminarayanan table 3.1. -/
 theorem card_indices : Fintype.card (Fin 6 × Fin 4) = 24 := by decide
 
+/-- The permutation of singular points corresponding to each of the six Kummer seeds. -/
 private def seedPermutation : Fin 6 → Equiv.Perm (Fin 3) :=
   ![Equiv.refl _, Equiv.refl _, Equiv.swap 0 1, Equiv.swap 0 1, Equiv.swap 0 2, Equiv.swap 0 2]
 
+/-- The exponent choice alternates between the two seeds at each singularity. -/
 private def seedExponent : Fin 6 → Bool := ![false, true, false, true, false, true]
 
+/-- The permuted coordinate equals the corresponding seed argument. -/
 private theorem coordinate_seedPermutation (i : Fin 6) (z : ℂ) :
     KummerPermutations.coordinate (seedPermutation i) z = argument i z := by
   fin_cases i <;>
     simp [seedPermutation, KummerPermutations.coordinate, argument, Equiv.swap_apply_def]
 
+/-- The permutation and exponent choice give the seed parameters. -/
 private theorem parameters_seedPermutation (a b c : ℂ) (i : Fin 6) :
     let p := parameters a b c i
     let P := KummerPermutations.parameters a b c (seedPermutation i) (seedExponent i) false
@@ -171,23 +175,28 @@ private theorem parameters_seedPermutation (a b c : ℂ) (i : Fin 6) :
   all_goals ring_nf
   all_goals simp
 
+/-- The open upper or lower half-plane selected by the Boolean flag. -/
 private def halfPlane (upper : Bool) : Set ℂ :=
   {z | if upper then 0 < z.im else z.im < 0}
 
+/-- A point in either open half-plane has nonzero imaginary part. -/
 private theorem im_ne_zero_of_mem_halfPlane {upper : Bool} {z : ℂ} (hz : z ∈ halfPlane upper) :
     z.im ≠ 0 := by
   cases upper
   · exact (show z.im < 0 from hz).ne
   · exact (show 0 < z.im from hz).ne'
 
+/-- Both choices of half-plane give open sets. -/
 private theorem isOpen_halfPlane (upper : Bool) : IsOpen (halfPlane upper) := by
   cases upper
   · exact isOpen_lt Complex.continuous_im continuous_const
   · exact isOpen_lt continuous_const Complex.continuous_im
 
+/-- The phase `exp(±iπa)` for the two determinations at infinity. -/
 private def infinityPhase (upper : Bool) (a : ℂ) : ℂ :=
   cexp ((if upper then 1 else -1) * (Real.pi : ℂ) * I * a)
 
+/-- Express the principal power of the negative argument through the reciprocal and its phase. -/
 private theorem neg_cpow_eq_phase_mul {upper : Bool} {z : ℂ} (hz : z ∈ halfPlane upper) (a : ℂ) :
     (-z) ^ (-a) = infinityPhase upper a * (1 / z) ^ a := by
   have him := im_ne_zero_of_mem_halfPlane hz
@@ -205,9 +214,11 @@ private theorem neg_cpow_eq_phase_mul {upper : Bool} {z : ℂ} (hz : z ∈ halfP
   congr 1
   ring
 
+/-- The phase correction for seeds based at infinity, equal to one for the other seeds. -/
 private def seedPhase (a b c : ℂ) (i : Fin 6) (upper : Bool) : ℂ :=
   if 4 ≤ i.val then infinityPhase upper (parameters a b c i).1 else 1
 
+/-- The phase correction is nonzero for every seed. -/
 private theorem seedPhase_ne_zero (a b c : ℂ) (i : Fin 6) (upper : Bool) :
     seedPhase a b c i upper ≠ 0 := by
   unfold seedPhase
@@ -215,6 +226,7 @@ private theorem seedPhase_ne_zero (a b c : ℂ) (i : Fin 6) (upper : Bool) :
   · exact exp_ne_zero _
   · exact one_ne_zero
 
+/-- Separate the half-plane phase from the transformed Kummer prefactor. -/
 private theorem prefactor_eq_seedPhase_mul (a b c : ℂ) (i : Fin 6) {upper : Bool} {z : ℂ}
     (hz : z ∈ halfPlane upper) :
     prefactor a b c z i = seedPhase a b c i upper *
@@ -223,6 +235,7 @@ private theorem prefactor_eq_seedPhase_mul (a b c : ℂ) (i : Fin 6) {upper : Bo
     seedExponent, KummerPermutations.exponents, KummerPermutations.coordinate, Equiv.swap_apply_def,
     KummerPermutations.selectedExponent, neg_cpow_eq_phase_mul hz]
 
+/-- The seed transformations take nonreal points to nonreal points. -/
 private theorem argument_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) (i : Fin 6) :
     (argument i z).im ≠ 0 := by
   have h : z ≠ 0 := slitPlane_ne_zero (Or.inr hz)
@@ -233,6 +246,7 @@ private theorem argument_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) (i : Fin 6) :
   · rw [one_div, inv_im]
     exact div_ne_zero (neg_ne_zero.mpr hz) (by simpa only [Ne, normSq_eq_zero] using h)
 
+/-- Every nonreal point lies in the domain of each seed. -/
 private theorem mem_domain_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) (i : Fin 6) :
     z ∈ domain i := by
   refine ⟨slitPlane_ne_zero (Or.inr hz), ?_, Or.inr ?_, fun _ => Or.inr hz,
@@ -242,6 +256,7 @@ private theorem mem_domain_of_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) (i : Fin 6)
   · simpa only [sub_im, one_im, zero_sub, neg_ne_zero] using hz
   · simpa only [neg_im, neg_ne_zero] using hz
 
+/-- The seed argument is analytic on its domain. -/
 private theorem analyticAt_argument (i : Fin 6) {z : ℂ} (hz : z ≠ 0) :
     AnalyticAt ℂ (argument i) z := by
   unfold argument
@@ -254,6 +269,7 @@ private theorem analyticAt_argument (i : Fin 6) {z : ℂ} (hz : z ≠ 0) :
     · simp only [ite_eq_right h, ite_eq_right h']
       exact analyticAt_const.div analyticAt_id hz
 
+/-- The common conditions on a seed argument define an open domain. -/
 private theorem isOpen_domain (i : Fin 6) : IsOpen (domain i) := by
   apply isOpen_iff_mem_nhds.mpr
   intro z hz
@@ -281,6 +297,7 @@ private theorem isOpen_domain (i : Fin 6) : IsOpen (domain i) := by
     with u hu₀ hu₁ hu hc₀ hc₁ hcInf
   exact ⟨hu₀, hu₁, hu, hc₀, hc₁, hcInf⟩
 
+/-- The seed prefactor is analytic on the branch domain. -/
 private theorem analyticAt_prefactor (a b c : ℂ) (i : Fin 6) {z : ℂ} (hz : z ∈ domain i) :
     AnalyticAt ℂ (fun u => prefactor a b c u i) z := by
   fin_cases i
@@ -292,6 +309,7 @@ private theorem analyticAt_prefactor (a b c : ℂ) (i : Fin 6) {z : ℂ} (hz : z
   · exact analyticAt_id.neg.cpow analyticAt_const (hz.2.2.2.2.2 (by decide))
 
 
+/-- Identify the indexed expression with the corresponding regularized seed and Gamma factors. -/
 private theorem expression_eq_seed_representation (a b c : ℂ) (i : Fin 6) (j : Fin 4)
     {upper : Bool} {z : ℂ} (hz : z ∈ halfPlane upper) :
     expression a b c i j z =
@@ -321,6 +339,7 @@ private theorem expression_eq_seed_representation (a b c : ℂ) (i : Fin 6) (j :
   dsimp only [w]
   ring
 
+/-- The indexed Kummer expression is analytic on the seed domain. -/
 private theorem analyticOnNhd_expression (a b c : ℂ) (i : Fin 6) (j : Fin 4) :
     AnalyticOnNhd ℂ (expression a b c i j) (domain i) := by
   intro z hz
@@ -335,6 +354,7 @@ private theorem analyticOnNhd_expression (a b c : ℂ) (i : Fin 6) (j : Fin 4) :
   filter_upwards [(isOpen_domain i).mem_nhds hz] with u hu
   exact (expression_eq_first a b c i j hu).symm
 
+/-- At a nonreal point the Kummer expression solves the Gauss equation. -/
 private theorem gaussOperator_expression_of_im_ne_zero (a b c : ℂ) (i : Fin 6) (j : Fin 4)
     {z : ℂ} (hz : z.im ≠ 0) :
     gaussOperator a b c (expression a b c i j) z = 0 := by
@@ -366,11 +386,9 @@ private theorem gaussOperator_expression_of_im_ne_zero (a b c : ℂ) (i : Fin 6)
 
 /-- Every literal seed form is an analytic solution of the original complex Gauss
 ODE on its actual branch domain, including the negative-axis infinity germs.
-Ordinary lower parameters are regular; independently terminating exceptional cases
-are covered by the finite polynomial ODE instead.
+The totalized expression also satisfies the equation at exceptional lower parameters.
 Rao–Lakshminarayanan table 3.1, (3.12)–(3.13). -/
-theorem analyticOnNhd_and_gaussOperator_expression (a b c : ℂ) (i : Fin 6) (j : Fin 4)
-    (hC : ∀ n : ℕ, (parameters a b c i).2.2 ≠ -(n : ℂ)) :
+theorem analyticOnNhd_and_gaussOperator_expression (a b c : ℂ) (i : Fin 6) (j : Fin 4) :
     AnalyticOnNhd ℂ (expression a b c i j) (domain i) ∧
       ∀ z ∈ domain i, gaussOperator a b c (expression a b c i j) z = 0 := by
   refine ⟨analyticOnNhd_expression a b c i j, ?_⟩

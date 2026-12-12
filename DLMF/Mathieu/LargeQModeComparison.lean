@@ -79,8 +79,8 @@ private theorem tendsto_amplitude (m : ℕ) :
     refine H.congr' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with h hh
     simp only [amplitude, midpointDatum, ite_eq_right hm,
-      (approximateWave_hasDerivAt m hh 0).deriv, coordinate_zero, zero_div, Real.cos_zero, mul_one]
-    exact ((waveApproximation_hasDerivAt m h⁻¹ 0).deriv).symm
+      (hasDerivAt_approximateWave m hh 0).deriv, coordinate_zero, zero_div, Real.cos_zero, mul_one]
+    exact ((hasDerivAt_waveApproximation m h⁻¹ 0).deriv).symm
 
 /-- The limiting midpoint amplitude is nonzero. -/
 private theorem midpointDatum_profile_ne_zero (m : ℕ) :
@@ -112,7 +112,7 @@ private theorem difference_left (sine : Bool) (m : ℕ) {h : ℝ} (hh : 0 < h) :
   have hD (x : ℝ) : deriv (difference sine m h) x =
       amplitude m h * deriv (exactWave sine m h) x - deriv (approximateWave m h) x :=
     (((hE.hasDerivAt x).const_mul (amplitude m h)).sub
-      (approximateWave_hasDerivAt m hh x).differentiableAt.hasDerivAt).deriv
+      (hasDerivAt_approximateWave m hh x).differentiableAt.hasDerivAt).deriv
   have ha := midpointDatum_exactWave sine m h
   have h₀ := exactWave_left sine m h
   have h₁ := approximateWave_left m hh
@@ -139,7 +139,7 @@ private theorem difference_equation (sine : Bool) (m : ℕ) {h : ℝ} (hh : 0 < 
   have hD (y : ℝ) : deriv (difference sine m h) y =
       amplitude m h * deriv (exactWave sine m h) y - deriv (approximateWave m h) y :=
     (((hE.hasDerivAt y).const_mul (amplitude m h)).sub
-      (approximateWave_hasDerivAt m hh y).differentiableAt.hasDerivAt).deriv
+      (hasDerivAt_approximateWave m hh y).differentiableAt.hasDerivAt).deriv
   rw [funext hD]
   apply (((hE.2 x).const_mul (amplitude m h)).sub
     (approximateWave_hasDerivAt_deriv m hh x).differentiableAt.hasDerivAt).congr_deriv
@@ -205,7 +205,7 @@ private theorem difference_compact_bound (sine : Bool) (m : ℕ) (L : ℝ) :
       HasDerivAt (difference sine m h) (deriv (difference sine m h) x) x := by
     have hE' := (basic_data (leftDirichlet m) (parameter sine m h)).2.2
     exact (((hE'.hasDerivAt x).const_mul (amplitude m h)).sub
-      (approximateWave_hasDerivAt m hh' x)).differentiableAt.hasDerivAt
+      (hasDerivAt_approximateWave m hh' x)).differentiableAt.hasDerivAt
   have H := ODE.norm_prod_le_mul_exp_of_hasDerivAt_of_zero hK (show 0 ≤ C * h⁻¹ ^ 7 by positivity)
     hu (fun x _ => difference_equation sine m hh' x) hv hf hd.1 hd.2 hx
   simpa only [sub_zero, mul_right_comm C] using H
@@ -239,7 +239,7 @@ private theorem deriv_difference (sine : Bool) (m : ℕ) {h : ℝ} (hh : 0 < h) 
       amplitude m h * deriv (exactWave sine m h) x - deriv (approximateWave m h) x := by
   have hE := (basic_data (leftDirichlet m) (parameter sine m h)).2.2
   exact (((hE.hasDerivAt x).const_mul (amplitude m h)).sub
-    (approximateWave_hasDerivAt m hh x).differentiableAt.hasDerivAt).deriv
+    (hasDerivAt_approximateWave m hh x).differentiableAt.hasDerivAt).deriv
 
 /-- The difference of the waves is uniformly bounded on the growing interval. -/
 private theorem difference_bounded (sine : Bool) (m : ℕ) :
@@ -333,7 +333,7 @@ private theorem differentiable_difference (sine : Bool) (m : ℕ) {h : ℝ} (hh 
   intro x
   have hE := (basic_data (leftDirichlet m) (parameter sine m h)).2.2
   exact (((hE.hasDerivAt x).const_mul (amplitude m h)).sub
-    (approximateWave_hasDerivAt m hh x)).differentiableAt
+    (hasDerivAt_approximateWave m hh x)).differentiableAt
 
 /-- On the forbidden interval, the difference has small integral of the squared
 function and derivative. -/
@@ -571,7 +571,7 @@ private theorem approximateNormSq_bound (m : ℕ) :
   have hL : 0 ≤ length h := by unfold length; positivity
   have hh' : 0 < h := zero_lt_one.trans_le hh
   have hqc : Continuous (approximateWave m h) := (show Differentiable ℝ (approximateWave m h)
-    from fun x => (approximateWave_hasDerivAt m hh' x).differentiableAt).continuous
+    from fun x => (hasDerivAt_approximateWave m hh' x).differentiableAt).continuous
   have hI : IntervalIntegrable (fun x => approximateWave m h x ^ 2) volume 0 (length h) :=
     (hqc.pow 2).intervalIntegrable 0 (length h)
   calc
@@ -608,7 +608,7 @@ private theorem integral_matchedWave_sq_difference_le (sine : Bool) (m : ℕ) {h
   let u := difference sine m h
   let v := approximateWave m h
   have hv : Continuous v := (show Differentiable ℝ v from fun x =>
-    (approximateWave_hasDerivAt m hh' x).differentiableAt).continuous
+    (hasDerivAt_approximateWave m hh' x).differentiableAt).continuous
   have hu : Continuous u := (differentiable_difference sine m hh').continuous
   have h₁ := intervalIntegral.norm_integral_le_integral_norm
     (f := fun x => (u x + v x) ^ 2 - v x ^ 2) (μ := volume) hL
@@ -642,7 +642,7 @@ private theorem matchedNormSq_sub_isBigO (sine : Bool) (m : ℕ) :
   let v := approximateWave m h
   have hE := (basic_data (leftDirichlet m) (parameter sine m h)).2.2.1.continuous
   have hv : Continuous v := (show Differentiable ℝ v from fun x =>
-    (approximateWave_hasDerivAt m hh' x).differentiableAt).continuous
+    (hasDerivAt_approximateWave m hh' x).differentiableAt).continuous
   have hvc : Continuous (fun x => (amplitude m h * exactWave sine m h x) ^ 2) :=
     (hE.const_mul _).pow 2
   have hdiff : (fun x => (amplitude m h * exactWave sine m h x) ^ 2 - v x ^ 2) =

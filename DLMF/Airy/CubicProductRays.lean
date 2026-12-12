@@ -36,6 +36,7 @@ def productLaplaceKernel (δ : ℝ) (s : ℂ) : ℂ :=
   exp (s ^ 3 / 3 + ((δ : ℂ) - s) ^ 3 / 12) * ((δ : ℂ) - s) ^ (-(1 / 2) : ℂ)
 
 set_option maxHeartbeats 600000 in
+/-- Factorization of the shifted Airy product kernel. -/
 private theorem shiftedProductKernel_eq (δ : ℝ) (z : ℂ) :
     productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) + z) =
       exp ((δ : ℂ)^3 / 27 + (δ : ℂ) * z ^ 2 / 2 + z ^ 3 / 4) *
@@ -50,12 +51,14 @@ private theorem shiftedProductKernel_eq (δ : ℝ) (z : ℂ) :
     ring
   exact congrArg₂ (· * ·) (congrArg exp h₁) (congrArg (fun w : ℂ => w ^ (-(1 / 2) : ℂ)) h₂)
 
+/-- Real part of a power in polar coordinates. -/
 private theorem re_pow_polar (t θ : ℝ) (n : ℕ) :
     (((t : ℂ) * exp ((θ : ℂ) * I)) ^ n).re = t ^ n * Real.cos (n * θ) := by
   rw [mul_pow, ← ofReal_pow, re_ofReal_mul, ← exp_nat_mul,
     show (n : ℂ) * ((θ : ℂ) * I) = ((n * θ : ℝ) : ℂ) * I by push_cast; ring,
     exp_ofReal_mul_I_re]
 
+/-- Negative upper bound for sine in the specified angular range. -/
 private theorem sin_le_neg_half_of_angle {θ : ℝ}
     (hθ : θ ∈ Icc (-(π / 2)) (-(π / 3))) : Real.sin θ ≤ -(1 / 2) := by
   have h := Real.sin_le_sin_of_le_of_le_pi_div_two hθ.1
@@ -63,6 +66,7 @@ private theorem sin_le_neg_half_of_angle {θ : ℝ}
     (hθ.2.trans (by linarith [Real.pi_pos] : -(π / 3) ≤ -(π / 6)))
   simpa only [Real.sin_neg, Real.sin_pi_div_six] using h
 
+/-- Majorize the power factor of the shifted product kernel. -/
 private theorem norm_shiftedProductPower_le (δ : ℝ) {t θ : ℝ} (ht : 0 < t)
     (hθ : θ ∈ Icc (-(π / 2)) (-(π / 3))) :
     ‖(((2 * δ / 3 : ℝ) : ℂ) - t * exp ((θ : ℂ) * I)) ^ (-(1 / 2) : ℂ)‖ ≤
@@ -87,6 +91,7 @@ private theorem norm_shiftedProductPower_le (δ : ℝ) {t θ : ℝ} (ht : 0 < t)
   exact (div_le_iff₀ (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 2) _)).mpr (by
     nlinarith [mul_le_mul_of_nonneg_left h₂ (Real.rpow_nonneg ht.le (-(1 / 2))) ])
 
+/-- Differentiability of the shifted kernel along the ray. -/
 private theorem differentiable_shiftedProduct_ray (δ : ℝ) {t θ : ℝ} (ht : 0 < t)
     (hθ : θ ∈ Icc (-(π / 2)) (-(π / 3))) :
     DifferentiableAt ℂ (fun z : ℂ => productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) + z))
@@ -102,6 +107,7 @@ private theorem differentiable_shiftedProduct_ray (δ : ℝ) {t θ : ℝ} (ht : 
       (t * exp ((θ : ℂ) * I)) := by fun_prop
   exact hC.mul (hd.cpow_const hS)
 
+/-- Polar representation of the real part of the shifted exponent. -/
 private theorem re_shiftedProductExponent_polar (δ t θ : ℝ) :
     (((δ : ℂ)^3 / 27 + (δ : ℂ) * ((t : ℂ) * exp ((θ : ℂ) * I)) ^ 2 / 2 +
       ((t : ℂ) * exp ((θ : ℂ) * I)) ^ 3 / 4).re) =
@@ -109,6 +115,7 @@ private theorem re_shiftedProductExponent_polar (δ t θ : ℝ) :
   simp only [add_re, div_ofNat_re, re_ofReal_mul, re_pow_polar]
   norm_num [mul_assoc, ← ofReal_pow]
 
+/-- Majorant for the shifted product on a ray. -/
 private theorem norm_shiftedProductRay_le {δ : ℝ} (hδ : 0 < δ) {t θ : ℝ} (ht : 0 < t)
     (hθ : θ ∈ Icc (-(π / 2)) (-(π / 3))) :
     ‖productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) + t * exp ((θ : ℂ) * I))‖ ≤
@@ -204,12 +211,15 @@ private theorem integral_productKernel_vertical_eq_ray {δ : ℝ} (hδ : 0 < δ)
       mul_neg, I_mul_I, neg_neg]
   rw [← mul_assoc (I * e β), hh, one_mul]
 
+/-- Unit direction at angle negative π over three. -/
 private def lowerRayDirection : ℂ := exp (((-(π / 3) : ℝ) : ℂ) * I)
 
+/-- The lower ray direction cubes to minus one. -/
 private theorem lowerRayDirection_cube : lowerRayDirection ^ 3 = -1 := by
   rw [lowerRayDirection, ← exp_nat_mul]
   exact IntegralRepresentation.exp_three_mul (-(π / 3)) (-1) (by push_cast; ring)
 
+/-- Continuity of the product Laplace kernel at admissible points. -/
 private theorem productLaplaceKernel_continuousAt {δ : ℝ} {s : ℂ}
     (hs : (δ : ℂ) - s ∈ slitPlane) :
     ContinuousAt (fun p : ℝ × ℂ => productLaplaceKernel p.1 p.2) (δ, s) := by
@@ -222,6 +232,7 @@ private theorem productLaplaceKernel_continuousAt {δ : ℝ} {s : ℂ}
   exact (by fun_prop : ContinuousAt (fun p : ℝ × ℂ =>
     exp (p.2 ^ 3 / 3 + ((p.1 : ℂ) - p.2) ^ 3 / 12)) (δ, s)).mul hp'
 
+/-- Measurability of the product Laplace kernel. -/
 private theorem productLaplaceKernel_measurable (δ : ℝ) : Measurable (productLaplaceKernel δ) := by
   unfold productLaplaceKernel
   fun_prop
@@ -263,6 +274,7 @@ theorem norm_productKernel_real_le {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ ≤ 1) {
       exact Real.rpow_le_rpow_of_nonpos ht (by linarith) (by norm_num)
     _ = _ := by rw [Real.exp_add]; ring
 
+/-- Pointwise majorant for the product kernel on the lower ray. -/
 private theorem norm_productKernel_lowerRay_le {δ : ℝ} (hδ : 0 ≤ δ) (h1 : δ ≤ 1) {t : ℝ}
     (ht : 0 < t) :
     ‖productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) + t * lowerRayDirection)‖ ≤
@@ -300,6 +312,7 @@ theorem eventually_unit_pos :
   filter_upwards [self_mem_nhdsWithin, h.filter_mono nhdsWithin_le_nhds] with δ h0 h1
   exact ⟨h0, h1.le⟩
 
+/-- Pointwise limit of the shifted Laplace kernel. -/
 private theorem tendsto_productLaplaceKernel_point {d : ℂ} {t : ℝ} (hS : -(t * d) ∈ slitPlane) :
     Tendsto (fun δ : ℝ => productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) + t * d))
       (𝓝[>] 0) (𝓝 (productLaplaceKernel 0 (t * d))) := by
@@ -318,6 +331,7 @@ private theorem tendsto_productLaplaceKernel_point {d : ℂ} {t : ℝ} (hS : -(t
   have hG := hGc.mono_left (show 𝓝[>] (0 : ℝ) ≤ 𝓝 (0 : ℝ) from nhdsWithin_le_nhds)
   simpa only [Function.comp_def, k, g] using H.comp hG
 
+/-- Pass to the limit under a ray integral. -/
 private theorem tendsto_integral_productKernel_ray {d : ℂ} {a C : ℝ} (ha : 0 < a)
     (hS : ∀ t : ℝ, 0 < t → -(t * d) ∈ slitPlane)
     (hB : ∀ δ : ℝ, 0 ≤ δ → δ ≤ 1 → ∀ t : ℝ, 0 < t →
@@ -344,6 +358,7 @@ private theorem tendsto_integral_productKernel_ray {d : ℂ} {a C : ℝ} (ha : 0
   exact tendsto_integral_filter_of_dominated_convergence (μ := μ) (F := F) (f := f) B
     hMeas hBound hI hlim
 
+/-- Limit of the product kernel integral on the real axis. -/
 private theorem tendsto_integral_productKernel_real :
     Tendsto (fun δ : ℝ => ∫ t : ℝ in Ioi 0, productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) - t))
       (𝓝[>] 0) (𝓝 (∫ t : ℝ in Ioi 0, productLaplaceKernel 0 (-(t : ℂ)))) := by
@@ -354,6 +369,7 @@ private theorem tendsto_integral_productKernel_real :
       norm_productKernel_real_le hδ h1 ht)
   simpa only [mul_neg, mul_one, ← sub_eq_add_neg] using h
 
+/-- Limit of the product kernel integral on the lower ray. -/
 private theorem tendsto_integral_productKernel_lowerRay :
     Tendsto (fun δ : ℝ => ∫ t : ℝ in Ioi 0,
         productLaplaceKernel δ (((δ / 3 : ℝ) : ℂ) + t * lowerRayDirection))
@@ -367,6 +383,7 @@ private theorem tendsto_integral_productKernel_lowerRay :
   exact neg_ne_zero.mpr (mul_ne_zero ht.ne' ((sin_le_neg_half_of_angle hθ).trans_lt (by
     norm_num)).ne)
 
+/-- The zero-shift kernel is a cubic exponential times an inverse square root. -/
 private theorem productKernel_at_zero (s : ℂ) :
     productLaplaceKernel 0 s = exp (s ^ 3 / 4) * (-s) ^ (-(1 / 2) : ℂ) := by
   unfold productLaplaceKernel
@@ -374,6 +391,7 @@ private theorem productKernel_at_zero (s : ℂ) :
   congr 2
   ring
 
+/-- Principal power evaluation for the lower ray direction. -/
 private theorem lowerRayDirection_power : (-lowerRayDirection) ^ (-(1 / 2) : ℂ) =
   lowerRayDirection := by
   have h : -lowerRayDirection = exp ((2 * π * I) / 3) := by
@@ -393,6 +411,7 @@ private theorem lowerRayDirection_power : (-lowerRayDirection) ^ (-(1 / 2) : ℂ
     rw [H]
     linarith [Real.pi_pos]
 
+/-- Gamma integral evaluation of the zero-shift kernel along a descent ray. -/
 private theorem integral_productKernel_at_zero (d : ℂ) (hD : d ^ 3 = -1) :
     (∫ t : ℝ in Ioi 0, productLaplaceKernel 0 ((t : ℂ) * d)) =
       (-d) ^ (-(1 / 2) : ℂ) * (Gamma (1 / 6) * (4 : ℂ) ^ (1 / 6 : ℂ) / 3) := by

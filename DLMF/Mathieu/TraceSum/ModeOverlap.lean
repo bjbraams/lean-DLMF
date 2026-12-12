@@ -27,6 +27,7 @@ open scoped Real ComplexConjugate Topology
 
 namespace DLMF.Mathieu
 
+/-- Real axis values of periodic Mathieu modes. -/
 private theorem periodicMode_onReal (q : ℝ) (n : ℤ) (x : ℝ) :
     periodicMathieuMode q n (x : ℂ) = ((periodicMathieuMode q n x).re : ℂ) := by
   symm
@@ -35,9 +36,11 @@ private theorem periodicMode_onReal (q : ℝ) (n : ℤ) (x : ℝ) :
   · simp [periodicMathieuMode, hn, mathieuSe, conj_mathieuWII_ofReal]
   · simp [periodicMathieuMode, hn, mathieuCe, conj_mathieuWI_ofReal]
 
+/-- Real overlap coefficient of two periodic modes. -/
 private def periodicModeOverlap (q p : ℝ) (n m : ℤ) : ℝ :=
   (periodicMathieuExpansionCoeff p (periodicMathieuMode q n) m).re
 
+/-- The real overlap recovers the complex expansion coefficient. -/
 private theorem ofReal_periodicModeOverlap (q p : ℝ) (n m : ℤ) :
     (periodicModeOverlap q p n m : ℂ) =
       periodicMathieuExpansionCoeff p (periodicMathieuMode q n) m := by
@@ -48,11 +51,13 @@ private theorem ofReal_periodicModeOverlap (q p : ℝ) (n m : ℤ) :
     intervalIntegral.integral_ofReal]
   rw [show (1 / π : ℂ) = ((1 / π : ℝ) : ℂ) by push_cast; rfl, ← ofReal_mul, ofReal_re]
 
+/-- Symmetry of overlaps under exchange of modes. -/
 private theorem periodicModeOverlap_symm (q p : ℝ) (n m : ℤ) :
     periodicModeOverlap q p n m = periodicModeOverlap p q m n := by
   unfold periodicModeOverlap periodicMathieuExpansionCoeff
   simp_rw [mul_comm (periodicMathieuMode q n _)]
 
+/-- Orthogonality relation for the overlap coefficients. -/
 private theorem hasSum_periodicModeOverlap_mul (q p : ℝ) (m n : ℤ) :
     HasSum (fun j : ℤ => periodicModeOverlap q p m j * periodicModeOverlap q p n j)
       (if m = n then 1 else 0) := by
@@ -99,6 +104,7 @@ private theorem hasSum_periodicModeOverlap_mul (q p : ℝ) (m n : ℤ) :
   · simpa [ofReal_ne_zero.mpr Real.pi_ne_zero] using Hr'
   · simpa [hne] using Hr'
 
+/-- Reflection law for periodic Mathieu modes. -/
 private theorem periodicMode_neg (q : ℝ) (n : ℤ) (z : ℂ) :
     periodicMathieuMode q n (-z) =
       (if n < 0 then -1 else 1) * periodicMathieuMode q n z := by
@@ -106,6 +112,7 @@ private theorem periodicMode_neg (q : ℝ) (n : ℤ) (z : ℂ) :
   · simp [periodicMathieuMode, hn, mathieuSe_neg]
   · simp [periodicMathieuMode, hn, mathieuCe_neg]
 
+/-- Translation by π acts by a sign on periodic modes. -/
 private theorem periodicMode_add_pi (q : ℝ) (n : ℤ) (z : ℂ) :
     periodicMathieuMode q n (z + π) =
       (if n.natAbs.bodd then -1 else 1) * periodicMathieuMode q n z := by
@@ -121,6 +128,7 @@ private theorem periodicMode_add_pi (q : ℝ) (n : ℤ) (z : ℂ) :
     · simp [hj, mathieuCe_even_add_pi, Nat.bodd_mul]
     · simp [hj, mathieuCe_odd_add_pi, Nat.bodd_mul]
 
+/-- Modes of incompatible parity have zero overlap. -/
 private theorem periodicModeOverlap_zero_of_parity {q p : ℝ} {n m : ℤ}
     (h : ¬ (m < 0 ↔ n < 0) ∨ m.natAbs.bodd ≠ n.natAbs.bodd) :
     periodicModeOverlap q p n m = 0 := by
@@ -146,9 +154,11 @@ private theorem periodicModeOverlap_zero_of_parity {q p : ℝ} {n m : ℤ}
   change ((1 / π : ℂ) * (∫ x in (0 : ℝ)..2 * π, f x)).re = 0
   simp only [hI, mul_zero, zero_re]
 
+/-- Mode overlap restricted to a trace parity class. -/
 private def traceOverlap (sine odd : Bool) (q : ℝ) (j k : ℕ) : ℝ :=
   periodicModeOverlap q 0 (traceModeIndex sine odd j) (traceModeIndex sine odd k)
 
+/-- Orthogonality of the restricted overlap rows. -/
 private theorem hasSum_traceOverlap_mul (sine odd : Bool) (q p : ℝ) (j k : ℕ) :
     HasSum (fun l : ℕ =>
       periodicModeOverlap q p (traceModeIndex sine odd j) (traceModeIndex sine odd l) *
@@ -156,7 +166,7 @@ private theorem hasSum_traceOverlap_mul (sine odd : Bool) (q p : ℝ) (j k : ℕ
       (if j = k then 1 else 0) := by
   let I := traceModeIndex sine odd
   let f (l : ℤ) := periodicModeOverlap q p (I j) l * periodicModeOverlap q p (I k) l
-  have hI := traceModeIndex_injective sine odd
+  have hI := injective_traceModeIndex sine odd
   have hs : ∀ l ∉ Set.range I, f l = 0 := by
     intro l hn
     have H : ¬ (l < 0 ↔ sine = true) ∨ l.natAbs.bodd ≠ odd := by
@@ -169,10 +179,12 @@ private theorem hasSum_traceOverlap_mul (sine odd : Bool) (q p : ℝ) (j k : ℕ
   exact (hI.hasSum_iff (f := f) hs).2 (by
     simpa only [f, he] using hasSum_periodicModeOverlap_mul q p (I j) (I k))
 
+/-- Sum of squares in a trace overlap row. -/
 private theorem hasSum_traceOverlap_row_sq (sine odd : Bool) (q : ℝ) (j : ℕ) :
     HasSum (fun k => traceOverlap sine odd q j k ^ 2) 1 := by
   simpa only [traceOverlap, pow_two, ↓reduceIte] using hasSum_traceOverlap_mul sine odd q 0 j j
 
+/-- Orthogonality of trace overlap columns. -/
 private theorem hasSum_traceOverlap_column_mul (sine odd : Bool) (q : ℝ) (k l : ℕ) :
     HasSum (fun j => traceOverlap sine odd q j k * traceOverlap sine odd q j l)
       (if k = l then 1 else 0) := by

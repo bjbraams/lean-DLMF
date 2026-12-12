@@ -383,7 +383,7 @@ private lemma bernoulli_mellinBarnes_sin_ne_zero {z : ℂ} (hz0 : -1 < z.re) (hz
   omega
 
 /-- The polynomial Mellin–Barnes kernel is holomorphic between its two neighboring pole lines. -/
-private lemma bernoulli_mellinBarnes_differentiable (n : ℕ) (x : ℂ) {z : ℂ}
+private lemma differentiable_bernoulli_mellinBarnes (n : ℕ) (x : ℂ) {z : ℂ}
     (hz0 : -1 < z.re) (hz1 : z.re < 0) :
     DifferentiableAt ℂ (fun z => (x + z) ^ n * ((π : ℂ) / Complex.sin (π * z)) ^ 2) z := by
   have hs := bernoulli_mellinBarnes_sin_ne_zero hz0 hz1
@@ -470,7 +470,7 @@ theorem integrable_bernoulliPolyB_mellinBarnes (n : ℕ) (x : ℂ) {c : ℝ} (hc
   obtain ⟨K, hK⟩ := Complex.exists_bound_of_tail_bound
     (f := fun z => (x + z) ^ n * ((π : ℂ) / Complex.sin (π * z)) ^ 2)
     (fun z hza hzb =>
-      (bernoulli_mellinBarnes_differentiable n x (by linarith) (by linarith)).continuousAt) hC
+      (differentiable_bernoulli_mellinBarnes n x (by linarith) (by linarith)).continuousAt) hC
   have hcont : Continuous (fun t : ℝ => (x + (-c + t * Complex.I)) ^ n *
       ((π : ℂ) / Complex.sin (π * (-c + t * Complex.I))) ^ 2) := by
     have hs : ∀ t : ℝ, Complex.sin (π * (-c + t * Complex.I)) ≠ 0 := fun t =>
@@ -500,7 +500,7 @@ private lemma bernoulli_mellinBarnes_line_eq (n : ℕ) (x : ℂ) {c d : ℝ} (hc
   intro a b ha hab hb
   obtain ⟨C, T, hC⟩ := bernoulli_mellinBarnes_tail_bound n x ha hb hab
   exact Complex.integral_vertical_eq_of_tail_bound hab
-    (fun z hza hzb => bernoulli_mellinBarnes_differentiable n x (by linarith) (by linarith)) hC
+    (fun z hza hzb => differentiable_bernoulli_mellinBarnes n x (by linarith) (by linarith)) hC
 
 /-- On the central line of the strip, the sine denominator becomes the real hyperbolic cosine. -/
 private lemma bernoulli_mellinBarnes_central_sin (t : ℝ) :

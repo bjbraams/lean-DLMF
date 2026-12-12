@@ -24,8 +24,10 @@ open scoped Real Topology
 
 namespace DLMF.Bessel.Debye.ComplexExpansion
 
+/-- Logarithmic ray with reciprocal radial parameter. -/
 private def reverseRay (z : ℂ) (s : ℝ) : ℂ := ray z s⁻¹
 
+/-- Rescale the reversed ray by a positive constant. -/
 private lemma reverseRay_scale {a s : ℝ} (ha : 0 < a) (z : ℂ) :
     reverseRay z s = ray (((a⁻¹ : ℝ) : ℂ) * z) (a / s) := by
   unfold reverseRay ray
@@ -37,6 +39,7 @@ private lemma reverseRay_scale {a s : ℝ} (ha : 0 < a) (z : ℂ) :
       rw [mul_inv_cancel₀ (ofReal_ne_zero.mpr ha.ne'), one_mul]
     _ = _ := by ring
 
+/-- Continuous differentiability at positive reverse parameters. -/
 private lemma reverseRay_contDiffAt {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 < s) :
     ContDiffAt ℝ 1 (reverseRay z) s := by
   let r := s⁻¹
@@ -46,6 +49,7 @@ private lemma reverseRay_contDiffAt {z : ℂ} (hz : 0 < z.re) {s : ℝ} (hs : 0 
   have hreal := (hc.restrict_scalars ℝ).comp r Complex.ofRealCLM.contDiff.contDiffAt
   exact hreal.comp s (contDiffAt_id.inv hs.ne')
 
+/-- Endpoint limits of the reversed logarithmic ray. -/
 private lemma reverseRay_at_infinity {z : ℂ} (hz : 0 < z.re) :
     Tendsto (fun s => (reverseRay z s).re) (𝓝[>] 0) atTop ∧
       Tendsto (fun s => (reverseRay z s).im) (𝓝[>] 0) (𝓝 z.arg) := by
@@ -62,7 +66,8 @@ private lemma reverseRay_at_infinity {z : ℂ} (hz : 0 < z.re) :
     filter_upwards [hlog] with s hs
     rw [hs, Complex.add_im, Complex.ofReal_im, zero_add, Complex.log_im]
 
-private lemma phaseOnLog_reverseRay_antitone {ν : ℝ} (hν : 0 < ν)
+/-- The real part of the scaled phase decreases along the reversed ray. -/
+private lemma antitone_phaseOnLog_reverseRay {ν : ℝ} (hν : 0 < ν)
     {z : ℂ} (hz : 0 < z.re) :
     AntitoneOn (fun s => ((ν : ℂ) * Debye.phaseOnLog (reverseRay z s)).re) (Ioc 0 1) := by
   intro a ha b hb hab
@@ -78,6 +83,7 @@ private lemma phaseOnLog_reverseRay_antitone {ν : ℝ} (hν : 0 < ν)
   exact phaseOnLog_ray_isProgressive hν hZ hb' ha'
     (div_le_div_of_nonneg_left ha.1.le ha.1 hab)
 
+/-- Uniform sector bound for coefficient variation on reversed rays. -/
 private lemma exists_reverseRay_variation {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2) (j : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
       BoundedVariationOn (coefficientOnLog j ∘ reverseRay z) (Ioc 0 1) ∧
@@ -107,6 +113,7 @@ private lemma exists_reverseRay_variation {δ : ℝ} (hδ : 0 < δ) (hδπ : δ 
   exact ⟨ne_top_of_le_ne_top ENNReal.ofReal_ne_top hfin,
     (ENNReal.toReal_mono ENNReal.ofReal_ne_top hfin).trans_eq (ENNReal.toReal_ofReal hC.le)⟩
 
+/-- Uniform sector estimate for the coupled second-kind errors. -/
 private lemma exists_secondKindDrivenNorm_bound {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π / 2)
     {N : ℕ} (hN : 0 < N) :
     ∃ C : ℝ, 0 < C ∧ ∀ ν : ℝ, 1 ≤ ν → ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
@@ -134,7 +141,7 @@ private lemma exists_secondKindDrivenNorm_bound {δ : ℝ} (hδ : 0 < δ) (hδπ
     (reverseRay_contDiffAt hzr hs.1).continuousAt.continuousWithinAt
   have ht := secondKindDrivenNorm_le hνr hN hcont hpc
     (fun s hs => rayArgument_mem_liftDomain hzr (inv_pos.mpr hs.1)) (reverseRay_at_infinity hzr).1
-    hb hνb (reverseRay_at_infinity hzr).2 (phaseOnLog_reverseRay_antitone hν0 hzr) hBV₁ hBVₙ
+    hb hνb (reverseRay_at_infinity hzr).2 (antitone_phaseOnLog_reverseRay hν0 hzr) hBV₁ hBVₙ
   have hr : reverseRay z 1 = Complex.log z := by simp [reverseRay, ray]
   rw [hr, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hν0.le] at ht
   have he : 2 / ν * C₁ ≤ 2 * C₁ := by
@@ -145,12 +152,14 @@ private lemma exists_secondKindDrivenNorm_bound {δ : ℝ} (hδ : 0 < δ) (hδπ
     _ ≤ 2 / ν ^ N * Cₙ * Real.exp (2 * C₁) := by gcongr
     _ = _ := by ring)
 
+/-- The principal scale is real for positive orders. -/
 private lemma scale_ofReal {ν : ℝ} (hν : 0 < ν) :
     secondKindScale (ν : ℂ) = (Real.sqrt (2 * ν / Real.pi) : ℂ) := by
   rw [secondKindScale, Real.sqrt_eq_rpow, Complex.ofReal_cpow (by positivity : 0 ≤ 2 * ν / π)]
   push_cast
   norm_num
 
+/-- Principal branch formula for normalized Bessel K. -/
 private lemma secondKindNormalized_log {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 < z.re) :
     secondKindNormalized (ν : ℂ) (ν : ℂ) (log z) =
       (Real.sqrt (2 * ν / Real.pi) : ℂ) * (1 + z ^ 2) ^ (1 / 4 : ℂ) *
@@ -165,6 +174,7 @@ private lemma secondKindNormalized_log {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz :
   rw [secondKindNormalized_eq _ _ hw, scale_ofReal hν, he, phaseOnLog_log hz, ← hlog,
     besselKOnLog_log _ hz']
 
+/-- Principal branch formula for the second-kind error. -/
 private lemma secondKindError_log {ν : ℝ} (hν : 0 < ν) (N : ℕ) {z : ℂ} (hz : 0 < z.re) :
     secondKindError (ν : ℂ) N (log z) =
       (Real.sqrt (2 * ν / Real.pi) : ℂ) * (1 + z ^ 2) ^ (1 / 4 : ℂ) *
@@ -178,6 +188,7 @@ private lemma secondKindError_log {ν : ℝ} (hν : 0 < ν) (N : ℕ) {z : ℂ} 
       Complex.exp_log (ne_zero_of_re_pos hz), pow_two]
   rw [he]
 
+/-- The coupled error norm dominates the second-kind error. -/
 private lemma secondKindError_norm_le (ν : ℂ) (N : ℕ) (w : ℂ) :
     ‖secondKindError ν N w‖ ≤
       drivenNorm (secondKindCompanion ν N) (secondKindFluxCorrection ν N) w := by
@@ -185,6 +196,7 @@ private lemma secondKindError_norm_le (ν : ℂ) (N : ℕ) (w : ℂ) :
     by simp [secondKindCompanion]]
   exact norm_sub_le _ _
 
+/-- Uniform large-order sector remainder for Bessel K. -/
 private theorem exists_uniform_besselK_remainder {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) (N : ℕ) :
     ∃ C ν₀ : ℝ, 0 < C ∧ 1 ≤ ν₀ ∧ ∀ ν : ℝ, ν₀ ≤ ν → ∀ z : ℂ,
@@ -222,11 +234,13 @@ private theorem exists_uniform_besselK_remainder {δ : ℝ}
   rw [← secondKindError_log (zero_lt_one.trans_le hν) N hzr]
   exact hbound ν hν z hz harg
 
+/-- Weighted derivative of the normalized second-kind solution. -/
 private def secondKindDerivativeAction (ν w : ℂ) : ℂ :=
   let t := liftedVariable w
   (1 + t * (t ^ 2 - 1) / (2 * (-ν))) * secondKindNormalized ν ν w +
     t * secondKindNormalizedDerivative ν w / (-ν)
 
+/-- Simplify the reference weight after multiplication by the lifted variable. -/
 private lemma liftedVariable_mul_reference {ν w : ℂ} (hw : w ∈ Debye.liftDomain) :
     liftedVariable w * secondKindReference ν w =
       secondKindScale ν * liftedVariable w ^ (1 / 2 : ℂ) * exp (ν * Debye.phaseOnLog w) := by
@@ -238,6 +252,7 @@ private lemma liftedVariable_mul_reference {ν w : ℂ} (hw : w ∈ Debye.liftDo
   unfold secondKindReference
   rw [← mul_assoc, mul_left_comm, he]
 
+/-- Recover the shifted wave derivative from the weighted derivative. -/
 private lemma secondKindDerivativeAction_eq {ν : ℂ} (hν : ν ≠ 0) {w : ℂ}
     (hw : w ∈ Debye.liftDomain) :
     ν * secondKindDerivativeAction ν w =
@@ -248,6 +263,7 @@ private lemma secondKindDerivativeAction_eq {ν : ℂ} (hν : ν ≠ 0) {w : ℂ
   field_simp
   linear_combination -(secondKindReference ν w * secondKindWave ν ν w * ν * 2) * (hRt : _)
 
+/-- Evaluate the shifted derivative on the principal branch. -/
 private lemma secondKindWaveDerivative_log {ν : ℝ} (hν : 0 < ν) {z : ℂ}
     (hz : 0 < z.re) :
     secondKindWaveDerivative (ν : ℂ) (log z) =
@@ -279,6 +295,7 @@ private lemma secondKindWaveDerivative_log {ν : ℝ} (hν : 0 < ν) {z : ℂ}
   change deriv (besselKOnLog (ν : ℂ)) u = _
   rw [h, hu, mul_comm (deriv (besselK (ν : ℂ)) ((ν : ℂ) * z))]
 
+/-- Principal branch formula for the weighted derivative. -/
 private lemma secondKindDerivativeAction_log {ν : ℝ} (hν : 0 < ν) {z : ℂ} (hz : 0 < z.re) :
     secondKindDerivativeAction (ν : ℂ) (log z) =
       -(Real.sqrt (2 * ν / Real.pi) : ℂ) * z * (1 + z ^ 2) ^ (-1 / 4 : ℂ) *
@@ -292,6 +309,7 @@ private lemma secondKindDerivativeAction_log {ν : ℝ} (hν : 0 < ν) {z : ℂ}
     liftedVariable_half_log_cpow hz, show (-(1 / 4) : ℂ) = -1 / 4 by ring]
   ring
 
+/-- Separate the truncated V series from the second-kind derivative errors. -/
 private lemma secondKind_matchedDerivative_eq {ν : ℂ} (hν : ν ≠ 0) (N : ℕ) (w : ℂ) :
     let t := liftedVariable w
     secondKindDerivativeAction ν w - truncatedV (-ν) (N + 1) t =
@@ -304,6 +322,7 @@ private lemma secondKind_matchedDerivative_eq {ν : ℂ} (hν : ν ≠ 0) (N : �
     secondKindScaledDerivativeError]
   linear_combination h
 
+/-- Pointwise estimate for the second-kind derivative remainder. -/
 private lemma norm_secondKind_matchedDerivative_le {ν : ℝ} (hν : 1 ≤ ν) (N : ℕ) {w : ℂ} {B M : ℝ}
     (hB : ‖liftedVariable w * (liftedVariable w ^ 2 - 1) / 2‖ ≤ B)
     (hM : ‖derivativeCorrection N (liftedVariable w)‖ ≤ M) :
@@ -333,6 +352,7 @@ private lemma norm_secondKind_matchedDerivative_le {ν : ℝ} (hν : 1 ≤ ν) (
   · rw [norm_div, norm_pow, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hν0.le]
     exact div_le_div_of_nonneg_right hM (by positivity)
 
+/-- Uniform sector bound for the matched second-kind derivative error. -/
 private lemma exists_norm_secondKind_matchedDerivative_le {δ : ℝ} (hδ : 0 < δ)
     (hδπ : δ < π / 2) (N : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ ν : ℝ, 1 ≤ ν → ∀ z : ℂ, z ≠ 0 → |z.arg| ≤ π / 2 - δ →
@@ -366,6 +386,7 @@ private lemma exists_norm_secondKind_matchedDerivative_le {δ : ℝ} (hδ : 0 < 
     _ ≤ (3 + B') * (C / ν ^ (N + 1)) + M' / ν ^ (N + 1) := by gcongr; exact hT ν hν z hz harg
     _ = _ := by ring)
 
+/-- Uniform large-order sector remainder for the derivative of Bessel K. -/
 private theorem exists_uniform_deriv_besselK_remainder {δ : ℝ}
     (hδ : 0 < δ) (hδπ : δ < Real.pi / 2) (N : ℕ) :
     ∃ C ν₀ : ℝ, 0 < C ∧ 1 ≤ ν₀ ∧ ∀ ν : ℝ, ν₀ ≤ ν → ∀ z : ℂ,

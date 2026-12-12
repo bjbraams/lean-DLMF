@@ -73,11 +73,13 @@ theorem coefficient_replicate (a : ℂ) (ha : a ≠ 0) (m k : ℕ) :
 
 end VeryWellPoised
 
+/-- The rising factorial of fixed degree is continuous in its initial argument. -/
 private theorem continuous_pochhammer_wellPoised (k : ℕ) :
     Continuous (fun z : ℂ => pochhammer z k) := (ascPochhammer ℂ k).continuous
 
 attribute [local fun_prop] continuous_pochhammer_wellPoised
 
+/-- The two half-parameter rising factorials satisfy the well-poised linear factor identity. -/
 private theorem pochhammer_half_relation (a : ℂ) (k : ℕ) :
     a * pochhammer (a / 2 + 1) k = (a + 2 * (k : ℂ)) * pochhammer (a / 2) k := by
   linear_combination 2 * pochhammer_succ_left_mul (a / 2) k
@@ -102,6 +104,7 @@ theorem VeryWellPoised.coefficient_eq_generalizedHypergeometricCoeff
     simp only [div_eq_mul_inv, mul_inv]
     ring
 
+/-- The well-poised finite sum equals the corresponding truncated hypergeometric value. -/
 private theorem wellPoised_sum_eq_truncated {a : ℂ} {b : Multiset ℂ} {m : ℕ}
     (ha : ∀ n : ℕ, a / 2 ≠ -(n : ℂ)) :
     ∑ k ∈ range (m + 1), VeryWellPoised.coefficient a b k =
@@ -113,6 +116,8 @@ private theorem wellPoised_sum_eq_truncated {a : ℂ} {b : Multiset ℂ} {m : �
     exact VeryWellPoised.coefficient_eq_generalizedHypergeometricCoeff
       (pochhammer_ne_zero_of_not_neg_nat ha k)
 
+/-- A nonconstant affine perturbation avoids exceptional integral parameters locally off the
+center. -/
 private theorem eventually_regular_wellPoised_affine (x v : ℂ) (hv : v ≠ 0) :
     ∀ᶠ t : ℂ in 𝓝[≠] 0, ∀ n : ℕ, x + v * t ≠ -(n : ℂ) := by
   have h : Tendsto (fun t : ℂ => x + v * t) (𝓝[≠] 0) (𝓝[≠] x) := by
@@ -130,9 +135,11 @@ private theorem eventually_regular_wellPoised_affine (x v : ℂ) (hv : v ≠ 0) 
     obtain ⟨n, rfl⟩ := hx
     exact eventually_nhdsWithin_ne_neg_nat n
 
+/-- The list of parameter values at a common argument. -/
 private def evaluateParameters (b : Multiset (ℂ → ℂ)) (t : ℂ) : Multiset ℂ :=
   b.map fun f => f t
 
+/-- Continuous parameter functions give a continuous product of rising factorials. -/
 private theorem continuousAt_pochhammerProduct_evaluated
     {b : Multiset (ℂ → ℂ)} {x : ℂ} (hb : ∀ f ∈ b, ContinuousAt f x) (k : ℕ) :
     ContinuousAt (fun t => pochhammerProduct (evaluateParameters b t) k) x := by
@@ -145,6 +152,7 @@ private theorem continuousAt_pochhammerProduct_evaluated
     · exact (continuous_pochhammer_wellPoised k).continuousAt.comp (hb f (by simp))
     · exact ih fun g hg => hb g (by simp [hg])
 
+/-- The finite well-poised sum varies continuously where the denominators are regular. -/
 private theorem continuousAt_wellPoised_sum {a : ℂ → ℂ} {b : Multiset (ℂ → ℂ)}
     {x : ℂ} (ha : ContinuousAt a x) (hb : ∀ f ∈ b, ContinuousAt f x) (m : ℕ)
     (hden : ∀ k ≤ m, pochhammerProduct ((evaluateParameters b x).map
@@ -172,6 +180,7 @@ private theorem continuousAt_wellPoised_sum {a : ℂ → ℂ} {b : Multiset (ℂ
       ((continuous_pochhammer_wellPoised (k - 1)).continuousAt.comp
         (ha.add continuousAt_const)) |>.mul he).div (hd.mul continuousAt_const) hne
 
+/-- The truncated hypergeometric value is continuous at regular parameter data. -/
 private theorem continuousAt_truncated_evaluated {a b : Multiset (ℂ → ℂ)} {x : ℂ}
     (ha : ∀ f ∈ a, ContinuousAt f x) (hb : ∀ f ∈ b, ContinuousAt f x)
     {m : ℕ} (hden : ∀ k ≤ m, pochhammerProduct (evaluateParameters b x) k ≠ 0) :
@@ -186,6 +195,7 @@ private theorem continuousAt_truncated_evaluated {a b : Multiset (ℂ → ℂ)} 
     (mul_ne_zero (hden k (Nat.le_of_lt_succ (mem_range.mp hk)))
       (Nat.cast_ne_zero.mpr k.factorial_ne_zero))
 
+/-- Nonvanishing of each rising factorial gives a nonzero product. -/
 private theorem pochhammerProduct_ne_zero_of_each {b : Multiset ℂ} {m : ℕ}
     (h : ∀ u ∈ b, ∀ k ≤ m, pochhammer u k ≠ 0) :
     ∀ k ≤ m, pochhammerProduct b k ≠ 0 := by
@@ -196,6 +206,7 @@ private theorem pochhammerProduct_ne_zero_of_each {b : Multiset ℂ} {m : ℕ}
   obtain ⟨u, hu, he⟩ := Multiset.mem_map.mp hz
   exact h u hu k hk he
 
+/-- A nonzero product forces each constituent rising factorial to be nonzero. -/
 private theorem pochhammer_ne_zero_of_mem_product {b : Multiset ℂ} {k : ℕ}
     (h : pochhammerProduct b k ≠ 0) {z : ℂ} (hz : z ∈ b) :
     pochhammer z k ≠ 0 := by
@@ -205,6 +216,7 @@ private theorem pochhammer_ne_zero_of_mem_product {b : Multiset ℂ} {k : ℕ}
   exact Multiset.prod_eq_zero (s := b.map fun x => pochhammer x k)
     (he ▸ Multiset.mem_map_of_mem (fun x => pochhammer x k) hz)
 
+/-- Continuous functions agreeing in a punctured neighborhood agree at the center. -/
 private theorem eq_of_punctured_eventuallyEq {f g : ℂ → ℂ}
     (hf : ContinuousAt f 0) (hg : ContinuousAt g 0) (he : f =ᶠ[𝓝[≠] 0] g) :
     f 0 = g 0 := tendsto_nhds_unique

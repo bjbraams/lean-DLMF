@@ -32,6 +32,7 @@ open scoped Topology
 
 namespace DLMF.Weierstrass
 
+/-- The norm of ℘ diverges at every lattice pole. -/
 private theorem tendsto_norm_weierstrassP_pole (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) :
     Tendsto (fun u => ‖℘[L] u‖) (𝓝[≠] w) atTop := by
   rw [tendsto_norm_atTop_iff_cobounded]
@@ -39,6 +40,7 @@ private theorem tendsto_norm_weierstrassP_pole (L : PeriodPair) {w : ℂ} (hw : 
   rw [L.order_weierstrassP _ hw]
   exact WithTop.coe_lt_coe.mpr (by decide : (-2 : ℤ) < 0)
 
+/-- Every finite point of the cubic has a nonlattice preimage. -/
 private theorem exists_weierstrassP_deriv_eq (L : PeriodPair) {z s : ℂ}
     (hs : s ^ 2 = 4 * z ^ 3 - L.g₂ * z - L.g₃) :
     ∃ w ∉ L.lattice, ℘[L] w = z ∧ ℘'[L] w = s := by
@@ -51,6 +53,7 @@ private theorem exists_weierstrassP_deriv_eq (L : PeriodPair) {z s : ℂ}
     · simpa only [weierstrassP_neg] using hP
     · rw [derivWeierstrassP_neg, h, neg_neg]
 
+/-- For continuous data the lifting conditions define a closed set of times. -/
 private theorem isClosed_weierstrass_path_lift (L : PeriodPair) {W γ s : ℝ → ℂ}
     (hW : Continuous W) (hγ : Continuous γ) (hs : ContinuousOn s (Ici 0)) :
     IsClosed {t : ℝ | 0 ≤ t ∧ W t ∉ L.lattice ∧ ℘[L] (W t) = γ t ∧ ℘'[L] (W t) = s t} := by
@@ -81,10 +84,12 @@ private theorem isClosed_weierstrass_path_lift (L : PeriodPair) {W γ s : ℝ �
   exact ⟨ht0, hn, tendsto_nhds_unique (hP.congr' hPe) hγt,
     tendsto_nhds_unique (hD.congr' hDe) hst⟩
 
+/-- Strict differentiability of ℘ away from the lattice. -/
 private theorem hasStrictDerivAt_weierstrassP (L : PeriodPair) {w : ℂ} (hw : w ∉ L.lattice) :
     HasStrictDerivAt ℘[L] (℘'[L] w) w := by
   simpa only [L.deriv_weierstrassP] using (L.analyticOnNhd_weierstrassP w hw).hasStrictDerivAt
 
+/-- Local persistence of a lift at a regular point. -/
 private theorem eventually_weierstrass_path_lift (L : PeriodPair) {W γ s : ℝ → ℂ} {t : ℝ}
     (ht : 0 < t) (hγ : Differentiable ℝ γ) (hs : ContinuousOn s (Ici 0))
     (hsq : ∀ u ≥ 0, s u ^ 2 = 4 * γ u ^ 3 - L.g₂ * γ u - L.g₃)
@@ -144,6 +149,7 @@ private theorem eventually_weierstrass_path_lift (L : PeriodPair) {W γ s : ℝ 
   rw [← heq hu]
   exact ⟨hnu, hpu, hdu⟩
 
+/-- Lattice translations preserve distance to the lattice. -/
 private theorem infDist_lattice_add (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) (z : ℂ) :
     Metric.infDist (z + w) (L.lattice : Set ℂ) = Metric.infDist z L.lattice := by
   have he : (fun u : ℂ => u + w) '' (L.lattice : Set ℂ) = L.lattice := by
@@ -156,6 +162,7 @@ private theorem infDist_lattice_add (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lat
   have ht := Metric.infDist_image (t := (L.lattice : Set ℂ)) (x := z) (isometry_add_right w)
   rwa [he] at ht
 
+/-- Divergence of the norm of ℘ forces approach to the lattice. -/
 private theorem eventually_near_lattice_of_tendsto_norm_weierstrassP (L : PeriodPair)
     {W : ℝ → ℂ} (hW : Tendsto (fun t => ‖℘[L] (W t)‖) atTop atTop)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, ∃ l ∈ L.lattice, dist (W t) l < ε := by
@@ -194,6 +201,7 @@ private theorem eventually_near_lattice_of_tendsto_norm_weierstrassP (L : Period
   have hlt : C < ‖℘[L] (W t)‖ * (ε / 2) := (div_lt_iff₀ (half_pos hε)).mp ht
   linarith
 
+/-- Distinct lattice points have uniform positive separation. -/
 private theorem exists_lattice_separation (L : PeriodPair) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ u v : ℂ, u ∈ L.lattice → v ∈ L.lattice → u ≠ v → ε ≤ dist u v := by
   obtain ⟨ε, hε, hb⟩ := Metric.mem_nhds_iff.mp
@@ -205,6 +213,7 @@ private theorem exists_lattice_separation (L : PeriodPair) :
   have hz : (⟨u - v, sub_mem hu hv⟩ : L.lattice) = 0 := hb hx
   exact hne (sub_eq_zero.mp (congrArg Subtype.val hz))
 
+/-- A continuous curve approaching the lattice converges to one lattice point. -/
 private theorem exists_tendsto_lattice_of_eventually_near (L : PeriodPair) {W : ℝ → ℂ}
     (hW : Continuous W) (hnear : ∀ ε > 0, ∀ᶠ t in atTop, ∃ l ∈ L.lattice, dist (W t) l < ε) :
     ∃ l ∈ L.lattice, Tendsto W atTop (𝓝 l) := by
@@ -246,6 +255,7 @@ private theorem exists_tendsto_lattice_of_eventually_near (L : PeriodPair) {W : 
   rw [hwl] at htw
   exact htw.trans_le (min_le_left ε ρ)
 
+/-- The inverse integral lifts a regular path on the cubic. -/
 private theorem weierstrass_path_lift_eq (L : PeriodPair) {W γ s : ℝ → ℂ}
     (hW : Continuous W) (hγ : Differentiable ℝ γ) (hs : ContinuousOn s (Ici 0))
     (hsq : ∀ u ≥ 0, s u ^ 2 = 4 * γ u ^ 3 - L.g₂ * γ u - L.g₃)
@@ -277,6 +287,7 @@ private theorem weierstrass_path_lift_eq (L : PeriodPair) {W γ s : ℝ → ℂ}
     exact closure_minimal hsub hcl
   exact fun t ht => (hsub' ht).2
 
+/-- Away from the three branch values the chosen square root cannot vanish. -/
 private theorem regular_square_root_ne_zero (H : HalfPeriods) {u s : ℂ}
     (h₁ : u ≠ H.e 1) (h₂ : u ≠ H.e 2) (h₃ : u ≠ H.e 3)
     (hsq : s ^ 2 = 4 * u ^ 3 - H.g₂ * u - H.g₃) : s ≠ 0 := by

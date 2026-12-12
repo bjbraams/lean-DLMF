@@ -11,6 +11,11 @@ import DLMFMathlib.Analysis.ODE.ParameterDependence
 
 /-!
 # Continuous dependence of the reflected initial-value problem
+
+For a fixed choice of endpoint parity we solve the reflected Lamé equation with potential
+`lameMathieuPotential`. The solution and its spatial derivative depend continuously on the
+modulus, spectral parameter and position. Evaluation at `π/2` gives a continuous characteristic
+function.
 -/
 
 noncomputable section
@@ -20,20 +25,26 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- The solution of the reflected equation with the initial data prescribed by parity. -/
 private def limitBasicSolution (θ : ℝ) (odd : Bool) (k a : ℝ) : ℝ → ℝ :=
   ODE.basicSolution (lameMathieuPotential θ k) odd a
 
+/-- The reflected potential depends continuously on modulus and position. -/
 private theorem continuous_lameMathieuPotential (θ k : ℝ) :
     Continuous (lameMathieuPotential θ k) := by
   have h : Continuous (fun x : ℝ => (k, x)) := continuous_const.prodMk continuous_id
   simpa only [Function.comp_def] using (continuous_uncurry_lameMathieuPotential θ).comp h
 
+/-- The basic solution satisfies the initial conditions and the reflected differential equation.
+-/
 private theorem limitBasicSolution_initial_and_isSol (θ : ℝ) (odd : Bool) (k a : ℝ) :
     limitBasicSolution θ odd k a 0 = ODE.basicInitValue odd ∧
       deriv (limitBasicSolution θ odd k a) 0 = ODE.basicInitSlope odd ∧
       ODE.IsSturmLiouvilleSolution (lameMathieuPotential θ k) a (limitBasicSolution θ odd k a) :=
   ODE.basicSolution_initial_and_isSol (continuous_lameMathieuPotential θ k) odd a
 
+/-- The solution and its derivative vary continuously with parameters on bounded position
+intervals. -/
 private theorem continuousOn_limitBasicSolution_pair (θ : ℝ) (odd : Bool) {R : ℝ}
     (hR : 0 < R) :
     ContinuousOn (fun p : (ℝ × ℝ) × ℝ =>
@@ -68,6 +79,7 @@ private theorem continuousOn_limitBasicSolution_pair (θ : ℝ) (odd : Bool) {R 
     (Complex.continuous_re.comp_continuousOn H.1).prodMk
       (Complex.continuous_re.comp_continuousOn H.2.1)
 
+/-- The solution and derivative depend jointly continuously on both parameters and position. -/
 private theorem continuous_limitBasicSolution_pair (θ : ℝ) (odd : Bool) :
     Continuous (fun p : (ℝ × ℝ) × ℝ =>
       (limitBasicSolution θ odd p.1.1 p.1.2 p.2,
@@ -81,17 +93,21 @@ private theorem continuous_limitBasicSolution_pair (θ : ℝ) (odd : Bool) :
   have hr₂ : p.2 < R := by dsimp only [R]; linarith [le_abs_self p.2]
   exact prod_mem_nhds univ_mem (Icc_mem_nhds hr₁ hr₂)
 
+/-- The basic solution is jointly continuous in modulus, spectral parameter and position. -/
 private theorem continuous_limitBasicSolution (θ : ℝ) (odd : Bool) :
     Continuous (fun p : (ℝ × ℝ) × ℝ => limitBasicSolution θ odd p.1.1 p.1.2 p.2) :=
   (continuous_limitBasicSolution_pair θ odd).fst
 
+/-- The spatial derivative is jointly continuous in modulus, spectral parameter and position. -/
 private theorem continuous_deriv_limitBasicSolution (θ : ℝ) (odd : Bool) :
     Continuous (fun p : (ℝ × ℝ) × ℝ => deriv (limitBasicSolution θ odd p.1.1 p.1.2) p.2) :=
   (continuous_limitBasicSolution_pair θ odd).snd
 
+/-- The boundary characteristic at `π/2` for the two specified endpoint parities. -/
 private def limitCharacteristic (θ : ℝ) (oddRight oddLeft : Bool) (k a : ℝ) : ℝ :=
   ODE.sturmCharacteristic (lameMathieuPotential θ k) (π / 2) oddRight oddLeft a
 
+/-- The boundary characteristic varies continuously with the modulus and spectral parameter. -/
 private theorem continuous_limitCharacteristic (θ : ℝ) (oddRight oddLeft : Bool) :
     Continuous (fun p : ℝ × ℝ => limitCharacteristic θ oddRight oddLeft p.1 p.2) := by
   have h : Continuous (fun p : ℝ × ℝ => (p, (π / 2 : ℝ))) :=

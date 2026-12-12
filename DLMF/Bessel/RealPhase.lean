@@ -64,6 +64,7 @@ theorem hankelH1_ne_zero_ofReal (ν : ℝ) {x : ℝ} (hx : 0 < x) :
   rw [hj, hy, zero_mul, mul_zero, sub_self] at hw
   exact (div_pos (by norm_num) (mul_pos Real.pi_pos hx)).ne' hw.symm
 
+/-- Squared Hankel modulus as the sum of the squares of J and Y. -/
 private theorem norm_hankelH1_sq_ofReal (ν : ℝ) {x : ℝ} (hx : 0 < x) :
     ‖hankelH1 ν x‖ ^ 2 = (besselJ ν x ^ 2 + besselY ν x ^ 2).re := by
   rw [Complex.sq_norm, Complex.normSq_apply, re_hankelH1_ofReal ν hx, im_hankelH1_ofReal ν hx,
@@ -79,6 +80,7 @@ theorem realHankelPhaseDeriv_pos (ν : ℝ) {x : ℝ} (hx : 0 < x) :
   have hn := norm_pos_iff.mpr (hankelH1_ne_zero_ofReal ν hx)
   positivity
 
+/-- Phase derivative continuous in the positive argument. -/
 private theorem continuousAt_realHankelPhaseDeriv_in_argument (ν : ℝ) {x : ℝ} (hx : 0 < x) :
     ContinuousAt (realHankelPhaseDeriv ν) x := by
   have hs : (x : ℂ) ∈ slitPlane := Or.inl hx
@@ -95,6 +97,7 @@ private theorem continuousAt_realHankelPhaseDeriv_in_argument (ν : ℝ) {x : �
     (mul_ne_zero (mul_ne_zero Real.pi_ne_zero hx.ne')
       (pow_ne_zero _ (norm_ne_zero_iff.mpr (hankelH1_ne_zero_ofReal ν hx))))
 
+/-- Phase derivative continuous in the real order. -/
 private theorem continuousAt_realHankelPhaseDeriv_in_order (ν : ℝ) {x : ℝ} (hx : 0 < x) :
     ContinuousAt (fun ρ : ℝ => realHankelPhaseDeriv ρ x) ν := by
   have hs : (x : ℂ) ∈ slitPlane := Or.inl hx
@@ -159,6 +162,7 @@ theorem realHankelPhaseDeriv_lt_of_abs_lt {ν μ x : ℝ} (hνμ : |ν| < |μ|) 
   exact div_lt_div_of_pos_left (by norm_num) (by positivity)
     (mul_lt_mul_of_pos_left hc Real.pi_pos)
 
+/-- Increasing absolute order decreases the phase derivative weakly. -/
 private theorem realHankelPhaseDeriv_le_of_abs_le {ν μ x : ℝ} (hνμ : |ν| ≤ |μ|) (hx : 0 < x) :
     realHankelPhaseDeriv μ x ≤ realHankelPhaseDeriv ν x := by
   rcases hνμ.lt_or_eq with h | h
@@ -175,6 +179,7 @@ private theorem realHankelPhaseDeriv_le_of_abs_le {ν μ x : ℝ} (hνμ : |ν| 
     simp only [realHankelPhaseDeriv, mul_assoc]
     rw [hr]
 
+/-- Integrable deviation of the phase derivative from one above a positive cutoff. -/
 private theorem integrableOn_one_sub_realHankelPhaseDeriv (ν : ℝ) {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun t => 1 - realHankelPhaseDeriv ν t) (Ioi x) := by
   have hc : ContinuousOn (fun t => 1 - realHankelPhaseDeriv ν t) (Ici x) := by
@@ -255,6 +260,7 @@ theorem continuous_realHankelPhase_in_order {x : ℝ} (hx : 0 < x) :
   exact (show ContinuousAt (fun ρ => realHankelLeadingPhase ρ x) ν by
     unfold realHankelLeadingPhase; fun_prop).add htail
 
+/-- Derivative of the unit complex Hankel factor on the positive axis. -/
 private theorem hasDerivAt_unit_hankelH1 (ν : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ => hankelH1 ν t / (‖hankelH1 ν t‖ : ℂ))
       (I * (realHankelPhaseDeriv ν x : ℂ) * (hankelH1 ν x / (‖hankelH1 ν x‖ : ℂ))) x := by

@@ -257,7 +257,7 @@ theorem CylinderBarnesContinuation.ne_pole {A : ℂ} {x : ℝ} (hav : ∀ n : �
 
 /-- Continuity of the indicated function:
 `Continuous fun y : ℝ => CylinderBarnesContinuation.integrand A z (c + y*I)`. -/
-theorem CylinderBarnesContinuation.integrand_continuous {A z : ℂ} (hz : z ≠ 0) {c : ℝ} (hc : 0 < c)
+theorem CylinderBarnesContinuation.continuous_integrand {A z : ℂ} (hz : z ≠ 0) {c : ℝ} (hc : 0 < c)
     (hav : ∀ n : ℕ, 2*c ≠ A.re + n) : Continuous fun y : ℝ =>
         CylinderBarnesContinuation.integrand A z (c + y*I) :=
   continuous_iff_continuousAt.mpr fun y => by
@@ -266,7 +266,7 @@ theorem CylinderBarnesContinuation.integrand_continuous {A z : ℂ} (hz : z ≠ 
     exact h.comp (f := fun y : ℝ => (c:ℂ) + y*I) (by fun_prop)
 
 /-- The Barnes integrand is integrable on every line `Re t = c > 0` missing the poles. -/
-theorem CylinderBarnesContinuation.integrand_integrable {A z : ℂ} (hz0 : z ≠ 0)
+theorem CylinderBarnesContinuation.integrable_integrand {A z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < 3*π/4) {c : ℝ} (hc : 0 < c)
     (hav : ∀ n : ℕ, 2*c ≠ A.re + n) : Integrable fun y : ℝ =>
         CylinderBarnesContinuation.integrand A z (c + y*I) := by
@@ -276,7 +276,7 @@ theorem CylinderBarnesContinuation.integrand_integrable {A z : ℂ} (hz0 : z ≠
     (fun n h => hav n (by linarith))
   refine ((DLMF.Gamma.integrable_one_add_abs_pow_mul_exp_neg (c := 3*π/2 - 2*|arg z|)
     (by linarith) (K1+K2)).const_mul _).mono'
-        (CylinderBarnesContinuation.integrand_continuous hz0 hc hav).aestronglyMeasurable
+        (CylinderBarnesContinuation.continuous_integrand hz0 hc hav).aestronglyMeasurable
     (Eventually.of_forall fun y =>
         CylinderBarnesContinuation.norm_integrand_le hz0 c y hC1 hC2 (h1 y) (h2 _))
 
@@ -353,8 +353,8 @@ theorem CylinderBarnesContinuation.shift_none {A z : ℂ} (hz0 : z ≠ 0)
     hno n (by rw [show (A.re + n)/2 = c by linarith]; exact hcI)
   obtain ⟨ht, hb⟩ := CylinderBarnesContinuation.integrand_horizontal (A := A) hz0 hz hc h12.le
   refine Complex.BarnesResidue.vertical_shift_of_differentiableOn h12 (fun t htS => ?_)
-    (CylinderBarnesContinuation.integrand_integrable hz0 hz hc (hav c₁ ⟨le_rfl, h12.le⟩))
-    (CylinderBarnesContinuation.integrand_integrable hz0 hz (hc.trans h12)
+    (CylinderBarnesContinuation.integrable_integrand hz0 hz hc (hav c₁ ⟨le_rfl, h12.le⟩))
+    (CylinderBarnesContinuation.integrable_integrand hz0 hz (hc.trans h12)
         (hav c₂ ⟨h12.le, le_rfl⟩)) ht hb
   have htS' : t.re ∈ Icc c₁ c₂ := htS
   refine (CylinderBarnesContinuation.integrand_differentiableAt hz0 (hc.trans_le htS'.1) fun m h =>
@@ -486,9 +486,9 @@ theorem CylinderBarnesContinuation.shift_one {A z : ℂ} (hz0 : z ≠ 0)
   have key := Complex.BarnesResidue.vertical_shift (p := p)
     (by rw [hpre]; exact hn₁) (by rw [hpre]; exact hn₂) hΦ
     (by rw [hline c₁ h1I hn1];
-        exact CylinderBarnesContinuation.integrand_integrable hz0 hz hc (hav c₁ h1I hn1))
+        exact CylinderBarnesContinuation.integrable_integrand hz0 hz hc (hav c₁ h1I hn1))
     (by rw [hline c₂ h2I hn2];
-        exact CylinderBarnesContinuation.integrand_integrable hz0 hz (hc.trans h12)
+        exact CylinderBarnesContinuation.integrable_integrand hz0 hz (hc.trans h12)
           (hav c₂ h2I hn2))
     (ht.congr' (by
       filter_upwards [eventually_gt_atTop (A.im/2)] with T hT

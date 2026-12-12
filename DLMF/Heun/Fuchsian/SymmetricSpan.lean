@@ -33,6 +33,7 @@ open scoped BigOperators
 
 namespace DLMF.Heun
 
+/-- The linear average over permutations of the `N` real coordinates. -/
 private def symmetrize (N : ℕ) : ((Fin N → ℝ) → ℂ) →ₗ[ℂ] ((Fin N → ℝ) → ℂ) where
   toFun f := (Fintype.card (Equiv.Perm (Fin N)) : ℂ)⁻¹ •
     ∑ τ : Equiv.Perm (Fin N), fun z => f (z ∘ τ)
@@ -43,6 +44,7 @@ private def symmetrize (N : ℕ) : ((Fin N → ℝ) → ℂ) →ₗ[ℂ] ((Fin N
     funext z
     simp [← Finset.mul_sum, mul_left_comm]
 
+/-- Averaging fixes functions invariant under all coordinate permutations. -/
 private theorem symmetrize_of_invariant {N : ℕ} {f : (Fin N → ℝ) → ℂ}
     (hf : ∀ (τ : Equiv.Perm (Fin N)) z, f (z ∘ τ) = f z) : symmetrize N f = f := by
   funext z
@@ -50,9 +52,11 @@ private theorem symmetrize_of_invariant {N : ℕ} {f : (Fin N → ℝ) → ℂ}
     Nat.cast_ne_zero.mpr Fintype.card_pos.ne'
   simp [symmetrize, hf, nsmul_eq_mul, hc]
 
+/-- The monomial with exponent vector `a`, evaluated at real coordinates in `ℂ`. -/
 private def coordinateMonomial {N : ℕ} (a : Fin N → ℕ) (z : Fin N → ℝ) : ℂ :=
   ∏ i, (z i : ℂ) ^ a i
 
+/-- Permuting the exponents leaves the averaged monomial unchanged. -/
 private theorem symmetrize_coordinateMonomial_perm {N : ℕ} (a : Fin N → ℕ)
     (σ : Equiv.Perm (Fin N)) :
     symmetrize N (coordinateMonomial (a ∘ σ)) = symmetrize N (coordinateMonomial a) := by
@@ -65,9 +69,11 @@ private theorem symmetrize_coordinateMonomial_perm {N : ℕ} (a : Fin N → ℕ)
   refine Fintype.prod_equiv σ _ _ fun i => ?_
   simp [e, Function.comp_apply]
 
+/-- The symmetric average of a monomial whose exponents are bounded by `d`. -/
 private def symmetrizedMonomial (N d : ℕ) (a : Fin N → Fin (d + 1)) : (Fin N → ℝ) → ℂ :=
   symmetrize N (coordinateMonomial fun i => (a i).val)
 
+/-- The symmetric average depends only on the multiset of exponents. -/
 private theorem symmetrizedMonomial_eq_of_ofFn_eq {N d : ℕ} {a b : Fin N → Fin (d + 1)}
     (h : Sym.ofFn a = Sym.ofFn b) : symmetrizedMonomial N d a = symmetrizedMonomial N d b := by
   obtain ⟨σ, rfl⟩ := Sym.ofFn_eq_ofFn_iff.mp h
@@ -77,10 +83,14 @@ private theorem symmetrizedMonomial_eq_of_ofFn_eq {N d : ℕ} {a b : Fin N → F
 def stieltjesSymmetricSpan (N d : ℕ) : Submodule ℂ ((Fin N → ℝ) → ℂ) :=
   Submodule.span ℂ (Set.range (symmetrizedMonomial N d))
 
+/-- Symmetrized monomials with each exponent at most `d` span a finite-dimensional complex space.
+-/
 theorem finiteDimensional_stieltjesSymmetricSpan (N d : ℕ) :
     FiniteDimensional ℂ (stieltjesSymmetricSpan N d) :=
   FiniteDimensional.span_of_finite _ (Set.finite_range _)
 
+/-- The dimension of the symmetric span is bounded by the number of multisets of `N` exponents
+from zero through `d`. -/
 theorem finrank_stieltjesSymmetricSpan_le (N d : ℕ) :
     Module.finrank ℂ (stieltjesSymmetricSpan N d) ≤ Fintype.card (Sym (Fin (d + 1)) N) := by
   let g (s : Sym (Fin (d + 1)) N) := symmetrizedMonomial N d (Sym.ofFn_surjective s).choose
@@ -150,6 +160,7 @@ theorem eval_mem_stieltjesSymmetricSpan_of_isSymmetric {N : ℕ}
 def stieltjesIndexOfSym {N d : ℕ} (s : Sym (Fin (N + 1)) d) (i : Fin N) : ℕ :=
   (s : Multiset (Fin (N + 1))).count i.castSucc
 
+/-- The gap counts and unused degree together account for all `d` labels. -/
 private theorem sum_stieltjesIndexOfSym_add_last {N d : ℕ} (s : Sym (Fin (N + 1)) d) :
     (∑ i, stieltjesIndexOfSym s i) + (s : Multiset (Fin (N + 1))).count (Fin.last N) = d := by
   have h := Multiset.sum_count_eq_card (s := Finset.univ) (m := (s : Multiset (Fin (N + 1))))
@@ -157,11 +168,13 @@ private theorem sum_stieltjesIndexOfSym_add_last {N d : ℕ} (s : Sym (Fin (N + 
   rw [Fin.sum_univ_castSucc] at h
   exact h.trans s.2
 
+/-- The total of the gap counts is at most the available degree `d`. -/
 theorem sum_stieltjesIndexOfSym_le {N d : ℕ} (s : Sym (Fin (N + 1)) d) :
     ∑ i, stieltjesIndexOfSym s i ≤ d := by
   have := sum_stieltjesIndexOfSym_add_last s
   omega
 
+/-- The gap counts determine the multiset because its size fixes the unused degree. -/
 theorem injective_stieltjesIndexOfSym (N d : ℕ) :
     Function.Injective (stieltjesIndexOfSym (N := N) (d := d)) := by
   intro s t h
@@ -176,6 +189,8 @@ theorem injective_stieltjesIndexOfSym (N d : ℕ) :
     (t : Multiset (Fin (N + 1))).count (Fin.last N)
   omega
 
+/-- Degree-`d` multisets of gap labels including the unused label are equinumerous with multisets
+of `N` exponents between zero and `d`. -/
 theorem card_stieltjesSymmetricIndices (N d : ℕ) :
     Fintype.card (Sym (Fin (N + 1)) d) = Fintype.card (Sym (Fin (d + 1)) N) := by
   simp only [Sym.card_sym_eq_choose, Fintype.card_fin,

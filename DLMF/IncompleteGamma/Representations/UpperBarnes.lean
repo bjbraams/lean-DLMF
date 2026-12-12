@@ -67,7 +67,7 @@ theorem IncompleteGammaBarnes.integral_differentiableOn_w (a : ℂ) {c : ℝ} (h
       IncompleteGammaBarnes.Gamma_bound_point (x := c+1-a.re) (fun n h => hav n (by linarith))
   have hS : 0 < |Real.sin (π*c)|/2 := by positivity
   refine Complex.differentiableOn_integral_of_locally_dominated hU
-    (fun w hw => (IncompleteGammaBarnes.integrand_continuous hs hav).aestronglyMeasurable)
+    (fun w hw => (IncompleteGammaBarnes.continuous_integrand hs hav).aestronglyMeasurable)
     (Eventually.of_forall fun y w hw =>
         IncompleteGammaBarnes.integrand_differentiableAt_w.differentiableWithinAt) ?_
   intro w₀ hw₀
@@ -371,7 +371,7 @@ theorem IncompleteGammaBarnes.integral_differentiableOn_a {w : ℂ} (hw : |w.im|
   have hav : ∀ a ∈ Metric.ball a₀ (1/8), ∀ n : ℕ, a.re - 1 - n ≠ c₀ := fun a ha =>
     IncompleteGammaBarnes.canonicalLine_avoid (hre a ha)
   refine Complex.differentiableOn_integral_of_locally_dominated Metric.isOpen_ball
-    (fun a ha => (IncompleteGammaBarnes.integrand_continuous hs (hav a ha)).aestronglyMeasurable)
+    (fun a ha => (IncompleteGammaBarnes.continuous_integrand hs (hav a ha)).aestronglyMeasurable)
     (Eventually.of_forall fun y a ha =>
       (IncompleteGammaBarnes.integrand_differentiableAt_param
           (IncompleteGammaBarnes.ne_pole (hav a ha) y)).differentiableWithinAt)
@@ -541,7 +541,7 @@ theorem upperIncompleteGamma_mellinBarnes_continued {a : ℂ} (ha : ∀ n : ℕ,
   have hfun : (fun y : ℝ => let s : ℂ := c+y*I; Gamma (s+1-a)*π/sin (π*s)*exp (-s*w)) =
       fun y : ℝ => IncompleteGammaBarnes.integrand a w (c + y*I) := rfl
   rw [hfun, IncompleteGammaBarnes.residueSum_eq ha w hc0]
-  have hint := IncompleteGammaBarnes.integrand_integrable hw
+  have hint := IncompleteGammaBarnes.integrable_integrand hw
       (IncompleteGammaBarnes.sin_ne_zero_strip hc0 hc1) hca
   have hv : ∫ y : ℝ, IncompleteGammaBarnes.integrand a w (c + y*I) =
       2*π*(-Gamma (1-a)*exp ((1-a)*w+exp w)*

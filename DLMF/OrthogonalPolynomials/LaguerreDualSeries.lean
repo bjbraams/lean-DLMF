@@ -43,6 +43,7 @@ namespace DLMF.OrthogonalPolynomials
 
 namespace LaguerreDualSeries
 
+/-- Real polynomial evaluation gives the extended Laguerre polynomial at real arguments. -/
 private theorem laguerreExtended_eq_eval {α : ℝ} (hα : -1 < α) (n : ℕ) (x : ℝ) :
     laguerreExtended α n x = (((laguerreRealPolynomial α n).eval x : ℝ) : ℂ) := by
   rw [eval_laguerreRealPolynomial]
@@ -50,21 +51,26 @@ private theorem laguerreExtended_eq_eval {α : ℝ} (hα : -1 < α) (n : ℕ) (x
   simp only [add_re, ofReal_re, one_re]
   linarith
 
+/-- The Laguerre weight is nonnegative. -/
 private theorem weight_nonneg (α : ℝ) {x : ℝ} (hx : x ∈ Ioi 0) :
     0 ≤ laguerreWeight α x :=
   (mul_pos (Real.rpow_pos_of_pos hx _) (Real.exp_pos _)).le
 
+/-- The Laguerre weight is measurable. -/
 private theorem measurable_weight (α : ℝ) : Measurable (laguerreWeight α) := by
   unfold laguerreWeight
   fun_prop
 
+/-- Squared norm of a Laguerre polynomial for its orthogonality measure. -/
 private abbrev normSquare (α : ℝ) (n : ℕ) : ℝ :=
   squaredNorm (laguerreMeasure α) (laguerreRealPolynomial α) n
 
+/-- The squared Laguerre norm is positive for admissible parameters. -/
 private theorem normSquare_pos {α : ℝ} (hα : -1 < α) (n : ℕ) :
     0 < normSquare α n :=
   (laguerre_isOrthogonalPolynomials hα).2.2.1 n
 
+/-- Complex form of the squared norm in terms of the gamma function. -/
 private theorem ofReal_normSquare {α : ℝ} (hα : -1 < α) (n : ℕ) :
     (normSquare α n : ℂ) = Gamma (n + (α : ℂ) + 1) / n.factorial := by
   rw [normSquare, squaredNorm_def, laguerreMeasure,
@@ -77,6 +83,7 @@ private theorem ofReal_normSquare {α : ℝ} (hα : -1 < α) (n : ℕ) :
     Complex.ofReal_cpow hx.le]
   ring
 
+/-- Conversion between Laguerre measure and the weighted complex integral. -/
 private theorem integral_complex_laguerreMeasure (α : ℝ) (g : ℝ → ℂ) :
     (∫ x, g x ∂laguerreMeasure α) = ∫ x in Ioi 0, g x * (laguerreWeight α x : ℂ) := by
   rw [laguerreMeasure, weightMeasure,
@@ -85,6 +92,7 @@ private theorem integral_complex_laguerreMeasure (α : ℝ) (g : ℝ → ℂ) :
   rw [NNReal.smul_def, Real.coe_toNNReal _ (weight_nonneg α hx), Algebra.smul_def, mul_comm]
   rfl
 
+/-- Orthogonality integral of two Laguerre polynomials. -/
 private theorem integral_laguerre_pair {α : ℝ} (hα : -1 < α) (k n : ℕ) :
     (∫ x, laguerreExtended α k x * laguerreExtended α n x ∂laguerreMeasure α) =
       if k = n then (normSquare α n : ℂ) else 0 := by
@@ -158,6 +166,7 @@ private theorem memLp_weight_shift {β lam : ℝ} (hα : -1 < β) (h : -1 < 2 * 
   rw [show 2 * β - lam = lam + (β - lam) * 2 by ring, Real.rpow_add hx]
   ring
 
+/-- Laguerre polynomials are square-integrable for the Laguerre measure. -/
 private theorem memLp_laguerreExtended {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) (n : ℕ) :
     MemLp (fun x : ℝ => laguerreExtended α n x) 2 (laguerreMeasure β) := by
   have hexp : ∃ a : ℝ, 0 < a ∧ Integrable (fun x : ℝ => Real.exp (a * |x|))
@@ -166,6 +175,7 @@ private theorem memLp_laguerreExtended {α β : ℝ} (hα : -1 < α) (hβ : -1 <
   simp only [laguerreExtended_eq_eval hα]
   exact TauCeti.memLp_two_algebraMap_eval (𝕜 := ℂ) hexp (laguerreRealPolynomial α n)
 
+/-- Inner product as a weighted integral of representatives with the conjugation accounted for. -/
 private theorem inner_eq_laguerre_integral {α : ℝ} {u v : Lp ℂ 2 (laguerreMeasure α)} {g f : ℝ → ℂ}
     (hu : ⇑u =ᵐ[laguerreMeasure α] g) (hv : ⇑v =ᵐ[laguerreMeasure α] f)
     (hg : ∀ x, conj (g x) = g x) :
@@ -175,10 +185,12 @@ private theorem inner_eq_laguerre_integral {α : ℝ} {u v : Lp ℂ 2 (laguerreM
   filter_upwards [hu, hv] with x hx hy
   simp only [RCLike.inner_apply, hx, hy, hg]
 
+/-- Laguerre values at real parameters and arguments are fixed by complex conjugation. -/
 private theorem laguerreExtended_conj {α : ℝ} (hα : -1 < α) (n : ℕ) (x : ℝ) :
     conj (laguerreExtended α n x) = laguerreExtended α n x := by
   rw [laguerreExtended_eq_eval hα, Complex.conj_ofReal]
 
+/-- Inner products of the Laguerre basis vectors. -/
 private theorem inner_basis_eq {α : ℝ} (hα : -1 < α)
     {basis : HilbertBasis ℕ ℂ (Lp ℂ 2 (laguerreMeasure α))}
     (hb : ∀ n : ℕ, ⇑(basis n) =ᵐ[laguerreMeasure α] fun x =>
@@ -225,6 +237,7 @@ private theorem tendsto_laguerreExpansion {β : ℝ} (hβ : -1 < β) {f : ℝ �
   rw [eLpNorm_sub_comm]
   exact eLpNorm_congr_ae ((Filter.EventuallyEq.rfl).sub (hS M))
 
+/-- Integrating the Laguerre connection formula against a test function. -/
 private theorem integral_laguerre_connection {β γ α : ℝ} (hβ : -1 < β)
     (hα : -1 < α) {f : ℝ → ℂ} (hf : MemLp f 2 (laguerreMeasure β)) (n : ℕ) :
     (∫ x, f x * laguerreExtended γ n x ∂laguerreMeasure β) =
@@ -245,6 +258,7 @@ private theorem integral_laguerre_connection {β γ α : ℝ} (hβ : -1 < β)
       rw [integral_finsetSum _ hint]
       simp only [integral_const_mul]
 
+/-- Weight shift for a product of Laguerre polynomials. -/
 private theorem integral_weight_shift_pair {β lam : ℝ} {f : ℝ → ℂ} (n : ℕ) :
     (∫ x, f x * ((x ^ (β - lam) : ℝ) * laguerreExtended β n x) ∂laguerreMeasure lam) =
       ∫ x, f x * laguerreExtended β n x ∂laguerreMeasure β := by
@@ -257,6 +271,7 @@ private theorem integral_weight_shift_pair {β lam : ℝ} {f : ℝ → ℂ} (n :
   rw [hpow, ofReal_mul]
   ring
 
+/-- Evaluation of the shifted Laguerre pairing by orthogonality. -/
 private theorem integral_shifted_pair {β lam : ℝ} (hβ : -1 < β) (k n : ℕ) :
     (∫ x, laguerreExtended lam k x *
       ((x ^ (β - lam) : ℝ) * laguerreExtended β n x) ∂laguerreMeasure lam) =

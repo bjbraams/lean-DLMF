@@ -37,9 +37,11 @@ open scoped Classical Real Topology
 
 namespace DLMF.OrthogonalPolynomials
 
+/-- A nonzero complex base has nonzero complex powers. -/
 private theorem cpow_ne_zero_of_ne_zero {z : ℂ} (hz : z ≠ 0) (p : ℂ) : z ^ p ≠ 0 :=
   cpow_ne_zero_iff.mpr (Or.inl hz)
 
+/-- Integrability of the scaled beta kernel for parameters with positive real parts. -/
 private theorem intervalIntegrable_beta_scaled {s μ : ℂ} (hs : 0 < s.re) (hμ : 0 < μ.re)
     {X : ℝ} (hX : 0 < X) :
     IntervalIntegrable (fun w : ℝ => (w : ℂ) ^ (s - 1) * ((X : ℂ) - w) ^ (μ - 1))
@@ -63,8 +65,10 @@ private theorem intervalIntegrable_beta_scaled {s μ : ℂ} (hs : 0 < s.re) (hμ
   have h₀ : (X : ℂ) ≠ 0 := ofReal_ne_zero.mpr hX.ne'
   field_simp [cpow_ne_zero_of_ne_zero h₀]
 
+/-- Möbius substitution sending w to (1 − w)/(1 + w). -/
 private def jacobiMobius (w : ℝ) : ℝ := (1 - w) / (1 + w)
 
+/-- The Jacobi substitution is involutive away from −1. -/
 private theorem jacobiMobius_involutive_of_ne {x : ℝ} (hx : x ≠ -1) :
     jacobiMobius (jacobiMobius x) = x := by
   have h₁ : 1 + x ≠ 0 := by intro h; apply hx; linarith
@@ -77,6 +81,7 @@ private theorem jacobiMobius_involutive_of_ne {x : ℝ} (hx : x ≠ -1) :
   field_simp
   ring
 
+/-- Derivative of the Jacobi substitution. -/
 private theorem hasDerivAt_jacobiMobius {w : ℝ} (hw : -1 < w) :
     HasDerivAt jacobiMobius (-2 / (1 + w) ^ 2) w := by
   have h := ((hasDerivAt_const w (1 : ℝ)).sub (hasDerivAt_id' w)).div
@@ -88,10 +93,12 @@ private theorem hasDerivAt_jacobiMobius {w : ℝ} (hw : -1 < w) :
     congr 1
     ring
 
+/-- The Jacobi substitution is positive inside the orthogonality interval. -/
 private theorem jacobiMobius_pos {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     0 < jacobiMobius x :=
   div_pos (by linarith [hx.2]) (by linarith [hx.1])
 
+/-- Integrability and beta evaluation of the fractional Jacobi kernel. -/
 private theorem jacobiFractionalBeta {s μ : ℂ} (hs : 0 < s.re) (hμ : 0 < μ.re)
     {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     let F (t : ℝ) := (1 - (t : ℂ)) ^ (s - 1) / (1 + (t : ℂ)) ^ (s + μ) *
@@ -183,10 +190,12 @@ private theorem jacobiFractionalBeta {s μ : ℂ} (hs : 0 < s.re) (hμ : 0 < μ.
   dsimp only [C, X]
   ring
 
+/-- Coefficient in the rational expansion of the normalized Jacobi polynomial. -/
 private def jacobiRationalCoeff (β : ℂ) (n k : ℕ) : ℂ :=
   (n.factorial : ℂ) * pochhammer (β + k + 1) (n - k) * (-1) ^ (n - k) /
     ((k.factorial : ℂ) * (n - k).factorial)
 
+/-- Finite rational expansion of the Jacobi polynomial normalized at one. -/
 private theorem jacobiExtended_div_at_one_eq_rational_sum {α : ℂ} (hα : -1 < α.re)
     (β : ℂ) (n : ℕ) {z : ℂ} (hz : 1 + z ≠ 0) :
     jacobiExtended α β n z / jacobiExtended α β n 1 =
@@ -222,6 +231,7 @@ private theorem jacobiExtended_div_at_one_eq_rational_sum {α : ℂ} (hα : -1 <
   rw [← hsgn, add_comm z 1, one_div, inv_pow]
   field_simp
 
+/-- Shifting a beta argument by a natural number gives a Pochhammer quotient. -/
 private theorem betaIntegral_pochhammer_shift {s μ : ℂ} (hs : 0 < s.re) (hμ : 0 < μ.re)
     (j : ℕ) :
     Gamma (s + μ) / (Gamma s * Gamma μ) *
@@ -236,6 +246,7 @@ private theorem betaIntegral_pochhammer_shift {s μ : ℂ} (hs : 0 < s.re) (hμ 
     Gamma_ne_zero_of_re_pos hsm, pochhammer_ne_zero_of_re_pos hs,
     pochhammer_ne_zero_of_re_pos hsm]
 
+/-- Expansion of the rational Jacobi integrand into a finite sum. -/
 private theorem jacobiRational_integrand_eq_sum {α β μ : ℂ} (hα : -1 < α.re)
     (n : ℕ) {x t : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (ht : t ∈ Ioo x 1) :
     (1 - (t : ℂ)) ^ α * (jacobiExtended α β n t / jacobiExtended α β n 1) /
@@ -399,6 +410,7 @@ theorem jacobiExtended_fractional_integral_weighted {α β μ : ℂ}
         1 / pochhammer (s + μ) j from hβ]
       ring
 
+/-- Reflection exchanges the endpoint normalizations and the Jacobi parameters. -/
 private theorem jacobiExtended_div_at_neg_one_reflect (a b : ℂ) (n : ℕ) (z : ℂ) :
     jacobiExtended a b n (-z) / jacobiExtended a b n 1 =
       jacobiExtended b a n z / jacobiExtended b a n (-1) := by
@@ -451,12 +463,14 @@ theorem jacobiExtended_fractional_integral_weighted_left {α β μ : ℂ}
   rw [← hInt] at hEq
   exact hEq
 
+/-- Even terms of the angular binomial expansion for Gegenbauer polynomials. -/
 private def gegenbauerEvenBinomial (a : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ range (n + 1), if k % 2 = 0 then
     (n.choose k : ℂ) * z ^ (n - k) * (z ^ 2 - 1) ^ (k / 2) *
       (pochhammer (1 / 2) (k / 2) / pochhammer (a + 1 / 2) (k / 2))
     else 0
 
+/-- Powers of −1 according to the parity of the exponent. -/
 private theorem neg_one_pow_of_mod_two (k : ℕ) :
     (-1 : ℂ) ^ k = if k % 2 = 0 then 1 else -1 := by
   by_cases hk : k % 2 = 0
@@ -471,12 +485,14 @@ private theorem neg_one_pow_of_mod_two (k : ℕ) :
     rw [pow_succ, pow_mul]
     norm_num
 
+/-- Integrability of a cosine power against a real power of sine on the half-period. -/
 private theorem intervalIntegrable_cos_pow_mul_sin_rpow {a : ℝ} (ha : 0 < a) (k : ℕ) :
     IntervalIntegrable (fun t : ℝ =>
       ((Real.sin t ^ (2 * a - 1) : ℝ) : ℂ) * (Real.cos t : ℂ) ^ k) volume 0 π := by
   have hc : Continuous (fun t : ℝ => (Real.cos t : ℂ) ^ k) := by fun_prop
   exact ((integral_sin_rpow_two_mul_sub_one ha).1.ofReal).mul_continuousOn hc.continuousOn
 
+/-- Beta evaluation of the even cosine moments and vanishing of the odd ones. -/
 private theorem integral_cos_pow_mul_sin_rpow {a : ℝ} (ha : 0 < a) (k : ℕ) :
     (∫ t in (0 : ℝ)..π, ((Real.sin t ^ (2 * a - 1) : ℝ) : ℂ) * (Real.cos t : ℂ) ^ k) =
       if k % 2 = 0 then betaIntegral (a : ℂ) ((k / 2 : ℕ) + 1 / 2) else 0 := by
@@ -527,6 +543,7 @@ private theorem integral_cos_pow_mul_sin_rpow {a : ℝ} (ha : 0 < a) (k : ℕ) :
     ring
   · simp [hk]
 
+/-- Weighted beta factor in the Gegenbauer expansion. -/
 private theorem weighted_beta_gegenbauer {a : ℝ} (ha : 0 < a) (j : ℕ) :
     Gamma ((a : ℂ) + 1 / 2) / ((Real.sqrt π : ℂ) * Gamma (a : ℂ)) *
       betaIntegral (a : ℂ) ((j : ℂ) + 1 / 2) =
@@ -543,6 +560,7 @@ private theorem weighted_beta_gegenbauer {a : ℝ} (ha : 0 < a) (j : ℕ) :
   convert h using 1
   ring
 
+/-- For positive parameter the normalized Gegenbauer polynomial equals the even binomial sum. -/
 private theorem normalized_gegenbauer_pos_eq_even_binomial {a : ℝ} (ha : 0 < a)
     (n : ℕ) (θ : ℝ) :
     ultrasphericalPolynomial a n (Real.cos θ) / ultrasphericalPolynomial a n 1 =
@@ -589,10 +607,12 @@ private theorem normalized_gegenbauer_pos_eq_even_binomial {a : ℝ} (ha : 0 < a
     linear_combination ((n.choose k : ℂ) * c ^ (n - k) * (c ^ 2 - 1) ^ (k / 2)) * h
   · simp [hk]
 
+/-- Finite series for the endpoint-normalized Gegenbauer polynomial. -/
 private def gegenbauerNormalizedSeries (a : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ range (n + 1), gaussHypergeometricCoeff (-(n : ℂ)) (n + 2 * a) (a + 1 / 2) k *
     ((1 - z) / 2) ^ k
 
+/-- The normalized ultraspherical polynomial agrees with its finite series. -/
 private theorem ultrasphericalPolynomial_normalization_eq_series {a : ℂ} (ha : -1 / 2 < a.re)
     (ha0 : a ≠ 0) (n : ℕ) (z : ℂ) :
     ultrasphericalPolynomial a n z / ultrasphericalPolynomial a n 1 =
@@ -611,6 +631,7 @@ private theorem ultrasphericalPolynomial_normalization_eq_series {a : ℂ} (ha :
   rw [ordinaryHypergeometric_eq_sum_neg_nat, ← gegenbauerNormalizedSeries]
   field_simp
 
+/-- The normalized series at a cosine equals the even binomial expansion. -/
 private theorem gegenbauerNormalizedSeries_eq_evenBinomial {a : ℂ} (ha : -1 / 2 < a.re)
     (n : ℕ) (θ : ℝ) :
     gegenbauerNormalizedSeries a n (Real.cos θ) = gegenbauerEvenBinomial a n (Real.cos θ) := by
@@ -669,6 +690,7 @@ private theorem gegenbauerNormalizedSeries_eq_evenBinomial {a : ℂ} (ha : -1 / 
   exact (hH.eqOn_of_preconnected_of_frequently_eq hJ (convex_halfSpace_re_gt _).isPreconnected
     (by norm_num [U] : (1 : ℂ) ∈ U) (hT.frequently hev.frequently)) ha
 
+/-- At parameter zero the even binomial sum recovers the Chebyshev polynomial of the first kind. -/
 private theorem chebyshevT_eq_evenBinomial_zero (n : ℕ) (θ : ℝ) :
     (Polynomial.Chebyshev.T ℂ n).eval (Real.cos θ : ℂ) =
       gegenbauerEvenBinomial 0 n (Real.cos θ) := by
@@ -714,6 +736,7 @@ private theorem chebyshevT_eq_evenBinomial_zero (n : ℕ) (θ : ℝ) :
   · simp only [hk, ↓reduceIte, neg_one_mul]
     ring
 
+/-- Even binomial representation including the Chebyshev limit. -/
 private theorem normalized_gegenbauer_eq_evenBinomial {a x : ℝ} (ha : -1 / 2 < a)
     (hx : x ∈ Icc (-1 : ℝ) 1) (n : ℕ) :
     (if a = 0 then (Polynomial.Chebyshev.T ℂ n).eval (x : ℂ)
@@ -728,6 +751,7 @@ private theorem normalized_gegenbauer_eq_evenBinomial {a x : ℝ} (ha : -1 / 2 <
     rw [ultrasphericalPolynomial_normalization_eq_series ha' (ofReal_ne_zero.mpr h)]
     exact gegenbauerNormalizedSeries_eq_evenBinomial ha' n (Real.arccos x)
 
+/-- Algebraic reduction of the even powers in the angular expansion. -/
 private theorem gegenbauer_angular_even_power {c d e : ℂ} (hd : d ≠ 0)
     {n k : ℕ} (hkn : k ≤ n) (hk : k % 2 = 0)
     (he : c ^ 2 - d ^ 2 = (c ^ 2 - 1) * e ^ 2) :

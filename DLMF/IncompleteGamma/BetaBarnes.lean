@@ -65,7 +65,7 @@ theorem integrable_kummerKernel {a x c : ℝ} (ha : 0 < a) (hx : 0 < x) (hxc : x
   unfold kummerKernel
   rw [integrable_indicator_iff measurableSet_Ioi]
   simpa only [add_sub_cancel_right] using
-    (laplace_regularizedHGFun_integrable (a := 1) (b := (a:ℂ)+1) (c := (a:ℂ)+1)
+    (integrable_laplace_regularizedHGFun (a := 1) (b := (a:ℂ)+1) (c := (a:ℂ)+1)
       (k := x) (z := c) (by simp; linarith) (by simpa [max_eq_right hx.le] using hxc))
 
 /-- Fourier transform of the Gamma kernel. -/

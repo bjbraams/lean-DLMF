@@ -604,6 +604,7 @@ theorem hasSum_spheroidalCoeff_normalization {n m : ℕ} (hmn : m ≤ n) (γ2 : 
 
 open DLMF.OrthogonalPolynomials
 
+/-- The rising factorial at a positive integer is a factorial quotient. -/
 private lemma pochhammer_nat_succ_eq_factorial_div (n k : ℕ) :
     DLMF.Hypergeometric.pochhammer ((n : ℂ) + 1) k = ((n + k).factorial : ℂ) / n.factorial := by
   rw [pochhammer_nat_succ_eq_choose_mul_factorial,
@@ -611,6 +612,7 @@ private lemma pochhammer_nat_succ_eq_factorial_div (n k : ℕ) :
   norm_cast
   simpa only [Nat.add_comm n k] using Nat.add_choose_mul_factorial_mul_factorial k n
 
+/-- Factorial formula for the real Legendre jet at one. -/
 private lemma re_jet_one {degree order : ℕ} (h : order ≤ degree) :
     (LegendreAddition.jet degree order 1).re =
       ((degree + order).factorial : ℝ) /
@@ -661,6 +663,7 @@ lemma hasSum_spheroidalPsFactor_expansion_Icc {n m : ℕ} (hmn : m ≤ n) (γ2 :
   exact he ▸ (Summable.of_norm_bounded hsum fun j => by
     rw [Real.norm_eq_abs]; exact hbound j x hx).hasSum
 
+/-- Endpoint normalization of the spheroidal factor in terms of the negative coefficient. -/
 private lemma spheroidalPsFactor_re_one_eq_mul_spheroidalANeg {n m : ℕ} (hmn : m ≤ n)
     (γ2 : ℝ) :
     (spheroidalPsFactor n m γ2 1).re =

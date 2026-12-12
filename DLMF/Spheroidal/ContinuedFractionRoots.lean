@@ -14,6 +14,10 @@ import DLMF.Spheroidal.LegendreSeries
 
 /-!
 # Roots of the spheroidal continued-fraction equation are eigenvalues (helpers)
+
+The two choices of recurrence use power or Legendre coefficients. With a nonzero finite
+denominator and a convergent infinite tail, `spheroidal_eigenvalue_of_cf_aux` identifies each
+real root at index `p` with an eigenvalue of degree `m + p % 2 + 2j` for some natural `j`.
 -/
 
 public noncomputable section

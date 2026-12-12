@@ -40,20 +40,24 @@ theorem integrableOn_stieltjesWeight_factor_mul {N : ℕ} {a γ : Fin (N + 1) �
     Ioo_subset_Icc_self
 
 
+/-- Boundary weight in the Stieltjes Green identity. -/
 private def stieltjesBoundaryWeight {M : ℕ} (a γ : Fin M → ℝ) (x : ℝ) : ℝ :=
   ∏ k, |x - a k| ^ γ k
 
+/-- The boundary weight vanishes at singular endpoints. -/
 private theorem stieltjesBoundaryWeight_zero {M : ℕ} {a γ : Fin M → ℝ} (hγ : ∀ k, 0 < γ k)
     (j : Fin M) : stieltjesBoundaryWeight a γ (a j) = 0 := by
   unfold stieltjesBoundaryWeight
   exact Finset.prod_eq_zero (Finset.mem_univ j) (by
     rw [sub_self, abs_zero, Real.zero_rpow (hγ j).ne'])
 
+/-- Continuity of the boundary weight. -/
 private theorem continuous_stieltjesBoundaryWeight {M : ℕ} {a γ : Fin M → ℝ}
     (hγ : ∀ k, 0 < γ k) : Continuous (stieltjesBoundaryWeight a γ) :=
   continuous_finsetProd _ fun k _ =>
     (Real.continuous_rpow_const (hγ k).le).comp ((continuous_id.sub continuous_const).abs)
 
+/-- Derivative of the boundary weight off the singular points. -/
 private theorem hasDerivAt_stieltjesBoundaryWeight {M : ℕ} {a γ : Fin M → ℝ} {x : ℝ}
     (hx : ∀ k, x ≠ a k) : HasDerivAt (stieltjesBoundaryWeight a γ)
       (stieltjesBoundaryWeight a γ x * ∑ k, γ k / (x - a k)) x := by

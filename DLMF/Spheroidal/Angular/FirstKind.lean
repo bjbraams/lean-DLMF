@@ -1066,6 +1066,7 @@ private def angularLegendreBasis (m : ℕ) : HilbertBasis ℕ ℝ AngularL2 :=
     have h0 : ⇑(0 : AngularL2) =ᵐ[angularMeasure] (0 : ℝ → ℝ) := Lp.coeFn_zero ℝ 2 angularMeasure
     exact Lp.ext (hz.trans h0.symm))
 
+/-- The Legendre basis consists of the zero-parameter angular modes. -/
 private theorem angularLegendreBasis_apply (m j : ℕ) :
     angularLegendreBasis m j = angularMode m 0 j := by
   simp [angularLegendreBasis]
@@ -1167,6 +1168,7 @@ private theorem abs_inner_angularMode_cross_le (m k j : ℕ) (t : ℝ) (hk : 0 <
 private def signedAngularMode (m : ℕ) (t : ℝ) (j : ℕ) : AngularL2 :=
   positiveInnerSign ⟪angularLegendreBasis m j, angularMode m t j⟫_ℝ • angularMode m t j
 
+/-- Sign changes preserve orthonormality of the angular modes. -/
 private theorem orthonormal_signedAngularMode (m : ℕ) (t : ℝ) :
     Orthonormal ℝ (signedAngularMode m t) := by
   classical
@@ -1241,6 +1243,7 @@ private def angularHilbertBasis (m : ℕ) (t : ℝ) : HilbertBasis ℕ ℝ Angul
       real_inner_smul_left, hinner, mul_zero]
     simp)
 
+/-- The angular Hilbert basis evaluates to the chosen mode. -/
 private theorem angularHilbertBasis_apply (m : ℕ) (t : ℝ) (k : ℕ) :
     angularHilbertBasis m t k = angularMode m t k := by
   simp [angularHilbertBasis]
@@ -1314,7 +1317,8 @@ theorem tendsto_spheroidalExpansion_L2 (m : ℕ) (γ2 : ℝ) {f : ℝ → ℝ}
 private lemma continuous_re_ferrersPNat (n m : ℕ) :
     Continuous (fun x : ℝ => (DLMF.Legendre.ferrersPNat n m x).re) := by
   have hi : Continuous (iteratedDeriv m (DLMF.OrthogonalPolynomials.legendrePolynomialP n)) :=
-    ContDiff.continuous_iteratedDeriv' m (DLMF.Legendre.differentiable_legendrePolynomialP n).contDiff
+    ContDiff.continuous_iteratedDeriv' m
+      (DLMF.Legendre.differentiable_legendrePolynomialP n).contDiff
   have hc : Continuous (fun x : ℝ => (Real.sqrt (1 - x ^ 2) : ℂ)) :=
     Complex.continuous_ofReal.comp (Real.continuous_sqrt.comp (by fun_prop))
   have he : Continuous (fun x : ℝ => DLMF.Legendre.ferrersPNat n m x) := by

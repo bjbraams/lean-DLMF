@@ -607,6 +607,7 @@ private theorem norm_le_norm_add_ofReal {z : ℂ} (hre : 0 ≤ z.re) {t : ℝ} (
   simp only [add_re, ofReal_re, add_im, ofReal_im, add_zero]
   nlinarith
 
+/-- Bound the digamma remainder after subtracting the principal logarithm. -/
 private theorem norm_digamma_sub_log_le {z : ℂ} (hre : 1 ≤ z.re) :
     ‖Complex.digamma z - log z‖ ≤ 1 / (2 * ‖z‖) + 1 / (4 * ‖z‖) := by
   have hz : z ∈ slitPlane := mem_slitPlane_iff.2 (Or.inl (by linarith))

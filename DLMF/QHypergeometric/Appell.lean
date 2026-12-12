@@ -116,7 +116,7 @@ theorem summable_qAppell (a ap b bp c cp q x y : ℂ) (hq : ‖q‖<1)
       _ = _ := by ring
 
 /-- Summability of the transformed double series in `qAppell2_transformation`. -/
-private lemma qAppell2_transformation_summable {a b bp c cp q x y : ℂ} (hq : ‖q‖<1) (hb : ‖b‖<1)
+private lemma summable_qAppell2_transformation {a b bp c cp q x y : ℂ} (hq : ‖q‖<1) (hb : ‖b‖<1)
     (hy : ‖y‖<1) (hcpr : ∀ k : ℕ, cp*q^k ≠ 1) (haxr : ∀ k : ℕ, a*x*q^k ≠ 1) :
     Summable (fun p : ℕ × ℕ => qPochhammerList [a,bp] q p.1 * qPochhammerList [c/b,x] q p.2 *
             b^p.2 * y^p.1 /
@@ -139,7 +139,7 @@ private lemma qAppell2_transformation_summable {a b bp c cp q x y : ℂ} (hq : �
     _ = _ := by ring
 
 /-- Summability of the transformed double series in `qAppell3_transformation`. -/
-private lemma qAppell3_transformation_summable {a ap b bp c q x y : ℂ} (hq : ‖q‖<1) (ha : ‖a‖<1)
+private lemma summable_qAppell3_transformation {a ap b bp c q x y : ℂ} (hq : ‖q‖<1) (ha : ‖a‖<1)
     (hy : ‖y‖<1) (hcar : ∀ k : ℕ, c/a*q^k ≠ 1) (hbxr : ∀ k : ℕ, b*x*q^k ≠ 1) :
     Summable (fun p : ℕ × ℕ => qPochhammerList [ap,bp] q p.1 * qPochhammer x q p.2 *
             qPochhammer (c/a) q (p.1+p.2) * a^p.2 * y^p.1 /
@@ -183,7 +183,7 @@ theorem qAppell2_transformation (a b bp c cp q x y : ℂ)
             b^p.2 * y^p.1 /
             (qPochhammerList [q,cp] q p.1 * qPochhammer q q p.2 *
               qPochhammer (a*x) q (p.1+p.2)) with hUdef
-  have hU : Summable U := qAppell2_transformation_summable hq hb hy hcpr haxr
+  have hU : Summable U := summable_qAppell2_transformation hq hb hy hcpr haxr
   -- inner sums by Heine
   have hinner : ∀ n : ℕ, ∑' m : ℕ, qAppell2Term a b bp c cp q x y (m, n) =
       qPochhammerListInf [b,a*x] q / qPochhammerListInf [c,x] q * ∑' j : ℕ, U (n, j) := by
@@ -256,7 +256,7 @@ theorem qAppell3_transformation (a ap b bp c q x y : ℂ)
   set U : ℕ × ℕ → ℂ := fun p => qPochhammerList [ap,bp] q p.1 * qPochhammer x q p.2 *
             qPochhammer (c/a) q (p.1+p.2) * a^p.2 * y^p.1 /
             (qPochhammerList [q,c/a] q p.1 * qPochhammerList [q,b*x] q p.2) with hUdef
-  have hU : Summable U := qAppell3_transformation_summable hq ha hy hcar hbxr
+  have hU : Summable U := summable_qAppell3_transformation hq ha hy hcar hbxr
   have hinner : ∀ n : ℕ, ∑' m : ℕ, qAppell3Term a ap b bp c q x y (m, n) =
       qPochhammerListInf [a,b*x] q / qPochhammerListInf [c,x] q * ∑' j : ℕ, U (n, j) := by
     intro n

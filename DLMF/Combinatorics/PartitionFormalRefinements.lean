@@ -49,9 +49,11 @@ theorem partitionCountExactGapLargest_def (k l m j n : ℕ) :
       #{p : n.Partition | p.parts.card = m ∧ PartsDifferAtLeast k p ∧
         (∀ a ∈ p.parts, l ≤ a) ∧ p.parts.sup = j} := rfl
 
+/-- Count of partitions with bounded length and prescribed largest part. -/
 private def partitionCountAtMostPartsLargest (m j n : ℕ) : ℕ :=
   #{p : n.Partition | p.parts.card ≤ m ∧ p.parts.sup = j}
 
+/-- A nonzero maximum of a natural multiset occurs in it. -/
 private lemma multiset_sup_mem_of_ne_zero (s : Multiset ℕ) (h : s.sup ≠ 0) : s.sup ∈ s := by
   induction s using Multiset.induction_on with
   | empty => simp at h
@@ -64,6 +66,7 @@ private lemma multiset_sup_mem_of_ne_zero (s : Multiset ℕ) (h : s.sup ≠ 0) :
       rw [sup_eq_right.mpr has] at h ⊢
       exact Multiset.mem_cons_of_mem (ih h)
 
+/-- The maximum part vanishes precisely for an empty partition. -/
 private lemma partition_parts_sup_eq_zero {n : ℕ} (p : n.Partition) :
     p.parts.sup = 0 ↔ p.parts = 0 := by
   constructor
@@ -76,6 +79,7 @@ private lemma partition_parts_sup_eq_zero {n : ℕ} (p : n.Partition) :
   · rintro h
     simp [h]
 
+/-- Boundary count for largest part zero. -/
 private lemma partitionCountAtMostPartsLargest_right_zero (m n : ℕ) :
     partitionCountAtMostPartsLargest m 0 n = if n = 0 then 1 else 0 := by
   rw [← partitionCountAtMostParts_zero_left]
@@ -85,6 +89,7 @@ private lemma partitionCountAtMostPartsLargest_right_zero (m n : ℕ) :
   simp only [partition_parts_sup_eq_zero, Nat.le_zero, Multiset.card_eq_zero]
   exact ⟨And.right, fun h => ⟨by simp [h], h⟩⟩
 
+/-- Boundary count for zero permitted length. -/
 private lemma partitionCountAtMostPartsLargest_left_zero (j n : ℕ) :
     partitionCountAtMostPartsLargest 0 j n = if j = 0 ∧ n = 0 then 1 else 0 := by
   by_cases hj : j = 0
@@ -96,6 +101,7 @@ private lemma partitionCountAtMostPartsLargest_left_zero (j n : ℕ) :
     have hz : p.parts = 0 := Multiset.card_eq_zero.mp (Nat.le_zero.mp h)
     exact hj (by simpa [hz] using hsup.symm)
 
+/-- Recurrence lowering the length bound or largest part. -/
 private lemma partitionCountAtMostPartsLargest_succ_succ (m j n : ℕ) :
     partitionCountAtMostPartsLargest (m + 1) (j + 1) n =
       if j + 1 ≤ n then partitionCountBoxed m (j + 1) (n - (j + 1)) else 0 := by
@@ -135,6 +141,7 @@ private lemma partitionCountAtMostPartsLargest_succ_succ (m j n : ℕ) :
     rintro p - ⟨_, hp⟩
     exact h (Nat.Partition.le_of_mem_parts (hm p hp))
 
+/-- Generating series for one fixed largest part under a length bound. -/
 private lemma hasSum_partitionCountAtMostPartsLargest_row (q : ℂ) (m j : ℕ) :
     HasSum (fun n : ℕ => (partitionCountAtMostPartsLargest (m + 1) j n : ℂ) * q ^ n)
       (q ^ j * qBinom q (m + j) j) := by
@@ -160,6 +167,7 @@ private lemma hasSum_partitionCountAtMostPartsLargest_row (q : ℂ) (m j : ℕ) 
       Nat.add_sub_cancel, pow_add]
     ring
 
+/-- Bivariate generating series tracking the largest part and size. -/
 private lemma hasSum_partitionCountAtMostPartsLargest {q z : ℂ} (hq : ‖q‖ < 1)
     (hzq : ‖z * q‖ < 1) (m : ℕ) :
     HasSum (fun jn : ℕ × ℕ =>
@@ -208,6 +216,7 @@ private lemma hasSum_partitionCountAtMostPartsLargest {q z : ℂ} (hq : ‖q‖ 
     have hT := hF.hasSum.prod_fiberwise (fun j => hrow (x := q) (y := z) j)
     exact hT.unique hS ▸ hF.hasSum
 
+/-- Removing a staircase expresses the gap count by a bounded partition count. -/
 private lemma partitionCountExactGapLargest_eq (k l m j n : ℕ) (hl : 1 ≤ l) :
     let d := k * m.choose 2 + l * m
     let b := if m = 0 then 0 else k * (m - 1) + l
@@ -239,6 +248,7 @@ private lemma partitionCountExactGapLargest_eq (k l m j n : ℕ) (hl : 1 ≤ l) 
       omega
   · rw [ite_eq_right hd, ite_eq_right (fun h : d ≤ n ∧ b ≤ j => hd h.1)]
 
+/-- Generating series for gaps with the largest part marked. -/
 private lemma hasSum_partitionCountExactGapLargest {q z : ℂ} (hq : ‖q‖ < 1)
     (hzq : ‖z * q‖ < 1) (k l m : ℕ) (hl : 1 ≤ l) :
     HasSum (fun jn : ℕ × ℕ =>
@@ -318,13 +328,16 @@ section
 local instance : TopologicalSpace (Polynomial ℤ) := ⊥
 local instance : DiscreteTopology (Polynomial ℤ) := ⟨rfl⟩
 
+/-- Monomial marking multiplicity with optional restriction to distinct parts. -/
 private def lengthCharacter (distinct : Bool) (_i c : ℕ) : Polynomial ℤ :=
   if distinct = true ∧ c ≠ 1 then 0 else Polynomial.X ^ c
 
+/-- Local power-series factor recording the number of copies of a part. -/
 private def lengthFactor (distinct : Bool) (j : ℕ) : PowerSeries (Polynomial ℤ) :=
   if distinct = true then 1 + C Polynomial.X * X ^ (j + 1)
   else invOfUnit (1 - C Polynomial.X * X ^ (j + 1)) 1
 
+/-- Expansion of the local factor by multiplicity. -/
 private lemma lengthFactor_eq (distinct : Bool) (j : ℕ) :
     lengthFactor distinct j = 1 + ∑' c : ℕ,
       C (lengthCharacter distinct (j + 1) (c + 1)) * X ^ ((j + 1) * (c + 1)) := by
@@ -356,6 +369,7 @@ private lemma lengthFactor_eq (distinct : Bool) (j : ℕ) :
     rw [tsum_eq_single 0 h]
     simp [lengthFactor, lengthCharacter]
 
+/-- Coefficient bound for factors above the truncation index. -/
 private lemma coeff_lengthFactor_of_le (b : Bool) {n j m : ℕ} (hj : n ≤ j)
     (hm : m ≤ n) : coeff m (lengthFactor b j) = coeff m (1 : PowerSeries (Polynomial ℤ)) := by
   have H : Summable (fun c : ℕ =>
@@ -370,6 +384,7 @@ private lemma coeff_lengthFactor_of_le (b : Bool) {n j m : ℕ} (hj : n ≤ j)
     simp [coeff_X_pow, hne]
   simp_rw [he, tsum_zero, add_zero]
 
+/-- A sufficiently long finite product determines the required coefficient. -/
 private lemma coeff_lengthFactor_prod (b : Bool) (n : ℕ) :
     coeff n (∏ j : Fin n, lengthFactor b j.val) =
       coeff n (Nat.Partition.genFun (lengthCharacter b)) := by
@@ -400,6 +415,7 @@ private lemma coeff_lengthFactor_prod (b : Bool) (n : ℕ) :
   rw [Fin.prod_univ_eq_prod_range]
   exact tendsto_nhds_unique (tendsto_atTop_of_eventually_const (i₀ := n) he) hc
 
+/-- Unit separation of parts is equivalent to distinctness. -/
 private lemma partsDiffer_one_iff {n : ℕ} (p : n.Partition) :
     PartsDifferAtLeast 1 p ↔ p.parts.Nodup := by
   constructor
@@ -422,6 +438,7 @@ private lemma partsDiffer_one_iff {n : ℕ} (p : n.Partition) :
       omega
     omega
 
+/-- Product of length characters evaluates to the length monomial for allowed partitions. -/
 private lemma partition_lengthCharacter_prod (b : Bool) {n : ℕ} (p : n.Partition) :
     p.parts.toFinsupp.prod (lengthCharacter b) =
       if PartsDifferAtLeast (if b = true then 1 else 0) p then
@@ -448,6 +465,7 @@ private lemma partition_lengthCharacter_prod (b : Bool) {n : ℕ} (p : n.Partiti
       refine prod_eq_zero (Multiset.mem_toFinset.mpr hpos) ?_
       simp [lengthCharacter, show p.parts.count i ≠ 1 by omega]
 
+/-- Length-refined coefficient of the partition generating function. -/
 private lemma coeff_length_genFun (b : Bool) (n : ℕ) :
     coeff n (Nat.Partition.genFun (lengthCharacter b)) =
       ∑ m ∈ range (n + 1),

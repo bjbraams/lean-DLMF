@@ -44,10 +44,12 @@ theorem bbpSeries_def (a : ℤ) (h n : ℕ) (b : ℕ → ℂ) :
     bbpSeries a h n b = ∑' k : ℕ, (a : ℂ) ^ (-(k : ℤ)) *
       ∑ l ∈ Icc 1 (h - 1), b l / ((h * k + l : ℕ) : ℂ) ^ n := rfl
 
+/-- Control the absolute radix by its complex norm. -/
 private theorem abs_radix_bound {a : ℤ} (ha : 2 ≤ |a|) : 2 ≤ ‖(a : ℂ)‖ := by
   rw [Complex.norm_intCast]
   exact_mod_cast ha
 
+/-- The reciprocal of an admissible radix lies in the open unit disk. -/
 private theorem norm_inv_radix_lt_one {a : ℤ} (ha : 2 ≤ |a|) : ‖(a : ℂ)⁻¹‖ < 1 := by
   rw [norm_inv]
   exact inv_lt_one_of_one_lt₀ (lt_of_lt_of_le one_lt_two (abs_radix_bound ha))
@@ -80,6 +82,7 @@ theorem summable_bbpSeries {a : ℤ} (ha : 2 ≤ |a|) {h n : ℕ}
   rw [norm_div, norm_pow, Complex.norm_natCast]
   exact div_le_self (norm_nonneg _) (hm.trans hp)
 
+/-- Evaluate a logarithmic moment by a factorial divided by a power. -/
 private theorem logarithmicMoment {m : ℕ} (hm : 0 < m) (p : ℕ) :
     IntervalIntegrable (fun x : ℝ => (x : ℂ) ^ (m - 1) * (Real.log x : ℂ) ^ p)
       volume 0 1 ∧

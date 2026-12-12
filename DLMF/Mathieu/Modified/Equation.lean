@@ -252,6 +252,7 @@ These two shifts cancel in the leading Hankel term. The logarithmic change from
 -/
 namespace HankelExpansion
 
+/-- Positive scaling identifies the exponential Bessel J solution with its logarithmic branch. -/
 private theorem besselJExp_eq_besselJOnLog {h : ℝ} (hh : 0 < h) (μ z : ℂ) :
     besselJExp μ h z = DLMF.Bessel.besselJOnLog μ ((Real.log h : ℂ) + z) := by
   have hh2 : 0 < h / 2 := div_pos hh (by norm_num)
@@ -262,6 +263,7 @@ private theorem besselJExp_eq_besselJOnLog {h : ℝ} (hh : 0 < h) (μ z : ℂ) :
     Real.log_div hh.ne' (by norm_num), Complex.ofReal_sub, ← Complex.exp_add]
   congr 2 <;> ring
 
+/-- Positive scaling identifies the exponential Bessel Y solution with its logarithmic branch. -/
 private theorem besselYExp_eq_besselYOnLog {h : ℝ} (hh : 0 < h) (μ z : ℂ) :
     besselYExp μ h z = DLMF.Bessel.besselYOnLog μ ((Real.log h : ℂ) + z) := by
   rw [besselYExp_def]
@@ -271,13 +273,17 @@ private theorem besselYExp_eq_besselYOnLog {h : ℝ} (hh : 0 < h) (μ z : ℂ) :
   · rw [ite_eq_right hm, (DLMF.Bessel.besselYOnLog_def _ _).2 (not_exists.mp hm)]
     simp only [besselJExp_eq_besselJOnLog hh]
 
+/-- The sign distinguishing the two outgoing and incoming Hankel phases. -/
 private def sign (first : Bool) : ℝ := if first then 1 else -1
 
+/-- The third or fourth cylinder solution according to the Hankel branch. -/
 private def kind (first : Bool) : ℕ := if first then 3 else 4
 
+/-- The logarithmic Hankel sector at large real part with angular margin δ. -/
 private def sector (first : Bool) (δ : ℝ) : Filter ℂ :=
   reAtTopStrip (sign first * π / 2 - 3 * π / 2 + δ) (sign first * π / 2 + 3 * π / 2 - δ)
 
+/-- Increasing the angular margin restricts the Hankel sector. -/
 private theorem sector_mono (first : Bool) {δ ε : ℝ} (h : ε ≤ δ) :
     sector first δ ≤ sector first ε := by
   apply inf_le_inf_left
@@ -287,19 +293,25 @@ private theorem sector_mono (first : Bool) {δ ε : ℝ} (h : ε ≤ δ) :
   change _ ≤ z.im ∧ z.im ≤ _ at hz
   constructor <;> linarith [hz.1, hz.2]
 
+/-- The real coordinate tends to infinity along the strip filter. -/
 private theorem tendsto_re_reAtTopStrip (a b : ℝ) :
     Tendsto Complex.re (reAtTopStrip a b) atTop := by
   have hr : Tendsto Complex.re (comap Complex.re atTop) atTop := Filter.map_comap_le
   exact hr.mono_left inf_le_left
 
+/-- The imaginary coordinate eventually lies between the strip boundaries. -/
 private theorem eventually_im_reAtTopStrip (a b : ℝ) :
     ∀ᶠ z in reAtTopStrip a b, a ≤ z.im ∧ z.im ≤ b :=
   Filter.Eventually.filter_mono inf_le_right (Filter.eventually_principal.mpr fun _ hz => hz)
 
+/-- The logarithmic correction replacing the dominant exponential by twice the hyperbolic cosine.
+-/
 private def coshCorrection (z : ℂ) : ℂ := Complex.log (1 + Complex.exp (-2 * z))
 
+/-- The logarithmic argument for a cylinder function at h times the exponential. -/
 private def cylinderLog (h : ℝ) (z : ℂ) : ℂ := (Real.log h : ℂ) + z
 
+/-- The exponential of minus twice the argument vanishes as its real part grows. -/
 private theorem tendsto_exp_neg_two_mul {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
     Tendsto (fun z : ℂ => Complex.exp (-2 * z)) l (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -310,6 +322,7 @@ private theorem tendsto_exp_neg_two_mul {l : Filter ℂ} (hre : Tendsto Complex.
   norm_num [Complex.mul_re]
   ring
 
+/-- The logarithmic correction vanishes at large real part. -/
 private theorem tendsto_coshCorrection {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
     Tendsto coshCorrection l (𝓝 0) := by
   have he : Tendsto (fun z : ℂ => 1 + exp (-2 * z)) l (𝓝 1) := by
@@ -317,10 +330,12 @@ private theorem tendsto_coshCorrection {l : Filter ℂ} (hre : Tendsto Complex.r
   change Tendsto (fun z : ℂ => Complex.log (1 + Complex.exp (-2 * z))) l (𝓝 0)
   simpa only [Complex.log_one] using he.clog Complex.one_mem_slitPlane
 
+/-- Exponentiation of the cylinder argument restores the positive scale factor. -/
 private theorem exp_cylinderLog {h : ℝ} (hh : 0 < h) (z : ℂ) :
     exp (cylinderLog h z) = h * exp z := by
   rw [cylinderLog, Complex.exp_add, ← Complex.ofReal_exp, Real.exp_log hh]
 
+/-- The corrected logarithm exponentiates to twice the scaled hyperbolic cosine. -/
 private theorem exp_cylinderLog_add_coshCorrection {h : ℝ} (hh : 0 < h) {z : ℂ} (hz : 0 < z.re) :
     exp (cylinderLog h z + coshCorrection z) = 2 * h * Complex.cosh z := by
   have he : ‖exp (-2 * z)‖ < 1 := by
@@ -336,6 +351,7 @@ private theorem exp_cylinderLog_add_coshCorrection {h : ℝ} (hh : 0 < h) {z : �
   rw [mul_add, mul_one, mul_assoc (h : ℂ), ← Complex.exp_add, show z + -2 * z = -z by ring]
   ring
 
+/-- A vanishing logarithmic perturbation preserves the Hankel sector with reduced margin. -/
 private theorem tendsto_logSector_of_tendsto_zero {h δ : ℝ} (first : Bool) (hδ : 0 < δ)
     {v : ℂ → ℂ} (hv : Tendsto v (sector first δ) (𝓝 0)) :
     Tendsto (fun z : ℂ => cylinderLog h z + v z)
@@ -371,10 +387,12 @@ private theorem tendsto_logSector_of_tendsto_zero {h δ : ℝ} (first : Bool) (h
     have hv := abs_le.mp hvz
     constructor <;> linarith [hz.1, hz.2, hv.1, hv.2]
 
+/-- Leading Hankel amplitude and phase in the logarithmic variable. -/
 private def profile (first : Bool) (ν w : ℂ) : ℂ :=
   (Real.sqrt (2 / π) : ℂ) *
     exp (-w / 2 + (sign first : ℂ) * I * (exp w - ν * π / 2 - π / 4))
 
+/-- The profile norm separates algebraic decay from the imaginary phase. -/
 private theorem norm_profile (first : Bool) (ν : ℝ) (w : ℂ) :
     ‖profile first ν w‖ =
       Real.sqrt (2 / π) * Real.exp (-w.re / 2 - sign first * (exp w).im) := by
@@ -382,6 +400,7 @@ private theorem norm_profile (first : Bool) (ν : ℝ) (w : ℂ) :
   congr 2
   simp [Complex.add_re, Complex.mul_re, Complex.mul_im, sub_eq_add_neg]
 
+/-- An even order shift in the profile is compensated by the alternating sign. -/
 private theorem profile_add_two_mul (first : Bool) (ν w : ℂ) (n : ℤ) :
     (-1 : ℂ) ^ n * profile first (ν + 2 * n) w = profile first ν w := by
   have hphase : exp (-(sign first : ℂ) * I * n * π) = (-1 : ℂ) ^ n := by
@@ -403,6 +422,8 @@ private theorem profile_add_two_mul (first : Bool) (ν w : ℂ) (n : ℤ) :
     (Real.sqrt (2 / π) : ℂ) * exp (-w / 2 + (sign first : ℂ) * I *
       (exp w - ν * π / 2 - π / 4)) * hsq
 
+/-- The third and fourth exponential cylinders use the corresponding logarithmic Hankel branches.
+-/
 private theorem mathieuCylExp_eq_logarithmic {h : ℝ} (hh : 0 < h) (first : Bool) (ν z : ℂ) :
     mathieuCylExp (kind first) ν h z =
       (if first then DLMF.Bessel.hankelH1OnLog else DLMF.Bessel.hankelH2OnLog) ν
@@ -411,6 +432,8 @@ private theorem mathieuCylExp_eq_logarithmic {h : ℝ} (hh : 0 < h) (first : Boo
     DLMF.Bessel.hankelH2OnLog_def, besselJExp_eq_besselJOnLog hh,
     besselYExp_eq_besselYOnLog hh, cylinderLog]
 
+/-- A vanishing perturbation preserves the exponential decay order of the inverse cylinder
+argument. -/
 private theorem isBigO_exp_neg_cylinderLog_of_tendsto_zero {l : Filter ℂ} {h : ℝ}
     {v : ℂ → ℂ} (hv : Tendsto v l (𝓝 0)) :
     (fun z => exp (-(cylinderLog h z + v z))) =O[l] (fun z => Real.exp (-z.re)) := by
@@ -422,6 +445,7 @@ private theorem isBigO_exp_neg_cylinderLog_of_tendsto_zero {l : Filter ℂ} {h :
   simp only [neg_re, cylinderLog, add_re, ofReal_re]
   linarith [neg_abs_le (v z).re]
 
+/-- The exponential cylinder differs from its Hankel profile by a relative exponential error. -/
 private theorem mathieuCylExp_sub_profile_isBigO {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ)
     (hδπ : δ / 2 < 3 * π / 2) (first : Bool) (ν : ℂ) {v : ℂ → ℂ}
     (hv : Tendsto v (sector first δ) (𝓝 0)) :
@@ -458,6 +482,7 @@ private theorem mathieuCylExp_sub_profile_isBigO {h δ : ℝ} (hh : 0 < h) (hδ 
     Complex.isBigO_ofReal_right.mpr (isBigO_exp_neg_cylinderLog_of_tendsto_zero (h := h) hv)
   exact herror.trans <| (isBigO_refl (fun z => profile first ν (w z)) (sector first δ)).mul he
 
+/-- The logarithmic correction is O(exp(-Re z)) at large real part. -/
 private theorem isBigO_coshCorrection {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
     coshCorrection =O[l] (fun z => (Real.exp (-z.re) : ℂ)) := by
   refine IsBigO.of_bound (3 / 2) ?_
@@ -470,6 +495,7 @@ private theorem isBigO_coshCorrection {l : Filter ℂ} (hre : Tendsto Complex.re
   norm_num [Complex.mul_re]
   linarith
 
+/-- Replacing the logarithm by its corrected value gives a lower-order profile error. -/
 private theorem profile_add_coshCorrection_sub_isBigO {l : Filter ℂ}
     (hre : Tendsto Complex.re l atTop)
     {h : ℝ} (hh : 0 < h) (first : Bool) (ν : ℂ) :
@@ -511,6 +537,7 @@ private theorem profile_add_coshCorrection_sub_isBigO {l : Filter ℂ}
   simp only [Function.comp_apply, hp]
   ring
 
+/-- The inverse real exponential is negligible against a constant at large real part. -/
 private theorem isLittleO_exp_neg_re {l : Filter ℂ} (hre : Tendsto Complex.re l atTop) :
     (fun z => (Real.exp (-z.re) : ℂ)) =o[l] (fun _ => (1 : ℂ)) := by
   apply (isLittleO_one_iff ℂ).mpr
@@ -518,6 +545,7 @@ private theorem isLittleO_exp_neg_re {l : Filter ℂ} (hre : Tendsto Complex.re 
   simpa only [Complex.norm_of_nonneg (Real.exp_pos _).le, Function.comp_def] using
     Real.tendsto_exp_neg_atTop_nhds_zero.comp hre
 
+/-- The decaying real exponential is controlled by the reciprocal hyperbolic cosine. -/
 private theorem isBigO_exp_neg_re_inv_cosh {l : Filter ℂ} (hre : Tendsto Complex.re l atTop)
     {h : ℝ} (hh : 0 < h) :
     (fun z => (Real.exp (-z.re) : ℂ)) =O[l] (fun z => (Complex.cosh z)⁻¹) := by
@@ -532,6 +560,7 @@ private theorem isBigO_exp_neg_re_inv_cosh {l : Filter ℂ} (hre : Tendsto Compl
     ((Complex.norm_cosh_le_cosh_re z).trans (by simpa only [abs_of_pos hz] using
       (Real.cosh_le_exp_abs z.re)))
 
+/-- In the restricted angular range the modified solution has the cylinder comparison estimate. -/
 private theorem modMathieuM_sub_mathieuCylCosh_isBigO_profile_of_lt
     {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (hδπ : δ / 2 < 3 * π / 2) (first : Bool) (ν : ℝ) :
     (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
@@ -613,6 +642,8 @@ private theorem modMathieuM_sub_mathieuCylCosh_isBigO_profile_of_lt
   exact ((hM.sub hCosh').congr_left (fun z => by ring)).trans
     (hP_of_Q.mul (isBigO_exp_neg_re_inv_cosh hre hh))
 
+/-- The modified solution has the cylinder comparison estimate on each admissible closed sector.
+-/
 private theorem modMathieuM_sub_mathieuCylCosh_isBigO_profile
     {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (first : Bool) (ν : ℝ) :
     (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
@@ -627,6 +658,7 @@ private theorem modMathieuM_sub_mathieuCylCosh_isBigO_profile
     hb.2.mono (sector_mono first (min_le_left _ _))⟩
 
 
+/-- The principal strip with angular margin lies inside both Hankel sectors. -/
 private theorem principal_strip_le_sector (first : Bool) (δ : ℝ) :
     reAtTopStrip (-π + δ) (π - δ) ≤ sector first δ := by
   apply inf_le_inf_left
@@ -637,6 +669,7 @@ private theorem principal_strip_le_sector (first : Bool) (δ : ℝ) :
   cases first <;> simp only [sign, Bool.false_eq_true, ↓reduceIte] <;>
     constructor <;> nlinarith [hz.1, hz.2, Real.pi_pos]
 
+/-- The profile divided by cosh obeys the absolute Hankel error bound. -/
 private theorem isBigO_profile_inv_cosh {h δ ν : ℝ} (hh : 0 < h) (first : Bool) :
     (fun z => profile first ν (cylinderLog h z + coshCorrection z) * (Complex.cosh z)⁻¹)
       =O[sector first δ] (fun z => Real.exp |(2 * h * Complex.cosh z).im| *
@@ -679,12 +712,14 @@ private theorem isBigO_profile_inv_cosh {h δ ν : ℝ} (hh : 0 < h) (first : Bo
       rw [hsum]
       gcongr
 
+/-- Relative Hankel error bounded by the reciprocal hyperbolic cosine. -/
 private theorem hankel_relative {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (first : Bool) (ν : ℝ) :
     (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
       =O[sector first δ] (fun z => mathieuCylCosh (kind first) ν h z * (Complex.cosh z)⁻¹) := by
   have H := modMathieuM_sub_mathieuCylCosh_isBigO_profile hh hδ first ν
   exact H.1.trans (H.2.mul (isBigO_refl _ _))
 
+/-- Absolute Hankel error with exponential phase and inverse three-halves decay. -/
 private theorem hankel_absolute {h δ : ℝ} (hh : 0 < h) (hδ : 0 < δ) (first : Bool) (ν : ℝ) :
     (fun z => modMathieuM (kind first) ν z h - mathieuCylCosh (kind first) ν h z)
       =O[reAtTopStrip (-π + δ) (π - δ)] (fun z => Real.exp |(2 * h * Complex.cosh z).im| *

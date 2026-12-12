@@ -290,7 +290,7 @@ theorem ScorerZeros.gi_signs (M : ℝ) (σ : ℝ) (hσ : σ = 0 ∨ σ = π) :
   obtain ⟨y, hy, hyA⟩ := ((tendsto_airyPhase_atBot.eventually
     (eventually_ge_atTop (m * (2 * π) + π))).and (eventually_lt_atBot A)).exists
   have hσ0 : 0 ≤ σ ∧ σ ≤ π := by rcases hσ with rfl | rfl <;> constructor <;> linarith
-  obtain ⟨x, hx, hxθ⟩ := intermediate_value_Icc' hyA.le airyPhase_continuous.continuousOn
+  obtain ⟨x, hx, hxθ⟩ := intermediate_value_Icc' hyA.le continuous_airyPhase.continuousOn
     (show m * (2 * π) + σ ∈ Icc (airyPhase A) (airyPhase y) from
       ⟨by linarith, by linarith⟩)
   refine ⟨x, ?_, ?_, ?_⟩

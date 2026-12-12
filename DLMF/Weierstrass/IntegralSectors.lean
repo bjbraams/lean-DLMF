@@ -32,18 +32,24 @@ open Complex Function MeasureTheory Set
 
 namespace DLMF.Weierstrass.IntegralRepresentation
 
+/-- Parity and two natural coordinates parametrizing an open lattice wedge. -/
 private abbrev WedgeIndex := Fin 2 × (ℕ × ℕ)
 
+/-- Lattice point in the wedge strictly about the positive horizontal axis. -/
 private def horizontalPoint (u : WedgeIndex) : ℤ × ℤ :=
   ((u.2.1 : ℤ) + (u.2.2 : ℤ) + 1 + (u.1.val : ℤ), (u.2.1 : ℤ) - (u.2.2 : ℤ))
 
+/-- Lattice point obtained by interchanging horizontal and vertical coordinates. -/
 private def verticalPoint (u : WedgeIndex) : ℤ × ℤ := (horizontalPoint u).swap
 
+/-- Nonzero point on the positive diagonal ray. -/
 private def plusDiagonal (n : ℕ) : ℤ × ℤ := ((n : ℤ) + 1, (n : ℤ) + 1)
 
+/-- Nonzero point on the descending diagonal with positive first coordinate. -/
 private def minusDiagonal (n : ℕ) : ℤ × ℤ := ((n : ℤ) + 1, -((n : ℤ) + 1))
 
-private theorem horizontalPoint_injective : Injective horizontalPoint := by
+/-- Uniqueness of the horizontal wedge coordinates. -/
+private theorem injective_horizontalPoint : Injective horizontalPoint := by
   rintro ⟨i, j, k⟩ ⟨i', j', k'⟩ h
   have h₁ := congrArg Prod.fst h
   have h₂ := congrArg Prod.snd h
@@ -55,12 +61,14 @@ private theorem horizontalPoint_injective : Injective horizontalPoint := by
   have hk : k = k' := by omega
   rw [hI, hj, hk]
 
+/-- The horizontal coordinate strictly dominates the absolute vertical coordinate. -/
 private theorem horizontalPoint_bounds (u : WedgeIndex) :
     |(horizontalPoint u).2| < (horizontalPoint u).1 := by
   rw [abs_lt]
   simp only [horizontalPoint]
   constructor <;> omega
 
+/-- Recover wedge coordinates from strict horizontal dominance. -/
 private theorem eq_horizontalPoint_of_abs_lt {m n : ℤ} (h : |n| < m) :
     ∃ u, horizontalPoint u = (m, n) := by
   obtain ⟨h₁, h₂⟩ := abs_lt.mp h
@@ -75,9 +83,11 @@ private theorem eq_horizontalPoint_of_abs_lt {m n : ℤ} (h : |n| < m) :
   simp only [horizontalPoint, Int.toNat_of_nonneg hJ, Int.toNat_of_nonneg hK]
   apply Prod.ext <;> dsimp only [J, K, i] <;> split_ifs <;> norm_num <;> omega
 
+/-- The dominant coordinate is positive, breaking ties in favor of the first. -/
 private def IsPositiveSector (u : ℤ × ℤ) : Prop :=
   if |u.2| ≤ |u.1| then 0 < u.1 else 0 < u.2
 
+/-- Classify a positive representative by its dominant coordinate. -/
 private theorem isPositiveSector_cases {u : ℤ × ℤ} (hu : IsPositiveSector u) :
     |u.2| < u.1 ∨ |u.1| < u.2 ∨ (0 < u.1 ∧ u.2 = u.1) ∨ (0 < u.1 ∧ u.2 = -u.1) := by
   unfold IsPositiveSector at hu
@@ -91,31 +101,37 @@ private theorem isPositiveSector_cases {u : ℤ × ℤ} (hu : IsPositiveSector u
   · rw [← abs_of_pos hu]
     exact Or.inr (Or.inl (lt_of_not_ge h))
 
+/-- Horizontal wedge points are positive representatives. -/
 private theorem isPositiveSector_horizontal (u : WedgeIndex) :
     IsPositiveSector (horizontalPoint u) := by
   have h := horizontalPoint_bounds u
   have hm := (abs_nonneg _).trans_lt h
   simp [IsPositiveSector, abs_of_pos hm, h.le, hm]
 
+/-- Vertical wedge points are positive representatives. -/
 private theorem isPositiveSector_vertical (u : WedgeIndex) :
     IsPositiveSector (verticalPoint u) := by
   have h := horizontalPoint_bounds u
   have hm := (abs_nonneg _).trans_lt h
   simp [IsPositiveSector, verticalPoint, abs_of_pos hm, h.not_ge, hm]
 
+/-- Points of the rising diagonal ray are positive representatives. -/
 private theorem isPositiveSector_plusDiagonal (n : ℕ) :
     IsPositiveSector (plusDiagonal n) := by
   simp [IsPositiveSector, plusDiagonal]
 
+/-- Points of the descending diagonal ray are positive representatives. -/
 private theorem isPositiveSector_minusDiagonal (n : ℕ) :
     IsPositiveSector (minusDiagonal n) := by
   change (if |(-((n : ℤ) + 1))| ≤ |(n : ℤ) + 1| then 0 < (n : ℤ) + 1 else _)
   rw [abs_neg, ite_eq_left le_rfl]
   omega
 
+/-- The origin lies outside the positive sectors. -/
 private theorem not_isPositiveSector_zero : ¬ IsPositiveSector (0 : ℤ × ℤ) := by
   simp [IsPositiveSector]
 
+/-- A positive representative excludes its negative. -/
 private theorem not_isPositiveSector_neg {u : ℤ × ℤ} (h : IsPositiveSector u) :
     ¬ IsPositiveSector (-u) := by
   rcases u with ⟨m, n⟩
@@ -125,6 +141,7 @@ private theorem not_isPositiveSector_neg {u : ℤ × ℤ} (h : IsPositiveSector 
   · simp only [IsPositiveSector, Prod.fst_neg, Prod.snd_neg, abs_neg, ite_eq_right h'] at h ⊢
     omega
 
+/-- Every nonzero pair has a positive representative up to sign. -/
 private theorem isPositiveSector_or_neg {u : ℤ × ℤ} (hu : u ≠ 0) :
     IsPositiveSector u ∨ IsPositiveSector (-u) := by
   rcases u with ⟨m, n⟩
@@ -141,23 +158,28 @@ private theorem isPositiveSector_or_neg {u : ℤ × ℤ} (hu : u ≠ 0) :
     simp only [IsPositiveSector, Prod.fst_neg, Prod.snd_neg, abs_neg, ite_eq_right h]
     omega
 
+/-- Disjoint union of two wedge indices and two diagonal indices. -/
 private abbrev SectorIndex := (WedgeIndex ⊕ WedgeIndex) ⊕ (ℕ ⊕ ℕ)
 
+/-- Lattice point associated with a positive sector index. -/
 private def sectorPoint : SectorIndex → ℤ × ℤ
   | .inl (.inl u) => horizontalPoint u
   | .inl (.inr u) => verticalPoint u
   | .inr (.inl n) => plusDiagonal n
   | .inr (.inr n) => minusDiagonal n
 
+/-- Classify lattice points by their wedge or diagonal. -/
 private def sectorKind (p : ℤ × ℤ) : Fin 4 :=
   if |p.2| < p.1 then 0 else if |p.1| < p.2 then 1 else if p.2 = p.1 then 2 else 3
 
+/-- Label the four summands of the positive sector index. -/
 private def sectorIndexKind : SectorIndex → Fin 4
   | .inl (.inl _) => 0
   | .inl (.inr _) => 1
   | .inr (.inl _) => 2
   | .inr (.inr _) => 3
 
+/-- The point and its index have the same sector label. -/
 private theorem sectorKind_sectorPoint (p : SectorIndex) :
     sectorKind (sectorPoint p) = sectorIndexKind p := by
   rcases p with (u | u) | (n | n)
@@ -179,6 +201,7 @@ private theorem sectorKind_sectorPoint (p : SectorIndex) :
     · exact (hne hp).elim
     · rfl
 
+/-- All points from the parametrization are positive representatives. -/
 private theorem isPositiveSector_sectorPoint (u : SectorIndex) : IsPositiveSector (sectorPoint
   u) := by
   rcases u with (u | u) | (n | n)
@@ -187,15 +210,16 @@ private theorem isPositiveSector_sectorPoint (u : SectorIndex) : IsPositiveSecto
   · exact isPositiveSector_plusDiagonal n
   · exact isPositiveSector_minusDiagonal n
 
-private theorem sectorPoint_injective : Injective sectorPoint := by
+/-- Positive sector indices determine distinct points. -/
+private theorem injective_sectorPoint : Injective sectorPoint := by
   intro u v h
   have hk := congrArg sectorKind h
   rw [sectorKind_sectorPoint, sectorKind_sectorPoint] at hk
   rcases u with (u | u) | (u | u) <;> rcases v with (v | v) | (v | v) <;>
     simp only [sectorIndexKind] at hk <;> try contradiction
-  · exact congrArg (Sum.inl ∘ Sum.inl) (horizontalPoint_injective h)
+  · exact congrArg (Sum.inl ∘ Sum.inl) (injective_horizontalPoint h)
   · exact congrArg (Sum.inl ∘ Sum.inr)
-      (horizontalPoint_injective (congrArg Prod.swap h))
+      (injective_horizontalPoint (congrArg Prod.swap h))
   · have h₁ := congrArg Prod.fst h
     change (u : ℤ) + 1 = (v : ℤ) + 1 at h₁
     have huv : u = v := by omega
@@ -205,6 +229,7 @@ private theorem sectorPoint_injective : Injective sectorPoint := by
     have huv : u = v := by omega
     rw [huv]
 
+/-- Every positive representative has a sector index. -/
 private theorem eq_sectorPoint_of_isPositiveSector {p : ℤ × ℤ}
     (h : IsPositiveSector p) : ∃ u, sectorPoint u = p := by
   rcases p with ⟨m, n⟩
@@ -224,11 +249,13 @@ private theorem eq_sectorPoint_of_isPositiveSector {p : ℤ × ℤ}
     simp only [sectorPoint, minusDiagonal, Int.toNat_of_nonneg (show 0 ≤ m - 1 by omega)]
     congr <;> omega
 
+/-- Extend the sector parametrization by sign and the origin. -/
 private def fullSectorPoint : Unit ⊕ (SectorIndex × Bool) → ℤ × ℤ
   | .inl _ => 0
   | .inr (p, false) => sectorPoint p
   | .inr (p, true) => -sectorPoint p
 
+/-- The signed sector parametrization covers the lattice exactly once. -/
 private theorem fullSectorPoint_bijective : Bijective fullSectorPoint := by
   have hnz (u : SectorIndex) : sectorPoint u ≠ 0 := by
     intro h
@@ -244,7 +271,7 @@ private theorem fullSectorPoint_bijective : Bijective fullSectorPoint := by
       · exact (hnz a h).elim
       · exact (neg_ne_zero.mpr (hnz a) h).elim
     · cases a₀ <;> cases b₀
-      · exact congrArg (fun p => Sum.inr (p, false)) (sectorPoint_injective h)
+      · exact congrArg (fun p => Sum.inr (p, false)) (injective_sectorPoint h)
       · change sectorPoint a = -sectorPoint b at h
         exact False.elim (not_isPositiveSector_neg (isPositiveSector_sectorPoint b)
           (h ▸ isPositiveSector_sectorPoint a))
@@ -252,7 +279,7 @@ private theorem fullSectorPoint_bijective : Bijective fullSectorPoint := by
         exact False.elim (not_isPositiveSector_neg (isPositiveSector_sectorPoint a)
           (h.symm ▸ isPositiveSector_sectorPoint b))
       · have hab : sectorPoint a = sectorPoint b := neg_injective h
-        exact congrArg (fun p => Sum.inr (p, true)) (sectorPoint_injective hab)
+        exact congrArg (fun p => Sum.inr (p, true)) (injective_sectorPoint hab)
   · intro p
     by_cases hz : p = 0
     · exact ⟨.inl (), hz.symm⟩
@@ -262,10 +289,12 @@ private theorem fullSectorPoint_bijective : Bijective fullSectorPoint := by
     · obtain ⟨i, hi⟩ := eq_sectorPoint_of_isPositiveSector h
       exact ⟨.inr (i, true), by simp only [fullSectorPoint, hi, neg_neg]⟩
 
+/-- Split an absolutely convergent sum over a disjoint union. -/
 private theorem tsum_split_sum {α β : Type*} {f : α ⊕ β → ℂ} (h : Summable f) :
     (∑' u, f u) = (∑' u, f (.inl u)) + (∑' u, f (.inr u)) :=
   Summable.tsum_sum (h.comp_injective Sum.inl_injective) (h.comp_injective Sum.inr_injective)
 
+/-- Decompose a lattice sum into signed sectors. -/
 private theorem tsum_tensor_sectors {f : ℤ × ℤ → ℂ} (hf : Summable f) :
     (∑' p, f p) = f 0 +
       ((∑' u : WedgeIndex, (f (horizontalPoint u) + f (-horizontalPoint u))) +
@@ -296,6 +325,7 @@ private theorem tsum_tensor_sectors {f : ℤ × ℤ → ℂ} (hf : Summable f) :
       simp only [P, sectorPoint]
       abel
 
+/-- Summability of reciprocal powers of shifted natural numbers. -/
 private theorem summable_inv_succ_nat_pow (a : ℕ) (ha : 1 < a) :
     Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ a) := by
   refine ((Real.summable_one_div_nat_pow.2 ha).comp_injective Nat.succ_injective).congr ?_
@@ -303,6 +333,7 @@ private theorem summable_inv_succ_nat_pow (a : ℕ) (ha : 1 < a) :
   change 1 / ((n.succ : ℕ) : ℝ) ^ a = _
   rw [Nat.cast_succ]
 
+/-- Fourth-power summability from linear growth. -/
 private theorem summable_inverse_fourth_of_linear {δ : ℝ} (hδ : 0 < δ)
     {A : ℕ → ℝ} (hA : ∀ n : ℕ, δ * ((n : ℝ) + 1) ≤ A n) :
     Summable (fun n => 1 / (A n) ^ 4) := by
@@ -313,6 +344,7 @@ private theorem summable_inverse_fourth_of_linear {δ : ℝ} (hδ : 0 < δ)
   exact one_div_le_one_div_of_le (by positivity)
     (pow_le_pow_left₀ (by positivity) (hA n) _)
 
+/-- Summability of the product of two shifted reciprocal squares. -/
 private theorem summable_inv_succ_sq_prod :
     Summable (fun u : ℕ × ℕ => (1 / ((u.1 : ℝ) + 1) ^ 2) * (1 / ((u.2 : ℝ) + 1) ^ 2)) := by
   let f (n : ℕ) := 1 / ((n : ℝ) + 1) ^ 2
@@ -321,6 +353,7 @@ private theorem summable_inv_succ_sq_prod :
   change (∀ n, Summable (fun m => f n * f m)) ∧ Summable (fun n => ∑' m, f n * f m)
   exact ⟨fun n => hf.mul_left (f n), (hf.mul_right _).congr (fun n => (tsum_mul_left).symm)⟩
 
+/-- Fourth-power summability on an open wedge. -/
 private theorem summable_inverse_fourth_on_wedge {δ : ℝ} (hδ : 0 < δ)
     {A : Fin 2 × (ℕ × ℕ) → ℝ}
     (hA : ∀ u, δ * (1 + (u.2.1 : ℝ) + (u.2.2 : ℝ)) ≤ A u) :
@@ -346,31 +379,39 @@ private theorem summable_inverse_fourth_on_wedge {δ : ℝ} (hδ : 0 < δ)
     _ ≤ (A (i, p)) ^ 2 * (A (i, p)) ^ 2 := by gcongr
     _ = _ := by ring
 
+/-- Exponential decay rate attached to a wedge point. -/
 private def wedgeRate (a d : ℂ) (u : WedgeIndex) : ℂ :=
   a + (u.1.val : ℂ) * a + (u.2.1 : ℂ) * (a + d) + (u.2.2 : ℂ) * (a - d)
 
+/-- Exponential with the negative rate times the real argument. -/
 private def decayExp (a : ℂ) (s : ℝ) : ℂ := cexp (-(a * s))
 
+/-- Geometric series density for a diagonal ray. -/
 private def diagonalDensity (a : ℂ) (s : ℝ) : ℂ := decayExp a s / (1 - decayExp a s)
 
+/-- Product of the two geometric denominators of a wedge. -/
 private def wedgeDenominator (a d : ℂ) (s : ℝ) : ℂ :=
   (1 - decayExp (a + d) s) * (1 - decayExp (a - d) s)
 
+/-- Sum of the two parity contributions to the wedge density. -/
 private def wedgeDensity (a d : ℂ) (s : ℝ) : ℂ :=
   (decayExp a s + decayExp a s ^ 2) / wedgeDenominator a d s
 
+/-- Strict contraction for positive argument and positive real part of the rate. -/
 private theorem norm_decayExp_lt_one {a : ℂ} (ha : 0 < a.re) {s : ℝ} (hs : 0 < s) :
     ‖decayExp a s‖ < 1 := by
   simp only [decayExp, Complex.norm_exp, neg_re, mul_re, ofReal_re, ofReal_im, mul_zero,
     sub_zero, ← Real.exp_zero]
   exact Real.exp_lt_exp.mpr (neg_lt_zero.mpr (mul_pos ha hs))
 
+/-- A geometric denominator with positive decay cannot vanish. -/
 private theorem one_sub_decayExp_ne_zero {a : ℂ} (ha : 0 < a.re) {s : ℝ} (hs : 0 < s) :
     1 - decayExp a s ≠ 0 := by
   intro H
   have he := sub_eq_zero.mp H
   simpa only [← he, norm_one, lt_self_iff_false] using norm_decayExp_lt_one ha hs
 
+/-- Addition of rates multiplies the decay factors. -/
 private theorem decayExp_add (a b : ℂ) (s : ℝ) :
     decayExp (a + b) s = decayExp a s * decayExp b s := by
   unfold decayExp
@@ -378,6 +419,7 @@ private theorem decayExp_add (a b : ℂ) (s : ℝ) :
   congr 1
   ring
 
+/-- A natural multiple of the rate gives a natural power. -/
 private theorem decayExp_nat_mul (a : ℂ) (s : ℝ) (n : ℕ) :
     decayExp ((n : ℂ) * a) s = decayExp a s ^ n := by
   unfold decayExp
@@ -385,6 +427,7 @@ private theorem decayExp_nat_mul (a : ℂ) (s : ℝ) (n : ℕ) :
   congr 1
   ring
 
+/-- Sum the exponential series along a diagonal. -/
 private theorem hasSum_diagonalDensity {a : ℂ} (ha : 0 < a.re) {s : ℝ} (hs : 0 < s) :
     HasSum (fun n : ℕ => decayExp (((n : ℂ) + 1) * a) s) (diagonalDensity a s) := by
   have h := (hasSum_geometric_of_norm_lt_one (norm_decayExp_lt_one ha hs)).mul_left (decayExp a s)
@@ -393,6 +436,7 @@ private theorem hasSum_diagonalDensity {a : ℂ} (ha : 0 < a.re) {s : ℝ} (hs :
     rw [add_mul, one_mul, decayExp_add, decayExp_nat_mul, mul_comm]
   simpa only [he, diagonalDensity, div_eq_mul_inv] using h
 
+/-- Multiply two absolutely convergent series using the product index. -/
 private theorem hasSum_prod_mul {α β : Type*} {f : α → ℂ} {g : β → ℂ} {u v : ℂ}
     (hu : HasSum f u) (hv : HasSum g v) (hf : Summable (fun x => ‖f x‖))
     (hg : Summable (fun y => ‖g y‖)) :
@@ -408,6 +452,7 @@ private theorem hasSum_prod_mul {α β : Type*} {f : α → ℂ} {g : β → ℂ
   simp only [tsum_mul_left, tsum_mul_right, hu.tsum_eq, hv.tsum_eq] at H
   exact H
 
+/-- Sum the two parity classes of the exponential series on the wedge. -/
 private theorem hasSum_wedgeDensity {a d : ℂ} (hd₁ : 0 < (a + d).re) (hd₂ : 0 < (a - d).re)
     {s : ℝ} (hs : 0 < s) :
     HasSum (fun u : WedgeIndex => decayExp (wedgeRate a d u) s) (wedgeDensity a d s) := by
@@ -439,6 +484,7 @@ private theorem hasSum_wedgeDensity {a d : ℂ} (hd₁ : 0 < (a + d).re) (hd₂ 
     ring
   · simp only [wedgeDensity, wedgeDenominator, E, div_eq_mul_inv, mul_inv_rev, mul_comm]
 
+/-- Lower bound for the real part of a wedge rate. -/
 private theorem wedgeRate_re_ge {c : ℝ} (hc : 0 ≤ c) {a d : ℂ}
     (ha : c ≤ a.re) (h₁ : c ≤ (a + d).re) (h₂ : c ≤ (a - d).re)
     (u : WedgeIndex) : c * (1 + (u.2.1 : ℝ) + (u.2.2 : ℝ)) ≤ (wedgeRate a d u).re := by
@@ -450,12 +496,14 @@ private theorem wedgeRate_re_ge {c : ℝ} (hc : 0 ≤ c) {a d : ℂ}
   have hv := mul_le_mul_of_nonneg_left h₂ (Nat.cast_nonneg (α := ℝ) u.2.2)
   linarith
 
+/-- Continuity of the diagonal density on the positive axis. -/
 private theorem continuousOn_diagonalDensity {a : ℂ} (ha : 0 < a.re) :
     ContinuousOn (diagonalDensity a) (Ioi 0) := by
   unfold diagonalDensity
   exact ContinuousOn.div (by unfold decayExp; fun_prop) (by unfold decayExp; fun_prop)
     (fun s hs => one_sub_decayExp_ne_zero ha hs)
 
+/-- Continuity of the wedge density on the positive axis. -/
 private theorem continuousOn_wedgeDensity {a d : ℂ} (h₁ : 0 < (a + d).re) (h₂ : 0 < (a - d).re) :
     ContinuousOn (wedgeDensity a d) (Ioi 0) := by
   unfold wedgeDensity wedgeDenominator
@@ -466,6 +514,7 @@ private theorem continuousOn_wedgeDensity {a d : ℂ} (h₁ : 0 < (a + d).re) (h
 def sectorDensity (a d : ℂ) (s : ℝ) : ℂ :=
   2 * decayExp a s * Complex.cosh (d * s / 2) ^ 2 / wedgeDenominator a d s
 
+/-- Double-angle identity for the square of the hyperbolic cosine. -/
 private theorem four_mul_cosh_half_sq (u : ℂ) :
     4 * Complex.cosh (u / 2) ^ 2 = cexp u + cexp (-u) + 2 := by
   have h₁ : cexp (u / 2) ^ 2 = cexp u := by
@@ -483,10 +532,12 @@ private theorem four_mul_cosh_half_sq (u : ℂ) :
         2 * (cexp (u / 2) * cexp (-(u / 2))) := by ring
     _ = _ := by rw [h₁, h₂, h₃, mul_one]
 
+/-- Combine the decay factors for the sum and difference of two rates. -/
 private theorem decayExp_add_mul_sub (a d : ℂ) (s : ℝ) :
     decayExp (a + d) s * decayExp (a - d) s = decayExp a s ^ 2 := by
   rw [← decayExp_add, show a + d + (a - d) = a + a by ring, decayExp_add, sq]
 
+/-- Combine a wedge density with its diagonal contributions. -/
 private theorem wedgeDensity_add_diagonals {a d : ℂ} (ha : 0 < (a + d).re) (hb : 0 < (a - d).re)
     {s : ℝ} (hs : 0 < s) :
     wedgeDensity a d s + diagonalDensity (a + d) s / 2 + diagonalDensity (a - d) s / 2 =
@@ -503,6 +554,7 @@ private theorem wedgeDensity_add_diagonals {a d : ℂ} (ha : 0 < (a + d).re) (hb
   field_simp [hA, hB]
   ring
 
+/-- Alternative expression for the product of geometric denominators. -/
 private theorem wedgeDenominator_eq (a d : ℂ) (s : ℝ) :
     wedgeDenominator a d s =
       1 - 2 * decayExp a s * Complex.cosh (d * s) + decayExp (2 * a) s := by
@@ -524,6 +576,7 @@ theorem sectorDensity_formula (a d : ℂ) (s : ℝ) :
   rw [sectorDensity, wedgeDenominator_eq]
   rfl
 
+/-- Lower bound for the real part of a shifted wedge rate. -/
 private theorem wedgeRate_re_sub_ge {a d : ℂ} {c r : ℝ} (hr : 0 ≤ r) (hrc : r < c)
     (ha : c ≤ a.re) (h₁ : c ≤ (a + d).re) (h₂ : c ≤ (a - d).re) (u : WedgeIndex) :
     (c - r) * (1 + (u.2.1 : ℝ) + (u.2.2 : ℝ)) ≤ (wedgeRate a d u).re - r := by
@@ -532,12 +585,14 @@ private theorem wedgeRate_re_sub_ge {a d : ℂ} {c r : ℝ} (hr : 0 ≤ r) (hrc 
   linarith [mul_nonneg hr (Nat.cast_nonneg (α := ℝ) u.2.1),
     mul_nonneg hr (Nat.cast_nonneg (α := ℝ) u.2.2)]
 
+/-- Lower bound for the real part of a shifted diagonal rate. -/
 private theorem diagonalRate_re_sub_ge {a : ℂ} {r : ℝ} (hr : 0 ≤ r)
     (n : ℕ) : (a.re - r) * ((n : ℝ) + 1) ≤ (((n : ℂ) + 1) * a).re - r := by
   have he : (((n : ℂ) + 1) * a).re = ((n : ℝ) + 1) * a.re := by simp [mul_re]
   rw [he]
   linarith [mul_nonneg hr (Nat.cast_nonneg (α := ℝ) n)]
 
+/-- Lower bound for the real part of the sector Laplace exponent. -/
 private theorem laplace_sector_re_lower {a d : ℂ} {c r : ℝ} (hr : 0 ≤ r) (hrc : r < c)
     (ha : c ≤ a.re) (h₁ : c ≤ (a + d).re) (h₂ : c ≤ (a - d).re)
     (u : WedgeIndex) : r < (wedgeRate a d u).re := by
@@ -546,12 +601,14 @@ private theorem laplace_sector_re_lower {a d : ℂ} {c r : ℝ} (hr : 0 ≤ r) (
     mul_pos (sub_pos.2 hrc) (by positivity)
   linarith
 
+/-- Lower bound for the real part of the diagonal Laplace exponent. -/
 private theorem laplace_diagonal_re_lower {a : ℂ} {r : ℝ} (hr : 0 ≤ r) (hra : r < a.re)
     (n : ℕ) : r < (((n : ℂ) + 1) * a).re := by
   have H := diagonalRate_re_sub_ge (a := a) hr n
   have hpos : 0 < (a.re - r) * ((n : ℝ) + 1) := mul_pos (sub_pos.2 hra) (by positivity)
   linarith
 
+/-- Evaluate a diagonal sum by Laplace integration. -/
 private theorem integral_of_laplace_diagonal {g : ℝ → ℂ} {C r : ℝ} (hr : 0 ≤ r)
     (hg : Continuous g) (hbound : ∀ s > 0, ‖g s‖ ≤ C * s ^ 3 * Real.exp (r * s))
     {a : ℂ} (ha : r < a.re) :
@@ -564,6 +621,7 @@ private theorem integral_of_laplace_diagonal {g : ℝ → ℂ} {C r : ℝ} (hr :
     (summable_inverse_fourth_of_linear (sub_pos.2 ha) (diagonalRate_re_sub_ge (a := a) hr))
     (continuousOn_diagonalDensity hap) (fun _ hs => hasSum_diagonalDensity hap hs)
 
+/-- Evaluate a wedge sum by Laplace integration. -/
 private theorem integral_of_laplace_wedge {g : ℝ → ℂ} {C r c : ℝ} (hr : 0 ≤ r)
     (hg : Continuous g) (hbound : ∀ s > 0, ‖g s‖ ≤ C * s ^ 3 * Real.exp (r * s))
     {a d : ℂ} (hrc : r < c) (ha : c ≤ a.re) (h₁ : c ≤ (a + d).re) (h₂ : c ≤ (a - d).re) :
@@ -577,6 +635,7 @@ private theorem integral_of_laplace_wedge {g : ℝ → ℂ} {C r c : ℝ} (hr : 
     (summable_inverse_fourth_on_wedge (sub_pos.2 hrc) (wedgeRate_re_sub_ge hr hrc ha h₁ h₂))
     (continuousOn_wedgeDensity h₁p h₂p) (fun _ hs => hasSum_wedgeDensity h₁p h₂p hs)
 
+/-- Combine the wedge and diagonal Laplace integrals. -/
 private theorem integral_of_laplace_sector {g : ℝ → ℂ} {C r c : ℝ} (hr : 0 ≤ r)
     (hg : Continuous g) (hbound : ∀ s > 0, ‖g s‖ ≤ C * s ^ 3 * Real.exp (r * s))
     {a d : ℂ} (hrc : r < c) (ha : c ≤ a.re) (h₁ : c ≤ (a + d).re) (h₂ : c ≤ (a - d).re) :
@@ -611,39 +670,47 @@ private theorem integral_of_laplace_sector {g : ℝ → ℂ} {C r c : ℝ} (hr :
 def latticeCoordinate (τ : ℂ) (p : ℤ × ℤ) : ℂ :=
   (p.1 : ℂ) + (p.2 : ℂ) * τ
 
+/-- Negating both indices negates the lattice coordinate. -/
 private theorem latticeCoordinate_neg (τ : ℂ) (p : ℤ × ℤ) :
     latticeCoordinate τ (-p) = -latticeCoordinate τ p := by
   simp only [latticeCoordinate, Prod.fst_neg, Prod.snd_neg, Int.cast_neg]
   ring
 
+/-- Lattice coordinate in horizontal wedge parameters. -/
 private theorem latticeCoordinate_horizontal (τ : ℂ) (u : WedgeIndex) :
     latticeCoordinate τ (horizontalPoint u) = wedgeRate 1 τ u := by
   simp only [latticeCoordinate, horizontalPoint, wedgeRate]
   push_cast
   ring
 
+/-- Lattice coordinate in vertical wedge parameters. -/
 private theorem latticeCoordinate_vertical (τ : ℂ) (u : WedgeIndex) :
     -I * latticeCoordinate τ (verticalPoint u) = wedgeRate (-I * τ) (-I) u := by
   simp only [latticeCoordinate, verticalPoint, horizontalPoint, Prod.swap, wedgeRate]
   push_cast
   ring
 
+/-- Lattice coordinate along the rising diagonal. -/
 private theorem latticeCoordinate_plusDiagonal (τ : ℂ) (n : ℕ) :
     latticeCoordinate τ (plusDiagonal n) = ((n : ℂ) + 1) * (1 + τ) := by
   simp only [latticeCoordinate, plusDiagonal]
   push_cast
   ring
 
+/-- Lattice coordinate along the descending diagonal. -/
 private theorem latticeCoordinate_minusDiagonal (τ : ℂ) (n : ℕ) :
     latticeCoordinate τ (minusDiagonal n) = ((n : ℂ) + 1) * (1 - τ) := by
   simp only [latticeCoordinate, minusDiagonal]
   push_cast
   ring
 
+/-- Real part after rotation by a negative right angle. -/
 private theorem neg_I_mul_re (w : ℂ) : (-I * w).re = w.im := by simp [mul_re]
 
+/-- Absolute real part after rotation by a negative right angle. -/
 private theorem abs_neg_I_mul_re (w : ℂ) : |(-I * w).re| = |w.im| := by rw [neg_I_mul_re]
 
+/-- Pair contributions from opposite lattice points in the integral. -/
 private theorem tsum_pairs_integral {ι : Type*} {T : ι → ℂ} {g : ℝ → ℂ} {rate : ι → ℂ}
     {M : ℂ} (h : ∀ i, T i = M * ∫ s in Ioi (0 : ℝ), decayExp (rate i) s * g s) :
     (∑' i, T i) = M * ∑' i, ∫ s in Ioi (0 : ℝ), decayExp (rate i) s * g s := by

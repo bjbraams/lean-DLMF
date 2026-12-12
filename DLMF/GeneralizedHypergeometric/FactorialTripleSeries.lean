@@ -140,6 +140,7 @@ theorem factorialTerm_eq_zero_of_not_inSupport (X Y Z : Fin 5 → ℕ) (P : Fin 
   classical
   simp [factorialTerm, hm]
 
+/-- Rising factorial beginning one past a natural number as a factorial quotient. -/
 private theorem pochhammer_one_add_nat_factorial (n k : ℕ) :
     pochhammer (1 + (n : ℂ)) k = ((n + k).factorial : ℂ) / n.factorial := by
   induction k with

@@ -394,6 +394,8 @@ theorem integral_eq_sum_gaussWeight {μ : Measure ℝ} {p : ℕ → ℝ[X]}
 
 namespace MarkovStieltjes
 
+/-- A polynomial equal to one at the interior endpoint exceeds the indicator on a set of positive
+measure. -/
 private theorem measure_pos_majorant_gap {μ : Measure ℝ} {a b u : ℝ} (hu : u ∈ Ioo a b)
     (hpositive : ∀ c d : ℝ, a ≤ c → c < d → d ≤ b → 0 < μ (Ioo c d))
     {q : ℝ[X]} (hq : q.eval u = 1) :
@@ -413,6 +415,8 @@ private theorem measure_pos_majorant_gap {μ : Measure ℝ} {a b u : ℝ} (hu : 
   rw [indicator_of_notMem (show t ∉ Icc a u from (fun hs => ht.1.not_ge hs.2))]
   exact hball htball
 
+/-- A polynomial vanishing at the interior endpoint lies below the indicator on a set of positive
+measure. -/
 private theorem measure_pos_minorant_gap {μ : Measure ℝ} {a b u : ℝ} (hu : u ∈ Ioo a b)
     (hpositive : ∀ c d : ℝ, a ≤ c → c < d → d ≤ b → 0 < μ (Ioo c d))
     {q : ℝ[X]} (hq : q.eval u = 0) :

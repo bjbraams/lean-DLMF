@@ -36,20 +36,27 @@ namespace DLMF.Confluent
 
 open IncompleteGammaAsymptotics
 
+/-- The even uniform coefficient weighted by the Gaussian moment factor. -/
 private def centralMoment (k n : ℕ) : ℂ :=
   (2 ^ n * (n.factorial : ℂ)) * gammaUniformD k (2 * n)
 
+/-- Formal power series of Stirling coefficients. -/
 private def stirlingSeries : ℂ⟦X⟧ := mk gammaStirlingCoeff
 
+/-- The alternating Stirling series for the reciprocal scaled Gamma function. -/
 private def inverseStirlingSeries : ℂ⟦X⟧ :=
   mk (fun n => (-1 : ℂ) ^ n * gammaStirlingCoeff n)
 
+/-- Formal series of the odd diagonal moments. -/
 private def centralOddSeries : ℂ⟦X⟧ := mk (centralMoment 0)
 
+/-- Central coefficients after division by the Stirling series. -/
 private def centralCoefficientSeries : ℂ⟦X⟧ := inverseStirlingSeries * centralOddSeries
 
+/-- Substitution of the squared formal variable into a power series. -/
 private def evenExpansion (P : ℂ⟦X⟧) : ℂ⟦X⟧ := P.expand 2 two_ne_zero
 
+/-- The central moment recursion shifts the moment index by one. -/
 private theorem centralMoment_succ (k n : ℕ) :
     centralMoment (k + 1) n =
       (-1 : ℂ) ^ (k + 1) * gammaStirlingCoeff (k + 1) * centralMoment 0 n +
@@ -60,6 +67,7 @@ private theorem centralMoment_succ (k n : ℕ) :
   push_cast
   ring
 
+/-- Iterating the moment recursion gives a finite Stirling convolution. -/
 private theorem centralMoment_sum (k n : ℕ) :
     centralMoment k n =
       ∑ j ∈ range (k + 1), (-1 : ℂ) ^ j * gammaStirlingCoeff j * centralMoment 0 (n + (k - j)) := by
@@ -76,6 +84,7 @@ private theorem centralMoment_sum (k n : ℕ) :
       have := mem_range.mp hj
       omega]
 
+/-- The central series coefficients are the uniform coefficients at zero. -/
 private theorem centralCoefficientSeries_coeff (k : ℕ) :
     coeff k centralCoefficientSeries = gammaUniformC k 0 := by
   have hm : centralMoment k 0 = gammaUniformC k 0 := by
@@ -87,6 +96,7 @@ private theorem centralCoefficientSeries_coeff (k : ℕ) :
   simp only [inverseStirlingSeries, centralOddSeries, coeff_mk]
   simpa only [zero_add] using (centralMoment_sum k 0).symm.trans hm
 
+/-- Even diagonal coefficients are Stirling coefficients times half the Gaussian normalization. -/
 private theorem diagonalCoeff_even (n : ℕ) :
     diagonalCoeff (2 * n) = (Real.sqrt (2 * π) : ℂ) / 2 * gammaStirlingCoeff n := by
   have h :=
@@ -127,6 +137,7 @@ private theorem diagonalCoeff_even (n : ℕ) :
   push_cast
   ring
 
+/-- Odd diagonal coefficients are the initial central moments. -/
 private theorem diagonalCoeff_odd (n : ℕ) :
     diagonalCoeff (2 * n + 1) = centralMoment 0 n := by
   have h2 : (Real.sqrt 2 : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
@@ -149,6 +160,7 @@ private theorem diagonalCoeff_odd (n : ℕ) :
     Gamma_nat_eq_factorial, centralMoment, hD]
   ring
 
+/-- The diagonal series separates into even Stirling and odd moment parts. -/
 private theorem diagonalSeries_even_odd :
     mk diagonalCoeff =
       C ((Real.sqrt (2 * π) : ℂ) / 2) * evenExpansion stirlingSeries +
@@ -174,17 +186,21 @@ private theorem diagonalSeries_even_odd :
     simp only [ite_eq_left (show 1 ≤ 2 * k + 1 by omega), Nat.add_sub_cancel,
       coeff_expand_mul, centralOddSeries, coeff_mk]
 
+/-- The inverse square root on the chosen logarithmic sheet. -/
 private def diagonalVariable (w : ℂ) : ℂ := exp (-w / 2)
 
+/-- The diagonal upper incomplete Gamma function with its dominant exponential removed. -/
 private def normalizedDiagonal (w : ℂ) : ℂ :=
   exp (-((exp w - 1 / 2) * w - exp w)) * upperIncompleteGammaOnLog (exp w) w
 
+/-- Squaring the diagonal variable gives the reciprocal argument. -/
 private theorem diagonalVariable_sq (w : ℂ) : diagonalVariable w ^ 2 = (exp w)⁻¹ := by
   rw [diagonalVariable, ← Complex.exp_nat_mul, ← Complex.exp_neg]
   push_cast
   congr 1
   ring
 
+/-- The diagonal variable vanishes at infinity in a logarithmic sector. -/
 private theorem diagonalVariable_tendsto (α : ℝ) :
     Tendsto diagonalVariable (logSector α) (𝓝 0) := by
   have hre : Tendsto (fun w : ℂ => Real.exp w.re) (logSector α) atTop :=
@@ -195,6 +211,7 @@ private theorem diagonalVariable_tendsto (α : ℝ) :
   refine Complex.tendsto_exp_comap_re_atBot.comp (tendsto_comap_iff.mpr ?_)
   simpa only [Function.comp_def, Complex.div_ofNat_re, Complex.neg_re, neg_div] using ht
 
+/-- Exponentiation sends logarithmic sectors to ordinary sectors. -/
 private theorem tendsto_exp_logSector_sector {α : ℝ} (hα : α < π) :
     Tendsto exp (logSector α) (sector α) := by
   refine tendsto_inf.mpr ⟨tendsto_comap_iff.mpr ?_, tendsto_principal.mpr ?_⟩
@@ -207,6 +224,7 @@ private theorem tendsto_exp_logSector_sector {α : ℝ} (hα : α < π) :
     have h₂ : w.im ≤ π := (le_abs_self _).trans (hw.trans hα.le)
     exact ⟨exp_ne_zero _, by rwa [← Complex.log_im, Complex.log_exp h₁ h₂]⟩
 
+/-- The normalized diagonal admits the expansion in inverse square roots. -/
 private theorem normalizedDiagonal_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < 2 * π) :
     HasAsymptoticPowerSeries (logSector (2 * π - δ)) diagonalVariable
       (mk diagonalCoeff) normalizedDiagonal := by
@@ -222,6 +240,7 @@ private theorem normalizedDiagonal_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδπ :
   exact ((h.congr_scale fun n => Eventually.of_forall (he n)).congr_coeff
     (fun _ => (coeff_mk _ _).symm)).congr' (Eventually.of_forall fun _ => rfl)
 
+/-- An expansion in the squared variable becomes an even expansion. -/
 private theorem evenExpansion_of_square {l : Filter ℂ} {f : ℂ → ℂ} {P : ℂ⟦X⟧}
     (ht : Tendsto diagonalVariable l (𝓝 0))
     (hf : HasAsymptoticPowerSeries l (fun w => (exp w)⁻¹) P f) :
@@ -233,6 +252,7 @@ private theorem evenExpansion_of_square {l : Filter ℂ} {f : ℂ → ℂ} {P : 
   rw [← PowerSeries.expand_apply 2 two_ne_zero] at h
   exact h
 
+/-- The scaled Gamma function has the Stirling expansion on the logarithmic sector. -/
 private theorem stirling_log_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
     HasAsymptoticPowerSeries (logSector (π - δ)) diagonalVariable (evenExpansion stirlingSeries)
       (fun w => DLMF.Gamma.scaledGamma (exp w)) := by
@@ -242,6 +262,7 @@ private theorem stirling_log_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) 
   exact evenExpansion_of_square (diagonalVariable_tendsto _)
     (hs.comp_tendsto (tendsto_exp_logSector_sector (by linarith)))
 
+/-- The reciprocal scaled Gamma function has the alternating Stirling expansion. -/
 private theorem inverseStirling_log_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
     HasAsymptoticPowerSeries (logSector (π - δ)) diagonalVariable
       (evenExpansion inverseStirlingSeries) (fun w => (DLMF.Gamma.scaledGamma (exp w))⁻¹) := by
@@ -251,13 +272,16 @@ private theorem inverseStirling_log_sector {δ : ℝ} (hδ : 0 < δ) (hδπ : δ
   exact evenExpansion_of_square (diagonalVariable_tendsto _)
     (hs.comp_tendsto (tendsto_exp_logSector_sector (by linarith)))
 
+/-- The two Stirling series are formal multiplicative inverses. -/
 private theorem stirlingSeries_mul_inverse : inverseStirlingSeries * stirlingSeries = 1 :=
   DLMF.Gamma.gammaStirlingSeries_mul_alternating_eq_one
 
+/-- Even substitution preserves multiplication. -/
 private theorem evenExpansion_mul (P Q : ℂ⟦X⟧) :
     evenExpansion P * evenExpansion Q = evenExpansion (P * Q) := by
   simp [evenExpansion]
 
+/-- The scaled Gamma normalization expressed in logarithmic coordinates. -/
 private theorem scaledGamma_exp_eq {w : ℂ} (hw : |w.im| < π) :
     DLMF.Gamma.scaledGamma (exp w) =
       Gamma (exp w) / ((Real.sqrt (2 * π) : ℂ) * exp ((exp w - 1 / 2) * w - exp w)) := by
@@ -284,6 +308,7 @@ private theorem scaledGamma_exp_eq {w : ℂ} (hw : |w.im| < π) :
   congr 2
   ring
 
+/-- The regularized diagonal is obtained by dividing out the scaled Gamma factor. -/
 private theorem normalizedDiagonal_regularized_eq {w : ℂ} (hw : |w.im| < π) :
     (Real.sqrt (2 * π) : ℂ)⁻¹ *
       ((DLMF.Gamma.scaledGamma (exp w))⁻¹ * normalizedDiagonal w) =
@@ -308,6 +333,7 @@ private theorem normalizedDiagonal_regularized_eq {w : ℂ} (hw : |w.im| < π) :
     _ = _ := by
       rw [inv_mul_cancel₀ hS, ← Complex.exp_add, add_neg_cancel, exp_zero, one_mul, one_mul]
 
+/-- Odd powers of the diagonal variable give the half-integral asymptotic scale. -/
 private theorem oddSeries_asymptotic {l : Filter ℂ} {f : ℂ → ℂ} {P : ℂ⟦X⟧} {c : ℂ}
     (hc : c ≠ 0) (h : HasAsymptoticPowerSeries l diagonalVariable
       (C c * X * evenExpansion P) f) :
@@ -344,6 +370,7 @@ private theorem oddSeries_asymptotic {l : Filter ℂ} {f : ℂ → ℂ} {P : ℂ
   exact ((hN.congr_left (fun w => by simp only [smul_eq_mul, mul_assoc])).trans hh).congr_right
     (fun _ => mul_comm _ _)
 
+/-- The positive diagonal regularized tail has an expansion about one half. -/
 private theorem diagonalUniform_pos {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) :
     HasAsymptoticExpansion (logSector (π - δ))
       (fun k w => exp (-((k : ℂ) + 1 / 2) * w) / Real.sqrt (2 * π))
@@ -384,10 +411,13 @@ private theorem diagonalUniform_pos {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) 
     centralCoefficientSeries_coeff
   exact hexp.congr_scale (fun _ => Eventually.of_forall fun _ => rfl)
 
+/-- Translation by a signed half-turn on the logarithmic plane. -/
 private def diagonalShift (ε : ℝ) (w : ℂ) : ℂ := w + ε * π * I
 
+/-- The quarter-turn factor for the inverse square-root variable. -/
 private def diagonalRotation (ε : ℝ) : ℂ := -(ε : ℂ) * I
 
+/-- A signed half-turn maps the inner logarithmic sector into the enlarged one. -/
 private theorem diagonalShift_tendsto {δ ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     Tendsto (diagonalShift ε) (logSector (π - δ)) (logSector (2 * π - δ)) := by
   apply tendsto_logSector_iff.mpr
@@ -404,6 +434,7 @@ private theorem diagonalShift_tendsto {δ ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     rw [abs_mul, habs, one_mul, abs_of_nonneg Real.pi_pos.le]
     linarith
 
+/-- Exponentiating minus half the shift produces the quarter-turn factor. -/
 private theorem diagonalRotation_exp {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     exp (-((ε : ℂ) * π * I) / 2) = diagonalRotation ε := by
   rcases hε with rfl | rfl
@@ -413,14 +444,17 @@ private theorem diagonalRotation_exp {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
   · simp only [ofReal_neg, ofReal_one, neg_one_mul, neg_neg, one_mul, diagonalRotation]
     rw [show -(-π * I) / 2 = π / 2 * I by ring, Complex.exp_pi_div_two_mul_I]
 
+/-- The quarter-turn factor squares to minus one. -/
 private theorem diagonalRotation_sq {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     diagonalRotation ε ^ 2 = -1 := by
   rcases hε with rfl | rfl <;> simp [diagonalRotation, I_sq]
 
+/-- Multiplication by i recovers the chosen sign from the rotation. -/
 private theorem I_mul_diagonalRotation {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
     I * diagonalRotation ε = ε := by
   rcases hε with rfl | rfl <;> simp [diagonalRotation, ← pow_two]
 
+/-- The shifted exponential is the negative of the original exponential. -/
 private theorem exp_diagonalShift {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (w : ℂ) :
     exp (diagonalShift ε w) = -exp w := by
   unfold diagonalShift
@@ -430,11 +464,13 @@ private theorem exp_diagonalShift {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (w : ℂ
   · rw [ofReal_neg, ofReal_one, neg_one_mul, neg_mul, Complex.exp_neg, Complex.exp_pi_mul_I,
       inv_neg, inv_one, mul_neg_one]
 
+/-- A half-turn rotates the diagonal variable by a quarter-turn. -/
 private theorem diagonalVariable_diagonalShift {ε : ℝ} (hε : ε = 1 ∨ ε = -1) (w : ℂ) :
     diagonalVariable (diagonalShift ε w) = diagonalRotation ε * diagonalVariable w := by
   rw [diagonalVariable, diagonalShift, show -(w + ε * π * I) / 2 =
     -(ε * π * I) / 2 + -w / 2 by ring, Complex.exp_add, diagonalRotation_exp hε, diagonalVariable]
 
+/-- Rescaling an even expansion squares the rescaling factor. -/
 private theorem rescale_evenExpansion (r : ℂ) (P : ℂ⟦X⟧) :
     rescale r (evenExpansion P) = evenExpansion (rescale (r ^ 2) P) := by
   ext n
@@ -447,17 +483,20 @@ private theorem rescale_evenExpansion (r : ℂ) (P : ℂ⟦X⟧) :
     rw [coeff_rescale, evenExpansion, coeff_expand_of_not_dvd _ _ _ h, evenExpansion,
       coeff_expand_of_not_dvd _ _ _ h, mul_zero]
 
+/-- Negating the Stirling variable gives the inverse series. -/
 private theorem rescale_stirlingSeries :
     rescale (-1) stirlingSeries = inverseStirlingSeries := by
   ext n
   simp [stirlingSeries, inverseStirlingSeries, coeff_rescale]
 
+/-- Negating the inverse Stirling variable restores the direct series. -/
 private theorem rescale_inverseStirlingSeries :
     rescale (-1) inverseStirlingSeries = stirlingSeries := by
   ext n
   simp only [stirlingSeries, inverseStirlingSeries, coeff_rescale, coeff_mk, ← mul_assoc,
     ← mul_pow, neg_mul_neg, one_mul, one_pow]
 
+/-- The shifted normalized diagonal admits the rotated expansion. -/
 private theorem normalizedDiagonal_diagonalShift_asymptotic {δ ε : ℝ}
     (hδ : 0 < δ) (hδπ : δ < π) (hε : ε = 1 ∨ ε = -1) :
     HasAsymptoticPowerSeries (logSector (π - δ)) diagonalVariable
@@ -472,6 +511,7 @@ private theorem normalizedDiagonal_diagonalShift_asymptotic {δ ε : ℝ}
       rw [diagonalVariable_diagonalShift hε, mul_pow])).congr_coeff
       (fun n => by rw [coeff_rescale, smul_eq_mul])
 
+/-- Gamma recurrence gives the logarithmic normalization at the successor argument. -/
 private theorem scaledGamma_succ_exp_eq {w : ℂ} (hw : |w.im| < π) :
     Gamma (exp w + 1) = DLMF.Gamma.scaledGamma (exp w) *
       ((Real.sqrt (2 * π) : ℂ) * exp ((exp w + 1 / 2) * w - exp w)) := by
@@ -483,6 +523,8 @@ private theorem scaledGamma_succ_exp_eq {w : ℂ} (hw : |w.im| < π) :
     (mul_ne_zero hS (exp_ne_zero _))]
   ring
 
+/-- The shifted normalization identifies the upper incomplete Gamma value on the negative
+diagonal. -/
 private theorem normalizedDiagonal_negative_eq {ε : ℝ} (hε : ε = 1 ∨ ε = -1)
     {w : ℂ} (hw : |w.im| < π) :
     I * diagonalRotation ε / Real.sqrt (2 * π) *
@@ -514,6 +556,7 @@ private theorem normalizedDiagonal_negative_eq {ε : ℝ} (hε : ε = 1 ∨ ε =
       ring
     _ = _ := by rw [he, Complex.exp_add, ← hcoef]; ring
 
+/-- The two lateral negative diagonal expansions have opposite half-unit leading terms. -/
 private theorem diagonalUniform_neg {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π) {ε : ℝ}
     (hε : ε = 1 ∨ ε = -1) :
     HasAsymptoticExpansion (logSector (π - δ))

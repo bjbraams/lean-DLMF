@@ -69,13 +69,16 @@ private def normalizedUltraspherical (m k : ℕ) (z : ℂ) : ℂ :=
   ultrasphericalPolynomial ((m : ℂ) + 1 / 2) k z /
     ultrasphericalPolynomial ((m : ℂ) + 1 / 2) k 1
 
+/-- Continuity of the normalized ultraspherical polynomial. -/
 private theorem continuous_normalizedUltraspherical (m k : ℕ) :
     Continuous (normalizedUltraspherical m k) :=
   (continuousOn_univ.1 (analyticOnNhd_ultrasphericalPolynomial _ k).continuousOn).div_const _
 
+/-- Coefficient raising the degree under multiplication by the variable. -/
 private def normalizedUltrasphericalUpper (m k : ℕ) : ℂ :=
   ((k : ℂ) + 2 * m + 1) / (2 * k + 2 * m + 1)
 
+/-- Coefficient lowering the degree under multiplication by the variable. -/
 private def normalizedUltrasphericalLower (m k : ℕ) : ℂ :=
   (k : ℂ) / (2 * k + 2 * m + 1)
 
@@ -344,12 +347,14 @@ theorem spheroidalEigenvalueCoeff_one {n m : ℕ} (hmn : m ≤ n) :
 /-- The eigenvalue of the degree `j` ultraspherical factor at zero deformation. -/
 private def unperturbedEigenvalue (m j : ℕ) : ℝ := ((j : ℝ) + m) * ((j : ℝ) + m + 1)
 
+/-- Zero perturbation gives the unperturbed eigenvalue. -/
 private theorem spheroidalEigenvalue_add_zero (m j : ℕ) :
     spheroidalEigenvalue (m + j) m 0 = unperturbedEigenvalue m j := by
   rw [spheroidalEigenvalue_gamma_zero (Nat.le_add_right m j), unperturbedEigenvalue]
   push_cast
   ring
 
+/-- Identify the normalized ultraspherical polynomial with the real Frobenius solution. -/
 private theorem normalizedUltraspherical_eq_frobeniusReal (m j : ℕ) (x : ℝ) :
     normalizedUltraspherical m j x =
       (frobeniusSolutionReal m 0 (unperturbedEigenvalue m j) x : ℂ) := by
@@ -360,10 +365,15 @@ private theorem normalizedUltraspherical_eq_frobeniusReal (m j : ℕ) (x : ℝ) 
   rw [normalizedUltraspherical, ← frobeniusSolution_zero_eq_normalized_ultraspherical, ← hl,
     ← ofReal_zero, frobeniusSolution_ofReal]
 
+/-- Real coefficient raising the degree by one. -/
 private abbrev ultraUpper (m j : ℕ) : ℝ := ((j : ℝ) + 2 * m + 1) / (2 * j + 2 * m + 1)
+/-- Real coefficient lowering the degree by one. -/
 private abbrev ultraLower (m j : ℕ) : ℝ := (j : ℝ) / (2 * j + 2 * m + 1)
+/-- Coefficient raising the degree by two under multiplication by the square. -/
 private abbrev ultraSecondUpper (m j : ℕ) : ℝ := ultraUpper m j * ultraUpper m (j + 1)
+/-- Coefficient lowering the degree by two under multiplication by the square. -/
 private abbrev ultraSecondLower (m j : ℕ) : ℝ := ultraLower m j * ultraLower m (j - 1)
+/-- Diagonal coefficient under multiplication by the square. -/
 private abbrev ultraSecondDiagonal (m j : ℕ) : ℝ :=
   ultraUpper m j * ultraLower m (j + 1) + ultraLower m j * ultraUpper m (j - 1)
 
@@ -429,16 +439,19 @@ private def spheroidalCross (m k j : ℕ) (t : ℝ) : ℝ :=
   frobeniusRealGreenIntegral m m 0 (unperturbedEigenvalue m j) t
     (spheroidalEigenvalue (m + k) m t)
 
+/-- Continuity of the spheroidal overlap in the perturbation parameter. -/
 private theorem continuous_spheroidalCross (m k j : ℕ) : Continuous (spheroidalCross m k j) := by
   have hL : Continuous (spheroidalEigenvalue (m + k) m) := continuous_iff_continuousAt.2
     fun t => (analyticAt_spheroidalEigenvalue (Nat.le_add_right m k) t).continuousAt
   exact (continuous_frobeniusRealGreenIntegral m m 0 (unperturbedEigenvalue m j)).comp
     (continuous_id.prodMk hL)
 
+/-- Positivity of the diagonal overlap at zero. -/
 private theorem spheroidalCross_diag_pos (m k : ℕ) : 0 < spheroidalCross m k k 0 := by
   rw [spheroidalCross, spheroidalEigenvalue_add_zero]
   exact frobeniusRealGreenIntegral_pos m m 0 _
 
+/-- Different degrees have distinct unperturbed eigenvalues. -/
 private theorem unperturbedEigenvalue_ne (m : ℕ) {j k : ℕ} (hjk : j ≠ k) :
     unperturbedEigenvalue m j ≠ unperturbedEigenvalue m k := by
   have hs : StrictMono (unperturbedEigenvalue m) := by
@@ -449,6 +462,7 @@ private theorem unperturbedEigenvalue_ne (m : ℕ) {j k : ℕ} (hjk : j ≠ k) :
     nlinarith
   exact hs.injective.ne hjk
 
+/-- Off-diagonal overlaps of equal parity vanish at zero. -/
 private theorem spheroidalCross_offdiag_zero (m : ℕ) {j k : ℕ} (hjk : j ≠ k)
     (hp : j % 2 = k % 2) : spheroidalCross m k j 0 = 0 := by
   have h := frobeniusReal_green_identity_params m 0 (unperturbedEigenvalue m j) 0
@@ -506,32 +520,39 @@ private theorem spheroidalCross_recurrence (m k j : ℕ) (hp : j % 2 = k % 2) (t
   change (l - E j + t * (1 - ultraSecondDiagonal m j)) * G j t = _
   linear_combination -hgreen
 
+/-- Overlap divided by the corresponding diagonal overlap. -/
 private def spheroidalCrossRatio (m k j : ℕ) (t : ℝ) : ℝ :=
   spheroidalCross m k j t / spheroidalCross m k k t
 
+/-- Continuity of the normalized overlap at zero. -/
 private theorem continuousAt_spheroidalCrossRatio (m k j : ℕ) :
     ContinuousAt (spheroidalCrossRatio m k j) 0 :=
   (continuous_spheroidalCross m k j).continuousAt.div
     (continuous_spheroidalCross m k k).continuousAt (spheroidalCross_diag_pos m k).ne'
 
+/-- The normalized diagonal overlap equals one near zero. -/
 private theorem spheroidalCrossRatio_diag (m k : ℕ) :
     spheroidalCrossRatio m k k =ᶠ[𝓝 0] fun _ => 1 := by
   filter_upwards [(continuous_spheroidalCross m k k).continuousAt.eventually_ne
     (spheroidalCross_diag_pos m k).ne'] with t ht
   exact div_self ht
 
+/-- Vanishing of the normalized off-diagonal overlap at zero for equal parity. -/
 private theorem spheroidalCrossRatio_offdiag_zero (m : ℕ) {j k : ℕ} (hjk : j ≠ k)
     (hp : j % 2 = k % 2) : spheroidalCrossRatio m k j 0 = 0 := by
   rw [spheroidalCrossRatio, spheroidalCross_offdiag_zero m hjk hp, zero_div]
 
+/-- Eigenvalue difference with the diagonal perturbation included. -/
 private def spheroidalCrossGap (m k j : ℕ) (t : ℝ) : ℝ :=
   spheroidalEigenvalue (m + k) m t - unperturbedEigenvalue m j +
     t * (1 - ultraSecondDiagonal m j)
 
+/-- Weighted contribution of the two neighboring normalized overlaps. -/
 private def spheroidalCrossForcing (m k j : ℕ) (t : ℝ) : ℝ :=
   ultraSecondUpper m j * spheroidalCrossRatio m k (j + 2) t +
     ultraSecondLower m j * spheroidalCrossRatio m k (j - 1 - 1) t
 
+/-- Recurrence for normalized overlaps in terms of the gap and neighboring modes. -/
 private theorem spheroidalCrossRatio_recurrence (m k j : ℕ) (hp : j % 2 = k % 2) (t : ℝ) :
     spheroidalCrossGap m k j t * spheroidalCrossRatio m k j t =
       t * spheroidalCrossForcing m k j t := by
@@ -543,15 +564,18 @@ private theorem spheroidalCrossRatio_recurrence (m k j : ℕ) (hp : j % 2 = k % 
       simp only [spheroidalCrossForcing, spheroidalCrossRatio, div_eq_mul_inv]
       ring
 
+/-- Continuity of the neighboring contribution at zero. -/
 private theorem continuousAt_spheroidalCrossForcing (m k j : ℕ) :
     ContinuousAt (spheroidalCrossForcing m k j) 0 :=
   ((continuousAt_spheroidalCrossRatio m k _).const_mul _).add
     ((continuousAt_spheroidalCrossRatio m k _).const_mul _)
 
+/-- The initial gap is the difference of the unperturbed eigenvalues. -/
 private theorem spheroidalCrossGap_zero (m k j : ℕ) :
     spheroidalCrossGap m k j 0 = unperturbedEigenvalue m k - unperturbedEigenvalue m j := by
   rw [spheroidalCrossGap, spheroidalEigenvalue_add_zero, zero_mul, add_zero]
 
+/-- Derivative of the gap from the eigenvalue derivative. -/
 private theorem hasDerivAt_spheroidalCrossGap (m k j : ℕ) :
     HasDerivAt (spheroidalCrossGap m k j)
       (deriv (spheroidalEigenvalue (m + k) m) 0 + (1 - ultraSecondDiagonal m j)) 0 := by
@@ -563,11 +587,13 @@ private theorem hasDerivAt_spheroidalCrossGap (m k j : ℕ) :
     simpa only [one_mul, id] using ((hasDerivAt_id (0 : ℝ)).mul_const (1 - ultraSecondDiagonal m j))
   exact (hL.sub_const _).fun_add hlin
 
+/-- An off-diagonal gap is nonzero at zero. -/
 private theorem spheroidalCrossGap_zero_ne (m k j : ℕ) (hjk : j ≠ k) :
     spheroidalCrossGap m k j 0 ≠ 0 := by
   rw [spheroidalCrossGap_zero]
   exact sub_ne_zero.mpr (unperturbedEigenvalue_ne m hjk.symm)
 
+/-- Solve the off-diagonal recurrence for the normalized overlap near zero. -/
 private theorem spheroidalCrossRatio_eq_mul_near (m k j : ℕ) (hjk : j ≠ k)
     (hp : j % 2 = k % 2) : spheroidalCrossRatio m k j =ᶠ[𝓝 0]
       fun t => t * (spheroidalCrossForcing m k j t / spheroidalCrossGap m k j t) := by
@@ -578,6 +604,7 @@ private theorem spheroidalCrossRatio_eq_mul_near (m k j : ℕ) (hjk : j ≠ k)
   apply (eq_div_iff ht).2
   rwa [mul_comm]
 
+/-- Derivative of the normalized off-diagonal overlap at zero. -/
 private theorem hasDerivAt_spheroidalCrossRatio_offdiag (m k j : ℕ) (hjk : j ≠ k)
     (hp : j % 2 = k % 2) : HasDerivAt (spheroidalCrossRatio m k j)
       (spheroidalCrossForcing m k j 0 / spheroidalCrossGap m k j 0) 0 := by
@@ -593,10 +620,12 @@ private theorem hasDerivAt_spheroidalCrossRatio_offdiag (m k j : ℕ) (hjk : j �
     t * (spheroidalCrossForcing m k j t / spheroidalCrossGap m k j t) / t
   field_simp
 
+/-- The downward two-step coefficient vanishes at degrees zero and one. -/
 private theorem ultraSecondLower_eq_zero_of_lt_two (m j : ℕ) (hj : j < 2) :
     ultraSecondLower m j = 0 := by
   rcases show j = 0 ∨ j = 1 by omega with rfl | rfl <;> simp [ultraLower]
 
+/-- The diagonal forcing vanishes at zero. -/
 private theorem spheroidalCrossForcing_diag_zero (m k : ℕ) :
     spheroidalCrossForcing m k k 0 = 0 := by
   rw [spheroidalCrossForcing, spheroidalCrossRatio_offdiag_zero m (by omega : k + 2 ≠ k)
@@ -606,6 +635,7 @@ private theorem spheroidalCrossForcing_diag_zero (m k : ℕ) :
       (by omega : (k - 1 - 1) % 2 = k % 2), mul_zero]
   · rw [ultraSecondLower_eq_zero_of_lt_two m k (by omega), zero_mul]
 
+/-- Initial forcing for the mode two degrees above the central mode. -/
 private theorem spheroidalCrossForcing_upper_zero (m k : ℕ) :
     spheroidalCrossForcing m k (k + 2) 0 = ultraSecondLower m (k + 2) := by
   have h₀ := (spheroidalCrossRatio_diag m k).eq_of_nhds
@@ -613,6 +643,7 @@ private theorem spheroidalCrossForcing_upper_zero (m k : ℕ) :
     (by omega : (k + 2 + 2) % 2 = k % 2),
     show k + 2 - 1 - 1 = k by omega, h₀, mul_zero, zero_add, mul_one]
 
+/-- Initial forcing for the mode two degrees below the central mode. -/
 private theorem spheroidalCrossForcing_lower_zero (m k : ℕ) (hk : 2 ≤ k) :
     spheroidalCrossForcing m k (k - 1 - 1) 0 = ultraSecondUpper m (k - 1 - 1) := by
   have h₀ := (spheroidalCrossRatio_diag m k).eq_of_nhds
@@ -647,6 +678,7 @@ private theorem dslope_spheroidalEigenvalue_eq_near (m k : ℕ) :
     ((hF.tendsto.mono_left nhdsWithin_le_nhds).congr' hnear.symm)
   exact eventuallyEq_nhds_of_eventuallyEq_nhdsNE hnear hF₀
 
+/-- The first eigenvalue derivative at zero from the diagonal coefficient. -/
 private theorem deriv_spheroidalEigenvalue_add_zero (m k : ℕ) :
     deriv (spheroidalEigenvalue (m + k) m) 0 = -(1 - ultraSecondDiagonal m k) := by
   have h := (dslope_spheroidalEigenvalue_eq_near m k).eq_of_nhds
@@ -680,11 +712,13 @@ private theorem spheroidalEigenvalueCoeff_two_cross (m k : ℕ) :
     simpa only [spheroidalCrossForcing, hk, ite_false, add_zero, hL, zero_mul, mul_div_assoc]
       using h.deriv
 
+/-- Explicit eigenvalue gap to the upper neighbor. -/
 private theorem ultraspherical_mode_gap_upper (m k : ℕ) :
     unperturbedEigenvalue m k - unperturbedEigenvalue m (k + 2) = -2 * (2 * ((k : ℝ) + m) + 3) := by
   simp only [unperturbedEigenvalue, Nat.cast_add, Nat.cast_ofNat]
   ring
 
+/-- Explicit eigenvalue gap to the lower neighbor. -/
 private theorem ultraspherical_mode_gap_lower (m k : ℕ) (hk : 2 ≤ k) :
     unperturbedEigenvalue m k - unperturbedEigenvalue m (k - 1 - 1) =
       2 * (2 * ((k : ℝ) + m) - 1) := by
@@ -693,6 +727,7 @@ private theorem ultraspherical_mode_gap_lower (m k : ℕ) (hk : 2 ≤ k) :
   simp only [unperturbedEigenvalue, Nat.cast_sub hk₂, Nat.cast_sub hk₁, Nat.cast_one]
   ring
 
+/-- Product of the two recurrence coefficients connecting the upper neighbor. -/
 private theorem ultraspherical_mode_product_upper (m k : ℕ) :
     let n : ℝ := (k : ℝ) + m
     ultraSecondUpper m k * ultraSecondLower m (k + 2) =
@@ -703,6 +738,7 @@ private theorem ultraspherical_mode_product_upper (m k : ℕ) :
   field_simp (disch := positivity)
   ring
 
+/-- Product of the two recurrence coefficients connecting the lower neighbor. -/
 private theorem ultraspherical_mode_product_lower (m k : ℕ) (hk : 2 ≤ k) :
     let n : ℝ := (k : ℝ) + m
     ultraSecondLower m k * ultraSecondUpper m (k - 1 - 1) =
@@ -746,6 +782,7 @@ theorem spheroidalEigenvalueCoeff_two {n m : ℕ} (hmn : m ≤ n) :
     rcases show k = 0 ∨ k = 1 by omega with rfl | rfl <;> push_cast <;>
       ring_nf <;> field_simp (disch := first | positivity | linarith) <;> ring
 
+/-- The diagonal normalized overlap has zero derivative at zero. -/
 private theorem hasDerivAt_spheroidalCrossRatio_diag (m k : ℕ) :
     HasDerivAt (spheroidalCrossRatio m k k) 0 0 :=
   (hasDerivAt_const (0 : ℝ) (1 : ℝ)).congr_of_eventuallyEq (spheroidalCrossRatio_diag m k)
@@ -763,6 +800,7 @@ private theorem hasDerivAt_spheroidalCrossRatio_far (m k j : ℕ) (hp : j % 2 = 
     · rw [ultraSecondLower_eq_zero_of_lt_two m j (by omega), zero_mul]
   rwa [hF, zero_div] at h
 
+/-- Derivative of the upper neighboring contribution at zero. -/
 private theorem hasDerivAt_spheroidalCrossForcing_upper (m k : ℕ) :
     HasDerivAt (spheroidalCrossForcing m k (k + 2)) 0 0 := by
   have hu := (hasDerivAt_spheroidalCrossRatio_far m k (k + 2 + 2) (by omega) (by omega)).const_mul
@@ -776,6 +814,7 @@ private theorem hasDerivAt_spheroidalCrossForcing_upper (m k : ℕ) :
   rw [he]
   simpa only [mul_zero, add_zero] using hu.fun_add hl
 
+/-- Derivative of the lower neighboring contribution at zero. -/
 private theorem hasDerivAt_spheroidalCrossForcing_lower (m k : ℕ) (hk : 2 ≤ k) :
     HasDerivAt (spheroidalCrossForcing m k (k - 1 - 1)) 0 0 := by
   have hu := (hasDerivAt_spheroidalCrossRatio_diag m k).const_mul (ultraSecondUpper m (k - 1 - 1))
@@ -798,9 +837,11 @@ private theorem hasDerivAt_spheroidalCrossForcing_lower (m k : ℕ) (hk : 2 ≤ 
     rw [he]
     simpa only [mul_zero] using hu
 
+/-- Neighboring contribution divided by the corrected eigenvalue gap. -/
 private def spheroidalCrossQuotient (m k j : ℕ) (t : ℝ) : ℝ :=
   spheroidalCrossForcing m k j t / spheroidalCrossGap m k j t
 
+/-- Differentiate the quotient when the numerator has zero derivative. -/
 private theorem hasDerivAt_spheroidalCrossQuotient_of_forcing_deriv_zero (m k j : ℕ) (hj : j ≠ k)
     (hF : HasDerivAt (spheroidalCrossForcing m k j) 0 0) :
     HasDerivAt (spheroidalCrossQuotient m k j)
@@ -812,10 +853,12 @@ private theorem hasDerivAt_spheroidalCrossQuotient_of_forcing_deriv_zero (m k j 
   congr 1
   ring
 
+/-- Weighted neighboring quotients giving the second divided slope of the eigenvalue. -/
 private def spheroidalSecondSlope (m k : ℕ) (t : ℝ) : ℝ :=
   ultraSecondUpper m k * spheroidalCrossQuotient m k (k + 2) t +
     if 2 ≤ k then ultraSecondLower m k * spheroidalCrossQuotient m k (k - 1 - 1) t else 0
 
+/-- Both neighboring quotients contribute from degree two onwards. -/
 private theorem spheroidalSecondSlope_eq_pos (m k : ℕ) (hk : 2 ≤ k) :
     spheroidalSecondSlope m k = fun t =>
       ultraSecondUpper m k * spheroidalCrossQuotient m k (k + 2) t +
@@ -823,12 +866,14 @@ private theorem spheroidalSecondSlope_eq_pos (m k : ℕ) (hk : 2 ≤ k) :
   funext t
   simp only [spheroidalSecondSlope, ite_eq_left hk]
 
+/-- Only the upper quotient contributes below degree two. -/
 private theorem spheroidalSecondSlope_eq_neg (m k : ℕ) (hk : ¬2 ≤ k) :
     spheroidalSecondSlope m k = fun t =>
       ultraSecondUpper m k * spheroidalCrossQuotient m k (k + 2) t := by
   funext t
   simp only [spheroidalSecondSlope, ite_eq_right hk, add_zero]
 
+/-- Identify the second divided slope of the eigenvalue near zero. -/
 private theorem dslope_dslope_spheroidalEigenvalue_eq_near (m k : ℕ) :
     dslope (dslope (spheroidalEigenvalue (m + k) m) 0) 0 =ᶠ[𝓝 0] spheroidalSecondSlope m k := by
   let l := spheroidalEigenvalue (m + k) m
@@ -913,6 +958,7 @@ private theorem spheroidalEigenvalueCoeff_three_cross (m k : ℕ) :
   · rw [spheroidalSecondSlope_eq_neg m k hk, ite_eq_right hk, add_zero]
     simpa only [mul_div_assoc, mul_assoc] using hu.deriv
 
+/-- Real formula for the diagonal coefficient of multiplication by the square. -/
 private theorem ultraSecondDiagonal_real (m k : ℕ) :
     2 * ultraSecondDiagonal m k =
       1 - (2 * (m : ℝ) - 1) * (2 * m + 1) / ((2 * ((k : ℝ) + m) - 1) * (2 * (k + m) + 3)) := by
@@ -923,6 +969,7 @@ private theorem ultraSecondDiagonal_real (m k : ℕ) :
   norm_num only [Nat.cast_add, Nat.cast_one] at h ⊢
   exact h
 
+/-- Difference of diagonal coefficients for the upper neighbor. -/
 private theorem ultraSecondDiagonal_sub_upper (m k : ℕ) :
     let n : ℝ := (k : ℝ) + m
     ultraSecondDiagonal m (k + 2) - ultraSecondDiagonal m k =
@@ -938,6 +985,7 @@ private theorem ultraSecondDiagonal_sub_upper (m k : ℕ) :
   field_simp (disch := first | positivity | linarith)
   ring
 
+/-- Difference of diagonal coefficients for the lower neighbor. -/
 private theorem ultraSecondDiagonal_sub_lower (m k : ℕ) (hk : 2 ≤ k) :
     let n : ℝ := (k : ℝ) + m
     ultraSecondDiagonal m (k - 1 - 1) - ultraSecondDiagonal m k =
@@ -1000,6 +1048,7 @@ private theorem dslope_affineCombination {f g : ℝ → ℝ} (hf : Differentiabl
   · simp only [dslope_of_ne _ ht, slope_def_field, sub_zero, div_eq_mul_inv]
     ring
 
+/-- Derivative of the divided slope of the corrected gap. -/
 private theorem hasDerivAt_dslope_spheroidalCrossGap (m k j : ℕ) :
     HasDerivAt (dslope (spheroidalCrossGap m k j) 0)
       (spheroidalEigenvalueCoeff (m + k) m 2) 0 := by
@@ -1024,6 +1073,7 @@ private theorem hasDerivAt_dslope_spheroidalCrossGap (m k j : ℕ) :
   rw [he]
   exact hD.add_const _
 
+/-- Local expression for the divided slope of a normalized overlap. -/
 private theorem dslope_spheroidalCrossRatio_eq_near (m k j : ℕ) (hjk : j ≠ k)
     (hp : j % 2 = k % 2) : dslope (spheroidalCrossRatio m k j) 0 =ᶠ[𝓝 0]
       spheroidalCrossQuotient m k j := by
@@ -1034,6 +1084,7 @@ private theorem dslope_spheroidalCrossRatio_eq_near (m k j : ℕ) (hjk : j ≠ k
   · rw [dslope_of_ne _ ht₀, slope_def_field, sub_zero, spheroidalCrossRatio_offdiag_zero m hjk hp,
       sub_zero, ht, spheroidalCrossQuotient, mul_div_cancel_left₀ _ ht₀]
 
+/-- Differentiate the quotient when its numerator vanishes at zero. -/
 private theorem hasDerivAt_spheroidalCrossQuotient_of_forcing_zero (m k j : ℕ) (hj : j ≠ k)
     {d : ℝ} (hF : HasDerivAt (spheroidalCrossForcing m k j) d 0)
     (hF₀ : spheroidalCrossForcing m k j 0 = 0) :
@@ -1044,6 +1095,7 @@ private theorem hasDerivAt_spheroidalCrossQuotient_of_forcing_zero (m k j : ℕ)
   rw [← spheroidalCrossGap_zero, hF₀, zero_mul, sub_zero, pow_two]
   field_simp
 
+/-- Derivative of a divided forcing slope from a normalized overlap identity. -/
 private theorem hasDerivAt_dslope_crossForcing_of_eq_add_crossRatio (m k j i : ℕ)
     {a b d : ℝ} (hi : i ≠ k) (hp : i % 2 = k % 2)
     (hnear : spheroidalCrossForcing m k j =ᶠ[𝓝 0]
@@ -1059,6 +1111,7 @@ private theorem hasDerivAt_dslope_crossForcing_of_eq_add_crossRatio (m k j i : �
     congrArg (b * ·) ht
   exact (hD.const_mul b).congr_of_eventuallyEq (he.trans hh)
 
+/-- Derivative of the divided slope of the upper forcing. -/
 private theorem hasDerivAt_dslope_crossForcing_upper (m k : ℕ) :
     HasDerivAt (dslope (spheroidalCrossForcing m k (k + 2)) 0)
       (ultraSecondUpper m (k + 2) * (ultraSecondLower m (k + 4) *
@@ -1092,6 +1145,7 @@ private theorem hasDerivAt_dslope_crossForcing_upper (m k : ℕ) :
   rw [spheroidalCrossForcing, show k + 2 - 1 - 1 = k by omega, ht, mul_one,
     show k + 2 + 2 = k + 4 by omega, add_comm]
 
+/-- Derivative of the divided slope of the lower forcing. -/
 private theorem hasDerivAt_dslope_crossForcing_lower (m k : ℕ) (hk : 2 ≤ k) :
     HasDerivAt (dslope (spheroidalCrossForcing m k (k - 1 - 1)) 0)
       (if 4 ≤ k then ultraSecondLower m (k - 1 - 1) * (ultraSecondUpper m (k - 2 - 2) *
@@ -1193,17 +1247,20 @@ private theorem hasDerivAt_dslope_spheroidalCrossQuotient (m k j : ℕ) (hj : j 
   rw [show (ultraSecondDiagonal m k - ultraSecondDiagonal m j) ^ 2 =
     (ultraSecondDiagonal m j - ultraSecondDiagonal m k) ^ 2 by ring]
 
+/-- Factor the fourth-order contribution from a neighboring mode. -/
 private theorem fourthNeighborTerm_factor (c b u l d e Δ Γ : ℝ) :
     c * (u * (l * (b / Δ) / Γ) / Δ - b * e / Δ ^ 2 + b * d ^ 2 / Δ ^ 3) =
       c * b * (u * l / (Δ ^ 2 * Γ) - e / Δ ^ 2 + d ^ 2 / Δ ^ 3) := by
   simp only [div_eq_mul_inv, mul_inv_rev, ← inv_pow]
   ring
 
+/-- Factor the fourth-order contribution when the first summand vanishes. -/
 private theorem fourthNeighborTerm_factor_zero (c b d e Δ : ℝ) :
     c * (0 - b * e / Δ ^ 2 + b * d ^ 2 / Δ ^ 3) =
       c * b * (0 - e / Δ ^ 2 + d ^ 2 / Δ ^ 3) := by
   simpa only [zero_mul, zero_div] using fourthNeighborTerm_factor c b 0 0 d e Δ 1
 
+/-- Express the fourth eigenvalue coefficient in terms of the overlap recurrence. -/
 private theorem spheroidalEigenvalueCoeff_four_cross (m k : ℕ) :
     let E := unperturbedEigenvalue m
     let U := ultraSecondUpper m

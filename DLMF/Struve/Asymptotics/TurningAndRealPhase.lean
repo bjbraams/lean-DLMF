@@ -514,7 +514,7 @@ theorem ScaledAnger.sqrt_saddle {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
     Real.sqrt_sq (inv_pos.2 h0).le]
 
 /-- Monotonicity of `φ` on both sides of the critical point. -/
-theorem ScaledAnger.realPhase_monotone {lam s₀ : ℝ} (hs₀ : 0 ≤ s₀)
+theorem ScaledAnger.monotone_realPhase {lam s₀ : ℝ} (hs₀ : 0 ≤ s₀)
     (hcrit : lam = (Real.sqrt (1 + s₀ ^ 2))⁻¹) :
     MonotoneOn (ScaledAnger.realPhase lam) (Ici s₀) ∧
         AntitoneOn (ScaledAnger.realPhase lam) (Icc 0 s₀) := by

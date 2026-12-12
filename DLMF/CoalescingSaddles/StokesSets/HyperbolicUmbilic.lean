@@ -69,12 +69,15 @@ theorem hyperbolicStokesW_def (u X : ℝ) :
         (1 - Real.sqrt (1 - |X| / (12 * Real.sqrt u * (1 / 3 + u) ^ ((3 : ℝ) / 2)))) :=
   rfl
 
+/-- Cubic polynomial determining the hyperbolic threshold parameter. -/
 private def hyperbolicThresholdPolynomial (u : ℝ) : ℝ :=
   432 * u ^ 3 + 216 * u ^ 2 + 27 * u
 
+/-- Abscissa associated with a threshold parameter. -/
 private def hyperbolicThresholdCoordinate (u : ℝ) : ℝ :=
   12 * (u + 1 / 3) * Real.sqrt (u * (u + 1 / 3))
 
+/-- The threshold equation has a solution between zero and 1/24. -/
 private lemma exists_hyperbolicThresholdParameter :
     ∃ U ∈ Ioo (0 : ℝ) (1 / 24), hyperbolicThresholdPolynomial U = 1 := by
   have hcont : Continuous hyperbolicThresholdPolynomial := by
@@ -87,14 +90,17 @@ private lemma exists_hyperbolicThresholdParameter :
   refine ⟨U, ⟨lt_of_le_of_ne hU.1 ?_, lt_of_le_of_ne hU.2 ?_⟩, hval⟩ <;>
     intro h <;> subst U <;> norm_num [hyperbolicThresholdPolynomial] at hval
 
+/-- Squaring the threshold coordinate removes the radical. -/
 private lemma hyperbolicThresholdCoordinate_sq {U : ℝ} (hU : 0 ≤ U) :
     hyperbolicThresholdCoordinate U ^ 2 = 144 * U * (U + 1 / 3) ^ 3 := by
   rw [hyperbolicThresholdCoordinate, mul_pow, Real.sq_sqrt (by positivity)]
   ring
 
+/-- A positive parameter gives a positive threshold. -/
 private lemma hyperbolicThresholdCoordinate_pos {U : ℝ} (hU : 0 < U) :
     0 < hyperbolicThresholdCoordinate U := by unfold hyperbolicThresholdCoordinate; positivity
 
+/-- For a parameter below 1/24 the positive threshold is less than one. -/
 private lemma hyperbolicThresholdCoordinate_lt_one {U : ℝ} (hU : U ∈ Ioo 0 (1 / 24)) :
     hyperbolicThresholdCoordinate U < 1 := by
   have hU₀ := hU.1
@@ -107,7 +113,8 @@ private lemma hyperbolicThresholdCoordinate_lt_one {U : ℝ} (hU : U ∈ Ioo 0 (
   rw [hyperbolicThresholdCoordinate_sq hU₀.le] at ht
   linarith
 
-private lemma hyperbolicThresholdCoordinate_monotone : MonotoneOn hyperbolicThresholdCoordinate
+/-- The threshold coordinate increases weakly on the positive range. -/
+private lemma monotone_hyperbolicThresholdCoordinate : MonotoneOn hyperbolicThresholdCoordinate
     (Ici 0) := by
   intro a ha b hb hab
   have ha₀ : 0 ≤ a := ha
@@ -115,14 +122,17 @@ private lemma hyperbolicThresholdCoordinate_monotone : MonotoneOn hyperbolicThre
   unfold hyperbolicThresholdCoordinate
   gcongr
 
+/-- Squared modulus prescribed for the complex critical parameter. -/
 private def hyperbolicCriticalNormSq (u X : ℝ) : ℝ :=
   |X| / 12 * Real.sqrt (u / (u - 1 / 3))
 
+/-- Expression of the Stokes function through the squared critical modulus. -/
 private lemma hyperbolicStokesF_eq_sub_normSq (u X : ℝ) :
     hyperbolicStokesF u X = 16 * u ^ 3 - 4 * u ^ 2 - 2 * hyperbolicCriticalNormSq u X := by
   rw [hyperbolicStokesF_def, hyperbolicCriticalNormSq]
   ring
 
+/-- Algebraic relation between the squared critical modulus and the abscissa. -/
 private lemma hyperbolicCriticalNormSq_identity {u X : ℝ} (hu : 0 < u / (u - 1 / 3)) :
     X ^ 2 * u = 144 * (u - 1 / 3) * hyperbolicCriticalNormSq u X ^ 2 := by
   have hne : u - 1 / 3 ≠ 0 := by intro h; rw [h, div_zero] at hu; linarith
@@ -131,6 +141,7 @@ private lemma hyperbolicCriticalNormSq_identity {u X : ℝ} (hu : 0 < u / (u - 1
   field_simp [hne]
   norm_num
 
+/-- Transformation of the squared modulus under reflection about 1/6. -/
 private lemma hyperbolicCriticalNormSq_flip {u X : ℝ} (hu : 1 / 3 < u) :
     hyperbolicCriticalNormSq (1 / 3 - u) X =
       (u - 1 / 3) * hyperbolicCriticalNormSq u X / u := by
@@ -149,6 +160,7 @@ private lemma hyperbolicCriticalNormSq_flip {u X : ℝ} (hu : 1 / 3 < u) :
   dsimp [b]
   ring
 
+/-- Above threshold the critical modulus exceeds the prescribed real part in magnitude. -/
 private lemma hyperbolicCriticalNormSq_large {U u X : ℝ} (hU : 0 < U)
     (hval : hyperbolicThresholdPolynomial U = 1) (hu : 1 / 3 < u)
     (hX : hyperbolicThresholdCoordinate U < |X|)
@@ -289,7 +301,7 @@ private lemma hyperbolicCriticalNormSq_small {U u X : ℝ} (hU : U ∈ Ioo 0 (1 
         (pow_le_pow_left₀ (abs_nonneg _) hh 2))
     have huU : u ≤ U := by
       by_contra! hbad'
-      have hh := hyperbolicThresholdCoordinate_monotone hU.1.le hu.le hbad'.le
+      have hh := monotone_hyperbolicThresholdCoordinate hU.1.le hu.le hbad'.le
       linarith only [hXbig, hh, hX]
     let F (t A : ℝ) := A ^ 2 / (12 * (t + 1 / 3)) + A / 6 * Real.sqrt (t / (t + 1 / 3)) +
       20 * t ^ 3 + 6 * t ^ 2
@@ -418,12 +430,15 @@ private lemma hyperbolicCriticalNormSq_small {U u X : ℝ} (hU : U ∈ Ioo 0 (1 
 private def hyperbolicUmbilicCoordinates (p d : ℂ) : ℂ × ℂ :=
   (p + 1 / 6 + d, p + 1 / 6 - d)
 
+/-- Saddle coordinates reconstructed from a complex parameter. -/
 private def hyperbolicUmbilicSaddle (X : ℝ) (p : ℂ) : ℂ × ℂ :=
   hyperbolicUmbilicCoordinates p (-(X : ℂ) / (12 * p))
 
+/-- Reduced polynomial equation for the hyperbolic umbilic saddles. -/
 private def hyperbolicUmbilicReducedPolynomial (x y : ℝ) : ℂ[X] :=
   C 2 * X ^ 3 + C 2 * X ^ 2 + C (1 / 2 + (x : ℂ) + y) * X + C (1 / 27 + ((x : ℂ) + y) / 6)
 
+/-- The potential in the reduced saddle coordinates. -/
 private lemma hyperbolicUmbilicPotential_reduced (p d : ℂ) (x y : ℝ) :
     hyperbolicUmbilicPotential (hyperbolicUmbilicCoordinates p d).1
       (hyperbolicUmbilicCoordinates p d).2 x y 1 =
@@ -432,6 +447,7 @@ private lemma hyperbolicUmbilicPotential_reduced (p d : ℂ) (x y : ℝ) :
     hyperbolicUmbilicReducedPolynomial]
   ring
 
+/-- Evaluation of the potential at a parametrized saddle. -/
 private lemma hyperbolicUmbilicPotential_saddle (x y : ℝ) {p : ℂ} (hp : p ≠ 0) :
     hyperbolicUmbilicPotential (hyperbolicUmbilicSaddle (x - y) p).1
       (hyperbolicUmbilicSaddle (x - y) p).2 x y 1 =
@@ -441,6 +457,7 @@ private lemma hyperbolicUmbilicPotential_saddle (x y : ℝ) {p : ℂ} (hp : p �
   field_simp
   ring
 
+/-- First partial derivative of the hyperbolic potential. -/
 private lemma hyperbolicUmbilicPotential_deriv_fst (s t : ℂ) (x y z : ℝ) :
     deriv (fun v => hyperbolicUmbilicPotential v t x y z) s = 3 * s ^ 2 + (z : ℂ) * t + x := by
   have hD := (((((hasDerivAt_id s).pow 3).add_const (t ^ 3)).add
@@ -457,6 +474,7 @@ private lemma hyperbolicUmbilicPotential_deriv_fst (s t : ℂ) (x y z : ℝ) :
   convert hh using 1
   norm_num
 
+/-- Second partial derivative of the hyperbolic potential. -/
 private lemma hyperbolicUmbilicPotential_deriv_snd (s t : ℂ) (x y z : ℝ) :
     deriv (fun v => hyperbolicUmbilicPotential s v x y z) t = 3 * t ^ 2 + (z : ℂ) * s + y := by
   have he : (fun v => hyperbolicUmbilicPotential s v x y z) =
@@ -466,6 +484,7 @@ private lemma hyperbolicUmbilicPotential_deriv_snd (s t : ℂ) (x y z : ℝ) :
     ring
   rw [he, hyperbolicUmbilicPotential_deriv_fst]
 
+/-- A suitable quartic root yields a critical point of the hyperbolic potential. -/
 private lemma hyperbolicUmbilicPotential_criticalPoint_of_quartic {x y : ℝ} {p : ℂ} (hp : p ≠ 0)
     (h : p ^ 4 + 2 / 3 * p ^ 3 + (1 / 2 + (x : ℂ) + y) / 6 * p ^ 2 +
       ((x : ℂ) - y) ^ 2 / 144 = 0) :
@@ -503,11 +522,13 @@ private lemma hyperbolicUmbilicPotential_criticalPoint_of_quartic {x y : ℝ} {p
     field_simp
     ring
 
+/-- The sum of the two coordinates determines the saddle parameter. -/
 private lemma hyperbolicUmbilicSaddle_sum (X : ℝ) (p : ℂ) :
     (hyperbolicUmbilicSaddle X p).1 + (hyperbolicUmbilicSaddle X p).2 = 2 * p + 1 / 3 := by
   dsimp only [hyperbolicUmbilicSaddle, hyperbolicUmbilicCoordinates]
   ring
 
+/-- A nonreal parameter gives a nonreal saddle. -/
 private lemma hyperbolicUmbilicSaddle_nonreal {X : ℝ} {p : ℂ} (hp : p.im ≠ 0) :
     (hyperbolicUmbilicSaddle X p).1.im ≠ 0 ∨ (hyperbolicUmbilicSaddle X p).2.im ≠ 0 := by
   by_contra! h
@@ -515,6 +536,7 @@ private lemma hyperbolicUmbilicSaddle_nonreal {X : ℝ} {p : ℂ} (hp : p.im ≠
   norm_num [Complex.add_im, Complex.mul_im, Complex.div_im, h.1, h.2] at hh
   exact hp hh
 
+/-- Different real parts of parameters distinguish the saddles. -/
 private lemma hyperbolicUmbilicSaddle_distinct_of_re {X : ℝ} {a b : ℂ} (hne : a.re ≠ b.re) :
     hyperbolicUmbilicSaddle X a ≠ hyperbolicUmbilicSaddle X b := by
   intro h
@@ -526,6 +548,7 @@ private lemma hyperbolicUmbilicSaddle_distinct_of_re {X : ℝ} {a b : ℂ} (hne 
     at hh
   exact hne (by linarith)
 
+/-- Saddles with different parameter real parts cannot be conjugate. -/
 private lemma hyperbolicUmbilicSaddle_not_conj_of_re {X : ℝ} {a b : ℂ} (hne : a.re ≠ b.re) :
     hyperbolicUmbilicSaddle X b ≠
       ((starRingEnd ℂ) (hyperbolicUmbilicSaddle X a).1,
@@ -578,6 +601,7 @@ private lemma hyperbolicUmbilicSaddle_connection {x y : ℝ} {a b : ℂ} (hne : 
     norm_num at hγp ⊢
     exact hγp t ht.1 ht.2
 
+/-- Parametric ordinate expressed using the squared critical modulus. -/
 private lemma hyperbolicStokesY_eq_of_normSq {u X : ℝ} (hu : u < 0 ∨ 1 / 3 < u) :
     hyperbolicStokesY u (if u < 0 then -|X| else |X|) =
       8 * u - 24 * u ^ 2 + 12 * hyperbolicCriticalNormSq u X * (u - 1 / 6) / u := by
@@ -613,6 +637,7 @@ private lemma hyperbolicStokesY_eq_of_normSq {u X : ℝ} (hu : u < 0 ∨ 1 / 3 <
   rw [show c * (u - 1 / 6) / Real.sqrt (u * b) = (c / Real.sqrt (u * b)) * (u - 1 / 6) by ring, he]
   ring
 
+/-- Transformation of the Stokes ordinate under parameter reflection. -/
 private lemma hyperbolicStokesY_flip {u X : ℝ} (hu : 1 / 3 < u) :
     hyperbolicStokesY (1 / 3 - u) (-|X|) = hyperbolicStokesY u |X| := by
   have hu₀ : 0 < u := by linarith
@@ -630,6 +655,7 @@ private lemma hyperbolicStokesY_flip {u X : ℝ} (hu : 1 / 3 < u) :
           (1 / 3 - u - 1 / 6) / u := by ring
     _ = _ := by rw [hratio]; ring
 
+/-- Factorization of the hyperbolic saddle quartic. -/
 private lemma hyperbolicUmbilicQuartic_factor {x y u : ℝ} (hu : u < 0 ∨ 1 / 3 < u)
     (hY : 1 / 2 + x + y = hyperbolicStokesY u (if u < 0 then -|x - y| else |x - y|)) (p : ℂ) :
     p ^ 4 + 2 / 3 * p ^ 3 + (1 / 2 + (x : ℂ) + y) / 6 * p ^ 2 + ((x : ℂ) - y) ^ 2 / 144 =
@@ -655,6 +681,7 @@ private lemma hyperbolicUmbilicQuartic_factor {x y u : ℝ} (hu : u < 0 ∨ 1 / 
   field_simp
   linear_combination 108 * hXC
 
+/-- Existence of a saddle parameter in the upper half-plane with prescribed real part. -/
 private lemma hyperbolicUmbilicSaddle_exists_complex_of_param {x y u : ℝ}
     (hu : u < 0 ∨ 1 / 3 < u)
     (hq : u ^ 2 < hyperbolicCriticalNormSq u (x - y))
@@ -707,6 +734,7 @@ private lemma hyperbolicUmbilicSaddle_exists_complex_of_param {x y u : ℝ}
     Complex.div_re, hp_re, hp_im]
   linear_combination (2 - 12 * u) * hvsq
 
+/-- Sufficient conditions for the normalized complex Stokes set. -/
 private lemma mem_umbilicComplexStokesSet_hyperbolic_normalized {U x y u : ℝ} (hU : 0 < U)
     (hval : hyperbolicThresholdPolynomial U = 1) (hu : 1 / 3 < u)
     (hX : hyperbolicThresholdCoordinate U < |x - y|)
@@ -748,6 +776,7 @@ private lemma mem_umbilicComplexStokesSet_hyperbolic_normalized {U x y u : ℝ} 
     hyperbolicUmbilicSaddle_not_conj_of_re hpq,
     hyperbolicUmbilicSaddle_connection hpq hav hpcrit hqcrit hphas⟩
 
+/-- Sufficient conditions for the normalized hyperbolic Stokes set. -/
 private lemma mem_umbilicStokesSet_hyperbolic_normalized {U x y u : ℝ} (hU : U ∈ Ioo 0 (1 / 24))
     (hval : hyperbolicThresholdPolynomial U = 1) (hu : 0 < u)
     (hX : |x - y| < hyperbolicThresholdCoordinate U)
@@ -809,16 +838,19 @@ private lemma mem_umbilicStokesSet_hyperbolic_normalized {U x y u : ℝ} (hU : U
   rw [hst]
   exact hyperbolicUmbilicSaddle_connection hap hav hacrit hpcrit hphas
 
+/-- Simultaneous scaling of both saddle coordinates. -/
 private def hyperbolicSaddleScale (ρ : ℝ) (p : ℂ × ℂ) : ℂ × ℂ :=
   ((ρ : ℂ) * p.1, (ρ : ℂ) * p.2)
 
-private lemma hyperbolicSaddleScale_injective {ρ : ℝ} (hρ : ρ ≠ 0) :
+/-- Nonzero saddle scaling is injective. -/
+private lemma injective_hyperbolicSaddleScale {ρ : ℝ} (hρ : ρ ≠ 0) :
     Function.Injective (hyperbolicSaddleScale ρ) := by
   have hρ' : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ
   intro p q h
   exact Prod.ext (mul_left_cancel₀ hρ' (congrArg Prod.fst h))
     (mul_left_cancel₀ hρ' (congrArg Prod.snd h))
 
+/-- Scaling by a nonzero real preserves nonreal saddles. -/
 private lemma hyperbolicSaddleScale_nonreal {ρ : ℝ} (hρ : ρ ≠ 0) {p : ℂ × ℂ}
     (hp : p.1.im ≠ 0 ∨ p.2.im ≠ 0) :
     (hyperbolicSaddleScale ρ p).1.im ≠ 0 ∨ (hyperbolicSaddleScale ρ p).2.im ≠ 0 := by
@@ -826,6 +858,7 @@ private lemma hyperbolicSaddleScale_nonreal {ρ : ℝ} (hρ : ρ ≠ 0) {p : ℂ
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
   exact hp.imp (mul_ne_zero hρ) (mul_ne_zero hρ)
 
+/-- Transport of a hyperbolic saddle connection under scaling. -/
 private lemma isSaddleConnection₂_hyperbolic_scale {x y ρ : ℝ} (hρ : ρ ≠ 0) {p q : ℂ × ℂ}
     (h : IsSaddleConnection₂ (fun s t => hyperbolicUmbilicPotential s t x y 1) p q) :
     IsSaddleConnection₂ (fun s t => hyperbolicUmbilicPotential s t (ρ ^ 2 * x) (ρ ^ 2 * y) ρ)
@@ -848,7 +881,7 @@ private lemma isSaddleConnection₂_hyperbolic_scale {x y ρ : ℝ} (hρ : ρ �
     constructor <;> push_cast
     · linear_combination (ρ : ℂ) ^ 2 * hp.1
     · linear_combination (ρ : ℂ) ^ 2 * hp.2
-  refine ⟨hcrit _ _ hp, hcrit _ _ hq, (hyperbolicSaddleScale_injective hρ).ne hne, scale ∘ γ,
+  refine ⟨hcrit _ _ hp, hcrit _ _ hq, (injective_hyperbolicSaddleScale hρ).ne hne, scale ∘ γ,
     (show Continuous scale by
       change Continuous (fun p : ℂ × ℂ => ((ρ : ℂ) * p.1, (ρ : ℂ) * p.2))
       fun_prop).comp_continuousOn hγ,
@@ -858,6 +891,7 @@ private lemma isSaddleConnection₂_hyperbolic_scale {x y ρ : ℝ} (hρ : ρ �
   rw [hphase, hphase, ← Complex.ofReal_pow]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, hlevel t ht]
 
+/-- Scaling law for membership in the hyperbolic Stokes set. -/
 private lemma mem_umbilicStokesSet_hyperbolic_scale {x y ρ : ℝ} (hρ : ρ ≠ 0)
     (h : (x, y, 1) ∈ umbilicStokesSet hyperbolicUmbilicPotential) :
     (ρ ^ 2 * x, ρ ^ 2 * y, ρ) ∈ umbilicStokesSet hyperbolicUmbilicPotential := by
@@ -871,6 +905,7 @@ private lemma mem_umbilicStokesSet_hyperbolic_scale {x y ρ : ℝ} (hρ : ρ ≠
   rw [hcoord] at hs
   exact hs
 
+/-- Scaling law for membership in the complex hyperbolic Stokes set. -/
 private lemma mem_umbilicComplexStokesSet_hyperbolic_scale {x y ρ : ℝ} (hρ : ρ ≠ 0)
     (h : (x, y, 1) ∈ umbilicComplexStokesSet hyperbolicUmbilicPotential) :
     (ρ ^ 2 * x, ρ ^ 2 * y, ρ) ∈ umbilicComplexStokesSet hyperbolicUmbilicPotential := by
@@ -883,7 +918,7 @@ private lemma mem_umbilicComplexStokesSet_hyperbolic_scale {x y ρ : ℝ} (hρ :
         (starRingEnd ℂ) (hyperbolicSaddleScale ρ p).2) := by
     simp [hyperbolicSaddleScale]
   rw [← he]
-  exact (hyperbolicSaddleScale_injective hρ).ne hconj
+  exact (injective_hyperbolicSaddleScale hρ).ne hconj
 
 /-- The hyperbolic umbilic Stokes set (DLMF 36.5.15–36.5.21), in the coordinates
 `X = (x - y)/z²`, `Y = 1/2 + (x + y)/z²` (36.5.15), with `Y(u, X)` and `f(u, X)` from 36.5.16.

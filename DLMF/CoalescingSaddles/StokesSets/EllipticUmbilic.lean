@@ -39,6 +39,7 @@ theorem ellipticStokesW_def (u η : ℝ) :
       u - 2 / 3 + Real.sqrt ((2 / 3 - u) ^ 2 + |η / 6| * Real.sqrt ((2 / 3 - u) / u)) :=
   rfl
 
+/-- Real parameters encoding an elliptic umbilic Stokes saddle. -/
 private lemma ellipticStokesSaddleData {u y : ℝ} (hu : 0 < u) (hu' : u < 1 / 6)
     (heq : 8 * u ^ 3 - 4 * u ^ 2 - |y / 3| * Real.sqrt (u / (2 / 3 - u)) =
       y ^ 2 / (6 * ellipticStokesW u y) - 2 * ellipticStokesW u y ^ 3 -
@@ -154,6 +155,7 @@ private lemma ellipticUmbilicPotential_deriv_fst (s t : ℂ) (x y z : ℝ) :
   norm_num
   ring
 
+/-- Derivative of the elliptic umbilic potential in the second coordinate. -/
 private lemma ellipticUmbilicPotential_deriv_snd (s t : ℂ) (x y z : ℝ) :
     deriv (fun v => ellipticUmbilicPotential s v x y z) t = (2 * (z : ℂ) - 6 * s) * t + y := by
   have hD := (((((hasDerivAt_id t).pow 2).const_mul ((z : ℂ) - 3 * s)).add
@@ -179,6 +181,7 @@ private lemma ellipticUmbilicPotential_complete_square (x y : ℝ) {p : ℂ} (hp
   field_simp
   ring
 
+/-- A quartic root yields a critical point of the elliptic umbilic potential. -/
 private lemma ellipticUmbilicPotential_criticalPoint_of_quartic {x y : ℝ} {p : ℂ} (hp : p ≠ 0)
     (h : p ^ 4 + 4 / 3 * p ^ 3 + (1 + (x : ℂ)) / 3 * p ^ 2 - (y : ℂ) ^ 2 / 36 = 0) :
     IsCriticalPoint₂ (fun s t => ellipticUmbilicPotential s t x y 1)
@@ -202,6 +205,7 @@ private lemma ellipticUmbilicPotential_criticalPoint_of_quartic {x y : ℝ} {p :
     field_simp
     ring
 
+/-- Factorization of the quartic at the Stokes saddle parameters. -/
 private lemma ellipticUmbilicQuartic_factor {x y u q : ℝ} (hu : 0 < u)
     (hY : y ^ 2 * u = 36 * (2 / 3 - u) * q ^ 2)
     (hX : x = -1 + 8 * u - 12 * u ^ 2 + 3 * q * (1 - (2 / 3 - u) / u)) (p : ℂ) :

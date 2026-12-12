@@ -27,7 +27,7 @@ for `M²` live in `DLMF.Airy.ModulusPhase.NicholsonKernel`.
 
 * `ModulusPhase.cross_eq_integral`: the Nicholson-type formula for `Ai Ai' + Bi Bi'`.
 * `ModulusPhase.derivSq_error`: error bounds for the expansion of `N²` at `-∞`.
-* `airy_modulus_monotone`, `airy_modulus_deriv_monotone`: `M` and `M'` are strictly increasing
+* `monotone_airy_modulus`, `monotone_airy_modulus_deriv`: `M` and `M'` are strictly increasing
   on `(-∞, 0]` (DLMF §9.8(iii)).
 -/
 
@@ -121,7 +121,7 @@ theorem ModulusPhase.derivSq_error {x : ℝ} (hx : x < 0) (N : ℕ) :
   nlinarith [this, e2]
 
 /-- The exponential remainder is continuous. -/
-theorem ModulusPhase.remainder_continuous (K : ℕ) : Continuous (ModulusPhase.remainder K) := by
+theorem ModulusPhase.continuous_remainder (K : ℕ) : Continuous (ModulusPhase.remainder K) := by
   unfold ModulusPhase.remainder; fun_prop
 
 /-- `|R_K(w)| ≤ w^K / K!` for `w ≥ 0`. -/
@@ -208,7 +208,7 @@ theorem ModulusPhase.kernel2_error_integral {s : ℝ} (hs : 0 < s) (K : ℕ) :
     ring
   have hA : IntegrableOn (fun t : ℝ => Real.exp (-s * t) * (t ^ 2 * t ^ (-(1 / 2) : ℝ)) *
       ModulusPhase.remainder K (t ^ 3 / 12)) (Ioi 0) := by
-    refine ((ModulusPhase.kernel2_integrable (-s)).sub
+    refine ((ModulusPhase.integrable_kernel2 (-s)).sub
       (integrable_finsetSum (Finset.range K) fun k _ => hB k)).congr_fun
       (fun t (ht : 0 < t) => ?_) measurableSet_Ioi
     simp only [Pi.sub_apply, hpt t ht]
@@ -220,12 +220,12 @@ theorem ModulusPhase.kernel2_error_integral {s : ℝ} (hs : 0 < s) (K : ℕ) :
   simp only [hBi, ModulusPhase.deriv_term_identity _ hs, add_sub_cancel_right]
 
 /-- The `N²` error integrand `e^{-st} t^{-1/2} (t² R_K/4 - R_{K+1}/(2t))` is integrable. -/
-theorem ModulusPhase.derivError_integrable (s : ℝ) (hs : 0 < s) (K : ℕ) :
+theorem ModulusPhase.integrable_derivError (s : ℝ) (hs : 0 < s) (K : ℕ) :
     IntegrableOn (fun t : ℝ => Real.exp (-s * t) * t ^ (-(1 / 2) : ℝ) *
       (t ^ 2 * ModulusPhase.remainder K (t ^ 3 / 12) / 4 -
           ModulusPhase.remainder (K + 1) (t ^ 3 / 12) / (2 * t)))
       (Ioi 0) := by
-  have hc := ModulusPhase.remainder_continuous
+  have hc := ModulusPhase.continuous_remainder
   refine ((ModulusPhase.moment_integral (3 * K + 2) hs).1.mul_const
     ((6 * K + 7) / (24 * 12 ^ K * (K + 1 : ℕ)!))).mono' ?_ ?_
   · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
@@ -274,7 +274,7 @@ theorem ModulusPhase.derivError_byParts {s : ℝ} (hs : 0 < s) (K : ℕ) :
   set B : ℝ → ℝ := fun t => Real.exp (-s * t) * (t ^ 2 * t ^ (-(1 / 2) : ℝ)) *
     ModulusPhase.remainder K (t ^ 3 / 12)
   have hA : IntegrableOn F (Ioi 0) := (ModulusPhase.sq_error_integral hs (K + 1)).1
-  have hE : IntegrableOn E (Ioi 0) := ModulusPhase.derivError_integrable s hs K
+  have hE : IntegrableOn E (Ioi 0) := ModulusPhase.integrable_derivError s hs K
   have hB : IntegrableOn B (Ioi 0) := (ModulusPhase.kernel2_error_integral hs K).1
   have hderiv : ∀ t ∈ Ioi (0 : ℝ), HasDerivAt F (-s * F t + (E t - B t / 2)) t := by
     intro t (ht : 0 < t)
@@ -452,9 +452,9 @@ theorem ModulusPhase.sqrt_mul_sq_lt {s : ℝ} (hs : 0 < s) : s ^ (1 / 2 : ℝ) *
   rw [show (1 / 2 : ℝ) - 1 = -(1 / 2) by norm_num] at hint
   have hlt : (∫ u in Ioi (0 : ℝ), Real.exp (-u) * (Real.exp (-(u ^ 3 / (12 * s ^ 3))) *
       u ^ (-(1 / 2) : ℝ))) < ∫ u in Ioi (0 : ℝ), Real.exp (-u) * u ^ (-(1 / 2) : ℝ) := by
-    rw [← sub_pos, ← integral_sub hint (ModulusPhase.scaled_integrable hs.le)]
+    rw [← sub_pos, ← integral_sub hint (ModulusPhase.integrable_scaled hs.le)]
     refine ModulusPhase.integral_pos
-        (hint.sub (ModulusPhase.scaled_integrable hs.le)) fun u hu => ?_
+        (hint.sub (ModulusPhase.integrable_scaled hs.le)) fun u hu => ?_
     have : Real.exp (-(u ^ 3 / (12 * s ^ 3))) < 1 := Real.exp_lt_one_iff.mpr
       (neg_lt_zero.mpr (by positivity))
     have h2 : 0 < Real.exp (-u) * u ^ (-(1 / 2) : ℝ) := by positivity
@@ -467,13 +467,13 @@ theorem ModulusPhase.sqrt_mul_sq_lt {s : ℝ} (hs : 0 < s) : s ^ (1 / 2 : ℝ) *
 end Nicholson
 
 /-- `M(x)` is strictly increasing on `(-∞, 0]`, DLMF §9.8(iii). -/
-theorem airy_modulus_monotone :
+theorem monotone_airy_modulus :
     StrictMonoOn (airyModulus) (Iic 0) := by
   intro x _ y _ hxy
   exact lt_of_pow_lt_pow_left₀ 2 (airyModulus_pos y).le (ModulusPhase.sq_strictMono hxy)
 
 /-- `M'(x)` is strictly increasing on `(-∞, 0]`, DLMF §9.8(iii). -/
-theorem airy_modulus_deriv_monotone :
+theorem monotone_airy_modulus_deriv :
     StrictMonoOn (deriv airyModulus) (Iic 0) := by
   have hπ := Real.pi_pos
   set C : ℝ → ℝ := fun x => DLMF.Airy.Real.airyAi x * DLMF.Airy.Real.airyAiDeriv x +

@@ -236,9 +236,11 @@ theorem isAdmissible6j_permute (v : Fin 6 → ℚ)
   rw [alpha_labels _ _ hsum, beta_labels _ _ hsum]
   exact isNatQ_array v hv (ρ i) (π k)
 
+/-- The sum of an admissible triad is a natural number in the rationals. -/
 private theorem isNatQ_triad_sum {x y z : ℚ} (h : IsTriad x y z) : IsNatQ (x + y + z) :=
   ((h.1.add h.2.1).add h.2.2).of_eq (by ring)
 
+/-- Each lower 6j coordinate is a natural number in the rationals. -/
 private theorem isNatQ_alpha (v : Fin 6 → ℚ)
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5)) (i : Fin 4) :
     IsNatQ (alpha v i) := by
@@ -248,6 +250,7 @@ private theorem isNatQ_alpha (v : Fin 6 → ℚ)
   · exact isNatQ_triad_sum hv.2.1
   · exact (isNatQ_triad_sum hv.2.2.1).of_eq (by simp [alpha]; ring)
 
+/-- Each upper 6j coordinate is a natural number in the rationals. -/
 private theorem isNatQ_beta (v : Fin 6 → ℚ)
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5)) (j : Fin 3) :
     IsNatQ (beta v j) := by
@@ -265,6 +268,7 @@ private def triangleProduct (v : Fin 6 → ℚ) : ℝ :=
   triangleDelta (v 0) (v 1) (v 4) * triangleDelta (v 2) (v 3) (v 4) *
     triangleDelta (v 0) (v 2) (v 5) * triangleDelta (v 1) (v 3) (v 5)
 
+/-- The triangle factor is symmetric in its first two arguments. -/
 private theorem triangleDelta_comm (x y z : ℚ) : triangleDelta x y z = triangleDelta y x z := by
   simp only [triangleDelta_def]
   congr 1
@@ -291,6 +295,7 @@ private theorem wigner6j_eq_coordinate_sum (v : Fin 6 → ℚ)
   simp only [coordinateTerm, ← ha, ← hb, ofReal_mul, ofReal_pow, ofReal_neg, ofReal_one,
     ofReal_natCast, ofReal_prod]
 
+/-- A summand below a lower coordinate vanishes. -/
 private theorem coordinateTerm_eq_zero_of_lt (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     {s : ℕ} (i : Fin 4) (h : s < a i) : coordinateTerm a b s = 0 := by
   unfold coordinateTerm
@@ -299,6 +304,7 @@ private theorem coordinateTerm_eq_zero_of_lt (a : Fin 4 → ℕ) (b : Fin 3 → 
     rw [ratInvFactorial_of_neg (sub_neg.2 (by exact_mod_cast h)), ofReal_zero]
   rw [hz, mul_zero, zero_mul]
 
+/-- A summand above an upper coordinate vanishes. -/
 private theorem coordinateTerm_eq_zero_of_gt (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     {s : ℕ} (j : Fin 3) (h : b j < s) : coordinateTerm a b s = 0 := by
   unfold coordinateTerm
@@ -307,6 +313,7 @@ private theorem coordinateTerm_eq_zero_of_gt (a : Fin 4 → ℕ) (b : Fin 3 → 
     rw [ratInvFactorial_of_neg (sub_neg.2 (by exact_mod_cast h)), ofReal_zero]
   rw [hz, mul_zero]
 
+/-- Pochhammer symbol of a positive integer as a factorial quotient. -/
 private theorem pochhammer_one_add_nat_factorial (n r : ℕ) :
     pochhammer (1 + (n : ℂ)) r = ((n + r).factorial : ℂ) / n.factorial := by
   induction r with
@@ -316,20 +323,24 @@ private theorem pochhammer_one_add_nat_factorial (n r : ℕ) :
     push_cast
     ring
 
+/-- Factorial of an increased index via a rising factorial. -/
 private theorem factorial_add_eq_pochhammer (n r : ℕ) :
     ((n + r).factorial : ℂ) = (n.factorial : ℂ) * pochhammer (1 + (n : ℂ)) r := by
   rw [pochhammer_one_add_nat_factorial]
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)]
 
+/-- Reciprocal factorial of an increased index via a rising factorial. -/
 private theorem invFactorial_add_eq_pochhammer (n r : ℕ) :
     (ratInvFactorial ((n : ℚ) + (r : ℚ)) : ℂ) =
       ((n.factorial : ℂ) * pochhammer (1 + (n : ℂ)) r)⁻¹ := by
   rw [← Nat.cast_add, ratInvFactorial_natCast, ofReal_inv, ofReal_natCast,
     ← factorial_add_eq_pochhammer]
 
+/-- The product of two equal powers of −1 is one. -/
 private theorem neg_one_pow_mul_self (r : ℕ) : (-1 : ℂ) ^ r * (-1 : ℂ) ^ r = 1 := by
   rw [← mul_pow, neg_mul_neg, one_mul, one_pow]
 
+/-- Reciprocal factorial of a decreased index via a negative-parameter rising factorial. -/
 private theorem invFactorial_sub_eq_pochhammer (n r : ℕ) :
     (ratInvFactorial ((n : ℚ) - (r : ℚ)) : ℂ) =
       (-1 : ℂ) ^ r * pochhammer (-(n : ℂ)) r / n.factorial := by
@@ -342,16 +353,20 @@ private theorem invFactorial_sub_eq_pochhammer (n r : ℕ) :
   · rw [ite_eq_right hr, mul_zero, zero_div, ratInvFactorial_of_neg, ofReal_zero]
     exact sub_neg.2 (by exact_mod_cast Nat.lt_of_not_ge hr)
 
+/-- Factorial of a decreased index via a negative-parameter rising factorial. -/
 private theorem factorial_sub_eq_pochhammer (n r : ℕ) (hr : r ≤ n) :
     ((n - r).factorial : ℂ) = (-1 : ℂ) ^ r * n.factorial / pochhammer (-(n : ℂ)) r := by
   have hne (s : ℕ) : (s.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero s)
   rw [DLMF.Gamma.pochhammer_neg_nat_eq, ite_eq_left hr]
   field_simp [hne n, hne (n - r), pow_ne_zero r (by norm_num : (-1 : ℂ) ≠ 0)]
 
+/-- The parameter multiset of a finite family gives the corresponding indexed Pochhammer product.
+-/
 private theorem pochhammerProduct_parametersOfFin {p : ℕ} (a : Fin p → ℂ) (r : ℕ) :
     pochhammerProduct (parametersOfFin a) r = ∏ i, pochhammer (a i) r := by
   simp [pochhammerProduct, parametersOfFin, List.map_ofFn, List.prod_ofFn]
 
+/-- Removing one index gives the product over the remaining parameters. -/
 private theorem pochhammerProduct_erase {p : ℕ} (i : Fin p) (a : Fin p → ℂ) (r : ℕ) :
     pochhammerProduct ((univ.erase i).val.map a) r =
       ∏ j ∈ univ.erase i, pochhammer (a j) r := by
@@ -364,6 +379,7 @@ private def setOneFactor (a : Fin 4 → ℕ) (b : Fin 3 → ℕ) (k : Fin 3) : �
   (-1 : ℂ) ^ b k * ((b k + 1).factorial : ℂ) /
     ((∏ i, ((b k - a i).factorial : ℂ)) * ∏ j ∈ univ.erase k, ((b j - b k).factorial : ℂ))
 
+/-- Series coefficient for the first set of hypergeometric parameters. -/
 private def setOneCoefficient (a : Fin 4 → ℕ) (b : Fin 3 → ℕ) (k : Fin 3) (r : ℕ) : ℂ :=
   (∏ i, pochhammer (-((b k - a i : ℕ) : ℂ)) r) /
     ((pochhammer (-((b k + 1 : ℕ) : ℂ)) r *
@@ -411,6 +427,7 @@ private def setTwoFactor (a : Fin 4 → ℕ) (b : Fin 3 → ℕ) (l : Fin 4) : �
   (-1 : ℂ) ^ a l * ((a l + 1).factorial : ℂ) /
     ((∏ i ∈ univ.erase l, ((a l - a i).factorial : ℂ)) * ∏ j, ((b j - a l).factorial : ℂ))
 
+/-- Series coefficient for the second set of hypergeometric parameters. -/
 private def setTwoCoefficient (a : Fin 4 → ℕ) (b : Fin 3 → ℕ) (l : Fin 4) (r : ℕ) : ℂ :=
   (pochhammer (1 + ((a l + 1 : ℕ) : ℂ)) r * ∏ j, pochhammer (-((b j - a l : ℕ) : ℂ)) r) /
     ((∏ i ∈ univ.erase l, pochhammer (1 + ((a l - a i : ℕ) : ℂ)) r) * (r.factorial : ℂ))
@@ -467,6 +484,7 @@ private theorem coordinateSum_support (a : Fin 4 → ℕ) (b : Fin 3 → ℕ) (i
     · have hgt : b j < s := by simp only [Finset.mem_Icc] at hs; omega
       exact coordinateTerm_eq_zero_of_gt a b j hgt
 
+/-- Reverse an inclusive interval sum by counting down from its upper endpoint. -/
 private theorem sum_Icc_reflected (f : ℕ → ℂ) (A B : ℕ) (h : A ≤ B) :
     ∑ s ∈ Icc A B, f s = ∑ r ∈ range (B - A + 1), f (B - r) := by
   symm
@@ -488,6 +506,7 @@ private theorem sum_Icc_reflected (f : ℕ → ℂ) (A B : ℕ) (h : A ≤ B) :
   · intro r _
     rfl
 
+/-- Translate an inclusive interval sum to a range starting at zero. -/
 private theorem sum_Icc_translated (f : ℕ → ℂ) (A B : ℕ) (h : A ≤ B) :
     ∑ s ∈ Icc A B, f s = ∑ r ∈ range (B - A + 1), f (A + r) := by
   symm
@@ -508,10 +527,12 @@ private theorem sum_Icc_translated (f : ℕ → ℂ) (A B : ℕ) (h : A ≤ B) :
   · intro r _
     rfl
 
+/-- Adding a singleton parameter extracts one Pochhammer factor. -/
 private theorem pochhammerProduct_singleton_add (c : ℂ) (b : Multiset ℂ) (r : ℕ) :
     pochhammerProduct ({c} + b) r = pochhammer c r * pochhammerProduct b r := by
   simp [pochhammerProduct]
 
+/-- Identification of the first coefficient with a generalized hypergeometric coefficient. -/
 private theorem setOneCoefficient_eq_generalizedCoeff (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     (k : Fin 3) (ha : ∀ i, a i ≤ b k) (hb : ∀ j, b k ≤ b j) (r : ℕ) :
     setOneCoefficient a b k r =
@@ -525,6 +546,7 @@ private theorem setOneCoefficient_eq_generalizedCoeff (a : Fin 4 → ℕ) (b : F
   simp_rw [Nat.cast_sub (ha _), Nat.cast_sub (hb _), neg_sub, add_sub_assoc]
   rw [show -(↑(b k : ℕ) + 1 : ℂ) = -(b k : ℂ) - 1 by ring]
 
+/-- Identification of the second coefficient with a generalized hypergeometric coefficient. -/
 private theorem setTwoCoefficient_eq_generalizedCoeff (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     (l : Fin 4) (ha : ∀ i, a i ≤ a l) (hb : ∀ j, a l ≤ b j) (r : ℕ) :
     setTwoCoefficient a b l r =
@@ -538,10 +560,12 @@ private theorem setTwoCoefficient_eq_generalizedCoeff (a : Fin 4 → ℕ) (b : F
   simp_rw [Nat.cast_sub (ha _), Nat.cast_sub (hb _), neg_sub, add_sub_assoc]
   rw [show (1 : ℂ) + ((a l : ℂ) + 1) = (a l : ℂ) + 2 by ring]
 
+/-- Rational factorial after subtracting a natural index. -/
 private theorem ratFactorial_sub_natCast {m n : ℕ} (h : n ≤ m) :
     ratFactorial ((m : ℚ) - n) = ((m - n).factorial : ℝ) := by
   rw [← Nat.cast_sub h, ratFactorial_natCast]
 
+/-- Real expression for the first hypergeometric prefactor. -/
 private theorem setOneFactor_eq_real (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     (k : Fin 3) (ha : ∀ i, a i ≤ b k) (hb : ∀ j, b k ≤ b j) :
     ((signPow (b k : ℚ) * ratFactorial ((b k : ℚ) + 1) /
@@ -552,6 +576,7 @@ private theorem setOneFactor_eq_real (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     ratFactorial_sub_natCast (hb _), ofReal_div, ofReal_mul, ofReal_pow, ofReal_neg,
     ofReal_one, ofReal_natCast, ofReal_prod]
 
+/-- Real expression for the second hypergeometric prefactor. -/
 private theorem setTwoFactor_eq_real (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     (l : Fin 4) (ha : ∀ i, a i ≤ a l) (hb : ∀ j, a l ≤ b j) :
     ((signPow (a l : ℚ) * ratFactorial ((a l : ℚ) + 1) /
@@ -562,6 +587,7 @@ private theorem setTwoFactor_eq_real (a : Fin 4 → ℕ) (b : Fin 3 → ℕ)
     ratFactorial_sub_natCast (hb _), ofReal_div, ofReal_mul, ofReal_pow, ofReal_neg,
     ofReal_one, ofReal_natCast, ofReal_prod]
 
+/-- Every lower coordinate is bounded above by every upper coordinate. -/
 private theorem coordinate_le {v : Fin 6 → ℚ}
     (hv : IsAdmissible6j (v 0) (v 1) (v 4) (v 3) (v 2) (v 5))
     {a : Fin 4 → ℕ} {b : Fin 3 → ℕ}

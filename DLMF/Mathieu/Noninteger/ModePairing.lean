@@ -26,6 +26,7 @@ open scoped ENNReal Interval Real Topology
 
 namespace DLMF.Mathieu
 
+/-- Factor the shifted frequency exponential into Floquet and periodic factors. -/
 private theorem exp_mathieu_mode_eq (ν z : ℂ) (n : ℤ) :
     Complex.exp (I * (ν + 2 * n) * z) =
       Complex.exp (I * ν * z) * Complex.exp (2 * n * z * I) := by
@@ -33,6 +34,7 @@ private theorem exp_mathieu_mode_eq (ν z : ℂ) (n : ℤ) :
   congr 1
   ring
 
+/-- The normalized evaluation kernel is bounded by the Floquet exponential norm. -/
 private theorem mathieuEvaluationKernel_norm_le (ν : ℂ) {l u : ℝ} {z : ℂ}
     (hl : l ≤ z.im) (hu : z.im ≤ u) (n : ℤ) :
     ‖Complex.exp (I * (ν + 2 * n) * z) / (stripWeight l u n : ℂ)‖ ≤
@@ -42,11 +44,13 @@ private theorem mathieuEvaluationKernel_norm_le (ν : ℂ) {l u : ℝ} {z : ℂ}
   exact (div_le_iff₀ (stripWeight_pos _ _ _)).mpr
     (mul_le_mul_of_nonneg_left (exp_le_stripWeight hl hu n) (norm_nonneg _))
 
+/-- Evaluation functional for weighted Mathieu Fourier data. -/
 private def mathieuModeEvaluation (ν : ℂ) {l u : ℝ} {z : ℂ}
     (hl : l ≤ z.im) (hu : z.im ≤ u) : ModeL1 →L[ℂ] ℂ :=
   modeSynthesis (fun n => Complex.exp (I * (ν + 2 * n) * z) / (stripWeight l u n : ℂ))
     (mathieuEvaluationKernel_norm_le ν hl hu)
 
+/-- Series formula for the mode evaluation functional. -/
 private theorem mathieuModeEvaluation_apply (ν : ℂ) {l u : ℝ} {z : ℂ}
     (hl : l ≤ z.im) (hu : z.im ≤ u) (x : ModeL1) :
     mathieuModeEvaluation ν hl hu x =
@@ -56,11 +60,13 @@ private theorem mathieuModeEvaluation_apply (ν : ℂ) {l u : ℝ} {z : ℂ}
   simp only [smul_eq_mul, div_eq_mul_inv]
   ring
 
+/-- Bound the evaluation functional using the Floquet factor. -/
 private theorem norm_mathieuModeEvaluation_le (ν : ℂ) {l u : ℝ} {z : ℂ}
     (hl : l ≤ z.im) (hu : z.im ≤ u) (x : ModeL1) :
     ‖mathieuModeEvaluation ν hl hu x‖ ≤ ‖Complex.exp (I * ν * z)‖ * ‖x‖ :=
   norm_tsum_smul_le _ (mathieuEvaluationKernel_norm_le ν hl hu) x
 
+/-- Absolute summability of the recentered Mathieu coefficients. -/
 private theorem summable_norm_mathieuShiftedCoeff {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {n : ℤ} (hq : MathieuNormalSegment (ν + 2 * n) q) :
     Summable fun m : ℤ => ‖mathieuShiftedCoeff ν q n m‖ := by
@@ -69,6 +75,7 @@ private theorem summable_norm_mathieuShiftedCoeff {ν q : ℂ}
       summable_norm_mathieuMeCoeff_exp (intCast_ne_add_two_mul_of_not_int hν n) hq 0
   exact (Equiv.addRight (-n)).summable_iff.mpr hs
 
+/-- Recover the shifted Mathieu function from its recentered coefficients. -/
 private theorem tsum_mathieuShiftedCoeff {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) (n : ℤ) (z : ℂ) :
     (∑' m : ℤ, mathieuShiftedCoeff ν q n m * Complex.exp (I * (ν + 2 * m) * z)) =
@@ -83,14 +90,17 @@ private theorem tsum_mathieuShiftedCoeff {ν q : ℂ}
   push_cast
   ring
 
+/-- Mode scale including the strip weight at the central index. -/
 private def mathieuModeAmplitude (ν q : ℂ) (l u : ℝ) (n : ℤ) : ℂ :=
   mathieuModeScale ν q n * (stripWeight l u n : ℂ)
 
+/-- The weighted mode amplitude is nonzero. -/
 private theorem mathieuModeAmplitude_ne_zero (ν q : ℂ) (l u : ℝ) (n : ℤ) :
     mathieuModeAmplitude ν q l u n ≠ 0 :=
   mul_ne_zero (mathieuModeScale_ne_zero ν q n)
     (ofReal_ne_zero.mpr (stripWeight_pos _ _ _).ne')
 
+/-- Evaluate a normalized weighted mode as a rescaled Mathieu function. -/
 private theorem mathieuModeEvaluation_normalized {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {l u : ℝ} {z : ℂ}
     (hl : l ≤ z.im) (hu : z.im ≤ u) {n : ℤ} (hq : MathieuNormalSegment (ν + 2 * n) q) :
@@ -104,11 +114,13 @@ private theorem mathieuModeEvaluation_normalized {ν q : ℂ}
   rw [mathieuModeAmplitude, mul_inv_rev]
   field_simp [ofReal_ne_zero.mpr (stripWeight_pos l u m).ne']
 
+/-- Division by the strip weight does not increase the norm. -/
 private theorem norm_div_stripWeight_le {l u : ℝ} (hl : l ≤ 0) (hu : 0 ≤ u) (z : ℂ) (n : ℤ) :
     ‖z / (stripWeight l u n : ℂ)‖ ≤ ‖z‖ := by
   rw [norm_div, norm_real, Real.norm_of_nonneg (stripWeight_pos _ _ _).le]
   exact div_le_self (norm_nonneg _) (one_le_stripWeight hl hu n)
 
+/-- Linear functional pairing Fourier data with a shifted Mathieu mode. -/
 private def mathieuModeRow {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {l u : ℝ}
     (hl : l ≤ 0) (hu : 0 ≤ u) {n : ℤ} (hq : MathieuNormalSegment (ν + 2 * n) q) :
     ModeL1 →L[ℂ] ℂ :=
@@ -120,6 +132,7 @@ private def mathieuModeRow {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {l
         ((summable_norm_mathieuShiftedCoeff hν hq).le_tsum m fun _ _ => norm_nonneg _))
         (norm_nonneg _))
 
+/-- Integral formula for the Mathieu mode pairing. -/
 private theorem mathieuModeRow_eq_integral {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {l u : ℝ} (hl : l ≤ 0) (hu : 0 ≤ u)
     {n : ℤ} (hq : MathieuNormalSegment (ν + 2 * n) q) (x : ModeL1)
@@ -155,6 +168,7 @@ private theorem mathieuModeRow_eq_integral {ν q : ℂ}
   simp only [smul_eq_mul, c, d, div_eq_mul_inv]
   ring
 
+/-- The pairing and the normalized weighted modes are biorthogonal. -/
 private theorem mathieuModeRow_normalized {ν q : ℂ}
     (hν : ∀ k : ℤ, (k : ℂ) ≠ ν) {l u : ℝ} (hl : l ≤ 0) (hu : 0 ≤ u)
     {n m : ℤ} (hn : MathieuNormalSegment (ν + 2 * n) q)
@@ -186,6 +200,7 @@ private theorem mathieuModeRow_normalized {ν q : ℂ}
   · rw [ite_eq_right h, integral_mathieuMe_orthogonal hν h hm hn]
     simp
 
+/-- Pairing an exponential with a reflected Mathieu function extracts a Fourier coefficient. -/
 private theorem mathieuIntegral_exp_mode {ν q : ℂ} (hν : ∀ k : ℤ, (k : ℂ) ≠ ν)
     (n : ℤ) (hq : MathieuNormalSegment (ν + 2 * n) q) :
     (1 / π : ℂ) * ∫ t in (0 : ℝ)..π, Complex.exp (I * ν * t) * mathieuMe (ν + 2 * n) (-t) q =

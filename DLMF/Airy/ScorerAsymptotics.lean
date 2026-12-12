@@ -510,7 +510,7 @@ open Complex
 
 /-- The derivative of a term of the integrated Scorer expansion is the next term of the
 `Hi(-z)` expansion. -/
-theorem ScorerPrimitive.term_hasDerivAt (k : ℕ) {w : ℂ} (hw : w ≠ 0) :
+theorem ScorerPrimitive.hasDerivAt_term (k : ℕ) {w : ℂ} (hw : w ≠ 0) :
     HasDerivAt (fun w : ℂ => (-1 : ℂ) ^ k * ((3 * (k + 1) - 1).factorial : ℂ) /
         ((k + 1).factorial * (3 * w ^ 3) ^ (k + 1)))
       ((1 / w) * ((-1 : ℂ) ^ (k + 1) * ((3 * (k + 1) + 0).factorial : ℂ) /
@@ -611,7 +611,7 @@ theorem scorerHi_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 *
     have hs : HasDerivAt (fun w => ∑ k ∈ Finset.range N, T k w)
         (∑ k ∈ Finset.range N, ((1 / z) * ((-1 : ℂ) ^ (k + 1) *
           ((3 * (k + 1) + 0).factorial : ℂ) / ((k + 1).factorial * (3 * z ^ 3) ^ (k + 1))))) z :=
-      HasDerivAt.fun_sum fun k _ => ScorerPrimitive.term_hasDerivAt k hz0
+      HasDerivAt.fun_sum fun k _ => ScorerPrimitive.hasDerivAt_term k hz0
     exact ((((hasDerivAt_primitive hdiff z).sub ((Complex.hasDerivAt_log hz).div_const π)).sub_const
       c).sub (hs.div_const π))
   have hlim : Tendsto (fun t : ℝ => G t) atTop (𝓝 0) := by

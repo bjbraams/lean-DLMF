@@ -48,7 +48,7 @@ private theorem profile_of_neg {n : ℤ} (hn : n < 0) : profile n = 0 := by
   simp [profile, not_le.mpr hn]
 
 /-- The derivative of the unnormalized Hermite mode. -/
-private theorem profile_hasDerivAt (n : ℤ) (x : ℝ) :
+private theorem hasDerivAt_profile (n : ℤ) (x : ℝ) :
     HasDerivAt (profile n) (if 0 ≤ n then
       (n : ℝ) * profile (n - 1) x - x / 2 * profile n x else 0) x := by
   by_cases hn : 0 ≤ n
@@ -109,7 +109,7 @@ private theorem profile_mul (n : ℤ) (hn : 0 ≤ n) (x : ℝ) :
 private theorem profile_mul_deriv (n : ℤ) (hn : 0 ≤ n) (x : ℝ) :
     x * deriv (profile n) x =
       (-profile (n + 2) x - profile n x + (n : ℝ) * ((n : ℝ) - 1) * profile (n - 2) x) / 2 := by
-  rw [(profile_hasDerivAt n x).deriv, ite_eq_left hn]
+  rw [(hasDerivAt_profile n x).deriv, ite_eq_left hn]
   have h (x a b c : ℝ) : x * (a * b - x / 2 * c) = a * (x * b) - x * (x * c) / 2 := by ring1
   rw [h, profile_mul n hn, mul_add, profile_mul (n + 1) (by omega), add_sub_cancel_right]
   by_cases h₁ : 0 ≤ n - 1
@@ -142,9 +142,9 @@ private theorem perturbation_profile (n : ℤ) (hn : 0 ≤ n) (x : ℝ) :
       ((-deriv (profile (n + 2)) x - deriv (profile n) x +
         (n : ℝ) * ((n : ℝ) - 1) * deriv (profile (n - 2)) x) / 2) x := by
     rw [hf]
-    exact (((profile_hasDerivAt (n + 2) x).differentiableAt.hasDerivAt.neg.sub
-      (profile_hasDerivAt n x).differentiableAt.hasDerivAt).add
-      ((profile_hasDerivAt (n - 2) x).differentiableAt.hasDerivAt.const_mul _)).div_const _
+    exact (((hasDerivAt_profile (n + 2) x).differentiableAt.hasDerivAt.neg.sub
+      (hasDerivAt_profile n x).differentiableAt.hasDerivAt).add
+      ((hasDerivAt_profile (n - 2) x).differentiableAt.hasDerivAt.const_mul _)).div_const _
   have hx : (x ^ 2 * deriv (deriv (profile n)) x + x * deriv (profile n) x) / 4 =
       (- (x * deriv (profile (n + 2)) x) - x * deriv (profile n) x +
         (n : ℝ) * ((n : ℝ) - 1) * (x * deriv (profile (n - 2)) x)) / 8 := by
@@ -210,19 +210,19 @@ private theorem wave_apply (m : ℕ) (v : ℤ →₀ ℝ) (x : ℝ) :
   simp [wave]
 
 /-- Differentiate the finite Hermite sum term by term. -/
-private theorem wave_hasDerivAt (m : ℕ) (v : ℤ →₀ ℝ) (x : ℝ) :
+private theorem hasDerivAt_wave (m : ℕ) (v : ℤ →₀ ℝ) (x : ℝ) :
     HasDerivAt (wave m v : ℝ → ℝ)
       (∑ i ∈ v.support, v i * deriv (profile ((m : ℤ) + i)) x) x := by
   rw [funext (wave_apply m v)]
   exact HasDerivAt.fun_sum fun i _ =>
-    (profile_hasDerivAt _ x).differentiableAt.hasDerivAt.const_mul (v i)
+    (hasDerivAt_profile _ x).differentiableAt.hasDerivAt.const_mul (v i)
 
 /-- The second derivative is obtained from the oscillator equations. -/
 private theorem wave_hasDerivAt_deriv (m : ℕ) (v : ℤ →₀ ℝ) (x : ℝ) :
     HasDerivAt (deriv (wave m v : ℝ → ℝ))
       (∑ i ∈ v.support, v i *
         ((x ^ 2 / 4 - ((m : ℝ) + (i : ℝ) + 1 / 2)) * profile ((m : ℤ) + i) x)) x := by
-  rw [funext fun y => (wave_hasDerivAt m v y).deriv]
+  rw [funext fun y => (hasDerivAt_wave m v y).deriv]
   apply HasDerivAt.fun_sum
   intro i _
   convert (profile_equation ((m : ℤ) + i) x).const_mul (v i) using 1
@@ -311,7 +311,7 @@ private theorem wave_perturbation (m : ℕ) (v : ℤ →₀ ℝ) (x : ℝ)
     wave m (perturbationMatrix m v) x =
       (x ^ 2 * deriv (deriv (wave m v : ℝ → ℝ)) x + x * deriv (wave m v : ℝ → ℝ) x) / 4 := by
   rw [perturbationMatrix, Finsupp.linearCombination_apply, map_finsuppSum,
-    (wave_hasDerivAt_deriv m v x).deriv, (wave_hasDerivAt m v x).deriv]
+    (wave_hasDerivAt_deriv m v x).deriv, (hasDerivAt_wave m v x).deriv]
   simp only [map_smul, perturbationColumn, map_add, wave_single, smul_apply,
     add_apply, smul_eq_mul, profileSchwartz_apply, Finsupp.sum, sum_apply, Finset.mul_sum,
     ← Finset.sum_add_distrib, Finset.sum_div]
@@ -494,20 +494,20 @@ private def residualWave (m : ℕ) (t : ℝ) : 𝓢(ℝ, ℝ) :=
   ∑ k ∈ Finset.range 6, t ^ k • errorCoefficient m (k + 7)
 
 /-- Differentiate the finite series in the Hermite coordinate. -/
-private theorem waveApproximation_hasDerivAt (m : ℕ) (t x : ℝ) :
+private theorem hasDerivAt_waveApproximation (m : ℕ) (t x : ℝ) :
     HasDerivAt (waveApproximation m t : ℝ → ℝ)
       (∑ k ∈ Finset.range 7, t ^ k * deriv (waveCoefficient m k : ℝ → ℝ) x) x := by
   rw [show (waveApproximation m t : ℝ → ℝ) =
     fun y => ∑ k ∈ Finset.range 7, t ^ k * waveCoefficient m k y by
       funext y; simp [waveApproximation, sum_apply, smul_eq_mul]]
   exact HasDerivAt.fun_sum fun k _ =>
-    (wave_hasDerivAt m (modeVector m k) x).differentiableAt.hasDerivAt.const_mul (t ^ k)
+    (hasDerivAt_wave m (modeVector m k) x).differentiableAt.hasDerivAt.const_mul (t ^ k)
 
 /-- The second derivative of the finite Hermite series. -/
 private theorem waveApproximation_hasDerivAt_deriv (m : ℕ) (t x : ℝ) :
     HasDerivAt (deriv (waveApproximation m t : ℝ → ℝ))
       (∑ k ∈ Finset.range 7, t ^ k * deriv (deriv (waveCoefficient m k : ℝ → ℝ)) x) x := by
-  rw [funext fun y => (waveApproximation_hasDerivAt m t y).deriv]
+  rw [funext fun y => (hasDerivAt_waveApproximation m t y).deriv]
   exact HasDerivAt.fun_sum fun k _ =>
     (wave_hasDerivAt_deriv m (modeVector m k) x).differentiableAt.hasDerivAt.const_mul (t ^ k)
 
@@ -523,7 +523,7 @@ private theorem waveApproximation_residual (m : ℕ) (t x : ℝ) :
     Polynomial.eval_sub, eval_truncatedPolynomial, unperturbedCoefficient_apply,
     perturbedCoefficient_apply] at H
   rw [(waveApproximation_hasDerivAt_deriv m t x).deriv,
-    (waveApproximation_hasDerivAt m t x).deriv]
+    (hasDerivAt_waveApproximation m t x).deriv]
   simp only [waveApproximation, residualWave, energyApproximation,
     sum_apply, smul_apply, smul_eq_mul]
   have h₀ :

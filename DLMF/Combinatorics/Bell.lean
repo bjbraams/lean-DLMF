@@ -48,10 +48,12 @@ namespace DLMF.Combinatorics
 
 open BellSaddle
 
+/-- Logarithmic remainder in Stirling’s formula. -/
 private def stirlingLogError (n : ℕ) : ℝ :=
   Real.log n.factorial -
     (((n : ℝ) + 1 / 2) * Real.log n - n + Real.log (2 * π) / 2)
 
+/-- Stirling’s logarithmic error is of reciprocal order. -/
 private theorem stirlingLogError_isBigO :
     stirlingLogError =O[atTop] fun n : ℕ => (n : ℝ)⁻¹ := by
   have ht : Tendsto (fun n : ℕ => (n : ℝ) - 2) atTop atTop :=
@@ -89,10 +91,12 @@ private theorem stirlingLogError_isBigO :
   rw [div_le_div_iff₀ hp hp']
   linarith
 
+/-- The saddle parameter eventually exceeds or equals one. -/
 private theorem saddle_r_ge_one :
     ∀ᶠ n : ℕ in atTop, 1 ≤ Real.log (value n) :=
   tendsto_log_value_atTop.eventually (eventually_ge_atTop 1)
 
+/-- The reciprocal index is controlled by the reciprocal saddle. -/
 private theorem inv_natCast_isBigO_inv_saddle :
     (fun n : ℕ => (n : ℝ)⁻¹) =O[atTop] fun n : ℕ => (value n)⁻¹ := by
   refine IsBigO.of_bound 1 ?_
@@ -104,6 +108,7 @@ private theorem inv_natCast_isBigO_inv_saddle :
     Real.norm_of_nonneg (inv_nonneg.mpr hV.le), one_mul]
   exact (inv_le_inv₀ (hV.trans_le hN) hV).mpr hN
 
+/-- The reciprocal saddle fits the classical error scale. -/
 private theorem inv_saddle_isBigO_mainError :
     (fun n : ℕ => (value n)⁻¹) =O[atTop]
       fun n : ℕ => Real.sqrt (Real.log n) / Real.sqrt n := by
@@ -135,6 +140,7 @@ private theorem inv_saddle_isBigO_mainError :
          rw [mul_assoc, ← pow_two, Real.sq_sqrt hn0.le, ← hEq]
          ring
 
+/-- Exponential correction relating the classical and sharp Bell ratios. -/
 private theorem classicalRatio_eq_sharpRatio_mul_exp {n : ℕ} (hr : 1 ≤ Real.log (value n)) :
     (Nat.bell n : ℝ) /
         (value n ^ n * Real.exp (value n - n - 1) / Real.sqrt (1 + Real.log (value n))) =

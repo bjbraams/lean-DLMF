@@ -317,6 +317,7 @@ theorem value_finite_hypergeometric (A B : Multiset ℂ) (P : Polynomial ℂ)
   dsimp only [A₀]
   ring
 
+/-- The transformed arguments in Erdélyi’s integral lie inside the unit disk. -/
 private theorem norm_erdelyi_arguments_lt_one {z : ℂ} (hz : ‖z‖ < 1 / 2)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ‖z * (t : ℂ)‖ < 1 ∧ ‖z * (1 - (t : ℂ)) / (1 - z * t)‖ < 1 := by

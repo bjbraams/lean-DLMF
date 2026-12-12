@@ -171,9 +171,11 @@ namespace LegendreConvergence
 /-! The angular Hilb estimate gives a bound uniform in both angle and degree. Together with
 Laplace–Heine and Riemann–Lebesgue it controls the rescaled Legendre coefficients. -/
 
+/-- Scaled Legendre polynomial in angular coordinates. -/
 private def angularPolynomial (n : ℕ) (θ : ℝ) : ℂ :=
   (Real.sqrt n : ℂ) * (Real.sqrt (Real.sin θ) : ℂ) * legendrePolynomialP n (Real.cos θ)
 
+/-- Reflection about π/2 preserves the angular norm. -/
 private theorem norm_angularPolynomial_pi_sub (n : ℕ) (θ : ℝ) :
     ‖angularPolynomial n (π - θ)‖ = ‖angularPolynomial n θ‖ := by
   unfold angularPolynomial
@@ -182,6 +184,7 @@ private theorem norm_angularPolynomial_pi_sub (n : ℕ) (θ : ℝ) :
   rw [jacobi_reflection (by norm_num) (by norm_num)]
   simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
 
+/-- Uniform interior bound for the scaled Legendre factors. -/
 private theorem exists_norm_angularPolynomial_le :
     ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ, ∀ θ ∈ Ioo (0 : ℝ) π, ‖angularPolynomial n θ‖ ≤ B := by
   obtain ⟨C, hC, hHilb⟩ := legendrePolynomialP_hilb_weighted_uniform
@@ -233,9 +236,11 @@ private theorem exists_norm_angularPolynomial_le :
   rw [← norm_angularPolynomial_pi_sub]
   exact hleft n hn (π - θ) ⟨by linarith [hθ.2], by linarith⟩
 
+/-- Oscillatory phase in the Legendre asymptotics. -/
 private def angularPhase (n : ℕ) (θ : ℝ) : ℝ :=
   ((n : ℝ) + 1 / 2) * θ - π / 4
 
+/-- The angular approximation error tends to zero. -/
 private theorem angularPolynomial_error {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) π) :
     Tendsto (fun n : ℕ => angularPolynomial n θ -
       (Real.sqrt (2 / π) * Real.cos (angularPhase n θ) : ℝ)) atTop (𝓝 0) := by
@@ -253,8 +258,10 @@ private theorem angularPolynomial_error {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) �
   rw [mul_sub, ← ofReal_mul, ← mul_assoc (Real.sqrt (Real.sin θ)), he]
   ring
 
+/-- Endpoint singular weight for Legendre integrability. -/
 private def endpointWeight (t : ℝ) : ℝ := (1 - t ^ 2) ^ (-(1 / 4 : ℝ))
 
+/-- Cosine substitution expresses the endpoint weight through sine. -/
 private theorem endpointWeight_cos {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) π) :
     endpointWeight (Real.cos θ) = (Real.sqrt (Real.sin θ))⁻¹ := by
   have hs := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
@@ -264,9 +271,11 @@ private theorem endpointWeight_cos {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) π) :
       ((2 : ℕ) : ℝ) * (-(1 / 4 : ℝ)) = -(1 / 2 : ℝ) by norm_num,
     Real.rpow_neg hs.le, ← Real.sqrt_eq_rpow]
 
+/-- Amplitude after cosine substitution. -/
 private def angularAmplitude (g : ℝ → ℂ) (θ : ℝ) : ℂ :=
   (Real.sqrt (Real.sin θ) : ℂ) * g (Real.cos θ)
 
+/-- Weighted integrability implies angular integrability. -/
 private theorem integrableOn_angularAmplitude {g : ℝ → ℂ}
     (hgm : AEStronglyMeasurable g (volume.restrict (Ioo (-1 : ℝ) 1)))
     (hg : IntegrableOn (fun t => ‖g t‖ * endpointWeight t) (Ioo (-1 : ℝ) 1)) :
@@ -297,12 +306,14 @@ private theorem integrableOn_angularAmplitude {g : ℝ → ℂ}
     rw [← ofReal_mul, Real.mul_self_sqrt hs.le]]
   field_simp [hsqrt]
 
+/-- The scaled angular polynomial is continuous. -/
 private theorem continuous_angularPolynomial (n : ℕ) :
     Continuous (angularPolynomial n) := by
   have hs : Continuous (fun t => (Real.sqrt (Real.sin t) : ℂ)) :=
     continuous_ofReal.comp Real.continuous_sin.sqrt
   exact (hs.const_mul _).mul ((continuous_legendrePolynomialP_ofReal n).comp Real.continuous_cos)
 
+/-- Cosine substitution converts the angular integral to a Legendre coefficient. -/
 private theorem integral_angularPolynomial_mul_amplitude (n : ℕ) (g : ℝ → ℂ) :
     (∫ θ in Ioo (0 : ℝ) π, angularPolynomial n θ * angularAmplitude g θ) =
       (Real.sqrt n : ℂ) * ∫ t : ℝ in (-1)..1, g t * legendrePolynomialP n t := by
@@ -320,6 +331,7 @@ private theorem integral_angularPolynomial_mul_amplitude (n : ℕ) (g : ℝ → 
     rw [← ofReal_mul, Real.mul_self_sqrt hsin.le]]
   ring
 
+/-- Oscillatory angular integrals decay for integrable amplitudes. -/
 private theorem tendsto_integral_angularPhase_mul {A : ℝ → ℂ}
     (hA : IntegrableOn A (Ioo (0 : ℝ) π)) :
     Tendsto (fun n : ℕ => ∫ θ in Ioo (0 : ℝ) π, (Real.cos (angularPhase n θ) : ℂ) * A θ)
@@ -368,6 +380,7 @@ private theorem tendsto_integral_angularPhase_mul {A : ℝ → ℂ}
       -(angularPhase n θ * I) by unfold angularPhase; push_cast; ring]
   ring_nf
 
+/-- The scaled angular integral tends to zero. -/
 private theorem tendsto_angular_integral {A : ℝ → ℂ} (hA : IntegrableOn A (Ioo (0 : ℝ) π)) :
     Tendsto (fun n : ℕ => ∫ θ in Ioo (0 : ℝ) π, angularPolynomial n θ * A θ) atTop (𝓝 0) := by
   let c : ℝ := Real.sqrt (2 / π)
@@ -410,6 +423,7 @@ private theorem tendsto_angular_integral {A : ℝ → ℂ} (hA : IntegrableOn A 
   refine setIntegral_congr_fun measurableSet_Ioo fun θ _ => ?_
   simp only [E, sub_mul, sub_add_cancel]
 
+/-- Square-root weighted Legendre coefficients vanish at infinity. -/
 private theorem tendsto_sqrt_mul_integral_legendre {g : ℝ → ℂ}
     (hg : IntervalIntegrable g volume (-1) 1)
     (hw : IntervalIntegrable (fun t => ‖g t‖ * endpointWeight t) volume (-1) 1) :
@@ -419,6 +433,7 @@ private theorem tendsto_sqrt_mul_integral_legendre {g : ℝ → ℂ}
   exact (tendsto_angular_integral (integrableOn_angularAmplitude hg.aestronglyMeasurable hw)).congr
     fun n => integral_angularPolynomial_mul_amplitude n g
 
+/-- The endpoint weight is interval integrable. -/
 private theorem intervalIntegrable_endpointWeight :
     IntervalIntegrable endpointWeight volume (-1) 1 := by
   rw [intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
@@ -436,6 +451,7 @@ private theorem intervalIntegrable_endpointWeight :
   field_simp [hroot]
   exact Real.sq_sqrt hs.le
 
+/-- Pointwise norm estimate for angular Legendre factors. -/
 private theorem angularPolynomial_norm_le {B θ : ℝ}
     (hB : ∀ n : ℕ, ∀ θ ∈ Ioo (0 : ℝ) π, ‖angularPolynomial n θ‖ ≤ B)
     (hθ : θ ∈ Ioo (0 : ℝ) π) (n : ℕ) :
@@ -446,6 +462,7 @@ private theorem angularPolynomial_norm_le {B θ : ℝ}
   calc _ = _ := by ring
        _ ≤ B := h
 
+/-- Legendre polynomials tend to zero at interior points. -/
 private theorem tendsto_legendrePolynomialP_zero {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Tendsto (fun n : ℕ => legendrePolynomialP n x) atTop (𝓝 0) := by
   obtain ⟨B, hB, hbound⟩ := exists_norm_angularPolynomial_le
@@ -469,12 +486,15 @@ private theorem tendsto_legendrePolynomialP_zero {x : ℝ} (hx : x ∈ Ioo (-1 :
 /-! The Christoffel–Darboux kernel handles the locally vanishing remainder. The sign kernel,
 which supplies the jump, has an exactly telescoping Legendre sum. -/
 
+/-- Partial sum of the Legendre expansion. -/
 private def partialSum (f : ℝ → ℂ) (N : ℕ) (x : ℝ) : ℂ :=
   ∑ n ∈ Finset.range N, legendreCoeff f n * legendrePolynomialP n x
 
+/-- Legendre projection kernel. -/
 private def kernel (N : ℕ) (x t : ℂ) : ℂ :=
   ∑ n ∈ Finset.range N, ((n : ℂ) + 1 / 2) * legendrePolynomialP n x * legendrePolynomialP n t
 
+/-- Christoffel–Darboux identity after clearing the difference of arguments. -/
 private theorem sub_mul_kernel (n : ℕ) (x t : ℂ) :
     (x - t) * kernel (n + 1) x t = ((n : ℂ) + 1) / 2 *
       (legendrePolynomialP (n + 1) x * legendrePolynomialP n t -
@@ -491,6 +511,7 @@ private theorem sub_mul_kernel (n : ℕ) (x t : ℂ) :
     linear_combination -(legendrePolynomialP (n + 1) t / 2) * hx +
       (legendrePolynomialP (n + 1) x / 2) * ht
 
+/-- Integrating against the projection kernel gives the partial sum. -/
 private theorem partialSum_eq_integral_kernel {f : ℝ → ℂ}
     (hf : IntervalIntegrable f volume (-1) 1) (N : ℕ) (x : ℝ) :
     partialSum f N x = ∫ t : ℝ in (-1)..1, f t * kernel N x t := by
@@ -510,6 +531,7 @@ private theorem partialSum_eq_integral_kernel {f : ℝ → ℂ}
         exact hf.mul_continuousOn (((continuous_const.mul
           (continuous_legendrePolynomialP_ofReal n))).continuousOn)
 
+/-- Legendre partial sums respect addition. -/
 private theorem partialSum_add {f g : ℝ → ℂ}
     (hf : IntervalIntegrable f volume (-1) 1) (hg : IntervalIntegrable g volume (-1) 1)
     (N : ℕ) (x : ℝ) :
@@ -523,6 +545,7 @@ private theorem partialSum_add {f g : ℝ → ℂ}
     (hg.mul_continuousOn (continuous_legendrePolynomialP_ofReal n).continuousOn)]
   ring
 
+/-- Constant factors pass through partial summation. -/
 private theorem partialSum_const_mul (f : ℝ → ℂ) (c : ℂ) (N : ℕ) (x : ℝ) :
     partialSum (fun t => c * f t) N x = c * partialSum f N x := by
   unfold partialSum
@@ -531,6 +554,7 @@ private theorem partialSum_const_mul (f : ℝ → ℂ) (c : ℂ) (N : ℕ) (x : 
   simp only [legendreCoeff, mul_assoc, intervalIntegral.integral_const_mul]
   ring
 
+/-- Legendre partial sums reproduce constants. -/
 private theorem partialSum_const (c : ℂ) (n : ℕ) (x : ℝ) :
     partialSum (fun _ => c) (n + 1) x = c := by
   have horth (k : ℕ) : ∫ t : ℝ in (-1)..1, legendrePolynomialP k t =
@@ -555,6 +579,7 @@ private theorem partialSum_const (c : ℂ) (n : ℕ) (x : ℝ) :
         · simp
       rw [hsum, mul_one]
 
+/-- Partial sum of the sign function via the singular kernel. -/
 private theorem partialSum_signKernel {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (n : ℕ) :
     partialSum (LegendreSingular.signKernel x) (n + 1) x =
       legendrePolynomialP (n + 1) x * legendrePolynomialP n x := by
@@ -578,19 +603,23 @@ private theorem partialSum_signKernel {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (n
     rw [partialSum, Finset.sum_range_succ, ← partialSum, ih, hsucc]
     ring
 
+/-- Model jump with prescribed one-sided values. -/
 private def jumpPart (x : ℝ) (fm fp : ℂ) (t : ℝ) : ℂ :=
   (fm + fp) / 2 + (fm - fp) / 2 * LegendreSingular.signKernel x t
 
+/-- The sign kernel is interval integrable. -/
 private theorem intervalIntegrable_signKernel {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     IntervalIntegrable (LegendreSingular.signKernel x) volume (-1) 1 := by
-  obtain ⟨hl, hr⟩ := LegendreSingular.signed_integrable
+  obtain ⟨hl, hr⟩ := LegendreSingular.integrable_signed
     (f := fun _ => (1 : ℂ)) continuous_const hx
   simpa only [mul_one] using hl.trans hr
 
+/-- The jump model is interval integrable. -/
 private theorem intervalIntegrable_jumpPart {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (fm fp : ℂ) :
     IntervalIntegrable (jumpPart x fm fp) volume (-1) 1 :=
   (continuous_const.intervalIntegrable _ _).add ((intervalIntegrable_signKernel hx).const_mul _)
 
+/-- Partial sums of the jump converge to the midpoint value. -/
 private theorem tendsto_partialSum_jumpPart {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (fm fp : ℂ) :
     Tendsto (fun n : ℕ => partialSum (jumpPart x fm fp) (n + 1) x)
       atTop (𝓝 ((fm + fp) / 2)) := by
@@ -607,9 +636,11 @@ private theorem tendsto_partialSum_jumpPart {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ)
     ((intervalIntegrable_signKernel hx).const_mul _), partialSum_const, partialSum_const_mul,
     partialSum_signKernel hx]
 
+/-- Difference quotient after subtracting the jump model. -/
 private def jumpRemainderQuotient (f : ℝ → ℂ) (x : ℝ) (fm fp : ℂ) (t : ℝ) : ℂ :=
   (f t - jumpPart x fm fp t) / ((x : ℂ) - t)
 
+/-- The average and half-jump control the model norm. -/
 private theorem norm_jumpPart_le (x : ℝ) (fm fp : ℂ) (t : ℝ) :
     ‖jumpPart x fm fp t‖ ≤ ‖(fm + fp) / 2‖ + ‖(fm - fp) / 2‖ := by
   have hs : ‖LegendreSingular.signKernel x t‖ ≤ 1 := by
@@ -624,6 +655,7 @@ private theorem norm_jumpPart_le (x : ℝ) (fm fp : ℂ) (t : ℝ) :
   unfold jumpPart
   exact (norm_add_le _ _).trans (add_le_add (le_refl _) hbound)
 
+/-- Pointwise estimate on the remainder quotient. -/
 private theorem norm_jumpRemainderQuotient_le (f : ℝ → ℂ) (x : ℝ) (fm fp : ℂ) {δ C : ℝ}
     (hδ : 0 < δ) (hC : 0 < C)
     (hloc : ∀ t ∈ Ioo (0 : ℝ) δ,
@@ -657,6 +689,7 @@ private theorem norm_jumpRemainderQuotient_le (f : ℝ → ℂ) (x : ℝ) (fm fp
     (div_le_div_of_nonneg_left (by positivity) hδ hfar)
   exact hn.trans (by rw [div_eq_mul_inv, mul_comm]; exact le_add_of_nonneg_left hC.le)
 
+/-- The jump-subtracted quotient is interval integrable. -/
 private theorem intervalIntegrable_jumpRemainderQuotient {f : ℝ → ℂ}
     (hf : IntervalIntegrable f volume (-1) 1)
     (hw : IntervalIntegrable (fun t => ‖f t‖ * endpointWeight t) volume (-1) 1)
@@ -708,6 +741,7 @@ private theorem intervalIntegrable_jumpRemainderQuotient {f : ℝ → ℂ}
       _ ≤ _ := Real.rpow_le_rpow_of_nonpos (hWpos t ht) (by nlinarith [sq_nonneg t]) (by norm_num)
   exact le_mul_of_one_le_right (norm_nonneg _) h1
 
+/-- Christoffel–Darboux reduction of the remainder partial sum. -/
 private theorem partialSum_remainder_eq {f : ℝ → ℂ}
     (hf : IntervalIntegrable f volume (-1) 1) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (fm fp : ℂ) (n : ℕ) (hg : IntervalIntegrable (jumpRemainderQuotient f x fm fp) volume (-1) 1) :
@@ -733,12 +767,14 @@ private theorem partialSum_remainder_eq {f : ℝ → ℂ}
     _ = g t * ((x - (t : ℂ)) * kernel (n + 1) x t) := by rw [he]; ring
     _ = _ := by rw [sub_mul_kernel]; ring
 
+/-- Comparison of square roots of consecutive positive indices. -/
 private theorem sqrt_succ_le_sqrt_two_mul_sqrt {n : ℕ} (hn : 0 < n) :
     Real.sqrt (n + 1 : ℝ) ≤ Real.sqrt 2 * Real.sqrt (n : ℝ) := by
   rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
   have hn' : 1 ≤ (n : ℝ) := by exact_mod_cast hn
   exact Real.sqrt_le_sqrt (by linarith)
 
+/-- The shifted square-root normalization preserves coefficient decay. -/
 private theorem tendsto_sqrt_succ_mul_integral_legendre {g : ℝ → ℂ}
     (hg : IntervalIntegrable g volume (-1) 1)
     (hw : IntervalIntegrable (fun t => ‖g t‖ * endpointWeight t) volume (-1) 1) :
@@ -759,6 +795,7 @@ private theorem tendsto_sqrt_succ_mul_integral_legendre {g : ℝ → ℂ}
   unfold q
   field_simp [hs]
 
+/-- The jump-subtracted partial sum tends to zero. -/
 private theorem tendsto_partialSum_remainder {f : ℝ → ℂ}
     (hf : IntervalIntegrable f volume (-1) 1) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (fm fp : ℂ)
@@ -815,6 +852,7 @@ private theorem tendsto_partialSum_remainder {f : ℝ → ℂ}
   simp only [hfactor, A, g]
   ring
 
+/-- The Legendre expansion converges to the average of the one-sided limits. -/
 private theorem tendsto_partialSum {f : ℝ → ℂ} (hf : IntervalIntegrable f volume (-1) 1)
     (hw : IntervalIntegrable (fun t : ℝ => ‖f t‖ * (1 - t ^ 2) ^ (-(1 / 4 : ℝ))) volume (-1) 1)
     {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (fm fp : ℂ)

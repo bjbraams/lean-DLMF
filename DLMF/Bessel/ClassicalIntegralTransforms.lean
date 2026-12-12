@@ -51,7 +51,7 @@ theorem integrableOn_and_integral_exp_mul_besselJ_mul {ν : ℂ} (hν : -1 < ν.
         (w : ℂ) ^ ν * ((s + Real.sqrt (s ^ 2 + w ^ 2) : ℝ) : ℂ) ^ (-ν) /
           Real.sqrt (s ^ 2 + w ^ 2) := by
   constructor
-  · have hi := besselJ_laplace_integrable (μ := 1) (ν := ν) (s := (s : ℂ))
+  · have hi := integrable_besselJ_laplace (μ := 1) (ν := ν) (s := (s : ℂ))
       (by simp only [add_re, one_re]; linarith [hν]) (by simpa using hs) hw
     simpa only [sub_self, cpow_zero, one_mul] using hi
   ·

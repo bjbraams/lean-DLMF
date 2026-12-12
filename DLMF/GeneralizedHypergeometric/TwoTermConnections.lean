@@ -45,26 +45,32 @@ open scoped Real Topology Interval
 
 namespace DLMF.Hypergeometric
 
+/-- Euler beta weight on the real unit interval. -/
 private def betaWeight (c v : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) ^ (c - 1) * (1 - (t : ℂ)) ^ (v - 1)
 
+/-- Gauss function multiplied by the Euler beta weight. -/
 private def betaGauss (a b d c v : ℂ) (t : ℝ) : ℂ :=
   betaWeight c v t * ordinaryHypergeometric a b d (t : ℂ)
 
+/-- Express the beta factor as a gamma quotient. -/
 private theorem beta_eq_gamma {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
     betaIntegral u v = Gamma u * Gamma v / Gamma (u + v) := by
   have h := Gamma_ne_zero_of_re_pos (show 0 < (u + v).re by simpa only [add_re] using add_pos hu hv)
   rw [Gamma_mul_Gamma_eq_betaIntegral hu hv, mul_div_cancel_left₀ _ h]
 
+/-- Represent the beta factor by the Euler integral. -/
 private theorem beta_eq_integral (u v : ℂ) :
     betaIntegral u v = ∫ t : ℝ in Ioo 0 1, betaWeight u v t := by
   rw [betaIntegral, intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
   rfl
 
+/-- Integrability of the Euler weight for positive real parts. -/
 private theorem integrableOn_betaWeight {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
     IntegrableOn (betaWeight u v) (Ioo (0 : ℝ) 1) :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp (betaIntegral_convergent hu hv)
 
+/-- Evaluate the integral of the absolute beta weight. -/
 private theorem integral_norm_betaWeight (u v : ℂ) :
     (∫ t in Ioo (0 : ℝ) 1, ‖betaWeight u v t‖) = ‖betaIntegral (u.re : ℂ) (v.re : ℂ)‖ := by
   have h (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
@@ -79,6 +85,7 @@ private theorem integral_norm_betaWeight (u v : ℂ) :
   rw [beta_eq_integral, setIntegral_congr_fun measurableSet_Ioo h, integral_complex_ofReal,
     norm_real, Real.norm_of_nonneg (setIntegral_nonneg measurableSet_Ioo fun _ _ => norm_nonneg _)]
 
+/-- Shift the first beta integral parameter by a natural number. -/
 private theorem betaIntegral_add_nat_unit {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) (n : ℕ) :
     betaIntegral (u + n) v = betaIntegral u v * (pochhammer u n / pochhammer (u + v) n) := by
   have huv : 0 < (u + v).re := by simp only [add_re]; linarith only [hu, hv]
@@ -88,6 +95,7 @@ private theorem betaIntegral_add_nat_unit {u v : ℂ} (hu : 0 < u.re) (hv : 0 < 
     Gamma_add_nat_eq_pochhammer_mul_Gamma hu, Gamma_add_nat_eq_pochhammer_mul_Gamma huv]
   ring
 
+/-- Integrability of the beta weighted Gauss function. -/
 private theorem integrableOn_betaGauss {a b d c v : ℂ} (hd : ∀ j : ℕ, d ≠ -(j : ℂ))
     (hc : 0 < c.re) (hv : 0 < v.re) (hs : 0 < (d + v - a - b).re) :
     IntegrableOn (betaGauss a b d c v) (Ioo (0 : ℝ) 1) := by
@@ -169,6 +177,7 @@ private theorem integrableOn_betaGauss {a b d c v : ℂ} (hd : ∀ j : ℕ, d �
   rw [← hA'.tsum_eq]
   exact norm_tsum_le_tsum_norm hA'.summable.norm
 
+/-- Evaluate the weighted Gauss integral by a ₃F₂ series. -/
 private theorem integral_betaGauss {a b d c v : ℂ} (hd : ∀ j : ℕ, d ≠ -(j : ℂ))
     (hc : 0 < c.re) (hv : 0 < v.re) (hs : 0 < (d + v - a - b).re) :
     (∫ t in Ioo (0 : ℝ) 1, betaGauss a b d c v t) =
@@ -183,17 +192,20 @@ private theorem integral_betaGauss {a b d c v : ℂ} (hd : ∀ j : ℕ, d ≠ -(
     (Complex.ne_neg_natCast_of_re_pos he) hs', hcv] at h
   simpa only [betaGauss, betaWeight, mul_one] using h.symm
 
+/-- Reflection preserves the integral over the unit interval. -/
 private theorem integral_reflect_unit (F : ℝ → ℂ) :
     (∫ t in Ioo (0 : ℝ) 1, F (1 - t)) = ∫ t in Ioo (0 : ℝ) 1, F t := by
   simp only [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
   rw [intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
 
+/-- Reflection preserves integrability on the unit interval. -/
 private theorem integrableOn_reflect_unit {F : ℝ → ℂ}
     (hF : IntegrableOn F (Ioo (0 : ℝ) 1)) :
     IntegrableOn (fun t => F (1 - t)) (Ioo (0 : ℝ) 1) := by
   rw [← intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one] at hF ⊢
   simpa only [sub_zero, sub_self] using (hF.comp_sub_left 1).symm
 
+/-- Apply the Gauss connection formula to the weighted integrand. -/
 private theorem betaGauss_connect (a b c d e : ℂ) (hd : ∀ j : ℕ, d ≠ -(j : ℂ))
     (hτ : ∀ j : ℤ, d - a - b ≠ (j : ℂ)) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     betaGauss a b d c (e - c) u =
@@ -217,6 +229,7 @@ private theorem betaGauss_connect (a b c d e : ℂ) (hd : ∀ j : ℕ, d ≠ -(j
     show d + e - a - b - c - 1 = (e - c - 1) + (d - a - b) by ring, cpow_add _ _ hzero]
   ring
 
+/-- Beta integral form of the two term connection for ₃F₂. -/
 private theorem threeFTwo_two_term_beta (a b c d e : ℂ)
     (hregular : LowerParametersRegular {d, e, 1 + a + b - d, d + e - a - b, d + 1 - a - b})
     (hs : 0 < (d + e - a - b - c).re) (hc : 0 < (1 + c - d).re)
@@ -284,6 +297,7 @@ private theorem threeFTwo_two_term_beta (a b c d e : ℂ)
   rw [mul_add, ← mul_assoc, ← mul_assoc, hS]
   linear_combination hEq
 
+/-- Analytic dependence of ₃F₂ on regular parameters. -/
 private theorem analyticAt_threeF2_parameters {A B C D E : ℂ → ℂ} {z : ℂ}
     (hA : AnalyticAt ℂ A z) (hB : AnalyticAt ℂ B z) (hC : AnalyticAt ℂ C z)
     (hD : AnalyticAt ℂ D z) (hE : AnalyticAt ℂ E z)
@@ -304,14 +318,17 @@ private theorem analyticAt_threeF2_parameters {A B C D E : ℂ → ℂ} {z : ℂ
     rcases hu with rfl | rfl <;> assumption
   exact (UnitParameterSeries.analyticOnNhd_generalizedHypergeometric_one _ hr).comp hP
 
+/-- Analyticity of gamma composed with a function avoiding its poles. -/
 private theorem analyticAt_Gamma_comp {f : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z)
     (hr : ∀ n : ℕ, f z ≠ -(n : ℂ)) :
     AnalyticAt ℂ (fun w => Gamma (f w)) z := (Complex.analyticAt_Gamma hr).comp hf
 
+/-- Analyticity after composition with reciprocal gamma. -/
 private theorem analyticAt_invGamma_comp {f : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z) :
     AnalyticAt ℂ (fun w => (Gamma (f w))⁻¹) z :=
   (Complex.differentiable_one_div_Gamma.analyticAt (f z)).comp hf
 
+/-- Analyticity after division by two gamma factors. -/
 private theorem analyticAt_div_Gamma₂ {f u v : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z)
     (hu : AnalyticAt ℂ u z) (hv : AnalyticAt ℂ v z) :
     AnalyticAt ℂ (fun w => f w / (Gamma (u w) * Gamma (v w))) z := by
@@ -320,6 +337,7 @@ private theorem analyticAt_div_Gamma₂ {f u v : ℂ → ℂ} {z : ℂ} (hf : An
   funext w
   simp only [Pi.mul_apply, div_eq_mul_inv, mul_inv]
 
+/-- Analyticity after division by four gamma factors. -/
 private theorem analyticAt_div_Gamma₄ {f u v p q : ℂ → ℂ} {z : ℂ} (hf : AnalyticAt ℂ f z)
     (hu : AnalyticAt ℂ u z) (hv : AnalyticAt ℂ v z)
     (hp : AnalyticAt ℂ p z) (hq : AnalyticAt ℂ q z) :
@@ -330,6 +348,7 @@ private theorem analyticAt_div_Gamma₄ {f u v p q : ℂ → ℂ} {z : ℂ} (hf 
   funext w
   simp only [Pi.mul_apply, div_eq_mul_inv, mul_inv]
 
+/-- Characterize regularity of the five connection parameters. -/
 private theorem regularity_quintet_iff (a b c d e : ℂ) :
     LowerParametersRegular {a, b, c, d, e} ↔
       (∀ j : ℕ, a ≠ -(j : ℂ)) ∧ (∀ j : ℕ, b ≠ -(j : ℂ)) ∧
@@ -341,6 +360,7 @@ private theorem regularity_quintet_iff (a b c d e : ℂ) :
     simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at hu
     rcases hu with rfl | rfl | rfl | rfl | rfl <;> assumption
 
+/-- An exceptional parameter set is countable. -/
 private theorem countable_parameter_exception {f : ℂ → ℂ} (hf : Function.Injective f) :
     {z | ∃ n : ℕ, f z = -(n : ℂ)}.Countable := by
   have h := (Set.countable_range (fun n : ℕ => -(n : ℂ))).preimage hf
@@ -348,6 +368,7 @@ private theorem countable_parameter_exception {f : ℂ → ℂ} (hf : Function.I
   ext z
   simp only [mem_ofPred_eq, Set.mem_preimage, Set.mem_range, eq_comm]
 
+/-- The admissible shifts for the unit argument connection form an open set. -/
 private theorem isOpen_unit_connection_shift (a b d e : ℂ) :
     IsOpen {z | LowerParametersRegular
       {d + z, e + 2 * z, 1 + (a + 2 * z) + b - (d + z),
@@ -370,6 +391,7 @@ private theorem isOpen_unit_connection_shift (a b d e : ℂ) :
   simp only [mem_ofPred_eq, regularity_quintet_iff, mem_inter_iff, Set.mem_preimage]
   tauto
 
+/-- Only countably many shifts are exceptional for the unit argument connection. -/
 private theorem countable_unit_connection_exceptions (a b d e : ℂ) :
     {z | LowerParametersRegular
       {d + z, e + 2 * z, 1 + (a + 2 * z) + b - (d + z),

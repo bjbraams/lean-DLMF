@@ -45,6 +45,7 @@ theorem ofReal_re_marcumBesselDensity (ν : ℝ) {x y : ℝ} (hx : 0 ≤ x) (hy 
     ((marcumBesselDensity ν x y).re : ℂ) = marcumBesselDensity ν x y := by
   rw [marcumBesselDensity, besselI_two_sqrt_mul ν hx hy, ← ofReal_mul, ofReal_re]
 
+/-- Joint continuity of the Marcum density in its two arguments at interior points. -/
 private theorem continuousAt_marcumBesselDensity (ν : ℝ) {x y : ℝ}
     (hx : 0 < x) (hy : 0 < y) :
     ContinuousAt (fun p : ℝ × ℝ => marcumBesselDensity ν p.1 p.2) (x, y) := by

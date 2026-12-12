@@ -102,6 +102,7 @@ theorem Real.besselJ_consecutive_zero_gap {ν a b : ℝ} (ha : 0 < a) (hab : a <
     have hνsq : 1 / 4 < ν ^ 2 := by nlinarith [sq_abs ν,abs_nonneg ν]
     exact besselJ_pi_lt_sub hνsq ha hab hJa hJb hnext
 
+/-- Extract the first three McMahon terms from the full inverse-phase series. -/
 private theorem mcMahon_three_terms_of_series (ν : ℝ) (z β : ℕ → ℝ)
     (hβ : ∀ n : ℕ, π * (n : ℝ) ≤ β n)
     (h : HasAsymptoticPowerSeries atTop (fun n => (β n : ℂ)⁻¹)

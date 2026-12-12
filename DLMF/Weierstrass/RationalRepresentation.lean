@@ -32,6 +32,7 @@ open scoped Topology
 
 namespace DLMF.Weierstrass
 
+/-- Compact set of representatives modulo a period lattice. -/
 private theorem exists_compact_lattice_representatives (L : PeriodPair) :
     ∃ K : Set ℂ, IsCompact K ∧ ∀ z : ℂ, ∃ l ∈ L.lattice, z + l ∈ K := by
   let b := L.latticeBasis
@@ -42,6 +43,7 @@ private theorem exists_compact_lattice_representatives (L : PeriodPair) :
   simp [parallelepiped_basis_eq, l, B, Int.floor_le, Int.lt_floor_add_one, le_of_lt,
     add_comm (1 : ℝ)]
 
+/-- Only finitely many failures of analyticity on a compact set for a meromorphic function. -/
 private theorem finite_bad_analytic_points {f : ℂ → ℂ} (hf : Meromorphic f)
     {K : Set ℂ} (hK : IsCompact K) :
     {z ∈ K | ¬ AnalyticAt ℂ f z}.Finite := by
@@ -52,6 +54,7 @@ private theorem finite_bad_analytic_points {f : ℂ → ℂ} (hf : Meromorphic f
   have ha := (hf z).eventually_analyticAt
   exact ((he.and_eventually ha).exists).elim (fun _ h => h.1.2 h.2)
 
+/-- The meromorphic order of a periodic function is invariant under translation by periods. -/
 private theorem meromorphicOrderAt_periodic (L : PeriodPair) {f : ℂ → ℂ}
     (hper : ∀ z, ∀ l ∈ L.lattice, f (z + l) = f z) (z : ℂ) {l : ℂ} (hl : l ∈ L.lattice) :
     meromorphicOrderAt f (z + l) = meromorphicOrderAt f z := by
@@ -60,6 +63,7 @@ private theorem meromorphicOrderAt_periodic (L : PeriodPair) {f : ℂ → ℂ}
   rw [show (fun w => f (w + l)) = f from funext (fun w => hper w l hl)] at h
   exact h.symm
 
+/-- A polynomial in Weierstrass P is meromorphic. -/
 private theorem meromorphic_polynomial_weierstrassP (L : PeriodPair) (C : Polynomial ℂ) :
     Meromorphic (fun z => C.eval (℘[L] z)) := by
   induction C using Polynomial.induction_on' with
@@ -72,11 +76,13 @@ private theorem meromorphic_polynomial_weierstrassP (L : PeriodPair) (C : Polyno
     change Meromorphic ((fun _ : ℂ => a) * (℘[L] ^ n))
     exact (Meromorphic.const a).mul (L.meromorphic_weierstrassP.pow (n := n))
 
+/-- A polynomial in Weierstrass P is analytic away from lattice points. -/
 private theorem analyticAt_polynomial_weierstrassP (L : PeriodPair) (C : Polynomial ℂ)
     {z : ℂ} (hz : z ∉ L.lattice) : AnalyticAt ℂ (fun w => C.eval (℘[L] w)) z := by
   simpa only [Polynomial.aeval_def, Algebra.algebraMap_self, Polynomial.eval₂_id] using
     (L.analyticOnNhd_weierstrassP z hz).aeval_polynomial C
 
+/-- An analytic zero has order at least one. -/
 private theorem one_le_order_of_analytic_zero {f : ℂ → ℂ} {z : ℂ} (ha : AnalyticAt ℂ f z)
     (hz : f z = 0) : (1 : WithTop ℤ) ≤ meromorphicOrderAt f z := by
   have hp : 0 < meromorphicOrderAt f z := by
@@ -90,9 +96,11 @@ private theorem one_le_order_of_analytic_zero {f : ℂ → ℂ} {z : ℂ} (ha : 
   have hk' : (0 : ℤ) < k := WithTop.coe_lt_coe.mp hp
   exact WithTop.coe_le_coe.mpr (by omega : (1 : ℤ) ≤ k)
 
+/-- Nonnegative pole multiplicity from the negative meromorphic order. -/
 private def poleOrder (f : ℂ → ℂ) (z : ℂ) : ℕ :=
   (-(meromorphicOrderAt f z).untopD 0).toNat
 
+/-- At a pole the meromorphic order is the negative of its multiplicity. -/
 private theorem neg_poleOrder_eq_order {f : ℂ → ℂ} {z : ℂ} (h : meromorphicOrderAt f z < 0) :
     ((-(poleOrder f z : ℤ) : ℤ) : WithTop ℤ) = meromorphicOrderAt f z := by
   obtain ⟨k, hk⟩ := WithTop.ne_top_iff_exists.mp h.ne_top
@@ -101,6 +109,7 @@ private theorem neg_poleOrder_eq_order {f : ℂ → ℂ} {z : ℂ} (h : meromorp
   simp only [poleOrder, ← hk, WithTop.untopD_coe, Int.toNat_of_nonneg (by omega : 0 ≤ -k),
     neg_neg]
 
+/-- Clear poles away from lattice points by a polynomial in Weierstrass P. -/
 private theorem exists_polynomial_clears_elliptic_poles (L : PeriodPair) {f : ℂ → ℂ}
     (hf : Meromorphic f) (hper : ∀ z, ∀ l ∈ L.lattice, f (z + l) = f z) :
     ∃ C : Polynomial ℂ, C ≠ 0 ∧
@@ -156,6 +165,7 @@ private theorem exists_polynomial_clears_elliptic_poles (L : PeriodPair) {f : �
         WithTop.coe_zero]
     _ ≤ _ := by gcongr
 
+/-- Negation preserves approach to zero through nonzero points. -/
 private theorem tendsto_neg_nhdsNE (z : ℂ) :
     Tendsto (fun u : ℂ => -u) (𝓝[≠] z) (𝓝[≠] (-z)) := by
   refine tendsto_nhdsWithin_iff.mpr ⟨continuous_neg.continuousAt.tendsto.mono_left
@@ -163,6 +173,7 @@ private theorem tendsto_neg_nhdsNE (z : ℂ) :
   have h : ∀ᶠ u in 𝓝[≠] z, u ≠ z := self_mem_nhdsWithin
   exact h.mono (fun _ hu he => hu (neg_injective he))
 
+/-- The order at zero of an even meromorphic function has even parity. -/
 private theorem even_order_of_even_meromorphic {f : ℂ → ℂ} {m : ℤ}
     (hf : MeromorphicAt f 0) (he : ∀ z, f (-z) = f z) (hm : meromorphicOrderAt f 0 = m) :
     Even m := by
@@ -187,6 +198,7 @@ private theorem even_order_of_even_meromorphic {f : ℂ → ℂ} {m : ℤ}
   rw [neg_one_zpow_eq_ite, ite_eq_right hm'] at hSign
   norm_num at hSign
 
+/-- Even pole multiplicity at the origin for an even elliptic function. -/
 private theorem pole_order_of_even_elliptic {f : ℂ → ℂ}
     (hf : MeromorphicAt f 0) (he : ∀ z, f (-z) = f z)
     (h : meromorphicOrderAt f 0 < 0) :
@@ -201,6 +213,7 @@ private theorem pole_order_of_even_elliptic {f : ℂ → ℂ}
     congr 1
     omega
 
+/-- Subtract a scaled power of Weierstrass P to raise the order at zero. -/
 private theorem exists_sub_weierstrassP_pow_order_gt (L : PeriodPair) {f : ℂ → ℂ} {k : ℕ}
     (hf : MeromorphicAt f 0)
     (ho : meromorphicOrderAt f 0 = ((-(2 * (k : ℤ)) : ℤ) : WithTop ℤ)) :
@@ -243,6 +256,7 @@ private theorem exists_sub_weierstrassP_pow_order_gt (L : PeriodPair) {f : ℂ �
       gcongr
       exact one_le_order_of_analytic_zero hTa hT₀
 
+/-- Polynomial representation of a pole-free elliptic function. -/
 private theorem exists_polynomial_of_no_elliptic_poles (L : PeriodPair) {f : ℂ → ℂ}
     (hf : Meromorphic f) (hper : ∀ z, ∀ l ∈ L.lattice, f (z + l) = f z)
     (hout : ∀ z ∉ L.lattice, 0 ≤ meromorphicOrderAt f z)
@@ -258,6 +272,7 @@ private theorem exists_polynomial_of_no_elliptic_poles (L : PeriodPair) {f : ℂ
   obtain ⟨c, hc⟩ := exists_eq_const_of_periodic_of_order_nonneg L hf hper H
   exact ⟨C c, fun z hz => by rw [Polynomial.eval_C]; exact hc z hz⟩
 
+/-- Polynomial representation of an even elliptic function with poles only on the lattice. -/
 private theorem exists_polynomial_of_even_lattice_pole (L : PeriodPair) (n : ℕ) {f : ℂ → ℂ}
     (hf : Meromorphic f) (he : ∀ z, f (-z) = f z)
     (hper : ∀ z, ∀ l ∈ L.lattice, f (z + l) = f z)
@@ -309,6 +324,7 @@ private theorem exists_polynomial_of_even_lattice_pole (L : PeriodPair) (n : ℕ
       f z = G z + c * ℘[L] z ^ k := by unfold G Q; ring
       _ = _ := by rw [hP z hz hGa, Polynomial.eval_add, Polynomial.eval_monomial]
 
+/-- Rational representation of an even elliptic function in Weierstrass P. -/
 private theorem exists_rational_even_elliptic (L : PeriodPair) {f : ℂ → ℂ}
     (hf : Meromorphic f) (he : ∀ z, f (-z) = f z)
     (hper : ∀ z, ∀ l ∈ L.lattice, f (z + l) = f z) :
@@ -332,15 +348,18 @@ private theorem exists_rational_even_elliptic (L : PeriodPair) {f : ℂ → ℂ}
   have He := hA z hz ((analyticAt_polynomial_weierstrassP L C hz).mul ha)
   simpa only [G, mul_comm] using He
 
+/-- Cubic polynomial in the Weierstrass differential equation. -/
 private def weierstrassCubic (L : PeriodPair) : Polynomial ℂ :=
   C 4 * X ^ 3 - C L.g₂ * X - C L.g₃
 
+/-- The Weierstrass cubic is nonzero. -/
 private theorem weierstrassCubic_ne_zero (L : PeriodPair) : weierstrassCubic L ≠ 0 := by
   intro h
   have E := congrArg (fun p : Polynomial ℂ => p.coeff 3) h
   norm_num [weierstrassCubic, Polynomial.coeff_sub, Polynomial.coeff_C_mul,
     Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C] at E
 
+/-- Find a regular point off the lattice avoiding the roots of a polynomial in P. -/
 private theorem exists_regular_point_eval_ne_zero (L : PeriodPair) {f : ℂ → ℂ}
     (hf : Meromorphic f) (C : Polynomial ℂ) (hC : C ≠ 0) :
     ∃ z, z ∉ L.lattice ∧ AnalyticAt ℂ f z ∧ C.eval (℘[L] z) ≠ 0 := by

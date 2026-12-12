@@ -587,6 +587,7 @@ section
 
 open Finset DLMF.Elliptic DLMF.QSeries DLMF.Theta SigmaDivisionProducts
 
+/-- Nome product expressed through the infinite q-Pochhammer symbol. -/
 private theorem nomeProductG_eq_qPochhammerInf (H : HalfPeriods) :
     H.nomeProductG = qPochhammerInf (H.nome ^ 2) (H.nome ^ 2) := by
   rw [nomeProductG, qPochhammerInf]
@@ -594,6 +595,7 @@ private theorem nomeProductG_eq_qPochhammerInf (H : HalfPeriods) :
   intro k
   rw [pow_mul, pow_succ']
 
+/-- Multiplicative theta product for Weierstrass sigma. -/
 private theorem sigma_eq_multiplicative_theta_product (H : HalfPeriods) (z : ℂ) :
     let q := H.nome ^ 2
     let u := π * z / (2 * H.ω₁)
@@ -625,14 +627,17 @@ private theorem sigma_eq_multiplicative_theta_product (H : HalfPeriods) (z : ℂ
   have he₀ : e ≠ 0 := exp_ne_zero _
   field_simp [hπ, hG, he₀]
 
+/-- Theta argument of a division point. -/
 private def divisionThetaArgument (H : HalfPeriods) (n : ℕ) (p : ℕ × ℕ) : ℂ :=
   π * H.divisionPoint n p.1 p.2 / (2 * H.ω₁)
 
+/-- Explicit formula for the division argument. -/
 private theorem divisionThetaArgument_eq (H : HalfPeriods) (n : ℕ) (p : ℕ × ℕ) :
     divisionThetaArgument H n p = π / n * ((p.1 : ℂ) + (p.2 : ℂ) * H.tau) := by
   unfold divisionThetaArgument divisionPoint HalfPeriods.tau
   field_simp [H.ω₁_ne_zero]
 
+/-- Exponential representation of a division multiplier. -/
 private theorem divisionMultiplier_eq_exp (H : HalfPeriods) (n : ℕ) (p : ℕ × ℕ) :
     cexp (2 * I * divisionThetaArgument H n p) =
       divisionMultiplier (cexp (2 * π * I / n)) (cexp (2 * π * I * H.tau / n)) p := by
@@ -641,6 +646,7 @@ private theorem divisionMultiplier_eq_exp (H : HalfPeriods) (n : ℕ) (p : ℕ �
   congr 1
   ring
 
+/-- Power of a division multiplier in terms of the nome. -/
 private theorem divisionMultiplier_nome_pow (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
     cexp (2 * π * I * H.tau / n) ^ n = H.nome ^ 2 := by
   rw [← Complex.exp_nat_mul, H.nome_def, pow_two, ← Complex.exp_add]
@@ -648,16 +654,19 @@ private theorem divisionMultiplier_nome_pow (H : HalfPeriods) {n : ℕ} (hn : 0 
   field_simp [Nat.cast_ne_zero.mpr hn.ne']
   ring
 
+/-- Double the triangular number to recover the consecutive product. -/
 private theorem mul_pred_div_two_mul_two (n : ℕ) :
     (n * (n - 1) / 2) * 2 = n * (n - 1) := by
   rw [← Finset.sum_range_id_mul_two n, Nat.mul_div_cancel _ (by decide : 0 < 2)]
 
+/-- Complex cast of the triangular number. -/
 private theorem cast_mul_pred_div_two {n : ℕ} (hn : 0 < n) :
     ((n * (n - 1) / 2 : ℕ) : ℂ) = n * (n - 1) / 2 := by
   have h := congrArg (fun m : ℕ => (m : ℂ)) (mul_pred_div_two_mul_two n)
   push_cast [Nat.cast_sub (Nat.one_le_of_lt hn)] at h
   linear_combination h / 2
 
+/-- Total theta argument over the division grid. -/
 private theorem sum_divisionThetaArgument (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
     (∑ p ∈ divisionIndices n, divisionThetaArgument H n p) =
       π * ((n * (n - 1) / 2 : ℕ) : ℂ) * (1 + H.tau) := by
@@ -667,6 +676,7 @@ private theorem sum_divisionThetaArgument (H : HalfPeriods) {n : ℕ} (hn : 0 < 
   rw [h, cast_mul_pred_div_two hn]
   field_simp [Nat.cast_ne_zero.mpr hn.ne']
 
+/-- Sum of squared division points. -/
 private theorem sum_divisionPoint_sq (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
     (∑ p ∈ divisionIndices n, H.divisionPoint n p.1 p.2 ^ 2) =
       2 * (n - 1 : ℂ) * ((2 * n - 1) * (H.ω₁ ^ 2 + H.ω₃ ^ 2) +
@@ -679,6 +689,7 @@ private theorem sum_divisionPoint_sq (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
   field_simp [Nat.cast_ne_zero.mpr hn.ne']
   ring
 
+/-- Exponential phase from the division product. -/
 private theorem divisionThetaPhase (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
     cexp (-I * ∑ p ∈ divisionIndices n, divisionThetaArgument H n p) =
       (I ^ (n * (n - 1) / 2 * 2))⁻¹ * (H.nome ^ (n * (n - 1) / 2))⁻¹ := by
@@ -691,6 +702,7 @@ private theorem divisionThetaPhase (H : HalfPeriods) {n : ℕ} (hn : 0 < n) :
     Complex.exp_nat_mul, Complex.exp_pi_mul_I, ← H.nome_def, ← Complex.I_sq, ← pow_mul,
     Nat.mul_comm 2 T]
 
+/-- Imaginary multiple of the division phase. -/
 private theorem divisionThetaPhase_I (n : ℕ) (hn : 0 < n) :
     I ^ (n ^ 2 - 1) * (I ^ (n * (n - 1) / 2 * 2))⁻¹ = I ^ (n - 1) := by
   have hn₂ : n ≤ n ^ 2 := by

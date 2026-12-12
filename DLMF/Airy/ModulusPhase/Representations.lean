@@ -27,7 +27,7 @@ coefficients and the representations 9.8.1–9.8.6 are in
 
 ## Main results
 
-* `airyPhase_continuous`, `airyPhase_zero`, `airyDerivPhase_continuous`, `airyDerivPhase_zero`:
+* `continuous_airyPhase`, `airyPhase_zero`, `continuous_airyDerivPhase`, `airyDerivPhase_zero`:
   continuity and normalization of the phases (DLMF §9.8(i)).
 * `airyDerivPhase_atan_branch`: DLMF 9.8.8.
 * `airyModulus_bessel`, `airyDerivModulus_bessel`, `airyPhase_bessel_atan`,
@@ -49,7 +49,7 @@ open scoped Real Topology
 namespace DLMF.Airy
 
 /-- The phase is continuous, DLMF §9.8(i). -/
-theorem airyPhase_continuous :
+theorem continuous_airyPhase :
     Continuous airyPhase := by
   exact continuous_iff_continuousAt.mpr fun x => (hasDerivAt_airyPhase x).continuousAt
 
@@ -72,7 +72,7 @@ theorem airyDerivPhase_atan_branch {x : ℝ} (hb : DLMF.Airy.Real.airyBiDeriv x 
   exact exists_int_eq_arctan_tan hc
 
 /-- The phase is continuous, DLMF §9.8(i). -/
-theorem airyDerivPhase_continuous :
+theorem continuous_airyDerivPhase :
     Continuous airyDerivPhase := by
   exact continuous_iff_continuousAt.mpr fun x => (hasDerivAt_airyDerivPhase x).continuousAt
 

@@ -23,6 +23,7 @@ open scoped Classical Topology
 
 namespace DLMF.Gamma
 
+/-- Recurrence of the integer product skipping multiples of the prime. -/
 private theorem padicGammaInteger_succ (p n : ℕ) :
     padicGammaInteger p (n + 1) = -(if p ∣ n then 1 else (n : ℤ)) * padicGammaInteger p n := by
   cases n with
@@ -32,6 +33,7 @@ private theorem padicGammaInteger_succ (p n : ℕ) :
       prod_Ico_succ_top (show 1 ≤ n + 1 by omega)]
     ring
 
+/-- The product of all units modulo a positive power of an odd prime is minus one. -/
 private theorem prod_units_zmod_prime_pow (p r : ℕ) [NeZero (p ^ r)]
     (hp : p.Prime) (hp₂ : p ≠ 2) (hr : 0 < r) :
     (∏ x : (ZMod (p ^ r))ˣ, x) = -1 := by
@@ -65,6 +67,7 @@ private theorem prod_units_zmod_prime_pow (p r : ℕ) [NeZero (p ^ r)]
       (fun x hx => by simpa [inv_eq_iff_eq_inv] using hx) (by simp)
   rw [← insert_erase (mem_univ (-1 : U)), prod_insert (notMem_erase _ _), hProd, mul_one]
 
+/-- The integer Gamma product is one modulo the odd prime power at that power. -/
 private theorem padicGammaInteger_prime_pow (p r : ℕ) (hp : p.Prime) (hp₂ : p ≠ 2) (hr : 0 < r) :
     (padicGammaInteger p (p ^ r) : ZMod (p ^ r)) = 1 := by
   let : NeZero (p ^ r) := ⟨pow_ne_zero _ hp.ne_zero⟩
@@ -112,6 +115,7 @@ private theorem padicGammaInteger_prime_pow (p r : ℕ) (hp : p.Prime) (hp₂ : 
   rw [hP, (hp.odd_of_ne_two hp₂).pow.neg_one_pow]
   simp
 
+/-- Periodicity of the integer Gamma product modulo an odd prime power. -/
 private theorem padicGammaInteger_period (p r : ℕ) (hp : p.Prime) (hp₂ : p ≠ 2) (n : ℕ) :
     (padicGammaInteger p (n + p ^ r) : ZMod (p ^ r)) = padicGammaInteger p n := by
   cases r with
@@ -137,6 +141,7 @@ private theorem padicGammaInteger_period (p r : ℕ) (hp : p.Prime) (hp₂ : p �
         push_cast
         ring
 
+/-- Reduce the input of the integer product modulo an odd prime power. -/
 private theorem padicGammaInteger_mod (p r : ℕ) (hp : p.Prime) (hp₂ : p ≠ 2) (n : ℕ) :
     (padicGammaInteger p n : ZMod (p ^ r)) = padicGammaInteger p (n % p ^ r) := by
   have hPeriod (k a : ℕ) : (padicGammaInteger p (a + p ^ r * k) : ZMod (p ^ r)) =
@@ -149,23 +154,27 @@ private theorem padicGammaInteger_mod (p r : ℕ) (hp : p.Prime) (hp₂ : p ≠ 
   exact hPeriod _ _
 
 
+/-- Characterize equality modulo a prime power by the p-adic distance. -/
 private theorem toZModPow_eq_iff_norm_sub_le (p : ℕ) [Fact p.Prime]
     (r : ℕ) (x y : ℤ_[p]) :
     toZModPow r x = toZModPow r y ↔ ‖x - y‖ ≤ (p : ℝ) ^ (-(r : ℤ)) := by
   rw [norm_le_pow_iff_mem_span_pow, ← ker_toZModPow, RingHom.mem_ker, map_sub, sub_eq_zero]
 
+/-- Higher natural approximations reduce to lower approximations. -/
 private theorem padicGamma_appr_mod (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) {r n : ℕ} (h : r ≤ n) :
     x.appr n % p ^ r = x.appr r := by
   have he := ((Nat.modEq_iff_dvd' (appr_mono x h)).2 (dvd_appr_sub_appr x r n h)).symm
   change x.appr n % p ^ r = x.appr r % p ^ r at he
   rw [he, Nat.mod_eq_of_lt (appr_lt x r)]
 
+/-- Compatibility of integer Gamma values on successive approximations for odd primes. -/
 private theorem padicGammaInteger_toZModPow_appr_of_le (p : ℕ) [Fact p.Prime] (hp : p ≠ 2)
     (x : ℤ_[p]) {r n : ℕ} (h : r ≤ n) :
     toZModPow r (padicGammaInteger p (x.appr n) : ℤ_[p]) =
       (padicGammaInteger p (x.appr r) : ZMod (p ^ r)) := by
   rw [map_intCast, padicGammaInteger_mod p r Fact.out hp, padicGamma_appr_mod p x h]
 
+/-- Natural approximations converge to the p-adic integer. -/
 private theorem padicGamma_tendsto_appr (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) :
     Tendsto (fun n : ℕ => (x.appr n : ℤ_[p])) atTop (𝓝 x) := by
   refine Metric.tendsto_atTop.mpr fun ε hε => ?_
@@ -177,6 +186,7 @@ private theorem padicGamma_tendsto_appr (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) :
     (by exact_mod_cast (Fact.out : p.Prime).one_lt.le)
     (neg_le_neg (by exact_mod_cast hn)))).trans_lt hr
 
+/-- Equal residues give equal approximations at the same precision. -/
 private theorem padicGamma_appr_eq_of_toZModPow (p : ℕ) [Fact p.Prime] (r : ℕ)
     {x y : ℤ_[p]} (h : toZModPow r x = toZModPow r y) : x.appr r = y.appr r := by
   have hh : (x.appr r : ZMod (p ^ r)) = (y.appr r : ZMod (p ^ r)) := h
@@ -216,6 +226,7 @@ private theorem toZModPow_padicGamma (p : ℕ) [Fact p.Prime] (hp : p ≠ 2)
   exact ((toZModPow_eq_iff_norm_sub_le p r _ _).2 hk.le).symm.trans
     (padicGammaInteger_toZModPow_appr_of_le p hp x (le_max_right _ _))
 
+/-- For odd primes the p-adic Gamma function preserves congruences. -/
 private theorem padicGamma_residue_congr (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) (r : ℕ)
     {x y : ℤ_[p]} (hxy : toZModPow r x = toZModPow r y) :
     toZModPow r (padicGamma p x) = toZModPow r (padicGamma p y) := by
@@ -250,11 +261,13 @@ theorem continuous_padicGamma (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
   exact ((toZModPow_eq_iff_norm_sub_le p r _ _).1
     (padicGamma_residue_congr p hp r he)).trans_lt hr
 
+/-- A natural number is a p-adic unit exactly when the prime does not divide it. -/
 private theorem padicGamma_isUnit_natCast_iff (p : ℕ) [Fact p.Prime] (n : ℕ) :
     IsUnit (n : ℤ_[p]) ↔ ¬ p ∣ n := by
   rw [PadicInt.isUnit_iff, PadicInt.norm_natCast_eq_one_iff,
     (Fact.out : p.Prime).coprime_iff_not_dvd]
 
+/-- A p-adic integer is a unit exactly when its first residue is nonzero. -/
 private theorem padicGamma_isUnit_iff_toZModPow (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) :
     IsUnit x ↔ toZModPow 1 x ≠ 0 := by
   have hk : RingHom.ker (toZModPow 1 : ℤ_[p] →+* ZMod (p ^ 1)) = Ideal.span {(p : ℤ_[p])} := by

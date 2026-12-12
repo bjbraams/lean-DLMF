@@ -136,24 +136,29 @@ private theorem gaussODE_of_complex_extension {a b c : ℂ} {f : ℝ → ℂ} {F
   rw [hfg.iteratedDeriv_eq 2, hfg.deriv_eq, hfg.eq_of_nhds, h₁, h₂]
   exact hode
 
+/-- The regularized Gauss function satisfies the Gauss differential equation. -/
 private theorem gaussOperator_regularized (a b c : ℂ) {z : ℂ} (hz : z ∈ cutPlane) :
     gaussOperator a b c (regularizedGaussHypergeometric a b c) z = 0 := by
   rw [gaussOperator, iteratedDeriv_regularizedGaussHypergeometric a b c 2 hz,
     deriv_regularizedGaussHypergeometric a b c hz]
   exact regularizedGaussHypergeometric_ode a b c hz
 
+/-- The open vertical strip between the lines of real parts zero and one. -/
 private def kummerStrip : Set ℂ := {z | 0 < z.re ∧ z.re < 1}
 
+/-- Real points strictly between zero and one lie in the vertical strip. -/
 private theorem ofReal_mem_kummerStrip {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     (t : ℂ) ∈ kummerStrip := by
   simpa only [kummerStrip, mem_ofPred_eq, ofReal_re, mem_Ioo] using ht
 
+/-- The vertical strip avoids the Gauss branch cut. -/
 private theorem kummerStrip_mem_cutPlane {z : ℂ} (hz : z ∈ kummerStrip) :
     z ∈ cutPlane := by
   apply mem_cutPlane.mpr
   left
   simpa only [sub_re, one_re, sub_pos] using hz.2
 
+/-- Reflection about one half preserves the vertical strip. -/
 private theorem kummerStrip_one_sub {z : ℂ} (hz : z ∈ kummerStrip) : 1 - z ∈ kummerStrip := by
   change 0 < (1 - z).re ∧ (1 - z).re < 1
   simp only [sub_re, one_re]
@@ -284,6 +289,7 @@ theorem eightSolutions_ode (a b c : ℂ) (i : Fin 8) {x : ℝ} (hx : x ∈ Ioo (
   refine gaussODE_of_complex_extension (hF x hx') (hode x hx') ?_
   filter_upwards [isOpen_Ioo.mem_nhds hx] with t ht using he t ht
 
+/-- The reciprocal of a real number greater than one lies strictly between zero and one. -/
 private theorem inv_mem_unitInterval_of_one_lt {x : ℝ} (hx : 1 < x) :
     x⁻¹ ∈ Ioo (0 : ℝ) 1 :=
   ⟨inv_pos.mpr (zero_lt_one.trans hx), inv_lt_one_of_one_lt₀ hx⟩

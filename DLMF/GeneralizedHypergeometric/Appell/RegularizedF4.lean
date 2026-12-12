@@ -37,6 +37,7 @@ open scoped Nat Topology Real
 
 namespace DLMF.Hypergeometric
 
+/-- The double coefficient of Appell F₄ regularized in both lower parameters. -/
 private def regularizedF4Coeff (a b c d : ℂ) (m n : ℕ) : ℂ :=
   pochhammer a (m + n) * pochhammer b (m + n) *
     ((Gamma (c + m))⁻¹ / m !) * ((Gamma (d + n))⁻¹ / n !)
@@ -61,6 +62,7 @@ theorem appellF4_eq_mul_regularizedAppellF4 {a b c d x y : ℂ}
   simp only [appellF4Coeff, regularizedF4Coeff, h₁, h₂]
   field_simp [Gamma_ne_zero hc, Gamma_ne_zero hd, hm, hn]
 
+/-- Local uniform estimates for reciprocal Gamma and rising factorial factors. -/
 private theorem uniform_gamma_pochhammer_bounds {M τ : ℝ} (hτ : 1 < τ) :
     ∃ C : ℝ, 0 ≤ C ∧
       (∀ a : ℂ, ‖a‖ ≤ M → ∀ n : ℕ, ‖pochhammer a n‖ ≤ C * τ ^ n * n !) ∧
@@ -80,6 +82,7 @@ private theorem uniform_gamma_pochhammer_bounds {M τ : ℝ} (hτ : 1 < τ) :
     rw [inv_pow, ← div_eq_mul_inv, div_le_iff₀ (pow_pos (by linarith : 0 < τ) n)] at he
     exact he.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
 
+/-- A parameter-uniform bound for the regularized F₄ coefficients. -/
 private theorem uniform_norm_regularizedF4Coeff {M σ : ℝ} (hσ : 1 < σ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ a b c d : ℂ, ‖a‖ ≤ M → ‖b‖ ≤ M → ‖c‖ ≤ M → ‖d‖ ≤ M →
       ∀ m n : ℕ, ‖regularizedF4Coeff a b c d m n‖ ≤
@@ -111,6 +114,7 @@ private theorem uniform_norm_regularizedF4Coeff {M σ : ℝ} (hσ : 1 < σ) :
       field_simp
     _ ≤ _ := by gcongr
 
+/-- A geometric majorant inside the F₄ convergence domain. -/
 private theorem exists_F4_geometric_majorant {x y : ℂ} (hxy : (x,y) ∈ appellF4Domain) :
     ∃ A B σ : ℝ, ‖x‖ < A ∧ ‖y‖ < B ∧ 1 < σ ∧
       Summable (fun q : ℕ × ℕ => σ ^ (q.1 + q.2) * ((q.1 + q.2).choose q.1 : ℝ) ^ 2 *
@@ -150,6 +154,7 @@ private theorem exists_F4_geometric_majorant {x y : ℂ} (hxy : (x,y) ∈ appell
       gcongr
     _ = (σ * t) ^ m * (σ * t) ^ n := by rw [← mul_pow, pow_add]
 
+/-- Each regularized double coefficient is differentiable in the parameters. -/
 private theorem differentiable_regularizedF4Coeff (m n : ℕ) :
     Differentiable ℂ (fun q : ℂ × ℂ × ℂ × ℂ =>
       regularizedF4Coeff q.1 q.2.1 q.2.2.1 q.2.2.2 m n) := by
@@ -174,6 +179,7 @@ private theorem differentiable_regularizedF4Coeff (m n : ℕ) :
   have h := (((hP.comp ha).mul (hP.comp hb)).mul hc').mul hd'
   exact h
 
+/-- The regularized double series is analytic in the convergence domain. -/
 private theorem analyticAt_F4_series
     (coeff : ℂ → ℂ → ℂ → ℂ → ℕ → ℕ → ℂ)
     (differentiableCoeff : ∀ m n : ℕ, Differentiable ℂ (fun q : ℂ × ℂ × ℂ × ℂ =>
@@ -267,13 +273,16 @@ theorem regularizedAppellF4_one_sub_nat (a b c x y : ℂ) (N : ℕ) :
 
 /-! ## The Pfaff chart and its overlap with the reciprocal chart -/
 
+/-- The transformed coefficient incorporating the shifted Pfaff numerator. -/
 private def pfaffF4Coeff (a b c d : ℂ) (m n : ℕ) : ℂ :=
   pochhammer a (m+n) * (pochhammer b m * pochhammer (d-b-m) n) *
     ((Gamma (c+m))⁻¹ / (m ! : ℂ)) * ((Gamma (d+n))⁻¹ / (n ! : ℂ))
 
+/-- The double power series obtained by applying Pfaff’s transformation to each row. -/
 private def pfaffF4Series (a b c d x u : ℂ) : ℂ :=
   ∑' k : ℕ × ℕ, pfaffF4Coeff a b c d k.1 k.2 * x ^ k.1 * u ^ k.2
 
+/-- A bound for paired rising factorials with opposite integer shifts. -/
 private theorem norm_pochhammer_mul_pochhammer_sub_nat_le {b d : ℂ} {M : ℝ}
     (hb : ‖b‖ ≤ M) (hd : ‖d‖ ≤ M) (m n : ℕ) :
     ‖pochhammer b m * pochhammer (d-b-m) n‖ ≤ ‖pochhammer (2*M : ℝ) (m+n)‖ := by
@@ -288,6 +297,7 @@ private theorem norm_pochhammer_mul_pochhammer_sub_nat_le {b d : ℂ} {M : ℝ}
     (mul_le_mul (norm_ascPochhammer_eval_le hb' m) (norm_ascPochhammer_eval_le hd' n)
       (norm_nonneg _) (norm_nonneg _))
 
+/-- A norm bound for the transformed F₄ coefficient. -/
 private theorem norm_pfaffF4Coeff_le {a b c d : ℂ} {M : ℝ}
     (hb : ‖b‖ ≤ M) (hd : ‖d‖ ≤ M) (m n : ℕ) :
     ‖pfaffF4Coeff a b c d m n‖ ≤ ‖regularizedF4Coeff a (2*M : ℝ) c d m n‖ := by
@@ -296,6 +306,7 @@ private theorem norm_pfaffF4Coeff_le {a b c d : ℂ} {M : ℝ}
   rw [norm_mul] at h
   gcongr
 
+/-- The Pfaff coefficient estimate holds uniformly for nearby parameters. -/
 private theorem uniform_norm_pfaffF4Coeff {M σ : ℝ} (hσ : 1 < σ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ a b c d : ℂ, ‖a‖ ≤ M → ‖b‖ ≤ M → ‖c‖ ≤ M → ‖d‖ ≤ M →
       ∀ m n : ℕ, ‖pfaffF4Coeff a b c d m n‖ ≤
@@ -308,6 +319,7 @@ private theorem uniform_norm_pfaffF4Coeff {M σ : ℝ} (hσ : 1 < σ) :
   exact (norm_pfaffF4Coeff_le hb hd m n).trans
     (h _ _ _ _ (ha.trans (by linarith)) h₂ (hc.trans (by linarith)) (hd.trans (by linarith)) m n)
 
+/-- Each transformed coefficient is differentiable in the parameters. -/
 private theorem differentiable_pfaffF4Coeff (m n : ℕ) :
     Differentiable ℂ (fun q : ℂ × ℂ × ℂ × ℂ =>
       pfaffF4Coeff q.1 q.2.1 q.2.2.1 q.2.2.2 m n) := by
@@ -333,12 +345,14 @@ private theorem differentiable_pfaffF4Coeff (m n : ℕ) :
     simpa only [div_eq_mul_inv] using hΓd.mul_const ((n ! : ℂ)⁻¹)
   exact ((((hP (m+n)).comp ha).mul (((hP m).comp hb).mul ((hP n).comp hB))).mul hc').mul hd'
 
+/-- The Pfaff series is analytic inside its convergence domain. -/
 private theorem analyticAt_pfaffF4Series {a b c d x u : ℂ} (hxu : (x,u) ∈ appellF4Domain) :
     AnalyticAt ℂ (fun q : (ℂ × ℂ × ℂ × ℂ) × (ℂ × ℂ) =>
       pfaffF4Series q.1.1 q.1.2.1 q.1.2.2.1 q.1.2.2.2 q.2.1 q.2.2)
       ((a,b,c,d),(x,u)) :=
   analyticAt_F4_series pfaffF4Coeff differentiable_pfaffF4Coeff uniform_norm_pfaffF4Coeff hxu
 
+/-- The F₄ coefficient majorant ensures absolute double summability. -/
 private theorem summable_of_F4_coefficient_bound {f : ℕ × ℕ → ℂ} {x y : ℂ}
     (hxy : (x,y) ∈ appellF4Domain)
     (h : ∀ σ > 1, ∃ C : ℝ, 0 ≤ C ∧ ∀ m n : ℕ, ‖f (m,n)‖ ≤
@@ -357,6 +371,7 @@ private theorem summable_of_F4_coefficient_bound {f : ℕ × ℕ → ℂ} {x y :
       (by positivity))
     (pow_le_pow_left₀ (norm_nonneg y) hy.le _) (by positivity) (by positivity)
 
+/-- The regularized double series is summable in the F₄ domain. -/
 private theorem summable_regularizedF4Double (a b c d : ℂ) {x y : ℂ}
     (hxy : (x,y) ∈ appellF4Domain) :
     Summable (fun k : ℕ × ℕ => regularizedF4Coeff a b c d k.1 k.2 * x ^ k.1 * y ^ k.2) := by
@@ -367,6 +382,7 @@ private theorem summable_regularizedF4Double (a b c d : ℂ) {x y : ℂ}
     ((le_max_right _ _).trans (le_max_left _ _)) ((le_max_left _ _).trans (le_max_right _ _))
     ((le_max_right _ _).trans (le_max_right _ _))⟩
 
+/-- The transformed double series is summable in the Pfaff domain. -/
 private theorem summable_pfaffF4Double (a b c d : ℂ) {x u : ℂ}
     (hxu : (x,u) ∈ appellF4Domain) :
     Summable (fun k : ℕ × ℕ => pfaffF4Coeff a b c d k.1 k.2 * x ^ k.1 * u ^ k.2) := by
@@ -388,9 +404,11 @@ theorem norm_snd_lt_one_of_mem_appellF4Domain {x y : ℂ}
     mul_pos (sub_pos.mpr h) (by linarith [Real.sqrt_nonneg ‖y‖] :
       0 < 1 + Real.sqrt ‖y‖)]
 
+/-- The outer weight multiplying the regularized Gauss function in row m. -/
 private def appellF4RowWeight (a b c : ℂ) (m : ℕ) : ℂ :=
   pochhammer a m * pochhammer b m * ((Gamma (c + m))⁻¹ / (m ! : ℂ))
 
+/-- Each regularized row sums to its weighted Gauss function. -/
 private theorem hasSum_regularizedGauss_row (a b d : ℂ) {u : ℂ} (hu : ‖u‖ < 1) :
     HasSum (fun n => pochhammer a n * pochhammer b n *
       ((Gamma (d + n))⁻¹ / (n ! : ℂ)) * u^n) (regularizedGaussHypergeometric a b d u) := by
@@ -398,6 +416,7 @@ private theorem hasSum_regularizedGauss_row (a b d : ℂ) {u : ℂ} (hu : ‖u�
   refine (hasSum_regularizedGaussHypergeometricFun_coeff a b d hu).congr_fun fun n => ?_
   simp only [div_eq_mul_inv, mul_inv_rev]
 
+/-- The Gauss rows sum to the regularized Appell function. -/
 private theorem hasSum_regularizedAppellF4_rows (a b c d : ℂ) {x y : ℂ}
     (hxy : (x,y) ∈ appellF4Domain) :
     HasSum (fun m : ℕ => appellF4RowWeight a b c m * x^m *
@@ -410,6 +429,7 @@ private theorem hasSum_regularizedAppellF4_rows (a b c d : ℂ) {x y : ℂ}
   rw [regularizedF4Coeff, appellF4RowWeight, pochhammer_add, pochhammer_add]
   ring
 
+/-- The Pfaff series can be summed by rows. -/
 private theorem pfaffF4Series_eq_tsum_rows (a b c d : ℂ) {x u : ℂ}
     (hxu : (x,u) ∈ appellF4Domain) :
     pfaffF4Series a b c d x u = ∑' m : ℕ, appellF4RowWeight a b c m * x^m *
@@ -431,6 +451,7 @@ def appellF4PfaffDomain : Set (ℂ × ℂ) :=
 def regularizedF4PfaffChart (a b c d : ℂ) (p : ℂ × ℂ) : ℂ :=
   (1-p.2)^(-a) * pfaffF4Series a b c d (p.1/(1-p.2)) (p.2/(p.2-1))
 
+/-- The Pfaff chart is the series of transformed Gauss rows. -/
 private theorem regularizedF4PfaffChart_eq_tsum_rows (a b c d : ℂ) {p : ℂ × ℂ}
     (hφ : p ∈ appellF4PfaffDomain) :
     (∑' m : ℕ, appellF4RowWeight a b c m * p.1^m *
@@ -443,12 +464,14 @@ private theorem regularizedF4PfaffChart_eq_tsum_rows (a b c d : ℂ) {p : ℂ ×
   simp only [cpow_natCast, div_eq_mul_inv]
   ring
 
+/-- The original and transformed F₄ series agree in their common domain. -/
 private theorem regularizedAppellF4_eq_regularizedF4PfaffChart (a b c d : ℂ) {p : ℂ × ℂ}
     (hp : p ∈ appellF4Domain) (hφ : p ∈ appellF4PfaffDomain) :
     regularizedAppellF4 a b c d p.1 p.2 = regularizedF4PfaffChart a b c d p :=
   (hasSum_regularizedAppellF4_rows a b c d hp).tsum_eq.symm.trans
     (regularizedF4PfaffChart_eq_tsum_rows a b c d hφ)
 
+/-- The strict convergence inequality defines an open F₄ domain. -/
 private theorem isOpen_appellF4Domain : IsOpen appellF4Domain :=
   isOpen_lt ((Real.continuous_sqrt.comp continuous_fst.norm).add
       (Real.continuous_sqrt.comp continuous_snd.norm)) continuous_const
@@ -475,6 +498,7 @@ theorem isOpen_appellF4PfaffDomain : IsOpen appellF4PfaffDomain := by
   rw [inter_comm]
   exact hc.isOpen_inter_preimage hU isOpen_appellF4Domain
 
+/-- The regularized Pfaff chart is jointly analytic in parameters and arguments. -/
 private theorem analyticAt_regularizedF4PfaffChart {a b c d : ℂ} {p : ℂ × ℂ}
     (hp : p ∈ appellF4PfaffDomain) :
     AnalyticAt ℂ (fun q : (ℂ × ℂ × ℂ × ℂ) × (ℂ × ℂ) =>
@@ -555,13 +579,16 @@ theorem eventuallyEq_appellF4_Pfaff_chart (a b c d : ℂ) (hc : AppellRegular c)
   rw [appellF4_eq_mul_regularizedAppellF4 hc hd,
     regularizedAppellF4_eq_regularizedF4PfaffChart a b c d hp hφ]
 
+/-- The transformed Gauss row at the reflected arguments near infinity. -/
 private def appellReflectedRowWeight (a b c d : ℂ) (p : ℂ × ℂ) (m : ℕ) : ℂ :=
   appellF4RowWeight a (1+a-d) c m * (p.1/p.2)^m *
     regularizedGaussHypergeometric (a+m) (1+a-d+m) (1+a-b) p.2⁻¹
 
+/-- The power and Gamma prefactor for the reflected upper parameter. -/
 private def appellReflectedFactor (a b d y : ℂ) : ℂ :=
   (-y)^(-a) / (Gamma b * Gamma (d-a))
 
+/-- The Gauss connection formula expressed in reflected row weights. -/
 private theorem gaussConnection_weighted_reflectedRow (a b c d x y : ℂ)
     (hy : y ≠ 0) (m : ℕ) :
     appellF4RowWeight a b c m * x^m *
@@ -589,6 +616,7 @@ private theorem gaussConnection_weighted_reflectedRow (a b c d x y : ℂ)
       regularizedGaussHypergeometric (a+m) (1+a-d+m) (1+a-b) y⁻¹ *
       pochhammer (1+a-d) m * (Gamma (d-a))⁻¹) * hBoth
 
+/-- The weighted connection preserves each original Gauss row. -/
 private theorem gaussConnection_weighted_preserves_row (a b c d x y : ℂ)
     (hy : -y ∈ slitPlane) (hab : ∀ k : ℤ, b-a ≠ k) (m : ℕ) :
     appellF4RowWeight a b c m * x^m *

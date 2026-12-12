@@ -40,6 +40,7 @@ open scoped Topology Real Interval
 
 namespace DLMF.Hypergeometric.BarnesKernel
 
+/-- The shifted Gamma product is differentiable away from its pole families. -/
 private theorem differentiableAt_gammaProduct_shift (a : Multiset ℂ) (z : ℂ)
     (hz : ∀ x ∈ a, ∀ n : ℕ, z ≠ -x - n) :
     DifferentiableAt ℂ (fun w => gammaProduct (shiftParameters a w)) z := by
@@ -54,6 +55,7 @@ private theorem differentiableAt_gammaProduct_shift (a : Multiset ℂ) (z : ℂ)
     simpa only [gammaProduct, shiftParameters, Multiset.map_cons, Multiset.prod_cons,
       Function.comp_def] using (hd.hasDerivAt.fun_mul hA.hasDerivAt).differentiableAt
 
+/-- The reciprocal shifted Gamma product is entire. -/
 private theorem differentiable_inv_gammaProduct_shift (b : Multiset ℂ) :
     Differentiable ℂ (fun z => (gammaProduct (shiftParameters b z))⁻¹) := by
   induction b using Multiset.induction_on with
@@ -67,9 +69,11 @@ private theorem differentiable_inv_gammaProduct_shift (b : Multiset ℂ) :
       mul_inv_rev, Function.comp_def, mul_comm] using
       ((hd z).hasDerivAt.fun_mul (ih z).hasDerivAt).differentiableAt
 
+/-- The regular factors remaining after removing Gamma of the negative Barnes variable. -/
 private def remainder (a b : Multiset ℂ) (w z : ℂ) : ℂ :=
   gammaProduct (shiftParameters a z) / gammaProduct (shiftParameters b z) * exp (z * w)
 
+/-- The remaining factors are differentiable away from numerator poles. -/
 private theorem differentiableAt_remainder (a b : Multiset ℂ) (w z : ℂ)
     (hz : ∀ x ∈ a, ∀ n : ℕ, z ≠ -x - n) :
     DifferentiableAt ℂ (remainder a b w) z := by
@@ -80,6 +84,7 @@ private theorem differentiableAt_remainder (a b : Multiset ℂ) (w z : ℂ)
   have hB := (differentiable_inv_gammaProduct_shift b z).hasDerivAt
   exact ((hA.fun_mul hB).fun_mul hExp.hasDerivAt).differentiableAt
 
+/-- Regular parameters remain away from Gamma poles at natural shifts. -/
 private theorem gamma_regular_at_natCast (a : Multiset ℂ) (ha : LowerParametersRegular a) (n : ℕ) :
     ∀ x ∈ a, ∀ k : ℕ, (n : ℂ) ≠ -x - k := by
   intro x hx k he
@@ -87,6 +92,8 @@ private theorem gamma_regular_at_natCast (a : Multiset ℂ) (ha : LowerParameter
   push_cast
   linear_combination he
 
+/-- A natural shift converts the Gamma product into a rising-factorial product times its initial
+value. -/
 private theorem gammaProduct_shift_natCast_eq (a : Multiset ℂ) (ha : LowerParametersRegular a)
     (n : ℕ) :
     gammaProduct (shiftParameters a (n : ℂ)) = pochhammerProduct a n * gammaProduct a := by
@@ -96,6 +103,7 @@ private theorem gammaProduct_shift_natCast_eq (a : Multiset ℂ) (ha : LowerPara
   have hg := Complex.Gamma_add_nat_div_Gamma_eq (n := n) x (ha x hx)
   exact (div_eq_iff (Complex.Gamma_ne_zero (ha x hx))).mp hg
 
+/-- Gamma is meromorphic throughout the Barnes plane. -/
 private theorem meromorphicAt_Gamma_local (z : ℂ) : MeromorphicAt Gamma z := by
   have h := (differentiable_one_div_Gamma.analyticAt z).meromorphicAt.inv
   change MeromorphicAt (fun t => ((Gamma t)⁻¹)⁻¹) z at h
@@ -120,6 +128,7 @@ theorem isOpen_avoids_upper_poles (a : Multiset ℂ) :
         · exact ha v hv]
     exact (BarnesResidue.isOpen_ne_sub_nat (-x)).inter ih
 
+/-- The residue of an analytic factor times Γ(-z) has the alternating factorial coefficient. -/
 private theorem residue_mul_Gamma_neg_at_natCast {G : ℂ → ℂ} (n : ℕ)
     (hG : AnalyticAt ℂ G (n : ℂ)) :
     residue (fun s => G s * Gamma (-s)) (n : ℂ) = -((-1) ^ n * G (n : ℂ) / n.factorial) := by
@@ -168,6 +177,7 @@ private theorem residue_mul_Gamma_neg_at_natCast {G : ℂ → ℂ} (n : ℕ)
   exact residue_eq_of_tendsto_sub_mul (hG.meromorphicAt.mul hm)
     ((hN.neg.tendsto.mono_left nhdsWithin_le_nhds).congr' hEq.symm)
 
+/-- Regular upper parameters give analyticity of the remainder at natural indices. -/
 private theorem analyticAt_remainder_natCast (a b : Multiset ℂ) (w : ℂ)
     (ha : LowerParametersRegular a) (n : ℕ) :
     AnalyticAt ℂ (remainder a b w) (n : ℂ) := by
@@ -177,6 +187,7 @@ private theorem analyticAt_remainder_natCast (a b : Multiset ℂ) (w : ℂ)
   exact hd.analyticOnNhd (isOpen_avoids_upper_poles a) (n : ℂ)
     (gamma_regular_at_natCast a ha n)
 
+/-- The Barnes kernel factors into its regular part and Γ(-z). -/
 private theorem eq_remainder_mul (a b : Multiset ℂ) (w : ℂ) :
     barnesKernelLog a b w = fun t => remainder a b w t * Gamma (-t) := by
   funext t
@@ -245,9 +256,12 @@ theorem meijerHypergeomData_right_region (a b : Multiset ℂ) (w : ℂ)
     List.length_cons, Multiset.length_toList]
   exact h.imp_left Nat.lt_succ_of_le
 
+/-- A Barnes plane point in rectangular coordinates. -/
 private def point (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * I
 
+/-- The abscissa is the real coordinate. -/
 @[simp] private theorem point_re (x y : ℝ) : (point x y).re = x := by simp [point]
+/-- The height is the imaginary coordinate. -/
 @[simp] private theorem point_im (x y : ℝ) : (point x y).im = y := by simp [point]
 
 /-- Vertical closing segments at right half-integers have vanishing integral. -/
@@ -322,6 +336,7 @@ theorem tendsto_segmentIntegral_right_halfIntegers (a b : Multiset ℂ) (w : ℂ
   simpa only [sub_zero, abs_one, mul_one, Complex.real_smul] using
     (intervalIntegral.norm_integral_le_of_norm_le_const (C := |h₀ - h₁| * D * E n) hM)
 
+/-- An eventually unit-slope right tail eventually has derivative one. -/
 private theorem eventually_deriv_of_affine_right {L : ℝ → ℂ} {u : ℂ}
     (h : ∀ᶠ t : ℝ in atTop, L t = u + (t : ℂ)) :
     ∀ᶠ t : ℝ in atTop, deriv L t = 1 := by
@@ -332,6 +347,7 @@ private theorem eventually_deriv_of_affine_right {L : ℝ → ℂ} {u : ℂ}
   have hd : HasDerivAt (fun v : ℝ => (v : ℂ)) 1 t := Complex.ofRealCLM.hasDerivAt
   exact ((hd.const_add u).congr_of_eventuallyEq he).deriv
 
+/-- An eventually negative-unit-slope left tail eventually has derivative minus one. -/
 private theorem eventually_deriv_of_affine_left {L : ℝ → ℂ} {u : ℂ}
     (h : ∀ᶠ t : ℝ in atBot, L t = u + (-t : ℝ)) :
     ∀ᶠ t : ℝ in atBot, deriv L t = -1 := by
@@ -344,6 +360,7 @@ private theorem eventually_deriv_of_affine_left {L : ℝ → ℂ} {u : ℂ}
     simpa only [ofReal_neg, Pi.neg_apply] using hd.neg.const_add u
   exact (hd'.congr_of_eventuallyEq he).deriv
 
+/-- A horizontal tail avoiding all natural poles has nonzero height. -/
 private theorem im_ne_zero_of_affine_avoids_natCast {L : ℝ → ℂ} {u : ℂ}
     (hAvoid : ∀ t, ∀ n : ℕ, L t ≠ n)
     (h : ∀ᶠ t : ℝ in atTop, L t = u + (t : ℂ)) : u.im ≠ 0 := by

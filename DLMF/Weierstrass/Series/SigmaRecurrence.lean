@@ -42,16 +42,20 @@ local notation "X₁" => (PowerSeries.C x : Series)
 local notation "X₂" => (PowerSeries.C y : Series)
 local notation "rat" => algebraMap ℚ Coefficient
 
+/-- Invariant derivation with components 9y and 16x². -/
 private def parameterDerivation : Derivation ℚ Coefficient Coefficient :=
   (9 * y : Coefficient) • MvPolynomial.pderiv 0 +
     (16 * x ^ 2 : Coefficient) • MvPolynomial.pderiv 1
 
+/-- Derivative of x is 9y. -/
 @[simp] private theorem parameterDerivation_x : parameterDerivation x = 9 * y := by
   simp [parameterDerivation, smul_eq_mul, MvPolynomial.pderiv_X]
 
+/-- Derivative of y is 16x². -/
 @[simp] private theorem parameterDerivation_y : parameterDerivation y = 16 * x ^ 2 := by
   simp [parameterDerivation, smul_eq_mul, MvPolynomial.pderiv_X]
 
+/-- Extend coefficient derivations termwise. -/
 private def liftDerivation (d : Derivation ℚ Coefficient Coefficient) : Derivation ℚ Series
   Series where
   toLinearMap :=
@@ -82,8 +86,10 @@ private def liftDerivation (d : Derivation ℚ Coefficient Coefficient) : Deriva
     congr 1
     exact Finset.Nat.sum_antidiagonal_swap (f := fun p => coeff p.1 g * d (coeff p.2 f))
 
+/-- Invariant variation on series. -/
 private def delta := liftDerivation parameterDerivation
 
+/-- Each coefficient varies by the invariant derivation. -/
 private theorem coeff_delta (f : Series) (n : ℕ) :
     coeff n (delta f) = parameterDerivation (coeff n f) := by
   change coeff n (PowerSeries.mk fun k => parameterDerivation (coeff k f)) = _
@@ -102,66 +108,82 @@ theorem coeff_euler (f : Series) (n : ℕ) :
   | zero => simp [coeff_zero_X_mul]
   | succ n => rw [coeff_succ_X_mul, coeff_derivative, Nat.cast_succ]; ring
 
+/-- Euler product rule. -/
 private theorem euler_mul (f g : Series) : euler (f * g) = euler f * g + f * euler g := by
   rw [euler.leibniz, smul_eq_mul, smul_eq_mul, mul_comm g, add_comm]
 
+/-- Product rule for invariant variation. -/
 private theorem delta_mul (f g : Series) : delta (f * g) = delta f * g + f * delta g := by
   rw [delta.leibniz, smul_eq_mul, smul_eq_mul, mul_comm g, add_comm]
 
+/-- Euler power rule. -/
 private theorem euler_pow (f : Series) (k : ℕ) :
     euler (f ^ k) = k * f ^ (k - 1) * euler f := by
   simp [smul_eq_mul, mul_assoc]
 
+/-- Power rule for invariant variation. -/
 private theorem delta_pow (f : Series) (k : ℕ) :
     delta (f ^ k) = k * f ^ (k - 1) * delta f := by
   simp [smul_eq_mul, mul_assoc]
 
+/-- Euler differentiation kills constants. -/
 @[simp] private theorem euler_C (c : Coefficient) : euler (C c) = 0 := by
   simpa using euler.map_algebraMap c
 
+/-- Variation of constant series. -/
 @[simp] private theorem delta_C (c : Coefficient) : delta (C c) = C (parameterDerivation c) := by
   apply PowerSeries.ext
   intro n
   cases n <;> simp [coeff_delta, coeff_C]
 
+/-- Series variable independent of the invariants. -/
 @[simp] private theorem delta_X : delta t = 0 := by
   apply PowerSeries.ext
   intro n
   simp [coeff_delta, coeff_X, apply_ite]
 
+/-- Series variable of Euler weight two. -/
 @[simp] private theorem euler_X : euler t = 2 * t := by
   simp [euler, smul_eq_mul]
 
+/-- Euler differentiation respects natural multiples. -/
 private theorem euler_map_nat_mul (k : ℕ) (f : Series) :
     euler ((k : Series) * f) = k * euler f := by
   rw [euler_mul, euler.map_natCast, zero_mul, zero_add]
 
+/-- Invariant variation respects natural multiples. -/
 private theorem delta_map_nat_mul (k : ℕ) (f : Series) :
     delta ((k : Series) * f) = k * delta f := by
   rw [delta_mul, delta.map_natCast, zero_mul, zero_add]
 
+/-- Euler differentiation commutes with invariant variation. -/
 private theorem euler_delta (f : Series) : euler (delta f) = delta (euler f) := by
   apply PowerSeries.ext
   intro n
   have h : parameterDerivation (2 : Coefficient) = 0 := parameterDerivation.map_natCast 2
   simp [coeff_delta, coeff_euler, parameterDerivation.leibniz, smul_eq_mul, h]
 
+/-- Euler operator shifted by a natural weight. -/
 private def shiftEuler (k : ℕ) (f : Series) : Series := euler f - k * f
 
+/-- Degree n has shifted weight 2n − k. -/
 @[simp] private theorem coeff_shiftEuler (k n : ℕ) (f : Series) :
     coeff n (shiftEuler k f) = (2 * n - k) * coeff n f := by
   rw [shiftEuler, map_sub, coeff_euler, ← map_natCast C k, coeff_C_mul]
   ring
 
+/-- Shifted Euler differentiation preserves differences. -/
 private theorem shiftEuler_sub (k : ℕ) (f g : Series) :
     shiftEuler k (f - g) = shiftEuler k f - shiftEuler k g := by
   simp only [shiftEuler, map_sub]
   ring
 
+/-- Invariant variation commutes with Euler shifts. -/
 private theorem delta_shiftEuler (k : ℕ) (f : Series) :
     delta (shiftEuler k f) = shiftEuler k (delta f) := by
   rw [shiftEuler, map_sub, ← euler_delta, delta_map_nat_mul, shiftEuler]
 
+/-- Multiplication by t raises Euler weight by two. -/
 private theorem shiftEuler_X_mul (k : ℕ) (f : Series) :
     shiftEuler (k + 2) (t * f) = t * shiftEuler k f := by
   simp only [shiftEuler, euler_mul, euler_X, Nat.cast_add, Nat.cast_ofNat]
@@ -178,7 +200,9 @@ decreasing_by all_goals
   have hi := Finset.mem_Icc.mp i.property
   omega
 
+/-- Normalized ℘ starts at one. -/
 @[simp] private theorem ellipticPCoeff_zero : ellipticPCoeff 0 = 1 := by rw [ellipticPCoeff]; simp
+/-- Normalized ℘ has zero linear term. -/
 @[simp] private theorem ellipticPCoeff_one : ellipticPCoeff 1 = 0 := by rw [ellipticPCoeff]; simp
 /-- The degree-two coefficient of the universal regularized ℘. -/
 @[simp] theorem ellipticPCoeff_two : ellipticPCoeff 2 = rat (1 / 10) * x := by
@@ -196,18 +220,23 @@ theorem ellipticPCoeff_recursion {n : ℕ} (hn : 4 ≤ n) :
     show n ≠ 3 by omega, ↓reduceIte]
   rw [Finset.sum_attach _ (fun i => ellipticPCoeff i * ellipticPCoeff (n - i))]
 
+/-- Formal normalized Weierstrass ℘ series. -/
 private def ellipticP : Series := PowerSeries.mk ellipticPCoeff
 local notation "U" => ellipticP
 
+/-- Coefficients of normalized ℘. -/
 @[simp] private theorem coeff_ellipticP (n : ℕ) : coeff n U = ellipticPCoeff n :=
   coeff_mk _ _
 
+/-- Normalized derivative of ℘ via Euler shift two. -/
 private def ellipticPDerivative : Series := shiftEuler 2 U
 local notation "R" => ellipticPDerivative
 
+/-- Derivative coefficients weighted by 2n − 2. -/
 private theorem coeff_ellipticPDerivative (n : ℕ) :
     coeff n R = (2 * n - 2) * ellipticPCoeff n := by simp [ellipticPDerivative]
 
+/-- Convolution for squared normalized ℘ beyond degree three. -/
 private theorem ellipticPCoeff_convolution {n : ℕ} (hn : 4 ≤ n) :
     coeff n (U ^ 2) = 2 * ellipticPCoeff n +
       ∑ i ∈ Icc 2 (n - 2), ellipticPCoeff i * ellipticPCoeff (n - i) := by
@@ -241,6 +270,7 @@ private theorem ellipticPCoeff_convolution {n : ℕ} (hn : 4 ≤ n) :
   rw [h]
   ring
 
+/-- Formal second-order equation for ℘. -/
 private theorem ellipticP_second : shiftEuler 3 R = 6 * U ^ 2 - X₁ * t ^ 2 := by
   apply PowerSeries.ext
   intro n
@@ -269,6 +299,7 @@ private theorem ellipticP_second : shiftEuler 3 R = 6 * U ^ 2 - X₁ * t ^ 2 := 
       rw [← MvPolynomial.algebraMap_eq] <;> algebra with ℚ
 
 
+/-- Fourth normalized ℘ coefficient. -/
 private theorem ellipticPCoeff_four :
     ellipticPCoeff 4 = rat (1 / 3) * (rat (1 / 10) * x) ^ 2 := by
   rw [ellipticPCoeff_recursion (le_refl 4), show Icc 2 (4 - 2) = {2} by decide]
@@ -291,6 +322,7 @@ theorem coeff_ellipticZeta (n : ℕ) :
 @[simp] theorem coeff_ellipticZeta_one : coeff 1 V = 0 := by
   simp [coeff_ellipticZeta]
 
+/-- Euler form of the zeta derivative identity. -/
 private theorem ellipticZeta_euler : euler V = V - U := by
   apply PowerSeries.ext
   intro n
@@ -307,15 +339,18 @@ private theorem ellipticZeta_euler : euler V = V - U := by
   simp only [map_mul, map_sub, map_ofNat, map_natCast, map_neg, map_one] at h'
   linear_combination h' * ellipticPCoeff n
 
+/-- Recover Euler differentiation of ℘ from its normalized derivative. -/
 private theorem euler_ellipticP : euler U = R + 2 * U := by
   simp only [ellipticPDerivative, shiftEuler]
   ring
 
+/-- Euler equation for the normalized ℘ derivative. -/
 private theorem euler_ellipticPDerivative : euler R = 3 * R + 6 * U ^ 2 - X₁ * t ^ 2 := by
   have h := ellipticP_second
   simp only [shiftEuler] at h
   linear_combination h
 
+/-- Formal cubic first integral for ℘. -/
 private theorem ellipticP_energy :
     2 * R ^ 2 = 8 * U ^ 3 - 4 * X₁ * t ^ 2 * U - X₂ * t ^ 3 := by
   let f := 2 * R ^ 2 - 8 * U ^ 3 + 4 * X₁ * t ^ 2 * U
@@ -351,9 +386,11 @@ private theorem ellipticP_energy :
   linear_combination hF
 
 
+/-- Candidate variation of normalized ℘. -/
 private def ellipticParameterChange : Series := 12 * U ^ 2 + 6 * R * V - 4 * X₁ * t ^ 2
 local notation "B" => ellipticParameterChange
 
+/-- The candidate satisfies the linearized ℘ equation. -/
 private theorem ellipticParameterChange_second :
     shiftEuler 5 (shiftEuler 4 B) = 12 * U * B - 9 * X₂ * t ^ 3 := by
   have hB : shiftEuler 4 B = 18 * U * R + 36 * U ^ 2 * V - 6 * X₁ * t ^ 2 * V := by
@@ -373,6 +410,7 @@ private theorem ellipticParameterChange_second :
   norm_num
   linear_combination 9 * ellipticP_energy
 
+/-- The actual variation satisfies the linearized equation. -/
 private theorem delta_ellipticP_second :
     shiftEuler 5 (shiftEuler 4 (t * delta U)) = 12 * U * (t * delta U) - 9 * X₂ * t ^ 3 := by
   rw [shiftEuler_X_mul 2, shiftEuler_X_mul 3, ← delta_shiftEuler, ← delta_shiftEuler]
@@ -383,6 +421,7 @@ private theorem delta_ellipticP_second :
   norm_num
   ring
 
+/-- The variations agree at degree four. -/
 private theorem ellipticParameterChange_coeff_four :
     coeff 4 B = coeff 4 (t * delta U) := by
   have hx : parameterDerivation (rat (1 / 56) * y) = rat (1 / 56) * (16 * x ^ 2) := by
@@ -399,6 +438,7 @@ private theorem ellipticParameterChange_coeff_four :
   simp only [← MvPolynomial.algebraMap_eq]
   algebra with ℚ
 
+/-- The candidate equals the parameter variation times t. -/
 private theorem ellipticParameterChange_eq :
     B = t * delta U := by
   let f := B - t * delta U
@@ -432,9 +472,11 @@ private theorem ellipticParameterChange_eq :
   exact hz n
 
 
+/-- Zeta expression governing variation of normalized sigma. -/
 private def sigmaParameterChange : Series := 6 * (V ^ 2 - U) + X₁ * t ^ 2
 local notation "K" => sigmaParameterChange
 
+/-- Its shifted Euler derivative recovers the variation of zeta. -/
 private theorem sigmaParameterChange_eq :
     shiftEuler 2 K = 2 * t * delta V := by
   have hK : shiftEuler 2 K = -12 * U * V - 6 * R + 2 * X₁ * t ^ 2 := by
@@ -469,6 +511,7 @@ private theorem sigmaParameterChange_eq :
   have hI : (2 * (n : ℤ) - 3) ≠ 0 := by omega
   exact_mod_cast hI
 
+/-- Recursive coefficients for sigma divided by its argument. -/
 private def sigmaNormalizedCoeff (n : ℕ) : Coefficient :=
   if n = 0 then 1 else rat (1 / (2 * n)) *
     ∑ i ∈ range n, coeff (i + 1) V * sigmaNormalizedCoeff (n - (i + 1))
@@ -479,6 +522,7 @@ decreasing_by omega
 def sigmaNormalized : Series := PowerSeries.mk sigmaNormalizedCoeff
 local notation "W" => sigmaNormalized
 
+/-- Coefficients of normalized sigma. -/
 private theorem coeff_sigmaNormalized (n : ℕ) : coeff n W = sigmaNormalizedCoeff n :=
   coeff_mk _ _
 
@@ -503,6 +547,7 @@ theorem euler_sigmaNormalized : euler W = (V - 1) * W := by
     rw [← mul_assoc, ← map_natCast rat n, ← map_ofNat rat 2, ← map_mul, ← map_mul, h,
       map_one, one_mul]
 
+/-- Variation equation for normalized sigma. -/
 private theorem delta_sigmaNormalized :
     2 * t * delta W = K * W := by
   let f := 2 * t * delta W - K * W
@@ -549,6 +594,7 @@ private theorem delta_sigmaNormalized :
   rw [map_zero]
   exact hf n
 
+/-- Second-order Euler equation for normalized sigma. -/
 private theorem euler_sigmaNormalized_second :
     6 * euler (euler W + W) = 2 * t * delta W - X₁ * t ^ 2 * W := by
   rw [delta_sigmaNormalized]
@@ -564,19 +610,23 @@ private theorem euler_sigmaNormalized_second :
 /-- The multivariate exponents for degrees in the two scaled invariants. -/
 @[expose] def exponents (m n : ℕ) : Fin 2 →₀ ℕ := Finsupp.single 0 m + Finsupp.single 1 n
 
+/-- First monomial exponent. -/
 @[simp] private theorem exponents_first (m n : ℕ) : exponents m n 0 = m := by
   simp [exponents]
+/-- Second monomial exponent. -/
 @[simp] private theorem exponents_second (m n : ℕ) : exponents m n 1 = n := by
   simp [exponents]
 
-private theorem exponents_injective :
+/-- Exponent vectors determine both indices. -/
+private theorem injective_exponents :
     Function.Injective (fun p : ℕ × ℕ => exponents p.1 p.2) := by
   intro p q h
   apply Prod.ext
   · simpa only [exponents_first] using congrArg (fun e : Fin 2 →₀ ℕ => e 0) h
   · simpa only [exponents_second] using congrArg (fun e : Fin 2 →₀ ℕ => e 1) h
 
-private theorem exponents_surjective :
+/-- Every exponent vector comes from an index pair. -/
+private theorem surjective_exponents :
     Function.Surjective (fun p : ℕ × ℕ => exponents p.1 p.2) := by
   intro d
   refine ⟨(d 0, d 1), ?_⟩
@@ -584,26 +634,31 @@ private theorem exponents_surjective :
   intro i
   fin_cases i <;> simp
 
+/-- Constant monomial exponent vector. -/
 @[simp] private theorem exponents_zero : exponents 0 0 = 0 := by simp [exponents]
 
+/-- Truncated subtraction in the first exponent. -/
 private theorem exponents_sub_first (m n a : ℕ) :
     exponents m n - Finsupp.single 0 a = exponents (m - a) n := by
   apply Finsupp.ext
   intro i
   fin_cases i <;> simp
 
+/-- Truncated subtraction in the second exponent. -/
 private theorem exponents_sub_second (m n a : ℕ) :
     exponents m n - Finsupp.single 1 a = exponents m (n - a) := by
   apply Finsupp.ext
   intro i
   fin_cases i <;> simp
 
+/-- Increasing the first monomial exponent. -/
 private theorem exponents_add_first (m n a : ℕ) :
     exponents m n + Finsupp.single 0 a = exponents (m + a) n := by
   apply Finsupp.ext
   intro i
   fin_cases i <;> simp
 
+/-- Increasing the second monomial exponent. -/
 private theorem exponents_add_second (m n a : ℕ) :
     exponents m n + Finsupp.single 1 a = exponents m (n + a) := by
   apply Finsupp.ext
@@ -616,6 +671,7 @@ private theorem exponents_add_second (m n a : ℕ) :
     ∑ p ∈ weightIndices k, MvPolynomial.monomial (exponents p.1 p.2)
       (normalizedDoubleCoeff p.1 p.2)
 
+/-- Only monomials of the chosen weight contribute. -/
 private theorem coeff_sigmaDoubleSeries (k m n : ℕ) :
     (coeff k sigmaDoubleSeries).coeff (exponents m n) =
       if weight m n = k then normalizedDoubleCoeff m n else 0 := by
@@ -625,15 +681,16 @@ private theorem coeff_sigmaDoubleSeries (k m n : ℕ) :
   · rw [ite_eq_left hk, sum_eq_single_of_mem (m, n) (mem_weightIndices.mpr hk)]
     · simp
     · intro p _ hp
-      exact ite_eq_right (fun h => hp (exponents_injective h))
+      exact ite_eq_right (fun h => hp (injective_exponents h))
   · rw [ite_eq_right hk]
     apply sum_eq_zero
     intro p hp
     refine ite_eq_right fun h => ?_
-    have he : p = (m, n) := exponents_injective h
+    have he : p = (m, n) := injective_exponents h
     subst p
     exact hk (mem_weightIndices.mp hp)
 
+/-- Multiplication by x² shifts the first exponent by two. -/
 private theorem coeff_x_sq_mul (p : Coefficient) (m n : ℕ) :
     (x ^ 2 * p).coeff (exponents m n) =
       if 2 ≤ m then p.coeff (exponents (m - 2) n) else 0 := by
@@ -643,6 +700,7 @@ private theorem coeff_x_sq_mul (p : Coefficient) (m n : ℕ) :
   rw [hx, MvPolynomial.coeff_monomial_mul']
   simp only [Finsupp.single_le_iff, exponents_first, exponents_sub_first, one_mul]
 
+/-- Coefficient formula for the two invariant derivatives. -/
 private theorem coeff_parameterDerivation (p : Coefficient) (m n : ℕ) :
     (parameterDerivation p).coeff (exponents m n) =
       (if 1 ≤ n then 9 * (m + 1) * p.coeff (exponents (m + 1) (n - 1)) else 0) +
@@ -657,16 +715,19 @@ private theorem coeff_parameterDerivation (p : Coefficient) (m n : ℕ) :
     exponents_add_first, exponents_add_second, exponents_first]
   split_ifs <;> first | omega | ring
 
+/-- Multiplication by x shifts the first exponent by one. -/
 private theorem coeff_x_mul (p : Coefficient) (m n : ℕ) :
     (x * p).coeff (exponents m n) =
       if 1 ≤ m then p.coeff (exponents (m - 1) n) else 0 := by
   rw [MvPolynomial.coeff_X_mul']
   simp only [Finsupp.mem_support_iff, exponents_first, exponents_sub_first, Nat.one_le_iff_ne_zero]
 
+/-- The series variable shifts coefficients and kills the constant term. -/
 private theorem coeff_X_mul_cond (f : Series) (k : ℕ) :
     coeff k (t * f) = if 1 ≤ k then coeff (k - 1) f else 0 := by
   simpa only [pow_one] using coeff_X_pow_mul' f 1 k
 
+/-- Unit normalization of the double sigma series. -/
 private theorem sigmaDoubleSeries_constant : coeff 0 sigmaDoubleSeries = 1 := by
   have h : weightIndices 0 = {(0, 0)} := by
     ext p
@@ -677,6 +738,7 @@ private theorem sigmaDoubleSeries_constant : coeff 0 sigmaDoubleSeries = 1 := by
   simp [sigmaDoubleSeries, h, MvPolynomial.monomial_zero']
 
 
+/-- Parameter derivative coefficient in the heat equation. -/
 private theorem coeff_sigmaDoubleSeries_heat_one (k m n : ℕ) :
     (coeff k (2 * t * delta sigmaDoubleSeries)).coeff (exponents m n) =
       if weight m n = k then
@@ -697,6 +759,7 @@ private theorem coeff_sigmaDoubleSeries_heat_one (k m n : ℕ) :
       simp [h.1, h.2]
     · simp [hw]
 
+/-- Potential coefficient in the heat equation. -/
 private theorem coeff_sigmaDoubleSeries_heat_two (k m n : ℕ) :
     (coeff k (X₁ * t ^ 2 * sigmaDoubleSeries)).coeff (exponents m n) =
       if weight m n = k then
@@ -714,6 +777,7 @@ private theorem coeff_sigmaDoubleSeries_heat_two (k m n : ℕ) :
       simp [hw, hm]
     · simp [hw]
 
+/-- Formal heat equation for the double sigma series. -/
 private theorem sigmaDoubleSeries_heatEquation :
     6 * euler (euler sigmaDoubleSeries + sigmaDoubleSeries) =
       2 * t * delta sigmaDoubleSeries - X₁ * t ^ 2 * sigmaDoubleSeries := by
@@ -721,7 +785,7 @@ private theorem sigmaDoubleSeries_heatEquation :
   intro k
   apply MvPolynomial.ext
   intro d
-  obtain ⟨⟨m, n⟩, rfl⟩ := exponents_surjective d
+  obtain ⟨⟨m, n⟩, rfl⟩ := surjective_exponents d
   simp only [← map_ofNat C 6, coeff_C_mul, coeff_euler, map_add, map_sub,
     AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
     coeff_sigmaDoubleSeries_heat_one, coeff_sigmaDoubleSeries_heat_two]

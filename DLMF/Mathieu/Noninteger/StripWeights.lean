@@ -21,12 +21,15 @@ open Complex
 
 namespace DLMF.Mathieu
 
+/-- The maximum of the two exponential frequency weights on the strip boundaries. -/
 private def stripWeight (l u : ℝ) (n : ℤ) : ℝ :=
   max (Real.exp (-2 * (n : ℝ) * l)) (Real.exp (-2 * (n : ℝ) * u))
 
+/-- Both boundary exponentials are positive, so their maximum is positive. -/
 private theorem stripWeight_pos (l u : ℝ) (n : ℤ) : 0 < stripWeight l u n :=
   (Real.exp_pos _).trans_le (le_max_left _ _)
 
+/-- The endpoint maximum controls the exponential throughout the strip. -/
 private theorem exp_le_stripWeight {l u y : ℝ} (hl : l ≤ y) (hu : y ≤ u) (n : ℤ) :
     Real.exp (-2 * (n : ℝ) * y) ≤ stripWeight l u n := by
   rcases le_or_gt 0 (n : ℝ) with h | h
@@ -35,10 +38,12 @@ private theorem exp_le_stripWeight {l u y : ℝ} (hl : l ≤ y) (hu : y ≤ u) (
   · exact (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu (by linarith))).trans
       (le_max_right _ _)
 
+/-- On a strip containing the real axis every frequency weight is at least one. -/
 private theorem one_le_stripWeight {l u : ℝ} (hl : l ≤ 0) (hu : 0 ≤ u) (n : ℤ) :
     1 ≤ stripWeight l u n := by
   simpa using exp_le_stripWeight hl hu n
 
+/-- The larger absolute endpoint bounds the weight by a symmetric exponential. -/
 private theorem stripWeight_le_exp_abs (l u : ℝ) (n : ℤ) :
     stripWeight l u n ≤ Real.exp (2 * max |l| |u| * |(n : ℝ)|) := by
   have h (y : ℝ) (hy : |y| ≤ max |l| |u|) :
@@ -51,6 +56,7 @@ private theorem stripWeight_le_exp_abs (l u : ℝ) (n : ℤ) :
       _ ≤ _ := by gcongr
   exact max_le (h l (le_max_left _ _)) (h u (le_max_right _ _))
 
+/-- The strip weight is submultiplicative under frequency addition. -/
 private theorem stripWeight_add_le_mul (l u : ℝ) (n m : ℤ) :
     stripWeight l u (n + m) ≤ stripWeight l u n * stripWeight l u m := by
   have h (y : ℝ) (hy : ∀ k : ℤ, Real.exp (-2 * (k : ℝ) * y) ≤ stripWeight l u k) :
@@ -60,11 +66,13 @@ private theorem stripWeight_add_le_mul (l u : ℝ) (n m : ℤ) :
     exact mul_le_mul (hy n) (hy m) (Real.exp_pos _).le (stripWeight_pos _ _ _).le
   exact max_le (h l fun _ => le_max_left _ _) (h u fun _ => le_max_right _ _)
 
+/-- A ratio of weights is bounded by the weight at the frequency difference. -/
 private theorem stripWeight_div_le (l u : ℝ) (n m : ℤ) :
     stripWeight l u n / stripWeight l u m ≤ stripWeight l u (n - m) := by
   apply (div_le_iff₀ (stripWeight_pos _ _ _)).mpr
   simpa only [sub_add_cancel] using stripWeight_add_le_mul l u (n - m) m
 
+/-- The modulus of an even Fourier mode depends only on the imaginary coordinate. -/
 private theorem norm_exp_two_mul_int_mul_I (m : ℤ) (z : ℂ) :
     ‖Complex.exp (2 * m * z * I)‖ = Real.exp (-2 * (m : ℝ) * z.im) := by
   rw [Complex.norm_exp]

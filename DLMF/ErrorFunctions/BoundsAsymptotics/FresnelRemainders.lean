@@ -341,7 +341,7 @@ lemma FresnelAuxiliary.signed_laplace {ε : ℝ} (hε : ε = 1 ∨ ε = -1) {z :
         rw [hsq]; field_simp; linear_combination (-(ε:ℂ) * J) * h2
 
 /-- Laplace moments `∫₀^∞ e^{-πz²t/2} t^{M-1/2} dt`, integrability, for `|arg z| < π/4`. -/
-theorem fresnel_moment_integrable {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) (M : ℕ) :
+theorem integrable_fresnel_moment {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) (M : ℕ) :
     IntegrableOn (fun t : ℝ => exp (-π*z^2*t/2) * (t:ℂ)^((M:ℂ) - 1/2)) (Ioi 0) := by
   have hre : 0 < (π*z^2/2 : ℂ).re := by
     have h := abs_im_lt_re_of_abs_arg_lt hz0 hz
@@ -352,7 +352,7 @@ theorem fresnel_moment_integrable {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4
     have : 0 < z.re ^ 2 - z.im ^ 2 := by nlinarith [abs_nonneg z.im]
     positivity
   have hs : 0 < ((M:ℂ) + 1/2).re := by simp; positivity
-  have h := kummerU_laplace_integrable (b := (M:ℂ) + 1/2 + 1) hs hre
+  have h := integrable_kummerU_laplace (b := (M:ℂ) + 1/2 + 1) hs hre
   refine h.congr_fun (fun t ht => ?_) measurableSet_Ioi
   beta_reduce
   rw [show (M:ℂ) + 1/2 + 1 - ((M:ℂ) + 1/2) - 1 = 0 by ring, cpow_zero, mul_one,
@@ -457,7 +457,7 @@ theorem integrableOn_fresnel_signed (s : ℝ) {z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < π/4) :
     IntegrableOn (fun r : ℝ => cexp (-(π*z^2/2*r)) * ((r:ℂ)^(-1/2:ℂ) * (1 + s*I*r)⁻¹))
       (Ioi 0) := by
-  have h0 := fresnel_moment_integrable hz0 hz 0
+  have h0 := integrable_fresnel_moment hz0 hz 0
   refine h0.norm.mono' ?_ ((ae_restrict_iff' measurableSet_Ioi).mpr
     (Eventually.of_forall fun r hr => ?_))
   · refine ContinuousOn.aestronglyMeasurable (fun r hr => ?_) measurableSet_Ioi
@@ -537,10 +537,10 @@ theorem FresnelAuxiliary.laplace_open (aux : Bool) {z : ℂ} (hz0 : z ≠ 0) (hz
     rw [I_sq]; ring
 
 /-- Integrability of the Fresnel remainder integrands `e^{-πz²t/2} t^{M-1/2}/(t²+1)`. -/
-theorem fresnel_kernel_integrable {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) (M : ℕ) :
+theorem integrable_fresnel_kernel {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < π/4) (M : ℕ) :
     IntegrableOn (fun t : ℝ => exp (-π*z^2*t/2) * (t:ℂ)^((M:ℂ) - 1/2) / ((t:ℂ)^2+1))
       (Ioi 0) := by
-  have h0 := fresnel_moment_integrable hz0 hz M
+  have h0 := integrable_fresnel_moment hz0 hz M
   have hw : ∀ t : ℝ, 1 ≤ ‖(t:ℂ)^2+1‖ := fun t => by
     rw [← ofReal_pow, ← ofReal_one, ← ofReal_add, Complex.norm_real, Real.norm_of_nonneg
       (by positivity)]
@@ -575,8 +575,8 @@ theorem fresnel_remainder_eq (aux : Bool) {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z
     have hsplit : ∫ t in Ioi (0:ℝ), exp (-π*z^2*t/2) * (t:ℂ)^((M:ℂ) - 1/2) / ((t:ℂ)^2+1) =
         (∫ t in Ioi (0:ℝ), exp (-π*z^2*t/2) * (t:ℂ)^((M:ℂ) - 1/2)) -
         ∫ t in Ioi (0:ℝ), exp (-π*z^2*t/2) * (t:ℂ)^(((M+2 : ℕ) : ℂ) - 1/2) / ((t:ℂ)^2+1) := by
-      rw [← integral_sub (fresnel_moment_integrable hz0 hz M)
-        (fresnel_kernel_integrable hz0 hz (M+2))]
+      rw [← integral_sub (integrable_fresnel_moment hz0 hz M)
+        (integrable_fresnel_kernel hz0 hz (M+2))]
       refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
       have ht : (0:ℝ) < t := ht
       have ht0 : (t:ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'

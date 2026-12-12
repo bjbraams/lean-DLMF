@@ -27,50 +27,65 @@ open scoped Real Topology
 
 namespace DLMF.Lame
 
+/-- Truncated elliptic parameter used in the Mathieu limit. -/
 private def limitEllipticParameter (k : ℝ) : ℝ := min (k ^ 2) (1 / 2)
 
+/-- The truncated parameter stays below the singular value one. -/
 private theorem limitEllipticParameter_lt_one (k : ℝ) : limitEllipticParameter k < 1 :=
   (min_le_right _ _).trans_lt (by norm_num)
 
+/-- The truncated parameter is nonnegative. -/
 private theorem limitEllipticParameter_nonneg (k : ℝ) : 0 ≤ limitEllipticParameter k :=
   le_min (sq_nonneg _) (by norm_num)
 
+/-- Near zero the parameter is the square of the modulus. -/
 private theorem limitEllipticParameter_eq {k : ℝ} (hk : k ^ 2 ≤ 1 / 2) :
     limitEllipticParameter k = k ^ 2 := min_eq_left hk
 
+/-- The truncation preserves continuity. -/
 private theorem continuous_limitEllipticParameter : Continuous limitEllipticParameter :=
   (continuous_id.pow 2).min continuous_const
 
+/-- Complete elliptic integral for the truncated parameter. -/
 private def limitEllipticK (k : ℝ) : ℝ :=
   Real.completeEllipticKOfParameter (limitEllipticParameter k)
 
+/-- The complete integral is strictly positive. -/
 private theorem limitEllipticK_pos (k : ℝ) : 0 < limitEllipticK k :=
   Real.completeEllipticKOfParameter_pos (limitEllipticParameter_lt_one k)
 
+/-- The complete integral depends continuously on the modulus. -/
 private theorem continuous_limitEllipticK : Continuous limitEllipticK := by
   apply continuous_iff_continuousAt.mpr
   intro k
   exact (Real.continuousAt_completeEllipticKOfParameter (limitEllipticParameter_lt_one k)).comp
     continuous_limitEllipticParameter.continuousAt
 
+/-- At zero modulus the complete integral is π/2. -/
 private theorem limitEllipticK_zero : limitEllipticK 0 = π / 2 := by
   simp [limitEllipticK, limitEllipticParameter, Real.completeEllipticKOfParameter_zero]
 
+/-- Scale converting the trigonometric quarter period to the elliptic one. -/
 private def limitEllipticScale (k : ℝ) : ℝ := limitEllipticK k / (π / 2)
 
+/-- The period scale is positive. -/
 private theorem limitEllipticScale_pos (k : ℝ) : 0 < limitEllipticScale k :=
   div_pos (limitEllipticK_pos k) (half_pos Real.pi_pos)
 
+/-- The period scale varies continuously. -/
 private theorem continuous_limitEllipticScale : Continuous limitEllipticScale :=
   continuous_limitEllipticK.div_const _
 
+/-- The scale is one at zero modulus. -/
 private theorem limitEllipticScale_zero : limitEllipticScale 0 = 1 := by
   rw [limitEllipticScale, limitEllipticK_zero, div_self (half_pos Real.pi_pos).ne']
 
+/-- The scale takes π/2 to the elliptic quarter period. -/
 private theorem limitEllipticScale_mul_half_pi (k : ℝ) :
     limitEllipticScale k * (π / 2) = limitEllipticK k := by
   rw [limitEllipticScale, div_mul_cancel₀ _ (half_pos Real.pi_pos).ne']
 
+/-- Joint continuity of the incomplete first integral with truncated parameter. -/
 private theorem continuous_uncurry_limitEllipticF :
     Continuous (fun p : ℝ × ℝ => Real.incompleteEllipticFOfParameter p.2
       (limitEllipticParameter p.1)) := by
@@ -87,6 +102,7 @@ private theorem continuous_uncurry_limitEllipticF :
   change 1 - limitEllipticParameter p.1 * Real.sin p.2 ^ 2 ≠ 0
   linarith
 
+/-- Joint continuity of the corresponding Jacobi amplitude. -/
 private theorem continuous_uncurry_limitEllipticAm :
     Continuous (fun p : ℝ × ℝ => Real.jacobiAmOfParameter p.2 (limitEllipticParameter p.1)) := by
   apply continuous_iff_continuousAt.mpr
@@ -117,10 +133,12 @@ private theorem continuous_uncurry_limitEllipticAm :
   exact ⟨by linarith [(hmono p.1).lt_iff_lt.mp hp₁],
     by linarith [(hmono p.1).lt_iff_lt.mp hp₂]⟩
 
+/-- Joint continuity of the Jacobi sine for the truncated parameter. -/
 private theorem continuous_uncurry_limitEllipticSn :
     Continuous (fun p : ℝ × ℝ => Real.jacobiSnOfParameter p.2 (limitEllipticParameter p.1)) :=
   Real.continuous_sin.comp continuous_uncurry_limitEllipticAm
 
+/-- Joint continuity of the Jacobi delta amplitude for the truncated parameter. -/
 private theorem continuous_uncurry_limitEllipticDn :
     Continuous (fun p : ℝ × ℝ => Real.jacobiDnOfParameter p.2 (limitEllipticParameter p.1)) := by
   change Continuous (fun p : ℝ × ℝ => (1 - limitEllipticParameter p.1 *
@@ -128,11 +146,13 @@ private theorem continuous_uncurry_limitEllipticDn :
   exact (continuous_const.sub ((continuous_limitEllipticParameter.comp continuous_fst).mul
     (continuous_uncurry_limitEllipticSn.pow 2))).rpow_const (fun _ => Or.inr (by norm_num))
 
+/-- Rescaled Lamé potential for passage to the Mathieu equation. -/
 private def lameMathieuPotential (θ k u : ℝ) : ℝ :=
   limitEllipticScale k ^ 2 * (4 * θ *
     Real.jacobiSnOfParameter (limitEllipticK k - limitEllipticScale k * u)
       (limitEllipticParameter k) ^ 2) - 2 * θ
 
+/-- The rescaled potential is jointly continuous in modulus and position. -/
 private theorem continuous_uncurry_lameMathieuPotential (θ : ℝ) :
     Continuous (fun p : ℝ × ℝ => lameMathieuPotential θ p.1 p.2) := by
   have hk := continuous_limitEllipticK.comp (continuous_fst : Continuous (Prod.fst : ℝ × ℝ → ℝ))
@@ -141,6 +161,7 @@ private theorem continuous_uncurry_lameMathieuPotential (θ : ℝ) :
     (continuous_fst.prodMk (hk.sub (hs.mul continuous_snd)))
   exact (((hs.pow 2).mul (hSn.pow 2 |>.const_mul (4 * θ))).sub continuous_const)
 
+/-- At zero modulus the rescaled potential reduces to the Mathieu cosine potential. -/
 private theorem lameMathieuPotential_zero (θ : ℝ) :
     lameMathieuPotential θ 0 = fun u => 2 * θ * Real.cos (2 * u) := by
   funext u
@@ -150,6 +171,7 @@ private theorem lameMathieuPotential_zero (θ : ℝ) :
     Real.sin_pi_div_two_sub, Real.cos_two_mul]
   ring
 
+/-- Uniform spatial bound on the rescaled potential in terms of the elliptic scale. -/
 private theorem abs_lameMathieuPotential_le (θ k u : ℝ) :
     |lameMathieuPotential θ k u| ≤ 4 * |θ| * limitEllipticScale k ^ 2 + 2 * |θ| := by
   unfold lameMathieuPotential

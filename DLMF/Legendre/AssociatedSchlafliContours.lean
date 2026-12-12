@@ -115,6 +115,7 @@ theorem schlafliPSecondExpression_def (ν μ : ℂ) {z : ℂ} (C : SchlafliPBase
       (2 : ℂ) ^ ν * exp (μ * π * I) * Gamma (ν + 1) / (π * I * Gamma (ν + μ + 1)) *
         legendreBranchPower μ z * schlafliPSecondLoopIntegral ν μ C := rfl
 
+/-- A fixed shift changes the principal logarithm by a term tending to zero at infinity. -/
 private theorem tendsto_schlafli_log_shift (c : ℂ) :
     Tendsto (fun t : ℝ => log ((t : ℂ) - c) - log (t : ℂ)) atTop (𝓝 0) := by
   have hv : Tendsto (fun t : ℝ => ((t⁻¹ : ℝ) : ℂ)) atTop (𝓝 ((0 : ℝ) : ℂ)) :=
@@ -144,6 +145,7 @@ private theorem tendsto_schlafli_log_shift (c : ℂ) :
   rw [H]
   ring
 
+/-- Power asymptotics of the Schläfli integrand along the positive ray. -/
 private theorem schlafli_ray_isEquivalent (a b z : ℂ) :
     (fun t : ℝ => exp (a * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)) +
       b * log ((t : ℂ) - z))) ~[atTop] fun t : ℝ => (t : ℂ) ^ (2 * a + b) := by
@@ -166,7 +168,8 @@ private theorem schlafli_ray_isEquivalent (a b z : ℂ) :
     unfold correction
     ring
 
-private theorem schlafli_ray_integrable {a b z : ℂ} {base : ℝ} (hb : ‖z‖ + 2 < base)
+/-- Ray integrability when the real part of the combined exponent is below minus one. -/
+private theorem integrable_schlafli_ray {a b z : ℂ} {base : ℝ} (hb : ‖z‖ + 2 < base)
     (hpow : (2 * a + b).re < -1) :
     IntegrableOn (fun t : ℝ => exp (a * (log ((t : ℂ) - 1) + log ((t : ℂ) + 1)) +
       b * log ((t : ℂ) - z))) (Ioi base) := by
@@ -203,7 +206,7 @@ theorem integrableOn_schlafliPFirstTail {ν μ z : ℂ} (C : SchlafliPBasedLoop 
   have hpow : (2 * ν + -(ν + μ + 1)).re < -1 := by
     norm_num [add_re, mul_re, neg_re]
     linarith
-  have hs := schlafli_ray_integrable (a := ν) (b := -(ν + μ + 1)) C.base_large hpow
+  have hs := integrable_schlafli_ray (a := ν) (b := -(ν + μ + 1)) C.base_large hpow
   refine hs.congr_fun (fun t _ => ?_) measurableSet_Ioi
   simp only [schlafliPFirstTail_def, neg_mul, sub_eq_add_neg]
 
@@ -220,7 +223,7 @@ theorem integrableOn_schlafliPSecondTail {ν μ z : ℂ} (C : SchlafliPBasedLoop
     funext t
     rw [schlafliPSecondTail_def, neg_mul, sub_eq_neg_add]
   rw [he]
-  exact schlafli_ray_integrable C.base_large hpow
+  exact integrable_schlafli_ray C.base_large hpow
 
 /-- For `z ∉ (-∞, -1]`, the associated Legendre function `P^μ_ν(z)` is continuous in the
 degree `ν`. -/

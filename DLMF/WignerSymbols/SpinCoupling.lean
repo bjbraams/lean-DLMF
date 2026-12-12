@@ -252,9 +252,11 @@ theorem coefficientMatrix_unitary (N₁ N₂ : ℕ) :
 /-- The reciprocal factorial on integers, extended by zero to negative integers. -/
 private def invFactorial (n : ℤ) : ℝ := ratInvFactorial (n : ℚ)
 
+/-- Reciprocal factorials vanish at negative indices. -/
 private theorem invFactorial_of_neg {n : ℤ} (hn : n < 0) : invFactorial n = 0 :=
   ratInvFactorial_of_neg (by exact_mod_cast hn)
 
+/-- Multiplication by the index lowers the reciprocal factorial. -/
 private theorem mul_invFactorial (n : ℤ) : (n : ℝ) * invFactorial n = invFactorial (n - 1) := by
   by_cases hn : 0 < n
   · let d := (n - 1).toNat
@@ -275,6 +277,7 @@ private theorem mul_invFactorial (n : ℤ) : (n : ℝ) * invFactorial n = invFac
 /-- The two reciprocal factorials in a single binomial factor. -/
 private def factorialPair (A : ℕ) (p : ℤ) : ℝ := invFactorial p * invFactorial ((A : ℤ) - p)
 
+/-- Successor relation for paired factorials. -/
 private theorem mul_factorialPair_succ (A : ℕ) (p : ℤ) :
     ((p + 1 : ℤ) : ℝ) * factorialPair A (p + 1) =
       (((A : ℤ) - p : ℤ) : ℝ) * factorialPair A p := by
@@ -337,6 +340,7 @@ private theorem couplingKernel_raising (A B k : ℕ) (p q : ℤ) :
   linear_combination hsum + he
 
 
+/-- Left boundary vanishing of the coupling kernel. -/
 private theorem couplingKernel_zero_left (A B k : ℕ) (p q : ℤ) (hp : (A : ℤ) + k < p) :
     couplingKernel A B k p q = 0 := by
   apply Finset.sum_eq_zero
@@ -345,6 +349,7 @@ private theorem couplingKernel_zero_left (A B k : ℕ) (p q : ℤ) (hp : (A : �
   unfold couplingTerm factorialPair
   rw [invFactorial_of_neg (by omega : (A : ℤ) - (p - (s : ℤ)) < 0), mul_zero, mul_zero, zero_mul]
 
+/-- Right boundary vanishing of the coupling kernel. -/
 private theorem couplingKernel_zero_right (A B k : ℕ) (p q : ℤ) (hq : (B : ℤ) + k < q) :
     couplingKernel A B k p q = 0 := by
   apply Finset.sum_eq_zero
@@ -352,6 +357,7 @@ private theorem couplingKernel_zero_right (A B k : ℕ) (p q : ℤ) (hq : (B : �
   unfold couplingTerm factorialPair
   rw [invFactorial_of_neg (by omega : (B : ℤ) - (q - (k : ℤ) + (s : ℤ)) < 0), mul_zero, mul_zero]
 
+/-- The coupling kernel vanishes below the required total degree. -/
 private theorem couplingKernel_zero_of_small_sum (A B k : ℕ) (p q : ℤ) (hpq : p + q < k) :
     couplingKernel A B k p q = 0 := by
   apply Finset.sum_eq_zero
@@ -361,6 +367,7 @@ private theorem couplingKernel_zero_of_small_sum (A B k : ℕ) (p q : ℤ) (hpq 
   · rw [invFactorial_of_neg hs, zero_mul, mul_zero, zero_mul]
   · rw [invFactorial_of_neg (by omega : q - (k : ℤ) + (s : ℤ) < 0), zero_mul, mul_zero]
 
+/-- Rational form of the coupled degree. -/
 private theorem degree_cast_rat (N₁ N₂ : ℕ) (k : Fin (min N₁ N₂ + 1)) :
     (degree N₁ N₂ k.val : ℚ) = (N₁ : ℚ) + N₂ - 2 * (k.val : ℚ) := by
   have hk : k.val ≤ min N₁ N₂ := Nat.le_of_lt_succ k.isLt
@@ -379,6 +386,7 @@ private def couplingScale (N₁ N₂ k : ℕ) : ℝ :=
   Real.sqrt ((degree N₁ N₂ k : ℝ) + 1) *
     triangleDelta ((N₁ : ℚ) / 2) ((N₂ : ℚ) / 2) ((degree N₁ N₂ k : ℚ) / 2)
 
+/-- Conversion between magnetic sums and integer coordinates. -/
 private theorem half_magnetic_sums (N : ℕ) (p : Fin (N + 1)) :
     (N : ℚ) / 2 + ((N : ℚ) / 2 - p.val) = ((N - p.val : ℕ) : ℚ) ∧
       (N : ℚ) / 2 - ((N : ℚ) / 2 - p.val) = p.val := by
@@ -475,6 +483,7 @@ private theorem coefficientMatrix_eq_zero_of_not_number (N₁ N₂ : ℕ)
   have he' : (p.1.val : ℚ) + p.2.val = (q.1.val : ℚ) + q.2.val := by linarith
   exact_mod_cast he'
 
+/-- Successor normalization for magnetic factors. -/
 private theorem sqrt_mul_magneticFactor_succ (N p : ℕ) (hp : p < N) :
     Real.sqrt (((p : ℝ) + 1) * ((N : ℝ) - p)) * magneticFactor N (p + 1) =
       ((p : ℝ) + 1) * magneticFactor N p := by
@@ -493,11 +502,13 @@ private theorem sqrt_mul_magneticFactor_succ (N p : ℕ) (hp : p < N) :
       ring
     _ = _ := by rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
 
+/-- Reflection symmetry of magnetic factors. -/
 private theorem magneticFactor_sub (N p : ℕ) (hp : p ≤ N) :
     magneticFactor N (N - p) = magneticFactor N p := by
   unfold magneticFactor
   rw [show N - (N - p) = p by omega, mul_comm]
 
+/-- Predecessor normalization for magnetic factors. -/
 private theorem sqrt_mul_magneticFactor_pred (N p : ℕ) (hp : 0 < p) (hN : p ≤ N) :
     Real.sqrt ((p : ℝ) * ((N : ℝ) + 1 - p)) * magneticFactor N (p - 1) =
       ((N : ℝ) + 1 - p) * magneticFactor N p := by
@@ -509,20 +520,26 @@ private theorem sqrt_mul_magneticFactor_pred (N p : ℕ) (hp : 0 < p) (hN : p �
     show (N : ℝ) - p + 1 = (N : ℝ) + 1 - p by ring] at h
   exact h
 
+/-- Successor magnetic coordinate with a boundary convention. -/
 private def magneticNext {N : ℕ} (p : Fin (N + 1)) (h : p.val < N) : Fin (N + 1) :=
   ⟨p.val + 1, by omega⟩
 
+/-- Predecessor in coupled magnetic coordinates. -/
 private def coupledPrev {N₁ N₂ : ℕ} (q : CoupledIndex N₁ N₂) (h : 0 < q.2.val) :
     CoupledIndex N₁ N₂ := ⟨q.1, ⟨q.2.val - 1, Nat.lt_of_le_of_lt (by omega) q.2.isLt⟩⟩
 
+/-- Index pair for the product spin basis. -/
 private abbrev ProductIndex (N₁ N₂ : ℕ) := Fin (N₁ + 1) × Fin (N₂ + 1)
 
+/-- Spin action on the first tensor factor. -/
 private def productSpinLeft {N₁ : ℕ} (N₂ : ℕ) (A : Matrix (Fin (N₁ + 1)) (Fin (N₁ + 1)) ℂ) :
     Matrix (ProductIndex N₁ N₂) (ProductIndex N₁ N₂) ℂ := Matrix.kronecker A 1
 
+/-- Spin action on the second tensor factor. -/
 private def productSpinRight {N₂ : ℕ} (N₁ : ℕ) (A : Matrix (Fin (N₂ + 1)) (Fin (N₂ + 1)) ℂ) :
     Matrix (ProductIndex N₁ N₂) (ProductIndex N₁ N₂) ℂ := Matrix.kronecker 1 A
 
+/-- Entry formula for left raising against the coefficient matrix. -/
 private theorem raising_left_apply (N₁ N₂ : ℕ) (p : Fin (N₁ + 1) × Fin (N₂ + 1))
     (q : CoupledIndex N₁ N₂) :
     (productSpinLeft N₂ (spinRaising N₁) * coefficientMatrix N₁ N₂) p q =
@@ -547,6 +564,7 @@ private theorem raising_left_apply (N₁ N₂ : ℕ) (p : Fin (N₁ + 1) × Fin 
     have hr : i.val + 1 ≠ r.val := by have := r.isLt; omega
     simp [productSpinLeft, spinRaising_def, hr]
 
+/-- Entry formula for right raising against the coefficient matrix. -/
 private theorem raising_right_apply (N₁ N₂ : ℕ) (p : Fin (N₁ + 1) × Fin (N₂ + 1))
     (q : CoupledIndex N₁ N₂) :
     (productSpinRight N₁ (spinRaising N₂) * coefficientMatrix N₁ N₂) p q =
@@ -571,6 +589,7 @@ private theorem raising_right_apply (N₁ N₂ : ℕ) (p : Fin (N₁ + 1) × Fin
     have hs : j.val + 1 ≠ s.val := by have := s.isLt; omega
     simp [productSpinRight, spinRaising_def, hs]
 
+/-- Entry formula for raising in the coupled basis. -/
 private theorem raising_coupled_apply (N₁ N₂ : ℕ) (p : Fin (N₁ + 1) × Fin (N₂ + 1))
     (q : CoupledIndex N₁ N₂) :
     (coefficientMatrix N₁ N₂ * Matrix.blockDiagonal' (fun k : Fin (min N₁ N₂ + 1) =>
@@ -611,6 +630,7 @@ private def raisingScale (N₁ N₂ : ℕ) (p : ProductIndex N₁ N₂) (q : Cou
   couplingScale N₁ N₂ q.1.val * magneticFactor N₁ p.1.val * magneticFactor N₂ p.2.val *
     magneticFactor (degree N₁ N₂ q.1.val) q.2.val
 
+/-- Kernel evaluation of the left raising contribution. -/
 private theorem raising_left_value (N₁ N₂ : ℕ) (p : ProductIndex N₁ N₂)
     (q : CoupledIndex N₁ N₂) (h : p.1.val + p.2.val + 1 = q.1.val + q.2.val) :
     (productSpinLeft N₂ (spinRaising N₁) * coefficientMatrix N₁ N₂) p q =
@@ -636,6 +656,7 @@ private theorem raising_left_value (N₁ N₂ : ℕ) (p : ProductIndex N₁ N₂
       ((p.1.val : ℤ) + 1) (p.2.val : ℤ) (by rw [Nat.cast_sub hk]; omega)
     rw [he, mul_zero, mul_zero, ofReal_zero]
 
+/-- Kernel evaluation of the right raising contribution. -/
 private theorem raising_right_value (N₁ N₂ : ℕ) (p : ProductIndex N₁ N₂)
     (q : CoupledIndex N₁ N₂) (h : p.1.val + p.2.val + 1 = q.1.val + q.2.val) :
     (productSpinRight N₁ (spinRaising N₂) * coefficientMatrix N₁ N₂) p q =
@@ -661,6 +682,7 @@ private theorem raising_right_value (N₁ N₂ : ℕ) (p : ProductIndex N₁ N�
       (p.1.val : ℤ) ((p.2.val : ℤ) + 1) (by rw [Nat.cast_sub hk]; omega)
     rw [he, mul_zero, mul_zero, ofReal_zero]
 
+/-- Kernel evaluation of the coupled raising contribution. -/
 private theorem raising_coupled_value (N₁ N₂ : ℕ) (p : ProductIndex N₁ N₂)
     (q : CoupledIndex N₁ N₂) (h : p.1.val + p.2.val + 1 = q.1.val + q.2.val) :
     (coefficientMatrix N₁ N₂ * Matrix.blockDiagonal' (fun k : Fin (min N₁ N₂ + 1) =>
@@ -740,12 +762,15 @@ private theorem spinRaising_intertwines (N₁ N₂ : ℕ) :
     rw [h₁, h₂, h₃, zero_add]
 
 
+/-- Family of spin matrices indexed by twice the spin. -/
 private abbrev SpinFamily := (N : ℕ) → Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ
 
+/-- Sum of the two product spin actions. -/
 private def productSpin (N₁ N₂ : ℕ) (S : SpinFamily) :
     Matrix (ProductIndex N₁ N₂) (ProductIndex N₁ N₂) ℂ :=
   productSpinLeft N₂ (S N₁) + productSpinRight N₁ (S N₂)
 
+/-- Spin action in the coupled basis. -/
 private def coupledSpin (N₁ N₂ : ℕ) (S : SpinFamily) :
     Matrix (CoupledIndex N₁ N₂) (CoupledIndex N₁ N₂) ℂ :=
   Matrix.blockDiagonal' (fun k : Fin (min N₁ N₂ + 1) => S (degree N₁ N₂ k.val))
@@ -823,6 +848,7 @@ private theorem spinZ_intertwines (N₁ N₂ : ℕ) :
     rw [he', mul_comm]
   · rw [coefficientMatrix_eq_zero_of_not_number _ _ _ _ h, mul_zero, zero_mul]
 
+/-- The product action respects linear combinations. -/
 private theorem productSpin_linear (N₁ N₂ : ℕ) (A B : SpinFamily) (c d : ℂ) :
     productSpin N₁ N₂ (fun n => c • A n + d • B n) =
       c • productSpin N₁ N₂ A + d • productSpin N₁ N₂ B := by
@@ -830,6 +856,7 @@ private theorem productSpin_linear (N₁ N₂ : ℕ) (A B : SpinFamily) (c d : �
   simp [productSpin, productSpinLeft, productSpinRight, smul_eq_mul]
   ring
 
+/-- The coupled action respects linear combinations. -/
 private theorem coupledSpin_linear (N₁ N₂ : ℕ) (A B : SpinFamily) (c d : ℂ) :
     coupledSpin N₁ N₂ (fun n => c • A n + d • B n) =
       c • coupledSpin N₁ N₂ A + d • coupledSpin N₁ N₂ B := by
@@ -838,6 +865,7 @@ private theorem coupledSpin_linear (N₁ N₂ : ℕ) (A B : SpinFamily) (c d : �
   rw [Matrix.blockDiagonal'_add, Matrix.blockDiagonal'_smul, Matrix.blockDiagonal'_smul]
   rfl
 
+/-- Intertwining passes to linear combinations of spin actions. -/
 private theorem spin_linear_intertwines (N₁ N₂ : ℕ) (c d : ℂ) :
     productSpin N₁ N₂ (fun n => c • spinRaising n + d • spinLowering n) * coefficientMatrix N₁ N₂ =
       coefficientMatrix N₁ N₂ *

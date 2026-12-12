@@ -24,6 +24,7 @@ open scoped Topology
 
 namespace DLMF.Mathieu
 
+/-- Finite tridiagonal energy identity including both boundary terms. -/
 private theorem tridiagonal_energy_range_succ {lam p : ℝ} {d b u : ℕ → ℝ}
     (hu : ∀ k, lam * u k = d k * u k + b k * u (k + 1) +
       (if k = 0 then p else b (k - 1) * u (k - 1))) (N : ℕ) :
@@ -41,6 +42,7 @@ private theorem tridiagonal_energy_range_succ {lam p : ℝ} {d b u : ℕ → ℝ
   rw [sum_range_succ (f := fun k => b k * u k * u (k + 1))] at hs
   linarith
 
+/-- Bound the internal off diagonal energy by the squared mass. -/
 private theorem abs_tridiagonal_internal_energy_le {b u : ℕ → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hb : ∀ k, |b k| ≤ M) (N : ℕ) :
     |2 * ∑ k ∈ range N, b k * u k * u (k + 1)| ≤
@@ -68,6 +70,7 @@ private theorem abs_tridiagonal_internal_energy_le {b u : ℕ → ℝ} {M : ℝ}
       rw [← mul_sum, sum_add_distrib]
       nlinarith [mul_le_mul_of_nonneg_left hs₀ hM, mul_le_mul_of_nonneg_left hs₁ hM]
 
+/-- Upper energy estimate on an initial finite interval. -/
 private theorem tridiagonal_energy_range_succ_upper {lam p M B : ℝ} {d b u : ℕ → ℝ}
     (hM : 0 ≤ M) (hb : ∀ k, |b k| ≤ M)
     (hu : ∀ k, lam * u k = d k * u k + b k * u (k + 1) +
@@ -83,6 +86,7 @@ private theorem tridiagonal_energy_range_succ_upper {lam p M B : ℝ} {d b u : �
   rw [tridiagonal_energy_range_succ hu N]
   linarith
 
+/-- Lower energy estimate on an initial finite interval. -/
 private theorem tridiagonal_energy_range_succ_lower {lam p M A : ℝ} {d b u : ℕ → ℝ}
     (hM : 0 ≤ M) (hb : ∀ k, |b k| ≤ M)
     (hu : ∀ k, lam * u k = d k * u k + b k * u (k + 1) +
@@ -98,6 +102,7 @@ private theorem tridiagonal_energy_range_succ_lower {lam p M A : ℝ} {d b u : �
   rw [tridiagonal_energy_range_succ hu N]
   linarith
 
+/-- Pass the lower tridiagonal energy estimate to an infinite series. -/
 private theorem tridiagonal_energy_tsum_lower {lam p M A : ℝ} {d b u : ℕ → ℝ}
     (hM : 0 ≤ M) (hb : ∀ k, |b k| ≤ M)
     (hu : ∀ k, lam * u k = d k * u k + b k * u (k + 1) +
@@ -121,6 +126,7 @@ private theorem tridiagonal_energy_tsum_lower {lam p M A : ℝ} {d b u : ℕ →
   exact le_of_tendsto_of_tendsto (hsum.const_mul (A - 2 * M)) hlim
     (Eventually.of_forall fun N => tridiagonal_energy_range_succ_lower hM hb hu (fun k _ => hA k))
 
+/-- Lower bound on the tail energy including the boundary coupling. -/
 private theorem tridiagonal_energy_tail_lower {lam M A : ℝ} {d b u : ℕ → ℝ}
     (hM : 0 ≤ M) (hb : ∀ k, |b k| ≤ M)
     (hu : ∀ k, lam * u k = d k * u k + b k * u (k + 1) +

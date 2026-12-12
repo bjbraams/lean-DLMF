@@ -38,19 +38,24 @@ open DLMF.Bessel
 
 namespace ConicalSecondKind
 
+/-- Normalization of the Mehler integral for conical P. -/
 private def mehlerFactor (μ θ : ℝ) : ℝ :=
   Real.sqrt 2 * Real.sin θ ^ (-μ) / (Real.sqrt π * Real.Gamma (μ + 1 / 2))
 
+/-- Scale of the shifted-power Laplace comparison integral. -/
 private def laplaceFactor (μ θ : ℝ) : ℝ :=
   (π / 2) * mehlerFactor μ θ * (Real.sin θ / (2 * θ)) ^ (μ - 1 / 2)
 
+/-- Shifted-power weight times a decaying exponential. -/
 private def laplaceKernel (μ τ θ r : ℝ) : ℝ :=
   Real.shiftedPowerWeight (μ - 1 / 2) (2 * θ) r * Real.exp (-(τ * r))
 
+/-- Positivity of the Laplace kernel on the open ray. -/
 private theorem laplaceKernel_pos (μ τ : ℝ) {θ r : ℝ} (hθ : 0 < θ) (hr : 0 < r) :
     0 < laplaceKernel μ τ θ r :=
   mul_pos (Real.shiftedPowerWeight_pos _ (by positivity) hr) (Real.exp_pos _)
 
+/-- Positivity of the comparison scale. -/
 private theorem laplaceFactor_pos {μ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) (hθπ : θ < π) :
     0 < laplaceFactor μ θ := by
   have hs := Real.sin_pos_of_pos_of_lt_pi hθ hθπ
@@ -58,6 +63,7 @@ private theorem laplaceFactor_pos {μ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) 
   unfold laplaceFactor mehlerFactor
   positivity
 
+/-- Real integral formula for the first-kind conical function. -/
 private theorem conicalP_eq_real_integral {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ)
     (hθπ : θ < π) :
     conicalP τ μ (Real.cos θ) = Complex.ofReal (mehlerFactor μ θ * ∫ t in (0 : ℝ)..θ,
@@ -80,6 +86,7 @@ private theorem conicalP_eq_real_integral {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ
     ← Complex.ofReal_cpow hb, ← Complex.ofReal_div, Complex.ofReal_inj,
     div_eq_mul_inv, ← Real.rpow_neg hb, show -(-μ + 1 / 2) = μ - 1 / 2 by ring]
 
+/-- Simplify the scale of the Laplace representation. -/
 private theorem laplaceFactor_eq {μ θ : ℝ} (hθ : 0 < θ) (hθπ : θ < π) :
     (Real.sqrt π * (2 * θ) ^ (-μ) / Real.Gamma (μ + 1 / 2)) *
       Real.sqrt (θ / Real.sin θ) = laplaceFactor μ θ := by
@@ -118,6 +125,7 @@ private theorem laplaceFactor_eq {μ θ : ℝ} (hθ : 0 < θ) (hθπ : θ < π) 
             (Real.sqrt π * k ^ (-μ) / Real.Gamma (μ + 1 / 2)) * (Real.sqrt θ / Real.sqrt s)
           field_simp [h2, (Real.sqrt_pos.mpr hs).ne']
 
+/-- Bessel K as a scaled Laplace integral. -/
 private theorem besselK_eq_laplaceFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) (hθπ : θ < π) :
     (τ : ℂ) ^ (-(μ : ℂ)) * (θ / Real.sin θ : ℂ) ^ (1 / 2 : ℂ) *
@@ -141,9 +149,11 @@ private theorem besselK_eq_laplaceFactor {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hτ 
     Real.exp (-(τ * r)))
   ring
 
+/-- Weight combining the two exponentials of a hyperbolic cosine. -/
 private def foldedExponential (τ u r : ℝ) : ℝ :=
   1 + Real.exp (-(2 * τ * (u - r)))
 
+/-- Separate the exponential decay from a shifted hyperbolic cosine. -/
 private theorem exp_mul_cosh_sub_eq (τ b u r : ℝ) :
     Real.exp (-(τ * b)) * Real.cosh (τ * (u - r)) =
       (1 / 2) * Real.exp (-(τ * (b - u))) *
@@ -163,6 +173,7 @@ private theorem exp_mul_cosh_sub_eq (τ b u r : ℝ) :
         Real.exp_add (-(τ * (b - u))) (-(τ * r))]
       ring
 
+/-- Real integral formula after exponential normalization of conical P. -/
 private theorem scaled_conicalP_eq_real_integral {μ τ u b : ℝ} (hμ : 0 ≤ μ) (hu : 0 < u)
     (huπ : u < π) :
     (π : ℂ) * (Real.exp (-(τ * b)) : ℂ) * conicalP τ μ (Real.cos u) =
@@ -190,14 +201,17 @@ private theorem scaled_conicalP_eq_real_integral {μ τ u b : ℝ} (hμ : 0 ≤ 
             (Real.exp (-(τ * b)) * Real.cosh (τ * (u - r))) := by ring
         _ = _ := by rw [exp_mul_cosh_sub_eq]; ring
 
+/-- Corrected Laplace integrand for the reflected angle. -/
 private def reflectedKernel (μ τ θ r : ℝ) : ℝ :=
   laplaceKernel μ τ θ r * Real.sincPowerRatio (μ - 1 / 2) θ r *
     foldedExponential τ (π - θ) r
 
+/-- Corrected integrand on the interval for the original angle. -/
 private def directKernel (μ τ θ r : ℝ) : ℝ :=
   (r * (2 * θ - r)) ^ (μ - 1 / 2) * Real.exp (-(τ * r)) *
     Real.sincPowerRatio (μ - 1 / 2) θ (-r) * foldedExponential τ θ r
 
+/-- Integral representation at the reflected angle after scaling. -/
 private theorem scaled_conicalP_reflected {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) (hθπ : θ < π) :
     (π : ℂ) * (Real.exp (-(τ * π)) : ℂ) * conicalP τ μ (-Real.cos θ) =
       Complex.ofReal (laplaceFactor μ θ * Real.exp (-(τ * θ)) *
@@ -230,6 +244,7 @@ private theorem scaled_conicalP_reflected {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ
   rw [hk]
   ring
 
+/-- Integral representation at the original angle after scaling. -/
 private theorem scaled_conicalP_direct {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 0 < θ) (hθπ : θ < π) :
     (π : ℂ) * ((Real.exp (-(τ * π))) ^ 2 : ℝ) * conicalP τ μ (Real.cos θ) =
       Complex.ofReal (laplaceFactor μ θ * Real.exp (-(τ * θ)) *
@@ -263,16 +278,20 @@ private theorem scaled_conicalP_direct {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hθ : 
   rw [hk]
   ring
 
+/-- Common denominator of the scaled connection coefficients. -/
 private def connectionDenom (μ τ : ℝ) : ℝ :=
   1 + 2 * (1 - 2 * Real.sin (μ * π) ^ 2) * Real.exp (-(τ * π)) ^ 2 +
     Real.exp (-(τ * π)) ^ 4
 
+/-- Coefficient of the reflected first-kind term. -/
 private def reflectedCoefficient (μ τ : ℝ) : ℝ :=
   (1 + (1 - 2 * Real.sin (μ * π) ^ 2) * Real.exp (-(τ * π)) ^ 2) / connectionDenom μ τ
 
+/-- Coefficient of the direct first-kind term. -/
 private def directCoefficient (μ τ : ℝ) : ℝ :=
   Real.sin (μ * π) * (1 - Real.exp (-(τ * π)) ^ 2) / connectionDenom μ τ
 
+/-- Rewrite the connection coefficients using decaying exponentials. -/
 private theorem conical_connection_coefficients_eq (μ : ℝ) {τ : ℝ} (hτ : 0 < τ) :
     let E := Real.exp (-(τ * π))
     let S := Real.sin (μ * π)
@@ -324,6 +343,7 @@ private theorem conical_connection_coefficients_eq (μ : ℝ) {τ : ℝ} (hτ : 
     field_simp [hE, hDpos.ne']
   exact ⟨hd, hr⟩
 
+/-- Scaled connection formula for the normalized second-kind conical function. -/
 private theorem conicalQHat_connection_rescaled {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) (hθπ : θ < π) :
     conicalQHat τ μ (Real.cos θ) =
@@ -345,6 +365,7 @@ private theorem conicalQHat_connection_rescaled {μ τ θ : ℝ} (hμ : 0 ≤ μ
   rw [hd', hr', Complex.ofReal_pow]
   ring
 
+/-- Bounds on the angular arguments of the sinc factors. -/
 private theorem cos_sinc_arguments_le {θ δ r : ℝ} (hθ : 0 < θ) (hδ : 0 < δ) (hδπ : δ < π)
     (hθδ : θ ≤ π - δ) (hr : r ∈ Icc (-θ) (π - θ)) :
     |θ| ≤ π - δ / 2 ∧ |θ + r / 2| ≤ π - δ / 2 ∧ |r / 2| ≤ π - δ / 2 := by
@@ -354,6 +375,7 @@ private theorem cos_sinc_arguments_le {θ δ r : ℝ} (hθ : 0 < θ) (hδ : 0 < 
   · linarith
   constructor <;> constructor <;> linarith [hr.1, hr.2, Real.pi_pos]
 
+/-- Continuity of the correction on admissible subsets. -/
 private theorem continuousOn_distortion_of_subset {a θ δ l r : ℝ} (hθ : 0 < θ)
     (hδ : 0 < δ) (hδπ : δ < π) (hθδ : θ ≤ π - δ)
     (hsub : Icc l r ⊆ Icc (-θ) (π - θ)) : ContinuousOn (Real.sincPowerRatio a θ) (Icc l r) :=
@@ -361,6 +383,7 @@ private theorem continuousOn_distortion_of_subset {a θ δ l r : ℝ} (hθ : 0 <
     (fun t ht => abs_le.mp (cos_sinc_arguments_le hθ hδ hδπ hθδ (hsub ht)).2.1)
     (fun t ht => abs_le.mp (cos_sinc_arguments_le hθ hδ hδπ hθδ (hsub ht)).2.2)
 
+/-- Bounds for the sinc correction and its error. -/
 private theorem distortion_estimates {a B θ δ r : ℝ} (hθ : 0 < θ)
     (hδ : 0 < δ) (hδπ : δ < π) (hθδ : θ ≤ π - δ) (hB : 0 ≤ B)
     (h : ∀ {θ r : ℝ}, |θ| ≤ π - δ / 2 → |θ + r / 2| ≤ π - δ / 2 → |r / 2| ≤ π - δ / 2 →
@@ -375,6 +398,7 @@ private theorem distortion_estimates {a B θ δ r : ℝ} (hθ : 0 < θ)
     (he.trans (mul_le_mul_of_nonneg_left h₄ hB))
   linarith
 
+/-- Integrability of the Laplace kernel and its first moment. -/
 private theorem integrableOn_laplaceKernel_and_moment {μ τ θ : ℝ} (hμ : 0 ≤ μ)
     (hτ : 0 < τ) (hθ : 0 < θ) :
     IntegrableOn (laplaceKernel μ τ θ) (Ioi 0) ∧
@@ -391,6 +415,7 @@ private theorem integrableOn_laplaceKernel_and_moment {μ τ θ : ℝ} (hμ : 0 
       Real.integrableOn_rpow_mul_shiftedPowerWeight_exp_neg (b := 2 * θ) (q := 1)
         (by linarith : -1 < a + 1) hb hτ
 
+/-- Strict positivity of the Laplace comparison integral. -/
 private theorem integral_laplaceKernel_pos {μ τ θ : ℝ} (hμ : 0 ≤ μ)
     (hτ : 0 < τ) (hθ : 0 < θ) : 0 < ∫ r in Ioi (0 : ℝ), laplaceKernel μ τ θ r := by
   have hI := (integrableOn_laplaceKernel_and_moment hμ hτ hθ).1
@@ -403,6 +428,7 @@ private theorem integral_laplaceKernel_pos {μ τ θ : ℝ} (hμ : 0 ≤ μ)
   filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioi (a := (0 : ℝ)))] with r hr
   exact (laplaceKernel_pos μ τ hθ hr).le
 
+/-- First moment estimate relative to the Laplace integral. -/
 private theorem laplaceKernel_first_moment_le {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) :
     (∫ r in Ioi (0 : ℝ), r * laplaceKernel μ τ θ r) ≤
@@ -411,6 +437,7 @@ private theorem laplaceKernel_first_moment_le {μ τ θ : ℝ} (hμ : 0 ≤ μ) 
     Real.integral_shiftedPowerWeight_first_moment_le (a := μ - 1 / 2) (b := 2 * θ)
       (by linarith) (by positivity) hτ
 
+/-- Bound the error from replacing the combined exponential weight by one. -/
 private theorem foldedExponential_sub_one_le {τ L r : ℝ} (hτ : 0 < τ) (hL : 0 < L)
     (hr : r ∈ Ioo (0 : ℝ) L) :
     0 ≤ foldedExponential τ L r - 1 ∧
@@ -425,6 +452,7 @@ private theorem foldedExponential_sub_one_le {τ L r : ℝ} (hτ : 0 < τ) (hL :
     have he : Real.exp (-(2 * τ * (L - r))) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [hr.2])
     exact he.trans (hh.trans (le_add_of_nonneg_left (Real.exp_pos _).le))
 
+/-- Control the initial part of the reflected integral error. -/
 private theorem reflected_initialSegment_error {μ τ θ δ B : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) (hδ : 0 < δ) (hδπ : δ < π) (hθδ : θ ≤ π - δ) (hB : 0 ≤ B)
     (hb : ∀ {θ r : ℝ}, |θ| ≤ π - δ / 2 → |θ + r / 2| ≤ π - δ / 2 → |r / 2| ≤ π - δ / 2 →
@@ -483,6 +511,7 @@ private theorem reflected_initialSegment_error {μ τ θ δ B : ℝ} (hμ : 0 �
       (integral_zero_to_le_integral_Ioi hL.le hJ (fun t ht => mul_nonneg ht.le (hF t ht))) hc)
       (mul_le_mul_of_nonneg_left (integral_zero_to_le_integral_Ioi hL.le hI hF) hZ)
 
+/-- Bound the full reflected integral error. -/
 private theorem reflected_kernel_error_bound {μ τ θ δ B : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) (hδ : 0 < δ) (hδπ : δ < π) (hθδ : θ ≤ π - δ) (hB : 0 ≤ B)
     (hb : ∀ {θ r : ℝ}, |θ| ≤ π - δ / 2 → |θ + r / 2| ≤ π - δ / 2 → |r / 2| ≤ π - δ / 2 →
@@ -535,6 +564,7 @@ private theorem reflected_kernel_error_bound {μ τ θ δ B : ℝ} (hμ : 0 ≤ 
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hZ' hA) hI₀)
     _ = _ := by dsimp only [A, M, F]; field_simp [hτ.ne', hδ.ne']
 
+/-- Upper estimate for the direct power weight. -/
 private theorem direct_weight_le (a : ℝ) {θ r : ℝ} (hθ : 0 < θ) (hr : r ∈ Ioo (0 : ℝ) θ) :
     (r * (2 * θ - r)) ^ a ≤ (3 : ℝ) ^ |a| * Real.shiftedPowerWeight a (2 * θ) r := by
   let x := r * (2 * θ - r)
@@ -557,6 +587,7 @@ private theorem direct_weight_le (a : ℝ) {θ r : ℝ} (hθ : 0 < θ) (hr : r �
       ← abs_of_nonpos ha] at h
     exact h
 
+/-- Integrability of the direct kernel on its finite interval. -/
 private theorem intervalIntegrable_directKernel {μ τ θ δ : ℝ} (hμ : 0 ≤ μ)
     (hθ : 0 < θ) (hδ : 0 < δ) (hδπ : δ < π) (hθδ : θ ≤ π - δ) :
     IntervalIntegrable (directKernel μ τ θ) volume 0 θ := by
@@ -584,6 +615,7 @@ private theorem intervalIntegrable_directKernel {μ τ θ δ : ℝ} (hμ : 0 ≤
     foldedExponential τ θ r) = _
   ring
 
+/-- Two-sided estimates for the direct integral. -/
 private theorem integral_directKernel_bounds {μ τ θ δ B : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) (hδ : 0 < δ) (hδπ : δ < π) (hθδ : θ ≤ π - δ) (hB : 0 ≤ B)
     (hb : ∀ {θ r : ℝ}, |θ| ≤ π - δ / 2 → |θ + r / 2| ≤ π - δ / 2 → |r / 2| ≤ π - δ / 2 →
@@ -631,6 +663,7 @@ private theorem integral_directKernel_bounds {μ τ θ δ B : ℝ} (hμ : 0 ≤ 
         exact mul_le_mul_of_nonneg_left (integral_zero_to_le_integral_Ioi hθ.le hI
           (fun r hr => (laplaceKernel_pos μ τ hθ hr).le)) hc
 
+/-- Control both scaled connection coefficients. -/
 private theorem connection_coefficient_bounds (μ : ℝ) {τ : ℝ} (hτ : 1 ≤ τ) :
     |directCoefficient μ τ| ≤ 2 ∧
       |reflectedCoefficient μ τ| ≤ 2 ∧
@@ -683,6 +716,7 @@ private theorem connection_coefficient_bounds (μ : ℝ) {τ : ℝ} (hτ : 1 ≤
   rw [sub_add_cancel, abs_one] at h
   linarith only [h, hError, hE2]
 
+/-- Express the normalized second-kind function through the two Laplace integrals. -/
 private theorem conicalQHat_eq_laplace_combination {μ τ θ : ℝ} (hμ : 0 ≤ μ) (hτ : 0 < τ)
     (hθ : 0 < θ) (hθπ : θ < π) :
     conicalQHat τ μ (Real.cos θ) = Complex.ofReal (laplaceFactor μ θ * Real.exp (-(τ * θ)) *
@@ -694,6 +728,7 @@ private theorem conicalQHat_eq_laplace_combination {μ τ θ : ℝ} (hμ : 0 ≤
     ← Complex.ofReal_add, Complex.ofReal_inj]
   ring
 
+/-- Estimate the error of the normalized integral combination. -/
 private theorem normalized_integral_error {D H Z J₀ J₁ J C₀ C₁ Q : ℝ} (hD : |D| ≤ 2)
     (hH : |H| ≤ 2) (hH' : |H - 1| ≤ 4 * Q) (hZ : 0 ≤ Z) (hZ' : Z ≤ Q) (hJ : 0 < J)
     (h₀ : 0 ≤ J₀) (h₁ : J₀ ≤ C₀ * J) (h₂ : |J₁ - J| ≤ C₁ * J) :
@@ -714,6 +749,7 @@ private theorem normalized_integral_error {D H Z J₀ J₁ J C₀ C₁ Q : ℝ} 
   refine (abs_add_le ..).trans ?_
   exact (add_le_add ((abs_add_le ..).trans (add_le_add hD' hH₁)) hH₂).trans_eq (by ring)
 
+/-- Comparison bound for the normalized second-kind conical function. -/
 private theorem conicalQHat_bound {μ δ : ℝ} (hμ : 0 ≤ μ) (hδ : 0 < δ) (hδπ : δ < π) :
     ∃ C : ℝ, ∀ {τ θ : ℝ}, 1 ≤ τ → 0 < θ → θ ≤ π - δ →
       ‖conicalQHat τ μ (Real.cos θ) / ((τ : ℂ) ^ (-(μ : ℂ)) *

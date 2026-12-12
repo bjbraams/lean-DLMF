@@ -201,6 +201,7 @@ def betaSymmetricC (k : ℕ) (x₀ η : ℝ) : ℂ :=
       (t*η^2/2)*(regularizedIncompleteBeta (t*x₀) (t*(1-x₀)) x-DLMF.Confluent.erfc
           (-η*Real.sqrt (t/2))/2)) k
 
+/-- The signed beta saddle coordinate vanishes at the saddle. -/
 private theorem betaEta_self {s : ℝ} (hs : 0 < s) (hs1 : s < 1) :
     Real.betaEta s s = 0 := by
   simp [Real.betaEta, hs.ne', (sub_pos.mpr hs1).ne']
@@ -235,6 +236,7 @@ theorem betaEta_one_sub {s x : ℝ} (hs : 0 < s) (hs1 : s < 1) :
   · rw [ite_eq_left (by linarith : 1 - x < 1 - s), ite_eq_right h.not_gt]
     ring
 
+/-- Differentiating half the squared saddle coordinate gives the rational phase derivative. -/
 private theorem hasDerivAt_betaEta_sq_half {s x : ℝ} (hs : 0 < s) (hs1 : s < 1)
     (hx : 0 < x) (hx1 : x < 1) :
     HasDerivAt (fun y : ℝ => Real.betaEta s y ^ 2 / 2) ((x - s) / (x * (1 - x))) x := by

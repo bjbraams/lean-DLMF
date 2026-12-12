@@ -45,19 +45,23 @@ private def diagonalOmegaArg (η : ℂ) (upper : Bool) : ℂ :=
   else if η.im < 0 then -lambertLogMapInv (diagonalOmegaArg η false)
   else positiveRatioInverse (1 + η ^ 2 / 2)
 
+/-- Imaginary part of the diagonal saddle phase. -/
 private theorem diagonalPhase_im (η : ℂ) : (1 + η ^ 2 / 2).im = η.re * η.im := by
   rw [pow_two]
   simp [div_ofNat_im, mul_im]
   ring
 
+/-- Real part of the diagonal saddle phase. -/
 private theorem diagonalPhase_re (η : ℂ) :
     (1 + η ^ 2 / 2).re = 1 + (η.re ^ 2 - η.im ^ 2) / 2 := by
   rw [pow_two]
   simp [div_ofNat_re, mul_re, pow_two]
 
+/-- The diagonal saddle sector is open. -/
 private theorem isOpen_diagonalSaddleSector : IsOpen diagonalSaddleSector :=
   isOpen_lt continuous_const (continuous_re.add continuous_im.abs)
 
+/-- The transformed argument belongs to the domain of the omega function. -/
 private theorem diagonalOmegaArg_mem {η : ℂ} (hη : η ∈ diagonalSaddleSector)
     (upper : Bool) (hi : if upper then 0 < η.im else η.im < 0) :
     diagonalOmegaArg η upper ∈ lambertOmegaDomain := by
@@ -89,6 +93,7 @@ private theorem diagonalOmegaArg_mem {η : ℂ} (hη : η ∈ diagonalSaddleSect
       rw [abs_of_neg (hh.trans (neg_lt_zero.mpr Real.pi_pos))]
       linarith
 
+/-- Identify the saddle inverse with the positive ratio inverse. -/
 private theorem diagonalSaddleInverse_eq_positiveRatioInverse {η : ℂ} (hr : 0 < η.re) :
     diagonalSaddleInverse η = positiveRatioInverse (1 + η ^ 2 / 2) := by
   unfold diagonalSaddleInverse
@@ -104,6 +109,7 @@ private theorem diagonalSaddleInverse_eq_positiveRatioInverse {η : ℂ} (hr : 0
     simpa [diagonalOmegaArg] using (positiveRatioInverse_eq_neg_omega_of_im_neg hh).symm
   · rfl
 
+/-- Differentiability of the diagonal inverse phase. -/
 private theorem differentiableAt_diagonalSaddleInverse {η : ℂ}
     (hη : η ∈ diagonalSaddleSector) : DifferentiableAt ℂ diagonalSaddleInverse η := by
   have hp : Differentiable ℂ (fun u : ℂ => 1 + u ^ 2 / 2) := by fun_prop
@@ -144,6 +150,7 @@ private theorem differentiableAt_diagonalSaddleInverse {η : ℂ}
       filter_upwards [(isOpen_lt continuous_const continuous_im).mem_nhds hi] with u hu
       simp only [diagonalSaddleInverse, ite_eq_left hu, Pi.neg_apply, Function.comp_apply]
 
+/-- The inverse phase avoids one off the saddle. -/
 private theorem diagonalSaddleInverse_ne_one {η : ℂ} (hη : η ∈ diagonalSaddleSector) :
     diagonalSaddleInverse η ≠ 1 := by
   unfold diagonalSaddleInverse
@@ -169,6 +176,7 @@ private theorem diagonalSaddleInverse_ne_one {η : ℂ} (hη : η ∈ diagonalSa
     rw [he] at hroot
     rcases hroot.2 with h | h | h <;> simp_all
 
+/-- Evaluate the inverse on real phase values. -/
 private theorem diagonalSaddleInverse_ofReal_phase {x r : ℝ} (hx : 1 < x)
     (hr : 0 < r) (hphase : x - Real.log x = 1 + r ^ 2 / 2) :
     diagonalSaddleInverse (r : ℂ) = x := by
@@ -176,6 +184,7 @@ private theorem diagonalSaddleInverse_ofReal_phase {x r : ℝ} (hx : 1 < x)
   have he : (↑(x - Real.log x) : ℂ) = 1 + (r : ℂ) ^ 2 / 2 := by exact_mod_cast hphase
   rw [← he, positiveRatioInverse_ofReal_phase hx]
 
+/-- Identify the real inverse near the saddle by the local inverse logarithm. -/
 private theorem diagonalSaddleInverse_eventually_eq_exp_gammaUniformInverseLog_real :
     ∀ᶠ (r : ℝ) in 𝓝 0, 0 < r →
       diagonalSaddleInverse (r : ℂ) = exp (gammaUniformInverseLog r) := by
@@ -248,6 +257,7 @@ private theorem diagonalSaddleInverse_eventually_eq_exp_gammaUniformInverseLog_r
   rw [hwim, Real.cos_zero, mul_one] at hR
   linarith
 
+/-- Star convexity of the diagonal saddle sector. -/
 private theorem starConvex_diagonalSaddleSector {r : ℝ} (hr : 0 < r) :
     StarConvex ℝ (r : ℂ) diagonalSaddleSector := by
   intro z hz a b ha hb hab
@@ -260,6 +270,7 @@ private theorem starConvex_diagonalSaddleSector {r : ℝ} (hr : 0 < r) :
     simp [← ha, hb', hz]
   · nlinarith [mul_pos ha hr, mul_nonneg hb hz.le]
 
+/-- Identify the complex saddle inverse locally by the inverse logarithm. -/
 private theorem diagonalSaddleInverse_eventually_eq_exp_gammaUniformInverseLog :
     ∀ᶠ η in 𝓝 (0 : ℂ), η ∈ diagonalSaddleSector →
       diagonalSaddleInverse η = exp (gammaUniformInverseLog η) := by

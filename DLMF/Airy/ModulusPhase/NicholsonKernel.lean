@@ -78,7 +78,7 @@ theorem ModulusPhase.sq_eq_integral (x : ℝ) :
   exact_mod_cast h
 
 /-- The real Nicholson kernel is integrable on `(0, ∞)`. -/
-theorem ModulusPhase.kernel_integrable (x : ℝ) : IntegrableOn (ModulusPhase.kernel x) (Ioi 0) :=
+theorem ModulusPhase.integrable_kernel (x : ℝ) : IntegrableOn (ModulusPhase.kernel x) (Ioi 0) :=
   ModulusPhase.integrableOn_exp x
 
 /-- A function positive on `(0, ∞)` and integrable there has positive integral. -/
@@ -98,10 +98,10 @@ theorem ModulusPhase.sq_strictMono : StrictMono fun x => airyModulus x ^ 2 := by
   simp only [ModulusPhase.sq_eq_integral]
   have hπ : 0 < π * Real.sqrt π := by positivity
   refine div_lt_div_of_pos_right ?_ hπ
-  rw [← sub_pos, ← integral_sub (ModulusPhase.kernel_integrable y)
-      (ModulusPhase.kernel_integrable x)]
+  rw [← sub_pos, ← integral_sub (ModulusPhase.integrable_kernel y)
+      (ModulusPhase.integrable_kernel x)]
   refine ModulusPhase.integral_pos
-      ((ModulusPhase.kernel_integrable y).sub (ModulusPhase.kernel_integrable x))
+      ((ModulusPhase.integrable_kernel y).sub (ModulusPhase.integrable_kernel x))
     fun t ht => ?_
   simp only [ModulusPhase.kernel]
   have h1 : Real.exp (x * t) < Real.exp (y * t) := Real.exp_lt_exp.2 (by nlinarith)
@@ -135,7 +135,7 @@ theorem ModulusPhase.sqrt_mul_sq {s : ℝ} (hs : 0 < s) :
   rw [← mul_assoc, hs0, h]
 
 /-- The scaled Nicholson integrand is integrable. -/
-theorem ModulusPhase.scaled_integrable {s : ℝ} (hs : 0 ≤ s) : IntegrableOn (fun u : ℝ =>
+theorem ModulusPhase.integrable_scaled {s : ℝ} (hs : 0 ≤ s) : IntegrableOn (fun u : ℝ =>
     Real.exp (-u) * (Real.exp (-(u ^ 3 / (12 * s ^ 3))) * u ^ (-(1 / 2) : ℝ))) (Ioi 0) := by
   have hint := Real.GammaIntegral_convergent (s := 1 / 2) (by norm_num)
   refine hint.mono' ?_ ?_
@@ -303,7 +303,7 @@ theorem ModulusPhase.sq_error_integral {s : ℝ} (hs : 0 < s) (N : ℕ) :
     ring
   have hA : IntegrableOn (fun t : ℝ => Real.exp (-s * t) * t ^ (-(1 / 2) : ℝ) *
       ModulusPhase.remainder N (t ^ 3 / 12)) (Ioi 0) := by
-    refine ((ModulusPhase.kernel_integrable (-s)).sub
+    refine ((ModulusPhase.integrable_kernel (-s)).sub
         (integrable_finsetSum (Finset.range N) fun k _ => hB k)).congr_fun
       (fun t (ht : 0 < t) => ?_) measurableSet_Ioi
     simp only [Pi.sub_apply, hpt t ht]
@@ -388,7 +388,7 @@ noncomputable def ModulusPhase.kernel2 (x t : ℝ) : ℝ :=
   Real.exp (x * t) * (Real.exp (-(t ^ 3 / 12)) * (t ^ 2 * t ^ (-(1 / 2) : ℝ)))
 
 /-- The second Nicholson kernel is integrable on `(0, ∞)`. -/
-theorem ModulusPhase.kernel2_integrable (x : ℝ) : IntegrableOn (ModulusPhase.kernel2 x) (Ioi 0) :=
+theorem ModulusPhase.integrable_kernel2 (x : ℝ) : IntegrableOn (ModulusPhase.kernel2 x) (Ioi 0) :=
   ModulusPhase.integrableOn_exp_pow x 2
 
 /-- **Nicholson-type formula for `N²`** on the real line:
@@ -516,7 +516,7 @@ theorem ModulusPhase.kernel2_error {s : ℝ} (hs : 0 < s) (N : ℕ) :
       (12 ^ N * N !)) (Ioi 0) := (ModulusPhase.moment_integral (3 * N + 2) hs).1.div_const _
   have hA : IntegrableOn (fun t : ℝ => Real.exp (-s * t) * (t ^ 2 * t ^ (-(1 / 2) : ℝ)) *
       ModulusPhase.remainder N (t ^ 3 / 12)) (Ioi 0) := by
-    refine ((ModulusPhase.kernel2_integrable (-s)).sub
+    refine ((ModulusPhase.integrable_kernel2 (-s)).sub
       (integrable_finsetSum (Finset.range N) fun k _ => hB k)).congr_fun
       (fun t (ht : 0 < t) => ?_) measurableSet_Ioi
     simp only [Pi.sub_apply, hpt t ht]

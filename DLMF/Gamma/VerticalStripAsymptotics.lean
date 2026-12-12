@@ -75,9 +75,11 @@ theorem tendstoUniformlyOn_norm_Gamma_vertical_div (a b : ℝ) :
   rw [eventually_sup]
   exact ⟨hpos U hU, hneg U hU⟩
 
+/-- Power and exponential scale of the Gamma norm in a vertical strip. -/
 private noncomputable def normGammaVerticalScale (x t : ℝ) : ℝ :=
   |t| ^ (x - 1 / 2) * Real.exp (-π * |t| / 2)
 
+/-- Uniform two-sided comparison of the Gamma norm at large imaginary parts. -/
 private theorem norm_Gamma_vertical_comparable (a b : ℝ) :
     ∃ Y : ℝ, 1 ≤ Y ∧ ∀ x ∈ Icc a b, ∀ t : ℝ, Y ≤ |t| →
       (Real.sqrt (2 * π) / 2) * normGammaVerticalScale x t ≤
@@ -117,6 +119,7 @@ private theorem norm_Gamma_vertical_comparable (a b : ℝ) :
   · have H := (div_le_iff₀ hden).mp hhi
     simpa only [mul_assoc] using H
 
+/-- Uniform positive upper and lower bounds for powers on the half-to-two interval. -/
 private theorem exists_rpow_bounds_Icc_half_two (a b : ℝ) :
     ∃ m M : ℝ, 0 < m ∧ 0 < M ∧ ∀ p ∈ Icc a b, ∀ t ∈ Icc (1 / 2 : ℝ) 2,
       m ≤ t ^ p ∧ t ^ p ≤ M := by
@@ -135,6 +138,7 @@ private theorem exists_rpow_bounds_Icc_half_two (a b : ℝ) :
       fun p hp u hu => ⟨hmin (show (u, p) ∈ S from ⟨hu, hp⟩), hmax (show (u, p) ∈ S from ⟨hu, hp⟩)⟩⟩
   · exact ⟨1, 1, one_pos, one_pos, fun p hp => (hab (hp.1.trans hp.2)).elim⟩
 
+/-- Comparison of vertical scales after a bounded imaginary shift. -/
 private theorem normGammaVerticalScale_shift_le {x b m M y : ℝ}
     (hy : 0 < |y|) (hb : 2 * |b| ≤ |y|)
     (hPow : ∀ t ∈ Icc (1 / 2 : ℝ) 2,

@@ -128,7 +128,7 @@ theorem OrderEta.lhs_def (α η : ℝ) :
     lhs α η = α*Real.log (Real.sqrt (α^2+η^2)+α)-α*Real.log η-Real.sqrt (α^2+η^2) := rfl
 
 /-- `L'(η) = -√(α²+η²)/η`. -/
-theorem OrderEta.lhs_hasDerivAt {α η : ℝ} (hα : 0 ≤ α) (hη : 0 < η) :
+theorem OrderEta.hasDerivAt_lhs {α η : ℝ} (hα : 0 ≤ α) (hη : 0 < η) :
     HasDerivAt (OrderEta.lhs α) (-(Real.sqrt (α^2+η^2)/η)) η := by
   have hp : 0 < α^2+η^2 := by positivity
   set s := Real.sqrt (α^2+η^2) with hs
@@ -150,10 +150,10 @@ theorem OrderEta.lhs_hasDerivAt {α η : ℝ} (hα : 0 ≤ α) (hη : 0 < η) :
 /-- `L` decreases strictly on `(0, ∞)`. -/
 theorem OrderEta.lhs_strictAntiOn {α : ℝ} (hα : 0 ≤ α) : StrictAntiOn (OrderEta.lhs α) (Ioi 0) := by
   refine strictAntiOn_of_deriv_neg (convex_Ioi 0)
-    (fun η hη => (OrderEta.lhs_hasDerivAt hα hη).continuousAt.continuousWithinAt) fun η hη => ?_
+    (fun η hη => (OrderEta.hasDerivAt_lhs hα hη).continuousAt.continuousWithinAt) fun η hη => ?_
   rw [interior_Ioi] at hη
   have hη : (0:ℝ) < η := hη
-  rw [(OrderEta.lhs_hasDerivAt hα hη).deriv, neg_lt_zero]
+  rw [(OrderEta.hasDerivAt_lhs hα hη).deriv, neg_lt_zero]
   have : 0 < Real.sqrt (α^2+η^2) := Real.sqrt_pos.2 (by positivity)
   positivity
 
@@ -212,7 +212,7 @@ theorem legendreOrderEta_spec {α x : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) (hx 
   have hex : ∃ η : ℝ, 0 < η ∧ LegendreEtaRelation α x η := by
     rcases hα.lt_or_eq with hα | hα
     · obtain ⟨η, hη, h⟩ := DoubleZeroSqrt.exists_eq_of_tendsto (f := fun η => -OrderEta.lhs α η)
-        (fun η hη => (OrderEta.lhs_hasDerivAt hα.le hη).continuousAt.neg.continuousWithinAt)
+        (fun η hη => (OrderEta.hasDerivAt_lhs hα.le hη).continuousAt.neg.continuousWithinAt)
         (tendsto_neg_atTop_atBot.comp (OrderEta.lhs_tendsto_zero hα))
         (tendsto_neg_atBot_atTop.comp (OrderEta.lhs_tendsto_atTop hα.le)) (-OrderEta.rhs α x)
       exact ⟨η, hη, (hrel η).2 (by simpa using h)⟩
@@ -257,7 +257,7 @@ theorem OrderEta.logArg_pos {α x : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) (hx : 
   nlinarith
 
 /-- `R'(x) = √(α²x²-α²+1)/(x²-1)`. -/
-theorem OrderEta.rhs_hasDerivAt {α x : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) (hx : 1 < x) :
+theorem OrderEta.hasDerivAt_rhs {α x : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) (hx : 1 < x) :
     HasDerivAt (OrderEta.rhs α) (Real.sqrt (α^2*x^2-α^2+1)/(x^2-1)) x := by
   have hB : 0 < 1 - α^2 := by nlinarith
   have hx2 : 0 < x^2 - 1 := by nlinarith
@@ -441,12 +441,12 @@ theorem legendreOrderEta_bijective {α : ℝ} (hα : 0 ≤ α) (hα1 : α < 1) :
     fun x hx => ⟨(legendreOrderEta_spec hα hα1 hx).1, (legendreOrderEta_spec hα hα1 hx).2.1⟩
   have hL := OrderEta.lhs_strictAntiOn hα
   have hRc : ContinuousOn (OrderEta.rhs α) (Ioi 1) :=
-    fun x hx => (OrderEta.rhs_hasDerivAt hα hα1 hx).continuousAt.continuousWithinAt
+    fun x hx => (OrderEta.hasDerivAt_rhs hα hα1 hx).continuousAt.continuousWithinAt
   have hR : StrictMonoOn (OrderEta.rhs α) (Ioi 1) := by
     refine strictMonoOn_of_deriv_pos (convex_Ioi _) hRc fun x hx => ?_
     rw [interior_Ioi] at hx
     have hx : (1:ℝ) < x := hx
-    rw [(OrderEta.rhs_hasDerivAt hα hα1 hx).deriv]
+    rw [(OrderEta.hasDerivAt_rhs hα hα1 hx).deriv]
     have hx2 : 0 < x^2 - 1 := by nlinarith
     have : 0 < Real.sqrt (α^2*x^2-α^2+1) :=
       Real.sqrt_pos.2 (by nlinarith [mul_nonneg (sq_nonneg α) hx2.le])
@@ -559,7 +559,7 @@ theorem DegreeCoordinate.lhsRight_def (a s : ℝ) :
         Real.log (s + a) := rfl
 
 /-- `L₁` is continuous. -/
-theorem DegreeCoordinate.lhsLeft_continuous (a : ℝ) : Continuous (DegreeCoordinate.lhsLeft a) := by
+theorem DegreeCoordinate.continuous_lhsLeft (a : ℝ) : Continuous (DegreeCoordinate.lhsLeft a) := by
   unfold DegreeCoordinate.lhsLeft
   exact continuous_id.sub (continuous_const.mul (Real.continuous_arctan.comp
     (continuous_id.div_const a)))
@@ -574,7 +574,7 @@ theorem DegreeCoordinate.lhsLeft_strictMonoOn {a : ℝ} (ha : 0 ≤ a) : StrictM
   rcases ha.eq_or_lt with rfl | ha
   · intro s _ t _ h; simpa [DegreeCoordinate.lhsLeft] using h
   refine strictMonoOn_of_deriv_pos (convex_Ici 0)
-      (DegreeCoordinate.lhsLeft_continuous a).continuousOn ?_
+      (DegreeCoordinate.continuous_lhsLeft a).continuousOn ?_
   intro s hs
   rw [interior_Ici] at hs
   have hs : (0:ℝ) < s := hs
@@ -598,7 +598,7 @@ theorem DegreeCoordinate.lhsLeft_surj {a : ℝ} (ha : 0 ≤ a) {v : ℝ} (hv : 0
     ∃ s, 0 ≤ s ∧ DegreeCoordinate.lhsLeft a s = v := by
   have h0 : (0:ℝ) ≤ v + a * (π/2) := by positivity
   obtain ⟨s, hs, hsv⟩ :=
-      intermediate_value_Icc h0 (DegreeCoordinate.lhsLeft_continuous a).continuousOn
+      intermediate_value_Icc h0 (DegreeCoordinate.continuous_lhsLeft a).continuousOn
     (show v ∈ Icc (DegreeCoordinate.lhsLeft a 0) (DegreeCoordinate.lhsLeft a (v + a * (π/2)))
         from ⟨by rw [DegreeCoordinate.lhsLeft_zero]; exact hv, by
       have := DegreeCoordinate.lhsLeft_ge ha (v + a * (π/2)); linarith⟩)

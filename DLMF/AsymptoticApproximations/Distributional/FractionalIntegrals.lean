@@ -300,6 +300,7 @@ private lemma halfLineConvolution_powKernel_rpow {μ α x : ℝ}
   push_cast
   ring
 
+/-- Gamma expression for the power pairing coefficient. -/
 private theorem powPairing_coefficient_eq_Gamma {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (s : ℕ) :
     (-1 : ℝ) ^ s * ((ascPochhammer ℝ s).eval α)⁻¹ =
@@ -555,6 +556,7 @@ theorem kPlusPairing_powKernel_conv_log {μ : ℝ} (hμ : 0 < μ) (s : ℕ) (φ 
   have hμ0 : (μ : ℂ) ≠ 0 := by exact_mod_cast hμ.ne'
   field_simp
 
+/-- Smoothness of real powers on the positive ray. -/
 private theorem contDiffOn_rpow_on_positive (b : ℝ) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun t : ℝ => t ^ b) (Ioi 0) := by
   have hlog : ContDiffOn ℝ (⊤ : ℕ∞) Real.log (Ioi 0) :=
@@ -562,10 +564,12 @@ private theorem contDiffOn_rpow_on_positive (b : ℝ) :
   exact (Real.contDiff_exp.comp_contDiffOn (hlog.mul contDiffOn_const)).congr
     (fun t ht => Real.rpow_def_of_pos ht _)
 
+/-- Smoothness of complex-valued real powers on the positive ray. -/
 private theorem contDiffOn_ofReal_rpow_on_positive (b : ℝ) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun t : ℝ => ((t ^ b : ℝ) : ℂ)) (Ioi 0) :=
   Complex.ofRealCLM.contDiff.comp_contDiffOn (contDiffOn_rpow_on_positive b)
 
+/-- Iterated derivative formula for a real power cast to the complex numbers. -/
 private theorem iteratedDeriv_ofReal_rpow_of_pos (n : ℕ) (b : ℝ) {x : ℝ} (hx : 0 < x) :
     iteratedDeriv n (fun t : ℝ => ((t ^ b : ℝ) : ℂ)) x =
       (((∏ j ∈ Finset.range n, (b - j)) * x ^ (b - n) : ℝ) : ℂ) := by
@@ -596,6 +600,7 @@ private theorem kPlusPairing_rpow_eq_Gamma_mul_pos {b : ℝ} (hb : -1 < b) (n : 
   rw [iteratedDeriv_ofReal_rpow_of_pos n b ht, Gamma_div_Gamma_sub_natCast]
   exact (Real.Gamma_pos_of_pos (by linarith)).ne'
 
+/-- Smoothness of the logarithmic power kernel away from zero. -/
 private theorem contDiffOn_logRpowKernel (μ : ℝ) :
     ContDiffOn ℝ (⊤ : ℕ∞) (logRpowKernel μ) (Ioi 0) := by
   have hlog : ContDiffOn ℝ (⊤ : ℕ∞) (fun t : ℝ => (Real.log t : ℂ)) (Ioi 0) :=
@@ -607,6 +612,7 @@ private theorem contDiffOn_logRpowKernel (μ : ℝ) :
   exact (contDiffOn_ofReal_rpow_on_positive μ).mul
     ((hlog.sub contDiffOn_const).sub contDiffOn_const)
 
+/-- Positive-axis Riemann–Liouville formula for the power kernel. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_rpow_pos {μ α : ℝ}
     (hμ : 0 < μ) (hα0 : 0 < α) (hα1 : α < 1) (s : ℕ)
     {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
@@ -636,6 +642,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_rpow_pos {μ α : ℝ}
     field_simp [Complex.ofReal_ne_zero.mpr hGα, Complex.ofReal_ne_zero.mpr hGμα,
       Complex.ofReal_ne_zero.mpr hGt]
 
+/-- Positive-axis Riemann–Liouville formula for the constant kernel. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_one_pos {μ : ℝ} (hμ : 0 < μ) (s : ℕ)
     {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
     kPlusPairing s (riemannLiouvilleIntegral μ (fun _ => 1)) χ =
@@ -656,6 +663,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_one_pos {μ : ℝ} (hμ : 
     funext fun _ => mul_comm _ _
   rw [he, kPlusPairing_const_mul]
 
+/-- Positive-axis Riemann–Liouville formula for the logarithmic kernel. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_log_pos {μ : ℝ} (hμ : 0 < μ) (s : ℕ)
     {χ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) :
     (-1 : ℂ) ^ s / (s.factorial : ℂ) *
@@ -674,6 +682,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_log_pos {μ : ℝ} (hμ : 
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Continuity of the Stieltjes remainder inherited from the original function. -/
 private theorem continuousOn_stieltjesRemainder_of_continuousOn {f : ℝ → ℂ}
     (hf : ContinuousOn f (Ioi 0)) (α : ℝ) (a : ℕ → ℂ) (n : ℕ) :
     ContinuousOn (stieltjesRemainder f α a n) (Ioi 0) := by
@@ -686,6 +695,7 @@ private theorem continuousOn_stieltjesRemainder_of_continuousOn {f : ℝ → ℂ
   rw [he]
   exact hf.sub hsum
 
+/-- Pair the fractional power integral with a test function. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_rpow_pairing {α μ : ℝ}
     (hα0 : 0 < α) (hα : α < 1) (hμ : 0 < μ) (s : ℕ) {χ : ℝ → ℂ}
     (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) {ψ : ℝ → ℂ}
@@ -710,6 +720,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_rpow_pairing {α μ : ℝ}
     _ = _ := by
       rw [← hT s _ hp, kPlusPairing_riemannLiouvilleIntegral_rpow_pos hμ hα0 hα s hχ hs]
 
+/-- Pair the fractional integral of a Dirac term with a test function. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_dirac_pairing {μ : ℝ} (hμ : 0 < μ)
     {χ ψ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0) (hψ : IsCompactTest ψ)
     (hT : ∀ (n : ℕ) (g : ℝ → ℂ), (∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) →
@@ -723,6 +734,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_dirac_pairing {μ : ℝ} (
   push_cast
   rfl
 
+/-- Pair the fractional logarithmic integral with a test function. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_log_pairing {μ : ℝ} (hμ : 0 < μ)
     {χ ψ : ℝ → ℂ} (hχ : IsCompactTest χ) (hs : tsupport χ ⊆ Ioi 0)
     (hT : ∀ (n : ℕ) (g : ℝ → ℂ), (∀ R, 0 < R → IntegrableOn g (Ioc 0 R)) →
@@ -744,6 +756,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_log_pairing {μ : ℝ} (h�
             (∫ t in Ioi (0 : ℝ), (Real.log t : ℂ) * iteratedDeriv (s + 1) ψ t) * hs₀
     _ = _ := by rw [← hT (s + 1) _ hL, kPlusPairing_riemannLiouvilleIntegral_log_pos hμ s hχ hs]
 
+/-- Pair the fractional Stieltjes remainder with a test function. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_remainder_pairing {f : ℝ → ℂ} {α : ℝ}
     {a : ℕ → ℂ} (hf : IsStieltjesExpansion f α a) (hc : ContinuousOn f (Ioi 0))
     {μ : ℝ} {n : ℕ} (hn : 1 ≤ n) {χ ψ : ℝ → ℂ}
@@ -764,6 +777,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_remainder_pairing {f : ℝ
     rw [repeatedRemainder_def, ite_eq_right (by omega : n ≠ 0)]
   simp only [he, remainderPairing_def, kPlusPairing, r]
 
+/-- Test-function identity for the fractional integral below the critical exponent. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_eq_of_lt_one_test {f : ℝ → ℂ} {α : ℝ}
     {a : ℕ → ℂ} (hf : IsStieltjesExpansion f α a) (hc : ContinuousOn f (Ioi 0)) (hα : α < 1)
     {M : ℂ → ℂ} (hM : IsMellinContinuation f α M) {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n)
@@ -797,6 +811,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_eq_of_lt_one_test {f : ℝ
   rw [hsc] at hh
   rw [hh]
 
+/-- Test-function identity for the fractional integral at the critical exponent. -/
 private theorem kPlusPairing_riemannLiouvilleIntegral_eq_of_eq_one_test {f : ℝ → ℂ}
     {a : ℕ → ℂ} (hf : IsStieltjesExpansion f 1 a) (hc : ContinuousOn f (Ioi 0))
     {M : ℂ → ℂ} (hM : IsMellinContinuation f 1 M) {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n)
@@ -825,6 +840,7 @@ private theorem kPlusPairing_riemannLiouvilleIntegral_eq_of_eq_one_test {f : ℝ
     rwa [show μ + 1 - ((s : ℝ) + 1) = μ - s by ring] at hh
   simp_rw [hL, hD]
 
+/-- Continuity of the Riemann–Liouville integral on the positive axis. -/
 private theorem continuousOn_riemannLiouvilleIntegral {f : ℝ → ℂ} {μ : ℝ} (hμ : 0 < μ)
     (hf : ContinuousOn f (Ioi 0)) (hI : ∀ R, 0 < R → IntegrableOn f (Ioc 0 R)) :
     ContinuousOn (riemannLiouvilleIntegral μ f) (Ioi 0) := by
@@ -836,6 +852,7 @@ private theorem continuousOn_riemannLiouvilleIntegral {f : ℝ → ℂ} {μ : �
   exact continuousOn_const.mul (continuousOn_halfLineConvolution hK hf
     (fun _ => integrableOn_rpowKernel hμ) hI)
 
+/-- Continuity of the fractional remainder on the positive axis. -/
 private theorem continuousOn_fractionalRemainder {f : ℝ → ℂ} {μ : ℝ} (hμ : 0 < μ)
     (hf : ContinuousOn f (Ioi 0)) (n : ℕ)
     (hP : IntegrableOn (fun τ : ℝ => τ ^ n * ‖f τ‖ / (1 + τ)) (Ioi 0)) :
@@ -849,6 +866,7 @@ private theorem continuousOn_fractionalRemainder {f : ℝ → ℂ} {μ : ℝ} (h
         simpa only [Nat.sub_sub_self hjn] using
           integrableOn_pow_mul_repeatedRemainder hf (Nat.sub_le n j) hP hR)
 
+/-- Vanishing of the positive kernel pairing with a zero multiple of a test function. -/
 private theorem kPlusPairing_zero_mul_test (f r φ : ℝ → ℂ) :
     kPlusPairing 0 f (fun t => r t * φ t) = kPlusPairing 0 (fun t => r t * f t) φ := by
   simp only [kPlusPairing, iteratedDeriv_zero, pow_zero, one_mul]

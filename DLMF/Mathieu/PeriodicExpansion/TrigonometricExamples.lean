@@ -13,6 +13,10 @@ import DLMFMathlib.Analysis.Fourier.EntirePeriodic
 
 /-!
 # Periodic Mathieu expansions of trigonometric functions
+
+The cosine and sine of `m z` expand in the periodic `mathieuCe` and `mathieuSe` modes with
+coefficients from `mathieuFourierA` and `mathieuFourierB`. We separate even and odd frequencies
+and account for the factor two in the constant term.
 -/
 
 noncomputable section
@@ -22,6 +26,7 @@ open scoped Real Topology
 
 namespace DLMF.Mathieu
 
+/-- The period integral of a sine against a Mathieu cosine vanishes by parity. -/
 private theorem integral_sin_mul_mathieuCe_eq_zero (m n : ℕ) (q : ℝ) :
     (∫ t in (0 : ℝ)..2 * π, Complex.sin (m * t) * mathieuCe n t q) = 0 := by
   simp_rw [mul_comm (Complex.sin _)]
@@ -32,6 +37,7 @@ private theorem integral_sin_mul_mathieuCe_eq_zero (m n : ℕ) (q : ℝ) :
   intro x
   simp only [ofReal_neg, mul_neg, Complex.sin_neg, mathieuCe_neg]
 
+/-- The period integral of a cosine against a Mathieu sine vanishes by parity. -/
 private theorem integral_cos_mul_mathieuSe_eq_zero (m : ℕ) {n : ℕ} (hn : n ≠ 0) (q : ℝ) :
     (∫ t in (0 : ℝ)..2 * π, Complex.cos (m * t) * mathieuSe n t q) = 0 := by
   simp_rw [mul_comm (Complex.cos _)]
@@ -42,6 +48,7 @@ private theorem integral_cos_mul_mathieuSe_eq_zero (m : ℕ) {n : ℕ} (hn : n �
   intro x
   simp only [ofReal_neg, mul_neg, Complex.cos_neg, mathieuSe_neg, neg_mul]
 
+/-- The Mathieu cosine expansion sums to the given cosine with a doubled constant coefficient. -/
 private theorem hasSum_cos_mathieuCe (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => (if m = 0 then 2 else 1) * mathieuFourierA n m q * mathieuCe n z q)
       (Complex.cos (m * z)) := by
@@ -68,6 +75,7 @@ private theorem hasSum_cos_mathieuCe (m : ℕ) (q : ℝ) (z : ℂ) :
   · simp only [hn, ↓reduceIte, integral_cos_mul_mathieuSe_eq_zero m hn q,
       mul_zero, zero_mul, add_zero]
 
+/-- The Mathieu sine expansion over positive indices sums to the given sine. -/
 private theorem hasSum_sin_mathieuSe (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => if n = 0 then 0 else mathieuFourierB n m q * mathieuSe n z q)
       (Complex.sin (m * z)) := by
@@ -83,6 +91,7 @@ private theorem hasSum_sin_mathieuSe (m : ℕ) (q : ℝ) (z : ℂ) :
   rw [periodicMathieuNatTerm, integral_sin_mul_mathieuCe_eq_zero, mul_zero, zero_mul, zero_add]
   simp only [mathieuFourierB_def, mul_comm (Complex.sin _)]
 
+/-- A series vanishing at all odd indices has the same sum over even indices. -/
 private theorem hasSum_even_of_odd_eq_zero {u : ℕ → ℂ} {v : ℂ} (h : HasSum u v)
     (hzero : ∀ n : ℕ, u (2 * n + 1) = 0) : HasSum (fun n => u (2 * n)) v := by
   apply ((show Function.Injective (fun n : ℕ => 2 * n) from by
@@ -91,6 +100,7 @@ private theorem hasSum_even_of_odd_eq_zero {u : ℕ → ℂ} {v : ℂ} (h : HasS
   · exact (hn ⟨k, rfl⟩).elim
   · exact hzero k
 
+/-- A series vanishing at all even indices has the same sum over odd indices. -/
 private theorem hasSum_odd_of_even_eq_zero {u : ℕ → ℂ} {v : ℂ} (h : HasSum u v)
     (hzero : ∀ n : ℕ, u (2 * n) = 0) : HasSum (fun n => u (2 * n + 1)) v := by
   apply ((show Function.Injective (fun n : ℕ => 2 * n + 1) from by
@@ -99,6 +109,7 @@ private theorem hasSum_odd_of_even_eq_zero {u : ℕ → ℂ} {v : ℂ} (h : HasS
   · exact hzero k
   · exact (hn ⟨k, rfl⟩).elim
 
+/-- The even-index Mathieu cosine expansion of the constant function sums to one. -/
 private theorem hasSum_one_periodicMathieu (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => 2 * mathieuFourierA (2 * n) 0 q * mathieuCe (2 * n) z q) 1 := by
   have h := hasSum_even_of_odd_eq_zero (hasSum_cos_mathieuCe 0 q z) (fun n => by
@@ -108,6 +119,7 @@ private theorem hasSum_one_periodicMathieu (q : ℝ) (z : ℂ) :
     simp)
   simpa only [ite_true, Nat.cast_zero, zero_mul, Complex.cos_zero] using h
 
+/-- An even-frequency cosine expands in even-index Mathieu cosines. -/
 private theorem hasSum_cos_even_periodicMathieu {m : ℕ} (hm : m ≠ 0) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierA (2 * n) (2 * m) q * mathieuCe (2 * n) z q)
       (Complex.cos (2 * m * z)) := by
@@ -116,6 +128,7 @@ private theorem hasSum_cos_even_periodicMathieu {m : ℕ} (hm : m ≠ 0) (q : �
     simp)
   simpa only [Nat.cast_mul, Nat.cast_ofNat, show 2 * m ≠ 0 by omega, ↓reduceIte, one_mul] using h
 
+/-- An odd-frequency cosine expands in odd-index Mathieu cosines. -/
 private theorem hasSum_cos_odd_periodicMathieu (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierA (2 * n + 1) (2 * m + 1) q * mathieuCe (2 * n + 1) z q)
       (Complex.cos ((2 * m + 1) * z)) := by
@@ -125,6 +138,7 @@ private theorem hasSum_cos_odd_periodicMathieu (m : ℕ) (q : ℝ) (z : ℂ) :
   simpa only [Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one,
     show 2 * m + 1 ≠ 0 by omega, ↓reduceIte, one_mul] using h
 
+/-- An odd-frequency sine expands in odd-index Mathieu sines. -/
 private theorem hasSum_sin_odd_periodicMathieu (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierB (2 * n + 1) (2 * m + 1) q * mathieuSe (2 * n + 1) z q)
       (Complex.sin ((2 * m + 1) * z)) := by
@@ -139,6 +153,7 @@ private theorem hasSum_sin_odd_periodicMathieu (m : ℕ) (q : ℝ) (z : ℂ) :
     (fun n => by simp only [show 2 * n + 1 ≠ 0 by omega, ↓reduceIte])
   simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] using h'
 
+/-- An even-frequency sine expands in even-index Mathieu sines. -/
 private theorem hasSum_sin_even_periodicMathieu (m : ℕ) (q : ℝ) (z : ℂ) :
     HasSum (fun n : ℕ => mathieuFourierB (2 * n + 2) (2 * m + 2) q * mathieuSe (2 * n + 2) z q)
       (Complex.sin ((2 * m + 2) * z)) := by

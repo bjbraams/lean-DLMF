@@ -25,6 +25,7 @@ open scoped Topology Real ComplexConjugate
 
 namespace DLMF.Hypergeometric
 
+/-- Conjugation preserves regularity of the lower parameter multiset. -/
 private theorem LowerParametersRegular.map_conj {b : Multiset ℂ} (hb : LowerParametersRegular b) :
     LowerParametersRegular (b.map (starRingEnd ℂ)) := by
   intro x hx n he
@@ -33,6 +34,7 @@ private theorem LowerParametersRegular.map_conj {b : Multiset ℂ} (hb : LowerPa
     have H := congrArg (starRingEnd ℂ) he
     simpa using H)
 
+/-- Conjugating parameters conjugates each generalized hypergeometric coefficient. -/
 private theorem conj_generalizedHypergeometricCoeff (a b : Multiset ℂ) (n : ℕ) :
     conj (generalizedHypergeometricCoeff (a.map conj) (b.map conj) n) =
       generalizedHypergeometricCoeff a b n := by

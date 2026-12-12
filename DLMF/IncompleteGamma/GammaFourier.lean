@@ -40,10 +40,12 @@ namespace DLMF.Confluent
 
 namespace IncompleteGammaFourier
 
+/-- Adding a nonnegative real shift preserves positive real part. -/
 private theorem re_add_ofReal_pos {z : ℂ} (hz : 0 < z.re) {t : ℝ} (ht : 0 ≤ t) :
     0 < (z + t).re := by
   simpa only [add_re, ofReal_re] using add_pos_of_pos_of_nonneg hz ht
 
+/-- Bound the norm of a shifted complex power by a real power. -/
 private theorem norm_add_cpow_le {a z : ℂ} (ha : a.re ≤ 0) (hz : 0 < z.re) {t : ℝ}
     (ht : 0 ≤ t) :
     ‖(z + (t : ℂ)) ^ a‖ ≤ Real.exp (π * |a.im|) * (z.re + t) ^ a.re := by
@@ -60,6 +62,7 @@ private theorem norm_add_cpow_le {a z : ℂ} (ha : a.re ≤ 0) (hz : 0 < z.re) {
   · positivity
   · positivity
 
+/-- Integrability of the Fourier kernel times a shifted power. -/
 private theorem integrableOn_fourier_power {a z q : ℂ} (ha : a.re < -1) (hz : 0 < z.re)
     (hq : q.re = 0) :
     IntegrableOn (fun t : ℝ => exp (-q * t) * (z + (t : ℂ)) ^ a) (Ioi 0) := by
@@ -87,11 +90,13 @@ private theorem integrableOn_fourier_power {a z q : ℂ} (ha : a.re < -1) (hz : 
 private def gammaArgument (z q : ℂ) (t : ℝ) : ℂ :=
   log (z + (t : ℂ)) + log q
 
+/-- Exponentiation recovers the shifted argument times the Fourier multiplier. -/
 private theorem exp_gammaArgument {z q : ℂ} (hz : 0 < z.re) (hq : q ≠ 0) {t : ℝ}
     (ht : 0 ≤ t) : exp (gammaArgument z q t) = q * (z + (t : ℂ)) := by
   rw [gammaArgument, exp_add, exp_log (ne_zero_of_re_pos (re_add_ofReal_pos hz ht)), exp_log hq,
     mul_comm]
 
+/-- The real part of the logarithmic gamma argument diverges to infinity. -/
 private theorem tendsto_gammaArgument_re (z q : ℂ) :
     Tendsto (fun t : ℝ => (gammaArgument z q t).re) atTop atTop := by
   have hnorm : Tendsto (fun t : ℝ => ‖z + (t : ℂ)‖) atTop atTop := by
@@ -100,6 +105,7 @@ private theorem tendsto_gammaArgument_re (z q : ℂ) :
   simpa only [gammaArgument, add_re, log_re, Function.comp_apply] using
     (tendsto_atTop_add_const_right atTop (Real.log ‖q‖) (Real.tendsto_log_atTop.comp hnorm))
 
+/-- The logarithmic gamma argument escapes to infinity in the sector of angle π. -/
 private theorem tendsto_gammaArgument {z q : ℂ} (hz : 0 < z.re) (hq : q.re = 0) :
     Tendsto (gammaArgument z q) atTop (logSector π) := by
   rw [logSector]
@@ -112,6 +118,7 @@ private theorem tendsto_gammaArgument {z q : ℂ} (hz : 0 < z.re) (hq : q.re = 0
   simp only [gammaArgument, add_im, log_im]
   exact (abs_add_le ..).trans (by linarith)
 
+/-- Decay of the exponential of the scaled logarithmic argument. -/
 private theorem tendsto_cexp_gammaArgument_mul {a z q : ℂ} (ha : a.re < 0) (hz : 0 < z.re)
     (hq : q.re = 0) :
     Tendsto (fun t : ℝ => exp (a * gammaArgument z q t)) atTop (𝓝 0) := by
@@ -126,6 +133,7 @@ private theorem tendsto_cexp_gammaArgument_mul {a z q : ℂ} (ha : a.re < 0) (hz
     exact mul_le_mul_of_nonneg_left ht (abs_nonneg _)
   linarith [neg_le_abs (a.im * (gammaArgument z q t).im)]
 
+/-- Decay of the continued upper incomplete gamma along the Fourier contour. -/
 private theorem tendsto_upperIncompleteGamma_fourier {a z q : ℂ} (ha : a.re < 1)
     (hz : 0 < z.re) (hq₀ : q ≠ 0) (hq : q.re = 0) :
     Tendsto (fun t : ℝ => upperIncompleteGammaOnLog a (gammaArgument z q t)) atTop (𝓝 0) := by
@@ -185,19 +193,24 @@ private theorem integral_fourier_power {a z q : ℂ} (ha : a.re < 0) (hz : 0 < z
   simp only [mul_zero] at hT
   simpa only [F, c, gammaArgument, ofReal_zero, add_zero, zero_sub, neg_mul, neg_neg] using
     integral_Ioi_of_hasDerivAt_of_tendsto' hd hI hT
+/-- Imaginary angular frequency 2πin of the nth Fourier mode. -/
 private def frequency (n : ℤ) : ℂ := 2 * π * I * n
 
+/-- The Fourier frequency has zero real part. -/
 private theorem frequency_re (n : ℤ) : (frequency n).re = 0 := by
   simp [frequency, mul_re, mul_im]
 
+/-- Nonzero indices give nonzero Fourier frequencies. -/
 private theorem frequency_ne_zero {n : ℤ} (hn : n ≠ 0) : frequency n ≠ 0 :=
   mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero)) I_ne_zero)
     (Int.cast_ne_zero.mpr hn)
 
+/-- The Fourier exponential takes value one at integer arguments. -/
 private theorem exp_neg_frequency_intCast (n k : ℤ) : exp (-frequency n * k) = 1 := by
   rw [frequency, show -(2 * π * I * (n : ℂ)) * (k : ℂ) = ((-(n * k) : ℤ) : ℂ) * (2 * π * I)
     by push_cast; ring, exp_int_mul_two_pi_mul_I]
 
+/-- Decay of a shifted complex power with negative real exponent. -/
 private theorem tendsto_add_cpow_zero {a z : ℂ} (ha : a.re < 0) (hz : 0 < z.re) :
     Tendsto (fun t : ℝ => (z + (t : ℂ)) ^ a) atTop (𝓝 0) := by
   have H := (tendsto_rpow_neg_atTop (neg_pos.mpr ha)).comp
@@ -209,6 +222,7 @@ private theorem tendsto_add_cpow_zero {a z : ℂ} (ha : a.re < 0) (hz : 0 < z.re
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
   exact norm_add_cpow_le ha.le hz ht
 
+/-- Integrate a shifted power at frequency zero. -/
 private theorem integral_fourier_power_zero {a z : ℂ} (ha : a.re < -1) (hz : 0 < z.re) :
     (∫ t : ℝ in Ioi 0, (z + (t : ℂ)) ^ a) = -z ^ (a + 1) / (a + 1) := by
   have hb : (a + 1).re < 0 := by simp; linarith
@@ -228,6 +242,7 @@ private theorem integral_fourier_power_zero {a z : ℂ} (ha : a.re < -1) (hz : 0
   simpa only [zero_div, ofReal_zero, add_zero, zero_sub, neg_div] using
     integral_Ioi_of_hasDerivAt_of_tendsto' hD hI hT
 
+/-- Integration by parts expresses the Fourier integral through the upper incomplete gamma. -/
 private theorem integral_fourier_power_by_parts {a z : ℂ} {n : ℤ}
     (ha : a.re < -1) (hz : 0 < z.re) (hn : n ≠ 0) :
     (∫ t : ℝ in Ioi 0, exp (-frequency n * t) * (z + (t : ℂ)) ^ a) =
@@ -307,9 +322,11 @@ private theorem integral_hurwitz_fourier {a z : ℂ} (ha : a.re < -1) (hz : 0 < 
       linarith [ht.2, (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
     exact indicator_of_notMem hneg _
 
+/-- Hurwitz zeta function with the power and affine corrections. -/
 private def correctedHurwitz (a z x : ℂ) : ℂ :=
   hurwitzZetaComplex (-a) (z + x) + z ^ (a + 1) / (a + 1) + (x - 1 / 2) * z ^ a
 
+/-- Analyticity of the corrected Hurwitz function. -/
 private theorem analyticAt_correctedHurwitz {a z x : ℂ} (ha : a ≠ -1) (hz : 0 < z.re)
     (hx : 0 < (z + x).re) :
     AnalyticAt ℂ (fun p : ℂ × ℂ => correctedHurwitz p.1 z p.2) (a, x) := by
@@ -327,9 +344,11 @@ private theorem analyticAt_correctedHurwitz {a z x : ℂ} (ha : a ≠ -1) (hz : 
     (analyticAt_fst.add analyticAt_const) ha₁)).fun_add
       ((analyticAt_snd.sub analyticAt_const).fun_mul (analyticAt_const.fun_mul analyticAt_fst).cexp)
 
+/-- Fourier coefficient of the corrected Hurwitz function on the unit interval. -/
 private def correctedFourierCoeff (a z : ℂ) (n : ℤ) : ℂ :=
   fourierCoeffOn (zero_lt_one : (0 : ℝ) < 1) (fun t => correctedHurwitz a z t) n
 
+/-- Integral representation of the corrected Fourier coefficient. -/
 private theorem correctedFourierCoeff_eq_integral (a z : ℂ) (n : ℤ) :
     correctedFourierCoeff a z n =
       ∫ t : ℝ in (0 : ℝ)..1, exp (-frequency n * t) * correctedHurwitz a z t := by
@@ -339,6 +358,7 @@ private theorem correctedFourierCoeff_eq_integral (a z : ℂ) (n : ℤ) :
   refine integral_congr fun t ht => ?_
   rw [mul_neg, neg_mul]
 
+/-- Analytic dependence of the corrected Fourier coefficient on the parameter. -/
 private theorem analyticAt_correctedFourierCoeff {a z : ℂ} (ha : a ≠ -1) (hz : 0 < z.re) (n : ℤ) :
     AnalyticAt ℂ (fun b => correctedFourierCoeff b z n) a := by
   let K := Complex.ofReal '' Icc (0 : ℝ) 1
@@ -359,6 +379,7 @@ private theorem analyticAt_correctedFourierCoeff {a z : ℂ} (ha : a ≠ -1) (hz
   refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
   simp only [p, projIcc_of_mem zero_le_one (Ioc_subset_Icc_self ht), smul_eq_mul]
 
+/-- Mean of the affine correction. -/
 private theorem integral_fourier_affine_zero (c d : ℂ) :
     (∫ t : ℝ in (0 : ℝ)..1, c + ((t : ℂ) - 1 / 2) * d) = c := by
   have hD (t : ℝ) :
@@ -375,6 +396,7 @@ private theorem integral_fourier_affine_zero (c d : ℂ) :
   rw [integral_eq_sub_of_hasDerivAt (fun t _ => hD t) hI]
   simp
 
+/-- Nonzero Fourier coefficients of the affine correction. -/
 private theorem integral_fourier_affine (c d : ℂ) {n : ℤ} (hn : n ≠ 0) :
     (∫ t : ℝ in (0 : ℝ)..1, exp (-frequency n * t) * (c + ((t : ℂ) - 1 / 2) * d)) =
       -d / frequency n := by
@@ -400,11 +422,13 @@ private theorem integral_fourier_affine (c d : ℂ) {n : ℤ} (hn : n ≠ 0) :
   change _ = -d / q
   ring
 
+/-- Candidate Fourier coefficient expressed by the incomplete gamma function. -/
 private def incompleteGammaCoeff (a z : ℂ) (n : ℤ) : ℂ :=
   if n = 0 then 0 else
     a * (exp (frequency n * z) / (frequency n) ^ (a + 1) *
       upperIncompleteGammaOnLog a (log z + log (frequency n)))
 
+/-- Analyticity of the incomplete gamma coefficient. -/
 private theorem analyticAt_incompleteGammaCoeff (a z : ℂ) (n : ℤ) :
     AnalyticAt ℂ (fun b => incompleteGammaCoeff b z n) a := by
   by_cases hn : n = 0
@@ -419,6 +443,7 @@ private theorem analyticAt_incompleteGammaCoeff (a z : ℂ) (n : ℤ) :
     ((analyticAt_const.fun_div hD (cpow_ne_zero_iff.mpr (Or.inl hq))).fun_mul
       ((upperIncompleteGammaOnLog_parameter_entire _).analyticAt a))
 
+/-- Identify the Fourier coefficients in the initial parameter range. -/
 private theorem correctedFourierCoeff_eq_base {a z : ℂ} (ha : a.re < -1) (hz : 0 < z.re) (n : ℤ) :
     correctedFourierCoeff a z n = incompleteGammaCoeff a z n := by
   rw [correctedFourierCoeff_eq_integral, incompleteGammaCoeff]
@@ -456,6 +481,7 @@ private theorem correctedFourierCoeff_eq_base {a z : ℂ} (ha : a.re < -1) (hz :
   rw [cpow_add _ _ hq, cpow_one]
   field_simp [hq, cpow_ne_zero_iff.mpr (Or.inl hq)]
 
+/-- Continue the Fourier coefficient identity analytically. -/
 private theorem correctedFourierCoeff_eq {a z : ℂ} (ha : a ≠ -1) (hz : 0 < z.re) (n : ℤ) :
     correctedFourierCoeff a z n = incompleteGammaCoeff a z n := by
   let U := ({-1} : Set ℂ)ᶜ
@@ -471,6 +497,7 @@ private theorem correctedFourierCoeff_eq {a z : ℂ} (ha : a ≠ -1) (hz : 0 < z
   filter_upwards [hO.mem_nhds hpt] with b hb
   exact correctedFourierCoeff_eq_base hb hz n
 
+/-- The endpoint values of the corrected Hurwitz function coincide. -/
 private theorem correctedHurwitz_eq_endpoints {a z : ℂ} (ha : a ≠ -1) (hz : 0 < z.re) :
     correctedHurwitz a z 0 = correctedHurwitz a z 1 := by
   have he : -a ≠ (1 : ℂ) := fun h => ha (by linear_combination -h)
@@ -481,6 +508,7 @@ private theorem correctedHurwitz_eq_endpoints {a z : ℂ} (ha : a ≠ -1) (hz : 
   simp only [correctedHurwitz, add_zero, hurwitzZetaComplex_eq_add_one he hz', neg_neg]
   ring
 
+/-- Bound a Fourier coefficient by the integral of the norm. -/
 private theorem abs_fourierCoeffOn_le_integral_norm (f : ℝ → ℂ) (n : ℤ) :
     ‖fourierCoeffOn (zero_lt_one : (0 : ℝ) < 1) f n‖ ≤ ∫ t : ℝ in (0 : ℝ)..1, ‖f t‖ := by
   rw [fourierCoeffOn_eq_integral]
@@ -489,10 +517,12 @@ private theorem abs_fourierCoeffOn_le_integral_norm (f : ℝ → ℂ) (n : ℤ) 
   refine intervalIntegral.integral_congr fun t _ => ?_
   rw [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
 
+/-- Absolute frequency is 2π times the absolute index. -/
 private theorem norm_frequency (n : ℤ) : ‖frequency n‖ = 2 * π * |(n : ℝ)| := by
   simp only [frequency, norm_mul, norm_ofNat, norm_real, Real.norm_of_nonneg Real.pi_pos.le,
     norm_I, mul_one, norm_intCast]
 
+/-- Absolute summability of the corrected Fourier coefficients. -/
 private theorem summable_correctedFourierCoeff {a z : ℂ} (ha : a ≠ -1) (hz : 0 < z.re) :
     Summable (correctedFourierCoeff a z) := by
   let f (t : ℝ) := correctedHurwitz a z t
@@ -570,6 +600,7 @@ private theorem summable_correctedFourierCoeff {a z : ℂ} (ha : a ≠ -1) (hz :
       push_cast
       exact abs_of_nonneg (by positivity)))
 
+/-- Principal logarithm of a positive index frequency. -/
 private theorem log_frequency_natSucc (k : ℕ) :
     log (frequency ((k + 1 : ℕ) : ℤ)) = log (2 * π * ((k : ℂ) + 1)) + π * I / 2 := by
   have h : 0 < (2 * π * ((k : ℝ) + 1) : ℝ) := by positivity
@@ -581,6 +612,7 @@ private theorem log_frequency_natSucc (k : ℕ) :
   rw [he, log_ofReal_mul h I_ne_zero, log_I, ofReal_log h.le, hg]
   ring
 
+/-- Principal logarithm of a negative index frequency. -/
 private theorem log_frequency_negSucc (k : ℕ) :
     log (frequency (Int.negSucc k)) = log (2 * π * ((k : ℂ) + 1)) - π * I / 2 := by
   have h : 0 < (2 * π * ((k : ℝ) + 1) : ℝ) := by positivity

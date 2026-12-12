@@ -291,14 +291,18 @@ theorem tendsto_olverQ_zero_order_div_log_one (ν : ℂ) :
 
 namespace EndpointBasis
 
+/-- Right half-plane intersected with the principal exterior slit domain. -/
 private def domain : Set ℂ := {z : ℂ | z - 1 ∈ slitPlane ∧ 0 < z.re}
 
+/-- The common exterior domain is open. -/
 private theorem isOpen_domain : IsOpen domain :=
   isOpen_sub_one_mem_slitPlane.inter (isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_re)
 
+/-- The real point two lies in the common domain. -/
 private theorem two_mem_domain : (2 : ℂ) ∈ domain := by
   refine ⟨Or.inl ?_, ?_⟩ <;> norm_num
 
+/-- The common exterior domain is preconnected. -/
 private theorem isPreconnected_domain : IsPreconnected domain := by
   suffices hs : StarConvex ℝ (2 : ℂ) domain by
     exact (hs.isPathConnected two_mem_domain).isConnected.isPreconnected
@@ -326,11 +330,13 @@ private theorem isPreconnected_domain : IsPreconnected domain := by
     · right
       exact mul_ne_zero hb0 (by simpa only [sub_im, one_im, sub_zero] using h)
 
+/-- Complex span of solutions of the associated Legendre equation on the common domain. -/
 private def solutionSpace (ν μ : ℂ) : Submodule ℂ (domain → ℂ) :=
   Submodule.span ℂ {w : domain → ℂ | ∃ F : ℂ → ℂ, DifferentiableOn ℂ F domain ∧
     (∀ z ∈ domain, (1 - z ^ 2) * iteratedDeriv 2 F z - 2 * z * deriv F z +
       (ν * (ν + 1) - μ ^ 2 / (1 - z ^ 2)) * F z = 0) ∧ ∀ z : domain, w z = F z}
 
+/-- The translated slit plane excludes both singularities of the equation. -/
 private theorem one_sub_sq_ne_zero {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     1 - z ^ 2 ≠ 0 := by
   have ha := slitPlane_ne_zero hz
@@ -338,6 +344,7 @@ private theorem one_sub_sq_ne_zero {z : ℂ} (hz : z - 1 ∈ slitPlane) :
   intro h
   exact mul_ne_zero ha hb (by have := h; linear_combination -h)
 
+/-- The Gamma factor for the degree and order sum does not vanish. -/
 private theorem Gamma_sum_ne {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     Gamma (ν + μ + 1) ≠ 0 := by
   apply Gamma_ne_zero
@@ -346,6 +353,7 @@ private theorem Gamma_sum_ne {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤
   simp at hn
   linarith [Nat.cast_nonneg (α := ℝ) n]
 
+/-- Nonvanishing of the Wronskian of associated P and Olver Q on the exterior. -/
 private theorem wronskian_ne_zero {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re)
     {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν (-μ)) (olverQ ν μ) z ≠ 0 := by
@@ -353,6 +361,7 @@ private theorem wronskian_ne_zero {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 
   exact div_ne_zero (by norm_num) (mul_ne_zero (Gamma_sum_ne hν hμ) (sub_ne_zero.mpr
     (fun h => one_sub_sq_ne_zero hz (sub_eq_zero.mpr h.symm))))
 
+/-- Divide the Legendre equation by its leading coefficient on the exterior. -/
 private theorem normalized_equation {ν μ : ℂ} {F : ℂ → ℂ} {z : ℂ} (hz : z - 1 ∈ slitPlane)
     (hF : (1 - z ^ 2) * iteratedDeriv 2 F z - 2 * z * deriv F z +
       (ν * (ν + 1) - μ ^ 2 / (1 - z ^ 2)) * F z = 0) :
@@ -366,6 +375,7 @@ private theorem normalized_equation {ν μ : ℂ} {F : ℂ → ℂ} {z : ℂ} (h
       linear_combination hF
     _ = _ := by field_simp [hn]
 
+/-- The chosen pair spans the exterior solution space. -/
 private theorem spans_solutionSpace {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     Submodule.span ℂ ({(fun z : domain => associatedP ν (-μ) z),
       (fun z : domain => olverQ ν μ z)} : Set (domain → ℂ)) = solutionSpace ν μ := by
@@ -404,6 +414,7 @@ private theorem spans_solutionSpace {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ 
         (wronskian_ne_zero hν hμ two_mem_domain.1)
     exact ⟨a, b, funext fun z => ((hw z).trans (hab z z.property)).symm⟩
 
+/-- The restrictions of associated P and Olver Q are linearly independent. -/
 private theorem linearIndependent_functions {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     LinearIndependent ℂ ![(fun z : domain => associatedP ν (-μ) z),
       (fun z : domain => olverQ ν μ z)] := by
@@ -433,10 +444,12 @@ private theorem linearIndependent_functions {ν μ : ℂ} (hν : -1 / 2 ≤ ν.r
   · exact (olverQ_analytic ν μ 2 two_mem_domain.1).differentiableAt.const_mul _
 
 
+/-- Factor of associated P remaining after removal of its power at one. -/
 private def principalFactor (ν μ z : ℂ) : ℂ :=
   exp (-μ / 2 * log (z + 2)) *
     DLMF.Hypergeometric.regularizedGaussHypergeometric (ν + 1) (-ν) (1 + μ) (-z / 2)
 
+/-- Analyticity of the principal factor at the translated endpoint. -/
 private theorem analyticAt_principalFactor (ν μ : ℂ) :
     AnalyticAt ℂ (principalFactor ν μ) 0 := by
   apply AnalyticAt.mul
@@ -446,6 +459,7 @@ private theorem analyticAt_principalFactor (ν μ : ℂ) :
     · fun_prop
     · norm_num
 
+/-- The principal factor is nonzero at the origin. -/
 private theorem principalFactor_zero_ne (ν : ℂ) {μ : ℂ} (hμ : 0 ≤ μ.re) :
     principalFactor ν μ 0 ≠ 0 := by
   have hΓ : Gamma (1 + μ) ≠ 0 := Gamma_ne_zero fun n h => by
@@ -457,6 +471,7 @@ private theorem principalFactor_zero_ne (ν : ℂ) {μ : ℂ} (hμ : 0 ≤ μ.re
     DLMF.Hypergeometric.regularizedGaussHypergeometric_zero]
   exact mul_ne_zero (exp_ne_zero _) (inv_ne_zero hΓ)
 
+/-- Power factorization of associated P near one. -/
 private theorem associatedP_one_add_eq (ν μ : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     associatedP ν (-μ) (1 + z) = z ^ (μ / 2) * principalFactor ν μ z := by
   rw [associatedP, principalFactor, cpow_def_of_ne_zero (slitPlane_ne_zero hz)]
@@ -465,13 +480,16 @@ private theorem associatedP_one_add_eq (ν μ : ℂ) {z : ℂ} (hz : z ∈ slitP
   congr 2
   ring
 
+/-- Ratio of Olver Q to associated P in coordinates centered at one. -/
 private def principalRatio (ν μ z : ℂ) : ℂ :=
   olverQ ν μ (1 + z) / associatedP ν (-μ) (1 + z)
 
+/-- Regular factor of the derivative of the ratio near one. -/
 private def principalDensity (ν μ z : ℂ) : ℂ :=
   -1 / (Gamma (ν + μ + 1) * (z + 2) * principalFactor ν μ z ^ 2)
 
 set_option maxHeartbeats 800000 in
+/-- Analyticity of the ratio density near the translated endpoint. -/
 private theorem analyticAt_principalDensity {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     AnalyticAt ℂ (principalDensity ν μ) 0 := by
   unfold principalDensity
@@ -481,11 +499,13 @@ private theorem analyticAt_principalDensity {ν μ : ℂ} (hν : -1 / 2 ≤ ν.r
   · exact mul_ne_zero (mul_ne_zero (Gamma_sum_ne hν hμ) (by norm_num))
       (pow_ne_zero _ (principalFactor_zero_ne ν hμ))
 
+/-- Nonvanishing of the ratio density at the translated endpoint. -/
 private theorem principalDensity_zero_ne {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     principalDensity ν μ 0 ≠ 0 :=
   div_ne_zero (by norm_num) (mul_ne_zero (mul_ne_zero (Gamma_sum_ne hν hμ) (by norm_num))
     (pow_ne_zero _ (principalFactor_zero_ne ν hμ)))
 
+/-- Local derivative formula for the ratio near one. -/
 private theorem eventually_hasDerivAt_principalRatio {ν μ : ℂ} (hμ : 0 ≤ μ.re) :
     ∀ᶠ z in 𝓝[slitPlane] (0 : ℂ),
       HasDerivAt (principalRatio ν μ) (principalDensity ν μ z * z ^ (-μ - 1)) z := by
@@ -515,12 +535,14 @@ private theorem eventually_hasDerivAt_principalRatio {ν μ : ℂ} (hμ : 0 ≤ 
   congr 1
   ring
 
+/-- Factor of Olver Q in reciprocal coordinates after removing the leading power. -/
 private def infinityFactor (ν μ z : ℂ) : ℂ :=
   ((Real.sqrt Real.pi : ℂ) / 2 ^ (ν + 1)) *
     exp (μ / 2 * (log (1 - z) + log (1 + z))) *
     DLMF.Hypergeometric.regularizedGaussHypergeometric ((ν + μ + 2) / 2)
       ((ν + μ + 1) / 2) (ν + 3 / 2) (z ^ 2)
 
+/-- Analyticity of the reciprocal-coordinate factor at zero. -/
 private theorem analyticAt_infinityFactor (ν μ : ℂ) :
     AnalyticAt ℂ (infinityFactor ν μ) 0 := by
   apply AnalyticAt.mul
@@ -530,6 +552,7 @@ private theorem analyticAt_infinityFactor (ν μ : ℂ) :
     · fun_prop
     · norm_num
 
+/-- The reciprocal-coordinate factor does not vanish at zero. -/
 private theorem infinityFactor_zero_ne {ν : ℂ} (hν : -1 / 2 ≤ ν.re) (μ : ℂ) :
     infinityFactor ν μ 0 ≠ 0 := by
   have hΓ : Gamma (ν + 3 / 2) ≠ 0 := Gamma_ne_zero fun n h => by
@@ -542,6 +565,7 @@ private theorem infinityFactor_zero_ne {ν : ℂ} (hν : -1 / 2 ≤ ν.re) (μ :
   exact mul_ne_zero (div_ne_zero (ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne')
     (cpow_ne_zero_iff.mpr (Or.inl two_ne_zero))) (inv_ne_zero hΓ)
 
+/-- Admissibility of the translated reciprocal on the principal branch. -/
 private theorem inv_sub_one_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) (hn : ‖z‖ < 1) :
     z⁻¹ - 1 ∈ slitPlane := by
   rw [mem_slitPlane_iff, sub_re, sub_im, one_re, one_im, sub_zero]
@@ -555,6 +579,7 @@ private theorem inv_sub_one_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) (hn :
     rw [inv_im]
     exact div_ne_zero (neg_ne_zero.mpr h) (mt normSq_eq_zero.mp (slitPlane_ne_zero hz))
 
+/-- Power factorization of Olver Q in reciprocal coordinates. -/
 private theorem olverQ_inv_eq (ν μ : ℂ) {z : ℂ} (hz : z ∈ slitPlane) (hn : ‖z‖ < 1) :
     olverQ ν μ z⁻¹ = z ^ (ν + 1) * infinityFactor ν μ z := by
   have hx := inv_sub_one_mem_slitPlane hz hn
@@ -593,12 +618,15 @@ private theorem olverQ_inv_eq (ν μ : ℂ) {z : ℂ} (hz : z ∈ slitPlane) (hn
       ring
     _ = _ := by rw [hsum]
 
+/-- Ratio of associated P to Olver Q in reciprocal coordinates. -/
 private def infinityRatio (ν μ z : ℂ) : ℂ :=
   associatedP ν (-μ) z⁻¹ / olverQ ν μ z⁻¹
 
+/-- Regular factor of the ratio derivative at infinity. -/
 private def infinityDensity (ν μ z : ℂ) : ℂ :=
   -1 / (Gamma (ν + μ + 1) * (1 - z ^ 2) * infinityFactor ν μ z ^ 2)
 
+/-- Analyticity of the reciprocal ratio density near zero. -/
 private theorem analyticAt_infinityDensity {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     AnalyticAt ℂ (infinityDensity ν μ) 0 := by
   let D (z : ℂ) := Gamma (ν + μ + 1) * (1 - z ^ 2) * infinityFactor ν μ z ^ 2
@@ -609,11 +637,13 @@ private theorem analyticAt_infinityDensity {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re
     (pow_ne_zero _ (infinityFactor_zero_ne hν μ))
   exact (analyticAt_const (v := (-1 : ℂ))).div hD hD0
 
+/-- Nonvanishing of the reciprocal ratio density at zero. -/
 private theorem infinityDensity_zero_ne {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     infinityDensity ν μ 0 ≠ 0 :=
   div_ne_zero (by norm_num) (mul_ne_zero (mul_ne_zero (Gamma_sum_ne hν hμ) (by norm_num))
     (pow_ne_zero _ (infinityFactor_zero_ne hν μ)))
 
+/-- Local derivative formula for the ratio at infinity. -/
 private theorem eventually_hasDerivAt_infinityRatio {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) :
     ∀ᶠ z in 𝓝[slitPlane] (0 : ℂ),
       HasDerivAt (infinityRatio ν μ) (infinityDensity ν μ z * z ^ (-(2 * ν + 1) - 1)) z := by
@@ -649,11 +679,14 @@ private theorem eventually_hasDerivAt_infinityRatio {ν μ : ℂ} (hν : -1 / 2 
   rw [hh]
   field_simp [hz0, hD]
 
+/-- Filter for approaching one within the common domain. -/
 private def approachOne : Filter domain := comap (fun z : domain => (z : ℂ)) (𝓝 (1 : ℂ))
 
+/-- Filter for escape to infinity in the common domain. -/
 private def approachInfinity : Filter domain :=
   comap (fun z : domain => (z : ℂ)) (Bornology.cobounded ℂ)
 
+/-- Translation takes the approach to one to the slit neighborhood of zero. -/
 private theorem tendsto_sub_one_slitPlane :
     Tendsto (fun z : domain => (z : ℂ) - 1) approachOne (𝓝[slitPlane] (0 : ℂ)) := by
   apply tendsto_nhdsWithin_iff.mpr
@@ -664,6 +697,7 @@ private theorem tendsto_sub_one_slitPlane :
   exact h.comp
     (show Tendsto (fun z : domain => (z : ℂ)) approachOne (𝓝 (1 : ℂ)) from tendsto_comap)
 
+/-- Inversion takes the approach to infinity to the slit neighborhood of zero. -/
 private theorem tendsto_inv_slitPlane :
     Tendsto (fun z : domain => (z : ℂ)⁻¹) approachInfinity (𝓝[slitPlane] (0 : ℂ)) := by
   apply tendsto_nhdsWithin_iff.mpr
@@ -676,13 +710,16 @@ private theorem tendsto_inv_slitPlane :
       rw [h, zero_re] at hh
       exact (lt_irrefl _ hh)))
 
+/-- Embed real exterior points in the domain, using two outside the real exterior. -/
 private def exteriorPoint (x : ℝ) : domain :=
   if h : 1 < x then ⟨x, ⟨Or.inl (by simp; linarith), by simp; linarith⟩⟩
   else ⟨2, two_mem_domain⟩
 
+/-- The embedding agrees with the real inclusion above one. -/
 private theorem coe_exteriorPoint {x : ℝ} (hx : 1 < x) : (exteriorPoint x : ℂ) = x := by
   simp [exteriorPoint, hx]
 
+/-- Approach one along real points from the right. -/
 private theorem tendsto_exteriorPoint_add_one :
     Tendsto (fun x : ℝ => exteriorPoint (1 + x)) (𝓝[>] (0 : ℝ)) approachOne := by
   apply tendsto_comap_iff.mpr
@@ -695,6 +732,7 @@ private theorem tendsto_exteriorPoint_add_one :
   filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with x hx
   exact (coe_exteriorPoint (by linarith [show 0 < x from hx])).symm
 
+/-- Approach infinity along positive reciprocal arguments. -/
 private theorem tendsto_exteriorPoint_inv :
     Tendsto (fun x : ℝ => exteriorPoint x⁻¹) (𝓝[>] (0 : ℝ)) approachInfinity := by
   apply tendsto_comap_iff.mpr
@@ -704,17 +742,20 @@ private theorem tendsto_exteriorPoint_inv :
   filter_upwards [tendsto_inv_nhdsGT_zero.eventually (eventually_gt_atTop (1 : ℝ))] with x hx
   exact (coe_exteriorPoint hx).symm
 
+/-- Translation identity along the real approach to one. -/
 private theorem eventually_sub_one_of_exteriorPoint :
     (fun x : ℝ => (exteriorPoint (1 + x) : ℂ) - 1) =ᶠ[𝓝[>] (0 : ℝ)] fun x => (x : ℂ) := by
   filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with x hx
   rw [coe_exteriorPoint (by linarith [show 0 < x from hx]), ofReal_add, ofReal_one,
     add_sub_cancel_left]
 
+/-- Reciprocal identity along the real approach to infinity. -/
 private theorem eventually_inv_of_exteriorPoint :
     (fun x : ℝ => (exteriorPoint x⁻¹ : ℂ)⁻¹) =ᶠ[𝓝[>] (0 : ℝ)] fun x => (x : ℂ) := by
   filter_upwards [tendsto_inv_nhdsGT_zero.eventually (eventually_gt_atTop (1 : ℝ))] with x hx
   rw [coe_exteriorPoint hx, ofReal_inv, inv_inv]
 
+/-- Associated P is eventually nonzero near one. -/
 private theorem eventual_nonzero_associatedP {ν μ : ℂ} (hμ : 0 ≤ μ.re) :
     ∀ᶠ z : domain in approachOne, associatedP ν (-μ) z ≠ 0 := by
   have hf := (analyticAt_principalFactor ν μ).continuousAt.tendsto.eventually_ne
@@ -727,6 +768,7 @@ private theorem eventual_nonzero_associatedP {ν μ : ℂ} (hμ : 0 ≤ μ.re) :
   rw [hF]
   exact mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl (slitPlane_ne_zero hS))) hz
 
+/-- Olver Q is eventually nonzero at infinity. -/
 private theorem eventual_nonzero_olverQ {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) :
     ∀ᶠ z : domain in approachInfinity, olverQ ν μ z ≠ 0 := by
   have hf := (analyticAt_infinityFactor ν μ).continuousAt.tendsto.eventually_ne
@@ -744,6 +786,7 @@ private theorem eventual_nonzero_olverQ {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) :
   rw [h]
   exact mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl (slitPlane_ne_zero hzS))) hz
 
+/-- Endpoint criterion for a recessive solution or its absence. -/
 private theorem endpoint_recessive_or_none {f g : domain → ℂ} {l : Filter domain}
     {coord : domain → ℂ} {F k : ℂ → ℂ} {τ : ℂ}
     (hi : LinearIndependent ℂ ![f, g]) (hf : ∀ᶠ z in l, f z ≠ 0)
@@ -776,6 +819,7 @@ private theorem endpoint_recessive_or_none {f g : domain → ℂ} {l : Filter do
       dsimp only [Function.comp_def] at hx ⊢
       rw [← hF, hx]
 
+/-- Verify the endpoint criterion at one. -/
 private theorem endpoint_one {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     let f := fun z : domain => associatedP ν (-μ) z
     let g := fun z : domain => olverQ ν μ z
@@ -790,6 +834,7 @@ private theorem endpoint_one {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤
   intro z
   rw [principalRatio, show 1 + ((z : ℂ) - 1) = (z : ℂ) by ring]
 
+/-- Verify the endpoint criterion at infinity. -/
 private theorem endpoint_infinity {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     let f := fun z : domain => associatedP ν (-μ) z
     let g := fun z : domain => olverQ ν μ z
@@ -810,6 +855,7 @@ private theorem endpoint_infinity {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 
   intro z
   simp only [infinityRatio, inv_inv]
 
+/-- Associated P and Olver Q form a numerically satisfactory pair at the two endpoints. -/
 private theorem satisfactory_pair {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re) :
     ODE.IsNumericallySatisfactoryPair (solutionSpace ν μ) ![approachOne, approachInfinity]
       (fun z : domain => associatedP ν (-μ) z) (fun z : domain => olverQ ν μ z) := by

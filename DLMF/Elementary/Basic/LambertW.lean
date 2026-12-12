@@ -31,7 +31,7 @@ the definitions of `lambertW`, `wrightOmega` and `treeT` and their defining equa
 * `lambertW_principal_analytic`, `lambertW_other_analytic`: holomorphy on the branch domains.
 * `lambertW_exp_inverse`, `lambertW_lower_exp_inverse`: inverses of `x e^x`
   (DLMF 4.13.3_1–4.13.3_2).
-* `lambertW_hasDerivAt`, `lambertW_deriv_quotient`: the derivative (DLMF 4.13.4).
+* `hasDerivAt_lambertW_of_mem`, `deriv_lambertW_eq_div`: the derivative (DLMF 4.13.4).
 * `lambertW_iteratedDeriv`, `lambertDerivPolynomial_natDegree`: higher derivatives
   (DLMF 4.13.4_1–4.13.4_2).
 
@@ -415,7 +415,7 @@ theorem lambertW_lower_exp_inverse {x : ℝ} (hx : x < -1) :
 
 /-- Derivative valid on each open analytic branch, including the removable principal origin. -/
 @[dlmf 4.13.E4]
-theorem lambertW_hasDerivAt (k : ℤ) {z : ℂ}
+theorem hasDerivAt_lambertW_of_mem (k : ℤ) {z : ℂ}
     (hz : if k = 0 then z ∈ lambertPrincipalDomain else z ∈ Complex.slitPlane) :
     HasDerivAt (lambertW k)
       (Complex.exp (-lambertW k z) / (1 + lambertW k z)) z := by
@@ -423,7 +423,7 @@ theorem lambertW_hasDerivAt (k : ℤ) {z : ℂ}
 
 /-- The equivalent derivative quotient requires a nonzero argument. -/
 @[dlmf 4.13.E4]
-theorem lambertW_deriv_quotient (k : ℤ) {z : ℂ} (hne : z ≠ 0)
+theorem deriv_lambertW_eq_div (k : ℤ) {z : ℂ} (hne : z ≠ 0)
     (hz : if k = 0 then z ∈ lambertPrincipalDomain else z ∈ Complex.slitPlane) :
     deriv (lambertW k) z = lambertW k z / (z * (1 + lambertW k z)) := by
   rw [ite_mem_iff_mem_lambertBranchDomain] at hz

@@ -37,7 +37,7 @@ This file proves the Gaussian-weighted Laplace transform of the regularized Kumm
 * `KummerGaussTransform.subordination`: `∫₀^∞ e^{-t²u - ζ²/(4u)} u^{-3/2} du = (2√π/ζ) e^{-ζt}` for
   `ζ, t > 0`.
 * `KummerGaussTransform.gauss_real`: DLMF 13.10.6 for real positive `z`.
-* `KummerGaussTransform.gauss_differentiableOn`: holomorphy of the transform in `z`.
+* `KummerGaussTransform.differentiableOn_gauss`: holomorphy of the transform in `z`.
 
 ## Implementation notes
 
@@ -442,7 +442,7 @@ theorem KummerGaussTransform.gauss_factor (a b z : ℂ) (t : ℝ) :
   rw [sub_eq_add_neg, Complex.exp_add]; ring
 
 /-- Holomorphic dependence of the Gaussian transform of `𝐌` on `z`. -/
-theorem KummerGaussTransform.gauss_differentiableOn {a b : ℂ} (hb : (1 / 2 : ℝ) < b.re) :
+theorem KummerGaussTransform.differentiableOn_gauss {a b : ℂ} (hb : (1 / 2 : ℝ) < b.re) :
     DifferentiableOn ℂ (fun z : ℂ => ∫ t : ℝ in Ioi 0,
       exp (-z * t - (t : ℂ) ^ 2) * (t : ℂ) ^ (2 * b - 2) *
         regularizedHGFun {a} {b} ((t : ℂ) ^ 2)) {z : ℂ | 0 < z.re} := by
@@ -524,7 +524,7 @@ theorem gauss_regularizedHGFun {a b z : ℂ} (hb : (1 / 2 : ℝ) < b.re) (hz : 0
   have hJ : AnalyticOnNhd ℂ (fun z : ℂ => ∫ t : ℝ in Ioi 0,
       exp (-z * t - (t : ℂ) ^ 2) * (t : ℂ) ^ (2 * b - 2) *
         regularizedHGFun {a} {b} ((t : ℂ) ^ 2)) V :=
-    (KummerGaussTransform.gauss_differentiableOn hb).analyticOnNhd hVo
+    (KummerGaussTransform.differentiableOn_gauss hb).analyticOnNhd hVo
   have hU : AnalyticOnNhd ℂ (fun z : ℂ => (1 / 2) * (π : ℂ) ^ (-(1 / 2 : ℂ)) *
       Gamma (b - 1 / 2) * kummerU (b - 1 / 2) (a + 1 / 2) (z ^ 2 / 4)) V := by
     apply DifferentiableOn.analyticOnNhd _ hVo

@@ -7,7 +7,8 @@ module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.NumberTheory.LSeries.Basic
-import DLMF.NumberTheory.DirichletSeries
+import DLMF.NumberTheory.Basic.Functions
+import DLMFMathlib.NumberTheory.ArithmeticFunction.DirichletInverse
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
 import Mathlib.NumberTheory.LSeries.Convolution
@@ -60,97 +61,63 @@ theorem dirichletProduct_apply_hasSum (f g : ArithmeticFunction ℂ) {s a b : �
   refine ⟨fun n ↦ ?_, LSeriesHasSum_mul hf hg⟩
   rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun x y ↦ f x * g y)]
 
-/-- §27.5, after 27.5.1: the functions with `f(1) ≠ 0` are the units of the ring of
-arithmetic functions (an abelian group under Dirichlet multiplication), with identity
-`⌊1/n⌋`; the multiplicative functions form a subgroup. -/
-@[dlmf 27.5]
-theorem isUnit_iff_apply_one_ne_zero (f : ArithmeticFunction ℂ) :
+/-- An arithmetic function over a field is a unit for Dirichlet convolution exactly when
+its value at one is nonzero. This is stronger than DLMF, which assumes complex values
+in §27.5. -/
+@[dlmf 27.5 "stronger than DLMF: arbitrary coefficient field"]
+theorem isUnit_iff_apply_one_ne_zero' {K : Type*} [Field K] (f : ArithmeticFunction K) :
     IsUnit f ↔ f 1 ≠ 0 := by
   rw [isUnit_iff_isUnit_apply_one, isUnit_iff_ne_zero]
 
-/-- §27.5, after 27.5.1: the identity of Dirichlet multiplication is `⌊1/n⌋` (27.2.5). -/
+/-- A complex arithmetic function is a unit if and only if `f(1) ≠ 0` (DLMF §27.5).
+For closure under products and inverses, see `isMultiplicative_mul_inv`. -/
 @[dlmf 27.5]
-theorem one_apply_eq_floor {n : ℕ} (hn : 0 < n) :
+theorem isUnit_iff_apply_one_ne_zero (f : ArithmeticFunction ℂ) :
+    IsUnit f ↔ f 1 ≠ 0 :=
+  isUnit_iff_apply_one_ne_zero' f
+
+/-- The Dirichlet unit is given by `⌊1/n⌋` even at zero by totalized division.
+This is stronger than DLMF, which assumes `n > 0` in §27.5. -/
+@[dlmf 27.5 "stronger than DLMF: includes n = 0"]
+theorem one_apply_eq_floor' (n : ℕ) :
     ((1 : ArithmeticFunction ℤ) n) = ⌊(1 : ℝ) / n⌋ := by
-  rw [floor_one_div hn, ArithmeticFunction.one_apply]
+  rw [floor_one_div' n, ArithmeticFunction.one_apply]
 
-/-- The multiplicative function with prescribed values `h(p^e)` at prime powers. -/
-@[expose]
-def multiplicativeOfPrimePow {R : Type*} [CommMonoidWithZero R] (h : ℕ → R) :
-    ArithmeticFunction R :=
-  ⟨fun n ↦ if n = 0 then 0 else ∏ p ∈ n.primeFactors, h (p ^ n.factorization p), by simp⟩
+/-- The identity of Dirichlet multiplication is `⌊1/n⌋` for `n > 0` (DLMF §27.5). -/
+@[dlmf 27.5]
+theorem one_apply_eq_floor {n : ℕ} (_hn : 0 < n) :
+    ((1 : ArithmeticFunction ℤ) n) = ⌊(1 : ℝ) / n⌋ :=
+  one_apply_eq_floor' n
 
-/-- Value of `multiplicativeOfPrimePow` at `n ≠ 0`. -/
-private lemma multiplicativeOfPrimePow_apply {R : Type*} [CommMonoidWithZero R] (h : ℕ → R) {n : ℕ}
-    (hn : n ≠ 0) : multiplicativeOfPrimePow h n = ∏ p ∈ n.primeFactors,
-        h (p ^ n.factorization p) := by
-  simp [multiplicativeOfPrimePow, hn]
+/-- Multiplicative functions over a commutative semiring are closed under Dirichlet products
+and inverses whenever the latter exist. This is stronger than DLMF, which assumes complex
+coefficients in §27.5. -/
+@[dlmf 27.5 "stronger than DLMF: arbitrary commutative semiring"]
+theorem isMultiplicative_mul_inv' {R : Type*} [CommSemiring R] {f g : ArithmeticFunction R}
+    (hf : f.IsMultiplicative) (hg : g.IsMultiplicative) :
+    (f * g).IsMultiplicative ∧ ∀ h : ArithmeticFunction R, f * h = 1 → h.IsMultiplicative :=
+  ⟨hf.mul hg, fun _ hh ↦ hf.of_mul_eq_one hh⟩
 
-/-- `multiplicativeOfPrimePow h` is multiplicative. -/
-private lemma isMultiplicative_multiplicativeOfPrimePow {R : Type*}
-    [CommMonoidWithZero R] (h : ℕ → R) :
-    (multiplicativeOfPrimePow h).IsMultiplicative := by
-  refine ⟨by simp [multiplicativeOfPrimePow_apply], fun {m n} hmn ↦ ?_⟩
-  rcases eq_or_ne m 0 with rfl | hm
-  · simp
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp
-  rw [multiplicativeOfPrimePow_apply h (mul_ne_zero hm hn), multiplicativeOfPrimePow_apply h hm,
-    multiplicativeOfPrimePow_apply h hn, Nat.Coprime.primeFactors_mul hmn,
-    prod_union hmn.disjoint_primeFactors, Nat.factorization_mul hm hn]
-  congr 1
-  · refine prod_congr rfl fun p hp ↦ ?_
-    have h0 : n.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd fun hpn ↦
-      (Nat.prime_of_mem_primeFactors hp).one_lt.ne'
-        ((hmn.coprime_dvd_left (Nat.dvd_of_mem_primeFactors hp)).eq_one_of_dvd hpn)
-    rw [Finsupp.add_apply, h0, add_zero]
-  · refine prod_congr rfl fun p hp ↦ ?_
-    have h0 : m.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd fun hpm ↦
-      (Nat.prime_of_mem_primeFactors hp).one_lt.ne'
-        ((hmn.symm.coprime_dvd_left (Nat.dvd_of_mem_primeFactors hp)).eq_one_of_dvd hpm)
-    rw [Finsupp.add_apply, h0, zero_add]
-
-/-- The Dirichlet inverse of a multiplicative function is multiplicative. -/
-private lemma isMultiplicative_of_mul_eq_one {f h : ArithmeticFunction ℂ}
-    (hf : f.IsMultiplicative) (hh : f * h = 1) : h.IsMultiplicative := by
-  set g := multiplicativeOfPrimePow (fun n ↦ h n) with hgdef
-  have hg : g.IsMultiplicative := isMultiplicative_multiplicativeOfPrimePow _
-  have hgpp : ∀ p e, p.Prime → g (p ^ e) = h (p ^ e) := by
-    intro p e hp
-    rcases e with _ | e
-    · rw [pow_zero, hg.map_one]
-      have := congrArg (fun F : ArithmeticFunction ℂ ↦ F 1) hh
-      simp only [ArithmeticFunction.mul_apply, Nat.divisorsAntidiagonal_one, sum_singleton, one_one,
-        hf.map_one, one_mul] at this
-      exact this.symm
-    rw [hgdef, multiplicativeOfPrimePow_apply _ (pow_ne_zero _ hp.ne_zero),
-        Nat.primeFactors_prime_pow
-      (Nat.succ_ne_zero e) hp, prod_singleton, Nat.factorization_pow_self hp]
-  have hfg : f * g = 1 := by
-    refine (IsMultiplicative.eq_iff_eq_on_prime_powers _ (hf.mul hg) _
-      isMultiplicative_one).mpr fun p e hp ↦ ?_
-    rw [← hh, arithmeticFunction_mul_apply_prime_pow _ _ hp,
-        arithmeticFunction_mul_apply_prime_pow _ _ hp]
-    exact sum_congr rfl fun i _ ↦ by rw [hgpp p _ hp]
-  have : h = g := by
-    calc h = h * (f * g) := by rw [hfg, mul_one]
-      _ = (f * h) * g := by ring
-      _ = g := by rw [hh, one_mul]
-  rw [this]; exact hg
-
-/-- §27.5, after 27.5.1: multiplicative functions are closed under Dirichlet products and
-inverses. -/
+/-- Complex multiplicative functions are closed under Dirichlet products and inverses
+(DLMF §27.5). -/
 @[dlmf 27.5]
 theorem isMultiplicative_mul_inv {f g : ArithmeticFunction ℂ} (hf : f.IsMultiplicative)
     (hg : g.IsMultiplicative) :
-    (f * g).IsMultiplicative ∧ ∀ h : ArithmeticFunction ℂ, f * h = 1 → h.IsMultiplicative := by
-  exact ⟨hf.mul hg, fun h hh ↦ isMultiplicative_of_mul_eq_one hf hh⟩
+    (f * g).IsMultiplicative ∧ ∀ h : ArithmeticFunction ℂ, f * h = 1 → h.IsMultiplicative :=
+  isMultiplicative_mul_inv' hf hg
+
+/-- The sum of Möbius values over the divisors of `n` equals `⌊1/n⌋`.
+This is stronger than DLMF, which assumes `n > 0` in 27.5.2. At zero both sides vanish. -/
+@[dlmf 27.5.E2 "stronger than DLMF: includes n = 0"]
+theorem sum_divisors_moebius' (n : ℕ) :
+    ∑ d ∈ n.divisors, μ d = ⌊(1 : ℝ) / n⌋ := by
+  rw [← one_apply_eq_floor' n, ← coe_mul_zeta_apply, moebius_mul_coe_zeta]
 
 /-- DLMF 27.5.2: `∑_{d∣n} μ(d) = ⌊1/n⌋`. -/
 @[dlmf 27.5.E2]
-theorem sum_divisors_moebius {n : ℕ} (hn : 0 < n) :
-    ∑ d ∈ n.divisors, μ d = ⌊(1 : ℝ) / n⌋ := by
-  rw [← one_apply_eq_floor hn, ← coe_mul_zeta_apply, moebius_mul_coe_zeta]
+theorem sum_divisors_moebius {n : ℕ} (_hn : 0 < n) :
+    ∑ d ∈ n.divisors, μ d = ⌊(1 : ℝ) / n⌋ :=
+  sum_divisors_moebius' n
 
 /-- DLMF 27.5.3, the Möbius inversion formula:
 `g(n) = ∑_{d∣n} f(d) ⟺ f(n) = ∑_{d∣n} g(d) μ(n/d)` (for all `n ≥ 1`). -/
@@ -169,24 +136,44 @@ theorem moebius_inversion {R : Type*} [CommRing R] (f g : ℕ → R) :
     rw [H n hn, Nat.sum_divisorsAntidiagonal' (fun x y ↦ (μ x : R) * g y)]
     exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
-/-- DLMF 27.5.4: `n = ∑_{d∣n} φ(d)` and, equivalently, `φ(n) = ∑_{d∣n} d μ(n/d)`. -/
-@[dlmf 27.5.E4]
-theorem sum_totient_and_inverse {n : ℕ} (hn : 0 < n) :
+/-- The divisor sum of the totient is the identity function, with its Möbius inverse.
+This is stronger than DLMF, which assumes `n > 0` in 27.5.4. At zero both sides vanish. -/
+@[dlmf 27.5.E4 "stronger than DLMF: includes n = 0"]
+theorem sum_totient_and_inverse' (n : ℕ) :
     (n = ∑ d ∈ n.divisors, d.totient) ∧
       (n.totient : ℤ) = ∑ d ∈ n.divisors, (d : ℤ) * μ (n / d) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
   refine ⟨(Nat.sum_totient n).symm, ?_⟩
   refine (moebius_inversion (fun n ↦ (n.totient : ℤ)) (fun n ↦ (n : ℤ))).mp
     (fun m _ ↦ ?_) n hn
   exact_mod_cast (Nat.sum_totient m).symm
 
-/-- DLMF 27.5.5: `ln n = ∑_{d∣n} Λ(d)` and, equivalently, `Λ(n) = ∑_{d∣n} (ln d) μ(n/d)`. -/
-@[dlmf 27.5.E5]
-theorem sum_vonMangoldt_and_inverse {n : ℕ} (hn : 0 < n) :
+/-- DLMF 27.5.4: `n = ∑_{d∣n} φ(d)` and, equivalently, `φ(n) = ∑_{d∣n} d μ(n/d)`. -/
+@[dlmf 27.5.E4]
+theorem sum_totient_and_inverse {n : ℕ} (_hn : 0 < n) :
+    (n = ∑ d ∈ n.divisors, d.totient) ∧
+      (n.totient : ℤ) = ∑ d ∈ n.divisors, (d : ℤ) * μ (n / d) :=
+  sum_totient_and_inverse' n
+
+/-- The divisor sum of the von Mangoldt function is the logarithm, with its Möbius inverse.
+This is stronger than DLMF, which assumes `n > 0` in 27.5.5. At zero both sides vanish. -/
+@[dlmf 27.5.E5 "stronger than DLMF: includes n = 0"]
+theorem sum_vonMangoldt_and_inverse' (n : ℕ) :
     (Real.log n = ∑ d ∈ n.divisors, vonMangoldt d) ∧
       vonMangoldt n = ∑ d ∈ n.divisors, Real.log d * μ (n / d) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
   refine ⟨vonMangoldt_sum.symm, ?_⟩
   refine (moebius_inversion (fun n ↦ vonMangoldt n) (fun n ↦ Real.log n)).mp
     (fun m _ ↦ vonMangoldt_sum.symm) n hn
+
+/-- DLMF 27.5.5: `ln n = ∑_{d∣n} Λ(d)` and, equivalently, `Λ(n) = ∑_{d∣n} (ln d) μ(n/d)`. -/
+@[dlmf 27.5.E5]
+theorem sum_vonMangoldt_and_inverse {n : ℕ} (_hn : 0 < n) :
+    (Real.log n = ∑ d ∈ n.divisors, vonMangoldt d) ∧
+      vonMangoldt n = ∑ d ∈ n.divisors, Real.log d * μ (n / d) :=
+  sum_vonMangoldt_and_inverse' n
 
 /-- `∑_{n≤N} ∑_{m≤N/n} c(n,m) = ∑_{k≤N} ∑_{ab=k} c(a,b)`. -/
 private lemma sum_Icc_sum_Icc_div_eq_sum_divisorsAntidiagonal {R : Type*} [AddCommMonoid R]
@@ -239,8 +226,10 @@ theorem sum_divisors_moebius_eq_ite (k : ℕ) :
   simp only [coe_zeta_mul_apply, ArithmeticFunction.one_apply, Int.cast_sum] at this
   rw [this]; split_ifs <;> simp
 
-/-- DLMF 27.5.6 (proof). -/
-private lemma moebius_inversion_floor_iff (F G : ℝ → ℂ) :
+/-- DLMF 27.5.6: `G(x) = ∑_{n≤x} F(x/n) ⟺ F(x) = ∑_{n≤x} μ(n) G(x/n)`, for all `x ≥ 1`
+(for `x ≥ 1` and `n ≤ x` only values on `[1, ∞)` enter). -/
+@[dlmf 27.5.E6]
+theorem moebius_inversion_floor (F G : ℝ → ℂ) :
     (∀ x : ℝ, 1 ≤ x → G x = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, F (x / n)) ↔
       ∀ x : ℝ, 1 ≤ x → F x = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℂ) * G (x / n) := by
   have hdiv : ∀ x : ℝ, 1 ≤ x → ∀ n ∈ Icc 1 ⌊x⌋₊, 1 ≤ x / n ∧ ⌊x / n⌋₊ = ⌊x⌋₊ / n := by
@@ -292,14 +281,6 @@ private lemma moebius_inversion_floor_iff (F G : ℝ → ℂ) :
       refine sum_congr rfl fun y hy ↦ ?_
       rw [(Nat.mem_divisorsAntidiagonal.mp hy).1]
     rw [sum_congr rfl e2, hfin x G hx]
-
-/-- DLMF 27.5.6: `G(x) = ∑_{n≤x} F(x/n) ⟺ F(x) = ∑_{n≤x} μ(n) G(x/n)`, for all `x ≥ 1`
-(for `x ≥ 1` and `n ≤ x` only values on `[1, ∞)` enter). -/
-@[dlmf 27.5.E6]
-theorem moebius_inversion_floor (F G : ℝ → ℂ) :
-    (∀ x : ℝ, 1 ≤ x → G x = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, F (x / n)) ↔
-      ∀ x : ℝ, 1 ≤ x → F x = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℂ) * G (x / n) :=
-  moebius_inversion_floor_iff F G
 
 /-- Reindex a sum over `ℕ+` by `n ↦ n + 1`. -/
 theorem hasSum_pnat_iff_succPNat {g : ℕ+ → ℂ} {a : ℂ} :
@@ -401,8 +382,11 @@ private lemma natCast_cpow_ne_zero_of_pos {n : ℕ} (hn : 0 < n) (s : ℂ) : (n 
   rw [h, norm_zero] at this
   exact (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _).ne this
 
-/-- DLMF 27.5.7, forward direction (proof). -/
-private lemma hasSum_moebius_inversion_series (F G : ℝ → ℂ) (s : ℂ)
+/-- DLMF 27.5.7, forward direction: if `G(x) = ∑_{m≥1} F(mx)/m^s` for all `x > 0`, with
+`∑_n d(n) |F(nx)| n^{-ℜs} < ∞` (so that the double series converges absolutely), then
+`F(x) = ∑_{m≥1} μ(m) G(mx)/m^s`. -/
+@[dlmf 27.5.E7]
+theorem moebius_inversion_series (F G : ℝ → ℂ) (s : ℂ)
     (hF : ∀ x : ℝ, 0 < x →
       Summable fun n : ℕ ↦ (σ 0 (n + 1) : ℝ) * ‖F ((n + 1) * x)‖ / (n + 1 : ℝ) ^ s.re)
     (hG : ∀ x : ℝ, 0 < x →
@@ -439,8 +423,10 @@ private lemma hasSum_moebius_inversion_series (F G : ℝ → ℂ) (s : ℂ)
   convert h1 using 2 with m
   simp
 
-/-- DLMF 27.5.7, backward direction (proof). -/
-private lemma hasSum_moebius_inversion_series_symm (F G : ℝ → ℂ) (s : ℂ)
+/-- DLMF 27.5.7, backward direction: if `F(x) = ∑_{m≥1} μ(m) G(mx)/m^s` for all `x > 0`, with
+`∑_n d(n) |G(nx)| n^{-ℜs} < ∞`, then `G(x) = ∑_{m≥1} F(mx)/m^s`. -/
+@[dlmf 27.5.E7]
+theorem moebius_inversion_series_symm (F G : ℝ → ℂ) (s : ℂ)
     (hG : ∀ x : ℝ, 0 < x →
       Summable fun n : ℕ ↦ (σ 0 (n + 1) : ℝ) * ‖G ((n + 1) * x)‖ / (n + 1 : ℝ) ^ s.re)
     (hF : ∀ x : ℝ, 0 < x →
@@ -476,31 +462,6 @@ private lemma hasSum_moebius_inversion_series_symm (F G : ℝ → ℂ) (s : ℂ)
   rw [hTG, hasSum_pnat_iff_succPNat] at h1
   convert h1 using 2 with m
   simp
-
-/-- DLMF 27.5.7, forward direction: if `G(x) = ∑_{m≥1} F(mx)/m^s` for all `x > 0`, with
-`∑_n d(n) |F(nx)| n^{-ℜs} < ∞` (so that the double series converges absolutely), then
-`F(x) = ∑_{m≥1} μ(m) G(mx)/m^s`. -/
-@[dlmf 27.5.E7]
-theorem moebius_inversion_series (F G : ℝ → ℂ) (s : ℂ)
-    (hF : ∀ x : ℝ, 0 < x →
-      Summable fun n : ℕ ↦ (σ 0 (n + 1) : ℝ) * ‖F ((n + 1) * x)‖ / (n + 1 : ℝ) ^ s.re)
-    (hG : ∀ x : ℝ, 0 < x →
-      HasSum (fun m : ℕ ↦ F ((m + 1) * x) / ((m + 1 : ℕ) : ℂ) ^ s) (G x)) :
-    ∀ x : ℝ, 0 < x →
-      HasSum (fun m : ℕ ↦ (μ (m + 1) : ℂ) * G ((m + 1) * x) / ((m + 1 : ℕ) : ℂ) ^ s) (F x) :=
-  hasSum_moebius_inversion_series F G s hF hG
-
-/-- DLMF 27.5.7, backward direction: if `F(x) = ∑_{m≥1} μ(m) G(mx)/m^s` for all `x > 0`, with
-`∑_n d(n) |G(nx)| n^{-ℜs} < ∞`, then `G(x) = ∑_{m≥1} F(mx)/m^s`. -/
-@[dlmf 27.5.E7]
-theorem moebius_inversion_series_symm (F G : ℝ → ℂ) (s : ℂ)
-    (hG : ∀ x : ℝ, 0 < x →
-      Summable fun n : ℕ ↦ (σ 0 (n + 1) : ℝ) * ‖G ((n + 1) * x)‖ / (n + 1 : ℝ) ^ s.re)
-    (hF : ∀ x : ℝ, 0 < x →
-      HasSum (fun m : ℕ ↦ (μ (m + 1) : ℂ) * G ((m + 1) * x) / ((m + 1 : ℕ) : ℂ) ^ s) (F x)) :
-    ∀ x : ℝ, 0 < x →
-      HasSum (fun m : ℕ ↦ F ((m + 1) * x) / ((m + 1 : ℕ) : ℂ) ^ s) (G x) :=
-  hasSum_moebius_inversion_series_symm F G s hG hF
 
 /-- DLMF 27.5.8, multiplicative Möbius inversion:
 `g(n) = ∏_{d∣n} f(d) ⟺ f(n) = ∏_{d∣n} g(n/d)^{μ(d)}`, for nonvanishing `f`, `g`. -/

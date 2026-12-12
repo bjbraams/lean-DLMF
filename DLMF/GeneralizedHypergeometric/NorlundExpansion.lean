@@ -32,16 +32,20 @@ open scoped ENNReal Nat NNReal Topology
 
 namespace DLMF.Hypergeometric
 
+/-- Pochhammer quotient defining the Nørlund moments. -/
 private def norlundMoment (A B : Multiset ℂ) (n : ℕ) : ℂ :=
   pochhammerProduct A n / pochhammerProduct B n
 
+/-- Nørlund coefficient given by a truncated hypergeometric series. -/
 private def norlundCoeff (a : ℂ) (A B : Multiset ℂ) (ζ : ℂ) (k : ℕ) : ℂ :=
   pochhammer a k / k.factorial * generalizedHypergeometricTruncated k ((-k : ℂ) ::ₘ A) B ζ
 
+/-- Double summand in the Nørlund generating series. -/
 private def norlundDouble (a : ℂ) (A B : Multiset ℂ) (ζ t : ℂ) (kn : ℕ × ℕ) : ℂ :=
   norlundMoment A B kn.2 * (-ζ) ^ kn.2 * (kn.1.choose kn.2 : ℂ) *
     (pochhammer a kn.1 / kn.1.factorial) * t ^ kn.1
 
+/-- Multiplication formula for Nørlund moments. -/
 private theorem norlundMoment_mul (a : ℂ) (A B : Multiset ℂ) (n : ℕ) :
     norlundMoment A B n * (pochhammer a n / n.factorial) =
       generalizedHypergeometricCoeff (a ::ₘ A) B n := by
@@ -49,6 +53,7 @@ private theorem norlundMoment_mul (a : ℂ) (A B : Multiset ℂ) (n : ℕ) :
     Multiset.prod_cons, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- Identify the moment with a hypergeometric coefficient. -/
 private theorem norlundMoment_eq_coeff_one (A B : Multiset ℂ) (n : ℕ) :
     norlundMoment A B n = generalizedHypergeometricCoeff (1 ::ₘ A) B n := by
   have h (m : ℕ) : pochhammer 1 m = m.factorial := by
@@ -57,6 +62,7 @@ private theorem norlundMoment_eq_coeff_one (A B : Multiset ℂ) (n : ℕ) :
     | succ m ih => rw [pochhammer_succ, ih, Nat.factorial_succ]; push_cast; ring
   rw [← norlundMoment_mul, h, div_self (Nat.cast_ne_zero.mpr n.factorial_ne_zero), mul_one]
 
+/-- Expand a Nørlund coefficient multiplied by a power. -/
 private theorem norlundCoeff_mul_pow (a : ℂ) (A B : Multiset ℂ) (ζ t : ℂ) (k : ℕ) :
     norlundCoeff a A B ζ k * t ^ k =
       ∑ n ∈ Finset.range (k + 1), norlundDouble a A B ζ t (k, n) := by
@@ -70,6 +76,7 @@ private theorem norlundCoeff_mul_pow (a : ℂ) (A B : Multiset ℂ) (ζ t : ℂ)
   rw [neg_pow ζ]
   field_simp [Nat.cast_ne_zero.mpr n.factorial_ne_zero]
 
+/-- The double summand vanishes outside its triangular range. -/
 private theorem norlundDouble_eq_zero {a ζ t : ℂ} {A B : Multiset ℂ} {k n : ℕ}
     (h : k < n) : norlundDouble a A B ζ t (k, n) = 0 := by
   simp [norlundDouble, Nat.choose_eq_zero_of_lt h]
@@ -157,6 +164,7 @@ private theorem hasSum_norlundDouble_col (a : ℂ) (A B : Multiset ℂ) (ζ : �
       cpow_natCast, div_pow, mul_pow, ← norlundMoment_mul]
     ring
 
+/-- Generating function of the Nørlund coefficients. -/
 private def norlundGenerating (a : ℂ) (A B : Multiset ℂ) (ζ t : ℂ) : ℂ :=
   (1 - t) ^ (-a) * generalizedHypergeometric (a ::ₘ A) B (-ζ * t / (1 - t))
 
@@ -219,6 +227,7 @@ private theorem mem_cutPlane_norlund_argument {ζ t : ℂ} (hζ : ‖ζ - 1‖ <
     _ ≤ ‖v - ζ‖ := mul_le_of_le_one_left (norm_nonneg _) ht.le
     _ < ‖v‖ := hbound
 
+/-- Analyticity of the Nørlund generating function. -/
 private theorem analyticOnNhd_norlundGenerating (a : ℂ) {A B : Multiset ℂ}
     (hcard : A.card = B.card) {ζ : ℂ} (hζ : ‖ζ - 1‖ < 1) :
     AnalyticOnNhd ℂ (norlundGenerating a A B ζ) (Metric.ball 0 1) := by

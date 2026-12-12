@@ -98,7 +98,7 @@ def IsPlaneArray (n : ℕ) (a : ℕ → ℕ → ℕ) : Prop :=
     ∑ᶠ ij : ℕ × ℕ, Function.uncurry a ij = n
 
 /-- Arrays are antitone in both indices. -/
-private lemma planeArray_antitone {a : ℕ → ℕ → ℕ} (h1 : ∀ i j, a (i + 1) j ≤ a i j)
+private lemma antitone_planeArray {a : ℕ → ℕ → ℕ} (h1 : ∀ i j, a (i + 1) j ≤ a i j)
     (h2 : ∀ i j, a i (j + 1) ≤ a i j) {i i' j j' : ℕ} (hi : i ≤ i') (hj : j ≤ j') :
     a i' j' ≤ a i j := by
   have hA : ∀ j, Antitone fun i => a i j := fun j => antitone_nat_of_succ_le fun i => h1 i j
@@ -120,7 +120,7 @@ private lemma planeArray_bound {n : ℕ} {a : ℕ → ℕ → ℕ} (ha : IsPlane
     simp only [Function.uncurry_apply_pair] at this
     have hge : ∑ i' ∈ range (i + 1), 1 ≤ ∑ i' ∈ range (i + 1), Function.uncurry a (i', j) :=
       sum_le_sum fun i' hi' => by
-        have := planeArray_antitone h1 h2 (i := i') (i' := i) (j := j) (j' := j)
+        have := antitone_planeArray h1 h2 (i := i') (i' := i) (j := j) (j' := j)
           (by simp at hi'; omega) le_rfl
         simp only [Function.uncurry_apply_pair]; omega
     simp only [Function.uncurry_apply_pair, sum_const, card_range, smul_eq_mul, mul_one] at hge
@@ -130,7 +130,7 @@ private lemma planeArray_bound {n : ℕ} {a : ℕ → ℕ → ℕ} (ha : IsPlane
     simp only [Function.uncurry_apply_pair] at this
     have hge : ∑ j' ∈ range (j + 1), 1 ≤ ∑ j' ∈ range (j + 1), Function.uncurry a (i, j') :=
       sum_le_sum fun j' hj' => by
-        have := planeArray_antitone h1 h2 (i := i) (i' := i) (j := j') (j' := j) le_rfl
+        have := antitone_planeArray h1 h2 (i := i) (i' := i) (j := j') (j' := j) le_rfl
           (by simp at hj'; omega)
         simp only [Function.uncurry_apply_pair]; omega
     simp only [Function.uncurry_apply_pair, sum_const, card_range, smul_eq_mul, mul_one] at hge
@@ -203,7 +203,7 @@ private lemma arrayToPlanePartition_mem {n : ℕ} {a : ℕ → ℕ → ℕ} (ha 
     simp only [mem_planeBox] at hy
     simp only [arrayToPlanePartition, mem_filter, mem_planeBox]
     refine ⟨⟨hy.1, by omega, hy.2.2.1, by omega, hy.2.2.2.2.1, by omega⟩, ?_⟩
-    have := planeArray_antitone ha.1 ha.2.1 (i := h' - 1) (i' := h - 1) (j := k' - 1) (j' := k - 1)
+    have := antitone_planeArray ha.1 ha.2.1 (i := h' - 1) (i' := h - 1) (j := k' - 1) (j' := k - 1)
       (by omega) (by omega)
     omega
   · rw [card_eq_sum_card_planeColumn (π := arrayToPlanePartition n a) (r := n) (s := n) (t := n)
@@ -275,8 +275,8 @@ theorem planePartitionCount_eq_card_arrays (n : ℕ) :
       have := mem_planeBox.mp (hsub hj'.2)
       simp only [coe_product, coe_range, Set.mem_prod, Set.mem_Iio]
       omega
-    refine ⟨fun i j => card_planeColumn_antitone hπ (by omega) (by omega) (by omega) le_rfl,
-      fun i j => card_planeColumn_antitone hπ (by omega) le_rfl (by omega) (by omega),
+    refine ⟨fun i j => antitone_card_planeColumn hπ (by omega) (by omega) (by omega) le_rfl,
+      fun i j => antitone_card_planeColumn hπ (by omega) le_rfl (by omega) (by omega),
       (finite_toSet _).subset hsupp, ?_⟩
     rw [finsum_eq_sum_of_support_subset _ hsupp, sum_product]
     refine Eq.trans ?_ hcard

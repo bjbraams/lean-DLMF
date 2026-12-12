@@ -86,7 +86,7 @@ theorem KummerZeros.realKummerM_zero (a b : ℝ) : KummerZeros.realKummerM a b 0
     simp [KummerZeros.realKummerM, kummerM_zero]
 
 /-- `d/dx M(a,b,x) = (a/b) M(a+1,b+1,x)` on the real line. -/
-theorem KummerZeros.realKummerM_hasDerivAt {a b : ℝ} (hb : ∀ k : ℕ, (b : ℂ) ≠ -k) (x : ℝ) :
+theorem KummerZeros.hasDerivAt_realKummerM {a b : ℝ} (hb : ∀ k : ℕ, (b : ℂ) ≠ -k) (x : ℝ) :
     HasDerivAt (KummerZeros.realKummerM a b) (a / b * KummerZeros.realKummerM (a + 1) (b + 1) x) x
         := by
   have h := (hasDerivAt_kummerM_shift (a := (a : ℂ)) hb (x : ℂ)).real_of_complex
@@ -163,7 +163,7 @@ theorem KummerZeros.realKummerM_signedZeroPattern (n : ℕ) : ∀ a b : ℝ, 0 <
     have ha : a < 0 := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
     exact KummerZeros.hasSignedZeroPattern_succ (div_neg_of_neg_of_pos ha hb) (Or.inr hb)
         (KummerZeros.realKummerM_zero a b)
-      (KummerZeros.realKummerM_hasDerivAt (KummerZeros.not_neg_nat hb))
+      (KummerZeros.hasDerivAt_realKummerM (KummerZeros.not_neg_nat hb))
       (fun x hx hg => KummerZeros.realKummerM_ode (KummerZeros.not_neg_nat hb) ha.ne hg)
       (ih (a + 1) (b + 1) (by linarith) (by linarith) (by linarith))
 
@@ -200,7 +200,7 @@ theorem KummerZeros.realKummerM_signedZeroPattern_neg_b (n : ℕ) : ∀ a b : �
           KummerZeros.realKummerM_one_le (by linarith) (by linarith) hx
     exact KummerZeros.hasSignedZeroPattern_succ (div_neg_of_pos_of_neg ha hb2) (Or.inl rfl)
         (KummerZeros.realKummerM_zero a b)
-      (KummerZeros.realKummerM_hasDerivAt hbn) (fun x hx hg0 => KummerZeros.realKummerM_ode hbn
+      (KummerZeros.hasDerivAt_realKummerM hbn) (fun x hx hg0 => KummerZeros.realKummerM_ode hbn
           ha.ne' hg0) hg
   | succ n ih =>
     intro a b ha hb1 hb2
@@ -213,12 +213,12 @@ theorem KummerZeros.realKummerM_signedZeroPattern_neg_b (n : ℕ) : ∀ a b : �
     · rw [h] at hg
       have := KummerZeros.hasSignedZeroPattern_succ hab (Or.inl rfl) (KummerZeros.realKummerM_zero a
           b)
-          (KummerZeros.realKummerM_hasDerivAt hbn)
+          (KummerZeros.hasDerivAt_realKummerM hbn)
         (fun x hx hg0 => KummerZeros.realKummerM_ode hbn ha.ne' hg0) hg
       rwa [show (n + 1 + 1) % 2 = 0 + 1 by omega]
     · rw [h] at hg
       have := KummerZeros.step_down hab (by linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)])
-        (KummerZeros.realKummerM_hasDerivAt hbn) (fun x hx hg0 => KummerZeros.realKummerM_ode hbn
+        (KummerZeros.hasDerivAt_realKummerM hbn) (fun x hx hg0 => KummerZeros.realKummerM_ode hbn
             ha.ne' hg0) hg
       rwa [show (n + 1 + 1) % 2 = 0 by omega]
 
@@ -271,7 +271,7 @@ theorem KummerZeros.realKummerM_signedZeroPattern_both (m : ℕ) : ∀ a b : ℝ
       (by rw [hn]; linarith [Int.le_ceil (-a)]) (by rw [hn]; linarith [Int.ceil_lt_add_one (-a)])
     exact KummerZeros.hasSignedZeroPattern_of_pos_div (div_pos_of_neg_of_neg ha hb2) hb2
         (KummerZeros.realKummerM_zero a b)
-      (KummerZeros.realKummerM_hasDerivAt hbn) (fun x hx hg0 => KummerZeros.realKummerM_ode hbn
+      (KummerZeros.hasDerivAt_realKummerM hbn) (fun x hx hg0 => KummerZeros.realKummerM_ode hbn
           ha.ne hg0) hg
   | succ m ih =>
     intro a b hb1 hb2 ha
@@ -286,7 +286,7 @@ theorem KummerZeros.realKummerM_signedZeroPattern_both (m : ℕ) : ∀ a b : ℝ
       rw [show -(a + 1) = -a - 1 by ring, Int.ceil_sub_one]
     rw [hceil, show (⌈-a⌉ - 1).toNat - (m + 1) = ⌈-a⌉.toNat - (m + 1 + 1) by omega] at hg
     exact KummerZeros.hasSignedZeroPattern_of_pos_div (div_pos_of_neg_of_neg ha0 hb0) hb0
-      (KummerZeros.realKummerM_zero a b) (KummerZeros.realKummerM_hasDerivAt hbn)
+      (KummerZeros.realKummerM_zero a b) (KummerZeros.hasDerivAt_realKummerM hbn)
       (fun x hx hg0 => KummerZeros.realKummerM_ode hbn ha0.ne hg0) hg
 
 /-- Sign-pattern data for noninteger `a ∈ (-(p+1), -p)` and noninteger `b` with
@@ -315,7 +315,7 @@ theorem KummerZeros.realKummerM_signedZeroPattern_swap (p : ℕ) : ∀ a b : ℝ
     rw [hcount] at hg
     exact KummerZeros.hasSignedZeroPattern_of_pos_div (div_pos_of_neg_of_neg ha2 (by linarith)) (by
         linarith)
-      (KummerZeros.realKummerM_zero a b) (KummerZeros.realKummerM_hasDerivAt hbn)
+      (KummerZeros.realKummerM_zero a b) (KummerZeros.hasDerivAt_realKummerM hbn)
       (fun x hx hg0 => KummerZeros.realKummerM_ode hbn ha2.ne hg0) hg
   | succ p ih =>
     intro a b ha1 ha2 hbi hcb
@@ -333,7 +333,7 @@ theorem KummerZeros.realKummerM_signedZeroPattern_swap (p : ℕ) : ∀ a b : ℝ
     rw [hceil, show ⌈-b⌉ - 1 - ((p : ℤ) + 1) = ⌈-b⌉ - ((p : ℤ) + 1 + 1) by ring] at hg
     have ha0 : a < 0 := by linarith
     exact KummerZeros.hasSignedZeroPattern_of_pos_div (div_pos_of_neg_of_neg ha0 hb) hb
-      (KummerZeros.realKummerM_zero a b) (KummerZeros.realKummerM_hasDerivAt hbn)
+      (KummerZeros.realKummerM_zero a b) (KummerZeros.hasDerivAt_realKummerM hbn)
       (fun x hx hg0 => KummerZeros.realKummerM_ode hbn ha0.ne hg0) hg
 
 /- The old 13.9.3–4 statements were false at `a = 0`; 13.9.5 omitted `a,b < 0`. -/
@@ -528,7 +528,7 @@ theorem kummerM_posZeros_ceil_swap_ne :
       norm_num [KummerZeros.realKummerM, kummerM_of_zero_param]
   have hQ := KummerZeros.hasSignedZeroPattern_of_pos_div (a := -1) (b := -3 / 2) (by norm_num) (by
       norm_num)
-    (KummerZeros.realKummerM_zero _ _) (KummerZeros.realKummerM_hasDerivAt hbn)
+    (KummerZeros.realKummerM_zero _ _) (KummerZeros.hasDerivAt_realKummerM hbn)
     (fun x hx hg0 => KummerZeros.realKummerM_ode hbn (by norm_num) hg0) hg
   rw [KummerZeros.posZeros_eq hbn, KummerZeros.signedZeroPattern_encard hQ]
   have h1 : ⌈-(-3 / 2 : ℝ)⌉ = 2 := by rw [Int.ceil_eq_iff]; norm_num

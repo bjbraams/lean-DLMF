@@ -55,6 +55,7 @@ theorem exists_meijer_list_norm_bound_filter {ι τ : Type*} {l : Filter τ}
         exact mul_le_mul ht htL (norm_nonneg _) (by positivity)
       _ = _ := by ring
 
+/-- A finite product combines individual polynomial bounds with one common factor per entry. -/
 private theorem exists_meijer_list_norm_bound {ι : Type*} {l : Filter ℝ}
     (L : List ι) (F : ι → ℝ → ℂ) (G : ℝ → ℝ)
     (hG : ∀ᶠ t in l, 0 ≤ G t)
@@ -111,6 +112,7 @@ private theorem exists_gamma_meijer_vertical_bound (a : ℂ) {d : ℝ} (hd : |d|
     apply Complex.ext <;> simp
   simpa only [he, habs] using h'
 
+/-- Reciprocal Gamma grows at most polynomially times exp(π|t|/2) along a vertical line. -/
 private theorem exists_inv_gamma_meijer_vertical_bound (a : ℂ) {d : ℝ} (hd : |d| = 1) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ t : ℝ in atTop,
       ‖(Gamma (a + I * (d * t : ℝ)))⁻¹‖ ≤ C * (1 + |t|) ^ K * Real.exp (π * |t|/2) := by
@@ -216,6 +218,7 @@ private theorem exists_gamma_meijer_horizontal_ratio_bound (a b : ℂ) :
   exact (h t ht).trans (mul_le_mul_of_nonneg_right
     (mul_le_mul (by linarith) hx (Real.rpow_nonneg hn _) (by positivity)) (norm_nonneg _))
 
+/-- A fixed horizontal shift costs at most a polynomial relative to real Gamma. -/
 private theorem exists_gamma_meijer_horizontal_bound (a : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ t : ℝ in atTop,
       ‖Gamma (t + a)‖ ≤ C * (1 + |t|) ^ K * Real.Gamma t := by
@@ -225,6 +228,7 @@ private theorem exists_gamma_meijer_horizontal_bound (a : ℂ) :
   simpa only [add_zero, Complex.Gamma_ofReal,
     Complex.norm_of_nonneg (Real.Gamma_pos_of_pos ht₀).le] using ht
 
+/-- A shifted reciprocal Gamma is bounded by a polynomial times reciprocal real Gamma. -/
 private theorem exists_inv_gamma_meijer_horizontal_bound (a : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ t : ℝ in atTop,
       ‖(Gamma (t + a))⁻¹‖ ≤ C * (1 + |t|) ^ K * (Real.Gamma t)⁻¹ := by
@@ -241,6 +245,7 @@ private theorem exists_inv_gamma_meijer_horizontal_bound (a : ℂ) :
     exact htΓ.not_ge ht
   exact (div_le_div_iff₀ hp htΓ).mpr (by simpa using ht)
 
+/-- Reflection bounds a horizontal Gamma factor by a polynomial times reciprocal real Gamma. -/
 private theorem exists_gamma_meijer_reflected_horizontal_bound (a : ℂ) (ha : a.im ≠ 0) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ t : ℝ in atTop,
       ‖Gamma (a - t)‖ ≤ C * (1 + |t|) ^ K * (Real.Gamma t)⁻¹ := by
@@ -263,6 +268,7 @@ private theorem exists_gamma_meijer_reflected_horizontal_bound (a : ℂ) (ha : a
         (by positivity)
     _ = _ := by ring
 
+/-- Reflection bounds a horizontal reciprocal factor by a polynomial times real Gamma. -/
 private theorem exists_inv_gamma_meijer_reflected_horizontal_bound (a : ℂ) :
     ∃ C > 0, ∃ K : ℕ, ∀ᶠ t : ℝ in atTop,
       ‖(Gamma (a - t))⁻¹‖ ≤ C * (1 + |t|) ^ K * Real.Gamma t := by
@@ -531,7 +537,7 @@ private theorem integrable_meijer_of_affine_tails {P : MeijerGParameters} {L : M
 
 /-- All three geometric contour classes converge in the exact sufficient regions stated by DLMF. -/
 @[dlmf 16.17]
-theorem meijerG_contour_integrable {P : MeijerGParameters} {L : MeijerGContour} {w : ℂ}
+theorem integrable_meijerG_contour {P : MeijerGParameters} {L : MeijerGContour} {w : ℂ}
     (hL : L.Admissible P) (hw : MeijerGContourRegion P L.kind w) :
     Integrable (fun t : ℝ => deriv L.path t * meijerGKernelLog P w (L.path t)) := by
   obtain ⟨hP, ⟨T, _, u, v, hgeom⟩, havoid, _⟩ := hL

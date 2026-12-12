@@ -902,6 +902,7 @@ theorem integral_cos_deriv_mathieuMe_mul {ν : ℝ} (hν : ∀ k : ℤ, (k : ℝ
       (-1 : ℂ) ^ m * I * h * mathieuAlpha1 ν m h * modMathieuD1 ν (ν + 2 * m + 1) z h := by
   sorry
 
+/-- Continuity of the first modified Mathieu kernel on real arguments. -/
 private lemma continuous_modMathieuD1_ofReal (ν μ h : ℝ) (hh : h ≠ 0) :
     Continuous (fun z => modMathieuD1 ν μ z h) := by
   have a3 := (continuous_modMathieuM_ofReal (j := 3) (by norm_num) (by norm_num) ν hh).2

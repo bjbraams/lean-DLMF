@@ -69,9 +69,11 @@ theorem starConvex_realGapDomain {l r c : ℝ} (hc : c ∈ Ioo l r) :
 /-- The imaginary part along the upward vertical line. -/
 @[simp] theorem betaVertical_im (c y : ℝ) : (betaVertical c y).im = y := by simp [betaVertical]
 
+/-- The real coordinate bounds the norm of every point on the vertical line from below. -/
 private theorem le_norm_betaVertical (c y : ℝ) : c ≤ ‖betaVertical c y‖ := by
   simpa only [betaVertical_re] using re_le_norm (betaVertical c y)
 
+/-- The vertical contour lies in the domain with a real gap. -/
 private theorem betaVertical_mem_realGapDomain {l r c : ℝ} (hc : c ∈ Ioo l r) (y : ℝ) :
     betaVertical c y ∈ realGapDomain l r := Or.inr (by simpa only [betaVertical_re] using hc)
 
@@ -83,11 +85,13 @@ theorem hasDerivAt_betaVertical (c y : ℝ) : HasDerivAt (betaVertical c) I y :=
 /-- The straight segment from `z` to `w`, with real parameter in `[0,1]`. -/
 @[expose] def betaSegment (z w : ℂ) (t : ℝ) : ℂ := z + (t : ℂ) * (w - z)
 
+/-- The left endpoint of the affine segment is its starting point. -/
 @[simp] private theorem betaSegment_zero (z w : ℂ) : betaSegment z w 0 = z := by simp [betaSegment]
 
 /-- The right endpoint of the affine segment. -/
 @[simp] theorem betaSegment_one (z w : ℂ) : betaSegment z w 1 = w := by simp [betaSegment]
 
+/-- The velocity of the segment is the difference of its endpoints. -/
 private theorem hasDerivAt_betaSegment (z w : ℂ) (t : ℝ) :
     HasDerivAt (betaSegment z w) (w - z) t := by
   have H := ((Complex.ofRealCLM.hasDerivAt (x := t)).mul_const (w - z)).const_add z
@@ -109,14 +113,17 @@ theorem betaSegment_im (z w : ℂ) (t : ℝ) :
   simp only [betaSegment, add_im, mul_im, ofReal_re, ofReal_im, zero_mul, add_zero, sub_im]
   ring
 
+/-- Real part of a point on the connecting segment. -/
 private theorem betaSegment_re (z w : ℂ) (t : ℝ) :
     (betaSegment z w t).re = (1 - t) * z.re + t * w.re := by
   simp only [betaSegment, add_re, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, sub_re]
   ring
 
+/-- Vertical endpoint of the connector at a height proportional to the radius. -/
 private def betaConnectorEndpoint (c d : ℝ) (z : ℂ) : ℂ :=
   betaVertical c (d * ‖z‖)
 
+/-- Length bound for the connecting segment. -/
 private theorem norm_betaConnector_length_le {c d : ℝ} (hd : |d| = 1) {z : ℂ} (hc : |c| ≤ ‖z‖) :
     ‖betaConnectorEndpoint c d z - z‖ ≤ 3 * ‖z‖ := by
   have H := norm_sub_le (betaConnectorEndpoint c d z) z
@@ -126,6 +133,7 @@ private theorem norm_betaConnector_length_le {c d : ℝ} (hd : |d| = 1) {z : ℂ
     abs_mul, hd, one_mul, abs_of_nonneg (norm_nonneg z)] at H'
   linarith
 
+/-- The connector stays in the domain with a real gap. -/
 private theorem betaConnector_mem_realGapDomain {l r c d : ℝ} (hd : |d| = 1) {z : ℂ}
     (hz : 0 < d * z.im) :
     MapsTo (betaSegment z (betaConnectorEndpoint c d z)) (Icc 0 1) (realGapDomain l r) := by
@@ -147,6 +155,7 @@ private theorem betaConnector_mem_realGapDomain {l r c d : ℝ} (hd : |d| = 1) {
   rw [h, mul_zero] at he
   exact hPos.ne' he.symm
 
+/-- Lower bound for the distance of the connector from zero. -/
 private theorem norm_betaConnector_point_ge {c d : ℝ} (hd : |d| = 1) {z : ℂ}
     (hz : 0 < d * z.im) (hc : |c| ≤ ‖z‖) {t : ℝ} (ht : t ∈ Icc 0 1) :
     ‖z‖ / 4 ≤ ‖betaSegment z (betaConnectorEndpoint c d z) t‖ := by
@@ -171,6 +180,7 @@ private theorem norm_betaConnector_point_ge {c d : ℝ} (hd : |d| = 1) {z : ℂ}
       _ = |u.im| := by rw [abs_mul, hd, one_mul]
       _ ≤ _ := abs_im_le_norm _
 
+/-- Limit of a primitive difference along the connector. -/
 private theorem tendsto_primitive_connector {f P : ℂ → ℂ} {l r c d α C : ℝ} {K : Filter ℝ}
     {z : ℝ → ℂ} (hd : |d| = 1) (hα : 0 < α) (hC : 0 ≤ C)
     (hF : ContinuousOn f (realGapDomain l r))
@@ -207,6 +217,7 @@ private theorem tendsto_primitive_connector {f P : ℂ → ℂ} {l r c d α C : 
     simpa only [uIcc_of_le zero_le_one] using uIoc_subset_uIcc ht
   exact mul_le_mul (hBound t ht') hW (norm_nonneg _) (by positivity)
 
+/-- Limit of the primitive difference on a vertical line. -/
 private theorem tendsto_primitive_vertical_difference {f P : ℂ → ℂ} {l r c : ℝ} {K : Filter
   ℝ} [K.IsCountablyGenerated]
     {zL zR : ℝ → ℂ} (hc : c ∈ Ioo l r)
@@ -247,18 +258,21 @@ private theorem tendsto_primitive_vertical_difference {f P : ℂ → ℂ} {l r c
 @[expose] def gammaRawScale (p q η : ℝ) : ℂ :=
   exp (-(p : ℂ) * η) * (η : ℂ) ^ (q : ℂ)
 
+/-- Analyticity of the numerator of the unscaled beta kernel. -/
 private theorem analyticAt_betaRawNumerator {p q : ℝ} {s : ℂ}
     (hs : s ∈ slitPlane) (hs' : 1 - s ∈ slitPlane) :
     AnalyticAt ℂ (fun u : ℂ => u ^ (-(p : ℂ)) * (1 - u) ^ (-(q : ℂ))) s :=
   (analyticAt_id.cpow analyticAt_const hs).fun_mul
     ((analyticAt_const.fun_sub analyticAt_id).cpow analyticAt_const hs')
 
+/-- Analyticity of the unscaled beta kernel. -/
 private theorem analyticAt_betaRawKernel {p q x : ℝ} {s : ℂ}
     (hs : s ∈ slitPlane) (hs' : 1 - s ∈ slitPlane) (hx : s ≠ (x : ℂ)) :
     AnalyticAt ℂ (betaRawKernel p q x) s :=
   (analyticAt_betaRawNumerator hs hs').fun_div (analyticAt_id.fun_sub analyticAt_const)
     (sub_ne_zero.mpr hx)
 
+/-- Analyticity of the unscaled gamma kernel. -/
 private theorem analyticAt_gammaRawKernel {p q η : ℝ} {s : ℂ}
     (hs : s ∈ slitPlane) (hη : s ≠ (η : ℂ)) :
     AnalyticAt ℂ (gammaRawKernel p q η) s :=
@@ -266,9 +280,11 @@ private theorem analyticAt_gammaRawKernel {p q η : ℝ} {s : ℂ}
     (analyticAt_id.cpow analyticAt_const hs)).fun_div (analyticAt_id.fun_sub analyticAt_const)
     (sub_ne_zero.mpr hη)
 
+/-- Norm formula for a complex power with negative real exponent. -/
 private theorem norm_cpow_neg_real (s : ℂ) (p : ℝ) : ‖s ^ (-(p : ℂ))‖ = ‖s‖ ^ (-p) := by
   rw [← ofReal_neg, norm_cpow_real]
 
+/-- Upper bound on the unscaled beta kernel. -/
 private theorem norm_betaRawKernel_le {p q x d : ℝ} {s : ℂ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     (hd : 0 < d) (h₁ : d ≤ ‖s‖) (h₂ : d ≤ ‖1 - s‖) (h₃ : d ≤ ‖s - (x : ℂ)‖) :
     ‖betaRawKernel p q x s‖ ≤ d ^ (-(p + q + 1)) := by
@@ -285,6 +301,7 @@ private theorem norm_betaRawKernel_le {p q x d : ℝ} {s : ℂ} (hp : 0 ≤ p) (
       congr 1
       ring
 
+/-- Upper bound on the unscaled gamma kernel. -/
 private theorem norm_gammaRawKernel_le {p q η c d : ℝ} {s : ℂ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     (hd : 0 < d) (hc : s.re ≤ c) (h₁ : d ≤ ‖s‖) (h₂ : d ≤ ‖s - (η : ℂ)‖) :
     ‖gammaRawKernel p q η s‖ ≤ Real.exp (p * c) * d ^ (-(q + 1)) := by
@@ -302,6 +319,7 @@ private theorem norm_gammaRawKernel_le {p q η c d : ℝ} {s : ℂ} (hp : 0 ≤ 
       congr 2
       ring
 
+/-- Estimate the vertical coordinate norm from its components. -/
 private theorem norm_betaVertical_le_of_parts {d y : ℝ} {s : ℂ}
     (hd : 0 ≤ d) (h₁ : d ≤ |s.re|) (h₂ : |s.im| = |y|) :
     ‖betaVertical d y‖ ≤ ‖s‖ := by
@@ -310,6 +328,7 @@ private theorem norm_betaVertical_le_of_parts {d y : ℝ} {s : ℂ}
   rw [← sq_abs s.re, ← sq_abs s.im, h₂, sq_abs y]
   gcongr
 
+/-- Integrability of the unscaled beta kernel along a vertical line. -/
 private theorem integrable_betaRawKernel_vertical {p q x c : ℝ} (hp : 0 < p) (hq : 0 < q)
     (hc : c ∈ Ioo (0 : ℝ) 1) (hxc : c ≠ x) :
     Integrable (fun y : ℝ => betaRawKernel p q x (betaVertical c y)) := by
@@ -336,6 +355,7 @@ private theorem integrable_betaRawKernel_vertical {p q x c : ℝ} (hp : 0 < p) (
       (norm_betaVertical_le_of_parts hd.le H₂ (by simp))
       (norm_betaVertical_le_of_parts hd.le H₃ (by simp))
 
+/-- Decay of the beta integral along horizontal segments. -/
 private theorem tendsto_integral_betaRawKernel_horizontal {p q x c d : ℝ}
     (hp : 0 < p) (hq : 0 < q) {L : Filter ℝ}
     (hL : Tendsto (fun t : ℝ => |t|) L atTop) :
@@ -354,6 +374,7 @@ private theorem tendsto_integral_betaRawKernel_horizontal {p q x c d : ℝ}
     (by simpa only [sub_im, ofReal_im, sub_zero, betaVertical_im] using
       abs_im_le_norm (betaVertical u t - (x : ℂ)))
 
+/-- The beta scaling factor is nonzero. -/
 private theorem betaRawScale_ne_zero {p q x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     betaRawScale p q x ≠ 0 := by
   have hx₀ : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.1.ne'
@@ -422,9 +443,11 @@ theorem regularizedIncompleteBeta_eq_betaRawKernel_vertical {p q x c : ℝ}
   · rw [ite_eq_right hcx.not_gt, zero_add]
     exact hRight hcx hc.2
 
+/-- The gamma scaling factor is nonzero. -/
 private theorem gammaRawScale_ne_zero {p q η : ℝ} (hη : 0 < η) : gammaRawScale p q η ≠ 0 :=
   mul_ne_zero (exp_ne_zero _) (cpow_ne_zero_iff.mpr (Or.inl (ofReal_ne_zero.mpr hη.ne')))
 
+/-- Identify the inversion kernel with the unscaled gamma kernel. -/
 private theorem gammaInversionKernel_eq_gammaRawKernel {p q η c : ℝ} (hη : 0 < η) (y : ℝ) :
     DLMF.Confluent.gammaInversionKernel q (p * η) (c / η - 1) (η⁻¹ * y) =
       (η : ℂ) * gammaRawScale p q η * gammaRawKernel p q η (betaVertical c y) := by
@@ -454,6 +477,7 @@ private theorem gammaInversionKernel_eq_gammaRawKernel {p q η c : ℝ} (hη : 0
   simp only [div_eq_mul_inv, mul_inv, inv_inv]
   ring
 
+/-- Integrability of the unscaled gamma kernel along a vertical line. -/
 private theorem integrable_gammaRawKernel_vertical {p q η c : ℝ} (hp : 0 < p) (hq : 0 < q)
     (hη : 0 < η) (hc : 0 < c) (hcη : c ≠ η) :
     Integrable (fun y : ℝ => gammaRawKernel p q η (betaVertical c y)) := by
@@ -504,11 +528,13 @@ theorem regularizedIncompleteGammaQ_eq_gammaRawKernel_vertical {p q η c : ℝ}
     rw [ite_eq_left hC, DLMF.Confluent.regularizedIncompleteGammaQ_def,
       DLMF.Confluent.regularizedGamma_eq_vertical_integral hq (mul_pos hp hη) hd₀]
 
+/-- Rewrite an inverse eighth power under scaling. -/
 private theorem scale_inverse_rpow_eighth (v a : ℝ) (hv : 0 ≤ v) :
     (v / 8) ^ (-a) = (8 : ℝ) ^ a * v ^ (-a) := by
   rw [Real.div_rpow hv (by norm_num : (0 : ℝ) ≤ 8), Real.rpow_neg (x := 8) (by norm_num),
     div_inv_eq_mul, mul_comm]
 
+/-- Decay of the beta primitive difference along the connector. -/
 private theorem tendsto_betaRawKernel_primitive_connector {p q x l r c d : ℝ}
     {P : ℂ → ℂ} {K : Filter ℝ} {z : ℝ → ℂ} (hp : 0 < p) (hq : 0 < q)
     (hx : x ∈ Ioo (0 : ℝ) 1) (hd : |d| = 1)
@@ -534,6 +560,7 @@ private theorem tendsto_betaRawKernel_primitive_connector {p q x l r c d : ℝ}
   rw [← scale_inverse_rpow_eighth _ _ (norm_nonneg _)]
   exact norm_betaRawKernel_le hp.le hq.le (by linarith) (by linarith) (by linarith) (by linarith)
 
+/-- Decay of the gamma primitive difference along the connector. -/
 private theorem tendsto_gammaRawKernel_primitive_connector {p q η l r c d : ℝ}
     {P : ℂ → ℂ} {K : Filter ℝ} {z : ℝ → ℂ} (hp : 0 < p) (hq : 0 < q)
     (hd : |d| = 1)
@@ -566,6 +593,7 @@ private theorem tendsto_gammaRawKernel_primitive_connector {p q η l r c d : ℝ
   rw [mul_assoc, ← scale_inverse_rpow_eighth _ _ (norm_nonneg _)]
   exact norm_gammaRawKernel_le hp.le hq.le h0 he h1 h2
 
+/-- Analyticity of the sinc function used in the contour parametrization. -/
 private theorem analyticAt_sinc_beta (θ : ℝ) : AnalyticAt ℝ Real.sinc θ := by
   have he : Real.sinc = dslope Real.sin 0 := by
     funext x
@@ -599,11 +627,13 @@ theorem eventually_betaHankel_pos :
     self_mem_nhdsWithin] with t ht ht'
   exact ⟨ht, ht'⟩
 
+/-- Endpoint behavior under negation of the Hankel parameter. -/
 private theorem tendsto_neg_betaHankel_end :
     Tendsto (fun t : ℝ => -t) (𝓝[<] π) (𝓝[>] (-π)) :=
   tendsto_nhdsWithin_iff.mpr ⟨(continuous_neg.tendsto (π : ℝ)).mono_left nhdsWithin_le_nhds,
     eventually_betaHankel_pos.mono fun _ h => neg_lt_neg h.2⟩
 
+/-- Eventual sign after reversing the Hankel parameter. -/
 private theorem eventually_betaHankel_neg :
     ∀ᶠ t : ℝ in 𝓝[>] (-π), -π < t ∧ t < 0 := by
   filter_upwards [self_mem_nhdsWithin,
@@ -611,36 +641,42 @@ private theorem eventually_betaHankel_neg :
       nhdsWithin_le_nhds] with t ht ht'
   exact ⟨ht, ht'⟩
 
+/-- Cosine bound near the positive Hankel endpoint. -/
 private theorem eventually_betaHankel_cos_posEnd :
     ∀ᶠ t : ℝ in 𝓝[<] π, Real.cos t ≤ -1 / 2 := by
   have H := Real.continuous_cos.continuousAt.eventually_lt continuousAt_const
     (by rw [Real.cos_pi]; norm_num : Real.cos π < -1 / 2)
   exact (H.filter_mono nhdsWithin_le_nhds).mono fun _ h => h.le
 
+/-- Cosine bound near the negative Hankel endpoint. -/
 private theorem eventually_betaHankel_cos_negEnd :
     ∀ᶠ t : ℝ in 𝓝[>] (-π), Real.cos t ≤ -1 / 2 := by
   have H := Real.continuous_cos.continuousAt.eventually_lt continuousAt_const
     (by rw [Real.cos_neg, Real.cos_pi]; norm_num : Real.cos (-π) < -1 / 2)
   exact (H.filter_mono nhdsWithin_le_nhds).mono fun _ h => h.le
 
+/-- The sinc function tends to zero at the positive endpoint. -/
 private theorem tendsto_betaHankel_sinc_posEnd :
     Tendsto Real.sinc (𝓝[<] π) (𝓝 0) := by
   have H := Real.continuous_sinc.tendsto π
   rw [Real.sinc_of_ne_zero Real.pi_ne_zero, Real.sin_pi, zero_div] at H
   exact H.mono_left nhdsWithin_le_nhds
 
+/-- The sinc function tends to zero at the negative endpoint. -/
 private theorem tendsto_betaHankel_sinc_negEnd :
     Tendsto Real.sinc (𝓝[>] (-π)) (𝓝 0) := by
   have H := Real.continuous_sinc.tendsto (-π)
   rw [Real.sinc_neg, Real.sinc_of_ne_zero Real.pi_ne_zero, Real.sin_pi, zero_div] at H
   exact H.mono_left nhdsWithin_le_nhds
 
+/-- Divergence of the Hankel radius at the positive endpoint. -/
 private theorem tendsto_betaHankel_norm_posEnd {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t => ‖betaGammaHankelPoint μ t‖) (𝓝[<] π) atTop :=
   tendsto_norm_hankelPoint hμ
     (eventually_betaHankel_pos.mono fun _ h => ⟨(neg_neg_of_pos Real.pi_pos).trans h.1, h.2⟩)
     tendsto_betaHankel_sinc_posEnd
 
+/-- Divergence of the Hankel radius at the negative endpoint. -/
 private theorem tendsto_betaHankel_norm_negEnd {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t => ‖betaGammaHankelPoint μ (-t)‖) (𝓝[<] π) atTop := by
   have H := tendsto_norm_hankelPoint hμ
@@ -648,12 +684,14 @@ private theorem tendsto_betaHankel_norm_negEnd {μ : ℝ} (hμ : 0 < μ) :
     tendsto_betaHankel_sinc_negEnd
   exact H.comp tendsto_neg_betaHankel_end
 
+/-- Divergence of the transformed radius at the positive endpoint. -/
 private theorem tendsto_betaMapped_norm_posEnd {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t => ‖betaGammaContinuation μ (betaGammaHankelPoint μ t)‖) (𝓝[<] π) atTop :=
   tendsto_norm_betaGammaContinuation_hankel_atTop hμ
     (eventually_betaHankel_pos.mono fun _ h => ⟨(neg_neg_of_pos Real.pi_pos).trans h.1, h.2⟩)
     tendsto_betaHankel_sinc_posEnd eventually_betaHankel_cos_posEnd
 
+/-- Divergence of the transformed radius at the negative endpoint. -/
 private theorem tendsto_betaMapped_norm_negEnd {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t => ‖betaGammaContinuation μ (betaGammaHankelPoint μ (-t))‖) (𝓝[<] π) atTop := by
   have H := tendsto_norm_betaGammaContinuation_hankel_atTop hμ
@@ -661,12 +699,14 @@ private theorem tendsto_betaMapped_norm_negEnd {μ : ℝ} (hμ : 0 < μ) :
     tendsto_betaHankel_sinc_negEnd eventually_betaHankel_cos_negEnd
   exact H.comp tendsto_neg_betaHankel_end
 
+/-- Estimate the real part near the positive Hankel endpoint. -/
 private theorem eventually_betaHankel_re_posEnd {μ c : ℝ} (hμ : 0 < μ) (hc : 0 < c) :
     ∀ᶠ t in 𝓝[<] π, (betaGammaHankelPoint μ t).re ≤ c := by
   filter_upwards [eventually_betaHankel_pos, eventually_betaHankel_cos_posEnd] with t ht hCos
   rw [re_hankelPoint hμ ⟨(neg_neg_of_pos Real.pi_pos).trans ht.1, ht.2⟩]
   exact (mul_nonpos_of_nonneg_of_nonpos (norm_nonneg _) (hCos.trans (by norm_num))).trans hc.le
 
+/-- Estimate the real part near the negative Hankel endpoint. -/
 private theorem eventually_betaHankel_re_negEnd {μ c : ℝ} (hμ : 0 < μ) (hc : 0 < c) :
     ∀ᶠ t in 𝓝[<] π, (betaGammaHankelPoint μ (-t)).re ≤ c := by
   have h : Tendsto (fun t : ℝ => -t) (𝓝[<] π) (𝓝[>] (-π)) := tendsto_neg_betaHankel_end
@@ -676,6 +716,7 @@ private theorem eventually_betaHankel_re_negEnd {μ c : ℝ} (hμ : 0 < μ) (hc 
     exact (mul_nonpos_of_nonneg_of_nonpos (norm_nonneg _) (hCos.trans (by norm_num))).trans hc.le
   exact h.eventually H
 
+/-- Sign relations between the Hankel parameters. -/
 private theorem betaHankel_parameters_sign {t : ℝ} (ht : 0 < t ∧ t < π) :
     t ∈ Ioo (-π) π ∧ -t ∈ Ioo (-π) π := by
   exact ⟨⟨by linarith [Real.pi_pos, ht.1], ht.2⟩,
@@ -744,6 +785,7 @@ theorem slitPlane_mem_of_realGap {l r : ℝ} (hl : 0 ≤ l) {s : ℂ}
   · exact Or.inr h
   · exact Or.inl (hl.trans_lt h.1)
 
+/-- Reflection about one sends the real gap domain into the slit plane. -/
 private theorem one_sub_slitPlane_mem_of_realGap {l r : ℝ} (hr : r ≤ 1) {s : ℂ}
     (hs : s ∈ realGapDomain l r) : 1 - s ∈ slitPlane := by
   rcases hs with h | h

@@ -32,12 +32,15 @@ open scoped Real Topology
 
 namespace DLMF.Statistical.IncompleteBetaUniform
 
+/-- Complement ratio after exponential displacement of the beta endpoint. -/
 private def betaEndpointRatio (x u : ℝ) : ℝ := (1 - x * Real.exp (-u)) / (1 - x)
 
+/-- The transformed beta endpoint kernel in the scaled integration variable. -/
 private def betaEndpointKernel (s x t v : ℝ) : ℝ :=
   Real.exp (-s * v + t * (1 - s) * Real.log (betaEndpointRatio x (v / t))) /
     (1 - x * Real.exp (-(v / t)))
 
+/-- Exponential substitution expresses the endpoint integral through the scaled kernel. -/
 private theorem integral_betaEndpoint_eq {s x t : ℝ}
     (ht : 0 < t) (hx : 0 < x) (hx₁ : x < 1) :
     t / (x ^ (t * s) * (1 - x) ^ (t * (1 - s))) *
@@ -91,6 +94,7 @@ private theorem integral_betaEndpoint_eq {s x t : ℝ}
   field_simp [ht.ne', hpos.ne', hOne.ne', (Real.rpow_pos_of_pos hx _).ne',
     (Real.rpow_pos_of_pos hOne₀ _).ne']
 
+/-- For 0 < x < s < 1 the scaled kernel integral tends to 1/(s-x). -/
 private theorem tendsto_integral_betaEndpointKernel {s x : ℝ}
     (hs : s < 1) (hx : 0 < x) (hxs : x < s) :
     Tendsto (fun t : ℝ => ∫ v in Ioi (0 : ℝ), betaEndpointKernel s x t v)

@@ -97,6 +97,7 @@ theorem value_eq_expIntegralE (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     (∑ s ∈ Finset.range n,
       (-1 : ℂ) ^ s * DLMF.Hypergeometric.pochhammer 1 s / z ^ s) * z * z ^ (n * 2) * hex
 
+/-- Represent the converging factor as a Stieltjes integral. -/
 private theorem value_eq_stieltjes (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     value n z = z / n.factorial * (∫ t in Ioi (0 : ℝ),
         exp (-t) * (t : ℂ) ^ n / (z + t)) := by
@@ -215,6 +216,7 @@ theorem coefficient_unique {q : ℂ} (hq : 1 + q ≠ 0) {y : ℕ → ℂ[X]}
       apply (mul_sub_derivative_eq_iff hq _ _).mp
       simpa only [ih] using hnext n
 
+/-- Angular separation from the negative axis bounds one plus the real part of the phase. -/
 private theorem abs_one_add_re_exp_I_lower {δ θ : ℝ} (hδ : 0 < δ) (hδπ : δ < π)
     (hθ : θ ∈ Icc (-π + δ) (π - δ)) :
     0 < 1 - Real.cos δ ∧ 1 - Real.cos δ ≤ 1 + (exp (I * θ)).re := by
@@ -231,6 +233,7 @@ private theorem abs_one_add_re_exp_I_lower {δ θ : ℝ} (hδ : 0 < δ) (hδπ :
   rw [hE]
   linarith
 
+/-- Bound the norm of the sum of a unit phase and a real shift from below. -/
 private theorem norm_unit_add_real_ge {q : ℂ} {d r : ℝ} (hd : 0 < d) (hd₁ : d ≤ 1)
     (hq : ‖q‖ = 1) (hqre : d ≤ 1 + q.re) (hr : 0 ≤ r) :
     d / 2 ≤ ‖q + (r : ℂ)‖ := by
@@ -256,6 +259,7 @@ private theorem norm_unit_add_real_ge {q : ℂ} {d r : ℝ} (hd : 0 < d) (hd₁ 
     have hm : (d / 2) * (d / 2) ≤ d := by nlinarith
     nlinarith
 
+/-- The scaled argument stays uniformly separated from the negative real ray. -/
 private theorem norm_scaled_argument_add_real_ge {q ζ : ℂ} {d n s t : ℝ}
     (hd : 0 < d) (hd₁ : d ≤ 1) (hq : ‖q‖ = 1) (hqre : d ≤ 1 + q.re)
     (hn : 0 < n) (hs : 0 ≤ s) (hsmall : ‖ζ‖ + s ≤ d * n / 4) (ht : 0 ≤ t) :
@@ -275,6 +279,7 @@ private theorem norm_scaled_argument_add_real_ge {q ζ : ℂ} {d n s t : ℝ}
   have Hn := mul_le_mul_of_nonneg_left H hn.le
   linarith
 
+/-- Uniform separation from the negative ray implies membership in the slit plane. -/
 private theorem mem_slitPlane_of_norm_add_real_ge {z : ℂ} {r : ℝ} (hr : 0 < r)
     (hz : ∀ t : ℝ, 0 ≤ t → r ≤ ‖z + (t : ℂ)‖) :
     z ∈ slitPlane := by
@@ -288,6 +293,7 @@ private theorem mem_slitPlane_of_norm_add_real_ge {z : ℂ} {r : ℝ} (hr : 0 < 
   rw [he, norm_zero] at H
   exact hr.not_ge H
 
+/-- A lower bound on the Stieltjes denominator controls the converging factor. -/
 private theorem norm_value_le_div (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) {r : ℝ}
     (hr : 0 < r) (hden : ∀ t : ℝ, 0 ≤ t → r ≤ ‖z + (t : ℂ)‖) :
     ‖value n z‖ ≤ ‖z‖ / r := by
@@ -317,6 +323,7 @@ private theorem norm_value_le_div (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) {r 
   have hfac : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
   field_simp
 
+/-- The derivative resolvent terminates at the polynomial degree bound. -/
 private theorem derivativeResolvent_eq_sum_of_natDegree_le (c : ℂ) {p : ℂ[X]} {n : ℕ}
     (hn : p.natDegree ≤ n) :
     derivativeResolvent c p =
@@ -328,6 +335,7 @@ private theorem derivativeResolvent_eq_sum_of_natDegree_le (c : ℂ) {p : ℂ[X]
     simpa only [Finset.mem_range, not_lt, Nat.succ_le_iff] using hj'
   rw [iterate_derivative_eq_zero hj'', mul_zero]
 
+/-- Iterated differentiation preserves continuous dependence of each polynomial coefficient. -/
 private theorem continuousOn_coeff_iterate_derivative {s : Set ℂ} {f : ℂ → ℂ[X]}
     (hf : ∀ k, ContinuousOn (fun q => (f q).coeff k) s) (j k : ℕ) :
     ContinuousOn (fun q => (derivative^[j] (f q)).coeff k) s := by
@@ -335,6 +343,7 @@ private theorem continuousOn_coeff_iterate_derivative {s : Set ℂ} {f : ℂ →
   exact continuousOn_const.mul (hf (k + j))
 
 set_option maxHeartbeats 700000 in
+/-- Bound the degree and prove continuity in the parameter for every coefficient. -/
 private theorem coefficient_degree_and_continuousOn (n : ℕ)
     (s : Set ℂ) (hs : ∀ q ∈ s, 1 + q ≠ 0) :
     (∀ q : ℂ, (coefficient q n).natDegree ≤ n) ∧
@@ -403,6 +412,7 @@ private theorem coefficient_degree_and_continuousOn (n : ℕ)
     apply ((continuousOn_const.add continuousOn_id).pow _).inv₀
     exact fun q hq => pow_ne_zero _ (hs q hq)
 
+/-- Continuous coefficient families of bounded degree admit a uniform polynomial growth bound. -/
 private theorem exists_uniform_norm_eval_polynomial_le {s : Set ℂ} (hs : IsCompact s)
     {f : ℂ → ℂ[X]} {d : ℕ} (hdeg : ∀ q ∈ s, (f q).natDegree ≤ d)
     (hc : ∀ k : ℕ, ContinuousOn (fun q => (f q).coeff k) s) :
@@ -421,6 +431,7 @@ private theorem exists_uniform_norm_eval_polynomial_le {s : Set ℂ} (hs : IsCom
   exact (pow_le_pow_left₀ (norm_nonneg _) (by linarith) _).trans
     (pow_le_pow_right₀ (by linarith [norm_nonneg z]) (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
 
+/-- Control the coefficient polynomial and its derivative uniformly in the parameter. -/
 private theorem exists_uniform_coefficient_bound {s : Set ℂ} (hs : IsCompact s)
     (hnz : ∀ q ∈ s, 1 + q ≠ 0) (n : ℕ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ q ∈ s, ∀ z : ℂ,
@@ -436,29 +447,35 @@ private theorem exists_uniform_coefficient_bound {s : Set ℂ} (hs : IsCompact s
   rw [add_mul]
   exact add_le_add (hbound q hq z) (hder q hq z)
 
+/-- The first `N` coefficient polynomials weighted by inverse powers of `n`. -/
 private def truncatedPolynomial (n N : ℕ) (q : ℂ) : ℂ[X] :=
   ∑ j ∈ Finset.range N, C (((n : ℂ) ^ j)⁻¹) * coefficient q j
 
+/-- The residual polynomial left after applying the differential equation at order `k`. -/
 private def residualPolynomial (q : ℂ) (k : ℕ) : ℂ[X] :=
   (1 + C q * X) * coefficient q k - X * (coefficient q k).derivative -
     (if k = 0 then C q * X else 0)
 
+/-- The initial coefficient solves the constant inhomogeneous equation. -/
 private theorem coefficient_zero_equation {q : ℂ} (hq : 1 + q ≠ 0) :
     C (1 + q) * coefficient q 0 - (coefficient q 0).derivative = C q := by
   rw [coefficient_zero, derivative_C, sub_zero, ← C_mul, mul_div_cancel₀ _ hq]
 
+/-- The next coefficient solves the equation driven by its predecessor. -/
 private theorem coefficient_succ_equation {q : ℂ} (hq : 1 + q ≠ 0) (k : ℕ) :
     C (1 + q) * coefficient q (k + 1) - (coefficient q (k + 1)).derivative =
       -residualPolynomial q k := by
   rw [coefficient_succ, mul_derivativeResolvent_sub_derivative hq, residualPolynomial]
   abel
 
+/-- Evaluate a finite inverse-power approximation term by term. -/
 private theorem truncatedPolynomial_eval (n N : ℕ) (q z : ℂ) :
     (truncatedPolynomial n N q).eval z =
       ∑ j ∈ Finset.range N, (coefficient q j).eval z / (n : ℂ) ^ j := by
   simp only [truncatedPolynomial, eval_finsetSum, eval_mul, eval_C,
     div_eq_mul_inv, mul_comm]
 
+/-- The coefficient recurrence cancels all interior terms of the truncated residual. -/
 private theorem truncatedPolynomial_residual {n : ℕ} (hn : 0 < n) {q : ℂ}
     (hq : 1 + q ≠ 0) (z : ℂ) (k : ℕ) :
     (((n : ℂ) + z) * q + (n : ℂ) + 1) * (truncatedPolynomial n (k + 1) q).eval z -
@@ -496,6 +513,7 @@ private theorem truncatedPolynomial_residual {n : ℕ} (hn : 0 < n) {q : ℂ}
     field_simp [hnC] at H'
     linear_combination (n : ℂ) * H' + (n : ℂ) * H
 
+/-- The converging factor satisfies its differential equation on the slit plane. -/
 private theorem hasDerivAt_value_of_slitPlane (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (value n) ((1 + (n + 1 : ℂ) / z) * value n z - 1) z := by
   have heq : value n =ᶠ[𝓝 z] (fun w => w * exp w * expIntegralE (n + 1) w) := by
@@ -508,6 +526,7 @@ private theorem hasDerivAt_value_of_slitPlane (n : ℕ) {z : ℂ} (hz : z ∈ sl
   convert hn using 1
   linear_combination hs
 
+/-- Control the real part of the shifted argument along the integration ray. -/
 private theorem real_part_argument_ge {n d s : ℝ} {ζ : ℂ}
     (hn : 0 < n) (hd₁ : d ≤ 1) (hs : 0 ≤ s) (hsmall : ‖ζ‖ + s ≤ d * n / 8) :
     n / 2 ≤ (((n : ℂ) + ζ + s)).re := by
@@ -517,6 +536,7 @@ private theorem real_part_argument_ge {n d s : ℝ} {ζ : ℂ}
   linarith [(abs_le.mp hz).1]
 
 set_option maxHeartbeats 600000 in
+/-- Choose an integrating factor that decays along the ray. -/
 private theorem exists_decaying_integratingFactor {n d : ℝ} {q ζ : ℂ}
     (hn : 0 < n) (hd : 0 < d) (hd₁ : d ≤ 1) (hqre : d ≤ 1 + q.re)
     (hζ : 1 + ‖ζ‖ ≤ d * n / 16) :
@@ -595,6 +615,7 @@ private theorem exists_decaying_integratingFactor {n d : ℝ} {q ζ : ℂ}
     rw [Complex.norm_exp, Complex.neg_re]
     exact Real.exp_le_exp.mpr (by linarith [hΦRe s hs])
 
+/-- An exponential moment bounds the integrated polynomial growth. -/
 private theorem integral_exp_neg_mul_add_pow_le {a κ L : ℝ} (ha : 0 < a) (hκ : 0 < κ)
     (hL : 0 ≤ L) (n : ℕ) :
     (∫ s in (0 : ℝ)..L, Real.exp (-κ * s) * (a + s) ^ n) ≤
@@ -615,6 +636,7 @@ private theorem integral_exp_neg_mul_add_pow_le {a κ L : ℝ} (ha : 0 < a) (hκ
   apply (ae_restrict_iff' measurableSet_Ioi).mpr
   exact Eventually.of_forall fun t ht => mul_nonneg (Real.exp_pos _).le (pow_nonneg ht.le _)
 
+/-- Bound the converging factor at the scaled argument. -/
 private theorem scaled_value_bound {n : ℕ} (hn : 0 < n) {ζ q : ℂ} {d s : ℝ}
     (hd : 0 < d) (hd₁ : d ≤ 1) (hq : ‖q‖ = 1) (hqre : d ≤ 1 + q.re)
     (hs : 0 ≤ s) (hsmall : ‖ζ‖ + s ≤ d * n / 4) :
@@ -640,6 +662,7 @@ private theorem scaled_value_bound {n : ℕ} (hn : 0 < n) {ζ q : ℂ} {d s : �
   field_simp [hd.ne', hnR.ne']
   norm_num
 
+/-- Sum coefficient estimates to bound the truncated polynomial. -/
 private theorem norm_truncatedPolynomial_eval_le {s : Set ℂ} {q : ℂ} (hq : q ∈ s)
     (B : ℕ → ℝ) (hB : ∀ j, 0 ≤ B j)
     (hBound : ∀ j : ℕ, ∀ q ∈ s, ∀ z : ℂ,
@@ -662,6 +685,7 @@ private theorem norm_truncatedPolynomial_eval_le {s : Set ℂ} {q : ℂ} (hq : q
       exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith [norm_nonneg z]) hj')
         (hB j)
 
+/-- Bound the residual by polynomial growth uniformly in the parameter. -/
 private theorem norm_residualPolynomial_eval_le {q z : ℂ} {B : ℝ} {k : ℕ} (hq : ‖q‖ = 1)
     (h : ‖(coefficient q k).eval z‖ + ‖(coefficient q k).derivative.eval z‖ ≤
         B * (1 + ‖z‖) ^ k) :
@@ -698,6 +722,7 @@ private theorem norm_residualPolynomial_eval_le {q z : ℂ} {B : ℝ} {k : ℕ} 
         (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hzz))
     _ = _ := by rw [pow_succ]; ring
 
+/-- Differentiate the product of the remainder and its integrating factor. -/
 private theorem remainder_integratingFactor_derivative {n : ℕ} {k : ℕ} (hn : 0 < n)
     {q ζ : ℂ} (hq : q ≠ 0) (hqp : 1 + q ≠ 0)
     {s : ℝ} {K : ℝ → ℂ} :

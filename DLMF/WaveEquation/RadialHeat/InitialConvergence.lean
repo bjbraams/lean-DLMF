@@ -25,6 +25,8 @@ open scoped ENNReal Topology
 
 namespace DLMF.WaveEquation
 
+/-- Decomposition of the initial-value error into a kernel difference integral and a mass
+correction. -/
 private theorem radialHeatSeries_sub_eq_kernel (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {Φ : ℝ → ℂ} (hΦ : MemLp Φ 2 radialVolume)
     (r : ℝ) {t : ℝ} (ht : 0 < t) :
@@ -44,6 +46,8 @@ private theorem radialHeatSeries_sub_eq_kernel (j : ℕ → ℝ)
   rw [integral_sub hi hi', he]
   ring
 
+/-- The initial-value error is bounded by the local oscillation and terms of order t^(1/4) and t².
+-/
 private theorem norm_radialHeatSeries_sub_le (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {Φ : ℝ → ℂ} (hΦ : MemLp Φ 2 radialVolume)
     {r δ η : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hδ : 0 < δ) (hδ₀ : δ < r) (hδ₁ : r + δ < 1)
@@ -79,6 +83,7 @@ private theorem norm_radialHeatSeries_sub_le (j : ℕ → ℝ)
       rw [Real.sqrt_mul (mul_nonneg hS hC)]
       ring
 
+/-- The radial heat series approaches the initial profile at an interior continuity point. -/
 private theorem radialHeatSeries_tendsto_initial (j : ℕ → ℝ)
     (hj : IsPositiveBesselZeroSequence 0 j) {Φ : ℝ → ℂ} (hΦ : MemLp Φ 2 radialVolume)
     {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) (hcont : ContinuousAt Φ r) :

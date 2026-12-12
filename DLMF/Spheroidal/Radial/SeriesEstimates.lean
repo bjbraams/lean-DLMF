@@ -188,6 +188,7 @@ private lemma summable_abs_spheroidalCoeffNeg_mul {n m : ℕ} (hmn : m ≤ n) {�
     push_cast
     field_simp
 
+/-- Asymptotic ratio for the Hankel polynomial majorant at orders spaced by two. -/
 private lemma tendsto_hankelPolynomialMajorant_ratio (n : ℕ) {R : ℝ} (hR : 0 < R) :
     Tendsto (fun k : ℕ => hankelPolynomialMajorant R (n + 2 * (k + 1)) /
       hankelPolynomialMajorant R (n + 2 * k) / ((k : ℝ) + 1) ^ 2) atTop (𝓝 (16 * R ^ 2)) := by
@@ -203,6 +204,7 @@ private lemma tendsto_hankelPolynomialMajorant_ratio (n : ℕ) {R : ℝ} (hR : 0
   push_cast
   ring
 
+/-- Asymptotic ratio for the corresponding Hankel error majorant. -/
 private lemma tendsto_hankelPolynomialErrorMajorant_ratio (n : ℕ) {R : ℝ} (hR : 0 < R) :
     let M : ℕ → ℝ := fun N => (N + 1 : ℝ) ^ 2 * hankelPolynomialMajorant R N
     Tendsto (fun k : ℕ => M (n + 2 * (k + 1)) / M (n + 2 * k) /

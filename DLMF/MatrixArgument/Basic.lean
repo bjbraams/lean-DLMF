@@ -76,7 +76,7 @@ hypergeometric functions of matrix argument (§§35.5–35.8).
   integral 35.3.1; Tau Ceti's real `TauCeti.multivariateGamma` agrees on real arguments.
 * `matrixHypergeometricPFQ a b T` is the series over partitions with the Lean `tsum` totalization in
   the weight `k`.
-* Regularity of a denominator parameter. DLMF's condition `-b + (j+1)/2 ∉ ℕ` for `1 ≤ j ≤ m` (no
+* Regularity of a denominator parameter. The condition `-b + (j-1)/2 ∉ ℕ` for `1 ≤ j ≤ m` (no
   `[b]_κ` vanishes) is written throughout Chapter 35 as `multivariateGamma m b ≠ 0`. This uses
   the Mathlib convention `Complex.Gamma (-n) = 0` at the poles: `Γ_m(b) = 0` exactly when some
   `b - (j-1)/2` is a nonpositive integer, which is DLMF's exceptional set (the true `Γ_m` never
@@ -432,7 +432,7 @@ theorem matrixHypergeometric1F1_def {m : ℕ} (a b : ℂ) (T : Matrix (Fin m) (F
 
 /-- DLMF 35.7.1: the Gaussian hypergeometric function of matrix argument
 `₂F₁(a, b; c; T) = ∑_k (1/k!) ∑_{|κ|=k} [a]_κ [b]_κ / [c]_κ Z_κ(T)`; DLMF requires
-`-c + (j+1)/2 ∉ ℕ` (`1 ≤ j ≤ m`) and `‖T‖ < 1`. -/
+`-c + (j-1)/2 ∉ ℕ` (`1 ≤ j ≤ m`, with `0 ∈ ℕ`) and `‖T‖ < 1`. -/
 @[expose,
   dlmf 35.7.E1]
 def matrixHypergeometric2F1 {m : ℕ} (a b c : ℂ) (T : Matrix (Fin m) (Fin m) ℝ) : ℂ :=

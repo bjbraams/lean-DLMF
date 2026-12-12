@@ -38,8 +38,10 @@ open scoped Real Topology
 
 namespace DLMF.Hypergeometric
 
+/-- The complementary lower parameter `γ+1-α-β` in Elliott’s identity. -/
 private def oppositeLower (α β γ : ℂ) : ℂ := γ + 1 - α - β
 
+/-- Elliott’s bilinear combination of contiguous Gauss functions and their reflections. -/
 private def elliottExpression (α β γ z : ℂ) : ℂ :=
   let δ := oppositeLower α β γ
   let f : ℂ := ordinaryHypergeometric α β γ z
@@ -48,6 +50,7 @@ private def elliottExpression (α β γ z : ℂ) : ℂ :=
   let k : ℂ := ordinaryHypergeometric (1 - β) (-α) δ (1 - z)
   g * h + f * k - f * h
 
+/-- A pair of contiguous Gauss functions satisfies the coupled first-order equations. -/
 private theorem gauss_neighbor_pair (α β γ : ℂ) {z : ℂ}
     (hγ : ∀ j : ℕ, γ ≠ -(j : ℂ)) (hz : ‖z‖ < 1) :
     let f : ℂ → ℂ := ordinaryHypergeometric α β γ
@@ -64,6 +67,7 @@ private theorem gauss_neighbor_pair (α β γ : ℂ) {z : ℂ}
       ordinaryHypergeometric_symm (β - 1) α γ] at h
     linear_combination (1 - z) * h
 
+/-- Reflection in `1-z` negates the derivative of the Gauss function. -/
 private theorem hasDerivAt_gauss_reflect (a b c : ℂ) {z : ℂ} (hz : ‖1 - z‖ < 1) :
     HasDerivAt (fun w : ℂ => ordinaryHypergeometric a b c (1 - w))
       (-deriv (ordinaryHypergeometric a b c) (1 - z)) z := by
@@ -75,6 +79,7 @@ private theorem hasDerivAt_gauss_reflect (a b c : ℂ) {z : ℂ} (hz : ‖1 - z�
   have ht := hh.comp (h := fun w : ℂ => 1 - w) z hlin
   simpa only [Function.comp_def, mul_neg_one] using ht
 
+/-- The derivative of Elliott’s expression vanishes on the interior domain. -/
 private theorem hasDerivAt_elliottExpression (α β γ : ℂ) {z : ℂ}
     (hγ : ∀ j : ℕ, γ ≠ -(j : ℂ)) (hδ : ∀ j : ℕ, oppositeLower α β γ ≠ -(j : ℂ))
     (hz : ‖z‖ < 1) (hw : ‖1 - z‖ < 1) (hz₀ : z ≠ 0) (hw₀ : 1 - z ≠ 0) :
@@ -122,6 +127,7 @@ private theorem hasDerivAt_elliottExpression (α β γ : ℂ) {z : ℂ}
         (k w - h w) * (L * df) + f z * (L * dk) := by ring
     _ = _ := by rw [hdf, hdg, hdh, hdk]; ring
 
+/-- Gauss summation gives the endpoint limit at one under positive parametric excess. -/
 private theorem gauss_tendsto_at_one {a b c : ℂ}
     (hc : ∀ n : ℕ, c ≠ -(n : ℂ)) (h : 0 < (c - a - b).re) :
     Tendsto (fun u : ℝ => ordinaryHypergeometric a b c (u : ℂ)) (𝓝[<] (1 : ℝ))
@@ -137,6 +143,7 @@ private theorem gauss_tendsto_at_one {a b c : ℂ}
   exact ((hasFPowerSeriesOnBall_ordinaryHypergeometric a b c).hasSum_mul_pow
     (mem_eball_one_of_norm_lt_one hu₁)).tsum_eq
 
+/-- The Gauss series tends to its constant term at zero. -/
 private theorem gauss_tendsto_at_zero (a b c : ℂ) :
     Tendsto (fun u : ℝ => ordinaryHypergeometric a b c (u : ℂ)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
   have h := (analyticAt_ordinaryHypergeometric (a := a) (b := b) (c := c)
@@ -147,6 +154,7 @@ private theorem gauss_tendsto_at_zero (a b c : ℂ) :
       (continuous_ofReal.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
   exact h.comp hu
 
+/-- Evaluate the constant Elliott expression in the initial half-plane. -/
 private theorem elliott_of_re_gt_one (α β γ : ℂ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1)
     (hγ : 1 < γ.re) (hδ : 0 < (oppositeLower α β γ).re) :
     elliottExpression α β γ (x : ℂ) =
@@ -203,6 +211,7 @@ private theorem elliott_of_re_gt_one (α β γ : ℂ) {x : ℝ} (hx : x ∈ Ioo 
     exact h
   exact tendsto_nhds_unique hConst hK
 
+/-- The bilinear expression formed from regularized Gauss functions. -/
 private def elliottRegularized (α β γ z : ℂ) : ℂ :=
   let δ := oppositeLower α β γ
   let f := regularizedGaussHGFun α β γ z
@@ -211,6 +220,7 @@ private def elliottRegularized (α β γ z : ℂ) : ℂ :=
   let k := regularizedGaussHGFun (1 - β) (-α) δ (1 - z)
   g * h + f * k - f * h
 
+/-- Regularization divides Elliott’s expression by the two lower Gamma factors. -/
 private theorem elliottRegularized_eq_div (α β γ z : ℂ)
     (hγ : ∀ j : ℕ, γ ≠ -(j : ℂ))
     (hδ : ∀ j : ℕ, oppositeLower α β γ ≠ -(j : ℂ)) :
@@ -221,6 +231,7 @@ private theorem elliottRegularized_eq_div (α β γ z : ℂ)
     regularizedGaussHypergeometricFun_eq_div_Gamma hδ, div_eq_mul_inv, mul_inv]
   ring
 
+/-- The regularized expression is analytic in the lower parameter. -/
 private theorem analyticOnNhd_elliottRegularized (α β : ℂ) {z : ℂ}
     (hz : ‖z‖ < 1) (hw : ‖1 - z‖ < 1) :
     AnalyticOnNhd ℂ (fun γ => elliottRegularized α β γ z) univ := by
@@ -236,6 +247,7 @@ private theorem analyticOnNhd_elliottRegularized (α β : ℂ) {z : ℂ}
     (by fun_prop) (by fun_prop) hδ hw γ
   exact ((h₂.mul h₃).add (h₁.mul h₄)).sub (h₁.mul h₃)
 
+/-- Continue Elliott’s identity from the initial half-plane to regular lower parameters. -/
 private theorem elliott_unrestricted (α β γ : ℂ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1)
     (hγ : ∀ j : ℕ, γ ≠ -(j : ℂ))
     (hδ : ∀ j : ℕ, oppositeLower α β γ ≠ -(j : ℂ)) :

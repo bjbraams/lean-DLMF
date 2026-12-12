@@ -31,15 +31,19 @@ namespace DLMF.Confluent
 
 open IncompleteGammaAsymptotics
 
+/-- Inverse phase based on a translated positive ratio inverse. -/
 private def positiveRatioPhaseInverse (lam0 : ℝ) (u : ℂ) : ℂ :=
   positiveRatioInverse (u + ↑(lam0 - Real.log lam0))
 
+/-- Translated slit domain of the positive ratio phase. -/
 private def positiveRatioDomain (lam0 : ℝ) : Set ℂ :=
   {u | u + ↑(lam0 - Real.log lam0) - 1 ∈ slitPlane}
 
+/-- The positive ratio domain is open. -/
 private theorem isOpen_positiveRatioDomain (lam0 : ℝ) : IsOpen (positiveRatioDomain lam0) :=
   isOpen_slitPlane.preimage (by fun_prop)
 
+/-- The positive ratio inverse avoids the singular value one. -/
 private theorem positiveRatioPhaseInverse_ne_one (lam0 : ℝ) {u : ℂ}
     (hu : u ∈ positiveRatioDomain lam0) :
     positiveRatioPhaseInverse lam0 u ≠ 1 := by
@@ -49,6 +53,7 @@ private theorem positiveRatioPhaseInverse_ne_one (lam0 : ℝ) {u : ℂ}
   rw [he] at h
   rcases h.2 with h | h | h <;> simp at h
 
+/-- Differentiate the inverse phase for a positive ratio. -/
 private theorem hasDerivAt_positiveRatioPhaseInverse (lam0 : ℝ) {u : ℂ}
     (hu : u ∈ positiveRatioDomain lam0) :
     HasDerivAt (positiveRatioPhaseInverse lam0)
@@ -61,6 +66,7 @@ private theorem hasDerivAt_positiveRatioPhaseInverse (lam0 : ℝ) {u : ℂ}
     using (hasDerivAt_positiveRatioInverse hu).comp u
       ((hasDerivAt_id u).add_const ↑(lam0 - Real.log lam0))
 
+/-- The integration ray lies in the positive ratio domain. -/
 private theorem positiveRatio_ray_mem_domain {lam0 : ℝ} (hlam0 : 1 < lam0) {r θ : ℝ}
     (hr : 0 ≤ r) (hθ : |θ| < π) : (r : ℂ) * exp (θ * I) ∈ positiveRatioDomain lam0 := by
   have hc : 1 < lam0 - Real.log lam0 := by
@@ -85,6 +91,7 @@ private theorem positiveRatio_ray_mem_domain {lam0 : ℝ} (hlam0 : 1 < lam0) {r 
     linarith
   · exact Or.inr (he ▸ h)
 
+/-- Real values of the positive ratio inverse. -/
 private theorem positiveRatioPhaseInverse_real {lam0 : ℝ} (hlam0 : 1 < lam0) {t : ℝ} (ht : 0 ≤ t) :
     positiveRatioPhaseInverse lam0 (↑(lam0 * (Real.exp t - 1) - t) : ℂ) =
       ↑(lam0 * Real.exp t) := by
@@ -96,6 +103,7 @@ private theorem positiveRatioPhaseInverse_real {lam0 : ℝ} (hlam0 : 1 < lam0) {
   congr 2
   ring
 
+/-- Bound the density of the positive ratio integral. -/
 private theorem norm_positiveRatioDensity_le {lam0 : ℝ} {u : ℂ} (hu : u ∈ positiveRatioDomain lam0)
     (hR : 4 + π + |lam0 - Real.log lam0| ≤ ‖u‖) :
     ‖fixedRatioDerivative (-1) (positiveRatioPhaseInverse lam0) 0 u‖ ≤ 2 := by

@@ -151,7 +151,7 @@ lemma isSpheroidalSolutionOn_iff_isLinearODE2SolutionOn {lam γ2 μ : ℂ} {U : 
     ring
 
 /-- The coefficient of the spheroidal equation is holomorphic on the cut domain. -/
-private lemma coeff_differentiableOn {lam γ2 μ : ℂ} {U : Set ℂ}
+private lemma differentiableOn_coeff {lam γ2 μ : ℂ} {U : Set ℂ}
     (hU1 : ∀ z ∈ U, 1 - z ^ 2 ≠ 0) :
     DifferentiableOn ℂ (fun z : ℂ => -(2 * z) / (1 - z ^ 2)) U ∧
       DifferentiableOn ℂ
@@ -169,7 +169,7 @@ theorem exists_isSpheroidalSolutionOn {lam γ2 μ : ℂ} {U : Set ℂ} (hU : IsO
     (hsc : IsSimplyConnected U) (hU1 : ∀ z ∈ U, 1 - z ^ 2 ≠ 0) {z₀ : ℂ} (hz₀ : z₀ ∈ U)
     (w₀ w₁ : ℂ) :
     ∃ w, IsSpheroidalSolutionOn lam γ2 μ U w ∧ w z₀ = w₀ ∧ deriv w z₀ = w₁ := by
-  obtain ⟨hf, hg⟩ := coeff_differentiableOn (lam := lam) (γ2 := γ2) (μ := μ) hU1
+  obtain ⟨hf, hg⟩ := differentiableOn_coeff (lam := lam) (γ2 := γ2) (μ := μ) hU1
   obtain ⟨w, hw, h0, h1⟩ :=
     AlgebraicAnalytic.exists_isLinearODE2SolutionOn hU hsc hf hg hz₀ w₀ w₁
   exact ⟨w, (isSpheroidalSolutionOn_iff_isLinearODE2SolutionOn hU hU1).2 hw, h0, h1⟩
@@ -179,7 +179,7 @@ theorem isSpheroidalSolutionOn_unique {lam γ2 μ : ℂ} {U : Set ℂ} (hU : IsO
     (hU' : IsPreconnected U) (hU1 : ∀ z ∈ U, 1 - z ^ 2 ≠ 0) {w v : ℂ → ℂ}
     (hw : IsSpheroidalSolutionOn lam γ2 μ U w) (hv : IsSpheroidalSolutionOn lam γ2 μ U v)
     {z₀ : ℂ} (hz₀ : z₀ ∈ U) (h₀ : w z₀ = v z₀) (h₁ : deriv w z₀ = deriv v z₀) : EqOn w v U := by
-  obtain ⟨hf, hg⟩ := coeff_differentiableOn (lam := lam) (γ2 := γ2) (μ := μ) hU1
+  obtain ⟨hf, hg⟩ := differentiableOn_coeff (lam := lam) (γ2 := γ2) (μ := μ) hU1
   exact AlgebraicAnalytic.isLinearODE2SolutionOn_unique hU hU' hf hg
     ((isSpheroidalSolutionOn_iff_isLinearODE2SolutionOn hU hU1).1 hw)
     ((isSpheroidalSolutionOn_iff_isLinearODE2SolutionOn hU hU1).1 hv) hz₀ h₀ h₁

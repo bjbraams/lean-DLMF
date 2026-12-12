@@ -41,28 +41,33 @@ theorem rotation_ne_zero (j : ℤ) : rotation j ≠ 0 := by
   rw [h, norm_zero] at he
   exact zero_ne_one he
 
+/-- The principal logarithm of the first Airy rotation is `-2πi/3`. -/
 private theorem log_rotation_one :
     log (rotation 1) = -(2 * Real.pi * I / 3) := by
   rw [rotation_def, Int.cast_one, mul_one, show (-2 * (Real.pi : ℂ) * I / 3) =
     -(2 * Real.pi * I / 3) by ring]
   apply log_exp <;> norm_num [mul_im] <;> linarith [Real.pi_pos]
 
+/-- The first Airy rotation has principal argument `-2π/3`. -/
 private theorem arg_rotation_one : arg (rotation 1) = -(2 * Real.pi / 3) := by
   have H := congrArg Complex.im log_rotation_one
   norm_num [log_im, mul_im] at H ⊢
   linarith
 
+/-- The principal logarithm of the inverse Airy rotation is `2πi/3`. -/
 private theorem log_rotation_neg_one :
     log (rotation (-1)) = 2 * Real.pi * I / 3 := by
   rw [rotation_def, Int.cast_neg, Int.cast_one, mul_neg_one,
     show -(-2 * (Real.pi : ℂ) * I) / 3 = 2 * Real.pi * I / 3 by ring]
   apply log_exp <;> norm_num [mul_im] <;> linarith [Real.pi_pos]
 
+/-- The inverse Airy rotation has principal argument `2π/3`. -/
 private theorem arg_rotation_neg_one : arg (rotation (-1)) = 2 * Real.pi / 3 := by
   have H := congrArg Complex.im log_rotation_neg_one
   norm_num [log_im, mul_im] at H ⊢
   linarith
 
+/-- The two neighboring Airy rotations are multiplicative inverses. -/
 private theorem rotation_one_mul_rotation_neg_one :
     rotation 1 * rotation (-1) = 1 := by rw [← rotation_add]; norm_num
 
@@ -86,6 +91,7 @@ private theorem mem_sector_one_iff_arg_ge {z : ℂ} (hz : z ≠ 0) :
     rw [H, arg_rotation_one]
     exact ⟨by linarith, by linarith [arg_le_pi z]⟩
 
+/-- The principal three-halves power of the first Airy rotation equals minus one. -/
 private theorem cpow_rotation_one_three_div_two :
     (rotation 1) ^ (3 / 2 : ℂ) = -1 := by
   rw [cpow_def_of_ne_zero (rotation_ne_zero 1), log_rotation_one,
@@ -93,6 +99,7 @@ private theorem cpow_rotation_one_three_div_two :
     exp_neg, exp_pi_mul_I]
   norm_num
 
+/-- The real part of the three-halves power vanishes on the ray of argument `-π/3`. -/
 private theorem cpow_three_div_two_re_eq_zero_of_arg {z : ℂ} (hz : arg z = -(Real.pi / 3)) :
     (z ^ (3 / 2 : ℂ)).re = 0 := by
   rw [cpow_three_div_two_re]
@@ -101,6 +108,7 @@ private theorem cpow_three_div_two_re_eq_zero_of_arg {z : ℂ} (hz : arg z = -(R
   have h' : 2 * z.re - ‖z‖ = 0 := by linarith
   rw [h', mul_zero]
 
+/-- The real part of the principal three-halves power vanishes at argument `π`. -/
 private theorem cpow_three_div_two_re_eq_zero_of_arg_pi {z : ℂ} (hz : arg z = Real.pi) :
     (z ^ (3 / 2 : ℂ)).re = 0 := by
   have h := norm_mul_cos_arg z
@@ -250,6 +258,8 @@ private theorem mem_sector_zero_iff_norm_le (z : ℂ) :
     rw [Real.cos_pi_div_three, Real.cos_abs] at hc
     nlinarith [mul_lt_mul_of_pos_left hc hn]
 
+/-- On the slit plane together with zero, the central Airy sector consists of points whose
+principal three-halves power has nonnegative real part. -/
 private theorem mem_sector_zero_iff_cpow_re_nonneg {z : ℂ} (hz : z ∈ slitPlane ∨ z = 0) :
     z ∈ sector 0 ↔ 0 ≤ (z ^ (3 / 2 : ℂ)).re := by
   rcases hz with hz | rfl
@@ -304,6 +314,7 @@ private theorem mem_sector_union_one_on_progressive_path {z : ℝ → ℂ}
   rw [abs_of_nonneg htθ] at htθ'
   exact (not_le.mp htθ').le
 
+/-- A progressive path avoiding the cut and ending in sectors `-1` or `0` stays in their union. -/
 private theorem mem_sector_union_neg_one_on_progressive_path {z : ℝ → ℂ}
     (hc : ContinuousOn z (Icc 0 1))
     (hslit : ∀ t ∈ Icc (0 : ℝ) 1, z t ∈ slitPlane ∨ z t = 0)
@@ -411,6 +422,7 @@ private theorem adjacent_weighted_pairs_eq_reciprocal {j σ : ℤ} (hσ : σ = 1
   · rw [show j + -1 + 1 = j by ring, show j - -1 = j + 1 by ring,
       ← show (j + -1 - 1) + 3 = j + 1 by ring, hweight, hF]
 
+/-- The squared adjacent modulus is a sum of squares with reciprocal Airy weights. -/
 private theorem modulus_sq_eq_reciprocal_pair {j σ : ℤ} (hσ : σ = 1 ∨ σ = -1)
     {z : ℂ} (hz : z ∈ sector j ∪ sector (j - σ)) :
     modulus (j + σ) z ^ 2 = (weight j z * ‖solution j z‖) ^ 2 +
@@ -419,6 +431,8 @@ private theorem modulus_sq_eq_reciprocal_pair {j σ : ℤ} (hσ : σ = 1 ∨ σ 
   exact adjacent_weighted_pairs_eq_reciprocal (F := fun k => solution k z) hσ hz
     (fun _ => by simp only [solution_def, rotation_add_three])
 
+/-- The squared adjacent derivative modulus is a sum of squared derivatives with reciprocal
+weights. -/
 private theorem derivativeModulus_sq_eq_reciprocal_pair {j σ : ℤ} (hσ : σ = 1 ∨ σ = -1)
     {z : ℂ} (hz : z ∈ sector j ∪ sector (j - σ)) :
     derivativeModulus (j + σ) z ^ 2 = (weight j z * ‖derivative j z‖) ^ 2 +
@@ -550,35 +564,35 @@ theorem norm_scale_relations {u v : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2)
       intro H; linarith [mul_nonneg hv.le (Real.sqrt_nonneg ‖v‖)])
 
 /-- The physical square root on the rotated slit domain. -/
-@[expose] def scaled_root (u v : ℂ) (j : ℤ) (z : ℂ) : ℂ :=
+@[expose] def scaledRoot (u v : ℂ) (j : ℤ) (z : ℂ) : ℂ :=
   (rotation j * v / u) * sqrt (rotation j * (v * z))
 
 /-- Squaring the rotated and rescaled physical root recovers its argument. -/
-theorem scaled_root_sq {u v : ℂ} (hu : u ≠ 0) (hv : v ^ 3 = u ^ 2)
-    (j : ℤ) (z : ℂ) : scaled_root u v j z ^ 2 = z := by
-  rw [scaled_root, mul_pow, sq_sqrt, div_pow]
+theorem scaledRoot_sq {u v : ℂ} (hu : u ≠ 0) (hv : v ^ 3 = u ^ 2)
+    (j : ℤ) (z : ℂ) : scaledRoot u v j z ^ 2 = z := by
+  rw [scaledRoot, mul_pow, sq_sqrt, div_pow]
   rw [div_mul_eq_mul_div, div_eq_iff (pow_ne_zero 2 hu), ← hv]
   calc
     _ = rotation j ^ 3 * v ^ 3 * z := by ring
     _ = _ := by rw [rotation_pow_three, one_mul, mul_comm]
 
 /-- The rescaled physical root is analytic wherever the rotated argument avoids the cut. -/
-theorem analyticOnNhd_scaled_root (u v : ℂ) (j : ℤ) :
-    AnalyticOnNhd ℂ (scaled_root u v j) {z | rotation j * (v * z) ∈ slitPlane} := by
+theorem analyticOnNhd_scaledRoot (u v : ℂ) (j : ℤ) :
+    AnalyticOnNhd ℂ (scaledRoot u v j) {z | rotation j * (v * z) ∈ slitPlane} := by
   intro z hz
   have H : AnalyticAt ℂ (fun w : ℂ => rotation j * (v * w)) z :=
     analyticAt_const.mul (analyticAt_const.mul analyticAt_id)
   exact analyticAt_const.mul (H.cpow analyticAt_const hz)
 
 /-- Differentiating a coefficient times the scaled root yields its weighted Euler derivative. -/
-theorem deriv_scaled_root_mul_euler {u v : ℂ} (hu : u ≠ 0) (hv : v ^ 3 = u ^ 2)
+theorem deriv_scaledRoot_mul_euler {u v : ℂ} (hu : u ≠ 0) (hv : v ^ 3 = u ^ 2)
     (j : ℤ) {z : ℂ} (hz : rotation j * (v * z) ∈ slitPlane) {B : ℂ → ℂ}
     (hB : AnalyticAt ℂ B z) :
-    2 * scaled_root u v j z * deriv (fun w => scaled_root u v j w * B w) z =
+    2 * scaledRoot u v j z * deriv (fun w => scaledRoot u v j w * B w) z =
       B z + 2 * z * deriv B z := by
-  let p := scaled_root u v j
-  have hp := (analyticOnNhd_scaled_root u v j z hz).differentiableAt.hasDerivAt
-  have hsq : (fun w => p w ^ 2) = id := funext (scaled_root_sq hu hv j)
+  let p := scaledRoot u v j
+  have hp := (analyticOnNhd_scaledRoot u v j z hz).differentiableAt.hasDerivAt
+  have hsq : (fun w => p w ^ 2) = id := funext (scaledRoot_sq hu hv j)
   have he : 2 * p z * deriv p z = 1 := by
     have h := (hp.fun_pow 2).deriv
     rw [hsq] at h
@@ -591,7 +605,7 @@ theorem deriv_scaled_root_mul_euler {u v : ℂ} (hu : u ≠ 0) (hv : v ^ 3 = u ^
   rw [hPB]
   calc
     _ = (2 * p z * deriv p z) * B z + 2 * p z ^ 2 * deriv B z := by ring
-    _ = _ := by rw [he, scaled_root_sq hu hv, one_mul]
+    _ = _ := by rw [he, scaledRoot_sq hu hv, one_mul]
 
 /-- Holomorphy of a truncated complex Airy expansion follows from the
 coefficient smoothness and the entire Airy factor. -/

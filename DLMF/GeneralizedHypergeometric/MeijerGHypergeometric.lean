@@ -52,6 +52,7 @@ theorem valid_meijerHypergeomData {A B : List ℂ}
   subst v
   exact hA a (Multiset.mem_coe.mpr ha) n (by linear_combination -he)
 
+/-- The hypergeometric Meijer data have simple lower poles. -/
 private theorem simpleBottom_meijerHypergeomData (A B : List ℂ) :
     (meijerHypergeomData A B).SimpleBottom := by
   intro i hi j hj hij
@@ -79,6 +80,8 @@ theorem meijerHypergeomData_residue_factors (A B : List ℂ) (w : ℂ) :
     rw [meijerParity, he, zpow_neg_one, inv_neg_one]
   exact ⟨hA, hB, hC, hSign⟩
 
+/-- The residue expansion of the hypergeometric data reduces to the series at minus the
+exponential. -/
 private theorem meijerResidueExpansionLog_meijerHypergeomData (A B : List ℂ) (w : ℂ) :
     meijerResidueExpansionLog (meijerHypergeomData A B) w = gammaProduct (A : Multiset ℂ) *
       regularizedGeneralizedHypergeometric (A : Multiset ℂ) (B : Multiset ℂ) (-exp w) := by
@@ -88,6 +91,7 @@ private theorem meijerResidueExpansionLog_meijerHypergeomData (A B : List ℂ) (
   rw [meijerResidueExpansionLog, show P.m = 1 from rfl, Finset.sum_range_one,
     hC, hA, hB, hSign, neg_one_mul]
 
+/-- In the residue region the generalized series equals its logarithmic Meijer representation. -/
 private theorem generalizedHypergeometric_eq_meijerGLog_of_residueRegion {A B : List ℂ}
     (hA : LowerParametersRegular (A : Multiset ℂ)) {w : ℂ}
     (hw : MeijerResidueRegion (meijerHypergeomData A B) w) :
@@ -99,6 +103,7 @@ private theorem generalizedHypergeometric_eq_meijerGLog_of_residueRegion {A B : 
     generalizedHypergeometric]
   field_simp [gammaProduct_ne_zero hA]
 
+/-- The open unit disk gives the residue region at the logarithm of the negated argument. -/
 private theorem meijerResidueRegion_of_norm_lt_one {A B : List ℂ}
     (hcount : A.length ≤ B.length + 1) {z : ℂ} (hz₀ : z ≠ 0) (hz₁ : ‖z‖ < 1) :
     MeijerResidueRegion (meijerHypergeomData A B) (log (-z)) := by
@@ -111,6 +116,7 @@ private theorem meijerResidueRegion_of_norm_lt_one {A B : List ℂ}
     rw [log_re, norm_neg]
     exact Real.log_neg (norm_pos_iff.mpr hz₀) hz₁
 
+/-- The Meijer branch recovers the hypergeometric series in the disk. -/
 private theorem generalizedHypergeometric_eq_meijerHypergeomBranch_disk {A B : List ℂ}
     (hcount : A.length ≤ B.length + 1) (hA : LowerParametersRegular (A : Multiset ℂ))
     (hB : LowerParametersRegular (B : Multiset ℂ)) {z : ℂ} (hz₁ : ‖z‖ < 1) :
@@ -130,6 +136,7 @@ private theorem generalizedHypergeometric_eq_meijerHypergeomBranch_disk {A B : L
     rw [exp_log (neg_ne_zero.mpr hz₀), neg_neg] at H
     simpa only [meijerHypergeomBranch, ite_eq_right hz₀] using H
 
+/-- The logarithmic Meijer contour converges when the negated argument lies in the slit plane. -/
 private theorem meijerHypergeomConvergesLog_of_slitPlane {A B : List ℂ}
     (hcount : A.length ≤ B.length + 1) (hA : LowerParametersRegular (A : Multiset ℂ))
     {z : ℂ} (hz : -z ∈ slitPlane) : MeijerGConvergesLog (meijerHypergeomData A B) (log (-z)) := by
@@ -144,6 +151,7 @@ private theorem meijerHypergeomConvergesLog_of_slitPlane {A B : List ℂ}
     rw [← h, log_im, Nat.cast_one, he, one_mul]
     exact abs_arg_lt_pi_of_mem_slitPlane hz
 
+/-- A point of the cut plane is inside the unit disk or its negative lies in the slit plane. -/
 private theorem norm_lt_one_or_neg_mem_slitPlane {z : ℂ} (hz : z ∈ cutPlane) :
     ‖z‖ < 1 ∨ -z ∈ slitPlane := by
   by_cases h : -z ∈ slitPlane
@@ -158,6 +166,7 @@ private theorem norm_lt_one_or_neg_mem_slitPlane {z : ℂ} (hz : z ∈ cutPlane)
     have he : (z.re : ℂ) = z := Complex.ext rfl (by simpa using hZ.2.symm)
     rwa [← he, norm_real, Real.norm_eq_abs, abs_of_nonneg hZ.1]
 
+/-- The generalized function agrees with the Meijer branch on the slit domain. -/
 private theorem generalizedHypergeometric_eq_meijerHypergeomBranch_slit {A B : List ℂ}
     (hcount : A.length ≤ B.length + 1) (hA : LowerParametersRegular (A : Multiset ℂ))
     (hB : LowerParametersRegular (B : Multiset ℂ)) {z : ℂ} (hz : -z ∈ slitPlane) :

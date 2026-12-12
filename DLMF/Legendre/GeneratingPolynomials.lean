@@ -13,12 +13,12 @@ import DLMF.Legendre.Recurrences
 import DLMF.Legendre.FirstKindProperties
 import DLMF.OrthogonalPolynomials.Topics
 import DLMF.Hypergeometric.Elementary.AlgebraicValues
-import DLMF.Hypergeometric.Elementary.ElementaryValueTools
 import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.Hypergeometric.Basic.CutPlane
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
 /-!
 # Legendre polynomials through generating series
@@ -53,6 +53,9 @@ series identities in `ℂ⟦X⟧` behind the generating function of DLMF 14.7.19
 The polynomiality of `P_n` on all of `ℂ` is proved by showing that the continuation recursion
 at `a = -n` produces a polynomial function of `z` (`GeneratingSeries.recursion_poly`) and applying
 the identity principle for polynomials.
+
+TauCeti's `mul_cpow_of_re_pos` factors principal powers when both factors have positive
+real part.
 -/
 
 public noncomputable section
@@ -610,7 +613,7 @@ theorem GeneratingSeries.generating (z ζ₁ ζ₂ h : ℂ) (hs : ζ₁ + ζ₂ 
     simp only [sub_re, one_re]; linarith
   rw [show (1:ℂ) - 2*z*h + h^2 = (1 - h*ζ₁) * (1 - h*ζ₂) by
       rw [show 2*z = ζ₁ + ζ₂ from hs.symm]; linear_combination -h^2 * hp,
-    ← DLMF.Hypergeometric.cpow_mul_cpow_of_re_pos (hre ζ₁ h1) (hre ζ₂ h2), hprod]
+    TauCeti.mul_cpow_of_re_pos (hre ζ₁ h1) (hre ζ₂ h2), hprod]
   refine (hsum.hasSum).congr_fun fun n => ?_
   rw [show GeneratingSeries.legendreSeq z n =
       PowerSeries.coeff n (GeneratingSeries.generatingSeries z) by

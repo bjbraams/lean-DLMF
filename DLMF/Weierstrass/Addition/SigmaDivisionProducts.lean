@@ -31,6 +31,7 @@ open scoped BigOperators Real
 
 namespace DLMF.Weierstrass.SigmaDivisionProducts
 
+/-- Factorization over powers of a primitive root. -/
 private theorem prod_one_sub_root_pow {ζ : ℂ} {n : ℕ} (hn : 0 < n)
     (hζ : IsPrimitiveRoot ζ n) (a : ℂ) :
     ∏ j ∈ range n, (1 - ζ ^ j * a) = 1 - a ^ n := by
@@ -50,6 +51,7 @@ private theorem prod_one_sub_root_pow {ζ : ℂ} {n : ℕ} (hn : 0 < n)
       (Finset.prod_image hinj).symm
     _ = _ := by rw [himg, ← hζ.pow_sub_pow_eq_prod_sub_mul 1 a hn, one_pow]
 
+/-- Collapse the infinite q-products over roots of unity. -/
 private theorem prod_qPochhammerInf_root_pow {q ζ : ℂ} {n : ℕ} (hq : ‖q‖ < 1)
     (hn : 0 < n) (hζ : IsPrimitiveRoot ζ n) (a : ℂ) :
     ∏ j ∈ range n, qPochhammerInf (ζ ^ j * a) q = qPochhammerInf (a ^ n) (q ^ n) := by
@@ -65,6 +67,7 @@ private theorem prod_qPochhammerInf_root_pow {q ζ : ℂ} {n : ℕ} (hq : ‖q�
 @[expose] def divisionIndices (n : ℕ) : Finset (ℕ × ℕ) :=
   (range n ×ˢ range n).erase (0, 0)
 
+/-- Reindex a finite product after deleting its zeroth term. -/
 private theorem prod_erase_zero_range {M : Type*} [CommMonoid M] (n : ℕ) (f : ℕ → M) :
     ∏ j ∈ (range n).erase 0, f j = ∏ j ∈ range (n - 1), f (j + 1) := by
   symm
@@ -78,6 +81,7 @@ private theorem prod_erase_zero_range {M : Type*} [CommMonoid M] (n : ℕ) (f : 
     simp only [Finset.mem_range, Finset.mem_erase] at hj
     refine ⟨j - 1, mem_range.mpr (by omega), by omega⟩
 
+/-- Decompose the product over nonzero division indices. -/
 private theorem prod_divisionIndices_eq {M : Type*} [CommMonoid M] {n : ℕ} (hn : 0 < n)
     (f : ℕ × ℕ → M) :
     ∏ p ∈ divisionIndices n, f p =
@@ -102,6 +106,7 @@ private theorem prod_divisionIndices_eq {M : Type*} [CommMonoid M] {n : ℕ} (hn
 /-- The exponential factor at a point of the division grid in multiplicative coordinates. -/
 @[expose] def divisionMultiplier (ζ ρ : ℂ) (p : ℕ × ℕ) : ℂ := ζ ^ p.1 * ρ ^ p.2
 
+/-- Product of the shifted division multipliers. -/
 private theorem prod_divisionMultiplier_sub {q ζ ρ : ℂ} {n : ℕ} (hn : 0 < n)
     (hζ : IsPrimitiveRoot ζ n) (hρ : ρ ^ n = q) :
     ∏ p ∈ divisionIndices n, (1 - divisionMultiplier ζ ρ p) =
@@ -120,6 +125,7 @@ private theorem prod_divisionMultiplier_sub {q ζ ρ : ℂ} {n : ℕ} (hn : 0 < 
   simp_rw [he]
   simp only [qPochhammer_eq_prod, pow_succ']
 
+/-- Forward q-product over the division grid. -/
 private theorem prod_qPochhammerInf_grid_forward {q ζ ρ : ℂ} {n : ℕ} (hn : 0 < n)
     (hq : ‖q‖ < 1) (hζ : IsPrimitiveRoot ζ n) (hρ : ρ ^ n = q) :
     ∏ p ∈ range n ×ˢ range n, qPochhammerInf (q * divisionMultiplier ζ ρ p) q =
@@ -132,6 +138,7 @@ private theorem prod_qPochhammerInf_grid_forward {q ζ ρ : ℂ} {n : ℕ} (hn :
   rw [prod_qPochhammerInf_root_pow hq hn hζ, mul_pow, ← pow_mul, Nat.mul_comm l n,
     pow_mul, hρ]
 
+/-- Reverse q-product over the division grid for nonzero nome. -/
 private theorem prod_qPochhammerInf_grid_reverse {q ζ ρ : ℂ} {n : ℕ} (hn : 0 < n)
     (hq : ‖q‖ < 1) (hq₀ : q ≠ 0) (hζ : IsPrimitiveRoot ζ n) (hρ : ρ ^ n = q) :
     ∏ p ∈ range n ×ˢ range n, qPochhammerInf (q * (divisionMultiplier ζ ρ p)⁻¹) q =
@@ -185,6 +192,7 @@ theorem prod_theta_division_factors {q ζ ρ : ℂ} {n : ℕ} (hn : 0 < n)
   simp only [Finset.prod_mul_distrib, prod_divisionMultiplier_sub hn hζ hρ, hP', hM', mul_one]
   rw [mul_assoc, ← mul_div_assoc, ← hQ, div_self hG, mul_one]
 
+/-- Double sine as an exponential difference. -/
 private theorem two_sin_eq_exp_difference (u : ℂ) :
     2 * sin u = I * cexp (-I * u) * (1 - cexp (2 * I * u)) := by
   rw [Complex.sin, mul_sub, mul_one, mul_assoc I, ← Complex.exp_add]
@@ -238,6 +246,7 @@ theorem card_divisionIndices {n : ℕ} (hn : 0 < n) :
   have h00 : (0, 0) ∈ (range n ×ˢ range n) := by simp [hn]
   rw [divisionIndices, card_erase_of_mem h00, card_product, card_range, pow_two]
 
+/-- Restore the origin to a division sum whose summand vanishes there. -/
 private theorem sum_divisionIndices_eq {M : Type*} [AddCommMonoid M] {n : ℕ} (hn : 0 < n)
     (f : ℕ × ℕ → M) (h0 : f (0, 0) = 0) :
     ∑ p ∈ divisionIndices n, f p = ∑ j ∈ range n, ∑ l ∈ range n, f (j, l) := by
@@ -245,6 +254,7 @@ private theorem sum_divisionIndices_eq {M : Type*} [AddCommMonoid M] {n : ℕ} (
   rw [← Finset.sum_product]
   simpa only [divisionIndices, h0, add_zero] using sum_erase_add (range n ×ˢ range n) f h00
 
+/-- Sum of the complex casts of the first n naturals. -/
 private theorem sum_complexCast_range (n : ℕ) :
     (∑ j ∈ range n, (j : ℂ)) = n * (n - 1) / 2 := by
   induction n with
@@ -253,6 +263,7 @@ private theorem sum_complexCast_range (n : ℕ) :
     rw [sum_range_succ, ih, Nat.cast_succ]
     ring
 
+/-- Sum of their complex squares. -/
 private theorem sum_complexCast_sq_range (n : ℕ) :
     (∑ j ∈ range n, (j : ℂ) ^ 2) = n * (n - 1) * (2 * n - 1) / 6 := by
   induction n with

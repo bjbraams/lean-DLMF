@@ -63,6 +63,7 @@ private lemma hasSum_term_pow_five_pow {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠
   rw [mul_assoc, mul_comm (qPochhammerInf (q ^ j) _), jtp_ne_zero hq5 h5 hj]
   field_simp
 
+/-- Positive powers of a base in the open unit disk remain in that disk. -/
 private lemma norm_pow_lt_one' {q : ℂ} (hq : ‖q‖ < 1) {r : ℕ} (hr : r ≠ 0) : ‖q ^ r‖ < 1 := by
   rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq hr
 

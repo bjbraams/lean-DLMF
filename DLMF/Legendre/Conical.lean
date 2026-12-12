@@ -721,17 +721,21 @@ theorem conical_stieltjes_integral (τ : ℝ) {x : ℝ} (hx : 1 < x) :
 
 namespace ConicalProductTransform
 
+/-- Conical degree with real part negative one half. -/
 private def degree (τ : ℝ) : ℂ := -1 / 2 + I * τ
 
+/-- Angular frequency corresponding to the Fourier variable. -/
 private def frequency (ξ : ℝ) : ℝ := 2 * Real.pi * ξ
 
 /-! The Mehler representation expresses the exterior conical function of the second kind
 as the Fourier transform of a kernel supported above `arcosh x`. -/
 
+/-- Inverse square-root kernel supported above the inverse hyperbolic cosine. -/
 private def rayKernel (x : ℝ) : ℝ → ℂ :=
   (Ioi (Real.arcosh x)).indicator fun t =>
     (Real.sqrt (2 * (Real.cosh t - x)) : ℂ)⁻¹
 
+/-- Integrability of the Mehler ray kernel. -/
 private theorem integrable_rayKernel {x : ℝ} (hx : 1 < x) : Integrable (rayKernel x) := by
   rw [rayKernel, integrable_indicator_iff measurableSet_Ioi]
   have h := (mehlerRepresentation_ofReal (-1 / 2 : ℂ) (by norm_num) hx).1
@@ -739,6 +743,7 @@ private theorem integrable_rayKernel {x : ℝ} (hx : 1 < x) : Integrable (rayKer
   funext t
   rw [show -( (-1 / 2 : ℂ) + 1 / 2) = 0 by ring, zero_mul, exp_zero, one_div]
 
+/-- Fourier transform of the Mehler kernel. -/
 private theorem fourier_rayKernel {x : ℝ} (hx : 1 < x) (ξ : ℝ) :
     𝓕 (rayKernel x) ξ = associatedQ (degree (frequency ξ)) 0 x := by
   let ν := degree (frequency ξ)
@@ -759,11 +764,13 @@ private theorem fourier_rayKernel {x : ℝ} (hx : 1 < x) (ξ : ℝ) :
   rw [integral_indicator measurableSet_Ioi]
   exact hr.symm
 
+/-- Gamma norm identity with a hyperbolic sine factor. -/
 private theorem sinh_mul_Gamma_norm_eq (τ : ℝ) :
     Real.sinh (τ * Real.pi) * ‖Gamma (1 / 2 + I * τ)‖ ^ 2 = Real.pi * Real.tanh (τ * Real.pi) := by
   rw [(DLMF.Gamma.Gamma_half_add_mul_I τ).2, Real.tanh_eq_sinh_div_cosh, mul_comm Real.pi τ]
   ring
 
+/-- Difference of second-kind conical functions at opposite frequencies. -/
 private theorem associatedQ_degree_difference {x τ : ℝ} (hx : 1 < x) (hτ : 0 < τ) :
     associatedQ (degree (-τ)) 0 x - associatedQ (degree τ) 0 x =
       I * (Real.pi * Real.tanh (τ * Real.pi) : ℝ) * associatedP (degree τ) 0 x := by
@@ -790,12 +797,15 @@ private theorem associatedQ_degree_difference {x τ : ℝ} (hx : 1 < x) (hτ : 0
 /-! The cosine integral for the first kind gives the Fourier transform of a smooth even profile.
 Its derivative has an integrable transform by the connection between the two kinds. -/
 
+/-- Inverse square root of the shifted hyperbolic cosine. -/
 private def coshProfile (y t : ℝ) : ℂ :=
   ((y + Real.cosh t) ^ (-1 / 2 : ℝ) : ℝ)
 
+/-- Derivative formula for the inverse square-root profile. -/
 private def coshProfileDerivative (y t : ℝ) : ℂ :=
   ((-1 / 2 : ℝ) * Real.sinh t * (y + Real.cosh t) ^ (-3 / 2 : ℝ) : ℝ)
 
+/-- Hyperbolic cosine dominates half the exponential of the absolute argument. -/
 private theorem half_exp_abs_le_cosh (t : ℝ) :
     Real.exp |t| / 2 ≤ Real.cosh t := by
   have hcosh : Real.cosh |t| = Real.cosh t := by
@@ -805,6 +815,7 @@ private theorem half_exp_abs_le_cosh (t : ℝ) :
   rw [← hcosh, Real.cosh_eq]
   linarith [Real.exp_pos (-|t|)]
 
+/-- Exponential majorant for the shifted profile. -/
 private theorem norm_coshProfile_le {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
     ‖coshProfile y t‖ ≤ Real.sqrt 2 * Real.exp (- (1 / 2 * |t|)) := by
   have hpos : 0 < Real.exp |t| / 2 := half_pos (Real.exp_pos _)
@@ -822,15 +833,18 @@ private theorem norm_coshProfile_le {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
       congr 2
       ring
 
+/-- Continuity of the shifted profile. -/
 private theorem continuous_coshProfile {y : ℝ} (hy : 0 ≤ y) : Continuous (coshProfile y) :=
   continuous_ofReal.comp (Continuous.rpow_const (by fun_prop)
     (fun t => Or.inl (add_pos_of_nonneg_of_pos hy (Real.cosh_pos t)).ne'))
 
+/-- Integrability of the shifted profile. -/
 private theorem integrable_coshProfile {y : ℝ} (hy : 0 ≤ y) : Integrable (coshProfile y) := by
   refine ((TauCeti.integrable_exp_neg_mul_abs (by norm_num : (0 : ℝ) < 1 / 2)).const_mul
     (Real.sqrt 2)).mono' (continuous_coshProfile hy).aestronglyMeasurable ?_
   exact Filter.Eventually.of_forall (norm_coshProfile_le hy)
 
+/-- Differentiate the shifted inverse square root. -/
 private theorem hasDerivAt_coshProfile {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
     HasDerivAt (coshProfile y) (coshProfileDerivative y t) t := by
   have hpos := add_pos_of_nonneg_of_pos hy (Real.cosh_pos t)
@@ -844,6 +858,7 @@ private theorem hasDerivAt_coshProfile {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
     rw [show (-1 / 2 - 1 : ℝ) = -3 / 2 by ring]
     ring
 
+/-- Exponential majorant for the profile derivative. -/
 private theorem norm_coshProfileDerivative_le {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
     ‖coshProfileDerivative y t‖ ≤ (1 / 2) * ‖coshProfile y t‖ := by
   have hpos := add_pos_of_nonneg_of_pos hy (Real.cosh_pos t)
@@ -864,6 +879,7 @@ private theorem norm_coshProfileDerivative_le {y : ℝ} (hy : 0 ≤ y) (t : ℝ)
       rw [Real.rpow_one, show (1 + -3 / 2 : ℝ) = -1 / 2 by ring] at h
       simpa only [sub_eq_add_neg, neg_div] using h.symm
 
+/-- Integrability of the profile derivative. -/
 private theorem integrable_coshProfileDerivative {y : ℝ} (hy : 0 ≤ y) :
     Integrable (coshProfileDerivative y) := by
   refine ((integrable_coshProfile hy).norm.const_mul (1 / 2)).mono'
@@ -876,12 +892,14 @@ private theorem integrable_coshProfileDerivative {y : ℝ} (hy : 0 ≤ y) :
     exact hg.aestronglyMeasurable
   · exact Filter.Eventually.of_forall (norm_coshProfileDerivative_le hy)
 
+/-- Gamma at one half is the square root of π. -/
 private theorem gamma_half_eq_sqrt_pi :
     Gamma (1 / 2 : ℂ) = (Real.sqrt Real.pi : ℂ) := by
   rw [Complex.Gamma_one_half_eq, Real.sqrt_eq_rpow, Complex.ofReal_cpow Real.pi_pos.le]
   push_cast
   rfl
 
+/-- Identify the complex power integrand with the real profile. -/
 private theorem inv_cpow_cosh_eq_coshProfile {y : ℝ} (hy : 0 ≤ y) (t : ℝ) :
     (((y : ℂ) + (Real.cosh t : ℂ)) ^ (1 / 2 : ℂ))⁻¹ = coshProfile y t := by
   have ht : 0 ≤ y + Real.cosh t := add_nonneg hy (Real.cosh_pos t).le
@@ -890,6 +908,7 @@ private theorem inv_cpow_cosh_eq_coshProfile {y : ℝ} (hy : 0 ≤ y) (t : ℝ) 
   congr 2
   ring
 
+/-- Simplify the constant in the hyperbolic cosine integral. -/
 private theorem coshIntegral_prefactor (τ : ℝ) :
     (Real.sqrt 2 : ℂ) * Gamma (1 / 2 : ℂ) /
         ((Real.sqrt Real.pi : ℂ) * Gamma (degree τ + 1) * Gamma (-degree τ)) =
@@ -908,6 +927,7 @@ private theorem coshIntegral_prefactor (τ : ℝ) :
       ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   field_simp [hcosh, hpi, ofReal_ne_zero.mpr Real.pi_pos.ne']
 
+/-- Cosine transform of the shifted profile. -/
 private theorem integral_coshProfile_mul_cos {y : ℝ} (hy : 1 < y) (τ : ℝ) :
     (∫ t in Ioi (0 : ℝ), (Real.cos (τ * t) : ℂ) * coshProfile y t) =
       ((Real.pi / (Real.sqrt 2 * Real.cosh (τ * Real.pi)) : ℝ) : ℂ) *
@@ -955,6 +975,7 @@ private theorem integral_coshProfile_mul_cos {y : ℝ} (hy : 1 < y) (τ : ℝ) :
       ring,
     inv_mul_cancel₀ hc, one_mul]
 
+/-- Reduce the Fourier transform to a cosine transform by evenness. -/
 private theorem fourier_coshProfile_eq_cos {y : ℝ} (hy : 0 ≤ y) (ξ : ℝ) :
     𝓕 (coshProfile y) ξ =
       2 * ∫ t in Ioi (0 : ℝ), (Real.cos (frequency ξ * t) : ℂ) * coshProfile y t := by
@@ -980,6 +1001,7 @@ private theorem fourier_coshProfile_eq_cos {y : ℝ} (hy : 0 ≤ y) (ξ : ℝ) :
     Complex.sin_neg, Complex.ofReal_cos]
   ring
 
+/-- Fourier transform of the profile in terms of a conical function. -/
 private theorem fourier_coshProfile {y : ℝ} (hy : 1 < y) (ξ : ℝ) :
     𝓕 (coshProfile y) ξ =
       ((Real.sqrt 2 * Real.pi / Real.cosh (frequency ξ * Real.pi) : ℝ) : ℂ) *
@@ -993,6 +1015,7 @@ private theorem fourier_coshProfile {y : ℝ} (hy : 1 < y) (ξ : ℝ) :
   field_simp
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
+/-- Fourier transform of the derivative via the frequency multiplier. -/
 private theorem fourier_coshProfileDerivative {y : ℝ} (hy : 1 < y) (ξ : ℝ) :
     𝓕 (coshProfileDerivative y) ξ =
       I * (frequency ξ : ℂ) *
@@ -1011,23 +1034,28 @@ private theorem fourier_coshProfileDerivative {y : ℝ} (hy : 1 < y) (ξ : ℝ) 
     ofReal_mul, ofReal_ofNat]
   ring
 
+/-- Reflection negates angular frequency. -/
 private theorem frequency_neg (ξ : ℝ) : frequency (-ξ) = -frequency ξ := by
   simp only [frequency, mul_neg]
 
+/-- Positive Fourier variables give positive angular frequencies. -/
 private theorem frequency_pos {ξ : ℝ} (hξ : 0 < ξ) : 0 < frequency ξ := by
   unfold frequency
   positivity
 
+/-- The conical function of the first kind is even in frequency. -/
 private theorem associatedP_degree_neg {y : ℝ} (hy : 1 < y) (τ : ℝ) :
     associatedP (degree (-τ)) 0 y = associatedP (degree τ) 0 y := by
   rw [show degree (-τ) = -degree τ - 1 by unfold degree; push_cast; ring]
   exact associatedP_reflect_degree _ _ (LaplaceIntegrals.one_lt_mem hy)
 
+/-- The transformed profile derivative is odd. -/
 private theorem fourier_coshProfileDerivative_neg {y : ℝ} (hy : 1 < y) (ξ : ℝ) :
     𝓕 (coshProfileDerivative y) (-ξ) = -(𝓕 (coshProfileDerivative y) ξ) := by
   simp only [fourier_coshProfileDerivative hy, frequency_neg, neg_mul, Real.cosh_neg,
     associatedP_degree_neg hy, ofReal_neg, mul_neg]
 
+/-- Exponential bound for division by a hyperbolic sine. -/
 private theorem div_sinh_le_exponential {τ : ℝ} (hτ : 0 < τ) :
     τ / Real.sinh (τ * Real.pi) ≤ (2 / Real.pi) * Real.exp (-(τ * Real.pi / 2)) := by
   have ht : 0 < τ * Real.pi / 2 := half_pos (mul_pos hτ Real.pi_pos)
@@ -1047,6 +1075,7 @@ private theorem div_sinh_le_exponential {τ : ℝ} (hτ : 0 < τ) :
       field_simp [Real.pi_ne_zero, (Real.exp_pos _).ne']
     _ ≤ _ := mul_le_mul_of_nonneg_left hsh (by positivity)
 
+/-- Decay bound for the transformed profile derivative. -/
 private theorem norm_fourier_coshProfileDerivative_le {y ξ : ℝ} (hy : 1 < y) (hξ : 0 < ξ) :
     ‖𝓕 (coshProfileDerivative y) ξ‖ ≤
       (4 * Real.sqrt 2 * (∫ t, ‖rayKernel y t‖) / Real.pi) *
@@ -1085,6 +1114,7 @@ private theorem norm_fourier_coshProfileDerivative_le {y ξ : ℝ} (hy : 1 < y) 
       rw [show τ * Real.pi / 2 = Real.pi ^ 2 * ξ by unfold τ frequency; ring]
       ring
 
+/-- Integrability of the transformed derivative. -/
 private theorem integrable_fourier_coshProfileDerivative {y : ℝ} (hy : 1 < y) :
     Integrable (𝓕 (coshProfileDerivative y)) := by
   let C := 4 * Real.sqrt 2 * (∫ t, ‖rayKernel y t‖) / Real.pi
@@ -1110,13 +1140,16 @@ private theorem integrable_fourier_coshProfileDerivative {y : ℝ} (hy : 1 < y) 
 
 /-! An elementary primitive evaluates the pairing of the ray kernel and the profile derivative. -/
 
+/-- Primitive for the Abel integral of the two kernels. -/
 private def abelPrimitive (x y t : ℝ) : ℝ :=
   Real.sqrt (1 - (x + y) / (y + Real.cosh t)) / (Real.sqrt 2 * (x + y))
 
+/-- Product of the ray kernel and the negated profile derivative on the ray. -/
 private def abelDerivative (x y t : ℝ) : ℝ :=
   (Real.sqrt (2 * (Real.cosh t - x)))⁻¹ *
     (Real.sinh t / 2 * (y + Real.cosh t) ^ (-3 / 2 : ℝ))
 
+/-- Differentiate the Abel primitive above the lower endpoint. -/
 private theorem hasDerivAt_abelPrimitive {x y t : ℝ} (hx : 1 < x) (hy : 1 < y)
     (ht : Real.arcosh x < t) :
     HasDerivAt (abelPrimitive x y) (abelDerivative x y t) t := by
@@ -1156,6 +1189,7 @@ private theorem hasDerivAt_abelPrimitive {x y t : ℝ} (hx : 1 < x) (hy : 1 < y)
     change Real.sinh t * a * Real.sqrt u = Real.sqrt u * _
     ring
 
+/-- Continuity of the Abel primitive up to the lower endpoint. -/
 private theorem continuous_abelPrimitive {x y : ℝ} (hy : 1 < y) :
     Continuous (abelPrimitive x y) := by
   unfold abelPrimitive
@@ -1163,6 +1197,7 @@ private theorem continuous_abelPrimitive {x y : ℝ} (hy : 1 < y) :
   have hyc (t : ℝ) : y + Real.cosh t ≠ 0 := by linarith [Real.cosh_pos t]
   exact ((continuous_const.sub (continuous_const.div h hyc)).sqrt).div_const _
 
+/-- Limit of the Abel primitive at infinity. -/
 private theorem tendsto_abelPrimitive {x y : ℝ} :
     Tendsto (abelPrimitive x y) atTop (𝓝 (1 / (Real.sqrt 2 * (x + y)))) := by
   have hcosh : Tendsto Real.cosh atTop atTop := by
@@ -1179,6 +1214,7 @@ private theorem tendsto_abelPrimitive {x y : ℝ} :
   unfold abelPrimitive
   simpa only [Real.sqrt_one] using h₁.sqrt.div_const (Real.sqrt 2 * (x + y))
 
+/-- Evaluate the ray kernel paired with the profile derivative. -/
 private theorem integral_rayKernel_mul_coshProfileDerivative {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
     (∫ t, rayKernel x t * coshProfileDerivative y t) =
       -(1 / (Real.sqrt 2 * (x + y)) : ℝ) := by
@@ -1209,20 +1245,25 @@ private theorem integral_rayKernel_mul_coshProfileDerivative {x y : ℝ} (hx : 1
 
 /-! Bilinear Parseval and the connection formula turn the pairing into the product transform. -/
 
+/-- Weighted product of two first-kind conical functions. -/
 private def productIntegrand (x y τ : ℝ) : ℂ :=
   Real.pi * τ * Real.tanh (τ * Real.pi) / Real.cosh (τ * Real.pi) *
     associatedP (degree τ) 0 x * associatedP (degree τ) 0 y
 
+/-- Product of the reflected ray transform and the transformed profile derivative. -/
 private def fourierProduct (x y ξ : ℝ) : ℂ :=
   𝓕 (rayKernel x) (-ξ) * 𝓕 (coshProfileDerivative y) ξ
 
+/-- Constant relating the paired Fourier integrand to the conical product. -/
 private def foldScale : ℂ := -(Real.sqrt 2 * Real.pi : ℝ)
 
+/-- The constant in the frequency pairing is nonzero. -/
 private theorem foldScale_ne_zero : foldScale ≠ 0 := by
   unfold foldScale
   exact neg_ne_zero.mpr (ofReal_ne_zero.mpr (mul_pos (Real.sqrt_pos.mpr (by norm_num))
     Real.pi_pos).ne')
 
+/-- Pair opposite Fourier frequencies to obtain the conical product. -/
 private theorem fourierProduct_add_neg {x y ξ : ℝ} (hx : 1 < x) (hy : 1 < y) (hξ : 0 < ξ) :
     fourierProduct x y ξ + fourierProduct x y (-ξ) =
       foldScale * productIntegrand x y (frequency ξ) := by
@@ -1237,6 +1278,7 @@ private theorem fourierProduct_add_neg {x y ξ : ℝ} (hx : 1 < x) (hy : 1 < y) 
   rw [Complex.I_sq]
   ring
 
+/-- Integrability of the product of Fourier transforms. -/
 private theorem integrable_fourierProduct {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
     Integrable (fourierProduct x y) := by
   have hc : Continuous (𝓕 (rayKernel x)) :=
@@ -1246,6 +1288,7 @@ private theorem integrable_fourierProduct {x y : ℝ} (hx : 1 < x) (hy : 1 < y) 
     (hc.comp continuous_neg).aestronglyMeasurable
     (Filter.Eventually.of_forall fun ξ => Real.norm_fourier_le_integral_norm _ (-ξ))
 
+/-- Transfer integrability from paired Fourier frequencies to the positive axis. -/
 private theorem integrableOn_of_fourier_fold {F f : ℝ → ℂ} (hF : Integrable F)
     (heq : ∀ ξ ∈ Ioi (0 : ℝ), F ξ + F (-ξ) = foldScale * f (frequency ξ)) :
     IntegrableOn f (Ioi (0 : ℝ)) := by
@@ -1262,11 +1305,13 @@ private theorem integrableOn_of_fourier_fold {F f : ℝ → ℂ} (hF : Integrabl
     (a := 2 * Real.pi) (by positivity)
   simpa only [mul_zero] using hequiv.mp hscale
 
+/-- Integrability of the weighted conical product on the positive axis. -/
 private theorem integrableOn_productIntegrand {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
     IntegrableOn (productIntegrand x y) (Ioi 0) :=
   integrableOn_of_fourier_fold (F := fourierProduct x y) (f := productIntegrand x y)
     (integrable_fourierProduct hx hy) fun _ hξ => fourierProduct_add_neg hx hy (mem_Ioi.mp hξ)
 
+/-- Evaluate the product of Fourier transforms by the Abel integral. -/
 private theorem integral_fourierProduct {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
     (∫ ξ, fourierProduct x y ξ) =
       foldScale * ((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ τ in Ioi 0, productIntegrand x y τ := by
@@ -1281,6 +1326,7 @@ private theorem integral_fourierProduct {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
       rw [integral_comp_mul_left_Ioi _ _ (by positivity)]
       simp only [mul_zero, Complex.real_smul, ofReal_inv, ← mul_assoc]
 
+/-- Improper integral formula for the weighted conical product. -/
 private theorem hasIntegralAtTop {x y : ℝ} (hx : 1 < x) (hy : 1 < y) :
     HasIntegralAtTop (productIntegrand x y) 0 (1 / (y + x : ℂ)) := by
   have h := Real.integral_mul_eq_integral_fourier_neg_mul

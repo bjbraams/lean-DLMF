@@ -499,7 +499,7 @@ theorem IncompleteGammaFractions.stieltjesBound_continuousOn : ContinuousOn
   exact (hi.norm.div (Complex.continuous_re.continuousAt.comp hi) hre).continuousWithinAt
 
 /-- The convergents of Legendre's fraction are holomorphic on the slit plane. -/
-theorem IncompleteGammaFractions.normalizedConvergent_differentiableOn (α : ℝ)
+theorem IncompleteGammaFractions.differentiableOn_normalizedConvergent (α : ℝ)
     (hα : α < 1) (n : ℕ) :
     DifferentiableOn ℂ (IncompleteGammaFractions.normalizedConvergent α n) slitPlane := by
   have := ofFun_convs_differentiableOn (Ω := slitPlane) (h := fun _ => 0)
@@ -522,7 +522,7 @@ def IncompleteGammaFractions.normalizedTarget (α : ℝ) (z : ℂ) : ℂ := z ^ 
     upperIncompleteGamma α z
 
 /-- The target `z^{1-α} e^z Γ(α,z)` is holomorphic on the slit plane. -/
-theorem IncompleteGammaFractions.normalizedTarget_differentiableOn (α : ℝ) : DifferentiableOn ℂ
+theorem IncompleteGammaFractions.differentiableOn_normalizedTarget (α : ℝ) : DifferentiableOn ℂ
     (IncompleteGammaFractions.normalizedTarget α) slitPlane := by
   intro z hz
   refine DifferentiableAt.differentiableWithinAt ?_
@@ -632,11 +632,11 @@ theorem IncompleteGammaFractions.normalizedConvergent_tendsto {α : ℝ} (hα : 
     Tendsto (fun n => IncompleteGammaFractions.normalizedConvergent α n z) atTop
         (𝓝 (IncompleteGammaFractions.normalizedTarget α z)) :=
   IncompleteGammaFractions.tendsto_of_slitPlane
-      (IncompleteGammaFractions.normalizedConvergent_differentiableOn α hα)
+      (IncompleteGammaFractions.differentiableOn_normalizedConvergent α hα)
     (IncompleteGammaFractions.isLocallyBoundedOn
         IncompleteGammaFractions.stieltjesBound_continuousOn fun n _ hz =>
         (IncompleteGammaFractions.normalizedConvergent_bound hα hz n).2)
-    (IncompleteGammaFractions.normalizedTarget_differentiableOn α)
+    (IncompleteGammaFractions.differentiableOn_normalizedTarget α)
         (fun _ ht => IncompleteGammaFractions.normalizedConvergent_tendsto_real hα ht) hz
 
 /-- Legendre's fraction with first numerator `A₀` in the form

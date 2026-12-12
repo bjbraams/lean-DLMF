@@ -11,6 +11,10 @@ public import DLMF.Combinatorics.Bell.GeneratingFunctions
 
 /-!
 # The Bell saddle equation and coefficient normalization
+
+The saddle `value n` satisfies `N log N = n` with `N ≥ 1`, and its logarithm tends to infinity.
+The coefficient of degree `n` in `exp(exp z)` is normalized as `e Bₙ / n!`, where `Bₙ` is the
+Bell number.
 -/
 
 public noncomputable section
@@ -37,6 +41,7 @@ def coefficient (n : ℕ) : ℝ := Real.exp 1 * Nat.bell n / n.factorial
 theorem coefficient_def (n : ℕ) :
     coefficient n = Real.exp 1 * Nat.bell n / n.factorial := rfl
 
+/-- The exact Bell saddle tends to infinity with the coefficient index. -/
 private theorem tendsto_value_atTop : Tendsto value atTop atTop := by
   refine tendsto_atTop.2 fun M => ?_
   let B := max M 1

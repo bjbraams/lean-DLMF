@@ -31,10 +31,12 @@ namespace DLMF.Spheroidal.IrregularInfinity
 private def potential (lam μ : ℂ) (x : ℝ) : ℂ :=
   lam / ((x : ℂ) ^ 2 - 1) + (μ ^ 2 - 1) / ((x : ℂ) ^ 2 - 1) ^ 2
 
+/-- The quadratic denominator is nonzero above one. -/
 private lemma ofReal_sq_sub_one_ne_zero {x : ℝ} (hx : 1 < x) : (x : ℂ) ^ 2 - 1 ≠ 0 := by
   have h : 0 < x ^ 2 - 1 := by nlinarith
   exact_mod_cast h.ne'
 
+/-- Potential continuous above two. -/
 private lemma continuousOn_potential (lam μ : ℂ) : ContinuousOn (potential lam μ) (Ioi 2) := by
   have h (x : ℝ) (hx : x ∈ Ioi (2 : ℝ)) :=
     ofReal_sq_sub_one_ne_zero (lt_trans (by norm_num : (1 : ℝ) < 2) hx)
@@ -42,6 +44,7 @@ private lemma continuousOn_potential (lam μ : ℂ) : ContinuousOn (potential la
   exact (continuousOn_const.div hq.continuousOn h).add
     (continuousOn_const.div (hq.pow 2).continuousOn fun x hx => pow_ne_zero 2 (h x hx))
 
+/-- Inverse-square bound on the potential above two. -/
 private lemma norm_potential_le (lam μ : ℂ) {x : ℝ} (hx : 2 < x) :
     ‖potential lam μ x‖ ≤ (2 * (‖lam‖ + ‖μ ^ 2 - 1‖)) * x ^ (-(2 : ℝ)) := by
   have hx0 : 0 < x := by linarith
@@ -62,6 +65,7 @@ private lemma norm_potential_le (lam μ : ℂ) {x : ℝ} (hx : 2 < x) :
       add_le_add (hl _ (norm_nonneg _)) ((hr _ (norm_nonneg _)).trans (hl _ (norm_nonneg _)))
     _ = _ := by ring
 
+/-- Absolute integrability of the potential on tails above two. -/
 private lemma integrableOn_norm_potential (lam μ : ℂ) {c : ℝ} (hc : 2 < c) :
     IntegrableOn (fun t => ‖potential lam μ t‖) (Ioi c) := by
   have hi := (integrableOn_Ioi_rpow_of_lt (a := -(2 : ℝ)) (by norm_num) (by linarith : 0 < c))
@@ -78,6 +82,7 @@ private def weight (x : ℝ) : ℂ := (↑(Real.sqrt (x ^ 2 - 1)) : ℂ)⁻¹
 /-- The logarithmic derivative of the positive-real weight. -/
 private def logarithmicDerivative (x : ℝ) : ℂ := -(x : ℂ) / ((x : ℂ) ^ 2 - 1)
 
+/-- Derivative of the weight in logarithmic form. -/
 private lemma hasDerivAt_weight {x : ℝ} (hx : 1 < x) :
     HasDerivAt weight (logarithmicDerivative x * weight x) x := by
   have hq : 0 < x ^ 2 - 1 := by nlinarith
@@ -93,6 +98,7 @@ private lemma hasDerivAt_weight {x : ℝ} (hx : 1 < x) :
   rw [← hsq]
   field_simp
 
+/-- Derivative of the logarithmic derivative above one. -/
 private lemma hasDerivAt_logarithmicDerivative {x : ℝ} (hx : 1 < x) :
     HasDerivAt logarithmicDerivative (((x : ℂ) ^ 2 + 1) / ((x : ℂ) ^ 2 - 1) ^ 2) x := by
   have h : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 x := Complex.ofRealCLM.hasDerivAt
@@ -110,19 +116,23 @@ private def firstCoefficient (x : ℝ) : ℂ := 2 * x / (1 - (x : ℂ) ^ 2)
 private def secondCoefficient (lam γ2 μ : ℂ) (x : ℝ) : ℂ :=
   -((lam + γ2 * (1 - (x : ℂ) ^ 2) - μ ^ 2 / (1 - (x : ℂ) ^ 2)) / (1 - (x : ℂ) ^ 2))
 
+/-- The opposite quadratic denominator is nonzero above one. -/
 private lemma ofReal_one_sub_sq_ne_zero {x : ℝ} (hx : 1 < x) : 1 - (x : ℂ) ^ 2 ≠ 0 := by
   rw [← neg_sub]
   exact neg_ne_zero.mpr (ofReal_sq_sub_one_ne_zero hx)
 
+/-- Continuity of the polynomial denominator. -/
 private lemma continuous_one_sub_ofReal_sq : Continuous (fun x : ℝ => 1 - (x : ℂ) ^ 2) := by
   fun_prop
 
+/-- First coefficient continuous beyond the right singular point. -/
 private lemma continuousOn_firstCoefficient {b : ℝ} (hb : 1 ≤ b) :
     ContinuousOn firstCoefficient (Ioi b) :=
   ContinuousOn.div (by fun_prop : ContinuousOn (fun x : ℝ => (2 : ℂ) * x) (Ioi b))
     continuous_one_sub_ofReal_sq.continuousOn
     (fun _ hx => ofReal_one_sub_sq_ne_zero (hb.trans_lt hx))
 
+/-- Second coefficient continuous beyond the right singular point. -/
 private lemma continuousOn_secondCoefficient (lam γ2 μ : ℂ) {b : ℝ} (hb : 1 ≤ b) :
     ContinuousOn (secondCoefficient lam γ2 μ) (Ioi b) := by
   have h (x : ℝ) (hx : x ∈ Ioi b) := ofReal_one_sub_sq_ne_zero (hb.trans_lt hx)
@@ -188,6 +198,7 @@ private lemma exterior_subset_spheroidalCutPlane :
     exact Or.inr (by rcases abs_cases z.re <;> linarith)
   · exact Or.inl him
 
+/-- Real arguments above one belong to the spheroidal cut plane. -/
 private lemma ofReal_mem_spheroidalCutPlane {x : ℝ} (hx : 1 < x) :
     (x : ℂ) ∈ spheroidalCutPlane :=
   mem_spheroidalCutPlane_iff'.2 (Or.inr (by simpa using hx))

@@ -391,7 +391,9 @@ theorem eq_bot_or_eq_top_of_spinComponent_invariant (N : ℕ)
 open Matrix
 open scoped Matrix InnerProductSpace
 
+/-- Complex coordinate vectors for a spin representation. -/
 private abbrev SpinVec (d : ℕ) := Fin d → ℂ
+/-- Square complex matrices acting on spin vectors. -/
 private abbrev SpinMat (d : ℕ) := Matrix (Fin d) (Fin d) ℂ
 
 /-- The Hermitian inner product in product coordinates. -/
@@ -401,6 +403,7 @@ private def spinInner {d : ℕ} (u v : SpinVec d) : ℂ := star u ⬝ᵥ v
 private def spinNorm {d : ℕ} (u : SpinVec d) : ℝ :=
   ‖(WithLp.toLp 2 u : EuclideanSpace ℂ (Fin d))‖
 
+/-- Self-pairing equals the squared spin norm. -/
 private theorem spinInner_self {d : ℕ} (u : SpinVec d) :
     spinInner u u = ((spinNorm u ^ 2 : ℝ) : ℂ) := by
   let v : EuclideanSpace ℂ (Fin d) := WithLp.toLp 2 u
@@ -410,25 +413,30 @@ private theorem spinInner_self {d : ℕ} (u : SpinVec d) :
     _ = (‖v‖ : ℂ) ^ 2 := inner_self_eq_norm_sq_to_K v
     _ = _ := (ofReal_pow ‖v‖ 2).symm
 
+/-- The spin pairing is conjugate linear in scalars on the left. -/
 private theorem spinInner_smul_left {d : ℕ} (a : ℂ) (u v : SpinVec d) :
     spinInner (a • u) v = star a * spinInner u v := by
   simp [spinInner, star_smul, smul_dotProduct, smul_eq_mul]
 
+/-- The spin pairing is linear in scalars on the right. -/
 private theorem spinInner_smul_right {d : ℕ} (a : ℂ) (u v : SpinVec d) :
     spinInner u (a • v) = a * spinInner u v := by
   simp [spinInner, dotProduct_smul, smul_eq_mul]
 
+/-- The conjugate transpose is adjoint for the spin pairing. -/
 private theorem spinInner_adjoint {d : ℕ} (A : SpinMat d) (u v : SpinVec d) :
     spinInner (A.conjTranspose.mulVec u) v = spinInner u (A.mulVec v) := by
   unfold spinInner
   rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec]
 
+/-- A nonzero spin vector has positive norm. -/
 private theorem spinNorm_pos {d : ℕ} {u : SpinVec d} (hu : u ≠ 0) : 0 < spinNorm u := by
   apply norm_pos_iff.mpr
   intro h
   apply hu
   exact congrArg WithLp.ofLp h
 
+/-- Action of the matrix commutator on a spin vector. -/
 private theorem spin_comm_apply {d : ℕ} {A B C : SpinMat d} (h : A * B - B * A = C)
     (v : SpinVec d) : A.mulVec (B.mulVec v) - B.mulVec (A.mulVec v) = C.mulVec v := by
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.sub_mulVec, h]
@@ -462,6 +470,7 @@ private theorem spin_ladder_commutators {d : ℕ} (X Y Z : SpinMat d)
       _ = _ := by
         rw [hXY, smul_smul, show -(2 * I) * I = (2 : ℂ) by linear_combination -2 * I_mul_I]
 
+/-- An eigenvalue exhibited by a nonzero vector occurs in the Hermitian spectrum. -/
 private theorem eigenvalues_of_mulVec {d : ℕ} {A : SpinMat d} (hA : A.IsHermitian)
     {μ : ℝ} {v : SpinVec d} (hv : v ≠ 0) (hev : A.mulVec v = (μ : ℂ) • v) :
     ∃ i : Fin d, hA.eigenvalues i = μ := by
@@ -593,6 +602,7 @@ private theorem exists_finite_spin_ladder {d : ℕ} (hd : 0 < d) {R L Z : SpinMa
     rw [hNorm, hμR]
 
 
+/-- Vectors with distinct eigenweights are orthogonal. -/
 private theorem spinInner_eq_zero_of_eigenweights {d : ℕ} {Z : SpinMat d}
     (hZ : Z.IsHermitian) {u v : SpinVec d} {a b : ℂ} (ha : star a = a) (hne : a ≠ b)
     (hu : Z.mulVec u = a • u) (hv : Z.mulVec v = b • v) : spinInner u v = 0 := by
@@ -605,17 +615,20 @@ private theorem spinInner_eq_zero_of_eigenweights {d : ℕ} {Z : SpinMat d}
 private def normalizedSpinVector {d : ℕ} (u : SpinVec d) : SpinVec d :=
   ofReal (spinNorm u)⁻¹ • u
 
+/-- A normalized nonzero spin vector has self-pairing one. -/
 private theorem spinInner_normalized_self {d : ℕ} {u : SpinVec d} (hu : u ≠ 0) :
     spinInner (normalizedSpinVector u) (normalizedSpinVector u) = 1 := by
   rw [normalizedSpinVector, spinInner_smul_left, spinInner_smul_right, spinInner_self,
     Complex.star_def, Complex.conj_ofReal, ofReal_inv, ofReal_pow]
   field_simp [ofReal_ne_zero.mpr (spinNorm_pos hu).ne']
 
+/-- Multiplying by the norm recovers the original spin vector. -/
 private theorem normalizedSpinVector_mul_norm {d : ℕ} {u : SpinVec d} (hu : u ≠ 0) :
     (spinNorm u : ℂ) • normalizedSpinVector u = u := by
   rw [normalizedSpinVector, smul_smul, ofReal_inv,
     mul_inv_cancel₀ (ofReal_ne_zero.mpr (spinNorm_pos hu).ne'), one_smul]
 
+/-- Normalization replaces the raising coefficient by its positive square root. -/
 private theorem spinRaising_normalized {d : ℕ} {R : SpinMat d} {u v : SpinVec d} {a : ℝ}
     (ha : 0 < a) (hu : u ≠ 0) (hN : spinNorm v ^ 2 = a * spinNorm u ^ 2)
     (hR : R.mulVec v = (a : ℂ) • u) :
@@ -631,6 +644,7 @@ private theorem spinRaising_normalized {d : ℕ} {R : SpinMat d} {u v : SpinVec 
     nlinarith [Real.sq_sqrt ha.le]
   simp only [normalizedSpinVector, Matrix.mulVec_smul, hR, smul_smul, ← ofReal_mul, hc]
 
+/-- Recovery of Cartesian spin matrices from the two ladder matrices. -/
 private theorem spin_cartesian_of_ladders {d : ℕ} {X Y R L : SpinMat d}
     (hR : R = X + I • Y) (hL : L = X - I • Y) :
     X = (2 : ℂ)⁻¹ • (R + L) ∧ Y = (-(I / 2)) • (R - L) := by
@@ -698,6 +712,7 @@ private theorem spinLadder_span_eq_top {d N : ℕ} (A : Fin 3 → SpinMat d)
     exact (h0 hh).elim
   · exact h
 
+/-- The normalized weight vectors have the Kronecker delta pairing. -/
 private theorem normalized_spin_pairing {d N : ℕ} {Z : SpinMat d} (hZ : Z.IsHermitian)
     {w : ℕ → SpinVec d} (hn : ∀ n ≤ N, w n ≠ 0)
     (hz : ∀ n : ℕ, Z.mulVec (w n) = ((N : ℂ) / 2 - n) • w n) (i j : Fin (N + 1)) :
@@ -723,9 +738,11 @@ private theorem normalized_spin_pairing {d N : ℕ} {Z : SpinMat d} (hZ : Z.IsHe
 private def spinColumns {d n : ℕ} (u : Fin n → SpinVec d) : Matrix (Fin d) (Fin n) ℂ :=
   Matrix.of fun i j => u j i
 
+/-- Gram matrix entries of the column matrix are spin pairings. -/
 private theorem spinColumns_gram_apply {d n : ℕ} (u : Fin n → SpinVec d) (i j : Fin n) :
     ((spinColumns u).conjTranspose * spinColumns u) i j = spinInner (u i) (u j) := rfl
 
+/-- Entries after conjugation by the column matrix are pairings with the matrix action. -/
 private theorem spinColumns_conj_apply {d n : ℕ} (u : Fin n → SpinVec d) (M : SpinMat d)
     (i j : Fin n) :
     ((spinColumns u).conjTranspose * M * spinColumns u) i j =
@@ -733,6 +750,7 @@ private theorem spinColumns_conj_apply {d n : ℕ} (u : Fin n → SpinVec d) (M 
   rw [Matrix.mul_assoc]
   rfl
 
+/-- The spin column matrix realizes the prescribed raising operator. -/
 private theorem spinColumns_represents_raising {d N : ℕ} {R : SpinMat d} (w : ℕ → SpinVec d)
     (hW : ∀ n ≤ N, w n ≠ 0) (hR0 : R.mulVec (w 0) = 0)
     (hRs : ∀ n : ℕ, R.mulVec (w (n + 1)) = (((n : ℂ) + 1) * ((N : ℂ) - n)) • w n)
@@ -775,6 +793,7 @@ private theorem spinColumns_represents_raising {d N : ℕ} {R : SpinMat d} (w : 
     · have h' : i.val + 1 ≠ j.val := fun h' => h (Fin.ext (by change i.val = n; omega))
       simp [h, h']
 
+/-- The spin column matrix realizes the prescribed axial spin operator. -/
 private theorem spinColumns_represents_Z {d N : ℕ} {Z : SpinMat d} (w : ℕ → SpinVec d)
     (hz : ∀ n : ℕ, Z.mulVec (w n) = ((N : ℂ) / 2 - n) • w n)
     (hp : ∀ i j : Fin (N + 1),

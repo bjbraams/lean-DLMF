@@ -740,16 +740,19 @@ theorem struveH_integral_mellin {μ ν : ℂ} (hμ : |μ.re| < 1) (hν : μ.re -
 private def weightedStruveH (ν : ℂ) (t : ℝ) : ℂ :=
   (t : ℂ) * ((1 / 2 : ℂ) ^ (ν + 1) * struveHCore ν t)
 
+/-- The weighted function equals the order-normalized Struve H on the positive axis. -/
 private theorem weightedStruveH_eq (ν : ℂ) {t : ℝ} (ht : 0 < t) :
     weightedStruveH ν t = (t : ℂ) ^ (-ν) * struveH ν t := by
   rw [MellinTransform.cpow_mul_struveH _ _ ht,
     show -ν + ν + 1 = 1 by ring, cpow_one]
   rfl
 
+/-- Continuity of the weighted Struve function. -/
 private theorem continuous_weightedStruveH (ν : ℂ) : Continuous (weightedStruveH ν) :=
   continuous_ofReal.mul
     (continuous_const.mul ((entire_struveHCore ν).continuous.comp continuous_ofReal))
 
+/-- Reduction of two weighted factors to a product of Struve functions. -/
 private theorem weightedStruveH_product_eq (μ ν : ℂ) {t : ℝ} (ht : 0 < t) :
     weightedStruveH μ t * weightedStruveH ν t =
       (t : ℂ) ^ (-μ - ν) * struveH μ t * struveH ν t := by
@@ -757,6 +760,7 @@ private theorem weightedStruveH_product_eq (μ ν : ℂ) {t : ℝ} (ht : 0 < t) 
     (ofReal_ne_zero.mpr ht.ne')]
   ring
 
+/-- Positive-axis power bound for Struve K. -/
 private theorem struveK_isBigO_positiveAxis (ν : ℂ) :
     (fun t : ℝ => struveK ν t) =O[atTop] (fun t : ℝ => t ^ (ν.re - 1)) := by
   have h := (struveK_asymptotic ν (δ := π / 2) (by linarith [Real.pi_pos])
@@ -770,6 +774,7 @@ private theorem struveK_isBigO_positiveAxis (ν : ℂ) :
   rw [norm_cpow_eq_rpow_re_of_pos ht₀, sub_re, one_re] at ht
   simpa only [Real.norm_of_nonneg (Real.rpow_nonneg ht₀.le _)] using ht
 
+/-- Growth of a complex power times a power-bounded function. -/
 private theorem cpow_mul_isBigO_rpow {s : ℝ} (a : ℂ) {f : ℝ → ℂ}
     (h : f =O[atTop] (fun t : ℝ => t ^ s)) :
     (fun t : ℝ => (t : ℂ) ^ a * f t) =O[atTop] (fun t : ℝ => t ^ (a.re + s)) := by
@@ -781,6 +786,7 @@ private theorem cpow_mul_isBigO_rpow {s : ℝ} (a : ℂ) {f : ℝ → ℂ}
   rw [Real.rpow_add ht₀]
   exact (mul_le_mul_of_nonneg_left ht (Real.rpow_nonneg ht₀.le _)).trans_eq (by ring)
 
+/-- Growth estimate for the normalized Struve function. -/
 private theorem struveWeighted_isBigO (ν : ℂ) :
     weightedStruveH ν =O[atTop] (fun t : ℝ => t ^ (-ν.re - 1 / 2) + t ^ (-1 : ℝ)) := by
   have hY := cpow_mul_isBigO_rpow (-ν) (MellinTransform.besselY_isBigO ν)
@@ -809,10 +815,12 @@ private theorem struveWeighted_isBigO (ν : ℂ) :
   rw [weightedStruveH_eq _ ht, struveK]
   ring
 
+/-- Real growth exponent used for the product estimate. -/
 private def struveProductBound (μ ν : ℂ) (s t : ℝ) : ℝ :=
   t ^ (s - μ.re - ν.re - 1) + t ^ (s - μ.re - 3 / 2) +
     t ^ (s - ν.re - 3 / 2) + t ^ (s - 2)
 
+/-- Growth bound for a weighted Struve product. -/
 private theorem weightedStruveProduct_isBigO (μ ν : ℂ) (s : ℝ) :
     (fun t : ℝ => (t : ℂ) ^ (s : ℂ) * (weightedStruveH μ t * weightedStruveH ν t)) =O[atTop]
       struveProductBound μ ν s := by
@@ -828,6 +836,7 @@ private theorem weightedStruveProduct_isBigO (μ ν : ℂ) (s : ℝ) :
   simp only [mul_add, add_mul, ← Real.rpow_add ht]
   ring_nf
 
+/-- Integrability of the normalized Struve product on the positive axis. -/
 private theorem integrableOn_weightedStruveProduct {μ ν : ℂ} (hμ : -1 / 2 < μ.re)
     (hν : -1 / 2 < ν.re) (h : 0 < (μ + ν).re) :
     IntegrableOn (fun t => weightedStruveH μ t * weightedStruveH ν t) (Ioi 0) := by
@@ -856,6 +865,7 @@ private theorem integrableOn_weightedStruveProduct {μ ν : ℂ} (hμ : -1 / 2 <
   rw [← Ioc_union_Ioi_eq_Ioi hR.le]
   exact (hfc.continuousOn.integrableOn_Icc.mono_set Ioc_subset_Icc_self).union hn
 
+/-- The weighted boundary contribution vanishes at infinity. -/
 private theorem tendsto_weightedStruveProduct_boundary {μ ν : ℂ} (hμ : -1 / 2 < μ.re)
     (hν : -1 / 2 < ν.re) (h : 0 < (μ + ν).re) :
     Tendsto (fun t : ℝ => (t : ℂ) * (weightedStruveH μ t * weightedStruveH ν t)) atTop (𝓝 0) := by
@@ -871,6 +881,7 @@ private theorem tendsto_weightedStruveProduct_boundary {μ ν : ℂ} (hμ : -1 /
     simpa only [add_zero] using h
   simpa only [ofReal_one, cpow_one] using (weightedStruveProduct_isBigO μ ν 1).trans_tendsto hb
 
+/-- Derivative of the normalized Struve function. -/
 private theorem hasDerivAt_weightedStruveH (ν : ℂ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (weightedStruveH ν)
       ((weightedStruveH (ν - 1) t - 2 * ν * weightedStruveH ν t) / (t : ℂ)) t := by
@@ -901,6 +912,7 @@ private theorem hasDerivAt_weightedStruveH (ν : ℂ) {t : ℝ} (ht : 0 < t) :
     ring
   linear_combination (-2 * ν) * h1 + h2
 
+/-- Finite-interval identity lowering the order in a weighted product integral. -/
 private theorem integral_weightedStruveProduct_lower_order (μ ν : ℂ) {R : ℝ} (hR : 0 ≤ R) :
     (∫ t in (0 : ℝ)..R, weightedStruveH μ t * weightedStruveH ν t) =
       (R : ℂ) * (weightedStruveH (μ + 1) R * weightedStruveH ν R) +
@@ -933,16 +945,19 @@ private theorem integral_weightedStruveProduct_lower_order (μ ν : ℂ) {R : �
   unfold P F at h
   linear_combination h
 
+/-- Closed form of the weighted Struve product integral. -/
 private def struveProductValue (μ ν : ℂ) : ℂ :=
   Real.sqrt π * Gamma (μ + ν) /
     (2 ^ (μ + ν) * Gamma (μ + ν + 1 / 2) * Gamma (μ + 1 / 2) * Gamma (ν + 1 / 2))
 
+/-- The product value is symmetric in the two orders. -/
 private theorem struveProductValue_symmetric (μ ν : ℂ) :
     struveProductValue μ ν = struveProductValue ν μ := by
   unfold struveProductValue
   rw [add_comm ν μ]
   ring
 
+/-- Lowering relation for the closed product value. -/
 private theorem struveProductValue_lower_order (μ ν : ℂ) (h : 0 < (μ + ν).re) :
     (2 * (μ + ν) + 1) * struveProductValue (μ + 1) ν - struveProductValue (μ + 1) (ν - 1) =
       struveProductValue μ ν := by
@@ -1001,6 +1016,7 @@ private theorem struveProductValue_lower_order (μ ν : ℂ) (h : 0 < (μ + ν).
   unfold s
   ring
 
+/-- Convergence and evaluation of the improper product integral. -/
 private theorem hasIntegralAtTop_weightedStruveProduct {μ ν : ℂ}
     (hμ : -1 / 2 < μ.re) (hν : -1 / 2 < ν.re) (h : 0 < (μ + ν).re) :
     HasIntegralAtTop (fun t : ℝ => weightedStruveH μ t * weightedStruveH ν t) 0
@@ -1016,6 +1032,7 @@ private theorem hasIntegralAtTop_weightedStruveProduct {μ ν : ℂ}
   rw [he, integral_struveH_product_of_integrable hμ hν h hi'] at hL
   exact hL
 
+/-- Evaluation of the improper integral with lowered order. -/
 private theorem hasIntegralAtTop_weightedStruveProduct_lower_order {μ ν : ℂ} (hμ : -3 / 2 < μ.re)
     (hμ₁ : μ.re ≤ -1 / 2) (h : 0 < (μ + ν).re) :
     HasIntegralAtTop (fun t : ℝ => weightedStruveH μ t * weightedStruveH ν t) 0

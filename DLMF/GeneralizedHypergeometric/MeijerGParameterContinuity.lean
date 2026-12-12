@@ -49,9 +49,11 @@ theorem take_ofFn_eq_castLE {p n : ℕ} (h : n ≤ p) (a : Fin p → ℂ) :
     simp only [List.getElem_take, List.getElem_ofFn]
     rfl
 
+/-- Index of a suffix entry in the original finite family. -/
 private def suffixIndex {p n : ℕ} (h : n ≤ p) (j : Fin (p - n)) : Fin p :=
   ⟨n + j, by omega⟩
 
+/-- Represent the dropped list by the suffix family. -/
 private theorem drop_ofFn_eq_suffix {p n : ℕ} (h : n ≤ p) (a : Fin p → ℂ) :
     (List.ofFn a).drop n = List.ofFn (fun j => a (suffixIndex h j)) := by
   apply List.ext_getElem
@@ -235,7 +237,7 @@ theorem tendsto_integral_meijerGCoordinateIntegrand (P : MeijerGParameters) (hP 
   refine tendsto_integral_filter_of_dominated_convergence H (hX.mono fun u hu => ?_)
     (hX.mono fun u hu => Eventually.of_forall (hBound (x u) hu)) hH
     (Eventually.of_forall fun t => ?_)
-  · exact (meijerG_contour_integrable (hL _ hu)
+  · exact (integrable_meijerG_contour (hL _ hu)
       ((meijerGContourRegion_withCoordinates_iff P _ _ L.kind w).mpr hw)).aestronglyMeasurable
   · exact ContinuousAt.comp (f := fun u : X => (x u, t))
       (continuousAt_meijerGCoordinateIntegrand P hP L w (x t₀, t) (hL _ hx₀).2.2.1)
