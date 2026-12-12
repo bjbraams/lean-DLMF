@@ -1320,7 +1320,6 @@ private theorem exists_green_finite_approximations {D : Set ℂ} (hD : IsOpen D)
 
 end GreenEndpoint
 
-set_option linter.unusedVariables false in
 set_option maxHeartbeats 800000 in
 open GreenEndpoint in
 /-- An integrable prescribed initial tail supports the Green construction even
@@ -1336,10 +1335,10 @@ theorem exists_complexGreen_error_endpoint {D : Set ℂ}
     (hUode : ∀ z ∈ D, deriv (deriv U) z = Q z * U z)
     (hVode : ∀ z ∈ D, deriv (deriv V) z = Q z * V z)
     (hW : ∀ z ∈ D, U z * deriv V z - deriv U z * V z ≠ 0)
-    {γ : ℝ → ℂ} (hγ : ContinuousOn γ (Ioc 0 1))
+    {γ : ℝ → ℂ} (_hγ : ContinuousOn γ (Ioc 0 1))
     (hregular : ∀ s : ℝ, 0 < s → s < 1 → TauCeti.IsPiecewiseC1On γ s 1)
     (himage : ∀ t ∈ Ioc (0 : ℝ) 1, γ t ∈ D)
-    (hend : (∃ b : ℂ, b ∉ D ∧ Tendsto γ (𝓝[>] 0) (𝓝 b)) ∨
+    (_hend : (∃ b : ℂ, b ∉ D ∧ Tendsto γ (𝓝[>] 0) (𝓝 b)) ∨
       Tendsto (fun t => ‖γ t‖) (𝓝[>] 0) atTop)
     (hRint : IntegrableOn (fun t : ℝ =>
       max ‖U (γ t)‖ ‖V (γ t)‖ / ‖U (γ t) * deriv V (γ t) - deriv U (γ t) * V (γ t)‖ *

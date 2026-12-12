@@ -303,3 +303,107 @@ theorem layer.
   - `GeneralizedHypergeometric/Basic/ParametersAndSeries.lean:45`: typo "(DLMF16.1)".
   - `Gamma/Basic/Definitions.lean` contains only the Weierstrass product term.
   - `Legendre/Basic/Functions.lean:40,52` should state the totalized value off the domain.
+
+## Implementation (2026-12-12)
+
+The findings above were implemented on 2026-12-12, partly in commit a598bd8b and partly in
+the working tree after it. Compared with 7c949a24, 687 files changed: 36 added, 5 deleted,
+4 renamed. The rename map `reports/RenameMap20261101.tsv` gained 944 lines. Every renamed,
+moved or deleted public declaration and module is recorded there.
+
+### Done
+
+- **Organization.**
+  - `DLMF/Bailey.lean`, `DLMF/BaileyLemma.lean` and `DLMF/Partitions.lean` are removed.
+  - The partition function now lives in `NumberTheory/Basic/Partitions.lean`.
+  - The empty `Review/` and `Tactic/` directories are removed.
+  - Area umbrellas no longer import foreign modules, and `DLMF/Basic.lean` drops redundant
+    imports.
+  - The Bailey files use `DLMF.QSeries.Bailey`.
+  - The Coulomb functions use `DLMF.Coulomb`.
+- **Foundational layer.**
+  - Moved out of `Basic`, to the theorem layer:
+    - the prime number theorem pair (now in `NumberTheory/Primes.lean`);
+    - the Spheroidal, Coulomb and asymptotic-integral expansion coefficients (to new
+      `ExpansionCoefficients` files);
+    - the Lamé τ data.
+  - Moved into `Basic`:
+    - the associated and conical Legendre equations and the Legendre polynomial;
+    - W(a,x) (`ParabolicCylinder/Basic/Weber.lean`);
+    - the erf, Fresnel and Voigt symmetries;
+    - the complex digamma differentiability;
+    - continuity of the real Airy functions;
+    - the Lamé k = 0 case.
+  - New in `Basic`:
+    - the spherical Bessel functions y_n, h_n⁽²⁾ and k_n;
+    - differentiability of Barnes G;
+    - TauCeti bridges for the incomplete Gamma functions and li.
+  - `Gamma/Basic/Definitions.lean` is renamed `WeierstrassProduct.lean`.
+- **Upstream adoption.**
+  - `Real.digamma` (TauCeti) replaces the local real digamma.
+  - `PeriodPair.weierstrassZeta` replaces the local `weierstrassZeta`.
+  - `MvPolynomial.laplacian`/`harmonicSubmodule` replace the local Laplacian.
+  - The old names remain as deprecated aliases for one cleanup round.
+  - About 25 duplicates of Mathlib or TauCeti lemmas are deleted, as are the duplicate
+    copies of Γ(s+n) = (s)ₙΓ(s), the Airy copies of the Bessel log-plane functions and the
+    local principal value (now in `Core`).
+- **DLMFMathlib.** 25 new modules collect generic lemmas that had lived in areas, for
+  example Appell sequences, power-series multisection, Newton's forward difference,
+  `Polynomial.rootCountIoo` and the parametric interval-integral derivative.
+- **Names.**
+  - About 700 declarations renamed:
+    - 165 names that encoded equation numbers;
+    - every `pcf…` name, now `parabolicCylinder…`;
+    - 101 `Aux` names;
+    - the misc and conclusion-first cases.
+  - Two files renamed: `BarnesAux` → `BarnesIntegral` and `FourierBesselAux` →
+    `PolarAndGaussianSubordination`.
+- **Generality and hypotheses.**
+  - Generalized beyond ℂ:
+    - Pochhammer identities (to commutative rings);
+    - q-Pochhammer identities (to fields);
+    - Abel and Cesàro summation (to normed spaces);
+    - Appell and multisection lemmas.
+  - Zonal integrability now holds in any dimension.
+  - `liouville_normal_form'` drops a continuity hypothesis.
+  - Redundant hypotheses were dropped in several untagged helpers.
+- **Proof hygiene.**
+  - Every `set_option linter.* false` and every `maxHeartbeats 0` in `DLMF/` and
+    `DLMFMathlib/` is gone. Unused hypotheses of faithfully stated theorems carry a `_`
+    prefix, and 15 unlimited heartbeat budgets became 4,000,000.
+  - The three unlimited budgets in `DLMFMathlib` were not needed at all.
+  - The Euler-number series proof now builds at default heartbeats.
+  - Repeated blocks became lemmas or structures, for example the Ince specification
+    (`IsInceCosSpec`/`IsInceSinSpec`) and shared lemmas in Struve, Coulomb, ParabolicCylinder
+    and the mod-5/7 congruences.
+- **Documentation.**
+  - Internal ledger IDs were removed from docstrings.
+  - Template and process docstrings were rewritten (ExpIntegrals, Lamé, OrthogonalPolynomials).
+  - The inaccurate texts listed in §8 were corrected.
+
+### Not done
+
+- **Too large:**
+  - the Theta/Elliptic `Real` namespace move (about 730 call sites);
+  - the non-`Fin 3` generalization of the rest of `ZonalTools`;
+  - the `linear_combination` spacing in `SymmetricReductionIdentities` (the file would exceed
+    1,500 lines);
+  - the general `show`/`change` cleanup and splitting long proofs, which remain opportunistic.
+- **Blocked by import layering.** These would need a foundational file to import a
+  theorem-layer module:
+  - Pincherle's criterion into `Core` (it depends on Legendre continued fractions);
+  - the Ferrers Wronskians;
+  - the confluent Wronskians;
+  - 13.2.33–34 and `conj_kummerU`;
+  - the Lamé equation-form equivalences;
+  - `analyticAt_gauss_neg_nat`;
+  - the generic Spheroidal eigenvalue lemmas.
+- **Blocked upstream.**
+  - Adopting the TauCeti incomplete Gamma definitions: TauCeti does not expose the
+    definition bodies, and the local `tricomiIncompleteGamma` has 211 uses.
+  - The Laplacian bridge to Mathlib's `Δ`: Mathlib lacks a line-derivative API.
+- **Deferred:**
+  - the public `ExpDecay` API;
+  - moving Ritt/Borel–Ritt and the ₀F̃₁ calculus;
+  - lowering the 4,000,000 heartbeat limits;
+  - a primed generalization of `hasSum_signedStirlingFirst_fwdDiff`.

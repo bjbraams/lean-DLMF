@@ -103,7 +103,7 @@ theorem principalValueIoi_eq_principalValueIoi_core {f : ℝ → ℂ} {c : ℝ} 
     filter_upwards [Ioo_mem_nhdsGT hc] with ε hε
     have hset : Ioi (0 : ℝ) \ Icc (c - ε) (c + ε) = Ioo 0 (c - ε) ∪ Ioi (c + ε) := by
       ext t
-      simp only [mem_diff, mem_Ioi, mem_Icc, mem_union, mem_Ioo, not_and_or, not_le]
+      simp only [Set.mem_sdiff, mem_Ioi, mem_Icc, mem_union, mem_Ioo, not_and_or, not_le]
       constructor
       · rintro ⟨h0, h | h⟩
         · exact Or.inl ⟨h0, h⟩

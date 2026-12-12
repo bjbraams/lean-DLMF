@@ -325,7 +325,6 @@ private theorem umbilicAiryRay_cpow (θ : ℝ) (hθ : θ ∈ Ioc (-π) π) {r : 
 /-- The positive ray approaches infinity in the specified sector. -/
 private theorem tendsto_umbilicAiryRay_sector {θ β : ℝ} (hθ : θ ∈ Ioc (-π) π) (hβ : |θ| ≤ β) :
     Tendsto (umbilicAiryRay θ) atTop (DLMF.Core.sector β) := by
-  change Tendsto (umbilicAiryRay θ) atTop (DLMF.Core.sector β)
   rw [DLMF.Core.sector_def]
   refine tendsto_inf.mpr ⟨?_, ?_⟩
   · apply tendsto_comap_iff.mpr

@@ -120,7 +120,7 @@ theorem hasSum_rogersRamanujan_second_bilateral {q : ℂ} (hq : ‖q‖ < 1) :
   rw [he]
   convert h using 1
   rw [DLMF.QHypergeometric.rogersH, DLMF.QSeries.Bailey.rogers_ramanujan_second hq,
-    DLMF.QSeries.Bailey.qPochhammerInf_mod_five hq, show q ^ 5 / q ^ 1 = q ^ 4 by field_simp, pow_one]
+    Bailey.qPochhammerInf_mod_five hq, show q ^ 5 / q ^ 1 = q ^ 4 by field_simp, pow_one]
   have h5 := norm_pow_lt_one hq (n := 5) (by norm_num)
   have n2 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one hq (n := 2) (by norm_num)) h5
   have n3 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one hq (n := 3) (by norm_num)) h5

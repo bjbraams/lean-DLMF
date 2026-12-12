@@ -119,7 +119,7 @@ lemma exp_mul_firstDerivative (ν : ℂ) (μ : ℝ) {u : ℝ} (hu : 0 < u) :
         regularizedGaussHypergeometric (ν+2) (-ν+1) (2+μ)
           ((1-t)/2)) * hex
 /-- The normalized Legendre solution tends to the reciprocal Gamma factor. -/
-lemma tendsto_exp_mul_value (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
+lemma tendsto_exp_mul_value (ν : ℂ) (μ : ℝ) :
     Tendsto (fun u : ℝ => exp ((μ : ℂ)*u) * value ν μ u) atTop
       (𝓝 (1 / Gamma (1+μ))) := by
   have hw : Tendsto (fun u : ℝ => (1-(Real.cosh u / Real.sinh u : ℂ))/2)
@@ -137,7 +137,7 @@ lemma tendsto_exp_mul_value (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
   rw [value_eq_exp_mul ν μ hu, ← mul_assoc, ← exp_add]
   simp [neg_mul]
 /-- The normalized first derivative tends to its reciprocal-Gamma coefficient. -/
-lemma tendsto_exp_mul_firstDerivative (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
+lemma tendsto_exp_mul_firstDerivative (ν : ℂ) (μ : ℝ) :
     Tendsto (fun u : ℝ => exp ((μ : ℂ)*u) * firstDerivative ν μ u) atTop
       (𝓝 (-(μ : ℂ) / Gamma (1+μ))) := by
   have hw : Tendsto (fun u : ℝ => (1-(Real.cosh u / Real.sinh u : ℂ))/2)
@@ -170,7 +170,7 @@ lemma tendsto_value_zero (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
       (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hμ))
     simpa only [Function.comp_def, id_eq, ofReal_exp, ofReal_neg, ofReal_mul, neg_mul,
       ofReal_zero] using ht
-  have ht := hE.mul (tendsto_exp_mul_value ν hμ)
+  have ht := hE.mul (tendsto_exp_mul_value ν μ)
   simp only [zero_mul] at ht
   convert ht using 1
   funext u
@@ -185,7 +185,7 @@ lemma tendsto_firstDerivative_zero (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
       (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hμ))
     simpa only [Function.comp_def, id_eq, ofReal_exp, ofReal_neg, ofReal_mul, neg_mul,
       ofReal_zero] using ht
-  have ht := hE.mul (tendsto_exp_mul_firstDerivative ν hμ)
+  have ht := hE.mul (tendsto_exp_mul_firstDerivative ν μ)
   simp only [zero_mul] at ht
   convert ht using 1
   funext u

@@ -489,7 +489,7 @@ theorem jackson_eight_phi_seven {a b c d e q : ℂ} (hq0 : q≠0) (hq : ‖q‖<
 /-- The rational terms of the terminating very-well-poised `₆φ₅` sum. -/
 @[expose]
 def sixTerm (a b c q : ℂ) (n k : ℕ) : ℂ :=
-  DLMF.QSeries.Bailey.unitD a q k * (qPochhammer b q k * qPochhammer c q k * qPochhammer (q^(-(n:ℤ))) q k) /
+  Bailey.unitD a q k * (qPochhammer b q k * qPochhammer c q k * qPochhammer (q^(-(n:ℤ))) q k) /
     (qPochhammer (a*q/b) q k * qPochhammer (a*q/c) q k * qPochhammer (a*q^(n+1)) q k *
       qPochhammer q q k) * (a*q^(n+1)/(b*c))^k
 

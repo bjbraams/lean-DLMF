@@ -191,7 +191,7 @@ theorem isBaileyPair_rogersBailey {a q : ℂ} (ha : a ≠ 1)
   have h1a : (1 - a) ≠ 0 := sub_ne_zero.mpr (Ne.symm ha)
   have hD := DLMF.QSeries.Bailey.qPochhammer_mul_one_sub_pow a q k
   rw [rogersBaileyAlpha, DLMF.QSeries.Bailey.unitAlpha]
-  have e : qPochhammer a q k * (1 - a * q ^ (2 * k)) / (1 - a) = DLMF.QSeries.Bailey.unitD a q k := by
+  have e : qPochhammer a q k * (1 - a * q ^ (2 * k)) / (1 - a) = Bailey.unitD a q k := by
     rw [hD]; field_simp
   rw [← e, pow_add]
   field_simp

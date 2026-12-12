@@ -238,8 +238,9 @@ private lemma whipple_watson8_limit (a b c d e : ℂ) (n k : ℕ)
     (fun p hp => pochhammer_ne_zero_of_not_neg_nat (hden p hp) k)).mul hscale
   convert h using 1
   · funext t
-    simp only [Pi.div_apply,neg_mul,DLMF.QSeries.Bailey.watsonR8,List.map_cons,List.map_nil,List.prod_cons,
-      List.prod_nil,mul_one,one_mul,whipple_exp_neg_pow,whipple_exp_param,whipple_exp_nparam]
+    simp only [Pi.div_apply,neg_mul,DLMF.QSeries.Bailey.watsonR8,List.map_cons,List.map_nil,
+      List.prod_cons,List.prod_nil,mul_one,one_mul,whipple_exp_neg_pow,whipple_exp_param,
+      whipple_exp_nparam]
     ring
   · simp only [List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one]
     ring

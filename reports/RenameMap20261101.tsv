@@ -16361,3 +16361,5 @@ declaration	DLMF.Elementary.tendsto_norm_mul_inv_nhdsNE_atTop_iff	tendsto_norm_m
 declaration	DLMF.SphericalHarmonics.integral_sphere_eval_of_isHarmonicHomogeneous	DLMF.SphericalHarmonics.integral_sphere_eval_ofReal_of_mem_harmonicSubmodule	Correction of the entry above: the real-polynomial form gets the ofReal name
 declaration	DLMF.Legendre.div_mem_slitPlane	Complex.add_one_div_sub_one_mem_slitPlane_of_sub_one	Correction of the entry above (name clash with RealSegmentComplement)
 namespace	DLMF.Bailey	DLMF.QSeries.Bailey	Area namespace (all declarations of the Bailey files)
+theorem	DLMF.Legendre.HyperbolicAssociatedP.tendsto_exp_mul_value	DLMF.Legendre.HyperbolicAssociatedP.tendsto_exp_mul_value	Redundant hypothesis 0 < μ dropped; μ now explicit
+theorem	DLMF.Legendre.HyperbolicAssociatedP.tendsto_exp_mul_firstDerivative	DLMF.Legendre.HyperbolicAssociatedP.tendsto_exp_mul_firstDerivative	Redundant hypothesis 0 < μ dropped; μ now explicit

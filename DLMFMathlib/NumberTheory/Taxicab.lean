@@ -38,7 +38,6 @@ theorem hasTwoCubeRepresentations_1729 : HasTwoCubeRepresentations 1729 := by
   norm_num
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 /-- Below 1729 the positive ordered cube pairs among bases at most twelve are distinct. -/
 private theorem cube_pair_unique_small :
     ∀ a b c d : Fin 13,

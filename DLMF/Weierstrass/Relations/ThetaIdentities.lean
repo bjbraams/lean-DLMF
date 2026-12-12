@@ -198,7 +198,7 @@ lemma weierstrassP_eq_neg_deriv_jacobiThetaOneTau_logDeriv {u : ℂ} (hu : u ∉
     simp only [weierstrassSigmaTheta, div_eq_zero_iff, mul_eq_zero, exp_ne_zero, or_false]
     exact Or.inl (Or.inr h)
   have hopen : IsOpen (H.latticeᶜ : Set ℂ) := H.periodPair.isClosed_lattice.isOpen_compl
-  have hev : Weierstrass.weierstrassZeta H.periodPair =ᶠ[𝓝 u] fun v => H.eta 1 / H.ω₁ * v +
+  have hev : H.periodPair.weierstrassZeta =ᶠ[𝓝 u] fun v => H.eta 1 / H.ω₁ * v +
       π / (2 * H.ω₁) * (deriv θ (π * v / (2 * H.ω₁)) / θ (π * v / (2 * H.ω₁))) := by
     filter_upwards [hopen.mem_nhds hu] with v hv using
         H.weierstrassZeta_eq_jacobiThetaOneTau_logDeriv hv

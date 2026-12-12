@@ -28,7 +28,6 @@ open scoped Topology
 
 namespace Real
 
-set_option maxHeartbeats 0
 
 /-- The Abel sine integral of a bounded antiderivative is the cosine integral of its
 derivative divided by the nonzero frequency. Differentiability is required only on the open

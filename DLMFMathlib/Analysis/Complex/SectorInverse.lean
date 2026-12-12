@@ -180,12 +180,11 @@ private lemma analyticOnNhd_of_unique_preimages {f g : ℂ → ℂ} {U V : Set �
 
 -- Olver states the positivity of the inner angle as a separate hypothesis.
 set_option maxHeartbeats 600000 in
-set_option linter.unusedVariables false in
 /-- A uniformly near-identity holomorphic function has an analytic inverse sufficiently far
 out on each properly interior sector. The root is unique in a common intermediate sector.
 Olver, Chapter 1, Theorem 6.1. -/
 theorem exists_analytic_inverse_of_isEquivalent_sector {f : ℂ → ℂ}
-    {R θ ω ω₁ ω₂ : ℝ} (hω : ω < Real.pi) (hω₂ : 0 < ω₂)
+    {R θ ω ω₁ ω₂ : ℝ} (hω : ω < Real.pi) (_hω₂ : 0 < ω₂)
     (h₂₁ : ω₂ < ω₁) (h₁ : ω₁ < ω)
     (hf : AnalyticOnNhd ℂ f {z | R < ‖z‖ ∧ |(z * exp (-I * θ)).arg| ≤ ω})
     (he : f ~[comap norm atTop ⊓ 𝓟 {z | |(z * exp (-I * θ)).arg| ≤ ω}] id) :

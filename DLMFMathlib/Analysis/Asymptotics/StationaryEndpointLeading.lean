@@ -746,9 +746,9 @@ exponents equal to one cause no false nonzero equivalent. Olver, Chapter 3,
 Theorem 13.1. -/
 theorem exists_stationaryEndpoint_leading_limit {a μ lam P : ℝ} {b : EReal} {Q : ℂ}
     (hab : (a : EReal) < b) (hμ : 0 < μ) (hlam : 0 < lam) (hlamμ : lam < μ)
-    (hP : 0 < P) (hQ : Q ≠ 0) {p : ℝ → ℝ} {q : ℝ → ℂ}
+    (hP : 0 < P) (_hQ : Q ≠ 0) {p : ℝ → ℝ} {q : ℝ → ℂ}
     (hp : ContDiffOn ℝ 1 p {t | a < t ∧ (t : EReal) < b})
-    (hq : ContinuousOn q {t | a < t ∧ (t : EReal) < b})
+    (_hq : ContinuousOn q {t | a < t ∧ (t : EReal) < b})
     (hpositive : ∀ t, a < t → (t : EReal) < b → 0 < deriv p t)
     (singular : Finset ℝ)
     (hpp : ContDiffOn ℝ 2 p ({t | a < t ∧ (t : EReal) < b} \ (singular : Set ℝ)))
@@ -774,7 +774,7 @@ theorem exists_stationaryEndpoint_leading_limit {a μ lam P : ℝ} {b : EReal} {
       Tendsto (fun x : ℝ => ((x ^ (lam / μ) : ℝ) : ℂ) * exp (-I * x * p a) * F x)
         atTop (𝓝 (Q * Real.Gamma (lam / μ) * exp (I * Real.pi * lam / (2 * μ)) /
           ((μ * P ^ (lam / μ) : ℝ) : ℂ))) := by
-  clear hq hQ
+  clear _hq _hQ
   -- Use the phase increment as the integration variable.
   let D := stationaryDomain a b
   let g (t : ℝ) := p t - p a

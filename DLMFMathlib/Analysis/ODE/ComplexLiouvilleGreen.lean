@@ -898,7 +898,6 @@ private theorem exists_liouvilleGreenRelativeJet_at_tail {D : Set ℂ}
 -- The compact-tail estimates imply the conclusion regardless of the initial endpoint's
 -- location. The regularity of each compact subpath supplies the continuity used there.
 set_option maxHeartbeats 600000 in
-set_option linter.unusedVariables false in
 /-- Olver, Chapter 6, Theorem 11.1: an endpoint-reference solution normalized
 along a prescribed initial arc. A finite boundary point or infinity is allowed.
 All later progressive paths retain that initial tail in their variation bound. -/
@@ -907,12 +906,12 @@ theorem exists_complexLiouvilleGreen_endpoint_reference
     {γ₀ : ℝ → ℂ} (hD : IsOpen D) (hsc : IsSimplyConnected D) (hu : u ≠ 0)
     (hσ : σ = 1 ∨ σ = -1)
     (hd : IsComplexLiouvilleGreenData f g amplitude phase control D)
-    (hγ₀ : ContinuousOn γ₀ (Ioc 0 1))
+    (_hγ₀ : ContinuousOn γ₀ (Ioc 0 1))
     (hregular : ∀ s : ℝ, 0 < s → s < 1 → TauCeti.IsPiecewiseC1On γ₀ s 1)
     (himage : ∀ t ∈ Ioc (0 : ℝ) 1, γ₀ t ∈ D)
     (hprogressive : MonotoneOn (fun t => σ * (u * phase (γ₀ t)).re) (Ioc 0 1))
     (hvariation : BoundedVariationOn (control ∘ γ₀) (Ioc 0 1))
-    (hend : (∃ a : ℂ, a ∉ D ∧ Tendsto γ₀ (𝓝[>] 0) (𝓝 a)) ∨
+    (_hend : (∃ a : ℂ, a ∉ D ∧ Tendsto γ₀ (𝓝[>] 0) (𝓝 a)) ∨
       Tendsto (fun t => ‖γ₀ t‖) (𝓝[>] 0) atTop) :
     ∃ ε : ℂ → ℂ, AnalyticOnNhd ℂ ε D ∧
       (∀ z ∈ D,
@@ -1234,7 +1233,6 @@ private theorem liouvilleGreen_connection_constants_eq {D : Set ℂ}
   apply mul_left_cancel₀ (mul_ne_zero hu (show (2 : ℂ) ≠ 0 by norm_num))
   linear_combination hone - hzero
 
-set_option linter.unusedVariables false in
 /-- Olver, Chapter 6, Theorem 12.1, pp. 223–224: the two opposite endpoint
 errors share the same connection multiplier, and their normalized derivatives tend
 to zero at both ends of a progressive path of finite total error variation. -/
@@ -1242,7 +1240,7 @@ theorem exists_complexLiouvilleGreen_connection_multiplier
     {D : Set ℂ} {f g amplitude phase control : ℂ → ℂ} {u : ℂ} {γ : ℝ → ℂ}
     (hD : IsOpen D) (hsc : IsSimplyConnected D) (hu : u ≠ 0)
     (hd : IsComplexLiouvilleGreenData f g amplitude phase control D)
-    (hγ : ContinuousOn γ (Ioo 0 1))
+    (_hγ : ContinuousOn γ (Ioo 0 1))
     (hregular : ∀ a b : ℝ, 0 < a → a < b → b < 1 → TauCeti.IsPiecewiseC1On γ a b)
     (himage : ∀ t ∈ Ioo (0 : ℝ) 1, γ t ∈ D)
     (hprogressive : MonotoneOn (fun t => (u * phase (γ t)).re) (Ioo 0 1))

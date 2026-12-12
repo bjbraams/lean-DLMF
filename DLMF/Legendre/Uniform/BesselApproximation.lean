@@ -161,7 +161,7 @@ lemma norm_ratio_le {ν μ u : ℝ} (hν : -1/2 ≤ ν)
     ring
   have hfn : Tendsto (fun u : ℝ => exp ((μ:ℂ)*u) * f u) atTop
       (𝓝 ((Real.sqrt π / Real.sqrt 2 / Real.sqrt μ : ℝ) : ℂ)) := by
-    have ht := (tendsto_exp_mul_value ν hμ0).const_mul (normalization μ)
+    have ht := (tendsto_exp_mul_value ν μ).const_mul (normalization μ)
     have hΓ : Gamma (1+(μ:ℂ)) ≠ 0 := by
       intro he
       have hc := normalization_ne_zero hμ0

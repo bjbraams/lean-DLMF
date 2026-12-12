@@ -323,7 +323,7 @@ private lemma threeClearedTerm_one {b c d q : ℂ} (hq : ‖q‖ < 1) (k : ℕ)
     have h5 : 1 - q*q^k ≠ 0 := by
       have := qPochhammer_self_ne_zero hq (k+1)
       rw [qPochhammer_succ] at this; exact right_ne_zero_of_mul this
-    simp only [DLMF.QSeries.Bailey.unitD, one_mul, Nat.succ_ne_zero, ite_false, qPochhammer_succ q q k]
+    simp only [Bailey.unitD, one_mul, Nat.succ_ne_zero, ite_false, qPochhammer_succ q q k]
     generalize qPochhammer (q/b) q (k+1) = X1 at h1 ⊢
     generalize qPochhammer (q/c) q (k+1) = X2 at h2 ⊢
     generalize qPochhammer (q/d) q (k+1) = X3 at h3 ⊢

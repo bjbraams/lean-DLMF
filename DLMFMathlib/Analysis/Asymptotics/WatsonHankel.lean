@@ -917,7 +917,7 @@ loop permits arbitrary complex `lam`; reciprocal-Gamma zeros cancel the correspo
 analytic powers. Both banks use the given logarithmic-plane integrand. -/
 theorem watson_lemma_hankel {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
     {mu ρ c δ : ℝ} {S : Finset ℝ} {P : ℂ → ℝ → ℂ} {T : ℂ → ℂ}
-    (hmu : 0 < mu) (hρ : 0 < ρ) (hδ : 0 < δ) (hδhalf : δ < Real.pi / 2)
+    (_hmu : 0 < mu) (hρ : 0 < ρ) (hδ : 0 < δ) (hδhalf : δ < Real.pi / 2)
     (hQanalytic : AnalyticOnNhd ℂ Q
       {w : ℂ | w.re ≤ Real.log ρ ∧ |w.im| ≤ Real.pi})
     (hT : ∀ z : ℂ, c < z.re →
@@ -937,7 +937,7 @@ theorem watson_lemma_hankel {Q : ℂ → ℂ} {a : ℕ → ℂ} {lam : ℂ}
       (fun (n : ℕ) (z : ℂ) => z ^ (-((n : ℂ) + lam) / mu))
       (fun n => a n / Gamma (1 - ((n : ℂ) + lam) / mu))
       (hankelLaplaceTransform Q ρ T) := by
-  clear hmu
+  clear _hmu
   intro N
   let e (n : ℕ) : ℂ := ((n : ℂ) + lam) / mu
   let κ := Real.cos (π / 2 - δ)

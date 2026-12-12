@@ -19,11 +19,11 @@ import DLMFMathlib.Topology.Separation.PuncturedNhdsNe
 /-!
 # Sears' transformation of a terminating balanced `₄φ₃` and its limits (DLMF 17.9)
 
-The terminating very-well-poised `₈φ₇` of Watson's transformation (`DLMF.QSeries.Bailey`) is symmetric
-in its four free parameters, while the balanced `₄φ₃` it equals singles out a pair of them.
-Comparing two pairings gives Sears' transformations of a terminating balanced `₄φ₃`. Letting
-parameters tend to `0` or `∞` gives the terminating `₃φ₂` and `₂φ₁` transformations of
-DLMF 17.9.2, 17.9.5 and 17.9.8–17.9.11.
+The terminating very-well-poised `₈φ₇` of Watson's transformation (`DLMF.QSeries.Bailey`) is
+symmetric in its four free parameters, while the balanced `₄φ₃` it equals singles out a pair of
+them. Comparing two pairings gives Sears' transformations of a terminating balanced `₄φ₃`. Letting
+parameters tend to `0` or `∞` gives the terminating `₃φ₂` and `₂φ₁` transformations of DLMF 17.9.2,
+17.9.5 and 17.9.8–17.9.11.
 
 ## Main definitions
 

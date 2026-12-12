@@ -465,7 +465,7 @@ theorem tendsto_exponential_error_opposite (D : Data a b) {u : ℝ} (hu : 0 < u)
     (left : Bool) (hF : IntegrableOn D.density (ODE.WeightedVolterra.interval a b))
     (hphase : Tendsto (fun x => if left then D.phase x else -D.phase x)
       (D.approach (if left then b else a)) atTop)
-    {w ε : ℝ → ℂ} (hw : ContDiffOn ℝ 2 w (ODE.WeightedVolterra.interval a b))
+    {w ε : ℝ → ℂ} (_hw : ContDiffOn ℝ 2 w (ODE.WeightedVolterra.interval a b))
     (hε : ContDiffOn ℝ 2 ε (ODE.WeightedVolterra.interval a b))
     (hode : ∀ x ∈ ODE.WeightedVolterra.interval a b,
       iteratedDeriv 2 w x = ((u ^ 2 * D.coefficient x : ℝ) + D.perturbation x) * w x)

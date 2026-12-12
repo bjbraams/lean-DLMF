@@ -30,7 +30,6 @@ open MeasureTheory Set
 
 namespace StieltjesFunction
 
-set_option maxHeartbeats 0
 
 /-- Integration by parts when the test support lies in a fixed finite horizon. -/
 private lemma integral_deriv_mul_eq_neg_of_tsupport_subset_Ioc (α : StieltjesFunction ℝ) {φ : ℝ → ℝ}
