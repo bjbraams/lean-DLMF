@@ -7,6 +7,7 @@ module
 
 public import DLMF.Mathieu.Hill.InceSeries
 public import DLMF.Mathieu.Hill.IncePolynomials
+public import DLMF.Mathieu.Hill.InceSpecPredicates
 public import DLMF.Mathieu.Hill.ParaboloidalWave
 
 /-!
@@ -18,6 +19,8 @@ Statements of DLMF §28.31 for the definitions in `DLMF.Mathieu.Hill.Basic`, col
   their coefficient recurrences (28.31.4–28.31.9);
 * `DLMF.Mathieu.Hill.IncePolynomials`: the Ince polynomials `C_p^m`, `S_p^m` and their
   eigenvalues `a_p^m`, `b_p^m` (28.31.10–28.31.15);
+* `DLMF.Mathieu.Hill.InceSpecPredicates`: the characterizing properties of the Ince
+  polynomials as the structures `IsInceCosSpec`, `IsInceSinSpec`;
 * `DLMF.Mathieu.Hill.ParaboloidalWave`: the paraboloidal wave functions `hc_p^m`, `hs_p^m`
   (28.31.19–28.31.24 and the asymptotic behaviour).
 

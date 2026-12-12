@@ -11,6 +11,7 @@ import DLMF.Coulomb.Basic.Properties
 import DLMF.Bessel.Basic.RegularizedSeries
 import DLMF.Confluent.BasicProperties.IntegerParametersAndLimits
 public import DLMF.Coulomb.Basic.AuxiliaryData
+public import DLMF.Coulomb.ExpansionCoefficients
 public import DLMF.Gamma.RecipGammaDeriv
 public import DLMF.Bessel.Basic.Definitions
 import DLMF.Coulomb.KummerRepresentation
@@ -405,7 +406,7 @@ private lemma two_mul_add_two_eq (ℓ : ℕ) :
     (2 * (ℓ : ℂ) + 2) = ((2 * ℓ + 1 : ℕ) : ℂ) + 1 := by push_cast; ring
 
 /-- DLMF 13.2.9 at `b = 2ℓ+2`, multiplied by `(2ℓ+1)! Γ(a-2ℓ-1) z^a`. -/
-private lemma hasSum_log_aux (ℓ : ℕ) {a z : ℂ} (hzs : z ∈ slitPlane)
+private lemma hasSum_kummerU_log_series_scaled (ℓ : ℕ) {a z : ℂ} (hzs : z ∈ slitPlane)
     (han : ∀ k : ℕ, a - ((2 * ℓ + 1 : ℕ) : ℂ) ≠ -(k : ℂ)) (hare : 0 < a.re) :
     HasSum (fun k : ℕ => pochhammer a k / (pochhammer (2 * (ℓ : ℂ) + 2) k * k !) * z ^ (a + k) *
         (log z + Complex.digamma (a + k) - Complex.digamma (1 + k) -
@@ -472,7 +473,7 @@ private lemma hasSum_log_aux (ℓ : ℕ) {a z : ℂ} (hzs : z ∈ slitPlane)
     ring
 
 /-- DLMF 13.2.9 in the pole-free form, at `b = 2ℓ+2`, multiplied by `(2ℓ+1)! z^a`. -/
-private lemma hasSum_log_recipGamma_aux (ℓ : ℕ) {a z : ℂ} (hzs : z ∈ slitPlane) :
+private lemma hasSum_kummerU_log_recipGamma_series_scaled (ℓ : ℕ) {a z : ℂ} (hzs : z ∈ slitPlane) :
     HasSum (fun k : ℕ => pochhammer a k / (pochhammer (2 * (ℓ : ℂ) + 2) k * k !) * z ^ (a + k) *
         ((Gamma (a - ((2 * ℓ + 1 : ℕ) : ℂ)))⁻¹ *
             (log z - Complex.digamma (1 + k) - Complex.digamma (2 * ℓ + 2 + k)) -
@@ -558,7 +559,7 @@ theorem hasSum_coulombHPlus_log (ℓ : ℕ) (η : ℝ) (hη : η ≠ 0) {ρ : �
   have hare : 0 < a.re := by simp [ha]; linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)]
   rw [show -(ℓ : ℂ) + I * η = a - ((2 * ℓ + 1 : ℕ) : ℂ) by rw [ha]; push_cast; ring,
     mul_assoc _ (exp _), exp_neg_mul_coulombHPlus ℓ η ρ ha hz]
-  exact hasSum_log_aux ℓ hzs han hare
+  exact hasSum_kummerU_log_series_scaled ℓ hzs han hare
 
 /-- **The logarithmic series of `H^-_ℓ`** (DLMF 33.6.5, lower signs), `ρ > 0`, with
 `a = 1 + ℓ - iη`, `z = 2iρ`, for `η ≠ 0`. -/
@@ -582,7 +583,7 @@ theorem hasSum_coulombHMinus_log (ℓ : ℕ) (η : ℝ) (hη : η ≠ 0) {ρ : �
   have hare : 0 < a.re := by simp [ha]; linarith [(Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ)]
   rw [show -(ℓ : ℂ) - I * η = a - ((2 * ℓ + 1 : ℕ) : ℂ) by rw [ha]; push_cast; ring,
     mul_assoc _ (exp _), exp_mul_coulombHMinus ℓ η ρ ha hz]
-  exact hasSum_log_aux ℓ hzs han hare
+  exact hasSum_kummerU_log_series_scaled ℓ hzs han hare
 
 /-- **The logarithmic series of `H^+_ℓ`, pole-free form** (DLMF 33.6.5, upper signs), `ρ > 0`,
 with `a = 1 + ℓ + iη`, `z = -2iρ`. Each product `ψ(a+k)/Γ(-ℓ+iη)` is written as
@@ -603,7 +604,7 @@ theorem hasSum_coulombHPlus_log_recipGamma (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (h�
     rw [hz]; refine Or.inr ?_; simp; exact hρ.ne'
   rw [show -(ℓ : ℂ) + I * η = a - ((2 * ℓ + 1 : ℕ) : ℂ) by rw [ha]; push_cast; ring,
     mul_assoc _ (exp _), exp_neg_mul_coulombHPlus ℓ η ρ ha hz]
-  exact hasSum_log_recipGamma_aux ℓ hzs
+  exact hasSum_kummerU_log_recipGamma_series_scaled ℓ hzs
 
 /-- **The logarithmic series of `H^-_ℓ`, pole-free form** (DLMF 33.6.5, lower signs), `ρ > 0`,
 with `a = 1 + ℓ - iη`, `z = 2iρ`; see `hasSum_coulombHPlus_log_recipGamma`. Stronger than
@@ -622,6 +623,6 @@ theorem hasSum_coulombHMinus_log_recipGamma (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (h
     rw [hz]; refine Or.inr ?_; simp; exact hρ.ne'
   rw [show -(ℓ : ℂ) - I * η = a - ((2 * ℓ + 1 : ℕ) : ℂ) by rw [ha]; push_cast; ring,
     mul_assoc _ (exp _), exp_mul_coulombHMinus ℓ η ρ ha hz]
-  exact hasSum_log_recipGamma_aux ℓ hzs
+  exact hasSum_kummerU_log_recipGamma_series_scaled ℓ hzs
 
 end DLMF.Coulomb

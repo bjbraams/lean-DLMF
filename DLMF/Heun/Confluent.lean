@@ -8,6 +8,7 @@ module
 public import DLMFMathlib.Analysis.ODE.Singularities
 public import DLMF.Heun.Basic.Definitions
 import DLMF.Heun.Basic.Equation
+import DLMFMathlib.Analysis.ODE.SecondOrderClassification
 import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
@@ -85,12 +86,12 @@ theorem confluentHeun_singularities (q α γ δ ε : ℂ) (hε : ε ≠ 0) :
   have hm1 : (0 : ℂ) - 1 ≠ 0 := by norm_num
   have h1 : (1 : ℂ) ≠ 0 := one_ne_zero
   refine ⟨?_, ?_, fun z hz0 hz1 => ?_, ?_⟩
-  · refine linearODEAtMostRegularAt_two (g₀ := fun z => z * (α * z - q) / (z - 1))
+  · refine Complex.linearODEAtMostRegularAt_two (g₀ := fun z => z * (α * z - q) / (z - 1))
       (g₁ := fun z => γ + z * δ / (z - 1) + z * ε) (by fun_prop (disch := simpa))
       (by fun_prop (disch := simpa)) (fun z hz => ?_) (fun z hz => ?_)
     · rw [sub_zero]; field_simp
     · rw [sub_zero]; field_simp
-  · refine linearODEAtMostRegularAt_two (g₀ := fun z => (z - 1) * (α * z - q) / z)
+  · refine Complex.linearODEAtMostRegularAt_two (g₀ := fun z => (z - 1) * (α * z - q) / z)
       (g₁ := fun z => (z - 1) * γ / z + δ + (z - 1) * ε) (by fun_prop (disch := simpa))
       (by fun_prop (disch := simpa)) (fun z hz => ?_) (fun z hz => ?_)
     · have hz' : z - 1 ≠ 0 := sub_ne_zero.2 hz
@@ -102,7 +103,7 @@ theorem confluentHeun_singularities (q α γ δ ε : ℂ) (hε : ε ≠ 0) :
       · simp; ring
       · field_simp
   · have hz1' : z - 1 ≠ 0 := sub_ne_zero.2 hz1
-    exact linearODEOrdinaryAt_two (by fun_prop (disch := simp [hz0, hz1']))
+    exact Complex.linearODEOrdinaryAt_two (by fun_prop (disch := simp [hz0, hz1']))
       (by fun_prop (disch := simp [hz0, hz1']))
   · have hev : ∀ᶠ z in Bornology.cobounded ℂ, z ≠ 0 ∧ z ≠ 1 :=
       (Bornology.eventually_ne_cobounded 0).and (Bornology.eventually_ne_cobounded 1)
@@ -149,7 +150,7 @@ theorem doublyConfluentHeun_singularities (q α γ δ : ℂ) (hδ : δ ≠ 0) :
   have hev : ∀ᶠ z in 𝓝[≠] (0 : ℂ), z ≠ 0 := self_mem_nhdsWithin
   have hevi : ∀ᶠ z in Bornology.cobounded ℂ, z ≠ 0 := Bornology.eventually_ne_cobounded 0
   refine ⟨fun z hz0 => ?_, ?_, ?_⟩
-  · exact linearODEOrdinaryAt_two (by fun_prop (disch := simp [hz0]))
+  · exact Complex.linearODEOrdinaryAt_two (by fun_prop (disch := simp [hz0]))
       (by fun_prop (disch := simp [hz0]))
   · have hp : Tendsto (fun z => (δ / z ^ 2 + γ / z + 1) / (z - 0) ^ (-((1 : ℕ) : ℤ) - 1))
         (𝓝[≠] 0) (𝓝 δ) := by
@@ -223,12 +224,12 @@ theorem biconfluentHeun_singularities (q α γ δ : ℂ) :
   intro c
   have hevi : ∀ᶠ z in Bornology.cobounded ℂ, z ≠ 0 := Bornology.eventually_ne_cobounded 0
   refine ⟨?_, fun z hz0 => ?_, ?_⟩
-  · refine linearODEAtMostRegularAt_two (g₀ := fun z => z * (α * z - q))
+  · refine Complex.linearODEAtMostRegularAt_two (g₀ := fun z => z * (α * z - q))
       (g₁ := fun z => -(γ + δ * z + z ^ 2)) (by fun_prop) (by fun_prop)
       (fun z hz => ?_) (fun z hz => ?_)
     · rw [sub_zero]; field_simp
     · rw [sub_zero]; field_simp
-  · exact linearODEOrdinaryAt_two (by fun_prop (disch := simp [hz0]))
+  · exact Complex.linearODEOrdinaryAt_two (by fun_prop (disch := simp [hz0]))
       (by fun_prop (disch := simp [hz0]))
   · have hp : Tendsto (fun z => -(γ / z + δ + z) / z ^ ((2 : ℕ) - 1 : ℤ))
         (Bornology.cobounded ℂ) (𝓝 (-1)) := by

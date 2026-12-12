@@ -22,7 +22,7 @@ of the logarithmic power series in DLMF 20.6.3–20.6.5.
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 open Complex PeriodPair Filter DLMF.Weierstrass
 open scoped Real Topology
 namespace DLMF.Theta.LogarithmicTheta

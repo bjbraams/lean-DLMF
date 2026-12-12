@@ -297,8 +297,8 @@ theorem arccosh_path_values {z : ℂ} (hz : z≠1 ∧ z≠ -1) :
       rw [← Complex.ofReal_cosh, ← Complex.ofReal_sinh]
       refine ⟨Complex.ofReal_im _, by simpa using Real.one_lt_cosh.mpr ht.1.ne', ?_⟩
       rw [← Complex.ofReal_pow, ← Complex.ofReal_one, ← Complex.ofReal_sub,
-        Hyperbolic.sqrt_ofReal _
-          (by nlinarith [Real.cosh_sq t, sq_nonneg (Real.sinh t)]),
+        Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr
+          (by nlinarith [Real.cosh_sq t, sq_nonneg (Real.sinh t)])), Complex.ofReal_re,
         show Real.cosh t ^ 2 - 1 = Real.sinh t ^ 2 by rw [Real.cosh_sq]; ring,
         Real.sqrt_sq (Real.sinh_nonneg_iff.mpr ht.1.le)]
     · refine hiD.congr_uIoo fun t ht => ?_

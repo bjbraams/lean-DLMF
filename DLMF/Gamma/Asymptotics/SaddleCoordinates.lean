@@ -31,13 +31,13 @@ open DLMF.Core DLMF.Confluent
 open scoped Real Topology
 namespace DLMF.Gamma
 
-/-- The real Gamma saddle coordinate, Temme (3.34)–(3.38), TEM-03-11.
+/-- The real Gamma saddle coordinate, Temme (3.34)–(3.38).
 Its mathematical domain is `t>0`; it is normalized to increase through zero at `t=1`. -/
 @[expose]
 def Real.gammaSaddleCoordinate (t : ℝ) : ℝ :=
   (if t < 1 then -1 else 1) * Real.sqrt (2 * (t - Real.log t - 1))
 
-/-- The real inverse Gamma saddle coordinate, Temme (3.34)–(3.38), TEM-03-11. -/
+/-- The real inverse Gamma saddle coordinate, Temme (3.34)–(3.38). -/
 @[expose]
 def Real.gammaSaddleInverse (u : ℝ) : ℝ :=
   Classical.epsilon (fun t : ℝ => 0 < t ∧ Real.gammaSaddleCoordinate t = u)
@@ -232,7 +232,7 @@ private theorem Real.gammaUniformEtaOnLog_ofReal_eq_signed_sqrt (x : ℝ) :
   · rw [ite_eq_right hx, abs_of_nonneg (mul_nonneg (le_of_not_gt hx) (hQpos x).le), one_mul]
 
 /-- The real coordinate agrees with the canonical logarithmic-plane branch,
-Temme (3.34)–(3.38), synopses TEM-03-11 and TEM-11-07. -/
+Temme (3.34)–(3.38). -/
 theorem Real.gammaSaddleCoordinate_eq_gammaUniformEtaOnLog {t : ℝ} (ht : 0 < t) :
     (Real.gammaSaddleCoordinate t : ℂ) = DLMF.Confluent.gammaUniformEtaOnLog (log t) := by
   have hlog : Complex.log (t : ℂ) = (Real.log t : ℂ) := (Complex.ofReal_log ht.le).symm
@@ -465,7 +465,7 @@ theorem Real.hasDerivAt_gammaSaddleInverse_zero : HasDerivAt Real.gammaSaddleInv
     hf one_ne_zero (Eventually.of_forall fun v => (Real.gammaSaddleInverse_spec v).2.1)
   simpa only [inv_one] using hi
 
-/-- Analytic inversion at the Gamma saddle, Temme (3.34)–(3.38), TEM-03-11. -/
+/-- Analytic inversion at the Gamma saddle, Temme (3.34)–(3.38). -/
 theorem Real.analyticAt_gammaSaddleInverse_zero : AnalyticAt ℝ Real.gammaSaddleInverse 0 := by
   exact Real.analyticAt_gammaSaddleInverse 0
 

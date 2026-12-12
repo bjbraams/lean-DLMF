@@ -22,7 +22,8 @@ product forms retain exceptional upper parameters whenever the left series is re
 * `q_bailey_daum`: 17.6.5.
 * `heine_first`, `heine_second`, `heine_third`: 17.6.6–17.6.8.
 * `qPochhammerInf_split_sq`: `(a;q)_∞ = (a;q²)_∞ (aq;q²)_∞`.
-* `heine_contiguous_17` … `heine_contiguous_24`: the contiguous relations 17.6.17–17.6.24.
+* `heine_contiguous_c_div_q_sub` … `heine_contiguous_three_term_c`: the contiguous relations
+  17.6.17–17.6.24.
 * `heine_weighted_qDerivative`: 17.6.26.
 * `exists_norm_inv_qPochhammer_self_le`: `1/(q;q)_n` is bounded for `|q| < 1`.
 * `heine_qDifferentialEquation`: 17.6.27.

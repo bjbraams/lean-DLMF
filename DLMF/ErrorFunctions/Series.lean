@@ -28,7 +28,7 @@ integrals in modified and ordinary spherical Bessel functions.
 
 ## Main results
 
-* `hasSum_erf_complex`, `hasSum_erf_scaled`: the power series of `erf` (DLMF 7.6.1, 7.6.2).
+* `hasSum_erf`, `hasSum_erf_scaled`: the power series of `erf` (DLMF 7.6.1, 7.6.2).
 * `hasSum_faddeevaW`: the power series of `w(z)` (DLMF 7.6.3).
 * `fresnelC_alternate_series`, `fresnelS_alternate_series`: DLMF 7.6.5, 7.6.7.
 * `erf_spherical_series`: `erf` in modified spherical Bessel functions (DLMF 7.6.8).
@@ -49,7 +49,7 @@ namespace DLMF.Confluent
 
 /-- The Maclaurin series `erf z = (2/√π) ∑ₙ (-1)ⁿ z^{2n+1}/(n! (2n+1))` (DLMF 7.6.1). -/
 @[dlmf 7.6.E1]
-theorem hasSum_erf_complex (z : ℂ) :
+theorem hasSum_erf (z : ℂ) :
     HasSum (fun n : ℕ =>
         2/Real.sqrt π*(-1 : ℂ)^n*z^(2*n+1)/((n.factorial : ℂ)*(2*n+1))) (erf z) := by
   have hs (w : ℂ) : HasSum (fun n : ℕ => ((-1:ℂ)^n/n.factorial)*w^(2*n)) (exp (-w^2)) := by
@@ -354,7 +354,7 @@ theorem erf_spherical_series (z : ℂ) :
     rw [e, norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, mul_one]
     gcongr
     exact (norm_sub_le _ _).trans (add_le_add (h1 n w hw) (h2 n w hw))
-  · simpa [hK] using hasDerivAt_erf_complex w
+  · simpa [hK] using hasDerivAt_erf w
   · simp [erf_zero]
 
 open Polynomial.Chebyshev in
@@ -574,7 +574,7 @@ theorem ErfChebyshev.hasSum (z b : ℂ) :
         ≤ ‖K‖*Real.exp ((1/2+R^2)*‖z‖^2)*(r*(r^2)^n)*‖Bessel.sphericalI n w‖ := by gcongr
       _ = _ := by ring
   · -- derivative of `erf (b z)`
-    have h := ((hasDerivAt_erf_complex (c*z)).comp c ((hasDerivAt_id c).mul_const z))
+    have h := ((hasDerivAt_erf (c*z)).comp c ((hasDerivAt_id c).mul_const z))
     convert h using 1
     · funext c; simp
     rw [hg]

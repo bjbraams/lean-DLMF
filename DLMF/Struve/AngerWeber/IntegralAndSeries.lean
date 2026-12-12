@@ -108,7 +108,7 @@ def angerA (ν z : ℂ) : ℂ :=
 theorem continuousAt_angerARegular {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n) {z : ℂ} (hz : z ∈ slitPlane) :
     ContinuousAt (fun μ => angerARegular μ z) ν := by
   unfold angerARegular
-  exact (((angerJ_entire_order z) ν).continuousAt.sub
+  exact (((differentiable_angerJ_order z) ν).continuousAt.sub
     ((DLMF.Bessel.differentiable_besselJ_order (slitPlane_ne_zero hz)) ν).continuousAt).div
     (by fun_prop) (sin_pi_mul_ne_zero_of_not_int hν)
 
@@ -127,14 +127,14 @@ theorem angerA_order_limit (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   · obtain ⟨n, rfl⟩ := h
     set g : ℂ → ℂ := fun μ => angerJ μ z - besselJ μ z
     have hg : DifferentiableAt ℂ g n :=
-      (angerJ_entire_order z n).sub
+      (differentiable_angerJ_order z n).sub
         (DLMF.Bessel.differentiable_besselJ_order (slitPlane_ne_zero hz) n)
     have hs : HasDerivAt (fun μ : ℂ => sin (π * μ)) (cos (π * n) * π) n := by
       simpa using ((hasDerivAt_id (n:ℂ)).const_mul (π:ℂ)).csin
     have hsn : sin (π * (n:ℂ)) = 0 := by rw [mul_comm]; exact sin_int_mul_pi n
     have hgn : g n = 0 := by simp only [g, angerJ_int n, sub_self]
     have hcn : cos (π * (n:ℂ)) * π ≠ 0 := by
-      refine mul_ne_zero (fun h0 => ?_) pi_complex_ne_zero
+      refine mul_ne_zero (fun h0 => ?_) (Complex.ofReal_ne_zero.2 Real.pi_ne_zero)
       have := sin_sq_add_cos_sq (π * (n:ℂ))
       rw [hsn, h0] at this; norm_num at this
     refine ⟨deriv g n / (cos (π * n) * π), ?_⟩
@@ -222,7 +222,7 @@ theorem angerA_boundary_integral {ν z : ℂ} (hν : 0 < ν.re) (hz : z.re = 0) 
       angerARegular μ z = schlafliBoundary μ z / π := by
     have hf : ContinuousAt (fun w => angerARegular μ w) z := by
       unfold angerARegular
-      exact (((angerJ_entire μ) z).continuousAt.sub
+      exact (((differentiable_angerJ μ) z).continuousAt.sub
         (analyticAt_besselJ μ hzs).continuousAt).div_const _
     have hg := (continuousWithinAt_schlafliBoundary_right hμr hz0).div_const (π : ℂ)
     refine tendsto_nhds_unique (l := 𝓝[{w : ℂ | 0 < w.re}] z)
@@ -722,7 +722,7 @@ theorem weber_bessel (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   refine Complex.eq_of_continuousAt_of_integerComplement
     (f := fun μ => weberE μ z)
     (g := fun μ => -besselY μ z - cos (π * μ) * angerA μ z - angerA (-μ) z)
-    ((weberE_entire_order z) ν).continuousAt ?_ ?_
+    ((differentiable_weberE_order z) ν).continuousAt ?_ ?_
   · refine ((DLMF.Bessel.continuousAt_besselY_order id continuous_id ν hz).neg.sub
       ((by fun_prop : Continuous fun μ : ℂ => cos (π * μ)).continuousAt.mul
         (continuousAt_angerA_order ν hz))).sub ?_

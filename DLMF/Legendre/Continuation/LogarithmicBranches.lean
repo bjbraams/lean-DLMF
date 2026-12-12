@@ -91,8 +91,8 @@ theorem olverQ_eq_olverQSideHyp {s : ℝ} (hs : s = 1 ∨ s = -1) (ν μ : ℂ)
     olverQ ν μ z = olverQSideHyp s ν μ z := by
   have hz1 : z-1 ∈ slitPlane := Or.inr (by
     intro h0; simp at h0; rw [h0] at him; simp at him)
-  refine legendre_eq_of_continuous_off_countable (f := fun μ => olverQ ν μ z)
-    (g := fun μ => olverQSideHyp s ν μ z) (olverQ_entire_order ν z hz1).continuous
+  refine apply_eq_of_continuous_of_eq_off_countable (f := fun μ => olverQ ν μ z)
+    (g := fun μ => olverQSideHyp s ν μ z) (differentiable_olverQ_order ν z hz1).continuous
     (continuous_olverQSideHyp_order s ν hz) (S := range fun n : ℕ => -((n:ℂ)+1)-ν)
     (countable_range _) (fun μ' hμ' => ?_) μ
   have hreg : LegendreQRegular ν μ' := fun n hn => hμ' ⟨n, by linear_combination -hn⟩
@@ -466,7 +466,7 @@ theorem OlverQZetaForm.olverQ_eq_rhs (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
           (ExteriorIntegral.invJoukowski_analyticAt hw)
   have h2 : ((2 : ℝ) : ℂ) ∈ D := by show ((2 : ℝ) : ℂ) - 1 ∈ slitPlane; norm_num
   refine (olverQ_analytic ν μ).eqOn_of_preconnected_of_frequently_eq hg
-    isPreconnected_sub_one_mem_slitPlane h2 ?_ hz
+    Complex.isPreconnected_setOf_sub_one_mem_slitPlane h2 ?_ hz
   have ht := Complex.tendsto_ofReal_nhdsNE 2
   apply ht.frequently
   apply Eventually.frequently

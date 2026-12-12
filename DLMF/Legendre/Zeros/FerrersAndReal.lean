@@ -335,7 +335,7 @@ theorem ferrersQ_zero_count_range {ν μ : ℝ} (hν : -1/2 ≤ ν) (hr : Legend
                 (LegendreSturm.ferrersP_real_data ν (-μ) hx).1
             (LegendreSturm.ferrersP_real_data ν (-μ) hx).2 (FerrersZeros.ferrersP_data ν μ hx).2.1
             (FerrersZeros.ferrersP_data ν μ hx).2.2 ?_
-          have h := ferrers_wronskian_7 (ν:ℂ) (μ:ℂ) hx
+          have h := wronskian_ferrersP_neg_order_ferrersP (ν:ℂ) (μ:ℂ) hx
           rw [show -(μ:ℂ) = ((-μ:ℝ):ℂ) by push_cast; ring] at h
           rw [h]; push_cast; rw [div_div]
       have := ZeroCount.ferrers_count_bounds hμ.le hν
@@ -383,7 +383,7 @@ theorem ferrersQ_zero_count_range {ν μ : ℝ} (hν : -1/2 ≤ ν) (hr : Legend
             (LegendreSturm.ferrersP_real_data ν (-μ) hx).1
         (LegendreSturm.ferrersP_real_data ν (-μ) hx).2 (FerrersZeros.ferrersQ_data hx).2.1
             (FerrersZeros.ferrersQ_data hx).2.2 ?_
-      have h := ferrers_wronskian_6 (ν:ℂ) (μ:ℂ) hr hx
+      have h := wronskian_ferrersP_neg_order_ferrersQ (ν:ℂ) (μ:ℂ) hr hx
       rw [show -(μ:ℂ) = ((-μ:ℝ):ℂ) by push_cast; ring] at h
       rw [h]; push_cast; rfl
     have hW₂ : ∀ x ∈ Ioo (-1:ℝ) 1, (1 - x ^ 2) *
@@ -482,7 +482,7 @@ theorem olverQ_no_exterior_zero {ν μ : ℝ} (hν : -1 < ν) {x : ℝ} (hx : 1 
   · have hs : (x : ℂ) - 1 ∈ slitPlane := by
       rw [show (x : ℂ) - 1 = ((x - 1 : ℝ) : ℂ) by push_cast; ring]
       exact ofReal_mem_slitPlane.mpr (by linarith)
-    have h := associated_connection_14 ν (-μ : ℝ) hs
+    have h := olverQ_neg_order ν (-μ : ℝ) hs
     rw [show -((-μ : ℝ) : ℂ) = (μ : ℂ) by push_cast; ring] at h
     rw [h]
     exact FerrersZeros.olverQ_ne_zero_of_nonneg hν (by linarith) hx
@@ -600,7 +600,7 @@ theorem olverQ_at_most_one_exterior_zero {ν μ : ℝ} (hν : ν < -1)
   obtain ⟨w, hw, hQw⟩ := hnondeg
   -- identity theorem on the slit domain
   set U := {z : ℂ | z - 1 ∈ slitPlane}
-  have hU : IsPreconnected U := isPreconnected_sub_one_mem_slitPlane
+  have hU : IsPreconnected U := Complex.isPreconnected_setOf_sub_one_mem_slitPlane
   have hfreq : ∃ᶠ z in 𝓝[≠] (x : ℂ), Q z = 0 := by
     have ht : Tendsto (fun n : ℕ => ((x + (y - x) / (n + 2) : ℝ) : ℂ)) atTop (𝓝[≠] (x : ℂ)) := by
       refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall fun n => ?_⟩

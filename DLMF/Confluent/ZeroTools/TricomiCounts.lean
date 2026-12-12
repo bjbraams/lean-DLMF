@@ -426,7 +426,7 @@ theorem KummerUZeroCount.regM_im (a b x : ℝ) :
   simp_rw [this, ← ofReal_tsum, ofReal_im]
 
 /-- Continuity of `z ↦ z^s` at a negative real point within the closed upper half-plane. -/
-theorem KummerUZeroCount.cpow_continuousWithinAt (s : ℂ) {x : ℝ} (hx : x < 0) :
+theorem KummerUZeroCount.continuousWithinAt_cpow_of_neg (s : ℂ) {x : ℝ} (hx : x < 0) :
     ContinuousWithinAt (fun z : ℂ => z ^ s) {z : ℂ | 0 ≤ z.im} (x : ℂ) := by
   have hl := continuousWithinAt_log_of_re_neg_of_im_zero (z := (x : ℂ)) (by simpa using hx)
     (by simp)
@@ -439,7 +439,7 @@ theorem KummerUZeroCount.cpow_continuousWithinAt (s : ℂ) {x : ℝ} (hx : x < 0
 
 /-- For noninteger `b`, `U(a,b,·)` is continuous at a negative real point within the closed upper
 half-plane (its connection formula is). -/
-theorem KummerUZeroCount.realU_continuousWithinAt (a : ℂ) {b : ℂ} (hb : ∀ n : ℤ, b ≠ n)
+theorem KummerUZeroCount.continuousWithinAt_kummerU_of_neg (a : ℂ) {b : ℂ} (hb : ∀ n : ℤ, b ≠ n)
     {x : ℝ} (hx : x < 0) :
     ContinuousWithinAt (kummerU a b) {z : ℂ | 0 ≤ z.im} (x : ℂ) := by
   have hbk : ∀ k : ℕ, b ≠ -k := fun k h => hb (-k) (by simp [h])
@@ -453,7 +453,7 @@ theorem KummerUZeroCount.realU_continuousWithinAt (a : ℂ) {b : ℂ} (hb : ∀ 
   have hM2 := (hasFPowerSeriesOnBall_kummerM (a := a - b + 1) h2b).analyticAt_of_mem
     (y := (x : ℂ)) (by simp)
   exact (continuousWithinAt_const.mul hM1.continuousAt.continuousWithinAt).add
-    ((continuousWithinAt_const.mul (KummerUZeroCount.cpow_continuousWithinAt (1 - b) hx)).mul
+    ((continuousWithinAt_const.mul (KummerUZeroCount.continuousWithinAt_cpow_of_neg (1 - b) hx)).mul
       hM2.continuousAt.continuousWithinAt)
 
 /-- **The Wronskian 13.2.34 on the negative real axis**, written with the principal values of the
@@ -480,11 +480,11 @@ theorem KummerUZeroCount.wronskian_neg (a b : ℂ) {x : ℝ} (hx : x < 0) :
       continuous_regularizedConfluent.comp (by fun_prop : Continuous fun z : ℂ => (p, q, z))
     have hFc : ContinuousWithinAt F H (x : ℂ) :=
       ((hMc a c).continuousWithinAt.mul (continuousWithinAt_const.mul
-        (KummerUZeroCount.realU_continuousWithinAt (a + 1) hc1 hx))).sub
-        ((KummerUZeroCount.realU_continuousWithinAt a hcz hx).mul
+        (KummerUZeroCount.continuousWithinAt_kummerU_of_neg (a + 1) hc1 hx))).sub
+        ((KummerUZeroCount.continuousWithinAt_kummerU_of_neg a hcz hx).mul
           (continuousWithinAt_const.mul (hMc (a + 1) (c + 1)).continuousWithinAt))
     have hGc : ContinuousWithinAt G H (x : ℂ) :=
-      (((KummerUZeroCount.cpow_continuousWithinAt (-c) hx).mul
+      (((KummerUZeroCount.continuousWithinAt_cpow_of_neg (-c) hx).mul
         (Complex.continuous_exp.continuousWithinAt)).neg).div_const _
     -- the path `ε ↦ x + iε`
     set g : ℝ → ℂ := fun ε => (x : ℂ) + ε * I with hg

@@ -532,7 +532,7 @@ theorem kummerU_poincare_finite {a b x : ℝ} (ha : 0 < a) (hb : b ≤ a + 1)
   have hGpos : 0 < Real.Gamma a := Real.Gamma_pos_of_pos ha
   have hGa' : Gamma (a : ℂ) = (Real.Gamma a : ℂ) := Complex.Gamma_ofReal a
   set K : ℝ := (ascPochhammer ℝ n).eval r / n ! with hK
-  have hK0 : 0 ≤ K := div_nonneg (DLMF.Hypergeometric.pochhammer_eval_nonneg hr0 n) (by positivity)
+  have hK0 : 0 ≤ K := div_nonneg (ascPochhammer_eval_nonneg hr0 n) (by positivity)
   have hmaj : IntegrableOn (fun t : ℝ => K * (Real.exp (-x * t) * t ^ ((a + n) - 1)))
       (Set.Ioi 0) := (integrableOn_exp_neg_mul_mul_rpow_sub_one (by positivity) hx).const_mul K
   have hInt : ‖∫ t in Set.Ioi (0 : ℝ), Real.exp (-x * t) •
@@ -568,7 +568,7 @@ theorem kummerU_poincare_finite {a b x : ℝ} (ha : 0 < a) (hb : b ≤ a + 1)
           ((x ^ (-(a + n)) * (Real.Gamma (n + a) / Real.Gamma a) *
             (ascPochhammer ℝ n).eval r / n.factorial : ℝ) : ℂ) by push_cast; ring,
           Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by
-            have := DLMF.Hypergeometric.pochhammer_eval_nonneg hr0 n
+            have := ascPochhammer_eval_nonneg hr0 n
             have := Real.Gamma_pos_of_pos (show 0 < (n : ℝ) + a by positivity)
             positivity), hK, add_comm (n : ℝ) a]
         field_simp
@@ -646,8 +646,8 @@ theorem kummerM_large_b (a z : ℂ) (n : ℕ) :
       rw [← hsplit]; exact norm_pochhammer_le a (s + n)
     have hden : b ^ n * Q s ≤ ‖pochhammer ((b : ℝ) : ℂ) (s + n)‖ := by
       rw [pochhammer_ofReal, norm_real, hsplit,
-        Real.norm_of_nonneg (mul_nonneg (pochhammer_eval_nonneg hb0.le n)
-          (pochhammer_eval_nonneg (by positivity) s))]
+        Real.norm_of_nonneg (mul_nonneg (ascPochhammer_eval_nonneg hb0.le n)
+          (ascPochhammer_eval_nonneg (by positivity) s))]
       have h1 : ∀ m : ℕ, b ^ m ≤ (ascPochhammer ℝ m).eval b := by
         intro m
         induction m with
@@ -655,17 +655,17 @@ theorem kummerM_large_b (a z : ℂ) (n : ℕ) :
         | succ m ih =>
           rw [pow_succ, ascPochhammer_succ_eval]
           exact mul_le_mul ih (by linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)])
-            hb0.le (pochhammer_eval_nonneg hb0.le m)
+            hb0.le (ascPochhammer_eval_nonneg hb0.le m)
       have h2 : Q s ≤ (ascPochhammer ℝ s).eval (b + n) :=
-        pochhammer_eval_mono (by positivity) (by linarith) s
-      exact mul_le_mul (h1 n) h2 (hQpos s).le (pochhammer_eval_nonneg hb0.le n)
+        ascPochhammer_eval_mono (by positivity) (by linarith) s
+      exact mul_le_mul (h1 n) h2 (hQpos s).le (ascPochhammer_eval_nonneg hb0.le n)
     have hQF : (s.factorial : ℝ) ≤ Q s := by
       rw [← ascPochhammer_eval_one]
-      exact pochhammer_eval_mono zero_le_one (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) s
+      exact ascPochhammer_eval_mono zero_le_one (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) s
     have hF : (0 : ℝ) < s.factorial := by positivity
     have hN : (0 : ℝ) < n.factorial := by positivity
-    have hP1 : 0 ≤ (ascPochhammer ℝ n).eval α := pochhammer_eval_nonneg (norm_nonneg a) n
-    have hP2 : 0 ≤ (ascPochhammer ℝ s).eval A := pochhammer_eval_nonneg (by positivity) s
+    have hP1 : 0 ≤ (ascPochhammer ℝ n).eval α := ascPochhammer_eval_nonneg (norm_nonneg a) n
+    have hP2 : 0 ≤ (ascPochhammer ℝ s).eval A := ascPochhammer_eval_nonneg (by positivity) s
     rw [kummerMCoeff, norm_mul, norm_div, norm_mul, norm_pow, Complex.norm_natCast, hfac]
     calc ‖pochhammer a (s + n)‖ /
            (‖pochhammer ((b : ℝ) : ℂ) (s + n)‖ * (n.factorial * Q s)) * r ^ (s + n)

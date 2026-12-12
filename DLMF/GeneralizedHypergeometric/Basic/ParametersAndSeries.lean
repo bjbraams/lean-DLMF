@@ -41,7 +41,7 @@ namespace DLMF.Hypergeometric
 @[expose]
 def parametersOfFin {p : ℕ} (a : Fin p → ℂ) : Multiset ℂ := (List.ofFn a : Multiset ℂ)
 
-/-- Product of rising factorials in a parameter multiset (DLMF16.1). -/
+/-- Product of rising factorials in a parameter multiset (DLMF §16.1). -/
 @[expose]
 def pochhammerProduct (a : Multiset ℂ) (n : ℕ) : ℂ := (a.map fun x => pochhammer x n).prod
 

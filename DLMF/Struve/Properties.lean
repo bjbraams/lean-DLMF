@@ -570,8 +570,8 @@ theorem struveH_iterated_weighted_deriv (ν : ℂ) (m : ℕ) {z : ℂ} (hz : z �
 @[dlmf 11.4.E32]
 theorem struveH_zero_deriv (z : ℂ) :
     HasDerivAt (struveH 0) (2 / π - struveH 1 z) z := by
-  have hf : Differentiable ℂ (struveH 0) := by simpa using struveH_nat_entire 0
-  have hg : Differentiable ℂ (struveH 1) := by simpa using struveH_nat_entire 1
+  have hf : Differentiable ℂ (struveH 0) := by simpa using differentiable_struveH_natCast 0
+  have hg : Differentiable ℂ (struveH 1) := by simpa using differentiable_struveH_natCast 1
   have he : deriv (struveH 0)=(fun z => 2 / (π:ℂ) - struveH 1 z) := by
     apply Complex.eq_of_differentiable_of_eqOn_pos_reals
     · exact fun z => ((hf.differentiableOn.analyticOnNhd isOpen_univ) z
@@ -595,8 +595,8 @@ theorem struveH_zero_deriv (z : ℂ) :
 @[dlmf 11.4.E32]
 theorem struveH_one_weighted_deriv (z : ℂ) :
     HasDerivAt (fun z => z * struveH 1 z) (z * struveH 0 z) z := by
-  have h0 : Differentiable ℂ (struveH 0) := by simpa using struveH_nat_entire 0
-  have h1 : Differentiable ℂ (struveH 1) := by simpa using struveH_nat_entire 1
+  have h0 : Differentiable ℂ (struveH 0) := by simpa using differentiable_struveH_natCast 0
+  have h1 : Differentiable ℂ (struveH 1) := by simpa using differentiable_struveH_natCast 1
   have hf : Differentiable ℂ (fun z => z * struveH 1 z) := by fun_prop
   have he : deriv (fun z => z * struveH 1 z)=(fun z => z * struveH 0 z) := by
     apply Complex.eq_of_differentiable_of_eqOn_pos_reals
@@ -658,8 +658,8 @@ theorem struveL_iterated_weighted_deriv (ν : ℂ) (m : ℕ) {z : ℂ} (hz : z �
 @[dlmf 11.4.E33]
 theorem struveL_zero_deriv (z : ℂ) :
     HasDerivAt (struveL 0) (2 / π + struveL 1 z) z := by
-  have hf : Differentiable ℂ (struveL 0) := by simpa using struveL_nat_entire 0
-  have hg : Differentiable ℂ (struveL 1) := by simpa using struveL_nat_entire 1
+  have hf : Differentiable ℂ (struveL 0) := by simpa using differentiable_struveL_natCast 0
+  have hg : Differentiable ℂ (struveL 1) := by simpa using differentiable_struveL_natCast 1
   have he : deriv (struveL 0)=(fun z => 2 / (π:ℂ) + struveL 1 z) := by
     apply Complex.eq_of_differentiable_of_eqOn_pos_reals
     · exact fun z => ((hf.differentiableOn.analyticOnNhd isOpen_univ) z
@@ -683,8 +683,8 @@ theorem struveL_zero_deriv (z : ℂ) :
 @[dlmf 11.4.E33]
 theorem struveL_one_weighted_deriv (z : ℂ) :
     HasDerivAt (fun z => z * struveL 1 z) (z * struveL 0 z) z := by
-  have h0 : Differentiable ℂ (struveL 0) := by simpa using struveL_nat_entire 0
-  have h1 : Differentiable ℂ (struveL 1) := by simpa using struveL_nat_entire 1
+  have h0 : Differentiable ℂ (struveL 0) := by simpa using differentiable_struveL_natCast 0
+  have h1 : Differentiable ℂ (struveL 1) := by simpa using differentiable_struveL_natCast 1
   have hf : Differentiable ℂ (fun z => z * struveL 1 z) := by fun_prop
   have he : deriv (fun z => z * struveL 1 z)=(fun z => z * struveL 0 z) := by
     apply Complex.eq_of_differentiable_of_eqOn_pos_reals

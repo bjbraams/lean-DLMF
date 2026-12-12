@@ -515,13 +515,13 @@ theorem exists_bounded_iff_mem_spheroidalSpectrum (m : ℕ) (γ2 lam : ℝ) :
       by_cases hpar : frobeniusSolutionRealDeriv m γ2 lam 0 = 0
       · have := hgz 0 (by norm_num)
         simp [ofReal_zero, (hdata₀ hpar).1] at this
-      · have hder := hasDerivAt_re_comp_ofReal hg 0
+      · have hder := (hg 0).hasDerivAt.real_of_complex
         have hgz' : (fun t : ℝ => (g t).re) =ᶠ[𝓝 (0 : ℝ)] fun _ => 0 := by
           filter_upwards [Ioo_mem_nhds (by norm_num : (-1 : ℝ) < 0) (by norm_num : (0 : ℝ) < 1)]
             with t ht
           exact hgz t ht
         have hh := (hder.congr_of_eventuallyEq hgz'.symm).unique (hasDerivAt_const _ (0 : ℝ))
-        simp [ofReal_zero, (hdata₁ hpar).2] at hh
+        simp [(hdata₁ hpar).2] at hh
     · have hH : Continuous H := (Real.continuous_rpow_const (by positivity)).comp (by fun_prop)
       have hf : Continuous f := hH.mul
         (Complex.continuous_re.comp (hg.continuous.comp Complex.continuous_ofReal))

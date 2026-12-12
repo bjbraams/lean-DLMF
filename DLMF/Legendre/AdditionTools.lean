@@ -37,6 +37,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
 import DLMF.Legendre.AdditionBounds
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Tools for the Legendre addition theorems of general degree
@@ -98,7 +99,7 @@ theorem AdditionTheorem.integral_sin_pow_even (n : ℕ) :
   | zero =>
     simp only [mul_zero, pow_zero, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one,
       CharP.cast_eq_zero, add_zero, Nat.factorial_zero, Nat.cast_one, div_one]
-    rw [legendre_Gamma_one_half, ← ofReal_mul, Real.mul_self_sqrt Real.pi_pos.le]
+    rw [Complex.Gamma_one_half_eq_sqrt, ← ofReal_mul, Real.mul_self_sqrt Real.pi_pos.le]
   | succ n ih =>
     have h := integral_sin_pow (a := 0) (b := π) (n := 2 * n)
     simp only [Real.sin_zero, Real.sin_pi, zero_pow (Nat.succ_ne_zero _), zero_mul, sub_self,
@@ -229,7 +230,7 @@ theorem AdditionTheorem.norm_ferrersP_zero_le (ν : ℂ) {θ : ℝ} (h0 : 0 ≤ 
       have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
     rw [show ((c ^ 2 * Real.sin t ^ 2 : ℝ) : ℂ) = (Real.sin w : ℂ) ^ 2 by
         rw [hsw]; simp only [y]; push_cast; ring,
-      regularizedGaussHypergeometricFun_eq_div_Gamma hc12, legendre_Gamma_one_half,
+      regularizedGaussHypergeometricFun_eq_div_Gamma hc12, Complex.Gamma_one_half_eq_sqrt,
       show -ν = 1 - (ν + 1) by ring, sin_sq_cos_quotient (ν + 1) hwπ, norm_div, norm_div,
       Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
       abs_of_pos hcw0, abs_of_pos hsqp]
@@ -662,7 +663,7 @@ theorem AdditionTheorem.ferrersP_nat_eq_ferrersPNat (n k : ℕ) {x : ℝ} (hx : 
       have hc : ∀ j : ℕ, (1:ℂ) ≠ -(j:ℂ) := by
         intro j h; have := congrArg Complex.re h; simp at this;
             linarith [(j.cast_nonneg : (0:ℝ) ≤ j)]
-      rw [show ((1:ℂ) - ((1:ℝ):ℂ))/2 = 0 by simp, regularizedGaussHypergeometric_zero_of_regular hc]
+      rw [show ((1:ℂ) - ((1:ℝ):ℂ))/2 = 0 by simp, regularizedGaussHypergeometric_zero]
       simp
     · simp [ferrersP]
       left; exact_mod_cast Nat.succ_ne_zero k

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Integrals.Basic
+public import DLMF.AsymptoticApproximations.Integrals.ExpansionCoefficients
 import DLMFMathlib.RingTheory.Binomial
 import DLMFMathlib.Analysis.Asymptotics.LaplaceReversion
 import DLMFMathlib.Analysis.Asymptotics.EndpointLaplaceSeries

@@ -28,10 +28,9 @@ The statements of DLMF §19.2(i)–(iii) on general, Legendre and Bulirsch integ
   integrand `r(s, t)` to `ρ/s + σ`, as a field identity (DLMF 19.2.1–19.2.3).
 * `incompleteEllipticD_eq`, `incompleteEllipticD_eq_of_real`, `completeEllipticD_eq`:
   `D = (F - E)/k²` (DLMF 19.2.6, 19.2.8).
-* `completeEllipticK_neg`, `completeEllipticE_neg`,
-  `differentiableOn_completeEllipticK_completeEllipticE`,
-  `differentiableOn_complementaryEllipticK_complementaryEllipticE`: parity and holomorphy of the
-  principal `K`, `E`, `K'`, `E'` (DLMF §19.2(ii)).
+* `differentiableOn_complementaryEllipticK_complementaryEllipticE`: holomorphy of `K'`, `E'`
+  (DLMF §19.2(ii)); parity and holomorphy of `K`, `E` are in
+  `DLMF.EllipticIntegrals.Basic.Legendre`.
 * `complementaryEllipticK_eq_integral`, `complementaryEllipticE_eq_integral`: the integral forms of
   `K'`, `E'` (DLMF 19.2.8_1, 19.2.8_2).
 * `circular_hyperbolic_alternate`: the circular/hyperbolic alternation (DLMF §19.2(ii), prose).
@@ -146,65 +145,6 @@ theorem completeEllipticD_eq {k : ℂ} (hk : k ≠ 0) (hk1 : 1 - k ^ 2 ∈ slitP
   push_cast at h
   rw [completeEllipticD, h, completeEllipticK_eq_incompleteEllipticF, completeEllipticE]
 
-/-- DLMF §19.2(ii): the principal values of `K(k)` and `E(k)` are even functions. -/
-@[dlmf 19.2.ii]
-theorem completeEllipticK_neg (k : ℂ) : completeEllipticK (-k) = completeEllipticK k := by
-  simp [completeEllipticK]
-
-/-- DLMF §19.2(ii): the principal value of `E(k)` is even. -/
-@[dlmf 19.2.ii]
-theorem completeEllipticE_neg (k : ℂ) : completeEllipticE (-k) = completeEllipticE k := by
-  simp [completeEllipticE, incompleteEllipticE]
-
-/-- `∫₀^b (1 - k² sin²θ)^s dθ` is holomorphic in `k` on the principal domain
-`1 - k² ∈ ℂ \ (-∞, 0]`, for every exponent `s` and real `b`. -/
-private lemma differentiableOn_integral_cpow (s : ℂ) (b : ℝ) :
-    DifferentiableOn ℂ (fun k : ℂ => ∫ θ in (0 : ℝ)..b, (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ s)
-      {k | 1 - k ^ 2 ∈ slitPlane} := by
-  have hU : IsOpen {k : ℂ | 1 - k ^ 2 ∈ slitPlane} :=
-    isOpen_slitPlane.preimage (by fun_prop)
-  refine Complex.differentiableOn_intervalIntegral_of_locally_dominated hU 0 b ?_ ?_ ?_
-  · intro k hk
-    refine (Continuous.cpow (by fun_prop) continuous_const fun θ =>
-      one_sub_sq_mul_sin_sq_mem_slitPlane hk θ).aestronglyMeasurable
-  · refine Eventually.of_forall fun θ k hk => ?_
-    have hd : DifferentiableAt ℂ (fun x : ℂ => 1 - x ^ 2 * (Real.sin θ : ℂ) ^ 2) k := by fun_prop
-    exact (hd.cpow (differentiableAt_const s)
-      (one_sub_sq_mul_sin_sq_mem_slitPlane hk θ)).differentiableWithinAt
-  · intro k0 hk0
-    obtain ⟨ε, hε, hεU⟩ := Metric.isOpen_iff.1 hU k0 hk0
-    have hball : Metric.closedBall k0 (ε / 2) ⊆ {k : ℂ | 1 - k ^ 2 ∈ slitPlane} :=
-      (Metric.closedBall_subset_ball (by linarith)).trans hεU
-    have hcomp : IsCompact (Metric.closedBall k0 (ε / 2) ×ˢ Icc (0 : ℝ) 1) :=
-      (isCompact_closedBall _ _).prod isCompact_Icc
-    have hcont : ContinuousOn (fun p : ℂ × ℝ => ‖(1 - p.1 ^ 2 * (p.2 : ℂ)) ^ s‖)
-        (Metric.closedBall k0 (ε / 2) ×ˢ Icc (0 : ℝ) 1) := by
-      refine ContinuousOn.norm (ContinuousOn.cpow (by fun_prop) continuousOn_const ?_)
-      rintro ⟨k, u⟩ ⟨hk, hu⟩
-      have := one_sub_mul_ofReal_mem_slitPlane (hball hk) hu.1 hu.2
-      simpa using this
-    obtain ⟨M, hM⟩ := hcomp.exists_bound_of_continuousOn hcont
-    refine ⟨Metric.closedBall k0 (ε / 2), Metric.closedBall_mem_nhds _ (by linarith),
-      fun _ => M, ?_, Eventually.of_forall fun θ k hk => ?_⟩
-    · have : IsFiniteMeasure (volume.restrict (uIoc (0 : ℝ) b)) :=
-        isFiniteMeasure_restrict.2 (by
-          rw [uIoc_eq_union]; exact (measure_union_le _ _).trans_lt
-            (ENNReal.add_lt_top.2 ⟨measure_Ioc_lt_top, measure_Ioc_lt_top⟩) |>.ne)
-      exact integrable_const M
-    · have := hM (k, Real.sin θ ^ 2) ⟨hk, sq_nonneg _, Real.sin_sq_le_one θ⟩
-      simpa using this
-
-/-- DLMF §19.2(ii): the principal branches of `K(k)` and `E(k)` are holomorphic off
-the cuts `(-∞, -1] ∪ [1, ∞)`, i.e. on `{k | 1 - k² ∈ ℂ \ (-∞, 0]}`. -/
-@[dlmf 19.2.ii]
-theorem differentiableOn_completeEllipticK_completeEllipticE :
-    DifferentiableOn ℂ completeEllipticK {k | 1 - k ^ 2 ∈ slitPlane} ∧
-      DifferentiableOn ℂ completeEllipticE {k | 1 - k ^ 2 ∈ slitPlane} := by
-  refine ⟨differentiableOn_integral_cpow _ _, ?_⟩
-  have h : completeEllipticE = fun k : ℂ => ∫ θ in (0 : ℝ)..(π / 2),
-      (1 - k ^ 2 * (Real.sin θ : ℂ) ^ 2) ^ (1 / 2 : ℂ) := funext completeEllipticE_eq_integral
-  rw [h]; exact differentiableOn_integral_cpow _ _
-
 /-- DLMF §19.2(ii) and 19.2.9: `K'` and `E'` (defined by 19.2.9) are holomorphic on
 `ℂ \ (-∞, 0]`: the branch point is `k = 0` and the principal branch is `|ph k| ≤ π`
 (`complementaryEllipticK` is the analytic continuation of the literal integral from `Re k > 0`). -/
@@ -251,8 +191,7 @@ theorem complementaryEllipticK_eq_integral {k : ℂ} (hk : 0 < k.re) :
 theorem complementaryEllipticE_eq_integral {k : ℂ} (hk : 0 < k.re) :
     complementaryEllipticE k = ∫ t in (0 : ℝ)..1,
       (1 - (1 - k ^ 2) * (t : ℂ) ^ 2) ^ (1 / 2 : ℂ) * (1 - (t : ℂ) ^ 2) ^ (-(1 / 2 : ℂ)) := by
-  have h : jacobiComodulus k ^ 2 = 1 - k ^ 2 := by
-    rw [jacobiComodulus, one_div, Complex.cpow_ofNat_inv_pow]
+  have h : jacobiComodulus k ^ 2 = 1 - k ^ 2 := jacobiComodulus_sq k
   rw [(complementaryEllipticK_of_re_pos (Or.inl hk)).2, completeEllipticE_eq_integral, h,
     integral_sin_sq_subst (fun u => (1 - (1 - k ^ 2) * u) ^ (1 / 2 : ℂ))]
   simp only [mul_comm]
@@ -272,7 +211,7 @@ theorem complementaryEllipticE_ofReal {k : ℝ} (hk : 0 < k) :
   have h : 0 < (k : ℂ).re ∨ ((k : ℂ).re = 0 ∧ 0 ≤ (k : ℂ).im) := Or.inl (by simpa using hk)
   simp only [complementaryEllipticE, h, ↓reduceIte]
   refine completeEllipticE_eq_ofReal ?_ (by nlinarith [sq_nonneg k])
-  rw [jacobiComodulus, one_div, Complex.cpow_ofNat_inv_pow]; push_cast; ring
+  rw [jacobiComodulus_sq]; push_cast; ring
 
 /-- DLMF §19.2(ii) (prose): for real `k²` with `0 < k² < 1` and real `α²`, the sign of
 `α²(α² - k²)(α² - 1)` alternates on the four intervals separated by `0, k², 1`: negative
@@ -393,10 +332,6 @@ private lemma cos_sq_add_one_sub_sq_mul_sin_sq (k θ : ℂ) :
     Complex.cos θ ^ 2 + (1 - k ^ 2) * Complex.sin θ ^ 2 = 1 - k ^ 2 * Complex.sin θ ^ 2 := by
   linear_combination Complex.cos_sq_add_sin_sq θ
 
-/-- `k'² = 1 - k²` for the principal `k' = √(1 - k²)`. -/
-theorem jacobiComodulus_sq_eq_one_sub_sq (k : ℂ) : jacobiComodulus k ^ 2 = 1 - k ^ 2 := by
-  rw [jacobiComodulus, one_div, Complex.cpow_ofNat_inv_pow]
-
 /-- With `p = 1` Bulirsch's `cel` needs no principal value. -/
 theorem bulirschCel_one_eq_primitive (kc : ℂ) (a b : ℝ) :
     bulirschCel kc 1 a b = Core.primitive (fun θ => (a * Complex.cos θ ^ 2 +
@@ -418,16 +353,16 @@ theorem completeElliptic_eq_bulirschCel (k : ℂ) (α2 : ℝ) :
   · rw [bulirschCel_one_eq_primitive, completeEllipticK_eq_incompleteEllipticF,
         incompleteEllipticF]
     congr 1; funext θ
-    rw [jacobiComodulus_sq_eq_one_sub_sq, cos_sq_add_one_sub_sq_mul_sin_sq]; push_cast
+    rw [jacobiComodulus_sq, cos_sq_add_one_sub_sq_mul_sin_sq]; push_cast
     rw [one_mul, one_mul, Complex.cos_sq_add_sin_sq, one_mul]
   · rw [bulirschCel_one_eq_primitive, completeEllipticD, incompleteEllipticD]
     congr 1; funext θ
-    rw [jacobiComodulus_sq_eq_one_sub_sq, cos_sq_add_one_sub_sq_mul_sin_sq]; push_cast; ring
+    rw [jacobiComodulus_sq, cos_sq_add_one_sub_sq_mul_sin_sq]; push_cast; ring
   · rw [completeEllipticPi, incompleteEllipticPi, bulirschCel]
     have hg : ∀ θ : ℂ, Complex.cos θ ^ 2 + ((1 - α2 : ℝ) : ℂ) * Complex.sin θ ^ 2 =
         1 - α2 * Complex.sin θ ^ 2 := fun θ => by
       push_cast; linear_combination Complex.cos_sq_add_sin_sq θ
-    simp only [hg, jacobiComodulus_sq_eq_one_sub_sq, cos_sq_add_one_sub_sq_mul_sin_sq,
+    simp only [hg, jacobiComodulus_sq, cos_sq_add_one_sub_sq_mul_sin_sq,
         ofReal_one, one_mul,
       Complex.cos_sq_add_sin_sq, div_eq_inv_mul, mul_one]
 
@@ -438,7 +373,7 @@ theorem completeEllipticE_eq_bulirschCel (k : ℝ) :
     completeEllipticE k = bulirschCel (jacobiComodulus k) 1 1 (1 - k ^ 2) := by
   rw [bulirschCel_one_eq_primitive, completeEllipticE, incompleteEllipticE]
   congr 1; funext θ
-  rw [jacobiComodulus_sq_eq_one_sub_sq]
+  rw [jacobiComodulus_sq]
   push_cast
   rw [cos_sq_add_one_sub_sq_mul_sin_sq, show (1 : ℂ) * Complex.cos θ ^ 2 + (1 - (k : ℂ) ^ 2) *
     Complex.sin θ ^ 2 = 1 - (k : ℂ) ^ 2 * Complex.sin θ ^ 2 from by
@@ -459,7 +394,7 @@ theorem completeEllipticE_sub_eq_bulirschCel {k : ℂ} (hk : k ≠ 0) (hk1 : 1 -
       one_sub_sq_mul_sin_sq_mem_slitPlane hk1 θ
   rw [div_eq_iff (pow_ne_zero 2 hk), bulirschCel_one_eq_primitive, hpi,
       primitive_ofReal,
-    completeEllipticE_eq_integral, completeEllipticK, jacobiComodulus_sq_eq_one_sub_sq,
+    completeEllipticE_eq_integral, completeEllipticK, jacobiComodulus_sq,
     ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
       (hE.intervalIntegrable _ _) ((hc.intervalIntegrable _ _).const_mul (1 - k ^ 2)),
     ← intervalIntegral.integral_mul_const]
@@ -476,7 +411,7 @@ theorem incompleteEllipticF_eq_bulirschEl1 (k : ℂ) {φ : ℝ} (h0 : -(π / 2) 
     incompleteEllipticF φ k = bulirschEl1 (Real.tan φ) (jacobiComodulus k) := by
   rw [bulirschEl1, ← Complex.ofReal_arctan, Real.arctan_tan h0 h1, incompleteEllipticF]
   congr 1; funext θ
-  rw [jacobiComodulus_sq_eq_one_sub_sq, cos_sq_add_one_sub_sq_mul_sin_sq]
+  rw [jacobiComodulus_sq, cos_sq_add_one_sub_sq_mul_sin_sq]
 
 /-- `r^{-1/2} = (√r)⁻¹` for real `r ≥ 0`. -/
 private lemma ofReal_cpow_neg_half_eq {r : ℝ} (hr : 0 ≤ r) :
@@ -499,7 +434,7 @@ private lemma bulirschEl2_integrand_ofReal {k θ : ℝ} (hk : k ^ 2 < 1) (hc : 0
       (1 + jacobiComodulus k ^ 2 * Complex.tan θ ^ 2)) ^ (-(1 / 2 : ℂ)) =
       (((a + b * T ^ 2) : ℝ) : ℂ) * ((((1 + T ^ 2) * (1 + (1 - k ^ 2) * T ^ 2)) : ℝ) : ℂ) ^
         (-(1 / 2 : ℂ)) := by
-    rw [jacobiComodulus_sq_eq_one_sub_sq, ← ofReal_tan, ← hT]
+    rw [jacobiComodulus_sq, ← ofReal_tan, ← hT]
     push_cast; ring
   have e2 : (1 + T ^ 2) * (1 + (1 - k ^ 2) * T ^ 2) =
       (√(1 - k ^ 2 * Real.sin θ ^ 2) / Real.cos θ ^ 2) ^ 2 := by
@@ -571,7 +506,7 @@ theorem bulirschEl3_eq_incompleteEllipticPi (x k : ℂ) (p : ℝ) :
   have hg : ∀ θ : ℂ, Complex.cos θ ^ 2 + (p : ℂ) * Complex.sin θ ^ 2 =
       1 - (1 - (p : ℂ)) * Complex.sin θ ^ 2 := fun θ => by
     linear_combination Complex.cos_sq_add_sin_sq θ
-  simp only [hg, jacobiComodulus_sq_eq_one_sub_sq, cos_sq_add_one_sub_sq_mul_sin_sq]
+  simp only [hg, jacobiComodulus_sq, cos_sq_add_one_sub_sq_mul_sin_sq]
 
 /-- `(r w)^s = r^s w^s` for real `r > 0`. -/
 private lemma ofReal_mul_cpow_of_pos' {r : ℝ} (hr : 0 < r) (w s : ℂ) :

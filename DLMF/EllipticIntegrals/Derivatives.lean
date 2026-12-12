@@ -7,7 +7,7 @@ module
 
 public import DLMF.EllipticIntegrals.Basic.Legendre
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral

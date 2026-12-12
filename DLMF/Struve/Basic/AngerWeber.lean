@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import DLMFMathlib.Analysis.Calculus.ParametricIntervalIntegralContinuous
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -23,8 +24,8 @@ The Anger function `𝐉_ν(z) = π⁻¹ ∫₀^π cos(νθ - z sin θ) dθ` and
 
 ## Main results
 
-* `hasDerivAt_intervalIntegral_of_continuous`: differentiation under a compact integral.
-* `angerJ_entire`, `angerJ_entire_order`, `weberE_entire`, `weberE_entire_order`: both functions
+* `differentiable_angerJ`, `differentiable_angerJ_order`, `differentiable_weberE`,
+  `differentiable_weberE_order`: both functions
   are entire in the argument and in the order.
 * `hasDerivAt_angerJ_shift`, `hasDerivAt_weberE_shift`: the derivatives DLMF 11.10.34–11.10.35.
 * `angerJ_recurrence`, `weberE_recurrence`: the recurrences DLMF 11.10.32–11.10.33.
@@ -56,29 +57,11 @@ def angerJ (ν z : ℂ) : ℂ :=
 theorem angerJ_def (ν z : ℂ) :
     angerJ ν z = 1 / π*∫ θ : ℝ in 0..π, cos (ν * θ - z * Real.sin θ) := rfl
 
-/-- Differentiation under the integral sign over a compact interval for a jointly continuous
-integrand with jointly continuous complex derivative. -/
-theorem hasDerivAt_intervalIntegral_of_continuous {F F' : ℂ → ℝ → ℂ}
-    (hF : Continuous (Function.uncurry F)) (hF' : Continuous (Function.uncurry F'))
-    (hd : ∀ z t, HasDerivAt (fun w => F w t) (F' z t) z) (a b : ℝ) (z₀ : ℂ) :
-    HasDerivAt (fun z => ∫ t in a..b, F z t) (∫ t in a..b, F' z₀ t) z₀ := by
-  obtain ⟨C, hC⟩ := ((isCompact_closedBall z₀ 1).prod
-    (isCompact_uIcc (a := a) (b := b))).exists_bound_of_continuousOn
-    hF'.continuousOn
-  have hFc : ∀ z, Continuous (F z) := fun z => hF.comp (Continuous.prodMk_right z)
-  have hF'c : ∀ z, Continuous (F' z) := fun z => hF'.comp (Continuous.prodMk_right z)
-  refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (bound := fun _ => C)
-    (Metric.ball_mem_nhds z₀ one_pos) (Eventually.of_forall fun z => (hFc z).aestronglyMeasurable)
-    ((hFc z₀).intervalIntegrable _ _) (hF'c z₀).aestronglyMeasurable ?_ intervalIntegrable_const
-    (Eventually.of_forall fun t _ z _ => hd z t)).2
-  refine Eventually.of_forall fun t ht z hz => hC (z, t) ⟨Metric.ball_subset_closedBall hz, ?_⟩
-  exact uIoc_subset_uIcc ht
-
 /-- Derivative of the Anger function in its argument, as an integral. -/
-theorem angerJ_hasDerivAt_arg (ν z : ℂ) :
+theorem hasDerivAt_angerJ (ν z : ℂ) :
     HasDerivAt (angerJ ν)
       (1 / π*∫ θ : ℝ in 0..π, sin (ν * θ - z * Real.sin θ) * Real.sin θ) z := by
-  refine (hasDerivAt_intervalIntegral_of_continuous
+  refine (intervalIntegral.hasDerivAt_integral_of_continuous_uncurry
     (F := fun z (θ : ℝ) => cos (ν * θ - z * Real.sin θ))
     (F' := fun z (θ : ℝ) => sin (ν * θ - z * Real.sin θ) * Real.sin θ) (by fun_prop) (by fun_prop)
     (fun w t => ?_) 0 π z).const_mul _
@@ -87,10 +70,10 @@ theorem angerJ_hasDerivAt_arg (ν z : ℂ) :
   ring
 
 /-- Derivative of the Anger function in its order, as an integral. -/
-theorem angerJ_hasDerivAt_order (ν z : ℂ) :
+theorem hasDerivAt_angerJ_order (ν z : ℂ) :
     HasDerivAt (fun ν => angerJ ν z)
       (1 / π*∫ θ : ℝ in 0..π, -(sin (ν * θ - z * Real.sin θ) * θ)) ν := by
-  refine (hasDerivAt_intervalIntegral_of_continuous
+  refine (intervalIntegral.hasDerivAt_integral_of_continuous_uncurry
     (F := fun ν (θ : ℝ) => cos (ν * θ - z * Real.sin θ))
     (F' := fun ν (θ : ℝ) => -(sin (ν * θ - z * Real.sin θ) * θ)) (by fun_prop) (by fun_prop)
     (fun w t => ?_) 0 π ν).const_mul _
@@ -99,14 +82,14 @@ theorem angerJ_hasDerivAt_order (ν z : ℂ) :
   ring
 
 /-- Entire dependence on the argument. -/
-theorem angerJ_entire (ν : ℂ) :
+theorem differentiable_angerJ (ν : ℂ) :
     Differentiable ℂ (angerJ ν) := by
-  exact fun z => (angerJ_hasDerivAt_arg ν z).differentiableAt
+  exact fun z => (hasDerivAt_angerJ ν z).differentiableAt
 
 /-- Entire dependence on the order. -/
-theorem angerJ_entire_order (z : ℂ) :
+theorem differentiable_angerJ_order (z : ℂ) :
     Differentiable ℂ (fun ν => angerJ ν z) := by
-  exact fun ν => (angerJ_hasDerivAt_order ν z).differentiableAt
+  exact fun ν => (hasDerivAt_angerJ_order ν z).differentiableAt
 
 /-- Weber function defined by the finite sine integral `π⁻¹ ∫₀π sin (νθ-z sin θ) dθ`. -/
 @[expose,
@@ -122,7 +105,7 @@ theorem weberE_def (ν z : ℂ) :
 theorem weberE_hasDerivAt_arg (ν z : ℂ) :
     HasDerivAt (weberE ν)
       (1 / π*∫ θ : ℝ in 0..π, -(cos (ν * θ - z * Real.sin θ) * Real.sin θ)) z := by
-  refine (hasDerivAt_intervalIntegral_of_continuous
+  refine (intervalIntegral.hasDerivAt_integral_of_continuous_uncurry
     (F := fun z (θ : ℝ) => sin (ν * θ - z * Real.sin θ))
     (F' := fun z (θ : ℝ) => -(cos (ν*θ-z*Real.sin θ)*Real.sin θ)) (by fun_prop) (by fun_prop)
     (fun w t => ?_) 0 π z).const_mul _
@@ -134,7 +117,7 @@ theorem weberE_hasDerivAt_arg (ν z : ℂ) :
 theorem weberE_hasDerivAt_order (ν z : ℂ) :
     HasDerivAt (fun ν => weberE ν z)
       (1 / π*∫ θ : ℝ in 0..π, cos (ν * θ - z * Real.sin θ) * θ) ν := by
-  refine (hasDerivAt_intervalIntegral_of_continuous
+  refine (intervalIntegral.hasDerivAt_integral_of_continuous_uncurry
     (F := fun ν (θ : ℝ) => sin (ν * θ - z * Real.sin θ))
     (F' := fun ν (θ : ℝ) => cos (ν * θ - z * Real.sin θ) * θ) (by fun_prop) (by fun_prop)
     (fun w t => ?_) 0 π ν).const_mul _
@@ -143,30 +126,23 @@ theorem weberE_hasDerivAt_order (ν z : ℂ) :
   ring
 
 /-- Entire dependence on the argument. -/
-theorem weberE_entire (ν : ℂ) :
+theorem differentiable_weberE (ν : ℂ) :
     Differentiable ℂ (weberE ν) := by
   exact fun z => (weberE_hasDerivAt_arg ν z).differentiableAt
 
 /-- Entire dependence on the order. -/
-theorem weberE_entire_order (z : ℂ) :
+theorem differentiable_weberE_order (z : ℂ) :
     Differentiable ℂ (fun ν => weberE ν z) := by
   exact fun ν => (weberE_hasDerivAt_order ν z).differentiableAt
-
-/-- Continuous functions are interval integrable on `[0, π]`. -/
-theorem intervalIntegrable_zero_pi (f : ℝ → ℂ) (hf : Continuous f) :
-    IntervalIntegrable f volume 0 π :=
-  hf.intervalIntegrable _ _
-
-/-- The complex number `π` is nonzero. -/
-theorem pi_complex_ne_zero : (π:ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
 
 /-- Derivative of the Anger function via the shifted orders (DLMF 11.10.34). -/
 theorem hasDerivAt_angerJ_shift (ν z : ℂ) :
     HasDerivAt (angerJ ν) ((angerJ (ν - 1) z - angerJ (ν + 1) z) / 2) z := by
-  convert angerJ_hasDerivAt_arg ν z using 1
+  convert hasDerivAt_angerJ ν z using 1
   unfold angerJ
   rw [← mul_sub, mul_div_assoc, ← intervalIntegral.integral_sub
-      (intervalIntegrable_zero_pi _ (by fun_prop)) (intervalIntegrable_zero_pi _ (by fun_prop)),
+      (Continuous.intervalIntegrable (by fun_prop) _ _)
+        (Continuous.intervalIntegrable (by fun_prop) _ _),
     ← intervalIntegral.integral_div]
   congr 1
   apply intervalIntegral.integral_congr
@@ -183,7 +159,8 @@ theorem hasDerivAt_weberE_shift (ν z : ℂ) :
   convert weberE_hasDerivAt_arg ν z using 1
   unfold weberE
   rw [← mul_sub, mul_div_assoc, ← intervalIntegral.integral_sub
-      (intervalIntegrable_zero_pi _ (by fun_prop)) (intervalIntegrable_zero_pi _ (by fun_prop)),
+      (Continuous.intervalIntegrable (by fun_prop) _ _)
+        (Continuous.intervalIntegrable (by fun_prop) _ _),
     ← intervalIntegral.integral_div]
   congr 1
   apply intervalIntegral.integral_congr
@@ -213,19 +190,21 @@ theorem angerJ_recurrence (ν : ℂ) {z : ℂ} (hz : z ≠ 0) :
     (f' := fun t : ℝ => cos (ν * (t:ℂ) - z * Real.sin t) * (ν - z * Real.cos t))
     (a := 0) (b := π) (fun t _ =>
         (Complex.hasDerivAt_sin _).comp t (hasDerivAt_mul_sub_mul_sin ν z t))
-        (intervalIntegrable_zero_pi _ (by fun_prop))
+        (Continuous.intervalIntegrable (by fun_prop) _ _)
   have e1 : (∫ t in (0:ℝ)..π, cos (ν * (t:ℂ) - z * Real.sin t) * (ν - z * Real.cos t)) =
       ν * (∫ t in (0:ℝ)..π, cos (ν * (t:ℂ) - z * Real.sin t)) -
         z*∫ t in (0:ℝ)..π, cos (ν * (t:ℂ) - z * Real.sin t) * Real.cos t := by
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_sub
-          (intervalIntegrable_zero_pi _ (by fun_prop)) (intervalIntegrable_zero_pi _ (by fun_prop))]
+          (Continuous.intervalIntegrable (by fun_prop) _ _)
+            (Continuous.intervalIntegrable (by fun_prop) _ _)]
     congr 1; funext t; ring
   have e2 : angerJ (ν - 1) z + angerJ (ν + 1) z =
       1 / π * (2*∫ t in (0:ℝ)..π, cos (ν * (t:ℂ) - z * Real.sin t) * Real.cos t) := by
     unfold angerJ
     rw [← mul_add, ← intervalIntegral.integral_add
-        (intervalIntegrable_zero_pi _ (by fun_prop)) (intervalIntegrable_zero_pi _ (by fun_prop))]
+        (Continuous.intervalIntegrable (by fun_prop) _ _)
+          (Continuous.intervalIntegrable (by fun_prop) _ _)]
     congr 1
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
@@ -254,19 +233,21 @@ theorem weberE_recurrence (ν : ℂ) {z : ℂ} (hz : z ≠ 0) :
     (f' := fun t : ℝ => sin (ν * (t:ℂ) - z * Real.sin t) * (ν - z * Real.cos t))
     (a := 0) (b := π) (fun t _ => by
       convert ((Complex.hasDerivAt_cos _).comp t (hasDerivAt_mul_sub_mul_sin ν z t)).neg using 1
-          <;> first | rfl | ring) (intervalIntegrable_zero_pi _ (by fun_prop))
+          <;> first | rfl | ring) (Continuous.intervalIntegrable (by fun_prop) _ _)
   have e1 : (∫ t in (0:ℝ)..π, sin (ν * (t:ℂ) - z * Real.sin t) * (ν - z * Real.cos t)) =
       ν * (∫ t in (0:ℝ)..π, sin (ν * (t:ℂ) - z * Real.sin t)) -
         z*∫ t in (0:ℝ)..π, sin (ν * (t:ℂ) - z * Real.sin t) * Real.cos t := by
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_sub
-          (intervalIntegrable_zero_pi _ (by fun_prop)) (intervalIntegrable_zero_pi _ (by fun_prop))]
+          (Continuous.intervalIntegrable (by fun_prop) _ _)
+            (Continuous.intervalIntegrable (by fun_prop) _ _)]
     congr 1; funext t; ring
   have e2 : weberE (ν - 1) z + weberE (ν + 1) z =
       1 / π * (2*∫ t in (0:ℝ)..π, sin (ν * (t:ℂ) - z * Real.sin t) * Real.cos t) := by
     unfold weberE
     rw [← mul_add, ← intervalIntegral.integral_add
-        (intervalIntegrable_zero_pi _ (by fun_prop)) (intervalIntegrable_zero_pi _ (by fun_prop))]
+        (Continuous.intervalIntegrable (by fun_prop) _ _)
+          (Continuous.intervalIntegrable (by fun_prop) _ _)]
     congr 1
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
@@ -303,7 +284,8 @@ theorem angerJ_double_integral (ν z : ℂ) :
         sin (2 * π * ν)*∫ x in (0:ℝ)..π, sin (ν * x - z * Real.sin x) := by
     rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_add
-          (intervalIntegrable_zero_pi _ (by fun_prop)) (intervalIntegrable_zero_pi _ (by fun_prop))]
+          (Continuous.intervalIntegrable (by fun_prop) _ _)
+            (Continuous.intervalIntegrable (by fun_prop) _ _)]
     apply intervalIntegral.integral_congr
     intro θ _
     simp only [Real.sin_two_pi_sub]
@@ -396,8 +378,8 @@ theorem anger_weber (ν z : ℂ) :
             - sin (π * ν)*∫ θ : ℝ in 0..π, cos (ν * θ - z * Real.sin θ) := by
       rw [← this, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
         ← intervalIntegral.integral_sub
-            (intervalIntegrable_zero_pi _ (by fun_prop))
-                (intervalIntegrable_zero_pi _ (by fun_prop))]
+            (Continuous.intervalIntegrable (by fun_prop) _ _)
+                (Continuous.intervalIntegrable (by fun_prop) _ _)]
       apply intervalIntegral.integral_congr
       intro θ _
       simp only [Real.sin_pi_sub]
@@ -420,8 +402,8 @@ theorem weber_anger (ν z : ℂ) :
             + sin (π * ν)*∫ θ : ℝ in 0..π, sin (ν * θ - z * Real.sin θ) := by
       rw [← this, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
         ← intervalIntegral.integral_add
-            (intervalIntegrable_zero_pi _ (by fun_prop))
-                (intervalIntegrable_zero_pi _ (by fun_prop))]
+            (Continuous.intervalIntegrable (by fun_prop) _ _)
+                (Continuous.intervalIntegrable (by fun_prop) _ _)]
       apply intervalIntegral.integral_congr
       intro θ _
       simp only [Real.sin_pi_sub]

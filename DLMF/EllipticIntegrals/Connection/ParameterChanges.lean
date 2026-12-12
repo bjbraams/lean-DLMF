@@ -13,7 +13,7 @@ import DLMF.EllipticIntegrals.Derivatives
 import DLMF.EllipticIntegrals.SpecialCases.CompleteAndFirstKinds
 import DLMF.EllipticIntegrals.SymmetricPrincipalValue
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.EllipticIntegrals.LegendreSymmetricForms
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 
@@ -146,7 +146,7 @@ private lemma incompleteEllipticF_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ sli
     incompleteEllipticF (I * φ) k = I *
         incompleteEllipticF (Real.arctan (Real.sinh φ)) (jacobiComodulus k) := by
   rw [incompleteEllipticF, primitive_I_mul, incompleteEllipticF_ofReal_eq_integral,
-    jacobiComodulus_sq_eq_one_sub_sq]
+    jacobiComodulus_sq]
   congr 1
   rw [← integral_arctan_sinh_subst]
   · refine intervalIntegral.integral_congr fun u _ => ?_
@@ -180,7 +180,7 @@ private lemma incompleteEllipticE_I_mul (φ : ℝ) {k : ℂ} (hk : k ^ 2 ∈ sli
             (1 - (1 - k ^ 2) * (Real.sin (Real.arctan (Real.sinh φ)) : ℂ) ^ 2) ^ (1 / 2 : ℂ)) := by
   set ψ := Real.arctan (Real.sinh φ) with hψ
   set k' := jacobiComodulus k with hk'
-  have hk'2 : k' ^ 2 = 1 - k ^ 2 := jacobiComodulus_sq_eq_one_sub_sq k
+  have hk'2 : k' ^ 2 = 1 - k ^ 2 := jacobiComodulus_sq k
   have hk's : 1 - k' ^ 2 ∈ slitPlane := by rw [hk'2, sub_sub_cancel]; exact hk
   have hψI : ψ ∈ Ioo (-(π / 2)) (π / 2) :=
     ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩
@@ -285,7 +285,7 @@ private lemma incompleteEllipticPi_I_mul (φ : ℝ) {k α2 : ℂ} (hk : k ^ 2 �
             / (1 - α2) := by
   set ψ := Real.arctan (Real.sinh φ) with hψ
   set k' := jacobiComodulus k with hk'
-  have hk'2 : k' ^ 2 = 1 - k ^ 2 := jacobiComodulus_sq_eq_one_sub_sq k
+  have hk'2 : k' ^ 2 = 1 - k ^ 2 := jacobiComodulus_sq k
   have hα1' : (1 : ℂ) - α2 ≠ 0 := sub_ne_zero.2 (Ne.symm hα1)
   have hpath : ∀ u : ℝ, 1 - α2 * Complex.sin (I * u) ^ 2 =
       1 + α2 * (((Real.sinh u) ^ 2 : ℝ) : ℂ) := by

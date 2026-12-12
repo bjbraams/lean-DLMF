@@ -252,7 +252,8 @@ theorem smirnov_even_ode {m : ℝ} (hm : 0 < m) {t : ℝ} (ht : 0 < t) :
     ((Real.hasDerivAt_rpow_const (Or.inl ht.ne')).div_const _).neg
   have h2 := hasDerivAt_smirnovF m (2 - 1 / (m : ℂ)) ht
   refine (h1.ofReal_comp.mul h2).congr_deriv ?_
-  have hc := reg0F1_contiguous_of_eq (c := 1 - 1 / (m : ℂ)) (c₁ := 2 - 1 / (m : ℂ))
+  have hc := regularizedHGFun_empty_singleton_eq_mul_add_mul (c := 1 - 1 / (m : ℂ)) (c₁ := 2 - 1 /
+      (m : ℂ))
     (c₂ := 2 - 1 / (m : ℂ) + 1) (by ring) (by ring) (smirnovArg m t)
   rw [hc]
   have e1 : t ^ (m - 1) * t ^ (m - 1) = t ^ (m - 2) * t ^ m := by
@@ -295,7 +296,8 @@ theorem smirnov_odd_ode {m : ℝ} (hm : 0 < m) {t : ℝ} (ht : 0 < t) :
   · have h1 : HasDerivAt (fun t : ℝ => -(t ^ m / m)) (-(m * t ^ (m - 1) / m)) t :=
       ((Real.hasDerivAt_rpow_const (Or.inl ht.ne')).div_const _).neg
     refine (hF1.add (h1.ofReal_comp.mul hF2)).congr_deriv ?_
-    have hc := reg0F1_contiguous_of_eq (c := 1 + 1 / (m : ℂ)) (c₁ := 1 + 1 / (m : ℂ) + 1)
+    have hc := regularizedHGFun_empty_singleton_eq_mul_add_mul (c := 1 + 1 / (m : ℂ)) (c₁ := 1 + 1 /
+        (m : ℂ) + 1)
       (c₂ := 1 + 1 / (m : ℂ) + 1 + 1) (by ring) (by ring) (smirnovArg m t)
     rw [hc]
     have e1 : t ^ (m - 2) * t = t ^ (m - 1) := by

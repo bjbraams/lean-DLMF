@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Coulomb.RealOrder
+public import DLMF.Coulomb.ExpansionCoefficients
 
 public import DLMF.Coulomb.OrderMinimality
 public import DLMF.Coulomb.Basic

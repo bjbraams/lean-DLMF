@@ -781,7 +781,7 @@ private theorem deriv_coulombG_zero_eta_eq {c η : ℝ} (hc : c ≠ 0) (hη : η
   ring
 
 /-- `1/C_0(η) → 0` and `(-2πη)^{1/2}/C_0(η) (C_0(η) - (-2πη)^{1/2}) → 0` as `η → -∞`. -/
-private theorem tendsto_coulombC_zero_atBot_aux :
+private theorem tendsto_inv_coulombC_zero_atBot :
     Tendsto (fun η => (coulombC 0 η)⁻¹) atBot (𝓝 0) ∧
       Tendsto (fun η : ℝ => Real.sqrt (-2 * π * η) / coulombC 0 η *
         (coulombC 0 η - Real.sqrt (-2 * π * η))) atBot (𝓝 0) := by
@@ -837,7 +837,7 @@ theorem coulombG_zero_deriv_eta_atBot {c : ℝ} (hc : c < 0) :
     rw [hY0, hY1]
     norm_num
     ring
-  obtain ⟨hCinv, hB⟩ := tendsto_coulombC_zero_atBot_aux
+  obtain ⟨hCinv, hB⟩ := tendsto_inv_coulombC_zero_atBot
   -- the rate term
   have hA : Tendsto (fun η : ℝ => ((1 + c) / c *
       (coulombG 0 η (c / η) * ((2 * 0 + 1)! * coulombC 0 η / η ^ 0)) -

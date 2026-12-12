@@ -325,7 +325,7 @@ private lemma conjugatePoisson_bound_extend {p A : ℝ} (hp : 1 < p)
     hbound.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)
   exact ⟨hmem, hbound⟩
 
-private lemma conjugatePoissonIntegral_continuous {f : ℝ → ℂ} (hf : Integrable f)
+private lemma continuous_conjugatePoissonIntegral {f : ℝ → ℂ} (hf : Integrable f)
     {y : ℝ} (hy : 0 < y) : Continuous (conjugatePoissonIntegral y f) := by
   let M := (1 + y⁻¹) / π
   have hM : 0 ≤ M := by dsimp [M]; positivity
@@ -345,7 +345,7 @@ private lemma conjugatePoissonIntegral_memLp_of_compactSupport {f : ℝ → ℂ}
     (hc : HasCompactSupport f) {p y : ℝ} (hp : 1 < p) (hy : 0 < y) :
     MemLp (conjugatePoissonIntegral y f) (ENNReal.ofReal p) := by
   have hp₀ : 0 < p := zero_lt_one.trans hp
-  have hcont := conjugatePoissonIntegral_continuous hf hy
+  have hcont := continuous_conjugatePoissonIntegral hf hy
   refine (integrable_norm_rpow_iff hcont.aestronglyMeasurable
     (ENNReal.ofReal_pos.mpr hp₀).ne' ENNReal.ofReal_ne_top).mp ?_
   rw [ENNReal.toReal_ofReal hp₀.le]
@@ -429,7 +429,7 @@ private lemma conjugatePoisson_eLpNorm_low_compact {p : ℝ} (hp : 1 < p) (hp₂
   have hfi : Integrable f := hf.integrable_of_hasCompactSupport hcf
   have hfp : MemLp f (ENNReal.ofReal p) := hf.memLp_of_hasCompactSupport hcf
   have hgp := conjugatePoissonIntegral_memLp_of_compactSupport hfi hcf hp hy
-  have hgc := conjugatePoissonIntegral_continuous hfi hy
+  have hgc := continuous_conjugatePoissonIntegral hfi hy
   have hfi' := (integrable_norm_rpow_iff hfp.aestronglyMeasurable hpi ENNReal.ofReal_ne_top).mpr hfp
   have hgi' := (integrable_norm_rpow_iff hgp.aestronglyMeasurable hpi ENNReal.ofReal_ne_top).mpr hgp
   rw [ENNReal.toReal_ofReal hp₀.le] at hfi' hgi'

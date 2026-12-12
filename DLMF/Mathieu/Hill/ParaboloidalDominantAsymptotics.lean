@@ -704,19 +704,19 @@ private theorem scalar_cos_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : 
   obtain ⟨g, hg, hgnz, hgs⟩ := exists_real_solution
     (φ := fun k z => Complex.cos (k * z))
     (fun k z => by simp [← Complex.cos_conj, map_mul]) hc hf' hnz
-  obtain ⟨m, hm, hpm, hη⟩ := (inceC_spec_aux (m := p) le_rfl rfl ξ).2.2.2.2.2.2.2 _
+  obtain ⟨m, hm, hpm, hη⟩ := (inceC_characterization (m := p) le_rfl rfl ξ).exists_eq_eigenvalue _
     ⟨g, hg, hgnz, hgs⟩
-  have hspec := inceC_spec_aux hm hpm ξ
+  have hspec := inceC_characterization hm hpm ξ
   have hgpar : ∀ z : ℂ, inceC p m (-z) ξ = inceC p m z ξ := by
-    obtain ⟨A, hA⟩ := hspec.1
+    obtain ⟨A, hA⟩ := hspec.isPoly
     intro z
     dsimp only at hA
     rw [hA, hA]
     simp only [mul_neg, Complex.cos_neg]
   have hgnz' : ∃ z, inceC p m z ξ ≠ 0 :=
-    ⟨0, fun h => hspec.2.2.2.2.2.1.ne' (by simp [h])⟩
+    ⟨0, fun h => hspec.pos.ne' (by simp [h])⟩
   rw [hη] at hf'
-  exact ⟨m, _, funext (eq_mul_of_even hspec.2.1 hgnz' hgpar hf' hpar)⟩
+  exact ⟨m, _, funext (eq_mul_of_even hspec.isInceSolution hgnz' hgpar hf' hpar)⟩
 
 /-- A supported odd solution is a scalar multiple of an Ince sine polynomial. -/
 private theorem scalar_sin_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p : ℕ}
@@ -741,11 +741,11 @@ private theorem scalar_sin_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : 
   obtain ⟨g, hg, hgnz, hgs⟩ := exists_real_solution
     (φ := fun k z => Complex.sin (k * z))
     (fun k z => by simp [← Complex.sin_conj, map_mul]) hc hf' hnz
-  obtain ⟨m, hm1, hm, hpm, hη⟩ := (inceS_spec_aux hp le_rfl rfl ξ).2.2.2.2.2.2.2 _
+  obtain ⟨m, hm1, hm, hpm, hη⟩ := (inceS_characterization hp le_rfl rfl ξ).exists_eq_eigenvalue _
     ⟨g, hg, hgnz, hgs⟩
-  have hspec := inceS_spec_aux hm1 hm hpm ξ
+  have hspec := inceS_characterization hm1 hm hpm ξ
   have hgpar : ∀ z : ℂ, inceS p m (-z) ξ = -inceS p m z ξ := by
-    obtain ⟨A, hA⟩ := hspec.1
+    obtain ⟨A, hA⟩ := hspec.isPoly
     intro z
     dsimp only at hA
     rw [hA, hA]
@@ -753,11 +753,11 @@ private theorem scalar_sin_poly_of_supported {f : ℂ → ℂ} {ξ : ℝ} {η : 
   have hgnz' : ∃ z, inceS p m z ξ ≠ 0 := by
     by_contra! h
     have hf0 : (fun z => inceS p m z ξ) = (fun _ => 0) := funext h
-    have hf1 := hspec.2.2.2.2.2.1
+    have hf1 := hspec.pos
     rw [hf0, deriv_const, Complex.zero_re] at hf1
     exact (lt_irrefl _) hf1
   rw [hη] at hf'
-  exact ⟨m, _, funext (eq_mul_of_odd hspec.2.1 hgnz' hgpar hf' hpar)⟩
+  exact ⟨m, _, funext (eq_mul_of_odd hspec.isInceSolution hgnz' hgpar hf' hpar)⟩
 
 /-- A nonterminating solution has nonzero coefficients arbitrarily far along its parity class. -/
 private theorem nonterminating_coefficients {f : ℂ → ℂ} {ξ : ℝ} {η : ℂ} {p s : ℕ}

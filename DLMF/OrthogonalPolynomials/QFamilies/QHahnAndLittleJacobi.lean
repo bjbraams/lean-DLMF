@@ -77,7 +77,7 @@ private lemma qHahn_basis_step {q x : ℂ} (hq : q ≠ 0) (hx : x ≠ 0) (a b Q 
   linear_combination -a * (b * q * x - Q) * q ^ (k + 1) * hp
 
 /-- The terminating q-Hahn series is an eigenfunction of its q-difference operator. -/
-private lemma qHahn_difference_equation_aux {a b q : ℂ} (hq : q ≠ 0) (hqn : ‖q‖ < 1)
+private lemma qHahn_difference_equation_terminating {a b q : ℂ} (hq : q ≠ 0) (hqn : ‖q‖ < 1)
     (N n : ℕ) (hA : ∀ k ≤ n, qPochhammer (a * q) q k ≠ 0)
     (hN : ∀ k ≤ n, qPochhammer (q⁻¹ ^ N) q k ≠ 0)
     {x : ℂ} (hx : x ≠ 0) :
@@ -293,7 +293,7 @@ theorem qHahn_orthogonal {a b q : ℝ} (hq : 0 < q) (hq1 : q < 1) (ha : 0 < a)
         ((q : ℂ)⁻¹ ^ k - 1) * (1 - a * b * (q : ℂ) ^ (k + 1)) * f k x := by
     dsimp only [DiscreteOrthogonality.differenceOperator, B, D, f]
     rw [htplus, htminus]
-    exact qHahn_difference_equation_aux hq0 hqc N k
+    exact qHahn_difference_equation_terminating hq0 hqc N k
       (fun j _ => qPochhammer_ne_zero_of_factors hqc
         (one_sub_mul_pow_ne_zero_of_norm haqc hqc) j)
       (fun j hj => qHahn_denominator_ne_zero hq hq1 (hj.trans hk)) (ht x)

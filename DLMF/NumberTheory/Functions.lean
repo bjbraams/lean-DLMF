@@ -26,10 +26,10 @@ themselves, their defining formulas (§27.2) and DLMF's notions `IsMultiplicativ
 
 * `isCompletelyMultiplicativeFn_floor_one_div`, `isCompletelyMultiplicativeFn_liouville`:
   completely multiplicative examples (DLMF 27.3.9).
-* `isMultiplicativeFn_basic`, `isMultiplicativeFn_divisorCountK`,
+* `isMultiplicativeFn_basic`, `isMultiplicativeFn_piltzDivisorCount`,
   `isMultiplicativeFn_jordanTotient`, `totientPowerSum_one_not_multiplicative`: which functions
   of §27.2 are multiplicative (corrected, see below).
-* `divisorCountK_eq_zeta_pow`, `sum_divisors_jordanTotient_eq_pow`: `d_k = ζ^k` and
+* `piltzDivisorCount_eq_zeta_pow`, `sum_divisors_jordanTotient_eq_pow`: `d_k = ζ^k` and
   `∑_{d∣n} J_k(d) = n^k`.
 * `IsMultiplicativeFn.eq_prod_primeFactors`, `IsCompletelyMultiplicativeFn.eq_prod_primeFactors`:
   DLMF 27.3.2 and 27.3.10.
@@ -76,7 +76,7 @@ theorem isCompletelyMultiplicativeFn_liouville :
 
 /-- §27.3, first sentence: `φ`, `d = σ₀`, `σ_α`, `μ` and `λ` are multiplicative; the
 corresponding facts for `⌊1/n⌋`, `d_k` and `J_k` are `isCompletelyMultiplicativeFn_floor_one_div`,
-`isMultiplicativeFn_divisorCountK` and `isMultiplicativeFn_jordanTotient`. -/
+`isMultiplicativeFn_piltzDivisorCount` and `isMultiplicativeFn_jordanTotient`. -/
 @[dlmf 27.3]
 theorem isMultiplicativeFn_basic (α : ℂ) :
     IsMultiplicativeFn (fun n ↦ n.totient) ∧ IsMultiplicativeFn (σ 0 : ℕ → ℕ) ∧
@@ -124,18 +124,18 @@ private lemma card_finMulAntidiag_succ (k n : ℕ) :
     rfl
 
 /-- `d_k = ζ^k` as arithmetic functions (Dirichlet power of `ζ`). -/
-theorem divisorCountK_eq_zeta_pow (k n : ℕ) :
-    divisorCountK k n = ((ζ : ArithmeticFunction ℕ) ^ k) n := by
+theorem piltzDivisorCount_eq_zeta_pow (k n : ℕ) :
+    piltzDivisorCount k n = ((ζ : ArithmeticFunction ℕ) ^ k) n := by
   induction k generalizing n with
   | zero =>
-    rw [pow_zero, ArithmeticFunction.one_apply, divisorCountK]
+    rw [pow_zero, ArithmeticFunction.one_apply, piltzDivisorCount]
     split_ifs with h
     · subst h; rw [Nat.finMulAntidiag_one, card_singleton]
     · rw [Nat.finMulAntidiag_zero_left h, card_empty]
   | succ k ih =>
-    rw [divisorCountK, card_finMulAntidiag_succ, pow_succ', ArithmeticFunction.mul_apply]
+    rw [piltzDivisorCount, card_finMulAntidiag_succ, pow_succ', ArithmeticFunction.mul_apply]
     refine sum_congr rfl fun ab hab ↦ ?_
-    rw [← divisorCountK, ih, zeta_apply, ite_eq_right (Nat.ne_of_gt (Nat.pos_of_mem_divisors
+    rw [← piltzDivisorCount, ih, zeta_apply, ite_eq_right (Nat.ne_of_gt (Nat.pos_of_mem_divisors
       (Nat.fst_mem_divisors_of_mem_antidiagonal hab))), one_mul]
 
 /-- `∑_{d∣n} J_k(d) = n^k` (DLMF 27.6.3), proved here for use in §27.3. -/
@@ -278,12 +278,12 @@ private lemma jordanTotient_prime_pow_succ (k : ℕ) {p : ℕ} (hp : p.Prime) (e
 end ArithmeticFunctions
 /-- §27.3, first sentence: `d_k` is multiplicative, for every `k` (DLMF: `k ≥ 1`). -/
 @[dlmf 27.3]
-theorem isMultiplicativeFn_divisorCountK (k : ℕ) :
-    IsMultiplicativeFn (divisorCountK k) := by
+theorem isMultiplicativeFn_piltzDivisorCount (k : ℕ) :
+    IsMultiplicativeFn (piltzDivisorCount k) := by
   have h := (isMultiplicative_iff_isMultiplicativeFn _).mp
     (isMultiplicative_zeta.pow (k := k) : ((zeta : ArithmeticFunction ℕ) ^ k).IsMultiplicative)
-  have he : divisorCountK k = ⇑((zeta : ArithmeticFunction ℕ) ^ k) :=
-    funext (divisorCountK_eq_zeta_pow k)
+  have he : piltzDivisorCount k = ⇑((zeta : ArithmeticFunction ℕ) ^ k) :=
+    funext (piltzDivisorCount_eq_zeta_pow k)
   rw [he]
   exact h
 

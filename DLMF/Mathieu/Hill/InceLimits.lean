@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Hill.Basic
+public import DLMF.Mathieu.Hill.InceSpecPredicates
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Topology.MetricSpace.Sequences
 
@@ -29,8 +30,8 @@ finite sum) and the sign condition fix the scale. The sine case is the same, wit
 
 ## Main results
 
-* `ince_tendsto_xi_zero_of_spec`: DLMF 28.31.13, given the statements of `inceC_spec` and
-  `inceS_spec`.
+* `ince_tendsto_xi_zero_of_spec`: DLMF 28.31.13, given the characterizations
+  `IsInceCosSpec`, `IsInceSinSpec` of the Ince polynomials.
 -/
 
 public noncomputable section
@@ -533,11 +534,7 @@ private lemma cos_sum_identity {F : Finset ℕ} {A : ℕ → ℝ} {f : ℂ → �
 
 /-- The subsequence step for `a_p^m` and `C_p^m` as `ξ → 0`. -/
 private lemma exists_subseq_tendsto_cos {p m : ℕ}
-    (hC : ∀ ξ : ℝ, IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-      IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-      zerosIco (fun z => inceC p m z ξ) = m ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-      0 < (inceC p m 0 ξ).re)
+    (hC : ∀ ξ : ℝ, IsInceCosSpec p m ξ)
     {ξs : ℕ → ℝ} (hξ : Tendsto ξs atTop (𝓝 0)) :
     ∃ φ : ℕ → ℕ, Tendsto (fun n => inceA p m (ξs (φ n))) atTop (𝓝 ((m : ℝ) ^ 2)) ∧
       ∀ x : ℝ, Tendsto (fun n => inceC p m x (ξs (φ n))) atTop
@@ -545,7 +542,7 @@ private lemma exists_subseq_tendsto_cos {p m : ℕ}
   classical
   have hp := Real.pi_pos
   set F := inceFrequencies p
-  choose A hA using fun n => (hC (ξs n)).1
+  choose A hA using fun n => (hC (ξs n)).isPoly
   have hA : ∀ n z, inceC p m z (ξs n) = ∑ k ∈ F, (A n k : ℂ) * Complex.cos (k * z) :=
     fun n z => hA n z
   set s : ℕ → ℝ := fun n => ∑ k ∈ F, |A n k|
@@ -557,7 +554,7 @@ private lemma exists_subseq_tendsto_cos {p m : ℕ}
     refine lt_of_le_of_ne (Finset.sum_nonneg fun _ _ => abs_nonneg _) (fun h => ?_)
     have h0 : ∀ k ∈ F, A n k = 0 := fun k hk => abs_eq_zero.mp
       ((Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => abs_nonneg _)).mp h.symm k hk)
-    have := (hC (ξs n)).2.2.2.2
+    have := (hC (ξs n)).pos
     have e := hreal n 0
     rw [Finset.sum_eq_zero (fun k hk => by rw [h0 k hk, zero_mul])] at e
     push_cast at e
@@ -588,7 +585,7 @@ private lemma exists_subseq_tendsto_cos {p m : ℕ}
         (inceA p m (ξs (φ n)) - p * ξs (φ n) * Real.cos (2 * x)) *
           ∑ k ∈ F, B n k * Real.cos (k * x) := by
     intro n x
-    have h := cos_sum_identity (hA (φ n)) (hC (ξs (φ n))).2.1 x
+    have h := cos_sum_identity (hA (φ n)) (hC (ξs (φ n))).isInceSolution x
     rw [hdiv, hdiv, hdiv n (fun k => Real.cos (k * x))]
     simp only [← mul_assoc]
     rw [h]; field_simp
@@ -653,7 +650,7 @@ private lemma exists_subseq_tendsto_cos {p m : ℕ}
   have hb0 : 0 < |b k₀| := abs_pos.mpr hbk₀
   have hmk : m = k₀ := by
     obtain ⟨n, hn⟩ := (hδ.eventually (gt_mem_nhds (show 0 < |b k₀| / 4 by positivity))).exists
-    have hz := (hC (ξs (φ n))).2.2.1
+    have hz := (hC (ξs (φ n))).zerosIco_eq
     set G : ℝ → ℝ := fun x => ∑ k ∈ F, B n k * Real.cos (k * x)
     have hZ : {x : ℝ | x ∈ Ico 0 Real.pi ∧ inceC p m x (ξs (φ n)) = 0} =
         {x | x ∈ Ico 0 Real.pi ∧ G x = 0} := by
@@ -708,7 +705,7 @@ private lemma exists_subseq_tendsto_cos {p m : ℕ}
   have hbpos : 0 < b m := by
     have hpos : ∀ n, 0 < ∑ k ∈ F, B n k * Real.cos (k * 0) := by
       intro n
-      have h := (hC (ξs (φ n))).2.2.2.2
+      have h := (hC (ξs (φ n))).pos
       have e := hreal (φ n) 0
       rw [Complex.ofReal_zero] at e
       rw [e, Complex.ofReal_re] at h
@@ -720,7 +717,7 @@ private lemma exists_subseq_tendsto_cos {p m : ℕ}
   -- the normalization
   have hN : ∀ n, s (φ n) ^ 2 * ∑ k ∈ F, B n k * (B n k * c k) = 1 := by
     intro n
-    have h := (hC (ξs (φ n))).2.2.2.1
+    have h := (hC (ξs (φ n))).normalized
     simp_rw [hreal, ← Complex.ofReal_pow, intervalIntegral.integral_ofReal,
       integral_sum_cos_sq] at h
     have h' : ∑ k ∈ F, A (φ n) k ^ 2 * (if k = 0 then 2 * Real.pi else Real.pi) = Real.pi := by
@@ -793,11 +790,7 @@ private lemma sin_sum_identity {F : Finset ℕ} {A : ℕ → ℝ} {f : ℂ → �
 
 /-- The subsequence step for `b_p^m` and `S_p^m` as `ξ → 0`. -/
 private lemma exists_subseq_tendsto_sin {p m : ℕ}
-    (hS : ∀ ξ : ℝ, IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-      IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-      zerosIco (fun z => inceS p m z ξ) = m ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-      0 < (deriv (fun z => inceS p m z ξ) 0).re)
+    (hS : ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     {ξs : ℕ → ℝ} (hξ : Tendsto ξs atTop (𝓝 0)) :
     ∃ φ : ℕ → ℕ, Tendsto (fun n => inceB p m (ξs (φ n))) atTop (𝓝 ((m : ℝ) ^ 2)) ∧
       ∀ x : ℝ, Tendsto (fun n => inceS p m x (ξs (φ n))) atTop
@@ -806,7 +799,7 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
   have hp := Real.pi_pos
   set F := (inceFrequencies p).erase 0
   have hF0 : 0 ∉ F := Finset.notMem_erase 0 _
-  choose A hA using fun n => (hS (ξs n)).1
+  choose A hA using fun n => (hS (ξs n)).isPoly
   have hA : ∀ n z, inceS p m z (ξs n) = ∑ k ∈ F, (A n k : ℂ) * Complex.sin (k * z) := by
     intro n z
     rw [Finset.sum_erase _ (by simp)]
@@ -830,7 +823,7 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
     refine lt_of_le_of_ne (Finset.sum_nonneg fun _ _ => abs_nonneg _) (fun h => ?_)
     have h0 : ∀ k ∈ F, A n k = 0 := fun k hk => abs_eq_zero.mp
       ((Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => abs_nonneg _)).mp h.symm k hk)
-    have := (hS (ξs n)).2.2.2.2
+    have := (hS (ξs n)).pos
     rw [hder, Finset.sum_eq_zero (fun k hk => by rw [h0 k hk, zero_mul])] at this
     simp at this
   set Bv : ℕ → (F → ℝ) := fun n k => A n k / s n
@@ -859,7 +852,7 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
         (inceB p m (ξs (φ n)) - p * ξs (φ n) * Real.cos (2 * x)) *
           ∑ k ∈ F, B n k * Real.sin (k * x) := by
     intro n x
-    have h := sin_sum_identity (hA (φ n)) (hS (ξs (φ n))).2.1 x
+    have h := sin_sum_identity (hA (φ n)) (hS (ξs (φ n))).isInceSolution x
     rw [hdiv, hdiv, hdiv n (fun k => Real.sin (k * x))]
     simp only [← mul_assoc]
     rw [h]; field_simp
@@ -927,7 +920,7 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
   have hk₀1 : 1 ≤ k₀ := Nat.one_le_iff_ne_zero.mpr (hk0 k₀ hk₀F)
   have hmk : m = k₀ := by
     obtain ⟨n, hn⟩ := (hδ.eventually (gt_mem_nhds (show 0 < |b k₀| / 4 by positivity))).exists
-    have hz := (hS (ξs (φ n))).2.2.1
+    have hz := (hS (ξs (φ n))).zerosIco_eq
     set G : ℝ → ℝ := fun x => ∑ k ∈ F, B n k * Real.sin (k * x)
     have hZ : {x : ℝ | x ∈ Ico 0 Real.pi ∧ inceS p m x (ξs (φ n)) = 0} =
         {x | x ∈ Ico 0 Real.pi ∧ G x = 0} := by
@@ -974,7 +967,7 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
   have hbpos : 0 < b m := by
     have hpos : ∀ n, 0 < ∑ k ∈ F, B n k * k := by
       intro n
-      have h := (hS (ξs (φ n))).2.2.2.2
+      have h := (hS (ξs (φ n))).pos
       rw [hder, Complex.ofReal_re] at h
       rw [hdiv]; exact div_pos h (hs _)
     have := ge_of_tendsto' (hT (fun k => (k : ℝ))) fun n => (hpos n).le
@@ -985,7 +978,7 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
   -- the normalization
   have hN : ∀ n, s (φ n) ^ 2 * ∑ k ∈ F, B n k * B n k = 1 := by
     intro n
-    have h := (hS (ξs (φ n))).2.2.2.1
+    have h := (hS (ξs (φ n))).normalized
     simp_rw [hreal, ← Complex.ofReal_pow, intervalIntegral.integral_ofReal,
       integral_sum_sin_sq F _ hF0] at h
     have h' : ∑ k ∈ F, A (φ n) k ^ 2 * Real.pi = Real.pi := by
@@ -1027,44 +1020,19 @@ private lemma exists_subseq_tendsto_sin {p m : ℕ}
   field_simp
 
 
-/-- **Limits as `ξ → 0`** (DLMF 28.31.13), given the statements of `inceC_spec` and
-`inceS_spec`. -/
+/-- **Limits as `ξ → 0`** (DLMF 28.31.13), given the characterizations
+`IsInceCosSpec`, `IsInceSinSpec` of all admissible Ince polynomials. -/
 theorem ince_tendsto_xi_zero_of_spec
-    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-          IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-          zerosIco (fun z => inceC p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-          0 < (inceC p m 0 ξ).re ∧
-          (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ))
-    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-          IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-          zerosIco (fun z => inceS p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-          0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-          (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ))
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) (x : ℝ) :
     (m = 0 → Tendsto (fun ξ : ℝ => inceC p 0 x ξ) (𝓝 0) (𝓝 (1 / Real.sqrt 2 : ℝ))) ∧
       (m ≠ 0 → Tendsto (fun ξ : ℝ => inceC p m x ξ) (𝓝 0) (𝓝 (Complex.cos (m * x)))) ∧
       (m ≠ 0 → Tendsto (fun ξ : ℝ => inceS p m x ξ) (𝓝 0) (𝓝 (Complex.sin (m * x)))) ∧
       Tendsto (fun ξ : ℝ => inceA p m ξ) (𝓝 0) (𝓝 ((m : ℝ) ^ 2)) ∧
       (m ≠ 0 → Tendsto (fun ξ : ℝ => inceB p m ξ) (𝓝 0) (𝓝 ((m : ℝ) ^ 2))) := by
-  have hC' : ∀ ξ : ℝ, IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-      IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-      zerosIco (fun z => inceC p m z ξ) = m ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-      0 < (inceC p m 0 ξ).re := fun ξ =>
-    have h := hC hm hpm ξ
-    ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
   have hcos := fun ns (hns : Tendsto ns atTop (𝓝 0)) =>
-    exists_subseq_tendsto_cos hC' (ξs := ns) hns
+    exists_subseq_tendsto_cos (fun ξ => hC hm hpm ξ) (ξs := ns) hns
   have hClim : Tendsto (fun ξ : ℝ => inceC p m x ξ) (𝓝 0)
       (𝓝 ((Real.cos (m * x) / Real.sqrt (if m = 0 then 2 else 1) : ℝ) : ℂ)) :=
     tendsto_of_subseq_tendsto fun ns hns => by
@@ -1076,15 +1044,9 @@ theorem ince_tendsto_xi_zero_of_spec
   · simp only [h0, ite_false, Real.sqrt_one, div_one] at hClim
     simpa using hClim
   all_goals
-    have hS' : ∀ ξ : ℝ, IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-        IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-        zerosIco (fun z => inceS p m z ξ) = m ∧
-        (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-        0 < (deriv (fun z => inceS p m z ξ) 0).re := fun ξ =>
-      have h := hS (Nat.one_le_iff_ne_zero.mpr h0) hm hpm ξ
-      ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
     have hsin := fun ns (hns : Tendsto ns atTop (𝓝 0)) =>
-      exists_subseq_tendsto_sin hS' (ξs := ns) hns
+      exists_subseq_tendsto_sin (fun ξ => hS (Nat.one_le_iff_ne_zero.mpr h0) hm hpm ξ)
+        (ξs := ns) hns
   · have := tendsto_of_subseq_tendsto (x := fun ξ : ℝ => inceS p m x ξ) fun ns hns => by
       obtain ⟨φ, -, h⟩ := hsin ns hns; exact ⟨φ, h x⟩
     simpa using this

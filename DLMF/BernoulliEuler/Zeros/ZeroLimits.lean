@@ -7,6 +7,7 @@ module
 
 public import DLMF.BernoulliEuler.Zeros.RealZeros
 import DLMF.BernoulliEuler.Asymptotics
+import DLMFMathlib.Algebra.Polynomial.Appell
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex

@@ -68,7 +68,7 @@ on the imaginary axis. Duverney (8.50)–(8.57). -/
 def Real.inversePolytangent (n : ℕ) (x : ℝ) : ℝ :=
   (DLMF.Zeta.polylog n (x * I)).im
 
-/-- Defining identity of the inverse polytangent. Duverney (8.57), DU-8.13. -/
+/-- Defining identity of the inverse polytangent. Duverney (8.57). -/
 theorem Real.inversePolytangent_def (n : ℕ) (x : ℝ) :
     Real.inversePolytangent n x = (DLMF.Zeta.polylog n (x * I)).im := rfl
 
@@ -181,7 +181,7 @@ theorem Real.inversePolytangent_succ (n : ℕ) (x : ℝ) :
     (fun t _ => Real.hasDerivAt_inversePolytangent_succ n t) (hcont.intervalIntegrable 0 x)
   rwa [inversePolytangent_at_zero, sub_zero, eq_comm] at h
 
-/-- The first inverse polytangent is arctangent. Duverney (8.52), DU-8.13. -/
+/-- The first inverse polytangent is arctangent. Duverney (8.52). -/
 theorem Real.inversePolytangent_one (x : ℝ) :
     Real.inversePolytangent 1 x = Real.arctan x := by
   have hq (t : ℝ) : dslope (Real.inversePolytangent 0) 0 t = (1 + t ^ 2)⁻¹ := by
@@ -329,7 +329,7 @@ private lemma tendsto_sum_polylog_natCast_open_disk (n : ℕ) {z : ℂ} (hz : �
   rw [← DLMF.Zeta.polylogSeries, ← DLMF.Zeta.polylog_eq_polylogSeries_of_norm_lt_one _ hz] at h
   simpa only [Complex.cpow_natCast] using h.tendsto_sum_nat
 
-/-- Ordered inverse-polytangent series. Duverney (8.53), DU-8.13. -/
+/-- Ordered inverse-polytangent series. Duverney (8.53). -/
 theorem Real.hasSum_inversePolytangent (n : ℕ) {x : ℝ} (hx : |x| < 1) :
     HasSum (fun k : ℕ => (-1 : ℝ) ^ k * x ^ (2 * k + 1) /
       (2 * (k : ℝ) + 1) ^ n) (Real.inversePolytangent n x) := by
@@ -350,7 +350,7 @@ theorem Real.hasSum_inversePolytangent (n : ℕ) {x : ℝ} (hx : |x| < 1) :
   rw [tendsto_nhds_unique hS.tendsto_sum_nat h] at hS
   exact hS
 
-/-- Values of inverse polytangents at one. Duverney (8.55), DU-8.13. -/
+/-- Values of inverse polytangents at one. Duverney (8.55). -/
 theorem Real.inversePolytangent_one_arg {n : ℕ} (hn : 1 ≤ n) :
     Real.inversePolytangent n 1 = DLMF.Zeta.Real.dirichletBeta n := by
   have hI : I ≠ (1 : ℂ) := by
@@ -450,7 +450,7 @@ theorem polylog_two_I :
   ring
 
 /-- The real trilogarithm agrees with the principal complex polylogarithm on `x < 1`.
-Duverney (8.1), (8.36) and DU-8.08. -/
+Duverney (8.1), (8.36). -/
 theorem polylog_three_ofReal_eq_trilog {x : ℝ} (hx : x < 1) :
     DLMF.Zeta.polylog 3 x = (Real.trilog x : ℂ) := by
   let F := fun t : ℝ => DLMF.Zeta.polylog 3 t
@@ -601,7 +601,8 @@ theorem polylog_natCast_eq_hypergeometric (n : ℕ) {x : ℝ} (hx : x < 1) :
     (fun z hz => ?_) (by simp [DLMF.Zeta.slitOne, hx])
   have hs := (DLMF.Zeta.summable_polylogSeries_of_norm_lt_one (n : ℂ) hz).hasSum
   rw [← DLMF.Zeta.polylogSeries, ← DLMF.Zeta.polylog_eq_polylogSeries_of_norm_lt_one _ hz] at hs
-  refine hs.unique (((generalizedHypergeometric_hasSum_disk hc.le hb hz).mul_left z).congr_fun
+  refine hs.unique (((hasSum_generalizedHypergeometric_of_norm_lt_one hc.le hb hz).mul_left
+      z).congr_fun
     fun k => ?_)
   dsimp only [a, b]
   rw [polylog_generalizedCoeff, cpow_natCast, pow_succ', div_eq_mul_inv]
@@ -642,7 +643,7 @@ theorem Real.inversePolytangent_eq_hypergeometric (n : ℕ) {x : ℝ} (hx : |x| 
     rw [norm_neg, norm_pow, norm_real, Real.norm_eq_abs]
     exact pow_lt_one₀ (abs_nonneg _) hx (by decide)
   have h := Complex.ofRealCLM.hasSum (Real.hasSum_inversePolytangent n hx)
-  have hs := (generalizedHypergeometric_hasSum_disk hc.le hb hz).mul_left (x : ℂ)
+  have hs := (hasSum_generalizedHypergeometric_of_norm_lt_one hc.le hb hz).mul_left (x : ℂ)
   refine h.unique (hs.congr_fun fun k => ?_)
   dsimp only [a, b]
   simp only [inversePolytangent_generalizedCoeff, Complex.ofRealCLM_apply, ofReal_div,

@@ -5,30 +5,30 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Partitions
-import DLMF.NumberTheory.PartitionCongruences
+public import DLMF.NumberTheory.Basic.Partitions
 import DLMF.NumberTheory.RamanujanCongruences
 public import DLMFMathlib.RingTheory.PowerSeriesEvaluation
 import Mathlib.Algebra.Order.Field.GeomSum
 public import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 public import Mathlib.RingTheory.PowerSeries.Expand
+import DLMFMathlib.RingTheory.PowerSeries.Multisection
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
 import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 import Mathlib.RingTheory.PowerSeries.PiTopology
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
-# Ramanujan's dissections and the congruence modulo eleven
+# Ramanujan's five- and seven-dissections
 
-Ramanujan's five- and seven-dissections of the partition generating function and the
-partition congruence modulo eleven (Andrews, Askey and Roy, *Special Functions*, §11.7). Here
-`p(n)` is `DLMF.Partitions.partitionFunction n`, Euler's function `f(q) = ∏_{m ≥ 1} (1 - qᵐ)` is
+Ramanujan's five- and seven-dissections of the partition generating function (Andrews, Askey
+and Roy, *Special Functions*, §11.7). Here
+`p(n)` is `DLMF.NumberTheory.partitionFunction n`, Euler's function `f(q) = ∏_{m ≥ 1} (1 - qᵐ)` is
 `eulerReciprocal q`, and its formal counterpart in `ℤ⟦X⟧` is `pentagonalSeries ℤ`.
 
 The analytic five-dissection is DLMF 27.14.15, `hasSum_partitionFunction_five` in
-`DLMF.NumberTheory.Partitions`; the congruences modulo five and seven are
-`DLMF.NumberTheory.RamanujanCongruences.five_dvd_card_partition` and
-`DLMF.NumberTheory.RamanujanCongruences.seven_dvd_card_partition`.
+`DLMF.NumberTheory.Partitions`; the congruences modulo five, seven and eleven are
+`DLMF.NumberTheory.ramanujan_mod_five`, `DLMF.NumberTheory.ramanujan_mod_seven` and
+`DLMF.NumberTheory.ramanujan_mod_eleven`.
 
 ## Main results
 
@@ -36,8 +36,6 @@ The analytic five-dissection is DLMF 27.14.15, `hasSum_partitionFunction_five` i
   `(∑ p(5n + 4) Xⁿ) f(X)⁶ = 5 f(X⁵)⁵` in `ℤ⟦X⟧`.
 * `hasSum_partitionFunction_seven`, `partitionPowerSeries_seven_dissection`: the analytic and the
   formal seven-dissection.
-* `eleven_dvd_card_partition`: `p(11n + 6) ≡ 0 (mod 11)`, derived from
-  `DLMF.NumberTheory.ramanujan_mod_eleven`.
 * `hasSumAt_mk_partitionFunction_mul_add`, `hasSumAt_expand`,
   `eulerFunction_ne_zero_of_norm_lt_one`: evaluation of the series `∑ p(an + b) xⁿ` and of
   expanded series in the unit disc, used to pass from the formal dissections to the analytic ones.
@@ -47,7 +45,7 @@ public section
 
 namespace DLMF.NumberTheory
 
-open DLMF.Partitions PowerSeries Finset
+open DLMF.NumberTheory PowerSeries Finset
 
 /-! ### Evaluation of partition series (helpers) -/
 
@@ -215,103 +213,13 @@ end Helpers
 
 /-! ### Dissections of power series
 
-The `p`-dissection operator and generic facts on infinite products in `ℂ⟦X⟧`, used by the
-five- and seven-dissections below. -/
+Facts on triangular numbers and on the pentagonal series used by the five- and
+seven-dissections below. The multisection operator `PowerSeries.multisection` is in
+`DLMFMathlib.RingTheory.PowerSeries.Multisection`. -/
 
 namespace Dissection
 
-open DLMF.Partitions PowerSeries Finset
-
-variable {R : Type*} [CommRing R]
-
-/-- The `j`-th component of the `p`-dissection: `∑ₙ a_{pn+j} Xⁿ` for `f = ∑ aₙ Xⁿ`. -/
-private noncomputable def sect (p j : ℕ) (f : R⟦X⟧) : R⟦X⟧ := mk fun n => coeff (p * n + j) f
-
-/-- The coefficients of `sect p j f`. -/
-private theorem coeff_sect (p j n : ℕ) (f : R⟦X⟧) : coeff n (sect p j f) = coeff (p * n + j) f := by
-  simp [sect]
-
-/-- `sect p j` is additive. -/
-private theorem sect_add (p j : ℕ) (f g : R⟦X⟧) : sect p j (f + g) = sect p j f + sect p j g := by
-  ext n; simp [coeff_sect]
-
-/-- `sect p j` commutes with finite sums. -/
-private theorem sect_sum (p j : ℕ) (s : Finset ℕ) (f : ℕ → R⟦X⟧) :
-    sect p j (∑ i ∈ s, f i) = ∑ i ∈ s, sect p j (f i) := by
-  ext n; simp [coeff_sect, map_sum]
-
-/-- Coefficients of `X^i · expand p h`. -/
-private theorem coeff_X_pow_mul_expand (p : ℕ) [NeZero p] (i m : ℕ) (h : R⟦X⟧) :
-    coeff m (X ^ i * expand p (NeZero.ne p) h) =
-      if i ≤ m ∧ p ∣ m - i then coeff ((m - i) / p) h else 0 := by
-  rw [mul_comm, coeff_mul_X_pow']
-  by_cases hi : i ≤ m
-  · by_cases hp : p ∣ m - i
-    · obtain ⟨c, hc⟩ := hp
-      simp [hi, hc, coeff_expand_mul, Nat.mul_div_cancel_left c (Nat.pos_of_neZero p)]
-    · simp [hi, hp, coeff_expand_of_not_dvd _ _ _ hp]
-  · simp [hi]
-
-/-- `sect j (X^i · expand p h) = X^{i/p} h` if `i ≡ j (mod p)`, else `0` (`j < p`). -/
-private theorem sect_X_pow_mul_expand {p j : ℕ} [NeZero p] (hj : j < p) (i : ℕ) (h : R⟦X⟧) :
-    sect p j (X ^ i * expand p (NeZero.ne p) h) =
-      if i % p = j then X ^ (i / p) * h else 0 := by
-  have hi := Nat.div_add_mod i p
-  ext n
-  rw [coeff_sect, coeff_X_pow_mul_expand]
-  split_ifs with h1 h2 h2
-  · have hq : i / p ≤ n := by
-      by_contra hq
-      have := Nat.mul_le_mul_left p (Nat.succ_le_of_lt (not_le.mp hq))
-      rw [Nat.mul_succ] at this
-      omega
-    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hq
-    have e : p * n + j - i = p * d := by rw [hd, Nat.mul_add]; omega
-    rw [coeff_X_pow_mul', ite_eq_left hq, e, Nat.mul_div_cancel_left d (Nat.pos_of_neZero p),
-      show n - i / p = d by omega]
-  · exfalso
-    obtain ⟨hle, hd⟩ := h1
-    have hm := (Nat.modEq_iff_dvd' hle).mpr hd
-    rw [Nat.ModEq, Nat.mul_add_mod, Nat.mod_eq_of_lt hj] at hm
-    exact h2 hm
-  · rw [coeff_X_pow_mul', ite_eq_right]
-    intro hq
-    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hq
-    refine h1 ⟨?_, ⟨d, ?_⟩⟩
-    · rw [hd, Nat.mul_add]; omega
-    · rw [hd, Nat.mul_add]; omega
-  · simp
-
-/-- The `p`-dissection `f = ∑_{i<p} X^i · expand p (sect p i f)`. -/
-private theorem eq_sum_sect (p : ℕ) [NeZero p] (f : R⟦X⟧) :
-    f = ∑ i ∈ range p, X ^ i * expand p (NeZero.ne p) (sect p i f) := by
-  ext m
-  have hm := Nat.div_add_mod m p
-  have hlt := Nat.mod_lt m (Nat.pos_of_neZero p)
-  rw [map_sum, Finset.sum_eq_single (m % p)]
-  · rw [coeff_X_pow_mul_expand, ite_eq_left ⟨Nat.mod_le _ _, ⟨m / p, by omega⟩⟩, coeff_sect,
-      show m - m % p = p * (m / p) by omega, Nat.mul_div_cancel_left _ (Nat.pos_of_neZero p), hm]
-  · intro i hi hne
-    simp only [mem_range] at hi
-    rw [coeff_X_pow_mul_expand, ite_eq_right]
-    rintro ⟨h1, h2⟩
-    have := (Nat.modEq_iff_dvd' h1).mpr h2
-    rw [Nat.ModEq, Nat.mod_eq_of_lt hi] at this
-    exact hne this
-  · intro h; simp at h; omega
-
-/-- `sect p j (f · expand p h) = sect p j f · h`. -/
-private theorem sect_mul_expand {p j : ℕ} [NeZero p] (hj : j < p) (f h : R⟦X⟧) :
-    sect p j (f * expand p (NeZero.ne p) h) = sect p j f * h := by
-  conv_lhs => rw [eq_sum_sect p f]
-  rw [sum_mul, sect_sum, Finset.sum_eq_single j]
-  · rw [mul_assoc, ← map_mul, sect_X_pow_mul_expand hj, ite_eq_left (Nat.mod_eq_of_lt hj),
-      Nat.div_eq_of_lt hj, pow_zero, one_mul]
-  · intro i hi hne
-    simp only [mem_range] at hi
-    rw [mul_assoc, ← map_mul, sect_X_pow_mul_expand hj, ite_eq_right]
-    rw [Nat.mod_eq_of_lt hi]; exact hne
-  · intro h; simp at h; omega
+open DLMF.NumberTheory PowerSeries Finset
 
 /-- `n ↦ n(n+1)/2` is injective. -/
 private lemma injective_tri : Function.Injective fun n : ℕ => n * (n + 1) / 2 := by
@@ -324,24 +232,6 @@ private lemma injective_tri : Function.Injective fun n : ℕ => n * (n + 1) / 2 
 private lemma two_mul_tri (n : ℕ) : 2 * (n * (n + 1) / 2) = n * (n + 1) :=
   Nat.mul_div_cancel' (Nat.even_mul_succ_self n).two_dvd
 
-/-- `expand p` is injective. -/
-private theorem injective_expand {A : Type*} [CommRing A] (p : ℕ) [NeZero p] :
-    Function.Injective (expand p (NeZero.ne p) : A⟦X⟧ → A⟦X⟧) := by
-  intro a b h
-  ext n
-  have := congrArg (coeff (p * n)) h
-  simpa [coeff_expand_mul] using this
-
-/-- `rescale z` fixes series in `Xᵖ` when `zᵖ = 1`. -/
-private theorem rescale_expand (p : ℕ) [NeZero p] {z : ℂ} (hz : z ^ p = 1) (h : ℂ⟦X⟧) :
-    rescale z (expand p (NeZero.ne p) h) = expand p (NeZero.ne p) h := by
-  ext n
-  rw [coeff_rescale]
-  by_cases hp : p ∣ n
-  · obtain ⟨m, rfl⟩ := hp
-    rw [pow_mul, hz, one_pow, one_mul]
-  · rw [coeff_expand_of_not_dvd _ _ _ hp, mul_zero]
-
 /-- The integer pentagonal series maps to the complex one. -/
 private theorem map_pentagonalSeries :
     PowerSeries.map (Int.castRingHom ℂ) (pentagonalSeries ℤ) = pentagonalSeries ℂ := by
@@ -352,36 +242,25 @@ private theorem map_pentagonalSeries :
     simp
   · simp [coeff_pentagonalSeries_eq_zero ℤ h, coeff_pentagonalSeries_eq_zero ℂ h]
 
+/-- The relation `2 P(k) = k (3k - 1)` for pentagonal numbers, reduced modulo `m`. -/
+private lemma two_mul_pentagonal_mod_cast (m : ℕ) (k : ℤ) :
+    2 * ((pentagonal k % m : ℕ) : ZMod m) = (k : ZMod m) * (3 * k - 1) := by
+  have h := congrArg (fun z : ℤ => (z : ZMod m)) (two_mul_natCast_pentagonal k)
+  push_cast at h
+  rwa [ZMod.natCast_mod]
+
+/-- The `j`-th `p`-multisection of Euler's product vanishes when no pentagonal number is
+`≡ j (mod p)`. -/
+private theorem multisection_pentagonalSeries_eq_zero_of_forall_mod_ne {p j : ℕ} (hj : j < p)
+    (h : ∀ k : ℤ, pentagonal k % p ≠ j) : multisection p j (pentagonalSeries ℤ) = 0 := by
+  ext n
+  rw [coeff_multisection, map_zero, coeff_pentagonalSeries_eq_zero ℤ]
+  rintro ⟨k, hk⟩
+  exact h k (by rw [hk, mul_comm, Nat.mul_add_mod_of_lt hj])
+
 section Topology
 
 open PowerSeries.WithPiTopology
-
-/-- A ring endomorphism of `ℂ⟦X⟧` acting on each coefficient as a multiple of one coefficient
-maps infinite products to infinite products (pi topology). -/
-private theorem hasProd_map_of_coeff (F : ℂ⟦X⟧ →+* ℂ⟦X⟧)
-    (hF : ∀ n, ∃ m c, ∀ x, coeff n (F x) = c * coeff m x) {f : ℕ → ℂ⟦X⟧} {a : ℂ⟦X⟧}
-    (h : HasProd f a) : HasProd (fun i => F (f i)) (F a) := by
-  have hc : Continuous F := continuous_iff_continuousAt.mpr fun x => by
-    rw [ContinuousAt, tendsto_iff_coeff_tendsto]
-    intro n
-    obtain ⟨m, c, hc⟩ := hF n
-    simp only [hc]
-    exact ((continuous_coeff ℂ m).tendsto x).const_mul c
-  exact h.map F hc
-
-/-- `rescale z` preserves infinite products in the pi topology. -/
-private theorem hasProd_rescale (z : ℂ) {f : ℕ → ℂ⟦X⟧} {a : ℂ⟦X⟧} (h : HasProd f a) :
-    HasProd (fun i => rescale z (f i)) (rescale z a) :=
-  hasProd_map_of_coeff _ (fun n => ⟨n, z ^ n, fun x => coeff_rescale x z n⟩) h
-
-/-- `expand p` preserves infinite products in the pi topology. -/
-private theorem hasProd_expand (p : ℕ) [NeZero p] {f : ℕ → ℂ⟦X⟧} {a : ℂ⟦X⟧} (h : HasProd f a) :
-    HasProd (fun i => expand p (NeZero.ne p) (f i)) (expand p (NeZero.ne p) a) := by
-  refine hasProd_map_of_coeff (expand p (NeZero.ne p)).toRingHom (fun n => ?_) h
-  by_cases hp : p ∣ n
-  · obtain ⟨m, rfl⟩ := hp
-    exact ⟨m, 1, fun x => by simp [coeff_expand_mul]⟩
-  · exact ⟨0, 0, fun x => by simp [coeff_expand_of_not_dvd _ _ _ hp]⟩
 
 /-- `E(Xᵖ) = ∏ (1 - X^{p(n+1)})` over `ℂ`. -/
 private theorem hasProd_expand_pentagonal (p : ℕ) [NeZero p] :
@@ -403,7 +282,7 @@ once from the dissection, and invert `E` with the norm form. -/
 
 namespace FiveDissection
 
-open DLMF.Partitions PowerSeries Finset
+open DLMF.NumberTheory PowerSeries Finset
 
 open Dissection
 
@@ -417,13 +296,9 @@ private lemma zmod_pentagonal (a b : ZMod 5) (h : 2 * b = a * (3 * a - 1)) :
 /-- Pentagonal numbers are `≢ 3, 4 (mod 5)`, and `≡ 1` only for indices `≡ 1 (mod 5)`. -/
 private lemma pentagonal_mod_five (k : ℤ) :
     pentagonal k % 5 ≠ 3 ∧ pentagonal k % 5 ≠ 4 ∧ (pentagonal k % 5 = 1 → k % 5 = 1) := by
-  have h := congrArg (fun z : ℤ => (z : ZMod 5)) (two_mul_natCast_pentagonal k)
-  push_cast at h
-  obtain ⟨h3, h4, h1⟩ := zmod_pentagonal _ _ h
-  refine ⟨fun e => h3 ?_, fun e => h4 ?_, fun e => ?_⟩
-  · rw [← ZMod.natCast_mod, e]; rfl
-  · rw [← ZMod.natCast_mod, e]; rfl
-  · have := h1 (by rw [← ZMod.natCast_mod, e]; rfl)
+  obtain ⟨h3, h4, h1⟩ := zmod_pentagonal _ _ (two_mul_pentagonal_mod_cast 5 k)
+  refine ⟨fun e => h3 (by rw [e]; rfl), fun e => h4 (by rw [e]; rfl), fun e => ?_⟩
+  · have := h1 (by rw [e]; rfl)
     have h' : ((k : ZMod 5)) = ((1 : ℤ) : ZMod 5) := by simpa using this
     rw [ZMod.intCast_eq_intCast_iff'] at h'
     simpa using h'
@@ -438,20 +313,17 @@ private lemma pentagonal_one_sub_five_mul (j : ℤ) :
   omega
 
 /-- The components of Euler's product in the classes `3, 4 (mod 5)` vanish. -/
-private theorem sect_pentagonalSeries_eq_zero {j : ℕ} (hj : j = 3 ∨ j = 4) :
-    sect 5 j (pentagonalSeries ℤ) = 0 := by
-  ext n
-  rw [coeff_sect, map_zero, coeff_pentagonalSeries_eq_zero ℤ]
-  rintro ⟨k, hk⟩
-  have := pentagonal_mod_five k
-  rw [hk] at this
-  omega
+private theorem multisection_pentagonalSeries_eq_zero {j : ℕ} (hj : j = 3 ∨ j = 4) :
+    multisection 5 j (pentagonalSeries ℤ) = 0 :=
+  multisection_pentagonalSeries_eq_zero_of_forall_mod_ne (by omega) fun k => by
+    have := pentagonal_mod_five k
+    omega
 
 /-- The component of Euler's product in the class `1 (mod 5)` is `-f(X⁵)`. -/
-private theorem sect_one_pentagonalSeries :
-    sect 5 1 (pentagonalSeries ℤ) = -expand 5 (by norm_num) (pentagonalSeries ℤ) := by
+private theorem multisection_one_pentagonalSeries :
+    multisection 5 1 (pentagonalSeries ℤ) = -expand 5 (by norm_num) (pentagonalSeries ℤ) := by
   ext n
-  rw [coeff_sect, map_neg]
+  rw [coeff_multisection, map_neg]
   by_cases h : ∃ k, pentagonal k = 5 * n + 1
   · obtain ⟨k, hk⟩ := h
     have hk5 := (pentagonal_mod_five k).2.2 (by omega)
@@ -500,10 +372,10 @@ private lemma tri_mod_five {a n : ℕ} (h : a * (a + 1) / 2 = 5 * n + 3) : a % 5
 
 open RamanujanCongruences in
 /-- The class `3 (mod 5)` of Jacobi's series is `5 J(X⁵)`. -/
-private theorem sect_three_jacobiCubeSeries :
-    sect 5 3 jacobiCubeSeries = 5 * expand 5 (by norm_num) jacobiCubeSeries := by
+private theorem multisection_three_jacobiCubeSeries :
+    multisection 5 3 jacobiCubeSeries = 5 * expand 5 (by norm_num) jacobiCubeSeries := by
   ext n
-  rw [coeff_sect, show (5 : ℤ⟦X⟧) = C 5 by rfl, coeff_C_mul]
+  rw [coeff_multisection, show (5 : ℤ⟦X⟧) = C 5 by rfl, coeff_C_mul]
   simp only [jacobiCubeSeries]
   by_cases h : ∃ a, a * (a + 1) / 2 = 5 * n + 3
   · obtain ⟨a, ha⟩ := h
@@ -534,11 +406,11 @@ local notation "e5" => expand 5 (by norm_num : (5 : ℕ) ≠ 0)
 
 /-- Euler's product in dissected form `E = U(X⁵) - X G(X⁵) - X² V(X⁵)`, `G = E(X⁵)`. -/
 private theorem pentagonalSeries_eq_dissection :
-    E = e5 (sect 5 0 E) - X * e5 (e5 E) - X ^ 2 * e5 (-sect 5 2 E) := by
-  conv_lhs => rw [eq_sum_sect 5 E]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, sect_one_pentagonalSeries,
-    sect_pentagonalSeries_eq_zero (Or.inl rfl), sect_pentagonalSeries_eq_zero (Or.inr rfl),
-    map_neg, map_zero]
+    E = e5 (multisection 5 0 E) - X * e5 (e5 E) - X ^ 2 * e5 (-multisection 5 2 E) := by
+  conv_lhs => rw [eq_sum_multisection 5 E]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, multisection_one_pentagonalSeries,
+    multisection_pentagonalSeries_eq_zero (Or.inl rfl),
+    multisection_pentagonalSeries_eq_zero (Or.inr rfl), map_neg, map_zero]
   ring
 
 /-- The constant coefficient of `E(X⁵)` is `1`; in particular `E(X⁵) ≠ 0`. -/
@@ -553,11 +425,11 @@ private theorem expand_pentagonalSeries_ne_zero : e5 E ≠ 0 := by
 
 open RamanujanCongruences in
 /-- `U V = G²`: from Jacobi's identity, comparing the classes `3 (mod 5)` of `E³`. -/
-private theorem sect_zero_mul_sect_two :
-    sect 5 0 E * -sect 5 2 E = e5 E ^ 2 := by
+private theorem multisection_zero_mul_multisection_two :
+    multisection 5 0 E * -multisection 5 2 E = e5 E ^ 2 := by
   have hE := pentagonalSeries_eq_dissection
-  set U := sect 5 0 E
-  set V := -sect 5 2 E
+  set U := multisection 5 0 E
+  set V := -multisection 5 2 E
   set G := e5 E
   have h3 : E ^ 3 = X ^ 0 * e5 (U ^ 3) + X ^ 1 * e5 (-3 * G * U ^ 2) +
       X ^ 2 * e5 (3 * G ^ 2 * U - 3 * U ^ 2 * V) + X ^ 3 * e5 (-G ^ 3 + 6 * G * U * V) +
@@ -566,10 +438,10 @@ private theorem sect_zero_mul_sect_two :
     rw [hE]
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat]
     ring
-  have hs := congrArg (sect 5 3) h3
-  simp only [sect_add, sect_X_pow_mul_expand (by norm_num : 3 < 5)] at hs
+  have hs := congrArg (multisection 5 3) h3
+  simp only [multisection_add, multisection_X_pow_mul_expand (by norm_num : 3 < 5)] at hs
   norm_num at hs
-  rw [pentagonalSeries_pow_three, sect_three_jacobiCubeSeries, ← pentagonalSeries_pow_three,
+  rw [pentagonalSeries_pow_three, multisection_three_jacobiCubeSeries, ← pentagonalSeries_pow_three,
     map_pow] at hs
   have hG : G ≠ 0 := expand_pentagonalSeries_ne_zero
   have : G * (6 * (U * V - G ^ 2)) = 0 := by linear_combination -hs
@@ -586,24 +458,26 @@ private theorem sect_zero_mul_sect_two :
 
 /-- The five-dissection, assuming the norm identity `(U⁵ - 11 X G⁵ - X² V⁵) G = E⁶`. -/
 private theorem five_dissection_of_norm
-    (hN : (sect 5 0 E ^ 5 - 11 * X * e5 E ^ 5 - X ^ 2 * (-sect 5 2 E) ^ 5) * e5 E = E ^ 6) :
+    (hN : (multisection 5 0 E ^ 5 - 11 * X * e5 E ^ 5 - X ^ 2 * (-multisection 5 2 E) ^ 5) *
+      e5 E = E ^ 6) :
     (PowerSeries.mk (fun n : ℕ => (partitionFunction (5 * n + 4) : ℤ))) * E ^ 6 =
       5 * e5 E ^ 5 := by
   have hE := pentagonalSeries_eq_dissection
-  have hUV := congrArg e5 sect_zero_mul_sect_two
+  have hUV := congrArg e5 multisection_zero_mul_multisection_two
   have hP := mk_partitionFunction_mul_pentagonalSeries
-  set U := sect 5 0 E
-  set V := -sect 5 2 E
+  set U := multisection 5 0 E
+  set V := -multisection 5 2 E
   set G := e5 E
   set P := PowerSeries.mk fun n => (partitionFunction n : ℤ)
   simp only [map_mul, map_pow] at hUV
-  have hS : sect 5 4 P = PowerSeries.mk (fun n : ℕ => (partitionFunction (5 * n + 4) : ℤ)) := by
-    ext n; simp [P, coeff_sect]
+  have hS : multisection 5 4 P =
+      PowerSeries.mk (fun n : ℕ => (partitionFunction (5 * n + 4) : ℤ)) := by
+    ext n; simp [P, coeff_multisection]
   set Ñ := X ^ 0 * e5 (U ^ 4) + X ^ 1 * e5 (U ^ 3 * G) + X ^ 2 * e5 (2 * U ^ 2 * G ^ 2) +
     X ^ 3 * e5 (3 * U * G ^ 3) + X ^ 4 * e5 (5 * G ^ 4) + X ^ 5 * e5 (-3 * V * G ^ 3) +
     X ^ 6 * e5 (2 * V ^ 2 * G ^ 2) + X ^ 7 * e5 (-V ^ 3 * G) + X ^ 8 * e5 (V ^ 4) with hÑ
-  have hN4 : sect 5 4 Ñ = 5 * G ^ 4 := by
-    simp only [hÑ, sect_add, sect_X_pow_mul_expand (by norm_num : 4 < 5)]
+  have hN4 : multisection 5 4 Ñ = 5 * G ^ 4 := by
+    simp only [hÑ, multisection_add, multisection_X_pow_mul_expand (by norm_num : 4 < 5)]
     norm_num
   have hEN : E * Ñ = e5 (U ^ 5 - 11 * X * G ^ 5 - X ^ 2 * V ^ 5) := by
     simp only [hÑ, map_sub, map_mul, map_pow, map_neg, map_ofNat, expand_X]
@@ -613,8 +487,8 @@ private theorem five_dissection_of_norm
       X * e5 G * e5 U ^ 2 + e5 U ^ 3)) * hUV
   have hPD : P * e5 (U ^ 5 - 11 * X * G ^ 5 - X ^ 2 * V ^ 5) = Ñ := by
     rw [← hEN, ← mul_assoc, hP, one_mul]
-  have h4 := congrArg (sect 5 4) hPD
-  rw [sect_mul_expand (by norm_num : 4 < 5), hN4] at h4
+  have h4 := congrArg (multisection 5 4) hPD
+  rw [multisection_mul_expand (by norm_num : 4 < 5), hN4] at h4
   rw [← hS, ← hN, ← mul_assoc, h4]
   ring
 
@@ -726,17 +600,18 @@ end Norm
 
 /-- The norm identity `(U⁵ - 11 X G⁵ - X² V⁵) G = E⁶`. -/
 private theorem norm_identity :
-    (sect 5 0 E ^ 5 - 11 * X * e5 E ^ 5 - X ^ 2 * (-sect 5 2 E) ^ 5) * e5 E = E ^ 6 := by
+    (multisection 5 0 E ^ 5 - 11 * X * e5 E ^ 5 - X ^ 2 * (-multisection 5 2 E) ^ 5) * e5 E =
+      E ^ 6 := by
   set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / 5)
   have hζ : IsPrimitiveRoot ζ 5 := Complex.isPrimitiveRoot_exp 5 (by norm_num)
   have hE := congrArg (PowerSeries.map (Int.castRingHom ℂ)) pentagonalSeries_eq_dissection
   have hUV := congrArg (fun f => expand 5 (by norm_num)
-    (PowerSeries.map (Int.castRingHom ℂ) f)) sect_zero_mul_sect_two
+    (PowerSeries.map (Int.castRingHom ℂ) f)) multisection_zero_mul_multisection_two
   simp only [map_sub, map_mul, map_neg, map_pow, map_expand, map_X, map_pentagonalSeries]
     at hE hUV
   set φ := PowerSeries.map (Int.castRingHom ℂ)
-  set a := expand 5 (by norm_num) (φ (sect 5 0 E))
-  set v := -expand 5 (by norm_num) (φ (sect 5 2 E))
+  set a := expand 5 (by norm_num) (φ (multisection 5 0 E))
+  set v := -expand 5 (by norm_num) (φ (multisection 5 2 E))
   set g := expand 5 (by norm_num) (expand 5 (by norm_num) (pentagonalSeries ℂ))
   have hw : (C ζ) ^ 4 + (C ζ) ^ 3 + (C ζ) ^ 2 + C ζ + 1 = (0 : ℂ⟦X⟧) := by
     have h5 := hζ.pow_eq_one
@@ -749,11 +624,12 @@ private theorem norm_identity :
     intro k
     have hz : (ζ ^ k) ^ 5 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
     rw [hE]
-    simp only [map_sub, map_mul, map_pow, map_neg, rescale_X, rescale_expand 5 hz, a, v, g]
+    simp only [map_sub, map_mul, map_pow, map_neg, rescale_X, rescale_expand_of_pow_eq_one 5 hz,
+      a, v, g]
     ring
   have hN := norm_pentagonalSeries hζ
   simp only [hres, prod_norm_form hw] at hN
-  apply injective_expand 5
+  apply expand_injective 5
   apply map_injective (Int.castRingHom ℂ) Int.cast_injective
   simp only [map_sub, map_mul, map_neg, map_pow, map_expand, map_X, map_pentagonalSeries,
     map_ofNat, expand_X]
@@ -771,7 +647,7 @@ the norm `∏_{ζ⁷=1} E(ζX)` once from the product formula and once from the 
 
 namespace SevenDissection
 
-open DLMF.Partitions PowerSeries Finset Dissection
+open DLMF.NumberTheory PowerSeries Finset Dissection
 
 /-! ### The seven-dissection of Euler's product -/
 
@@ -784,14 +660,10 @@ private lemma zmod_pentagonal (a b : ZMod 7) (h : 2 * b = a * (3 * a - 1)) :
 private lemma pentagonal_mod_seven (k : ℤ) :
     pentagonal k % 7 ≠ 3 ∧ pentagonal k % 7 ≠ 4 ∧ pentagonal k % 7 ≠ 6 ∧
       (pentagonal k % 7 = 2 → k % 7 = 6) := by
-  have h := congrArg (fun z : ℤ => (z : ZMod 7)) (two_mul_natCast_pentagonal k)
-  push_cast at h
-  obtain ⟨h3, h4, h6, h2⟩ := zmod_pentagonal _ _ h
-  refine ⟨fun e => h3 ?_, fun e => h4 ?_, fun e => h6 ?_, fun e => ?_⟩
-  · rw [← ZMod.natCast_mod, e]; rfl
-  · rw [← ZMod.natCast_mod, e]; rfl
-  · rw [← ZMod.natCast_mod, e]; rfl
-  · have := h2 (by rw [← ZMod.natCast_mod, e]; rfl)
+  obtain ⟨h3, h4, h6, h2⟩ := zmod_pentagonal _ _ (two_mul_pentagonal_mod_cast 7 k)
+  refine ⟨fun e => h3 (by rw [e]; rfl), fun e => h4 (by rw [e]; rfl), fun e => h6 (by rw [e]; rfl),
+    fun e => ?_⟩
+  · have := h2 (by rw [e]; rfl)
     have h' : ((k : ZMod 7)) = ((6 : ℤ) : ZMod 7) := by simpa using this
     rw [ZMod.intCast_eq_intCast_iff'] at h'
     simpa using h'
@@ -806,20 +678,17 @@ private lemma pentagonal_seven_mul_sub_one (j : ℤ) :
   omega
 
 /-- The components of Euler's product in the classes `3, 4, 6 (mod 7)` vanish. -/
-private theorem sect_pentagonalSeries_eq_zero {j : ℕ} (hj : j = 3 ∨ j = 4 ∨ j = 6) :
-    sect 7 j (pentagonalSeries ℤ) = 0 := by
-  ext n
-  rw [coeff_sect, map_zero, coeff_pentagonalSeries_eq_zero ℤ]
-  rintro ⟨k, hk⟩
-  have := pentagonal_mod_seven k
-  rw [hk] at this
-  omega
+private theorem multisection_pentagonalSeries_eq_zero {j : ℕ} (hj : j = 3 ∨ j = 4 ∨ j = 6) :
+    multisection 7 j (pentagonalSeries ℤ) = 0 :=
+  multisection_pentagonalSeries_eq_zero_of_forall_mod_ne (by omega) fun k => by
+    have := pentagonal_mod_seven k
+    omega
 
 /-- The component of Euler's product in the class `2 (mod 7)` is `-f(X⁷)`. -/
-private theorem sect_two_pentagonalSeries :
-    sect 7 2 (pentagonalSeries ℤ) = -expand 7 (by norm_num) (pentagonalSeries ℤ) := by
+private theorem multisection_two_pentagonalSeries :
+    multisection 7 2 (pentagonalSeries ℤ) = -expand 7 (by norm_num) (pentagonalSeries ℤ) := by
   ext n
-  rw [coeff_sect, map_neg]
+  rw [coeff_multisection, map_neg]
   by_cases h : ∃ k, pentagonal k = 7 * n + 2
   · obtain ⟨k, hk⟩ := h
     have hk7 := (pentagonal_mod_seven k).2.2.2 (by omega)
@@ -874,10 +743,10 @@ private lemma tri_mod_seven (a : ℕ) :
 
 open RamanujanCongruences in
 /-- The classes `2, 4, 5 (mod 7)` of Jacobi's series vanish. -/
-private theorem sect_jacobiCubeSeries_eq_zero {j : ℕ} (hj : j = 2 ∨ j = 4 ∨ j = 5) :
-    sect 7 j jacobiCubeSeries = 0 := by
+private theorem multisection_jacobiCubeSeries_eq_zero {j : ℕ} (hj : j = 2 ∨ j = 4 ∨ j = 5) :
+    multisection 7 j jacobiCubeSeries = 0 := by
   ext n
-  rw [coeff_sect, map_zero]
+  rw [coeff_multisection, map_zero]
   simp only [jacobiCubeSeries, coeff_mk]
   rw [Function.extend_apply']
   · rfl
@@ -888,10 +757,10 @@ private theorem sect_jacobiCubeSeries_eq_zero {j : ℕ} (hj : j = 2 ∨ j = 4 �
 
 open RamanujanCongruences in
 /-- The class `6 (mod 7)` of Jacobi's series is `-7 J(X⁷)`. -/
-private theorem sect_six_jacobiCubeSeries :
-    sect 7 6 jacobiCubeSeries = -7 * expand 7 (by norm_num) jacobiCubeSeries := by
+private theorem multisection_six_jacobiCubeSeries :
+    multisection 7 6 jacobiCubeSeries = -7 * expand 7 (by norm_num) jacobiCubeSeries := by
   ext n
-  rw [coeff_sect, show (-7 : ℤ⟦X⟧) = C (-7) by simp, coeff_C_mul]
+  rw [coeff_multisection, show (-7 : ℤ⟦X⟧) = C (-7) by simp, coeff_C_mul]
   simp only [jacobiCubeSeries]
   by_cases h : ∃ a, a * (a + 1) / 2 = 7 * n + 6
   · obtain ⟨a, ha⟩ := h
@@ -922,11 +791,13 @@ local notation "e7" => expand 7 (by norm_num : (7 : ℕ) ≠ 0)
 
 /-- Euler's product in dissected form `E = U(X⁷) - X Y(X⁷) - X² E(X⁴⁹) + X⁵ Z(X⁷)`. -/
 private theorem pentagonalSeries_eq_dissection :
-    E = e7 (sect 7 0 E) - X * e7 (-sect 7 1 E) - X ^ 2 * e7 (e7 E) + X ^ 5 * e7 (sect 7 5 E) := by
-  conv_lhs => rw [eq_sum_sect 7 E]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, sect_two_pentagonalSeries,
-    sect_pentagonalSeries_eq_zero (Or.inl rfl), sect_pentagonalSeries_eq_zero (Or.inr (Or.inl rfl)),
-    sect_pentagonalSeries_eq_zero (Or.inr (Or.inr rfl)), map_neg, map_zero]
+    E = e7 (multisection 7 0 E) - X * e7 (-multisection 7 1 E) - X ^ 2 * e7 (e7 E) +
+      X ^ 5 * e7 (multisection 7 5 E) := by
+  conv_lhs => rw [eq_sum_multisection 7 E]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, multisection_two_pentagonalSeries,
+    multisection_pentagonalSeries_eq_zero (Or.inl rfl),
+    multisection_pentagonalSeries_eq_zero (Or.inr (Or.inl rfl)),
+    multisection_pentagonalSeries_eq_zero (Or.inr (Or.inr rfl)), map_neg, map_zero]
   ring
 
 /-- Cancelling a nonzero integer factor in `ℤ⟦X⟧`. -/
@@ -940,14 +811,17 @@ private theorem eq_zero_of_intCast_mul {c : ℤ} (hc : c ≠ 0) {f : ℤ⟦X⟧}
 open RamanujanCongruences in
 /-- The four relations between the components `U, Y, Z` and `G = E(X⁷)`. -/
 private theorem dissection_relations :
-    sect 7 0 E * (e7 E * sect 7 0 E - (-sect 7 1 E) ^ 2) - X * e7 E ^ 2 * sect 7 5 E = 0 ∧
-    e7 E * (e7 E * sect 7 0 E - (-sect 7 1 E) ^ 2) - X * (-sect 7 1 E) * sect 7 5 E ^ 2 = 0 ∧
-    sect 7 0 E ^ 2 * sect 7 5 E - e7 E ^ 2 * (-sect 7 1 E) - X * e7 E * sect 7 5 E ^ 2 = 0 ∧
-    sect 7 0 E * (-sect 7 1 E) * sect 7 5 E = e7 E ^ 3 := by
+    multisection 7 0 E * (e7 E * multisection 7 0 E - (-multisection 7 1 E) ^ 2) -
+      X * e7 E ^ 2 * multisection 7 5 E = 0 ∧
+    e7 E * (e7 E * multisection 7 0 E - (-multisection 7 1 E) ^ 2) -
+      X * (-multisection 7 1 E) * multisection 7 5 E ^ 2 = 0 ∧
+    multisection 7 0 E ^ 2 * multisection 7 5 E - e7 E ^ 2 * (-multisection 7 1 E) -
+      X * e7 E * multisection 7 5 E ^ 2 = 0 ∧
+    multisection 7 0 E * (-multisection 7 1 E) * multisection 7 5 E = e7 E ^ 3 := by
   have hE := pentagonalSeries_eq_dissection
-  set U := sect 7 0 E
-  set Y := -sect 7 1 E
-  set Z := sect 7 5 E
+  set U := multisection 7 0 E
+  set Y := -multisection 7 1 E
+  set Z := multisection 7 5 E
   set G := e7 E
   have h3 : E ^ 3 = X ^ 0 * e7 (U^3) +
       X ^ 1 * e7 (-3*U^2*Y) +
@@ -967,21 +841,22 @@ private theorem dissection_relations :
     simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat]
     ring
   have hJ : E ^ 3 = jacobiCubeSeries := pentagonalSeries_pow_three
-  have hs : ∀ j, j < 7 → sect 7 j (E ^ 3) = sect 7 j jacobiCubeSeries := fun j _ => by rw [hJ]
+  have hs : ∀ j, j < 7 → multisection 7 j (E ^ 3) = multisection 7 j jacobiCubeSeries :=
+    fun j _ => by rw [hJ]
   have s2 := hs 2 (by norm_num)
   have s4 := hs 4 (by norm_num)
   have s5 := hs 5 (by norm_num)
   have s6 := hs 6 (by norm_num)
   rw [h3] at s2 s4 s5 s6
-  simp only [sect_add, sect_X_pow_mul_expand (by norm_num : 2 < 7)] at s2
-  simp only [sect_add, sect_X_pow_mul_expand (by norm_num : 4 < 7)] at s4
-  simp only [sect_add, sect_X_pow_mul_expand (by norm_num : 5 < 7)] at s5
-  simp only [sect_add, sect_X_pow_mul_expand (by norm_num : 6 < 7)] at s6
+  simp only [multisection_add, multisection_X_pow_mul_expand (by norm_num : 2 < 7)] at s2
+  simp only [multisection_add, multisection_X_pow_mul_expand (by norm_num : 4 < 7)] at s4
+  simp only [multisection_add, multisection_X_pow_mul_expand (by norm_num : 5 < 7)] at s5
+  simp only [multisection_add, multisection_X_pow_mul_expand (by norm_num : 6 < 7)] at s6
   norm_num at s2 s4 s5 s6
-  rw [sect_jacobiCubeSeries_eq_zero (Or.inl rfl)] at s2
-  rw [sect_jacobiCubeSeries_eq_zero (Or.inr (Or.inl rfl))] at s4
-  rw [sect_jacobiCubeSeries_eq_zero (Or.inr (Or.inr rfl))] at s5
-  rw [sect_six_jacobiCubeSeries, ← hJ, map_pow] at s6
+  rw [multisection_jacobiCubeSeries_eq_zero (Or.inl rfl)] at s2
+  rw [multisection_jacobiCubeSeries_eq_zero (Or.inr (Or.inl rfl))] at s4
+  rw [multisection_jacobiCubeSeries_eq_zero (Or.inr (Or.inr rfl))] at s5
+  rw [multisection_six_jacobiCubeSeries, ← hJ, map_pow] at s6
   refine ⟨eq_zero_of_intCast_mul (c := -3) (by norm_num) ?_,
     eq_zero_of_intCast_mul (c := 3) (by norm_num) ?_,
     eq_zero_of_intCast_mul (c := 3) (by norm_num) ?_, ?_⟩
@@ -1063,42 +938,45 @@ private theorem dForm_mul_eq {A : Type*} [CommRing A] {u y z g x : A}
     + (40*g^3*u*x^2*z + 13*g^2*u^3*x - x^4*z^5) * h5 + (65*g^5*x^2) * h6
 
 /-- Constant coefficients: `U(0) = 1` and `Y(0) = 1`. -/
-private theorem constantCoeff_sect :
-    constantCoeff (sect 7 0 E) = 1 ∧ constantCoeff (-sect 7 1 E) = 1 ∧ constantCoeff E = 1 := by
+private theorem constantCoeff_multisection :
+    constantCoeff (multisection 7 0 E) = 1 ∧ constantCoeff (-multisection 7 1 E) = 1 ∧
+      constantCoeff E = 1 := by
   have h0 := coeff_pentagonalSeries_pentagonal ℤ 0
   have h1 := coeff_pentagonalSeries_pentagonal ℤ 1
   rw [show pentagonal 0 = 0 by simp [pentagonal_def]] at h0
   rw [show pentagonal 1 = 1 by simp [pentagonal_def]] at h1
   refine ⟨?_, ?_, ?_⟩
-  · rw [← coeff_zero_eq_constantCoeff_apply, coeff_sect, h0]; simp
-  · rw [map_neg, ← coeff_zero_eq_constantCoeff_apply, coeff_sect, h1]; simp
+  · rw [← coeff_zero_eq_constantCoeff_apply, coeff_multisection, h0]; simp
+  · rw [map_neg, ← coeff_zero_eq_constantCoeff_apply, coeff_multisection, h1]; simp
   · rw [← coeff_zero_eq_constantCoeff_apply, h0]; simp
 
 /-- The seven-dissection, assuming the norm identity `D G = E⁸`. -/
 private theorem seven_dissection_of_norm
-    (hN : dForm (sect 7 0 E) (-sect 7 1 E) (sect 7 5 E) (e7 E) X * e7 E = E ^ 8) :
+    (hN : dForm (multisection 7 0 E) (-multisection 7 1 E) (multisection 7 5 E) (e7 E) X * e7 E =
+      E ^ 8) :
     (PowerSeries.mk (fun n : ℕ => (partitionFunction (7 * n + 5) : ℤ))) * E ^ 8 =
       7 * e7 E ^ 3 * E ^ 4 + 49 * X * e7 E ^ 7 := by
   have hE := pentagonalSeries_eq_dissection
   obtain ⟨h2, h4, h5, h6⟩ := dissection_relations
   have hP := mk_partitionFunction_mul_pentagonalSeries
-  obtain ⟨hU0, hY0, hE0⟩ := constantCoeff_sect
-  generalize sect 7 0 E = U at *
-  generalize -sect 7 1 E = Y at *
-  generalize sect 7 5 E = Z at *
+  obtain ⟨hU0, hY0, hE0⟩ := constantCoeff_multisection
+  generalize multisection 7 0 E = U at *
+  generalize -multisection 7 1 E = Y at *
+  generalize multisection 7 5 E = Z at *
   generalize e7 E = G at *
-  have hS : sect 7 5 (PowerSeries.mk fun n => (partitionFunction n : ℤ)) =
+  have hS : multisection 7 5 (PowerSeries.mk fun n => (partitionFunction n : ℤ)) =
       PowerSeries.mk (fun n : ℕ => (partitionFunction (7 * n + 5) : ℤ)) := by
-    ext n; simp [coeff_sect]
+    ext n; simp [coeff_multisection]
   have hEN : E * ∑ i ∈ range 7, X ^ i * e7 (mpoly i U Y Z G X) = e7 (dForm U Y Z G X) := by
     simp only [map_mpoly, map_dForm, expand_X]
     rw [hE]
     exact mul_sum_mpoly _ _ _ _ _
-  have h7 := congrArg (sect 7 5) (show (PowerSeries.mk fun n => (partitionFunction n : ℤ)) *
+  have h7 := congrArg (multisection 7 5) (show (PowerSeries.mk fun n => (partitionFunction n : ℤ)) *
       e7 (dForm U Y Z G X) = ∑ i ∈ range 7, X ^ i * e7 (mpoly i U Y Z G X) by
     rw [← hEN, ← mul_assoc, hP, one_mul])
-  rw [sect_mul_expand (by norm_num : 5 < 7), hS, sect_sum, Finset.sum_eq_single 5] at h7
-  · rw [sect_X_pow_mul_expand (by norm_num : 5 < 7), ite_eq_left rfl] at h7
+  rw [multisection_mul_expand (by norm_num : 5 < 7), hS, multisection_sum,
+    Finset.sum_eq_single 5] at h7
+  · rw [multisection_X_pow_mul_expand (by norm_num : 5 < 7), ite_eq_left rfl] at h7
     simp only [show 5 / 7 = 0 from rfl, pow_zero, one_mul] at h7
     rw [mpoly_five_eq h2 h4 h5 h6] at h7
     have hSq := dForm_mul_eq (x := X) h2 h4 h5 h6
@@ -1115,7 +993,7 @@ private theorem seven_dissection_of_norm
     ring
   · intro i hi hne
     simp only [mem_range] at hi
-    rw [sect_X_pow_mul_expand (by norm_num : 5 < 7), ite_eq_right]
+    rw [multisection_X_pow_mul_expand (by norm_num : 5 < 7), ite_eq_right]
     rw [Nat.mod_eq_of_lt hi]; exact hne
   · intro h; simp at h
 
@@ -1409,16 +1287,17 @@ end Norm
 
 /-- The norm identity `D G = E⁸`. -/
 private theorem norm_identity :
-    dForm (sect 7 0 E) (-sect 7 1 E) (sect 7 5 E) (e7 E) X * e7 E = E ^ 8 := by
+    dForm (multisection 7 0 E) (-multisection 7 1 E) (multisection 7 5 E) (e7 E) X * e7 E =
+      E ^ 8 := by
   set ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / 7)
   have hζ : IsPrimitiveRoot ζ 7 := Complex.isPrimitiveRoot_exp 7 (by norm_num)
   have hE := congrArg (PowerSeries.map (Int.castRingHom ℂ)) pentagonalSeries_eq_dissection
   simp only [map_sub, map_add, map_mul, map_neg, map_pow, map_expand, map_X,
     map_pentagonalSeries] at hE
   set φ := PowerSeries.map (Int.castRingHom ℂ)
-  set a := expand 7 (by norm_num) (φ (sect 7 0 E))
-  set y := -expand 7 (by norm_num) (φ (sect 7 1 E))
-  set z := expand 7 (by norm_num) (φ (sect 7 5 E))
+  set a := expand 7 (by norm_num) (φ (multisection 7 0 E))
+  set y := -expand 7 (by norm_num) (φ (multisection 7 1 E))
+  set z := expand 7 (by norm_num) (φ (multisection 7 5 E))
   set g := expand 7 (by norm_num) (expand 7 (by norm_num) (pentagonalSeries ℂ))
   have hw : (C ζ) ^ 6 + (C ζ) ^ 5 + (C ζ) ^ 4 + (C ζ) ^ 3 + (C ζ) ^ 2 + C ζ + 1 =
       (0 : ℂ⟦X⟧) := by
@@ -1433,12 +1312,12 @@ private theorem norm_identity :
     intro k
     have hz : (ζ ^ k) ^ 7 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
     rw [hE]
-    simp only [map_sub, map_mul, map_add, map_pow, map_neg, rescale_X, rescale_expand 7 hz,
-      a, y, z, g]
+    simp only [map_sub, map_mul, map_add, map_pow, map_neg, rescale_X,
+      rescale_expand_of_pow_eq_one 7 hz, a, y, z, g]
     ring
   have hN := norm_pentagonalSeries hζ
   simp only [hres, prod_dissected hw] at hN
-  apply injective_expand 7
+  apply expand_injective 7
   apply map_injective (Int.castRingHom ℂ) Int.cast_injective
   simp only [map_mul, map_dForm, map_pow, map_neg, map_expand, map_X, map_pentagonalSeries,
     expand_X]
@@ -1481,11 +1360,6 @@ theorem hasSum_partitionFunction_seven {q : ℂ} (hq : ‖q‖ < 1) :
   convert hS using 1
   field_simp
   linear_combination hE.symm
-
-/-- Ramanujan's partition congruence `p(11n + 6) ≡ 0 (mod 11)` (Andrews–Askey–Roy, §11.7;
-DLMF §27.14(v)). -/
-theorem eleven_dvd_card_partition (n : ℕ) : 11 ∣ partitionFunction (11 * n + 6) :=
-  ramanujan_mod_eleven n
 
 /-- The formal five-dissection in `ℤ⟦X⟧`, with the denominators cleared:
 `(∑ p(5n + 4) Xⁿ) f(X)⁶ = 5 f(X⁵)⁵`, where `f(X) = pentagonalSeries ℤ` (Andrews–Askey–Roy,

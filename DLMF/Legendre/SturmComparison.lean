@@ -96,7 +96,7 @@ theorem LegendreSturm.hasDerivAt_weightedWronskian {qy qu y y' u u' : ℝ → �
   · ring
 
 /-- The weighted Wronskian is continuous on subsets of `(-1, 1)`. -/
-theorem LegendreSturm.weightedWronskian_continuousOn {qy qu y y' u u' : ℝ → ℝ}
+theorem LegendreSturm.continuousOn_weightedWronskian {qy qu y y' u u' : ℝ → ℝ}
     (hy : IsLegendreTypeSolution qy y y')
     (hu : IsLegendreTypeSolution qu u u') {s : Set ℝ} (hs : s ⊆ Ioo (-1:ℝ) 1) :
     ContinuousOn (LegendreSturm.weightedWronskian u u' y y') s := fun _x hx =>
@@ -206,7 +206,7 @@ theorem LegendreSturm.weightedWronskian_strictAntiOn (hy : IsLegendreTypeSolutio
     (hpos : ∀ x ∈ interior s, 0 < u x ∧ 0 < y x) : StrictAntiOn
         (LegendreSturm.weightedWronskian u u' y y') s := by
   refine strictAntiOn_of_deriv_neg hcv
-      (LegendreSturm.weightedWronskian_continuousOn hy hu hs) fun x hx => ?_
+      (LegendreSturm.continuousOn_weightedWronskian hy hu hs) fun x hx => ?_
   have hx' := hs (interior_subset hx)
   rw [(LegendreSturm.hasDerivAt_weightedWronskian hy hu hx').deriv]
   have := hq x hx'
@@ -220,7 +220,7 @@ theorem LegendreSturm.weightedWronskian_strictMonoOn (hy : IsLegendreTypeSolutio
     (hpos : ∀ x ∈ interior s, 0 < u x ∧ 0 < y x) : StrictMonoOn
         (LegendreSturm.weightedWronskian u u' y y') s := by
   refine strictMonoOn_of_deriv_pos hcv
-      (LegendreSturm.weightedWronskian_continuousOn hy hu hs) fun x hx => ?_
+      (LegendreSturm.continuousOn_weightedWronskian hy hu hs) fun x hx => ?_
   have hx' := hs (interior_subset hx)
   rw [(LegendreSturm.hasDerivAt_weightedWronskian hy hu hx').deriv]
   have := hq x hx'

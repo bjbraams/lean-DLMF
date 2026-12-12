@@ -9,6 +9,7 @@ public import DLMF.Spheroidal.Basic
 public import DLMF.Spheroidal.FerrersProperties
 public import DLMF.Spheroidal.Equation
 public import DLMF.Spheroidal.Eigenvalues
+public import DLMF.Spheroidal.EigenvalueExpansionCoefficients
 public import DLMF.Spheroidal.Angular
 public import DLMF.Spheroidal.FerrersSeries
 public import DLMF.Spheroidal.Radial

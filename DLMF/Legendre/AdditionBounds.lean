@@ -104,10 +104,8 @@ theorem AdditionTheorem.associatedP_zero {ν : ℂ} {x : ℝ} (hx : 1 ≤ x) :
   · subst h
     rw [ofReal_one, legendreP_one]
     simp only [associatedP, zero_div, zero_mul, exp_zero, one_mul, sub_zero, sub_self]
-    rw [regularizedGaussHypergeometric_zero_of_regular]
-    · simp
-    · intro k hk
-      have := congrArg Complex.re hk; simp at this; linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
+    rw [regularizedGaussHypergeometric_zero]
+    simp
   · exact associatedP_zero_order ν (LaplaceIntegrals.one_lt_mem h)
 
 /-- Laplace bound `|P_ν(x)| ≤ (2x)^{|Re ν|}` for real `x ≥ 1`. -/

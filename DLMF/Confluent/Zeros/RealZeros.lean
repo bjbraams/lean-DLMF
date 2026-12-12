@@ -141,8 +141,8 @@ theorem KummerZeros.realKummerM_one_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) {
   obtain ⟨hr, -⟩ := kummerM_ofReal_hasSum (a := a) (KummerZeros.not_neg_nat hb) x
   have hnonneg : ∀ n : ℕ, 0 ≤ (ascPochhammer ℝ n).eval a /
       ((ascPochhammer ℝ n).eval b * n.factorial) * x ^ n := fun n => mul_nonneg
-    (div_nonneg (pochhammer_eval_nonneg ha n)
-      (mul_nonneg (pochhammer_eval_nonneg hb.le n) (Nat.cast_nonneg _))) (pow_nonneg hx n)
+    (div_nonneg (ascPochhammer_eval_nonneg ha n)
+      (mul_nonneg (ascPochhammer_eval_nonneg hb.le n) (Nat.cast_nonneg _))) (pow_nonneg hx n)
   have hle := hr.summable.sum_le_tsum ({0} : Finset ℕ) (fun n _ => hnonneg n)
   rw [Finset.sum_singleton, hr.tsum_eq] at hle
   simpa [KummerZeros.realKummerM] using hle

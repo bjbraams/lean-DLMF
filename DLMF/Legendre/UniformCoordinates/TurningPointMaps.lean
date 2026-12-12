@@ -68,7 +68,7 @@ theorem DegreeCoordinate.hasDerivAt_lhsRight {a s : ℝ} (hsa : a^2 - s^2 ≠ 0)
 theorem DegreeCoordinate.lhsRight_strictAntiOn {a : ℝ} (ha : 0 < a) : StrictAntiOn
     (DegreeCoordinate.lhsRight a) (Ico 0 a) := by
   refine strictAntiOn_of_deriv_neg (convex_Ico 0 a)
-    ((DegreeCoordinate.lhsRight_continuousOn a).mono fun s hs =>
+    ((DegreeCoordinate.continuousOn_lhsRight a).mono fun s hs =>
         ⟨hs.1, hs.2.ne, by linarith [hs.1]⟩) ?_
   intro s hs
   rw [interior_Ico] at hs
@@ -81,7 +81,7 @@ theorem DegreeCoordinate.lhsRight_strictAntiOn {a : ℝ} (ha : 0 < a) : StrictAn
 theorem DegreeCoordinate.lhsRight_strictMonoOn {a : ℝ} (ha : 0 ≤ a) : StrictMonoOn
     (DegreeCoordinate.lhsRight a) (Ioi a) := by
   refine strictMonoOn_of_deriv_pos (convex_Ioi a)
-    ((DegreeCoordinate.lhsRight_continuousOn a).mono fun s hs =>
+    ((DegreeCoordinate.continuousOn_lhsRight a).mono fun s hs =>
         ⟨by have : a < s := hs; linarith, (ne_of_gt hs),
       by have : a < s := hs; linarith⟩) ?_
   intro s hs
@@ -379,7 +379,7 @@ theorem DegreeCoordinate.rhsRight_turningPoint {a : ℝ} (ha : 0 < a) (ha1 : a <
   rw [this, Real.log_one, mul_zero]
 
 /-- Continuity of the right side of 14.15.22. -/
-theorem DegreeCoordinate.rhsRight_continuousAt {a x : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (hx1 : x ≠ 1)
+theorem DegreeCoordinate.continuousAt_rhsRight {a x : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (hx1 : x ≠ 1)
     (hx1' : x ≠ -1)
     (hpos : 0 < x + Real.sqrt (x^2-1+a^2))
     (hG : (1+a^2)*x^2-1+a^2+2*a*x*Real.sqrt (x^2-1+a^2) ≠ 0) :
@@ -415,7 +415,7 @@ theorem DegreeCoordinate.rhsRight_strictAntiOn {a : ℝ} (ha : 0 < a) (ha1 : a <
   · intro x hx
     have hx0 : 0 ≤ x := h0.le.trans hx.1
     have hW := (DegreeCoordinate.turningPoint_le_iff hx0).1 hx.1
-    refine (DegreeCoordinate.rhsRight_continuousAt ha.le ha1 hx.2.ne (by linarith) ?_
+    refine (DegreeCoordinate.continuousAt_rhsRight ha.le ha1 hx.2.ne (by linarith) ?_
         ?_).continuousWithinAt
     · have := Real.sqrt_nonneg (x^2-1+a^2); linarith [lt_of_lt_of_le h0 hx.1]
     · rw [DegreeCoordinate.denominator_eq_sq hW]
@@ -576,7 +576,7 @@ theorem DegreeCoordinate.existsUnique {a x : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (
             ne_of_lt hs))).eventually
         (eventually_lt_atBot (DegreeCoordinate.rhsRight a x)) |>.and (Ioo_mem_nhdsLT ha0)).exists
       have hcont : ContinuousOn (DegreeCoordinate.lhsRight a) (Icc 0 s₁) :=
-        (DegreeCoordinate.lhsRight_continuousOn a).mono fun s hs =>
+        (DegreeCoordinate.continuousOn_lhsRight a).mono fun s hs =>
           ⟨hs.1, ne_of_lt (lt_of_le_of_lt hs.2 hs₁a.2), by linarith [hs.1]⟩
       obtain ⟨s, hs, hsv⟩ := intermediate_value_Icc' hs₁a.1.le hcont
         (show DegreeCoordinate.rhsRight a x ∈
@@ -615,7 +615,7 @@ theorem DegreeCoordinate.existsUnique {a x : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (
           ((DegreeCoordinate.lhsRight_tendsto_atTop ha).eventually (eventually_gt_atTop v)
         |>.and (eventually_ge_atTop s₁)).exists
       have hcont : ContinuousOn (DegreeCoordinate.lhsRight a) (Icc s₁ s₂) :=
-        (DegreeCoordinate.lhsRight_continuousOn a).mono fun s hs =>
+        (DegreeCoordinate.continuousOn_lhsRight a).mono fun s hs =>
           ⟨by linarith [hs.1], ne_of_gt (lt_of_lt_of_le hs₁a hs.1), by linarith [hs.1]⟩
       obtain ⟨s, hs, hsv⟩ := intermediate_value_Icc hs₂a hcont ⟨hs₁.le, hs₂.le⟩
       have hsa : a < s := lt_of_lt_of_le hs₁a hs.1

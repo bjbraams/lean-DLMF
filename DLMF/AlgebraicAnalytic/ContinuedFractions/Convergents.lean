@@ -19,7 +19,7 @@ transformation and the even and odd parts.
 
 ## Main results
 
-* `contFrac_contsAux_rec`, `contFrac_initial`: the recurrences 1.12.5–1.12.6 (with
+* `continuedFraction_contsAux_rec`, `contFrac_initial`: the recurrences 1.12.5–1.12.6 (with
   `A_{-1} = 1`, `B_{-1} = 0` as Mathlib's `contsAux 0 = ⟨1, 0⟩`).
 * `contFrac_convs'_eq_convs`: the nested form of `C_n = A_n/B_n` (DLMF 1.12.4).
 * `contFrac_det`: the determinant formula (DLMF 1.12.7).
@@ -86,14 +86,14 @@ theorem contFrac_dens_step (n : ℕ) :
 theorem contFrac_convs_zero : (contFrac a b).convs 0 = b 0 := zeroth_conv_eq_h
 
 /-- `⟨A_n, B_n⟩ = contsAux (n + 1)`. -/
-lemma contFrac_contsAux_succ (n : ℕ) :
+lemma continuedFraction_contsAux_succ (n : ℕ) :
     (contFrac a b).contsAux (n + 1) = ⟨(contFrac a b).nums n, (contFrac a b).dens n⟩ := rfl
 
 /-- DLMF 1.12.5: `A_k = b_k A_{k-1} + a_k A_{k-2}` and `B_k = b_k B_{k-1} + a_k B_{k-2}` for
 `k = m + 1 ≥ 1`, in terms of `contsAux j = ⟨A_{j-1}, B_{j-1}⟩` (so that `k = 1` uses
 `A_{-1} = 1`, `B_{-1} = 0`). -/
 @[dlmf 1.12.E5]
-theorem contFrac_contsAux_rec (m : ℕ) :
+theorem continuedFraction_contsAux_rec (m : ℕ) :
     ((contFrac a b).contsAux (m + 2)).a =
         b (m + 1) * ((contFrac a b).contsAux (m + 1)).a +
           a (m + 1) * ((contFrac a b).contsAux m).a ∧
@@ -193,7 +193,7 @@ theorem contFrac_det (n : ℕ) :
   rcases n with _ | m
   · simp [zeroth_contAux_eq_one_zero]
 
-  · rw [contFrac_contsAux_succ, contFrac_contsAux_succ]
+  · rw [continuedFraction_contsAux_succ, continuedFraction_contsAux_succ]
     have h := ofFun_determinant (b 0) (fun k => a (k + 1)) (fun k => b (k + 1)) m
     simp only [] at h ⊢
     change (contFrac a b).nums (m + 1) * (contFrac a b).dens m -
@@ -502,13 +502,14 @@ private lemma contsAux_update_add (n : ℕ) (w : K) :
         ((contFrac a b).contsAux (n + 1)).b + ((contFrac a b).contsAux n).b * w⟩ := by
   rcases n with _ | _ | n
   · simp [zeroth_contAux_eq_one_zero]
-  · simp only [contFrac_contsAux_succ, contFrac_nums_one, contFrac_dens_one, contFrac_nums_zero,
+  · simp only [continuedFraction_contsAux_succ, contFrac_nums_one, contFrac_dens_one,
+      contFrac_nums_zero,
       contFrac_dens_zero]
     simp
     ring
   · have hc := nums_dens_congr a b (b' := Function.update b (n + 2) (b (n + 2) + w)) (n + 1)
       (fun k hk => by rw [Function.update_of_ne (by omega)])
-    simp only [contFrac_contsAux_succ]
+    simp only [continuedFraction_contsAux_succ]
     rw [contFrac_nums_step, contFrac_dens_step, ← (hc (n + 1) le_rfl).1, ← (hc (n + 1) le_rfl).2,
       ← (hc n (by omega)).1, ← (hc n (by omega)).2, contFrac_nums_step, contFrac_dens_step]
     simp only [Function.update_self, Pair.mk.injEq]
@@ -524,7 +525,7 @@ theorem contFracApprox_eq (n : ℕ) (w : K)
         (((contFrac a b).contsAux (n + 1)).b + ((contFrac a b).contsAux n).b * w) := by
   rw [contFracApprox, (contFrac_convs'_eq_convs n a _ ht).1]
   have h := contsAux_update_add a b n w
-  simp only [contFrac_contsAux_succ] at h
+  simp only [continuedFraction_contsAux_succ] at h
   simp only [convs]
   rw [show (contFrac a (Function.update b n (b n + w))).nums n =
       ((contFrac a b).contsAux (n + 1)).a + ((contFrac a b).contsAux n).a * w from

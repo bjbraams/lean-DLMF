@@ -14,6 +14,8 @@ import DLMF.QSeries.Basic.SeriesProperties
 import DLMF.QSeries.Basic.CalculusProperties
 import DLMF.QSeries.Basic.PochhammerProperties
 import Mathlib.Analysis.Normed.Group.Tannery
+import DLMFMathlib.Data.Nat.ChooseTwo
+import DLMFMathlib.Topology.Separation.PuncturedNhdsNe
 public import DLMF.QSeries.BaileyLemma
 
 /-!
@@ -64,13 +66,7 @@ noncomputable section
 open DLMF.QSeries Finset Filter
 open scoped Topology
 
-namespace DLMF.Bailey
-
-/-- `2 C(k, 2) + k = k²`. -/
-private lemma two_choose_add (k : ℕ) : k.choose 2 + k.choose 2 + k = k * k := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [choose_two_succ]; nlinarith
+namespace DLMF.QSeries.Bailey
 
 /-- `(a;q)_k (1 - a q^{2k}) = (1 - a) unitD a q k`: the very-well-poised factor in
 terms of `unitD`. -/
@@ -92,13 +88,13 @@ theorem qPochhammer_ne_zero_of_forall {x q : ℂ} {n : ℕ} (h : ∀ k ≤ n, x 
 /-- `(qⁿ)ᵏ = q^{C(k,2)} q^{C(k,2)} qᵏ q^{(n-k)k}` for `k ≤ n`. -/
 private lemma pow_pow_eq_choose_mul (q : ℂ) {n k : ℕ} (hkn : k ≤ n) :
     (q ^ n) ^ k = q ^ k.choose 2 * q ^ k.choose 2 * q ^ k * q ^ ((n - k) * k) := by
-  rw [← pow_mul, ← pow_add, ← pow_add, ← pow_add, two_choose_add]
+  rw [← pow_mul, ← pow_add, ← pow_add, ← pow_add, Nat.choose_two_add_choose_two_add_self]
   congr 1
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hkn
   rw [Nat.add_sub_cancel_left]; ring
 
 /-- The field algebra behind the `₈φ₇` side of Watson's transformation. -/
-private lemma watson_alg8 (U Pb Pc Pd Pe Pinv PB PC PD PE Paqn Pqk Pqnk Paq x1 x2 q : ℂ)
+private lemma watsonR8_field_identity (U Pb Pc Pd Pe Pinv PB PC PD PE Paqn Pqk Pqnk Paq x1 x2 q : ℂ)
     {n k : ℕ} (hkn : k ≤ n) (h1 : PB ≠ 0) (h2 : PC ≠ 0) (h3 : PD ≠ 0) (h4 : PE ≠ 0)
     (h5 : Paqn ≠ 0) (h6 : Pqk ≠ 0) (h7 : Pqnk ≠ 0) (h8 : Paq ≠ 0) :
     U * (Pb * Pc * Pd * Pe * Pinv) / (PB * PC * PD * PE * Paqn * Pqk) * (x1 * x2 * q ^ n) ^ k =
@@ -112,7 +108,8 @@ private lemma watson_alg8 (U Pb Pc Pd Pe Pinv PB PC PD PE Paqn Pqk Pqnk Paq x1 x
     q ^ k.choose 2 * q ^ k * q ^ ((n - k) * k))) * hs
 
 /-- The field algebra behind the `₄φ₃` side of Watson's transformation. -/
-private lemma watson_alg4 (Paq Px2nk PY PD PE Pinv Pd Pe Px1 PB PC Pqk Pqnk x2 q : ℂ) (E k : ℕ)
+private lemma watsonR4_field_identity (Paq Px2nk PY PD PE Pinv Pd Pe Px1 PB PC Pqk Pqnk x2 q : ℂ) (E
+    k : ℕ)
     (h1 : PD ≠ 0) (h2 : PE ≠ 0) (h3 : PB ≠ 0) (h4 : PC ≠ 0) (h5 : PY ≠ 0) (h6 : Pqk ≠ 0)
     (h7 : Pqnk ≠ 0) :
     Paq * (Px2nk * ((-x2) ^ k * q ^ E * PY)) / (PD * PE) *
@@ -227,7 +224,7 @@ theorem watsonR_of_ne {a b c d e q : ℂ} (n : ℕ) (ha : a ≠ 0) (hb : b ≠ 0
     rw [hsplit, hrev, haqk,
       show a ^ 2 * q ^ 2 * q ^ n / (b * c * d * e) = x1 * x2 * q ^ n by
         simp only [hx1, hx2]; field_simp]
-    exact watson_alg8 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hkn n3 n4 n5 n6 n7 n1 n2 haqn
+    exact watsonR8_field_identity _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hkn n3 n4 n5 n6 n7 n1 n2 haqn
   -- the `₄φ₃` side
   have h4 : ∀ k ∈ range (n + 1),
       qPochhammer (a * q) q n * qPochhammer x2 q n /
@@ -254,7 +251,7 @@ theorem watsonR_of_ne {a b c d e q : ℂ} (n : ℕ) (ha : a ≠ 0) (hb : b ≠ 0
     have n8 := qPochhammer_ne_zero_of_le hY hkn
     simp only [watsonR4, hβ1c]
     rw [hsplit, hrev, hsplit2, hrev2]
-    exact watson_alg4 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hD hE n3 n4 n8 n1 n2
+    exact watsonR4_field_identity _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hD hE n3 n4 n8 n1 n2
   rw [sum_congr rfl h8, ← mul_sum, ← step2, mul_sum, mul_sum]
   exact (sum_congr rfl h4).symm
 
@@ -272,17 +269,11 @@ theorem continuous_unitD (q : ℂ) (k : ℕ) : Continuous fun t => unitD t q k :
     exact (continuous_qPochhammer_comp (continuous_id.mul continuous_const) q k).mul
       (continuous_const.sub (continuous_id.mul continuous_const))
 
-/-- In a punctured neighbourhood of `a`, eventually `t ≠ c`. -/
-private lemma eventually_ne_punctured (a c : ℂ) : ∀ᶠ t in 𝓝[≠] a, t ≠ c := by
-  by_cases h : a = c
-  · subst h; exact eventually_nhdsWithin_iff.mpr (Filter.Eventually.of_forall fun t ht => ht)
-  · exact (continuousAt_id.eventually_ne h).filter_mono nhdsWithin_le_nhds
-
 /-- For `q ≠ 0`, eventually in a punctured neighbourhood of `a`, `(tq;q)_m ≠ 0`. -/
 private lemma eventually_qPochhammer_ne_zero (a q : ℂ) (hq : q ≠ 0) (m : ℕ) :
     ∀ᶠ t in 𝓝[≠] a, qPochhammer (t * q) q m ≠ 0 := by
   have h : ∀ᶠ t in 𝓝[≠] a, ∀ i ∈ range m, t ≠ (q * q ^ i)⁻¹ :=
-    (Filter.eventually_all_finset _).mpr fun i _ => eventually_ne_punctured a _
+    (Filter.eventually_all_finset _).mpr fun i _ => eventually_ne_nhdsNE a _
   filter_upwards [h] with t ht
   rw [qPochhammer_eq_prod, prod_ne_zero_iff]
   intro i hi
@@ -384,7 +375,7 @@ theorem watson_transformation_rational {a b c d e q : ℂ} (n : ℕ) (ha : a ≠
       (c3.eventually_ne hD).filter_mono nhdsWithin_le_nhds,
       (c4.eventually_ne hE).filter_mono nhdsWithin_le_nhds,
       (c5.eventually_ne hY).filter_mono nhdsWithin_le_nhds,
-      eventually_ne_punctured a 0, eventually_qPochhammer_ne_zero a q hq (n + n)]
+      eventually_ne_nhdsNE a 0, eventually_qPochhammer_ne_zero a q hq (n + n)]
       with t h1 h2 h3 h4 h5 h6 h7
     simp only [hF, sub_eq_zero]
     exact watsonR_of_ne n h6 hb hc hd he hq hqq h7 h1 h2 h3 h4 h5
@@ -667,7 +658,7 @@ theorem qPochhammerInf_mod_five {q : ℂ} (hq : ‖q‖ < 1) :
 
 /-- `2 C(m, 2) = m (m - 1)` in `ℤ`. -/
 private lemma choose_two_cast (m : ℕ) : ((m.choose 2 : ℕ) : ℤ) * 2 = (m : ℤ) * ((m : ℤ) - 1) := by
-  have h := two_choose_add m
+  have h := Nat.choose_two_add_choose_two_add_self m
   zify at h
   linear_combination h
 
@@ -751,7 +742,7 @@ theorem hasSum_unitAlpha_pow {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (k : �
   let E (m : ℕ) := (k + 1) * (m * m) + m.choose 2
   have hexp (m : ℕ) : (2 * k + 3) * m.choose 2 + (k + 1) * m = E m := by
     dsimp [E]
-    rw [← two_choose_add m]
+    rw [← Nat.choose_two_add_choose_two_add_self m]
     ring
   have hexp' (m : ℕ) :
       (2 * k + 3) * (m + 1 + 1).choose 2 = E (m + 1) + (m + 1) + (k + 1) * (m + 1) := by
@@ -813,7 +804,8 @@ theorem rogers_ramanujan_first {q : ℂ} (hq : ‖q‖ < 1) :
   set E : ℕ → ℕ := fun m => 2 * ((m + 1) * (m + 1)) + (m + 1).choose 2 + (m + 1) with hEdef
   have hJ := jacobiTripleProduct_pow_eq_tsum_add_tsum hq hq0 5 (by norm_num) 2 (by norm_num) E
     (fun m => by
-      simp only [hEdef]; rw [choose_two_succ (m + 1)]; nlinarith [two_choose_add (m + 1)])
+      simp only [hEdef]; rw [choose_two_succ (m + 1)]
+      nlinarith [Nat.choose_two_add_choose_two_add_self (m + 1)])
     (fun m => by simp only [hEdef]; nlinarith)
   rw [show q ^ 5 / q ^ 2 = q ^ 3 by field_simp] at hJ
   set g1 : ℕ → ℂ := fun m => (-1) ^ m * q ^ (5 * m.choose 2 + 2 * m) with hg1
@@ -831,7 +823,7 @@ theorem rogers_ramanujan_first {q : ℂ} (hq : ‖q‖ < 1) :
         unitAlpha, unitD, one_mul]
       rw [qPochhammer_succ q q k,
         show 5 * (k + 1).choose 2 + 2 * (k + 1) = 2 * ((k + 1) * (k + 1)) + (k + 1).choose 2 by
-          nlinarith [two_choose_add (k + 1)]]
+          nlinarith [Nat.choose_two_add_choose_two_add_self (k + 1)]]
       have h1 := one_sub_mul_pow_ne_zero_of_norm hq hq k
       have h0 := hqk k
       field_simp
@@ -877,7 +869,7 @@ theorem rogers_ramanujan_second {q : ℂ} (hq : ‖q‖ < 1) :
   have hJ := jacobiTripleProduct_pow_eq_tsum_add_tsum hq hq0 5 (by norm_num) 4 (by norm_num) E
     (fun m => by
       simp only [hEdef]; rw [choose_two_succ (m + 1), choose_two_succ m]
-      nlinarith [two_choose_add m])
+      nlinarith [Nat.choose_two_add_choose_two_add_self m])
     (fun m => by simp only [hEdef]; nlinarith)
   rw [show q ^ 5 / q ^ 4 = q by field_simp] at hJ
   set g1 : ℕ → ℂ := fun m => (-1) ^ m * q ^ (5 * m.choose 2 + 4 * m) with hg1
@@ -896,7 +888,7 @@ theorem rogers_ramanujan_second {q : ℂ} (hq : ‖q‖ < 1) :
           qPochhammer_succ' q q k,
         show 5 * (k + 1).choose 2 + 4 * (k + 1) =
           2 * ((k + 1) * (k + 1)) + 2 * (k + 1) + (k + 1).choose 2 by
-          nlinarith [two_choose_add (k + 1)]]
+          nlinarith [Nat.choose_two_add_choose_two_add_self (k + 1)]]
       have h2 := qPochhammer_ne_zero_of_norm (x := q * q) (q := q)
         (by rw [norm_mul]; nlinarith [norm_nonneg q]) hq k
       have h2' : qPochhammer (q ^ 2) q k ≠ 0 := by rwa [sq]
@@ -926,14 +918,14 @@ theorem rogers_ramanujan_second {q : ℂ} (hq : ‖q‖ < 1) :
   have n5 := qPochhammerInf_ne_zero_of_norm_lt_one (hpos 5 (by norm_num)) (hpos 5 (by norm_num))
   field_simp
 
-end DLMF.Bailey
+end DLMF.QSeries.Bailey
 
 namespace DLMF.QHypergeometric
 
 /-- The infinite limiting form of Bailey's lemma. -/
 @[dlmf 17.12.E4]
 theorem limiting_bailey_transform {a q : ℂ} {α β : ℕ → ℂ}
-    (hq : ‖q‖ < 1) (hpair : DLMF.Bailey.IsBaileyPair a q α β)
+    (hq : ‖q‖ < 1) (hpair : DLMF.QSeries.Bailey.IsBaileyPair a q α β)
     (hden : ∀ n : ℕ, DLMF.QSeries.qPochhammer (a * q) q n ≠ 0)
     (hα : Summable (fun n : ℕ => q ^ (n * n) * a ^ n * α n))
     (hβ : Summable (fun n : ℕ => q ^ (n * n) * a ^ n * β n)) :
@@ -950,20 +942,20 @@ theorem limiting_bailey_transform {a q : ℂ} {α β : ℕ → ℂ}
       ∑ k ∈ range (N + 1), (q ^ (k * k) * a ^ k * α k) *
         (qPochhammer q q (N - k) * qPochhammer (a * q) q (N + k))⁻¹ := by
     intro N
-    have h := DLMF.Bailey.bailey_limit_relation (α := α) (β := β) (n := N)
+    have h := DLMF.QSeries.Bailey.bailey_limit_relation (α := α) (β := β) (n := N)
       (fun k _ => hpair k) (fun m _ => hqq m) (hden _)
     simp only [div_eq_mul_inv] at h
     convert h using 2 <;> ring
   have tq := tendsto_qPochhammer (w := q) hq
   have taq := tendsto_qPochhammer (w := a * q) hq
-  obtain ⟨Cq, hCq⟩ := DLMF.Bailey.exists_norm_le_of_tendsto (tq.inv₀ hQ)
-  obtain ⟨Ca, hCa⟩ := DLMF.Bailey.exists_norm_le_of_tendsto (taq.inv₀ hA)
+  obtain ⟨Cq, hCq⟩ := DLMF.QSeries.Bailey.exists_norm_le_of_tendsto (tq.inv₀ hQ)
+  obtain ⟨Ca, hCa⟩ := DLMF.QSeries.Bailey.exists_norm_le_of_tendsto (taq.inv₀ hA)
   have hCq0 : 0 ≤ Cq := (norm_nonneg _).trans (hCq 0)
-  have limL := DLMF.Bailey.tendsto_sum_range_mul (u := fun k => q ^ (k * k) * a ^ k * β k)
+  have limL := DLMF.QSeries.Bailey.tendsto_sum_range_mul (u := fun k => q ^ (k * k) * a ^ k * β k)
     (v := fun N k => (qPochhammer q q (N - k))⁻¹) (L := (qPochhammerInf q q)⁻¹)
     (summable_norm_iff.mpr hβ)
     (fun k => ((tq.comp (tendsto_sub_atTop_nat k)).inv₀ hQ)) (fun N k => hCq _)
-  have limR := DLMF.Bailey.tendsto_sum_range_mul (u := fun k => q ^ (k * k) * a ^ k * α k)
+  have limR := DLMF.QSeries.Bailey.tendsto_sum_range_mul (u := fun k => q ^ (k * k) * a ^ k * α k)
     (v := fun N k => (qPochhammer q q (N - k) * qPochhammer (a * q) q (N + k))⁻¹)
     (L := (qPochhammerInf q q * qPochhammerInf (a * q) q)⁻¹) (summable_norm_iff.mpr hα)
     (fun k => ((tq.comp (tendsto_sub_atTop_nat k)).mul

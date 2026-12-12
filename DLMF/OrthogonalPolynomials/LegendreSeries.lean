@@ -30,8 +30,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Hilb and Fourier–Legendre expansions
 
-Temme, *Special Functions* (1996), §§6.8.4–6.9, pp. 158–164,
-synopses TEM-06-13–TEM-06-16. The least-squares statements retain the full
+Temme, *Special Functions* (1996), §§6.8.4–6.9, pp. 158–164. The least-squares statements retain the
+full
 `L²` domain, and angular asymptotic bounds specify their uniformity sets.
 Finite orthogonal sums give the exact error identity and the infinite Bessel bound.
 The degree-graded complex Jacobi polynomial sequence spans each bounded-degree space,

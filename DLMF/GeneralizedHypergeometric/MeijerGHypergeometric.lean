@@ -126,7 +126,7 @@ private theorem generalizedHypergeometric_eq_meijerHypergeomBranch_disk {A B : L
   · subst z
     simp only [meijerHypergeomBranch, ↓reduceIte]
     have hcard : (A : Multiset ℂ).card ≤ (B : Multiset ℂ).card + 1 := by simpa using hcount
-    rw [← (generalizedHypergeometric_hasSum_disk hcard hB (z := 0) (by simp)).tsum_eq,
+    rw [← (hasSum_generalizedHypergeometric_of_norm_lt_one hcard hB (z := 0) (by simp)).tsum_eq,
       tsum_eq_single 0]
     · simp [generalizedHypergeometricCoeff, pochhammerProduct, pochhammer_zero]
     · intro k hk

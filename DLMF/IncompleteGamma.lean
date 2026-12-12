@@ -16,7 +16,6 @@ public import DLMF.IncompleteGamma.BetaOrderMinimality
 
 public import DLMF.IncompleteGamma.Regularized
 public import DLMF.IncompleteGamma.ContinuedProperties
-public import DLMF.Core.MathlibCoverage
 public import DLMF.IncompleteGamma.SpecialValues
 public import DLMF.IncompleteGamma.BetaAsymptotics
 public import DLMF.IncompleteGamma.BetaEndpointBounds

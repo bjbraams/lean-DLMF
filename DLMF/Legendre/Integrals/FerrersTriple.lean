@@ -62,7 +62,7 @@ lemma integral_ferrersP_mul_ferrersQ_eq_neg_swap (l n : ℕ) :
     have ho (x : ℝ) (hx : x ∈ Ioo (-1 : ℝ) 1) : ferrersP l 0 (-x) * ferrersQ l 0 (-x) =
         -(ferrersP l 0 x * ferrersQ l 0 x) := by
       have hp := ferrersP_nat_reflection l 0 hx
-      have hq := ferrersQ_nat_reflection_1 l 0 (x := x)
+      have hq := ferrersQ_nat_reflection_nat_order l 0 (x := x)
       simp only [Nat.cast_zero, one_mul, add_zero] at hp hq
       have hpow : ((-1 : ℂ) ^ l) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
       rw [hp, hq]
@@ -93,7 +93,7 @@ lemma integral_ferrersP_mul_ferrersQ_eq_neg_swap (l n : ℕ) :
 lemma ferrersQ_nat_recurrence (n : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     ((n : ℂ) + 2) * ferrersQ (n + 2 : ℕ) 0 x - (2 * n + 3) * (x : ℂ) * ferrersQ (n + 1 : ℕ) 0 x +
       (n + 1) * ferrersQ n 0 x = 0 := by
-  have h := ferrersQ_recurrence_3 n 0 (legendreQRegular_nat n) hx
+  have h := ferrersQ_degree_recurrence n 0 (legendreQRegular_nat n) hx
   simpa only [sub_zero, add_zero, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using h
 
 /-- The natural - degree Ferrers P factor can be replaced by its polynomial. -/
@@ -206,7 +206,7 @@ lemma eval_differencePolynomial (l k : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ)
   induction k using Nat.twoStepInduction with
   | zero => simp [differencePolynomial, mul_comm]
   | one =>
-    have h := ferrers_wronskian_5 l 0 (legendreQRegular_nat l) hx
+    have h := ferrersP_ferrersQ_degree_cross_product l 0 (legendreQRegular_nat l) hx
     have hp := ferrersP_nat_polynomial (l + 1) hx
     simp only [Nat.cast_add, Nat.cast_one] at hp
     simp only [sub_zero, add_zero] at h
@@ -305,7 +305,7 @@ lemma integral_polynomial_moments_eq_neg_swap (l n : ℕ) (p : Polynomial ℂ) (
   ring
 
 /-- The canonical real Legendre polynomial has degree at most its index. -/
-lemma natDegree_legendrePolyR_le (n : ℕ) : (legendrePolyR n).natDegree ≤ n := by
+lemma natDegree_legendrePolynomial_le (n : ℕ) : (legendrePolynomial n).natDegree ≤ n := by
   have hm : (((shiftedLegendre n).map (Int.castRingHom ℝ))).natDegree ≤ n :=
     natDegree_map_le.trans (by simp)
   have ha : (C (1 / 2 : ℝ) * (1 - X) : Polynomial ℝ).natDegree ≤ 1 := by
@@ -326,8 +326,8 @@ lemma intervalIntegrable_triple (l m n : ℕ) : IntervalIntegrable
 
 /-- A smaller polynomial factor makes the mixed triple integral skew in the other degrees. -/
 lemma integral_eq_neg_swap (l m n : ℕ) (hmn : m ≤ n) : integral l m n = -integral n m l := by
-  have h := integral_polynomial_moments_eq_neg_swap l n ((legendrePolyR m).map ofRealHom)
-    ((natDegree_map_le.trans (natDegree_legendrePolyR_le m)).trans hmn)
+  have h := integral_polynomial_moments_eq_neg_swap l n ((legendrePolynomial m).map ofRealHom)
+    ((natDegree_map_le.trans (natDegree_legendrePolynomial_le m)).trans hmn)
   simp_rw [← legendrePolynomialP_eq_eval] at h
   simpa only [integral, mul_comm, mul_left_comm, mul_assoc] using h
 
@@ -388,7 +388,7 @@ lemma legendrePolynomialP_neg (n : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) 
 lemma integral_zero_even (l m n : ℕ) (he : Even (l + m + n)) : integral l m n = 0 := by
   let f : ℝ → ℂ := fun x => ferrersQ l 0 x * (legendrePolynomialP m x * legendrePolynomialP n x)
   have ho (x : ℝ) (hx : x ∈ Ioo (-1 : ℝ) 1) : f (-x) = -f x := by
-    have hq := ferrersQ_nat_reflection_1 l 0 (x := x)
+    have hq := ferrersQ_nat_reflection_nat_order l 0 (x := x)
     simp only [Nat.cast_zero, Nat.add_zero, mul_zero] at hq
     dsimp only [f]
     rw [hq, show ((-x : ℝ) : ℂ)=-(x : ℂ) by simp, legendrePolynomialP_neg m hx,

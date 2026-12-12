@@ -140,7 +140,7 @@ theorem ComplexBiZeros.arg_bounds {v : ℂ} (h1 : v.re < 0) (h2 : -v.re < v.im) 
 
 /-- `1/ζ(z) → 0` as `z → ∞` in the sector `|arg z| ≤ α`. -/
 theorem ComplexBiZeros.zeta_inv_tendsto (α : ℝ) :
-    Tendsto (fun z => ((airyZetaComplex z) ^ 1)⁻¹) (airySector α) (𝓝 0) := by
+    Tendsto (fun z => ((airyZetaComplex z) ^ 1)⁻¹) (DLMF.Core.sector α) (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
   have hn : ∀ z : ℂ, ‖((airyZetaComplex z) ^ 1)⁻¹‖ = (2 / 3 * ‖z‖ ^ (3 / 2 : ℝ))⁻¹ := by
     intro z
@@ -154,11 +154,12 @@ theorem ComplexBiZeros.zeta_inv_tendsto (α : ℝ) :
 
 /-- The leading-order part of a normalized expansion, in quantitative form. -/
 theorem ComplexBiZeros.small {F : ℂ → ℂ} {c : ℕ → ℂ} {α : ℝ}
-    (h : HasAsymptoticExpansion (airySector α) (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) c F)
+    (h : HasAsymptoticExpansion (DLMF.Core.sector α)
+      (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) c F)
     (hc : c 0 = 1) {η : ℝ} (hη : 0 < η) :
     ∃ R, ∀ w : ℂ, w ≠ 0 → |arg w| ≤ α → R ≤ ‖w‖ → ‖F w - 1‖ < η := by
   have h1 := (h 1).trans_tendsto (ComplexBiZeros.zeta_inv_tendsto α)
-  have h2 : ∀ᶠ w in airySector α, ‖F w - 1‖ < η := by
+  have h2 : ∀ᶠ w in DLMF.Core.sector α, ‖F w - 1‖ < η := by
     filter_upwards [(tendsto_zero_iff_norm_tendsto_zero.mp h1).eventually (gt_mem_nhds hη)]
       with w hw
     simpa [hc] using hw

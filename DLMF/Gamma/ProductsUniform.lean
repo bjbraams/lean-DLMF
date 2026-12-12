@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Gamma.Basic.Definitions
+public import DLMF.Gamma.Basic.WeierstrassProduct
 import TauCeti.Analysis.Complex.CanonicalProduct.Convergence
 import Mathlib.Analysis.PSeries
 

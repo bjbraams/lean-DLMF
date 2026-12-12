@@ -16,6 +16,7 @@ import DLMF.Legendre.Laplace
 import DLMF.Legendre.Associated.BoundaryAndConnections
 import DLMF.Legendre.Associated.QuadraticFerrers
 import DLMF.Hypergeometric.Basic.CutPlane
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexNatMulPi
 
 /-!
 # Behavior of Legendre functions at the singularities
@@ -26,22 +27,28 @@ Asymptotic equivalences are stated with `Asymptotics.IsEquivalent` and error ter
 
 ## Main results
 
-* `legendre_singular_1`, `legendre_singular_2`: `𝖯^μ_ν(x)` as `x → 1⁻` (DLMF 14.8.1, 14.8.2).
+* `ferrersP_isEquivalent_nhdsLT_one`, `ferrersP_nat_order_isEquivalent_nhdsLT_one`: `𝖯^μ_ν(x)` as
+  `x → 1⁻` (DLMF 14.8.1, 14.8.2).
 * `ferrersQ_log_singular`: the logarithmic behavior of `𝖰_ν(x)` as `x → 1⁻` (DLMF 14.8.3).
-* `legendre_singular_4`, `legendre_singular_5`, `legendre_singular_6`: `𝖰^{±μ}_ν(x)` as
+* `ferrersQ_isEquivalent_nhdsLT_one`, `ferrersQ_half_odd_order_isEquivalent_nhdsLT_one`,
+  `ferrersQ_neg_order_isEquivalent_nhdsLT_one`: `𝖰^{±μ}_ν(x)` as
   `x → 1⁻` (DLMF 14.8.4–14.8.6).
-* `legendre_singular_7`, `legendre_singular_8`: `P^μ_ν(x)` as `x → 1⁺` (DLMF 14.8.7, 14.8.8).
+* `associatedP_isEquivalent_nhdsGT_one`, `associatedP_nat_order_isEquivalent_nhdsGT_one`: `P^μ_ν(x)`
+  as `x → 1⁺` (DLMF 14.8.7, 14.8.8).
 * `olverQ_log_singular`, `olverQ_log_singular_recipGamma`: the logarithmic behavior of `𝑸_ν(x)`
   as `x → 1⁺` (DLMF 14.8.9).
 * `olverQ_negative_degree_singular`: the limit of `𝑸_{-n}(x)` as `x → 1⁺` (DLMF 14.8.10).
-* `legendre_singular_11`: `𝑸^μ_ν(x)` as `x → 1⁺` (DLMF 14.8.11).
-* `legendre_singular_12`, `legendre_singular_13`, `legendre_singular_14`: `P^μ_ν(x)` as `x → ∞`
+* `olverQ_isEquivalent_nhdsGT_one`: `𝑸^μ_ν(x)` as `x → 1⁺` (DLMF 14.8.11).
+* `associatedP_isEquivalent_atTop_of_neg_half_lt_re`,
+  `associatedP_isEquivalent_atTop_of_re_lt_neg_half`,
+  `associatedP_neg_half_degree_isEquivalent_atTop`: `P^μ_ν(x)` as `x → ∞`
   (DLMF 14.8.12–14.8.14).
-* `legendre_singular_15`, `legendre_singular_16`: `𝑸^μ_ν(x)` as `x → ∞` (DLMF 14.8.15, 14.8.16).
+* `olverQ_isEquivalent_atTop`, `olverQ_neg_half_odd_degree_isEquivalent_atTop`: `𝑸^μ_ν(x)` as
+  `x → ∞` (DLMF 14.8.15, 14.8.16).
 
 ## Implementation notes
 
-`legendre_singular_2` also covers `m = 0`, where DLMF requires `m ≥ 1`.
+`ferrersP_nat_order_isEquivalent_nhdsLT_one` also covers `m = 0`, where DLMF requires `m ≥ 1`.
 `olverQ_log_singular_recipGamma` writes `ψ(ν+1)/Γ(ν+1)` as `-(1/Γ)'(ν+1)`; it is stronger than
 DLMF, since it holds for all `ν`, including `ν = -1, -2, …`.
 -/
@@ -120,14 +127,14 @@ theorem legendreBranchPower_div_two_pow (m : ℕ) {x : ℝ} (hx : 1 < x) :
 /-- DLMF 14.8.1: for `μ ∉ {1, 2, 3, …}`, `𝖯^μ_ν(x) ~ (2/(1−x))^{μ/2}/Γ(1−μ)` as `x → 1⁻` (asymptotic
 equivalence). -/
 @[dlmf 14.8.E1]
-theorem legendre_singular_1 (ν μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1) :
+theorem ferrersP_isEquivalent_nhdsLT_one (ν μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1) :
     (fun x : ℝ => ferrersP ν μ x) ~[𝓝[<] (1:ℝ)] (fun x : ℝ => 1/Gamma (1-μ)*(2/(1-x):ℂ)^(μ/2)) := by
   have hΓ : Gamma (1-μ) ≠ 0 := Gamma_ne_zero fun n hn => hμ n (by linear_combination -hn)
   refine BoundaryAsymptotics.isEquivalent_of_eventuallyEq_mul ?_
       (tendsto_legendre_singular_factor (ν+1) (-ν)
       (1-μ)
-    (μ/2) (Gamma (1-μ)) (by rw [regularizedGaussHypergeometric_zero_of_regular fun n hn => hμ n
-      (by linear_combination -hn)]; field_simp) _ nhdsWithin_le_nhds)
+    (μ/2) (Gamma (1-μ)) (by rw [regularizedGaussHypergeometric_zero]; field_simp) _
+    nhdsWithin_le_nhds)
   filter_upwards [Ioo_mem_nhdsLT (show (-1:ℝ) < 1 by norm_num)] with x hx
   have h1 : (0:ℝ) < 1+x := by linarith [hx.1]
   have h2 : (0:ℝ) < 1-x := by linarith [hx.2]
@@ -141,7 +148,8 @@ theorem legendre_singular_1 (ν μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1) :
 /-- DLMF 14.8.2: for `m ∈ ℕ` (DLMF: `m ≥ 1`) with `(ν−m+1)_{2m} ≠ 0`,
 `𝖯^m_ν(x) ~ (−1)^m (ν−m+1)_{2m}/m! · ((1−x)/2)^{m/2}` as `x → 1⁻`. -/
 @[dlmf 14.8.E2]
-theorem legendre_singular_2 (ν : ℂ) (m : ℕ) (hν : pochhammer (ν-m+1) (2*m) ≠ 0) :
+theorem ferrersP_nat_order_isEquivalent_nhdsLT_one (ν : ℂ) (m : ℕ) (hν : pochhammer (ν-m+1) (2*m) ≠
+    0) :
     (fun x : ℝ => ferrersP ν m x) ~[𝓝[<] (1:ℝ)]
         (fun x : ℝ => (-1)^m*pochhammer (ν-m+1) (2*m)/(m.factorial:ℂ)*((1-x)/2:ℂ)^((m:ℂ)/2)) := by
   have hf : (m.factorial:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr m.factorial_ne_zero
@@ -150,10 +158,10 @@ theorem legendre_singular_2 (ν : ℂ) (m : ℕ) (hν : pochhammer (ν-m+1) (2*m
   refine BoundaryAsymptotics.isEquivalent_of_eventuallyEq_mul ?_
       (tendsto_legendre_singular_factor (ν+m+1) (m-ν)
       (m+1)
-    ((m:ℂ)/2) (m.factorial) (by rw [regularizedGaussHypergeometric_zero_of_regular hc,
+    ((m:ℂ)/2) (m.factorial) (by rw [regularizedGaussHypergeometric_zero,
       show (m:ℂ)+1 = ((m:ℕ):ℂ)+1 by rfl, Gamma_nat_eq_factorial]; field_simp) _ nhdsWithin_le_nhds)
   filter_upwards [Ioo_mem_nhdsLT (show (-1:ℝ) < 1 by norm_num)] with x hx
-  rw [ferrersP_integer_hypergeometric_4 ν m hx]
+  rw [ferrersP_nat_order_eq_hypergeometric_shifted ν m hx]
   have e := one_sub_sq_cpow_half_div m hx
   have e' : (1-(x:ℂ)^2)^((m:ℂ)/2) = 2^m*((((1-(x:ℂ))/2)^((m:ℂ)/2) * ((1+(x:ℂ))/2)^((m:ℂ)/2))) := by
     rw [← e]; field_simp
@@ -163,7 +171,7 @@ theorem legendre_singular_2 (ν : ℂ) (m : ℕ) (hν : pochhammer (ν-m+1) (2*m
 /-- DLMF 14.8.4: for `Re μ > 0`, `μ ∉ {1/2, 3/2, …}` and `ν + μ ∉ {−1, −2, …}`, `𝖰^μ_ν(x) ~ ½
 cos(μπ) Γ(μ) (2/(1−x))^{μ/2}` as `x → 1⁻`. -/
 @[dlmf 14.8.E4]
-theorem legendre_singular_4 (ν μ : ℂ) (h : LegendreQRegular ν μ) (hμ : 0 < μ.re)
+theorem ferrersQ_isEquivalent_nhdsLT_one (ν μ : ℂ) (h : LegendreQRegular ν μ) (hμ : 0 < μ.re)
     (hh : ∀ n : ℕ, μ ≠ n+1/2) :
     (fun x : ℝ => ferrersQ ν μ x) ~[𝓝[<] (1:ℝ)]
         (fun x : ℝ => 1/2*cos (μ*π)*Gamma μ*(2/(1-x):ℂ)^(μ/2)) := by
@@ -184,7 +192,8 @@ theorem legendre_singular_4 (ν μ : ℂ) (h : LegendreQRegular ν μ) (hμ : 0 
 /-- DLMF 14.8.5: for `n ∈ ℕ` and `ν ± (n+1/2) ∉ {−1, −2, …}`, `𝖰^{n+1/2}_ν(x) ~ (−1)^{n+1} π
 Γ(ν+n+3/2)/(2 Γ(n+3/2) Γ(ν−n+1/2)) · ((1−x)/2)^{n/2+1/4}` as `x → 1⁻`. -/
 @[dlmf 14.8.E5]
-theorem legendre_singular_5 (ν : ℂ) (n : ℕ) (hp : LegendreQRegular ν (n+1/2)) :
+theorem ferrersQ_half_odd_order_isEquivalent_nhdsLT_one (ν : ℂ) (n : ℕ) (hp : LegendreQRegular ν
+    (n+1/2)) :
     (fun x : ℝ => ferrersQ ν (n+1/2) x) ~[𝓝[<] (1:ℝ)]
         (fun x : ℝ => (-1)^(n+1)*π*Gamma
         (ν+n+3/2)/(2*Gamma (n+3/2)*Gamma (ν-n+1/2))*((1-x)/2:ℂ)^((n+1/2:ℂ)/2)) := by
@@ -194,14 +203,14 @@ theorem legendre_singular_5 (ν : ℂ) (n : ℕ) (hp : LegendreQRegular ν (n+1/
     have h3 : (2*n+1 : ℤ) = 2*k := by exact_mod_cast h2
     omega
   have hcn : cos ((n:ℂ)*π) = (-1)^n := by
-    have := legendre_cos_sub_nat_mul_pi 0 n
+    have := Complex.cos_sub_nat_mul_pi 0 n
     rwa [zero_sub, cos_neg, cos_zero, mul_one] at this
   have hs : sin (μ*π) = (-1)^n := by
     rw [hμdef, show ((n:ℂ)+1/2)*π = n*π + π/2 by ring, sin_add_pi_div_two, hcn]
   have hc : cos (μ*π) = 0 := by
     rw [hμdef, show ((n:ℂ)+1/2)*π = n*π + π/2 by ring, cos_add_pi_div_two, Complex.sin_nat_mul_pi,
       neg_zero]
-  have h1 := legendre_singular_1 ν (-μ) (fun k hk => by
+  have h1 := ferrersP_isEquivalent_nhdsLT_one ν (-μ) (fun k hk => by
     have := congrArg re hk; simp [hμdef] at this; linarith [(k.cast_nonneg : (0:ℝ) ≤ k)])
   set C : ℂ := -π/(2*(-1)^n)*(Gamma (ν+μ+1)/Gamma (ν-μ+1)) with hC
   have hQ : (fun x : ℝ => ferrersQ ν μ x) =ᶠ[𝓝[<] (1:ℝ)] fun x => C * ferrersP ν (-μ) x := by
@@ -231,7 +240,8 @@ theorem legendre_singular_5 (ν : ℂ) (n : ℕ) (hp : LegendreQRegular ν (n+1/
 /-- DLMF 14.8.6: for `Re μ > 0` and `ν ± μ ∉ {−1, −2, …}`, `𝖰^{−μ}_ν(x) ~ Γ(μ) Γ(ν−μ+1)/(2 Γ(ν+μ+1))
 · (2/(1−x))^{μ/2}` as `x → 1⁻`. -/
 @[dlmf 14.8.E6]
-theorem legendre_singular_6 (ν μ : ℂ) (hμ : 0 < μ.re) (hp : LegendreQRegular ν μ)
+theorem ferrersQ_neg_order_isEquivalent_nhdsLT_one (ν μ : ℂ) (hμ : 0 < μ.re) (hp : LegendreQRegular
+    ν μ)
     (hm : LegendreQRegular ν (-μ)) :
     (fun x : ℝ => ferrersQ ν (-μ) x) ~[𝓝[<] (1:ℝ)]
         (fun x : ℝ => Gamma μ*Gamma (ν-μ+1)/(2*Gamma (ν+μ+1))*(2/(1-x):ℂ)^(μ/2)) := by
@@ -252,15 +262,15 @@ theorem legendre_singular_6 (ν μ : ℂ) (hμ : 0 < μ.re) (hp : LegendreQRegul
 
 /-- DLMF 14.8.7: for `μ ∉ {1, 2, 3, …}`, `P^μ_ν(x) ~ (2/(x−1))^{μ/2}/Γ(1−μ)` as `x → 1⁺`. -/
 @[dlmf 14.8.E7]
-theorem legendre_singular_7 (ν μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1) :
+theorem associatedP_isEquivalent_nhdsGT_one (ν μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1) :
     (fun x : ℝ => associatedP ν μ x) ~[𝓝[>] (1:ℝ)]
         (fun x : ℝ => 1/Gamma (1-μ)*(2/(x-1):ℂ)^(μ/2)) := by
   have hΓ : Gamma (1-μ) ≠ 0 := Gamma_ne_zero fun n hn => hμ n (by linear_combination -hn)
   refine BoundaryAsymptotics.isEquivalent_of_eventuallyEq_mul ?_
       (tendsto_legendre_singular_factor (ν+1) (-ν)
       (1-μ)
-    (μ/2) (Gamma (1-μ)) (by rw [regularizedGaussHypergeometric_zero_of_regular fun n hn => hμ n
-      (by linear_combination -hn)]; field_simp) _ nhdsWithin_le_nhds)
+    (μ/2) (Gamma (1-μ)) (by rw [regularizedGaussHypergeometric_zero]; field_simp) _
+    nhdsWithin_le_nhds)
   filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
   have h1 : (0:ℝ) < x+1 := by linarith
   have h2 : (0:ℝ) < x-1 := by linarith
@@ -285,7 +295,8 @@ theorem legendre_singular_7 (ν μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1) :
 /-- DLMF 14.8.8: for `m ≥ 1` and `ν ± m ∉ {−1, −2, …}`, `P^m_ν(x) ~ Γ(ν+m+1)/(m! Γ(ν−m+1)) ·
 ((x−1)/2)^{m/2}` as `x → 1⁺`. -/
 @[dlmf 14.8.E8]
-theorem legendre_singular_8 (ν : ℂ) (m : ℕ) (hn : LegendreQRegular ν (-m)) :
+theorem associatedP_nat_order_isEquivalent_nhdsGT_one (ν : ℂ) (m : ℕ) (hn : LegendreQRegular ν (-m))
+    :
     (fun x : ℝ => associatedP ν m x) ~[𝓝[>] (1:ℝ)]
         (fun x : ℝ => Gamma (ν+m+1)/((m.factorial:ℂ)*Gamma (ν-m+1))*((x-1)/2:ℂ)^((m:ℂ)/2)) := by
   have hf : (m.factorial:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr m.factorial_ne_zero
@@ -300,20 +311,20 @@ theorem legendre_singular_8 (ν : ℂ) (m : ℕ) (hn : LegendreQRegular ν (-m))
   refine BoundaryAsymptotics.isEquivalent_of_eventuallyEq_mul ?_
       (tendsto_legendre_singular_factor (ν+m+1) (m-ν)
       (m+1)
-    ((m:ℂ)/2) (m.factorial) (by rw [regularizedGaussHypergeometric_zero_of_regular hc,
+    ((m:ℂ)/2) (m.factorial) (by rw [regularizedGaussHypergeometric_zero,
       show (m:ℂ)+1 = ((m:ℕ):ℂ)+1 by rfl, Gamma_nat_eq_factorial]; field_simp) _ nhdsWithin_le_nhds)
   filter_upwards [self_mem_nhdsWithin] with x (hx : 1 < x)
   have hz : (x:ℂ)-1 ∈ slitPlane := Or.inl (by simp; linarith)
   have e := legendreBranchPower_div_two_pow m hx
   have e' : legendreBranchPower m x = 2^m*((((x:ℂ)-1)/2)^((m:ℂ)/2) * ((1+(x:ℂ))/2)^((m:ℂ)/2)) := by
     rw [← e]; field_simp
-  rw [associatedP_integer_hypergeometric_8 ν m hz, e', hQ]
+  rw [associatedP_nat_order_eq_hypergeometric_shifted ν m hz, e', hQ]
   field_simp
 
 /-- DLMF 14.8.11: for `Re μ > 0` and `ν + μ ∉ {−1, −2, …}`, `𝑸^μ_ν(x) ~ Γ(μ)/(2 Γ(ν+μ+1)) ·
 (2/(x−1))^{μ/2}` as `x → 1⁺`. -/
 @[dlmf 14.8.E11]
-theorem legendre_singular_11 (ν μ : ℂ) (hμ : 0 < μ.re) (hp : LegendreQRegular ν μ) :
+theorem olverQ_isEquivalent_nhdsGT_one (ν μ : ℂ) (hμ : 0 < μ.re) (hp : LegendreQRegular ν μ) :
     (fun x : ℝ => olverQ ν μ x) ~[𝓝[>] (1:ℝ)]
         (fun x : ℝ => Gamma μ/(2*Gamma (ν+μ+1))*(2/(x-1):ℂ)^(μ/2)) := by
   have hΓ : Gamma μ ≠ 0 := Gamma_ne_zero_of_re_pos hμ
@@ -333,7 +344,8 @@ theorem legendre_singular_11 (ν μ : ℂ) (hμ : 0 < μ.re) (hp : LegendreQRegu
 /-- DLMF 14.8.12: for `Re ν > −1/2` and `μ − ν ∉ {1, 2, 3, …}`, `P^μ_ν(x) ~ Γ(ν+1/2)/(π^{1/2}
 Γ(ν−μ+1)) · (2x)^ν` as `x → ∞`. -/
 @[dlmf 14.8.E12]
-theorem legendre_singular_12 (ν μ : ℂ) (hν : -1/2 < ν.re) (hμ : ∀ n : ℕ, μ-ν ≠ n+1) :
+theorem associatedP_isEquivalent_atTop_of_neg_half_lt_re (ν μ : ℂ) (hν : -1/2 < ν.re) (hμ : ∀ n : ℕ,
+    μ-ν ≠ n+1) :
     (fun x : ℝ => associatedP ν μ x) ~[atTop]
         (fun x : ℝ => Gamma (ν+1/2)/(Real.sqrt π*Gamma (ν-μ+1))*(2*x:ℂ)^ν) := by
   have hΓ : Gamma (ν+1/2) ≠ 0 := Gamma_ne_zero_of_re_pos (by simp; linarith)
@@ -359,10 +371,11 @@ theorem legendre_singular_12 (ν μ : ℂ) (hν : -1/2 < ν.re) (hμ : ∀ n : �
 /-- DLMF 14.8.13: for `Re ν < −1/2` and `ν + μ ∉ {0, 1, 2, …}`, `P^μ_ν(x) ~ Γ(−ν−1/2)/(π^{1/2}
 Γ(−μ−ν) (2x)^{ν+1})` as `x → ∞`. -/
 @[dlmf 14.8.E13]
-theorem legendre_singular_13 (ν μ : ℂ) (hν : ν.re < -1/2) (hμ : ∀ n : ℕ, ν+μ ≠ n) :
+theorem associatedP_isEquivalent_atTop_of_re_lt_neg_half (ν μ : ℂ) (hν : ν.re < -1/2) (hμ : ∀ n : ℕ,
+    ν+μ ≠ n) :
     (fun x : ℝ => associatedP ν μ x) ~[atTop]
         (fun x : ℝ => Gamma (-ν-1/2)/(Real.sqrt π*Gamma (-μ-ν)*(2*x:ℂ)^(ν+1))) := by
-  have h := legendre_singular_12 (-ν-1) μ (by simp; linarith)
+  have h := associatedP_isEquivalent_atTop_of_neg_half_lt_re (-ν-1) μ (by simp; linarith)
       (fun n hn => hμ n (by linear_combination hn))
   refine (h.congr_left ?_).congr_right ?_
   · filter_upwards [eventually_gt_atTop 1] with x hx
@@ -375,7 +388,7 @@ theorem legendre_singular_13 (ν μ : ℂ) (hν : ν.re < -1/2) (hμ : ∀ n : �
 /-- DLMF 14.8.14: for `μ ∉ {1/2, 3/2, 5/2, …}`, `P^μ_{−1/2}(x) ~ (2/(πx))^{1/2} ln x/Γ(1/2−μ)` as `x
 → ∞`. -/
 @[dlmf 14.8.E14]
-theorem legendre_singular_14 (μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1/2) :
+theorem associatedP_neg_half_degree_isEquivalent_atTop (μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1/2) :
     (fun x : ℝ => associatedP (-1/2) μ x) ~[atTop]
         (fun x : ℝ => 1/Gamma (1/2-μ)*(2/(π*x):ℂ)^(1/2:ℂ)*Real.log x) := by
   have hG : Gamma (1/2-μ) ≠ 0 := Gamma_ne_zero fun n hn => hμ n (by linear_combination -hn)
@@ -415,7 +428,7 @@ theorem tendsto_one_div_sq_atTop : Tendsto (fun x : ℝ => 1/(x:ℂ)^2) atTop (�
 /-- DLMF 14.8.15: for `ν ∉ {−3/2, −5/2, …}`, `𝑸^μ_ν(x) ~ π^{1/2}/(Γ(ν+3/2) (2x)^{ν+1})` as `x →
 ∞`. -/
 @[dlmf 14.8.E15]
-theorem legendre_singular_15 (ν μ : ℂ) (hν : ∀ n : ℕ, ν ≠ -n-3/2) :
+theorem olverQ_isEquivalent_atTop (ν μ : ℂ) (hν : ∀ n : ℕ, ν ≠ -n-3/2) :
     (fun x : ℝ => olverQ ν μ x) ~[atTop]
         (fun x : ℝ => Real.sqrt π/(Gamma (ν+3/2)*(2*x:ℂ)^(ν+1))) := by
   have hc : ∀ k : ℕ, ν+3/2 ≠ -k := fun k hk => hν k (by linear_combination hk)
@@ -427,7 +440,7 @@ theorem legendre_singular_15 (ν μ : ℂ) (hν : ∀ n : ℕ, ν ≠ -n-3/2) :
     exact ContinuousAt.cpow (by fun_prop) continuousAt_const (by norm_num)
   have h1 : (1-(0:ℂ))^(μ/2) * (Gamma (ν+3/2) * G 0) = 1 := by
     simp only [G, sub_zero, one_cpow, one_mul];
-        rw [regularizedGaussHypergeometric_zero_of_regular hc, mul_one_div_cancel hΓ]
+        rw [regularizedGaussHypergeometric_zero, mul_inv_cancel₀ hΓ]
   have hg := hcont.tendsto.comp tendsto_one_div_sq_atTop
   rw [h1] at hg
   refine BoundaryAsymptotics.isEquivalent_of_eventuallyEq_mul ?_ hg
@@ -453,7 +466,8 @@ theorem legendre_singular_15 (ν μ : ℂ) (hν : ∀ n : ℕ, ν ≠ -n-3/2) :
 /-- DLMF 14.8.16: for `n ≥ 1` and `μ − n + 1/2 ∉ {0, −1, −2, …}`, `𝑸^μ_{−n−1/2}(x) ~ π^{1/2}
 Γ(μ+n+1/2)/(n! Γ(μ−n+1/2) (2x)^{n+1/2})` as `x → ∞`. -/
 @[dlmf 14.8.E16]
-theorem legendre_singular_16 (μ : ℂ) (n : ℕ) (hn : 0 < n) (hμ : ∀ k : ℕ, μ-n+1/2 ≠ -k) :
+theorem olverQ_neg_half_odd_degree_isEquivalent_atTop (μ : ℂ) (n : ℕ) (hn : 0 < n) (hμ : ∀ k : ℕ,
+    μ-n+1/2 ≠ -k) :
     (fun x : ℝ => olverQ (-n-1/2) μ x) ~[atTop]
         (fun x : ℝ => Real.sqrt π*Gamma
         (μ+n+1/2)/((n.factorial:ℂ)*Gamma (μ-n+1/2)*(2*x:ℂ)^(n+1/2:ℂ))) := by
@@ -481,8 +495,7 @@ theorem legendre_singular_16 (μ : ℂ) (n : ℕ) (hn : 0 < n) (hμ : ∀ k : �
   have h1 : (1-(0:ℂ))^(μ/2) * (((k+1).factorial:ℂ) * G 0) = 1 := by
     simp only [G, sub_zero, one_cpow, one_mul]
     rw [show (k:ℂ)+2 = ((k+1:ℕ):ℂ)+1 by push_cast; ring,
-                                          regularizedGaussHypergeometric_zero_of_regular hc,
-      Gamma_nat_eq_factorial, mul_one_div_cancel hf]
+      regularizedGaussHypergeometric_zero, Gamma_nat_eq_factorial, mul_inv_cancel₀ hf]
   have hg := hcont.tendsto.comp tendsto_one_div_sq_atTop
   rw [h1] at hg
   refine BoundaryAsymptotics.isEquivalent_of_eventuallyEq_mul ?_ hg

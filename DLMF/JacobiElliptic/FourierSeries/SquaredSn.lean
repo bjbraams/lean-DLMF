@@ -23,7 +23,7 @@ series, with its constant term determined by the value of Jacobi's Epsilon at `2
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 
 open Complex Filter DLMF.Elliptic DLMF.Theta DLMF.EllipticIntegrals
 open scoped Real Topology

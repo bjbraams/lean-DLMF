@@ -41,14 +41,6 @@ open scoped Real Topology Nat Interval
 
 namespace DLMF.Hypergeometric
 
-/-- `Γ(b+j) = (b)ⱼ Γ(b)` at regular `b`. -/
-private lemma Gamma_add_nat_eq_pochhammer_mul_Gamma_of_ne_neg_nat {b : ℂ}
-    (hb : ∀ k : ℕ, b ≠ -k) (j : ℕ) :
-    Gamma (b + j) = pochhammer b j * Gamma b := by
-  have h := Complex.Gamma_add_nat_div_Gamma_eq (n := j) b hb
-  rw [div_eq_iff (Complex.Gamma_ne_zero hb)] at h
-  exact h
-
 /-- `Γ(b+j)Γ(b'-j) = (-1)^j (b)ⱼ/(1-b')ⱼ · Γ(b)Γ(b')` for non-integral `b, b'`. -/
 private lemma Gamma_add_nat_mul_Gamma_sub_nat {b b' : ℂ} (hb : ∀ k : ℤ, b ≠ k)
     (hb' : ∀ k : ℤ, b' ≠ k) (j : ℕ) :
@@ -57,7 +49,7 @@ private lemma Gamma_add_nat_mul_Gamma_sub_nat {b b' : ℂ} (hb : ∀ k : ℤ, b 
   have hbr := ne_neg_nat_of_ne_int hb
   have hb'r : ∀ k : ℕ, b' - j ≠ -k := fun k h => hb' (j - k) (by
     push_cast; linear_combination h)
-  have h1 := Gamma_add_nat_eq_pochhammer_mul_Gamma_of_ne_neg_nat hb'r j
+  have h1 := Gamma_add_nat_eq_pochhammer_mul_Gamma' hb'r j
   rw [sub_add_cancel] at h1
   have hr := pochhammer_reflect (1 - b') j
   rw [show 1 - (1 - b') - (j : ℂ) = b' - j by ring] at hr
@@ -65,7 +57,7 @@ private lemma Gamma_add_nat_mul_Gamma_sub_nat {b b' : ℂ} (hb : ∀ k : ℤ, b 
   have hp := pochhammer_ne_zero_of_not_neg_nat h1b' j
   have hpj : pochhammer (b' - j) j ≠ 0 := by rw [hr];
                                              exact mul_ne_zero (pow_ne_zero _ (by norm_num)) hp
-  rw [Gamma_add_nat_eq_pochhammer_mul_Gamma_of_ne_neg_nat hbr j]
+  rw [Gamma_add_nat_eq_pochhammer_mul_Gamma' hbr j]
   have hG : Gamma (b' - j) = Gamma b' / pochhammer (b' - j) j := by
     rw [h1]; field_simp
   rw [hG, hr]
@@ -140,8 +132,8 @@ theorem summable_hornG2 (a a' b b' : ℂ) (ha : AppellRegular a) (ha' : AppellRe
     have hm : (0 : ℝ) < m ! := by exact_mod_cast m.factorial_pos
     have hn : (0 : ℝ) < n ! := by exact_mod_cast n.factorial_pos
     have hτ0 : 0 ≤ τ := by linarith
-    rw [Gamma_add_nat_eq_pochhammer_mul_Gamma_of_ne_neg_nat ha m,
-        Gamma_add_nat_eq_pochhammer_mul_Gamma_of_ne_neg_nat ha' n]
+    rw [Gamma_add_nat_eq_pochhammer_mul_Gamma' ha m,
+        Gamma_add_nat_eq_pochhammer_mul_Gamma' ha' n]
     have e : pochhammer a m * Gamma a * (pochhammer a' n * Gamma a') * Gamma (b + n - m) *
         Gamma (b' + m - n) /
         (Gamma a * Gamma a' * Gamma b * Gamma b' * (m ! * n !)) =
@@ -182,14 +174,14 @@ private lemma exists_norm_Gamma_add_nat_le_and_sub_nat_le {a : ℂ} (ha : ∀ k 
   obtain ⟨C1, hC1, h1⟩ := norm_pochhammer_le_mul_factorial a hσ
   obtain ⟨C2, hC2, h2⟩ := factorial_le_mul_norm_pochhammer (1 - a) h1a hσ
   refine ⟨(C1 + C2) * ‖Gamma a‖, by positivity, fun j => ⟨?_, ?_⟩⟩
-  · rw [Gamma_add_nat_eq_pochhammer_mul_Gamma_of_ne_neg_nat har j, norm_mul]
+  · rw [Gamma_add_nat_eq_pochhammer_mul_Gamma' har j, norm_mul]
     calc ‖pochhammer a j‖ * ‖Gamma a‖ ≤ (C1 * σ ^ j * j !) * ‖Gamma a‖ := by gcongr; exact h1 j
       _ ≤ (C1 + C2) * ‖Gamma a‖ * σ ^ j * j ! := by
         have : 0 ≤ C2 * ‖Gamma a‖ * σ ^ j * j ! := by positivity
         nlinarith
   · -- Γ(a) = (a-j)ⱼ Γ(a-j) with (a-j)ⱼ = (-1)^j (1-a)ⱼ
     have hb'r : ∀ k : ℕ, a - j ≠ -k := fun k h => ha (j - k) (by push_cast; linear_combination h)
-    have hG := Gamma_add_nat_eq_pochhammer_mul_Gamma_of_ne_neg_nat hb'r j
+    have hG := Gamma_add_nat_eq_pochhammer_mul_Gamma' hb'r j
     rw [sub_add_cancel] at hG
     have hr := pochhammer_reflect (1 - a) j
     rw [show 1 - (1 - a) - (j : ℂ) = a - j by ring] at hr

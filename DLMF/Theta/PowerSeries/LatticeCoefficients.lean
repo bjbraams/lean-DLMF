@@ -21,7 +21,7 @@ with `k > 2` are the Weierstrass sums `G_k`. The Eisenstein-ordered coefficient 
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 
 open Complex Filter PeriodPair DLMF.Elliptic DLMF.Weierstrass
 open scoped Real Topology

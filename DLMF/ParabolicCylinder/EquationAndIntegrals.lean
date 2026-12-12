@@ -29,6 +29,10 @@ the asymptotic expansion and the Laplace-type integral of `U`. Weber's equation,
 values, uniqueness of solutions, the recurrences and the Hermite specialization are in
 `DLMF.ParabolicCylinder.Basic.WeberEquation`.
 
+## Main definitions
+
+* `parabolicCylinderMoment`: the moments `∫₀^∞ t^c e^{-t²/2 - zt} dt` used in DLMF 12.5.1.
+
 ## Main results
 
 * `parabolicCylinderU_eq_kummerU`: `U(a,z) = 2^{-1/4-a/2} e^{-z²/4} U(a/2 + 1/4, 1/2, z²/2)` for
@@ -163,11 +167,11 @@ theorem hasAsymptoticExpansion_parabolicCylinderU (a : ℂ) :
 /-! ### The Laplace-type integral 12.5.1 -/
 
 /-- `-t²/2 - xt ≤ -t²/4 + x²`. -/
-theorem pcf_exponent_le (t x : ℝ) : -t ^ 2 / 2 - x * t ≤ -t ^ 2 / 4 + x ^ 2 := by
+theorem parabolicCylinder_exponent_le (t x : ℝ) : -t ^ 2 / 2 - x * t ≤ -t ^ 2 / 4 + x ^ 2 := by
   nlinarith [sq_nonneg (t / 2 + x)]
 
 /-- For `t > 0`, `|t^c e^{-t²/2 - zt}| = t^{Re c} e^{-t²/2 - (Re z) t}`. -/
-theorem norm_pcfIntegrand (c z : ℂ) {t : ℝ} (ht : 0 < t) :
+theorem norm_parabolicCylinderIntegrand (c z : ℂ) {t : ℝ} (ht : 0 < t) :
     ‖(t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t)‖ =
       t ^ c.re * Real.exp (-t ^ 2 / 2 - z.re * t) := by
   rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos ht, Complex.norm_exp]
@@ -175,16 +179,17 @@ theorem norm_pcfIntegrand (c z : ℂ) {t : ℝ} (ht : 0 < t) :
   simp [Complex.sub_re, Complex.mul_re, sq]
 
 /-- For `|Re z| ≤ R` and `t > 0`, `|t^c e^{-t²/2 - zt}| ≤ e^{R²} t^{Re c} e^{-t²/4}`. -/
-theorem norm_pcfIntegrand_le (c z : ℂ) {R : ℝ} (hR : |z.re| ≤ R) {t : ℝ} (ht : 0 < t) :
+theorem norm_parabolicCylinderIntegrand_le (c z : ℂ) {R : ℝ} (hR : |z.re| ≤ R) {t : ℝ} (ht : 0 < t)
+    :
     ‖(t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t)‖ ≤
       Real.exp (R ^ 2) * (t ^ c.re * Real.exp (-t ^ 2 / 4)) := by
-  rw [norm_pcfIntegrand c z ht]
+  rw [norm_parabolicCylinderIntegrand c z ht]
   have hx : z.re ^ 2 ≤ R ^ 2 := by
     have := sq_abs z.re ▸ pow_le_pow_left₀ (abs_nonneg _) hR 2
     exact this
   have he : Real.exp (-t ^ 2 / 2 - z.re * t) ≤ Real.exp (R ^ 2) * Real.exp (-t ^ 2 / 4) := by
     rw [← Real.exp_add]
-    exact Real.exp_le_exp.mpr (by linarith [pcf_exponent_le t z.re])
+    exact Real.exp_le_exp.mpr (by linarith [parabolicCylinder_exponent_le t z.re])
   calc t ^ c.re * Real.exp (-t ^ 2 / 2 - z.re * t)
       ≤ t ^ c.re * (Real.exp (R ^ 2) * Real.exp (-t ^ 2 / 4)) :=
         mul_le_mul_of_nonneg_left he (Real.rpow_nonneg ht.le _)
@@ -201,19 +206,29 @@ theorem integrableOn_rpow_mul_exp_neg_sq_div_four {p : ℝ} (hp : -1 < p) :
   ring_nf
 
 /-- The integrand `t^c e^{-t²/2 - zt}` is continuous on `(0, ∞)`. -/
-theorem continuousOn_pcfIntegrand (c z : ℂ) :
+theorem continuousOn_parabolicCylinderIntegrand (c z : ℂ) :
     ContinuousOn (fun t : ℝ => (t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t)) (Ioi 0) := by
   refine ContinuousOn.mul (fun t ht => ?_) (by fun_prop)
   exact (Complex.continuousAt_ofReal_cpow_const t c (Or.inr (ne_of_gt ht))).continuousWithinAt
 
 /-- For `Re c > -1`, the integrand `t^c e^{-t²/2 - zt}` is integrable on `(0, ∞)`. -/
-theorem integrableOn_pcfIntegrand {c : ℂ} (hc : -1 < c.re) (z : ℂ) :
+theorem integrableOn_parabolicCylinderIntegrand {c : ℂ} (hc : -1 < c.re) (z : ℂ) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t)) (Ioi 0) := by
   refine Integrable.mono' ((integrableOn_rpow_mul_exp_neg_sq_div_four hc).const_mul
-    (Real.exp (|z.re| ^ 2))) ((continuousOn_pcfIntegrand c z).aestronglyMeasurable
+    (Real.exp (|z.re| ^ 2))) ((continuousOn_parabolicCylinderIntegrand c z).aestronglyMeasurable
       measurableSet_Ioi) ?_
   exact ae_restrict_of_forall_mem measurableSet_Ioi fun t ht =>
-    norm_pcfIntegrand_le c z le_rfl ht
+    norm_parabolicCylinderIntegrand_le c z le_rfl ht
+
+/-- The moments `∫₀^∞ t^c e^{-t²/2 - z t} dt` used in DLMF 12.5.1. -/
+@[expose]
+def parabolicCylinderMoment (c z : ℂ) : ℂ :=
+  ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t)
+
+/-- Unfolds `parabolicCylinderMoment` to its defining expression. -/
+theorem parabolicCylinderMoment_def (c z : ℂ) :
+    parabolicCylinderMoment c z =
+      ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t) := rfl
 
 /-- Differentiation of the moments in `z`: `∂_z M_c(z) = -M_{c+1}(z)`. -/
 theorem hasDerivAt_parabolicCylinderMoment {c : ℂ} (hc : -1 < c.re) (z₀ : ℂ) :
@@ -225,13 +240,15 @@ theorem hasDerivAt_parabolicCylinderMoment {c : ℂ} (hc : -1 < c.re) (z₀ : �
     (F' := fun (z : ℂ) (t : ℝ) => -((t : ℂ) ^ (c + 1) * exp (-(t : ℂ) ^ 2 / 2 - z * t)))
     (x₀ := z₀) (bound := fun t => Real.exp (R ^ 2) * (t ^ (c + 1).re * Real.exp (-t ^ 2 / 4)))
     (s := Metric.ball z₀ 1) (Metric.ball_mem_nhds z₀ one_pos)
-    (Eventually.of_forall fun z => (continuousOn_pcfIntegrand c z).aestronglyMeasurable
+    (Eventually.of_forall fun z => (continuousOn_parabolicCylinderIntegrand c
+        z).aestronglyMeasurable
       measurableSet_Ioi)
-    (integrableOn_pcfIntegrand hc z₀)
-    ((continuousOn_pcfIntegrand (c + 1) z₀).aestronglyMeasurable measurableSet_Ioi).neg
+    (integrableOn_parabolicCylinderIntegrand hc z₀)
+    ((continuousOn_parabolicCylinderIntegrand (c + 1) z₀).aestronglyMeasurable
+        measurableSet_Ioi).neg
     (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht z hz => by
       rw [norm_neg]
-      refine norm_pcfIntegrand_le (c + 1) z ?_ ht
+      refine norm_parabolicCylinderIntegrand_le (c + 1) z ?_ ht
       have h1 : ‖z‖ < ‖z₀‖ + 1 := by
         have := norm_sub_norm_le z z₀
         rw [Metric.mem_ball, dist_eq_norm] at hz
@@ -285,8 +302,9 @@ theorem parabolicCylinderMoment_ibp {c : ℂ} (hc : -1 < c.re) (z : ℂ) :
     refine ContinuousAt.continuousWithinAt (ContinuousAt.mul ?_ (by fun_prop))
     exact Complex.continuousAt_ofReal_cpow_const 0 (c + 1) (Or.inl (by simp; linarith))
   have hint : IntegrableOn g' (Ioi 0) :=
-    (((integrableOn_pcfIntegrand hc z).const_mul (c + 1)).sub
-      (integrableOn_pcfIntegrand hc2 z)).sub ((integrableOn_pcfIntegrand hc1 z).const_mul z)
+    (((integrableOn_parabolicCylinderIntegrand hc z).const_mul (c + 1)).sub
+      (integrableOn_parabolicCylinderIntegrand hc2 z)).sub ((integrableOn_parabolicCylinderIntegrand
+          hc1 z).const_mul z)
   have hlim : Tendsto g atTop (𝓝 0) := by
     have hb : Tendsto (fun t : ℝ => Real.exp (|z.re| ^ 2) *
         (t ^ (c + 1).re * Real.exp (-(1 / 4) * t))) atTop (𝓝 0) := by
@@ -296,7 +314,7 @@ theorem parabolicCylinderMoment_ibp {c : ℂ} (hc : -1 < c.re) (z : ℂ) :
     refine squeeze_zero_norm' ?_ hb
     filter_upwards [eventually_ge_atTop 1] with t ht
     have ht0 : 0 < t := by linarith
-    refine (norm_pcfIntegrand_le (c + 1) z le_rfl ht0).trans ?_
+    refine (norm_parabolicCylinderIntegrand_le (c + 1) z le_rfl ht0).trans ?_
     gcongr
     nlinarith
   have hibp := integral_Ioi_of_hasDerivAt_of_tendsto hcont hderiv hint hlim
@@ -307,9 +325,9 @@ theorem parabolicCylinderMoment_ibp {c : ℂ} (hc : -1 < c.re) (z : ℂ) :
   have hsplit : ∫ t in Ioi (0 : ℝ), g' t =
       (c + 1) * parabolicCylinderMoment c z - parabolicCylinderMoment (c + 2) z - z *
           parabolicCylinderMoment (c + 1) z := by
-    have i0 := (integrableOn_pcfIntegrand hc z).const_mul (c + 1)
-    have i1 := integrableOn_pcfIntegrand hc2 z
-    have i2 := (integrableOn_pcfIntegrand hc1 z).const_mul z
+    have i0 := (integrableOn_parabolicCylinderIntegrand hc z).const_mul (c + 1)
+    have i1 := integrableOn_parabolicCylinderIntegrand hc2 z
+    have i2 := (integrableOn_parabolicCylinderIntegrand hc1 z).const_mul z
     have e1 := integral_sub i0 i1
     have e2 := integral_sub (i0.sub i1) i2
     simp only [Pi.sub_apply] at e1 e2

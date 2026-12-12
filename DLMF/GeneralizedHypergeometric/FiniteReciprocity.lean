@@ -241,7 +241,7 @@ private theorem bailey_eventually_regular_affine (z a : ℂ) (ha : a ≠ 0) :
   exact ht.eventually (bailey_eventually_regular z)
 
 /-- Continuous dependence of the rising factorial on Bailey parameters. -/
-private theorem bailey_continuous_pochhammer (j : ℕ) :
+private theorem continuous_pochhammer_left (j : ℕ) :
     Continuous (fun z : ℂ => pochhammer z j) :=
   (ascPochhammer ℂ j).continuous
 
@@ -290,7 +290,7 @@ private theorem continuous_baileyGammaSum (x y u : ℂ) (n m : ℕ)
         (Nat.cast_ne_zero.mpr j.factorial_ne_zero)
     have hpoch (f : ℂ → ℂ) (hf : ContinuousAt f 0) :
         ContinuousAt (fun t => pochhammer (f t) j) 0 :=
-      (bailey_continuous_pochhammer j).continuousAt.comp (x := (0 : ℂ)) (f := f) hf
+      (continuous_pochhammer_left j).continuousAt.comp (x := (0 : ℂ)) (f := f) hf
     have HN : ContinuousAt (fun t => pochhammer (X t) j *
         (pochhammer (Y t) j * pochhammer (U t + m) j)) 0 :=
       (hpoch X CX).mul ((hpoch Y CY).mul (hpoch _ (CU.add_const _)))
@@ -429,7 +429,7 @@ private theorem baileyBinomial_jacobian (a : ℂ) :
 -- The coordinate is X/(1-X)². Its logarithmic Jacobian multiplies the binomial
 -- series by (1+X)/(1-X), so Bürmann extraction stays within binomial series.
 /-- Intermediate coefficient identity for Lagrange inversion. -/
-private theorem baileyBinomial_inverseCoeff_aux (a : ℂ) (n : ℕ) :
+private theorem coeff_baileyBinomial_subst_baileyQuadraticInverse (a : ℂ) (n : ℕ) :
     coeff n ((baileyBinomial a).subst baileyQuadraticInverse) =
       coeff n (baileyBinomial (a + 2 * n - 1) * (1 + X)) := by
   have hT : constantCoeff baileyQuadraticInverse = 0 :=
@@ -448,7 +448,7 @@ private theorem baileyBinomial_inverseCoeff (a : ℂ) (k : ℕ)
     (ha : pochhammer (a + 1) k ≠ 0) :
     coeff k ((baileyBinomial a).subst baileyQuadraticInverse) =
       (-1 : ℂ) ^ k * pochhammer a (2 * k) / (pochhammer (a + 1) k * k.factorial) := by
-  rw [baileyBinomial_inverseCoeff_aux]
+  rw [coeff_baileyBinomial_subst_baileyQuadraticInverse]
   cases k with
   | zero =>
     rw [mul_add, mul_one, mul_comm _ (X : ℂ⟦X⟧), map_add, coeff_zero_X_mul, add_zero,

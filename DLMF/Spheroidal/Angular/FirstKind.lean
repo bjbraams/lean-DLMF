@@ -32,6 +32,7 @@ import DLMF.OrthogonalPolynomials.Basic.Classical
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Analysis.Calculus.Deriv.Star
+import DLMFMathlib.Analysis.Complex.EntireVanishingOnInterval
 
 /-!
 # First-kind angular spheroidal functions
@@ -360,10 +361,11 @@ private lemma im_neg_one_pow_mul_iteratedDeriv_legendrePolynomialP (n m : ℕ) (
     refine (hG z).sub ?_
     have := (differentiableAt_conj_conj_iff (f := G) (x := z)).mpr (hG _)
     exact this
-  have h0 := eq_zero_of_eqOn_Ioo_neg_one_one hH (fun y hy => by
-    simp only [Complex.conj_ofReal]
-    rw [sub_eq_zero, eq_comm, Complex.conj_eq_iff_im]
-    exact hIoo y hy) x
+  have h0 := hH.eq_zero_of_forall_mem_Ioo_ofReal_eq_zero (by norm_num : (-1 : ℝ) < 1)
+    (fun y hy => by
+      simp only [Complex.conj_ofReal]
+      rw [sub_eq_zero, eq_comm, Complex.conj_eq_iff_im]
+      exact hIoo y hy) x
   simp only [Complex.conj_ofReal, sub_eq_zero] at h0
   exact Complex.conj_eq_iff_im.mp h0.symm
 
@@ -395,7 +397,7 @@ private lemma isSpheroidalPsFactor_zero {n m : ℕ} (hmn : m ≤ n)
     intro x hx
     rw [hFG x hx, Complex.re_ofReal_mul]
   · -- the normalization
-    have ho := ferrers_orthogonality_6 n m n hmn
+    have ho := ferrers_orthogonality_degree n m n hmn
     simp only [↓reduceIte] at ho
     have hcongr : (∫ x : ℝ in (-1)..1, 1 * ferrersP n m x * ferrersP n m x) =
         ∫ x : ℝ in (-1)..1, (((1 - x ^ 2) ^ m * (G x).re ^ 2 : ℝ) : ℂ) := by
@@ -422,7 +424,7 @@ private lemma isSpheroidalPsFactor_zero {n m : ℕ} (hmn : m ≤ n)
     obtain ⟨r, hr⟩ := he
     have hs : n + m = 2 * ((n + m) / 2) := by omega
     set s := (n + m) / 2
-    have hz := ferrersP_zero_1 (n : ℂ) (m : ℂ)
+    have hz := ferrersP_apply_zero (n : ℂ) (m : ℂ)
     have e1 : ((n : ℂ) - m) / 2 + 1 = (r : ℂ) + 1 := by
       have : (n : ℂ) - m = ((n - m : ℕ) : ℂ) := by push_cast [Nat.cast_sub hmn]; ring
       rw [this, hr]; push_cast; ring
@@ -458,7 +460,7 @@ private lemma isSpheroidalPsFactor_zero {n m : ℕ} (hmn : m ≤ n)
     have hev' : (fun t : ℝ => ferrersP n m t) =ᶠ[𝓝 0]
         fun t : ℝ => (((1 - t ^ 2) ^ ((m : ℝ) / 2) : ℝ) : ℂ) * G t :=
       Filter.eventually_of_mem (isOpen_Ioo.mem_nhds h0) hFG
-    have hd := (ferrersP_zero_2 (n : ℂ) (m : ℂ)).congr_of_eventuallyEq hev'.symm
+    have hd := (hasDerivAt_ferrersP_zero (n : ℂ) (m : ℂ)).congr_of_eventuallyEq hev'.symm
     have hu := hprod.unique hd
     simp only [Complex.ofReal_zero, zero_mul, zero_add, ne_eq, OfNat.ofNat_ne_zero,
       not_false_eq_true, zero_pow, sub_zero, Real.one_rpow, Complex.ofReal_one, one_mul] at hu
@@ -882,8 +884,9 @@ private lemma isSpheroidalFactor_hasDerivAt_wronskian_params
       (((m + 1 : ℕ) : ℝ) * (1 - x ^ 2) ^ m * (-(2 * x))) x := by
     refine (((hasDerivAt_pow 2 x).const_sub 1).pow (m + 1)).congr_deriv ?_
     simp
-  have := hq.mul (((hasDerivAt_re_comp_ofReal d1 x).mul (hasDerivAt_re_comp_ofReal d2' x)).sub
-    ((hasDerivAt_re_comp_ofReal d2 x).mul (hasDerivAt_re_comp_ofReal d1' x)))
+  have := hq.mul ((((d1 x).hasDerivAt.real_of_complex).mul
+      ((d2' x).hasDerivAt.real_of_complex)).sub
+    (((d2 x).hasDerivAt.real_of_complex).mul ((d1' x).hasDerivAt.real_of_complex)))
   refine this.congr_deriv ?_ |>.congr_of_eventuallyEq ?_
   · have e1 := isSpheroidalFactor_re_ode h1 r1 x
     have e2 := isSpheroidalFactor_re_ode h2 r2 x

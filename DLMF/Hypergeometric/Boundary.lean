@@ -43,7 +43,7 @@ theorem hasSum_regularizedGauss_one_of_nonpole {a b c : ℂ}
     HasSum (fun n : ℕ => pochhammer a n * pochhammer b n / (n.factorial * Gamma (c + n)))
       (Gamma (c - a - b) / (Gamma (c - a) * Gamma (c - b))) := by
   have hs : Summable (gaussHypergeometricCoeff a b c) := by
-    simpa using (ordinaryHypergeometric_summable_of_mem_sphere (a := a) (b := b)
+    simpa using (summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (a := a) (b := b)
       (c := c) (z := 1) (by simp) h)
   have hs' := hs.hasSum
   rw [← ordinaryHypergeometric_one_eq_tsum, gauss_summation hc h] at hs'
@@ -68,7 +68,7 @@ theorem hasSum_regularizedGauss_one {a b c : ℂ} (h : 0 < (c - a - b).re) :
   have hgap : (N : ℂ) + 1 - (a + N) - (b + N) = -(m : ℂ) - a - b := by
     dsimp [N]; push_cast; ring
   have hs : Summable (gaussHypergeometricCoeff (a + N) (b + N) (N + 1)) := by
-    simpa using (ordinaryHypergeometric_summable_of_mem_sphere
+    simpa using (summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one
       (a := a + N) (b := b + N) (c := N + 1) (z := 1) (by simp) (by rwa [hgap]))
   have hs' := hs.hasSum
   rw [← ordinaryHypergeometric_one_eq_tsum, gauss_summation hcN (by rwa [hgap]), hgap] at hs'

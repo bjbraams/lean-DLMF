@@ -86,7 +86,8 @@ private theorem summable_norm_norlundDouble (a : ℂ) {A B : Multiset ℂ} (hcar
     (hb : LowerParametersRegular B) {ζ t : ℂ} (ht : ‖t‖ * (1 + 2 * ‖ζ‖) < 1) :
     Summable fun kn : ℕ × ℕ => ‖norlundDouble a A B ζ t kn‖ := by
   have hc : (1 ::ₘ A).card ≤ B.card + 1 := by rw [Multiset.card_cons, hcard]
-  have hs := (generalizedHypergeometric_hasSum_disk hc hb (z := (1/2 : ℂ)) (by norm_num)).summable
+  have hs := (hasSum_generalizedHypergeometric_of_norm_lt_one hc hb (z := (1/2 : ℂ))
+      (by norm_num)).summable
   have hs' : Summable fun n : ℕ => ‖norlundMoment A B n‖ * (1 / 2 : ℝ) ^ n := by
     convert hs.norm using 1
     funext n
@@ -190,7 +191,7 @@ private theorem hasSum_norlundCoeff_small (a : ℂ) {A B : Multiset ℂ} (hcard 
     ((Equiv.prodComm ℕ ℕ).hasSum_iff (f := D)).mpr hS
   have hcol := hS'.prod_fiberwise (hasSum_norlundDouble_col a A B ζ htn)
   have hc : (a ::ₘ A).card ≤ B.card + 1 := by rw [Multiset.card_cons, hcard]
-  have hmain := (generalizedHypergeometric_hasSum_disk hc hb hw).mul_left ((1 - t) ^ (-a))
+  have hmain := (hasSum_generalizedHypergeometric_of_norm_lt_one hc hb hw).mul_left ((1 - t) ^ (-a))
   rw [hcol.unique hmain] at houter
   exact houter
 

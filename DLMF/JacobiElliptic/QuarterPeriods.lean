@@ -13,6 +13,7 @@ import DLMF.QSeries.Basic.SeriesProperties
 import DLMF.QSeries.Basic.PochhammerProperties
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Theta constants and elliptic quarter periods
@@ -107,7 +108,7 @@ theorem jacobiThetaFourTau_zero_ne_zero {τ : ℂ} (hτ : 0 < τ.im) : jacobiThe
   have hQ' : ‖cexp (2 * π * I * τ)‖ < 1 := by
     simpa using norm_exp_mul_pi_I_mul_lt_one (c := 2) two_pos hτ
   rw [jacobiThetaFourTau, jacobiThetaThreeTau, zero_add,
-    show (π : ℂ) / 2 / π = 1 / 2 by field_simp [pi_ne_zero'],
+    show (π : ℂ) / 2 / π = 1 / 2 by field_simp [Complex.ofReal_pi_ne_zero],
                                       jacobiTheta₂_eq_qPochhammerInf_prod _ hτ]
   have hw : -cexp (π * I * τ + 2 * π * I * (1 / 2)) = cexp (π * I * τ) := by
     rw [show π * I * τ + 2 * π * I * (1 / 2) = π * I * τ + π * I by ring, exp_add, exp_pi_mul_I]
@@ -125,7 +126,7 @@ theorem jacobiThetaTwoTau_zero_ne_zero {τ : ℂ} (hτ : 0 < τ.im) : jacobiThet
   have hQ' : ‖cexp (2 * π * I * τ)‖ < 1 := by
     simpa using norm_exp_mul_pi_I_mul_lt_one (c := 2) two_pos hτ
   rw [jacobiThetaTwoTau, jacobiThetaThreeTau, zero_add,
-    show (π : ℂ) * τ / 2 / π = τ / 2 by field_simp [pi_ne_zero'],
+    show (π : ℂ) * τ / 2 / π = τ / 2 by field_simp [Complex.ofReal_pi_ne_zero],
                                           jacobiTheta₂_eq_qPochhammerInf_prod _ hτ]
   have hw : -cexp (π * I * τ + 2 * π * I * (τ / 2)) = -cexp (2 * π * I * τ) := by
     congr 2; ring

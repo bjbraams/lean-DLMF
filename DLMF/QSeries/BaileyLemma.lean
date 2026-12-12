@@ -55,7 +55,7 @@ noncomputable section
 open DLMF.QSeries Finset Filter
 open scoped Topology
 
-namespace DLMF.Bailey
+namespace DLMF.QSeries.Bailey
 
 /-! ### The limiting form of Bailey's lemma (`ρ₁, ρ₂ → ∞`) -/
 
@@ -494,4 +494,4 @@ theorem unit_pair (a q : ℂ) (n : ℕ) (hqq : ∀ m ≤ n, qPochhammer q q m �
   rw [← hB, hS, unitAlpha]
   field_simp
 
-end DLMF.Bailey
+end DLMF.QSeries.Bailey

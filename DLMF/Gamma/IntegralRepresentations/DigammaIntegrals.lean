@@ -80,7 +80,7 @@ theorem pow_sub_rpow_eq {x t : ℝ} (ht : 0 < t) (n : ℕ) :
 
 /-- `ψ(x) + γ = ∫₀¹ (1 - t^{x-1})/(1 - t) dt`, from the digamma series. -/
 theorem digamma_add_euler_Ioo {x : ℝ} (hx : 0 < x) :
-    Gamma.Real.digamma x + Real.eulerMascheroniConstant =
+    _root_.Real.digamma x + Real.eulerMascheroniConstant =
       ∫ t in Ioo (0 : ℝ) 1, (1 - t ^ (x - 1)) / (1 - t) := by
   set F : ℕ → ℝ → ℝ := fun n t => t ^ n - t ^ ((n : ℝ) + x - 1) with hF
   have hint : ∀ n, Integrable (F n) (volume.restrict (Ioo (0 : ℝ) 1)) := by
@@ -143,7 +143,7 @@ theorem exp_sub_exp_eq {x t : ℝ} (n : ℕ) :
 
 /-- `ψ(x) + γ = ∫₀^∞ (e^{-t} - e^{-xt})/(1 - e^{-t}) dt`, from the digamma series. -/
 theorem digamma_add_euler_Ioi {x : ℝ} (hx : 0 < x) :
-    Gamma.Real.digamma x + Real.eulerMascheroniConstant =
+    _root_.Real.digamma x + Real.eulerMascheroniConstant =
       ∫ t in Ioi (0 : ℝ), (Real.exp (-t) - Real.exp (-x * t)) / (1 - Real.exp (-t)) := by
   set F : ℕ → ℝ → ℝ := fun n t =>
     Real.exp (-((n : ℝ) + 1) * t) - Real.exp (-((n : ℝ) + x) * t) with hF
@@ -186,7 +186,7 @@ theorem digamma_add_euler_Ioi {x : ℝ} (hx : 0 < x) :
 
 /-- The digamma function is monotone on `(0, ∞)`. -/
 theorem digamma_le_digamma {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
-    Gamma.Real.digamma x ≤ Gamma.Real.digamma y := by
+    _root_.Real.digamma x ≤ _root_.Real.digamma y := by
   have hy : 0 < y := hx.trans_le hxy
   rw [Gamma.Real.digamma_eq_tsum hx, Gamma.Real.digamma_eq_tsum hy]
   refine add_le_add_right ((Gamma.Real.summable_digammaSeriesTerm hx).tsum_le_tsum (fun n => ?_)
@@ -197,14 +197,15 @@ theorem digamma_le_digamma {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
 
 /-- `log x - 1/x ≤ ψ(x) ≤ log x`. -/
 theorem digamma_le_log_and {x : ℝ} (hx : 0 < x) :
-    Real.log x - 1 / x ≤ Gamma.Real.digamma x ∧ Gamma.Real.digamma x ≤ Real.log x := by
+    Real.log x - 1 / x ≤ _root_.Real.digamma x ∧ _root_.Real.digamma x ≤ Real.log x := by
   -- mean value theorem for `log Γ` on `[x, x + 1]`
   have hcont : ContinuousOn (fun s => Real.log (Real.Gamma s)) (Icc x (x + 1)) := by
     intro s hs
-    exact (Gamma.Real.hasDerivAt_log_Gamma (hx.trans_le hs.1)).continuousAt.continuousWithinAt
+    exact (Real.hasDerivAt_log_Gamma
+      (Real.ne_neg_natCast_of_pos (hx.trans_le hs.1))).continuousAt.continuousWithinAt
   obtain ⟨c, hc, hderiv⟩ := exists_hasDerivAt_eq_slope (fun s => Real.log (Real.Gamma s))
-    Gamma.Real.digamma (by linarith) hcont
-    (fun s hs => Gamma.Real.hasDerivAt_log_Gamma (hx.trans hs.1))
+    _root_.Real.digamma (by linarith) hcont
+    (fun s hs => Real.hasDerivAt_log_Gamma (Real.ne_neg_natCast_of_pos (hx.trans hs.1)))
   have hslope : (Real.log (Real.Gamma (x + 1)) - Real.log (Real.Gamma x)) / (x + 1 - x) =
       Real.log x := by
     rw [Real.Gamma_add_one hx.ne', Real.log_mul hx.ne' (Real.Gamma_pos_of_pos hx).ne']
@@ -212,9 +213,9 @@ theorem digamma_le_log_and {x : ℝ} (hx : 0 < x) :
   rw [hslope] at hderiv
   have h1 := digamma_le_digamma hx hc.1.le
   have h2 := digamma_le_digamma (hx.trans hc.1) hc.2.le
-  rw [Gamma.Real.digamma_add_one hx] at h2
+  rw [Real.digamma_apply_add_one (Real.ne_neg_natCast_of_pos hx)] at h2
   constructor
-  · rw [one_div]; linarith
+  · linarith
   · linarith
 
 /-- `|e^{-t} - e^{-xt}| ≤ |x - 1| t e^{-min(1,x) t}` for `t ≥ 0`. -/
@@ -329,7 +330,7 @@ theorem integral_exp_mul_binetKernel_mem {x : ℝ} (hx : 0 < x) :
 
 /-- `ψ(x) + γ - log x = J(1) - J(x)`. -/
 theorem digamma_add_euler_sub_log {x : ℝ} (hx : 0 < x) :
-    Gamma.Real.digamma x + Real.eulerMascheroniConstant - Real.log x =
+    _root_.Real.digamma x + Real.eulerMascheroniConstant - Real.log x =
       (∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) * binetKernel t) -
         ∫ t in Ioi (0 : ℝ), Real.exp (-x * t) * binetKernel t := by
   rw [digamma_add_euler_Ioi hx, ← integral_exp_neg_sub_exp_neg_div hx,
@@ -353,19 +354,19 @@ theorem digamma_add_euler_sub_log {x : ℝ} (hx : 0 < x) :
 
 /-- Binet's formula for the digamma function, together with `J(1) = γ`. -/
 theorem digamma_eq_log_sub {x : ℝ} (hx : 0 < x) :
-    Gamma.Real.digamma x = Real.log x - ∫ t in Ioi (0 : ℝ), Real.exp (-x * t) * binetKernel t := by
+    _root_.Real.digamma x = Real.log x - ∫ t in Ioi (0 : ℝ), Real.exp (-x * t) * binetKernel t := by
   set J : ℝ → ℝ := fun x => ∫ t in Ioi (0 : ℝ), Real.exp (-x * t) * binetKernel t with hJ
   -- `ψ(y) - log y + J(y)` is constant
   have hconst : ∀ y : ℝ, 0 < y →
-      Gamma.Real.digamma y - Real.log y + J y = J 1 - Real.eulerMascheroniConstant := by
+      _root_.Real.digamma y - Real.log y + J y = J 1 - Real.eulerMascheroniConstant := by
     intro y hy
     have := digamma_add_euler_sub_log hy
     simp only [hJ]
     linarith
-  have hlim : Tendsto (fun y : ℝ => Gamma.Real.digamma y - Real.log y + J y) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun y : ℝ => _root_.Real.digamma y - Real.log y + J y) atTop (𝓝 0) := by
     have hinv : Tendsto (fun y : ℝ => 1 / y) atTop (𝓝 0) := by
       simpa using tendsto_inv_atTop_zero
-    have h1 : Tendsto (fun y : ℝ => Gamma.Real.digamma y - Real.log y) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun y : ℝ => _root_.Real.digamma y - Real.log y) atTop (𝓝 0) := by
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (hinv.neg.trans (by simp))
         tendsto_const_nhds
         ?_ ?_
@@ -392,7 +393,7 @@ theorem digamma_eq_log_sub {x : ℝ} (hx : 0 < x) :
 theorem integral_exp_mul_binetKernel_one :
     ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) * binetKernel t = Real.eulerMascheroniConstant := by
   have := digamma_eq_log_sub one_pos
-  rw [Gamma.Real.digamma_one, Real.log_one] at this
+  rw [Real.digamma_one, Real.log_one] at this
   linarith
 
 end DigammaIntegrals

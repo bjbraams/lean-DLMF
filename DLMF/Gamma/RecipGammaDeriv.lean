@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import DLMF.Hypergeometric.Basic.Pochhammer
+public import DLMF.Gamma.Basic.Digamma
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.DSlope
 
@@ -101,34 +102,6 @@ theorem pochhammer_mul_recip_Gamma_add_nat (x : ℂ) (r : ℕ) :
   | succ r ih =>
     have h := one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (x + r)
     rw [pochhammer_succ, Nat.cast_succ, ← add_assoc, mul_assoc, ← h, ih]
-
-/-- The non-poles of `Γ` form an open set. -/
-theorem isOpen_setOf_Gamma_ne_zero : IsOpen {z : ℂ | Gamma z ≠ 0} := by
-  have : {z : ℂ | Gamma z ≠ 0} = (fun z : ℂ => (Gamma z)⁻¹) ⁻¹' {0}ᶜ := by
-    ext z; simp
-  rw [this]
-  exact isOpen_compl_singleton.preimage Complex.differentiable_one_div_Gamma.continuous
-
-/-- `Γ(z) ≠ 0` if and only if `z` is not a nonpositive integer. -/
-theorem Gamma_ne_zero_iff {z : ℂ} : Gamma z ≠ 0 ↔ ∀ m : ℕ, z ≠ -(m : ℂ) := by
-  rw [Ne, Gamma_eq_zero_iff]
-  push Not
-  rfl
-
-/-- `ψ` is differentiable away from the poles. -/
-theorem differentiableAt_digamma {x : ℂ} (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) :
-    DifferentiableAt ℂ digamma x := by
-  have hU : {z : ℂ | Gamma z ≠ 0} ∈ 𝓝 x :=
-    isOpen_setOf_Gamma_ne_zero.mem_nhds (Gamma_ne_zero_iff.mpr hx)
-  have hdiff : DifferentiableOn ℂ Gamma {z : ℂ | Gamma z ≠ 0} := fun z hz =>
-    (differentiableAt_Gamma z (Gamma_ne_zero_iff.mp hz)).differentiableWithinAt
-  have han : AnalyticAt ℂ Gamma x :=
-    hdiff.analyticAt hU
-  have hd : DifferentiableAt ℂ (deriv Gamma) x := han.deriv.differentiableAt
-  have : digamma = fun z => deriv Gamma z / Gamma z := by
-    funext z; rw [digamma_def, logDeriv_apply]
-  rw [this]
-  exact hd.div (differentiableAt_Gamma x hx) (Gamma_ne_zero hx)
 
 /-- `(1/Γ)' = -ψ/Γ` away from the poles. -/
 theorem recipGammaDeriv_one_eq {x : ℂ} (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) :

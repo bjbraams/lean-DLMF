@@ -30,13 +30,15 @@ and `Si - π/2` live in `DLMF.ExpIntegrals.TransformTools.CosIntegralMoments`.
 
 ## Main definitions
 
-* `ExpIntegralTransforms.realAuxF`, `ExpIntegralTransforms.realAuxG`: the real auxiliary functions
+* `ExpIntegralTransforms.realSinIntegralAuxiliaryF`,
+  `ExpIntegralTransforms.realSinIntegralAuxiliaryG`: the real auxiliary functions
   `f(x)`, `g(x)` as Laplace integrals.
 
 ## Main results
 
 * `ExpIntegralTransforms.integral_realE1_sq`: `∫₀^∞ E₁(t)² dt = 2 log 2`.
-* `ExpIntegralTransforms.hasSum_realAuxG`, `ExpIntegralTransforms.hasSum_realAuxF`: alternating sums
+* `ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryG`,
+  `ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryF`: alternating sums
   of the auxiliary functions as Fermi-type integrals.
 * `ExpIntegralTransforms.binetKernel_eq`, `ExpIntegralTransforms.arctanKernel_eq`,
   `ExpIntegralTransforms.integral_log_eq'`: evaluation of the resulting kernels through Binet's
@@ -148,7 +150,7 @@ theorem ExpIntegralTransforms.integrableOn_binetKernel {c x : ℝ} (hc : 0 < c) 
 theorem ExpIntegralTransforms.binetKernel_eq {c x : ℝ} (hc : 0 < c) (hx : 0 < x) :
     ∫ t in Ioi (0:ℝ), t / ((t ^ 2 + x ^ 2) * (Real.exp (c * t) - 1)) =
       (Real.log (x * c / (2 * π)) - 1 / (2 * (x * c / (2 * π))) -
-        Gamma.Real.digamma (x * c / (2 * π))) / 2 := by
+        Real.digamma (x * c / (2 * π))) / 2 := by
   set y := x * c / (2 * π) with hy
   have hy0 : 0 < y := by positivity
   have hd := DLMF.Gamma.digamma_coth hy0
@@ -171,22 +173,26 @@ theorem ExpIntegralTransforms.binetKernel_eq {c x : ℝ} (hc : 0 < c) (hx : 0 < 
   linarith
 
 /-- `ψ(2) = 1 - γ`. -/
-theorem ExpIntegralTransforms.digamma_two : Gamma.Real.digamma 2 = 1 -
+theorem ExpIntegralTransforms.digamma_two : Real.digamma 2 = 1 -
     Real.eulerMascheroniConstant := by
-  have := Gamma.Real.digamma_add_one (x := 1) one_pos
+  have := Real.digamma_apply_add_one (x := 1) (Gamma.Real.ne_neg_natCast_of_pos one_pos)
   norm_num at this
-  rw [this, Gamma.Real.digamma_one]; ring
+  rw [this, Real.digamma_one]; ring
 
 /-- The real auxiliary function `g(x) = ∫₀^∞ u e^{-xu}/(u²+1) du`. -/
 @[expose]
-noncomputable def ExpIntegralTransforms.realAuxG (x : ℝ) : ℝ := ∫ u in Ioi (0:ℝ), u *
+noncomputable def ExpIntegralTransforms.realSinIntegralAuxiliaryG (x : ℝ) : ℝ := ∫ u in Ioi (0:ℝ), u
+    *
     Real.exp (-x * u) / (u ^ 2 + 1)
 
-/-- The auxiliary function `g(x)` is real for `x > 0` and equals `ExpIntegralTransforms.realAuxG x`.
+/-- The auxiliary function `g(x)` is real for `x > 0` and equals
+`ExpIntegralTransforms.realSinIntegralAuxiliaryG x`.
 -/
-theorem ExpIntegralTransforms.auxG_ofReal {x : ℝ} (hx : 0 < x) : sinIntegralAuxiliaryG x =
-    (ExpIntegralTransforms.realAuxG x : ℂ) := by
-  rw [(ExpIntegralAuxiliary.ofReal_laplace_Ioi hx).2, ExpIntegralTransforms.realAuxG,
+theorem ExpIntegralTransforms.sinIntegralAuxiliaryG_ofReal {x : ℝ} (hx : 0 < x) :
+    sinIntegralAuxiliaryG x =
+    (ExpIntegralTransforms.realSinIntegralAuxiliaryG x : ℂ) := by
+  rw [(ExpIntegralAuxiliary.ofReal_laplace_Ioi hx).2,
+      ExpIntegralTransforms.realSinIntegralAuxiliaryG,
       ← integral_complex_ofReal]
   refine setIntegral_congr_fun measurableSet_Ioi fun u _ => ?_
   push_cast; ring_nf
@@ -194,24 +200,26 @@ theorem ExpIntegralTransforms.auxG_ofReal {x : ℝ} (hx : 0 < x) : sinIntegralAu
 /-- `Ci(x) = -g(x) cos x` when `sin x = 0`, `x > 0`. -/
 theorem ExpIntegralTransforms.cosIntegral_of_sin_eq_zero {x : ℝ} (hx : 0 < x)
     (hs : Real.sin x = 0) :
-    Real.cosIntegral x = -ExpIntegralTransforms.realAuxG x * Real.cos x := by
+    Real.cosIntegral x = -ExpIntegralTransforms.realSinIntegralAuxiliaryG x * Real.cos x := by
   have h := cosIntegral_eq_auxiliary (x:ℂ)
-  rw [cosIntegral_ofReal hx, ExpIntegralTransforms.auxG_ofReal hx, ← ofReal_sin, hs,
+  rw [cosIntegral_ofReal hx, ExpIntegralTransforms.sinIntegralAuxiliaryG_ofReal hx, ← ofReal_sin,
+      hs,
       ← ofReal_cos] at h
   have : ((Real.cosIntegral x : ℝ) : ℂ) =
-      ((-ExpIntegralTransforms.realAuxG x * Real.cos x : ℝ) : ℂ) := by
+      ((-ExpIntegralTransforms.realSinIntegralAuxiliaryG x * Real.cos x : ℝ) : ℂ) := by
     rw [h]; push_cast; ring
   exact_mod_cast this
 
 /-- `0 ≤ g(x) ≤ 1/x²` for `x > 0`. -/
-theorem ExpIntegralTransforms.realAuxG_nonneg_le {x : ℝ} (hx : 0 < x) : 0 ≤
-    ExpIntegralTransforms.realAuxG x ∧ ExpIntegralTransforms.realAuxG x ≤ 1 / x ^ 2 := by
+theorem ExpIntegralTransforms.realSinIntegralAuxiliaryG_nonneg_le {x : ℝ} (hx : 0 < x) : 0 ≤
+    ExpIntegralTransforms.realSinIntegralAuxiliaryG x ∧
+        ExpIntegralTransforms.realSinIntegralAuxiliaryG x ≤ 1 / x ^ 2 := by
   have hb := DLMF.Gamma.integrableOn_mul_exp_neg_mul hx
   constructor
   · refine setIntegral_nonneg measurableSet_Ioi fun u hu => ?_
     have : (0:ℝ) < u := hu
     positivity
-  · rw [← DLMF.Gamma.integral_mul_exp_neg_mul hx, ExpIntegralTransforms.realAuxG]
+  · rw [← DLMF.Gamma.integral_mul_exp_neg_mul hx, ExpIntegralTransforms.realSinIntegralAuxiliaryG]
     refine setIntegral_mono_on ?_ hb measurableSet_Ioi fun u hu => ?_
     · refine hb.mono' ((Continuous.div (by fun_prop) (by fun_prop)
         (fun u => by positivity)).aestronglyMeasurable) ?_
@@ -224,8 +232,8 @@ theorem ExpIntegralTransforms.realAuxG_nonneg_le {x : ℝ} (hx : 0 < x) : 0 ≤
 
 /-- Alternating sum `Σ (-1)ⁿ g(c(n+1))` as a Fermi-type integral, via the Laplace representation
   of `g`. -/
-theorem ExpIntegralTransforms.hasSum_realAuxG {c : ℝ} (hc : 0 < c) :
-    HasSum (fun n : ℕ => (-1) ^ n * ExpIntegralTransforms.realAuxG (c * (n + 1)))
+theorem ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryG {c : ℝ} (hc : 0 < c) :
+    HasSum (fun n : ℕ => (-1) ^ n * ExpIntegralTransforms.realSinIntegralAuxiliaryG (c * (n + 1)))
       (∫ u in Ioi (0:ℝ), u / ((u ^ 2 + 1) * (Real.exp (c * u) + 1))) := by
   set F : ℕ → ℝ → ℝ := fun n u => (-1) ^ n * (u * Real.exp (-(c * (n + 1)) * u) / (u ^ 2 + 1))
   have hx : ∀ n : ℕ, 0 < c * (n + 1) := fun n => by positivity
@@ -240,23 +248,24 @@ theorem ExpIntegralTransforms.hasSum_realAuxG {c : ℝ} (hc : 0 < c) :
     exact div_le_self (by positivity) (by nlinarith)
   have hFi : ∀ n, Integrable (F n) (volume.restrict (Ioi 0)) := fun n => (hgi n).const_mul _
   have hFn : ∀ n, ∫ u in Ioi (0:ℝ), ‖F n u‖ =
-      ExpIntegralTransforms.realAuxG (c * (n + 1)) := fun n => by
-    rw [ExpIntegralTransforms.realAuxG]
+      ExpIntegralTransforms.realSinIntegralAuxiliaryG (c * (n + 1)) := fun n => by
+    rw [ExpIntegralTransforms.realSinIntegralAuxiliaryG]
     refine setIntegral_congr_fun measurableSet_Ioi fun u hu => ?_
     have hu0 : (0:ℝ) < u := hu
     simp only [F, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, Real.norm_eq_abs]
     rw [abs_of_nonneg (by positivity)]
   have hFv : ∀ n, ∫ u in Ioi (0:ℝ), F n u = (-1) ^ n *
-      ExpIntegralTransforms.realAuxG (c * (n + 1)) := fun n => by
-    simp only [F]; rw [integral_const_mul, ExpIntegralTransforms.realAuxG]
+      ExpIntegralTransforms.realSinIntegralAuxiliaryG (c * (n + 1)) := fun n => by
+    simp only [F]; rw [integral_const_mul, ExpIntegralTransforms.realSinIntegralAuxiliaryG]
   have hsumN : Summable fun n => ∫ u in Ioi (0:ℝ), ‖F n u‖ := by
     simp_rw [hFn]
     have hs : Summable fun n : ℕ => 1 / (c * ((n:ℝ) + 1)) ^ 2 := by
       have h1 := (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 one_lt_two)
       refine (h1.mul_left (1 / c ^ 2)).congr fun n => ?_
       push_cast; field_simp
-    exact hs.of_nonneg_of_le (fun n => (ExpIntegralTransforms.realAuxG_nonneg_le (hx n)).1)
-      (fun n => (ExpIntegralTransforms.realAuxG_nonneg_le (hx n)).2)
+    exact hs.of_nonneg_of_le (fun n => (ExpIntegralTransforms.realSinIntegralAuxiliaryG_nonneg_le
+        (hx n)).1)
+      (fun n => (ExpIntegralTransforms.realSinIntegralAuxiliaryG_nonneg_le (hx n)).2)
   have key := integral_tsum_of_summable_integral_norm hFi hsumN
   have hsum : Summable fun n => ∫ u in Ioi (0:ℝ), F n u := by
     refine Summable.of_norm_bounded hsumN fun n => ?_
@@ -309,14 +318,17 @@ theorem ExpIntegralTransforms.integral_fermi {c : ℝ} (hc : 0 < c) :
 
 /-- The real auxiliary function `f(x) = ∫₀^∞ e^{-xu}/(u²+1) du`. -/
 @[expose]
-noncomputable def ExpIntegralTransforms.realAuxF (x : ℝ) : ℝ := ∫ u in Ioi (0:ℝ),
+noncomputable def ExpIntegralTransforms.realSinIntegralAuxiliaryF (x : ℝ) : ℝ := ∫ u in Ioi (0:ℝ),
     Real.exp (-x * u) / (u ^ 2 + 1)
 
-/-- The auxiliary function `f(x)` is real for `x > 0` and equals `ExpIntegralTransforms.realAuxF x`.
+/-- The auxiliary function `f(x)` is real for `x > 0` and equals
+`ExpIntegralTransforms.realSinIntegralAuxiliaryF x`.
 -/
-theorem ExpIntegralTransforms.auxF_ofReal {x : ℝ} (hx : 0 < x) : sinIntegralAuxiliaryF x =
-    (ExpIntegralTransforms.realAuxF x : ℂ) := by
-  rw [(ExpIntegralAuxiliary.ofReal_laplace_Ioi hx).1, ExpIntegralTransforms.realAuxF,
+theorem ExpIntegralTransforms.sinIntegralAuxiliaryF_ofReal {x : ℝ} (hx : 0 < x) :
+    sinIntegralAuxiliaryF x =
+    (ExpIntegralTransforms.realSinIntegralAuxiliaryF x : ℂ) := by
+  rw [(ExpIntegralAuxiliary.ofReal_laplace_Ioi hx).1,
+      ExpIntegralTransforms.realSinIntegralAuxiliaryF,
       ← integral_complex_ofReal]
   refine setIntegral_congr_fun measurableSet_Ioi fun u _ => ?_
   push_cast; ring_nf
@@ -324,17 +336,19 @@ theorem ExpIntegralTransforms.auxF_ofReal {x : ℝ} (hx : 0 < x) : sinIntegralAu
 /-- `Si(x) - π/2 = -f(x) cos x` when `sin x = 0`, `x > 0`. -/
 theorem ExpIntegralTransforms.sinIntegralTail_of_sin_eq_zero {x : ℝ} (hx : 0 < x)
     (hs : Real.sin x = 0) :
-    Real.sinIntegral x - π / 2 = -ExpIntegralTransforms.realAuxF x * Real.cos x := by
+    Real.sinIntegral x - π / 2 = -ExpIntegralTransforms.realSinIntegralAuxiliaryF x * Real.cos x :=
+        by
   have h := sinIntegral_eq_auxiliary (x:ℂ)
-  rw [sinIntegral_ofReal, ExpIntegralTransforms.auxF_ofReal hx, ← ofReal_sin, hs, ofReal_zero,
+  rw [sinIntegral_ofReal, ExpIntegralTransforms.sinIntegralAuxiliaryF_ofReal hx, ← ofReal_sin, hs,
+      ofReal_zero,
       mul_zero, sub_zero] at h
   have : ((Real.sinIntegral x - π / 2 : ℝ) : ℂ) =
-      ((-ExpIntegralTransforms.realAuxF x * Real.cos x : ℝ) : ℂ) := by
+      ((-ExpIntegralTransforms.realSinIntegralAuxiliaryF x * Real.cos x : ℝ) : ℂ) := by
     push_cast; rw [h]; ring
   exact_mod_cast this
 
 /-- Integrability of `e^{-xu}/(u²+1)` on `(0, ∞)` for `x > 0`. -/
-theorem ExpIntegralTransforms.integrableOn_realAuxF_kernel {x : ℝ} (hx : 0 < x) :
+theorem ExpIntegralTransforms.integrableOn_realSinIntegralAuxiliaryF_kernel {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun u : ℝ => Real.exp (-x * u) / (u ^ 2 + 1)) (Ioi 0) := by
   refine (exp_neg_integrableOn_Ioi 0 hx).mono' ((Continuous.div (by fun_prop) (by fun_prop)
     (fun u => by positivity)).aestronglyMeasurable) (Eventually.of_forall fun u => ?_)
@@ -342,8 +356,9 @@ theorem ExpIntegralTransforms.integrableOn_realAuxF_kernel {x : ℝ} (hx : 0 < x
   exact div_le_self (by positivity) (by nlinarith [sq_nonneg u])
 
 /-- `0 ≤ f(x) ≤ 1/x` for `x > 0`. -/
-theorem ExpIntegralTransforms.realAuxF_nonneg_le {x : ℝ} (hx : 0 < x) : 0 ≤
-    ExpIntegralTransforms.realAuxF x ∧ ExpIntegralTransforms.realAuxF x ≤ 1 / x := by
+theorem ExpIntegralTransforms.realSinIntegralAuxiliaryF_nonneg_le {x : ℝ} (hx : 0 < x) : 0 ≤
+    ExpIntegralTransforms.realSinIntegralAuxiliaryF x ∧
+        ExpIntegralTransforms.realSinIntegralAuxiliaryF x ≤ 1 / x := by
   have hb := exp_neg_integrableOn_Ioi 0 hx
   constructor
   · exact setIntegral_nonneg measurableSet_Ioi fun u _ => by positivity
@@ -351,31 +366,37 @@ theorem ExpIntegralTransforms.realAuxF_nonneg_le {x : ℝ} (hx : 0 < x) : 0 ≤
       have := integral_exp_mul_Ioi (a := -x) (by linarith) 0
       simp only [mul_zero, Real.exp_zero] at this
       rw [this]; field_simp
-    rw [← hv, ExpIntegralTransforms.realAuxF]
-    exact setIntegral_mono_on (ExpIntegralTransforms.integrableOn_realAuxF_kernel hx) hb
+    rw [← hv, ExpIntegralTransforms.realSinIntegralAuxiliaryF]
+    exact setIntegral_mono_on (ExpIntegralTransforms.integrableOn_realSinIntegralAuxiliaryF_kernel
+        hx) hb
         measurableSet_Ioi fun u _ =>
       div_le_self (by positivity) (by nlinarith [sq_nonneg u])
 
 /-- Alternating sum `Σ (-1)ⁿ f(c(n+1))/(n+1)` as an integral of `log(1 + e^{-cu})/(u²+1)`. -/
-theorem ExpIntegralTransforms.hasSum_realAuxF {c : ℝ} (hc : 0 < c) :
-    HasSum (fun n : ℕ => (-1) ^ n * ExpIntegralTransforms.realAuxF (c * (n + 1)) / (n + 1))
+theorem ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryF {c : ℝ} (hc : 0 < c) :
+    HasSum (fun n : ℕ => (-1) ^ n * ExpIntegralTransforms.realSinIntegralAuxiliaryF (c * (n + 1)) /
+        (n + 1))
       (∫ u in Ioi (0:ℝ), Real.log (1 + Real.exp (-(c * u))) / (u ^ 2 + 1)) := by
   set F : ℕ → ℝ → ℝ := fun n u =>
     (-1) ^ n / (n + 1) * (Real.exp (-(c * (n + 1)) * u) / (u ^ 2 + 1))
   have hx : ∀ n : ℕ, 0 < c * (n + 1) := fun n => by positivity
   have hFi : ∀ n, Integrable (F n) (volume.restrict (Ioi 0)) := fun n =>
-    (ExpIntegralTransforms.integrableOn_realAuxF_kernel (hx n)).const_mul _
-  have hFn : ∀ n : ℕ, ∫ u in Ioi (0:ℝ), ‖F n u‖ = ExpIntegralTransforms.realAuxF (c * (n + 1)) /
+    (ExpIntegralTransforms.integrableOn_realSinIntegralAuxiliaryF_kernel (hx n)).const_mul _
+  have hFn : ∀ n : ℕ, ∫ u in Ioi (0:ℝ), ‖F n u‖ = ExpIntegralTransforms.realSinIntegralAuxiliaryF (c
+      * (n + 1)) /
       (n + 1) := fun n => by
-    rw [ExpIntegralTransforms.realAuxF, div_eq_inv_mul, ← integral_const_mul]
+    rw [ExpIntegralTransforms.realSinIntegralAuxiliaryF, div_eq_inv_mul, ← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioi fun u _ => ?_
     simp only [F, Real.norm_eq_abs, abs_mul, abs_div, abs_pow, abs_neg, abs_one, one_pow]
     rw [abs_of_pos (by positivity : (0:ℝ) < (n:ℝ) + 1), abs_of_pos (Real.exp_pos _),
       abs_of_pos (by positivity : (0:ℝ) < u ^ 2 + 1)]
     ring
   have hFv : ∀ n : ℕ, ∫ u in Ioi (0:ℝ), F n u = (-1) ^ n *
-      ExpIntegralTransforms.realAuxF (c * (n + 1)) / (n + 1) :=
-    fun n => by simp only [F]; rw [integral_const_mul, ExpIntegralTransforms.realAuxF]; ring
+      ExpIntegralTransforms.realSinIntegralAuxiliaryF (c * (n + 1)) / (n + 1) :=
+    fun n => by
+      simp only [F]
+      rw [integral_const_mul, ExpIntegralTransforms.realSinIntegralAuxiliaryF]
+      ring
   have hsumN : Summable fun n => ∫ u in Ioi (0:ℝ), ‖F n u‖ := by
     simp_rw [hFn]
     have hs : Summable fun n : ℕ => 1 / c * (1 / ((n:ℝ) + 1) ^ 2) := by
@@ -383,10 +404,12 @@ theorem ExpIntegralTransforms.hasSum_realAuxF {c : ℝ} (hc : 0 < c) :
       refine (h1.mul_left (1 / c)).congr fun n => ?_
       push_cast; ring
     refine hs.of_nonneg_of_le
-        (fun n => div_nonneg (ExpIntegralTransforms.realAuxF_nonneg_le (hx n)).1 (by positivity))
+        (fun n => div_nonneg (ExpIntegralTransforms.realSinIntegralAuxiliaryF_nonneg_le (hx n)).1
+            (by positivity))
       (fun n => ?_)
-    have := (ExpIntegralTransforms.realAuxF_nonneg_le (hx n)).2
-    calc ExpIntegralTransforms.realAuxF (c * (n + 1)) / (n + 1) ≤ 1 / (c * (n + 1)) / (n + 1) :=
+    have := (ExpIntegralTransforms.realSinIntegralAuxiliaryF_nonneg_le (hx n)).2
+    calc ExpIntegralTransforms.realSinIntegralAuxiliaryF (c * (n + 1)) / (n + 1) ≤ 1 / (c * (n + 1))
+        / (n + 1) :=
           div_le_div_of_nonneg_right this (by positivity)
       _ = 1 / c * (1 / ((n:ℝ) + 1) ^ 2) := by field_simp
   have key := integral_tsum_of_summable_integral_norm hFi hsumN

@@ -156,6 +156,40 @@ private lemma sin_pi_mul_sub_nat (ν : ℝ) (ℓ : ℕ) :
   rw [mul_sub, Real.sin_sub, mul_comm π (ℓ : ℝ), Real.sin_nat_mul_pi, Real.cos_nat_mul_pi]
   ring
 
+/-- Phase and Gamma-function identities shared by the connection formulas of DLMF §33.16:
+`e^{-(ℓ+1-ν)πi} = (-1)^{ℓ+1} e^{iπν}`, the reality of `Γ(ℓ+1∓ν)`, and the reflection formula
+`1/Γ(ℓ+1-ν) = (-1)^ℓ sin(πν) Γ(ν-ℓ)/π` when `ν - ℓ` is not a pole. -/
+private lemma exp_and_Gamma_identities (ℓ : ℕ) {ν : ℝ}
+    (hνA : ∀ m : ℕ, (ν : ℂ) - ℓ ≠ -(m : ℂ)) :
+    exp (-((ℓ : ℂ) + 1 - ν) * π * I) =
+        (-1) ^ (ℓ + 1) * ((Real.cos (π * ν) : ℂ) + (Real.sin (π * ν) : ℂ) * I) ∧
+      Gamma ((ℓ : ℂ) + 1 - ν) = (Real.Gamma (ℓ + 1 - ν) : ℂ) ∧
+      Gamma ((ℓ : ℂ) + 1 + ν) = (Real.Gamma (ℓ + 1 + ν) : ℂ) ∧
+      Real.Gamma (ν - ℓ) ≠ 0 ∧
+      (Real.Gamma (ℓ + 1 - ν))⁻¹ = (-1) ^ ℓ * Real.sin (π * ν) * Real.Gamma (ν - ℓ) / π := by
+  set c := Real.cos (π * ν)
+  set s := Real.sin (π * ν)
+  have hexp : exp (-((ℓ : ℂ) + 1 - ν) * π * I) = (-1) ^ (ℓ + 1) * ((c : ℂ) + (s : ℂ) * I) := by
+    have h2 : exp (((2 * (ℓ + 1) : ℕ) : ℂ) * π * I) = 1 := by
+      rw [exp_nat_mul_pi_mul_I, pow_mul]; simp
+    have h3 : exp (((π * ν : ℝ) : ℂ) * I) = (c : ℂ) + (s : ℂ) * I := by
+      rw [Complex.exp_mul_I]; simp only [c, s]; push_cast; ring
+    rw [show -((ℓ : ℂ) + 1 - ν) * π * I = ((ℓ + 1 : ℕ) : ℂ) * π * I +
+        ((π * ν : ℝ) : ℂ) * I - ((2 * (ℓ + 1) : ℕ) : ℂ) * π * I by push_cast; ring,
+      Complex.exp_sub, Complex.exp_add, h2, h3, exp_nat_mul_pi_mul_I, div_one]
+  have hG1 : Gamma ((ℓ : ℂ) + 1 - ν) = (Real.Gamma (ℓ + 1 - ν) : ℂ) := by
+    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
+  have hG2 : Gamma ((ℓ : ℂ) + 1 + ν) = (Real.Gamma (ℓ + 1 + ν) : ℂ) := by
+    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
+  have hGr : Real.Gamma (ν - ℓ) ≠ 0 := by
+    have := Complex.Gamma_ne_zero hνA
+    rw [show (ν : ℂ) - ℓ = ((ν - ℓ : ℝ) : ℂ) by push_cast; ring, Complex.Gamma_ofReal] at this
+    exact_mod_cast this
+  have hinv : (Real.Gamma (ℓ + 1 - ν))⁻¹ = (-1) ^ ℓ * s * Real.Gamma (ν - ℓ) / π := by
+    rw [show (ℓ : ℝ) + 1 - ν = 1 - (ν - ℓ) by ring, inv_Gamma_one_sub_real hGr,
+      sin_pi_mul_sub_nat]
+  exact ⟨hexp, hG1, hG2, hGr, hinv⟩
+
 /-- **DLMF 33.16.10**: for `ε < 0`, `ν = (-ε)^{-1/2}` (33.16.8) and `r > 0`, away from
 `A(ε,ℓ) = 0` (the poles of `Γ(ν-ℓ)`),
 `f(ε,ℓ;r) = (-1)^ℓ ν^{ℓ+1} (-cos(πν) ζ_ℓ(ν,r)/Γ(ℓ+1+ν) + sin(πν) Γ(ν-ℓ) ξ_ℓ(ν,r)/π)`. -/
@@ -206,30 +240,12 @@ theorem coulombEnergyF_eq_whittaker_pos {ε : ℝ} (hε : ε < 0) (ℓ : ℕ) {r
   set ζ := coulombZeta ℓ ν r with hζdef
   have hζr : ζ = (ζ.re : ℂ) := (Complex.conj_eq_iff_re.mp hζ).symm
   have hWr : W = (W.re : ℂ) + (W.im : ℂ) * I := (Complex.re_add_im W).symm
+  obtain ⟨hexp, hG1, hG2, hGr, hinv⟩ := exp_and_Gamma_identities ℓ hνA
   set zr := ζ.re
   set wr := W.re
   set wi := W.im
   set c := Real.cos (π * ν)
   set s := Real.sin (π * ν)
-  have hexp : exp (-((ℓ : ℂ) + 1 - ν) * π * I) = (-1) ^ (ℓ + 1) * ((c : ℂ) + (s : ℂ) * I) := by
-    have h2 : exp (((2 * (ℓ + 1) : ℕ) : ℂ) * π * I) = 1 := by
-      rw [exp_nat_mul_pi_mul_I, pow_mul]; simp
-    have h3 : exp (((π * ν : ℝ) : ℂ) * I) = (c : ℂ) + (s : ℂ) * I := by
-      rw [Complex.exp_mul_I]; simp only [c, s]; push_cast; ring
-    rw [show -((ℓ : ℂ) + 1 - ν) * π * I = ((ℓ + 1 : ℕ) : ℂ) * π * I +
-        ((π * ν : ℝ) : ℂ) * I - ((2 * (ℓ + 1) : ℕ) : ℂ) * π * I by push_cast; ring,
-      Complex.exp_sub, Complex.exp_add, h2, h3, exp_nat_mul_pi_mul_I, div_one]
-  have hG1 : Gamma ((ℓ : ℂ) + 1 - ν) = (Real.Gamma (ℓ + 1 - ν) : ℂ) := by
-    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
-  have hG2 : Gamma ((ℓ : ℂ) + 1 + ν) = (Real.Gamma (ℓ + 1 + ν) : ℂ) := by
-    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
-  have hGr : Real.Gamma (ν - ℓ) ≠ 0 := by
-    have := Complex.Gamma_ne_zero hνA
-    rw [show (ν : ℂ) - ℓ = ((ν - ℓ : ℝ) : ℂ) by push_cast; ring, Complex.Gamma_ofReal] at this
-    exact_mod_cast this
-  have hinv : (Real.Gamma (ℓ + 1 - ν))⁻¹ = (-1) ^ ℓ * s * Real.Gamma (ν - ℓ) / π := by
-    rw [show (ℓ : ℝ) + 1 - ν = 1 - (ν - ℓ) by ring, inv_Gamma_one_sub_real hGr,
-      sin_pi_mul_sub_nat]
   set G1 := Real.Gamma (ℓ + 1 - ν)
   set G2 := Real.Gamma (ℓ + 1 + ν)
   have hE2 : (coulombEnergyF ε ℓ r : ℂ) =
@@ -304,30 +320,12 @@ private lemma coulombEnergyHFormula_re_eq_whittaker {ε : ℝ} (hε : ε < 0) (�
   set ζ := coulombZeta ℓ ν r with hζdef
   have hζr : ζ = (ζ.re : ℂ) := (Complex.conj_eq_iff_re.mp hζ).symm
   have hWr : W = (W.re : ℂ) + (W.im : ℂ) * I := (Complex.re_add_im W).symm
+  obtain ⟨hexp, hG1, hG2, hGr, hinv⟩ := exp_and_Gamma_identities ℓ hνA
   set zr := ζ.re
   set wr := W.re
   set wi := W.im
   set c := Real.cos (π * ν)
   set s := Real.sin (π * ν)
-  have hexp : exp (-((ℓ : ℂ) + 1 - ν) * π * I) = (-1) ^ (ℓ + 1) * ((c : ℂ) + (s : ℂ) * I) := by
-    have h2 : exp (((2 * (ℓ + 1) : ℕ) : ℂ) * π * I) = 1 := by
-      rw [exp_nat_mul_pi_mul_I, pow_mul]; simp
-    have h3 : exp (((π * ν : ℝ) : ℂ) * I) = (c : ℂ) + (s : ℂ) * I := by
-      rw [Complex.exp_mul_I]; simp only [c, s]; push_cast; ring
-    rw [show -((ℓ : ℂ) + 1 - ν) * π * I = ((ℓ + 1 : ℕ) : ℂ) * π * I +
-        ((π * ν : ℝ) : ℂ) * I - ((2 * (ℓ + 1) : ℕ) : ℂ) * π * I by push_cast; ring,
-      Complex.exp_sub, Complex.exp_add, h2, h3, exp_nat_mul_pi_mul_I, div_one]
-  have hG1 : Gamma ((ℓ : ℂ) + 1 - ν) = (Real.Gamma (ℓ + 1 - ν) : ℂ) := by
-    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
-  have hG2 : Gamma ((ℓ : ℂ) + 1 + ν) = (Real.Gamma (ℓ + 1 + ν) : ℂ) := by
-    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
-  have hGr : Real.Gamma (ν - ℓ) ≠ 0 := by
-    have := Complex.Gamma_ne_zero hνA
-    rw [show (ν : ℂ) - ℓ = ((ν - ℓ : ℝ) : ℂ) by push_cast; ring, Complex.Gamma_ofReal] at this
-    exact_mod_cast this
-  have hinv : (Real.Gamma (ℓ + 1 - ν))⁻¹ = (-1) ^ ℓ * s * Real.Gamma (ν - ℓ) / π := by
-    rw [show (ℓ : ℝ) + 1 - ν = 1 - (ν - ℓ) by ring, inv_Gamma_one_sub_real hGr,
-      sin_pi_mul_sub_nat]
   set G1 := Real.Gamma (ℓ + 1 - ν)
   set G2 := Real.Gamma (ℓ + 1 + ν)
   have hG1ne : G1 ≠ 0 := by rw [hG1] at hGa; exact_mod_cast hGa
@@ -622,6 +620,7 @@ theorem coulombEnergyF_eq_whittaker_neg {ε : ℝ} (hε : ε < 0) (ℓ : ℕ) {r
   set ζ := coulombZeta ℓ (-ν) r with hζdef
   have hζr : ζ = (ζ.re : ℂ) := (Complex.conj_eq_iff_re.mp hζ).symm
   have hWr : W = (W.re : ℂ) + (W.im : ℂ) * I := (Complex.re_add_im W).symm
+  obtain ⟨-, hG1, hG2, hGr, hinv⟩ := exp_and_Gamma_identities ℓ hνA
   set zr := ζ.re
   set wr := W.re
   set wi := W.im
@@ -636,17 +635,6 @@ theorem coulombEnergyF_eq_whittaker_neg {ε : ℝ} (hε : ε < 0) (ℓ : ℕ) {r
     rw [show -((ℓ : ℂ) + 1 + ν) * π * I = ((ℓ + 1 : ℕ) : ℂ) * π * I +
         ((-(π * ν) : ℝ) : ℂ) * I - ((2 * (ℓ + 1) : ℕ) : ℂ) * π * I by push_cast; ring,
       Complex.exp_sub, Complex.exp_add, h2, h3, exp_nat_mul_pi_mul_I, div_one]
-  have hG1 : Gamma ((ℓ : ℂ) + 1 - ν) = (Real.Gamma (ℓ + 1 - ν) : ℂ) := by
-    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
-  have hG2 : Gamma ((ℓ : ℂ) + 1 + ν) = (Real.Gamma (ℓ + 1 + ν) : ℂ) := by
-    rw [← Complex.Gamma_ofReal]; push_cast; ring_nf
-  have hGr : Real.Gamma (ν - ℓ) ≠ 0 := by
-    have := Complex.Gamma_ne_zero hνA
-    rw [show (ν : ℂ) - ℓ = ((ν - ℓ : ℝ) : ℂ) by push_cast; ring, Complex.Gamma_ofReal] at this
-    exact_mod_cast this
-  have hinv : (Real.Gamma (ℓ + 1 - ν))⁻¹ = (-1) ^ ℓ * s * Real.Gamma (ν - ℓ) / π := by
-    rw [show (ℓ : ℝ) + 1 - ν = 1 - (ν - ℓ) by ring, inv_Gamma_one_sub_real hGr,
-      sin_pi_mul_sub_nat]
   set G1 := Real.Gamma (ℓ + 1 - ν)
   set G2 := Real.Gamma (ℓ + 1 + ν)
   have h1 : ((-1 : ℂ) ^ (ℓ + 1)) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; simp
@@ -724,6 +712,41 @@ theorem coulombEnergyH_eq_whittaker_neg {ε : ℝ} (hε : ε < 0) (ℓ : ℕ) {r
   rw [div_eq_iff (pow_ne_zero _ (neg_ne_zero.mpr hν0)), neg_pow]
   linear_combination (-(Gamma (ℓ + 1 + ν) * coulombZeta ℓ (-ν) r * (ν : ℂ) ^ (2 * ℓ + 1))) * h1
 
+/-- Square-root data for the normalizations of DLMF §33.16: if
+`A = Γ(ν+ℓ+1)/Γ(ν-ℓ) · ν^{-(2ℓ+1)}` with `ν > 0` and `A > 0`, then `ν = t²`, `Γ(ν+ℓ+1) = g²`,
+`Γ(ν-ℓ) = k²` with `t, g, k > 0`, `√A = g/(t^{2ℓ+1} k)` and `K = 1/(t² g k)`. -/
+private lemma exists_sqrt_data_of_eq_Gamma_div {ν A : ℝ} {ℓ : ℕ} (hν : 0 < ν) (hA : 0 < A)
+    (hAr : A = Real.Gamma (ν + ℓ + 1) / Real.Gamma (ν - ℓ) * (ν ^ (2 * ℓ + 1))⁻¹) :
+    ∃ t g k : ℝ, 0 < t ∧ 0 < g ∧ 0 < k ∧ ν = t ^ 2 ∧ Real.Gamma (ν + ℓ + 1) = g ^ 2 ∧
+      Real.Gamma (ν - ℓ) = k ^ 2 ∧ Real.sqrt A = g / (t ^ (2 * ℓ + 1) * k) ∧
+      coulombKNorm ν ℓ = 1 / (t ^ 2 * g * k) := by
+  have hK : coulombKNorm ν ℓ =
+      (ν ^ 2 * Real.Gamma (ν + ℓ + 1) * Real.Gamma (ν - ℓ)) ^ (-(1 / 2 : ℝ)) := rfl
+  set Gp := Real.Gamma (ν + ℓ + 1)
+  set Gm := Real.Gamma (ν - ℓ)
+  have hGp : 0 < Gp := Real.Gamma_pos_of_pos (by positivity)
+  have hGm0 : Gm ≠ 0 := by
+    intro h0; rw [h0, div_zero, zero_mul] at hAr; exact hA.ne' hAr
+  have hGm : 0 < Gm := by
+    have : Gm = Gp / (A * ν ^ (2 * ℓ + 1)) := by
+      rw [hAr]; field_simp
+    rw [this]; positivity
+  set t := Real.sqrt ν with ht
+  set g := Real.sqrt Gp with hg
+  set k := Real.sqrt Gm with hk
+  have ht0 : 0 < t := Real.sqrt_pos.mpr hν
+  have hg0 : 0 < g := Real.sqrt_pos.mpr hGp
+  have hk0 : 0 < k := Real.sqrt_pos.mpr hGm
+  have hνt : ν = t ^ 2 := (Real.sq_sqrt hν.le).symm
+  have hGpg : Gp = g ^ 2 := (Real.sq_sqrt hGp.le).symm
+  have hGmk : Gm = k ^ 2 := (Real.sq_sqrt hGm.le).symm
+  refine ⟨t, g, k, ht0, hg0, hk0, hνt, hGpg, hGmk, ?_, ?_⟩
+  · rw [hAr, hνt, hGpg, hGmk, show g ^ 2 / k ^ 2 * ((t ^ 2) ^ (2 * ℓ + 1))⁻¹ =
+      (g / (t ^ (2 * ℓ + 1) * k)) ^ 2 by field_simp; ring, Real.sqrt_sq (by positivity)]
+  · rw [hK, Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow, hνt, hGpg, hGmk,
+      show (t ^ 2) ^ 2 * g ^ 2 * k ^ 2 = (t ^ 2 * g * k) ^ 2 by ring,
+      Real.sqrt_sq (by positivity), one_div]
+
 /-- **DLMF 33.16.17, corrected**: for `ε < 0`, `r > 0` and `A(ε,ℓ) > 0`, with `K = K(ν,ℓ)`
 (33.16.16),
 `s(ε,ℓ;r) = (-1)^ℓ (2ν)^{-1/2} (sin(πν) ξ_ℓ(ν,r)/(πK) - cos(πν) ν² K ζ_ℓ(ν,r))` and
@@ -758,7 +781,6 @@ theorem coulombEnergyS_coulombEnergyC_eq_whittaker_pos {ε : ℝ} (hε : ε < 0)
   have hB : coulombBFactor ε ℓ = coulombAProd ε ℓ := by simp [coulombBFactor, not_lt.mpr hε.le]
   have hG1 : Real.Gamma (ℓ + 1 + ν) = Real.Gamma (ν + ℓ + 1) := by ring_nf
   rw [hG1] at hf hh
-  have hK : K = (ν ^ 2 * Real.Gamma (ν + ℓ + 1) * Real.Gamma (ν - ℓ)) ^ (-(1 / 2 : ℝ)) := rfl
   set Gp := Real.Gamma (ν + ℓ + 1)
   set Gm := Real.Gamma (ν - ℓ)
   set A := coulombAProd ε ℓ
@@ -770,30 +792,13 @@ theorem coulombEnergyS_coulombEnergyC_eq_whittaker_pos {ε : ℝ} (hε : ε < 0)
     rw [e1, e2, zpow_neg, show (2 * (ℓ : ℤ) + 1) = ((2 * ℓ + 1 : ℕ) : ℤ) by push_cast; ring,
       zpow_natCast] at hAG
     exact_mod_cast hAG
-  have hGp : 0 < Gp := Real.Gamma_pos_of_pos (by positivity)
-  have hGm0 : Gm ≠ 0 := by
-    intro h0; rw [h0, div_zero, zero_mul] at hAr; exact hA.ne' hAr
-  have hGm : 0 < Gm := by
-    have : Gm = Gp / (A * ν ^ (2 * ℓ + 1)) := by
-      rw [hAr]; field_simp
-    rw [this]; positivity
-  set t := Real.sqrt ν with ht
-  set g := Real.sqrt Gp with hg
-  set k := Real.sqrt Gm with hk
-  have ht0 : 0 < t := Real.sqrt_pos.mpr hν
-  have hg0 : 0 < g := Real.sqrt_pos.mpr hGp
-  have hk0 : 0 < k := Real.sqrt_pos.mpr hGm
-  have hνt : ν = t ^ 2 := (Real.sq_sqrt hν.le).symm
-  have hGpg : Gp = g ^ 2 := (Real.sq_sqrt hGp.le).symm
-  have hGmk : Gm = k ^ 2 := (Real.sq_sqrt hGm.le).symm
-  have hsA : Real.sqrt A = g / (t ^ (2 * ℓ + 1) * k) := by
-    rw [hAr, hνt, hGpg, hGmk, show g ^ 2 / k ^ 2 * ((t ^ 2) ^ (2 * ℓ + 1))⁻¹ =
-      (g / (t ^ (2 * ℓ + 1) * k)) ^ 2 by field_simp; ring, Real.sqrt_sq (by positivity)]
-  have hK' : K = 1 / (t ^ 2 * g * k) := by
-    rw [hK, Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow, hνt, hGpg, hGmk,
-      show (t ^ 2) ^ 2 * g ^ 2 * k ^ 2 = (t ^ 2 * g * k) ^ 2 by ring,
-      Real.sqrt_sq (by positivity), one_div]
-  have h2ν : Real.sqrt (2 * ν) = Real.sqrt 2 * t := Real.sqrt_mul (by norm_num) ν
+  obtain ⟨t, g, k, ht0, hg0, hk0, hνt, hGpg, hGmk, hsA, hK'⟩ :=
+    exists_sqrt_data_of_eq_Gamma_div hν hA hAr
+  replace hGpg : Gp = g ^ 2 := hGpg
+  replace hGmk : Gm = k ^ 2 := hGmk
+  replace hK' : K = 1 / (t ^ 2 * g * k) := hK'
+  have h2ν : Real.sqrt (2 * ν) = Real.sqrt 2 * t := by
+    rw [Real.sqrt_mul (by norm_num), hνt, Real.sqrt_sq ht0.le]
   have h2 : (0 : ℝ) < Real.sqrt 2 := by positivity
   have ct : (t : ℂ) ≠ 0 := by exact_mod_cast ht0.ne'
   have cg : (g : ℂ) ≠ 0 := by exact_mod_cast hg0.ne'
@@ -847,7 +852,6 @@ theorem coulombEnergyS_coulombEnergyC_eq_whittaker_neg {ε : ℝ} (hε : ε < 0)
   have hB : coulombBFactor ε ℓ = coulombAProd ε ℓ := by simp [coulombBFactor, not_lt.mpr hε.le]
   have hG1 : Real.Gamma (ℓ + 1 + ν) = Real.Gamma (ν + ℓ + 1) := by ring_nf
   rw [hG1] at hf
-  have hK : K = (ν ^ 2 * Real.Gamma (ν + ℓ + 1) * Real.Gamma (ν - ℓ)) ^ (-(1 / 2 : ℝ)) := rfl
   set Gp := Real.Gamma (ν + ℓ + 1)
   set Gm := Real.Gamma (ν - ℓ)
   set A := coulombAProd ε ℓ
@@ -859,32 +863,16 @@ theorem coulombEnergyS_coulombEnergyC_eq_whittaker_neg {ε : ℝ} (hε : ε < 0)
     rw [e1, e2, zpow_neg, show (2 * (ℓ : ℤ) + 1) = ((2 * ℓ + 1 : ℕ) : ℤ) by push_cast; ring,
       zpow_natCast] at hAG
     exact_mod_cast hAG
-  have hGp : 0 < Gp := Real.Gamma_pos_of_pos (by positivity)
-  have hGm0 : Gm ≠ 0 := by
-    intro h0; rw [h0, div_zero, zero_mul] at hAr; exact hA.ne' hAr
-  have hGm : 0 < Gm := by
-    have : Gm = Gp / (A * ν ^ (2 * ℓ + 1)) := by
-      rw [hAr]; field_simp
-    rw [this]; positivity
-  set t := Real.sqrt ν with ht
-  set g := Real.sqrt Gp with hg
-  set k := Real.sqrt Gm with hk
-  have ht0 : 0 < t := Real.sqrt_pos.mpr hν
-  have hg0 : 0 < g := Real.sqrt_pos.mpr hGp
-  have hk0 : 0 < k := Real.sqrt_pos.mpr hGm
-  have hνt : ν = t ^ 2 := (Real.sq_sqrt hν.le).symm
-  have hGpg : Gp = g ^ 2 := (Real.sq_sqrt hGp.le).symm
-  have hGmk : Gm = k ^ 2 := (Real.sq_sqrt hGm.le).symm
-  have hsA : Real.sqrt A = g / (t ^ (2 * ℓ + 1) * k) := by
-    rw [hAr, hνt, hGpg, hGmk, show g ^ 2 / k ^ 2 * ((t ^ 2) ^ (2 * ℓ + 1))⁻¹ =
-      (g / (t ^ (2 * ℓ + 1) * k)) ^ 2 by field_simp; ring, Real.sqrt_sq (by positivity)]
-  have hK' : K = 1 / (t ^ 2 * g * k) := by
-    rw [hK, Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow, hνt, hGpg, hGmk,
-      show (t ^ 2) ^ 2 * g ^ 2 * k ^ 2 = (t ^ 2 * g * k) ^ 2 by ring,
-      Real.sqrt_sq (by positivity), one_div]
+  obtain ⟨t, g, k, ht0, hg0, hk0, hνt, hGpg, hGmk, hsA, hK'⟩ :=
+    exists_sqrt_data_of_eq_Gamma_div hν hA hAr
+  replace hGpg : Gp = g ^ 2 := hGpg
+  replace hGmk : Gm = k ^ 2 := hGmk
+  replace hK' : K = 1 / (t ^ 2 * g * k) := hK'
+  rw [show Real.sqrt ν = t by rw [hνt, Real.sqrt_sq ht0.le]]
   have h32 : ν ^ (3 / 2 : ℝ) = t ^ 3 := by
     rw [hνt, ← Real.rpow_natCast t 2, ← Real.rpow_mul ht0.le]; norm_num
-  have h2ν : Real.sqrt (2 * ν) = Real.sqrt 2 * t := Real.sqrt_mul (by norm_num) ν
+  have h2ν : Real.sqrt (2 * ν) = Real.sqrt 2 * t := by
+    rw [Real.sqrt_mul (by norm_num), hνt, Real.sqrt_sq ht0.le]
   have h2 : (0 : ℝ) < Real.sqrt 2 := by positivity
   have ct : (t : ℂ) ≠ 0 := by exact_mod_cast ht0.ne'
   have cg : (g : ℂ) ≠ 0 := by exact_mod_cast hg0.ne'

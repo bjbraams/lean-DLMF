@@ -7,6 +7,7 @@ module
 
 public import DLMF.Spheroidal.Basic.Ferrers
 public import DLMF.Spheroidal.Spectrum.Perturbation
+public import DLMF.Spheroidal.EigenvalueExpansionCoefficients
 public import DLMF.Core.Basic
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
@@ -20,6 +21,7 @@ import DLMFMathlib.Analysis.SpecificLimits.PoincarePerron
 import DLMF.Spheroidal.FerrersSeries.Recurrences
 import DLMF.Spheroidal.FerrersSeries.RatiosAndSecondKind
 import Mathlib.Analysis.Complex.TaylorSeries
+import DLMFMathlib.Analysis.Complex.RealDeriv
 import DLMF.Spheroidal.ContinuedFractionRoots
 
 /-!
@@ -37,7 +39,8 @@ equation (§30.3(iii)), the power series in `γ²` (§30.3(iv)) and the asymptot
 * `spheroidalEigenvalue_isBigO_atTop`: the large-degree behavior DLMF 30.3.2.
 * `spheroidalEigenvalue_zero`: `λ^m_n(0) = n(n+1)` (DLMF 30.3.3).
 * `spheroidalEigenvalue_deriv_bounds`: the derivative bounds DLMF 30.3.4.
-* `spheroidal_cf_of_eigenvalue`, `spheroidal_eigenvalue_of_cf`: the two directions of the
+* `exists_continuedFraction_equation_of_eigenvalue`,
+  `exists_eq_spheroidalEigenvalue_of_continuedFraction_equation`: the two directions of the
   continued-fraction characterization DLMF 30.3.5 with the coefficients 30.3.6 or 30.3.7.
 * `hasSum_spheroidalEigenvalueCoeff`: the power series DLMF 30.3.8.
 * `spheroidalEigenvalueCoeff_zero`, `spheroidalEigenvalueCoeff_one`,
@@ -312,7 +315,7 @@ theorem continuedFractionTail_of_solution {α β γ : ℕ → ℝ} {lam : ℝ} {
 `α_j d_{j+2} + (β_j - λ) d_j + γ_j d_{j-2} = 0` (`j ≥ 2` of the parity of `p`, with the bottom
 equation at `j = p mod 2`), `d_p ≠ 0`, `d` eventually nonzero along `p + 2ℕ` and
 `|d_{p+2i}γ_{p+2i+2}/(α_{p+2i+2} d_{p+2i+4})| → ∞`. -/
-theorem cf_equation_of_minimal {α β γ : ℕ → ℝ} {lam : ℝ} {d : ℕ → ℝ} {p : ℕ}
+theorem exists_continuedFraction_equation_of_minimal {α β γ : ℕ → ℝ} {lam : ℝ} {d : ℕ → ℝ} {p : ℕ}
     (hrec : ∀ j, 2 ≤ j → j % 2 = p % 2 →
       α j * d (j + 2) + (β j - lam) * d j + γ j * d (j - 2) = 0)
     (hbot : α (p % 2) * d (p % 2 + 2) + (β (p % 2) - lam) * d (p % 2) = 0)
@@ -408,7 +411,8 @@ theorem one_quarter_le_abs_spheroidalLegendreGamma_div_alpha {m : ℕ} {γ2 : �
   rw [he, abs_of_pos (by positivity), le_div_iff₀ (by positivity)]
   nlinarith
 
-/-- The ratio condition of `cf_equation_of_minimal` for the coefficients 30.3.7, from
+/-- The ratio condition of `exists_continuedFraction_equation_of_minimal` for the coefficients
+30.3.7, from
 `|a_{c+t}/a_{c+t+1}| → ∞` for `d_{p+2e} = ±a_{c+e}`. -/
 theorem tendsto_norm_legendre_ratio_of_abs_ratio {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0) {p : ℕ}
     {d : ℕ → ℝ} {a : ℤ → ℝ} {c : ℤ}
@@ -445,7 +449,8 @@ theorem tendsto_norm_legendre_ratio_of_abs_ratio {m : ℕ} {γ2 : ℝ} (hγ : γ
 /-- **The continued-fraction equation** 30.3.5 with the coefficients 30.3.7: the Ferrers
 coefficients `(-1)^{⌊i/2⌋} a^m_{n,k}` (`n + 2k = m + i`) form a minimal solution of the
 three-term recurrence, so Pincherle's theorem gives 30.3.5 at `λ = λ^m_n(γ²)`. -/
-theorem spheroidal_cf_of_eigenvalue_legendre {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0) (p j : ℕ)
+theorem exists_continuedFraction_equation_of_eigenvalue_legendre {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0) (p j
+    : ℕ)
     (hcoef : spheroidalCoeff (m + p % 2 + 2 * j) m γ2
       (((p : ℤ) + m - (m + p % 2 + 2 * j)) / 2) ≠ 0) :
     ∃ v : ℂ, DLMF.Core.HasContinuedFraction
@@ -493,7 +498,8 @@ theorem spheroidal_cf_of_eigenvalue_legendre {m : ℕ} {γ2 : ℝ} (hγ : γ2 �
   have hdt : ∀ e : ℕ, d (p + 2 * e) = (-1) ^ ((p + 2 * e) / 2) * a (c + e) := fun e => by
     simp only [d]; rw [hidx p rfl e]
   obtain ⟨hev0, hlim⟩ := tendsto_abs_spheroidalCoeff_ratio hmn hγ c
-  refine cf_equation_of_minimal (d := d) (fun i hi hpar => ?_) ?_ hα hγ' ?_ ?_ ?_
+  refine exists_continuedFraction_equation_of_minimal (d := d) (fun i hi hpar => ?_) ?_ hα hγ' ?_ ?_
+      ?_
   · -- the recurrence for `i ≥ 2`
     set k := ((i : ℤ) + m - n) / 2
     have h := spheroidalCoeff_recurrence_of_le hmn γ2 (k := k) (by omega)
@@ -620,14 +626,9 @@ theorem differentiable_iteratedDeriv_and_im_eq_zero {g : ℂ → ℂ} (hg : Diff
   | zero => simpa using ⟨hg, hreal⟩
   | succ j ih =>
     rw [iteratedDeriv_succ]
-    refine ⟨fun z => ((ih.1.analyticAt z).deriv).differentiableAt, fun x => ?_⟩
-    have h1 : HasDerivAt (fun t : ℝ => (iteratedDeriv j g t).im)
-        (deriv (iteratedDeriv j g) x).im x := by
-      have h := Complex.imCLM.hasFDerivAt.comp_hasDerivAt x ((ih.1 x).hasDerivAt.comp_ofReal)
-      simpa only [Function.comp_def, Complex.imCLM_apply] using h
-    have h0 : HasDerivAt (fun t : ℝ => (iteratedDeriv j g t).im) 0 x := by
-      simp only [ih.2]; exact hasDerivAt_const x 0
-    exact h1.unique h0
+    exact ⟨fun z => ((ih.1.analyticAt z).deriv).differentiableAt, fun x =>
+      (ih.1 x).hasDerivAt.im_eq_zero_of_eventually_im_eq_zero
+        (Filter.Eventually.of_forall fun t => ih.2 t)⟩
 
 /-- The Taylor coefficients `g_k = g^{(k)}(0)/k!` of an entire function satisfy `|g_k| 2^k ≤ K`. -/
 theorem exists_abs_taylorCoeff_mul_two_pow_le {G : ℂ → ℂ} (hG : Differentiable ℂ G) :
@@ -687,7 +688,8 @@ theorem tendsto_spheroidalPower_ratios (m : ℕ) (γ2 lam : ℝ) (p : ℕ) :
 /-- **The continued-fraction equation** 30.3.5 with the coefficients 30.3.6: the Taylor
 coefficients `g_i` of the entire factor (30.4.4) form a minimal solution of the three-term
 recurrence 30.4.5, so Pincherle's theorem gives 30.3.5 at `λ = λ^m_n(γ²)`. -/
-theorem spheroidal_cf_of_eigenvalue_power {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0) (p j : ℕ)
+theorem exists_continuedFraction_equation_of_eigenvalue_power {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0) (p j :
+    ℕ)
     (hcoef : iteratedDeriv p (spheroidalPsFactor (m + p % 2 + 2 * j) m γ2) 0 ≠ 0) :
     ∃ v : ℂ, DLMF.Core.HasContinuedFraction
         (fun i => ((if i = 0 then 1 else -1) * (spheroidalPowerAlpha m γ2 (p + 2 * i) *
@@ -737,7 +739,8 @@ theorem spheroidal_cf_of_eigenvalue_power {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0
     (D := fun t => spheroidalPowerBeta m γ2 (J t) - lam)
     (C := fun _ => γ2) (v := fun t => g (p + 2 * t)) (fun t => hα _) (fun _ => hγ) hDA hCA
     hrv (by simpa using hgp) (K := K) hbd
-  refine cf_equation_of_minimal (d := g) (fun i hi _ => ?_) ?_ hα (fun _ _ => hγ) hgp hev ?_
+  refine exists_continuedFraction_equation_of_minimal (d := g) (fun i hi _ => ?_) ?_ hα (fun _ _ =>
+      hγ) hgp hev ?_
   · have h := hrec i
     rwa [ite_eq_left hi] at h
   · have h := hrec (p % 2)
@@ -754,7 +757,7 @@ DLMF): the coefficient of the expansion with index `p` is nonzero (for 30.3.6 th
 coefficient `g_p` of the entire factor, 30.4.4; for 30.3.7 the Ferrers coefficient `a^m_{n,k}`
 with `n + 2k = m + p`, 30.8.1). -/
 @[dlmf 30.3.E5, dlmf 30.3.E6, dlmf 30.3.E7]
-theorem spheroidal_cf_of_eigenvalue {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0)
+theorem exists_continuedFraction_equation_of_eigenvalue {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0)
     (alt : Bool) (p j : ℕ) (hcoef : if alt then
         spheroidalCoeff (m + p % 2 + 2 * j) m γ2 (((p : ℤ) + m - (m + p % 2 + 2 * j)) / 2) ≠ 0
       else iteratedDeriv p (spheroidalPsFactor (m + p % 2 + 2 * j) m γ2) 0 ≠ 0) :
@@ -769,14 +772,15 @@ theorem spheroidal_cf_of_eigenvalue {m : ℕ} {γ2 : ℝ} (hγ : γ2 ≠ 0)
         (fun i => ((if i = 0 then 1 else -1) * (α (p - 2 - 2 * i) * γ (p - 2 * i)) : ℂ))
         (fun i => ((β (p - 2 - 2 * i) - lam : ℝ) : ℂ)) 0 (p / 2) = v := by
   cases alt <;> simp only [Bool.false_eq_true, ↓reduceIte] at hcoef ⊢
-  · exact spheroidal_cf_of_eigenvalue_power hγ p j hcoef
-  · exact spheroidal_cf_of_eigenvalue_legendre hγ p j hcoef
+  · exact exists_continuedFraction_equation_of_eigenvalue_power hγ p j hcoef
+  · exact exists_continuedFraction_equation_of_eigenvalue_legendre hγ p j hcoef
 
 /-- **The continued-fraction equation** (DLMF 30.3.5–30.3.7), roots are eigenvalues: a real root
 `λ` of 30.3.5 (with the coefficients 30.3.6 or 30.3.7, a nonzero finite continuant on the left
 and a convergent right side) is `λ^m_{m+p mod 2+2j}(γ²)` for some `j`. -/
 @[dlmf 30.3.E5, dlmf 30.3.E6, dlmf 30.3.E7]
-theorem spheroidal_eigenvalue_of_cf {m : ℕ} {γ2 : ℝ} (alt : Bool) (p : ℕ) (lam : ℝ) (v : ℂ) :
+theorem exists_eq_spheroidalEigenvalue_of_continuedFraction_equation {m : ℕ} {γ2 : ℝ} (alt : Bool)
+    (p : ℕ) (lam : ℝ) (v : ℂ) :
     let α : ℕ → ℝ := if alt then spheroidalLegendreAlpha m γ2 else spheroidalPowerAlpha m γ2
     let β : ℕ → ℝ := if alt then spheroidalLegendreBeta m γ2 else spheroidalPowerBeta m γ2
     let γ : ℕ → ℝ := if alt then spheroidalLegendreGamma m γ2 else spheroidalPowerGamma m γ2
@@ -790,7 +794,7 @@ theorem spheroidal_eigenvalue_of_cf {m : ℕ} {γ2 : ℝ} (alt : Bool) (p : ℕ)
         (fun i => ((if i = 0 then 1 else -1) * (α (p - 2 - 2 * i) * γ (p - 2 * i)) : ℂ))
         (fun i => ((β (p - 2 - 2 * i) - lam : ℝ) : ℂ)) 0 (p / 2) = v →
     ∃ j : ℕ, lam = spheroidalEigenvalue (m + p % 2 + 2 * j) m γ2 := by
-  exact spheroidal_eigenvalue_of_cf_aux alt p lam v
+  exact spheroidal_eigenvalue_of_continuedFraction_root alt p lam v
 
 /-! ### §30.9 Asymptotic expansions of the eigenvalues -/
 
@@ -816,18 +820,6 @@ theorem spheroidalEigenvalue_oblate_asymptotic {n m : ℕ} (hmn : m ≤ n) :
   sorry
 
 /-! ### Recessive coefficients (§30.8(ii)) through the continued-fraction equation -/
-
-/-- `(c + βp)/(p + 2) → β` as `p → ∞`. -/
-theorem tendsto_affine_div_natCast_add_two (c β : ℝ) :
-    Tendsto (fun p : ℕ => (c + β * p) / ((p : ℝ) + 2)) atTop (𝓝 β) := by
-  have h : Tendsto (fun p : ℕ => ((p : ℝ) + 2)⁻¹) atTop (𝓝 0) :=
-    (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop).inv_tendsto_atTop
-  have := (h.const_mul (c - 2 * β)).const_add β
-  rw [mul_zero, add_zero] at this
-  refine this.congr fun p => ?_
-  have : (p : ℝ) + 2 ≠ 0 := by positivity
-  field_simp
-  ring
 
 /-- The limits of the coefficients of 30.8.4 at `k = -N - 2 - p` as `p → ∞`. -/
 theorem tendsto_spheroidalRecurrence_neg (n m : ℕ) (γ2 lam : ℝ) (N : ℕ) :
@@ -1301,7 +1293,8 @@ solution of 30.8.4 on `k ≤ -N - 2` that satisfies the edge equation at `k = -N
 eventually nonzero and has `|f(k)/f(k-1)| → ∞` as `k → -∞` vanishes at `k = -N - 1`. Under
 `ν ↦ -ν - 1` the block is 30.3.7 for `j = p₀ + 2i`, `p₀ = (n + m + 1) mod 2`; Pincherle's
 criterion gives the continued-fraction equation 30.3.5 at `p = p₀`, so `λ^m_n(γ²) = λ^m_{n'}(γ²)`
-with `n' - m ≡ p₀ ≢ n - m (mod 2)` by `spheroidal_eigenvalue_of_cf`, contradicting 30.3.1. -/
+with `n' - m ≡ p₀ ≢ n - m (mod 2)` by
+`exists_eq_spheroidalEigenvalue_of_continuedFraction_equation`, contradicting 30.3.1. -/
 theorem spheroidal_edge_eq_zero {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ} (hγ : γ2 ≠ 0) (g : ℤ → ℝ)
     (hrec : ∀ k : ℤ, k ≤ -(((n + m) / 2 : ℕ) : ℤ) - 2 →
       spheroidalRecurrenceA n m γ2 k * g (k - 1) +
@@ -1401,7 +1394,8 @@ theorem spheroidal_edge_eq_zero {n m : ℕ} (hmn : m ≤ n) {γ2 : ℝ} (hγ : �
     linear_combination hE
   rw [hval] at hcf
   have hP2 : P / 2 = 0 := by omega
-  obtain ⟨j, hj⟩ := spheroidal_eigenvalue_of_cf (m := m) (γ2 := γ2) true P lam _
+  obtain ⟨j, hj⟩ := exists_eq_spheroidalEigenvalue_of_continuedFraction_equation (m := m) (γ2 := γ2)
+      true P lam _
     (by rw [hP2, DLMF.Core.continuedFractionContinuants_zero]; exact one_ne_zero) hcf
     (by rw [hP2, DLMF.Core.continuedFractionTail, DLMF.Core.continuedFractionContinuants_zero]
         simp only [zero_div, sub_zero]

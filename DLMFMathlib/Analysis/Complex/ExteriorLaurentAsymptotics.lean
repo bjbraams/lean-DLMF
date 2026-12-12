@@ -35,7 +35,7 @@ theorem eval_trunc_mk (c : ℕ → ℂ) (N : ℕ) (y : ℂ) :
   simp
 
 /-- Convergence of the asymptotic Laurent series at one point of the exterior disk. -/
-theorem hasSum_laurent_of_hasAsymptoticPowerSeries_aux {f : ℂ → ℂ} {R : ℝ}
+theorem hasSum_laurent_of_hasAsymptoticPowerSeries_of_lt_norm {f : ℂ → ℂ} {R : ℝ}
     (hR : 0 ≤ R) (hf : DifferentiableOn ℂ f {z | R < ‖z‖})
     (m : ℤ) (P : ℂ⟦X⟧)
     (hP : HasAsymptoticPowerSeries (comap norm atTop) (fun z : ℂ => z⁻¹) P
@@ -127,7 +127,7 @@ theorem hasSum_laurent_of_hasAsymptoticPowerSeries {f : ℂ → ℂ} {R : ℝ}
     (∀ z, R < ‖z‖ → HasSum (fun n => coeff n P * z⁻¹ ^ n) (z ^ (-m) * f z)) ∧
       SummableLocallyUniformlyOn (fun n z => coeff n P * z⁻¹ ^ n) {z | R < ‖z‖} := by
   have hsum := fun z (hz : R < ‖z‖) =>
-    hasSum_laurent_of_hasAsymptoticPowerSeries_aux hR hf m P hP hz
+    hasSum_laurent_of_hasAsymptoticPowerSeries_of_lt_norm hR hf m P hP hz
   refine ⟨hsum, ?_⟩
   refine SummableLocallyUniformlyOn_of_locally_bounded
     (isOpen_lt continuous_const continuous_norm) fun K hK hKc => ?_

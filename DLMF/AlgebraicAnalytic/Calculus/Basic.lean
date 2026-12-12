@@ -261,7 +261,7 @@ theorem curl_def (F : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) :
       partialDeriv 0 (fun y => F y 1) x - partialDeriv 1 (fun y => F y 0) x] := rfl
 
 /-- DLMF 1.6.30 (and 1.5.15): the Laplacian `∇²f = ∂²f/∂x² + ∂²f/∂y² + ∂²f/∂z²`;
-`laplacian_eq_div_grad` is 1.6.30, `∇²f = ∇ · (∇f)`. -/
+`laplacian_eq_divergence_grad` is 1.6.30, `∇²f = ∇ · (∇f)`. -/
 @[expose,
   dlmf 1.6.E30]
 def laplacian (f : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : ℝ :=

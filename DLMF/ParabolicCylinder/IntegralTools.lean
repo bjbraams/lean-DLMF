@@ -750,7 +750,7 @@ theorem CylinderIntegrals.barnesIntegrand_integral (a : ℂ) {z : ℂ} (hz0 : z 
     refine DifferentiableOn.analyticOnNhd (fun z hz => ?_) CylinderIntegrals.isOpen_barnesSector
     refine DifferentiableAt.differentiableWithinAt ?_
     exact ((differentiableAt_const _).mul ((((differentiableAt_id.pow 2).div_const 4).cexp).mul
-      (differentiableAt_id.cpow_const hz.1))).mul ((parabolicCylinderU_entire a) z)
+      (differentiableAt_id.cpow_const hz.1))).mul ((differentiable_parabolicCylinderU a) z)
   have h1 : (1:ℂ) ∈ CylinderIntegrals.barnesSector :=
       CylinderIntegrals.mem_barnesSector one_ne_zero (by simp; positivity)
   have hfreq : ∃ᶠ w in 𝓝[≠] (1:ℂ), (∫ y, CylinderIntegrals.barnesIntegrand a w c y) =

@@ -70,7 +70,8 @@ theorem legendrePolynomialP_mul_legendrePolynomialP (l₁ l₂ : ℕ) (x : ℂ) 
 namespace Gaunt
 
 /-- The `k`-th derivative of the real Legendre polynomial. -/
-private noncomputable def dQ (l k : ℕ) : Polynomial ℝ := Polynomial.derivative^[k] (legendrePolyR l)
+private noncomputable def dQ (l k : ℕ) : Polynomial ℝ := Polynomial.derivative^[k]
+    (legendrePolynomial l)
 
 /-- One more derivative of the Legendre polynomial. -/
 private theorem dQ_succ (l k : ℕ) : dQ l (k + 1) = Polynomial.derivative (dQ l k) := by
@@ -129,7 +130,8 @@ private theorem g_three_term (l k : ℕ) (θ : ℝ) :
   linear_combination (-1) ^ k * Real.sin θ ^ (k + 1) * h
 
 /-- The real Legendre polynomial has degree at most its index. -/
-private theorem natDegree_legendrePolyR_le' (n : ℕ) : (legendrePolyR n).natDegree ≤ n := by
+private theorem natDegree_legendrePolynomial_le' (n : ℕ) : (legendrePolynomial n).natDegree ≤ n :=
+    by
   have hm : (((Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ))).natDegree ≤ n :=
     Polynomial.natDegree_map_le.trans (by simp)
   have ha : (Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X) : Polynomial ℝ).natDegree ≤ 1 :=
@@ -139,7 +141,7 @@ private theorem natDegree_legendrePolyR_le' (n : ℕ) : (legendrePolyR n).natDeg
 /-- The angular Ferrers function of order `l + 1` vanishes. -/
 private theorem g_top (l : ℕ) (θ : ℝ) : g l (l + 1) θ = 0 := by
   have : dQ l (l + 1) = 0 :=
-    Polynomial.iterate_derivative_eq_zero ((natDegree_legendrePolyR_le' l).trans_lt (by omega))
+    Polynomial.iterate_derivative_eq_zero ((natDegree_legendrePolynomial_le' l).trans_lt (by omega))
   simp [g, this]
 
 /-- The normalization of `Y_{l,k}`. -/
@@ -484,7 +486,8 @@ private theorem J_odd {l₁ l₂ l₃ : ℕ} (h : Odd (l₁ + l₂ + l₃)) {m�
   linarith
 
 /-- The angular part of order zero is a normalized Legendre polynomial. -/
-private theorem H_zero (l : ℕ) (θ : ℝ) : H l 0 θ = N l 0 * (legendrePolyR l).eval (Real.cos θ) := by
+private theorem H_zero (l : ℕ) (θ : ℝ) : H l 0 θ = N l 0 * (legendrePolynomial l).eval (Real.cos θ)
+    := by
   rw [show (0 : ℤ) = ((0 : ℕ) : ℤ) from rfl, H_nat (Nat.zero_le _)]
   simp [g, dQ]
 
@@ -493,11 +496,12 @@ private theorem J_zero (l₁ l₂ l₃ : ℕ) :
     J l₁ l₂ l₃ 0 0 0 = N l₁ 0 * N l₂ 0 * N l₃ 0 * (2 * wigner3j l₁ l₂ l₃ 0 0 0 ^ 2) := by
   have h := LegendreProducts.triple_integral_cos l₁ l₂ l₃
   have e : ∀ l θ, legendrePolynomialP l (Real.cos θ : ℂ) =
-      (((legendrePolyR l).eval (Real.cos θ) : ℝ) : ℂ) := fun l θ => by
-    rw [legendrePolynomialP_eq_eval, eval_ofReal_map_ofRealHom]
+      (((legendrePolynomial l).eval (Real.cos θ) : ℝ) : ℂ) := fun l θ => by
+    rw [legendrePolynomialP_eq_eval, Polynomial.eval_ofReal_map_ofRealHom]
   simp only [e] at h
-  have h' : ∫ θ in (0 : ℝ)..π, (legendrePolyR l₁).eval (Real.cos θ) *
-      (legendrePolyR l₂).eval (Real.cos θ) * (legendrePolyR l₃).eval (Real.cos θ) * Real.sin θ =
+  have h' : ∫ θ in (0 : ℝ)..π, (legendrePolynomial l₁).eval (Real.cos θ) *
+      (legendrePolynomial l₂).eval (Real.cos θ) * (legendrePolynomial l₃).eval (Real.cos θ) *
+          Real.sin θ =
       2 * wigner3j l₁ l₂ l₃ 0 0 0 ^ 2 := by
     apply Complex.ofReal_injective
     rw [← h, ← intervalIntegral.integral_ofReal]
@@ -597,7 +601,8 @@ private theorem gaunt_const (l₁ l₂ l₃ : ℕ) :
   ring
 
 /-- The leading coefficient of the real Legendre polynomial is nonzero. -/
-private theorem legendrePolyR_coeff_ne_zero (n : ℕ) : (legendrePolyR n).coeff n ≠ 0 := by
+private theorem coeff_legendrePolynomial_self_ne_zero (n : ℕ) : (legendrePolynomial n).coeff n ≠ 0
+    := by
   have hq : (Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X)).natDegree = 1 := by
     rw [Polynomial.natDegree_C_mul (by norm_num),
       show (1 - Polynomial.X : Polynomial ℝ) = -(Polynomial.X - Polynomial.C 1) by simp,
@@ -605,8 +610,8 @@ private theorem legendrePolyR_coeff_ne_zero (n : ℕ) : (legendrePolyR n).coeff 
   have hp : ((Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ)).natDegree = n := by
     rw [Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int (Int.castRingHom ℝ)),
       Polynomial.natDegree_shiftedLegendre]
-  have hd : (legendrePolyR n).natDegree = n := by
-    rw [legendrePolyR_def, Polynomial.natDegree_comp, hp, hq, mul_one]
+  have hd : (legendrePolynomial n).natDegree = n := by
+    rw [legendrePolynomial_def, Polynomial.natDegree_comp, hp, hq, mul_one]
   have hne : (Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ) ≠ 0 := by
     intro h
     have := congrArg Polynomial.degree h
@@ -616,33 +621,33 @@ private theorem legendrePolyR_coeff_ne_zero (n : ℕ) : (legendrePolyR n).coeff 
   have hlc : (Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X)).leadingCoeff ≠ 0 := by
     rw [Ne, Polynomial.leadingCoeff_eq_zero]
     intro h; rw [h, Polynomial.natDegree_zero] at hq; exact zero_ne_one hq
-  have hL : (legendrePolyR n).leadingCoeff ≠ 0 := by
-    rw [legendrePolyR_def, Polynomial.leadingCoeff_comp (by rw [hq]; exact one_ne_zero)]
+  have hL : (legendrePolynomial n).leadingCoeff ≠ 0 := by
+    rw [legendrePolynomial_def, Polynomial.leadingCoeff_comp (by rw [hq]; exact one_ne_zero)]
     exact mul_ne_zero (Polynomial.leadingCoeff_ne_zero.2 hne) (pow_ne_zero _ hlc)
-  have h := Polynomial.coeff_natDegree (p := legendrePolyR n)
+  have h := Polynomial.coeff_natDegree (p := legendrePolynomial n)
   rw [hd] at h
   rwa [h]
 
 /-- The coefficients of the derivatives of the Legendre polynomial. -/
 private theorem dQ_coeff (l μ m : ℕ) :
-    (dQ l μ).coeff m = ((m + μ).descFactorial μ : ℝ) * (legendrePolyR l).coeff (m + μ) := by
+    (dQ l μ).coeff m = ((m + μ).descFactorial μ : ℝ) * (legendrePolynomial l).coeff (m + μ) := by
   rw [dQ, Polynomial.coeff_iterate_derivative, nsmul_eq_mul]
 
 /-- The top coefficient of `dQ (μ + d) μ` is nonzero. -/
 private theorem dQ_coeff_top (μ d : ℕ) : (dQ (μ + d) μ).coeff d ≠ 0 := by
   rw [dQ_coeff, show d + μ = μ + d by ring]
-  refine mul_ne_zero ?_ (legendrePolyR_coeff_ne_zero _)
+  refine mul_ne_zero ?_ (coeff_legendrePolynomial_self_ne_zero _)
   exact_mod_cast (Nat.descFactorial_pos.2 (by omega)).ne'
 
 /-- The coefficients of `dQ (μ + d) μ` above degree `d` vanish. -/
 private theorem dQ_coeff_high (μ d m : ℕ) (h : d < m) : (dQ (μ + d) μ).coeff m = 0 := by
   rw [dQ_coeff, Polynomial.coeff_eq_zero_of_natDegree_lt
-    ((natDegree_legendrePolyR_le' _).trans_lt (by omega)), mul_zero]
+    ((natDegree_legendrePolynomial_le' _).trans_lt (by omega)), mul_zero]
 
 /-- The degree of `dQ l k` is at most `l - k`. -/
 private theorem natDegree_dQ_le (l k : ℕ) : (dQ l k).natDegree ≤ l - k :=
   (Polynomial.natDegree_iterate_derivative _ _).trans (Nat.sub_le_sub_right
-    (natDegree_legendrePolyR_le' l) k)
+    (natDegree_legendrePolynomial_le' l) k)
 
 /-- Polynomials of degree `< d` are combinations of `dQ l μ`, `l < μ + d`. -/
 private theorem exists_dQ_comb (μ : ℕ) : ∀ d : ℕ, ∀ q : Polynomial ℝ, q.degree < d →
@@ -691,7 +696,7 @@ private theorem N_pos (l k : ℕ) : 0 < N l k := by
 /-- The angular Ferrers function vanishes for order above the degree. -/
 private theorem g_of_lt {l k : ℕ} (h : l < k) (θ : ℝ) : g l k θ = 0 := by
   have : dQ l k = 0 :=
-    Polynomial.iterate_derivative_eq_zero ((natDegree_legendrePolyR_le' l).trans_lt h)
+    Polynomial.iterate_derivative_eq_zero ((natDegree_legendrePolynomial_le' l).trans_lt h)
   simp [g, this]
 
 /-- The degree bound for the polynomial part of a product of two angular parts. -/
@@ -913,7 +918,7 @@ theorem continuous_sphericalHarmonic (l : ℕ) (m : ℤ) :
     Continuous fun p : ℝ × ℝ => sphericalHarmonic l m p.2 p.1 := by
   have hF (k : ℕ) : Continuous fun x : ℝ => ferrersPNat l k x := by
     simp only [ferrersPNat, iteratedDeriv_legendrePolynomialP_ofReal]
-    have := Polynomial.continuous (Polynomial.derivative^[k] (legendrePolyR l))
+    have := Polynomial.continuous (Polynomial.derivative^[k] (legendrePolynomial l))
     fun_prop
   have hN (k : ℕ) : Continuous fun p : ℝ × ℝ => sphericalHarmonicNonneg l k p.2 p.1 := by
     simp only [sphericalHarmonicNonneg]

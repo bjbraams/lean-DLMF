@@ -25,7 +25,7 @@ Both solve the inhomogeneous Airy equation `w'' = z w ± 1/π`.
 
 ## Main results
 
-* `hasFPowerSeriesOnBall_scorerHi`, `differentiable_scorerHi`, `scorerGi_entire`: both
+* `hasFPowerSeriesOnBall_scorerHi`, `differentiable_scorerHi`, `differentiable_scorerGi`: both
   functions are entire.
 * `scorerHi_ode`, `scorerGi_ode`, `scorerHi_rotated_ode`: DLMF 9.12.1, 9.12.3.
 * `scorer_general_solution`: DLMF 9.12.2.
@@ -223,7 +223,7 @@ theorem exp_neg_eps_cube {ε : ℝ} (hε : ε = 1 ∨ ε = -1) : exp (-ε * (2 *
   · simpa using omega_cube
 
 /-- Gi is entire, DLMF §9.12(i). -/
-theorem scorerGi_entire  :
+theorem differentiable_scorerGi  :
     Differentiable ℂ scorerGi := by
   exact differentiable_airyBi.sub differentiable_scorerHi
 

@@ -22,9 +22,6 @@ the binomial case 15.4.6) are in `DLMF.Hypergeometric.Basic.GaussSeries`.
 
 ## Main results
 
-* `regularizedGaussHypergeometric_zero`: the constant term of Mathlib’s regularized series,
-  including the zeros of reciprocal Gamma at exceptional lower parameters.
-
 * `log_one_add_eq_ordinaryHypergeometric`: `log(1+x) = x ₂F₁(1,1;2;-x)`, DLMF 15.4.1.
 * `arctan_eq_ordinaryHypergeometric`: `arctan x = x ₂F₁(1/2,1;3/2;-x²)`, DLMF 15.4.3.
 
@@ -41,15 +38,6 @@ open scoped Topology Real
 noncomputable section
 
 namespace DLMF.Hypergeometric
-
-/-- The regularized Gauss value at zero is reciprocal Gamma for every lower parameter,
-including the nonpositive integers where the reciprocal Gamma factor vanishes. -/
-theorem regularizedGaussHypergeometric_zero (a b c : ℂ) :
-    regularizedGaussHypergeometric a b c 0 = (Gamma c)⁻¹ := by
-  rw [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ (by simp)]
-  have h := Complex.regularizedHGFun_zero (a := {a, b}) (b := {c})
-  simpa [regularizedGaussHGFun, regularizedGaussHGFunSeries, regularizedHGFun,
-    regularizedHGFunCoeff] using h
 
 /-- The coefficients of `₂F₁(1, 1; 2; z)` are `1/(n + 1)`. -/
 theorem gaussHypergeometricCoeff_one_one_two (n : ℕ) : gaussHypergeometricCoeff 1 1 2 n = 1 /

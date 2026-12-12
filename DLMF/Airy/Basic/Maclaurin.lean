@@ -124,7 +124,8 @@ theorem hasSum_airyFDeriv_maclaurin (z : ℂ) :
 /-- `G′(z) = 3 ₀F̃₁(;1/3;z³/9)`. -/
 theorem airyGDeriv_eq (z : ℂ) :
     airyGDeriv z = 3 * regularizedHGFun (∅ : Multiset ℂ) {1 / 3} (z ^ 3 / 9) := by
-  rw [airyGDeriv, reg0F1_contiguous_of_eq (c := 1 / 3) (c₁ := 4 / 3) (c₂ := 7 / 3) (by norm_num)
+  rw [airyGDeriv, regularizedHGFun_empty_singleton_eq_mul_add_mul (c := 1 / 3) (c₁ := 4 / 3) (c₂ :=
+      7 / 3) (by norm_num)
     (by norm_num)]
   ring
 

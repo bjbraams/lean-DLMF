@@ -469,7 +469,7 @@ private lemma eventually_notMem_lattice (L : PeriodPair) (a : ℂ) :
 
 /-- `ζ` is meromorphic. -/
 private lemma meromorphicAt_weierstrassZeta (L : PeriodPair) (a : ℂ) :
-    MeromorphicAt (weierstrassZeta L) a := by
+    MeromorphicAt (L.weierstrassZeta) a := by
   by_cases ha : a ∈ L.lattice
   · have h := (analyticAt_weierstrassZeta_sub L ha).meromorphicAt.add
       ((MeromorphicAt.id a).sub (MeromorphicAt.const a a)).inv
@@ -487,9 +487,9 @@ private lemma weierstrassZeta_sub_add_eq_of_antiperiodic (L : PeriodPair) {s : �
     (han : ∀ z, z ∉ L.lattice → z + s ∉ L.lattice → AnalyticAt ℂ f z)
     (h0 : ∃ A : ℂ → ℂ, AnalyticAt ℂ A 0 ∧ (fun z => f z - 1 / z) =ᶠ[𝓝[≠] 0] A)
     {z : ℂ} (hz : z ∉ L.lattice) (hz' : z + s ∉ L.lattice) :
-    weierstrassZeta L z - weierstrassZeta L (z + s) + weierstrassZeta L s = f z := by
+    L.weierstrassZeta z - L.weierstrassZeta (z + s) + L.weierstrassZeta s = f z := by
   classical
-  set ζ := weierstrassZeta L with hζ
+  set ζ := L.weierstrassZeta with hζ
   set P : ℂ → Prop := fun w => w ∈ L.lattice ∨ w + s ∈ L.lattice with hP
   set F : ℂ → ℂ := fun w => ζ w - ζ (w + s) + ζ s with hF
   set G : ℂ → ℂ := fun w => if P w then 0 else F w - f w with hG
@@ -570,7 +570,7 @@ private lemma weierstrassZeta_sub_add_eq_of_antiperiodic (L : PeriodPair) {s : �
     simp [hG, hw]
   have hFm : ∀ a, MeromorphicAt F a := by
     intro a
-    have e : F = (weierstrassZeta L - weierstrassZeta L ∘ fun w => w + s) + fun _ => ζ s := by
+    have e : F = (L.weierstrassZeta - L.weierstrassZeta ∘ fun w => w + s) + fun _ => ζ s := by
       funext w; simp [hF, hζ]
     rw [e]
     exact ((meromorphicAt_weierstrassZeta L a).sub
@@ -676,7 +676,7 @@ private lemma weierstrassZeta_sub_add_eq_jacobiPQ_s {k : ℂ} (hk : k ∈ jacobi
     (hanti : ∀ z, jacobiPQ p .s (z + s) k = -jacobiPQ p .s z k)
     (hcong : ∀ z ∈ jacobiCongruentk 0 k, z ∈ L.lattice ∨ z + s ∈ L.lattice)
     {z : ℂ} (hz : z ∉ L.lattice) (hz' : z + s ∉ L.lattice) :
-    weierstrassZeta L z - weierstrassZeta L (z + s) + weierstrassZeta L s =
+    L.weierstrassZeta z - L.weierstrassZeta (z + s) + L.weierstrassZeta s =
       jacobiPQ p .s z k :=
   weierstrassZeta_sub_add_eq_of_antiperiodic L hs h2s (f := fun w => jacobiPQ p .s w k)
     (fun w => (poleDichotomy_jacobiPQ hk hp).meromorphicAt w)
@@ -692,8 +692,8 @@ private lemma weierstrassZeta_sub_add_eq_jacobiPQ_s {k : ℂ} (hk : k ∈ jacobi
 theorem weierstrassZeta_ns {k : ℂ} (hk : k ∈ jacobiModulusDomain) (L : PeriodPair)
     (h₁ : L.ω₁ = 4 * completeEllipticK k) (h₂ : L.ω₂ = 2 * I * completeEllipticKPrime k) {z : ℂ}
     (hz : z ∉ L.lattice) (hz' : z + 2 * completeEllipticK k ∉ L.lattice) :
-    weierstrassZeta L z - weierstrassZeta L (z + 2 * completeEllipticK k) +
-      weierstrassZeta L (2 * completeEllipticK k) = jacobiNs z k := by
+    L.weierstrassZeta z - L.weierstrassZeta (z + 2 * completeEllipticK k) +
+      L.weierstrassZeta (2 * completeEllipticK k) = jacobiNs z k := by
   refine weierstrassZeta_sub_add_eq_jacobiPQ_s hk (p := .n) (by decide) L ?_ ?_ ?_ ?_
     (fun w => (jacobiNs_shift hk w).2.2.2.1) ?_ hz hz'
   · intro h
@@ -725,8 +725,8 @@ theorem weierstrassZeta_ds {k : ℂ} (hk : k ∈ jacobiModulusDomain) (L : Perio
     (h₁ : L.ω₁ = 2 * completeEllipticK k - 2 * I * completeEllipticKPrime k)
     (h₂ : L.ω₂ = 2 * completeEllipticK k + 2 * I * completeEllipticKPrime k) {z : ℂ}
     (hz : z ∉ L.lattice) (hz' : z + 2 * completeEllipticK k ∉ L.lattice) :
-    weierstrassZeta L z - weierstrassZeta L (z + 2 * completeEllipticK k) +
-      weierstrassZeta L (2 * completeEllipticK k) = jacobiDs z k := by
+    L.weierstrassZeta z - L.weierstrassZeta (z + 2 * completeEllipticK k) +
+      L.weierstrassZeta (2 * completeEllipticK k) = jacobiDs z k := by
   refine weierstrassZeta_sub_add_eq_jacobiPQ_s hk (p := .d) (by decide) L ?_ ?_ ?_ ?_
     (fun w => (jacobiDs_shift hk w).2.2.2.1) ?_ hz hz'
   · intro h
@@ -771,8 +771,8 @@ is false (difference about `-0.49i` at `k² = 0.3`; see the module docstring). -
 theorem weierstrassZeta_cs {k : ℂ} (hk : k ∈ jacobiModulusDomain) (L : PeriodPair)
     (h₁ : L.ω₁ = 2 * completeEllipticK k) (h₂ : L.ω₂ = 4 * I * completeEllipticKPrime k) {z : ℂ}
     (hz : z ∉ L.lattice) (hz' : z + 2 * I * completeEllipticKPrime k ∉ L.lattice) :
-    weierstrassZeta L z - weierstrassZeta L (z + 2 * I * completeEllipticKPrime k) +
-      weierstrassZeta L (2 * I * completeEllipticKPrime k) = jacobiCs z k := by
+    L.weierstrassZeta z - L.weierstrassZeta (z + 2 * I * completeEllipticKPrime k) +
+      L.weierstrassZeta (2 * I * completeEllipticKPrime k) = jacobiCs z k := by
   have hanti : ∀ w, jacobiCs (w + 2 * I * completeEllipticKPrime k) k = -jacobiCs w k := by
     intro w
     rw [show w + 2 * I * completeEllipticKPrime k = w + 2 * (I * completeEllipticKPrime k) by ring]

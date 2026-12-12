@@ -125,7 +125,7 @@ theorem CylinderContour.U_cos {a : ℂ} (ha : a.re < 1/2) (t : ℝ) :
   have hc : -1 < (-a-1/2).re := by simp; linarith
   have hI : IntegrableOn (fun s : ℝ => (s:ℂ)^(-a-1/2) * exp (-(s:ℂ)^2/2) * cos (t*s + (a/2+1/4)*π))
       (Ioi 0) := by
-    refine Integrable.mono' (((integrableOn_pcfIntegrand hc 0).norm).mul_const
+    refine Integrable.mono' (((integrableOn_parabolicCylinderIntegrand hc 0).norm).mul_const
       (Real.exp |((a/2+1/4)*π).im|)) ?_ ?_
     · refine ContinuousOn.aestronglyMeasurable (fun s hs => ?_) measurableSet_Ioi
       refine ContinuousAt.continuousWithinAt ?_
@@ -175,7 +175,8 @@ theorem CylinderContour.integral_3_strip {a : ℂ} (ha1 : -1/2 < a.re) (ha2 : a.
     simp [CylinderContour.stieltjesIntegrand, G1, hμ1]
   have hc : -1 < (-a-1/2).re := by simp; linarith
   have hG2 : IntegrableOn G2 (Ioi 0) := by
-    refine (integrableOn_pcfIntegrand hc 0).congr_fun (fun s _ => ?_) measurableSet_Ioi
+    refine (integrableOn_parabolicCylinderIntegrand hc 0).congr_fun (fun s _ => ?_)
+        measurableSet_Ioi
     simp [G2]
   set F : ℝ × ℝ → ℂ := fun q => G1 q.1 * (G2 q.2 * cos (q.1*q.2 + θ)) with hF
   have hprod : Integrable F ((volume.restrict (Ioi (0:ℝ))).prod (volume.restrict (Ioi (0:ℝ)))) := by
@@ -317,7 +318,8 @@ theorem CylinderContour.integral_3_all {a : ℂ} (ha : a.re < 1/2) {x : ℝ} (hx
         Complex.continuous_ofReal.continuousAt.cpow continuousAt_const
           (Complex.ofReal_mem_slitPlane.mpr ht)
       have hU : ContinuousAt (fun s : ℝ => parabolicCylinderU b s) t :=
-        ((parabolicCylinderU_entire b).continuous.comp Complex.continuous_ofReal).continuousAt
+        ((differentiable_parabolicCylinderU b).continuous.comp
+            Complex.continuous_ofReal).continuousAt
       exact (((by fun_prop : Continuous fun s : ℝ => exp (-(s:ℂ)^2/4)).continuousAt.mul hcp).div
         (by fun_prop) hden).mul hU
     · exact (ae_restrict_iff' measurableSet_Ioi).mpr
@@ -336,7 +338,7 @@ theorem CylinderContour.integral_3_all {a : ℂ} (ha : a.re < 1/2) {x : ℝ} (hx
       refine Differentiable.differentiableOn ?_
       exact (((differentiable_const _).mul
         ((by fun_prop : Differentiable ℂ fun b : ℂ => -b-1/2).const_cpow (Or.inl htc))).div_const
-        _).mul (parabolicCylinderU_entire_order (t:ℂ))
+        _).mul (differentiable_parabolicCylinderU_order (t:ℂ))
     · intro b hb
       obtain ⟨V, hV, g, hg, hle⟩ := CylinderContour.integral_3_gaussMajorant (a0 := b) hb hx
       exact ⟨V, hV, g, hg, (ae_restrict_iff' measurableSet_Ioi).mpr
@@ -356,7 +358,7 @@ theorem CylinderContour.integral_3_all {a : ℂ} (ha : a.re < 1/2) {x : ℝ} (hx
     exact ((((differentiableAt_const _).mul hG).mul
       ((by fun_prop : Differentiable ℂ fun c : ℂ => -c-3/2).const_cpow (Or.inl hxc) b)).mul
       (differentiableAt_const _)).mul
-      ((parabolicCylinderU_entire_order (x:ℂ)).comp
+      ((differentiable_parabolicCylinderU_order (x:ℂ)).comp
           (by fun_prop : Differentiable ℂ fun c : ℂ => -c) b)
   have h0 : (0:ℂ) ∈ Ω := by simp [hΩ]
   have hev : Λ =ᶠ[𝓝 (0:ℂ)] R := by

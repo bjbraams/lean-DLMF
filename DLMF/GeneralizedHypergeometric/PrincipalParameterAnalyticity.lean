@@ -85,7 +85,7 @@ private theorem differentiable_principal_parameters_on_cutPlane (q : ℕ) {z : �
       _ _ h₀⟩
     exact fun t ht => analyticOnNhd_regularizedGeneralizedHypergeometric
       (by simp [parametersOfFin]) _ (hcut t ht)
-  simpa only [F, h₁] using generalizedContinued_parameter_entire γ hc hs h₀ F hF
+  simpa only [F, h₁] using differentiable_generalizedContinued_parameter γ hc hs h₀ F hF
 
 /-- The upper boundary branch retains differentiability in the parameters. -/
 private theorem differentiable_principal_parameters_upper_side (q : ℕ) {x : ℝ} (hx : 1 < x) :
@@ -123,7 +123,7 @@ private theorem differentiable_principal_parameters_upper_side (q : ℕ) {x : �
       γ hc.continuousOn hs h₀
   let F (P : ParameterVector (q + 1) q) := (hex P).choose
   have hF (P : ParameterVector (q + 1) q) := (hex P).choose_spec
-  have hd := generalizedContinued_parameter_entire γ hc.continuousOn hs h₀ F hF
+  have hd := differentiable_generalizedContinued_parameter γ hc.continuousOn hs h₀ F hF
   let L : Filter ℝ := 𝓝[<] (1 : ℝ)
   have hIco : ∀ᶠ t : ℝ in L, t ∈ Ico (0 : ℝ) 1 := by
     filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds zero_lt_one),
@@ -173,7 +173,8 @@ private theorem differentiable_principal_parameters_upper_side (q : ℕ) {x : �
 /-- The regularized principal branch is jointly entire in all parameters at every nonsingular fixed
 argument. -/
 @[dlmf 16.2.E5]
-theorem regularizedGeneralizedHypergeometric_parameter_entire {p q : ℕ} (h : p ≤ q + 1) {z : ℂ}
+theorem differentiable_regularizedGeneralizedHypergeometric_parameter {p q : ℕ} (h : p ≤ q + 1) {z :
+    ℂ}
     (hz : p = q + 1 → z ≠ 1) :
     Differentiable ℂ (fun P : (Fin p → ℂ) × (Fin q → ℂ) =>
       regularizedGeneralizedHypergeometric (parametersOfFin P.1) (parametersOfFin P.2) z) := by

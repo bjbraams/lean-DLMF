@@ -30,8 +30,8 @@ and the Ferrers function `𝖰^μ_ν` (DLMF §14.3) are in `DLMF.Legendre.Basic.
 * `ferrersEven_neg_order`, `ferrersOdd_neg_order`, `ferrersEven_neg_degree`,
   `ferrersOdd_neg_degree`, `ferrersEven_neg`, `ferrersOdd_neg`: symmetries of the quadratic
   solutions.
-* `legendre_duplication`, `legendre_recip_Gamma_reflection`: duplication and reflection for
-  Gamma values, valid for all arguments.
+* `Gamma_add_one_eq_duplication`: the duplication formula for Gamma values, valid for all
+  arguments.
 * `ferrersP_even_odd`, `ferrersP_neg_even_odd`, `ferrersQ_even_odd`, `ferrersQ_neg_even_odd`,
   `ferrersQ_neg_degree_even_odd`: the Ferrers functions in the even/odd basis.
 * `ferrersQ_hypergeometric`, `ferrersQ_order_limit`: DLMF 14.3.2 for non-integer order and as a
@@ -51,13 +51,10 @@ open scoped Real Topology Nat ComplexConjugate
 
 namespace DLMF.Legendre
 
-/-- `Γ(1/2) = √π` in the complex Gamma function; this is `Complex.Gamma_one_half_eq_sqrt`. -/
-theorem legendre_Gamma_one_half : Gamma (1 / 2 : ℂ) = (Real.sqrt π : ℂ) :=
-  Complex.Gamma_one_half_eq_sqrt
-
 /-- `Γ(3/2) = √π/2`. -/
-theorem legendre_Gamma_three_halves : Gamma (3 / 2 : ℂ) = (Real.sqrt π : ℂ)/2 := by
-  rw [show (3/2:ℂ) = 1/2+1 by norm_num, Gamma_add_one _ (by norm_num), legendre_Gamma_one_half]
+theorem Gamma_three_halves_eq_sqrt_pi_div_two : Gamma (3 / 2 : ℂ) = (Real.sqrt π : ℂ)/2 := by
+  rw [show (3/2:ℂ) = 1/2+1 by norm_num, Gamma_add_one _ (by norm_num),
+    Complex.Gamma_one_half_eq_sqrt]
   ring
 
 /-- Positive real bases align the quadratic Ferrers gauge with the original ratio gauge. -/
@@ -247,31 +244,24 @@ theorem ferrersEven_neg (ν μ : ℂ) (x : ℝ) : ferrersEven ν μ (-x) = ferre
 theorem ferrersOdd_neg (ν μ : ℂ) (x : ℝ) : ferrersOdd ν μ (-x) = -ferrersOdd ν μ x := by
   simp [ferrersOdd]
 
-/-- The reflection formula for reciprocal Gamma values, valid at every `s`. -/
-theorem legendre_recip_Gamma_reflection (s : ℂ) : π*((Gamma s)⁻¹*(Gamma (1-s))⁻¹) = sin (π*s) := by
-  rw [← mul_inv, Gamma_mul_Gamma_one_sub, inv_div]
-  by_cases h : sin (π*s) = 0
-  · simp [h]
-  · field_simp [ofReal_ne_zero.mpr Real.pi_ne_zero]
-
 /-- Reflection for the even Ferrers coefficients: `π/(Γ((1-t)/2)Γ((t+1)/2)) = cos(tπ/2)`. -/
-theorem legendre_reflection_even (t : ℂ) :
+theorem pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos (t : ℂ) :
     π*((Gamma ((1-t)/2))⁻¹*(Gamma ((t+1)/2))⁻¹) = cos (t*π/2) := by
-  have h := legendre_recip_Gamma_reflection ((t+1)/2)
+  have h := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub ((t+1)/2)
   rw [show 1-(t+1)/2 = (1-t)/2 by ring, show (π:ℂ)*((t+1)/2) = t*π/2+π/2 by ring,
     sin_add_pi_div_two] at h
   rw [← h]; ring
 
 /-- Reflection for the odd Ferrers coefficients: `π/(Γ(-t/2)Γ((t+2)/2)) = -sin(tπ/2)`. -/
-theorem legendre_reflection_odd (t : ℂ) :
+theorem pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (t : ℂ) :
     π*((Gamma (-t/2))⁻¹*(Gamma ((t+2)/2))⁻¹) = -sin (t*π/2) := by
-  have h := legendre_recip_Gamma_reflection ((t+2)/2)
+  have h := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub ((t+2)/2)
   rw [show 1-(t+2)/2 = -t/2 by ring, show (π:ℂ)*((t+2)/2) = t*π/2+π by ring,
     sin_add_pi] at h
   rw [← h]; ring
 
 /-- Legendre duplication `Γ(t+1) = Γ((t+1)/2)Γ((t+2)/2)2^t/√π`, valid for all `t`. -/
-theorem legendre_duplication (t : ℂ) :
+theorem Gamma_add_one_eq_duplication (t : ℂ) :
     Gamma (t+1) = Gamma ((t+1)/2)*Gamma ((t+2)/2)*2^t/(Real.sqrt π:ℂ) := by
   have h := Gamma_mul_Gamma_add_half ((t+1)/2)
   rw [show (t+1)/2+1/2 = (t+2)/2 by ring, show 2*((t+1)/2) = t+1 by ring,
@@ -281,37 +271,38 @@ theorem legendre_duplication (t : ℂ) :
   rw [h]; field_simp; linear_combination (-Gamma (t+1))*h2
 
 /-- Reciprocal Legendre duplication, valid for all `t`. -/
-theorem legendre_recip_duplication (t : ℂ) :
+theorem inv_Gamma_add_one_eq_duplication (t : ℂ) :
     (Gamma (t+1))⁻¹ = (Gamma ((t+1)/2))⁻¹*(Gamma ((t+2)/2))⁻¹*2^(-t)*(Real.sqrt π:ℂ) := by
-  rw [legendre_duplication t, cpow_neg]
+  rw [Gamma_add_one_eq_duplication t, cpow_neg]
   simp only [div_eq_mul_inv, mul_inv, inv_inv]
 
 /-- `Γ(ν+μ+1)/Γ(ν-μ+1)` through half-argument Gamma values; totalized at poles. -/
-theorem legendre_Gamma_ratio (ν μ : ℂ) :
+theorem Gamma_div_Gamma_eq_duplication (ν μ : ℂ) :
     Gamma (ν+μ+1)/Gamma (ν-μ+1) = Gamma ((ν+μ+1)/2)*Gamma ((ν+μ+2)/2)*
       (Gamma ((ν-μ+1)/2))⁻¹*(Gamma ((ν-μ+2)/2))⁻¹*((2:ℂ)^μ)^2 := by
   have hs : (Real.sqrt π:ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have h2 : (2:ℂ)^(ν+μ)*2^(-(ν-μ)) = ((2:ℂ)^μ)^2 := by
     rw [← cpow_add _ _ two_ne_zero, sq, ← cpow_add _ _ two_ne_zero]; ring_nf
-  rw [div_eq_mul_inv, legendre_duplication (ν+μ), legendre_recip_duplication (ν-μ), ← h2]
+  rw [div_eq_mul_inv, Gamma_add_one_eq_duplication (ν+μ), inv_Gamma_add_one_eq_duplication (ν-μ), ←
+      h2]
   ring_nf
   field_simp
 
 /-- Duplication for `Γ(ν+μ+1)` with separated powers of two. -/
-theorem legendre_Gamma_plus (ν μ : ℂ) :
+theorem Gamma_add_add_one_eq_duplication (ν μ : ℂ) :
     Gamma (ν+μ+1) = Gamma ((ν+μ+1)/2)*Gamma ((ν+μ+2)/2)*(2^ν*2^μ)/(Real.sqrt π:ℂ) := by
-  rw [legendre_duplication, cpow_add _ _ two_ne_zero]
+  rw [Gamma_add_one_eq_duplication, cpow_add _ _ two_ne_zero]
 
 /-- Duplication for `Γ(ν-μ+1)` with separated powers of two. -/
-theorem legendre_Gamma_minus (ν μ : ℂ) :
+theorem Gamma_sub_add_one_eq_duplication (ν μ : ℂ) :
     Gamma (ν-μ+1) = Gamma ((ν-μ+1)/2)*Gamma ((ν-μ+2)/2)*(2^ν*((2:ℂ)^μ)⁻¹)/(Real.sqrt π:ℂ) := by
-  rw [legendre_duplication, cpow_sub _ _ two_ne_zero, div_eq_mul_inv (2^ν)]
+  rw [Gamma_add_one_eq_duplication, cpow_sub _ _ two_ne_zero, div_eq_mul_inv (2^ν)]
 
 /-- Reciprocal duplication for `Γ(μ-ν)`. -/
-theorem legendre_recip_Gamma_sub (ν μ : ℂ) :
+theorem inv_Gamma_sub_eq_duplication (ν μ : ℂ) :
     (Gamma (μ-ν))⁻¹ = (Gamma ((μ-ν)/2))⁻¹*(Gamma
         ((1-ν+μ)/2))⁻¹*(2*2^ν*((2:ℂ)^μ)⁻¹)*(Real.sqrt π:ℂ) := by
-  have h := legendre_recip_duplication (μ-ν-1)
+  have h := inv_Gamma_add_one_eq_duplication (μ-ν-1)
   rw [show μ-ν-1+1 = μ-ν by ring,
     show (μ-ν-1+2)/2 = (1-ν+μ)/2 by ring] at h
   rw [h, show -(μ-ν-1) = 1+ν-μ by ring, cpow_sub _ _ two_ne_zero,
@@ -330,15 +321,15 @@ theorem legendre_Gamma_half_ne_zero_neg {ν μ : ℂ} (h : LegendreQRegular ν (
   simpa only [← sub_eq_add_neg] using legendre_Gamma_half_ne_zero h
 
 /-- Shared reflection data for the even and odd Ferrers coefficients. -/
-theorem legendre_reflections (ν μ : ℂ) :
+theorem pi_mul_inv_Gamma_mul_inv_Gamma_reflections (ν μ : ℂ) :
     π*((Gamma ((1-ν-μ)/2))⁻¹*(Gamma ((ν+μ+1)/2))⁻¹) = cos ((ν+μ)*π/2) ∧
     π*((Gamma (-(ν+μ)/2))⁻¹*(Gamma ((ν+μ+2)/2))⁻¹) = -sin ((ν+μ)*π/2) ∧
     π*((Gamma ((1-ν+μ)/2))⁻¹*(Gamma ((ν-μ+1)/2))⁻¹) = cos ((ν-μ)*π/2) ∧
     π*((Gamma ((μ-ν)/2))⁻¹*(Gamma ((ν-μ+2)/2))⁻¹) = -sin ((ν-μ)*π/2) := by
-  have e1 := legendre_reflection_even (ν+μ)
-  have o1 := legendre_reflection_odd (ν+μ)
-  have e2 := legendre_reflection_even (ν-μ)
-  have o2 := legendre_reflection_odd (ν-μ)
+  have e1 := pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos (ν+μ)
+  have o1 := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (ν+μ)
+  have e2 := pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos (ν-μ)
+  have o2 := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (ν-μ)
   rw [show (1-(ν+μ))/2 = (1-ν-μ)/2 by ring] at e1
   rw [show (1-(ν-μ))/2 = (1-ν+μ)/2 by ring] at e2
   rw [show -(ν-μ)/2 = (μ-ν)/2 by ring] at o2
@@ -349,7 +340,7 @@ theorem legendre_reflection_recip {ν μ : ℂ} (h : LegendreQRegular ν μ) :
     (Gamma ((1-ν-μ)/2))⁻¹ = cos ((ν+μ)*π/2)*Gamma ((ν+μ+1)/2)/π ∧
     (Gamma (-(ν+μ)/2))⁻¹ = -sin ((ν+μ)*π/2)*Gamma ((ν+μ+2)/2)/π := by
   obtain ⟨hg1, hg2⟩ := legendre_Gamma_half_ne_zero h
-  obtain ⟨e1, o1, -, -⟩ := legendre_reflections ν μ
+  obtain ⟨e1, o1, -, -⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   constructor
   · rw [← e1]; field_simp
@@ -360,37 +351,19 @@ theorem legendre_reflection_recip_neg {ν μ : ℂ} (h : LegendreQRegular ν (-�
     (Gamma ((1-ν+μ)/2))⁻¹ = cos ((ν-μ)*π/2)*Gamma ((ν-μ+1)/2)/π ∧
     (Gamma ((μ-ν)/2))⁻¹ = -sin ((ν-μ)*π/2)*Gamma ((ν-μ+2)/2)/π := by
   obtain ⟨hh1, hh2⟩ := legendre_Gamma_half_ne_zero_neg h
-  obtain ⟨-, -, e2, o2⟩ := legendre_reflections ν μ
+  obtain ⟨-, -, e2, o2⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   constructor
   · rw [← e2]; field_simp
   · rw [← o2]; field_simp
 
 /-- `sin(zπ) = 2 sin(zπ/2) cos(zπ/2)`. -/
-theorem legendre_sin_two_mul_half (z : ℂ) : sin (z*π) = 2*sin (z*π/2)*cos (z*π/2) := by
+theorem sin_mul_pi_eq_two_mul_sin_mul_cos_half (z : ℂ) : sin (z*π) = 2*sin (z*π/2)*cos (z*π/2) := by
   rw [← sin_two_mul]; ring_nf
 
 /-- `cos(zπ) = 2 cos²(zπ/2) - 1`. -/
-theorem legendre_cos_two_mul_half (z : ℂ) : cos (z*π) = 2*cos (z*π/2)^2-1 := by
+theorem cos_mul_pi_eq_two_mul_cos_half_sq_sub_one (z : ℂ) : cos (z*π) = 2*cos (z*π/2)^2-1 := by
   rw [← cos_two_mul]; ring_nf
-
-/-- `sin(z-mπ) = (-1)^m sin z` for complex `z`. -/
-theorem legendre_sin_sub_nat_mul_pi (z : ℂ) (m : ℕ) : sin (z-m*π) = (-1)^m*sin z := by
-  have hs : sin ((m:ℂ)*π) = 0 := by
-    rw [show (m:ℂ)*π = ((m*π:ℝ):ℂ) by push_cast; ring, ← ofReal_sin, Real.sin_nat_mul_pi]; simp
-  have hc : cos ((m:ℂ)*π) = (-1)^m := by
-    rw [show (m:ℂ)*π = ((m*π:ℝ):ℂ) by push_cast; ring, ← ofReal_cos,
-                                        Real.cos_nat_mul_pi]; push_cast; rfl
-  rw [sin_sub, hs, hc]; ring
-
-/-- `cos(z-mπ) = (-1)^m cos z` for complex `z`. -/
-theorem legendre_cos_sub_nat_mul_pi (z : ℂ) (m : ℕ) : cos (z-m*π) = (-1)^m*cos z := by
-  have hs : sin ((m:ℂ)*π) = 0 := by
-    rw [show (m:ℂ)*π = ((m*π:ℝ):ℂ) by push_cast; ring, ← ofReal_sin, Real.sin_nat_mul_pi]; simp
-  have hc : cos ((m:ℂ)*π) = (-1)^m := by
-    rw [show (m:ℂ)*π = ((m*π:ℝ):ℂ) by push_cast; ring, ← ofReal_cos,
-                                        Real.cos_nat_mul_pi]; push_cast; rfl
-  rw [cos_sub, hs, hc]; ring
 
 /-- `(1/2)^(-μ) = 2^μ`. -/
 theorem half_cpow_neg (μ : ℂ) : (1/2:ℂ)^(-μ) = 2^μ := by
@@ -445,12 +418,12 @@ theorem ferrersP_eq_quadratic (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1
   simp only [←regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hz,
     ←regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hw] at hq
   have hhalf : Gamma (1/2:ℂ)^2=(π:ℂ) := by
-    rw [legendre_Gamma_one_half, ← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
+    rw [Complex.Gamma_one_half_eq_sqrt, ← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
   have hodd : Gamma (-1/2:ℂ)*Gamma (3/2:ℂ)= -(π:ℂ) := by
     have hh := Gamma_add_one (-1/2:ℂ) (by norm_num)
     rw [show (-1/2:ℂ)+1=1/2 by ring] at hh
     have hm : Gamma (-1/2:ℂ) = -2*Gamma (1/2:ℂ) := by linear_combination 2*hh
-    rw [hm, legendre_Gamma_three_halves, legendre_Gamma_one_half]
+    rw [hm, Gamma_three_halves_eq_sqrt_pi_div_two, Complex.Gamma_one_half_eq_sqrt]
     have hs2 : (Real.sqrt π:ℂ)^2 = π := by rw [← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
     linear_combination -hs2
   rw [hhalf,hodd] at hq
@@ -537,13 +510,13 @@ theorem ferrersQ_hypergeometric {ν μ : ℂ} (h : LegendreQRegular ν μ) (hμ 
     intro h0
     obtain ⟨k, hk⟩ := Complex.sin_eq_zero_iff.mp h0
     exact hμ k (mul_right_cancel₀ (ofReal_ne_zero.mpr Real.pi_ne_zero) hk)
-  obtain ⟨e1, o1, e2, o2⟩ := legendre_reflections ν μ
+  obtain ⟨e1, o1, e2, o2⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have kT : (2:ℂ)^μ*((2:ℂ)^μ)⁻¹ = 1 := mul_inv_cancel₀ (by simp)
   have k1 : Gamma ((ν+μ+1)/2)*(Gamma ((ν+μ+1)/2))⁻¹ = 1 := mul_inv_cancel₀ hg1
   have k2 : Gamma ((ν+μ+2)/2)*(Gamma ((ν+μ+2)/2))⁻¹ = 1 := mul_inv_cancel₀ hg2
   have pyth := sin_sq_add_cos_sq ((ν+μ)*π/2)
   rw [ferrersQ_even_odd, ferrersP_even_odd ν μ hx, ferrersP_neg_even_odd ν μ hx,
-      legendre_Gamma_ratio,
+      Gamma_div_Gamma_eq_duplication,
     cpow_neg, div_mul_eq_mul_div (π:ℂ) (2*sin (μ*π)), eq_div_iff (mul_ne_zero two_ne_zero hs)]
   have hμπ : μ*π = (ν+μ)*π/2 - (ν-μ)*π/2 := by ring
   rw [hμπ, sin_sub, cos_sub]

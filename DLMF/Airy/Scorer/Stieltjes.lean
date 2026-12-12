@@ -370,7 +370,7 @@ local notation "finitePart" => (fun c : ℝ =>
 
 /-- The symmetric Bessel principal value is the negative Cauchy finite part. -/
 lemma principalValue_besselK_eq_neg_finitePart {c : ℝ} (hc : 0 < c) :
-    principalValueIoi (kernel c) c = -finitePart c := by
+    principalValueIoi (kernel c) 0 c = -finitePart c := by
   have hf : IntegrableOn (fun t : ℝ => DLMF.Bessel.besselK (1 / 3) t) (Ioi 0) := by
     simpa only [sub_self, cpow_zero, one_mul] using
       (DLMF.Bessel.besselK_mellin (μ := 1) (ν := 1 / 3) (by norm_num)).1
@@ -489,7 +489,7 @@ namespace DLMF.Airy
 theorem scorerGi_principalValue {x : ℝ} (hx : 0 < x) :
     scorerGi x = 4 * (x : ℂ) ^ 2 / ((3 : ℂ) ^ (3 / 2 : ℂ) * π ^ 2) *
       principalValueIoi (fun t : ℝ => DLMF.Bessel.besselK (1 / 3) t /
-        ((airyZeta x : ℂ) ^ 2 - (t : ℂ) ^ 2)) (airyZeta x) := by
+        ((airyZeta x : ℂ) ^ 2 - (t : ℂ) ^ 2)) 0 (airyZeta x) := by
   rw [ScorerStieltjes.principalValue_besselK_eq_neg_finitePart (airyZeta_pos hx),
     ScorerStieltjes.scorerGi_eq_neg_finitePart hx]
   ring

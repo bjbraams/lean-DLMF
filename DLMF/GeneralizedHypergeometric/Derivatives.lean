@@ -904,7 +904,7 @@ theorem generalizedHypergeometric_3F2_contiguous (a₁ a₂ a₃ b₁ b₂ : ℂ
   set c := fun (x : ℂ) (m : ℕ) => generalizedHypergeometricCoeff {x, a₂, a₃} {b₁, b₂} m with hc
   have hs : ∀ x : ℂ, HasSum (fun n => c x n * w ^ n)
       (generalizedHypergeometric {x, a₂, a₃} {b₁, b₂} w) :=
-    fun x => generalizedHypergeometric_hasSum_disk (by simp) hb hw
+    fun x => hasSum_generalizedHypergeometric_of_norm_lt_one (by simp) hb hw
   set A : ℕ → ℂ := fun n => a₁ * (a₁ + 1) * c (a₁ + 2) n +
     a₁ * (b₁ + b₂ - 3 * a₁ - 2) * c (a₁ + 1) n +
     ((2 * a₁ - b₁) * (2 * a₁ - b₂) + a₁ - a₁ ^ 2) * c a₁ n -

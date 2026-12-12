@@ -881,7 +881,7 @@ theorem tendsto_weierstrassZeta_sub_inv (H : DLMF.Weierstrass.HalfPeriods) :
     Tendsto (fun w => H.weierstrassZeta w - 1 / w) (𝓝 0) (𝓝 0) := by
   have h := (DLMF.Weierstrass.analyticAt_weierstrassZeta_sub H.periodPair
     (zero_mem H.periodPair.lattice)).continuousAt.tendsto
-  have h0 : DLMF.Weierstrass.weierstrassZeta H.periodPair 0 = 0 := by
+  have h0 : H.periodPair.weierstrassZeta 0 = 0 := by
     have := DLMF.Weierstrass.weierstrassZeta_neg H.periodPair 0
     rw [neg_zero] at this
     linear_combination this / 2
@@ -1266,7 +1266,7 @@ theorem eq_weierstrassSigma_mul_symmetricEllipticRF (H : DLMF.Weierstrass.HalfPe
       z + w = s * H.weierstrassSigma z * symmetricEllipticRF (weierstrassSigmaAtIndex H 1 z ^ 2)
         (weierstrassSigmaAtIndex H 2 z ^ 2) (weierstrassSigmaAtIndex H 3 z ^ 2) := by
   simpa only [weierstrassSigmaAtIndex] using
-    WeierstrassSigmaInverse.eq_weierstrassSigma_mul_symmetricEllipticRF_aux H hz
+    WeierstrassSigmaInverse.eq_weierstrassSigma_mul_symmetricEllipticRF_explicit H hz
       (by simpa only [weierstrassSigmaAtIndex] using hσ)
 
 /-! ### §19.25(vii) Hypergeometric function -/

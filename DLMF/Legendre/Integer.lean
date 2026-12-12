@@ -7,6 +7,7 @@ module
 
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import DLMF.Legendre.Basic.Functions
+public import DLMF.Legendre.Basic.AssociatedEquations
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 import DLMF.Legendre.Recurrences
 import DLMF.Legendre.SecondKind
@@ -133,7 +134,7 @@ theorem regularizedGaussHypergeometric_legendreQ (a b : ℂ) {u : ℂ} (hu : u �
 theorem legendreQ_recurrence {ν : ℂ} (hν : ν ≠ 0) {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     (ν + 1) * legendreQ (ν + 1) z - (2 * ν + 1) * z * legendreQ ν z +
       ν * legendreQ (ν - 1) z = 0 := by
-  have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+  have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have hu := recip_sq_mem_cutPlane hz
   set a := (ν + 2) / 2
   set b := (ν + 1) / 2
@@ -193,7 +194,7 @@ theorem regularizedGaussHypergeometric_zero_left (b c : ℂ) {u : ℂ} (hu : u �
 /-- `Q₁(z) = z Q₀(z) - 1` (Temme (8.24)). -/
 theorem legendreQ_one {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     legendreQ 1 z = z * legendreQ 0 z - 1 := by
-  have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+  have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have hu := recip_sq_mem_cutPlane hz
   have hid := regularizedGaussHypergeometric_legendreQ 1 (1 / 2) hu
   rw [show (1 : ℂ) - 1 = 0 by ring, show (1 : ℂ) + 1 / 2 - 1 = 1 / 2 by norm_num,
@@ -229,13 +230,6 @@ noncomputable def legendreQPoly : ℕ → Polynomial ℂ
   | n + 2 => Polynomial.C ((n + 2 : ℂ)⁻¹) *
       (Polynomial.C (2 * n + 3 : ℂ) * Polynomial.X * legendreQPoly (n + 1) -
         Polynomial.C (n + 1 : ℂ) * legendreQPoly n)
-
-/-- `z ∉ (-∞, 1]` implies `z ∉ (-∞, -1]`. -/
-theorem one_add_mem_slitPlane_of_sub_one {z : ℂ} (hz : z - 1 ∈ slitPlane) : 1 + z ∈ slitPlane := by
-  rw [mem_slitPlane_iff] at hz ⊢
-  rcases hz with h | h
-  · left; simp at h ⊢; linarith
-  · right; simpa using h
 
 /-- `Q_n = P_n Q₀ - R_n` with a polynomial `R_n` (Temme (8.25)). -/
 theorem legendreQ_nat (n : ℕ) {z : ℂ} (hz : z - 1 ∈ slitPlane) :
@@ -299,7 +293,8 @@ theorem hasDerivAt_legendreQ_zero {z : ℂ} (hz : z - 1 ∈ slitPlane) :
   have hq : HasDerivAt (fun w : ℂ => (w + 1) / (w - 1)) (((z - 1) - (z + 1)) / (z - 1) ^ 2) z :=
     ((hasDerivAt_id' z).add_const 1).div ((hasDerivAt_id' z).sub_const 1) hz1 |>.congr_deriv
       (by ring)
-  have h := ((hasDerivAt_log (div_mem_slitPlane hz)).comp z hq).const_mul (1 / 2 : ℂ)
+  have h := ((hasDerivAt_log (Complex.add_one_div_sub_one_mem_slitPlane_of_sub_one hz)).comp
+    z hq).const_mul (1 / 2 : ℂ)
   refine h.congr_deriv ?_
   have h3 : (1 - z ^ 2) ≠ 0 := by
     rw [show 1 - z ^ 2 = -((z - 1) * (z + 1)) by ring]; exact neg_ne_zero.mpr (mul_ne_zero hz1 hz2)
@@ -317,7 +312,7 @@ theorem wronskian_legendreP_legendreQ_nat (n : ℕ) {z : ℂ} (hz : z - 1 ∈ sl
     legendreP n z * deriv (legendreQ n) z - deriv (legendreP n) z * legendreQ n z =
       1 / (1 - z ^ 2) := by
   set D : Set ℂ := {w | w - 1 ∈ slitPlane}
-  have hD : IsOpen D := isOpen_sub_one_mem_slitPlane
+  have hD : IsOpen D := Complex.isOpen_setOf_sub_one_mem_slitPlane
   set P := legendreP (n : ℂ)
   set Q := legendreQ (n : ℂ)
   have hPa (w : ℂ) (hw : w ∈ D) : AnalyticAt ℂ P w :=
@@ -347,7 +342,7 @@ theorem wronskian_legendreP_legendreQ_nat (n : ℕ) {z : ℂ} (hz : z - 1 ∈ sl
     linear_combination (-(Q w)) * eP + P w * eQ
   have hconst : ∀ w ∈ D, F w = F 2 := by
     intro w hw
-    exact hD.is_const_of_deriv_eq_zero isPreconnected_sub_one_mem_slitPlane
+    exact hD.is_const_of_deriv_eq_zero Complex.isPreconnected_setOf_sub_one_mem_slitPlane
       (fun v hv => (hFd v hv).differentiableAt.differentiableWithinAt)
       (fun v hv => (hFd v hv).deriv) hw (show (2 : ℂ) - 1 ∈ slitPlane by norm_num)
   -- the polynomial form of `F`

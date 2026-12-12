@@ -314,7 +314,7 @@ theorem tendsto_schlafliQExpression {ν μ z : ℂ} (C : SchlafliQOppositeLobes 
     (hz : z - 1 ∈ slitPlane) :
     Tendsto (fun v => schlafliQExpression v μ C)
       (𝓝[{v : ℂ | ∀ n : ℕ, v ≠ (n : ℂ)}] ν) (𝓝 (olverQ ν μ z)) := by
-  have hc := ((olverQ_entire_degree μ z hz).continuous.tendsto ν).mono_left
+  have hc := ((differentiable_olverQ_degree μ z hz).continuous.tendsto ν).mono_left
     (nhdsWithin_le_nhds (s := {v : ℂ | ∀ n : ℕ, v ≠ (n : ℂ)}))
   refine hc.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with v hvS

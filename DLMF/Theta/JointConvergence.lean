@@ -11,6 +11,7 @@ import Mathlib.Order.Filter.AtTopBot.Interval
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import DLMF.Theta.Basic.Series
 import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Joint theta convergence and the angular heat equation
@@ -36,7 +37,7 @@ private lemma half_theta_exponential_eq (n : ℕ) (z τ : ℂ) :
   rw [jacobiTheta₂_term, ← exp_add]
   congr 1
   push_cast
-  field_simp [DLMF.Elliptic.pi_ne_zero']
+  field_simp [Complex.ofReal_pi_ne_zero]
   ring
 
 /-- Gaussian bounds for the sine and cosine summands, uniformly on amplitude strips. -/
@@ -139,7 +140,7 @@ theorem tendstoLocallyUniformlyOn_jacobiThetaTau_series :
     congr 1
     rw [jacobiTheta₂_term]
     congr 1
-    field_simp [DLMF.Elliptic.pi_ne_zero']
+    field_simp [Complex.ofReal_pi_ne_zero]
     ring
   refine ⟨?_, ?_, ?_, ?_⟩
   · apply hlocal

@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 import DLMF.RiemannTheta.Basic.Convergence
+import DLMFMathlib.LinearAlgebra.Matrix.PositiveDefiniteBound
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
 import Mathlib.MeasureTheory.Integral.Pi

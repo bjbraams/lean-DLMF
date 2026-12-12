@@ -34,7 +34,8 @@ Hastings–McLeod, Ablowitz–Segur, Deift–Zhou, McCoy–Tracy–Wu and Its–
 * `modifiedPainleveII_negInfty`, `modifiedPainleveII_airy`, `modifiedPainleveII_generic`: the
   modified `PII` equation (DLMF 32.11.12–32.11.24).
 * `painleveIII_connection`: the connection formulas for `PIII` (DLMF 32.11.25–32.11.28).
-* `painleveIV_decaying_pcf`, `painleveIV_existsUnique_pcf`: decaying solutions of `PIV`
+* `painleveIV_decaying_parabolicCylinder`, `painleveIV_existsUnique_parabolicCylinder`: decaying
+  solutions of `PIV`
   (DLMF 32.11.29–32.11.30).
 * `painleveIV_noPoles`, `painleveIV_hermiteAsymptotics`, `painleveIV_oscillating`,
   `painleveIV_critical`, `painleveIV_pole`: the behaviour of `w_h` (DLMF 32.11.31–32.11.38).
@@ -350,7 +351,7 @@ theorem painleveIII_connection {ν l : ℝ} (hν : -1 / 2 < ν) (hl : |Real.pi *
 `α = 2ν + 1`, `β = 0`) on a half-line `(x₀, ∞)`, nonvanishing there, with `w(x) → 0` as
 `x → +∞`, is asymptotic to `hU²(-ν - 1/2, √2x)` for a constant `h ≠ 0`. -/
 @[dlmf 32.11.E29, dlmf 32.11.E30, dlmf 32.11.v]
-theorem painleveIV_decaying_pcf {ν : ℝ} {w : ℝ → ℝ} {x₀ : ℝ}
+theorem painleveIV_decaying_parabolicCylinder {ν : ℝ} {w : ℝ → ℝ} {x₀ : ℝ}
     (hw : IsRealODE2SolutionOn (realPainleveIVRhs (2 * ν + 1) 0) w (Ioi x₀))
     (hw0 : ∀ x ∈ Ioi x₀, w x ≠ 0) (h0 : Tendsto w atTop (𝓝 0)) :
     ∃ h : ℝ, h ≠ 0 ∧ w ~[atTop] fun x => h * (parabolicCylinderU (-(ν : ℂ) - 1 / 2) ((Real.sqrt 2
@@ -361,7 +362,7 @@ theorem painleveIV_decaying_pcf {ν : ℝ} {w : ℝ → ℝ} {x₀ : ℝ}
 asymptotic to `hU²(-ν - 1/2, √2x)` as `x → +∞` (two such solutions agree on the common
 half-line). -/
 @[dlmf 32.11.v]
-theorem painleveIV_existsUnique_pcf {ν h : ℝ} (hh : h ≠ 0) :
+theorem painleveIV_existsUnique_parabolicCylinder {ν h : ℝ} (hh : h ≠ 0) :
     (∃ (w : ℝ → ℝ) (x₀ : ℝ), IsRealODE2SolutionOn (realPainleveIVRhs (2 * ν + 1) 0) w (Ioi x₀) ∧
       (∀ x ∈ Ioi x₀, w x ≠ 0) ∧ w ~[atTop] fun x => h *
           (parabolicCylinderU (-(ν : ℂ) - 1 / 2) ((Real.sqrt 2

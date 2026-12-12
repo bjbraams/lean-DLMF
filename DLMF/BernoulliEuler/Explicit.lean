@@ -28,8 +28,9 @@ polynomials as finite double sums of powers. The formula 24.6.1 lives in
 * `eulerNumber_two_mul_eq_explicit₄`, `eulerNumber_two_mul_eq_explicit₅`,
   `eulerNumber_two_mul_eq_explicit₆`: DLMF 24.6.4–24.6.6.
 * `bernoulliPolyB_eq_explicit`, `eulerPolyE_eq_explicit`: DLMF 24.6.7, 24.6.8 (complex `x`).
-* `bernoulli_eq_explicit₉`, `eulerNumber_eq_explicit₁₀`, `bernoulli_eq_explicit₁₁`,
-  `eulerNumber_two_mul_eq_explicit₁₂`: DLMF 24.6.9–24.6.12.
+* `bernoulli_eq_explicit₉`, `eulerNumber_eq_sum_choose_sum_alternating_odd_pow`,
+  `bernoulli_eq_sum_choose_sum_alternating_pow`,
+  `eulerNumber_two_mul_eq_sum_inv_two_pow_sum_choose`: DLMF 24.6.9–24.6.12.
 
 ## Implementation notes
 
@@ -615,7 +616,7 @@ theorem eulerPolyE_eq_explicit (n : ℕ) (x : ℂ) :
 /-- **DLMF 24.6.10**: `Eₙ = 2⁻ⁿ ∑_{k=1}^{n+1} (n+1 choose k) ∑_{j=0}^{k-1} (-1)ʲ (2j+1)ⁿ`, all
 `n ≥ 0`. -/
 @[dlmf 24.6.E10]
-theorem eulerNumber_eq_explicit₁₀ (n : ℕ) :
+theorem eulerNumber_eq_sum_choose_sum_alternating_odd_pow (n : ℕ) :
     eulerNumber n = 1 / (2 : ℚ) ^ n * ∑ k ∈ Icc 1 (n + 1), ((n + 1).choose k : ℚ) *
       ∑ j ∈ range k, (-1 : ℚ) ^ j * (2 * (j : ℚ) + 1) ^ n := by
   have h := eulerPolyE_eq_explicit n (1 / 2)
@@ -636,7 +637,7 @@ theorem eulerNumber_eq_explicit₁₀ (n : ℕ) :
 /-- **DLMF 24.6.11**: `Bₙ = n/(2ⁿ(2ⁿ-1)) ∑_{k=1}^{n} ∑_{j=0}^{k-1} (-1)^{j+1} (n choose k) j^{n-1}`,
 `n ≥ 1`. -/
 @[dlmf 24.6.E11]
-theorem bernoulli_eq_explicit₁₁ {n : ℕ} (hn : 1 ≤ n) :
+theorem bernoulli_eq_sum_choose_sum_alternating_pow {n : ℕ} (hn : 1 ≤ n) :
     bernoulli n = n / (2 ^ n * (2 ^ n - 1)) * ∑ k ∈ Icc 1 n, ∑ j ∈ range k,
       (-1 : ℚ) ^ (j + 1) * (n.choose k : ℚ) * (j : ℚ) ^ (n - 1) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -674,7 +675,7 @@ theorem bernoulli_eq_explicit₁₁ {n : ℕ} (hn : 1 ≤ n) :
 /-- **DLMF 24.6.12**: `E₂ₙ = ∑_{k=0}^{2n} 2⁻ᵏ ∑_{j=0}^{k} (-1)ʲ (k choose j)(1+2j)^{2n}`, all
 `n ≥ 0`. -/
 @[dlmf 24.6.E12]
-theorem eulerNumber_two_mul_eq_explicit₁₂ (n : ℕ) :
+theorem eulerNumber_two_mul_eq_sum_inv_two_pow_sum_choose (n : ℕ) :
     eulerNumber (2 * n) = ∑ k ∈ range (2 * n + 1), 1 / (2 : ℚ) ^ k *
       ∑ j ∈ range (k + 1), (-1 : ℚ) ^ j * (k.choose j : ℚ) * (1 + 2 * (j : ℚ)) ^ (2 * n) := by
   have h := eulerPolyE_eq_newton_series (2 * n) (1 / 2)

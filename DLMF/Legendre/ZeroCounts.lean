@@ -559,7 +559,7 @@ theorem ZeroCount.wronskian_ferrersP_reflect_ferrersP (ν μ : ℂ) {x : ℝ} (h
     (ferrersP_eqOn_even_odd ν μ) hx,
     show 2*sin (ν*π)/(π*(1-x^2:ℂ)) = sin (ν*π)*(2/(π*(1-x^2:ℂ))) by ring]
   congr 1
-  obtain ⟨e1, o1, e2, o2⟩ := legendre_reflections ν μ
+  obtain ⟨e1, o1, e2, o2⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have kT : (2:ℂ)^μ*((2:ℂ)^μ)⁻¹ = 1 := mul_inv_cancel₀ (by simp)
   rw [cpow_neg, show ν*π = (ν+μ)*π/2 + (ν-μ)*π/2 by ring, sin_add]
   generalize (Gamma ((1-ν-μ)/2))⁻¹ = A1 at e1
@@ -590,7 +590,7 @@ theorem ZeroCount.wronskian_ferrersP_reflect_ferrersQ (ν μ : ℂ) (h : Legendr
     show cos (ν*π)/(1-x^2:ℂ) = (π/2*cos (ν*π))*(2/(π*(1-x^2:ℂ))) by field_simp]
   congr 1
   obtain ⟨hg1, hg2⟩ := legendre_Gamma_half_ne_zero h
-  obtain ⟨-, -, e2, o2⟩ := legendre_reflections ν μ
+  obtain ⟨-, -, e2, o2⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have kT : (2:ℂ)^μ*((2:ℂ)^μ)⁻¹ = 1 := mul_inv_cancel₀ (by simp)
   have k1 : Gamma ((ν+μ+1)/2)*(Gamma ((ν+μ+1)/2))⁻¹ = 1 := mul_inv_cancel₀ hg1
   have k2 : Gamma ((ν+μ+2)/2)*(Gamma ((ν+μ+2)/2))⁻¹ = 1 := mul_inv_cancel₀ hg2

@@ -51,7 +51,7 @@ The transformations DLMF 17.9.1–17.9.9, including Sears' transformations, live
 The functions are actual series, with their common convergence regions stated. Terminating
 transformations retain the full natural truncation parameter; no condition on its size is
 imposed. Lower parameters and denominator products are excluded from the `q`-lattice where the
-printed quotients have poles. Watson's terminating transformation is in `DLMF.Bailey`.
+printed quotients have poles. Watson's terminating transformation is in `DLMF.QSeries.Bailey`.
 -/
 
 public noncomputable section

@@ -357,11 +357,11 @@ theorem ScorerPrimitive.tendsto_ofReal :
 
 section
 open Complex
-/-- Unpacking an eventual statement in `airySector α`. -/
+/-- Unpacking an eventual statement in `DLMF.Core.sector α`. -/
 theorem ScorerPrimitive.exists_of_eventually_sector {α : ℝ} {p : ℂ → Prop}
-    (h : ∀ᶠ z in airySector α, p z) :
+    (h : ∀ᶠ z in DLMF.Core.sector α, p z) :
     ∃ R : ℝ, ∀ z : ℂ, R ≤ ‖z‖ → z ≠ 0 → |arg z| ≤ α → p z := by
-  rw [airySector, DLMF.Core.sector, eventually_inf_principal] at h
+  rw [DLMF.Core.sector_def, eventually_inf_principal] at h
   obtain ⟨t, ht, hsub⟩ := h
   obtain ⟨R, hR⟩ := mem_atTop_sets.1 ht
   exact ⟨R, fun z hz hz0 harg => hsub (hR _ hz) ⟨hz0, harg⟩⟩
@@ -466,13 +466,13 @@ private lemma ScorerPrimitive.arc_bound {G G' : ℂ → ℂ} {α : ℝ} (hα0 : 
 
 /-- **Integration of a derivative bound in a sector.** If `G` is holomorphic on the slit plane,
 `G(t) → 0` along the positive axis, and `‖G'(z)‖ ≤ C ‖z‖^{-(m+1)}` for large `z` with
-`|arg z| ≤ α < π`, then `G(z) = O(z^{-m})` in `airySector α`. -/
+`|arg z| ≤ α < π`, then `G(z) = O(z^{-m})` in `DLMF.Core.sector α`. -/
 theorem ScorerPrimitive.isBigO_of_deriv {G G' : ℂ → ℂ} {α : ℝ} (hα0 : 0 ≤ α) (hα : α < π) {m : ℕ}
     (hm : 0 < m)
     (hG : ∀ z ∈ slitPlane, HasDerivAt G (G' z) z)
     (hlim : Tendsto (fun t : ℝ => G t) atTop (𝓝 0)) {R C : ℝ} (hR : 0 < R)
     (hC : ∀ z : ℂ, R ≤ ‖z‖ → |arg z| ≤ α → ‖G' z‖ ≤ C * ‖z‖ ^ (-((m : ℤ) + 1))) :
-    G =O[airySector α] (fun z : ℂ => z ^ (-(m : ℤ))) := by
+    G =O[DLMF.Core.sector α] (fun z : ℂ => z ^ (-(m : ℤ))) := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   have hray : ∀ ρ : ℝ, R ≤ ρ → ‖G ρ‖ ≤ C / m * ρ ^ (-(m : ℤ)) := fun ρ hρ =>
     ScorerPrimitive.ray_bound hα0 hm hG hlim hR hC hρ
@@ -484,8 +484,8 @@ theorem ScorerPrimitive.isBigO_of_deriv {G G' : ℂ → ℂ} {α : ℝ} (hα0 : 
     by_contra hneg
     push Not at hneg
     nlinarith [norm_nonneg (G' R)]
-  have hev : ∀ᶠ z in airySector α, R ≤ ‖z‖ ∧ z ∈ {z : ℂ | z ≠ 0 ∧ |arg z| ≤ α} :=
-    (((tendsto_comap.mono_left inf_le_left : Tendsto (fun z : ℂ => ‖z‖) (airySector α)
+  have hev : ∀ᶠ z in DLMF.Core.sector α, R ≤ ‖z‖ ∧ z ∈ {z : ℂ | z ≠ 0 ∧ |arg z| ≤ α} :=
+    (((tendsto_comap.mono_left inf_le_left : Tendsto (fun z : ℂ => ‖z‖) (DLMF.Core.sector α)
         atTop)).eventually
       (eventually_ge_atTop R)).and
       (mem_inf_of_right (mem_principal_self _))
@@ -587,7 +587,7 @@ private lemma ScorerPrimitive.term_neg (k : ℕ) {z : ℂ} (hz0 : z ≠ 0) :
 as `z → ∞` in `|arg z| ≤ 2π/3 - δ`, with remainder `O(z^{-3N-3})` (DLMF 9.12.31). -/
 @[dlmf 9.12.E31]
 theorem scorerHi_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N : ℕ) :
-    IsBigO (airySector (2 * π / 3 - δ))
+    IsBigO (DLMF.Core.sector (2 * π / 3 - δ))
       (fun z => primitive (fun t => scorerHi (-t)) z - Complex.log z / π -
         (2 * (Real.eulerMascheroniConstant : ℂ) + Complex.log 3) / (3 * π) -
         (∑ k ∈ Finset.range N, (-1 : ℂ) ^ k *
@@ -628,7 +628,8 @@ theorem scorerHi_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 *
     simpa using h1.sub h2
   -- the derivative bound from 9.12.27 with `N + 1` terms
   have hasy := ScorerExpansions.scorerHi_isBigO (α := α) (by linarith) (by linarith) (N + 1)
-  have htend : Tendsto (fun w : ℂ => -w) (airySector α) (comap (fun z : ℂ => -z) (airySector α)) :=
+  have htend : Tendsto (fun w : ℂ => -w) (DLMF.Core.sector α)
+      (comap (fun z : ℂ => -z) (DLMF.Core.sector α)) :=
     tendsto_comap_iff.2 (by simpa [Function.comp] using tendsto_id)
   obtain ⟨C, hCe⟩ := (hasy.comp_tendsto htend).bound
   obtain ⟨R, hR⟩ := ScorerPrimitive.exists_of_eventually_sector hCe
@@ -736,7 +737,7 @@ theorem ScorerPrimitive.primitive_scorerGi (z : ℂ) :
 theorem ScorerPrimitive.rotation_isBigO {ε : ℝ} (hε : ε = 1 ∨ ε = -1) {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < π / 3)
     (N : ℕ) :
-    IsBigO (airySector (π / 3 - δ))
+    IsBigO (DLMF.Core.sector (π / 3 - δ))
       (fun z => (fun w => primitive (fun t => scorerHi (-t)) w - log w / π -
         (2 * (Real.eulerMascheroniConstant : ℂ) + log 3) / (3 * π) -
         (∑ k ∈ Finset.range N, (-1 : ℂ) ^ k *
@@ -751,13 +752,14 @@ theorem ScorerPrimitive.rotation_isBigO {ε : ℝ} (hε : ε = 1 ∨ ε = -1) {�
     intro z hz
     have := abs_add_le (arg z) (ε * (π / 3))
     linarith
-  have ht : Tendsto (fun z : ℂ => z * exp (((ε * (π / 3) : ℝ) : ℂ) * I)) (airySector (π / 3 - δ))
-      (airySector (2 * π / 3 - δ)) := by
+  have ht : Tendsto (fun z : ℂ => z * exp (((ε * (π / 3) : ℝ) : ℂ) * I))
+      (DLMF.Core.sector (π / 3 - δ))
+      (DLMF.Core.sector (2 * π / 3 - δ)) := by
     have := ScorerTwoScale.tendsto (α := π / 3 - δ) (β := 2 * π / 3 - δ) (c := ε * (π / 3))
       (S := univ) (fun z _ _ hz => hbd z hz) (by linarith)
     simpa using this
   refine (hE.comp_tendsto ht).trans ?_
-  have hA : ∀ᶠ z in airySector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
+  have hA : ∀ᶠ z in DLMF.Core.sector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
     mem_inf_of_right (mem_principal_self _)
   refine IsBigO.of_bound 1 ?_
   filter_upwards [hA] with z ⟨hz0, harg⟩
@@ -795,7 +797,7 @@ theorem ScorerPrimitive.rotation_sum {ε : ℝ} (hε : ε = 1 ∨ ε = -1) {z : 
 `z → ∞` in `|arg z| ≤ π/3 - δ`, with remainder `O(z^{-3N-3})` (DLMF 9.12.30). -/
 @[dlmf 9.12.E30]
 theorem scorerGi_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : ℕ) :
-    IsBigO (airySector (π / 3 - δ))
+    IsBigO (DLMF.Core.sector (π / 3 - δ))
       (fun z => primitive (fun t => scorerGi t) z - log z / π -
         (2 * (Real.eulerMascheroniConstant : ℂ) + log 3) / (3 * π) -
         (∑ k ∈ Finset.range N, -(1 : ℂ) *
@@ -805,7 +807,7 @@ theorem scorerGi_primitive_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π 
   have h1 := ScorerPrimitive.rotation_isBigO (Or.inl rfl) hδ hδ' N
   have h2 := ScorerPrimitive.rotation_isBigO (Or.inr rfl) hδ hδ' N
   refine ((h1.add h2).const_mul_left (1 / 2 : ℂ)).congr' ?_ EventuallyEq.rfl
-  have hA : ∀ᶠ z in airySector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
+  have hA : ∀ᶠ z in DLMF.Core.sector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
     mem_inf_of_right (mem_principal_self _)
   filter_upwards [hA] with z ⟨hz0, harg⟩
   have hb := abs_le.mp harg

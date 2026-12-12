@@ -213,9 +213,9 @@ theorem hasDerivAt_fresnel_sqrt {x : ℝ} (hx : 0 < x) :
     have : (π : ℂ) ≠ 0 := ofReal_ne_zero.2 Real.pi_ne_zero
     field_simp
   constructor
-  · have := (hasDerivAt_fresnelC_complex _).comp x hw
+  · have := (hasDerivAt_fresnelC _).comp x hw
     rwa [hw2] at this
-  · have := (hasDerivAt_fresnelS_complex _).comp x hw
+  · have := (hasDerivAt_fresnelS _).comp x hw
     rwa [hw2] at this
 
 /-- `sin(π/2) = 1` in complex form. -/
@@ -240,7 +240,7 @@ theorem hasDerivAt_angerHalfDefectF {x : ℝ} (hx : 0 < x) :
     HasDerivAt angerHalfDefectF (angerHalfDefectG x) x := by
   have hs := hasDerivAt_sqrt_mul (π / 2) (by positivity) hx
   simp only [show ∀ y : ℝ, π / 2 * y = π * y / 2 from fun y => by ring] at hs
-  have ha := (angerJ_entire (1 / 2) (x : ℂ)).hasDerivAt.comp_ofReal
+  have ha := (differentiable_angerJ (1 / 2) (x : ℂ)).hasDerivAt.comp_ofReal
   obtain ⟨hC, hS⟩ := hasDerivAt_fresnel_sqrt hx
   have hsin := (Complex.hasDerivAt_sin (x : ℂ)).comp_ofReal
   have hcos := (Complex.hasDerivAt_cos (x : ℂ)).comp_ofReal
@@ -269,7 +269,7 @@ theorem hasDerivAt_angerHalfDefectG {x : ℝ} (hx : 0 < x) :
     HasDerivAt angerHalfDefectG (-angerHalfDefectF x) x := by
   have hs := hasDerivAt_sqrt_mul (π / 2) (by positivity) hx
   simp only [show ∀ y : ℝ, π / 2 * y = π * y / 2 from fun y => by ring] at hs
-  have ha := (angerJ_entire (-1 / 2) (x : ℂ)).hasDerivAt.comp_ofReal
+  have ha := (differentiable_angerJ (-1 / 2) (x : ℂ)).hasDerivAt.comp_ofReal
   obtain ⟨hC, hS⟩ := hasDerivAt_fresnel_sqrt hx
   have hsin := (Complex.hasDerivAt_sin (x : ℂ)).comp_ofReal
   have hcos := (Complex.hasDerivAt_cos (x : ℂ)).comp_ofReal
@@ -298,11 +298,11 @@ theorem hasDerivAt_angerHalfDefectG {x : ℝ} (hx : 0 < x) :
 /-- Continuity of the defect `F`. -/
 theorem continuous_angerHalfDefectF : Continuous angerHalfDefectF := by
   have h1 : Continuous fun x : ℝ => angerJ (1 / 2) x :=
-      (angerJ_entire _).continuous.comp continuous_ofReal
+      (differentiable_angerJ _).continuous.comp continuous_ofReal
   have hw : Continuous fun x : ℝ => ((Real.sqrt (2 * x / π) : ℝ) : ℂ) :=
     continuous_ofReal.comp (by fun_prop)
-  have hC := fresnelC_entire.continuous.comp hw
-  have hS := fresnelS_entire.continuous.comp hw
+  have hC := differentiable_fresnelC.continuous.comp hw
+  have hS := differentiable_fresnelS.continuous.comp hw
   unfold angerHalfDefectF angerFresnelPlus angerFresnelMinus
   exact ((continuous_ofReal.comp (by fun_prop)).mul h1).sub
     (((hC.add hS).mul (by fun_prop)).add ((hC.sub hS).mul (by fun_prop)))
@@ -310,11 +310,11 @@ theorem continuous_angerHalfDefectF : Continuous angerHalfDefectF := by
 /-- Continuity of the defect `G`. -/
 theorem continuous_angerHalfDefectG : Continuous angerHalfDefectG := by
   have h1 : Continuous fun x : ℝ => angerJ (-1 / 2) x :=
-    (angerJ_entire _).continuous.comp continuous_ofReal
+    (differentiable_angerJ _).continuous.comp continuous_ofReal
   have hw : Continuous fun x : ℝ => ((Real.sqrt (2 * x / π) : ℝ) : ℂ) :=
     continuous_ofReal.comp (by fun_prop)
-  have hC := fresnelC_entire.continuous.comp hw
-  have hS := fresnelS_entire.continuous.comp hw
+  have hC := differentiable_fresnelC.continuous.comp hw
+  have hS := differentiable_fresnelS.continuous.comp hw
   unfold angerHalfDefectG angerFresnelPlus angerFresnelMinus
   exact ((continuous_ofReal.comp (by fun_prop)).mul h1).sub
     (((hC.add hS).mul (by fun_prop)).sub ((hC.sub hS).mul (by fun_prop)))
@@ -410,10 +410,10 @@ theorem differentiableOn_angerHalf_rhs (A B : ℂ → ℂ) (hA : Differentiable 
     DifferentiableAt.cpow (by fun_prop) (differentiableAt_const _) h2
   have hP : DifferentiableAt ℂ (fun z : ℂ => angerFresnelPlus ((2 * z / π) ^ (1 / 2:ℂ))) z := by
     unfold angerFresnelPlus
-    exact ((fresnelC_entire _).comp z hc2).add ((fresnelS_entire _).comp z hc2)
+    exact ((differentiable_fresnelC _).comp z hc2).add ((differentiable_fresnelS _).comp z hc2)
   have hM : DifferentiableAt ℂ (fun z : ℂ => angerFresnelMinus ((2 * z / π) ^ (1 / 2:ℂ))) z := by
     unfold angerFresnelMinus
-    exact ((fresnelC_entire _).comp z hc2).sub ((fresnelS_entire _).comp z hc2)
+    exact ((differentiable_fresnelC _).comp z hc2).sub ((differentiable_fresnelS _).comp z hc2)
   exact (hc1.mul ((hP.mul (hA z)).sub (hM.mul (hB z)))).differentiableWithinAt
 
 /-- The slit plane is preconnected. -/
@@ -428,7 +428,7 @@ theorem angerJ_neg_one_half_eq_fresnel {z : ℂ} (hz : z ∈ slitPlane) :
     angerJ (-1/2) z = (π*z/2)^(-1/2:ℂ)*(angerFresnelPlus ((2*z/π)^(1/2:ℂ))*cos z-angerFresnelMinus
         ((2 * z / π) ^ (1 / 2:ℂ)) * sin z) := by
   have hf : AnalyticOnNhd ℂ (angerJ (-1 / 2)) slitPlane :=
-    (analyticOnNhd_univ_iff_differentiable.2 (angerJ_entire _)).mono (subset_univ _)
+    (analyticOnNhd_univ_iff_differentiable.2 (differentiable_angerJ _)).mono (subset_univ _)
   have hg := (differentiableOn_angerHalf_rhs cos sin differentiable_cos
       differentiable_sin).analyticOnNhd
     isOpen_slitPlane
@@ -452,7 +452,7 @@ theorem angerJ_one_half_eq_fresnel {z : ℂ} (hz : z ∈ slitPlane) :
     angerJ (1/2) z = (π*z/2)^(-1/2:ℂ)*(angerFresnelPlus ((2*z/π)^(1/2:ℂ))*sin z+angerFresnelMinus
         ((2 * z / π) ^ (1 / 2:ℂ)) * cos z) := by
   have hf : AnalyticOnNhd ℂ (angerJ (1 / 2)) slitPlane :=
-    (analyticOnNhd_univ_iff_differentiable.2 (angerJ_entire _)).mono (subset_univ _)
+    (analyticOnNhd_univ_iff_differentiable.2 (differentiable_angerJ _)).mono (subset_univ _)
   have hg := (differentiableOn_angerHalf_rhs sin (fun z => -cos z) differentiable_sin
     differentiable_cos.neg).analyticOnNhd isOpen_slitPlane
   have key := hf.eqOn_of_preconnected_of_frequently_eq hg isPreconnected_slitPlane'

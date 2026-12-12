@@ -27,6 +27,7 @@ import DLMF.Hypergeometric.ArgumentContinuation
 import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Ferrers integral representations
@@ -163,7 +164,7 @@ theorem MehlerDirichlet.substitution_point (ν μ : ℂ) {θ s : ℝ} (hs0 : 0 <
     have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   have hF := sin_sq_cos_quotient (ν+1) (x := s/2) (by rw [abs_of_pos (by linarith)]; linarith)
   rw [show (1:ℂ) - (ν+1) = -ν by ring, ← hc2] at hF
-  rw [hz, regularizedGaussHypergeometricFun_eq_div_Gamma hc12, hF, legendre_Gamma_one_half,
+  rw [hz, regularizedGaussHypergeometricFun_eq_div_Gamma hc12, hF, Complex.Gamma_one_half_eq_sqrt,
     show (1 - (MehlerDirichlet.substitution θ s : ℂ)) =
         ((1 - MehlerDirichlet.substitution θ s : ℝ):ℂ) by rw [ofReal_sub, ofReal_one], hmd1,
     Complex.ofReal_cpow_eq_exp (div_pos hB hD),
@@ -403,7 +404,7 @@ theorem associatedP_fourier_integral (ν : ℂ) (m : ℕ) {x : ℝ} (hx : 1 < x)
     induction k with
     | zero =>
       refine ⟨by rw [Nat.cast_zero, h0 ν]; simp [pochhammer], ?_⟩
-      have h7 := associatedP_recurrence_7 ν 0 hx1
+      have h7 := associatedP_order_degree_recurrence ν 0 hx1
       have hL : LaplaceIntegrals.fourierMoment (ν+1) x 0 = x *
           LaplaceIntegrals.fourierMoment ν x 0 + s * LaplaceIntegrals.fourierMoment ν x 1 := by
         simp only [LaplaceIntegrals.fourierMoment, CharP.cast_eq_zero, zero_mul, Real.cos_zero,
@@ -427,7 +428,7 @@ theorem associatedP_fourier_integral (ν : ℂ) (m : ℕ) {x : ℝ} (hx : 1 < x)
       linear_combination h7
     | succ k ih =>
       refine ⟨ih.2, ?_⟩
-      have h6 := associatedP_recurrence_6 ν (k:ℂ) hx1
+      have h6 := associatedP_order_recurrence ν (k:ℂ) hx1
       have hr := LaplaceIntegrals.fourierMoment_recurrence ν hx k
       rw [show (k:ℂ)+1 = ((k+1:ℕ):ℂ) by push_cast; ring, ih.2,
         show (k:ℂ)+2 = ((k+1+1:ℕ):ℂ) by push_cast; ring, ih.1] at h6
@@ -510,7 +511,7 @@ theorem olverQ_nat_finite_integral (n m : ℕ) {x : ℝ} (hx : 1 < x) :
     induction m with
     | zero =>
       refine ⟨by simpa using h0 n, ?_⟩
-      have h7 := olverQ_recurrence_7 (n:ℂ) 0 hx1
+      have h7 := olverQ_order_degree_recurrence (n:ℂ) 0 hx1
       have h1 := LaplaceIntegrals.finiteMoment_one x n
       rw [hb1, zero_add, h0 n, show (n:ℂ)+1 = ((n+1:ℕ):ℂ) by push_cast; ring, h0 (n+1)] at h7
       apply mul_left_cancel₀ hs
@@ -525,7 +526,7 @@ theorem olverQ_nat_finite_integral (n m : ℕ) {x : ℝ} (hx : 1 < x) :
       linear_combination -h7 - e - h1/(n.factorial:ℂ)
     | succ k ih =>
       refine ⟨ih.2, ?_⟩
-      have h6 := olverQ_recurrence_6 (n:ℂ) (k:ℂ) hx1
+      have h6 := olverQ_order_recurrence (n:ℂ) (k:ℂ) hx1
       have hr := LaplaceIntegrals.finiteMoment_order hx n k
       rw [show (k:ℂ)+1 = ((k+1:ℕ):ℂ) by push_cast; ring, ih.2,
         show (k:ℂ)+2 = ((k+1+1:ℕ):ℂ) by push_cast; ring, ih.1] at h6
@@ -579,7 +580,7 @@ theorem olverQ_nat_interval_integral (n m : ℕ) {x : ℝ} (hx : 1 < x) :
     induction m with
     | zero =>
       refine ⟨by rw [Nat.cast_zero, h0 n, hC]; simp; ring, ?_⟩
-      have h7 := olverQ_recurrence_7 (n:ℂ) 0 hx1
+      have h7 := olverQ_order_degree_recurrence (n:ℂ) 0 hx1
       have hb := LaplaceIntegrals.intervalMoment_diagonal hx n
       rw [hb1, zero_add, h0 n, show (n:ℂ)+1 = ((n+1:ℕ):ℂ) by push_cast; ring, h0 (n+1)] at h7
       apply mul_left_cancel₀ hs
@@ -601,7 +602,7 @@ theorem olverQ_nat_interval_integral (n m : ℕ) {x : ℝ} (hx : 1 < x) :
       linear_combination -h7 - e - C/2*hb - C*(LaplaceIntegrals.intervalMoment x n (n+2):ℂ)*hss
     | succ k ih =>
       refine ⟨ih.2, ?_⟩
-      have h6 := olverQ_recurrence_6 (n:ℂ) (k:ℂ) hx1
+      have h6 := olverQ_order_recurrence (n:ℂ) (k:ℂ) hx1
       have hord := LaplaceIntegrals.intervalMoment_order hx n (n+k+1)
       rw [show (k:ℂ)+1 = ((k+1:ℕ):ℂ) by push_cast; ring, ih.2,
         show (k:ℂ)+2 = ((k+1+1:ℕ):ℂ) by push_cast; ring, ih.1] at h6
@@ -667,7 +668,7 @@ theorem MehlerIntegralBounds.exists_le_norm_associatedP (n m : ℕ) (hmn : m ≤
   have hΓ : Gamma ((m:ℂ)+1) ≠ 0 := Gamma_ne_zero (fun k h => hc k h)
   refine ⟨‖K‖ / ‖Gamma ((m:ℂ)+1)‖, by positivity, fun t ht => ?_⟩
   have hs := LaplaceIntegrals.one_lt_mem ht
-  rw [associatedP_integer_hypergeometric_8 _ m hs]
+  rw [associatedP_nat_order_eq_hypergeometric_shifted _ m hs]
   have h1z : 1 - (1-(t:ℂ))/2 = (((1+t)/2 : ℝ) : ℂ) := by push_cast; ring
   have hz : (1-(t:ℂ))/2 ∈ cutPlane := by
     rw [mem_cutPlane, h1z]; exact ofReal_mem_slitPlane.2 (by linarith)
@@ -706,7 +707,7 @@ theorem MehlerIntegralBounds.tendsto_olverQ_atTop (n m : ℕ) :
     Tendsto (fun x : ℝ => olverQ n m x) atTop (𝓝 0) := by
   have hν : ∀ k : ℕ, (n:ℂ) ≠ -k-3/2 := fun k h => by
     have := congrArg re h; simp at this; linarith
-  refine (legendre_singular_15 (n:ℂ) (m:ℂ) hν).symm.tendsto_nhds ?_
+  refine (olverQ_isEquivalent_atTop (n:ℂ) (m:ℂ) hν).symm.tendsto_nhds ?_
   have h : Tendsto (fun x : ℝ => (Real.sqrt π/Gamma ((n:ℂ)+3/2)) * ((((2*x)^(n+1))⁻¹ : ℝ) : ℂ))
       atTop (𝓝 0) := by
     have := (continuous_ofReal.tendsto 0).comp (tendsto_inv_atTop_zero.comp

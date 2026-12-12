@@ -210,7 +210,7 @@ theorem exists_connection_one {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ))
 theorem tendsto_ordinaryHypergeometric_left_one {a b c : ℂ} (h : 0 < (c - a - b).re) :
     Tendsto (fun x : ℝ => ₂F₁ a b c (x : ℂ)) (𝓝[<] 1) (𝓝 (₂F₁ a b c 1)) := by
   have hs : Summable (gaussHypergeometricCoeff a b c) := by
-    simpa using ordinaryHypergeometric_summable_of_mem_sphere (z := 1) (by simp) h
+    simpa using summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (z := 1) (by simp) h
   have habel := Complex.tendsto_tsum_powerSeries_nhdsWithin_lt hs.hasSum.tendsto_sum_nat
   rw [tendsto_map'_iff, ← ordinaryHypergeometric_one_eq_tsum] at habel
   refine habel.congr fun x => ?_

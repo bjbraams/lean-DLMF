@@ -277,7 +277,7 @@ lemma exists_norm_eightPositiveTerm_le {a c d e f q : ℂ} (hq : ‖q‖ < 1)
       gcongr
       exact hC k
     have hchoose : k.choose 2 ≤ k * k := by
-      have H := choose_two_mul_two_add_self k
+      have H := Nat.choose_two_mul_two_add_self k
       nlinarith
     rw [eightPositiveTerm, ite_eq_left hk, mul_div_assoc, norm_mul]
     calc
@@ -322,7 +322,7 @@ lemma qPsiTerm_natCast_eq_eightPositiveTerm {a r c d e f q : ℂ} (hr : r ^ 2 = 
       mul_ne_zero (qPochhammer_ne_zero_of_le (left_ne_zero_of_mul hroot) hk)
         (qPochhammer_ne_zero_of_le (right_ne_zero_of_mul hroot) hk)
     have hA1 : 1 - a ≠ 0 := sub_ne_zero.mpr (Ne.symm ha1)
-    have hS := DLMF.Bailey.qPochhammer_sqrt_factor (q := q) hr k
+    have hS := DLMF.QSeries.Bailey.qPochhammer_sqrt_factor (q := q) hr k
     have hR : qPochhammer (q * r) q k * qPochhammer (-q * r) q k /
         (qPochhammer r q k * qPochhammer (-r) q k) = (1 - a * q ^ (2 * k)) / (1 - a) :=
       (div_eq_div_iff hrootk hA1).mpr (by linear_combination hS)
@@ -353,7 +353,7 @@ lemma qPsiTerm_natCast_eq_eightPositiveTerm {a r c d e f q : ℂ} (hr : r ^ 2 = 
         _ = _ := by
           rw [hscalar, mul_pow, mul_assoc, ← pow_add]
           congr 1
-          have H := choose_two_mul_two_add_self k
+          have H := Nat.choose_two_mul_two_add_self k
           congr 1
           omega
     have he : qPsiExponent

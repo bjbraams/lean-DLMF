@@ -68,18 +68,6 @@ set_option autoImplicit false
 
 namespace DLMF.OrthogonalPolynomials
 
-namespace IsUnitCircleOP
-
-variable {μ : Measure ℂ} {p : ℕ → ℂ[X]}
-
-variable {μ : Measure ℂ} {p : ℕ → ℂ[X]}
-
-/-- `|a|² = a conj(a)` in `ℂ`. -/
-theorem norm_sq_eq_mul_star (a : ℂ) : (((‖a‖ ^ 2 : ℝ)) : ℂ) = a * star a := by
-  rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
-end IsUnitCircleOP
-
 open IsUnitCircleOP
 
 /-- Szegő's recurrence `φ_{n+1}(z) = z φ_n(z) - conj(α_n) φ_n*(z)` (DLMF 18.33.23). -/
@@ -138,7 +126,7 @@ theorem inverse_szego_recurrence {μ : Measure ℂ} {p : ℕ → ℂ[X]} (h : Is
       C (star (verblunskyCoefficient p n)) * reflectedPolynomial (n + 1) (p (n + 1)) := by
   rw [szego_reflected_recurrence h n]
   conv_rhs => arg 1; rw [szego_recurrence h n]
-  rw [norm_sq_eq_mul_star]
+  rw [Complex.ofReal_pow, ← Complex.mul_conj', ← Complex.star_def]
   simp only [map_sub, map_one, map_mul]
   ring
 
@@ -151,7 +139,7 @@ theorem inverse_reflected_szego_recurrence {μ : Measure ℂ} {p : ℕ → ℂ[X
       reflectedPolynomial (n + 1) (p (n + 1)) + C (verblunskyCoefficient p n) * p (n + 1) := by
   rw [szego_reflected_recurrence h n]
   conv_rhs => arg 2; rw [szego_recurrence h n]
-  rw [norm_sq_eq_mul_star]
+  rw [Complex.ofReal_pow, ← Complex.mul_conj', ← Complex.star_def]
   simp only [map_sub, map_one, map_mul]
   ring
 
@@ -229,7 +217,7 @@ private theorem inverse_monicPolynomial_succ (a : ℕ → ℂ) (n : ℕ) :
       monicPolynomial a (n + 1) + C (star (a n)) *
         reflectedPolynomial (n + 1) (monicPolynomial a (n + 1)) := by
   rw [reflectedPolynomial_monicPolynomial_succ, monicPolynomial_succ, map_sub, map_one,
-    IsUnitCircleOP.norm_sq_eq_mul_star, map_mul]
+    Complex.ofReal_pow, ← Complex.mul_conj', ← Complex.star_def, map_mul]
   ring
 
 /-- Disk contraction inequality for the numerator and denominator of the Szegő recursion. -/
@@ -360,7 +348,7 @@ private theorem bernstein_integ_monomial_top {a : ℕ → ℂ} (ha : ∀ n : ℕ
       rw [Complex.star_def, Complex.inv_def, Complex.normSq_eq_norm_sq, hz']; simp
     change bernsteinDensity a n z • (P.eval z * star (z ^ j)) = z ^ (n - j) / Pstar.eval z
     rw [bernsteinDensity, Complex.real_smul, Complex.ofReal_inv,
-      IsUnitCircleOP.norm_sq_eq_mul_star,
+      Complex.ofReal_pow, ← Complex.mul_conj', ← Complex.star_def,
       star_pow, hstar, inv_pow, show Pstar = reflectedPolynomial n P by rfl,
       reflectedPolynomial_eval_of_norm_eq_one
         (isMonicOfDegree_monicPolynomial a n).natDegree_eq.le hz']
@@ -425,7 +413,7 @@ private def monomialPairing (μ : Measure Circle) (P : ℂ[X]) (j : ℕ) : ℂ :
 
 /-- A point of the circle times its conjugate equals one. -/
 private theorem coe_circle_mul_star (z : Circle) : (z : ℂ) * star (z : ℂ) = 1 := by
-  rw [← IsUnitCircleOP.norm_sq_eq_mul_star]
+  rw [Complex.star_def, Complex.mul_conj']
   simp
 
 /-- Reflection of a polynomial reverses and conjugates its monomial pairings. -/
@@ -622,7 +610,8 @@ private theorem integral_norm_sq_eq_of_moments {μ ν : Measure Circle}
     apply Finset.sum_congr rfl
     intro j hj
     rw [monomialPairing_eq_of_moments h hP (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))]
-  simpa only [← IsUnitCircleOP.norm_sq_eq_mul_star, integral_complex_ofReal, ofReal_inj] using he
+  simpa only [Complex.star_def, Complex.mul_conj', ← Complex.ofReal_pow,
+    integral_complex_ofReal, ofReal_inj] using he
 
 
 /-- Existence of a probability measure making the constructed sequence orthogonal with positive

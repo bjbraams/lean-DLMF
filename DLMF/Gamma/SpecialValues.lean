@@ -227,10 +227,11 @@ theorem trigamma_one_div_two : Gamma.Real.trigamma (1 / 2) = π ^ 2 / 2 := by
 /-- DLMF 5.4.15: `ψ(n + 1/2) = -γ - 2 ln 2 + 2 ∑_{k<n} 1/(2k + 1)`. -/
 @[dlmf 5.4.E15]
 theorem digamma_nat_add_half (n : ℕ) :
-    Gamma.Real.digamma (n + 1 / 2) =
+    _root_.Real.digamma (n + 1 / 2) =
       -Real.eulerMascheroniConstant - 2 * Real.log 2 +
         2 * ∑ k ∈ Finset.range n, (1 / (2 * (k : ℝ) + 1)) := by
-  have h := Gamma.Real.digamma_add_nat (by norm_num : (0 : ℝ) < 1 / 2) n
+  have h := Real.digamma_apply_add_nat
+    (Real.ne_neg_natCast_of_pos (by norm_num : (0 : ℝ) < 1 / 2)) n
   rw [add_comm (1 / 2 : ℝ), Gamma.Real.digamma_one_div_two] at h
   rw [h, Finset.mul_sum]
   congr 1
@@ -560,7 +561,7 @@ theorem tendsto_harmonic_sub_harmonic_mul {q : ℕ} (hq : 0 < q) :
 /-- Complex form of Gauss's digamma theorem:
 `ψ(p/q) + γ = -log q + ∑_{k=1}^{q-1} ω^{-kp} log(1 - ωᵏ)`, `ω = e^{2πi/q}`. -/
 theorem digamma_rat_complex (p q : ℕ) (hp : 0 < p) (hpq : p < q) :
-    ((Gamma.Real.digamma (p / q) + Real.eulerMascheroniConstant : ℝ) : ℂ) =
+    ((_root_.Real.digamma (p / q) + Real.eulerMascheroniConstant : ℝ) : ℂ) =
       -(Real.log q : ℂ) + ∑ k ∈ Icc 1 (q - 1),
         gaussRoot q ^ (k * (q - p)) * Complex.log (1 - gaussRoot q ^ k) := by
   have hq : 0 < q := by omega
@@ -574,9 +575,9 @@ theorem digamma_rat_complex (p q : ℕ) (hp : 0 < p) (hpq : p < q) :
   -- the partial sums
   let T : ℕ → ℂ := fun N => ((∑ n ∈ range N, Gamma.Real.digammaSeriesTerm x n : ℝ) : ℂ)
   have hT1 : Tendsto T atTop
-      (𝓝 ((Gamma.Real.digamma x + Real.eulerMascheroniConstant : ℝ) : ℂ)) := by
+      (𝓝 ((_root_.Real.digamma x + Real.eulerMascheroniConstant : ℝ) : ℂ)) := by
     have hs := (Gamma.Real.summable_digammaSeriesTerm hx).hasSum.tendsto_sum_nat
-    have : Gamma.Real.digamma x + Real.eulerMascheroniConstant = ∑' n,
+    have : _root_.Real.digamma x + Real.eulerMascheroniConstant = ∑' n,
         Gamma.Real.digammaSeriesTerm x n := by
       rw [Gamma.Real.digamma_eq_tsum hx]; ring
     rw [this]
@@ -674,7 +675,7 @@ theorem log_one_sub_gaussRoot_pow_re (q k : ℕ) :
 ∑_{k=1}^{q-1} cos(2πkp/q) ln(2 - 2 cos(2πk/q))` for `0 < p < q`. -/
 @[dlmf 5.4.E19]
 theorem digamma_rat (p q : ℕ) (hp : 0 < p) (hpq : p < q) :
-    Gamma.Real.digamma (p / q) =
+    _root_.Real.digamma (p / q) =
       -Real.eulerMascheroniConstant - Real.log q -
         π / 2 * Real.cot (π * p / q) +
         (1 / 2) * ∑ k ∈ Finset.Icc 1 (q - 1),

@@ -26,8 +26,8 @@ permutation group of the normalized Thomae invariant.
 * `linearGenerator_def`: The defining four linear generators
 * `linearGroup_def`: The generating description of the Thomae linear group
 * `exists_linearGroup_mulEquiv_perm_five`: Conjugating the parameter action by the affine coordinate
-  map gives the full five-coordinate permutation group, Rao–Lakshminarayanan RL-4.12
-* `card_linearGroup`: The Thomae group has order 120, Rao–Lakshminarayanan RL-4.12
+  map gives the full five-coordinate permutation group, Rao–Lakshminarayanan
+* `card_linearGroup`: The Thomae group has order 120, Rao–Lakshminarayanan
 -/
 
 public noncomputable section
@@ -79,7 +79,7 @@ theorem linearGenerator_def : linearGenerator =
       Equiv.arrowCongr (Equiv.swap 3 4) (Equiv.refl ℂ), thomaeEquiv] := rfl
 
 /-- The subgroup of actual parameter transformations,
-Rao–Lakshminarayanan RL-4.12. -/
+Rao–Lakshminarayanan. -/
 @[expose]
 def linearGroup : Subgroup (Equiv.Perm (Fin 5 → ℂ)) :=
   Subgroup.closure (Set.range linearGenerator)
@@ -204,7 +204,7 @@ private theorem thomaeConjugate_mem_linearGroup (σ : Equiv.Perm (Fin 5)) :
   exact hLe (Subgroup.mem_top σ)
 
 /-- Conjugating the parameter action by the affine coordinate map gives the full
-five-coordinate permutation group, Rao–Lakshminarayanan RL-4.12. -/
+five-coordinate permutation group, Rao–Lakshminarayanan. -/
 theorem exists_linearGroup_mulEquiv_perm_five :
     ∃ e : linearGroup ≃* Equiv.Perm (Fin 5),
       ∀ g x, g.val (parameters x) = parameters (x ∘ (e g).symm) := by
@@ -225,7 +225,7 @@ theorem exists_linearGroup_mulEquiv_perm_five :
   have he' : g.val = thomaeConjugatePerm (e g) := congrArg Subtype.val he.symm
   rw [he', thomaeConjugatePerm_apply]
 
-/-- The Thomae group has order 120, Rao–Lakshminarayanan RL-4.12. -/
+/-- The Thomae group has order 120, Rao–Lakshminarayanan. -/
 theorem card_linearGroup : Nat.card linearGroup = 120 := by
   obtain ⟨e, -⟩ := exists_linearGroup_mulEquiv_perm_five
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]

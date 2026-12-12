@@ -317,10 +317,10 @@ private def logDigammaRemainder (x : ℝ) : ℂ :=
 /-- `0 ≤ ln(1+x) - ψ(1+x) ≤ 1/(1+x)` gives `‖ln(1+x) - ψ(1+x)‖ ≤ 1/(1+x)` for `x ≥ 0`. -/
 private lemma norm_logDigammaRemainder_le {x : ℝ} (hx : 0 ≤ x) :
     ‖logDigammaRemainder x‖ ≤ 1 / (1 + x) := by
-  have h := DLMF.Gamma.digamma_ofReal (x := 1 + x) (by linarith)
+  have h := Complex.digamma_ofReal (x := 1 + x)
   push_cast at h
   have he : logDigammaRemainder x =
-      ((Real.log (1 + x) - DLMF.Gamma.Real.digamma (1 + x) : ℝ) : ℂ) := by
+      ((Real.log (1 + x) - Real.digamma (1 + x) : ℝ) : ℂ) := by
     simp only [logDigammaRemainder, h]; push_cast; ring
   rw [he, Complex.norm_real, Real.norm_eq_abs, abs_le]
   obtain ⟨h1, h2⟩ := DLMF.Gamma.digamma_le_log_and (x := 1 + x) (by linarith)

@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bailey
+public import DLMF.QSeries.BaileyIdentities
 public import DLMF.QHypergeometric.Basic.Series
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.QHypergeometric.Convergence
@@ -14,11 +14,12 @@ import DLMF.QSeries.Saalschutz
 import DLMF.QHypergeometric.Basic.ShiftedFactorials
 import DLMF.QSeries.Basic.SeriesProperties
 import DLMF.QSeries.Basic.PochhammerProperties
+import DLMFMathlib.Topology.Separation.PuncturedNhdsNe
 
 /-!
 # Sears' transformation of a terminating balanced `₄φ₃` and its limits (DLMF 17.9)
 
-The terminating very-well-poised `₈φ₇` of Watson's transformation (`DLMF.Bailey`) is symmetric
+The terminating very-well-poised `₈φ₇` of Watson's transformation (`DLMF.QSeries.Bailey`) is symmetric
 in its four free parameters, while the balanced `₄φ₃` it equals singles out a pair of them.
 Comparing two pairings gives Sears' transformations of a terminating balanced `₄φ₃`. Letting
 parameters tend to `0` or `∞` gives the terminating `₃φ₂` and `₂φ₁` transformations of
@@ -55,7 +56,7 @@ public noncomputable section
 
 open Complex Filter Finset
 open scoped Topology
-open DLMF.QSeries DLMF.Bailey
+open DLMF.QSeries DLMF.QSeries.Bailey
 
 namespace DLMF.QHypergeometric
 
@@ -87,17 +88,11 @@ theorem phiSum_def (q : ℂ) (n : ℕ) (x₁ x₂ y₁ y₂ z : ℂ) :
 
 namespace SearsTransformation
 
-/-- Points avoiding a single value form an eventual set in the punctured neighbourhood. -/
-private lemma eventually_ne (a c : ℂ) : ∀ᶠ t in 𝓝[≠] a, t ≠ c := by
-  by_cases h : a = c
-  · subst h; exact self_mem_nhdsWithin
-  · exact nhdsWithin_le_nhds (isOpen_ne.mem_nhds h)
-
 /-- `(tκ;q)_n ≠ 0` for `t` near, but different from, any point. -/
 lemma eventually_qPochhammer_mul_ne_zero {κ q : ℂ} (hκ : κ ≠ 0) (hq : q ≠ 0) (a : ℂ) (n : ℕ) :
     ∀ᶠ t in 𝓝[≠] a, qPochhammer (t * κ) q n ≠ 0 := by
   have h : ∀ᶠ t in 𝓝[≠] a, ∀ i ∈ range n, t ≠ (κ * q ^ i)⁻¹ :=
-    (eventually_all_finset _).mpr fun i _ => eventually_ne a _
+    (eventually_all_finset _).mpr fun i _ => eventually_ne_nhdsNE a _
   filter_upwards [h] with t ht
   rw [qPochhammer_eq_prod, prod_ne_zero_iff]
   intro i hi h0
@@ -115,19 +110,11 @@ lemma eventually_qPochhammer_mul_ne_zero' (κ : ℂ) {q : ℂ} (hq : q ≠ 0) (a
 lemma eventually_qPochhammer_div_ne_zero (κ q a : ℂ) (n : ℕ) :
     ∀ᶠ t in 𝓝[≠] a, qPochhammer (κ / t) q n ≠ 0 := by
   have h : ∀ᶠ t in 𝓝[≠] a, ∀ i ∈ range n, t ≠ κ * q ^ i :=
-    (eventually_all_finset _).mpr fun i _ => eventually_ne a _
-  filter_upwards [h, eventually_ne a 0] with t ht ht0
+    (eventually_all_finset _).mpr fun i _ => eventually_ne_nhdsNE a _
+  filter_upwards [h, eventually_ne_nhdsNE a 0] with t ht ht0
   rw [qPochhammer_eq_prod, prod_ne_zero_iff]
   intro i hi h0
   exact ht i hi (by field_simp at h0; linear_combination h0)
-
-/-- Two functions continuous at `a` that agree on a punctured neighbourhood agree at `a`. -/
-lemma eq_of_eventually_punctured {f g : ℂ → ℂ} {a : ℂ} (hf : ContinuousAt f a)
-    (hg : ContinuousAt g a) (h : ∀ᶠ t in 𝓝[≠] a, f t = g t) : f a = g a := by
-  have h1 : Tendsto f (𝓝[≠] a) (𝓝 (f a)) := hf.tendsto.mono_left nhdsWithin_le_nhds
-  have h2 : Tendsto f (𝓝[≠] a) (𝓝 (g a)) :=
-    (hg.tendsto.mono_left nhdsWithin_le_nhds).congr' (h.mono fun t ht => ht.symm)
-  exact tendsto_nhds_unique h1 h2
 
 /-- `watsonR4` in terms of `searsSum`. -/
 lemma sum_watsonR4 (A b c d e q : ℂ) (n : ℕ) :
@@ -163,7 +150,7 @@ lemma eventually_pairings {b c d e b' c' d' e' q : ℂ} (A₀ : ℂ) (n : ℕ) (
     intro x hx
     filter_upwards [eventually_qPochhammer_mul_ne_zero (div_ne_zero hq hx) hq A₀ n] with A hA
     rwa [mul_div_assoc]
-  filter_upwards [eventually_ne A₀ 0, eventually_qPochhammer_mul_ne_zero hq hq A₀ (n + n),
+  filter_upwards [eventually_ne_nhdsNE A₀ 0, eventually_qPochhammer_mul_ne_zero hq hq A₀ (n + n),
     ev b hb, ev c hc, ev d hd, ev e he, ev b' hb', ev c' hc', ev d' hd', ev e' he',
     eventually_qPochhammer_div_ne_zero (d * e * q⁻¹ ^ n) q A₀ n,
     eventually_qPochhammer_div_ne_zero (d' * e' * q⁻¹ ^ n) q A₀ n]
@@ -266,7 +253,8 @@ theorem searsSum_transformation_second {a b c d e f q : ℂ} (n : ℕ) (hq : q �
     rw [hA₀]; field_simp; linear_combination (-1) * hbal
   have p8 : f / a * (e / a) * Q / A₀ = q * Q / a := by
     rw [hA₀]; field_simp; linear_combination hbal
-  have key := eq_of_eventually_punctured (a := A₀) ?_ ?_ E
+  have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := A₀) ?_ ?_).mp
+      E).eq_of_nhds
   · simp only [sum_watsonR4] at key
     rw [hQ] at key
     simp only [p1, p2, p3, p4, p5, p6, p7, p8] at key
@@ -360,7 +348,8 @@ theorem searsSum_transformation_first {a b c d e f q : ℂ} (n : ℕ) (hq : q �
   have hA0 : A₀ ≠ 0 := by rw [hA₀]; exact div_ne_zero (mul_ne_zero hd he) (mul_ne_zero hc hq)
   have cP : ∀ x : ℂ, ContinuousAt (fun A : ℂ => qPochhammer (A * q / x) q n) A₀ :=
     fun x => (continuous_qPochhammer q n).continuousAt.comp (by fun_prop)
-  have key := eq_of_eventually_punctured (a := A₀) ?_ ?_ E'
+  have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := A₀) ?_ ?_).mp
+      E').eq_of_nhds
   · simp only [sum_watsonR4] at key
     rw [hQ] at key
     simp only [p1, p2, p3, p4, p5, p6, p7, p8, p9] at key
@@ -522,7 +511,8 @@ theorem searsSum_three_two_first {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hqn
         mul_assoc (t ^ n), ← mul_assoc (t ^ n), pow_mul_qPochhammer_div ht] at H
       simp only [hL, hR]
       linear_combination H
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simp only [hL, hR, zero_mul, prod_neg_mul_pow, qPochhammer_zero_param] at key
       have s1 : searsSum q n 0 b c d e 0 = searsSum q n b c 0 d e 0 := by
         unfold searsSum; exact sum_congr rfl fun k _ => by ring
@@ -554,7 +544,8 @@ theorem searsSum_three_two_first {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hqn
       rw [mul_one] at h1
       rw [← mul_div_assoc, mul_comm t d] at h2
       exact main t ht0 h1 h2
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simpa [hL, hR] using key
     · exact (cP continuousAt_id).mul (continuousAt_searsSum n hqn (by fun_prop) (by fun_prop)
         (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) hD (by simp)
@@ -605,7 +596,8 @@ theorem searsSum_three_two_fourth {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hq
       rw [hQ, show t * κ / t = κ by field_simp, show t * κ / b = t * (κ / b) by ring] at H
       simp only [hL, hR]
       linear_combination H
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simp only [hL, hR, zero_mul] at key
       have s1 : searsSum q n c b 0 0 e d = searsSum q n b c 0 d e 0 := by
         unfold searsSum; exact sum_congr rfl fun k _ => by ring
@@ -632,7 +624,8 @@ theorem searsSum_three_two_fourth {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hq
     have hev : ∀ᶠ t in 𝓝[≠] (0 : ℂ), L t = R t := by
       filter_upwards [self_mem_nhdsWithin] with t ht0
       exact main t ht0
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simpa [hL, hR] using key
     · exact continuousAt_const.mul (continuousAt_searsSum n hqn (by fun_prop) (by fun_prop)
         (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) hD hE (by simp))
@@ -708,7 +701,8 @@ theorem phiSum_three_two_second {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hqn 
       rw [hμ, mul_div_mul_right _ _ (pow_ne_zero _ hq), ← div_pow]
       congr 1
       field_simp
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simp only [hL, hR, zero_mul, qPochhammer_zero_param, hW0] at key
       have s1 : searsSum q n c b 0 d e 0 = searsSum q n b c 0 d e 0 := by
         unfold searsSum; exact sum_congr rfl fun k _ => by ring
@@ -740,7 +734,8 @@ theorem phiSum_three_two_second {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hqn 
         with t ht0 hT
       rw [mul_one] at hT
       exact main t ht0 hT
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simpa [hL, hR] using key
     · exact continuousAt_const.mul (continuousAt_searsSum n hqn (by fun_prop) (by fun_prop)
         (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) hD hE (by simp))
@@ -823,7 +818,8 @@ theorem phiSum_three_two_third {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hqn :
     have hP : (∏ j ∈ range n, (0 - κ * q ^ j)) ≠ 0 := by
       rw [prod_neg_mul_pow]
       exact mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr hκ0)) (pow_ne_zero _ hq)
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simp only [hL, hR, zero_mul, mul_zero, hV0] at key
       have hc0 : c ^ n * ∏ j ∈ range n, (0 - κ / c * q ^ j) = ∏ j ∈ range n, (0 - κ * q ^ j) := by
         rw [prod_neg_mul_pow, prod_neg_mul_pow, ← mul_assoc, ← mul_pow]
@@ -859,7 +855,8 @@ theorem phiSum_three_two_third {b c d e q : ℂ} (n : ℕ) (hq : q ≠ 0) (hqn :
         with t ht0 hT
       rw [mul_one] at hT
       exact main t ht0 hT
-    have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+    have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
     · simpa [hL, hR] using key
     · exact continuousAt_const.mul (continuousAt_phiSum n hqn (by fun_prop) (by fun_prop)
         (by fun_prop) (by fun_prop) (by fun_prop) hD hE)
@@ -891,7 +888,8 @@ theorem phiSum_two_one_sears {b c q : ℂ} (z : ℂ) (n : ℕ) (hq : q ≠ 0) (h
       rw [hρ]; field_simp; linear_combination z * hqn0,
       show t * ρ / t = ρ by field_simp] at H
     exact H
-  have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+  have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
   · simp only [hL, hR, zero_mul] at key
     have s1 : phiSum q n 0 b 0 c z = phiSum q n b 0 c 0 z := by
       unfold phiSum; exact sum_congr rfl fun k _ => by ring
@@ -966,7 +964,8 @@ theorem phiSum_two_one_three_one {b c q z : ℂ} (n : ℕ) (hq : q ≠ 0) (hqn :
   have hW : ∀ k, (∏ j ∈ range k, ((0 : ℂ) - q / z * q ^ j)) ≠ 0 := fun k => by
     rw [prod_neg_mul_pow]
     exact mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr hqz)) (pow_ne_zero _ hq)
-  have key := eq_of_eventually_punctured (a := 0) ?_ ?_ hev
+  have key := ((ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE (x := 0) ?_ ?_).mp
+      hev).eq_of_nhds
   · simp only [hL, hR] at key
     have s1 : ∑ k ∈ range (n + 1), γ k * ((∏ j ∈ range k, ((0 : ℂ) - 1 * q ^ j)) /
         ∏ j ∈ range k, (0 - q / z * q ^ j)) * q ^ k = phiSum q n b 0 c 0 z := by

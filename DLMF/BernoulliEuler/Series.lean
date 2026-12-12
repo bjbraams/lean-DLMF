@@ -636,90 +636,92 @@ namespace EulerNumberSeries
 
 open Polynomial
 
-set_option maxHeartbeats 800000 in
+/-- The even Taylor series `∑ E₂ₙ z²ⁿ/(2n)! = sech z` for `|z| < 1/2`. -/
+private lemma hasSum_eulerNumber_even_mul_pow {z : ℝ} (hz : |z| < 1 / 2) :
+    HasSum (fun n : ℕ => (eulerNumber (2 * n) : ℝ) * z ^ (2 * n) / (2 * n).factorial)
+      (cosh z)⁻¹ := by
+  have h := Polynomial.hasSum_eulerNumber_mul_pow_div (z := (z : ℂ)) (by simpa using hz)
+  have hodd : ∀ m ∉ Set.range (fun k : ℕ => 2 * k),
+      (eulerNumber m : ℂ) * (z : ℂ) ^ m / m.factorial = 0 := by
+    intro m hm
+    have ho : Odd m := by
+      rcases Nat.even_or_odd m with ⟨k, hk⟩ | ho
+      · exact absurd ⟨k, by dsimp only; omega⟩ hm
+      · exact ho
+    simp [eulerNumber_eq_zero_of_odd ho]
+  have h2 := ((mul_right_injective₀ (two_ne_zero : (2 : ℕ) ≠ 0)).hasSum_iff hodd).mpr h
+  have hr := Complex.hasSum_re h2
+  rw [← Complex.ofReal_cosh, ← Complex.ofReal_inv, Complex.ofReal_re] at hr
+  refine hr.congr_fun fun n => ?_
+  simp only [Function.comp_def]
+  have he : ((eulerNumber (2 * n) : ℂ) * (z : ℂ) ^ (2 * n) / (2 * n).factorial) =
+      (((eulerNumber (2 * n) : ℝ) * z ^ (2 * n) / (2 * n).factorial : ℝ) : ℂ) := by
+    push_cast
+    rfl
+  rw [he, Complex.ofReal_re]
+
+/-- The weights `sech(π(k+1)/2)` decay faster than `e^{(k+1)/4}` grows. -/
+private lemma summable_sech_mul_exp : Summable (fun k : ℕ =>
+    |1 / cosh (π * (k + 1) / 2)| * exp ((1 / 4) * |(k : ℝ) + 1|)) := by
+  have hr : 0 < π / 2 - (1 / 4 : ℝ) := by linarith [pi_gt_three]
+  have hs := (Real.summable_exp_nat_mul_iff.mpr (show -(π / 2 - (1 / 4 : ℝ)) < 0 by linarith))
+  have hs' := ((summable_nat_add_iff 1).mpr hs).mul_left 2
+  refine hs'.of_nonneg_of_le (fun k => by positivity) fun k => ?_
+  rw [abs_of_pos (by positivity), abs_of_pos (by positivity)]
+  have hc : 1 / cosh (π * ((k : ℝ) + 1) / 2) ≤
+      2 * exp (-(π * (k + 1) / 2)) := by
+    rw [exp_neg, ← div_eq_mul_inv]
+    apply (div_le_div_iff₀ (cosh_pos _) (exp_pos _)).mpr
+    rw [cosh_eq]
+    nlinarith [exp_pos (-(π * ((k : ℝ) + 1) / 2))]
+  calc
+    _ ≤ (2 * exp (-(π * (k + 1) / 2))) * exp ((1 / 4) * (k + 1)) :=
+      mul_le_mul_of_nonneg_right hc (by positivity)
+    _ = _ := by rw [mul_assoc, ← exp_add]; push_cast; congr 2; ring
+
+/-- The Lambert weights `(-1)ʲ/(e^{2π(2j+1)} - 1)` decay faster than `e^{(2j+1)/4}` grows. -/
+private lemma summable_lambert_mul_exp : Summable (fun j : ℕ =>
+    |(-1) ^ j / (exp (2 * π * (2 * j + 1)) - 1)| *
+      exp ((1 / 4) * |2 * (j : ℝ) + 1|)) := by
+  have ha : 0 < (2 * π - (1 / 4 : ℝ)) / 2 := by linarith [pi_gt_three]
+  have hinj : Function.Injective (fun j : ℕ => 2 * j) := by
+    intro i j he
+    dsimp only at he
+    omega
+  have hs := (summable_lambert ha 0).comp_injective hinj
+  refine hs.of_nonneg_of_le (fun j => by positivity) fun j => ?_
+  dsimp only [Function.comp_def]
+  rw [pow_zero, one_div]
+  have hb : 0 < 2 * (j : ℝ) + 1 := by positivity
+  have hu : 1 ≤ exp ((1 / 4) * (2 * (j : ℝ) + 1)) := one_le_exp (by positivity)
+  have hv : 1 < exp ((2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1)) :=
+    one_lt_exp_iff.mpr (mul_pos (by linarith [pi_gt_three]) hb)
+  have he : exp (2 * π * (2 * (j : ℝ) + 1)) =
+      exp ((1 / 4) * (2 * (j : ℝ) + 1)) *
+        exp ((2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1)) := by
+    rw [← exp_add]
+    congr 1
+    ring
+  have hd : 0 < exp (2 * π * (2 * (j : ℝ) + 1)) - 1 := by
+    rw [sub_pos, one_lt_exp_iff]
+    positivity
+  rw [abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_of_pos hd,
+    abs_of_pos hb, one_div, he]
+  have hexp : 2 * ((2 * π - (1 / 4 : ℝ)) / 2) * ((2 * j : ℕ) + 1 : ℝ) =
+      (2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1) := by push_cast; ring
+  simp only [one_div] at hexp
+  rw [hexp]
+  rw [← div_eq_inv_mul]
+  norm_num only at hu hv he hd ⊢
+  apply (div_le_div_iff₀ (by rw [← he]; exact hd) (by linarith :
+    0 < exp ((2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1)) - 1)).mpr
+  nlinarith
+
 /-- Comparison of the even Taylor coefficients in the Poisson–Lambert secant identity. -/
-private lemma moments_identity (n : ℕ) (hn : n ≠ 0) :
+private lemma eulerNumber_add_four_mul_tsum_eq_tsum_div_cosh (n : ℕ) (hn : n ≠ 0) :
     (eulerNumber (2 * n) : ℝ) + 4 * (∑' j : ℕ, (-1) ^ j *
       (2 * (j : ℝ) + 1) ^ (2 * n) / (exp (2 * π * (2 * j + 1)) - 1)) =
       (-1) ^ n * ∑' k : ℕ, ((k : ℝ) + 1) ^ (2 * n) / cosh (π * (k + 1) / 2) := by
-  have hasSum_eulerNumber_even {z : ℝ} (hz : |z| < 1 / 2) :
-      HasSum (fun n : ℕ => (eulerNumber (2 * n) : ℝ) * z ^ (2 * n) / (2 * n).factorial)
-        (cosh z)⁻¹ := by
-    have h := Polynomial.hasSum_eulerNumber_mul_pow_div (z := (z : ℂ)) (by simpa using hz)
-    have hodd : ∀ m ∉ Set.range (fun k : ℕ => 2 * k),
-        (eulerNumber m : ℂ) * (z : ℂ) ^ m / m.factorial = 0 := by
-      intro m hm
-      have ho : Odd m := by
-        rcases Nat.even_or_odd m with ⟨k, hk⟩ | ho
-        · exact absurd ⟨k, by dsimp only; omega⟩ hm
-        · exact ho
-      simp [eulerNumber_eq_zero_of_odd ho]
-    have h2 := ((mul_right_injective₀ (two_ne_zero : (2 : ℕ) ≠ 0)).hasSum_iff hodd).mpr h
-    have hr := Complex.hasSum_re h2
-    rw [← Complex.ofReal_cosh, ← Complex.ofReal_inv, Complex.ofReal_re] at hr
-    refine hr.congr_fun fun n => ?_
-    simp only [Function.comp_def]
-    have he : ((eulerNumber (2 * n) : ℂ) * (z : ℂ) ^ (2 * n) / (2 * n).factorial) =
-        (((eulerNumber (2 * n) : ℝ) * z ^ (2 * n) / (2 * n).factorial : ℝ) : ℂ) := by
-      push_cast
-      rfl
-    rw [he, Complex.ofReal_re]
-
-  have summable_sech_exponential : Summable (fun k : ℕ =>
-      |1 / cosh (π * (k + 1) / 2)| * exp ((1 / 4) * |(k : ℝ) + 1|)) := by
-    have hr : 0 < π / 2 - (1 / 4 : ℝ) := by linarith [pi_gt_three]
-    have hs := (Real.summable_exp_nat_mul_iff.mpr (show -(π / 2 - (1 / 4 : ℝ)) < 0 by linarith))
-    have hs' := ((summable_nat_add_iff 1).mpr hs).mul_left 2
-    refine hs'.of_nonneg_of_le (fun k => by positivity) fun k => ?_
-    rw [abs_of_pos (by positivity), abs_of_pos (by positivity)]
-    have hc : 1 / cosh (π * ((k : ℝ) + 1) / 2) ≤
-        2 * exp (-(π * (k + 1) / 2)) := by
-      rw [exp_neg, ← div_eq_mul_inv]
-      apply (div_le_div_iff₀ (cosh_pos _) (exp_pos _)).mpr
-      rw [cosh_eq]
-      nlinarith [exp_pos (-(π * ((k : ℝ) + 1) / 2))]
-    calc
-      _ ≤ (2 * exp (-(π * (k + 1) / 2))) * exp ((1 / 4) * (k + 1)) :=
-        mul_le_mul_of_nonneg_right hc (by positivity)
-      _ = _ := by rw [mul_assoc, ← exp_add]; push_cast; congr 2; ring
-
-  have summable_lambert_exponential : Summable (fun j : ℕ =>
-      |(-1) ^ j / (exp (2 * π * (2 * j + 1)) - 1)| *
-        exp ((1 / 4) * |2 * (j : ℝ) + 1|)) := by
-    have ha : 0 < (2 * π - (1 / 4 : ℝ)) / 2 := by linarith [pi_gt_three]
-    have hinj : Function.Injective (fun j : ℕ => 2 * j) := by
-      intro i j he
-      dsimp only at he
-      omega
-    have hs := (summable_lambert ha 0).comp_injective hinj
-    refine hs.of_nonneg_of_le (fun j => by positivity) fun j => ?_
-    dsimp only [Function.comp_def]
-    rw [pow_zero, one_div]
-    have hb : 0 < 2 * (j : ℝ) + 1 := by positivity
-    have hu : 1 ≤ exp ((1 / 4) * (2 * (j : ℝ) + 1)) := one_le_exp (by positivity)
-    have hv : 1 < exp ((2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1)) :=
-      one_lt_exp_iff.mpr (mul_pos (by linarith [pi_gt_three]) hb)
-    have he : exp (2 * π * (2 * (j : ℝ) + 1)) =
-        exp ((1 / 4) * (2 * (j : ℝ) + 1)) *
-          exp ((2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1)) := by
-      rw [← exp_add]
-      congr 1
-      ring
-    have hd : 0 < exp (2 * π * (2 * (j : ℝ) + 1)) - 1 := by
-      rw [sub_pos, one_lt_exp_iff]
-      positivity
-    rw [abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_of_pos hd,
-      abs_of_pos hb, one_div, he]
-    have hexp : 2 * ((2 * π - (1 / 4 : ℝ)) / 2) * ((2 * j : ℕ) + 1 : ℝ) =
-        (2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1) := by push_cast; ring
-    simp only [one_div] at hexp
-    rw [hexp]
-    rw [← div_eq_inv_mul]
-    norm_num only at hu hv he hd ⊢
-    apply (div_le_div_iff₀ (by rw [← he]; exact hd) (by linarith :
-      0 < exp ((2 * π - (1 / 4 : ℝ)) * (2 * (j : ℝ) + 1)) - 1)).mpr
-    nlinarith
-
   let S : ℕ → ℝ := fun m => ∑' k : ℕ,
     ((k : ℝ) + 1) ^ (2 * m) / cosh (π * (k + 1) / 2)
   let T : ℕ → ℝ := fun m => ∑' j : ℕ, (-1) ^ j *
@@ -732,8 +734,8 @@ private lemma moments_identity (n : ℕ) (hn : n ≠ 0) :
   have hc (z : ℝ) (hz : ‖z‖ < 1 / 4) :
       HasSum (fun m => c m * z ^ (2 * m)) (g z) := by
     have hz' : |z| < 1 / 4 := by simpa only [Real.norm_eq_abs] using hz
-    have he := hasSum_eulerNumber_even (show |z| < 1 / 2 by linarith)
-    have ht := Real.hasSum_tsum_mul_cosh summable_lambert_exponential hz'.le
+    have he := hasSum_eulerNumber_even_mul_pow (show |z| < 1 / 2 by linarith)
+    have ht := Real.hasSum_tsum_mul_cosh summable_lambert_mul_exp hz'.le
     have htn : (fun m : ℕ => (∑' j : ℕ,
         ((-1) ^ j / (exp (2 * π * (2 * j + 1)) - 1)) *
           (2 * (j : ℝ) + 1) ^ (2 * m)) * z ^ (2 * m) / (2 * m).factorial) =
@@ -753,7 +755,7 @@ private lemma moments_identity (n : ℕ) (hn : n ≠ 0) :
   have hd (z : ℝ) (hz : ‖z‖ < 1 / 4) :
       HasSum (fun m => d m * z ^ (2 * m)) (g z) := by
     have hz' : |z| < 1 / 4 := by simpa only [Real.norm_eq_abs] using hz
-    have hs := Real.hasSum_tsum_mul_cos summable_sech_exponential hz'.le
+    have hs := Real.hasSum_tsum_mul_cos summable_sech_mul_exp hz'.le
     have hsn : (fun m : ℕ => (-1) ^ m * (∑' k : ℕ,
         (1 / cosh (π * (k + 1) / 2)) * ((k : ℝ) + 1) ^ (2 * m)) *
           z ^ (2 * m) / (2 * m).factorial) =
@@ -822,7 +824,7 @@ theorem eulerNumber_two_mul_eq_series {n : ℕ} (hn : 1 ≤ n) :
     push_cast
     rfl
   refine ⟨hS, hT, ?_⟩
-  have h := EulerNumberSeries.moments_identity n (by omega)
+  have h := EulerNumberSeries.eulerNumber_add_four_mul_tsum_eq_tsum_div_cosh n (by omega)
   linarith
 
 end DLMF.BernoulliEuler

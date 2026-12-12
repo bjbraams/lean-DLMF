@@ -169,7 +169,7 @@ theorem FerrersGreen.ferrersQ_neg {ν : ℂ} (h : LegendreQRegular ν 0) {x : �
     ferrersQ ν 0 (-x) = -cos (ν*π)*ferrersQ ν 0 x - π/2*sin (ν*π)*ferrersP ν 0 x := by
   have pyth := sin_sq_add_cos_sq (ν*π/2)
   rw [ferrersQ_even_odd, ferrersQ_even_odd, ferrersP_regular h hx, ferrersEven_neg, ferrersOdd_neg,
-    legendre_sin_two_mul_half, legendre_cos_two_mul_half]
+    sin_mul_pi_eq_two_mul_sin_mul_cos_half, cos_mul_pi_eq_two_mul_cos_half_sq_sub_one]
   simp only [add_zero, sub_zero, cpow_zero, one_mul]
   linear_combination (π:ℂ) * (Gamma ((ν+2)/2) * (Gamma ((ν+1)/2))⁻¹) * cos (ν*π/2) *
     ferrersOdd ν 0 x * pyth
@@ -411,14 +411,14 @@ theorem FerrersGreen.ferrersQ_pos_isBigO_succ {α : ℂ} (h : LegendreQRegular �
 theorem FerrersGreen.ferrersQ_recurrence {α : ℂ} (h : LegendreQRegular α 0) :
     ∀ x ∈ Ioo (-1:ℝ) 1, (1-(x:ℂ)^2)*deriv (ferrersQ α 0) x =
       (α+1)*(x*ferrersQ α 0 x - ferrersQ (α+1) 0 x) := fun x hx => by
-  rw [ferrersQ_recurrence_4 α 0 h hx]; ring
+  rw [deriv_ferrersQ_recurrence_degree_add_one α 0 h hx]; ring
 
 /-- For `x ∈ (-1,1)`, `(1-x²) 𝖯_α'(x) = (α+1)(x 𝖯_α(x) - 𝖯_{α+1}(x))` (`μ = 0` case of DLMF
 14.10.5). -/
 theorem FerrersGreen.ferrersP_recurrence (α : ℂ) :
     ∀ x ∈ Ioo (-1:ℝ) 1, (1-(x:ℂ)^2)*deriv (ferrersP α 0) x =
       (α+1)*(x*ferrersP α 0 x - ferrersP (α+1) 0 x) := fun x hx => by
-  rw [ferrersP_recurrence_4 α 0 hx]; ring
+  rw [deriv_ferrersP_recurrence_degree_add_one α 0 hx]; ring
 
 /-- For `ν`, `λ` with `LegendreQRegular ν 0` and `LegendreQRegular λ 0`, the product `𝖰_ν(x) 𝖰_λ(x)`
 is interval integrable on `[-1,1]`. -/

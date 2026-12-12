@@ -19,8 +19,8 @@ without assigning arbitrary values to quotients of Gamma poles.
 
 ## Main results
 
-* `scaledThreeF2_def`: The defining finite polynomial for RL-4.03
-* `weberMap_def`: The defining parameter map for RL-4.03
+* `scaledThreeF2_def`: The defining finite polynomial for Rao–Lakshminarayanan §4
+* `weberMap_def`: The defining parameter map for Rao–Lakshminarayanan §4
 * `weberMap_involutive`: The first parameter generator is an involution, Rao–Lakshminarayanan
   (4.57)–(4.69)
 * `scaledThreeF2_weber`: Polynomial Weber–Erdélyi transformation, Rao–Lakshminarayanan
@@ -28,11 +28,12 @@ without assigning arbitrary values to quotients of Gamma poles.
 * `scaledThreeF2_eq`: The polynomial scaling agrees with ordinary finite evaluation on its regular
   locus, Rao–Lakshminarayanan (4.93)
 * `finite_reversal`: Reversal of an arbitrary terminating `ₚ₊₁Fₚ(1)`, Rao–Lakshminarayanan (4.28),
-  (6.57)–(6.60), synopses RL-4.04 and RL-6.06
-* `balancedPolynomial_def`: The finite formula defining the balanced polynomial of RL-6.10
+  (6.57)–(6.60)
+* `balancedPolynomial_def`: The finite formula defining the balanced polynomial of
+  Rao–Lakshminarayanan §6
 * `balancedPolynomial_perm`: Full `S₆` invariance including singular finite parameters,
   Rao–Lakshminarayanan (6.76)–(6.99)
-* `parameters_def`: The defining five-coordinate map of RL-4.12
+* `parameters_def`: The defining five-coordinate map of Rao–Lakshminarayanan §4
 * `normalized_threeF2_perm`: Full `S₅` invariance of the Gamma-normalized `₃F₂(1)`,
   Rao–Lakshminarayanan (4.107)–(4.122)
 -/
@@ -53,19 +54,19 @@ def scaledThreeF2 (N : ℕ) (v : Fin 5 → ℂ) : ℂ :=
     pochhammer (v 0) k * pochhammer (v 1) k / k.factorial *
     pochhammer (v 3 + k) (N - k) * pochhammer (v 4 + k) (N - k)
 
-/-- The Weber–Erdélyi parameter involution, Rao–Lakshminarayanan (4.57), RL-4.03. -/
+/-- The Weber–Erdélyi parameter involution, Rao–Lakshminarayanan (4.57). -/
 @[expose]
 def weberMap (v : Fin 5 → ℂ) : Fin 5 → ℂ :=
   ![v 0, v 4 - v 1, v 2, v 0 + v 2 - v 3, v 4]
 
-/-- The defining finite polynomial for RL-4.03. -/
+/-- The defining finite polynomial for Rao–Lakshminarayanan §4. -/
 theorem scaledThreeF2_def (N : ℕ) (v : Fin 5 → ℂ) :
     scaledThreeF2 N v =
       ∑ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k *
         pochhammer (v 0) k * pochhammer (v 1) k / k.factorial *
         pochhammer (v 3 + k) (N - k) * pochhammer (v 4 + k) (N - k) := rfl
 
-/-- The defining parameter map for RL-4.03. -/
+/-- The defining parameter map for Rao–Lakshminarayanan §4. -/
 theorem weberMap_def (v : Fin 5 → ℂ) :
     weberMap v = ![v 0, v 4 - v 1, v 2, v 0 + v 2 - v 3, v 4] := rfl
 
@@ -119,7 +120,7 @@ theorem scaledThreeF2_eq (N : ℕ) (v : Fin 5 → ℂ)
     Multiset.prod_cons, Multiset.prod_singleton]
 
 /-- Reversal of an arbitrary terminating `ₚ₊₁Fₚ(1)`, Rao–Lakshminarayanan
-(4.28), (6.57)–(6.60), synopses RL-4.04 and RL-6.06. -/
+(4.28), (6.57)–(6.60). -/
 theorem finite_reversal (N : ℕ) (A B : Multiset ℂ) (hcard : A.card = B.card)
     (hreg : ∀ k ≤ N, pochhammerProduct B k ≠ 0)
     (hreg' : ∀ k ≤ N, pochhammerProduct (A.map (fun a => 1 - a - N)) k ≠ 0) :
@@ -154,7 +155,7 @@ def balancedPolynomial (N : ℕ) (x : Fin 6 → ℂ) : ℂ :=
     pochhammer (x 0 + x 2) k *
     ∏ i : Fin 3, pochhammer (x 0 + x 1 + x 2 + x ⟨i.val + 3, by omega⟩ + k) (N - k)
 
-/-- The finite formula defining the balanced polynomial of RL-6.10. -/
+/-- The finite formula defining the balanced polynomial of Rao–Lakshminarayanan §6. -/
 theorem balancedPolynomial_def (N : ℕ) (x : Fin 6 → ℂ) :
     balancedPolynomial N x =
       ∑ k ∈ range (N + 1), pochhammer (-(N : ℂ)) k / k.factorial *
@@ -245,7 +246,7 @@ def parameters (x : Fin 5 → ℂ) : Fin 5 → ℂ :=
   ![1 / 2 + x 0 + x 3 + x 4, 1 / 2 + x 1 + x 3 + x 4,
     1 / 2 + x 2 + x 3 + x 4, 1 + (∑ i, x i) + x 3, 1 + (∑ i, x i) + x 4]
 
-/-- The defining five-coordinate map of RL-4.12. -/
+/-- The defining five-coordinate map of Rao–Lakshminarayanan §4. -/
 theorem parameters_def (x : Fin 5 → ℂ) : parameters x =
     ![1 / 2 + x 0 + x 3 + x 4, 1 / 2 + x 1 + x 3 + x 4,
       1 / 2 + x 2 + x 3 + x 4, 1 + (∑ i, x i) + x 3, 1 + (∑ i, x i) + x 4] := rfl

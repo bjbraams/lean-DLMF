@@ -267,8 +267,8 @@ private lemma hasDerivAt_and_summable_generalizedHypergeometric_upper_parameter
     (lt_add_one ‖α‖)
   have hs (w : ℂ) : HasSum (T · w) (generalizedHypergeometric (w ::ₘ a) b z) := by
     rcases hz with hz | hz
-    · exact generalizedHypergeometric_hasSum_entire (by simpa using hz) hb z
-    · exact generalizedHypergeometric_hasSum_disk (by simp; omega) hb hz
+    · exact hasSum_generalizedHypergeometric (by simpa using hz) hb z
+    · exact hasSum_generalizedHypergeometric_of_norm_lt_one (by simp; omega) hb hz
   have hmajor : Summable (fun n => ‖T n (R : ℂ)‖) := (hs (R : ℂ)).summable.norm
   have hTd (n : ℕ) : Differentiable ℂ (T n) := by
     simp only [T, generalizedHypergeometricCoeff_cons_upper]
@@ -458,8 +458,8 @@ private lemma hasDerivAt_and_summable_generalizedHypergeometric_lower_parameter
       · exact hwW
       · exact hb' v hv
     rcases hz with hz | hz
-    · exact (generalizedHypergeometric_hasSum_entire (by simpa using hz) hregw z).tsum_eq
-    · exact (generalizedHypergeometric_hasSum_disk (by simp; omega) hregw hz).tsum_eq
+    · exact (hasSum_generalizedHypergeometric (by simpa using hz) hregw z).tsum_eq
+    · exact (hasSum_generalizedHypergeometric_of_norm_lt_one (by simp; omega) hregw hz).tsum_eq
   refine ⟨?_, hD.summable⟩
   have hd := hD.tsum_eq.symm ▸ (hdiff.differentiableAt (hUo.mem_nhds hβU)).hasDerivAt
   exact hd.congr_of_eventuallyEq heq.symm

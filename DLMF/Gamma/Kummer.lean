@@ -49,7 +49,8 @@ theorem intervalIntegrable_log_Gamma {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     IntervalIntegrable (fun x : ℝ => log (Gamma x)) volume a b := by
   have hmin : 0 < min a b := lt_min ha hb
   have hcont : ContinuousOn (fun x : ℝ => log (Gamma x)) (uIcc a b) :=
-    fun x hx => (hasDerivAt_log_Gamma (hmin.trans_le hx.1)).continuousAt.continuousWithinAt
+    fun x hx => (hasDerivAt_log_Gamma
+      (ne_neg_natCast_of_pos (hmin.trans_le hx.1))).continuousAt.continuousWithinAt
   exact hcont.intervalIntegrable
 
 /-- Logarithmic reflection formula: `log Γ(x) + log Γ(1 - x) = log π - log sin(π x)` for `0 < x <

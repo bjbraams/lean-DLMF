@@ -85,17 +85,12 @@ private lemma lamePolynomialType_signForm_congr (t : LamePolynomialType) (n : �
   have h0 := h 0 (Nat.zero_le _)
   cases t <;> simp only [LamePolynomialType.signForm, h1, h1', h2, h0]
 
--- The unused-tactic linter misreports tactics run by `<;>` on several goals here; following
--- its hints breaks the proof.
-set_option linter.unusedTactic false in
 /-- `signForm` is linear. -/
 private lemma lamePolynomialType_signForm_smul (t : LamePolynomialType) (n : ℕ)
     (a : ℝ) (c : ℕ → ℝ) :
     t.signForm n (fun p => a * c p) = a * t.signForm n c := by
-  cases t <;> simp only [LamePolynomialType.signForm] <;>
-    first
-    | (rw [mul_add, Finset.mul_sum (Finset.Ioc 0 n)] <;> ring)
-    | (simp only [Finset.mul_sum] <;> exact Finset.sum_congr rfl fun p _ => by ring)
+  cases t <;> simp only [LamePolynomialType.signForm, mul_add, Finset.mul_sum, mul_div_assoc,
+    mul_left_comm]
 
 /-- The normalized coefficients: `t.normForm = 1`, `t.signForm ≥ 0`, provided the Lamé
 polynomial does not vanish identically. -/

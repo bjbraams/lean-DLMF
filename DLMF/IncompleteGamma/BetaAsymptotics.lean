@@ -26,7 +26,8 @@ import DLMF.IncompleteGamma.BetaGeneralCoefficientAnalyticity
 
 ## Main definitions
 
-* `betaAuxF`, `Real.betaXi`, `Real.betaGeneratingCoeff`: the endpoint auxiliary functions, the
+* `betaEndpointAuxiliaryF`, `Real.betaXi`, `Real.betaGeneratingCoeff`: the endpoint auxiliary
+  functions, the
   endpoint variable and the generating coefficients, DLMF 8.18.2–8.18.7.
 * `Real.betaCenter`, `Real.betaEta`, `betaSymmetricC`: the transition variable and coefficients
   of the symmetric case, DLMF 8.18.8–8.18.12.
@@ -38,7 +39,8 @@ import DLMF.IncompleteGamma.BetaGeneralCoefficientAnalyticity
 
 * `incompleteBeta_large_a_fixed_x`, `incompleteBeta_large_a_integer_b_exact`: the fixed-argument
   expansion, DLMF 8.18.1.
-* `betaAuxF_recurrence`, `betaAuxF_initial`, `Real.betaGenerating_hasSum`: DLMF 8.18.4–8.18.6.
+* `betaEndpointAuxiliaryF_recurrence`, `betaEndpointAuxiliaryF_initial`,
+  `Real.betaGenerating_hasSum`: DLMF 8.18.4–8.18.6.
 * `incompleteBeta_large_a_uniform`: the uniform endpoint expansion, DLMF 8.18.3.
 * `incompleteBeta_symmetric_uniform_expansion`: the symmetric uniform expansion, DLMF 8.18.9.
 * `incompleteBeta_general_uniform_expansion`: the general uniform expansion, DLMF 8.18.14.
@@ -67,8 +69,9 @@ truncation order `N`. -/
 theorem incompleteBeta_large_a_uniform {b : ℝ} (hb : 0 < b) (N : ℕ) (hN : 1 ≤ N) :
     IsBigO (comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2 ∧ p.2 ≤ 1})
         (fun p => Gamma p.1/Gamma (p.1+b)*regularizedIncompleteBeta p.1 b p.2-∑ k ∈ Finset.range N,
-        Real.betaGeneratingCoeff b (Real.betaXi p.2) k*betaAuxF k p.1 b (Real.betaXi p.2))
-        (fun p => (p.1 : ℂ)^(-(N : ℤ))*betaAuxF 0 p.1 b (Real.betaXi p.2)) := by
+        Real.betaGeneratingCoeff b (Real.betaXi p.2) k*betaEndpointAuxiliaryF k p.1 b (Real.betaXi
+            p.2))
+        (fun p => (p.1 : ℂ)^(-(N : ℤ))*betaEndpointAuxiliaryF 0 p.1 b (Real.betaXi p.2)) := by
   exact DLMF.Confluent.incompleteBeta_large_a_uniform_of_pos_order hb hN
 
 /-- For positive u the scaled complementary error function tends to 1/u. -/

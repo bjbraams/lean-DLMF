@@ -259,9 +259,9 @@ lemma hasDerivAt_deriv_hurwitzZetaComplex_zero_param {a : ℂ} (ha : 0 < a.re) :
       filter_upwards [lt_mem_nhds hx] with y hy
       exact deriv_hurwitzZetaComplex_zero hy
     have hL := (hF (by simpa using hx)).differentiableAt.hasDerivAt.comp_ofReal
-    have hR := ((DLMF.Gamma.Real.hasDerivAt_log_Gamma hx).sub_const
+    have hR := ((Real.hasDerivAt_log_Gamma (DLMF.Gamma.Real.ne_neg_natCast_of_pos hx)).sub_const
       (Real.log (2 * π) / 2)).ofReal_comp
-    rw [DLMF.Gamma.digamma_ofReal hx]
+    rw [Complex.digamma_ofReal]
     exact hL.unique (hR.congr_of_eventuallyEq hEq)
   have hFn : AnalyticOnNhd ℂ (deriv F) {w : ℂ | 0 < w.re} :=
     fun w hw => (hF hw).deriv

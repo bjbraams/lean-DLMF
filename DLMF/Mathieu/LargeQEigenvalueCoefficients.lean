@@ -152,7 +152,7 @@ private def expectedEnergy (j : ℕ) : RationalCoefficients :=
   | _ => []
 
 set_option maxRecDepth 20000 in
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 4000000 in
 /-- The rational recursion gives the scaled energy polynomials in DLMF 28.8.1. -/
 private theorem energyCertificate (j : Fin 7) :
     ofCoeffList (term j).1 = ofCoeffList (expectedEnergy j) := by

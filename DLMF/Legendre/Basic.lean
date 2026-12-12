@@ -9,6 +9,8 @@ public import DLMF.Legendre.Basic.Functions
 public import DLMF.Legendre.Basic.Associated
 public import DLMF.Legendre.Basic.Harmonics
 public import DLMF.Legendre.Basic.Properties
+public import DLMF.Legendre.Basic.LegendrePolynomial
+public import DLMF.Legendre.Basic.AssociatedEquations
 
 /-!
 # Definitions of Legendre and Ferrers functions
@@ -19,5 +21,7 @@ DLMF §14.3 (`DLMF.Legendre.Basic.Functions`), the associated functions `P^μ_ν
 `𝖰^μ_ν` and the conical functions (`DLMF.Legendre.Basic.Associated`), and the spherical and
 surface harmonics of §14.30 (`DLMF.Legendre.Basic.Harmonics`), together with the value
 `P_ν(1) = 1`, the derivatives and Legendre's equations for `P_ν` and `𝖯^μ_ν`
-(`DLMF.Legendre.Basic.Properties`).
+(`DLMF.Legendre.Basic.Properties`), and the Legendre polynomials as real polynomials
+(`DLMF.Legendre.Basic.LegendrePolynomial`), and the associated Legendre equation for `P^μ_ν`
+(`DLMF.Legendre.Basic.AssociatedEquations`).
 -/

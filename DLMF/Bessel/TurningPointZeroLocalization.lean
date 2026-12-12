@@ -73,7 +73,7 @@ private def scaledBesselJ (m : ℝ) (z : ℂ) : ℂ :=
   DLMF.Airy.airyAi (-(((2 : ℝ) ^ (1 / 3 : ℝ) : ℝ) : ℂ) * z)
 
 /-- The Airy comparison is entire in the shift. -/
-theorem scaledAiryAi_entire : AnalyticOnNhd ℂ scaledAiryAi univ := by
+theorem analyticOnNhd_scaledAiryAi : AnalyticOnNhd ℂ scaledAiryAi univ := by
   intro z _
   exact (DLMF.Airy.differentiable_airyAi.analyticAt _).comp (by fun_prop)
 
@@ -180,7 +180,7 @@ private theorem scaledBesselJ_eventually_count {R : ℝ} (hR : 0 < R)
   have hFan_ev : ∀ᶠ m : ℝ in atTop, AnalyticOnNhd ℂ (scaledBesselJ m) (closedBall 0 R) :=
     (eventually_ge_atTop _).mono fun m hm => hFan m hm
   have hcount := TauCeti.eventually_finsum_analyticOrderNatAt_ball_eq
-    (scaledAiryAi_entire.mono (subset_univ _)) hFan_ev
+    (analyticOnNhd_scaledAiryAi.mono (subset_univ _)) hFan_ev
     (scaledBesselJ_tendstoUniformlyOn R hR.le) hbd
   filter_upwards [hcount, eventually_ge_atTop (max 1 (R + 1))] with m hcount hm
   have hm0 := zero_lt_one.trans_le ((le_max_left _ _).trans hm)
@@ -226,7 +226,7 @@ private theorem scaledBesselJ_eventually_count {R : ℝ} (hR : 0 < R)
     rw [he.deriv]
     exact mul_ne_zero hmul (mul_ne_zero hj (ofReal_ne_zero.mpr hm0.ne'))
   rw [finsum_analyticOrderNatAt_ball_eq_ncard (hFan m hm) hsimple,
-    finsum_analyticOrderNatAt_ball_eq_ncard (scaledAiryAi_entire.mono (subset_univ _))
+    finsum_analyticOrderNatAt_ball_eq_ncard (analyticOnNhd_scaledAiryAi.mono (subset_univ _))
       (fun z _ => scaledAiryAi_deriv_ne_zero),
     ncard_ball_eq_ncard_Ioo_of_positiveZeros hpos,
     ncard_ball_eq_ncard_Ioo_of_positiveZeros (fun _ _ => scaledAiryAi_zero_pos)] at hcount
@@ -316,7 +316,7 @@ theorem tendsto_besselJ_fixed_zero_scaled (j : ℝ → ℕ → ℝ)
     rw [Set.ncard_image_of_injective _ hcInj] at h
     exact h.trans (by simpa only [Nat.add_sub_cancel] using hacount)
   have hIsol : ∃ δ > 0, ∀ x : ℝ, |x - z| < δ → scaledAiryAi x = 0 → x = z := by
-    have h := scaledAiryAi_entire.eventually_ne_zero_nhdsNE_of_preconnected
+    have h := analyticOnNhd_scaledAiryAi.eventually_ne_zero_nhdsNE_of_preconnected
       isPreconnected_univ (mem_univ 0) scaledAiryAi_zero_ne (mem_univ (z : ℂ))
     obtain ⟨V, hV, hVsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp h
     obtain ⟨δ, hδ, hδV⟩ := Metric.mem_nhds_iff.mp hV
@@ -361,7 +361,7 @@ theorem tendsto_besselJ_fixed_zero_scaled (j : ℝ → ℕ → ℝ)
     rw [hset, Set.ncard_def, hmono.encard_range_inter_Iio n]
     exact ENat.toNat_natCast n
   exact Filter.tendsto_of_eventually_ncard_Ioo_eq hz hz0
-    (Complex.finite_setOf_Ioo_and_eq_zero scaledAiryAi_entire scaledAiryAi_zero_ne z)
+    (Complex.finite_setOf_Ioo_and_eq_zero analyticOnNhd_scaledAiryAi scaledAiryAi_zero_ne z)
     hSc hIsol ((eventually_gt_atTop (0 : ℝ)).mono fun _ hm _ => scaledBesselJ_finite hm _)
     (fun _ hr hne => scaledBesselJ_eventually_count hr hne) hU
 

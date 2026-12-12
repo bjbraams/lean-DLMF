@@ -234,7 +234,7 @@ theorem Real.hasDerivAt_expIntegralEi {u : ℝ} (hu : 0 < u) :
   have hc : HasDerivAt (fun w : ℂ => DLMF.Confluent.expIntegralEin (-w))
       (-((1-exp (-(-(u:ℂ))))/(-(u:ℂ)))) (u:ℂ) := by
     have h0 : -(u:ℂ) ≠ 0 := by exact_mod_cast (neg_ne_zero.mpr hu.ne')
-    exact (hasDerivAt_expIntegralEin_complex h0).comp (u:ℂ) (hasDerivAt_neg (u:ℂ)) |>.congr_deriv
+    exact (hasDerivAt_expIntegralEin h0).comp (u:ℂ) (hasDerivAt_neg (u:ℂ)) |>.congr_deriv
       (by ring)
   have h := ((Real.hasDerivAt_log hu.ne').const_add Real.eulerMascheroniConstant).sub
     hc.real_of_complex
@@ -460,7 +460,7 @@ theorem ExpIntegralRepresentations.arc_integral {s : ℂ} (hs : s = 1 ∨ s = -1
   have hd : ∀ t ∈ uIcc (0:ℝ) (π/2), HasDerivAt (fun t => expIntegralEin (w t)/(I*s))
       (1 - exp (-(z*((Real.cos t : ℂ) + I*s*Real.sin t)))) t := by
     intro t _
-    refine (((hasDerivAt_expIntegralEin_complex (hw0 t)).comp t (hwd t)).div_const
+    refine (((hasDerivAt_expIntegralEin (hw0 t)).comp t (hwd t)).div_const
         (I*s)).congr_deriv ?_
     simp only [hw]; field_simp
     exact mul_div_cancel_left₀ _ (ExpIntegralRepresentations.arc_ne_zero hs t)
@@ -482,8 +482,8 @@ theorem ExpIntegralRepresentations.arc_integral_exp {s : ℂ} (hs : s = 1 ∨ s 
 theorem ExpIntegralRepresentations.Ein_neg_I (z : ℂ) : expIntegralEin (I*(-1)*z) =
     cosIntegralCin z -
     I*sinIntegral z := by
-  rw [show I*(-1)*z = I*(-z) by ring, expIntegralEin_mul_I, cosIntegralCin_even,
-                                  sinIntegral_odd]; ring
+  rw [show I*(-1)*z = I*(-z) by ring, expIntegralEin_mul_I, cosIntegralCin_neg,
+                                  sinIntegral_neg]; ring
 
 end AngularTools
 
@@ -586,8 +586,8 @@ theorem sinIntegralAuxiliaryF_oscillatory_integral {z : ℂ} (hz : z ∈ slitPla
     have h0 := slitPlane_ne_zero hm
     have hG : HasDerivAt (fun w => cos z*sinIntegralTail w-sin z*cosIntegral w)
         (cos z*(sin (z+t)/(z+t))-sin z*(cos (z+t)/(z+t))) (z+t) :=
-      (((hasDerivAt_sinIntegral_complex h0).sub_const _).const_mul _).sub
-          ((hasDerivAt_cosIntegral_complex hm).const_mul _)
+      (((hasDerivAt_sinIntegral h0).sub_const _).const_mul _).sub
+          ((hasDerivAt_cosIntegral hm).const_mul _)
     refine (hasDerivAt_comp_add_ofReal hG).congr_deriv ?_
     have hs : sin (t:ℂ) = sin (z+t)*cos z-cos (z+t)*sin z := by
       rw [← Complex.sin_sub]; ring_nf

@@ -37,14 +37,14 @@ open Complex Filter Asymptotics DLMF.Core DLMF.Hypergeometric
 open scoped Real Nat Topology
 namespace DLMF.Bessel
 
-/-- The classical Hankel coefficient `a_n(ν)`, Temme (9.49)–(9.55), TEM-09-09. -/
+/-- The classical Hankel coefficient `a_n(ν)`, Temme (9.49)–(9.55). -/
 @[expose]
 def largeArgumentCoefficient (ν : ℂ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ n * pochhammer (ν + 1 / 2) n * pochhammer (1 / 2 - ν) n /
     (2 ^ n * n.factorial)
 
 /-- The defining Pochhammer formula for the classical Hankel coefficients,
-Temme (9.49)–(9.55), TEM-09-09. -/
+Temme (9.49)–(9.55). -/
 theorem largeArgumentCoefficient_def (ν : ℂ) (n : ℕ) :
     largeArgumentCoefficient ν n =
       (-1 : ℂ) ^ n * pochhammer (ν + 1 / 2) n * pochhammer (1 / 2 - ν) n /

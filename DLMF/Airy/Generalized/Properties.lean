@@ -129,7 +129,7 @@ def olverAiryW (m : ℕ) (t : ℂ) : ℂ :=
     (Gamma p * F + Gamma (-p) / (m : ℂ) ^ (2 * p) * G)
 
 /-- All generalized Airy solutions are entire, DLMF §9.13(i). -/
-theorem generalizedAiryA_entire (n : ℕ) :
+theorem differentiable_generalizedAiryA (n : ℕ) :
     Differentiable ℂ (generalizedAiryA n) := by
   have hF : Differentiable ℂ (generalizedAiryF n) := by
     intro z
@@ -143,7 +143,8 @@ theorem generalizedAiryA_entire (n : ℕ) :
   fun_prop
 
 /-- Derivative of `₀F̃₁(;c; s z^{n+2}/(n+2)²)`. -/
-theorem hasDerivAt_reg0F1_pow (n : ℕ) (s : ℂ) {c c' : ℂ} (hc : c + 1 = c') (z : ℂ) :
+theorem hasDerivAt_regularizedHGFun_empty_singleton_mul_pow (n : ℕ) (s : ℂ) {c c' : ℂ} (hc : c + 1 =
+    c') (z : ℂ) :
     HasDerivAt (fun z : ℂ =>
         regularizedHGFun (∅ : Multiset ℂ) {c} (s * z ^ (n + 2) / ((n : ℂ) + 2) ^ 2))
       (s * z ^ (n + 1) / ((n : ℂ) + 2) *
@@ -186,12 +187,13 @@ theorem isGeneralizedAirySolution_F (n : ℕ) (s : ℂ) :
   have hn : (n : ℂ) + 2 ≠ 0 := by norm_cast
   have hp : (generalizedAiryOrder n : ℂ) = 1 / ((n : ℂ) + 2) := by
     simp [generalizedAiryOrder]
-  refine ⟨hasDerivAt_reg0F1_pow n s (by ring) z, ?_⟩
-  have h1 := hasDerivAt_reg0F1_pow n s (c := 2 - (generalizedAiryOrder n : ℂ))
+  refine ⟨hasDerivAt_regularizedHGFun_empty_singleton_mul_pow n s (by ring) z, ?_⟩
+  have h1 := hasDerivAt_regularizedHGFun_empty_singleton_mul_pow n s (c := 2 - (generalizedAiryOrder
+      n : ℂ))
     (c' := 3 - (generalizedAiryOrder n : ℂ)) (by ring) z
   have h2 := ((hasDerivAt_pow (n + 1) z).const_mul s).div_const ((n : ℂ) + 2)
   refine (h2.mul h1).congr_deriv ?_
-  have hc := reg0F1_contiguous_of_eq (c := 1 - (generalizedAiryOrder n : ℂ))
+  have hc := regularizedHGFun_empty_singleton_eq_mul_add_mul (c := 1 - (generalizedAiryOrder n : ℂ))
     (c₁ := 2 - (generalizedAiryOrder n : ℂ)) (c₂ := 3 - (generalizedAiryOrder n : ℂ)) (by ring)
     (by ring) (s * z ^ (n + 2) / ((n : ℂ) + 2) ^ 2)
   simp only [hc]
@@ -218,14 +220,16 @@ theorem isGeneralizedAirySolution_G (n : ℕ) (s : ℂ) :
   have hn : (n : ℂ) + 2 ≠ 0 := by norm_cast
   have hp : (generalizedAiryOrder n : ℂ) = 1 / ((n : ℂ) + 2) := by
     simp [generalizedAiryOrder]
-  have h1 := hasDerivAt_reg0F1_pow n s (c := 1 + (generalizedAiryOrder n : ℂ))
+  have h1 := hasDerivAt_regularizedHGFun_empty_singleton_mul_pow n s (c := 1 + (generalizedAiryOrder
+      n : ℂ))
     (c' := 2 + (generalizedAiryOrder n : ℂ)) (by ring) z
-  have h2 := hasDerivAt_reg0F1_pow n s (c := 2 + (generalizedAiryOrder n : ℂ))
+  have h2 := hasDerivAt_regularizedHGFun_empty_singleton_mul_pow n s (c := 2 + (generalizedAiryOrder
+      n : ℂ))
     (c' := 3 + (generalizedAiryOrder n : ℂ)) (by ring) z
   refine ⟨((hasDerivAt_id z).mul h1).congr_deriv (by simp only [id]; ring), ?_⟩
   have h3 := ((hasDerivAt_pow (n + 2) z).const_mul s).div_const ((n : ℂ) + 2)
   refine (h1.add (h3.mul h2)).congr_deriv ?_
-  have hc := reg0F1_contiguous_of_eq (c := 1 + (generalizedAiryOrder n : ℂ))
+  have hc := regularizedHGFun_empty_singleton_eq_mul_add_mul (c := 1 + (generalizedAiryOrder n : ℂ))
     (c₁ := 2 + (generalizedAiryOrder n : ℂ)) (c₂ := 3 + (generalizedAiryOrder n : ℂ)) (by ring)
     (by ring) (s * z ^ (n + 2) / ((n : ℂ) + 2) ^ 2)
   simp only [hc]
@@ -316,7 +320,7 @@ theorem generalizedAiryA_ode {n : ℕ} (z : ℂ) :
   rw [deriv_generalizedAiryA, ((isGeneralizedAirySolution_generalizedAiryA n) z).2.deriv, one_mul]
 
 /-- All generalized Airy solutions are entire, DLMF §9.13(i). -/
-theorem generalizedAiryB_entire (n : ℕ) :
+theorem differentiable_generalizedAiryB (n : ℕ) :
     Differentiable ℂ (generalizedAiryB n) := by
   have hF : Differentiable ℂ (generalizedAiryF n) := by
     intro z
@@ -690,7 +694,8 @@ theorem IsGeneralizedAirySolution.eq_combination {n : ℕ} {s : ℂ} {f f' g g' 
 /-- `F_n(0) = 1/Γ(1-p)`. -/
 theorem generalizedAiryF_zero (n : ℕ) :
     generalizedAiryF n 0 = (Gamma (1 - (generalizedAiryOrder n : ℂ)))⁻¹ := by
-  rw [generalizedAiryF, show (0 : ℂ) ^ (n + 2) / ((n : ℂ) + 2) ^ 2 = 0 by simp, reg0F1_zero]
+  rw [generalizedAiryF, show (0 : ℂ) ^ (n + 2) / ((n : ℂ) + 2) ^ 2 = 0
+      by simp, regularizedHGFun_empty_singleton_zero]
 
 /-- `G_n(0) = 0`. -/
 theorem generalizedAiryG_zero (n : ℕ) : generalizedAiryG n 0 = 0 := by
@@ -703,7 +708,8 @@ theorem generalizedAiryFDeriv_zero (n : ℕ) : generalizedAiryFDeriv n 0 = 0 := 
 /-- `G_n′(0) = 1/Γ(1+p)`. -/
 theorem generalizedAiryGDeriv_zero (n : ℕ) :
     generalizedAiryGDeriv n 0 = (Gamma (1 + (generalizedAiryOrder n : ℂ)))⁻¹ := by
-  rw [generalizedAiryGDeriv, show (0 : ℂ) ^ (n + 2) / ((n : ℂ) + 2) ^ 2 = 0 by simp, reg0F1_zero]
+  rw [generalizedAiryGDeriv, show (0 : ℂ) ^ (n + 2) / ((n : ℂ) + 2) ^ 2 = 0
+      by simp, regularizedHGFun_empty_singleton_zero]
   simp
 
 /-- Initial values: `A_n(0) = p^{1/2} B_n(0) = p^{1-p}/Γ(1-p)` and

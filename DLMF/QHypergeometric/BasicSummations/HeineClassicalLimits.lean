@@ -52,7 +52,7 @@ theorem heine_classical_derivative_limit {a b c z : ℂ} (hc : ∀ n : ℕ, c≠
   have hgauss : DLMF.Hypergeometric.generalizedHypergeometric
       (([a + n, b + n] : List ℂ) : Multiset ℂ)
       (([c + n] : List ℂ) : Multiset ℂ) z = ordinaryHypergeometric (a + n) (b + n) (c + n) z := by
-    have hs := DLMF.Hypergeometric.generalizedHypergeometric_hasSum_disk
+    have hs := DLMF.Hypergeometric.hasSum_generalizedHypergeometric_of_norm_lt_one
       (a := (([a + n, b + n] : List ℂ) : Multiset ℂ))
       (b := (([c + n] : List ℂ) : Multiset ℂ)) (by simp) hb hz
     have ht := (DLMF.Hypergeometric.hasFPowerSeriesOnBall_ordinaryHypergeometric

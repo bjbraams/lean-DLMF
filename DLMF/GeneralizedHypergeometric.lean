@@ -45,10 +45,6 @@ public import DLMF.GeneralizedHypergeometric.PartialLargeParameter
 public import DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuationExistence
 public import DLMF.GeneralizedHypergeometric.Basic
 public import DLMF.GeneralizedHypergeometric.LimitFunctionBarnes
-public import DLMF.Hypergeometric.Basic.GeneralizedCalculus
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import DLMF.Hypergeometric.ArgumentContinuation
-public import DLMF.Hypergeometric.Solutions
 public import DLMF.GeneralizedHypergeometric.Contiguous
 public import DLMF.GeneralizedHypergeometric.Derivatives
 public import DLMF.GeneralizedHypergeometric.BookSeries

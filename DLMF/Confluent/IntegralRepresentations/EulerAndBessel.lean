@@ -26,6 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 import DLMF.Confluent.Basic.KummerProperties
 import DLMF.Bessel.Basic.SecondKind
 import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.ComplexReal
 import DLMF.Bessel.Basic.RegularizedSeries
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
@@ -84,7 +85,7 @@ section BesselKIntegral
 open Set
 
 /-- Complex powers of a positive real through the real logarithm. -/
-private lemma ofReal_cpow_eq_exp_log_aux {r : ℝ} (hr : 0 < r) (c : ℂ) :
+private lemma ofReal_cpow_eq_exp_mul_real_log {r : ℝ} (hr : 0 < r) (c : ℂ) :
     (r : ℂ) ^ c = exp (c * Real.log r) := by
   rw [cpow_def_of_ne_zero (by exact_mod_cast hr.ne'), ← ofReal_log hr.le, mul_comm]
 
@@ -120,8 +121,9 @@ theorem besselK_kernel_eq_integral {a b : ℂ} {x t : ℝ} (hx : 0 < x) (ht : 0 
   rw [hint]
   have hs2 : ((2 * Real.sqrt (x * t) : ℝ) : ℂ) / 2 = ((Real.sqrt (x * t) : ℝ) : ℂ) := by
     push_cast; ring
-  rw [hs2, ofReal_cpow_eq_exp_log_aux (Real.sqrt_pos.mpr hxt), ofReal_cpow_eq_exp_log_aux ht,
-    ofReal_cpow_eq_exp_log_aux hx, ofReal_cpow_eq_exp_log_aux ht, Real.log_sqrt hxt.le,
+  rw [hs2, ofReal_cpow_eq_exp_mul_real_log (Real.sqrt_pos.mpr hxt), ofReal_cpow_eq_exp_mul_real_log
+      ht,
+    ofReal_cpow_eq_exp_mul_real_log hx, ofReal_cpow_eq_exp_mul_real_log ht, Real.log_sqrt hxt.le,
     Real.log_mul hx.ne' ht.ne']
   set I := ∫ s : ℝ in Ioi 0, exp (-(s : ℂ) - ((2 * Real.sqrt (x * t) : ℝ) : ℂ) ^ 2 / (4 * s)) *
         (s : ℂ) ^ (b - 1 - 1)
@@ -175,12 +177,12 @@ theorem integral_besselKU_s {a b : ℂ} {x : ℝ} (hx : 0 < x) :
   refine setIntegral_congr_fun measurableSet_Ioi fun u hu => ?_
   have hu0 : (0 : ℝ) < u := hu
   have hq : 1 / (1 + x / (x * u)) = u / (1 + u) := by field_simp; ring
-  rw [hq, smul_eq_mul, smul_eq_mul, ofReal_cpow_eq_exp_log_aux (mul_pos hx hu0),
-    ofReal_cpow_eq_exp_log_aux (by positivity : 0 < u / (1 + u)), Real.log_mul hx.ne' hu0.ne',
-    Real.log_div hu0.ne' (by positivity : (1 + u) ≠ 0), ofReal_cpow_eq_exp_log_aux hx,
-    ofReal_cpow_eq_exp_log_aux hu0,
+  rw [hq, smul_eq_mul, smul_eq_mul, ofReal_cpow_eq_exp_mul_real_log (mul_pos hx hu0),
+    ofReal_cpow_eq_exp_mul_real_log (by positivity : 0 < u / (1 + u)), Real.log_mul hx.ne' hu0.ne',
+    Real.log_div hu0.ne' (by positivity : (1 + u) ≠ 0), ofReal_cpow_eq_exp_mul_real_log hx,
+    ofReal_cpow_eq_exp_mul_real_log hu0,
     show (1 + (u : ℂ)) = ((1 + u : ℝ) : ℂ) by push_cast; ring,
-    ofReal_cpow_eq_exp_log_aux (by positivity : 0 < 1 + u)]
+    ofReal_cpow_eq_exp_mul_real_log (by positivity : 0 < 1 + u)]
   have hxe : (x : ℂ) = exp (Real.log x) := by rw [← ofReal_exp, Real.exp_log hx]
   conv_lhs => rw [hxe]
   have key : ∀ A B C D : ℂ, exp A * (exp B * exp C * exp D) = exp (A + B + C + D) := by
@@ -309,14 +311,6 @@ theorem kummerU_eq_integral_besselK_ofReal {a b : ℂ} {x : ℝ} (hx : 0 < x)
   field_simp
   linear_combination (-(kummerU a b x)) * hp
 
-/-- `(r w)^c = r^c w^c` for positive real `r`. -/
-private lemma ofReal_mul_cpow_aux {r : ℝ} (hr : 0 < r) {w : ℂ} (hw : w ≠ 0) (c : ℂ) :
-    ((r : ℂ) * w) ^ c = (r : ℂ) ^ c * w ^ c := by
-  rw [cpow_def_of_ne_zero (mul_ne_zero (by exact_mod_cast hr.ne') hw), log_ofReal_mul hr hw,
-    cpow_def_of_ne_zero (by exact_mod_cast hr.ne'), cpow_def_of_ne_zero hw, ← exp_add,
-    ofReal_log hr.le]
-  ring_nf
-
 /-- The slit plane is stable under positive real scaling. -/
 theorem mul_ofReal_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ} (ht : 0 < t) :
     z * t ∈ slitPlane := by
@@ -329,7 +323,7 @@ theorem mul_ofReal_mem_slitPlane {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ} (ht 
 /-- `2 (z t)^{1/2} = 2 √t z^{1/2}` for `t > 0`. -/
 theorem two_mul_cpow_half_mul_ofReal {z : ℂ} (hz : z ≠ 0) {t : ℝ} (ht : 0 < t) :
     2 * (z * t) ^ (1 / 2 : ℂ) = 2 * (Real.sqrt t : ℂ) * z ^ (1 / 2 : ℂ) := by
-  rw [mul_comm z, ofReal_mul_cpow_aux ht hz, Real.sqrt_eq_rpow, ofReal_cpow ht.le]
+  rw [Complex.mul_ofReal_cpow_of_ne_zero hz ht, Real.sqrt_eq_rpow, ofReal_cpow ht.le]
   push_cast; ring
 
 /-- The real part of `2 (z t)^{1/2}`. -/

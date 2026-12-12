@@ -483,8 +483,8 @@ theorem sinIntegralAuxiliaryG_oscillatory_integral {z : ℂ} (hz : z ∈ slitPla
     have h0 := slitPlane_ne_zero hm
     have hG : HasDerivAt (fun w => cos z*cosIntegral w+sin z*sinIntegralTail w)
         (cos z*(cos (z+t)/(z+t))+sin z*(sin (z+t)/(z+t))) (z+t) :=
-      ((hasDerivAt_cosIntegral_complex hm).const_mul _).add
-          (((hasDerivAt_sinIntegral_complex h0).sub_const _).const_mul _)
+      ((hasDerivAt_cosIntegral hm).const_mul _).add
+          (((hasDerivAt_sinIntegral h0).sub_const _).const_mul _)
     refine (hasDerivAt_comp_add_ofReal hG).congr_deriv ?_
     have hs : cos (t:ℂ) = cos (z+t)*cos z+sin (z+t)*sin z := by
       rw [← Complex.cos_sub]; ring_nf

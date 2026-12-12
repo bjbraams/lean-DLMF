@@ -299,7 +299,7 @@ theorem genCosInt_value_at_infinity {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : �
 theorem expIntegralEin_neg_mul_I_eq (z : ℂ) : expIntegralEin (-I*z)=cosIntegralCin
     z-I*sinIntegral z := by
   have h := expIntegralEin_mul_I (-z)
-  rw [show I*(-z)=-I*z by ring, cosIntegralCin_even, sinIntegral_odd] at h
+  rw [show I*(-z)=-I*z by ring, cosIntegralCin_neg, sinIntegral_neg] at h
   rw [h]; ring
 
 /-- DLMF 8.21.10: for `z ≠ 0`, `Si(0, z) = -si(z)` and `Ci(0, z) = -Ci(z)`, in terms of the

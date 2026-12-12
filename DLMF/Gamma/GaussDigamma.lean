@@ -56,7 +56,7 @@ theorem hasDerivAt_log_Gamma_add_div {m : ℕ} {s : ℝ} (hs : 0 < s) (k : ℕ) 
     differentiableAt_Gamma fun t =>
       ((neg_nonpos.mpr t.cast_nonneg).trans_lt hpos).ne'
   have hlog := hG.hasDerivAt.log (Gamma_pos_of_pos hpos).ne'
-  simpa [digamma, Function.comp_def] using hlog.comp s hshift
+  simpa [digamma_eq_deriv_div, Function.comp_def] using hlog.comp s hshift
 
 /-- For `s > 0`, the derivative of `y ↦ ∑_{k<m} log Γ(y + k/m)` at `s` is `∑_{k<m} ψ(s + k/m)`. -/
 theorem hasDerivAt_sum_log_Gamma_add_div {m : ℕ} {s : ℝ} (hs : 0 < s) :
@@ -75,7 +75,7 @@ theorem hasDerivAt_log_Gamma_mul {m : ℕ} (hm : 0 < m) {s : ℝ} (hs : 0 < s) :
     differentiableAt_Gamma fun t =>
       ((neg_nonpos.mpr t.cast_nonneg).trans_lt hs').ne'
   have hlog := hG.hasDerivAt.log (Gamma_pos_of_pos hs').ne'
-  simpa [digamma, Function.comp_def, mul_comm] using hlog.comp s hmul
+  simpa [digamma_eq_deriv_div, Function.comp_def, mul_comm] using hlog.comp s hmul
 
 /-- Logarithmic derivative of Gauss multiplication (AAR Theorem 1.2.7, first formula). -/
 @[dlmf 5.5.E9]
@@ -146,8 +146,8 @@ theorem digamma_add_digamma_add_half {s : ℝ} (hs : 0 < s) :
   have hlog : (Complex.log 2).re = log 2 := by
     rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_log (by norm_num),
       Complex.ofReal_re]
-  rw [digamma_eq_re_digamma hs, digamma_eq_re_digamma (by linarith),
-    digamma_eq_re_digamma (by linarith)]
+  have hre : ∀ y : ℝ, digamma y = (Complex.digamma y).re := fun y => by simp
+  rw [hre s, hre (s + 1 / 2), hre (2 * s)]
   push_cast
   rw [h]
   simp only [Complex.add_re, Complex.mul_re, Complex.div_ofNat_re, Complex.div_ofNat_im,
@@ -156,16 +156,8 @@ theorem digamma_add_digamma_add_half {s : ℝ} (hs : 0 < s) :
 
 /-- `ψ(1/2) = -γ - 2 log 2`, AAR Theorem 1.2.7 at `p/q = 1/2`. -/
 @[dlmf 5.4.E13]
-theorem digamma_one_div_two : digamma (1 / 2) = -γ - 2 * log 2 := by
-  have hlog : (Complex.log 2).re = log 2 := by
-    rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_log (by norm_num),
-      Complex.ofReal_re]
-  rw [digamma_eq_re_digamma (by norm_num)]
-  push_cast
-  rw [Complex.digamma_one_half]
-  simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, hlog]
-  norm_num
-  ring
+theorem digamma_one_div_two : digamma (1 / 2) = -γ - 2 * log 2 :=
+  digamma_one_half
 
 /-- `cot(π/3) = 1/√3`. -/
 theorem cot_pi_div_three : cot (π / 3) = 1 / sqrt 3 := by

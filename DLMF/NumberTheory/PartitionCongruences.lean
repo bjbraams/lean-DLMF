@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Partitions
+public import DLMF.NumberTheory.Basic.Partitions
 import DLMF.NumberTheory.RamanujanEleven
 
 /-!
@@ -15,7 +15,7 @@ import DLMF.NumberTheory.RamanujanEleven
 
 * `ramanujan_mod_five`, `ramanujan_mod_seven`, `ramanujan_mod_eleven`: the congruences
   `p(5n + 4) ≡ 0 (mod 5)`, `p(7n + 5) ≡ 0 (mod 7)` and `p(11n + 6) ≡ 0 (mod 11)` for the
-  partition function `DLMF.Partitions.partitionFunction`.
+  partition function `DLMF.NumberTheory.partitionFunction`.
 
 ## Implementation notes
 
@@ -29,7 +29,7 @@ public section
 
 namespace DLMF.NumberTheory
 
-open DLMF.Partitions
+open DLMF.NumberTheory
 
 /-- Ramanujan's congruence `p(5n + 4) ≡ 0 (mod 5)` for every `n` (DLMF §27.14(v),
 AAR §11.7). -/

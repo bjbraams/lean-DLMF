@@ -20,47 +20,48 @@ Gamma factors; statements distinguish convergence and exceptional parameters.
 
 ## Main results
 
-* `alpha_def`: The explicit triangular coordinate, RL-4.05
-* `beta_def`: The explicit pair coordinate, RL-4.05
-* `upper_def`: The explicit upper parameter multiset, RL-4.05
-* `lower_def`: The explicit lower parameter multiset, RL-4.05
-* `positive_def`: The Gamma normalization of the positive function, RL-4.05
-* `negative_def`: The negative function is the coordinate sign reversal, RL-4.05
+* `alpha_def`: The explicit triangular coordinate, Rao–Lakshminarayanan §4
+* `beta_def`: The explicit pair coordinate, Rao–Lakshminarayanan §4
+* `upper_def`: The explicit upper parameter multiset, Rao–Lakshminarayanan §4
+* `lower_def`: The explicit lower parameter multiset, Rao–Lakshminarayanan §4
+* `positive_def`: The Gamma normalization of the positive function, Rao–Lakshminarayanan §4
+* `negative_def`: The negative function is the coordinate sign reversal, Rao–Lakshminarayanan §4
 * `parameterExcess_upper_lower`: The excess in a positive Whipple arrangement, Rao–Lakshminarayanan
-  RL-4.05
+  Rao–Lakshminarayanan §4
 * `positive_eq_of_same_first`
-* `arrangement_def`: The six fixed arrangements used in RL-4.06
-* `terminatingFactor_def`: The explicit Gamma products in the six terminating relations, RL-4.06
+* `arrangement_def`: The six fixed arrangements used in Rao–Lakshminarayanan §4
+* `terminatingFactor_def`: The explicit Gamma products in the six terminating relations,
+  Rao–Lakshminarayanan §4
 * `terminating_relations`: The six normalized terminating Whipple functions agree with the
-  prescribed sign, Rao–Lakshminarayanan (4.36)–(4.56), RL-4.06
-* `epsilon_def`: The defining sign character, RL-4.10
+  prescribed sign, Rao–Lakshminarayanan (4.36)–(4.56)
+* `epsilon_def`: The defining sign character, Rao–Lakshminarayanan §4
 -/
 
 public noncomputable section
 open Complex Finset
 namespace DLMF.Hypergeometric.WhippleCoordinates
 
-/-- The triangular Whipple coordinate, Rao–Lakshminarayanan (4.6), RL-4.05. -/
+/-- The triangular Whipple coordinate, Rao–Lakshminarayanan (4.6). -/
 @[expose]
 def alpha (r : Fin 6 → ℂ) (i j k : Fin 6) : ℂ := 1 / 2 + r i + r j + r k
 
-/-- The pair Whipple coordinate, Rao–Lakshminarayanan (4.7), RL-4.05. -/
+/-- The pair Whipple coordinate, Rao–Lakshminarayanan (4.7). -/
 @[expose]
 def beta (r : Fin 6 → ℂ) (i j : Fin 6) : ℂ := 1 + r i - r j
 
 /-- The three upper parameters for a chosen arrangement `(l,i,j,k,m,n)`,
-Rao–Lakshminarayanan (4.8)–(4.10), RL-4.05. -/
+Rao–Lakshminarayanan (4.8)–(4.10). -/
 @[expose]
 def upper (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) : Multiset ℂ :=
   {alpha r (p 1) (p 4) (p 5), alpha r (p 2) (p 4) (p 5), alpha r (p 3) (p 4) (p 5)}
 
-/-- The two lower parameters in the same arrangement, RL-4.05. -/
+/-- The two lower parameters in the same arrangement, Rao–Lakshminarayanan §4. -/
 @[expose]
 def lower (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) : Multiset ℂ :=
   {beta r (p 4) (p 0), beta r (p 5) (p 0)}
 
 /-- Whipple's normalized positive function for a chosen arrangement,
-Rao–Lakshminarayanan (4.8), RL-4.05. -/
+Rao–Lakshminarayanan (4.8). -/
 @[expose]
 def positive (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) : ℂ :=
   generalizedHypergeometric (upper r p) (lower r p) 1 /
@@ -68,36 +69,36 @@ def positive (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) : ℂ :=
       Gamma (beta r (p 4) (p 0)) * Gamma (beta r (p 5) (p 0)))
 
 /-- The negative Whipple function reverses the signs of the six coordinates,
-Rao–Lakshminarayanan (4.9), RL-4.05. -/
+Rao–Lakshminarayanan (4.9). -/
 @[expose]
 def negative (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) : ℂ := positive (-r) p
 
-/-- The explicit triangular coordinate, RL-4.05. -/
+/-- The explicit triangular coordinate, Rao–Lakshminarayanan §4. -/
 theorem alpha_def (r : Fin 6 → ℂ) (i j k : Fin 6) :
     alpha r i j k = 1 / 2 + r i + r j + r k := rfl
 
-/-- The explicit pair coordinate, RL-4.05. -/
+/-- The explicit pair coordinate, Rao–Lakshminarayanan §4. -/
 theorem beta_def (r : Fin 6 → ℂ) (i j : Fin 6) : beta r i j = 1 + r i - r j := rfl
 
-/-- The explicit upper parameter multiset, RL-4.05. -/
+/-- The explicit upper parameter multiset, Rao–Lakshminarayanan §4. -/
 theorem upper_def (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) : upper r p =
     {alpha r (p 1) (p 4) (p 5), alpha r (p 2) (p 4) (p 5), alpha r (p 3) (p 4) (p 5)} := rfl
 
-/-- The explicit lower parameter multiset, RL-4.05. -/
+/-- The explicit lower parameter multiset, Rao–Lakshminarayanan §4. -/
 theorem lower_def (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) :
     lower r p = {beta r (p 4) (p 0), beta r (p 5) (p 0)} := rfl
 
-/-- The Gamma normalization of the positive function, RL-4.05. -/
+/-- The Gamma normalization of the positive function, Rao–Lakshminarayanan §4. -/
 theorem positive_def (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) :
     positive r p = generalizedHypergeometric (upper r p) (lower r p) 1 /
       (Gamma (alpha r (p 1) (p 2) (p 3)) *
         Gamma (beta r (p 4) (p 0)) * Gamma (beta r (p 5) (p 0))) := rfl
 
-/-- The negative function is the coordinate sign reversal, RL-4.05. -/
+/-- The negative function is the coordinate sign reversal, Rao–Lakshminarayanan §4. -/
 theorem negative_def (r : Fin 6 → ℂ) (p : Equiv.Perm (Fin 6)) :
     negative r p = positive (-r) p := rfl
 
-/-- The excess in a positive Whipple arrangement, Rao–Lakshminarayanan RL-4.05. -/
+/-- The excess in a positive Whipple arrangement, Rao–Lakshminarayanan. -/
 theorem parameterExcess_upper_lower (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0)
     (p : Equiv.Perm (Fin 6)) :
     parameterExcess (upper r p) (lower r p) = alpha r (p 1) (p 2) (p 3) := by
@@ -215,21 +216,21 @@ def arrangement : Fin 6 → Equiv.Perm (Fin 6) :=
     Equiv.swap 0 5 * Equiv.swap 1 3 * Equiv.swap 2 4]
 
 /-- The three Gamma factors used in each terminating Whipple relation,
-Rao–Lakshminarayanan (4.36)–(4.56), RL-4.06. -/
+Rao–Lakshminarayanan (4.36)–(4.56). -/
 @[expose]
 def terminatingFactor (r : Fin 6 → ℂ) (l : Fin 6) : ℂ :=
   if l.val < 3 then
     ∏ j ∈ Icc (3 : Fin 6) 5, Gamma (1 / 2 + (r 0 + r 1 + r 2 - r l) + r j)
   else ∏ k : Fin 3, Gamma (1 / 2 + (r 0 + r 1 + r 2 - r k.castSucc.castSucc.castSucc) + r l)
 
-/-- The six fixed arrangements used in RL-4.06. -/
+/-- The six fixed arrangements used in Rao–Lakshminarayanan §4. -/
 theorem arrangement_def : arrangement =
     ![1, Equiv.swap 0 1, Equiv.swap 0 2,
       Equiv.swap 0 3 * Equiv.swap 1 4 * Equiv.swap 2 5,
       Equiv.swap 0 4 * Equiv.swap 1 3 * Equiv.swap 2 5,
       Equiv.swap 0 5 * Equiv.swap 1 3 * Equiv.swap 2 4] := rfl
 
-/-- The explicit Gamma products in the six terminating relations, RL-4.06. -/
+/-- The explicit Gamma products in the six terminating relations, Rao–Lakshminarayanan §4. -/
 theorem terminatingFactor_def (r : Fin 6 → ℂ) (l : Fin 6) :
     terminatingFactor r l = if l.val < 3 then
       ∏ j ∈ Icc (3 : Fin 6) 5, Gamma (1 / 2 + (r 0 + r 1 + r 2 - r l) + r j)
@@ -546,7 +547,7 @@ private theorem terminating_relation_five (N : ℕ) (r : Fin 6 → ℂ) (h2 : r 
       (by simp only [alpha, beta, Pi.neg_apply, h2, h5]; ring)
 
 /-- The six normalized terminating Whipple functions agree with the prescribed sign,
-Rao–Lakshminarayanan (4.36)–(4.56), RL-4.06. This states the regular Gamma-factor
+Rao–Lakshminarayanan (4.36)–(4.56). This states the regular Gamma-factor
 locus; its exceptional finite extension is the denominator-cleared polynomial invariant. -/
 theorem terminating_relations (N : ℕ) (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0)
     (hN : alpha r 3 4 5 = -(N : ℂ))
@@ -573,7 +574,7 @@ theorem terminating_relations (N : ℕ) (r : Fin 6 → ℂ) (hr : ∑ i, r i = 0
 
 open DLMF.Hypergeometric.TransformationGroups
 
-/-- The sign character in the signed-permutation realization, RL-4.10. -/
+/-- The sign character in the signed-permutation realization, Rao–Lakshminarayanan §4. -/
 @[expose]
 def epsilon (g : terminatingGroup) : ℂ := if g.val.2 = 1 then 1 else -1
 
@@ -588,18 +589,18 @@ Rao–Lakshminarayanan (4.6)–(4.11). -/
 def parameters (r : Fin 6 → ℂ) : Fin 5 → ℂ :=
   ![alpha r 1 4 5, alpha r 2 4 5, 1 + alpha r 3 4 5, beta r 4 0, beta r 5 0]
 
-/-- The defining sign character, RL-4.10. -/
+/-- The defining sign character, Rao–Lakshminarayanan §4. -/
 theorem epsilon_def (g : terminatingGroup) : epsilon g = if g.val.2 = 1 then 1 else -1 := rfl
 
-/-- The defining signed coordinate action, RL-4.07. -/
+/-- The defining signed coordinate action, Rao–Lakshminarayanan §4. -/
 theorem action_def (g : terminatingGroup) (r : Fin 6 → ℂ) (i : Fin 6) :
     action g r i = epsilon g * r (g.val.1⁻¹ i) := rfl
 
-/-- The five original parameters from Whipple coordinates, RL-4.10. -/
+/-- The five original parameters from Whipple coordinates, Rao–Lakshminarayanan §4. -/
 theorem parameters_def (r : Fin 6 → ℂ) : parameters r =
     ![alpha r 1 4 5, alpha r 2 4 5, 1 + alpha r 3 4 5, beta r 4 0, beta r 5 0] := rfl
 
-/-- The sign is multiplicative, Rao–Lakshminarayanan (4.93)–(4.95), RL-4.10. -/
+/-- The sign is multiplicative, Rao–Lakshminarayanan (4.93)–(4.95). -/
 theorem epsilon_mul (g h : terminatingGroup) : epsilon (g * h) = epsilon g * epsilon h := by
   have htwo (j : Multiplicative (ZMod 2)) : j = 1 ∨ j = Multiplicative.ofAdd 1 := by
     change Multiplicative.toAdd j = 0 ∨ Multiplicative.toAdd j = 1
@@ -1050,7 +1051,7 @@ theorem existsUnique_blockDecomposition (v : Fin 6 → ℂ) :
     linear_combination -hi
 
 /-- The signed coordinate action has the claimed faithful irreducible four-dimensional
-summand and two one-dimensional summands, Rao–Lakshminarayanan (4.57)–(4.69), RL-4.07.
+summand and two one-dimensional summands, Rao–Lakshminarayanan (4.57)–(4.69).
 The four-dimensional summand consists of vectors whose sums on both triples vanish. -/
 theorem exists_representation_decomposition :
     ∃ ρ : Representation ℂ terminatingGroup (Fin 6 → ℂ),

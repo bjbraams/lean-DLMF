@@ -20,6 +20,7 @@ import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import DLMF.Legendre.BoundaryLimits
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Boundary asymptotics of Legendre functions
@@ -404,7 +405,7 @@ theorem BoundaryAsymptotics.duplication_deriv (s : ℂ) :
       recipGammaDeriv 1 (s+1) + Real.log 2 * (Gamma (s+1))⁻¹ := by
   have hfun : (fun u : ℂ => (Gamma (u+1))⁻¹) = fun u =>
       (Gamma ((u+1)/2))⁻¹*(Gamma ((u+2)/2))⁻¹*2^(-u)*(Real.sqrt π:ℂ) :=
-    funext legendre_recip_duplication
+    funext inv_Gamma_add_one_eq_duplication
   have hL : HasDerivAt (fun u : ℂ => (Gamma (u+1))⁻¹) (recipGammaDeriv 1 (s+1)) s := by
     have := (hasDerivAt_recip_Gamma' (s+1)).comp s ((hasDerivAt_id s).add_const 1)
     simpa [Function.comp_def] using this
@@ -424,7 +425,7 @@ theorem BoundaryAsymptotics.duplication_deriv (s : ℂ) :
   rw [hfun] at hL
   have hk := hL.unique hR
   simp only [Pi.mul_apply] at hk
-  have hd := legendre_recip_duplication s
+  have hd := inv_Gamma_add_one_eq_duplication s
   have hl2 : log (2:ℂ) = (Real.log 2 : ℂ) := by
     rw [show (2:ℂ) = ((2:ℝ):ℂ) by norm_num, ofReal_log (by norm_num)]
   have h2s : (2:ℂ)^(s+1) = 2 * 2^s := by
@@ -591,7 +592,7 @@ theorem BoundaryAsymptotics.reflection_deriv (s : ℂ) :
     π * (recipGammaDeriv 1 s * (Gamma (1-s))⁻¹ - (Gamma s)⁻¹ * recipGammaDeriv 1 (1-s)) =
       π * cos (π * s) := by
   have hfun : (fun u : ℂ => π*((Gamma u)⁻¹*(Gamma (1-u))⁻¹)) = fun u => sin (π*u) :=
-    funext legendre_recip_Gamma_reflection
+    funext Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub
   have h1 := hasDerivAt_recip_Gamma' s
   have h2 : HasDerivAt (fun u : ℂ => (Gamma (1-u))⁻¹) (recipGammaDeriv 1 (1-s) * (-1)) s := by
     have hi : HasDerivAt (fun u : ℂ => 1-u) (-1) s := by
@@ -625,8 +626,8 @@ theorem BoundaryAsymptotics.ferrersQ_constants {ν : ℂ} (h : LegendreQRegular 
   set C := cos (ν*π/2) with hC
   set G1 := Gamma ((ν+1)/2) with hG1
   set G2 := Gamma ((ν+2)/2) with hG2
-  have ro := legendre_reflection_odd ν
-  have re := legendre_reflection_even ν
+  have ro := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin ν
+  have re := pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos ν
   rw [show -ν/2 = -ν/2 from rfl] at ro
   -- α = Γ(-ν/2)⁻¹, β = Γ((1-ν)/2)⁻¹
   have hα : (Gamma (-ν/2))⁻¹ = -S * G2 / π := by
@@ -670,7 +671,7 @@ theorem BoundaryAsymptotics.ferrersQ_constants {ν : ℂ} (h : LegendreQRegular 
     -- the duplication data
     have hkey : G1 * Db1 + G2 * Db2 = 2 * (Real.log 2 - digamma (ν+1)) := by
       have dup' := BoundaryAsymptotics.duplication_deriv ν
-      have dup := legendre_recip_duplication ν
+      have dup := inv_Gamma_add_one_eq_duplication ν
       have psi := recipGammaDeriv_one_eq hν1
       have hsq : (Real.sqrt π:ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
       have h2 : (2:ℂ)^ν ≠ 0 := by simp

@@ -182,7 +182,7 @@ theorem struveM_zero_integral (z : ℂ) :
   refine eq_of_continuous_of_eqOn_slitPlane (f := struveM 0)
     (g := fun z => -2 / π * ∫ θ : ℝ in 0..π / 2, exp (-z * Real.cos θ)) ?_ ?_ (fun z hz => ?_) z
   · have h1 : Continuous (struveL 0) := by
-      simpa using (struveL_nat_entire 0).continuous
+      simpa using (differentiable_struveL_natCast 0).continuous
     exact h1.sub continuous_besselI_zero
   · refine continuous_const.mul ?_
     exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'

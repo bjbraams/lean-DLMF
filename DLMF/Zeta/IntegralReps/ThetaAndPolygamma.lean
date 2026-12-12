@@ -466,7 +466,7 @@ theorem riemannZeta_one_add_eq_integral_digamma {s : ℂ} (hs : 0 < s.re) (hs' :
       (x : ℂ) ^ w = ∫ t in Ioi (0 : ℝ), K x t := by
     intro x hx
     have h1x : (0 : ℝ) < 1 + x := by linarith
-    have hd := DLMF.Gamma.digamma_ofReal h1x
+    have hd := Complex.digamma_ofReal (x := 1 + x)
     push_cast at hd
     rw [hd, ← ofReal_add, add_comm, DLMF.Gamma.digamma_add_euler_Ioi h1x, ← integral_complex_ofReal,
       ← integral_mul_const]

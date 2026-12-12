@@ -80,7 +80,7 @@ private theorem jacobiWeight_intervalIntegrable {c d : ℂ} (hc : 0 < c.re) (hd 
   betaIntegral_convergent hc hd
 
 /-- The Jacobi basis restricted to the real line is continuous. -/
-private theorem jacobiBasis_continuous_real (c d : ℂ) (n : ℕ) :
+private theorem continuous_jacobiBasis_ofReal (c d : ℂ) (n : ℕ) :
     Continuous fun t : ℝ => jacobiBasis c d n t :=
   (continuous_iff_continuousAt.mpr fun w =>
     (analyticOnNhd_jacobiBasis c d n w (mem_univ w)).continuousAt).comp continuous_ofReal
@@ -96,7 +96,7 @@ private theorem jacobiBasis_orthogonal {c d : ℂ} (hc : 0 < c.re) (hd : 0 < d.r
   let H (t : ℝ) := p t * (deriv (F n) t * F m t - F n t * deriv (F m) t)
   have hF (k : ℕ) (z : ℂ) : AnalyticAt ℂ (F k) z :=
     analyticOnNhd_jacobiBasis c d k z (mem_univ z)
-  have hFc (k : ℕ) : Continuous (fun t : ℝ => F k t) := jacobiBasis_continuous_real c d k
+  have hFc (k : ℕ) : Continuous (fun t : ℝ => F k t) := continuous_jacobiBasis_ofReal c d k
   have hFdc (k : ℕ) : Continuous (fun t : ℝ => deriv (F k) t) :=
     (continuous_iff_continuousAt.mpr fun z => (hF k z).deriv.continuousAt).comp continuous_ofReal
   have hpcont : ContinuousOn p (Icc 0 1) := by
@@ -189,8 +189,8 @@ private theorem jacobiBasis_sq_integral_ne_zero {c d : ℂ} (hc : 0 < c.re) (hd 
     linarith
   have hI (i j : ℕ) : IntervalIntegrable (fun t : ℝ => w t * F i t * F j t) volume 0 1 :=
     ((jacobiWeight_intervalIntegrable hc hd).mul_continuousOn
-      (jacobiBasis_continuous_real c d i).continuousOn).mul_continuousOn
-      (jacobiBasis_continuous_real c d j).continuousOn
+      (continuous_jacobiBasis_ofReal c d i).continuousOn).mul_continuousOn
+      (continuous_jacobiBasis_ofReal c d j).continuousOn
   induction n with
   | zero =>
     simp only [jacobiBasis_zero, mul_one]
@@ -445,10 +445,10 @@ private theorem jacobiProjection_heunResidual_succ {A h a b c d e : ℂ}
   let s := k (N + 1) * heunJacobiLower a b c d e (N + 1)
   have hw : IntervalIntegrable w volume 0 1 :=
     (jacobiWeight_intervalIntegrable hc hd).mul_continuousOn
-      (jacobiBasis_continuous_real c d j).continuousOn
+      (continuous_jacobiBasis_ofReal c d j).continuousOn
   have hI (C : ℂ) (n : ℕ) :
       IntervalIntegrable (fun t : ℝ => w t * (C * P n t)) volume 0 1 :=
-    hw.mul_continuousOn ((jacobiBasis_continuous_real c d n).const_mul C).continuousOn
+    hw.mul_continuousOn ((continuous_jacobiBasis_ofReal c d n).const_mul C).continuousOn
   have hp (C : ℂ) (n : ℕ) :
       (∫ t in (0 : ℝ)..1, w t * (C * P n t)) =
         C * (if n = j then jacobiProjection c d j (P j) else 0) := by
@@ -475,7 +475,7 @@ private theorem jacobiProjection_heunResidual_succ {A h a b c d e : ℂ}
       (∑ n ∈ Finset.range (N + 1), R n * P n t)) volume 0 1 := by
     apply hw.mul_continuousOn
     have H := continuous_finsetSum (Finset.range (N + 1))
-      (fun n _ => (jacobiBasis_continuous_real c d n).const_mul (R n))
+      (fun n _ => (continuous_jacobiBasis_ofReal c d n).const_mul (R n))
     exact H.continuousOn
   change (∫ t in (0 : ℝ)..1, w t * heunResidual A h a b c d e (heunJacobiSums c d k (N + 1)) t) = _
   simp_rw [heunJacobiRows_boundary hc hd hden k N]
@@ -516,7 +516,7 @@ private theorem jacobiProjection_tendsto_zero {A h a b c d e : ℂ} {U : Set ℂ
   have hUniform := (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact isCompact_Icc).mp hL
   have hw : IntervalIntegrable w volume 0 1 :=
     (jacobiWeight_intervalIntegrable hc hd).mul_continuousOn
-      (jacobiBasis_continuous_real c d j).continuousOn
+      (continuous_jacobiBasis_ofReal c d j).continuousOn
   have hI (N : ℕ) : IntervalIntegrable (fun t : ℝ =>
       w t * R (heunJacobiSums c d k (N + 1)) t) volume 0 1 := by
     have ha (z : ℂ) := analyticAt_heunJacobiSums c d k (N + 1) z

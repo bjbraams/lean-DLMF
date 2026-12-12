@@ -113,7 +113,7 @@ private lemma integral_ferrersPNat_mul_sin (l₁ l₂ k : ℕ) :
 private lemma integral_ferrersPNat_orth (l₁ l₂ k : ℕ) (h2 : k ≤ l₂) :
     (∫ x : ℝ in -1..1, ferrersPNat l₁ k x * ferrersPNat l₂ k x) =
       if l₁ = l₂ then ((l₂+k).factorial:ℂ)/((l₂-k).factorial*(l₂+1/2:ℂ)) else 0 := by
-  rw [← ferrers_orthogonality_6 l₁ k l₂ h2]
+  rw [← ferrers_orthogonality_degree l₁ k l₂ h2]
   refine intervalIntegral.integral_congr_ae ?_
   have : ∀ᵐ t : ℝ ∂volume, t ≠ 1 := by simp [ae_iff]
   filter_upwards [this] with t ht htm

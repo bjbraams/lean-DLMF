@@ -22,7 +22,7 @@ public import DLMF.EllipticIntegrals.NomeAsymptotics
 public import DLMF.EllipticIntegrals.NomeLambdaAsymptotics
 public import DLMF.EllipticIntegrals.NomeBounds
 public import DLMF.EllipticIntegrals.LegendreIdentities
-public import DLMF.EllipticIntegrals.LegendreDefinitions
+public import DLMF.EllipticIntegrals.LegendreRelations
 public import DLMF.EllipticIntegrals.Legendre
 public import DLMF.EllipticIntegrals.LogarithmicExpansions
 public import DLMF.EllipticIntegrals.SymmetricBounds

@@ -161,24 +161,25 @@ lemma CylinderUniformExpansion.hasDerivAt_barPoly (e : ℕ) (P : Polynomial ℝ)
 /-- `Q_s(t) = Re(i^s u_s(-it))` (DLMF 12.10.27). -/
 @[expose]
 noncomputable def CylinderUniformExpansion.qPolynomial (s : ℕ) : Polynomial ℝ :=
-    CylinderUniformExpansion.barPoly s (pcfOlverU s)
+    CylinderUniformExpansion.barPoly s (parabolicCylinderOlverU s)
 /-- `R_s(t) = Re(i^{s+1} r_{s-1}(-it))`. -/
 @[expose]
 noncomputable def CylinderUniformExpansion.rPolynomial (s : ℕ) : Polynomial ℝ :=
-    CylinderUniformExpansion.barPoly (s+1) (pcfOlverPair s).2
+    CylinderUniformExpansion.barPoly (s+1) (parabolicCylinderOlverPair s).2
 
 /-- The barred form of DLMF 12.10.11: `(t²+1)Q_s' - 3stQ_s = R_s`. -/
 lemma CylinderUniformExpansion.QR_eq (s : ℕ) (t : ℝ) :
-    (t^2+1) * (CylinderUniformExpansion.barPoly (s+3) (derivative (pcfOlverU s))).eval t -
+    (t^2+1) * (CylinderUniformExpansion.barPoly (s+3) (derivative (parabolicCylinderOlverU s))).eval
+        t -
       3*s*t*(CylinderUniformExpansion.qPolynomial s).eval t = (CylinderUniformExpansion.rPolynomial
         s).eval t := by
   have h := congrArg (aeval (-I * (t:ℂ))) (CylinderLiouvilleGreen.olverU_eq s)
   simp only [map_sub, map_mul, map_pow, aeval_X, map_one, aeval_C] at h
   simp only [CylinderUniformExpansion.qPolynomial, CylinderUniformExpansion.rPolynomial,
       CylinderUniformExpansion.barPoly_eval]
-  set U' := aeval (-I * (t:ℂ)) (derivative (pcfOlverU s))
-  set U := aeval (-I * (t:ℂ)) (pcfOlverU s)
-  set ρ := aeval (-I * (t:ℂ)) (pcfOlverPair s).2
+  set U' := aeval (-I * (t:ℂ)) (derivative (parabolicCylinderOlverU s))
+  set U := aeval (-I * (t:ℂ)) (parabolicCylinderOlverU s)
+  set ρ := aeval (-I * (t:ℂ)) (parabolicCylinderOlverPair s).2
   have hI2 : I^2 = -1 := I_sq
   have hc : ((t^2+1 : ℝ) : ℂ) * (I^(s+3) * U') - ((3*s*t : ℝ) : ℂ) * (I^s * U) =
       I^(s+1) * ρ := by
@@ -196,17 +197,17 @@ lemma CylinderUniformExpansion.rPolynomial_succ (s : ℕ) (t : ℝ) :
         1/8*(3*t^2-2)*(CylinderUniformExpansion.qPolynomial s).eval t -
       3/2*(s+1)*t*(CylinderUniformExpansion.rPolynomial s).eval t +
       1/2*(t^2+1)*(CylinderUniformExpansion.barPoly (s+1+3)
-          (derivative (pcfOlverPair s).2)).eval t := by
+          (derivative (parabolicCylinderOlverPair s).2)).eval t := by
   have h := congrArg (aeval (-I * (t:ℂ))) (CylinderLiouvilleGreen.olverPair_snd_succ s)
   simp only [map_sub, map_add, map_mul, map_pow, aeval_X, map_one, aeval_C] at h
   simp only [CylinderUniformExpansion.qPolynomial, CylinderUniformExpansion.rPolynomial,
       CylinderUniformExpansion.barPoly_eval]
-  have hU : pcfOlverU s = (pcfOlverPair s).1 := rfl
+  have hU : parabolicCylinderOlverU s = (parabolicCylinderOlverPair s).1 := rfl
   rw [hU]
-  set U := aeval (-I * (t:ℂ)) (pcfOlverPair s).1
-  set ρ := aeval (-I * (t:ℂ)) (pcfOlverPair s).2
-  set ρ' := aeval (-I * (t:ℂ)) (derivative (pcfOlverPair s).2)
-  set ρ1 := aeval (-I * (t:ℂ)) (pcfOlverPair (s+1)).2
+  set U := aeval (-I * (t:ℂ)) (parabolicCylinderOlverPair s).1
+  set ρ := aeval (-I * (t:ℂ)) (parabolicCylinderOlverPair s).2
+  set ρ' := aeval (-I * (t:ℂ)) (derivative (parabolicCylinderOlverPair s).2)
+  set ρ1 := aeval (-I * (t:ℂ)) (parabolicCylinderOlverPair (s+1)).2
   have hI2 : I^2 = -1 := I_sq
   have hc : I^(s+1+1) * ρ1 = ((1/8*(3*t^2-2) : ℝ) : ℂ) * (I^s * U) -
       ((3/2*(s+1)*t : ℝ) : ℂ) * (I^(s+1) * ρ) + ((1/2*(t^2+1) : ℝ) : ℂ) * (I^(s+1+3) * ρ') := by
@@ -288,7 +289,7 @@ lemma CylinderUniformExpansion.posAmplitude_pow_four_recip (t : ℝ) :
   norm_num
 
 /-- `ξ̄' = √(t²+1)` (DLMF 12.10.26). -/
-lemma CylinderUniformExpansion.hasDerivAt_xiBar (t : ℝ) : HasDerivAt pcfXiBar
+lemma CylinderUniformExpansion.hasDerivAt_xiBar (t : ℝ) : HasDerivAt parabolicCylinderXiBar
     (Real.sqrt (t^2+1)) t := by
   have hy : 0 < t^2+1 := by positivity
   set r := Real.sqrt (t^2+1) with hr
@@ -305,9 +306,9 @@ lemma CylinderUniformExpansion.hasDerivAt_xiBar (t : ℝ) : HasDerivAt pcfXiBar
       ((1 + 2*t/(2*r)) / (t + r)) t :=
     ((hasDerivAt_id t).add hs).log htr.ne'
   have := (((hasDerivAt_id t).mul hs).add hl).div_const 2
-  have e : pcfXiBar = fun x => ((((id : ℝ → ℝ) * fun t : ℝ => Real.sqrt (t^2+1)) +
+  have e : parabolicCylinderXiBar = fun x => ((((id : ℝ → ℝ) * fun t : ℝ => Real.sqrt (t^2+1)) +
       fun t : ℝ => Real.log (t + Real.sqrt (t^2+1))) : ℝ → ℝ) x / 2 := by
-    funext x; simp [pcfXiBar]
+    funext x; simp [parabolicCylinderXiBar]
   rw [e]
   convert this using 1
   simp only [id]
@@ -326,14 +327,15 @@ noncomputable def CylinderUniformExpansion.posCoeffDeriv (s : ℕ) (t : ℝ) : �
 /-- `Ā_s''`. -/
 @[expose]
 noncomputable def CylinderUniformExpansion.posCoeffDeriv2 (s : ℕ) (t : ℝ) : ℝ :=
-  ((CylinderUniformExpansion.barPoly (s+1+3) (derivative (pcfOlverPair s).2)).eval t * (t^2+1) -
+  ((CylinderUniformExpansion.barPoly (s+1+3) (derivative (parabolicCylinderOlverPair s).2)).eval t *
+      (t^2+1) -
     (3*s+2)*t*(CylinderUniformExpansion.rPolynomial s).eval t) * (t^2+1) ^ (-((3*s+4)/2):ℝ)
 
 /-- `Ā_s'`. -/
 lemma CylinderUniformExpansion.hasDerivAt_posCoeff (s : ℕ) (t : ℝ) : HasDerivAt
     (CylinderUniformExpansion.posCoeff s) (CylinderUniformExpansion.posCoeffDeriv s t) t := by
   have := CylinderUniformExpansion.hasDerivAt_mul_rpow
-      (CylinderUniformExpansion.hasDerivAt_barPoly s (pcfOlverU s) t) (-(3*s/2))
+      (CylinderUniformExpansion.hasDerivAt_barPoly s (parabolicCylinderOlverU s) t) (-(3*s/2))
   unfold CylinderUniformExpansion.posCoeff CylinderUniformExpansion.posCoeffDeriv
   refine this.congr_deriv ?_
   rw [← CylinderUniformExpansion.QR_eq s t, show -(3*(s:ℝ)/2) - 1 = -((3*s+2)/2) by
@@ -343,7 +345,7 @@ lemma CylinderUniformExpansion.hasDerivAt_posCoeff (s : ℕ) (t : ℝ) : HasDeri
 lemma CylinderUniformExpansion.hasDerivAt_posCoeffDeriv (s : ℕ) (t : ℝ) : HasDerivAt
     (CylinderUniformExpansion.posCoeffDeriv s) (CylinderUniformExpansion.posCoeffDeriv2 s t) t := by
   have := CylinderUniformExpansion.hasDerivAt_mul_rpow
-      (CylinderUniformExpansion.hasDerivAt_barPoly (s+1) (pcfOlverPair s).2 t)
+      (CylinderUniformExpansion.hasDerivAt_barPoly (s+1) (parabolicCylinderOlverPair s).2 t)
     (-((3*s+2)/2))
   unfold CylinderUniformExpansion.posCoeffDeriv CylinderUniformExpansion.posCoeffDeriv2
   refine this.congr_deriv ?_
@@ -386,7 +388,8 @@ lemma CylinderUniformExpansion.P_recursion (s : ℕ) (t : ℝ) :
       CylinderUniformExpansion.posAmplitudeDeriv2]
   rw [e4, hp]
   linear_combination
-    ((CylinderUniformExpansion.barPoly (s+1+3) (derivative (pcfOlverPair s).2)).eval t * y -
+    ((CylinderUniformExpansion.barPoly (s+1+3) (derivative (parabolicCylinderOlverPair s).2)).eval t
+        * y -
       (3*s+2)*t*(CylinderUniformExpansion.rPolynomial s).eval t) * e1 +
     (-t * (CylinderUniformExpansion.rPolynomial s).eval t) * e2 +
         ((3*t^2-2)/4 * (CylinderUniformExpansion.qPolynomial s).eval t) * e3
@@ -464,7 +467,7 @@ lemma CylinderUniformExpansion.abs_posCoeffDeriv_le (N : ℕ) : ∃ K,
   rcases N with _ | m
   · refine ⟨0, fun t => ?_⟩
     simp [CylinderUniformExpansion.posCoeffDeriv, CylinderUniformExpansion.rPolynomial,
-        CylinderUniformExpansion.barPoly, pcfOlverPair]
+        CylinderUniformExpansion.barPoly, parabolicCylinderOlverPair]
   · have hd : (CylinderUniformExpansion.rPolynomial (m+1)).natDegree ≤ 3*m+2 :=
       CylinderUniformExpansion.natDegree_barPoly _ _
           (CylinderLiouvilleGreen.natDegree_olverPair_snd m)

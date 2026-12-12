@@ -15,6 +15,7 @@ import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.Legendre.Basic.Properties
 import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.SlitPlaneShift
 
 /-!
 # Neumann's integral for `Q_n` (Temme §8.5)
@@ -59,41 +60,13 @@ theorem eq_of_eqOn_real_ray {f g : ℂ → ℂ}
     f z = g z := by
   have h2 : ((2 : ℝ) : ℂ) ∈ {z : ℂ | z - 1 ∈ slitPlane} := by
     norm_num [Complex.mem_slitPlane_iff]
-  refine hf.eqOn_of_preconnected_of_frequently_eq hg isPreconnected_sub_one_mem_slitPlane
+  refine hf.eqOn_of_preconnected_of_frequently_eq hg
+    Complex.isPreconnected_setOf_sub_one_mem_slitPlane
     h2 ?_ hz
   apply (Complex.tendsto_ofReal_nhdsNE 2).frequently
   apply Eventually.frequently
   filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (by norm_num : (1 : ℝ) < 2))] with x hx
   exact hreal x hx
-
-/-- `log(z+1) - log(z-1) = log((z+1)/(z-1))` off `(-∞, 1]`. -/
-theorem log_add_one_sub_log_sub_one {z : ℂ} (hz : z - 1 ∈ slitPlane) :
-    log (z + 1) - log (z - 1) = log ((z + 1) / (z - 1)) := by
-  set D : Set ℂ := {w | w - 1 ∈ slitPlane}
-  have h1 (w : ℂ) (hw : w ∈ D) : w + 1 ∈ slitPlane := by
-    have := one_add_mem_slitPlane_of_sub_one hw; rwa [add_comm] at this
-  have hf : AnalyticOnNhd ℂ (fun w : ℂ => log (w + 1) - log (w - 1)) D := by
-    intro w hw
-    exact ((analyticAt_clog (h1 w hw)).comp_of_eq (f := fun w : ℂ => w + 1) (by fun_prop)
-      rfl).sub ((analyticAt_clog hw).comp_of_eq (f := fun w : ℂ => w - 1) (by fun_prop) rfl)
-  have hg : AnalyticOnNhd ℂ (fun w : ℂ => log ((w + 1) / (w - 1))) D := by
-    intro w hw
-    have hw1 : w - 1 ≠ 0 := slitPlane_ne_zero hw
-    exact (analyticAt_clog (div_mem_slitPlane hw)).comp_of_eq
-      (by fun_prop (disch := exact hw1)) rfl
-  have h2 : ((2 : ℝ) : ℂ) ∈ D := by show ((2 : ℝ) : ℂ) - 1 ∈ slitPlane; norm_num
-  refine hf.eqOn_of_preconnected_of_frequently_eq hg isPreconnected_sub_one_mem_slitPlane h2 ?_ hz
-  have ht := Complex.tendsto_ofReal_nhdsNE 2
-  apply ht.frequently
-  apply Eventually.frequently
-  filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (show (1 : ℝ) < 2 by norm_num))] with r hr
-  have hr1 : (0 : ℝ) < r - 1 := by linarith [show (1 : ℝ) < r from hr]
-  have hr2 : (0 : ℝ) < r + 1 := by linarith [show (1 : ℝ) < r from hr]
-  rw [show (r : ℂ) + 1 = ((r + 1 : ℝ) : ℂ) by push_cast; ring,
-    show (r : ℂ) - 1 = ((r - 1 : ℝ) : ℂ) by push_cast; ring, ← ofReal_div,
-    ← ofReal_log hr2.le, ← ofReal_log hr1.le, ← ofReal_log (by positivity),
-    Real.log_div hr2.ne' hr1.ne']
-  push_cast; ring
 
 /-- `½ ∫₋₁¹ dt/(z - t) = Q₀(z)`. -/
 theorem integral_recip_sub {z : ℂ} (hz : z - 1 ∈ slitPlane) :
@@ -110,7 +83,7 @@ theorem integral_recip_sub {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     have ht1 : t ≤ 1 := by rw [uIcc_of_le (by norm_num)] at ht; exact ht.2
     exact ((continuousAt_const.div (continuousAt_const.sub
       continuous_ofReal.continuousAt) (slitPlane_ne_zero (sub_ofReal_mem_slitPlane hz ht1)))
-      ).continuousWithinAt), legendreQ_zero hz, ← log_add_one_sub_log_sub_one hz]
+      ).continuousWithinAt), legendreQ_zero hz, ← Complex.log_add_one_sub_log_sub_one hz]
   push_cast
   ring_nf
 

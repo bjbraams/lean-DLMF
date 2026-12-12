@@ -245,7 +245,7 @@ theorem ExteriorIntegral.associatedP_kernel_eq {ν μ z : ℂ} (hz : z+1 ∈ sli
   have hX0 : 1 - (z-1)/(z+1) * (ExteriorIntegral.halfAngle t : ℂ) ≠ 0 := by
     have hc : (z-1)/(z+1) ∈ cutPlane := by
       rw [mem_cutPlane, show 1 - (z-1)/(z+1) = 2 * (z+1)⁻¹ by field_simp; ring]
-      have := recip_mem_slitPlane' hz
+      have := Complex.inv_mem_slitPlane hz
       rcases mem_slitPlane_iff.mp this with h | h
       · exact Or.inl (by simpa using h)
       · exact Or.inr (by simpa using h)
@@ -284,7 +284,7 @@ theorem ExteriorIntegral.ratio_mem_cutPlane {z : ℂ} (hz : z+1 ∈ slitPlane) :
     ∈ cutPlane := by
   have hA0 : z + 1 ≠ 0 := slitPlane_ne_zero hz
   rw [mem_cutPlane, show 1 - (z-1)/(z+1) = 2 * (z+1)⁻¹ by field_simp; ring]
-  have := recip_mem_slitPlane' hz
+  have := Complex.inv_mem_slitPlane hz
   rcases mem_slitPlane_iff.mp this with h | h
   · exact Or.inl (by simpa using h)
   · exact Or.inr (by simpa using h)
@@ -490,7 +490,8 @@ theorem ExteriorIntegral.norm_invJoukowski_lt_one {z : ℂ} (hz : z-1 ∈ slitPl
     rw [ExteriorIntegral.invJoukowski_real (by norm_num), norm_real,
         Real.norm_eq_abs, abs_of_pos hp]
     exact hl
-  obtain ⟨w, hw, hw1⟩ := isPreconnected_sub_one_mem_slitPlane.intermediate_value h2 hz hc
+  obtain ⟨w, hw, hw1⟩ :=
+    Complex.isPreconnected_setOf_sub_one_mem_slitPlane.intermediate_value h2 hz hc
     ⟨hlt.le, h⟩
   exact ExteriorIntegral.norm_invJoukowski_ne_one hw hw1
 

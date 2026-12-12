@@ -87,9 +87,9 @@ theorem generalizedHypergeometric_upper_confluence (a b : Multiset ℂ) (h : a.c
           generalizedHypergeometricCoeff (α ::ₘ a) b n * (z / α) ^ n := by
     filter_upwards [hfar] with α hα
     have hα0 : 0 < ‖α‖ := lt_of_lt_of_le hR0 hα
-    refine (generalizedHypergeometric_hasSum_disk (by simp; omega) hb ?_).tsum_eq.symm
+    refine (hasSum_generalizedHypergeometric_of_norm_lt_one (by simp; omega) hb ?_).tsum_eq.symm
     rw [norm_div, div_lt_one hα0]; linarith
-  rw [← (generalizedHypergeometric_hasSum_entire h hb z).tsum_eq]
+  rw [← (hasSum_generalizedHypergeometric h hb z).tsum_eq]
   refine Tendsto.congr' (EventuallyEq.symm hsum) ?_
   have hRz : ‖z / (R : ℂ)‖ < 1 := by
     rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hR0.le, div_lt_one hR0]; linarith
@@ -334,11 +334,11 @@ theorem generalizedHypergeometric_lower_confluence (a b : Multiset ℂ) (h : a.c
     simp only [he, prod_mul_distrib, prod_const, card_range, mul_assoc]
   have hfun : ∀ᶠ β : ℂ in l, generalizedHypergeometric a (β ::ₘ b) (β * z) = ∑' n, G β n := by
     filter_upwards [hS] with β hβ
-    exact (generalizedHypergeometric_hasSum_entire (by simp; omega) (hValid β hβ) _).tsum_eq.symm
+    exact (hasSum_generalizedHypergeometric (by simp; omega) (hValid β hβ) _).tsum_eq.symm
   have hsum : generalizedHypergeometric a b z = ∑' n, C n * z ^ n := by
     rcases hz with hpq | hz
-    · exact (generalizedHypergeometric_hasSum_entire hpq hb _).tsum_eq.symm
-    · exact (generalizedHypergeometric_hasSum_disk h hb hz).tsum_eq.symm
+    · exact (hasSum_generalizedHypergeometric hpq hb _).tsum_eq.symm
+    · exact (hasSum_generalizedHypergeometric_of_norm_lt_one h hb hz).tsum_eq.symm
   have hterm (n : ℕ) : Tendsto (fun β : ℂ => G β n) l (𝓝 (C n * z ^ n)) := by
     have hl' : l ≤ Bornology.cobounded ℂ := by
       rw [← comap_norm_atTop]

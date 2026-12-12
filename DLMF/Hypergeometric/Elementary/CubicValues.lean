@@ -509,17 +509,6 @@ theorem altPair_eq (a : ℂ) (j : ℕ) (h1 : a + 2 * j ≠ 0) (h2 : a + 2 * j + 
     altPair a j = a / ((a + 2 * j) * (a + 2 * j + 1)) := by
   unfold altPair; field_simp; ring
 
-/-- Complex digamma at a positive real is the real digamma. -/
-theorem digamma_ofReal_eq {x : ℝ} (hx : 0 < x) : Complex.digamma x =
-    (Gamma.Real.digamma x : ℂ) := by
-  apply Complex.ext
-  · simp [Gamma.Real.digamma_eq_re_digamma hx]
-  · have h := DLMF.Gamma.digamma_conj (x : ℂ)
-    rw [Complex.conj_ofReal] at h
-    have := congrArg Complex.im h
-    simp at this
-    simp; linarith
-
 /-- The real case: `∑ⱼ (x/(x+2j) - x/(x+2j+1)) = (x/2)(ψ((x+1)/2) - ψ(x/2))`. -/
 theorem hasSum_altPair_ofReal {x : ℝ} (hx : 0 < x) :
     HasSum (altPair x) ((x / 2 : ℂ) *
@@ -538,7 +527,7 @@ theorem hasSum_altPair_ofReal {x : ℝ} (hx : 0 < x) :
     ring
   simp_rw [hpartial] at hd
   have hreal : HasSum (fun j : ℕ => x / (x + 2 * j) - x / (x + 2 * j + 1))
-      (x / 2 * (Gamma.Real.digamma ((x + 1) / 2) - Gamma.Real.digamma (x / 2))) := by
+      (x / 2 * (Real.digamma ((x + 1) / 2) - Real.digamma (x / 2))) := by
     rw [hasSum_iff_tendsto_nat_of_nonneg]
     · exact (hd.comp (tendsto_sub_atTop_nat 1)).congr' (by
         filter_upwards [eventually_ge_atTop 1] with n hn
@@ -553,7 +542,7 @@ theorem hasSum_altPair_ofReal {x : ℝ} (hx : 0 < x) :
   · funext j; simp [altPair]
   · rw [show ((x : ℂ) + 1) / 2 = (((x + 1) / 2 : ℝ) : ℂ) by push_cast; ring,
       show (x : ℂ) / 2 = ((x / 2 : ℝ) : ℂ) by push_cast; ring,
-      digamma_ofReal_eq (by positivity), digamma_ofReal_eq (by positivity)]
+      Complex.digamma_ofReal, Complex.digamma_ofReal]
     push_cast; ring
 
 /-- `ψ` is analytic away from the nonpositive integers. -/

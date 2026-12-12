@@ -64,43 +64,65 @@ namespace DLMF.AlgebraicAnalytic
 /-- DLMF 1.15.1: the partial sums `s_n = ∑_{k=0}^{n} a_k`. -/
 @[expose,
   dlmf 1.15.E1]
-def seriesPartialSum (a : ℕ → ℂ) (n : ℕ) : ℂ :=
+def seriesPartialSum {E : Type*} [AddCommMonoid E] (a : ℕ → E) (n : ℕ) : E :=
   ∑ k ∈ range (n + 1), a k
 
 /-- The defining formula of `seriesPartialSum`. -/
-theorem seriesPartialSum_def (a : ℕ → ℂ) (n : ℕ) :
+theorem seriesPartialSum_def {E : Type*} [AddCommMonoid E] (a : ℕ → E) (n : ℕ) :
     seriesPartialSum a n = ∑ k ∈ range (n + 1), a k := rfl
 
-/-- DLMF 1.15.2–1.15.3: `∑ a_n = s (A)`, Abel summability: `∑ a_n x^n` converges for
-`0 < x < 1` and tends to `s` as `x → 1⁻`. -/
+/-- DLMF 1.15.2–1.15.3: `∑ a_n = s (A)`, Abel summability in a real normed space: `∑ xⁿ a_n`
+converges for `0 < x < 1` and tends to `s` as `x → 1⁻`. -/
 @[expose,
   dlmf 1.15.E2, dlmf 1.15.E3]
-def HasAbelSum (a : ℕ → ℂ) (s : ℂ) : Prop :=
-  (∀ x ∈ Ioo (0 : ℝ) 1, Summable fun n => a n * (x : ℂ) ^ n) ∧
-    Tendsto (fun x : ℝ => ∑' n, a n * (x : ℂ) ^ n) (𝓝[<] 1) (𝓝 s)
+def HasAbelSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (a : ℕ → E) (s : E) :
+    Prop :=
+  (∀ x ∈ Ioo (0 : ℝ) 1, Summable fun n => x ^ n • a n) ∧
+    Tendsto (fun x : ℝ => ∑' n, x ^ n • a n) (𝓝[<] 1) (𝓝 s)
 
 /-- The defining condition of `HasAbelSum`. -/
-theorem hasAbelSum_iff (a : ℕ → ℂ) (s : ℂ) :
+theorem hasAbelSum_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (a : ℕ → E)
+    (s : E) :
+    HasAbelSum a s ↔ (∀ x ∈ Ioo (0 : ℝ) 1, Summable fun n => x ^ n • a n) ∧
+      Tendsto (fun x : ℝ => ∑' n, x ^ n • a n) (𝓝[<] 1) (𝓝 s) := Iff.rfl
+
+/-- For complex terms, Abel summability is the convergence of `∑ a_n xⁿ` and of its sum. -/
+theorem hasAbelSum_iff_complex (a : ℕ → ℂ) (s : ℂ) :
     HasAbelSum a s ↔ (∀ x ∈ Ioo (0 : ℝ) 1, Summable fun n => a n * (x : ℂ) ^ n) ∧
-      Tendsto (fun x : ℝ => ∑' n, a n * (x : ℂ) ^ n) (𝓝[<] 1) (𝓝 s) := Iff.rfl
+      Tendsto (fun x : ℝ => ∑' n, a n * (x : ℂ) ^ n) (𝓝[<] 1) (𝓝 s) := by
+  have h (x : ℝ) : (fun n => x ^ n • a n) = fun n => a n * (x : ℂ) ^ n := by
+    funext n
+    rw [Complex.real_smul, mul_comm]
+    push_cast
+    rfl
+  simp only [HasAbelSum, h]
 
 /-- The Cesàro (C,1) means `(s_0 + ⋯ + s_n)/(n + 1)` of 1.15.5. -/
 @[expose]
-def cesaroMean (a : ℕ → ℂ) (n : ℕ) : ℂ :=
-  (∑ m ∈ range (n + 1), seriesPartialSum a m) / (n + 1)
+def cesaroMean {E : Type*} [AddCommGroup E] [Module ℝ E] (a : ℕ → E) (n : ℕ) : E :=
+  ((n : ℝ) + 1)⁻¹ • ∑ m ∈ range (n + 1), seriesPartialSum a m
 
 /-- The defining formula of `cesaroMean`. -/
-theorem cesaroMean_def (a : ℕ → ℂ) (n : ℕ) :
-    cesaroMean a n = (∑ m ∈ range (n + 1), seriesPartialSum a m) / (n + 1) := rfl
+theorem cesaroMean_def {E : Type*} [AddCommGroup E] [Module ℝ E] (a : ℕ → E) (n : ℕ) :
+    cesaroMean a n = ((n : ℝ) + 1)⁻¹ • ∑ m ∈ range (n + 1), seriesPartialSum a m := rfl
 
-/-- DLMF 1.15.4–1.15.5: `∑ a_n = s (C,1)`, Cesàro summability. -/
+/-- For complex terms the Cesàro mean is `(s_0 + ⋯ + s_n)/(n + 1)`. -/
+theorem cesaroMean_eq_div (a : ℕ → ℂ) (n : ℕ) :
+    cesaroMean a n = (∑ m ∈ range (n + 1), seriesPartialSum a m) / (n + 1) := by
+  rw [cesaroMean_def, Complex.real_smul, div_eq_inv_mul]
+  push_cast
+  rfl
+
+/-- DLMF 1.15.4–1.15.5: `∑ a_n = s (C,1)`, Cesàro summability in a real normed space. -/
 @[expose,
   dlmf 1.15.E4, dlmf 1.15.E5]
-def HasCesaroSum (a : ℕ → ℂ) (s : ℂ) : Prop :=
+def HasCesaroSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (a : ℕ → E) (s : E) :
+    Prop :=
   Tendsto (cesaroMean a) atTop (𝓝 s)
 
 /-- The defining condition of `HasCesaroSum`. -/
-theorem hasCesaroSum_iff (a : ℕ → ℂ) (s : ℂ) :
+theorem hasCesaroSum_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (a : ℕ → E)
+    (s : E) :
     HasCesaroSum a s ↔ Tendsto (cesaroMean a) atTop (𝓝 s) := Iff.rfl
 
 /-- The general Cesàro means `(n!/(α+1)_n) ∑_{k=0}^{n} ((α+1)_k/k!) a_{n-k}` of 1.15.7. -/

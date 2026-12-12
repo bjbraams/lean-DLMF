@@ -47,6 +47,7 @@ noncomputable section
 open Finset Filter
 
 open DLMF.QSeries
+open TauCeti (norm_pow_lt_one)
 
 namespace DLMF.Combinatorics
 

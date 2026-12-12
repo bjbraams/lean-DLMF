@@ -125,17 +125,16 @@ theorem exists_leadingMinorPowProd_conj {m : ℕ} (κ : Fin m → ℕ)
     noncomm_ring
   rw [hex, leadingMinorPowProd_lower_conj κ hL, hLL, he]
 
-set_option linter.unusedVariables false in
 /-- DLMF 35.4.7 (mean value): `∫_{O(m)} Z_κ(S H T H⁻¹) dH = Z_κ(S) Z_κ(T) / Z_κ(I)`, for a
 partition `κ`, `S ∈ Ω` and `T ∈ 𝓢`; `Z_κ(S H T H⁻¹)` is the function of the eigenvalues of
 `S H T Hᵀ`, written as `Z_κ(S^{1/2} H T Hᵀ S^{1/2})`. -/
 @[dlmf 35.4.E7]
-theorem integral_zonalPolynomial_conj {m : ℕ} (κ : Fin m → ℕ) (hκ : Antitone κ)
-    {S T : Matrix (Fin m) (Fin m) ℝ} (hS : S.PosDef) (hT : T.IsHermitian) :
+theorem integral_zonalPolynomial_conj {m : ℕ} (κ : Fin m → ℕ) (_hκ : Antitone κ)
+    {S T : Matrix (Fin m) (Fin m) ℝ} (hS : S.PosDef) (_hT : T.IsHermitian) :
     ∫ H, zonalPolynomial κ (CFC.sqrt S * ((H : Matrix (Fin m) (Fin m) ℝ) * T *
         (H : Matrix (Fin m) (Fin m) ℝ)ᵀ) * CFC.sqrt S) ∂orthogonalHaar m =
       zonalPolynomial κ S * zonalPolynomial κ T / zonalPolynomial κ 1 := by
-  clear hκ hT
+  clear _hκ _hT
   let O := Matrix.orthogonalGroup (Fin m) ℝ
   let M := Matrix (Fin m) (Fin m) ℝ
   let μ : Measure O := orthogonalHaar m

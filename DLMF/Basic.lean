@@ -6,10 +6,6 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Airy.Basic
-public import DLMF.Airy.Basic.Connections
-public import DLMF.Airy.Basic.Maclaurin
-public import DLMF.Airy.Basic.ModulusPhase
-public import DLMF.Airy.Basic.Scorer
 public import DLMF.AlgebraicAnalytic.Algebra.Basic
 public import DLMF.AlgebraicAnalytic.Calculus.Basic
 public import DLMF.AlgebraicAnalytic.Complex.Basic
@@ -43,12 +39,9 @@ public import DLMF.EllipticIntegrals.Basic
 public import DLMF.ErrorFunctions.Basic
 public import DLMF.ExpIntegrals.Basic
 public import DLMF.Gamma.Basic
-public import DLMF.Gamma.Basic.BarnesG
-public import DLMF.Gamma.Basic.ScaledGamma
 public import DLMF.GeneralizedHypergeometric.Appell.Basic
 public import DLMF.GeneralizedHypergeometric.Basic
 public import DLMF.Heun.Basic
-public import DLMF.Heun.Basic.Equation
 public import DLMF.Hypergeometric.Basic
 public import DLMF.IncompleteGamma.Basic
 public import DLMF.JacobiElliptic.Basic
@@ -76,7 +69,6 @@ public import DLMF.Struve.Basic
 public import DLMF.Theta.Basic
 public import DLMF.Weierstrass.Basic
 public import DLMF.WignerSymbols.Basic
-public import DLMF.WignerSymbols.Basic.TriangleConditions
 public import DLMF.Zeta.Basic
 
 /-!

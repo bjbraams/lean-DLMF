@@ -36,7 +36,7 @@ derivatives from DLMF §§8.7–8.8.
 
 * `lowerIncompleteGamma_segment_integral`, `upperIncompleteGamma_horizontal_integral`,
   `tricomiIncompleteGamma_integral`: the integral representations DLMF 8.2.1, 8.2.2 and 8.2.7.
-* `tricomiIncompleteGamma_joint_entire`, `upperIncompleteGamma_parameter_entire`,
+* `differentiable_tricomiIncompleteGamma_uncurry`, `differentiable_upperIncompleteGamma_parameter`,
   `lowerIncompleteGamma_parameter_analytic`, `lowerIncompleteGamma_parameter_residue`: parameter
   dependence and residues (DLMF §8.2(ii)).
 * `lowerIncompleteGammaOnLog_monodromy`, `upperIncompleteGammaOnLog_monodromy`,
@@ -170,7 +170,7 @@ theorem lowerIncompleteGamma_segment_integral {a : ℂ} (ha : 0 < a.re) {z : ℂ
   field_simp [Complex.Gamma_ne_zero ha']
 
 /-- Joint entire differentiability asserted in DLMF §8.2(ii). -/
-theorem tricomiIncompleteGamma_joint_entire  :
+theorem differentiable_tricomiIncompleteGamma_uncurry  :
     Differentiable ℂ (fun p : ℂ × ℂ => tricomiIncompleteGamma p.1 p.2) := by
   have hc : Continuous fun p : ℂ × ℂ => tricomiIncompleteGamma p.1 p.2 := by
     unfold tricomiIncompleteGamma
@@ -288,7 +288,7 @@ theorem continuous_tricomiIncompleteGamma_param (z : ℂ) : Continuous fun a =>
   exact continuous_const.mul h
 
 /-- Entire parameter dependence in DLMF §8.2(ii). -/
-theorem upperIncompleteGamma_parameter_entire {z : ℂ} (hz : z ≠ 0) :
+theorem differentiable_upperIncompleteGamma_parameter {z : ℂ} (hz : z ≠ 0) :
     Differentiable ℂ (fun a => upperIncompleteGamma a z) := by
   have hA : ∀ b : ℂ, (∀ m : ℕ, b ≠ -m) →
       DifferentiableAt ℂ (fun a => upperIncompleteGamma a z) b := by
@@ -394,7 +394,7 @@ theorem upperIncompleteGammaOnLog_eq_Gamma_sub {a : ℂ} (ha : ∀ n : ℕ, a �
 /-- The upper Gamma continuation is continuous in its parameter. -/
 theorem continuous_upperIncompleteGammaOnLog_param (w : ℂ) :
     Continuous fun a => upperIncompleteGammaOnLog a w := by
-  have h1 := (upperIncompleteGamma_parameter_entire (Complex.exp_ne_zero w)).continuous
+  have h1 := (differentiable_upperIncompleteGamma_parameter (Complex.exp_ne_zero w)).continuous
   have h2 : Continuous fun a : ℂ => ∫ t : ℝ in 0..1,
       exp (a*(log (exp w)+t*(w-log (exp w)))-exp (log (exp w)+t*(w-log (exp w)))) :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
@@ -403,7 +403,7 @@ theorem continuous_upperIncompleteGammaOnLog_param (w : ℂ) :
   exact h1.sub (continuous_const.mul h2)
 
 /-- The upper Gamma continuation is entire in its parameter. -/
-theorem upperIncompleteGammaOnLog_parameter_entire (w : ℂ) :
+theorem differentiable_upperIncompleteGammaOnLog_parameter (w : ℂ) :
     Differentiable ℂ (fun a => upperIncompleteGammaOnLog a w) := by
   have hA : ∀ b : ℂ, (∀ m : ℕ, b ≠ -m) →
       DifferentiableAt ℂ (fun a => upperIncompleteGammaOnLog a w) b := by

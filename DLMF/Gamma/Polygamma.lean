@@ -210,23 +210,8 @@ theorem ofReal_mem_notNegNat {x : ℝ} (hx : 0 < x) : (x : ℂ) ∈ notNegNat :=
   have : x = -(m : ℝ) := by exact_mod_cast h
   linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
 
-/-- The complex digamma function extends the real one. -/
-theorem digamma_ofReal {x : ℝ} (hx : 0 < x) : Complex.digamma x = Gamma.Real.digamma x := by
-  have hG : DifferentiableAt ℂ Complex.Gamma x :=
-    Complex.differentiableAt_Gamma _ (ofReal_mem_notNegNat hx)
-  have hGr : DifferentiableAt ℝ Real.Gamma x :=
-    Real.differentiableAt_Gamma fun m => by
-      linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-  have h1 : HasDerivAt (fun y : ℝ => Complex.Gamma y) (deriv Complex.Gamma x) x :=
-    hG.hasDerivAt.comp_ofReal
-  have h2 : HasDerivAt (fun y : ℝ => (Real.Gamma y : ℂ)) ((deriv Real.Gamma x : ℝ) : ℂ) x :=
-    hGr.hasDerivAt.ofReal_comp
-  simp_rw [← Complex.Gamma_ofReal] at h2
-  rw [Complex.digamma_def, logDeriv_apply, h1.unique h2, Complex.Gamma_ofReal, Gamma.Real.digamma]
-  push_cast; rfl
-
 /-- The complex digamma series extends the real one. -/
-theorem cDigammaSeries_ofReal {x : ℝ} (hx : 0 < x) : cDigammaSeries x = Gamma.Real.digamma x := by
+theorem cDigammaSeries_ofReal {x : ℝ} (hx : 0 < x) : cDigammaSeries x = _root_.Real.digamma x := by
   rw [Gamma.Real.digamma_eq_tsum hx, cDigammaSeries]
   push_cast
   congr 2
@@ -243,7 +228,7 @@ theorem digamma_eq_cDigammaSeries {z : ℂ} (hz : z ∈ notNegNat) :
     (fun m h => ofReal_mem_notNegNat (x := 1) one_pos m (by simpa using h)) ?_ hz
   have hev : ∀ᶠ x : ℝ in 𝓝[≠] 1, Complex.digamma x = cDigammaSeries x := by
     filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds one_pos)] with x hx
-    rw [digamma_ofReal hx, cDigammaSeries_ofReal hx]
+    rw [Complex.digamma_ofReal, cDigammaSeries_ofReal hx]
   have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 1) (𝓝[≠] 1) := by
     simpa using Complex.tendsto_ofReal_nhdsNE 1
   simpa using ht.frequently hev.frequently

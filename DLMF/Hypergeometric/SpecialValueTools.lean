@@ -586,7 +586,8 @@ theorem SpecialValues.ordinaryHypergeometric_eq_tsum (a b c z : ℂ) :
 `Re(c - a - b) > 0`. -/
 theorem SpecialValues.tendsto_ray {a b c ω : ℂ} (hω : ‖ω‖ = 1) (h : 0 < (c - a - b).re) :
     Tendsto (fun r : ℝ => ₂F₁ a b c ((r : ℂ) * ω)) (𝓝[<] 1) (𝓝 (₂F₁ a b c ω)) := by
-  have hs := ordinaryHypergeometric_summable_of_mem_sphere (a := a) (b := b) (c := c) hω h
+  have hs := summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (a := a) (b := b) (c := c) hω
+      h
   have habel := Complex.tendsto_tsum_powerSeries_nhdsWithin_lt hs.hasSum.tendsto_sum_nat
   rw [← SpecialValues.ordinaryHypergeometric_eq_tsum] at habel
   refine habel.congr fun x => ?_

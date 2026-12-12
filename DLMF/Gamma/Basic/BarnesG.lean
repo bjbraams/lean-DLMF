@@ -9,6 +9,9 @@ public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import DLMFMathlib.Analysis.PSeriesShifted
 
 /-!
 # The Barnes G-function
@@ -28,6 +31,7 @@ the product, the functional equation and the values at the integers (DLMF 5.17.1
 ## Main results
 
 * `multipliable_barnesGTerm`: the Weierstrass product converges.
+* `differentiable_barnesGSucc`, `differentiable_barnesG`: `G` is entire.
 * `barnesG_one`, `barnesG_add_one`, `barnesGSucc_eq_Gamma_mul`: `G(1) = 1` and the functional
   equation `G(z + 1) = Γ(z) G(z)` (DLMF 5.17.1).
 * `barnesG_nat`: `G(n) = ∏_{k=1}^{n-2} k!` (DLMF 5.17.2).
@@ -194,6 +198,49 @@ theorem multipliable_barnesGTerm (z : ℂ) : Multipliable (barnesGTerm z) := by
   have h := Complex.multipliable_one_add_of_summable
     (Summable.of_norm (summable_norm_barnesGTerm_sub_one z))
   simpa using h
+
+/-- Each Weierstrass factor of the Barnes product is an entire function of `z`. -/
+theorem differentiable_barnesGTerm (k : ℕ) : Differentiable ℂ fun z => barnesGTerm z k := by
+  simp only [barnesGTerm_eq]
+  fun_prop
+
+/-- Barnes `G(z+1)`, defined by the Weierstrass product DLMF 5.17.3, is entire. -/
+theorem differentiable_barnesGSucc : Differentiable ℂ barnesGSucc := by
+  intro z₀
+  set R : ℝ := ‖z₀‖ + 1
+  have hU : IsOpen (Metric.ball (0 : ℂ) R) := Metric.isOpen_ball
+  have hz₀ : z₀ ∈ Metric.ball (0 : ℂ) R := by simp [R]
+  have hprod : HasProdLocallyUniformlyOn (fun k z => 1 + (barnesGTerm z k - 1))
+      (fun z => ∏' k, (1 + (barnesGTerm z k - 1))) (Metric.ball 0 R) := by
+    refine Summable.hasProdLocallyUniformlyOn_nat_one_add hU
+      (u := fun k : ℕ => 2 * R ^ 3 / ((k : ℝ) + 1) ^ 2) ?_ ?_ fun k =>
+        ((differentiable_barnesGTerm k).continuous.sub continuous_const).continuousOn
+    · exact ((Real.summable_one_div_nat_add_one_pow.mpr one_lt_two).mul_left (2 * R ^ 3)).congr
+        fun k => by ring
+    · have h1 : ∀ᶠ k : ℕ in atTop, 2 * R ≤ (k : ℝ) + 1 :=
+        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).eventually_ge_atTop _
+      have h2 : ∀ᶠ k : ℕ in atTop, R ^ 3 ≤ ((k : ℝ) + 1) ^ 2 :=
+        ((tendsto_pow_atTop two_ne_zero).comp
+          (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)).eventually_ge_atTop _
+      filter_upwards [h1, h2] with k hk hk' z hz
+      have hzR : ‖z‖ ≤ R := (mem_ball_zero_iff.mp hz).le
+      refine (norm_barnesGTerm_sub_one_le (by linarith)
+        ((pow_le_pow_left₀ (norm_nonneg z) hzR 3).trans hk')).trans ?_
+      gcongr
+  simp only [add_sub_cancel] at hprod
+  have hdiff : DifferentiableOn ℂ (fun z => ∏' k, barnesGTerm z k) (Metric.ball 0 R) :=
+    (hasProdLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn.mp hprod).differentiableOn
+      (Eventually.of_forall fun s =>
+        (Differentiable.fun_finsetProd fun k _ => differentiable_barnesGTerm k).differentiableOn) hU
+  have hpow : DifferentiableAt ℂ (fun z : ℂ => (2 * π : ℂ) ^ (z / 2)) z₀ :=
+    (differentiableAt_id.div_const 2).const_cpow (Or.inl (by exact_mod_cast Real.two_pi_pos.ne'))
+  unfold barnesGSucc
+  exact (hpow.mul (by fun_prop)).mul ((hdiff z₀ hz₀).differentiableAt (hU.mem_nhds hz₀))
+
+/-- Barnes `G` is an entire function. -/
+theorem differentiable_barnesG : Differentiable ℂ barnesG := by
+  unfold barnesG
+  exact differentiable_barnesGSucc.comp (differentiable_id.sub_const 1)
 
 /-- Shift relation between the Weierstrass factors at `z` and at `z - 1`. -/
 theorem barnesGTerm_shift (z : ℂ) (k : ℕ) :

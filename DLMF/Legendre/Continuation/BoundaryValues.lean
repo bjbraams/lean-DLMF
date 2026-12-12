@@ -20,6 +20,7 @@ import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import Mathlib.Analysis.SpecialFunctions.Arcosh
 import Mathlib.Topology.Algebra.Module.Cardinality
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Boundary values of associated Legendre functions
@@ -137,7 +138,8 @@ theorem associatedP_boundary_upper (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:�
   simpa only [ofReal_one] using h
 
 /-- Two functions continuous at a point and agreeing near it off a countable set agree there. -/
-theorem legendre_eq_of_continuousAt_off_countable {f g : ℂ → ℂ} {μ₀ : ℂ} (hf : ContinuousAt f μ₀)
+theorem apply_eq_of_continuousAt_of_eventually_eq_off_countable {f g : ℂ → ℂ} {μ₀ : ℂ} (hf :
+    ContinuousAt f μ₀)
     (hg : ContinuousAt g μ₀) {S : Set ℂ} (hS : S.Countable) (h : ∀ᶠ μ in 𝓝 μ₀, μ ∉ S → f μ = g μ) :
     f μ₀ = g μ₀ := by
   have : (𝓝[Sᶜ] μ₀).NeBot :=
@@ -192,7 +194,7 @@ theorem ferrersPCont_ofReal (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) 
 
 /-- For `|z| < 1`, the points `1 + z`, `1 - z` and `1 - z²` lie in the slit plane and `(1 - z)/2`
 and `z²` lie in the cut plane `ℂ \ [1, ∞)`. -/
-theorem legendre_disk_facts {z : ℂ} (hz : z ∈ Metric.ball (0:ℂ) 1) :
+theorem mem_slitPlane_and_cutPlane_of_mem_ball {z : ℂ} (hz : z ∈ Metric.ball (0:ℂ) 1) :
     1+z ∈ slitPlane ∧ 1-z ∈ slitPlane ∧ (1-z)/2 ∈ cutPlane ∧ 1-z^2 ∈ slitPlane ∧
         z^2 ∈ cutPlane := by
   have hn : ‖z‖ < 1 := by simpa using hz
@@ -212,7 +214,7 @@ theorem legendre_disk_facts {z : ℂ} (hz : z ∈ Metric.ball (0:ℂ) 1) :
 theorem ferrersPCont_analytic (ν μ : ℂ) : AnalyticOnNhd ℂ (ferrersPCont ν μ)
     (Metric.ball (0:ℂ) 1) := by
   intro z hz
-  obtain ⟨hp, hm, hc, -, -⟩ := legendre_disk_facts hz
+  obtain ⟨hp, hm, hc, -, -⟩ := mem_slitPlane_and_cutPlane_of_mem_ball hz
   have hG : AnalyticAt ℂ
       (fun w : ℂ => regularizedGaussHypergeometric (ν+1) (-ν) (1-μ) ((1-w)/2)) z :=
     (analyticAt_regularizedGaussHypergeometric _ _ _ hc).comp_of_eq (by fun_prop) rfl
@@ -224,7 +226,7 @@ theorem ferrersPCont_analytic (ν μ : ℂ) : AnalyticOnNhd ℂ (ferrersPCont ν
 theorem ferrersQCont_analytic (ν μ : ℂ) : AnalyticOnNhd ℂ (ferrersQCont ν μ)
     (Metric.ball (0:ℂ) 1) := by
   intro z hz
-  obtain ⟨-, -, -, hs, hc⟩ := legendre_disk_facts hz
+  obtain ⟨-, -, -, hs, hc⟩ := mem_slitPlane_and_cutPlane_of_mem_ball hz
   have hW : AnalyticAt ℂ (fun w : ℂ => (1-w^2)^(-μ/2)) z :=
     (by fun_prop : AnalyticAt ℂ (fun w : ℂ => 1-w^2) z).cpow analyticAt_const hs
   have hG1 : AnalyticAt ℂ
@@ -241,7 +243,7 @@ theorem ferrersQCont_analytic (ν μ : ℂ) : AnalyticOnNhd ℂ (ferrersQCont ν
 at `μ₀`. -/
 theorem continuousAt_ferrersQCont_order {ν μ₀ : ℂ} (h : LegendreQRegular ν μ₀) {z : ℂ}
     (hz : z ∈ Metric.ball (0:ℂ) 1) : ContinuousAt (fun μ => ferrersQCont ν μ z) μ₀ := by
-  obtain ⟨-, -, -, hsl, hc⟩ := legendre_disk_facts hz
+  obtain ⟨-, -, -, hsl, hc⟩ := mem_slitPlane_and_cutPlane_of_mem_ball hz
   have h1 : ∀ m : ℕ, (ν+μ₀+1)/2 ≠ -m := fun m hm => h (2*m) (by push_cast; linear_combination 2*hm)
   have h2 : ∀ m : ℕ, (ν+μ₀+2)/2 ≠ -m := fun m hm =>
       h (2*m+1) (by push_cast; linear_combination 2*hm)
@@ -274,7 +276,7 @@ theorem continuousAt_ferrersQCont_order {ν μ₀ : ℂ} (h : LegendreQRegular �
 /-- For `|z| < 1`, `μ ↦ ferrersPCont ν μ z` is continuous. -/
 theorem continuous_ferrersPCont_order (ν : ℂ) {z : ℂ} (hz : z ∈ Metric.ball (0:ℂ) 1) :
     Continuous fun μ => ferrersPCont ν μ z := by
-  obtain ⟨-, -, hc, -, -⟩ := legendre_disk_facts hz
+  obtain ⟨-, -, hc, -, -⟩ := mem_slitPlane_and_cutPlane_of_mem_ball hz
   unfold ferrersPCont
   exact (by fun_prop : Continuous fun μ : ℂ => exp (μ/2*(log (1+z)-log (1-z)))).mul
     (differentiable_regularizedGaussHypergeometric_comp (A := fun _ : ℂ => ν+1)
@@ -282,7 +284,8 @@ theorem continuous_ferrersPCont_order (ν : ℂ) {z : ℂ} (hz : z ∈ Metric.ba
       (C := fun μ : ℂ => 1-μ) (by fun_prop) (by fun_prop) (by fun_prop) hc).continuous
 
 /-- On the side `s Im z > 0`, `log (z-1) = log (1-z) + sπi`. -/
-theorem legendre_log_sub_one_side {s : ℝ} (hs : s = 1 ∨ s = -1) {z : ℂ} (hz : 0 < s*z.im) :
+theorem log_sub_one_eq_log_one_sub_add_mul_pi_I {s : ℝ} (hs : s = 1 ∨ s = -1) {z : ℂ} (hz : 0 <
+    s*z.im) :
     log (z-1) = log (1-z)+s*π*I := by
   have harg : arg (z-1) = arg (1-z)+s*π := by
     rw [show z-1 = -(1-z) by ring]
@@ -299,7 +302,7 @@ theorem associatedP_eq_ferrersPCont {s : ℝ} (hs : s = 1 ∨ s = -1) (ν μ : �
     (hz : 0 < s*z.im) :
     associatedP ν μ z = exp (-(s:ℂ)*μ*π*I/2)*ferrersPCont ν μ z := by
   unfold associatedP ferrersPCont
-  rw [legendre_log_sub_one_side hs hz, ← mul_assoc, ← exp_add, add_comm z 1]
+  rw [log_sub_one_eq_log_one_sub_add_mul_pi_I hs hz, ← mul_assoc, ← exp_add, add_comm z 1]
   congr 2; ring
 
 /-- The boundary representative: `e^{sμπi/2}/Γ(ν+μ+1) (𝖰 - sπi/2 𝖯)` continued into the disk. -/
@@ -313,7 +316,7 @@ theorem olverQSide_def (s : ℝ) (ν μ z : ℂ) :
       exp ((s:ℂ)*μ*π*I/2)/Gamma (ν+μ+1)*(ferrersQCont ν μ z-(s:ℂ)*π*I/2*ferrersPCont ν μ z) := rfl
 
 /-- For `s = ±1`, `e^{sμπi/2} (cos(μπ) - s i sin(μπ)) = e^{-sμπi/2}`. -/
-theorem legendre_cos_sub_sin_side {s : ℝ} (hs : s = 1 ∨ s = -1) (μ : ℂ) :
+theorem exp_mul_cos_mul_pi_sub_mul_I_mul_sin_mul_pi {s : ℝ} (hs : s = 1 ∨ s = -1) (μ : ℂ) :
     exp ((s:ℂ)*μ*π*I/2)*(cos (μ*π)-(s:ℂ)*I*sin (μ*π)) = exp (-(s:ℂ)*μ*π*I/2) := by
   have hc : cos (μ*π)-(s:ℂ)*I*sin (μ*π) = exp (-(s:ℂ)*μ*π*I) := by
     rcases hs with rfl | rfl
@@ -348,9 +351,9 @@ theorem olverQSide_eq_nonint {s : ℝ} (hs : s = 1 ∨ s = -1) {ν μ : ℂ} (h 
   intro y hy
   have hQ := ferrersQ_hypergeometric h hμ hy
   have hG1 : Gamma (ν+μ+1) ≠ 0 := Gamma_ne_zero (fun n he => h n (by linear_combination he))
-  have hsn := legendre_sin_ne_zero hμ
+  have hsn := Complex.sin_mul_pi_ne_zero hμ
   have hsn' : sin (π*μ) ≠ 0 := by rwa [mul_comm]
-  have hc := legendre_cos_sub_sin_side hs μ
+  have hc := exp_mul_cos_mul_pi_sub_mul_I_mul_sin_mul_pi hs μ
   show olverQSide s ν μ y = _
   unfold olverQSide
   rw [ferrersQCont_ofReal, ferrersPCont_ofReal ν μ hy, ferrersPCont_ofReal ν (-μ) hy, hQ, ← hc]
@@ -379,8 +382,9 @@ theorem olverQ_eq_olverQSide {s : ℝ} (hs : s = 1 ∨ s = -1) {ν μ : ℂ} (h 
                   exp ((s:ℂ)*μ*π*I/2)).continuousAt).div cG hG1).mul
       ((continuousAt_ferrersQCont_order h hz).sub
         (continuousAt_const.mul (continuous_ferrersPCont_order ν hz).continuousAt))
-  refine legendre_eq_of_continuousAt_off_countable (f := fun μ => olverQ ν μ z)
-    (g := fun μ => olverQSide s ν μ z) (olverQ_entire_order ν z hz1).continuous.continuousAt hcR
+  refine apply_eq_of_continuousAt_of_eventually_eq_off_countable (f := fun μ => olverQ ν μ z)
+    (g := fun μ => olverQSide s ν μ z) (differentiable_olverQ_order ν z hz1).continuous.continuousAt
+        hcR
     (countable_range (Int.cast : ℤ → ℂ)) ?_
   filter_upwards [hreg] with μ' hμ' hnS
   have hnint : ∀ n : ℤ, μ' ≠ n := fun n hn => hnS ⟨n, hn.symm⟩
@@ -419,7 +423,7 @@ theorem olverQ_boundary_value (ν μ : ℂ) (hr : LegendreQRegular ν μ) (s : �
   exact (olverQ_eq_olverQSide hs hr hεD him).symm
 
 /-- For `s = ±1`, `cos θ - s i sin θ = e^{-sθi}`. -/
-theorem legendre_cos_sub_sin_exp {s : ℝ} (hs : s = 1 ∨ s = -1) (θ : ℂ) :
+theorem cos_sub_mul_I_mul_sin_eq_exp {s : ℝ} (hs : s = 1 ∨ s = -1) (θ : ℂ) :
     cos θ-(s:ℂ)*I*sin θ = exp (-(s:ℂ)*θ*I) := by
   rcases hs with rfl | rfl
   · rw [show -((1:ℝ):ℂ)*θ*I = (-θ)*I by push_cast; ring, exp_mul_I, cos_neg, sin_neg]
@@ -449,7 +453,7 @@ theorem olverQSideHyp_def (s : ℝ) (ν μ z : ℂ) :
 theorem olverQSideHyp_analytic (s : ℝ) (ν μ : ℂ) :
     AnalyticOnNhd ℂ (olverQSideHyp s ν μ) (Metric.ball (0:ℂ) 1) := by
   intro z hz
-  obtain ⟨-, -, -, hsl, hc⟩ := legendre_disk_facts hz
+  obtain ⟨-, -, -, hsl, hc⟩ := mem_slitPlane_and_cutPlane_of_mem_ball hz
   have hW : AnalyticAt ℂ (fun w : ℂ => (1-w^2)^(μ/2)) z :=
     (by fun_prop : AnalyticAt ℂ (fun w : ℂ => 1-w^2) z).cpow analyticAt_const hsl
   have hG1 : AnalyticAt ℂ
@@ -466,7 +470,7 @@ theorem olverQSideHyp_analytic (s : ℝ) (ν μ : ℂ) :
 /-- For `|z| < 1`, `μ ↦ olverQSideHyp s ν μ z` is continuous. -/
 theorem continuous_olverQSideHyp_order (s : ℝ) (ν : ℂ) {z : ℂ} (hz : z ∈ Metric.ball (0:ℂ) 1) :
     Continuous fun μ => olverQSideHyp s ν μ z := by
-  obtain ⟨-, -, -, hsl, hc⟩ := legendre_disk_facts hz
+  obtain ⟨-, -, -, hsl, hc⟩ := mem_slitPlane_and_cutPlane_of_mem_ball hz
   have hne := slitPlane_ne_zero hsl
   have pw : Continuous fun μ : ℂ => (1-z^2)^(μ/2) := (continuous_const_cpow' hne).comp (by fun_prop)
   have g1 := (differentiable_regularizedGaussHypergeometric_comp (A := fun μ : ℂ => (μ-ν+1)/2)
@@ -484,7 +488,7 @@ theorem continuous_olverQSideHyp_order (s : ℝ) (ν : ℂ) {z : ℂ} (hz : z �
     (((continuous_const.mul g1).mul (i1.mul i2)).sub ((continuous_const.mul g2).mul (i3.mul i4)))
 
 /-- `π^{3/2} = π √π` (complex power). -/
-theorem legendre_pi_three_halves : (π:ℂ)^(3/2:ℂ) = π*Real.sqrt π := by
+theorem pi_cpow_three_halves : (π:ℂ)^(3/2:ℂ) = π*Real.sqrt π := by
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [show (3/2:ℂ) = 1+((1/2:ℝ):ℂ) by push_cast; norm_num, cpow_add _ _ hpi, cpow_one,
     ← ofReal_cpow Real.pi_pos.le, ← Real.sqrt_eq_rpow]
@@ -514,9 +518,9 @@ theorem olverQSide_eq_hyp_real {s : ℝ} (hs : s = 1 ∨ s = -1) {ν μ : ℂ} (
                                                 ← cpow_add _ _ hne]
     ring_nf
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-  have e := legendre_reflection_even (ν+μ)
+  have e := pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos (ν+μ)
   rw [show (1-(ν+μ))/2 = (1-ν-μ)/2 by ring] at e
-  have o := legendre_reflection_odd (ν+μ)
+  have o := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (ν+μ)
   have r1 : (Gamma ((1-ν-μ)/2))⁻¹ = cos ((ν+μ)*π/2)*Gamma ((ν+μ+1)/2)/π := by
     rw [← e]; field_simp
   have r2 : (Gamma (-(ν+μ)/2))⁻¹ = -sin ((ν+μ)*π/2)*Gamma ((ν+μ+2)/2)/π := by
@@ -524,12 +528,13 @@ theorem olverQSide_eq_hyp_real {s : ℝ} (hs : s = 1 ∨ s = -1) {ν μ : ℂ} (
         π*((Gamma (-(ν+μ)/2))⁻¹*(Gamma ((ν+μ+2)/2))⁻¹) from o.symm]; field_simp
   have hX : exp (-(s:ℂ)*ν*π*I/2) =
       exp ((s:ℂ)*μ*π*I/2)*(cos ((ν+μ)*π/2)-(s:ℂ)*I*sin ((ν+μ)*π/2)) := by
-    rw [legendre_cos_sub_sin_exp hs, ← exp_add]; congr 1; ring
+    rw [cos_sub_mul_I_mul_sin_eq_exp hs, ← exp_add]; congr 1; ring
   have hsq : (Real.sqrt π:ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   unfold olverQSide olverQSideHyp
   rw [ferrersQCont_ofReal, ferrersPCont_ofReal ν μ hy, ferrersQ_even_odd,
       ferrersP_even_odd ν μ hy, r1, r2,
-    hE, hO, legendre_Gamma_plus, hX, legendre_pi_three_halves, cpow_add _ _ two_ne_zero, cpow_one]
+    hE, hO, Gamma_add_add_one_eq_duplication, hX, pi_cpow_three_halves, cpow_add _ _ two_ne_zero,
+        cpow_one]
   generalize (1-(y:ℂ)^2)^(μ/2) = U
   generalize regularizedGaussHypergeometric ((μ-ν)/2) ((ν+μ+1)/2) (1/2) ((y:ℂ)^2) = F1
   generalize regularizedGaussHypergeometric ((μ-ν+1)/2) ((ν+μ+2)/2) (3/2) ((y:ℂ)^2) = F3

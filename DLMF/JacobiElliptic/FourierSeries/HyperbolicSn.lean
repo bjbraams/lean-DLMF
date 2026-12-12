@@ -32,7 +32,7 @@ over a real period and applying the elliptic and Weierstrass Legendre relations.
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 
 open Complex Filter DLMF.Elliptic DLMF.EllipticIntegrals DLMF.Weierstrass DLMF.Theta
 open scoped Real Topology
@@ -216,8 +216,8 @@ theorem jacobiSn_sq_hasSum_sech {κ : ℝ} (hk0 : 0 < κ) (hk1 : κ < 1) {z : �
   have hPJ (u : ℂ) : J.weierstrassP u = H.weierstrassP u :=
     DLMF.Weierstrass.weierstrassP_eq_of_lattice_eq J.periodPair H.periodPair hlat u
   have hη : J.eta 1 = H.eta 3 := by
-    change DLMF.Weierstrass.weierstrassZeta J.periodPair (I * Kp) =
-      DLMF.Weierstrass.weierstrassZeta H.periodPair (I * Kp)
+    change J.periodPair.weierstrassZeta (I * Kp) =
+      H.periodPair.weierstrassZeta (I * Kp)
     exact DLMF.Weierstrass.weierstrassZeta_eq_of_lattice_eq _ _ hlat _
   have hconst : -H.e 3 - J.eta 1 / J.ω₁ =
       (Real.completeEllipticEOfParameter (1 - κ ^ 2) : ℂ) / completeEllipticKPrime κ := by

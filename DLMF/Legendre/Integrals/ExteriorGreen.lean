@@ -50,8 +50,8 @@ are uniform for `λ` near `ν`. Helper names live in the namespaces `ExteriorGre
   `(1, ∞)`.
 * `UniformBound.bound_exteriorQ`, `UniformBound.continuousAt_exteriorQ`: bounds and continuity of
   `𝑄_λ(x)` uniform in `λ` near a regular `ν`.
-* `legendre_product_integral_18`, `legendre_product_integral_19`,
-  `legendre_product_integral_20`: DLMF 14.17.18, 14.17.19, 14.17.20.
+* `hasIntegralAtTop_associatedP_mul_associatedQ`, `hasIntegralAtTop_associatedQ_mul_associatedQ`,
+  `hasIntegralAtTop_associatedQ_sq`: DLMF 14.17.18, 14.17.19, 14.17.20.
 -/
 
 public noncomputable section
@@ -98,7 +98,8 @@ theorem ExteriorGreen.green {ν lam : ℂ} {f g : ℂ → ℂ} {U : Set ℂ} (hU
 def ExteriorGreen.domain : Set ℂ := {z : ℂ | z-1 ∈ slitPlane}
 
 /-- The domain `ExteriorGreen.domain = {z | z - 1 ∈ slitPlane}` is open. -/
-theorem ExteriorGreen.isOpen_domain : IsOpen ExteriorGreen.domain := isOpen_sub_one_mem_slitPlane
+theorem ExteriorGreen.isOpen_domain : IsOpen ExteriorGreen.domain :=
+  Complex.isOpen_setOf_sub_one_mem_slitPlane
 
 /-- Every real `x > 1` lies in `ExteriorGreen.domain`. -/
 theorem ExteriorGreen.mem_domain {x : ℝ} (hx : 1 < x) : (x:ℂ) ∈ ExteriorGreen.domain := by
@@ -554,13 +555,15 @@ theorem ExteriorGreen.associatedQ_zero_ode (α : ℂ) : ∀ z ∈ ExteriorGreen.
 14.10.5). -/
 theorem ExteriorGreen.associatedP_recurrence (α : ℂ) : ∀ x : ℝ, 1 < x →
     (1-(x:ℂ)^2)*deriv (associatedP α 0) x = (α+1)*(x*associatedP α 0 x - associatedP (α+1) 0 x) :=
-  fun x hx => by rw [associatedP_recurrence_4 α 0 (ExteriorGreen.mem_domain hx)]; ring
+  fun x hx =>
+      by rw [deriv_associatedP_recurrence_degree_add_one α 0 (ExteriorGreen.mem_domain hx)]; ring
 
 /-- For `LegendreQRegular α 0` and real `x > 1`, `(1-x²) Q_α'(x) = (α+1)(x Q_α(x) - Q_{α+1}(x))` (`μ
 = 0` case of DLMF 14.10.5). -/
 theorem ExteriorGreen.associatedQ_recurrence {α : ℂ} (h : LegendreQRegular α 0) : ∀ x : ℝ, 1 < x →
     (1-(x:ℂ)^2)*deriv (associatedQ α 0) x = (α+1)*(x*associatedQ α 0 x - associatedQ (α+1) 0 x) :=
-  fun x hx => by rw [associatedQ_recurrence_4 α 0 h (ExteriorGreen.mem_domain hx)]; ring
+  fun x hx =>
+      by rw [deriv_associatedQ_recurrence_degree_add_one α 0 h (ExteriorGreen.mem_domain hx)]; ring
 
 /-- If `f` is complex differentiable on `ExteriorGreen.domain`, then `x ↦ f x` is continuous on
 `(1, ∞)`. -/
@@ -775,7 +778,8 @@ theorem UniformBound.integrableOn_weight {p : ℝ} (hp : p < -1/2) :
 /-- DLMF 14.17.18: for `Re λ > Re ν > 0`, the improper integral `∫₁^∞ P_ν(x) Q_λ(x) dx` converges
 and equals `1/((λ-ν)(ν+λ+1))`. -/
 @[dlmf 14.17.E18]
-theorem legendre_product_integral_18 (ν : ℂ) (lam : ℂ) (hν : 0 < ν.re) (hlam : ν.re < lam.re) :
+theorem hasIntegralAtTop_associatedP_mul_associatedQ (ν : ℂ) (lam : ℂ) (hν : 0 < ν.re) (hlam : ν.re
+    < lam.re) :
     HasIntegralAtTop (fun x : ℝ => associatedP ν 0 x*associatedQ lam 0 x) 1
         (1/((lam-ν)*(ν+lam+1))) := by
   have hl0 : 0 < lam.re := by linarith
@@ -820,7 +824,8 @@ theorem legendre_product_integral_18 (ν : ℂ) (lam : ℂ) (hν : 0 < ν.re) (h
 /-- DLMF 14.17.19: for `Re(λ+ν) > -1`, `λ ≠ ν` and `ν, λ ∉ {-1,-2,…}`, the improper integral `∫₁^∞
 Q_ν(x) Q_λ(x) dx` converges and equals `(ψ(λ+1) - ψ(ν+1))/((λ-ν)(λ+ν+1))`. -/
 @[dlmf 14.17.E19]
-theorem legendre_product_integral_19 (ν : ℂ) (lam : ℂ) (h : -1 < (lam+ν).re) (hne : lam ≠ ν)
+theorem hasIntegralAtTop_associatedQ_mul_associatedQ (ν : ℂ) (lam : ℂ) (h : -1 < (lam+ν).re) (hne :
+    lam ≠ ν)
     (hν : LegendreQRegular ν 0) (hlam : LegendreQRegular lam 0) :
     HasIntegralAtTop (fun x : ℝ => associatedQ ν 0 x*associatedQ lam 0 x) 1
         ((digamma (lam+1)-digamma (ν+1))/((lam-ν)*(lam+ν+1))) := by
@@ -862,7 +867,7 @@ theorem legendre_product_integral_19 (ν : ℂ) (lam : ℂ) (h : -1 < (lam+ν).r
 /-- DLMF 14.17.20: for `Re ν > -1/2`, the improper integral `∫₁^∞ (Q_ν(x))² dx` converges and equals
 `ψ'(ν+1)/(2ν+1)`. -/
 @[dlmf 14.17.E20]
-theorem legendre_product_integral_20 (ν : ℂ) (hν : -1/2 < ν.re) :
+theorem hasIntegralAtTop_associatedQ_sq (ν : ℂ) (hν : -1/2 < ν.re) :
     HasIntegralAtTop (fun x : ℝ => (associatedQ ν 0 x)^2) 1 (deriv digamma (ν+1)/(2*ν+1)) := by
   have hreg : LegendreQRegular ν 0 := fun n h => by
     have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)]
@@ -933,7 +938,8 @@ theorem legendre_product_integral_20 (ν : ℂ) (hν : -1/2 < ν.re) :
       have := Complex.abs_re_le_norm (lam - ν)
       rw [sub_re] at this
       linarith [abs_le.mp (le_trans this hl)]
-    have h19 := legendre_product_integral_19 ν lam (by simp; linarith) h0 hreg (hM lam hl).1
+    have h19 := hasIntegralAtTop_associatedQ_mul_associatedQ ν lam (by simp; linarith) h0 hreg (hM
+        lam hl).1
     have hI := intervalIntegral_tendsto_integral_Ioi 1 (hint lam hl) tendsto_id
     rw [tendsto_nhds_unique hI h19.tendsto, slope_def_field]
     have hd1 : lam - ν ≠ 0 := sub_ne_zero.mpr h0

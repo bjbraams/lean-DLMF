@@ -679,7 +679,7 @@ private theorem continuationInvariant_step {q : ℕ}
       rw [Multiset.cons_swap α α', Multiset.cons_swap α (α' + 1)]
       exact regularizedHGFun_contiguous_pair α' β (α ::ₘ a') b hcard hz
     · by_cases hB : 0 < shiftB α
-      · obtain ⟨hm1, hm2⟩ := shiftMeasure_b_step hc hB
+      · obtain ⟨hm1, hm2⟩ := shiftMeasure_add_one_lt_of_shiftB_pos hc hB
         obtain ⟨V₁, hV₁⟩ := ihn (α + 1) β a b (by omega) hb ha
         obtain ⟨V₂, hV₂⟩ := ihn (α + 1) (β + 1) (shiftParams a) (shiftParams b) (by omega)
           (by simpa using hb) (by simpa using ha)

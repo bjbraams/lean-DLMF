@@ -96,7 +96,7 @@ theorem goodwinStatonG_dawson {x : ℝ} (hx : 0 < x) :
     left
     simpa [p] using hx
   have hc : ContinuousAt (fun ε => F (p ε)) 0 := by
-    have hD : Continuous (fun ε => dawsonF (p ε)) := dawsonF_entire.continuous.comp hp
+    have hD : Continuous (fun ε => dawsonF (p ε)) := differentiable_dawsonF.continuous.comp hp
     have hE : Continuous (fun ε => expIntegralEin (-(p ε)^2)) :=
       differentiable_expIntegralEin.continuous.comp (by fun_prop)
     dsimp only [F]
@@ -132,7 +132,7 @@ theorem goodwinStatonG_dawson {x : ℝ} (hx : 0 < x) :
 theorem gaussian_fourier_halfLine {a : ℂ} (ha : 0 < a.re) (z : ℂ) :
     (∫ t : ℝ in Ioi 0, exp (-a*(t : ℂ)^2+2*I*z*t))=(π/a)^(1/2 : ℂ)/2*exp
         (-z^2/a)+I/a^(1/2 : ℂ)*dawsonF (z/a^(1/2 : ℂ)) := by
-  have h := gaussian_quadratic_tail_aux ha (-I*z) 0 0
+  have h := integral_Ioi_exp_neg_quadratic_eq_erfc ha (-I*z) 0 0
   have hi : (fun t : ℝ => exp (-a*(t : ℂ)^2+2*I*z*t)) =
       fun t : ℝ => exp (-(a*(t : ℂ)^2+2*(-I*z)*t+0)) := by
     funext t; congr 1; ring
@@ -191,7 +191,7 @@ theorem gaussian_sqrt_laplace {a z : ℂ} (ha : 0 < a.re) (hz : 0 < z.re) :
         ((1/2:ℂ)*((s:ℂ)+w)^((1/2:ℂ)-1)*1) s := by
       have := ((hasDerivAt_id (s:ℂ)).add_const w).cpow_const (c := (1/2:ℂ)) hm
       simpa using this.comp_ofReal
-    have h2 := (hasDerivAt_erf_complex (q*((s:ℂ)+w)^(1/2 : ℂ))).comp s (h1.const_mul q)
+    have h2 := (hasDerivAt_erf (q*((s:ℂ)+w)^(1/2 : ℂ))).comp s (h1.const_mul q)
     have h3 := ((h2.const_sub 1).const_mul ((π/a)^(1/2 : ℂ))).neg
     convert h3 using 1
     · funext r; simp [hR, erfc]
@@ -347,7 +347,7 @@ theorem erf_squared_integral {a : ℂ} (ha : 0 < a.re) :
     have hc' : b^((1/2:ℂ)-1) = 1/w := by
       rw [cpow_sub _ _ hb0, cpow_one]; change w/b = 1/w; rw [← hw2]; field_simp
     rw [hc'] at hc
-    have hE := (hasDerivAt_erf_complex w).comp b hc
+    have hE := (hasDerivAt_erf w).comp b hc
     have hF := hI.sub (((hE.pow 2).const_sub 1).const_mul ((π:ℂ)/4))
     refine hF.congr_deriv ?_
     simp only [Function.comp_apply]
@@ -366,7 +366,7 @@ theorem erf_squared_integral {a : ℂ} (ha : 0 < a.re) :
     have h1 : ContinuousAt I ((0:ℝ):ℂ) := (hasDerivAt_integral_exp_div_one_add_sq _).continuousAt
     have h2 : ContinuousAt (fun y : ℂ => y^(1/2:ℂ)) ((0:ℝ):ℂ) :=
       continuousAt_cpow_const_of_re_pos (Or.inl (by simp)) (by norm_num)
-    have he : Continuous erf := differentiable_erf_complex.continuous
+    have he : Continuous erf := differentiable_erf.continuous
     have : ContinuousAt Φ ((0:ℝ):ℂ) := h1.sub (continuousAt_const.mul
       (continuousAt_const.sub ((he.continuousAt.comp h2).pow 2)))
     exact this.comp (f := fun t : ℝ => (t:ℂ)) (by fun_prop)
@@ -403,7 +403,7 @@ theorem erf_squared_integral {a : ℂ} (ha : 0 < a.re) :
 theorem gaussian_quadratic_tail {a : ℂ} (ha : 0 < a.re) (b c : ℂ) (x : ℝ) :
     (∫ t : ℝ in Ioi x, exp (-(a*(t : ℂ)^2+2*b*t+c)))=(π/a)^(1/2 : ℂ)/2*exp ((b^2-a*c)/a)*erfc
         (a^(1/2 : ℂ)*x+b/a^(1/2 : ℂ)) := by
-  exact gaussian_quadratic_tail_aux ha b c x
+  exact integral_Ioi_exp_neg_quadratic_eq_erfc ha b c x
 
 /-- For `|ph a| < π/4` and `x > 0`: `∫_x^∞ e^{-a²t² - b²/t²} dt
 = (√π/(4a)) (e^{2ab} erfc(ax + b/x) + e^{-2ab} erfc(ax - b/x))` (DLMF 7.7.7). -/
@@ -413,7 +413,8 @@ theorem gaussian_reciprocal_tail {a : ℂ} (ha0 : a ≠ 0) (ha : |arg a| < π/4)
     (∫ t : ℝ in Ioi x, exp (-a^2*(t : ℂ)^2-b^2/(t : ℂ)^2))=Real.sqrt
         π/(4*a)*(exp (2*a*b)*erfc (a*x+b/x)+exp (-2*a*b)*erfc (a*x-b/x)) := by
   have ha2 := re_sq_pos_of_abs_arg_lt ha0 ha
-  have har : 0 < a.re := re_pos_of_abs_arg_lt ha0 (by linarith [Real.pi_pos])
+  have har : 0 < a.re :=
+    (Complex.abs_arg_lt_pi_div_two_iff.mp (by linarith [Real.pi_pos])).resolve_right ha0
   have hp0 : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   set G : ℝ → ℂ := fun t => -(Real.sqrt π/(4*a))*(exp (2*a*b)*erfc (a*t+b/t)+
     exp (-2*a*b)*erfc (a*t+(-b)/t)) with hG
@@ -493,7 +494,8 @@ theorem gaussian_reciprocal_integral {a b : ℂ} (ha0 : a ≠ 0) (hb0 : b ≠ 0)
     (∫ t : ℝ in Ioi 0, exp (-a^2*(t : ℂ)^2-b^2/(t : ℂ)^2))=Real.sqrt π/(2*a)*exp (-2*a*b) := by
   have ha2 := re_sq_pos_of_abs_arg_lt ha0 ha
   have hb2 := re_sq_pos_of_abs_arg_lt hb0 hb
-  have hbr : 0 < b.re := re_pos_of_abs_arg_lt hb0 (by linarith [Real.pi_pos])
+  have hbr : 0 < b.re :=
+    (Complex.abs_arg_lt_pi_div_two_iff.mp (by linarith [Real.pi_pos])).resolve_right hb0
   set E : ℝ → ℂ := fun t => exp (-a^2*(t : ℂ)^2-b^2/(t : ℂ)^2) with hE
   have hbnd : ∀ t : ℝ, 0 < t → ‖E t‖ ≤ Real.exp (-(a^2).re*t^2) := by
     intro t ht
@@ -552,7 +554,7 @@ theorem erf_primitive (z : ℂ) :
     primitive erf z=z*erf z+(exp (-z^2)-1)/Real.sqrt π := by
   have hπ : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hd (w : ℂ) : HasDerivAt (fun w => w*erf w+(exp (-w^2)-1)/Real.sqrt π) (erf w) w := by
-    have h := ((hasDerivAt_id' w).mul (hasDerivAt_erf_complex w)).add
+    have h := ((hasDerivAt_id' w).mul (hasDerivAt_erf w)).add
       ((((hasDerivAt_id' w).pow 2).neg.cexp.sub_const 1).div_const (Real.sqrt π:ℂ))
     convert h using 1
     simp only [Pi.neg_apply, Pi.pow_apply]
@@ -566,7 +568,7 @@ theorem erf_primitive (z : ℂ) :
 theorem fresnelAuxiliaryFComplex_laplace_integral {z : ℂ} (hz : |arg z| ≤ π/4) :
     fresnelAuxiliaryFComplex z=1/(π*Real.sqrt 2)*(∫ t : ℝ in Ioi 0,
         (t : ℂ)^(-1/2 : ℂ)*exp (-π*z^2*t/2)/((t : ℂ)^2+1)) := by
-  have h := ErrorFunctionIntegrals.fresnelAux_laplace false hz
+  have h := ErrorFunctionIntegrals.fresnelAuxiliary_laplace false hz
   simp only [Bool.false_eq_true, ite_false, Nat.cast_zero, zero_sub] at h
   rw [h]; congr 1
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
@@ -577,7 +579,7 @@ theorem fresnelAuxiliaryFComplex_laplace_integral {z : ℂ} (hz : |arg z| ≤ π
 theorem fresnelAuxiliaryGComplex_laplace_integral {z : ℂ} (hz : |arg z| ≤ π/4) :
     fresnelAuxiliaryGComplex z=1/(π*Real.sqrt 2)*(∫ t : ℝ in Ioi 0,
         (t : ℂ)^(1/2 : ℂ)*exp (-π*z^2*t/2)/((t : ℂ)^2+1)) := by
-  have h := ErrorFunctionIntegrals.fresnelAux_laplace true hz
+  have h := ErrorFunctionIntegrals.fresnelAuxiliary_laplace true hz
   simp only [ite_true, Nat.cast_one] at h
   rw [h]; congr 1
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_

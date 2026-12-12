@@ -278,7 +278,7 @@ theorem spheroidalRadial_one_neg {n m : ℕ} (hmn : m ≤ n) (z γ : ℂ) :
   apply tsum_congr
   intro k
   by_cases hk : -(((n - m) / 2 : ℕ) : ℤ) ≤ k
-  · rw [DLMF.Bessel.SphericalSeries.sphericalJ_neg, neg_one_pow_radial_degree hmn hk]
+  · rw [DLMF.Bessel.sphericalJ_neg, neg_one_pow_radial_degree hmn hk]
     ring
   · rw [spheroidalCoeffNeg_def, ite_eq_right hk]
     simp only [ofReal_zero, zero_mul, mul_zero]

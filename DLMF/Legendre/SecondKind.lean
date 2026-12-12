@@ -47,11 +47,13 @@ theorem legendreQ_zero {z : ℂ} (hz : z - 1 ∈ slitPlane) :
       {z | z - 1 ∈ slitPlane} := by
     intro w hw
     have hw1 : w - 1 ≠ 0 := slitPlane_ne_zero hw
-    exact analyticAt_const.mul ((analyticAt_clog (div_mem_slitPlane hw)).comp_of_eq
+    exact analyticAt_const.mul
+      ((analyticAt_clog (Complex.add_one_div_sub_one_mem_slitPlane_of_sub_one hw)).comp_of_eq
       (by fun_prop (disch := exact hw1)) rfl)
   have h2 : (2 : ℂ) ∈ {z : ℂ | z - 1 ∈ slitPlane} := by
     show (2 : ℂ) - 1 ∈ slitPlane; norm_num
-  refine hQ.eqOn_of_preconnected_of_eventuallyEq hL isPreconnected_sub_one_mem_slitPlane h2 ?_ hz
+  refine hQ.eqOn_of_preconnected_of_eventuallyEq hL
+    Complex.isPreconnected_setOf_sub_one_mem_slitPlane h2 ?_ hz
   have hball : Metric.ball (2 : ℂ) (1 / 2) ∈ 𝓝 (2 : ℂ) := Metric.ball_mem_nhds _ (by norm_num)
   filter_upwards [hball] with w hw
   have hw' : w - 1 ∈ slitPlane := by

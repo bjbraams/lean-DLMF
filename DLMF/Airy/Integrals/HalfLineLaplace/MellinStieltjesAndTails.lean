@@ -411,7 +411,7 @@ lemma PrincipalValue.tail_integrableOn {x : ℝ} (hx : 0 < x) {d : ℝ} (hd : x 
 theorem airyBi_stieltjes_principalValue_converges {x : ℝ} (hx : 0 < x) :
     let f := fun t : ℝ => (t : ℂ) ^ (-3 / 4 : ℂ) * exp (-(airyZeta t : ℂ)) *
       airyAi t / ((x : ℂ) ^ (3 / 2 : ℂ) - (t : ℂ) ^ (3 / 2 : ℂ))
-    HasPrincipalValueIoi f x (principalValueIoi f x) := by
+    HasPrincipalValueIoi f 0 x (principalValueIoi f 0 x) := by
   intro f
   set φ : ℂ → ℂ := fun s => s ^ (3 / 2 : ℂ) with hφ
   set D : ℂ → ℂ := dslope φ x with hD
@@ -478,7 +478,7 @@ theorem airyBi_stieltjes_principalValue_converges {x : ℝ} (hx : 0 < x) :
   have htail : ∀ d : ℝ, x < d → IntegrableOn f (Ioi d) := fun d hd =>
     PrincipalValue.tail_integrableOn hx hd
   have hP := hasPrincipalValueIoi_of_integrableOn_sub (h x) hx hxb hsub htail
-  rw [principalValueIoi, hP.2.2.2.limUnder_eq]
+  rw [hP.principalValueIoi_eq]
   exact hP
 
 end DLMF.Airy

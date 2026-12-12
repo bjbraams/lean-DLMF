@@ -77,7 +77,7 @@ private lemma ferrersPCont_neg_eq (ν μ : ℂ) {z : ℂ} (hz : z ∈ Metric.bal
   have hR : AnalyticOnNhd ℂ (fun w => π*(1-w^2)^(μ/2)/2^μ*squareHypBracket ν μ w)
       (Metric.ball (0:ℂ) 1) := by
     intro w hw
-    obtain ⟨-, -, -, hsl, hc⟩ := legendre_disk_facts hw
+    obtain ⟨-, -, -, hsl, hc⟩ := mem_slitPlane_and_cutPlane_of_mem_ball hw
     have hW : AnalyticAt ℂ (fun w : ℂ => (1-w^2)^(μ/2)) w :=
       (by fun_prop : AnalyticAt ℂ (fun w : ℂ => 1-w^2) w).cpow analyticAt_const hsl
     simp only [div_eq_mul_inv]
@@ -118,7 +118,8 @@ private lemma upper_facts {w : ℂ} (hw : 0 < w.im) :
 /-- In the upper half-plane, `(z²-1)^{μ/2} = e^{μπi/2} (1-z²)^{μ/2}` with principal branches. -/
 private lemma legendreBranchPower_upper (μ : ℂ) {z : ℂ} (hz : 0 < z.im) :
     legendreBranchPower μ z = exp (μ*π*I/2)*(1-z^2)^(μ/2) := by
-  have h1 := legendre_log_sub_one_side (s := 1) (Or.inl rfl) (z := z) (by simpa using hz)
+  have h1 := log_sub_one_eq_log_one_sub_add_mul_pi_I (s := 1) (Or.inl rfl) (z := z)
+      (by simpa using hz)
   have ha : 1 - z ≠ 0 := fun h => by
     have := congrArg im h; simp at this; linarith
   have hb : z + 1 ≠ 0 := fun h => by
@@ -357,12 +358,12 @@ theorem associatedP_square_hypergeometric (ν μ : ℂ) {x : ℝ} (hx : 1 < x) :
     set q2 : ℂ := (Gamma ((ν-μ+1)/2))⁻¹*(Gamma ((ν+μ+1)/2))⁻¹ with hq2
     set D : ℂ := A*q2 - I*q1*B with hD
     have hD0 : D ≠ 0 := by
-      have e := legendre_reflection_even (μ-ν)
+      have e := pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos (μ-ν)
       rw [show (1-(μ-ν))/2 = (ν-μ+1)/2 by ring] at e
-      have o := legendre_reflection_odd (ν-μ)
+      have o := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (ν-μ)
       rw [show -(ν-μ)/2 = (μ-ν)/2 by ring, show (ν-μ)*π/2 = -((μ-ν)*π/2) by ring,
         Complex.sin_neg] at o
-      have c := legendre_cos_sub_sin_exp (s := 1) (Or.inl rfl) ((μ-ν)*π/2)
+      have c := cos_sub_mul_I_mul_sin_eq_exp (s := 1) (Or.inl rfl) ((μ-ν)*π/2)
       have k : π*D*Gamma ((ν+μ+1)/2)*Gamma ((ν+μ+2)/2) =
           (π*((Gamma ((ν-μ+1)/2))⁻¹*(Gamma ((μ-ν+1)/2))⁻¹) -
             I*(π*((Gamma ((μ-ν)/2))⁻¹*(Gamma ((ν-μ+2)/2))⁻¹)))*

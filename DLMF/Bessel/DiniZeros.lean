@@ -24,7 +24,7 @@ import DLMF.Bessel.Basic.Equation
 # Reality, simplicity and orthogonality of Dini zeros
 
 Temme, *Special Functions* (1996), Theorem 9.2 and Exercise 9.5(3),
-pp. 241–242, 250, synopses TEM-09-11 and TEM-09-20. Removing the elementary
+pp. 241–242, 250. Removing the elementary
 power gives an entire even function whose nonzero zeros can be studied
 without a branch convention at the origin.
 The derivative bridge follows from the first-order recurrence. Reality of the normalized
@@ -49,7 +49,7 @@ theorem diniNormalized_def (ν A : ℝ) (z : ℂ) : diniNormalized ν A z =
     (A + ν : ℂ) * regularizedHGFun ∅ {(ν : ℂ) + 1} (-((z / 2) ^ 2)) -
       z ^ 2 / 2 * regularizedHGFun ∅ {(ν : ℂ) + 2} (-((z / 2) ^ 2)) := rfl
 
-/-- The Dini combination away from the origin, Temme Exercise 9.5(3), TEM-09-20. -/
+/-- The Dini combination away from the origin, Temme Exercise 9.5(3). -/
 theorem cpow_mul_diniNormalized {ν A : ℝ} {z : ℂ} (hz : z ∈ slitPlane) :
     (z / 2) ^ (ν : ℂ) * diniNormalized ν A z =
       A * besselJ ν z + z * deriv (besselJ ν) z := by

@@ -902,7 +902,8 @@ theorem wigner6j_orthogonality {j₁ j₂ l₁ l₂ l₃ : ℚ} (h₁ : IsTriad 
 /-- DLMF 34.5.18: `∑_j (-1)^{j₁+j₂+j} (2j+1) {j₁ j₂ j; j₂ j₁ j'}`
 `= ((2j₁+1)(2j₂+1))^{1/2} δ_{j',0}`, for `(j₁ j₁ j')` and `(j₂ j₂ j')` triads. -/
 @[dlmf 34.5.E18]
-theorem wigner6j_sum_18 {j₁ j₂ j' : ℚ} (h₁ : IsTriad j₁ j₁ j') (h₂ : IsTriad j₂ j₂ j') :
+theorem wigner6j_sum_signed_mul_dimension_swap {j₁ j₂ j' : ℚ} (h₁ : IsTriad j₁ j₁ j') (h₂ : IsTriad
+    j₂ j₂ j') :
     ∑ j ∈ halfIntegersUpTo (j₁ + j₂),
         signPow (j₁ + j₂ + j) * (2 * (j : ℝ) + 1) * wigner6j j₁ j₂ j j₂ j₁ j' =
       if j' = 0 then Real.sqrt ((2 * (j₁ : ℝ) + 1) * (2 * j₂ + 1)) else 0 := by

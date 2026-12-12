@@ -50,13 +50,18 @@ open Complex Filter Set MeasureTheory Asymptotics DLMF.Hypergeometric DLMF.Confl
 
 open scoped Real Topology
 
+open DLMF.Bessel (besselIOnLog besselJOnLog besselKOnLog besselYOnLog hankelH1OnLog
+  hankelH2OnLog besselJOnLog_eq_exp_mul_regularizedHGFun besselKOnLog_of_sin_pi_mul_ne_zero
+  besselKOnLog_neg_of_sin_pi_mul_ne_zero hankelH1OnLog_of_sin_pi_mul_ne_zero
+  hankelH2OnLog_of_sin_pi_mul_ne_zero besselYOnLog_of_sin_pi_mul_ne_zero)
+
 namespace DLMF.Airy
 
 /-- `J_{±2/3}(ζ) = ½ (√3/z) (±√3 Ai'(-z) + Bi'(-z))` with `ζ = (2/3) z^{3/2}` on the
 logarithmic plane, for `z ≠ 0` (DLMF 9.6.12). -/
 @[dlmf 9.6.E12]
 theorem besselJ_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
-    airyBesselJOnLog (ε * (2 / 3)) (airyLogZeta z) =
+    besselJOnLog (ε * (2 / 3)) (airyLogZeta z) =
       1 / 2 * (Real.sqrt 3 / z) * (1 * ε * Real.sqrt 3 * airyAiDeriv (-z) + airyBiDeriv (-z)) := by
   have hA := airyAiDeriv_neg_eq_besselJ_complex hz
   have hB := airyBiDeriv_neg_eq_besselJ_complex hz
@@ -66,19 +71,19 @@ theorem besselJ_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (
   rcases hε with rfl | rfl
   · push_cast; rw [one_mul, hA, hB]
     field_simp
-    linear_combination (airyBesselJOnLog (-(2 / 3)) (airyLogZeta z) -
-      airyBesselJOnLog (2 / 3) (airyLogZeta z)) * hs
+    linear_combination (besselJOnLog (-(2 / 3)) (airyLogZeta z) -
+      besselJOnLog (2 / 3) (airyLogZeta z)) * hs
   · push_cast; rw [neg_one_mul, hA, hB]
     field_simp
-    linear_combination (airyBesselJOnLog (2 / 3) (airyLogZeta z) -
-      airyBesselJOnLog (-(2 / 3)) (airyLogZeta z)) * hs
+    linear_combination (besselJOnLog (2 / 3) (airyLogZeta z) -
+      besselJOnLog (-(2 / 3)) (airyLogZeta z)) * hs
 
 /-- `I_{±1/3}(ζ) = ½ √(3/z) (∓√3 Ai(z) + Bi(z))` with `ζ = (2/3) z^{3/2}` on the logarithmic
 plane, for `z ≠ 0` (DLMF 9.6.13). The DLMF factor `√(3/z)` is written
 `√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E13]
 theorem besselI_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
-    airyBesselIOnLog (ε * (1 / 3)) (airyLogZeta z) =
+    besselIOnLog (ε * (1 / 3)) (airyLogZeta z) =
       1 / 2 * (Real.sqrt 3 * z ^ (-(1 / 2) : ℂ)) *
           (-1 * ε * Real.sqrt 3 * airyAi z + airyBi z) := by
   have hA := airyAi_eq_besselI_complex hz
@@ -92,8 +97,8 @@ theorem besselI_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε :
     set Q := z ^ (-(1 / 2) : ℂ)
     set R := (z / 3) ^ (1 / 2 : ℂ)
     set s := ((Real.sqrt 3 : ℝ) : ℂ)
-    set Jp := airyBesselIOnLog (1 / 3) (airyLogZeta z)
-    set Jm := airyBesselIOnLog (-(1 / 3)) (airyLogZeta z)
+    set Jp := besselIOnLog (1 / 3) (airyLogZeta z)
+    set Jm := besselIOnLog (-(1 / 3)) (airyLogZeta z)
     linear_combination (1/2*s*s*Q) * hA - (1/2*s*Q)*hB + (Q*P*(Jm-Jp)/6)*hs + ((Jm-Jp)/2)*hPQ
       - ((Jp+Jm)/2)*hPQ - (Q*(Jp+Jm)/2)*hR
   · push_cast; rw [neg_one_mul]
@@ -101,8 +106,8 @@ theorem besselI_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε :
     set Q := z ^ (-(1 / 2) : ℂ)
     set R := (z / 3) ^ (1 / 2 : ℂ)
     set s := ((Real.sqrt 3 : ℝ) : ℂ)
-    set Jp := airyBesselIOnLog (1 / 3) (airyLogZeta z)
-    set Jm := airyBesselIOnLog (-(1 / 3)) (airyLogZeta z)
+    set Jp := besselIOnLog (1 / 3) (airyLogZeta z)
+    set Jm := besselIOnLog (-(1 / 3)) (airyLogZeta z)
     linear_combination (-1/2*s*s*Q) * hA - (1/2*s*Q)*hB - (Q*P*(Jm-Jp)/6)*hs - ((Jm-Jp)/2)*hPQ
       - ((Jp+Jm)/2)*hPQ - (Q*(Jp+Jm)/2)*hR
 
@@ -110,7 +115,7 @@ theorem besselI_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε :
 logarithmic plane, for `z ≠ 0` (DLMF 9.6.14). -/
 @[dlmf 9.6.E14]
 theorem besselI_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
-    airyBesselIOnLog (ε * (2 / 3)) (airyLogZeta z) =
+    besselIOnLog (ε * (2 / 3)) (airyLogZeta z) =
       1 / 2 * (Real.sqrt 3 / z) * (1 * ε * Real.sqrt 3 * airyAiDeriv z + airyBiDeriv z) := by
   have hA := airyAiDeriv_eq_besselI_complex hz
   have hB := airyBiDeriv_eq_besselI_complex hz
@@ -119,26 +124,26 @@ theorem besselI_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (
   rcases hε with rfl | rfl
   · push_cast; rw [one_mul, hA, hB]
     field_simp
-    linear_combination (airyBesselIOnLog (-(2 / 3)) (airyLogZeta z) -
-      airyBesselIOnLog (2 / 3) (airyLogZeta z)) * hs
+    linear_combination (besselIOnLog (-(2 / 3)) (airyLogZeta z) -
+      besselIOnLog (2 / 3) (airyLogZeta z)) * hs
   · push_cast; rw [neg_one_mul, hA, hB]
     field_simp
-    linear_combination (airyBesselIOnLog (2 / 3) (airyLogZeta z) -
-      airyBesselIOnLog (-(2 / 3)) (airyLogZeta z)) * hs
+    linear_combination (besselIOnLog (2 / 3) (airyLogZeta z) -
+      besselIOnLog (-(2 / 3)) (airyLogZeta z)) * hs
 
 /-- `K_{±1/3}(ζ) = π √(3/z) Ai(z)` with `ζ = (2/3) z^{3/2}` on the logarithmic plane, for
 `z ≠ 0` (DLMF 9.6.15). The DLMF factor `√(3/z)` is written
 `√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E15]
 theorem besselK_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
-    airyBesselKOnLog (ε * (1 / 3)) (airyLogZeta z) = (π * (Real.sqrt 3 * z ^ (-(1 / 2) : ℂ))) *
+    besselKOnLog (ε * (1 / 3)) (airyLogZeta z) = (π * (Real.sqrt 3 * z ^ (-(1 / 2) : ℂ))) *
         airyAi z := by
   have hA := airyAi_eq_besselK_complex hz hε
   have hPQ := half_cpow_mul_neg_half hz
   have hR := half_cpow_div_three_mul_sqrt hz
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [hA]
-  set K := airyBesselKOnLog (ε * (1 / 3)) (airyLogZeta z)
+  set K := besselKOnLog (ε * (1 / 3)) (airyLogZeta z)
   rw [show (π : ℂ) * (((Real.sqrt 3 : ℝ) : ℂ) * z ^ (-(1 / 2) : ℂ)) *
       ((z / 3) ^ (1 / 2 : ℂ) / π * K) =
       (z / 3) ^ (1 / 2 : ℂ) * ((Real.sqrt 3 : ℝ) : ℂ) * z ^ (-(1 / 2) : ℂ) * K by
@@ -148,7 +153,7 @@ theorem besselK_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε :
 `z ≠ 0` (DLMF 9.6.16). -/
 @[dlmf 9.6.E16]
 theorem besselK_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
-    airyBesselKOnLog (ε * (2 / 3)) (airyLogZeta z) = (-π * Real.sqrt 3 / z) * airyAiDeriv z := by
+    besselKOnLog (ε * (2 / 3)) (airyLogZeta z) = (-π * Real.sqrt 3 / z) * airyAiDeriv z := by
   have hA := airyAiDeriv_eq_besselK_complex hz hε
   have hs0 := sqrt_three_ne_zero_complex
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -160,7 +165,7 @@ logarithmic plane, for `z ≠ 0` (DLMF 9.6.17). The DLMF factor `√(3/z)` is wr
 `√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E17]
 theorem hankel1_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
-    airyHankel1OnLog (1 / 3) (airyLogZeta z) = exp (-π * I / 6) *
+    hankelH1OnLog (1 / 3) (airyLogZeta z) = exp (-π * I / 6) *
         (Real.sqrt 3 * z ^ (-(1 / 2) : ℂ)) *
       (airyAi (-z) - I * airyBi (-z)) := by
   have hR := half_cpow_div_three_mul_sqrt hz
@@ -171,7 +176,8 @@ theorem hankel1_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [airyAi_neg_eq_besselJ_complex hz, show (-1 / 3 : ℂ) = -(1 / 3) by ring]
   rw [airyBi_neg_eq_besselJ_complex hz]
-  simp only [airyHankel1OnLog, airyBesselYOnLog]
+  simp only [hankelH1OnLog_of_sin_pi_mul_ne_zero, sin_pi_mul_thirds_ne_zero, ne_eq,
+    not_false_eq_true]
   rw [exp_neg_pi_I_sixth (x := (-π * I / 6 : ℂ)) (by push_cast; ring)]
   rw [cos_pi_mul_one_third, sin_pi_mul_third_eq]
   rw [← hR] at hPQ ⊢
@@ -182,50 +188,40 @@ theorem hankel1_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
   ring_nf
 
 /-- `H¹_ν = e^{-iπν} H¹_{-ν}` on the logarithmic plane, for `sin(πν) ≠ 0`. -/
-lemma airyHankel1OnLog_neg_order {ν : ℂ} (hs : sin (π * ν) ≠ 0) (w : ℂ) :
-    airyHankel1OnLog ν w = exp (-ν * π * I) * airyHankel1OnLog (-ν) w := by
-  simp only [airyHankel1OnLog, airyBesselYOnLog, mul_neg, Complex.cos_neg, Complex.sin_neg,
-    neg_neg]
+lemma hankelH1OnLog_neg_order {ν : ℂ} (hs : sin (π * ν) ≠ 0) (w : ℂ) :
+    hankelH1OnLog ν w = exp (-ν * π * I) * hankelH1OnLog (-ν) w := by
+  have hs' : sin (π * -ν) ≠ 0 := by rwa [mul_neg, Complex.sin_neg, neg_ne_zero]
+  rw [hankelH1OnLog_of_sin_pi_mul_ne_zero hs, hankelH1OnLog_of_sin_pi_mul_ne_zero hs']
+  simp only [mul_neg, Complex.cos_neg, Complex.sin_neg, neg_neg]
   rw [show -ν * π * I = (-(π * ν)) * I by ring, exp_mul_I, Complex.cos_neg, Complex.sin_neg]
   have h1 := sin_sq_add_cos_sq (π * ν)
   field_simp
-  linear_combination (I * airyBesselJOnLog (-ν) w) * h1 -
-    (sin (π * ν) * (cos (π * ν) * airyBesselJOnLog (-ν) w - airyBesselJOnLog ν w)) * I_sq
+  linear_combination (I * besselJOnLog (-ν) w) * h1 -
+    (sin (π * ν) * (cos (π * ν) * besselJOnLog (-ν) w - besselJOnLog ν w)) * I_sq
 
 /-- `H²_ν = e^{iπν} H²_{-ν}` on the logarithmic plane, for `sin(πν) ≠ 0`. -/
-lemma airyHankel2OnLog_neg_order {ν : ℂ} (hs : sin (π * ν) ≠ 0) (w : ℂ) :
-    airyHankel2OnLog ν w = exp (ν * π * I) * airyHankel2OnLog (-ν) w := by
-  simp only [airyHankel2OnLog, airyBesselYOnLog, mul_neg, Complex.cos_neg, Complex.sin_neg,
-    neg_neg]
+lemma hankelH2OnLog_neg_order {ν : ℂ} (hs : sin (π * ν) ≠ 0) (w : ℂ) :
+    hankelH2OnLog ν w = exp (ν * π * I) * hankelH2OnLog (-ν) w := by
+  have hs' : sin (π * -ν) ≠ 0 := by rwa [mul_neg, Complex.sin_neg, neg_ne_zero]
+  rw [hankelH2OnLog_of_sin_pi_mul_ne_zero hs, hankelH2OnLog_of_sin_pi_mul_ne_zero hs']
+  simp only [mul_neg, Complex.cos_neg, Complex.sin_neg, neg_neg]
   rw [show ν * π * I = (π * ν) * I by ring, exp_mul_I]
   have h1 := sin_sq_add_cos_sq (π * ν)
   field_simp
-  linear_combination (-I * airyBesselJOnLog (-ν) w) * h1 -
-    (sin (π * ν) * (cos (π * ν) * airyBesselJOnLog (-ν) w - airyBesselJOnLog ν w)) * I_sq
-
-/-- `sin(π/3) ≠ 0`. -/
-theorem sin_pi_mul_third_ne_zero : sin (π * (1 / 3)) ≠ 0 := by
-  rw [show (π * (1 / 3) : ℂ) = ((π / 3 : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin,
-    Real.sin_pi_div_three, ofReal_ne_zero]
-  positivity
-
-/-- `sin(2π/3) ≠ 0`. -/
-theorem sin_pi_mul_two_thirds_ne_zero : sin (π * (2 / 3)) ≠ 0 := by
-  rw [show (π * (2 / 3) : ℂ) = ((π - π / 3 : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin,
-    Real.sin_pi_sub, Real.sin_pi_div_three, ofReal_ne_zero]
-  positivity
+  linear_combination (-I * besselJOnLog (-ν) w) * h1 -
+    (sin (π * ν) * (cos (π * ν) * besselJOnLog (-ν) w - besselJOnLog ν w)) * I_sq
 
 /-- `H⁽¹⁾_{1/3}(w) = e^{-πi/3} H⁽¹⁾_{-1/3}(w)` on the logarithmic plane (DLMF 9.6.17). -/
 @[dlmf 9.6.E17]
 theorem hankel1_third_neg_order (w : ℂ) :
-    airyHankel1OnLog (1 / 3) w = exp (-(1 / 3) * π * I) * airyHankel1OnLog (-(1 / 3)) w := by
-  exact airyHankel1OnLog_neg_order sin_pi_mul_third_ne_zero w
+    hankelH1OnLog (1 / 3) w = exp (-(1 / 3) * π * I) * hankelH1OnLog (-(1 / 3)) w := by
+  exact hankelH1OnLog_neg_order sin_pi_mul_third_ne_zero w
 
 /-- `H⁽¹⁾_{2/3}(ζ) = e^{πi/6} (√3/z) (Ai'(-z) - i Bi'(-z))` with `ζ = (2/3) z^{3/2}` on the
 logarithmic plane, for `z ≠ 0` (DLMF 9.6.18). -/
 @[dlmf 9.6.E18]
 theorem hankel1_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
-    airyHankel1OnLog (2 / 3) (airyLogZeta z) = exp (π * I / 6) * (Real.sqrt 3 / z) *
+    hankelH1OnLog (2 / 3) (airyLogZeta z) = exp (π * I / 6) * (Real.sqrt 3 / z) *
       (airyAiDeriv (-z) - I * airyBiDeriv (-z)) := by
   have hR := half_cpow_div_three_mul_sqrt hz
   have hPQ := half_cpow_mul_neg_half hz
@@ -235,7 +231,8 @@ theorem hankel1_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [airyAiDeriv_neg_eq_besselJ_complex hz, show (-2 / 3 : ℂ) = -(2 / 3) by ring]
   rw [airyBiDeriv_neg_eq_besselJ_complex hz]
-  simp only [airyHankel1OnLog, airyBesselYOnLog]
+  simp only [hankelH1OnLog_of_sin_pi_mul_ne_zero, sin_pi_mul_thirds_ne_zero, ne_eq,
+    not_false_eq_true]
   rw [exp_pi_I_sixth (x := (π * I / 6 : ℂ)) (by push_cast; ring)]
   rw [cos_pi_mul_two_thirds, sin_pi_mul_two_thirds_eq]
   field_simp
@@ -246,15 +243,15 @@ theorem hankel1_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
 /-- `H⁽¹⁾_{2/3}(w) = e^{-2πi/3} H⁽¹⁾_{-2/3}(w)` on the logarithmic plane (DLMF 9.6.18). -/
 @[dlmf 9.6.E18]
 theorem hankel1_two_thirds_neg_order (w : ℂ) :
-    airyHankel1OnLog (2 / 3) w = exp (-(2 / 3) * π * I) * airyHankel1OnLog (-(2 / 3)) w := by
-  exact airyHankel1OnLog_neg_order sin_pi_mul_two_thirds_ne_zero w
+    hankelH1OnLog (2 / 3) w = exp (-(2 / 3) * π * I) * hankelH1OnLog (-(2 / 3)) w := by
+  exact hankelH1OnLog_neg_order sin_pi_mul_two_thirds_ne_zero w
 
 /-- `H⁽²⁾_{1/3}(ζ) = e^{πi/6} √(3/z) (Ai(-z) + i Bi(-z))` with `ζ = (2/3) z^{3/2}` on the
 logarithmic plane, for `z ≠ 0` (DLMF 9.6.19). The DLMF factor `√(3/z)` is written
 `√3 z^{-1/2}`, which agrees with the logarithmic left side also on the negative real axis. -/
 @[dlmf 9.6.E19]
 theorem hankel2_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
-    airyHankel2OnLog (1 / 3) (airyLogZeta z) = exp (-(-π * I / 6)) *
+    hankelH2OnLog (1 / 3) (airyLogZeta z) = exp (-(-π * I / 6)) *
         (Real.sqrt 3 * z ^ (-(1 / 2) : ℂ)) *
       (airyAi (-z) + I * airyBi (-z)) := by
   have hR := half_cpow_div_three_mul_sqrt hz
@@ -265,7 +262,8 @@ theorem hankel2_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [airyAi_neg_eq_besselJ_complex hz, show (-1 / 3 : ℂ) = -(1 / 3) by ring]
   rw [airyBi_neg_eq_besselJ_complex hz]
-  simp only [airyHankel2OnLog, airyBesselYOnLog]
+  simp only [hankelH2OnLog_of_sin_pi_mul_ne_zero, sin_pi_mul_thirds_ne_zero, ne_eq,
+    not_false_eq_true]
   rw [exp_pi_I_sixth (x := (-(-π * I / 6) : ℂ)) (by push_cast; ring)]
   rw [cos_pi_mul_one_third, sin_pi_mul_third_eq]
   rw [← hR] at hPQ ⊢
@@ -278,14 +276,14 @@ theorem hankel2_third_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
 /-- `H⁽²⁾_{1/3}(w) = e^{πi/3} H⁽²⁾_{-1/3}(w)` on the logarithmic plane (DLMF 9.6.19). -/
 @[dlmf 9.6.E19]
 theorem hankel2_third_neg_order (w : ℂ) :
-    airyHankel2OnLog (1 / 3) w = exp ((1 / 3) * π * I) * airyHankel2OnLog (-(1 / 3)) w := by
-  exact airyHankel2OnLog_neg_order sin_pi_mul_third_ne_zero w
+    hankelH2OnLog (1 / 3) w = exp ((1 / 3) * π * I) * hankelH2OnLog (-(1 / 3)) w := by
+  exact hankelH2OnLog_neg_order sin_pi_mul_third_ne_zero w
 
 /-- `H⁽²⁾_{2/3}(ζ) = e^{-πi/6} (√3/z) (Ai'(-z) + i Bi'(-z))` with `ζ = (2/3) z^{3/2}` on the
 logarithmic plane, for `z ≠ 0` (DLMF 9.6.20). -/
 @[dlmf 9.6.E20]
 theorem hankel2_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
-    airyHankel2OnLog (2 / 3) (airyLogZeta z) = exp (-(π * I / 6)) * (Real.sqrt 3 / z) *
+    hankelH2OnLog (2 / 3) (airyLogZeta z) = exp (-(π * I / 6)) * (Real.sqrt 3 / z) *
       (airyAiDeriv (-z) + I * airyBiDeriv (-z)) := by
   have hR := half_cpow_div_three_mul_sqrt hz
   have hPQ := half_cpow_mul_neg_half hz
@@ -295,7 +293,8 @@ theorem hankel2_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
   have hpi : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [airyAiDeriv_neg_eq_besselJ_complex hz, show (-2 / 3 : ℂ) = -(2 / 3) by ring]
   rw [airyBiDeriv_neg_eq_besselJ_complex hz]
-  simp only [airyHankel2OnLog, airyBesselYOnLog]
+  simp only [hankelH2OnLog_of_sin_pi_mul_ne_zero, sin_pi_mul_thirds_ne_zero, ne_eq,
+    not_false_eq_true]
   rw [exp_neg_pi_I_sixth (x := (-(π * I / 6) : ℂ)) (by push_cast; ring)]
   rw [cos_pi_mul_two_thirds, sin_pi_mul_two_thirds_eq]
   field_simp
@@ -306,8 +305,8 @@ theorem hankel2_two_thirds_eq_airy_complex {z : ℂ} (hz : z ≠ 0) :
 /-- `H⁽²⁾_{2/3}(w) = e^{2πi/3} H⁽²⁾_{-2/3}(w)` on the logarithmic plane (DLMF 9.6.20). -/
 @[dlmf 9.6.E20]
 theorem hankel2_two_thirds_neg_order (w : ℂ) :
-    airyHankel2OnLog (2 / 3) w = exp ((2 / 3) * π * I) * airyHankel2OnLog (-(2 / 3)) w := by
-  exact airyHankel2OnLog_neg_order sin_pi_mul_two_thirds_ne_zero w
+    hankelH2OnLog (2 / 3) w = exp ((2 / 3) * π * I) * hankelH2OnLog (-(2 / 3)) w := by
+  exact hankelH2OnLog_neg_order sin_pi_mul_two_thirds_ne_zero w
 
 /-- `(2ζ)²/16 = z³/9`. -/
 theorem two_airyZetaComplex_sq_div (z : ℂ) : (2 * airyZetaComplex z) ^ 2 / 16 = z ^ 3 / 9 := by
@@ -440,7 +439,7 @@ theorem airyBiDeriv_eq_kummerM {z : ℂ} (hz : z ≠ 0) :
   rw [exp_log (by norm_num)] at hF
   rw [exp_neg, exp_log (by norm_num)] at hG
   have hζ := exp_neg_mul_exp_two_div (airyZetaComplex z)
-  have hC := reg0F1_one_third_contiguous (z ^ 3 / 9)
+  have hC := regularizedHGFun_empty_singleton_one_third_contiguous (z ^ 3 / 9)
   simp only [airyBiDeriv, airyFDeriv, airyGDeriv]
   set R13 := regularizedHGFun (∅ : Multiset ℂ) {1 / 3} (z ^ 3 / 9)
   set R53 := regularizedHGFun (∅ : Multiset ℂ) {5 / 3} (z ^ 3 / 9)
@@ -707,7 +706,7 @@ theorem airyAiDeriv_eq_kummerU_onLog {z : ℂ} (hz : z ≠ 0) :
   rw [exp_log (by norm_num)] at hA
   rw [exp_neg, exp_log (by norm_num)] at hB
   have hζ := exp_neg_mul_exp_two_div (airyZetaComplex z)
-  have hC := reg0F1_one_third_contiguous (z ^ 3 / 9)
+  have hC := regularizedHGFun_empty_singleton_one_third_contiguous (z ^ 3 / 9)
   simp only [airyAiDeriv, airyFDeriv, airyGDeriv]
   set R13 := regularizedHGFun (∅ : Multiset ℂ) {1 / 3} (z ^ 3 / 9)
   set R53 := regularizedHGFun (∅ : Multiset ℂ) {5 / 3} (z ^ 3 / 9)

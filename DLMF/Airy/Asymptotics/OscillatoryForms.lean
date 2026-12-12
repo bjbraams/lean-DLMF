@@ -138,10 +138,10 @@ theorem RotatedExpansions.coeff_parity (kind : AiryKind)
 oscillatory subseries (used for `Ai(-z)`, `Bi(-z)`, `Bi(z e^{±iπ/3})`) in `|arg z| ≤ 2π/3 - δ`. -/
 lemma RotatedExpansions.ai_parts {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N M : ℕ) :
     (fun z => RotatedExpansions.even (fun w => airyAi w / airyPrefactor .ai w) z -
-      airyOscillatorySum false 0 N z) =O[airySector (2 * π / 3 - δ)]
+      airyOscillatorySum false 0 N z) =O[DLMF.Core.sector (2 * π / 3 - δ)]
       (fun z => ((airyZetaComplex z) ^ (2 * N))⁻¹) ∧
     (fun z => RotatedExpansions.odd (fun w => airyAi w / airyPrefactor .ai w) z -
-      airyOscillatorySum false 1 M z) =O[airySector (2 * π / 3 - δ)]
+      airyOscillatorySum false 1 M z) =O[DLMF.Core.sector (2 * π / 3 - δ)]
       (fun z => ((airyZetaComplex z) ^ (2 * M + 1))⁻¹) := by
   have hF := RotatedExpansions.airyAi_expansion hδ (by linarith [Real.pi_pos])
   have hE := (RotatedExpansions.even_expansion hδ hF) N
@@ -162,7 +162,7 @@ lemma RotatedExpansions.ai_parts {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π /
 even and odd truncations differ from `Ai(-z)` by `O` of the error envelope (DLMF 9.7.9). -/
 @[dlmf 9.7.E9]
 theorem airyAi_oscillatory_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N M : ℕ) :
-    IsBigO (airySector (2 * π / 3 - δ))
+    IsBigO (DLMF.Core.sector (2 * π / 3 - δ))
       (fun z => airyFunction .ai (-z) - airyOscillatoryApproximation .ai N M z)
       (airyOscillatoryError .ai N M) := by
   have hπ := Real.pi_pos
@@ -279,10 +279,10 @@ theorem RotatedExpansions.airyBiDeriv_neg (z : ℂ) :
 oscillatory subseries (used for the derivatives) in `|arg z| ≤ 2π/3 - δ`. -/
 lemma RotatedExpansions.aiDeriv_parts {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N M : ℕ) :
     (fun z => RotatedExpansions.even (fun w => airyAiDeriv w / airyPrefactor .aiDeriv w) z -
-      airyOscillatorySum true 0 N z) =O[airySector (2 * π / 3 - δ)]
+      airyOscillatorySum true 0 N z) =O[DLMF.Core.sector (2 * π / 3 - δ)]
       (fun z => ((airyZetaComplex z) ^ (2 * N))⁻¹) ∧
     (fun z => RotatedExpansions.odd (fun w => airyAiDeriv w / airyPrefactor .aiDeriv w) z -
-      airyOscillatorySum true 1 M z) =O[airySector (2 * π / 3 - δ)]
+      airyOscillatorySum true 1 M z) =O[DLMF.Core.sector (2 * π / 3 - δ)]
       (fun z => ((airyZetaComplex z) ^ (2 * M + 1))⁻¹) := by
   have hF := RotatedExpansions.airyAiDeriv_expansion hδ (by linarith [Real.pi_pos])
   have hE := (RotatedExpansions.even_expansion hδ hF) N
@@ -303,7 +303,7 @@ lemma RotatedExpansions.aiDeriv_parts {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 *
 envelope `airyOscillatoryError` (DLMF 9.7.10). -/
 @[dlmf 9.7.E10]
 theorem airyAiDeriv_oscillatory_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N M : ℕ) :
-    IsBigO (airySector (2 * π / 3 - δ))
+    IsBigO (DLMF.Core.sector (2 * π / 3 - δ))
       (fun z => airyFunction .aiDeriv (-z) - airyOscillatoryApproximation .aiDeriv N M z)
       (airyOscillatoryError .aiDeriv N M) := by
   have hπ := Real.pi_pos
@@ -374,7 +374,7 @@ theorem airyAiDeriv_oscillatory_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ <
 envelope `airyOscillatoryError` (DLMF 9.7.11). -/
 @[dlmf 9.7.E11]
 theorem airyBi_oscillatory_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N M : ℕ) :
-    IsBigO (airySector (2 * π / 3 - δ))
+    IsBigO (DLMF.Core.sector (2 * π / 3 - δ))
       (fun z => airyFunction .bi (-z) - airyOscillatoryApproximation .bi N M z)
       (airyOscillatoryError .bi N M) := by
   have hπ := Real.pi_pos
@@ -444,7 +444,7 @@ theorem airyBi_oscillatory_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * 
 envelope `airyOscillatoryError` (DLMF 9.7.12). -/
 @[dlmf 9.7.E12]
 theorem airyBiDeriv_oscillatory_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N M : ℕ) :
-    IsBigO (airySector (2 * π / 3 - δ))
+    IsBigO (DLMF.Core.sector (2 * π / 3 - δ))
       (fun z => airyFunction .biDeriv (-z) - airyOscillatoryApproximation .biDeriv N M z)
       (airyOscillatoryError .biDeriv N M) := by
   have hπ := Real.pi_pos

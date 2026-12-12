@@ -982,7 +982,7 @@ private def alphaConv (ε : ℝ) (ℓ n : ℕ) : ℝ :=
   ∑ x ∈ antidiagonal n, expNegCoeff x.1 * ckpPoly ε ℓ x.2
 
 /-- An auxiliary cancellation for `alphaConv_add_two`. -/
-private lemma alphaConv_aux (ε : ℝ) (ℓ n : ℕ) :
+private lemma alphaConv_index_cancel (ε : ℝ) (ℓ n : ℕ) :
     ∑ x ∈ antidiagonal n, (x.1 : ℝ) * expNegCoeff x.1 * ckpPoly ε ℓ x.2 +
       ∑ x ∈ antidiagonal n, expNegCoeff x.1 *
         (if x.2 = 0 then 0 else ckpPoly ε ℓ (x.2 - 1)) = 0 := by
@@ -1037,7 +1037,7 @@ private lemma alphaConv_add_two (ε : ℝ) (ℓ n : ℕ) :
       rw [eq_sub_iff_add_eq, ← Nat.cast_add, add_comm, hx]
     rw [hx']
     ring
-  rw [h1, h2, h3, h4, alphaConv_aux]
+  rw [h1, h2, h3, h4, alphaConv_index_cancel]
   ring
 
 /-- `α_n(ε) = 2^{n+ℓ+1} D_n/(n+2ℓ+1)!`. -/

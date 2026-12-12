@@ -29,7 +29,9 @@ open DLMF.Hypergeometric
 namespace DLMF.Legendre
 
 /-- Legendre function of the first kind `P_ν(z) = F(-ν, ν+1; 1; (1-z)/2)`, analytic off
-`(-∞, -1]` (DLMF 14.3.6 with `μ = 0`, Temme (8.5)). -/
+`(-∞, -1]` (DLMF 14.3.6 with `μ = 0`, Temme (8.5)). The formula is total: for `z ∈ (-∞, -1]`
+the argument `(1 - z)/2 ∈ [1, ∞)` lies on the cut of `𝐅`, where the value is that of the
+defining formula of `regularizedGaussHypergeometric` and is not the DLMF function. -/
 @[expose,
   dlmf 14.3.E6]
 def legendreP (ν z : ℂ) : ℂ := regularizedGaussHypergeometric (-ν) (ν + 1) 1 ((1 - z) / 2)
@@ -39,7 +41,13 @@ theorem legendreP_def (ν z : ℂ) :
     legendreP ν z = regularizedGaussHypergeometric (-ν) (ν + 1) 1 ((1 - z) / 2) := rfl
 
 /-- The Ferrers function of the first kind on `(-1, 1)`,
-`𝖯^μ_ν(x) = ((1+x)/(1-x))^{μ/2} 𝐅(ν+1, -ν; 1-μ; (1-x)/2)` (DLMF 14.3.1). -/
+`𝖯^μ_ν(x) = ((1+x)/(1-x))^{μ/2} 𝐅(ν+1, -ν; 1-μ; (1-x)/2)` (DLMF 14.3.1).
+
+The formula is evaluated at every real `x`; outside `(-1, 1)` it is a junk extension. At
+`x = 1` the base is `2/0 = 0` by Lean's division convention and at `x = -1` it is `0`, so the
+power `0 ^ (μ/2)` is `0` unless `μ = 0`. For `x > 1` the base is a negative real and the
+principal power is taken; for `x < -1` the base is again negative and the argument
+`(1 - x)/2 > 1` lies on the cut of `𝐅`. -/
 @[expose,
   dlmf 14.3.E1]
 def ferrersP (ν μ : ℂ) (x : ℝ) : ℂ :=

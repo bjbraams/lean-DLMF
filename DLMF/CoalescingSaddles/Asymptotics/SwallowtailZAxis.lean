@@ -36,7 +36,7 @@ The remainder is `O(q⁻⁴)`, against an oscillatory term of exact order `q^{-3
 
 ## Main results
 
-* `cuspoidIntegral_three_z_atBot_aux`: DLMF 36.11.6 for `z → -∞`.
+* `cuspoidIntegral_three_zAxis_atBot_isLittleO`: DLMF 36.11.6 for `z → -∞`.
 -/
 
 public noncomputable section
@@ -580,7 +580,7 @@ private theorem isLittleO_inv_pow_four_swallowtailZAxis :
 /-- The swallowtail integral on the `z`-axis, `z → -∞` (DLMF 36.11.6):
 `Ψ₃(0, 0, z) = Γ(1/3)/(|z|^{1/3}√3) + (2√π 5^{1/4}/(3|z|)^{3/4})(cos((2/3)(3|z|/5)^{5/2} - π/4)
   + o(1))`. -/
-theorem cuspoidIntegral_three_z_atBot_aux :
+theorem cuspoidIntegral_three_zAxis_atBot_isLittleO :
     (fun z : ℝ => cuspoidIntegral 3 ![0, 0, z] -
         ((Real.Gamma (1 / 3) / (|z| ^ (1 / 3 : ℝ) * Real.sqrt 3) +
           2 * Real.sqrt π * (5 : ℝ) ^ (1 / 4 : ℝ) / (3 * |z|) ^ (3 / 4 : ℝ) *

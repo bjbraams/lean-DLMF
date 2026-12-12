@@ -154,6 +154,22 @@ theorem Real.hasDerivAt_airyBiDeriv (x : ℝ) :
   have h := (Airy.hasDerivAt_airyBiDeriv x).real_of_complex
   exact h.congr_deriv (by simp [DLMF.Airy.Real.airyBi])
 
+/-- `Ai` is continuous on the real line. -/
+theorem Real.continuous_airyAi : Continuous DLMF.Airy.Real.airyAi :=
+  continuous_iff_continuousAt.mpr fun x => (Real.hasDerivAt_airyAi x).continuousAt
+
+/-- `Ai'` is continuous on the real line. -/
+theorem Real.continuous_airyAiDeriv : Continuous DLMF.Airy.Real.airyAiDeriv :=
+  continuous_iff_continuousAt.mpr fun x => (Real.hasDerivAt_airyAiDeriv x).continuousAt
+
+/-- `Bi` is continuous on the real line. -/
+theorem Real.continuous_airyBi : Continuous DLMF.Airy.Real.airyBi :=
+  continuous_iff_continuousAt.mpr fun x => (Real.hasDerivAt_airyBi x).continuousAt
+
+/-- `Bi'` is continuous on the real line. -/
+theorem Real.continuous_airyBiDeriv : Continuous DLMF.Airy.Real.airyBiDeriv :=
+  continuous_iff_continuousAt.mpr fun x => (Real.hasDerivAt_airyBiDeriv x).continuousAt
+
 /-- The real Wronskian `Ai Bi' - Ai' Bi = 1/π`. -/
 theorem wronskian_airyReal (x : ℝ) :
     DLMF.Airy.Real.airyAi x * DLMF.Airy.Real.airyBiDeriv x - DLMF.Airy.Real.airyAiDeriv x *

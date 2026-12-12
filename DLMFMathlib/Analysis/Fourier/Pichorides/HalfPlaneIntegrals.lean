@@ -171,7 +171,7 @@ theorem halfPlaneCauchy_im {f : ℝ → ℝ} (hf : Integrable f) {z : ℂ} (hz :
   ∫ u : ℝ, Real.poissonKernelLine 0 1 u * f (z.re + z.im * u)
 
 /-- The rescaled Poisson integral of bounded continuous data is continuous. -/
-theorem halfPlanePoisson_continuous {f : ℝ → ℝ} (hf : Continuous f)
+theorem continuous_halfPlanePoisson {f : ℝ → ℝ} (hf : Continuous f)
     {B : ℝ} (hB : ∀ t, |f t| ≤ B) : Continuous (halfPlanePoisson f) := by
   refine continuous_of_dominated (bound := fun u => B * Real.poissonKernelLine 0 1 u)
     (fun z => ?_) (fun z => ae_of_all _ fun u => ?_)

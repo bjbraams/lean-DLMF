@@ -39,14 +39,12 @@ parity, analyticity, zeros and poles, and the relations with `℘`.
 * `exists_weierstrassSigma_add_mem`: quasi-periodicity of `σ` along lattice vectors with an
   unspecified constant.
 * `deriv_weierstrassSigma_eq_mul`: `σ' = ζ σ` off the lattice.
-* `weierstrassZeta_eq_periodPair_weierstrassZeta`: `weierstrassZeta L` is TauCeti's
-  `PeriodPair.weierstrassZeta`.
 
 ## Implementation notes
 
 At lattice points the summands of the `ζ` series take Lean's totalized values. The convergence,
-parity and derivative of `ζ` are derived from TauCeti's `PeriodPair.weierstrassZeta` API through
-the bridge `weierstrassZeta_eq_periodPair_weierstrassZeta`; `σ` has no TauCeti counterpart.
+parity and derivative of `ζ` are TauCeti's `PeriodPair.weierstrassZeta` API; `σ` has no TauCeti
+counterpart.
 
 ## References
 
@@ -217,18 +215,10 @@ theorem weierstrassZeta_summand_eq (z w : ℂ) (hw : w ≠ 0) (hz : z ≠ w) :
   field_simp
   ring
 
-/-- The DLMF zeta series agrees with TauCeti's `PeriodPair.weierstrassZeta`, with the same
-totalization at lattice points. -/
-theorem weierstrassZeta_eq_periodPair_weierstrassZeta (L : PeriodPair) :
-    weierstrassZeta L = L.weierstrassZeta := by
-  funext z
-  exact (L.hasSum_weierstrassZeta z).tsum_eq
-
 /-- `ζ` is odd (DLMF §23.2(ii)). -/
 @[dlmf 23.2.ii]
 theorem weierstrassZeta_neg (L : PeriodPair) (z : ℂ) :
-    weierstrassZeta L (-z) = -weierstrassZeta L z := by
-  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+    L.weierstrassZeta (-z) = -L.weierstrassZeta z := by
   exact L.weierstrassZeta_neg z
 
 /-- `σ` is odd (DLMF §23.2(ii)). -/
@@ -255,8 +245,7 @@ totalized summands at lattice points), DLMF §23.2(ii). -/
 @[dlmf 23.2.ii]
 theorem hasSumLocallyUniformly_weierstrassZeta (L : PeriodPair) :
     HasSumLocallyUniformly (fun (l : L.lattice) (z : ℂ) ↦ 1 / (z - l) + 1 / l + z / l ^ 2)
-      (weierstrassZeta L) := by
-  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+      (L.weierstrassZeta) := by
   exact L.hasSumLocallyUniformly_weierstrassZeta
 
 section Sigma
@@ -416,15 +405,13 @@ theorem multipliable_weierstrassSigma (L : PeriodPair) (z : ℂ) :
 /-- `ζ` is differentiable off the lattice (DLMF §23.2(ii)). -/
 @[dlmf 23.2.ii]
 theorem differentiableOn_weierstrassZeta (L : PeriodPair) :
-    DifferentiableOn ℂ (weierstrassZeta L) L.latticeᶜ := by
-  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+    DifferentiableOn ℂ (L.weierstrassZeta) L.latticeᶜ := by
   exact L.differentiableOn_weierstrassZeta
 
 /-- DLMF 23.2.7: `℘(z) = -ζ'(z)` for `z ∉ 𝕃`. -/
 @[dlmf 23.2.E7]
 theorem hasDerivAt_weierstrassZeta (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
-    HasDerivAt (weierstrassZeta L) (-℘[L] z) z := by
-  rw [weierstrassZeta_eq_periodPair_weierstrassZeta]
+    HasDerivAt (L.weierstrassZeta) (-℘[L] z) z := by
   exact L.hasDerivAt_weierstrassZeta hz
 
 /-- `σ` is entire (DLMF §23.2(ii)). -/
@@ -460,7 +447,7 @@ theorem weierstrassSigma_eq_zero_iff (L : PeriodPair) {z : ℂ} :
 /-- DLMF 23.2.8: `ζ(z) = σ'(z)/σ(z)` for `z ∉ 𝕃`. -/
 @[dlmf 23.2.E8]
 theorem weierstrassZeta_eq_deriv_div (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
-    weierstrassZeta L z = deriv (weierstrassSigma L) z / weierstrassSigma L z := by
+    L.weierstrassZeta z = deriv (weierstrassSigma L) z / weierstrassSigma L z := by
   have hz0 : z ≠ 0 := fun h0 => hz (h0 ▸ zero_mem _)
   set U := Metric.ball (0 : ℂ) (‖z‖ + 1)
   have hU : IsOpen U := Metric.isOpen_ball
@@ -475,10 +462,10 @@ theorem weierstrassZeta_eq_deriv_div (L : PeriodPair) {z : ℂ} (hz : z ∉ L.la
       (summable_norm_weierstrassSigmaFactor_sub_one L z)
     simpa using this
   -- the zeta series and the log-derivative series
-  have hζ : HasSum (fun l : L.lattice => 1 / (z - l) + 1 / l + z / l ^ 2) (weierstrassZeta L z) :=
+  have hζ : HasSum (fun l : L.lattice => 1 / (z - l) + 1 / l + z / l ^ 2) (L.weierstrassZeta z) :=
     (hasSumLocallyUniformly_weierstrassZeta L).hasSum
   have hlog : HasSum (fun l : L.lattice => logDeriv (weierstrassSigmaFactor l) z)
-      (weierstrassZeta L z - 1 / z) := by
+      (L.weierstrassZeta z - 1 / z) := by
     have h0 := hasSum_ite_eq (0 : L.lattice) (1 / z)
     convert hζ.sub h0 using 1
     funext l
@@ -507,11 +494,11 @@ analytic at `w ∈ 𝕃` (DLMF §23.2(ii)). With Lean's totalization the value a
 regular part. -/
 @[dlmf 23.2.ii]
 theorem analyticAt_weierstrassZeta_sub (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) :
-    AnalyticAt ℂ (fun z ↦ weierstrassZeta L z - 1 / (z - w)) w := by
+    AnalyticAt ℂ (fun z ↦ L.weierstrassZeta z - 1 / (z - w)) w := by
   classical
   set g : L.lattice → ℂ → ℂ := fun l z ↦
     if (l : ℂ) = w then 1 / w + z / w ^ 2 else 1 / (z - l) + 1 / l + z / l ^ 2 with hg
-  have hsum : ∀ z, HasSum (fun l ↦ g l z) (weierstrassZeta L z - 1 / (z - w)) := by
+  have hsum : ∀ z, HasSum (fun l ↦ g l z) (L.weierstrassZeta z - 1 / (z - w)) := by
     intro z
     have h1 := (hasSumLocallyUniformly_weierstrassZeta L).hasSum (x := z)
     have h2 := hasSum_ite_eq (⟨w, hw⟩ : L.lattice) (1 / (z - w))
@@ -545,7 +532,7 @@ theorem analyticAt_weierstrassZeta_sub (L : PeriodPair) {w : ℂ} (hw : w ∈ L.
       exact (by fun_prop (disch := exact hzl) :
         DifferentiableAt ℂ (fun w : ℂ ↦ 1 / (w - l) + 1 / l + w / l ^ 2) z)
         |>.differentiableWithinAt
-  have heq : (fun z ↦ weierstrassZeta L z - 1 / (z - w)) = (∑' l, g l ·) :=
+  have heq : (fun z ↦ L.weierstrassZeta z - 1 / (z - w)) = (∑' l, g l ·) :=
     funext fun z => ((hsum z).tsum_eq).symm
   rw [heq]
   exact hdiff.analyticAt (hU.mem_nhds (by simp))
@@ -553,7 +540,7 @@ theorem analyticAt_weierstrassZeta_sub (L : PeriodPair) {w : ℂ} (hw : w ∈ L.
 /-- `ζ` is analytic off the lattice (DLMF §23.2(ii)). -/
 @[dlmf 23.2.ii]
 theorem analyticOnNhd_weierstrassZeta (L : PeriodPair) :
-    AnalyticOnNhd ℂ (weierstrassZeta L) L.latticeᶜ :=
+    AnalyticOnNhd ℂ (L.weierstrassZeta) L.latticeᶜ :=
   (differentiableOn_weierstrassZeta L).analyticOnNhd L.isClosed_lattice.isOpen_compl
 
 /-- The poles of `℘` are double with residue `0`: near `w ∈ 𝕃`,
@@ -581,13 +568,13 @@ theorem isPreconnected_compl_lattice (L : PeriodPair) :
 /-- `ζ(z + w) - ζ(z)` is independent of `z ∉ 𝕃` for `w ∈ 𝕃`. -/
 lemma weierstrassZeta_add_sub_eq_of_mem (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) {z₁ z₂ : ℂ}
     (h₁ : z₁ ∉ L.lattice) (h₂ : z₂ ∉ L.lattice) :
-    weierstrassZeta L (z₁ + w) - weierstrassZeta L z₁ =
-      weierstrassZeta L (z₂ + w) - weierstrassZeta L z₂ := by
+    L.weierstrassZeta (z₁ + w) - L.weierstrassZeta z₁ =
+      L.weierstrassZeta (z₂ + w) - L.weierstrassZeta z₂ := by
   have hU : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
   have hshift : ∀ z, z ∉ L.lattice → z + w ∉ L.lattice := fun z hz h =>
     hz (by simpa using sub_mem h hw)
   have hD : ∀ z ∈ (L.latticeᶜ : Set ℂ), HasDerivAt
-      (fun z ↦ weierstrassZeta L (z + w) - weierstrassZeta L z) 0 z := by
+      (fun z ↦ L.weierstrassZeta (z + w) - L.weierstrassZeta z) 0 z := by
     intro z hz
     have h1 := (hasDerivAt_weierstrassZeta L (hshift z hz)).comp_add_const z w
     have h2 := hasDerivAt_weierstrassZeta L hz
@@ -617,16 +604,16 @@ theorem hasDerivAt_weierstrassSigma_zero (L : PeriodPair) :
 
 /-- `σ'(z) = ζ(z)σ(z)` off the lattice. -/
 lemma deriv_weierstrassSigma_eq_mul (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
-    deriv (weierstrassSigma L) z = weierstrassZeta L z * weierstrassSigma L z := by
+    deriv (weierstrassSigma L) z = L.weierstrassZeta z * weierstrassSigma L z := by
   have h := (weierstrassSigma_eq_zero_iff L).not.mpr hz
   rw [weierstrassZeta_eq_deriv_div L hz, div_mul_cancel₀ _ h]
 
 /-- Quasi-periodicity of `σ` along any lattice vector, with an unspecified nonzero constant. -/
 theorem exists_weierstrassSigma_add_mem (L : PeriodPair) {w : ℂ} (hw : w ∈ L.lattice) {z₀ : ℂ}
     (hz₀ : z₀ ∉ L.lattice) : ∃ a : ℂ, a ≠ 0 ∧ ∀ z, weierstrassSigma L (z + w) =
-      a * cexp ((weierstrassZeta L (z₀ + w) - weierstrassZeta L z₀) * z) *
+      a * cexp ((L.weierstrassZeta (z₀ + w) - L.weierstrassZeta z₀) * z) *
         weierstrassSigma L z := by
-  set c := weierstrassZeta L (z₀ + w) - weierstrassZeta L z₀ with hc
+  set c := L.weierstrassZeta (z₀ + w) - L.weierstrassZeta z₀ with hc
   have hU : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
   have hshift : ∀ z, z ∉ L.lattice → z + w ∉ L.lattice := fun z hz h =>
     hz (by simpa using sub_mem h hw)
@@ -636,17 +623,17 @@ theorem exists_weierstrassSigma_add_mem (L : PeriodPair) {w : ℂ} (hw : w ∈ L
   set h : ℂ → ℂ := fun z => weierstrassSigma L (z + w) * cexp (-(c * z)) / weierstrassSigma L z
   have hD : ∀ z ∈ (L.latticeᶜ : Set ℂ), HasDerivAt h 0 z := by
     intro z hz
-    have hzc : weierstrassZeta L (z + w) = weierstrassZeta L z + c := by
+    have hzc : L.weierstrassZeta (z + w) = L.weierstrassZeta z + c := by
       have := weierstrassZeta_add_sub_eq_of_mem L hw hz hz₀
       rw [hc]; linear_combination this
     have h1 : HasDerivAt (fun z => weierstrassSigma L (z + w))
-        ((weierstrassZeta L z + c) * weierstrassSigma L (z + w)) z := by
+        ((L.weierstrassZeta z + c) * weierstrassSigma L (z + w)) z := by
       have := (hσd (z + w)).hasDerivAt.comp_add_const z w
       rwa [deriv_weierstrassSigma_eq_mul L (hshift z hz), hzc] at this
     have h2 : HasDerivAt (fun z => cexp (-(c * z))) (cexp (-(c * z)) * -c) z := by
       have := ((hasDerivAt_id z).const_mul c).neg.cexp
       simpa using this
-    have h3 : HasDerivAt (weierstrassSigma L) (weierstrassZeta L z * weierstrassSigma L z) z := by
+    have h3 : HasDerivAt (weierstrassSigma L) (L.weierstrassZeta z * weierstrassSigma L z) z := by
       have := (hσd z).hasDerivAt
       rwa [deriv_weierstrassSigma_eq_mul L hz] at this
     convert (h1.fun_mul h2).div h3 (hne z hz) using 1
@@ -675,7 +662,7 @@ theorem deriv_weierstrassSigma_ne_zero (L : PeriodPair) {z : ℂ} (hz : z ∈ L.
     deriv (weierstrassSigma L) z ≠ 0 := by
   obtain ⟨z₀, hz₀⟩ : ∃ z₀, z₀ ∉ L.lattice := ⟨_, L.ω₁_div_two_notMem_lattice⟩
   obtain ⟨a, ha, hfa⟩ := exists_weierstrassSigma_add_mem L hz hz₀
-  set c := weierstrassZeta L (z₀ + z) - weierstrassZeta L z₀
+  set c := L.weierstrassZeta (z₀ + z) - L.weierstrassZeta z₀
   have h1 : HasDerivAt (fun y => weierstrassSigma L (y + z)) (deriv (weierstrassSigma L) z) 0 := by
     have := ((differentiable_weierstrassSigma L) (0 + z)).hasDerivAt.comp_add_const 0 z
     simpa using this

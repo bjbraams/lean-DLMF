@@ -24,12 +24,14 @@ derivative. The formulas apply to either Ferrers solution `𝖯` or `𝖰`, sele
 
 ## Main results
 
-* `ferrersSolution_order_raise`, `ferrersSolution_recurrence_1`: order raising and the
+* `ferrersSolution_order_raise`, `ferrersSolution_order_recurrence`: order raising and the
   three-term order recurrence for either Ferrers solution.
 * `ferrersSolution_deriv_degree`, `ferrersSolution_deriv_degree_succ`: derivative relations
   in the degree.
-* `ferrers_primitive_1`, `ferrers_primitive_2`: DLMF 14.17.1, 14.17.2.
-* `ferrers_product_primitive_3`, `ferrers_product_primitive_4`: DLMF 14.17.3, 14.17.4.
+* `hasDerivAt_ferrersSolution_order_sub_one_primitive`,
+  `hasDerivAt_ferrersSolution_order_add_one_primitive`: DLMF 14.17.1, 14.17.2.
+* `hasDerivAt_ferrersProductPrimitive_x_mul`,
+  `hasDerivAt_ferrersProductPrimitive_x_div_pow_three_halves`: DLMF 14.17.3, 14.17.4.
 
 ## Implementation notes
 
@@ -72,8 +74,8 @@ theorem ferrersSolution_order_raise (second : Bool) (ν μ : ℂ)
     (1-x^2:ℂ)^(1/2:ℂ)*ferrersSolution second ν (μ+1) x =
       -(1-x^2:ℂ)*deriv (ferrersSolution second ν μ) x-μ*x*ferrersSolution second ν μ x := by
   cases second
-  · have h2 := ferrersP_recurrence_2 ν μ hx
-    have h4 := ferrersP_recurrence_4 ν μ hx
+  · have h2 := ferrersP_order_degree_recurrence ν μ hx
+    have h4 := deriv_ferrersP_recurrence_degree_add_one ν μ hx
     simp only [ferrersSolution]
     simp only [Bool.false_eq_true, ↓reduceIte] at *
     show _ = -(1-x^2:ℂ)*deriv (ferrersP ν μ) x - _
@@ -84,14 +86,14 @@ theorem ferrersSolution_order_raise (second : Bool) (ν μ : ℂ)
     exact ferrersQ_order_raise ν μ (h rfl) hx
 
 /-- Three-term order recurrence for either Ferrers solution. -/
-theorem ferrersSolution_recurrence_1 (second : Bool) (ν μ : ℂ)
+theorem ferrersSolution_order_recurrence (second : Bool) (ν μ : ℂ)
     (h : second = true → LegendreQRegular ν μ)
     {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ferrersSolution second ν (μ+2) x+2*(μ+1)*x*(1-x^2:ℂ)^(-1/2:ℂ)*ferrersSolution second ν (μ+1) x
       +(ν-μ)*(ν+μ+1)*ferrersSolution second ν μ x=0 := by
   cases second
-  · exact ferrersP_recurrence_1 ν μ hx
-  · exact ferrersQ_recurrence_1 ν μ (h rfl) hx
+  · exact ferrersP_order_recurrence ν μ hx
+  · exact ferrersQ_order_recurrence ν μ (h rfl) hx
 
 /-- Derivative of `(1-x²)^c` on `(-1,1)`. -/
 theorem hasDerivAt_one_sub_sq_cpow (c : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
@@ -106,7 +108,7 @@ theorem hasDerivAt_one_sub_sq_cpow (c : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 
 integer for `k = -1, 0, 1`), `-(1-x²)^{-(μ-1)/2} w^{μ-1}_ν(x)` is an antiderivative of
 `(1-x²)^{-μ/2} w^μ_ν(x)`. -/
 @[dlmf 14.17.E1]
-theorem ferrers_primitive_1 (second : Bool) (ν μ : ℂ)
+theorem hasDerivAt_ferrersSolution_order_sub_one_primitive (second : Bool) (ν μ : ℂ)
     (hr : second=true → ∀ k ∈ Finset.Icc (-1:ℤ) 1, LegendreQRegular ν (μ+k))  {x : ℝ}
     (hx : x ∈ Ioo (-1:ℝ) 1) :
     HasDerivAt (fun x : ℝ => -(1-x^2:ℂ)^(-(μ-1)/2)*ferrersSolution second ν (μ-1) x)
@@ -131,7 +133,7 @@ theorem ferrers_primitive_1 (second : Bool) (ν μ : ℂ)
 k` not a negative integer for `k = -1, 0, 1`), `(1-x²)^{(μ+1)/2} w^{μ+1}_ν(x)/((ν-μ)(ν+μ+1))` is an
 antiderivative of `(1-x²)^{μ/2} w^μ_ν(x)`. -/
 @[dlmf 14.17.E2]
-theorem ferrers_primitive_2 (second : Bool) (ν μ : ℂ)
+theorem hasDerivAt_ferrersSolution_order_add_one_primitive (second : Bool) (ν μ : ℂ)
     (hr : second=true → ∀ k ∈ Finset.Icc (-1:ℤ) 1, LegendreQRegular ν (μ+k)) (h0 : μ ≠ ν)
     (h1 : μ ≠ -ν-1) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     HasDerivAt (fun x : ℝ => (1-x^2:ℂ)^((μ+1)/2)/((ν-μ)*(ν+μ+1))*ferrersSolution second ν (μ+1) x)
@@ -145,7 +147,7 @@ theorem ferrers_primitive_2 (second : Bool) (ν μ : ℂ)
   have hG := (differentiableAt_ferrersSolution second ν (μ+1) hx).hasDerivAt
   have hw := hasDerivAt_one_sub_sq_cpow ((μ+1)/2) hx
   have hraise := ferrersSolution_order_raise second ν (μ+1) hreg1 hx
-  have hrec := ferrersSolution_recurrence_1 second ν μ hreg0 hx
+  have hrec := ferrersSolution_order_recurrence second ν μ hreg0 hx
   rw [show μ+1+1 = μ+2 by ring] at hraise
   refine ((hw.div_const _).mul hG).congr_deriv ?_
   have e1 : (1-(x:ℂ)^2)^((μ+1)/2) = (1-(x:ℂ)^2)^((μ+1)/2-1)*(1-(x:ℂ)^2) := by
@@ -196,8 +198,8 @@ theorem ferrersSolution_deriv_degree (second : Bool) (ν μ : ℂ)
     (1-x^2:ℂ)*deriv (ferrersSolution second ν μ) x =
       (μ-ν-1)*ferrersSolution second (ν+1) μ x+(ν+1)*x*ferrersSolution second ν μ x := by
   cases second
-  · exact ferrersP_recurrence_4 ν μ hx
-  · exact ferrersQ_recurrence_4 ν μ (h rfl) hx
+  · exact deriv_ferrersP_recurrence_degree_add_one ν μ hx
+  · exact deriv_ferrersQ_recurrence_degree_add_one ν μ (h rfl) hx
 
 /-- Degree-lowering derivative relation at degree `ν+1`. -/
 theorem ferrersSolution_deriv_degree_succ (second : Bool) (ν μ : ℂ)
@@ -206,16 +208,17 @@ theorem ferrersSolution_deriv_degree_succ (second : Bool) (ν μ : ℂ)
     (1-x^2:ℂ)*deriv (ferrersSolution second (ν+1) μ) x =
       (ν+1+μ)*ferrersSolution second ν μ x-(ν+1)*x*ferrersSolution second (ν+1) μ x := by
   cases second
-  · have := ferrersP_recurrence_5 (ν+1) μ hx
+  · have := deriv_ferrersP_recurrence_degree_sub_one (ν+1) μ hx
     rwa [add_sub_cancel_right] at this
-  · have := ferrersQ_recurrence_5 (ν+1) μ (by rw [add_sub_cancel_right]; exact h rfl) hx
+  · have := deriv_ferrersQ_recurrence_degree_sub_one (ν+1) μ
+      (by rw [add_sub_cancel_right]; exact h rfl) hx
     rwa [add_sub_cancel_right] at this
 
 /-- DLMF 14.17.3: for `ν ≠ 0, -1`, `-1 < x < 1` and Ferrers solutions `v, w ∈ {𝖯, 𝖰}` (with `ν + μ`
 not a negative integer when a `𝖰` occurs), the closed form `ferrersProductPrimitive false` is an
 antiderivative of `x v^μ_ν(x) w^μ_ν(x)`. -/
 @[dlmf 14.17.E3]
-theorem ferrers_product_primitive_3 (second₁ second₂ : Bool) (ν μ : ℂ)
+theorem hasDerivAt_ferrersProductPrimitive_x_mul (second₁ second₂ : Bool) (ν μ : ℂ)
     (hr : (second₁=true ∨ second₂=true) → LegendreQRegular ν μ) (hν0 : ν ≠ 0) (hν1 : ν ≠ -1) {x : ℝ}
     (hx : x ∈ Ioo (-1:ℝ) 1) :
     HasDerivAt (ferrersProductPrimitive false (ferrersSolution second₁) (ferrersSolution second₂) ν
@@ -265,7 +268,7 @@ theorem ferrers_product_primitive_3 (second₁ second₂ : Bool) (ν μ : ℂ)
 not a negative integer when a `𝖰` occurs), the closed form `ferrersProductPrimitive true` is an
 antiderivative of `x (1-x²)^{-3/2} v^μ_ν(x) w^μ_ν(x)`. -/
 @[dlmf 14.17.E4]
-theorem ferrers_product_primitive_4 (second₁ second₂ : Bool) (ν μ : ℂ)
+theorem hasDerivAt_ferrersProductPrimitive_x_div_pow_three_halves (second₁ second₂ : Bool) (ν μ : ℂ)
     (hr : (second₁=true ∨ second₂=true) → LegendreQRegular ν μ) (hμ : μ ≠ 1/2) (hmμ : μ ≠ -1/2)
     {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     HasDerivAt (ferrersProductPrimitive true (ferrersSolution second₁) (ferrersSolution second₂) ν

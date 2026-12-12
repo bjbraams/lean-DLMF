@@ -16,7 +16,8 @@ import DLMF.Spheroidal.LegendreSeries
 # Roots of the spheroidal continued-fraction equation are eigenvalues (helpers)
 
 The two choices of recurrence use power or Legendre coefficients. With a nonzero finite
-denominator and a convergent infinite tail, `spheroidal_eigenvalue_of_cf_aux` identifies each
+denominator and a convergent infinite tail, `spheroidal_eigenvalue_of_continuedFraction_root`
+identifies each
 real root at index `p` with an eigenvalue of degree `m + p % 2 + 2j` for some natural `j`.
 -/
 
@@ -845,7 +846,7 @@ theorem spheroidal_eigenvalue_of_cf_power' {m : ℕ} {γ2 : ℝ} (p : ℕ) (lam 
 /-! ### The Legendre case (coefficients 30.3.7): the fundamental pair -/
 
 /-- `(c + βt)/(t + 2) → β` as `t → ∞`. -/
-theorem tendsto_affine_div_natCast_add_two' (c β : ℝ) :
+theorem tendsto_affine_div_natCast_add_two (c β : ℝ) :
     Tendsto (fun t : ℕ => (c + β * t) / ((t : ℝ) + 2)) atTop (𝓝 β) := by
   have h : Tendsto (fun t : ℕ => ((t : ℝ) + 2)⁻¹) atTop (𝓝 0) :=
     (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop).inv_tendsto_atTop
@@ -866,7 +867,7 @@ theorem tendsto_spheroidalLegendre_coeffs (m : ℕ) (γ2 lam : ℝ) (p : ℕ) :
         ((t : ℝ) + 2) ^ 2) atTop (𝓝 4) := by
   have hinv : Tendsto (fun t : ℕ => ((t : ℝ) + 2)⁻¹) atTop (𝓝 0) :=
     (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop).inv_tendsto_atTop
-  have L := tendsto_affine_div_natCast_add_two'
+  have L := tendsto_affine_div_natCast_add_two
   set c : ℝ := (p : ℝ) + m
   refine ⟨?_, ?_, ?_⟩
   · have := (((L (c + m + 3) 2).mul (L (c + m + 4) 2)).div
@@ -1094,7 +1095,8 @@ theorem spheroidal_eigenvalue_of_cf_legendre_of_series {m : ℕ} {γ2 : ℝ} (h�
 
 
 /-- **The continued-fraction equation, roots are eigenvalues** (DLMF 30.3.5–30.3.7), in the form
-of `spheroidal_eigenvalue_of_cf`, given the Legendre-series step for the coefficients 30.3.7. -/
+of `exists_eq_spheroidalEigenvalue_of_continuedFraction_equation`, given the Legendre-series step
+for the coefficients 30.3.7. -/
 theorem spheroidal_eigenvalue_of_cf_of_series {m : ℕ} {γ2 : ℝ} (alt : Bool) (p : ℕ) (lam : ℝ)
     (v : ℂ) (hser : alt = true → γ2 ≠ 0 → LegendreSeriesStep m γ2 lam (p % 2)) :
     let α : ℕ → ℝ := if alt then spheroidalLegendreAlpha m γ2 else spheroidalPowerAlpha m γ2
@@ -1126,8 +1128,9 @@ theorem spheroidal_eigenvalue_of_cf_of_series {m : ℕ} {γ2 : ℝ} (alt : Bool)
     · exact spheroidal_eigenvalue_of_cf_legendre_of_series hγ p lam v (hser rfl hγ) hcont hcf heq
 
 /-- **The continued-fraction equation, roots are eigenvalues** (DLMF 30.3.5–30.3.7), in the
-form of `spheroidal_eigenvalue_of_cf`. -/
-theorem spheroidal_eigenvalue_of_cf_aux {m : ℕ} {γ2 : ℝ} (alt : Bool) (p : ℕ) (lam : ℝ) (v : ℂ) :
+form of `exists_eq_spheroidalEigenvalue_of_continuedFraction_equation`. -/
+theorem spheroidal_eigenvalue_of_continuedFraction_root {m : ℕ} {γ2 : ℝ} (alt : Bool) (p : ℕ) (lam :
+    ℝ) (v : ℂ) :
     let α : ℕ → ℝ := if alt then spheroidalLegendreAlpha m γ2 else spheroidalPowerAlpha m γ2
     let β : ℕ → ℝ := if alt then spheroidalLegendreBeta m γ2 else spheroidalPowerBeta m γ2
     let γ : ℕ → ℝ := if alt then spheroidalLegendreGamma m γ2 else spheroidalPowerGamma m γ2

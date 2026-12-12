@@ -352,7 +352,7 @@ private lemma lambertW_ne_lambertW_zero {k : ℤ} (hk : k ≠ 0) {z : ℂ} (hz :
   have hU := Complex.isOpen_slitPlane
   have hUc : IsPreconnected Complex.slitPlane := (Complex.starConvex_one_slitPlane.isPathConnected
     (by simp [Complex.mem_slitPlane_iff])).isConnected.isPreconnected
-  have h0 := (lambertW_principal_analytic.mono slitPlane_subset_lambertPrincipalDomain).continuousOn
+  have h0 := (analyticOnNhd_lambertW_zero.mono slitPlane_subset_lambertPrincipalDomain).continuousOn
   have hk' := (lambertW_other_analytic k hk).continuousOn
   have hdom : ∀ z ∈ Complex.slitPlane, z ∈ lambertBranchDomain 0 := fun z hz => by
     simp only [lambertBranchDomain, ↓reduceIte]; exact slitPlane_subset_lambertPrincipalDomain hz
@@ -387,7 +387,7 @@ theorem lambertW_other_norm_tendsto_zero (k : ℤ) (hk : k ≠ 0) :
       (𝓝[Complex.slitPlane] 0) atTop := by
   obtain ⟨ε, hε, hinj⟩ := injOn_mul_exp_ball (w₀ := 0) (by norm_num)
   have h0 : (0 : ℂ) ∈ lambertPrincipalDomain := by left; simp [Real.exp_pos]
-  have hc := (lambertW_principal_analytic 0 h0).continuousAt
+  have hc := (analyticOnNhd_lambertW_zero 0 h0).continuousAt
   have hW0 : lambertW 0 0 = 0 := (Classical.choice exists_lambertBranchFamily).zero 0
   obtain ⟨δ, hδ, hδW⟩ := Metric.continuousAt_iff.mp hc ε hε
   rw [hW0] at hδW
@@ -834,7 +834,7 @@ theorem lambertW_integral_log {z : ℂ} (hz : z ∈ lambertPrincipalDomain) :
     rw [Metric.mem_ball, dist_zero_right] at hw
     exact (log_weight_eq_lambertW_of_norm_lt hw).symm
   have h : EqOn (lambertW 0) L lambertPrincipalDomain :=
-    lambertW_principal_analytic.eqOn_of_preconnected_of_eventuallyEq ha
+    analyticOnNhd_lambertW_zero.eqOn_of_preconnected_of_eventuallyEq ha
       isPreconnected_lambertPrincipalDomain h₀ hevent
   calc
     lambertW 0 z = L z := h hz

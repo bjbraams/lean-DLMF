@@ -607,7 +607,7 @@ open DLMF.OrthogonalPolynomials
 /-- The rising factorial at a positive integer is a factorial quotient. -/
 private lemma pochhammer_nat_succ_eq_factorial_div (n k : ℕ) :
     DLMF.Hypergeometric.pochhammer ((n : ℂ) + 1) k = ((n + k).factorial : ℂ) / n.factorial := by
-  rw [pochhammer_nat_succ_eq_choose_mul_factorial,
+  rw [DLMF.Hypergeometric.pochhammer_nat_succ_eq_choose_mul_factorial,
     eq_div_iff (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))]
   norm_cast
   simpa only [Nat.add_comm n k] using Nat.add_choose_mul_factorial_mul_factorial k n

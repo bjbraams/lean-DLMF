@@ -134,7 +134,7 @@ private theorem gauss_tendsto_at_one {a b c : ℂ}
       (𝓝 (Gamma c * Gamma (c - a - b) / (Gamma (c - a) * Gamma (c - b)))) := by
   have hs : Summable (gaussHypergeometricCoeff a b c) := by
     simpa only [one_pow, mul_one] using
-      ordinaryHypergeometric_summable_of_mem_sphere (z := (1 : ℂ)) (by simp) h
+      summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (z := (1 : ℂ)) (by simp) h
   have ht := Complex.tendsto_tsum_powerSeries_nhdsWithin_lt hs.hasSum.tendsto_sum_nat
   rw [tendsto_map'_iff, ← ordinaryHypergeometric_one_eq_tsum, gauss_summation hc h] at ht
   apply ht.congr'

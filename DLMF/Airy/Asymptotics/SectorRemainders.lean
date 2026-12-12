@@ -951,7 +951,7 @@ theorem airyRemainder_aiDeriv_eq_hyperasymptotic (m n : ℕ) (z : ℂ) :
 `O(e^{-2|ζ|} |ζ|^{-m})` in `|arg z| ≤ 2π/3` (DLMF 9.7.23). -/
 @[dlmf 9.7.E23]
 theorem isBigO_airyHyperasymptoticRemainder_ai (m : ℕ) :
-    IsBigO (airySector (2 * π / 3))
+    IsBigO (DLMF.Core.sector (2 * π / 3))
         (fun z => airyHyperasymptoticRemainder false m (airyOptimalIndex z) z)
       (fun z => Real.exp (-2 * ‖airyZetaComplex z‖) * ‖airyZetaComplex z‖ ^ (-(m : ℤ))) := by
   sorry
@@ -960,7 +960,7 @@ theorem isBigO_airyHyperasymptoticRemainder_ai (m : ℕ) :
 `O(e^{-2|ζ|} |ζ|^{-m})` in `|arg z| ≤ 2π/3` (DLMF 9.7.23). -/
 @[dlmf 9.7.E23]
 theorem isBigO_airyHyperasymptoticRemainder_aiDeriv (m : ℕ) :
-    IsBigO (airySector (2 * π / 3))
+    IsBigO (DLMF.Core.sector (2 * π / 3))
         (fun z => airyHyperasymptoticRemainder true m (airyOptimalIndex z) z)
       (fun z => Real.exp (-2 * ‖airyZetaComplex z‖) * ‖airyZetaComplex z‖ ^ (-(m : ℤ))) := by
   sorry

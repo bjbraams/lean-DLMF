@@ -420,14 +420,6 @@ theorem sum_range_kumTerm (c : ℂ) (K : ℕ) :
     rw [show 2 * (c + 1) + K - 1 = 2 * c + (K + 1) - 1 + 1 by ring,
       show 2 * c + K = 2 * c + (K + 1) - 1 by ring]
 
-/-- `Γ(x+n) = Γ(x) (x)_n` away from the poles. -/
-theorem Gamma_add_nat_eq_mul_pochhammer {x : ℂ} (hx : ∀ i : ℕ, x + i ≠ 0) (n : ℕ) :
-    Gamma (x + n) = Gamma x * pochhammer x n := by
-  induction n with
-  | zero => simp [pochhammer_zero]
-  | succ n ih =>
-    rw [Nat.cast_succ, ← add_assoc, Complex.Gamma_add_one _ (hx n), ih, pochhammer_succ]; ring
-
 /-- Summing a summable family on `ℕ × ℕ` along the fibres of `(m, r) ↦ d m + r` (`d ≥ 1`). -/
 theorem hasSum_sum_range_fiber {d : ℕ} (hd : 0 < d) {f : ℕ × ℕ → ℂ} {s : ℂ} (hf : HasSum f s) :
     HasSum (fun K => ∑ m ∈ range (K + 1), if d * m ≤ K then f (m, K - d * m) else 0) s := by
@@ -494,7 +486,8 @@ theorem hasSum_regularized0F1_mul_exp {c : ℂ} (hc : ∀ j : ℕ, c + j ≠ 0) 
   · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le h2m
     have hcm : ∀ i : ℕ, c + m + i ≠ 0 := fun i => by
       rw [add_assoc, ← Nat.cast_add]; exact hc _
-    have hG := Gamma_add_nat_eq_mul_pochhammer hcm (m + r)
+    have hG := (Gamma_add_nat_eq_pochhammer_mul_Gamma' (α := c + m)
+      (fun i h => hcm i (by rw [h]; ring)) (m + r)).trans (mul_comm _ _)
     rw [show c + (m : ℂ) + ((m + r : ℕ) : ℂ) = c + ((2 * m + r : ℕ) : ℂ) by push_cast; ring] at hG
     have hΓm : Gamma (c + m) ≠ 0 := by
       have := Gamma_add_nat_ne_zero_of_ne (l := c) (fun n h => hc n (by rw [h]; ring)) m

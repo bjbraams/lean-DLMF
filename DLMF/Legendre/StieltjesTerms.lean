@@ -19,6 +19,7 @@ import DLMF.Hypergeometric.Basic.GaussSeries
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 public import DLMF.Legendre.Basic.Functions
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Terms of the Stieltjes expansion
@@ -302,7 +303,7 @@ private theorem regularizedGaussHGFun_cotangent_quadratic (n : ℕ) {θ : ℝ} (
   rw [hmap, hminus, show (3 / 2 : ℂ) - ((n : ℂ) + 2) / 2 = (1 - (n : ℂ)) / 2 by ring,
     regularizedGaussHGFun_symm (((n : ℂ) + 2) / 2) ((1 - (n : ℂ)) / 2) (3 / 2)] at hp1
   have hhalf : Gamma (1 / 2 : ℂ) ^ 2 = (Real.pi : ℂ) := by
-    rw [legendre_Gamma_one_half]
+    rw [Complex.Gamma_one_half_eq_sqrt]
     exact_mod_cast Real.sq_sqrt Real.pi_pos.le
   have hodd : Gamma (-1 / 2 : ℂ) * Gamma (3 / 2 : ℂ) = -(Real.pi : ℂ) := by
     have hh := Gamma_add_one (-1 / 2 : ℂ) (by norm_num)
@@ -331,7 +332,7 @@ private theorem Gamma_even_coefficient (n : ℕ) :
     positivity)
   have hs : (Real.sqrt Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
   have htwo : (2 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-  rw [legendre_duplication, ← legendre_reflection_even, cpow_neg, cpow_natCast]
+  rw [Gamma_add_one_eq_duplication, ← pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos, cpow_neg, cpow_natCast]
   generalize (Gamma ((1 - (n : ℂ)) / 2))⁻¹ = E
   field_simp
 
@@ -349,11 +350,11 @@ private theorem Gamma_odd_coefficient (n : ℕ) :
     positivity)
   have hs : (Real.sqrt Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
   have htwo : (2 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hr := legendre_reflection_odd (n : ℂ)
+  have hr := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (n : ℂ)
   have hsin : sin ((n : ℂ) * Real.pi / 2) =
       -Real.pi * (Gamma (-(n : ℂ) / 2))⁻¹ * (Gamma (((n : ℂ) + 2) / 2))⁻¹ := by
     linear_combination hr
-  rw [legendre_duplication, hsin, cpow_neg, cpow_natCast]
+  rw [Gamma_add_one_eq_duplication, hsin, cpow_neg, cpow_natCast]
   generalize (Gamma (-(n : ℂ) / 2))⁻¹ = E
   field_simp
 

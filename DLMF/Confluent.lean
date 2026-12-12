@@ -35,6 +35,7 @@ public import DLMF.Confluent.Asymptotics
 public import DLMF.Confluent.TricomiRotated
 public import DLMF.Confluent.AsymptoticConsequences
 public import DLMF.Confluent.IncompleteGamma
+public import DLMF.Confluent.IncompleteGammaTauCeti
 public import DLMF.Confluent.ExpIntegral
 public import DLMF.Confluent.ErrorFunctions
 public import DLMF.Confluent.FresnelAsymptotics

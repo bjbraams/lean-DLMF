@@ -8,6 +8,8 @@ module
 public import DLMF.OrthogonalPolynomials.Basic.Definitions
 public import Mathlib.RingTheory.Polynomial.ShiftedLegendre
 public import DLMF.Legendre.Basic.Associated
+public import DLMF.Legendre.Basic.LegendrePolynomial
+public import DLMFMathlib.Algebra.Polynomial.OfReal
 import TauCeti.Analysis.Calculus.Deriv.Polynomial
 
 import DLMF.Legendre.AssociatedRecurrences
@@ -20,6 +22,7 @@ import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
 import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.Legendre.Basic.Properties
 import DLMF.Hypergeometric.Basic.CutPlane
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexNatMulPi
 
 /-!
 # Integer degrees and orders and Rodrigues formulas
@@ -30,7 +33,6 @@ order greater than degree, and the reflection formulas.
 
 ## Main definitions
 
-* `legendrePolyR`: a real polynomial representing the Legendre polynomial `P_n`.
 
 ## Main results
 
@@ -43,7 +45,8 @@ order greater than degree, and the reflection formulas.
   (DLMF 14.7.16).
 * `ferrersP_neg_of_add_eq_nat`, `ferrersQ_neg_of_add_eq_nat`: reflection in `x` when `ν + μ` is
   a nonnegative integer.
-* `ferrersP_nat_reflection`, `ferrersQ_nat_reflection_1`, `ferrersQ_nat_reflection_2`:
+* `ferrersP_nat_reflection`, `ferrersQ_nat_reflection_nat_order`,
+  `ferrersQ_nat_reflection_neg_nat_order`:
   DLMF 14.7.17, 14.7.18.
 -/
 
@@ -81,45 +84,19 @@ theorem iteratedDeriv_ofReal_eval_polynomial (p : Polynomial ℝ) (k : ℕ) :
     funext x
     rw [((Polynomial.hasDerivAt _ x).ofReal_comp).deriv, Function.iterate_succ_apply']
 
-/-- A real polynomial representing the Legendre polynomial `P_n`. -/
-@[expose]
-noncomputable def legendrePolyR (n : ℕ) : Polynomial ℝ :=
-  ((Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ)).comp
-    (Polynomial.C (1/2) * (1 - Polynomial.X))
-
-/-- The defining equation of `legendrePolyR`. -/
-theorem legendrePolyR_def (n : ℕ) :
-    legendrePolyR n =
-      ((Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ)).comp
-        (Polynomial.C (1/2) * (1 - Polynomial.X)) := rfl
-
-/-- `P_n(z)` is the evaluation of the complexified real polynomial `legendrePolyR n`. -/
-theorem legendrePolynomialP_eq_eval (n : ℕ) (z : ℂ) :
-    legendrePolynomialP n z = ((legendrePolyR n).map ofRealHom).eval z := by
-  have h := aeval_shiftedLegendre_eq_legendrePolynomialP n ((1-z)/2)
-  rw [show 1 - 2*((1-z)/2) = z by ring] at h
-  rw [← h, legendrePolyR, Polynomial.map_comp, Polynomial.eval_comp, Polynomial.map_map]
-  simp [Polynomial.aeval_def, Polynomial.eval_map]
-  rw [show ofRealHom.comp (Int.castRingHom ℝ) = Int.castRingHom ℂ from RingHom.ext_int _ _]
-  congr 1; ring
-
-/-- Evaluating a complexified real polynomial at a real point. -/
-theorem eval_ofReal_map_ofRealHom (p : Polynomial ℝ) (x : ℝ) :
-    (p.map ofRealHom).eval (x:ℂ) = ((p.eval x : ℝ) : ℂ) := by
-  rw [Polynomial.eval_map]; exact Polynomial.eval₂_at_apply ofRealHom x
-
 /-- Complex Rodrigues formula `P_n(z) = (2ⁿ n!)⁻¹ dⁿ/dzⁿ (z²-1)ⁿ` (DLMF 18.5.5). -/
 theorem legendrePolynomialP_rodrigues_complex (n : ℕ) (z : ℂ) :
     legendrePolynomialP n z = (2^n*(n.factorial:ℂ))⁻¹ *
         iteratedDeriv n (fun z : ℂ => (z^2-1)^n) z := by
   set R : Polynomial ℝ := (Polynomial.X^2 - 1)^n
   set B : Polynomial ℝ := Polynomial.C ((2^n*(n.factorial:ℝ))⁻¹) * Polynomial.derivative^[n] R
-  have hAB : legendrePolyR n = B := by
+  have hAB : legendrePolynomial n = B := by
     refine Polynomial.eq_of_infinite_eval_eq _ _
         ((Set.Ioo_infinite (show (-1:ℝ) < 1 by norm_num)).mono ?_)
     intro x hx
     have h := legendre_rodrigues n hx
-    rw [legendrePolynomialP_eq_eval, eval_ofReal_map_ofRealHom, ← iteratedDeriv_eq_iterate] at h
+    rw [legendrePolynomialP_eq_eval, Polynomial.eval_ofReal_map_ofRealHom,
+      ← iteratedDeriv_eq_iterate] at h
     have hR : (fun t : ℝ => (t^2-1)^n) = fun t => R.eval t := by
       funext t; simp [R]
     rw [hR, Polynomial.iteratedDeriv] at h
@@ -174,7 +151,7 @@ theorem ferrersP_nat_order_rodrigues (n m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:�
   rw [ferrersP_nat n m hx, hev.iteratedDeriv_eq, iteratedDeriv_legendrePolynomialP_rodrigues, hRc,
     Polynomial.iteratedDeriv]
   dsimp only
-  rw [Polynomial.iterate_derivative_map, eval_ofReal_map_ofRealHom, hf,
+  rw [Polynomial.iterate_derivative_map, Polynomial.eval_ofReal_map_ofRealHom, hf,
     iteratedDeriv_ofReal_eval_polynomial]
   dsimp only
   rw [hp, Polynomial.iterate_derivative_C_mul,
@@ -220,7 +197,7 @@ theorem associatedP_equal_nat_order (m : ℕ) {z : ℂ} (hz : z-1 ∈ slitPlane)
       iteratedDeriv_legendreP _ _ hz',
     show -(m:ℂ)+m = 0 by ring, regularizedGaussHypergeometric_zero_left _ _ hw,
                            pochhammer_neg_coe_nat,
-    Nat.descFactorial_self, DLMF.OrthogonalPolynomials.pochhammer_nat_succ_eq_choose_mul_factorial,
+    Nat.descFactorial_self, pochhammer_nat_succ_eq_choose_mul_factorial,
     show (1:ℂ)+m = (m:ℂ)+1 by ring, Gamma_nat_eq_factorial, hc, div_pow, show m+m = 2*m by ring]
   field_simp
   linear_combination ((2*m).choose m) * legendreBranchPower m z * hsq
@@ -257,18 +234,6 @@ lemma ferrersW1_neg (ν μ : ℂ) (x : ℝ) : ferrersW1 ν μ (-x) = ferrersW1 �
 lemma ferrersW2_neg (ν μ : ℂ) (x : ℝ) : ferrersW2 ν μ (-x) = -ferrersW2 ν μ x := by
   simp [ferrersW2]
 
-/-- Parity identities for the trigonometric coefficients at integer `ν+μ`. -/
-theorem cos_sin_nat_half_pi (N : ℕ) :
-    cos (N*π/2)*(1-(-1)^N) = 0 ∧ sin (N*π/2)*(1+(-1)^N) = 0 := by
-  rcases Nat.even_or_odd' N with ⟨k, rfl | rfl⟩
-  · have hs : sin (((2*k:ℕ):ℂ)*π/2) = 0 := by
-      rw [show ((2*k:ℕ):ℂ)*π/2 = (k:ℂ)*π by push_cast; ring]; exact sin_nat_mul_pi k
-    exact ⟨by simp [pow_mul], by rw [hs, zero_mul]⟩
-  · have hc : cos (((2*k+1:ℕ):ℂ)*π/2) = 0 := by
-      rw [show ((2*k+1:ℕ):ℂ)*π/2 = (k:ℂ)*π+π/2 by push_cast; ring, cos_add_pi_div_two,
-        sin_nat_mul_pi, neg_zero]
-    exact ⟨by rw [hc, zero_mul], by simp [pow_succ, pow_mul]⟩
-
 /-- Reflection of `𝖯^μ_ν` when `ν+μ` is a nonnegative integer. -/
 theorem ferrersP_neg_of_add_eq_nat {ν μ : ℂ} {N : ℕ} (hN : ν+μ = N) {x : ℝ}
     (hx : x ∈ Ioo (-1:ℝ) 1) : ferrersP ν μ (-x) = (-1)^N*ferrersP ν μ x := by
@@ -276,14 +241,16 @@ theorem ferrersP_neg_of_add_eq_nat {ν μ : ℂ} {N : ℕ} (hN : ν+μ = N) {x :
     rw [hN] at hk
     have := congrArg re hk; simp at this; linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
   have hx' : -x ∈ Ioo (-1:ℝ) 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
-  obtain ⟨h1, h2⟩ := cos_sin_nat_half_pi N
+  have h1 := Complex.cos_nat_mul_pi_div_two_mul_one_sub_neg_one_pow N
+  have h2 := Complex.sin_nat_mul_pi_div_two_mul_one_add_neg_one_pow N
   rw [ferrersP_w1_w2 hreg hx', ferrersP_w1_w2 hreg hx, ferrersW1_neg, ferrersW2_neg, hN]
   linear_combination ferrersW1 ν μ x * h1 - ferrersW2 ν μ x * h2
 
 /-- Reflection of `𝖰^μ_ν` when `ν+μ` is a nonnegative integer. -/
 theorem ferrersQ_neg_of_add_eq_nat {ν μ : ℂ} {N : ℕ} (hN : ν+μ = N) (x : ℝ) :
     ferrersQ ν μ (-x) = (-1)^(N+1)*ferrersQ ν μ x := by
-  obtain ⟨h1, h2⟩ := cos_sin_nat_half_pi N
+  have h1 := Complex.cos_nat_mul_pi_div_two_mul_one_sub_neg_one_pow N
+  have h2 := Complex.sin_nat_mul_pi_div_two_mul_one_add_neg_one_pow N
   unfold ferrersQ
   rw [ferrersW1_neg, ferrersW2_neg, hN, pow_succ]
   linear_combination (-π/2*ferrersW1 ν μ x) * h2 - (π/2*ferrersW2 ν μ x) * h1
@@ -296,14 +263,14 @@ theorem ferrersP_nat_reflection (n m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1
 
 /-- DLMF 14.7.18: for natural `m ≤ n` and `-1 < x < 1`, `𝖰^m_n(-x) = (-1)^{n+m+1} 𝖰^m_n(x)`. -/
 @[dlmf 14.7.E18]
-theorem ferrersQ_nat_reflection_1 (n m : ℕ) {x : ℝ} :
+theorem ferrersQ_nat_reflection_nat_order (n m : ℕ) {x : ℝ} :
     ferrersQ n (1*m) (-x)=(-1)^(n+m+1)*ferrersQ n (1*m) x := by
   exact ferrersQ_neg_of_add_eq_nat (by push_cast; ring) x
 
 /-- DLMF 14.7.18 (negative order): for natural `m ≤ n` and `-1 < x < 1`, `𝖰^{-m}_n(-x) =
 (-1)^{n+m+1} 𝖰^{-m}_n(x)`. -/
 @[dlmf 14.7.E18]
-theorem ferrersQ_nat_reflection_2 (n m : ℕ) (h : m ≤ n) {x : ℝ} :
+theorem ferrersQ_nat_reflection_neg_nat_order (n m : ℕ) (h : m ≤ n) {x : ℝ} :
     ferrersQ n (-1*m) (-x)=(-1)^(n+m+1)*ferrersQ n (-1*m) x := by
   rw [ferrersQ_neg_of_add_eq_nat (N := n-m) (by push_cast [h]; ring) x]
   congr 1

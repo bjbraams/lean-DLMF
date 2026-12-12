@@ -17,6 +17,7 @@ import DLMF.Legendre.Basic.Properties
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Continuity of continued Legendre connection formulas
@@ -272,7 +273,7 @@ theorem Transport.one_olverQ_of_not_int (ν m : ℂ) (hm : ∀ n : ℤ, m ≠ n)
   have e2 : C*(deriv (associatedP ν m) z*g1 - deriv (associatedP ν (-m)) z*g2) =
       (C*g1)*deriv (associatedP ν m) z + (-(C*g2))*deriv (associatedP ν (-m)) z := by ring
   rw [e1, e2, Transport.linear ν m hγ hreg, hP, hM]
-  have hsin := legendre_sin_ne_zero hm
+  have hsin := Complex.sin_mul_pi_ne_zero hm
   have hs : sin (s*m*π) = (exp (-s*m*π*I) - exp (s*m*π*I))*I/2 := by
     rw [Complex.sin]; ring_nf
   rw [hs]
@@ -305,7 +306,7 @@ theorem Transport.continuous_deriv_associatedP_degree (μ : ℂ) {z : ℂ} (hz :
   have hw := mem_cutPlane_of_one_add (one_add_mem_slitPlane_of_sub_one hz)
   have e := funext fun ν => deriv_associatedP ν (-μ) hz
   rw [e]
-  have hP := (associatedP_entire_degree (-μ) z hz).continuous
+  have hP := (differentiable_associatedP_degree (-μ) z hz).continuous
   have hG := (differentiable_regularizedGaussHypergeometric_comp (A := fun ν : ℂ => ν+1+1)
       (B := fun ν : ℂ => -ν+1)
     (C := fun _ : ℂ => 1-(-μ)+1) (by fun_prop) (by fun_prop) (by fun_prop) hw).continuous
@@ -327,12 +328,13 @@ theorem Transport.ellipse_associatedP_generic (ν μ : ℂ) (hc : cos (ν*π) �
   have hconn : ∀ w : ℂ, w-1 ∈ slitPlane →
       associatedP ν (-μ) w = (-c*g1)*olverQ ν μ w + (c*g2)*olverQ (-ν-1) μ w := by
     intro w hw
-    have h := associated_connection_12 ν μ hw
+    have h := cos_mul_associatedP_neg_order_eq_olverQ_combination ν μ hw
     simp only [div_eq_mul_inv] at h
     rw [hcdef]; field_simp; linear_combination h
   have hev : associatedP ν (-μ) =ᶠ[𝓝 z] fun w => (-c*g1)*olverQ ν μ w +
       (c*g2)*olverQ (-ν-1) μ w := by
-    filter_upwards [isOpen_sub_one_mem_slitPlane.mem_nhds hz] with w hw using hconn w hw
+    filter_upwards [Complex.isOpen_setOf_sub_one_mem_slitPlane.mem_nhds hz] with w hw
+      using hconn w hw
   have hd : deriv (associatedP ν (-μ)) z =
       (-c*g1)*deriv (olverQ ν μ) z + (c*g2)*deriv (olverQ (-ν-1) μ) z := by
     rw [hev.deriv_eq]
@@ -347,7 +349,7 @@ theorem Transport.ellipse_associatedP_generic (ν μ : ℂ) (hc : cos (ν*π) �
   have hs : sin ((ν+1/2)*s*π) = (exp (-((ν+1/2)*s*π)*I) - exp (((ν+1/2)*s*π)*I))*I/2 := by
     rw [Complex.sin]
   have hcos : cos (ν*π) * c = 1 := mul_inv_cancel₀ hc
-  have hconnz := associated_connection_12 ν μ hz
+  have hconnz := cos_mul_associatedP_neg_order_eq_olverQ_combination ν μ hz
   simp only [div_eq_mul_inv] at hconnz
   rw [← hg1, ← hg2] at hconnz
   rw [hs]
@@ -386,7 +388,8 @@ theorem associatedP_ellipse_continuation (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ s
     Transport.tendsto (l := 𝓝[≠] ν) hγ hreg (νf := id) (μf := fun _ => μ)
       (af := fun v => associatedP v (-μ) z) (bf := fun v => deriv (associatedP v (-μ)) z)
       (tendsto_id.mono_left nhdsWithin_le_nhds) tendsto_const_nhds
-      (((associatedP_entire_degree (-μ) z hz).continuous.tendsto ν).mono_left nhdsWithin_le_nhds)
+      (((differentiable_associatedP_degree (-μ) z hz).continuous.tendsto ν).mono_left
+          nhdsWithin_le_nhds)
       (((Transport.continuous_deriv_associatedP_degree μ hz).tendsto ν).mono_left
           nhdsWithin_le_nhds)
   refine hcont.congr' ?_
@@ -420,7 +423,7 @@ theorem olverQ_one_continuation (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane)
     Transport.tendsto (l := 𝓝[≠] μ) hγ hreg (νf := fun _ => ν) (μf := id)
       (af := fun m => olverQ ν m z) (bf := fun m => deriv (olverQ ν m) z) tendsto_const_nhds
       (tendsto_id.mono_left nhdsWithin_le_nhds)
-      (((olverQ_entire_order ν z hz).continuous.tendsto μ).mono_left nhdsWithin_le_nhds)
+      (((differentiable_olverQ_order ν z hz).continuous.tendsto μ).mono_left nhdsWithin_le_nhds)
       (((continuous_deriv_olverQ_order ν hz).tendsto μ).mono_left nhdsWithin_le_nhds)
   refine hcont.congr' ?_
   have hf : AnalyticOnNhd ℂ (fun m : ℂ => sin (m*π)) univ := fun m _ =>

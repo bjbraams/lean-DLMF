@@ -35,9 +35,12 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 * `incompleteBeta_hypergeometric_euler`, `incompleteBeta_hypergeometric_pfaff`: hypergeometric
   representations, DLMF 8.17.8–8.17.9.
 * `regularizedIncompleteBeta_mellinBarnes`: the Mellin–Barnes integral, DLMF 8.17.10.
-* `regularizedIncompleteBeta_contiguous_12`, …, `regularizedIncompleteBeta_contiguous_19`: the
-  recurrences DLMF 8.17.12–8.17.19, with `regularizedIncompleteBeta_contiguous_limit_12`,
-  `regularizedIncompleteBeta_contiguous_limit_16`, `regularizedIncompleteBeta_contiguous_limit_17`
+* `regularizedIncompleteBeta_contiguous_a_sub_one_b_sub_one`, …,
+  `regularizedIncompleteBeta_eq_a_sub_one_b_add_one_sub`: the
+  recurrences DLMF 8.17.12–8.17.19, with
+  `regularizedIncompleteBeta_contiguous_limit_a_sub_one_b_sub_one`,
+  `regularizedIncompleteBeta_contiguous_limit_a_add_one_a_sub_one`,
+  `regularizedIncompleteBeta_contiguous_limit_b_add_one_b_sub_one`
   at the singular case `a + b = 1`.
 * `incompleteBeta_continuedFraction`, `incompleteBeta_continuedFraction_endpoint_limit`: the
   continued fraction, DLMF 8.17.22.
@@ -473,7 +476,7 @@ theorem regularizedIncompleteBeta_contiguous_complex {a b z : ℂ} (ha : 0<a.re)
 /-- DLMF 8.17.12: for `a, b > 0`, `a + b ≠ 1` and `0 < x < 1`,
 `I_x(a, b) = x I_x(a-1, b) + (1-x) I_x(a, b-1)`. -/
 @[dlmf 8.17.E12]
-theorem regularizedIncompleteBeta_contiguous_12 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_a_sub_one_b_sub_one {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) (hab : a+b ≠ 1) :
     regularizedIncompleteBeta (a) (b) x=(x : ℂ)*regularizedIncompleteBeta (a-1) (b)
@@ -486,7 +489,7 @@ theorem regularizedIncompleteBeta_contiguous_12 {a b : ℝ} (ha : 0 < a) (hb : 0
 /-- DLMF 8.17.13: for `a, b > 0` and `0 < x < 1`,
 `(a+b) I_x(a, b) = a I_x(a+1, b) + b I_x(a, b+1)`. -/
 @[dlmf 8.17.E13]
-theorem regularizedIncompleteBeta_contiguous_13 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_a_add_one_b_add_one {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     ((a+b : ℝ) : ℂ)*regularizedIncompleteBeta (a) (b) x=(a : ℂ)*regularizedIncompleteBeta (a+1) (b)
@@ -509,7 +512,8 @@ theorem regularizedIncompleteBeta_contiguous_13 {a b : ℝ} (ha : 0 < a) (hb : 0
 /-- DLMF 8.17.14: for `a, b > 0` and `0 < x < 1`,
 `(a + bx) I_x(a, b) = x b I_x(a-1, b+1) + a I_x(a+1, b)`. -/
 @[dlmf 8.17.E14]
-theorem regularizedIncompleteBeta_contiguous_14 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_a_sub_one_b_add_one_a_add_one {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     ((a+b*x : ℝ) : ℂ)*regularizedIncompleteBeta (a) (b)
@@ -528,7 +532,8 @@ theorem regularizedIncompleteBeta_contiguous_14 {a b : ℝ} (ha : 0 < a) (hb : 0
 /-- DLMF 8.17.15: for `a, b > 0` and `0 < x < 1`,
 `(b + a(1-x)) I_x(a, b) = a(1-x) I_x(a+1, b-1) + b I_x(a, b+1)`. -/
 @[dlmf 8.17.E15]
-theorem regularizedIncompleteBeta_contiguous_15 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_a_add_one_b_sub_one_b_add_one {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     ((b+a*(1-x) : ℝ) : ℂ)*regularizedIncompleteBeta (a) (b)
@@ -547,7 +552,7 @@ theorem regularizedIncompleteBeta_contiguous_15 {a b : ℝ} (ha : 0 < a) (hb : 0
 /-- DLMF 8.17.16: for `a, b > 0`, `a + b ≠ 1` and `0 < x < 1`,
 `a I_x(a+1, b) = (a + (a+b-1)x) I_x(a, b) - (a+b-1) x I_x(a-1, b)`. -/
 @[dlmf 8.17.E16]
-theorem regularizedIncompleteBeta_contiguous_16 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_a_add_one_a_sub_one {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) (hab : a+b ≠ 1) :
     (a : ℂ)*regularizedIncompleteBeta (a+1) (b)
@@ -562,7 +567,7 @@ theorem regularizedIncompleteBeta_contiguous_16 {a b : ℝ} (ha : 0 < a) (hb : 0
 /-- DLMF 8.17.17: for `a, b > 0`, `a + b ≠ 1` and `0 < x < 1`,
 `b I_x(a, b+1) = (b + (a+b-1)(1-x)) I_x(a, b) - (a+b-1)(1-x) I_x(a, b-1)`. -/
 @[dlmf 8.17.E17]
-theorem regularizedIncompleteBeta_contiguous_17 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_b_add_one_b_sub_one {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) (hab : a+b ≠ 1) :
     (b : ℂ)*regularizedIncompleteBeta (a) (b+1)
@@ -577,7 +582,7 @@ theorem regularizedIncompleteBeta_contiguous_17 {a b : ℝ} (ha : 0 < a) (hb : 0
 /-- DLMF 8.17.18: for `a, b > 0` and `0 < x < 1`,
 `I_x(a, b) = I_x(a+1, b-1) + x^a (1-x)^{b-1}/(a B(a, b))`. -/
 @[dlmf 8.17.E18]
-theorem regularizedIncompleteBeta_contiguous_18 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_eq_a_add_one_b_sub_one_add {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     regularizedIncompleteBeta (a) (b) x=regularizedIncompleteBeta (a+1) (b-1)
@@ -593,7 +598,7 @@ theorem regularizedIncompleteBeta_contiguous_18 {a b : ℝ} (ha : 0 < a) (hb : 0
 /-- DLMF 8.17.19: for `a, b > 0` and `0 < x < 1`,
 `I_x(a, b) = I_x(a-1, b+1) - x^{a-1} (1-x)^b/(b B(a, b))`. -/
 @[dlmf 8.17.E19]
-theorem regularizedIncompleteBeta_contiguous_19 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_eq_a_sub_one_b_add_one_sub {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     regularizedIncompleteBeta (a) (b) x=regularizedIncompleteBeta (a-1) (b+1)
@@ -659,7 +664,8 @@ theorem eventually_regularizedIncompleteBeta_contiguous {a b z : ℂ} (ha : 0<a.
 
 /-- Limiting interpretation at the otherwise singular a+b=1 recurrence. -/
 @[dlmf 8.17.E12]
-theorem regularizedIncompleteBeta_contiguous_limit_12 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_limit_a_sub_one_b_sub_one {a b : ℝ} (ha : 0 < a) (hb :
+    0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     Tendsto (fun ε : ℂ =>
@@ -682,7 +688,8 @@ theorem regularizedIncompleteBeta_contiguous_limit_12 {a b : ℝ} (ha : 0 < a) (
 
 /-- Limiting interpretation at the otherwise singular a+b=1 recurrence. -/
 @[dlmf 8.17.E16]
-theorem regularizedIncompleteBeta_contiguous_limit_16 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_limit_a_add_one_a_sub_one {a b : ℝ} (ha : 0 < a) (hb :
+    0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     Tendsto (fun ε : ℂ =>
@@ -706,7 +713,8 @@ theorem regularizedIncompleteBeta_contiguous_limit_16 {a b : ℝ} (ha : 0 < a) (
 
 /-- Limiting interpretation at the otherwise singular a+b=1 recurrence. -/
 @[dlmf 8.17.E17]
-theorem regularizedIncompleteBeta_contiguous_limit_17 {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem regularizedIncompleteBeta_contiguous_limit_b_add_one_b_sub_one {a b : ℝ} (ha : 0 < a) (hb :
+    0 < b)
     {x : ℝ} (hx : 0 < x)
     (hx1 : x < 1) :
     Tendsto (fun ε : ℂ =>

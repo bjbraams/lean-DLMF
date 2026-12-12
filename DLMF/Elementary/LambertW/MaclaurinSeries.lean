@@ -52,7 +52,7 @@ private lemma exists_norm_lambertW_zero_lt_half : ∃ δ > 0, ∀ z : ℂ, ‖z�
     2 := by
   have h0 : (0 : ℂ) ∈ lambertPrincipalDomain := by
     left; simp [Real.exp_pos]
-  have hc := (lambertW_principal_analytic 0 h0).continuousAt
+  have hc := (analyticOnNhd_lambertW_zero 0 h0).continuousAt
   have hW0 : lambertW 0 0 = 0 := (Classical.choice exists_lambertBranchFamily).zero 0
   obtain ⟨δ, hδ, h⟩ := Metric.continuousAt_iff.mp hc (1 / 2) (by norm_num)
   refine ⟨δ, hδ, fun z hz => ?_⟩
@@ -213,7 +213,7 @@ private lemma ball_exp_neg_one_subset_lambertPrincipalDomain : ball (0 : ℂ) (R
 /-- The principal branch is differentiable on the disc of radius `1/e`. -/
 lemma differentiableOn_lambertW_zero_ball : DifferentiableOn ℂ (lambertW 0)
     (Metric.ball 0 (Real.exp (-1))) :=
-  fun z hz => (lambertW_principal_analytic z
+  fun z hz => (analyticOnNhd_lambertW_zero z
       (ball_exp_neg_one_subset_lambertPrincipalDomain hz)).differentiableAt.differentiableWithinAt
 
 /-- `1 + W₀(z) ≠ 0` on the disc of radius `1/e`. -/

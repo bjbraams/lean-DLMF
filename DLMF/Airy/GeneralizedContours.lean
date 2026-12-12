@@ -22,15 +22,19 @@ and their differential and difference equations are in
 
 ## Main results
 
-* `reidAiry_connection_35`, `reidAiry_connection_36`, `reidAiry_connection_37`: the
+* `reidAiryB_one_sub_reidAiryB_two_eq_reidAiryA_zero`,
+  `reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_add`,
+  `reidAiryB_zero_sub_reidAiryB_one_eq_reidAiryA_two`: the
   connection formulas DLMF 9.13.35–9.13.37, the second in corrected form.
 
 ## Implementation notes
 
 DLMF 9.13.36 as printed is false for `p ≥ 1` whenever `B₀(z, p) ≠ 0`, whatever
-regularization of the divergent ray integrals is used (`reidAiry_connection_36_ne_one`); with
+regularization of the divergent ray integrals is used
+(`reidAiryB_two_sub_reidAiryB_zero_ne_reidAiryA_one_at_one`); with
 the finite-part `B_k` the correct relation carries the residue term `2πi B₀(z, p)`, and it
-reduces to the printed form for `p ≤ 0` (`reidAiry_connection_36_of_nonpos`).
+reduces to the printed form for `p ≤ 0`
+(`reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_of_nonpos`).
 -/
 
 public noncomputable section
@@ -331,7 +335,7 @@ lemma reidAiryB0_one (z : ℂ) : reidAiryB0 z 1 = 1 := by
   ring
 
 /-- Evidence that the printed DLMF 9.13.36 fails for the finite-part `B_k` at `p = 1`. -/
-theorem reidAiry_connection_36_ne_one (z : ℂ) :
+theorem reidAiryB_two_sub_reidAiryB_zero_ne_reidAiryA_one_at_one (z : ℂ) :
     reidAiryB 2 z 1 - reidAiryB 0 z 1 ≠ 2 * π * I * reidAiryA 1 z 1 := by
   rw [reidAiryB_two_sub_zero, reidAiryB0_one]
   intro h
@@ -343,7 +347,7 @@ theorem reidAiry_connection_36_ne_one (z : ℂ) :
 /-- `B₁(z, p) - B₂(z, p) = 2πi A₀(z, p)` with indices `0, 1, 2` as here (DLMF's
 `B₂ - B₃ = 2πi A₁`, 9.13.35). -/
 @[dlmf 9.13.E35]
-theorem reidAiry_connection_35 (z : ℂ) (p : ℤ) :
+theorem reidAiryB_one_sub_reidAiryB_two_eq_reidAiryA_zero (z : ℂ) (p : ℤ) :
     reidAiryB 1 z p - reidAiryB 2 z p = 2 * π * I * reidAiryA 0 z p := by
   rw [reidAiryB_sub_eq_reidContour]
   simp only [reidAiryA, Fin.val_zero, Fin.val_one, Fin.val_two]
@@ -355,7 +359,7 @@ theorem reidAiry_connection_35 (z : ℂ) (p : ℤ) :
 /-- `B₀(z, p) - B₁(z, p) = 2πi A₂(z, p)` with indices `0, 1, 2` as here (DLMF's
 `B₁ - B₂ = 2πi A₃`, 9.13.37). -/
 @[dlmf 9.13.E37]
-theorem reidAiry_connection_37 (z : ℂ) (p : ℤ) :
+theorem reidAiryB_zero_sub_reidAiryB_one_eq_reidAiryA_two (z : ℂ) (p : ℤ) :
     reidAiryB 0 z p - reidAiryB 1 z p = 2 * π * I * reidAiryA 2 z p := by
   rw [reidAiryB_sub_eq_reidContour]
   simp only [reidAiryA, Fin.val_zero, Fin.val_one, Fin.val_two]
@@ -386,20 +390,23 @@ here; DLMF 9.13.36, corrected).
 DLMF prints `B₃ - B₁ = 2πi A₂` for all integer `p`. That is false for `p ≥ 1` whenever
 `B₀(z,p) ≠ 0`, whatever regularization of the divergent ray integrals 9.13.27 is used:
 adding 9.13.35–9.13.37 and using 9.13.34 gives `0 = -2πi B₀(z,p)`, and `B₀(z,1) = 1`
-(see `reidAiry_connection_36_ne_one`). With the project's finite-part `B_k`, 9.13.35 and
+(see `reidAiryB_two_sub_reidAiryB_zero_ne_reidAiryA_one_at_one`). With the project's finite-part
+`B_k`, 9.13.35 and
 9.13.37 hold for all `p`, and the third relation carries the residue term `2πi B₀(z,p)`.
-It reduces to the printed form for `p ≤ 0` (`reidAiry_connection_36_of_nonpos`).
+It reduces to the printed form for `p ≤ 0`
+(`reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_of_nonpos`).
 DLMF's `B₁, B₂, B₃, A₁, A₂, A₃` are `reidAiryB 0, 1, 2` and `reidAiryA 0, 1, 2` here. -/
 @[dlmf 9.13.E36]
-theorem reidAiry_connection_36 (z : ℂ) (p : ℤ) :
+theorem reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_add (z : ℂ) (p : ℤ) :
     reidAiryB 2 z p - reidAiryB 0 z p = 2 * π * I * (reidAiryA 1 z p + reidAiryB0 z p) := by
-  linear_combination (-1 : ℂ) * reidAiry_connection_35 z p - reidAiry_connection_37 z p -
+  linear_combination (-1 : ℂ) * reidAiryB_one_sub_reidAiryB_two_eq_reidAiryA_zero z p -
+      reidAiryB_zero_sub_reidAiryB_one_eq_reidAiryA_two z p -
     2 * π * I * reidAiry_connection_sum z p
 
 /-- DLMF 9.13.36 as printed, in its range of validity `p ≤ 0`, where the ray integrals
 9.13.27 converge as ordinary integrals. -/
-theorem reidAiry_connection_36_of_nonpos (z : ℂ) {p : ℤ} (hp : p ≤ 0) :
+theorem reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_of_nonpos (z : ℂ) {p : ℤ} (hp : p ≤ 0) :
     reidAiryB 2 z p - reidAiryB 0 z p = 2 * π * I * reidAiryA 1 z p := by
-  rw [reidAiry_connection_36, reidAiryB0_of_nonpos z hp, add_zero]
+  rw [reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_add, reidAiryB0_of_nonpos z hp, add_zero]
 
 end DLMF.Airy

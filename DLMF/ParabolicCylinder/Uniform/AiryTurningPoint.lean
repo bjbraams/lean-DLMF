@@ -33,12 +33,12 @@ namespace DLMF.Confluent
 
 open Polynomial
 
-/-- `pcfInverseZeta` is strictly increasing. -/
-theorem CylinderTurningPoint.inverse_strictMonoOn : StrictMonoOn pcfInverseZeta
+/-- `parabolicCylinderInverseZeta` is strictly increasing. -/
+theorem CylinderTurningPoint.inverse_strictMonoOn : StrictMonoOn parabolicCylinderInverseZeta
     (Ioi (-(3*π/4)^(2/3:ℝ))) := by
   intro a ha b hb hab
-  have sa := pcfInverseZeta_spec ha
-  have sb := pcfInverseZeta_spec hb
+  have sa := parabolicCylinderInverseZeta_spec ha
+  have sb := parabolicCylinderInverseZeta_spec hb
   by_contra h
   have := CylinderTurningPoint.zeta_strictMonoOn.monotoneOn sb.1.le sa.1.le (not_lt.1 h)
   rw [sa.2.1, sb.2.1] at this
@@ -46,37 +46,38 @@ theorem CylinderTurningPoint.inverse_strictMonoOn : StrictMonoOn pcfInverseZeta
 
 /-- Derivative of the inverse coordinate away from `ζ = 0`. -/
 theorem CylinderTurningPoint.hasDerivAt_inverse {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) (hz : ζ ≠ 0) :
-    ∃ d : ℝ, 0 < d ∧ d^2 * ζ = pcfInverseZeta ζ ^ 2 - 1 ∧
-      HasDerivAt pcfInverseZeta d⁻¹ ζ := by
-  have hs := pcfInverseZeta_spec hζ
-  have h1 : pcfInverseZeta ζ ≠ 1 := by
-    intro h; rw [h] at hs; apply hz; rw [← hs.2.1]; simp [pcfZeta, CylinderTurningPoint.xi_one]
+    ∃ d : ℝ, 0 < d ∧ d^2 * ζ = parabolicCylinderInverseZeta ζ ^ 2 - 1 ∧
+      HasDerivAt parabolicCylinderInverseZeta d⁻¹ ζ := by
+  have hs := parabolicCylinderInverseZeta_spec hζ
+  have h1 : parabolicCylinderInverseZeta ζ ≠ 1 := by
+    intro h; rw [h] at hs; apply hz; rw [← hs.2.1]; simp [parabolicCylinderZeta,
+        CylinderTurningPoint.xi_one]
   obtain ⟨d, hd, hdz, hder⟩ := CylinderTurningPoint.hasDerivAt_zeta hs.1 h1
   rw [hs.2.1] at hdz
   refine ⟨d, hd, hdz, ?_⟩
-  have hcont : ContinuousAt pcfInverseZeta ζ := by
+  have hcont : ContinuousAt parabolicCylinderInverseZeta ζ := by
     refine continuousAt_of_monotoneOn_of_image_mem_nhds
         CylinderTurningPoint.inverse_strictMonoOn.monotoneOn
       (Ioi_mem_nhds hζ) (mem_of_superset (Ioi_mem_nhds hs.1) fun t ht => ?_)
-    refine ⟨pcfZeta t, ?_, CylinderTurningPoint.inverse_zeta ht⟩
-    show -(3*π/4)^(2/3:ℝ) < pcfZeta t
+    refine ⟨parabolicCylinderZeta t, ?_, CylinderTurningPoint.inverse_zeta ht⟩
+    show -(3*π/4)^(2/3:ℝ) < parabolicCylinderZeta t
     have ht' : (-1:ℝ) < t := ht
     rw [← CylinderTurningPoint.zeta_neg_one];
         exact CylinderTurningPoint.zeta_strictMonoOn (le_refl (-1:ℝ)) ht'.le ht'
   refine hder.of_local_left_inverse hcont hd.ne' ?_
   filter_upwards [Ioi_mem_nhds hζ] with y hy
-  exact (pcfInverseZeta_spec hy).2.1
+  exact (parabolicCylinderInverseZeta_spec hy).2.1
 
 /-- The fourth-root amplitude in the cylinder Airy expansion, with its removable value `2^(-1/6)`
 at the turning point. -/
 @[expose,
   dlmf 12.10.E40]
-def pcfPhi (ζ : ℝ) : ℝ :=
-  if ζ=0 then 2^(-1/6:ℝ) else (ζ/((pcfInverseZeta ζ)^2-1))^(1/4:ℝ)
+def parabolicCylinderPhi (ζ : ℝ) : ℝ :=
+  if ζ=0 then 2^(-1/6:ℝ) else (ζ/((parabolicCylinderInverseZeta ζ)^2-1))^(1/4:ℝ)
 
 /-- The turning-point coordinate is analytic at the turning point. -/
-theorem pcfZeta_analytic_at_one  :
-    AnalyticAt ℝ pcfZeta 1 := by
+theorem parabolicCylinderZeta_analytic_at_one  :
+    AnalyticAt ℝ parabolicCylinderZeta 1 := by
   have h := DoubleZeroSqrt.analyticAt_airyCoord (p := fun s : ℝ => s + 1) (x₀ := 1)
     (analyticAt_id.add analyticAt_const) (by norm_num)
   refine h.congr ?_
@@ -277,14 +278,15 @@ theorem CylinderZetaTaylor.Z_expansion :
 
 /-- `ζ(1+u) = u ((3/2)K(1+u))^{2/3}` (DLMF 12.10.39 as an Airy coordinate). -/
 theorem CylinderZetaTaylor.zeta_eq {u : ℝ} (hu : -2 ≤ u) :
-    pcfZeta (1 + u) = u * ((3/2) * CylinderZetaTaylor.airyAverage u)^(2/3:ℝ) := by
+    parabolicCylinderZeta (1 + u) = u * ((3/2) * CylinderZetaTaylor.airyAverage u)^(2/3:ℝ) := by
   rw [CylinderTurningPoint.eq_airyCoord (by linarith), DoubleZeroSqrt.airyCoord,
       CylinderZetaTaylor.airyAverage]
   ring_nf
 
 /-- Forward expansion `ζ(1+u) = 2^{1/3} u R(u) + O(u⁶)`. -/
 theorem CylinderZetaTaylor.zeta_expansion :
-    (fun u => pcfZeta (1 + u) - (2:ℝ)^(1/3:ℝ) * (u * CylinderZetaTaylor.zetaRatioTaylor u)) =O[𝓝 0]
+    (fun u => parabolicCylinderZeta (1 + u) - (2:ℝ)^(1/3:ℝ) * (u *
+        CylinderZetaTaylor.zetaRatioTaylor u)) =O[𝓝 0]
         (fun u => u^6) := by
   have h := (isBigO_refl (fun u : ℝ => u) (𝓝 0)).mul CylinderZetaTaylor.Z_expansion
   refine h.congr' ?_ (Eventually.of_forall fun u => by ring)
@@ -326,9 +328,10 @@ theorem CylinderZetaTaylor.inversion_identity (w : ℝ) :
 /-- DLMF 12.10.41: with `w = 2^{-1/3} ζ`, `t(ζ) = 1 + w - w²/10 + 11w³/350 - 823w⁴/63000 +
 150653w⁵/24255000 + O(ζ⁶)` as `ζ → 0`. -/
 @[dlmf 12.10.E41]
-theorem pcfInverseZeta_taylor  :
+theorem parabolicCylinderInverseZeta_taylor  :
     (fun ζ : ℝ => let w:=2^(-1/3:ℝ)*ζ;
-        pcfInverseZeta ζ-(1+w-w^2/10+11*w^3/350-823*w^4/63000+150653*w^5/24255000)) =O[𝓝 0]
+        parabolicCylinderInverseZeta ζ-(1+w-w^2/10+11*w^3/350-823*w^4/63000+150653*w^5/24255000))
+            =O[𝓝 0]
         (fun ζ : ℝ => ζ^6) := by
   set k : ℝ := (2:ℝ)^(-1/3:ℝ) with hk
   set c : ℝ := (2:ℝ)^(1/3:ℝ) with hc
@@ -346,8 +349,8 @@ theorem pcfInverseZeta_taylor  :
         - 823*(k*ζ)^3/63000 + 150653*(k*ζ)^4/24255000)).tendsto 0).isBigO_one ℝ
     · simp only [hv, CylinderZetaTaylor.inverseTaylor, id]; ring
   -- `ζ(1 + v) - ζ = O(ζ⁶)`
-  have hE : (fun ζ => pcfZeta (1 + v ζ) - ζ) =O[𝓝 0] (fun ζ => ζ^6) := by
-    have h1 : (fun ζ => pcfZeta (1 + v ζ) - c *
+  have hE : (fun ζ => parabolicCylinderZeta (1 + v ζ) - ζ) =O[𝓝 0] (fun ζ => ζ^6) := by
+    have h1 : (fun ζ => parabolicCylinderZeta (1 + v ζ) - c *
         (v ζ * CylinderZetaTaylor.zetaRatioTaylor (v ζ))) =O[𝓝 0]
         (fun ζ => ζ^6) := by
       refine (CylinderZetaTaylor.zeta_expansion.comp_tendsto hv0).trans ?_
@@ -375,8 +378,8 @@ theorem pcfInverseZeta_taylor  :
     simpa using hv0.const_add 1
   have hmain := Asymptotics.isBigO_sub_comp_of_leftInverse (hf0 ▸ hga.hasStrictDerivAt) hgl hfc hP
     (h := id) (by rw [hf0]; exact tendsto_id)
-  -- `g = pcfInverseZeta` near `0`
-  have hgP : ∀ᶠ ζ in 𝓝 (0:ℝ), g ζ = pcfInverseZeta ζ := by
+  -- `g = parabolicCylinderInverseZeta` near `0`
+  have hgP : ∀ᶠ ζ in 𝓝 (0:ℝ), g ζ = parabolicCylinderInverseZeta ζ := by
     have hgc : Tendsto g (𝓝 0) (𝓝 1) := hg1 ▸ hga.continuousAt.tendsto
     have hneg : -(3*π/4)^(2/3:ℝ) < (0:ℝ) := by
       have : 0 < (3*π/4)^(2/3:ℝ) := by positivity
@@ -384,48 +387,50 @@ theorem pcfInverseZeta_taylor  :
     filter_upwards [hgr, hgc.eventually (Ioi_mem_nhds (show (-1:ℝ) < 1 by norm_num)),
       Ioi_mem_nhds hneg] with ζ h1 h2 h3
     have h2' : (-1:ℝ) < g ζ := h2
-    refine (pcfInverseZeta_spec h3).2.2 (g ζ) h2' ?_
+    refine (parabolicCylinderInverseZeta_spec h3).2.2 (g ζ) h2' ?_
     rw [CylinderTurningPoint.eq_airyCoord h2'.le, h1]
   have hfP : ∀ᶠ ζ in 𝓝 (0:ℝ), DoubleZeroSqrt.airyCoord (fun s : ℝ => s + 1) 1 (1 + v ζ) =
-      pcfZeta (1 + v ζ) := by
+      parabolicCylinderZeta (1 + v ζ) := by
     filter_upwards [hP.eventually (Ioi_mem_nhds (show (-1:ℝ) < 1 by norm_num))] with ζ h
     exact (CylinderTurningPoint.eq_airyCoord (le_of_lt h)).symm
   have h3 := (hmain.congr' (hgP.mono fun ζ h =>
-      show 1 + v ζ - g (id ζ) = 1 + v ζ - pcfInverseZeta ζ by simp only [id, h])
+      show 1 + v ζ - g (id ζ) = 1 + v ζ - parabolicCylinderInverseZeta ζ by simp only [id, h])
     (hfP.mono fun ζ h => show DoubleZeroSqrt.airyCoord (fun s : ℝ => s + 1) 1 (1 + v ζ) - id ζ =
-      pcfZeta (1 + v ζ) - ζ by simp only [id, h])).trans hE
+      parabolicCylinderZeta (1 + v ζ) - ζ by simp only [id, h])).trans hE
   refine h3.neg_left.congr (fun ζ => ?_) (fun _ => rfl)
   simp only [hv, CylinderZetaTaylor.inverseTaylor, hk]
   ring
 
-/-- The logarithmic derivative of the cylinder Airy amplitude `pcfPhi` in the zeta coordinate. -/
+/-- The logarithmic derivative of the cylinder Airy amplitude `parabolicCylinderPhi` in the zeta
+coordinate. -/
 @[expose,
   dlmf 12.10.E45]
-def pcfAiryChi (ζ : ℝ) : ℝ :=
-  deriv pcfPhi ζ/pcfPhi ζ
+def parabolicCylinderAiryChi (ζ : ℝ) : ℝ :=
+  deriv parabolicCylinderPhi ζ/parabolicCylinderPhi ζ
 
 /-- DLMF 12.10.45: for `0 ≠ ζ > -(3π/4)^{2/3}`, `χ(ζ) = (1 - 2t(ζ) φ(ζ)⁶)/(4ζ)`. -/
 @[dlmf 12.10.E45]
-theorem pcfAiryChi_formula {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) (hz : ζ ≠ 0) :
-    pcfAiryChi ζ=(1-2*pcfInverseZeta ζ*(pcfPhi ζ)^6)/(4*ζ) := by
+theorem parabolicCylinderAiryChi_formula {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) (hz : ζ ≠ 0) :
+    parabolicCylinderAiryChi ζ=(1-2*parabolicCylinderInverseZeta ζ*(parabolicCylinderPhi ζ)^6)/(4*ζ)
+        := by
   obtain ⟨d, hd, hdz, hT⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
-  set t := pcfInverseZeta ζ with ht
-  set B : ℝ → ℝ := fun u => u / (pcfInverseZeta u ^ 2 - 1) with hB
+  set t := parabolicCylinderInverseZeta ζ with ht
+  set B : ℝ → ℝ := fun u => u / (parabolicCylinderInverseZeta u ^ 2 - 1) with hB
   have ht1 : t ^ 2 - 1 ≠ 0 := by
     rw [← hdz]; exact mul_ne_zero (pow_ne_zero 2 hd.ne') hz
   have hBζ : B ζ = (d^2)⁻¹ := by
     simp only [hB, ← ht, ← hdz]; field_simp
   have hB0 : 0 < B ζ := by rw [hBζ]; positivity
   have hBd : HasDerivAt B ((1 * (t^2 - 1) - ζ * (2 * t * d⁻¹)) / (t^2 - 1)^2) ζ := by
-    have h2 : HasDerivAt (fun u => pcfInverseZeta u ^ 2 - 1) (2 * t * d⁻¹) ζ := by
+    have h2 : HasDerivAt (fun u => parabolicCylinderInverseZeta u ^ 2 - 1) (2 * t * d⁻¹) ζ := by
       simpa [ht] using (hT.pow 2).sub_const 1
     exact (hasDerivAt_id ζ).div h2 ht1
-  have hφ : pcfPhi =ᶠ[𝓝 ζ] fun u => B u ^ (1/4:ℝ) := by
+  have hφ : parabolicCylinderPhi =ᶠ[𝓝 ζ] fun u => B u ^ (1/4:ℝ) := by
     filter_upwards [isOpen_ne.mem_nhds hz] with u hu
-    simp [pcfPhi, hu, hB]
+    simp [parabolicCylinderPhi, hu, hB]
   have hφd := hBd.rpow_const (p := 1/4) (Or.inl hB0.ne')
-  have hφζ : pcfPhi ζ = B ζ ^ (1/4:ℝ) := hφ.self_of_nhds
-  rw [pcfAiryChi, hφ.deriv_eq, hφd.deriv, hφζ]
+  have hφζ : parabolicCylinderPhi ζ = B ζ ^ (1/4:ℝ) := hφ.self_of_nhds
+  rw [parabolicCylinderAiryChi, hφ.deriv_eq, hφd.deriv, hφζ]
   have h6 : (B ζ ^ (1/4:ℝ)) ^ 6 = B ζ * d⁻¹ := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hB0.le, show (1/4:ℝ) * (6:ℕ) = 1 + 1/2 by norm_num,
       Real.rpow_add hB0, Real.rpow_one, ← Real.sqrt_eq_rpow, hBζ, Real.sqrt_inv,

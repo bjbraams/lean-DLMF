@@ -27,7 +27,7 @@ import DLMF.Coulomb.RhoEtaEquation
 # Coulomb functions `F_ℓ(η,ρ)`, `G_ℓ(η,ρ)`, `H^±_ℓ(η,ρ)`: basic properties
 (DLMF §§33.2, 33.4, 33.13)
 
-The functions are those of `DLMF.Coulomb.Basic` (namespace `DLMF.Confluent`): `ℓ ∈ ℕ`, real
+The functions are those of `DLMF.Coulomb.Basic`: `ℓ ∈ ℕ`, real
 `η`, and real `ρ`, with `ρ > 0` wherever DLMF's formulas involve `G_ℓ`, `H^±_ℓ`, `ln ρ` or
 division by `ρ`. Derivatives are with respect to `ρ` (`deriv` of the real function, or of the
 complex function `ρ ↦ H^±_ℓ(η,ρ)` of a real variable).
@@ -280,7 +280,7 @@ private lemma deriv_coulombG_coulombF_upper (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (h
       recurrenceS (ℓ + 1) η ρ * coulombG ℓ η ρ - recurrenceR (ℓ + 1) η * coulombG (ℓ + 1) η ρ ∧
     deriv (coulombF ℓ η) ρ =
       recurrenceS (ℓ + 1) η ρ * coulombF ℓ η ρ - recurrenceR (ℓ + 1) η * coulombF (ℓ + 1) η ρ := by
-  obtain ⟨g', f', hG, hF, hH, -⟩ := coulomb_wronskian_real_aux ℓ η hρ
+  obtain ⟨g', f', hG, hF, hH, -⟩ := exists_hasDerivAt_coulomb_wronskian_real ℓ η hρ
   have h := deriv_coulombHPlus_upper ℓ η hρ
   rw [hH.deriv, (coulombH_eq_G_add_I_mul_F ℓ η hρ).1,
     (coulombH_eq_G_add_I_mul_F (ℓ + 1) η hρ).1] at h
@@ -293,7 +293,7 @@ private lemma deriv_coulombG_coulombF_lower (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (h
       recurrenceR (ℓ + 1) η * coulombG ℓ η ρ - recurrenceS (ℓ + 1) η ρ * coulombG (ℓ + 1) η ρ ∧
     deriv (coulombF (ℓ + 1) η) ρ =
       recurrenceR (ℓ + 1) η * coulombF ℓ η ρ - recurrenceS (ℓ + 1) η ρ * coulombF (ℓ + 1) η ρ := by
-  obtain ⟨g', f', hG, hF, hH, -⟩ := coulomb_wronskian_real_aux (ℓ + 1) η hρ
+  obtain ⟨g', f', hG, hF, hH, -⟩ := exists_hasDerivAt_coulomb_wronskian_real (ℓ + 1) η hρ
   have h := deriv_coulombHPlus_lower ℓ η hρ
   rw [hH.deriv, (coulombH_eq_G_add_I_mul_F ℓ η hρ).1,
     (coulombH_eq_G_add_I_mul_F (ℓ + 1) η hρ).1] at h
@@ -339,8 +339,8 @@ theorem coulombG_deriv_deriv (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
       recurrenceS (ℓ + 1) η x * coulombG ℓ η x - recurrenceR (ℓ + 1) η * coulombG (ℓ + 1) η x := by
     filter_upwards [eventually_gt_nhds hρ] with x hx
     exact (deriv_coulombG_coulombF_upper ℓ η hx).1
-  obtain ⟨g0, -, hG0, -, -, -⟩ := coulomb_wronskian_real_aux ℓ η hρ
-  obtain ⟨g1, -, hG1, -, -, -⟩ := coulomb_wronskian_real_aux (ℓ + 1) η hρ
+  obtain ⟨g0, -, hG0, -, -, -⟩ := exists_hasDerivAt_coulomb_wronskian_real ℓ η hρ
+  obtain ⟨g1, -, hG1, -, -, -⟩ := exists_hasDerivAt_coulomb_wronskian_real (ℓ + 1) η hρ
   have hS : HasDerivAt (fun x => recurrenceS (ℓ + 1) η x)
       (-(((ℓ + 1 : ℕ) : ℝ) / ρ ^ 2)) ρ := by
     unfold recurrenceS
@@ -393,7 +393,7 @@ theorem coulombG_recurrence (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
 theorem hasDerivAt_coulombHPlus (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     HasDerivAt (fun x : ℝ => coulombHPlus ℓ η x)
       (deriv (coulombG ℓ η) ρ + I * deriv (coulombF ℓ η) ρ) ρ := by
-  obtain ⟨g', f', hG, hF, hH, -⟩ := coulomb_wronskian_real_aux ℓ η hρ
+  obtain ⟨g', f', hG, hF, hH, -⟩ := exists_hasDerivAt_coulomb_wronskian_real ℓ η hρ
   rw [hG.deriv, hF.deriv]
   exact hH
 
@@ -401,7 +401,7 @@ theorem hasDerivAt_coulombHPlus (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ)
 private lemma hasDerivAt_coulombHMinus (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     HasDerivAt (fun x : ℝ => coulombHMinus ℓ η x)
       (deriv (coulombG ℓ η) ρ - I * deriv (coulombF ℓ η) ρ) ρ := by
-  obtain ⟨g', f', hG, hF, -, -⟩ := coulomb_wronskian_real_aux ℓ η hρ
+  obtain ⟨g', f', hG, hF, -, -⟩ := exists_hasDerivAt_coulomb_wronskian_real ℓ η hρ
   rw [hG.deriv, hF.deriv]
   have h := hG.ofReal_comp.sub (hF.ofReal_comp.const_mul I)
   refine h.congr_of_eventuallyEq ?_

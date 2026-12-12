@@ -361,7 +361,7 @@ private lemma tendsto_p_ratio_cosh (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     have hz : (x : ℂ) - 1 ∈ slitPlane := Or.inl (by
       simp only [sub_re, one_re, ofReal_re]
       linarith [Real.one_lt_cosh.mpr hξ.ne'])
-    have hw := associated_wronskian_11 ((n : ℂ) + ν) μ hn hz
+    have hw := associatedP_associatedQ_degree_cross_product ((n : ℂ) + ν) μ hn hz
     rw [show (n : ℂ) + ν + 1 = (((n + 1 : ℕ) : ℂ) + ν) by push_cast; ring] at hw
     have he : P (n + 1) * Q n - P n * Q (n + 1) = W n := by
       change _ = _ at hw
@@ -553,7 +553,7 @@ private lemma eventually_ne_zero_of_ratio {f : ℕ → ℂ} {r : ℂ}
   (h.eventually_ne hr).mono fun n hn hf => hn (by rw [hf, div_zero])
 
 /-- Scaled consecutive-order ratio limit for associated Q at exterior real arguments. -/
-private theorem tendsto_associatedQ_order_ratio_div_aux (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n)
+private theorem tendsto_associatedQ_order_ratio_div_of_one_lt (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n)
     {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedQ ν (m + 1) z / associatedQ ν m z / m)
       atTop (𝓝 (-(z + 1) / Real.sqrt (z ^ 2 - 1) : ℂ)) := by
@@ -674,7 +674,7 @@ private lemma gauge_ratio_of_real {z : ℝ} (hz : 1 < z) :
   rw [hL, ← Complex.ofReal_exp, he, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_one]
 
 /-- Scaled consecutive-order ratio limit for associated P at exterior real arguments. -/
-private theorem tendsto_associatedP_order_ratio_div_aux (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n)
+private theorem tendsto_associatedP_order_ratio_div_of_one_lt (ν : ℂ) (hν : ∀ n : ℤ, ν ≠ n)
     {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedP ν (m + 1) z / associatedP ν m z / m)
       atTop (𝓝 (-(z - 1) / Real.sqrt (z ^ 2 - 1) : ℂ)) := by
@@ -732,7 +732,7 @@ private theorem tendsto_associatedP_order_ratio_div_aux (ν : ℂ) (hν : ∀ n 
       rw [h, show (m : ℂ) + ν + 1 = ν + m + 1 by ring]
       field_simp [hGa m, hGs m, show Gamma (ν + m + 1) ≠ 0 by
         simpa [add_comm ν (m : ℂ)] using hGa m]
-    have hneg := associated_hypergeometric_9 ν (m : ℂ) (z := (z : ℂ))
+    have hneg := associatedP_neg_order_eq_hypergeometric ν (m : ℂ) (z := (z : ℂ))
     rw [regularizedGaussHypergeometric_pfaff _ _ _ hw, hPf,
       show (m : ℂ) + 1 - -ν = (m : ℂ) + (ν + 1) by ring,
       regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hv,
@@ -793,7 +793,7 @@ private theorem tendsto_associatedP_order_ratio_div_aux (ν : ℂ) (hν : ∀ n 
   ring
 
 /-- Large-order limit of the quotient of associated P and associated Q. -/
-private theorem tendsto_associatedP_div_associatedQ_order_aux (ν : ℂ)
+private theorem tendsto_associatedP_div_associatedQ_order_of_one_lt (ν : ℂ)
     (hν : ∀ n : ℤ, ν ≠ n) {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedP ν m z / associatedQ ν m z) atTop (𝓝 0) := by
   let s := Real.sqrt (z ^ 2 - 1)
@@ -805,9 +805,9 @@ private theorem tendsto_associatedP_div_associatedQ_order_aux (ν : ℂ)
   let A (m : ℕ) := (P (m + 1) / P m / m) / (Q (m + 1) / Q m / m)
   have hc : ∀ m : ℕ, ((m + 1 : ℕ) : ℂ) = (m : ℂ) + 1 := fun m => by push_cast; rfl
   have hp : Tendsto (fun m : ℕ => P (m + 1) / P m / m) atTop (𝓝 p) := by
-    simpa only [P, hc] using tendsto_associatedP_order_ratio_div_aux ν hν hz
+    simpa only [P, hc] using tendsto_associatedP_order_ratio_div_of_one_lt ν hν hz
   have hq : Tendsto (fun m : ℕ => Q (m + 1) / Q m / m) atTop (𝓝 q) := by
-    simpa only [Q, hc] using tendsto_associatedQ_order_ratio_div_aux ν hν hz
+    simpa only [Q, hc] using tendsto_associatedQ_order_ratio_div_of_one_lt ν hν hz
   have hs : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by nlinarith)).ne'
   have hz₀ : (z : ℂ) - 1 ≠ 0 := by
     exact sub_ne_zero.mpr (by exact_mod_cast hz.ne')
@@ -848,7 +848,7 @@ theorem tendsto_associatedP_order_ratio_div (ν : ℂ) (hν : ∀ n : ℤ, ν �
     {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedP ν (m + 1) z / associatedP ν m z / m)
       atTop (𝓝 (-(z - 1) / Real.sqrt (z ^ 2 - 1) : ℂ)) := by
-  exact tendsto_associatedP_order_ratio_div_aux ν hν hz
+  exact tendsto_associatedP_order_ratio_div_of_one_lt ν hν hz
 
 open OrderRatio in
 /-- For a non-integer degree `ν` and real `z > 1`,
@@ -858,7 +858,7 @@ theorem tendsto_associatedQ_order_ratio_div (ν : ℂ) (hν : ∀ n : ℤ, ν �
     {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedQ ν (m + 1) z / associatedQ ν m z / m)
       atTop (𝓝 (-(z + 1) / Real.sqrt (z ^ 2 - 1) : ℂ)) := by
-  exact tendsto_associatedQ_order_ratio_div_aux ν hν hz
+  exact tendsto_associatedQ_order_ratio_div_of_one_lt ν hν hz
 
 open OrderRatio in
 /-- For a non-integer degree `ν` and real `z > 1`, `P^m_ν(z) / Q^m_ν(z) → 0` as the integer
@@ -867,6 +867,6 @@ Example 2). -/
 theorem tendsto_associatedP_div_associatedQ_order (ν : ℂ)
     (hν : ∀ n : ℤ, ν ≠ n) {z : ℝ} (hz : 1 < z) :
     Tendsto (fun m : ℕ => associatedP ν m z / associatedQ ν m z) atTop (𝓝 0) := by
-  exact tendsto_associatedP_div_associatedQ_order_aux ν hν hz
+  exact tendsto_associatedP_div_associatedQ_order_of_one_lt ν hν hz
 
 end DLMF.Legendre

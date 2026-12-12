@@ -38,15 +38,16 @@ a shift of `s`): at `a = 0, s = 10` the expansion 12.11.1 with the printed phase
 zero by a relative `2.5 · 10⁻²`, and with the corrected phase by `3 · 10⁻⁸`. -/
 @[expose,
   dlmf 12.11.E2 "corrected: real part (2s - 1/2 + a)π (printed (2s + 1/2 - a)π)"]
-def pcfZeroTau (a : ℝ) (s : ℕ) : ℂ :=
+def parabolicCylinderZeroTau (a : ℝ) (s : ℕ) : ℂ :=
   (2*s-1/2+a:ℂ)*π+I*log ((π:ℂ)^(-1/2:ℂ)*2^(-a-1/2:ℂ)*Gamma (1/2+a))
 
-/-- The logarithmic correction `log (pcfZeroTau a s) - πi/2` in the expansion of the large
+/-- The logarithmic correction `log (parabolicCylinderZeroTau a s) - πi/2` in the expansion of the
+large
 cylinder zeros. -/
 @[expose,
   dlmf 12.11.E3]
-def pcfZeroLambda (a : ℝ) (s : ℕ) : ℂ :=
-  log (pcfZeroTau a s)-π*I/2
+def parabolicCylinderZeroLambda (a : ℝ) (s : ℕ) : ℂ :=
+  log (parabolicCylinderZeroTau a s)-π*I/2
 
 /-! ### The logarithmic equation -/
 
@@ -147,7 +148,7 @@ private theorem zeroFactor_analytic (b : ℂ) (t : ℝ) (x : ℂ) (hx : 0 < x.re
     exact mul_pos (Real.exp_pos _) (Real.cos_pos_of_mem_Ioo harg)
   unfold zeroFactor CylinderSectorAsymptotics.normalizedU
   refine (((hz.pow 2).div_const).cexp.mul (hz.cpow analyticAt_const hbranch)).mul ?_
-  exact ((parabolicCylinderU_entire b).analyticAt (zeroArg t x)).comp hz
+  exact ((differentiable_parabolicCylinderU b).analyticAt (zeroArg t x)).comp hz
 
 /-- Reconstruction of the parabolic cylinder function from the normalized factor. -/
 private theorem zeroFactor_exp (b : ℂ) {t : ℝ} {x : ℂ} (hx : 0 < x.re) (ht : |t| ≤ π / 4) :
@@ -219,7 +220,7 @@ private def zeroLogCorrection (a : ℝ) (x : ℂ) : ℂ :=
 
 /-- Logarithmic equation for the transformed zeros. -/
 private def zeroEquation (a : ℝ) (s : ℕ) (x : ℂ) : ℂ :=
-  x - pcfZeroTau a s + I * (a * (log x - π * I / 2) + zeroLogCorrection a x)
+  x - parabolicCylinderZeroTau a s + I * (a * (log x - π * I / 2) + zeroLogCorrection a x)
 
 /-- A solution of the logarithmic equation yields a zero at the rotated argument. -/
 private theorem zero_of_zeroEquation {a : ℝ} (ha : -1 / 2 < a) (s : ℕ) {x : ℂ}
@@ -252,12 +253,12 @@ private theorem zero_of_zeroEquation {a : ℝ} (ha : -1 / 2 < a) (s : ℕ) {x : 
           (-(2 * I * x) / 4 - (-a + 1 / 2) * zeroLog (π / 4) x) by unfold E₂; ring,
         Complex.exp_add, Complex.exp_add]
     ring
-  let E : ℂ := -I * (x - pcfZeroTau a s) + a * (log x - π * I / 2)
+  let E : ℂ := -I * (x - parabolicCylinderZeroTau a s) + a * (log x - π * I / 2)
   have hE : E₂ - E₁ - π * I / 2 = E + a * Real.log (2 : ℝ) + log (zeroPhaseFactor a) -
       (s : ℂ) * (2 * π * I) := by
     have hlog : log (2 * x) = (Real.log (2 : ℝ) : ℂ) + log x := by
       exact Complex.log_ofReal_mul (by positivity) (fun h => by simp [h] at hx)
-    unfold E E₂ E₁ zeroLog pcfZeroTau zeroPhaseFactor
+    unfold E E₂ E₁ zeroLog parabolicCylinderZeroTau zeroPhaseFactor
     rw [hlog]
     push_cast
     ring_nf
@@ -545,7 +546,7 @@ private theorem zeroEquation_deriv {a R D : ℝ} (hR : 1 ≤ R)
   have hlog := (Complex.hasStrictDerivAt_log (mem_slitPlane_iff.mpr (Or.inl hx₀))).hasDerivAt
   have hd := (h x hxR).1.differentiableAt.hasDerivAt
   constructor
-  · convert ((hasDerivAt_id x).sub_const (pcfZeroTau a s)).add
+  · convert ((hasDerivAt_id x).sub_const (parabolicCylinderZeroTau a s)).add
       ((((hlog.sub_const (π * I / 2)).const_mul (a : ℂ)).add hd).const_mul I) using 1
     · ext y
       unfold zeroEquation
@@ -559,8 +560,8 @@ private theorem zeroEquation_deriv {a R D : ℝ} (hR : 1 ≤ R)
 
 /-- The real part of the leading zero parameter tends to positive infinity. -/
 private theorem zeroTau_re_tendsto (a : ℝ) :
-    Tendsto (fun s => (pcfZeroTau a s).re) atTop atTop := by
-  have he (s : ℕ) : (pcfZeroTau a s).re =
+    Tendsto (fun s => (parabolicCylinderZeroTau a s).re) atTop atTop := by
+  have he (s : ℕ) : (parabolicCylinderZeroTau a s).re =
       (s : ℝ) * (2 * π) + ((a - 1 / 2) * π -
         (log (zeroPhaseFactor a)).im) := by
     change ((2 * (s : ℂ) - 1 / 2 + a) * π + I * log (zeroPhaseFactor a)).re = _
@@ -572,35 +573,35 @@ private theorem zeroTau_re_tendsto (a : ℝ) :
 
 /-- Eventually the norm of the leading parameter is at most twice its real part. -/
 private theorem zeroTau_norm_le (a : ℝ) :
-    ∀ᶠ s in atTop, ‖pcfZeroTau a s‖ ≤ 2 * (pcfZeroTau a s).re := by
-  have him (s : ℕ) : (pcfZeroTau a s).im = (log (zeroPhaseFactor a)).re := by
+    ∀ᶠ s in atTop, ‖parabolicCylinderZeroTau a s‖ ≤ 2 * (parabolicCylinderZeroTau a s).re := by
+  have him (s : ℕ) : (parabolicCylinderZeroTau a s).im = (log (zeroPhaseFactor a)).re := by
     change ((2 * (s : ℂ) - 1 / 2 + a) * π + I * log (zeroPhaseFactor a)).im = _
     simp [Complex.mul_im]
   filter_upwards [(zeroTau_re_tendsto a).eventually_ge_atTop |(log (zeroPhaseFactor a)).re|]
     with s hs
-  have hnon : 0 ≤ (pcfZeroTau a s).re := (abs_nonneg _).trans hs
+  have hnon : 0 ≤ (parabolicCylinderZeroTau a s).re := (abs_nonneg _).trans hs
   refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
   rw [abs_of_nonneg hnon, him]
   linarith
 
 /-- The leading zero parameter tends to infinity in norm. -/
 private theorem zeroTau_norm_tendsto (a : ℝ) :
-    Tendsto (fun s => ‖pcfZeroTau a s‖) atTop atTop :=
+    Tendsto (fun s => ‖parabolicCylinderZeroTau a s‖) atTop atTop :=
   tendsto_atTop.mpr fun R => (eventually_ge_atTop R |> (zeroTau_re_tendsto a).eventually).mono
     fun _ hs => hs.trans (Complex.re_le_norm _)
 
 /-- The logarithmic parameter eventually has norm at least one. -/
 private theorem zeroLambda_norm_ge_one (a : ℝ) :
-    ∀ᶠ s in atTop, 1 ≤ ‖pcfZeroLambda a s‖ := by
+    ∀ᶠ s in atTop, 1 ≤ ‖parabolicCylinderZeroLambda a s‖ := by
   filter_upwards [(Real.tendsto_log_atTop.comp (zeroTau_norm_tendsto a)).eventually_ge_atTop 1]
     with s hs
-  have he : (pcfZeroLambda a s).re = Real.log ‖pcfZeroTau a s‖ := by
-    simp [pcfZeroLambda, Complex.log_re, Complex.mul_re, Complex.div_ofNat_re]
-  exact (by rwa [he] : 1 ≤ (pcfZeroLambda a s).re).trans (Complex.re_le_norm _)
+  have he : (parabolicCylinderZeroLambda a s).re = Real.log ‖parabolicCylinderZeroTau a s‖ := by
+    simp [parabolicCylinderZeroLambda, Complex.log_re, Complex.mul_re, Complex.div_ofNat_re]
+  exact (by rwa [he] : 1 ≤ (parabolicCylinderZeroLambda a s).re).trans (Complex.re_le_norm _)
 
 /-- The logarithmic parameter is negligible relative to the leading parameter. -/
 private theorem zeroLambda_isLittleO (a : ℝ) :
-    pcfZeroLambda a =o[atTop] pcfZeroTau a := by
+    parabolicCylinderZeroLambda a =o[atTop] parabolicCylinderZeroTau a := by
   have hl := Real.isLittleO_log_id_atTop.add (isLittleO_const_id_atTop (3 * π / 2))
   have h := hl.comp_tendsto (zeroTau_norm_tendsto a)
   rw [isLittleO_iff]
@@ -608,24 +609,27 @@ private theorem zeroLambda_isLittleO (a : ℝ) :
   filter_upwards [h.bound hε, (zeroTau_norm_tendsto a).eventually_ge_atTop 1] with s hs hs₁
   have hlog := Real.log_nonneg hs₁
   have hp := Real.pi_pos
-  have he₁ : (pcfZeroLambda a s).re = Real.log ‖pcfZeroTau a s‖ := by
-    simp [pcfZeroLambda, Complex.log_re, Complex.mul_re, Complex.div_ofNat_re]
-  have he₂ : (pcfZeroLambda a s).im = (pcfZeroTau a s).arg - π / 2 := by
-    simp [pcfZeroLambda, Complex.log_im, Complex.mul_im, Complex.div_ofNat_im]
-  have hb : ‖pcfZeroLambda a s‖ ≤ Real.log ‖pcfZeroTau a s‖ + 3 * π / 2 := by
+  have he₁ : (parabolicCylinderZeroLambda a s).re = Real.log ‖parabolicCylinderZeroTau a s‖ := by
+    simp [parabolicCylinderZeroLambda, Complex.log_re, Complex.mul_re, Complex.div_ofNat_re]
+  have he₂ : (parabolicCylinderZeroLambda a s).im = (parabolicCylinderZeroTau a s).arg - π / 2 := by
+    simp [parabolicCylinderZeroLambda, Complex.log_im, Complex.mul_im, Complex.div_ofNat_im]
+  have hb : ‖parabolicCylinderZeroLambda a s‖ ≤ Real.log ‖parabolicCylinderZeroTau a s‖ + 3 * π / 2
+      := by
     refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
     rw [he₁, he₂, abs_of_nonneg hlog]
-    have harg₁ := Complex.neg_pi_lt_arg (pcfZeroTau a s)
-    have harg₂ := Complex.arg_le_pi (pcfZeroTau a s)
-    have hab : |(pcfZeroTau a s).arg - π / 2| ≤ 3 * π / 2 :=
+    have harg₁ := Complex.neg_pi_lt_arg (parabolicCylinderZeroTau a s)
+    have harg₂ := Complex.arg_le_pi (parabolicCylinderZeroTau a s)
+    have hab : |(parabolicCylinderZeroTau a s).arg - π / 2| ≤ 3 * π / 2 :=
       abs_le.mpr ⟨by linarith, by linarith⟩
     linarith
-  change ‖Real.log ‖pcfZeroTau a s‖ + 3 * π / 2‖ ≤ ε * ‖‖pcfZeroTau a s‖‖ at hs
+  change ‖Real.log ‖parabolicCylinderZeroTau a s‖ + 3 * π / 2‖ ≤ ε * ‖‖parabolicCylinderZeroTau a
+      s‖‖ at hs
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (norm_nonneg _)] at hs
   exact hb.trans hs
 
 /-- Ratio of the logarithmic parameter to the leading zero parameter. -/
-private def zeroPhaseRatio (a : ℝ) (s : ℕ) : ℂ := pcfZeroLambda a s / pcfZeroTau a s
+private def zeroPhaseRatio (a : ℝ) (s : ℕ) : ℂ := parabolicCylinderZeroLambda a s /
+    parabolicCylinderZeroTau a s
 
 /-- The phase ratio tends to zero. -/
 private theorem zeroPhaseRatio_tendsto (a : ℝ) :
@@ -634,33 +638,37 @@ private theorem zeroPhaseRatio_tendsto (a : ℝ) :
 
 /-- Coefficient of the inverse leading parameter in the approximate zero. -/
 private def zeroCenterCoeff (a : ℝ) (s : ℕ) : ℂ :=
-  -(a : ℂ)^2 * pcfZeroLambda a s + (a : ℂ)^2 / 2 + 3 / 8
+  -(a : ℂ)^2 * parabolicCylinderZeroLambda a s + (a : ℂ)^2 / 2 + 3 / 8
 
 /-- Approximate transformed zero including the logarithmic and inverse-power corrections. -/
 private def zeroCenter (a : ℝ) (s : ℕ) : ℂ :=
-  pcfZeroTau a s - I * a * pcfZeroLambda a s + zeroCenterCoeff a s / pcfZeroTau a s
+  parabolicCylinderZeroTau a s - I * a * parabolicCylinderZeroLambda a s + zeroCenterCoeff a s /
+      parabolicCylinderZeroTau a s
 
 /-- The inverse-power coefficient grows at most on the logarithmic scale. -/
-private theorem zeroCenterCoeff_isBigO (a : ℝ) : zeroCenterCoeff a =O[atTop] pcfZeroLambda a := by
-  have h : (fun _ : ℕ => (a : ℂ)^2 / 2 + (3 / 8 : ℂ)) =O[atTop] pcfZeroLambda a := by
+private theorem zeroCenterCoeff_isBigO (a : ℝ) : zeroCenterCoeff a =O[atTop]
+    parabolicCylinderZeroLambda a := by
+  have h : (fun _ : ℕ => (a : ℂ)^2 / 2 + (3 / 8 : ℂ)) =O[atTop] parabolicCylinderZeroLambda a := by
     refine IsBigO.of_bound ‖(a : ℂ)^2 / 2 + (3 / 8 : ℂ)‖ ?_
     filter_upwards [zeroLambda_norm_ge_one a] with s hs
     exact le_mul_of_one_le_right (norm_nonneg _) hs
-  have hh := ((isBigO_refl (pcfZeroLambda a) atTop).const_mul_left (-(a : ℂ)^2)).add h
+  have hh := ((isBigO_refl (parabolicCylinderZeroLambda a) atTop).const_mul_left (-(a : ℂ)^2)).add h
   refine hh.congr_left fun s => ?_
   unfold zeroCenterCoeff
   ring
 
 /-- The distance of the center from the leading parameter is of logarithmic order at most. -/
 private theorem zeroCenter_sub_tau_isBigO (a : ℝ) :
-    (fun s => zeroCenter a s - pcfZeroTau a s) =O[atTop] pcfZeroLambda a := by
+    (fun s => zeroCenter a s - parabolicCylinderZeroTau a s) =O[atTop] parabolicCylinderZeroLambda a
+        := by
   obtain ⟨C, _, h⟩ := (zeroCenterCoeff_isBigO a).exists_nonneg
-  have h' : (fun s => zeroCenterCoeff a s / pcfZeroTau a s) =O[atTop] pcfZeroLambda a := by
+  have h' : (fun s => zeroCenterCoeff a s / parabolicCylinderZeroTau a s) =O[atTop]
+      parabolicCylinderZeroLambda a := by
     refine IsBigO.of_bound C ?_
     filter_upwards [h.bound, (zeroTau_norm_tendsto a).eventually_ge_atTop 1] with s hs hτ
     rw [norm_div]
     exact (div_le_self (norm_nonneg _) hτ).trans hs
-  have hh := ((isBigO_refl (pcfZeroLambda a) atTop).const_mul_left (-I * a)).add h'
+  have hh := ((isBigO_refl (parabolicCylinderZeroLambda a) atTop).const_mul_left (-I * a)).add h'
   refine hh.congr_left fun s => ?_
   unfold zeroCenter
   ring
@@ -668,22 +676,23 @@ private theorem zeroCenter_sub_tau_isBigO (a : ℝ) :
 /-- The center moves to the right and retains at least half the leading norm eventually. -/
 private theorem zeroCenter_geometry (a : ℝ) :
     Tendsto (fun s => (zeroCenter a s).re) atTop atTop ∧
-      ∀ᶠ s in atTop, ‖pcfZeroTau a s‖ / 2 ≤ ‖zeroCenter a s‖ := by
+      ∀ᶠ s in atTop, ‖parabolicCylinderZeroTau a s‖ / 2 ≤ ‖zeroCenter a s‖ := by
   have h := (zeroCenter_sub_tau_isBigO a).trans_isLittleO (zeroLambda_isLittleO a)
   have he := h.bound (show 0 < (1 / 4 : ℝ) by norm_num)
   constructor
   · refine tendsto_atTop.mpr fun R => ?_
     filter_upwards [he, zeroTau_norm_le a, (zeroTau_re_tendsto a).eventually_ge_atTop (2 * R)]
       with s hs hτ hR
-    have hr := Complex.re_le_norm (pcfZeroTau a s - zeroCenter a s)
+    have hr := Complex.re_le_norm (parabolicCylinderZeroTau a s - zeroCenter a s)
     rw [norm_sub_rev, Complex.sub_re] at hr
     linarith
   · filter_upwards [he] with s hs
-    have hh : ‖pcfZeroTau a s‖ ≤ ‖pcfZeroTau a s - zeroCenter a s‖ + ‖zeroCenter a s‖ := by
+    have hh : ‖parabolicCylinderZeroTau a s‖ ≤ ‖parabolicCylinderZeroTau a s - zeroCenter a s‖ +
+        ‖zeroCenter a s‖ := by
       simpa only [sub_add_cancel] using
-        norm_add_le (pcfZeroTau a s - zeroCenter a s) (zeroCenter a s)
+        norm_add_le (parabolicCylinderZeroTau a s - zeroCenter a s) (zeroCenter a s)
     rw [norm_sub_rev] at hh
-    linarith [norm_nonneg (pcfZeroTau a s)]
+    linarith [norm_nonneg (parabolicCylinderZeroTau a s)]
 
 /-- Principal logarithm of a product with a small relative perturbation. -/
 private theorem log_mul_one_add {τ d : ℂ} (hτ : 0 < τ.re) (hd : ‖d‖ ≤ 1 / 2) :
@@ -700,7 +709,7 @@ private theorem log_mul_one_add {τ d : ℂ} (hτ : 0 < τ.re) (hd : ‖d‖ ≤
 
 /-- Bound on the center coefficient divided by the squared leading parameter. -/
 private theorem zeroCenterCoeff_div_tau_sq_isBigO (a : ℝ) :
-    (fun s => zeroCenterCoeff a s / pcfZeroTau a s ^ 2) =O[atTop]
+    (fun s => zeroCenterCoeff a s / parabolicCylinderZeroTau a s ^ 2) =O[atTop]
       (fun s => zeroPhaseRatio a s ^ 2) := by
   obtain ⟨C, hC, hcoeff⟩ := (zeroCenterCoeff_isBigO a).exists_nonneg
   refine IsBigO.of_bound C ?_
@@ -710,27 +719,29 @@ private theorem zeroCenterCoeff_div_tau_sq_isBigO (a : ℝ) :
 
 /-- Expansion of the logarithmic increment from the leading parameter to the center. -/
 private theorem zeroCenter_log_increment (a : ℝ) :
-    (fun s => log (zeroCenter a s) - log (pcfZeroTau a s) +
+    (fun s => log (zeroCenter a s) - log (parabolicCylinderZeroTau a s) +
       I * a * zeroPhaseRatio a s) =O[atTop] (fun s => zeroPhaseRatio a s ^ 2) := by
-  let δ : ℕ → ℂ := fun s => (zeroCenter a s - pcfZeroTau a s) / pcfZeroTau a s
+  let δ : ℕ → ℂ := fun s => (zeroCenter a s - parabolicCylinderZeroTau a s) /
+      parabolicCylinderZeroTau a s
   have hδ : δ =O[atTop] zeroPhaseRatio a := by
-    change (fun s => (zeroCenter a s - pcfZeroTau a s) / pcfZeroTau a s) =O[atTop]
-      (fun s => pcfZeroLambda a s / pcfZeroTau a s)
+    change (fun s => (zeroCenter a s - parabolicCylinderZeroTau a s) / parabolicCylinderZeroTau a s)
+        =O[atTop]
+      (fun s => parabolicCylinderZeroLambda a s / parabolicCylinderZeroTau a s)
     simpa only [div_eq_mul_inv] using
       (zeroCenter_sub_tau_isBigO a).mul
-        (isBigO_refl (fun s => (pcfZeroTau a s)⁻¹) atTop)
+        (isBigO_refl (fun s => (parabolicCylinderZeroTau a s)⁻¹) atTop)
   have hδt := hδ.trans_tendsto (zeroPhaseRatio_tendsto a)
   have hδe : ∀ᶠ s in atTop, ‖δ s‖ ≤ 1 / 2 := by
     filter_upwards [hδt.eventually (eventually_norm_sub_lt (0 : ℂ)
       (show (0 : ℝ) < 1 / 2 by norm_num))]
       with s hs
     simpa only [sub_zero] using hs.le
-  have hlog : (fun s => log (zeroCenter a s) - log (pcfZeroTau a s) - δ s) =O[atTop]
+  have hlog : (fun s => log (zeroCenter a s) - log (parabolicCylinderZeroTau a s) - δ s) =O[atTop]
       (fun s => δ s ^ 2) := by
     refine IsBigO.of_bound 1 ?_
     filter_upwards [hδe, (zeroTau_re_tendsto a).eventually_gt_atTop 0] with s hd hτ
-    have ht : pcfZeroTau a s ≠ 0 := fun hh => by simp [hh] at hτ
-    have he : pcfZeroTau a s * (1 + δ s) = zeroCenter a s := by
+    have ht : parabolicCylinderZeroTau a s ≠ 0 := fun hh => by simp [hh] at hτ
+    have he : parabolicCylinderZeroTau a s * (1 + δ s) = zeroCenter a s := by
       dsimp [δ]
       field_simp
       ring
@@ -746,10 +757,11 @@ private theorem zeroCenter_log_increment (a : ℝ) :
 /-- Expansion of the logarithmic correction at the approximate zero. -/
 private theorem zeroCenter_logCorrection (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
     (h : ∀ x : ℂ, R ≤ x.re → ‖zeroLogCorrection a x - zeroLogCoeff a / x‖ ≤ D / ‖x‖ ^ 2) :
-    (fun s => zeroLogCorrection a (zeroCenter a s) - zeroLogCoeff a / pcfZeroTau a s) =O[atTop]
+    (fun s => zeroLogCorrection a (zeroCenter a s) - zeroLogCoeff a / parabolicCylinderZeroTau a s)
+        =O[atTop]
       (fun s => zeroPhaseRatio a s ^ 2) := by
   let c := zeroCenter a
-  let τ := pcfZeroTau a
+  let τ := parabolicCylinderZeroTau a
   obtain ⟨C, hC, hcenter⟩ := (zeroCenter_sub_tau_isBigO a).exists_nonneg
   have hgeo := zeroCenter_geometry a
   have hfirst : (fun s => zeroLogCorrection a (c s) - zeroLogCoeff a / c s) =O[atTop]
@@ -765,7 +777,8 @@ private theorem zeroCenter_logCorrection (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
       _ ≤ 4 * D * ‖zeroPhaseRatio a s ^ 2‖ := by
         rw [norm_pow, zeroPhaseRatio, norm_div, div_pow, ← mul_div_assoc]
         apply div_le_div_of_nonneg_right _ (sq_nonneg _)
-        exact (mul_le_mul_of_nonneg_left (show 1 ≤ ‖pcfZeroLambda a s‖ ^ 2 by nlinarith)
+        exact (mul_le_mul_of_nonneg_left (show 1 ≤ ‖parabolicCylinderZeroLambda a s‖ ^ 2
+            by nlinarith)
           (by positivity : 0 ≤ 4 * D)).trans_eq' (mul_one _)
   have hsecond : (fun s => zeroLogCoeff a / c s - zeroLogCoeff a / τ s) =O[atTop]
       (fun s => zeroPhaseRatio a s ^ 2) := by
@@ -782,9 +795,9 @@ private theorem zeroCenter_logCorrection (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
     rw [he, norm_neg, norm_div, norm_mul, norm_mul]
     calc
       ‖zeroLogCoeff a‖ * ‖c s - τ s‖ / (‖c s‖ * ‖τ s‖) ≤
-          ‖zeroLogCoeff a‖ * (C * ‖pcfZeroLambda a s‖) / (‖τ s‖ / 2 * ‖τ s‖) := by
+          ‖zeroLogCoeff a‖ * (C * ‖parabolicCylinderZeroLambda a s‖) / (‖τ s‖ / 2 * ‖τ s‖) := by
         gcongr
-      _ = (‖zeroLogCoeff a‖ * C * 2) * (‖pcfZeroLambda a s‖ / ‖τ s‖ ^ 2) := by ring
+      _ = (‖zeroLogCoeff a‖ * C * 2) * (‖parabolicCylinderZeroLambda a s‖ / ‖τ s‖ ^ 2) := by ring
       _ ≤ (‖zeroLogCoeff a‖ * C * 2) * ‖zeroPhaseRatio a s ^ 2‖ := by
         rw [norm_pow, zeroPhaseRatio, norm_div, div_pow]
         gcongr
@@ -799,13 +812,14 @@ private theorem zeroEquation_center_isBigO (a : ℝ) {R D : ℝ} (hD : 0 ≤ D)
   have hlog := (zeroCenter_log_increment a).const_mul_left (I * a)
   have hc := (zeroCenter_logCorrection a hD h).const_mul_left I
   refine (hlog.add hc).congr_left fun s => ?_
-  have he : zeroCenter a s - pcfZeroTau a s =
-      -I * a * pcfZeroLambda a s + zeroCenterCoeff a s / pcfZeroTau a s := by
+  have he : zeroCenter a s - parabolicCylinderZeroTau a s =
+      -I * a * parabolicCylinderZeroLambda a s + zeroCenterCoeff a s / parabolicCylinderZeroTau a s
+          := by
     unfold zeroCenter
     ring
   unfold zeroEquation
   rw [he]
-  unfold zeroPhaseRatio zeroCenterCoeff zeroLogCoeff pcfZeroLambda
+  unfold zeroPhaseRatio zeroCenterCoeff zeroLogCoeff parabolicCylinderZeroLambda
   ring_nf
   simp only [I_sq, show I ^ 3 = -I by rw [pow_succ, I_sq, neg_one_mul]]
   ring
@@ -957,7 +971,7 @@ private theorem zeroArg_div_eq_sqrt {τ x : ℂ} (hτ : 0 < τ.re) (hx : 0 < x.r
 
 /-- The reciprocal leading parameter is bounded in order by the phase ratio. -/
 private theorem inverse_tau_isBigO_phase_ratio (a : ℝ) :
-    (fun s => (pcfZeroTau a s)⁻¹) =O[atTop] zeroPhaseRatio a := by
+    (fun s => (parabolicCylinderZeroTau a s)⁻¹) =O[atTop] zeroPhaseRatio a := by
   refine IsBigO.of_bound 1 ?_
   filter_upwards [zeroLambda_norm_ge_one a] with s hs
   rw [one_mul, norm_inv, zeroPhaseRatio, norm_div, inv_eq_one_div]
@@ -978,13 +992,14 @@ private theorem zeroArg_asymptotic (a : ℝ) {x : ℕ → ℂ}
     (hx : (fun s => x s - zeroCenter a s) =O[atTop] (fun s => zeroPhaseRatio a s ^ 2))
     (hre : ∀ᶠ s in atTop, 0 < (x s).re) :
     (fun s => zeroArg (3 * π / 4) (x s) /
-        (exp (3 * π * I / 4) * (2 * pcfZeroTau a s) ^ (1 / 2 : ℂ)) - 1 +
-        I * a * pcfZeroLambda a s / (2 * pcfZeroTau a s) -
-        (2 * a ^ 2 * pcfZeroLambda a s ^ 2 - 8 * a ^ 2 * pcfZeroLambda a s +
-          4 * a ^ 2 + 3) / (16 * pcfZeroTau a s ^ 2)) =O[atTop]
-      (fun s => pcfZeroLambda a s ^ 3 / pcfZeroTau a s ^ 3) := by
+        (exp (3 * π * I / 4) * (2 * parabolicCylinderZeroTau a s) ^ (1 / 2 : ℂ)) - 1 +
+        I * a * parabolicCylinderZeroLambda a s / (2 * parabolicCylinderZeroTau a s) -
+        (2 * a ^ 2 * parabolicCylinderZeroLambda a s ^ 2 - 8 * a ^ 2 * parabolicCylinderZeroLambda a
+            s +
+          4 * a ^ 2 + 3) / (16 * parabolicCylinderZeroTau a s ^ 2)) =O[atTop]
+      (fun s => parabolicCylinderZeroLambda a s ^ 3 / parabolicCylinderZeroTau a s ^ 3) := by
   let ρ := zeroPhaseRatio a
-  let τ := pcfZeroTau a
+  let τ := parabolicCylinderZeroTau a
   let d : ℕ → ℂ := fun s => (x s - τ s) / τ s
   let d₁ : ℕ → ℂ := fun s => -I * a * ρ s
   let d₂ : ℕ → ℂ := fun s => zeroCenterCoeff a s / τ s ^ 2
@@ -1024,12 +1039,13 @@ private theorem zeroArg_asymptotic (a : ℝ) {x : ℕ → ℂ}
     (hsq.const_mul_left (1 / 8 : ℂ)))
   refine hmain.congr' ?_ (Eventually.of_forall fun s => ?_)
   · filter_upwards [heq] with s hq
-    have hfirst : d₁ s / 2 = -(I * a * pcfZeroLambda a s / (2 * τ s)) := by
+    have hfirst : d₁ s / 2 = -(I * a * parabolicCylinderZeroLambda a s / (2 * τ s)) := by
       dsimp [d₁, ρ, zeroPhaseRatio, τ]
       simp only [div_eq_mul_inv, mul_inv]
       ring
     have hsecond : d₂ s / 2 - d₁ s ^ 2 / 8 =
-        (2 * a ^ 2 * pcfZeroLambda a s ^ 2 - 8 * a ^ 2 * pcfZeroLambda a s +
+        (2 * a ^ 2 * parabolicCylinderZeroLambda a s ^ 2 - 8 * a ^ 2 * parabolicCylinderZeroLambda a
+            s +
           4 * a ^ 2 + 3) / (16 * τ s ^ 2) := by
       dsimp [d₂, d₁, ρ, zeroPhaseRatio, zeroCenterCoeff, τ]
       simp only [mul_pow, Complex.I_sq, Even.neg_pow (by decide : Even 2),
@@ -1044,18 +1060,22 @@ private theorem zeroArg_asymptotic (a : ℝ) {x : ℕ → ℂ}
 /-- The complex zeros of `U(a, z)` for `a > -1/2` (DLMF 12.11.1): there is a sequence `Z s` of
 zeros in the upper half-plane, whose conjugates are zeros as well, with
 `Z s = e^{3πi/4} √(2τ_s) (1 - i a λ_s/(2τ_s) + (2a²λ_s² - 8a²λ_s + 4a² + 3)/(16τ_s²)
-  + O(λ_s³/τ_s³))` as `s → ∞`, where `τ_s = pcfZeroTau a s` (12.11.2, with the corrected real
-part) and `λ_s = pcfZeroLambda a s` (12.11.3). This is weaker than DLMF, whose `z_{a,s}` is the
+  + O(λ_s³/τ_s³))` as `s → ∞`, where `τ_s = parabolicCylinderZeroTau a
+  s` (12.11.2, with the corrected real
+part) and `λ_s = parabolicCylinderZeroLambda a s` (12.11.3). This is weaker than DLMF, whose
+`z_{a,s}` is the
 `s`-th zero of the string: the statement asserts only that some sequence of zeros has the
 expansion, and does not identify `Z s` with the `s`-th zero. -/
 @[dlmf 12.11.E1]
 theorem parabolicCylinderU_complex_zero_strings {a : ℝ} (ha : -1/2 < a) :
     ∃ Z : ℕ → ℂ, (∀ᶠ s in atTop, parabolicCylinderU a (Z s)=0 ∧
         parabolicCylinderU a (star (Z s))=0 ∧ 0 < (Z s).im) ∧
-        (fun s => Z s/(exp (3*π*I/4)*(2*pcfZeroTau a s)^(1/2:ℂ))-1+I*a*pcfZeroLambda a
-        s/(2*pcfZeroTau a s)-(2*a^2*(pcfZeroLambda a s)^2-8*a^2*pcfZeroLambda a
-        s+4*a^2+3)/(16*(pcfZeroTau a s)^2)) =O[atTop]
-        (fun s => (pcfZeroLambda a s)^3/(pcfZeroTau a s)^3) := by
+        (fun s => Z s/(exp (3*π*I/4)*(2*parabolicCylinderZeroTau a
+            s)^(1/2:ℂ))-1+I*a*parabolicCylinderZeroLambda a
+        s/(2*parabolicCylinderZeroTau a s)-(2*a^2*(parabolicCylinderZeroLambda a
+            s)^2-8*a^2*parabolicCylinderZeroLambda a
+        s+4*a^2+3)/(16*(parabolicCylinderZeroTau a s)^2)) =O[atTop]
+        (fun s => (parabolicCylinderZeroLambda a s)^3/(parabolicCylinderZeroTau a s)^3) := by
   obtain ⟨x, hx, hzero⟩ := eventually_zero_near_center ha
   refine ⟨fun s => zeroArg (3 * π / 4) (x s), ?_,
     zeroArg_asymptotic a hx (hzero.mono fun _ h => h.1)⟩

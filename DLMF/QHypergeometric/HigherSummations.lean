@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bailey
+public import DLMF.QSeries.BaileyIdentities
 public import DLMF.QHypergeometric.Basic.Series
 import DLMF.QHypergeometric.WhippleSummation
 import DLMF.QHypergeometric.QuadraticSummation
@@ -192,13 +192,13 @@ theorem veryWellPoised_factor_eq_unitD {a q : ℂ} (k : ℕ) (hk : k = 0 ∨ (a 
     qPochhammer (Complex.sqrt a) q k * qPochhammer (-Complex.sqrt a) q k ≠ 0)) :
     qPochhammer a q k * qPochhammer (q*Complex.sqrt a) q k * qPochhammer (-q*Complex.sqrt a) q k /
       (qPochhammer (Complex.sqrt a) q k * qPochhammer (-Complex.sqrt a) q k) =
-    DLMF.Bailey.unitD a q k := by
+    DLMF.QSeries.Bailey.unitD a q k := by
   rcases hk with rfl | ⟨ha, hk⟩
-  · simp [DLMF.Bailey.unitD]
+  · simp [DLMF.QSeries.Bailey.unitD]
   have hs : (Complex.sqrt a)^2 = a := by
     rw [Complex.sqrt, ← Complex.cpow_nat_mul]; norm_num
-  have h1 := DLMF.Bailey.qPochhammer_sqrt_factor (q := q) hs k
-  have h2 := DLMF.Bailey.qPochhammer_mul_one_sub_pow a q k
+  have h1 := DLMF.QSeries.Bailey.qPochhammer_sqrt_factor (q := q) hs k
+  have h2 := DLMF.QSeries.Bailey.qPochhammer_mul_one_sub_pow a q k
   have h1a : 1 - a ≠ 0 := sub_ne_zero.mpr (Ne.symm ha)
   rw [div_eq_iff hk]
   apply mul_left_cancel₀ h1a
@@ -212,7 +212,7 @@ private lemma qPhiTerm_jackson_eq_watsonR8 {a b c d e q : ℂ} (hq0 : q≠0) (n 
       qPochhammer (Complex.sqrt a) q k * qPochhammer (-Complex.sqrt a) q k ≠ 0)) :
     qPhiTerm [a,q*Complex.sqrt a,-q*Complex.sqrt a,b,c,d,e,q^(-(n:ℤ))]
       [Complex.sqrt a,-Complex.sqrt a,a*q/b,a*q/c,a*q/d,a*q/e,a*q^(n+1)] q q k =
-    DLMF.Bailey.watsonR8 a b c d e q n k := by
+    DLMF.QSeries.Bailey.watsonR8 a b c d e q n k := by
   have hz : a^2*q^2*q^n/(b*c*d*e) = q := by
     rw [div_eq_iff hbcde]
     have : a^2*q = b*c*d*e*q^(-(n:ℤ)) := hbal
@@ -232,7 +232,7 @@ private lemma qPhiTerm_jackson_eq_watsonR8 {a b c d e q : ℂ} (hq0 : q≠0) (n 
         norm_num
         ring
     _ = _ := by
-        rw [hu, hR, DLMF.Bailey.watsonR8, hz, zpow_neg, zpow_natCast, inv_pow,
+        rw [hu, hR, DLMF.QSeries.Bailey.watsonR8, hz, zpow_neg, zpow_natCast, inv_pow,
           show a*q^(n+1) = a*q*q^n by ring]
         ring
 
@@ -256,7 +256,7 @@ private lemma jackson_sum_of_regular {a b c d e q : ℂ} (hq0 : q≠0) (hq : ‖
   -- Step A: the terms are Watson's rational terms
   have hA : ∀ k ∈ range (n+1), qPhiTerm [a,q*Complex.sqrt a,-q*Complex.sqrt a,b,c,d,e,q^(-(n:ℤ))]
       [Complex.sqrt a,-Complex.sqrt a,a*q/b,a*q/c,a*q/d,a*q/e,a*q^(n+1)] q q k =
-      DLMF.Bailey.watsonR8 a b c d e q n k := by
+      DLMF.QSeries.Bailey.watsonR8 a b c d e q n k := by
     intro k hk
     have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
     refine qPhiTerm_jackson_eq_watsonR8 hq0 n hbcde hbal k ?_
@@ -281,7 +281,7 @@ private lemma jackson_sum_of_regular {a b c d e q : ℂ} (hq0 : q≠0) (hq : ‖
     field_simp
     field_simp at hbal
     linear_combination -hbal
-  have hW := DLMF.Bailey.watson_transformation_rational n ha hb hc hd he hq0
+  have hW := DLMF.QSeries.Bailey.watson_transformation_rational n ha hb hc hd he hq0
       (fun m _ => qPochhammer_self_ne_zero hq m)
     hB hC hD hE (by rw [hYeq]; exact hY) (by rw [show a*q*q^n = a*q^(n+1) by ring]; exact hN)
   rw [sum_congr rfl hA, hW]
@@ -291,12 +291,12 @@ private lemma jackson_sum_of_regular {a b c d e q : ℂ} (hq0 : q≠0) (hq : ‖
     field_simp
     field_simp at hbal
     linear_combination -hbal
-  have hCs : ∀ k ∈ range (n+1), DLMF.Bailey.watsonR4 a b c d e q n k =
+  have hCs : ∀ k ∈ range (n+1), DLMF.QSeries.Bailey.watsonR4 a b c d e q n k =
       saalTerm d e (a*q/b) q n k := by
     intro k hk
     have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
     have hYk : qPochhammer (a*q/(b*c)) q k ≠ 0 := qPochhammer_ne_zero_of_le hY hkn
-    rw [DLMF.Bailey.watsonR4, hYeq, saalTerm, hXeq]
+    rw [DLMF.QSeries.Bailey.watsonR4, hYeq, saalTerm, hXeq]
     simp only [zpow_neg, zpow_natCast, inv_pow]
     field_simp
   rw [sum_congr rfl hCs, PfaffSaalschutz.sum_eq_cleared_value
@@ -489,14 +489,14 @@ theorem jackson_eight_phi_seven {a b c d e q : ℂ} (hq0 : q≠0) (hq : ‖q‖<
 /-- The rational terms of the terminating very-well-poised `₆φ₅` sum. -/
 @[expose]
 def sixTerm (a b c q : ℂ) (n k : ℕ) : ℂ :=
-  DLMF.Bailey.unitD a q k * (qPochhammer b q k * qPochhammer c q k * qPochhammer (q^(-(n:ℤ))) q k) /
+  DLMF.QSeries.Bailey.unitD a q k * (qPochhammer b q k * qPochhammer c q k * qPochhammer (q^(-(n:ℤ))) q k) /
     (qPochhammer (a*q/b) q k * qPochhammer (a*q/c) q k * qPochhammer (a*q^(n+1)) q k *
       qPochhammer q q k) * (a*q^(n+1)/(b*c))^k
 
 /-- The defining formula of `sixTerm`. -/
 theorem sixTerm_def (a b c q : ℂ) (n k : ℕ) :
     sixTerm a b c q n k =
-      DLMF.Bailey.unitD a q k *
+      DLMF.QSeries.Bailey.unitD a q k *
         (qPochhammer b q k * qPochhammer c q k * qPochhammer (q^(-(n:ℤ))) q k) /
         (qPochhammer (a*q/b) q k * qPochhammer (a*q/c) q k * qPochhammer (a*q^(n+1)) q k *
           qPochhammer q q k) * (a*q^(n+1)/(b*c))^k := rfl
@@ -510,14 +510,14 @@ private lemma sum_sixTerm_of_qPochhammer_two_mul_ne_zero {a b c q : ℂ} (hq0 : 
       qPochhammer (a*q) q n * qPochhammer (a*q/(b*c)) q n /
         (qPochhammer (a*q/b) q n * qPochhammer (a*q/c) q n) := by
   have hqq : ∀ m, qPochhammer q q m ≠ 0 := qPochhammer_self_ne_zero hq
-  have h := DLMF.Bailey.bailey_relation (a := a) (q := q) (n := n) (rho1 := b) (rho2 := c)
-    (α := DLMF.Bailey.unitAlpha a q) (β := fun k => if k = 0 then 1 else 0)
-    (fun k hk => DLMF.Bailey.unit_pair a q k (fun m _ => hqq m)
+  have h := DLMF.QSeries.Bailey.bailey_relation (a := a) (q := q) (n := n) (rho1 := b) (rho2 := c)
+    (α := DLMF.QSeries.Bailey.unitAlpha a q) (β := fun k => if k = 0 then 1 else 0)
+    (fun k hk => DLMF.QSeries.Bailey.unit_pair a q k (fun m _ => hqq m)
       (qPochhammer_ne_zero_of_le haq (by omega))) hb hc (fun m _ => hqq m) haq hB hC
   rw [Finset.sum_eq_single 0 (fun k _ hk => by simp [hk]) (by simp)] at h
   have han : qPochhammer (a*q) q n ≠ 0 := qPochhammer_ne_zero_of_le haq (by omega)
   have key : ∀ k ∈ range (n+1), qPochhammer b q k * qPochhammer c q k *
-      (a*q/(b*c))^k * DLMF.Bailey.unitAlpha a q k / (qPochhammer (a*q/b) q k *
+      (a*q/(b*c))^k * DLMF.QSeries.Bailey.unitAlpha a q k / (qPochhammer (a*q/b) q k *
         qPochhammer (a*q/c) q k) / (qPochhammer q q (n-k) * qPochhammer (a*q) q (n+k)) =
       sixTerm a b c q n k / (qPochhammer q q n * qPochhammer (a*q) q n) := by
     intro k hk
@@ -535,7 +535,7 @@ private lemma sum_sixTerm_of_qPochhammer_two_mul_ne_zero {a b c q : ℂ} (hq0 : 
     have hNk : qPochhammer (a*q^(n+1)) q k ≠ 0 := by
       intro h0; apply haq
       rw [show n+n = (n+k) + (n-k) by omega, qPochhammer_add, h3, h0]; simp
-    rw [h2, h3, DLMF.Bailey.unitAlpha, sixTerm,
+    rw [h2, h3, DLMF.QSeries.Bailey.unitAlpha, sixTerm,
       show (-q/q) = -1 by field_simp]
     have hE : q^((k.choose 2:ℤ)-(n:ℤ)*k) = q^(k.choose 2) / q^(n*k) := by
       rw [zpow_sub₀ hq0]; norm_cast
@@ -567,7 +567,7 @@ private lemma eventually_one_sub_mul_ne (X a : ℂ) : ∀ᶠ t in 𝓝[≠] a, 1
   · have hc : ContinuousAt (fun t : ℂ => 1 - t*X) a := by fun_prop
     exact nhdsWithin_le_nhds (hc.eventually_ne h)
 
-attribute [local fun_prop] DLMF.Bailey.continuous_unitD
+attribute [local fun_prop] DLMF.QSeries.Bailey.continuous_unitD
 
 /-- The terminating `₆φ₅` sum in rational form for every regular `a`. -/
 lemma sum_sixTerm_eq {a b c q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (n : ℕ) (hb : b≠0) (hc : c≠0)

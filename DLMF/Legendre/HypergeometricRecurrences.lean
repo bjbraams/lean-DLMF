@@ -18,6 +18,7 @@ import DLMF.Legendre.Basic.Properties
 import DLMF.Hypergeometric.Basic.Contiguous
 import DLMF.Hypergeometric.Basic.CutPlane
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexNatMulPi
 
 /-!
 # Ferrers recurrences and Gauss-function relations
@@ -27,9 +28,11 @@ recurrences, and the recurrences DLMF 14.10.1–14.10.5 for the Ferrers function
 
 ## Main results
 
-* `ferrersP_recurrence_1`, …, `ferrersP_recurrence_5`: DLMF 14.10.1–14.10.5 for `𝖯^μ_ν`.
-* `ferrersQ_recurrence_1`, …, `ferrersQ_recurrence_5`: DLMF 14.10.1–14.10.5 for `𝖰^μ_ν`.
-* `ferrers_wronskian_5`: the Casoratian DLMF 14.2.5.
+* `ferrersP_order_recurrence`, …, `deriv_ferrersP_recurrence_degree_sub_one`: DLMF 14.10.1–14.10.5
+  for `𝖯^μ_ν`.
+* `ferrersQ_order_recurrence`, …, `deriv_ferrersQ_recurrence_degree_sub_one`: DLMF 14.10.1–14.10.5
+  for `𝖰^μ_ν`.
+* `ferrersP_ferrersQ_degree_cross_product`: the Casoratian DLMF 14.2.5.
 * `ferrersQ_reflection`: `𝖰^μ_ν` through `𝖯^μ_ν(±x)` (DLMF 14.9.10 with `μ ↦ -μ`).
 
 -/
@@ -190,7 +193,7 @@ theorem associated_gauge_shifts (μ : ℂ) {z : ℂ} (hz : z-1∈slitPlane) :
 /-- DLMF 14.10.1: for `-1 < x < 1`, `𝖯^{μ+2}_ν(x) + 2(μ+1) x (1-x²)^{-1/2} 𝖯^{μ+1}_ν(x) +
 (ν-μ)(ν+μ+1) 𝖯^μ_ν(x) = 0`. -/
 @[dlmf 14.10.E1]
-theorem ferrersP_recurrence_1 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersP_order_recurrence (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ferrersP ν (μ+2) x+2*(μ+1)*x*(1-x^2:ℂ)^(-1/2:ℂ)*ferrersP ν (μ+1)
         x+(ν-μ)*(ν+μ+1)*ferrersP ν μ x=0 := by
   have hs : 1+(x:ℂ)∈slitPlane := Or.inl (by simp; linarith [hx.1])
@@ -211,7 +214,7 @@ theorem ferrersP_recurrence_1 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1
 /-- DLMF 14.10.2: for `-1 < x < 1`, `(1-x²)^{1/2} 𝖯^{μ+1}_ν(x) - (ν-μ+1) 𝖯^μ_{ν+1}(x) + (ν+μ+1) x
 𝖯^μ_ν(x) = 0`. -/
 @[dlmf 14.10.E2]
-theorem ferrersP_recurrence_2 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersP_order_degree_recurrence (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     (1-x^2:ℂ)^(1/2:ℂ)*ferrersP ν (μ+1) x-(ν-μ+1)*ferrersP (ν+1) μ x+(ν+μ+1)*x*ferrersP ν μ x=0 := by
   have hs : 1+(x:ℂ)∈slitPlane := Or.inl (by simp; linarith [hx.1])
   have hw := mem_cutPlane_of_one_add hs
@@ -227,7 +230,7 @@ theorem ferrersP_recurrence_2 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1
 /-- DLMF 14.10.3: for `-1 < x < 1`, `(ν-μ+2) 𝖯^μ_{ν+2}(x) - (2ν+3) x 𝖯^μ_{ν+1}(x) + (ν+μ+1) 𝖯^μ_ν(x)
 = 0`. -/
 @[dlmf 14.10.E3]
-theorem ferrersP_recurrence_3 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersP_degree_recurrence (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     (ν-μ+2)*ferrersP (ν+2) μ x-(2*ν+3)*x*ferrersP (ν+1) μ x+(ν+μ+1)*ferrersP ν μ x=0 := by
   have hs : 1+(x:ℂ) ∈ slitPlane := Or.inl (by simp; linarith [hx.1])
   have hw := mem_cutPlane_of_one_add hs
@@ -242,7 +245,7 @@ theorem ferrersP_recurrence_3 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1
 
 /-- DLMF 14.10.5: for `-1 < x < 1`, `(1-x²) d𝖯^μ_ν(x)/dx = (ν+μ) 𝖯^μ_{ν-1}(x) - ν x 𝖯^μ_ν(x)`. -/
 @[dlmf 14.10.E5]
-theorem ferrersP_recurrence_5 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem deriv_ferrersP_recurrence_degree_sub_one (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     (1-x^2:ℂ)*deriv (ferrersP ν μ) x=(ν+μ)*ferrersP (ν-1) μ x-ν*x*ferrersP ν μ x := by
   have hs : 1+(x:ℂ) ∈ slitPlane := Or.inl (by simp; linarith [hx.1])
   have hw := mem_cutPlane_of_one_add hs
@@ -265,10 +268,10 @@ theorem ferrersP_recurrence_5 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1
 /-- DLMF 14.10.4: for `-1 < x < 1`, `(1-x²) d𝖯^μ_ν(x)/dx = (μ-ν-1) 𝖯^μ_{ν+1}(x) + (ν+1) x
 𝖯^μ_ν(x)`. -/
 @[dlmf 14.10.E4]
-theorem ferrersP_recurrence_4 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem deriv_ferrersP_recurrence_degree_add_one (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     (1-x^2:ℂ)*deriv (ferrersP ν μ) x=(μ-ν-1)*ferrersP (ν+1) μ x+(ν+1)*x*ferrersP ν μ x := by
-  have hd := ferrersP_recurrence_5 ν μ hx
-  have hr := ferrersP_recurrence_3 (ν-1) μ hx
+  have hd := deriv_ferrersP_recurrence_degree_sub_one ν μ hx
+  have hr := ferrersP_degree_recurrence (ν-1) μ hx
   rw [show ν-1+2=ν+1 by ring,show ν-1+1=ν by ring] at hr
   linear_combination hd+hr
 
@@ -280,13 +283,6 @@ regular parameters by continuity along `ν + i t`, `t → 0⁺`. -/
 /-- A non-real `ν+μ` is a regular parameter pair. -/
 theorem legendreQRegular_of_im_ne_zero {ν μ : ℂ} (h : (ν+μ).im ≠ 0) : LegendreQRegular ν μ := by
   intro n hn; apply h; rw [hn]; simp
-
-/-- A non-real `z` is not a zero of `sin (z π)`. -/
-theorem sin_mul_pi_ne_zero_of_im_ne_zero {z : ℂ} (h : z.im ≠ 0) : sin (z*π) ≠ 0 := by
-  intro h0
-  obtain ⟨k, hk⟩ := Complex.sin_eq_zero_iff.mp h0
-  have := mul_right_cancel₀ (ofReal_ne_zero.mpr Real.pi_ne_zero) hk
-  apply h; rw [this]; simp
 
 /-- Limits along `ν₀ + i t`: an identity valid for non-real `ν+μ` extends to a point of
 continuity. -/
@@ -410,7 +406,8 @@ theorem ferrersQ_reflection {ν μ : ℂ} (h : LegendreQRegular ν μ) {x : ℝ}
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [ferrersQ_even_odd, ferrersP_regular h hx, ferrersP_regular h (ferrers_neg_mem_Ioo hx),
       ferrersEven_neg,
-    ferrersOdd_neg, legendre_sin_two_mul_half, legendre_cos_two_mul_half]
+    ferrersOdd_neg, sin_mul_pi_eq_two_mul_sin_mul_cos_half,
+        cos_mul_pi_eq_two_mul_cos_half_sq_sub_one]
   generalize sin ((ν+μ)*π/2) = sb at pyth
   generalize cos ((ν+μ)*π/2) = cb at pyth
   field_simp
@@ -436,7 +433,8 @@ theorem ferrersQ_reflection_deriv {ν μ : ℂ} (h : LegendreQRegular ν μ) {x 
 /-- DLMF 14.10.1 for `𝖰`: when `ν+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `𝖰^{μ+2}_ν(x) + 2(μ+1) x
 (1-x²)^{-1/2} 𝖰^{μ+1}_ν(x) + (ν-μ)(ν+μ+1) 𝖰^μ_ν(x) = 0`. -/
 @[dlmf 14.10.E1]
-theorem ferrersQ_recurrence_1 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersQ_order_recurrence (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ)
+    1) :
     ferrersQ ν (μ+2) x+2*(μ+1)*x*(1-x^2:ℂ)^(-1/2:ℂ)*ferrersQ ν (μ+1)
         x+(ν-μ)*(ν+μ+1)*ferrersQ ν μ x=0 := by
   have h1 : LegendreQRegular ν (μ+1) := fun n hn => h (n+1) (by push_cast; linear_combination hn)
@@ -448,7 +446,7 @@ theorem ferrersQ_recurrence_1 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
       ((by fun_prop : Continuous fun ν : ℂ => (ν-μ)*(ν+μ+1)).continuousAt.mul
         (continuousAt_ferrersQ_degree h hx))
   intro ν hν
-  have hs := sin_mul_pi_ne_zero_of_im_ne_zero hν
+  have hs := Complex.sin_mul_pi_ne_zero_of_im_ne_zero hν
   have r0 := ferrersQ_reflection (legendreQRegular_of_im_ne_zero hν) hx
   have r1 := ferrersQ_reflection (μ := μ+1)
       (legendreQRegular_of_im_ne_zero (by simpa [← add_assoc] using hν)) hx
@@ -456,8 +454,8 @@ theorem ferrersQ_recurrence_1 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
       (legendreQRegular_of_im_ne_zero (by simpa [← add_assoc] using hν)) hx
   rw [show (ν+(μ+1))*π = (ν+μ)*π+π by ring, sin_add_pi, cos_add_pi] at r1
   rw [show (ν+(μ+2))*π = (ν+μ)*π+2*π by ring, sin_add_two_pi, cos_add_two_pi] at r2
-  have pa := ferrersP_recurrence_1 ν μ hx
-  have pb := ferrersP_recurrence_1 ν μ (ferrers_neg_mem_Ioo hx)
+  have pa := ferrersP_order_recurrence ν μ hx
+  have pb := ferrersP_order_recurrence ν μ (ferrers_neg_mem_Ioo hx)
   push_cast at pb
   rw [neg_sq] at pb
   have hk : (2/π*sin ((ν+μ)*π)) ≠ 0 := mul_ne_zero (div_ne_zero two_ne_zero
@@ -469,7 +467,8 @@ theorem ferrersQ_recurrence_1 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
 /-- DLMF 14.10.2 for `𝖰`: when `ν+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `(1-x²)^{1/2} 𝖰^{μ+1}_ν(x) -
 (ν-μ+1) 𝖰^μ_{ν+1}(x) + (ν+μ+1) x 𝖰^μ_ν(x) = 0`. -/
 @[dlmf 14.10.E2]
-theorem ferrersQ_recurrence_2 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersQ_order_degree_recurrence (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo
+    (-1:ℝ) 1) :
     (1-x^2:ℂ)^(1/2:ℂ)*ferrersQ ν (μ+1) x-(ν-μ+1)*ferrersQ (ν+1) μ x+(ν+μ+1)*x*ferrersQ ν μ x=0 := by
   have h1 : LegendreQRegular ν (μ+1) := fun n hn => h (n+1) (by push_cast; linear_combination hn)
   have h1' : LegendreQRegular (ν+1) μ := fun n hn => h (n+1) (by push_cast; linear_combination hn)
@@ -483,7 +482,7 @@ theorem ferrersQ_recurrence_2 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
       ((by fun_prop : Continuous fun ν : ℂ => (ν+μ+1)*x).continuousAt.mul
           (continuousAt_ferrersQ_degree h hx))
   intro ν hν
-  have hs := sin_mul_pi_ne_zero_of_im_ne_zero hν
+  have hs := Complex.sin_mul_pi_ne_zero_of_im_ne_zero hν
   have r0 := ferrersQ_reflection (legendreQRegular_of_im_ne_zero hν) hx
   have ra := ferrersQ_reflection (μ := μ+1)
       (legendreQRegular_of_im_ne_zero (by simpa [← add_assoc] using hν)) hx
@@ -491,8 +490,8 @@ theorem ferrersQ_recurrence_2 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
       (legendreQRegular_of_im_ne_zero (by simpa [add_right_comm] using hν)) hx
   rw [show (ν+(μ+1))*π = (ν+μ)*π+π by ring, sin_add_pi, cos_add_pi] at ra
   rw [show (ν+1+μ)*π = (ν+μ)*π+π by ring, sin_add_pi, cos_add_pi] at rb
-  have pa := ferrersP_recurrence_2 ν μ hx
-  have pb := ferrersP_recurrence_2 ν μ (ferrers_neg_mem_Ioo hx)
+  have pa := ferrersP_order_degree_recurrence ν μ hx
+  have pb := ferrersP_order_degree_recurrence ν μ (ferrers_neg_mem_Ioo hx)
   push_cast at pb
   rw [neg_sq] at pb
   have hk : (2/π*sin ((ν+μ)*π)) ≠ 0 := mul_ne_zero (div_ne_zero two_ne_zero
@@ -503,7 +502,8 @@ theorem ferrersQ_recurrence_2 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
 /-- DLMF 14.10.3 for `𝖰`: when `ν+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `(ν-μ+2) 𝖰^μ_{ν+2}(x) -
 (2ν+3) x 𝖰^μ_{ν+1}(x) + (ν+μ+1) 𝖰^μ_ν(x) = 0`. -/
 @[dlmf 14.10.E3]
-theorem ferrersQ_recurrence_3 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersQ_degree_recurrence (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ)
+    1) :
     (ν-μ+2)*ferrersQ (ν+2) μ x-(2*ν+3)*x*ferrersQ (ν+1) μ x+(ν+μ+1)*ferrersQ ν μ x=0 := by
   have h1 : LegendreQRegular (ν+1) μ := fun n hn => h (n+1) (by push_cast; linear_combination hn)
   have h2 : LegendreQRegular (ν+2) μ := fun n hn => h (n+2) (by push_cast; linear_combination hn)
@@ -519,7 +519,7 @@ theorem ferrersQ_recurrence_3 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
       ((by fun_prop : Continuous fun ν : ℂ => ν+μ+1).continuousAt.mul
           (continuousAt_ferrersQ_degree h hx))
   intro ν hν
-  have hs := sin_mul_pi_ne_zero_of_im_ne_zero hν
+  have hs := Complex.sin_mul_pi_ne_zero_of_im_ne_zero hν
   have r0 := ferrersQ_reflection (legendreQRegular_of_im_ne_zero hν) hx
   have r1 := ferrersQ_reflection (ν := ν+1)
       (legendreQRegular_of_im_ne_zero (by simpa [add_right_comm] using hν)) hx
@@ -527,8 +527,8 @@ theorem ferrersQ_recurrence_3 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
       (legendreQRegular_of_im_ne_zero (by simpa [add_right_comm] using hν)) hx
   rw [show (ν+1+μ)*π = (ν+μ)*π+π by ring, sin_add_pi, cos_add_pi] at r1
   rw [show (ν+2+μ)*π = (ν+μ)*π+2*π by ring, sin_add_two_pi, cos_add_two_pi] at r2
-  have pa := ferrersP_recurrence_3 ν μ hx
-  have pb := ferrersP_recurrence_3 ν μ (ferrers_neg_mem_Ioo hx)
+  have pa := ferrersP_degree_recurrence ν μ hx
+  have pb := ferrersP_degree_recurrence ν μ (ferrers_neg_mem_Ioo hx)
   push_cast at pb
   have hk : (2/π*sin ((ν+μ)*π)) ≠ 0 := mul_ne_zero (div_ne_zero two_ne_zero
     (ofReal_ne_zero.mpr Real.pi_ne_zero)) hs
@@ -538,7 +538,8 @@ theorem ferrersQ_recurrence_3 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
 /-- DLMF 14.10.4 for `𝖰`: when `ν+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `(1-x²) d𝖰^μ_ν(x)/dx =
 (μ-ν-1) 𝖰^μ_{ν+1}(x) + (ν+1) x 𝖰^μ_ν(x)`. -/
 @[dlmf 14.10.E4]
-theorem ferrersQ_recurrence_4 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem deriv_ferrersQ_recurrence_degree_add_one (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx :
+    x ∈ Ioo (-1:ℝ) 1) :
     (1-x^2:ℂ)*deriv (ferrersQ ν μ) x=(μ-ν-1)*ferrersQ (ν+1) μ x+(ν+1)*x*ferrersQ ν μ x := by
   have h1' : LegendreQRegular (ν+1) μ := fun n hn => h (n+1) (by push_cast; linear_combination hn)
   rw [← sub_eq_zero]
@@ -552,15 +553,15 @@ theorem ferrersQ_recurrence_4 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
       ((by fun_prop : Continuous fun ν : ℂ => (ν+1)*x).continuousAt.mul
           (continuousAt_ferrersQ_degree h hx)))
   intro ν hν
-  have hs := sin_mul_pi_ne_zero_of_im_ne_zero hν
+  have hs := Complex.sin_mul_pi_ne_zero_of_im_ne_zero hν
   have hr := legendreQRegular_of_im_ne_zero hν
   have r0 := ferrersQ_reflection hr hx
   have rd := ferrersQ_reflection_deriv hr hx
   have r1 := ferrersQ_reflection (ν := ν+1)
       (legendreQRegular_of_im_ne_zero (by simpa [add_right_comm] using hν)) hx
   rw [show (ν+1+μ)*π = (ν+μ)*π+π by ring, sin_add_pi, cos_add_pi] at r1
-  have pa := ferrersP_recurrence_4 ν μ hx
-  have pb := ferrersP_recurrence_4 ν μ (ferrers_neg_mem_Ioo hx)
+  have pa := deriv_ferrersP_recurrence_degree_add_one ν μ hx
+  have pb := deriv_ferrersP_recurrence_degree_add_one ν μ (ferrers_neg_mem_Ioo hx)
   push_cast at pb
   rw [neg_sq] at pb
   have hk : (2/π*sin ((ν+μ)*π)) ≠ 0 := mul_ne_zero (div_ne_zero two_ne_zero
@@ -571,7 +572,7 @@ theorem ferrersQ_recurrence_4 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : �
 /-- DLMF 14.10.5 for `𝖰`: when `ν-1+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `(1-x²) d𝖰^μ_ν(x)/dx =
 (ν+μ) 𝖰^μ_{ν-1}(x) - ν x 𝖰^μ_ν(x)`. -/
 @[dlmf 14.10.E5]
-theorem ferrersQ_recurrence_5 (ν μ : ℂ) (h : LegendreQRegular (ν-1) μ) {x : ℝ}
+theorem deriv_ferrersQ_recurrence_degree_sub_one (ν μ : ℂ) (h : LegendreQRegular (ν-1) μ) {x : ℝ}
     (hx : x ∈ Ioo (-1:ℝ) 1) :
     (1-x^2:ℂ)*deriv (ferrersQ ν μ) x=(ν+μ)*ferrersQ (ν-1) μ x-ν*x*ferrersQ ν μ x := by
   have h0 : LegendreQRegular ν μ := fun n hn => h (n+1) (by push_cast; linear_combination hn)
@@ -586,15 +587,15 @@ theorem ferrersQ_recurrence_5 (ν μ : ℂ) (h : LegendreQRegular (ν-1) μ) {x 
       ((by fun_prop : Continuous fun ν : ℂ => ν*x).continuousAt.mul
           (continuousAt_ferrersQ_degree h0 hx)))
   intro ν hν
-  have hs := sin_mul_pi_ne_zero_of_im_ne_zero hν
+  have hs := Complex.sin_mul_pi_ne_zero_of_im_ne_zero hν
   have hr := legendreQRegular_of_im_ne_zero hν
   have r0 := ferrersQ_reflection hr hx
   have rd := ferrersQ_reflection_deriv hr hx
   have r1 := ferrersQ_reflection (ν := ν-1)
       (legendreQRegular_of_im_ne_zero (by simpa [sub_add_eq_add_sub] using hν)) hx
   rw [show (ν-1+μ)*π = (ν+μ)*π-π by ring, sin_sub_pi, cos_sub_pi] at r1
-  have pa := ferrersP_recurrence_5 ν μ hx
-  have pb := ferrersP_recurrence_5 ν μ (ferrers_neg_mem_Ioo hx)
+  have pa := deriv_ferrersP_recurrence_degree_sub_one ν μ hx
+  have pb := deriv_ferrersP_recurrence_degree_sub_one ν μ (ferrers_neg_mem_Ioo hx)
   push_cast at pb
   rw [neg_sq] at pb
   have hk : (2/π*sin ((ν+μ)*π)) ≠ 0 := mul_ne_zero (div_ne_zero two_ne_zero
@@ -603,13 +604,14 @@ theorem ferrersQ_recurrence_5 (ν μ : ℂ) (h : LegendreQRegular (ν-1) μ) {x 
   linear_combination (1-x^2:ℂ)*rd + (ν+μ)*r1 + ν*x*r0 + cos ((ν+μ)*π)*pa + pb
 
 /-- The Casoratian identity away from the exceptional value `μ = ν+1`. -/
-theorem ferrers_wronskian_5_generic (ν μ : ℂ) (h : LegendreQRegular ν μ) (hd : ν-μ+1 ≠ 0) {x : ℝ}
+theorem ferrersP_ferrersQ_degree_cross_product_of_ne_zero (ν μ : ℂ) (h : LegendreQRegular ν μ) (hd :
+    ν-μ+1 ≠ 0) {x : ℝ}
     (hx : x ∈ Ioo (-1:ℝ) 1) :
     ferrersP (ν+1) μ x*ferrersQ ν μ x-ferrersP ν μ x*ferrersQ (ν+1) μ x=Gamma
         (ν+μ+1)/Gamma (ν-μ+2) := by
-  have hP := ferrersP_recurrence_4 ν μ hx
-  have hQ := ferrersQ_recurrence_4 ν μ h hx
-  have hW := ferrers_wronskian_4 ν μ h hx
+  have hP := deriv_ferrersP_recurrence_degree_add_one ν μ hx
+  have hQ := deriv_ferrersQ_recurrence_degree_add_one ν μ h hx
+  have hW := wronskian_ferrersP_ferrersQ ν μ h hx
   have hne := slitPlane_ne_zero (ferrers_one_sub_sq_mem_slitPlane hx)
   unfold ODE.wronskian at hW
   rw [show ν-μ+2 = (ν-μ+1)+1 by ring, Gamma_add_one _ hd]
@@ -627,12 +629,13 @@ theorem ferrers_wronskian_5_generic (ν μ : ℂ) (h : LegendreQRegular ν μ) (
 /-- DLMF 14.2.5: when `ν+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `𝖯^μ_{ν+1}(x) 𝖰^μ_ν(x) - 𝖯^μ_ν(x)
 𝖰^μ_{ν+1}(x) = Γ(ν+μ+1)/Γ(ν-μ+2)`. -/
 @[dlmf 14.2.E5]
-theorem ferrers_wronskian_5 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersP_ferrersQ_degree_cross_product (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x
+    ∈ Ioo (-1:ℝ) 1) :
     ferrersP (ν+1) μ x*ferrersQ ν μ x-ferrersP ν μ x*ferrersQ (ν+1) μ x=Gamma
         (ν+μ+1)/Gamma (ν-μ+2) := by
   by_cases hd : ν-μ+1 = 0
   swap
-  · exact ferrers_wronskian_5_generic ν μ h hd hx
+  · exact ferrersP_ferrersQ_degree_cross_product_of_ne_zero ν μ h hd hx
   have ht : ((1:ℂ)-x)/2 ∈ cutPlane := by
     rw [mem_cutPlane, show (1:ℂ) - (1-(x:ℂ))/2 = (((1+x)/2 : ℝ) : ℂ) by push_cast; ring]
     exact Or.inl (by simp only [ofReal_re]; linarith [hx.1])
@@ -664,7 +667,7 @@ theorem ferrers_wronskian_5 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ}
     have hdv : v-μ+1 ≠ 0 := by
       intro h0; apply hv; show v = ν; linear_combination h0 - hd
     simp only [G]
-    rw [ferrers_wronskian_5_generic v μ hreg hdv hx, div_eq_mul_inv, sub_self]
+    rw [ferrersP_ferrersQ_degree_cross_product_of_ne_zero v μ hreg hdv hx, div_eq_mul_inv, sub_self]
   have h0 : G ν = 0 := tendsto_nhds_unique (hGc.tendsto.mono_left nhdsWithin_le_nhds)
     (tendsto_const_nhds.congr' hev.symm)
   simp only [G] at h0

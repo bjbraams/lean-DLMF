@@ -111,7 +111,7 @@ theorem ExteriorIntegral.cpow_sqrtSqSubOne_cosh {z : ℂ} (hz : z-1 ∈ slitPlan
         simp only [hB, sub_im, one_im, zero_sub, pow_two, mul_im, ofReal_re, ofReal_im]
         ring
       rcases lt_or_eq_of_le h with h' | h'
-      · refine ExteriorIntegral.cpow_mul_of_im (recip_mem_slitPlane' hζs) hB0 (Or.inr ?_) p
+      · refine ExteriorIntegral.cpow_mul_of_im (Complex.inv_mem_slitPlane hζs) hB0 (Or.inr ?_) p
         rw [inv_im, hBim]
         have hn := normSq_pos.mpr hζ0
         have : -ζ.im / normSq ζ * -(ExteriorIntegral.halfAngle t * (2 * ζ.re * ζ.im)) =
@@ -280,7 +280,7 @@ theorem ExteriorIntegral.olverQ_eq_zetaForm (ν μ : ℂ) (hc : ∀ k : ℕ, ν 
   have h2 : ((2 : ℝ) : ℂ) ∈ D := by show ((2 : ℝ) : ℂ) - 1 ∈ slitPlane; norm_num
   refine (olverQ_analytic ν μ).eqOn_of_preconnected_of_frequently_eq
     (fun w hw => ExteriorIntegral.zetaForm_analyticAt ν μ hw)
-        isPreconnected_sub_one_mem_slitPlane h2 ?_ hz
+        Complex.isPreconnected_setOf_sub_one_mem_slitPlane h2 ?_ hz
   have ht := Complex.tendsto_ofReal_nhdsNE 2
   apply ht.frequently
   apply Eventually.frequently
@@ -651,7 +651,8 @@ theorem associatedP_cosh_integral {ν μ : ℂ} (h : 0 < (μ-ν).re) (hconv : -1
       associatedP ν (-μ) x by
     rw [hv] at hlim; exact hlim
   have hx0 : 0 < x := by linarith
-  rw [associated_hypergeometric_18 ν μ (LaplaceIntegrals.one_lt_mem hx) (by simp; linarith),
+  rw [associatedP_neg_order_eq_hypergeometric_one_sub_inv_sq ν μ (LaplaceIntegrals.one_lt_mem hx)
+      (by simp; linarith),
     OrthogonalityIntegrals.legendreBranchPower_real μ hx]
   exact ExteriorIntegral.cosh_value ν μ _ _ hq0 hx0 ha h hμ
 

@@ -58,7 +58,7 @@ theorem intervalIntegral_digamma {x : ℝ} (hx : 0 < x) :
     ∫ t in (1 : ℝ)..x, digamma t = log (Gamma x) := by
   have h1 : (0 : ℝ) < 1 := one_pos
   have hderiv : ∀ t ∈ uIcc (1 : ℝ) x, HasDerivAt (fun y : ℝ => log (Gamma y)) (digamma t) t :=
-    fun t ht => hasDerivAt_log_Gamma (uIcc_subset_Ioi h1 hx ht)
+    fun t ht => hasDerivAt_log_Gamma (ne_neg_natCast_of_pos (uIcc_subset_Ioi h1 hx ht))
   simpa [Gamma_one, log_one] using
     integral_eq_sub_of_hasDerivAt hderiv (intervalIntegrable_digamma h1 hx)
 

@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bailey
+public import DLMF.QSeries.BaileyIdentities
 import DLMF.QSeries.Basic.PochhammerProperties
 import Mathlib.Analysis.RCLike.Lemmas
 import Mathlib.Analysis.InnerProductSpace.Basic
@@ -15,7 +15,7 @@ import Mathlib.Topology.GDelta.MetrizableSpace
 # Bailey transforms and pairs (DLMF §17.12)
 
 The finite Bailey-pair definition, Bailey's lemma, its infinite limiting form and Watson's
-transformation are available through `DLMF.Bailey`. This file adds the general double-series
+transformation are available through `DLMF.QSeries.Bailey`. This file adds the general double-series
 Bailey transform, Bailey chains and the Rogers–Ramanujan Bailey pair.
 
 ## Main definitions
@@ -100,7 +100,7 @@ including the denominators in the Bailey-pair relation, is required to be nonzer
 @[expose,
   dlmf 17.12]
 def IsBaileyChain (a q : ℂ) (α β : ℕ → ℕ → ℂ) : Prop :=
-  (∀ k : ℕ, DLMF.Bailey.IsBaileyPair a q (α k) (β k)) ∧
+  (∀ k : ℕ, DLMF.QSeries.Bailey.IsBaileyPair a q (α k) (β k)) ∧
   (∀ n : ℕ, DLMF.QSeries.qPochhammer q q n ≠ 0) ∧
   (∀ n : ℕ, DLMF.QSeries.qPochhammer (a*q) q n ≠ 0) ∧
   ∃ ρ1 ρ2 : ℕ → ℂ, ∀ k : ℕ,
@@ -125,7 +125,7 @@ def IsBaileyChain (a q : ℂ) (α β : ℕ → ℕ → ℂ) : Prop :=
 
 /-- The defining condition of `IsBaileyChain`. -/
 theorem isBaileyChain_iff (a q : ℂ) (α β : ℕ → ℕ → ℂ) :
-    IsBaileyChain a q α β ↔ (∀ k : ℕ, DLMF.Bailey.IsBaileyPair a q (α k) (β k)) ∧
+    IsBaileyChain a q α β ↔ (∀ k : ℕ, DLMF.QSeries.Bailey.IsBaileyPair a q (α k) (β k)) ∧
       (∀ n : ℕ, DLMF.QSeries.qPochhammer q q n ≠ 0) ∧
       (∀ n : ℕ, DLMF.QSeries.qPochhammer (a*q) q n ≠ 0) ∧
       ∃ ρ1 ρ2 : ℕ → ℂ, ∀ k : ℕ,
@@ -178,20 +178,20 @@ The removable specialization `a=1` is deliberately not identified with `0/0`. -/
 theorem isBaileyPair_rogersBailey {a q : ℂ} (ha : a ≠ 1)
     (hqq : ∀ n : ℕ, DLMF.QSeries.qPochhammer q q n ≠ 0)
     (haq : ∀ n : ℕ, DLMF.QSeries.qPochhammer (a * q) q n ≠ 0) :
-    DLMF.Bailey.IsBaileyPair a q (rogersBaileyAlpha a q) (rogersBaileyBeta q) := by
+    DLMF.QSeries.Bailey.IsBaileyPair a q (rogersBaileyAlpha a q) (rogersBaileyBeta q) := by
   intro n
-  have h := DLMF.Bailey.bailey_limit_relation (a := a) (q := q) (n := n)
-    (α := DLMF.Bailey.unitAlpha a q) (β := fun k => if k = 0 then 1 else 0)
-    (fun k _ => DLMF.Bailey.unit_pair a q k (fun m _ => hqq m) (haq _))
+  have h := DLMF.QSeries.Bailey.bailey_limit_relation (a := a) (q := q) (n := n)
+    (α := DLMF.QSeries.Bailey.unitAlpha a q) (β := fun k => if k = 0 then 1 else 0)
+    (fun k _ => DLMF.QSeries.Bailey.unit_pair a q k (fun m _ => hqq m) (haq _))
     (fun m _ => hqq m) (haq _)
   rw [Finset.sum_eq_single 0 (fun k _ hk => by simp [hk]) (by simp)] at h
   simp only [pow_zero, mul_one, ↓reduceIte, Nat.sub_zero, mul_zero, one_div] at h
   rw [rogersBaileyBeta, h]
   refine sum_congr rfl fun k _ => ?_
   have h1a : (1 - a) ≠ 0 := sub_ne_zero.mpr (Ne.symm ha)
-  have hD := DLMF.Bailey.qPochhammer_mul_one_sub_pow a q k
-  rw [rogersBaileyAlpha, DLMF.Bailey.unitAlpha]
-  have e : qPochhammer a q k * (1 - a * q ^ (2 * k)) / (1 - a) = DLMF.Bailey.unitD a q k := by
+  have hD := DLMF.QSeries.Bailey.qPochhammer_mul_one_sub_pow a q k
+  rw [rogersBaileyAlpha, DLMF.QSeries.Bailey.unitAlpha]
+  have e : qPochhammer a q k * (1 - a * q ^ (2 * k)) / (1 - a) = DLMF.QSeries.Bailey.unitD a q k := by
     rw [hD]; field_simp
   rw [← e, pow_add]
   field_simp

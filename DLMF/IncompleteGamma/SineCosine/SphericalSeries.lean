@@ -28,10 +28,12 @@ auxiliary functions `f(a,z)`, `g(a,z)` of the generalized sine and cosine integr
 
 ## Main results
 
-* `genTrigAuxF_laplace_integral`, `genTrigAuxG_laplace_integral`: DLMF 8.21.24 and 8.21.25.
+* `generalizedSinIntegralAuxiliaryF_laplace_integral`,
+  `generalizedSinIntegralAuxiliaryG_laplace_integral`: DLMF 8.21.24 and 8.21.25.
 * `upperIncompleteGammaOnLog_logSector_asymptotic`: the expansion of `e^{e^w} Γ(a, e^w)` on the
   logarithmic sector `|im w| ≤ 3π/2 - δ`.
-* `genTrigAuxF_sector_asymptotic`, `genTrigAuxG_sector_asymptotic`: the asymptotic expansions
+* `generalizedSinIntegralAuxiliaryF_sector_asymptotic`,
+  `generalizedSinIntegralAuxiliaryG_sector_asymptotic`: the asymptotic expansions
   DLMF 8.21.26 and 8.21.27 on `|ph z| ≤ π - δ`.
 -/
 
@@ -291,9 +293,12 @@ theorem GeneralizedTrigSphericalSeries.I_cpow (a : ℂ) : I^(a-1) = -(exp (π*I*
 /-- The Laplace representations DLMF 8.21.24–8.21.25 together: for `Re z > 0`,
 `f(a, z) = (z^a/2) ∫₀^∞ ((1+it)^{a-1} + (1-it)^{a-1}) e^{-zt} dt` and
 `g(a, z) = (z^a/(2i)) ∫₀^∞ ((1-it)^{a-1} - (1+it)^{a-1}) e^{-zt} dt`. -/
-lemma GeneralizedTrigSphericalSeries.genTrigAux_laplace (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
-    genTrigAuxF a z=z^a/2*(∫ t : ℝ in Ioi 0, ((1+I*t)^(a-1)+(1-I*t)^(a-1))*exp (-z*t)) ∧
-    genTrigAuxG a z=z^a/(2*I)*(∫ t : ℝ in Ioi 0, ((1-I*t)^(a-1)-(1+I*t)^(a-1))*exp (-z*t)) := by
+lemma GeneralizedTrigSphericalSeries.generalizedSinIntegralAuxiliary_laplace (a : ℂ) {z : ℂ} (hz : 0
+    < z.re) :
+    generalizedSinIntegralAuxiliaryF a z=z^a/2*(∫ t : ℝ in Ioi 0, ((1+I*t)^(a-1)+(1-I*t)^(a-1))*exp
+        (-z*t)) ∧
+    generalizedSinIntegralAuxiliaryG a z=z^a/(2*I)*(∫ t : ℝ in Ioi 0,
+        ((1-I*t)^(a-1)-(1+I*t)^(a-1))*exp (-z*t)) := by
   obtain ⟨hS, hC⟩ := GeneralizedTrigSphericalSeries.trigTail_rotate a hz
   have K1 := GeneralizedTrigSphericalSeries.upperIncompleteGamma_rotate (c := I) (Or.inl rfl) a hz
   have K2 := GeneralizedTrigSphericalSeries.upperIncompleteGamma_rotate (c := -I) (Or.inr rfl) a hz
@@ -333,26 +338,28 @@ lemma GeneralizedTrigSphericalSeries.genTrigAux_laplace (a : ℂ) {z : ℂ} (hz 
   have hE0 := Complex.exp_ne_zero (π*I*a/2)
   have hW0 := Complex.exp_ne_zero (I*z)
   constructor
-  · rw [genTrigAuxF, hS, hC, K1, K2, hcos', hsin', e1, e2]
+  · rw [generalizedSinIntegralAuxiliaryF, hS, hC, K1, K2, hcos', hsin', e1, e2]
     field_simp
     ring_nf; rw [I_sq]; ring
-  · rw [genTrigAuxG, hS, hC, K1, K2, hcos', hsin', e1, e2]
+  · rw [generalizedSinIntegralAuxiliaryG, hS, hC, K1, K2, hcos', hsin', e1, e2]
     field_simp
     ring_nf; rw [I_sq]; ring
 
 /-- DLMF 8.21.24: for `Re z > 0`,
 `f(a, z) = (z^a/2) ∫₀^∞ ((1+it)^{a-1} + (1-it)^{a-1}) e^{-zt} dt`. -/
 @[dlmf 8.21.E24]
-theorem genTrigAuxF_laplace_integral (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
-    genTrigAuxF a z=z^a/2*(∫ t : ℝ in Ioi 0, ((1+I*t)^(a-1)+(1-I*t)^(a-1))*exp (-z*t)) :=
-  (GeneralizedTrigSphericalSeries.genTrigAux_laplace a hz).1
+theorem generalizedSinIntegralAuxiliaryF_laplace_integral (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
+    generalizedSinIntegralAuxiliaryF a z=z^a/2*(∫ t : ℝ in Ioi 0, ((1+I*t)^(a-1)+(1-I*t)^(a-1))*exp
+        (-z*t)) :=
+  (GeneralizedTrigSphericalSeries.generalizedSinIntegralAuxiliary_laplace a hz).1
 
 /-- DLMF 8.21.25: for `Re z > 0`,
 `g(a, z) = (z^a/(2i)) ∫₀^∞ ((1-it)^{a-1} - (1+it)^{a-1}) e^{-zt} dt`. -/
 @[dlmf 8.21.E25]
-theorem genTrigAuxG_laplace_integral (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
-    genTrigAuxG a z=z^a/(2*I)*(∫ t : ℝ in Ioi 0, ((1-I*t)^(a-1)-(1+I*t)^(a-1))*exp (-z*t)) :=
-  (GeneralizedTrigSphericalSeries.genTrigAux_laplace a hz).2
+theorem generalizedSinIntegralAuxiliaryG_laplace_integral (a : ℂ) {z : ℂ} (hz : 0 < z.re) :
+    generalizedSinIntegralAuxiliaryG a z=z^a/(2*I)*(∫ t : ℝ in Ioi 0,
+        ((1-I*t)^(a-1)-(1+I*t)^(a-1))*exp (-z*t)) :=
+  (GeneralizedTrigSphericalSeries.generalizedSinIntegralAuxiliary_laplace a hz).2
 
 /-- `e^{e^w} Γ(a, e^w) ~ ∑ (-1)^k (1-a)_k e^{(a-1-k) w}` on the logarithmic sector
 `|im w| ≤ 3π/2 - δ` (DLMF 8.11.2 continued to the logarithmic plane). -/
@@ -440,12 +447,14 @@ theorem exp_neg_sign_mul_pi_div_two_mul_I_pow {s : ℝ} (hs : s = 1 ∨ s = -1) 
   push_cast; ring
 
 /-- The auxiliary functions in terms of the two exponential pieces. -/
-lemma genTrigAux_eq_pieces (a z : ℂ) :
-    genTrigAuxF a z = (exp (-(((-1:ℝ) : ℂ)*π*I*a/2)) * (exp (((-1:ℝ) : ℂ)*I*z) *
+lemma generalizedSinIntegralAuxiliary_eq_pieces (a z : ℂ) :
+    generalizedSinIntegralAuxiliaryF a z = (exp (-(((-1:ℝ) : ℂ)*π*I*a/2)) * (exp (((-1:ℝ) : ℂ)*I*z)
+        *
         upperIncompleteGammaOnLog a (log z + ((-1:ℝ) : ℂ)*π*I/2)) -
       exp (-(((1:ℝ) : ℂ)*π*I*a/2)) * (exp (((1:ℝ) : ℂ)*I*z) *
         upperIncompleteGammaOnLog a (log z + ((1:ℝ) : ℂ)*π*I/2))) / (2*I) ∧
-    genTrigAuxG a z = (exp (-(((-1:ℝ) : ℂ)*π*I*a/2)) * (exp (((-1:ℝ) : ℂ)*I*z) *
+    generalizedSinIntegralAuxiliaryG a z = (exp (-(((-1:ℝ) : ℂ)*π*I*a/2)) * (exp (((-1:ℝ) : ℂ)*I*z)
+        *
         upperIncompleteGammaOnLog a (log z + ((-1:ℝ) : ℂ)*π*I/2)) +
       exp (-(((1:ℝ) : ℂ)*π*I*a/2)) * (exp (((1:ℝ) : ℂ)*I*z) *
         upperIncompleteGammaOnLog a (log z + ((1:ℝ) : ℂ)*π*I/2))) / 2 := by
@@ -456,7 +465,8 @@ lemma genTrigAux_eq_pieces (a z : ℂ) :
   have e5 : exp (((-1:ℝ) : ℂ)*I*z) = exp (-z*I) := by congr 1; push_cast; ring
   have e6 : exp (((1:ℝ) : ℂ)*I*z) = exp (z*I) := by congr 1; push_cast; ring
   rw [e1, e2, e3, e4, e5, e6]
-  simp only [genTrigAuxF, genTrigAuxG, genSinIntTail, genCosIntTail, genSinIntTailOnLog,
+  simp only [generalizedSinIntegralAuxiliaryF, generalizedSinIntegralAuxiliaryG, genSinIntTail,
+      genCosIntTail, genSinIntTailOnLog,
     genCosIntTailOnLog, Complex.cos, Complex.sin]
   set X := upperIncompleteGammaOnLog a (log z - π*I/2)
   set Y := upperIncompleteGammaOnLog a (log z + π*I/2)
@@ -475,18 +485,20 @@ lemma genTrigAux_eq_pieces (a z : ℂ) :
 /-- DLMF 8.21.26: as `z → ∞` in `|ph z| ≤ π - δ`,
 `f(a, z) ∼ ∑_k (-1)^k (1-a)_{2k} z^{a-1-2k}`. -/
 @[dlmf 8.21.E26]
-theorem genTrigAuxF_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < π) :
+theorem generalizedSinIntegralAuxiliaryF_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ <
+    π) :
     HasAsymptoticExpansion (sector (π-δ)) (fun k z => z^(a-1-2*k-0))
-        (fun k => (-1 : ℂ)^k*pochhammer (1-a) (2*k+0)) (genTrigAuxF a) := by
+        (fun k => (-1 : ℂ)^k*pochhammer (1-a) (2*k+0)) (generalizedSinIntegralAuxiliaryF a) := by
   have hm := upperIncompleteGamma_rotated_piece_asymptotic a (s := -1) (Or.inr rfl) hδ hδ1
   have hp := upperIncompleteGamma_rotated_piece_asymptotic a (s := 1) (Or.inl rfl) hδ hδ1
   have h := (hm.sub hp).const_smul (1 / (2 * I))
   have hf : ((1 / (2 * I)) • ((fun z => exp (-(((-1:ℝ) : ℂ)*π*I*a/2)) * (exp (((-1:ℝ) : ℂ)*I*z) *
         upperIncompleteGammaOnLog a (log z + ((-1:ℝ) : ℂ)*π*I/2))) -
       (fun z => exp (-(((1:ℝ) : ℂ)*π*I*a/2)) * (exp (((1:ℝ) : ℂ)*I*z) *
-        upperIncompleteGammaOnLog a (log z + ((1:ℝ) : ℂ)*π*I/2))))) = genTrigAuxF a := by
+        upperIncompleteGammaOnLog a (log z + ((1:ℝ) : ℂ)*π*I/2))))) =
+            generalizedSinIntegralAuxiliaryF a := by
     funext z
-    rw [(genTrigAux_eq_pieces a z).1]
+    rw [(generalizedSinIntegralAuxiliary_eq_pieces a z).1]
     simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     ring
   rw [hf] at h
@@ -514,18 +526,20 @@ theorem genTrigAuxF_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδ1 
 /-- DLMF 8.21.27: as `z → ∞` in `|ph z| ≤ π - δ`,
 `g(a, z) ∼ ∑_k (-1)^k (1-a)_{2k+1} z^{a-2-2k}`. -/
 @[dlmf 8.21.E27]
-theorem genTrigAuxG_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < π) :
+theorem generalizedSinIntegralAuxiliaryG_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ <
+    π) :
     HasAsymptoticExpansion (sector (π-δ)) (fun k z => z^(a-1-2*k-1))
-        (fun k => (-1 : ℂ)^k*pochhammer (1-a) (2*k+1)) (genTrigAuxG a) := by
+        (fun k => (-1 : ℂ)^k*pochhammer (1-a) (2*k+1)) (generalizedSinIntegralAuxiliaryG a) := by
   have hm := upperIncompleteGamma_rotated_piece_asymptotic a (s := -1) (Or.inr rfl) hδ hδ1
   have hp := upperIncompleteGamma_rotated_piece_asymptotic a (s := 1) (Or.inl rfl) hδ hδ1
   have h := (hm.add hp).const_smul (1 / 2 : ℂ)
   have hf : ((1 / 2 : ℂ) • ((fun z => exp (-(((-1:ℝ) : ℂ)*π*I*a/2)) * (exp (((-1:ℝ) : ℂ)*I*z) *
         upperIncompleteGammaOnLog a (log z + ((-1:ℝ) : ℂ)*π*I/2))) +
       (fun z => exp (-(((1:ℝ) : ℂ)*π*I*a/2)) * (exp (((1:ℝ) : ℂ)*I*z) *
-        upperIncompleteGammaOnLog a (log z + ((1:ℝ) : ℂ)*π*I/2))))) = genTrigAuxG a := by
+        upperIncompleteGammaOnLog a (log z + ((1:ℝ) : ℂ)*π*I/2))))) =
+            generalizedSinIntegralAuxiliaryG a := by
     funext z
-    rw [(genTrigAux_eq_pieces a z).2]
+    rw [(generalizedSinIntegralAuxiliary_eq_pieces a z).2]
     simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
     ring
   rw [hf] at h

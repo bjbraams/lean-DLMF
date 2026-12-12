@@ -9,6 +9,10 @@ public import DLMF.Heun.Basic.Definitions
 public import DLMFMathlib.Analysis.ODE.Singularities
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import DLMFMathlib.Analysis.ODE.FuchsianSingularities
+import DLMFMathlib.Analysis.ODE.SecondOrderClassification
+import DLMFMathlib.Analysis.Complex.CpowLogDeriv
+import DLMFMathlib.Analysis.Calculus.Deriv.LinearCombination
 
 /-!
 # Heun's equation and its automorphisms (DLMF §31.2)
@@ -104,23 +108,7 @@ theorem isLinearODE2On_comp {p r P R φ φ₁ φ₂ H : ℂ → ℂ} {U V : Set 
   simp only [Function.comp_apply]
   linear_combination deriv H (φ z) * this
 
-/-- Derivative of a principal power in the form `(b^s)' = (s b'/b) b^s`. -/
-theorem hasDerivAt_cpow_comp {b : ℂ → ℂ} {b' s z : ℂ} (hb : HasDerivAt b b' z)
-    (hs : b z ∈ slitPlane) :
-    HasDerivAt (fun z => b z ^ s) (s * b' / b z * b z ^ s) z := by
-  have h0 : b z ≠ 0 := slitPlane_ne_zero hs
-  convert hb.cpow_const (c := s) hs using 1
-  rw [cpow_sub _ _ h0, cpow_one]
-  field_simp
-
 variable {a q α β γ δ ε : ℂ}
-
-/-- Derivative of `k/(z - c)`. -/
-theorem hasDerivAt_const_div_sub (k c z : ℂ) (h : z - c ≠ 0) :
-    HasDerivAt (fun z => k / (z - c)) (-k / (z - c) ^ 2) z := by
-  convert (((hasDerivAt_id z).sub_const c).inv h).const_mul k using 1
-  · ext; simp [div_eq_mul_inv]
-  · simp; ring
 
 /-- DLMF 31.10.4 and 31.2.1: away from the singular points, Heun's equation is
 `𝒟_z w = q w` for Heun's operator `𝒟_z`. -/
@@ -152,64 +140,6 @@ theorem isHeunSolutionOn_iff_heunOperator {w : ℂ → ℂ} {s : Set ℂ}
     linear_combination (-1 : ℂ) * he
 
 /-! ### Singularities and exponents (§31.2(i)) -/
-
-/-- At most regular point of a second-order equation from analytic extensions of
-`(z - z₀)² c₀` and `(z - z₀) c₁`. -/
-theorem linearODEAtMostRegularAt_two {c₀ c₁ g₀ g₁ : ℂ → ℂ} {z₀ : ℂ} (hg₀ : AnalyticAt ℂ g₀ z₀)
-    (hg₁ : AnalyticAt ℂ g₁ z₀) (h₀ : ∀ z, z ≠ z₀ → (z - z₀) ^ 2 * c₀ z = g₀ z)
-    (h₁ : ∀ z, z ≠ z₀ → (z - z₀) * c₁ z = g₁ z) :
-    Complex.LinearODEAtMostRegularAt ![c₀, c₁] z₀ := by
-  intro j
-  fin_cases j
-  · exact ⟨g₀, hg₀, eventually_nhdsWithin_of_forall fun z hz => by simpa using h₀ z hz⟩
-  · exact ⟨g₁, hg₁, eventually_nhdsWithin_of_forall fun z hz => by simpa using h₁ z hz⟩
-
-/-- Ordinary point of a second-order equation with analytic coefficients. -/
-theorem linearODEOrdinaryAt_two {c₀ c₁ : ℂ → ℂ} {z₀ : ℂ} (h₀ : AnalyticAt ℂ c₀ z₀)
-    (h₁ : AnalyticAt ℂ c₁ z₀) : Complex.LinearODEOrdinaryAt ![c₀, c₁] z₀ := by
-  intro j
-  fin_cases j
-  · exact ⟨c₀, h₀, by simp⟩
-  · exact ⟨c₁, h₁, by simp⟩
-
-/-- Raw coefficients of a second-order equation after `z = 1/u`. -/
-private lemma linearODEReciprocalRaw_two (c₀ c₁ : ℂ → ℂ) {u : ℂ} (hu : u ≠ 0) :
-    Complex.linearODEReciprocalRaw ![c₀, c₁] 0 u = c₀ u⁻¹ ∧
-    Complex.linearODEReciprocalRaw ![c₀, c₁] 1 u = 2 * u ^ 3 - u ^ 2 * c₁ u⁻¹ ∧
-    Complex.linearODEReciprocalRaw ![c₀, c₁] 2 u = u ^ 4 := by
-  have hz : u⁻¹ ≠ 0 := inv_ne_zero hu
-  have d1 : deriv (fun z : ℂ => z⁻¹ - u) = fun z => -(z ^ 2)⁻¹ := by
-    funext z; rw [deriv_sub_const, deriv_inv]
-  have d1' : HasDerivAt (fun z : ℂ => -(z ^ 2)⁻¹) (2 * u ^ 3) u⁻¹ := by
-    have h := ((hasDerivAt_pow 2 u⁻¹).inv (pow_ne_zero 2 hz)).neg
-    convert h using 1
-    simp only [inv_pow, Nat.cast_ofNat]
-    field_simp
-    simp
-  have e2 : deriv (fun z : ℂ => (z⁻¹ - u) ^ 2 / 2) =ᶠ[𝓝 u⁻¹]
-      fun z => -((z⁻¹ - u) * (z ^ 2)⁻¹) := by
-    filter_upwards [isOpen_ne.mem_nhds hz] with z hz'
-    have h := (((hasDerivAt_inv hz').sub_const u).pow 2).div_const 2
-    refine h.deriv.trans ?_
-    norm_num
-    ring
-  have d2 : HasDerivAt (fun z : ℂ => -((z⁻¹ - u) * (z ^ 2)⁻¹)) (u ^ 4) u⁻¹ := by
-    have h := (((hasDerivAt_inv hz).sub_const u).mul
-      ((hasDerivAt_pow 2 u⁻¹).inv (pow_ne_zero 2 hz))).neg
-    convert h using 1
-    simp only [Pi.inv_apply, inv_pow, Nat.cast_ofNat, inv_inv]
-    field_simp
-    ring
-  simp only [Complex.linearODEReciprocalRaw, Complex.linearODEValue, Fin.sum_univ_two]
-  refine ⟨?_, ?_, ?_⟩
-  · simp [iteratedDeriv_succ]
-  · simp only [Nat.factorial_one, Nat.cast_one, div_one, pow_one, iteratedDeriv_succ,
-      iteratedDeriv_zero, d1, d1'.deriv, Fin.val_zero, Fin.val_one]
-    simp [inv_inv]
-    ring
-  · simp only [Nat.factorial_two, Nat.cast_ofNat, iteratedDeriv_succ, iteratedDeriv_zero,
-      Fin.val_zero, Fin.val_one, e2.deriv_eq, d2.deriv, e2.eq_of_nhds]
-    simp [inv_inv]
 
 /-- DLMF §31.2(i): for `a ∉ {0, 1}` Heun's equation has at most regular singular points at
 `0, 1, a` and `∞` and no other singular points (degenerate parameter values can make a
@@ -307,7 +237,7 @@ theorem heun_singularities (ha0 : a ≠ 0) (ha1 : a ≠ 1) :
     · refine ⟨fun u => (α * β - q * u) / ((1 - u) * (1 - a * u)),
         by fun_prop (disch := norm_num), ?_⟩
       filter_upwards [hev] with u ⟨hu0, hu1, hua⟩
-      obtain ⟨r0, -, r2⟩ := linearODEReciprocalRaw_two (heunCoeffR a q α β) (heunCoeffP a γ δ ε) hu0
+      obtain ⟨r0, -, r2⟩ := linearODEReciprocalRaw_two (heunCoeffP a γ δ ε) (heunCoeffR a q α β) hu0
       have e1 : 1 - u ≠ 0 := sub_ne_zero.2 (Ne.symm hu1)
       have e2 : 1 - a * u ≠ 0 := fun h =>
         hua (eq_inv_of_mul_eq_one_left (by linear_combination -h))
@@ -323,7 +253,7 @@ theorem heun_singularities (ha0 : a ≠ 0) (ha1 : a ≠ 1) :
     · refine ⟨fun u => 2 - (γ + δ / (1 - u) + ε / (1 - a * u)),
         by fun_prop (disch := norm_num), ?_⟩
       filter_upwards [hev] with u ⟨hu0, hu1, hua⟩
-      obtain ⟨-, r1, r2⟩ := linearODEReciprocalRaw_two (heunCoeffR a q α β) (heunCoeffP a γ δ ε) hu0
+      obtain ⟨-, r1, r2⟩ := linearODEReciprocalRaw_two (heunCoeffP a γ δ ε) (heunCoeffR a q α β) hu0
       have e1 : 1 - u ≠ 0 := sub_ne_zero.2 (Ne.symm hu1)
       have e2 : 1 - a * u ≠ 0 := fun h =>
         hua (eq_inv_of_mul_eq_one_left (by linear_combination -h))
@@ -512,9 +442,9 @@ theorem heun_normalForm (ha0 : a ≠ 0) (ha1 : a ≠ 1) (hF : α + β + 1 = γ +
       (by simp [cpow_eq_zero_iff, h1])) (by simp [cpow_eq_zero_iff, ha])
   have hgd : ∀ z ∈ U, HasDerivAt g (L z * g z) z := fun z hz => by
     obtain ⟨h0, h1, ha⟩ := hne z hz
-    have d1 := hasDerivAt_cpow_comp (s := -γ / 2) (hasDerivAt_id' z) (hUs z hz).1
-    have d2 := hasDerivAt_cpow_comp (s := -δ / 2) ((hasDerivAt_id' z).sub_const 1) (hUs z hz).2.1
-    have d3 := hasDerivAt_cpow_comp (s := -ε / 2) ((hasDerivAt_id' z).sub_const a) (hUs z hz).2.2
+    have d1 := HasDerivAt.cpow_const_logDeriv (s := -γ / 2) (hasDerivAt_id' z) (hUs z hz).1
+    have d2 := ((hasDerivAt_id' z).sub_const 1).cpow_const_logDeriv (s := -δ / 2) (hUs z hz).2.1
+    have d3 := ((hasDerivAt_id' z).sub_const a).cpow_const_logDeriv (s := -ε / 2) (hUs z hz).2.2
     convert (d1.mul d2).mul d3 using 1
     simp only [hL, hg, Pi.mul_apply]
     ring
@@ -611,7 +541,7 @@ theorem heun_fHomotopic_zero (hF : α + β + 1 = γ + δ + ε) {U : Set ℂ} (hU
   subst hε
   refine isLinearODE2On_gauge_mul (L := fun z => (1 - γ) / z) (L' := fun z => -(1 - γ) / z ^ 2)
     hU (fun z hz => ?_) (fun z hz => ?_) (fun z hz => ?_) (fun z hz => ?_) hw₁
-  · simpa using hasDerivAt_cpow_comp (s := 1 - γ) (hasDerivAt_id z) (hUs z hz).1
+  · simpa using HasDerivAt.cpow_const_logDeriv (s := 1 - γ) (hasDerivAt_id z) (hUs z hz).1
   · have h0 : z ≠ 0 := slitPlane_ne_zero (hUs z hz).1
     convert ((hasDerivAt_id z).inv h0).const_mul (1 - γ) using 1
     · ext; simp [div_eq_mul_inv]
@@ -641,7 +571,7 @@ theorem heun_fHomotopic_one (hF : α + β + 1 = γ + δ + ε) {U : Set ℂ} (hU 
   refine isLinearODE2On_gauge_mul (L := fun z => (1 - δ) / (z - 1))
     (L' := fun z => -(1 - δ) / (z - 1) ^ 2)
     hU (fun z hz => ?_) (fun z hz => ?_) (fun z hz => ?_) (fun z hz => ?_) hw₂
-  · simpa using hasDerivAt_cpow_comp (s := 1 - δ) ((hasDerivAt_id z).sub_const 1) (hUs z hz).1
+  · simpa using ((hasDerivAt_id z).sub_const 1).cpow_const_logDeriv (s := 1 - δ) (hUs z hz).1
   · exact hasDerivAt_const_div_sub _ _ _ (slitPlane_ne_zero (hUs z hz).1)
   · have h0 : z ≠ 0 := (hUs z hz).2.1
     have h1 : z - 1 ≠ 0 := slitPlane_ne_zero (hUs z hz).1
@@ -668,7 +598,7 @@ theorem heun_fHomotopic_a (hF : α + β + 1 = γ + δ + ε) {U : Set ℂ} (hU : 
   refine isLinearODE2On_gauge_mul (L := fun z => (1 - (α + β + 1 - γ - δ)) / (z - a))
     (L' := fun z => -(1 - (α + β + 1 - γ - δ)) / (z - a) ^ 2)
     hU (fun z hz => ?_) (fun z hz => ?_) (fun z hz => ?_) (fun z hz => ?_) hw₃
-  · simpa using hasDerivAt_cpow_comp (s := 1 - (α + β + 1 - γ - δ))
+  · simpa using HasDerivAt.cpow_const_logDeriv (s := 1 - (α + β + 1 - γ - δ))
       ((hasDerivAt_id z).sub_const a) (hUs z hz).1
   · exact hasDerivAt_const_div_sub _ _ _ (slitPlane_ne_zero (hUs z hz).1)
   · have h0 : z ≠ 0 := (hUs z hz).2.1
@@ -731,7 +661,7 @@ theorem heun_homography_mobius (ha1 : a ≠ 1) (hF : α + β + 1 = γ + δ + ε)
     (r₁ := fun z => heunCoeffR a q α β z + heunCoeffP a γ δ (α + β + 1 - γ - δ) z * L z +
       L z ^ 2 + L' z)
     hU (fun z hz => ?_) (fun z hz => ?_) (fun z hz => rfl) (fun z hz => rfl) ?_
-  · have h := hasDerivAt_cpow_comp (s := -α) ((hasDerivAt_id' z).const_sub (1 : ℂ))
+  · have h := HasDerivAt.cpow_const_logDeriv (s := -α) ((hasDerivAt_id' z).const_sub (1 : ℂ))
       (hUs z hz).1
     convert h using 1
     simp only [L]

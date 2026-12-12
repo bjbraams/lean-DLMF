@@ -42,13 +42,13 @@ open Matrix
 expansion of every such polynomial in it. -/
 theorem exists_orthonormal_harmonic {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     ∃ S : Fin (harmonicHomogeneousDim n k) → MvPolynomial (Fin n) ℝ,
-      (∀ m, IsHarmonicHomogeneous k (S m)) ∧
+      (∀ m, S m ∈ harmonicSubmodule _ ℝ k) ∧
       (∀ i j, sphericalHarmonicInner (S i) (S j) = if i = j then 1 else 0) ∧
-      ∀ P, IsHarmonicHomogeneous k P → P = ∑ m, sphericalHarmonicInner P (S m) • S m := by
+      ∀ P, P ∈ harmonicSubmodule _ ℝ k → P = ∑ m, sphericalHarmonicInner P (S m) • S m := by
   set V := harmonicSubmodule (Fin n) ℝ k
   have hc (P : MvPolynomial (Fin n) ℝ) :
       Continuous fun x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 => eval (fun i => x.val i) P :=
-    (zonal_contDiff P).continuous.comp continuous_subtype_val
+    (MvPolynomial.contDiff_eval_euclidean P).continuous.comp continuous_subtype_val
   have hi (P Q : MvPolynomial (Fin n) ℝ) : Integrable (fun x => eval (fun i => x.val i) P *
       eval (fun i => x.val i) Q) (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere :=
     ((hc P).mul (hc Q)).integrable_of_hasCompactSupport (.of_compactSpace _)
@@ -75,7 +75,7 @@ theorem exists_orthonormal_harmonic {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     have h1 := (integral_eq_zero_iff_of_nonneg (fun x => mul_self_nonneg _) (hi P.1 P.1)).mp
       h0.symm
     have h2 := (Continuous.ae_eq_iff_eq _ ((hc P.1).mul (hc P.1)) continuous_const).mp h1
-    have hhom := (isHarmonicHomogeneous_iff_mem_harmonicSubmodule.mpr P.2).1
+    have hhom := (mem_harmonicSubmodule_iff.mp P.2).1
     exact Subtype.ext (eq_zero_of_eval_sphere_eq_zero hn hhom fun x =>
       mul_self_eq_zero.mp (congrFun h2 x))
   obtain ⟨v, hv⟩ := LinearMap.BilinForm.exists_orthogonal_basis hsymm
@@ -89,11 +89,10 @@ theorem exists_orthonormal_harmonic {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     · rw [hv hab]; ring
   let e : Fin (harmonicHomogeneousDim n k) ≃ Fin (Module.finrank ℝ V) :=
     finCongr (harmonicHomogeneousDim_eq_finrank n k)
-  refine ⟨fun m => (w (e m)).1, fun m =>
-    isHarmonicHomogeneous_iff_mem_harmonicSubmodule.mpr (w (e m)).2, fun i j => ?_, ?_⟩
+  refine ⟨fun m => (w (e m)).1, fun m => (w (e m)).2, fun i j => ?_, ?_⟩
   · rw [← hB, hw]; exact if_congr e.injective.eq_iff rfl rfl
   · intro P hP
-    have hPV : P ∈ V := isHarmonicHomogeneous_iff_mem_harmonicSubmodule.mp hP
+    have hPV : P ∈ V := hP
     let p : V := ⟨P, hPV⟩
     have hrep (b) : B p (v b) = v.repr p b * B (v b) (v b) := by
       conv_lhs => rw [← v.sum_repr p]
@@ -188,11 +187,11 @@ Andrews–Askey–Roy, *Special Functions*, Lemma 9.6.1, p. 454.
 Invariance is polynomial invariance, including all radii. -/
 theorem exists_zonal_generator {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     (η : Fin n → ℝ) (hη : ∑ i, η i ^ 2 = 1) :
-    ∃ Z : MvPolynomial (Fin n) ℝ, IsHarmonicHomogeneous k Z ∧ Z ≠ 0 ∧
+    ∃ Z : MvPolynomial (Fin n) ℝ, Z ∈ harmonicSubmodule _ ℝ k ∧ Z ≠ 0 ∧
       (∀ (A : Matrix.orthogonalGroup (Fin n) ℝ),
         (A : Matrix (Fin n) (Fin n) ℝ).mulVec η = η →
         ∀ x : Fin n → ℝ, eval ((A : Matrix (Fin n) (Fin n) ℝ).mulVec x) Z = eval x Z) ∧
-      ∀ P : MvPolynomial (Fin n) ℝ, IsHarmonicHomogeneous k P →
+      ∀ P : MvPolynomial (Fin n) ℝ, P ∈ harmonicSubmodule _ ℝ k →
         (∀ (A : Matrix.orthogonalGroup (Fin n) ℝ),
           (A : Matrix (Fin n) (Fin n) ℝ).mulVec η = η →
           ∀ x : Fin n → ℝ, eval ((A : Matrix (Fin n) (Fin n) ℝ).mulVec x) P = eval x P) →
@@ -204,9 +203,8 @@ theorem exists_zonal_generator {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   set Z := ∑ m, eval η (S m) • S m with hZ
   have hZev (x : Fin n → ℝ) : eval x Z = ∑ m, eval η (S m) * eval x (S m) := by
     simp [hZ, map_sum, smul_eval]
-  have hZh : IsHarmonicHomogeneous k Z := isHarmonicHomogeneous_iff_mem_harmonicSubmodule.mpr
-    (Submodule.sum_mem _ fun m _ => Submodule.smul_mem _ _
-      (isHarmonicHomogeneous_iff_mem_harmonicSubmodule.mp (hS m)))
+  have hZh : Z ∈ harmonicSubmodule _ ℝ k :=
+    Submodule.sum_mem _ fun m _ => Submodule.smul_mem _ _ (hS m)
   have hsq (x : Fin n → ℝ) : ∑ i, x i ^ 2 = x ⬝ᵥ x := by simp [dotProduct, sq]
   have hZunit (x : Fin n → ℝ) (hx : x ⬝ᵥ x = 1) : (eval x Z : ℂ) =
       (harmonicHomogeneousDim n k : ℂ) * Complex.Gamma ((n : ℂ) / 2) /
@@ -251,7 +249,8 @@ theorem exists_zonal_generator {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
       rw [smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← mul_inv,
         Real.mul_self_sqrt hxx.le, inv_mul_cancel₀ hxx.ne']
     have hxu : x = r • u := by rw [smul_smul, mul_inv_cancel₀ hr, one_smul]
-    rw [hxu, mulVec_smul, hZh.1.eval_smul, hZh.1.eval_smul]
+    rw [hxu, mulVec_smul, (mem_harmonicSubmodule_iff.mp hZh).1.eval_smul,
+      (mem_harmonicSubmodule_iff.mp hZh).1.eval_smul]
     congr 1
     apply Complex.ofReal_injective
     rw [hZunit _ ((hdot u u).trans hu), hZunit u hu, hηA]

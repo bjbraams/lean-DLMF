@@ -145,7 +145,7 @@ theorem IncompleteGammaSphericalSeries.hasSum_series (a z : ℂ) :
   have hmem : s ∈ 𝓝 a₀ := Metric.closedBall_mem_nhds a₀ (by norm_num)
   have hΦa : ContinuousAt (fun a => ∑' n, T a n) a₀ := hΦ.continuousAt hmem
   have hSa : ContinuousAt (fun a => tricomiIncompleteGamma a z) a₀ :=
-    (tricomiIncompleteGamma_joint_entire.continuous.comp
+    (differentiable_tricomiIncompleteGamma_uncurry.continuous.comp
         (by fun_prop : Continuous fun a : ℂ => (a, z))).continuousAt
   have heq : ∀ᶠ a in 𝓝[≠] a₀, ∑' n, T a n = tricomiIncompleteGamma a z := by
     have hb : Metric.ball a₀ (1/2) ∈ 𝓝 a₀ := Metric.ball_mem_nhds a₀ (by norm_num)
@@ -392,7 +392,8 @@ theorem tricomiIncompleteGamma_deriv_parameter_zero {z : ℂ} (hz : z ≠ 0) :
     funext a
     rw [regularizedConfluent_kummer_transform a (a+1) (-z)]
     simp only [show a+1-a=1 by ring, neg_neg, tricomiIncompleteGamma]
-  rw [he, (hasDerivAt_regularizedConfluent_Ein z).deriv, expIntE1_eq_Ein_complex hz]
+  rw [he, (hasDerivAt_regularizedConfluent_Ein z).deriv, expIntegralE_one_eq_expIntegralEin_sub_log
+      hz]
   ring
 
 /-- Identity under the stated parameter and domain assumptions: `iteratedDeriv n (fun t =>
@@ -587,7 +588,7 @@ theorem upperIncompleteGammaOnLog_zero (w : ℂ) :
     upperIncompleteGammaOnLog 0 w=expIntegralEin (exp w)-w-Real.eulerMascheroniConstant := by
   have hz : exp w ≠ 0 := Complex.exp_ne_zero w
   have hd (u : ℂ) : HasDerivAt (fun v => -(expIntegralEin (exp v)-v)) (exp (0*u-exp u)) u := by
-    have h := ((hasDerivAt_expIntegralEin_complex (Complex.exp_ne_zero u)).comp u
+    have h := ((hasDerivAt_expIntegralEin (Complex.exp_ne_zero u)).comp u
       (Complex.hasDerivAt_exp u)).sub (hasDerivAt_id u)
     refine h.neg.congr_deriv ?_
     have he : exp u ≠ 0 := Complex.exp_ne_zero u
@@ -595,7 +596,8 @@ theorem upperIncompleteGammaOnLog_zero (w : ℂ) :
     field_simp
     ring
   have hi := segmentIntegral_eq_sub hd (log (exp w)) w
-  rw [upperIncompleteGammaOnLog, hi, upperIncompleteGamma_zero_E1, expIntE1_eq_Ein_complex hz,
+  rw [upperIncompleteGammaOnLog, hi, upperIncompleteGamma_zero_E1,
+      expIntegralE_one_eq_expIntegralEin_sub_log hz,
     Complex.exp_log hz]
   ring
 
@@ -656,7 +658,7 @@ theorem hasDerivAt_upperIncompleteGammaOnLog (a w : ℂ) :
   obtain ⟨n, rfl⟩ := ha
   induction n generalizing w with
   | zero =>
-    have h := (((hasDerivAt_expIntegralEin_complex (Complex.exp_ne_zero w)).comp w
+    have h := (((hasDerivAt_expIntegralEin (Complex.exp_ne_zero w)).comp w
       (Complex.hasDerivAt_exp w)).sub (hasDerivAt_id w)).sub_const (Real.eulerMascheroniConstant:ℂ)
     refine (h.congr_of_eventuallyEq (Eventually.of_forall fun v => ?_)).congr_deriv ?_
     · simp [upperIncompleteGammaOnLog_zero]

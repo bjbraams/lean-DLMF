@@ -498,7 +498,7 @@ theorem ratioThree_isBigO_shift {a b c : ℂ} (n : ℕ)
 /-- Inductive core of the remainder bound for 5.11.19: the error of the `n`-term
 reciprocal-factorial expansion of `Γ(t + a)Γ(t + b)/Γ(t + c)` is `O(Γ(t) t^(a+b-c-n))`, by induction
 on `m` with `Re(c - a) + m > 0`. -/
-lemma ratioThree_isBigO_aux {b c : ℂ} (n : ℕ) (m : ℕ) : ∀ a : ℂ, 0 < (c - a).re + m →
+lemma ratioThree_isBigO_of_re_add_nat_pos {b c : ℂ} (n : ℕ) (m : ℕ) : ∀ a : ℂ, 0 < (c - a).re + m →
     (fun t : ℝ => Complex.Gamma (t + a) * Complex.Gamma (t + b) / Complex.Gamma (t + c) -
         ratioThreeSum a b c n t) =O[atTop]
       fun t : ℝ => Complex.Gamma t * (t : ℂ) ^ (a + b - c - n) := by
@@ -524,7 +524,7 @@ theorem Gamma_ratio_three {a b c : ℂ} (n : ℕ) :
             Complex.Gamma (a + b - c + t - k))
       (fun t : ℝ => Complex.Gamma t * (t : ℂ) ^ (a + b - c - n)) := by
   obtain ⟨m, hm⟩ := exists_nat_gt (-(c - a).re)
-  exact ratioThree_isBigO_aux n m a (by linarith)
+  exact ratioThree_isBigO_of_re_add_nat_pos n m a (by linarith)
 
 end DLMF.Gamma
 

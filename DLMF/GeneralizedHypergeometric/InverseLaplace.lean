@@ -363,7 +363,7 @@ private theorem generalizedHypergeometricCoeff_mul_inv_Gamma {a b : Multiset ℂ
 private theorem generalizedHypergeometric_eq_coeff_zero {a b : Multiset ℂ}
     (hcard : a.card ≤ b.card + 1) (hb : LowerParametersRegular b) :
     generalizedHypergeometric a b 0 = generalizedHypergeometricCoeff a b 0 := by
-  have hs := generalizedHypergeometric_hasSum_disk hcard hb (z := 0)
+  have hs := hasSum_generalizedHypergeometric_of_norm_lt_one hcard hb (z := 0)
     (by simp)
   rw [← hs.tsum_eq]
   rw [tsum_eq_single 0 (fun n hn => by rw [zero_pow hn, mul_zero]), pow_zero, mul_one]
@@ -390,7 +390,7 @@ private theorem integral_hgInverseRemainder_of_norm_lt {a b : Multiset ℂ}
     exact hw
   let C (n : ℕ) := ‖generalizedHypergeometricCoeff a b (n + 1) * (w / (c : ℂ))^(n + 1)‖
   have hC : Summable C := (summable_nat_add_iff 1).2
-    (generalizedHypergeometric_hasSum_disk hcard hb hcw).summable.norm
+    (hasSum_generalizedHypergeometric_of_norm_lt_one hcard hb hcw).summable.norm
   have hT (n : ℕ) (y : ℝ) : ‖T n y‖ ≤ (c * C n) * ‖hgBromwichKernel c (β + 1) y‖ := by
     have hcn : 0 < c^n := pow_pos hc n
     have hs : 0 < ‖hgVerticalLine c y‖ := hc.trans_le (le_norm_hgVerticalLine c y)
@@ -417,7 +417,7 @@ private theorem integral_hgInverseRemainder_of_norm_lt {a b : Multiset ℂ}
       rw [norm_div, div_lt_one (hc.trans_le (le_norm_hgVerticalLine c y))]
       exact hw.trans_le (le_norm_hgVerticalLine c y)
     have h := (hasSum_nat_add_iff' 1).mpr
-      (generalizedHypergeometric_hasSum_disk hcard hb hz)
+      (hasSum_generalizedHypergeometric_of_norm_lt_one hcard hb hz)
     simp only [sum_range_one, pow_zero, mul_one, ← generalizedHypergeometric_eq_coeff_zero
       hcard hb] at h
     rw [hgInverseRemainder_eq f hc]
@@ -439,7 +439,7 @@ private theorem integral_hgInverseRemainder_of_norm_lt {a b : Multiset ℂ}
   have hcard' : a.card ≤ (β ::ₘ b).card := by simpa only [Multiset.card_cons] using hcard
   have hb' := lowerParametersRegular_cons_of_re_pos hβ hb
   have hfull := (hasSum_nat_add_iff' 1).mpr
-    (generalizedHypergeometric_hasSum_entire hcard' hb' w)
+    (hasSum_generalizedHypergeometric hcard' hb' w)
   have hzero : generalizedHypergeometricCoeff a (β ::ₘ b) 0 = f 0 := by
     dsimp only [f]
     rw [generalizedHypergeometric_eq_coeff_zero hcard hb]
@@ -502,7 +502,7 @@ theorem generalizedHypergeometric_inverse_laplace (a b : Multiset ℂ) (b₀ : �
     · simpa only [S, ite_eq_right hle] using (convex_halfSpace_re_lt c).isPreconnected
   have hf : AnalyticOnNhd ℂ f U := by
     by_cases hle : a.card ≤ b.card
-    · simpa only [U, ite_eq_left hle] using generalizedHypergeometric_entire hle
+    · simpa only [U, ite_eq_left hle] using analyticOnNhd_generalizedHypergeometric hle
     · simpa only [U, ite_eq_right hle] using generalizedHypergeometric_principal_analytic
         (a := a) (b := b) (by omega)
   have hunit : Metric.closedBall (0 : ℂ) (1 / 2) ⊆ U := by
@@ -538,7 +538,7 @@ theorem generalizedHypergeometric_inverse_laplace (a b : Multiset ℂ) (b₀ : �
     (generalizedHypergeometric a (b₀ ::ₘ b) w - f 0)
   have hG : AnalyticOnNhd ℂ G S := by
     have hcard' : a.card ≤ (b₀ ::ₘ b).card := by simpa only [Multiset.card_cons] using hcard
-    exact analyticOnNhd_const.mul (((generalizedHypergeometric_entire hcard').mono
+    exact analyticOnNhd_const.mul (((analyticOnNhd_generalizedHypergeometric hcard').mono
       (subset_univ S)).sub analyticOnNhd_const)
   have hEq := ha.eqOn_of_preconnected_of_eventuallyEq hG hS' h₀ (by
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hc] with w hw

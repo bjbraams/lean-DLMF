@@ -94,7 +94,7 @@ private theorem ScorerPrincipalValue.hasDerivAt_besselK {t : ℝ} (ht : 0 < t) :
 theorem scorerGi_principalValue_converges {x : ℝ} (hx : 0 < x) :
     let f := fun t : ℝ => DLMF.Bessel.besselK (1 / 3) t /
       ((airyZeta x : ℂ) ^ 2 - (t : ℂ) ^ 2)
-    HasPrincipalValueIoi f (airyZeta x) (principalValueIoi f (airyZeta x)) := by
+    HasPrincipalValueIoi f 0 (airyZeta x) (principalValueIoi f 0 (airyZeta x)) := by
   intro f
   set c := airyZeta x with hcdef
   have hc : 0 < c := airyZeta_pos hx
@@ -180,7 +180,7 @@ theorem scorerGi_principalValue_converges {x : ℝ} (hx : 0 < x) :
             field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   have hP := hasPrincipalValueIoi_of_integrableOn_sub (h c) hc hcb hsub htail
-  rw [principalValueIoi, hP.2.2.2.limUnder_eq]
+  rw [hP.principalValueIoi_eq]
   exact hP
 
 end DLMF.Airy

@@ -265,7 +265,7 @@ private theorem regularizedGaussHypergeometric_eq_erdelyi_integral_of_coeff
 
 /-- Erdélyi's product beta integral on the full principal cut plane, in regularized
 normalization. Andrews–Askey–Roy, *Special Functions*, Theorem 2.9.1,
-pp. 111–114; also Rao–Lakshminarayanan (8.7), RL-8.03.
+pp. 111–114; also Rao–Lakshminarayanan (8.7).
 The two regularization factors cancel the beta prefactor completely. -/
 theorem regularizedGaussHypergeometric_eq_erdelyi_product_integral
     (a b c μ lam : ℂ) (hμ : 0 < μ.re) (hcμ : 0 < (c - μ).re) {z : ℂ}

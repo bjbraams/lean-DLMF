@@ -11,6 +11,7 @@ import DLMF.Airy.Scorer.Representations
 import DLMF.Core.Basic
 import DLMF.ErrorFunctions.AnalyticProperties
 import DLMF.ErrorFunctions.Relations
+import DLMF.ErrorFunctions.Basic.Properties
 import DLMFMathlib.Analysis.SpecialFunctions.ImproperIntegralsExtra
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.CauchyIntegral

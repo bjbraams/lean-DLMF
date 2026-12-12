@@ -58,7 +58,7 @@ theorem betaGammaMomentCoefficient_recurrence (n : ℕ) (q : ℂ) :
   ring
 
 /-- The second moment polynomial is `-q`, correcting the printed value `2q`.
-Temme (11.58) and erratum TEM-E11. -/
+Temme (11.58) and erratum. -/
 @[simp] theorem betaGammaMomentCoefficient_two (q : ℂ) :
     betaGammaMomentCoefficient 2 q = -q := by
   norm_num [betaGammaMomentCoefficient, sum_range_succ, descPochhammer_succ_right]

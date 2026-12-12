@@ -37,10 +37,13 @@ Since the even `c_s`, `s ≥ 2`, vanish, this yields DLMF 12.10.14 for the norma
 * `CylinderUniformExpansion.core`: the general recessive Liouville–Green core.
 * `parabolicCylinderU_temme_uniform`: DLMF 12.10.31.
 * `CylinderUniformExpansion.gamma_identity`: the normalizer identity in formal form.
-* `pcf_negative_parameter_uniform_U_normalizer`: DLMF 12.10.3 with a normalizer satisfying
+* `parabolicCylinder_negative_parameter_uniform_U_normalizer`: DLMF 12.10.3 with a normalizer
+  satisfying
   DLMF 12.10.14 (`IsCylinderGNormalizer`).
-* `pcf_positive_parameter_uniform`: DLMF 12.10.25 and 12.10.29 with a normalizer satisfying
+* `parabolicCylinder_positive_parameter_uniform`: DLMF 12.10.25 and 12.10.29 with a normalizer
+  satisfying
   DLMF 12.10.28.
-* `pcf_negative_parameter_uniform_U_UDeriv`: DLMF 12.10.3 and 12.10.4 (the `U`- and `U'`-parts
-  of `pcf_negative_parameter_uniform`) with one normalizer satisfying DLMF 12.10.14.
+* `parabolicCylinder_negative_parameter_uniform_U_UDeriv`: DLMF 12.10.3 and 12.10.4 (the `U`- and
+  `U'`-parts
+  of `parabolicCylinder_negative_parameter_uniform`) with one normalizer satisfying DLMF 12.10.14.
 -/

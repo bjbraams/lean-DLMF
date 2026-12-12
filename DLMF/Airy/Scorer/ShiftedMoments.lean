@@ -13,7 +13,7 @@ import DLMF.Airy.Scorer.Representations
 # Shifted Scorer moments
 
 Olver, *Asymptotics and Special Functions*, Chapter 9, §§11–13,
-pp. 351–360, synopses O-9.13–O-9.14. The even moments give positive error
+pp. 351–360. The even moments give positive error
 majorants, and the first two moments bridge the canonical Scorer Hi function.
 -/
 

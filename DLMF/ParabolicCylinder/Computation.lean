@@ -48,7 +48,7 @@ theorem parabolicCylinderU_chebyshev_compact (a : ℂ) {lam : ℝ} (hlam : 0 < l
         HasSum (fun k : ℕ => c k*(Polynomial.Chebyshev.T ℂ (k:ℤ)).eval (2*(x:ℂ)/lam-1))
         (parabolicCylinderU a x) := by
   have hF : Differentiable ℂ (fun z : ℂ => parabolicCylinderU a ((lam : ℂ) * (z + 1) / 2)) :=
-    (parabolicCylinderU_entire a).comp (by fun_prop)
+    (differentiable_parabolicCylinderU a).comp (by fun_prop)
   obtain ⟨c, hc, hs⟩ := Polynomial.Chebyshev.exists_summable_series_of_entire hF
   refine ⟨c, hc, fun x hx => ?_⟩
   have h0 : 0 ≤ 2 * x / lam := div_nonneg (by linarith [hx.1]) hlam.le
@@ -73,7 +73,7 @@ theorem parabolicCylinderV_chebyshev_compact (a : ℂ) {lam : ℝ} (hlam : 0 < l
         HasSum (fun k : ℕ => c k*(Polynomial.Chebyshev.T ℂ (k:ℤ)).eval (2*(x:ℂ)/lam-1))
         (parabolicCylinderV a x) := by
   have hF : Differentiable ℂ (fun z : ℂ => parabolicCylinderV a ((lam : ℂ) * (z + 1) / 2)) :=
-    (parabolicCylinderV_entire a).comp (by fun_prop)
+    (differentiable_parabolicCylinderV a).comp (by fun_prop)
   obtain ⟨c, hc, hs⟩ := Polynomial.Chebyshev.exists_summable_series_of_entire hF
   refine ⟨c, hc, fun x hx => ?_⟩
   have h0 : 0 ≤ 2 * x / lam := div_nonneg (by linarith [hx.1]) hlam.le
@@ -307,10 +307,10 @@ private lemma chebyshevInfinite_bounds (a : ℂ) {lam : ℝ} (hlam : 0 < lam) {X
       gcongr
 
 /-- Continuity on `[-1, 1]` of `s ↦ U(a, 2λ/(1 - s))`, extended by `0` at `s = 1` (12.9.1). -/
-private lemma chebyshevInfinite_continuousOn (a : ℂ) {lam : ℝ} (hlam : 0 < lam) :
+private lemma continuousOn_chebyshevInfinite (a : ℂ) {lam : ℝ} (hlam : 0 < lam) :
     ContinuousOn (fun s : ℝ => if s < 1 then
       parabolicCylinderU a ((2 * lam / (1 - s) : ℝ)) else 0) (Icc (-1) 1) := by
-  have hUc : Continuous (parabolicCylinderU a) := (parabolicCylinderU_entire a).continuous
+  have hUc : Continuous (parabolicCylinderU a) := (differentiable_parabolicCylinderU a).continuous
   set f : ℝ → ℂ := fun s => if s < 1 then
       parabolicCylinderU a ((2 * lam / (1 - s) : ℝ)) else 0 with hf
   intro s hs
@@ -345,13 +345,13 @@ private lemma chebyshevInfinite_continuousOn (a : ℂ) {lam : ℝ} (hlam : 0 < l
     simp only [Function.comp_apply, hf, show s < 1 from hs, ↓reduceIte]
 
 /-- Continuity of the second `θ`-derivative in 12.20 at a point with `cos θ < 1`. -/
-private lemma chebyshevInfinite_continuousAt_second (a : ℂ) {lam : ℝ} {X Y1 Y2 : ℝ → ℝ}
+private lemma continuousAt_chebyshevInfinite_second (a : ℂ) {lam : ℝ} {X Y1 Y2 : ℝ → ℝ}
     (hY2 : Y2 = fun θ => -(Real.cos θ) * X θ ^ 2 / (2 * lam) +
       Real.sin θ ^ 2 * X θ ^ 3 / (2 * lam ^ 2))
     {θ : ℝ} (hXd : HasDerivAt X (Y1 θ) θ) (hY1d : HasDerivAt Y1 (Y2 θ) θ) :
     ContinuousAt (fun t => ((X t : ℂ) ^ 2 / 4 + a) * parabolicCylinderU a (X t) * Y1 t * Y1 t +
       parabolicCylinderUDeriv a (X t) * Y2 t) θ := by
-  have hUc : Continuous (parabolicCylinderU a) := (parabolicCylinderU_entire a).continuous
+  have hUc : Continuous (parabolicCylinderU a) := (differentiable_parabolicCylinderU a).continuous
   have hU'c : Continuous (parabolicCylinderUDeriv a) := continuous_iff_continuousAt.mpr fun z =>
     (hasDerivAt_parabolicCylinderUDeriv a z).continuousAt
   have hY2c : ContinuousAt Y2 θ := by
@@ -452,7 +452,7 @@ theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < 
     intro g hg0 ht
     refine (continuousWithinAt_Ioi_iff_Ici.mp ?_).mono Icc_subset_Ici_self
     rw [ContinuousWithinAt, hg0]; exact ht
-  have hfc : ContinuousOn f (Icc (-1) 1) := chebyshevInfinite_continuousOn a hlam
+  have hfc : ContinuousOn f (Icc (-1) 1) := continuousOn_chebyshevInfinite a hlam
   have hsmall : ∀ᶠ θ in 𝓝[>] (0 : ℝ), θ ∈ Ioc 0 π := by
     filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with θ hθ
     exact ⟨hθ.1, hθ.2.le⟩
@@ -471,7 +471,7 @@ theorem parabolicCylinderU_chebyshev_infinite (a : ℂ) {lam : ℝ} (hlam : 0 < 
     · have hθ' : θ ∈ Ioc 0 π := ⟨h0, hθ.2⟩
       have hc := hcos θ hθ'
       refine ContinuousAt.continuousWithinAt (ContinuousAt.congr ?_ (hg₂e θ hθ').symm)
-      exact chebyshevInfinite_continuousAt_second a hY2 (hXd' θ hc) (hY1d θ hc)
+      exact continuousAt_chebyshevInfinite_second a hY2 (hXd' θ hc) (hY1d θ hc)
     · refine hzero g₂ (by simp [hg₂]) (squeeze_zero_norm' ?_ (hB.comp hXlim))
       filter_upwards [hsmall] with θ hθ
       simp only [hg₂, hθ.1.ne', ↓reduceIte, Function.comp_apply]

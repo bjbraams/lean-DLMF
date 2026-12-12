@@ -26,7 +26,7 @@ open scoped Topology Real ComplexConjugate
 
 namespace DLMF.Statistical
 
-/-- The constant matching the beta and gamma saddle phases, Temme (11.48), TEM-11-15. -/
+/-- The constant matching the beta and gamma saddle phases, Temme (11.48). -/
 @[expose]
 def Real.betaGammaPhaseConstant (μ : ℝ) : ℝ :=
   (1 + μ) * _root_.Real.log (1 + μ) - μ

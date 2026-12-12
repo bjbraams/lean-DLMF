@@ -103,6 +103,7 @@ public import DLMFMathlib.Analysis.Integral.ConditionalLaplace
 public import DLMFMathlib.Combinatorics.PermutationPlaceValue
 public import DLMFMathlib.Combinatorics.MacMahon
 public import DLMFMathlib.Analysis.Summability.Cesaro
+public import DLMFMathlib.Analysis.PSeriesShifted
 public import DLMFMathlib.Analysis.ODE.ReductionOfOrder
 public import DLMFMathlib.Analysis.ODE.PicardSeries
 public import DLMFMathlib.Analysis.Summation.PolynomialRemainders
@@ -116,6 +117,8 @@ public import DLMFMathlib.Analysis.ODE.MaximumPrinciple
 public import DLMFMathlib.Analysis.Complex.GlobalLogSineBounds
 public import DLMFMathlib.NumberTheory.Taxicab
 public import DLMFMathlib.Algebra.Polynomial.NewtonExpansion
+public import DLMFMathlib.Algebra.Polynomial.NewtonForwardDifference
+public import DLMFMathlib.Algebra.Polynomial.Appell
 public import DLMFMathlib.Analysis.Integral.BoundedExponentialSeries
 public import DLMFMathlib.Analysis.Integral.BoundedPowerKernel
 public import DLMFMathlib.Analysis.Integral.SeriesIntegrability
@@ -252,6 +255,7 @@ public import DLMFMathlib.Analysis.Distribution.Barrelled
 public import DLMFMathlib.Analysis.LocallyConvex.CompactConvergence
 public import DLMFMathlib.Analysis.EulerMaclaurin
 public import DLMFMathlib.LinearAlgebra.Matrix.Complexification
+public import DLMFMathlib.LinearAlgebra.Matrix.PositiveDefiniteBound
 public import DLMFMathlib.Analysis.InnerProductSpace.CauchySchwarz
 public import DLMFMathlib.Analysis.Integral.Frullani
 public import DLMFMathlib.Analysis.Integral.ExponentialSubstitution
@@ -406,6 +410,7 @@ public import DLMFMathlib.Analysis.ODE.TurningPointCoefficientBounds
 public import DLMFMathlib.RingTheory.PowerSeries.LogarithmicRecurrence
 public import DLMFMathlib.RingTheory.PowerSeries.Exponential
 public import DLMFMathlib.RingTheory.PowerSeries.Convolution
+public import DLMFMathlib.RingTheory.PowerSeries.Multisection
 public import DLMFMathlib.Analysis.Integral.LaplaceFiniteRemainder
 public import DLMFMathlib.Analysis.Integral.TrigonometricReciprocal
 public import DLMFMathlib.Analysis.ODE.EndpointBasis
@@ -446,6 +451,7 @@ public import DLMFMathlib.Analysis.ODE.SimpleTurningTrajectories
 public import DLMFMathlib.NumberTheory.JacobiSum.Norm
 public import DLMFMathlib.Analysis.ODE.TwoTurningPoints
 public import DLMFMathlib.Analysis.Normed.Field.RelativeErrorQuotient
+public import DLMFMathlib.Analysis.Normed.Field.NormMulInvTendsto
 public import DLMFMathlib.Analysis.ODE.SimplePoleScaling
 public import DLMFMathlib.LinearAlgebra.Matrix.JordanTwo
 public import DLMFMathlib.Analysis.ODE.PowerTransitionCoefficients
@@ -453,6 +459,24 @@ public import DLMFMathlib.Analysis.ODE.ThreeReferenceLiouvilleGreen
 public import DLMFMathlib.Analysis.ODE.ThreeReferenceRealConnections
 public import DLMFMathlib.Analysis.ODE.VanishingLiouvilleGreenError
 public import DLMFMathlib.Analysis.ODE.ThreeReferenceScattering
+public import DLMFMathlib.Analysis.ODE.SecondOrderClassification
+public import DLMFMathlib.Analysis.Calculus.Deriv.LinearCombination
+public import DLMFMathlib.Analysis.Complex.CpowLogDeriv
+public import DLMFMathlib.Algebra.Order.QuadraticBound
+public import DLMFMathlib.Algebra.Polynomial.RootCountIoo
+public import DLMFMathlib.Analysis.Complex.EntireVanishingOnInterval
+public import DLMFMathlib.Analysis.Calculus.PuncturedLimits
+public import DLMFMathlib.Data.Nat.ChooseTwo
+public import DLMFMathlib.Topology.Separation.PuncturedNhdsNe
+public import DLMFMathlib.RingTheory.Polynomial.PochhammerEval
+public import DLMFMathlib.Algebra.BigOperators.QPochhammerProd
+public import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexNatMulPi
+public import DLMFMathlib.Analysis.SpecialFunctions.Complex.SlitPlaneShift
+public import DLMFMathlib.Analysis.InnerProductSpace.MvPolynomialEuclidean
+public import DLMFMathlib.Algebra.Polynomial.AntiderivativeAtZero
+public import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
+public import DLMFMathlib.Analysis.Calculus.Deriv.EqOfSameDeriv
+public import DLMFMathlib.Analysis.Calculus.ParametricIntervalIntegralContinuous
 
 /-!
 # Supporting results for Mathlib
@@ -596,6 +620,7 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   permutations.
 * `DLMFMathlib.Combinatorics.MacMahon`: the formal master theorem.
 * `DLMFMathlib.Analysis.Summability.Cesaro`: Cesàro and Abel summability.
+* `DLMFMathlib.Analysis.PSeriesShifted`: the shifted p-series `∑ 1/(n+1)^p`.
 * `DLMFMathlib.Analysis.ODE.ReductionOfOrder`: reduction of order and Wronskian normalization.
 * `DLMFMathlib.Analysis.ODE.PicardSeries`: Picard series with quantitative convergence bounds.
 * `DLMFMathlib.Analysis.Summation.PeriodicBernoulli`: periodic Bernoulli and antiperiodic Euler
@@ -627,6 +652,9 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.Complex.GlobalLogSineBounds`: global logarithm and sine estimates.
 * `DLMFMathlib.NumberTheory.Taxicab`: positive cube representations and the first taxicab number.
 * `DLMFMathlib.Algebra.Polynomial.NewtonExpansion`: finite Newton expansion.
+* `DLMFMathlib.Algebra.Polynomial.NewtonForwardDifference`: Newton's forward-difference formula
+  in falling factorials.
+* `DLMFMathlib.Algebra.Polynomial.Appell`: the binomial property of Appell sequences.
 * `DLMFMathlib.Analysis.Integral.BoundedExponentialSeries`: termwise exponential-series
   integration against integrable complex normed-space-valued weights with bounded exponents.
 * `DLMFMathlib.Analysis.SpecificLimits.Sqrt`: constant-perturbation square-root limits
@@ -692,6 +720,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.LinearAlgebra.BiorthogonalDeterminant`: Gram determinants and biorthogonal families.
 * `DLMFMathlib.LinearAlgebra.Matrix.PowerSeriesResolvent`: formal matrix resolvents, graph walks
   and determinant minors.
+* `DLMFMathlib.RingTheory.PowerSeries.Multisection`: multisection of power series and products
+  in the pi topology.
 * `DLMFMathlib.RingTheory.PowerSeries.Convolution`: coefficient convolution with vanishing
   lower coefficients.
 * `DLMFMathlib.RingTheory.PowerSeries.Exponential`: formal exponentials characterized by
@@ -741,6 +771,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 * `DLMFMathlib.Analysis.Integral.LaplaceMoments`: moment expansions at zero of Laplace integrals.
 * `DLMFMathlib.Analysis.MellinQuadraticKernel`: Mellin transforms of quadratic Cauchy kernels.
 * `DLMFMathlib.LinearAlgebra.Matrix.Complexification`: trace pairing on complexified real matrices.
+* `DLMFMathlib.LinearAlgebra.Matrix.PositiveDefiniteBound`: uniform lower bound
+  `c ∑ xᵢ² ≤ x ⬝ᵥ (Y *ᵥ x)` for a positive definite real quadratic form.
 * `DLMFMathlib.Analysis.Integral.HyperbolicComparison`: the variation of a hyperbolic remainder.
 * `DLMFMathlib.Analysis.Integral.HyperbolicLaplace`: moment differentiation and the Gaussian
   endpoint limit for the hyperbolic Laplace kernel.
@@ -1164,6 +1196,8 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   The absolute value of a nondegenerate complex Jacobi sum.
 * `DLMFMathlib.Analysis.ODE.TwoTurningPoints`:
   Two-turning-point bound states and transmission.
+* `DLMFMathlib.Analysis.Normed.Field.NormMulInvTendsto`: blow-up of `h/g` at an isolated zero of
+  `g`.
 * `DLMFMathlib.Analysis.Normed.Field.RelativeErrorQuotient`:
   Relative errors in a quotient.
 * `DLMFMathlib.Analysis.ODE.SimplePoleScaling`:
@@ -1215,6 +1249,27 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
   forced convolution majorants and the normalized inhomogeneous equation.
 * `DLMFMathlib.Analysis.Complex.LogarithmicPair`: principal-power logarithmic-pair
   residuals, Wronskians and normalized linear independence.
+* `DLMFMathlib.Data.Nat.ChooseTwo`: the identity `2 C(k, 2) + k = k²`.
+* `DLMFMathlib.Topology.Separation.PuncturedNhdsNe`: every point is eventually avoided in a
+  punctured neighbourhood of a `T1` space.
+* `DLMFMathlib.RingTheory.Polynomial.PochhammerEval`: positivity and monotonicity of rising
+  factorials, their Vandermonde theorem and reflection over a commutative ring.
+* `DLMFMathlib.Algebra.BigOperators.QPochhammerProd`: base inversion and reversal of finite
+  `q`-Pochhammer products over a field.
+* `DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexNatMulPi`: complex sine and cosine
+  at integer multiples of `π`.
+* `DLMFMathlib.Analysis.SpecialFunctions.Complex.SlitPlaneShift`: the shifted slit plane
+  `ℂ ∖ (-∞, 1]` and principal logarithms.
+* `DLMFMathlib.Analysis.InnerProductSpace.MvPolynomialEuclidean`: smoothness, derivatives and
+  Laplacian of polynomial functions on Euclidean space.
+* `DLMFMathlib.Algebra.Polynomial.AntiderivativeAtZero`: the polynomial antiderivative vanishing
+  at `0`, and equality of polynomials with equal derivatives and equal values at `0`.
+* `DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays`: half powers of `2` and points
+  `r e^{iy}` on rays of the complex plane.
+* `DLMFMathlib.Analysis.Calculus.Deriv.EqOfSameDeriv`: functions with the same derivative, and
+  continuous real functions without zeros.
+* `DLMFMathlib.Analysis.Calculus.ParametricIntervalIntegralContinuous`: differentiation under
+  an interval integral with a jointly continuous derivative.
 
 -/
 
@@ -1235,4 +1290,24 @@ the namespaces of the Mathlib APIs they extend. These modules do not import `DLM
 /-!
 * `DLMFMathlib.Analysis.Analytic.ScalarComplexification`:
   Holomorphic extension of complex-valued real-analytic scalar data.
+* `DLMFMathlib.Analysis.ODE.SecondOrderClassification`:
+  Ordinary and at most regular points of second-order
+  linear differential equations.
+* `DLMFMathlib.Analysis.Calculus.Deriv.LinearCombination`:
+  Derivatives of linear combinations `c f ± d g` and
+  of `k / (z - c)`.
+* `DLMFMathlib.Analysis.Complex.CpowLogDeriv`:
+  The derivative of a principal power `b(z)^s` in
+  logarithmic-derivative form.
+* `DLMFMathlib.Algebra.Order.QuadraticBound`:
+  The bound `|a x² + b x + c| ≤ (|a| + |b| + |c|)(1 + x²)`.
+* `DLMFMathlib.Algebra.Polynomial.RootCountIoo`:
+  The number of real roots of a complex polynomial in
+  an open interval.
+* `DLMFMathlib.Analysis.Complex.EntireVanishingOnInterval`:
+  Entire functions vanishing on a
+  real interval vanish identically.
+* `DLMFMathlib.Analysis.Calculus.PuncturedLimits`:
+  Punctured-neighbourhood limits and the absence of
+  analytic extensions.
 -/

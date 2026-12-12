@@ -9,7 +9,7 @@ public import DLMF.EllipticIntegrals.Basic.Legendre
 import DLMF.EllipticIntegrals.CompleteSecondKindBounds
 import DLMF.EllipticIntegrals.Expansions
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.Hypergeometric.Basic.RealPochhammer
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import DLMF.Elliptic.Complete

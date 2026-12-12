@@ -49,7 +49,8 @@ private theorem absolutelyContinuousOnInterval_integral {g : ℝ → ℂ} {a b c
   simp only [Function.comp_apply, Pi.add_apply]
   rw [show (∫ v in c..x, (g v).re) = (∫ v in c..x, g v).re from
       intervalIntegral.intervalIntegral_re hgx,
-    show (∫ v in c..x, (g v).im) = (∫ v in c..x, g v).im from intervalIntegral.intervalIntegral_im hgx]
+    show (∫ v in c..x, (g v).im) = (∫ v in c..x, g v).im from intervalIntegral.intervalIntegral_im
+        hgx]
   exact re_add_im _
 
 /-- Integration by parts against `e^{-y v}` for a merely interval-integrable `ψ`. -/
@@ -370,7 +371,8 @@ theorem exists_norm_sub_integral_le {f : ℝ → ℂ} {m : ℕ} {x₀ k : ℝ} {
     intro T hT
     have hψ : IntervalIntegrable (fun v => exp (-(x₀ * v : ℝ)) * f v * (Real.log v : ℂ) ^ m)
         volume k T :=
-      (hfin T (hk.trans_le hT)).mono_set (uIcc_subset_uIcc (by rw [uIcc_of_le (hk.le.trans hT)]; exact ⟨hk.le, hT⟩)
+      (hfin T (hk.trans_le hT)).mono_set (uIcc_subset_uIcc
+          (by rw [uIcc_of_le (hk.le.trans hT)]; exact ⟨hk.le, hT⟩)
         right_mem_uIcc)
     have heq : ∫ v in k..T, exp (-(x * v : ℝ)) * f v * (Real.log v : ℂ) ^ m =
         ∫ v in k..T, (Real.exp (-((x - x₀) * v)) : ℂ) *

@@ -21,6 +21,7 @@ import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.GaussEquation
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Degree dependence and the principal large-argument normalization
@@ -142,7 +143,7 @@ theorem associatedQ_zero_order_isEquivalent' (ν : ℂ) (hν : LegendreQRegular 
   have hF := ((analyticAt_regularizedGaussHypergeometric ((ν + 2) / 2) ((ν + 1) / 2)
     (ν + 3 / 2) zero_mem_cutPlane).continuousAt.tendsto.comp hw).const_mul
       (Gamma (ν + 3 / 2))
-  rw [regularizedGaussHypergeometric_zero_of_regular hlower, mul_one_div_cancel hC] at hF
+  rw [regularizedGaussHypergeometric_zero, mul_inv_cancel₀ hC] at hF
   apply isEquivalent_of_tendsto_one
   apply hF.congr'
   have hz : ∀ᶠ z in sector (Real.pi - δ), z ≠ 0 := by
@@ -175,7 +176,7 @@ theorem analyticAt_associatedQ_degree {ν z : ℂ} (hν : LegendreQRegular ν 0)
       simp only [add_zero]
       linear_combination he)).comp (f := fun v : ℂ => v + 1) (by fun_prop)
   simpa only [associatedQ, zero_mul, Complex.exp_zero, one_mul, add_zero, Pi.mul_apply] using
-    hG.fun_mul ((olverQ_entire_degree 0 z hz).analyticAt ν)
+    hG.fun_mul ((differentiable_olverQ_degree 0 z hz).analyticAt ν)
 
 /-- The regular degree limits, including every nonnegative integer degree.
 Kristensson, Chapter 6, Theorem 6.2, pp. 112–115. -/
@@ -191,7 +192,7 @@ theorem meromorphicAt_associatedQ_degree (ν : ℂ) {z : ℂ} (hz : z - 1 ∈ sl
   have hG : MeromorphicAt (fun v : ℂ => Gamma (v + 1)) ν :=
     (Meromorphic.Gamma (ν + 1)).comp_analyticAt (g := fun v : ℂ => v + 1) (by fun_prop)
   simpa only [associatedQ, zero_mul, Complex.exp_zero, one_mul, add_zero, Pi.mul_apply] using
-    hG.fun_mul ((olverQ_entire_degree 0 z hz).analyticAt ν).meromorphicAt
+    hG.fun_mul ((differentiable_olverQ_degree 0 z hz).analyticAt ν).meromorphicAt
 
 /-- At degree `-1` the Hobson function has a genuine simple pole with residue one.
 This is not a removable integer-degree contour quotient. Kristensson,
@@ -213,7 +214,8 @@ theorem tendsto_add_one_mul_associatedQ_degree_neg_one {z : ℂ}
       ordinaryHypergeometric_symm, ordinaryHypergeometric_zero_left]
   have hQ : olverQ (-1) 0 z = 1 := by
     norm_num [olverQ, legendreBranchPower]
-    rw [hF _ (by simpa only [one_div] using recip_sq_mem_cutPlane hz), legendre_Gamma_one_half]
+    rw [hF _ (by simpa only [one_div] using recip_sq_mem_cutPlane hz),
+      Complex.Gamma_one_half_eq_sqrt]
     simp [ne_of_gt (show (0 : ℝ) < Real.sqrt π from Real.sqrt_pos.mpr Real.pi_pos)]
   have hshift : Tendsto (fun v : ℂ => v + 1) (𝓝[≠] (-1)) (𝓝[≠] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
@@ -227,7 +229,7 @@ theorem tendsto_add_one_mul_associatedQ_degree_neg_one {z : ℂ}
       simpa only [Set.mem_compl_iff, Set.mem_singleton_iff, add_eq_zero_iff_eq_neg,
         neg_one_mul] using hv
   have hlim := (Complex.tendsto_self_mul_Gamma_nhds_zero.comp hshift).mul
-    (((olverQ_entire_degree 0 z hz).continuous.continuousAt (x := (-1))).tendsto.mono_left
+    (((differentiable_olverQ_degree 0 z hz).continuous.continuousAt (x := (-1))).tendsto.mono_left
       nhdsWithin_le_nhds)
   simpa only [associatedQ, zero_mul, Complex.exp_zero, one_mul, add_zero, hQ,
     mul_one, mul_assoc, Function.comp_def] using hlim

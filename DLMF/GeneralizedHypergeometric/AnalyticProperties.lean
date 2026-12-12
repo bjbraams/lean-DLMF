@@ -37,7 +37,8 @@ unit circle and analyticity of the principal branch live in
 * `generalizedHypergeometric_unit_conditional`: conditional convergence on the unit circle.
 * `generalizedHypergeometric_one_converges_iff`: the criterion for convergence at `z = 1`.
 * `generalizedHypergeometric_continuation_along`: continuation along paths avoiding `0` and `1`.
-* `regularizedGeneralizedHypergeometric_parameter_entire`, `generalizedContinued_parameter_entire`:
+* `differentiable_regularizedGeneralizedHypergeometric_parameter`,
+  `differentiable_generalizedContinued_parameter`:
   joint holomorphy in the parameters, DLMF 16.2.5.
 * `generalizedHypergeometric_finite_zeros_of_perm`, `generalizedHypergeometric_finite_zeros_iff`,
   `generalizedHypergeometric_finite_real_zeros`: finiteness of zeros (DLMF §16.9).
@@ -482,7 +483,8 @@ theorem generalizedHypergeometric_unit_conditional {a b : Multiset ℂ} (h : a.c
     have hrz : ‖(r : ℂ) * z‖ < 1 := by
       rw [norm_mul, hz, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1]
       exact hr.2
-    rw [Function.comp_apply, ← (generalizedHypergeometric_hasSum_disk h.le hb hrz).tsum_eq]
+    rw [Function.comp_apply, ← (hasSum_generalizedHypergeometric_of_norm_lt_one h.le hb
+        hrz).tsum_eq]
     congr 1; ext n; rw [mul_pow]; ring
   have := tendsto_nhds_unique (habel.congr' heq) hcont
   exact this ▸ hl
@@ -663,13 +665,13 @@ theorem generalizedHypergeometric_finite_zeros_of_perm {p : ℕ} (a b : Fin p �
     simp [parametersOfFin]
   have hexp (z : ℂ) : generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z =
       Complex.exp z * Q.eval z := by
-    have h := generalizedHypergeometric_hasSum_entire hcard hb z
+    have h := hasSum_generalizedHypergeometric hcard hb z
     apply h.unique
     refine (hQ z).congr_fun fun n => ?_
     simp only [hP, generalizedHypergeometricCoeff, div_eq_mul_inv, mul_inv_rev]
     ring
   have hOne : generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) 0 = 1 := by
-    have h := generalizedHypergeometric_hasSum_entire hcard hb (0 : ℂ)
+    have h := hasSum_generalizedHypergeometric hcard hb (0 : ℂ)
     rw [← h.tsum_eq, tsum_eq_single 0]
     · simp [generalizedHypergeometricCoeff, pochhammerProduct, pochhammer_zero]
     · exact fun n hn => by simp [zero_pow hn]
@@ -718,7 +720,7 @@ theorem generalizedHypergeometric_finite_zeros_iff {p : ℕ} (hp : p ≤ 1) (a b
   have hcard : (parametersOfFin a).card ≤ (parametersOfFin b).card := by simp [haParams, hbParams]
   have hM (z : ℂ) : generalizedHypergeometric (parametersOfFin a) (parametersOfFin b) z =
       DLMF.Confluent.kummerM (a 0) (b 0) z := by
-    rw [DLMF.Confluent.kummerM_def, ← (generalizedHypergeometric_hasSum_entire hcard hb z).tsum_eq]
+    rw [DLMF.Confluent.kummerM_def, ← (hasSum_generalizedHypergeometric hcard hb z).tsum_eq]
     simp [haParams, hbParams, generalizedHypergeometricCoeff, pochhammerProduct]
   exact DLMF.Confluent.kummerM_infinite_zeros hA hab hB (by simpa only [hM] using hfinite)
 

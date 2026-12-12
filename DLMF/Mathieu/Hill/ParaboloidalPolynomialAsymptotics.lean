@@ -492,24 +492,24 @@ theorem paraboloidal_asymptotic_pos_hc_hs {ξ : ℝ} (hξ : 0 < ξ) {p m : ℕ} 
           atBot (𝓝 C₂) := by
   have hξ' : (ξ : ℂ) ≠ 0 := by exact_mod_cast hξ.ne'
   rintro F (rfl | ⟨hm1, rfl⟩)
-  · have hspec := inceC_spec_aux hm hpm ξ
-    obtain ⟨A, hA⟩ := hspec.1
-    have hpos := hspec.2.2.2.2.2.1
+  · have hspec := inceC_characterization hm hpm ξ
+    obtain ⟨A, hA⟩ := hspec.isPoly
+    have hpos := hspec.pos
     have hne : ∃ z, inceC p m z ξ ≠ 0 := ⟨0, fun h => by simp [h] at hpos⟩
     obtain ⟨C, hC, h1, h2⟩ := cos_sum_asymptotic hA
-      (coeff_top_ne_zero_of_cos_sum hξ' hA hspec.2.1 hne)
+      (coeff_top_ne_zero_of_cos_sum hξ' hA hspec.isInceSolution hne)
     refine ⟨C, C, hC, hC, h1.congr fun y => ?_, h2.congr fun y => ?_⟩ <;>
       (simp only [paraboloidalHc_def]; rw [mul_div_mul_left _ _ (Complex.exp_ne_zero _)])
-  · have hspec := inceS_spec_aux hm1 hm hpm ξ
-    obtain ⟨A, hA⟩ := hspec.1
-    have hpos := hspec.2.2.2.2.2.1
+  · have hspec := inceS_characterization hm1 hm hpm ξ
+    obtain ⟨A, hA⟩ := hspec.isPoly
+    have hpos := hspec.pos
     have hne : ∃ z, inceS p m z ξ ≠ 0 := by
       by_contra h
       simp only [not_exists, not_not] at h
       rw [show (fun z => inceS p m z ξ) = fun _ => 0 from funext h, deriv_const] at hpos
       simp at hpos
     obtain ⟨C, hC, h1, h2⟩ := sin_sum_asymptotic (hm1.trans hm) hA
-      (coeff_top_ne_zero_of_sin_sum hξ' hA hspec.2.1 hne)
+      (coeff_top_ne_zero_of_sin_sum hξ' hA hspec.isInceSolution hne)
     refine ⟨C, -C, hC, neg_ne_zero.2 hC, h1.congr fun y => ?_, h2.congr fun y => ?_⟩ <;>
       (simp only [paraboloidalHs_def]; rw [mul_div_mul_left _ _ (Complex.exp_ne_zero _)])
 

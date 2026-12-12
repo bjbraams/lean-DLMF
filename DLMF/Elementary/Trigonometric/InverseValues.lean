@@ -404,7 +404,7 @@ private lemma arcsin_gauss_coefficient (n : ℕ) :
 /-- Gauss convergence at one gives absolute convergence of the arcsine coefficients. -/
 private lemma summable_arcsin_coeff :
     Summable (fun n : ℕ => ((2*n).choose n:ℂ)/((4:ℂ)^n*(2*n+1))) := by
-  have h := DLMF.Hypergeometric.ordinaryHypergeometric_summable_of_mem_sphere
+  have h := DLMF.Hypergeometric.summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one
     (a:=(1/2:ℂ)) (b:=1/2) (c:=3/2) (z:=1) (by simp) (by norm_num)
   simpa only [one_pow,mul_one,arcsin_gauss_coefficient] using h
 /-- The binomial derivative series integrates to the principal arcsine on the open unit disk. -/

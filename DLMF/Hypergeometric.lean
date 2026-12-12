@@ -48,7 +48,7 @@ public import DLMF.Hypergeometric.RiemannClassification
 public import DLMF.Hypergeometric.RiemannQuadratic
 public import DLMF.Hypergeometric.Solutions
 public import DLMF.Hypergeometric.Transformations
-public import DLMF.Hypergeometric.BarnesAux
+public import DLMF.Hypergeometric.BarnesIntegral
 public import DLMF.Hypergeometric.BarnesContours
 public import DLMF.Hypergeometric.Basic.GeneralizedEquation
 public import DLMF.Hypergeometric.LoopIntegral

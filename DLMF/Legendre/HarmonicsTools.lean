@@ -9,6 +9,7 @@ public import DLMF.Legendre.Basic.Associated
 import DLMF.Legendre.Associated.ConjugationAndValues
 import DLMF.Hypergeometric.Basic.CutPlane
 import Mathlib.Analysis.Calculus.Deriv.Star
+import DLMFMathlib.Analysis.SpecialFunctions.Complex.SlitPlaneShift
 
 /-!
 # Tools for the Legendre harmonics
@@ -74,34 +75,10 @@ theorem iteratedDeriv_even_neg {f : ℂ → ℂ} (hf : ∀ z, f (-z) = f z) (k :
   rw [hf', smul_eq_mul] at h
   rw [h, ← mul_assoc, ← mul_pow]; norm_num
 
-/-- `log(ix - 1) + log(ix + 1) = log(1 + x²) + πi` for `x > 0` (principal branches). -/
-theorem log_I_mul (x : ℝ) (hx : 0 < x) :
-    log (I*x - 1) + log (I*x + 1) = Real.log (1 + x^2) + π * I := by
-  have hn : ‖(I*x+1 : ℂ)‖ = Real.sqrt (1 + x^2) := by
-    rw [show (I*x+1 : ℂ) = ⟨1, x⟩ by apply Complex.ext <;> simp, Complex.norm_def,
-                                       Complex.normSq_mk]
-    congr 1; ring
-  have hn' : ‖(I*x-1 : ℂ)‖ = Real.sqrt (1 + x^2) := by
-    rw [show (I*x-1 : ℂ) = ⟨-1, x⟩ by apply Complex.ext <;> simp, Complex.norm_def,
-                                        Complex.normSq_mk]
-    congr 1; ring
-  have hw : (I*x - 1 : ℂ) = -conj (I*x+1) := by simp; ring
-  have him : (conj (I*x+1 : ℂ)).im < 0 := by simp [hx]
-  have hpi : arg (I*x+1 : ℂ) ≠ π := by
-    intro h; have := (arg_eq_pi_iff).mp h; simp at this; linarith [this.2]
-  have harg : arg (I*x - 1 : ℂ) + arg (I*x+1) = π := by
-    rw [hw, arg_neg_eq_arg_add_pi_of_im_neg him, arg_conj]; simp only [hpi, ↓reduceIte]; ring
-  apply Complex.ext
-  · simp only [add_re, log_re, hn, hn', ofReal_re, mul_re, ofReal_im, I_re, I_im]
-    rw [← Real.log_mul (by positivity) (by positivity), Real.mul_self_sqrt (by positivity)]
-    ring
-  · simp only [add_im, log_im, ofReal_im, mul_im, ofReal_re, I_re, I_im, harg]
-    ring
-
 /-- The Legendre branch power `(z²-1)^{m/2}` at `z = ix`, `x > 0`, equals `(1+x²)^{m/2} iᵐ`. -/
 theorem legendreBranchPower_I_mul (m : ℕ) (x : ℝ) (hx : 0 < x) :
     legendreBranchPower m (I*x) = (Real.exp (m/2 * Real.log (1+x^2)) : ℂ) * I^m := by
-  rw [legendreBranchPower, log_I_mul x hx,
+  rw [legendreBranchPower, Complex.log_I_mul_sub_one_add_log_I_mul_add_one x hx,
     show (m:ℂ)/2 * ((Real.log (1+x^2):ℂ) + π*I) =
         ((m/2 * Real.log (1+x^2) : ℝ) : ℂ) + m * (π/2*I) by
       push_cast; ring,

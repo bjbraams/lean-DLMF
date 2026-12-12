@@ -36,7 +36,8 @@ expansion along the logarithmic plane needed for DLMF 12.9.3–12.9.4.
 * `CylinderSectorAsymptotics.normalizedU`: the normalized function `e^{z²/4} z^{a+1/2} U(a,z)`.
 * `CylinderSectorAsymptotics.IsExpansion`: the expansion DLMF 12.9.1 along a filter, as a family of
   `O`-bounds.
-* `pcfLogWedge`: the filter `re w → +∞` with `lo ≤ im w ≤ hi` in logarithmic coordinates.
+* `parabolicCylinderLogWedge`: the filter `re w → +∞` with `lo ≤ im w ≤ hi` in logarithmic
+  coordinates.
 
 ## Main results
 
@@ -290,7 +291,7 @@ theorem CylinderSectorAsymptotics.integral_rotate {a : ℂ} (ha : -1 / 2 < a.re)
   have hd1 : Differentiable ℂ
       (fun z : ℂ => Gamma (1 / 2 + a) * (exp (z ^ 2 / 4) * parabolicCylinderU a z)) :=
     (differentiable_const _).mul ((by fun_prop : Differentiable ℂ fun z : ℂ => exp (z ^ 2 / 4)).mul
-      (parabolicCylinderU_entire a))
+      (differentiable_parabolicCylinderU a))
   have hd2 := CylinderSectorAsymptotics.differentiable_laplace hμ hθ
   have hy : ∀ y ∈ [[0, θ]], |y| ≤ π / 4 := fun y hy =>
     (abs_le_abs_of_mem_uIcc_zero hy).trans hθ.le
@@ -642,23 +643,25 @@ theorem CylinderSectorAsymptotics.arg_exp {v : ℂ} (h1 : -π < v.im) (h2 : v.im
 /-- Approach to infinity in logarithmic coordinates: the filter `re w → +∞` with
 `lo ≤ im w ≤ hi`. The argument `im w` is not reduced modulo `2π`. -/
 @[expose]
-def pcfLogWedge (lo hi : ℝ) : Filter ℂ :=
+def parabolicCylinderLogWedge (lo hi : ℝ) : Filter ℂ :=
   comap (fun w : ℂ => Real.exp w.re) atTop ⊓ 𝓟 {w : ℂ | lo ≤ w.im ∧ w.im ≤ hi}
 
 /-- Eventually `lo ≤ im w ≤ hi` along the logarithmic wedge. -/
 theorem CylinderSectorAsymptotics.eventually_logWedge (lo hi : ℝ) :
-    ∀ᶠ w in pcfLogWedge lo hi, lo ≤ w.im ∧ w.im ≤ hi :=
-  (inf_le_right : pcfLogWedge lo hi ≤ _) (mem_principal.mpr fun _ hw => hw)
+    ∀ᶠ w in parabolicCylinderLogWedge lo hi, lo ≤ w.im ∧ w.im ≤ hi :=
+  (inf_le_right : parabolicCylinderLogWedge lo hi ≤ _) (mem_principal.mpr fun _ hw => hw)
 
 /-- `w ↦ e^{w + iκ}` maps the logarithmic wedge into the sector `|ph z| ≤ 3π/4 - δ`. -/
 theorem CylinderSectorAsymptotics.tendsto_exp_logWedge {δ : ℝ} (hδ : 0 < δ) (κ : ℝ) {lo hi : ℝ}
     (hlo : -(3 * π / 4 - δ) ≤ lo + κ) (hhi : hi + κ ≤ 3 * π / 4 - δ) :
-    Tendsto (fun w : ℂ => exp (w + κ * I)) (pcfLogWedge lo hi) (sector (3 * π / 4 - δ)) := by
+    Tendsto (fun w : ℂ => exp (w + κ * I)) (parabolicCylinderLogWedge lo hi) (sector (3 * π / 4 -
+        δ)) := by
   refine tendsto_inf.mpr ⟨tendsto_comap_iff.mpr ?_, tendsto_principal.mpr ?_⟩
   · have hn : (fun z : ℂ => ‖z‖) ∘ (fun w : ℂ => exp (w + κ * I)) = fun w => Real.exp w.re := by
       funext w; simp [Complex.norm_exp]
     rw [hn]
-    exact (inf_le_left : pcfLogWedge lo hi ≤ _).trans_eq rfl |> tendsto_comap.mono_left
+    exact (inf_le_left : parabolicCylinderLogWedge lo hi ≤ _).trans_eq rfl |>
+        tendsto_comap.mono_left
   · filter_upwards [CylinderSectorAsymptotics.eventually_logWedge lo hi] with w hw
     have him : (w + κ * I).im = w.im + κ := by simp
     have h1 : -π < (w + κ * I).im := by rw [him]; linarith [Real.pi_pos]
@@ -687,12 +690,12 @@ theorem CylinderSectorAsymptotics.U_logWedge (b : ℂ) {δ : ℝ} (hδ : 0 < δ)
     (fun w : ℂ => parabolicCylinderU b (exp (w + κ * I)) - exp (-exp (2 * (w + κ * I)) / 4 -
         (b + 1 / 2) * (w + κ * I)) * ∑ s ∈ Finset.range N,
             CylinderSectorAsymptotics.uTerm b (exp (w + κ * I)) s)
-      =O[pcfLogWedge lo hi] (fun w : ℂ => ‖exp (-exp (2 * (w + κ * I)) / 4 -
+      =O[parabolicCylinderLogWedge lo hi] (fun w : ℂ => ‖exp (-exp (2 * (w + κ * I)) / 4 -
         (b + 1 / 2) * (w + κ * I))‖ * Real.exp (-2 * N * w.re)) := by
   set E : ℂ → ℂ := fun w => exp (-exp (2 * (w + κ * I)) / 4 - (b + 1 / 2) * (w + κ * I))
   have h := ((CylinderSectorAsymptotics.U_sector b hδ N).comp_tendsto
     (CylinderSectorAsymptotics.tendsto_exp_logWedge hδ κ hlo hhi))
-  have hm := (isBigO_refl E (pcfLogWedge lo hi)).mul h
+  have hm := (isBigO_refl E (parabolicCylinderLogWedge lo hi)).mul h
   have hev := CylinderSectorAsymptotics.eventually_logWedge lo hi
   refine (hm.congr' ?_ EventuallyEq.rfl).trans ?_
   · filter_upwards [hev] with w hw

@@ -28,8 +28,8 @@ of convergence.
 
 ## Main results
 
-* `heine_contiguous_17`.
-* `heine_contiguous_24`.
+* `heine_contiguous_c_div_q_sub`.
+* `heine_contiguous_three_term_c`.
 * `heine_qDifferentialEquation`.
 * `heine_jackson_integral`.
 * `heine_mellin_barnes`.
@@ -44,7 +44,7 @@ namespace DLMF.QHypergeometric
 
 /-- Heine's contiguous relation in the lower parameter `c/q` versus `c` (DLMF 17.6.E17). -/
 @[dlmf 17.6.E17]
-theorem heine_contiguous_17 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_c_div_q_sub {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c/q] q) :
     qPhi [a, b] [c/q] q z-qPhi [a, b] [c] q z=c*z*(1-a)*(1-b)/((q-c)*(1-c))*qPhi [a*q, b*q]
         [c*q] q z := by
@@ -75,7 +75,7 @@ theorem heine_contiguous_17 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
 
 /-- Heine's contiguous relation in the upper parameter `aq` versus `a` (DLMF 17.6.E18). -/
 @[dlmf 17.6.E18]
-theorem heine_contiguous_18 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_a_mul_q_sub {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c] q) :
     qPhi [a*q,b] [c] q z-qPhi [a,b] [c] q z=a*z*(1-b)/(1-c)*qPhi [a*q,b*q] [c*q] q z := by
   have h1 := hasSum_qPhi_two_one (a := a*q) (b := b) hq0 hq hz hd
@@ -100,7 +100,7 @@ theorem heine_contiguous_18 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
 
 /-- Heine's contiguous relation shifting `a` and `c` together (DLMF 17.6.E19). -/
 @[dlmf 17.6.E19]
-theorem heine_contiguous_19 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_a_mul_q_c_mul_q_sub {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c] q) :
     qPhi [a*q, b] [c*q] q z-qPhi [a, b] [c] q z=z*(1-b)*(a-c)/((1-c)*(1-c*q))*qPhi [a*q, b*q]
         [c*q^2] q z := by
@@ -141,7 +141,7 @@ theorem heine_contiguous_19 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
 
 /-- Heine's contiguous relation for `(aq, b/q)` versus `(a, b)` (DLMF 17.6.E20). -/
 @[dlmf 17.6.E20]
-theorem heine_contiguous_20 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_a_mul_q_b_div_q_sub {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c] q) :
     qPhi [a*q,b/q] [c] q z-qPhi [a,b] [c] q z=z*(a-b/q)/(1-c)*qPhi [a*q,b] [c*q] q z := by
   have hc' := qDenominatorRegular_mul_q hd
@@ -166,7 +166,7 @@ theorem heine_contiguous_20 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
 
 /-- Heine's contiguous relation `b(1-a)φ(aq,b) - a(1-b)φ(a,bq) = (b-a)φ(a,b)` (DLMF 17.6.E21). -/
 @[dlmf 17.6.E21]
-theorem heine_contiguous_21 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_a_mul_q_b_mul_q {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c] q) :
     b*(1-a)*qPhi [a*q,b] [c] q z-a*(1-b)*qPhi [a,b*q] [c] q z=(b-a)*qPhi [a,b] [c] q z := by
   have h1 := (hasSum_qPhi_two_one (a := a*q) (b := b) hq0 hq hz hd).mul_left (b*(1-a))
@@ -185,7 +185,7 @@ theorem heine_contiguous_21 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
 
 /-- Heine's contiguous relation between `φ(a,b/q)`, `φ(a/q,b)` and `φ(a,b)` (DLMF 17.6.E22). -/
 @[dlmf 17.6.E22]
-theorem heine_contiguous_22 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_a_div_q_b_div_q {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c] q) :
     a*(c-b)*qPhi [a, b/q] [c] q z-b*(c-a)*qPhi [a/q, b] [c] q z=(a-b)*(c-a*b*z/q)*qPhi
         [a, b] [c] q z := by
@@ -220,7 +220,7 @@ theorem heine_contiguous_22 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
 /-- Heine's three-term contiguous relation between `φ(a/q,b)`, `φ(aq,b)` and `φ(a,b)` (DLMF
 17.6.E23). -/
 @[dlmf 17.6.E23]
-theorem heine_contiguous_23 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_three_term_a {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c] q) :
     q*(c-a)*qPhi [a/q, b] [c] q z+(1-a)*(c-a*b*z)*qPhi [a*q, b] [c] q
         z=(c*(1+q-a)-a*q+a^2*z-a*b*z)*qPhi [a, b] [c] q z := by
@@ -257,7 +257,7 @@ theorem heine_contiguous_23 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz
 /-- Heine's three-term contiguous relation between `φ(;c/q)`, `φ(;cq)` and `φ(;c)` (DLMF
 17.6.E24). -/
 @[dlmf 17.6.E24]
-theorem heine_contiguous_24 {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
+theorem heine_contiguous_three_term_c {a b c q z : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz : ‖z‖<1)
     (hd : QDenominatorRegular [c/q] q) :
     (1-c)*(q-c)*(a*b*z-c)*qPhi [a, b] [c/q] q z+z*(c-a)*(c-b)*qPhi [a, b] [c*q] q
         z=(c-1)*(c*(q-c)+z*(c*a+c*b-a*b-a*b*q))*qPhi [a, b] [c] q z := by

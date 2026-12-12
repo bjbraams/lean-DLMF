@@ -27,9 +27,9 @@ The Sturm–Liouville equation 1.13.26 `(p u')' + (λρ - q) u = 0` on `[a, b]` 
 
 * `regularSturmLiouville_eigenvalues`: the eigenvalues of a regular system form a sequence
   tending to `+∞`.
-* `liouville_normal_form`: the Liouville transformation 1.13.30 `t = ∫_a^x √(ρ/p)`,
-  `w(t) = u(x) (pρ)^{1/4}` to the normal form 1.13.29 `ẅ + (λ - q̂(t)) w = 0` with `q̂` as in
-  1.13.31.
+* `liouville_normal_form`, `liouville_normal_form'`: the Liouville transformation 1.13.30
+  `t = ∫_a^x √(ρ/p)`, `w(t) = u(x) (pρ)^{1/4}` to the normal form 1.13.29
+  `ẅ + (λ - q̂(t)) w = 0` with `q̂` as in 1.13.31.
 * `liouville_nodes`, `liouville_eigenvalues_unmixed`, `liouville_eigenvalues_periodic`: the
   correspondence of nodes and eigenvalues under the transformation.
 
@@ -66,18 +66,18 @@ theorem regularSturmLiouville_eigenvalues {p q ρ : ℝ → ℝ} {a b α α' β 
       ∀ c, ({lam | IsRegularSturmLiouvilleEigenvalue p q ρ a b α α' β β' lam} ∩ Iio c).Finite := by
   sorry
 
--- The continuity of q is part of the stated regularity assumptions. The flux identity
--- uses the equation pointwise.
--- `_hq` is a hypothesis of the source statement (DLMF 1.13.E29); the proof does not use it.
-/-- DLMF 1.13.29–1.13.31 (Liouville normal form): let `p, ρ > 0` be of class `C²` and `q`
-continuous on `(a, b)`, let `T` be a primitive of `√(ρ/p)` on `(a, b)` with `X` its inverse
-(`T(X t) = t`, `X t ∈ (a, b)` for `t ∈ T '' (a, b)`), and `m = (pρ)^{1/4}`. If `u` solves
-1.13.26 on `(a, b)`, then `w(t) = u(X t) m(X t)` solves `ẅ + (λ - q̂(t)) w = 0` (1.13.29) on
-`T '' (a, b)`, where `q̂ = q/ρ + m⁻¹ d²m/dt²` (1.13.31) with `m` as a function of `t`. -/
-@[dlmf 1.13.E29, dlmf 1.13.E30, dlmf 1.13.E31]
-theorem liouville_normal_form {p q ρ T X u : ℝ → ℝ} {a b lam : ℝ}
+/-- Liouville normal form (DLMF 1.13.29–1.13.31), stronger than DLMF, which also assumes `q`
+continuous on `(a, b)`: let `p, ρ > 0` be of class `C²` on `(a, b)`, let `T` be a primitive of
+`√(ρ/p)` on `(a, b)` with `X` its inverse (`T(X t) = t`, `X t ∈ (a, b)` for `t ∈ T '' (a, b)`),
+and `m = (pρ)^{1/4}`. If `u` solves 1.13.26 on `(a, b)`, then `w(t) = u(X t) m(X t)` solves
+`ẅ + (λ - q̂(t)) w = 0` (1.13.29) on `T '' (a, b)`, where `q̂ = q/ρ + m⁻¹ d²m/dt²` (1.13.31) with
+`m` as a function of `t`. -/
+@[dlmf 1.13.E29 "stronger than DLMF: q need not be continuous",
+  dlmf 1.13.E30 "stronger than DLMF: q need not be continuous",
+  dlmf 1.13.E31 "stronger than DLMF: q need not be continuous"]
+theorem liouville_normal_form' {p q ρ T X u : ℝ → ℝ} {a b lam : ℝ}
     (hp : ContDiffOn ℝ 2 p (Ioo a b)) (hρ : ContDiffOn ℝ 2 ρ (Ioo a b))
-    (_hq : ContinuousOn q (Ioo a b)) (hpos : ∀ x ∈ Ioo a b, 0 < p x ∧ 0 < ρ x)
+    (hpos : ∀ x ∈ Ioo a b, 0 < p x ∧ 0 < ρ x)
     (hT : ∀ x ∈ Ioo a b, HasDerivAt T (Real.sqrt (ρ x / p x)) x)
     (hX : ∀ t ∈ T '' Ioo a b, X t ∈ Ioo a b ∧ T (X t) = t)
     (hu : IsSturmLiouvilleSolutionOn p q ρ lam u (Ioo a b)) :
@@ -219,6 +219,26 @@ theorem liouville_normal_form {p q ρ T X u : ℝ → ℝ} {a b lam : ℝ}
       rw [hwval]
       field_simp [hm0]
       ring
+
+/-- DLMF 1.13.29–1.13.31 (Liouville normal form): let `p, ρ > 0` be of class `C²` and `q`
+continuous on `(a, b)`, let `T` be a primitive of `√(ρ/p)` on `(a, b)` with `X` its inverse
+(`T(X t) = t`, `X t ∈ (a, b)` for `t ∈ T '' (a, b)`), and `m = (pρ)^{1/4}`. If `u` solves
+1.13.26 on `(a, b)`, then `w(t) = u(X t) m(X t)` solves `ẅ + (λ - q̂(t)) w = 0` (1.13.29) on
+`T '' (a, b)`, where `q̂ = q/ρ + m⁻¹ d²m/dt²` (1.13.31) with `m` as a function of `t`. -/
+@[dlmf 1.13.E29, dlmf 1.13.E30, dlmf 1.13.E31]
+theorem liouville_normal_form {p q ρ T X u : ℝ → ℝ} {a b lam : ℝ}
+    (hp : ContDiffOn ℝ 2 p (Ioo a b)) (hρ : ContDiffOn ℝ 2 ρ (Ioo a b))
+    (_hq : ContinuousOn q (Ioo a b)) (hpos : ∀ x ∈ Ioo a b, 0 < p x ∧ 0 < ρ x)
+    (hT : ∀ x ∈ Ioo a b, HasDerivAt T (Real.sqrt (ρ x / p x)) x)
+    (hX : ∀ t ∈ T '' Ioo a b, X t ∈ Ioo a b ∧ T (X t) = t)
+    (hu : IsSturmLiouvilleSolutionOn p q ρ lam u (Ioo a b)) :
+    ∀ t ∈ T '' Ioo a b,
+      let m : ℝ → ℝ := fun t => (p (X t) * ρ (X t)) ^ (1 / 4 : ℝ)
+      let w : ℝ → ℝ := fun t => u (X t) * m t
+      DifferentiableAt ℝ w t ∧
+        HasDerivAt (deriv w)
+          (-(lam - (q (X t) / ρ (X t) + (m t)⁻¹ * iteratedDeriv 2 m t)) * w t) t :=
+  liouville_normal_form' hp hρ hpos hT hX hu
 
 /-- DLMF §1.13(viii), the nodes: if `T` maps `(a, b)` bijectively onto `(0, c)` and
 `w(T x) = u(x) m(x)` with `m > 0`, then `u` on `(a, b)` and `w` on `(0, c)` have the same

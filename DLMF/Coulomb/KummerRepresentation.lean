@@ -39,7 +39,9 @@ open DLMF.Hypergeometric
 
 noncomputable section
 
-namespace DLMF.Confluent
+namespace DLMF.Coulomb
+
+open DLMF.Confluent
 
 /-- `2ℓ + 2` is not a nonpositive integer. -/
 theorem two_mul_nat_add_two_ne_neg_nat (ℓ : ℕ) : ∀ k : ℕ, (2 * (ℓ : ℂ) + 2) ≠ -k := fun k h => by
@@ -168,4 +170,4 @@ theorem ofReal_coulombF (ℓ : ℕ) (η ρ : ℝ) :
       linarith
     rw [him, mul_zero]
 
-end DLMF.Confluent
+end DLMF.Coulomb

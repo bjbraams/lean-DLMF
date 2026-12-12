@@ -163,7 +163,7 @@ series `airyRotatedBiApprox` (DLMF 9.7.13). -/
 @[dlmf 9.7.E13]
 theorem airyBi_rotated_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) {ε : ℝ}
     (hε : ε = 1 ∨ ε = -1) (N M : ℕ) :
-    IsBigO (airySector (2 * π / 3 - δ))
+    IsBigO (DLMF.Core.sector (2 * π / 3 - δ))
       (fun z => airyBi (z * exp (ε * (π * I / 3))) -
         airyRotatedBiApprox false ε N M z) (airyOscillatoryError .bi N M) := by
   obtain ⟨hE', hO'⟩ := RotatedExpansions.ai_parts hδ hδ' N M
@@ -369,7 +369,7 @@ series `airyRotatedBiApprox` (DLMF 9.7.14). -/
 @[dlmf 9.7.E14]
 theorem airyBiDeriv_rotated_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) {ε : ℝ}
     (hε : ε = 1 ∨ ε = -1) (N M : ℕ) :
-    IsBigO (airySector (2 * π / 3 - δ))
+    IsBigO (DLMF.Core.sector (2 * π / 3 - δ))
       (fun z => airyBiDeriv (z * exp (ε * (π * I / 3))) -
         airyRotatedBiApprox true ε N M z) (airyOscillatoryError .biDeriv N M) := by
   obtain ⟨hE', hO'⟩ := RotatedExpansions.aiDeriv_parts hδ hδ' N M
@@ -384,9 +384,9 @@ theorem airyBiDeriv_rotated_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 *
     exact RotatedExpansions.biDeriv_rotation_eq hz.1 (hz.2.trans_lt (by linarith)) hε
   · exact Eventually.of_forall (RotatedExpansions.biDeriv_approximation_eq ε N M)
 
-/-- Eventually in `airySector α`, the Airy prefactor is nonzero. -/
+/-- Eventually in `DLMF.Core.sector α`, the Airy prefactor is nonzero. -/
 theorem RotatedExpansions.eventually_prefactor_ne_zero (kind : AiryKind) (α : ℝ) :
-    ∀ᶠ z in airySector α, airyPrefactor kind z ≠ 0 :=
+    ∀ᶠ z in DLMF.Core.sector α, airyPrefactor kind z ≠ 0 :=
   (RotatedExpansions.eventually_ne_zero α).mono fun _ hz =>
       RotatedExpansions.prefactor_ne_zero kind hz
 
@@ -394,7 +394,7 @@ theorem RotatedExpansions.eventually_prefactor_ne_zero (kind : AiryKind) (α : �
 `|arg z| ≤ π - δ` (DLMF 9.7.5). -/
 @[dlmf 9.7.E5]
 theorem airyAi_poincare {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) (N : ℕ) :
-    IsBigO (airySector (π - δ)) (fun z => airyFunction .ai z -
+    IsBigO (DLMF.Core.sector (π - δ)) (fun z => airyFunction .ai z -
       airyPrefactor .ai z * airyExponentialSum .ai N z)
       (fun z => airyPrefactor .ai z / airyZetaComplex z ^ N) :=
   RotatedExpansions.isBigO_of_expansion (RotatedExpansions.airyAi_expansion hδ hδ')
@@ -404,7 +404,7 @@ theorem airyAi_poincare {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) (N : ℕ) :
 `|arg z| ≤ π - δ` (DLMF 9.7.6). -/
 @[dlmf 9.7.E6]
 theorem airyAiDeriv_poincare {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) (N : ℕ) :
-    IsBigO (airySector (π - δ)) (fun z => airyFunction .aiDeriv z -
+    IsBigO (DLMF.Core.sector (π - δ)) (fun z => airyFunction .aiDeriv z -
       airyPrefactor .aiDeriv z * airyExponentialSum .aiDeriv N z)
       (fun z => airyPrefactor .aiDeriv z / airyZetaComplex z ^ N) :=
   RotatedExpansions.isBigO_of_expansion (RotatedExpansions.airyAiDeriv_expansion hδ hδ')
@@ -414,7 +414,7 @@ theorem airyAiDeriv_poincare {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) (N : ℕ
 (DLMF 9.7.7). -/
 @[dlmf 9.7.E7]
 theorem airyBi_poincare {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : ℕ) :
-    IsBigO (airySector (π / 3 - δ)) (fun z => airyFunction .bi z -
+    IsBigO (DLMF.Core.sector (π / 3 - δ)) (fun z => airyFunction .bi z -
       airyPrefactor .bi z * airyExponentialSum .bi N z)
       (fun z => airyPrefactor .bi z / airyZetaComplex z ^ N) :=
   RotatedExpansions.isBigO_of_expansion (RotatedExpansions.airyBi_expansion hδ hδ')
@@ -424,7 +424,7 @@ theorem airyBi_poincare {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : ℕ)
 (DLMF 9.7.8). -/
 @[dlmf 9.7.E8]
 theorem airyBiDeriv_poincare {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : ℕ) :
-    IsBigO (airySector (π / 3 - δ)) (fun z => airyFunction .biDeriv z -
+    IsBigO (DLMF.Core.sector (π / 3 - δ)) (fun z => airyFunction .biDeriv z -
       airyPrefactor .biDeriv z * airyExponentialSum .biDeriv N z)
       (fun z => airyPrefactor .biDeriv z / airyZetaComplex z ^ N) :=
   RotatedExpansions.isBigO_of_expansion (RotatedExpansions.airyBiDeriv_expansion hδ hδ')

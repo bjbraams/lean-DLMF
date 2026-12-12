@@ -32,7 +32,7 @@ This file proves that `regularizedGaussHypergeometric` is the analytic continuat
 * `regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun`,
   `analyticOnNhd_regularizedGaussHypergeometric`, `regularizedGaussHypergeometric_unique`: agreement
   with `𝐅` on the disk, analyticity on the cut plane and uniqueness characterize the continuation.
-* `regularizedGaussHypergeometric_zero_of_regular`: `𝐅(a,b;c;0) = 1/Γ(c)` for regular `c`.
+* `regularizedGaussHypergeometric_zero`: `𝐅(a,b;c;0) = 1/Γ(c)` for every `c`.
 * `regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricIntegral`: the continuation is
   Euler's integral on the whole cut plane.
 * `ordinaryHypergeometric_eq_Gamma_mul_regularizedGaussHypergeometric`: `₂F₁ = Γ(c) 𝐅` on the disk.
@@ -60,7 +60,8 @@ namespace DLMF.Hypergeometric
 
 /-- If `0 < re b` and `0 < re (c - b)` then `0 < re c`: the Euler-integral region lies in
 `re c > 0`. -/
-theorem re_c_pos_of {b c : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re) : 0 < c.re := by
+theorem re_pos_of_re_pos_of_re_sub_pos {b c : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re) : 0 < c.re
+    := by
   have : c.re = b.re + (c - b).re := by simp [sub_re]
   linarith
 
@@ -90,7 +91,7 @@ theorem euler_term_eq_gaussHypergeometricCoeff {a b c : ℂ} (n : ℕ)
     have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
   have hGamma := Gamma_mul_Gamma_eq_betaIntegral hb' hcb
-  have hcpos := re_c_pos_of hb hcb
+  have hcpos := re_pos_of_re_pos_of_re_sub_pos hb hcb
   have hc : ∀ k : ℕ, c ≠ -k := Complex.ne_neg_natCast_of_re_pos hcpos
   have hbn : ∀ k : ℕ, b ≠ -k := Complex.ne_neg_natCast_of_re_pos hb
   have hcn : Gamma (c + n) ≠ 0 := Gamma_ne_zero (not_neg_nat_add_nat hc n)
@@ -178,7 +179,7 @@ theorem regularizedGaussHypergeometricIntegral_eq_regularizedGaussHypergeometric
     (hcb : 0 < (c - b).re)
     {z : ℂ} (hz : ‖z‖ < 1) : regularizedGaussHypergeometricIntegral a b c z
         = regularizedGaussHGFun a b c z := by
-  have hc := Complex.ne_neg_natCast_of_re_pos (re_c_pos_of hb hcb)
+  have hc := Complex.ne_neg_natCast_of_re_pos (re_pos_of_re_pos_of_re_sub_pos hb hcb)
   have hΓc : Gamma c ≠ 0 := Gamma_ne_zero hc
   have hΓb : Gamma b ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hb)
   have hΓcb : Gamma (c - b) ≠ 0 := Gamma_ne_zero (Complex.ne_neg_natCast_of_re_pos hcb)
@@ -279,9 +280,8 @@ theorem analyticOnNhd_regularizedGaussHypergeometricIntegral (a : ℂ) {b c : �
 
 /-- For `x > 0`, `⌈x - 1⌉₊ < ⌈x⌉₊`. -/
 theorem ceil_sub_one_lt_ceil {x : ℝ} (hx : 0 < x) : ⌈x - 1⌉₊ < ⌈x⌉₊ := by
-  have h1 : 0 < ⌈x⌉₊ := Nat.ceil_pos.mpr hx
-  have : ⌈x - 1⌉₊ ≤ ⌈x⌉₊ - 1 :=
-    Nat.ceil_le.mpr (by push_cast [Nat.cast_sub h1]; linarith [Nat.le_ceil x])
+  have := Nat.ceil_pos.mpr hx
+  rw [Nat.ceil_sub_one]
   omega
 
 /-- Raising `c` by one decreases a positive `c`-shift count. -/
@@ -302,7 +302,8 @@ theorem shiftB_add_one_lt {b : ℂ} (h : 0 < shiftB b) : shiftB (b + 1) < shiftB
   exact ceil_sub_one_lt_ceil hx
 
 /-- No `c`-shift is needed when `Re (c - b) ≥ 1 + shiftB b`. -/
-theorem shiftC_eq_zero_of {b c : ℂ} (h : (c - b).re ≥ 1 + shiftB b) : shiftC b c = 0 := by
+theorem shiftC_eq_zero_of_one_add_shiftB_le_re_sub {b c : ℂ} (h : (c - b).re ≥ 1 + shiftB b) :
+    shiftC b c = 0 := by
   unfold shiftC
   rw [Nat.ceil_eq_zero]
   linarith
@@ -340,7 +341,8 @@ theorem regularizedGaussHypergeometricByShifts_succ_of_zero {n : ℕ} {a b c z :
   simp only [regularizedGaussHypergeometricByShifts, hc, hb, ↓reduceIte]
 
 /-- The measures of the recursive calls in the `b`-shift branch. -/
-theorem shiftMeasure_b_step {b c : ℂ} (hc : ¬ 0 < shiftC b c) (hb : 0 < shiftB b) :
+theorem shiftMeasure_add_one_lt_of_shiftB_pos {b c : ℂ} (hc : ¬ 0 < shiftC b c) (hb : 0 < shiftB b)
+    :
     shiftMeasure (b + 1) c < shiftMeasure b c ∧
       shiftMeasure (b + 1) (c + 1) < shiftMeasure b c := by
   have hC0 : shiftC b c = 0 := Nat.eq_zero_of_not_pos hc
@@ -351,11 +353,11 @@ theorem shiftMeasure_b_step {b c : ℂ} (hc : ¬ 0 < shiftC b c) (hb : 0 < shift
     linarith
   have hB' : (shiftB (b + 1) : ℝ) + 1 ≤ shiftB b := by exact_mod_cast hlt
   have h1 : shiftC (b + 1) c = 0 := by
-    apply shiftC_eq_zero_of
+    apply shiftC_eq_zero_of_one_add_shiftB_le_re_sub
     simp only [sub_re, add_re, one_re]
     linarith
   have h2 : shiftC (b + 1) (c + 1) = 0 := by
-    apply shiftC_eq_zero_of
+    apply shiftC_eq_zero_of_one_add_shiftB_le_re_sub
     simp only [sub_re, add_re, one_re]
     linarith
   unfold shiftMeasure
@@ -381,7 +383,7 @@ lemma regularizedGaussHypergeometricByShifts_eq_regularized (n : ℕ) {a b c : �
       rw [ih hn', ih hn', regularizedGaussHypergeometricFun_contiguous_c a b c hz]
     · by_cases hb : 0 < shiftB b
       · rw [regularizedGaussHypergeometricByShifts_succ_of_pos_b hc hb]
-        obtain ⟨hm1, hm2⟩ := shiftMeasure_b_step hc hb
+        obtain ⟨hm1, hm2⟩ := shiftMeasure_add_one_lt_of_shiftB_pos hc hb
         rw [ih (a := a) (b := b + 1) (c := c) (by omega),
           ih (a := a + 1) (b := b + 1) (c := c + 1) (by omega)]
         linear_combination (-1 : ℂ) * regularizedGaussHypergeometricFun_contiguous_shift_b a b c hz
@@ -392,7 +394,7 @@ lemma regularizedGaussHypergeometricByShifts_eq_regularized (n : ℕ) {a b c : �
             (by linarith) (by linarith) hz
 
 /-- Every stage of the recursion is analytic on the cut plane once the fuel suffices. -/
-lemma analyticOnNhd_regularizedGaussHypergeometricAux (n : ℕ) {a b c : ℂ}
+lemma analyticOnNhd_regularizedGaussHypergeometricByShifts (n : ℕ) {a b c : ℂ}
     (hn : shiftMeasure b c ≤ n) :
     AnalyticOnNhd ℂ (fun z => regularizedGaussHypergeometricByShifts n a b c z) cutPlane := by
   induction n generalizing a b c with
@@ -408,7 +410,7 @@ lemma analyticOnNhd_regularizedGaussHypergeometricAux (n : ℕ) {a b c : ℂ}
       exact (analyticOnNhd_const.mul (ih hn')).add (analyticOnNhd_const.mul (ih hn'))
     · by_cases hb : 0 < shiftB b
       · simp_rw [regularizedGaussHypergeometricByShifts_succ_of_pos_b hc hb]
-        obtain ⟨hm1, hm2⟩ := shiftMeasure_b_step hc hb
+        obtain ⟨hm1, hm2⟩ := shiftMeasure_add_one_lt_of_shiftB_pos hc hb
         exact (ih (a := a) (b := b + 1) (c := c) (by omega)).sub
           ((analyticOnNhd_const.mul analyticOnNhd_id).mul
             (ih (a := a + 1) (b := b + 1) (c := c + 1) (by omega)))
@@ -427,7 +429,7 @@ theorem regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun (a b
 theorem analyticOnNhd_regularizedGaussHypergeometric (a b c : ℂ) : AnalyticOnNhd ℂ
     (regularizedGaussHypergeometric a b c)
     cutPlane :=
-  analyticOnNhd_regularizedGaussHypergeometricAux _ le_rfl
+  analyticOnNhd_regularizedGaussHypergeometricByShifts _ le_rfl
 
 /-- The continued regularized function `𝐅(a, b; c; z)` is analytic on the cut plane. -/
 @[fun_prop]
@@ -518,16 +520,20 @@ theorem iteratedDeriv_regularizedGaussHypergeometric (a b c : ℂ) (n : ℕ) {z 
       show c + ((n + 1 : ℕ) : ℂ) = c + n + 1 by push_cast; ring]
     ring
 
-/-- `𝐅(a,b;c;0) = 1/Γ(c)` for regular `c`. -/
-theorem regularizedGaussHypergeometricFun_zero_of_regular {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) :
-    regularizedGaussHGFun a b c 0 = 1/Gamma c := by
-  rw [regularizedGaussHypergeometricFun_eq_div_Gamma hc, ordinaryHypergeometric_zero]
+/-- The regularized Gauss series at `0` is `1/Γ(c)` for every lower parameter `c`, including
+the nonpositive integers where the reciprocal Gamma factor vanishes. -/
+theorem regularizedGaussHypergeometricFun_zero (a b c : ℂ) :
+    regularizedGaussHGFun a b c 0 = (Gamma c)⁻¹ := by
+  have h := Complex.regularizedHGFun_zero (a := {a, b}) (b := {c})
+  simpa [regularizedGaussHGFun, regularizedGaussHGFunSeries, regularizedHGFun,
+    regularizedHGFunCoeff] using h
 
-/-- `𝐅(a,b;c;0) = 1/Γ(c)` for regular `c`, on the cut plane. -/
-theorem regularizedGaussHypergeometric_zero_of_regular {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -(k : ℂ)) :
-    regularizedGaussHypergeometric a b c 0 = 1/Gamma c := by
+/-- The regularized Gauss value at zero is reciprocal Gamma for every lower parameter,
+including the nonpositive integers where the reciprocal Gamma factor vanishes. -/
+theorem regularizedGaussHypergeometric_zero (a b c : ℂ) :
+    regularizedGaussHypergeometric a b c 0 = (Gamma c)⁻¹ := by
   rw [regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ (by simp),
-    regularizedGaussHypergeometricFun_zero_of_regular hc]
+    regularizedGaussHypergeometricFun_zero]
 
 /-- The hypergeometric equation (DLMF 15.10.1) for the continuation `𝐅` on the cut plane, with
 `𝐅'` and `𝐅''` written through 15.5.1–15.5.2. -/

@@ -18,6 +18,7 @@ import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.GaussEquation
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Half-odd-integer-order Ferrers and Legendre functions
@@ -67,7 +68,7 @@ theorem ferrersP_one_half_cos (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π
       regularizedGaussHypergeometricFun_eq_div_Gamma hc,
     show (1 - 1/2 : ℂ) = 1/2 by norm_num, show -ν = 1 - (ν+1) by ring,
     show ((1:ℂ) - (Real.cos θ:ℝ))/2 = (Real.sin t:ℂ)^2 by rw [hcos]; push_cast; ring,
-    sin_sq_cos_quotient (ν+1) habs, legendre_Gamma_one_half]
+    sin_sq_cos_quotient (ν+1) habs, Complex.Gamma_one_half_eq_sqrt]
   have hr : (1+Real.cos θ)/(1-Real.cos θ) = (Real.cos t/Real.sin t)^2 := by
     rw [hcos, div_pow, Real.cos_sq']; field_simp; ring
   have hR : (2:ℂ)/(π*Real.sin θ) = ((1/(π*Real.sin t*Real.cos t) : ℝ) : ℂ) := by
@@ -115,7 +116,7 @@ theorem ferrersP_neg_one_half_cos (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ 
       regularizedGaussHypergeometricFun_eq_div_Gamma hc,
     show (1 - -1/2 : ℂ) = 3/2 by norm_num, show -ν = 1 - (ν+1) by ring,
     show ((1:ℂ) - (Real.cos θ:ℝ))/2 = (Real.sin t:ℂ)^2 by rw [hcos]; push_cast; ring,
-    legendre_Gamma_three_halves]
+    Gamma_three_halves_eq_sqrt_pi_div_two]
   -- the common prefactor
   have hK : (((1+Real.cos θ)/(1-Real.cos θ) : ℝ) : ℂ)^((-1/2:ℂ)/2) / ((Real.sqrt π : ℂ)/2) =
       2 * Real.sin t * (2/(π*Real.sin θ):ℂ)^(1/2:ℂ) := by
@@ -196,7 +197,7 @@ theorem ferrersQ_one_half_cos (ν : ℂ) (h : LegendreQRegular ν (1/2)) {θ : �
         regularizedGaussHypergeometricFun_eq_div_Gamma hc1,
     regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hx2,
         regularizedGaussHypergeometricFun_eq_div_Gamma hc3,
-    legendre_Gamma_one_half, legendre_Gamma_three_halves]
+    Complex.Gamma_one_half_eq_sqrt, Gamma_three_halves_eq_sqrt_pi_div_two]
   set b := (ν + 1/2)/2 with hb
   -- Gamma ratios
   have hG1 : Gamma ((ν + 1/2 + 1)/2) / Gamma ((ν - 1/2 + 2)/2) = 1 := by
@@ -290,7 +291,7 @@ theorem ferrersQ_neg_one_half_cos (ν : ℂ) (h : LegendreQRegular ν (-1/2)) {�
         regularizedGaussHypergeometricFun_eq_div_Gamma hc1,
     regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hx2,
         regularizedGaussHypergeometricFun_eq_div_Gamma hc3,
-    legendre_Gamma_one_half, legendre_Gamma_three_halves]
+    Complex.Gamma_one_half_eq_sqrt, Gamma_three_halves_eq_sqrt_pi_div_two]
   set b := (ν + 1/2)/2 with hb
   have hb0 : b ≠ 0 := by rw [hb]; exact div_ne_zero hn two_ne_zero
   have hG1 : Gamma ((ν + -1/2 + 1)/2) / Gamma ((ν - -1/2 + 2)/2) = 1/b := by
@@ -411,7 +412,7 @@ theorem associatedP_one_half_cosh (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
         regularizedGaussHypergeometricFun_eq_div_Gamma hc,
     ordinaryHypergeometric_symm, show (1 - 1/2 : ℂ) - -ν = ν + 1/2 by ring,
     show ν + 1 = (ν + 1/2) + 1/2 by ring, show (1 - 1/2 : ℂ) = 1/2 by norm_num, even_binomial _ hm,
-    legendre_Gamma_one_half]
+    Complex.Gamma_one_half_eq_sqrt]
   have hp : (Real.cosh ξ : ℂ) + 1 = ((2*C^2 : ℝ) : ℂ) := by rw [hcosh, hcs]; push_cast; ring
   have hm1 : (Real.cosh ξ : ℂ) - 1 = ((2*S^2 : ℝ) : ℂ) := by rw [hcosh]; push_cast; ring
   have h1 : (1:ℂ) - ((-S^2:ℝ):ℂ) = ((C^2:ℝ):ℂ) := by rw [hcs]; push_cast; ring
@@ -493,7 +494,7 @@ theorem associatedP_neg_one_half_cosh (ν : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hnorm,
         regularizedGaussHypergeometricFun_eq_div_Gamma hc,
     show (1 - -1/2 : ℂ) - -ν = (ν + 1) + 1/2 by ring, show (1 - -1/2 : ℂ) = 3/2 by norm_num,
-    legendre_Gamma_three_halves]
+    Gamma_three_halves_eq_sqrt_pi_div_two]
   have hp : (Real.cosh ξ : ℂ) + 1 = ((2*C^2 : ℝ) : ℂ) := by rw [hcosh, hcs]; push_cast; ring
   have hm1 : (Real.cosh ξ : ℂ) - 1 = ((2*S^2 : ℝ) : ℂ) := by rw [hcosh]; push_cast; ring
   have h1 : (1:ℂ) - ((-S^2:ℝ):ℂ) = ((C^2:ℝ):ℂ) := by rw [hcs]; push_cast; ring

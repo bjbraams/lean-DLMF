@@ -418,7 +418,6 @@ namespace HalfPeriods
 variable (H : HalfPeriods)
 
 -- Keep the pole exclusion in the DLMF domain.
-set_option linter.unusedVariables false in
 /-- DLMF 23.11.2 (normalization `2ω₁ = 1`, corrected domain): for `z ≠ 0` with
 `|ℜz| + |ℜτ| < 1` and `|ℑz| < ℑτ`,
 `℘(z) = 1/z² + 8∫₀^∞ s(e^{-s}sinh²(zs/2)f₁(s,τ) + e^{iτs}sin²(zs/2)f₂(s,τ)) ds`.
@@ -427,7 +426,7 @@ Corrected from the printed DLMF formula: the identity holds only for the normali
 (`τ = -0.6 + i`, `z = 0.6 + 0.1i`: integrand `4.4·10⁷` at `s = 80`); `|ℜz| + |ℜτ| < 1`,
 `|ℑz| < ℑτ` is assumed instead. -/
 @[dlmf 23.11.E2]
-theorem weierstrassP_integral (hω : H.ω₁ = 1 / 2) {z : ℂ} (hz : z ≠ 0)
+theorem weierstrassP_integral (hω : H.ω₁ = 1 / 2) {z : ℂ} (_hz : z ≠ 0)
     (hre : |z.re| + |H.tau.re| < 1) (him : |z.im| < H.tau.im) :
     IntegrableOn (fun s : ℝ ↦ (s : ℂ) * (cexp (-s) * Complex.sinh (z * s / 2) ^ 2 *
         integralKernelOne s H.tau +
@@ -458,7 +457,6 @@ theorem weierstrassP_integral (hω : H.ω₁ = 1 / 2) {z : ℂ} (hz : z ≠ 0)
   simp only [pLatticeTerm, F, sub_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), div_zero]
 
 -- Keep the pole exclusion in the DLMF domain.
-set_option linter.unusedVariables false in
 /-- DLMF 23.11.3, **corrected** (factor `4`, normalization `2ω₁ = 1`, corrected domain): for
 `z ≠ 0` with `|ℜz| + |ℜτ| < 1` and `|ℑz| < ℑτ`,
 `ζ(z) = 1/z + 4∫₀^∞ (e^{-s}(zs - sinh(zs))f₁(s,τ) - e^{iτs}(zs - sin(zs))f₂(s,τ)) ds`.
@@ -466,7 +464,7 @@ Corrected from the printed DLMF formula: the printed integral lacks the factor `
 0.08 at `τ = 0.3 + 0.9i`, `z = 0.3 + 0.2i`), and normalization and domain are corrected as in
 23.11.2. -/
 @[dlmf 23.11.E3]
-theorem weierstrassZeta_integral (hω : H.ω₁ = 1 / 2) {z : ℂ} (hz : z ≠ 0)
+theorem weierstrassZeta_integral (hω : H.ω₁ = 1 / 2) {z : ℂ} (_hz : z ≠ 0)
     (hre : |z.re| + |H.tau.re| < 1) (him : |z.im| < H.tau.im) :
     IntegrableOn (fun s : ℝ ↦ cexp (-s) * (z * s - Complex.sinh (z * s)) *
         integralKernelOne s H.tau -
@@ -493,6 +491,7 @@ theorem weierstrassZeta_integral (hω : H.ω₁ = 1 / 2) {z : ℂ} (hz : z ≠ 0
       simp only [I_sq, neg_one_mul, mul_neg]
       ring)
   refine ⟨hFin, ?_⟩
+  rw [H.weierstrassZeta_def, DLMF.Weierstrass.weierstrassZeta_def]
   change (∑' p : H.periodPair.lattice, zetaLatticeTerm z p) = _
   rw [hsum, hI, add_assoc, hEq]
   simp only [zetaLatticeTerm, F, sub_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), div_zero, add_zero]
@@ -504,7 +503,7 @@ end HalfPeriods
 /-- DLMF 23.14.1: `∫℘(z) dz = -ζ(z)`, i.e. `(-ζ)' = ℘` off the lattice. -/
 @[dlmf 23.14.E1]
 theorem hasDerivAt_neg_weierstrassZeta (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
-    HasDerivAt (fun w ↦ -weierstrassZeta L w) (℘[L] z) z := by
+    HasDerivAt (fun w ↦ -L.weierstrassZeta w) (℘[L] z) z := by
   have h := (hasDerivAt_weierstrassZeta L hz).neg
   rw [neg_neg] at h
   exact h
@@ -527,7 +526,7 @@ theorem hasDerivAt_weierstrassP_sq_primitive (L : PeriodPair) {z : ℂ} (hz : z 
 the right side is `℘³` off the lattice. -/
 @[dlmf 23.14.E3]
 theorem hasDerivAt_weierstrassP_cube_primitive (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
-    HasDerivAt (fun w ↦ deriv (deriv ℘'[L]) w / 120 - 3 / 20 * L.g₂ * weierstrassZeta L w +
+    HasDerivAt (fun w ↦ deriv (deriv ℘'[L]) w / 120 - 3 / 20 * L.g₂ * L.weierstrassZeta w +
       L.g₃ * w / 10) (℘[L] z ^ 3) z := by
   have hU : IsOpen (L.latticeᶜ : Set ℂ) := L.isClosed_lattice.isOpen_compl
   -- `℘''' = 12℘℘'` near `z`.
@@ -547,9 +546,9 @@ theorem hasDerivAt_weierstrassP_cube_primitive (L : PeriodPair) {z : ℂ} (hz : 
   have hA := h3.div_const 120
   have hB := ((hasDerivAt_id z).const_mul L.g₃).div_const 10
   have h := (hA.sub hZ).add hB
-  have e : (fun w ↦ deriv (deriv ℘'[L]) w / 120 - 3 / 20 * L.g₂ * weierstrassZeta L w +
+  have e : (fun w ↦ deriv (deriv ℘'[L]) w / 120 - 3 / 20 * L.g₂ * L.weierstrassZeta w +
       L.g₃ * w / 10) = ((fun w ↦ deriv (deriv ℘'[L]) w / 120) -
-        fun w ↦ 3 / 20 * L.g₂ * weierstrassZeta L w) + fun x ↦ L.g₃ * id x / 10 := rfl
+        fun w ↦ 3 / 20 * L.g₂ * L.weierstrassZeta w) + fun x ↦ L.g₃ * id x / 10 := rfl
   rw [e]
   convert h using 1
   linear_combination (-(1 : ℂ) / 10) * hsq

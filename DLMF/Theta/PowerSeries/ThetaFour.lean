@@ -26,7 +26,7 @@ analytic continuation gives its entire shifted lattice disk in DLMF 20.6.5.
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 open Complex Filter DLMF.Elliptic DLMF.JacobiElliptic
 open scoped Real Topology
 namespace DLMF.Theta.LogarithmicTheta

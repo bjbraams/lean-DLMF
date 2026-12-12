@@ -442,7 +442,7 @@ theorem orthogonal_polynomials_parseval {μ : Measure ℝ} {p : ℕ → ℝ[X]}
   dsimp [c]
   rw [← pow_two, div_pow, Real.sq_sqrt (hc n).le]
 
-/-- Helper lemma for Chebyshev `U` orthogonality: the substitution `x = cos θ`. -/
+/-- The substitution `x = cos θ`: `∫_{-1}^{1} g(x) √(1 - x²) dx = ∫_0^π g(cos θ) sin² θ dθ`. -/
 theorem integral_mul_sqrt_one_sub_sq (g : ℝ → ℝ) :
     ∫ x : ℝ in (-1 : ℝ)..1, g x * Real.sqrt (1 - x ^ 2) =
       ∫ θ : ℝ in (0 : ℝ)..π, g (Real.cos θ) * Real.sin θ ^ 2 := by
@@ -480,7 +480,7 @@ theorem integral_mul_sqrt_one_sub_sq (g : ℝ → ℝ) :
   convert hmul using 2
   exact Real.sqrt_inv (1 - x ^ 2)
 
-/-- Helper lemma for Chebyshev `U` orthogonality. -/
+/-- `∫_0^π cos(kθ) dθ = 0` for `k ≠ 0` with `sin(kπ) = 0`. -/
 theorem integral_cos_mul {k : ℝ} (hk : k ≠ 0) (hs : Real.sin (k * π) = 0) :
     ∫ θ : ℝ in (0 : ℝ)..π, Real.cos (k * θ) = 0 := by
   rw [intervalIntegral.integral_comp_mul_left (f := Real.cos) hk]

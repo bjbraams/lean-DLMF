@@ -26,7 +26,6 @@ This file is the canonical home of Weber's parabolic cylinder functions `U(a,z)`
 * `parabolicCylinderV`, `parabolicCylinderVDeriv`: Weber's second function `V(a,z)` (DLMF 12.4.2)
   and its derivative.
 * `IsWeberSolution`: a function and a derivative candidate solve Weber's equation.
-* `parabolicCylinderMoment`: the moments `∫₀^∞ t^c e^{-t²/2 - zt} dt` used in DLMF 12.5.1.
 
 ## Implementation notes
 
@@ -145,16 +144,6 @@ def IsWeberSolution (a : ℂ) (f f' : ℂ → ℂ) : Prop :=
 theorem isWeberSolution_iff (a : ℂ) (f f' : ℂ → ℂ) :
     IsWeberSolution a f f' ↔
       ∀ z, HasDerivAt f (f' z) z ∧ HasDerivAt f' ((z ^ 2 / 4 + a) * f z) z := Iff.rfl
-
-/-- The moments `∫₀^∞ t^c e^{-t²/2 - z t} dt` used in DLMF 12.5.1. -/
-@[expose]
-def parabolicCylinderMoment (c z : ℂ) : ℂ :=
-  ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t)
-
-/-- Unfolds `parabolicCylinderMoment` to its defining expression. -/
-theorem parabolicCylinderMoment_def (c z : ℂ) :
-    parabolicCylinderMoment c z =
-      ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ c * exp (-(t : ℂ) ^ 2 / 2 - z * t) := rfl
 
 /-- `V(a,0)` (DLMF 12.2.8), with reciprocal Gamma factors, so that it is entire in `a`. -/
 @[expose]

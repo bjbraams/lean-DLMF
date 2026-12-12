@@ -15,8 +15,7 @@ import DLMF.IncompleteGamma.ContinuedProperties
 /-!
 # Fixed-radius Hankel contours and normal convergence of Prym's series
 
-Temme, *Special Functions* (1996), §§3.2–3.3, pp. 43–49,
-synopses TEM-03-02 and TEM-03-04. The two banks of the negative cut
+Temme, *Special Functions* (1996), §§3.2–3.3, pp. 43–49. The two banks of the negative cut
 are correlated through the same logarithmic integrand. The normal convergence of Prym's
 series uses Mathlib's uniform convergence theorem for an eventually summable majorant.
 The small circular arc has norm bounded by a constant times `ρ^(1 - Re a)` near zero.

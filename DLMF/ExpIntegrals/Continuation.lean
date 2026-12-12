@@ -24,15 +24,16 @@ negative real axis, and the relations of `Ei` to `E₁`, `Shi` and `Chi`.
 ## Main definitions
 
 * `expIntE1OnLog`: `E₁` on the logarithmic plane (DLMF 6.4.1).
-* `cosIntOnLog`, `coshIntOnLog`, `expIntAuxFOnLog`, `expIntAuxGOnLog`: `Ci`, `Chi`, `f`, `g` on
+* `cosIntOnLog`, `coshIntOnLog`, `sinIntegralAuxiliaryFOnLog`, `sinIntegralAuxiliaryGOnLog`: `Ci`,
+  `Chi`, `f`, `g` on
   the logarithmic plane.
 
 ## Main results
 
 * `expIntE1OnLog_principal`, `expIntE1OnLog_monodromy`, `expIntE1OnLog_halfTurn`: the principal
   branch and the continuation formulas of `E₁` (DLMF 6.4.1–6.4.3).
-* `cosIntOnLog_halfTurn`, `coshIntOnLog_halfTurn`, `expIntAuxFOnLog_halfTurn`,
-  `expIntAuxGOnLog_halfTurn`: DLMF 6.4.4–6.4.7.
+* `cosIntOnLog_halfTurn`, `coshIntOnLog_halfTurn`, `sinIntegralAuxiliaryFOnLog_halfTurn`,
+  `sinIntegralAuxiliaryGOnLog_halfTurn`: DLMF 6.4.4–6.4.7.
 * `expIntE1_negative_boundary`, `expIntegralEi_boundary_average`: the boundary values of `E₁` on the
   negative real axis and `Ei` as their average (DLMF 6.5.1, 6.5.2).
 * `sinhIntegral_eq_Ei`, `coshIntegral_eq_Ei`: `Shi` and `Chi` in terms of `Ei` and `E₁` (DLMF 6.5.3,
@@ -66,12 +67,12 @@ def coshIntOnLog (w : ℂ) : ℂ :=
 
 /-- Continued auxiliary f. -/
 @[expose]
-def expIntAuxFOnLog (w : ℂ) : ℂ :=
+def sinIntegralAuxiliaryFOnLog (w : ℂ) : ℂ :=
   cosIntOnLog w * sin (exp w) - sinIntegralTail (exp w) * cos (exp w)
 
 /-- Continued auxiliary g. -/
 @[expose]
-def expIntAuxGOnLog (w : ℂ) : ℂ :=
+def sinIntegralAuxiliaryGOnLog (w : ℂ) : ℂ :=
   -cosIntOnLog w * cos (exp w) - sinIntegralTail (exp w) * sin (exp w)
 
 /-- DLMF 6.4.1 on the principal sheet: for `z ≠ 0`, the continuation of `E₁` in the variable
@@ -79,7 +80,7 @@ def expIntAuxGOnLog (w : ℂ) : ℂ :=
 @[dlmf 6.4.E1]
 theorem expIntE1OnLog_principal {z : ℂ} (hz : z ≠ 0) :
     expIntE1OnLog (log z) = expIntegralE 1 z := by
-  rw [expIntE1OnLog, Complex.exp_log hz, expIntE1_eq_Ein_complex hz]
+  rw [expIntE1OnLog, Complex.exp_log hz, expIntegralE_one_eq_expIntegralEin_sub_log hz]
 
 /-- Monodromy of `E₁` (DLMF 6.4.2): `E₁(z e^{2mπi}) = E₁(z) - 2mπi` for every integer `m`, written
 in the variable `w = log z`. -/
@@ -110,7 +111,7 @@ theorem cosIntOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
   have he : exp (w+ε*π*I) = -exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
       Complex.exp_neg]
-  simp only [cosIntOnLog, he, cosIntegralCin_even]
+  simp only [cosIntOnLog, he, cosIntegralCin_neg]
   ring
 
 /-- DLMF 6.4.5: `Chi(z e^{±πi}) = Chi(z) ± πi`, written in the variable `w = log z`, with
@@ -133,8 +134,8 @@ theorem coshIntOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
 /-- DLMF 6.4.6: `f(z e^{±πi}) = π e^{∓iz} - f(z)` for the auxiliary function `f`, written in the
 variable `w = log z`, with `ε = ±1`. -/
 @[dlmf 6.4.E6]
-theorem expIntAuxFOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
-    expIntAuxFOnLog (w+ε*π*I) = π*exp (-ε*I*exp w) - expIntAuxFOnLog w := by
+theorem sinIntegralAuxiliaryFOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
+    sinIntegralAuxiliaryFOnLog (w+ε*π*I) = π*exp (-ε*I*exp w) - sinIntegralAuxiliaryFOnLog w := by
   have he : exp (w+ε*π*I)=-exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
       Complex.exp_neg]
@@ -142,16 +143,17 @@ theorem expIntAuxFOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
   have hexp : exp (-ε*I*exp w)=cos (exp w)-ε*I*sin (exp w) := by
     rw [show -(ε:ℂ)*I*exp w=(-ε*exp w)*I by ring, Complex.exp_mul_I]
     rcases hε with rfl | rfl <;> simp [mul_comm, sub_eq_add_neg]
-  simp only [expIntAuxFOnLog, he, hc, sinIntegral_odd,
-    Complex.sin_neg, Complex.cos_neg, sinIntegralTail, sinIntegral_odd]
+  simp only [sinIntegralAuxiliaryFOnLog, he, hc, sinIntegral_neg,
+    Complex.sin_neg, Complex.cos_neg, sinIntegralTail, sinIntegral_neg]
   rw [hexp]
   rcases hε with rfl | rfl <;> norm_num <;> ring_nf
 
 /-- DLMF 6.4.7: `g(z e^{±πi}) = ∓πi e^{∓iz} + g(z)` for the auxiliary function `g`, written in the
 variable `w = log z`, with `ε = ±1`. -/
 @[dlmf 6.4.E7]
-theorem expIntAuxGOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
-    expIntAuxGOnLog (w+ε*π*I) = -ε*π*I*exp (-ε*I*exp w)+expIntAuxGOnLog w := by
+theorem sinIntegralAuxiliaryGOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
+    sinIntegralAuxiliaryGOnLog (w+ε*π*I) = -ε*π*I*exp (-ε*I*exp w)+sinIntegralAuxiliaryGOnLog w :=
+        by
   have he : exp (w+ε*π*I)=-exp w := by
     rcases hε with rfl | rfl <;> simp [Complex.exp_add, Complex.exp_pi_mul_I,
       Complex.exp_neg]
@@ -159,8 +161,8 @@ theorem expIntAuxGOnLog_halfTurn (w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
   have hexp : exp (-ε*I*exp w)=cos (exp w)-ε*I*sin (exp w) := by
     rw [show -(ε:ℂ)*I*exp w=(-ε*exp w)*I by ring, Complex.exp_mul_I]
     rcases hε with rfl | rfl <;> simp [mul_comm, sub_eq_add_neg]
-  simp only [expIntAuxGOnLog, he, hc, sinIntegral_odd,
-    Complex.sin_neg, Complex.cos_neg, sinIntegralTail, sinIntegral_odd]
+  simp only [sinIntegralAuxiliaryGOnLog, he, hc, sinIntegral_neg,
+    Complex.sin_neg, Complex.cos_neg, sinIntegralTail, sinIntegral_neg]
   rw [hexp]
   rcases hε with rfl | rfl <;> norm_num <;> ring_nf <;> simp [I_sq] <;> ring
 
@@ -209,7 +211,7 @@ theorem expIntE1_negative_boundary {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : ε=1
   apply hlim.congr'
   filter_upwards [self_mem_nhdsWithin] with y hy
   symm
-  apply expIntE1_eq_Ein_complex
+  apply expIntegralE_one_eq_expIntegralEin_sub_log
   have heps : (ε:ℂ).im=0 := Complex.ofReal_im ε
   intro hz
   have hr := congrArg Complex.re hz
@@ -248,7 +250,7 @@ theorem expIntegralEin_hyperbolic (z : ℂ) :
   rw [show I*(I*z)= -z by simp only [←mul_assoc, Complex.I_mul_I, neg_one_mul],
                             sinIntegral_mul_I] at hm
   have hp := expIntegralEin_mul_I (-(I*z))
-  rw [show I*(-(I*z))=z by ring_nf; simp, cosIntegralCin_even, sinIntegral_odd,
+  rw [show I*(-(I*z))=z by ring_nf; simp, cosIntegralCin_neg, sinIntegral_neg,
                              sinIntegral_mul_I] at hp
   constructor
   · linear_combination (norm := ring_nf) hp; simp [I_sq]
@@ -269,7 +271,7 @@ theorem sinhIntegral_eq_Ei {x : ℝ} (hx : 0 < x) :
     ((Real.expIntegralEi x : ℂ)+expIntegralE 1 x)/2 = sinhIntegral x ∧ sinhIntegral x =
         -I*sinIntegral (I*x) := by
   have hp := expIntegralEin_hyperbolic (x:ℂ)
-  have he := expIntE1_eq_Ein_complex (Complex.ofReal_ne_zero.mpr hx.ne')
+  have he := expIntegralE_one_eq_expIntegralEin_sub_log (Complex.ofReal_ne_zero.mpr hx.ne')
   rw [expIntegralEi_eq_Ein hx,Complex.ofReal_log hx.le]
   refine ⟨?_,?_⟩
   · rw [he,hp.1,hp.2]
@@ -284,7 +286,7 @@ theorem coshIntegral_eq_Ei {x : ℝ} (hx : 0 < x) :
     ((Real.expIntegralEi x : ℂ)-expIntegralE 1 x)/2 = coshIntegral x ∧ coshIntegral x =
         cosIntegral (I*x)-π*I/2 := by
   have hp := expIntegralEin_hyperbolic (x:ℂ)
-  have he := expIntE1_eq_Ein_complex (Complex.ofReal_ne_zero.mpr hx.ne')
+  have he := expIntegralE_one_eq_expIntegralEin_sub_log (Complex.ofReal_ne_zero.mpr hx.ne')
   have hc := cosIntegralCin_mul_I (x:ℂ)
   rw [expIntegralEi_eq_Ein hx,Complex.ofReal_log hx.le]
   constructor
@@ -347,7 +349,7 @@ theorem tendsto_expIntE1_mul_sub {z : ℂ} (hz0 : z ≠ 0) (hz : 0 ≤ z.re) (c 
 
 /-- `(E₁ on the log plane)' = -exp(-e^w)`. -/
 theorem hasDerivAt_expIntE1OnLog (w : ℂ) : HasDerivAt expIntE1OnLog (-exp (-exp w)) w := by
-  have h := (((hasDerivAt_expIntegralEin_complex (Complex.exp_ne_zero w)).comp w
+  have h := (((hasDerivAt_expIntegralEin (Complex.exp_ne_zero w)).comp w
     (Complex.hasDerivAt_exp w)).sub (hasDerivAt_id w)).sub_const (Real.eulerMascheroniConstant:ℂ)
   refine h.congr_deriv ?_
   have he : exp w ≠ 0 := Complex.exp_ne_zero w
@@ -415,7 +417,7 @@ theorem ExpIntegralAuxiliary.laplace_hasIntegralAtTop {z : ℂ} (hz0 : z ≠ 0) 
   have hEm : expIntE1OnLog (log z+log (((0:ℝ):ℂ)-I)) =
       cosIntegralCin z-I*sinIntegral z-log z+π*I/2-Real.eulerMascheroniConstant := by
     have he := expIntegralEin_mul_I (-z)
-    rw [cosIntegralCin_even, sinIntegral_odd] at he
+    rw [cosIntegralCin_neg, sinIntegral_neg] at he
     rw [expIntE1OnLog, Complex.exp_add, Complex.exp_log hz0, show ((0:ℝ):ℂ)-I = -I by simp,
       Complex.exp_log (neg_ne_zero.mpr I_ne_zero), log_neg_I, show z*(-I) = I*(-z) by ring, he]
     ring

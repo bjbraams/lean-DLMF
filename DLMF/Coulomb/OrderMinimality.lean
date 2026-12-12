@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Basic.Functions
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 import DLMF.Coulomb.Basic.Properties
 import DLMF.Coulomb.RhoEtaLimits
 

@@ -10,6 +10,8 @@ public import DLMF.Heun.Fuchsian.Polynomials
 public import DLMF.Heun.Fuchsian.Completeness
 public import DLMF.Heun.Fuchsian.VanVleckBound
 import DLMF.Heun.Basic.Equation
+import DLMFMathlib.Analysis.Complex.CpowLogDeriv
+import DLMFMathlib.Analysis.Calculus.Deriv.LinearCombination
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Analysis.Calculus.LogDeriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -323,7 +325,7 @@ theorem fuchsian_normalForm {N : ℕ} {a γ q : Fin N → ℂ} {w : ℂ → ℂ}
     (fun z hz => ?_) (fun z hz => fuchsianCoeffR_eq_normalForm ha (hz0 z hz)) hw
   · have hf : ∀ i ∈ (Finset.univ : Finset (Fin N)), HasDerivAt (fun z => (z - a i) ^ (γ i / 2))
         (γ i / 2 * 1 / (z - a i) * (z - a i) ^ (γ i / 2)) z := fun i _ =>
-      hasDerivAt_cpow_comp ((hasDerivAt_id z).sub_const (a i)) (hUa z hz i)
+      HasDerivAt.cpow_const_logDeriv ((hasDerivAt_id z).sub_const (a i)) (hUa z hz i)
     have h := HasDerivAt.fun_finsetProd hf
     convert h using 1
     rw [Finset.sum_mul]

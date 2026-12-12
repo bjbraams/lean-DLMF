@@ -65,7 +65,7 @@ private theorem continuous_generalizedHypergeometric_upper_cons (A B : List ℂ)
   have h₂ (a : ℂ) : parametersOfFin (P a).2 = (B : Multiset ℂ) := by
     simp [P, parametersOfFin, List.ofFn_getElem]
   have hz₁ : z ≠ 1 := fun he => one_sub_ne_zero_of_mem_cutPlane hz (by rw [he, sub_self])
-  have h := (regularizedGeneralizedHypergeometric_parameter_entire hcount
+  have h := (differentiable_regularizedGeneralizedHypergeometric_parameter hcount
     (z := z) (fun _ => hz₁)).continuous.comp hP
   simp only [Function.comp_def, h₁, h₂] at h
   exact continuous_const.mul h

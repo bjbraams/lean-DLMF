@@ -153,7 +153,7 @@ theorem voigt_laplace (x : ℝ) {t : ℝ} (ht : 0 < t) :
     rw [← ofReal_mul]; field_simp; simp
   rw [this, one_mul]
 /-- The Voigt functions at `(u/a, 1/(4a²))` as one complex Laplace–Fourier integral. -/
-theorem voigt_fourier_laplace_complex {a : ℝ} (ha : 0 < a) (u : ℝ) :
+theorem voigtU_add_I_mul_voigtV_eq_integral {a : ℝ} (ha : 0 < a) (u : ℝ) :
     (Real.voigtU (u/a) (1/(4*a^2)) : ℂ) + I*Real.voigtV (u/a) (1/(4*a^2)) =
       a * ∫ τ : ℝ in Ioi 0, exp ((-a*τ-τ^2/4 : ℝ) + (u*τ:ℝ)*I) := by
   rw [voigt_laplace (u/a) (t := 1/(4*a^2)) (by positivity)]
@@ -457,7 +457,7 @@ theorem Real.voigtU_derivative_relation (x : ℝ) {t : ℝ} (ht : 0 < t) :
 @[dlmf 7.19.E10]
 theorem Real.voigtU_fourier_laplace {a : ℝ} (ha : 0 < a) (u : ℝ) :
     Real.voigtU (u/a) (1/(4*a^2))=a*(∫ t : ℝ in Ioi 0, Real.exp (-a*t-t^2/4)*Real.cos (u*t)) := by
-  have h := congrArg re (voigt_fourier_laplace_complex ha u)
+  have h := congrArg re (voigtU_add_I_mul_voigtV_eq_integral ha u)
   simp only [add_re, ofReal_re, mul_re, I_re, I_im, ofReal_im, zero_mul, mul_zero, sub_zero,
     add_zero] at h
   rw [h, ← RCLike.re_to_complex, ← integral_re (integrableOn_voigt_fourier_laplace ha u)]
@@ -470,7 +470,7 @@ theorem Real.voigtU_fourier_laplace {a : ℝ} (ha : 0 < a) (u : ℝ) :
 @[dlmf 7.19.E11]
 theorem Real.voigtV_fourier_laplace {a : ℝ} (ha : 0 < a) (u : ℝ) :
     Real.voigtV (u/a) (1/(4*a^2))=a*(∫ t : ℝ in Ioi 0, Real.exp (-a*t-t^2/4)*Real.sin (u*t)) := by
-  have h := congrArg im (voigt_fourier_laplace_complex ha u)
+  have h := congrArg im (voigtU_add_I_mul_voigtV_eq_integral ha u)
   simp only [add_im, ofReal_im, mul_im, I_re, I_im, ofReal_re, zero_mul, one_mul, zero_add,
     mul_zero, add_zero] at h
   rw [h, ← RCLike.im_to_complex, ← integral_im (integrableOn_voigt_fourier_laplace ha u)]

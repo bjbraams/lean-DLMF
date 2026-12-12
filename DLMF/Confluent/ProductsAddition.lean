@@ -276,9 +276,9 @@ theorem kummerM_product {a b z : ℂ} (hb : ∀ k : ℕ, b ≠ -k) (hb1 : ∀ k 
       (by simpa only [show b + 2 - 1 = b + 1 by ring] using hbp) w
     have hQ := z_mul_deriv_kummerM_eq_shift_b_pred (a := 1 - a) (b := 2 - b)
       (by simpa only [show 2 - b - 1 = 1 - b by ring] using hb1) (-w)
-    have hs := kummerM_contiguous_up_shift_aux (a := a + 1) (b := b + 1)
+    have hs := kummerM_contiguous_up_shift (a := a + 1) (b := b + 1)
       (by simpa using hb) (z := w)
-    have ht := kummerM_contiguous_up_shift_aux (a := 1 - a) (b := 1 - b)
+    have ht := kummerM_contiguous_up_shift (a := 1 - a) (b := 1 - b)
       (by simpa using hmb) (z := -w)
     have hQd : deriv Q w = -deriv (kummerM (1 - a) (2 - b)) (-w) := by
       exact (((hasDerivAt_kummerM_shift (a := 1 - a) hqb (-w)).comp w

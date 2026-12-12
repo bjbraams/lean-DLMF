@@ -17,6 +17,11 @@ As `ν → ∞` (fixed `m` and `0 < k < 1`),
 (29.7.1–29.7.2), where `τ₀, …, τ₄` are given by 29.7.3, 29.7.4, 29.7.6–29.7.8; the same
 expansion holds for `b^{m+1}_ν(k²)` because the difference is exponentially small (29.7.5).
 
+## Main definitions
+
+* `lameTau0`, `lameTau1`, `lameTau2`, `lameTau3`, `lameTau4`: the coefficients `τ₀, …, τ₄` of
+  DLMF 29.7.3, 29.7.4, 29.7.6–29.7.8.
+
 ## Main results
 
 * `Real.lameA_asymptotic`: the Poincaré expansion DLMF 29.7.1 of `a^m_ν(k²)`.
@@ -28,7 +33,7 @@ expansion holds for `b^{m+1}_ν(k²)` because the difference is exponentially sm
 
 The Poincaré expansion is stated as: there is a sequence `τ` with the given first five terms
 such that for every `N` the remainder after `N` terms is `O(κ^{-N})`. The coefficients
-(`lameKappa`, `lameTau0`–`lameTau4` in `DLMF.Lame.Basic.RecurrenceData`) have been checked
+(`lameKappa` in `DLMF.Lame.Basic.RecurrenceData`, `lameTau0`–`lameTau4` here) have been checked
 numerically (remainders of `τ₀`–`τ₃` against eigenvalues from the recurrence 29.3.10 for
 `ν = 100, 200, 400`). Müller's formal expansions of the Lamé functions (§29.7(ii)) are
 descriptive and not stated.
@@ -42,6 +47,65 @@ open scoped Real Topology
 noncomputable section
 
 namespace DLMF.Lame
+
+/-! ### The coefficients `τ₀, …, τ₄` (DLMF 29.7.3–29.7.8) -/
+
+/-- The coefficient `τ₀ = (1 + k²)(1 + p²)/2³` (DLMF 29.7.3). -/
+@[expose,
+  dlmf 29.7.E3]
+def lameTau0 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 + p ^ 2) / 2 ^ 3
+
+/-- The defining formula of `lameTau0`. -/
+theorem lameTau0_def (p k : ℝ) :
+    lameTau0 p k = (1 + k ^ 2) * (1 + p ^ 2) / 2 ^ 3 := rfl
+
+/-- The coefficient `τ₁ = p((1 + k²)²(p² + 3) - 4k²(p² + 5))/2⁶` (DLMF 29.7.4). -/
+@[expose,
+  dlmf 29.7.E4]
+def lameTau1 (p k : ℝ) : ℝ := p / 2 ^ 6 * ((1 + k ^ 2) ^ 2 * (p ^ 2 + 3) - 4 * k ^ 2 * (p ^ 2 + 5))
+
+/-- The defining formula of `lameTau1`. -/
+theorem lameTau1_def (p k : ℝ) :
+    lameTau1 p k = p / 2 ^ 6 * ((1 + k ^ 2) ^ 2 * (p ^ 2 + 3) - 4 * k ^ 2 * (p ^ 2 + 5)) := rfl
+
+/-- The coefficient `τ₂ = (1 + k²)(1 - k²)²(5p⁴ + 34p² + 9)/2¹⁰` (DLMF 29.7.6). -/
+@[expose,
+  dlmf 29.7.E6]
+def lameTau2 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 - k ^ 2) ^ 2 * (5 * p ^ 4 + 34 * p ^ 2 + 9) / 2 ^ 10
+
+/-- The defining formula of `lameTau2`. -/
+theorem lameTau2_def (p k : ℝ) :
+    lameTau2 p k = (1 + k ^ 2) * (1 - k ^ 2) ^ 2 * (5 * p ^ 4 + 34 * p ^ 2 + 9) / 2 ^ 10 := rfl
+
+/-- The coefficient `τ₃` of DLMF 29.7.7. -/
+@[expose,
+  dlmf 29.7.E7]
+def lameTau3 (p k : ℝ) : ℝ :=
+  p / 2 ^ 14 * ((1 + k ^ 2) ^ 4 * (33 * p ^ 4 + 410 * p ^ 2 + 405) -
+    24 * k ^ 2 * (1 + k ^ 2) ^ 2 * (7 * p ^ 4 + 90 * p ^ 2 + 95) +
+    16 * k ^ 4 * (9 * p ^ 4 + 130 * p ^ 2 + 173))
+
+/-- The defining formula of `lameTau3`. -/
+theorem lameTau3_def (p k : ℝ) :
+    lameTau3 p k =
+      p / 2 ^ 14 * ((1 + k ^ 2) ^ 4 * (33 * p ^ 4 + 410 * p ^ 2 + 405) -
+        24 * k ^ 2 * (1 + k ^ 2) ^ 2 * (7 * p ^ 4 + 90 * p ^ 2 + 95) +
+        16 * k ^ 4 * (9 * p ^ 4 + 130 * p ^ 2 + 173)) := rfl
+
+/-- The coefficient `τ₄` of DLMF 29.7.8. -/
+@[expose,
+  dlmf 29.7.E8]
+def lameTau4 (p k : ℝ) : ℝ :=
+  1 / 2 ^ 16 * ((1 + k ^ 2) ^ 5 * (63 * p ^ 6 + 1260 * p ^ 4 + 2943 * p ^ 2 + 486) -
+    8 * k ^ 2 * (1 + k ^ 2) ^ 3 * (49 * p ^ 6 + 1010 * p ^ 4 + 2493 * p ^ 2 + 432) +
+    16 * k ^ 4 * (1 + k ^ 2) * (35 * p ^ 6 + 760 * p ^ 4 + 2043 * p ^ 2 + 378))
+
+/-- The defining formula of `lameTau4`. -/
+theorem lameTau4_def (p k : ℝ) :
+    lameTau4 p k =
+      1 / 2 ^ 16 * ((1 + k ^ 2) ^ 5 * (63 * p ^ 6 + 1260 * p ^ 4 + 2943 * p ^ 2 + 486) -
+        8 * k ^ 2 * (1 + k ^ 2) ^ 3 * (49 * p ^ 6 + 1010 * p ^ 4 + 2493 * p ^ 2 + 432) +
+        16 * k ^ 4 * (1 + k ^ 2) * (35 * p ^ 6 + 760 * p ^ 4 + 2043 * p ^ 2 + 378)) := rfl
 
 /-- 29.7.1: the Poincaré expansion `a^m_ν(k²) ~ pκ - ∑ⱼ τⱼ κ^{-j}` as `ν → ∞`, `p = 2m + 1`,
 with `τ₀, …, τ₄` as in 29.7.3, 29.7.4, 29.7.6–29.7.8. Admitted. -/

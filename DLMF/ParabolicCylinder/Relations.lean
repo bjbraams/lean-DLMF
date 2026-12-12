@@ -19,10 +19,12 @@ import DLMF.Confluent.Relations
 import DLMF.Confluent.RelationsBessel
 import DLMF.Confluent.BasicProperties.Continuity
 import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.ParabolicCylinder.Basic.Weber
 import DLMF.Bessel.Basic.SecondKind
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Order.Interval.Finset.Box
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Special cases, relations to other functions and addition theorems
@@ -171,7 +173,7 @@ theorem parabolicCylinderU_hh (n : ℤ) (hn : -1 ≤ n) (z : ℂ) :
       rw [gaussianProbabilityHh_eq_parabolicCylinderU, ←mul_assoc, ←Complex.exp_add, show z^2/4 +
           -z^2/4=(0:ℂ) by ring]
       simp
-  · rw [show ((n:ℂ)-1)/2=((n-1:ℤ):ℂ)/2 by push_cast; ring,two_cpow_int_half,
+  · rw [show ((n:ℂ)-1)/2=((n-1:ℤ):ℂ)/2 by push_cast; ring,two_cpow_intCast_div_two,
       iteratedErfc_eq_parabolicCylinderU_int n hn]
     rw [show (Real.sqrt 2:ℂ)*(z/(Real.sqrt 2:ℂ))=z by field_simp]
     have hc : (Real.sqrt π:ℂ)*(Real.sqrt
@@ -393,7 +395,8 @@ theorem hasSum_parabolicCylinderU_add_sub (a x y : ℂ) :
     HasSum (fun m : ℕ => exp (1*(x*y/2+y^2/4))*((-y)^m/(m.factorial:ℂ))*parabolicCylinderU (a-m) x)
         (parabolicCylinderU a (x+y)) := by
   have hf : Differentiable ℂ (fun w => exp (-1*w^2/4) * parabolicCylinderU a w) :=
-    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (-1*w^2/4))).mul (parabolicCylinderU_entire a)
+    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (-1*w^2/4))).mul
+        (differentiable_parabolicCylinderU a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp ((x+y)^2/4))
   simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_neg_mul_parabolicCylinderU] at h
   have he : exp ((x+y)^2/4) * exp (-1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
@@ -412,7 +415,8 @@ theorem hasSum_parabolicCylinderU_add_add (a x y : ℂ) :
             m*y^m/(m.factorial:ℂ))*parabolicCylinderU (a+m) x)
         (parabolicCylinderU a (x+y)) := by
   have hf : Differentiable ℂ (fun w => exp (1*w^2/4) * parabolicCylinderU a w) :=
-    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (1*w^2/4))).mul (parabolicCylinderU_entire a)
+    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (1*w^2/4))).mul
+        (differentiable_parabolicCylinderU a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp (-1*(x+y)^2/4))
   simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_mul_parabolicCylinderU] at h
   have he : exp (-1*(x+y)^2/4) * exp (1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
@@ -431,7 +435,8 @@ theorem hasSum_parabolicCylinderV_add_sub (a x y : ℂ) :
             m*y^m/(m.factorial:ℂ))*parabolicCylinderV (a-m) x)
         (parabolicCylinderV a (x+y)) := by
   have hf : Differentiable ℂ (fun w => exp (-1*w^2/4) * parabolicCylinderV a w) :=
-    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (-1*w^2/4))).mul (parabolicCylinderV_entire a)
+    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (-1*w^2/4))).mul
+        (differentiable_parabolicCylinderV a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp ((x+y)^2/4))
   simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_neg_mul_parabolicCylinderV] at h
   have he : exp ((x+y)^2/4) * exp (-1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp
@@ -449,7 +454,8 @@ theorem hasSum_parabolicCylinderV_add_add (a x y : ℂ) :
     HasSum (fun m : ℕ => exp (-1*(x*y/2+y^2/4))*(y^m/(m.factorial:ℂ))*parabolicCylinderV (a+m) x)
         (parabolicCylinderV a (x+y)) := by
   have hf : Differentiable ℂ (fun w => exp (1*w^2/4) * parabolicCylinderV a w) :=
-    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (1*w^2/4))).mul (parabolicCylinderV_entire a)
+    (by fun_prop : Differentiable ℂ (fun w : ℂ => exp (1*w^2/4))).mul
+        (differentiable_parabolicCylinderV a)
   have h := (Complex.hasSum_taylorSeries_of_entire hf x (x+y)).mul_left (exp (-1*(x+y)^2/4))
   simp only [smul_eq_mul, add_sub_cancel_left, iteratedDeriv_exp_mul_parabolicCylinderV] at h
   have he : exp (-1*(x+y)^2/4) * exp (1*(x+y)^2/4) = 1 := by rw [← Complex.exp_add]; ring_nf; simp

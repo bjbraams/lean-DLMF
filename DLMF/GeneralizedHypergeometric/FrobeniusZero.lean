@@ -441,12 +441,12 @@ private theorem ordinary_analyticOnNhd_cutPlane {a b : Multiset ℂ}
     (h : a.card ≤ b.card + 1) : AnalyticOnNhd ℂ (generalizedHypergeometric a b) cutPlane := by
   by_cases hb : a.card = b.card + 1
   · exact analyticOnNhd_const.mul (analyticOnNhd_regularizedGeneralizedHypergeometric hb)
-  · exact (generalizedHypergeometric_entire (by omega)).mono (subset_univ _)
+  · exact (analyticOnNhd_generalizedHypergeometric (by omega)).mono (subset_univ _)
 
 /-- Value of the ordinary hypergeometric function at zero. -/
 private theorem ordinary_apply_zero {a b : Multiset ℂ} (h : a.card ≤ b.card + 1)
     (hb : LowerParametersRegular b) : generalizedHypergeometric a b 0 = 1 := by
-  rw [← (generalizedHypergeometric_hasSum_disk h hb (z := 0) (by simp)).tsum_eq,
+  rw [← (hasSum_generalizedHypergeometric_of_norm_lt_one h hb (z := 0) (by simp)).tsum_eq,
     tsum_eq_single 0]
   · simp [generalizedHypergeometricCoeff, pochhammerProduct, pochhammer_zero]
   · intro j hj

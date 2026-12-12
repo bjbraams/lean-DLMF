@@ -12,6 +12,8 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import DLMF.ExpIntegrals.AsymptoticRemainders
+import DLMFMathlib.NumberTheory.PrimeNumberTheorem
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Asymptotic formulas: primes (DLMF §27.12)
@@ -26,6 +28,8 @@ Asymptotic formulas and bounds for the `n`th prime `p_n` and the prime counting 
 
 ## Main results
 
+* `primePi_isEquivalent`, `nthPrime_isEquivalent`: the prime number theorem in the forms
+  `π(x) ∼ x/ln x` and `p_n ∼ n ln n` (DLMF 27.2.3 and 27.2.4).
 * `tendsto_nthPrime_div`, `nthPrime_gt`: `p_n ∼ n ln n` (DLMF 27.12.1) and Rosser's bound
   `p_n > n ln n` (DLMF 27.12.2).
 * `primePi_legendre`: Legendre's formula DLMF 27.12.3, corrected (see below).
@@ -65,6 +69,29 @@ namespace DLMF.NumberTheory
 /-- The logarithmic integral `li(x)` (DLMF 6.2.8), the project's
 `DLMF.Confluent.Real.logIntegralLi`. -/
 abbrev li (x : ℝ) : ℝ := DLMF.Confluent.Real.logIntegralLi x
+
+/-- DLMF 27.2.3, the prime number theorem: `π(x) ∼ x/ln x` as `x → ∞` (conjectured by Gauss
+and Legendre, proved by Hadamard and de la Vallée Poussin). -/
+@[dlmf 27.2.E3]
+theorem primePi_isEquivalent :
+    (fun x : ℝ ↦ (primePi x : ℝ)) ~[atTop] fun x ↦ x / Real.log x :=
+  -- TauCeti's prime ideal theorem for `ℚ`, via `DLMFMathlib.NumberTheory.PrimeNumberTheorem`
+  Nat.primeCounting_floor_isEquivalent
+
+/-- DLMF 27.2.4: the equivalent form `p_n ∼ n ln n` of the prime number theorem. -/
+@[dlmf 27.2.E4]
+theorem nthPrime_isEquivalent :
+    (fun n : ℕ ↦ (nthPrime n : ℝ)) ~[atTop] fun n ↦ n * Real.log n := by
+  have hsub : Tendsto (fun n : ℕ ↦ n - 1) atTop atTop := tendsto_sub_atTop_nat 1
+  have h := Nat.nth_prime_isEquivalent.comp_tendsto hsub
+  -- `(n - 1 : ℕ) ~ n`
+  have hn : (fun n : ℕ ↦ ((n - 1 : ℕ) : ℝ)) ~[atTop] fun n ↦ (n : ℝ) := by
+    refine (Nat.natCast_add_one_isEquivalent.comp_tendsto hsub).symm.congr_right ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    simp only [Function.comp_apply]
+    rw [Nat.cast_sub hn, Nat.cast_one, sub_add_cancel]
+  have hlog := hn.log tendsto_natCast_atTop_atTop
+  exact h.trans (hn.mul hlog)
 
 /-- DLMF 27.12.1: `lim_{n→∞} p_n/(n ln n) = 1`. -/
 @[dlmf 27.12.E1]

@@ -71,7 +71,7 @@ theorem kummer_theorem {a b : ℂ}
     funext n
     simp [gaussHypergeometricCoeff, pochhammer, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
   have hsum : Summable fun n => gaussHypergeometricCoeff a b C n * (-1 : ℂ) ^ n :=
-    ordinaryHypergeometric_summable_of_mem_sphere (z := -1) (by simp) hre
+    summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (z := -1) (by simp) hre
   have habel := Complex.tendsto_tsum_powerSeries_nhdsWithin_lt
     (f := fun n => gaussHypergeometricCoeff a b C n * (-1 : ℂ) ^ n) hsum.hasSum.tendsto_sum_nat
   rw [Filter.tendsto_map'_iff] at habel

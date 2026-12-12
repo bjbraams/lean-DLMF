@@ -82,7 +82,7 @@ theorem ContinuedFraction.backwardQ_recurrence (ν μ : ℂ) {x : ℝ} (hx : 1 <
     ContinuedFraction.backwardQ ν μ x k = legendreQCFDen ν x k *
         ContinuedFraction.backwardQ ν μ x (k+1) +
       legendreQCFNum ν μ (k+1) * ContinuedFraction.backwardQ ν μ x (k+2) := by
-  have R := olverQ_recurrence_3 (ν+k-1) μ (LaplaceIntegrals.one_lt_mem hx)
+  have R := olverQ_degree_recurrence (ν+k-1) μ (LaplaceIntegrals.one_lt_mem hx)
   rw [show ν+k-1+2 = ν+(k:ℂ)+2-1 by ring, show ν+k-1+1 = ν+(k:ℂ)+1-1 by ring] at R
   have e1 : ContinuedFraction.backwardQ ν μ x (k+1) = olverQ (ν+(k:ℂ)+1-1) μ x := by
     unfold ContinuedFraction.backwardQ; congr 1; push_cast; ring
@@ -264,7 +264,7 @@ theorem ContinuedFraction.backwardP_recurrence (ν μ : ℂ) {x : ℝ} (hx : 1 <
     ContinuedFraction.backwardP ν μ x k = legendrePCFDen μ x k *
         ContinuedFraction.backwardP ν μ x (k+1) +
       legendrePCFNum ν μ x (k+1) * ContinuedFraction.backwardP ν μ x (k+2) := by
-  have R := associatedP_recurrence_6 ν (-μ-k-1) (LaplaceIntegrals.one_lt_mem hx)
+  have R := associatedP_order_recurrence ν (-μ-k-1) (LaplaceIntegrals.one_lt_mem hx)
   rw [ContinuedFraction.branch_neg_one hx, show -μ-k-1+2 = 1-μ-k by ring,
     show -μ-k-1+1 = 1-μ-((k+1:ℕ):ℂ) by push_cast; ring,
     show -μ-(k:ℂ)-1 = 1-μ-((k+2:ℕ):ℂ) by push_cast; ring] at R
@@ -308,7 +308,7 @@ theorem ContinuedFraction.backwardP_eq (ν μ : ℂ) {x : ℝ} (hx : 1 < x) (k :
   have ht : ‖(((x-1)/(x+1) : ℝ) : ℂ)‖ < 1 := by
     obtain ⟨h0, h1⟩ := ContinuedFraction.pfaff_arg_bounds hx
     rw [Complex.norm_real, Real.norm_of_nonneg h0.le]; exact h1
-  have e9 := associated_hypergeometric_9 ν (μ+k-1) (z := (x:ℂ))
+  have e9 := associatedP_neg_order_eq_hypergeometric ν (μ+k-1) (z := (x:ℂ))
   rw [show -(μ+(k:ℂ)-1) = 1-μ-k by ring, show μ+(k:ℂ)-1+1 = μ+k by ring] at e9
   rw [ContinuedFraction.backwardP, e9, regularizedGaussHypergeometric_symm _ _ _ hcut,
       regularizedGaussHypergeometric_pfaff _ _ _ hcut,

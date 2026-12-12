@@ -540,7 +540,7 @@ theorem ferrersP_order_deriv_zero {ν : ℂ} (hν : LegendreQRegular ν 0) {x : 
       cos (μ*π) * ((Gamma (ν-μ+1))⁻¹ * ferrersP ν (-μ) x) =
       2/π * sin (μ*π) * ((Gamma (ν-μ+1))⁻¹ * ferrersQ ν (-μ) x) := by
     filter_upwards [nhdsWithin_le_nhds (DegreeDerivative.eventually_regular hν1)] with μ ⟨h1, h2⟩
-    have e := ferrers_connection_2 ν μ h1 h2 hx
+    have e := ferrersQ_neg_order_eq_ferrersP_combination ν μ h1 h2 hx
     simp only [div_eq_mul_inv, mul_inv] at e ⊢
     linear_combination -e
   have key := DegreeDerivative.order_deriv hν1 hp ha (by simp) hb hQ hg
@@ -573,7 +573,7 @@ theorem ferrersQ_order_deriv_zero {ν : ℂ} (hν : LegendreQRegular ν 0) {x : 
       cos (μ*π) * ((Gamma (ν-μ+1))⁻¹ * ferrersQ ν (-μ) x) =
       2/π * sin (μ*π) * ((Gamma (ν-μ+1))⁻¹ * (-(π:ℂ)^2/4 * ferrersP ν (-μ) x)) := by
     filter_upwards [nhdsWithin_le_nhds (DegreeDerivative.eventually_regular hν1)] with μ ⟨h1, h2⟩
-    have e := ferrers_connection_1 ν μ h1 h2 hx
+    have e := ferrersP_neg_order_eq_ferrersQ_combination ν μ h1 h2 hx
     have hr : 2/π * sin (μ*π) * ((Gamma (ν-μ+1))⁻¹ * (-(π:ℂ)^2/4 * ferrersP ν (-μ) x)) =
         -(π * sin (μ*π) * (Gamma (ν-μ+1))⁻¹ / 2 * ferrersP ν (-μ) x) := by
       field_simp; ring
@@ -597,14 +597,14 @@ theorem associatedP_order_deriv_zero {ν : ℂ} (hν : LegendreQRegular ν 0) {z
     HasDerivAt (fun μ => associatedP ν μ z)
         (digamma (ν+1)*associatedP ν 0 z+associatedQ ν 0 z) 0 := by
   have hν1 := DegreeDerivative.add_one_ne_neg_nat hν
-  have hp := ((associatedP_entire_order ν z hz) 0).hasDerivAt
+  have hp := ((differentiable_associatedP_order ν z hz) 0).hasDerivAt
   have hQ : ContinuousAt (fun μ : ℂ => olverQ ν μ z) 0 :=
-    (olverQ_entire_order ν z hz).continuous.continuousAt
+    (differentiable_olverQ_order ν z hz).continuous.continuousAt
   have hg : ∀ᶠ μ in 𝓝[≠] (0:ℂ), (Gamma (ν+μ+1))⁻¹ * associatedP ν μ z -
       (fun _ => (1:ℂ)) μ * ((Gamma (ν-μ+1))⁻¹ * associatedP ν (-μ) z) =
       2/π * sin (μ*π) * ((fun _ => (1:ℂ)) μ * olverQ ν μ z) := by
     filter_upwards with μ
-    have e := associated_connection_15 ν μ hz
+    have e := sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order ν μ hz
     simp only [div_eq_mul_inv, one_mul] at e ⊢
     linear_combination -e
   have key := DegreeDerivative.order_deriv hν1 hp (hasDerivAt_const _ _) rfl

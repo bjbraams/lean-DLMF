@@ -183,7 +183,7 @@ theorem ErrorFunctionIntegrals.laplace_minus {a b c : ℂ} (ha : 0 < a.re) (hba 
     · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
       have ht : (0:ℝ) < t := ht
       have hE : Continuous erfc := by
-        unfold erfc; have := differentiable_erf_complex.continuous; fun_prop
+        unfold erfc; have := differentiable_erf.continuous; fun_prop
       have h2 := ((hE.tendsto _).comp
           ((ErrorFunctionIntegrals.tendsto_cpow_half_shift hc ht).const_add
         (-(a*t)^(1/2 : ℂ))))
@@ -297,7 +297,7 @@ theorem hasDerivAt_recip_mul_erf_sqrt {w : ℂ} (hw : w ≠ 0) {t : ℝ} (ht : 0
       (exp (-(w^2*t))/((Real.sqrt π:ℂ)*(Real.sqrt t:ℂ))) t := by
   have hs : HasDerivAt (fun t : ℝ => ((Real.sqrt t:ℝ):ℂ)) ((1/(2*Real.sqrt t):ℝ):ℂ) t :=
     (Real.hasDerivAt_sqrt ht.ne').ofReal_comp
-  have h := ((hasDerivAt_erf_complex _).comp t (hs.const_mul w)).const_mul w⁻¹
+  have h := ((hasDerivAt_erf _).comp t (hs.const_mul w)).const_mul w⁻¹
   refine h.congr_deriv ?_
   have hst : (Real.sqrt t:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr ht).ne'
   have hsp : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
@@ -450,7 +450,7 @@ theorem laplace_sin_pi_sq {a : ℂ} (ha : 0 < a.re) :
 theorem fresnelC_laplace {a : ℂ} (ha : 0 < a.re) :
     (∫ t : ℝ in Ioi 0, exp (-a*t)*fresnelC t)=fresnelAuxiliaryFComplex (a/π)/a := by
   obtain ⟨B, hB⟩ := exists_bound_Ici_of_tendsto (L := ((1/2:ℝ):ℂ))
-    (g := fun t : ℝ => fresnelC (t:ℂ)) (fresnelC_entire.continuous.comp continuous_ofReal)
+    (g := fun t : ℝ => fresnelC (t:ℂ)) (differentiable_fresnelC.continuous.comp continuous_ofReal)
     (((continuous_ofReal.tendsto _).comp Real.tendsto_fresnelC_atTop).congr
       fun t => (fresnelC_ofReal t).symm)
   have hi : IntegrableOn (fun t : ℝ => exp (-a*t)*cos (π*(t:ℂ)^2/2)) (Ioi 0) := by
@@ -465,9 +465,9 @@ theorem fresnelC_laplace {a : ℂ} (ha : 0 < a.re) :
       exact Real.abs_cos_le_one _
     simpa using mul_le_mul_of_nonneg_left h1 (Real.exp_pos (-a.re*t)).le
   rw [integral_exp_mul_eq_of_deriv ha (u := fun t : ℝ => fresnelC (t:ℂ))
-      (fresnelC_entire.continuous.comp continuous_ofReal)
+      (differentiable_fresnelC.continuous.comp continuous_ofReal)
     (by simpa using (fresnelC_ofReal 0).trans (by simp [Real.fresnelC])) hB
-    (fun t _ => (hasDerivAt_fresnelC_complex t).comp_ofReal) (by fun_prop) hi,
+    (fun t _ => (hasDerivAt_fresnelC t).comp_ofReal) (by fun_prop) hi,
     laplace_cos_pi_sq ha]
 
 /-- `∫₀^∞ e^{-at} C(√(2t/π)) dt = ((a² + 1)^{1/2} + a)^{1/2}/(2a (a² + 1)^{1/2})` for `Re a > 0`
@@ -490,8 +490,8 @@ theorem fresnelC_sqrt_laplace {a : ℂ} (ha : 0 < a.re) :
   have hv1r2 : 0 < (v1^2).re := by rw [hv1]; exact hp
   have hs2 : (Real.sqrt 2:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr two_pos).ne'
   have hsp : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  have hec : Continuous erf := differentiable_erf_complex.continuous
-  obtain ⟨B, hB⟩ := exists_bound_fresnel_sqrt fresnelC_entire fresnelC_ofReal
+  have hec : Continuous erf := differentiable_erf.continuous
+  obtain ⟨B, hB⟩ := exists_bound_fresnel_sqrt differentiable_fresnelC fresnelC_ofReal
     Real.tendsto_fresnelC_atTop
   set k : ℂ := 1/(2*a*Real.sqrt 2)
   have key := integral_exp_mul_eq_of_antideriv (a := a) (B := B) ha
@@ -499,10 +499,10 @@ theorem fresnelC_sqrt_laplace {a : ℂ} (ha : 0 < a.re) :
     (u' := fun t : ℝ => cos (t:ℂ)*(((1/(π*Real.sqrt (2*t/π))):ℝ):ℂ))
     (G := fun t : ℝ => k*(u1⁻¹*erf (u1*(Real.sqrt t:ℂ)) + v1⁻¹*erf (v1*(Real.sqrt t:ℂ))))
     (L := k*(u1⁻¹*1 + v1⁻¹*1))
-    (fresnelC_entire.continuous.comp (by fun_prop))
+    (differentiable_fresnelC.continuous.comp (by fun_prop))
     (by have h0 := fresnelC_ofReal 0; simp [Real.fresnelC] at h0; simpa using h0) hB
     (fun t ht => by
-      have h := (hasDerivAt_fresnelC_complex _).comp t (hasDerivAt_sqrt_two_mul_div_pi ht)
+      have h := (hasDerivAt_fresnelC _).comp t (hasDerivAt_sqrt_two_mul_div_pi ht)
       rw [pi_mul_sqrt_two_mul_div_pi_sq ht.le] at h
       exact h)
     ((by fun_prop : Continuous fun t : ℝ =>
@@ -545,7 +545,7 @@ theorem fresnelC_sqrt_laplace {a : ℂ} (ha : 0 < a.re) :
 theorem fresnelS_laplace {a : ℂ} (ha : 0 < a.re) :
     (∫ t : ℝ in Ioi 0, exp (-a*t)*fresnelS t)=fresnelAuxiliaryGComplex (a/π)/a := by
   obtain ⟨B, hB⟩ := exists_bound_Ici_of_tendsto (L := ((1/2:ℝ):ℂ))
-    (g := fun t : ℝ => fresnelS (t:ℂ)) (fresnelS_entire.continuous.comp continuous_ofReal)
+    (g := fun t : ℝ => fresnelS (t:ℂ)) (differentiable_fresnelS.continuous.comp continuous_ofReal)
     (((continuous_ofReal.tendsto _).comp Real.tendsto_fresnelS_atTop).congr
       fun t => (fresnelS_ofReal t).symm)
   have hi : IntegrableOn (fun t : ℝ => exp (-a*t)*sin (π*(t:ℂ)^2/2)) (Ioi 0) := by
@@ -560,9 +560,9 @@ theorem fresnelS_laplace {a : ℂ} (ha : 0 < a.re) :
       exact Real.abs_sin_le_one _
     simpa using mul_le_mul_of_nonneg_left h1 (Real.exp_pos (-a.re*t)).le
   rw [integral_exp_mul_eq_of_deriv ha (u := fun t : ℝ => fresnelS (t:ℂ))
-      (fresnelS_entire.continuous.comp continuous_ofReal)
+      (differentiable_fresnelS.continuous.comp continuous_ofReal)
     (by simpa using (fresnelS_ofReal 0).trans (by simp [Real.fresnelS])) hB
-    (fun t _ => (hasDerivAt_fresnelS_complex t).comp_ofReal) (by fun_prop) hi,
+    (fun t _ => (hasDerivAt_fresnelS t).comp_ofReal) (by fun_prop) hi,
     laplace_sin_pi_sq ha]
 
 /-- `∫₀^∞ e^{-at} S(√(2t/π)) dt = ((a² + 1)^{1/2} - a)^{1/2}/(2a (a² + 1)^{1/2})` for `Re a > 0`
@@ -585,8 +585,8 @@ theorem fresnelS_sqrt_laplace {a : ℂ} (ha : 0 < a.re) :
   have hv1r2 : 0 < (v1^2).re := by rw [hv1]; exact hp
   have hs2 : (Real.sqrt 2:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr two_pos).ne'
   have hsp : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
-  have hec : Continuous erf := differentiable_erf_complex.continuous
-  obtain ⟨B, hB⟩ := exists_bound_fresnel_sqrt fresnelS_entire fresnelS_ofReal
+  have hec : Continuous erf := differentiable_erf.continuous
+  obtain ⟨B, hB⟩ := exists_bound_fresnel_sqrt differentiable_fresnelS fresnelS_ofReal
     Real.tendsto_fresnelS_atTop
   set k : ℂ := 1/(2*a*Real.sqrt 2*I)
   have key := integral_exp_mul_eq_of_antideriv (a := a) (B := B) ha
@@ -594,10 +594,10 @@ theorem fresnelS_sqrt_laplace {a : ℂ} (ha : 0 < a.re) :
     (u' := fun t : ℝ => sin (t:ℂ)*(((1/(π*Real.sqrt (2*t/π))):ℝ):ℂ))
     (G := fun t : ℝ => k*(u1⁻¹*erf (u1*(Real.sqrt t:ℂ)) - v1⁻¹*erf (v1*(Real.sqrt t:ℂ))))
     (L := k*(u1⁻¹*1 - v1⁻¹*1))
-    (fresnelS_entire.continuous.comp (by fun_prop))
+    (differentiable_fresnelS.continuous.comp (by fun_prop))
     (by have h0 := fresnelS_ofReal 0; simp [Real.fresnelS] at h0; simpa using h0) hB
     (fun t ht => by
-      have h := (hasDerivAt_fresnelS_complex _).comp t (hasDerivAt_sqrt_two_mul_div_pi ht)
+      have h := (hasDerivAt_fresnelS _).comp t (hasDerivAt_sqrt_two_mul_div_pi ht)
       rw [pi_mul_sqrt_two_mul_div_pi_sq ht.le] at h
       exact h)
     ((by fun_prop : Continuous fun t : ℝ =>

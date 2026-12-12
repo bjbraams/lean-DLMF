@@ -17,6 +17,7 @@ import DLMF.Confluent.Basic.KummerProperties
 import DLMFMathlib.Analysis.Complex.SegmentPrimitive
 import DLMFMathlib.Analysis.Complex.NonInteger
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Entire error, Dawson, Fresnel and Goodwin–Staton functions (DLMF §7.2)
@@ -67,7 +68,7 @@ theorem dawsonF_eq_kummerM (z : ℂ) : dawsonF z=z*kummerM 1 (3/2) (-z^2) := by
   have hM : Differentiable ℂ (kummerM 1 (3/2)) := fun w =>
     ((hasFPowerSeriesOnBall_kummerM (a:=1) Complex.three_div_two_ne_neg_natCast).analyticAt_of_mem
         (by simp)).differentiableAt
-  have he := Complex.eq_of_differentiable_of_eqOn_pos_reals dawsonF_entire
+  have he := Complex.eq_of_differentiable_of_eqOn_pos_reals differentiable_dawsonF
     (show Differentiable ℂ (fun w => w*kummerM 1 (3/2) (-w^2)) by fun_prop)
     (fun x hx => by rw [dawsonF_ofReal, Real.dawsonF_eq_kummerM])
   exact congrFun he z
@@ -95,7 +96,7 @@ theorem tendsto_erf_add_ofReal_atTop (z : ℂ) :
     Tendsto (fun R : ℝ => erf (z+R)) atTop (𝓝 1) := by
   have hπ : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hd (w : ℂ) : HasDerivAt (fun w => Real.sqrt π/2*erf w) (exp (-w^2)) w := by
-    convert (hasDerivAt_erf_complex w).const_mul ((Real.sqrt π:ℂ)/2) using 1
+    convert (hasDerivAt_erf w).const_mul ((Real.sqrt π:ℂ)/2) using 1
     field_simp
   have hs (R : ℝ) : erf (z+R) = erf R + 2/Real.sqrt π*
       segmentIntegral (fun t => exp (-t^2)) R (z+R) := by
@@ -151,7 +152,7 @@ theorem erfc_horizontal_integral (z : ℂ) :
   have hπ : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hd (t : ℝ) : HasDerivAt (fun t : ℝ => Real.sqrt π/2*erf (z+t)) (exp (-(z+t)^2)) t := by
     have h2 : HasDerivAt (fun t : ℝ => erf (z+t)) (2/Real.sqrt π*exp (-(z+t)^2)) t := by
-      have hc := (hasDerivAt_erf_complex (z+(t:ℂ))).comp (t:ℂ) ((hasDerivAt_id (t:ℂ)).const_add z)
+      have hc := (hasDerivAt_erf (z+(t:ℂ))).comp (t:ℂ) ((hasDerivAt_id (t:ℂ)).const_add z)
       simpa using hc.comp_ofReal
     convert h2.const_mul ((Real.sqrt π:ℂ)/2) using 1
     field_simp
@@ -313,23 +314,11 @@ theorem tendsto_erfc_zero_of_re {α : Type*} {l : Filter α} {f : α → ℂ}
 /-- In a sector `|arg z| ≤ α ≤ π/2`, the real part of `z²` is at least `‖z‖² cos 2α`. -/
 theorem norm_sq_mul_cos_le_re_sq {z : ℂ} {α : ℝ} (hα : α ≤ π/2) (h : |arg z| ≤ α) :
     ‖z‖^2*Real.cos (2*α) ≤ (z^2).re := by
-  have hre : (z^2).re = ‖z‖^2*Real.cos (2*arg z) := by
-    have h1 := Complex.norm_mul_cos_arg z
-    have h2 := Complex.norm_mul_sin_arg z
-    have hsc := Real.sin_sq_add_cos_sq (arg z)
-    have h3 : (z^2).re = z.re*z.re - z.im*z.im := by simp [sq]
-    rw [Real.cos_two_mul, h3, ← h1, ← h2]
-    linear_combination (-‖z‖^2)*hsc
-  rw [hre]
+  rw [Complex.re_sq_eq_norm_sq_mul_cos]
   have hc : Real.cos (2*α) ≤ Real.cos (2*arg z) := by
     rw [← Real.cos_abs (2*arg z), abs_mul, abs_two]
     exact Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (by linarith) (by linarith)
   exact mul_le_mul_of_nonneg_left hc (by positivity)
-
-/-- In the open sector `|ph z| < π/2` a nonzero `z` has positive real part; one direction of
-Mathlib's `Complex.abs_arg_lt_pi_div_two_iff`. -/
-theorem re_pos_of_abs_arg_lt {z : ℂ} (hz : z ≠ 0) (h : |arg z| < π/2) : 0 < z.re :=
-  (Complex.abs_arg_lt_pi_div_two_iff.mp h).resolve_right hz
 
 /-- `erf z → 1` and `erfc z → 0` as `z → ∞` in the sector `|ph z| ≤ π/4 - δ` (DLMF 7.2.4). -/
 @[dlmf 7.2.E4]
@@ -341,7 +330,7 @@ theorem erf_sector_limit {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < π/4) :
     have hev : ∀ᶠ z in sector (π/4-δ), ‖erfc z‖ ≤ 1/Real.sqrt (π*C) * ‖z‖⁻¹ := by
       refine Filter.mem_inf_of_right (Filter.mem_principal.mpr fun z hz => ?_)
       obtain ⟨hz0, harg⟩ := hz
-      have hr := re_pos_of_abs_arg_lt hz0 (by linarith)
+      have hr := (Complex.abs_arg_lt_pi_div_two_iff.mp (by linarith)).resolve_right hz0
       have hq := norm_sq_mul_cos_le_re_sq (by linarith) harg
       have hn := norm_pos_iff.mpr hz0
       have hq0 : 0 < (z^2).re := lt_of_lt_of_le (by positivity) hq
@@ -373,8 +362,8 @@ theorem fresnelTail_horizontal_integral (z : ℂ) :
         (𝓝 (fresnelTail z)) := by
   have hd (w : ℂ) : HasDerivAt (fun w => fresnelC w + I*fresnelS w)
       (exp (π*I*w^2/2)) w := by
-    convert (hasDerivAt_fresnelC_complex w).add
-      ((hasDerivAt_fresnelS_complex w).const_mul I) using 1
+    convert (hasDerivAt_fresnelC w).add
+      ((hasDerivAt_fresnelS w).const_mul I) using 1
     rw [show π*I*w^2/2 = (π*w^2/2)*I by ring, ← Complex.cos_add_sin_I]
     ring
   have hs (R : ℝ) : segmentIntegral (fun t => exp (π*I*t^2/2)) z R =

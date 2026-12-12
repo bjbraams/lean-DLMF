@@ -674,7 +674,7 @@ private theorem eventually_norm_partial_of_disk {A B : Multiset ℂ}
     exact h'.exists
   let g : ℕ → ℝ := fun n => ‖generalizedHypergeometricCoeff A' B n * (q:ℂ)^n‖
   have hg : Summable g :=
-    (generalizedHypergeometric_hasSum_disk hc hB (z := (q:ℂ))
+    (hasSum_generalizedHypergeometric_of_norm_lt_one hc hB (z := (q:ℂ))
       (by simpa [abs_of_pos hq₀] using hq₁)).summable.norm
   have hg' : 0 ≤ ∑' n,g n := tsum_nonneg (fun _ => norm_nonneg _)
   refine ⟨1+∑' n,g n, by linarith, ?_⟩
@@ -684,7 +684,7 @@ private theorem eventually_norm_partial_of_disk {A B : Multiset ℂ}
   have hx : ‖(t:ℂ)*z‖ ≤ ‖z‖ := by
     rw [norm_mul, norm_real, Real.norm_of_nonneg ht.1]
     exact mul_le_of_le_one_left (norm_nonneg _) ht.2
-  have H := generalizedHypergeometric_hasSum_disk
+  have H := hasSum_generalizedHypergeometric_of_norm_lt_one
     (a := shiftedUpper (a ::ₘ A') C r) (b := shiftedLower B C b r)
     (by simp only [shiftedUpper, shiftedLower, shiftParameters, Multiset.card_map,
       Multiset.card_cons, Multiset.card_add] at *; omega)
@@ -831,7 +831,8 @@ private theorem shiftParameters_shiftedLower (B : Multiset ℂ) (C : Multiset (�
 private theorem generalizedHypergeometric_zero_of_regular {A B : Multiset ℂ}
     (hAB : A.card ≤ B.card+1) (hB : LowerParametersRegular B) :
     generalizedHypergeometric A B 0 = 1 := by
-  rw [← (generalizedHypergeometric_hasSum_disk hAB hB (z := 0) (by simp)).tsum_eq, tsum_eq_single 0]
+  rw [← (hasSum_generalizedHypergeometric_of_norm_lt_one hAB hB (z := 0) (by simp)).tsum_eq,
+      tsum_eq_single 0]
   · simp [generalizedHypergeometricCoeff, pochhammerProduct, pochhammer_zero,
       Multiset.map_const', Nat.factorial_zero]
   · intro j hj

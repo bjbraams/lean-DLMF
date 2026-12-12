@@ -33,7 +33,8 @@ tool for the product integrals of DLMF §9.11.
 ## Main results
 
 * `scale_mul_tailIntegral`, `airyAi_sq_eq_integral`: `Ai(x)² = (c/π) ∫₀^∞ Ai(c(x+t²)) dt`.
-* `integral_integral_mellinKernel`, `scaled_mellin`: the Fubini and scaling steps for DLMF 9.11.15.
+* `integral_integral_mellinKernel`, `integral_cpow_mul_airyAi_scale_mul`: the Fubini and scaling
+  steps for DLMF 9.11.15.
 
 ## Implementation notes
 
@@ -51,7 +52,8 @@ With `c = 2^{2/3}` and `F(x) = ∫₀^∞ Ai(c(x+t²)) dt`,
 For the Mellin transform 9.11.15 the representation is rewritten with `s = t²` as
 `x^{α-1} Ai(x)² = (c/2π) ∫ Φ(x, v) dv` with `Φ(x, v) = 1_{x<v} x^{α-1} (v-x)^{-1/2} Ai(cv)`;
 Fubini (`integral_integral_mellinKernel`) reduces the `x`-integral to a Beta integral, and the
-remaining `v`-integral is the Mellin transform 9.10.17 at `α + 1/2` after scaling (`scaled_mellin`).
+remaining `v`-integral is the Mellin transform 9.10.17 at `α + 1/2` after scaling
+(`integral_cpow_mul_airyAi_scale_mul`).
 
 The helpers live in the namespace `DLMF.Airy.AiSquare`; `IsAiryProductSolution` and
 `airyAi_sq_eq_integral` are in `DLMF.Airy`.
@@ -73,14 +75,15 @@ theorem sq_mul_exp_le {u : ℝ} (hu : 0 ≤ u) :
   exact mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
 
 /-- `ζ(u) ≥ 2u/3` for `u ≥ 1`. -/
-theorem zeta_ge {u : ℝ} (hu : 1 ≤ u) : 2 / 3 * u ≤ airyZeta u := by
+theorem two_div_three_mul_le_airyZeta {u : ℝ} (hu : 1 ≤ u) : 2 / 3 * u ≤ airyZeta u := by
   unfold airyZeta
   have : u ^ (1 : ℝ) ≤ u ^ (3 / 2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hu (by norm_num)
   rw [Real.rpow_one] at this
   linarith
 
 /-- `0 < Ai(u) ≤ e^{-2u/3}` for `u ≥ 1`. -/
-theorem ai_le {u : ℝ} (hu : 1 ≤ u) : |DLMF.Airy.Real.airyAi u| ≤ Real.exp (-(2 / 3) * u) := by
+theorem abs_airyAi_le_exp {u : ℝ} (hu : 1 ≤ u) : |DLMF.Airy.Real.airyAi u| ≤ Real.exp (-(2 / 3) * u)
+    := by
   have hu0 : 0 < u := by linarith
   rw [abs_of_pos (DLMF.Airy.Real.airyAi_pos hu0.le)]
   refine (airyAi_bound hu0).trans ?_
@@ -91,10 +94,10 @@ theorem ai_le {u : ℝ} (hu : 1 ≤ u) : |DLMF.Airy.Real.airyAi u| ≤ Real.exp 
   have hd : 1 ≤ 2 * Real.sqrt π * u ^ (1 / 4 : ℝ) := by nlinarith
   calc Real.exp (-airyZeta u) / (2 * Real.sqrt π * u ^ (1 / 4 : ℝ)) ≤ Real.exp (-airyZeta u) :=
         div_le_self (Real.exp_pos _).le hd
-    _ ≤ _ := Real.exp_le_exp.mpr (by linarith [zeta_ge hu])
+    _ ≤ _ := Real.exp_le_exp.mpr (by linarith [two_div_three_mul_le_airyZeta hu])
 
 /-- `|Ai'(u)| ≤ u e^{-2u/3}` for `u ≥ 1`. -/
-theorem aiDeriv_le {u : ℝ} (hu : 1 ≤ u) :
+theorem abs_airyAiDeriv_le_mul_exp {u : ℝ} (hu : 1 ≤ u) :
     |DLMF.Airy.Real.airyAiDeriv u| ≤ u * Real.exp (-(2 / 3) * u) := by
   have hu0 : 0 < u := by linarith
   refine (airyAiDeriv_bound hu0).trans ?_
@@ -106,7 +109,7 @@ theorem aiDeriv_le {u : ℝ} (hu : 1 ≤ u) :
   have hq : u ^ (1 / 4 : ℝ) ≤ u := by
     simpa using Real.rpow_le_rpow_of_exponent_le hu (show (1 / 4 : ℝ) ≤ 1 by norm_num)
   have he : Real.exp (-airyZeta u) ≤ Real.exp (-(2 / 3) * u) :=
-    Real.exp_le_exp.mpr (by linarith [zeta_ge hu])
+    Real.exp_le_exp.mpr (by linarith [two_div_three_mul_le_airyZeta hu])
   have hq0 : 0 ≤ u ^ (1 / 4 : ℝ) := by positivity
   have hE := (Real.exp_pos (-airyZeta u)).le
   calc u ^ (1 / 4 : ℝ) * Real.exp (-airyZeta u) / (2 * Real.sqrt π) * (1 + 7 / (72 * airyZeta u))
@@ -122,7 +125,8 @@ theorem expDecay_iff (h : ℝ → ℝ) :
     ExpDecay h ↔ ∃ K, ∀ u, 1 ≤ u → |h u| ≤ K * Real.exp (-u / 2) := Iff.rfl
 
 /-- Extension of the decay bound to every half-line `[a, ∞)`, by compactness. -/
-theorem ExpDecay.ext {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) (a : ℝ) :
+theorem ExpDecay.exists_nonneg_abs_le_of_continuous {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous
+    h) (a : ℝ) :
     ∃ K, 0 ≤ K ∧ ∀ u, a ≤ u → |h u| ≤ K * Real.exp (-u / 2) := by
   obtain ⟨K, hK⟩ := hd
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := a) (b := 1)).exists_bound_of_continuousOn
@@ -144,28 +148,28 @@ theorem ExpDecay.ext {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) (a 
     nlinarith [le_max_left M 0]
 
 /-- A bound `|h u| ≤ 2 u² e^{-2u/3}` for `u ≥ 1` implies the decay class `|h u| ≤ K e^{-u/2}`. -/
-theorem decay_of_le {h : ℝ → ℝ}
+theorem expDecay_of_abs_le {h : ℝ → ℝ}
     (hb : ∀ u, 1 ≤ u → |h u| ≤ 2 * (u ^ 2 * Real.exp (-(2 / 3) * u))) :
     ExpDecay h :=
   ⟨144, fun u hu => (hb u hu).trans (by nlinarith [sq_mul_exp_le (u := u) (by linarith)])⟩
 
 /-- `Ai` restricted to the reals lies in the exponential decay class. -/
-theorem decay_ai : ExpDecay DLMF.Airy.Real.airyAi := by
-  refine decay_of_le fun u hu => (ai_le hu).trans ?_
+theorem expDecay_airyAi : ExpDecay DLMF.Airy.Real.airyAi := by
+  refine expDecay_of_abs_le fun u hu => (abs_airyAi_le_exp hu).trans ?_
   have := Real.exp_pos (-(2 / 3) * u)
   nlinarith [one_le_pow₀ (n := 2) hu]
 
 /-- `Ai'` restricted to the reals lies in the exponential decay class. -/
-theorem decay_aiDeriv : ExpDecay DLMF.Airy.Real.airyAiDeriv := by
-  refine decay_of_le fun u hu => (aiDeriv_le hu).trans ?_
+theorem expDecay_airyAiDeriv : ExpDecay DLMF.Airy.Real.airyAiDeriv := by
+  refine expDecay_of_abs_le fun u hu => (abs_airyAiDeriv_le_mul_exp hu).trans ?_
   have := Real.exp_pos (-(2 / 3) * u)
   have : u ≤ u ^ 2 := by nlinarith
   nlinarith
 
 /-- `u ↦ u Ai(u)` lies in the exponential decay class. -/
-theorem decay_mul_ai : ExpDecay fun u => u * DLMF.Airy.Real.airyAi u := by
-  refine decay_of_le fun u hu => ?_
-  have h := ai_le hu
+theorem expDecay_mul_airyAi : ExpDecay fun u => u * DLMF.Airy.Real.airyAi u := by
+  refine expDecay_of_abs_le fun u hu => ?_
+  have h := abs_airyAi_le_exp hu
   have := Real.exp_pos (-(2 / 3) * u)
   rw [abs_mul, abs_of_pos (by linarith : 0 < u)]
   have : u ≤ u ^ 2 := by nlinarith
@@ -174,11 +178,11 @@ theorem decay_mul_ai : ExpDecay fun u => u * DLMF.Airy.Real.airyAi u := by
   nlinarith
 
 /-- `u ↦ Ai(u) + u Ai'(u)` lies in the exponential decay class. -/
-theorem decay_ai_add : ExpDecay fun u => DLMF.Airy.Real.airyAi u + u *
+theorem expDecay_airyAi_add_mul_airyAiDeriv : ExpDecay fun u => DLMF.Airy.Real.airyAi u + u *
     DLMF.Airy.Real.airyAiDeriv u := by
-  refine decay_of_le fun u hu => ?_
-  have h := ai_le hu
-  have h' := aiDeriv_le hu
+  refine expDecay_of_abs_le fun u hu => ?_
+  have h := abs_airyAi_le_exp hu
+  have h' := abs_airyAiDeriv_le_mul_exp hu
   have := Real.exp_pos (-(2 / 3) * u)
   refine (abs_add_le _ _).trans ?_
   rw [abs_mul, abs_of_pos (by linarith : 0 < u)]
@@ -188,10 +192,11 @@ theorem decay_ai_add : ExpDecay fun u => DLMF.Airy.Real.airyAi u + u *
   nlinarith
 
 /-- The Gaussian bound on the integrand `h(c(x+t²))`, uniformly for `x ≥ b`. -/
-theorem bound {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) {c : ℝ} (hc0 : 0 < c)
+theorem exists_abs_comp_mul_add_sq_le {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) {c : ℝ} (hc0
+    : 0 < c)
     (b : ℝ) : ∃ K, 0 ≤ K ∧ ∀ x, b ≤ x → ∀ t : ℝ,
       |h (c * (x + t ^ 2))| ≤ K * Real.exp (-(c / 2) * t ^ 2) := by
-  obtain ⟨K, hK0, hK⟩ := hd.ext hc (c * b)
+  obtain ⟨K, hK0, hK⟩ := hd.exists_nonneg_abs_le_of_continuous hc (c * b)
   refine ⟨K * Real.exp (-(c * b) / 2), by positivity, fun x hx t => ?_⟩
   have hu : c * b ≤ c * (x + t ^ 2) := mul_le_mul_of_nonneg_left (by nlinarith [sq_nonneg t]) hc0.le
   refine (hK _ hu).trans ?_
@@ -201,27 +206,27 @@ theorem bound {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) {c : ℝ} 
   exact Real.exp_le_exp.mpr (by nlinarith [sq_nonneg t])
 
 /-- For `h` continuous in the decay class and `c > 0`, `t ↦ h(c(x+t²))` is integrable on `ℝ`. -/
-theorem integrable {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) {c : ℝ}
+theorem integrable_comp_mul_add_sq {h : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h) {c : ℝ}
     (hc0 : 0 < c) (x : ℝ) : Integrable (fun t : ℝ => h (c * (x + t ^ 2))) := by
-  obtain ⟨K, -, hK⟩ := bound hd hc hc0 x
+  obtain ⟨K, -, hK⟩ := exists_abs_comp_mul_add_sq_le hd hc hc0 x
   refine ((integrable_exp_neg_mul_sq (by positivity : 0 < c / 2)).const_mul K).mono'
     (by fun_prop) (Eventually.of_forall fun t => ?_)
   rw [Real.norm_eq_abs]; exact hK x le_rfl t
 
 /-- Differentiation under the integral sign for `x ↦ ∫₀^∞ h(c(x+t²)) dt`. -/
-theorem hasDerivAt_integral {h h' : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h)
+theorem hasDerivAt_integral_comp_mul_add_sq {h h' : ℝ → ℝ} (hd : ExpDecay h) (hc : Continuous h)
     (hd' : ExpDecay h') (hc' : Continuous h') (hder : ∀ u, HasDerivAt h (h' u) u)
     {c : ℝ} (hc0 : 0 < c) (x₀ : ℝ) :
     HasDerivAt (fun x => ∫ t in Ioi 0, h (c * (x + t ^ 2)))
       (c * ∫ t in Ioi 0, h' (c * (x₀ + t ^ 2))) x₀ := by
-  obtain ⟨K, hK0, hK⟩ := bound hd' hc' hc0 (x₀ - 1)
+  obtain ⟨K, hK0, hK⟩ := exists_abs_comp_mul_add_sq_le hd' hc' hc0 (x₀ - 1)
   have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi 0))
     (F := fun x t => h (c * (x + t ^ 2))) (F' := fun x t => c * h' (c * (x + t ^ 2)))
     (bound := fun t => c * (K * Real.exp (-(c / 2) * t ^ 2))) (x₀ := x₀)
     (Metric.ball_mem_nhds x₀ one_pos)
     (Eventually.of_forall fun x =>
         (by fun_prop : Continuous fun t : ℝ => h (c * (x + t ^ 2))).aestronglyMeasurable)
-    (integrable hd hc hc0 x₀).integrableOn
+    (integrable_comp_mul_add_sq hd hc hc0 x₀).integrableOn
     (by fun_prop : Continuous fun t : ℝ => c * h' (c * (x₀ + t ^ 2))).aestronglyMeasurable
     (Eventually.of_forall fun t x hx => by
       rw [Real.norm_eq_abs, abs_mul, abs_of_pos hc0]
@@ -280,41 +285,42 @@ def tailIntegralMulDeriv (x : ℝ) : ℝ :=
   ∫ t in Ioi 0, (fun u => DLMF.Airy.Real.airyAi u + u * DLMF.Airy.Real.airyAiDeriv u)
       (scale * (x + t ^ 2))
 
-/-- `Ai` is continuous on the reals. -/
-theorem continuous_ai : Continuous DLMF.Airy.Real.airyAi :=
-  continuous_iff_continuousAt.mpr fun x => (DLMF.Airy.Real.hasDerivAt_airyAi x).continuousAt
-/-- `Ai'` is continuous on the reals. -/
-theorem continuous_aiDeriv : Continuous DLMF.Airy.Real.airyAiDeriv :=
-  continuous_iff_continuousAt.mpr fun x => (DLMF.Airy.Real.hasDerivAt_airyAiDeriv x).continuousAt
 
 /-- `F' = c F₁`, where `F(x) = ∫₀^∞ Ai(c(x+t²)) dt` and `F₁` is the same integral of `Ai'`. -/
 theorem hasDerivAt_tailIntegral (x : ℝ) : HasDerivAt tailIntegral (scale * tailIntegralDeriv x) x :=
-  hasDerivAt_integral decay_ai continuous_ai decay_aiDeriv continuous_aiDeriv
+  hasDerivAt_integral_comp_mul_add_sq expDecay_airyAi Real.continuous_airyAi expDecay_airyAiDeriv
+      Real.continuous_airyAiDeriv
     DLMF.Airy.Real.hasDerivAt_airyAi scale_pos x
 
 /-- `F₁' = c F₂`, where `F₂(x) = ∫₀^∞ u Ai(u) dt` with `u = c(x+t²)`. -/
 theorem hasDerivAt_tailIntegralDeriv (x : ℝ) : HasDerivAt tailIntegralDeriv
     (scale * tailIntegralMul x) x :=
-  hasDerivAt_integral decay_aiDeriv continuous_aiDeriv decay_mul_ai
-    (by have := continuous_ai; fun_prop) DLMF.Airy.Real.hasDerivAt_airyAiDeriv scale_pos x
+  hasDerivAt_integral_comp_mul_add_sq expDecay_airyAiDeriv Real.continuous_airyAiDeriv
+      expDecay_mul_airyAi
+    (by have := Real.continuous_airyAi; fun_prop) DLMF.Airy.Real.hasDerivAt_airyAiDeriv scale_pos x
 
 /-- `F₂' = c F₃`, where `F₃(x) = ∫₀^∞ (Ai(u) + u Ai'(u)) dt` with `u = c(x+t²)`. -/
 theorem hasDerivAt_tailIntegralMul (x : ℝ) : HasDerivAt tailIntegralMul
     (scale * tailIntegralMulDeriv x) x :=
-  hasDerivAt_integral decay_mul_ai (by have := continuous_ai; fun_prop) decay_ai_add
-    (by have := continuous_ai; have := continuous_aiDeriv; fun_prop)
+  hasDerivAt_integral_comp_mul_add_sq expDecay_mul_airyAi
+    (by have := Real.continuous_airyAi; fun_prop)
+      expDecay_airyAi_add_mul_airyAiDeriv
+    (by have := Real.continuous_airyAi; have := Real.continuous_airyAiDeriv; fun_prop)
     (fun u => ((hasDerivAt_id u).mul (DLMF.Airy.Real.hasDerivAt_airyAi u)).congr_deriv (by simp))
     scale_pos x
 
 /-- Integrability of `t · 2ct Ai'(c(x+t²))` on `(0, ∞)`. -/
-theorem integrable_ibp (x : ℝ) : IntegrableOn (fun t : ℝ => t * (2 * scale * t *
+theorem integrableOn_integrationByParts_integrand (x : ℝ) : IntegrableOn (fun t : ℝ => t * (2 *
+    scale * t *
       DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2)))) (Ioi 0) := by
   have hc0 := scale_pos
-  obtain ⟨K, hK0, hK⟩ := bound decay_aiDeriv continuous_aiDeriv hc0 x
+  obtain ⟨K, hK0, hK⟩ := exists_abs_comp_mul_add_sq_le expDecay_airyAiDeriv
+      Real.continuous_airyAiDeriv
+      hc0 x
   have hi := (integrableOn_rpow_mul_exp_neg_mul_sq (by positivity : 0 < scale / 2)
     (s := 2) (by norm_num)).const_mul (2 * scale * K)
   simp only [Real.rpow_two] at hi
-  refine hi.mono' (by have := continuous_aiDeriv; fun_prop) ?_
+  refine hi.mono' (by have := Real.continuous_airyAiDeriv; fun_prop) ?_
   refine (ae_restrict_mem measurableSet_Ioi).mono fun t ht => ?_
   rw [Real.norm_eq_abs]
   have := hK x le_rfl t
@@ -326,25 +332,29 @@ theorem integrable_ibp (x : ℝ) : IntegrableOn (fun t : ℝ => t * (2 * scale *
   exact mul_le_mul_of_nonneg_left this (by positivity)
 
 /-- Integration by parts in `t`: `2c ∫₀^∞ t² Ai'(c(x+t²)) dt = -F(x)`. -/
-theorem ibp (x : ℝ) :
+theorem integral_mul_airyAiDeriv_eq_neg_tailIntegral (x : ℝ) :
     ∫ t in Ioi 0, t * (2 * scale * t * DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2))) =
       -tailIntegral x := by
   have hc0 := scale_pos
-  obtain ⟨K, hK0, hK⟩ := bound decay_aiDeriv continuous_aiDeriv hc0 x
-  obtain ⟨K', hK0', hK'⟩ := bound decay_ai continuous_ai hc0 x
+  obtain ⟨K, hK0, hK⟩ := exists_abs_comp_mul_add_sq_le expDecay_airyAiDeriv
+      Real.continuous_airyAiDeriv
+      hc0 x
+  obtain ⟨K', hK0', hK'⟩ := exists_abs_comp_mul_add_sq_le expDecay_airyAi
+      Real.continuous_airyAi hc0 x
   have hv : ∀ t : ℝ, HasDerivAt (fun t : ℝ => DLMF.Airy.Real.airyAi (scale * (x + t ^ 2)))
       (2 * scale * t * DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2))) t := fun t => by
     have := (DLMF.Airy.Real.hasDerivAt_airyAi (scale * (x + t ^ 2))).comp t
       (((hasDerivAt_pow 2 t).const_add x).const_mul scale)
     exact this.congr_deriv (by push_cast; ring)
-  have h1 := integrable_ibp x
+  have h1 := integrableOn_integrationByParts_integrand x
   have h2 : IntegrableOn
       (fun t : ℝ => (1 : ℝ) * DLMF.Airy.Real.airyAi (scale * (x + t ^ 2))) (Ioi 0) := by
-    simpa using (integrable decay_ai continuous_ai hc0 x).integrableOn
+    simpa using (integrable_comp_mul_add_sq expDecay_airyAi
+        Real.continuous_airyAi hc0 x).integrableOn
   have hz : Tendsto (fun t : ℝ => t * DLMF.Airy.Real.airyAi (scale * (x + t ^ 2)))
       (𝓝[>] 0) (𝓝 0) := by
     have : Continuous fun t : ℝ => t * DLMF.Airy.Real.airyAi (scale * (x + t ^ 2)) := by
-      have := continuous_ai; fun_prop
+      have := Real.continuous_airyAi; fun_prop
     simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
   have hinf : Tendsto (fun t : ℝ => t * DLMF.Airy.Real.airyAi (scale * (x + t ^ 2)))
       atTop (𝓝 0) := by
@@ -369,7 +379,7 @@ theorem ibp (x : ℝ) :
   exact this
 
 /-- The product equation for `F`: the derivative of `F'' = c² F₂` is `4x F' + 2F`. -/
-theorem hasDerivAt_F2' (x : ℝ) :
+theorem hasDerivAt_sq_scale_mul_tailIntegralMul (x : ℝ) :
     HasDerivAt (fun x => scale ^ 2 * tailIntegralMul x)
       (4 * x * (scale * tailIntegralDeriv x) + 2 * tailIntegral x) x := by
   have hc0 := scale_pos
@@ -378,10 +388,11 @@ theorem hasDerivAt_F2' (x : ℝ) :
   have e : tailIntegralMulDeriv x = tailIntegral x + scale * x * tailIntegralDeriv x +
       (1 / 2) * ∫ t in Ioi 0, t *
           (2 * scale * t * DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2))) := by
-    have i0 := integrable decay_ai continuous_ai hc0 x
-    have i1 := ((integrable decay_aiDeriv continuous_aiDeriv hc0 x).integrableOn
+    have i0 := integrable_comp_mul_add_sq expDecay_airyAi Real.continuous_airyAi hc0 x
+    have i1 := ((integrable_comp_mul_add_sq expDecay_airyAiDeriv Real.continuous_airyAiDeriv hc0
+        x).integrableOn
       (s := Ioi 0)).const_mul (scale * x)
-    have i2 := (integrable_ibp x).const_mul (1 / 2)
+    have i2 := (integrableOn_integrationByParts_integrand x).const_mul (1 / 2)
     have i01 : IntegrableOn (fun t : ℝ => DLMF.Airy.Real.airyAi (scale * (x + t ^ 2)) +
         scale * x * DLMF.Airy.Real.airyAiDeriv (scale * (x + t ^ 2))) (Ioi 0) :=
             i0.integrableOn.add i1
@@ -390,7 +401,7 @@ theorem hasDerivAt_F2' (x : ℝ) :
       ← integral_add i01 i2, tailIntegralMulDeriv]
     refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
     ring
-  rw [e, ibp, ← mul_assoc, ← pow_succ, scale_cube]
+  rw [e, integral_mul_airyAiDeriv_eq_neg_tailIntegral, ← mul_assoc, ← pow_succ, scale_cube]
   ring
 
 end DLMF.Airy.AiSquare
@@ -418,7 +429,8 @@ def wronskian3 (y y1 y2 u u1 u2 v v1 v2 : ℝ → ℝ) (x : ℝ) : ℝ :=
     v x * (y1 x * u2 x - u1 x * y2 x)
 
 /-- Decomposition along a fundamental system with constant nonzero Wronskian. -/
-theorem decomp_gen {y y1 y2 u u1 u2 v v1 v2 w w1 w2 : ℝ → ℝ} (hy : IsAiryProductSolution y y1 y2)
+theorem eq_wronskian3_combination_of_isAiryProductSolution {y y1 y2 u u1 u2 v v1 v2 w w1 w2 : ℝ → ℝ}
+    (hy : IsAiryProductSolution y y1 y2)
     (hu : IsAiryProductSolution u u1 u2) (hv : IsAiryProductSolution v v1 v2)
         (hw : IsAiryProductSolution w w1 w2)
     {D : ℝ} (hW : ∀ x, wronskian3 u u1 u2 v v1 v2 w w1 w2 x = D) (hD : D ≠ 0) (x : ℝ) :
@@ -442,10 +454,12 @@ theorem isAiryProductSolution_tailIntegral :
     IsAiryProductSolution tailIntegral (fun x => scale * tailIntegralDeriv x)
         (fun x => scale ^ 2 * tailIntegralMul x) :=
   fun x => ⟨hasDerivAt_tailIntegral x,
-    ((hasDerivAt_tailIntegralDeriv x).const_mul scale).congr_deriv (by ring), hasDerivAt_F2' x⟩
+    ((hasDerivAt_tailIntegralDeriv x).const_mul scale).congr_deriv (by ring),
+        hasDerivAt_sq_scale_mul_tailIntegralMul x⟩
 
 /-- Every solution of the product equation is a combination of `Ai², Ai Bi, Bi²`. -/
-theorem decomp {y y1 y2 : ℝ → ℝ} (hy : IsAiryProductSolution y y1 y2) :
+theorem exists_eq_airyAi_airyBi_combination_of_isAiryProductSolution {y y1 y2 : ℝ → ℝ} (hy :
+    IsAiryProductSolution y y1 y2) :
     ∃ a b d : ℝ, ∀ x, y x = a * DLMF.Airy.Real.airyAi x ^ 2 + b *
         (DLMF.Airy.Real.airyAi x * DLMF.Airy.Real.airyBi x) +
       d * DLMF.Airy.Real.airyBi x ^ 2 := by
@@ -479,7 +493,7 @@ theorem decomp {y y1 y2 : ℝ → ℝ} (hy : IsAiryProductSolution y y1 y2) :
            DLMF.Airy.Real.airyBi x) ^ 3 := by ring
       _ = _ := by rw [w]; ring
   have hπ : (2 / π ^ 3 : ℝ) ≠ 0 := by have := Real.pi_pos; positivity
-  have key := decomp_gen hy h1 h2 h3 hW hπ
+  have key := eq_wronskian3_combination_of_isAiryProductSolution hy h1 h2 h3 hW hπ
   obtain ⟨a, b, d, hk⟩ : ∃ a b d : ℝ, ∀ x, y x = a *
       (DLMF.Airy.Real.airyAi x * DLMF.Airy.Real.airyAi x) +
       b * (DLMF.Airy.Real.airyAi x * DLMF.Airy.Real.airyBi x) + d *
@@ -488,7 +502,7 @@ theorem decomp {y y1 y2 : ℝ → ℝ} (hy : IsAiryProductSolution y y1 y2) :
 
 /-- The Mellin value `∫₀^∞ s^{-1/2} Ai(s) ds = √π / (3^{5/6} Γ(5/6))` (DLMF 9.10.17 at `α = 1/2`).
 -/
-theorem mellin_half :
+theorem integral_rpow_neg_half_mul_airyAi :
     ∫ s in Ioi 0, s ^ (-(1 / 2) : ℝ) * DLMF.Airy.Real.airyAi s =
       Real.sqrt π / ((3 : ℝ) ^ (5 / 6 : ℝ) * Real.Gamma (5 / 6)) := by
   have h := (airyAi_mellin (α := 1 / 2) (by norm_num)).2
@@ -510,7 +524,7 @@ theorem mellin_half :
   exact_mod_cast h
 
 /-- `F(0) = ∫₀^∞ Ai(ct²) dt` through the substitutions `y = t²`, `s = cy`. -/
-theorem tailIntegral_zero_eq :
+theorem tailIntegral_zero_eq_integral :
     tailIntegral 0 = scale ^ (-(1 / 2) : ℝ) / 2 * ∫ s in Ioi 0, s ^ (-(1 / 2) : ℝ) *
         DLMF.Airy.Real.airyAi s := by
   have hc0 := scale_pos
@@ -551,7 +565,7 @@ theorem tailIntegral_zero : scale * tailIntegral 0 = π * DLMF.Airy.Real.airyAi 
     have h := airyAi_zero
     rw [Gamma_two_thirds_eq, ← ofReal_mul, ← ofReal_one, ← ofReal_div] at h
     simp [DLMF.Airy.Real.airyAi, h]
-  rw [tailIntegral_zero_eq, mellin_half, hA]
+  rw [tailIntegral_zero_eq_integral, integral_rpow_neg_half_mul_airyAi, hA]
   have hdup := Real.Gamma_mul_Gamma_add_half (1 / 3)
   have hrefl := ModulusPhase.gamma_third_reflection
   norm_num at hdup
@@ -590,7 +604,7 @@ theorem tailIntegral_le {x : ℝ} (hx : 1 ≤ x) :
   have hu : x + t ^ 2 ≤ scale * (x + t ^ 2) := by
     nlinarith [sq_nonneg t]
   rw [Real.norm_eq_abs]
-  refine (ai_le (by nlinarith [sq_nonneg t])).trans ?_
+  refine (abs_airyAi_le_exp (by nlinarith [sq_nonneg t])).trans ?_
   rw [← Real.exp_add]
   exact Real.exp_le_exp.mpr (by nlinarith)
 
@@ -605,20 +619,20 @@ theorem tendsto_tailIntegral : Tendsto (fun x => x ^ (1 / 2 : ℝ) * tailIntegra
   exact mul_le_mul_of_nonneg_left (by simpa [neg_mul] using tailIntegral_le hx) (by positivity)
 
 /-- `x^{1/2} Ai(x)² → 0` as `x → +∞`. -/
-theorem tendsto_ai_sq :
+theorem tendsto_rpow_half_mul_airyAi_sq :
     Tendsto (fun x => x ^ (1 / 2 : ℝ) * DLMF.Airy.Real.airyAi x ^ 2) atTop (𝓝 0) := by
   have hl := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (1 / 2) (4 / 3) (by norm_num)
   refine squeeze_zero_norm' ?_ hl
   filter_upwards [eventually_ge_atTop 1] with x hx
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity), abs_pow]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  have h := ai_le hx
+  have h := abs_airyAi_le_exp hx
   calc |DLMF.Airy.Real.airyAi x| ^ 2 ≤ Real.exp (-(2 / 3) * x) ^ 2 :=
          pow_le_pow_left₀ (abs_nonneg _) h 2
     _ = _ := by rw [← Real.exp_nat_mul]; ring_nf
 
 /-- `x^{1/2} Ai(x) Bi(x) → 1/(2π)` as `x → +∞`, from DLMF 9.7.5 and 9.7.7. -/
-theorem tendsto_ai_bi :
+theorem tendsto_rpow_half_mul_airyAi_mul_airyBi :
     Tendsto (fun x => x ^ (1 / 2 : ℝ) * (DLMF.Airy.Real.airyAi x * DLMF.Airy.Real.airyBi x)) atTop
         (𝓝 (1 / (2 * π))) := by
   have hw := IsEquivalent.refl (u := fun x : ℝ => ((x ^ (1 / 2 : ℝ) : ℝ) : ℂ)) (l := atTop)
@@ -655,9 +669,10 @@ theorem tendsto_ai_bi :
 /-- **Ai² as a Gaussian average of Ai**: `Ai(x)² = (c/π) ∫₀^∞ Ai(c(x+t²)) dt`, `c = 2^{2/3}`. -/
 theorem scale_mul_tailIntegral (x : ℝ) : scale * tailIntegral x = π *
     DLMF.Airy.Real.airyAi x ^ 2 := by
-  obtain ⟨a, b, d, hF⟩ := decomp isAiryProductSolution_tailIntegral
-  have hq := tendsto_ai_bi
-  have hr := tendsto_ai_sq
+  obtain ⟨a, b, d, hF⟩ := exists_eq_airyAi_airyBi_combination_of_isAiryProductSolution
+      isAiryProductSolution_tailIntegral
+  have hq := tendsto_rpow_half_mul_airyAi_mul_airyBi
+  have hr := tendsto_rpow_half_mul_airyAi_sq
   have hf := tendsto_tailIntegral
   have hπ : (1 / (2 * π) : ℝ) ≠ 0 := by have := Real.pi_pos; positivity
   -- `A/B → 0` and `F/B² → 0`
@@ -733,7 +748,8 @@ theorem airyAi_sq_eq_integral (x : ℝ) :
       fun t : ℝ => ((DLMF.Airy.Real.airyAi (scale * (x + t ^ 2)) : ℝ) : ℂ) := by
     funext t; rw [airyAi_ofReal_eq]; rfl
   rw [e, integral_complex_ofReal]
-  refine ⟨(integrable decay_ai continuous_ai scale_pos x).integrableOn.ofReal, ?_⟩
+  refine ⟨(integrable_comp_mul_add_sq expDecay_airyAi Real.continuous_airyAi scale_pos
+      x).integrableOn.ofReal, ?_⟩
   have h := scale_mul_tailIntegral x
   rw [airyAi_ofReal_eq, ← tailIntegral, ← ofReal_pow, ← ofReal_mul]
   congr 1
@@ -747,7 +763,7 @@ end DLMF.Airy
 namespace DLMF.Airy.AiSquare
 
 /-- The substitution `s = t²`: `F(x) = ½ ∫₀^∞ s^{-1/2} Ai(c(x+s)) ds`. -/
-theorem tailIntegral_eq_half (x : ℝ) :
+theorem tailIntegral_eq_integral_rpow_neg_half (x : ℝ) :
     tailIntegral x = ∫ s in Ioi 0, s ^ (-(1 / 2) : ℝ) / 2 *
         DLMF.Airy.Real.airyAi (scale * (x + s)) := by
   have h1 := integral_comp_rpow_Ioi_of_pos (g := fun s : ℝ => s ^ (-(1 / 2) : ℝ) / 2 *
@@ -776,17 +792,17 @@ theorem integral_Ioi_eq_integral_indicator {E : Type*} [NormedAddCommGroup E] [N
   simp only [indicator, mem_Ioi, sub_pos]
 
 /-- `|Ai| ≤ K` on `[0, ∞)`. -/
-theorem ai_bounded : ∃ K, ∀ u, 0 ≤ u → |DLMF.Airy.Real.airyAi u| ≤ K := by
-  obtain ⟨K, hK0, hK⟩ := decay_ai.ext continuous_ai 0
+theorem exists_abs_airyAi_le_of_nonneg : ∃ K, ∀ u, 0 ≤ u → |DLMF.Airy.Real.airyAi u| ≤ K := by
+  obtain ⟨K, hK0, hK⟩ := expDecay_airyAi.exists_nonneg_abs_le_of_continuous Real.continuous_airyAi 0
   refine ⟨K, fun u hu => (hK u hu).trans ?_⟩
   exact mul_le_of_le_one_right hK0 (Real.exp_le_one_iff.mpr (by linarith))
 
 /-- Integrability of `t^{α-1} Ai(t)²` on `(0, ∞)`. -/
-theorem integrableOn_mellin {α : ℂ} (hα : 0 < α.re) :
+theorem integrableOn_cpow_mul_airyAi_sq {α : ℂ} (hα : 0 < α.re) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (α - 1) * airyAi t ^ 2) (Ioi 0) := by
-  obtain ⟨K, hK⟩ := ai_bounded
+  obtain ⟨K, hK⟩ := exists_abs_airyAi_le_of_nonneg
   have h := (airyAi_mellin hα).1.mul_bdd (c := K) (g := fun t : ℝ => airyAi t)
-    (by have := continuous_ai
+    (by have := Real.continuous_airyAi
         exact (continuous_ofReal.comp this).aestronglyMeasurable.congr
           (Eventually.of_forall fun t => (airyAi_ofReal_eq t).symm))
     ((ae_restrict_mem measurableSet_Ioi).mono fun t ht => by
@@ -801,11 +817,12 @@ def mellinKernel (α : ℂ) (x v : ℝ) : ℂ :=
     ((DLMF.Airy.Real.airyAi (scale * v) : ℝ) : ℂ) else 0
 
 /-- The real kernel `s^{-1/2} Ai(c(x+s))` is integrable on `(0, ∞)`. -/
-theorem integrableOn_half (x : ℝ) :
+theorem integrableOn_rpow_neg_half_mul_airyAi (x : ℝ) :
     IntegrableOn (fun s : ℝ => s ^ (-(1 / 2) : ℝ) / 2 *
         DLMF.Airy.Real.airyAi (scale * (x + s))) (Ioi 0) := by
   rw [← integrableOn_Ioi_comp_rpow_iff _ (p := 2) (by norm_num)]
-  refine (integrable decay_ai continuous_ai scale_pos x).integrableOn.congr_fun
+  refine (integrable_comp_mul_add_sq expDecay_airyAi Real.continuous_airyAi scale_pos
+      x).integrableOn.congr_fun
     (fun t ht => ?_) measurableSet_Ioi
   have ht' : 0 < t := ht
   simp only [smul_eq_mul, Real.rpow_two]
@@ -815,7 +832,7 @@ theorem integrableOn_half (x : ℝ) :
   field_simp
 
 /-- Pointwise form: `x^{α-1} Ai(x)² = (c/2π) ∫ Φ(x, v) dv` for `x > 0`. -/
-theorem mellin_pt (α : ℂ) (x : ℝ) :
+theorem cpow_mul_airyAi_sq_eq_integral_mellinKernel (α : ℂ) (x : ℝ) :
     (x : ℂ) ^ (α - 1) * airyAi x ^ 2 = ((scale / (2 * π) : ℝ) : ℂ) * ∫ v, mellinKernel α x v := by
   have e1 : (fun v => mellinKernel α x v) = fun v => (x : ℂ) ^ (α - 1) * (Ioi x).indicator
       (fun v => ((((v - x) ^ (-(1 / 2) : ℝ) / 2 *
@@ -832,7 +849,7 @@ theorem mellin_pt (α : ℂ) (x : ℝ) :
   rw [e1, integral_const_mul]
   have e2 := integral_Ioi_eq_integral_indicator (fun s : ℝ => (((s ^ (-(1 / 2) : ℝ) / 2 *
     DLMF.Airy.Real.airyAi (scale * (x + s))) : ℝ) : ℂ) * 2) x
-  rw [← e2, integral_mul_const, integral_complex_ofReal, ← tailIntegral_eq_half,
+  rw [← e2, integral_mul_const, integral_complex_ofReal, ← tailIntegral_eq_integral_rpow_neg_half,
     airyAi_ofReal_eq]
   have h := scale_mul_tailIntegral x
   have hπ := Real.pi_pos.ne'
@@ -858,7 +875,7 @@ theorem mellinKernel_eq (α : ℂ) (x v : ℝ) :
     rw [indicator_of_notMem (by simpa using hv), ofReal_zero, mul_zero]
 
 /-- The real kernel at `x` is the shift by `x` of `s ↦ 1_{s > 0} s^{-1/2} Ai(c(x+s))`. -/
-theorem realKernel_shift (x : ℝ) : (fun v => realKernel x v) = fun v =>
+theorem realKernel_eq_indicator (x : ℝ) : (fun v => realKernel x v) = fun v =>
     (Ioi 0).indicator (fun s => s ^ (-(1 / 2) : ℝ) / 2 * DLMF.Airy.Real.airyAi (scale * (x + s)) *
         2) (v - x) := by
   funext v
@@ -872,13 +889,14 @@ theorem realKernel_shift (x : ℝ) : (fun v => realKernel x v) = fun v =>
 
 /-- The real kernel `v ↦ 1_{v > x}(v-x)^{-1/2} Ai(cv)` is integrable. -/
 theorem integrable_realKernel (x : ℝ) : Integrable (fun v => realKernel x v) := by
-  rw [realKernel_shift]
-  have h := IntegrableOn.integrable_indicator ((integrableOn_half x).mul_const 2)
+  rw [realKernel_eq_indicator]
+  have h := IntegrableOn.integrable_indicator ((integrableOn_rpow_neg_half_mul_airyAi x).mul_const
+      2)
       measurableSet_Ioi
   exact h.comp_sub_right x
 
 /-- `∫ 1_{v > x}(v-x)^{-1/2} Ai(cv) dv = 2 F(x)`. -/
-theorem realKernel_integral (x : ℝ) : ∫ v, realKernel x v = 2 * tailIntegral x := by
+theorem integral_realKernel (x : ℝ) : ∫ v, realKernel x v = 2 * tailIntegral x := by
   have e : (fun v => realKernel x v) = fun v => (Ioi x).indicator (fun v =>
       (fun s => s ^ (-(1 / 2) : ℝ) / 2 * DLMF.Airy.Real.airyAi (scale * (x + s)) * 2)
           (v - x)) v := by
@@ -887,7 +905,7 @@ theorem realKernel_integral (x : ℝ) : ∫ v, realKernel x v = 2 * tailIntegral
     congr 1; funext v; ring
   rw [e, ← integral_Ioi_eq_integral_indicator
       (fun s => s ^ (-(1 / 2) : ℝ) / 2 * DLMF.Airy.Real.airyAi (scale * (x + s)) * 2) x,
-    integral_mul_const, tailIntegral_eq_half]
+    integral_mul_const, tailIntegral_eq_integral_rpow_neg_half]
   ring
 
 /-- For `x ≥ 0` the real kernel is nonnegative, since `Ai > 0` on `[0, ∞)`. -/
@@ -899,22 +917,22 @@ theorem realKernel_nonneg {x : ℝ} (hx : 0 ≤ x) (v : ℝ) : 0 ≤ realKernel 
     (DLMF.Airy.Real.airyAi_pos (mul_nonneg scale_pos.le (by linarith))).le
 
 /-- The kernel `(x, v) ↦ Φ(α; x, v)` is measurable. -/
-theorem mellinKernel_measurable (α : ℂ) : Measurable fun p : ℝ × ℝ => mellinKernel α p.1 p.2 := by
+theorem measurable_mellinKernel (α : ℂ) : Measurable fun p : ℝ × ℝ => mellinKernel α p.1 p.2 := by
   unfold mellinKernel
   refine Measurable.ite (measurableSet_lt measurable_fst measurable_snd) ?_ measurable_const
-  have := continuous_ai
+  have := Real.continuous_airyAi
   fun_prop
 
 /-- For `Re α > 0`, the kernel `Φ(α; x, v)` is integrable on `(0, ∞) × ℝ`. -/
 theorem integrable_mellinKernel {α : ℂ} (hα : 0 < α.re) :
     Integrable (fun p : ℝ × ℝ => mellinKernel α p.1 p.2)
         ((volume.restrict (Ioi 0)).prod volume) := by
-  rw [integrable_prod_iff (mellinKernel_measurable α).aestronglyMeasurable]
+  rw [integrable_prod_iff (measurable_mellinKernel α).aestronglyMeasurable]
   constructor
   · refine Eventually.of_forall fun x => ?_
     simp_rw [mellinKernel_eq]
     exact (integrable_realKernel x).ofReal.const_mul _
-  · have hm := (integrableOn_mellin (α := (α.re : ℂ)) (by simpa using hα)).norm
+  · have hm := (integrableOn_cpow_mul_airyAi_sq (α := (α.re : ℂ)) (by simpa using hα)).norm
     have hπ := Real.pi_pos.ne'
     have hc := scale_pos.ne'
     refine IntegrableOn.congr_fun (hm.const_mul (2 * π / scale)) (fun x hx => ?_)
@@ -922,7 +940,7 @@ theorem integrable_mellinKernel {α : ℂ} (hα : 0 < α.re) :
     have hx' : (0 : ℝ) < x := hx
     simp only [mellinKernel_eq, norm_mul, norm_real, Real.norm_eq_abs,
       abs_of_nonneg (realKernel_nonneg hx'.le _)]
-    rw [integral_const_mul, realKernel_integral, Complex.norm_cpow_eq_rpow_re_of_pos hx',
+    rw [integral_const_mul, integral_realKernel, Complex.norm_cpow_eq_rpow_re_of_pos hx',
       Complex.norm_cpow_eq_rpow_re_of_pos hx', airyAi_ofReal_eq, ← ofReal_pow, norm_real,
       Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     simp only [sub_re, ofReal_re, one_re]
@@ -963,7 +981,7 @@ theorem integral_integral_mellinKernel {α : ℂ} (hα : 0 < α.re) :
   rw [integral_indicator measurableSet_Ioi, integral_const_mul]
 
 /-- The scaled Mellin transform `∫₀^∞ v^{w-1} Ai(cv) dv = c^{-w} M_Ai(w)` (DLMF 9.10.17). -/
-theorem scaled_mellin {w : ℂ} (hw : 0 < w.re) :
+theorem integral_cpow_mul_airyAi_scale_mul {w : ℂ} (hw : 0 < w.re) :
     ∫ v : ℝ in Ioi 0, (v : ℂ) ^ (w - 1) * ((DLMF.Airy.Real.airyAi (scale * v) : ℝ) : ℂ) =
       exp (-(Real.log scale : ℂ) * w) *
         (Gamma w / ((3 : ℂ) ^ ((w + 2) / 3) * Gamma (w / 3 + 2 / 3))) := by

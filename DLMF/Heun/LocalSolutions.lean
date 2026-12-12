@@ -8,6 +8,7 @@ module
 public import DLMF.Heun.Basic.Definitions
 public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Heun.Basic.Equation
+import DLMFMathlib.Analysis.Complex.CpowLogDeriv
 import DLMFMathlib.Analysis.Analytic.OfScalarsDeriv
 import TauCeti.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -155,7 +156,7 @@ private lemma isHeunSolutionOn_comp_inv (ha0 : a ≠ 0) (hε : ε = heunEpsilon 
     (r₁ := fun z => heunCoeffR a q α β z + heunCoeffP a γ δ (α + β + 1 - γ - δ) z * L z +
       L z ^ 2 + L' z)
     hU (fun z hz => ?_) (fun z hz => ?_) (fun z hz => rfl) (fun z hz => rfl) ?_
-  · have h := hasDerivAt_cpow_comp (s := -α) (hasDerivAt_id' z) (hUs z hz).1
+  · have h := HasDerivAt.cpow_const_logDeriv (s := -α) (hasDerivAt_id' z) (hUs z hz).1
     convert h using 1
     simp only [L]
     ring

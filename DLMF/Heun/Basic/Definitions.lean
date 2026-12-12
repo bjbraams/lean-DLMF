@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
 public import TauCeti.Analysis.Complex.Conformal.Continuation.Basic
 public import DLMF.AlgebraicAnalytic.ODE.Basic
+public import DLMFMathlib.Algebra.Polynomial.RootCountIoo
 
 /-!
 # Heun functions: definitions (DLMF Chapter 31)
@@ -830,29 +831,20 @@ theorem stieltjesG_def {N n : ℕ} (a γ : Fin N → ℂ) (ζ : Fin n → ℂ) :
         ∏ j ∈ Finset.univ.filter (fun j => k < j), (ζ k - ζ j)) :=
   rfl
 
-/-- The number of zeros of `S` (with multiplicity) in the open real interval `(x, y)`. -/
-@[expose]
-def rootsIn (S : ℂ[X]) (x y : ℝ) : ℕ :=
-  (S.roots.filter fun z => z.im = 0 ∧ x < z.re ∧ z.re < y).card
-
-/-- The defining formula of `rootsIn`. -/
-theorem rootsIn_def (S : ℂ[X]) (x y : ℝ) :
-    rootsIn S x y = (S.roots.filter fun z => z.im = 0 ∧ x < z.re ∧ z.re < y).card := rfl
-
 /-- §31.15(iii): `S` is a monic Stieltjes polynomial with zero distribution `m`: it has degree
 `n = ∑ m_j` with exactly `m_j` zeros in `(a_j, a_{j+1})`, for real increasing `a_j`. -/
 @[expose]
 def IsStieltjesOfIndex {N : ℕ} (a γ : Fin (N + 1) → ℝ) (m : Fin N → ℕ) (S : ℂ[X]) : Prop :=
   S.Monic ∧ (∃ V : ℂ[X], IsVanVleckStieltjes (fun j => (a j : ℂ)) (fun j => (γ j : ℂ))
       (∑ j, m j) V S) ∧
-    ∀ j : Fin N, rootsIn S (a j.castSucc) (a j.succ) = m j
+    ∀ j : Fin N, rootCountIoo S (a j.castSucc) (a j.succ) = m j
 
 /-- `IsStieltjesOfIndex` holds exactly when its defining condition holds. -/
 theorem isStieltjesOfIndex_iff {N : ℕ} (a γ : Fin (N + 1) → ℝ) (m : Fin N → ℕ) (S : ℂ[X]) :
     IsStieltjesOfIndex a γ m S ↔
       S.Monic ∧ (∃ V : ℂ[X], IsVanVleckStieltjes (fun j => (a j : ℂ)) (fun j => (γ j : ℂ))
           (∑ j, m j) V S) ∧
-        ∀ j : Fin N, rootsIn S (a j.castSucc) (a j.succ) = m j := Iff.rfl
+        ∀ j : Fin N, rootCountIoo S (a j.castSucc) (a j.succ) = m j := Iff.rfl
 
 open Classical in
 /-- §31.15(iii): the Stieltjes polynomial `S_𝐦` with `m_j` zeros in `(a_j, a_{j+1})`, defined by

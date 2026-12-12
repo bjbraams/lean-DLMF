@@ -11,6 +11,7 @@ import DLMF.Theta.Basic.Periodicity
 import DLMF.Elliptic.Basic.ThetaPeriodicity
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Analysis.CStarAlgebra.Classes
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Theta products, addition and Landen transformations
@@ -113,11 +114,13 @@ theorem jacobiThetaThreeTau_mul_jacobiThetaThreeTau (z w τ : ℂ) (hτ : 0 < τ
   simp only [jacobiThetaThreeTau, jacobiThetaTwoTau]
   have a1 : z / π + w / π = (z + w) / π := by ring
   have a2 : z / π - w / π = (z - w) / π := by ring
-  have a3 : z / π + w / π + τ = (z + w + π * (2 * τ) / 2) / π := by field_simp [pi_ne_zero']
-  have a4 : z / π - w / π + τ = (z - w + π * (2 * τ) / 2) / π := by field_simp [pi_ne_zero']
+  have a3 : z / π + w / π + τ = (z + w + π * (2 * τ) / 2) / π := by
+    field_simp [Complex.ofReal_pi_ne_zero]
+  have a4 : z / π - w / π + τ = (z - w + π * (2 * τ) / 2) / π := by
+    field_simp [Complex.ofReal_pi_ne_zero]
   have a5 : cexp (π * I * τ + 2 * π * I * (z / π)) =
       cexp (π * I * (2 * τ) / 4 + I * (z + w)) * cexp (π * I * (2 * τ) / 4 + I * (z - w)) := by
-    rw [← exp_add]; congr 1; field_simp [pi_ne_zero']; ring
+    rw [← exp_add]; congr 1; field_simp [Complex.ofReal_pi_ne_zero]; ring
   rw [a3, a4, a1, a2, a5] at h
   rw [h]; ring
 

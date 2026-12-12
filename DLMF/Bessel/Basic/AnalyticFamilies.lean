@@ -137,7 +137,7 @@ theorem besselJ_succ_mul_besselY_sub_of_ne_zero (ν : ℂ) {z : ℂ} (hz : z ≠
   linear_combination -hW
 
 /-- Principal-branch agreement for the lifted first kind,
-Temme §§9.2–9.3, synopses TEM-09-01/09. -/
+Temme §§9.2–9.3. -/
 theorem besselJOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselJOnLog ν (log z) = besselJ ν z := by
   have hp : exp (ν * (log z - Real.log 2)) = (z / 2) ^ ν := by
@@ -152,13 +152,13 @@ theorem besselJOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     hp, Multiset.empty_eq_zero]
 
 /-- Principal-branch agreement for the lifted second kind,
-Temme §§9.3 and 9.7, synopses TEM-09-02/09. -/
+Temme §§9.3 and 9.7. -/
 theorem besselYOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselYOnLog ν (log z) = besselY ν z := by
   simp only [besselYOnLog, besselY, besselJOnLog_log _ hz]
 
 /-- Principal-branch agreement for the lifted modified first kind,
-Temme §§9.5 and 9.7, synopses TEM-09-06/09. -/
+Temme §§9.5 and 9.7. -/
 theorem besselIOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselIOnLog ν (log z) = besselI ν z := by
   have hp : exp (ν * (log z - Real.log 2)) = (z / 2) ^ ν := by
@@ -172,7 +172,7 @@ theorem besselIOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
   simp only [besselIOnLog, besselI, exp_log (slitPlane_ne_zero hz), hp]
 
 /-- Principal-branch agreement for the lifted modified second kind,
-Temme §§9.5 and 9.7, synopses TEM-09-06/09. -/
+Temme §§9.5 and 9.7. -/
 theorem besselKOnLog_log (ν : ℂ) {z : ℂ} (hz : z ∈ slitPlane) :
     besselKOnLog ν (log z) = besselK ν z := by
   simp only [besselKOnLog, besselK, besselIOnLog_log _ hz]

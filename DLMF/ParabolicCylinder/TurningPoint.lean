@@ -18,21 +18,25 @@ expansions of the real zeros for large parameter (DLMF 12.11.4–12.11.9).
 
 ## Main definitions
 
-* `pcfAiryEnvelope`: absolute Airy envelopes, which give uniform error bounds through zeros.
+* `parabolicCylinderAiryEnvelope`: absolute Airy envelopes, which give uniform error bounds through
+  zeros.
 * `HasCylinderAiryExpansion`: a uniform Airy-type cylinder expansion on a real set.
-* `pcfDescendingZero`: the real zeros counted in descending order.
-* `pcfZeroP1`: the first correction in the turning-point zero expansion (DLMF 12.11.6).
-* `pcfFirstZeroCoeff`: the exact coefficients of DLMF 12.11.9.
+* `parabolicCylinderDescendingZero`: the real zeros counted in descending order.
+* `parabolicCylinderZeroP1`: the first correction in the turning-point zero expansion (DLMF
+  12.11.6).
+* `parabolicCylinderFirstZeroCoeff`: the exact coefficients of DLMF 12.11.9.
 
 ## Main results
 
-* `pcf_parameter_scaling`: the scaled form of Weber's equation (DLMF 12.10.1–12.10.2).
-* `pcf_airy_uniform`: uniform Airy-type expansions (DLMF 12.10.35–12.10.38).
-* `pcfZeroP1_limit`: the removable limit defining `pcfZeroP1` (DLMF 12.11.6).
+* `parabolicCylinder_parameter_scaling`: the scaled form of Weber's equation (DLMF 12.10.1–12.10.2).
+* `parabolicCylinder_airy_uniform`: uniform Airy-type expansions (DLMF 12.10.35–12.10.38).
+* `parabolicCylinderZeroP1_limit`: the removable limit defining `parabolicCylinderZeroP1` (DLMF
+  12.11.6).
 * `parabolicCylinderU_real_zeros_expansion`, `parabolicCylinderUDeriv_real_zeros_expansion`: the
   zero expansions
   DLMF 12.11.4–12.11.5 and 12.11.7–12.11.8.
-* `pcfFirstZero_expansion`, `pcfFirstZero_coefficients`: the expansion of the largest zero
+* `parabolicCylinderFirstZero_expansion`, `parabolicCylinderFirstZero_coefficients`: the expansion
+  of the largest zero
   and the structure of its coefficients (DLMF 12.11.9).
 
 ## Implementation notes
@@ -70,7 +74,7 @@ theorem iteratedDeriv_two_comp_const_mul {f : ℂ → ℂ} (hf : Differentiable 
 /-- DLMF 12.10.1–12.10.2: if `f` solves `f'' = (z²/4 + sμ²/2) f`, then `w(t) = f(μt√2)` solves `w''
 = μ⁴ (t² + s) w`. -/
 @[dlmf 12.10.E1, dlmf 12.10.E2]
-theorem pcf_parameter_scaling (μ : ℝ) (f : ℂ → ℂ) (hf : Differentiable ℂ f)
+theorem parabolicCylinder_parameter_scaling (μ : ℝ) (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (hf2 : Differentiable ℂ (deriv f)) (s : ℂ)
     (hode : ∀ z, iteratedDeriv 2 f z-(z^2/4+s*μ^2/2)*f z=0) (t : ℂ) :
     iteratedDeriv 2 (fun t : ℂ => f (μ*t*Real.sqrt 2)) t=(μ:ℂ)^4*(t^2+s)*f (μ*t*Real.sqrt 2) := by
@@ -85,48 +89,54 @@ theorem pcf_parameter_scaling (μ : ℝ) (f : ℂ → ℂ) (hf : Differentiable 
 
 /-- Absolute Airy envelopes allow uniform error bounds through zeros. -/
 @[expose]
-def pcfAiryEnvelope (A D : ℂ → ℂ) (isDeriv : Bool) (μ t : ℝ) : ℝ :=
-  let u : ℂ := ((μ^(4/3:ℝ):ℝ):ℂ)*pcfZeta t; if isDeriv then μ^(-4/3:ℝ)*‖A u‖+‖D u‖ else
+def parabolicCylinderAiryEnvelope (A D : ℂ → ℂ) (isDeriv : Bool) (μ t : ℝ) : ℝ :=
+  let u : ℂ := ((μ^(4/3:ℝ):ℝ):ℂ)*parabolicCylinderZeta t; if isDeriv then μ^(-4/3:ℝ)*‖A u‖+‖D u‖
+      else
       ‖A u‖+μ^(-8/3:ℝ)*‖D u‖
 
 /-- A uniform Airy-type cylinder expansion on the indicated real set, with both coefficient series
 and the derivative scaling controlled at every truncation order. -/
 @[expose]
 def HasCylinderAiryExpansion (F : ℝ → ℝ → ℂ) (A D : ℂ → ℂ) (isDeriv : Bool) (S : Set ℝ) : Prop :=
-  ∀ N : ℕ, (fun p : ℝ × ℝ => let μ:=p.1; let t:=p.2; let ζ:=pcfZeta t;
+  ∀ N : ℕ, (fun p : ℝ × ℝ => let μ:=p.1; let t:=p.2; let ζ:=parabolicCylinderZeta t;
       let u : ℂ:=((μ^(4/3:ℝ):ℝ):ℂ)*ζ;
       F μ t-(if isDeriv then
-      A u/(μ:ℂ)^(4/3:ℂ)*(∑ s ∈ Finset.range N, pcfAiryC s ζ/(μ:ℂ)^(4*s))+D
-      u*(∑ s ∈ Finset.range N, pcfAiryD s ζ/(μ:ℂ)^(4*s)) else
-      A u*(∑ s ∈ Finset.range N, pcfAiryA s ζ/(μ:ℂ)^(4*s))+D
-      u/(μ:ℂ)^(8/3:ℂ)*(∑ s ∈ Finset.range N, pcfAiryB s ζ/(μ:ℂ)^(4*s)))) =O[pcfUniformFilter S]
-      (fun p : ℝ × ℝ => p.1^(-(4*N:ℝ))*pcfAiryEnvelope A D isDeriv p.1 p.2)
+      A u/(μ:ℂ)^(4/3:ℂ)*(∑ s ∈ Finset.range N, parabolicCylinderAiryC s ζ/(μ:ℂ)^(4*s))+D
+      u*(∑ s ∈ Finset.range N, parabolicCylinderAiryD s ζ/(μ:ℂ)^(4*s)) else
+      A u*(∑ s ∈ Finset.range N, parabolicCylinderAiryA s ζ/(μ:ℂ)^(4*s))+D
+      u/(μ:ℂ)^(8/3:ℂ)*(∑ s ∈ Finset.range N, parabolicCylinderAiryB s ζ/(μ:ℂ)^(4*s))))
+          =O[parabolicCylinderUniformFilter S]
+      (fun p : ℝ × ℝ => p.1^(-(4*N:ℝ))*parabolicCylinderAiryEnvelope A D isDeriv p.1 p.2)
 
 /-- A cylinder normalizer gives uniform Airy-type expansions of U and its derivative through the
 turning point, for `t ≥ -1+δ`. -/
 @[dlmf 12.10.E35, dlmf 12.10.E36, dlmf 12.10.E37, dlmf 12.10.E38]
-theorem pcf_airy_uniform  :
+theorem parabolicCylinder_airy_uniform  :
     ∃ g : ℝ → ℂ, IsCylinderGNormalizer g ∧ ∀ δ : ℝ, 0 < δ → δ < 2 →
         HasCylinderAiryExpansion
         (fun μ t => parabolicCylinderU (-μ^2/2)
-        (μ*t*Real.sqrt 2)/(2*Real.sqrt π*(μ:ℂ)^(1/3:ℂ)*g μ*pcfPhi (pcfZeta t))) airyAi airyAiDeriv
+        (μ*t*Real.sqrt 2)/(2*Real.sqrt π*(μ:ℂ)^(1/3:ℂ)*g μ*parabolicCylinderPhi
+            (parabolicCylinderZeta t))) airyAi airyAiDeriv
         false (Ici (-1+δ)) ∧
         HasCylinderAiryExpansion
         (fun μ t => parabolicCylinderUDeriv (-μ^2/2)
-        (μ*t*Real.sqrt 2)/(Real.sqrt (2*π)*(μ:ℂ)^(2/3:ℂ)*g μ/pcfPhi (pcfZeta t))) airyAi airyAiDeriv
+        (μ*t*Real.sqrt 2)/(Real.sqrt (2*π)*(μ:ℂ)^(2/3:ℂ)*g μ/parabolicCylinderPhi
+            (parabolicCylinderZeta t))) airyAi airyAiDeriv
         true (Ici (-1+δ)) ∧ HasCylinderAiryExpansion
         (fun μ t => parabolicCylinderV (-μ^2/2)
-        (μ*t*Real.sqrt 2)/(2*Real.sqrt π*(μ:ℂ)^(1/3:ℂ)*g μ*pcfPhi (pcfZeta t) /Gamma (1/2+μ^2/2)))
+        (μ*t*Real.sqrt 2)/(2*Real.sqrt π*(μ:ℂ)^(1/3:ℂ)*g μ*parabolicCylinderPhi
+            (parabolicCylinderZeta t) /Gamma (1/2+μ^2/2)))
         airyBi airyBiDeriv false (Ici (-1+δ)) ∧
         HasCylinderAiryExpansion
         (fun μ t => parabolicCylinderVDeriv (-μ^2/2)
-        (μ*t*Real.sqrt 2)/(Real.sqrt (2*π)*(μ:ℂ)^(2/3:ℂ)*g μ/pcfPhi (pcfZeta t) /Gamma (1/2+μ^2/2)))
+        (μ*t*Real.sqrt 2)/(Real.sqrt (2*π)*(μ:ℂ)^(2/3:ℂ)*g μ/parabolicCylinderPhi
+            (parabolicCylinderZeta t) /Gamma (1/2+μ^2/2)))
         airyBi airyBiDeriv true (Ici (-1+δ)) := by
   sorry
 
 /-- Real zero counted in descending order; existence and finiteness are separate assertions. -/
 @[expose]
-def pcfDescendingZero (a : ℝ) (isDeriv : Bool) (s : ℕ) : ℝ :=
+def parabolicCylinderDescendingZero (a : ℝ) (isDeriv : Bool) (s : ℕ) : ℝ :=
   Classical.epsilon (fun x : ℝ =>
       let F : ℝ → ℂ:=if isDeriv then fun x => parabolicCylinderUDeriv a x
         else fun x => parabolicCylinderU a x
@@ -137,8 +147,8 @@ set_option maxHeartbeats 800000 in
 /-- For each `s ≥ 1` and all sufficiently large `μ`, the `s`-th largest real zero `x` of `U(-μ²/2,
 ·)` (of `U'(-μ²/2, ·)` when `isDeriv`) exists: `x` is a zero, the set of larger real zeros is finite
 and has exactly `s - 1` elements. -/
-theorem pcfDescendingZero_eventually (s : ℕ) (hs : 0 < s) (isDeriv : Bool) :
-    ∀ᶠ μ : ℝ in atTop, let x:=pcfDescendingZero (-μ^2/2) isDeriv s;
+theorem parabolicCylinderDescendingZero_eventually (s : ℕ) (hs : 0 < s) (isDeriv : Bool) :
+    ∀ᶠ μ : ℝ in atTop, let x:=parabolicCylinderDescendingZero (-μ^2/2) isDeriv s;
         let F : ℝ → ℂ:=if isDeriv then fun x => parabolicCylinderUDeriv (-μ^2/2) x
           else fun x => parabolicCylinderU (-μ^2/2) x
         F x=0 ∧ Set.Finite {y : ℝ | x < y ∧ F y=0} ∧ ({y : ℝ | x < y ∧ F y=0}:Set ℝ).ncard=s-1 := by
@@ -191,11 +201,13 @@ theorem pcfDescendingZero_eventually (s : ℕ) (hs : 0 < s) (isDeriv : Bool) :
   have hex : ∃ x : ℝ, F x = 0 ∧ ({y : ℝ | x < y ∧ F y=0} : Set ℝ).ncard=s-1 :=
     ⟨e i, (he i).2, htcard⟩
   have hchosen := Classical.epsilon_spec hex
-  have htopfin : Set.Finite {y : ℝ | pcfDescendingZero (-μ^2/2) isDeriv s < y ∧ F y=0} := by
+  have htopfin : Set.Finite {y : ℝ | parabolicCylinderDescendingZero (-μ^2/2) isDeriv s < y ∧ F y=0}
+      := by
     cases isDeriv
-    · exact CylinderRealZeros.finite_zeros_Ioi (-μ^2/2) (pcfDescendingZero (-μ^2/2) false s)
+    · exact CylinderRealZeros.finite_zeros_Ioi (-μ^2/2) (parabolicCylinderDescendingZero (-μ^2/2)
+        false s)
     · exact CylinderRealZeros.finite_derivative_zeros_Ioi (-μ^2/2)
-          (pcfDescendingZero (-μ^2/2) true s)
+          (parabolicCylinderDescendingZero (-μ^2/2) true s)
   have hparam : -(μ:ℂ)^2/2 = ((-μ^2/2:ℝ):ℂ) := by push_cast; ring
   dsimp only
   rw [hparam]
@@ -205,8 +217,8 @@ theorem pcfDescendingZero_eventually (s : ℕ) (hs : 0 < s) (isDeriv : Bool) :
 limit in the uniform zeta coordinate. -/
 @[expose,
   dlmf 12.11.E6]
-def pcfZeroP1 (ζ : ℝ) : ℝ :=
-  limUnder (𝓝[≠] ζ) (fun u : ℝ => let t:=pcfInverseZeta u;
+def parabolicCylinderZeroP1 (ζ : ℝ) : ℝ :=
+  limUnder (𝓝[≠] ζ) (fun u : ℝ => let t:=parabolicCylinderInverseZeta u;
       (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3)))
 
 namespace TurningPointCorrection
@@ -277,16 +289,17 @@ open TurningPointCorrection in
 6t)/(24(t² - 1)²) + 5/(48 √((t² - 1)u³))` with `t = t(u)`, which gives the value at the removable
 singularity `ζ = 0`. -/
 @[dlmf 12.11.E6]
-theorem pcfZeroP1_limit {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
-    Tendsto (fun u : ℝ => let t:=pcfInverseZeta u;
-        (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3))) (𝓝[≠] ζ) (𝓝 (pcfZeroP1 ζ)) := by
-  set f : ℝ → ℝ := fun u : ℝ => let t:=pcfInverseZeta u;
+theorem parabolicCylinderZeroP1_limit {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
+    Tendsto (fun u : ℝ => let t:=parabolicCylinderInverseZeta u;
+        (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3))) (𝓝[≠] ζ) (𝓝
+            (parabolicCylinderZeroP1 ζ)) := by
+  set f : ℝ → ℝ := fun u : ℝ => let t:=parabolicCylinderInverseZeta u;
         (t^3-6*t)/(24*(t^2-1)^2)+5/(48*Real.sqrt ((t^2-1)*u^3)) with hf
   suffices h : ∃ L, Tendsto f (𝓝[≠] ζ) (𝓝 L) by
     obtain ⟨L, hL⟩ := h
-    have : pcfZeroP1 ζ = L := hL.limUnder_eq
+    have : parabolicCylinderZeroP1 ζ = L := hL.limUnder_eq
     rw [this]; exact hL
-  set t : ℝ → ℝ := pcfInverseZeta with htdef
+  set t : ℝ → ℝ := parabolicCylinderInverseZeta with htdef
   rcases ne_or_eq ζ 0 with hz | rfl
   · -- regular point
     obtain ⟨d, hd, hdz, hder⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
@@ -316,7 +329,7 @@ theorem pcfZeroP1_limit {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
     have hk0 : 0 < k := by positivity
     have hk3 : k ^ 3 = 1/2 := by
       rw [hk, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
-    obtain ⟨C, hC⟩ := pcfInverseZeta_taylor.bound
+    obtain ⟨C, hC⟩ := parabolicCylinderInverseZeta_taylor.bound
     set e : ℝ → ℝ := fun u => t u - inverseTaylorPoly (k * u) with he
     have heb : ∀ᶠ u in 𝓝 (0:ℝ), |e u| ≤ C * |u| ^ 6 := by
       filter_upwards [hC] with u hu
@@ -441,8 +454,10 @@ a_s)/μ^{4j}` as `μ → ∞`, with `a_s` the `s`-th zero of `Ai` and remainder 
 terms. -/
 @[dlmf 12.11.E4, dlmf 12.11.E5]
 theorem parabolicCylinderU_real_zeros_expansion  :
-    ∃ p : ℕ → ℝ → ℝ, p 0=pcfInverseZeta ∧ p 1=pcfZeroP1 ∧ ∀ s : ℕ, 0 < s → ∀ N : ℕ,
-        (fun μ : ℝ => pcfDescendingZero (-μ^2/2) false s/(Real.sqrt 2*μ)-∑ j ∈ Finset.range N,
+    ∃ p : ℕ → ℝ → ℝ, p 0=parabolicCylinderInverseZeta ∧ p 1=parabolicCylinderZeroP1 ∧ ∀ s : ℕ, 0 < s
+        → ∀ N : ℕ,
+        (fun μ : ℝ => parabolicCylinderDescendingZero (-μ^2/2) false s/(Real.sqrt 2*μ)-∑ j ∈
+            Finset.range N,
         p j (μ^(-4/3:ℝ)*airyAiZero s)/(μ^(4*j))) =O[atTop] (fun μ : ℝ => μ^(-(4*N:ℝ))) := by
   sorry
 
@@ -451,34 +466,40 @@ theorem parabolicCylinderU_real_zeros_expansion  :
 → ∞`, with `a'_s` the `s`-th zero of `Ai'` and remainder `O(μ^{-4N})` after `N` terms. -/
 @[dlmf 12.11.E7, dlmf 12.11.E8]
 theorem parabolicCylinderUDeriv_real_zeros_expansion  :
-    ∃ p : ℕ → ℝ → ℝ, p 0=pcfInverseZeta ∧ ∀ s : ℕ, 0 < s → ∀ N : ℕ,
-        (fun μ : ℝ => pcfDescendingZero (-μ^2/2) true s/(Real.sqrt 2*μ)-∑ j ∈ Finset.range N,
+    ∃ p : ℕ → ℝ → ℝ, p 0=parabolicCylinderInverseZeta ∧ ∀ s : ℕ, 0 < s → ∀ N : ℕ,
+        (fun μ : ℝ => parabolicCylinderDescendingZero (-μ^2/2) true s/(Real.sqrt 2*μ)-∑ j ∈
+            Finset.range N,
         p j (μ^(-4/3:ℝ)*airyAiDerivZero s)/(μ^(4*j))) =O[atTop] (fun μ : ℝ => μ^(-(4*N:ℝ))) := by
   sorry
 
 /-- The coefficients of the expansion of the largest real zero of `U(-μ²/2, x)` in powers of
 `μ^{-4/3}` (DLMF 12.11.9), defined as the successive limits (`DLMF.Core.asymptoticCoeff`) of the
 normalized zero `a₁(-μ²/2)/(√2 μ)` written in the variable `v = μ^{2/3}`. Where one of these limits
-does not exist the value is a junk value; `pcfFirstZero_expansion` asserts that the expansion with
+does not exist the value is a junk value; `parabolicCylinderFirstZero_expansion` asserts that the
+expansion with
 these coefficients holds. -/
 @[expose,
   dlmf 12.11.E9]
-def pcfFirstZeroCoeff (k : ℕ) : ℂ :=
+def parabolicCylinderFirstZeroCoeff (k : ℕ) : ℂ :=
   asymptoticCoeff (fun v : ℝ =>
-      ((pcfDescendingZero (-v^3/2) false 1/(Real.sqrt 2*v^(3/2:ℝ)):ℝ):ℂ)) (2*k)
+      ((parabolicCylinderDescendingZero (-v^3/2) false 1/(Real.sqrt 2*v^(3/2:ℝ)):ℝ):ℂ)) (2*k)
 
 /-- DLMF 12.11.9: the largest zero `a₁` of `U(-μ²/2, ·)` satisfies `a₁/(√2 μ) ~ ∑_j cⱼ μ^{-4j/3}` as
-`μ → ∞`, with the coefficients `cⱼ = pcfFirstZeroCoeff j` and remainder `O(μ^{-4N/3})` after `N`
+`μ → ∞`, with the coefficients `cⱼ = parabolicCylinderFirstZeroCoeff j` and remainder `O(μ^{-4N/3})`
+after `N`
 terms. -/
 @[dlmf 12.11.E9]
-theorem pcfFirstZero_expansion (N : ℕ) :
-    (fun μ : ℝ => (pcfDescendingZero (-μ^2/2) false 1/(Real.sqrt 2*μ):ℂ)-∑ j ∈ Finset.range N,
-        pcfFirstZeroCoeff j*(μ:ℂ)^(-4*(j:ℂ)/3)) =O[atTop] (fun μ : ℝ => μ^(-4*(N:ℝ)/3)) := by
+theorem parabolicCylinderFirstZero_expansion (N : ℕ) :
+    (fun μ : ℝ => (parabolicCylinderDescendingZero (-μ^2/2) false 1/(Real.sqrt 2*μ):ℂ)-∑ j ∈
+        Finset.range N,
+        parabolicCylinderFirstZeroCoeff j*(μ:ℂ)^(-4*(j:ℂ)/3)) =O[atTop] (fun μ : ℝ =>
+            μ^(-4*(N:ℝ)/3)) := by
   sorry
 
 /-- `t(ζ) → 1` as `ζ → 0`, from DLMF 12.10.41. -/
-private theorem tendsto_pcfInverseZeta_zero : Tendsto pcfInverseZeta (𝓝 0) (𝓝 1) := by
-  have h := pcfInverseZeta_taylor.trans_tendsto
+private theorem tendsto_parabolicCylinderInverseZeta_zero : Tendsto parabolicCylinderInverseZeta (𝓝
+    0) (𝓝 1) := by
+  have h := parabolicCylinderInverseZeta_taylor.trans_tendsto
     (by simpa using ((continuous_pow 6).tendsto (0 : ℝ)))
   have hp : Tendsto (fun ζ : ℝ => let w := 2^(-1/3:ℝ)*ζ;
       (1+w-w^2/10+11*w^3/350-823*w^4/63000+150653*w^5/24255000)) (𝓝 0) (𝓝 1) := by
@@ -490,28 +511,32 @@ private theorem tendsto_pcfInverseZeta_zero : Tendsto pcfInverseZeta (𝓝 0) (�
 
 /-- The leading coefficient of DLMF 12.11.9 is `1`, and all coefficients are real. This is weaker
 than DLMF, which prints decimal values of the coefficients (numerical results, out of scope);
-the substantive content, the existence of the expansion, is `pcfFirstZero_expansion`, and the
-realness claim is nearly definitional, since `pcfFirstZeroCoeff` is a limit of a real-valued
+the substantive content, the existence of the expansion, is `parabolicCylinderFirstZero_expansion`,
+and the
+realness claim is nearly definitional, since `parabolicCylinderFirstZeroCoeff` is a limit of a
+real-valued
 function cast to `ℂ`. -/
 @[dlmf 12.11.E9]
-theorem pcfFirstZero_coefficients :
-    pcfFirstZeroCoeff 0 = 1 ∧ ∀ k : ℕ, (pcfFirstZeroCoeff k).im = 0 := by
-  set F : ℝ → ℝ := fun μ => pcfDescendingZero (-μ^2/2) false 1 / (Real.sqrt 2 * μ) with hF
+theorem parabolicCylinderFirstZero_coefficients :
+    parabolicCylinderFirstZeroCoeff 0 = 1 ∧ ∀ k : ℕ, (parabolicCylinderFirstZeroCoeff k).im = 0 :=
+        by
+  set F : ℝ → ℝ := fun μ => parabolicCylinderDescendingZero (-μ^2/2) false 1 / (Real.sqrt 2 * μ)
+      with hF
   have hcpow (μ : ℝ) (hμ : 0 < μ) (j : ℕ) :
       (μ : ℂ) ^ (-4 * (j : ℂ) / 3) = ((μ ^ (-4 * (j : ℝ) / 3) : ℝ) : ℂ) := by
     rw [ofReal_cpow hμ.le]; push_cast; ring_nf
   have hexp (N : ℕ) : ∀ᶠ μ : ℝ in atTop,
-      (pcfDescendingZero (-μ^2/2) false 1/(Real.sqrt 2*μ):ℂ) - ∑ j ∈ Finset.range N,
-        pcfFirstZeroCoeff j * (μ:ℂ)^(-4*(j:ℂ)/3) =
+      (parabolicCylinderDescendingZero (-μ^2/2) false 1/(Real.sqrt 2*μ):ℂ) - ∑ j ∈ Finset.range N,
+        parabolicCylinderFirstZeroCoeff j * (μ:ℂ)^(-4*(j:ℂ)/3) =
       ((F μ : ℝ) : ℂ) - ∑ j ∈ Finset.range N,
-        pcfFirstZeroCoeff j * ((μ ^ (-4 * (j : ℝ) / 3) : ℝ) : ℂ) := by
+        parabolicCylinderFirstZeroCoeff j * ((μ ^ (-4 * (j : ℝ) / 3) : ℝ) : ℂ) := by
     filter_upwards [eventually_gt_atTop 0] with μ hμ
     simp only [hF, hcpow μ hμ]
     push_cast; rfl
   have him (N : ℕ) : (fun μ : ℝ => ∑ j ∈ Finset.range N,
-      (pcfFirstZeroCoeff j).im * μ ^ (-4 * (j : ℝ) / 3)) =O[atTop]
+      (parabolicCylinderFirstZeroCoeff j).im * μ ^ (-4 * (j : ℝ) / 3)) =O[atTop]
       (fun μ : ℝ => μ ^ (-4 * (N : ℝ) / 3)) := by
-    have h := pcfFirstZero_expansion N
+    have h := parabolicCylinderFirstZero_expansion N
     refine IsBigO.trans ?_ h
     refine (IsBigO.of_bound 1 ?_)
     filter_upwards [hexp N] with μ hμ
@@ -521,9 +546,10 @@ theorem pcfFirstZero_coefficients :
   have hpow0 : Tendsto (fun μ : ℝ => μ ^ (-4 / 3 : ℝ)) atTop (𝓝 0) :=
     (tendsto_rpow_neg_atTop (y := 4/3) (by norm_num)).congr fun μ => by norm_num
   refine ⟨?_, fun k => ?_⟩
-  · have h1 := (pcfFirstZero_expansion 1).trans_tendsto (by simpa using hpow0)
-    have hc : Tendsto (fun μ : ℝ => ((F μ : ℝ) : ℂ)) atTop (𝓝 (pcfFirstZeroCoeff 0)) := by
-      have := h1.add_const (pcfFirstZeroCoeff 0)
+  · have h1 := (parabolicCylinderFirstZero_expansion 1).trans_tendsto (by simpa using hpow0)
+    have hc : Tendsto (fun μ : ℝ => ((F μ : ℝ) : ℂ)) atTop (𝓝 (parabolicCylinderFirstZeroCoeff 0))
+        := by
+      have := h1.add_const (parabolicCylinderFirstZeroCoeff 0)
       simp only [zero_add] at this
       refine this.congr' ?_
       filter_upwards [hexp 1] with μ hμ
@@ -532,8 +558,9 @@ theorem pcfFirstZero_coefficients :
     have h2 := (hp 1 one_pos 1).trans_tendsto (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 4)
       |>.congr fun μ => by norm_num)
     simp only [Finset.sum_range_one, hp0, mul_zero, pow_zero, div_one] at h2
-    have h3 : Tendsto (fun μ : ℝ => pcfInverseZeta (μ ^ (-4/3:ℝ) * airyAiZero 1)) atTop (𝓝 1) :=
-      tendsto_pcfInverseZeta_zero.comp (by simpa using hpow0.mul_const (airyAiZero 1))
+    have h3 : Tendsto (fun μ : ℝ => parabolicCylinderInverseZeta (μ ^ (-4/3:ℝ) * airyAiZero 1))
+        atTop (𝓝 1) :=
+      tendsto_parabolicCylinderInverseZeta_zero.comp (by simpa using hpow0.mul_const (airyAiZero 1))
     have h4 : Tendsto F atTop (𝓝 1) := by
       simpa [hF] using h2.add h3
     have h5 : Tendsto (fun μ : ℝ => ((F μ : ℝ) : ℂ)) atTop (𝓝 ((1 : ℝ) : ℂ)) :=
@@ -542,11 +569,12 @@ theorem pcfFirstZero_coefficients :
   · induction k using Nat.strong_induction_on with
     | _ k ih =>
     have h := him (k + 1)
-    have hz (μ : ℝ) : ∑ j ∈ Finset.range k, (pcfFirstZeroCoeff j).im * μ ^ (-4 * (j : ℝ) / 3)
+    have hz (μ : ℝ) : ∑ j ∈ Finset.range k, (parabolicCylinderFirstZeroCoeff j).im * μ ^ (-4 * (j :
+        ℝ) / 3)
         = 0 := Finset.sum_eq_zero fun j hj => by rw [ih j (Finset.mem_range.mp hj), zero_mul]
     simp only [Finset.sum_range_succ, hz, zero_add] at h
     have h' := h.mul (isBigO_refl (fun μ : ℝ => μ ^ (4 * (k : ℝ) / 3)) atTop)
-    have h'' : (fun _ : ℝ => (pcfFirstZeroCoeff k).im) =O[atTop]
+    have h'' : (fun _ : ℝ => (parabolicCylinderFirstZeroCoeff k).im) =O[atTop]
         (fun μ : ℝ => μ ^ (-4 / 3 : ℝ)) := by
       refine (h'.congr' ?_ ?_)
       · filter_upwards [eventually_gt_atTop 0] with μ hμ

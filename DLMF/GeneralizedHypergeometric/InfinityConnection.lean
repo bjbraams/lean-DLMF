@@ -279,7 +279,7 @@ private theorem generalizedHypergeometric_infinity_connection_exterior {q : ℕ}
         generalizedFrobeniusInfinityLog a b j w)) := by
     have hsize : (parametersOfFin (infinityUpperVector a b j)).card ≤
         (parametersOfFin (infinityLowerVector a j)).card + 1 := by simp [parametersOfFin]
-    have hseries := generalizedHypergeometric_hasSum_disk hsize
+    have hseries := hasSum_generalizedHypergeometric_of_norm_lt_one hsize
       (infinityLower_regular hdiff j) hNorm
     have H' := (hseries.mul_left (exp (-a j * w))).mul_left
       (C * generalizedInfinityConnectionCoeff a b j)
@@ -381,7 +381,7 @@ private theorem continuousAt_generalizedHypergeometric_vector {p q : ℕ} (h : p
       (parametersOfFin P.1) (parametersOfFin P.2) z) (a, b) := by
   simp only [generalizedHypergeometric, gammaProduct_applied_parametersOfFin]
   refine ContinuousAt.mul ?_
-    ((regularizedGeneralizedHypergeometric_parameter_entire h hz).continuous.continuousAt)
+    ((differentiable_regularizedGeneralizedHypergeometric_parameter h hz).continuous.continuousAt)
   refine tendsto_finsetProd _ fun i _ => ?_
   have hi := hb (b i) ((mem_parametersOfFin_iff b).2 ⟨i, rfl⟩)
   exact (continuousAt_Gamma _ hi).comp (f := fun P : (Fin p → ℂ) × (Fin q → ℂ) => P.2 i)
@@ -986,7 +986,7 @@ private theorem centered_regularizedSummand_eq {q : ℕ} (a : Fin (q + 1) → �
     refine prod_congr rfl fun i hi => ?_
     have hni (k : ℕ) : a i - a j - (n : ℂ) ≠ -k := fun he =>
       hdiff i j (ne_of_mem_erase hi) ((n : ℤ) - k) (by push_cast; linear_combination he)
-    rw [← Gamma_add_nat_eq_mul_pochhammer hni]
+    rw [← (Gamma_add_nat_eq_pochhammer_mul_Gamma' hni _).trans (mul_comm _ _)]
     congr 1
     rw [Nat.cast_sub hl]
     ring
@@ -1023,7 +1023,7 @@ private theorem centered_coefficient_summand_eq {q : ℕ} (a : Fin (q + 1) → �
   have hΓ : Gamma (a j + (n-l : ℕ)) * pochhammer (a j + (n-l : ℕ)) l = Gamma (a j + n) := by
     have han (k : ℕ) : a j + ((n-l : ℕ) : ℂ) ≠ -k := fun h =>
       ha _ ((mem_parametersOfFin_iff a).2 ⟨j, rfl⟩) (k + (n-l)) (by push_cast; linear_combination h)
-    rw [← Gamma_add_nat_eq_mul_pochhammer han]
+    rw [← (Gamma_add_nat_eq_pochhammer_mul_Gamma' han _).trans (mul_comm _ _)]
     congr 1
     rw [Nat.cast_sub hl]
     ring

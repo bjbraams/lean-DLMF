@@ -40,7 +40,7 @@ and the bridge to `DLMF.QSeries.basicHypergeometric` in
 * `qPhi_classical_limit`, `qPhi_finite_classical_limit`, `qPsi_coefficient_classical_limit`:
   the classical limits DLMF 17.4.2 and 17.4.4.
 * `zero_phi_zero`: Euler's product `₀φ₀(-;-;q,z) = (z;q)_∞` (DLMF 17.5.1).
-* `qPhi_analytic_disc`, `qPhi_analytic_entire`, `qPsi_analytic_annulus`: analyticity on the
+* `qPhi_analytic_disc`, `analyticOnNhd_qPhi`, `qPsi_analytic_annulus`: analyticity on the
   disk, in the entire case, and on the annulus.
 * `qPhi_continuesInside_of_eq`, `qPsi_continuesInside_of_eq`: holomorphic germs continuing the
   actual series germs.
@@ -559,9 +559,9 @@ theorem qPhi_classical_limit (a b : List ℂ) (z : ℂ)
         (b : Multiset ℂ) n * z ^ n)
       (DLMF.Hypergeometric.generalizedHypergeometric (a : Multiset ℂ) (b : Multiset ℂ) z) := by
     by_cases he : a.length = b.length + 1
-    · exact DLMF.Hypergeometric.generalizedHypergeometric_hasSum_disk
+    · exact DLMF.Hypergeometric.hasSum_generalizedHypergeometric_of_norm_lt_one
         (by simpa using hr) hb (hz he)
-    · exact DLMF.Hypergeometric.generalizedHypergeometric_hasSum_entire
+    · exact DLMF.Hypergeometric.hasSum_generalizedHypergeometric
         (by simp only [Multiset.coe_card]; omega) hb z
   simpa only [qPhi, hs.tsum_eq] using h
 
@@ -720,7 +720,7 @@ theorem qPhi_analytic_disc {a b : List ℂ} {q : ℂ} (hq0 : q≠0) (hq : ‖q�
   exact_mod_cast hzr
 
 /-- Unilateral series with at most as many upper as lower parameters are entire. -/
-theorem qPhi_analytic_entire {a b : List ℂ} {q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1)
+theorem analyticOnNhd_qPhi {a b : List ℂ} {q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1)
     (hb : QDenominatorRegular b q) (hr : a.length≤b.length) :
     AnalyticOnNhd ℂ (qPhi a b q) Set.univ := by
   intro z hz
@@ -776,7 +776,7 @@ theorem qPochhammerInf_analytic {q : ℂ} (hq : ‖q‖<1) :
     intro z hz
     have h : AnalyticAt ℂ (fun a : ℂ => 1-a) z := analyticAt_const.sub analyticAt_id
     simpa only [DLMF.QSeries.TripleProduct.qPochhammerInf_zero_right] using h
-  · have h := qPhi_analytic_entire (a := []) (b := []) hq0 hq
+  · have h := analyticOnNhd_qPhi (a := []) (b := []) hq0 hq
       (by simp [QDenominatorRegular]) (by simp)
     rw [show qPhi [] [] q=(fun z => qPochhammerInf z q) from
       funext fun z => zero_phi_zero hq z] at h
@@ -845,7 +845,7 @@ theorem qPsi_analytic_annulus {a b : List ℂ} {q : ℂ} (hq0 : q≠0) (hq : ‖
   have hpos : AnalyticAt ℂ (qPhi (q :: a) b q) z := by
     by_cases heq : a.length = b.length
     · exact qPhi_analytic_disc hq0 hq hab.1 (by simp; omega) z (hz.2.2 heq)
-    · exact qPhi_analytic_entire hq0 hq hab.1 (by simp; omega) z (mem_univ z)
+    · exact analyticOnNhd_qPhi hq0 hq hab.1 (by simp; omega) z (mem_univ z)
   have hA : AnalyticAt ℂ (fun v : ℂ => qPhi (q :: a) b q v + F v⁻¹ - c 0) z :=
     (hpos.add (hneg.comp (analyticAt_id.inv hz.1))).sub analyticAt_const
   apply hA.congr

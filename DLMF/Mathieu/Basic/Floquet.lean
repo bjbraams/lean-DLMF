@@ -9,6 +9,7 @@ public import DLMF.Mathieu.Basic.EquationAndSolutions
 import DLMF.Mathieu.Basic.Properties
 import DLMF.Mathieu.Basic.FundamentalSolutions
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import DLMFMathlib.Analysis.Calculus.Deriv.LinearCombination
 
 /-!
 # Floquet's theorem for Mathieu's equation

@@ -8,7 +8,7 @@ module
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
 import DLMF.NumberTheory.HeckeOperators
 import DLMF.NumberTheory.PartitionDissections
-public import DLMF.Partitions
+public import DLMF.NumberTheory.Basic.Partitions
 public import DLMF.NumberTheory.Basic.Functions
 public import DLMF.Weierstrass.Basic.Modular
 import DLMF.Weierstrass.ModularFunctions
@@ -49,7 +49,7 @@ congruences, and Ramanujan's `τ` function (DLMF §27.14).
 
 ## Implementation notes
 
-`p(n)` is the project's `DLMF.Partitions.partitionFunction n = Fintype.card (Nat.Partition n)`
+`p(n)` is the project's `DLMF.NumberTheory.partitionFunction n = Fintype.card (Nat.Partition n)`
 (27.14.1) and `p_k(n)` is `Combinatorics.partitionCountAtMostParts k n`. Euler's reciprocal
 function `f(x) = ∏_{m≥1} (1 - xᵐ)` (27.14.2) is `eulerReciprocal x`; it equals `(x; x)_∞`
 (`DLMF.QSeries.qPochhammerInf x x`) for every `x` and Mathlib's `eulerFunction x` for `|x| < 1`.
@@ -92,7 +92,7 @@ open scoped ArithmeticFunction.sigma Real MatrixGroups ModularForm
 
 namespace DLMF.NumberTheory
 
-open DLMF.Partitions
+open DLMF.NumberTheory
 
 /-! ### Formal and analytic partition generating function (helpers) -/
 

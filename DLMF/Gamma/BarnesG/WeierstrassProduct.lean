@@ -7,7 +7,7 @@ module
 
 public import DLMF.Gamma.Basic.BarnesG
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-import DLMF.Gamma.Basic.Definitions
+import DLMF.Gamma.Basic.WeierstrassProduct
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.NumberTheory.Harmonic.GammaDeriv
 

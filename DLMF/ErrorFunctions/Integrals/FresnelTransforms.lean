@@ -71,7 +71,7 @@ in the right half-plane. -/
 theorem FresnelMellinBarnes.mellinBarnes (aux : Bool) {c : ℝ} (hc : 0 < c)
     (hc1 : c < ((if aux then 1 else 0 : ℕ) : ℝ) / 2 + 1 / 4) {z : ℂ} (hz : 0 < z.re) :
     ∫ y : ℝ, FresnelMellinBarnes.integrand (3 / 4 - ((if aux then 1 else 0 : ℕ) : ℝ) / 2) c z y =
-      2 * π * (2 * π : ℂ) ^ (3 / 2 : ℂ) * FresnelMellinBarnes.auxFunction aux z := by
+      2 * π * (2 * π : ℂ) ^ (3 / 2 : ℂ) * FresnelMellinBarnes.auxiliaryFunction aux z := by
   set k : ℕ := if aux then 1 else 0 with hkdef
   set b : ℝ := 3 / 4 - (k : ℝ) / 2 with hb
   have hk : (k : ℝ) ≤ 1 := by simp only [k]; split_ifs <;> norm_num
@@ -83,11 +83,11 @@ theorem FresnelMellinBarnes.mellinBarnes (aux : Bool) {c : ℝ} (hc : 0 < c)
       (FresnelMellinBarnes.continuous_rescaledAmplitude hc hcb hcb1)
     hCK (4 * c)
   set V : ℂ := 2 * π * (2 * π : ℂ) ^ (3 / 2 : ℂ)
-  have hR : DifferentiableOn ℂ (fun w : ℂ => 4 * V * FresnelMellinBarnes.auxFunction aux w⁻¹)
+  have hR : DifferentiableOn ℂ (fun w : ℂ => 4 * V * FresnelMellinBarnes.auxiliaryFunction aux w⁻¹)
       {w | 0 < w.re} := by
     intro w hw
     have hw0 : w ≠ 0 := by rintro rfl; simp at hw
-    exact (((FresnelMellinBarnes.differentiable_auxFunction aux).differentiableAt.comp w
+    exact (((FresnelMellinBarnes.differentiable_auxiliaryFunction aux).differentiableAt.comp w
       (differentiableAt_inv hw0)).const_mul _).differentiableWithinAt
   have hU : IsOpen {w : ℂ | 0 < w.re} := isOpen_lt continuous_const continuous_re
   have hconv : Convex ℝ {w : ℂ | 0 < w.re} := convex_halfSpace_re_gt 0
@@ -102,7 +102,7 @@ theorem FresnelMellinBarnes.mellinBarnes (aux : Bool) {c : ℝ} (hc : 0 < c)
   have hev : ∀ᶠ x : ℝ in 𝓝[≠] 1,
       (∫ y : ℝ, FresnelMellinBarnes.rescaledAmplitude b c y *
           (x : ℂ) ^ (((4 * c : ℝ) : ℂ) + I * y)) =
-        4 * V * FresnelMellinBarnes.auxFunction aux (x : ℂ)⁻¹ := by
+        4 * V * FresnelMellinBarnes.auxiliaryFunction aux (x : ℂ)⁻¹ := by
     filter_upwards [nhdsWithin_le_nhds (lt_mem_nhds one_pos)] with x hx
     have hxr : 0 < ((x : ℂ)⁻¹).re := by
       rw [← ofReal_inv, ofReal_re]; exact inv_pos.mpr hx
@@ -140,7 +140,7 @@ theorem fresnelAuxiliaryFComplex_mellinBarnes {z : ℂ} (hz0 : z ≠ 0) (hz : |a
   simp only [FresnelMellinBarnes.integrand, FresnelMellinBarnes.gammaProduct]
   push_cast
   ring_nf
-  simp [FresnelMellinBarnes.auxFunction]
+  simp [FresnelMellinBarnes.auxiliaryFunction]
 
 /-- The Mellin–Barnes integral for `g(z)` (DLMF 7.7.14), for `z ≠ 0`, `|ph z| < π/2` and
 `0 < c < 3/4`, of the same form as `fresnelAuxiliaryFComplex_mellinBarnes` with the Gamma product
@@ -163,7 +163,7 @@ theorem fresnelAuxiliaryGComplex_mellinBarnes {z : ℂ} (hz0 : z ≠ 0) (hz : |a
   simp only [FresnelMellinBarnes.integrand, FresnelMellinBarnes.gammaProduct]
   push_cast
   ring_nf
-  simp [FresnelMellinBarnes.auxFunction]
+  simp [FresnelMellinBarnes.auxiliaryFunction]
 
 /-- The half-line Gaussian Laplace transform on the boundary `Re b = 0`, obtained from the
 case `Re b > 0` by dominated convergence. -/
@@ -210,7 +210,7 @@ theorem laplace_gaussian_boundary {a b0 : ℂ} (ha : 0 < a.re) (hb0re : b0.re = 
       (continuousAt_cpow_const hslit2).comp (continuousAt_const.div continuousAt_id hb0ne)
     have h2 : ContinuousAt (fun b : ℂ => b^(1/2 : ℂ)) b0 := continuousAt_cpow_const hslit
     have he : Continuous erfc := by
-      have : Continuous erf := differentiable_erf_complex.continuous
+      have : Continuous erf := differentiable_erf.continuous
       unfold erfc; fun_prop
     simp only [hR]
     refine ((h1.div_const 2).mul ?_).mul ?_
@@ -342,7 +342,8 @@ and `1/(b√π)` at `a = 0` (DLMF 7.14.1). -/
 theorem erfc_fourier_halfLine {b : ℂ} (hb0 : b ≠ 0) (hb : |arg b| < π/4) (a : ℂ) :
     (∫ t : ℝ in Ioi 0, exp (2*I*a*t)*erfc (b*t))=if a=0 then 1/(b*Real.sqrt π) else
         dawsonF (a/b)/(a*Real.sqrt π)+I/(2*a)*(1-exp (-(a/b)^2)) := by
-  have hbr : 0 < b.re := re_pos_of_abs_arg_lt hb0 (by linarith [Real.pi_pos])
+  have hbr : 0 < b.re :=
+    (Complex.abs_arg_lt_pi_div_two_iff.mp (by linarith [Real.pi_pos])).resolve_right hb0
   have hb2 := re_sq_pos_of_abs_arg_lt hb0 hb
   set β := (b^2).re
   have hp0 : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
@@ -376,7 +377,7 @@ theorem erfc_fourier_halfLine {b : ℂ} (hb0 : b ≠ 0) (hb : |arg b| < π/4) (a
     refine Integrable.mono' hgint.integrableOn ?_ ?_
     · exact (Continuous.aestronglyMeasurable (by
         have : Continuous erfc := by unfold erfc; have :=
-                                       differentiable_erf_complex.continuous; fun_prop
+                                       differentiable_erf.continuous; fun_prop
         fun_prop))
     · exact (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun t ht => hmaj t ht)
   have hPlim : Tendsto (fun t : ℝ => exp (2*I*a*t)*erfc (b*t)) atTop (𝓝 0) := by
@@ -384,7 +385,7 @@ theorem erfc_fourier_halfLine {b : ℂ} (hb0 : b ≠ 0) (hb : |arg b| < π/4) (a
     filter_upwards [eventually_gt_atTop 0] with t ht using hmaj t ht
   have herfc (t : ℝ) : HasDerivAt (fun t : ℝ => erfc (b*(t:ℂ)))
       (-(2/Real.sqrt π*exp (-(b*t)^2)*b)) t := by
-    have := (hasDerivAt_erf_complex (b*t)).comp t (((hasDerivAt_id (t:ℂ)).const_mul b).comp_ofReal)
+    have := (hasDerivAt_erf (b*t)).comp t (((hasDerivAt_id (t:ℂ)).const_mul b).comp_ofReal)
     simpa [erfc, Function.comp_def] using this.const_sub 1
   split_ifs with ha
   · subst ha
@@ -474,7 +475,8 @@ theorem erfc_fourier_halfLine {b : ℂ} (hb0 : b ≠ 0) (hb : |arg b| < π/4) (a
 @[dlmf 7.14.E2]
 theorem erf_laplace {a b : ℂ} (ha : 0 < a.re) (hb0 : b ≠ 0) (hb : |arg b| < π/4) :
     (∫ t : ℝ in Ioi 0, exp (-a*t)*erf (b*t))=exp (a^2/(4*b^2))/a*erfc (a/(2*b)) := by
-  have hbr : 0 < b.re := re_pos_of_abs_arg_lt hb0 (by linarith [Real.pi_pos])
+  have hbr : 0 < b.re :=
+    (Complex.abs_arg_lt_pi_div_two_iff.mp (by linarith [Real.pi_pos])).resolve_right hb0
   have hb2 := re_sq_pos_of_abs_arg_lt hb0 hb
   have ha0 : a ≠ 0 := fun h => by simp [h] at ha
   have hp0 : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
@@ -488,7 +490,7 @@ theorem erf_laplace {a b : ℂ} (ha : 0 < a.re) (hb0 : b ≠ 0) (hb : |arg b| < 
       have := ((hasDerivAt_id (t:ℂ)).const_mul (-a)).cexp
       simpa using this.comp_ofReal
     have h2 : HasDerivAt (fun t : ℝ => erf (b*(t:ℂ))) (2/Real.sqrt π*exp (-(b*t)^2)*b) t := by
-      have := (hasDerivAt_erf_complex (b*t)).comp t
+      have := (hasDerivAt_erf (b*t)).comp t
         (((hasDerivAt_id (t:ℂ)).const_mul b).comp_ofReal)
       simpa [Function.comp_def] using this
     have := ((h1.mul h2).neg.div_const a).add ((hQ t).const_mul (2*b/(a*Real.sqrt π)))
@@ -520,7 +522,7 @@ theorem erf_laplace {a b : ℂ} (ha : 0 < a.re) (hb0 : b ≠ 0) (hb : |arg b| < 
       ((exp_neg_integrableOn_Ioi 0 ha).const_mul 2 :)
     refine Integrable.mono' hg ?_ ?_
     · exact (Continuous.aestronglyMeasurable (by
-        have := differentiable_erf_complex.continuous; fun_prop))
+        have := differentiable_erf.continuous; fun_prop))
     · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun t ht => ?_)
       obtain ⟨h1, h2⟩ := re_mul_ofReal_pos_and_sq hb0 hb ht
       rw [norm_mul, Complex.norm_exp]
@@ -599,7 +601,7 @@ theorem erf_sqrt_laplace {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
       simpa using this
     have hE (r : ℂ) : HasDerivAt (fun t : ℝ => erf (r*(t:ℂ)^(1/2 : ℂ)))
         (2/Real.sqrt π*exp (-(r*(t:ℂ)^(1/2 : ℂ))^2)*(r*((1/2:ℂ)*(((t:ℂ)^(1/2 : ℂ))⁻¹)))) t :=
-      (hasDerivAt_erf_complex _).comp t (h1.const_mul r)
+      (hasDerivAt_erf _).comp t (h1.const_mul r)
     have hexp : HasDerivAt (fun t : ℝ => exp (-a*(t:ℂ))) (exp (-a*t)*(-a)) t := by
       have := ((hasDerivAt_id (t:ℂ)).const_mul (-a)).cexp
       simpa using this.comp_ofReal
@@ -619,7 +621,7 @@ theorem erf_sqrt_laplace {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
       have : ContinuousAt (fun y : ℂ => y^(1/2:ℂ)) ((0:ℝ):ℂ) :=
         continuousAt_cpow_const_of_re_pos (Or.inl (by simp)) (by norm_num)
       exact this.comp (f := fun t : ℝ => (t:ℂ)) (by fun_prop)
-    have he : Continuous erf := differentiable_erf_complex.continuous
+    have he : Continuous erf := differentiable_erf.continuous
     refine ContinuousAt.continuousWithinAt ?_
     simp only [hF]
     exact (((by fun_prop : Continuous fun t : ℝ => exp (-a*t)/a).continuousAt.neg).mul
@@ -668,7 +670,7 @@ theorem erf_sqrt_laplace {a b : ℂ} (ha : 0 < a.re) (hb : 0 < b.re) :
       have hc1 : ContinuousAt (fun y : ℂ => y^(1/2:ℂ)) (b*(t:ℂ)) := continuousAt_cpow_const hm
       refine ContinuousAt.continuousWithinAt ?_
       exact (by fun_prop : Continuous fun t : ℝ => exp (-a*t)).continuousAt.mul
-        (differentiable_erf_complex.continuous.continuousAt.comp
+        (differentiable_erf.continuous.continuousAt.comp
           (hc1.comp (f := fun t : ℝ => b*(t:ℂ)) (by fun_prop)))
     · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun t ht => ?_)
       have ht : (0:ℝ) < t := ht

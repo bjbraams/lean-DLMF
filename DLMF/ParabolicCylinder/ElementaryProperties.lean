@@ -12,6 +12,7 @@ import DLMF.ParabolicCylinder.EquationAndIntegrals
 import DLMF.Confluent.Regularized
 import DLMF.ParabolicCylinder.Basic.Wronskians
 import DLMF.ParabolicCylinder.Basic.WeberEquation
+import DLMF.ParabolicCylinder.Basic.Weber
 import DLMF.Confluent.Basic.KummerContiguous
 import DLMF.Confluent.Basic.KummerProperties
 import DLMFMathlib.Analysis.Complex.NonInteger
@@ -30,8 +31,9 @@ formulas (DLMF §§12.2, 12.4, 12.7, 12.8).
 
 * `quadraticCylinder_transform`, `parabolicCylinderD_ode`: the cylinder equations DLMF 12.2.1 and
   12.2.4.
-* `parabolicCylinderU_entire`, `parabolicCylinderU_entire_order`, `parabolicCylinderV_entire`,
-  `parabolicCylinderV_entire_order`: entire dependence on the argument and on the parameter.
+* `differentiable_parabolicCylinderU`, `differentiable_parabolicCylinderU_order`,
+  `differentiable_parabolicCylinderV`,
+  `differentiable_parabolicCylinderV_order`: entire dependence on the argument and on the parameter.
 * `conj_parabolicCylinderU`, `conj_parabolicCylinderV`, `parabolicCylinderU_real`,
   `parabolicCylinderV_real`: complex conjugation and reality.
 * `parabolicCylinderF_phase`, `parabolicCylinderG_phase`: the modulus–phase representations DLMF
@@ -40,8 +42,6 @@ formulas (DLMF §§12.2, 12.4, 12.7, 12.8).
   12.2.18.
 * `parabolicCylinderU_rotated_connection_entire_pos`,
   `parabolicCylinderU_rotated_connection_entire_neg`: DLMF 12.2.19.
-* `parabolicCylinderEven_kummer_alternative`, `parabolicCylinderOdd_kummer_alternative`: the
-  Kummer-transformed forms of DLMF 12.7.12–12.7.13.
 * `hasSum_parabolicCylinderEven_exp_neg`, `hasSum_parabolicCylinderOdd_exp_neg`,
   `hasSum_parabolicCylinderEven_exp`, `hasSum_parabolicCylinderOdd_exp`: the power series DLMF
   12.4.3–12.4.6.
@@ -108,7 +108,7 @@ theorem parabolicCylinderD_ode (ν z : ℂ) :
   ring
 
 /-- Entire dependence on the argument. -/
-theorem parabolicCylinderU_entire (a : ℂ) :
+theorem differentiable_parabolicCylinderU (a : ℂ) :
     Differentiable ℂ (parabolicCylinderU a) := by
   intro z
   exact (hasDerivAt_parabolicCylinderU a z).differentiableAt
@@ -128,7 +128,7 @@ theorem differentiable_parabolicCylinderOdd_order (z : ℂ) :
   fun_prop
 
 /-- Entire dependence on the parameter. -/
-theorem parabolicCylinderU_entire_order (z : ℂ) :
+theorem differentiable_parabolicCylinderU_order (z : ℂ) :
     Differentiable ℂ (fun a => parabolicCylinderU a z) := by
   have he := differentiable_parabolicCylinderEven_order z
   have ho := differentiable_parabolicCylinderOdd_order z
@@ -179,13 +179,13 @@ theorem parabolicCylinderU_real (a x : ℝ) :
   rw [← Complex.conj_eq_iff_im, conj_parabolicCylinderU, Complex.conj_ofReal, Complex.conj_ofReal]
 
 /-- Entire dependence on the argument. -/
-theorem parabolicCylinderV_entire (a : ℂ) :
+theorem differentiable_parabolicCylinderV (a : ℂ) :
     Differentiable ℂ (parabolicCylinderV a) := by
   intro z
   exact (hasDerivAt_parabolicCylinderV a z).differentiableAt
 
 /-- Entire dependence on the parameter. -/
-theorem parabolicCylinderV_entire_order (z : ℂ) :
+theorem differentiable_parabolicCylinderV_order (z : ℂ) :
     Differentiable ℂ (fun a => parabolicCylinderV a z) := by
   have he := differentiable_parabolicCylinderEven_order z
   have ho := differentiable_parabolicCylinderOdd_order z
@@ -402,34 +402,6 @@ theorem parabolicCylinderU_rotated_connection_entire_neg (a z : ℂ) :
     simp only [neg_mul, one_mul] at hk h2 h3 ⊢
     rw [hk]
     linear_combination (-(parabolicCylinderU a (-z))) * h2 - parabolicCylinderU a z * h3
-
-/-- DLMF 12.7.12: `u₁(a, z) = e^{z²/4} M(-a/2 + 1/4, 1/2, -z²/2)` (Kummer's transformation of the
-even solution). -/
-@[dlmf 12.7.E12]
-theorem parabolicCylinderEven_kummer_alternative (a z : ℂ) :
-    parabolicCylinderEven a z = exp (z^2/4)*kummerM (-a/2+1/4) (1/2) (-z^2/2) := by
-  have hb : ∀ k : ℕ, (1/2:ℂ) ≠ -k := by
-    intro k hk
-    have h := congrArg Complex.re hk
-    norm_num at h
-    linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
-  rw [parabolicCylinderEven, kummerM_kummer_transform hb, ← mul_assoc, ← Complex.exp_add]
-  congr 2 <;> ring
-
-/-- DLMF 12.7.13: `u₂(a, z) = z e^{z²/4} M(-a/2 + 3/4, 3/2, -z²/2)` (Kummer's transformation of the
-odd solution). -/
-@[dlmf 12.7.E13]
-theorem parabolicCylinderOdd_kummer_alternative (a z : ℂ) :
-    parabolicCylinderOdd a z = z*exp (z^2/4)*kummerM (-a/2+3/4) (3/2) (-z^2/2) := by
-  have hb : ∀ k : ℕ, (3/2:ℂ) ≠ -k := by
-    intro k hk
-    have h := congrArg Complex.re hk
-    norm_num at h
-    linarith [(k.cast_nonneg : (0:ℝ) ≤ k)]
-  rw [parabolicCylinderOdd, kummerM_kummer_transform hb]
-  rw [show (3/2:ℂ)-(a/2+3/4) = -a/2+3/4 by ring,
-    ← mul_assoc, mul_assoc z (exp (-z^2/4)) (exp (z^2/2)), ← Complex.exp_add]
-  congr 2 <;> ring
 
 /-- A product of scaled shifted factors is a scaled Pochhammer symbol. -/
 theorem prod_range_mul_add_eq_pochhammer (c α : ℂ) (k : ℕ) :

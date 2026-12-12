@@ -48,12 +48,12 @@ private lemma hasDerivAt_scaled_fresnel (z : ℂ) :
     linear_combination (z ^ 2 / 2) * hs
   constructor
   · rw [show fresnelC1 = (fun w => fresnelC ((Real.sqrt (2 / Real.pi) : ℂ) * w)) from rfl]
-    have h := (hasDerivAt_fresnelC_complex ((Real.sqrt (2 / Real.pi) : ℂ) * z)).comp z
+    have h := (hasDerivAt_fresnelC ((Real.sqrt (2 / Real.pi) : ℂ) * z)).comp z
         ((hasDerivAt_id z).const_mul (Real.sqrt (2 / Real.pi) : ℂ))
     rw [harg] at h
     simpa only [Function.comp_def, mul_one, one_mul, mul_comm] using h
   · rw [show fresnelS1 = (fun w => fresnelS ((Real.sqrt (2 / Real.pi) : ℂ) * w)) from rfl]
-    have h := (hasDerivAt_fresnelS_complex ((Real.sqrt (2 / Real.pi) : ℂ) * z)).comp z
+    have h := (hasDerivAt_fresnelS ((Real.sqrt (2 / Real.pi) : ℂ) * z)).comp z
         ((hasDerivAt_id z).const_mul (Real.sqrt (2 / Real.pi) : ℂ))
     rw [harg] at h
     simpa only [Function.comp_def, mul_one, one_mul, mul_comm] using h

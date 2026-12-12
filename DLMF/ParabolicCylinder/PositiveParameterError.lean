@@ -17,7 +17,7 @@ import DLMFMathlib.Analysis.ODE.LiouvilleGreenVolterra
 
 Olver, *Asymptotics and Special Functions*, Chapter 6, §6, pp. 206–208. The normalization is
 `U(u/2,√(2u)t)` and the existing
-positive phase `pcfXiBar`. The full real line is retained in the parameter
+positive phase `parabolicCylinderXiBar`. The full real line is retained in the parameter
 bound. Normalization at infinity identifies the canonical function with the
 Liouville–Green solution, giving the explicit exponential bound for the
 relative error and its derivative.
@@ -34,12 +34,12 @@ namespace DLMF.Confluent.PositiveCylinderError
 @[expose]
 def leadingFactor (u t : ℝ) : ℝ :=
   2 ^ ((u - 1) / 4) * u ^ (-(u + 1) / 4) * Real.exp (u / 4) *
-    CylinderUniformExpansion.posAmplitude t * Real.exp (-u * pcfXiBar t)
+    CylinderUniformExpansion.posAmplitude t * Real.exp (-u * parabolicCylinderXiBar t)
 
 /-- The defining source normalization. -/
 theorem leadingFactor_def (u t : ℝ) :
     leadingFactor u t = 2 ^ ((u - 1) / 4) * u ^ (-(u + 1) / 4) * Real.exp (u / 4) *
-      CylinderUniformExpansion.posAmplitude t * Real.exp (-u * pcfXiBar t) := rfl
+      CylinderUniformExpansion.posAmplitude t * Real.exp (-u * parabolicCylinderXiBar t) := rfl
 
 /-- The actual relative error of the canonical entire cylinder function. -/
 @[expose]
@@ -281,7 +281,8 @@ theorem integrable_density_and_variation :
 private theorem leadingFactor_eq_normalizer {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     leadingFactor (μ ^ 2) t =
       (μ * Real.sqrt 2 * CylinderLiouvilleGreen.normalizer μ)⁻¹ *
-        (CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ ^ 2 * pcfXiBar t))) := by
+        (CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ ^ 2 * parabolicCylinderXiBar t)))
+            := by
   have h₂ : (0 : ℝ) < 2 := by norm_num
   have hpow : (μ ^ 2) ^ (-(μ ^ 2 + 1) / 4) = μ ^ (-(μ ^ 2 / 2 + 1 / 2)) := by
     rw [← Real.rpow_natCast μ, ← Real.rpow_mul hμ.le]
@@ -312,9 +313,10 @@ private theorem exists_lg_solution {u : ℝ} (hu : 0 < u) (b : ℝ) :
     ∃ ε ε' W' : ℝ → ℝ, ∀ x, b < x →
       HasDerivAt ε (ε' x) x ∧
       HasDerivAt (fun y => CylinderUniformExpansion.posAmplitude y *
-        Real.exp (-(u * pcfXiBar y)) * (1 + ε y)) (W' x) x ∧
+        Real.exp (-(u * parabolicCylinderXiBar y)) * (1 + ε y)) (W' x) x ∧
       HasDerivAt W' (u ^ 2 * (CylinderUniformExpansion.posAmplitude x ^ 4)⁻¹ *
-        (CylinderUniformExpansion.posAmplitude x * Real.exp (-(u * pcfXiBar x)) * (1 + ε x))) x ∧
+        (CylinderUniformExpansion.posAmplitude x * Real.exp (-(u * parabolicCylinderXiBar x)) * (1 +
+            ε x))) x ∧
       |ε x| ≤ Real.exp (tailVariation x / (2 * u)) - 1 ∧
       |CylinderUniformExpansion.posAmplitude x ^ 2 * ε' x| ≤
         2 * u * (Real.exp (tailVariation x / (2 * u)) - 1) := by
@@ -325,7 +327,7 @@ private theorem exists_lg_solution {u : ℝ} (hu : 0 < u) (b : ℝ) :
     exact Continuous.mul (by fun_prop) (Continuous.rpow_const (by fun_prop)
       fun x => Or.inl (by positivity))
   obtain ⟨ε, ε', W', he⟩ := LiouvilleGreen.exists_solution_exp (a := b) hu
-    (A := A) (ξ := pcfXiBar) (g := fun _ => 0)
+    (A := A) (ξ := parabolicCylinderXiBar) (g := fun _ => 0)
     (fun x _ => (hA x).ne') (fun x _ => CylinderUniformExpansion.hasDerivAt_posAmplitude x)
     (fun x _ => CylinderUniformExpansion.hasDerivAt_posAmplitudeDeriv x)
     hcont.continuousOn continuousOn_const
@@ -355,23 +357,25 @@ private theorem tendsto_of_abs_le_tailVariation {u b : ℝ} {ε : ℝ → ℝ}
 
 /-- The leading Liouville–Green factor `A(x) e^{-u ξ̄(x)}` tends to `0` at `+∞`. -/
 private theorem tendsto_leading {u : ℝ} (hu : 0 < u) :
-    Tendsto (fun x => CylinderUniformExpansion.posAmplitude x * Real.exp (-(u * pcfXiBar x))) atTop
+    Tendsto (fun x => CylinderUniformExpansion.posAmplitude x * Real.exp (-(u *
+        parabolicCylinderXiBar x))) atTop
       (𝓝 0) := by
   let A := CylinderUniformExpansion.posAmplitude
   have hA (x : ℝ) : 0 < A x := CylinderUniformExpansion.posAmplitude_pos x
-  have hξm : Monotone pcfXiBar := by
+  have hξm : Monotone parabolicCylinderXiBar := by
     apply monotone_of_deriv_nonneg
     · exact fun x => (CylinderUniformExpansion.hasDerivAt_xiBar x).differentiableAt
     · intro x
       rw [(CylinderUniformExpansion.hasDerivAt_xiBar x).deriv]
       positivity
-  refine squeeze_zero' (g := fun x => A x * Real.exp (-(u * pcfXiBar 0)))
+  refine squeeze_zero' (g := fun x => A x * Real.exp (-(u * parabolicCylinderXiBar 0)))
     (Eventually.of_forall fun x => (mul_pos (hA x) (Real.exp_pos _)).le) ?_ ?_
   · filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
     exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
       (by nlinarith [hξm hx])) (hA x).le
   · simpa only [mul_zero, zero_mul] using
-      CylinderUniformExpansion.tendsto_posAmplitude.mul_const (Real.exp (-(u * pcfXiBar 0)))
+      CylinderUniformExpansion.tendsto_posAmplitude.mul_const (Real.exp (-(u *
+          parabolicCylinderXiBar 0)))
 
 /-- **Recessive uniqueness on a half-line.** If `U` solves `U'' = q U` on `ℝ`, `W` is a real
 solution of `W'' = q W` on `(b, ∞)` that is eventually nonzero and tends to `0` at `+∞`, and
@@ -433,7 +437,7 @@ theorem norm_error_le {u : ℝ} (hu : 0 < u) (t : ℝ) :
   let U' : ℝ → ℂ := fun x => (μ : ℂ) * Real.sqrt 2 *
     parabolicCylinderUDeriv (μ ^ 2 / 2) (μ * x * Real.sqrt 2)
   let H := (μ * Real.sqrt 2 * CylinderLiouvilleGreen.normalizer μ)⁻¹
-  let L : ℝ → ℝ := fun x => A x * Real.exp (-(u * pcfXiBar x))
+  let L : ℝ → ℝ := fun x => A x * Real.exp (-(u * parabolicCylinderXiBar x))
   let q : ℝ → ℝ := fun x => u ^ 2 * (A x ^ 4)⁻¹
   let b := t - 1
   have hA (x : ℝ) : 0 < A x := CylinderUniformExpansion.posAmplitude_pos x

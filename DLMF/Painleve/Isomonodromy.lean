@@ -109,7 +109,6 @@ theorem painleveI_lax_compatibility_iff (z w v w₂ l : ℂ) (hl : l ≠ 0) :
 
 -- The unused-tactic linter misreports tactics run by `<;>` on several goals here; following
 -- its hints breaks the proof.
-set_option linter.unusedTactic false in
 /-- The curvature of the `PII` Lax pair 32.4.6–32.4.7, along a function with `w' = v`,
 `w'' = w₂`: `∂A/∂z - ∂B/∂λ + AB - BA = 2(2w³ + zw + α - w₂)σ₂`. Here
 `∂A/∂z = -i(4wv + 1)σ₃ - 2w₂σ₂ + 4λvσ₁` and `∂B/∂λ = -iσ₃`. -/
@@ -123,7 +122,7 @@ theorem painleveII_lax_curvature (α z w v w₂ l : ℂ) (hl : l ≠ 0) :
   fin_cases i <;> fin_cases j <;>
   · simp [painleveIILaxA, painleveIILaxB, laxSigma1, laxSigma2, laxSigma3]
     field_simp
-    ring_nf <;> simp only [Complex.I_sq] <;> ring
+    grind [Complex.I_sq]
 
 /-- DLMF 32.4.6–32.4.7: `PII` is the compatibility condition of 32.4.1 with the matrices
 32.4.6–32.4.7 (at any `λ ≠ 0`; jet form). -/

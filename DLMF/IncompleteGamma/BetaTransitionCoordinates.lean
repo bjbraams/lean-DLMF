@@ -85,7 +85,7 @@ theorem IncompleteBetaUniform.hasDerivAt_betaR {μ x : ℝ} (hx : 0 < x) (hx1 : 
 
 /-- The function `(fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ)` is continuous
 at `x`. -/
-theorem IncompleteBetaUniform.betaR_continuousAt {μ x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
+theorem IncompleteBetaUniform.continuousAt_betaR {μ x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     ContinuousAt (fun x : ℝ => Real.log x+μ*Real.log (1-x)+(1+μ)*Real.log (1+μ)-μ) x :=
   (IncompleteBetaUniform.hasDerivAt_betaR hx hx1).continuousAt
 
@@ -96,7 +96,7 @@ theorem IncompleteBetaUniform.betaR_strictMonoOn {μ : ℝ} (hμ : 0 < μ) :
   have hx0 : 1/(1+μ) < 1 := by rw [div_lt_one (by linarith)]; linarith
   refine strictMonoOn_of_deriv_pos (convex_Ioc _ _) ?_ ?_
   · intro x hx
-    exact (IncompleteBetaUniform.betaR_continuousAt hx.1 (hx.2.trans_lt hx0)).continuousWithinAt
+    exact (IncompleteBetaUniform.continuousAt_betaR hx.1 (hx.2.trans_lt hx0)).continuousWithinAt
   · intro x hx
     rw [interior_Ioc] at hx
     have h1 : x < 1 := hx.2.trans hx0
@@ -112,7 +112,7 @@ theorem IncompleteBetaUniform.betaR_strictAntiOn {μ : ℝ} (hμ : 0 < μ) :
   have hx0 : 0 < 1/(1+μ) := by positivity
   refine strictAntiOn_of_deriv_neg (convex_Ico _ _) ?_ ?_
   · intro x hx
-    exact (IncompleteBetaUniform.betaR_continuousAt (hx0.trans_le hx.1) hx.2).continuousWithinAt
+    exact (IncompleteBetaUniform.continuousAt_betaR (hx0.trans_le hx.1) hx.2).continuousWithinAt
   · intro x hx
     rw [interior_Ico] at hx
     have h0 : 0 < x := hx0.trans hx.1
@@ -273,7 +273,7 @@ theorem exists_betaPhase_eq_left {μ y : ℝ} (hμ : 0 < μ) (hy : y < μ * Real
     simpa only [R, C, m, add_sub_assoc] using IncompleteBetaUniform.betaR_turning hμ
   have hc : ContinuousOn R (Icc a m) := by
     intro x hx
-    convert (IncompleteBetaUniform.betaR_continuousAt (μ := μ) (ha.trans_le hx.1)
+    convert (IncompleteBetaUniform.continuousAt_betaR (μ := μ) (ha.trans_le hx.1)
       (hx.2.trans_lt hm1)).continuousWithinAt using 1
     funext z
     dsimp only [R, C]
@@ -324,7 +324,7 @@ theorem exists_betaPhase_eq_right {μ y : ℝ} (hμ : 0 < μ) (hy : y < μ * Rea
     simpa only [R, C, m, add_sub_assoc] using IncompleteBetaUniform.betaR_turning hμ
   have hc : ContinuousOn R (Icc m a) := by
     intro x hx
-    convert (IncompleteBetaUniform.betaR_continuousAt (μ := μ) (hm.trans_le hx.1)
+    convert (IncompleteBetaUniform.continuousAt_betaR (μ := μ) (hm.trans_le hx.1)
       (hx.2.trans_lt ha1)).continuousWithinAt using 1
     funext z
     dsimp only [R, C]

@@ -148,7 +148,7 @@ theorem continuousAt_regularizedGaussHypergeometric_upper_parameter (a b c : ℂ
         exact h.congr (Filter.Eventually.of_forall fun v =>
           (regularizedGaussHypergeometric_contiguous_c a (v + 1) (c + 2) hz).symm)
       · by_cases hb : 0 < shiftB b
-        · obtain ⟨hm₁, hm₂⟩ := shiftMeasure_b_step hc hb
+        · obtain ⟨hm₁, hm₂⟩ := shiftMeasure_add_one_lt_of_shiftB_pos hc hb
           have h₁ : ContinuousAt
               (fun v => regularizedGaussHypergeometric a (v + 1 + 1) (c + 2) z) b :=
             (ih a (b + 1) c (by omega)).comp

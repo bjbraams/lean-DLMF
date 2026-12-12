@@ -338,7 +338,7 @@ theorem CinSphericalSeries.hasSum_prod {x : ℂ} (hx : x ≠ 0) :
   have h2x : (2:ℂ)*x ≠ 0 := mul_ne_zero two_ne_zero hx
   have hd : deriv (fun w => ∑' n, f n w) x = 2*(sin (2*x)/(2*x)) := by
     rw [hY]
-    have := (hasDerivAt_sinIntegral_complex h2x).comp x ((hasDerivAt_id x).const_mul 2)
+    have := (hasDerivAt_sinIntegral h2x).comp x ((hasDerivAt_id x).const_mul 2)
     simpa [Function.comp_def, mul_comm] using this.deriv
   have h := hS x
   rw [hd] at h
@@ -414,7 +414,7 @@ theorem CinSphericalSeries.hasSum (x : ℂ) :
     rw [deriv_fun_sub (hDS w) (hC w)]
     have h2w : (2:ℂ)*w ≠ 0 := mul_ne_zero two_ne_zero hw
     have hd : deriv (fun w => cosIntegralCin (2*w)) w = 2*((1-cos (2*w))/(2*w)) := by
-      have := (hasDerivAt_cosIntegralCin_complex h2w).comp w ((hasDerivAt_id w).const_mul 2)
+      have := (hasDerivAt_cosIntegralCin h2w).comp w ((hasDerivAt_id w).const_mul 2)
       simpa [Function.comp_def, mul_comm] using this.deriv
     rw [hd]
     have he := (CinSphericalSeries.euler hw).2

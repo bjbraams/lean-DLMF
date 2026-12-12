@@ -7,6 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import DLMF.Core.Basic
 
 /-!
 # Definitions of the symmetric elliptic integrals
@@ -77,7 +78,8 @@ theorem isNegReal_iff (p : ℂ) :
 /-- The Cauchy principal value of `∫₀^∞ f` about an interior singular point `c > 0`:
 `lim_{ε → 0+} ∫_{(0,∞) \ [c-ε, c+ε]} f`. Used for `R_J` with `p < 0` (DLMF §19.16(i)) and
 `R_C` with `y < 0` (DLMF 19.2.17). If the limit does not exist the value is junk
-(`limUnder`). -/
+(`limUnder`). For integrands integrable away from `c` it agrees with the shared
+`DLMF.Core.principalValueIoi f 0 c` (`principalValueIoi_eq_principalValueIoi_core`). -/
 @[expose]
 def principalValueIoi (f : ℝ → ℂ) (c : ℝ) : ℂ :=
   limUnder (𝓝[>] (0 : ℝ)) fun ε => ∫ t in Ioi (0 : ℝ) \ Icc (c - ε) (c + ε), f t
@@ -86,6 +88,43 @@ def principalValueIoi (f : ℝ → ℂ) (c : ℝ) : ℂ :=
 theorem principalValueIoi_def (f : ℝ → ℂ) (c : ℝ) :
     principalValueIoi f c =
       limUnder (𝓝[>] (0 : ℝ)) fun ε => ∫ t in Ioi (0 : ℝ) \ Icc (c - ε) (c + ε), f t := rfl
+
+/-- For an integrand that is integrable away from `c`, `principalValueIoi f c` (Lebesgue
+integrals over `(0, ∞) \ [c - ε, c + ε]`) is the shared principal value
+`DLMF.Core.principalValueIoi f 0 c`, whose right tails are improper integrals. Without the
+integrability hypothesis the two notions differ: the shared one also covers right tails that
+converge only conditionally. -/
+theorem principalValueIoi_eq_principalValueIoi_core {f : ℝ → ℂ} {c : ℝ} (hc : 0 < c)
+    (hf : ∀ ε > 0, IntegrableOn f (Ioi 0 \ Icc (c - ε) (c + ε))) :
+    principalValueIoi f c = DLMF.Core.principalValueIoi f 0 c := by
+  rw [principalValueIoi_def, DLMF.Core.principalValueIoi_def]
+  have h : (fun ε : ℝ => ∫ t in Ioi (0 : ℝ) \ Icc (c - ε) (c + ε), f t) =ᶠ[𝓝[>] (0 : ℝ)]
+      fun ε => (∫ t in (0 : ℝ)..(c - ε), f t) + DLMF.Core.improperAtTop f (c + ε) := by
+    filter_upwards [Ioo_mem_nhdsGT hc] with ε hε
+    have hset : Ioi (0 : ℝ) \ Icc (c - ε) (c + ε) = Ioo 0 (c - ε) ∪ Ioi (c + ε) := by
+      ext t
+      simp only [mem_diff, mem_Ioi, mem_Icc, mem_union, mem_Ioo, not_and_or, not_le]
+      constructor
+      · rintro ⟨h0, h | h⟩
+        · exact Or.inl ⟨h0, h⟩
+        · exact Or.inr h
+      · rintro (⟨h0, h⟩ | h)
+        · exact ⟨h0, Or.inl h⟩
+        · exact ⟨by linarith [hε.1, hε.2], Or.inr h⟩
+    have hdisj : Disjoint (Ioo (0 : ℝ) (c - ε)) (Ioi (c + ε)) := by
+      rw [Set.disjoint_left]
+      intro t ht ht'
+      simp only [mem_Ioo, mem_Ioi] at ht ht'
+      linarith [hε.1]
+    have hI := hf ε hε.1
+    rw [hset] at hI ⊢
+    rw [setIntegral_union hdisj measurableSet_Ioi (hI.mono_set subset_union_left)
+      (hI.mono_set subset_union_right)]
+    congr 1
+    · rw [intervalIntegral.integral_of_le (by linarith [hε.2]), integral_Ioc_eq_integral_Ioo]
+    · exact ((DLMF.Core.hasIntegralAtTop_of_integrableOn
+        (hI.mono_set subset_union_right)).limUnder_eq).symm
+  rw [limUnder, limUnder, Filter.map_congr h]
 
 /-! ### The symmetric integrals -/
 

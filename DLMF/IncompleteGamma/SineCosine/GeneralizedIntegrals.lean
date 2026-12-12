@@ -39,8 +39,8 @@ representation of the tails, and their analytic dependence on the parameter.
 * `gamma_rotated_oscillatory_integral`: DLMF 8.21.3.
 * `genSinIntTail_horizontal_integral`: DLMF 8.21.4.
 * `genSinInt_parameter_analytic`, `genSinInt_parameter_residue`, `genCosInt_parameter_analytic`,
-  `genCosInt_parameter_residue`, `genSinIntTail_parameter_entire`,
-  `genCosIntTail_parameter_entire`: analytic dependence on the parameter.
+  `genCosInt_parameter_residue`, `differentiable_genSinIntTailOnLog_parameter`,
+  `differentiable_genCosIntTailOnLog_parameter`: analytic dependence on the parameter.
 
 -/
 
@@ -128,19 +128,19 @@ theorem genUpperTrig_gamma (a w : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
 
 /-- Differentiability of the indicated parameterized function: `Differentiable ℂ (fun a =>
 genSinIntTailOnLog a w)`. -/
-theorem genSinIntTail_parameter_entire (w : ℂ) :
+theorem differentiable_genSinIntTailOnLog_parameter (w : ℂ) :
     Differentiable ℂ (fun a => genSinIntTailOnLog a w) := by
-  have h1 := upperIncompleteGammaOnLog_parameter_entire (w-π*I/2)
-  have h2 := upperIncompleteGammaOnLog_parameter_entire (w+π*I/2)
+  have h1 := differentiable_upperIncompleteGammaOnLog_parameter (w-π*I/2)
+  have h2 := differentiable_upperIncompleteGammaOnLog_parameter (w+π*I/2)
   exact (((by fun_prop : Differentiable ℂ fun a : ℂ => exp (π*I*a/2)).mul h1).sub
     ((by fun_prop : Differentiable ℂ fun a : ℂ => exp (-π*I*a/2)).mul h2)).div_const (2*I)
 
 /-- Differentiability of the indicated parameterized function: `Differentiable ℂ (fun a =>
 genCosIntTailOnLog a w)`. -/
-theorem genCosIntTail_parameter_entire (w : ℂ) :
+theorem differentiable_genCosIntTailOnLog_parameter (w : ℂ) :
     Differentiable ℂ (fun a => genCosIntTailOnLog a w) := by
-  have h1 := upperIncompleteGammaOnLog_parameter_entire (w-π*I/2)
-  have h2 := upperIncompleteGammaOnLog_parameter_entire (w+π*I/2)
+  have h1 := differentiable_upperIncompleteGammaOnLog_parameter (w-π*I/2)
+  have h2 := differentiable_upperIncompleteGammaOnLog_parameter (w+π*I/2)
   exact (((by fun_prop : Differentiable ℂ fun a : ℂ => exp (π*I*a/2)).mul h1).add
     ((by fun_prop : Differentiable ℂ fun a : ℂ => exp (-π*I*a/2)).mul h2)).div_const 2
 

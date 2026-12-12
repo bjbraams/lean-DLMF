@@ -191,7 +191,7 @@ theorem trigamma_one_sub_le {s : ℝ} (hs : 0 ≤ s) :
 
 /-- For `x > 0`, `ψ` has derivative `ψ'(x)` at `x`. -/
 theorem hasDerivAt_digamma_trigamma {x : ℝ} (hx : 0 < x) :
-    HasDerivAt Gamma.Real.digamma (Gamma.Real.trigamma x) x := by
+    HasDerivAt _root_.Real.digamma (Gamma.Real.trigamma x) x := by
   rw [Gamma.Real.trigamma_eq_tsum hx]
   exact Gamma.Real.hasDerivAt_digamma hx
 
@@ -199,7 +199,7 @@ theorem hasDerivAt_digamma_trigamma {x : ℝ} (hx : 0 < x) :
 theorem log_Gamma_one_add_ge {t : ℝ} (ht : 0 ≤ t) :
     -γ * t + π ^ 2 / 6 * t ^ 2 / 2 - 4 / 9 * t ^ 3 ≤ Real.log (Real.Gamma (1 + t)) := by
   -- first derivative bound
-  set g : ℝ → ℝ := fun s => Gamma.Real.digamma (1 + s) + γ - π ^ 2 / 6 * s + 4 / 3 * s ^ 2
+  set g : ℝ → ℝ := fun s => _root_.Real.digamma (1 + s) + γ - π ^ 2 / 6 * s + 4 / 3 * s ^ 2
   have hgd : ∀ s, 0 ≤ s → HasDerivAt g (Gamma.Real.trigamma (1 + s) - π ^ 2 / 6 + 8 / 3 * s) s := by
     intro s hs
     have h1 := (hasDerivAt_digamma_trigamma (x := 1 + s) (by linarith)).comp_const_add 1 s
@@ -214,14 +214,15 @@ theorem log_Gamma_one_add_ge {t : ℝ} (ht : 0 ≤ t) :
     have := trigamma_one_sub_le (le_of_lt hs)
     rw [trigamma_one] at this
     linarith
-  have hg0 : g 0 = 0 := by simp [g, Gamma.Real.digamma_one]
+  have hg0 : g 0 = 0 := by simp [g, Real.digamma_one]
   have hgnn : ∀ s, 0 ≤ s → 0 ≤ g s := fun s hs =>
     hg0 ▸ hgmono ((Set.mem_Ici.mpr le_rfl)) hs hs
   set h : ℝ → ℝ := fun s => Real.log (Real.Gamma (1 + s)) -
     (-γ * s + π ^ 2 / 6 * s ^ 2 / 2 - 4 / 9 * s ^ 3)
   have hhd : ∀ s, 0 ≤ s → HasDerivAt h (g s) s := by
     intro s hs
-    have h1 := (Gamma.Real.hasDerivAt_log_Gamma (x := 1 + s) (by linarith)).comp_const_add 1 s
+    have h1 := (Real.hasDerivAt_log_Gamma (x := 1 + s)
+        (Real.ne_neg_natCast_of_pos (by linarith))).comp_const_add 1 s
     have h2 := h1.sub (((((hasDerivAt_id s).const_mul (-γ)).add
       (((hasDerivAt_id s).pow 2).const_mul (π ^ 2 / 6) |>.div_const 2))).sub
       (((hasDerivAt_id s).pow 3).const_mul (4 / 9)))
@@ -240,7 +241,7 @@ theorem log_Gamma_one_add_ge {t : ℝ} (ht : 0 ≤ t) :
 /-- Second-order Taylor lower bound for `log Γ` to the left of `1`. -/
 theorem log_Gamma_one_sub_ge {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     γ * r + π ^ 2 / 6 * r ^ 2 / 2 ≤ Real.log (Real.Gamma (1 - r)) := by
-  set k1 : ℝ → ℝ := fun s => -Gamma.Real.digamma (1 - s) - γ - π ^ 2 / 6 * s
+  set k1 : ℝ → ℝ := fun s => -_root_.Real.digamma (1 - s) - γ - π ^ 2 / 6 * s
   have hk1d : ∀ s ∈ Ico (0 : ℝ) 1, HasDerivAt k1 (Gamma.Real.trigamma (1 - s) - π ^ 2 / 6) s := by
     intro s hs
     have h1 := (hasDerivAt_digamma_trigamma (x := 1 - s) (by linarith [hs.2])).comp_const_sub 1 s
@@ -254,15 +255,15 @@ theorem log_Gamma_one_sub_ge {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     have := trigamma_le_of_le (x := 1 - s) (y := 1) (by linarith [hs.2]) (by linarith [hs.1])
     rw [trigamma_one] at this
     linarith
-  have hk10 : k1 0 = 0 := by simp [k1, Gamma.Real.digamma_one]
+  have hk10 : k1 0 = 0 := by simp [k1, Real.digamma_one]
   have h0mem : (0 : ℝ) ∈ Ico (0 : ℝ) 1 := ⟨le_rfl, one_pos⟩
   have hk1nn : ∀ s ∈ Ico (0 : ℝ) 1, 0 ≤ k1 s := fun s hs =>
     hk10 ▸ hk1mono h0mem hs hs.1
   set k : ℝ → ℝ := fun s => Real.log (Real.Gamma (1 - s)) - (γ * s + π ^ 2 / 6 * s ^ 2 / 2)
   have hkd : ∀ s ∈ Ico (0 : ℝ) 1, HasDerivAt k (k1 s) s := by
     intro s hs
-    have h1 := (Gamma.Real.hasDerivAt_log_Gamma (x := 1 - s)
-        (by linarith [hs.2])).comp_const_sub 1 s
+    have h1 := (Real.hasDerivAt_log_Gamma (x := 1 - s)
+        (Real.ne_neg_natCast_of_pos (by linarith [hs.2]))).comp_const_sub 1 s
     have h2 := h1.sub (((hasDerivAt_id s).const_mul γ).add
       (((hasDerivAt_id s).pow 2).const_mul (π ^ 2 / 6) |>.div_const 2))
     exact h2.congr_deriv (by simp [k1]; ring)
@@ -430,7 +431,7 @@ theorem recip_Gamma_add_recip_Gamma_recip {x : ℝ} (hx : 0 < x) :
     sq_nonneg (1 / Real.Gamma x + 1 / Real.Gamma x⁻¹ - 2)]
 
 /-- `ψ` is strictly increasing on `(0, ∞)`. -/
-theorem digamma_strictMonoOn : StrictMonoOn Gamma.Real.digamma (Set.Ioi 0) := by
+theorem digamma_strictMonoOn : StrictMonoOn _root_.Real.digamma (Set.Ioi 0) := by
   intro x hx y hy hxy
   have hx' : (0 : ℝ) < x := hx
   have hy' : (0 : ℝ) < y := hy
@@ -448,10 +449,14 @@ theorem digamma_strictMonoOn : StrictMonoOn Gamma.Real.digamma (Set.Ioi 0) := by
 theorem strictConvexOn_log_Gamma :
     StrictConvexOn ℝ (Set.Ioi 0) fun y : ℝ => Real.log (Real.Gamma y) := by
   refine StrictMonoOn.strictConvexOn_of_deriv (convex_Ioi 0)
-    (fun y hy => (Gamma.Real.hasDerivAt_log_Gamma hy).continuousAt.continuousWithinAt) ?_
+    (fun y hy => (Real.hasDerivAt_log_Gamma
+      (Real.ne_neg_natCast_of_pos hy)).continuousAt.continuousWithinAt) ?_
   rw [interior_Ioi]
   intro a ha b hb hab
-  rw [(Gamma.Real.hasDerivAt_log_Gamma ha).deriv, (Gamma.Real.hasDerivAt_log_Gamma hb).deriv]
+  have hd : ∀ y : ℝ, 0 < y →
+      deriv (fun y : ℝ => Real.log (Real.Gamma y)) y = _root_.Real.digamma y := fun y hy =>
+    (Real.hasDerivAt_log_Gamma (Real.ne_neg_natCast_of_pos hy)).deriv
+  rw [hd a ha, hd b hb]
   exact digamma_strictMonoOn ha hb hab
 
 /-- `log Γ(y + 1) = log Γ(y) + log y` for `y > 0`. -/
@@ -571,7 +576,7 @@ theorem two_mul_sub_div_add_le_log {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
 /-- `log Γ(z+1) - log Γ(z+s) - (1-s) ψ(z+c) → 0` as `z → ∞`, for `c > 0`. -/
 theorem tendsto_log_Gamma_ratio_sub_digamma {s c : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (hc0 : 0 < c) :
     Tendsto (fun z : ℝ => Real.log (Real.Gamma (z + 1)) - Real.log (Real.Gamma (z + s)) -
-      (1 - s) * Gamma.Real.digamma (z + c)) atTop (𝓝 0) := by
+      (1 - s) * _root_.Real.digamma (z + c)) atTop (𝓝 0) := by
   have hlogq : ∀ a b : ℝ, Tendsto (fun z : ℝ => Real.log (z + a) - Real.log (z + b)) atTop
       (𝓝 0) := by
     intro a b
@@ -643,10 +648,10 @@ inequalities between the logarithmic mean and the geometric (`c = √s`) or arit
 (`c = (1+s)/2`) means, and the gap tends to `0`. -/
 @[dlmf 5.6.E5]
 theorem Gamma_ratio_digamma_bounds {x s : ℝ} (hx : 0 < x) (hs0 : 0 < s) (hs1 : s < 1) :
-    Real.exp ((1 - s) * Gamma.Real.digamma (x + Real.sqrt s)) ≤
+    Real.exp ((1 - s) * _root_.Real.digamma (x + Real.sqrt s)) ≤
         Real.Gamma (x + 1) / Real.Gamma (x + s) ∧
       Real.Gamma (x + 1) / Real.Gamma (x + s) ≤
-        Real.exp ((1 - s) * Gamma.Real.digamma (x + (s + 1) / 2)) := by
+        Real.exp ((1 - s) * _root_.Real.digamma (x + (s + 1) / 2)) := by
   have hGpos : ∀ y, 0 < y → 0 < Real.Gamma (y + 1) / Real.Gamma (y + s) := fun y hy =>
     div_pos (Real.Gamma_pos_of_pos (by linarith)) (Real.Gamma_pos_of_pos (by linarith))
   have hratio : ∀ y, 0 < y → Real.log (Real.Gamma (y + 1) / Real.Gamma (y + s)) =
@@ -665,12 +670,14 @@ theorem Gamma_ratio_digamma_bounds {x s : ℝ} (hx : 0 < x) (hs0 : 0 < s) (hs1 :
   have hsq1 : Real.sqrt s ≤ 1 := Real.sqrt_le_one.mpr hs1.le
   constructor
   · set F : ℝ → ℝ := fun y => Real.log (Real.Gamma (y + 1)) - Real.log (Real.Gamma (y + s)) -
-      (1 - s) * Gamma.Real.digamma (y + Real.sqrt s) with hF
+      (1 - s) * _root_.Real.digamma (y + Real.sqrt s) with hF
     have hstep : ∀ y, 0 < y → F (y + 1) ≤ F y := by
       intro y hy
       simp only [hF]
+      have hpos : 0 < y + Real.sqrt s := by positivity
       rw [hstepΓ y hy, show y + 1 + Real.sqrt s = (y + Real.sqrt s) + 1 by ring,
-        Gamma.Real.digamma_add_one (by positivity)]
+        Real.digamma_apply_add_one (Real.ne_neg_natCast_of_pos hpos),
+        one_div]
       -- `log((y+1)/(y+s)) ≤ (1-s)/(y+√s)`
       have hmean := log_div_le_sub_div_sqrt (a := y + s) (b := y + 1) (by linarith)
         (by linarith)
@@ -689,15 +696,17 @@ theorem Gamma_ratio_digamma_bounds {x s : ℝ} (hx : 0 < x) (hs0 : 0 < s) (hs1 :
     rw [← Real.exp_log (hGpos x hx), Real.exp_le_exp, hratio x hx]
     simp only [hF] at h
     linarith
-  · set G : ℝ → ℝ := fun y => (1 - s) * Gamma.Real.digamma (y + (s + 1) / 2) -
+  · set G : ℝ → ℝ := fun y => (1 - s) * _root_.Real.digamma (y + (s + 1) / 2) -
       (Real.log (Real.Gamma (y + 1)) - Real.log (Real.Gamma (y + s))) with hG
     have hc0 : 0 < (s + 1) / 2 := by linarith
     have hc1 : (s + 1) / 2 ≤ 1 := by linarith
     have hstep : ∀ y, 0 < y → G (y + 1) ≤ G y := by
       intro y hy
       simp only [hG]
+      have hpos : 0 < y + (s + 1) / 2 := by positivity
       rw [hstepΓ y hy, show y + 1 + (s + 1) / 2 = (y + (s + 1) / 2) + 1 by ring,
-        Gamma.Real.digamma_add_one (by positivity)]
+        Real.digamma_apply_add_one (Real.ne_neg_natCast_of_pos hpos),
+        one_div]
       have hmean := two_mul_sub_div_add_le_log (a := y + s) (b := y + 1) (by linarith)
         (by linarith)
       rw [Real.log_div (by linarith) (by linarith)] at hmean

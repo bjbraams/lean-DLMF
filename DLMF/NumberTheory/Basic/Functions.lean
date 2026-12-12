@@ -5,14 +5,11 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import DLMFMathlib.NumberTheory.PrimeNumberTheorem
 public import Mathlib.Algebra.Order.Antidiag.Nat
 public import Mathlib.NumberTheory.ArithmeticFunction.Liouville
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Functions of multiplicative number theory (DLMF §27.2)
@@ -37,7 +34,7 @@ multiplicative and completely multiplicative functions (DLMF 27.3.1, 27.3.9).
 * `nthPrime`: the `n`th prime `p_n`, with `p₁ = 2`.
 * `totientPowerSum`: the power sums `φ_k(n)` of the reduced residues (DLMF 27.2.6).
 * `IsPrimitiveRootMod`: primitive roots mod `n` (DLMF §27.2(i)).
-* `divisorCountK`: `d_k(n)`, the number of ordered factorizations of `n` into `k` factors.
+* `piltzDivisorCount`: `d_k(n)`, the number of ordered factorizations of `n` into `k` factors.
 * `cpowArithmeticFunction`, `sigmaCpow`: the arithmetic function `n ↦ n^α` and the divisor function
   `σ_α(n)` for complex `α` (DLMF 27.2.10).
 * `jordanTotient`: Jordan's function `J_k(n)` (DLMF 27.2.11).
@@ -48,11 +45,11 @@ multiplicative and completely multiplicative functions (DLMF 27.3.1, 27.3.9).
 
 * `prod_primeFactors_pow_factorization`, `eq_factorization_of_prod`: the fundamental theorem
   of arithmetic (DLMF 27.2.1).
-* `primePi_eq_card`, `primePi_isEquivalent`, `nthPrime_isEquivalent`: DLMF 27.2.2, and the
-  prime number theorem in the forms DLMF 27.2.3 and 27.2.4.
+* `primePi_eq_card`: DLMF 27.2.2. The prime number theorem in the forms DLMF 27.2.3 and 27.2.4
+  is in `DLMF.NumberTheory.Primes`.
 * `floor_one_div`: DLMF 27.2.5.
 * `totientPowerSum_zero`, `IsPrimitiveRootMod.reduced_residue_system`,
-  `sigma_zero_eq_card_divisors`, `divisorCountK_two`, `sigmaCpow_apply`, `sigmaCpow_natCast`,
+  `sigma_zero_eq_card_divisors`, `piltzDivisorCount_two`, `sigmaCpow_apply`, `sigmaCpow_natCast`,
   `jordanTotient_one`: the defining formulas DLMF 27.2.7–27.2.11.
 * `isMultiplicative_cpowArithmeticFunction`, `isMultiplicative_sigmaCpow`: `n ↦ n^α` and `σ_α` are
   multiplicative.
@@ -122,29 +119,6 @@ theorem primePi_eq_card (x : ℝ) :
   congr 1
   ext p
   simp
-
-/-- DLMF 27.2.3, the prime number theorem: `π(x) ∼ x/ln x` as `x → ∞` (conjectured by Gauss
-and Legendre, proved by Hadamard and de la Vallée Poussin). -/
-@[dlmf 27.2.E3]
-theorem primePi_isEquivalent :
-    (fun x : ℝ ↦ (primePi x : ℝ)) ~[atTop] fun x ↦ x / Real.log x :=
-  -- TauCeti's prime ideal theorem for `ℚ`, via `DLMFMathlib.NumberTheory.PrimeNumberTheorem`
-  Nat.primeCounting_floor_isEquivalent
-
-/-- DLMF 27.2.4: the equivalent form `p_n ∼ n ln n` of the prime number theorem. -/
-@[dlmf 27.2.E4]
-theorem nthPrime_isEquivalent :
-    (fun n : ℕ ↦ (nthPrime n : ℝ)) ~[atTop] fun n ↦ n * Real.log n := by
-  have hsub : Tendsto (fun n : ℕ ↦ n - 1) atTop atTop := tendsto_sub_atTop_nat 1
-  have h := Nat.nth_prime_isEquivalent.comp_tendsto hsub
-  -- `(n - 1 : ℕ) ~ n`
-  have hn : (fun n : ℕ ↦ ((n - 1 : ℕ) : ℝ)) ~[atTop] fun n ↦ (n : ℝ) := by
-    refine (Nat.natCast_add_one_isEquivalent.comp_tendsto hsub).symm.congr_right ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    simp only [Function.comp_apply]
-    rw [Nat.cast_sub hn, Nat.cast_one, sub_add_cancel]
-  have hlog := hn.log tendsto_natCast_atTop_atTop
-  exact h.trans (hn.mul hlog)
 
 /-- The floor of `1/n` detects `n = 1` for every natural number. This is stronger than DLMF,
 which assumes `n > 0` in 27.2.5. At zero, totalized division gives zero. -/
@@ -218,30 +192,19 @@ theorem IsPrimitiveRootMod.reduced_residue_system {a n : ℕ} (h : IsPrimitiveRo
         a ^ i ≡ a ^ j [MOD n] → i = j := by
   refine ⟨fun i ↦ Nat.Coprime.pow_left i h.1, ?_⟩
   intro i hi j hj hij
+  simp only [mem_Icc] at hi hj
   rw [← ZMod.natCast_eq_natCast_iff] at hij
   push_cast at hij
-  simp only [mem_Icc] at hi hj
-  have key : ∀ i j : ℕ, 1 ≤ i → i ≤ n.totient → 1 ≤ j → j ≤ n.totient →
-      ((a : ZMod n) ^ i = (a : ZMod n) ^ j) → i ≤ j → i = j := by
-    intro i j hi1 hi2 hj1 hj2 hij hle
-    have hj' : (a : ZMod n) ^ (j - i) * (a : ZMod n) ^ i = 1 * (a : ZMod n) ^ i := by
-      rw [← pow_add, Nat.sub_add_cancel hle, one_mul, hij]
-    have hu : IsUnit (a : ZMod n) := (ZMod.unitOfCoprime a h.1).isUnit
-    have h1 : (a : ZMod n) ^ (j - i) = 1 := (hu.pow i).mul_right_cancel hj'
-    by_contra hne
-    have hpos : 0 < j - i := by omega
-    have := orderOf_le_of_pow_eq_one hpos h1
-    rw [h.2] at this
-    omega
-  rcases le_total i j with hle | hle
-  · exact key i j hi.1 hi.2 hj.1 hj.2 hij hle
-  · exact (key j i hj.1 hj.2 hi.1 hi.2 hij.symm hle).symm
+  have hfin : IsOfFinOrder (a : ZMod n) := orderOf_pos_iff.mp (h.2 ▸ by omega)
+  rw [hfin.pow_eq_pow_iff_modEq, h.2, ← Nat.sub_add_cancel hi.1, ← Nat.sub_add_cancel hj.1] at hij
+  have := (Nat.ModEq.add_right_cancel' 1 hij).eq_of_lt_of_lt (by omega) (by omega)
+  omega
 
 /-- `d_k(n)`: the number of ways of writing `n` as an ordered product of `k` factors
 (§27.2(i) after 27.2.9). -/
 @[expose,
   dlmf 27.2.E9]
-def divisorCountK (k n : ℕ) : ℕ := (Nat.finMulAntidiag k n).card
+def piltzDivisorCount (k n : ℕ) : ℕ := (Nat.finMulAntidiag k n).card
 
 /-- DLMF 27.2.9: `d(n) = ∑_{d∣n} 1` is the number of divisors of `n`; it is `σ₀(n)`. -/
 @[dlmf 27.2.E9]
@@ -250,8 +213,8 @@ theorem sigma_zero_eq_card_divisors (n : ℕ) : σ 0 n = ∑ _d ∈ n.divisors, 
 
 /-- §27.2(i) after 27.2.9: `d(n)` is the special case `k = 2` of `d_k(n)`. -/
 @[dlmf 27.2.E9]
-theorem divisorCountK_two (n : ℕ) : divisorCountK 2 n = σ 0 n := by
-  rw [divisorCountK, sigma_zero_apply, ← Finset.card_map ⟨fun d ↦ (d, n / d), fun _ _ h ↦
+theorem piltzDivisorCount_two (n : ℕ) : piltzDivisorCount 2 n = σ 0 n := by
+  rw [piltzDivisorCount, sigma_zero_apply, ← Finset.card_map ⟨fun d ↦ (d, n / d), fun _ _ h ↦
       (Prod.ext_iff.mp h).1⟩, Nat.map_div_right_divisors,
     ← Nat.image_piFinTwoEquiv_finMulAntidiag, Finset.card_image_of_injective _
       (Equiv.injective _)]

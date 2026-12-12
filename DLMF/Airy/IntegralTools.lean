@@ -645,7 +645,7 @@ theorem IntegralRepresentation.poincare_real (kind : AiryKind) :
       (fun x : ℝ => airyPrefactor kind x / airyZetaComplex x) := by
   have hπ := Real.pi_pos
   have hT := IntegralRepresentation.tendsto_ofReal_sector (α := π / 3 - π / 6) (by linarith)
-  have hT' : Tendsto (fun s : ℝ => (s : ℂ)) atTop (airySector (π - π / 6)) :=
+  have hT' : Tendsto (fun s : ℝ => (s : ℂ)) atTop (DLMF.Core.sector (π - π / 6)) :=
     IntegralRepresentation.tendsto_ofReal_sector (by linarith)
   have hs : ∀ z : ℂ, airyExponentialSum kind 1 z = 1 := fun z => by
     cases kind <;> simp [airyExponentialSum, airyExpansionCoeff, RealRemainders.airyU_zero,
@@ -740,7 +740,7 @@ theorem IntegralRepresentation.poincare0_real (kind : AiryKind) :
     (fun x : ℝ => airyFunction kind x) =O[atTop] (fun x : ℝ => airyPrefactor kind x) := by
   have hπ := Real.pi_pos
   have hT := IntegralRepresentation.tendsto_ofReal_sector (α := π / 3 - π / 6) (by linarith)
-  have hT' : Tendsto (fun s : ℝ => (s : ℂ)) atTop (airySector (π - π / 6)) :=
+  have hT' : Tendsto (fun s : ℝ => (s : ℂ)) atTop (DLMF.Core.sector (π - π / 6)) :=
     IntegralRepresentation.tendsto_ofReal_sector (by linarith)
   cases kind
   · have := (airyAi_poincare (δ := π / 6) (by positivity) (by linarith) 0).comp_tendsto hT'

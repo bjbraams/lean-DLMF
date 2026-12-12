@@ -30,60 +30,64 @@ namespace DLMF.Confluent
 functions. -/
 @[expose,
   dlmf 12.10.E43]
-def pcfAiryAlpha (m : ℕ) : ℝ :=
+def parabolicCylinderAiryAlpha (m : ℕ) : ℝ :=
   (∏ j ∈ Finset.range (2*m), (2*m+1+2*j:ℝ))/((m.factorial:ℝ)*144^m)
 
 /-- The companion Airy coefficient beta, expressed as `-(6m+1)/(6m-1)` times alpha. -/
 @[expose,
   dlmf 12.10.E43]
-def pcfAiryBeta (m : ℕ) : ℝ :=
-  -(6*m+1:ℝ)/(6*m-1:ℝ)*pcfAiryAlpha m
+def parabolicCylinderAiryBeta (m : ℕ) : ℝ :=
+  -(6*m+1:ℝ)/(6*m-1:ℝ)*parabolicCylinderAiryAlpha m
 
 /-- The coefficient `Aₛ(ζ)` of the Airy-type expansions (DLMF 12.10.42), defined as the limit as `u
 → ζ`, `u ≠ ζ`, of `u^{-3s} ∑_{m=0}^{2s} βₘ amplitude(u)^{6(2s-m)} u_{2s-m}(t(u))`; this gives the
   value at
 the removable singularity `ζ = 0`. Where the limit does not exist the value is a junk value;
-`pcfAiryA_limit` asserts existence. -/
+`parabolicCylinderAiryA_limit` asserts existence. -/
 @[expose,
   dlmf 12.10.E42]
-def pcfAiryA (s : ℕ) (ζ : ℝ) : ℝ :=
+def parabolicCylinderAiryA (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       (∑ m ∈ Finset.range (2*s+1),
-      pcfAiryBeta m*(pcfPhi u)^(6*(2*s-m))*(pcfOlverU (2*s-m)).eval (pcfInverseZeta u))/u^(3*s+0))
+      parabolicCylinderAiryBeta m*(parabolicCylinderPhi u)^(6*(2*s-m))*(parabolicCylinderOlverU
+          (2*s-m)).eval (parabolicCylinderInverseZeta u))/u^(3*s+0))
 
 /-- The coefficient `Bₛ(ζ)` of the Airy-type expansions (DLMF 12.10.42), defined as the limit as `u
 → ζ`, `u ≠ ζ`, of `-u^{-3s-2} ∑_{m=0}^{2s+1} αₘ amplitude(u)^{6(2s+1-m)} u_{2s+1-m}(t(u))`;
   existence of the
-limit is `pcfAiryB_limit`. -/
+limit is `parabolicCylinderAiryB_limit`. -/
 @[expose,
   dlmf 12.10.E42]
-def pcfAiryB (s : ℕ) (ζ : ℝ) : ℝ :=
+def parabolicCylinderAiryB (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       -(∑ m ∈ Finset.range (2*s+1+1),
-      pcfAiryAlpha m*(pcfPhi u)^(6*(2*s+1-m))*(pcfOlverU (2*s+1-m)).eval
-      (pcfInverseZeta u))/u^(3*s+2))
+      parabolicCylinderAiryAlpha m*(parabolicCylinderPhi u)^(6*(2*s+1-m))*(parabolicCylinderOlverU
+          (2*s+1-m)).eval
+      (parabolicCylinderInverseZeta u))/u^(3*s+2))
 
 /-- The coefficient `Cₛ(ζ)` of the Airy-type expansions of the derivatives (DLMF 12.10.46), defined
 as the limit as `u → ζ`, `u ≠ ζ`, of `-u^{-3s-1} ∑_{m=0}^{2s+1} βₘ amplitude(u)^{6(2s+1-m)}
-v_{2s+1-m}(t(u))`; existence of the limit is `pcfAiryC_limit`. -/
+v_{2s+1-m}(t(u))`; existence of the limit is `parabolicCylinderAiryC_limit`. -/
 @[expose,
   dlmf 12.10.E46]
-def pcfAiryC (s : ℕ) (ζ : ℝ) : ℝ :=
+def parabolicCylinderAiryC (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       -(∑ m ∈ Finset.range (2*s+1+1),
-      pcfAiryBeta m*(pcfPhi u)^(6*(2*s+1-m))*(pcfOlverV (2*s+1-m)).eval
-      (pcfInverseZeta u))/u^(3*s+1))
+      parabolicCylinderAiryBeta m*(parabolicCylinderPhi u)^(6*(2*s+1-m))*(parabolicCylinderOlverV
+          (2*s+1-m)).eval
+      (parabolicCylinderInverseZeta u))/u^(3*s+1))
 
 /-- The coefficient `Dₛ(ζ)` of the Airy-type expansions of the derivatives (DLMF 12.10.46), defined
 as the limit as `u → ζ`, `u ≠ ζ`, of `u^{-3s} ∑_{m=0}^{2s} αₘ amplitude(u)^{6(2s-m)}
   v_{2s-m}(t(u))`;
-existence of the limit is `pcfAiryD_limit`. -/
+existence of the limit is `parabolicCylinderAiryD_limit`. -/
 @[expose,
   dlmf 12.10.E46]
-def pcfAiryD (s : ℕ) (ζ : ℝ) : ℝ :=
+def parabolicCylinderAiryD (s : ℕ) (ζ : ℝ) : ℝ :=
   limUnder (𝓝[≠] ζ) (fun u : ℝ =>
       (∑ m ∈ Finset.range (2*s+1),
-      pcfAiryAlpha m*(pcfPhi u)^(6*(2*s-m))*(pcfOlverV (2*s-m)).eval (pcfInverseZeta u))/u^(3*s+0))
+      parabolicCylinderAiryAlpha m*(parabolicCylinderPhi u)^(6*(2*s-m))*(parabolicCylinderOlverV
+          (2*s-m)).eval (parabolicCylinderInverseZeta u))/u^(3*s+0))
 
 namespace CylinderTurningPoint
 
@@ -96,21 +100,22 @@ private lemma cylinderTurningPoint_left_lt_zero :
   linarith
 
 /-- The inverse turning coordinate sends zero to one. -/
-private lemma inverseZeta_at_zero : pcfInverseZeta 0 = 1 := by
+private lemma inverseZeta_at_zero : parabolicCylinderInverseZeta 0 = 1 := by
   rw [← CylinderTurningPoint.inverse_zeta (show (-1 : ℝ) < 1 by norm_num)]
-  simp [pcfZeta, CylinderTurningPoint.xi_one]
+  simp [parabolicCylinderZeta, CylinderTurningPoint.xi_one]
 
 /-- The inverse turning coordinate is analytic at the turning point. -/
 private lemma analyticAt_inverseZeta_zero :
-    AnalyticAt ℝ pcfInverseZeta 0 ∧ HasDerivAt pcfInverseZeta ((2 : ℝ) ^ (-1 / 3 : ℝ)) 0 := by
+    AnalyticAt ℝ parabolicCylinderInverseZeta 0 ∧ HasDerivAt parabolicCylinderInverseZeta ((2 : ℝ) ^
+        (-1 / 3 : ℝ)) 0 := by
   have hp : AnalyticAt ℝ (fun s : ℝ => s + 1) 1 := analyticAt_id.add analyticAt_const
   obtain ⟨g, hga, hD, hg1, _, hgr⟩ :=
     DoubleZeroSqrt.exists_analytic_inverse_airyCoord hp (by norm_num : (0 : ℝ) < 1 + 1)
-  have he : g =ᶠ[𝓝 0] pcfInverseZeta := by
+  have he : g =ᶠ[𝓝 0] parabolicCylinderInverseZeta := by
     have hg := hg1 ▸ hga.continuousAt.tendsto
     filter_upwards [hgr, hg.eventually (Ioi_mem_nhds (show (-1 : ℝ) < 1 by norm_num)),
       Ioi_mem_nhds cylinderTurningPoint_left_lt_zero] with ζ h1 h2 h3
-    refine (pcfInverseZeta_spec h3).2.2 (g ζ) h2 ?_
+    refine (parabolicCylinderInverseZeta_spec h3).2.2 (g ζ) h2 ?_
     rw [CylinderTurningPoint.eq_airyCoord (le_of_lt h2), h1]
   refine ⟨hga.congr he, ?_⟩
   convert hD.congr_of_eventuallyEq he.symm using 1
@@ -118,60 +123,64 @@ private lemma analyticAt_inverseZeta_zero :
 
 /-- The inverse coordinate has derivative equal to the squared amplitude. -/
 private lemma inverseZeta_deriv_eq_phi_sq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    deriv pcfInverseZeta ζ = pcfPhi ζ ^ 2 := by
+    deriv parabolicCylinderInverseZeta ζ = parabolicCylinderPhi ζ ^ 2 := by
   by_cases hz : ζ = 0
   · subst ζ
-    rw [analyticAt_inverseZeta_zero.2.deriv, pcfPhi, ite_eq_left rfl, ← Real.rpow_natCast,
+    rw [analyticAt_inverseZeta_zero.2.deriv, parabolicCylinderPhi, ite_eq_left rfl, ←
+        Real.rpow_natCast,
       ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
     norm_num
   · obtain ⟨d, hd, he, hD⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
-    have hB : ζ / (pcfInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
+    have hB : ζ / (parabolicCylinderInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
       rw [← he]
       field_simp [hd.ne', hz]
-    rw [hD.deriv, pcfPhi, ite_eq_right hz, hB, ← Real.rpow_natCast,
+    rw [hD.deriv, parabolicCylinderPhi, ite_eq_right hz, hB, ← Real.rpow_natCast,
       ← Real.rpow_mul (by positivity : 0 ≤ (d ^ 2)⁻¹), show (1 / 4 : ℝ) * (2 : ℕ) = 1 / 2 by
         norm_num,
       ← Real.sqrt_eq_rpow, Real.sqrt_inv, Real.sqrt_sq hd.le]
 
 /-- The amplitude is positive throughout the turning interval. -/
-private lemma pcfPhi_pos {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) : 0 < pcfPhi ζ := by
+private lemma parabolicCylinderPhi_pos {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) : 0 <
+    parabolicCylinderPhi ζ := by
   by_cases hz : ζ = 0
   · subst ζ
-    rw [pcfPhi, ite_eq_left rfl]
+    rw [parabolicCylinderPhi, ite_eq_left rfl]
     exact Real.rpow_pos_of_pos (by norm_num) _
   · obtain ⟨d, hd, he, _⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
-    have hB : ζ / (pcfInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
+    have hB : ζ / (parabolicCylinderInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
       rw [← he]
       field_simp [hd.ne', hz]
-    rw [pcfPhi, ite_eq_right hz, hB]
+    rw [parabolicCylinderPhi, ite_eq_right hz, hB]
     positivity
 
 /-- The amplitude is analytic at the turning point. -/
-private lemma analyticAt_phi_zero : AnalyticAt ℝ pcfPhi 0 := by
+private lemma analyticAt_phi_zero : AnalyticAt ℝ parabolicCylinderPhi 0 := by
   have ht := analyticAt_inverseZeta_zero.1.deriv
-  have hpos : 0 < deriv pcfInverseZeta 0 := by rw [analyticAt_inverseZeta_zero.2.deriv]; positivity
+  have hpos : 0 < deriv parabolicCylinderInverseZeta 0 :=
+      by rw [analyticAt_inverseZeta_zero.2.deriv]; positivity
   have h := ht.dblZero_rpow_const hpos (1 / 2 : ℝ)
   refine h.congr ?_
   filter_upwards [Ioi_mem_nhds cylinderTurningPoint_left_lt_zero] with ζ hζ
-  rw [inverseZeta_deriv_eq_phi_sq hζ, ← Real.sqrt_eq_rpow, Real.sqrt_sq (pcfPhi_pos hζ).le]
+  rw [inverseZeta_deriv_eq_phi_sq hζ, ← Real.sqrt_eq_rpow, Real.sqrt_sq (parabolicCylinderPhi_pos
+      hζ).le]
 
 /-- The fourth power of the amplitude cancels the quadratic turning factor. -/
 private lemma phi_four_mul_quadratic_eq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    pcfPhi ζ ^ 4 * (pcfInverseZeta ζ ^ 2 - 1) = ζ := by
+    parabolicCylinderPhi ζ ^ 4 * (parabolicCylinderInverseZeta ζ ^ 2 - 1) = ζ := by
   by_cases hz : ζ = 0
   · simp [hz, inverseZeta_at_zero]
   · obtain ⟨d, hd, he, _⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
-    have hB : ζ / (pcfInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
+    have hB : ζ / (parabolicCylinderInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
       rw [← he]
       field_simp [hd.ne', hz]
-    rw [pcfPhi, ite_eq_right hz, hB, ← Real.rpow_natCast,
+    rw [parabolicCylinderPhi, ite_eq_right hz, hB, ← Real.rpow_natCast,
       ← Real.rpow_mul (by positivity : 0 ≤ (d ^ 2)⁻¹), show (1 / 4 : ℝ) * (4 : ℕ) = 1 by norm_num,
       Real.rpow_one, ← he]
     field_simp [hd.ne']
 
 /-- The squared amplitude gives the derivative of the inverse coordinate. -/
 private lemma hasDerivAt_inverseZeta_phi_sq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    HasDerivAt pcfInverseZeta (pcfPhi ζ ^ 2) ζ := by
+    HasDerivAt parabolicCylinderInverseZeta (parabolicCylinderPhi ζ ^ 2) ζ := by
   rw [← inverseZeta_deriv_eq_phi_sq hζ]
   by_cases hz : ζ = 0
   · subst ζ
@@ -181,65 +190,65 @@ private lemma hasDerivAt_inverseZeta_phi_sq {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2
 
 /-- The amplitude is differentiable on the turning interval. -/
 private lemma differentiableAt_phi {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    DifferentiableAt ℝ pcfPhi ζ := by
+    DifferentiableAt ℝ parabolicCylinderPhi ζ := by
   by_cases hz : ζ = 0
   · exact hz ▸ analyticAt_phi_zero.differentiableAt
   obtain ⟨d, hd, he, hD⟩ := CylinderTurningPoint.hasDerivAt_inverse hζ hz
-  have he' : pcfInverseZeta ζ ^ 2 - 1 ≠ 0 := by
+  have he' : parabolicCylinderInverseZeta ζ ^ 2 - 1 ≠ 0 := by
     rw [← he]
     exact mul_ne_zero (pow_ne_zero _ hd.ne') hz
-  have hB : ζ / (pcfInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
+  have hB : ζ / (parabolicCylinderInverseZeta ζ ^ 2 - 1) = (d ^ 2)⁻¹ := by
     rw [← he]
     field_simp [hd.ne', hz]
   have hD' := (hasDerivAt_id ζ).div ((hD.pow 2).sub_const 1) he'
-  have hB0 : 0 < ζ / (pcfInverseZeta ζ ^ 2 - 1) := by rw [hB]; positivity
+  have hB0 : 0 < ζ / (parabolicCylinderInverseZeta ζ ^ 2 - 1) := by rw [hB]; positivity
   have hamplitude := hD'.rpow_const (p := 1 / 4) (Or.inl hB0.ne')
   refine hamplitude.differentiableAt.congr_of_eventuallyEq ?_
   filter_upwards [isOpen_ne.mem_nhds hz] with u hu
-  simp [pcfPhi, hu]
+  simp [parabolicCylinderPhi, hu]
 
 /-- Potential in the Airy normal form. -/
 private def airyTurningPotential (ζ : ℝ) : ℝ :=
-  pcfAiryChi ζ ^ 2 - deriv pcfAiryChi ζ
+  parabolicCylinderAiryChi ζ ^ 2 - deriv parabolicCylinderAiryChi ζ
 
 /-- The transformed potential is analytic at zero. -/
 private lemma analyticAt_airyTurningPotential_zero : AnalyticAt ℝ airyTurningPotential 0 := by
   have ha := analyticAt_phi_zero
-  have hn := (pcfPhi_pos cylinderTurningPoint_left_lt_zero).ne'
-  have hχ : AnalyticAt ℝ pcfAiryChi 0 := ha.deriv.div ha hn
+  have hn := (parabolicCylinderPhi_pos cylinderTurningPoint_left_lt_zero).ne'
+  have hχ : AnalyticAt ℝ parabolicCylinderAiryChi 0 := ha.deriv.div ha hn
   exact (hχ.pow 2).sub hχ.deriv
 
 /-- The logarithmic derivative of the amplitude is the Airy correction χ. -/
-private lemma pcfPhi_deriv_eq_chi_mul {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    deriv pcfPhi ζ = pcfAiryChi ζ * pcfPhi ζ := by
-  unfold pcfAiryChi
-  exact (div_mul_cancel₀ _ (pcfPhi_pos hζ).ne').symm
+private lemma parabolicCylinderPhi_deriv_eq_chi_mul {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
+    deriv parabolicCylinderPhi ζ = parabolicCylinderAiryChi ζ * parabolicCylinderPhi ζ := by
+  unfold parabolicCylinderAiryChi
+  exact (div_mul_cancel₀ _ (parabolicCylinderPhi_pos hζ).ne').symm
 
 /-- Multiplication by the squared coordinate clears the potential denominator. -/
 private lemma airyTurningPotential_mul_sq {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
     ζ ^ 2 * airyTurningPotential ζ =
-      5 / 16 - pcfPhi ζ ^ 12 * (3 * pcfInverseZeta ζ ^ 2 + 2) / 4 := by
-  let t := pcfInverseZeta
-  let amplitude := pcfPhi
-  let χ := pcfAiryChi
+      5 / 16 - parabolicCylinderPhi ζ ^ 12 * (3 * parabolicCylinderInverseZeta ζ ^ 2 + 2) / 4 := by
+  let t := parabolicCylinderInverseZeta
+  let amplitude := parabolicCylinderPhi
+  let χ := parabolicCylinderAiryChi
   have hD₁ := hasDerivAt_inverseZeta_phi_sq hζ
   have hD₂ : HasDerivAt amplitude (χ ζ * amplitude ζ) ζ := by
-    rw [← pcfPhi_deriv_eq_chi_mul hζ]
+    rw [← parabolicCylinderPhi_deriv_eq_chi_mul hζ]
     exact (differentiableAt_phi hζ).hasDerivAt
   have hd := ((hD₁.mul (hD₂.pow 6)).const_mul 2).const_sub 1
   have hDen : HasDerivAt (fun u : ℝ => 4 * u) 4 ζ := by
     simpa using (hasDerivAt_id ζ).const_mul 4
   have he : χ =ᶠ[𝓝 ζ] fun u => (1 - 2 * t u * amplitude u ^ 6) / (4 * u) := by
     filter_upwards [Ioi_mem_nhds hζ, isOpen_ne.mem_nhds hz] with u hu hu0
-    exact pcfAiryChi_formula hu hu0
+    exact parabolicCylinderAiryChi_formula hu hu0
   have hd' := (hd.div hDen (mul_ne_zero (by norm_num) hz)).congr_of_eventuallyEq
     (f₁ := χ) (by
       filter_upwards [he] with u hu
       simpa only [Pi.div_apply, Pi.mul_apply, Pi.pow_apply, t, mul_assoc] using hu)
   have heχ := hd'.deriv
   have h1 : ζ * χ ζ = (1 - 2 * t ζ * amplitude ζ ^ 6) / 4 := by
-    rw [show χ ζ = _ from pcfAiryChi_formula hζ hz]
+    rw [show χ ζ = _ from parabolicCylinderAiryChi_formula hζ hz]
     dsimp only [t, amplitude]
     field_simp [hz]
   have hamplitude4 := phi_four_mul_quadratic_eq hζ
@@ -264,7 +273,8 @@ private lemma airyTurningPotential_mul_sq {ζ : ℝ}
 
 /-- Olver polynomial evaluated at the inverse turning coordinate and weighted by Φ^(6s). -/
 private def turningNumerator (s : ℕ) (ζ : ℝ) : ℝ :=
-  pcfPhi ζ ^ (6 * s) * (pcfOlverU s).eval (pcfInverseZeta ζ)
+  parabolicCylinderPhi ζ ^ (6 * s) * (parabolicCylinderOlverU s).eval (parabolicCylinderInverseZeta
+      ζ)
 
 /-- Shifted Euler differential operator in the turning coordinate. -/
 private def turningEuler (c : ℝ) (f : ℝ → ℝ) (ζ : ℝ) : ℝ :=
@@ -275,34 +285,36 @@ private lemma differentiableAt_turningNumerator {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (n : ℕ) :
     DifferentiableAt ℝ (turningNumerator n) ζ :=
   ((differentiableAt_phi hζ).pow _).mul
-    (((pcfOlverU n).hasDerivAt _).differentiableAt.comp ζ
+    (((parabolicCylinderOlverU n).hasDerivAt _).differentiableAt.comp ζ
       (hasDerivAt_inverseZeta_phi_sq hζ).differentiableAt)
 
 /-- The numerators are analytic at zero. -/
 private lemma analyticAt_turningNumerator_zero (s : ℕ) :
     AnalyticAt ℝ (turningNumerator s) 0 :=
   (analyticAt_phi_zero.pow _).mul
-    (analyticAt_inverseZeta_zero.1.aeval_polynomial (pcfOlverU s))
+    (analyticAt_inverseZeta_zero.1.aeval_polynomial (parabolicCylinderOlverU s))
 
 /-- The leading numerator is constant one. -/
 private lemma turningNumerator_zero_coeff : turningNumerator 0 = 1 := by
   funext ζ
-  simp [turningNumerator, pcfOlverU, pcfOlverPair]
+  simp [turningNumerator, parabolicCylinderOlverU, parabolicCylinderOlverPair]
 
 /-! ### Vanishing orders at the turning point -/
 
 /-- Euler differentiation of a weighted polynomial in the inverse coordinate. -/
 private lemma turningEuler_pow_mul_eval {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ)
     (hz : ζ ≠ 0) (k : ℕ) (P : Polynomial ℝ) :
-    turningEuler (3 * k / 2) (fun u => pcfPhi u ^ (6 * k) * P.eval (pcfInverseZeta u)) ζ =
-      pcfPhi ζ ^ (6 * (k + 1)) *
-        (((X ^ 2 - 1) * derivative P - C (3 * (k : ℝ)) * X * P).eval (pcfInverseZeta ζ)) := by
-  let t := pcfInverseZeta
-  let amplitude := pcfPhi
-  let χ := pcfAiryChi
+    turningEuler (3 * k / 2) (fun u => parabolicCylinderPhi u ^ (6 * k) * P.eval
+        (parabolicCylinderInverseZeta u)) ζ =
+      parabolicCylinderPhi ζ ^ (6 * (k + 1)) *
+        (((X ^ 2 - 1) * derivative P - C (3 * (k : ℝ)) * X * P).eval (parabolicCylinderInverseZeta
+            ζ)) := by
+  let t := parabolicCylinderInverseZeta
+  let amplitude := parabolicCylinderPhi
+  let χ := parabolicCylinderAiryChi
   have hP := (P.hasDerivAt (t ζ)).comp ζ (hasDerivAt_inverseZeta_phi_sq hζ)
   have hD₂ : HasDerivAt amplitude (χ ζ * amplitude ζ) ζ := by
-    rw [← pcfPhi_deriv_eq_chi_mul hζ]
+    rw [← parabolicCylinderPhi_deriv_eq_chi_mul hζ]
     exact (differentiableAt_phi hζ).hasDerivAt
   have hdp : HasDerivAt (fun u => amplitude u ^ (6 * k)) ((6 * k : ℝ) * χ ζ * amplitude ζ ^ (6 * k))
     ζ := by
@@ -321,7 +333,7 @@ private lemma turningEuler_pow_mul_eval {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3
   rw [h.deriv]
   simp only [Function.comp_apply, eval_sub, eval_mul, eval_pow, eval_X, eval_one, eval_C]
   have h1 : ζ * χ ζ = (1 - 2 * t ζ * amplitude ζ ^ 6) / 4 := by
-    rw [show χ ζ = _ from pcfAiryChi_formula hζ hz]
+    rw [show χ ζ = _ from parabolicCylinderAiryChi_formula hζ hz]
     dsimp only [t, amplitude]
     field_simp
   have hamplitude4 := phi_four_mul_quadratic_eq hζ
@@ -332,21 +344,24 @@ private lemma turningEuler_pow_mul_eval {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3
       _ = _ := by ring
   rw [show 6 * (k + 1) = 6 * k + 6 by omega, pow_add]
   dsimp only [t, amplitude] at h1 h2 ⊢
-  linear_combination (6 * k : ℝ) * pcfPhi ζ ^ (6 * k) * P.eval (pcfInverseZeta ζ) * h1 +
-    pcfPhi ζ ^ (6 * k) * (derivative P).eval (pcfInverseZeta ζ) * h2
+  linear_combination (6 * k : ℝ) * parabolicCylinderPhi ζ ^ (6 * k) * P.eval
+      (parabolicCylinderInverseZeta ζ) * h1 +
+    parabolicCylinderPhi ζ ^ (6 * k) * (derivative P).eval (parabolicCylinderInverseZeta ζ) * h2
 
 /-- Action of the shifted Euler operator on a numerator. -/
 private lemma turningEuler_turningNumerator {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) (k : ℕ) :
     turningEuler (3 * k / 2) (turningNumerator k) ζ =
-      pcfPhi ζ ^ (6 * (k + 1)) * ((pcfOlverPair k).2).eval (pcfInverseZeta ζ) := by
+      parabolicCylinderPhi ζ ^ (6 * (k + 1)) * ((parabolicCylinderOlverPair k).2).eval
+          (parabolicCylinderInverseZeta ζ) := by
   change turningEuler (3 * k / 2)
-    (fun u => pcfPhi u ^ (6 * k) * (pcfOlverU k).eval (pcfInverseZeta u)) ζ = _
+    (fun u => parabolicCylinderPhi u ^ (6 * k) * (parabolicCylinderOlverU k).eval
+        (parabolicCylinderInverseZeta u)) ζ = _
   rw [turningEuler_pow_mul_eval hζ hz]
   rcases k with _ | k
-  · simp [pcfOlverPair, pcfOlverU]
-  · have h := (pcfOlverU_spec k).1
-    rw [Nat.cast_succ, h, pcfOlverR]
+  · simp [parabolicCylinderOlverPair, parabolicCylinderOlverU]
+  · have h := (parabolicCylinderOlverU_spec k).1
+    rw [Nat.cast_succ, h, parabolicCylinderOlverR]
 
 /-- Successive numerators satisfy the transformed second-order recurrence. -/
 private lemma turningNumerator_recurrence {ζ : ℝ}
@@ -354,9 +369,9 @@ private lemma turningNumerator_recurrence {ζ : ℝ}
     2 * turningEuler (3 * ((k + 1 : ℕ) : ℝ) / 2) (turningNumerator (k + 1)) ζ =
       turningEuler (3 * ((k + 1 : ℕ) : ℝ) / 2) (turningEuler (3 * k / 2) (turningNumerator k)) ζ +
         (5 / 16 - ζ ^ 2 * airyTurningPotential ζ) * turningNumerator k ζ := by
-  let t := pcfInverseZeta
-  let amplitude := pcfPhi
-  let r := (pcfOlverPair k).2
+  let t := parabolicCylinderInverseZeta
+  let amplitude := parabolicCylinderPhi
+  let r := (parabolicCylinderOlverPair k).2
   have he : turningEuler (3 * k / 2) (turningNumerator k) =ᶠ[𝓝 ζ]
       fun u => amplitude u ^ (6 * (k + 1)) * r.eval (t u) := by
     filter_upwards [Ioi_mem_nhds hζ, isOpen_ne.mem_nhds hz] with u hu hu'
@@ -370,33 +385,34 @@ private lemma turningNumerator_recurrence {ζ : ℝ}
     rw [he.deriv_eq, he.eq_of_nhds]
     rfl
   rw [turningEuler_turningNumerator hζ hz (k + 1), hh, airyTurningPotential_mul_sq hζ hz]
-  have hPair : (pcfOlverPair (k + 1)).2 =
-      C (1 / 8 : ℝ) * (C 3 * X ^ 2 + C 2) * (pcfOlverPair k).1 -
-        C (3 / 2 * (k + 1 : ℝ)) * X * (pcfOlverPair k).2 +
-        C (1 / 2 : ℝ) * (X ^ 2 - 1) * derivative (pcfOlverPair k).2 := rfl
+  have hPair : (parabolicCylinderOlverPair (k + 1)).2 =
+      C (1 / 8 : ℝ) * (C 3 * X ^ 2 + C 2) * (parabolicCylinderOlverPair k).1 -
+        C (3 / 2 * (k + 1 : ℝ)) * X * (parabolicCylinderOlverPair k).2 +
+        C (1 / 2 : ℝ) * (X ^ 2 - 1) * derivative (parabolicCylinderOlverPair k).2 := rfl
   rw [turningEuler_pow_mul_eval hζ hz, hPair]
   simp only [turningNumerator, eval_add, eval_sub, eval_mul, eval_pow, eval_X, eval_one, eval_C, r,
-    pcfOlverU, Nat.cast_add, Nat.cast_one]
+    parabolicCylinderOlverU, Nat.cast_add, Nat.cast_one]
   rw [show 6 * (k + 1 + 1) = 6 * k + 12 by omega, pow_add]
   ring
 
 /-! ### Convolution with the Airy coefficients -/
 
 /-- The leading Airy α coefficient equals one. -/
-private lemma pcfAiryAlpha_zero : pcfAiryAlpha 0 = 1 := by
-  norm_num [pcfAiryAlpha]
+private lemma parabolicCylinderAiryAlpha_zero : parabolicCylinderAiryAlpha 0 = 1 := by
+  norm_num [parabolicCylinderAiryAlpha]
 
 /-- The leading Airy β coefficient equals one. -/
-private lemma pcfAiryBeta_zero : pcfAiryBeta 0 = 1 := by
-  norm_num [pcfAiryBeta, pcfAiryAlpha_zero]
+private lemma parabolicCylinderAiryBeta_zero : parabolicCylinderAiryBeta 0 = 1 := by
+  norm_num [parabolicCylinderAiryBeta, parabolicCylinderAiryAlpha_zero]
 
 /-- The shifted factor in the Airy recurrence does not vanish. -/
 private lemma airySix_mul_ne {m : ℕ} (a : ℤ) (ha : ¬ a % 6 = 0) : (6 * (m : ℝ) + a) ≠ 0 := by
   exact_mod_cast (show (6 * (m : ℤ) + a) ≠ 0 by omega)
 
 /-- Successive α coefficients are related by a rational factor. -/
-private lemma pcfAiryAlpha_succ (m : ℕ) :
-    pcfAiryAlpha (m + 1) = ((6 * (m : ℝ) + 1) * (6 * m + 5)) / (48 * (m + 1)) * pcfAiryAlpha m := by
+private lemma parabolicCylinderAiryAlpha_succ (m : ℕ) :
+    parabolicCylinderAiryAlpha (m + 1) = ((6 * (m : ℝ) + 1) * (6 * m + 5)) / (48 * (m + 1)) *
+        parabolicCylinderAiryAlpha m := by
   let f := fun j : ℕ => 2 * (m : ℝ) + 1 + 2 * j
   let P := ∏ j ∈ Finset.range (2 * m), f j
   have hP : (∏ j ∈ Finset.range (2 * (m + 1)), f (j + 1)) * (2 * (m : ℝ) + 1) =
@@ -410,7 +426,7 @@ private lemma pcfAiryAlpha_succ (m : ℕ) :
       3 * P * (6 * m + 1) * (6 * m + 5) := by
     apply mul_right_cancel₀ (show 2 * (m : ℝ) + 1 ≠ 0 by positivity)
     linear_combination hP
-  unfold pcfAiryAlpha
+  unfold parabolicCylinderAiryAlpha
   show (∏ j ∈ Finset.range (2 * (m + 1)), (2 * ((m + 1 : ℕ) : ℝ) + 1 + 2 * j)) /
     (((m + 1).factorial : ℝ) * 144 ^ (m + 1)) = _ * (P / ((m.factorial : ℝ) * 144 ^ m))
   have hp (j : ℕ) : 2 * ((m + 1 : ℕ) : ℝ) + 1 + 2 * j = f (j + 1) := by
@@ -427,33 +443,33 @@ private lemma pcfAiryAlpha_succ (m : ℕ) :
 
 /-- First-order relation between successive α and β coefficients. -/
 private lemma airyAlpha_sub_beta_succ (m : ℕ) :
-    pcfAiryAlpha (m + 1) - pcfAiryBeta (m + 1) =
-      (1 / 4 - 3 * (m : ℝ) / 2) * pcfAiryBeta m := by
+    parabolicCylinderAiryAlpha (m + 1) - parabolicCylinderAiryBeta (m + 1) =
+      (1 / 4 - 3 * (m : ℝ) / 2) * parabolicCylinderAiryBeta m := by
   have h1 : (6 * (m : ℝ) - 1) ≠ 0 := by
     simpa [sub_eq_add_neg] using airySix_mul_ne (m := m) (-1) (by decide)
   have h5 : 6 * (m : ℝ) + 5 ≠ 0 := by positivity
-  simp only [pcfAiryBeta, pcfAiryAlpha_succ, Nat.cast_add, Nat.cast_one]
+  simp only [parabolicCylinderAiryBeta, parabolicCylinderAiryAlpha_succ, Nat.cast_add, Nat.cast_one]
   rw [show 6 * ((m : ℝ) + 1) - 1 = 6 * m + 5 by ring]
   field_simp [h1, h5]
   ring
 
 /-- Companion first-order relation between successive β and α coefficients. -/
 private lemma airyBeta_sub_alpha_succ (m : ℕ) :
-    pcfAiryBeta (m + 1) - pcfAiryAlpha (m + 1) =
-      -(1 / 4 + 3 * (m : ℝ) / 2) * pcfAiryAlpha m := by
+    parabolicCylinderAiryBeta (m + 1) - parabolicCylinderAiryAlpha (m + 1) =
+      -(1 / 4 + 3 * (m : ℝ) / 2) * parabolicCylinderAiryAlpha m := by
   have h5 : 6 * (m : ℝ) + 5 ≠ 0 := by positivity
-  simp only [pcfAiryBeta, pcfAiryAlpha_succ, Nat.cast_add, Nat.cast_one]
+  simp only [parabolicCylinderAiryBeta, parabolicCylinderAiryAlpha_succ, Nat.cast_add, Nat.cast_one]
   rw [show 6 * ((m : ℝ) + 1) - 1 = 6 * m + 5 by ring]
   field_simp [h5]
   ring
 
 /-- Weighted successor identity for the Airy α sequence. -/
 private lemma airyAlpha_succ_mul_index (m : ℕ) :
-    3 * ((m : ℝ) + 1) * pcfAiryAlpha (m + 1) =
-      (-((3 * (m : ℝ) / 2) ^ 2) - 3 * m / 2 + 5 / 16) * pcfAiryBeta m := by
+    3 * ((m : ℝ) + 1) * parabolicCylinderAiryAlpha (m + 1) =
+      (-((3 * (m : ℝ) / 2) ^ 2) - 3 * m / 2 + 5 / 16) * parabolicCylinderAiryBeta m := by
   have h1 : (6 * (m : ℝ) - 1) ≠ 0 := by
     simpa [sub_eq_add_neg] using airySix_mul_ne (m := m) (-1) (by decide)
-  simp only [pcfAiryBeta, pcfAiryAlpha_succ]
+  simp only [parabolicCylinderAiryBeta, parabolicCylinderAiryAlpha_succ]
   have h1' : -1 + (m : ℝ) * 6 ≠ 0 := by
     convert h1 using 1
     ring
@@ -464,10 +480,10 @@ private lemma airyAlpha_succ_mul_index (m : ℕ) :
 
 /-- Weighted successor identity for the Airy β sequence. -/
 private lemma airyBeta_succ_mul_index (m : ℕ) :
-    3 * ((m : ℝ) + 1) * pcfAiryBeta (m + 1) =
-      (-((3 * (m : ℝ) / 2) ^ 2) - 3 * m - 7 / 16) * pcfAiryAlpha m := by
+    3 * ((m : ℝ) + 1) * parabolicCylinderAiryBeta (m + 1) =
+      (-((3 * (m : ℝ) / 2) ^ 2) - 3 * m - 7 / 16) * parabolicCylinderAiryAlpha m := by
   have h5 : 6 * (m : ℝ) + 5 ≠ 0 := by positivity
-  simp only [pcfAiryBeta, pcfAiryAlpha_succ, Nat.cast_add, Nat.cast_one]
+  simp only [parabolicCylinderAiryBeta, parabolicCylinderAiryAlpha_succ, Nat.cast_add, Nat.cast_one]
   rw [show 6 * ((m : ℝ) + 1) - 1 = 6 * m + 5 by ring]
   field_simp [h5]
   ring
@@ -644,11 +660,13 @@ private lemma turningConvolution_recurrence {a b : ℕ → ℝ} {δ ε : ℝ}
 /-- Local recurrence for the Airy α convolution. -/
 private lemma turningConvolution_alpha_recurrence (n : ℕ) :
     ∀ᶠ ζ in 𝓝[≠] (0 : ℝ),
-      2 * turningEuler (airyIndex (n + 1)) (turningConvolution pcfAiryAlpha (n + 1)) ζ =
-        turningSecondEuler (airyIndex n) (airyIndex n + 1) (turningConvolution pcfAiryBeta n) ζ -
-          ζ ^ 2 * airyTurningPotential ζ * turningConvolution pcfAiryBeta n ζ := by
+      2 * turningEuler (airyIndex (n + 1)) (turningConvolution parabolicCylinderAiryAlpha (n + 1)) ζ
+          =
+        turningSecondEuler (airyIndex n) (airyIndex n + 1) (turningConvolution
+            parabolicCylinderAiryBeta n) ζ -
+          ζ ^ 2 * airyTurningPotential ζ * turningConvolution parabolicCylinderAiryBeta n ζ := by
   simpa only [add_zero] using turningConvolution_recurrence (δ := 0) (ε := 1)
-    (pcfAiryAlpha_zero.trans pcfAiryBeta_zero.symm)
+    (parabolicCylinderAiryAlpha_zero.trans parabolicCylinderAiryBeta_zero.symm)
     (fun m => by unfold airyIndex; rw [airyAlpha_sub_beta_succ]; ring)
     (fun m => by
       unfold airyIndex
@@ -658,12 +676,13 @@ private lemma turningConvolution_alpha_recurrence (n : ℕ) :
 /-- Local recurrence for the Airy β convolution. -/
 private lemma turningConvolution_beta_recurrence (n : ℕ) :
     ∀ᶠ ζ in 𝓝[≠] (0 : ℝ),
-      2 * turningEuler (airyIndex (n + 1)) (turningConvolution pcfAiryBeta (n + 1)) ζ =
+      2 * turningEuler (airyIndex (n + 1)) (turningConvolution parabolicCylinderAiryBeta (n + 1)) ζ
+          =
         turningSecondEuler (airyIndex n + 1 / 2) (airyIndex n + 3 / 2) (turningConvolution
-          pcfAiryAlpha n) ζ -
-          ζ ^ 2 * airyTurningPotential ζ * turningConvolution pcfAiryAlpha n ζ := by
+          parabolicCylinderAiryAlpha n) ζ -
+          ζ ^ 2 * airyTurningPotential ζ * turningConvolution parabolicCylinderAiryAlpha n ζ := by
   exact turningConvolution_recurrence (δ := 1 / 2) (ε := 3 / 2)
-    (pcfAiryBeta_zero.trans pcfAiryAlpha_zero.symm)
+    (parabolicCylinderAiryBeta_zero.trans parabolicCylinderAiryAlpha_zero.symm)
     (fun m => by unfold airyIndex; rw [airyBeta_sub_alpha_succ]; ring)
     (fun m => by
       unfold airyIndex
@@ -803,12 +822,15 @@ private lemma turningConvolution_ge_order_step {F G : ℝ → ℝ}
 
 /-- Simultaneous vanishing bounds for the α and β convolutions. -/
 private lemma turningConvolution_joint_order (s : ℕ) :
-    (↑(3 * s : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution pcfAiryBeta (2 * s)) 0 ∧
-      (↑(3 * s + 2 : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution pcfAiryAlpha (2 * s + 1)) 0 :=
+    (↑(3 * s : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution parabolicCylinderAiryBeta (2 * s)) 0 ∧
+      (↑(3 * s + 2 : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution parabolicCylinderAiryAlpha (2 *
+          s + 1)) 0 :=
         by
-  have hAB (s : ℕ) (h : (↑(3 * s : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution pcfAiryBeta (2 *
+  have hAB (s : ℕ) (h : (↑(3 * s : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution
+      parabolicCylinderAiryBeta (2 *
     s)) 0) :
-      (↑(3 * s + 2 : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution pcfAiryAlpha (2 * s + 1)) 0 :=
+      (↑(3 * s + 2 : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution parabolicCylinderAiryAlpha (2 *
+          s + 1)) 0 :=
         by
     apply turningConvolution_ge_order_step (analyticAt_turningConvolution_zero _ _)
       (analyticAt_turningConvolution_zero _ _) h le_rfl (a := airyIndex (2 * s + 1))
@@ -824,7 +846,8 @@ private lemma turningConvolution_joint_order (s : ℕ) :
   induction s with
   | zero => exact ⟨by simp, hAB 0 (by simp)⟩
   | succ s ih =>
-    have h : (↑(3 * (s + 1) : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution pcfAiryBeta (2 * (s +
+    have h : (↑(3 * (s + 1) : ℕ) : ℕ∞) ≤ analyticOrderAt (turningConvolution
+        parabolicCylinderAiryBeta (2 * (s +
       1))) 0 := by
       apply turningConvolution_ge_order_step (analyticAt_turningConvolution_zero _ _)
         (analyticAt_turningConvolution_zero _ _) ih.2 (by omega) (a := airyIndex (2 * (s + 1)))
@@ -903,7 +926,7 @@ private lemma differentiableAt_turningConvolution (a : ℕ → ℝ) (n : ℕ) {�
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) : DifferentiableAt ℝ (turningConvolution a n) ζ := by
   refine DifferentiableAt.fun_sum fun j _ => DifferentiableAt.const_mul ?_ _
   exact ((differentiableAt_phi hζ).pow _).mul
-    (((pcfOlverU (n - j)).hasDerivAt _).differentiableAt.comp ζ
+    (((parabolicCylinderOlverU (n - j)).hasDerivAt _).differentiableAt.comp ζ
       (hasDerivAt_inverseZeta_phi_sq hζ).differentiableAt)
 
 /-- Negation preserves a lower bound on vanishing order. -/
@@ -917,18 +940,22 @@ private lemma analyticOrderAt_neg_ge {f : ℝ → ℝ} (hf : AnalyticAt ℝ f 0)
 
 /-- The regularized even β convolution gives the Airy A coefficient. -/
 private lemma turningRegularizedQuotient_eq_A (s : ℕ) :
-    turningRegularizedQuotient (turningConvolution pcfAiryBeta (2 * s)) (3 * s) = pcfAiryA s := by
+    turningRegularizedQuotient (turningConvolution parabolicCylinderAiryBeta (2 * s)) (3 * s) =
+        parabolicCylinderAiryA s := by
   funext ζ
-  simp only [turningRegularizedQuotient, turningConvolution, turningNumerator, pcfAiryA, add_zero,
+  simp only [turningRegularizedQuotient, turningConvolution, turningNumerator,
+      parabolicCylinderAiryA, add_zero,
     mul_assoc]
 
 /-- The regularized negative odd α convolution gives the Airy B coefficient. -/
 private lemma turningRegularizedQuotient_eq_B (s : ℕ) :
-    turningRegularizedQuotient (fun ζ => -turningConvolution pcfAiryAlpha (2 * s + 1) ζ) (3 * s + 2)
+    turningRegularizedQuotient (fun ζ => -turningConvolution parabolicCylinderAiryAlpha (2 * s + 1)
+        ζ) (3 * s + 2)
       =
-      pcfAiryB s := by
+      parabolicCylinderAiryB s := by
   funext ζ
-  simp only [turningRegularizedQuotient, turningConvolution, turningNumerator, pcfAiryB, mul_assoc]
+  simp only [turningRegularizedQuotient, turningConvolution, turningNumerator,
+      parabolicCylinderAiryB, mul_assoc]
 
 
 /-- The regularized quotient is analytic at zero under the order bound. -/
@@ -952,7 +979,8 @@ private lemma differentiableAt_turningRegularizedQuotient {f : ℝ → ℝ} (hf 
 /-- Factor the even β convolution through the Airy A coefficient. -/
 private lemma turningConvolution_beta_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    turningConvolution pcfAiryBeta (2 * s) ζ = ζ ^ (3 * s) * pcfAiryA s ζ := by
+    turningConvolution parabolicCylinderAiryBeta (2 * s) ζ = ζ ^ (3 * s) * parabolicCylinderAiryA s
+        ζ := by
   rw [← turningRegularizedQuotient_eq_A]
   exact (turningRegularizedQuotient_mul_pow (analyticAt_turningConvolution_zero _ _)
     (turningConvolution_joint_order s).1 (differentiableAt_turningConvolution _ _
@@ -961,43 +989,49 @@ private lemma turningConvolution_beta_factor (s : ℕ) {ζ : ℝ}
 /-- Factor the odd α convolution through the Airy B coefficient. -/
 private lemma turningConvolution_alpha_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    turningConvolution pcfAiryAlpha (2 * s + 1) ζ = -(ζ ^ (3 * s + 2) * pcfAiryB s ζ) := by
+    turningConvolution parabolicCylinderAiryAlpha (2 * s + 1) ζ = -(ζ ^ (3 * s + 2) *
+        parabolicCylinderAiryB s ζ) := by
   rw [← turningRegularizedQuotient_eq_B]
-  have ha := analyticAt_turningConvolution_zero pcfAiryAlpha (2 * s + 1)
+  have ha := analyticAt_turningConvolution_zero parabolicCylinderAiryAlpha (2 * s + 1)
   have he : ζ ^ (3 * s + 2) *
-      turningRegularizedQuotient (fun u => -turningConvolution pcfAiryAlpha (2 * s + 1) u) (3 * s +
+      turningRegularizedQuotient (fun u => -turningConvolution parabolicCylinderAiryAlpha (2 * s +
+          1) u) (3 * s +
         2) ζ =
-        -turningConvolution pcfAiryAlpha (2 * s + 1) ζ :=
+        -turningConvolution parabolicCylinderAiryAlpha (2 * s + 1) ζ :=
     turningRegularizedQuotient_mul_pow ha.neg (analyticOrderAt_neg_ge ha
       (turningConvolution_joint_order s).2)
       (differentiableAt_turningConvolution _ _ hζ).continuousAt.neg
   rw [he, neg_neg]
 
 /-- The Airy A coefficients are analytic at zero. -/
-private lemma analyticAt_pcfAiryA_zero (s : ℕ) : AnalyticAt ℝ (pcfAiryA s) 0 := by
+private lemma analyticAt_parabolicCylinderAiryA_zero (s : ℕ) : AnalyticAt ℝ (parabolicCylinderAiryA
+    s) 0 := by
   rw [← turningRegularizedQuotient_eq_A]
   exact analyticAt_turningRegularizedQuotient_zero (analyticAt_turningConvolution_zero _ _)
     (turningConvolution_joint_order s).1
 
 /-- The Airy B coefficients are analytic at zero. -/
-private lemma analyticAt_pcfAiryB_zero (s : ℕ) : AnalyticAt ℝ (pcfAiryB s) 0 := by
+private lemma analyticAt_parabolicCylinderAiryB_zero (s : ℕ) : AnalyticAt ℝ (parabolicCylinderAiryB
+    s) 0 := by
   rw [← turningRegularizedQuotient_eq_B]
-  have ha := analyticAt_turningConvolution_zero pcfAiryAlpha (2 * s + 1)
+  have ha := analyticAt_turningConvolution_zero parabolicCylinderAiryAlpha (2 * s + 1)
   exact analyticAt_turningRegularizedQuotient_zero ha.neg
     (analyticOrderAt_neg_ge ha (turningConvolution_joint_order s).2)
 
 /-- The Airy A coefficients are differentiable on the turning interval. -/
-private lemma differentiableAt_pcfAiryA (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    DifferentiableAt ℝ (pcfAiryA s) ζ := by
+private lemma differentiableAt_parabolicCylinderAiryA (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 :
+    ℝ) < ζ) :
+    DifferentiableAt ℝ (parabolicCylinderAiryA s) ζ := by
   rw [← turningRegularizedQuotient_eq_A]
   exact differentiableAt_turningRegularizedQuotient (analyticAt_turningConvolution_zero _ _)
     (turningConvolution_joint_order s).1 (fun _ hu => differentiableAt_turningConvolution _ _ hu) hζ
 
 /-- The Airy B coefficients are differentiable on the turning interval. -/
-private lemma differentiableAt_pcfAiryB (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    DifferentiableAt ℝ (pcfAiryB s) ζ := by
+private lemma differentiableAt_parabolicCylinderAiryB (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 :
+    ℝ) < ζ) :
+    DifferentiableAt ℝ (parabolicCylinderAiryB s) ζ := by
   rw [← turningRegularizedQuotient_eq_B]
-  have ha := analyticAt_turningConvolution_zero pcfAiryAlpha (2 * s + 1)
+  have ha := analyticAt_turningConvolution_zero parabolicCylinderAiryAlpha (2 * s + 1)
   exact differentiableAt_turningRegularizedQuotient ha.neg
     (analyticOrderAt_neg_ge ha (turningConvolution_joint_order s).2)
     (fun _ hu => (differentiableAt_turningConvolution _ _ hu).neg) hζ
@@ -1006,28 +1040,31 @@ private lemma differentiableAt_pcfAiryB (s : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4
 
 /-- Numerator of a differentiated turning expansion. -/
 private def turningDerivativeNumerator (s : ℕ) (ζ : ℝ) : ℝ :=
-  pcfPhi ζ ^ (6 * s) * (pcfOlverV s).eval (pcfInverseZeta ζ)
+  parabolicCylinderPhi ζ ^ (6 * s) * (parabolicCylinderOlverV s).eval (parabolicCylinderInverseZeta
+      ζ)
 
 /-- The leading derivative numerator equals one. -/
 private lemma turningDerivativeNumerator_zero (ζ : ℝ) : turningDerivativeNumerator 0 ζ = 1 := by
-  simp [turningDerivativeNumerator, pcfOlverV]
+  simp [turningDerivativeNumerator, parabolicCylinderOlverV]
 
 /-- Successor formula for the differentiated numerators. -/
 private lemma turningDerivativeNumerator_succ {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) (s : ℕ) :
     turningDerivativeNumerator (s + 1) ζ = turningNumerator (s + 1) ζ -
       turningEuler (airyIndex s + 1 / 4) (turningNumerator s) ζ -
-        ζ * pcfAiryChi ζ * turningNumerator s ζ := by
+        ζ * parabolicCylinderAiryChi ζ * turningNumerator s ζ := by
   have h := turningEuler_turningNumerator hζ hz s
   have he : turningEuler (airyIndex s + 1 / 4) (turningNumerator s) ζ =
       turningEuler (airyIndex s) (turningNumerator s) ζ - turningNumerator s ζ / 4 := by
     unfold turningEuler
     ring
-  have hχ : ζ * pcfAiryChi ζ = (1 - 2 * pcfInverseZeta ζ * pcfPhi ζ ^ 6) / 4 := by
-    rw [pcfAiryChi_formula hζ hz]
+  have hχ : ζ * parabolicCylinderAiryChi ζ = (1 - 2 * parabolicCylinderInverseZeta ζ *
+      parabolicCylinderPhi ζ ^ 6) / 4 := by
+    rw [parabolicCylinderAiryChi_formula hζ hz]
     field_simp
   rw [he, airyIndex, h, hχ]
-  simp only [turningDerivativeNumerator, turningNumerator, pcfOlverV, Nat.add_one_ne_zero,
+  simp only [turningDerivativeNumerator, turningNumerator, parabolicCylinderOlverV,
+      Nat.add_one_ne_zero,
     ↓reduceIte, Nat.add_sub_cancel, eval_sub, eval_add, eval_mul, eval_C, eval_X]
   rw [show 6 * (s + 1) = 6 * s + 6 by omega, pow_add]
   ring
@@ -1043,7 +1080,7 @@ private lemma turningDerivativeConvolution_relation {a b : ℕ → ℝ} {δ : �
     (n : ℕ) {ζ : ℝ} (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
     turningDerivativeConvolution a (n + 1) ζ = turningConvolution b (n + 1) ζ -
       turningEuler (airyIndex n + δ) (turningConvolution a n) ζ -
-      ζ * pcfAiryChi ζ * turningConvolution a n ζ := by
+      ζ * parabolicCylinderAiryChi ζ * turningConvolution a n ζ := by
   let p := fun s => turningNumerator s ζ
   let q := fun s => turningDerivativeNumerator s ζ
   let c := airyIndex n + δ
@@ -1068,7 +1105,8 @@ private lemma turningDerivativeConvolution_relation {a b : ℕ → ℝ} {δ : �
     exact Finset.sum_congr rfl fun j _ => by simp only [p, q, mul_sub]
   have hterm (j : ℕ) (hj : j ∈ Finset.range (n + 1)) :
       a j * (q (n + 1 - j) - p (n + 1 - j)) + (a (j + 1) - b (j + 1)) * p (n - j) =
-        -(a j * turningEuler c (turningNumerator (n - j)) ζ) - ζ * pcfAiryChi ζ * (a j * p (n - j))
+        -(a j * turningEuler c (turningNumerator (n - j)) ζ) - ζ * parabolicCylinderAiryChi ζ * (a j
+            * p (n - j))
           := by
     have hj' : j ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
     have hI : airyIndex n = airyIndex (n - j) + airyIndex j := by
@@ -1078,7 +1116,7 @@ private lemma turningDerivativeConvolution_relation {a b : ℕ → ℝ} {δ : �
     rw [hN]
     have hq : q (n - j + 1) = p (n - j + 1) -
         turningEuler (airyIndex (n - j) + 1 / 4) (turningNumerator (n - j)) ζ -
-        ζ * pcfAiryChi ζ * p (n - j) := turningDerivativeNumerator_succ hζ hz _
+        ζ * parabolicCylinderAiryChi ζ * p (n - j) := turningDerivativeNumerator_succ hζ hz _
     rw [hDiff, hq]
     unfold turningEuler
     dsimp only [c, p]
@@ -1088,7 +1126,7 @@ private lemma turningDerivativeConvolution_relation {a b : ℕ → ℝ} {δ : �
     (fun j => differentiableAt_turningNumerator hζ j)]
   have he : turningDerivativeConvolution a (n + 1) ζ - turningConvolution b (n + 1) ζ =
       -(∑ j ∈ Finset.range (n + 1), a j * turningEuler c (turningNumerator (n - j)) ζ) -
-        ζ * pcfAiryChi ζ * turningConvolution a n ζ := by
+        ζ * parabolicCylinderAiryChi ζ * turningConvolution a n ζ := by
     unfold turningConvolution at *
     calc
       _ = ∑ j ∈ Finset.range (n + 1), (a j * (q (n + 1 - j) - p (n + 1 - j)) +
@@ -1103,12 +1141,13 @@ private lemma turningDerivativeConvolution_relation {a b : ℕ → ℝ} {δ : �
 /-- Euler differentiation of the even β convolution. -/
 private lemma turningEuler_convolution_beta (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    turningEuler (3 * s) (turningConvolution pcfAiryBeta (2 * s)) ζ =
-      ζ ^ (3 * s + 1) * deriv (pcfAiryA s) ζ := by
-  have he : turningConvolution pcfAiryBeta (2 * s) =ᶠ[𝓝 ζ] fun u => u ^ (3 * s) * pcfAiryA s u := by
+    turningEuler (3 * s) (turningConvolution parabolicCylinderAiryBeta (2 * s)) ζ =
+      ζ ^ (3 * s + 1) * deriv (parabolicCylinderAiryA s) ζ := by
+  have he : turningConvolution parabolicCylinderAiryBeta (2 * s) =ᶠ[𝓝 ζ] fun u => u ^ (3 * s) *
+      parabolicCylinderAiryA s u := by
     filter_upwards [Ioi_mem_nhds hζ] with u hu
     exact turningConvolution_beta_factor s hu
-  have hD := differentiableAt_pcfAiryA s hζ
+  have hD := differentiableAt_parabolicCylinderAiryA s hζ
   have hI : ((3 * s : ℕ) : ℝ) = 3 * s := by push_cast; ring
   rw [turningEuler_congr he, ← hI, turningEuler_pow_mul _ _ hD, sub_self, zero_mul, zero_add,
     pow_succ]
@@ -1117,32 +1156,34 @@ private lemma turningEuler_convolution_beta (s : ℕ) {ζ : ℝ}
 /-- Euler differentiation of the odd α convolution. -/
 private lemma turningEuler_convolution_alpha (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    turningEuler (3 * s + 2) (turningConvolution pcfAiryAlpha (2 * s + 1)) ζ =
-      -(ζ ^ (3 * s + 3) * deriv (pcfAiryB s) ζ) := by
-  have he : turningConvolution pcfAiryAlpha (2 * s + 1) =ᶠ[𝓝 ζ] fun u =>
-      u ^ (3 * s + 2) * (-pcfAiryB s u) := by
+    turningEuler (3 * s + 2) (turningConvolution parabolicCylinderAiryAlpha (2 * s + 1)) ζ =
+      -(ζ ^ (3 * s + 3) * deriv (parabolicCylinderAiryB s) ζ) := by
+  have he : turningConvolution parabolicCylinderAiryAlpha (2 * s + 1) =ᶠ[𝓝 ζ] fun u =>
+      u ^ (3 * s + 2) * (-parabolicCylinderAiryB s u) := by
     filter_upwards [Ioi_mem_nhds hζ] with u hu
     rw [turningConvolution_alpha_factor s hu, mul_neg]
-  have hD : DifferentiableAt ℝ (fun u => -pcfAiryB s u) ζ :=
-    (differentiableAt_pcfAiryB s hζ).neg
+  have hD : DifferentiableAt ℝ (fun u => -parabolicCylinderAiryB s u) ζ :=
+    (differentiableAt_parabolicCylinderAiryB s hζ).neg
   have hI : ((3 * s + 2 : ℕ) : ℝ) = 3 * s + 2 := by push_cast; ring
   rw [turningEuler_congr he, ← hI, turningEuler_pow_mul _ _ hD, sub_self, zero_mul, zero_add]
-  have hB : HasDerivAt (fun u => -pcfAiryB s u) (-deriv (pcfAiryB s) ζ) ζ :=
-    ((differentiableAt_pcfAiryB s hζ).hasDerivAt.neg).congr_of_eventuallyEq
+  have hB : HasDerivAt (fun u => -parabolicCylinderAiryB s u) (-deriv (parabolicCylinderAiryB s) ζ)
+      ζ :=
+    ((differentiableAt_parabolicCylinderAiryB s hζ).hasDerivAt.neg).congr_of_eventuallyEq
       (Eventually.of_forall fun _ => rfl)
   rw [hB.deriv]
-  change _ = -(ζ ^ ((3 * s + 2) + 1) * deriv (pcfAiryB s) ζ)
+  change _ = -(ζ ^ ((3 * s + 2) + 1) * deriv (parabolicCylinderAiryB s) ζ)
   rw [pow_succ]
   ring
 
 /-- Factor the odd β derivative convolution through the Airy C coefficient. -/
 private lemma turningDerivativeConvolution_beta_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
-    -turningDerivativeConvolution pcfAiryBeta (2 * s + 1) ζ =
-      ζ ^ (3 * s + 1) * (pcfAiryChi ζ * pcfAiryA s ζ + deriv (pcfAiryA s) ζ + ζ * pcfAiryB s ζ) :=
+    -turningDerivativeConvolution parabolicCylinderAiryBeta (2 * s + 1) ζ =
+      ζ ^ (3 * s + 1) * (parabolicCylinderAiryChi ζ * parabolicCylinderAiryA s ζ + deriv
+          (parabolicCylinderAiryA s) ζ + ζ * parabolicCylinderAiryB s ζ) :=
         by
   have h := turningDerivativeConvolution_relation (δ := 0)
-    (pcfAiryBeta_zero.trans pcfAiryAlpha_zero.symm)
+    (parabolicCylinderAiryBeta_zero.trans parabolicCylinderAiryAlpha_zero.symm)
     (fun j => by
       unfold airyIndex
       linear_combination -(airyAlpha_sub_beta_succ j)) (2 * s) hζ hz
@@ -1154,11 +1195,12 @@ private lemma turningDerivativeConvolution_beta_factor (s : ℕ) {ζ : ℝ}
 /-- Factor the even α derivative convolution through the Airy D coefficient. -/
 private lemma turningDerivativeConvolution_alpha_factor (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) (hz : ζ ≠ 0) :
-    turningDerivativeConvolution pcfAiryAlpha (2 * (s + 1)) ζ =
+    turningDerivativeConvolution parabolicCylinderAiryAlpha (2 * (s + 1)) ζ =
       ζ ^ (3 * (s + 1)) *
-        (pcfAiryA (s + 1) ζ + pcfAiryChi ζ * pcfAiryB s ζ + deriv (pcfAiryB s) ζ) := by
+        (parabolicCylinderAiryA (s + 1) ζ + parabolicCylinderAiryChi ζ * parabolicCylinderAiryB s ζ
+            + deriv (parabolicCylinderAiryB s) ζ) := by
   have h := turningDerivativeConvolution_relation (δ := 1 / 2)
-    (pcfAiryAlpha_zero.trans pcfAiryBeta_zero.symm)
+    (parabolicCylinderAiryAlpha_zero.trans parabolicCylinderAiryBeta_zero.symm)
     (fun j => by
       unfold airyIndex
       linear_combination -(airyBeta_sub_alpha_succ j)) (2 * s + 1) hζ hz
@@ -1177,7 +1219,7 @@ private lemma continuousAt_turningDerivativeConvolution (a : ℕ → ℝ) (n : �
   have hd : DifferentiableAt ℝ (turningDerivativeConvolution a n) ζ := by
     refine DifferentiableAt.fun_sum fun j _ => DifferentiableAt.const_mul ?_ _
     exact ((differentiableAt_phi hζ).pow _).mul
-      (((pcfOlverV (n - j)).hasDerivAt _).differentiableAt.comp ζ
+      (((parabolicCylinderOlverV (n - j)).hasDerivAt _).differentiableAt.comp ζ
         (hasDerivAt_inverseZeta_phi_sq hζ).differentiableAt)
   exact hd.continuousAt
 
@@ -1201,30 +1243,34 @@ private lemma tendsto_rawCoefficient_of_factor {F H : ℝ → ℝ} {k : ℕ} {ζ
 /-- The normalized odd derivative convolution tends to C. -/
 private lemma tendsto_turningDerivativeConvolution_C (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    Tendsto (fun u => -turningDerivativeConvolution pcfAiryBeta (2 * s + 1) u / u ^ (3 * s + 1))
-      (𝓝[≠] ζ) (𝓝 (pcfAiryChi ζ * pcfAiryA s ζ + deriv (pcfAiryA s) ζ + ζ * pcfAiryB s ζ)) := by
+    Tendsto (fun u => -turningDerivativeConvolution parabolicCylinderAiryBeta (2 * s + 1) u / u ^ (3
+        * s + 1))
+      (𝓝[≠] ζ) (𝓝 (parabolicCylinderAiryChi ζ * parabolicCylinderAiryA s ζ + deriv
+          (parabolicCylinderAiryA s) ζ + ζ * parabolicCylinderAiryB s ζ)) := by
   refine tendsto_rawCoefficient_of_factor hζ (continuousAt_turningDerivativeConvolution _ _ hζ).neg
     ?_
     (fun u hu hu0 => turningDerivativeConvolution_beta_factor s hu hu0)
-  have hχ : AnalyticAt ℝ pcfAiryChi 0 :=
-    analyticAt_phi_zero.deriv.div analyticAt_phi_zero (pcfPhi_pos
+  have hχ : AnalyticAt ℝ parabolicCylinderAiryChi 0 :=
+    analyticAt_phi_zero.deriv.div analyticAt_phi_zero (parabolicCylinderPhi_pos
       cylinderTurningPoint_left_lt_zero).ne'
-  have hA := analyticAt_pcfAiryA_zero s
-  have hB := analyticAt_pcfAiryB_zero s
+  have hA := analyticAt_parabolicCylinderAiryA_zero s
+  have hB := analyticAt_parabolicCylinderAiryB_zero s
   exact (((hχ.mul hA).add hA.deriv).add (analyticAt_id.mul hB)).continuousAt
 
 /-- The normalized even derivative convolution tends to D. -/
 private lemma tendsto_turningDerivativeConvolution_D (s : ℕ) {ζ : ℝ}
     (hζ : -(3 * π / 4) ^ (2 / 3 : ℝ) < ζ) :
-    Tendsto (fun u => turningDerivativeConvolution pcfAiryAlpha (2 * (s + 1)) u / u ^ (3 * (s + 1)))
-      (𝓝[≠] ζ) (𝓝 (pcfAiryA (s + 1) ζ + pcfAiryChi ζ * pcfAiryB s ζ + deriv (pcfAiryB s) ζ)) := by
+    Tendsto (fun u => turningDerivativeConvolution parabolicCylinderAiryAlpha (2 * (s + 1)) u / u ^
+        (3 * (s + 1)))
+      (𝓝[≠] ζ) (𝓝 (parabolicCylinderAiryA (s + 1) ζ + parabolicCylinderAiryChi ζ *
+          parabolicCylinderAiryB s ζ + deriv (parabolicCylinderAiryB s) ζ)) := by
   refine tendsto_rawCoefficient_of_factor hζ (continuousAt_turningDerivativeConvolution _ _ hζ) ?_
     (fun u hu hu0 => turningDerivativeConvolution_alpha_factor s hu hu0)
-  have hχ : AnalyticAt ℝ pcfAiryChi 0 :=
-    analyticAt_phi_zero.deriv.div analyticAt_phi_zero (pcfPhi_pos
+  have hχ : AnalyticAt ℝ parabolicCylinderAiryChi 0 :=
+    analyticAt_phi_zero.deriv.div analyticAt_phi_zero (parabolicCylinderPhi_pos
       cylinderTurningPoint_left_lt_zero).ne'
-  have hA := analyticAt_pcfAiryA_zero (s + 1)
-  have hB := analyticAt_pcfAiryB_zero s
+  have hA := analyticAt_parabolicCylinderAiryA_zero (s + 1)
+  have hB := analyticAt_parabolicCylinderAiryB_zero s
   exact ((hA.add (hχ.mul hB)).add hB.deriv).continuousAt
 
 end CylinderTurningPoint
@@ -1235,12 +1281,14 @@ open CylinderTurningPoint
 ∑_{m=0}^{2s} βₘ amplitude(u)^{6(2s-m)} u_{2s-m}(t(u))` (the limit exists).
 -/
 @[dlmf 12.10.E42]
-theorem pcfAiryA_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
+theorem parabolicCylinderAiryA_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
     Tendsto (fun u : ℝ =>
         (∑ m ∈ Finset.range (2*s+1),
-        pcfAiryBeta m*(pcfPhi u)^(6*(2*s-m))*(pcfOlverU (2*s-m)).eval (pcfInverseZeta u))/u^(3*s+0))
-        (𝓝[≠] ζ) (𝓝 (pcfAiryA s ζ)) := by
-  have h := tendsto_turningRegularizedQuotient (analyticAt_turningConvolution_zero pcfAiryBeta (2 *
+        parabolicCylinderAiryBeta m*(parabolicCylinderPhi u)^(6*(2*s-m))*(parabolicCylinderOlverU
+            (2*s-m)).eval (parabolicCylinderInverseZeta u))/u^(3*s+0))
+        (𝓝[≠] ζ) (𝓝 (parabolicCylinderAiryA s ζ)) := by
+  have h := tendsto_turningRegularizedQuotient (analyticAt_turningConvolution_zero
+      parabolicCylinderAiryBeta (2 *
     s))
     (turningConvolution_joint_order s).1 (differentiableAt_turningConvolution _ _ hζ).continuousAt
   simpa only [turningRegularizedQuotient_eq_A, turningConvolution, turningNumerator, add_zero,
@@ -1249,15 +1297,19 @@ theorem pcfAiryA_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
 /-- DLMF 12.10.42: for `ζ > -(3π/4)^{2/3}`, `Bₛ(ζ)` is the limit as `u → ζ`, `u ≠ ζ`, of `-u^{-3s-2}
 ∑_{m=0}^{2s+1} αₘ amplitude(u)^{6(2s+1-m)} u_{2s+1-m}(t(u))`. -/
 @[dlmf 12.10.E42]
-theorem pcfAiryB_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
+theorem parabolicCylinderAiryB_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
     Tendsto (fun u : ℝ =>
         -(∑ m ∈ Finset.range (2*s+1+1),
-        pcfAiryAlpha m*(pcfPhi u)^(6*(2*s+1-m))*(pcfOlverU (2*s+1-m)).eval
-        (pcfInverseZeta u))/u^(3*s+2)) (𝓝[≠] ζ) (𝓝 (pcfAiryB s ζ)) := by
-  have ha := analyticAt_turningConvolution_zero pcfAiryAlpha (2 * s + 1)
-  have hc := (differentiableAt_turningConvolution pcfAiryAlpha (2 * s + 1) hζ).continuousAt
-  have h : Tendsto (fun u => -turningConvolution pcfAiryAlpha (2 * s + 1) u / u ^ (3 * s + 2))
-      (𝓝[≠] ζ) (𝓝 (turningRegularizedQuotient (fun u => -turningConvolution pcfAiryAlpha (2 * s + 1)
+        parabolicCylinderAiryAlpha m*(parabolicCylinderPhi u)^(6*(2*s+1-m))*(parabolicCylinderOlverU
+            (2*s+1-m)).eval
+        (parabolicCylinderInverseZeta u))/u^(3*s+2)) (𝓝[≠] ζ) (𝓝 (parabolicCylinderAiryB s ζ)) := by
+  have ha := analyticAt_turningConvolution_zero parabolicCylinderAiryAlpha (2 * s + 1)
+  have hc := (differentiableAt_turningConvolution parabolicCylinderAiryAlpha (2 * s + 1)
+      hζ).continuousAt
+  have h : Tendsto (fun u => -turningConvolution parabolicCylinderAiryAlpha (2 * s + 1) u / u ^ (3 *
+      s + 2))
+      (𝓝[≠] ζ) (𝓝 (turningRegularizedQuotient (fun u => -turningConvolution
+          parabolicCylinderAiryAlpha (2 * s + 1)
         u)
         (3 * s + 2) ζ)) := tendsto_turningRegularizedQuotient ha.neg
     (analyticOrderAt_neg_ge ha (turningConvolution_joint_order s).2) hc.neg
@@ -1267,39 +1319,46 @@ theorem pcfAiryB_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
 /-- DLMF 12.10.46: for `ζ > -(3π/4)^{2/3}`, `Cₛ(ζ)` is the limit as `u → ζ`, `u ≠ ζ`, of `-u^{-3s-1}
 ∑_{m=0}^{2s+1} βₘ amplitude(u)^{6(2s+1-m)} v_{2s+1-m}(t(u))`. -/
 @[dlmf 12.10.E46]
-theorem pcfAiryC_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
+theorem parabolicCylinderAiryC_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
     Tendsto (fun u : ℝ =>
         -(∑ m ∈ Finset.range (2*s+1+1),
-        pcfAiryBeta m*(pcfPhi u)^(6*(2*s+1-m))*(pcfOlverV (2*s+1-m)).eval
-        (pcfInverseZeta u))/u^(3*s+1)) (𝓝[≠] ζ) (𝓝 (pcfAiryC s ζ)) := by
+        parabolicCylinderAiryBeta m*(parabolicCylinderPhi u)^(6*(2*s+1-m))*(parabolicCylinderOlverV
+            (2*s+1-m)).eval
+        (parabolicCylinderInverseZeta u))/u^(3*s+1)) (𝓝[≠] ζ) (𝓝 (parabolicCylinderAiryC s ζ)) := by
   have h := tendsto_turningDerivativeConvolution_C s hζ
-  have he : pcfAiryC s ζ = pcfAiryChi ζ * pcfAiryA s ζ + deriv (pcfAiryA s) ζ + ζ * pcfAiryB s ζ :=
+  have he : parabolicCylinderAiryC s ζ = parabolicCylinderAiryChi ζ * parabolicCylinderAiryA s ζ +
+      deriv (parabolicCylinderAiryA s) ζ + ζ * parabolicCylinderAiryB s ζ :=
     by
-    simpa only [pcfAiryC, turningDerivativeConvolution, turningDerivativeNumerator, mul_assoc] using
+    simpa only [parabolicCylinderAiryC, turningDerivativeConvolution, turningDerivativeNumerator,
+        mul_assoc] using
       h.limUnder_eq
   simpa only [he, turningDerivativeConvolution, turningDerivativeNumerator, mul_assoc] using h
 
 /-- DLMF 12.10.46: for `ζ > -(3π/4)^{2/3}`, `Dₛ(ζ)` is the limit as `u → ζ`, `u ≠ ζ`, of `u^{-3s}
 ∑_{m=0}^{2s} αₘ amplitude(u)^{6(2s-m)} v_{2s-m}(t(u))`. -/
 @[dlmf 12.10.E46]
-theorem pcfAiryD_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
+theorem parabolicCylinderAiryD_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
     Tendsto (fun u : ℝ =>
         (∑ m ∈ Finset.range (2*s+1),
-        pcfAiryAlpha m*(pcfPhi u)^(6*(2*s-m))*(pcfOlverV (2*s-m)).eval
-        (pcfInverseZeta u))/u^(3*s+0)) (𝓝[≠] ζ) (𝓝 (pcfAiryD s ζ)) := by
+        parabolicCylinderAiryAlpha m*(parabolicCylinderPhi u)^(6*(2*s-m))*(parabolicCylinderOlverV
+            (2*s-m)).eval
+        (parabolicCylinderInverseZeta u))/u^(3*s+0)) (𝓝[≠] ζ) (𝓝 (parabolicCylinderAiryD s ζ)) := by
   cases s with
   | zero =>
     have he (u : ℝ) : (∑ m ∈ Finset.range (2 * 0 + 1),
-        pcfAiryAlpha m * pcfPhi u ^ (6 * (2 * 0 - m)) * (pcfOlverV (2 * 0 - m)).eval (pcfInverseZeta
+        parabolicCylinderAiryAlpha m * parabolicCylinderPhi u ^ (6 * (2 * 0 - m)) *
+            (parabolicCylinderOlverV (2 * 0 - m)).eval (parabolicCylinderInverseZeta
           u)) /
-          u ^ (3 * 0 + 0) = 1 := by simp [pcfAiryAlpha_zero, pcfOlverV]
+          u ^ (3 * 0 + 0) = 1 := by simp [parabolicCylinderAiryAlpha_zero, parabolicCylinderOlverV]
     have ht : Tendsto (fun _ : ℝ => (1 : ℝ)) (𝓝[≠] ζ) (𝓝 1) := tendsto_const_nhds
-    simpa only [he, pcfAiryD, ht.limUnder_eq] using ht
+    simpa only [he, parabolicCylinderAiryD, ht.limUnder_eq] using ht
   | succ s =>
     have h := tendsto_turningDerivativeConvolution_D s hζ
-    have he : pcfAiryD (s + 1) ζ = pcfAiryA (s + 1) ζ + pcfAiryChi ζ * pcfAiryB s ζ + deriv
-      (pcfAiryB s) ζ := by
-      simpa only [pcfAiryD, turningDerivativeConvolution, turningDerivativeNumerator, add_zero,
+    have he : parabolicCylinderAiryD (s + 1) ζ = parabolicCylinderAiryA (s + 1) ζ +
+        parabolicCylinderAiryChi ζ * parabolicCylinderAiryB s ζ + deriv
+      (parabolicCylinderAiryB s) ζ := by
+      simpa only [parabolicCylinderAiryD, turningDerivativeConvolution, turningDerivativeNumerator,
+          add_zero,
         mul_assoc]
         using h.limUnder_eq
     simpa only [he, turningDerivativeConvolution, turningDerivativeNumerator, add_zero, mul_assoc]
@@ -1308,14 +1367,18 @@ theorem pcfAiryD_limit (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
 /-- DLMF 12.10.44: `Cₛ(ζ) = χ(ζ) Aₛ(ζ) + Aₛ'(ζ) + ζ Bₛ(ζ)` and `D_{s+1}(ζ) = A_{s+1}(ζ) + χ(ζ) Bₛ(ζ)
 + Bₛ'(ζ)`, for `ζ > -(3π/4)^{2/3}`. -/
 @[dlmf 12.10.E44]
-theorem pcfAiryCD_derivative (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
-    pcfAiryC s ζ=pcfAiryChi ζ*pcfAiryA s ζ+deriv (pcfAiryA s) ζ+ζ*pcfAiryB s ζ ∧
-        pcfAiryD (s+1) ζ=pcfAiryA (s+1) ζ+pcfAiryChi ζ*pcfAiryB s ζ+deriv (pcfAiryB s) ζ := by
+theorem parabolicCylinderAiryCD_derivative (s : ℕ) {ζ : ℝ} (hζ : -(3*π/4)^(2/3:ℝ) < ζ) :
+    parabolicCylinderAiryC s ζ=parabolicCylinderAiryChi ζ*parabolicCylinderAiryA s ζ+deriv
+        (parabolicCylinderAiryA s) ζ+ζ*parabolicCylinderAiryB s ζ ∧
+        parabolicCylinderAiryD (s+1) ζ=parabolicCylinderAiryA (s+1) ζ+parabolicCylinderAiryChi
+            ζ*parabolicCylinderAiryB s ζ+deriv (parabolicCylinderAiryB s) ζ := by
   have hC := (tendsto_turningDerivativeConvolution_C s hζ).limUnder_eq
   have hD := (tendsto_turningDerivativeConvolution_D s hζ).limUnder_eq
-  exact ⟨by simpa only [pcfAiryC, turningDerivativeConvolution, turningDerivativeNumerator,
+  exact ⟨by simpa only [parabolicCylinderAiryC, turningDerivativeConvolution,
+    turningDerivativeNumerator,
     mul_assoc] using hC,
-    by simpa only [pcfAiryD, turningDerivativeConvolution, turningDerivativeNumerator, add_zero,
+    by simpa only [parabolicCylinderAiryD, turningDerivativeConvolution, turningDerivativeNumerator,
+        add_zero,
       mul_assoc] using hD⟩
 
 end DLMF.Confluent

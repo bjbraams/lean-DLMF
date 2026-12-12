@@ -190,7 +190,7 @@ theorem bilateral_two_sum {a b c q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (ha : a
 /-- A term of the very-well-poised `₆φ₅` series in the parameter `a`, multiplied by the
 lower-parameter products; it is continuous at `a = 1`. -/
 private noncomputable def threeClearedTerm (b c d q a : ℂ) (k : ℕ) : ℂ :=
-  DLMF.Bailey.unitD a q k * qPochhammer b q k * qPochhammer c q k * qPochhammer d q k *
+  DLMF.QSeries.Bailey.unitD a q k * qPochhammer b q k * qPochhammer c q k * qPochhammer d q k *
     qPochhammerInf (a*q/b*q^k) q * qPochhammerInf (a*q/c*q^k) q * qPochhammerInf (a*q/d*q^k) q /
     qPochhammer q q k * (a*q/(b*c*d))^k
 
@@ -242,10 +242,10 @@ private lemma threeCleared_bound {b c d q : ℂ} (hq : ‖q‖ < 1) (hb : b ≠ 
     have := norm_le_norm_add_norm_sub' a 1
     rw [hR₁, ← norm_one (α := ℂ)]; linarith [norm_sub_rev a 1]
   have hqa : ‖q‖ * ‖a‖ ≤ ‖q‖ * R₁ := mul_le_mul_of_nonneg_left ha' (norm_nonneg q)
-  have hU : ‖DLMF.Bailey.unitD a q k‖ ≤ E * (1 + R₁) := by
+  have hU : ‖DLMF.QSeries.Bailey.unitD a q k‖ ≤ E * (1 + R₁) := by
     rcases k with _ | k
-    · simp only [DLMF.Bailey.unitD, norm_one]; nlinarith
-    · simp only [DLMF.Bailey.unitD, norm_mul]
+    · simp only [DLMF.QSeries.Bailey.unitD, norm_one]; nlinarith
+    · simp only [DLMF.QSeries.Bailey.unitD, norm_mul]
       have h1 : ‖qPochhammer (a*q) q k‖ ≤ E := hEP _ (by rw [norm_mul]; linarith) k
       have h2 : ‖1 - a*q^(2*(k+1))‖ ≤ 1 + R₁ := by
         refine (norm_sub_le _ _).trans ?_
@@ -266,7 +266,7 @@ private lemma threeCleared_bound {b c d q : ℂ} (hq : ‖q‖ < 1) (hb : b ≠ 
   have a8 : ‖a*q/d*q^k‖ ≤ Y := by linarith [hsq d hd0]
   have hz' : ‖a*q/(b*c*d)‖ ≤ ρ := by
     rw [norm_div, norm_mul, hρ, mul_comm ‖a‖]; gcongr
-  have hform : threeClearedTerm b c d q a k = DLMF.Bailey.unitD a q k * qPochhammer b q k *
+  have hform : threeClearedTerm b c d q a k = DLMF.QSeries.Bailey.unitD a q k * qPochhammer b q k *
       qPochhammer c q k * qPochhammer d q k * qPochhammerInf (a*q/b*q^k) q *
       qPochhammerInf (a*q/c*q^k) q * qPochhammerInf (a*q/d*q^k) q *
       (qPochhammer q q k)⁻¹ * (a*q/(b*c*d))^k := by
@@ -318,12 +318,12 @@ private lemma threeClearedTerm_one {b c d q : ℂ} (hq : ‖q‖ < 1) (k : ℕ)
     qPochhammerInf_mul_qPochhammer hq k (a := q/d)]
   simp only [qPochhammerList, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
   rcases k with _ | k
-  · simp [DLMF.Bailey.unitD, qPochhammer_zero]
+  · simp [DLMF.QSeries.Bailey.unitD, qPochhammer_zero]
   · have h4 := qPochhammer_self_ne_zero hq k
     have h5 : 1 - q*q^k ≠ 0 := by
       have := qPochhammer_self_ne_zero hq (k+1)
       rw [qPochhammer_succ] at this; exact right_ne_zero_of_mul this
-    simp only [DLMF.Bailey.unitD, one_mul, Nat.succ_ne_zero, ite_false, qPochhammer_succ q q k]
+    simp only [DLMF.QSeries.Bailey.unitD, one_mul, Nat.succ_ne_zero, ite_false, qPochhammer_succ q q k]
     generalize qPochhammer (q/b) q (k+1) = X1 at h1 ⊢
     generalize qPochhammer (q/c) q (k+1) = X2 at h2 ⊢
     generalize qPochhammer (q/d) q (k+1) = X3 at h3 ⊢
@@ -380,10 +380,10 @@ theorem bilateral_three_sum {b c d q : ℂ} (hq0 : q≠0) (hq : ‖q‖<1) (hz :
     refine (continuousOn_tsum (fun k => Continuous.continuousOn ?_)
       ((summable_geometric_of_lt_one hρ0 hρ1).mul_left M)
       (fun k a ha => hbound a ha k)).continuousAt (Metric.closedBall_mem_nhds 1 hδ)
-    have hU : Continuous fun a => DLMF.Bailey.unitD a q k := by
+    have hU : Continuous fun a => DLMF.QSeries.Bailey.unitD a q k := by
       rcases k with _ | k
-      · simp only [DLMF.Bailey.unitD]; exact continuous_const
-      · simp only [DLMF.Bailey.unitD]
+      · simp only [DLMF.QSeries.Bailey.unitD]; exact continuous_const
+      · simp only [DLMF.QSeries.Bailey.unitD]
         exact ((continuous_qPochhammer q k).comp (continuous_id.mul continuous_const)).mul
           (by fun_prop)
     unfold threeClearedTerm

@@ -790,15 +790,7 @@ theorem inceC_spec_of_eigen {p : ℕ} {ξ : ℝ}
       ∃ F : inceFrequencies p → ℂ → ℂ,
         ∀ k, IsInceCosPoly p (F k) ∧ (∃ z, F k z ≠ 0) ∧ IsInceSolution ξ (η k) p (F k))
     {m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) :
-    IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-      IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-      zerosIco (fun z => inceC p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-      0 < (inceC p m 0 ξ).re ∧
-      (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ) := by
+    IsInceCosSpec p m ξ := by
   obtain ⟨η, hη, F, hF⟩ := hE
   refine inceC_spec_of_exists (fun m hm hpm => cos_exists_of_count η hη F hF
     (fun _ _ hc hne hs => hc.zerosIco_mem hs hne)
@@ -816,15 +808,7 @@ theorem inceS_spec_of_eigen {p : ℕ} {ξ : ℝ}
       ∃ F : ((inceFrequencies p).filter (fun k => 1 ≤ k)) → ℂ → ℂ,
         ∀ k, IsInceSinPoly p (F k) ∧ (∃ z, F k z ≠ 0) ∧ IsInceSolution ξ (η k) p (F k))
     {m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ p) (hpm : m % 2 = p % 2) :
-    IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-      IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-      zerosIco (fun z => inceS p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-      0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-      (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ) := by
+    IsInceSinSpec p m ξ := by
   obtain ⟨η, hη, F, hF⟩ := hE
   exact inceS_spec_of_exists (fun m hm1 hm hpm => sin_exists_of_count η hη F hF hm1 hm hpm)
     hm1 hm hpm

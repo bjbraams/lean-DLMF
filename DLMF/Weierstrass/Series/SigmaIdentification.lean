@@ -125,7 +125,7 @@ private theorem ordinaryEuler_expandedEvaluation (g₂ g₃ : ℂ) (f : Series) 
 
 /-- Remove the pole by extending zζ(z) through zero. -/
 private def regularZeta (L : PeriodPair) (z : ℂ) : ℂ :=
-  1 + z * (weierstrassZeta L z - 1 / z)
+  1 + z * (L.weierstrassZeta z - 1 / z)
 
 /-- Regularized zeta has no odd terms. -/
 private theorem coeff_expandedZeta_odd (L : PeriodPair) {n : ℕ} (hn : ¬2 ∣ n) :
@@ -171,7 +171,7 @@ private theorem hasSum_expandedZeta (L : PeriodPair) {z : ℂ}
     · have h₀ : n ≠ 0 := fun h => h₂ (h ▸ dvd_zero 2)
       simp [f, coeff_expandedZeta_odd L h₂, h₀]
   have ht := (Function.Injective.hasSum_iff (f := f) hi hi0).mp
-    (show HasSum (f ∘ i) (z * (weierstrassZeta L z - 1 / z)) by
+    (show HasSum (f ∘ i) (z * (L.weierstrassZeta z - 1 / z)) by
       convert (weierstrassZeta_laurent L hz).mul_left z using 1
       funext n
       have h : i n ≠ 0 := by dsimp [i]; omega
@@ -179,7 +179,7 @@ private theorem hasSum_expandedZeta (L : PeriodPair) {z : ℂ}
       conv_lhs => rw [show 2 * (n + 2) = 2 * (n + 2) - 1 + 1 by omega, pow_succ]
       push_cast
       ring)
-  change HasSum _ (1 + z * (weierstrassZeta L z - 1 / z))
+  change HasSum _ (1 + z * (L.weierstrassZeta z - 1 / z))
   convert (hasSum_ite_eq 0 (1 : ℂ)).add ht using 1
   funext n
   dsimp only [f]

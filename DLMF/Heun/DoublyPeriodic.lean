@@ -24,6 +24,7 @@ import DLMF.JacobiElliptic.ModulusInversion
 import DLMF.JacobiElliptic.QuarterPeriods
 import DLMF.JacobiElliptic.Basic.Properties
 import DLMF.Heun.Basic.Equation
+import DLMFMathlib.Analysis.Complex.CpowLogDeriv
 import DLMF.Weierstrass.Basic.LatticesAndSigma
 
 /-!
@@ -367,9 +368,9 @@ theorem heun_weierstrassForm (L : HalfPeriods) (hF : α + β + 1 = γ + δ + ε)
   have hg : ∀ ξ ∈ V, HasDerivAt (fun ξ => (Df ξ)⁻¹) (Lf ξ * (Df ξ)⁻¹) ξ := fun ξ h => by
     obtain ⟨-, -, s1, s2, s3⟩ := hVU ξ h
     obtain ⟨n1, n2, n3⟩ := hn ξ h
-    have hA := hasDerivAt_cpow_comp (s := (1 - 2 * γ) / 4) ((hP ξ h).sub_const (L.e 3)) s3
-    have hB := hasDerivAt_cpow_comp (s := (1 - 2 * δ) / 4) ((hP ξ h).sub_const (L.e 2)) s2
-    have hC := hasDerivAt_cpow_comp (s := (1 - 2 * ε) / 4) ((hP ξ h).sub_const (L.e 1)) s1
+    have hA := ((hP ξ h).sub_const (L.e 3)).cpow_const_logDeriv (s := (1 - 2 * γ) / 4) s3
+    have hB := ((hP ξ h).sub_const (L.e 2)).cpow_const_logDeriv (s := (1 - 2 * δ) / 4) s2
+    have hC := ((hP ξ h).sub_const (L.e 1)).cpow_const_logDeriv (s := (1 - 2 * ε) / 4) s1
     have c1 : (L.weierstrassP ξ - L.e 1) ^ ((1 - 2 * ε) / 4) ≠ 0 :=
       fun h0 => n1 ((cpow_eq_zero_iff _ _).mp h0).1
     have c2 : (L.weierstrassP ξ - L.e 2) ^ ((1 - 2 * δ) / 4) ≠ 0 :=

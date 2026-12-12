@@ -24,7 +24,7 @@ namespace DLMF.JacobiElliptic.FourPointAddition
 
 set_option maxRecDepth 100000
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 4000000 in
 /-- The cleared Jacobi determinant with sn in its third column. -/
 lemma det_two_K_sn_polynomial (m s0 c0 d0 s1 c1 d1 s2 c2 d2 : ℂ)
     (hc0 : c0 ^ 2 = 1 - s0 ^ 2) (hd0 : d0 ^ 2 = 1 - m * s0 ^ 2)
@@ -63,7 +63,7 @@ lemma det_two_K_sn_polynomial (m s0 c0 d0 s1 c1 d1 s2 c2 d2 : ℂ)
     hc13, hc14, hc15, hd13, hd14, hd15, hc23, hd23]
   ring
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 4000000 in
 /-- The cleared Jacobi determinant with cn in its third column. -/
 lemma det_two_K_cn_polynomial (m s0 c0 d0 s1 c1 d1 s2 c2 d2 : ℂ)
     (hc0 : c0 ^ 2 = 1 - s0 ^ 2) (hd0 : d0 ^ 2 = 1 - m * s0 ^ 2)

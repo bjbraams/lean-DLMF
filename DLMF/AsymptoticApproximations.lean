@@ -12,12 +12,6 @@ public import DLMF.AsymptoticApproximations.Basics.Calculus
 public import DLMF.AsymptoticApproximations.Basics.Existence
 public import DLMF.AsymptoticApproximations.Basics.Transcendental
 public import DLMF.AsymptoticApproximations.Basics.ReversionExamples
-public import DLMFMathlib.Analysis.Asymptotics.ComplexPowerSeries
-public import DLMFMathlib.Analysis.Asymptotics.WatsonComplexLog
-public import DLMFMathlib.Analysis.Asymptotics.WatsonComplexKernel
-public import DLMFMathlib.Analysis.Asymptotics.IntegralPowerSeries
-public import DLMFMathlib.Analysis.Complex.VerticalResidues
-public import DLMFMathlib.Analysis.Integral.RayLaplace
 public import DLMF.AsymptoticApproximations.Distributional.Basic
 public import DLMF.AsymptoticApproximations.Distributional.FractionalIntegrals
 public import DLMF.AsymptoticApproximations.Distributional.Regularization
@@ -26,6 +20,7 @@ public import DLMF.AsymptoticApproximations.Distributional.Stieltjes
 public import DLMF.AsymptoticApproximations.Distributional.DivergentIntegrals
 public import DLMF.AsymptoticApproximations.Integrals.Coalescing
 public import DLMF.AsymptoticApproximations.Integrals.Basic
+public import DLMF.AsymptoticApproximations.Integrals.ExpansionCoefficients
 public import DLMF.AsymptoticApproximations.Integrals.Laplace
 public import DLMF.AsymptoticApproximations.Integrals.Faxen
 public import DLMF.AsymptoticApproximations.Integrals.Parts
@@ -46,8 +41,6 @@ public import DLMF.AsymptoticApproximations.Mellin.ContinuationResidues
 public import DLMF.AsymptoticApproximations.Mellin.VerticalBounds
 public import DLMF.AsymptoticApproximations.Mellin.LaplaceResidueExpansion
 public import DLMF.AsymptoticApproximations.Mellin.ContourAsymptotics
-public import DLMF.Gamma.Integrals.ExponentialMellin
-public import DLMF.Gamma.VerticalStrips
 public import DLMF.AsymptoticApproximations.ODE.Basic
 public import DLMF.AsymptoticApproximations.ODE.BesselEnvelopes
 public import DLMF.AsymptoticApproximations.ODE.AiryEnvelopes

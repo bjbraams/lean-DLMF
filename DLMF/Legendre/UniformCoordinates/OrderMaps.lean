@@ -609,7 +609,7 @@ theorem DegreeCoordinate.lhsRight_zero (a : ℝ) : DegreeCoordinate.lhsRight a 0
   simp [DegreeCoordinate.lhsRight, Real.log_pow]; ring
 
 /-- `L₂` is continuous away from `s = α` and `s = -α`. -/
-theorem DegreeCoordinate.lhsRight_continuousOn (a : ℝ) :
+theorem DegreeCoordinate.continuousOn_lhsRight (a : ℝ) :
     ContinuousOn (DegreeCoordinate.lhsRight a) {s | 0 ≤ s ∧ s ≠ a ∧ 0 < s + a} := by
   intro s ⟨hs, hsa, hsa'⟩
   have h1 : a^2 - s^2 ≠ 0 := by

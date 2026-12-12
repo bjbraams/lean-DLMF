@@ -7,7 +7,7 @@ module
 
 public import DLMF.EllipticIntegrals.Basic.Legendre
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.JacobiElliptic.NomeBounds
 import DLMF.JacobiElliptic.QuarterPeriods
 import DLMF.Theta.Identities.AdditionAndLanden

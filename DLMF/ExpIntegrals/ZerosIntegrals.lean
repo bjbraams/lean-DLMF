@@ -223,12 +223,12 @@ theorem trigIntegral_product_integral  :
 theorem hasSum_cosIntegral_pi_mul  :
     HasSum (fun n : ℕ => cosIntegral (π*(n+1 : ℂ)))
         ((Real.log 2-Real.eulerMascheroniConstant)/2) := by
-  have h := ExpIntegralTransforms.hasSum_realAuxG Real.pi_pos
+  have h := ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryG Real.pi_pos
   rw [ExpIntegralTransforms.integral_fermi Real.pi_pos,
       ExpIntegralTransforms.binetKernel_eq Real.pi_pos one_pos,
     ExpIntegralTransforms.binetKernel_eq (by positivity : 0 < 2 * π) one_pos,
     show 1 * π / (2 * π) = 1 / 2 by field_simp, show 1 * (2 * π) / (2 * π) = 1 by field_simp,
-    Gamma.Real.digamma_one_div_two, Gamma.Real.digamma_one, Real.log_one,
+    Gamma.Real.digamma_one_div_two, Real.digamma_one, Real.log_one,
     show Real.log (1 / 2) = -Real.log 2 by rw [one_div, Real.log_inv]] at h
   have h' := Complex.hasSum_ofReal.2 h
   convert h' using 1
@@ -247,7 +247,7 @@ theorem hasSum_cosIntegral_pi_mul  :
 @[dlmf 6.15.E2]
 theorem hasSum_sinIntegralTail_pi_mul_div  :
     HasSum (fun n : ℕ => sinIntegralTail (π*(n+1 : ℂ))/(n+1 : ℂ)) (π/2*(Real.log π-1)) := by
-  have h := ExpIntegralTransforms.hasSum_realAuxF Real.pi_pos
+  have h := ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryF Real.pi_pos
   rw [ExpIntegralTransforms.integral_log_eq' Real.pi_pos,
       ExpIntegralTransforms.arctanKernel_eq Real.pi_pos,
     ExpIntegralTransforms.arctanKernel_eq (by positivity : 0 < 2 * π),
@@ -278,12 +278,12 @@ theorem hasSum_neg_one_pow_mul_cosIntegral_two_pi_mul  :
     HasSum (fun n : ℕ => (-1 : ℂ)^(n+1)*cosIntegral (2*π*(n+1 : ℂ)))
         (1-Real.log 2-Real.eulerMascheroniConstant/2) := by
   have hc : 0 < 2 * π := by positivity
-  have h := ExpIntegralTransforms.hasSum_realAuxG hc
+  have h := ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryG hc
   rw [ExpIntegralTransforms.integral_fermi hc, ExpIntegralTransforms.binetKernel_eq hc one_pos,
     ExpIntegralTransforms.binetKernel_eq (by positivity : 0 < 2 * (2 * π)) one_pos,
     show 1 * (2 * π) / (2 * π) = 1 by field_simp, show 1 * (2 * (2 * π)) / (2 * π) =
                                         2 by field_simp,
-    ExpIntegralTransforms.digamma_two, Gamma.Real.digamma_one, Real.log_one] at h
+    ExpIntegralTransforms.digamma_two, Real.digamma_one, Real.log_one] at h
   have h' := Complex.hasSum_ofReal.2 h
   convert h' using 1
   · funext n
@@ -303,7 +303,7 @@ theorem hasSum_neg_one_pow_mul_sinIntegralTail_two_pi_mul_div  :
     HasSum (fun n : ℕ => (-1 : ℂ)^(n+1)*sinIntegralTail (2*π*(n+1 : ℂ))/(n+1 : ℂ))
         (π*(3/2*Real.log 2-1)) := by
   have hc : 0 < 2 * π := by positivity
-  have h := ExpIntegralTransforms.hasSum_realAuxF hc
+  have h := ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryF hc
   rw [ExpIntegralTransforms.integral_log_eq' hc, ExpIntegralTransforms.arctanKernel_eq hc,
     ExpIntegralTransforms.arctanKernel_eq (by positivity : 0 < 2 * (2 * π)),
     show 2 * π / (2 * π) = 1 by field_simp, show 2 * (2 * π) / (2 * π) = 2 by field_simp,

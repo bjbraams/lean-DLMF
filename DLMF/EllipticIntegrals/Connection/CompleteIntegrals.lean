@@ -7,7 +7,7 @@ module
 
 public import DLMF.EllipticIntegrals.Basic.Legendre
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.Elliptic.Complete
 import Carlson.TwoVariable.R.ElementaryValues
 import ComplexAnalysis.HalfPlane
@@ -151,7 +151,7 @@ theorem differentiableAt_jacobiComodulus {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane
 private lemma jacobiComodulus_ne_zero_of_mem_slitPlane {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
     jacobiComodulus k ≠ 0 := by
   intro h
-  have := jacobiComodulus_sq_eq_one_sub_sq k
+  have := jacobiComodulus_sq k
   rw [h] at this
   exact slitPlane_ne_zero hk (by rw [← this]; ring)
 
@@ -167,7 +167,7 @@ private lemma one_sub_sq_imag_modulus_mem_slitPlane {k : ℂ} (hk : 1 - k ^ 2 �
   have hne := jacobiComodulus_ne_zero_of_mem_slitPlane hk
   have hne' : 1 - k ^ 2 ≠ 0 := slitPlane_ne_zero hk
   have : 1 - (I * k / jacobiComodulus k) ^ 2 = (1 - k ^ 2)⁻¹ := by
-    rw [div_pow, jacobiComodulus_sq_eq_one_sub_sq, mul_pow, I_sq]
+    rw [div_pow, jacobiComodulus_sq, mul_pow, I_sq]
     field_simp; ring
   rw [this]; exact inv_mem_slitPlane_of_mem hk
 
@@ -228,7 +228,7 @@ private lemma completeEllipticK_completeEllipticE_imag_modulus {k : ℂ}
 /-- For `ℜk > 0`, the complementary modulus is an involution: `(k')' = k`. -/
 private lemma jacobiComodulus_jacobiComodulus {k : ℂ} (hk : 0 < k.re) :
     jacobiComodulus (jacobiComodulus k) = k := by
-  rw [jacobiComodulus, jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel, one_div]
+  rw [jacobiComodulus, jacobiComodulus_sq, sub_sub_cancel, one_div]
   have h := abs_arg_lt_pi_div_two_iff.2 (Or.inl hk)
   rw [abs_lt] at h
   exact Complex.pow_cpow_nat_inv (by push_cast; linarith) (by push_cast; linarith)
@@ -241,7 +241,7 @@ private lemma completeEllipticK_completeEllipticE_imag_comodulus {k : ℂ} (hk :
       completeEllipticE (-I * jacobiComodulus k / k) =
           completeEllipticE (jacobiComodulus k) / k := by
   have h1 : 1 - jacobiComodulus k ^ 2 ∈ slitPlane := by
-    rw [jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel]; exact hk2
+    rw [jacobiComodulus_sq, sub_sub_cancel]; exact hk2
   have h := completeEllipticK_completeEllipticE_imag_modulus h1
   rw [jacobiComodulus_jacobiComodulus hk] at h
   rw [show -I * jacobiComodulus k / k = -(I * jacobiComodulus k / k) by ring,
@@ -326,7 +326,7 @@ private lemma legendreCombination_of_re_pos {k : ℂ} (hk : 0 < k.re) (hk1 : 1 -
   have hmaps : MapsTo jacobiComodulus {k : ℂ | 0 < k.re ∧ 1 - k ^ 2 ∈ slitPlane}
       {k : ℂ | 1 - k ^ 2 ∈ slitPlane} := fun k hk => by
     show 1 - jacobiComodulus k ^ 2 ∈ slitPlane
-    rw [jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel];
+    rw [jacobiComodulus_sq, sub_sub_cancel];
         exact Complex.sq_mem_slitPlane_of_re_pos hk.1
   have hW : DifferentiableOn ℂ legendreCombination {k : ℂ | 0 < k.re ∧ 1 - k ^ 2 ∈ slitPlane} := by
     have h1 := hD.1.mono hV
@@ -562,10 +562,10 @@ private lemma legendreCombination_eq_integral (k : ℂ) : legendreCombination k 
       (1 - (1 - k ^ 2) * (Real.sin θ : ℂ) ^ 2) ^ ((-(1 / 2) : ℝ) : ℂ)) := by
   have hK : completeEllipticK (jacobiComodulus k) = ∫ θ in (0 : ℝ)..(π / 2),
       (1 - (1 - k ^ 2) * (Real.sin θ : ℂ) ^ 2) ^ ((-(1 / 2) : ℝ) : ℂ) := by
-    unfold completeEllipticK; rw [jacobiComodulus_sq_eq_one_sub_sq]; push_cast; rfl
+    unfold completeEllipticK; rw [jacobiComodulus_sq]; push_cast; rfl
   have hE : completeEllipticE (jacobiComodulus k) = ∫ θ in (0 : ℝ)..(π / 2),
       (1 - (1 - k ^ 2) * (Real.sin θ : ℂ) ^ 2) ^ ((1 / 2 : ℝ) : ℂ) := by
-    rw [completeEllipticE_eq_integral, jacobiComodulus_sq_eq_one_sub_sq]; push_cast; rfl
+    rw [completeEllipticE_eq_integral, jacobiComodulus_sq]; push_cast; rfl
   rw [legendreCombination, hK, hE]
 
 /-- Legendre's relation (19.7.1) on the positive imaginary axis: `E K' + E' K - K K' = π/2` at

@@ -43,7 +43,7 @@ theorem polylog_natCast_eq_generalizedHypergeometric {z : ℂ} (hz : ‖z‖ < 1
     have hre := congrArg Complex.re hm
     norm_num at hre
     linarith [Nat.cast_nonneg (α := ℝ) m]
-  have hs := DLMF.Hypergeometric.generalizedHypergeometric_hasSum_disk
+  have hs := DLMF.Hypergeometric.hasSum_generalizedHypergeometric_of_norm_lt_one
     (a := a) (b := b) (by simp [a, b]) hb hz
   refine (hasSum_polylog hz).unique ((hs.mul_left z).congr_fun fun k => ?_)
   have h2 : (ascPochhammer ℂ k).eval 2 = ((k + 1).factorial : ℂ) := by

@@ -36,7 +36,9 @@ open DLMF.Hypergeometric
 
 noncomputable section
 
-namespace DLMF.Confluent
+namespace DLMF.Coulomb
+
+open DLMF.Confluent
 
 /-- Tricomi's expansion normalized by its leading power: `z^a U(a,b,z) ~ ∑ cₖ z^{-k}` in every
 rotated sector. -/
@@ -146,4 +148,4 @@ theorem hasAsymptoticExpansion_coulombHMinus (ℓ : ℕ) (η : ℝ) :
     have h2 : (1 : ℝ) ≤ Real.sqrt 2 := by rw [Real.le_sqrt] <;> norm_num
     nlinarith [Real.sqrt_nonneg 2, Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
 
-end DLMF.Confluent
+end DLMF.Coulomb

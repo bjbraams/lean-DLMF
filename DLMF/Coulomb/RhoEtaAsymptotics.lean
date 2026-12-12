@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Basic.AuxiliaryData
+public import DLMF.Coulomb.ExpansionCoefficients
 public import DLMF.Airy.Basic.Definitions
 import DLMF.Coulomb.RhoEtaProperties
 import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
@@ -675,7 +676,8 @@ private theorem norm_digamma_nat_add_one_le (m : ℕ) : ‖Complex.digamma ((m :
   constructor <;> linarith
 
 /-- Under the hypotheses of `tendsto_tricomi_log_term`, `z → 0` and `ψ(a) - log a → 0`. -/
-private theorem tricomi_limit_aux {ι : Type*} {l : Filter ι} {a z : ι → ℂ} {w : ℂ}
+private theorem tendsto_zero_and_digamma_sub_log_of_tendsto_mul {ι : Type*} {l : Filter ι} {a z : ι
+    → ℂ} {w : ℂ}
     (hre : ∀ᶠ x in l, 1 ≤ (a x).re) (him : Tendsto (fun x => ‖a x‖) l atTop)
     (hw : Tendsto (fun x => a x * z x) l (𝓝 w)) :
     Tendsto z l (𝓝 0) ∧ Tendsto (fun x => Complex.digamma (a x) - log (a x)) l (𝓝 0) := by
@@ -709,7 +711,7 @@ private theorem tendsto_tricomi_log_term {ι : Type*} {l : Filter ι} {a z : ι 
           Complex.digamma (n + k + 1))) l
       (𝓝 (w ^ k / (pochhammer (n + 1 : ℂ) k * k !) *
         (lam - Complex.digamma (1 + k) - Complex.digamma (n + k + 1)))) := by
-  obtain ⟨hz, hD⟩ := tricomi_limit_aux hre him hw
+  obtain ⟨hz, hD⟩ := tendsto_zero_and_digamma_sub_log_of_tendsto_mul hre him hw
   have hP : Tendsto (fun x => pochhammer (a x) k * z x ^ k) l (𝓝 (w ^ k)) := by
     simp_rw [pochhammer_mul_pow]
     rw [show w ^ k = ∏ j ∈ Finset.range k, (w + j * 0) by simp]
@@ -861,7 +863,7 @@ theorem tendsto_Gamma_mul_kummerU_nat {ι : Type*} {l : Filter ι} {a z : ι →
         ∑' k : ℕ, w ^ k / (pochhammer (n + 1 : ℂ) k * k !) *
           (lam - Complex.digamma (1 + k) - Complex.digamma (n + k + 1)) +
         ∑ k ∈ Finset.Icc 1 n, ((k - 1)! : ℂ) / ((n - k)! : ℂ) * ((-1) ^ (n - k) / w ^ k))) := by
-  obtain ⟨hz, hD⟩ := tricomi_limit_aux hre him hw
+  obtain ⟨hz, hD⟩ := tendsto_zero_and_digamma_sub_log_of_tendsto_mul hre him hw
   have hx : ∀ᶠ x in l, ∀ j : ℕ, a x - n ≠ -j := (hre.and (him.eventually_gt_atTop n)).mono
     fun x hx => sub_nat_ne_neg_nat hx.1 hx.2
   set T : ι → ℕ → ℂ := fun x k => pochhammer (a x) k / (pochhammer (n + 1 : ℂ) k * k !) *

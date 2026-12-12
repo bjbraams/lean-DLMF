@@ -23,7 +23,7 @@ behind the hypergeometric differential equations is in
 
 ## Main results
 
-* `ordinaryHypergeometricSeries_radius_ge_one`, `hasFPowerSeriesOnBall_ordinaryHypergeometric`:
+* `one_le_radius_ordinaryHypergeometricSeries`, `hasFPowerSeriesOnBall_ordinaryHypergeometric`:
   the Gauss series represents `₂F₁` on the unit disk.
 * `analyticAt_ordinaryHypergeometric`: `₂F₁(a,b;c;·)` is analytic on the unit disk.
 * `ordinaryHypergeometric_zero_left`: `₂F₁(0,b;c;z) = 1`.
@@ -34,7 +34,8 @@ behind the hypergeometric differential equations is in
 * `hasSum_pochhammer_div_factorial`: the binomial series `∑ (β)_n / n! z^n = (1-z)^{-β}`.
 * `tendsto_gaussHypergeometricCoeff_div_cpow`: the normalized Gauss coefficients have a Gamma-ratio
   limit.
-* `ordinaryHypergeometric_summable_of_mem_sphere`: absolute convergence on the unit circle,
+* `summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one`: absolute convergence on the unit
+  circle,
   §15.2(i).
 
 ## Implementation notes
@@ -68,7 +69,7 @@ theorem mem_eball_one_of_norm_lt_one {z : ℂ} (hz : ‖z‖ < 1) :
   exact ENNReal.coe_lt_coe.mpr (mod_cast hz)
 
 /-- The Gauss series has radius at least one, including terminating numerator parameters. -/
-theorem ordinaryHypergeometricSeries_radius_ge_one (a b c : ℂ) :
+theorem one_le_radius_ordinaryHypergeometricSeries (a b c : ℂ) :
     1 ≤ (ordinaryHypergeometricSeries ℂ a b c).radius := by
   by_cases ha : ∃ k : ℕ, a = -k
   · obtain ⟨k, rfl⟩ := ha
@@ -91,7 +92,7 @@ theorem ordinaryHypergeometricSeries_radius_ge_one (a b c : ℂ) :
 /-- The Gauss series represents `₂F₁` throughout the open unit disk. -/
 theorem hasFPowerSeriesOnBall_ordinaryHypergeometric (a b c : ℂ) :
     HasFPowerSeriesOnBall (₂F₁ a b c) (ofScalars ℂ (gaussHypergeometricCoeff a b c)) 0 1 := by
-  have hr := ordinaryHypergeometricSeries_radius_ge_one a b c
+  have hr := one_le_radius_ordinaryHypergeometricSeries a b c
   have h := ((ordinaryHypergeometricSeries ℂ a b c).hasFPowerSeriesOnBall
     (lt_of_lt_of_le (by simp) hr)).mono (by simp) hr
   change HasFPowerSeriesOnBall (₂F₁ a b c) (ordinaryHypergeometricSeries ℂ a b c) 0 1 at h
@@ -111,15 +112,6 @@ theorem summable_norm_gaussHypergeometricCoeff_mul_pow (a b c : ℂ) {z : ℂ} (
     fun n => ?_
   rw [ofScalars_norm, norm_mul, norm_pow, coe_nnNorm]
 
-/-- The real Pochhammer symbol `(x)ₙ` is non-negative for `x ≥ 0`. -/
-theorem pochhammer_eval_nonneg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
-    0 ≤ (ascPochhammer ℝ n).eval x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [ascPochhammer_succ_eval]
-    exact mul_nonneg ih (add_nonneg hx (Nat.cast_nonneg n))
-
 /-- `‖(z)ₙ‖ ≤ (‖z‖)ₙ` for every complex `z`. -/
 theorem norm_pochhammer_le (z : ℂ) (n : ℕ) :
     ‖pochhammer z n‖ ≤ (ascPochhammer ℝ n).eval ‖z‖ := by
@@ -131,18 +123,8 @@ theorem norm_pochhammer_le (z : ℂ) (n : ℕ) :
       calc
         ‖z + (n : ℂ)‖ ≤ ‖z‖ + ‖(n : ℂ)‖ := norm_add_le _ _
         _ = ‖z‖ + n := by simp
-    have hnn : 0 ≤ (ascPochhammer ℝ n).eval ‖z‖ := pochhammer_eval_nonneg (norm_nonneg z) n
+    have hnn : 0 ≤ (ascPochhammer ℝ n).eval ‖z‖ := ascPochhammer_eval_nonneg (norm_nonneg z) n
     exact mul_le_mul ih hle (norm_nonneg _) hnn
-
-/-- The real Pochhammer symbol `(x)ₙ` is monotone in `x ≥ 0`. -/
-theorem pochhammer_eval_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (n : ℕ) :
-    (ascPochhammer ℝ n).eval x ≤ (ascPochhammer ℝ n).eval y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [ascPochhammer_succ_eval, ascPochhammer_succ_eval]
-    exact mul_le_mul ih (add_le_add hxy le_rfl)
-      (add_nonneg hx (Nat.cast_nonneg n)) (pochhammer_eval_nonneg (le_trans hx hxy) n)
 
 /-- `₂F₁(a, b; c; ·)` is analytic on the open unit disk. -/
 theorem analyticAt_ordinaryHypergeometric {a b c z : ℂ} (hz : ‖z‖ < 1) :
@@ -269,7 +251,7 @@ theorem tendsto_gaussHypergeometricCoeff_div_cpow {a b c : ℂ}
 
 /-- AAR Theorem 2.1.2 (absolute convergence on the unit circle). -/
 @[dlmf 15.2.i]
-theorem ordinaryHypergeometric_summable_of_mem_sphere {a b c z : ℂ}
+theorem summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one {a b c z : ℂ}
     (hz : ‖z‖ = 1) (h : 0 < (c - a - b).re) :
     Summable fun n : ℕ => gaussHypergeometricCoeff a b c n * z ^ n := by
   have hfinite (k : ℕ) (hk : a = -k ∨ b = -k ∨ c = -k) :

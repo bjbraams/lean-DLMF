@@ -34,7 +34,7 @@ at `2K` gives DLMF 22.16.30.
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 open Complex Filter DLMF.EllipticIntegrals DLMF.Elliptic DLMF.Theta
 open scoped Real Topology
 namespace DLMF.JacobiElliptic.EpsilonTheta

@@ -267,7 +267,7 @@ private theorem integral_ferrersP_mul_legendrePolynomialP {ν : ℂ} (hν : ∀ 
   have hrν : LegendreQRegular ν 0 := fun n h => hν (-(n + 1 : ℤ)) (by push_cast; simpa using h)
   have hrm : LegendreQRegular (m:ℂ) 0 := fun n h => by
     have := congrArg re h; simp at this; linarith
-  rw [hc, ferrers_product_integral_10 ν m hνm h1 hrν hrm, Complex.sin_nat_mul_pi,
+  rw [hc, integral_ferrersP_mul_ferrersP ν m hνm h1 hrν hrm, Complex.sin_nat_mul_pi,
     show ((m:ℂ) - ν) * π = m * π - ν * π by ring, Complex.sin_sub, Complex.sin_nat_mul_pi,
     complex_cos_nat_mul_pi, legendreCoeff]
   have hπ : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero

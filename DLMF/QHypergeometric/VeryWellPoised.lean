@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bailey
+public import DLMF.QSeries.BaileyIdentities
 public import DLMF.QHypergeometric.Basic.Series
 import DLMF.QHypergeometric.SixPhiFiveCleared
 import DLMF.QHypergeometric.HigherSummations
@@ -43,23 +43,23 @@ and three give `6W5`. Andrews–Askey–Roy, *Special Functions*, §12.3,
 pp. 586–589. The apparent `1-a` denominator is canceled. -/
 @[expose]
 def coefficient (a : ℂ) (b : List ℂ) (q : ℂ) (n : ℕ) : ℂ :=
-  DLMF.Bailey.unitD a q n * DLMF.QHypergeometric.qPochhammerList b q n /
+  DLMF.QSeries.Bailey.unitD a q n * DLMF.QHypergeometric.qPochhammerList b q n /
     (DLMF.QSeries.qPochhammer q q n *
       DLMF.QHypergeometric.qPochhammerList (b.map fun u => a * q / u) q n)
 
 /-- The defining canceled coefficient formula. -/
 theorem coefficient_def (a : ℂ) (b : List ℂ) (q : ℂ) (n : ℕ) :
     coefficient a b q n =
-      DLMF.Bailey.unitD a q n * DLMF.QHypergeometric.qPochhammerList b q n /
+      DLMF.QSeries.Bailey.unitD a q n * DLMF.QHypergeometric.qPochhammerList b q n /
         (DLMF.QSeries.qPochhammer q q n *
           DLMF.QHypergeometric.qPochhammerList (b.map fun u => a * q / u) q n) := rfl
 
 /-- The constant coefficient is one at every central parameter. -/
 @[simp] theorem coefficient_zero (a : ℂ) (b : List ℂ) (q : ℂ) : coefficient a b q 0 = 1 := by
   induction b with
-  | nil => simp [coefficient, DLMF.Bailey.unitD, qPochhammerList]
+  | nil => simp [coefficient, DLMF.QSeries.Bailey.unitD, qPochhammerList]
   | cons u b ih =>
-    simpa [coefficient, DLMF.Bailey.unitD, qPochhammerList] using ih
+    simpa [coefficient, DLMF.QSeries.Bailey.unitD, qPochhammerList] using ih
 
 /-- The very-well-poised series, with its canonical canceled coefficient convention.
 Andrews–Askey–Roy, *Special Functions*, §12.3.
@@ -89,7 +89,7 @@ theorem coefficient_one {q : ℂ} (hq : ‖q‖ < 1) (b : List ℂ) (n : ℕ) :
   | zero => simp
   | succ n =>
     have hQ := qPochhammer_self_ne_zero hq (n + 1)
-    simp only [coefficient, DLMF.Bailey.unitD, one_mul, Nat.succ_ne_zero,
+    simp only [coefficient, DLMF.QSeries.Bailey.unitD, one_mul, Nat.succ_ne_zero,
       ite_false]
     rw [qPochhammer_succ] at hQ ⊢
     have hfactor : 1 - q ^ (2 * (n + 1)) = (1 - q * q ^ n) * (1 + q ^ (n + 1)) := by
@@ -259,7 +259,7 @@ private lemma eventually_qPochhammer_mul_ne_zero (a c q : ℂ) (n : ℕ) :
   apply eq_inv_of_mul_eq_one_left
   linear_combination -hzero
 
-attribute [local fun_prop] DLMF.Bailey.continuous_unitD continuous_qPochhammer
+attribute [local fun_prop] DLMF.QSeries.Bailey.continuous_unitD continuous_qPochhammer
 
 
 /-- Jackson's finite summation with the central removable value retained.
@@ -326,11 +326,11 @@ theorem sum_eight_phi_seven_mul_denominator {a b c d e q : ℂ}
           qPochhammer_ne_zero_of_le hL.2.2.2.2 hkN⟩
       have hden : qPochhammer q q k * qPochhammerList (L a) q k ≠ 0 :=
         mul_ne_zero (qPochhammer_self_ne_zero hq k) hLk
-      have hnum : ContinuousAt (fun t => DLMF.Bailey.unitD t q k *
+      have hnum : ContinuousAt (fun t => DLMF.QSeries.Bailey.unitD t q k *
           qPochhammerList [b, c, d, E t, q ^ (-(n : ℤ))] q k) a := by
         simp only [qPochhammerList, List.map_cons, List.map_nil, List.prod_cons,
           List.prod_nil, mul_one]
-        exact (DLMF.Bailey.continuous_unitD q k).continuousAt.mul
+        exact (DLMF.QSeries.Bailey.continuous_unitD q k).continuousAt.mul
           (continuousAt_const.mul (continuousAt_const.mul (continuousAt_const.mul
             ((hQ E hEc k).mul continuousAt_const))))
       have hdenC : ContinuousAt (fun t => qPochhammer q q k *

@@ -195,7 +195,7 @@ theorem hermitePolynomialH_even_sum (m : ℕ) (x : ℂ) :
   rw [show j + i + 1 - 1 - j = i by omega, show 2 * (j + i) - 2 * i = 2 * j by omega]
   have q := pochhammer_neg_nat_mul_factorial (n := j + i) (k := j) (by omega)
   rw [show j + i - j = i by omega] at q
-  rw [DLMF.OrthogonalPolynomials.pochhammer_half j]
+  rw [pochhammer_half j]
   have hi : (i ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr i.factorial_ne_zero
   have hj' : (j ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr j.factorial_ne_zero
   have h2j : ((2 * j) ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (2 * j).factorial_ne_zero
@@ -224,7 +224,7 @@ theorem hermitePolynomialH_odd_sum (m : ℕ) (x : ℂ) :
   rw [show j + i + 1 - 1 - j = i by omega, show 2 * (j + i) + 1 - 2 * i = 2 * j + 1 by omega]
   have q := pochhammer_neg_nat_mul_factorial (n := j + i) (k := j) (by omega)
   rw [show j + i - j = i by omega] at q
-  rw [pochhammer_three_halves_eq, DLMF.OrthogonalPolynomials.pochhammer_half j]
+  rw [pochhammer_three_halves_eq, pochhammer_half j]
   have hi : (i ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr i.factorial_ne_zero
   have hj' : (j ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr j.factorial_ne_zero
   have h2j : ((2 * j) ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (2 * j).factorial_ne_zero

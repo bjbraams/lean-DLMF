@@ -7,6 +7,7 @@ module
 
 public import DLMF.ParabolicCylinder.UniformLG
 import DLMFMathlib.Analysis.ODE.LiouvilleGreenReal
+import DLMFMathlib.Algebra.Polynomial.AntiderivativeAtZero
 import DLMFMathlib.Analysis.ODE.LiouvilleGreenVolterra
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
@@ -387,10 +388,11 @@ lemma CylinderUniformExpansion.recipSqrt_sq_mul {t : ℝ} (ht : 1 < t) :
   field_simp
 
 /-- `τ(t) = (t p(t) - 1)/2` (DLMF 12.10.32). -/
-lemma CylinderUniformExpansion.tau_eq {t : ℝ} (ht : 1 < t) : pcfTau t =
+lemma CylinderUniformExpansion.tau_eq {t : ℝ} (ht : 1 < t) : parabolicCylinderTau t =
     (t * CylinderUniformExpansion.recipSqrt t - 1)/2 := by
   have hy : 0 < t^2-1 := by nlinarith
-  rw [pcfTau, CylinderUniformExpansion.recipSqrt, Real.rpow_neg hy.le, ← Real.sqrt_eq_rpow]; ring
+  rw [parabolicCylinderTau, CylinderUniformExpansion.recipSqrt, Real.rpow_neg hy.le, ←
+      Real.sqrt_eq_rpow]; ring
 
 /-- `p' = -t p³`. -/
 lemma CylinderUniformExpansion.hasDerivAt_recipSqrt {t : ℝ} (ht : 1 < t) :
@@ -406,10 +408,11 @@ lemma CylinderUniformExpansion.hasDerivAt_recipSqrt {t : ℝ} (ht : 1 < t) :
 
 /-- `τ' = -p³/2`. -/
 lemma CylinderUniformExpansion.hasDerivAt_tau {t : ℝ} (ht : 1 < t) :
-    HasDerivAt pcfTau (-(CylinderUniformExpansion.recipSqrt t ^ 3)/2) t := by
+    HasDerivAt parabolicCylinderTau (-(CylinderUniformExpansion.recipSqrt t ^ 3)/2) t := by
   have h := (((hasDerivAt_id' t).mul
       (CylinderUniformExpansion.hasDerivAt_recipSqrt ht)).sub_const 1).div_const 2
-  have hev : pcfTau =ᶠ[𝓝 t] fun x => (x * CylinderUniformExpansion.recipSqrt x - 1)/2 := by
+  have hev : parabolicCylinderTau =ᶠ[𝓝 t] fun x => (x * CylinderUniformExpansion.recipSqrt x - 1)/2
+      := by
     filter_upwards [Ioi_mem_nhds ht] with x hx; exact CylinderUniformExpansion.tau_eq hx
   refine (h.congr_of_eventuallyEq hev).congr_deriv ?_
   have hr := CylinderUniformExpansion.recipSqrt_sq_mul ht
@@ -442,12 +445,13 @@ lemma CylinderUniformExpansion.amplitude_mul_amplitudeDeriv2 {t : ℝ} (ht : 1 <
 
 /-- `τ(τ+1) = p²/4`. -/
 lemma CylinderUniformExpansion.tau_mul {t : ℝ} (ht : 1 < t) :
-    pcfTau t * (pcfTau t + 1) = CylinderUniformExpansion.recipSqrt t ^ 2 / 4 := by
+    parabolicCylinderTau t * (parabolicCylinderTau t + 1) = CylinderUniformExpansion.recipSqrt t ^ 2
+        / 4 := by
   rw [CylinderUniformExpansion.tau_eq ht];
       linear_combination (CylinderUniformExpansion.recipSqrt_sq_mul ht)/4
 
 /-- `τ(t) ≥ 0` for `t > 1`. -/
-lemma CylinderUniformExpansion.tau_nonneg {t : ℝ} (ht : 1 < t) : 0 ≤ pcfTau t := by
+lemma CylinderUniformExpansion.tau_nonneg {t : ℝ} (ht : 1 < t) : 0 ≤ parabolicCylinderTau t := by
   have hr := CylinderUniformExpansion.recipSqrt_sq_mul ht
   have hp := CylinderUniformExpansion.recipSqrt_pos ht
   rw [CylinderUniformExpansion.tau_eq ht]
@@ -456,7 +460,7 @@ lemma CylinderUniformExpansion.tau_nonneg {t : ℝ} (ht : 1 < t) : 0 ≤ pcfTau 
   nlinarith
 
 /-- `τ(t) ≤ p(t)/2` for `t > 1`. -/
-lemma CylinderUniformExpansion.tau_le {t : ℝ} (ht : 1 < t) : pcfTau t ≤
+lemma CylinderUniformExpansion.tau_le {t : ℝ} (ht : 1 < t) : parabolicCylinderTau t ≤
     CylinderUniformExpansion.recipSqrt t / 2 := by
   have h1 := CylinderUniformExpansion.tau_mul ht
   have h2 := CylinderUniformExpansion.tau_nonneg ht
@@ -478,7 +482,7 @@ lemma CylinderUniformExpansion.tendsto_recipSqrt : Tendsto CylinderUniformExpans
   exact (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1/2)).comp hy
 
 /-- `τ(t) → 0` as `t → ∞`. -/
-lemma CylinderUniformExpansion.tendsto_tau : Tendsto pcfTau atTop (𝓝 0) := by
+lemma CylinderUniformExpansion.tendsto_tau : Tendsto parabolicCylinderTau atTop (𝓝 0) := by
   have hb : Tendsto (fun t => CylinderUniformExpansion.recipSqrt t / 2) atTop (𝓝 0) := by
     simpa using CylinderUniformExpansion.tendsto_recipSqrt.div_const 2
   refine squeeze_zero' ?_ ?_ hb
@@ -493,48 +497,52 @@ lemma CylinderUniformExpansion.poly_bound (P : Polynomial ℝ) (M : ℝ) :
   exact ⟨max K 0, le_max_right _ _, fun x hx => (hK x hx).trans (le_max_left _ _)⟩
 
 /-- `φ_s(0) = 0` for `s ≥ 1`. -/
-lemma CylinderUniformExpansion.temme_eval_zero (s : ℕ) : (pcfTemmePoly (s+1)).eval 0 = 0 := by
-  rw [pcfTemmePoly]; simp [eval_zero_pcfPolyPrimitive]
+lemma CylinderUniformExpansion.temme_eval_zero (s : ℕ) : (parabolicCylinderTemmePolynomial
+    (s+1)).eval 0 = 0 := by
+  rw [parabolicCylinderTemmePolynomial]; simp [eval_zero_antiderivative]
 
 /-- The differentiated Temme recursion (from DLMF 12.10.33). -/
 lemma CylinderUniformExpansion.temme_deriv_succ (s : ℕ) (x : ℝ) :
-    (derivative (pcfTemmePoly (s+1))).eval x =
-    -4*x^2*(x+1)^2*(derivative (derivative (pcfTemmePoly s))).eval x -
-      8*x*(x+1)*(2*x+1)*(derivative (pcfTemmePoly s)).eval x -
-      1/4*(20*x^2+20*x+3)*(pcfTemmePoly s).eval x := by
-  rw [pcfTemmePoly]
+    (derivative (parabolicCylinderTemmePolynomial (s+1))).eval x =
+    -4*x^2*(x+1)^2*(derivative (derivative (parabolicCylinderTemmePolynomial s))).eval x -
+      8*x*(x+1)*(2*x+1)*(derivative (parabolicCylinderTemmePolynomial s)).eval x -
+      1/4*(20*x^2+20*x+3)*(parabolicCylinderTemmePolynomial s).eval x := by
+  rw [parabolicCylinderTemmePolynomial]
   simp only [derivative_sub, derivative_mul, derivative_C, derivative_X, derivative_pow,
-    derivative_add, derivative_one, derivative_pcfPolyPrimitive]
+    derivative_add, derivative_one, derivative_antiderivative]
   simp
   ring
 
 /-- Temme's coefficient `φ_s(τ(t))`. -/
 @[expose]
 noncomputable def CylinderUniformExpansion.temmeCoeff (s : ℕ) (t : ℝ) : ℝ :=
-    (pcfTemmePoly s).eval (pcfTau t)
+    (parabolicCylinderTemmePolynomial s).eval (parabolicCylinderTau t)
 /-- Its derivative. -/
 @[expose]
 noncomputable def CylinderUniformExpansion.temmeCoeffDeriv (s : ℕ) (t : ℝ) : ℝ :=
-  (derivative (pcfTemmePoly s)).eval (pcfTau t) * (-(CylinderUniformExpansion.recipSqrt t ^ 3)/2)
+  (derivative (parabolicCylinderTemmePolynomial s)).eval (parabolicCylinderTau t) *
+      (-(CylinderUniformExpansion.recipSqrt t ^ 3)/2)
 /-- Its second derivative. -/
 @[expose]
 noncomputable def CylinderUniformExpansion.temmeCoeffDeriv2 (s : ℕ) (t : ℝ) : ℝ :=
-  (derivative (derivative (pcfTemmePoly s))).eval (pcfTau t) *
+  (derivative (derivative (parabolicCylinderTemmePolynomial s))).eval (parabolicCylinderTau t) *
       (CylinderUniformExpansion.recipSqrt t ^ 6/4) +
-    (derivative (pcfTemmePoly s)).eval (pcfTau t) *
+    (derivative (parabolicCylinderTemmePolynomial s)).eval (parabolicCylinderTau t) *
         (3/2 * t * CylinderUniformExpansion.recipSqrt t ^ 5)
 
 /-- Derivative of `φ_s(τ(t))`. -/
 lemma CylinderUniformExpansion.hasDerivAt_temmeCoeff (s : ℕ) {t : ℝ} (ht : 1 < t) :
     HasDerivAt (CylinderUniformExpansion.temmeCoeff s)
         (CylinderUniformExpansion.temmeCoeffDeriv s t) t :=
-  ((pcfTemmePoly s).hasDerivAt (pcfTau t)).comp t (CylinderUniformExpansion.hasDerivAt_tau ht)
+  ((parabolicCylinderTemmePolynomial s).hasDerivAt (parabolicCylinderTau t)).comp t
+      (CylinderUniformExpansion.hasDerivAt_tau ht)
 
 /-- Second derivative of `φ_s(τ(t))`. -/
 lemma CylinderUniformExpansion.hasDerivAt_temmeCoeffDeriv (s : ℕ) {t : ℝ} (ht : 1 < t) :
     HasDerivAt (CylinderUniformExpansion.temmeCoeffDeriv s)
         (CylinderUniformExpansion.temmeCoeffDeriv2 s t) t := by
-  have h1 := ((derivative (pcfTemmePoly s)).hasDerivAt (pcfTau t)).comp t
+  have h1 := ((derivative (parabolicCylinderTemmePolynomial s)).hasDerivAt (parabolicCylinderTau
+      t)).comp t
     (CylinderUniformExpansion.hasDerivAt_tau ht)
   have h2 := (((CylinderUniformExpansion.hasDerivAt_recipSqrt ht).pow 3).neg).div_const 2
   refine (h1.mul h2).congr_deriv ?_
@@ -548,7 +556,8 @@ lemma CylinderUniformExpansion.continuousOn_temmeCoeffDeriv2 (s : ℕ) : Continu
   intro t ht
   have hp := (CylinderUniformExpansion.hasDerivAt_recipSqrt ht).continuousAt
   have hτ := (CylinderUniformExpansion.hasDerivAt_tau ht).continuousAt
-  have hP : ∀ Q : Polynomial ℝ, ContinuousAt (fun x => Q.eval (pcfTau x)) t := fun Q =>
+  have hP : ∀ Q : Polynomial ℝ, ContinuousAt (fun x => Q.eval (parabolicCylinderTau x)) t := fun Q
+      =>
     Q.continuous.continuousAt.comp hτ
   have hl : ContinuousAt (fun x : ℝ => 3/2 * x) t := continuousAt_const.mul continuousAt_id
   exact (((hP _).mul ((hp.pow 6).div_const 4)).add
@@ -567,30 +576,32 @@ lemma CylinderUniformExpansion.temme_recursion (s : ℕ) {t : ℝ} (ht : 1 < t) 
   have e2 := CylinderUniformExpansion.amplitude_mul_amplitudeDeriv ht
   have e3 := CylinderUniformExpansion.amplitude_mul_amplitudeDeriv2 ht
   have hr := CylinderUniformExpansion.recipSqrt_sq_mul ht
-  have hpoly := CylinderUniformExpansion.temme_deriv_succ s (pcfTau t)
+  have hpoly := CylinderUniformExpansion.temme_deriv_succ s (parabolicCylinderTau t)
   simp only [CylinderUniformExpansion.temmeCoeff, CylinderUniformExpansion.temmeCoeffDeriv,
       CylinderUniformExpansion.temmeCoeffDeriv2] at *
   rw [CylinderUniformExpansion.tau_eq ht] at hpoly ⊢
   set p := CylinderUniformExpansion.recipSqrt t
-  set F0 := (pcfTemmePoly s).eval ((t * p - 1)/2)
-  set F1 := (derivative (pcfTemmePoly s)).eval ((t * p - 1)/2)
-  set F2 := (derivative (derivative (pcfTemmePoly s))).eval ((t * p - 1)/2)
+  set F0 := (parabolicCylinderTemmePolynomial s).eval ((t * p - 1)/2)
+  set F1 := (derivative (parabolicCylinderTemmePolynomial s)).eval ((t * p - 1)/2)
+  set F2 := (derivative (derivative (parabolicCylinderTemmePolynomial s))).eval ((t * p - 1)/2)
   linear_combination (F2 * (p^6/4) + F1 * (3/2 * t * p^5)) * e1 +
     2 * (F1 * (-(p^3)/2)) * e2 + F0 * e3 + p^3 * hpoly +
     (-p^3*(2*F0 + 8*F1*p*t + F2*p^2*t^2 + F2*p^2 - F2)/4) * hr
 
 /-- The Temme series tends to `1` at `t = ∞`: `∑_{s<N} φ_s(0) u^{-s} = 1`. -/
 lemma CylinderUniformExpansion.sum_temme_atTop {N : ℕ} (hN : 1 ≤ N) (u : ℝ) :
-    CylinderUniformExpansion.truncSeries (fun s _ => (pcfTemmePoly s).eval 0) N u 0 = 1 := by
+    CylinderUniformExpansion.truncSeries (fun s _ => (parabolicCylinderTemmePolynomial s).eval 0) N
+        u 0 = 1 := by
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   unfold CylinderUniformExpansion.truncSeries
   rw [Finset.sum_range_succ']
   simp only [CylinderUniformExpansion.temme_eval_zero, zero_div, Finset.sum_const_zero, zero_add,
-    show pcfTemmePoly 0 = 1 from rfl, eval_one, pow_zero, div_one]
+    show parabolicCylinderTemmePolynomial 0 = 1 from rfl, eval_one, pow_zero, div_one]
 
 /-- The complex Temme series is the real series `CylinderUniformExpansion.truncSeries`. -/
 lemma CylinderUniformExpansion.sum_temme_eq (N : ℕ) (μ t : ℝ) :
-    ∑ s ∈ Finset.range N, (((pcfTemmePoly s).eval (pcfTau t) : ℝ) : ℂ) / (μ:ℂ)^(2*s) =
+    ∑ s ∈ Finset.range N, (((parabolicCylinderTemmePolynomial s).eval (parabolicCylinderTau t) : ℝ)
+        : ℂ) / (μ:ℂ)^(2*s) =
       (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.temmeCoeff N (μ^2) t : ℂ) := by
   rw [CylinderUniformExpansion.truncSeries]; push_cast
   refine Finset.sum_congr rfl fun s _ => ?_
@@ -598,8 +609,9 @@ lemma CylinderUniformExpansion.sum_temme_eq (N : ℕ) (μ t : ℝ) :
 
 /-- Bound `|d/dt φ_N(τ(t))| ≤ K'/2 · (t²-1)^{-3/2}`. -/
 lemma CylinderUniformExpansion.abs_temmeCoeffDeriv_le {N : ℕ} {M K' : ℝ}
-    (hK' : ∀ x ∈ Icc 0 M, |(derivative (pcfTemmePoly N)).eval x| ≤ K') {t : ℝ} (ht : 1 < t)
-    (hτ : pcfTau t ∈ Icc 0 M) :
+    (hK' : ∀ x ∈ Icc 0 M, |(derivative (parabolicCylinderTemmePolynomial N)).eval x| ≤ K') {t : ℝ}
+        (ht : 1 < t)
+    (hτ : parabolicCylinderTau t ∈ Icc 0 M) :
     |CylinderUniformExpansion.temmeCoeffDeriv N t| ≤ K'/2 * |(1 : Polynomial ℝ).eval t *
         (t^2-1) ^ (-(3/2:ℝ))| := by
   have hy : 0 < t^2-1 := by nlinarith
@@ -618,24 +630,29 @@ recessive core with coefficients `φ_s(τ(t))`. -/
 theorem parabolicCylinderU_temme_uniform {δ : ℝ} (hδ : 0 < δ) :
     HasCylinderUniformExpansion
         (fun μ t => parabolicCylinderU (-μ^2/2)
-            (μ*t*Real.sqrt 2)/(pcfH μ*exp (-μ^2*pcfXi t)/(t^2-1:ℂ)^(1/4:ℂ)))
-        (fun s t => (((pcfTemmePoly s).eval (pcfTau t):ℝ):ℂ)) (Ici (1+δ)) := by
+            (μ*t*Real.sqrt 2)/(parabolicCylinderH μ*exp (-μ^2*parabolicCylinderXi
+                t)/(t^2-1:ℂ)^(1/4:ℂ)))
+        (fun s t => (((parabolicCylinderTemmePolynomial s).eval (parabolicCylinderTau t):ℝ):ℂ)) (Ici
+            (1+δ)) := by
   set b : ℝ := 1 + δ/2 with hbdef
   have hb : 1 < b := by linarith
   have key : ∀ N : ℕ, 1 ≤ N →
       (fun p : ℝ × ℝ => parabolicCylinderU (-p.1^2/2) (p.1*p.2*Real.sqrt 2) /
-      (pcfH p.1 * exp (-p.1^2*pcfXi p.2) / (p.2^2-1:ℂ)^(1/4:ℂ)) -
-      ∑ s ∈ Finset.range N, (((pcfTemmePoly s).eval (pcfTau p.2):ℝ):ℂ) / (p.1:ℂ)^(2*s))
-      =O[pcfUniformFilter (Ici (1+δ))] (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*N:ℤ))) := by
+      (parabolicCylinderH p.1 * exp (-p.1^2*parabolicCylinderXi p.2) / (p.2^2-1:ℂ)^(1/4:ℂ)) -
+      ∑ s ∈ Finset.range N, (((parabolicCylinderTemmePolynomial s).eval (parabolicCylinderTau
+          p.2):ℝ):ℂ) / (p.1:ℂ)^(2*s))
+      =O[parabolicCylinderUniformFilter (Ici (1+δ))] (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*N:ℤ))) := by
     intro N hN
     set M := CylinderUniformExpansion.recipSqrt b / 2
-    have hτb : ∀ t, b < t → pcfTau t ∈ Icc 0 M := fun t ht => by
+    have hτb : ∀ t, b < t → parabolicCylinderTau t ∈ Icc 0 M := fun t ht => by
       have ht1 : 1 < t := hb.trans ht
       exact ⟨CylinderUniformExpansion.tau_nonneg ht1, (CylinderUniformExpansion.tau_le ht1).trans
         (div_le_div_of_nonneg_right (CylinderUniformExpansion.recipSqrt_anti hb ht.le)
             (by norm_num))⟩
-    choose K hK0 hK using fun s => CylinderUniformExpansion.poly_bound (pcfTemmePoly s) M
-    obtain ⟨K', hK'0, hK'⟩ := CylinderUniformExpansion.poly_bound (derivative (pcfTemmePoly N)) M
+    choose K hK0 hK using fun s => CylinderUniformExpansion.poly_bound
+        (parabolicCylinderTemmePolynomial s) M
+    obtain ⟨K', hK'0, hK'⟩ := CylinderUniformExpansion.poly_bound (derivative
+        (parabolicCylinderTemmePolynomial N)) M
     have hP1 : (1 : Polynomial ℝ).natDegree ≤ 0 := by simp
     have hint1 := fun c (hc : 1 < c) =>
         CylinderLiouvilleGreen.integrableOn_poly_rpow 1 hP1 (e := 3/2)
@@ -684,7 +701,7 @@ theorem parabolicCylinderU_temme_uniform {δ : ℝ} (hδ : 0 < δ) :
       have := le_max_right 1 (2*(KS+C)+1); nlinarith
     have hcore := CylinderUniformExpansion.core (b := b) (A := CylinderLiouvilleGreen.amplitude)
         (A1 := CylinderLiouvilleGreen.amplitudeDeriv) (A2 := CylinderLiouvilleGreen.amplitudeDeriv2)
-      (ξ := pcfXi) (fun t ht => CylinderLiouvilleGreen.amplitude_pos (hb.trans ht))
+      (ξ := parabolicCylinderXi) (fun t ht => CylinderLiouvilleGreen.amplitude_pos (hb.trans ht))
       (fun t ht => CylinderLiouvilleGreen.hasDerivAt_amplitude (hb.trans ht))
       (fun t ht => CylinderLiouvilleGreen.hasDerivAt_amplitudeDeriv (hb.trans ht))
       (CylinderLiouvilleGreen.continuousOn_amplitudeDeriv2.mono (Ioi_subset_Ioi hb.le))
@@ -694,19 +711,21 @@ theorem parabolicCylinderU_temme_uniform {δ : ℝ} (hδ : 0 < δ) :
       CylinderLiouvilleGreen.tendsto_amplitude hN (a := CylinderUniformExpansion.temmeCoeff)
           (ad := CylinderUniformExpansion.temmeCoeffDeriv)
           (ad2 := CylinderUniformExpansion.temmeCoeffDeriv2)
-      (l := fun s => (pcfTemmePoly s).eval 0)
+      (l := fun s => (parabolicCylinderTemmePolynomial s).eval 0)
       (fun s _ t ht => CylinderUniformExpansion.hasDerivAt_temmeCoeff s (hb.trans ht))
       (fun s _ t ht => CylinderUniformExpansion.hasDerivAt_temmeCoeffDeriv s (hb.trans ht))
       (fun s _ => (CylinderUniformExpansion.continuousOn_temmeCoeffDeriv2 s).mono
           (Ioi_subset_Ioi hb.le))
-      (fun t => by simp [CylinderUniformExpansion.temmeCoeff, pcfTemmePoly])
-      (fun t _ => by simp [CylinderUniformExpansion.temmeCoeffDeriv, pcfTemmePoly])
+      (fun t => by simp [CylinderUniformExpansion.temmeCoeff, parabolicCylinderTemmePolynomial])
+      (fun t _ =>
+          by simp [CylinderUniformExpansion.temmeCoeffDeriv, parabolicCylinderTemmePolynomial])
       (fun s _ t ht => CylinderUniformExpansion.temme_recursion s (hb.trans ht)) hNi hI (K := K)
       (fun s _ t ht => hK s _ (hτb t ht))
-      (fun s _ => ((pcfTemmePoly s).continuous.tendsto 0).comp CylinderUniformExpansion.tendsto_tau)
+      (fun s _ => ((parabolicCylinderTemmePolynomial s).continuous.tendsto 0).comp
+          CylinderUniformExpansion.tendsto_tau)
       (U := fun μ t => parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2))
       (U' := fun μ t => (μ:ℂ) * Real.sqrt 2 * parabolicCylinderUDeriv (-μ^2/2) (μ*t*Real.sqrt 2))
-      (H := fun μ => pcfH μ) (fun μ t _ => CylinderLiouvilleGreen.hasDerivAt_U μ t)
+      (H := fun μ => parabolicCylinderH μ) (fun μ t _ => CylinderLiouvilleGreen.hasDerivAt_U μ t)
       (fun μ t ht => (CylinderLiouvilleGreen.hasDerivAt_U' μ t).congr_deriv (by
         rw [CylinderLiouvilleGreen.amplitude_pow_four_recip (hb.trans ht)]))
       (fun μ hμ => CylinderLiouvilleGreen.tendsto_U_div (by linarith)) le_rfl hμ₀ hμ₀C
@@ -717,19 +736,21 @@ theorem parabolicCylinderU_temme_uniform {δ : ℝ} (hδ : 0 < δ) :
     obtain ⟨-, ε, ε', hε⟩ := hcore μ hμ
     obtain ⟨hεb, -, hU, -⟩ := hε t htb
     rw [CylinderUniformExpansion.sum_temme_atTop hN] at hU
-    have hh0 : pcfH μ ≠ 0 := by rw [CylinderLiouvilleGreen.pcfH_eq hμ0];
-                                exact_mod_cast (CylinderLiouvilleGreen.normalizer_pos hμ0).ne'
+    have hh0 : parabolicCylinderH μ ≠ 0 := by
+      rw [CylinderLiouvilleGreen.parabolicCylinderH_eq hμ0]
+      exact_mod_cast (CylinderLiouvilleGreen.normalizer_pos hμ0).ne'
     have hAe : ((CylinderLiouvilleGreen.amplitude t *
-        Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ) ≠ 0 := by
+        Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) : ℂ) ≠ 0 := by
       exact_mod_cast (mul_pos (CylinderLiouvilleGreen.amplitude_pos ht1) (Real.exp_pos _)).ne'
     simp only
     rw [CylinderLiouvilleGreen.denominator_eq ht1, CylinderUniformExpansion.sum_temme_eq,
         CylinderLiouvilleGreen.norm_ofReal_zpow_neg_two_mul hμ0, hU]
-    have heq : pcfH μ / ((1:ℝ):ℂ) *
-        ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) *
+    have heq : parabolicCylinderH μ / ((1:ℝ):ℂ) *
+        ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * parabolicCylinderXi t)) *
         (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.temmeCoeff N (μ^2) t +
             ε t) : ℝ) : ℂ) /
-        (pcfH μ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ)) -
+        (parabolicCylinderH μ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 *
+            parabolicCylinderXi t)) : ℝ) : ℂ)) -
         (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.temmeCoeff N (μ^2) t : ℂ) =
             (ε t : ℂ) := by
       push_cast
@@ -742,18 +763,19 @@ theorem parabolicCylinderU_temme_uniform {δ : ℝ} (hδ : 0 < δ) :
   intro N
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · have h1 := key 1 le_rfl
-    have hb : (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(1:ℕ):ℤ))) =O[pcfUniformFilter (Ici (1+δ))]
+    have hb : (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(1:ℕ):ℤ))) =O[parabolicCylinderUniformFilter (Ici
+        (1+δ))]
         (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(0:ℕ):ℤ))) := by
       refine IsBigO.of_bound 1 (CylinderLiouvilleGreen.eventually_uniform 1 fun μ hμ t _ => ?_)
       rw [CylinderLiouvilleGreen.norm_ofReal_zpow_neg_two_mul (by linarith),
           CylinderLiouvilleGreen.norm_ofReal_zpow_neg_two_mul (by linarith)]
       simp only [pow_zero, inv_one, one_mul, pow_one]
       exact inv_le_one_of_one_le₀ (by nlinarith)
-    have hc : (fun _ : ℝ × ℝ => (1:ℂ)) =O[pcfUniformFilter (Ici (1+δ))]
+    have hc : (fun _ : ℝ × ℝ => (1:ℂ)) =O[parabolicCylinderUniformFilter (Ici (1+δ))]
         (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(0:ℕ):ℤ))) :=
       IsBigO.of_bound 1 (Eventually.of_forall fun p => by simp)
     refine ((h1.trans hb).add hc).congr_left fun p => ?_
-    simp [pcfTemmePoly]
+    simp [parabolicCylinderTemmePolynomial]
   · exact key N hN
 
 end DLMF.Confluent

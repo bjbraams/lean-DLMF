@@ -181,9 +181,9 @@ private lemma one_sub_sq_mul_re_ferrersP (ν : ℝ) (m : ℕ) {x : ℝ} (hx : x 
         (2 * ν + 3) * (ν + m) * (ν - m))) * (ferrersP ν m x).re -
       (2 * ν - 1) * (ν - m + 1) * (ν - m + 2) * (ferrersP ((ν : ℂ) + 2) m x).re -
       (2 * ν + 3) * (ν + m) * (ν + m - 1) * (ferrersP ((ν : ℂ) - 2) m x).re := by
-  have R1 := ferrersP_recurrence_3 ((ν : ℂ) - 1) m hx
-  have R2 := ferrersP_recurrence_3 (ν : ℂ) m hx
-  have R3 := ferrersP_recurrence_3 ((ν : ℂ) - 2) m hx
+  have R1 := ferrersP_degree_recurrence ((ν : ℂ) - 1) m hx
+  have R2 := ferrersP_degree_recurrence (ν : ℂ) m hx
+  have R3 := ferrersP_degree_recurrence ((ν : ℂ) - 2) m hx
   rw [show (ν : ℂ) - 1 + 2 = ν + 1 by ring, show (ν : ℂ) - 1 + 1 = ν by ring] at R1
   rw [show (ν : ℂ) - 2 + 2 = ν by ring, show (ν : ℂ) - 2 + 1 = ν - 1 by ring] at R3
   have hC : (((2 * ν - 1) * (2 * ν + 1) * (2 * ν + 3) * (1 - x ^ 2) : ℝ) : ℂ) * ferrersP ν m x =

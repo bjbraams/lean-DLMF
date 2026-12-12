@@ -679,7 +679,7 @@ theorem AngerAsymptotics.angerA_eq_rotated_of_not_int {ν : ℂ} (hν : ∀ n : 
   have hU : AnalyticOnNhd ℂ (fun z => angerARegular ν z) H := by
     refine DifferentiableOn.analyticOnNhd (fun w hw => ?_) hHo
     unfold angerARegular
-    exact ((((angerJ_entire ν) w).sub
+    exact ((((differentiable_angerJ ν) w).sub
       (DLMF.Bessel.hasDerivAt_besselJ (ν := ν) (hHs hw)).differentiableAt).div_const
       _).differentiableWithinAt
   have hV : AnalyticOnNhd ℂ

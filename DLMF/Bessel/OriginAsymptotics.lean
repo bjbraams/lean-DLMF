@@ -20,7 +20,7 @@ import DLMF.Bessel.Basic.RegularizedSeries
 # Leading and logarithmic Bessel expansions at zero
 
 Temme, *Special Functions* (1996), Chapter 9, (9.5)–(9.9) and (9.26)–(9.29),
-pp. 223–227, 232–234, synopses TEM-09-02 and TEM-09-06.
+pp. 223–227, 232–234.
 
 The order-zero logarithmic remainders follow from analyticity of the regularized kernel
 and its parameter derivative. Mathlib supplies the value `Γ′(1) = -γ`.

@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Partitions
-public import DLMF.Partitions
+public import DLMF.NumberTheory.Basic.Partitions
 public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 public import DLMF.QSeries.Basic.Calculus
 public import Mathlib.RingTheory.PowerSeries.Basic
@@ -27,7 +27,7 @@ import DLMF.Combinatorics.BoxedPartitions
 
 Partitions of `n` into at most `k` parts, possibly with every part at most `m`, on Mathlib's
 `Nat.Partition`: the two-variable generating function, recurrences and the asymptotic form. The
-unrestricted `p(n)` is the project's `DLMF.Partitions.partitionFunction`, and the Gaussian
+unrestricted `p(n)` is the project's `DLMF.NumberTheory.partitionFunction`, and the Gaussian
 polynomial `[m n]_q` of (26.9.4) is the project's `DLMF.QSeries.qBinom` (defined by the
 `q`-Pascal rule).
 
@@ -72,7 +72,7 @@ public section
 noncomputable section
 
 open Finset Filter Asymptotics
-open DLMF.QSeries DLMF.Partitions
+open DLMF.QSeries DLMF.NumberTheory
 
 namespace DLMF.Combinatorics
 

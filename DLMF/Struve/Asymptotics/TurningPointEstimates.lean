@@ -149,10 +149,12 @@ theorem ScaledAnger.re_rotated_P {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
     have him := ScaledAnger.im_cpow_half_nonneg (z := u) (by rw [hum]; nlinarith [sq_nonneg r])
     nlinarith [mul_nonneg hc.le hre]
 
-/-- `re (e^{ia} (1 - (1+w²)^{-1/2})) ≥ 0` on the ray `w = r e^{-ia}`. -/
-theorem ScaledAnger.re_one_sub_q {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
-    0 ≤ (exp ((a : ℂ) * I) *
-      (1 - (1 + ((r : ℂ) * exp (((-a : ℝ) : ℂ) * I)) ^ 2) ^ (-(1 / 2 : ℂ)))).re := by
+/-- On the ray `w = r e^{-ia}`, `e^{ia} (1 - (1+w²)^{-1/2}) = r²/Z` with
+`re Z ≥ (1+r²) cos a` and `‖Z‖ ≤ 2(1+r²)`. -/
+private theorem ScaledAnger.exists_eq_sq_div {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
+    ∃ Z : ℂ, (1 + r ^ 2) * Real.cos a ≤ Z.re ∧ ‖Z‖ ≤ 2 * (1 + r ^ 2) ∧ Z ≠ 0 ∧
+      exp ((a : ℂ) * I) * (1 - (1 + ((r : ℂ) * exp (((-a : ℝ) : ℂ) * I)) ^ 2) ^ (-(1 / 2 : ℂ))) =
+        ((r ^ 2 : ℝ) : ℂ) / Z := by
   set w := (r : ℂ) * exp (((-a : ℝ) : ℂ) * I) with hw
   set u := 1 + w ^ 2 with hu
   set P := u ^ (1 / 2 : ℂ) with hP
@@ -162,8 +164,8 @@ theorem ScaledAnger.re_one_sub_q {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
   have hP2 : P ^ 2 = u := by
     rw [hP, ← cpow_nat_mul]; norm_num
   have hq : u ^ (-(1 / 2 : ℂ)) = P⁻¹ := by rw [cpow_neg]
-  set ea := exp ((a : ℂ) * I) with hea
   have hc := ScaledAnger.cos_pos ha
+  set ea := exp ((a : ℂ) * I) with hea
   set Z := ea * u + ea * P with hZ
   have hZre : (1 + r ^ 2) * Real.cos a ≤ Z.re := by
     have h1 : (ea * u).re = (1 + r ^ 2) * Real.cos a := by
@@ -189,6 +191,25 @@ theorem ScaledAnger.re_one_sub_q {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
     linear_combination ea ^ 2 * (1 - P) * hP2
   have hX : ea * (1 - u ^ (-(1 / 2 : ℂ))) = ((r ^ 2 : ℝ) : ℂ) / Z := by
     rw [eq_div_iff hZ0, hkey]; push_cast; ring
+  have hwn : ‖w‖ = |r| := by
+    rw [hw, norm_mul, norm_exp_ofReal_mul_I, mul_one, norm_real, Real.norm_eq_abs]
+  have hun : ‖u‖ ≤ 1 + r ^ 2 := by
+    rw [hu]; refine (norm_add_le _ _).trans ?_
+    rw [norm_one, norm_pow, hwn, sq_abs]
+  have hPn : ‖P‖ ≤ 1 + r ^ 2 := by
+    have h2 : ‖P‖ ^ 2 = ‖u‖ := by rw [← norm_pow, hP2]
+    nlinarith [norm_nonneg P, sq_nonneg r]
+  have hZn : ‖Z‖ ≤ 2 * (1 + r ^ 2) := by
+    rw [hZ]; refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_mul, hea, norm_exp_ofReal_mul_I]; linarith
+  exact ⟨Z, hZre, hZn, hZ0, hX⟩
+
+/-- `re (e^{ia} (1 - (1+w²)^{-1/2})) ≥ 0` on the ray `w = r e^{-ia}`. -/
+theorem ScaledAnger.re_one_sub_q {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
+    0 ≤ (exp ((a : ℂ) * I) *
+      (1 - (1 + ((r : ℂ) * exp (((-a : ℝ) : ℂ) * I)) ^ 2) ^ (-(1 / 2 : ℂ)))).re := by
+  have hc := ScaledAnger.cos_pos ha
+  obtain ⟨Z, hZre, -, -, hX⟩ := ScaledAnger.exists_eq_sq_div ha r
   rw [hX, div_re, ofReal_re, ofReal_im, zero_mul, zero_div, add_zero]
   exact div_nonneg (mul_nonneg (sq_nonneg r) (by nlinarith [sq_nonneg r])) (normSq_nonneg _)
 
@@ -570,53 +591,8 @@ theorem ScaledAnger.integral_estimate {lam : ℝ} (hlam : 1 < lam) {a : ℝ} (ha
 theorem ScaledAnger.re_one_sub_q_ge {a : ℝ} (ha : |a| < π / 2) (r : ℝ) :
     Real.cos a * r ^ 2 / (4 * (1 + r ^ 2)) ≤ (exp ((a : ℂ) * I) *
       (1 - (1 + ((r : ℂ) * exp (((-a : ℝ) : ℂ) * I)) ^ 2) ^ (-(1 / 2 : ℂ)))).re := by
-  set w := (r : ℂ) * exp (((-a : ℝ) : ℂ) * I) with hw
-  set u := 1 + w ^ 2 with hu
-  set P := u ^ (1 / 2 : ℂ) with hP
-  have hmem : u ∈ slitPlane := ScaledAnger.mem_slitPlane ha
-  have hu0 : u ≠ 0 := slitPlane_ne_zero hmem
-  have hP0 : P ≠ 0 := by rw [hP]; exact (cpow_ne_zero_iff_of_exponent_ne_zero (by norm_num)).2 hu0
-  have hP2 : P ^ 2 = u := by
-    rw [hP, ← cpow_nat_mul]; norm_num
-  have hq : u ^ (-(1 / 2 : ℂ)) = P⁻¹ := by rw [cpow_neg]
-  set ea := exp ((a : ℂ) * I) with hea
   have hc := ScaledAnger.cos_pos ha
-  set Z := ea * u + ea * P with hZ
-  have hZre : (1 + r ^ 2) * Real.cos a ≤ Z.re := by
-    have h1 : (ea * u).re = (1 + r ^ 2) * Real.cos a := by
-      rw [hea, hu, ScaledAnger.rotated_sq, exp_mul_I, ← ofReal_cos, ← ofReal_sin]
-      simp only [mul_re, add_re, ofReal_re, mul_im, ofReal_im, I_re, I_im, add_im, mul_zero,
-        sub_zero, mul_one, zero_add, one_re, one_im, sub_re, sub_im]
-      rw [Real.cos_two_mul, Real.sin_two_mul]
-      linear_combination (2 * r ^ 2 * Real.cos a) * Real.sin_sq_add_cos_sq a
-    have h2 := ScaledAnger.re_rotated_P ha r
-    simp only [hZ, add_re]
-    rw [h1]; linarith
-  have hZ0 : Z ≠ 0 := by
-    intro h; rw [h, zero_re] at hZre; nlinarith [sq_nonneg r]
-  have hkey : ea * (1 - u ^ (-(1 / 2 : ℂ))) * Z = (r : ℂ) ^ 2 := by
-    have hee : ea * ea * w ^ 2 = (r : ℂ) ^ 2 := by
-      rw [hw, hea, mul_pow, ← exp_nat_mul]
-      have h1 : cexp (↑a * I) * cexp (↑a * I) *
-          cexp (((2 : ℕ) : ℂ) * (((-a : ℝ) : ℂ) * I)) = 1 := by
-        rw [← exp_add, ← exp_add]; push_cast; ring_nf; exact exp_zero
-      linear_combination (r : ℂ) ^ 2 * h1
-    rw [hq, hZ, ← hee, show w ^ 2 = P ^ 2 - 1 by rw [hP2, hu]; ring]
-    field_simp
-    linear_combination ea ^ 2 * (1 - P) * hP2
-  have hX : ea * (1 - u ^ (-(1 / 2 : ℂ))) = ((r ^ 2 : ℝ) : ℂ) / Z := by
-    rw [eq_div_iff hZ0, hkey]; push_cast; ring
-  have hwn : ‖w‖ = |r| := by
-    rw [hw, norm_mul, norm_exp_ofReal_mul_I, mul_one, norm_real, Real.norm_eq_abs]
-  have hun : ‖u‖ ≤ 1 + r ^ 2 := by
-    rw [hu]; refine (norm_add_le _ _).trans ?_
-    rw [norm_one, norm_pow, hwn, sq_abs]
-  have hPn : ‖P‖ ≤ 1 + r ^ 2 := by
-    have h2 : ‖P‖ ^ 2 = ‖u‖ := by rw [← norm_pow, hP2]
-    nlinarith [norm_nonneg P, sq_nonneg r]
-  have hZn : ‖Z‖ ≤ 2 * (1 + r ^ 2) := by
-    rw [hZ]; refine (norm_add_le _ _).trans ?_
-    rw [norm_mul, norm_mul, hea, norm_exp_ofReal_mul_I]; linarith
+  obtain ⟨Z, hZre, hZn, hZ0, hX⟩ := ScaledAnger.exists_eq_sq_div ha r
   rw [hX, div_re, ofReal_re, ofReal_im, zero_mul, zero_div, add_zero]
   have hnp : 0 < normSq Z := normSq_pos.2 hZ0
   have hns : normSq Z ≤ 4 * (1 + r ^ 2) ^ 2 := by

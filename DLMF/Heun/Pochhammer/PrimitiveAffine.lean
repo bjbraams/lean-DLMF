@@ -59,9 +59,9 @@ private theorem continuedPathIntegral_affine_relation {p₁ p₂ ζ c₀ c₁ : 
   have h₀' : G 0 =ᶠ[𝓝 (γ 0)] fun z => z * f z :=
     h₀.mono fun z hz => congrArg (fun w => z * w) hz
   have hI₀ : IntervalIntegrable (fun t => F t (γ t) * deriv γ t) volume 0 1 :=
-    intervalIntegrable_pochhammer (continuation_value_continuousOn hF)
+    intervalIntegrable_pochhammer (continuousOn_apply_of_isAnalyticContinuationAlong hF)
   have hI₁ : IntervalIntegrable (fun t => G t (γ t) * deriv γ t) volume 0 1 :=
-    intervalIntegrable_pochhammer (continuation_value_continuousOn hG)
+    intervalIntegrable_pochhammer (continuousOn_apply_of_isAnalyticContinuationAlong hG)
   rw [continuedPathIntegral_eq_integral hF h₀, continuedPathIntegral_eq_integral hG h₀',
     ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
     ← intervalIntegral.integral_add (hI₀.const_mul c₀) (hI₁.const_mul c₁)]

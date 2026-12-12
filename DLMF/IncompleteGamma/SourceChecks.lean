@@ -120,11 +120,11 @@ lemma div_le_integral_beta_half {a x : ℝ} (ha : 0 < a) (hx : 0 < x) (hx1 : x �
 
 /-- For positive `a` and `ξ`, monotonicity of `t⁻¹ᐟ²` bounds `F₀(a,1/2,ξ)` by an
 exponential tail. -/
-lemma norm_betaAuxF_zero_le {a ξ : ℝ} (ha : 0 < a) (hξ : 0 < ξ) :
-    ‖betaAuxF 0 a (1/2) ξ‖ ≤ ξ^(-1/2:ℝ)*Real.exp (-a*ξ)/(a*Real.Gamma (1/2)) := by
+lemma norm_betaEndpointAuxiliaryF_zero_le {a ξ : ℝ} (ha : 0 < a) (hξ : 0 < ξ) :
+    ‖betaEndpointAuxiliaryF 0 a (1/2) ξ‖ ≤ ξ^(-1/2:ℝ)*Real.exp (-a*ξ)/(a*Real.Gamma (1/2)) := by
   have hI : IntegrableOn (fun t : ℝ => t^(-1/2:ℝ)*Real.exp (-a*t)) (Ioi ξ) := by
     simpa only [pow_zero, one_mul, show (1/2:ℝ)-1=(-1/2:ℝ) by norm_num] using
-      integrableOn_betaAux_integrand 0 ha (by norm_num : 0 < (1/2:ℝ)) hξ.le
+      integrableOn_betaEndpointAuxiliary_integrand 0 ha (by norm_num : 0 < (1/2:ℝ)) hξ.le
   have hE : IntegrableOn (fun t : ℝ => Real.exp (-a*t)) (Ioi ξ) :=
     integrableOn_exp_mul_Ioi (by linarith : -a < 0) ξ
   have hle : (∫ t in Ioi ξ, t^(-1/2:ℝ)*Real.exp (-a*t)) ≤
@@ -140,9 +140,9 @@ lemma norm_betaAuxF_zero_le {a ξ : ℝ} (ha : 0 < a) (hξ : 0 < ξ) :
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     exact mul_nonneg (Real.rpow_nonneg (hξ.trans ht).le _) (Real.exp_pos _).le
   have hG := Real.Gamma_pos_of_pos (show (0:ℝ) < 1/2 by norm_num)
-  have haux : betaAuxF 0 a (1/2) ξ =
+  have haux : betaEndpointAuxiliaryF 0 a (1/2) ξ =
       (((∫ t in Ioi ξ, t^(-1/2:ℝ)*Real.exp (-a*t))/Real.Gamma (1/2):ℝ):ℂ) := by
-    rw [betaAuxF, Complex.Gamma_ofReal]
+    rw [betaEndpointAuxiliaryF, Complex.Gamma_ofReal]
     simp only [pow_zero, one_mul, show (1/2:ℝ)-1=(-1/2:ℝ) by norm_num, Complex.ofReal_div]
   rw [haux, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (div_nonneg hpos hG.le)]
   convert div_le_div_of_nonneg_right hle hG.le using 1; ring
@@ -153,7 +153,7 @@ lemma not_isBigO_normalizedIncompleteBeta_half : ¬ IsBigO
     (comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2 ∧ p.2 ≤ 1})
     (fun p : ℝ × ℝ => Gamma p.1/Gamma (p.1+(1/2:ℝ))*
       regularizedIncompleteBeta p.1 (1/2) p.2)
-    (fun p : ℝ × ℝ => betaAuxF 0 p.1 (1/2) (Real.betaXi p.2)) := by
+    (fun p : ℝ × ℝ => betaEndpointAuxiliaryF 0 p.1 (1/2) (Real.betaXi p.2)) := by
   intro h
   obtain ⟨C, hC⟩ := h.bound
   let D := |C|
@@ -174,7 +174,7 @@ lemma not_isBigO_normalizedIncompleteBeta_half : ¬ IsBigO
       exact ⟨ha,hx,hx1⟩
   obtain ⟨a,ha,hbound⟩ := ((eventually_gt_atTop 0).and (ht.eventually hC)).exists
   have hbig : ‖Gamma a/Gamma (a+(1/2:ℝ))*regularizedIncompleteBeta a (1/2) x‖ ≤
-      D*‖betaAuxF 0 a (1/2) ξ‖ := by
+      D*‖betaEndpointAuxiliaryF 0 a (1/2) ξ‖ := by
     have hxi : Real.betaXi x = ξ := by simp [Real.betaXi, x]
     simp only [hxi] at hbound
     exact hbound.trans (mul_le_mul_of_nonneg_right (le_abs_self C) (norm_nonneg _))
@@ -193,7 +193,7 @@ lemma not_isBigO_normalizedIncompleteBeta_half : ¬ IsBigO
     have hh := div_le_div_of_nonneg_right hL hG.le
     rw [hxp] at hh
     convert hh using 1; ring
-  have hu := norm_betaAuxF_zero_le ha hξ
+  have hu := norm_betaEndpointAuxiliaryF_zero_le ha hξ
   have hR := hN.trans (hbig.trans (mul_le_mul_of_nonneg_left hu hD))
   have hpow : ξ^(-1/2:ℝ) = (D+1)⁻¹ := by
     rw [show (-1/2:ℝ)=-(1/2) by norm_num, Real.rpow_neg hξ.le,
@@ -215,8 +215,8 @@ lemma not_incompleteBeta_large_a_uniform_zero : ¬ IsBigO
     (fun p : ℝ × ℝ => Gamma p.1/Gamma (p.1+(1/2:ℝ))*
       regularizedIncompleteBeta p.1 (1/2) p.2-∑ k ∈ Finset.range 0,
         Real.betaGeneratingCoeff (1/2) (Real.betaXi p.2) k*
-          betaAuxF k p.1 (1/2) (Real.betaXi p.2))
-    (fun p : ℝ × ℝ => (p.1:ℂ)^(-(0:ℤ))*betaAuxF 0 p.1 (1/2) (Real.betaXi p.2)) := by
+          betaEndpointAuxiliaryF k p.1 (1/2) (Real.betaXi p.2))
+    (fun p : ℝ × ℝ => (p.1:ℂ)^(-(0:ℤ))*betaEndpointAuxiliaryF 0 p.1 (1/2) (Real.betaXi p.2)) := by
   simpa only [Finset.range_zero, Finset.sum_empty, sub_zero, neg_zero, zpow_zero, one_mul]
     using not_isBigO_normalizedIncompleteBeta_half
 

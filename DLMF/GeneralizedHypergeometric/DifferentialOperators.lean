@@ -353,7 +353,7 @@ theorem generalizedHypergeometric_expanded_ode_entire (a b : Multiset ℂ)
       generalizedODEAlpha a 0 * generalizedHypergeometric a b z = 0 := by
   set f := generalizedHypergeometric a b with hfdef
   set q := b.card
-  have hf : ContDiff ℂ ⊤ f := (generalizedHypergeometric_entire h).contDiff
+  have hf : ContDiff ℂ ⊤ f := (analyticOnNhd_generalizedHypergeometric h).contDiff
   have hc : ∀ j, Continuous (iteratedDeriv j f) := fun j => hf.continuous_iteratedDeriv j
     le_top
   have hBdeg : (generalizedThetaB b).natDegree = q + 1 := by

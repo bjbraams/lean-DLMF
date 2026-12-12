@@ -514,7 +514,8 @@ theorem upperIncompleteGamma_mellinBarnes_continued {a : ℂ} (ha : ∀ n : ℕ,
     have hG : ∀ m : ℕ, 1 - b ≠ -m := fun m h => hb m (by linear_combination -h)
     unfold IncompleteGammaBarnes.upperRhs
     exact ((((differentiableAt_Gamma _ hG).comp b (by fun_prop)).neg.mul (by fun_prop)).mul
-      (upperIncompleteGammaOnLog_parameter_entire w b)).const_mul _ |>.differentiableWithinAt
+      (differentiable_upperIncompleteGammaOnLog_parameter w b)).const_mul
+          _ |>.differentiableWithinAt
   have hpos : ∀ b : ℂ, b.re < 1/2 → IncompleteGammaBarnes.canonicalIntegral w b =
       2*π*IncompleteGammaBarnes.upperRhs b w := by
     intro b hb

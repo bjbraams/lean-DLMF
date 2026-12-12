@@ -22,8 +22,7 @@ on `(0, ∞)`.
 
 ## Main definitions
 
-* `trigamma`: the derivative of the real digamma function `Gamma.Real.digamma`, which is defined in
-  `DLMF.Gamma.Basic.Digamma`.
+* `trigamma`: the derivative of TauCeti's real digamma function `Real.digamma`.
 * `digammaSeriesTerm`: the general term of the digamma series.
 
 ## Main results
@@ -35,8 +34,8 @@ on `(0, ∞)`.
 
 ## Implementation notes
 
-The definition of `Gamma.Real.digamma`, its values at the positive integers, the recurrence and the
-reflection formula are in `DLMF.Gamma.Basic.Digamma`.
+The real digamma function is TauCeti's `Real.digamma`; its values at the positive integers, the
+recurrence and the reflection formula are in TauCeti and `DLMF.Gamma.Basic.Digamma`.
 
 ## References
 
@@ -190,7 +189,7 @@ theorem tendsto_log_sub_sum_recip {x : ℝ} (hx : 0 < x) :
 theorem tendsto_deriv_log_GammaSeq {x : ℝ} (hx : 0 < x) :
     Tendsto (fun n : ℕ => log n - ∑ k ∈ range (n + 1), (x + k)⁻¹) atTop
       (𝓝 (digamma x)) := by
-  rw [digamma_eq_deriv_log hx]
+  rw [digamma_eq_deriv_log_Gamma (ne_neg_natCast_of_pos hx)]
   set g : ℝ → ℝ := log ∘ Gamma
   have hg : DifferentiableAt ℝ g x := by
     have hG : DifferentiableAt ℝ Gamma x :=

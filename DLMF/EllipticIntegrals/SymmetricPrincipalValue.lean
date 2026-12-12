@@ -253,10 +253,10 @@ lemma tendsto_logarithmicPrimitive {x y z A : ℝ} (hx : 0 < x) (hy : 0 ≤ y)
   congr 1
   linear_combination hLogSq
 
-/-- The smooth logarithmic primitive is continuous at the endpoint of the integration ray.
-No separate assumptions `0 ≤ y`; `0 ≤ z` are required. -/
+/-- The smooth logarithmic primitive is continuous at the endpoint of the integration ray, for
+all real `y`, `z`. -/
 lemma continuousAt_logarithmicPrimitive_zero' {x y z A : ℝ} (hx : 0 < x)
-     (hA : 0 < A) : ContinuousAt (logarithmicPrimitive x y z A) 0 := by
+    (hA : 0 < A) : ContinuousAt (logarithmicPrimitive x y z A) 0 := by
   have hu : ContinuousAt (substitution x y z) 0 := by
     change ContinuousAt (fun t : ℝ => Real.sqrt ((t + y) * (t + z) / (t + x))) 0
     fun_prop (disch := positivity)
@@ -264,13 +264,6 @@ lemma continuousAt_logarithmicPrimitive_zero' {x y z A : ℝ} (hx : 0 < x)
   change ContinuousAt (fun t : ℝ => (2 * Real.log (t + 1) - Real.log (t + x) -
     2 * Real.log (substitution x y z t + A)) / A) 0
   fun_prop (disch := positivity)
-
--- `_hy` and `_hz` are hypotheses of the source statement; the proof does not use them.
-/-- The smooth logarithmic primitive is continuous at the endpoint of the integration ray. -/
-lemma continuousAt_logarithmicPrimitive_zero {x y z A : ℝ} (hx : 0 < x) (_hy : 0 ≤ y)
-    (_hz : 0 ≤ z) (hA : 0 < A) : ContinuousAt (logarithmicPrimitive x y z A) 0 := by
-  exact continuousAt_logarithmicPrimitive_zero' (x := x) (y := y) (z := z) (A := A) (hx := hx) (hA
-    := hA)
 
 end SymmetricParameterChange
 
@@ -521,7 +514,7 @@ theorem symmetricEllipticRJ_change_parameter_of_neg_difference {x y z p q : ℝ}
     have hh := SymmetricParameterChange.hasDerivAt_logarithmicPrimitive hx hy hz hA ht
     exact hh.differentiableAt.hasDerivAt.ofReal_comp
   have hc0 : ContinuousAt H 0 :=
-    SymmetricParameterChange.continuousAt_logarithmicPrimitive_zero hx hy hz hA
+    SymmetricParameterChange.continuousAt_logarithmicPrimitive_zero' hx hA
   have hc : ContinuousWithinAt (fun t => (H t : ℂ)) (Ici 0) 0 :=
     (Complex.continuous_ofReal.continuousAt.comp hc0).continuousWithinAt
   have hlim : Tendsto (fun t => (H t : ℂ)) atTop (𝓝 0) := by

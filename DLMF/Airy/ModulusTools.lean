@@ -541,7 +541,7 @@ theorem ModulusPhase.cross_integral (z : ℂ) :
 
 /-- The positive real axis tends to infinity inside every Airy sector. -/
 theorem IntegralRepresentation.tendsto_ofReal_sector {α : ℝ} (hα : 0 ≤ α) :
-    Tendsto (fun s : ℝ => (s : ℂ)) atTop (airySector α) :=
+    Tendsto (fun s : ℝ => (s : ℂ)) atTop (DLMF.Core.sector α) :=
   DLMF.Core.tendsto_ofReal_atTop_sector hα
 
 /-- `‖s^{1/4}‖ = s^{1/4}` for `s > 0`. -/

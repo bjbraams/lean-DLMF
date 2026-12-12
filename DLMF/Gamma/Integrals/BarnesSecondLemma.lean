@@ -35,7 +35,7 @@ private def betaDensity (a b : ℂ) (x : ℝ) : ℂ :=
   (x : ℂ) ^ (a - 1) * (1 - (x : ℂ)) ^ (b - 1)
 
 /-- Continuity of the beta density in the open interval. -/
-private theorem betaDensity_continuousOn (a b : ℂ) :
+private theorem continuousOn_betaDensity (a b : ℂ) :
     ContinuousOn (betaDensity a b) betaInterval := by
   have hf : ContinuousOn (fun x : ℝ => (x : ℂ) ^ (a - 1)) betaInterval :=
     Complex.continuous_ofReal.continuousOn.cpow_const
@@ -111,7 +111,7 @@ private theorem integral_beta_fourier_swap {G : ℝ → ℂ} (hGc : Continuous G
     hu'.cpow ((continuous_const.mul (Complex.continuous_ofReal.comp continuous_fst)).continuousOn)
       (fun z hz => ofReal_mem_slitPlane.mpr (hu₀ _ hz.2))
   have hFc : ContinuousOn f S := (hGc.comp continuous_fst).continuousOn.mul
-    (((betaDensity_continuousOn a b).comp continuous_snd.continuousOn hSnd).mul hPhase)
+    (((continuousOn_betaDensity a b).comp continuous_snd.continuousOn hSnd).mul hPhase)
   have hm : AEStronglyMeasurable f ((volume : Measure ℝ).prod ν) :=
     hμ.symm ▸ hFc.aestronglyMeasurable hS
   have hBeta : Integrable (betaDensity a b) ν := integrableOn_betaDensity ha hb

@@ -202,16 +202,6 @@ theorem eq_of_analyticOnNhd_univ_of_eqOn {f g : ℂ → ℂ}
   obtain ⟨z₀, hz₀⟩ := hne
   exact AnalyticOnNhd.eq_of_eventuallyEq hf hg (eventuallyEq_of_mem (hU.mem_nhds hz₀) h)
 
-/-- Pochhammer symbols with nonnegative real argument are nonnegative. -/
-theorem ascPochhammer_eval_nonneg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
-    0 ≤ (ascPochhammer ℝ n).eval x := by
-  exact pochhammer_eval_nonneg hx n
-
-/-- Pochhammer symbols are monotone on the nonnegative reals. -/
-theorem ascPochhammer_eval_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (n : ℕ) :
-    (ascPochhammer ℝ n).eval x ≤ (ascPochhammer ℝ n).eval y := by
-  exact pochhammer_eval_mono hx hxy n
-
 /-- Evaluating the complex Pochhammer polynomial at a real number. -/
 theorem ascPochhammer_eval_ofReal (x : ℝ) (n : ℕ) :
     (ascPochhammer ℂ n).eval (x : ℂ) = (((ascPochhammer ℝ n).eval x : ℝ) : ℂ) := by
@@ -224,7 +214,7 @@ theorem norm_ascPochhammer_eval_le {a : ℂ} {r : ℝ} (hr : ‖a‖ ≤ r) (n :
     ‖(ascPochhammer ℂ n).eval a‖ ≤ ‖(ascPochhammer ℂ n).eval (r : ℂ)‖ := by
   rw [ascPochhammer_eval_ofReal, Complex.norm_real, Real.norm_eq_abs]
   exact (norm_pochhammer_le a n).trans
-    ((pochhammer_eval_mono (norm_nonneg a) hr n).trans (le_abs_self _))
+    ((ascPochhammer_eval_mono (norm_nonneg a) hr n).trans (le_abs_self _))
 
 /-- The complement of the nonpositive integers is open in `ℂ`. -/
 theorem isOpen_not_neg_nat : IsOpen {s : ℂ | ∀ m : ℕ, s ≠ -(m : ℂ)} := by

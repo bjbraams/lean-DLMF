@@ -22,6 +22,8 @@ import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import Mathlib.Topology.Algebra.Module.Cardinality
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Boundary behavior and connections of associated Legendre functions
@@ -36,12 +38,14 @@ order.
 
 ## Main results
 
-* `olverQ_connection`, `associated_connection_15_nonint`: the connection formula DLMF 14.9.15,
+* `olverQ_connection`, `sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order_of_not_int`: the
+  connection formula DLMF 14.9.15,
   `2 sin(μπ)/π · 𝑸^μ_ν = P^μ_ν/Γ(ν+μ+1) - P^{-μ}_ν/Γ(ν-μ+1)`.
 * `associatedP_reflect_degree`: DLMF 14.9.11 on the principal sheet.
 * `deriv_associatedP`, `hasDerivAt_olverQ`: derivatives of `P^μ_ν` and `𝑸^μ_ν`.
-* `associated_wronskian_7`, `associated_wronskian_8`, `associated_wronskian_9`,
-  `associated_wronskian_10`: the Wronskians DLMF 14.2.7–14.2.10.
+* `wronskian_associatedP_neg_order_associatedP`, `wronskian_associatedP_neg_order_olverQ`,
+  `wronskian_olverQ_olverQ_neg_degree_sub_one`,
+  `wronskian_associatedP_associatedQ`: the Wronskians DLMF 14.2.7–14.2.10.
 * `olverQ_wronskian_pos`: `W{P^μ_ν, 𝑸^μ_ν}(z) = -1/(Γ(ν-μ+1) (z²-1))` for all complex `ν, μ`.
 * `generalizedLegendre_equal_orders`: with equal orders the generalized Legendre equation
   reduces to the associated Legendre equation.
@@ -51,7 +55,7 @@ order.
 ## Implementation notes
 
 The Wronskians are proved first for non-integer order and extended to all orders by continuity
-in `μ` (`legendre_eq_of_continuous_nonint`).
+in `μ` (`apply_eq_of_continuous_of_eq_off_intCast`).
 -/
 
 public noncomputable section
@@ -63,7 +67,7 @@ open scoped Real Topology Nat ComplexConjugate
 namespace DLMF.Legendre
 
 /-- Norm bounds on `(1,√2)` for the Legendre hypergeometric arguments. -/
-theorem legendre_near_one_bounds {x : ℝ} (h1 : 1 < x) (h2 : x^2 < 2) :
+theorem norm_one_sub_div_two_lt_one_and_bounds {x : ℝ} (h1 : 1 < x) (h2 : x^2 < 2) :
     ‖((1:ℂ)-x)/2‖ < 1 ∧ (((1:ℂ)-x)/2).re < 1/2 ∧ ‖1-1/(x:ℂ)^2‖ < 1 ∧ ‖1/(x:ℂ)^2‖ < 1 := by
   have hx0 : (0:ℝ) < x := by linarith
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -86,7 +90,7 @@ theorem regularizedGaussHypergeometric_legendre_quadratic (ν c : ℂ) (hc : ∀
     regularizedGaussHypergeometric (ν+1) (-ν) c ((1-x)/2) =
       (x:ℂ)^(1+ν-c)*((1+x)/2:ℂ)^(c-1)*regularizedGaussHypergeometric ((c-ν)/2) ((c-ν-1)/2) c
           (1-1/(x:ℂ)^2) := by
-  obtain ⟨hw, hr, hy, -⟩ := legendre_near_one_bounds h1 h2
+  obtain ⟨hw, hr, hy, -⟩ := norm_one_sub_div_two_lt_one_and_bounds h1 h2
   have hx0 : (x:ℂ) ≠ 0 := by exact_mod_cast (by linarith : (0:ℝ) < x).ne'
   have harg : 4*(((1:ℂ)-x)/2)*(((1:ℂ)-x)/2-1)/(1-2*(((1:ℂ)-x)/2))^2 = 1-1/(x:ℂ)^2 := by
     rw [show (1:ℂ)-2*((1-x)/2) = x by ring]; field_simp; ring
@@ -110,7 +114,7 @@ theorem regularizedGaussHypergeometric_olver_connection (ν μ : ℂ) {x : ℝ} 
         (Gamma ((ν-μ+1)/2)*Gamma ((ν-μ+2)/2)) -
       (1-1/(x:ℂ)^2)^(-μ)*(1/(x:ℂ)^2)^(-ν-1/2)/(Gamma ((ν+μ+2)/2)*Gamma ((ν+μ+1)/2))*
         regularizedGaussHypergeometric ((1-μ-ν)/2) ((1-μ-ν-1)/2) (1-μ) (1-1/(x:ℂ)^2) := by
-  obtain ⟨-, -, hy, hu⟩ := legendre_near_one_bounds h1 h2
+  obtain ⟨-, -, hy, hu⟩ := norm_one_sub_div_two_lt_one_and_bounds h1 h2
   have h1u : ‖1-1/(x:ℂ)^2‖ < 1 := hy
   have h := regularized_connection_one_sub ((ν+μ+2)/2) ((ν+μ+1)/2) (ν+3/2) hu h1u
   rw [← regularizedGaussHypergeometric_eq_regularizedGaussHypergeometricFun _ _ _ hu,
@@ -131,12 +135,12 @@ theorem regularizedGaussHypergeometric_olver_connection (ν μ : ℂ) {x : ℝ} 
   rw [h]; ring
 
 /-- Powers of two as exponentials. -/
-theorem legendre_two_cpow_exp (s : ℂ) : (2:ℂ)^s = exp ((Real.log 2:ℂ)*s) := by
+theorem two_cpow_eq_exp_log_two_mul (s : ℂ) : (2:ℂ)^s = exp ((Real.log 2:ℂ)*s) := by
   rw [cpow_def_of_ne_zero two_ne_zero, show (2:ℂ) = ((2:ℝ):ℂ) by norm_num,
                                                                    ← ofReal_log (by norm_num)]
 
 /-- `2 = exp (log 2)`. -/
-theorem legendre_two_eq_exp : (2:ℂ) = exp (Real.log 2:ℂ) := by
+theorem two_eq_exp_log_two : (2:ℂ) = exp (Real.log 2:ℂ) := by
   rw [← ofReal_exp, Real.exp_log (by norm_num)]; norm_num
 
 /-- Scalar identity behind the `P^{-μ}` coefficient in DLMF 14.9.15. -/
@@ -155,10 +159,11 @@ theorem legendre_connection_scalar_minus (ν μ : ℂ) {x : ℝ} (h1 : 1 < x) :
   rw [e1, e2, e4, e5, Complex.ofReal_cpow_eq_exp (by positivity : (0:ℝ) < 1/x^2),
     Complex.ofReal_cpow_eq_exp (by positivity : (0:ℝ) < (x+1)/2), Complex.ofReal_cpow_eq_exp hx,
         Complex.ofReal_cpow_eq_exp hx,
-    legendre_two_cpow_exp, legendre_two_cpow_exp, ← ofReal_log hp.le, ← ofReal_log hm.le,
+    two_cpow_eq_exp_log_two_mul, two_cpow_eq_exp_log_two_mul, ← ofReal_log hp.le, ← ofReal_log
+        hm.le,
     Real.log_div (by positivity : x+1 ≠ 0) (by norm_num : (2:ℝ) ≠ 0),
     Real.log_div (by norm_num : (1:ℝ) ≠ 0) (by positivity : x^2 ≠ 0), Real.log_one, Real.log_pow]
-  nth_rw 1 [legendre_two_eq_exp]
+  nth_rw 1 [two_eq_exp_log_two]
   simp only [← exp_add, ← exp_sub]
   congr 1
   push_cast
@@ -184,19 +189,21 @@ theorem legendre_connection_scalar_plus (ν μ : ℂ) {x : ℝ} (h1 : 1 < x) :
     Complex.ofReal_cpow_eq_exp (by positivity : (0:ℝ) < 1/x^2),
     Complex.ofReal_cpow_eq_exp (by positivity : (0:ℝ) < (x+1)/2), Complex.ofReal_cpow_eq_exp hx,
         Complex.ofReal_cpow_eq_exp hx,
-    legendre_two_cpow_exp, legendre_two_cpow_exp, ← ofReal_log hp.le, ← ofReal_log hm.le,
+    two_cpow_eq_exp_log_two_mul, two_cpow_eq_exp_log_two_mul, ← ofReal_log hp.le, ← ofReal_log
+        hm.le,
     Real.log_div (by positivity : x+1 ≠ 0) (by norm_num : (2:ℝ) ≠ 0),
     Real.log_div (by norm_num : (1:ℝ) ≠ 0) (by positivity : x^2 ≠ 0), Real.log_one, Real.log_pow,
     Real.log_div (by positivity : (x-1)*(x+1) ≠ 0) (by positivity : x^2 ≠ 0),
     Real.log_mul hm.ne' hp.ne', Real.log_pow]
-  nth_rw 1 [legendre_two_eq_exp]
+  nth_rw 1 [two_eq_exp_log_two]
   simp only [← exp_add, ← exp_sub]
   congr 1
   push_cast
   ring
 
 /-- DLMF 14.9.15 on `(1,√2)` for non-integer order. -/
-theorem associated_connection_15_real (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {x : ℝ} (h1 : 1 < x)
+theorem sin_mul_olverQ_ofReal_eq_associatedP_sub_associatedP_neg_order_of_not_int (ν μ : ℂ) (hμ : ∀
+    n : ℤ, μ ≠ n) {x : ℝ} (h1 : 1 < x)
     (h2 : x^2 < 2) :
     2*sin (μ*π)/π*olverQ ν μ x=associatedP ν μ x/Gamma (ν+μ+1)-associatedP ν (-μ)
         x/Gamma (ν-μ+1) := by
@@ -205,8 +212,8 @@ theorem associated_connection_15_real (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n
   have hT := regularizedGaussHypergeometric_olver_connection ν μ h1 h2
   have I1 := legendre_connection_scalar_minus ν μ h1
   have I2 := legendre_connection_scalar_plus ν μ h1
-  have hd1 := legendre_recip_duplication (ν+μ)
-  have hd2 := legendre_recip_duplication (ν-μ)
+  have hd1 := inv_Gamma_add_one_eq_duplication (ν+μ)
+  have hd2 := inv_Gamma_add_one_eq_duplication (ν-μ)
   have hs : sin (μ*π) = -sin (π*(-μ)) := by rw [mul_neg, sin_neg, neg_neg, mul_comm]
   unfold olverQ associatedP
   rw [show 1-(-μ) = 1+μ by ring,
@@ -222,7 +229,8 @@ theorem associated_connection_15_real (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n
         (Gamma ((ν+μ+1)/2))⁻¹*(Gamma ((ν+μ+2)/2))⁻¹)*I2
 
 /-- DLMF 14.9.15 on the cut plane for non-integer order. -/
-theorem associated_connection_15_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {z : ℂ}
+theorem sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order_of_not_int (ν μ : ℂ) (hμ : ∀ n : ℤ,
+    μ ≠ n) {z : ℂ}
     (hz : z-1 ∈ slitPlane) :
     2*sin (μ*π)/π*olverQ ν μ z=associatedP ν μ z/Gamma (ν+μ+1)-associatedP ν (-μ)
         z/Gamma (ν-μ+1) := by
@@ -238,27 +246,29 @@ theorem associated_connection_15_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠
     show ((x₀:ℝ):ℂ) - 1 ∈ slitPlane
     rw [show ((x₀:ℝ):ℂ) - 1 = ((x₀-1:ℝ):ℂ) by push_cast; ring]
     exact Or.inl (by simp [x₀]; norm_num)
-  refine hf.eqOn_of_preconnected_of_frequently_eq hg isPreconnected_sub_one_mem_slitPlane h2 ?_ hz
+  refine hf.eqOn_of_preconnected_of_frequently_eq hg
+    Complex.isPreconnected_setOf_sub_one_mem_slitPlane h2 ?_ hz
   have ht := Complex.tendsto_ofReal_nhdsNE x₀
   apply ht.frequently
   have hI : Ioo (1:ℝ) (7/5) ∈ 𝓝 x₀ := Ioo_mem_nhds (by norm_num [x₀]) (by norm_num [x₀])
   refine (Filter.Eventually.frequently (nhdsWithin_le_nhds (Filter.mem_of_superset hI ?_)))
   intro r hr
-  exact associated_connection_15_real ν μ hμ hr.1 (by nlinarith [hr.1, hr.2])
+  exact sin_mul_olverQ_ofReal_eq_associatedP_sub_associatedP_neg_order_of_not_int ν μ hμ hr.1
+      (by nlinarith [hr.1, hr.2])
 
 /-- DLMF 14.9.15: `2 sin(μπ)/π · 𝑸^μ_ν = P^μ_ν/Γ(ν+μ+1) - P^{-μ}_ν/Γ(ν-μ+1)` on the cut plane. -/
 theorem olverQ_connection (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     2*sin (μ*π)/π*olverQ ν μ z=associatedP ν μ z/Gamma (ν+μ+1)-associatedP ν (-μ)
         z/Gamma (ν-μ+1) := by
   by_cases hμ : ∀ n : ℤ, μ ≠ n
-  · exact associated_connection_15_nonint ν μ hμ hz
+  · exact sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order_of_not_int ν μ hμ hz
   push Not at hμ
   obtain ⟨m, rfl⟩ := hμ
   set G : ℂ → ℂ := fun μ => 2*sin (μ*π)/π*olverQ ν μ z -
     (associatedP ν μ z*(Gamma (ν+μ+1))⁻¹-associatedP ν (-μ) z*(Gamma (ν-μ+1))⁻¹)
   have hGc : Continuous G := by
-    have hQ := (olverQ_entire_order ν z hz).continuous
-    have hP := (associatedP_entire_order ν z hz).continuous
+    have hQ := (differentiable_olverQ_order ν z hz).continuous
+    have hP := (differentiable_associatedP_order ν z hz).continuous
     have hPm : Continuous fun μ : ℂ => associatedP ν (-μ) z := hP.comp continuous_neg
     have g1 := continuous_recip_Gamma.comp (by fun_prop : Continuous fun μ : ℂ => ν+μ+1)
     have g2 := continuous_recip_Gamma.comp (by fun_prop : Continuous fun μ : ℂ => ν-μ+1)
@@ -278,7 +288,8 @@ theorem olverQ_connection (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
       have := Int.abs_lt_one_iff.mp this
       exact hμ3 (by simp [show n = m by omega])
     simp only [G]
-    rw [associated_connection_15_nonint ν μ hnot hz, div_eq_mul_inv, div_eq_mul_inv, sub_self]
+    rw [sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order_of_not_int ν μ hnot hz,
+        div_eq_mul_inv, div_eq_mul_inv, sub_self]
   have h0 : G m = 0 := tendsto_nhds_unique (hGc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
     (tendsto_const_nhds.congr' hev.symm)
   simp only [G] at h0
@@ -319,8 +330,8 @@ theorem associatedP_wronskian_const (ν μ : ℂ) {z w : ℂ} (hz : z-1 ∈ slit
       (hga.differentiableAt.hasDerivAt.mul hf2))).congr_deriv ?_
     simp only [Pi.mul_apply, Pi.sub_apply]
     linear_combination (associatedP ν (-μ) y)*eg-(associatedP ν μ y)*ef
-  have := isOpen_sub_one_mem_slitPlane.is_const_of_deriv_eq_zero
-      isPreconnected_sub_one_mem_slitPlane
+  have := Complex.isOpen_setOf_sub_one_mem_slitPlane.is_const_of_deriv_eq_zero
+      Complex.isPreconnected_setOf_sub_one_mem_slitPlane
     (fun y hy => (hd y hy).differentiableAt.differentiableWithinAt)
         (fun y hy => (hd y hy).deriv) hz hw
   simpa [G] using this
@@ -328,7 +339,7 @@ theorem associatedP_wronskian_const (ν μ : ℂ) {z w : ℂ} (hz : z-1 ∈ slit
 /-- DLMF 14.2.7: for `z-1` in the slit plane (`z ∉ (-∞, 1]`), `𝒲{P^{-μ}_ν(z), P^μ_ν(z)} = 2
 sin(μπ)/(π (1-z²))`, with `𝒲{f,g} = f g' - g f'`. -/
 @[dlmf 14.2.E7]
-theorem associated_wronskian_7 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem wronskian_associatedP_neg_order_associatedP (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν (-μ)) (associatedP ν μ) z=2*sin (μ*π)/(π*(1-z^2)) := by
   set H : ℂ → ℂ := fun y => 2*μ*regularizedGaussHypergeometric (ν+1) (-ν) (1-(-μ)) ((1-y)/2)*
       regularizedGaussHypergeometric (ν+1) (-ν) (1-μ) ((1-y)/2) + (1-y^2)*(ν*(ν+1)/2)*
@@ -393,7 +404,7 @@ theorem associated_wronskian_7 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) 
     by_cases h0 : μ = 0
     · simp [h0]
     · rw [Gamma_add_one _ h0, mul_inv, ← mul_assoc, mul_inv_cancel₀ h0, one_mul]
-  have hrefl := legendre_recip_Gamma_reflection μ
+  have hrefl := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub μ
   have hz1 := hne z hz
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [eq_div_iff (mul_ne_zero hpi hz1)]
@@ -409,7 +420,7 @@ theorem hasDerivAt_olverQ (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
           (ν+3/2) (1/z^2) +
         (ν+μ+2)/2*((ν+μ+1)/2)*regularizedGaussHypergeometric ((ν+μ+2)/2+1) ((ν+μ+1)/2+1) (ν+3/2+1)
             (1/z^2)*(-2/z^3))) z := by
-  have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+  have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have hm := slitPlane_ne_zero hz
   have hp' : z+1 ∈ slitPlane := by simpa [add_comm] using one_add_mem_slitPlane_of_sub_one hz
   have hp := slitPlane_ne_zero hp'
@@ -417,7 +428,8 @@ theorem hasDerivAt_olverQ (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ((((hasDerivAt_id z).sub_const 1).clog hz).add
         (((hasDerivAt_id z).add_const 1).clog hp')).const_mul (μ/2)
       |>.cexp
-  have hP := (hasDerivAt_id z).cpow_const (c := ν+μ+1) (mem_slitPlane_of_sub_one hz)
+  have hP := (hasDerivAt_id z).cpow_const (c := ν+μ+1)
+    (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have hcut := recip_sq_mem_cutPlane hz
   have hFd := (analyticAt_regularizedGaussHypergeometric ((ν+μ+2)/2) ((ν+μ+1)/2) (ν+3/2)
       hcut).differentiableAt.hasDerivAt
@@ -447,22 +459,17 @@ theorem hasDerivAt_olverQ (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ring
 
 /-- Two continuous functions that agree off a countable set agree everywhere. -/
-theorem legendre_eq_of_continuous_off_countable {f g : ℂ → ℂ} (hf : Continuous f)
+theorem apply_eq_of_continuous_of_eq_off_countable {f g : ℂ → ℂ} (hf : Continuous f)
     (hg : Continuous g)
     {S : Set ℂ} (hS : S.Countable) (h : ∀ μ ∉ S, f μ = g μ) (μ : ℂ) : f μ = g μ :=
   congrFun (Continuous.ext_on (hS.dense_compl ℂ) hf hg h) μ
 
 /-- Two continuous functions that agree at non-integers agree everywhere. -/
-theorem legendre_eq_of_continuous_nonint {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuous g)
+theorem apply_eq_of_continuous_of_eq_off_intCast {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuous
+    g)
     (h : ∀ μ : ℂ, (∀ n : ℤ, μ ≠ n) → f μ = g μ) (μ : ℂ) : f μ = g μ :=
-  legendre_eq_of_continuous_off_countable hf hg (countable_range (Int.cast : ℤ → ℂ))
+  apply_eq_of_continuous_of_eq_off_countable hf hg (countable_range (Int.cast : ℤ → ℂ))
     (fun μ hμ => h μ (fun n hn => hμ ⟨n, hn.symm⟩)) μ
-
-/-- If `μ` is not an integer, then `sin (μπ) ≠ 0`. -/
-theorem legendre_sin_ne_zero {μ : ℂ} (hμ : ∀ n : ℤ, μ ≠ n) : sin (μ*π) ≠ 0 := by
-  rw [Ne, Complex.sin_eq_zero_iff]
-  rintro ⟨k, hk⟩
-  exact hμ k (mul_right_cancel₀ (ofReal_ne_zero.mpr Real.pi_ne_zero) hk)
 
 /-- DLMF 14.9.11 on the principal sheet. -/
 theorem associatedP_reflect_degree (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
@@ -476,12 +483,12 @@ theorem associatedP_reflect_degree (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPla
 theorem olverQ_eventuallyEq_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     olverQ ν μ =ᶠ[𝓝 z] fun w => π/(2*sin (μ*π))*(associatedP ν μ w*(Gamma (ν+μ+1))⁻¹-
       associatedP ν (-μ) w*(Gamma (ν-μ+1))⁻¹) := by
-  filter_upwards [isOpen_sub_one_mem_slitPlane.mem_nhds hz] with w hw
+  filter_upwards [Complex.isOpen_setOf_sub_one_mem_slitPlane.mem_nhds hz] with w hw
   have hc := olverQ_connection ν μ hw
   rw [div_eq_mul_inv (associatedP ν μ w), div_eq_mul_inv (associatedP ν (-μ) w)] at hc
   generalize (Gamma (ν+μ+1))⁻¹ = g1 at hc ⊢
   generalize (Gamma (ν-μ+1))⁻¹ = g2 at hc ⊢
-  have hs := legendre_sin_ne_zero hμ
+  have hs := Complex.sin_mul_pi_ne_zero hμ
   have hs' : sin (π*μ) ≠ 0 := by rwa [mul_comm]
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [← hc]; field_simp
@@ -510,7 +517,7 @@ theorem continuous_deriv_associatedP_order (ν : ℂ) {z : ℂ} (hz : z-1 ∈ sl
   have hw := mem_cutPlane_of_one_add (one_add_mem_slitPlane_of_sub_one hz)
   have e := funext fun μ => deriv_associatedP ν μ hz
   rw [e]
-  have hP := (associatedP_entire_order ν z hz).continuous
+  have hP := (differentiable_associatedP_order ν z hz).continuous
   have hG := (differentiable_regularizedGaussHypergeometric_comp (A := fun _ : ℂ => ν+1+1)
       (B := fun _ : ℂ => -ν+1)
     (C := fun μ : ℂ => 1-μ+1) (by fun_prop) (by fun_prop) (by fun_prop) hw).continuous
@@ -520,7 +527,7 @@ theorem continuous_deriv_associatedP_order (ν : ℂ) {z : ℂ} (hz : z-1 ∈ sl
 /-- For `z - 1` in the slit plane, the derivative `(𝑸^μ_ν)'(z)` is continuous in the order `μ`. -/
 theorem continuous_deriv_olverQ_order (ν : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     Continuous fun μ => deriv (olverQ ν μ) z := by
-  have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+  have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have : NeZero z := ⟨hz0⟩
   have hc := recip_sq_mem_cutPlane hz
   have e := funext fun μ => (hasDerivAt_olverQ ν μ hz).deriv
@@ -543,7 +550,7 @@ theorem continuous_deriv_olverQ_order (ν : ℂ) {z : ℂ} (hz : z-1 ∈ slitPla
           continuous_const))
 
 /-- If `z - 1` lies in the slit plane, then `z² - 1 ≠ 0`. -/
-theorem legendre_sq_sub_one_ne_zero {z : ℂ} (hz : z-1 ∈ slitPlane) : z^2-1 ≠ 0 := by
+theorem sq_sub_one_ne_zero_of_sub_one_mem_slitPlane {z : ℂ} (hz : z-1 ∈ slitPlane) : z^2-1 ≠ 0 := by
   have hm := slitPlane_ne_zero hz
   have hp := slitPlane_ne_zero (one_add_mem_slitPlane_of_sub_one hz)
   intro h; apply mul_ne_zero hm hp; linear_combination h
@@ -557,18 +564,18 @@ theorem continuous_legendreWronskian_order {f g : ℂ → ℂ → ℂ} {z : ℂ}
 
 /-- For non-integer `μ` and `z - 1` in the slit plane, the Wronskian `W{P^{-μ}_ν, 𝑸^μ_ν}(z) =
 -1/(Γ(ν+μ+1) (z²-1))`; the non-integer case of DLMF 14.2.8. -/
-theorem associated_wronskian_8_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {z : ℂ}
+theorem wronskian_associatedP_neg_order_olverQ_of_not_int (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {z : ℂ}
     (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν (-μ)) (olverQ ν μ) z = -(Gamma (ν+μ+1))⁻¹*(z^2-1)⁻¹ := by
-  have h7 := associated_wronskian_7 ν μ hz
+  have h7 := wronskian_associatedP_neg_order_associatedP ν μ hz
   unfold ODE.wronskian at h7 ⊢
   rw [deriv_olverQ_nonint ν μ hμ hz, (olverQ_eventuallyEq_nonint ν μ hμ hz).eq_of_nhds]
   generalize (Gamma (ν+μ+1))⁻¹ = g1
   generalize (Gamma (ν-μ+1))⁻¹ = g2
-  have hs := legendre_sin_ne_zero hμ
+  have hs := Complex.sin_mul_pi_ne_zero hμ
   have hs' : sin (π*μ) ≠ 0 := by rwa [mul_comm]
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hz2 := legendre_sq_sub_one_ne_zero hz
+  have hz2 := sq_sub_one_ne_zero_of_sub_one_mem_slitPlane hz
   have hz2' : 1-z^2 ≠ 0 := fun h => hz2 (by linear_combination -h)
   linear_combination (norm := skip) (π/(2*sin (μ*π))*g1)*h7
   field_simp
@@ -578,15 +585,15 @@ theorem associated_wronskian_8_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n
 -1/(Γ(ν-μ+1) (z²-1))`. -/
 theorem olverQ_wronskian_pos_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν μ) (olverQ ν μ) z = -(Gamma (ν-μ+1))⁻¹*(z^2-1)⁻¹ := by
-  have h7 := associated_wronskian_7 ν μ hz
+  have h7 := wronskian_associatedP_neg_order_associatedP ν μ hz
   unfold ODE.wronskian at h7 ⊢
   rw [deriv_olverQ_nonint ν μ hμ hz, (olverQ_eventuallyEq_nonint ν μ hμ hz).eq_of_nhds]
   generalize (Gamma (ν+μ+1))⁻¹ = g1
   generalize (Gamma (ν-μ+1))⁻¹ = g2
-  have hs := legendre_sin_ne_zero hμ
+  have hs := Complex.sin_mul_pi_ne_zero hμ
   have hs' : sin (π*μ) ≠ 0 := by rwa [mul_comm]
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hz2 := legendre_sq_sub_one_ne_zero hz
+  have hz2 := sq_sub_one_ne_zero_of_sub_one_mem_slitPlane hz
   have hz2' : 1-z^2 ≠ 0 := fun h => hz2 (by linear_combination -h)
   linear_combination (norm := skip) (π/(2*sin (μ*π))*g2)*h7
   field_simp
@@ -595,7 +602,7 @@ theorem olverQ_wronskian_pos_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) 
 /-- For `z - 1` in the slit plane, `μ ↦ P^{-μ}_ν(z)` is continuous. -/
 theorem continuous_associatedP_neg_order (ν : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     Continuous fun μ => associatedP ν (-μ) z :=
-  (associatedP_entire_order ν z hz).continuous.comp continuous_neg
+  (differentiable_associatedP_order ν z hz).continuous.comp continuous_neg
 
 /-- For `z - 1` in the slit plane, `μ ↦ (P^{-μ}_ν)'(z)` is continuous. -/
 theorem continuous_deriv_associatedP_neg_order (ν : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
@@ -605,27 +612,27 @@ theorem continuous_deriv_associatedP_neg_order (ν : ℂ) {z : ℂ} (hz : z-1 �
 /-- DLMF 14.2.8: for `z-1` in the slit plane (`z ∉ (-∞, 1]`), `𝒲{P^{-μ}_ν(z), 𝑸^μ_ν(z)} =
 -1/(Γ(ν+μ+1) (z²-1))`. -/
 @[dlmf 14.2.E8]
-theorem associated_wronskian_8 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem wronskian_associatedP_neg_order_olverQ (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν (-μ)) (olverQ ν μ) z=-1/(Gamma (ν+μ+1)*(z^2-1)) := by
-  have key := legendre_eq_of_continuous_nonint
+  have key := apply_eq_of_continuous_of_eq_off_intCast
     (f := fun μ => ODE.wronskian (associatedP ν (-μ)) (olverQ ν μ) z)
     (g := fun μ => -(Gamma (ν+μ+1))⁻¹*(z^2-1)⁻¹)
     (continuous_legendreWronskian_order (continuous_associatedP_neg_order ν hz)
-      (continuous_deriv_associatedP_neg_order ν hz) (olverQ_entire_order ν z hz).continuous
+      (continuous_deriv_associatedP_neg_order ν hz) (differentiable_olverQ_order ν z hz).continuous
       (continuous_deriv_olverQ_order ν hz))
     ((continuous_recip_Gamma.comp (by fun_prop)).neg.mul continuous_const)
-    (fun μ hμ => associated_wronskian_8_nonint ν μ hμ hz) μ
+    (fun μ hμ => wronskian_associatedP_neg_order_olverQ_of_not_int ν μ hμ hz) μ
   rw [key, div_eq_mul_inv, mul_inv]; ring
 
 /-- For all complex `ν, μ` and `z - 1` in the slit plane, the Wronskian `W{P^μ_ν, 𝑸^μ_ν}(z) =
 -1/(Γ(ν-μ+1) (z²-1))`, extended from non-integer `μ` by continuity in the order. -/
 theorem olverQ_wronskian_pos (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν μ) (olverQ ν μ) z = -(Gamma (ν-μ+1))⁻¹*(z^2-1)⁻¹ :=
-  legendre_eq_of_continuous_nonint
+  apply_eq_of_continuous_of_eq_off_intCast
     (f := fun μ => ODE.wronskian (associatedP ν μ) (olverQ ν μ) z)
     (g := fun μ => -(Gamma (ν-μ+1))⁻¹*(z^2-1)⁻¹)
-    (continuous_legendreWronskian_order (associatedP_entire_order ν z hz).continuous
-      (continuous_deriv_associatedP_order ν hz) (olverQ_entire_order ν z hz).continuous
+    (continuous_legendreWronskian_order (differentiable_associatedP_order ν z hz).continuous
+      (continuous_deriv_associatedP_order ν hz) (differentiable_olverQ_order ν z hz).continuous
       (continuous_deriv_olverQ_order ν hz))
     ((continuous_recip_Gamma.comp (by fun_prop)).neg.mul continuous_const)
     (fun μ hμ => olverQ_wronskian_pos_nonint ν μ hμ hz) μ
@@ -633,7 +640,7 @@ theorem olverQ_wronskian_pos (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
 /-- DLMF 14.2.10: when `ν+μ ∉ {-1,-2,…}` and for `z-1` in the slit plane (`z ∉ (-∞, 1]`),
 `𝒲{P^μ_ν(z), Q^μ_ν(z)} = -e^{μπi} Γ(ν+μ+1)/(Γ(ν-μ+1) (z²-1))`. -/
 @[dlmf 14.2.E10]
-theorem associated_wronskian_10 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem wronskian_associatedP_associatedQ (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν μ) (associatedQ ν μ) z=-exp (μ*π*I)*Gamma
         (ν+μ+1)/(Gamma (ν-μ+1)*(z^2-1)) := by
   have hW := olverQ_wronskian_pos ν μ hz
@@ -652,15 +659,16 @@ theorem olverQ_reflect_eventuallyEq_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ 
     olverQ (-ν-1) μ =ᶠ[𝓝 z] fun w => π/(2*sin (μ*π))*(associatedP ν μ w*(Gamma (-ν-1+μ+1))⁻¹-
       associatedP ν (-μ) w*(Gamma (-ν-1-μ+1))⁻¹) := by
   filter_upwards [olverQ_eventuallyEq_nonint (-ν-1) μ hμ hz,
-    isOpen_sub_one_mem_slitPlane.mem_nhds hz] with w hw hw'
+    Complex.isOpen_setOf_sub_one_mem_slitPlane.mem_nhds hz] with w hw hw'
   rw [hw, associatedP_reflect_degree ν μ hw', associatedP_reflect_degree ν (-μ) hw']
 
 /-- For non-integer `μ` and `z - 1` in the slit plane, the Wronskian `W{𝑸^μ_ν, 𝑸^μ_{-ν-1}}(z) =
 cos(νπ)/(z²-1)`; the non-integer case of DLMF 14.2.9. -/
-theorem associated_wronskian_9_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {z : ℂ}
+theorem wronskian_olverQ_olverQ_neg_degree_sub_one_of_not_int (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n) {z :
+    ℂ}
     (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (olverQ ν μ) (olverQ (-ν-1) μ) z=cos (ν*π)*(z^2-1)⁻¹ := by
-  have h7 := associated_wronskian_7 ν μ hz
+  have h7 := wronskian_associatedP_neg_order_associatedP ν μ hz
   have he := olverQ_reflect_eventuallyEq_nonint ν μ hμ hz
   have hd2 : deriv (olverQ (-ν-1) μ) z =
       π/(2*sin (μ*π))*(deriv (associatedP ν μ) z*(Gamma (-ν-1+μ+1))⁻¹-
@@ -669,8 +677,8 @@ theorem associated_wronskian_9_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n
     have h1 := (associatedP_analytic ν μ z hz).differentiableAt.hasDerivAt
     have h2 := (associatedP_analytic ν (-μ) z hz).differentiableAt.hasDerivAt
     exact (((h1.mul_const _).sub (h2.mul_const _)).const_mul _).deriv
-  have r1 := legendre_recip_Gamma_reflection (ν+μ+1)
-  have r2 := legendre_recip_Gamma_reflection (ν-μ+1)
+  have r1 := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (ν+μ+1)
+  have r2 := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (ν-μ+1)
   rw [show 1-(ν+μ+1) = -ν-1-μ+1 by ring] at r1
   rw [show 1-(ν-μ+1) = -ν-1+μ+1 by ring] at r2
   have t1 : sin (π*(ν+μ+1)) = -(sin (ν*π)*cos (μ*π)+cos (ν*π)*sin (μ*π)) := by
@@ -684,12 +692,12 @@ theorem associated_wronskian_9_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n
   generalize (Gamma (ν-μ+1))⁻¹ = g2 at r2 ⊢
   generalize (Gamma (-ν-1+μ+1))⁻¹ = h1 at r2 ⊢
   generalize (Gamma (-ν-1-μ+1))⁻¹ = h2 at r1 ⊢
-  have hs := legendre_sin_ne_zero hμ
+  have hs := Complex.sin_mul_pi_ne_zero hμ
   have hs' : sin (π*μ) ≠ 0 := by rwa [mul_comm]
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have hE : g1*h2-g2*h1 = -2*cos (ν*π)*sin (μ*π)/π := by
     rw [eq_div_iff hpi]; linear_combination r1 - r2 + t1 - t2
-  have hz2 := legendre_sq_sub_one_ne_zero hz
+  have hz2 := sq_sub_one_ne_zero_of_sub_one_mem_slitPlane hz
   have hz2' : 1-z^2 ≠ 0 := fun h => hz2 (by linear_combination -h)
   linear_combination (norm := skip) ((π/(2*sin (μ*π)))^2*(g1*h2-g2*h1))*h7 +
     ((π/(2*sin (μ*π)))^2*(2*sin (μ*π)/(π*(1-z^2))))*hE
@@ -699,16 +707,16 @@ theorem associated_wronskian_9_nonint (ν μ : ℂ) (hμ : ∀ n : ℤ, μ ≠ n
 /-- DLMF 14.2.9: for `z-1` in the slit plane (`z ∉ (-∞, 1]`), `𝒲{𝑸^μ_ν(z), 𝑸^μ_{-ν-1}(z)} =
 cos(νπ)/(z²-1)`. -/
 @[dlmf 14.2.E9]
-theorem associated_wronskian_9 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem wronskian_olverQ_olverQ_neg_degree_sub_one (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ODE.wronskian (olverQ ν μ) (olverQ (-ν-1) μ) z=cos (ν*π)/(z^2-1) := by
-  have key := legendre_eq_of_continuous_nonint
+  have key := apply_eq_of_continuous_of_eq_off_intCast
     (f := fun μ => ODE.wronskian (olverQ ν μ) (olverQ (-ν-1) μ) z)
     (g := fun _ => cos (ν*π)*(z^2-1)⁻¹)
-    (continuous_legendreWronskian_order (olverQ_entire_order ν z hz).continuous
-      (continuous_deriv_olverQ_order ν hz) (olverQ_entire_order (-ν-1) z hz).continuous
+    (continuous_legendreWronskian_order (differentiable_olverQ_order ν z hz).continuous
+      (continuous_deriv_olverQ_order ν hz) (differentiable_olverQ_order (-ν-1) z hz).continuous
       (continuous_deriv_olverQ_order (-ν-1) hz))
     continuous_const
-    (fun μ hμ => associated_wronskian_9_nonint ν μ hμ hz) μ
+    (fun μ hμ => wronskian_olverQ_olverQ_neg_degree_sub_one_of_not_int ν μ hμ hz) μ
   rw [key, div_eq_mul_inv]
 
 /-- DLMF 14.29.1: `f` satisfies the generalized Legendre equation at `z`, `(1-z²) f'' - 2z f' +

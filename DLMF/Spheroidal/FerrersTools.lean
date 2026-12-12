@@ -172,7 +172,7 @@ private lemma jet_three_term_recurrence (m ν : ℕ) (hν : m ≤ ν) {x : ℝ} 
       ((ν : ℝ) - m + 1) * (OrthogonalPolynomials.LegendreAddition.jet (ν + 1) m x).re +
         ((ν : ℝ) + m) * (if m < ν then
             (OrthogonalPolynomials.LegendreAddition.jet (ν - 1) m x).re else 0) := by
-  have R := ferrersP_recurrence_3 ((ν : ℂ) - 1) m hx
+  have R := ferrersP_degree_recurrence ((ν : ℂ) - 1) m hx
   rw [show (ν : ℂ) - 1 + 2 = ((ν + 1 : ℕ) : ℂ) by push_cast; ring,
     show (ν : ℂ) - 1 + 1 = (ν : ℂ) by ring] at R
   have hs : (0 : ℝ) < (1 - x ^ 2) ^ ((m : ℝ) / 2) :=
@@ -227,22 +227,23 @@ private lemma jet_three_term_recurrence (m ν : ℕ) (hν : m ≤ ν) {x : ℝ} 
 /-- `P_m^{(m)}` is a nonzero constant. -/
 private lemma exists_jet_self_eq_const (m : ℕ) : ∃ c : ℝ, c ≠ 0 ∧ ∀ x : ℝ,
     (OrthogonalPolynomials.LegendreAddition.jet m m x).re = c := by
-  set q := legendrePolyR m with hq
+  set q := legendrePolynomial m with hq
   have hf : OrthogonalPolynomials.legendrePolynomialP m =
-      fun z => ((legendrePolyR m).map ofRealHom).eval z := funext (legendrePolynomialP_eq_eval m)
+      fun z => ((legendrePolynomial m).map ofRealHom).eval z := funext (legendrePolynomialP_eq_eval
+          m)
   have hD : ∀ x : ℝ, (OrthogonalPolynomials.LegendreAddition.jet m m x).re =
       (Polynomial.derivative^[m] q).eval x := by
     intro x
     rw [OrthogonalPolynomials.LegendreAddition.jet, hf, Polynomial.iteratedDeriv,
         Polynomial.iterate_derivative_map]
     dsimp only
-    rw [eval_ofReal_map_ofRealHom, ofReal_re]
+    rw [Polynomial.eval_ofReal_map_ofRealHom, ofReal_re]
   have hlin : (Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X)).natDegree = 1 := by
     rw [Polynomial.natDegree_C_mul (by norm_num)]
     rw [show (1 : Polynomial ℝ) - Polynomial.X = -(Polynomial.X - Polynomial.C 1) by simp,
       Polynomial.natDegree_neg, Polynomial.natDegree_X_sub_C]
   have hdeg : q.natDegree = m := by
-    rw [hq, legendrePolyR, Polynomial.natDegree_comp, hlin, mul_one,
+    rw [hq, legendrePolynomial, Polynomial.natDegree_comp, hlin, mul_one,
       Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int (Int.castRingHom ℝ)),
       Polynomial.natDegree_shiftedLegendre]
   have hq0 : q ≠ 0 := by
@@ -253,7 +254,7 @@ private lemma exists_jet_self_eq_const (m : ℕ) : ∃ c : ℝ, c ≠ 0 ∧ ∀ 
       have := Polynomial.degree_shiftedLegendre m
       rw [h0, Polynomial.degree_zero] at this
       exact WithBot.bot_ne_coe this
-    rw [hq, legendrePolyR, Polynomial.comp_eq_zero_iff] at h
+    rw [hq, legendrePolynomial, Polynomial.comp_eq_zero_iff] at h
     rcases h with h | ⟨_, h⟩
     · exact this h
     · have h' := congrArg Polynomial.natDegree h
@@ -339,11 +340,12 @@ theorem jet_ofReal_eq_re (N m : ℕ) (x : ℝ) :
     (OrthogonalPolynomials.LegendreAddition.jet N m x) =
         ((OrthogonalPolynomials.LegendreAddition.jet N m x).re : ℂ) := by
   have hf : OrthogonalPolynomials.legendrePolynomialP N =
-      fun z => ((legendrePolyR N).map ofRealHom).eval z := funext (legendrePolynomialP_eq_eval N)
+      fun z => ((legendrePolynomial N).map ofRealHom).eval z := funext (legendrePolynomialP_eq_eval
+          N)
   rw [OrthogonalPolynomials.LegendreAddition.jet, hf, Polynomial.iteratedDeriv,
       Polynomial.iterate_derivative_map]
   dsimp only
-  rw [eval_ofReal_map_ofRealHom]
+  rw [Polynomial.eval_ofReal_map_ofRealHom]
   simp
 
 /-- Parity of `P_ν^{(m)}`: `P_ν^{(m)}(-x) = (-1)^{ν+m} P_ν^{(m)}(x)`. -/

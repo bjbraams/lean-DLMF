@@ -8,6 +8,7 @@ module
 public import DLMF.Struve.AsymptoticTools
 import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import DLMFMathlib.Analysis.Calculus.ParametricIntervalIntegralContinuous
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.MeasureTheory.Integral.ExpDecay
@@ -246,7 +247,7 @@ private theorem differentiableOn_contourIntegral (ν : ℂ) (θ : ℝ) :
   have hv : DifferentiableAt ℂ (fun w : ℂ =>
       ∫ y in (0 : ℝ)..θ, verticalMomentIntegrand ν 0 w y) z := by
     apply HasDerivAt.differentiableAt (f' := ∫ y in (0 : ℝ)..θ, verticalMomentIntegrand ν 1 z y)
-    apply hasDerivAt_intervalIntegral_of_continuous
+    apply intervalIntegral.hasDerivAt_integral_of_continuous_uncurry
     · unfold Function.uncurry verticalMomentIntegrand density exponent; fun_prop
     · unfold Function.uncurry verticalMomentIntegrand density exponent; fun_prop
     · intro w y

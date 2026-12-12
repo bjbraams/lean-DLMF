@@ -33,7 +33,7 @@ relations and improper integrals of DLMF §4.26. The exact-value tables of DLMF 
   `inverse_reciprocal_branch_points`: no analytic inverse branch crosses a branch point
   (DLMF §4.23(i)).
 * `Trigonometric.phase_amplitude`: the real phase-amplitude reduction (DLMF 4.21.1_5).
-* `hasDerivAt_neg_log_cos`, `hasDerivAt_log_tan_half`, `hasDerivAt_inverse_gudermannian`,
+* `hasDerivAt_neg_log_cos`, `hasDerivAt_log_tan_half`, `hasDerivAt_inverseGudermannian`,
   `hasDerivAt_log_sin`, `hasDerivAt_exp_sin_antiderivative`, `hasDerivAt_exp_cos_antiderivative`:
   antiderivatives (DLMF 4.26.3–4.26.8).
 * `integral_sin_integer_orthogonal`, `integral_cos_integer_orthogonal`,
@@ -95,7 +95,7 @@ theorem hasDerivAt_log_tan_half {x : ℝ} (hx : x∈Ioo 0 π) : HasDerivAt
 
 /-- DLMF 4.26.E5: hasDerivAt inverse gudermannian. -/
 @[dlmf 4.26.E5]
-theorem hasDerivAt_inverse_gudermannian {x : ℝ} (hx : |x|<π/2) : HasDerivAt (inverseGudermannian)
+theorem hasDerivAt_inverseGudermannian {x : ℝ} (hx : |x|<π/2) : HasDerivAt (inverseGudermannian)
     ((Real.cos x)⁻¹) x := by
   have hcos : ∀t∈uIcc (0:ℝ) x,Real.cos t≠0 := by
     intro t ht

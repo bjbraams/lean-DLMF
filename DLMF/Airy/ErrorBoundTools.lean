@@ -23,7 +23,7 @@ themselves are proved in `DLMF.Airy.Equation`.
 
 ## Main results
 
-* `UniformBounds.bound_of_isBigO`: a big-O relation on `airySector α` with an explicit radius.
+* `UniformBounds.bound_of_isBigO`: a big-O relation on `DLMF.Core.sector α` with an explicit radius.
 * `UniformBounds.wellConditioned_of_far`: for a pair with constant nonzero Wronskian it suffices to
   bound `|f g'| + |f' g|` outside a ball (compactness handles the rest).
 * `UniformBounds.ai_uniform`: `|Ai w| ≤ C |e^{-ζ}| |w|^{-1/4}` and `|Ai' w| ≤ C |e^{-ζ}| |w|^{1/4}`
@@ -40,14 +40,15 @@ open Complex Filter Set Asymptotics
 open scoped Real Topology
 namespace DLMF.Airy
 
-/-- A big-O relation on `airySector α` gives an explicit radius beyond which the bound holds. -/
+/-- A big-O relation on `DLMF.Core.sector α` gives an explicit radius beyond which the bound
+holds. -/
 theorem UniformBounds.bound_of_isBigO {α : ℝ} {E F : Type*} [Norm E] [SeminormedAddCommGroup F]
     {f : ℂ → E} {g : ℂ → F}
-    (h : f =O[airySector α] g) :
+    (h : f =O[DLMF.Core.sector α] g) :
     ∃ C R : ℝ, 0 ≤ C ∧ ∀ z : ℂ, R ≤ ‖z‖ → z ≠ 0 → |arg z| ≤ α → ‖f z‖ ≤ C * ‖g z‖ := by
   obtain ⟨C, hC0, hC⟩ := h.exists_nonneg
   have hb := hC.bound
-  unfold airySector DLMF.Core.sector at hb
+  rw [DLMF.Core.sector_def] at hb
   rw [Filter.Eventually, Filter.mem_inf_principal] at hb
   obtain ⟨t, ht, hsub⟩ := Filter.mem_comap.1 hb
   obtain ⟨R, hR⟩ := Filter.mem_atTop_sets.1 ht

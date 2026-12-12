@@ -100,8 +100,8 @@ theorem ultrasphericalPolynomial_def (lam : ℂ) (n : ℕ) (x : ℂ) :
     ultrasphericalPolynomial lam n x =
       pochhammer (2 * lam) n / n ! * ₂F₁ (-n : ℂ) (n + 2 * lam) (lam + 1 / 2) ((1 - x) / 2) := rfl
 
-/-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`. Closed form of the coefficients of
-`C_n^{(1)}`. -/
+/-- The coefficient `(-4)^k (n + k + 1)! / ((n - k)! (2k + 1)!)` of `((1 - x)/2)^k` in
+`C_n^{(1)}(x)` for `k ≤ n`, and `0` for `k > n`. -/
 @[expose]
 def gegenbauerB (n k : ℕ) : ℂ :=
   if k ≤ n then

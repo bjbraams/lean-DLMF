@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Legendre.Associated.QuadraticFerrers
+public import DLMF.Legendre.Basic.AssociatedEquations
 import DLMF.Legendre.Integer
 import DLMF.Hypergeometric.ParameterHolomorphy
 import DLMF.Hypergeometric.ArgumentContinuation
@@ -28,10 +29,12 @@ and `𝖰^μ_ν`.
 * `olverQ_normalization`: `𝑸^μ_ν(z) = e^{-μπi} Q^μ_ν(z)/Γ(ν+μ+1)` (DLMF 14.3.10).
 * `associatedP_zero_order`, `associatedQ_zero_order`: compatibility with the degree-only
   Legendre functions.
-* `associatedP_analytic`, `associatedP_entire_degree`, `associatedP_entire_order`,
-  `olverQ_analytic`, `olverQ_entire_degree`, `olverQ_entire_order`: analyticity in `z` for
+* `associatedP_analytic`, `differentiable_associatedP_degree`, `differentiable_associatedP_order`,
+  `olverQ_analytic`, `differentiable_olverQ_degree`, `differentiable_olverQ_order`: analyticity in
+  `z` for
   `z ∉ (-∞, 1]` and entire dependence on the parameters.
-* `associatedP_ode`, `olverQ_ode`: the associated Legendre equation DLMF 14.2.2 / 14.21.1.
+* `olverQ_ode`: the associated Legendre equation DLMF 14.2.2 / 14.21.1 for `𝑸^μ_ν`; the
+  equation for `P^μ_ν` is `associatedP_ode` in `DLMF.Legendre.Basic.AssociatedEquations`.
 * `ferrersQ_ode`: the associated Legendre equation DLMF 14.2.2 for `𝖰^μ_ν` on `(-1, 1)`.
 * `associatedP_real`, `olverQ_real`: reality for real parameters and `x > 1`.
 -/
@@ -179,7 +182,7 @@ theorem associatedP_analytic (ν μ : ℂ) :
   exact hP.mul hG
 
 /-- Entire parameter dependence on the principal sheet. -/
-theorem associatedP_entire_degree (μ : ℂ) :
+theorem differentiable_associatedP_degree (μ : ℂ) :
     ∀ z : ℂ, z-1 ∈ slitPlane → Differentiable ℂ (fun ν => associatedP ν μ z) := by
   intro z hz
   have hw := mem_cutPlane_of_one_add (one_add_mem_slitPlane_of_sub_one hz)
@@ -189,7 +192,7 @@ theorem associatedP_entire_degree (μ : ℂ) :
         (by fun_prop) hw)
 
 /-- Entire parameter dependence on the principal sheet. -/
-theorem associatedP_entire_order (ν : ℂ) :
+theorem differentiable_associatedP_order (ν : ℂ) :
     ∀ z : ℂ, z-1 ∈ slitPlane → Differentiable ℂ (fun μ => associatedP ν μ z) := by
   intro z hz
   have hw := mem_cutPlane_of_one_add (one_add_mem_slitPlane_of_sub_one hz)
@@ -197,79 +200,6 @@ theorem associatedP_entire_order (ν : ℂ) :
   exact (by fun_prop : Differentiable ℂ fun μ : ℂ => exp (μ/2*(log (z+1)-log (z-1)))).mul
     (differentiable_regularizedGaussHypergeometric_comp (by fun_prop) (by fun_prop)
         (by fun_prop) hw)
-
-/-- The logarithmic gauge derivative for associated P, before imposing its degree parameters. -/
-theorem hasDerivAt_associatedP_form (a b c μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
-    HasDerivAt (fun w : ℂ =>
-        exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric a b c ((1-w)/2))
-      (μ/(1-z^2)*(exp (μ/2*(log (z+1)-log (z-1)))*regularizedGaussHypergeometric a b c ((1-z)/2))-
-        a*b/2*(exp (μ/2*(log (z+1)-log (z-1)))*regularizedGaussHypergeometric (a+1) (b+1) (c+1)
-            ((1-z)/2))) z := by
-  have hp : z+1 ∈ slitPlane := by simpa [add_comm] using one_add_mem_slitPlane_of_sub_one hz
-  have hm0 := slitPlane_ne_zero hz
-  have hp0 := slitPlane_ne_zero hp
-  have he := (((hasDerivAt_id z).add_const 1).clog hp).sub
-    (((hasDerivAt_id z).sub_const 1).clog hz)
-  have hE := (he.const_mul (μ/2)).cexp
-  have hG := hasDerivAt_regularizedGaussHypergeometric_half a b c
-      (one_add_mem_slitPlane_of_sub_one hz)
-  refine (hE.mul hG).congr_deriv ?_
-  simp only [id_eq, Pi.sub_apply]
-  have hne : 1-z^2 ≠ 0 := by
-    intro h
-    have hfac : (z-1)*(z+1)=0 := by linear_combination -h
-    exact (mul_ne_zero hm0 hp0) hfac
-  field_simp
-  ring
-
-/-- DLMF 14.2.2 / 14.21.1: for `z-1` in the slit plane (`z ∉ (-∞, 1]`), `w = P^μ_ν(z)` satisfies the
-associated Legendre equation `(1-z²) w'' - 2z w' + (ν(ν+1) - μ²/(1-z²)) w = 0`. -/
-@[dlmf 14.2.E2, dlmf 14.21.E1]
-theorem associatedP_ode (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
-    (1-z^2)*iteratedDeriv 2 (associatedP ν μ) z-2*z*deriv (associatedP ν μ)
-        z+(ν*(ν+1)-μ^2/(1-z^2))*associatedP ν μ z=0 := by
-  have hd (w : ℂ) (hw : w-1 ∈ slitPlane) := hasDerivAt_associatedP_form (ν+1) (-ν) (1-μ) μ hw
-  have hev : deriv (associatedP ν μ) =ᶠ[𝓝 z] fun w =>
-      μ/(1-w^2)*(exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric (ν+1) (-ν)
-          (1-μ) ((1-w)/2))-
-        (ν+1)*(-ν)/2*(exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric
-            (ν+1+1) (-ν+1) (1-μ+1)
-            ((1-w)/2)) := by
-    filter_upwards [isOpen_sub_one_mem_slitPlane.mem_nhds hz] with w hw
-    exact (hd w hw).deriv
-  have hm0 := slitPlane_ne_zero hz
-  have hp0 := slitPlane_ne_zero (one_add_mem_slitPlane_of_sub_one hz)
-  have hne : 1-z^2 ≠ 0 := by
-    intro h
-    have hfac : (z-1)*(1+z)=0 := by linear_combination -h
-    exact (mul_ne_zero hm0 hp0) hfac
-  have hq : HasDerivAt (fun w : ℂ => μ/(1-w^2)) (μ*(2*z/(1-z^2)^2)) z := by
-    convert ((((hasDerivAt_pow 2 z).const_sub 1).inv hne).const_mul μ) using 1
-    · funext w
-      simp [div_eq_mul_inv]
-    · field_simp
-      ring
-  have h2 := (hq.mul (hd z hz)).sub
-    ((hasDerivAt_associatedP_form (ν+1+1) (-ν+1) (1-μ+1) μ hz).const_mul ((ν+1)*(-ν)/2))
-  have h2' : HasDerivAt (fun w : ℂ =>
-      μ/(1-w^2)*(exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric (ν+1) (-ν)
-          (1-μ) ((1-w)/2))-
-        (ν+1)*(-ν)/2*(exp (μ/2*(log (w+1)-log (w-1)))*regularizedGaussHypergeometric
-            (ν+1+1) (-ν+1) (1-μ+1)
-            ((1-w)/2))) _ z :=
-    h2.congr_of_eventuallyEq (Eventually.of_forall fun w => rfl)
-  have hd0 : HasDerivAt (associatedP ν μ) _ z := hd z hz
-  rw [iteratedDeriv_succ, iteratedDeriv_one, hev.deriv_eq, h2'.deriv, hd0.deriv]
-  have hode := regularizedGaussHypergeometric_ode (ν+1) (-ν) (1-μ)
-    (mem_cutPlane_of_one_add (one_add_mem_slitPlane_of_sub_one hz))
-  simp only [pochhammer, ascPochhammer_succ_eval, ascPochhammer_zero, Polynomial.eval_one] at hode
-  simp only [associatedP]
-  rw [show ν+1+1=ν+2 by ring, show -ν+1+1=-ν+2 by ring,
-    show 1-μ+1+1=1-μ+2 by ring]
-  generalize exp (μ/2*(log (z+1)-log (z-1)))=A
-  field_simp
-  ring_nf at hode ⊢
-  linear_combination (4*(1-z^2)*A)*hode
 
 /-- For real `ν, μ` and real `x > 1`, `P^μ_ν(x)` is real. -/
 theorem associatedP_real (ν μ : ℝ) {x : ℝ} (hx : 1 < x) :
@@ -305,7 +235,7 @@ theorem associatedP_real (ν μ : ℝ) {x : ℝ} (hx : 1 < x) :
 theorem olverQ_analytic (ν μ : ℂ) :
     AnalyticOnNhd ℂ (olverQ ν μ) {z : ℂ | z-1 ∈ slitPlane} := by
   intro z hz
-  have hs := mem_slitPlane_of_sub_one hz
+  have hs := Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz
   have hz0 := slitPlane_ne_zero hs
   have hp : z+1 ∈ slitPlane := by simpa [add_comm] using one_add_mem_slitPlane_of_sub_one hz
   have hG : AnalyticAt ℂ (fun w : ℂ => regularizedGaussHypergeometric ((ν+μ+2)/2)
@@ -323,10 +253,10 @@ theorem olverQ_analytic (ν μ : ℂ) :
   exact ((analyticAt_const.mul hB).div (analyticAt_const.mul hP) hD).mul hG
 
 /-- Entire parameter dependence on the principal sheet. -/
-theorem olverQ_entire_degree (μ : ℂ) :
+theorem differentiable_olverQ_degree (μ : ℂ) :
     ∀ z : ℂ, z-1 ∈ slitPlane → Differentiable ℂ (fun ν => olverQ ν μ z) := by
   intro z hz
-  have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+  have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have : NeZero z := ⟨hz0⟩
   unfold olverQ
   refine (((differentiable_const _).div ((differentiable_const_cpow_of_neZero (2:ℂ) |>.comp
@@ -341,10 +271,10 @@ theorem olverQ_entire_degree (μ : ℂ) :
         (cpow_ne_zero_iff.mpr (Or.inl hz0))
 
 /-- Entire parameter dependence on the principal sheet. -/
-theorem olverQ_entire_order (ν : ℂ) :
+theorem differentiable_olverQ_order (ν : ℂ) :
     ∀ z : ℂ, z-1 ∈ slitPlane → Differentiable ℂ (fun μ => olverQ ν μ z) := by
   intro z hz
-  have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+  have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have : NeZero z := ⟨hz0⟩
   unfold olverQ legendreBranchPower
   refine (((differentiable_const _).mul (by fun_prop)).div ((differentiable_const _).mul ?_) ?_).mul
@@ -378,14 +308,15 @@ theorem olverQ_ode (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     have hp : w+1≠0 := by
                          simpa [add_comm] using slitPlane_ne_zero
                            (one_add_mem_slitPlane_of_sub_one hw)
-    refine ⟨slitPlane_ne_zero (mem_slitPlane_of_sub_one hw),hm,hp,?_⟩
+    refine ⟨slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hw),hm,hp,?_⟩
     intro he; apply mul_ne_zero hm hp; linear_combination he
   have hg (w : ℂ) (hw : w-1∈slitPlane) : HasDerivAt g (g w*q w) w := by
     have hp : w+1∈slitPlane := by simpa [add_comm] using one_add_mem_slitPlane_of_sub_one hw
     have he := ((((hasDerivAt_id w).sub_const 1).clog hw).add
       (((hasDerivAt_id w).add_const 1).clog hp)).const_mul (μ/2)
     have hE := he.cexp.const_mul ((Real.sqrt π:ℂ)/2^(ν+1))
-    have hP := (hasDerivAt_id w).cpow_const (c:= -r) (mem_slitPlane_of_sub_one hw)
+    have hP := (hasDerivAt_id w).cpow_const (c:= -r)
+      (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hw)
     have hd : HasDerivAt g _ w :=
         (hE.mul hP).congr_of_eventuallyEq (Eventually.of_forall fun t=>rfl)
     refine hd.congr_deriv ?_
@@ -416,7 +347,7 @@ theorem olverQ_ode (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     simp only [Function.comp_apply]
     ring
   have heq : deriv (olverQ ν μ)=ᶠ[𝓝 z] fun w=>g w*(q w*F (u w)+v w*deriv F (u w)) :=
-    Filter.eventually_of_mem (isOpen_sub_one_mem_slitPlane.mem_nhds hz) hfirst
+    Filter.eventually_of_mem (Complex.isOpen_setOf_sub_one_mem_slitPlane.mem_nhds hz) hfirst
   have hq : HasDerivAt q (-μ*(z^2+1)/(z^2-1)^2+r/z^2) z := by
     have hd := (((hasDerivAt_id z).const_mul μ).div
       (((hasDerivAt_id z).pow 2).sub_const 1) (hne z hz).2.2.2).sub

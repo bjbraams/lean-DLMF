@@ -233,7 +233,7 @@ private theorem wigner9j_phase_target {a b c d e f g h i mc mf mi μa μb νe ν
         wigner3j a d g μa νd ρg * wigner3j b e h (-μb) (-νe) νh) := by rw [key, one_mul]
     _ = _ := by ring_nf
 
-/-- The right side of DLMF 34.7.4 reindexed for `wigner3j_mul_wigner9j_aux`. -/
+/-- The right side of DLMF 34.7.4 reindexed for `wigner3j_mul_wigner9j_eq_sum`. -/
 private theorem wigner3j_mul_wigner9j_rhs {a b c d e f g h i mc mf mi : ℚ}
     (hb : IsAngularMomentum b) (he : IsAngularMomentum e) :
     (∑ ma ∈ projections a, ∑ mb ∈ projections b, ∑ md ∈ projections d,
@@ -257,7 +257,7 @@ private theorem wigner3j_mul_wigner9j_rhs {a b c d e f g h i mc mf mi : ℚ}
   exact wigner9j_phase_target
 
 /-- DLMF 34.7.4 in the letters `a, …, i`. -/
-private theorem wigner3j_mul_wigner9j_aux (a b c d e f g h i mc mf mi : ℚ) :
+private theorem wigner3j_mul_wigner9j_eq_sum (a b c d e f g h i mc mf mi : ℚ) :
     wigner3j c f i mc mf mi * wigner9j a b c d e f g h i =
       ∑ ma ∈ projections a, ∑ mb ∈ projections b, ∑ md ∈ projections d,
       ∑ me ∈ projections e, ∑ mg ∈ projections g, ∑ mh ∈ projections h,
@@ -328,7 +328,7 @@ theorem wigner9j_eq_sum_threeJ (j₁₁ j₁₂ j₁₃ j₂₁ j₂₂ j₂₃ 
           simp only [mul_sum]
           exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
       _ = _ := by
-          simp_rw [wigner3j_mul_wigner9j_aux, mul_sum]
+          simp_rw [wigner3j_mul_wigner9j_eq_sum, mul_sum]
           simp_rw [sum_comm (s := projections j₁₃)]
           simp_rw [sum_comm (s := projections j₂₃)]
           simp_rw [sum_comm (s := projections j₃₃)]
@@ -703,7 +703,7 @@ private theorem wigner9j_sum_rule_expand_inner (j₁ j₂ j₃ j₄ j₁₂ j₃
             wigner3j j₁₂ j₃₄ j m₃₁ m₃₂ n₃₃ * wigner3j j₁ j₂ j₁₂ m₁₁ m₂₁ m₃₁ *
             wigner3j j₃ j₄ j₃₄ m₁₂ m₂₂ m₃₂) := by
   rw [show ∀ u v w : ℝ, u * v * (w * wigner3j j₁₃ j₂₄ j n₁₃ n₂₃ n₃₃) =
-      u * w * (wigner3j j₁₃ j₂₄ j n₁₃ n₂₃ n₃₃ * v) by intros; ring, wigner3j_mul_wigner9j_aux]
+      u * w * (wigner3j j₁₃ j₂₄ j n₁₃ n₂₃ n₃₃ * v) by intros; ring, wigner3j_mul_wigner9j_eq_sum]
   simp only [mul_sum]
 
 /-- The summand of DLMF 34.7.3 as a sum over projections, by DLMF 34.6.1 and 34.7.4. -/
@@ -906,7 +906,7 @@ theorem wigner3j_mul_wigner9j (j₁₁ j₁₂ j₁₃ j₂₁ j₂₂ j₂₃ j
         wigner3j j₁₁ j₁₂ j₁₃ m₁₁ m₁₂ m₁₃ * wigner3j j₂₁ j₂₂ j₂₃ m₂₁ m₂₂ m₂₃ *
           wigner3j j₃₁ j₃₂ j₃₃ m₃₁ m₃₂ m₃₃ * wigner3j j₁₁ j₂₁ j₃₁ m₁₁ m₂₁ m₃₁ *
           wigner3j j₁₂ j₂₂ j₃₂ m₁₂ m₂₂ m₃₂ := by
-  exact wigner3j_mul_wigner9j_aux _ _ _ _ _ _ _ _ _ _ _ _
+  exact wigner3j_mul_wigner9j_eq_sum _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- DLMF 34.7.5: `∑_{j'} (2j'+1) {j₁₁ j₁₂ j'; j₂₁ j₂₂ j₂₃; j₃₁ j₃₂ j₃₃}{j₁₁ j₁₂ j'; j₂₃ j₃₃ j}`
 `= (-1)^{2j} {j₂₁ j₂₂ j₂₃; j₁₂ j j₃₂}{j₃₁ j₃₂ j₃₃; j j₁₁ j₂₁}`. -/

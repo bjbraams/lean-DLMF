@@ -49,7 +49,8 @@ namespace Complex
 
 /-- The coefficient identity behind the Lagrange inversion theorem:
 `(A Ψⁿ⁺¹ - t A Ψ' Ψⁿ)⁽ⁿ⁺¹⁾(0) = (A' Ψⁿ⁺¹)⁽ⁿ⁾(0)`. -/
-private theorem iteratedDeriv_succ_lagrange_aux {A Ψ : ℂ → ℂ} (hA : AnalyticAt ℂ A 0)
+private theorem iteratedDeriv_succ_lagrange_coefficient_identity {A Ψ : ℂ → ℂ} (hA : AnalyticAt ℂ A
+    0)
     (hΨ : AnalyticAt ℂ Ψ 0) (m : ℕ) :
     iteratedDeriv (m + 1) (fun t => A t * Ψ t ^ (m + 1) - t * (A t * deriv Ψ t * Ψ t ^ m)) 0 =
       iteratedDeriv m (fun t => deriv A t * Ψ t ^ (m + 1)) 0 := by
@@ -194,7 +195,7 @@ private theorem hasSum_lagrangeInversion_of_lagB {G Ψ F : ℂ → ℂ} {U : Set
     have := hΨne t ht
     field_simp
     ring
-  rw [hev.iteratedDeriv_eq, iteratedDeriv_succ_lagrange_aux hAan hΨan n]
+  rw [hev.iteratedDeriv_eq, iteratedDeriv_succ_lagrange_coefficient_identity hAan hΨan n]
   simp only [deriv_sub_const]
   ring
 

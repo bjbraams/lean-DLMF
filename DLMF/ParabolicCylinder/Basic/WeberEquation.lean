@@ -11,6 +11,7 @@ import DLMF.Confluent.Basic.KummerContiguous
 import DLMFMathlib.Analysis.Complex.NonInteger
 import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Weber's equation, initial values and recurrences (DLMF §§12.2, 12.7, 12.8)
@@ -184,11 +185,6 @@ theorem parabolicCylinderU_neg_half (z : ℂ) : parabolicCylinderU (-1 / 2) z = 
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   field_simp
   ring
-
-/-- `2^{1/2} = √2` as complex numbers. -/
-theorem two_cpow_half : (2 : ℂ) ^ (1 / 2 : ℂ) = (Real.sqrt 2 : ℂ) := by
-  rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow (by norm_num)]
-  norm_num
 
 /-- The even Weber solution takes the value `1` at `0`. -/
 theorem parabolicCylinderEven_zero (a : ℂ) : parabolicCylinderEven a 0 = 1 := by

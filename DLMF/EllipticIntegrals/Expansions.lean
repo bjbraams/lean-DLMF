@@ -19,7 +19,7 @@ import DLMF.GeneralizedHypergeometric.Appell.EulerIntegrals
 import Carlson.R.IntegralExercises
 import DLMF.EllipticIntegrals.Connection.CompleteIntegrals
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.EllipticIntegrals.Symmetric
 import Carlson.Elliptic.ReductionRelations
 import DLMF.JacobiElliptic.QuarterPeriods
@@ -601,7 +601,7 @@ private lemma norm_landen_le_norm_sq {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPlane) :
   set c := jacobiComodulus k
   have hc : 0 < c.re := Carlson.re_cpow_half_pos hk
   have h1c : 1 + c ≠ 0 := fun h => by have := congrArg re h; simp at this; linarith
-  have hsq : c ^ 2 = 1 - k ^ 2 := jacobiComodulus_sq_eq_one_sub_sq k
+  have hsq : c ^ 2 = 1 - k ^ 2 := jacobiComodulus_sq k
   have he : (1 - c) / (1 + c) = k ^ 2 / (1 + c) ^ 2 := by
     field_simp; linear_combination -hsq
   have hge : 1 ≤ ‖1 + c‖ := by

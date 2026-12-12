@@ -67,6 +67,7 @@ open Complex Matrix MeasureTheory intervalIntegral Metric Set Filter InnerProduc
 open scoped Real Topology
 open DLMF.OrthogonalPolynomials
 open DLMF.Hypergeometric (pochhammer_ne_zero_of_re_pos)
+open MvPolynomial (harmonicSubmodule)
 
 noncomputable section
 
@@ -78,26 +79,26 @@ real spherical harmonics of degree `k`. The inner product uses surface measure a
 (9.4.4), p. 452. -/
 theorem spherical_addition {k : ℕ}
     (S : Fin (2 * k + 1) → MvPolynomial (Fin 3) ℝ)
-    (hS : ∀ m, IsHarmonicHomogeneous k (S m))
+    (hS : ∀ m, S m ∈ harmonicSubmodule _ ℝ k)
     (horth : ∀ i j, sphericalHarmonicInner (S i) (S j) = if i = j then 1 else 0)
     (x y : Fin 3 → ℝ)
     (hx : ∑ i, x i ^ 2 = 1) (hy : ∑ i, y i ^ 2 = 1) :
     (2 * k + 1 : ℂ) / (4 * π) * legendrePolynomialP k (∑ i, x i * y i : ℝ) =
       ∑ m : Fin (2 * k + 1),
         (MvPolynomial.eval x (S m) : ℂ) * (MvPolynomial.eval y (S m) : ℂ) := by
-  exact zonal_spherical_addition S hS horth x y hx hy
+  exact addition_theorem S hS horth x y hx hy
 
 /-- Funk–Hecke formula (AAR Theorem 9.7.1), in three dimensions. -/
 theorem funk_hecke {k : ℕ} {f : ℝ → ℂ}
     (hf : ContinuousOn f (Set.Icc (-1) 1))
-    (S : MvPolynomial (Fin 3) ℝ) (hS : IsHarmonicHomogeneous k S)
+    (S : MvPolynomial (Fin 3) ℝ) (hS : S ∈ harmonicSubmodule _ ℝ k)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     (∫ y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
       f (∑ i, x.val i * y.val i) * (MvPolynomial.eval (fun i => y.val i) S : ℂ)
         ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere) =
       (2 * π : ℂ) * (∫ t : ℝ in (-1 : ℝ)..1, f t * legendrePolynomialP k t) *
         (MvPolynomial.eval (fun i => x.val i) S : ℂ) := by
-  exact zonal_funk_hecke hf S hS x
+  exact integral_comp_dot_mul_eval_harmonic hf S hS x
 
 /-- The coefficient in Gegenbauer's addition theorem (AAR (9.8.5')). -/
 private noncomputable def GegenbauerAddition.coefficient (lam : ℝ) (n j : ℕ) : ℂ :=
@@ -486,7 +487,7 @@ theorem ballPoissonIntegral_reproduces {n : ℕ} (hn : n ≠ 0)
     {x : EuclideanSpace ℝ (Fin n)} (hx : ‖x‖ < 1) :
     TauCeti.ballPoissonIntegral
         (fun y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 => f y) x = f x := by
-  exact zonal_poisson hn hf hcont hx
+  exact ballPoissonIntegral_eq_of_harmonicOnNhd hn hf hcont hx
 
 /-- The unnormalized AAR kernel is sphere area times the Tau Ceti kernel. -/
 theorem poissonKernelBall_eq_area_mul {n : ℕ} (hn : n ≠ 0) (x y : EuclideanSpace ℝ (Fin n)) :

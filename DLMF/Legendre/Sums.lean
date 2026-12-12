@@ -39,7 +39,8 @@ Ferrers functions (DLMF §14.18), Heine's formula and the complex addition theor
   `𝖯_ν`, `P_n` and `𝖰_ν` (DLMF 14.18.1–14.18.3).
 * `associatedP_addition`, `associatedQ_addition`: addition theorems for `P_ν` and `Q_ν` on
   `(1,∞)` (DLMF 14.18.4, 14.18.5).
-* `legendre_christoffel_6`, `legendre_christoffel_7`: Christoffel–Darboux formulas
+* `sub_mul_sum_associatedP_mul_associatedP`, `sub_mul_sum_associatedP_mul_associatedQ`:
+  Christoffel–Darboux formulas
   (DLMF 14.18.6, 14.18.7).
 * `ferrersP_zonal_series`, `ferrersP_dougall_series`: expansions of `𝖯_ν(-x)` and of
   `𝖯^{-μ}_ν` in Ferrers functions of integer degree (DLMF 14.18.8, 14.18.9).
@@ -192,7 +193,8 @@ theorem associatedQ_addition (ν : ℂ) {ξ₁ ξ₂ : ℝ} (h1 : 0 < ξ₁) (h2
 /-- DLMF 14.18.6 (Christoffel–Darboux): for `x, y ∉ (-∞, 1]`, `(x-y) Σ_{k=0}^{n} (2k+1) P_k(x)
 P_k(y) = (n+1)(P_{n+1}(x) P_n(y) - P_n(x) P_{n+1}(y))`. -/
 @[dlmf 14.18.E6]
-theorem legendre_christoffel_6 (n : ℕ) {x y : ℂ} (hx : x-1 ∈ slitPlane) (hy : y-1 ∈ slitPlane) :
+theorem sub_mul_sum_associatedP_mul_associatedP (n : ℕ) {x y : ℂ} (hx : x-1 ∈ slitPlane) (hy : y-1 ∈
+    slitPlane) :
     (x-y)*(∑ k ∈ Finset.range (n+1),
         (2*k+1:ℂ)*associatedP k 0 x*associatedP k 0
         y)=(n+1:ℂ)*(associatedP (n+1) 0 x*associatedP n 0 y-associatedP n 0 x*associatedP
@@ -234,7 +236,8 @@ theorem legendre_christoffel_6 (n : ℕ) {x y : ℂ} (hx : x-1 ∈ slitPlane) (h
 /-- DLMF 14.18.7: for `x, y ∉ (-∞, 1]`, `(x-y) Σ_{k=0}^{n} (2k+1) P_k(x) Q_k(y) = (n+1)(P_{n+1}(x)
 Q_n(y) - P_n(x) Q_{n+1}(y)) - 1`. -/
 @[dlmf 14.18.E7]
-theorem legendre_christoffel_7 (n : ℕ) {x y : ℂ} (hx : x-1 ∈ slitPlane) (hy : y-1 ∈ slitPlane) :
+theorem sub_mul_sum_associatedP_mul_associatedQ (n : ℕ) {x y : ℂ} (hx : x-1 ∈ slitPlane) (hy : y-1 ∈
+    slitPlane) :
     (x-y)*(∑ k ∈ Finset.range (n+1),
         (2*k+1:ℂ)*associatedP k 0 x*associatedQ k 0
         y)=(n+1:ℂ)*(associatedP (n+1) 0 x*associatedQ n 0 y-associatedP n 0 x*associatedQ

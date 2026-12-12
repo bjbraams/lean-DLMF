@@ -320,7 +320,8 @@ theorem toroidalP_integral (n m : ℕ) {ξ : ℝ} (hξ : 0 < ξ) :
       div_self (mul_ne_zero hGb hGa), one_mul]
   unfold toroidalP
   rw [hPm, ← ToroidalWhipple.associatedP_neg_sub_one _ _ hc1, show -((n:ℂ)-1/2)-1 = -n-1/2 by ring,
-    associated_hypergeometric_18 _ _ (LaplaceIntegrals.one_lt_mem hc1) (by simp; linarith),
+    associatedP_neg_order_eq_hypergeometric_one_sub_inv_sq _ _ (LaplaceIntegrals.one_lt_mem hc1)
+        (by simp; linarith),
     OrthogonalityIntegrals.legendreBranchPower_real _ hc1,
     show ((c:ℂ))^2 - 1 = ((s^2:ℝ):ℂ) by
       rw [hcdef, hsdef]; push_cast; linear_combination (Complex.cosh_sq_sub_sinh_sq (ξ:ℂ)),

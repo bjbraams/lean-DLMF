@@ -37,17 +37,17 @@ variable {ι : Type*}
 totalization of `ζ` at its lattice poles. It is elliptic when the residues sum to zero. -/
 @[expose]
 def zetaSum (L : PeriodPair) (s : Finset ι) (a r : ι → ℂ) (z : ℂ) : ℂ :=
-  ∑ i ∈ s, r i * weierstrassZeta L (z - a i)
+  ∑ i ∈ s, r i * L.weierstrassZeta (z - a i)
 
 /-- The defining finite-sum formula for the prescribed-residue construction. -/
 theorem zetaSum_def (L : PeriodPair) (s : Finset ι) (a r : ι → ℂ) (z : ℂ) :
-    zetaSum L s a r z = ∑ i ∈ s, r i * weierstrassZeta L (z - a i) := rfl
+    zetaSum L s a r z = ∑ i ∈ s, r i * L.weierstrassZeta (z - a i) := rfl
 
 /-- The quasi-period of a zeta sum is the sum of the residues times the zeta quasi-period. -/
 theorem zetaSum_add_coe (L : PeriodPair) (s : Finset ι) (a r : ι → ℂ)
     (z : ℂ) (w : L.lattice) :
     zetaSum L s a r (z + w) = zetaSum L s a r z + (∑ i ∈ s, r i) * L.quasiPeriod w := by
-  simp only [zetaSum, weierstrassZeta_eq_periodPair_weierstrassZeta,
+  simp only [zetaSum,
     add_sub_right_comm z (w : ℂ), L.weierstrassZeta_add_coe, mul_add,
     Finset.sum_add_distrib, Finset.sum_mul]
 
@@ -85,14 +85,14 @@ theorem analyticAt_zetaSum_sub_principalPart (L : PeriodPair) (s : Finset ι)
     AnalyticAt ℂ (fun z => zetaSum L s a r z - r j / (z - a j)) (a j) := by
   classical
   have heq : (fun z => zetaSum L s a r z - r j / (z - a j)) =
-      fun z => r j * (weierstrassZeta L (z - a j) - 1 / (z - a j)) +
-        ∑ i ∈ s.erase j, r i * weierstrassZeta L (z - a i) := by
+      fun z => r j * (L.weierstrassZeta (z - a j) - 1 / (z - a j)) +
+        ∑ i ∈ s.erase j, r i * L.weierstrassZeta (z - a i) := by
     funext z
     rw [zetaSum, ← Finset.sum_erase_add _ _ hj]
     ring
   rw [heq]
   apply AnalyticAt.add
-  · have h₀ : AnalyticAt ℂ (fun u => weierstrassZeta L u - 1 / (u - 0)) (a j - a j) := by
+  · have h₀ : AnalyticAt ℂ (fun u => L.weierstrassZeta u - 1 / (u - 0)) (a j - a j) := by
       simpa only [sub_self] using analyticAt_weierstrassZeta_sub L (zero_mem L.lattice)
     have h := h₀.comp (f := fun z : ℂ => z - a j) (analyticAt_id.sub analyticAt_const)
     simpa using! analyticAt_const.mul h

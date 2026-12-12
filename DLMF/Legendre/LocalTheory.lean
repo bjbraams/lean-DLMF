@@ -24,7 +24,7 @@ exponents `-ν` and `ν + 1`, and the linear independence of standard pairs of s
 
 ## Main results
 
-* `legendre_finite_singular_exponents_1`, `legendre_finite_singular_exponents_2`: `z = 1` and
+* `legendre_singular_exponents_one`, `legendre_singular_exponents_neg_one`: `z = 1` and
   `z = -1` are regular singularities with exponents `±μ/2`.
 * `legendre_infinite_singular_exponents`: in the reciprocal coordinate, the exponents at infinity
   are `-ν` and `ν + 1`.
@@ -58,7 +58,7 @@ theorem legendreEquationQ_def (ν μ z : ℂ) :
     legendreEquationQ ν μ z = (ν*(ν+1)-μ^2/(1-z^2))/(1-z^2) := rfl
 
 /-- Regular singularity and the exponent pair minus/plus order over two, DLMF 14.2(iii). -/
-theorem legendre_finite_singular_exponents_1 (ν μ : ℂ) :
+theorem legendre_singular_exponents_one (ν μ : ℂ) :
     Tendsto (fun z : ℂ => (z-1)*legendreEquationP z) (𝓝[≠] (1:ℂ)) (𝓝 1) ∧
         Tendsto (fun z : ℂ => (z-1)^2*legendreEquationQ ν μ z) (𝓝[≠] (1:ℂ)) (𝓝 (-μ^2/4)) ∧ ∀ r : ℂ,
         r*(r-1)+r-μ^2/4=(r-μ/2)*(r+μ/2) := by
@@ -92,7 +92,7 @@ theorem legendre_finite_singular_exponents_1 (ν μ : ℂ) :
     exact this.mono_left nhdsWithin_le_nhds
 
 /-- Regular singularity and the exponent pair minus/plus order over two, DLMF 14.2(iii). -/
-theorem legendre_finite_singular_exponents_2 (ν μ : ℂ) :
+theorem legendre_singular_exponents_neg_one (ν μ : ℂ) :
     Tendsto (fun z : ℂ => (z-(-1))*legendreEquationP z) (𝓝[≠] (-1:ℂ)) (𝓝 1) ∧
         Tendsto (fun z : ℂ => (z-(-1))^2*legendreEquationQ ν μ z) (𝓝[≠] (-1:ℂ)) (𝓝 (-μ^2/4)) ∧
         ∀ r : ℂ, r*(r-1)+r-μ^2/4=(r-μ/2)*(r+μ/2) := by
@@ -163,7 +163,7 @@ theorem ferrersP_reflected_dependence (ν μ : ℂ) :
   -- αβ vanishes exactly at the exceptional parameters
   have hW : 4*(α*β)/π = 2/(Gamma (μ-ν)*Gamma (ν+μ+1)) := by
     have e1 := ferrersWronskian_of_even_odd hf hg h0
-    have e2 := ferrers_wronskian_3 ν μ h0
+    have e2 := wronskian_ferrersP_neg_order_reflection ν μ h0
     rw [e1] at e2
     simp only [ofReal_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero,
       mul_one] at e2
@@ -244,7 +244,7 @@ theorem associatedPQ_independent {ν μ : ℂ} (hν : -1/2 ≤ ν.re) (hμ : 0 �
   have e1 : A*deriv (associatedP ν (-μ)) ((2:ℝ):ℂ) + B*deriv (olverQ ν μ) ((2:ℝ):ℂ) = 0 :=
     hr.unique hz
   have e0 : A*associatedP ν (-μ) ((2:ℝ):ℂ) + B*olverQ ν μ ((2:ℝ):ℂ) = 0 := hrel 2 (by norm_num)
-  have hW := associated_wronskian_8 ν μ h2
+  have hW := wronskian_associatedP_neg_order_olverQ ν μ h2
   unfold ODE.wronskian at hW
   have hG : Gamma (ν+μ+1) ≠ 0 :=
     Complex.Gamma_ne_zero_of_re_pos (by simp only [add_re, one_re]; linarith)

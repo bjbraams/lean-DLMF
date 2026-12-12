@@ -312,7 +312,8 @@ def struveHPrimitive (ν z : ℂ) : ℂ :=
   primitive (fun t => t ^ ν * struveH ν t) z
 
 /-- Derivative of the antiderivative used in the primitive recurrence. -/
-private lemma hasDerivAt_struveHPrimitive_aux {ν : ℂ} (hν1 : ν + 1 ≠ 0) {w : ℂ} (hw : w ∈ slitPlane)
+private lemma hasDerivAt_struveHPrimitive_antiderivative {ν : ℂ} (hν1 : ν + 1 ≠ 0) {w : ℂ} (hw : w ∈
+    slitPlane)
     :
     HasDerivAt (fun w : ℂ => -(w ^ (ν + 1) * struveH ν w) +
         w ^ (2 * ν + 2) / (2 ^ (ν + 1) * (ν + 1) * Real.sqrt π * Gamma (ν + 3 / 2)))
@@ -406,7 +407,8 @@ theorem struveHPrimitive_recurrence {ν : ℂ} (hν : -1 < ν.re) {z : ℂ} (hz 
       (z * (((s:ℂ) * z) ^ (ν + 1) * struveH (ν + 1) ((s:ℂ) * z) -
         (2 * ν + 1) * (((s:ℂ) * z) ^ ν * struveH ν ((s:ℂ) * z)))) s := by
     intro s hs
-    have h1 := hasDerivAt_struveHPrimitive_aux hν1 (TauCeti.ofReal_mul_mem_slitPlane hs.1 hz)
+    have h1 := hasDerivAt_struveHPrimitive_antiderivative hν1 (TauCeti.ofReal_mul_mem_slitPlane hs.1
+        hz)
     have h2 : HasDerivAt (fun s : ℝ => (s:ℂ) * z) z s :=
       ((hasDerivAt_id s).ofReal_comp.mul_const z).congr_deriv (by simp)
     refine (h1.comp s h2).congr_deriv ?_

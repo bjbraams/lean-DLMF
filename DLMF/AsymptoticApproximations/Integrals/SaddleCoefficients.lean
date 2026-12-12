@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.AsymptoticApproximations.Integrals.Basic
+public import DLMF.AsymptoticApproximations.Integrals.ExpansionCoefficients
 import DLMF.AsymptoticApproximations.Integrals.Laplace
 
 /-!

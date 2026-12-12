@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import DLMF.Combinatorics.Stirling.DefinitionsAndSeries
 import DLMFMathlib.Algebra.Polynomial.FiniteDifference
+import DLMFMathlib.Algebra.Polynomial.NewtonForwardDifference
 import DLMFMathlib.Algebra.BigOperators
 import DLMFMathlib.Combinatorics.Surjections
 import Mathlib.Analysis.Complex.TaylorSeries
@@ -625,35 +626,8 @@ theorem hasSum_signedStirlingFirst_fwdDiff (p : ℝ[X]) (k : ℕ) (x : ℝ) :
   have hd0 : ∀ n, N < n → d n = 0 := fun n hn => by
     simp only [hd]; rw [Polynomial.fwdDiff_iter_eq_zero_of_degree_lt hn]; rfl
   -- Newton's forward-difference formula as a polynomial identity
-  have hQ : taylor x p = ∑ n ∈ range (N + 1), C (d n / n.factorial) * descPochhammer ℝ n := by
-    rw [← sub_eq_zero]
-    apply Polynomial.eq_zero_of_infinite_isRoot
-    apply Set.Infinite.mono _ (Set.infinite_range_of_injective (Nat.cast_injective (R := ℝ)))
-    rintro _ ⟨t, rfl⟩
-    simp only [Set.mem_ofPred_eq, IsRoot, eval_sub, eval_finsetSum, eval_mul, eval_C,
-      descPochhammer_eval_eq_descFactorial, taylor_eval, sub_eq_zero]
-    have h1 := shift_eq_sum_fwdDiff_iter (1 : ℝ) (fun y => p.eval y) t x
-    simp only [nsmul_eq_mul, mul_one] at h1
-    rw [add_comm, h1]
-    have e1 : ∑ n ∈ range (t + 1), (t.choose n : ℝ) * d n =
-        ∑ n ∈ range (N + t + 1), (t.choose n : ℝ) * d n := by
-      apply sum_subset_zero_on_sdiff
-      · intro n hn; simp only [mem_range] at hn ⊢; omega
-      · intro n hn; simp only [Finset.mem_sdiff, mem_range, not_lt] at hn
-        rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
-      · intro _ _; rfl
-    have e2 : ∑ n ∈ range (N + 1), d n / n.factorial * (t.descFactorial n : ℝ) =
-        ∑ n ∈ range (N + t + 1), (t.choose n : ℝ) * d n := by
-      apply sum_subset_zero_on_sdiff
-      · intro n hn; simp only [mem_range] at hn ⊢; omega
-      · intro n hn; simp only [Finset.mem_sdiff, mem_range, not_lt] at hn
-        rw [hd0 n (by omega)]; simp
-      · intro n _
-        rw [Nat.descFactorial_eq_factorial_mul_choose]
-        have : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
-        push_cast; field_simp
-    change ∑ n ∈ range (t + 1), (t.choose n : ℝ) * d n = _
-    rw [e1, ← e2]
+  have hQ : taylor x p = ∑ n ∈ range (N + 1), C (d n / n.factorial) * descPochhammer ℝ n :=
+    taylor_eq_sum_fwdDiff_mul_descPochhammer p le_rfl x
   have hcoeff := congrArg (fun q : ℝ[X] => q.coeff k) hQ
   simp only [taylor_coeff, finsetSum_coeff, coeff_C_mul] at hcoeff
   have hs : ∀ n, (descPochhammer ℝ n).coeff k = (signedStirlingFirst n k : ℝ) := by

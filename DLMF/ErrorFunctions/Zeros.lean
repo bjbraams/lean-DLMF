@@ -71,7 +71,7 @@ def fresnelFunctionZero (sine : Bool) (k : ℕ) : ℂ :=
 theorem erf_zero_simple  :
     erf 0=0 ∧ deriv erf 0=2/Real.sqrt π := by
   refine ⟨erf_zero, ?_⟩
-  rw [(hasDerivAt_erf_complex 0).deriv]
+  rw [(hasDerivAt_erf 0).deriv]
   simp
 
 /-- The simple C zero and triple S zero at the origin. -/
@@ -79,7 +79,7 @@ theorem fresnel_zero_orders  :
     fresnelC 0=0 ∧ deriv fresnelC 0=1 ∧ fresnelS 0=0 ∧ deriv fresnelS 0=0 ∧
         iteratedDeriv 2 fresnelS 0=0 ∧ iteratedDeriv 3 fresnelS 0=π := by
   have hS1 : deriv fresnelS = fun z => sin (π*z^2/2) :=
-    funext fun z => (hasDerivAt_fresnelS_complex z).deriv
+    funext fun z => (hasDerivAt_fresnelS z).deriv
   have hd2 (z : ℂ) : HasDerivAt (fun z : ℂ => sin (π*z^2/2)) (cos (π*z^2/2)*(π*z)) z := by
     have h := (((hasDerivAt_id' z).pow 2).const_mul (π:ℂ)).div_const 2 |>.csin
     convert h using 1
@@ -95,7 +95,7 @@ theorem fresnel_zero_orders  :
     convert h1.mul h2 using 1
     simp
   refine ⟨primitive_zero _, ?_, primitive_zero _, ?_, ?_, ?_⟩
-  · rw [(hasDerivAt_fresnelC_complex 0).deriv]; simp
+  · rw [(hasDerivAt_fresnelC 0).deriv]; simp
   · rw [hS1]; simp
   · rw [hS2]; simp
   · rw [iteratedDeriv_succ, hS2, hd3.deriv]; simp
@@ -126,7 +126,7 @@ theorem errorFunctionZero_spec_iff (complement : Bool) :
         {z : ℂ | z ∈ S ∧ f z = 0}.Infinite) := by
   cases complement
   · exact Core.orderedZero_spec_iff
-      (Core.finite_zeros_lt differentiable_erf_complex
+      (Core.finite_zeros_lt differentiable_erf
           (ZeroClassification.erf_ofReal_ne_zero one_ne_zero) _)
   · exact Core.orderedZero_spec_iff
       (Core.finite_zeros_lt ZeroClassification.differentiable_erfc (x := 0)
@@ -138,7 +138,7 @@ theorem errorFunctionZero_ordered (complement : Bool) :
     StrictMonoOn (fun k => ‖errorFunctionZero complement k‖) (Ici 1) := by
   cases complement
   · exact Core.orderedZero_strictMonoOn
-      (Core.finite_zeros_lt differentiable_erf_complex
+      (Core.finite_zeros_lt differentiable_erf
           (ZeroClassification.erf_ofReal_ne_zero one_ne_zero) _)
       (fun k hk => errorFunctionZero_spec false hk)
   · exact Core.orderedZero_strictMonoOn
@@ -153,7 +153,7 @@ theorem erf_zero_classification (z : ℂ) :
     erf z=0 ↔ z=0 ∨ ∃ k : ℕ, 1 ≤ k ∧ let u := errorFunctionZero false k; z=u ∨ z = -u ∨ z=star u ∨
         z = -star u := by
   set Q : Set ℂ := {z : ℂ | 0 < z.re ∧ 0 < z.im}
-  have hfin := Core.finite_zeros_lt differentiable_erf_complex
+  have hfin := Core.finite_zeros_lt differentiable_erf
     (ZeroClassification.erf_ofReal_ne_zero one_ne_zero) Q
   have hspec : ∀ k : ℕ, 1 ≤ k → orderedZero erf Q k ∈ Q ∧ erf (orderedZero erf Q k) = 0 ∧
       ({w : ℂ | w ∈ Q ∧ erf w = 0 ∧ ‖w‖ < ‖orderedZero erf Q k‖} : Set ℂ).ncard = k - 1 :=
@@ -270,7 +270,7 @@ theorem fresnelFunctionZero_ordered (sine : Bool) :
       exact zero_ne_one hC1
     obtain ⟨x, hx⟩ := hx
     exact Core.orderedZero_strictMonoOn
-      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelC_complex z).differentiableAt) hx _)
+      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelC z).differentiableAt) hx _)
       (fun k hk => hconv false k hk)
   · have hx : ∃ x, fresnelS x ≠ 0 := by
       by_contra h
@@ -281,7 +281,7 @@ theorem fresnelFunctionZero_ordered (sine : Bool) :
       exact Real.pi_ne_zero (by exact_mod_cast hS3.symm)
     obtain ⟨x, hx⟩ := hx
     exact Core.orderedZero_strictMonoOn
-      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelS_complex z).differentiableAt) hx _)
+      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelS z).differentiableAt) hx _)
       (fun k hk => hconv true k hk)
 
 /-- The zeros of `C` (resp. `S`) are `0` and the eight images `±u, ±ū, ±iu, ±iū` of each zero `u` in
@@ -307,22 +307,22 @@ theorem fresnel_zero_classification (sine : Bool) (z : ℂ) :
       simpa using ZeroClassification.fresnelC_ofReal_ne_zero (x := 1) one_ne_zero⟩
     obtain ⟨x, hx⟩ := hx
     simpa [fresnelFunctionZero] using ZeroClassification.octant_classification (f := fresnelC)
-      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelC_complex z).differentiableAt) hx _)
+      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelC z).differentiableAt) hx _)
       (hspec · ·) hC0
-      (fun w => by rw [ZeroClassification.fresnelC_neg, neg_eq_zero])
+      (fun w => by rw [fresnelC_neg, neg_eq_zero])
       (fun w => by rw [hstar, ZeroClassification.fresnelC_conj, map_eq_zero])
-      (fun w => by rw [ZeroClassification.fresnelC_I_mul, mul_eq_zero, or_iff_right I_ne_zero])
+      (fun w => by rw [fresnelC_mul_I, mul_eq_zero, or_iff_right I_ne_zero])
       (fun x hx => ZeroClassification.fresnelC_ofReal_ne_zero hx)
       (fun x hx => ZeroClassification.fresnelC_diag_ne_zero hx) z
   · have hx : ∃ x, fresnelS x ≠ 0 := ⟨1, by
       simpa using ZeroClassification.fresnelS_ofReal_ne_zero (x := 1) one_ne_zero⟩
     obtain ⟨x, hx⟩ := hx
     simpa [fresnelFunctionZero] using ZeroClassification.octant_classification (f := fresnelS)
-      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelS_complex z).differentiableAt) hx _)
+      (Core.finite_zeros_lt (fun z => (hasDerivAt_fresnelS z).differentiableAt) hx _)
       (hspec · ·) hS0
-      (fun w => by rw [ZeroClassification.fresnelS_neg, neg_eq_zero])
+      (fun w => by rw [fresnelS_neg, neg_eq_zero])
       (fun w => by rw [hstar, ZeroClassification.fresnelS_conj, map_eq_zero])
-      (fun w => by rw [ZeroClassification.fresnelS_I_mul, mul_eq_zero,
+      (fun w => by rw [fresnelS_mul_I, mul_eq_zero,
                      or_iff_right (neg_ne_zero.mpr I_ne_zero)])
       (fun x hx => ZeroClassification.fresnelS_ofReal_ne_zero hx)
       (fun x hx => ZeroClassification.fresnelS_diag_ne_zero hx) z

@@ -18,6 +18,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
 import TauCeti.Topology.Algebra.InfiniteSum.NatInt
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Theta functions: natural boundary and zeros (DLMF §20.2(ii), §20.2(iv))
@@ -216,7 +217,7 @@ theorem eq_zero_of_lattice_point_eq_zero {τ : ℂ} (hτ : 0 < τ.im) {a b : ℝ
   have h' : (a : ℂ) + b * τ = 0 := by
     rcases mul_eq_zero.mp h.symm with h | h
     · exact h
-    · exact absurd h pi_ne_zero'
+    · exact absurd h Complex.ofReal_pi_ne_zero
   have him := congrArg Complex.im h'
   have hre := congrArg Complex.re h'
   simp only [add_im, ofReal_im, mul_im, ofReal_re, zero_add, zero_im, add_re, mul_re,

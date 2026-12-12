@@ -81,7 +81,8 @@ theorem normSq_cuspoidIntegral_one_eq_integral (x : ℝ) :
       Real.rpow_one]
   set g : ℝ → ℝ := fun t => DLMF.Airy.Real.airyAi (c * (x / a + t ^ 2))
   have hgi : Integrable g :=
-    DLMF.Airy.AiSquare.integrable DLMF.Airy.AiSquare.decay_ai DLMF.Airy.AiSquare.continuous_ai
+    DLMF.Airy.AiSquare.integrable_comp_mul_add_sq DLMF.Airy.AiSquare.expDecay_airyAi
+        DLMF.Airy.Real.continuous_airyAi
       DLMF.Airy.AiSquare.scale_pos (x / a)
   have hrep := DLMF.Airy.AiSquare.scale_mul_tailIntegral (x / a)
   have hF : DLMF.Airy.AiSquare.tailIntegral (x / a) = ∫ t in Ioi 0, g t := rfl

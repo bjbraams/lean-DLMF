@@ -16,14 +16,14 @@ import DLMF.JacobiElliptic.QuarterPeriods
 import DLMF.Hypergeometric.Identities.Whipple
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 import Carlson.Elliptic.Addition
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 
 /-!
 # Legendre's integrals: the function `R_C` of DLMF §19.2(iv)
 
 The definitions of DLMF §19.2 are in `DLMF.EllipticIntegrals.Legendre`; this file states the
 results on the function `R_C = symmetricEllipticRC` (§19.2(iv)). The statements of
-§19.2(i)–(iii) live in `DLMF.EllipticIntegrals.LegendreDefinitions`.
+§19.2(i)–(iii) live in `DLMF.EllipticIntegrals.LegendreRelations`.
 
 ## Main results
 

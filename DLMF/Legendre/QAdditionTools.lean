@@ -20,6 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexNatMulPi
 
 /-!
 # Tools for the addition theorems of the second kind
@@ -283,7 +284,7 @@ theorem SecondKindAddition.coeff_eq_of_im {θ₁ θ₂ : ℝ} (h1 : 0 ≤ θ₁)
   have h2' : 0 ≤ θ₂ := by linarith
   have hreg : ∀ μ : ℂ, μ.im = 0 → LegendreQRegular ν μ := fun μ hμ =>
     legendreQRegular_of_im_ne_zero (by simp [hμ, hν])
-  have hsin : sin (ν * π) ≠ 0 := sin_mul_pi_ne_zero_of_im_ne_zero hν
+  have hsin : sin (ν * π) ≠ 0 := Complex.sin_mul_pi_ne_zero_of_im_ne_zero hν
   have hsin' : sin (π * ν) ≠ 0 := by rwa [mul_comm]
   have hY : ∀ t, AdditionTheorem.ferrersArg θ₁ θ₂ t ∈ Ioo (-1:ℝ) 1 := fun t =>
     ⟨lt_of_lt_of_le (AdditionTheorem.neg_one_lt_cos (by linarith) hs)
@@ -293,7 +294,8 @@ theorem SecondKindAddition.coeff_eq_of_im {θ₁ θ₂ : ℝ} (h1 : 0 ≤ θ₁)
   have hQ : ∀ x ∈ Ioo (-1:ℝ) 1, ferrersQ ν 0 x =
       π / (2 * sin (ν * π)) * (cos (ν * π) * ferrersP ν 0 x - ferrersP ν 0 (-x)) := by
     intro x hx
-    have := ferrers_connection_10 ν 0 (hreg 0 rfl) (hreg _ (by simp)) hx
+    have := ferrersQ_neg_order_eq_ferrersP_neg_order_reflection ν 0 (hreg 0 rfl) (hreg _ (by simp))
+        hx
     simp only [neg_zero, sub_zero] at this
     have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
     have hk : π / (2 * sin (ν * π)) * (2 / π * sin (ν * π)) = 1 := by field_simp
@@ -324,7 +326,8 @@ theorem SecondKindAddition.coeff_eq_of_im {θ₁ θ₂ : ℝ} (h1 : 0 ≤ θ₁)
     Real.cos_pi_sub]
   have hx2 : Real.cos θ₂ ∈ Ioo (-1:ℝ) 1 := ⟨AdditionTheorem.neg_one_lt_cos h2' h2, by
     rw [← Real.cos_zero]; exact Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl h2.le (by linarith)⟩
-  have hc := ferrers_connection_10 ν (-(m:ℂ)) (hreg _ (by simp)) (hreg _ (by simp)) hx2
+  have hc := ferrersQ_neg_order_eq_ferrersP_neg_order_reflection ν (-(m:ℂ)) (hreg _ (by simp)) (hreg
+      _ (by simp)) hx2
   rw [neg_neg, show (ν - -(m:ℂ)) * π = ν * π + m * π by ring, cos_antiperiodic.add_nat_mul_eq,
     sin_antiperiodic.add_nat_mul_eq] at hc
   have hsq : ((-1:ℂ)) ^ m * (-1) ^ m = 1 := by rw [← mul_pow]; norm_num

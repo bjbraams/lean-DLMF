@@ -83,7 +83,7 @@ theorem hasDerivAt_gaussianQuadratic {a : ℂ} (ha : 0 < a.re) (b c : ℂ) (t : 
   have hp0 : (Real.sqrt π:ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have h1 : HasDerivAt (fun t : ℝ => r*(t:ℂ)+b/r) r t := by
     simpa using ((hasDerivAt_id (t:ℂ)).const_mul r).add_const (b/r) |>.comp_ofReal
-  have h2 := (hasDerivAt_erf_complex (r*t+b/r)).comp t h1
+  have h2 := (hasDerivAt_erf (r*t+b/r)).comp t h1
   have h3 : HasDerivAt (fun t : ℝ => erfc (r*t+b/r)) (-(2/Real.sqrt π*exp (-(r*t+b/r)^2)*r)) t := by
     simpa [erfc, Function.comp_def] using h2.const_sub 1
   convert h3.const_mul (-(Real.sqrt π/(2*r))*exp ((b^2-a*c)/a)) using 1
@@ -110,7 +110,7 @@ theorem hasDerivAt_erfc_mul_add_div (a c : ℂ) {t : ℝ} (ht : t ≠ 0) :
     convert this using 1
     · funext w; simp [div_eq_mul_inv]
     · simp; ring
-  have h2 := (hasDerivAt_erf_complex _).comp t (h1.comp_ofReal)
+  have h2 := (hasDerivAt_erf _).comp t (h1.comp_ofReal)
   simpa [erfc, Function.comp_def] using h2.const_sub 1
 
 /-- `erfc (c x + d/x) → 0` as `x → 0⁺` when `Re d > 0` and `Re d² > 0`. -/
@@ -151,7 +151,8 @@ theorem norm_erf_le_two {z : ℂ} (hz : 0 < z.re) (hz2 : 0 < (z^2).re) : ‖erf 
 /-- On the ray `b t`, `t > 0`, inside `|arg b| < π/4`, both positivity hypotheses hold. -/
 theorem re_mul_ofReal_pos_and_sq {b : ℂ} (hb0 : b ≠ 0) (hb : |arg b| < π/4) {t : ℝ} (ht : 0 < t) :
     0 < (b*t).re ∧ 0 < ((b*t)^2).re := by
-  have hbr : 0 < b.re := re_pos_of_abs_arg_lt hb0 (by linarith [Real.pi_pos])
+  have hbr : 0 < b.re :=
+    (Complex.abs_arg_lt_pi_div_two_iff.mp (by linarith [Real.pi_pos])).resolve_right hb0
   have hb2 := re_sq_pos_of_abs_arg_lt hb0 hb
   constructor
   · rw [re_mul_ofReal]; positivity
@@ -186,7 +187,7 @@ theorem exists_norm_erfc_mul_le {b : ℂ} (hb0 : b ≠ 0) (hb : |arg b| < π/4) 
           nlinarith [Real.exp_pos β]
 
 /-- The Gaussian quadratic tail integral (used before DLMF 7.7.6 is stated). -/
-lemma gaussian_quadratic_tail_aux {a : ℂ} (ha : 0 < a.re) (b c : ℂ) (x : ℝ) :
+lemma integral_Ioi_exp_neg_quadratic_eq_erfc {a : ℂ} (ha : 0 < a.re) (b c : ℂ) (x : ℝ) :
     (∫ t : ℝ in Ioi x, exp (-(a*(t : ℂ)^2+2*b*t+c)))=(π/a)^(1/2 : ℂ)/2*exp ((b^2-a*c)/a)*erfc
         (a^(1/2 : ℂ)*x+b/a^(1/2 : ℂ)) := by
   have hint : IntegrableOn (fun t : ℝ => exp (-(a*(t : ℂ)^2+2*b*t+c))) (Ioi x) := by
@@ -305,7 +306,7 @@ theorem erfc_rational_gaussian_integral {z : ℂ} (hz : |arg z| ≤ π/4) :
       exact h.mono_left nhdsWithin_le_nhds
   have hL : Tendsto (fun ε : ℝ => erfc (z+ε)) (𝓝[>] 0) (𝓝 (erfc z)) := by
     have hc : Continuous fun ε : ℝ => erfc (z+ε) := by
-      unfold erfc; have := differentiable_erf_complex.continuous; fun_prop
+      unfold erfc; have := differentiable_erf.continuous; fun_prop
     have h := hc.tendsto 0
     simp only [ofReal_zero, add_zero] at h
     exact h.mono_left nhdsWithin_le_nhds
@@ -353,7 +354,7 @@ theorem ErrorFunctionIntegrals.gauss_fourier (s : ℝ) :
 /-- `√π ∫₀^∞ e^{izs} e^{-s²/4} ds = π w(z)`. -/
 theorem ErrorFunctionIntegrals.half_line_faddeeva (z : ℂ) :
     ∫ s in Ioi (0:ℝ), exp (I*z*s) * (Real.sqrt π * exp (-(s:ℂ)^2/4)) = π * faddeevaW z := by
-  have h := gaussian_quadratic_tail_aux (a := 1/4) (by norm_num) (-I*z/2) 0 0
+  have h := integral_Ioi_exp_neg_quadratic_eq_erfc (a := 1/4) (by norm_num) (-I*z/2) 0 0
   have h4 : ((1/4:ℂ))^(1/2:ℂ) = 1/2 := by
     have := sq_cpow_half (x := (1/2:ℂ)) (by norm_num); norm_num at this ⊢; exact this
   rw [cpow_half_pi_div (by norm_num), h4] at h
@@ -563,7 +564,7 @@ theorem goodwinStatonG_eq_Ein_of_re_pos_of_im_pos {z : ℂ} (hr : 0 < z.re) (hi 
       (Real.eulerMascheroniConstant+2*log z-expIntegralEin (-z^2)) := by
   have hz : z ≠ 0 := fun h => by simp [h] at hr
   rw [goodwinStatonG_eq_E1_of_re_pos_of_im_pos hr hi,
-      expIntE1_eq_Ein_complex (neg_ne_zero.mpr (pow_ne_zero 2 hz)),
+      expIntegralE_one_eq_expIntegralEin_sub_log (neg_ne_zero.mpr (pow_ne_zero 2 hz)),
     ErrorFunctionIntegrals.goodwin_log_neg_sq hr hi, (dawsonF_faddeeva z).1]
   have hsq : (Real.sqrt π:ℂ)^2 = π := by exact_mod_cast Real.sq_sqrt Real.pi_pos.le
   linear_combination -(I/2*(exp (-z^2)-faddeevaW z))*hsq

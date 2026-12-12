@@ -404,11 +404,10 @@ namespace DLMF.Statistical
 open IncompleteBetaUniform
 
 -- The bound on δ keeps the parameter interval nonempty.
-set_option linter.unusedVariables false in
 /-- Uniform Gaussian expansion of the symmetric incomplete Beta function as the shape parameter
 grows, away from both endpoint parameters. -/
 @[dlmf 8.18.E9]
-theorem incompleteBeta_symmetric_uniform_expansion {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1/2) (N : ℕ) :
+theorem incompleteBeta_symmetric_uniform_expansion {δ : ℝ} (hδ : 0 < δ) (_hδ1 : δ < 1/2) (N : ℕ) :
     IsBigO (comap (fun p : ℝ × ℝ × ℝ => p.1) atTop ⊓ 𝓟
         {p : ℝ × ℝ × ℝ | 0 < p.1 ∧ δ ≤ p.2.1 ∧ p.2.1 ≤ 1-δ ∧ 0 < p.2.2 ∧ p.2.2 < 1})
         (fun p => let η := Real.betaEta p.2.1 p.2.2;

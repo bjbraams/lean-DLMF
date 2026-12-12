@@ -27,6 +27,7 @@ import DLMF.Theta.Basic.Analytic
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties
 import DLMF.Elliptic.Basic.Jacobi
 import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Theta functions: relations to other functions (DLMF §20.9)
@@ -606,7 +607,7 @@ theorem exp_symmetricEllipticRF_ratio_eq_nome {t : ℝ} (ht : 0 < t) :
       ofReal_ne_zero.mpr (by linarith [one_le_jacobiThetaThreeImag ht])
   congr 1
   push_cast
-  field_simp [pi_ne_zero']
+  field_simp [Complex.ofReal_pi_ne_zero]
 
 /-- DLMF §20.9(ii): Jacobi's inversion problem. Every modulus `0 < k < 1` is `θ₂²(0|it)/θ₃²(0|it)`
 for exactly one `t > 0` (and then `t = K'(k)/K(k)` by 20.9.2). -/

@@ -15,6 +15,7 @@ import DLMF.Legendre.AssociatedRecurrences
 import DLMF.Legendre.HypergeometricRecurrences
 import DLMF.Hypergeometric.Basic.CutPlane
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Orthogonality integrals of Ferrers functions
@@ -34,14 +35,15 @@ identity for order-zero Ferrers functions.
 ## Main results
 
 * `ferrers_barnes_integral`: DLMF 14.17.5.
-* `ferrers_orthogonality_6`, `ferrers_orthogonality_7`: DLMF 14.17.6, 14.17.7.
-* `ferrers_orthogonality_8`, `ferrers_orthogonality_9`: DLMF 14.17.8, 14.17.9.
+* `ferrers_orthogonality_degree`, `ferrers_orthogonality_degree_neg_order`: DLMF 14.17.6, 14.17.7.
+* `ferrers_orthogonality_order`, `ferrers_orthogonality_order_neg_order`: DLMF 14.17.8, 14.17.9.
 * `FerrersGreen.ferrersP_neg_one_isBigO`: the logarithmic expansion of `𝖯_α` at `-1`.
 
 ## Implementation notes
 
-DLMF 14.17.6 assumes `m ≤ l` as well as `m ≤ n`; `ferrers_orthogonality_6` needs only `m ≤ n`.
-In `ferrers_orthogonality_8` and `ferrers_orthogonality_9` (DLMF 14.17.8, 14.17.9, with weight
+DLMF 14.17.6 assumes `m ≤ l` as well as `m ≤ n`; `ferrers_orthogonality_degree` needs only `m ≤ n`.
+In `ferrers_orthogonality_order` and `ferrers_orthogonality_order_neg_order` (DLMF 14.17.8, 14.17.9,
+with weight
 `1/(1-x²)`) one of the orders is assumed positive, since the integral diverges when both orders
 vanish.
 -/
@@ -65,7 +67,7 @@ theorem ferrers_barnes_integral {σ μ : ℂ} (hσ : -1 < σ.re) (hμ : -1 < μ.
 /-- DLMF 14.17.6: for natural numbers `m ≤ n` (DLMF also assumes `m ≤ l`, which is not needed),
 `∫_{-1}^{1} 𝖯^m_l(x) 𝖯^m_n(x) dx = (n+m)!/((n-m)! (n+1/2)) δ_{l,n}`. -/
 @[dlmf 14.17.E6]
-theorem ferrers_orthogonality_6 (l m n : ℕ) (hn : m ≤ n) :
+theorem ferrers_orthogonality_degree (l m n : ℕ) (hn : m ≤ n) :
     ∫ x : ℝ in -1..1, 1*ferrersP l (m) x*ferrersP n (m) x=if l=n then
         ((n+m).factorial:ℂ)/((n-m).factorial*(n+1/2:ℂ)) else 0 := by
   have hI : (∫ x : ℝ in -1..1, 1*ferrersP l (m) x*ferrersP n (m) x) =
@@ -89,7 +91,7 @@ theorem ferrers_orthogonality_6 (l m n : ℕ) (hn : m ≤ n) :
 /-- For natural numbers `m ≤ n` (no condition on `l`),
 `∫_{-1}^{1} 𝖯^m_l(x) 𝖯^{-m}_n(x) dx = (-1)^m/(l+1/2) δ_{l,n}`. -/
 @[dlmf 14.17.E7]
-theorem ferrers_orthogonality_7 (l m n : ℕ) (hn : m ≤ n) :
+theorem ferrers_orthogonality_degree_neg_order (l m n : ℕ) (hn : m ≤ n) :
     ∫ x : ℝ in -1..1, 1*ferrersP l (m) x*ferrersP n (-m) x=if l=n then (-1)^m/(l+1/2:ℂ) else 0 := by
   have hk : ((n:ℂ)-m+1) = ((n-m:ℕ):ℂ)+1 := by rw [Nat.cast_sub hn]
   have hreg : ∀ k : ℕ, (n:ℂ)-m+1 ≠ -k := fun k h => by
@@ -104,7 +106,8 @@ theorem ferrers_orthogonality_7 (l m n : ℕ) (hn : m ≤ n) :
     rw [uIoc_of_le (by norm_num)] at htm
     rw [ferrersP_negative_integer_order (n:ℂ) m hreg ⟨htm.1, lt_of_le_of_ne htm.2 ht⟩]
     ring
-  rw [hI, ferrers_orthogonality_6 l m n hn, hk, show (n:ℂ)+m+1 = ((n+m:ℕ):ℂ)+1 by push_cast; ring,
+  rw [hI, ferrers_orthogonality_degree l m n hn, hk, show (n:ℂ)+m+1 = ((n+m:ℕ):ℂ)+1
+      by push_cast; ring,
     Gamma_nat_eq_factorial, Gamma_nat_eq_factorial]
   split_ifs with h
   · subst h
@@ -118,7 +121,7 @@ theorem ferrers_orthogonality_7 (l m n : ℕ) (hn : m ≤ n) :
 /-- Nonzero polynomial degrees and integrability are explicit; singular-weight integrals retain
 their integrability conditions. -/
 @[dlmf 14.17.E8]
-theorem ferrers_orthogonality_8 (l m n : ℕ) (hl : l ≤ n) (hm : m ≤ n) (hp : 0 < m) :
+theorem ferrers_orthogonality_order (l m n : ℕ) (hl : l ≤ n) (hm : m ≤ n) (hp : 0 < m) :
     ∫ x : ℝ in -1..1, 1/(1-x^2:ℂ)*ferrersP n (l) x*ferrersP n (m) x=if l=m then
         ((n+m).factorial:ℂ)/((n-m).factorial*m) else 0 := by
   split_ifs with h
@@ -137,7 +140,7 @@ theorem ferrers_orthogonality_8 (l m n : ℕ) (hl : l ≤ n) (hm : m ≤ n) (hp 
 /-- Nonzero polynomial degrees and integrability are explicit; singular-weight integrals retain
 their integrability conditions. -/
 @[dlmf 14.17.E9]
-theorem ferrers_orthogonality_9 (l m n : ℕ) (hl : l ≤ n) (hm : m ≤ n) (hp : 0 < l) :
+theorem ferrers_orthogonality_order_neg_order (l m n : ℕ) (hl : l ≤ n) (hm : m ≤ n) (hp : 0 < l) :
     ∫ x : ℝ in -1..1, 1/(1-x^2:ℂ)*ferrersP n (l) x*ferrersP n (-m) x=if l=m then
         (-1)^l/(l:ℂ) else 0 := by
   have hk : ((n:ℂ)-m+1) = ((n-m:ℕ):ℂ)+1 := by rw [Nat.cast_sub hm]
@@ -156,7 +159,7 @@ theorem ferrers_orthogonality_9 (l m n : ℕ) (hl : l ≤ n) (hm : m ≤ n) (hp 
   rw [hI]
   split_ifs with h
   · subst h
-    rw [ferrers_orthogonality_8 l l n hl hm hp]
+    rw [ferrers_orthogonality_order l l n hl hm hp]
     simp only [↓reduceIte]
     rw [hk, show (n:ℂ)+l+1 = ((n+l:ℕ):ℂ)+1 by push_cast; ring,
       Gamma_nat_eq_factorial, Gamma_nat_eq_factorial]
@@ -191,9 +194,7 @@ theorem FerrersGreen.continuousAt_ferrersP (α : ℂ) {x : ℝ} (hx : -1 < x) :
 /-- The Ferrers function satisfies `ferrersP α 0 1 = 1` for every complex degree `α`. -/
 theorem FerrersGreen.ferrersP_one (α : ℂ) : ferrersP α 0 1 = 1 := by
   rw [FerrersGreen.ferrersP_zero_eq_regularizedGaussHypergeometric]
-  have h1 : ∀ k : ℕ, (1:ℂ) ≠ -(k:ℂ) := fun k h => by
-    have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg k : (0:ℝ) ≤ k)]
-  simpa using regularizedGaussHypergeometric_zero_of_regular (a := α+1) (b := -α) h1
+  simpa using regularizedGaussHypergeometric_zero (α + 1) (-α) 1
 
 /-- `ferrersP α 0 x → 1` as `x → 1⁻`. -/
 theorem FerrersGreen.tendsto_ferrersP_one (α : ℂ) :
@@ -449,7 +450,7 @@ theorem FerrersGreen.logCoeffDeriv_succ (α : ℂ) :
 /-- `π K_α = -sin(πα)`. -/
 theorem FerrersGreen.logCoeff_eq (α : ℂ) : (π:ℂ) *
     BoundaryAsymptotics.zeroBalancedConst (α+1) (-α) = -sin (π*α) := by
-  have := legendre_recip_Gamma_reflection (-α)
+  have := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (-α)
   rw [show (1:ℂ) - -α = α+1 by ring, mul_neg, sin_neg] at this
   unfold BoundaryAsymptotics.zeroBalancedConst; rw [← this]; ring
 

@@ -111,7 +111,7 @@ theorem kernel_eq {n : ℕ} (hn : 1 ≤ n) (ξ y : sphere (0 : EuclideanSpace �
     (1 - r ^ 2) / (1 - 2 * r * (∑ i, ξ.val i * y.val i) + r ^ 2) ^ ((n : ℝ) / 2) =
       (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere.real univ *
         TauCeti.ballPoissonKernel n (r • ξ.val) y.val := by
-  rw [zonal_inner, Measure.toSphere_real_apply_univ, finrank_euclideanSpace_fin,
+  rw [sum_mul_eq_inner, Measure.toSphere_real_apply_univ, finrank_euclideanSpace_fin,
     TauCeti.ballPoissonKernel_def]
   have hξ := norm_eq_of_mem_sphere ξ
   have hy := norm_eq_of_mem_sphere y
@@ -140,7 +140,7 @@ theorem coeff_eq_ite {c d : ℕ → ℂ} {M B : ℝ} (hM : 0 ≤ M) (hc : ∀ j,
     (key : ∀ r : ℝ, |r| < 1 / 2 → HasSum (fun j => (r : ℂ) ^ j * c j) ((r : ℂ) ^ k * e))
     (j : ℕ) : c j = if j = k then e else 0 := by
   set b : ℕ → ℂ := fun j => (c j - if j = k then e else 0) * ((1 / 4 : ℝ) : ℂ) ^ j with hbdef
-  have hb := zonal_coeff_eq_zero b (M * B + ‖e‖) (fun j => by
+  have hb := eq_zero_of_forall_hasSum_pow_mul_eq_zero b (M * B + ‖e‖) (fun j => by
     simp only [hbdef, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
     have h4 : (1 / 4 : ℝ) ^ j ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
@@ -274,7 +274,7 @@ theorem exists_kernelCoeff_bound {n : ℕ} (hn : 3 ≤ n) : ∃ B : ℝ, ∀ j :
 `λ = (n-2)/2`: for a harmonic homogeneous `S` of degree `k`,
 `(j+λ)/λ ∫ C_j^{(λ)}(ξ·y) S(y) dσ(y) = |S^{n-1}| δ_{jk} S(ξ)`. -/
 theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) ℝ}
-    (hS : IsHarmonicHomogeneous k S) (ξ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) (j : ℕ) :
+    (hS : S ∈ harmonicSubmodule _ ℝ k) (ξ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) (j : ℕ) :
     ((j + ((n : ℂ) - 2) / 2) / (((n : ℂ) - 2) / 2)) *
       (∫ y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
         ultrasphericalPolynomial (((n : ℂ) - 2) / 2) j (∑ i, ξ.val i * y.val i : ℝ) *
@@ -291,14 +291,14 @@ theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) �
   set d : ℕ → ℂ := fun j => w j * ultrasphericalPolynomial lam j 1 with hd
   have ht : ∀ y, |t y| ≤ 1 := fun y => by
     simp only [htdef]
-    rw [zonal_inner]
+    rw [sum_mul_eq_inner]
     have := abs_real_inner_le_norm ξ.val y.val
     rwa [norm_eq_of_mem_sphere ξ, norm_eq_of_mem_sphere y, mul_one] at this
   have hn1 : 1 ≤ n := by omega
   have : Nonempty (Fin n) := ⟨⟨0, hn1⟩⟩
   set G : ℕ → sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℂ :=
     fun j y => ultrasphericalPolynomial lam j (t y) * (ev y : ℂ) with hGdef
-  have hev_cont : Continuous ev := (zonal_contDiff S).continuous
+  have hev_cont : Continuous ev := (MvPolynomial.contDiff_eval_euclidean S).continuous
   have ht_cont : Continuous t := by
     simp only [htdef]; fun_prop
   have hL (j : ℕ) : Continuous fun x : ℝ => ultrasphericalPolynomial lam j x := by
@@ -392,11 +392,12 @@ theorem reproduce {n : ℕ} (hn : 3 ≤ n) {k : ℕ} {S : MvPolynomial (Fin n) �
     rw [integral_const_mul, ← TauCeti.ballPoissonIntegral_def] at hI
     have hrx : ‖r • ξ.val‖ < 1 := by
       rw [norm_smul, norm_eq_of_mem_sphere ξ, mul_one, Real.norm_eq_abs]; exact hr1
-    have hpo := zonal_poisson (f := ev) (by omega)
-      (zonal_harmonicOnNhd hS.2 _) hev_cont.continuousOn hrx
+    have hpo := ballPoissonIntegral_eq_of_harmonicOnNhd (f := ev) (by omega)
+      (MvPolynomial.harmonicOnNhd_eval_euclidean (mem_harmonicSubmodule_iff.mp hS).2 _)
+      hev_cont.continuousOn hrx
     rw [hpo] at hI
     have hsm : ev (r • ξ.val) = r ^ k * ev ξ :=
-      hS.1.eval₂_const_mul (RingHom.id ℝ) (fun j => ξ.val j) r
+      (mem_harmonicSubmodule_iff.mp hS).1.eval₂_const_mul (RingHom.id ℝ) (fun j => ξ.val j) r
     rw [hsm] at hI
     convert hI using 1
     · funext j
@@ -570,7 +571,7 @@ Andrews–Askey–Roy, *Special Functions*, Theorem 9.7.1, p. 460.
 -/
 theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     {f : ℝ → ℂ} (hf : ContinuousOn f (Set.Icc (-1) 1))
-    (P : MvPolynomial (Fin n) ℝ) (hP : IsHarmonicHomogeneous k P)
+    (P : MvPolynomial (Fin n) ℝ) (hP : P ∈ harmonicSubmodule _ ℝ k)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
     (∫ y : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
       f (∑ i, x.val i * y.val i) * (eval (fun i => y.val i) P : ℂ)
@@ -596,10 +597,10 @@ theorem funk_hecke_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
   have ht : ∀ y, t y ∈ Icc (-1 : ℝ) 1 := fun y => by
     refine abs_le.mp ?_
     simp only [htdef]
-    rw [zonal_inner]
+    rw [sum_mul_eq_inner]
     have := abs_real_inner_le_norm x.val y.val
     rwa [norm_eq_of_mem_sphere x, norm_eq_of_mem_sphere y, mul_one] at this
-  have hev_cont : Continuous ev := (zonal_contDiff P).continuous
+  have hev_cont : Continuous ev := (MvPolynomial.contDiff_eval_euclidean P).continuous
   have ht_cont : Continuous t := by simp only [htdef]; fun_prop
   have hevc : Continuous fun y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 => (ev y : ℂ) :=
     continuous_ofReal.comp (hev_cont.comp continuous_subtype_val)

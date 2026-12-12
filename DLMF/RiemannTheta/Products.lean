@@ -58,14 +58,13 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 /-! ## The Riemann identity (DLMF 21.6.3–21.6.4) -/
 
 -- The assumed finite representatives already supply the finiteness used in the proof.
-set_option linter.unusedVariables false in
 /-- The Riemann identity (DLMF 21.6.3): for a rational orthogonal `h × h` matrix `T`, any
 `g × h` matrix `Z` with columns `z_j`, and representatives `R ⊆ ℤ^{g×h}T` of `𝒦`,
 `∏ⱼ θ(∑ₖ Tⱼₖ zₖ|Ω) = 𝒟^{-g} ∑_{A,B ∈ R} exp(2πi tr[½ AᵀΩA + Aᵀ(Z + B)])
   ∏ⱼ θ(zⱼ + Ω aⱼ + bⱼ|Ω)`. -/
 @[dlmf 21.6.E3 "representatives of 𝒦 taken in ℤ^{g×h}T"]
 theorem riemann_identity [DecidableEq κ] {T : Matrix κ κ ℝ}
-    (hTrat : ∀ j k, ∃ q : ℚ, T j k = q) (hT : T * Tᵀ = 1)
+    (_hTrat : ∀ j k, ∃ q : ℚ, T j k = q) (hT : T * Tᵀ = 1)
     {R : Finset (Matrix ι κ ℝ)} (hR : IsRiemannKRepresentatives T R)
     {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegelUpperHalfSpace ι) (Z : Matrix ι κ ℂ) :
     ∏ j, riemannTheta (fun i => ∑ k, (T j k : ℂ) * Z i k) Ω =
@@ -78,7 +77,6 @@ theorem riemann_identity [DecidableEq κ] {T : Matrix κ κ ℝ}
   exact OrthogonalProducts.riemann_identity_of_representatives hT hR hΩ Z
 
 -- The assumed finite representatives already supply the finiteness used in the proof.
-set_option linter.unusedVariables false in
 /-- The Riemann identity with characteristics (DLMF 21.6.4): for real `g × h` matrices `C`,
 `D` with columns `c_j`, `d_j`,
 `∏ⱼ θ[∑ₖ Tⱼₖ cₖ; ∑ₖ Tⱼₖ dₖ](∑ₖ Tⱼₖ zₖ|Ω) = 𝒟^{-g} ∑_{A,B ∈ R} exp(-2πi ∑ⱼ bⱼ·cⱼ)
@@ -88,7 +86,7 @@ genus-`g` theta function), not `h`-dimensional as printed. Taking the representa
 `ℤ^{g×h}T` (`IsRiemannKRepresentatives`) follows DLMF's own definition 21.6.1. -/
 @[dlmf 21.6.E4 "c_j, d_j are g-dimensional columns; representatives in ℤ^{g×h}T"]
 theorem riemann_identity_char [DecidableEq κ] {T : Matrix κ κ ℝ}
-    (hTrat : ∀ j k, ∃ q : ℚ, T j k = q) (hT : T * Tᵀ = 1)
+    (_hTrat : ∀ j k, ∃ q : ℚ, T j k = q) (hT : T * Tᵀ = 1)
     {R : Finset (Matrix ι κ ℝ)} (hR : IsRiemannKRepresentatives T R)
     {Ω : Matrix ι ι ℂ} (hΩ : Ω ∈ siegelUpperHalfSpace ι) (Z : Matrix ι κ ℂ)
     (C D : Matrix ι κ ℝ) :

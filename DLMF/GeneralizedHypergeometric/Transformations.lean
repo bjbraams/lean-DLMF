@@ -195,7 +195,7 @@ private theorem hasSum_shifted_hypergeometric (a κ : ℂ) (m : ℕ) (A B : Mult
     have hpos : 0 ≤ ‖κ‖ * 2 ^ m * r := by positivity
     have hh : ‖((‖κ‖ * 2 ^ m * r : ℝ) : ℂ)‖ < 1 := by
       rwa [Complex.norm_real, Real.norm_of_nonneg hpos]
-    have h := (generalizedHypergeometric_hasSum_disk hAB hB hh).summable.norm
+    have h := (hasSum_generalizedHypergeometric_of_norm_lt_one hAB hB hh).summable.norm
     simpa only [D, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hpos] using h
   have hgeom₀ : 0 ≤ 2 * (1 + ‖a‖) * r := by positivity
   have hmajor :=
@@ -232,7 +232,8 @@ private theorem hasSum_shifted_hypergeometric (a κ : ℂ) (m : ℕ) (A B : Mult
       rw [neg_add, cpow_add _ _ hs₀, cpow_neg _ ((m : ℂ) * (k : ℂ)), hpow]
       simp only [t, mul_pow, div_eq_mul_inv]
       ring
-  have hright := (generalizedHypergeometric_hasSum_disk hAB hB ht).mul_left ((1 - z) ^ (-a))
+  have hright := (hasSum_generalizedHypergeometric_of_norm_lt_one hAB hB ht).mul_left ((1 - z) ^
+      (-a))
   have hR := hF.hasSum.prod_fiberwise hrow
   have hT : HasSum (F ∘ Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd) (∑' v, F v) :=
     Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.hasSum_iff.mpr hF.hasSum
@@ -268,7 +269,7 @@ private theorem quadratic_transformation_of_norm_lt (a b c : ℂ)
   have hR := hasSum_shifted_hypergeometric a (-4) 2 {a - b - c + 1, a / 2, (a + 1) / 2}
     {a - b + 1, a - c + 1} (by simp) hb (h₁.trans (by norm_num)) hs ht
   simp_rw [Nat.cast_ofNat, sum_quadratic_coefficients a b c hb] at hR
-  exact (generalizedHypergeometric_hasSum_disk (a := {a, b, c}) (by simp) hb
+  exact (hasSum_generalizedHypergeometric_of_norm_lt_one (a := {a, b, c}) (by simp) hb
     (h₁.trans (by norm_num))).unique hR
 
 set_option maxHeartbeats 500000 in
@@ -422,7 +423,8 @@ private theorem cubic_transformation_of_norm_lt (a b : ℂ)
     {a / 3, a / 3 + 1 / 3, a / 3 + 2 / 3} {b, a - b + 3 / 2}
     (by simp) hb (h₁.trans (by norm_num)) hs ht
   simp_rw [Nat.cast_ofNat, sum_cubic_coefficients a b hb] at hR
-  have hL := generalizedHypergeometric_hasSum_disk (a := {a, 2 * b - a - 1, 2 - 2 * b + a})
+  have hL := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {a, 2 * b - a - 1, 2 - 2 * b +
+      a})
     (by simp) hb (z := z / 4) (by norm_num [norm_div]; linarith)
   have he (n : ℕ) :
       generalizedHypergeometricCoeff {a, 2 * b - a - 1, 2 - 2 * b + a} {b, a - b + 3 / 2} n /
@@ -861,11 +863,11 @@ theorem generalizedHypergeometric_0F1_product (a b z : ℂ)
   have ha' : ∀ k : ℕ, a ≠ -k := hb a (by simp)
   have hb' : ∀ k : ℕ, b ≠ -k := hb b (by simp)
   have hab' : ∀ k : ℕ, a + b - 1 ≠ -k := hb (a + b - 1) (by simp)
-  have hA := generalizedHypergeometric_hasSum_entire (a := ∅) (b := {a}) (by simp)
+  have hA := hasSum_generalizedHypergeometric (a := ∅) (b := {a}) (by simp)
     (fun x hx => by rw [Multiset.mem_singleton] at hx; subst hx; exact ha') z
-  have hB := generalizedHypergeometric_hasSum_entire (a := ∅) (b := {b}) (by simp)
+  have hB := hasSum_generalizedHypergeometric (a := ∅) (b := {b}) (by simp)
     (fun x hx => by rw [Multiset.mem_singleton] at hx; subst hx; exact hb') z
-  have hC := generalizedHypergeometric_hasSum_entire (a := {(a + b) / 2, (a + b - 1) / 2})
+  have hC := hasSum_generalizedHypergeometric (a := {(a + b) / 2, (a + b - 1) / 2})
       (b := {a, b, a + b - 1})
     (by simp) hb (4 * z)
   rw [← hA.tsum_eq, ← hB.tsum_eq, ← hC.tsum_eq,
@@ -909,11 +911,11 @@ theorem generalizedHypergeometric_clausen_principal (a b : ℂ)
     ((generalizedHypergeometric_principal_analytic (by simp)).pow 2)
         (generalizedHypergeometric_principal_analytic (by simp))
     (fun w hw => ?_) hz
-  have h1 := generalizedHypergeometric_hasSum_disk (a := {a, b}) (b := {a + b + 1 / 2})
+  have h1 := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {a, b}) (b := {a + b + 1 / 2})
       (by simp) hc' hw
   have h2 := (hasFPowerSeriesOnBall_ordinaryHypergeometric a b (a + b + 1 / 2)).hasSum_mul_pow
     (mem_eball_one_of_norm_lt_one hw)
-  have h3 := generalizedHypergeometric_hasSum_disk (a := {2 * a, 2 * b, a + b})
+  have h3 := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {2 * a, 2 * b, a + b})
     (b := {a + b + 1 / 2, 2 * a + 2 * b}) (by simp) hb hw
   have h4 := clausen_formula hc hd hw
   have e12 : generalizedHypergeometric {a, b} {a + b + 1 / 2} w = ₂F₁ a b (a + b + 1 / 2) w := by
@@ -943,7 +945,8 @@ theorem generalizedHypergeometric_general_square_hasSum (a b c : ℂ)
   have hc : LowerParametersRegular {c} := by
     intro x hx
     exact hb x (by simp only [Multiset.mem_singleton] at hx; simp [hx])
-  have hs := generalizedHypergeometric_hasSum_disk (a := {a, b}) (b := {c}) (by simp) hc hz
+  have hs := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {a, b}) (b := {c}) (by simp) hc
+      hz
   have hG : HasSum (fun n => gaussHypergeometricCoeff a b c n * z ^ n)
       (generalizedHypergeometric {a, b} {c} z) := by
     refine hs.congr_fun fun n => ?_

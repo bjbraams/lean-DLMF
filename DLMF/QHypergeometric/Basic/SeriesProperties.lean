@@ -40,9 +40,9 @@ namespace DLMF.QHypergeometric
     simp [qPhiTerm, zero_pow hn]
 
 /-- The general definition agrees with the existing phase-free basicHypergeometric when r=s+1. -/
-theorem qPhi_eq_basicHypergeometric {a b : List ℂ} (h : a.length=b.length+1) (q z : ℂ) :
-    qPhi a b q z=DLMF.QSeries.basicHypergeometric a b q z := by
-  have he : qPhiExponent a b=0 := by simp only [qPhiExponent]; omega
+theorem qPhi_eq_basicHypergeometric {a b : List ℂ} (h : a.length = b.length + 1) (q z : ℂ) :
+    qPhi a b q z = DLMF.QSeries.basicHypergeometric a b q z := by
+  have he : qPhiExponent a b = 0 := by simp only [qPhiExponent]; omega
   unfold qPhi DLMF.QSeries.basicHypergeometric
   apply tsum_congr
   intro n

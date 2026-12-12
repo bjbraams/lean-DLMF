@@ -138,8 +138,8 @@ theorem BoundaryAsymptotics.ferrersQ_tendsto {ν μ : ℂ} (h : LegendreQRegular
       π/2*cos ((ν+μ)*π/2)*(2^μ*Gamma ((ν+μ+2)/2)/Gamma ((ν-μ+1)/2)) *
       (1 * (Gamma μ * ((Gamma ((ν+μ+2)/2))⁻¹ * (Gamma ((1-(ν-μ))/2))⁻¹))) =
       2^(μ-1) * Gamma μ * cos (μ*π) := by
-    have ro := legendre_reflection_odd (ν-μ)
-    have re := legendre_reflection_even (ν-μ)
+    have ro := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (ν-μ)
+    have re := pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos (ν-μ)
     have hc : cos (μ*π) = cos ((ν+μ)*π/2)*cos ((ν-μ)*π/2) + sin ((ν+μ)*π/2)*sin ((ν-μ)*π/2) := by
       rw [← cos_sub]; congr 1; ring
     have h2m : (2:ℂ)^μ = 2 * 2^(μ-1) := by
@@ -217,8 +217,8 @@ theorem BoundaryAsymptotics.ferrersQ_neg_tendsto {ν μ : ℂ} (hp : LegendreQRe
       π/2*cos ((ν+-μ)*π/2)*(2^(-μ)*Gamma ((ν+-μ+2)/2)/Gamma ((ν-(-μ)+1)/2)) *
       (1 * (Gamma μ * ((Gamma ((1-(ν-μ))/2))⁻¹ * (Gamma ((ν+μ+2)/2))⁻¹))) =
       2^(μ-1) * Gamma μ * Gamma (ν-μ+1) / Gamma (ν+μ+1) := by
-    have ro := legendre_reflection_odd (ν-μ)
-    have re := legendre_reflection_even (ν-μ)
+    have ro := pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin (ν-μ)
+    have re := pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos (ν-μ)
     have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
     have ro' : (Gamma (-(ν-μ)/2))⁻¹ = -sin ((ν-μ)*π/2) * Gamma ((ν-μ+2)/2) / π := by
       rw [eq_div_iff hpi]
@@ -228,8 +228,8 @@ theorem BoundaryAsymptotics.ferrersQ_neg_tendsto {ν μ : ℂ} (hp : LegendreQRe
       rw [eq_div_iff hpi]
       have k3 : (Gamma ((ν-μ+1)/2))⁻¹ * Gamma ((ν-μ+1)/2) = 1 := inv_mul_cancel₀ hg3
       linear_combination Gamma ((ν-μ+1)/2) * re - π * (Gamma ((1-(ν-μ))/2))⁻¹ * k3
-    have d1 := legendre_duplication (ν-μ)
-    have d2 := legendre_duplication (ν+μ)
+    have d1 := Gamma_add_one_eq_duplication (ν-μ)
+    have d2 := Gamma_add_one_eq_duplication (ν+μ)
     have hG : Gamma (ν+μ+1) ≠ 0 := by
       rw [d2]; have : (Real.sqrt π:ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
       exact div_ne_zero (mul_ne_zero (mul_ne_zero hg1 hg2) (by simp)) this
@@ -384,7 +384,7 @@ theorem BoundaryAsymptotics.recip_half_Gammas (t : ℂ) :
     (Gamma ((t+1)/2))⁻¹ * (Gamma ((t+2)/2))⁻¹ = 2^t * (Gamma (t+1))⁻¹ / (Real.sqrt π : ℂ) := by
   have hsq : (Real.sqrt π:ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have h2 : (2:ℂ)^t ≠ 0 := by simp
-  rw [legendre_recip_duplication t, cpow_neg]
+  rw [inv_Gamma_add_one_eq_duplication t, cpow_neg]
   field_simp
 
 /-- Boundary limit behind DLMF 14.8.11 for every order with `Re μ > 0`:

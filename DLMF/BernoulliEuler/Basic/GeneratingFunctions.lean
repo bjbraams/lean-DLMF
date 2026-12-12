@@ -29,7 +29,8 @@ and 24.2.2.
 * `eulerNumber_eq_two_pow_mul_and_integer`: `Eₙ = 2ⁿ Eₙ(1/2)` is an integer (DLMF 24.2.9).
 * `periodic_eq_of_mem_Ico`, `periodic_add_one`: the periodic functions `periodicBernoulli` and
   `antiperiodicEuler` (DLMF 24.2.11–24.2.12).
-* `table_24_2_1`, `table_24_2_2`: the first entries of Tables 24.2.1 and 24.2.2 (exact values).
+* `bernoulli_eulerNumber_values_le_six`, `bernoulliPoly_eulerPoly_small_degree_values`: the first
+  entries of Tables 24.2.1 and 24.2.2 (exact values).
 
 ## Implementation notes
 
@@ -289,7 +290,7 @@ theorem periodic_add_one (n : ℕ) (x : ℝ) :
 /-- **Table 24.2.1** (first entries): `B₀ = 1`, `B₁ = -1/2`, `B₂ = 1/6`, `B₄ = -1/30`,
 `B₆ = 1/42`, `E₀ = 1`, `E₂ = -1`, `E₄ = 5`, `E₆ = -61`, and `B₃ = B₅ = E₁ = E₃ = E₅ = 0`. -/
 @[dlmf 24.2.T1]
-theorem table_24_2_1 :
+theorem bernoulli_eulerNumber_values_le_six :
     bernoulli 0 = 1 ∧ bernoulli 1 = -1 / 2 ∧ bernoulli 2 = 1 / 6 ∧ bernoulli 3 = 0 ∧
       bernoulli 4 = -1 / 30 ∧ bernoulli 5 = 0 ∧ bernoulli 6 = 1 / 42 ∧
       eulerNumber 0 = 1 ∧ eulerNumber 1 = 0 ∧ eulerNumber 2 = -1 ∧ eulerNumber 3 = 0 ∧
@@ -330,7 +331,7 @@ theorem table_24_2_1 :
 (`B₀ = E₀ = 1` and `B₁(x) = x - 1/2` are `Polynomial.bernoulli_zero`, `Polynomial.euler_zero`,
 `Polynomial.bernoulli_one`.) -/
 @[dlmf 24.2.T2]
-theorem table_24_2_2 :
+theorem bernoulliPoly_eulerPoly_small_degree_values :
     Polynomial.bernoulli 2 = X ^ 2 - X + C (1 / 6) ∧
       Polynomial.bernoulli 3 = X ^ 3 - C (3 / 2) * X ^ 2 + C (1 / 2) * X ∧
       Polynomial.euler 1 = X - C (1 / 2) ∧ Polynomial.euler 2 = X ^ 2 - X ∧

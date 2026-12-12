@@ -11,6 +11,7 @@ public import DLMF.Legendre.Associated.QuadraticFerrers
 import DLMF.Legendre.Basic.Properties
 import DLMF.Hypergeometric.Basic.CutPlane
 import DLMFMathlib.Analysis.Complex.NonInteger
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Ferrers fundamental pairs and their Wronskians
@@ -32,7 +33,8 @@ the Ferrers Wronskians DLMF 14.2.3, 14.2.4, 14.2.6 and 14.2.7.
   associated Legendre equation for all complex `ν, μ`.
 * `ferrersP_real`, `ferrersQ_real`, `ferrersP_conical_real`: reality for real parameters, and of
   the conical function `𝖯^μ_{-1/2+iτ}` (DLMF §14.20).
-* `ferrers_wronskian_3`, `ferrers_wronskian_4`, `ferrers_wronskian_6`, `ferrers_wronskian_7`:
+* `wronskian_ferrersP_neg_order_reflection`, `wronskian_ferrersP_ferrersQ`,
+  `wronskian_ferrersP_neg_order_ferrersQ`, `wronskian_ferrersP_neg_order_ferrersP`:
   DLMF 14.2.3, 14.2.4, 14.2.6 and 14.2.7.
 
 ## Implementation notes
@@ -207,17 +209,16 @@ theorem ferrers_even_odd_wronskian (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:�
   have hE0 : ferrersEven ν μ 0 = 1/(Real.sqrt π:ℂ) := by
     unfold ferrersEven
     rw [ofReal_zero, show (0:ℂ)^2 = 0 by norm_num,
-                                           regularizedGaussHypergeometric_zero_of_regular
-                                           Complex.one_div_two_ne_neg_natCast,
-      legendre_Gamma_one_half]
+                                           regularizedGaussHypergeometric_zero,
+      Complex.Gamma_one_half_eq_sqrt]
     simp
   have hO0 : ferrersOdd ν μ 0 = 0 := by simp [ferrersOdd]
   have hO1 : deriv (ferrersOdd ν μ) 0 = 2/(Real.sqrt π:ℂ) := by
     have h := (hasDerivAt_quadratic_odd ((1-ν-μ)/2) ((ν-μ+2)/2) (3/2) μ).comp_ofReal (z := 0)
     rw [show ferrersOdd ν μ = fun y:ℝ => (y:ℂ)*((1-(y:ℂ)^2)^(-μ/2)*
       regularizedGaussHypergeometric ((1-ν-μ)/2) ((ν-μ+2)/2) (3/2) ((y:ℂ)^2)) from rfl, h.deriv,
-      regularizedGaussHypergeometric_zero_of_regular Complex.three_div_two_ne_neg_natCast,
-          legendre_Gamma_three_halves]
+      regularizedGaussHypergeometric_zero,
+          Gamma_three_halves_eq_sqrt_pi_div_two]
     field_simp
   rw [hE0, hO0, hO1] at hw
   have hne : 1-(x:ℂ)^2≠0 := slitPlane_ne_zero (ferrers_one_sub_sq_mem_slitPlane hx)
@@ -320,7 +321,7 @@ theorem ferrersP_regular_eqOn {ν μ : ℂ} (h : LegendreQRegular ν μ) : EqOn 
 /-- DLMF 14.2.3: for `-1 < x < 1`, `𝒲{𝖯^{-μ}_ν(x), 𝖯^{-μ}_ν(-x)} = 2/(Γ(μ-ν) Γ(ν+μ+1) (1-x²))`, with
 `𝒲{f,g} = f g' - g f'`. -/
 @[dlmf 14.2.E3]
-theorem ferrers_wronskian_3 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem wronskian_ferrersP_neg_order_reflection (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ODE.wronskian (ferrersP ν (-μ)) (fun x => ferrersP ν (-μ) (-x))
         x=2/(Gamma (μ-ν)*Gamma (ν+μ+1)*(1-x^2:ℂ)) := by
   rw [ferrersWronskian_of_even_odd (ferrersP_neg_eqOn_even_odd ν μ)
@@ -328,7 +329,7 @@ theorem ferrers_wronskian_3 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) 
     show (2:ℂ)/(Gamma (μ-ν)*Gamma (ν+μ+1)*(1-x^2:ℂ)) =
       (Gamma (μ-ν))⁻¹*(Gamma (ν+μ+1))⁻¹*(2/(1-x^2:ℂ)) by
                                                         rw [div_eq_mul_inv, mul_inv, mul_inv]; ring,
-    legendre_recip_Gamma_sub, legendre_recip_duplication (ν+μ), cpow_neg, cpow_neg,
+    inv_Gamma_sub_eq_duplication, inv_Gamma_add_one_eq_duplication (ν+μ), cpow_neg, cpow_neg,
         cpow_add _ _ two_ne_zero]
   have hne : 1-(x:ℂ)^2≠0 := slitPlane_ne_zero (ferrers_one_sub_sq_mem_slitPlane hx)
   have hs2 : (Real.sqrt π:ℂ)^2 = π := by rw [← ofReal_pow, Real.sq_sqrt Real.pi_pos.le]
@@ -342,11 +343,12 @@ theorem ferrers_wronskian_3 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) 
 /-- DLMF 14.2.4: when `ν+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `𝒲{𝖯^μ_ν(x), 𝖰^μ_ν(x)} =
 Γ(ν+μ+1)/(Γ(ν-μ+1) (1-x²))`. -/
 @[dlmf 14.2.E4]
-theorem ferrers_wronskian_4 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem wronskian_ferrersP_ferrersQ (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo
+    (-1:ℝ) 1) :
     ODE.wronskian (ferrersP ν μ) (ferrersQ ν μ) x=Gamma (ν+μ+1)/(Gamma (ν-μ+1)*(1-x^2:ℂ)) := by
   rw [ferrersWronskian_of_even_odd (ferrersP_regular_eqOn h) (ferrersQ_eqOn_even_odd ν μ) hx,
     show Gamma (ν+μ+1)/(Gamma (ν-μ+1)*(1-x^2:ℂ)) = Gamma (ν+μ+1)/Gamma (ν-μ+1)/(1-x^2:ℂ) from
-      (div_div _ _ _).symm, legendre_Gamma_ratio]
+      (div_div _ _ _).symm, Gamma_div_Gamma_eq_duplication]
   have hne : 1-(x:ℂ)^2≠0 := slitPlane_ne_zero (ferrers_one_sub_sq_mem_slitPlane hx)
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have pyth := sin_sq_add_cos_sq ((ν+μ)*π/2)
@@ -357,7 +359,8 @@ theorem ferrers_wronskian_4 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ}
 /-- DLMF 14.2.6: when `ν+μ ∉ {-1,-2,…}` and for `-1 < x < 1`, `𝒲{𝖯^{-μ}_ν(x), 𝖰^μ_ν(x)} =
 cos(μπ)/(1-x²)`. -/
 @[dlmf 14.2.E6]
-theorem ferrers_wronskian_6 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem wronskian_ferrersP_neg_order_ferrersQ (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ} (hx : x ∈
+    Ioo (-1:ℝ) 1) :
     ODE.wronskian (ferrersP ν (-μ)) (ferrersQ ν μ) x=cos (μ*π)/(1-x^2:ℂ) := by
   have hne : 1-(x:ℂ)^2≠0 := slitPlane_ne_zero (ferrers_one_sub_sq_mem_slitPlane hx)
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -365,7 +368,7 @@ theorem ferrers_wronskian_6 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ}
     show cos (μ*π)/(1-x^2:ℂ) = (π/2*cos (μ*π))*(2/(π*(1-x^2:ℂ))) by field_simp]
   congr 1
   obtain ⟨hg1, hg2⟩ := legendre_Gamma_half_ne_zero h
-  obtain ⟨-, -, e2, o2⟩ := legendre_reflections ν μ
+  obtain ⟨-, -, e2, o2⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have kT : (2:ℂ)^μ*((2:ℂ)^μ)⁻¹ = 1 := mul_inv_cancel₀ (by simp)
   have k1 : Gamma ((ν+μ+1)/2)*(Gamma ((ν+μ+1)/2))⁻¹ = 1 := mul_inv_cancel₀ hg1
   have k2 : Gamma ((ν+μ+2)/2)*(Gamma ((ν+μ+2)/2))⁻¹ = 1 := mul_inv_cancel₀ hg2
@@ -392,12 +395,12 @@ theorem ferrers_wronskian_6 (ν μ : ℂ) (h : LegendreQRegular ν μ) {x : ℝ}
 /-- DLMF 14.2.7 (Ferrers form): for `-1 < x < 1`, `𝒲{𝖯^{-μ}_ν(x), 𝖯^μ_ν(x)} = 2 sin(μπ)/(π
 (1-x²))`. -/
 @[dlmf 14.2.E7]
-theorem ferrers_wronskian_7 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem wronskian_ferrersP_neg_order_ferrersP (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ODE.wronskian (ferrersP ν (-μ)) (ferrersP ν μ) x=2*sin (μ*π)/(π*(1-x^2:ℂ)) := by
   rw [ferrersWronskian_of_even_odd (ferrersP_neg_eqOn_even_odd ν μ) (ferrersP_eqOn_even_odd ν μ) hx,
     show 2*sin (μ*π)/(π*(1-x^2:ℂ)) = sin (μ*π)*(2/(π*(1-x^2:ℂ))) by ring]
   congr 1
-  obtain ⟨e1, o1, e2, o2⟩ := legendre_reflections ν μ
+  obtain ⟨e1, o1, e2, o2⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have kT : (2:ℂ)^μ*((2:ℂ)^μ)⁻¹ = 1 := mul_inv_cancel₀ (by simp)
   rw [cpow_neg, show μ*π = (ν+μ)*π/2 - (ν-μ)*π/2 by ring, sin_sub]
   generalize (Gamma ((1-ν-μ)/2))⁻¹ = A1 at e1

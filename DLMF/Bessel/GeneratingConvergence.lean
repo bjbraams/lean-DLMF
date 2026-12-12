@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 # Uniform convergence of Bessel generating series
 
 Temme, *Special Functions* (1996), Chapter 9, (9.20)–(9.24), (9.33)–(9.34),
-pp. 229–235, synopses TEM-09-05 and TEM-09-07. Bilateral sums use symmetric
+pp. 229–235. Bilateral sums use symmetric
 finite cutoffs; the existing `HasSum` results also give absolute convergence.
 Joint normal convergence
 implies locally uniform convergence of symmetric cutoffs; a summable majorant gives

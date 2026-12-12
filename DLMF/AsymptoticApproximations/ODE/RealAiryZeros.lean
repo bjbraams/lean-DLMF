@@ -623,17 +623,16 @@ end AiryEnvelope
 open AiryEnvelope
 
 -- The error envelopes alone give the comparison, with the turning-point hypotheses retained.
-set_option linter.unusedVariables false in
 /-- Airy error controls smaller than one half give zero-free regions, exactly
 one zero in each complete comparison bracket, and the explicit source displacement
 bounds. Index zero denotes the `Bi` approximation, index one the `Ai` approximation.
 Olver, Chapter 11, §6, pp. 405–408. -/
 theorem airy_perturbation_zeros_and_displacement
-    {a b : EReal} (ha : a < 0) (hb : 0 < b) {u : ℝ} (hu : 0 < u)
+    {a b : EReal} (_ha : a < 0) (_hb : 0 < b) {u : ℝ} (hu : 0 < u)
     {ψ : ℝ → ℝ} {W σ : Fin 2 → ℝ → ℝ}
-    (hψ : ContinuousOn ψ {x : ℝ | a < (x : EReal) ∧ (x : EReal) < b})
+    (_hψ : ContinuousOn ψ {x : ℝ | a < (x : EReal) ∧ (x : EReal) < b})
     (hW : ∀ k, ContDiffOn ℝ 2 (W k) {x : ℝ | a < (x : EReal) ∧ (x : EReal) < b})
-    (hODE : ∀ (k : Fin 2) (x : ℝ), a < (x : EReal) → (x : EReal) < b →
+    (_hODE : ∀ (k : Fin 2) (x : ℝ), a < (x : EReal) → (x : EReal) < b →
       deriv (deriv (W k)) x = (u ^ 2 * x + ψ x) * W k x)
     (hsmall : ∀ (k : Fin 2) (x : ℝ), a < (x : EReal) → (x : EReal) < b →
       0 ≤ σ k x ∧ σ k x < 1 / 2)

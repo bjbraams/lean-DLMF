@@ -599,7 +599,7 @@ theorem incGP_integrableOn {σ : ℝ} (hσ : -1 < σ) (C : ℝ) :
 
 /-- Choose smaller integrable exponents below `p` and `q` whose sum still exceeds one.
 This isolates the endpoint integrability conditions in the product Laplace integral. -/
-private lemma exists_auxiliary_exponents_for_product_integral {p q : ℝ}
+private lemma exists_exponents_lt_one_of_one_lt_add {p q : ℝ}
     (hp : 0 < p) (hq : 0 < q) (hpq : 1 < p + q) :
     ∃ s s' : ℝ, 0 < s ∧ s < 1 ∧ s ≤ p ∧ 0 < s' ∧ s' < 1 ∧ s' ≤ q ∧ 1 < s + s' := by
   set m := max (max (1 / 2 : ℝ) (1 - p)) (1 - q) with hm
@@ -627,7 +627,7 @@ divided by `p+q-1`; positivity and `p+q>1` ensure integrability. -/
 theorem expIntegralE_product_integral {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : 1 < p+q) :
     (∫ t : ℝ in Ioi 0, expIntegralE p t*expIntegralE q t)=(genExpIntL p+genExpIntL q)/(p+q-1) := by
   obtain ⟨s, s', hs0, hs1, hsp, hs0', hs1', hsq, hss⟩ :=
-    exists_auxiliary_exponents_for_product_integral hp hq hpq
+    exists_exponents_lt_one_of_one_lt_add hp hq hpq
 
   set e : ℝ → ℝ → ℝ := fun r t => (expIntegralE (r : ℂ) (t : ℂ)).re with he
   set Cp := Real.Gamma (1 - s)

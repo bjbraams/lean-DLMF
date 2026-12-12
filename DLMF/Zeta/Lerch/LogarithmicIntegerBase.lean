@@ -62,7 +62,7 @@ theorem integerBase_eq_of_real {a : ℂ} (ha : 0 < a.re) {r : ℝ} (hr : r < 0) 
   simp only [sub_self, cpow_zero, one_mul, upperIncompleteGamma_zero_E1] at hRay
   have hLog : log ((-r : ℂ) * a) = log (-r : ℂ) + log a := by
     simpa only [ofReal_neg, ofReal_log hc.le] using log_ofReal_mul hc ha0
-  rw [expIntE1_eq_Ein_complex (mul_ne_zero hc0 ha0), hLog,
+  rw [expIntegralE_one_eq_expIntegralEin_sub_log (mul_ne_zero hc0 ha0), hLog,
     show (-r : ℂ) * a = -a * (r : ℂ) by ring] at hRay
   rw [integerBase, LerchHermite.lerchPhi_exp_eq_of_real ha hr 1, digamma_one]
   simp only [cpow_neg_one]
@@ -117,7 +117,7 @@ private lemma binetLaplace_eq_of_real {x : ℝ} (hx : 0 < x) :
     funext t
     push_cast
     simp only [neg_mul]
-  rw [binetLaplace, heq, integral_complex_ofReal, DLMF.Gamma.digamma_ofReal hx,
+  rw [binetLaplace, heq, integral_complex_ofReal, Complex.digamma_ofReal,
     ← ofReal_log hx.le]
   have H := congrArg (fun y : ℝ => (y : ℂ))
     (DLMF.Gamma.digamma_eq_log_sub_binetBeta hx)
@@ -232,7 +232,7 @@ private lemma hasDerivAt_Ein_neg_mul {a w : ℂ} (ha : a ≠ 0) :
     rw [endpoint_zero hs]
     simpa only [sub_zero, cpow_one, div_one, one_mul, mul_one,
       Function.comp_def, id_eq] using H
-  · have H := (hasDerivAt_expIntegralEin_complex
+  · have H := (hasDerivAt_expIntegralEin
       (mul_ne_zero (neg_ne_zero.mpr ha) hw)).comp w ((hasDerivAt_id w).const_mul (-a))
     have he : endpoint 0 a w = (exp (a * w) - 1) / w :=
       (eq_div_iff hw).mpr (by linear_combination mul_endpoint_zero_order ha hw)

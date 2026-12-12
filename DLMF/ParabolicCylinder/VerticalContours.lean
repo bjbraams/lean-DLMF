@@ -287,7 +287,7 @@ theorem CylinderContour.vertical (a z : ℂ) {c : ℝ} (hc : 0 < c) :
   have hf := CylinderContour.differentiable_vertical z hc
   have hg : Differentiable ℂ
       (fun a : ℂ => (Real.sqrt (2*π) : ℂ) * exp (-z^2/4) * parabolicCylinderU a z) :=
-    (parabolicCylinderU_entire_order z).const_mul _
+    (differentiable_parabolicCylinderU_order z).const_mul _
   have heq : (fun a : ℂ =>
       ∫ y : ℝ, exp (-z*((c:ℂ)+y*I) + ((c:ℂ)+y*I)^2/2) * ((c:ℂ)+y*I)^(-a-1/2)) =ᶠ[𝓝 (1:ℂ)]
       (fun a : ℂ => (Real.sqrt (2*π) : ℂ) * exp (-z^2/4) * parabolicCylinderU a z) := by
@@ -436,7 +436,7 @@ theorem CylinderContour.loopIntegrand_edge (a z : ℂ) (x : ℝ) (s : ℝ) (hs :
   ring
 
 /-- `CylinderContour.laplaceIntegrand` is continuous on the open half-line. -/
-theorem CylinderContour.laplaceIntegrand_continuousOn (a z : ℂ) : ContinuousOn
+theorem CylinderContour.continuousOn_laplaceIntegrand (a z : ℂ) : ContinuousOn
     (CylinderContour.laplaceIntegrand a z) (Ioi 0) := by
   intro t ht
   refine ContinuousAt.continuousWithinAt ?_
@@ -469,7 +469,7 @@ theorem CylinderContour.circleIntegral_sub (a z : ℂ) {r₁ r₂ : ℝ} (h₁ :
     have := intervalIntegral.integral_deriv_smul_comp' (a := Real.log r₁) (b := Real.log r₂)
       (f := Real.exp) (f' := Real.exp) (g := CylinderContour.laplaceIntegrand a z)
       (fun x _ => Real.hasDerivAt_exp x) Real.continuous_exp.continuousOn
-      ((CylinderContour.laplaceIntegrand_continuousOn a z).mono (by
+      ((CylinderContour.continuousOn_laplaceIntegrand a z).mono (by
         rintro _ ⟨x, _, rfl⟩; exact Real.exp_pos x))
     rw [Real.exp_log h₁, Real.exp_log h₂] at this
     rw [← this]
@@ -481,7 +481,8 @@ theorem CylinderContour.circleIntegral_sub (a z : ℂ) {r₁ r₂ : ℝ} (h₁ :
   simp only [smul_eq_mul] at hR
   linear_combination hR
 
-/-- The Hankel loop of DLMF 12.5.5 (the body of `pcfNegativeLoop`) in terms of the jump and the
+/-- The Hankel loop of DLMF 12.5.5 (the body of `parabolicCylinderNegativeLoop`) in terms of the
+jump and the
 circle part. -/
 theorem CylinderContour.loop_eq (a z : ℂ) {r R : ℝ} (hr : 0 < r) (hR : 0 < R) :
     (∫ t : ℝ in r..R, exp (-z*t-t^2/2)*exp ((a-1/2)*(Real.log t-π*I))) +
@@ -595,7 +596,7 @@ theorem CylinderContour.loop_limit_of_re {a : ℂ} (ha : -1/2 < a.re) (z : ℂ) 
         CylinderContour.circleIntegral a z r =
       CylinderContour.jump a * ∫ t in Ioi (0:ℝ), CylinderContour.laplaceIntegrand a z t := by
   have hg0 : IntegrableOn (CylinderContour.laplaceIntegrand a z) (Ioi 0) :=
-    integrableOn_pcfIntegrand (c := a - 1/2) (by simp; linarith) z
+    integrableOn_parabolicCylinderIntegrand (c := a - 1/2) (by simp; linarith) z
   set J := ∫ t in Ioi (0:ℝ), CylinderContour.laplaceIntegrand a z t with hJ
   set κ := CylinderContour.jump a
   have hEq : ∀ ρ ∈ Ioo (0:ℝ) r, κ * (∫ t in Ioi r, CylinderContour.laplaceIntegrand a z t) +

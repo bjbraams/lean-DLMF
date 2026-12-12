@@ -9,7 +9,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import DLMF.Hypergeometric.Basic.Pochhammer
 public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 import DLMF.Hypergeometric.Identities.Dougall
-import DLMF.Bailey
+import DLMF.QSeries.BaileyIdentities
 import DLMF.QSeries.Basic.PochhammerProperties
 import DLMF.Hypergeometric.Basic.CutPlane
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
@@ -98,15 +98,15 @@ private noncomputable def whippleUnit (a : ℂ) : ℕ → ℂ
 
 /-- The cancelled very-well-poised factor has its classical limit. -/
 private lemma whipple_unit_limit (a : ℂ) (k : ℕ) :
-    Tendsto (fun t : ℂ => DLMF.Bailey.unitD (exp (a*t)) (exp t) k/(1-exp t)^k)
+    Tendsto (fun t : ℂ => DLMF.QSeries.Bailey.unitD (exp (a*t)) (exp t) k/(1-exp t)^k)
       (𝓝[≠] 0) (𝓝 (whippleUnit a k)) := by
   cases k with
-  | zero => simp [DLMF.Bailey.unitD,whippleUnit]
+  | zero => simp [DLMF.QSeries.Bailey.unitD,whippleUnit]
   | succ k =>
     have h := (whipple_exp_qpoch (a+1) k).mul (whipple_exp_ratio (a+2*(k+1)))
     refine h.congr' ?_
     filter_upwards [whipple_exp_base_ne] with t ht
-    rw [DLMF.Bailey.unitD]
+    rw [DLMF.QSeries.Bailey.unitD]
     have he : exp (a*t)*exp t=exp ((a+1)*t) := by rw [←exp_add];congr 1;ring
     have he' : exp (a*t)*exp t^(2*(k+1))=exp ((a+2*(k+1))*t) := by
       rw [←exp_nat_mul,←exp_add];congr 1;push_cast;ring
@@ -173,7 +173,7 @@ private lemma whipple_qratio_limit (xs ys : List ℂ) (hlen : xs.length=ys.lengt
 private lemma whipple_unit_ratio_limit (a : ℂ) (xs ys : List ℂ)
     (hlen : xs.length+1=ys.length) (k : ℕ)
     (hy : ∀ b ∈ ys, pochhammer b k ≠ 0) :
-    Tendsto (fun t : ℂ => DLMF.Bailey.unitD (exp (a*t)) (exp t) k *
+    Tendsto (fun t : ℂ => DLMF.QSeries.Bailey.unitD (exp (a*t)) (exp t) k *
       (xs.map (fun b => qPochhammer (exp (b*t)) (exp t) k)).prod /
       (ys.map (fun b => qPochhammer (exp (b*t)) (exp t) k)).prod)
       (𝓝[≠] 0) (𝓝 (whippleUnit a k*(xs.map (fun b => pochhammer b k)).prod/
@@ -222,7 +222,7 @@ private lemma whipple_exp_tendsto (a : ℂ) : Tendsto (fun t : ℂ => exp (a*t))
 /-- The finite Watson summand tends to the very-well-poised classical summand. -/
 private lemma whipple_watson8_limit (a b c d e : ℂ) (n k : ℕ)
     (hden : ∀ p ∈ [a-b+1,a-c+1,a-d+1,a-e+1,a+n+1,1], ∀ j : ℕ, p ≠ -j) :
-    Tendsto (fun t : ℂ => DLMF.Bailey.watsonR8 (exp (a*t)) (exp (b*t))
+    Tendsto (fun t : ℂ => DLMF.QSeries.Bailey.watsonR8 (exp (a*t)) (exp (b*t))
       (exp (c*t)) (exp (d*t)) (exp (e*t)) (exp t) n k) (𝓝[≠] 0)
       (𝓝 (whippleUnit a k*pochhammer b k*pochhammer c k*pochhammer d k*pochhammer e
           k*pochhammer (-(n:ℂ)) k/
@@ -238,7 +238,7 @@ private lemma whipple_watson8_limit (a b c d e : ℂ) (n k : ℕ)
     (fun p hp => pochhammer_ne_zero_of_not_neg_nat (hden p hp) k)).mul hscale
   convert h using 1
   · funext t
-    simp only [Pi.div_apply,neg_mul,DLMF.Bailey.watsonR8,List.map_cons,List.map_nil,List.prod_cons,
+    simp only [Pi.div_apply,neg_mul,DLMF.QSeries.Bailey.watsonR8,List.map_cons,List.map_nil,List.prod_cons,
       List.prod_nil,mul_one,one_mul,whipple_exp_neg_pow,whipple_exp_param,whipple_exp_nparam]
     ring
   · simp only [List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one]
@@ -247,7 +247,7 @@ private lemma whipple_watson8_limit (a b c d e : ℂ) (n k : ℕ)
 /-- The transformed Watson summand tends to its classical terminating summand. -/
 private lemma whipple_watson4_limit (a b c d e : ℂ) (n k : ℕ)
     (hden : ∀ p ∈ [a-b+1,a-c+1,d+e-a-n,1], ∀ j : ℕ, p ≠ -j) :
-    Tendsto (fun t : ℂ => DLMF.Bailey.watsonR4 (exp (a*t)) (exp (b*t))
+    Tendsto (fun t : ℂ => DLMF.QSeries.Bailey.watsonR4 (exp (a*t)) (exp (b*t))
       (exp (c*t)) (exp (d*t)) (exp (e*t)) (exp t) n k) (𝓝[≠] 0)
       (𝓝 (pochhammer (a-b-c+1) k*pochhammer d k*pochhammer e k*pochhammer (-(n:ℂ)) k/
         (pochhammer (a-b+1) k*pochhammer (a-c+1) k*pochhammer (d+e-a-n) k*pochhammer 1 k))) := by
@@ -257,7 +257,7 @@ private lemma whipple_watson4_limit (a b c d e : ℂ) (n k : ℕ)
       ((whipple_exp_tendsto 1).pow k)
   convert h using 1
   · funext t
-    simp only [DLMF.Bailey.watsonR4]
+    simp only [DLMF.QSeries.Bailey.watsonR4]
     rw [whipple_exp_yparam]
     simp only [neg_mul,List.map_cons,List.map_nil,List.prod_cons,
       List.prod_nil,mul_one,one_mul,whipple_exp_neg_pow,whipple_exp_param,whipple_exp_xparam]
@@ -280,7 +280,7 @@ private lemma whipple_qpoch_eventually_ne (a : ℂ) (k : ℕ) (ha : pochhammer a
 /-- Whipple's terminating very well-poised `₇F₆(1)` transformation into a balanced
 `₄F₃(1)`, AAR Theorem 3.4.4 and the terminating case of DLMF 16.4.15.
 The proof takes the complex-parameter exponential-base limit of the proved rational
-Watson transformation `DLMF.Bailey.watson_transformation_rational`. -/
+Watson transformation `DLMF.QSeries.Bailey.watson_transformation_rational`. -/
 @[dlmf 16.4.E15]
 theorem whipple_7F6 {a b c d e : ℂ} (m : ℕ)
     (hden : ∀ z ∈ [a / 2, a - b + 1, a - c + 1, a - d + 1,
@@ -347,17 +347,17 @@ theorem whipple_7F6 {a b c d e : ℂ} (m : ℕ)
     refine (Filter.eventually_all_finset _).mpr fun k _ => ?_
     simpa only [one_mul] using
       whipple_qpoch_eventually_ne 1 k (pochhammer_ne_zero_of_not_neg_nat h1 k)
-  have heq : (fun t : ℂ => ∑ k ∈ Finset.range (m+1),DLMF.Bailey.watsonR8
+  have heq : (fun t : ℂ => ∑ k ∈ Finset.range (m+1),DLMF.QSeries.Bailey.watsonR8
       (exp (a*t)) (exp (b*t)) (exp (c*t)) (exp (d*t)) (exp (e*t)) (exp t) m k) =ᶠ[𝓝[≠] 0]
       (fun t : ℂ =>
       qPochhammer (exp (a*t)*exp t) (exp t) m*
         qPochhammer (exp (a*t)*exp t/(exp (d*t)*exp (e*t))) (exp t) m/
       (qPochhammer (exp (a*t)*exp t/exp (d*t)) (exp t) m*
         qPochhammer (exp (a*t)*exp t/exp (e*t)) (exp t) m)*
-      ∑ k ∈ Finset.range (m+1),DLMF.Bailey.watsonR4
+      ∑ k ∈ Finset.range (m+1),DLMF.QSeries.Bailey.watsonR4
         (exp (a*t)) (exp (b*t)) (exp (c*t)) (exp (d*t)) (exp (e*t)) (exp t) m k) := by
     filter_upwards [hQB,hQC,hQD,hQE,hQN,hQY,hQQ] with t hB hC hD hE hN hY hQ
-    refine DLMF.Bailey.watson_transformation_rational m (exp_ne_zero _) (exp_ne_zero _)
+    refine DLMF.QSeries.Bailey.watson_transformation_rational m (exp_ne_zero _) (exp_ne_zero _)
         (exp_ne_zero _)
       (exp_ne_zero _) (exp_ne_zero _) (exp_ne_zero _) (fun k hk => hQ k (by simpa using hk))
       ?_ ?_ ?_ ?_ ?_ ?_

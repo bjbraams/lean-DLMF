@@ -13,6 +13,7 @@ import DLMF.JacobiElliptic.QuarterPeriods
 import DLMF.Theta.Products.LogDerivativesAndDoubleProducts
 import DLMF.Elliptic.Basic.ThetaPeriodicity
 import Mathlib.Analysis.Complex.CauchyIntegral
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Analytic properties of Jacobian elliptic quotients
@@ -88,7 +89,7 @@ private lemma differentiableAt_jacobiThetaThreeTau_comp {f : ℂ × ℂ → ℂ}
     (hx : 0 < x.2.im) : DifferentiableAt ℂ (fun y : ℂ × ℂ => jacobiThetaThreeTau (f y) y.2) x := by
   have h1 := (hasFDerivAt_jacobiTheta₂ (f x / π) hx).differentiableAt
   have h2 : DifferentiableAt ℂ (fun y : ℂ × ℂ => (f y / π, y.2)) x :=
-    (differentiableAt_div_prod hf (differentiableAt_const _) pi_ne_zero').prodMk
+    (differentiableAt_div_prod hf (differentiableAt_const _) Complex.ofReal_pi_ne_zero).prodMk
       differentiableAt_snd
   exact h1.comp (f := fun y : ℂ × ℂ => (f y / π, y.2)) x h2
 
@@ -152,7 +153,7 @@ theorem jacobiPQ_eq_neville {k : ℂ} (hk : k ∈ jacobiModulusDomain) {p q : Ja
   have h4 := jacobiThetaFourTau_zero_ne_zero hτ
   have hζ : jacobiThetaArgument z k = z / jacobiThetaThreeTau 0 (jacobiTau k) ^ 2 := by
     rw [jacobiThetaArgument, ← hK, completeEllipticKOfTau]
-    field_simp [pi_ne_zero']
+    field_simp [Complex.ofReal_pi_ne_zero]
   have key : ∀ r : JacobiLetter, nevilleThetaOfTau r z (jacobiTau k) =
       jacobiLetterTheta r (jacobiThetaArgument z k) (jacobiTau k) := by
     intro r

@@ -23,7 +23,8 @@ and `DLMF.GeneralizedHypergeometric.Basic.PrincipalContinuation`.
   `regularizedGeneralizedHypergeometric_eq_series_of_terminates`: agreement with the power series.
 * `generalizedHypergeometricCoeff_eq_gamma_mul_regularized`: ordinary and regularized coefficients,
   DLMF 16.2.5.
-* `generalizedHypergeometric_hasSum_disk`: the defining series converges to the principal value,
+* `hasSum_generalizedHypergeometric_of_norm_lt_one`: the defining series converges to the principal
+  value,
   DLMF 16.2.1.
 * `generalizedHypergeometric_eq_finite`: terminating series are polynomials.
 * `generalizedHypergeometricTruncated_neg_nat_pair_eq_ordinaryHypergeometric`: the finite
@@ -156,7 +157,7 @@ theorem generalizedHypergeometricCoeff_eq_gamma_mul_regularized {a b : Multiset 
 
 /-- The defining series converges to the principal value in its open disk. -/
 @[dlmf 16.2.E1]
-theorem generalizedHypergeometric_hasSum_disk {a b : Multiset ℂ} (h : a.card ≤ b.card + 1)
+theorem hasSum_generalizedHypergeometric_of_norm_lt_one {a b : Multiset ℂ} (h : a.card ≤ b.card + 1)
     (hb : LowerParametersRegular b) {z : ℂ} (hz : ‖z‖ < 1) :
     HasSum (fun n : ℕ => generalizedHypergeometricCoeff a b n * z ^ n)
         (generalizedHypergeometric a b z) := by
@@ -178,7 +179,7 @@ theorem generalizedHypergeometric_hasSum_disk {a b : Multiset ℂ} (h : a.card �
 
 /-- A terminating native regularized series is entire, including exceptional lower
 parameters; Mathlib already supplies its infinite convergence radius. -/
-theorem regularizedGeneralizedHypergeometric_terminating_analytic {a b : Multiset ℂ}
+theorem analyticOnNhd_regularizedHGFun_of_isTerminating {a b : Multiset ℂ}
     (ha : IsTerminating a) :
     AnalyticOnNhd ℂ (Complex.regularizedHGFun a b) univ := by
   obtain ⟨x, hx, m, hxm⟩ := ha
@@ -192,7 +193,7 @@ theorem regularizedGeneralizedHypergeometric_eq_series_of_terminates {a b : Mult
     (ha : IsTerminating a)
     (z : ℂ) : regularizedGeneralizedHypergeometric a b z = Complex.regularizedHGFun a b z := by
   classical
-  have han := regularizedGeneralizedHypergeometric_terminating_analytic (b := b) ha
+  have han := analyticOnNhd_regularizedHGFun_of_isTerminating (b := b) ha
   have hc : Continuous (Complex.regularizedHGFun a b) := continuousOn_univ.mp han.continuousOn
   let G : PrincipalContinuation a b := {
     value := Complex.regularizedHGFun a b

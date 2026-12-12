@@ -24,7 +24,8 @@ integration across a single pole, used for the Barnes integrals DLMF 12.5.8–12
 
 ## Main definitions
 
-* `pcfBarnesResidue`, `pcfBarnesResidueSum`: the residues of the right pole family and their
+* `parabolicCylinderBarnesResidue`, `parabolicCylinderBarnesResidueSum`: the residues of the right
+  pole family and their
   finite sum over the poles crossed by the line `Re t = c`.
 * `CylinderBarnesContinuation.integrand`: the Barnes integrand `Γ(t) Γ(A - 2t) 2^t z^{2t}` with
   `A = a + 1/2`.
@@ -47,16 +48,16 @@ namespace DLMF.Confluent
 
 /-- Residue at the right-pole family t=(A+n)/2; the minus one half Jacobian is retained. -/
 @[expose]
-def pcfBarnesResidue (second : Bool) (a z : ℂ) (n : ℕ) : ℂ :=
+def parabolicCylinderBarnesResidue (second : Bool) (a z : ℂ) (n : ℕ) : ℂ :=
   let A:=if second then 1/2-a else a+1/2; let r:=(A+n)/2;
       (-1)^(n+1)/(2*(n.factorial:ℂ))*Gamma r*2^r*z^(A+n)*(if second then cos (π*r) else 1)
 
 /-- The finite set of right-family poles crossed by replacing a separating contour with the vertical
 line Re t=c. -/
 @[expose]
-def pcfBarnesResidueSum (second : Bool) (a z : ℂ) (c : ℝ) : ℂ :=
+def parabolicCylinderBarnesResidueSum (second : Bool) (a z : ℂ) (c : ℝ) : ℂ :=
   let A:=if second then 1/2-a else a+1/2; ∑ n ∈ Finset.range ((⌈2*c-A.re⌉:ℤ).toNat),
-      pcfBarnesResidue second a z n
+      parabolicCylinderBarnesResidue second a z n
 
 /-- Uniform vertical bounds for `Γ` on a strip `|Re w| ≤ X`: with the factor `|sin(π Re w)|`
 for all heights, and without it for `|Im w| ≥ 1`. -/

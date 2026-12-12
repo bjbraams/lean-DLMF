@@ -87,7 +87,6 @@ Andrews–Askey–Roy, *Special Functions*, Theorem 3.9.1. The exponent 1/2 at t
 ordinary,
 while the exponents at infinity double. The Fuchs relation `_hfuchs` is AAR's hypothesis; the
 identity holds without it (`riemannNormalOperator_quadratic_iff'`). -/
--- `_hfuchs` is the Fuchs relation stated in AAR Theorem 3.9.1; the proof does not need it.
 theorem riemannNormalOperator_quadratic_iff (b₁ b₂ c₁ c₂ : ℂ)
     (_hfuchs : 1 / 2 + c₁ + c₂ + b₁ + b₂ = 1)
     (f : ℂ → ℂ) {u : ℂ} (hu₀ : u ≠ 0) (hu₁ : u ≠ 1) (humid : u ≠ 1 / 2)

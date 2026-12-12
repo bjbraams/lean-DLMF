@@ -21,6 +21,7 @@ import DLMF.OrthogonalPolynomials.Differential.ChebyshevAndShifts
 import DLMF.OrthogonalPolynomials.Differential.ClassicalEquations
 import DLMF.OrthogonalPolynomials.Basic.Classical
 import DLMF.Legendre.Basic.Properties
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Ferrers functions of integer order and spherical harmonics
@@ -65,11 +66,11 @@ theorem ferrersPNat_eq (l m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
 /-- Derivatives of the Legendre polynomial are real on the real axis. -/
 theorem iteratedDeriv_legendrePolynomialP_ofReal (l m : ℕ) (x : ℝ) :
     iteratedDeriv m (legendrePolynomialP l) (x:ℂ) =
-      (((Polynomial.derivative^[m] (legendrePolyR l)).eval x : ℝ) : ℂ) := by
-  have hf : legendrePolynomialP l = fun z => ((legendrePolyR l).map ofRealHom).eval z :=
+      (((Polynomial.derivative^[m] (legendrePolynomial l)).eval x : ℝ) : ℂ) := by
+  have hf : legendrePolynomialP l = fun z => ((legendrePolynomial l).map ofRealHom).eval z :=
     funext (legendrePolynomialP_eq_eval l)
   rw [hf, Polynomial.iteratedDeriv, Polynomial.iterate_derivative_map]
-  exact eval_ofReal_map_ofRealHom _ _
+  exact Polynomial.eval_ofReal_map_ofRealHom _ _
 
 /-- The polynomial Ferrers function is real-valued. -/
 theorem star_ferrersPNat (l m : ℕ) (x : ℝ) : star (ferrersPNat l m x) = ferrersPNat l m x := by
@@ -229,7 +230,7 @@ private lemma iteratedDeriv_real (l j : ℕ) (x : ℝ) :
     funext w; simp [R]
   rw [hf, iteratedDeriv_ofReal_eval_polynomial, hRc, Polynomial.iteratedDeriv]
   dsimp only
-  rw [Polynomial.iterate_derivative_map, eval_ofReal_map_ofRealHom, hp,
+  rw [Polynomial.iterate_derivative_map, Polynomial.eval_ofReal_map_ofRealHom, hp,
     Polynomial.iterate_derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C]
   push_cast; ring
 
@@ -328,7 +329,7 @@ theorem sphericalHarmonic_north (l : ℕ) (m : ℤ) (hm : m.natAbs ≤ l) (phi :
 theorem Gamma_one_half_sub_nat_mul (s : ℕ) :
     Gamma (1/2 - s) * ((2*s).factorial : ℂ) = (-4:ℂ)^s * s.factorial * Real.sqrt π := by
   induction s with
-  | zero => simpa using legendre_Gamma_one_half
+  | zero => simpa using Complex.Gamma_one_half_eq_sqrt
   | succ s ih =>
     have h1 : Gamma (1/2 - s) = (1/2 - ((s+1:ℕ):ℂ)) * Gamma (1/2 - ((s+1:ℕ):ℂ)) := by
       rw [← Gamma_add_one]
@@ -352,7 +353,7 @@ theorem sphericalHarmonic_equator (l : ℕ) (m : ℤ) (hm : m.natAbs ≤ l) (phi
         *Real.sqrt ((((l:ℤ)-m).toNat.factorial:ℝ)*((l:ℤ)+m).toNat.factorial*(2*l+1)/(4*π))
       else 0 := by
   rw [sphericalHarmonic_ferrers l m hm (by positivity) (by linarith [Real.pi_pos]) phi,
-    Real.cos_pi_div_two, ferrersP_zero_1]
+    Real.cos_pi_div_two, ferrersP_apply_zero]
   split_ifs with he
   · obtain ⟨s, hs⟩ : ∃ s : ℕ, (l:ℤ) + m = 2*s := by
       obtain ⟨t, ht⟩ := he; exact ⟨t.toNat, by omega⟩

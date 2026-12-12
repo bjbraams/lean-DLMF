@@ -683,7 +683,7 @@ theorem wigner6j_biedenharn_elliott (j₁ j₂ j₃ l₁ l₂ l₃ j₁' j₂' l
 /-- DLMF 34.5.17: `∑_j (2j+1) {j₁ j₂ j; j₁ j₂ j'} = (-1)^{2(j₁+j₂)}`, for `(j₁ j₂ j')` a
 triad. -/
 @[dlmf 34.5.E17]
-theorem wigner6j_sum_17 {j₁ j₂ j' : ℚ} (h : IsTriad j₁ j₂ j') :
+theorem wigner6j_sum_mul_dimension {j₁ j₂ j' : ℚ} (h : IsTriad j₁ j₂ j') :
     ∑ j ∈ halfIntegersUpTo (j₁ + j₂), (2 * (j : ℝ) + 1) * wigner6j j₁ j₂ j j₁ j₂ j' =
       signPow (2 * (j₁ + j₂)) := by
   set R := Real.sqrt ((2 * (j₁ : ℝ) + 1) * (2 * j₂ + 1)) with hRdef
@@ -722,7 +722,8 @@ theorem wigner6j_sum_17 {j₁ j₂ j' : ℚ} (h : IsTriad j₁ j₂ j') :
 
 /-- DLMF 34.5.19: `∑_l {j₁ j₂ l; j₂ j₁ j} = 0` when `2μ - j` is odd, `μ = min(j₁, j₂)`. -/
 @[dlmf 34.5.E19]
-theorem wigner6j_sum_19 {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ : IsTriad j₂ j₂ j) (k : ℕ)
+theorem wigner6j_sum_swap_eq_zero_of_odd {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ : IsTriad j₂ j₂ j)
+    (k : ℕ)
     (hodd : 2 * min j₁ j₂ - j = 2 * k + 1) :
     ∑ l ∈ halfIntegersUpTo (j₁ + j₂), wigner6j j₁ j₂ l j₂ j₁ j = 0 := by
   sorry
@@ -730,7 +731,7 @@ theorem wigner6j_sum_19 {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ :
 /-- DLMF 34.5.20: `∑_l (-1)^{l+j} {j₁ j₂ l; j₁ j₂ j} = (-1)^{2μ} / (2j+1)`,
 `μ = min(j₁, j₂)`, for `(j₁ j₂ j)` a triad. -/
 @[dlmf 34.5.E20]
-theorem wigner6j_sum_20 {j₁ j₂ j : ℚ} (h : IsTriad j₁ j₂ j) :
+theorem wigner6j_sum_signed {j₁ j₂ j : ℚ} (h : IsTriad j₁ j₂ j) :
     ∑ l ∈ halfIntegersUpTo (j₁ + j₂), signPow (l + j) * wigner6j j₁ j₂ l j₁ j₂ j =
       signPow (2 * min j₁ j₂) / (2 * (j : ℝ) + 1) := by
   sorry
@@ -738,7 +739,7 @@ theorem wigner6j_sum_20 {j₁ j₂ j : ℚ} (h : IsTriad j₁ j₂ j) :
 /-- DLMF 34.5.21: for `j₂ ≤ j₁`, `∑_l (-1)^{l+j+j₁+j₂} {j₁ j₂ l; j₂ j₁ j}`
 `= (2j+1)⁻¹ ((2j₁-j)!(2j₂+j+1)! / ((2j₂-j)!(2j₁+j+1)!))^{1/2}`. -/
 @[dlmf 34.5.E21]
-theorem wigner6j_sum_21 {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ : IsTriad j₂ j₂ j)
+theorem wigner6j_sum_signed_swap {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ : IsTriad j₂ j₂ j)
     (h : j₂ ≤ j₁) :
     ∑ l ∈ halfIntegersUpTo (j₁ + j₂), signPow (l + j + j₁ + j₂) * wigner6j j₁ j₂ l j₂ j₁ j =
       Real.sqrt (ratFactorial (2 * j₁ - j) * ratFactorial (2 * j₂ + j + 1) /
@@ -749,7 +750,8 @@ theorem wigner6j_sum_21 {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ :
 `= (j₁(j₁+1) - j₂(j₂+1))⁻¹ ((2j₁-j)!(2j₂+j+1)! / ((2j₂-j)!(2j₁+j+1)!))^{1/2}`
 (the summands have `l ≥ j₁ - j₂ > 0`). -/
 @[dlmf 34.5.E22]
-theorem wigner6j_sum_22 {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ : IsTriad j₂ j₂ j)
+theorem wigner6j_sum_signed_div_casimir_swap {j₁ j₂ j : ℚ} (h₁ : IsTriad j₁ j₁ j) (h₂ : IsTriad j₂
+    j₂ j)
     (h : j₂ < j₁) :
     ∑ l ∈ halfIntegersUpTo (j₁ + j₂),
         signPow (l + j + j₁ + j₂) / ((l : ℝ) * (l + 1)) * wigner6j j₁ j₂ l j₂ j₁ j =

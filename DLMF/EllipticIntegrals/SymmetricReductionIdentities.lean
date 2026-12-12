@@ -34,7 +34,7 @@ theorems 19.29.4–19.29.10.
   `∫ dt/s(t) = 2 R_F(U_{12}², U_{13}², U_{23}²)` (DLMF 19.29.4, 19.29.6).
 * `SymmetricReduction.integral_ratio_s`, `SymmetricReduction.integral_ratio5_s`: DLMF 19.29.7,
   19.29.8.
-* `SymmetricReduction.gradshteynRyzhik_3_142`: the example DLMF 19.29.10.
+* `SymmetricReduction.integral_sqrt_div_cube_eq_symmetricEllipticRD`: the example DLMF 19.29.10.
 * `SymmetricReduction.TwoQuadratics.integral_eq_integral_endpointCubic`,
   `SymmetricReduction.TwoQuadratics.symmetricEllipticRF_eq_integral_cubic`: the substitution
   `v = U` and the real-integral form of `R_F` behind DLMF 19.29.24 (proved in
@@ -926,7 +926,8 @@ end SymmetricReduction.GradshteynRyzhik
 `∫_u^b √((a - t)/((b - t)(t - c)³)) dt = -(2/3)(a - b)(b - u)^{3/2}
 R_D((a - b)(u - c), (b - c)(a - u), (a - b)(b - c)) + (2/(b - c)) √((a - u)(b - u)/(u - c))`. -/
 @[dlmf 19.29.E10]
-theorem SymmetricReduction.gradshteynRyzhik_3_142 {a b u c : ℝ} (hab : b < a) (hbu : u < b)
+theorem SymmetricReduction.integral_sqrt_div_cube_eq_symmetricEllipticRD {a b u c : ℝ} (hab : b < a)
+    (hbu : u < b)
     (huc : c < u) :
     ((∫ t in Ioo u b, √((a - t) / ((b - t) * (t - c) ^ 3)) : ℝ) : ℂ) =
       -(2 / 3) * (a - b) * ((b - u : ℝ) : ℂ) ^ (3 / 2 : ℂ) *

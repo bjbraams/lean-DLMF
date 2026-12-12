@@ -25,7 +25,8 @@ open scoped Real Topology Interval
 namespace DLMF.Heun
 
 /-- Evaluating the continued germs along their path gives a continuous function. -/
-private theorem continuation_value_continuousOn {γ : ℝ → ℂ} {F : ℝ → ℂ → ℂ} {S : Set ℝ}
+private theorem continuousOn_apply_of_isAnalyticContinuationAlong {γ : ℝ → ℂ} {F : ℝ → ℂ → ℂ} {S :
+    Set ℝ}
     (h : IsAnalyticContinuationAlong F γ S) :
     ContinuousOn (fun t => F t (γ t)) S := by
   intro t ht
@@ -85,8 +86,8 @@ private theorem integral_continued_derivative_pochhammerArc {p₁ p₂ ζ : ℂ}
     (∫ t in arcStart j..arcEnd j, deriv (F t) (γ t) * deriv γ t) =
       F (arcEnd j) (γ (arcEnd j)) - F (arcStart j) (γ (arcStart j)) := by
   dsimp only
-  have hc := continuation_value_continuousOn h
-  have hdc := continuation_value_continuousOn h.deriv
+  have hc := continuousOn_apply_of_isAnalyticContinuationAlong h
+  have hdc := continuousOn_apply_of_isAnalyticContinuationAlong h.deriv
   refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (arcStart_le_arcEnd j)
     (hc.mono (fun _ ht => arc_mem_unitInterval ht)) (fun t ht => ?_)
     (intervalIntegrable_pochhammerArc hdc j)
@@ -114,7 +115,7 @@ private theorem integral_continued_derivative_pochhammer {p₁ p₂ ζ : ℂ} {F
   let f (t : ℝ) := deriv (F t) (γ t) * deriv γ t
   let w (t : ℝ) := F t (γ t)
   have hi (j : Fin 4) : IntervalIntegrable f volume (arcStart j) (arcEnd j) :=
-    intervalIntegrable_pochhammerArc (continuation_value_continuousOn h.deriv) j
+    intervalIntegrable_pochhammerArc (continuousOn_apply_of_isAnalyticContinuationAlong h.deriv) j
   have hp (j : Fin 4) : (∫ t in arcStart j..arcEnd j, f t) = w (arcEnd j) - w (arcStart j) :=
     integral_continued_derivative_pochhammerArc h j
   have h₀ : IntervalIntegrable f volume 0 (1 / 4) := by

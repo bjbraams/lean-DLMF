@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bailey
+public import DLMF.QSeries.BaileyIdentities
 import DLMF.QHypergeometric.BaileyPairs
 import DLMF.QSeries.Basic.PochhammerProperties
 import Mathlib.Analysis.RCLike.Lemmas
@@ -27,7 +27,7 @@ namespace DLMF.QHypergeometric
 /-- The weak Bailey transform with exactly the absolute triangular Fubini hypothesis.
 Andrews–Askey–Roy, Lemma 12.2.1. -/
 theorem limiting_bailey_transform_of_summable_double {a q : ℂ} {alpha beta : ℕ → ℂ}
-    (hq : ‖q‖ < 1) (hpair : DLMF.Bailey.IsBaileyPair a q alpha beta)
+    (hq : ‖q‖ < 1) (hpair : DLMF.QSeries.Bailey.IsBaileyPair a q alpha beta)
     (hden : ∀ n, qPochhammer (a * q) q n ≠ 0)
     (hdouble : Summable (fun p : ℕ × ℕ => if p.2 ≤ p.1 then
       a ^ p.1 * q ^ (p.1 * p.1) * alpha p.2 /

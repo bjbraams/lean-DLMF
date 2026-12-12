@@ -193,6 +193,11 @@ def jacobiComodulus (k : ℂ) : ℂ := (1 - k ^ 2) ^ (1 / 2 : ℂ)
 theorem jacobiComodulus_def (k : ℂ) :
     jacobiComodulus k = (1 - k ^ 2) ^ (1 / 2 : ℂ) := rfl
 
+/-- `k'² = 1 - k²` for the principal `k' = (1 - k²)^{1/2}`. -/
+theorem jacobiComodulus_sq (k : ℂ) : jacobiComodulus k ^ 2 = 1 - k ^ 2 := by
+  rw [jacobiComodulus, one_div]
+  exact Complex.cpow_ofNat_inv_pow (1 - k ^ 2) 2
+
 /-- The lattice parameter `τ = iK'(k)/K(k)` of the modulus `k` (DLMF 22.2.12). -/
 @[expose,
   dlmf 22.2.E12]

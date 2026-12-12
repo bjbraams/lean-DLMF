@@ -856,7 +856,7 @@ theorem Gamma_oddProduct (n : ℕ) :
     ring
 
 /-- Nonnegative integral orders have no argument cut. -/
-theorem struveH_nat_entire (n : ℕ) : Differentiable ℂ (struveH n) := by
+theorem differentiable_struveH_natCast (n : ℕ) : Differentiable ℂ (struveH n) := by
   have he : struveH n=fun z => (z / 2) ^ (n + 1) * struveHCore n z := by
     funext z; rw [struveH,← Nat.cast_add_one,cpow_natCast]
   rw [he]
@@ -864,7 +864,7 @@ theorem struveH_nat_entire (n : ℕ) : Differentiable ℂ (struveH n) := by
   fun_prop
 
 /-- Nonnegative integral modified orders have no argument cut. -/
-theorem struveL_nat_entire (n : ℕ) : Differentiable ℂ (struveL n) := by
+theorem differentiable_struveL_natCast (n : ℕ) : Differentiable ℂ (struveL n) := by
   have he : struveL n=fun z => (z / 2) ^ (n + 1) * struveLCore n z := by
     funext z; rw [struveL,← Nat.cast_add_one,cpow_natCast]
   rw [he]

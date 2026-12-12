@@ -14,6 +14,7 @@ import DLMF.Mathieu.Basic.FundamentalSolutions
 import DLMFMathlib.Analysis.ODE.SturmSpectrum
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import DLMFMathlib.Analysis.Calculus.Deriv.LinearCombination
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!

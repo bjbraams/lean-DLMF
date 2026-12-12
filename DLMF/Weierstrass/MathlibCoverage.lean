@@ -86,8 +86,7 @@ dlmf_upstream 23.19.E4 ModularForm.discriminant_eq_E₄_cube_sub_E₆_sq
   "related: η²⁴ = (E₄³ - E₆²)/1728, the Eisenstein-series form of g₂³ - 27g₃²"
 
 dlmf_upstream 23.2.E5 PeriodPair.weierstrassZeta
-  "exact: the lattice series 23.2.5 summed over all of 𝕃 (the w = 0 summand is 1/z); equals \
-      DLMF.Weierstrass.weierstrassZeta"
+  "exact: the lattice series 23.2.5 summed over all of 𝕃 (the w = 0 summand is 1/z)"
 
 dlmf_upstream 23.2.E7 PeriodPair.hasDerivAt_weierstrassZeta "exact: ζ' = -℘ off the lattice"
 

@@ -27,9 +27,9 @@ realized by the book's signed permutations on six Whipple coordinates.
 * `cubeSymmetries_def`: The generating subgroup for all cube symmetries, Rao–Lakshminarayanan
   (3.6)–(3.7)
 * `card_cubeSymmetries`: Full cube symmetries have order 48, Rao–Lakshminarayanan (3.6)–(3.7),
-  RL-3.01
-* `terminatingGenerator_def`: The explicit signed generators of RL-4.07
-* `terminatingGroup_def`: The generated subgroup in RL-4.07
+  Rao–Lakshminarayanan §3
+* `terminatingGenerator_def`: The explicit signed generators of Rao–Lakshminarayanan §4
+* `terminatingGroup_def`: The generated subgroup in Rao–Lakshminarayanan §4
 * `terminatingGenerator_sq`: Each terminating generator has square one, Rao–Lakshminarayanan
   (4.57)–(4.69)
 * `card_terminatingGroup`: Order 72 of the signed transformation group, Rao–Lakshminarayanan
@@ -39,7 +39,7 @@ realized by the book's signed permutations on six Whipple coordinates.
 * `exists_terminating_irreducible_characters`: All nine character rows are realized by irreducible
   complex representations; the four four-dimensional ones are faithful
 * `terminatingParameterPermutations_def`: The defining two-swap subgroup, Rao–Lakshminarayanan
-  RL-4.03
+  Rao–Lakshminarayanan §4
 * `card_terminatingParameterPermutations`: The two independent parameter permutations form a
   subgroup of order four, Rao–Lakshminarayanan (4.18)–(4.35)
 -/
@@ -55,12 +55,12 @@ def cubeGenerator (i : Fin 2) : Perm (Fin 6) :=
   if i = 0 then ([1, 3, 4, 2] : List (Fin 6)).formPerm
   else ([0, 1, 5, 4] : List (Fin 6)).formPerm
 
-/-- The orientation-preserving cube group in RL-3.01. -/
+/-- The orientation-preserving cube group in Rao–Lakshminarayanan §3. -/
 @[expose]
 def cubeRotations : Subgroup (Perm (Fin 6)) :=
   Subgroup.closure (Set.range cubeGenerator)
 
-/-- The full cube group, adding reflection in the third coordinate, RL-3.01. -/
+/-- The full cube group, adding reflection in the third coordinate, Rao–Lakshminarayanan §3. -/
 @[expose]
 def cubeSymmetries : Subgroup (Perm (Fin 6)) :=
   Subgroup.closure (Set.range cubeGenerator ∪ {Equiv.swap 2 3})
@@ -301,7 +301,7 @@ private theorem mem_cubeElements {g : Perm (Fin 6)} :
         subst p
         simpa [cubeGeneratorsWithInverses] using cubeWord_left_mul_mem 2 hy
 
-/-- Full cube symmetries have order 48, Rao–Lakshminarayanan (3.6)–(3.7), RL-3.01. -/
+/-- Full cube symmetries have order 48, Rao–Lakshminarayanan (3.6)–(3.7). -/
 theorem card_cubeSymmetries : Nat.card cubeSymmetries = 48 := by
   rw [Nat.card_congr (Equiv.subtypeEquivRight (fun _ => mem_cubeElements.symm)),
     Nat.card_eq_fintype_card, Fintype.card_coe,
@@ -324,13 +324,13 @@ Rao–Lakshminarayanan (4.57)–(4.69). -/
 def terminatingGroup : Subgroup (Perm (Fin 6) × Multiplicative (ZMod 2)) :=
   Subgroup.closure (Set.range terminatingGenerator)
 
-/-- The explicit signed generators of RL-4.07. -/
+/-- The explicit signed generators of Rao–Lakshminarayanan §4. -/
 theorem terminatingGenerator_def (i : Fin 3) : terminatingGenerator i =
     if i = 0 then
       (Equiv.swap 0 5 * Equiv.swap 1 3 * Equiv.swap 2 4, Multiplicative.ofAdd 1)
     else if i = 1 then (Equiv.swap 1 2, 1) else (Equiv.swap 4 5, 1) := rfl
 
-/-- The generated subgroup in RL-4.07. -/
+/-- The generated subgroup in Rao–Lakshminarayanan §4. -/
 theorem terminatingGroup_def : terminatingGroup =
     Subgroup.closure (Set.range terminatingGenerator) := rfl
 
@@ -473,15 +473,15 @@ def terminatingClassRepresentative : Fin 9 → Perm (Fin 6) × Multiplicative (Z
     (([0, 2, 1] : List (Fin 6)).formPerm * Equiv.swap 3 4, 1),
     (Equiv.swap 0 5 * ([1, 4, 2, 3] : List (Fin 6)).formPerm, Multiplicative.ofAdd 1)]
 
-/-- The nine class sizes, Rao–Lakshminarayanan p. 4-12, RL-4.08. -/
+/-- The nine class sizes, Rao–Lakshminarayanan p. 4-12. -/
 @[expose]
 def terminatingClassSize : Fin 9 → ℕ := ![1, 4, 4, 6, 6, 9, 12, 12, 18]
 
-/-- The element orders in the same class order, Rao–Lakshminarayanan p. 4-12, RL-4.08. -/
+/-- The element orders in the same class order, Rao–Lakshminarayanan p. 4-12. -/
 @[expose]
 def terminatingClassOrder : Fin 9 → ℕ := ![1, 3, 3, 2, 2, 2, 6, 6, 4]
 
-/-- The irreducible dimensions, Rao–Lakshminarayanan p. 4-12, RL-4.08. -/
+/-- The irreducible dimensions, Rao–Lakshminarayanan p. 4-12. -/
 @[expose]
 def terminatingIrreducibleDimension : Fin 9 → ℕ := ![1, 1, 1, 1, 2, 4, 4, 4, 4]
 
@@ -677,7 +677,7 @@ theorem exists_terminating_conjugacy_classes :
     exact ⟨i, ConjClasses.mk_eq_mk_iff_isConj.mpr (mem_terminatingConjugates_iff.mp hi)⟩
 
 /-- All nine character rows are realized by irreducible complex representations;
-the four four-dimensional ones are faithful, Rao–Lakshminarayanan p. 4-12, RL-4.08. -/
+the four four-dimensional ones are faithful, Rao–Lakshminarayanan p. 4-12. -/
 theorem exists_terminating_irreducible_characters :
     ∃ r : Fin 9 → terminatingGroup,
       (∀ j, (r j).val = terminatingClassRepresentative j) ∧
@@ -694,7 +694,7 @@ Rao–Lakshminarayanan (4.18)–(4.35). -/
 def terminatingParameterPermutations : Subgroup terminatingGroup :=
   Subgroup.closure {g | g.val = terminatingGenerator 1 ∨ g.val = terminatingGenerator 2}
 
-/-- The defining two-swap subgroup, Rao–Lakshminarayanan RL-4.03. -/
+/-- The defining two-swap subgroup, Rao–Lakshminarayanan. -/
 theorem terminatingParameterPermutations_def : terminatingParameterPermutations =
     Subgroup.closure {g | g.val = terminatingGenerator 1 ∨ g.val = terminatingGenerator 2} := rfl
 
@@ -734,12 +734,12 @@ theorem card_terminating_parameter_forms :
   omega
 
 /-- The five nontrivial proper normal subgroups as unions of the numbered classes,
-Rao–Lakshminarayanan (4.72)–(4.89), RL-4.09. Class labels use zero-based indexing. -/
+Rao–Lakshminarayanan (4.72)–(4.89). Class labels use zero-based indexing. -/
 @[expose]
 def terminatingNormalClasses : Fin 5 → Finset (Fin 9) :=
   ![{0, 1, 2}, {0, 1, 2, 5}, {0, 1, 2, 5, 8}, {0, 1, 2, 5, 3, 6}, {0, 1, 2, 5, 4, 7}]
 
-/-- The explicit normal-subgroup class unions, Rao–Lakshminarayanan RL-4.09. -/
+/-- The explicit normal-subgroup class unions, Rao–Lakshminarayanan. -/
 theorem terminatingNormalClasses_def : terminatingNormalClasses =
     ![{0, 1, 2}, {0, 1, 2, 5}, {0, 1, 2, 5, 8}, {0, 1, 2, 5, 3, 6}, {0, 1, 2, 5, 4, 7}] := rfl
 

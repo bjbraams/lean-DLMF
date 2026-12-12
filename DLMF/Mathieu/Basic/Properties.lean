@@ -9,6 +9,9 @@ import DLMF.Mathieu.Basic.FundamentalSolutions
 public import DLMFMathlib.Analysis.ODE.Singularities
 public import DLMF.Mathieu.Basic.EquationAndSolutions
 import DLMFMathlib.Analysis.ODE.ParamHolomorphic
+import DLMFMathlib.Analysis.ODE.FuchsianSingularities
+import DLMFMathlib.Analysis.Calculus.PuncturedLimits
+import DLMFMathlib.Analysis.Calculus.Deriv.LinearCombination
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
@@ -23,7 +26,8 @@ singularities, the symmetries 28.2.4, parity, the Wronskian, the half-period rel
 
 ## Main results
 
-* `algebraic_form_sin_sq`, `algebraic_form_cos`: the algebraic forms 28.2.2, 28.2.3.
+* `algebraic_form_sin_sq`, `algebraic_form_cos`: the algebraic forms 28.2.2, 28.2.3, with the
+  pointwise forms `algebraic_form_sin_sq'`, `algebraic_form_cos'`.
 * `mathieu_algebraic_form_singularities`: the singularities of the algebraic form
   (DLMF §28.2(i)).
 * `IsMathieuSolution.comp_neg`, `IsMathieuSolution.comp_add_pi`,
@@ -53,13 +57,15 @@ open scoped Topology Real
 
 namespace DLMF.Mathieu
 
-/-- **Algebraic form** of Mathieu's equation (DLMF 28.2.2): with `ζ = sin² z` and
-`w(z) = W(ζ)`, `w'' + (a - 2q cos 2z) w` equals four times
-`ζ(1-ζ)W'' + ½(1-2ζ)W' + ¼(a - 2q(1-2ζ))W` at `ζ = sin² z`. Hence `w` solves 28.2.1 iff `W`
-solves 28.2.2 along `ζ = sin² z`. -/
-@[dlmf 28.2.E2]
-theorem algebraic_form_sin_sq (a q : ℂ) {W W' W'' : ℂ → ℂ}
-    (h1 : ∀ ζ, HasDerivAt W (W' ζ) ζ) (h2 : ∀ ζ, HasDerivAt W' (W'' ζ) ζ) (z : ℂ) :
+/-- **Algebraic form** of Mathieu's equation (DLMF 28.2.2), at a single point `z`: with
+`ζ = sin² z` and `w(z) = W(ζ)`, `w'' + (a - 2q cos 2z) w` equals four times
+`ζ(1-ζ)W'' + ½(1-2ζ)W' + ¼(a - 2q(1-2ζ))W` at `ζ = sin² z`. Stronger than DLMF, which assumes
+`W` twice differentiable everywhere: it suffices that `W'` is the derivative of `W` at `sin² y`
+for `y` near `z` and that `W''` is the derivative of `W'` at `sin² z`. -/
+@[dlmf 28.2.E2 "stronger than DLMF: derivatives are only needed at the points sin² y, y near z"]
+theorem algebraic_form_sin_sq' (a q : ℂ) {W W' W'' : ℂ → ℂ} {z : ℂ}
+    (h1 : ∀ᶠ y in 𝓝 z, HasDerivAt W (W' (Complex.sin y ^ 2)) (Complex.sin y ^ 2))
+    (h2 : HasDerivAt W' (W'' (Complex.sin z ^ 2)) (Complex.sin z ^ 2)) :
     deriv (deriv fun z => W (Complex.sin z ^ 2)) z +
         (a - 2 * q * Complex.cos (2 * z)) * W (Complex.sin z ^ 2) =
       4 * (Complex.sin z ^ 2 * (1 - Complex.sin z ^ 2) * W'' (Complex.sin z ^ 2) +
@@ -72,11 +78,10 @@ theorem algebraic_form_sin_sq (a q : ℂ) {W W' W'' : ℂ → ℂ}
     convert this using 1
     · funext y; rw [Pi.mul_apply]; ring
     · ring
-  have hd : deriv (fun z => W (Complex.sin z ^ 2)) =
-      fun z => W' (Complex.sin z ^ 2) * (2 * Complex.sin z * Complex.cos z) := by
-    funext z
-    exact (((h1 _).comp z (hs z)) :
-      HasDerivAt (fun z => W (Complex.sin z ^ 2)) _ z).deriv
+  have hd : deriv (fun z => W (Complex.sin z ^ 2)) =ᶠ[𝓝 z]
+      fun z => W' (Complex.sin z ^ 2) * (2 * Complex.sin z * Complex.cos z) :=
+    h1.mono fun y hy => ((hy.comp y (hs y)) :
+      HasDerivAt (fun z => W (Complex.sin z ^ 2)) _ y).deriv
   have hsc : ∀ z : ℂ, HasDerivAt (fun z => 2 * Complex.sin z * Complex.cos z)
       (2 * Complex.cos z * Complex.cos z - 2 * Complex.sin z * Complex.sin z) z := by
     intro z
@@ -86,14 +91,55 @@ theorem algebraic_form_sin_sq (a q : ℂ) {W W' W'' : ℂ → ℂ}
       (W'' (Complex.sin z ^ 2) * (2 * Complex.sin z * Complex.cos z) *
         (2 * Complex.sin z * Complex.cos z) + W' (Complex.sin z ^ 2) *
         (2 * Complex.cos z * Complex.cos z - 2 * Complex.sin z * Complex.sin z)) z :=
-    ((h2 _).comp z (hs z)).mul (hsc z)
-  rw [hd, e.deriv]
+    (h2.comp z (hs z)).mul (hsc z)
+  rw [hd.deriv_eq, e.deriv]
   have hc2 : Complex.cos (2 * z) = 1 - 2 * Complex.sin z ^ 2 := by
     rw [Complex.cos_two_mul, ← Complex.sin_sq_add_cos_sq z]; ring
   have hp := Complex.sin_sq_add_cos_sq z
   rw [hc2]
   linear_combination (4 * Complex.sin z ^ 2 * W'' (Complex.sin z ^ 2) +
     2 * W' (Complex.sin z ^ 2)) * hp
+
+/-- **Algebraic form** of Mathieu's equation (DLMF 28.2.2): with `ζ = sin² z` and
+`w(z) = W(ζ)`, `w'' + (a - 2q cos 2z) w` equals four times
+`ζ(1-ζ)W'' + ½(1-2ζ)W' + ¼(a - 2q(1-2ζ))W` at `ζ = sin² z`. Hence `w` solves 28.2.1 iff `W`
+solves 28.2.2 along `ζ = sin² z`. -/
+@[dlmf 28.2.E2]
+theorem algebraic_form_sin_sq (a q : ℂ) {W W' W'' : ℂ → ℂ}
+    (h1 : ∀ ζ, HasDerivAt W (W' ζ) ζ) (h2 : ∀ ζ, HasDerivAt W' (W'' ζ) ζ) (z : ℂ) :
+    deriv (deriv fun z => W (Complex.sin z ^ 2)) z +
+        (a - 2 * q * Complex.cos (2 * z)) * W (Complex.sin z ^ 2) =
+      4 * (Complex.sin z ^ 2 * (1 - Complex.sin z ^ 2) * W'' (Complex.sin z ^ 2) +
+        1 / 2 * (1 - 2 * Complex.sin z ^ 2) * W' (Complex.sin z ^ 2) +
+        1 / 4 * (a - 2 * q * (1 - 2 * Complex.sin z ^ 2)) * W (Complex.sin z ^ 2)) :=
+  algebraic_form_sin_sq' a q (Eventually.of_forall fun _ => h1 _) (h2 _)
+
+/-- **Second algebraic form** of Mathieu's equation (DLMF 28.2.3), at a single point `z`: with
+`ζ = cos z` and `w(z) = W(ζ)`, `w'' + (a - 2q cos 2z) w = (1-ζ²)W'' - ζW' + (a + 2q - 4qζ²)W` at
+`ζ = cos z`. Stronger than DLMF, which assumes `W` twice differentiable everywhere: it suffices
+that `W'` is the derivative of `W` at `cos y` for `y` near `z` and that `W''` is the derivative
+of `W'` at `cos z`. -/
+@[dlmf 28.2.E3 "stronger than DLMF: derivatives are only needed at the points cos y, y near z"]
+theorem algebraic_form_cos' (a q : ℂ) {W W' W'' : ℂ → ℂ} {z : ℂ}
+    (h1 : ∀ᶠ y in 𝓝 z, HasDerivAt W (W' (Complex.cos y)) (Complex.cos y))
+    (h2 : HasDerivAt W' (W'' (Complex.cos z)) (Complex.cos z)) :
+    deriv (deriv fun z => W (Complex.cos z)) z +
+        (a - 2 * q * Complex.cos (2 * z)) * W (Complex.cos z) =
+      (1 - Complex.cos z ^ 2) * W'' (Complex.cos z) - Complex.cos z * W' (Complex.cos z) +
+        (a + 2 * q - 4 * q * Complex.cos z ^ 2) * W (Complex.cos z) := by
+  have hd : deriv (fun z => W (Complex.cos z)) =ᶠ[𝓝 z]
+      fun z => W' (Complex.cos z) * (-Complex.sin z) :=
+    h1.mono fun y hy => ((hy.comp y (Complex.hasDerivAt_cos y)) :
+      HasDerivAt (fun z => W (Complex.cos z)) _ y).deriv
+  have e : HasDerivAt (fun z => W' (Complex.cos z) * -Complex.sin z)
+      (W'' (Complex.cos z) * -Complex.sin z * -Complex.sin z +
+        W' (Complex.cos z) * -Complex.cos z) z :=
+    (h2.comp z (Complex.hasDerivAt_cos z)).mul (Complex.hasDerivAt_sin z).neg
+  rw [hd.deriv_eq, e.deriv]
+  have hc2 : Complex.cos (2 * z) = 2 * Complex.cos z ^ 2 - 1 := Complex.cos_two_mul z
+  have hp := Complex.sin_sq_add_cos_sq z
+  rw [hc2]
+  linear_combination W'' (Complex.cos z) * hp
 
 /-- **Second algebraic form** of Mathieu's equation (DLMF 28.2.3): with `ζ = cos z` and
 `w(z) = W(ζ)`, `w'' + (a - 2q cos 2z) w = (1-ζ²)W'' - ζW' + (a + 2q - 4qζ²)W` at `ζ = cos z`. -/
@@ -103,66 +149,8 @@ theorem algebraic_form_cos (a q : ℂ) {W W' W'' : ℂ → ℂ}
     deriv (deriv fun z => W (Complex.cos z)) z +
         (a - 2 * q * Complex.cos (2 * z)) * W (Complex.cos z) =
       (1 - Complex.cos z ^ 2) * W'' (Complex.cos z) - Complex.cos z * W' (Complex.cos z) +
-        (a + 2 * q - 4 * q * Complex.cos z ^ 2) * W (Complex.cos z) := by
-  have hd : deriv (fun z => W (Complex.cos z)) =
-      fun z => W' (Complex.cos z) * (-Complex.sin z) := by
-    funext z
-    exact (((h1 _).comp z (Complex.hasDerivAt_cos z)) :
-      HasDerivAt (fun z => W (Complex.cos z)) _ z).deriv
-  have e : HasDerivAt (fun z => W' (Complex.cos z) * -Complex.sin z)
-      (W'' (Complex.cos z) * -Complex.sin z * -Complex.sin z +
-        W' (Complex.cos z) * -Complex.cos z) z :=
-    ((h2 _).comp z (Complex.hasDerivAt_cos z)).mul (Complex.hasDerivAt_sin z).neg
-  rw [hd, e.deriv]
-  have hc2 : Complex.cos (2 * z) = 2 * Complex.cos z ^ 2 - 1 := Complex.cos_two_mul z
-  have hp := Complex.sin_sq_add_cos_sq z
-  rw [hc2]
-  linear_combination W'' (Complex.cos z) * hp
-
-/-- A function with `(z - z₀) f(z) → L ≠ 0` has no analytic extension at `z₀`. -/
-private lemma not_exists_analyticAt_eventuallyEq_of_tendsto {f : ℂ → ℂ} {z₀ L : ℂ} (hL : L ≠ 0)
-    (h : Tendsto (fun z => (z - z₀) * f z) (𝓝[≠] z₀) (𝓝 L)) :
-    ¬ ∃ g : ℂ → ℂ, AnalyticAt ℂ g z₀ ∧ f =ᶠ[𝓝[≠] z₀] g := by
-  rintro ⟨g, hg, hfg⟩
-  have h2 : Tendsto (fun z => (z - z₀) * g z) (𝓝[≠] z₀) (𝓝 0) := by
-    have : ContinuousAt (fun z => (z - z₀) * g z) z₀ :=
-      (continuousAt_id.sub continuousAt_const).mul hg.continuousAt
-    simpa using this.tendsto.mono_left nhdsWithin_le_nhds
-  have h3 : Tendsto (fun z => (z - z₀) * f z) (𝓝[≠] z₀) (𝓝 0) :=
-    h2.congr' (hfg.mono fun z hz => by simp [hz])
-  exact hL (tendsto_nhds_unique h h3)
-
-/-- Punctured limit from agreement with a continuous function. -/
-private lemma tendsto_nhdsWithin_of_eq_continuousAt {f g : ℂ → ℂ} {z₀ : ℂ} (hg : ContinuousAt g z₀)
-    (h : ∀ z, z ≠ z₀ → f z = g z) : Tendsto f (𝓝[≠] z₀) (𝓝 (g z₀)) :=
-  (hg.tendsto.mono_left nhdsWithin_le_nhds).congr'
-    (eventually_nhdsWithin_of_forall fun z hz => (h z hz).symm)
-
-/-- Two raw coefficients of a second-order equation after `z = 1/u`. -/
-private lemma linearODEReciprocalRaw_zero_two (c₀ c₁ : ℂ → ℂ) {u : ℂ} (hu : u ≠ 0) :
-    Complex.linearODEReciprocalRaw ![c₀, c₁] 0 u = c₀ u⁻¹ ∧
-    Complex.linearODEReciprocalRaw ![c₀, c₁] 2 u = u ^ 4 := by
-  have hz : u⁻¹ ≠ 0 := inv_ne_zero hu
-  have e2 : deriv (fun z : ℂ => (z⁻¹ - u) ^ 2 / 2) =ᶠ[𝓝 u⁻¹]
-      fun z => -((z⁻¹ - u) * (z ^ 2)⁻¹) := by
-    filter_upwards [isOpen_ne.mem_nhds hz] with z hz'
-    have h := (((hasDerivAt_inv hz').sub_const u).pow 2).div_const 2
-    refine h.deriv.trans ?_
-    norm_num
-    ring
-  have d2 : HasDerivAt (fun z : ℂ => -((z⁻¹ - u) * (z ^ 2)⁻¹)) (u ^ 4) u⁻¹ := by
-    have h := (((hasDerivAt_inv hz).sub_const u).mul
-      ((hasDerivAt_pow 2 u⁻¹).inv (pow_ne_zero 2 hz))).neg
-    convert h using 1
-    simp only [Pi.inv_apply, inv_pow, Nat.cast_ofNat, inv_inv]
-    field_simp
-    ring
-  simp only [Complex.linearODEReciprocalRaw, Complex.linearODEValue, Fin.sum_univ_two]
-  refine ⟨?_, ?_⟩
-  · simp [iteratedDeriv_succ]
-  · simp only [Nat.factorial_two, Nat.cast_ofNat, iteratedDeriv_succ, iteratedDeriv_zero,
-      Fin.val_zero, Fin.val_one, e2.deriv_eq, d2.deriv, e2.eq_of_nhds]
-    simp [inv_inv]
+        (a + 2 * q - 4 * q * Complex.cos z ^ 2) * W (Complex.cos z) :=
+  algebraic_form_cos' a q (Eventually.of_forall fun _ => h1 _) (h2 _)
 
 /-- **Singularities of the algebraic form** (DLMF §28.2(i)): the normalized equation 28.2.2,
 `W'' + c₁ W' + c₀ W = 0` with `c₁ = (1 - 2ζ)/(2ζ(1 - ζ))`, `c₀ = (a - 2q(1 - 2ζ))/(4ζ(1 - ζ))`,
@@ -184,7 +172,7 @@ theorem mathieu_algebraic_form_singularities (a q : ℂ) :
   have hc1 : ∀ ζ, c 1 ζ = (1 - 2 * ζ) / (2 * ζ * (1 - ζ)) := fun _ => rfl
   -- limits at 0
   have L1 : Tendsto (fun ζ => ζ * c 1 ζ) (𝓝[≠] 0) (𝓝 (1 / 2)) := by
-    have := tendsto_nhdsWithin_of_eq_continuousAt (f := fun ζ => ζ * c 1 ζ)
+    have := ContinuousAt.tendsto_nhdsNE_of_forall_ne_eq (f := fun ζ => ζ * c 1 ζ)
       (g := fun ζ => (1 - 2 * ζ) / (2 * (1 - ζ))) (z₀ := 0) (by fun_prop (disch := norm_num))
       (fun ζ hζ => by
         rcases eq_or_ne ζ 1 with rfl | h1
@@ -193,7 +181,7 @@ theorem mathieu_algebraic_form_singularities (a q : ℂ) :
         rw [hc1]; field_simp)
     simpa using this
   have L2 : Tendsto (fun ζ => ζ ^ 2 * c 0 ζ) (𝓝[≠] 0) (𝓝 0) := by
-    have := tendsto_nhdsWithin_of_eq_continuousAt (f := fun ζ => ζ ^ 2 * c 0 ζ)
+    have := ContinuousAt.tendsto_nhdsNE_of_forall_ne_eq (f := fun ζ => ζ ^ 2 * c 0 ζ)
       (g := fun ζ => ζ * (a - 2 * q * (1 - 2 * ζ)) / (4 * (1 - ζ))) (z₀ := 0)
       (by fun_prop (disch := norm_num))
       (fun ζ hζ => by
@@ -203,7 +191,7 @@ theorem mathieu_algebraic_form_singularities (a q : ℂ) :
         rw [hc0]; field_simp)
     simpa using this
   have L3 : Tendsto (fun ζ => (ζ - 1) * c 1 ζ) (𝓝[≠] 1) (𝓝 (1 / 2)) := by
-    have := tendsto_nhdsWithin_of_eq_continuousAt (f := fun ζ => (ζ - 1) * c 1 ζ)
+    have := ContinuousAt.tendsto_nhdsNE_of_forall_ne_eq (f := fun ζ => (ζ - 1) * c 1 ζ)
       (g := fun ζ => -(1 - 2 * ζ) / (2 * ζ)) (z₀ := 1) (by fun_prop (disch := norm_num))
       (fun ζ hζ => by
         rcases eq_or_ne ζ 0 with rfl | h0
@@ -212,7 +200,7 @@ theorem mathieu_algebraic_form_singularities (a q : ℂ) :
         rw [hc1]; field_simp; ring)
     convert this using 2; norm_num
   have L4 : Tendsto (fun ζ => (ζ - 1) ^ 2 * c 0 ζ) (𝓝[≠] 1) (𝓝 0) := by
-    have := tendsto_nhdsWithin_of_eq_continuousAt (f := fun ζ => (ζ - 1) ^ 2 * c 0 ζ)
+    have := ContinuousAt.tendsto_nhdsNE_of_forall_ne_eq (f := fun ζ => (ζ - 1) ^ 2 * c 0 ζ)
       (g := fun ζ => -(ζ - 1) * (a - 2 * q * (1 - 2 * ζ)) / (4 * ζ)) (z₀ := 1)
       (by fun_prop (disch := norm_num))
       (fun ζ hζ => by
@@ -222,7 +210,7 @@ theorem mathieu_algebraic_form_singularities (a q : ℂ) :
         rw [hc0]; field_simp; ring)
     simpa using this
   refine ⟨⟨fun h => ?_, ?_⟩, ⟨fun h => ?_, ?_⟩, L1, L2, L3, L4, fun hq => ?_⟩
-  · exact not_exists_analyticAt_eventuallyEq_of_tendsto (L := 1 / 2) (by norm_num)
+  · exact not_exists_analyticAt_eventuallyEq_of_tendsto_sub_mul (L := 1 / 2) (by norm_num)
       (by simpa using L1) (h 1)
   · intro j
     fin_cases j
@@ -242,7 +230,8 @@ theorem mathieu_algebraic_form_singularities (a q : ℂ) :
       have : 1 - ζ ≠ 0 := sub_ne_zero.2 (Ne.symm h1)
       have hζ : ζ ≠ 0 := hζ
       rw [hc1]; field_simp
-  · exact not_exists_analyticAt_eventuallyEq_of_tendsto (L := 1 / 2) (by norm_num) L3 (h 1)
+  · exact not_exists_analyticAt_eventuallyEq_of_tendsto_sub_mul (L := 1 / 2) (by norm_num) L3
+      (h 1)
   · intro j
     fin_cases j
     · refine ⟨fun ζ => -(ζ - 1) * (a - 2 * q * (1 - 2 * ζ)) / (4 * ζ),
@@ -263,13 +252,13 @@ theorem mathieu_algebraic_form_singularities (a q : ℂ) :
     have key : ¬ ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧
         (fun u => (u - 0) ^ (2 - (0 : Fin 2).val) * Complex.linearODEReciprocalCoeff c 0 u)
           =ᶠ[𝓝[≠] 0] g := by
-      refine not_exists_analyticAt_eventuallyEq_of_tendsto (L := -q) (neg_ne_zero.2 hq) ?_
-      have := tendsto_nhdsWithin_of_eq_continuousAt (f := fun u => (u - 0) *
+      refine not_exists_analyticAt_eventuallyEq_of_tendsto_sub_mul (L := -q) (neg_ne_zero.2 hq) ?_
+      have := ContinuousAt.tendsto_nhdsNE_of_forall_ne_eq (f := fun u => (u - 0) *
           ((u - 0) ^ (2 - (0 : Fin 2).val) * Complex.linearODEReciprocalCoeff c 0 u))
         (g := fun u => (a * u - 2 * q * u + 4 * q) / (4 * (u - 1))) (z₀ := 0)
         (by fun_prop (disch := norm_num)) (fun u hu => ?_)
       · convert this using 2; field_simp; ring
-      · obtain ⟨r0, r2⟩ := linearODEReciprocalRaw_zero_two (c 0) (c 1) hu
+      · obtain ⟨r0, -, r2⟩ := Complex.linearODEReciprocalRaw_two (c 1) (c 0) hu
         have hcc : c = ![c 0, c 1] := by ext i; fin_cases i <;> rfl
         simp only [Complex.linearODEReciprocalCoeff, Fin.val_zero]
         rw [hcc, r0, r2, hc0]
@@ -366,18 +355,6 @@ theorem comp_pi_sub (h : IsMathieuSolution a q w) :
   simpa [neg_mul, one_mul, neg_add_eq_sub] using this
 
 end IsMathieuSolution
-
-/-- Derivative of a linear combination `c f + d g`. -/
-lemma deriv_const_mul_add_const_mul {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z)
-    (hg : DifferentiableAt ℂ g z) (c d : ℂ) :
-    deriv (fun x => c * f x + d * g x) z = c * deriv f z + d * deriv g z :=
-  ((hf.hasDerivAt.const_mul c).add (hg.hasDerivAt.const_mul d)).deriv
-
-/-- Derivative of a linear combination `c f - d g`. -/
-private lemma deriv_const_mul_sub_const_mul {f g : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℂ f z)
-    (hg : DifferentiableAt ℂ g z) (c d : ℂ) :
-    deriv (fun x => c * f x - d * g x) z = c * deriv f z - d * deriv g z :=
-  ((hf.hasDerivAt.const_mul c).sub (hg.hasDerivAt.const_mul d)).deriv
 
 /-! ### The basic solutions (§28.2(ii)) -/
 
@@ -585,20 +562,21 @@ private lemma hasDerivAt_along_ray {a q : ℂ} {w : ℂ → ℂ} (hw : IsMathieu
   · have h := (((hw.hasDerivAt_deriv (t * z)).comp (t : ℂ) (hm t)).const_mul z).comp_ofReal
     exact h.congr_deriv (by ring)
 
-/-- Separate holomorphy in `a` and in `q` of a family of Mathieu solutions with fixed initial
-data at `0`. -/
-theorem differentiable_family_in_a {W : ℂ → ℂ → ℂ → ℂ}
-    (hW : ∀ a q, IsMathieuSolution a q (W a q)) {y₀ y₁ : ℂ} (h₀ : ∀ a q, W a q 0 = y₀)
-    (h₁ : ∀ a q, deriv (W a q) 0 = y₁) (q z : ℂ) :
-    Differentiable ℂ (fun a => W a q z) ∧ Differentiable ℂ (fun a => deriv (W a q) z) := by
+/-- Holomorphy in a parameter `s` of a family of Mathieu solutions with fixed initial data at
+`0`, when `a = a₀ + a₁ s` and `q = q₀ + q₁ s` depend affinely on `s`. -/
+private theorem differentiable_family_affine {V : ℂ → ℂ → ℂ} {a₀ a₁ q₀ q₁ : ℂ}
+    (hV : ∀ s, IsMathieuSolution (a₀ + a₁ * s) (q₀ + q₁ * s) (V s)) {y₀ y₁ : ℂ}
+    (h₀ : ∀ s, V s 0 = y₀) (h₁ : ∀ s, deriv (V s) 0 = y₁) (z : ℂ) :
+    Differentiable ℂ (fun s => V s z) ∧ Differentiable ℂ (fun s => deriv (V s) z) := by
   have := ODE.differentiable_param_of_linear_ode (p₀ := fun _ => 0) (p₁ := fun _ => 0)
-    (q₀ := fun t : ℝ => z ^ 2 * (2 * q * Complex.cos (2 * (t * z)))) (q₁ := fun _ => -z ^ 2)
-    continuous_const continuous_const (by fun_prop) continuous_const (t₀ := 0) (y₀ := y₀)
-    (y₁ := z * y₁) (F := fun t a => W a q (t * z)) (F' := fun t a => z * deriv (W a q) (t * z))
-    (fun a t => by
-      obtain ⟨k1, k2⟩ := hasDerivAt_along_ray (hW a q) z t
+    (q₀ := fun t : ℝ => z ^ 2 * (2 * q₀ * Complex.cos (2 * (t * z)) - a₀))
+    (q₁ := fun t : ℝ => z ^ 2 * (2 * q₁ * Complex.cos (2 * (t * z)) - a₁))
+    continuous_const continuous_const (by fun_prop) (by fun_prop) (t₀ := 0) (y₀ := y₀)
+    (y₁ := z * y₁) (F := fun t s => V s (t * z)) (F' := fun t s => z * deriv (V s) (t * z))
+    (fun s t => by
+      obtain ⟨k1, k2⟩ := hasDerivAt_along_ray (hV s) z t
       exact ⟨k1, k2.congr_deriv (by ring)⟩)
-    (fun a => by simp [h₀]) (fun a => by simp [h₁]) 1
+    (fun s => by simp [h₀]) (fun s => by simp [h₁]) 1
   simp only [Complex.ofReal_one, one_mul] at this
   refine ⟨this.1, ?_⟩
   rcases eq_or_ne z 0 with rfl | hz
@@ -606,25 +584,22 @@ theorem differentiable_family_in_a {W : ℂ → ℂ → ℂ → ℂ}
   · have := this.2.const_mul z⁻¹
     simpa [← mul_assoc, inv_mul_cancel₀ hz] using this
 
+/-- Separate holomorphy in `a` and in `q` of a family of Mathieu solutions with fixed initial
+data at `0`. -/
+theorem differentiable_family_in_a {W : ℂ → ℂ → ℂ → ℂ}
+    (hW : ∀ a q, IsMathieuSolution a q (W a q)) {y₀ y₁ : ℂ} (h₀ : ∀ a q, W a q 0 = y₀)
+    (h₁ : ∀ a q, deriv (W a q) 0 = y₁) (q z : ℂ) :
+    Differentiable ℂ (fun a => W a q z) ∧ Differentiable ℂ (fun a => deriv (W a q) z) :=
+  differentiable_family_affine (V := fun a => W a q) (a₀ := 0) (a₁ := 1) (q₀ := q) (q₁ := 0)
+    (fun a => by simpa using hW a q) (fun a => h₀ a q) (fun a => h₁ a q) z
+
 /-- Separate holomorphy in `q` (companion of `differentiable_family_in_a`). -/
 theorem differentiable_family_in_q {W : ℂ → ℂ → ℂ → ℂ}
     (hW : ∀ a q, IsMathieuSolution a q (W a q)) {y₀ y₁ : ℂ} (h₀ : ∀ a q, W a q 0 = y₀)
     (h₁ : ∀ a q, deriv (W a q) 0 = y₁) (a z : ℂ) :
-    Differentiable ℂ (fun q => W a q z) ∧ Differentiable ℂ (fun q => deriv (W a q) z) := by
-  have := ODE.differentiable_param_of_linear_ode (p₀ := fun _ => 0) (p₁ := fun _ => 0)
-    (q₀ := fun _ => -(z ^ 2 * a)) (q₁ := fun t : ℝ => z ^ 2 * (2 * Complex.cos (2 * (t * z))))
-    continuous_const continuous_const continuous_const (by fun_prop) (t₀ := 0) (y₀ := y₀)
-    (y₁ := z * y₁) (F := fun t q => W a q (t * z)) (F' := fun t q => z * deriv (W a q) (t * z))
-    (fun q t => by
-      obtain ⟨k1, k2⟩ := hasDerivAt_along_ray (hW a q) z t
-      exact ⟨k1, k2.congr_deriv (by ring)⟩)
-    (fun q => by simp [h₀]) (fun q => by simp [h₁]) 1
-  simp only [Complex.ofReal_one, one_mul] at this
-  refine ⟨this.1, ?_⟩
-  rcases eq_or_ne z 0 with rfl | hz
-  · simp only [h₁]; exact differentiable_const _
-  · have := this.2.const_mul z⁻¹
-    simpa [← mul_assoc, inv_mul_cancel₀ hz] using this
+    Differentiable ℂ (fun q => W a q z) ∧ Differentiable ℂ (fun q => deriv (W a q) z) :=
+  differentiable_family_affine (V := fun q => W a q) (a₀ := a) (a₁ := 0) (q₀ := 0) (q₁ := 1)
+    (fun q => by simpa using hW a q) (fun q => h₀ a q) (fun q => h₁ a q) z
 
 end Basic
 

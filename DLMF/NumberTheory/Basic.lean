@@ -8,6 +8,7 @@ module -- shake: keep-all
 public import DLMF.NumberTheory.Basic.Characters
 public import DLMF.NumberTheory.Basic.Functions
 public import DLMF.NumberTheory.Basic.GeneratingFunctions
+public import DLMF.NumberTheory.Basic.Partitions
 
 /-!
 # Functions of number theory: foundations (DLMF Chapter 27)

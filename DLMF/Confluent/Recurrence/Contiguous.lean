@@ -60,7 +60,7 @@ theorem mulDerivMul_eq_mul_iteratedDeriv (n : ℕ) (f : ℂ → ℂ) (hf : ContD
   exact DLMF.Hypergeometric.iterate_mulDerivMul_eq n hf z
 
 /-- `(b-1) b M(a-1,b-1,z) + (z-b+1) b M(a,b,z) - a z M(a+1,b+1,z) = 0`. -/
-lemma kummerM_contiguous_up_aux {a b z : ℂ} (hb1 : ∀ k : ℕ, b - 1 ≠ -k) :
+lemma kummerM_contiguous_up {a b z : ℂ} (hb1 : ∀ k : ℕ, b - 1 ≠ -k) :
     (b - 1) * b * kummerM (a - 1) (b - 1) z + (z - b + 1) * b * kummerM a b z -
       a * z * kummerM (a + 1) (b + 1) z = 0 := by
   have hb : ∀ k : ℕ, b ≠ -k := by simpa using not_neg_nat_add_nat hb1 1
@@ -76,7 +76,7 @@ lemma kummerM_contiguous_up_aux {a b z : ℂ} (hb1 : ∀ k : ℕ, b - 1 ≠ -k) 
   linear_combination z * h3 - b * hC - b * h6 - b * h4
 
 /-- `(b-1) b M(a-1,b-1,z) - (b-1) b M(a,b,z) + (b-a) z M(a,b+1,z) = 0`. -/
-theorem kummerM_contiguous_up_shift_aux {a b z : ℂ} (hb1 : ∀ k : ℕ, b - 1 ≠ -k) :
+theorem kummerM_contiguous_up_shift {a b z : ℂ} (hb1 : ∀ k : ℕ, b - 1 ≠ -k) :
     (b - 1) * b * kummerM (a - 1) (b - 1) z - (b - 1) * b * kummerM a b z +
       (b - a) * z * kummerM a (b + 1) z = 0 := by
   have h4 := kummerM_contiguous_shift_a (a := a) hb1 (z := z)

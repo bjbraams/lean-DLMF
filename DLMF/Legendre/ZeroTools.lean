@@ -190,7 +190,7 @@ theorem LegendreSturm.ferrersP_simple {ν m : ℝ} (hm : 0 ≤ m) (hν : -1/2 �
   have hG2 : Gamma ((ν:ℂ) + m + 1) ≠ 0 :=
     Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
   by_cases hr : LegendreQRegular (ν:ℂ) ((-m:ℝ):ℂ)
-  · have hW := ferrers_wronskian_4 _ _ hr hx
+  · have hW := wronskian_ferrersP_ferrersQ _ _ hr hx
     rw [ODE.wronskian, e0, e1] at hW
     simp only [zero_mul, mul_zero, sub_zero] at hW
     have hG1 : Gamma ((ν:ℂ) + ((-m:ℝ):ℂ) + 1) ≠ 0 := by
@@ -201,7 +201,7 @@ theorem LegendreSturm.ferrersP_simple {ν m : ℝ} (hm : 0 ≤ m) (hν : -1/2 �
     exact (div_ne_zero hG1 (mul_ne_zero hG2' hx2)) hW.symm
   · simp only [LegendreQRegular, not_forall, not_not] at hr
     obtain ⟨n, hn⟩ := hr
-    have hW := ferrers_wronskian_3 (ν:ℂ) (m:ℂ) hx
+    have hW := wronskian_ferrersP_neg_order_reflection (ν:ℂ) (m:ℂ) hx
     rw [show -(m:ℂ) = ((-m:ℝ):ℂ) by push_cast; ring, ODE.wronskian, e0, e1] at hW
     simp only [zero_mul, mul_zero, sub_zero] at hW
     have hG1 : Gamma ((m:ℂ) - ν) ≠ 0 := by

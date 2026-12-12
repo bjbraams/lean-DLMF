@@ -11,7 +11,7 @@ public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.SpecialFunctions.Bessel
 public import DLMF.SphericalHarmonics.Basic
-public import DLMF.SphericalHarmonics.FourierBesselAux
+public import DLMF.SphericalHarmonics.PolarAndGaussianSubordination
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Topology.Algebra.MvPolynomial
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -65,14 +65,15 @@ theorem map_reCoeffPolynomial_add {n : ℕ} (P : MvPolynomial (Fin n) ℂ) :
 
 /-- The real coefficient part of a complex harmonic homogeneous polynomial is harmonic
 homogeneous of the same degree. -/
-theorem isHarmonicHomogeneous_reCoeffPolynomial {n k : ℕ} {P : MvPolynomial (Fin n) ℂ}
+theorem reCoeffPolynomial_mem_harmonicSubmodule {n k : ℕ} {P : MvPolynomial (Fin n) ℂ}
     (hP : P ∈ harmonicSubmodule (Fin n) ℂ k) :
-    IsHarmonicHomogeneous k (reCoeffPolynomial P) := by
-  refine ⟨fun m hm => (mem_harmonicSubmodule_iff.mp hP).1 fun h => hm ?_, ?_⟩
+    reCoeffPolynomial P ∈ harmonicSubmodule _ ℝ k := by
+  refine mem_harmonicSubmodule_iff.mpr
+    ⟨fun m hm => (mem_harmonicSubmodule_iff.mp hP).1 fun h => hm ?_, ?_⟩
   · rw [coeff_reCoeffPolynomial, h, Complex.zero_re]
-  have hmap (R : MvPolynomial (Fin n) ℝ) : map Complex.ofRealHom (laplacianEuclidean R) =
+  have hmap (R : MvPolynomial (Fin n) ℝ) : map Complex.ofRealHom (laplacian R) =
       ∑ i, pderiv i (pderiv i (map Complex.ofRealHom R)) := by
-    simp [laplacianEuclidean, map_sum, pderiv_map]
+    simp [laplacian_apply, map_sum, pderiv_map]
   have h0 : ∑ i, pderiv i (pderiv i P) = 0 := by
     rw [← laplacian_apply]; exact (mem_harmonicSubmodule_iff.mp hP).2
   rw [← map_reCoeffPolynomial_add P] at h0
@@ -88,12 +89,12 @@ theorem eval_map_ofReal {n : ℕ} (R : MvPolynomial (Fin n) ℝ) (x : Fin n → 
   exact (eval₂_comp_left Complex.ofRealHom (RingHom.id ℝ) x R).symm
 
 /-- A real harmonic homogeneous polynomial of positive degree has zero sphere mean. -/
-theorem integral_sphere_eval_of_isHarmonicHomogeneous {n k : ℕ} (hk : k ≠ 0)
-    {R : MvPolynomial (Fin n) ℝ} (hR : IsHarmonicHomogeneous k R) :
+theorem integral_sphere_eval_ofReal_of_mem_harmonicSubmodule {n k : ℕ} (hk : k ≠ 0)
+    {R : MvPolynomial (Fin n) ℝ} (hR : R ∈ harmonicSubmodule _ ℝ k) :
     ∫ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1, (eval (fun i => u.val i) R : ℂ)
       ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere = 0 := by
-  have h1 : IsHarmonicHomogeneous 0 (1 : MvPolynomial (Fin n) ℝ) :=
-    ⟨isHomogeneous_one _ _, by simp [laplacianEuclidean]⟩
+  have h1 : (1 : MvPolynomial (Fin n) ℝ) ∈ harmonicSubmodule _ ℝ 0 :=
+    mem_harmonicSubmodule_iff.mpr ⟨isHomogeneous_one _ _, by simp [laplacian_apply]⟩
   have h := harmonicHomogeneous_orthogonal hR h1 hk
   rw [sphericalHarmonicInner] at h
   rw [integral_complex_ofReal]
@@ -114,10 +115,10 @@ theorem integral_sphere_eval_of_mem_harmonicSubmodule {n k : ℕ} (hk : k ≠ 0)
   simp only [map_add, smul_eval]
   rw [integral_add (hc _) ((hc _).const_mul _), integral_const_mul]
   simp only [eval_map_ofReal]
-  rw [integral_sphere_eval_of_isHarmonicHomogeneous hk
-      (isHarmonicHomogeneous_reCoeffPolynomial hP),
-    integral_sphere_eval_of_isHarmonicHomogeneous hk
-      (isHarmonicHomogeneous_reCoeffPolynomial hP'), mul_zero, add_zero]
+  rw [integral_sphere_eval_ofReal_of_mem_harmonicSubmodule hk
+      (reCoeffPolynomial_mem_harmonicSubmodule hP),
+    integral_sphere_eval_ofReal_of_mem_harmonicSubmodule hk
+      (reCoeffPolynomial_mem_harmonicSubmodule hP'), mul_zero, add_zero]
 
 /-- Polar coordinates for a radial factor times an angular factor, with unnormalized
 surface measure. No integrability is needed: both sides are Bochner integrals of a product. -/

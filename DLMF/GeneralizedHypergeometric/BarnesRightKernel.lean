@@ -606,8 +606,8 @@ theorem hasBarnesValueLog_of_limit (a b : Multiset ℂ) (w : ℂ) (L : ℝ → �
   have hs : HasSum (fun k : ℕ => generalizedHypergeometricCoeff a b k * z ^ k)
       (generalizedHypergeometric a b z) := by
     rcases h with h | ⟨h, hw⟩
-    · exact generalizedHypergeometric_hasSum_entire h hb z
-    · exact generalizedHypergeometric_hasSum_disk h.le hb (by
+    · exact hasSum_generalizedHypergeometric h hb z
+    · exact hasSum_generalizedHypergeometric_of_norm_lt_one h.le hb (by
         dsimp only [z]
         rw [norm_neg, norm_exp, Real.exp_lt_one_iff]
         exact hw)

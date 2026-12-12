@@ -259,7 +259,7 @@ theorem hasDerivAt_binetIntegral {x : ℝ} (hx : 0 < x) :
 
 /-- `ψ(x) = log x - 1/(2x) - ∫₀^∞ e^{-xt} β(t) dt` (Temme (3.12)). -/
 theorem digamma_eq_log_sub_binetBeta {x : ℝ} (hx : 0 < x) :
-    Gamma.Real.digamma x = Real.log x - 1 / (2 * x) -
+    _root_.Real.digamma x = Real.log x - 1 / (2 * x) -
       ∫ t in Ioi (0 : ℝ), Real.exp (-x * t) * binetBeta t := by
   have hm : -x < 0 := by linarith
   have hsplit : ∫ t in Ioi (0 : ℝ), Real.exp (-x * t) * binetKernel t =
@@ -308,7 +308,8 @@ theorem log_Gamma_binet_exp {x : ℝ} (hx : 0 < x) :
       have := ((((hasDerivAt_id y).sub_const (1 / 2)).mul (Real.hasDerivAt_log hy.ne')).sub
         (hasDerivAt_id y)).add_const ((1 / 2) * Real.log (2 * π))
       exact this.congr_deriv (by deriv_simp)
-    have := ((Gamma.Real.hasDerivAt_log_Gamma hy).sub h2).sub (hasDerivAt_binetIntegral hy)
+    have := ((Real.hasDerivAt_log_Gamma (Real.ne_neg_natCast_of_pos hy)).sub h2).sub
+      (hasDerivAt_binetIntegral hy)
     exact this.congr_deriv (by
       rw [MeasureTheory.integral_neg, digamma_eq_log_sub_binetBeta hy]; ring)
   have hlimG : Tendsto (fun n : ℕ => G n) atTop (𝓝 0) := by

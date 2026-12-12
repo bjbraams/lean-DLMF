@@ -67,7 +67,7 @@ lemma CylinderUniformExpansion.qPolynomial_coeff (s : ℕ) : (CylinderUniformExp
     s).coeff (3*s) =
     (-1)^s * CylinderLiouvilleGreen.limitCoeff s := by
   rw [CylinderUniformExpansion.qPolynomial, CylinderUniformExpansion.barPoly_coeff,
-      CylinderLiouvilleGreen.limitCoeff, pcfOlverU]
+      CylinderLiouvilleGreen.limitCoeff, parabolicCylinderOlverU]
   have : I^s * (-I)^(3*s) = (((-1)^s : ℝ) : ℂ) := by
     have h3 : (-I)^3 = I := by rw [show (-I)^3 = -(I^2*I) by ring, I_sq]; ring
     rw [pow_mul, h3, ← mul_pow, I_mul_I]
@@ -124,7 +124,7 @@ lemma CylinderUniformExpansion.tendsto_sq_div' : Tendsto (fun t : ℝ => (t^2+1)
 `e^{z²/4} z^{a+1/2} A(t) e^{-μ²ξ̄(t)} → μ√2 h(μ)` as `t → ∞`. -/
 lemma CylinderUniformExpansion.tendsto_posNormalization {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t : ℝ => Real.exp ((μ*t*Real.sqrt 2)^2/4) * (μ*t*Real.sqrt 2) ^ (1/2+μ^2/2) *
-      CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t))) atTop
+      CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar t))) atTop
       (𝓝 (μ * Real.sqrt 2 * CylinderLiouvilleGreen.normalizer μ)) := by
   set p : ℝ := 1/2+μ^2/2
   set C₀ : ℝ := p * Real.log μ + p/2 * Real.log 2
@@ -158,7 +158,7 @@ lemma CylinderUniformExpansion.tendsto_posNormalization {μ : ℝ} (hμ : 0 < μ
   rw [Real.rpow_def_of_pos hz, Real.rpow_def_of_pos hy, ← Real.exp_add, ← Real.exp_add,
     ← Real.exp_add]
   congr 1
-  simp only [E, C₀, pcfXiBar]
+  simp only [E, C₀, parabolicCylinderXiBar]
   have e1 : 1 / (1 + r t / t) = t * r t - t^2 := by
     have : r t + t ≠ 0 := by positivity
     field_simp
@@ -176,7 +176,8 @@ lemma CylinderUniformExpansion.tendsto_posNormalization {μ : ℝ} (hμ : 0 < μ
 `U(μ²/2, μ t √2) / (A(t) e^{-μ² ξ̄(t)}) → 1/(μ√2 h(μ))` as `t → ∞`. -/
 lemma CylinderUniformExpansion.tendsto_posU_div {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t : ℝ => parabolicCylinderU (μ^2/2) (μ*t*Real.sqrt 2) /
-      ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ)) atTop
+      ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar t)) : ℝ)
+          : ℂ)) atTop
       (𝓝 (((μ * Real.sqrt 2 * CylinderLiouvilleGreen.normalizer μ)⁻¹ : ℝ) : ℂ)) := by
   set a : ℂ := (μ:ℂ)^2/2
   have hO := parabolicCylinderU_sector_asymptotic a (δ := π/4) (by positivity) 1
@@ -188,7 +189,7 @@ lemma CylinderUniformExpansion.tendsto_posU_div {μ : ℝ} (hμ : 0 < μ) :
       (sector (3*π/4-π/4))
       (𝓝 1) := by
     refine hE.congr fun z => ?_
-    simp [pcfUTerm, pochhammer_zero]
+    simp [parabolicCylinderUTerm, pochhammer_zero]
   have hT := hE'.comp (CylinderLiouvilleGreen.tendsto_sector (α := 3*π/4-π/4)
       (by linarith [Real.pi_pos]) hμ)
   have hR := (Complex.continuous_ofReal.tendsto _).comp
@@ -204,17 +205,20 @@ lemma CylinderUniformExpansion.tendsto_posU_div {μ : ℝ} (hμ : 0 < μ) :
   have hcp : ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(a+1/2) = (((μ*t*Real.sqrt 2)^(1/2+μ^2/2) : ℝ) : ℂ) := by
     rw [Complex.ofReal_cpow hx.le]; congr 1; simp only [a]; push_cast; ring
   have hp : 0 < (μ*t*Real.sqrt 2)^(1/2+μ^2/2) := Real.rpow_pos_of_pos hx _
-  have hA : 0 < CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) :=
+  have hA : 0 < CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar
+      t)) :=
     mul_pos (CylinderUniformExpansion.posAmplitude_pos t) (Real.exp_pos _)
   have hden : ((Real.exp ((μ*t*Real.sqrt 2)^2/4) * (μ*t*Real.sqrt 2)^(1/2+μ^2/2) *
       CylinderUniformExpansion.posAmplitude t *
-      Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ) = cexp (((μ*t*Real.sqrt 2 : ℝ) : ℂ)^2/4) *
+      Real.exp (-(μ^2 * parabolicCylinderXiBar t)) : ℝ) : ℂ) = cexp (((μ*t*Real.sqrt 2 : ℝ) :
+          ℂ)^2/4) *
       ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(a+1/2) *
-      ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ) := by
+      ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar t)) : ℝ)
+          : ℂ) := by
     rw [hcp]; push_cast; ring
   have hp' : ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(a+1/2) ≠ 0 := by rw [hcp]; exact_mod_cast hp.ne'
   have hA' : ((CylinderUniformExpansion.posAmplitude t *
-      Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ) ≠ 0 := by
+      Real.exp (-(μ^2 * parabolicCylinderXiBar t)) : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast hA.ne'
   have he : cexp (((μ*t*Real.sqrt 2 : ℝ) : ℂ)^2/4) ≠ 0 := Complex.exp_ne_zero _
   simp only [Function.comp, Pi.div_apply]
@@ -222,7 +226,8 @@ lemma CylinderUniformExpansion.tendsto_posU_div {μ : ℝ} (hμ : 0 < μ) :
   push_cast; ring
 
 /-- `ξ̄` is odd. -/
-lemma CylinderUniformExpansion.xiBar_neg (s : ℝ) : pcfXiBar (-s) = -pcfXiBar s := by
+lemma CylinderUniformExpansion.xiBar_neg (s : ℝ) : parabolicCylinderXiBar (-s) =
+    -parabolicCylinderXiBar s := by
   have hy : 0 < s^2+1 := by positivity
   set r := Real.sqrt (s^2+1) with hr
   have hr2 : r^2 = s^2+1 := Real.sq_sqrt hy.le
@@ -232,7 +237,7 @@ lemma CylinderUniformExpansion.xiBar_neg (s : ℝ) : pcfXiBar (-s) = -pcfXiBar s
   have hm : 0 < -s + r := by linarith [le_abs_self s]
   have e : -s + r = (s + r)⁻¹ :=
     eq_inv_of_mul_eq_one_right (by nlinarith [hr2])
-  unfold pcfXiBar
+  unfold parabolicCylinderXiBar
   rw [neg_sq, ← hr, e, Real.log_inv]; ring
 
 /-- `A` is even. -/
@@ -240,7 +245,7 @@ lemma CylinderUniformExpansion.posAmplitude_neg (s : ℝ) : CylinderUniformExpan
     = CylinderUniformExpansion.posAmplitude s := by simp [CylinderUniformExpansion.posAmplitude]
 
 /-- `ξ̄(t) → ∞`. -/
-lemma CylinderUniformExpansion.tendsto_xiBar : Tendsto pcfXiBar atTop atTop := by
+lemma CylinderUniformExpansion.tendsto_xiBar : Tendsto parabolicCylinderXiBar atTop atTop := by
   refine tendsto_atTop_mono' _ ?_ ((tendsto_pow_atTop two_ne_zero).atTop_div_const
     (by norm_num : (0:ℝ) < 2))
   filter_upwards [eventually_ge_atTop 0] with s hs
@@ -252,14 +257,15 @@ lemma CylinderUniformExpansion.tendsto_xiBar : Tendsto pcfXiBar atTop atTop := b
     have : 1 ≤ Real.sqrt (s^2+1) := by
       have := Real.sqrt_le_sqrt (show (1:ℝ) ≤ s^2+1 by nlinarith); rwa [Real.sqrt_one] at this
     linarith
-  unfold pcfXiBar
+  unfold parabolicCylinderXiBar
   nlinarith
 
 /-- With `z = μ s √2`, `a = μ²/2`: `e^{-z²/4} z^{1/2-a} A(s) e^{μ²ξ̄(s)} → 1/h(μ)` as `s → ∞`. -/
 lemma CylinderUniformExpansion.tendsto_posNormalizationV {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t : ℝ => Real.exp (-((μ*t*Real.sqrt 2)^2/4)) * (μ*t*Real.sqrt 2) ^ (1/2-μ^2/2) *
       CylinderUniformExpansion.posAmplitude t *
-          Real.exp (μ^2 * pcfXiBar t)) atTop (𝓝 (CylinderLiouvilleGreen.normalizer μ)⁻¹) := by
+          Real.exp (μ^2 * parabolicCylinderXiBar t)) atTop (𝓝 (CylinderLiouvilleGreen.normalizer
+              μ)⁻¹) := by
   set p : ℝ := 1/2-μ^2/2
   set C₀ : ℝ := p * Real.log μ + p/2 * Real.log 2
   set r : ℝ → ℝ := fun t => Real.sqrt (t^2+1)
@@ -292,7 +298,7 @@ lemma CylinderUniformExpansion.tendsto_posNormalizationV {μ : ℝ} (hμ : 0 < �
   rw [Real.rpow_def_of_pos hz, Real.rpow_def_of_pos hy, ← Real.exp_add, ← Real.exp_add,
     ← Real.exp_add]
   congr 1
-  simp only [E, C₀, pcfXiBar]
+  simp only [E, C₀, parabolicCylinderXiBar]
   have e1 : 1 / (1 + r t / t) = t * r t - t^2 := by
     have : r t + t ≠ 0 := by positivity
     field_simp
@@ -309,7 +315,8 @@ lemma CylinderUniformExpansion.tendsto_posNormalizationV {μ : ℝ} (hμ : 0 < �
 /-- `V(μ²/2, μ s √2) / (A(s) e^{μ²ξ̄(s)}) → h(μ)/√(π/2)` as `s → ∞` (from DLMF 12.9.2). -/
 lemma CylinderUniformExpansion.tendsto_posV_div {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t : ℝ => parabolicCylinderV (μ^2/2) (μ*t*Real.sqrt 2) /
-      ((CylinderUniformExpansion.posAmplitude t * Real.exp (μ^2 * pcfXiBar t)) : ℝ)) atTop
+      ((CylinderUniformExpansion.posAmplitude t * Real.exp (μ^2 * parabolicCylinderXiBar t)) : ℝ))
+          atTop
       (𝓝 ((CylinderLiouvilleGreen.normalizer μ / Real.sqrt (π/2) : ℝ) : ℂ)) := by
   set a : ℂ := (μ:ℂ)^2/2
   have hO := parabolicCylinderV_sector_asymptotic a (δ := π/8) (by positivity)
@@ -322,7 +329,7 @@ lemma CylinderUniformExpansion.tendsto_posV_div {μ : ℝ} (hμ : 0 < μ) :
       parabolicCylinderV a z)
       (sector (π/4-π/8)) (𝓝 1) := by
     refine hE.congr fun z => ?_
-    simp [pcfVTerm, pochhammer_zero]
+    simp [parabolicCylinderVTerm, pochhammer_zero]
   have hT := hE'.comp (CylinderLiouvilleGreen.tendsto_sector (α := π/4-π/8)
       (by linarith [Real.pi_pos]) hμ)
   have hR := (Complex.continuous_ofReal.tendsto _).comp
@@ -341,14 +348,16 @@ lemma CylinderUniformExpansion.tendsto_posV_div {μ : ℝ} (hμ : 0 < μ) :
   have hcp : ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(-a+1/2) = (((μ*t*Real.sqrt 2)^(1/2-μ^2/2) : ℝ) : ℂ) := by
     rw [Complex.ofReal_cpow hx.le]; congr 1; simp only [a]; push_cast; ring
   have hp : 0 < (μ*t*Real.sqrt 2)^(1/2-μ^2/2) := Real.rpow_pos_of_pos hx _
-  have hA : 0 < CylinderUniformExpansion.posAmplitude t * Real.exp (μ^2 * pcfXiBar t) :=
+  have hA : 0 < CylinderUniformExpansion.posAmplitude t * Real.exp (μ^2 * parabolicCylinderXiBar t)
+      :=
     mul_pos (CylinderUniformExpansion.posAmplitude_pos t) (Real.exp_pos _)
   have hden : ((Real.sqrt (π/2) * (Real.exp (-((μ*t*Real.sqrt 2)^2/4)) *
       (μ*t*Real.sqrt 2)^(1/2-μ^2/2) * CylinderUniformExpansion.posAmplitude t *
-          Real.exp (μ^2 * pcfXiBar t)) : ℝ) : ℂ) =
+          Real.exp (μ^2 * parabolicCylinderXiBar t)) : ℝ) : ℂ) =
       (Real.sqrt (π/2):ℂ) * cexp (-((μ*t*Real.sqrt 2 : ℝ) : ℂ)^2/4) *
       ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(-a+1/2) *
-      ((CylinderUniformExpansion.posAmplitude t * Real.exp (μ^2 * pcfXiBar t) : ℝ) : ℂ) := by
+      ((CylinderUniformExpansion.posAmplitude t * Real.exp (μ^2 * parabolicCylinderXiBar t) : ℝ) :
+          ℂ) := by
     rw [hcp]; push_cast; ring_nf
   have hp' : ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(-a+1/2) ≠ 0 := by rw [hcp]; exact_mod_cast hp.ne'
   have he : cexp (-((μ*t*Real.sqrt 2 : ℝ) : ℂ)^2/4) ≠ 0 := Complex.exp_ne_zero _
@@ -361,14 +370,16 @@ lemma CylinderUniformExpansion.tendsto_posV_div {μ : ℝ} (hμ : 0 < μ) :
 `U / (A e^{-μ²ξ̄}) → √(2π) h(μ)/Γ(1/2+μ²/2)` as `t → -∞`. -/
 lemma CylinderUniformExpansion.tendsto_posU_div_atBot {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t : ℝ => parabolicCylinderU (μ^2/2) (μ*t*Real.sqrt 2) /
-      ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ)) atBot
+      ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar t)) : ℝ)
+          : ℂ)) atBot
       (𝓝 (((Real.sqrt (2*π) * CylinderLiouvilleGreen.normalizer μ : ℝ) : ℂ) /
           Gamma (1/2 + (μ:ℂ)^2/2))) := by
   set a : ℂ := (μ:ℂ)^2/2 with ha
   have hU := CylinderUniformExpansion.tendsto_posU_div hμ
   have hV := CylinderUniformExpansion.tendsto_posV_div hμ
-  have he : Tendsto (fun s => ((Real.exp (-(2*μ^2 * pcfXiBar s)) : ℝ) : ℂ)) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun s => -(2*μ^2 * pcfXiBar s)) atTop atBot :=
+  have he : Tendsto (fun s => ((Real.exp (-(2*μ^2 * parabolicCylinderXiBar s)) : ℝ) : ℂ)) atTop (𝓝
+      0) := by
+    have h1 : Tendsto (fun s => -(2*μ^2 * parabolicCylinderXiBar s)) atTop atBot :=
       tendsto_neg_atTop_atBot.comp
           (CylinderUniformExpansion.tendsto_xiBar.const_mul_atTop (by positivity))
     have h2 := (Real.tendsto_exp_atBot.comp h1).ofReal
@@ -391,26 +402,30 @@ lemma CylinderUniformExpansion.tendsto_posU_div_atBot {μ : ℝ} (hμ : 0 < μ) 
     field_simp
   rw [hval] at hsum
   have key : Tendsto (fun s : ℝ => parabolicCylinderU a (-((μ*s*Real.sqrt 2 : ℝ) : ℂ)) /
-      ((CylinderUniformExpansion.posAmplitude s * Real.exp (μ^2 * pcfXiBar s) : ℝ) : ℂ)) atTop
+      ((CylinderUniformExpansion.posAmplitude s * Real.exp (μ^2 * parabolicCylinderXiBar s) : ℝ) :
+          ℂ)) atTop
       (𝓝 (((Real.sqrt (2*π) * CylinderLiouvilleGreen.normalizer μ : ℝ) : ℂ) /
           Gamma (1/2 + (μ:ℂ)^2/2))) := by
     refine hsum.congr' (Eventually.of_forall fun s => ?_)
     have hA1 : ((CylinderUniformExpansion.posAmplitude s *
-        Real.exp (μ^2 * pcfXiBar s) : ℝ) : ℂ) ≠ 0 := by
+        Real.exp (μ^2 * parabolicCylinderXiBar s) : ℝ) : ℂ) ≠ 0 := by
       exact_mod_cast (mul_pos (CylinderUniformExpansion.posAmplitude_pos s) (Real.exp_pos _)).ne'
     have hA2 : ((CylinderUniformExpansion.posAmplitude s *
-        Real.exp (-(μ^2 * pcfXiBar s)) : ℝ) : ℂ) ≠ 0 := by
+        Real.exp (-(μ^2 * parabolicCylinderXiBar s)) : ℝ) : ℂ) ≠ 0 := by
       exact_mod_cast (mul_pos (CylinderUniformExpansion.posAmplitude_pos s) (Real.exp_pos _)).ne'
     beta_reduce
     rw [parabolicCylinderU_neg_eq]
     have hx : ((μ*s*Real.sqrt 2 : ℝ) : ℂ) = (μ:ℂ) * s * Real.sqrt 2 := by push_cast; ring
     rw [hx]
-    have hexp : Real.exp (-(2*μ^2 * pcfXiBar s)) =
-        Real.exp (-(μ^2 * pcfXiBar s)) / Real.exp (μ^2 * pcfXiBar s) := by
+    have hexp : Real.exp (-(2*μ^2 * parabolicCylinderXiBar s)) =
+        Real.exp (-(μ^2 * parabolicCylinderXiBar s)) / Real.exp (μ^2 * parabolicCylinderXiBar s) :=
+            by
       rw [← Real.exp_sub]; ring_nf
     rw [hexp]
-    have h1 : (Real.exp (μ^2 * pcfXiBar s) : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos _).ne'
-    have h2 : (Real.exp (-(μ^2 * pcfXiBar s)) : ℂ) ≠ 0 := by exact_mod_cast (Real.exp_pos _).ne'
+    have h1 : (Real.exp (μ^2 * parabolicCylinderXiBar s) : ℂ) ≠ 0 :=
+        by exact_mod_cast (Real.exp_pos _).ne'
+    have h2 : (Real.exp (-(μ^2 * parabolicCylinderXiBar s)) : ℂ) ≠ 0 :=
+        by exact_mod_cast (Real.exp_pos _).ne'
     have h3 : (CylinderUniformExpansion.posAmplitude s : ℂ) ≠ 0 := by
         exact_mod_cast (CylinderUniformExpansion.posAmplitude_pos s).ne'
     push_cast
@@ -443,14 +458,14 @@ lemma CylinderUniformExpansion.pos_core {N : ℕ} (hN : 1 ≤ N) : ∃ C μ₀ :
           (((μ * Real.sqrt 2 * CylinderLiouvilleGreen.normalizer μ)⁻¹ : ℝ) : ℂ) /
         (CylinderUniformExpansion.truncSeries (fun s _ => CylinderUniformExpansion.barLimitCoeff s)
             N (μ^2) 0 : ℂ) *
-        ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) *
+        ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar t)) *
             (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.posCoeff N (μ^2) t
                 + e) : ℝ) : ℂ) ∧
       (μ:ℂ) * Real.sqrt 2 * parabolicCylinderUDeriv (μ^2/2) (μ*t*Real.sqrt 2) =
         (((μ * Real.sqrt 2 * CylinderLiouvilleGreen.normalizer μ)⁻¹ : ℝ) : ℂ) /
         (CylinderUniformExpansion.truncSeries (fun s _ => CylinderUniformExpansion.barLimitCoeff s)
             N (μ^2) 0 : ℂ) *
-        ((Real.exp (-(μ^2 * pcfXiBar t)) *
+        ((Real.exp (-(μ^2 * parabolicCylinderXiBar t)) *
             ((CylinderUniformExpansion.posAmplitudeDeriv t - μ^2 *
             (CylinderUniformExpansion.posAmplitude t)⁻¹) *
           (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.posCoeff N (μ^2) t + e) +
@@ -485,7 +500,7 @@ lemma CylinderUniformExpansion.pos_core {N : ℕ} (hN : 1 ≤ N) : ∃ C μ₀ :
   have hcore : ∀ b : ℝ, _ := fun b =>
       CylinderUniformExpansion.core (b := b) (A := CylinderUniformExpansion.posAmplitude)
       (A1 := CylinderUniformExpansion.posAmplitudeDeriv)
-    (A2 := CylinderUniformExpansion.posAmplitudeDeriv2) (ξ := pcfXiBar)
+    (A2 := CylinderUniformExpansion.posAmplitudeDeriv2) (ξ := parabolicCylinderXiBar)
         (fun t _ => CylinderUniformExpansion.posAmplitude_pos t)
     (fun t _ => CylinderUniformExpansion.hasDerivAt_posAmplitude t)
         (fun t _ => CylinderUniformExpansion.hasDerivAt_posAmplitudeDeriv t)
@@ -510,10 +525,11 @@ lemma CylinderUniformExpansion.pos_core {N : ℕ} (hN : 1 ≤ N) : ∃ C μ₀ :
     (fun s _ t _ => CylinderUniformExpansion.hasDerivAt_posCoeffDeriv s t)
     (fun s _ => (CylinderUniformExpansion.continuous_posCoeffDeriv2 s).continuousOn)
     (fun t => by simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.qPolynomial,
-                   CylinderUniformExpansion.barPoly, pcfOlverU, pcfOlverPair])
+                   CylinderUniformExpansion.barPoly, parabolicCylinderOlverU,
+                       parabolicCylinderOlverPair])
     (fun t _ => by simp [CylinderUniformExpansion.posCoeffDeriv,
       CylinderUniformExpansion.rPolynomial,
-                     CylinderUniformExpansion.barPoly, pcfOlverPair])
+                     CylinderUniformExpansion.barPoly, parabolicCylinderOlverPair])
     (fun s _ t _ => CylinderUniformExpansion.P_recursion s t)
     (fun c _ => (CylinderUniformExpansion.integrable_of_le hcPad hKd).integrableOn)
     (fun t _ => CylinderUniformExpansion.tail_le hcPad hKd t) (K := K)
@@ -534,7 +550,7 @@ lemma CylinderUniformExpansion.pos_core {N : ℕ} (hN : 1 ≤ N) : ∃ C μ₀ :
   have hser := CylinderUniformExpansion.abs_sum_sub_one_le hN
       (f := fun s => CylinderUniformExpansion.posCoeff s t)
     (by simp [CylinderUniformExpansion.posCoeff, CylinderUniformExpansion.qPolynomial,
-          CylinderUniformExpansion.barPoly, pcfOlverU, pcfOlverPair])
+          CylinderUniformExpansion.barPoly, parabolicCylinderOlverU, parabolicCylinderOlverPair])
     (fun s _ => CylinderUniformExpansion.abs_posCoeff_le s t) hu1
   refine hser.trans ?_
   rw [div_le_iff₀ (by positivity)]

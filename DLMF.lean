@@ -24,8 +24,6 @@ public import DLMF.IncompleteGamma
 public import DLMF.Airy
 public import DLMF.AlgebraicAnalytic
 public import DLMF.AsymptoticApproximations
-public import DLMF.Bailey
-public import DLMF.BaileyLemma
 public import DLMF.BernoulliEuler
 public import DLMF.Bessel
 public import DLMF.CoalescingSaddles
@@ -45,7 +43,6 @@ public import DLMF.MatrixArgument
 public import DLMF.NumberTheory
 public import DLMF.OrthogonalPolynomials
 public import DLMF.Painleve
-public import DLMF.Partitions
 public import DLMF.Polylog
 public import DLMF.QSeries
 public import DLMF.Selberg

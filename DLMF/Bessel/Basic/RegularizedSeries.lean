@@ -54,10 +54,11 @@ theorem besselJ_eq_regularized (ν z : ℂ) :
   rw [besselJ, Multiset.empty_eq_zero, div_pow]
   norm_num
 
-/-- The coefficients of the regularized `₀F₁(; c; w)` are `1/(n! Γ(c + n))`. -/
+/-- The coefficients of the regularized `₀F₁(; c; w)` are `1/(n! Γ(c + n))`: TauCeti's
+`Complex.regularizedHGFunCoeff_zero_singleton`. -/
 theorem regularizedHGFunCoeff_empty (c : ℂ) (n : ℕ) :
-    regularizedHGFunCoeff (∅ : Multiset ℂ) {c} n = 1 / (n ! * Gamma (c + n)) := by
-  simp [regularizedHGFunCoeff]
+    regularizedHGFunCoeff (∅ : Multiset ℂ) {c} n = 1 / (n ! * Gamma (c + n)) :=
+  (Complex.regularizedHGFunCoeff_zero_singleton c n).trans (one_div _).symm
 
 /-- The regularized `₀F₁` series is entire, including nonpositive integer parameters. -/
 theorem hasFPowerSeriesOnBall_regularized0F1 (c : ℂ) :
@@ -114,27 +115,13 @@ theorem hasDerivAt_regularized0F1 (c w : ℂ) :
   rw [← deriv_regularized0F1]
   exact (analyticAt_regularized0F1 c w).differentiableAt.hasDerivAt
 
-/-- A contiguous relation valid even at the exceptional integer parameters. -/
+/-- A contiguous relation valid even at the exceptional integer parameters: Mathlib's
+`Complex.regularizedHGFun_zero_singleton_eq_mul_add_mul`. -/
 theorem regularized0F1_contiguous (c w : ℂ) :
     regularizedHGFun (∅ : Multiset ℂ) {c} w =
       c * regularizedHGFun ∅ {c + 1} w + w * regularizedHGFun ∅ {c + 1 + 1} w := by
-  have hf := hasFPowerSeriesOnBall_regularized0F1 (c + 1)
-  have hs := ((hf.hasSum_mul_pow (z := w) (by simp)).mul_left c).add
-    (hf.hasSum_z_mul_deriv (z := w) (by simp))
-  have he (n : ℕ) : regularizedHGFunCoeff ∅ {c} n =
-      (c + n) * regularizedHGFunCoeff ∅ {c + 1} n := by
-    simp only [regularizedHGFunCoeff_empty, one_div, mul_inv_rev]
-    rw [one_div_Gamma_eq_self_mul_one_div_Gamma_add_one (c + n),
-      show c + n + 1 = c + 1 + n by ring]
-    ring
-  have ht : HasSum (fun n => regularizedHGFunCoeff ∅ {c} n * w ^ n)
-      (c * regularizedHGFun ∅ {c + 1} w + w * deriv (regularizedHGFun ∅ {c + 1}) w) := by
-    convert! hs using 1
-    funext n
-    rw [he]
-    ring
-  rw [deriv_regularized0F1] at ht
-  exact (hasSum_regularized0F1 c w).unique ht
+  rw [add_assoc, one_add_one_eq_two]
+  exact Complex.regularizedHGFun_zero_singleton_eq_mul_add_mul c w
 
 /-- The differential equation for regularized `₀F₁`. -/
 theorem regularized0F1_ode (c w : ℂ) :
@@ -153,12 +140,13 @@ theorem regularized0F1_eq_tsum (c w : ℂ) :
   congr 1; funext n
   rw [regularizedHGFunCoeff_empty]; field_simp
 
-/-- Summability of the indicated series: `Summable fun n : ℕ => w ^ n / n ! * (Gamma (c + n))⁻¹`. -/
+/-- The series `∑ wⁿ / (n! Γ(c + n))` of `₀F̃₁(; c; w)` is summable: Mathlib's
+`Complex.summable_pow_mul_regularizedHGFunCoeff_zero`. -/
 theorem summable_regularized0F1_term (c w : ℂ) :
-    Summable fun n : ℕ => w ^ n / n ! * (Gamma (c + n))⁻¹ := by
-  have h := hasSum_regularized0F1 c w
-  refine h.summable.congr fun n => ?_
-  rw [regularizedHGFunCoeff_empty]; field_simp
+    Summable fun n : ℕ => w ^ n / n ! * (Gamma (c + n))⁻¹ :=
+  (Complex.summable_pow_mul_regularizedHGFunCoeff_zero (b := {c}) w).congr fun n => by
+    rw [Complex.regularizedHGFunCoeff_zero_singleton, mul_inv]
+    ring
 
 /-- `₀F̃₁(c; ·)` with real parameter commutes with complex conjugation. -/
 theorem regularized0F1_conj (c : ℝ) (w : ℂ) :

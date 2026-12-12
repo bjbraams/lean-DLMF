@@ -345,7 +345,7 @@ theorem weberE_one_order (z : ℂ) :
 @[dlmf 11.10.E27]
 theorem angerJ_order_deriv_zero (z : ℂ) :
     HasDerivAt (fun ν => angerJ ν z) (π / 2 * struveH 0 z) 0 := by
-  convert angerJ_hasDerivAt_order 0 z using 1
+  convert hasDerivAt_angerJ_order 0 z using 1
   have hE := weberE_zero_order z
   simp only [weberE, zero_mul, zero_sub, sin_neg] at hE
   rw [intervalIntegral.integral_neg] at hE
@@ -356,8 +356,8 @@ theorem angerJ_order_deriv_zero (z : ℂ) :
       π * (∫ x in (0:ℝ)..π, sin (z * Real.sin x)) -
         ∫ x in (0:ℝ)..π, -(sin (0 * (x:ℂ) - z * Real.sin x) * x) := by
     rw [← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_sub (intervalIntegrable_zero_pi _ (by fun_prop))
-        (intervalIntegrable_zero_pi _ (by fun_prop))]
+      ← intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+        (Continuous.intervalIntegrable (by fun_prop) _ _)]
     apply intervalIntegral.integral_congr
     intro θ _
     simp only [zero_mul, zero_sub, sin_neg]
@@ -366,7 +366,7 @@ theorem angerJ_order_deriv_zero (z : ℂ) :
   have hI : (∫ x in (0:ℝ)..π, -(sin (0 * (x:ℂ) - z * Real.sin x) * x)) =
       π * (∫ x in (0:ℝ)..π, sin (z * Real.sin x)) / 2 := by linear_combination -this / 2
   rw [hI]
-  have hπ := pi_complex_ne_zero
+  have hπ := (Complex.ofReal_ne_zero.2 Real.pi_ne_zero)
   have hH : struveH 0 z = 1 / π*∫ x in (0:ℝ)..π, sin (z * Real.sin x) := by
     linear_combination hE
   rw [hH]
@@ -385,8 +385,8 @@ theorem weberE_order_deriv_zero (z : ℂ) :
   have hsplit : (∫ x in (0:ℝ)..π, cos (0 * ((π - x:ℝ):ℂ) - z * Real.sin x) * ((π - x:ℝ):ℂ)) =
       π*(∫ x in (0:ℝ)..π, cos (z*sin x)) - ∫ x in (0:ℝ)..π, cos (0*(x:ℂ)-z*Real.sin x)*x := by
     rw [← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_sub (intervalIntegrable_zero_pi _ (by fun_prop))
-          (intervalIntegrable_zero_pi _ (by fun_prop))]
+      ← intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+          (Continuous.intervalIntegrable (by fun_prop) _ _)]
     apply intervalIntegral.integral_congr
     intro θ _
     simp only
@@ -396,7 +396,7 @@ theorem weberE_order_deriv_zero (z : ℂ) :
   have hI : (∫ x in (0:ℝ)..π, cos (0 * (x:ℂ) - z * Real.sin x) * x) =
       π * (∫ x in (0:ℝ)..π, cos (z * sin x)) / 2 := by linear_combination -this / 2
   rw [hJ, hI]
-  have hπ := pi_complex_ne_zero
+  have hπ := (Complex.ofReal_ne_zero.2 Real.pi_ne_zero)
   field_simp
 
 /-- Folding `[0, π]` about `π/2`: `∫₀^π f = ∫₀^{π/2} (f(π/2+ψ) + f(π/2-ψ)) dψ`. -/

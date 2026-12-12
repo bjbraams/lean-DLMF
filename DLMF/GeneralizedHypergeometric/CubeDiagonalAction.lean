@@ -24,7 +24,7 @@ an unoriented body diagonal is the pair of its antipodal vertices.
   the four unoriented body diagonals, rather than merely an abstract isomorphism
 * `nonempty_cubeRotations_mulEquiv_perm_four`
 * `card_cubeRotations`: The cube rotation group has order 24, Rao–Lakshminarayanan (3.6)–(3.7),
-  RL-3.01: it is isomorphic to `S₄`
+  Rao–Lakshminarayanan §3: it is isomorphic to `S₄`
 -/
 
 public noncomputable section
@@ -248,7 +248,7 @@ theorem nonempty_cubeRotations_mulEquiv_perm_four :
     Nonempty (cubeRotations ≃* Perm (Fin 4)) :=
   ⟨exists_cubeBodyDiagonal_mulEquiv.choose⟩
 
-/-- The cube rotation group has order 24, Rao–Lakshminarayanan (3.6)–(3.7), RL-3.01: it is
+/-- The cube rotation group has order 24, Rao–Lakshminarayanan (3.6)–(3.7): it is
 isomorphic to `S₄`. -/
 theorem card_cubeRotations : Nat.card cubeRotations = 24 := by
   obtain ⟨ρ⟩ := nonempty_cubeRotations_mulEquiv_perm_four

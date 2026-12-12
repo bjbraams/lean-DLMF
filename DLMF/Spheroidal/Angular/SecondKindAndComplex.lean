@@ -359,7 +359,7 @@ theorem spheroidalQs_gamma_zero {n m : ℕ} (hmn : m ≤ n) {x : ℝ} (hx : x �
     · rw [hdQ y hy, hdP y hy, hf₀I y hy, spheroidalPs_gamma_zero_eq_re hmn hy,
           spheroidalA_gamma_zero hmn,
         spheroidalANeg_gamma_zero hmn, mul_one, mul_one]
-      have hW := ferrers_wronskian_4 (n : ℂ) (m : ℂ) hreg hy
+      have hW := wronskian_ferrersP_ferrersQ (n : ℂ) (m : ℂ) hreg hy
       unfold ODE.wronskian at hW
       have hG1 : Complex.Gamma ((n : ℂ) + m + 1) = ((n + m).factorial : ℂ) := by
         rw [← Complex.Gamma_nat_eq_factorial]; push_cast; ring_nf

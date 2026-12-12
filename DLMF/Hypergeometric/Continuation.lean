@@ -354,7 +354,7 @@ theorem tendsto_ordinaryHypergeometric_nhdsWithin_one {a b c : ℂ}
   rw [show c - (c - a) - (c - b) = a + b - c by ring, sub_sub_cancel, sub_sub_cancel,
     ordinaryHypergeometric_one_eq_tsum] at hG
   have hs : Summable (gaussHypergeometricCoeff (c - a) (c - b) c) := by
-    simpa using ordinaryHypergeometric_summable_of_mem_sphere (z := 1) (by simp) h'
+    simpa using summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (z := 1) (by simp) h'
   have habel := Complex.tendsto_tsum_powerSeries_nhdsWithin_lt hs.hasSum.tendsto_sum_nat
   rw [tendsto_map'_iff, hG] at habel
   rw [show Gamma (a + b - c) * Gamma c = Gamma c * Gamma (a + b - c) by ring]

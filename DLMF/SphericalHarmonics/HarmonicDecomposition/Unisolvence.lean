@@ -31,14 +31,14 @@ namespace DLMF.SphericalHarmonics
 harmonic polynomial, at every point and in every dimension. Stronger than Andrews–Askey–Roy,
 *Special Functions*, §9.5, which assumes `n ≥ 2` and `x` on the unit sphere. -/
 theorem spherical_laplacian_eigenvalue' {n k : ℕ} {P : MvPolynomial (Fin n) ℝ}
-    (hP : IsHarmonicHomogeneous k P) (x : Fin n → ℝ) :
+    (hP : P ∈ harmonicSubmodule _ ℝ k) (x : Fin n → ℝ) :
     (∑ i, eval x (pderiv i (pderiv i P))) -
         (∑ i, ∑ j, x i * x j * eval x (pderiv i (pderiv j P))) -
         (n - 1 : ℝ) * (∑ i, x i * eval x (pderiv i P)) =
       -(k : ℝ) * (k + n - 2) * eval x P := by
-  obtain ⟨hhom, hlap⟩ := hP
+  obtain ⟨hhom, hlap⟩ := mem_harmonicSubmodule_iff.mp hP
   have hL : ∑ i, eval x (pderiv i (pderiv i P)) = 0 := by
-    simpa [laplacianEuclidean, map_sum] using congrArg (eval x) hlap
+    simpa [laplacian_apply, map_sum] using congrArg (eval x) hlap
   have hE := IsHomogeneous.sum_mul_eval_pderiv hhom x
   have hD : ∑ i, ∑ j, x i * x j * eval x (pderiv i (pderiv j P)) =
       ((k - 1 : ℕ) : ℝ) * (k * eval x P) := by
@@ -59,7 +59,7 @@ theorem spherical_laplacian_eigenvalue' {n k : ℕ} {P : MvPolynomial (Fin n) �
 harmonic polynomial. Andrews–Askey–Roy, *Special Functions*, §9.5.
 The expression is the tangential Laplacian on the unit sphere. -/
 theorem spherical_laplacian_eigenvalue {n k : ℕ} (_hn : 2 ≤ n) {P : MvPolynomial (Fin n) ℝ}
-    (hP : IsHarmonicHomogeneous k P) (x : Fin n → ℝ) (_hx : ∑ i, x i ^ 2 = 1) :
+    (hP : P ∈ harmonicSubmodule _ ℝ k) (x : Fin n → ℝ) (_hx : ∑ i, x i ^ 2 = 1) :
     (∑ i, eval x (pderiv i (pderiv i P))) -
         (∑ i, ∑ j, x i * x j * eval x (pderiv i (pderiv j P))) -
         (n - 1 : ℝ) * (∑ i, x i * eval x (pderiv i P)) =
@@ -109,7 +109,7 @@ theorem exists_unisolvent_sphere_points {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
     simp [φ]
   have hsep (P : V) (hP : ∀ x, φ x P = 0) : P = 0 := by
     have hhom : P.val.IsHomogeneous k :=
-      (isHarmonicHomogeneous_iff_mem_harmonicSubmodule.mpr P.2).1
+      (mem_harmonicSubmodule_iff.mp P.2).1
     exact Subtype.ext (eq_zero_of_eval_sphere_eq_zero hn hhom fun x => by
       rw [← hφ]; exact hP x)
   have hspan : Submodule.span ℝ (Set.range φ) = ⊤ := by

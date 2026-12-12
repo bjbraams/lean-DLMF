@@ -65,7 +65,8 @@ variable {k : ℝ}
 
 /-- 29.14.1–29.14.10, orthogonality: for each type `t`, the products `lameProduct t n m` and
 `lameProduct t n' m'` (`m ≤ n`, `m' ≤ n'`, `(n, m) ≠ (n', m')`) are orthogonal for the inner
-product 29.14.2 on `[0, K] × [0, K']`. Proved by Green's identity on the two segments. -/
+product 29.14.2 on `[0, K] × [0, K']`. This follows from Green's identity on the two
+segments. -/
 @[dlmf 29.14.E1, dlmf 29.14.E2, dlmf 29.14.E3, dlmf 29.14.E4, dlmf 29.14.E5, dlmf 29.14.E6,
   dlmf 29.14.E7, dlmf 29.14.E8, dlmf 29.14.E9, dlmf 29.14.E10]
 theorem lameProduct_orthogonal (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType)
@@ -522,8 +523,8 @@ theorem lameProduct_complete (hk0 : 0 < k) (hk1 : k < 1) (t : LamePolynomialType
   exact (hg₀.of_subset_closure hg continuousOn_const hUB hclosure.ge) hbox
 
 /-- 29.14.11, orthogonality: the eight systems together are orthogonal for the inner product
-on `[0, 4K] × [0, 2K']`. Proved: if the two products have different parities about `0` or
-about `K` the real integrals vanish by symmetry; otherwise Green's identity applies as for a
+on `[0, 4K] × [0, 2K']`. If the two products have different parities about `0` or about
+`K`, the real integrals vanish by symmetry; otherwise Green's identity applies as for a
 single type (the boundary Wronskians at `0, 4K` and `K, K + 2iK'` vanish by the parities and
 periods of Table 29.12.1), and distinct members have distinct pairs `(h, ν(ν+1))`, since equal
 orders and parities force equal types. -/

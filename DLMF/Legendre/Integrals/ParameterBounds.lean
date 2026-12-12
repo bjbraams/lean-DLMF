@@ -31,7 +31,7 @@ names live in the namespace `UniformBound`.
   parameter-uniform bounds.
 * `UniformBound.tendsto_PP`, `UniformBound.tendsto_sq`, `UniformBound.tendsto_integral`: dominated
   convergence on `(-1, 1)`.
-* `ferrers_product_integral_10`: DLMF 14.17.10.
+* `integral_ferrersP_mul_ferrersP`: DLMF 14.17.10.
 -/
 
 public noncomputable section
@@ -532,7 +532,7 @@ theorem UniformBound.tendsto_integral {F : ℂ → ℝ → ℂ} {f : ℝ → ℂ
 /-- DLMF 14.17.10: for `λ ≠ ν`, `λ ≠ -ν-1` and `ν, λ ∉ {-1,-2,…}`, `∫_{-1}^{1} 𝖯_ν(x) 𝖯_λ(x) dx =
 2(2 sin(νπ) sin(λπ)(ψ(ν+1) - ψ(λ+1)) + π sin((λ-ν)π))/(π² (λ-ν)(λ+ν+1))`. -/
 @[dlmf 14.17.E10]
-theorem ferrers_product_integral_10 (ν : ℂ) (lam : ℂ) (h0 : lam ≠ ν) (h1 : lam ≠ -ν-1)
+theorem integral_ferrersP_mul_ferrersP (ν : ℂ) (lam : ℂ) (h0 : lam ≠ ν) (h1 : lam ≠ -ν-1)
     (hν : LegendreQRegular ν 0) (hlam : LegendreQRegular lam 0) :
     (∫ x : ℝ in -1..1, ferrersP ν 0 x*ferrersP lam 0 x)=2*(2*sin (ν*π)*sin
         (lam*π)*(digamma (ν+1)-digamma (lam+1))+π*sin ((lam-ν)*π))/(π^2*(lam-ν)*(lam+ν+1)) := by

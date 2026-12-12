@@ -221,7 +221,7 @@ theorem arcsinh_upper_cut {y : ℝ} (hy : 1≤y) :
   have hw : -((I*(y:ℂ))^2+1) = ((y^2-1:ℝ):ℂ) := by
     push_cast; linear_combination -(y:ℂ)^2*(by simp : (I:ℂ)^2 = -1)
   have hsq : Complex.sqrt (-((I*(y:ℂ))^2+1)) = r := by
-      rw [hw, Hyperbolic.sqrt_ofReal _ (by nlinarith)]
+      rw [hw, Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr (by nlinarith)), Complex.ofReal_re]
   have hinv : y - r = (r+y)⁻¹ := eq_inv_of_mul_eq_one_left (by linear_combination -hr2)
   have hz : ∀ {l : Filter ℝ}, l ≤ 𝓝 0 →
       Tendsto (fun ε : ℝ => ((ε:ℂ)+I*y)^2+1) l (𝓝 ((I*(y:ℂ))^2+1)) := fun hl =>
@@ -266,7 +266,7 @@ theorem arcsinh_lower_cut {y : ℝ} (hy : y≤ -1) :
   have hw : -((I*(y:ℂ))^2+1) = ((y^2-1:ℝ):ℂ) := by
     push_cast; linear_combination -(y:ℂ)^2*(by simp : (I:ℂ)^2 = -1)
   have hsq : Complex.sqrt (-((I*(y:ℂ))^2+1)) = r := by
-      rw [hw, Hyperbolic.sqrt_ofReal _ (by nlinarith)]
+      rw [hw, Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr (by nlinarith)), Complex.ofReal_re]
   have hinv : -y - r = (r-y)⁻¹ := eq_inv_of_mul_eq_one_left (by linear_combination -hr2)
   have hz : ∀ {l : Filter ℝ}, l ≤ 𝓝 0 →
       Tendsto (fun ε : ℝ => ((ε:ℂ)+I*y)^2+1) l (𝓝 ((I*(y:ℂ))^2+1)) := fun hl =>
@@ -508,7 +508,8 @@ theorem arccosh_inner_cut {x : ℝ} (hx : -1<x ∧ x≤1) :
       simpa using this.tendsto 0
     have := (continuousAt_complexSqrt (w := ((x+1:ℝ):ℂ))
         (Or.inl (by simp; linarith))).tendsto.comp hc
-    rwa [Hyperbolic.sqrt_ofReal _ (by linarith)] at this
+    rwa [Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr (by linarith)),
+      Complex.ofReal_re] at this
   have hm : Tendsto (fun ε : ℝ => (x:ℂ)+I*ε-1) (𝓝 0) (𝓝 ((x:ℂ)-1)) := by
     have : Continuous (fun ε : ℝ => (x:ℂ)+I*ε-1) := by fun_prop
     simpa using this.tendsto 0
@@ -517,7 +518,8 @@ theorem arccosh_inner_cut {x : ℝ} (hx : -1<x ∧ x≤1) :
     simpa using this.tendsto 0
   have hmre : ((x:ℂ)-1).re ≤ 0 := by simp; linarith
   have hneg : Complex.sqrt (-((x:ℂ)-1)) = (Real.sqrt (1-x):ℂ) := by
-    rw [show -((x:ℂ)-1) = ((1-x:ℝ):ℂ) by push_cast; ring, Hyperbolic.sqrt_ofReal _ (by linarith)]
+    rw [show -((x:ℂ)-1) = ((1-x:ℝ):ℂ) by push_cast; ring,
+      Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr (by linarith)), Complex.ofReal_re]
   have hslit : I*(s:ℂ)+x ∈ Complex.slitPlane := by
     rw [Complex.mem_slitPlane_iff]
     by_cases h0 : s = 0
@@ -608,9 +610,11 @@ theorem arccosh_outer_cut {x : ℝ} (hx : x≤ -1) :
   have hmre : ((x:ℂ)-1).re ≤ 0 := by simp; linarith
   have hpre : ((x:ℂ)+1).re ≤ 0 := by simp; linarith
   have hneg1 : Complex.sqrt (-((x:ℂ)-1)) = (Real.sqrt (1-x):ℂ) := by
-    rw [show -((x:ℂ)-1) = ((1-x:ℝ):ℂ) by push_cast; ring, Hyperbolic.sqrt_ofReal _ (by linarith)]
+    rw [show -((x:ℂ)-1) = ((1-x:ℝ):ℂ) by push_cast; ring,
+      Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr (by linarith)), Complex.ofReal_re]
   have hneg2 : Complex.sqrt (-((x:ℂ)+1)) = (Real.sqrt (-1-x):ℂ) := by
-    rw [show -((x:ℂ)+1) = ((-1-x:ℝ):ℂ) by push_cast; ring, Hyperbolic.sqrt_ofReal _ (by linarith)]
+    rw [show -((x:ℂ)+1) = ((-1-x:ℝ):ℂ) by push_cast; ring,
+      Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr (by linarith)), Complex.ofReal_re]
   have hxr : x - r < 0 := by linarith
   have hI : (I:ℂ)^2 = -1 := by simp
   constructor

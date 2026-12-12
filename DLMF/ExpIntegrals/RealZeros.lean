@@ -77,7 +77,7 @@ function `f(x) = Ci(x) sin x - si(x) cos x` (DLMF 6.7.13); between consecutive c
 functions are strictly monotone, which separates the zeros. -/
 
 /-- The real auxiliary function `f(x) = Ci(x) sin x - si(x) cos x`. -/
-theorem ExpIntegralZeros.auxF_ofReal {x : ℝ} (hx : 0 < x) :
+theorem ExpIntegralZeros.sinIntegralAuxiliaryF_ofReal {x : ℝ} (hx : 0 < x) :
     sinIntegralAuxiliaryF x = ((Real.cosIntegral x * Real.sin x - (Real.sinIntegral x - π / 2) *
         Real.cos x : ℝ) : ℂ) := by
   rw [sinIntegralAuxiliaryF, cosIntegral_ofReal hx, sinIntegralTail, sinIntegral_ofReal,
@@ -85,10 +85,10 @@ theorem ExpIntegralZeros.auxF_ofReal {x : ℝ} (hx : 0 < x) :
   push_cast; ring
 
 /-- `f(x) > 0` for `x > 0`, from the Laplace representation (DLMF 6.7.13). -/
-theorem ExpIntegralZeros.auxF_pos {x : ℝ} (hx : 0 < x) :
+theorem ExpIntegralZeros.sinIntegralAuxiliaryF_ofReal_pos {x : ℝ} (hx : 0 < x) :
     0 < Real.cosIntegral x * Real.sin x - (Real.sinIntegral x - π / 2) * Real.cos x := by
   have h := sinIntegralAuxiliaryF_laplace_integral (z := (x : ℂ)) (by simp; linarith)
-  rw [ExpIntegralZeros.auxF_ofReal hx] at h
+  rw [ExpIntegralZeros.sinIntegralAuxiliaryF_ofReal hx] at h
   have h' := (Complex.continuous_re.tendsto _).comp h.tendsto
   simp only [Function.comp_def, ofReal_re] at h'
   set g : ℝ → ℝ := fun t => Real.exp (-x * t) / (t ^ 2 + 1) with hg
@@ -127,7 +127,7 @@ theorem ExpIntegralZeros.si_nat_mul_pi {n : ℕ} (hn : 1 ≤ n) :
     (-1) ^ n * (Real.sinIntegral (n * π) - π / 2) < 0 := by
   have hx : 0 < (n : ℝ) * π := by have : (1 : ℝ) ≤ n := by exact_mod_cast hn
                                   positivity
-  have h := ExpIntegralZeros.auxF_pos hx
+  have h := ExpIntegralZeros.sinIntegralAuxiliaryF_ofReal_pos hx
   rw [Real.sin_nat_mul_pi, Real.cos_nat_mul_pi] at h
   linarith
 
@@ -135,7 +135,7 @@ theorem ExpIntegralZeros.si_nat_mul_pi {n : ℕ} (hn : 1 ≤ n) :
 theorem ExpIntegralZeros.ci_half {m : ℕ} :
     0 < (-1) ^ m * Real.cosIntegral ((m + 1 / 2) * π) := by
   have hx : 0 < ((m : ℝ) + 1 / 2) * π := by positivity
-  have h := ExpIntegralZeros.auxF_pos hx
+  have h := ExpIntegralZeros.sinIntegralAuxiliaryF_ofReal_pos hx
   have hs : Real.sin ((m + 1 / 2) * π) = (-1) ^ m := by
     rw [show ((m : ℝ) + 1 / 2) * π = π / 2 + m * π by ring, Real.sin_add_nat_mul_pi,
                                                         Real.sin_pi_div_two,
@@ -228,14 +228,14 @@ theorem ExpIntegralZeros.ci_neg : Real.cosIntegral (Real.exp (-1)) < 0 := by
   linarith
 
 /-- The function `Real.cosIntegral` is continuous on `s`. -/
-theorem ExpIntegralZeros.ci_continuousOn {s : Set ℝ} (hs : ∀ x ∈ s, 0 < x) : ContinuousOn
+theorem ExpIntegralZeros.continuousOn_cosIntegral {s : Set ℝ} (hs : ∀ x ∈ s, 0 < x) : ContinuousOn
     Real.cosIntegral s :=
   fun x hx => (Real.hasDerivAt_cosIntegral (hs x hx)).continuousAt.continuousWithinAt
 
 /-- The real cosine integral is strictly increasing on `(0, π/2]`. -/
 theorem ExpIntegralZeros.ci_mono_first : StrictMonoOn Real.cosIntegral (Ioc 0 (π / 2)) := by
   refine strictMonoOn_of_deriv_pos (convex_Ioc _ _)
-      (ExpIntegralZeros.ci_continuousOn fun x hx => hx.1)
+      (ExpIntegralZeros.continuousOn_cosIntegral fun x hx => hx.1)
     fun x hx => ?_
   rw [interior_Ioc] at hx
   rw [(Real.hasDerivAt_cosIntegral hx.1).deriv]
@@ -289,7 +289,7 @@ theorem ExpIntegralZeros.ci_unique (n : ℕ) :
     have hhi : 0 < Real.cosIntegral (π / 2) := by
       have := ExpIntegralZeros.ci_half (m := 0); simpa [div_eq_inv_mul] using this
     obtain ⟨x, ⟨hx, hx0⟩, -⟩ := existsUnique_mem_Ioo_eq_zero_of_strictMonoOn he1.le
-      (ExpIntegralZeros.ci_continuousOn fun x hx => (Real.exp_pos _).trans_le hx.1)
+      (ExpIntegralZeros.continuousOn_cosIntegral fun x hx => (Real.exp_pos _).trans_le hx.1)
       (ExpIntegralZeros.ci_mono_first.mono fun x hx => ⟨(Real.exp_pos _).trans_le hx.1, hx.2⟩)
       ExpIntegralZeros.ci_neg hhi
     refine ⟨x, ⟨⟨(Real.exp_pos _).trans hx.1, by rw [← div_eq_inv_mul]; exact hx.2⟩, hx0⟩,
@@ -352,7 +352,7 @@ theorem ExpIntegralZeros.ei_eq {x : ℝ} (hx : 0 < x) :
 /-- At `t`, the function `Real.expIntegralEin` has derivative `((1 - Real.exp (-t)) / t)`. -/
 theorem ExpIntegralZeros.hasDerivAt_ein {t : ℝ} (ht : t ≠ 0) :
     HasDerivAt Real.expIntegralEin ((1 - Real.exp (-t)) / t) t := by
-  have h := (hasDerivAt_expIntegralEin_complex (z := (t : ℂ))
+  have h := (hasDerivAt_expIntegralEin (z := (t : ℂ))
       (by exact_mod_cast ht)).real_of_complex
   have hf : (fun y : ℝ => (expIntegralEin (y : ℂ)).re) = Real.expIntegralEin := by
     funext y; rw [expIntegralEin_ofReal, ofReal_re]

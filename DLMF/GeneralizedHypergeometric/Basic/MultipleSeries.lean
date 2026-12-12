@@ -17,12 +17,13 @@ involving them separately require absolute summability or finite support.
 
 ## Main results
 
-* `coefficient_def`: The defining coefficient formula of RL-7.13
-* `term_def`: The defining summand formula of RL-7.13
-* `value_def`: The defining sum of RL-7.13
-* `coefficient_def`: The defining formula for the general triple coefficient of RL-7.03
-* `term_def`: The defining summand of RL-7.03
-* `value_def`: The defining totalized sum of RL-7.03
+* `coefficient_def`: The defining coefficient formula of Rao–Lakshminarayanan §7
+* `term_def`: The defining summand formula of Rao–Lakshminarayanan §7
+* `value_def`: The defining sum of Rao–Lakshminarayanan §7
+* `coefficient_def`: The defining formula for the general triple coefficient of Rao–Lakshminarayanan
+  §7
+* `term_def`: The defining summand of Rao–Lakshminarayanan §7
+* `value_def`: The defining totalized sum of Rao–Lakshminarayanan §7
 -/
 
 public noncomputable section
@@ -54,7 +55,7 @@ This is a totalized sum, not a choice of analytic continuation at divergent argu
 def value (A B B' C D D' : Multiset ℂ) (x y : ℂ) : ℂ :=
   ∑' mn : ℕ × ℕ, term A B B' C D D' x y mn
 
-/-- The defining coefficient formula of RL-7.13. -/
+/-- The defining coefficient formula of Rao–Lakshminarayanan §7. -/
 theorem coefficient_def (A B B' C D D' : Multiset ℂ) (mn : ℕ × ℕ) :
     coefficient A B B' C D D' mn =
       pochhammerProduct A (mn.1 + mn.2) * pochhammerProduct B mn.1 *
@@ -62,12 +63,12 @@ theorem coefficient_def (A B B' C D D' : Multiset ℂ) (mn : ℕ × ℕ) :
         (pochhammerProduct C (mn.1 + mn.2) * pochhammerProduct D mn.1 *
           pochhammerProduct D' mn.2 * mn.1.factorial * mn.2.factorial) := rfl
 
-/-- The defining summand formula of RL-7.13. -/
+/-- The defining summand formula of Rao–Lakshminarayanan §7. -/
 theorem term_def (A B B' C D D' : Multiset ℂ) (x y : ℂ) (mn : ℕ × ℕ) :
     term A B B' C D D' x y mn = coefficient A B B' C D D' mn * x ^ mn.1 * y ^ mn.2 :=
   rfl
 
-/-- The defining sum of RL-7.13. -/
+/-- The defining sum of Rao–Lakshminarayanan §7. -/
 theorem value_def (A B B' C D D' : Multiset ℂ) (x y : ℂ) :
     value A B B' C D D' x y = ∑' mn : ℕ × ℕ, term A B B' C D D' x y mn := rfl
 
@@ -101,7 +102,7 @@ def value (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (z : Fin 3 → ℂ) : ℂ :=
   ∑' m : Fin 3 → ℕ, term A E B C F G z m
 
-/-- The defining formula for the general triple coefficient of RL-7.03. -/
+/-- The defining formula for the general triple coefficient of Rao–Lakshminarayanan §7. -/
 theorem coefficient_def (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (m : Fin 3 → ℕ) :
     coefficient A E B C F G m =
@@ -112,12 +113,12 @@ theorem coefficient_def (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
         ∏ i : Fin 3, pochhammerProduct (C i) (m i) /
           (pochhammerProduct (G i) (m i) * (m i).factorial) := rfl
 
-/-- The defining summand of RL-7.03. -/
+/-- The defining summand of Rao–Lakshminarayanan §7. -/
 theorem term_def (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (z : Fin 3 → ℂ) (m : Fin 3 → ℕ) :
     term A E B C F G z m = coefficient A E B C F G m * ∏ i : Fin 3, z i ^ m i := rfl
 
-/-- The defining totalized sum of RL-7.03. -/
+/-- The defining totalized sum of Rao–Lakshminarayanan §7. -/
 theorem value_def (A E : Multiset ℂ) (B C F G : Fin 3 → Multiset ℂ)
     (z : Fin 3 → ℂ) : value A E B C F G z = ∑' m : Fin 3 → ℕ, term A E B C F G z m := rfl
 

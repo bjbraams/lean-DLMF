@@ -58,7 +58,8 @@ Hermite and error-function solutions of `PIV`.
 * `painleveII_neg`: `w ↦ -w` maps parameter `α` to `-α` (DLMF 32.10.10).
 * `painleveIII_of_riccati`, `painleveIII_bessel_riccati`: Riccati and Bessel solutions of
   `PIII` (DLMF 32.10.11–32.10.14).
-* `painleveIV_of_riccati`, `painleveIV_pcf_riccati`: Riccati and parabolic cylinder solutions
+* `painleveIV_of_riccati`, `painleveIV_parabolicCylinder_riccati`: Riccati and parabolic cylinder
+  solutions
   of `PIV` (DLMF 32.10.15, 32.10.17–32.10.19).
 * `painleveIV_hermite`, `painleveIV_hermite'`: Hermite solutions (DLMF 32.10.20–32.10.21).
 * `painleveIV_erfc_plus`, `painleveIV_erfc_minus`: error-function solutions
@@ -460,7 +461,7 @@ end HankelToda
 `bₖ`, `cₖ` of `A`, `B`, `C` subject to the Toda identity `C A = B B'' - B'²` (`t`), the first
 (`e`) and second (`f`, parameter `α`) bilinear identities for `(A, B)` and their derivatives
 satisfy the first bilinear identity for `(B, C)`. -/
-theorem bilinear_step_aux₁ {F : Type*} [Field F] [CharZero F]
+theorem bilinear_step_first_identity {F : Type*} [Field F] [CharZero F]
     (z α a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 c0 c1 c2 : F)
     (ha : a0 ≠ 0) (hb : b0 ≠ 0)
     (t0 : a0 * c0 - b0 * b2 + b1 ^ 2 = 0)
@@ -501,9 +502,9 @@ theorem bilinear_step_aux₁ {F : Type*} [Field F] [CharZero F]
   ring
 
 /-- The field identity behind the inductive step of the second bilinear identity: under the
-hypotheses of `bilinear_step_aux₁` (with one more derivative), `(B, C)` satisfy the second
+hypotheses of `bilinear_step_first_identity` (with one more derivative), `(B, C)` satisfy the second
 bilinear identity with parameter `α + 1`. -/
-theorem bilinear_step_aux₂ {F : Type*} [Field F] [CharZero F]
+theorem bilinear_step_second_identity {F : Type*} [Field F] [CharZero F]
     (z α a0 a1 a2 a3 a4 a5 b0 b1 b2 b3 b4 b5 c0 c1 c2 c3 : F)
     (ha : a0 ≠ 0) (hb : b0 ≠ 0)
     (t0 : a0 * c0 - b0 * b2 + b1 ^ 2 = 0)
@@ -565,7 +566,7 @@ theorem bilinear_step_aux₂ {F : Type*} [Field F] [CharZero F]
 
 /-- If `B B'' = B'²`, the bilinear identities for `(A, B)` with parameter `α` and `A, B ≠ 0`
 force `2α + 1 = 0`; so the Toda successor of `B` does not vanish for `α = n + 1/2`. -/
-theorem bilinear_nonvanish_aux {F : Type*} [Field F] [CharZero F]
+theorem two_mul_add_one_eq_zero_of_bilinear {F : Type*} [Field F] [CharZero F]
     (z α a0 a1 a2 a3 b0 b1 b2 b3 : F) (ha : a0 ≠ 0) (hb : b0 ≠ 0)
     (s0 : b0 * b2 - b1 ^ 2 = 0) (s1 : b0 * b3 - b1 * b2 = 0)
     (e0 : a0 * b0 * z / 2 + a0 * b2 - 2 * a1 * b1 + a2 * b0 = 0)
@@ -665,7 +666,7 @@ theorem airyJet_toda_ne_zero {A B C : MvPolynomial (Fin 3) ℂ} {m : ℕ} (hA : 
   replace t1 := congrArg ι t1
   simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_one, map_natCast] at e0 e1 f0 t0 t1
   push_cast at f0
-  have h := bilinear_nonvanish_aux (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
+  have h := two_mul_add_one_eq_zero_of_bilinear (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
     (ι A) (ι (𝔇 A)) (ι (𝔇 (𝔇 A))) (ι (𝔇 (𝔇 (𝔇 A))))
     (ι B) (ι (𝔇 B)) (ι (𝔇 (𝔇 B))) (ι (𝔇 (𝔇 (𝔇 B))))
     ((map_ne_zero_iff ι inj).mpr hA) ((map_ne_zero_iff ι inj).mpr hB)
@@ -719,7 +720,7 @@ theorem airyJet_bilinear_step {A B C : MvPolynomial (Fin 3) ℂ} {m : ℕ} (hA :
   simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_one] at e0 e1 e2 e3 t0 t1 t2 t3
   simp only [map_add, map_sub, map_mul, map_ofNat, map_zero, map_one, map_natCast] at f0 f1 f2
   push_cast at f0 f1 f2
-  have g1 := bilinear_step_aux₁ (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
+  have g1 := bilinear_step_first_identity (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
       (ι A) (ι (𝔇 A)) (ι (𝔇 (𝔇 A))) (ι (𝔇 (𝔇 (𝔇 A)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 A)))))
       (ι B) (ι (𝔇 B)) (ι (𝔇 (𝔇 B))) (ι (𝔇 (𝔇 (𝔇 B)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 B)))))
       (ι C) (ι (𝔇 C)) (ι (𝔇 (𝔇 C)))
@@ -727,7 +728,7 @@ theorem airyJet_bilinear_step {A B C : MvPolynomial (Fin 3) ℂ} {m : ℕ} (hA :
       (by linear_combination (1 / 2 : K) * e0) (by linear_combination (1 / 2 : K) * e1)
       (by linear_combination (1 / 2 : K) * e2) (by linear_combination (1 / 2 : K) * f0)
       (by linear_combination (1 / 2 : K) * f1)
-  have g2 := bilinear_step_aux₂ (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
+  have g2 := bilinear_step_second_identity (F := K) (ι (MvPolynomial.X 0)) ((m : K) + 1 / 2)
       (ι A) (ι (𝔇 A)) (ι (𝔇 (𝔇 A))) (ι (𝔇 (𝔇 (𝔇 A)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 A)))))
       (ι (𝔇 (𝔇 (𝔇 (𝔇 (𝔇 A))))))
       (ι B) (ι (𝔇 B)) (ι (𝔇 (𝔇 B))) (ι (𝔇 (𝔇 (𝔇 B)))) (ι (𝔇 (𝔇 (𝔇 (𝔇 B)))))
@@ -1057,7 +1058,7 @@ theorem painleveIV_of_riccati {ε α : ℂ} (hε : ε = 1 ∨ ε = -1) {w : ℂ 
 `φ(z) = (C₁U(a, √2 z) + C₂V(a, √2 z)) exp(εz²/2)`, the function `w = -εφ'/φ` solves the
 Riccati equation 32.10.17 wherever `φ ≠ 0`. -/
 @[dlmf 32.10.E18, dlmf 32.10.E19]
-theorem painleveIV_pcf_riccati {ε α C₁ C₂ : ℂ} (hε : ε = 1 ∨ ε = -1) :
+theorem painleveIV_parabolicCylinder_riccati {ε α C₁ C₂ : ℂ} (hε : ε = 1 ∨ ε = -1) :
     let φ := fun z : ℂ => (C₁ * parabolicCylinderU (α + ε / 2) (Real.sqrt 2 * z) +
       C₂ * parabolicCylinderV (α + ε / 2) (Real.sqrt 2 * z)) * exp (ε * z ^ 2 / 2)
     ∀ z, φ z ≠ 0 →
@@ -1208,7 +1209,7 @@ theorem painleveIV_erfc_plus (C : ℂ) :
   have hD : ∀ z : ℂ, HasDerivAt (fun z => C - I * erfc (I * z))
       (-(2 / (Real.sqrt Real.pi : ℂ) * exp (z ^ 2))) z := by
     intro z
-    have h := (hasDerivAt_erf_complex (I * z)).comp z ((hasDerivAt_id z).const_mul I)
+    have h := (hasDerivAt_erf (I * z)).comp z ((hasDerivAt_id z).const_mul I)
     have h' := ((h.const_sub 1).const_mul I).const_sub C
     refine h'.congr_deriv ?_
     have he : -(I * z) ^ 2 = z ^ 2 := by rw [mul_pow, I_sq]; ring
@@ -1241,7 +1242,7 @@ theorem painleveIV_erfc_minus (C : ℂ) :
     exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hD : ∀ z : ℂ, HasDerivAt (fun z => C - erfc z)
       (2 / (Real.sqrt Real.pi : ℂ) * exp (-z ^ 2)) z := fun z =>
-    (((hasDerivAt_erf_complex z).const_sub 1).const_sub C).congr_deriv (by ring)
+    (((hasDerivAt_erf z).const_sub 1).const_sub C).congr_deriv (by ring)
   have hc : Continuous (fun z => C - erfc z) :=
     continuous_iff_continuousAt.mpr fun z => (hD z).continuousAt
   have hU : IsOpen {z | C - erfc z ≠ 0} := isOpen_ne_fun hc continuous_const

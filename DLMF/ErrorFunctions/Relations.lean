@@ -22,11 +22,11 @@ import DLMFMathlib.Analysis.Complex.NonInteger
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
-# Symmetries, derivatives and interrelations of error functions (DLMF §§7.4–7.5, 7.10–7.11)
+# Interrelations and derivatives of error functions (DLMF §§7.5, 7.10–7.11)
 
-Symmetry relations (§7.4), interrelations between the error, Dawson, Faddeeva and Fresnel
-functions (§7.5), derivatives (§7.10), and relations to incomplete Gamma, confluent and
-generalized hypergeometric functions (§7.11).
+Interrelations between the error, Dawson, Faddeeva and Fresnel functions (§7.5), derivatives
+(§7.10), and relations to incomplete Gamma, confluent and generalized hypergeometric functions
+(§7.11). The symmetry relations of §7.4 are in `DLMF.ErrorFunctions.Basic.Properties`.
 
 ## Main definitions
 
@@ -34,15 +34,13 @@ generalized hypergeometric functions (§7.11).
 
 ## Main results
 
-* `erf_neg`, `erfc_neg`, `faddeevaW_neg`, `dawsonF_neg`, `fresnel_neg`,
-  `fresnel_mul_I`, `FresnelAuxiliary.mul_I`, `FresnelAuxiliary.neg`: DLMF 7.4.1–7.4.8.
-* `dawsonF_faddeeva`, `fresnel_sum_tail`, `fresnelC_aux`, `fresnelS_aux`,
-  `fresnelTail_aux`, `fresnel_signed_tail`: DLMF 7.5.1–7.5.6.
+* `dawsonF_faddeeva`, `fresnel_sum_tail`, `fresnelC_eq_auxiliary`, `fresnelS_eq_auxiliary`,
+  `exp_mul_fresnelTail_eq_auxiliary`, `fresnel_signed_tail`: DLMF 7.5.1–7.5.6.
 * `fresnel_signed_erf`, `fresnel_signed_faddeeva`, `FresnelAuxiliary.signed_erfc`: the Fresnel
   integrals through `erf`, `w` and `erfc` (DLMF 7.5.8–7.5.10).
 * `fresnelTail_norm_sq`, `fresnelTail_norm_sq_neg_arg`: DLMF 7.5.11, 7.5.12.
 * `iteratedDeriv_erf_hermite`, `hasDerivAt_faddeevaW`, `iteratedDeriv_faddeevaW_recurrence`,
-  `hasDerivAt_fresnelAux`: derivatives (DLMF 7.10.1–7.10.4).
+  `hasDerivAt_fresnelAuxiliary`: derivatives (DLMF 7.10.1–7.10.4).
 * `erf_lowerIncompleteGamma`, `erfc_upperIncompleteGamma`, `erfc_expIntegralE`: DLMF 7.11.1–7.11.3.
 * `erf_kummerM_pair`, `erfc_kummerU_pair`, `fresnel_kummerM_pair`: confluent hypergeometric
   representations (DLMF 7.11.4–7.11.6).
@@ -62,115 +60,6 @@ open scoped Real Topology Nat
 open DLMF.Core
 
 namespace DLMF.Confluent
-
-/-- `erf` is odd: `erf(-z) = -erf z` (DLMF 7.4.1). -/
-@[dlmf 7.4.E1]
-theorem erf_neg (z : ℂ) :
-    erf (-z)=-erf z := by
-  simp [erf]
-
-/-- `erfc(-z) = 2 - erfc z` (DLMF 7.4.2). -/
-@[dlmf 7.4.E2]
-theorem erfc_neg (z : ℂ) :
-    erfc (-z)=2-erfc z := by
-  simp [erfc, erf_neg]
-  ring
-
-/-- `w(-z) = 2e^{-z²} - w(z)` (DLMF 7.4.3). -/
-@[dlmf 7.4.E3]
-theorem faddeevaW_neg (z : ℂ) :
-    faddeevaW (-z)=2*exp (-z^2)-faddeevaW z := by
-  simp only [faddeevaW, neg_sq, mul_neg, erfc_neg]
-  ring
-
-/-- Dawson's integral is odd: `F(-z) = -F(z)` (DLMF 7.4.4). -/
-@[dlmf 7.4.E4]
-theorem dawsonF_neg (z : ℂ) :
-    dawsonF (-z)=-dawsonF z := by
-  simp [dawsonF, primitive, segmentIntegral, mul_pow]
-
-/-- The Fresnel integrals are odd: `C(-z) = -C(z)` and `S(-z) = -S(z)` (DLMF 7.4.5). -/
-@[dlmf 7.4.E5]
-theorem fresnel_neg (z : ℂ) :
-    fresnelC (-z) = -fresnelC z ∧ fresnelS (-z) = -fresnelS z := by
-  constructor <;> simp [fresnelC, fresnelS, primitive, segmentIntegral, mul_pow]
-
-/-- `C(iz) = i C(z)` and `S(iz) = -i S(z)` (DLMF 7.4.6). -/
-@[dlmf 7.4.E6]
-theorem fresnel_mul_I (z : ℂ) :
-    fresnelC (I*z) = I*fresnelC z ∧ fresnelS (I*z) = -I*fresnelS z := by
-  constructor
-  · have he : (fun t : ℝ => cos (π*((t:ℂ)*(I*z))^2/2)) =
-        (fun t : ℝ => cos (π*((t:ℂ)*z)^2/2)) := by
-      funext t
-      rw [show π*((t:ℂ)*(I*z))^2/2=-(π*((t:ℂ)*z)^2/2) by simp [mul_pow, I_sq]; ring,
-                                                           Complex.cos_neg]
-    simp only [fresnelC, primitive, segmentIntegral, sub_zero, zero_add]
-    rw [he]
-    ring
-  · have he : (fun t : ℝ => sin (π*((t:ℂ)*(I*z))^2/2)) =
-        (fun t : ℝ => -sin (π*((t:ℂ)*z)^2/2)) := by
-      funext t
-      rw [show π*((t:ℂ)*(I*z))^2/2=-(π*((t:ℂ)*z)^2/2) by simp [mul_pow, I_sq]; ring,
-                                                           Complex.sin_neg]
-    simp only [fresnelS, primitive, segmentIntegral, sub_zero, zero_add]
-    rw [he, intervalIntegral.integral_neg]
-    ring
-
-/-- The auxiliary Fresnel functions at `iz` (DLMF 7.4.7):
-`f(iz) = e^{πi/4 - πiz²/2}/√2 - i f(z)` and `g(iz) = e^{-πi/4 - πiz²/2}/√2 + i g(z)`. -/
-@[dlmf 7.4.E7]
-theorem FresnelAuxiliary.mul_I (z : ℂ) :
-    fresnelAuxiliaryFComplex (I*z)=exp (π*I/4-π*I*z^2/2)/Real.sqrt 2-I*fresnelAuxiliaryFComplex z ∧
-        fresnelAuxiliaryGComplex (I*z)=exp (-π*I/4-π*I*z^2/2)/Real.sqrt
-            2+I*fresnelAuxiliaryGComplex z := by
-  have hc : cos ((π:ℂ)/4)=(Real.sqrt 2:ℂ)/2 := by exact_mod_cast Real.cos_pi_div_four
-  have hs : sin ((π:ℂ)/4)=(Real.sqrt 2:ℂ)/2 := by exact_mod_cast Real.sin_pi_div_four
-  have hsq : (Real.sqrt 2:ℂ)^2=2 := by exact_mod_cast Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
-  have hs0 : (Real.sqrt 2:ℂ)≠0 := by exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0:ℝ)<2)).ne'
-  have hp := fresnel_mul_I z
-  have hE : exp (π*I/4-π*I*z^2/2)=(Real.sqrt 2:ℂ)/2*(1+I)*(cos (π*z^2/2)-I*sin (π*z^2/2)) := by
-    rw [show (π:ℂ)*I/4-π*I*z^2/2=((π:ℂ)/4)*I+(-(π*z^2/2))*I by ring,
-      Complex.exp_add,Complex.exp_mul_I,Complex.exp_mul_I,hc,hs,Complex.cos_neg,Complex.sin_neg]
-    ring
-  have hE' : exp (-π*I/4-π*I*z^2/2)=(Real.sqrt 2:ℂ)/2*(1-I)*(cos (π*z^2/2)-I*sin (π*z^2/2)) := by
-    rw [show -(π:ℂ)*I/4-π*I*z^2/2=(-((π:ℂ)/4))*I+(-(π*z^2/2))*I by ring,
-      Complex.exp_add,Complex.exp_mul_I,Complex.exp_mul_I,Complex.cos_neg,Complex.sin_neg,hc,hs]
-    simp only [Complex.sin_neg,Complex.cos_neg]
-    ring
-  constructor <;> simp only [fresnelAuxiliaryFComplex,fresnelAuxiliaryGComplex]
-  · rw [hp.1, hp.2, hE, show π*(I*z)^2/2= -(π*z^2/2) by simp [mul_pow, I_sq]; ring, Complex.cos_neg,
-                                                          Complex.sin_neg]
-    field_simp [hs0]
-    ring_nf
-    simp [I_sq]
-    ring
-  · rw [hp.1, hp.2, hE', show π*(I*z)^2/2= -(π*z^2/2) by simp [mul_pow, I_sq]; ring,
-                                                           Complex.cos_neg, Complex.sin_neg]
-    field_simp [hs0]
-    ring_nf
-    simp [I_sq]
-    ring
-
-/-- The auxiliary Fresnel functions at `-z` (DLMF 7.4.8):
-`f(-z) = √2 cos(π/4 + πz²/2) - f(z)` and `g(-z) = √2 sin(π/4 + πz²/2) - g(z)`. -/
-@[dlmf 7.4.E8]
-theorem FresnelAuxiliary.neg (z : ℂ) :
-    fresnelAuxiliaryFComplex (-z)=Real.sqrt 2*cos (π/4+π*z^2/2)-fresnelAuxiliaryFComplex z ∧
-        fresnelAuxiliaryGComplex (-z)=Real.sqrt 2*sin (π/4+π*z^2/2)-fresnelAuxiliaryGComplex z := by
-  have hc : cos ((π:ℂ)/4)=(Real.sqrt 2:ℂ)/2 := by exact_mod_cast Real.cos_pi_div_four
-  have hs : sin ((π:ℂ)/4)=(Real.sqrt 2:ℂ)/2 := by exact_mod_cast Real.sin_pi_div_four
-  have hsq : (Real.sqrt 2:ℂ)^2=2 := by exact_mod_cast Real.sq_sqrt (by norm_num : (0:ℝ)≤2)
-  have hp := fresnel_neg z
-  constructor <;> simp only [fresnelAuxiliaryFComplex,fresnelAuxiliaryGComplex]
-  · rw [hp.1,hp.2,neg_sq,Complex.cos_add,hc,hs]
-    ring_nf
-    simp [hsq]
-    ring
-  · rw [hp.1,hp.2,neg_sq,Complex.sin_add,hc,hs]
-    ring_nf
-    simp [hsq]
-    ring
 
 /-- Dawson's integral through the Faddeeva and error functions (DLMF 7.5.1):
 `F(z) = (i√π/2)(e^{-z²} - w(z)) = -(i√π/2) e^{-z²} erf(iz)`. -/
@@ -204,7 +93,7 @@ theorem fresnel_sum_tail (z : ℂ) :
 
 /-- `C(z) = 1/2 + f(z) sin(πz²/2) - g(z) cos(πz²/2)` (DLMF 7.5.3). -/
 @[dlmf 7.5.E3]
-theorem fresnelC_aux (z : ℂ) :
+theorem fresnelC_eq_auxiliary (z : ℂ) :
     fresnelC z=1/2+fresnelAuxiliaryFComplex z*sin (π*z^2/2)-fresnelAuxiliaryGComplex z*cos
         (π*z^2/2) := by
   have h := Complex.sin_sq_add_cos_sq (π*z^2/2)
@@ -213,7 +102,7 @@ theorem fresnelC_aux (z : ℂ) :
 
 /-- `S(z) = 1/2 - f(z) cos(πz²/2) - g(z) sin(πz²/2)` (DLMF 7.5.4). -/
 @[dlmf 7.5.E4]
-theorem fresnelS_aux (z : ℂ) :
+theorem fresnelS_eq_auxiliary (z : ℂ) :
     fresnelS z=1/2-fresnelAuxiliaryFComplex z*cos (π*z^2/2)-fresnelAuxiliaryGComplex z*sin
         (π*z^2/2) := by
   have h := Complex.sin_sq_add_cos_sq (π*z^2/2)
@@ -241,7 +130,7 @@ theorem fresnel_signed_tail (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
 
 /-- `e^{-πiz²/2} ℱ(z) = g(z) + i f(z)` (DLMF 7.5.5). -/
 @[dlmf 7.5.E5]
-theorem fresnelTail_aux (z : ℂ) :
+theorem exp_mul_fresnelTail_eq_auxiliary (z : ℂ) :
     exp (-π*I*z^2/2)*fresnelTail z=fresnelAuxiliaryGComplex z+I*fresnelAuxiliaryFComplex z := by
   have h := fresnel_signed_tail z (ε:=1) (Or.inl rfl)
   simp only [Complex.ofReal_one, one_mul] at h
@@ -287,9 +176,9 @@ theorem fresnel_signed_erf (z : ℂ) {ε : ℝ} (hε : ε=1 ∨ ε = -1) :
       convert h using 1 <;> push_cast <;> ring_nf
   have hd (w : ℂ) : HasDerivAt
       (fun w => fresnelC w+ε*I*fresnelS w-β*erf (α*w)) 0 w := by
-    have hf := (hasDerivAt_fresnelC_complex w).add
-      ((hasDerivAt_fresnelS_complex w).const_mul ((ε:ℂ)*I))
-    have hg := ((hasDerivAt_erf_complex (α*w)).comp w
+    have hf := (hasDerivAt_fresnelC w).add
+      ((hasDerivAt_fresnelS w).const_mul ((ε:ℂ)*I))
+    have hg := ((hasDerivAt_erf (α*w)).comp w
       ((hasDerivAt_id w).const_mul α)).const_mul β
     refine ((hf.sub hg).congr_of_eventuallyEq (Eventually.of_forall fun w => rfl)).congr_deriv ?_
     rw [hα, hE]
@@ -402,7 +291,7 @@ theorem fresnelTail_norm_sq_neg_arg {x : ℝ} :
 theorem iteratedDeriv_erf_hermite (n : ℕ) (z : ℂ) :
     iteratedDeriv (n+1) erf z = (-1 : ℂ)^n*2/Real.sqrt π*hermitePolynomialHEval n z*exp (-z^2) := by
   have hd : deriv erf=(fun t : ℂ => (2/(Real.sqrt π:ℂ))*exp (-t^2)) :=
-    funext fun t => (hasDerivAt_erf_complex t).deriv
+    funext fun t => (hasDerivAt_erf t).deriv
   rw [iteratedDeriv_succ',hd,iteratedDeriv_const_mul_field,
     DLMF.OrthogonalPolynomials.iteratedDeriv_cexp_neg_sq,hermitePolynomialHEval_eq_aeval]
   ring
@@ -413,7 +302,7 @@ theorem hasDerivAt_faddeevaW (z : ℂ) :
     HasDerivAt faddeevaW (-2*z*faddeevaW z+2*I/Real.sqrt π) z := by
   have hE : HasDerivAt erfc (-(2/Real.sqrt π*exp (-(-I*z)^2))) (-I*z) := by
     change HasDerivAt (fun w => 1-erf w) _ _
-    exact (hasDerivAt_erf_complex (-I*z)).const_sub 1
+    exact (hasDerivAt_erf (-I*z)).const_sub 1
   have hC := hE.comp z ((hasDerivAt_id z).const_mul (-I))
   have h := (((hasDerivAt_pow 2 z).neg).cexp).mul hC
   change HasDerivAt (fun w => exp (-w^2)*erfc (-I*w)) _ z
@@ -434,7 +323,7 @@ theorem iteratedDeriv_faddeevaW_recurrence (n : ℕ) (z : ℂ) :
     iteratedDeriv (n+2) faddeevaW z+2*z*iteratedDeriv (n+1) faddeevaW z+2*(n+1)*iteratedDeriv n
         faddeevaW z=0 := by
   have hcd : ContDiff ℂ ⊤ faddeevaW :=
-    contDiffOn_univ.mp (faddeevaW_entire.differentiableOn.contDiffOn isOpen_univ)
+    contDiffOn_univ.mp (differentiable_faddeevaW.differentiableOn.contDiffOn isOpen_univ)
   have hd (k : ℕ) (w : ℂ) : HasDerivAt (iteratedDeriv k faddeevaW)
       (iteratedDeriv (k+1) faddeevaW w) w := by
     rw [iteratedDeriv_succ]
@@ -470,11 +359,11 @@ theorem iteratedDeriv_faddeevaW_recurrence (n : ℕ) (z : ℂ) :
 /-- The derivatives of the auxiliary Fresnel functions (DLMF 7.10.4): `f'(z) = -πz g(z)` and
 `g'(z) = πz f(z) - 1`. -/
 @[dlmf 7.10.E4]
-theorem hasDerivAt_fresnelAux (z : ℂ) :
+theorem hasDerivAt_fresnelAuxiliary (z : ℂ) :
     HasDerivAt fresnelAuxiliaryFComplex (-π*z*fresnelAuxiliaryGComplex z) z ∧
         HasDerivAt fresnelAuxiliaryGComplex (π*z*fresnelAuxiliaryFComplex z-1) z := by
-  have hC := hasDerivAt_fresnelC_complex z
-  have hS := hasDerivAt_fresnelS_complex z
+  have hC := hasDerivAt_fresnelC z
+  have hS := hasDerivAt_fresnelS z
   have ht : HasDerivAt (fun w : ℂ => π*w^2/2) (π*z) z := by
     convert ((hasDerivAt_pow 2 z).const_mul (π:ℂ)).div_const 2 using 1; ring
   have hc := ht.ccos
@@ -627,7 +516,7 @@ theorem fresnel_gamma_coeff (n : ℕ) :
 @[dlmf 7.11.E7]
 theorem fresnelC_hypergeometric (z : ℂ) :
     fresnelC z=z*Gamma (5/4)*Gamma (1/2)*regularizedHGFun {1/4} {5/4,1/2} (-π^2*z^4/16) := by
-  apply (fresnelC_hasSum z).unique
+  apply (hasSum_fresnelC z).unique
   have hs := (hasSum_regularized1F2 (1/4) (5/4) (1/2) (-π^2*z^4/16)).mul_left
     (z*Gamma (5/4)*Gamma (1/2))
   refine hs.congr_fun fun n=>?_
@@ -654,7 +543,7 @@ regularized `₁F₂` times `Γ(7/4) Γ(3/2)`. -/
 theorem fresnelS_hypergeometric (z : ℂ) :
     fresnelS z=π*z^3/6*Gamma (7/4)*Gamma (3/2)*regularizedHGFun {3/4} {7/4, 3/2}
         (-π^2*z^4/16) := by
-  apply (fresnelS_hasSum z).unique
+  apply (hasSum_fresnelS z).unique
   have hs := (hasSum_regularized1F2 (3/4) (7/4) (3/2) (-π^2*z^4/16)).mul_left
     (π*z^3/6*Gamma (7/4)*Gamma (3/2))
   refine hs.congr_fun fun n=>?_

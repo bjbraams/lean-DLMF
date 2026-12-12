@@ -31,7 +31,8 @@ analytic generating kernel in DLMF 8.18.3–8.18.6.
   the positive half-line.
 * `Confluent.IncompleteBetaUniform.integrable_shiftedMoment`: The shifted moment integrand is
   integrable for positive shape and rate.
-* `Confluent.IncompleteBetaUniform.betaAuxF_eq_shiftedMoment`: Translation identifies the endpoint
+* `Confluent.IncompleteBetaUniform.betaEndpointAuxiliaryF_eq_shiftedMoment`: Translation identifies
+  the endpoint
   auxiliary functions with the shifted moments.
 -/
 
@@ -64,15 +65,16 @@ theorem translated_integrand (k : ℕ) (a b ξ u : ℝ) :
 theorem integrable_shiftedMoment (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hξ : 0 ≤ ξ) : IntegrableOn
       (fun u : ℝ => u^k*(ξ+u)^(b-1)*Real.exp (-a*u)) (Ioi 0) := by
-  have hi := (integrableOn_betaAux_integrand k ha hb hξ).integrable_indicator measurableSet_Ioi
+  have hi := (integrableOn_betaEndpointAuxiliary_integrand k ha hb hξ).integrable_indicator
+      measurableSet_Ioi
   have hs := hi.comp_add_right ξ
   simp_rw [translated_integrand] at hs
   rw [← integrable_indicator_iff measurableSet_Ioi]
   exact (integrable_const_mul_iff (isUnit_iff_ne_zero.mpr (Real.exp_ne_zero _)) _).mp hs
 
 /-- Translation identifies the endpoint auxiliary functions with the shifted moments. -/
-theorem betaAuxF_eq_shiftedMoment (k : ℕ) (a b ξ : ℝ) :
-    betaAuxF k a b ξ = ((Real.exp (-a*ξ)*shiftedMoment k a b ξ : ℝ) : ℂ)/Gamma b := by
+theorem betaEndpointAuxiliaryF_eq_shiftedMoment (k : ℕ) (a b ξ : ℝ) :
+    betaEndpointAuxiliaryF k a b ξ = ((Real.exp (-a*ξ)*shiftedMoment k a b ξ : ℝ) : ℂ)/Gamma b := by
   have hs : (∫ u : ℝ, (Ioi ξ).indicator
       (fun t : ℝ => (t-ξ)^k*t^(b-1)*Real.exp (-a*t)) (u+ξ)) =
       ∫ u : ℝ, (Ioi ξ).indicator
@@ -81,7 +83,7 @@ theorem betaAuxF_eq_shiftedMoment (k : ℕ) (a b ξ : ℝ) :
   simp_rw [translated_integrand] at hs
   rw [integral_const_mul, integral_indicator measurableSet_Ioi] at hs
   rw [integral_indicator measurableSet_Ioi] at hs
-  rw [betaAuxF, ← hs]
+  rw [betaEndpointAuxiliaryF, ← hs]
   rfl
 
 /-- Endpoint moments are nonnegative. -/
@@ -163,19 +165,19 @@ theorem shiftedMoment_le (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ
     _ = _ := by ring
 
 /-- Absolute values of the auxiliary functions are the positive normalized endpoint moments. -/
-theorem norm_betaAuxF (k : ℕ) {a b ξ : ℝ} (hb : 0 < b) (hξ : 0 ≤ ξ) :
-    ‖betaAuxF k a b ξ‖ =
+theorem norm_betaEndpointAuxiliaryF (k : ℕ) {a b ξ : ℝ} (hb : 0 < b) (hξ : 0 ≤ ξ) :
+    ‖betaEndpointAuxiliaryF k a b ξ‖ =
       Real.exp (-a*ξ)*shiftedMoment k a b ξ / Real.Gamma b := by
-  rw [betaAuxF_eq_shiftedMoment, Complex.Gamma_ofReal, ← ofReal_div, norm_real,
+  rw [betaEndpointAuxiliaryF_eq_shiftedMoment, Complex.Gamma_ofReal, ← ofReal_div, norm_real,
     Real.norm_eq_abs, abs_of_nonneg]
   exact div_nonneg (mul_nonneg (Real.exp_pos _).le (nonneg_shiftedMoment k hξ))
     (Real.Gamma_pos_of_pos hb).le
 
 /-- The endpoint auxiliary moments satisfy a uniform inverse-rate bound. -/
-theorem norm_betaAuxF_le (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
-    ‖betaAuxF k a b ξ‖ ≤
-      ((k.factorial:ℝ)*(2/a)^k) * (2*2^(max (b-1) 0)) * ‖betaAuxF 0 a b ξ‖ := by
-  rw [norm_betaAuxF k hb hξ, norm_betaAuxF 0 hb hξ]
+theorem norm_betaEndpointAuxiliaryF_le (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
+    ‖betaEndpointAuxiliaryF k a b ξ‖ ≤
+      ((k.factorial:ℝ)*(2/a)^k) * (2*2^(max (b-1) 0)) * ‖betaEndpointAuxiliaryF 0 a b ξ‖ := by
+  rw [norm_betaEndpointAuxiliaryF k hb hξ, norm_betaEndpointAuxiliaryF 0 hb hξ]
   have h := mul_le_mul_of_nonneg_left (shiftedMoment_le k ha hb hξ)
     (Real.exp_pos (-a*ξ)).le
   have hd := div_le_div_of_nonneg_right h (Real.Gamma_pos_of_pos hb).le
@@ -427,12 +429,13 @@ theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
       |Real.betaGeneratingKernel b t - ∑ k ∈ Finset.range N,
         Real.betaGeneratingCoeff b ξ k*(t-ξ)^k| ≤ C*(t-ξ)^N) :
     ‖(((∫ t : ℝ in Ioi ξ, t^(b-1)*Real.exp (-a*t)*Real.betaGeneratingKernel b t : ℝ):ℂ) /
-        Gamma b - ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k * betaAuxF k a b ξ)‖ ≤
-      C*‖betaAuxF N a b ξ‖ := by
+        Gamma b - ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k * betaEndpointAuxiliaryF k a
+            b ξ)‖ ≤
+      C*‖betaEndpointAuxiliaryF N a b ξ‖ := by
   let w : ℝ → ℝ := fun t => t^(b-1)*Real.exp (-a*t)
   let P : ℝ → ℝ := fun t => ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k*(t-ξ)^k
   let R : ℝ → ℝ := fun t => w t*(Real.betaGeneratingKernel b t-P t)
-  have hdom := (integrableOn_betaAux_integrand N ha hb hξ).const_mul C
+  have hdom := (integrableOn_betaEndpointAuxiliary_integrand N ha hb hξ).const_mul C
   have hnorm : ∀ t ∈ Ioi ξ, ‖R t‖ ≤ C*((t-ξ)^N*t^(b-1)*Real.exp (-a*t)) := by
     intro t ht
     have ht0 : 0 < t := hξ.trans_lt ht
@@ -458,7 +461,7 @@ theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
       (fun t : ℝ => ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k*
         ((t-ξ)^k*t^(b-1)*Real.exp (-a*t))) (Ioi ξ) :=
     integrable_finsetSum _ fun k hk =>
-      (integrableOn_betaAux_integrand k ha hb hξ).const_mul _
+      (integrableOn_betaEndpointAuxiliary_integrand k ha hb hξ).const_mul _
   have hP : IntegrableOn (fun t => w t*P t) (Ioi ξ) := by
     refine hPsum.congr_fun (fun t ht => ?_) measurableSet_Ioi
     dsimp [w, P]
@@ -482,10 +485,10 @@ theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
       intro k hk
       ring
     rw [he, integral_finsetSum _ (fun k hk =>
-      (integrableOn_betaAux_integrand k ha hb hξ).const_mul _)]
+      (integrableOn_betaEndpointAuxiliary_integrand k ha hb hξ).const_mul _)]
     simp_rw [integral_const_mul]
   have he : (((∫ t in Ioi ξ, w t*Real.betaGeneratingKernel b t : ℝ):ℂ)/Gamma b -
-      ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k*betaAuxF k a b ξ) =
+      ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k*betaEndpointAuxiliaryF k a b ξ) =
       ((∫ t in Ioi ξ, R t : ℝ):ℂ)/Gamma b := by
     have hRe : R = fun t => w t*Real.betaGeneratingKernel b t-w t*P t := by
       funext t
@@ -496,11 +499,11 @@ theorem norm_integral_generatingKernel_sub_sum_le {a b ξ C : ℝ} {N : ℕ}
     rw [Finset.sum_div]
     apply Finset.sum_congr rfl
     intro k hk
-    rw [betaAuxF, ofReal_mul]
+    rw [betaEndpointAuxiliaryF, ofReal_mul]
     ring
   change ‖(((∫ t in Ioi ξ, w t*Real.betaGeneratingKernel b t : ℝ):ℂ)/Gamma b -
-    ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k*betaAuxF k a b ξ)‖ ≤ _
-  rw [he, betaAuxF, norm_div, norm_div, Complex.norm_real, Complex.norm_real,
+    ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b ξ k*betaEndpointAuxiliaryF k a b ξ)‖ ≤ _
+  rw [he, betaEndpointAuxiliaryF, norm_div, norm_div, Complex.norm_real, Complex.norm_real,
     Real.norm_eq_abs, Real.norm_eq_abs]
   have hI : 0 ≤ ∫ t in Ioi ξ, (t-ξ)^N*t^(b-1)*Real.exp (-a*t) :=
     setIntegral_nonneg measurableSet_Ioi fun t ht => by
@@ -535,8 +538,8 @@ theorem incompleteBeta_large_a_uniform_of_pos_order {b : ℝ} (hb : 0 < b) {N : 
     IsBigO (comap Prod.fst atTop ⊓ 𝓟 {p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2 ∧ p.2 ≤ 1})
       (fun p => Gamma p.1/Gamma (p.1+b)*regularizedIncompleteBeta p.1 b p.2-
         ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b (Real.betaXi p.2) k*
-          betaAuxF k p.1 b (Real.betaXi p.2))
-      (fun p => (p.1:ℂ)^(-(N:ℤ))*betaAuxF 0 p.1 b (Real.betaXi p.2)) := by
+          betaEndpointAuxiliaryF k p.1 b (Real.betaXi p.2))
+      (fun p => (p.1:ℂ)^(-(N:ℤ))*betaEndpointAuxiliaryF 0 p.1 b (Real.betaXi p.2)) := by
   obtain ⟨C, hC, hTaylor⟩ := exists_betaGeneratingKernel_taylor_bound hb hN
   let A : ℝ := (N.factorial:ℝ)*2^N*(2*2^(max (b-1) 0))
   refine IsBigO.of_bound (C*A) ?_
@@ -550,18 +553,18 @@ theorem incompleteBeta_large_a_uniform_of_pos_order {b : ℝ} (hb : 0 < b) {N : 
   have h1 := norm_integral_generatingKernel_sub_sum_le ha hb hξ
     (fun t ht => hTaylor (Real.betaXi p.2) t hξ ht)
   rw [← normalizedIncompleteBeta_eq_laplace_integral ha hb hx hx1] at h1
-  have hm := norm_betaAuxF_le N ha hb hξ
-  have hd : ‖(p.1:ℂ)^(-(N:ℤ))*betaAuxF 0 p.1 b (Real.betaXi p.2)‖ =
-      (p.1^N)⁻¹*‖betaAuxF 0 p.1 b (Real.betaXi p.2)‖ := by
+  have hm := norm_betaEndpointAuxiliaryF_le N ha hb hξ
+  have hd : ‖(p.1:ℂ)^(-(N:ℤ))*betaEndpointAuxiliaryF 0 p.1 b (Real.betaXi p.2)‖ =
+      (p.1^N)⁻¹*‖betaEndpointAuxiliaryF 0 p.1 b (Real.betaXi p.2)‖ := by
     rw [norm_mul, norm_zpow, Complex.norm_real, Real.norm_of_nonneg ha.le,
       zpow_neg, zpow_natCast]
   rw [hd]
   calc ‖Gamma (p.1:ℂ)/Gamma (p.1+b)*regularizedIncompleteBeta p.1 b p.2-
         ∑ k ∈ Finset.range N, Real.betaGeneratingCoeff b (Real.betaXi p.2) k*
-          betaAuxF k p.1 b (Real.betaXi p.2)‖ ≤
-      C*‖betaAuxF N p.1 b (Real.betaXi p.2)‖ := h1
+          betaEndpointAuxiliaryF k p.1 b (Real.betaXi p.2)‖ ≤
+      C*‖betaEndpointAuxiliaryF N p.1 b (Real.betaXi p.2)‖ := h1
     _ ≤ C*(((N.factorial:ℝ)*(2/p.1)^N)*(2*2^(max (b-1) 0))*
-        ‖betaAuxF 0 p.1 b (Real.betaXi p.2)‖) :=
+        ‖betaEndpointAuxiliaryF 0 p.1 b (Real.betaXi p.2)‖) :=
       mul_le_mul_of_nonneg_left hm hC
     _ = _ := by
       dsimp [A]

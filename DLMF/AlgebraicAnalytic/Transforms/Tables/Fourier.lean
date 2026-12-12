@@ -509,9 +509,9 @@ theorem tendsto_fourierSinTransform_sin_div {a : ℝ} (ha : 0 < a) {x : ℝ} (hx
       have ht0 : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht
       have hb0 : (b : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb.ne'
       have hc0 : (c : ℂ) ≠ 0 := ofReal_ne_zero.mpr hc.ne'
-      have hd := ((DLMF.Confluent.hasDerivAt_cosIntegralCin_complex (mul_ne_zero hc0 ht0)).comp t
+      have hd := ((DLMF.Confluent.hasDerivAt_cosIntegralCin (mul_ne_zero hc0 ht0)).comp t
         (ofRealCLM.hasDerivAt.const_mul (c : ℂ))).sub
-        ((DLMF.Confluent.hasDerivAt_cosIntegralCin_complex (mul_ne_zero hb0 ht0)).comp t
+        ((DLMF.Confluent.hasDerivAt_cosIntegralCin (mul_ne_zero hb0 ht0)).comp t
         (ofRealCLM.hasDerivAt.const_mul (b : ℂ)))
       have hd' : HasDerivAt P
           (((1 - cos ((c : ℂ) * t)) / ((c : ℂ) * t)) * c -

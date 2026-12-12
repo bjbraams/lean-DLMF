@@ -221,7 +221,7 @@ lemma sqrt_mul_jacobiTheta_inversion_eq_sum (m n : ℕ) [NeZero m] [NeZero n]
   field_simp [hmC, hnC, htC, hs0, hτ0]
 
 
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 4000000 in
 /-- Gauss reciprocity for positive moduli with even product; coprimality is not required. -/
 lemma sum_reciprocity (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (heven : Even (m * n)) :
     1 / (Real.sqrt n : ℂ) * ∑ k ∈ Finset.range n, cexp (-(π * I * k ^ 2 * m / n)) =

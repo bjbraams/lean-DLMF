@@ -9,6 +9,7 @@ public import DLMF.SphericalHarmonics.Basic
 public import DLMF.Legendre.IntegerTheory
 public import TauCeti.Analysis.PDE.PoissonIntegral.Ball
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Comparison
+public import DLMFMathlib.Analysis.InnerProductSpace.MvPolynomialEuclidean
 import DLMF.OrthogonalPolynomials.Legendre
 import DLMF.OrthogonalPolynomials.Integrals.AngularRepresentations
 import DLMF.OrthogonalPolynomials.Integrals.HermiteNorms
@@ -27,13 +28,14 @@ property of zonal kernels, the Funk–Hecke formula and the addition theorem.
 
 ## Main results
 
-* `zonal_harmonicOnNhd`: a polynomial annihilated by `laplacianEuclidean` is harmonic in Mathlib's
-  sense.
-* `zonal_kernel_hasSum`: `(1 - r²)/(1 - 2rt + r²)^{3/2} = ∑ (2j+1) P_j(t) r^j`.
-* `zonal_reproduce`: `(2j+1) ∫ P_j(ξ·y) S(y) dσ(y) = 4π δ_{jk} S(ξ)` for harmonic homogeneous
+* `hasSum_two_mul_add_one_mul_legendrePolynomialP_mul_pow`:
+  `(1 - r²)/(1 - 2rt + r²)^{3/2} = ∑ (2j+1) P_j(t) r^j`.
+* `two_mul_add_one_mul_integral_legendrePolynomialP_mul_eval`:
+  `(2j+1) ∫ P_j(ξ·y) S(y) dσ(y) = 4π δ_{jk} S(ξ)` for harmonic homogeneous
   `S` of degree `k`.
-* `zonal_funk_hecke`, `zonal_funk_hecke_real`: the Funk–Hecke formula (AAR Theorem 9.7.1).
-* `zonal_addition_sphere`, `zonal_spherical_addition`: the addition theorem (AAR
+* `integral_comp_dot_mul_eval_harmonic`, `integral_comp_dot_mul_eval_harmonic_real`: the Funk–Hecke
+  formula (AAR Theorem 9.7.1).
+* `addition_theorem_of_mem_sphere`, `addition_theorem`: the addition theorem (AAR
   Theorem 9.6.3) for unit vectors and in coordinates.
 
 ## Implementation notes
@@ -55,7 +57,7 @@ open DLMF.OrthogonalPolynomials
 namespace DLMF.SphericalHarmonics
 
 /-- `(2n+1) P_n = C_n^{(3/2)} - C_{n-2}^{(3/2)}` (DLMF 18.9.7 at `λ = 1/2`). -/
-theorem zonal_two_mul_add_one (n : ℕ) (x : ℂ) :
+theorem two_mul_add_one_mul_legendrePolynomialP (n : ℕ) (x : ℂ) :
     (2 * n + 1 : ℂ) * legendrePolynomialP n x =
       ultrasphericalPolynomial (3 / 2) n x -
           (if n < 2 then 0 else ultrasphericalPolynomial (3 / 2) (n - 2) x) := by
@@ -73,7 +75,8 @@ theorem zonal_two_mul_add_one (n : ℕ) (x : ℂ) :
     linear_combination 2 * h
 
 /-- The Poisson-kernel expansion `(1 - r²)/(1 - 2rt + r²)^{3/2} = ∑ (2j+1) P_j(t) r^j`. -/
-theorem zonal_kernel_hasSum {t : ℝ} (ht : |t| ≤ 1) {r : ℝ} (hr : |r| < 1) :
+theorem hasSum_two_mul_add_one_mul_legendrePolynomialP_mul_pow {t : ℝ} (ht : |t| ≤ 1) {r : ℝ} (hr
+    : |r| < 1) :
     HasSum (fun j : ℕ => (2 * j + 1 : ℂ) * legendrePolynomialP j t * (r : ℂ) ^ j)
       (((1 - r ^ 2) / (1 - 2 * r * t + r ^ 2) ^ (3 / 2 : ℝ) : ℝ) : ℂ) := by
   have hz : ‖(r : ℂ)‖ < 1 := by rwa [Complex.norm_real, Real.norm_eq_abs]
@@ -105,13 +108,13 @@ theorem zonal_kernel_hasSum {t : ℝ} (ht : |t| ≤ 1) {r : ℝ} (hr : |r| < 1) 
   have h := hG.sub hG2
   convert h using 1
   · funext j
-    rw [zonal_two_mul_add_one]; ring
+    rw [two_mul_add_one_mul_legendrePolynomialP]; ring
   · push_cast
     rw [div_eq_mul_inv]; ring
 
 /-- Uniqueness of coefficients: a power series with coefficients of linear growth that vanishes
 on `(-1/2, 1/2)` has zero coefficients. -/
-theorem zonal_coeff_eq_zero (b : ℕ → ℂ) (C : ℝ) (hb : ∀ n, ‖b n‖ ≤ C * (n + 1))
+theorem eq_zero_of_forall_hasSum_pow_mul_eq_zero (b : ℕ → ℂ) (C : ℝ) (hb : ∀ n, ‖b n‖ ≤ C * (n + 1))
     (h : ∀ r : ℝ, |r| < 1 / 2 → HasSum (fun n => (r : ℂ) ^ n * b n) 0) (n : ℕ) : b n = 0 := by
   let p : FormalMultilinearSeries ℝ ℝ ℂ :=
     fun n => ContinuousMultilinearMap.mkPiRing ℝ (Fin n) (b n)
@@ -143,96 +146,13 @@ theorem zonal_coeff_eq_zero (b : ℕ → ℂ) (C : ℝ) (hb : ∀ n, ‖b n‖ �
   have := congrArg (fun q : FormalMultilinearSeries ℝ ℝ ℂ => q n (fun _ => 1)) h0
   simpa [p] using this
 
-section Bridge
-
-open MvPolynomial Laplacian
-
-variable {n : ℕ}
-
-/-- Polynomial evaluation on Euclidean space is smooth. -/
-theorem zonal_contDiff (P : MvPolynomial (Fin n) ℝ) :
-    ContDiff ℝ ⊤ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) := by
-  induction P using MvPolynomial.induction_on with
-  | C a => simpa using contDiff_const
-  | add p q hp hq => simpa using hp.add hq
-  | mul_X p i hp =>
-    simp only [map_mul, eval_X]
-    exact hp.mul (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).contDiff
-
-/-- The derivative of a polynomial on Euclidean space, in terms of `pderiv`. -/
-theorem zonal_hasFDerivAt (P : MvPolynomial (Fin n) ℝ) (y : EuclideanSpace ℝ (Fin n)) :
-    HasFDerivAt (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P)
-      (∑ j, eval (fun i => y i) (pderiv j P) •
-        (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) y := by
-  classical
-  induction P using MvPolynomial.induction_on with
-  | C a => simpa using hasFDerivAt_const a y
-  | add p q hp hq =>
-    convert hp.add hq using 1
-    · funext z; simp
-    · simp [add_smul, Finset.sum_add_distrib]
-  | mul_X p i hp =>
-    have h := hp.mul (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).hasFDerivAt
-    convert h using 1
-    · funext z; simp
-    · ext v
-      simp [Pi.single_apply, add_mul, Finset.sum_add_distrib, Finset.mul_sum]
-      congr 1
-      · rw [Finset.sum_eq_single i]
-        · simp
-        · intro b _ hb; simp [Ne.symm hb]
-        · simp
-      · refine Finset.sum_congr rfl fun j _ => ?_
-        ring
-
-/-- Directional derivatives along coordinate vectors are evaluations of `pderiv`. -/
-theorem zonal_fderiv_single (P : MvPolynomial (Fin n) ℝ) (y : EuclideanSpace ℝ (Fin n))
-    (i : Fin n) :
-    fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) y
-      (EuclideanSpace.single i 1) = eval (fun i => y i) (pderiv i P) := by
-  classical
-  rw [(zonal_hasFDerivAt P y).fderiv]
-  simp
-
-/-- The Laplacian of a polynomial function is the evaluation of `laplacianEuclidean`. -/
-theorem zonal_laplacian_eval (P : MvPolynomial (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    Δ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) x =
-      eval (fun i => x i) (laplacianEuclidean P) := by
-  have hd : DifferentiableAt ℝ
-      (fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P)) x := by
-    have : fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) = fun y =>
-        ∑ j, eval (fun i => y i) (pderiv j P) •
-          (EuclideanSpace.proj j : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) :=
-      funext fun y => (zonal_hasFDerivAt P y).fderiv
-    rw [this]
-    refine DifferentiableAt.fun_sum fun j _ => ?_
-    exact (((zonal_contDiff (pderiv j P)).differentiable (by simp)) x).smul_const _
-  rw [TauCeti.laplacian_eq_sum_fderiv_fderiv_apply (EuclideanSpace.basisFun (Fin n) ℝ) hd]
-  simp only [EuclideanSpace.basisFun_apply]
-  have : ∀ j, (fun y => fderiv ℝ (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) y
-      (EuclideanSpace.single j 1)) = fun z => eval (fun i => z i) (pderiv j P) :=
-    fun j => funext fun y => zonal_fderiv_single P y j
-  simp only [zonal_fderiv_single, laplacianEuclidean, map_sum]
-
-/-- Harmonic polynomials give harmonic functions on Euclidean space. -/
-theorem zonal_harmonicOnNhd {P : MvPolynomial (Fin n) ℝ} (hP : laplacianEuclidean P = 0)
-    (s : Set (EuclideanSpace ℝ (Fin n))) :
-    HarmonicOnNhd (fun z : EuclideanSpace ℝ (Fin n) => eval (fun i => z i) P) s := by
-  intro x _
-  refine ⟨((zonal_contDiff P).of_le (by simp)).contDiffAt, Filter.Eventually.of_forall
-    fun y => ?_⟩
-  rw [zonal_laplacian_eval, hP, map_zero]
-  rfl
-
-end Bridge
-
 section Reproduce
 
 open MvPolynomial
 
 /-- The Poisson extension of harmonic boundary data is the original function; adapted from the
 Tau Ceti contributors' unit-ball Dirichlet theorem. -/
-theorem zonal_poisson {n : ℕ} (hn : n ≠ 0)
+theorem ballPoissonIntegral_eq_of_harmonicOnNhd {n : ℕ} (hn : n ≠ 0)
     {f : EuclideanSpace ℝ (Fin n) → ℝ}
     (hf : HarmonicOnNhd f (ball 0 1)) (hcont : ContinuousOn f (closedBall 0 1))
     {x : EuclideanSpace ℝ (Fin n)} (hx : ‖x‖ < 1) :
@@ -282,29 +202,31 @@ theorem zonal_poisson {n : ℕ} (hn : n ≠ 0)
     (he (mem_closedBall_zero_iff.mpr hx.le))
 
 /-- The coordinate dot product is the Euclidean inner product. -/
-theorem zonal_inner {n : ℕ} (ξ y : EuclideanSpace ℝ (Fin n)) : ∑ i, ξ i * y i = inner ℝ ξ y := by
+theorem sum_mul_eq_inner {n : ℕ} (ξ y : EuclideanSpace ℝ (Fin n)) : ∑ i, ξ i * y i = inner ℝ ξ y :=
+    by
   simp [PiLp.inner_apply, mul_comm]
 
 /-- The area of the unit sphere in `ℝ³`. -/
-theorem zonal_area :
+theorem toSphere_real_univ_fin_three :
     (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere.real univ = 4 * π := by
   have := sphericalHarmonicInner_one_three
   simpa [sphericalHarmonicInner] using this
 
 /-- On the unit sphere, `|ξ · y| ≤ 1`. -/
-theorem zonal_abs_dot_le (ξ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
+theorem abs_sum_mul_le_one_of_mem_sphere (ξ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     |∑ i, ξ.val i * y.val i| ≤ 1 := by
-  rw [zonal_inner]
+  rw [sum_mul_eq_inner]
   have := abs_real_inner_le_norm ξ.val y.val
   rwa [norm_eq_of_mem_sphere ξ, norm_eq_of_mem_sphere y, mul_one] at this
 
 /-- The kernel identity on the sphere: `(1 - r²)/(1 - 2rt + r²)^{3/2}` is the sphere area times the
 Tau Ceti Poisson kernel at `r ξ`. -/
-theorem zonal_kernel_eq (ξ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) {r : ℝ} (hr : |r| < 1) :
+theorem one_sub_sq_div_rpow_eq_mul_ballPoissonKernel (ξ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)
+    {r : ℝ} (hr : |r| < 1) :
     (1 - r ^ 2) / (1 - 2 * r * (∑ i, ξ.val i * y.val i) + r ^ 2) ^ (3 / 2 : ℝ) =
       (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere.real univ *
         TauCeti.ballPoissonKernel 3 (r • ξ.val) y.val := by
-  rw [zonal_inner, Measure.toSphere_real_apply_univ, finrank_euclideanSpace_fin,
+  rw [sum_mul_eq_inner, Measure.toSphere_real_apply_univ, finrank_euclideanSpace_fin,
     TauCeti.ballPoissonKernel_def]
   have hξ := norm_eq_of_mem_sphere ξ
   have hy := norm_eq_of_mem_sphere y
@@ -332,12 +254,12 @@ theorem zonal_kernel_eq (ξ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) {r : 
 
 /-- Coefficient extraction: if `‖c j‖ ≤ (2j+1) C` and `∑ⱼ rʲ c j = rᵏ e` for all `|r| < 1/2`, then
 `c j = e` for `j = k` and `c j = 0` otherwise. -/
-private lemma zonal_coeff_eq_ite {c : ℕ → ℂ} {C : ℝ} (hC : 0 ≤ C) (e : ℂ) (k : ℕ)
+private lemma eq_ite_of_forall_hasSum_pow_mul {c : ℕ → ℂ} {C : ℝ} (hC : 0 ≤ C) (e : ℂ) (k : ℕ)
     (hc : ∀ j : ℕ, ‖c j‖ ≤ (2 * j + 1) * C)
     (key : ∀ r : ℝ, |r| < 1 / 2 → HasSum (fun j => (r : ℂ) ^ j * c j) ((r : ℂ) ^ k * e))
     (j : ℕ) : c j = if j = k then e else 0 := by
   set b : ℕ → ℂ := fun j => c j - if j = k then e else 0 with hbdef
-  have hb := zonal_coeff_eq_zero b (2 * C + ‖e‖) (fun j => by
+  have hb := eq_zero_of_forall_hasSum_pow_mul_eq_zero b (2 * C + ‖e‖) (fun j => by
     simp only [hbdef]
     refine (norm_sub_le _ _).trans ?_
     have h1 := hc j
@@ -366,7 +288,8 @@ private lemma zonal_coeff_eq_ite {c : ℕ → ℂ} {C : ℝ} (hC : 0 ≤ C) (e :
 polynomial `S` of degree `k` in three variables,
 `(2j+1) ∫ P_j(ξ·y) S(y) dσ(y) = 4π δ_{jk} S(ξ)`. Proved from the Poisson representation and the
 expansion of the Poisson kernel in Legendre polynomials. -/
-theorem zonal_reproduce {k : ℕ} {S : MvPolynomial (Fin 3) ℝ} (hS : IsHarmonicHomogeneous k S)
+theorem two_mul_add_one_mul_integral_legendrePolynomialP_mul_eval {k : ℕ} {S : MvPolynomial (Fin 3)
+    ℝ} (hS : S ∈ harmonicSubmodule _ ℝ k)
     (ξ : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) (j : ℕ) :
     (2 * j + 1 : ℂ) * (∫ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
       legendrePolynomialP j (∑ i, ξ.val i * y.val i : ℝ) * (eval (fun i => y.val i) S : ℂ)
@@ -376,10 +299,10 @@ theorem zonal_reproduce {k : ℕ} {S : MvPolynomial (Fin 3) ℝ} (hS : IsHarmoni
   set ev : EuclideanSpace ℝ (Fin 3) → ℝ := fun z => eval (fun i => z i) S with hev
   set t : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ := fun y => ∑ i, ξ.val i * y.val i
     with htdef
-  have ht : ∀ y, |t y| ≤ 1 := fun y => zonal_abs_dot_le ξ y
+  have ht : ∀ y, |t y| ≤ 1 := fun y => abs_sum_mul_le_one_of_mem_sphere ξ y
   set G : ℕ → sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℂ :=
     fun j y => legendrePolynomialP j (t y) * (ev y : ℂ) with hGdef
-  have hev_cont : Continuous ev := (zonal_contDiff S).continuous
+  have hev_cont : Continuous ev := (MvPolynomial.contDiff_eval_euclidean S).continuous
   have ht_cont : Continuous t := by
     simp only [htdef]; fun_prop
   have hL (j : ℕ) : Continuous fun x : ℝ => legendrePolynomialP j x := by
@@ -403,7 +326,7 @@ theorem zonal_reproduce {k : ℕ} {S : MvPolynomial (Fin 3) ℝ} (hS : IsHarmoni
       _ = M := one_mul M
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hGb 0 ⟨EuclideanSpace.single 0 1, by simp⟩)
   set A := σ.real univ with hA
-  have hA4 : A = 4 * π := zonal_area
+  have hA4 : A = 4 * π := toSphere_real_univ_fin_three
   have hA0 : 0 ≤ A := by rw [hA4]; positivity
   have hGi : ∀ j, ∫ y, ‖G j y‖ ∂σ ≤ M * A := by
     intro j
@@ -458,7 +381,8 @@ theorem zonal_reproduce {k : ℕ} {S : MvPolynomial (Fin 3) ℝ} (hS : IsHarmoni
     have hpt : ∀ y, ∑' j, F j y =
         (((1 - r ^ 2) / (1 - 2 * r * t y + r ^ 2) ^ (3 / 2 : ℝ) * ev y : ℝ) : ℂ) := by
       intro y
-      have h := (zonal_kernel_hasSum (ht y) hr1).mul_right (ev y : ℂ)
+      have h := (hasSum_two_mul_add_one_mul_legendrePolynomialP_mul_pow (ht y) hr1).mul_right (ev y
+          : ℂ)
       rw [Complex.ofReal_mul, ← h.tsum_eq]
       congr 1; funext j
       simp only [hF, hGdef]; ring
@@ -468,16 +392,17 @@ theorem zonal_reproduce {k : ℕ} {S : MvPolynomial (Fin 3) ℝ} (hS : IsHarmoni
         (1 - r ^ 2) / (1 - 2 * r * t y + r ^ 2) ^ (3 / 2 : ℝ) * ev y =
           A * (TauCeti.ballPoissonKernel 3 (r • ξ.val) y.val * ev y) := by
       intro y
-      rw [zonal_kernel_eq ξ y hr1, mul_assoc]
+      rw [one_sub_sq_div_rpow_eq_mul_ballPoissonKernel ξ y hr1, mul_assoc]
     simp_rw [hker] at hI
     rw [integral_const_mul, ← TauCeti.ballPoissonIntegral_def] at hI
     have hrx : ‖r • ξ.val‖ < 1 := by
       rw [norm_smul, norm_eq_of_mem_sphere ξ, mul_one, Real.norm_eq_abs]; exact hr1
-    have hpo := zonal_poisson (f := ev) (by norm_num)
-      (zonal_harmonicOnNhd hS.2 _) hev_cont.continuousOn hrx
+    have hpo := ballPoissonIntegral_eq_of_harmonicOnNhd (f := ev) (by norm_num)
+      (MvPolynomial.harmonicOnNhd_eval_euclidean (mem_harmonicSubmodule_iff.mp hS).2 _)
+      hev_cont.continuousOn hrx
     rw [hpo] at hI
     have hsm : ev (r • ξ.val) = r ^ k * ev ξ :=
-      hS.1.eval₂_const_mul (RingHom.id ℝ) (fun j => ξ.val j) r
+      (mem_harmonicSubmodule_iff.mp hS).1.eval₂_const_mul (RingHom.id ℝ) (fun j => ξ.val j) r
     rw [hsm, hA4] at hI
     convert hI using 1
     · funext j
@@ -485,7 +410,7 @@ theorem zonal_reproduce {k : ℕ} {S : MvPolynomial (Fin 3) ℝ} (hS : IsHarmoni
       rw [integral_const_mul]; ring
     · push_cast; ring
   -- coefficient extraction
-  exact zonal_coeff_eq_ite (mul_nonneg hM0 hA0) _ k hc
+  exact eq_ite_of_forall_hasSum_pow_mul (mul_nonneg hM0 hA0) _ k hc
     (fun r hr => by convert key r hr using 1; ring) j
 
 end Reproduce
@@ -495,9 +420,9 @@ section FunkHecke
 open MvPolynomial
 
 /-- The complexified real Legendre polynomial. -/
-theorem zonal_natDegree_legendre (j : ℕ) :
-    ((DLMF.Legendre.legendrePolyR j).map Complex.ofRealHom).natDegree = j := by
-  rw [Polynomial.natDegree_map, DLMF.Legendre.legendrePolyR, Polynomial.natDegree_comp,
+theorem natDegree_map_legendrePolynomial (j : ℕ) :
+    ((DLMF.Legendre.legendrePolynomial j).map Complex.ofRealHom).natDegree = j := by
+  rw [Polynomial.natDegree_map, DLMF.Legendre.legendrePolynomial, Polynomial.natDegree_comp,
     Polynomial.natDegree_map_eq_of_injective (RingHom.injective_int (Int.castRingHom ℝ)),
     Polynomial.natDegree_shiftedLegendre]
   have : (Polynomial.C (1 / 2 : ℝ) * (1 - Polynomial.X)).natDegree = 1 := by
@@ -508,15 +433,15 @@ theorem zonal_natDegree_legendre (j : ℕ) :
 
 /-- Induction principle: a property of complex polynomials that is additive and holds for all
 multiples of Legendre polynomials holds for all polynomials. -/
-theorem zonal_legendre_induction (Φ : Polynomial ℂ → Prop)
+theorem induction_on_legendrePolynomial (Φ : Polynomial ℂ → Prop)
     (hadd : ∀ p q, Φ p → Φ q → Φ (p + q))
     (hbase : ∀ (a : ℂ) (j : ℕ),
-      Φ (Polynomial.C a * (DLMF.Legendre.legendrePolyR j).map Complex.ofRealHom))
+      Φ (Polynomial.C a * (DLMF.Legendre.legendrePolynomial j).map Complex.ofRealHom))
     (Q : Polynomial ℂ) : Φ Q := by
   induction h : Q.natDegree using Nat.strong_induction_on generalizing Q with
   | _ d ih =>
-    set L := (DLMF.Legendre.legendrePolyR d).map Complex.ofRealHom with hL
-    have hLd : L.natDegree = d := zonal_natDegree_legendre d
+    set L := (DLMF.Legendre.legendrePolynomial d).map Complex.ofRealHom with hL
+    have hLd : L.natDegree = d := natDegree_map_legendrePolynomial d
     have hL0 : L ≠ 0 := by
       intro h0
       have hP := DLMF.Legendre.legendrePolynomialP_eq_eval d 1
@@ -572,7 +497,7 @@ theorem zonal_legendre_induction (Φ : Polynomial ℂ → Prop)
 
 /-- Complex Weierstrass approximation on `[-1,1]`: a continuous `f : ℝ → ℂ` is within `2ε` of a
 complex polynomial, uniformly on `[-1,1]`. -/
-private lemma zonal_exists_poly_near {f : ℝ → ℂ} (hf : ContinuousOn f (Set.Icc (-1) 1))
+private lemma exists_polynomial_norm_sub_le {f : ℝ → ℂ} (hf : ContinuousOn f (Set.Icc (-1) 1))
     (ε : ℝ) (hε : 0 < ε) :
     ∃ Q : Polynomial ℂ, ∀ s ∈ Icc (-1 : ℝ) 1, ‖f s - Q.eval (s : ℂ)‖ ≤ 2 * ε := by
   obtain ⟨p₁, hp₁⟩ := exists_polynomial_near_of_continuousOn (-1) 1 (fun s => (f s).re)
@@ -607,7 +532,7 @@ private lemma zonal_exists_poly_near {f : ℝ → ℂ} (hf : ContinuousOn f (Set
   linarith
 
 /-- A complex number with `‖a‖ ≤ ε C` for every `ε > 0` is zero. -/
-private lemma zonal_eq_zero_of_norm_le {a : ℂ} (C : ℝ) (h : ∀ ε : ℝ, 0 < ε → ‖a‖ ≤ ε * C) :
+private lemma eq_zero_of_forall_norm_le_mul {a : ℂ} (C : ℝ) (h : ∀ ε : ℝ, 0 < ε → ‖a‖ ≤ ε * C) :
     a = 0 := by
   refine norm_le_zero_iff.mp (le_of_forall_pos_le_add fun δ hδ => ?_)
   have hC : 0 < |C| + 1 := by positivity
@@ -618,9 +543,9 @@ private lemma zonal_eq_zero_of_norm_le {a : ℂ} (C : ℝ) (h : ∀ ε : ℝ, 0 
 /-- **Funk–Hecke formula** in three dimensions (AAR Theorem 9.7.1), proved from the reproducing
 property of the zonal kernels, the Legendre expansion of polynomials and Weierstrass
 approximation. -/
-theorem zonal_funk_hecke {k : ℕ} {f : ℝ → ℂ}
+theorem integral_comp_dot_mul_eval_harmonic {k : ℕ} {f : ℝ → ℂ}
     (hf : ContinuousOn f (Set.Icc (-1) 1))
-    (S : MvPolynomial (Fin 3) ℝ) (hS : IsHarmonicHomogeneous k S)
+    (S : MvPolynomial (Fin 3) ℝ) (hS : S ∈ harmonicSubmodule _ ℝ k)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     (∫ y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
       f (∑ i, x.val i * y.val i) * (MvPolynomial.eval (fun i => y.val i) S : ℂ)
@@ -631,8 +556,8 @@ theorem zonal_funk_hecke {k : ℕ} {f : ℝ → ℂ}
   set ev : EuclideanSpace ℝ (Fin 3) → ℝ := fun z => eval (fun i => z i) S with hev
   set t : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ := fun y => ∑ i, x.val i * y.val i
     with htdef
-  have ht : ∀ y, t y ∈ Icc (-1 : ℝ) 1 := fun y => abs_le.mp (zonal_abs_dot_le x y)
-  have hev_cont : Continuous ev := (zonal_contDiff S).continuous
+  have ht : ∀ y, t y ∈ Icc (-1 : ℝ) 1 := fun y => abs_le.mp (abs_sum_mul_le_one_of_mem_sphere x y)
+  have hev_cont : Continuous ev := (MvPolynomial.contDiff_eval_euclidean S).continuous
   have ht_cont : Continuous t := by simp only [htdef]; fun_prop
   have hevc : Continuous fun y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 => (ev y : ℂ) :=
     continuous_ofReal.comp (hev_cont.comp continuous_subtype_val)
@@ -703,7 +628,7 @@ theorem zonal_funk_hecke {k : ℕ} {f : ℝ → ℂ}
   -- `D` vanishes on polynomials
   have hDpoly : ∀ Q : Polynomial ℂ, D (fun s => Q.eval (s : ℂ)) = 0 := by
     intro Q
-    refine zonal_legendre_induction (fun Q => D (fun s => Q.eval (s : ℂ)) = 0) ?_ ?_ Q
+    refine induction_on_legendrePolynomial (fun Q => D (fun s => Q.eval (s : ℂ)) = 0) ?_ ?_ Q
     · intro p q hp hq
       simp only [Polynomial.eval_add]
       rw [hDadd (fun s : ℝ => p.eval (s : ℂ)) (fun s : ℝ => q.eval (s : ℂ))
@@ -712,7 +637,7 @@ theorem zonal_funk_hecke {k : ℕ} {f : ℝ → ℂ}
     · intro a j
       simp only [Polynomial.eval_mul, Polynomial.eval_C,
           ← DLMF.Legendre.legendrePolynomialP_eq_eval]
-      have hrep := zonal_reproduce hS x j
+      have hrep := two_mul_add_one_mul_integral_legendrePolynomialP_mul_eval hS x j
       have horth := legendre_orthogonality j k
       simp only [hD]
       simp_rw [mul_assoc a]
@@ -737,7 +662,7 @@ theorem zonal_funk_hecke {k : ℕ} {f : ℝ → ℂ}
   have hK : ∀ ε : ℝ, 0 < ε →
       ‖D f‖ ≤ ε * (2 * M * σ.real univ + 2 * π * 4 * ‖(ev x : ℂ)‖) := by
     intro ε hε
-    obtain ⟨Q, hQ⟩ := zonal_exists_poly_near hf ε hε
+    obtain ⟨Q, hQ⟩ := exists_polynomial_norm_sub_le hf ε hε
     have hQc : ContinuousOn (fun s : ℝ => Q.eval (s : ℂ)) (Icc (-1) 1) :=
       ((Polynomial.continuous Q).comp continuous_ofReal).continuousOn
     have hfQ := hDsub f (fun s => Q.eval (s : ℂ)) hf hQc
@@ -745,7 +670,7 @@ theorem zonal_funk_hecke {k : ℕ} {f : ℝ → ℂ}
     rw [← hfQ]
     refine (hDbound (fun s => f s - Q.eval (s : ℂ)) (2 * ε) hQ).trans (le_of_eq ?_)
     ring
-  have hD0 : D f = 0 := zonal_eq_zero_of_norm_le _ hK
+  have hD0 : D f = 0 := eq_zero_of_forall_norm_le_mul _ hK
   simp only [hD, sub_eq_zero] at hD0
   exact hD0
 
@@ -755,81 +680,82 @@ section Addition
 
 open MvPolynomial
 
-/-- Continuous functions on the unit sphere are integrable. -/
-theorem integrable_zonal {g : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ} (hg : Continuous g) :
-    Integrable g (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere :=
+/-- Continuous functions on the unit sphere of `ℝⁿ` are integrable. -/
+theorem integrable_zonal {n : ℕ} {g : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
+    (hg : Continuous g) :
+    Integrable g (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere :=
   hg.integrable_of_hasCompactSupport (.of_compactSpace _)
 
-/-- A continuous nonnegative function on the sphere with zero integral vanishes. -/
-theorem zonal_eq_zero_of_integral {g : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ}
-    (hg : Continuous g) (h0 : 0 ≤ g)
-    (hint : ∫ y, g y ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere = 0) (y) :
+/-- A continuous nonnegative function on the unit sphere of `ℝⁿ` with zero integral vanishes. -/
+theorem eq_zero_of_integral_toSphere_eq_zero {n : ℕ}
+    {g : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ} (hg : Continuous g) (h0 : 0 ≤ g)
+    (hint : ∫ y, g y ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere = 0) (y) :
     g y = 0 := by
   have h1 := (integral_eq_zero_iff_of_nonneg h0 (integrable_zonal hg)).mp hint
-  have h2 := (Continuous.ae_eq_iff_eq (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere
+  have h2 := (Continuous.ae_eq_iff_eq (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
     hg continuous_const).mp h1
   exact congrFun h2 y
 
-/-- `P_k(t)` on the real line is the real polynomial `legendrePolyR k`. -/
-theorem zonal_legendre_real (k : ℕ) (t : ℝ) :
-    legendrePolynomialP k t = (((DLMF.Legendre.legendrePolyR k).eval t : ℝ) : ℂ) := by
+/-- `P_k(t)` on the real line is the real polynomial `legendrePolynomial k`. -/
+theorem legendrePolynomialP_ofReal_eq_eval_legendrePolynomial (k : ℕ) (t : ℝ) :
+    legendrePolynomialP k t = (((DLMF.Legendre.legendrePolynomial k).eval t : ℝ) : ℂ) := by
   rw [DLMF.Legendre.legendrePolynomialP_eq_eval, Polynomial.eval_map,
     show (t : ℂ) = Complex.ofRealHom t from rfl, Polynomial.eval₂_at_apply]
   rfl
 
 /-- Real orthogonality: `∫_{-1}^1 P_k² = 2/(2k+1)`. -/
-theorem zonal_legendre_sq (k : ℕ) :
-    ∫ s : ℝ in (-1 : ℝ)..1, (DLMF.Legendre.legendrePolyR k).eval s *
-      (DLMF.Legendre.legendrePolyR k).eval s = 2 / (2 * k + 1) := by
+theorem integral_eval_legendrePolynomial_mul_self (k : ℕ) :
+    ∫ s : ℝ in (-1 : ℝ)..1, (DLMF.Legendre.legendrePolynomial k).eval s *
+      (DLMF.Legendre.legendrePolynomial k).eval s = 2 / (2 * k + 1) := by
   have h := legendre_orthogonality k k
-  simp only [ite_true, zonal_legendre_real] at h
+  simp only [ite_true, legendrePolynomialP_ofReal_eq_eval_legendrePolynomial] at h
   simp_rw [← Complex.ofReal_mul] at h
   rw [intervalIntegral.integral_ofReal] at h
   apply Complex.ofReal_injective
   rw [h]; push_cast; ring
 
 /-- Real form of the Funk–Hecke formula for continuous real profiles. -/
-theorem zonal_funk_hecke_real {k : ℕ} {g : ℝ → ℝ} (hg : Continuous g)
-    {S : MvPolynomial (Fin 3) ℝ} (hS : IsHarmonicHomogeneous k S)
+theorem integral_comp_dot_mul_eval_harmonic_real {k : ℕ} {g : ℝ → ℝ} (hg : Continuous g)
+    {S : MvPolynomial (Fin 3) ℝ} (hS : S ∈ harmonicSubmodule _ ℝ k)
     (ξ : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     ∫ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
       g (∑ i, ξ.val i * y.val i) * eval (fun i => y.val i) S
         ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere =
-      2 * π * (∫ s : ℝ in (-1 : ℝ)..1, g s * (DLMF.Legendre.legendrePolyR k).eval s) *
+      2 * π * (∫ s : ℝ in (-1 : ℝ)..1, g s * (DLMF.Legendre.legendrePolynomial k).eval s) *
         eval (fun i => ξ.val i) S := by
-  have h := zonal_funk_hecke (f := fun s => (g s : ℂ))
+  have h := integral_comp_dot_mul_eval_harmonic (f := fun s => (g s : ℂ))
     (continuous_ofReal.comp hg).continuousOn S hS ξ
-  simp only [zonal_legendre_real] at h
+  simp only [legendrePolynomialP_ofReal_eq_eval_legendrePolynomial] at h
   simp_rw [← Complex.ofReal_mul] at h
   rw [integral_complex_ofReal, intervalIntegral.integral_ofReal] at h
   exact_mod_cast h
 
 /-- `P_0 = 1` as a real polynomial. -/
-theorem zonal_legendreR_zero (s : ℝ) : (DLMF.Legendre.legendrePolyR 0).eval s = 1 := by
-  have h := zonal_legendre_real 0 s
+theorem eval_legendrePolynomial_zero (s : ℝ) : (DLMF.Legendre.legendrePolynomial 0).eval s = 1 := by
+  have h := legendrePolynomialP_ofReal_eq_eval_legendrePolynomial 0 s
   rw [legendrePolynomialP_zero] at h
   exact_mod_cast h.symm
 
 /-- **Addition theorem on the sphere** (AAR Theorem 9.6.3), for unit vectors. The proof shows
 that the defect `y ↦ c P_k(ξ·y) - ∑ S_m(ξ) S_m(y)` has squared norm `c - ∑ S_m(ξ)²`, whose
 integral over `ξ` vanishes. -/
-theorem zonal_addition_sphere {k : ℕ}
+theorem addition_theorem_of_mem_sphere {k : ℕ}
     (S : Fin (2 * k + 1) → MvPolynomial (Fin 3) ℝ)
-    (hS : ∀ m, IsHarmonicHomogeneous k (S m))
+    (hS : ∀ m, S m ∈ harmonicSubmodule _ ℝ k)
     (horth : ∀ i j, sphericalHarmonicInner (S i) (S j) = if i = j then 1 else 0)
     (ξ η : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
-    (2 * k + 1) / (4 * π) * (DLMF.Legendre.legendrePolyR k).eval (∑ i, ξ.val i * η.val i) =
+    (2 * k + 1) / (4 * π) * (DLMF.Legendre.legendrePolynomial k).eval (∑ i, ξ.val i * η.val i) =
       ∑ m, eval (fun i => ξ.val i) (S m) * eval (fun i => η.val i) (S m) := by
   set σ := (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere with hσ
   set c : ℝ := (2 * k + 1) / (4 * π) with hc
-  set p : ℝ → ℝ := fun s => (DLMF.Legendre.legendrePolyR k).eval s with hp
+  set p : ℝ → ℝ := fun s => (DLMF.Legendre.legendrePolynomial k).eval s with hp
   set a : Fin (2 * k + 1) → sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ :=
     fun m y => eval (fun i => y.val i) (S m) with ha
   set t : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ :=
     fun ξ y => ∑ i, ξ.val i * y.val i with ht
   have hp_cont : Continuous p := Polynomial.continuous _
   have ha_cont : ∀ m, Continuous (a m) := fun m =>
-    (zonal_contDiff (S m)).continuous.comp continuous_subtype_val
+    (MvPolynomial.contDiff_eval_euclidean (S m)).continuous.comp continuous_subtype_val
   have ht_cont : ∀ ξ, Continuous (t ξ) := fun ξ => by simp only [ht]; fun_prop
   have hk : (2 * (k : ℝ) + 1) ≠ 0 := by positivity
   have hcinv : c * (2 * π * (2 / (2 * k + 1))) = 1 := by
@@ -837,15 +763,15 @@ theorem zonal_addition_sphere {k : ℕ}
   -- Funk–Hecke inputs
   have h1 : ∀ m ξ, ∫ y, p (t ξ y) * a m y ∂σ = 2 * π * (2 / (2 * k + 1)) * a m ξ := by
     intro m ξ
-    have := zonal_funk_hecke_real hp_cont (hS m) ξ
-    rw [zonal_legendre_sq] at this
+    have := integral_comp_dot_mul_eval_harmonic_real hp_cont (hS m) ξ
+    rw [integral_eval_legendrePolynomial_mul_self] at this
     exact this
   have h0 : ∀ ξ, ∫ y, p (t ξ y) * p (t ξ y) ∂σ = 2 * π * (2 / (2 * k + 1)) := by
     intro ξ
-    have := zonal_funk_hecke_real (g := fun s => p s * p s) (hp_cont.mul hp_cont)
-      (isHarmonicHomogeneous_C 3 1) ξ
-    simp only [MvPolynomial.eval_C, mul_one, zonal_legendreR_zero] at this
-    rw [this, zonal_legendre_sq]
+    have := integral_comp_dot_mul_eval_harmonic_real (g := fun s => p s * p s) (hp_cont.mul hp_cont)
+      (C_mem_harmonicSubmodule_zero 3 1) ξ
+    simp only [MvPolynomial.eval_C, mul_one, eval_legendrePolynomial_zero] at this
+    rw [this, integral_eval_legendrePolynomial_mul_self]
   have hinner : ∀ m m', ∫ y, a m y * a m' y ∂σ = if m = m' then 1 else 0 := horth
   -- the squared defect
   set F : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ :=
@@ -908,7 +834,8 @@ theorem zonal_addition_sphere {k : ℕ}
     have hia : ∀ m, Integrable (fun ξ => a m ξ ^ 2) σ :=
       fun m => integrable_zonal ((ha_cont m).pow 2)
     rw [hq, integral_sub (integrable_const c) (integrable_finsetSum _ fun m _ => hia m),
-      integral_finsetSum _ fun m _ => hia m, integral_const, smul_eq_mul, zonal_area]
+      integral_finsetSum _ fun m _ => hia m, integral_const, smul_eq_mul,
+          toSphere_real_univ_fin_three]
     have : ∀ m, ∫ ξ, a m ξ ^ 2 ∂σ = 1 := by
       intro m
       have := hinner m m
@@ -917,31 +844,32 @@ theorem zonal_addition_sphere {k : ℕ}
     simp_rw [this]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
     rw [hc]; push_cast; field_simp; ring
-  have hqz := zonal_eq_zero_of_integral hq_cont hq0 hqint ξ
+  have hqz := eq_zero_of_integral_toSphere_eq_zero hq_cont hq0 hqint ξ
   have hFz : ∫ y, F ξ y ^ 2 ∂σ = 0 := by rw [hQ ξ]; exact hqz
-  have hF0 := zonal_eq_zero_of_integral ((hF_cont ξ).pow 2) (fun y => sq_nonneg _) hFz η
+  have hF0 := eq_zero_of_integral_toSphere_eq_zero ((hF_cont ξ).pow 2) (fun y => sq_nonneg _) hFz η
   have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hF0
   simp only [hF, sub_eq_zero] at this
   exact this
 
 /-- A coordinate vector with unit sum of squares, as a point of the unit sphere. -/
-theorem zonal_mem_sphere {x : Fin 3 → ℝ} (hx : ∑ i, x i ^ 2 = 1) :
+theorem toLp_mem_sphere_of_sum_sq_eq_one {x : Fin 3 → ℝ} (hx : ∑ i, x i ^ 2 = 1) :
     (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin 3)) ∈ sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 := by
   rw [mem_sphere_zero_iff_norm, EuclideanSpace.norm_eq]
   simp only [Real.norm_eq_abs, sq_abs, hx, Real.sqrt_one]
 
 /-- **Addition theorem for spherical harmonics** (AAR Theorem 9.6.3), in coordinates. -/
-theorem zonal_spherical_addition {k : ℕ}
+theorem addition_theorem {k : ℕ}
     (S : Fin (2 * k + 1) → MvPolynomial (Fin 3) ℝ)
-    (hS : ∀ m, IsHarmonicHomogeneous k (S m))
+    (hS : ∀ m, S m ∈ harmonicSubmodule _ ℝ k)
     (horth : ∀ i j, sphericalHarmonicInner (S i) (S j) = if i = j then 1 else 0)
     (x y : Fin 3 → ℝ)
     (hx : ∑ i, x i ^ 2 = 1) (hy : ∑ i, y i ^ 2 = 1) :
     (2 * k + 1 : ℂ) / (4 * π) * legendrePolynomialP k (∑ i, x i * y i : ℝ) =
       ∑ m : Fin (2 * k + 1),
         (MvPolynomial.eval x (S m) : ℂ) * (MvPolynomial.eval y (S m) : ℂ) := by
-  have h := zonal_addition_sphere S hS horth ⟨_, zonal_mem_sphere hx⟩ ⟨_, zonal_mem_sphere hy⟩
-  rw [zonal_legendre_real]
+  have h := addition_theorem_of_mem_sphere S hS horth ⟨_, toLp_mem_sphere_of_sum_sq_eq_one hx⟩ ⟨_,
+      toLp_mem_sphere_of_sum_sq_eq_one hy⟩
+  rw [legendrePolynomialP_ofReal_eq_eval_legendrePolynomial]
   have h' := congrArg (fun r : ℝ => (r : ℂ)) h
   push_cast at h'
   exact h'

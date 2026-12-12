@@ -18,7 +18,7 @@ The Fourier series for `θ₄′/θ₄` can be differentiated throughout the str
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 open Complex Filter DLMF.Elliptic
 open scoped Real Topology
 namespace DLMF.Theta

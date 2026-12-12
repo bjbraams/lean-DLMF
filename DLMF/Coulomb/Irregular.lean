@@ -51,7 +51,9 @@ open DLMF.Hypergeometric
 
 noncomputable section
 
-namespace DLMF.Confluent
+namespace DLMF.Coulomb
+
+open DLMF.Confluent
 
 /-- `exp(-iπ/2) = -i`. -/
 theorem exp_neg_I_mul_pi_div_two : exp (-(I * π / 2)) = -I := by
@@ -293,7 +295,7 @@ theorem coulomb_wronskian_const (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ)
   linear_combination ((-1 : ℂ) ^ ℓ * 2 ^ ℓ * 2) * I_sq
 
 /-- The complex Wronskian `H^+_ℓ F_ℓ' - (H^+_ℓ)' F_ℓ = 1`, with explicit derivatives. -/
-lemma coulomb_wronskian_aux (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+lemma exists_hasDerivAt_coulombHPlus_wronskian (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ h' f' : ℂ, HasDerivAt (fun x : ℝ => coulombHPlus ℓ η x) h' ρ ∧
       HasDerivAt (fun x : ℝ => (coulombF ℓ η x : ℂ)) f' ρ ∧
       coulombHPlus ℓ η ρ * f' - h' * coulombF ℓ η ρ = 1 := by
@@ -337,11 +339,11 @@ lemma coulomb_wronskian_aux (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     linear_combination (2 * I * A * K * p0 ^ 2) * hW + hval
 
 /-- Derivatives of `F_ℓ` and `G_ℓ` and the Wronskian in real form. -/
-theorem coulomb_wronskian_real_aux (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
+theorem exists_hasDerivAt_coulomb_wronskian_real (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ g' f' : ℝ, HasDerivAt (coulombG ℓ η) g' ρ ∧ HasDerivAt (coulombF ℓ η) f' ρ ∧
       HasDerivAt (fun x : ℝ => coulombHPlus ℓ η x) (g' + I * f') ρ ∧
       coulombG ℓ η ρ * f' - g' * coulombF ℓ η ρ = 1 := by
-  obtain ⟨h', f', hH, hF, hW⟩ := coulomb_wronskian_aux ℓ η hρ
+  obtain ⟨h', f', hH, hF, hW⟩ := exists_hasDerivAt_coulombHPlus_wronskian ℓ η hρ
   have hFr : HasDerivAt (coulombF ℓ η) f'.re ρ := by
     simpa using hasDerivAt_re_comp hF
   have hfim : f'.im = 0 := by
@@ -367,7 +369,7 @@ theorem coulomb_wronskian_real_aux (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < 
 @[dlmf 33.2.E12]
 theorem coulomb_wronskian (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     coulombG ℓ η ρ * deriv (coulombF ℓ η) ρ - deriv (coulombG ℓ η) ρ * coulombF ℓ η ρ = 1 := by
-  obtain ⟨g', f', hG, hF, -, hW⟩ := coulomb_wronskian_real_aux ℓ η hρ
+  obtain ⟨g', f', hG, hF, -, hW⟩ := exists_hasDerivAt_coulomb_wronskian_real ℓ η hρ
   rw [hG.deriv, hF.deriv, hW]
 
 /-- **DLMF 33.2.12** for `H^+_ℓ`: `W{H^+_ℓ, F_ℓ} = 1`. -/
@@ -375,7 +377,7 @@ theorem coulomb_wronskian (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
 theorem coulomb_wronskian_HPlus (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     coulombHPlus ℓ η ρ * deriv (fun x : ℝ => (coulombF ℓ η x : ℂ)) ρ -
       deriv (fun x : ℝ => coulombHPlus ℓ η x) ρ * coulombF ℓ η ρ = 1 := by
-  obtain ⟨g', f', hG, hF, hH, hW⟩ := coulomb_wronskian_real_aux ℓ η hρ
+  obtain ⟨g', f', hG, hF, hH, hW⟩ := exists_hasDerivAt_coulomb_wronskian_real ℓ η hρ
   rw [hH.deriv, hF.ofReal_comp.deriv, (coulombH_eq_G_add_I_mul_F ℓ η hρ).1]
   have : ((coulombG ℓ η ρ * f' - g' * coulombF ℓ η ρ : ℝ) : ℂ) = 1 := by rw [hW]; simp
   push_cast at this
@@ -386,7 +388,7 @@ theorem coulomb_wronskian_HPlus (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ)
 theorem coulomb_wronskian_HMinus (ℓ : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
     coulombHMinus ℓ η ρ * deriv (fun x : ℝ => (coulombF ℓ η x : ℂ)) ρ -
       deriv (fun x : ℝ => coulombHMinus ℓ η x) ρ * coulombF ℓ η ρ = 1 := by
-  obtain ⟨g', f', hG, hF, -, hW⟩ := coulomb_wronskian_real_aux ℓ η hρ
+  obtain ⟨g', f', hG, hF, -, hW⟩ := exists_hasDerivAt_coulomb_wronskian_real ℓ η hρ
   have hHm : HasDerivAt (fun x : ℝ => coulombHMinus ℓ η x) (g' - I * f') ρ := by
     have h := hG.ofReal_comp.sub (hF.ofReal_comp.const_mul I)
     refine h.congr_of_eventuallyEq ?_
@@ -438,4 +440,4 @@ theorem tendsto_coulombF_sub_sin_and_coulombG_sub_cos (ℓ : ℕ) (η : ℝ) :
   · refine hre.congr' (Eventually.of_forall fun ρ => ?_)
     simp only [coulombG]; ring
 
-end DLMF.Confluent
+end DLMF.Coulomb

@@ -49,7 +49,7 @@ theorem hasIntegralAtTop_parabolicCylinderU_mul {a z : ℂ} (ha : -1/2 < a.re) (
     refine CylinderIntegrals.eq_of_real (f := parabolicCylinderU a)
       (g := fun z => z * exp (-z^2/4) / Gamma (a/2+1/4) *
           CylinderIntegrals.laplaceIntegral (a/2+1/4) (-a/2-3/4) (z^2))
-      (parabolicCylinderU_entire a).differentiableOn ?_
+      (differentiable_parabolicCylinderU a).differentiableOn ?_
           (fun x hx => CylinderIntegrals.parabolicCylinderU_eq_mul_laplaceIntegral ha hx) hz
     exact ((differentiableOn_id.mul
         (differentiableOn_id.pow 2 |>.neg.div_const 4 |>.cexp)).div_const _).mul
@@ -76,7 +76,7 @@ theorem hasIntegralAtTop_parabolicCylinderU {a z : ℂ} (ha : -3/2 < a.re) (hz :
     refine CylinderIntegrals.eq_of_real (f := parabolicCylinderU a)
       (g := fun z => exp (-z^2/4) / Gamma (a/2+3/4) *
           CylinderIntegrals.laplaceIntegral (a/2+3/4) (-a/2-1/4) (z^2))
-      (parabolicCylinderU_entire a).differentiableOn ?_
+      (differentiable_parabolicCylinderU a).differentiableOn ?_
           (fun x hx => CylinderIntegrals.parabolicCylinderU_eq_laplaceIntegral ha hx) hz
     exact ((differentiableOn_id.pow 2 |>.neg.div_const 4 |>.cexp).div_const _).mul
       (CylinderIntegrals.differentiableOn_comp hα _)
@@ -107,8 +107,8 @@ theorem hasIntegralAtTop_parabolicCylinderU_cos {a : ℂ} (ha : a.re < 1/2) (z :
   set K : ℂ := (Real.sqrt (2/π):ℂ)*exp (z^2/4)/2 with hK
   set gp := fun t : ℝ => (t : ℂ) ^ (-a-1/2) * exp (-(t : ℂ) ^ 2 / 2 - (-I*z) * t)
   set gm := fun t : ℝ => (t : ℂ) ^ (-a-1/2) * exp (-(t : ℂ) ^ 2 / 2 - (I*z) * t)
-  have ip : IntegrableOn gp (Ioi 0) := integrableOn_pcfIntegrand hc (-I*z)
-  have im : IntegrableOn gm (Ioi 0) := integrableOn_pcfIntegrand hc (I*z)
+  have ip : IntegrableOn gp (Ioi 0) := integrableOn_parabolicCylinderIntegrand hc (-I*z)
+  have im : IntegrableOn gm (Ioi 0) := integrableOn_parabolicCylinderIntegrand hc (I*z)
   have hf : (fun t : ℝ => (Real.sqrt (2/π):ℂ)*exp
       (z^2/4)*((t:ℂ)^(-a-1/2)*exp (-t^2/2)*cos (z*t+(a/2+1/4)*π))) =
       fun t => K * (exp (I*θ) * gp t + exp (-I*θ) * gm t) := by
@@ -237,7 +237,7 @@ theorem parabolicCylinderV_horizontal_integral (a z : ℂ) {c : ℝ} (hc : 0 < c
 
 /-- Hankel loop from negative infinity below the cut around zero to negative infinity above. -/
 @[expose]
-def pcfNegativeLoop (a z : ℂ) (r R : ℝ) : ℂ :=
+def parabolicCylinderNegativeLoop (a z : ℂ) (r R : ℝ) : ℂ :=
   (∫ t : ℝ in r..R, exp (-z*t-t^2/2)*exp ((a-1/2)*(Real.log t-π*I))) +
       (∫ θ : ℝ in -π..π, let t := r*exp (I*θ); exp (z*t-t^2/2)*exp ((a-1/2)*(Real.log r+I*θ))*I*t) -
       (∫ t : ℝ in r..R, exp (-z*t-t^2/2)*exp ((a-1/2)*(Real.log t+π*I)))
@@ -248,7 +248,8 @@ truncated loops of length `R → ∞`. -/
 @[dlmf 12.5.E5]
 theorem parabolicCylinderU_hankel_integral {a : ℂ} (ha : ∀ n : ℕ, a ≠ n+1/2) (z : ℂ)
     {r : ℝ} (hr : 0 < r) :
-    Tendsto (fun R => Gamma (1/2-a)/(2*π*I)*exp (-z^2/4)*pcfNegativeLoop a z r R) atTop
+    Tendsto (fun R => Gamma (1/2-a)/(2*π*I)*exp (-z^2/4)*parabolicCylinderNegativeLoop a z r R)
+        atTop
         (𝓝 (parabolicCylinderU a z)) := by
   have hΓ : Gamma (1/2 - a) ≠ 0 := Complex.Gamma_ne_zero fun n h => ha n (by linear_combination -h)
   have hT := ((intervalIntegral_tendsto_integral_Ioi r
@@ -258,7 +259,7 @@ theorem parabolicCylinderU_hankel_integral {a : ℂ} (ha : ∀ n : ℕ, a ≠ n+
   have hev : (fun R => CylinderContour.jump a *
       (∫ t in r..id R, CylinderContour.laplaceIntegrand a z t) +
       CylinderContour.circleIntegral a z r) =ᶠ[atTop]
-      (fun R => pcfNegativeLoop a z r R) := by
+      (fun R => parabolicCylinderNegativeLoop a z r R) := by
     filter_upwards [eventually_gt_atTop 0] with R hR
     exact (CylinderContour.loop_eq a z hr hR).symm
   have hT' := (hT.congr' hev).const_mul (Gamma (1/2-a)/(2*π*I)*exp (-z^2/4))

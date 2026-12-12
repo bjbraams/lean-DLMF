@@ -31,7 +31,7 @@ Power series of `Ei`, `E₁`, `Ci` and the reciprocal-factorial coefficients.
 
 ## Main results
 
-* `Real.hasSum_expIntegralEi`, `expIntE1_hasSum`, `hasSum_Ci_complex`: power series
+* `Real.hasSum_expIntegralEi`, `expIntE1_hasSum`, `hasSum_cosIntegral_sub_log`: power series
   (DLMF 6.6.1–6.6.2, 6.6.6).
 * `expIntReciprocalFactorialCoeff_initial`: the first reciprocal-factorial coefficients
   (DLMF 6.10.2).
@@ -71,8 +71,8 @@ theorem Real.hasSum_expIntegralEi {x : ℝ} (hx : 0 < x) :
 theorem expIntE1_hasSum {z : ℂ} (hz : z ≠ 0) :
     HasSum (fun k : ℕ => (-z)^(k+1)/((k+1).factorial*(k+1 : ℂ)))
         (-expIntegralE 1 z - Real.eulerMascheroniConstant - log z) := by
-  have h := (hasSum_Ein_complex z).neg
-  rw [expIntE1_eq_Ein_complex hz]
+  have h := (hasSum_expIntegralEin z).neg
+  rw [expIntegralE_one_eq_expIntegralEin_sub_log hz]
   convert h using 1
   · funext k
     rw [neg_pow z, pow_succ]
@@ -82,7 +82,7 @@ theorem expIntE1_hasSum {z : ℂ} (hz : z ≠ 0) :
 /-- The series with terms `(fun k : ℕ => (-1 : ℂ)^(k+1)*z^(2*k+2)/((2*k+2).factorial*(2*k+2 :
 ℂ)))` converges to `(cosIntegral z-Real.eulerMascheroniConstant-log z)`. -/
 @[dlmf 6.6.E6]
-theorem hasSum_Ci_complex (z : ℂ) :
+theorem hasSum_cosIntegral_sub_log (z : ℂ) :
     HasSum (fun k : ℕ => (-1 : ℂ)^(k+1)*z^(2*k+2)/((2*k+2).factorial*(2*k+2 : ℂ)))
         (cosIntegral z-Real.eulerMascheroniConstant-log z) := by
   have hs := (summable_factorial_div_nat (c := fun k => (-1:ℂ)^k)

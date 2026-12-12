@@ -557,7 +557,7 @@ theorem SymmetricReduction.quadratic_second {a₁ b₁ a₂ b₂ x y : ℝ} (hy 
           (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 + a₂ * b₁ : ℝ)
               (quadraticPairU a₁ b₁ a₂ b₂ x y ^ 2 : ℝ) +
         ((x * y / quadraticPairU a₁ b₁ a₂ b₂ x y : ℝ) : ℂ) :=
-  SymmetricReduction.QuadraticSecond.quadratic_second_aux hy hxy hQ hint hU
+  SymmetricReduction.QuadraticSecond.quadratic_second_reduction hy hxy hQ hint hU
 
 /-- DLMF 19.29.21: with the hypotheses of (19.29.19), `U ≠ 0` and `y > 0` (needed for
 convergence at `t = 0`),

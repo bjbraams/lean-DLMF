@@ -33,7 +33,8 @@ power series, entireness, symmetries, segment integrals and derivatives are in
 
 ## Main results
 
-* `expIntE1_horizontal_integral`, `expIntE1_stieltjes`, `expIntE1_eq_Ein_complex`: the integral
+* `expIntE1_horizontal_integral`, `expIntE1_stieltjes`,
+  `expIntegralE_one_eq_expIntegralEin_sub_log`: the integral
   definitions of `E₁` and the relation `E₁ = Ein - ln z - γ` (DLMF 6.2.1, 6.2.2, 6.2.4).
 * `Real.expIntegralEi_principalValue`, `Real.expIntegralEi_negative`, `Real.expIntegralEi_Ein`: `Ei`
   as a principal value and its relations to `E₁` and `Ein` (DLMF 6.2.5–6.2.7).
@@ -138,7 +139,7 @@ theorem hasDerivAt_regularizedConfluent_Ein (z : ℂ) :
 
 /-- DLMF 6.2.4: for `z ≠ 0`, `E₁(z) = Ein(z) - Log z - γ`, with the principal logarithm. -/
 @[dlmf 6.2.E4]
-theorem expIntE1_eq_Ein_complex {z : ℂ} (hz : z ≠ 0) :
+theorem expIntegralE_one_eq_expIntegralEin_sub_log {z : ℂ} (hz : z ≠ 0) :
     expIntegralE 1 z = expIntegralEin z - log z - Real.eulerMascheroniConstant := by
   have hR := (hasDerivAt_regularizedConfluent_Ein z).comp_of_eq 1
     ((hasDerivAt_id (1:ℂ)).sub_const 1) (by simp)
@@ -221,7 +222,7 @@ theorem Real.expIntegralEi_principalValue {x : ℝ} (hx : 0 < x) :
     have hl : HasDerivAt (fun t : ℝ => Real.log (-t)) (t⁻¹) t := by
       have := ((hasDerivAt_neg t).log (by linarith : -t ≠ 0))
       convert this using 1; field_simp
-    have h := (hl.ofReal_comp).sub ((hasDerivAt_expIntegralEin_complex ht0).comp_ofReal)
+    have h := (hl.ofReal_comp).sub ((hasDerivAt_expIntegralEin ht0).comp_ofReal)
     convert h using 1
     push_cast
     field_simp
@@ -320,55 +321,6 @@ theorem LogIntegralPrincipalValue.tendsto_logIntegralLi_zero :
   filter_upwards [hlog.eventually_gt_atTop 0, self_mem_nhdsWithin] with δ hδ hδ0
   rw [Real.norm_eq_abs, Real.logIntegralLi, show Real.log δ = -(-Real.log δ) by ring]
   exact LogIntegralPrincipalValue.abs_expIntegralEi_neg_le hδ
-
-/-- `li(t) = γ + log|log t| - Ein(-log t)`. -/
-theorem LogIntegralPrincipalValue.logIntegralLi_eq (t : ℝ) : Real.logIntegralLi t =
-    Real.eulerMascheroniConstant + Real.log (Real.log t) - Real.expIntegralEin (-Real.log t) := by
-  rw [Real.logIntegralLi, Real.expIntegralEi, Real.log_abs,
-    show -((Real.log t : ℝ) : ℂ) = ((-Real.log t : ℝ) : ℂ) by push_cast; ring,
-    expIntegralEin_ofReal, ofReal_re]
-
-/-- The real `Ein` differentiates to `(1 - e^{-t})/t` off the origin. -/
-theorem LogIntegralPrincipalValue.hasDerivAt_ein {t : ℝ} (ht : t ≠ 0) :
-    HasDerivAt Real.expIntegralEin ((1 - Real.exp (-t)) / t) t := by
-  have h := (hasDerivAt_expIntegralEin_complex (z := (t : ℂ))
-      (by exact_mod_cast ht)).real_of_complex
-  have hf : (fun y : ℝ => (expIntegralEin (y : ℂ)).re) = Real.expIntegralEin := by
-    funext y; rw [expIntegralEin_ofReal, ofReal_re]
-  rw [hf] at h
-  convert h using 1
-  rw [← ofReal_neg, ← ofReal_exp, ← ofReal_one, ← ofReal_sub, ← ofReal_div, ofReal_re]
-
-/-- `li' = 1/log` on `(0, ∞) \ {1}`. -/
-theorem LogIntegralPrincipalValue.hasDerivAt_logIntegralLi {t : ℝ} (ht : 0 < t) (ht1 : t ≠ 1) :
-    HasDerivAt Real.logIntegralLi (1 / Real.log t) t := by
-  have hl : Real.log t ≠ 0 := by
-    intro h; rcases Real.log_eq_zero.mp h with h | h | h <;> [linarith; exact ht1 h; linarith]
-  rw [funext LogIntegralPrincipalValue.logIntegralLi_eq]
-  have h1 := ((Real.hasDerivAt_log ht.ne').log hl).const_add Real.eulerMascheroniConstant
-  have h2 := (LogIntegralPrincipalValue.hasDerivAt_ein (neg_ne_zero.mpr hl)).comp t
-      (Real.hasDerivAt_log ht.ne').neg
-  refine (h1.sub h2).congr_deriv ?_
-  rw [neg_neg, Real.exp_log ht]
-  field_simp
-  ring
-
-/-- For `x > 1`, `li(x) = li(2) + Li(x)`, where `Li(x) = ∫₂ˣ dt / log t` is TauCeti's
-`TauCeti.Real.logIntegral`. -/
-theorem Real.logIntegralLi_eq_logIntegralLi_two_add_logIntegral {x : ℝ} (hx : 1 < x) :
-    Real.logIntegralLi x = Real.logIntegralLi 2 + TauCeti.Real.logIntegral x := by
-  have hsub : ∀ t ∈ Set.uIcc 2 x, 1 < t := fun t ht => by
-    rcases Set.mem_uIcc.mp ht with h | h <;> linarith [h.1, h.2]
-  have hderiv : ∀ t ∈ Set.uIcc 2 x, HasDerivAt Real.logIntegralLi (Real.log t)⁻¹ t := fun t ht => by
-    simpa [one_div] using LogIntegralPrincipalValue.hasDerivAt_logIntegralLi
-        (by linarith [hsub t ht])
-        (hsub t ht).ne'
-  have hint : IntervalIntegrable (fun t => (Real.log t)⁻¹) MeasureTheory.volume 2 x := by
-    refine ContinuousOn.intervalIntegrable (ContinuousOn.inv₀ ?_ fun t ht => ?_)
-    · exact Real.continuousOn_log.mono fun t ht => (by linarith [hsub t ht] : (0 : ℝ) < t).ne'
-    · exact (Real.log_pos (hsub t ht)).ne'
-  rw [TauCeti.Real.logIntegral_def, intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-  ring
 
 /-- The integrand `1/log t` is continuous on `[0, b]` for `b < 1` (with `1/log 0 = 0`). -/
 theorem LogIntegralPrincipalValue.continuousOn_left {b : ℝ} (hb : b < 1) :
@@ -514,10 +466,11 @@ theorem sinIntegral_eq_E1 {z : ℂ} (hz : 0 < z.re) :
     sinIntegral z = I/2*(expIntegralE 1 (-I*z)-expIntegralE 1 (I*z))+π/2 := by
   have hz0 : z≠0 := by intro h; simp [h] at hz
   have hlog := log_quarter_turn hz
-  have hp := expIntE1_eq_Ein_complex (mul_ne_zero I_ne_zero hz0)
-  have hm := expIntE1_eq_Ein_complex (mul_ne_zero (neg_ne_zero.mpr I_ne_zero) hz0)
+  have hp := expIntegralE_one_eq_expIntegralEin_sub_log (mul_ne_zero I_ne_zero hz0)
+  have hm := expIntegralE_one_eq_expIntegralEin_sub_log (mul_ne_zero (neg_ne_zero.mpr I_ne_zero)
+      hz0)
   rw [expIntegralEin_mul_I, hlog.1] at hp
-  rw [show -I*z=I*(-z) by ring, expIntegralEin_mul_I, sinIntegral_odd, cosIntegralCin_even] at hm
+  rw [show -I*z=I*(-z) by ring, expIntegralEin_mul_I, sinIntegral_neg, cosIntegralCin_neg] at hm
   rw [show I*(-z)=-I*z by ring, hlog.2] at hm
   linear_combination (norm := ring_nf) -I/2*(hm-hp); simp [I_sq]
 
@@ -527,10 +480,11 @@ theorem cosIntegral_eq_E1 {z : ℂ} (hz : 0 < z.re) :
     cosIntegral z = -(expIntegralE 1 (I*z)+expIntegralE 1 (-I*z))/2 := by
   have hz0 : z≠0 := by intro h; simp [h] at hz
   have hlog := log_quarter_turn hz
-  have hp := expIntE1_eq_Ein_complex (mul_ne_zero I_ne_zero hz0)
-  have hm := expIntE1_eq_Ein_complex (mul_ne_zero (neg_ne_zero.mpr I_ne_zero) hz0)
+  have hp := expIntegralE_one_eq_expIntegralEin_sub_log (mul_ne_zero I_ne_zero hz0)
+  have hm := expIntegralE_one_eq_expIntegralEin_sub_log (mul_ne_zero (neg_ne_zero.mpr I_ne_zero)
+      hz0)
   rw [expIntegralEin_mul_I, hlog.1] at hp
-  rw [show -I*z=I*(-z) by ring, expIntegralEin_mul_I, sinIntegral_odd, cosIntegralCin_even] at hm
+  rw [show -I*z=I*(-z) by ring, expIntegralEin_mul_I, sinIntegral_neg, cosIntegralCin_neg] at hm
   rw [show I*(-z)=-I*z by ring, hlog.2] at hm
   unfold cosIntegral
   linear_combination (hp+hm)/2
@@ -793,7 +747,7 @@ theorem sinIntegralTail_horizontal_integral {z : ℂ} (hz : z ∈ slitPlane) :
   have hd : ∀ t : ℝ, 0 ≤ t →
       HasDerivAt (fun t : ℝ => sinIntegralTail (z+t)) (sin (z+t)/(z+t)) t := fun t ht =>
     hasDerivAt_comp_add_ofReal (g := sinIntegralTail)
-      ((hasDerivAt_sinIntegral_complex
+      ((hasDerivAt_sinIntegral
           (slitPlane_ne_zero (add_ofReal_mem_slitPlane hz ht))).sub_const _)
   have hc : ContinuousOn (fun t : ℝ => sin (z+t)/(z+t)) (Ici 0) := by
     refine ContinuousOn.div (by fun_prop) (by fun_prop) fun t ht =>
@@ -809,7 +763,7 @@ theorem cosIntegral_horizontal_integral {z : ℂ} (hz : z ∈ slitPlane) :
   have hd : ∀ t : ℝ, 0 ≤ t →
       HasDerivAt (fun t : ℝ => cosIntegral (z+t)) (cos (z+t)/(z+t)) t := fun t ht =>
     hasDerivAt_comp_add_ofReal (g := cosIntegral)
-        (hasDerivAt_cosIntegral_complex (add_ofReal_mem_slitPlane hz ht))
+        (hasDerivAt_cosIntegral (add_ofReal_mem_slitPlane hz ht))
   have hc : ContinuousOn (fun t : ℝ => cos (z+t)/(z+t)) (Ici 0) := by
     refine ContinuousOn.div (by fun_prop) (by fun_prop) fun t ht =>
         slitPlane_ne_zero (add_ofReal_mem_slitPlane hz ht)

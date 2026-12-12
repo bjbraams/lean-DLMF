@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.QHypergeometric.Basic.Series
-import DLMF.Bailey
+import DLMF.QSeries.BaileyIdentities
 import DLMF.QSeries.Identities
 import DLMF.QSeries.Basic.PochhammerProperties
 
@@ -24,9 +24,9 @@ where `G` and `H` are the Rogers–Ramanujan functions `DLMF.QHypergeometric.rog
 the value `1` at `q = 0`.
 
 The proofs combine the Jacobi triple product at base `q⁵` (`DLMF.QSeries.jacobi_triple_product`)
-with the Rogers–Ramanujan identities `DLMF.Bailey.rogers_ramanujan_first` and
-`DLMF.Bailey.rogers_ramanujan_second` and the five-fold splitting
-`DLMF.Bailey.qPochhammerInf_mod_five`.
+with the Rogers–Ramanujan identities `DLMF.QSeries.Bailey.rogers_ramanujan_first` and
+`DLMF.QSeries.Bailey.rogers_ramanujan_second` and the five-fold splitting
+`DLMF.QSeries.Bailey.qPochhammerInf_mod_five`.
 
 ## Main results
 
@@ -38,6 +38,7 @@ public noncomputable section
 namespace DLMF.QHypergeometric
 
 open DLMF.QSeries DLMF.QSeries.TripleProduct
+open TauCeti (norm_pow_lt_one)
 
 /-- The triple-product term at base `q⁵` and `z = qʲ` is `(-1)^k q^{5k(k-1)/2 + jk}`. -/
 private lemma term_pow_five_pow {q : ℂ} (hq0 : q ≠ 0) (j : ℕ) (k : ℤ) :
@@ -63,10 +64,6 @@ private lemma hasSum_term_pow_five_pow {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠
   rw [mul_assoc, mul_comm (qPochhammerInf (q ^ j) _), jtp_ne_zero hq5 h5 hj]
   field_simp
 
-/-- Positive powers of a base in the open unit disk remain in that disk. -/
-private lemma norm_pow_lt_one' {q : ℂ} (hq : ‖q‖ < 1) {r : ℕ} (hr : r ≠ 0) : ‖q ^ r‖ < 1 := by
-  rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq hr
-
 /-- At `q = 0` only the term `k = 0` of `∑ (-1)^k q^{k(5k-c)/2}` survives, for `0 ≤ c ≤ 3`. -/
 private lemma hasSum_zero_base {c : ℤ} (hc0 : 0 ≤ c) (hc : c ≤ 3) :
     HasSum (fun k : ℤ => (-1 : ℂ) ^ k * (0 : ℂ) ^ (k * (5 * k - c) / 2)) 1 := by
@@ -89,7 +86,7 @@ theorem hasSum_rogersRamanujan_first_bilateral {q : ℂ} (hq : ‖q‖ < 1) :
       (qPochhammerInf q q * DLMF.QHypergeometric.rogersG q) := by
   rcases eq_or_ne q 0 with rfl | hq0
   · have hG : DLMF.QHypergeometric.rogersG 0 = 1 := by
-      rw [DLMF.QHypergeometric.rogersG, DLMF.Bailey.rogers_ramanujan_first (by simp)]
+      rw [DLMF.QHypergeometric.rogersG, DLMF.QSeries.Bailey.rogers_ramanujan_first (by simp)]
       simp [qPochhammerInf]
     rw [hG, show qPochhammerInf (0 : ℂ) 0 = 1 by simp [qPochhammerInf], one_mul]
     exact hasSum_zero_base (by norm_num) (by norm_num)
@@ -98,11 +95,11 @@ theorem hasSum_rogersRamanujan_first_bilateral {q : ℂ} (hq : ‖q‖ < 1) :
     funext k; rw [term_pow_five_pow hq0 2 k]; norm_num
   rw [he]
   convert h using 1
-  rw [DLMF.QHypergeometric.rogersG, DLMF.Bailey.rogers_ramanujan_first hq,
-    DLMF.Bailey.qPochhammerInf_mod_five hq, show q ^ 5 / q ^ 2 = q ^ 3 by field_simp]
-  have h5 := norm_pow_lt_one' hq (r := 5) (by norm_num)
+  rw [DLMF.QHypergeometric.rogersG, DLMF.QSeries.Bailey.rogers_ramanujan_first hq,
+    DLMF.QSeries.Bailey.qPochhammerInf_mod_five hq, show q ^ 5 / q ^ 2 = q ^ 3 by field_simp]
+  have h5 := norm_pow_lt_one hq (n := 5) (by norm_num)
   have n1 := qPochhammerInf_ne_zero_of_norm_lt_one hq h5
-  have n4 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one' hq (r := 4) (by norm_num)) h5
+  have n4 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one hq (n := 4) (by norm_num)) h5
   field_simp
 
 /-- The bilateral numerator of the second Rogers–Ramanujan identity:
@@ -113,7 +110,7 @@ theorem hasSum_rogersRamanujan_second_bilateral {q : ℂ} (hq : ‖q‖ < 1) :
       (qPochhammerInf q q * DLMF.QHypergeometric.rogersH q) := by
   rcases eq_or_ne q 0 with rfl | hq0
   · have hH : DLMF.QHypergeometric.rogersH 0 = 1 := by
-      rw [DLMF.QHypergeometric.rogersH, DLMF.Bailey.rogers_ramanujan_second (by simp)]
+      rw [DLMF.QHypergeometric.rogersH, DLMF.QSeries.Bailey.rogers_ramanujan_second (by simp)]
       simp [qPochhammerInf]
     rw [hH, show qPochhammerInf (0 : ℂ) 0 = 1 by simp [qPochhammerInf], one_mul]
     exact hasSum_zero_base (by norm_num) (by norm_num)
@@ -122,11 +119,11 @@ theorem hasSum_rogersRamanujan_second_bilateral {q : ℂ} (hq : ‖q‖ < 1) :
     funext k; rw [term_pow_five_pow hq0 1 k]; norm_num
   rw [he]
   convert h using 1
-  rw [DLMF.QHypergeometric.rogersH, DLMF.Bailey.rogers_ramanujan_second hq,
-    DLMF.Bailey.qPochhammerInf_mod_five hq, show q ^ 5 / q ^ 1 = q ^ 4 by field_simp, pow_one]
-  have h5 := norm_pow_lt_one' hq (r := 5) (by norm_num)
-  have n2 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one' hq (r := 2) (by norm_num)) h5
-  have n3 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one' hq (r := 3) (by norm_num)) h5
+  rw [DLMF.QHypergeometric.rogersH, DLMF.QSeries.Bailey.rogers_ramanujan_second hq,
+    DLMF.QSeries.Bailey.qPochhammerInf_mod_five hq, show q ^ 5 / q ^ 1 = q ^ 4 by field_simp, pow_one]
+  have h5 := norm_pow_lt_one hq (n := 5) (by norm_num)
+  have n2 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one hq (n := 2) (by norm_num)) h5
+  have n3 := qPochhammerInf_ne_zero_of_norm_lt_one (norm_pow_lt_one hq (n := 3) (by norm_num)) h5
   field_simp
 
 end DLMF.QHypergeometric

@@ -55,11 +55,11 @@ theorem iteratedDeriv_two_re_ofReal {g : ℂ → ℂ} {S : Set ℂ} (hS : IsOpen
     continuous_ofReal.continuousAt.preimage_mem_nhds (hS.mem_nhds hρ)
   have h1 : deriv (fun x : ℝ => (g x).re) =ᶠ[𝓝 ρ] fun x => (deriv g x).re := by
     filter_upwards [hS'] with x hx
-    exact (DLMF.Confluent.hasDerivAt_re_comp
+    exact (DLMF.Coulomb.hasDerivAt_re_comp
       ((hg.differentiableAt (hS.mem_nhds hx)).hasDerivAt.comp_ofReal)).deriv
   rw [h1.deriv_eq]
   have hd : DifferentiableOn ℂ (deriv g) S := hg.deriv hS
-  exact (DLMF.Confluent.hasDerivAt_re_comp
+  exact (DLMF.Coulomb.hasDerivAt_re_comp
     ((hd.differentiableAt (hS.mem_nhds hρ)).hasDerivAt.comp_ofReal)).deriv
 
 /-- The real part of a holomorphic function is real analytic along the real axis. -/
@@ -163,7 +163,7 @@ theorem differentiableOn_coulombWaveComplex (ℓ η : ℂ) (hℓ : ∀ k : ℕ, 
     DifferentiableOn ℂ (DLMF.Coulomb.coulombWaveComplex ℓ η) slitPlane := by
   intro w hw
   have hM :=
-    (DLMF.Confluent.hasDerivAt_kummerM_two_I_mul (α := ℓ + 1 - I * η) hℓ w).differentiableAt
+    (DLMF.Coulomb.hasDerivAt_kummerM_two_I_mul (α := ℓ + 1 - I * η) hℓ w).differentiableAt
   have hP := differentiableAt_id.cpow_const (c := ℓ + 1) hw
   exact ((hP.mul ((differentiableAt_id.const_mul (-I)).cexp)).mul hM).differentiableWithinAt
 
@@ -239,9 +239,9 @@ theorem coulombNormalization_mul_coulombWaveComplex {ℓ ρ : ℝ} (hℓ : 0 ≤
     have := congrArg re h
     simp at this
     linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-  have hs := DLMF.Confluent.two_I_mul_mem_slitPlane hρ
+  have hs := DLMF.Coulomb.two_I_mul_mem_slitPlane hρ
   have hconn := DLMF.Confluent.kummerM_eq_kummerU_connection a (2 * ℓ + 2) hs
-    false (by simp [DLMF.Confluent.arg_two_I_mul hρ, Real.pi_pos]) hb
+    false (by simp [DLMF.Coulomb.arg_two_I_mul hρ, Real.pi_pos]) hb
   simp only [Bool.false_eq_true, ↓reduceIte] at hconn
   rw [show 2 * (ℓ : ℂ) + 2 - a = ℓ + 1 + I * η by rw [ha]; ring,
     show exp ((-1 : ℂ) * π * I) * (2 * I * ρ) = -2 * I * ρ by
@@ -340,7 +340,7 @@ theorem exp_mul_coulombIncoming (ℓ η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
       ((ρ : ℂ) * (2 * I)) ^ ((ℓ : ℂ) + 1 - I * η) *
         DLMF.Confluent.kummerU ((ℓ : ℂ) + 1 - I * η) (2 * ℓ + 2) ((ρ : ℂ) * (2 * I)) := by
   have h0 : (ρ : ℂ) * (2 * I) ≠ 0 :=
-    mul_ne_zero (ofReal_ne_zero.2 hρ.ne') DLMF.Confluent.two_I_ne_zero
+    mul_ne_zero (ofReal_ne_zero.2 hρ.ne') DLMF.Coulomb.two_I_ne_zero
   have h2 : (2 * (ρ : ℂ)) ≠ 0 := mul_ne_zero two_ne_zero (ofReal_ne_zero.2 hρ.ne')
   have hl : log (2 * (ρ : ℂ)) = Real.log (2 * ρ) := by
     rw [show (2 * (ρ : ℂ)) = ((2 * ρ : ℝ) : ℂ) by push_cast; ring, ofReal_log (by positivity)]
@@ -363,9 +363,9 @@ theorem exp_mul_coulombIncoming (ℓ η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
 theorem isBigO_coulombIncoming_sub_exp (ℓ η : ℝ) :
     (fun ρ : ℝ => coulombIncoming ℓ η ρ - exp (-I * coulombTheta ℓ η ρ)) =O[atTop]
       (fun ρ : ℝ => ρ⁻¹) := by
-  have h := DLMF.Confluent.hasAsymptoticExpansion_ray_cpow_mul_kummerU
+  have h := DLMF.Coulomb.hasAsymptoticExpansion_ray_cpow_mul_kummerU
     ((ℓ : ℂ) + 1 - I * η) (2 * ℓ + 2)
-    (c := 2 * I) DLMF.Confluent.two_I_ne_zero (δ := 1 / 2) (α := -(π / 4)) (by norm_num)
+    (c := 2 * I) DLMF.Coulomb.two_I_ne_zero (δ := 1 / 2) (α := -(π / 4)) (by norm_num)
     (by rw [abs_neg, abs_of_pos (by positivity)]; linarith [Real.pi_pos]) ?_
   · have h1 := h.isBigO 1
     simp only [Finset.range_one, Finset.sum_singleton, pow_zero, inv_one, Nat.factorial_zero,
@@ -416,12 +416,12 @@ theorem coulombG_eq_tricomi_combination {ℓ ρ : ℝ} (hℓ : 0 ≤ ℓ)
 /-- At natural `ℓ = n` and `ρ > 0` the incoming solution is the incoming Coulomb function
 `H^-_n(η, ρ)` of DLMF 33.2.8. -/
 theorem coulombIncoming_natCast (n : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
-    coulombIncoming n η ρ = DLMF.Confluent.coulombHMinus n η ρ := by
-  rw [DLMF.Confluent.coulombHMinus_eq n η hρ, coulombIncoming, coulombSigma_natCast,
-    DLMF.Confluent.coulombAPlus, ofReal_natCast,
+    coulombIncoming n η ρ = DLMF.Coulomb.coulombHMinus n η ρ := by
+  rw [DLMF.Coulomb.coulombHMinus_eq n η hρ, coulombIncoming, coulombSigma_natCast,
+    DLMF.Coulomb.coulombAPlus, ofReal_natCast,
     show (n : ℂ) + 1 = ((n + 1 : ℕ) : ℂ) by push_cast; ring, cpow_natCast]
-  have he : exp (π * η / 2 + I * n * π - I * DLMF.Confluent.coulombSigma n η - I * ρ) =
-      exp (-(DLMF.Confluent.coulombSigma n η * I)) * exp ((π * η / 2 : ℝ) : ℂ) *
+  have he : exp (π * η / 2 + I * n * π - I * DLMF.Coulomb.coulombSigma n η - I * ρ) =
+      exp (-(DLMF.Coulomb.coulombSigma n η * I)) * exp ((π * η / 2 : ℝ) : ℂ) *
         exp (I * π) ^ n * exp (-I * ρ) := by
     rw [← exp_nat_mul, ← exp_add, ← exp_add, ← exp_add]
     congr 1
@@ -431,16 +431,16 @@ theorem coulombIncoming_natCast (n : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
   simp only [map_mul, map_pow, map_neg, map_one, map_ofNat, ← exp_conj, conj_ofReal, conj_I,
     ← ofReal_exp]
   rw [show I * π = π * I by ring, exp_pi_mul_I, mul_pow,
-    show ((DLMF.Confluent.coulombSigma n η : ℝ) : ℂ) * -I =
-      -((DLMF.Confluent.coulombSigma n η : ℝ) * I) from mul_neg _ _]
+    show ((DLMF.Coulomb.coulombSigma n η : ℝ) : ℂ) * -I =
+      -((DLMF.Coulomb.coulombSigma n η : ℝ) * I) from mul_neg _ _]
   ring
 
 /-- At natural `ℓ = n` and `ρ > 0` the real-order irregular wave is the irregular Coulomb
 function `G_n(η, ρ)` of DLMF 33.2.11: `Re H^-_n = Re H^+_n` since `H^-_n = conj H^+_n`. -/
 theorem coulombG_natCast (n : ℕ) (η : ℝ) {ρ : ℝ} (hρ : 0 < ρ) :
-    coulombG n η ρ = DLMF.Confluent.coulombG n η ρ := by
-  rw [coulombG, coulombIncoming_natCast n η hρ, DLMF.Confluent.coulombHMinus_eq_conj n η hρ,
-    DLMF.Confluent.coulombG, conj_re]
+    coulombG n η ρ = DLMF.Coulomb.coulombG n η ρ := by
+  rw [coulombG, coulombIncoming_natCast n η hρ, DLMF.Coulomb.coulombHMinus_eq_conj n η hρ,
+    DLMF.Coulomb.coulombG, conj_re]
 
 /-- For `ℓ ≥ 0` both real-order waves are real analytic in `ρ` on `ρ > 0`
 (Temme (7.19), p. 179). -/

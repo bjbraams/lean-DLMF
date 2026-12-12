@@ -209,7 +209,7 @@ theorem ferrersP_nat_degree_zero_count (n : ℕ) (μ : ℝ)
   have hiff : ∀ x ∈ Ioo (-1:ℝ) 1, ferrersP ((n:ℝ):ℂ) (μ:ℂ) x = 0 ↔
       ferrersP ((n:ℝ):ℂ) ((-μ:ℝ):ℂ) (-x) = 0 := by
     intro x hx
-    have h7 := ferrers_connection_7 ((n:ℝ):ℂ) (μ:ℂ) hplus hminus hx
+    have h7 := ferrersP_eq_ferrersP_neg_order_reflection ((n:ℝ):ℂ) (μ:ℂ) hplus hminus hx
     rw [show ((n:ℝ):ℂ) * π = (n:ℂ) * π by push_cast; ring, Complex.sin_nat_mul_pi, zero_div,
       zero_mul, zero_sub] at h7
     rw [show ((-μ:ℝ):ℂ) = -(μ:ℂ) by push_cast; ring]
@@ -331,7 +331,7 @@ theorem ferrersP_zero_count {ν μ : ℝ} (hν : -1/2 ≤ ν) (hνn : ∀ n : �
     refine FerrersZeros.real_wronskian hx (LegendreSturm.ferrersP_real_data ν (-μ) hx).1
       (LegendreSturm.ferrersP_real_data ν (-μ) hx).2 (LegendreSturm.ferrersP_real_data ν μ hx).1
           (LegendreSturm.ferrersP_real_data ν μ hx).2 ?_
-    have h := ferrers_wronskian_7 (ν:ℂ) (μ:ℂ) hx
+    have h := wronskian_ferrersP_neg_order_ferrersP (ν:ℂ) (μ:ℂ) hx
     rw [show -(μ:ℂ) = ((-μ:ℝ):ℂ) by push_cast; ring] at h
     rw [h]; push_cast; rw [div_div]
   have hW₂ : ∀ x ∈ Ioo (-1:ℝ) 1, (1 - x ^ 2) * (u (-x) * yd x -
@@ -485,7 +485,7 @@ theorem FerrersZeros.wronskian {ν μ : ℝ} (hr : LegendreQRegular ν μ) {x : 
     FerrersZeros.reFerrersP ν μ x * FerrersZeros.reDerivFerrersQ ν μ x -
         FerrersZeros.reFerrersQ ν μ x * FerrersZeros.reDerivFerrersP ν μ x =
       Real.Gamma (ν + μ + 1) / Real.Gamma (ν - μ + 1) / (1 - x ^ 2) := by
-  have hW := ferrers_wronskian_4 ν μ hr hx
+  have hW := wronskian_ferrersP_ferrersQ ν μ hr hx
   unfold ODE.wronskian at hW
   rw [(FerrersZeros.ferrersP_data ν μ hx).2.1, (FerrersZeros.ferrersP_data ν μ hx).2.2,
       (FerrersZeros.ferrersQ_data hx).2.1,

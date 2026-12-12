@@ -148,8 +148,8 @@ theorem LaplaceIntegrals.fractional_cutPlane (a b : ℂ) {μ : ℂ} (hμ : 0 < �
 theorem LaplaceIntegrals.olverQ_order_deriv (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     (1-z^2)*deriv (olverQ ν μ) z + μ*z*olverQ ν μ z =
       (ν+μ+1)*legendreBranchPower 1 z*olverQ ν (μ+1) z := by
-  have h7 := olverQ_recurrence_7 ν μ hz
-  have h4 := olverQ_recurrence_4 ν μ hz
+  have h7 := olverQ_order_degree_recurrence ν μ hz
+  have h4 := deriv_olverQ_recurrence_degree_add_one ν μ hz
   linear_combination h4 + (ν+μ+1)*h7
 
 /-- `g_k(z) = (z²-1)^{k/2} Q^{-k}_ν(z)`. -/
@@ -180,7 +180,7 @@ theorem LaplaceIntegrals.hasDerivAt_primitive (ν : ℂ) (k : ℕ) (hk : ν ≠ 
   refine h.congr_deriv ?_
   have L := LaplaceIntegrals.olverQ_order_deriv ν (-((k+1:ℕ):ℂ)) hz
   rw [show -((k+1:ℕ):ℂ)+1 = -(k:ℂ) by push_cast; ring] at L
-  have hz2 := legendre_sq_sub_one_ne_zero hz
+  have hz2 := sq_sub_one_ne_zero_of_sub_one_mem_slitPlane hz
   have hb : legendreBranchPower ((k+1:ℕ):ℂ) z = legendreBranchPower k z *
       legendreBranchPower 1 z := by
     rw [legendreBranchPower_mul]; push_cast; ring_nf
@@ -686,7 +686,7 @@ theorem LaplaceIntegrals.heine (x : ℝ) (hx : 1 < x) (n : ℕ) :
       have hb := (hc.tendsto _).comp (LaplaceIntegrals.heine_boundary hx k)
       have h := ((((ih.1.const_mul (-((k:ℂ)+1))).add (ih.2.const_mul ((2*((k:ℂ)+1)+1)*x))).sub
         hb).div_const ((k:ℂ)+2))
-      have hrec := olverQ_recurrence_3 (k:ℂ) 0 hx1
+      have hrec := olverQ_degree_recurrence (k:ℂ) 0 hx1
       rw [show (k:ℂ)+2 = ((k+1+1:ℕ):ℂ) by push_cast; ring,
         show (k:ℂ)+1 = ((k+1:ℕ):ℂ) by push_cast; ring, olverQ_nat_zero_order _,
         olverQ_nat_zero_order _, olverQ_nat_zero_order _] at hrec

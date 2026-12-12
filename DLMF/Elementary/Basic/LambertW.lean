@@ -28,7 +28,7 @@ the definitions of `lambertW`, `wrightOmega` and `treeT` and their defining equa
 * `lambertW_special_values`: exact values (DLMF 4.13.2).
 * `lambertW_real_nonnegative`, `lambertW_real_two_solutions`, `lambertW_principal_real`: the
   real branches.
-* `lambertW_principal_analytic`, `lambertW_other_analytic`: holomorphy on the branch domains.
+* `analyticOnNhd_lambertW_zero`, `lambertW_other_analytic`: holomorphy on the branch domains.
 * `lambertW_exp_inverse`, `lambertW_lower_exp_inverse`: inverses of `x e^x`
   (DLMF 4.13.3_1–4.13.3_2).
 * `hasDerivAt_lambertW_of_mem`, `deriv_lambertW_eq_div`: the derivative (DLMF 4.13.4).
@@ -328,7 +328,7 @@ theorem lambertW_real_two_solutions  :
         rw [Complex.ofReal_injective hy]; exact e1
 
 /-- Principal-branch holomorphy on the full square-root slit domain. -/
-theorem lambertW_principal_analytic  : AnalyticOnNhd ℂ (lambertW 0) lambertPrincipalDomain := by
+theorem analyticOnNhd_lambertW_zero  : AnalyticOnNhd ℂ (lambertW 0) lambertPrincipalDomain := by
   exact (Classical.choice exists_lambertBranchFamily).principal_analytic
 
 /-- Every nonprincipal branch is holomorphic on the logarithm slit plane. -/
@@ -340,7 +340,7 @@ theorem lambertW_other_analytic (k : ℤ) (hk : k ≠ 0) : AnalyticOnNhd ℂ (la
 private lemma analyticOnNhd_lambertW (k : ℤ) : AnalyticOnNhd ℂ (lambertW k)
     (lambertBranchDomain k) := by
   unfold lambertBranchDomain; split_ifs with h
-  · subst h; exact lambertW_principal_analytic
+  · subst h; exact analyticOnNhd_lambertW_zero
   · exact lambertW_other_analytic k h
 
 /-- The inverse equation holds throughout each branch domain. -/

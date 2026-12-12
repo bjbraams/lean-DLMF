@@ -7,7 +7,7 @@ module
 
 public import DLMF.QHypergeometric.BaileySixRootless
 import DLMF.QHypergeometric.FiniteBilateralTransformations
-import DLMF.Bailey
+import DLMF.QSeries.BaileyIdentities
 import DLMF.QSeries.Basic.SeriesProperties
 import DLMF.QSeries.Basic.PochhammerProperties
 
@@ -42,7 +42,7 @@ lemma paired_root_quotient {a q r : ℂ} (hr : r ^ 2 = a) (hq0 : q ≠ 0) (ha1 :
       exact sub_ne_zero.mpr (hreg.1 u hu j).symm
     have hR := hP r (by simp)
     have hS := hP (-r) (by simp)
-    have H := DLMF.Bailey.qPochhammer_sqrt_factor (q := q) hr k
+    have H := DLMF.QSeries.Bailey.qPochhammer_sqrt_factor (q := q) hr k
     simp only [Int.ofNat_eq_natCast, qPochhammerInt_natCast, integerFactor_natCast,
       naturalFactor]
     apply (div_eq_div_iff (mul_ne_zero hR hS) h1a).mpr
@@ -55,7 +55,7 @@ lemma paired_root_quotient {a q r : ℂ} (hr : r ^ 2 = a) (hq0 : q ≠ 0) (ha1 :
     have hS := FiniteBilateral.qPochhammer_div_pow_ne_zero hq0
       (hreg.2 (-q * r) (by simp)) m
     have hrs : (r / q ^ m) ^ 2 = a / (q ^ m) ^ 2 := by rw [div_pow, hr]
-    have H := DLMF.Bailey.qPochhammer_sqrt_factor (q := q) hrs m
+    have H := DLMF.QSeries.Bailey.qPochhammer_sqrt_factor (q := q) hrs m
     have he : a / (q ^ m) ^ 2 * q ^ (2 * m) = a := by
       rw [mul_comm 2 m, pow_mul]
       field_simp

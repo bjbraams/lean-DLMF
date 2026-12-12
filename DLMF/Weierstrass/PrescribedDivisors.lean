@@ -84,8 +84,7 @@ theorem exists_sigmaProduct_add_coe (L : PeriodPair) (w : L.lattice) :
   obtain ⟨κ, hκ, hσ⟩ := exists_weierstrassSigma_add_mem L w.2 L.ω₁_div_two_notMem_lattice
   have hσ' (u : ℂ) : weierstrassSigma L (u + w) =
       κ * exp (L.quasiPeriod w * u) * weierstrassSigma L u := by
-    simpa only [weierstrassZeta_eq_periodPair_weierstrassZeta,
-      L.weierstrassZeta_add_coe, add_sub_cancel_left] using hσ u
+    simpa only [L.weierstrassZeta_add_coe, add_sub_cancel_left] using hσ u
   refine ⟨κ, hκ, fun s a z => ?_⟩
   calc
     sigmaProduct L s a (z + w) =

@@ -76,20 +76,18 @@ theorem hermitePolynomialH_succ (n : ℕ) :
     hermitePolynomialH (n + 1) = 2 * X * hermitePolynomialH n - derivative (hermitePolynomialH n) :=
   rfl
 
-/-- The Hermite polynomial `H_1 = 2x` (DLMF 18.5.18): `hermitePolynomialH 1 = 2 * X`. -/
+/-- The Hermite polynomial `H_1 = 2x` (DLMF 18.5.18). -/
 @[dlmf 18.5.E18]
 theorem hermitePolynomialH_one : hermitePolynomialH 1 = 2 * X := by
   simp [hermitePolynomialH_succ, hermitePolynomialH_zero]
 
-/-- The Hermite polynomial `H_2 = 4x² - 2` (DLMF 18.5.18):
-`hermitePolynomialH 2 = 4 * X ^ 2 - 2`. -/
+/-- The Hermite polynomial `H_2 = 4x² - 2` (DLMF 18.5.18). -/
 @[dlmf 18.5.E18]
 theorem hermitePolynomialH_two : hermitePolynomialH 2 = 4 * X ^ 2 - 2 := by
   simp [hermitePolynomialH_succ, pow_two]
   ring
 
-/-- The derivative of the Hermite polynomial, `H_{n+1}′ = 2(n + 1) H_n` (DLMF 18.9.25): `derivative
-(hermitePolynomialH (n + 1)) = C (2 * (n + 1) : ℤ) * hermitePolynomialH n`. -/
+/-- The derivative of the Hermite polynomial, `H_{n+1}′ = 2(n + 1) H_n` (DLMF 18.9.25). -/
 @[dlmf 18.9.E25]
 theorem hermitePolynomialH_derivative (n : ℕ) :
     derivative (hermitePolynomialH (n + 1)) = C (2 * (n + 1) : ℤ) * hermitePolynomialH n := by
@@ -159,8 +157,9 @@ theorem laguerrePolynomialL_eq_sum_coeff (α : ℂ) (n : ℕ) (x : ℂ) :
   intro j _
   ring
 
-/-- Helper lemma for `laguerrePolynomialL_generating_function`: the explicit terminating sum
-`L_n^{(α)}(x) = ∑_{k=0}^n (α+1+k)_{n-k} (-x)^k / ((n-k)! k!)`. -/
+/-- The explicit terminating sum
+`L_n^{(α)}(x) = ∑_{k=0}^n (α+1+k)_{n-k} (-x)^k / ((n-k)! k!)`, for `α + 1` not a nonpositive
+integer. -/
 @[dlmf 18.5.E12]
 theorem laguerrePolynomialL_eq_sum {α : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -(k : ℂ)) (n : ℕ) (x : ℂ) :
     laguerrePolynomialL α n x =
@@ -194,26 +193,10 @@ theorem laguerrePolynomialL_eq_sum {α : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -(k
 theorem jacobiPolynomialP_zero (α β x : ℂ) : jacobiPolynomialP α β 0 x = 1 := by
   simp [jacobiPolynomialP, pochhammer_zero, ordinaryHypergeometric_zero_left]
 
-/-- The Legendre polynomial `P_0 = 1` (DLMF 18.5.16): `legendrePolynomialP 0 x = 1`. -/
+/-- The Legendre polynomial `P_0 = 1` (DLMF 18.5.16). -/
 @[dlmf 18.5.E16]
 theorem legendrePolynomialP_zero (x : ℂ) : legendrePolynomialP 0 x = 1 := by
     simp [legendrePolynomialP]
-
-/-- Helper lemma for `aeval_shiftedLegendre_eq_legendrePolynomialP`. -/
-theorem pochhammer_nat_succ_eq_choose_mul_factorial (n k : ℕ) :
-    pochhammer ((n : ℂ) + 1) k = (n + k).choose n * k ! := by
-  have hn : (n ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
-  have hpoch : (n ! : ℂ) * pochhammer ((n : ℂ) + 1) k = (n + k)! := by
-    simpa [pochhammer] using factorial_mul_ascPochhammer ℂ n k
-  have hch : ((n + k).choose n : ℂ) * n ! * k ! = (n + k)! := by
-    have h := congrArg (Nat.cast : ℕ → ℂ)
-      (Nat.choose_mul_factorial_mul_factorial (show n ≤ n + k by omega))
-    simpa [Nat.add_sub_cancel_left] using h
-  apply mul_left_cancel₀ hn
-  calc
-    (n ! : ℂ) * pochhammer ((n : ℂ) + 1) k = (n + k)! := hpoch
-    _ = ((n + k).choose n : ℂ) * n ! * k ! := hch.symm
-    _ = n ! * ((n + k).choose n * k !) := by ring
 
 /-- Mathlib's `shiftedLegendre n` is `∑_k (-1)^k C(n,k) C(n+k,n) X^k`, whose leading
 coefficient is `(-1)^n C(2n,n)`. The standard shifted Legendre polynomial `P_n(2x-1)`
@@ -261,7 +244,7 @@ theorem analyticAt_gauss_neg_nat (n : ℕ) (b c z : ℂ) :
 theorem ultrasphericalPolynomial_zero (lam x : ℂ) : ultrasphericalPolynomial lam 0 x = 1 := by
   simp [ultrasphericalPolynomial, pochhammer_zero, ordinaryHypergeometric_zero_left]
 
-/-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`: `(2)_n / n! = n+1`. -/
+/-- `C_n^{(1)}(x) = (n + 1) F(-n, n + 2; 3/2; (1 - x)/2)`, since `(2)_n / n! = n + 1`. -/
 @[dlmf 18.5.E11_4]
 theorem ultrasphericalPolynomial_param_one_eq (n : ℕ) (x : ℂ) :
     ultrasphericalPolynomial (1 : ℂ) n x =
@@ -283,7 +266,7 @@ theorem ultrasphericalPolynomial_param_one_eq (n : ℕ) (x : ℂ) :
   simp only [ultrasphericalPolynomial]
   rw [hF, show (2 * (1 : ℂ)) = (2 : ℂ) by ring, hs]
 
-/-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`. -/
+/-- `C_1^{(1)}(x) = 2x`. -/
 theorem ultrasphericalPolynomial_one_one (x : ℂ) : ultrasphericalPolynomial (1 : ℂ) 1
     x = 2 * x := by
   rw [ultrasphericalPolynomial_param_one_eq]
@@ -300,53 +283,8 @@ theorem ultrasphericalPolynomial_one_one (x : ℂ) : ultrasphericalPolynomial (1
   rw [h0, h1]
   ring
 
-/-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`: `(1/2)_k = (2k)! / (4^k k!)`. -/
-theorem pochhammer_half (k : ℕ) :
-    pochhammer (1 / 2 : ℂ) k = (2 * k).factorial / (4 ^ k * k.factorial : ℂ) := by
-  induction k with
-  | zero => simp [pochhammer_zero]
-  | succ k ih =>
-    have hk0 : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
-    have h2k : ((2 * k).factorial : ℂ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (2 * k).factorial_ne_zero
-    have h4 : (4 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
-    have hk1 : (k + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
-    rw [pochhammer_succ, ih]
-    have hks : ((k + 1).factorial : ℂ) = (k + 1) * k.factorial := by
-      rw [Nat.factorial_succ]
-      push_cast
-      ring
-    have h2ks : ((2 * (k + 1)).factorial : ℂ) =
-        (2 * k + 2 : ℂ) * (2 * k + 1) * (2 * k).factorial := by
-      have h : 2 * (k + 1) = 2 * k + 2 := by omega
-      rw [h, Nat.factorial_succ, Nat.factorial_succ]
-      push_cast
-      ring
-    have h4s : (4 : ℂ) ^ (k + 1) = 4 * 4 ^ k := by rw [pow_succ']
-    have : ((2 * (k + 1)).factorial : ℂ) / (4 ^ (k + 1) * (k + 1).factorial) =
-        (2 * k).factorial / (4 ^ k * k.factorial) * (1 / 2 + k) := by
-      rw [h2ks, h4s, hks]
-      field [hk0, h2k, h4, hk1]
-    exact this.symm
-
-/-- The rising factorial starting at `3/2`, expressed using ordinary factorials. -/
-theorem pochhammer_three_halves_factorial (k : ℕ) :
-    pochhammer (3 / 2 : ℂ) k = (2 * k + 1).factorial / (4 ^ k * k.factorial : ℂ) := by
-  have hk0 : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
-  have h4 : (4 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
-  have h2k : ((2 * k).factorial : ℂ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (2 * k).factorial_ne_zero
-  rw [pochhammer_three_halves_eq, pochhammer_half]
-  have hfac : ((2 * k + 1).factorial : ℂ) = (2 * k + 1 : ℂ) * (2 * k).factorial := by
-    have h : 2 * k + 1 = (2 * k).succ := by omega
-    rw [h, Nat.factorial_succ]
-    push_cast
-    ring
-  rw [hfac]
-  field [hk0, h4, h2k]
-
-/-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`: coefficient of `((1-x)/2)^k` in
-`C_n^{(1)}(x)`. -/
+/-- The coefficient of `((1-x)/2)^k` in `C_n^{(1)}(x)` in closed form: for `k ≤ n`,
+`(n + 1) (-n)_k (n + 2)_k / ((3/2)_k k!) = (-4)^k (n + k + 1)! / ((n - k)! (2k + 1)!)`. -/
 theorem ultrasphericalPolynomial_one_coeff {n k : ℕ} (hk : k ≤ n) :
     (n + 1 : ℂ) * gaussHypergeometricCoeff (-(n : ℂ)) ((n : ℂ) + 2) (3 / 2) k =
       (-1 : ℂ) ^ k * (4 : ℂ) ^ k * (n + k + 1).factorial /
@@ -386,7 +324,8 @@ theorem ultrasphericalPolynomial_one_coeff {n k : ℕ} (hk : k ≤ n) :
   rw [gaussHypergeometricCoeff_neg_nat, pochhammer_three_halves_factorial, hpoch, hch, hnk', hfac]
   field [hk0, hn, hn1, hnk, h2k, h4]
 
-/-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`. -/
+/-- `gegenbauerB n k` is the coefficient `(n + 1) (-n)_k (n + 2)_k / ((3/2)_k k!)` of
+`((1 - x)/2)^k` in `C_n^{(1)}(x)`. -/
 theorem gegenbauerB_eq (n k : ℕ) :
     gegenbauerB n k =
       (n + 1 : ℂ) * gaussHypergeometricCoeff (-(n : ℂ)) ((n : ℂ) + 2) (3 / 2) k := by
@@ -394,7 +333,7 @@ theorem gegenbauerB_eq (n k : ℕ) :
   · simp [gegenbauerB, h, ultrasphericalPolynomial_one_coeff h]
   · simp [gegenbauerB, h, gaussHypergeometricCoeff, pochhammer_neg_nat_eq_zero (Nat.lt_of_not_ge h)]
 
-/-- Helper lemma for `eval_U_eq_ultrasphericalPolynomial`. -/
+/-- The constant coefficient `gegenbauerB n 0 = n + 1`. -/
 theorem gegenbauerB_zero (n : ℕ) : gegenbauerB n 0 = n + 1 := by
   simp [gegenbauerB]
   have hfac : ((n + 1).factorial : ℂ) = (n + 1) * n.factorial := by
@@ -472,8 +411,7 @@ theorem ultrasphericalPolynomial_eq_jacobiPolynomialP {lam : ℂ} (n : ℕ) (x :
   field [h, Nat.cast_ne_zero.mpr n.factorial_ne_zero]
 
 /-- The polynomial continuation of the Laguerre polynomials agrees with the hypergeometric form when
-`α + 1` is not a nonpositive integer, for `∀ k : ℕ, α + 1 ≠ -(k : ℂ)` (DLMF 18.5.12):
-`laguerreExtended α n x = laguerrePolynomialL α n x`. -/
+`α + 1` is not a nonpositive integer (DLMF 18.5.12). -/
 @[dlmf 18.5.E12]
 theorem laguerreExtended_eq {α : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -(k : ℂ)) (n : ℕ) (x : ℂ) :
     laguerreExtended α n x = laguerrePolynomialL α n x := by
@@ -483,8 +421,7 @@ theorem laguerreExtended_eq {α : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -(k : ℂ)
   intro k _
   congr 2 <;> ring
 
-/-- The value of the Laguerre polynomial at `0`, `L_n^{(α)}(0) = (α + 1)_n / n!` (DLMF 18.6.1):
-`laguerrePolynomialL α n 0 = pochhammer (α + 1) n / n.factorial`. -/
+/-- The value of the Laguerre polynomial at `0`, `L_n^{(α)}(0) = (α + 1)_n / n!` (DLMF 18.6.1). -/
 @[dlmf 18.6.E1]
 theorem laguerrePolynomialL_at_zero (α : ℂ) (n : ℕ) : laguerrePolynomialL α n 0 =
     pochhammer (α + 1) n
@@ -492,29 +429,35 @@ theorem laguerrePolynomialL_at_zero (α : ℂ) (n : ℕ) : laguerrePolynomialL �
   simp [laguerrePolynomialL]
 
 /-- The value of the Jacobi polynomial at `1`, `P_n^{(α, β)}(1) = (α + 1)_n / n!` (DLMF Table
-18.6.1): `jacobiPolynomialP α β n 1 = pochhammer (α + 1) n / n.factorial`. -/
+18.6.1). -/
 @[dlmf 18.6.T1]
 theorem jacobiPolynomialP_one {α β : ℂ} (n : ℕ) :
     jacobiPolynomialP α β n 1 = pochhammer (α + 1) n / n.factorial := by
   simp [jacobiPolynomialP]
 
+/-- Jacobi polynomials do not vanish at `x = 1` when `α + 1` is not a nonpositive integer,
+since `P_n^{(α,β)}(1) = (α + 1)_n / n!`. -/
+theorem jacobiPolynomialP_one_ne_zero' {α β : ℂ} (hα : ∀ k : ℕ, α + 1 ≠ -k) (n : ℕ) :
+    jacobiPolynomialP α β n 1 ≠ 0 := by
+  rw [jacobiPolynomialP_one]
+  exact div_ne_zero (pochhammer_ne_zero_of_not_neg_nat hα n)
+    (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
+
 /-- Jacobi polynomials do not vanish at `x = 1` for `Re α > -1`. -/
 theorem jacobiPolynomialP_one_ne_zero {α β : ℂ} (hα : -1 < α.re) (n : ℕ) : jacobiPolynomialP α
-    β n 1 ≠ 0 := by
-  rw [jacobiPolynomialP_one]
-  exact div_ne_zero (pochhammer_ne_zero_of_not_neg_nat (Complex.ne_neg_natCast_of_re_pos (by
+    β n 1 ≠ 0 :=
+  jacobiPolynomialP_one_ne_zero' (Complex.ne_neg_natCast_of_re_pos (by
     simp only [Complex.add_re, Complex.one_re]
-    linarith)) n) (Nat.cast_ne_zero.mpr n.factorial_ne_zero)
+    linarith)) n
 
 /-- The value of the ultraspherical polynomial at `1`, `C_n^{(λ)}(1) = (2λ)_n / n!` (DLMF Table
-18.6.1): `ultrasphericalPolynomial lam n 1 = pochhammer (2 * lam) n / n.factorial`. -/
+18.6.1). -/
 @[dlmf 18.6.T1]
 theorem ultrasphericalPolynomial_at_one {lam : ℂ} (n : ℕ) :
     ultrasphericalPolynomial lam n 1 = pochhammer (2 * lam) n / n.factorial := by
   simp [ultrasphericalPolynomial]
 
-/-- Parity of the Hermite polynomials (DLMF Table 18.6.1): `aeval (-x) (hermitePolynomialH n) = (-1
-: ℂ) ^ n * aeval x (hermitePolynomialH n)`. -/
+/-- Parity of the Hermite polynomials, `Hₙ(-x) = (-1)ⁿ Hₙ(x)` (DLMF Table 18.6.1). -/
 @[dlmf 18.6.T1]
 theorem hermitePolynomialH_reflection (n : ℕ) (x : ℂ) :
     aeval (-x) (hermitePolynomialH n) = (-1 : ℂ) ^ n * aeval x (hermitePolynomialH n) := by
@@ -533,8 +476,8 @@ theorem hermitePolynomialH_reflection (n : ℕ) (x : ℂ) :
   have he := congrArg (aeval x : ℤ[X] → ℂ) (hp n)
   simpa [aeval_comp] using he
 
-/-- The value of the even Hermite polynomial at `0` (DLMF Table 18.6.1): `(hermitePolynomialH (2 *
-n)).eval 0 = (-1 : ℤ) ^ n * ((2 * n).factorial / n.factorial : ℕ)`. -/
+/-- The value of the even Hermite polynomial at `0`, `H_{2n}(0) = (-1)ⁿ (2n)! / n!` (DLMF
+Table 18.6.1). -/
 @[dlmf 18.6.T1]
 theorem hermitePolynomialH_even_at_zero (n : ℕ) :
     (hermitePolynomialH (2 * n)).eval 0 = (-1 : ℤ) ^ n * ((2 * n).factorial / n.factorial : ℕ) := by
@@ -561,21 +504,20 @@ theorem hermitePolynomialH_even_at_zero (n : ℕ) :
     push_cast
     ring
 
-/-- The Chebyshev polynomial of the third kind takes the value `1` at `1` (DLMF Table 18.6.1):
-`chebyshevV n 1 = 1`. -/
+/-- The Chebyshev polynomial of the third kind takes the value `1` at `1` (DLMF Table 18.6.1). -/
 @[dlmf 18.6.T1]
 theorem chebyshevV_at_one (n : ℕ) : chebyshevV n 1 = 1 := by
   exact div_self (jacobiPolynomialP_one_ne_zero (by norm_num) n)
 
-/-- The Chebyshev polynomial of the fourth kind takes the value `2n + 1` at `1` (DLMF Table 18.6.1):
-`chebyshevW n 1 = 2 * n + 1`. -/
+/-- The Chebyshev polynomial of the fourth kind takes the value `2n + 1` at `1` (DLMF Table
+18.6.1). -/
 @[dlmf 18.6.T1]
 theorem chebyshevW_at_one (n : ℕ) : chebyshevW n 1 = 2 * n + 1 := by
   unfold chebyshevW
   exact mul_div_cancel_right₀ _ (jacobiPolynomialP_one_ne_zero (by norm_num) n)
 
-/-- Legendre polynomials are the ultraspherical polynomials with `λ = 1/2` (DLMF 18.7.9):
-`legendrePolynomialP n x = ultrasphericalPolynomial (1 / 2) n x`. -/
+/-- Legendre polynomials are the ultraspherical polynomials with `λ = 1/2` (DLMF 18.7.9),
+`P_n(x) = C_n^{(1/2)}(x)`. -/
 @[dlmf 18.7.E9]
 theorem legendre_eq_ultrasphericalPolynomial (n : ℕ) (x : ℂ) : legendrePolynomialP n x
     = ultrasphericalPolynomial (1 / 2) n x := by

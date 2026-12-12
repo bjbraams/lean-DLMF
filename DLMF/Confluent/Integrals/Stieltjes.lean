@@ -209,7 +209,7 @@ theorem kummerU_gauss_of_re_pos {a b c z : ℂ} (ha : 0 < a.re) (hc : 0 < c.re) 
 
 /-- 13.4.8 with absolute integrability, for every first parameter, by Tricomi's
 contiguous relation in `a` and the matching regularized Gauss relation. -/
-lemma kummerU_gauss_aux {a b c z : ℂ} (hc : 0 < c.re) (hz : 0 < z.re) :
+lemma integrableOn_kummerUGaussKernel_and_kummerU_eq {a b c z : ℂ} (hc : 0 < c.re) (hz : 0 < z.re) :
     IntegrableOn (kummerUGaussKernel a b c z) (Ioi 0) ∧
       kummerU a b z = z ^ (c - a) * ∫ t : ℝ in Ioi 0, kummerUGaussKernel a b c z t := by
   have hz0 : z ≠ 0 := by intro h; simp [h] at hz
@@ -264,7 +264,7 @@ theorem kummerU_gauss {a b c z : ℂ} (ha : 0 < c.re) (hz : 0 < z.re) :
         ∫ t : ℝ in Set.Ioi 0,
           exp (-z * t) * (t : ℂ) ^ (c - 1) *
             DLMF.Hypergeometric.regularizedGaussHypergeometric a (a - b + 1) c (-(t : ℂ)) :=
-  (kummerU_gauss_aux ha hz).2
+  (integrableOn_kummerUGaussKernel_and_kummerU_eq ha hz).2
 
 /-- The integral of `W` against Gauss's function (DLMF 13.16.9), for `Re c > 0` and `Re z > 0`:
 `W_{κ,μ}(z) = e^{-z/2} z^{κ+c} ∫₀^∞ e^{-zt} t^{c-1} 𝐅(1/2+μ-κ, 1/2-μ-κ; c; -t) dt`. -/
@@ -371,7 +371,8 @@ theorem kummerU_stieltjes_of_re_pos {a b z : ℂ} (hz : 0 < z.re)
     ring_nf
   rw [setIntegral_congr_fun measurableSet_Ioi hrw, integral_integral_swap hGi,
     setIntegral_congr_fun measurableSet_Ioi htinner, integral_const_mul]
-  have hU := (kummerU_gauss_aux (a := a) (b := b) (c := 1) (by simp) hz).2
+  have hU := (integrableOn_kummerUGaussKernel_and_kummerU_eq (a := a) (b := b) (c := 1) (by simp)
+      hz).2
   rw [hU]
   field_simp
 

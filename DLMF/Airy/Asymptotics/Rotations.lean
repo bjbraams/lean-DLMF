@@ -54,7 +54,7 @@ theorem RotatedExpansions.zeta_mul_exp {z : ℂ} (hz : z ≠ 0) {α : ℝ} (h1 :
 
 /-- Rotation by `c` maps the sector `|arg z| ≤ α` into `|arg z| ≤ β` when `|c| + α ≤ β < π`. -/
 theorem RotatedExpansions.tendsto_rotate {α β c : ℝ} (hc : |c| + α ≤ β) (hβ : β < π) :
-    Tendsto (fun z : ℂ => z * exp (c * I)) (airySector α) (airySector β) := by
+    Tendsto (fun z : ℂ => z * exp (c * I)) (DLMF.Core.sector α) (DLMF.Core.sector β) := by
   refine tendsto_inf.mpr ⟨tendsto_comap_iff.mpr ?_, tendsto_principal.mpr ?_⟩
   · refine (tendsto_comap.mono_left inf_le_left).congr fun z => ?_
     simp only [Function.comp_apply, norm_mul, norm_exp_ofReal_mul_I, mul_one]
@@ -75,9 +75,9 @@ theorem RotatedExpansions.exp_two_pi_div_three :
 /-- An expansion on `|arg z| ≤ π - δ` gives, at the two rotated points `z e^{±2πi/3}`,
 expansions on `|arg z| ≤ π/3 - δ` with alternating coefficients. -/
 theorem RotatedExpansions.rotated_expansion {F : ℂ → ℂ} {c : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
-    (hF : HasAsymptoticExpansion (airySector (π - δ))
+    (hF : HasAsymptoticExpansion (DLMF.Core.sector (π - δ))
       (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) c F) {ε : ℝ} (hε : ε = 1 ∨ ε = -1) :
-    HasAsymptoticExpansion (airySector (π / 3 - δ))
+    HasAsymptoticExpansion (DLMF.Core.sector (π / 3 - δ))
       (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) (fun n => (-1) ^ n * c n)
       (fun z => F (z * exp (((ε * (2 * π / 3)) : ℝ) * I))) := by
   have hπ := Real.pi_pos
@@ -143,7 +143,8 @@ theorem RotatedExpansions.exp_mul_exp_neg (w : ℂ) : exp w * exp (-w) = 1 := by
 
 /-- **Poincaré expansion of the normalized `Bi`** in `|arg z| ≤ π/3 - δ` (DLMF 9.7.7). -/
 theorem RotatedExpansions.airyBi_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) :
-    HasAsymptoticExpansion (airySector (π / 3 - δ)) (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
+    HasAsymptoticExpansion (DLMF.Core.sector (π / 3 - δ))
+      (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
       (airyExpansionCoeff .bi) (fun z => airyBi z / airyPrefactor .bi z) := by
   have hπ := Real.pi_pos
   have hA := RotatedExpansions.airyAi_expansion hδ (by linarith)
@@ -205,7 +206,8 @@ theorem RotatedExpansions.airyBiDeriv_eq (z : ℂ) :
 
 /-- **Poincaré expansion of the normalized `Bi'`** in `|arg z| ≤ π/3 - δ` (DLMF 9.7.8). -/
 theorem RotatedExpansions.airyBiDeriv_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) :
-    HasAsymptoticExpansion (airySector (π / 3 - δ)) (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
+    HasAsymptoticExpansion (DLMF.Core.sector (π / 3 - δ))
+      (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
       (airyExpansionCoeff .biDeriv) (fun z => airyBiDeriv z / airyPrefactor .biDeriv z) := by
   have hπ := Real.pi_pos
   have hA := RotatedExpansions.airyAiDeriv_expansion hδ (by linarith)
@@ -258,9 +260,9 @@ theorem RotatedExpansions.airyBiDeriv_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' 
 /-- An expansion on `|arg z| ≤ π - δ` restricts along the rotation `z ↦ z e^{iα}` to the sector
 `|arg z| ≤ β`, for `|α| + β ≤ π - δ`. -/
 theorem RotatedExpansions.rotation_expansion {F : ℂ → ℂ} {c : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
-    (hF : HasAsymptoticExpansion (airySector (π - δ))
+    (hF : HasAsymptoticExpansion (DLMF.Core.sector (π - δ))
       (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) c F) {α β : ℝ} (hαβ : |α| + β ≤ π - δ) :
-    HasAsymptoticExpansion (airySector β)
+    HasAsymptoticExpansion (DLMF.Core.sector β)
       (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
       (fun n => ((exp (α * I * (3 / 2))) ^ n)⁻¹ * c n)
       (fun z => F (z * exp (α * I))) := by
@@ -327,12 +329,12 @@ theorem RotatedExpansions.I_pow_inv_odd (j : ℕ) :
 /-- An expansion in `ζ^{-n}` on `|arg z| ≤ π - δ` gives expansions of `F(z e^{±iπ/3})` with
 coefficients `(±i)^{-n} c_n` on `|arg z| ≤ 2π/3 - δ`. -/
 theorem RotatedExpansions.plusMinus_expansions {F : ℂ → ℂ} {c : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
-    (hF : HasAsymptoticExpansion (airySector (π - δ))
+    (hF : HasAsymptoticExpansion (DLMF.Core.sector (π - δ))
       (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) c F) :
-    HasAsymptoticExpansion (airySector (2 * π / 3 - δ))
+    HasAsymptoticExpansion (DLMF.Core.sector (2 * π / 3 - δ))
         (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) (fun n => (I ^ n)⁻¹ * c n)
         (fun z => F (z * exp ((π / 3 : ℝ) * I))) ∧
-      HasAsymptoticExpansion (airySector (2 * π / 3 - δ))
+      HasAsymptoticExpansion (DLMF.Core.sector (2 * π / 3 - δ))
         (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) (fun n => ((-I) ^ n)⁻¹ * c n)
         (fun z => F (z * exp ((-(π / 3) : ℝ) * I))) := by
   have hπ := Real.pi_pos
@@ -346,9 +348,9 @@ theorem RotatedExpansions.plusMinus_expansions {F : ℂ → ℂ} {c : ℕ → �
 
 /-- The even part has the even subseries `∑ (-1)^j c_{2j} ζ^{-2j}`. -/
 theorem RotatedExpansions.even_expansion {F : ℂ → ℂ} {c : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
-    (hF : HasAsymptoticExpansion (airySector (π - δ))
+    (hF : HasAsymptoticExpansion (DLMF.Core.sector (π - δ))
       (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) c F) :
-    HasAsymptoticExpansion (airySector (2 * π / 3 - δ))
+    HasAsymptoticExpansion (DLMF.Core.sector (2 * π / 3 - δ))
       (fun (j : ℕ) z => ((airyZetaComplex z) ^ (2 * j))⁻¹) (fun j => (-1) ^ j * c (2 * j))
       (RotatedExpansions.even F) := by
   obtain ⟨hp, hm⟩ := RotatedExpansions.plusMinus_expansions hδ hF
@@ -366,9 +368,9 @@ theorem RotatedExpansions.even_expansion {F : ℂ → ℂ} {c : ℕ → ℂ} {δ
 
 /-- The odd part has the odd subseries `-∑ (-1)^j c_{2j+1} ζ^{-2j-1}`. -/
 theorem RotatedExpansions.odd_expansion {F : ℂ → ℂ} {c : ℕ → ℂ} {δ : ℝ} (hδ : 0 < δ)
-    (hF : HasAsymptoticExpansion (airySector (π - δ))
+    (hF : HasAsymptoticExpansion (DLMF.Core.sector (π - δ))
       (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹) c F) :
-    HasAsymptoticExpansion (airySector (2 * π / 3 - δ))
+    HasAsymptoticExpansion (DLMF.Core.sector (2 * π / 3 - δ))
       (fun (j : ℕ) z => ((airyZetaComplex z) ^ (2 * j + 1))⁻¹)
       (fun j => -((-1) ^ j * c (2 * j + 1))) (RotatedExpansions.odd F) := by
   obtain ⟨hp, hm⟩ := RotatedExpansions.plusMinus_expansions hδ hF

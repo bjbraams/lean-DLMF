@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Jacobi theta functions in the DLMF argument convention
@@ -71,9 +72,6 @@ def jacobiThetaOneTau (z τ : ℂ) : ℂ := -jacobiThetaTwoTau (z + π / 2) τ
 theorem jacobiThetaOneTau_def (z τ : ℂ) :
     jacobiThetaOneTau z τ = -jacobiThetaTwoTau (z + π / 2) τ := rfl
 
-/-- `(π : ℂ) ≠ 0`. -/
-theorem pi_ne_zero' : (π : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-
 /-- The series for `θ₃` (DLMF 20.2.3). -/
 @[dlmf 20.2.E3]
 theorem jacobiThetaThreeTau_eq_tsum (z τ : ℂ) :
@@ -82,7 +80,7 @@ theorem jacobiThetaThreeTau_eq_tsum (z τ : ℂ) :
   refine tsum_congr fun n => ?_
   rw [jacobiTheta₂_term]
   congr 1
-  field_simp [pi_ne_zero']
+  field_simp [Complex.ofReal_pi_ne_zero]
   ring
 
 end DLMF.Elliptic

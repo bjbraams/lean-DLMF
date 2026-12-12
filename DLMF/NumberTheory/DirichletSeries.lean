@@ -24,7 +24,7 @@ Euler products and the Dirichlet series of the classical arithmetic functions (D
 * `riemannZeta_hasSum_hasProd`: `ζ(s) = ∑ n^{-s} = ∏_p (1 - p^{-s})⁻¹` (DLMF 27.4.3).
 * `LSeriesHasSum_moebius`, `LSeriesHasSum_totient`, `LSeriesHasSum_liouville`,
   `LSeriesHasSum_abs_moebius`, `LSeriesHasSum_two_pow_cardDistinctFactors`: DLMF 27.4.5–27.4.9.
-* `LSeriesHasSum_divisorCountK`, `LSeriesHasSum_sigmaCpow`: DLMF 27.4.10 and 27.4.11.
+* `LSeriesHasSum_piltzDivisorCount`, `LSeriesHasSum_sigmaCpow`: DLMF 27.4.10 and 27.4.11.
 * `LSeriesHasSum_vonMangoldt`, `LSeriesHasSum_log`: DLMF 27.4.12 and 27.4.13.
 * `sum_divisors_sq_dvd_moebius`: `∑_{d²∣n} μ(d) = |μ(n)|`, used for DLMF 27.4.8.
 
@@ -406,11 +406,11 @@ private lemma natCoe_arithmeticFunction_pow (f : ArithmeticFunction ℕ) (k : �
 
 /-- DLMF 27.4.10: `∑ d_k(n) n^{-s} = ζ(s)^k`, `ℜs > 1`. -/
 @[dlmf 27.4.E10]
-theorem LSeriesHasSum_divisorCountK (k : ℕ) {s : ℂ} (hs : 1 < s.re) :
-    LSeriesHasSum (fun n ↦ (divisorCountK k n : ℂ)) s (riemannZeta s ^ k) := by
-  have hfun : (fun n ↦ (divisorCountK k n : ℂ)) = ↗((ζ : ArithmeticFunction ℂ) ^ k) := by
+theorem LSeriesHasSum_piltzDivisorCount (k : ℕ) {s : ℂ} (hs : 1 < s.re) :
+    LSeriesHasSum (fun n ↦ (piltzDivisorCount k n : ℂ)) s (riemannZeta s ^ k) := by
+  have hfun : (fun n ↦ (piltzDivisorCount k n : ℂ)) = ↗((ζ : ArithmeticFunction ℂ) ^ k) := by
     funext n
-    rw [divisorCountK_eq_zeta_pow, ← natCoe_apply, natCoe_arithmeticFunction_pow]
+    rw [piltzDivisorCount_eq_zeta_pow, ← natCoe_apply, natCoe_arithmeticFunction_pow]
   rw [hfun]
   clear hfun
   induction k with

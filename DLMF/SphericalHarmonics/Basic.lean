@@ -18,17 +18,15 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 /-!
 # Harmonic polynomials (AAR §§9.1–9.5)
 
-This file defines the homogeneous harmonic polynomials (spherical harmonics), their surface
-inner product and dimension, and proves the orthogonality of harmonic polynomials of different
-degrees on the sphere. Mathlib has harmonic functions (`InnerProductSpace.HarmonicAt`); TauCeti has
-the polynomial
-Laplacian `MvPolynomial.laplacian` and the spaces `MvPolynomial.harmonicSubmodule` over any
-commutative ring, to which the definitions here are bridged.
+This file works with the homogeneous harmonic polynomials (spherical harmonics), defines their
+surface inner product and dimension, and proves the orthogonality of harmonic polynomials of
+different degrees on the sphere. Mathlib has harmonic functions (`InnerProductSpace.HarmonicAt`);
+TauCeti has the polynomial Laplacian `MvPolynomial.laplacian` and the spaces
+`MvPolynomial.harmonicSubmodule` over any commutative ring, to which the definitions here are
+bridged.
 
 ## Main definitions
 
-* `laplacianEuclidean`: the Laplacian on multivariate polynomials.
-* `IsHarmonicHomogeneous`: homogeneous harmonic polynomials of degree `k` in `n` variables.
 * `sphericalHarmonicInner`: the surface inner product on the unit sphere (AAR (9.4)).
 * `harmonicHomogeneousDim`: the dimension of the space of harmonic homogeneous polynomials.
 
@@ -36,9 +34,8 @@ commutative ring, to which the definitions here are bridged.
 
 * `harmonicHomogeneousDim_three`: in three variables the dimension is `2k + 1`.
 * `sphericalHarmonicInner_one_three`: the unnormalized area `4π` of the sphere in `ℝ³`.
-* `laplacianEuclidean_eq_laplacian`, `isHarmonicHomogeneous_iff_mem_harmonicSubmodule`,
-  `harmonicHomogeneousDim_eq_finrank`: the bridges to TauCeti's `MvPolynomial.laplacian`,
-  `MvPolynomial.harmonicSubmodule` and its dimension.
+* `harmonicHomogeneousDim_eq_finrank`: the dimension of TauCeti's
+  `MvPolynomial.harmonicSubmodule`.
 * `harmonicHomogeneous_orthogonal`: orthogonality of harmonic homogeneous polynomials of
   different degrees on the sphere.
 
@@ -62,23 +59,17 @@ noncomputable section
 
 namespace DLMF.SphericalHarmonics
 
-/-- Laplacian on multivariate polynomials. -/
-@[expose]
-def laplacianEuclidean {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin n) ℝ :=
-  ∑ i : Fin n, pderiv i (pderiv i p)
+/-- Deprecated: the Laplacian on real multivariate polynomials is TauCeti's
+`MvPolynomial.laplacian`. -/
+@[deprecated MvPolynomial.laplacian +typeChanged (since := "2026-12-12")]
+abbrev laplacianEuclidean {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin n) ℝ :=
+  laplacian p
 
-/-- The defining equation of `laplacianEuclidean`. -/
-theorem laplacianEuclidean_def {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
-    laplacianEuclidean p = ∑ i : Fin n, pderiv i (pderiv i p) := rfl
-
-/-- Homogeneous harmonic polynomials of degree `k` in `n` variables. -/
-@[expose]
-def IsHarmonicHomogeneous {n : ℕ} (k : ℕ) (p : MvPolynomial (Fin n) ℝ) : Prop :=
-  p.IsHomogeneous k ∧ laplacianEuclidean p = 0
-
-/-- The defining property of `IsHarmonicHomogeneous`. -/
-theorem isHarmonicHomogeneous_iff {n : ℕ} (k : ℕ) (p : MvPolynomial (Fin n) ℝ) :
-    IsHarmonicHomogeneous k p ↔ p.IsHomogeneous k ∧ laplacianEuclidean p = 0 := Iff.rfl
+/-- Deprecated: homogeneous harmonic polynomials of degree `k` in `n` variables are the
+elements of TauCeti's `MvPolynomial.harmonicSubmodule (Fin n) ℝ k`. -/
+@[deprecated MvPolynomial.harmonicSubmodule +typeChanged (since := "2026-12-12")]
+abbrev IsHarmonicHomogeneous {n : ℕ} (k : ℕ) (p : MvPolynomial (Fin n) ℝ) : Prop :=
+  p ∈ harmonicSubmodule (Fin n) ℝ k
 
 /-- The real surface inner product of polynomial restrictions to the Euclidean unit sphere,
 AAR (9.4.4), p. 452. Mathlib's `Measure.toSphere` supplies surface measure from Lebesgue
@@ -132,17 +123,6 @@ theorem harmonicHomogeneousDim_three (k : ℕ) :
   · have : k = 0 ∨ k = 1 := by omega
     rcases this with rfl | rfl <;> norm_num
 
-/-- `laplacianEuclidean` is TauCeti's polynomial Laplacian `MvPolynomial.laplacian`. -/
-theorem laplacianEuclidean_eq_laplacian {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
-    laplacianEuclidean p = MvPolynomial.laplacian p :=
-  (MvPolynomial.laplacian_apply p).symm
-
-/-- `IsHarmonicHomogeneous k` is membership in TauCeti's space of harmonic homogeneous
-polynomials `MvPolynomial.harmonicSubmodule (Fin n) ℝ k`. -/
-theorem isHarmonicHomogeneous_iff_mem_harmonicSubmodule {n k : ℕ} {p : MvPolynomial (Fin n) ℝ} :
-    IsHarmonicHomogeneous k p ↔ p ∈ harmonicSubmodule (Fin n) ℝ k := by
-  rw [mem_harmonicSubmodule_iff, isHarmonicHomogeneous_iff, laplacianEuclidean_eq_laplacian]
-
 /-- `harmonicHomogeneousDim n k` is the dimension of TauCeti's space of harmonic homogeneous
 polynomials of degree `k` in `n` variables. -/
 theorem harmonicHomogeneousDim_eq_finrank (n k : ℕ) :
@@ -157,16 +137,10 @@ theorem harmonicHomogeneousDim_eq_finrank (n k : ℕ) :
       Nat.multichoose_eq, harmonicHomogeneousDim_def, ite_eq_left (by omega : 2 ≤ e + 1 + 1),
       show n + (e + 1 + 1) - 3 = n + e - 1 by omega, show e + 1 + 1 - 2 = e by omega]
 
-/-- Constants are harmonic. -/
-theorem laplacianEuclidean_C {n : ℕ} (r : ℝ) : laplacianEuclidean
-    (C r : MvPolynomial (Fin n) ℝ) = 0 := by
-  simp [laplacianEuclidean]
-
 /-- Every constant polynomial is a homogeneous harmonic polynomial of degree `0`. -/
-theorem isHarmonicHomogeneous_C (n : ℕ) (r : ℝ) :
-    IsHarmonicHomogeneous (n := n) 0 (C r) := by
-  refine ⟨?_, laplacianEuclidean_C r⟩
-  exact MvPolynomial.isHomogeneous_C (σ := Fin n) (R := ℝ) r
+theorem C_mem_harmonicSubmodule_zero (n : ℕ) (r : ℝ) :
+    (C r : MvPolynomial (Fin n) ℝ) ∈ harmonicSubmodule (Fin n) ℝ 0 :=
+  mem_harmonicSubmodule_iff.mpr ⟨isHomogeneous_C (Fin n) r, laplacian_C r⟩
 
 section Orthogonality
 
@@ -291,8 +265,8 @@ private lemma HarmonicOrthogonality.eval_smul {n m : ℕ} {P : MvPolynomial (Fin
 /-- The polynomial identity behind the Gaussian integration by parts. -/
 private lemma HarmonicOrthogonality.div {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) :
     ∑ i : Fin n, pderiv i (q * pderiv i p - p * pderiv i q) =
-      q * laplacianEuclidean p - p * laplacianEuclidean q := by
-  simp only [laplacianEuclidean, map_sub, Derivation.leibniz, smul_eq_mul, Finset.mul_sum,
+      q * laplacian p - p * laplacian q := by
+  simp only [laplacian_apply, map_sub, Derivation.leibniz, smul_eq_mul, Finset.mul_sum,
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
@@ -300,8 +274,10 @@ private lemma HarmonicOrthogonality.div {n : ℕ} (p q : MvPolynomial (Fin n) �
 /-- Orthogonality of harmonic homogeneous polynomials of different degrees on the sphere
 (AAR §9.4). -/
 theorem harmonicHomogeneous_orthogonal {n k l : ℕ} {p q : MvPolynomial (Fin n) ℝ}
-    (hp : IsHarmonicHomogeneous k p) (hq : IsHarmonicHomogeneous l q) (hkl : k ≠ l) :
+    (hp : p ∈ harmonicSubmodule _ ℝ k) (hq : q ∈ harmonicSubmodule _ ℝ l) (hkl : k ≠ l) :
     sphericalHarmonicInner p q = 0 := by
+  replace hp := mem_harmonicSubmodule_iff.mp hp
+  replace hq := mem_harmonicSubmodule_iff.mp hq
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have h0 : (volume : Measure (EuclideanSpace ℝ (Fin 0))).toSphere = 0 :=
       (Measure.toSphere_eq_zero_iff _).2 inferInstance

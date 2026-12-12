@@ -565,7 +565,7 @@ theorem IntegratedStruve.tendsto_Phi :
 
 /-- `𝐌₀` is entire. -/
 theorem IntegratedStruve.differentiable_struveM_zero : Differentiable ℂ (struveM 0) := by
-  have hL : Differentiable ℂ (struveL 0) := by simpa using struveL_nat_entire 0
+  have hL : Differentiable ℂ (struveL 0) := by simpa using differentiable_struveL_natCast 0
   have hI : Differentiable ℂ (besselI 0) := by
     have he : besselI 0 = fun z => regularizedHGFun (∅ : Multiset ℂ) {0 + 1} (z ^ 2 / 4) := by
       funext z; simp [besselI]

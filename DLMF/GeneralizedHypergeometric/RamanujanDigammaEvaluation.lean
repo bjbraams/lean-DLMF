@@ -54,7 +54,7 @@ private theorem hasSum_beta_reciprocal {x a : ℂ} (hx : x.re < 1)
     simpa only [Nat.cast_one] using not_neg_nat_add_nat ha 1
   have ha₀ : a ≠ 0 := by simpa only [Nat.cast_zero, neg_zero] using ha 0
   have hs : Summable (gaussHypergeometricCoeff x a (a + 1)) := by
-    simpa using (ordinaryHypergeometric_summable_of_mem_sphere (a := x) (b := a)
+    simpa using (summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (a := x) (b := a)
       (c := a + 1) (z := 1) (by simp) h₁)
   have h := hs.hasSum.div_const a
   rw [← ordinaryHypergeometric_one_eq_tsum, gauss_summation hreg h₁,

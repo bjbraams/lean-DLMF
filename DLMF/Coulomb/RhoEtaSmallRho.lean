@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.Basic.AuxiliaryData
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import DLMF.Bessel.Basic.Definitions
 import DLMF.Coulomb.RhoEtaProperties
 import DLMF.Bessel.RegularizedSeries

@@ -17,20 +17,24 @@ DLMF §12.10.
 
 ## Main definitions
 
-* `pcfXi`, `pcfEta`, `pcfXiBar`: the phases of DLMF 12.10.7, 12.10.23 and 12.10.26.
-* `pcfH`: the normalizing factor `2^{-μ²/4-1/4} e^{-μ²/4} μ^{μ²/2-1/2}` (DLMF 12.10.15).
-* `pcfGammaCoeff`: the coefficients of the normalized half-shifted Gamma function
+* `parabolicCylinderXi`, `parabolicCylinderEta`, `parabolicCylinderXiBar`: the phases of DLMF
+  12.10.7, 12.10.23 and 12.10.26.
+* `parabolicCylinderH`: the normalizing factor `2^{-μ²/4-1/4} e^{-μ²/4} μ^{μ²/2-1/2}` (DLMF
+  12.10.15).
+* `parabolicCylinderGammaCoeff`: the coefficients of the normalized half-shifted Gamma function
   (DLMF 12.10.16).
-* `pcfOlverU`, `pcfOlverR`, `pcfOlverV`: the Olver polynomials (DLMF 12.10.11–12.10.13),
-  built from the pairs `pcfOlverPair`.
+* `parabolicCylinderOlverU`, `parabolicCylinderOlverR`, `parabolicCylinderOlverV`: the Olver
+  polynomials (DLMF 12.10.11–12.10.13),
+  built from the pairs `parabolicCylinderOlverPair`.
 
 ## Main results
 
-* `pcfGammaCoeff_expansion`, `pcfGammaCoeff_initial`: DLMF 12.10.16–12.10.17.
+* `parabolicCylinderGammaCoeff_expansion`, `parabolicCylinderGammaCoeff_initial`: DLMF
+  12.10.16–12.10.17.
 * `CylinderLiouvilleGreen.olver_exists`, `CylinderLiouvilleGreen.olver_step`: existence and
   uniqueness of the polynomial solutions of the Olver recursion with the degree bound.
-* `pcfOlverU_spec`: the recurrence DLMF 12.10.11.
-* `pcfOlverUV_initial`: the initial values DLMF 12.10.9–12.10.10.
+* `parabolicCylinderOlverU_spec`: the recurrence DLMF 12.10.11.
+* `parabolicCylinderOlverUV_initial`: the initial values DLMF 12.10.9–12.10.10.
 
 ## Implementation notes
 
@@ -54,34 +58,34 @@ open Polynomial
 expansion. -/
 @[expose,
   dlmf 12.10.E7]
-def pcfXi (t : ℝ) : ℝ :=
+def parabolicCylinderXi (t : ℝ) : ℝ :=
   (t*Real.sqrt (t^2-1)-Real.log (t+Real.sqrt (t^2-1)))/2
 
 /-- The interior cylinder phase `(arccos t - t√(1-t²))/2` used in the oscillatory uniform
 expansion. -/
 @[expose,
   dlmf 12.10.E23]
-def pcfEta (t : ℝ) : ℝ :=
+def parabolicCylinderEta (t : ℝ) : ℝ :=
   (Real.arccos t-t*Real.sqrt (1-t^2))/2
 
 /-- The positive-parameter cylinder phase `(t√(t²+1) + log (t+√(t²+1)))/2`. -/
 @[expose,
   dlmf 12.10.E26]
-def pcfXiBar (t : ℝ) : ℝ :=
+def parabolicCylinderXiBar (t : ℝ) : ℝ :=
   (t*Real.sqrt (t^2+1)+Real.log (t+Real.sqrt (t^2+1)))/2
 
 /-- The principal-power normalizing factor `2^(-μ²/4-1/4) exp (-μ²/4) μ^(μ²/2-1/2)` for uniform
 cylinder expansions. -/
 @[expose,
   dlmf 12.10.E15]
-def pcfH (μ : ℂ) : ℂ :=
+def parabolicCylinderH (μ : ℂ) : ℂ :=
   2^(-μ^2/4-1/4)*exp (-μ^2/4)*μ^(μ^2/2-1/2)
 
 /-- The `s`th asymptotic coefficient of the normalized half-shifted Gamma function that enters the
 cylinder normalizers. -/
 @[expose,
   dlmf 12.10.E16]
-def pcfGammaCoeff (s : ℕ) : ℂ :=
+def parabolicCylinderGammaCoeff (s : ℕ) : ℂ :=
   asymptoticCoeff (fun z : ℝ => Gamma (1/2+z)/((Real.sqrt (2*π):ℂ)*exp (-z)*(z:ℂ)^(z:ℂ))) s
 
 /-- Coefficients identified by limits: if `f(t) = ∑_{s<N} c_s t^{-s} + O(t^{-N})` for all `N`,
@@ -169,7 +173,8 @@ theorem CylinderLiouvilleGreen.gamma_ratio_eq {t : ℝ} (ht : 0 < t) :
   congr 1; ring
 
 open DLMF.Gamma in
-/-- The `pcfGammaCoeff` expansion with the coefficients `CylinderLiouvilleGreen.stirlingExpCoeff`.
+/-- The `parabolicCylinderGammaCoeff` expansion with the coefficients
+`CylinderLiouvilleGreen.stirlingExpCoeff`.
 -/
 theorem CylinderLiouvilleGreen.gamma_expansion (N : ℕ) :
     (fun z : ℝ => Gamma (1/2+z)/((Real.sqrt (2*π):ℂ)*exp (-z)*(z:ℂ)^(z:ℂ))-∑ s ∈ Finset.range N,
@@ -248,25 +253,28 @@ theorem CylinderLiouvilleGreen.stirlingExpCoeff_values : CylinderLiouvilleGreen.
   exact ⟨g0, g1, g2, g3, g4⟩
 
 open DLMF.Gamma in
-/-- The coefficients `pcfGammaCoeff` are the `CylinderLiouvilleGreen.stirlingExpCoeff`. -/
-theorem CylinderLiouvilleGreen.gammaCoeff_eq (s : ℕ) : pcfGammaCoeff s =
+/-- The coefficients `parabolicCylinderGammaCoeff` are the
+`CylinderLiouvilleGreen.stirlingExpCoeff`. -/
+theorem CylinderLiouvilleGreen.gammaCoeff_eq (s : ℕ) : parabolicCylinderGammaCoeff s =
     CylinderLiouvilleGreen.stirlingExpCoeff s :=
   CylinderLiouvilleGreen.asymptoticCoeff_eq CylinderLiouvilleGreen.gamma_expansion s
 
 /-- DLMF 12.10.16: `Γ(1/2 + z)/(√(2π) e^{-z} z^z) ~ ∑ₛ γₛ z^{-s}` as `z → +∞`, with the coefficients
-`γₛ = pcfGammaCoeff s`; the remainder after `N` terms is `O(z^{-N})`. -/
+`γₛ = parabolicCylinderGammaCoeff s`; the remainder after `N` terms is `O(z^{-N})`. -/
 @[dlmf 12.10.E16]
-theorem pcfGammaCoeff_expansion (N : ℕ) :
+theorem parabolicCylinderGammaCoeff_expansion (N : ℕ) :
     (fun z : ℝ => Gamma (1/2+z)/((Real.sqrt (2*π):ℂ)*exp (-z)*(z:ℂ)^(z:ℂ))-∑ s ∈ Finset.range N,
-        pcfGammaCoeff s/(z:ℂ)^s) =O[atTop] (fun z : ℝ => (z:ℂ)^(-(N:ℤ))) := by
+        parabolicCylinderGammaCoeff s/(z:ℂ)^s) =O[atTop] (fun z : ℝ => (z:ℂ)^(-(N:ℤ))) := by
   simp only [CylinderLiouvilleGreen.gammaCoeff_eq]; exact CylinderLiouvilleGreen.gamma_expansion N
 
 /-- DLMF 12.10.17: `γ₀ = 1`, `γ₁ = -1/24`, `γ₂ = 1/1152`, `γ₃ = 1003/414720`, `γ₄ = -4027/39813120`.
 -/
 @[dlmf 12.10.E17]
-theorem pcfGammaCoeff_initial  :
-    pcfGammaCoeff 0=1 ∧ pcfGammaCoeff 1=-1/24 ∧ pcfGammaCoeff 2=1/1152 ∧
-        pcfGammaCoeff 3=1003/414720 ∧ pcfGammaCoeff 4=-4027/39813120 := by
+theorem parabolicCylinderGammaCoeff_initial  :
+    parabolicCylinderGammaCoeff 0=1 ∧ parabolicCylinderGammaCoeff 1=-1/24 ∧
+        parabolicCylinderGammaCoeff 2=1/1152 ∧
+        parabolicCylinderGammaCoeff 3=1003/414720 ∧ parabolicCylinderGammaCoeff 4=-4027/39813120 :=
+            by
   simp only [CylinderLiouvilleGreen.gammaCoeff_eq];
       exact CylinderLiouvilleGreen.stirlingExpCoeff_values
 
@@ -275,10 +283,10 @@ constant. Existence of the chosen polynomial is asserted separately, not inferre
 The `u`-equation coefficient is `3(s+1)` as in DLMF 12.10.11 (corrected from
 `3/2(s+1)`, for which no polynomial solution exists at `s = 0`). -/
 @[expose]
-def pcfOlverPair : ℕ → Polynomial ℝ × Polynomial ℝ
+def parabolicCylinderOlverPair : ℕ → Polynomial ℝ × Polynomial ℝ
   | 0 => (1,0)
   | s+1 =>
-    let q := pcfOlverPair s
+    let q := parabolicCylinderOlverPair s
     let r := C (1/8:ℝ)*(C 3*X^2+C 2)*q.1 - C (3/2*(s+1:ℝ))*X*q.2 + C (1/2:ℝ)*(X^2-1)*derivative q.2
     (Classical.epsilon (fun p : Polynomial ℝ =>
       (X^2-1)*derivative p-C (3*(s+1:ℝ))*X*p=r ∧
@@ -287,20 +295,21 @@ def pcfOlverPair : ℕ → Polynomial ℝ × Polynomial ℝ
 /-- The polynomial coefficient U of order `s` in the Olver recurrence for cylinder expansions. -/
 @[expose,
   dlmf 12.10.E11]
-def pcfOlverU (s : ℕ) : Polynomial ℝ :=
-  (pcfOlverPair s).1
+def parabolicCylinderOlverU (s : ℕ) : Polynomial ℝ :=
+  (parabolicCylinderOlverPair s).1
 
 /-- The auxiliary polynomial R paired with the next U coefficient in the Olver recurrence. -/
 @[expose,
   dlmf 12.10.E12]
-def pcfOlverR (s : ℕ) : Polynomial ℝ :=
-  (pcfOlverPair (s+1)).2
+def parabolicCylinderOlverR (s : ℕ) : Polynomial ℝ :=
+  (parabolicCylinderOlverPair (s+1)).2
 
 /-- The derivative coefficient polynomial V obtained from the Olver U and R families. -/
 @[expose,
   dlmf 12.10.E13]
-def pcfOlverV (s : ℕ) : Polynomial ℝ :=
-  if s=0 then 1 else pcfOlverU s+C (1/2:ℝ)*X*pcfOlverU (s-1)-(pcfOlverPair (s-1)).2
+def parabolicCylinderOlverV (s : ℕ) : Polynomial ℝ :=
+  if s=0 then 1 else parabolicCylinderOlverU s+C (1/2:ℝ)*X*parabolicCylinderOlverU
+      (s-1)-(parabolicCylinderOlverPair (s-1)).2
 
 /-- Coefficient recursion of `(X²-1)p' - kXp`. -/
 theorem olver_homog_coeff (k : ℝ) (p : Polynomial ℝ) (n : ℕ) :
@@ -694,23 +703,24 @@ theorem CylinderLiouvilleGreen.r_hasParityDegreeSupport {s : ℕ} {u ρ : Polyno
 
 /-- Parity and degree invariants of the Olver pairs `(u_s, r_{s-1})`. -/
 theorem CylinderLiouvilleGreen.olverPair_inv (s : ℕ) :
-    HasParityDegreeSupport s (3*s) (pcfOlverPair s).1 ∧
-        HasParityDegreeSupport (s+1) (3*s+1) (pcfOlverPair s).2 := by
+    HasParityDegreeSupport s (3*s) (parabolicCylinderOlverPair s).1 ∧
+        HasParityDegreeSupport (s+1) (3*s+1) (parabolicCylinderOlverPair s).2 := by
   induction s with
   | zero =>
     refine ⟨fun n hn => ?_, HasParityDegreeSupport.zero _ _⟩
-    simp only [pcfOlverPair, coeff_one] at hn
+    simp only [parabolicCylinderOlverPair, coeff_one] at hn
     split_ifs at hn with h
     · subst h; exact ⟨⟨0, rfl⟩, le_rfl⟩
     · exact absurd rfl hn
   | succ s ih =>
     obtain ⟨hu, hρ⟩ := ih
     have hrg := CylinderLiouvilleGreen.r_hasParityDegreeSupport hu hρ
-    set r := C (1/8:ℝ)*(C 3*X^2+C 2)*(pcfOlverPair s).1 - C (3/2*(s+1:ℝ))*X*(pcfOlverPair s).2 +
-      C (1/2:ℝ)*(X^2-1)*derivative (pcfOlverPair s).2 with hr
+    set r := C (1/8:ℝ)*(C 3*X^2+C 2)*(parabolicCylinderOlverPair s).1 - C
+        (3/2*(s+1:ℝ))*X*(parabolicCylinderOlverPair s).2 +
+      C (1/2:ℝ)*(X^2-1)*derivative (parabolicCylinderOlverPair s).2 with hr
     obtain ⟨p, hp, hpg, hpu⟩ := CylinderLiouvilleGreen.olver_step s hrg
-    have hpair : pcfOlverPair (s+1) = (p, r) := by
-      rw [pcfOlverPair]
+    have hpair : parabolicCylinderOlverPair (s+1) = (p, r) := by
+      rw [parabolicCylinderOlverPair]
       exact Prod.ext (olver_epsilon_eq hp hpu) rfl
     rw [hpair]
     exact ⟨hpg, HasParityDegreeSupport.add_two (HasParityDegreeSupport.mono (by omega) hrg)⟩
@@ -718,21 +728,22 @@ theorem CylinderLiouvilleGreen.olverPair_inv (s : ℕ) :
 /-- DLMF 12.10.11: the polynomials `uₛ(t)` satisfy `(t² - 1) u'_{s+1}(t) - 3(s + 1) t u_{s+1}(t) =
 rₛ(t)`, with `deg u_{s+1} ≤ 3(s + 1)`, and `≤ 3(s + 1) - 2` for `s + 1` even. -/
 @[dlmf 12.10.E11]
-theorem pcfOlverU_spec (s : ℕ) :
-    (X^2-1)*derivative (pcfOlverU (s+1))-C (3*(s+1:ℝ))*X*pcfOlverU (s+1)=pcfOlverR s ∧
-        (pcfOlverU (s+1)).natDegree ≤ if Even (s+1) then 3*(s+1)-2 else 3*(s+1) := by
+theorem parabolicCylinderOlverU_spec (s : ℕ) :
+    (X^2-1)*derivative (parabolicCylinderOlverU (s+1))-C (3*(s+1:ℝ))*X*parabolicCylinderOlverU
+        (s+1)=parabolicCylinderOlverR s ∧
+        (parabolicCylinderOlverU (s+1)).natDegree ≤ if Even (s+1) then 3*(s+1)-2 else 3*(s+1) := by
   obtain ⟨hu, hρ⟩ := CylinderLiouvilleGreen.olverPair_inv s
   obtain ⟨p, hp, -, hpu⟩ :=
       CylinderLiouvilleGreen.olver_step s (CylinderLiouvilleGreen.r_hasParityDegreeSupport hu hρ)
-  rw [pcfOlverU, pcfOlverR, pcfOlverPair]
+  rw [parabolicCylinderOlverU, parabolicCylinderOlverR, parabolicCylinderOlverPair]
   dsimp only
   rw [olver_epsilon_eq hp hpu]
   exact hp
 
 /-- The first Olver pair `(u₁, r₀)`. -/
-theorem pcfOlverPair_one :
-    pcfOlverPair 1 = (X*(X^2-C 6)*C (1/24:ℝ), C (1/8:ℝ)*(C 3*X^2+C 2)) := by
-  simp only [pcfOlverPair]
+theorem parabolicCylinderOlverPair_one :
+    parabolicCylinderOlverPair 1 = (X*(X^2-C 6)*C (1/24:ℝ), C (1/8:ℝ)*(C 3*X^2+C 2)) := by
+  simp only [parabolicCylinderOlverPair]
   have hw : (X^2-1)*derivative (X*(X^2-C 6)*C (1/24:ℝ))-C
       (3*((0:ℕ)+1:ℝ))*X*(X*(X^2-C 6)*C (1/24:ℝ)) =
       C (1/8:ℝ)*(C 3*X^2+C 2)*1 - C (3/2*((0:ℕ)+1:ℝ))*X*0 + C (1/2:ℝ)*(X^2-1)*derivative 0 := by
@@ -758,8 +769,9 @@ theorem olver_epsilon_of {k : ℝ} {N : ℕ} {r w : Polynomial ℝ}
     (hu _ (olver_sub_eq hp.1 hw) ((natDegree_sub_le _ _).trans (max_le hp.2 hwd)))
 
 /-- The second Olver pair `(u₂, r₁)`. -/
-theorem pcfOlverU_two : pcfOlverU 2 = (-C 9*X^4+C 249*X^2+C 145)*C (1/1152:ℝ) := by
-  rw [pcfOlverU, pcfOlverPair.eq_2 1, pcfOlverPair_one]
+theorem parabolicCylinderOlverU_two : parabolicCylinderOlverU 2 = (-C 9*X^4+C 249*X^2+C 145)*C
+    (1/1152:ℝ) := by
+  rw [parabolicCylinderOlverU, parabolicCylinderOlverPair.eq_2 1, parabolicCylinderOlverPair_one]
   dsimp only
   rw [olver_epsilon_of (w := (-C 9*X^4+C 249*X^2+C 145)*C (1/1152:ℝ))]
   · apply Polynomial.funext; intro x
@@ -773,19 +785,24 @@ theorem pcfOlverU_two : pcfOlverU 2 = (-C 9*X^4+C 249*X^2+C 145)*C (1/1152:ℝ) 
 /-- DLMF 12.10.9–12.10.10: `u₀ = 1`, `u₁(t) = t(t² - 6)/24`, `u₂(t) = (-9t⁴ + 249t² + 145)/1152`,
 `v₀ = 1`, `v₁(t) = t(t² + 6)/24`, `v₂(t) = (15t⁴ - 327t² - 143)/1152`. -/
 @[dlmf 12.10.E9, dlmf 12.10.E10]
-theorem pcfOlverUV_initial  :
-    pcfOlverU 0=1 ∧ pcfOlverU 1=X*(X^2-C 6)*C (1/24:ℝ) ∧
-        pcfOlverU 2=(-C 9*X^4+C 249*X^2+C 145)*C (1/1152:ℝ) ∧ pcfOlverV 0=1 ∧
-        pcfOlverV 1=X*(X^2+C 6)*C (1/24:ℝ) ∧
-        pcfOlverV 2=(C 15*X^4-C 327*X^2-C 143)*C (1/1152:ℝ) := by
-  have hU1 : pcfOlverU 1 = X*(X^2-C 6)*C (1/24:ℝ) := by rw [pcfOlverU, pcfOlverPair_one]
-  refine ⟨by simp [pcfOlverU, pcfOlverPair], hU1, pcfOlverU_two, by simp [pcfOlverV], ?_, ?_⟩
-  · rw [show pcfOlverV 1 = pcfOlverU 1 + C (1/2:ℝ)*X*pcfOlverU 0 - (pcfOlverPair 0).2 from rfl, hU1]
-    simp only [pcfOlverU, pcfOlverPair]
+theorem parabolicCylinderOlverUV_initial  :
+    parabolicCylinderOlverU 0=1 ∧ parabolicCylinderOlverU 1=X*(X^2-C 6)*C (1/24:ℝ) ∧
+        parabolicCylinderOlverU 2=(-C 9*X^4+C 249*X^2+C 145)*C (1/1152:ℝ) ∧ parabolicCylinderOlverV
+            0=1 ∧
+        parabolicCylinderOlverV 1=X*(X^2+C 6)*C (1/24:ℝ) ∧
+        parabolicCylinderOlverV 2=(C 15*X^4-C 327*X^2-C 143)*C (1/1152:ℝ) := by
+  have hU1 : parabolicCylinderOlverU 1 = X*(X^2-C 6)*C (1/24:ℝ) :=
+      by rw [parabolicCylinderOlverU, parabolicCylinderOlverPair_one]
+  refine ⟨by simp [parabolicCylinderOlverU, parabolicCylinderOlverPair], hU1,
+    parabolicCylinderOlverU_two, by simp [parabolicCylinderOlverV], ?_, ?_⟩
+  · rw [show parabolicCylinderOlverV 1 = parabolicCylinderOlverU 1 + C
+      (1/2:ℝ)*X*parabolicCylinderOlverU 0 - (parabolicCylinderOlverPair 0).2 from rfl, hU1]
+    simp only [parabolicCylinderOlverU, parabolicCylinderOlverPair]
     apply Polynomial.funext; intro x
     simp; ring
-  · rw [show pcfOlverV 2 = pcfOlverU 2 + C (1/2:ℝ)*X*pcfOlverU 1 - (pcfOlverPair 1).2 from rfl, hU1,
-        pcfOlverU_two, pcfOlverPair_one]
+  · rw [show parabolicCylinderOlverV 2 = parabolicCylinderOlverU 2 + C
+      (1/2:ℝ)*X*parabolicCylinderOlverU 1 - (parabolicCylinderOlverPair 1).2 from rfl, hU1,
+        parabolicCylinderOlverU_two, parabolicCylinderOlverPair_one]
     apply Polynomial.funext; intro x
     simp; ring
 

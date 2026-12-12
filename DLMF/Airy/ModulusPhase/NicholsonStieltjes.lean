@@ -106,7 +106,7 @@ private theorem density_isCompletelyMonotone {a : ℝ} (ha : a ≤ 2) :
   ring
 
 /-- Right continuity of Nicholson’s Laplace transform for a greater than −1. -/
-private theorem nicholsonLaplace_continuousWithinAt_zero {a : ℝ} (ha : -1 < a) :
+private theorem continuousWithinAt_nicholsonLaplace_zero {a : ℝ} (ha : -1 < a) :
     ContinuousWithinAt (nicholsonLaplace a) (Ici 0) 0 := by
   rw [ContinuousWithinAt]
   simp only [nicholsonLaplace]
@@ -142,7 +142,7 @@ theorem nicholsonLaplace_zero : nicholsonLaplace (-(1 / 2)) 0 = Real.sqrt π := 
 /-- The normalized reciprocal modulus is a complete Bernstein function. -/
 theorem isCompleteBernsteinFunction_nicholsonLaplace_inv :
     IsCompleteBernsteinFunction fun v => Real.sqrt π / nicholsonLaplace (-(1 / 2)) v := by
-  have h0 := nicholsonLaplace_continuousWithinAt_zero (by norm_num : -1 < -(1 / 2 : ℝ))
+  have h0 := continuousWithinAt_nicholsonLaplace_zero (by norm_num : -1 < -(1 / 2 : ℝ))
   have hn : nicholsonLaplace (-(1 / 2)) 0 ≠ 0 := by rw [nicholsonLaplace_zero]; positivity
   have hInv := (isCompleteBernsteinFunction_iff_continuousWithinAt_isStieltjesFunction_inv
     (fun v => (nicholsonLaplace (-(1 / 2)) v)⁻¹)).2
@@ -221,9 +221,9 @@ private theorem wG_eq_nicholsonLaplace {v : ℝ} (hv : 0 ≤ v) :
   ring
 
 /-- Right continuity of the weight at zero. -/
-private theorem wG_continuousWithinAt_zero : ContinuousWithinAt wG (Ici 0) 0 := by
-  have h1 := nicholsonLaplace_continuousWithinAt_zero (by norm_num : -1 < -(1 / 2 : ℝ))
-  have h2 := nicholsonLaplace_continuousWithinAt_zero (by norm_num : -1 < (3 / 2 : ℝ))
+private theorem continuousWithinAt_wG_zero : ContinuousWithinAt wG (Ici 0) 0 := by
+  have h1 := continuousWithinAt_nicholsonLaplace_zero (by norm_num : -1 < -(1 / 2 : ℝ))
+  have h2 := continuousWithinAt_nicholsonLaplace_zero (by norm_num : -1 < (3 / 2 : ℝ))
   refine (h1.add ((continuousWithinAt_id.div_const 2).mul h2)).congr
     (fun v hv => wG_eq_nicholsonLaplace hv) (wG_eq_nicholsonLaplace le_rfl)
 
@@ -281,7 +281,7 @@ private theorem integrable_wGFromDensity {v : ℝ} (hv : 0 ≤ v) :
 private theorem wGFromDensity_zero : wGFromDensity 0 = Real.sqrt π := by simp [wGFromDensity]
 
 /-- Right continuity of the Bernstein integral. -/
-private theorem wGFromDensity_continuousWithinAt_zero :
+private theorem continuousWithinAt_wGFromDensity_zero :
     ContinuousWithinAt wGFromDensity (Ici 0) 0 := by
   have hpos : ∀ᶠ v : ℝ in 𝓝[≥] 0, 0 ≤ v := self_mem_nhdsWithin
   have hle : ∀ᶠ v : ℝ in 𝓝[≥] 0, v < 1 :=
@@ -331,7 +331,7 @@ private theorem wG_eq_integral_density {v : ℝ} (hv : 0 ≤ v) : wG v = wGFromD
   have hc : ContinuousOn g (Ici 0) := by
     intro t ht
     rcases (show 0 ≤ t from ht).eq_or_lt with rfl | ht
-    · exact wG_continuousWithinAt_zero.sub wGFromDensity_continuousWithinAt_zero
+    · exact continuousWithinAt_wG_zero.sub continuousWithinAt_wGFromDensity_zero
     · exact ((hasDerivAt_wG ht).sub (hasDerivAt_wGFromDensity ht)).continuousAt.continuousWithinAt
   have hd {t : ℝ} (ht : t ∈ interior (Ici 0)) : HasDerivAt g 0 t := by
     rw [interior_Ici] at ht
@@ -408,7 +408,7 @@ private theorem isCompleteBernsteinFunction_wG : IsCompleteBernsteinFunction wG 
   rcases hv.eq_or_lt with rfl | hv
   · have hG0 := hG.isBernsteinFunction.continuousOn.continuousWithinAt
       (mem_Ici.mpr (le_rfl : (0 : ℝ) ≤ 0))
-    exact tendsto_nhds_unique (continuousWithinAt_Ioi_iff_Ici.mpr wG_continuousWithinAt_zero)
+    exact tendsto_nhds_unique (continuousWithinAt_Ioi_iff_Ici.mpr continuousWithinAt_wG_zero)
       ((continuousWithinAt_Ioi_iff_Ici.mpr hG0).congr'
         (eventuallyEq_of_mem self_mem_nhdsWithin hGeq'))
   · exact (hGeq' hv).symm

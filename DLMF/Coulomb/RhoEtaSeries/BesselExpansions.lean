@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Coulomb.RhoEtaSeries.PowerSeries
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 import Mathlib.Analysis.Calculus.IteratedDeriv.Analytic
 import DLMF.Coulomb.Irregular
 import DLMF.Coulomb.Basic.Properties
@@ -550,7 +551,7 @@ private lemma inv_factorial_succ_mul (i : ℕ) : ((i : ℝ) + 1) * ((i + 1)! : �
   field_simp
 
 /-- An auxiliary identity for `besselShiftConv_add_two`. -/
-private lemma besselShiftConv_aux (ℓ : ℕ) (η : ℝ) (n : ℕ) :
+private lemma besselShiftConv_mul_index_eq (ℓ : ℕ) (η : ℝ) (n : ℕ) :
     ∑ x ∈ antidiagonal n, (x.1 : ℝ) * (x.1 ! : ℝ)⁻¹ * besselShiftCoeff ℓ η x.2 =
       ∑ x ∈ antidiagonal n, (x.1 ! : ℝ)⁻¹ *
         (if x.2 = 0 then 0 else besselShiftCoeff ℓ η (x.2 - 1)) := by
@@ -608,7 +609,7 @@ private lemma besselShiftConv_add_two (ℓ : ℕ) {η : ℝ} (hη : η ≠ 0) (n
       rw [eq_sub_iff_add_eq, ← Nat.cast_add, add_comm, hx]
     rw [hx']
     ring
-  rw [besselShiftConv_aux, sub_self, add_zero] at h4
+  rw [besselShiftConv_mul_index_eq, sub_self, add_zero] at h4
   linear_combination 4 * η ^ 2 * h1 + 4 * η ^ 2 * h2 + h3 + h4
 
 /-- `A_n = (2η)^n (2ℓ+1)!/(n+2ℓ+1)! E_n` (DLMF 33.6.3 against 33.9.5). -/

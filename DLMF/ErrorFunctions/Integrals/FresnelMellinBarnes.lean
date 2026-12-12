@@ -31,13 +31,14 @@ The kernels and Mellin–Barnes integrals of the Fresnel functions.
 
 ## Main definitions
 
-* `FresnelMellinBarnes.auxFunction`: the Fresnel auxiliary functions `f` and `g` on the real line.
+* `FresnelMellinBarnes.auxiliaryFunction`: the Fresnel auxiliary functions `f` and `g` on the real
+  line.
 * `FresnelMellinBarnes.integrand`, `FresnelMellinBarnes.gammaProduct`: the Mellin–Barnes integrand
   of DLMF 7.7.13–7.7.14 and its Gamma product.
 
 ## Main results
 
-* `FresnelMellinBarnes.mellin_auxFunction`: the Mellin transforms of the Fresnel auxiliary
+* `FresnelMellinBarnes.mellin_auxiliaryFunction`: the Mellin transforms of the Fresnel auxiliary
   functions.
 
 -/
@@ -101,7 +102,7 @@ theorem FresnelMellinBarnes.integrableOn_rpow_div {q : ℝ} (h0 : -1 < q) (h1 : 
 
 /-- The Fresnel auxiliary functions `f` (`aux = false`) and `g` (`aux = true`). -/
 @[expose]
-def FresnelMellinBarnes.auxFunction (aux : Bool) (z : ℂ) : ℂ := if aux then
+def FresnelMellinBarnes.auxiliaryFunction (aux : Bool) (z : ℂ) : ℂ := if aux then
     fresnelAuxiliaryGComplex z else
     fresnelAuxiliaryFComplex z
 
@@ -159,12 +160,12 @@ theorem FresnelMellinBarnes.integrable_kernel {k : ℕ} (hk : k ≤ 1) {w : ℂ}
 /-- For `x > 0`, `x^{w-1}` times the auxiliary Fresnel function (`f` or `g`) is the `t`-integral of
 the Mellin–Barnes kernel, by DLMF 7.7.10–7.7.11. -/
 theorem FresnelMellinBarnes.pointwise (aux : Bool) (w : ℂ) {x : ℝ} (hx : 0 < x) :
-    (x : ℂ) ^ (w - 1) • FresnelMellinBarnes.auxFunction aux x = 1 / (π * Real.sqrt 2) *
+    (x : ℂ) ^ (w - 1) • FresnelMellinBarnes.auxiliaryFunction aux x = 1 / (π * Real.sqrt 2) *
       ∫ t : ℝ in Ioi 0, FresnelMellinBarnes.kernel (if aux then 1 else 0) w (t, x) := by
   have harg : |arg (x : ℂ)| ≤ π / 4 := by
     rw [arg_ofReal_of_nonneg hx.le, abs_zero]; positivity
-  have h := ErrorFunctionIntegrals.fresnelAux_laplace aux harg
-  rw [smul_eq_mul, FresnelMellinBarnes.auxFunction, h]
+  have h := ErrorFunctionIntegrals.fresnelAuxiliary_laplace aux harg
+  rw [smul_eq_mul, FresnelMellinBarnes.auxiliaryFunction, h]
   rw [← mul_assoc, mul_comm ((x : ℂ) ^ (w - 1)), mul_assoc, ← integral_const_mul]
   congr 1
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
@@ -195,10 +196,10 @@ theorem FresnelMellinBarnes.inner (k : ℕ) {w : ℂ} (hw : 0 < w.re) {t : ℝ} 
 
 /-- The Mellin transform of the auxiliary Fresnel function `f` (or `g`) at `w`, for
 `0 < Re w < 2k + 1` (`k = 0` for `f`, `1` for `g`), in closed form through Gamma functions. -/
-theorem FresnelMellinBarnes.mellin_auxFunction (aux : Bool) {w : ℂ} (hw : 0 < w.re)
+theorem FresnelMellinBarnes.mellin_auxiliaryFunction (aux : Bool) {w : ℂ} (hw : 0 < w.re)
     (hw1 : w.re < 2 * ((if aux then 1 else 0 : ℕ) : ℝ) + 1) :
-    MellinConvergent (fun x : ℝ => FresnelMellinBarnes.auxFunction aux x) w ∧
-      mellin (fun x : ℝ => FresnelMellinBarnes.auxFunction aux x) w = 1 / (π * Real.sqrt 2) *
+    MellinConvergent (fun x : ℝ => FresnelMellinBarnes.auxiliaryFunction aux x) w ∧
+      mellin (fun x : ℝ => FresnelMellinBarnes.auxiliaryFunction aux x) w = 1 / (π * Real.sqrt 2) *
         (((2 / π : ℝ) : ℂ) ^ (w / 2) * Gamma (w / 2) / 2 *
           (Gamma (((if aux then 1 else 0 : ℕ) : ℂ) / 2 + 1 / 4 - w / 4) *
             Gamma (1 - (((if aux then 1 else 0 : ℕ) : ℂ) / 2 + 1 / 4 - w / 4)) / 2)) := by
@@ -289,8 +290,8 @@ theorem FresnelMellinBarnes.integrable_gammaProduct {b c : ℝ} (hc : 0 < c) (hc
 
 /-- The auxiliary function in the Mellin variable `X = (π x²/4)²`. -/
 @[expose]
-def FresnelMellinBarnes.auxMellin (aux : Bool) : ℝ → ℂ :=
-  fun X => FresnelMellinBarnes.auxFunction aux (((2 / Real.sqrt π * X ^ (1 / 4 : ℝ) : ℝ)) : ℂ)
+def FresnelMellinBarnes.rescaledAuxiliaryFunction (aux : Bool) : ℝ → ℂ :=
+  fun X => FresnelMellinBarnes.auxiliaryFunction aux (((2 / Real.sqrt π * X ^ (1 / 4 : ℝ) : ℝ)) : ℂ)
 
 /-- `(2π)^{3/2} = 2π √2 √π`. -/
 theorem FresnelMellinBarnes.two_pi_cpow :
@@ -304,20 +305,20 @@ theorem FresnelMellinBarnes.two_pi_cpow :
 
 /-- The Mellin transform of the rescaled auxiliary Fresnel function at `s`, for
 `0 < Re s < k/2 + 1/4`, is `(2π)^{-3/2}` times the Gamma product. -/
-theorem FresnelMellinBarnes.mellin_auxMellin (aux : Bool) {s : ℂ} (hs : 0 < s.re)
+theorem FresnelMellinBarnes.mellin_rescaledAuxiliaryFunction (aux : Bool) {s : ℂ} (hs : 0 < s.re)
     (hs1 : s.re < ((if aux then 1 else 0 : ℕ) : ℝ) / 2 + 1 / 4) :
-    MellinConvergent (FresnelMellinBarnes.auxMellin aux) s ∧
-      mellin (FresnelMellinBarnes.auxMellin aux) s = ((2 * π : ℂ) ^ (3 / 2 : ℂ))⁻¹ *
+    MellinConvergent (FresnelMellinBarnes.rescaledAuxiliaryFunction aux) s ∧
+      mellin (FresnelMellinBarnes.rescaledAuxiliaryFunction aux) s = ((2 * π : ℂ) ^ (3 / 2 : ℂ))⁻¹ *
         FresnelMellinBarnes.gammaProduct (3 / 4 - ((if aux then 1 else 0 : ℕ) : ℝ) / 2) s := by
   set k : ℕ := if aux then 1 else 0 with hkdef
-  set f : ℝ → ℂ := fun x => FresnelMellinBarnes.auxFunction aux x with hf
+  set f : ℝ → ℂ := fun x => FresnelMellinBarnes.auxiliaryFunction aux x with hf
   set F : ℝ → ℂ := fun u => f (2 / Real.sqrt π * u) with hF
-  have hgF : FresnelMellinBarnes.auxMellin aux = fun X => F (X ^ (1 / 4 : ℝ)) := rfl
+  have hgF : FresnelMellinBarnes.rescaledAuxiliaryFunction aux = fun X => F (X ^ (1 / 4 : ℝ)) := rfl
   set w : ℂ := s / ((1 / 4 : ℝ) : ℂ) with hw
   have hw4 : w = 4 * s := by rw [hw]; push_cast; field_simp
   have hwre : 0 < w.re := by rw [hw4]; simp; linarith
   have hwre1 : w.re < 2 * (k : ℝ) + 1 := by rw [hw4]; simp; linarith
-  obtain ⟨hconv, hval⟩ := FresnelMellinBarnes.mellin_auxFunction aux hwre hwre1
+  obtain ⟨hconv, hval⟩ := FresnelMellinBarnes.mellin_auxiliaryFunction aux hwre hwre1
   have hsq : (0 : ℝ) < 2 / Real.sqrt π := by positivity
   refine ⟨?_, ?_⟩
   · rw [hgF, MellinConvergent.comp_rpow (by norm_num), ← hw]
@@ -363,12 +364,12 @@ theorem FresnelMellinBarnes.mellin_auxMellin (aux : Bool) {s : ℂ} (hs : 0 < s.
   ring
 
 /-- Differentiability of the indicated parameterized function:
-`Differentiable ℂ (FresnelMellinBarnes.auxFunction aux)`. -/
-lemma FresnelMellinBarnes.differentiable_auxFunction (aux : Bool) : Differentiable ℂ
-    (FresnelMellinBarnes.auxFunction aux) := by
-  unfold FresnelMellinBarnes.auxFunction; cases aux
-  · exact fresnelAuxiliaryFComplex_entire
-  · exact fresnelAuxiliaryGComplex_entire
+`Differentiable ℂ (FresnelMellinBarnes.auxiliaryFunction aux)`. -/
+lemma FresnelMellinBarnes.differentiable_auxiliaryFunction (aux : Bool) : Differentiable ℂ
+    (FresnelMellinBarnes.auxiliaryFunction aux) := by
+  unfold FresnelMellinBarnes.auxiliaryFunction; cases aux
+  · exact differentiable_fresnelAuxiliaryFComplex
+  · exact differentiable_fresnelAuxiliaryGComplex
 
 /-- The Mellin–Barnes integrand of DLMF 7.7.13–14. -/
 @[expose]
@@ -382,7 +383,7 @@ theorem FresnelMellinBarnes.integral_integrand_real (aux : Bool) {c : ℝ} (hc :
     (hc1 : c < ((if aux then 1 else 0 : ℕ) : ℝ) / 2 + 1 / 4) {x : ℝ} (hx : 0 < x) :
     Integrable (FresnelMellinBarnes.integrand (3 / 4 - ((if aux then 1 else 0 : ℕ) : ℝ) / 2) c x) ∧
       ∫ y : ℝ, FresnelMellinBarnes.integrand (3 / 4 - ((if aux then 1 else 0 : ℕ) : ℝ) / 2) c x y =
-        2 * π * (2 * π : ℂ) ^ (3 / 2 : ℂ) * FresnelMellinBarnes.auxFunction aux x := by
+        2 * π * (2 * π : ℂ) ^ (3 / 2 : ℂ) * FresnelMellinBarnes.auxiliaryFunction aux x := by
   set k : ℕ := if aux then 1 else 0 with hkdef
   set b : ℝ := 3 / 4 - (k : ℝ) / 2 with hb
   have hk : (k : ℝ) ≤ 1 := by simp only [k]; split_ifs <;> norm_num
@@ -392,8 +393,9 @@ theorem FresnelMellinBarnes.integral_integrand_real (aux : Bool) {c : ℝ} (hc :
   set X : ℝ := (π * x ^ 2 / 4) ^ 2 with hX
   have hX0 : 0 < X := by positivity
   -- the point `X` corresponds to `x`
-  have hgX : FresnelMellinBarnes.auxMellin aux X = FresnelMellinBarnes.auxFunction aux x := by
-    unfold FresnelMellinBarnes.auxMellin
+  have hgX : FresnelMellinBarnes.rescaledAuxiliaryFunction aux X =
+      FresnelMellinBarnes.auxiliaryFunction aux x := by
+    unfold FresnelMellinBarnes.rescaledAuxiliaryFunction
     congr 2
     have h1 : X ^ (1 / 4 : ℝ) = Real.sqrt π * x / 2 := by
       rw [hX, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
@@ -417,26 +419,32 @@ theorem FresnelMellinBarnes.integral_integrand_real (aux : Bool) {c : ℝ} (hc :
       show (16 : ℂ) = ((16 : ℝ) : ℂ) by norm_num, ← ofReal_log (by norm_num)]
     congr 1; push_cast; ring
   -- Mellin inversion
-  have hconv := (FresnelMellinBarnes.mellin_auxMellin aux (s := (c : ℂ)) (by simpa using hc)
+  have hconv := (FresnelMellinBarnes.mellin_rescaledAuxiliaryFunction aux (s := (c : ℂ))
+      (by simpa using hc)
       (by have h := hc1; rw [hkdef] at h; simpa using h)).1
-  have hmel : ∀ y : ℝ, mellin (FresnelMellinBarnes.auxMellin aux) ((c : ℂ) + y * I) =
+  have hmel : ∀ y : ℝ, mellin (FresnelMellinBarnes.rescaledAuxiliaryFunction aux) ((c : ℂ) + y * I)
+      =
       ((2 * π : ℂ) ^ (3 / 2 : ℂ))⁻¹ * FresnelMellinBarnes.gammaProduct b (c + y * I) := fun y =>
-    (FresnelMellinBarnes.mellin_auxMellin aux (s := (c : ℂ) + y * I) (by simpa using hc)
+    (FresnelMellinBarnes.mellin_rescaledAuxiliaryFunction aux (s := (c : ℂ) + y * I)
+        (by simpa using hc)
         (by have h := hc1; rw [hkdef] at h; simpa using h)).2
   have hGint := FresnelMellinBarnes.integrable_gammaProduct hc hcb hcb1
-  have hvert : VerticalIntegrable (mellin (FresnelMellinBarnes.auxMellin aux)) c := by
+  have hvert : VerticalIntegrable (mellin (FresnelMellinBarnes.rescaledAuxiliaryFunction aux)) c :=
+      by
     unfold VerticalIntegrable
     simp_rw [hmel]
     exact hGint.const_mul _
-  have hcont : ContinuousAt (FresnelMellinBarnes.auxMellin aux) X := by
-    unfold FresnelMellinBarnes.auxMellin
-    refine (FresnelMellinBarnes.differentiable_auxFunction aux).continuous.continuousAt.comp ?_
+  have hcont : ContinuousAt (FresnelMellinBarnes.rescaledAuxiliaryFunction aux) X := by
+    unfold FresnelMellinBarnes.rescaledAuxiliaryFunction
+    refine (FresnelMellinBarnes.differentiable_auxiliaryFunction aux).continuous.continuousAt.comp
+        ?_
     refine continuous_ofReal.continuousAt.comp ?_
     exact (Real.continuousAt_rpow_const _ _ (Or.inl hX0.ne')).const_mul _
-  have hinv := mellinInv_mellin_eq c (FresnelMellinBarnes.auxMellin aux) hX0 hconv hvert hcont
+  have hinv := mellinInv_mellin_eq c (FresnelMellinBarnes.rescaledAuxiliaryFunction aux) hX0 hconv
+      hvert hcont
   rw [mellinInv, hgX] at hinv
   have hEeq : ∀ y : ℝ, (X : ℂ) ^ (-((c : ℂ) + y * I)) •
-      mellin (FresnelMellinBarnes.auxMellin aux) ((c : ℂ) + y * I) =
+      mellin (FresnelMellinBarnes.rescaledAuxiliaryFunction aux) ((c : ℂ) + y * I) =
       ((2 * π : ℂ) ^ (3 / 2 : ℂ))⁻¹ * FresnelMellinBarnes.integrand b c x y := by
     intro y; rw [hmel, smul_eq_mul, hpow, FresnelMellinBarnes.integrand]; ring
   simp_rw [hEeq] at hinv

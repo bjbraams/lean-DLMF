@@ -34,7 +34,7 @@ coefficient definitions and the recursion live in `DLMF.ParabolicCylinder.Unifor
 ## Main results
 
 * `CylinderLiouvilleGreen.core`: the uniform estimate for each truncation order.
-* `pcf_negative_parameter_uniform_U`: DLMF 12.10.3 with the normalizer
+* `parabolicCylinder_negative_parameter_uniform_U`: DLMF 12.10.3 with the normalizer
   `g(μ) ∼ h(μ)/∑ c_s μ^{-2s}`.
 
 DLMF 12.10.14 (`IsCylinderGNormalizer`) additionally requires the identity
@@ -94,8 +94,9 @@ theorem CylinderLiouvilleGreen.tail_V {c : ℝ} (hc : 1 < c) : ∃ K, 0 ≤ K �
 theorem CylinderLiouvilleGreen.integrableOn_coeffDeriv (n : ℕ) {c : ℝ} (hc : 1 < c) :
     IntegrableOn (fun t => |CylinderLiouvilleGreen.coeffDeriv n t|) (Ioi c) := by
   rcases n with _ | m
-  · simp [CylinderLiouvilleGreen.coeffDeriv, pcfOlverPair]
-  · have := CylinderLiouvilleGreen.integrableOn_poly_rpow (pcfOlverPair (m+1)).2 (d := 3*m+2)
+  · simp [CylinderLiouvilleGreen.coeffDeriv, parabolicCylinderOlverPair]
+  · have := CylinderLiouvilleGreen.integrableOn_poly_rpow (parabolicCylinderOlverPair (m+1)).2 (d :=
+      3*m+2)
       (CylinderLiouvilleGreen.natDegree_olverPair_snd m) (e := (3*((m+1:ℕ):ℝ)+2)/2) (by positivity)
       (by push_cast; linarith) hc
     simpa [CylinderLiouvilleGreen.coeffDeriv] using this
@@ -105,8 +106,10 @@ theorem CylinderLiouvilleGreen.tail_coeffDeriv (n : ℕ) {c : ℝ} (hc : 1 < c) 
     K ∧ ∀ x, c ≤ x →
     ∫ t in Ioi x, |CylinderLiouvilleGreen.coeffDeriv n t| ≤ K * x ^ (-2:ℝ) := by
   rcases n with _ | m
-  · exact ⟨0, le_rfl, fun x _ => by simp [CylinderLiouvilleGreen.coeffDeriv, pcfOlverPair]⟩
-  · obtain ⟨K, hK, hb⟩ := CylinderLiouvilleGreen.tail_poly_rpow (pcfOlverPair (m+1)).2 (d := 3*m+2)
+  · exact ⟨0, le_rfl, fun x _ =>
+      by simp [CylinderLiouvilleGreen.coeffDeriv, parabolicCylinderOlverPair]⟩
+  · obtain ⟨K, hK, hb⟩ := CylinderLiouvilleGreen.tail_poly_rpow (parabolicCylinderOlverPair (m+1)).2
+      (d := 3*m+2)
       (CylinderLiouvilleGreen.natDegree_olverPair_snd m) (e := (3*((m+1:ℕ):ℝ)+2)/2) (by positivity)
       (by push_cast; linarith) hc
     refine ⟨K, hK, fun x hx => ?_⟩
@@ -118,7 +121,7 @@ theorem CylinderLiouvilleGreen.tail_coeffDeriv (n : ℕ) {c : ℝ} (hc : 1 < c) 
 theorem CylinderLiouvilleGreen.bound_coeff (s : ℕ) {c : ℝ} (hc : 1 < c) : ∃ K, 0 ≤ K ∧ ∀ t, c ≤ t →
     |CylinderLiouvilleGreen.coeff s t| ≤ K := by
   obtain ⟨K, hK, hb⟩ :=
-      CylinderLiouvilleGreen.poly_rpow_bound (pcfOlverU s)
+      CylinderLiouvilleGreen.poly_rpow_bound (parabolicCylinderOlverU s)
       (CylinderLiouvilleGreen.natDegree_olverU s)
     (e := 3*s/2) (by positivity) hc
   refine ⟨K, hK, fun t ht => ?_⟩
@@ -129,11 +132,11 @@ theorem CylinderLiouvilleGreen.bound_coeff (s : ℕ) {c : ℝ} (hc : 1 < c) : �
 /-- `A_0 = 1`. -/
 theorem CylinderLiouvilleGreen.coeff_zero_eq_one (t : ℝ) :
     CylinderLiouvilleGreen.coeff 0 t = 1 := by
-  simp [CylinderLiouvilleGreen.coeff, pcfOlverU, pcfOlverPair]
+  simp [CylinderLiouvilleGreen.coeff, parabolicCylinderOlverU, parabolicCylinderOlverPair]
 
 /-- `c_0 = 1`. -/
 theorem CylinderLiouvilleGreen.limitCoeff_zero : CylinderLiouvilleGreen.limitCoeff 0 = 1 := by
-  simp [CylinderLiouvilleGreen.limitCoeff, pcfOlverU, pcfOlverPair]
+  simp [CylinderLiouvilleGreen.limitCoeff, parabolicCylinderOlverU, parabolicCylinderOlverPair]
 
 /-- `|c_s| ≤ K` whenever `|A_s| ≤ K` near infinity. -/
 theorem CylinderLiouvilleGreen.abs_limitCoeff_le {s : ℕ} {c K : ℝ}
@@ -142,9 +145,9 @@ theorem CylinderLiouvilleGreen.abs_limitCoeff_le {s : ℕ} {c K : ℝ}
   le_of_tendsto (CylinderLiouvilleGreen.tendsto_coeff s).abs (eventually_atTop.2 ⟨c, hb⟩)
 
 /-- `ξ` is monotone on `(1, ∞)`. -/
-theorem CylinderLiouvilleGreen.xi_mono {x t : ℝ} (hx : 1 < x) (hxt : x ≤ t) : pcfXi x
-    ≤ pcfXi t := by
-  have hm : MonotoneOn pcfXi (Ioi 1) := by
+theorem CylinderLiouvilleGreen.xi_mono {x t : ℝ} (hx : 1 < x) (hxt : x ≤ t) : parabolicCylinderXi x
+    ≤ parabolicCylinderXi t := by
+  have hm : MonotoneOn parabolicCylinderXi (Ioi 1) := by
     refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun t => Real.sqrt (t^2-1))
       (convex_Ioi 1) (fun t ht =>
           (CylinderLiouvilleGreen.hasDerivAt_xi ht).continuousAt.continuousWithinAt)
@@ -231,16 +234,17 @@ private theorem CylinderLiouvilleGreen.exists_lg_expansion {u c I V0 : ℝ} (hu1
       CylinderLiouvilleGreen.amplitudeDeriv2 t -
         (fun _ => (0:ℝ)) t * CylinderLiouvilleGreen.amplitude t ^ 2| ≤ V0) :
     ∃ ε w' : ℝ → ℝ, (∀ t, 1 < t →
-      HasDerivAt (fun y => CylinderLiouvilleGreen.amplitude y * Real.exp (-(u * pcfXi y)) *
+      HasDerivAt (fun y => CylinderLiouvilleGreen.amplitude y * Real.exp (-(u * parabolicCylinderXi
+          y)) *
         (CylinderLiouvilleGreen.coeffSum N u y + ε y)) (w' t) t ∧
       HasDerivAt w' (u ^ 2 * (CylinderLiouvilleGreen.amplitude t ^ 4)⁻¹ *
-        (CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) *
+        (CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * parabolicCylinderXi t)) *
           (CylinderLiouvilleGreen.coeffSum N u t + ε t))) t) ∧
       ∀ t, c ≤ t → |ε t| ≤ I * Real.exp (V0 / 2) * t ^ (-2:ℝ) / u ^ N := by
   have hu0 : 0 < u := by linarith
   obtain ⟨ε, ε', w', H⟩ := LiouvilleGreen.exists_solution_expansion_exp (a := 1) hu0
     (A := CylinderLiouvilleGreen.amplitude) (A' := CylinderLiouvilleGreen.amplitudeDeriv)
-        (A'' := CylinderLiouvilleGreen.amplitudeDeriv2) (ξ := pcfXi) (g := fun _ => 0)
+        (A'' := CylinderLiouvilleGreen.amplitudeDeriv2) (ξ := parabolicCylinderXi) (g := fun _ => 0)
     (fun x hx => (CylinderLiouvilleGreen.amplitude_pos hx).ne')
         (fun x hx => CylinderLiouvilleGreen.hasDerivAt_amplitude hx)
     (fun x hx => CylinderLiouvilleGreen.hasDerivAt_amplitudeDeriv hx)
@@ -254,7 +258,7 @@ private theorem CylinderLiouvilleGreen.exists_lg_expansion {u c I V0 : ℝ} (hu1
     (fun s _ x hx => (CylinderLiouvilleGreen.hasDerivAt_coeff s hx).const_mul _)
     (fun s _ x hx => (CylinderLiouvilleGreen.hasDerivAt_coeffDeriv s hx).const_mul _)
     (fun s _ => continuousOn_const.mul (CylinderLiouvilleGreen.continuousOn_coeffDeriv2 s))
-    (fun x _ => by simp [CylinderLiouvilleGreen.coeffDeriv, pcfOlverPair])
+    (fun x _ => by simp [CylinderLiouvilleGreen.coeffDeriv, parabolicCylinderOlverPair])
     (fun s _ x hx => by
       have := CylinderLiouvilleGreen.recursion s hx
       simp only [zero_mul, sub_zero]
@@ -313,26 +317,28 @@ private theorem CylinderLiouvilleGreen.mul_div_sub_eq {U κ L S h s e : ℂ}
 private theorem CylinderLiouvilleGreen.exists_U_eq_mul {μ u c : ℝ} (hμ0 : 0 < μ)
     (hu : u = μ ^ 2) (hc : 1 < c) {N : ℕ} {ε w' : ℝ → ℝ}
     (H : ∀ t, 1 < t →
-      HasDerivAt (fun y => CylinderLiouvilleGreen.amplitude y * Real.exp (-(u * pcfXi y)) *
+      HasDerivAt (fun y => CylinderLiouvilleGreen.amplitude y * Real.exp (-(u * parabolicCylinderXi
+          y)) *
         (CylinderLiouvilleGreen.coeffSum N u y + ε y)) (w' t) t ∧
       HasDerivAt w' (u ^ 2 * (CylinderLiouvilleGreen.amplitude t ^ 4)⁻¹ *
-        (CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) *
+        (CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * parabolicCylinderXi t)) *
           (CylinderLiouvilleGreen.coeffSum N u t + ε t))) t)
     (hsum : ∀ t, c ≤ t → |CylinderLiouvilleGreen.coeffSum N u t + ε t - 1| ≤ 1/2)
     (hεl : Tendsto ε atTop (𝓝 0)) (hS0 : CylinderLiouvilleGreen.limitCoeffSum N u ≠ 0) :
     ∃ κ : ℂ, (∀ t, c < t → parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) =
-      κ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) *
+      κ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * parabolicCylinderXi t)) *
         (CylinderLiouvilleGreen.coeffSum N u t + ε t) : ℝ) : ℂ)) ∧
-      κ * CylinderLiouvilleGreen.limitCoeffSum N u = pcfH μ := by
+      κ * CylinderLiouvilleGreen.limitCoeffSum N u = parabolicCylinderH μ := by
   have hu0 : 0 < u := by rw [hu]; positivity
   have hpos : ∀ t, c ≤ t → 1/2 ≤ CylinderLiouvilleGreen.coeffSum N u t + ε t := fun t ht => by
     have := abs_le.1 (hsum t ht); linarith [this.1]
-  set W : ℝ → ℝ := fun t => CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) *
+  set W : ℝ → ℝ := fun t => CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * parabolicCylinderXi
+      t)) *
       (CylinderLiouvilleGreen.coeffSum N u t + ε t)
     with hWdef
   set q : ℝ → ℝ := fun t => u^2 * (CylinderLiouvilleGreen.amplitude t ^ 4)⁻¹ with hq
   have hAe : ∀ t, 1 < t → 0 < CylinderLiouvilleGreen.amplitude t *
-      Real.exp (-(u * pcfXi t)) := fun t ht =>
+      Real.exp (-(u * parabolicCylinderXi t)) := fun t ht =>
     mul_pos (CylinderLiouvilleGreen.amplitude_pos ht) (Real.exp_pos _)
   -- `W → 0`
   have hWl : Tendsto W atTop (𝓝 0) := LiouvilleGreen.tendsto_mul_of_abs_sub_one_le
@@ -353,7 +359,7 @@ private theorem CylinderLiouvilleGreen.exists_U_eq_mul {μ u c : ℝ} (hμ0 : 0 
   have hUl := CylinderLiouvilleGreen.tendsto_U_div hμ0
   have hS0' : (CylinderLiouvilleGreen.limitCoeffSum N u : ℂ) ≠ 0 := by exact_mod_cast hS0
   have hl : Tendsto (fun t : ℝ => parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) / (W t : ℂ)) atTop
-      (𝓝 (pcfH μ / CylinderLiouvilleGreen.limitCoeffSum N u)) := by
+      (𝓝 (parabolicCylinderH μ / CylinderLiouvilleGreen.limitCoeffSum N u)) := by
     refine (hUl.div hsl hS0').congr' ?_
     filter_upwards [eventually_gt_atTop 1] with t ht
     simp only [Pi.div_apply, hWdef, hu]
@@ -375,11 +381,12 @@ private theorem CylinderLiouvilleGreen.exists_U_eq_mul {μ u c : ℝ} (hμ0 : 0 
     (fun t ht => (H t (lt_trans hc ht)).2)
     (fun t ht => (mul_pos (hAe t (lt_trans hc ht)) (by linarith [hpos t ht.le])).ne') hWl hl
   -- the constant
-  have hκS : κ * CylinderLiouvilleGreen.limitCoeffSum N u = pcfH μ := by
+  have hκS : κ * CylinderLiouvilleGreen.limitCoeffSum N u = parabolicCylinderH μ := by
     refine tendsto_nhds_unique ((hsl.const_mul κ).congr' ?_) hUl
     filter_upwards [eventually_gt_atTop c] with t ht
     have ht1 : 1 < t := lt_trans hc ht
-    have hne : ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) : ℝ) : ℂ) ≠ 0 := by
+    have hne : ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * parabolicCylinderXi t)) : ℝ) :
+        ℂ) ≠ 0 := by
       exact_mod_cast (hAe t ht1).ne'
     rw [hκ t ht]
     have hA0 : (CylinderLiouvilleGreen.amplitude t : ℂ) ≠ 0 := by
@@ -396,7 +403,8 @@ theorem CylinderLiouvilleGreen.core {δ : ℝ} (hδ : 0 < δ) {N : ℕ} (hN : 1 
     ∀ μ, μ₀ ≤ μ → |CylinderLiouvilleGreen.limitCoeffSum N (μ^2) - 1| ≤ 1/2 ∧ ∀ t, 1 + δ ≤ t →
       ‖parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) *
           (CylinderLiouvilleGreen.limitCoeffSum N (μ^2) : ℂ) /
-        (pcfH μ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ)) -
+        (parabolicCylinderH μ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 *
+            parabolicCylinderXi t)) : ℝ) : ℂ)) -
           (CylinderLiouvilleGreen.coeffSum N (μ^2) t : ℂ)‖ ≤ C /
               (μ^2)^N ∧ |CylinderLiouvilleGreen.coeffSum N (μ^2) t| ≤ 3/2 := by
   set c : ℝ := 1 + δ/2 with hcdef
@@ -437,17 +445,20 @@ theorem CylinderLiouvilleGreen.core {δ : ℝ} (hδ : 0 < δ) {N : ℕ} (hN : 1 
   have hS0' : (CylinderLiouvilleGreen.limitCoeffSum N u : ℂ) ≠ 0 := by exact_mod_cast hS0
   obtain ⟨κ, hκ, hκS⟩ := CylinderLiouvilleGreen.exists_U_eq_mul hμ0 hu hc H hsum
     (CylinderLiouvilleGreen.tendsto_of_abs_le_rpow hεb) hS0
-  have hh0 : pcfH μ ≠ 0 := by rw [CylinderLiouvilleGreen.pcfH_eq hμ0];
-                              exact_mod_cast (CylinderLiouvilleGreen.normalizer_pos hμ0).ne'
+  have hh0 : parabolicCylinderH μ ≠ 0 := by
+    rw [CylinderLiouvilleGreen.parabolicCylinderH_eq hμ0]
+    exact_mod_cast (CylinderLiouvilleGreen.normalizer_pos hμ0).ne'
   intro t ht
   have htc : c < t := by linarith
   have ht1 : 1 < t := lt_trans hc htc
-  have hne : ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) : ℝ) : ℂ) ≠ 0 := by
+  have hne : ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * parabolicCylinderXi t)) : ℝ) :
+      ℂ) ≠ 0 := by
     exact_mod_cast (mul_pos (CylinderLiouvilleGreen.amplitude_pos ht1) (Real.exp_pos _)).ne'
   refine ⟨?_, ?_⟩
   · have heq : parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) *
         (CylinderLiouvilleGreen.limitCoeffSum N u : ℂ) /
-        (pcfH μ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u * pcfXi t)) : ℝ) : ℂ)) -
+        (parabolicCylinderH μ * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(u *
+            parabolicCylinderXi t)) : ℝ) : ℂ)) -
             (CylinderLiouvilleGreen.coeffSum N u t : ℂ) =
         (ε t : ℂ) := by
       refine CylinderLiouvilleGreen.mul_div_sub_eq ?_ hκS hh0 hne hS0'
@@ -464,16 +475,17 @@ theorem CylinderLiouvilleGreen.core {δ : ℝ} (hδ : 0 < δ) {N : ℕ} (hN : 1 
 
 /-- Eventual statements for the uniform filter. -/
 theorem CylinderLiouvilleGreen.eventually_uniform {S : Set ℝ} {P : ℝ × ℝ → Prop} (μ₀ : ℝ)
-    (h : ∀ μ, μ₀ ≤ μ → ∀ t ∈ S, P (μ, t)) : ∀ᶠ p in pcfUniformFilter S, P p := by
-  unfold pcfUniformFilter
+    (h : ∀ μ, μ₀ ≤ μ → ∀ t ∈ S, P (μ, t)) : ∀ᶠ p in parabolicCylinderUniformFilter S, P p := by
+  unfold parabolicCylinderUniformFilter
   rw [eventually_inf_principal]
   filter_upwards [(eventually_ge_atTop μ₀).comap Prod.fst] with p hp hpS
   exact h p.1 hp p.2 hpS
 
 /-- The complex denominator of DLMF 12.10.3 is real. -/
 theorem CylinderLiouvilleGreen.denominator_eq {μ t : ℝ} (ht : 1 < t) (G : ℂ) :
-    G * cexp (-(μ:ℂ)^2 * (pcfXi t : ℂ)) / ((t:ℂ)^2-1)^(1/4:ℂ) =
-      G * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ) := by
+    G * cexp (-(μ:ℂ)^2 * (parabolicCylinderXi t : ℂ)) / ((t:ℂ)^2-1)^(1/4:ℂ) =
+      G * ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) : ℂ)
+          := by
   have hy : 0 < t^2-1 := by nlinarith
   have e1 : ((t:ℂ)^2-1)^(1/4:ℂ) = (((t^2-1) ^ (1/4:ℝ) : ℝ) : ℂ) := by
     rw [Complex.ofReal_cpow hy.le]; push_cast; rfl
@@ -483,19 +495,20 @@ theorem CylinderLiouvilleGreen.denominator_eq {μ t : ℝ} (ht : 1 < t) (G : ℂ
   push_cast
   field_simp
 
-/-- `pcfOlverA` is the real coefficient `A_s` for `t > 1`. -/
-theorem CylinderLiouvilleGreen.olverA_eq (s : ℕ) {t : ℝ} (ht : 1 < t) : pcfOlverA s t =
+/-- `parabolicCylinderOlverA` is the real coefficient `A_s` for `t > 1`. -/
+theorem CylinderLiouvilleGreen.olverA_eq (s : ℕ) {t : ℝ} (ht : 1 < t) : parabolicCylinderOlverA s t
+    =
     (CylinderLiouvilleGreen.coeff s t : ℂ) := by
   have hy : 0 < t^2-1 := by nlinarith
   have e1 : ((t:ℂ)^2-1)^(3*(s:ℂ)/2) = (((t^2-1) ^ (3*(s:ℝ)/2) : ℝ) : ℂ) := by
     rw [Complex.ofReal_cpow hy.le]; push_cast; rfl
-  rw [pcfOlverA, e1, CylinderLiouvilleGreen.coeff, Real.rpow_neg hy.le]
+  rw [parabolicCylinderOlverA, e1, CylinderLiouvilleGreen.coeff, Real.rpow_neg hy.le]
   push_cast
   rw [div_eq_mul_inv]
 
-/-- The series of `pcfOlverA` is the real series `CylinderLiouvilleGreen.coeffSum`. -/
+/-- The series of `parabolicCylinderOlverA` is the real series `CylinderLiouvilleGreen.coeffSum`. -/
 theorem CylinderLiouvilleGreen.sum_olverA_eq (N : ℕ) (μ : ℝ) {t : ℝ} (ht : 1 < t) :
-    ∑ s ∈ Finset.range N, pcfOlverA s t / (μ:ℂ)^(2*s) =
+    ∑ s ∈ Finset.range N, parabolicCylinderOlverA s t / (μ:ℂ)^(2*s) =
         (CylinderLiouvilleGreen.coeffSum N (μ^2) t : ℂ) := by
   rw [CylinderLiouvilleGreen.coeffSum]; push_cast
   refine Finset.sum_congr rfl fun s _ => ?_
@@ -543,15 +556,15 @@ and `c_s = lim_{t→∞} A_s(t)` is the coefficient of `t^{3s}` in `u_s`. Identi
 Liouville–Green expansion with error bounds (Olver, Ch. 10, Thm. 3.1) for
 `w'' = μ⁴(t²-1)w`, identified with `U` as the recessive solution at `+∞` via DLMF 12.9.1. -/
 @[dlmf 12.10.E3]
-theorem pcf_negative_parameter_uniform_U :
-    ∃ g : ℝ → ℂ, (∀ N : ℕ, (fun μ : ℝ => g μ / pcfH μ *
+theorem parabolicCylinder_negative_parameter_uniform_U :
+    ∃ g : ℝ → ℂ, (∀ N : ℕ, (fun μ : ℝ => g μ / parabolicCylinderH μ *
         (∑ s ∈ Finset.range N, (CylinderLiouvilleGreen.limitCoeff s : ℂ) /
             (μ:ℂ)^(2*s)) - 1) =O[atTop]
         (fun μ : ℝ => (μ:ℂ)^(-(2*N:ℤ)))) ∧
       ∀ δ : ℝ, 0 < δ → HasCylinderUniformExpansion
         (fun μ t => parabolicCylinderU (-μ^2/2)
-            (μ*t*Real.sqrt 2)/(g μ*exp (-μ^2*pcfXi t)/(t^2-1:ℂ)^(1/4:ℂ)))
-        (fun s t => pcfOlverA s t) (Ici (1+δ)) := by
+            (μ*t*Real.sqrt 2)/(g μ*exp (-μ^2*parabolicCylinderXi t)/(t^2-1:ℂ)^(1/4:ℂ)))
+        (fun s t => parabolicCylinderOlverA s t) (Ici (1+δ)) := by
   obtain ⟨Φ, hΦ⟩ := CylinderLiouvilleGreen.exists_asymptotic CylinderLiouvilleGreen.limitCoeff
   -- `Φ(μ²)` stays near `1`
   have hΦ1 : ∃ μ₁ : ℝ, 1 ≤ μ₁ ∧ ∀ μ, μ₁ ≤ μ → 1/2 ≤ Φ (μ^2) ∧ Φ (μ^2) ≤ 2 := by
@@ -568,19 +581,20 @@ theorem pcf_negative_parameter_uniform_U :
     have := abs_le.1 (h.trans this)
     constructor <;> linarith [this.1, this.2]
   obtain ⟨μ₁, hμ₁, hΦb⟩ := hΦ1
-  refine ⟨fun μ => pcfH μ / (Φ (μ^2) : ℂ), fun N => ?_, fun δ hδ => ?_⟩
+  refine ⟨fun μ => parabolicCylinderH μ / (Φ (μ^2) : ℂ), fun N => ?_, fun δ hδ => ?_⟩
   · -- the normalizer
     obtain ⟨B, μ₂, hB, hμ₂, hb⟩ := CylinderLiouvilleGreen.borel_bound hΦ N
     refine IsBigO.of_bound (2*B) ?_
     filter_upwards [eventually_ge_atTop (max μ₁ μ₂)] with μ hμ
     have hμ0 : 0 < μ := by linarith [le_max_left μ₁ μ₂]
     obtain ⟨hΦl, -⟩ := hΦb μ ((le_max_left _ _).trans hμ)
-    have hh0 : pcfH μ ≠ 0 := by rw [CylinderLiouvilleGreen.pcfH_eq hμ0];
-                                exact_mod_cast (CylinderLiouvilleGreen.normalizer_pos hμ0).ne'
+    have hh0 : parabolicCylinderH μ ≠ 0 := by
+      rw [CylinderLiouvilleGreen.parabolicCylinderH_eq hμ0]
+      exact_mod_cast (CylinderLiouvilleGreen.normalizer_pos hμ0).ne'
     have hΦ0 : (Φ (μ^2) : ℂ) ≠ 0 := by exact_mod_cast (by linarith : (0:ℝ) < Φ (μ^2)).ne'
     rw [CylinderLiouvilleGreen.sum_limitCoeff_eq,
         CylinderLiouvilleGreen.norm_ofReal_zpow_neg_two_mul hμ0]
-    have heq : pcfH μ / (Φ (μ^2) : ℂ) / pcfH μ *
+    have heq : parabolicCylinderH μ / (Φ (μ^2) : ℂ) / parabolicCylinderH μ *
         (CylinderLiouvilleGreen.limitCoeffSum N (μ^2) : ℂ) - 1 =
         (((CylinderLiouvilleGreen.limitCoeffSum N (μ^2) - Φ (μ^2)) / Φ (μ^2) : ℝ) : ℂ) := by
       push_cast; field_simp
@@ -595,8 +609,10 @@ theorem pcf_negative_parameter_uniform_U :
   · -- the expansion
     have key : ∀ N : ℕ, 1 ≤ N →
         (fun p : ℝ × ℝ => parabolicCylinderU (-p.1^2/2) (p.1*p.2*Real.sqrt 2) /
-        (pcfH p.1 / (Φ (p.1^2) : ℂ) * exp (-p.1^2*pcfXi p.2) / (p.2^2-1:ℂ)^(1/4:ℂ)) -
-        ∑ s ∈ Finset.range N, pcfOlverA s p.2 / (p.1:ℂ)^(2*s)) =O[pcfUniformFilter (Ici (1+δ))]
+        (parabolicCylinderH p.1 / (Φ (p.1^2) : ℂ) * exp (-p.1^2*parabolicCylinderXi p.2) /
+            (p.2^2-1:ℂ)^(1/4:ℂ)) -
+        ∑ s ∈ Finset.range N, parabolicCylinderOlverA s p.2 / (p.1:ℂ)^(2*s))
+            =O[parabolicCylinderUniformFilter (Ici (1+δ))]
         (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*N:ℤ))) := by
       intro N hN
       obtain ⟨C, μ₀, hμ₀, hC, hcore⟩ := CylinderLiouvilleGreen.core hδ hN
@@ -610,7 +626,8 @@ theorem pcf_negative_parameter_uniform_U :
       obtain ⟨hX, hser⟩ := hct t ht
       obtain ⟨hΦl, hΦu⟩ := hΦb μ ((le_max_left _ _).trans ((le_max_right _ _).trans hμ))
       have hbo := hb μ ((le_max_right _ _).trans ((le_max_right _ _).trans hμ))
-      have hh0 : pcfH μ ≠ 0 := by rw [CylinderLiouvilleGreen.pcfH_eq hμ0];
+      have hh0 : parabolicCylinderH μ ≠ 0 :=
+          by rw [CylinderLiouvilleGreen.parabolicCylinderH_eq hμ0];
                                   exact_mod_cast (CylinderLiouvilleGreen.normalizer_pos hμ0).ne'
       have hSpos : 1/2 ≤ CylinderLiouvilleGreen.limitCoeffSum N (μ^2) := by
           linarith [(abs_le.1 hS).1]
@@ -618,17 +635,19 @@ theorem pcf_negative_parameter_uniform_U :
           exact_mod_cast (by linarith : (0:ℝ) < _).ne'
       have hΦ0 : (Φ (μ^2) : ℂ) ≠ 0 := by exact_mod_cast (by linarith : (0:ℝ) < Φ (μ^2)).ne'
       have hAe : ((CylinderLiouvilleGreen.amplitude t *
-          Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ) ≠ 0 := by
+          Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) : ℂ) ≠ 0 := by
         exact_mod_cast (mul_pos (CylinderLiouvilleGreen.amplitude_pos ht1) (Real.exp_pos _)).ne'
       simp only
       rw [CylinderLiouvilleGreen.denominator_eq ht1, CylinderLiouvilleGreen.sum_olverA_eq N μ ht1,
           CylinderLiouvilleGreen.norm_ofReal_zpow_neg_two_mul hμ0]
       set X := parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) *
           (CylinderLiouvilleGreen.limitCoeffSum N (μ^2) : ℂ) /
-        (pcfH μ * ((CylinderLiouvilleGreen.amplitude t *
-            Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ)) with hXdef
-      have hF : parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) / (pcfH μ / (Φ (μ^2) : ℂ) *
-          ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ)) -
+        (parabolicCylinderH μ * ((CylinderLiouvilleGreen.amplitude t *
+            Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) : ℂ)) with hXdef
+      have hF : parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) / (parabolicCylinderH μ / (Φ (μ^2) :
+          ℂ) *
+          ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) :
+              ℂ)) -
               (CylinderLiouvilleGreen.coeffSum N (μ^2) t : ℂ) =
           (Φ (μ^2) / CylinderLiouvilleGreen.limitCoeffSum N (μ^2) : ℂ) *
               (X - CylinderLiouvilleGreen.coeffSum N (μ^2) t) +
@@ -671,18 +690,19 @@ theorem pcf_negative_parameter_uniform_U :
     rcases Nat.eq_zero_or_pos N with rfl | hN
     · -- `N = 0` follows from `N = 1`
       have h1 := key 1 le_rfl
-      have hb : (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(1:ℕ):ℤ))) =O[pcfUniformFilter (Ici (1+δ))]
+      have hb : (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(1:ℕ):ℤ))) =O[parabolicCylinderUniformFilter (Ici
+          (1+δ))]
           (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(0:ℕ):ℤ))) := by
         refine IsBigO.of_bound 1 (CylinderLiouvilleGreen.eventually_uniform 1 fun μ hμ t _ => ?_)
         rw [CylinderLiouvilleGreen.norm_ofReal_zpow_neg_two_mul (by linarith),
             CylinderLiouvilleGreen.norm_ofReal_zpow_neg_two_mul (by linarith)]
         simp only [pow_zero, inv_one, one_mul, pow_one]
         exact inv_le_one_of_one_le₀ (by nlinarith)
-      have hc : (fun _ : ℝ × ℝ => (1:ℂ)) =O[pcfUniformFilter (Ici (1+δ))]
+      have hc : (fun _ : ℝ × ℝ => (1:ℂ)) =O[parabolicCylinderUniformFilter (Ici (1+δ))]
           (fun p : ℝ × ℝ => (p.1:ℂ)^(-(2*(0:ℕ):ℤ))) :=
         IsBigO.of_bound 1 (Eventually.of_forall fun p => by simp)
       refine ((h1.trans hb).add hc).congr_left fun p => ?_
-      simp [pcfOlverA, pcfOlverU, pcfOlverPair]
+      simp [parabolicCylinderOlverA, parabolicCylinderOlverU, parabolicCylinderOlverPair]
     · exact key N hN
 
 end DLMF.Confluent

@@ -9,7 +9,7 @@ public import DLMF.Confluent.Basic.Whittaker
 public import DLMF.Bessel.Basic.Definitions
 import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
 import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
-import DLMF.Hypergeometric.BarnesAux
+import DLMF.Hypergeometric.BarnesIntegral
 import DLMF.Confluent.Recurrence.Contiguous
 import DLMF.Gamma.MellinBarnes
 import DLMF.Gamma.VerticalBounds

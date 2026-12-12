@@ -78,7 +78,7 @@ theorem pow_mul_factorial_le_pochhammer {c : ℝ} (hc : 1 ≤ c) {m k : ℕ} (hk
       | succ j ih =>
         rw [ascPochhammer_succ_eval, pow_succ]
         exact mul_le_mul ih (by linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]) (by positivity)
-          (pochhammer_eval_nonneg (by linarith) j)
+          (ascPochhammer_eval_nonneg (by linarith) j)
     have hf : (0 : ℝ) < m.factorial := by positivity
     nlinarith
   | succ k hk ih =>
@@ -89,7 +89,7 @@ theorem pow_mul_factorial_le_pochhammer {c : ℝ} (hc : 1 ≤ c) {m k : ℕ} (hk
           ring
       _ ≤ (m.factorial * (ascPochhammer ℝ k).eval c) * (c + k) :=
           mul_le_mul ih hk1 (by positivity) (by
-            have := pochhammer_eval_nonneg (show (0 : ℝ) ≤ c by linarith) k
+            have := ascPochhammer_eval_nonneg (show (0 : ℝ) ≤ c by linarith) k
             positivity)
       _ = _ := by ring
 
@@ -121,7 +121,7 @@ theorem large_denominator_expansion (a b : ℂ) {z : ℂ} (hz : ‖z‖ < 1) (m 
     have hpos := pow_mul_factorial_le_pochhammer hc (Nat.le_add_left m k)
     have hpc : ‖pochhammer (c : ℂ) (k + m)‖ = (ascPochhammer ℝ (k + m)).eval c := by
       rw [pochhammer, ascPochhammer_eval_ofReal, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (pochhammer_eval_nonneg hc0.le _)]
+        abs_of_nonneg (ascPochhammer_eval_nonneg hc0.le _)]
     have h1 : ‖pochhammer (1 : ℂ) (k + m)‖ = (k + m).factorial := by
       rw [pochhammer_nat_one, Complex.norm_natCast]
     have ha := norm_ascPochhammer_eval_le (le_refl ‖a‖) (k + m)

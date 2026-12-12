@@ -31,8 +31,8 @@ inverse (DLMF §4.23(viii)).
 
 * `gudermannian_elementary`, `gudermannian_reciprocal`, `gudermannian_nonneg_cosine`:
   DLMF 4.23.40.
-* `inverse_gudermannian_elementary`, `inverse_gudermannian_reciprocal`,
-  `inverse_gudermannian_nonneg_cosh`: DLMF 4.23.42.
+* `inverseGudermannian_elementary`, `inverseGudermannian_reciprocal`,
+  `inverseGudermannian_eq_arcosh_inv_cos`: DLMF 4.23.42.
 * `gudermannian_inverse`: the two functions are mutually inverse (DLMF §4.23(viii)).
 * `gudermannian_zero`, `gudermannian_neg`: `gd 0 = 0` and oddness.
 
@@ -96,7 +96,7 @@ private lemma Trigonometric.sqrt_one_add_tan {x:ℝ} (hx:|x|<π/2) :
 
 /-- Uniqueness of the primitive: if `f' = sec` on `(-π/2, π/2)` and `f 0 = 0`, then `f x = gd⁻¹ x`
 for `|x| < π/2`. -/
-private lemma Trigonometric.inverse_gudermannian_integral {f:ℝ→ℝ}
+private lemma Trigonometric.inverseGudermannian_eq_of_hasDerivAt {f:ℝ→ℝ}
     (hf:∀t,|t|<π/2→HasDerivAt f (Real.cos t)⁻¹ t) (h0:f 0=0)
     {x:ℝ} (hx:|x|<π/2) : inverseGudermannian x=f x := by
   have hmem:∀t∈uIcc (0:ℝ) x,|t|<π/2 := by
@@ -115,9 +115,10 @@ private lemma Trigonometric.inverse_gudermannian_integral {f:ℝ→ℝ}
     (fun t ht=>hf t (hmem t ht)) hc.intervalIntegrable,h0,sub_zero]
 
 /-- `gd⁻¹ x = arsinh (tan x)` for `|x| < π/2`. -/
-private lemma Trigonometric.inverse_gudermannian_arsinh {x:ℝ} (hx:|x|<π/2) :
+private lemma Trigonometric.inverseGudermannian_eq_arsinh_tan {x:ℝ} (hx:|x|<π/2) :
     inverseGudermannian x=Real.arsinh (Real.tan x) := by
-  refine Trigonometric.inverse_gudermannian_integral (f:=fun t=>Real.arsinh (Real.tan t)) ?_ ?_ hx
+  refine Trigonometric.inverseGudermannian_eq_of_hasDerivAt (f:=fun t=>Real.arsinh (Real.tan t)) ?_
+      ?_ hx
   · intro t ht
     have hc:Real.cos t≠0 := (Real.cos_pos_of_mem_Ioo (abs_lt.mp ht)).ne'
     have hd:=(Real.hasDerivAt_tan hc).arsinh
@@ -181,12 +182,12 @@ theorem gudermannian_nonneg_cosine {x : ℝ} (hx : 0≤x) :
 
 /-- DLMF 4.23.E42: inverse gudermannian elementary. -/
 @[dlmf 4.23.E42]
-theorem inverse_gudermannian_elementary {x : ℝ} (hx : |x|<π/2) :
+theorem inverseGudermannian_elementary {x : ℝ} (hx : |x|<π/2) :
     inverseGudermannian x=Real.log (Real.tan (x/2+π/4)) ∧
     inverseGudermannian x=Real.log ((Real.cos x)⁻¹+Real.tan x) ∧
     inverseGudermannian x=Real.arsinh (Real.tan x) ∧
     inverseGudermannian x=Real.artanh (Real.sin x) := by
-  have ha:=Trigonometric.inverse_gudermannian_arsinh hx
+  have ha:=Trigonometric.inverseGudermannian_eq_arsinh_tan hx
   have hc:0<Real.cos x := Real.cos_pos_of_mem_Ioo (abs_lt.mp hx)
   have hinv:gudermannian (inverseGudermannian x)=x := by
     rw [(gudermannian_elementary _).2.2,ha,Real.sinh_arsinh]
@@ -213,17 +214,17 @@ theorem inverse_gudermannian_elementary {x : ℝ} (hx : |x|<π/2) :
 
 /-- DLMF 4.23.E42: inverse gudermannian reciprocal. -/
 @[dlmf 4.23.E42]
-theorem inverse_gudermannian_reciprocal {x : ℝ} (hx : |x|<π/2) :
+theorem inverseGudermannian_reciprocal {x : ℝ} (hx : |x|<π/2) :
     inverseGudermannian x=Real.arsinh (Real.cot x)⁻¹ ∧
     inverseGudermannian x=Real.artanh (((Real.sin x)⁻¹)⁻¹) := by
   refine ⟨?_,?_⟩
   · simpa only [Real.cot_eq_cos_div_sin,inv_div,Real.tan_eq_sin_div_cos] using
-      (inverse_gudermannian_elementary hx).2.2.1
-  · simpa only [inv_inv] using (inverse_gudermannian_elementary hx).2.2.2
+      (inverseGudermannian_elementary hx).2.2.1
+  · simpa only [inv_inv] using (inverseGudermannian_elementary hx).2.2.2
 
 /-- The principal arccosh/arcsech forms require x nonnegative. -/
 @[dlmf 4.23.E42]
-theorem inverse_gudermannian_nonneg_cosh {x : ℝ} (hx : 0≤x) (hπ : x<π/2) :
+theorem inverseGudermannian_eq_arcosh_inv_cos {x : ℝ} (hx : 0≤x) (hπ : x<π/2) :
     inverseGudermannian x=Real.arcosh ((Real.cos x)⁻¹) := by
   have hbound:|x|<π/2 := by rwa [abs_of_nonneg hx]
   have hc:0<Real.cos x := Real.cos_pos_of_mem_Ioo (abs_lt.mp hbound)
@@ -233,19 +234,19 @@ theorem inverse_gudermannian_nonneg_cosh {x : ℝ} (hx : 0≤x) (hπ : x<π/2) :
   have hcosh:Real.cosh (Real.arsinh (Real.tan x))=(Real.cos x)⁻¹ := by
     rw [Real.cosh_arsinh,Trigonometric.sqrt_one_add_tan hbound]
   rw [← hcosh,Real.arcosh_cosh (Real.arsinh_nonneg_iff.mpr ht)]
-  exact (inverse_gudermannian_elementary hbound).2.2.1
+  exact (inverseGudermannian_elementary hbound).2.2.1
 
 /-- DLMF 4.23.viii: gudermannian inverse. -/
 @[dlmf 4.23.viii]
 theorem gudermannian_inverse {x : ℝ} (hx : |x|<π/2) (y : ℝ) :
     gudermannian (inverseGudermannian x)=x ∧ inverseGudermannian (gudermannian y)=y := by
   constructor
-  · rw [(gudermannian_elementary _).2.2,(inverse_gudermannian_elementary hx).2.2.1,Real.sinh_arsinh]
+  · rw [(gudermannian_elementary _).2.2,(inverseGudermannian_elementary hx).2.2.1,Real.sinh_arsinh]
     exact Real.arctan_tan (abs_lt.mp hx).1 (abs_lt.mp hx).2
   · have hy:|gudermannian y|<π/2 := by
       rw [(gudermannian_elementary y).2.2]
       exact abs_lt.mpr ⟨Real.neg_pi_div_two_lt_arctan _,Real.arctan_lt_pi_div_two _⟩
-    rw [(inverse_gudermannian_elementary hy).2.2.1,(gudermannian_elementary y).2.2,
+    rw [(inverseGudermannian_elementary hy).2.2.1,(gudermannian_elementary y).2.2,
       Real.tan_arctan,Real.arsinh_sinh]
 
 /-- `gd 0 = 0`. -/

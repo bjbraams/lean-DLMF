@@ -813,7 +813,7 @@ theorem ExpIntegralTransforms.integrableOn_Ioi_of_bound {h : ℝ → ℝ}
     exact h2 t ht1
 
 /-- `|f(x)| ≤ 1/x`, `|g(x)| ≤ 1/x` for `x > 0`. -/
-lemma ExpIntegralTransforms.norm_auxFG_le {x : ℝ} (hx : 0 < x) :
+lemma ExpIntegralTransforms.norm_sinIntegralAuxiliary_le {x : ℝ} (hx : 0 < x) :
     ‖sinIntegralAuxiliaryF x‖ ≤ 1 / x ∧ ‖sinIntegralAuxiliaryG x‖ ≤ 1 / x := by
   obtain ⟨hF, hG⟩ := ExpIntegralAuxiliary.ofReal_laplace_Ioi hx
   have hint : IntegrableOn (fun u : ℝ => Real.exp (-(x * u))) (Ioi 0) := by
@@ -842,7 +842,7 @@ lemma ExpIntegralTransforms.norm_auxFG_le {x : ℝ} (hx : 0 < x) :
 /-- `|Ci(x)| ≤ 2/x` for `x > 0`. -/
 theorem ExpIntegralTransforms.abs_cosIntegral_le {x : ℝ} (hx : 0 < x) : |Real.cosIntegral
     x| ≤ 2 / x := by
-  obtain ⟨h1, h2⟩ := ExpIntegralTransforms.norm_auxFG_le hx
+  obtain ⟨h1, h2⟩ := ExpIntegralTransforms.norm_sinIntegralAuxiliary_le hx
   have h := cosIntegral_eq_auxiliary (x:ℂ)
   rw [cosIntegral_ofReal hx] at h
   rw [← Real.norm_eq_abs, ← Complex.norm_real, h]
@@ -859,7 +859,7 @@ theorem ExpIntegralTransforms.abs_cosIntegral_le {x : ℝ} (hx : 0 < x) : |Real.
 theorem ExpIntegralTransforms.abs_sinIntegralTail_le {x : ℝ}
     (hx : 0 < x) : |Real.sinIntegral x - π /
     2| ≤ 2 / x := by
-  obtain ⟨h1, h2⟩ := ExpIntegralTransforms.norm_auxFG_le hx
+  obtain ⟨h1, h2⟩ := ExpIntegralTransforms.norm_sinIntegralAuxiliary_le hx
   have h := sinIntegral_eq_auxiliary (x:ℂ)
   rw [sinIntegral_ofReal] at h
   have h' : ((Real.sinIntegral x - π / 2 : ℝ) : ℂ) = -(sinIntegralAuxiliaryF x * cos x) -

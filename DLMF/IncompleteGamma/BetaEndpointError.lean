@@ -30,7 +30,7 @@ the prefactor uniformly at large positive parameters.
 
 ## Main results
 
-* `norm_betaAuxF_le_pochhammer`: the exact auxiliary moment bound.
+* `norm_betaEndpointAuxiliaryF_le_pochhammer`: the exact auxiliary moment bound.
 * `Real.abs_betaGeneratingKernel_sub_sum_le`: the normalized Taylor bound.
 * `norm_regularizedIncompleteBeta_sub_endpointApproximation_le`: the finite error.
 * `exists_betaEndpointApproximation_uniform_remainder`: uniform closed-interval error.
@@ -50,14 +50,14 @@ Temme (11.43)–(11.44). -/
 def betaEndpointApproximation (a b : ℝ) (N : ℕ) (x : ℝ) : ℂ :=
   if x = 0 then 0 else Gamma (a + b) / Gamma a *
     ∑ n ∈ range N, Real.betaGeneratingCoeff b (Real.betaXi x) n *
-      betaAuxF n a b (Real.betaXi x)
+      betaEndpointAuxiliaryF n a b (Real.betaXi x)
 
 /-- The defining finite approximation, including the endpoint convention. -/
 theorem betaEndpointApproximation_def (a b : ℝ) (N : ℕ) (x : ℝ) :
     betaEndpointApproximation a b N x =
       if x = 0 then 0 else Gamma (a + b) / Gamma a *
         ∑ n ∈ range N, Real.betaGeneratingCoeff b (Real.betaXi x) n *
-          betaAuxF n a b (Real.betaXi x) := rfl
+          betaEndpointAuxiliaryF n a b (Real.betaXi x) := rfl
 
 /-- The endpoint approximation is exactly zero at the zero beta argument. -/
 @[simp] theorem betaEndpointApproximation_zero (a b : ℝ) (N : ℕ) :
@@ -66,15 +66,16 @@ theorem betaEndpointApproximation_def (a b : ℝ) (N : ℕ) (x : ℝ) :
 
 /-- The exact source moment bound, with the full rising-factorial constant.
 Temme (11.43)–(11.44). -/
-theorem norm_betaAuxF_le_pochhammer {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b)
+theorem norm_betaEndpointAuxiliaryF_le_pochhammer {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hξ : 0 ≤ ξ) (N : ℕ) :
-    ‖betaAuxF N a b ξ‖ ≤
+    ‖betaEndpointAuxiliaryF N a b ξ‖ ≤
       ‖DLMF.Hypergeometric.pochhammer b N‖ * a ^ (-(b + N)) := by
   let f : ℝ → ℝ := fun t => (t - ξ) ^ N * t ^ (b - 1) * Real.exp (-a * t)
   let g : ℝ → ℝ := fun t => t ^ N * t ^ (b - 1) * Real.exp (-a * t)
-  have hf : IntegrableOn f (Ioi ξ) := integrableOn_betaAux_integrand N ha hb hξ
+  have hf : IntegrableOn f (Ioi ξ) := integrableOn_betaEndpointAuxiliary_integrand N ha hb hξ
   have hg : IntegrableOn g (Ioi 0) := by
-    simpa only [sub_zero] using integrableOn_betaAux_integrand N ha hb (le_refl (0 : ℝ))
+    simpa only [sub_zero] using integrableOn_betaEndpointAuxiliary_integrand N ha hb (le_refl (0 :
+        ℝ))
   have hf0 : 0 ≤ ∫ t in Ioi ξ, f t := by
     apply setIntegral_nonneg measurableSet_Ioi
     intro t ht
@@ -82,8 +83,9 @@ theorem norm_betaAuxF_le_pochhammer {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b)
     have ht0 : 0 ≤ t := hξ.trans ht.le
     have htξ : 0 ≤ t - ξ := sub_nonneg.mpr ht.le
     positivity
-  have hnorm : ‖betaAuxF N a b ξ‖ = (∫ t in Ioi ξ, f t) / Real.Gamma b := by
-    rw [betaAuxF, norm_div, Complex.Gamma_ofReal, Complex.norm_real, Complex.norm_real,
+  have hnorm : ‖betaEndpointAuxiliaryF N a b ξ‖ = (∫ t in Ioi ξ, f t) / Real.Gamma b := by
+    rw [betaEndpointAuxiliaryF, norm_div, Complex.Gamma_ofReal, Complex.norm_real,
+        Complex.norm_real,
       Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hf0,
       abs_of_pos (Real.Gamma_pos_of_pos hb)]
   have hle : (∫ t in Ioi ξ, f t) ≤ ∫ t in Ioi 0, g t := by
@@ -174,7 +176,7 @@ theorem norm_regularizedIncompleteBeta_sub_endpointApproximation_le
       ‖iteratedDeriv N (Real.betaGeneratingKernel b) u‖ ≤ M * N.factorial) :
     ‖regularizedIncompleteBeta a b x - betaEndpointApproximation a b N x‖ ≤
       _root_.Real.Gamma (a + b) / _root_.Real.Gamma a * M *
-        ‖betaAuxF N a b (Real.betaXi x)‖ := by
+        ‖betaEndpointAuxiliaryF N a b (Real.betaXi x)‖ := by
   have hξ : 0 ≤ Real.betaXi x := neg_nonneg.mpr (Real.log_nonpos hx.le hx1)
   have hTaylor := fun (t : ℝ) (ht : Real.betaXi x ≤ t) =>
     Real.abs_betaGeneratingKernel_sub_sum_le (t := t) hξ ht hN hderiv
@@ -192,14 +194,14 @@ theorem norm_regularizedIncompleteBeta_sub_endpointApproximation_le
         ((((∫ t : ℝ in Ioi (Real.betaXi x),
           t ^ (b - 1) * Real.exp (-a * t) * Real.betaGeneratingKernel b t : ℝ) : ℂ) /
           Gamma b) - ∑ k ∈ range N, Real.betaGeneratingCoeff b (Real.betaXi x) k *
-            betaAuxF k a b (Real.betaXi x)) := by
+            betaEndpointAuxiliaryF k a b (Real.betaXi x)) := by
     rw [← normalizedIncompleteBeta_eq_laplace_integral ha hb hx hx1,
       betaEndpointApproximation_def, ite_eq_right hx.ne']
     field_simp [hga, hgab]
   rw [he, norm_mul]
   calc
     _ ≤ ‖Gamma ((a : ℂ) + b) / Gamma a‖ *
-        (M * ‖betaAuxF N a b (Real.betaXi x)‖) :=
+        (M * ‖betaEndpointAuxiliaryF N a b (Real.betaXi x)‖) :=
       mul_le_mul_of_nonneg_left h (norm_nonneg _)
     _ = _ := by rw [hnorm]; ring
 
@@ -250,7 +252,7 @@ theorem exists_betaEndpointApproximation_uniform_remainder {b : ℝ} (hb : 0 < b
     nlinarith
   have he := norm_regularizedIncompleteBeta_sub_endpointApproximation_le
     ha0 hb hxpos hx1 hN (by positivity : 0 ≤ M + 1) hD
-  have hf := norm_betaAuxF_le_pochhammer ha0 hb
+  have hf := norm_betaEndpointAuxiliaryF_le_pochhammer ha0 hb
     (neg_nonneg.mpr (Real.log_nonpos hxpos.le hx1) : 0 ≤ Real.betaXi x) N
   have hpow : a ^ b * a ^ (-(b + N)) = a ^ (-(N : ℝ)) := by
     rw [← Real.rpow_add ha0]

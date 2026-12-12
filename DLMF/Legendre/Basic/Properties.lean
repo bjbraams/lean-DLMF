@@ -7,6 +7,8 @@ module
 
 public import DLMF.Legendre.Basic.Functions
 import DLMF.Hypergeometric.Basic.CutPlane
+public import DLMFMathlib.Analysis.SpecialFunctions.Complex.ArgLog
+public import DLMFMathlib.Analysis.SpecialFunctions.Complex.SlitPlaneShift
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 
 /-!
@@ -261,17 +263,6 @@ theorem recip_sq_mem_cutPlane {z : ℂ} (hz : z - 1 ∈ slitPlane) : 1 / z ^ 2 �
   · simp at h; linarith
   · simp [hyz] at h
 
-/-- `z ∉ (-∞, 1]` implies `z ∉ (-∞, 0]`. -/
-theorem mem_slitPlane_of_sub_one {z : ℂ} (hz : z - 1 ∈ slitPlane) : z ∈ slitPlane := by
-  rw [mem_slitPlane_iff] at hz ⊢
-  rcases hz with h | h
-  · left; simp at h; linarith
-  · right; simpa using h
-
-/-- The domain `ℂ ∖ (-∞, 1]` of `Q_ν` is open. -/
-theorem isOpen_sub_one_mem_slitPlane : IsOpen {z : ℂ | z - 1 ∈ slitPlane} :=
-  isOpen_slitPlane.preimage (by fun_prop)
-
 /-- Chain rule for `z ↦ z^p 𝐅(a,b;c;1/z²)`. -/
 theorem hasDerivAt_cpow_mul_regularizedGaussHypergeometric_recip_sq (a b c p : ℂ) {z : ℂ}
     (hz : z - 1 ∈ slitPlane) :
@@ -279,7 +270,7 @@ theorem hasDerivAt_cpow_mul_regularizedGaussHypergeometric_recip_sq (a b c p : �
       (p * z ^ (p - 1) * regularizedGaussHypergeometric a b c (1 / z ^ 2) -
         2 * z ^ (p - 3) * (a * b *
             regularizedGaussHypergeometric (a + 1) (b + 1) (c + 1) (1 / z ^ 2))) z := by
-  have hs := mem_slitPlane_of_sub_one hz
+  have hs := Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz
   have hz0 := slitPlane_ne_zero hs
   have hu := recip_sq_mem_cutPlane hz
   have hG := (differentiableAt_regularizedGaussHypergeometric a b c hu).hasDerivAt
@@ -313,7 +304,7 @@ theorem legendreQ_ode (ν : ℂ) {z : ℂ}
   set b := (ν + 1) / 2
   set c := ν + 3 / 2
   set p := -(ν + 1)
-  have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+  have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
   have hd (w : ℂ) (hw : w - 1 ∈ slitPlane) : HasDerivAt (legendreQ ν)
       (K * (p * w ^ (p - 1) * regularizedGaussHypergeometric a b c (1 / w ^ 2) -
         2 * w ^ (p - 3) * (a * b *
@@ -323,7 +314,7 @@ theorem legendreQ_ode (ν : ℂ) {z : ℂ}
       K * (p * (w ^ (p - 1) * regularizedGaussHypergeometric a b c (1 / w ^ 2)) -
         2 * (a * b) * (w ^ (p - 3) *
             regularizedGaussHypergeometric (a + 1) (b + 1) (c + 1) (1 / w ^ 2))) := by
-    filter_upwards [isOpen_sub_one_mem_slitPlane.mem_nhds hz] with w hw
+    filter_upwards [Complex.isOpen_setOf_sub_one_mem_slitPlane.mem_nhds hz] with w hw
     rw [(hd w hw).deriv]; ring
   have h2 := (((hasDerivAt_cpow_mul_regularizedGaussHypergeometric_recip_sq a b c (p - 1)
       hz).const_mul p).sub
@@ -358,38 +349,10 @@ theorem legendreQ_ode (ν : ℂ) {z : ℂ}
   simp only [a, b, c, p] at hode ⊢
   linear_combination (-4 * K * Zp) * hode
 
-/-- `w ∈ slitPlane → w⁻¹ ∈ slitPlane`. -/
-theorem recip_mem_slitPlane' {w : ℂ} (hw : w ∈ slitPlane) : w⁻¹ ∈ slitPlane := by
-  have hn : 0 < normSq w := normSq_pos.mpr (slitPlane_ne_zero hw)
-  rw [mem_slitPlane_iff] at hw ⊢
-  rcases hw with h | h
-  · left; rw [inv_re]; positivity
-  · right; rw [inv_im]; exact div_ne_zero (neg_ne_zero.mpr h) hn.ne'
-
-/-- For `z ∉ (-∞, 1]`, `(z+1)/(z-1)` lies in the slit plane. -/
-theorem div_mem_slitPlane {z : ℂ} (hz : z - 1 ∈ slitPlane) : (z + 1) / (z - 1) ∈ slitPlane := by
-  have hz1 : z - 1 ≠ 0 := slitPlane_ne_zero hz
-  have hi := recip_mem_slitPlane' hz
-  rw [show (z + 1) / (z - 1) = 1 + 2 * (z - 1)⁻¹ by field_simp; ring]
-  rw [mem_slitPlane_iff] at hi ⊢
-  rcases hi with h | h
-  · left; simp at h ⊢; linarith
-  · right; simpa using h
-
-/-- The domain `ℂ ∖ (-∞, 1]` is connected. -/
-theorem isPreconnected_sub_one_mem_slitPlane : IsPreconnected {z : ℂ | z - 1 ∈ slitPlane} := by
-  have h := ((StarConvex.isPathConnected starConvex_one_slitPlane
-    (by simp)).isConnected.isPreconnected).image (fun w : ℂ => w + 1)
-    (by fun_prop : Continuous fun w : ℂ => w + 1).continuousOn
-  convert h using 1
-  ext z
-  simp only [mem_ofPred_eq, mem_image]
-  exact ⟨fun h => ⟨z - 1, h, by ring⟩, fun ⟨w, hw, hwz⟩ => by rw [← hwz]; simpa using hw⟩
-
 /-- `Q_ν` is analytic on `ℂ ∖ (-∞, 1]`. -/
 theorem analyticAt_legendreQ (ν : ℂ) {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     AnalyticAt ℂ (legendreQ ν) z := by
-  have hs := mem_slitPlane_of_sub_one hz
+  have hs := Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz
   have hz0 := slitPlane_ne_zero hs
   have hu := recip_sq_mem_cutPlane hz
   have hG : AnalyticAt ℂ

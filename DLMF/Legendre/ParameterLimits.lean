@@ -208,7 +208,7 @@ theorem ferrersP_sq_integral_all_degrees {ν : ℂ} (hν : ν ≠ -1/2) :
       fun v => (π^2-2*((sin (π*v))^2*deriv digamma (v+1)))/(π^2*(v+1/2)) := by
     filter_upwards [eventually_affine_ne_neg_nat one_ne_zero 1 ν, hne] with v hv hv2
     have hr : LegendreQRegular v 0 := fun n h => hv n (by rw [one_mul]; linear_combination h)
-    rw [ferrers_product_integral_11 v hv2 hr, mul_comm (v:ℂ) π]; ring
+    rw [integral_ferrersP_sq v hv2 hr, mul_comm (v:ℂ) π]; ring
   have hR : Tendsto (fun v : ℂ => (π^2-2*((sin (π*v))^2*deriv digamma (v+1)))/(π^2*(v+1/2)))
       (𝓝[≠] ν) (𝓝 ((π^2-2*legendreSinSqTrigamma ν)/(π^2*(ν+1/2)))) := by
     refine (tendsto_const_nhds.sub (tendsto_const_nhds.mul (legendreSinSqTrigamma_limit ν))).div

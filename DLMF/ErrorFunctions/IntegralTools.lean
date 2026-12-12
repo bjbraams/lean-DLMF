@@ -19,7 +19,8 @@ Supporting results for `DLMF.ErrorFunctions.Integrals`, mainly on the closed sec
 
 ## Main results
 
-* `ErrorFunctionIntegrals.fresnelAux_laplace`: the Laplace forms of the Fresnel auxiliary functions
+* `ErrorFunctionIntegrals.fresnelAuxiliary_laplace`: the Laplace forms of the Fresnel auxiliary
+  functions
   (DLMF 7.7.10–7.7.11) on the closed sector `|ph z| ≤ π/4`, including `z = 0`, extending
   `FresnelAuxiliary.laplace_open` by continuity.
 * `ErrorFunctionIntegrals.abs_arg_lt_of_re_sq`, `ErrorFunctionIntegrals.re_nonneg_of_abs_arg_le`:
@@ -84,7 +85,7 @@ theorem ErrorFunctionIntegrals.integrableOn_rpow_div (k : ℕ) (hk : k ≤ 1) :
 
 /-- **DLMF 7.7.10–7.7.11 on the closed sector** `|arg z| ≤ π/4` (including `z = 0`): the open-sector
 Laplace forms `FresnelAuxiliary.laplace_open` extend by continuity along `z + ε`, `ε → 0⁺`. -/
-theorem ErrorFunctionIntegrals.fresnelAux_laplace (aux : Bool) {z : ℂ} (hz : |arg z| ≤ π/4) :
+theorem ErrorFunctionIntegrals.fresnelAuxiliary_laplace (aux : Bool) {z : ℂ} (hz : |arg z| ≤ π/4) :
     (if aux then fresnelAuxiliaryGComplex z else fresnelAuxiliaryFComplex z) = 1/(π*Real.sqrt 2) *
       ∫ t in Ioi (0:ℝ), exp (-π*z^2*t/2) * (t:ℂ)^(((if aux then 1 else 0 : ℕ) : ℂ) - 1/2) /
         ((t:ℂ)^2+1) := by
@@ -96,8 +97,8 @@ theorem ErrorFunctionIntegrals.fresnelAux_laplace (aux : Bool) {z : ℂ} (hz : |
       fresnelAuxiliaryFComplex w with hΦ
   have hΦc : Continuous Φ := by
     simp only [Φ]; split_ifs
-    · exact fresnelAuxiliaryGComplex_entire.continuous
-    · exact fresnelAuxiliaryFComplex_entire.continuous
+    · exact differentiable_fresnelAuxiliaryGComplex.continuous
+    · exact differentiable_fresnelAuxiliaryFComplex.continuous
   have hL : Tendsto (fun ε : ℝ => Φ (z+ε)) (𝓝[>] 0) (𝓝 (Φ z)) := by
     have hc : Continuous fun ε : ℝ => Φ (z+ε) := hΦc.comp (by fun_prop)
     have h := hc.tendsto 0

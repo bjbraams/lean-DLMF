@@ -5,36 +5,33 @@ Authors: Bastiaan J Braams
 -/
 module
 
-import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
+public import TauCeti.Analysis.SpecialFunctions.Gamma.Real
 
 /-!
 # The real digamma function
 
-This file defines the real digamma function `ψ(x) = Γ'(x)/Γ(x)` and proves its basic
-properties on `(0, ∞)`: the bridge to Mathlib's complex digamma function, the special values
-at the positive integers, the recurrence and the reflection formula.
-
-## Main definitions
-
-* `DLMF.Gamma.Real.digamma`: the real digamma function `ψ(x) = Γ'(x)/Γ(x)`.
+The real digamma function `ψ(x) = Γ'(x)/Γ(x)` (DLMF 5.2.2) is TauCeti's
+`Real.digamma = logDeriv Real.Gamma`, totalized to `0` at the poles `0, -1, -2, …`. TauCeti
+supplies the bridge `Complex.digamma_ofReal`, the derivative of `log ∘ Gamma`, the value
+`ψ(1) = -γ` (DLMF 5.4.12) and the recurrence `ψ(x + 1) = ψ(x) + 1/x` (DLMF 5.5.2) with its
+iterates. This file adds the remaining basic identities on the positive real axis.
 
 ## Main results
 
-All names are in the namespace `DLMF.Gamma.Real`.
+Unless stated otherwise, names are in the namespace `DLMF.Gamma.Real`.
 
-* `digamma_eq_deriv_log`, `hasDerivAt_log_Gamma`: `log Γ` has derivative `ψ` on `(0, ∞)`.
-* `digamma_eq_re_digamma`: agreement with the real part of Mathlib's `Complex.digamma`.
-* `digamma_one`, `digamma_nat_add_one`: `ψ(1) = -γ` and `ψ(n+1) = -γ + H_n`
-  (DLMF 5.4.12, 5.4.14).
-* `digamma_add_one`, `digamma_add_nat`: the recurrence `ψ(x+1) = ψ(x) + 1/x` (DLMF 5.5.2).
+* `ne_neg_natCast_of_pos`: positive reals are regular points of `Γ` and `ψ`.
+* `digamma_eq_deriv_div`: `ψ(x) = Γ'(x)/Γ(x)` at every real `x`.
+* `digamma_nat_add_one`: `ψ(n+1) = -γ + H_n` (DLMF 5.4.14).
 * `digamma_one_sub`: the reflection formula `ψ(1-x) - ψ(x) = π cot(π x)` on `(0, 1)`.
+* `DLMF.Gamma.differentiableAt_digamma`: the complex digamma function is differentiable away
+  from the poles `0, -1, -2, …`.
 
 ## Implementation notes
 
-DLMF's `ψ` is complex; Mathlib's `Complex.digamma` covers that case, and this real version is the
-one used in the AAR-based parts of the project. The series `ψ(x) = -γ + ∑ (1/(k+1) - 1/(x+k))`
-and the trigamma function are in `DLMF.Gamma.Digamma`.
+The series `ψ(x) = -γ + ∑ (1/(k+1) - 1/(x+k))` and the trigamma function are in
+`DLMF.Gamma.Digamma`.
 -/
 
 public section
@@ -49,93 +46,29 @@ namespace DLMF.Gamma.Real
 
 open _root_.Real
 
-local notation "γ" => eulerMascheroniConstant
+/-- The real digamma function; use TauCeti's `Real.digamma`. -/
+@[deprecated _root_.Real.digamma (since := "2026-12-12")]
+protected noncomputable alias digamma := _root_.Real.digamma
 
-/-- The real digamma function `ψ(x) = Γ'(x)/Γ(x)` (DLMF 5.2.2), for every real `x`. At the poles
-`x = 0, -1, -2, …` Mathlib's `Real.Gamma` is `0`, so `ψ` takes the junk value `0` there. It is
-TauCeti's `Real.digamma = logDeriv Gamma` (`DLMF.Gamma.Real.digamma_eq_realDigamma` in
-`DLMF.Gamma.Basic.DigammaBridge`). -/
-@[expose]
-def digamma (x : ℝ) : ℝ :=
-  deriv Gamma x / Gamma x
+/-- A positive real is not a pole `0, -1, -2, …` of `Γ`; this is the regularity hypothesis of
+TauCeti's digamma lemmas. -/
+theorem ne_neg_natCast_of_pos {x : ℝ} (hx : 0 < x) (m : ℕ) : x ≠ -(m : ℝ) :=
+  ((neg_nonpos.mpr m.cast_nonneg).trans_lt hx).ne'
 
-/-- Unfolding lemma for `digamma`: `ψ(x) = Γ'(x)/Γ(x)`. -/
-theorem digamma_def (x : ℝ) : digamma x = deriv Gamma x / Gamma x :=
-  rfl
+/-- The real digamma function is `ψ(x) = Γ'(x)/Γ(x)` at every real `x`; at the poles both sides
+are `0`. -/
+theorem digamma_eq_deriv_div (x : ℝ) : digamma x = deriv Gamma x / Gamma x := by
+  rw [digamma_def, logDeriv_apply]
 
-/-- For `x > 0`, `ψ(x)` is the derivative of `log Γ` at `x`. -/
-theorem digamma_eq_deriv_log {x : ℝ} (hx : 0 < x) :
-    digamma x = deriv (log ∘ Gamma) x := by
-  have hG : DifferentiableAt ℝ Gamma x :=
-    differentiableAt_Gamma fun m => ((neg_nonpos.mpr m.cast_nonneg).trans_lt hx).ne'
-  rw [digamma, Function.comp_def, deriv.log hG (Gamma_pos_of_pos hx).ne']
-
-open ComplexConjugate in
-/-- The real digamma function is the real part of Mathlib's complex digamma function. -/
-theorem digamma_eq_re_digamma {x : ℝ} (hx : 0 < x) :
-    digamma x = (Complex.digamma x).re := by
-  have hx' : ∀ m : ℕ, (x : ℂ) ≠ -m := fun m h => by
-    have : x = -(m : ℝ) := by exact_mod_cast h
-    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-  have hd : HasDerivAt Gamma (deriv Complex.Gamma x).re x :=
-    (Complex.differentiableAt_Gamma _ hx').hasDerivAt.real_of_complex
-  have hconj : conj (deriv Complex.Gamma x) = deriv Complex.Gamma x := by
-    have h := congrFun (deriv_conj_conj (f := Complex.Gamma)) (x : ℂ)
-    have hfun : (conj ∘ Complex.Gamma ∘ conj) = Complex.Gamma := by
-      funext z
-      simp [Function.comp_def, Complex.Gamma_conj]
-    rw [hfun] at h
-    simp only [Function.comp_def, Complex.conj_ofReal] at h
-    exact h.symm
-  have hre : deriv Complex.Gamma x = ((deriv Complex.Gamma x).re : ℂ) :=
-    (Complex.conj_eq_iff_re.mp hconj).symm
-  rw [digamma, hd.deriv, Complex.digamma_def, logDeriv_apply, Complex.Gamma_ofReal]
-  conv_rhs => rw [hre]
-  rw [Complex.div_ofReal_re, Complex.ofReal_re]
-
-/-- DLMF 5.4.12: `ψ(1) = -γ`. -/
-@[dlmf 5.4.E12]
-theorem digamma_one : digamma 1 = -γ := by
-  simp [digamma, hasDerivAt_Gamma_one.deriv]
-
-/-- Recurrence `ψ(x+1) = ψ(x) + 1/x`. -/
-@[dlmf 5.5.E2]
-theorem digamma_add_one {x : ℝ} (hx : 0 < x) : digamma (x + 1) = digamma x + x⁻¹ := by
-  have hx' : ∀ m : ℕ, (x : ℂ) ≠ -m := fun m h => by
-    have : x = -(m : ℝ) := by exact_mod_cast h
-    linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-  rw [digamma_eq_re_digamma (by linarith), digamma_eq_re_digamma hx, Complex.ofReal_add,
-    Complex.ofReal_one, Complex.digamma_apply_add_one _ hx', Complex.add_re,
-    ← Complex.ofReal_inv, Complex.ofReal_re]
-
-/-- `ψ(x + n) = ψ(x) + ∑_{k<n} 1/(x+k)` for `x > 0`. -/
-theorem digamma_add_nat {x : ℝ} (hx : 0 < x) (n : ℕ) :
-    digamma (x + n) = digamma x + ∑ k ∈ range n, (x + k)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hx' : 0 < x + n := add_pos_of_pos_of_nonneg hx (Nat.cast_nonneg n)
-    rw [Nat.cast_succ, ← add_assoc, digamma_add_one hx', ih, sum_range_succ]
-    ring
-
-/-- `ψ(n+1) = -γ + H_n`. -/
+/-- DLMF 5.4.14: `ψ(n+1) = -γ + H_n`. -/
 @[dlmf 5.4.E14]
 theorem digamma_nat_add_one (n : ℕ) :
-    digamma (n + 1) = -γ + (harmonic n : ℝ) := by
-  have := digamma_add_nat (by positivity : (0 : ℝ) < 1) n
+    digamma (n + 1) = -eulerMascheroniConstant + (harmonic n : ℝ) := by
+  have := digamma_apply_add_nat (ne_neg_natCast_of_pos one_pos) n
   simpa [digamma_one, harmonic, add_comm, add_left_comm] using this
 
-/-- For `x > 0`, `log Γ` has derivative `ψ(x)` at `x`. -/
-theorem hasDerivAt_log_Gamma {x : ℝ} (hx : 0 < x) :
-    HasDerivAt (fun y : ℝ => log (Gamma y)) (digamma x) x := by
-  have hG : DifferentiableAt ℝ Gamma x :=
-    differentiableAt_Gamma fun m =>
-      ((neg_nonpos.mpr m.cast_nonneg).trans_lt hx).ne'
-  have hlog := hG.hasDerivAt.log (Gamma_pos_of_pos hx).ne'
-  simpa [digamma, Function.comp_def] using hlog
-
 /-- Reflection formula for the digamma function, AAR (1.2.18). -/
-public theorem digamma_one_sub {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
+theorem digamma_one_sub {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     digamma (1 - x) - digamma x = π * cot (π * x) := by
   have hint : ∀ n : ℤ, (x : ℂ) ≠ n := fun n h => by
     have hxn : x = n := by exact_mod_cast h
@@ -143,9 +76,45 @@ public theorem digamma_one_sub {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     have h2 : n < (1 : ℤ) := by exact_mod_cast (show (n : ℝ) < 1 by linarith)
     omega
   have h := Complex.digamma_one_sub hint
-  rw [digamma_eq_re_digamma (by linarith), digamma_eq_re_digamma hx0, Complex.ofReal_sub,
-    Complex.ofReal_one, h, Complex.add_re, ← Complex.ofReal_mul, ← Complex.ofReal_cot,
-    ← Complex.ofReal_mul, Complex.ofReal_re]
+  apply Complex.ofReal_injective
+  push_cast
+  rw [← Complex.digamma_ofReal, ← Complex.digamma_ofReal]
+  push_cast
+  rw [h]
   ring
 
 end DLMF.Gamma.Real
+
+namespace DLMF.Gamma
+
+open Complex
+
+/-- The non-poles of `Γ` form an open set. -/
+theorem isOpen_setOf_Gamma_ne_zero : IsOpen {z : ℂ | Gamma z ≠ 0} := by
+  have : {z : ℂ | Gamma z ≠ 0} = (fun z : ℂ => (Gamma z)⁻¹) ⁻¹' {0}ᶜ := by
+    ext z; simp
+  rw [this]
+  exact isOpen_compl_singleton.preimage Complex.differentiable_one_div_Gamma.continuous
+
+/-- `Γ(z) ≠ 0` if and only if `z` is not a nonpositive integer. -/
+theorem Gamma_ne_zero_iff {z : ℂ} : Gamma z ≠ 0 ↔ ∀ m : ℕ, z ≠ -(m : ℂ) := by
+  rw [Ne, Gamma_eq_zero_iff]
+  push Not
+  rfl
+
+/-- `ψ` is differentiable away from the poles. -/
+theorem differentiableAt_digamma {x : ℂ} (hx : ∀ m : ℕ, x ≠ -(m : ℂ)) :
+    DifferentiableAt ℂ digamma x := by
+  have hU : {z : ℂ | Gamma z ≠ 0} ∈ 𝓝 x :=
+    isOpen_setOf_Gamma_ne_zero.mem_nhds (Gamma_ne_zero_iff.mpr hx)
+  have hdiff : DifferentiableOn ℂ Gamma {z : ℂ | Gamma z ≠ 0} := fun z hz =>
+    (differentiableAt_Gamma z (Gamma_ne_zero_iff.mp hz)).differentiableWithinAt
+  have han : AnalyticAt ℂ Gamma x :=
+    hdiff.analyticAt hU
+  have hd : DifferentiableAt ℂ (deriv Gamma) x := han.deriv.differentiableAt
+  have : digamma = fun z => deriv Gamma z / Gamma z := by
+    funext z; rw [digamma_def, logDeriv_apply]
+  rw [this]
+  exact hd.div (differentiableAt_Gamma x hx) (Gamma_ne_zero hx)
+
+end DLMF.Gamma

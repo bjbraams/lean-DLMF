@@ -107,13 +107,13 @@ lemma regular_pow_node {a b c d q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (ha 
 /-- The central factor and shifted upper parameter give the unit Bailey numerator. -/
 lemma integerFactor_mul_pochhammer_shift {q : ℂ} (hq0 : q ≠ 0) (a : ℂ) (m k : ℕ) :
     integerFactor a q ((k : ℤ) - m) * qPochhammer (a / q ^ (2 * m)) q k =
-      (1 - a / q ^ (2 * m)) / (1 - a) * DLMF.Bailey.unitD (a / q ^ (2 * m)) q k := by
+      (1 - a / q ^ (2 * m)) / (1 - a) * DLMF.QSeries.Bailey.unitD (a / q ^ (2 * m)) q k := by
   have he : a * q ^ (2 * ((k : ℤ) - m)) = a / q ^ (2 * m) * q ^ (2 * k) := by
     rw [show (2 : ℤ) * ((k : ℤ) - m) = ((2 * k : ℕ) : ℤ) - ((2 * m : ℕ) : ℤ) by
       push_cast; ring, zpow_sub₀ hq0, zpow_natCast, zpow_natCast]
     ring
   have H := congrArg (fun z : ℂ => z / (1 - a))
-    (DLMF.Bailey.qPochhammer_mul_one_sub_pow (a / q ^ (2 * m)) q k)
+    (DLMF.QSeries.Bailey.qPochhammer_mul_one_sub_pow (a / q ^ (2 * m)) q k)
   unfold integerFactor
   rw [he]
   linear_combination (norm := (simp only [div_eq_mul_inv]; ring)) H

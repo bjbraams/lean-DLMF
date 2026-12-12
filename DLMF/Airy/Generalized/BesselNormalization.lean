@@ -87,7 +87,7 @@ theorem generalizedAiryA_eq_besselKOnLog (n : ℕ) {z : ℂ} (hz : z ∈ slitPla
     sin ((generalizedAiryOrder n : ℂ) * π) * z ^ (1 / 2 : ℂ) *
       DLMF.Bessel.besselKOnLog (generalizedAiryOrder n : ℂ) (generalizedAiryLogZeta n z)
   have hA : AnalyticOnNhd ℂ (generalizedAiryA n) slitPlane :=
-    fun z _ => (generalizedAiryA_entire n).analyticAt z
+    fun z _ => (differentiable_generalizedAiryA n).analyticAt z
   have hF : AnalyticOnNhd ℂ F slitPlane := by
     intro z hz
     have hK := (DLMF.Bessel.analyticOnNhd_cylinderOnLog.2.2.2
@@ -204,9 +204,9 @@ theorem generalizedAiry_negative_eq_besselJOnLog {n : ℕ} (hn : Odd n) {z : ℂ
   have hG : AnalyticOnNhd ℂ G slitPlane :=
     (analyticOnNhd_const.mul hsqrt).mul ((hJ (-p)).sub (hJ p))
   have hA : AnalyticOnNhd ℂ (fun z => generalizedAiryA n (-z)) slitPlane :=
-    fun z _ => ((generalizedAiryA_entire n).comp differentiable_neg).analyticAt z
+    fun z _ => ((differentiable_generalizedAiryA n).comp differentiable_neg).analyticAt z
   have hB : AnalyticOnNhd ℂ (fun z => generalizedAiryB n (-z)) slitPlane :=
-    fun z _ => ((generalizedAiryB_entire n).comp differentiable_neg).analyticAt z
+    fun z _ => ((differentiable_generalizedAiryB n).comp differentiable_neg).analyticAt z
   have hζ {x : ℝ} (hx : 0 < x) : generalizedAiryZeta n x ∈ slitPlane := by
     rw [generalizedAiryZeta_ofReal n hx]
     exact ofReal_mem_slitPlane.mpr (by

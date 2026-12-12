@@ -62,7 +62,7 @@ noncomputable section
 
 open Finset Filter Asymptotics
 
-open DLMF.QSeries DLMF.Partitions
+open DLMF.QSeries DLMF.NumberTheory
 
 namespace DLMF.Combinatorics
 

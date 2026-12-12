@@ -26,23 +26,23 @@ import DLMF.Hypergeometric.QuadraticConnections
 # Hypergeometric transformation generators and beta transforms
 
 Rao–Lakshminarayanan, *Generalized Hypergeometric Functions* (2018), §8.5,
-(8.32)–(8.45), synopses RL-8.16/18/19/21/23/24. Germ identities use
+(8.32)–(8.45). Germ identities use
 ordinary globally regular lower parameters. Singular simultaneous terminating
 specializations require separate limits, not arbitrary finite truncation.
 
 ## Main results
 
 * `eventuallyEq_quadratic_contiguous_threeF2`: Contiguous quadratic generator 9,
-  Rao–Lakshminarayanan (8.32), RL-8.16
+  Rao–Lakshminarayanan (8.32)
 * `eventuallyEq_quadratic_veryWellPoised_fourF3`: Contiguous quadratic generator 11,
-  Rao–Lakshminarayanan (8.36), RL-8.18
+  Rao–Lakshminarayanan (8.36)
 * `eventuallyEq_andrews_stanton_fourF3`: Andrews–Stanton generator 12, Rao–Lakshminarayanan (8.38),
-  RL-8.19
+  Rao–Lakshminarayanan §8
 * `eventuallyEq_cubic_threeF2_squared_argument`: Cubic generator 14, Rao–Lakshminarayanan second
-  (8.40), RL-8.21
+  (8.40)
 * `generalizedHypergeometric_threeF2_connection_sum`
 * `generalizedHypergeometric_half_argument_even_odd`: Beta transform of the even–odd generator,
-  Rao–Lakshminarayanan second (8.45), RL-8.24
+  Rao–Lakshminarayanan second (8.45)
 -/
 
 public noncomputable section
@@ -100,7 +100,8 @@ private theorem quadraticContiguous_threeF2_eq (a b : ℂ)
     (hu : ‖u‖ < 1) :
     generalizedHypergeometric {2 * a - 1, a + 1 / 2, 2 * a - b} {a - 1 / 2, b} u =
       (1 - u) * ₂F₁ (2 * a) (2 * a + 1 - b) b u := by
-  have h3 := generalizedHypergeometric_hasSum_disk (a := {2 * a - 1, a + 1 / 2, 2 * a - b})
+  have h3 := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {2 * a - 1, a + 1 / 2, 2 * a -
+      b})
     (b := {a - 1 / 2, b}) (by simp) (by rwa [Multiset.pair_comm]) hu
   have h2 := (hasFPowerSeriesOnBall_ordinaryHypergeometric (2 * a) (2 * a + 1 - b) b).hasSum_mul_pow
     (mem_eball_one_of_norm_lt_one hu)
@@ -164,7 +165,7 @@ private theorem quadraticContiguous_cpow (a t : ℂ) (ht : ‖t‖ < 1 / 4) :
     cpow_add _ _ hp]
   ring
 
-/-- Contiguous quadratic generator 9, Rao–Lakshminarayanan (8.32), RL-8.16. -/
+/-- Contiguous quadratic generator 9, Rao–Lakshminarayanan (8.32). -/
 theorem eventuallyEq_quadratic_contiguous_threeF2 (a b : ℂ)
     (hreg : LowerParametersRegular {b, a - 1 / 2}) :
     ∀ᶠ t : ℂ in 𝓝 0,
@@ -230,7 +231,8 @@ private theorem generalizedHypergeometric_upper_shift (A L : Multiset ℂ)
   have hP := hasFPowerSeriesOnBall_generalizedHypergeometric (u ::ₘ A) L (by simpa using h) hL
   have h1 := hP.hasSum_mul_pow (mem_eball_one_of_norm_lt_one hz)
   have h2 := (hP.hasSum_z_mul_deriv (mem_eball_one_of_norm_lt_one hz)).div_const u
-  have h3 := generalizedHypergeometric_hasSum_disk (a := (u + 1) ::ₘ A) (by simpa using h) hL hz
+  have h3 := hasSum_generalizedHypergeometric_of_norm_lt_one (a := (u + 1) ::ₘ A) (by simpa using h)
+      hL hz
   rw [show z / u * deriv (generalizedHypergeometric (u ::ₘ A) L) z =
     z * deriv (generalizedHypergeometric (u ::ₘ A) L) z / u by ring]
   refine h3.unique ((h1.add h2).congr_fun fun n => ?_)
@@ -255,7 +257,7 @@ private theorem generalizedHypergeometric_veryWellPoised_shift (A L : Multiset �
   have hP := hasFPowerSeriesOnBall_generalizedHypergeometric A L h hL
   have h1 := hP.hasSum_mul_pow (mem_eball_one_of_norm_lt_one hz)
   have h2 := (hP.hasSum_z_mul_deriv (mem_eball_one_of_norm_lt_one hz)).div_const u
-  have h3 := generalizedHypergeometric_hasSum_disk (a := (u + 1) ::ₘ A) (b := u ::ₘ L)
+  have h3 := hasSum_generalizedHypergeometric_of_norm_lt_one (a := (u + 1) ::ₘ A) (b := u ::ₘ L)
     (by simpa using h) hL' hz
   rw [show z / u * deriv (generalizedHypergeometric A L) z =
     z * deriv (generalizedHypergeometric A L) z / u by ring]
@@ -338,7 +340,7 @@ private theorem quadraticVeryWellPoised_algebra (a t Hw Dw : ℂ) (ha : a ≠ 0)
   linear_combination (-Hw - t / (a / 2) * Dw * (-4 * (1 + t) / (1 - t) ^ 3)) * hZX -
     t / (a / 2) * a * Hw * hZY + Dw / (a / 2) * hwW - Hw * hda
 
-/-- Contiguous quadratic generator 11, Rao–Lakshminarayanan (8.36), RL-8.18. -/
+/-- Contiguous quadratic generator 11, Rao–Lakshminarayanan (8.36). -/
 theorem eventuallyEq_quadratic_veryWellPoised_fourF3 (a b c : ℂ)
     (hreg : LowerParametersRegular {a / 2, b, c}) :
     ∀ᶠ t : ℂ in 𝓝 0,
@@ -397,7 +399,7 @@ theorem eventuallyEq_quadratic_veryWellPoised_fourF3 (a b c : ℂ)
     deriv_quadraticArgument_mul F H a t ht hQ hHd, ← hF, ← hH, hQ t ht]
   exact quadraticVeryWellPoised_algebra a t _ _ ha0 hm
 
-/-- Andrews–Stanton generator 12, Rao–Lakshminarayanan (8.38), RL-8.19. -/
+/-- Andrews–Stanton generator 12, Rao–Lakshminarayanan (8.38). -/
 theorem eventuallyEq_andrews_stanton_fourF3 (a b : ℂ)
     (hreg : LowerParametersRegular {b + 3 / 2, 1 + a - b, (a + 1) / 3,
       2 + 2 * b, 1 + 2 * a - 2 * b, 2 * (1 + a) / 3}) :
@@ -614,7 +616,7 @@ private theorem CubicSquared.hasSum_shifted (a κ : ℂ) (m : ℕ) (A B : Multis
     have hpos : 0 ≤ ‖κ‖ * 2 ^ m * r ^ 2 := by positivity
     have hh : ‖((‖κ‖ * 2 ^ m * r ^ 2 : ℝ) : ℂ)‖ < 1 := by
       rwa [Complex.norm_real, Real.norm_of_nonneg hpos]
-    have h := (generalizedHypergeometric_hasSum_disk hAB hB hh).summable.norm
+    have h := (hasSum_generalizedHypergeometric_of_norm_lt_one hAB hB hh).summable.norm
     simpa only [D, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hpos] using h
   have hgeom₀ : 0 ≤ 2 * (1 + ‖a‖) * r := by positivity
   have hmajor :=
@@ -651,7 +653,8 @@ private theorem CubicSquared.hasSum_shifted (a κ : ℂ) (m : ℕ) (A B : Multis
       rw [neg_add, cpow_add _ _ hs₀, cpow_neg _ ((m : ℂ) * (k : ℂ)), hpow]
       simp only [ht_def, mul_pow, div_eq_mul_inv, pow_mul]
       ring
-  have hright := (generalizedHypergeometric_hasSum_disk hAB hB ht).mul_left ((1 - z) ^ (-a))
+  have hright := (hasSum_generalizedHypergeometric_of_norm_lt_one hAB hB ht).mul_left ((1 - z) ^
+      (-a))
   have hR := hF.hasSum.prod_fiberwise hrow
   rw [← hR.unique hright]
   let G : ℕ × ℕ → ℂ := fun nk => if 2 * nk.2 ≤ nk.1 then F (nk.2, nk.1 - 2 * nk.2) else 0
@@ -682,7 +685,7 @@ private theorem CubicSquared.hasSum_shifted (a κ : ℂ) (m : ℕ) (A B : Multis
   have hkn : 2 * k ≤ n := by have := mem_range.mp hk; omega
   simp only [G, F, ite_eq_left hkn, show 2 * k + (n - 2 * k) = n by omega]
 
-/-- Cubic generator 14, Rao–Lakshminarayanan second (8.40), RL-8.21. -/
+/-- Cubic generator 14, Rao–Lakshminarayanan second (8.40). -/
 theorem eventuallyEq_cubic_threeF2_squared_argument (a b : ℂ)
     (hreg : LowerParametersRegular {b, 3 * a - b + 3 / 2, 2 * b - 1, 2 + 6 * a - 2 * b}) :
     ∀ᶠ t : ℂ in 𝓝 0,
@@ -711,7 +714,8 @@ theorem eventuallyEq_cubic_threeF2_squared_argument (a b : ℂ)
   have hR := CubicSquared.hasSum_shifted (3 * a) (27 / 4) 3 {a, a + 1 / 3, a + 2 / 3}
     {b, 3 * a - b + 3 / 2} (by simp) hB (h₁.trans (by norm_num)) hs hbin
   simp_rw [Nat.cast_ofNat, CubicSquared.sum_coefficients a b hreg] at hR
-  have hL := generalizedHypergeometric_hasSum_disk (a := {3 * a, b - 1 / 2, 1 + 3 * a - b})
+  have hL := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {3 * a, b - 1 / 2, 1 + 3 * a -
+      b})
     (by simp) hB' (z := 4 * t) (by rw [norm_mul]; norm_num; linarith)
   have harg : (27 / 4 : ℂ) * t ^ 2 / (1 - t) ^ 3 = 27 * t ^ 2 / (4 * (1 - t) ^ 3) := by
     simp only [div_eq_mul_inv, mul_inv_rev]
@@ -720,7 +724,7 @@ theorem eventuallyEq_cubic_threeF2_squared_argument (a b : ℂ)
   refine hR.unique (hL.congr_fun fun n => ?_)
   rw [mul_pow]; ring
 
-/-- Beta transform of the connection generator, Rao–Lakshminarayanan first (8.45), RL-8.23:
+/-- Beta transform of the connection generator, Rao–Lakshminarayanan first (8.45):
 for `d - a - b` not an integer, `0 < re (d + e - a - b - c)`, `0 < re (1 + c - d)` and regular
 lower parameters,
 `₃F₂(a, b, c; d, e; 1) = Γ(d) Γ(d - a - b)/(Γ(d - a) Γ(d - b)) ₃F₂(a, b, e - c; 1 + a + b - d, e; 1)
@@ -879,7 +883,7 @@ private theorem HalfArgument.summable_norm_coeff {A B : Multiset ℂ} (h : A.car
 private theorem HalfArgument.summable_norm_coeff_mul_pow {A B : Multiset ℂ}
     (h : A.card ≤ B.card + 1) (hB : LowerParametersRegular B) {w : ℂ} (hw : ‖w‖ < 1) :
     Summable (fun n : ℕ => ‖generalizedHypergeometricCoeff A B n * w ^ n‖) :=
-  (generalizedHypergeometric_hasSum_disk h hB
+  (hasSum_generalizedHypergeometric_of_norm_lt_one h hB
     (z := ((‖w‖ : ℝ) : ℂ)) (by simpa using hw)).summable.norm.congr fun n => by
       simp [norm_pow]
 
@@ -998,7 +1002,7 @@ private theorem HalfArgument.left_eq_value (a b d e : ℂ) (hc : ∀ k : ℕ, (a
         Multiset.prod_singleton, pochhammer_zero, add_zero, norm_mul, norm_div, mul_one,
         norm_pow]
       ring)
-  have hL := generalizedHypergeometric_hasSum_disk (a := {a, b, e - d})
+  have hL := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {a, b, e - d})
     (b := {(a + b + 1) / 2, e}) (by simp) hreg (z := 1 / 2) (by norm_num)
   refine hL.unique (h1.congr_fun fun n => ?_)
   simp only [generalizedHypergeometricCoeff, gaussHypergeometricCoeff, pochhammerProduct,
@@ -1051,7 +1055,7 @@ private theorem HalfArgument.excess_odd {a b d e v w : ℂ}
 
 end HalfArgument
 
-/-- Beta transform of the even–odd generator, Rao–Lakshminarayanan second (8.45), RL-8.24. -/
+/-- Beta transform of the even–odd generator, Rao–Lakshminarayanan second (8.45). -/
 theorem generalizedHypergeometric_half_argument_even_odd (a b d e : ℂ)
     (hd : 0 < d.re) (hed : 0 < (e - d).re)
     (hex : 0 < (e - d + (1 + a + b) / 2 - a - b).re)

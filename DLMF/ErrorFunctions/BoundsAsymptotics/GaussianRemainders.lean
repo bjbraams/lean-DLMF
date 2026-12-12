@@ -20,6 +20,7 @@ import DLMF.ErrorFunctions.Basic.Properties
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Asymptotic expansion and remainders for the complementary error function
@@ -221,7 +222,7 @@ theorem erfc_eq_integral_rotate {θ : ℝ} (hθ : |θ| < π / 4) (z : ℂ) :
   have hL := differentiable_laplace_gauss_rotate hθ
   simp only [smul_eq_mul] at hL
   have hd1 : Differentiable ℂ erfc := by
-    unfold erfc; exact differentiable_const _ |>.sub differentiable_erf_complex
+    unfold erfc; exact differentiable_const _ |>.sub differentiable_erf
   have hd2 : Differentiable ℂ (fun z : ℂ => 1 / Real.sqrt π * cexp (-z ^ 2) * (exp (θ * I) *
       ∫ r in Ioi (0 : ℝ), cexp (-(z * exp (θ * I) * r)) *
         cexp (-(((r : ℂ) * exp (θ * I)) ^ 2 / 4)))) := by
@@ -329,18 +330,6 @@ theorem gauss_sub_sum_isBigO (θ : ℝ) (N : ℕ) :
         gcongr
     _ = 3 * r ^ N := by ring
 
-/-- `(1/2)ₙ 4ⁿ n! = (2n)!`. -/
-theorem pochhammer_half_mul_four_pow_mul_factorial (n : ℕ) :
-    pochhammer (1 / 2) n * (4 ^ n * (n.factorial : ℂ)) = ((2 * n).factorial : ℂ) := by
-  induction n with
-  | zero => simp [pochhammer]
-  | succ n ih =>
-    rw [pochhammer_succ, show 2 * (n + 1) = 2 * n + 1 + 1 by ring, Nat.factorial_succ (2 * n + 1),
-      Nat.factorial_succ (2 * n), Nat.factorial_succ n]
-    push_cast
-    rw [← ih]
-    ring
-
 /-- `erfc z ~ π^{-1/2} e^{-z²} ∑ (-1)ⁿ (1/2)ₙ z^{-2n-1}` in a rotated sector. -/
 theorem erfc_rotSector_asymptotic {θ δ : ℝ} (hθ : |θ| < π / 4) (hδ : 0 < δ) :
     HasAsymptoticExpansion (comap (fun z : ℂ => z * exp (θ * I)) (sectorAtTop δ))
@@ -365,7 +354,9 @@ theorem erfc_rotSector_asymptotic {θ δ : ℝ} (hθ : |θ| < π / 4) (hδ : 0 <
   · funext n
     have hπ : (Real.sqrt π : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
     have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
-    have hp := pochhammer_half_mul_four_pow_mul_factorial n
+    have hp : pochhammer (1 / 2) n * (4 ^ n * (n.factorial : ℂ)) =
+        ((2 * n).factorial : ℂ) := by
+      rw [pochhammer_half, div_mul_cancel₀ _ (mul_ne_zero (pow_ne_zero _ (by norm_num)) hf)]
     simp only [Pi.smul_apply, smul_eq_mul, gaussQuarterCoeff, even_two_mul, ite_true,
       show 2 * n / 2 = n by omega]
     rw [show ((2 * n : ℕ) : ℂ) + 1 = ((2 * n : ℕ) : ℂ) + 1 from rfl,
@@ -424,19 +415,6 @@ theorem pochhammer_half_eq_Gamma (n : ℕ) :
     have : ((n+1:ℕ):ℝ)+1/2 = ((n:ℝ)+1/2)+1 := by push_cast; ring
     rw [this, Real.Gamma_add_one (by positivity)]
     push_cast; ring
-
-/-- `r e^{iy}` lies in the slit plane for `r > 0` and `|y| < π`. -/
-theorem ofReal_mul_exp_mem_slitPlane {r y : ℝ} (hr : 0 < r) (hy : |y| < π) :
-    (r : ℂ) * exp (y * I) ∈ slitPlane := by
-  rw [mem_slitPlane_iff]
-  by_cases hs : Real.sin y = 0
-  · left
-    have hy0 : y = 0 := (Real.sin_eq_zero_iff_of_lt_of_lt (by linarith [neg_abs_le y])
-      (by linarith [le_abs_self y])).mp hs
-    subst hy0; simp [hr]
-  · right
-    rw [im_ofReal_mul, exp_ofReal_mul_I_im]
-    exact mul_ne_zero hr.ne' hs
 
 /-- Bound for the kernel `t^{-1/2}/(1+t)` of the Laplace form of `erfc` along rays. -/
 theorem norm_erfcKernel_le {θ c : ℝ} (hc0 : 0 < c)
@@ -541,7 +519,7 @@ theorem erfc_eq_integral_rotate_laplace {θ : ℝ} (hθ : |θ| < π) {z : ℂ}
     exact hLd.comp (by fun_prop : DifferentiableOn ℂ (fun z : ℂ => z ^ 2 * exp (θ * I)) U)
       (fun z hz => hUre z hz)
   have hd1 : Differentiable ℂ erfc := by
-    unfold erfc; exact differentiable_const _ |>.sub differentiable_erf_complex
+    unfold erfc; exact differentiable_const _ |>.sub differentiable_erf
   -- agreement near `z₀ = e^{-iθ/4}`
   have hagree : ∀ w : ℂ, |w.im| < w.re → w ∈ U → erfc w = exp (-w ^ 2) / π *
       (exp (θ * I) * ∫ r in Ioi (0 : ℝ), cexp (-(w ^ 2 * exp (θ * I) * r)) * G r) := by

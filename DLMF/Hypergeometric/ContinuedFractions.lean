@@ -127,8 +127,8 @@ theorem GaussContinuedFraction.ofReal (α β γ x : ℝ) :
 /-- The terms are nonnegative for nonnegative parameters and argument. -/
 theorem GaussContinuedFraction.term_nonneg {α β γ x : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 < γ)
     (hx : 0 ≤ x) (n : ℕ) : 0 ≤ GaussContinuedFraction.term α β γ x n := by
-  have := pochhammer_eval_nonneg hα n
-  have := pochhammer_eval_nonneg hβ n
+  have := ascPochhammer_eval_nonneg hα n
+  have := ascPochhammer_eval_nonneg hβ n
   have : 0 < Real.Gamma (γ + n) := Real.Gamma_pos_of_pos (by positivity)
   unfold GaussContinuedFraction.term
   positivity

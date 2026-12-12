@@ -7,6 +7,7 @@ module
 
 public import DLMF.Theta.Basic.Definitions
 import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Theta functions: nome forms and Fourier series (DLMF §20.2(i))
@@ -131,7 +132,7 @@ theorem hasSum_jacobiThetaThreeTau (z : ℂ) {τ : ℂ} (hτ : 0 < τ.im) :
   convert h using 2 with n
   rw [jacobiTheta₂_term]
   congr 1
-  field_simp [pi_ne_zero']
+  field_simp [Complex.ofReal_pi_ne_zero]
   ring
 
 /-- DLMF 20.2.3: `θ₃(z|τ) = 1 + 2∑_{n≥1} q^{n²} cos(2nz)`, `q = e^{iπτ}`, `Im τ > 0`. -/

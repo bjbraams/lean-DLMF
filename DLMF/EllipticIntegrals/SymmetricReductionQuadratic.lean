@@ -14,7 +14,7 @@ import Mathlib.Analysis.Calculus.Darboux
 # The quadratic-pair reduction (19.29.20)
 
 The substitution `u = U(t)` of (19.29.19) with base point `a > 0`, the boundary term
-`t a / U(t)`, and the limit `a ↓ y`, giving `quadratic_second_aux`, the statement of
+`t a / U(t)`, and the limit `a ↓ y`, giving `quadratic_second_reduction`, the statement of
 DLMF 19.29.20.
 -/
 
@@ -510,7 +510,7 @@ lemma quadraticPairU_sq_add_nonneg {a₁ b₁ a₂ b₂ a x : ℝ} (ha : 0 < a) 
 
 /-- For `0 ≤ y < x` and two quadratics positive on `(y,x)`, the integrable second moment of their
 reciprocal square-root product reduces to a Carlson `R_D` term and `xy/U` when `U ≠ 0`. -/
-theorem quadratic_second_aux {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 ≤ y) (hxy : y < x)
+theorem quadratic_second_reduction {a₁ b₁ a₂ b₂ x y : ℝ} (hy : 0 ≤ y) (hxy : y < x)
     (hQ : ∀ t ∈ Ioo y x, 0 < a₁ + b₁ * t ^ 2 ∧ 0 < a₂ + b₂ * t ^ 2)
     (hint : IntegrableOn (fun t => t ^ 2 / √((a₁ + b₁ * t ^ 2) * (a₂ + b₂ * t ^ 2))) (Ioo y x))
     (hU : quadraticPairU a₁ b₁ a₂ b₂ x y ≠ 0) :

@@ -254,7 +254,7 @@ theorem sigmaAtIndex_sq (H : DLMF.Weierstrass.HalfPeriods) {z : ℂ} (hz : z ∉
 
 /-- DLMF 19.25.40 with `σ_j` written out: for `z ∉ 𝕃` with `σ_j²(z) ∈ ℂ \ (-∞, 0]`,
 `z + 2ω = ± σ(z) R_F(σ₁²(z), σ₂²(z), σ₃²(z))` for some `2ω ∈ 𝕃` and some sign. -/
-theorem eq_weierstrassSigma_mul_symmetricEllipticRF_aux (H : DLMF.Weierstrass.HalfPeriods)
+theorem eq_weierstrassSigma_mul_symmetricEllipticRF_explicit (H : DLMF.Weierstrass.HalfPeriods)
     {z : ℂ} (hz : z ∉ H.lattice)
     (hσ : ∀ j ∈ ({1, 2, 3} : Finset ℕ), (cexp (-(H.eta j * z)) *
       H.weierstrassSigma (z + H.halfPeriod j) / H.weierstrassSigma (H.halfPeriod j)) ^ 2 ∈

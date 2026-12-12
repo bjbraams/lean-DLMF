@@ -144,7 +144,7 @@ private lemma ferrersP_zero_one (ν : ℂ) : ferrersP ν 0 1 = 1 := by
     simp only [one_re, neg_re, natCast_re] at hr
     have hn0 : (0:ℝ) ≤ n := Nat.cast_nonneg n
     linarith
-  simp [regularizedGaussHypergeometric_zero_of_regular hc]
+  simp [regularizedGaussHypergeometric_zero]
 
 /-- Ordered partial sums in Dougall's expansion converge, including at the endpoint. -/
 theorem tendsto_partialSum_negative_order {ν : ℂ} (hν : ∀ n : ℤ, ν ≠ n)

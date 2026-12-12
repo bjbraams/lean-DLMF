@@ -17,6 +17,8 @@ import DLMF.ErrorFunctions.Basic.Properties
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.Calculus.Deriv.Star
+import DLMFMathlib.Analysis.Calculus.Deriv.EqOfSameDeriv
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Where the zeros of `erf`, `erfc` and the Fresnel integrals can lie (DLMF §7.13(i)–(ii))
@@ -38,10 +40,8 @@ enumerations there.
   §7.13(ii)).
 * `ZeroClassification.erf_ofReal_ne_zero`, `ZeroClassification.erf_I_mul_ofReal_ne_zero`: `erf` has
   no zero on the real or imaginary axis other than `0`.
-* `ZeroClassification.fresnelC_neg`, `ZeroClassification.fresnelC_conj`,
-  `ZeroClassification.fresnelC_I_mul`, `ZeroClassification.fresnelS_I_mul` and their
-  companions: the symmetries `C(-z) = -C(z)`, `C(z̄) = conj C(z)`, `C(iz) = i C(z)`,
-  `S(iz) = -i S(z)`.
+* `ZeroClassification.fresnelC_conj`, `ZeroClassification.fresnelS_conj`: `C(z̄) = conj C(z)`
+  and `S(z̄) = conj S(z)`.
 * `ZeroClassification.fresnelC_diag_ne_zero`, `ZeroClassification.fresnelS_diag_ne_zero`:
   no zeros on the diagonal `ℝ(1+i)` other than `0`, since `C((1+i)x) = (1+i)x ∫₀¹ cosh(πt²x²) dt`.
 * `ZeroClassification.fresnelC_ofReal_ne_zero`,
@@ -65,9 +65,9 @@ namespace DLMF.Confluent
 theorem ZeroClassification.erf_conj (z : ℂ) : erf (conj z) = conj (erf z) := by
   have hd : ∀ w, HasDerivAt (fun w => conj (erf (conj w)) - erf w) 0 w := by
     intro w
-    have h1 := (hasDerivAt_erf_complex (conj w)).conj_conj
+    have h1 := (hasDerivAt_erf (conj w)).conj_conj
     rw [conj_conj] at h1
-    have h2 := hasDerivAt_erf_complex w
+    have h2 := hasDerivAt_erf w
     convert h1.sub h2 using 1
     · rfl
     · rw [map_mul, map_div₀, Complex.conj_ofReal, map_ofNat, ← Complex.exp_conj, map_neg,
@@ -80,7 +80,7 @@ theorem ZeroClassification.erf_conj (z : ℂ) : erf (conj z) = conj (erf z) := b
 /-- `erfc` is entire. -/
 theorem ZeroClassification.differentiable_erfc : Differentiable ℂ erfc := by
   unfold erfc
-  exact (differentiable_const _).sub differentiable_erf_complex
+  exact (differentiable_const _).sub differentiable_erf
 
 /-- `erfc` commutes with complex conjugation. -/
 theorem ZeroClassification.erfc_conj (z : ℂ) : erfc (conj z) = conj (erfc z) := by
@@ -205,15 +205,6 @@ theorem ZeroClassification.norm_erfc_le_one_of_nonneg {z : ℂ} (hz : 0 ≤ z.re
       ≤ 1 / Real.sqrt π * 1 * Real.sqrt π := by gcongr
     _ = 1 := by field_simp
 
-/-- `(z²).re = ‖z‖² cos (2 ph z)`. -/
-theorem ZeroClassification.re_sq (z : ℂ) : (z ^ 2).re = ‖z‖ ^ 2 * Real.cos (2 * arg z) := by
-  rw [Real.cos_two_mul, pow_two, mul_re]
-  have hc := norm_mul_cos_arg z
-  have hs := norm_mul_sin_arg z
-  have hsc := Real.sin_sq_add_cos_sq (arg z)
-  rw [← hc, ← hs]
-  nlinarith [hsc]
-
 /-- **Zeros of `erfc` lie in the sectors `π/2 < |ph z| < 3π/4`** (DLMF §7.13(ii)). -/
 theorem ZeroClassification.erfc_zero_arg {z : ℂ} (h0 : erfc z = 0) :
     π / 2 < |arg z| ∧ |arg z| < 3 * π / 4 := by
@@ -240,7 +231,7 @@ theorem ZeroClassification.erfc_zero_arg {z : ℂ} (h0 : erfc z = 0) :
     -- `ζ = -z` lies in `|ph ζ| ≤ π/4`
     have hre' : 0 ≤ (-z).re := by simp; linarith
     have hre2 : 0 ≤ ((-z) ^ 2).re := by
-      rw [neg_sq, ZeroClassification.re_sq]
+      rw [neg_sq, Complex.re_sq_eq_norm_sq_mul_cos]
       have hc2 : 0 ≤ Real.cos (2 * arg z) := by
         rw [← Real.cos_abs, abs_mul, abs_two,
           show 2 * |arg z| = (2 * |arg z| - 2 * π) + 2 * π by ring, Real.cos_add_two_pi]
@@ -312,90 +303,35 @@ theorem ZeroClassification.erf_I_mul_ofReal_ne_zero {y : ℝ} (hy : y ≠ 0) : e
   refine mul_ne_zero (mul_ne_zero (div_ne_zero two_ne_zero hsp) I_ne_zero)
     (mul_ne_zero (Complex.exp_ne_zero _) (by exact_mod_cast hne))
 
-/-- Two functions with the same derivative everywhere and the same value at `0` agree. -/
-theorem ZeroClassification.eq_of_hasDerivAt {f g f' : ℂ → ℂ} (hf : ∀ z, HasDerivAt f (f' z) z)
-    (hg : ∀ z, HasDerivAt g (f' z) z) (h0 : f 0 = g 0) (z : ℂ) : f z = g z := by
-  have hd : ∀ w, HasDerivAt (fun w => f w - g w) 0 w := fun w => by
-    have h := (hf w).sub (hg w)
-    rwa [sub_self] at h
-  have hc := is_const_of_deriv_eq_zero (fun w => (hd w).differentiableAt)
-    (fun w => (hd w).deriv) z 0
-  simp only [h0, sub_self] at hc
-  exact sub_eq_zero.mp hc
-
-/-- `C` is odd. -/
-theorem ZeroClassification.fresnelC_neg (z : ℂ) : fresnelC (-z) = -fresnelC z :=
-  ZeroClassification.eq_of_hasDerivAt (f' := fun z => -cos (π * z ^ 2 / 2))
-    (fun z => by
-      have := (hasDerivAt_fresnelC_complex (-z)).comp z (hasDerivAt_neg z)
-      simpa [neg_sq] using this)
-    (fun z => (hasDerivAt_fresnelC_complex z).neg)
-    (by simp [fresnelC, primitive_zero]) z
-
-/-- `S` is odd. -/
-theorem ZeroClassification.fresnelS_neg (z : ℂ) : fresnelS (-z) = -fresnelS z :=
-  ZeroClassification.eq_of_hasDerivAt (f' := fun z => -sin (π * z ^ 2 / 2))
-    (fun z => by
-      have := (hasDerivAt_fresnelS_complex (-z)).comp z (hasDerivAt_neg z)
-      simpa [neg_sq] using this)
-    (fun z => (hasDerivAt_fresnelS_complex z).neg)
-    (by simp [fresnelS, primitive_zero]) z
-
 /-- `C` commutes with conjugation. -/
 theorem ZeroClassification.fresnelC_conj (z : ℂ) : fresnelC (conj z) =
     conj (fresnelC z) := by
-  have h := ZeroClassification.eq_of_hasDerivAt (f' := fun z => cos (π * z ^ 2 / 2))
+  have h := eq_of_forall_hasDerivAt (x₀ := 0) (f' := fun z => cos (π * z ^ 2 / 2))
     (f := fun z => conj (fresnelC (conj z)))
     (fun z => by
-      have h1 := (hasDerivAt_fresnelC_complex (conj z)).conj_conj
+      have h1 := (hasDerivAt_fresnelC (conj z)).conj_conj
       rw [conj_conj] at h1
       convert h1 using 1
       · rfl
       rw [← Complex.cos_conj]
       simp only [map_div₀, map_mul, Complex.conj_ofReal, map_pow, conj_conj, map_ofNat])
-    hasDerivAt_fresnelC_complex (by simp [fresnelC, primitive_zero]) z
+    hasDerivAt_fresnelC (by simp [fresnelC, primitive_zero]) z
   rw [← h, conj_conj]
 
 /-- `S` commutes with conjugation. -/
 theorem ZeroClassification.fresnelS_conj (z : ℂ) : fresnelS (conj z) =
     conj (fresnelS z) := by
-  have h := ZeroClassification.eq_of_hasDerivAt (f' := fun z => sin (π * z ^ 2 / 2))
+  have h := eq_of_forall_hasDerivAt (x₀ := 0) (f' := fun z => sin (π * z ^ 2 / 2))
     (f := fun z => conj (fresnelS (conj z)))
     (fun z => by
-      have h1 := (hasDerivAt_fresnelS_complex (conj z)).conj_conj
+      have h1 := (hasDerivAt_fresnelS (conj z)).conj_conj
       rw [conj_conj] at h1
       convert h1 using 1
       · rfl
       rw [← Complex.sin_conj]
       simp only [map_div₀, map_mul, Complex.conj_ofReal, map_pow, conj_conj, map_ofNat])
-    hasDerivAt_fresnelS_complex (by simp [fresnelS, primitive_zero]) z
+    hasDerivAt_fresnelS (by simp [fresnelS, primitive_zero]) z
   rw [← h, conj_conj]
-
-/-- `C(iz) = i C(z)`. -/
-theorem ZeroClassification.fresnelC_I_mul (z : ℂ) : fresnelC (I * z) = I *
-    fresnelC z :=
-  ZeroClassification.eq_of_hasDerivAt (f' := fun z => I * cos (π * z ^ 2 / 2))
-    (fun z => by
-      have := (hasDerivAt_fresnelC_complex (I * z)).comp z ((hasDerivAt_id z).const_mul I)
-      convert this using 1
-      simp only [mul_one, mul_pow, I_sq]
-      rw [show π * (-1 * z ^ 2) / 2 = -(π * z ^ 2 / 2) by ring, Complex.cos_neg]
-      ring)
-    (fun z => (hasDerivAt_fresnelC_complex z).const_mul I)
-    (by simp [fresnelC, primitive_zero]) z
-
-/-- `S(iz) = -i S(z)`. -/
-theorem ZeroClassification.fresnelS_I_mul (z : ℂ) : fresnelS (I * z) = -I *
-    fresnelS z :=
-  ZeroClassification.eq_of_hasDerivAt (f' := fun z => -I * sin (π * z ^ 2 / 2))
-    (fun z => by
-      have := (hasDerivAt_fresnelS_complex (I * z)).comp z ((hasDerivAt_id z).const_mul I)
-      convert this using 1
-      simp only [mul_one, mul_pow, I_sq]
-      rw [show π * (-1 * z ^ 2) / 2 = -(π * z ^ 2 / 2) by ring, Complex.sin_neg]
-      ring)
-    (fun z => (hasDerivAt_fresnelS_complex z).const_mul (-I))
-    (by simp [fresnelS, primitive_zero]) z
 
 /-- On the diagonal, `C((1+i)x) = (1+i) x ∫₀¹ cosh(π t² x²) dt`. -/
 theorem ZeroClassification.fresnelC_diag (x : ℝ) :
@@ -472,7 +408,7 @@ theorem ZeroClassification.norm_laplace_le {s a : ℝ} (hs : 0 < s) (ha : 0 < a)
 
 /-- The Fresnel auxiliary functions on the positive axis: `‖f(x)‖ ≤ 1/(πx)` and
 `‖g(x)‖ ≤ (π√2)⁻¹ (2/(πx²))^{3/2} Γ(3/2)`. -/
-lemma ZeroClassification.fresnelAux_norm_le {x : ℝ} (hx : 0 < x) :
+lemma ZeroClassification.norm_fresnelAuxiliary_le {x : ℝ} (hx : 0 < x) :
     ‖fresnelAuxiliaryFComplex x‖ ≤ 1 / (π * Real.sqrt 2) * ((1 / (π * x ^ 2 / 2)) ^ (1 / 2 : ℝ) *
         Real.Gamma (1 / 2)) ∧
       ‖fresnelAuxiliaryGComplex x‖ ≤ 1 / (π * Real.sqrt 2) * ((1 / (π * x ^ 2 / 2)) ^ (3 / 2 : ℝ) *
@@ -516,9 +452,9 @@ lemma ZeroClassification.fresnelAux_norm_le {x : ℝ} (hx : 0 < x) :
     exact ZeroClassification.norm_laplace_le (by norm_num) ha (hkey _ _ (by norm_num))
 
 /-- For `x ≥ 1`, `‖f(x)‖ + ‖g(x)‖ < 1/2`. -/
-lemma ZeroClassification.fresnelAux_sum_lt {x : ℝ} (hx : 1 ≤ x) :
+lemma ZeroClassification.norm_fresnelAuxiliaryF_add_norm_fresnelAuxiliaryG_lt {x : ℝ} (hx : 1 ≤ x) :
     ‖fresnelAuxiliaryFComplex x‖ + ‖fresnelAuxiliaryGComplex x‖ < 1 / 2 := by
-  obtain ⟨hF, hG⟩ := ZeroClassification.fresnelAux_norm_le (by linarith : (0 : ℝ) < x)
+  obtain ⟨hF, hG⟩ := ZeroClassification.norm_fresnelAuxiliary_le (by linarith : (0 : ℝ) < x)
   have hpi := Real.pi_gt_d2
   have hs2 : (1.41 : ℝ) < Real.sqrt 2 := by
     rw [Real.lt_sqrt (by norm_num)]; norm_num
@@ -569,7 +505,7 @@ theorem ZeroClassification.fresnelC_ofReal_ne_zero {x : ℝ} (hx : x ≠ 0) : fr
   wlog hpos : 0 < x generalizing x
   · have hneg : 0 < -x := neg_pos.mpr (lt_of_le_of_ne (not_lt.mp hpos) hx)
     have := this (neg_ne_zero.mpr hx) hneg
-    rwa [ofReal_neg, ZeroClassification.fresnelC_neg, neg_ne_zero] at this
+    rwa [ofReal_neg, fresnelC_neg, neg_ne_zero] at this
   rcases le_or_gt x 1 with h1 | h1
   · rw [fresnelC_ofReal, Complex.ofReal_ne_zero]
     refine (intervalIntegral.intervalIntegral_pos_of_pos_on
@@ -582,9 +518,9 @@ theorem ZeroClassification.fresnelC_ofReal_ne_zero {x : ℝ} (hx : x ≠ 0) : fr
       have : t ^ 2 < 1 := by nlinarith [ht.1]
       nlinarith [Real.pi_pos]
   · intro h0
-    have h := fresnelC_aux (x : ℂ)
+    have h := fresnelC_eq_auxiliary (x : ℂ)
     rw [h0] at h
-    have hsum := ZeroClassification.fresnelAux_sum_lt h1.le
+    have hsum := ZeroClassification.norm_fresnelAuxiliaryF_add_norm_fresnelAuxiliaryG_lt h1.le
     have hsin : ‖sin (π * (x : ℂ) ^ 2 / 2)‖ ≤ 1 := by
       rw [show π * (x : ℂ) ^ 2 / 2 = ((π * x ^ 2 / 2 : ℝ) : ℂ) by push_cast; ring,
         ← ofReal_sin, Complex.norm_real, Real.norm_eq_abs]
@@ -610,7 +546,7 @@ theorem ZeroClassification.fresnelS_ofReal_ne_zero {x : ℝ} (hx : x ≠ 0) : fr
   wlog hpos : 0 < x generalizing x
   · have hneg : 0 < -x := neg_pos.mpr (lt_of_le_of_ne (not_lt.mp hpos) hx)
     have := this (neg_ne_zero.mpr hx) hneg
-    rwa [ofReal_neg, ZeroClassification.fresnelS_neg, neg_ne_zero] at this
+    rwa [ofReal_neg, fresnelS_neg, neg_ne_zero] at this
   rcases le_or_gt x 1 with h1 | h1
   · rw [fresnelS_ofReal, Complex.ofReal_ne_zero]
     refine (intervalIntegral.intervalIntegral_pos_of_pos_on
@@ -621,9 +557,9 @@ theorem ZeroClassification.fresnelS_ofReal_ne_zero {x : ℝ} (hx : x ≠ 0) : fr
       have : t ^ 2 < 1 := by nlinarith [ht.1]
       nlinarith [Real.pi_pos]
   · intro h0
-    have h := fresnelS_aux (x : ℂ)
+    have h := fresnelS_eq_auxiliary (x : ℂ)
     rw [h0] at h
-    have hsum := ZeroClassification.fresnelAux_sum_lt h1.le
+    have hsum := ZeroClassification.norm_fresnelAuxiliaryF_add_norm_fresnelAuxiliaryG_lt h1.le
     have hsin : ‖sin (π * (x : ℂ) ^ 2 / 2)‖ ≤ 1 := by
       rw [show π * (x : ℂ) ^ 2 / 2 = ((π * x ^ 2 / 2 : ℝ) : ℂ) by push_cast; ring,
         ← ofReal_sin, Complex.norm_real, Real.norm_eq_abs]

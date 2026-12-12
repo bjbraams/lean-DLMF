@@ -7,6 +7,7 @@ module
 
 public import DLMF.Heun.Basic.Definitions
 import DLMF.Heun.Basic.Equation
+import DLMFMathlib.Analysis.Complex.CpowLogDeriv
 import DLMF.Heun.Fuchsian.Equilibrium
 import DLMF.Heun.Fuchsian.Weight
 import DLMF.Heun.Fuchsian.GreenIdentity
@@ -256,7 +257,7 @@ theorem stieltjes_zeros_critical {N n : ℕ} {a γ : Fin N → ℂ} {V S : ℂ[X
   have hAd : ∀ i ℓ, HasDerivAt (A i ℓ) (γ ℓ / 2 * (if i = k then 1 else 0) / (z i - a ℓ) *
       A i ℓ (z k)) (z k) := by
     intro i ℓ
-    have h := hasDerivAt_cpow_comp (s := γ ℓ / 2) ((hud i (z k)).sub_const (a ℓ))
+    have h := HasDerivAt.cpow_const_logDeriv (s := γ ℓ / 2) ((hud i (z k)).sub_const (a ℓ))
       (by simp only [hu0]; exact hza i ℓ)
     convert h using 1
     simp only [hA, hu0]
@@ -551,10 +552,10 @@ private theorem stieltjes_equilibrium_of_ordered_roots {N : ℕ} {a γ : Fin (N 
     (fun j k h => stieltjes_mem_Ioo_ne ha (hx j) k (Complex.ofReal_injective h)) i
 
 /-- The number of roots of the monic product in each gap is the size of its index block. -/
-private theorem rootsIn_prod_stieltjes {N : ℕ} {a : Fin (N + 1) → ℝ} (ha : StrictMono a)
+private theorem rootCountIoo_prod_stieltjes {N : ℕ} {a : Fin (N + 1) → ℝ} (ha : StrictMono a)
     (m : Fin N → ℕ) {x : (Σ j : Fin N, Fin (m j)) → ℝ}
     (hx : ∀ i, x i ∈ Ioo (a i.1.castSucc) (a i.1.succ)) (j : Fin N) :
-    rootsIn (∏ i, (X - C ((x i : ℝ) : ℂ))) (a j.castSucc) (a j.succ) = m j := by
+    rootCountIoo (∏ i, (X - C ((x i : ℝ) : ℂ))) (a j.castSucc) (a j.succ) = m j := by
   classical
   let ι := Σ j : Fin N, Fin (m j)
   have hr : (∏ i, (X - C ((x i : ℝ) : ℂ))).roots =
@@ -572,7 +573,7 @@ private theorem rootsIn_prod_stieltjes {N : ℕ} {a : Fin (N + 1) → ℝ} (ha :
     · intro hi
       rw [← hi]
       exact hx i
-  rw [rootsIn, hr, Multiset.filter_map, Multiset.card_map]
+  rw [rootCountIoo, hr, Multiset.filter_map, Multiset.card_map]
   change ((Finset.univ : Finset ι).filter (fun i => (x i : ℂ).im = 0 ∧
     a j.castSucc < (x i : ℂ).re ∧ (x i : ℂ).re < a j.succ)).card = _
   have hf : (Finset.univ : Finset ι).filter
@@ -595,7 +596,7 @@ theorem existsUnique_stieltjesOfIndex {N : ℕ} {a γ : Fin (N + 1) → ℝ} (ha
   let S : ℂ[X] := ∏ i, (X - C ((x i : ℝ) : ℂ))
   have hS : IsStieltjesOfIndex a γ m S := by
     refine ⟨monic_prod_X_sub_C (fun i => (x i : ℂ)) Finset.univ, ?_,
-      rootsIn_prod_stieltjes ha m hx⟩
+      rootCountIoo_prod_stieltjes ha m hx⟩
     by_cases hN : 1 ≤ N
     · have hcomplex (i : Σ j : Fin N, Fin (m j)) :
           (∑ k, (γ k : ℂ) / ((x i : ℂ) - (a k : ℂ))) +
@@ -854,7 +855,7 @@ theorem stieltjes_card {N : ℕ} {a γ : Fin (N + 1) → ℝ} (hN : 1 ≤ N) (ha
     funext j
     have hp := congrArg Subtype.val he
     exact ((hpoly m).2.2 j).symm.trans
-      ((congrArg (fun S => rootsIn S (a j.castSucc) (a j.succ)) hp).trans ((hpoly l).2.2 j))
+      ((congrArg (fun S => rootCountIoo S (a j.castSucc) (a j.succ)) hp).trans ((hpoly l).2.2 j))
   have hfs : Function.Surjective f := by
     intro S
     obtain ⟨hm, V, hV⟩ := S.2
@@ -862,9 +863,9 @@ theorem stieltjes_card {N : ℕ} {a γ : Fin (N + 1) → ℝ} (hN : 1 ≤ N) (ha
     let j (i : Fin n) : Fin N := (exists_stieltjes_gap (hzI i).2.1 (hzI i).2.2).choose
     have hj (i : Fin n) : (z i).re ∈ Ioo (a (j i).castSucc) (a (j i).succ) :=
       (exists_stieltjes_gap (hzI i).2.1 (hzI i).2.2).choose_spec
-    let m (k : Fin N) := rootsIn S.1 (a k.castSucc) (a k.succ)
+    let m (k : Fin N) := rootCountIoo S.1 (a k.castSucc) (a k.succ)
     have hmcard (k : Fin N) : m k = (Finset.univ.filter (fun i => j i = k)).card := by
-      simp only [m, rootsIn, hz, Multiset.filter_map, Multiset.card_map]
+      simp only [m, rootCountIoo, hz, Multiset.filter_map, Multiset.card_map]
       change (Finset.univ.filter (fun i => (z i).im = 0 ∧
         a k.castSucc < (z i).re ∧ (z i).re < a k.succ)).card = _
       apply congrArg Finset.card

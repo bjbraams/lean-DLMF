@@ -55,11 +55,11 @@ def weierstrassPInvariants (g₂ g₃ z : ℂ) : ℂ := ℘[periodPairOfInvarian
 /-- `ζ(z; g₂, g₃)` (DLMF §23.3(i)). -/
 @[expose,
   dlmf 23.3.i]
-def weierstrassZetaInvariants (g₂ g₃ z : ℂ) : ℂ := weierstrassZeta (periodPairOfInvariants g₂ g₃) z
+def weierstrassZetaInvariants (g₂ g₃ z : ℂ) : ℂ := (periodPairOfInvariants g₂ g₃).weierstrassZeta z
 
 /-- The defining equation of `weierstrassZetaInvariants`. -/
 theorem weierstrassZetaInvariants_def (g₂ g₃ z : ℂ) :
-    weierstrassZetaInvariants g₂ g₃ z = weierstrassZeta (periodPairOfInvariants g₂ g₃) z := rfl
+    weierstrassZetaInvariants g₂ g₃ z = (periodPairOfInvariants g₂ g₃).weierstrassZeta z := rfl
 
 /-- `σ(z; g₂, g₃)` (DLMF §23.3(i)). -/
 @[expose,

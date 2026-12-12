@@ -46,6 +46,11 @@ open Complex Filter Set MeasureTheory Asymptotics
 
 open scoped Real Topology
 
+open DLMF.Bessel (besselIOnLog besselJOnLog besselKOnLog besselYOnLog hankelH1OnLog
+  hankelH2OnLog besselJOnLog_eq_exp_mul_regularizedHGFun besselKOnLog_of_sin_pi_mul_ne_zero
+  besselKOnLog_neg_of_sin_pi_mul_ne_zero hankelH1OnLog_of_sin_pi_mul_ne_zero
+  hankelH2OnLog_of_sin_pi_mul_ne_zero besselYOnLog_of_sin_pi_mul_ne_zero)
+
 namespace DLMF.Airy
 
 /-- The phase is continuous, DLMF §9.8(i). -/
@@ -211,10 +216,10 @@ theorem airyPhase_bessel_atan {x : ℝ} (hx : x < 0)
     (by rw [hc]; ring) (by rw [hs]; ring)
 
 /-- On the positive real axis the log-plane `J` is the principal `J` at `ζ = (2/3)x^{3/2}`. -/
-theorem airyBesselJOnLog_airyLogZeta_ofReal (ν : ℂ) {x : ℝ} (hx : 0 < x) :
-    airyBesselJOnLog ν (airyLogZeta x) = Complex.besselJ ν (airyZeta x) := by
+theorem besselJOnLog_airyLogZeta_ofReal (ν : ℂ) {x : ℝ} (hx : 0 < x) :
+    besselJOnLog ν (airyLogZeta x) = Complex.besselJ ν (airyZeta x) := by
   have hx0 : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
-  rw [airyBesselJOnLog_airyLogZeta ν hx0, DLMF.Bessel.besselJ_eq_regularized,
+  rw [besselJOnLog_airyLogZeta ν hx0, DLMF.Bessel.besselJ_eq_regularized,
     airyZeta_sq_div_four hx.le]
   congr 1
   have hz : 0 < airyZeta x / 2 := by have := airyZeta_pos hx; positivity
@@ -235,14 +240,14 @@ theorem airyAiDeriv_neg_eq_besselJ_real {x : ℝ} (hx : 0 < x) :
     airyAiDeriv (-x) = (x / 3 : ℂ) *
       (Complex.besselJ (2 / 3) (airyZeta x) - Complex.besselJ (-2 / 3) (airyZeta x)) := by
   rw [airyAiDeriv_neg_eq_besselJ_complex (by exact_mod_cast hx.ne'),
-    airyBesselJOnLog_airyLogZeta_ofReal _ hx, airyBesselJOnLog_airyLogZeta_ofReal _ hx]
+    besselJOnLog_airyLogZeta_ofReal _ hx, besselJOnLog_airyLogZeta_ofReal _ hx]
 
 /-- `Bi'(-x) = (x/√3)(J_{-2/3}(ζ) + J_{2/3}(ζ))` for `x > 0` (DLMF 9.6.9). -/
 theorem airyBiDeriv_neg_eq_besselJ_real {x : ℝ} (hx : 0 < x) :
     airyBiDeriv (-x) = (x / Real.sqrt 3 : ℂ) *
       (Complex.besselJ (-2 / 3) (airyZeta x) + Complex.besselJ (2 / 3) (airyZeta x)) := by
   rw [airyBiDeriv_neg_eq_besselJ_complex (by exact_mod_cast hx.ne'),
-    airyBesselJOnLog_airyLogZeta_ofReal _ hx, airyBesselJOnLog_airyLogZeta_ofReal _ hx,
+    besselJOnLog_airyLogZeta_ofReal _ hx, besselJOnLog_airyLogZeta_ofReal _ hx,
     show (-(2 / 3 : ℂ)) = -2 / 3 by ring]
 
 /-- `2/3` is not an integer. -/

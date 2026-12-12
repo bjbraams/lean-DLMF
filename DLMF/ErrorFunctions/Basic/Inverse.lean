@@ -84,7 +84,7 @@ theorem Real.invErfc_spec {x : ℝ} (hx : 0 < x) (hx2 : x < 2) :
 theorem invErf_analyticAt {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     AnalyticAt ℝ Real.invErf x := by
   have hf : AnalyticAt ℝ TauCeti.Real.erf (_root_.Real.erfInv x) := by
-    have h := (differentiable_erf_complex.analyticAt (_root_.Real.erfInv x : ℂ)).re_ofReal
+    have h := (differentiable_erf.analyticAt (_root_.Real.erfInv x : ℂ)).re_ofReal
     simpa only [erf_ofReal, Complex.ofReal_re] using h
   have hd : deriv TauCeti.Real.erf (_root_.Real.erfInv x) ≠ 0 := by
     rw [(TauCeti.Real.hasDerivAt_erf _).deriv]

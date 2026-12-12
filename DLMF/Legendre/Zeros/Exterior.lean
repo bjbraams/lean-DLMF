@@ -384,7 +384,7 @@ theorem ExteriorZeros.olverQ_pos_bound {ν : ℝ} (hν : -1/2 ≤ ν) (μ : ℝ)
     intro x hx
     rcases le_or_gt 0 μ with h | h
     · rw [abs_of_nonneg h]
-    · have := associated_connection_14 (ν:ℂ) ((|μ|:ℝ):ℂ) (z := (x:ℂ)) (FerrersZeros.one_lt_mem hx)
+    · have := olverQ_neg_order (ν:ℂ) ((|μ|:ℝ):ℂ) (z := (x:ℂ)) (FerrersZeros.one_lt_mem hx)
       rw [← this, abs_of_neg h]; push_cast; ring_nf
   set m := |μ| with hm
   have hm0 : 0 ≤ m := abs_nonneg μ
@@ -629,7 +629,8 @@ private lemma ExteriorZeros.associatedP_sign_near_one {ν μ : ℝ} (hν : -1/2 
     set cB : ℝ := -2 * Real.sin (μ * π) / π with hcB
     have hWB : ∀ x, 1 < x → (x ^ 2 - 1) * (v x * f' x - f x * v' x) = cB := by
       intro x hx
-      have h := associated_wronskian_7 (ν : ℂ) μ (z := x) (FerrersZeros.one_lt_mem hx)
+      have h := wronskian_associatedP_neg_order_associatedP (ν : ℂ) μ (z := x)
+          (FerrersZeros.one_lt_mem hx)
       have h2 : ODE.wronskian V P x = (cB : ℂ) / ((x : ℂ) ^ 2 - 1) := by
         rw [h, hcB, show (μ : ℂ) * π = ((μ * π : ℝ) : ℂ) by push_cast; ring, ← ofReal_sin]
         have hp : (x : ℂ) ^ 2 - 1 ≠ 0 := by
@@ -678,7 +679,8 @@ private lemma ExteriorZeros.associatedP_sign_near_one {ν μ : ℝ} (hν : -1/2 
       have hcC0 : 0 < cC := inv_pos.mpr (Real.Gamma_pos_of_pos (by linarith))
       have hWC : ∀ x, 1 < x → (x ^ 2 - 1) * (q x * v' x - v x * q' x) = cC := by
         intro x hx
-        have h := associated_wronskian_8 (ν : ℂ) μ (z := x) (FerrersZeros.one_lt_mem hx)
+        have h := wronskian_associatedP_neg_order_olverQ (ν : ℂ) μ (z := x) (FerrersZeros.one_lt_mem
+            hx)
         have h2 : ODE.wronskian Qc V x = (cC : ℂ) / ((x : ℂ) ^ 2 - 1) := by
           rw [show ODE.wronskian Qc V x = -ODE.wronskian V Qc x by
             simp only [ODE.wronskian]; ring, h,

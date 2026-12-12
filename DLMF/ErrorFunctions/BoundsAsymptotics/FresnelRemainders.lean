@@ -15,6 +15,7 @@ import DLMFMathlib.Analysis.Asymptotics.WatsonRotated
 import DLMF.Confluent.IntegralRepresentations.EulerAndBessel
 
 import DLMF.Confluent.IntegralRepresentations.EulerAndLaplace
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 /-!
 # Asymptotic expansions and remainders for the Fresnel auxiliary functions (DLMF §7.12(ii))
 

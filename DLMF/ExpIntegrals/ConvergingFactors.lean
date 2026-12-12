@@ -344,7 +344,7 @@ private theorem continuousOn_coeff_iterate_derivative {s : Set ℂ} {f : ℂ →
 
 set_option maxHeartbeats 700000 in
 /-- Bound the degree and prove continuity in the parameter for every coefficient. -/
-private theorem coefficient_degree_and_continuousOn (n : ℕ)
+private theorem natDegree_coefficient_le_and_continuousOn_coeff (n : ℕ)
     (s : Set ℂ) (hs : ∀ q ∈ s, 1 + q ≠ 0) :
     (∀ q : ℂ, (coefficient q n).natDegree ≤ n) ∧
       ∀ k : ℕ, ContinuousOn (fun q => (coefficient q n).coeff k) s := by
@@ -436,7 +436,7 @@ private theorem exists_uniform_coefficient_bound {s : Set ℂ} (hs : IsCompact s
     (hnz : ∀ q ∈ s, 1 + q ≠ 0) (n : ℕ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ q ∈ s, ∀ z : ℂ,
       ‖(coefficient q n).eval z‖ + ‖(coefficient q n).derivative.eval z‖ ≤ B * (1 + ‖z‖) ^ n := by
-  obtain ⟨hd, hc⟩ := coefficient_degree_and_continuousOn n s hnz
+  obtain ⟨hd, hc⟩ := natDegree_coefficient_le_and_continuousOn_coeff n s hnz
   obtain ⟨K, hK, hbound⟩ := exists_uniform_norm_eval_polynomial_le hs (fun q _ => hd q) hc
   obtain ⟨L, hL, hder⟩ := exists_uniform_norm_eval_polynomial_le
     (f := fun q => (coefficient q n).derivative) hs

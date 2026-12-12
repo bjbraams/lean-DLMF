@@ -371,8 +371,8 @@ theorem weierstrassSigma_add_two_mul_halfPeriod (z : ℂ) {j : ℕ}
   have hmω : -ω ∉ H.lattice := fun h => hω (by simpa using neg_mem h)
   obtain ⟨a, ha, hfa⟩ := exists_weierstrassSigma_add_mem H.periodPair
     (H.two_mul_halfPeriod_mem hj) hmω
-  have hc : DLMF.Weierstrass.weierstrassZeta H.periodPair (-ω + 2 * ω) -
-      DLMF.Weierstrass.weierstrassZeta H.periodPair (-ω) =
+  have hc : H.periodPair.weierstrassZeta (-ω + 2 * ω) -
+      H.periodPair.weierstrassZeta (-ω) =
       2 * H.eta j := by
     rw [show -ω + 2 * ω = ω by ring, DLMF.Weierstrass.weierstrassZeta_neg]
     simp only [eta, HalfPeriods.weierstrassZeta, ω]; ring
@@ -855,8 +855,8 @@ theorem weierstrassP_eq_of_lattice_eq (L L' : PeriodPair) (h : L.lattice = L'.la
 
 /-- `ζ` depends only on the lattice, not on the chosen period pair. -/
 theorem weierstrassZeta_eq_of_lattice_eq (L L' : PeriodPair) (h : L.lattice = L'.lattice)
-    (z : ℂ) : weierstrassZeta L z = weierstrassZeta L' z := by
-  simp only [weierstrassZeta]
+    (z : ℂ) : L.weierstrassZeta z = L'.weierstrassZeta z := by
+  simp only [weierstrassZeta_def]
   rw [← (Equiv.subtypeEquivRight (fun x => by rw [h]) : L.lattice ≃ L'.lattice).tsum_eq]
   rfl
 

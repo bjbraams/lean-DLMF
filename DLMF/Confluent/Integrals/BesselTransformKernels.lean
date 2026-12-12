@@ -126,7 +126,8 @@ theorem KummerHankelTransforms.laplace_0F1 {β c x : ℂ} (hβ : 0 < β.re) {s :
       ring_nf
     rw [hint, hd, DLMF.Bessel.regularizedHGFunCoeff_empty]
     have hGR : Real.Gamma (β0 + k) = ‖Gamma (β0 : ℂ)‖ * ‖pochhammer (β0 : ℂ) k‖ := by
-      rw [← norm_mul, ← Gamma_add_nat_eq_mul_pochhammer (hβ0k k) k,
+      rw [← norm_mul, ← (Gamma_add_nat_eq_pochhammer_mul_Gamma' (α := (β0 : ℂ))
+          (fun i h => hβ0k k i (by rw [h]; ring)) k).trans (mul_comm _ _),
         show (β0 : ℂ) + k = ((β0 + k : ℝ) : ℂ) by push_cast; ring, Complex.Gamma_ofReal,
         Complex.norm_real, Real.norm_of_nonneg (Real.Gamma_pos_of_pos (by
           linarith [hβk k, show (β + k).re = β0 + k by simp [hβ0]])).le]
@@ -165,8 +166,9 @@ theorem KummerHankelTransforms.laplace_0F1 {β c x : ℂ} (hβ : 0 < β.re) {s :
         ← cpow_neg, show -(β + k) = -β + -(k : ℂ) by ring, cpow_add _ _ hs0,
         cpow_neg (s : ℂ) (k : ℂ), cpow_natCast]
     have hG : Gamma (β + k) = Gamma β * pochhammer β k :=
-        Gamma_add_nat_eq_mul_pochhammer (fun i h => by
-      have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg i : (0:ℝ) ≤ i)]) k
+        (Gamma_add_nat_eq_pochhammer_mul_Gamma' (α := β) (fun i h => by
+      have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg i : (0:ℝ) ≤ i)])
+        k).trans (mul_comm _ _)
     rw [hp, hG, div_pow]
     field_simp
   simp_rw [hterm] at hs'

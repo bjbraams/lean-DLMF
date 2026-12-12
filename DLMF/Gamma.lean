@@ -57,7 +57,6 @@ public import DLMF.Gamma.VerticalStrips
 public import DLMF.Gamma.MellinBarnes
 public import DLMF.Gamma.RecipGammaDeriv
 public import DLMF.Gamma.ShiftedLineBounds
-public import ToMathlib.Algebra.Polynomial.PochhammerIdentities
 
 public import DLMF.Gamma.VerticalStripAsymptotics
 

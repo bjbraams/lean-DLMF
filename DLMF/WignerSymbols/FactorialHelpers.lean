@@ -125,7 +125,7 @@ theorem sqrt_eq_div_sqrt_of_eq {x R Y : ℝ} (hR : 0 ≤ R) (hY : 0 ≤ Y) (hx :
 macro "wigner_cast_ring" : tactic => `(tactic| (
   push_cast
   conv_lhs => ring_nf
-  set_option linter.unusedSimpArgs false in simp only [one_add_natCast_eq,
+  simp only [one_add_natCast_eq,
   ofNat_add_natCast, natCast_mul_ofNat, ← Nat.cast_add, ratFactorial_natCast,
       ratInvFactorial_natCast,
   ratFactorial_zero, ratInvFactorial_zero, ratFactorial_one, ratInvFactorial_one,
@@ -136,8 +136,7 @@ macro "wigner_cast_ring" : tactic => `(tactic| (
 
 /-- Peel numeral offsets off factorials, clear denominators and close by `ring`. -/
 macro "wigner_fin_simp" : tactic => `(tactic| (
-  (set_option linter.unusedSimpArgs false in
-    simp only [Nat.add_assoc, natCast_factorial_one_add, natCast_factorial_two_add,
+  (simp only [Nat.add_assoc, natCast_factorial_one_add, natCast_factorial_two_add,
       natCast_factorial_three_add, natCast_factorial_four_add, Nat.factorial_two,
           Nat.factorial_one])
   push_cast

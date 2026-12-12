@@ -80,7 +80,7 @@ theorem KummerUZeroCount.hasDerivAt_weightedWronskian (hy : IsSturmTypeSolutionI
   · ring
 
 /-- The weighted Wronskian is continuous on subsets of `(0, ∞)`. -/
-theorem KummerUZeroCount.weightedWronskian_continuousOn (hy : IsSturmTypeSolutionIoi p qy y y')
+theorem KummerUZeroCount.continuousOn_weightedWronskian (hy : IsSturmTypeSolutionIoi p qy y y')
     (hu : IsSturmTypeSolutionIoi p qu u u') {s : Set ℝ}
     (hs : s ⊆ Ioi (0:ℝ)) : ContinuousOn (ODE.sturmWronskian p u u' y y') s := fun _x hx =>
   (KummerUZeroCount.hasDerivAt_weightedWronskian hy hu (hs hx)).continuousAt.continuousWithinAt
@@ -195,7 +195,7 @@ theorem KummerUZeroCount.weightedWronskian_strictAntiOn (hy : IsSturmTypeSolutio
     (hpos : ∀ x ∈ interior s, 0 < u x ∧ 0 < y x) : StrictAntiOn
         (ODE.sturmWronskian p u u' y y') s := by
   refine strictAntiOn_of_deriv_neg hcv
-      (KummerUZeroCount.weightedWronskian_continuousOn hy hu hs) fun x hx => ?_
+      (KummerUZeroCount.continuousOn_weightedWronskian hy hu hs) fun x hx => ?_
   have hx' := hs (interior_subset hx)
   rw [(KummerUZeroCount.hasDerivAt_weightedWronskian hy hu hx').deriv]
   have := hq x hx'
@@ -210,7 +210,7 @@ theorem KummerUZeroCount.weightedWronskian_strictMonoOn (hy : IsSturmTypeSolutio
     (hpos : ∀ x ∈ interior s, 0 < u x ∧ 0 < y x) : StrictMonoOn
         (ODE.sturmWronskian p u u' y y') s := by
   refine strictMonoOn_of_deriv_pos hcv
-      (KummerUZeroCount.weightedWronskian_continuousOn hy hu hs) fun x hx => ?_
+      (KummerUZeroCount.continuousOn_weightedWronskian hy hu hs) fun x hx => ?_
   have hx' := hs (interior_subset hx)
   rw [(KummerUZeroCount.hasDerivAt_weightedWronskian hy hu hx').deriv]
   have := hq x hx'

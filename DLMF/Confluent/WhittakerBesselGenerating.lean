@@ -193,7 +193,7 @@ theorem differentiableOn_whittakerBesselGenerating (μ z : ℂ) :
   exact hf.congr fun t _ => whittakerBesselGenerating_eq_core μ z t
 
 /-- The generating function of DLMF 13.24.3 is jointly continuous in `(z, t)` for `|t| < 1`. -/
-theorem whittakerBesselGenerating_joint_continuousAt (μ : ℂ) {z t : ℂ} (ht : ‖t‖ < 1) :
+theorem continuousAt_whittakerBesselGenerating_uncurry (μ : ℂ) {z t : ℂ} (ht : ‖t‖ < 1) :
     ContinuousAt (fun p : ℂ × ℂ => whittakerBesselGenerating μ p.1 p.2) (z,t) := by
   have ht' : t ∈ Metric.ball (0:ℂ) 1 := by simpa using ht
   have h := whittakerBessel_core_analytic
@@ -313,7 +313,7 @@ private lemma whittakerBesselGeneratingDerivZ_joint_cont (μ : ℂ) (j : ℕ) {z
   have hA : ContinuousAt (fun p : ℂ × ℂ => cosh p.2/sinh p.2-p.2⁻¹) (z,t) :=
     (whittakerBessel_core_analytic.1.differentiableAt
       (Metric.isOpen_ball.mem_nhds ht')).continuousAt.comp (x:=(z,t)) continuousAt_snd
-  exact (((hA.neg.div_const 2).pow j).mul (whittakerBesselGenerating_joint_continuousAt μ ht))
+  exact (((hA.neg.div_const 2).pow j).mul (continuousAt_whittakerBesselGenerating_uncurry μ ht))
 
 /-- Differentiating `whittakerBesselGeneratingDerivZ μ j` in `z` gives
 `whittakerBesselGeneratingDerivZ μ (j+1)`. -/

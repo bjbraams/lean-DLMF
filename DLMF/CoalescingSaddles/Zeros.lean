@@ -324,7 +324,7 @@ private theorem umbilicAiryRay_cpow (θ : ℝ) (hθ : θ ∈ Ioc (-π) π) {r : 
 
 /-- The positive ray approaches infinity in the specified sector. -/
 private theorem tendsto_umbilicAiryRay_sector {θ β : ℝ} (hθ : θ ∈ Ioc (-π) π) (hβ : |θ| ≤ β) :
-    Tendsto (umbilicAiryRay θ) atTop (airySector β) := by
+    Tendsto (umbilicAiryRay θ) atTop (DLMF.Core.sector β) := by
   change Tendsto (umbilicAiryRay θ) atTop (DLMF.Core.sector β)
   rw [DLMF.Core.sector_def]
   refine tendsto_inf.mpr ⟨?_, ?_⟩
@@ -347,8 +347,8 @@ private theorem tendsto_umbilicAiryRay_normalizedAi {θ : ℝ} (hθ : |θ| < π)
   have hθ' : θ ∈ Ioc (-π) π := ⟨(abs_lt.mp hθ).1, (abs_lt.mp hθ).2.le⟩
   have ha := RotatedExpansions.airyAi_expansion hδ hδ'
   rw [sub_sub_cancel] at ha
-  have hnorm : Tendsto (fun z : ℂ => ‖airyZetaComplex z‖) (airySector β) atTop := by
-    have ht : Tendsto (fun z : ℂ => ‖z‖) (airySector β) atTop :=
+  have hnorm : Tendsto (fun z : ℂ => ‖airyZetaComplex z‖) (DLMF.Core.sector β) atTop := by
+    have ht : Tendsto (fun z : ℂ => ‖z‖) (DLMF.Core.sector β) atTop :=
       tendsto_comap.mono_left inf_le_left
     have hp := ((tendsto_rpow_atTop (show 0 < (3 / 2 : ℝ) by norm_num)).comp ht).const_mul_atTop
       (show 0 < (2 / 3 : ℝ) by norm_num)
@@ -356,11 +356,11 @@ private theorem tendsto_umbilicAiryRay_normalizedAi {θ : ℝ} (hθ : |θ| < π)
     simp only [Function.comp_apply, airyZetaComplex, norm_mul]
     rw [show (3 / 2 : ℂ) = ((3 / 2 : ℝ) : ℂ) by push_cast; ring, norm_cpow_real]
     norm_num
-  have ht : Tendsto (fun z => (airyZetaComplex z)⁻¹) (airySector β) (𝓝 0) := by
+  have ht : Tendsto (fun z => (airyZetaComplex z)⁻¹) (DLMF.Core.sector β) (𝓝 0) := by
     refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
     simp only [norm_inv]
     exact tendsto_inv_atTop_zero.comp hnorm
-  have hs : (fun z => ((airyZetaComplex z) ^ (1 : ℕ))⁻¹) =o[airySector β]
+  have hs : (fun z => ((airyZetaComplex z) ^ (1 : ℕ))⁻¹) =o[DLMF.Core.sector β]
       (fun z => ((airyZetaComplex z) ^ (0 : ℕ))⁻¹) := by
     simpa only [pow_one, pow_zero, inv_one] using (isLittleO_one_iff ℂ).mpr ht
   have hh := ha.tendsto_inv_smul_sub_sum 0 hs (Eventually.of_forall (fun _ => by simp))

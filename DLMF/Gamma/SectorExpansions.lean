@@ -32,8 +32,8 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 /-!
 # Complex-sector Stirling and Gamma-ratio expansions
 
-Temme, *Special Functions* (1996), §3.6, (3.22)–(3.33), pp. 61–68,
-synopses TEM-03-08–TEM-03-10. The existing positive-ray expansions and
+Temme, *Special Functions* (1996), §3.6, (3.22)–(3.33), pp. 61–68. The existing positive-ray
+expansions and
 canonical Stirling coefficients are reused; these statements retain the
 book's full closed sectors and centered generalized-Bernoulli coefficients.
 The formal coefficient identities use Mathlib's formal exponential and chain rule,

@@ -57,6 +57,7 @@ namespace DLMF.AlgebraicAnalytic
 @[dlmf 1.15.E10, dlmf 1.15.E11]
 theorem hasAbelSum_of_tendsto {a : ℕ → ℂ} {s : ℂ}
     (h : Tendsto (seriesPartialSum a) atTop (𝓝 s)) : HasAbelSum a s := by
+  rw [hasAbelSum_iff_complex]
   have h' : Tendsto (fun n => ∑ i ∈ range n, a i) atTop (𝓝 s) := by
     rw [← tendsto_add_atTop_iff_nat 1]
     exact h
@@ -87,10 +88,7 @@ theorem hasCesaroSum_of_tendsto {a : ℕ → ℂ} {s : ℂ}
   have hc := h.cesaro_smul
   have hc' := (tendsto_add_atTop_iff_nat 1).mpr hc
   refine hc'.congr fun n => ?_
-  unfold cesaroMean
-  rw [Complex.real_smul, div_eq_inv_mul]
-  push_cast
-  ring
+  rw [cesaroMean_def, Nat.cast_add, Nat.cast_one]
 
 /-- Abel summation for the Cesàro means: `∑ A_k a_{n-k} = ∑ B_k s_{n-k}` when
 `∑_{k ≤ m} B_k = A_m` for every `m`. -/
@@ -1140,6 +1138,7 @@ and `a_n > -K/n` for `n > 0` with a constant `K > 0`, then `∑ a_n = s`. -/
 theorem tendsto_of_hasAbelSum_of_lower_bound {a : ℕ → ℝ} {s : ℝ} {K : ℝ} (hK : 0 < K)
     (hA : HasAbelSum (fun n => (a n : ℂ)) s) (hb : ∀ n : ℕ, 0 < n → -K / n < a n) :
     Tendsto (fun n => ∑ k ∈ range (n + 1), a k) atTop (𝓝 s) := by
+  rw [hasAbelSum_iff_complex] at hA
   have hcast (x : ℝ) : (fun n => (a n : ℂ) * (x : ℂ) ^ n) = fun n => ((a n * x ^ n : ℝ) : ℂ) := by
     funext n; push_cast; rfl
   have hsum : ∀ x ∈ Ioo (0 : ℝ) 1, Summable fun n => a n * x ^ n := fun x hx =>

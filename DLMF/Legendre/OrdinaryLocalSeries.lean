@@ -15,6 +15,7 @@ import DLMF.Hypergeometric.QuadraticConnections
 import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import DLMF.Hypergeometric.Basic.GaussSeries
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Ordinary Legendre series at zero and at the logarithmic endpoint
@@ -58,7 +59,7 @@ theorem legendreP_eq_even_add_odd_hypergeometric (ν : ℂ) {z : ℂ} (hz : ‖z
   have hh := quadratic_connection_half_sum (a := -ν) (b := ν + 1)
     (by simpa only [show (-ν + (ν + 1) + 1) / 2 = 1 by ring] using hc) ht
     (by rw [hw, norm_pow]; exact pow_lt_one₀ (norm_nonneg z) hz (by norm_num))
-  have hsqrt := legendre_Gamma_one_half
+  have hsqrt := Complex.Gamma_one_half_eq_sqrt
   have hhalf : Gamma (-1 / 2 : ℂ) = -2 * Real.sqrt π := by
     have hh := Complex.Gamma_add_one (-1 / 2) (by norm_num : (-1 / 2 : ℂ) ≠ 0)
     rw [show (-1 / 2 : ℂ) + 1 = 1 / 2 by norm_num, hsqrt] at hh

@@ -22,6 +22,7 @@ import DLMF.Gamma.MellinBarnes
 import DLMFMathlib.Analysis.Asymptotics.Watson
 import DLMF.ExpIntegrals.Basic.Properties
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Asymptotic expansions of the exponential integrals (DLMF §6.12)
@@ -167,7 +168,7 @@ theorem differentiableAt_cosIntegral {z : ℂ} (hz : z ∈ slitPlane) : Differen
   exact ((differentiable_cosIntegralCin z).neg.add (differentiableAt_log hz)).add_const _
 
 /-- The auxiliary functions `f` and `g` of DLMF §6.2(ii) are differentiable on the slit plane. -/
-lemma differentiableOn_expIntAux (aux : Bool) :
+lemma differentiableOn_sinIntegralAuxiliary (aux : Bool) :
     DifferentiableOn ℂ (fun z => if aux then sinIntegralAuxiliaryG z else sinIntegralAuxiliaryF z)
         slitPlane := by
   intro z hz
@@ -185,35 +186,35 @@ lemma differentiableOn_expIntAux (aux : Bool) :
 
 /-- Coefficients of `tᵐ/(1+t²) = ∑ aₙ tⁿ`. -/
 @[expose]
-noncomputable def expIntAuxCoeff (m n : ℕ) : ℂ :=
+noncomputable def powDivSqAddOneCoeff (m n : ℕ) : ℂ :=
   if m ≤ n ∧ Even (n - m) then (-1) ^ ((n - m) / 2) else 0
 
 /-- Partial sums of `∑ cₙ tⁿ` are the partial sums of the geometric series of `tᵐ/(t²+1)`. -/
-lemma sum_expIntAuxCoeff (m : ℕ) (t : ℂ) (M : ℕ) :
-    (∑ n ∈ Finset.range (m + 2 * M), t ^ n * expIntAuxCoeff m n =
+lemma sum_powDivSqAddOneCoeff (m : ℕ) (t : ℂ) (M : ℕ) :
+    (∑ n ∈ Finset.range (m + 2 * M), t ^ n * powDivSqAddOneCoeff m n =
       t ^ m * ∑ k ∈ Finset.range M, (-t ^ 2) ^ k) ∧
-    (∑ n ∈ Finset.range (m + 2 * M + 1), t ^ n * expIntAuxCoeff m n =
+    (∑ n ∈ Finset.range (m + 2 * M + 1), t ^ n * powDivSqAddOneCoeff m n =
       t ^ m * ∑ k ∈ Finset.range (M + 1), (-t ^ 2) ^ k) := by
   induction M with
   | zero =>
-    have h0 : ∑ n ∈ Finset.range m, t ^ n * expIntAuxCoeff m n = 0 :=
+    have h0 : ∑ n ∈ Finset.range m, t ^ n * powDivSqAddOneCoeff m n = 0 :=
       Finset.sum_eq_zero fun n hn => by
-        simp [expIntAuxCoeff, show ¬ m ≤ n from by simpa using hn]
+        simp [powDivSqAddOneCoeff, show ¬ m ≤ n from by simpa using hn]
     refine ⟨by simpa using h0, ?_⟩
     rw [mul_zero, add_zero, Finset.sum_range_succ, h0]
-    simp [expIntAuxCoeff]
+    simp [powDivSqAddOneCoeff]
   | succ M ih =>
-    have h1 : ∑ n ∈ Finset.range (m + 2 * (M + 1)), t ^ n * expIntAuxCoeff m n =
+    have h1 : ∑ n ∈ Finset.range (m + 2 * (M + 1)), t ^ n * powDivSqAddOneCoeff m n =
         t ^ m * ∑ k ∈ Finset.range (M + 1), (-t ^ 2) ^ k := by
       rw [show m + 2 * (M + 1) = m + 2 * M + 1 + 1 by ring, Finset.sum_range_succ, ih.2]
       have : ¬ Even (m + 2 * M + 1 - m) := by
         rw [show m + 2 * M + 1 - m = 2 * M + 1 by omega]; simp
-      simp [expIntAuxCoeff, this]
+      simp [powDivSqAddOneCoeff, this]
     refine ⟨h1, ?_⟩
     have he : m + 2 * (M + 1) - m = 2 * (M + 1) := by omega
-    have hterm : t ^ (m + 2 * (M + 1)) * expIntAuxCoeff m (m + 2 * (M + 1)) =
+    have hterm : t ^ (m + 2 * (M + 1)) * powDivSqAddOneCoeff m (m + 2 * (M + 1)) =
         t ^ m * (-t ^ 2) ^ (M + 1) := by
-      simp only [expIntAuxCoeff]
+      simp only [powDivSqAddOneCoeff]
       rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨by omega, by rw [he]; exact even_two_mul _⟩), he,
         show 2 * (M + 1) / 2 = M + 1 by omega, pow_add, neg_pow (t ^ 2), ← pow_mul]
       ring
@@ -221,27 +222,27 @@ lemma sum_expIntAuxCoeff (m : ℕ) (t : ℂ) (M : ℕ) :
     ring
 
 /-- Every partial sum of `∑ cₙ tⁿ` agrees with a partial geometric sum of `tᵐ/(t²+1)`. -/
-lemma exists_sum_expIntAuxCoeff (m N : ℕ) : ∃ M : ℕ, N ≤ m + 2 * M ∧ ∀ t : ℂ,
-    ∑ n ∈ Finset.range N, t ^ n * expIntAuxCoeff m n = t ^ m * ∑ k ∈ Finset.range M,
+lemma exists_sum_powDivSqAddOneCoeff (m N : ℕ) : ∃ M : ℕ, N ≤ m + 2 * M ∧ ∀ t : ℂ,
+    ∑ n ∈ Finset.range N, t ^ n * powDivSqAddOneCoeff m n = t ^ m * ∑ k ∈ Finset.range M,
         (-t ^ 2) ^ k := by
   rcases le_or_gt N m with h | h
   · refine ⟨0, by omega, fun t => ?_⟩
     simp only [Finset.range_zero, Finset.sum_empty, mul_zero]
     exact Finset.sum_eq_zero fun n hn => by
-      simp [expIntAuxCoeff, show ¬ m ≤ n by simp at hn; omega]
+      simp [powDivSqAddOneCoeff, show ¬ m ≤ n by simp at hn; omega]
   · obtain ⟨M, hM | hM⟩ := Nat.even_or_odd' (N - m)
     · exact ⟨M, by omega, fun t => by
-        rw [show N = m + 2 * M by omega]; exact (sum_expIntAuxCoeff m t M).1⟩
+        rw [show N = m + 2 * M by omega]; exact (sum_powDivSqAddOneCoeff m t M).1⟩
     · exact ⟨M + 1, by omega, fun t => by
-        rw [show N = m + 2 * M + 1 by omega]; exact (sum_expIntAuxCoeff m t M).2⟩
+        rw [show N = m + 2 * M + 1 by omega]; exact (sum_powDivSqAddOneCoeff m t M).2⟩
 
 /-- Taylor remainders of `tᵐ/(t²+1)` along a ray, in the form required by Watson's lemma. -/
 lemma ExpIntegralAuxiliary.kernel_sub_sum_isBigO (m : ℕ) {θ : ℝ} (hθ : |θ| < π / 2) (N : ℕ) :
     (fun r : ℝ => ((r : ℂ) * exp (θ * I)) ^ m / (((r : ℂ) * exp (θ * I)) ^ 2 + 1) -
-      ∑ n ∈ Finset.range N, (((r : ℂ) * exp (θ * I)) ^ ((n : ℂ) + 1 - 1)) • expIntAuxCoeff m n)
+      ∑ n ∈ Finset.range N, (((r : ℂ) * exp (θ * I)) ^ ((n : ℂ) + 1 - 1)) • powDivSqAddOneCoeff m n)
       =O[𝓝[>] 0] fun r => r ^ ((N : ℝ) + (1 : ℂ).re - 1) := by
   obtain ⟨c, hc0, hc⟩ := exists_pos_le_norm_ofReal_mul_exp_sq_add_one hθ
-  obtain ⟨M, hNM, hM⟩ := exists_sum_expIntAuxCoeff m N
+  obtain ⟨M, hNM, hM⟩ := exists_sum_powDivSqAddOneCoeff m N
   refine IsBigO.of_bound (1 / c) ?_
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds (zero_lt_one' ℝ))]
     with r hr hr1
@@ -271,18 +272,6 @@ lemma ExpIntegralAuxiliary.kernel_sub_sum_isBigO (m : ℕ) {θ : ℝ} (hθ : |θ
     _ ≤ 1 / c * r ^ N * ‖t ^ 2 + 1‖ := by
       rw [show 1 / c * r ^ N * ‖t ^ 2 + 1‖ = r ^ N * (‖t ^ 2 + 1‖ / c) by ring]
       exact le_mul_of_one_le_right (by positivity) ((one_le_div hc0).mpr hden)
-
-/-- Bounds for the kernel `tᵐ/(t²+1)` on the sector `|arg t| ≤ |θ| < π/2`. -/
-lemma norm_expIntAux_kernel_le {θ c : ℝ} (hc0 : 0 < c)
-    (hc : ∀ r y : ℝ, |y| ≤ |θ| → c ≤ ‖((r : ℂ) * exp (y * I)) ^ 2 + 1‖) (m : ℕ) {r : ℝ}
-    (hr : 0 ≤ r) {y : ℝ} (hy : |y| ≤ |θ|) :
-    ‖((r : ℂ) * exp (y * I)) ^ m / (((r : ℂ) * exp (y * I)) ^ 2 + 1)‖ ≤ 1 / c * r ^ m := by
-  have hden := hc r y hy
-  rw [norm_div, norm_pow, norm_mul, Complex.norm_real, Real.norm_of_nonneg hr,
-    norm_exp_ofReal_mul_I, mul_one, div_le_iff₀ (hc0.trans_le hden)]
-  rw [show 1 / c * r ^ m * ‖((r : ℂ) * exp (y * I)) ^ 2 + 1‖ =
-    r ^ m * (‖((r : ℂ) * exp (y * I)) ^ 2 + 1‖ / c) by ring]
-  exact le_mul_of_one_le_right (by positivity) ((one_le_div hc0).mpr hden)
 
 /-- `(r e^{iy})² + 1 ≠ 0` under a uniform lower bound `c ≤ ‖(r e^{iy})² + 1‖`. -/
 theorem ofReal_mul_exp_sq_add_one_ne {θ c : ℝ} (hc0 : 0 < c)
@@ -335,7 +324,7 @@ lemma ExpIntegralAuxiliary.eq_integral_rotate (aux : Bool) {θ : ℝ} (hθ : |θ
       (ofReal_mul_exp_sq_add_one_ne hc0 hc r le_rfl)).continuousWithinAt
   have hLd := differentiableOn_integral_cexp_neg_mul_smul_of_le_rpow (G := G) (C := 1 / c)
     (D := 0) (k := m) (by have := (Nat.cast_nonneg m : (0 : ℝ) ≤ m); linarith) hGc (fun r hr => by
-      rw [Real.rpow_natCast, add_zero]; exact norm_expIntAux_kernel_le hc0 hc m hr.le le_rfl)
+      rw [Real.rpow_natCast, add_zero]; exact norm_pow_div_sq_add_one_le hc0 hc m hr.le le_rfl)
   simp only [smul_eq_mul] at hLd
   have hR : DifferentiableOn ℂ (fun z : ℂ => exp (θ * I) * ∫ r in Ioi (0 : ℝ),
       cexp (-(z * exp (θ * I) * r)) * G r) U :=
@@ -343,7 +332,7 @@ lemma ExpIntegralAuxiliary.eq_integral_rotate (aux : Bool) {θ : ℝ} (hθ : |θ
       (fun z hz => hz))
   have hL : DifferentiableOn ℂ
       (fun z => if aux then sinIntegralAuxiliaryG z else sinIntegralAuxiliaryF z) U :=
-    (differentiableOn_expIntAux aux).mono hUs
+    (differentiableOn_sinIntegralAuxiliary aux).mono hUs
   -- agreement on `U ∩ {re z > 0}`
   have hagree : ∀ w : ℂ, 0 < w.re → w ∈ U →
       (if aux then sinIntegralAuxiliaryG w else sinIntegralAuxiliaryF w) =
@@ -364,13 +353,13 @@ lemma ExpIntegralAuxiliary.eq_integral_rotate (aux : Bool) {θ : ℝ} (hθ : |θ
       (fun r hr y hy => ?_) (fun y hy => re_mul_exp_pos_of_mem_uIcc hθ hw hwU hy)
     · exact (differentiableAt_pow m).div ((differentiableAt_pow 2).add_const 1)
         (ofReal_mul_exp_sq_add_one_ne hc0 hc r (abs_le_abs_of_mem_uIcc_zero hy))
-    · refine (norm_expIntAux_kernel_le hc0 hc m hr.le (abs_le_abs_of_mem_uIcc_zero hy)).trans ?_
+    · refine (norm_pow_div_sq_add_one_le hc0 hc m hr.le (abs_le_abs_of_mem_uIcc_zero hy)).trans ?_
       rw [sub_self, Real.rpow_zero, mul_one]
       have : r ^ m ≤ 1 := pow_le_one₀ hr.le hr1
       have : 0 < 1 / c := by positivity
       nlinarith
     · rw [Real.rpow_natCast]
-      exact norm_expIntAux_kernel_le hc0 hc m (by linarith) (abs_le_abs_of_mem_uIcc_zero hy)
+      exact norm_pow_div_sq_add_one_le hc0 hc m (by linarith) (abs_le_abs_of_mem_uIcc_zero hy)
   -- the identity theorem
   set z₀ : ℂ := exp ((-(θ / 2) : ℝ) * I) with hz₀
   have hcos : 0 < Real.cos (θ / 2) := Real.cos_pos_of_mem_Ioo ⟨by
@@ -394,7 +383,7 @@ lemma ExpIntegralAuxiliary.rotatedSector_asymptotic (aux : Bool) {θ δ : ℝ}
     (hθ : |θ| < π / 2) (hδ : 0 < δ) :
     HasAsymptoticExpansion (comap (fun z : ℂ => z * exp (θ * I)) (sectorAtTop δ))
       (fun (n : ℕ) (z : ℂ) => z ^ (-((n : ℂ) + 1)))
-      (fun n => Gamma ((n : ℂ) + 1) • expIntAuxCoeff (if aux then 1 else 0) n)
+      (fun n => Gamma ((n : ℂ) + 1) • powDivSqAddOneCoeff (if aux then 1 else 0) n)
       (fun z => if aux then sinIntegralAuxiliaryG z else sinIntegralAuxiliaryF z) := by
   set m : ℕ := if aux then 1 else 0 with hm
   obtain ⟨c, hc0, hc⟩ := exists_pos_le_norm_ofReal_mul_exp_sq_add_one hθ
@@ -414,11 +403,11 @@ lemma ExpIntegralAuxiliary.rotatedSector_asymptotic (aux : Bool) {θ δ : ℝ}
     rw [norm_smul, Real.norm_eq_abs, Real.abs_exp, add_sub_cancel_right, Real.rpow_natCast]
     calc Real.exp (-1 * t) * ‖((t : ℂ) * exp (θ * I)) ^ m / (((t : ℂ) * exp (θ * I)) ^ 2 + 1)‖
         ≤ Real.exp (-1 * t) * (1 / c * t ^ m) :=
-          mul_le_mul_of_nonneg_left (norm_expIntAux_kernel_le hc0 hc m ht.le le_rfl)
+          mul_le_mul_of_nonneg_left (norm_pow_div_sq_add_one_le hc0 hc m ht.le le_rfl)
             (Real.exp_pos _).le
       _ = _ := by ring
   have hW := hasAsymptoticExpansion_integral_cexp_smul_rotate_comap
-    (F := fun t : ℂ => t ^ m / (t ^ 2 + 1)) (a := expIntAuxCoeff m) (μ := 1) (c := 1) hθ
+    (F := fun t : ℂ => t ^ m / (t ^ 2 + 1)) (a := powDivSqAddOneCoeff m) (μ := 1) (c := 1) hθ
     (by norm_num) hδ hint (ExpIntegralAuxiliary.kernel_sub_sum_isBigO m hθ)
   refine hW.congr' ?_
   have h := (tendsto_comap : Tendsto (fun z : ℂ => z * exp (θ * I))
@@ -528,9 +517,10 @@ theorem sinIntegralAuxiliaryF_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
     HasAsymptoticExpansion (sector (π-δ)) (fun n z => z^(-(2*(n : ℂ)+1)))
         (fun n => (-1 : ℂ)^n*((2*n+0).factorial : ℂ)) sinIntegralAuxiliaryF := by
   obtain ⟨β, hβ, hcos, hcov⟩ := sector_pi_sub_le_sup hδ
-  have hodd : ∀ n : ℕ, Gamma (((2 * n + 1 : ℕ) : ℂ) + 1) • expIntAuxCoeff 0 (2 * n + 1) = 0 := by
+  have hodd : ∀ n : ℕ, Gamma (((2 * n + 1 : ℕ) : ℂ) + 1) • powDivSqAddOneCoeff 0 (2 * n + 1) = 0 :=
+      by
     intro n
-    simp [expIntAuxCoeff]
+    simp [powDivSqAddOneCoeff]
   have h1 := (ExpIntegralAuxiliary.rotatedSector_asymptotic false (θ := -β) (by rwa [abs_neg])
       hcos).even hodd
   have h2 := (ExpIntegralAuxiliary.rotatedSector_asymptotic false (θ := β) hβ hcos).even hodd
@@ -538,7 +528,7 @@ theorem sinIntegralAuxiliaryF_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
       ?_).congr_coeff (congrFun ?_)
   · simp only; push_cast; ring_nf
   · funext n
-    simp only [Bool.false_eq_true, ↓reduceIte, expIntAuxCoeff, zero_le, true_and, Nat.sub_zero,
+    simp only [Bool.false_eq_true, ↓reduceIte, powDivSqAddOneCoeff, zero_le, true_and, Nat.sub_zero,
       even_two_mul, show 2 * n / 2 = n by omega, smul_eq_mul, add_zero]
     rw [Complex.Gamma_nat_eq_factorial]
     ring
@@ -558,13 +548,13 @@ theorem sinIntegralAuxiliaryG_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
     HasAsymptoticExpansion (sector (π-δ)) (fun n z => z^(-(2*(n : ℂ)+2)))
         (fun n => (-1 : ℂ)^n*((2*n+1).factorial : ℂ)) sinIntegralAuxiliaryG := by
   obtain ⟨β, hβ, hcos, hcov⟩ := sector_pi_sub_le_sup hδ
-  have hev : ∀ n : ℕ, Gamma (((2 * n : ℕ) : ℂ) + 1) • expIntAuxCoeff 1 (2 * n) = 0 := by
+  have hev : ∀ n : ℕ, Gamma (((2 * n : ℕ) : ℂ) + 1) • powDivSqAddOneCoeff 1 (2 * n) = 0 := by
     intro n
     rcases Nat.eq_zero_or_pos n with h | h
-    · subst h; simp [expIntAuxCoeff]
+    · subst h; simp [powDivSqAddOneCoeff]
     · have : ¬ Even (2 * n - 1) := by
         rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega]; simp
-      simp [expIntAuxCoeff, this]
+      simp [powDivSqAddOneCoeff, this]
   have h1 := (ExpIntegralAuxiliary.rotatedSector_asymptotic true (θ := -β)
       (by rwa [abs_neg]) hcos).odd hev
   have h2 := (ExpIntegralAuxiliary.rotatedSector_asymptotic true (θ := β) hβ hcos).odd hev
@@ -572,7 +562,7 @@ theorem sinIntegralAuxiliaryG_sector_asymptotic {δ : ℝ} (hδ : 0 < δ) :
       ?_).congr_coeff (congrFun ?_)
   · simp only; push_cast; ring_nf
   · funext n
-    simp only [↓reduceIte, expIntAuxCoeff, show 1 ≤ 2 * n + 1 by omega, true_and,
+    simp only [↓reduceIte, powDivSqAddOneCoeff, show 1 ≤ 2 * n + 1 by omega, true_and,
       show 2 * n + 1 - 1 = 2 * n by omega, even_two_mul, show 2 * n / 2 = n by omega, smul_eq_mul]
     rw [Complex.Gamma_nat_eq_factorial]
     ring

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 import Mathlib.Analysis.Complex.CauchyIntegral
+import DLMFMathlib.Analysis.Normed.Field.NormMulInvTendsto
 public import Mathlib.Analysis.Meromorphic.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -98,32 +99,6 @@ theorem meromorphic_reciprocal_trig :
     (Complex.differentiable_cos.analyticAt z).meromorphicAt
   exact ⟨hs.inv,hc.inv,hc.div hs⟩
 
-/-- A product with a reciprocal has norm tending to infinity exactly at an isolated zero. -/
-private lemma trigBasic_tendsto_norm_mul_inv_atTop_iff {g h : ℂ → ℂ} {z : ℂ}
-    (hgc : ContinuousAt g z) (hhc : ContinuousAt h z)
-    (hiso : g z = 0 → ∀ᶠ w in 𝓝[≠] z, g w ≠ 0) (hh : g z = 0 → h z ≠ 0) :
-    Tendsto (fun w => ‖h w * (g w)⁻¹‖) (𝓝[≠] z) atTop ↔ g z = 0 := by
-  constructor
-  · intro ht
-    by_contra hz
-    have hc : ContinuousAt (fun w => ‖h w * (g w)⁻¹‖) z :=
-      (hhc.mul (hgc.inv₀ hz)).norm
-    exact not_tendsto_atTop_of_tendsto_nhds (hc.tendsto.mono_left nhdsWithin_le_nhds) ht
-  · intro hz
-    have h0 : Tendsto (fun w => ‖g w‖) (𝓝[≠] z) (𝓝[>] 0) := by
-      apply tendsto_nhdsWithin_iff.mpr
-      refine ⟨?_, ?_⟩
-      · have := (hgc.norm).tendsto.mono_left (nhdsWithin_le_nhds (s := {z}ᶜ))
-        simpa [hz] using this
-      · filter_upwards [hiso hz] with w hw
-        exact norm_pos_iff.mpr hw
-    have hinv := tendsto_inv_nhdsGT_zero.comp h0
-    have hn : Tendsto (fun w => ‖h w‖) (𝓝[≠] z) (𝓝 ‖h z‖) :=
-      (hhc.norm).tendsto.mono_left nhdsWithin_le_nhds
-    have := hn.pos_mul_atTop (norm_pos_iff.mpr (hh hz)) hinv
-    refine this.congr' (Eventually.of_forall fun w => ?_)
-    simp [norm_inv]
-
 /-- DLMF 4.14: reciprocal trig poles. -/
 @[dlmf 4.14]
 theorem reciprocal_trig_poles (z : ℂ) :
@@ -141,11 +116,11 @@ theorem reciprocal_trig_poles (z : ℂ) :
       intro hc; rw [neg_eq_zero] at hc; rw [h0, hc] at hsc; norm_num at hsc
     simpa [h0] using (Complex.hasDerivAt_cos z).eventually_ne hc
   refine ⟨?_, ?_, ?_⟩
-  · simpa [csc] using trigBasic_tendsto_norm_mul_inv_atTop_iff (g := Complex.sin) (h := fun _ => 1)
+  · simpa [csc] using tendsto_norm_mul_inv_nhdsNE_atTop_iff (g := Complex.sin) (h := fun _ => 1)
       Complex.continuous_sin.continuousAt continuousAt_const hs (fun _ => one_ne_zero)
-  · simpa [sec] using trigBasic_tendsto_norm_mul_inv_atTop_iff (g := Complex.cos) (h := fun _ => 1)
+  · simpa [sec] using tendsto_norm_mul_inv_nhdsNE_atTop_iff (g := Complex.cos) (h := fun _ => 1)
       Complex.continuous_cos.continuousAt continuousAt_const hcz (fun _ => one_ne_zero)
-  · have := trigBasic_tendsto_norm_mul_inv_atTop_iff (g := Complex.sin) (h := Complex.cos)
+  · have := tendsto_norm_mul_inv_nhdsNE_atTop_iff (g := Complex.sin) (h := Complex.cos)
       Complex.continuous_sin.continuousAt Complex.continuous_cos.continuousAt hs
       (fun h0 hc => by rw [h0, hc] at hsc; norm_num at hsc)
     simpa [Complex.cot, div_eq_mul_inv] using this

@@ -34,7 +34,8 @@ definite integrals of products.
 * `airy_product_wronskian`: the Wronskian of `Ai², Ai Bi, Bi²` is `2/π³` (DLMF 9.11.2).
 * `airyAi_sq_bessel_integral`: DLMF 9.11.3.
 * `airy_modulus_sq_exp_integral`: `Ai² + Bi²` as a Nicholson-type integral (DLMF 9.11.4).
-* `airy_product_antiderivative_5`, …, `airy_product_antiderivative_10`: DLMF 9.11.5–9.11.10.
+* `airy_product_antiderivative_val_val`, …, `airy_product_antiderivative_id_mul_deriv_deriv`: DLMF
+  9.11.5–9.11.10.
 * `airy_quotient_antiderivative`, `airyAi_recip_sq_antiderivative`,
   `airyAiBi_recip_antiderivative`, `airy_modulus_rational_antiderivative`:
   DLMF 9.11.11–9.11.14.
@@ -111,7 +112,7 @@ theorem airy_modulus_sq_exp_integral (z : ℂ) :
 
 /-- For Airy solutions `f, g`, an antiderivative of `f g` is `-f' g' + z f g` (DLMF 9.11.5). -/
 @[dlmf 9.11.E5]
-theorem airy_product_antiderivative_5 {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
+theorem airy_product_antiderivative_val_val {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
     (hg : IsAirySolution g g') (z : ℂ) :
     HasDerivAt (fun t => -f' t * g' t + t * f t * g t) (f z * g z) z := by
   have h := ((hf z).2.neg.mul (hg z).2).add
@@ -121,7 +122,7 @@ theorem airy_product_antiderivative_5 {f f' g g' : ℂ → ℂ} (hf : IsAirySolu
 /-- For Airy solutions `f, g` with Wronskian `𝒲 = f g' - f' g`, an antiderivative of `f g'` is
 `(f g + 𝒲 z)/2` (DLMF 9.11.6). -/
 @[dlmf 9.11.E6]
-theorem airy_product_antiderivative_6 {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
+theorem airy_product_antiderivative_val_deriv {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
     (hg : IsAirySolution g g') (z : ℂ) :
     HasDerivAt (fun t => (f t * g t + t * (f 0 * g' 0 - f' 0 * g 0)) / 2) (f z * g' z) z := by
   have h := (((hf z).1.mul (hg z).1).add
@@ -132,7 +133,7 @@ theorem airy_product_antiderivative_6 {f f' g g' : ℂ → ℂ} (hf : IsAirySolu
 /-- For Airy solutions `f, g`, an antiderivative of `f' g'` is `(f g' + f' g + z f' g' - z² f g)/3`
 (DLMF 9.11.7). -/
 @[dlmf 9.11.E7]
-theorem airy_product_antiderivative_7 {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
+theorem airy_product_antiderivative_deriv_deriv {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
     (hg : IsAirySolution g g') (z : ℂ) :
     HasDerivAt (fun t => (f t * g' t + f' t * g t + t * f' t * g' t - t ^ 2 * f t * g t) / 3)
         (f' z * g' z) z := by
@@ -144,7 +145,7 @@ theorem airy_product_antiderivative_7 {f f' g g' : ℂ → ℂ} (hf : IsAirySolu
 /-- For Airy solutions `f, g`, an antiderivative of `z f g` is
 `(f g' + f' g)/6 - (z f' g' - z² f g)/3` (DLMF 9.11.8). -/
 @[dlmf 9.11.E8]
-theorem airy_product_antiderivative_8 {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
+theorem airy_product_antiderivative_id_mul_val_val {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
     (hg : IsAirySolution g g') (z : ℂ) :
     HasDerivAt (fun t => (f t * g' t + f' t * g t) / 6 - (t * f' t * g' t - t ^ 2 * f t * g t) / 3)
         (z * f z * g z) z := by
@@ -156,7 +157,7 @@ theorem airy_product_antiderivative_8 {f f' g g' : ℂ → ℂ} (hf : IsAirySolu
 /-- For Airy solutions `f, g` with Wronskian `𝒲`, an antiderivative of `z f g'` is
 `f' g'/2 + 𝒲 z²/4` (DLMF 9.11.9). -/
 @[dlmf 9.11.E9]
-theorem airy_product_antiderivative_9 {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
+theorem airy_product_antiderivative_id_mul_val_deriv {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
     (hg : IsAirySolution g g') (z : ℂ) :
     HasDerivAt (fun t => f' t * g' t / 2 + t ^ 2 * (f 0 * g' 0 - f' 0 * g 0) / 4)
         (z * f z * g' z) z := by
@@ -168,7 +169,8 @@ theorem airy_product_antiderivative_9 {f f' g g' : ℂ → ℂ} (hf : IsAirySolu
 /-- For Airy solutions `f, g`, an antiderivative of `z f' g'` is
 `(3/10)(-f g + z f g' + z f' g) + (z² f' g' - z³ f g)/5` (DLMF 9.11.10). -/
 @[dlmf 9.11.E10]
-theorem airy_product_antiderivative_10 {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f f')
+theorem airy_product_antiderivative_id_mul_deriv_deriv {f f' g g' : ℂ → ℂ} (hf : IsAirySolution f
+    f')
     (hg : IsAirySolution g g') (z : ℂ) :
     HasDerivAt (fun t => 3 / 10 * (-f t * g t + t * f t * g' t + t * f' t * g t) +
         (t ^ 2 * f' t * g' t - t ^ 3 * f t * g t) / 5) (z * f' z * g' z) z := by
@@ -255,12 +257,13 @@ theorem airyAi_sq_mellin {α : ℂ} (hα : 0 < α.re) :
     IntegrableOn (fun t : ℝ => (t : ℂ) ^ (α - 1) * airyAi t ^ 2) (Ioi 0) ∧
       (∫ t : ℝ in Ioi 0, (t : ℂ) ^ (α - 1) * airyAi t ^ 2) =
         2 * Gamma α / (Real.sqrt π * (12 : ℂ) ^ ((2 * α + 5) / 6) * Gamma (α / 3 + 5 / 6)) := by
-  refine ⟨AiSquare.integrableOn_mellin hα, ?_⟩
+  refine ⟨AiSquare.integrableOn_cpow_mul_airyAi_sq hα, ?_⟩
   have hw : 0 < (α + 1 / 2).re := by simp; linarith
-  rw [setIntegral_congr_fun measurableSet_Ioi (fun x _ => AiSquare.mellin_pt α x),
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun x _ =>
+      AiSquare.cpow_mul_airyAi_sq_eq_integral_mellinKernel α x),
       integral_const_mul,
     AiSquare.integral_integral_mellinKernel hα, show α + 1 / 2 - 1 = (α + 1 / 2) - 1 by
-        ring, AiSquare.scaled_mellin hw,
+        ring, AiSquare.integral_cpow_mul_airyAi_scale_mul hw,
     show (α + 1 / 2 + 2) / 3 = (2 * α + 5) / 6 by ring,
     show (α + 1 / 2) / 3 + 2 / 3 = α / 3 + 5 / 6 by ring]
   have hB := Gamma_mul_Gamma_eq_betaIntegral hα (show (0 : ℝ) < (1 / 2 : ℂ).re by norm_num)

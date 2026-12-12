@@ -24,8 +24,9 @@ open scoped Topology
 namespace DLMF.Confluent
 
 /-- The positive cylinder phase is linear up to a cubic error at the origin. -/
-private theorem abs_pcfXiBar_sub_le_cube (t : ℝ) : |pcfXiBar t - t| ≤ |t| ^ 3 := by
-  let f : ℝ → ℝ := fun θ => pcfXiBar (t * θ) - t * θ
+private theorem abs_parabolicCylinderXiBar_sub_le_cube (t : ℝ) : |parabolicCylinderXiBar t - t|
+    ≤ |t| ^ 3 := by
+  let f : ℝ → ℝ := fun θ => parabolicCylinderXiBar (t * θ) - t * θ
   let f' : ℝ → ℝ := fun θ => (Real.sqrt ((t * θ) ^ 2 + 1) - 1) * t
   have hD (θ : ℝ) : HasDerivAt f (f' θ) θ := by
     have hd := (hasDerivAt_id θ).const_mul t
@@ -51,7 +52,7 @@ private theorem abs_pcfXiBar_sub_le_cube (t : ℝ) : |pcfXiBar t - t| ≤ |t| ^ 
       _ = _ := by rw [pow_succ |t| 2, sq_abs]
   have h := norm_image_sub_le_of_norm_deriv_le_segment_01'
     (fun θ _ => (hD θ).hasDerivWithinAt) hB
-  have h0 : pcfXiBar 0 = 0 := by norm_num [pcfXiBar]
+  have h0 : parabolicCylinderXiBar 0 = 0 := by norm_num [parabolicCylinderXiBar]
   simpa only [f, mul_one, mul_zero, h0, sub_zero, Real.norm_eq_abs] using h
 
 /-- The real scale for the fixed-argument large-parameter cylinder function. -/
@@ -65,7 +66,7 @@ private def transitionArgument (x a : ℝ) : ℝ := a / (2 * Real.sqrt (x + 1 / 
 private def transitionExponent (x a : ℝ) : ℝ :=
   DLMF.Gamma.binetIntegral x + (1 / 4 - (x + 1) / 2 * Real.log (1 + 1 / (2 * x))) -
     1 / 4 * Real.log (1 + transitionArgument x a ^ 2) +
-    (a * Real.sqrt x - (2 * x + 1) * pcfXiBar (transitionArgument x a))
+    (a * Real.sqrt x - (2 * x + 1) * parabolicCylinderXiBar (transitionArgument x a))
 
 /-- The fixed-argument scale and the uniform leading factor differ by an exponential correction. -/
 private theorem leadingFactor_div_transitionMain {x : ℝ} (hx : 0 < x) (a : ℝ) :
@@ -174,18 +175,19 @@ private theorem abs_transitionExponent_le {x : ℝ} (hx : 1 ≤ x) (a : ℝ) :
     have he : (r - s) * (r + s) = 1 / 2 := by nlinarith [hr2, hs2]
     have hle := mul_le_mul_of_nonneg_left (show s ≤ r + s by linarith) (sub_nonneg.2 hsr)
     linarith [he, hle]
-  have hphase : |a * s - u * pcfXiBar t| ≤ (|a| / 2 + |a| ^ 3 / 4) / s := by
-    have he : a * s - u * pcfXiBar t = a * (s - r) - u * (pcfXiBar t - t) := by
+  have hphase : |a * s - u * parabolicCylinderXiBar t| ≤ (|a| / 2 + |a| ^ 3 / 4) / s := by
+    have he : a * s - u * parabolicCylinderXiBar t = a * (s - r) - u * (parabolicCylinderXiBar t -
+        t) := by
       linear_combination -hut
     rw [he]
     calc
-      _ ≤ |a * (s - r)| + |u * (pcfXiBar t - t)| := abs_sub _ _
-      _ = |a| * (r - s) + u * |pcfXiBar t - t| := by
+      _ ≤ |a * (s - r)| + |u * (parabolicCylinderXiBar t - t)| := abs_sub _ _
+      _ = |a| * (r - s) + u * |parabolicCylinderXiBar t - t| := by
         rw [abs_mul, abs_mul, abs_of_nonpos (sub_nonpos.2 hsr), abs_of_pos hu]
         ring
       _ ≤ |a| * ((1 / 2) / s) + u * |t| ^ 3 :=
         add_le_add (mul_le_mul_of_nonneg_left hrs (abs_nonneg _))
-          (mul_le_mul_of_nonneg_left (abs_pcfXiBar_sub_le_cube t) hu.le)
+          (mul_le_mul_of_nonneg_left (abs_parabolicCylinderXiBar_sub_le_cube t) hu.le)
       _ ≤ |a| * ((1 / 2) / s) + (|a| ^ 3 / 4) / s := by
         rw [hut3]
         exact add_le_add le_rfl (div_le_div_of_nonneg_left (by positivity) hs hsr)
@@ -198,7 +200,7 @@ private theorem abs_transitionExponent_le {x : ℝ} (hx : 1 ≤ x) (a : ℝ) :
   unfold transitionExponent
   calc
     _ ≤ |DLMF.Gamma.binetIntegral x + (1 / 4 - (x + 1) / 2 * Real.log (1 + 1 / (2 * x))) -
-          1 / 4 * Real.log (1 + t ^ 2)| + |a * s - u * pcfXiBar t| := abs_add_le _ _
+          1 / 4 * Real.log (1 + t ^ 2)| + |a * s - u * parabolicCylinderXiBar t| := abs_add_le _ _
     _ ≤ ((1 / 4) / s + (a ^ 2 / 16) / s) + (|a| / 2 + |a| ^ 3 / 4) / s :=
       add_le_add ((abs_sub _ _).trans (add_le_add hNorm hAl)) hphase
     _ ≤ _ := by

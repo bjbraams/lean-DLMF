@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Weierstrass.Basic.Periods
+public import TauCeti.Analysis.SpecialFunctions.Elliptic.WeierstrassZeta
 
 /-!
 # Weierstrass zeta, sigma and half-period function definitions
@@ -16,8 +17,9 @@ half-period data.
 
 ## Main definitions
 
-* `weierstrassZeta`, `weierstrassSigma`: the Weierstrass `ζ` and `σ` functions of a period
-  pair (DLMF 23.2.5–23.2.6), with abbreviations for half-period data.
+* `weierstrassSigma`: the Weierstrass `σ` function of a period pair (DLMF 23.2.6); the `ζ`
+  function (DLMF 23.2.5) is TauCeti's `PeriodPair.weierstrassZeta`. Both have abbreviations for
+  half-period data.
 * `HalfPeriods.halfPeriod`: the half-periods `ω_j`, `j = 1, 2, 3`.
 * `HalfPeriods.weierstrassP`, `HalfPeriods.derivWeierstrassP`: `℘(z|𝕃)` and `℘'(z|𝕃)`.
 * `HalfPeriods.g₂`, `HalfPeriods.g₃`: the invariants (DLMF 23.3.1–23.3.2).
@@ -31,7 +33,8 @@ The Weierstrass `℘` and `℘'` are Mathlib's `PeriodPair.weierstrassP` and
 `PeriodPair.derivWeierstrassP`; the invariants `g₂ = 60 G₄`, `g₃ = 140 G₆` are Mathlib's
 `PeriodPair.g₂`, `PeriodPair.g₃`. Mathlib sums over all lattice points; the `w = 0` term is
 `1/z²` in `℘` and vanishes in `G n` (`n ≥ 1`) because `0⁻¹ = 0`, which reproduces DLMF's sums
-over `𝕃 ∖ {0}`. The same convention defines `weierstrassZeta` and `weierstrassSigma` here:
+over `𝕃 ∖ {0}`. The same convention defines TauCeti's `PeriodPair.weierstrassZeta` and
+`weierstrassSigma` here:
 the `w = 0` summand of `ζ` is `1/z`, and the `w = 0` factor of the product for `σ` is `1`.
 At lattice points the totalized values are junk where DLMF has poles; the theorems state
 their domains.
@@ -44,18 +47,17 @@ open scoped Real
 
 namespace DLMF.Weierstrass
 
-/-- The Weierstrass zeta function (DLMF 23.2.5)
-`ζ(z) = 1/z + ∑_{w ∈ 𝕃∖{0}} (1/(z-w) + 1/w + z/w²)`. The sum runs over all of `𝕃`: by Lean's
+/-- The Weierstrass zeta function (DLMF 23.2.5) is TauCeti's `PeriodPair.weierstrassZeta`
+`ζ(z) = 1/z + ∑_{w ∈ 𝕃∖{0}} (1/(z-w) + 1/w + z/w²)`, summed over all of `𝕃`: by Lean's
 `1/0 = 0` the `w = 0` summand is `1/z`. At a lattice point `z = w₀` the summand `1/(z - w₀)`
 is `0`, so the value there is the regular part of `ζ` at its pole. -/
-@[expose,
-  dlmf 23.2.E5]
-def weierstrassZeta (L : PeriodPair) (z : ℂ) : ℂ :=
-  ∑' l : L.lattice, (1 / (z - l) + 1 / l + z / l ^ 2)
+@[deprecated PeriodPair.weierstrassZeta (since := "2026-12-12")]
+abbrev weierstrassZeta (L : PeriodPair) (z : ℂ) : ℂ := L.weierstrassZeta z
 
-/-- The defining equation of `weierstrassZeta`. -/
+/-- The lattice series of `PeriodPair.weierstrassZeta` (DLMF 23.2.5). -/
 theorem weierstrassZeta_def (L : PeriodPair) (z : ℂ) :
-    weierstrassZeta L z = ∑' l : L.lattice, (1 / (z - l) + 1 / l + z / l ^ 2) := rfl
+    L.weierstrassZeta z = ∑' l : L.lattice, (1 / (z - l) + 1 / l + z / l ^ 2) :=
+  (L.hasSum_weierstrassZeta z).tsum_eq.symm
 
 /-- The Weierstrass sigma function (DLMF 23.2.6)
 `σ(z) = z ∏_{w ∈ 𝕃∖{0}} (1 - z/w) exp(z/w + z²/(2w²))`. The product runs over all of `𝕃`:
@@ -98,11 +100,11 @@ abbrev derivWeierstrassP (z : ℂ) : ℂ := ℘'[H.periodPair] z
 theorem derivWeierstrassP_def (z : ℂ) :
     H.derivWeierstrassP z = ℘'[H.periodPair] z := rfl
 /-- `ζ(z|𝕃)` for DLMF lattice data. -/
-abbrev weierstrassZeta (z : ℂ) : ℂ := DLMF.Weierstrass.weierstrassZeta H.periodPair z
+abbrev weierstrassZeta (z : ℂ) : ℂ := H.periodPair.weierstrassZeta z
 
 /-- The defining equation of `weierstrassZeta`. -/
 theorem weierstrassZeta_def (z : ℂ) :
-    H.weierstrassZeta z = DLMF.Weierstrass.weierstrassZeta H.periodPair z := rfl
+    H.weierstrassZeta z = H.periodPair.weierstrassZeta z := rfl
 /-- `σ(z|𝕃)` for DLMF lattice data. -/
 abbrev weierstrassSigma (z : ℂ) : ℂ := DLMF.Weierstrass.weierstrassSigma H.periodPair z
 

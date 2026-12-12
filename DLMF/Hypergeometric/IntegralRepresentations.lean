@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import DLMF.Hypergeometric.Basic.Pochhammer
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-import DLMF.Hypergeometric.BarnesAux
+import DLMF.Hypergeometric.BarnesIntegral
 import DLMF.Hypergeometric.Saalschutz
 import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 import DLMF.Gamma.Integrals.BarnesAndRamanujan
@@ -32,7 +32,7 @@ of 15.6.3–15.6.5 are not included.
 ## Main results
 
 * `integral_Ioi`: the half-line form, DLMF 15.6.2_5.
-* `barnes_integral`: Barnes's integral, DLMF 15.6.6, proved in `DLMF.Hypergeometric.BarnesAux`
+* `barnes_integral`: Barnes's integral, DLMF 15.6.6, proved in `DLMF.Hypergeometric.BarnesIntegral`
   from the Mellin–Barnes integral for `(1+u)^{-a}` and analytic continuation in `c`.
 * `barnes_integral_one_sub`: DLMF 15.6.7, from Barnes's first lemma
   (`DLMF.Gamma.mellin_barnes_four`) after the binomial expansion of `(1-z)^s`.
@@ -516,7 +516,7 @@ theorem ProductIntegral.hasSum_shift_series (p q r s c A B : ℂ) (hc : 0 < c.re
     (P M (mk.1 + mk.2) * ‖x‖ ^ (mk.1 + mk.2) * ‖Gamma ((C : ℂ) + ((mk.1 + mk.2 : ℕ) : ℂ))‖⁻¹)
     with hH
   have hPle {z : ℂ} (hz : ‖z‖ ≤ M) (n : ℕ) : ‖pochhammer z n‖ ≤ P M n :=
-    (norm_pochhammer_le z n).trans (pochhammer_eval_mono (norm_nonneg z) hz n)
+    (norm_pochhammer_le z n).trans (ascPochhammer_eval_mono (norm_nonneg z) hz n)
   have hPadd (m k : ℕ) : P M m * P (M + m) k = P M (m + k) := by
     apply Complex.ofReal_injective
     simp only [hP]
@@ -525,7 +525,7 @@ theorem ProductIntegral.hasSum_shift_series (p q r s c A B : ℂ) (hc : 0 < c.re
     have := pochhammer_add (M : ℂ) m k
     simp only [pochhammer] at this
     rw [this]; push_cast; ring
-  have hP0 (y : ℝ) (hy : 0 ≤ y) (n : ℕ) : 0 ≤ P y n := pochhammer_eval_nonneg hy n
+  have hP0 (y : ℝ) (hy : 0 ≤ y) (n : ℕ) : 0 ≤ P y n := ascPochhammer_eval_nonneg hy n
   have hH0 : ∀ mk, 0 ≤ H mk := fun mk => by
     simp only [hH]
     have a1 := hP0 M hM0 mk.1
@@ -545,7 +545,7 @@ theorem ProductIntegral.hasSum_shift_series (p q r s c A B : ℂ) (hc : 0 < c.re
     have e2 := hPle (z := q) (by rw [hM]; linarith [norm_nonneg p, norm_nonneg r, norm_nonneg s]) m
     have e3 := hPle (z := r) (by rw [hM]; linarith [norm_nonneg p, norm_nonneg q, norm_nonneg s]) k
     have e4 : ‖pochhammer (s + m) k‖ ≤ P (M + m) k := by
-      refine (norm_pochhammer_le _ k).trans (pochhammer_eval_mono (norm_nonneg _) ?_ k)
+      refine (norm_pochhammer_le _ k).trans (ascPochhammer_eval_mono (norm_nonneg _) ?_ k)
       calc ‖s + m‖ ≤ ‖s‖ + ‖(m : ℂ)‖ := norm_add_le _ _
         _ ≤ M + m := by
           rw [Complex.norm_natCast, hM]; linarith [norm_nonneg p, norm_nonneg q, norm_nonneg r]

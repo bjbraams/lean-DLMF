@@ -30,8 +30,9 @@ The endpoint moments satisfy the recurrence and initial-value identities in DLMF
   Finset.range N, ((x : ℂ)/(1-x))^k/(Gamma (a+k+1)*Gamma ((b : ℂ)-k)))`.
 * `Statistical.Real.betaXi`: The endpoint variable ξ.
 * `Statistical.Real.betaGeneratingCoeff`: Taylor coefficients d_k at ξ.
-* `Statistical.betaAuxF_recurrence`: Identity under the stated parameter and domain assumptions:
-  `a*betaAuxF (k+1) a b ξ=(k+b-a*ξ)*betaAuxF k a b ξ+k*ξ*betaAuxF (k-1) a b ξ`.
+* `Statistical.betaEndpointAuxiliaryF_recurrence`: Identity under the stated parameter and domain
+  assumptions:
+  `a f_{k+1}(ξ) = (k + b - a ξ) f_k(ξ) + k ξ f_{k-1}(ξ)` with `f_k = betaEndpointAuxiliaryF k a b`.
 -/
 
 public noncomputable section
@@ -93,9 +94,9 @@ theorem incompleteBeta_gauss_uniform_bound (b : ℂ) {z : ℂ} (hz : ‖z‖ < 1
       rw [show ((a:ℂ)+1) = ((a+1:ℝ):ℂ) by push_cast; rfl,
         pochhammer, pochhammer, ascPochhammer_eval_ofReal, ascPochhammer_eval_ofReal,
         Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_of_nonneg (DLMF.Hypergeometric.ascPochhammer_eval_nonneg ha.le k),
-        abs_of_nonneg (DLMF.Hypergeometric.ascPochhammer_eval_nonneg (by linarith) k)]
-      exact DLMF.Hypergeometric.ascPochhammer_eval_mono ha.le (by linarith) k
+        abs_of_nonneg (ascPochhammer_eval_nonneg ha.le k),
+        abs_of_nonneg (ascPochhammer_eval_nonneg (by linarith) k)]
+      exact ascPochhammer_eval_mono ha.le (by linarith) k
     have hpk : 0 < ‖pochhammer ((a:ℂ)+1) k‖ :=
         norm_pos_iff.mpr (pochhammer_ne_zero_of_not_neg_nat hden k)
     have hfac : (0:ℝ) < k.factorial := by positivity
@@ -290,11 +291,12 @@ def Real.betaGeneratingCoeff (b ξ : ℝ) (k : ℕ) : ℝ :=
 
 /-- The endpoint auxiliary functions F_k. -/
 @[expose]
-def betaAuxF (k : ℕ) (a b ξ : ℝ) : ℂ :=
+def betaEndpointAuxiliaryF (k : ℕ) (a b ξ : ℝ) : ℂ :=
   (∫ t : ℝ in Ioi ξ, (t-ξ)^k*t^(b-1)*Real.exp (-a*t))/Gamma b
 
 /-- Integrability of the integrands of the endpoint auxiliary functions `F_k`. -/
-lemma integrableOn_betaAux_integrand (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
+lemma integrableOn_betaEndpointAuxiliary_integrand (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ
+    : 0 ≤ ξ) :
     IntegrableOn (fun t : ℝ => (t-ξ)^k*t^(b-1)*Real.exp (-a*t)) (Ioi ξ) := by
   have hg : IntegrableOn (fun t : ℝ => t^((k:ℝ)+b-1)*Real.exp (-a*t^(1:ℝ))) (Ioi 0) :=
     integrableOn_rpow_mul_exp_neg_mul_rpow
@@ -317,12 +319,14 @@ lemma integrableOn_betaAux_integrand (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb :
 
 /-- Integration by parts for the integrals defining `F_k`, including the boundary term
 `0^k ξ^b e^{-aξ}`. -/
-lemma betaAux_integral_parts (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
+lemma betaEndpointAuxiliary_integral_parts (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤
+    ξ) :
     a*(∫ t in Ioi ξ, (t-ξ)^(k+1)*t^(b-1)*Real.exp (-a*t)) =
       (k+b-a*ξ)*(∫ t in Ioi ξ, (t-ξ)^k*t^(b-1)*Real.exp (-a*t)) +
       k*ξ*(∫ t in Ioi ξ, (t-ξ)^(k-1)*t^(b-1)*Real.exp (-a*t)) + 0^k*ξ^b*Real.exp (-a*ξ) := by
   set f : ℕ → ℝ → ℝ := fun j t => (t-ξ)^j*t^(b-1)*Real.exp (-a*t) with hf
-  have hI : ∀ j, IntegrableOn (f j) (Ioi ξ) := fun j => integrableOn_betaAux_integrand j ha hb hξ
+  have hI : ∀ j, IntegrableOn (f j) (Ioi ξ) := fun j => integrableOn_betaEndpointAuxiliary_integrand
+      j ha hb hξ
   set G : ℝ → ℝ := fun t => (t-ξ)^k*t^b*Real.exp (-a*t) with hG
   set G' : ℝ → ℝ := fun t => (k+b-a*ξ)*f k t + k*ξ*f (k-1) t - a*f (k+1) t with hG'
   have hderiv : ∀ t ∈ Ioi ξ, HasDerivAt G (G' t) t := by
@@ -376,22 +380,23 @@ lemma betaAux_integral_parts (k : ℕ) {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) 
   simp only [hG, hf, sub_self] at hparts ⊢
   linear_combination -hparts
 
-/-- Identity under the stated parameter and domain assumptions: `a*betaAuxF (k+1) a b
-ξ=(k+b-a*ξ)*betaAuxF k a b ξ+k*ξ*betaAuxF (k-1) a b ξ`. -/
+/-- Identity under the stated parameter and domain assumptions: `a*betaEndpointAuxiliaryF (k+1) a b
+ξ=(k+b-a*ξ)*betaEndpointAuxiliaryF k a b ξ+k*ξ*betaEndpointAuxiliaryF (k-1) a b ξ`. -/
 @[dlmf 8.18.E4]
-theorem betaAuxF_recurrence {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ)
+theorem betaEndpointAuxiliaryF_recurrence {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ)
     {k : ℕ} (hk : 1 ≤ k) :
-    a*betaAuxF (k+1) a b ξ=(k+b-a*ξ)*betaAuxF k a b ξ+k*ξ*betaAuxF (k-1) a b ξ := by
-  have h := betaAux_integral_parts k ha hb hξ
+    a*betaEndpointAuxiliaryF (k+1) a b ξ=(k+b-a*ξ)*betaEndpointAuxiliaryF k a b
+        ξ+k*ξ*betaEndpointAuxiliaryF (k-1) a b ξ := by
+  have h := betaEndpointAuxiliary_integral_parts k ha hb hξ
   rw [zero_pow (by omega), zero_mul, zero_mul, add_zero] at h
   have hG : Gamma (b:ℂ) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simpa using hb)
   have h' := congrArg (fun r : ℝ => (r:ℂ)) h
   simp only [ofReal_mul, ofReal_add, ofReal_sub, ofReal_natCast] at h'
-  simp only [betaAuxF]
+  simp only [betaEndpointAuxiliaryF]
   linear_combination (Gamma (b:ℂ))⁻¹ * h'
 
 /-- The `F₀` integral as an upper incomplete Gamma value, including the endpoint `ξ = 0`. -/
-lemma betaAux_integral_zero {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
+lemma betaEndpointAuxiliary_integral_zero {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
     ((∫ t in Ioi ξ, t^(b-1)*Real.exp (-a*t) : ℝ) : ℂ) =
       (a : ℂ)^(-(b : ℂ))*(Gamma b*regularizedIncompleteGammaQ b (a*ξ)) := by
   have hb0 : (b:ℂ) ≠ 0 := ofReal_ne_zero.mpr hb.ne'
@@ -433,22 +438,24 @@ lemma betaAux_integral_zero {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 �
   push_cast
   linear_combination (-((t:ℂ)^((b:ℂ)-1) * cexp (-(a:ℂ)*t))) * hab
 
-/-- Identity under the stated parameter and domain assumptions: `betaAuxF 0 a b ξ=(a : ℂ)^(-(b :
-ℂ))*regularizedIncompleteGammaQ b (a*ξ) ∧ betaAuxF 1 a b ξ=(b-a*ξ)/a*betaAuxF 0 a b
+/-- Identity under the stated parameter and domain assumptions:
+`betaEndpointAuxiliaryF 0 a b ξ=(a : ℂ)^(-(b :
+ℂ))*regularizedIncompleteGammaQ b (a*ξ) ∧ betaEndpointAuxiliaryF 1 a b
+ξ=(b-a*ξ)/a*betaEndpointAuxiliaryF 0 a b
 ξ+((ξ^b*Real.exp (-a*ξ) : ℝ) : ℂ)/(a*Gamma b)`. -/
 @[dlmf 8.18.E5]
-theorem betaAuxF_initial {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
-    betaAuxF 0 a b ξ=(a : ℂ)^(-(b : ℂ))*regularizedIncompleteGammaQ b (a*ξ) ∧
-        betaAuxF 1 a b ξ=(b-a*ξ)/a*betaAuxF 0 a b
+theorem betaEndpointAuxiliaryF_initial {a b ξ : ℝ} (ha : 0 < a) (hb : 0 < b) (hξ : 0 ≤ ξ) :
+    betaEndpointAuxiliaryF 0 a b ξ=(a : ℂ)^(-(b : ℂ))*regularizedIncompleteGammaQ b (a*ξ) ∧
+        betaEndpointAuxiliaryF 1 a b ξ=(b-a*ξ)/a*betaEndpointAuxiliaryF 0 a b
         ξ+((ξ^b*Real.exp (-a*ξ) : ℝ) : ℂ)/(a*Gamma b) := by
   have hG : Gamma (b:ℂ) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (by simpa using hb)
   have ha0 : (a:ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
   constructor
-  · simp only [betaAuxF, pow_zero, one_mul]
-    rw [betaAux_integral_zero ha hb hξ]
+  · simp only [betaEndpointAuxiliaryF, pow_zero, one_mul]
+    rw [betaEndpointAuxiliary_integral_zero ha hb hξ]
     field_simp
-  · have h := betaAux_integral_parts 0 ha hb hξ
-    simp only [betaAuxF]
+  · have h := betaEndpointAuxiliary_integral_parts 0 ha hb hξ
+    simp only [betaEndpointAuxiliaryF]
     generalize (∫ t in Ioi ξ, (t-ξ)^(0+1)*t^(b-1)*Real.exp (-a*t)) = I1 at h ⊢
     generalize (∫ t in Ioi ξ, (t-ξ)^0*t^(b-1)*Real.exp (-a*t)) = I0 at h ⊢
     generalize (∫ t in Ioi ξ, (t-ξ)^(0-1)*t^(b-1)*Real.exp (-a*t)) = Im at h

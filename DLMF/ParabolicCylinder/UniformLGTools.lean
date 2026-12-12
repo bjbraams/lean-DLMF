@@ -217,16 +217,17 @@ def CylinderLiouvilleGreen.amplitudeDeriv2 (t : ℝ) : ℝ := (3*t^2+2)/4 * (t^2
 
 /-- Olver's coefficient `A_s(t) = u_s(t)/(t²-1)^{3s/2}` (DLMF 12.10.8), real form. -/
 @[expose]
-def CylinderLiouvilleGreen.coeff (s : ℕ) (t : ℝ) : ℝ := (pcfOlverU s).eval t *
+def CylinderLiouvilleGreen.coeff (s : ℕ) (t : ℝ) : ℝ := (parabolicCylinderOlverU s).eval t *
     (t^2-1) ^ (-(3*s/2:ℝ))
 /-- `A_s'(t) = r_{s-1}(t)/(t²-1)^{(3s+2)/2}`. -/
 @[expose]
 def CylinderLiouvilleGreen.coeffDeriv (s : ℕ) (t : ℝ) : ℝ :=
-  (pcfOlverPair s).2.eval t * (t^2-1) ^ (-((3*s+2)/2:ℝ))
+  (parabolicCylinderOlverPair s).2.eval t * (t^2-1) ^ (-((3*s+2)/2:ℝ))
 /-- `A_s''`. -/
 @[expose]
 def CylinderLiouvilleGreen.coeffDeriv2 (s : ℕ) (t : ℝ) : ℝ :=
-  ((derivative (pcfOlverPair s).2).eval t * (t^2-1) - (3*s+2)*t*(pcfOlverPair s).2.eval t) *
+  ((derivative (parabolicCylinderOlverPair s).2).eval t * (t^2-1) -
+      (3*s+2)*t*(parabolicCylinderOlverPair s).2.eval t) *
     (t^2-1) ^ (-((3*s+4)/2):ℝ)
 
 /-- `A' = -(t/2)(t²-1)^{-5/4}`. -/
@@ -253,17 +254,18 @@ theorem CylinderLiouvilleGreen.hasDerivAt_amplitudeDeriv {t : ℝ} (ht : 1 < t) 
 
 /-- `A_s' ` from the Olver recursion (DLMF 12.10.11). -/
 theorem CylinderLiouvilleGreen.olverU_eq (s : ℕ) :
-    (X^2-1)*derivative (pcfOlverU s)-C (3*(s:ℝ))*X*pcfOlverU s = (pcfOlverPair s).2 := by
+    (X^2-1)*derivative (parabolicCylinderOlverU s)-C (3*(s:ℝ))*X*parabolicCylinderOlverU s =
+        (parabolicCylinderOlverPair s).2 := by
   rcases s with _ | s
-  · simp [pcfOlverU, pcfOlverPair]
-  · have := (pcfOlverU_spec s).1
-    rw [pcfOlverR] at this
+  · simp [parabolicCylinderOlverU, parabolicCylinderOlverPair]
+  · have := (parabolicCylinderOlverU_spec s).1
+    rw [parabolicCylinderOlverR] at this
     push_cast; exact this
 
 /-- `A_s' = r_{s-1}(t)/(t²-1)^{(3s+2)/2}`, from DLMF 12.10.11. -/
 theorem CylinderLiouvilleGreen.hasDerivAt_coeff (s : ℕ) {t : ℝ} (ht : 1 < t) :
     HasDerivAt (CylinderLiouvilleGreen.coeff s) (CylinderLiouvilleGreen.coeffDeriv s t) t := by
-  have := CylinderLiouvilleGreen.hasDerivAt_poly_rpow (pcfOlverU s) (-(3*s/2)) ht
+  have := CylinderLiouvilleGreen.hasDerivAt_poly_rpow (parabolicCylinderOlverU s) (-(3*s/2)) ht
   have he := congrArg (Polynomial.eval t) (CylinderLiouvilleGreen.olverU_eq s)
   simp only [eval_sub, eval_mul, eval_pow, eval_X, eval_one, eval_C] at he
   unfold CylinderLiouvilleGreen.coeff CylinderLiouvilleGreen.coeffDeriv
@@ -274,16 +276,18 @@ theorem CylinderLiouvilleGreen.hasDerivAt_coeff (s : ℕ) {t : ℝ} (ht : 1 < t)
 theorem CylinderLiouvilleGreen.hasDerivAt_coeffDeriv (s : ℕ) {t : ℝ} (ht : 1 < t) :
     HasDerivAt (CylinderLiouvilleGreen.coeffDeriv s)
         (CylinderLiouvilleGreen.coeffDeriv2 s t) t := by
-  have := CylinderLiouvilleGreen.hasDerivAt_poly_rpow (pcfOlverPair s).2 (-((3*s+2)/2)) ht
+  have := CylinderLiouvilleGreen.hasDerivAt_poly_rpow (parabolicCylinderOlverPair s).2
+      (-((3*s+2)/2)) ht
   unfold CylinderLiouvilleGreen.coeffDeriv CylinderLiouvilleGreen.coeffDeriv2
   convert this using 1
   rw [show -((3*(s:ℝ)+2)/2) - 1 = -((3*s+4)/2) by ring]; ring
 
 /-- The second Olver polynomial of the pair is `r_s` (DLMF 12.10.12). -/
-theorem CylinderLiouvilleGreen.olverPair_snd_succ (s : ℕ) : (pcfOlverPair (s+1)).2 =
-    C (1/8:ℝ)*(C 3*X^2+C 2)*(pcfOlverPair s).1 - C (3/2*(s+1:ℝ))*X*(pcfOlverPair s).2 +
-      C (1/2:ℝ)*(X^2-1)*derivative (pcfOlverPair s).2 := by
-  rw [pcfOlverPair]
+theorem CylinderLiouvilleGreen.olverPair_snd_succ (s : ℕ) : (parabolicCylinderOlverPair (s+1)).2 =
+    C (1/8:ℝ)*(C 3*X^2+C 2)*(parabolicCylinderOlverPair s).1 - C
+        (3/2*(s+1:ℝ))*X*(parabolicCylinderOlverPair s).2 +
+      C (1/2:ℝ)*(X^2-1)*derivative (parabolicCylinderOlverPair s).2 := by
+  rw [parabolicCylinderOlverPair]
 
 /-- **The Liouville–Green recursion for Olver's coefficients**: with `A = (t²-1)^{-1/4}`,
 `A² A_s'' + 2 A A' A_s' + A A'' A_s = 2 A_{s+1}'`. -/
@@ -314,15 +318,17 @@ theorem CylinderLiouvilleGreen.recursion (s : ℕ) {t : ℝ} (ht : 1 < t) :
       CylinderLiouvilleGreen.coeff, CylinderLiouvilleGreen.amplitudeDeriv,
       CylinderLiouvilleGreen.amplitudeDeriv2]
   rw [e4, hp]
-  have : pcfOlverU s = (pcfOlverPair s).1 := rfl
+  have : parabolicCylinderOlverU s = (parabolicCylinderOlverPair s).1 := rfl
   rw [this]
   linear_combination
-    ((derivative (pcfOlverPair s).2).eval t * y - (3*s+2)*t*(pcfOlverPair s).2.eval t) * e1 +
-    (-t * (pcfOlverPair s).2.eval t) * e2 + ((3*t^2+2)/4 * (pcfOlverPair s).1.eval t) * e3
+    ((derivative (parabolicCylinderOlverPair s).2).eval t * y -
+        (3*s+2)*t*(parabolicCylinderOlverPair s).2.eval t) * e1 +
+    (-t * (parabolicCylinderOlverPair s).2.eval t) * e2 + ((3*t^2+2)/4 * (parabolicCylinderOlverPair
+        s).1.eval t) * e3
 
 /-- `ξ' = √(t²-1)` (DLMF 12.10.7). -/
 theorem CylinderLiouvilleGreen.hasDerivAt_xi {t : ℝ} (ht : 1 < t) :
-    HasDerivAt pcfXi (Real.sqrt (t^2-1)) t := by
+    HasDerivAt parabolicCylinderXi (Real.sqrt (t^2-1)) t := by
   have hy : 0 < t^2-1 := by nlinarith
   set r := Real.sqrt (t^2-1) with hr
   have hr0 : 0 < r := Real.sqrt_pos.2 hy
@@ -335,9 +341,9 @@ theorem CylinderLiouvilleGreen.hasDerivAt_xi {t : ℝ} (ht : 1 < t) :
       ((1 + 2*t/(2*r)) / (t + r)) t :=
     ((hasDerivAt_id t).add hs).log htr.ne'
   have := (((hasDerivAt_id t).mul hs).sub hl).div_const 2
-  have e : pcfXi = fun x => ((((id : ℝ → ℝ) * fun t : ℝ => Real.sqrt (t^2-1)) -
+  have e : parabolicCylinderXi = fun x => ((((id : ℝ → ℝ) * fun t : ℝ => Real.sqrt (t^2-1)) -
       fun t : ℝ => Real.log (t + Real.sqrt (t^2-1))) : ℝ → ℝ) x / 2 := by
-    funext x; simp [pcfXi]
+    funext x; simp [parabolicCylinderXi]
   rw [e]
   convert this using 1
   simp only [id]
@@ -449,12 +455,13 @@ theorem HasParityDegreeSupport.natDegree_le {e D : ℕ} {f : Polynomial ℝ}
     by_contra h; have := (hf n h).2; exact absurd hn (not_lt.2 (by exact_mod_cast this))
 
 /-- `deg u_s ≤ 3s`. -/
-theorem CylinderLiouvilleGreen.natDegree_olverU (s : ℕ) : (pcfOlverU s).natDegree ≤ 3*s :=
+theorem CylinderLiouvilleGreen.natDegree_olverU (s : ℕ) : (parabolicCylinderOlverU s).natDegree ≤
+    3*s :=
   HasParityDegreeSupport.natDegree_le (CylinderLiouvilleGreen.olverPair_inv s).1
 
-/-- `deg r_{s} ≤ 3s+2`, i.e. `deg (pcfOlverPair (s+1)).2 ≤ 3s+2`. -/
+/-- `deg r_{s} ≤ 3s+2`, i.e. `deg (parabolicCylinderOlverPair (s+1)).2 ≤ 3s+2`. -/
 theorem CylinderLiouvilleGreen.natDegree_olverPair_snd (s : ℕ) :
-    (pcfOlverPair (s+1)).2.natDegree ≤ 3*s+2 := by
+    (parabolicCylinderOlverPair (s+1)).2.natDegree ≤ 3*s+2 := by
   rw [CylinderLiouvilleGreen.olverPair_snd_succ]
   exact HasParityDegreeSupport.natDegree_le
       (CylinderLiouvilleGreen.r_hasParityDegreeSupport (CylinderLiouvilleGreen.olverPair_inv s).1
@@ -489,7 +496,7 @@ theorem CylinderLiouvilleGreen.tendsto_eval_div_pow (P : Polynomial ℝ) {d : �
 
 /-- The limit `c_s = lim_{t→∞} A_s(t)`, the coefficient of `t^{3s}` in `u_s`. -/
 @[expose]
-def CylinderLiouvilleGreen.limitCoeff (s : ℕ) : ℝ := (pcfOlverU s).coeff (3*s)
+def CylinderLiouvilleGreen.limitCoeff (s : ℕ) : ℝ := (parabolicCylinderOlverU s).coeff (3*s)
 
 /-- `t²/(t²-1) → 1`. -/
 theorem CylinderLiouvilleGreen.tendsto_sq_div : Tendsto (fun t : ℝ => t^2/(t^2-1)) atTop (𝓝 1) := by
@@ -506,7 +513,7 @@ theorem CylinderLiouvilleGreen.tendsto_sq_div : Tendsto (fun t : ℝ => t^2/(t^2
 /-- `A_s(t) → c_s` as `t → ∞`. -/
 theorem CylinderLiouvilleGreen.tendsto_coeff (s : ℕ) : Tendsto (CylinderLiouvilleGreen.coeff s)
     atTop (𝓝 (CylinderLiouvilleGreen.limitCoeff s)) := by
-  have h1 := CylinderLiouvilleGreen.tendsto_eval_div_pow (pcfOlverU s)
+  have h1 := CylinderLiouvilleGreen.tendsto_eval_div_pow (parabolicCylinderOlverU s)
       (CylinderLiouvilleGreen.natDegree_olverU s)
   have h2 : Tendsto (fun t : ℝ => (t^2/(t^2-1)) ^ (3*s/2:ℝ)) atTop (𝓝 1) := by
     have := CylinderLiouvilleGreen.tendsto_sq_div.rpow_const (p := 3*s/2) (Or.inl one_ne_zero)
@@ -553,10 +560,10 @@ def CylinderLiouvilleGreen.normalizer (μ : ℝ) : ℝ := 2 ^ (-μ^2/4-1/4) * Re
 theorem CylinderLiouvilleGreen.normalizer_pos {μ : ℝ} (hμ : 0 < μ) : 0 <
     CylinderLiouvilleGreen.normalizer μ := by unfold CylinderLiouvilleGreen.normalizer; positivity
 
-/-- `pcfH μ` is the real number `h(μ)` for `μ > 0`. -/
-theorem CylinderLiouvilleGreen.pcfH_eq {μ : ℝ} (hμ : 0 < μ) : pcfH μ =
+/-- `parabolicCylinderH μ` is the real number `h(μ)` for `μ > 0`. -/
+theorem CylinderLiouvilleGreen.parabolicCylinderH_eq {μ : ℝ} (hμ : 0 < μ) : parabolicCylinderH μ =
     (CylinderLiouvilleGreen.normalizer μ : ℂ) := by
-  unfold pcfH CylinderLiouvilleGreen.normalizer
+  unfold parabolicCylinderH CylinderLiouvilleGreen.normalizer
   push_cast
   rw [Complex.ofReal_cpow (by norm_num), Complex.ofReal_cpow hμ.le]
   push_cast; ring_nf
@@ -575,7 +582,8 @@ theorem CylinderLiouvilleGreen.log_mul_mul_sqrt_two {μ t : ℝ} (hμ : 0 < μ) 
 theorem CylinderLiouvilleGreen.tendsto_normalization {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t : ℝ => Real.exp ((μ*t*Real.sqrt 2)^2/4) * (μ*t*Real.sqrt 2) ^ (1/2-μ^2/2) *
       CylinderLiouvilleGreen.amplitude t *
-          Real.exp (-(μ^2 * pcfXi t))) atTop (𝓝 (CylinderLiouvilleGreen.normalizer μ)⁻¹) := by
+          Real.exp (-(μ^2 * parabolicCylinderXi t))) atTop (𝓝 (CylinderLiouvilleGreen.normalizer
+              μ)⁻¹) := by
   set p : ℝ := 1/2-μ^2/2
   set C₀ : ℝ := p * Real.log μ + p/2 * Real.log 2 + μ^2/2 * Real.log 2
   set r : ℝ → ℝ := fun t => Real.sqrt (t^2-1)
@@ -609,7 +617,7 @@ theorem CylinderLiouvilleGreen.tendsto_normalization {μ : ℝ} (hμ : 0 < μ) :
   rw [Real.rpow_def_of_pos hz, Real.rpow_def_of_pos hy, ← Real.exp_add, ← Real.exp_add,
     ← Real.exp_add]
   congr 1
-  simp only [E, C₀, pcfXi]
+  simp only [E, C₀, parabolicCylinderXi]
   have e1 : 1 / (1 + r t / t) = t^2 - t * r t := by
     field_simp
     nlinarith [hr2]
@@ -653,8 +661,9 @@ theorem CylinderLiouvilleGreen.tendsto_zpow_neg_two_sector (α : ℝ) :
 `U(-μ²/2, μ t √2) / (A(t) e^{-μ² ξ(t)}) → h(μ)` as `t → ∞`. -/
 theorem CylinderLiouvilleGreen.tendsto_U_div {μ : ℝ} (hμ : 0 < μ) :
     Tendsto (fun t : ℝ => parabolicCylinderU (-μ^2/2) (μ*t*Real.sqrt 2) /
-      ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ)) atTop
-          (𝓝 (pcfH μ)) := by
+      ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) : ℂ))
+          atTop
+          (𝓝 (parabolicCylinderH μ)) := by
   set a : ℂ := -(μ:ℂ)^2/2
   have hO := parabolicCylinderU_sector_asymptotic a (δ := π/4) (by positivity) 1
   have hz2 : Tendsto (fun z : ℂ => z ^ (-(2*(1:ℕ):ℤ))) (sector (3*π/4-π/4)) (𝓝 0) :=
@@ -665,7 +674,7 @@ theorem CylinderLiouvilleGreen.tendsto_U_div {μ : ℝ} (hμ : 0 < μ) :
       (sector (3*π/4-π/4))
       (𝓝 1) := by
     refine hE.congr fun z => ?_
-    simp [pcfUTerm, pochhammer_zero]
+    simp [parabolicCylinderUTerm, pochhammer_zero]
   have hT := hE'.comp (CylinderLiouvilleGreen.tendsto_sector (α := 3*π/4-π/4)
       (by linarith [Real.pi_pos]) hμ)
   have hR := (Complex.continuous_ofReal.tendsto _).comp
@@ -673,7 +682,8 @@ theorem CylinderLiouvilleGreen.tendsto_U_div {μ : ℝ} (hμ : 0 < μ) :
   have hRne : ((CylinderLiouvilleGreen.normalizer μ)⁻¹ : ℝ) ≠ 0 :=
       inv_ne_zero (CylinderLiouvilleGreen.normalizer_pos hμ).ne'
   have := hT.div hR (by exact_mod_cast hRne)
-  rw [CylinderLiouvilleGreen.pcfH_eq hμ, show (CylinderLiouvilleGreen.normalizer μ : ℂ) = 1 /
+  rw [CylinderLiouvilleGreen.parabolicCylinderH_eq hμ, show (CylinderLiouvilleGreen.normalizer μ :
+      ℂ) = 1 /
       (((CylinderLiouvilleGreen.normalizer μ)⁻¹ : ℝ) : ℂ) by
     push_cast; field_simp]
   refine this.congr' ?_
@@ -683,16 +693,18 @@ theorem CylinderLiouvilleGreen.tendsto_U_div {μ : ℝ} (hμ : 0 < μ) :
   have hcp : ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(a+1/2) = (((μ*t*Real.sqrt 2)^(1/2-μ^2/2) : ℝ) : ℂ) := by
     rw [Complex.ofReal_cpow hx.le]; congr 1; simp only [a]; push_cast; ring
   have hp : 0 < (μ*t*Real.sqrt 2)^(1/2-μ^2/2) := Real.rpow_pos_of_pos hx _
-  have hA : 0 < CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) :=
+  have hA : 0 < CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * parabolicCylinderXi t)) :=
     mul_pos (CylinderLiouvilleGreen.amplitude_pos ht) (Real.exp_pos _)
   have hden : ((Real.exp ((μ*t*Real.sqrt 2)^2/4) * (μ*t*Real.sqrt 2)^(1/2-μ^2/2) *
       CylinderLiouvilleGreen.amplitude t *
-      Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ) = cexp (((μ*t*Real.sqrt 2 : ℝ) : ℂ)^2/4) *
+      Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) : ℂ) = cexp (((μ*t*Real.sqrt 2 : ℝ) : ℂ)^2/4) *
       ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(a+1/2) *
-          ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ) := by
+          ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) : ℂ)
+              := by
     rw [hcp]; push_cast; ring
   have hp' : ((μ*t*Real.sqrt 2 : ℝ):ℂ)^(a+1/2) ≠ 0 := by rw [hcp]; exact_mod_cast hp.ne'
-  have hA' : ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * pcfXi t)) : ℝ) : ℂ) ≠ 0 := by
+  have hA' : ((CylinderLiouvilleGreen.amplitude t * Real.exp (-(μ^2 * parabolicCylinderXi t)) : ℝ) :
+      ℂ) ≠ 0 := by
       exact_mod_cast hA.ne'
   have he : cexp (((μ*t*Real.sqrt 2 : ℝ) : ℂ)^2/4) ≠ 0 := Complex.exp_ne_zero _
   simp only [Function.comp, Pi.div_apply]
@@ -716,7 +728,8 @@ theorem CylinderLiouvilleGreen.continuousOn_amplitudeDeriv2 : ContinuousOn
 theorem CylinderLiouvilleGreen.continuousOn_coeffDeriv2 (s : ℕ) : ContinuousOn
     (CylinderLiouvilleGreen.coeffDeriv2 s) (Ioi 1) := by
   have := CylinderLiouvilleGreen.continuousOn_poly_rpow
-    (derivative (pcfOlverPair s).2 * (X^2 - 1) - C (3*(s:ℝ)+2) * X * (pcfOlverPair s).2)
+    (derivative (parabolicCylinderOlverPair s).2 * (X^2 - 1) - C (3*(s:ℝ)+2) * X *
+        (parabolicCylinderOlverPair s).2)
     (-((3*s+4)/2))
   refine this.congr fun t _ => ?_
   simp [CylinderLiouvilleGreen.coeffDeriv2]

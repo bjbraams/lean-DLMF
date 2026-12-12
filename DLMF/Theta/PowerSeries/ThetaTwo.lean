@@ -26,7 +26,7 @@ the shifted lattice disk gives the full convergence region in DLMF 20.6.3.
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 open Complex Filter DLMF.Elliptic DLMF.JacobiElliptic
 open scoped Real Topology
 namespace DLMF.Theta.LogarithmicTheta

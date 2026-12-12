@@ -8,6 +8,7 @@ module
 public import DLMF.ParabolicCylinder.Basic.Functions
 import DLMF.ParabolicCylinder.Basic.WeberEquation
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Parabolic cylinder functions: Wronskians and the second solution (DLMF §12.2)
@@ -154,12 +155,28 @@ theorem parabolicCylinderU_wronskian_neg (a z : ℂ) :
   field_simp
   linear_combination (-A) * h22
 
-/-- Euler's reflection formula for reciprocals, valid for every complex `s`. -/
-theorem pi_mul_recip_Gamma_mul_recip_Gamma (s : ℂ) :
-    (π : ℂ) * ((Gamma s)⁻¹ * (Gamma (1 - s))⁻¹) = Complex.sin (π * s) := by
-  have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  rw [← mul_inv, Complex.Gamma_mul_Gamma_one_sub, inv_div]
-  field_simp
+/-- The reflection, trigonometric and power identities shared by the Wronskians DLMF 12.2.12. -/
+private theorem wronskian_initial_value_identities (a : ℂ) :
+    (π : ℂ) * ((Gamma (1 / 4 - a / 2))⁻¹ * (Gamma (3 / 4 + a / 2))⁻¹) =
+        Complex.sin (π * (1 / 4 - a / 2)) ∧
+      (π : ℂ) * ((Gamma (1 / 4 + a / 2))⁻¹ * (Gamma (3 / 4 - a / 2))⁻¹) =
+        Complex.sin (π * (a / 2 + 1 / 4)) ∧
+      Complex.sin (π * (1 / 4 - a / 2)) = Complex.cos (π * (a / 2 + 1 / 4)) ∧
+      (2 : ℂ) ^ (-(a / 2 + 1 / 4)) * 2 ^ (-(-a / 2 - 1 / 4)) = 1 ∧
+      (2 : ℂ) ^ (-(a / 2 - 1 / 4)) * 2 ^ (-(-a / 2 + 1 / 4)) = 1 ∧
+      (Real.sqrt π : ℂ) * (Real.sqrt π : ℂ) = π := by
+  have q1 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 - a / 2)
+  rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring] at q1
+  have q2 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 + a / 2)
+  rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring,
+    show (π : ℂ) * (1 / 4 + a / 2) = π * (a / 2 + 1 / 4) by ring] at q2
+  refine ⟨q1, q2, ?_, ?_, ?_, ?_⟩
+  · rw [← Complex.sin_pi_div_two_sub]; ring_nf
+  · rw [← Complex.cpow_add _ _ two_ne_zero, show -(a / 2 + 1 / 4) + -(-a / 2 - 1 / 4) = 0 by ring,
+      Complex.cpow_zero]
+  · rw [← Complex.cpow_add _ _ two_ne_zero, show -(a / 2 - 1 / 4) + -(-a / 2 + 1 / 4) = 0 by ring,
+      Complex.cpow_zero]
+  · rw [← Complex.ofReal_mul, Real.mul_self_sqrt Real.pi_pos.le]
 
 /-- **Wronskians** (DLMF 12.2.12, upper signs):
 `𝒲{U(a,z), U(-a,iz)} = -i e^{iπ(a/2 + 1/4)}`, as printed in the DLMF. -/
@@ -176,24 +193,10 @@ theorem parabolicCylinderU_wronskian_mul_I (a z : ℂ) :
       parabolicCylinderUDeriv_zero' a, parabolicCylinderU_zero' (-a),
     show (1 / 4 + -a / 2 : ℂ) = 1 / 4 - a / 2 by ring,
     show (3 / 4 + -a / 2 : ℂ) = 3 / 4 - a / 2 by ring]
-  have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
-  rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring] at q1
-  have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
-  rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring,
-    show (π : ℂ) * (1 / 4 + a / 2) = π * (a / 2 + 1 / 4) by ring] at q2
-  have hc : Complex.sin (π * (1 / 4 - a / 2)) = Complex.cos (π * (a / 2 + 1 / 4)) := by
-    rw [← Complex.sin_pi_div_two_sub]; ring_nf
+  obtain ⟨q1, q2, hc, p1, p2, hππ⟩ := wronskian_initial_value_identities a
   have hexp : exp (I * π * (a / 2 + 1 / 4)) =
       Complex.cos (π * (a / 2 + 1 / 4)) + Complex.sin (π * (a / 2 + 1 / 4)) * I := by
     rw [← Complex.exp_mul_I]; ring_nf
-  have p1 : (2 : ℂ) ^ (-(a / 2 + 1 / 4)) * 2 ^ (-(-a / 2 - 1 / 4)) = 1 := by
-    rw [← Complex.cpow_add _ _ two_ne_zero, show -(a / 2 + 1 / 4) + -(-a / 2 - 1 / 4) = 0 by ring,
-      Complex.cpow_zero]
-  have p2 : (2 : ℂ) ^ (-(a / 2 - 1 / 4)) * 2 ^ (-(-a / 2 + 1 / 4)) = 1 := by
-    rw [← Complex.cpow_add _ _ two_ne_zero, show -(a / 2 - 1 / 4) + -(-a / 2 + 1 / 4) = 0 by ring,
-      Complex.cpow_zero]
-  have hππ : (Real.sqrt π : ℂ) * (Real.sqrt π : ℂ) = π := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt Real.pi_pos.le]
   rw [hexp]
   set X1 := (2 : ℂ) ^ (-(a / 2 + 1 / 4)) * 2 ^ (-(-a / 2 - 1 / 4))
   set X2 := (2 : ℂ) ^ (-(a / 2 - 1 / 4)) * 2 ^ (-(-a / 2 + 1 / 4))
@@ -217,26 +220,12 @@ theorem parabolicCylinderU_wronskian_mul_neg_I (a z : ℂ) :
       parabolicCylinderUDeriv_zero' a, parabolicCylinderU_zero' (-a),
     show (1 / 4 + -a / 2 : ℂ) = 1 / 4 - a / 2 by ring,
     show (3 / 4 + -a / 2 : ℂ) = 3 / 4 - a / 2 by ring]
-  have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
-  rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring] at q1
-  have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
-  rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring,
-    show (π : ℂ) * (1 / 4 + a / 2) = π * (a / 2 + 1 / 4) by ring] at q2
-  have hc : Complex.sin (π * (1 / 4 - a / 2)) = Complex.cos (π * (a / 2 + 1 / 4)) := by
-    rw [← Complex.sin_pi_div_two_sub]; ring_nf
+  obtain ⟨q1, q2, hc, p1, p2, hππ⟩ := wronskian_initial_value_identities a
   have hexp : exp (-I * π * (a / 2 + 1 / 4)) =
       Complex.cos (π * (a / 2 + 1 / 4)) - Complex.sin (π * (a / 2 + 1 / 4)) * I := by
     rw [show -I * π * (a / 2 + 1 / 4) = (-(π * (a / 2 + 1 / 4))) * I by ring,
       Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg]
     ring
-  have p1 : (2 : ℂ) ^ (-(a / 2 + 1 / 4)) * 2 ^ (-(-a / 2 - 1 / 4)) = 1 := by
-    rw [← Complex.cpow_add _ _ two_ne_zero, show -(a / 2 + 1 / 4) + -(-a / 2 - 1 / 4) = 0 by ring,
-      Complex.cpow_zero]
-  have p2 : (2 : ℂ) ^ (-(a / 2 - 1 / 4)) * 2 ^ (-(-a / 2 + 1 / 4)) = 1 := by
-    rw [← Complex.cpow_add _ _ two_ne_zero, show -(a / 2 - 1 / 4) + -(-a / 2 + 1 / 4) = 0 by ring,
-      Complex.cpow_zero]
-  have hππ : (Real.sqrt π : ℂ) * (Real.sqrt π : ℂ) = π := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt Real.pi_pos.le]
   rw [hexp]
   set X1 := (2 : ℂ) ^ (-(a / 2 + 1 / 4)) * 2 ^ (-(-a / 2 - 1 / 4))
   set X2 := (2 : ℂ) ^ (-(a / 2 - 1 / 4)) * 2 ^ (-(-a / 2 + 1 / 4))
@@ -284,9 +273,9 @@ theorem parabolicCylinderU_connection_mul_I {a : ℂ} (ha : ∀ n : ℕ, 1 / 2 +
   have hAe : A = Gamma (1 / 4 + a / 2) * Gamma (3 / 4 + a / 2) /
       ((2 : ℂ) ^ (1 / 2 - a) * (Real.sqrt π : ℂ)) := by
     rw [hd]; field_simp
-  have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
+  have q1 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 - a / 2)
   rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring] at q1
-  have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
+  have q2 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 + a / 2)
   rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring] at q2
   have hcos : Complex.cos (π * (a / 2 - 1 / 4)) = Complex.sin (π * (1 / 4 + a / 2)) := by
     rw [← Complex.sin_add_pi_div_two]; ring_nf
@@ -462,9 +451,9 @@ theorem parabolicCylinderV_wronskian (a z : ℂ) :
       (isWeberSolution_parabolicCylinderV a) z
   rw [hW, parabolicCylinderU_zero', parabolicCylinderUDeriv_zero', parabolicCylinderV_zero',
       parabolicCylinderVDeriv_zero', parabolicCylinderVZero, parabolicCylinderVDerivZero]
-  have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
+  have q1 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 - a / 2)
   rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring, sin_pi_quarter_sub] at q1
-  have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
+  have q2 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 + a / 2)
   rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring] at q2
   have htr := Complex.sin_sq_add_cos_sq (π * (1 / 4 + a / 2))
   have p1 : (2 : ℂ) ^ (-(a / 2 + 1 / 4)) * 2 ^ (a / 2 + 3 / 4) = (Real.sqrt 2 : ℂ) := by

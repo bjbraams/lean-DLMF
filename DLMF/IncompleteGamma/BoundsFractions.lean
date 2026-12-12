@@ -599,7 +599,7 @@ def target (a z : ℂ) : ℂ := z ^ (-a) * exp z * upperIncompleteGamma a z
 /-- The value `z^{-a} e^z Γ(a, z)` is an entire function of `a`. -/
 theorem differentiable_target {z : ℂ} (hz : z ≠ 0) : Differentiable ℂ (fun a => target a z) :=
   ((differentiable_id.neg.const_cpow (Or.inl hz)).mul_const (exp z)).mul
-    (upperIncompleteGamma_parameter_entire hz)
+    (differentiable_upperIncompleteGamma_parameter hz)
 
 /-- The index `J` beyond which the tails satisfy the parabola condition for `‖a‖ < R`. -/
 theorem exists_index (z : ℂ) (R : ℝ) :

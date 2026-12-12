@@ -323,7 +323,7 @@ theorem IncompleteGammaBounds.hasDerivAt_derivGautschiSign {a l w : ℝ} (hw : 0
   ring
 
 /-- Continuity of `IncompleteGammaBounds.gautschiSign` on `[0,∞)`. -/
-theorem IncompleteGammaBounds.gautschiSign_continuousOn {a l : ℝ} : ContinuousOn
+theorem IncompleteGammaBounds.continuousOn_gautschiSign {a l : ℝ} : ContinuousOn
     (IncompleteGammaBounds.gautschiSign a l) (Ici 0) := by
   intro w hw
   have h1 : (1:ℝ) + w ≠ 0 := by have := mem_Ici.mp hw; linarith
@@ -335,7 +335,7 @@ theorem IncompleteGammaBounds.gautschiSign_continuousOn {a l : ℝ} : Continuous
     continuousAt_const))
 
 /-- Continuity of `IncompleteGammaBounds.derivGautschiSign` on `[0,∞)`. -/
-theorem IncompleteGammaBounds.derivGautschiSign_continuousOn {a l : ℝ} : ContinuousOn
+theorem IncompleteGammaBounds.continuousOn_derivGautschiSign {a l : ℝ} : ContinuousOn
     (IncompleteGammaBounds.derivGautschiSign a l) (Ici 0) := by
   intro w hw
   have h1 : (1:ℝ) + w ≠ 0 := by have := mem_Ici.mp hw; linarith
@@ -369,10 +369,10 @@ theorem IncompleteGammaBounds.gautschiSign_rightPropagation {a l : ℝ} (ha : 0 
       hfv
     exact mul_pos hfw (by nlinarith)
   have hd := IncompleteGammaBounds.rightPropagation
-      IncompleteGammaBounds.derivGautschiSign_continuousOn
+      IncompleteGammaBounds.continuousOn_derivGautschiSign
       IncompleteGammaBounds.derivGautschiSign_zero
       (fun w hw => IncompleteGammaBounds.hasDerivAt_derivGautschiSign hw) hdd
-  exact IncompleteGammaBounds.rightPropagation IncompleteGammaBounds.gautschiSign_continuousOn
+  exact IncompleteGammaBounds.rightPropagation IncompleteGammaBounds.continuousOn_gautschiSign
       IncompleteGammaBounds.gautschiSign_zero
       (fun w hw => IncompleteGammaBounds.hasDerivAt_gautschiSign ha hw) hd
 
@@ -394,11 +394,11 @@ theorem IncompleteGammaBounds.gautschiSign_two_pos {a w : ℝ} (ha : 0 < a) (ha1
     have : 0 < (1-a)*(1+w)^(a-3) := mul_pos (by linarith) (Real.rpow_pos_of_pos (by linarith) _)
     exact mul_pos this (by nlinarith)
   have hd : ∀ w, 0 < w → 0 < IncompleteGammaBounds.derivGautschiSign a 2 w := fun w hw =>
-    IncompleteGammaBounds.pos_of_deriv_pos IncompleteGammaBounds.derivGautschiSign_continuousOn
+    IncompleteGammaBounds.pos_of_deriv_pos IncompleteGammaBounds.continuousOn_derivGautschiSign
         IncompleteGammaBounds.derivGautschiSign_zero
         (fun w hw => IncompleteGammaBounds.hasDerivAt_derivGautschiSign hw)
       hdd hw
-  exact IncompleteGammaBounds.pos_of_deriv_pos IncompleteGammaBounds.gautschiSign_continuousOn
+  exact IncompleteGammaBounds.pos_of_deriv_pos IncompleteGammaBounds.continuousOn_gautschiSign
       IncompleteGammaBounds.gautschiSign_zero
     (fun w hw => IncompleteGammaBounds.hasDerivAt_gautschiSign ha hw) hd hw
 
@@ -655,7 +655,7 @@ theorem IncompleteGammaBounds.derivAlzerLog_strictMono : StrictMonoOn
     linarith
 
 /-- `ℓ` is continuous on `[0,∞)`. -/
-theorem IncompleteGammaBounds.alzerLog_continuousOn : ContinuousOn
+theorem IncompleteGammaBounds.continuousOn_alzerLog : ContinuousOn
     IncompleteGammaBounds.alzerLog (Ici 0) := by
   intro u hu
   rcases (mem_Ici.mp hu).eq_or_lt with h0 | h0
@@ -676,7 +676,7 @@ theorem IncompleteGammaBounds.alzerLog_continuousOn : ContinuousOn
 theorem IncompleteGammaBounds.alzerLog_strictConvexOn : StrictConvexOn ℝ (Ici 0)
     IncompleteGammaBounds.alzerLog := by
   refine StrictMonoOn.strictConvexOn_of_deriv (convex_Ici 0)
-      IncompleteGammaBounds.alzerLog_continuousOn ?_
+      IncompleteGammaBounds.continuousOn_alzerLog ?_
   rw [interior_Ici]
   intro u hu v hv huv
   rw [(IncompleteGammaBounds.hasDerivAt_alzerLog hu).deriv,

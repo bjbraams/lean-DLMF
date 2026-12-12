@@ -67,11 +67,6 @@ namespace DLMF.JacobiElliptic
 
 open DLMF.EllipticIntegrals (completeEllipticK completeEllipticKPrime)
 
-/-- `k'² = 1 - k²` for the principal `k' = (1 - k²)^{1/2}`. -/
-theorem jacobiComodulus_sq (k : ℂ) : jacobiComodulus k ^ 2 = 1 - k ^ 2 := by
-  rw [jacobiComodulus, one_div]
-  exact cpow_ofNat_inv_pow (1 - k ^ 2) 2
-
 /-- `pq(z, k) ≠ 0` where the letters `p ≠ q` are both regular at `z`. -/
 theorem jacobiPQ_ne_zero {p q : JacobiLetter} (hpq : p ≠ q) {z k : ℂ}
     (hp : IsJacobiRegular p z k) (hq : IsJacobiRegular q z k) : jacobiPQ p q z k ≠ 0 := by

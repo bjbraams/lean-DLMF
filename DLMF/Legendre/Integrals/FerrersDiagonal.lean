@@ -29,10 +29,11 @@ namespace `FerrersGreen`.
 
 ## Main results
 
-* `ferrers_product_integral_11`: DLMF 14.17.11.
+* `integral_ferrersP_sq`: DLMF 14.17.11.
 
-* `ferrers_product_integral_12`, `ferrers_product_integral_13`: DLMF 14.17.12, 14.17.13.
-* `ferrers_product_integral_14`, `ferrers_product_integral_15`: DLMF 14.17.14, 14.17.15.
+* `integral_ferrersQ_mul_ferrersQ`, `integral_ferrersQ_sq`: DLMF 14.17.12, 14.17.13.
+* `integral_ferrersP_mul_ferrersQ_of_ne`, `integral_ferrersP_mul_ferrersQ_self`: DLMF 14.17.14,
+  14.17.15.
 * `FerrersGreen.green_mu`, `FerrersGreen.integral_green_of_boundaryForm`: Green's identity for two
   solutions of
   the same order.
@@ -50,7 +51,7 @@ namespace DLMF.Legendre
 /-- DLMF 14.17.11: for `ν ≠ -1/2`, `ν ∉ {-1,-2,…}`, `∫_{-1}^{1} (𝖯_ν(x))² dx = (π² - 2 sin²(νπ)
 ψ'(ν+1))/(π² (ν+1/2))`. -/
 @[dlmf 14.17.E11]
-theorem ferrers_product_integral_11 (ν : ℂ) (hν : ν ≠ -1/2) (hr : LegendreQRegular ν 0) :
+theorem integral_ferrersP_sq (ν : ℂ) (hν : ν ≠ -1/2) (hr : LegendreQRegular ν 0) :
     (∫ x : ℝ in -1..1, (ferrersP ν 0 x)^2)=(π^2-2*(sin (ν*π))^2*deriv digamma
         (ν+1))/(π^2*(ν+1/2)) := by
   have hπ : (π:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -94,7 +95,7 @@ theorem ferrers_product_integral_11 (ν : ℂ) (hν : ν ≠ -1/2) (hr : Legendr
       fun lam => slope N ν lam * (2/(π^2*(lam+ν+1))) := by
     filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hreg, nhdsWithin_le_nhds hne]
       with lam (h0 : lam ≠ ν) hl h1
-    rw [ferrers_product_integral_10 ν lam h0 h1 hr hl, slope_def_field, hN0, sub_zero]
+    rw [integral_ferrersP_mul_ferrersP ν lam h0 h1 hr hl, slope_def_field, hN0, sub_zero]
     have hd1 : lam - ν ≠ 0 := sub_ne_zero.mpr h0
     have hd2 : lam + ν + 1 ≠ 0 := fun h => h1 (by linear_combination h)
     simp only [N]
@@ -112,7 +113,7 @@ theorem ferrers_product_integral_11 (ν : ℂ) (hν : ν ≠ -1/2) (hr : Legendr
 /-- DLMF 14.17.12: for `λ ≠ ν`, `λ ≠ -ν-1` and `ν, λ ∉ {-1,-2,…}`, `∫_{-1}^{1} 𝖰_ν(x) 𝖰_λ(x) dx =
 ((ψ(ν+1) - ψ(λ+1))(1 + cos(νπ) cos(λπ)) + (π/2) sin((λ-ν)π))/((λ-ν)(λ+ν+1))`. -/
 @[dlmf 14.17.E12]
-theorem ferrers_product_integral_12 (ν : ℂ) (lam : ℂ) (h0 : lam ≠ ν) (h1 : lam ≠ -ν-1)
+theorem integral_ferrersQ_mul_ferrersQ (ν : ℂ) (lam : ℂ) (h0 : lam ≠ ν) (h1 : lam ≠ -ν-1)
     (hν : LegendreQRegular ν 0) (hlam : LegendreQRegular lam 0) :
     (∫ x : ℝ in -1..1, ferrersQ ν 0 x*ferrersQ lam 0
         x)=((digamma (ν+1)-digamma (lam+1))*(1+cos (ν*π)*cos (lam*π))+π/2*sin
@@ -132,7 +133,7 @@ theorem ferrers_product_integral_12 (ν : ℂ) (lam : ℂ) (h0 : lam ≠ ν) (h1
 /-- DLMF 14.17.13: for `ν ≠ -1/2`, `ν ∉ {-1,-2,…}`, `∫_{-1}^{1} (𝖰_ν(x))² dx = (π²/2 - (1 +
 cos²(νπ)) ψ'(ν+1))/(2ν+1)`. -/
 @[dlmf 14.17.E13]
-theorem ferrers_product_integral_13 (ν : ℂ) (hν : ν ≠ -1/2) (hr : LegendreQRegular ν 0) :
+theorem integral_ferrersQ_sq (ν : ℂ) (hν : ν ≠ -1/2) (hr : LegendreQRegular ν 0) :
     (∫ x : ℝ in -1..1, (ferrersQ ν 0 x)^2)=(π^2-2*(1+(cos (ν*π))^2)*deriv digamma
         (ν+1))/(2*(2*ν+1)) := by
   have hπ : (π:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -177,7 +178,7 @@ theorem ferrers_product_integral_13 (ν : ℂ) (hν : ν ≠ -1/2) (hr : Legendr
       fun lam => slope N ν lam * (1/(lam+ν+1)) := by
     filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hnear, nhdsWithin_le_nhds hne]
       with lam (h0 : lam ≠ ν) hl h1
-    rw [ferrers_product_integral_12 ν lam h0 h1 hr (hM lam hl).1, slope_def_field, hN0, sub_zero]
+    rw [integral_ferrersQ_mul_ferrersQ ν lam h0 h1 hr (hM lam hl).1, slope_def_field, hN0, sub_zero]
     have hd1 : lam - ν ≠ 0 := sub_ne_zero.mpr h0
     have hd2 : lam + ν + 1 ≠ 0 := fun h => h1 (by linear_combination h)
     simp only [N]
@@ -195,7 +196,7 @@ theorem ferrers_product_integral_13 (ν : ℂ) (hν : ν ≠ -1/2) (hr : Legendr
 /-- DLMF 14.17.14: for `Re ν > 0`, `Re λ > 0` and `λ ≠ ν`, `∫_{-1}^{1} 𝖯_ν(x) 𝖰_λ(x) dx = (2 sin(νπ)
 cos(λπ)(ψ(ν+1) - ψ(λ+1)) + π cos((λ-ν)π) - π)/(π (λ-ν)(λ+ν+1))`. -/
 @[dlmf 14.17.E14]
-theorem ferrers_product_integral_14 (ν : ℂ) (lam : ℂ) (hν : 0 < ν.re) (hlam : 0 < lam.re)
+theorem integral_ferrersP_mul_ferrersQ_of_ne (ν : ℂ) (lam : ℂ) (hν : 0 < ν.re) (hlam : 0 < lam.re)
     (hne : lam ≠ ν) :
     (∫ x : ℝ in -1..1, ferrersP ν 0 x*ferrersQ lam 0 x)=(2*sin (ν*π)*cos
         (lam*π)*(digamma (ν+1)-digamma (lam+1))+π*cos ((lam-ν)*π)-π)/(π*(lam-ν)*(lam+ν+1)) := by
@@ -221,7 +222,7 @@ theorem ferrers_product_integral_14 (ν : ℂ) (lam : ℂ) (hν : 0 < ν.re) (hl
 
 /-- DLMF 14.17.15: for `Re ν > 0`, `∫_{-1}^{1} 𝖯_ν(x) 𝖰_ν(x) dx = -sin(2νπ) ψ'(ν+1)/(π (2ν+1))`. -/
 @[dlmf 14.17.E15]
-theorem ferrers_product_integral_15 (ν : ℂ) (hν : 0 < ν.re) :
+theorem integral_ferrersP_mul_ferrersQ_self (ν : ℂ) (hν : 0 < ν.re) :
     (∫ x : ℝ in -1..1, ferrersP ν 0 x*ferrersQ ν 0 x)=-sin (2*ν*π)*deriv digamma
         (ν+1)/(π*(2*ν+1)) := by
   have hπ : (π:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
@@ -268,7 +269,7 @@ theorem ferrers_product_integral_15 (ν : ℂ) (hν : 0 < ν.re) :
   have heq : (fun lam : ℂ => ∫ x : ℝ in -1..1, ferrersP ν 0 x * ferrersQ lam 0 x) =ᶠ[𝓝[≠] ν]
       fun lam => slope N ν lam * (1/(π*(lam+ν+1))) := by
     filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hre] with lam (h0 : lam ≠ ν) hl
-    rw [ferrers_product_integral_14 ν lam hν hl h0, slope_def_field, hN0, sub_zero]
+    rw [integral_ferrersP_mul_ferrersQ_of_ne ν lam hν hl h0, slope_def_field, hN0, sub_zero]
     have hd1 : lam - ν ≠ 0 := sub_ne_zero.mpr h0
     have hd2 : lam + ν + 1 ≠ 0 := fun h => by
       have := congrArg Complex.re h; simp at this; linarith
@@ -340,7 +341,7 @@ theorem FerrersGreen.tendsto_ferrersP_mul_ferrersQ_one {k j m : ℕ} (hm : 0 < m
     rw [show ((k-m:ℕ):ℂ) = (k:ℂ) - m by push_cast [hk]; ring] at this
     intro h; rw [h, zero_mul] at this
     exact (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)) this.symm
-  have h1 := legendre_singular_2 (k:ℂ) m hp
+  have h1 := ferrersP_nat_order_isEquivalent_nhdsLT_one (k:ℂ) m hp
   have hreg : LegendreQRegular (j:ℂ) (m:ℂ) := fun n hn => by
     have := congrArg Complex.re hn; simp at this
     linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n), (Nat.cast_nonneg j : (0:ℝ) ≤ j),
@@ -351,7 +352,7 @@ theorem FerrersGreen.tendsto_ferrersP_mul_ferrersQ_one {k j m : ℕ} (hm : 0 < m
     have h2 : (2:ℝ)*m = 2*n+1 := by linarith
     have h3 : (2*m : ℕ) = 2*n+1 := by exact_mod_cast h2
     omega
-  have h2 := legendre_singular_4 (j:ℂ) (m:ℂ) hreg hμ hh
+  have h2 := ferrersQ_isEquivalent_nhdsLT_one (j:ℂ) (m:ℂ) hreg hμ hh
   have h3 := h1.mul h2
   set c : ℂ := (-1)^m*pochhammer ((k:ℂ)-m+1) (2*m)/(m.factorial:ℂ) * (1/2*cos ((m:ℂ)*π)*Gamma m)
     with hc
@@ -441,8 +442,8 @@ theorem FerrersGreen.integral_ferrersP_mul_ferrersQ_natCast (l m n : ℕ) (hm : 
   have hBeq : ∀ x ∈ Ioo (-1:ℝ) 1, (1-(x:ℂ)^2)*(ferrersP l m x*deriv (ferrersQ n m) x -
       ferrersQ n m x*deriv (ferrersP l m) x) = B x := by
     intro x hx
-    have r1 := ferrersP_recurrence_4 (l:ℂ) (m:ℂ) hx
-    have r2 := ferrersQ_recurrence_4 (n:ℂ) (m:ℂ) (hreg n) hx
+    have r1 := deriv_ferrersP_recurrence_degree_add_one (l:ℂ) (m:ℂ) hx
+    have r2 := deriv_ferrersQ_recurrence_degree_add_one (n:ℂ) (m:ℂ) (hreg n) hx
     simp only [hB]
     push_cast
     linear_combination ferrersP (l:ℂ) (m:ℂ) x * r2 - ferrersQ (n:ℂ) (m:ℂ) x * r1

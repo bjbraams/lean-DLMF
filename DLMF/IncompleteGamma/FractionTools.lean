@@ -486,7 +486,7 @@ theorem IncompleteGammaFractions.normalizedConvergent_bound {α : ℝ} (hα : α
       IncompleteGammaFractions.normalizedNumerator] using h2
 
 /-- The bound function `IncompleteGammaFractions.stieltjesBound` is continuous on the slit plane. -/
-theorem IncompleteGammaFractions.stieltjesBound_continuousOn : ContinuousOn
+theorem IncompleteGammaFractions.continuousOn_stieltjesBound : ContinuousOn
     IncompleteGammaFractions.stieltjesBound slitPlane := by
   intro z hz
   have hc : ContinuousAt (fun w : ℂ => w ^ (2⁻¹ : ℂ)) z := continuousAt_cpow_const hz
@@ -634,7 +634,7 @@ theorem IncompleteGammaFractions.normalizedConvergent_tendsto {α : ℝ} (hα : 
   IncompleteGammaFractions.tendsto_of_slitPlane
       (IncompleteGammaFractions.differentiableOn_normalizedConvergent α hα)
     (IncompleteGammaFractions.isLocallyBoundedOn
-        IncompleteGammaFractions.stieltjesBound_continuousOn fun n _ hz =>
+        IncompleteGammaFractions.continuousOn_stieltjesBound fun n _ hz =>
         (IncompleteGammaFractions.normalizedConvergent_bound hα hz n).2)
     (IncompleteGammaFractions.differentiableOn_normalizedTarget α)
         (fun _ ht => IncompleteGammaFractions.normalizedConvergent_tendsto_real hα ht) hz

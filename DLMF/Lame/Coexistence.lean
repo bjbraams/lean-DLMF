@@ -13,6 +13,8 @@ import DLMF.Lame.Eigenvalues
 import DLMF.Lame.Existence
 import DLMF.Elliptic.Basic.Jacobi
 import DLMF.Elliptic.JacobiIdentities
+import DLMF.JacobiElliptic.Integrals
+import DLMFMathlib.Algebra.Order.QuadraticBound
 import Mathlib.Analysis.Calculus.SmoothSeries
 import DLMF.Lame.Polynomials.Identities
 import DLMF.Lame.FourierSeries.CoefficientRecurrences
@@ -118,35 +120,12 @@ def downCoeff (ν k j : ℝ) : ℝ := k ^ 2 / 2 * (ν - j + 1) * (ν + j)
 def sinSeries (c : ℕ → ℝ) (j₀ k x : ℝ) : ℝ :=
   ∑' i : ℕ, c i * Real.sin ((j₀ + 2 * i) * Real.lamePhi x k)
 
-/-- A quadratic in `j` is bounded by a constant times `1 + j²`. -/
-theorem abs_quadratic_le (a b c j : ℝ) :
-    |a * j ^ 2 + b * j + c| ≤ (|a| + |b| + |c|) * (1 + j ^ 2) := by
-  have h1 : |j| ≤ 1 + j ^ 2 := by
-    nlinarith [abs_nonneg j, sq_abs j, sq_nonneg (|j| - 1)]
-  have h2 : |a * j ^ 2 + b * j + c| ≤ |a| * j ^ 2 + |b| * |j| + |c| := by
-    calc _ ≤ |a * j ^ 2| + |b * j| + |c| := abs_add_three _ _ _
-      _ = _ := by rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg j)]
-  nlinarith [abs_nonneg a, abs_nonneg b, abs_nonneg c, sq_nonneg j,
-    mul_le_mul_of_nonneg_left h1 (abs_nonneg b)]
-
 /-- `|dn(x, k)| ≤ 1` for `k² < 1`. -/
 theorem abs_jacobiDnOfParameter_le_one (hk : k ^ 2 < 1) (x : ℝ) :
     |Real.jacobiDnOfParameter x (k ^ 2)| ≤ 1 := by
   have := Real.mul_jacobiSnOfParameter_sq_add_jacobiDnOfParameter_sq hk x
   rw [← sq_le_one_iff_abs_le_one]
   nlinarith [sq_nonneg k, sq_nonneg (Real.jacobiSnOfParameter x (k ^ 2))]
-
-/-- `|sn(x, k)| ≤ 1`. -/
-theorem abs_jacobiSnOfParameter_le_one (x : ℝ) : |Real.jacobiSnOfParameter x (k ^ 2)| ≤ 1 := by
-  have := Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq x (k ^ 2)
-  rw [← sq_le_one_iff_abs_le_one]
-  nlinarith [sq_nonneg (Real.jacobiCnOfParameter x (k ^ 2))]
-
-/-- `|cn(x, k)| ≤ 1`. -/
-theorem abs_jacobiCnOfParameter_le_one (x : ℝ) : |Real.jacobiCnOfParameter x (k ^ 2)| ≤ 1 := by
-  have := Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq x (k ^ 2)
-  rw [← sq_le_one_iff_abs_le_one]
-  nlinarith [sq_nonneg (Real.jacobiSnOfParameter x (k ^ 2))]
 
 /-- Bound for the first derivative of a term. -/
 theorem abs_sin_term_deriv_le (hk : k ^ 2 < 1) (j x : ℝ) :
@@ -162,10 +141,6 @@ theorem abs_sin_term_deriv_le (hk : k ^ 2 < 1) (j x : ℝ) :
   nlinarith [abs_nonneg j, abs_nonneg (Real.jacobiDnOfParameter x (k ^ 2)),
     abs_nonneg (Real.cos (j * Real.lamePhi x k))]
 
-/-- `a b ≤ 1` for `a ≤ 1` and `0 ≤ b ≤ 1`. -/
-theorem mul_le_one_of_le_one {a b : ℝ} (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 :=
-  (mul_le_mul_of_nonneg_right ha hb0).trans (by linarith)
-
 /-- Bound for the second derivative of a term. -/
 theorem abs_sin_term_deriv2_le (hk : k ^ 2 < 1) (j x : ℝ) :
     |j * k ^ 2 * Real.jacobiSnOfParameter x (k ^ 2) * Real.jacobiCnOfParameter x (k ^ 2) *
@@ -174,8 +149,10 @@ theorem abs_sin_term_deriv2_le (hk : k ^ 2 < 1) (j x : ℝ) :
       2 * (1 + j ^ 2) := by
   have hd : Real.jacobiDnOfParameter x (k ^ 2) ^ 2 ≤ 1 :=
     (sq_le_one_iff_abs_le_one _).2 (abs_jacobiDnOfParameter_le_one hk x)
-  have hs := abs_jacobiSnOfParameter_le_one (k := k) x
-  have hc := abs_jacobiCnOfParameter_le_one (k := k) x
+  have hs := (JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+    (m := k ^ 2) x).1
+  have hc := (JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+    (m := k ^ 2) x).2
   have hco := Real.abs_cos_le_one (j * Real.lamePhi x k)
   have hsi := Real.abs_sin_le_one (j * Real.lamePhi x k)
   have hj : |j| ≤ 1 + j ^ 2 := by nlinarith [abs_nonneg j, sq_abs j, sq_nonneg (|j| - 1)]
@@ -187,15 +164,19 @@ theorem abs_sin_term_deriv2_le (hk : k ^ 2 < 1) (j x : ℝ) :
   set si := Real.sin (j * Real.lamePhi x k)
   have e1 : |j * k ^ 2 * S * C * co| ≤ 1 + j ^ 2 := by
     rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_of_nonneg hk0]
-    have h1 : |S| * |C| ≤ 1 := mul_le_one_of_le_one hs (abs_nonneg _) hc
-    have h2 : |S| * |C| * |co| ≤ 1 := mul_le_one_of_le_one h1 (abs_nonneg _) hco
-    have h3 : k ^ 2 * (|S| * |C| * |co|) ≤ 1 := mul_le_one_of_le_one hk.le (by positivity) h2
+    have h1 : |S| * |C| ≤ 1 := (mul_le_mul_of_nonneg_right hs (abs_nonneg _)).trans
+      (by simpa using hc)
+    have h2 : |S| * |C| * |co| ≤ 1 := (mul_le_mul_of_nonneg_right h1 (abs_nonneg _)).trans
+      (by simpa using hco)
+    have h3 : k ^ 2 * (|S| * |C| * |co|) ≤ 1 :=
+      (mul_le_mul_of_nonneg_right hk.le (by positivity)).trans (by simpa using h2)
     calc |j| * k ^ 2 * |S| * |C| * |co| = |j| * (k ^ 2 * (|S| * |C| * |co|)) := by ring
       _ ≤ |j| * 1 := mul_le_mul_of_nonneg_left h3 (abs_nonneg _)
       _ ≤ 1 + j ^ 2 := by linarith
   have e2 : |j ^ 2 * D ^ 2 * si| ≤ 1 + j ^ 2 := by
     rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg j), abs_of_nonneg (sq_nonneg D)]
-    have h1 : D ^ 2 * |si| ≤ 1 := mul_le_one_of_le_one hd (abs_nonneg _) hsi
+    have h1 : D ^ 2 * |si| ≤ 1 := (mul_le_mul_of_nonneg_right hd (abs_nonneg _)).trans
+      (by simpa using hsi)
     calc j ^ 2 * D ^ 2 * |si| = j ^ 2 * (D ^ 2 * |si|) := by ring
       _ ≤ j ^ 2 * 1 := mul_le_mul_of_nonneg_left h1 (sq_nonneg j)
       _ ≤ 1 + j ^ 2 := by linarith
@@ -207,7 +188,7 @@ theorem summable_mul_quadratic_mul {c : ℕ → ℝ} {J : ℕ → ℝ}
     (hT : ∀ i, |T i| ≤ 1) : Summable fun i => c i * (a * J i ^ 2 + b * J i + d) * T i := by
   refine Summable.of_norm_bounded (hsum.mul_left (|a| + |b| + |d|)) fun i => ?_
   rw [Real.norm_eq_abs, abs_mul, abs_mul]
-  have hq := abs_quadratic_le a b d (J i)
+  have hq := abs_mul_sq_add_mul_add_le a b d (J i)
   calc |c i| * |a * J i ^ 2 + b * J i + d| * |T i|
       ≤ |c i| * ((|a| + |b| + |d|) * (1 + J i ^ 2)) * 1 := by
         gcongr
@@ -579,7 +560,7 @@ theorem dnSin_term_ode (hk : k ^ 2 < 1) (j x : ℝ) :
 
 /-- `|ab| ≤ 1` for `|a|, |b| ≤ 1`. -/
 theorem abs_mul_le_one' {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a * b| ≤ 1 := by
-  rw [abs_mul]; exact mul_le_one_of_le_one ha (abs_nonneg _) hb
+  rw [abs_mul]; exact (mul_le_mul_of_nonneg_right ha (abs_nonneg _)).trans (by simpa using hb)
 
 /-- Bound for the first derivative of a weighted term. -/
 theorem abs_dnSin_term_deriv_le (hk : k ^ 2 < 1) (j x : ℝ) :
@@ -588,8 +569,10 @@ theorem abs_dnSin_term_deriv_le (hk : k ^ 2 < 1) (j x : ℝ) :
         j * Real.jacobiDnOfParameter x (k ^ 2) ^ 2 * Real.cos (j * Real.lamePhi x k)| ≤
       2 * (1 + j ^ 2) := by
   have hd := abs_jacobiDnOfParameter_le_one hk x
-  have hs := abs_jacobiSnOfParameter_le_one (k := k) x
-  have hc := abs_jacobiCnOfParameter_le_one (k := k) x
+  have hs := (JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+    (m := k ^ 2) x).1
+  have hc := (JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+    (m := k ^ 2) x).2
   have hk' : |k ^ 2| ≤ 1 := by rw [abs_of_nonneg (sq_nonneg k)]; exact hk.le
   have hj : |j| ≤ 1 + j ^ 2 := by nlinarith [abs_nonneg j, sq_abs j, sq_nonneg (|j| - 1)]
   have e1 : |-(k ^ 2 * Real.jacobiSnOfParameter x (k ^ 2) * Real.jacobiCnOfParameter x (k ^ 2)) *
@@ -615,8 +598,10 @@ theorem abs_dnSin_term_deriv2_le (hk : k ^ 2 < 1) (j x : ℝ) :
         j ^ 2 * Real.jacobiDnOfParameter x (k ^ 2) ^ 3 * Real.sin (j * Real.lamePhi x k)| ≤
       5 * (1 + j ^ 2) := by
   have hd := abs_jacobiDnOfParameter_le_one hk x
-  have hs := abs_jacobiSnOfParameter_le_one (k := k) x
-  have hc := abs_jacobiCnOfParameter_le_one (k := k) x
+  have hs := (JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+    (m := k ^ 2) x).1
+  have hc := (JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+    (m := k ^ 2) x).2
   have hSC := Real.jacobiSnOfParameter_sq_add_jacobiCnOfParameter_sq x (k ^ 2)
   have hk' : |k ^ 2| ≤ 1 := by rw [abs_of_nonneg (sq_nonneg k)]; exact hk.le
   have hj : |j| ≤ 1 + j ^ 2 := by nlinarith [abs_nonneg j, sq_abs j, sq_nonneg (|j| - 1)]

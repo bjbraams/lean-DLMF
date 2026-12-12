@@ -47,12 +47,12 @@ namespace DLMF.Confluent.IncompleteBetaUniform
 #print axioms shiftedMoment
 #print axioms translated_integrand
 #print axioms integrable_shiftedMoment
-#print axioms betaAuxF_eq_shiftedMoment
+#print axioms betaEndpointAuxiliaryF_eq_shiftedMoment
 #print axioms nonneg_shiftedMoment
 #print axioms shiftedMoment_half_rate
 #print axioms shiftedMoment_le
-#print axioms norm_betaAuxF
-#print axioms norm_betaAuxF_le
+#print axioms norm_betaEndpointAuxiliaryF
+#print axioms norm_betaEndpointAuxiliaryF_le
 #print axioms complexGeneratingKernel
 #print axioms differentiableOn_complexGeneratingKernel
 #print axioms complexGeneratingKernel_ofReal
@@ -79,7 +79,7 @@ namespace DLMF.Confluent
 #print axioms gammaUniformC_maclaurin_zero
 #print axioms gammaUniformD_zero_zero
 #print axioms gammaUniformD_zero_succ
-#print axioms pcfDescendingZero_eventually
+#print axioms parabolicCylinderDescendingZero_eventually
 #print axioms upperIncompleteGamma_indented_integral
 #print axioms upperIncompleteGamma_laguerre_series
 #print axioms tricomiIncompleteGamma_two_parameter_zeros_negative_x
@@ -99,7 +99,7 @@ namespace DLMF.Confluent.BetaUniformEndpoint
 
 #print axioms normalizedIncompleteBeta_eq_integral
 #print axioms div_le_integral_beta_half
-#print axioms norm_betaAuxF_zero_le
+#print axioms norm_betaEndpointAuxiliaryF_zero_le
 #print axioms not_isBigO_normalizedIncompleteBeta_half
 #print axioms not_incompleteBeta_large_a_uniform_zero
 

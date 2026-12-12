@@ -12,7 +12,7 @@ public import DLMF.Lame.Basic.Equations
 
 The coefficients of the three-term recurrences for the Fourier coefficients of Lamé functions
 (DLMF §§29.3(iii), 29.6), the continued fractions of DLMF 29.3.10, Fourier coefficients in the
-variable `φ`, stability (DLMF §29.9) and the asymptotic coefficients of DLMF §29.7.
+variable `φ`, stability (DLMF §29.9) and the asymptotic parameter `κ` of DLMF 29.7.2.
 
 ## Main definitions
 
@@ -24,8 +24,7 @@ variable `φ`, stability (DLMF §29.9) and the asymptotic coefficients of DLMF �
 * `Real.lameCosCoeff`, `Real.lameSinCoeff`: the Fourier coefficients of a real function in
   `φ = π/2 - am(x, k)`, defined by the Fourier integrals.
 * `Real.IsLameStable`: all real solutions are bounded (DLMF §29.9).
-* `lameKappa`, `lameTau0`, `lameTau1`, `lameTau2`, `lameTau3`, `lameTau4`: `κ` and the
-  coefficients `τ₀, …, τ₄` of DLMF 29.7.2–29.7.8.
+* `lameKappa`: the parameter `κ = k(ν(ν+1))^{1/2}` of DLMF 29.7.2.
 * `lameODECoeff`: the coefficients of Lamé's equation in the form of `Complex.linearODEValue`.
 -/
 
@@ -195,63 +194,6 @@ def lameKappa (ν k : ℝ) : ℝ := k * Real.sqrt (ν * (ν + 1))
 /-- The defining formula of `lameKappa`. -/
 theorem lameKappa_def (ν k : ℝ) :
     lameKappa ν k = k * Real.sqrt (ν * (ν + 1)) := rfl
-
-/-- The coefficient `τ₀ = (1 + k²)(1 + p²)/2³` (DLMF 29.7.3). -/
-@[expose,
-  dlmf 29.7.E3]
-def lameTau0 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 + p ^ 2) / 2 ^ 3
-
-/-- The defining formula of `lameTau0`. -/
-theorem lameTau0_def (p k : ℝ) :
-    lameTau0 p k = (1 + k ^ 2) * (1 + p ^ 2) / 2 ^ 3 := rfl
-
-/-- The coefficient `τ₁ = p((1 + k²)²(p² + 3) - 4k²(p² + 5))/2⁶` (DLMF 29.7.4). -/
-@[expose,
-  dlmf 29.7.E4]
-def lameTau1 (p k : ℝ) : ℝ := p / 2 ^ 6 * ((1 + k ^ 2) ^ 2 * (p ^ 2 + 3) - 4 * k ^ 2 * (p ^ 2 + 5))
-
-/-- The defining formula of `lameTau1`. -/
-theorem lameTau1_def (p k : ℝ) :
-    lameTau1 p k = p / 2 ^ 6 * ((1 + k ^ 2) ^ 2 * (p ^ 2 + 3) - 4 * k ^ 2 * (p ^ 2 + 5)) := rfl
-
-/-- The coefficient `τ₂ = (1 + k²)(1 - k²)²(5p⁴ + 34p² + 9)/2¹⁰` (DLMF 29.7.6). -/
-@[expose,
-  dlmf 29.7.E6]
-def lameTau2 (p k : ℝ) : ℝ := (1 + k ^ 2) * (1 - k ^ 2) ^ 2 * (5 * p ^ 4 + 34 * p ^ 2 + 9) / 2 ^ 10
-
-/-- The defining formula of `lameTau2`. -/
-theorem lameTau2_def (p k : ℝ) :
-    lameTau2 p k = (1 + k ^ 2) * (1 - k ^ 2) ^ 2 * (5 * p ^ 4 + 34 * p ^ 2 + 9) / 2 ^ 10 := rfl
-
-/-- The coefficient `τ₃` of DLMF 29.7.7. -/
-@[expose,
-  dlmf 29.7.E7]
-def lameTau3 (p k : ℝ) : ℝ :=
-  p / 2 ^ 14 * ((1 + k ^ 2) ^ 4 * (33 * p ^ 4 + 410 * p ^ 2 + 405) -
-    24 * k ^ 2 * (1 + k ^ 2) ^ 2 * (7 * p ^ 4 + 90 * p ^ 2 + 95) +
-    16 * k ^ 4 * (9 * p ^ 4 + 130 * p ^ 2 + 173))
-
-/-- The defining formula of `lameTau3`. -/
-theorem lameTau3_def (p k : ℝ) :
-    lameTau3 p k =
-      p / 2 ^ 14 * ((1 + k ^ 2) ^ 4 * (33 * p ^ 4 + 410 * p ^ 2 + 405) -
-        24 * k ^ 2 * (1 + k ^ 2) ^ 2 * (7 * p ^ 4 + 90 * p ^ 2 + 95) +
-        16 * k ^ 4 * (9 * p ^ 4 + 130 * p ^ 2 + 173)) := rfl
-
-/-- The coefficient `τ₄` of DLMF 29.7.8. -/
-@[expose,
-  dlmf 29.7.E8]
-def lameTau4 (p k : ℝ) : ℝ :=
-  1 / 2 ^ 16 * ((1 + k ^ 2) ^ 5 * (63 * p ^ 6 + 1260 * p ^ 4 + 2943 * p ^ 2 + 486) -
-    8 * k ^ 2 * (1 + k ^ 2) ^ 3 * (49 * p ^ 6 + 1010 * p ^ 4 + 2493 * p ^ 2 + 432) +
-    16 * k ^ 4 * (1 + k ^ 2) * (35 * p ^ 6 + 760 * p ^ 4 + 2043 * p ^ 2 + 378))
-
-/-- The defining formula of `lameTau4`. -/
-theorem lameTau4_def (p k : ℝ) :
-    lameTau4 p k =
-      1 / 2 ^ 16 * ((1 + k ^ 2) ^ 5 * (63 * p ^ 6 + 1260 * p ^ 4 + 2943 * p ^ 2 + 486) -
-        8 * k ^ 2 * (1 + k ^ 2) ^ 3 * (49 * p ^ 6 + 1010 * p ^ 4 + 2493 * p ^ 2 + 432) +
-        16 * k ^ 4 * (1 + k ^ 2) * (35 * p ^ 6 + 760 * p ^ 4 + 2043 * p ^ 2 + 378)) := rfl
 
 /-- The coefficients of Lamé's equation 29.2.1 in the form of `Complex.linearODEValue`
 (index `0`: coefficient of `w`, index `1`: coefficient of `w'`). -/

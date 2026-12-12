@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Hill.Basic
+public import DLMF.Mathieu.Hill.InceSpecPredicates
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import DLMF.Mathieu.Basic.InceParity
 import DLMF.Mathieu.Basic.InceEquation
@@ -255,15 +256,7 @@ theorem inceC_spec_of_core
     (hcomp : ∀ η' : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η' p f) →
       ∃ m, m ≤ p ∧ m % 2 = p % 2 ∧ η' = η m)
     {m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) :
-    IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-      IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-      zerosIco (fun z => inceC p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-      0 < (inceC p m 0 ξ).re ∧
-      (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ) := by
+    IsInceCosSpec p m ξ := by
   have hA := fun {m} => inceA_eq_of_core (m := m) hF hcomp
   obtain ⟨h1, h2, h3, h4⟩ := hF m hm hpm
   rw [← hA hm hpm] at h3
@@ -469,15 +462,7 @@ theorem inceS_spec_of_core
     (hcomp : ∀ η' : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η' p f) →
       ∃ m, 1 ≤ m ∧ m ≤ p ∧ m % 2 = p % 2 ∧ η' = η m)
     {m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ p) (hpm : m % 2 = p % 2) :
-    IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-      IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-      zerosIco (fun z => inceS p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-      0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-      (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ) := by
+    IsInceSinSpec p m ξ := by
   have hB := fun {m} => inceB_eq_of_core (m := m) hF hcomp
   obtain ⟨h1, h2, h3, h4⟩ := hF m hm1 hm hpm
   rw [← hB hm1 hm hpm] at h3
@@ -648,15 +633,7 @@ theorem inceC_spec_of_exists {p : ℕ} {ξ : ℝ}
     (hex : ∀ m, m ≤ p → m % 2 = p % 2 → ∃ η : ℝ, ∃ f : ℂ → ℂ, IsInceCosPoly p f ∧
       (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f ∧ zerosIco f = m)
     {m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) :
-    IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-      IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-      zerosIco (fun z => inceC p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-      0 < (inceC p m 0 ξ).re ∧
-      (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ) := by
+    IsInceCosSpec p m ξ := by
   have hex' : ∀ m : ℕ, ∃ η : ℝ, ∃ f : ℂ → ℂ, m ≤ p → m % 2 = p % 2 → IsInceCosPoly p f ∧
       (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f ∧ zerosIco f = m := fun m => by
     by_cases h : m ≤ p ∧ m % 2 = p % 2
@@ -717,15 +694,7 @@ theorem inceS_spec_of_exists {p : ℕ} {ξ : ℝ}
     (hex : ∀ m, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∃ η : ℝ, ∃ f : ℂ → ℂ, IsInceSinPoly p f ∧
       (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f ∧ zerosIco f = m)
     {m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ p) (hpm : m % 2 = p % 2) :
-    IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-      IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-      zerosIco (fun z => inceS p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-      0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-      (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ) := by
+    IsInceSinSpec p m ξ := by
   have hex' : ∀ m : ℕ, ∃ η : ℝ, ∃ f : ℂ → ℂ, 1 ≤ m → m ≤ p → m % 2 = p % 2 →
       IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f ∧ zerosIco f = m :=
     fun m => by

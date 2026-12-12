@@ -8,13 +8,13 @@ module
 public import DLMF.Confluent.Basic.Tricomi
 public import DLMFMathlib.Analysis.ODE.Wronskian
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
-import Carlson.TwoVariable.R.ElementaryValues
 import DLMFMathlib.Analysis.Complex.ParameterContinuity
 import DLMF.Confluent.BasicProperties.Continuity
 import DLMF.Confluent.Regularized
 import DLMF.Confluent.Basic.KummerProperties
 import DLMFMathlib.Analysis.Complex.NonInteger
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 # Wronskians and connection formulas for Kummer and Tricomi functions
@@ -642,6 +642,11 @@ theorem sin_pi_mul_eq_recip_Gamma (t : ℂ) :
   rw [Gamma_mul_Gamma_one_sub, div_div_eq_mul_div]
   field_simp [ofReal_ne_zero.mpr Real.pi_ne_zero]
 
+/-- `e^{ix} - e^{-ix} = 2i sin x`. -/
+private theorem exp_mul_I_sub_exp_neg_mul_I (x : ℂ) :
+    exp (x * I) - exp (-x * I) = 2 * I * sin x := by
+  linear_combination (-I) * two_sin (x := x) + (exp (x * I) - exp (-x * I)) * I_sq
+
 /-- The phase algebra shared by the jump identities. -/
 theorem exp_weighted_jump (a b u v : ℂ) :
     exp (a * I) * (u - exp (-b * I) * v) -
@@ -653,7 +658,7 @@ theorem exp_weighted_jump (a b u v : ℂ) :
     rw [← exp_add]; congr 1; ring
   calc _ = (exp (a * I) - exp (-a * I)) * u -
       (exp ((a - b) * I) - exp (-(a - b) * I)) * v := by rw [hp, hm]; ring
-    _ = _ := by simp only [Carlson.TwoVariable.exp_mul_I_sub_exp_neg_mul_I]
+    _ = _ := by simp only [exp_mul_I_sub_exp_neg_mul_I]
 
 /-- The half-turn of U, with its branch recorded in the logarithmic argument. -/
 theorem kummerUConnectionOnLog_half_turn (a b : ℂ) {z : ℂ} (hz : z ≠ 0) (sign : Bool) :
@@ -698,7 +703,7 @@ theorem kummerM_eq_kummerU_jump (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane)
   simp only [Bool.false_eq_true, ↓reduceIte, one_mul, neg_neg, neg_mul,
     ← sub_eq_add_neg] at hp hm
   rw [hp, hm]
-  have ht := Carlson.TwoVariable.exp_mul_I_sub_exp_neg_mul_I (π * b)
+  have ht := exp_mul_I_sub_exp_neg_mul_I (π * b)
   rw [show (π : ℂ) * b * I = b * π * I by ring,
     show -(π * b) * I = -b * π * I by ring] at ht
   have hM : kummerM a b (-z) = exp (-z) * kummerM (b - a) b z := by

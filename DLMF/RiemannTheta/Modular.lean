@@ -13,6 +13,7 @@ import DLMF.RiemannTheta.Basic.Periodicity
 import DLMF.RiemannTheta.Basic.Characteristics
 import DLMF.RiemannTheta.Basic.Convergence
 import Mathlib.Algebra.Order.Star.Real
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Modular transformations of Riemann theta functions (DLMF §21.5)
@@ -224,7 +225,7 @@ private lemma inv_matrix_fin_one {τ : ℂ} (hτ : τ ≠ 0) : (!![τ] : Matrix 
 lemma riemannTheta_fin_one_eq_jacobiTheta₂ (w σ : ℂ) : riemannTheta ![w] !![σ] =
     jacobiTheta₂ w σ := by
   rw [riemannTheta_fin_one, DLMF.Elliptic.jacobiThetaThreeTau,
-    mul_div_cancel_left₀ _ DLMF.Elliptic.pi_ne_zero']
+    mul_div_cancel_left₀ _ Complex.ofReal_pi_ne_zero]
 
 /-- DLMF 21.5.8 for `g = 1`: `θ(z/τ | -1/τ) = √(-iτ) exp(πi z²/τ) θ(z|τ)` with the principal
 square root, from Mathlib's `jacobiTheta₂_functional_equation`. -/

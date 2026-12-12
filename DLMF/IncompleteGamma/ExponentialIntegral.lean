@@ -36,7 +36,7 @@ complementary error function (DLMF 7.11.3).
 * `expIntegralE_continuedFraction`: the continued fraction DLMF 8.19.17.
 * `genExpIntEOnLog_monodromy`, `genExpIntEOnLog_nat_monodromy`,
   `genExpIntEOnLog_nonpos_nat_monodromy`: the continuation formula DLMF 8.19.18;
-  `genExpIntEOnLog_parameter_entire`, `genExpIntEOnLog_branch_point`: analytic properties.
+  `differentiable_genExpIntEOnLog_parameter`, `genExpIntEOnLog_branch_point`: analytic properties.
 * `expIntegralE_nat_order_bounds`, `expIntegralE_nat_logconvex`, `expIntegralE_nat_rational_bounds`,
   `expIntegralE_nat_ratio_derivative`: the inequalities DLMF 8.19.19–8.19.22.
 * `expIntegralE_tail_integral`, `expIntegralE_nat_laplace`, `expIntegralE_mellin_laplace`,

@@ -13,7 +13,7 @@ import DLMFMathlib.Analysis.Integral.PrincipalValueLevelSets
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 import DLMFMathlib.Analysis.Integral.PrincipalValueExcision
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.EllipticIntegrals.SymmetricBounds
 import DLMF.Elliptic.ThirdKind
 import Carlson.Elliptic.Addition
@@ -577,7 +577,7 @@ theorem bulirschCel_eq_limUnder_cutoff (kc : ℂ) (p a b : ℝ) :
     linear_combination (a : ℂ) * hcs
   have hk : (Real.cos θ : ℂ) ^ 2 + kc ^ 2 * (Real.sin θ : ℂ) ^ 2 =
       1 - jacobiComodulus kc ^ 2 * (Real.sin θ : ℂ) ^ 2 := by
-    rw [jacobiComodulus_sq_eq_one_sub_sq]
+    rw [jacobiComodulus_sq]
     push_cast
     linear_combination hcs
   rw [hg, hn, hk]

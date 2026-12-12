@@ -90,7 +90,7 @@ theorem Real.betaEta_equation {x₀ x : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ <
     exact div_pos (by linarith) (by linarith)
 
 /-- The radicand of the transition map is continuous on `(0,1)`. -/
-theorem IncompleteBetaUniform.betaEta_sqrt_continuousOn {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) :
+theorem IncompleteBetaUniform.continuousOn_betaEta_sqrt {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) :
     ContinuousOn (fun x : ℝ => Real.sqrt (-2*(x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀)))))
       (Ioo 0 1) := by
   refine Real.continuous_sqrt.comp_continuousOn (ContinuousOn.mul continuousOn_const ?_)
@@ -104,7 +104,7 @@ theorem IncompleteBetaUniform.betaEta_sqrt_continuousOn {x₀ : ℝ} (hx₀ : 0 
 theorem IncompleteBetaUniform.betaEta_exists {x₀ : ℝ} (hx₀ : 0 < x₀) (hx₀1 : x₀ < 1) (η : ℝ) :
     ∃ x : ℝ, 0 < x ∧ x < 1 ∧ Real.betaEta x₀ x = η := by
   set g : ℝ → ℝ := fun x => Real.sqrt (-2*(x₀*Real.log (x/x₀)+(1-x₀)*Real.log ((1-x)/(1-x₀))))
-  have hg := IncompleteBetaUniform.betaEta_sqrt_continuousOn hx₀ hx₀1
+  have hg := IncompleteBetaUniform.continuousOn_betaEta_sqrt hx₀ hx₀1
   have hgx₀ : g x₀ = 0 := by simp [g, div_self hx₀.ne', div_self (show 1-x₀ ≠ 0 by linarith)]
   have hE : ∀ x, Real.betaEta x₀ x = (if x < x₀ then -1 else 1) * g x := fun x => rfl
   have hl0 : Real.log x₀ < 0 := Real.log_neg hx₀ hx₀1

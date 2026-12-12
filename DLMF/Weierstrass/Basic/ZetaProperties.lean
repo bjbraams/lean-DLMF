@@ -11,9 +11,9 @@ import DLMF.Weierstrass.Basic.LatticesAndSigma
 /-!
 # Meromorphy of the Weierstrass zeta function
 
-The Weierstrass zeta function is meromorphic on `ℂ` (`meromorphic_weierstrassZeta`). The bridge
-`weierstrassZeta_eq_periodPair_weierstrassZeta` to TauCeti's `PeriodPair.weierstrassZeta` and the
-analytic and singular-part APIs are in `DLMF.Weierstrass.Basic.LatticesAndSigma`.
+The Weierstrass zeta function `PeriodPair.weierstrassZeta` is meromorphic on `ℂ`
+(`meromorphic_weierstrassZeta`). The analytic and singular-part APIs are in
+`DLMF.Weierstrass.Basic.LatticesAndSigma`.
 
 See Lang, *Elliptic Functions*, Chapter 18, §1, and Chandrasekharan,
 *Elliptic Functions*, Chapter IV, §1.
@@ -24,7 +24,7 @@ public noncomputable section
 namespace DLMF.Weierstrass
 
 /-- The lattice zeta series is meromorphic on the whole complex plane. -/
-theorem meromorphic_weierstrassZeta (L : PeriodPair) : Meromorphic (weierstrassZeta L) := by
+theorem meromorphic_weierstrassZeta (L : PeriodPair) : Meromorphic (L.weierstrassZeta) := by
   intro a
   by_cases ha : a ∈ L.lattice
   · have h := (analyticAt_weierstrassZeta_sub L ha).meromorphicAt.add

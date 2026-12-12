@@ -184,11 +184,6 @@ private theorem threeF2_one_tsum (a b c d e : ℂ) (hd : ∀ j : ℕ, d ≠ -(j 
     Multiset.sum_singleton, sub_re, add_re] at hs ⊢
   linarith only [hs]
 
-/-- Gamma recurrence for a natural shift. -/
-private theorem Gamma_nat_shift (s : ℂ) (hs : ∀ j : ℕ, s ≠ -(j : ℂ)) (n : ℕ) :
-    Gamma (s + n) = pochhammer s n * Gamma s := by
-  exact (div_eq_iff (Gamma_ne_zero hs)).mp (Gamma_add_nat_div_Gamma_eq s hs)
-
 /-- Scalar factor after applying Euler’s transformation to a row. -/
 private theorem euler_row_scalar (a b c d e : ℂ) (F G : Multiset ℂ) (n : ℕ)
     (hd : ∀ j : ℕ, d ≠ -(j : ℂ)) (hx' : ∀ j : ℕ, d - a ≠ -(j : ℂ))
@@ -200,7 +195,8 @@ private theorem euler_row_scalar (a b c d e : ℂ) (F G : Multiset ℂ) (n : ℕ
       (Gamma d * Gamma (d + e - a - b - c) / (Gamma (d - a) * Gamma (d + e - b - c))) *
         generalizedHypergeometricCoeff F ((d + e - b - c) ::ₘ G) n := by
   have hs' := Complex.ne_neg_natCast_of_re_pos hs
-  rw [Gamma_nat_shift _ hd, Gamma_nat_shift _ hx', Gamma_nat_shift _ hs', Gamma_nat_shift _ ht]
+  rw [Gamma_add_nat_eq_pochhammer_mul_Gamma' hd, Gamma_add_nat_eq_pochhammer_mul_Gamma' hx',
+    Gamma_add_nat_eq_pochhammer_mul_Gamma' hs', Gamma_add_nat_eq_pochhammer_mul_Gamma' ht]
   simp only [generalizedHypergeometricCoeff, pochhammerProduct, Multiset.map_cons,
     Multiset.prod_cons]
   have hP (z : ℂ) (hz : ∀ j : ℕ, z ≠ -(j : ℂ)) :
@@ -318,11 +314,6 @@ private theorem pochhammer_neg_nat_div_factorial (n k : ℕ) (hk : k ≤ n) :
   rw [DLMF.Gamma.pochhammer_neg_nat_eq, ite_eq_left hk, ← hC]
   field_simp [Nat.cast_ne_zero.mpr k.factorial_ne_zero,
     Nat.cast_ne_zero.mpr (n - k).factorial_ne_zero]
-
-/-- Vanishing beyond the termination index. -/
-private theorem pochhammer_neg_nat_eq_zero {n k : ℕ} (hk : n < k) :
-    pochhammer (-(n : ℂ)) k = 0 := by
-  simp [DLMF.Gamma.pochhammer_neg_nat_eq, not_le.mpr hk]
 
 /-- Finite convolution for terminating ₃F₂ with regular denominators. -/
 private theorem terminating_3F2_convolution_of_finite_regular (P Q R D : ℂ) (n : ℕ)
@@ -572,7 +563,7 @@ private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
   have hShift : 0 < (c + (k : ℂ) - (a + k) - (b + k)).re := hE ▸ he
   have hg : Summable g := by
     simpa only [one_pow, mul_one] using
-      ordinaryHypergeometric_summable_of_mem_sphere (z := (1 : ℂ)) (by simp) hShift
+      summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one (z := (1 : ℂ)) (by simp) hShift
   have hcf := pochhammer_ne_zero_of_not_neg_nat hc k
   have hShifted (j : ℕ) : f (j + k) = W * g j := by
     have hneg : pochhammer (-((j + k : ℕ) : ℂ)) k =
@@ -588,7 +579,7 @@ private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
   have hz : (∑ l ∈ range k, f l) = 0 := by
     refine sum_eq_zero fun l hl => ?_
     simp [f, pochhammer_neg_nat_eq_zero (mem_range.mp hl)]
-  have hΓ := Gamma_nat_shift (E - k) (ne_neg_natCast_of_re_pos he) k
+  have hΓ := Gamma_add_nat_eq_pochhammer_mul_Gamma' (α := E - k) (ne_neg_natCast_of_re_pos he) k
   have hR := pochhammer_reflect (E - k) k
   rw [show (E - (k : ℂ)) + k = E by ring] at hΓ
   rw [show (1 - (E - (k : ℂ)) - k) = 1 + a + b - c by dsimp [E]; ring] at hR
@@ -602,7 +593,7 @@ private theorem hasSum_gauss_shifted_factorial_moment (a b c : ℂ) (k : ℕ)
     rw [← ordinaryHypergeometric_one_eq_tsum, gauss_summation (not_neg_nat_add_nat hc k) hShift,
       hE, show c + (k : ℂ) - (a + k) = c - a by ring,
       show c + (k : ℂ) - (b + k) = c - b by ring,
-      Gamma_nat_shift c hc k, hΓ, hR]
+      Gamma_add_nat_eq_pochhammer_mul_Gamma' hc k, hΓ, hR]
     dsimp only [W]
     field_simp [hcf, hEP, hsign]
     rw [← pow_mul, Nat.mul_comm k 2, pow_mul]
@@ -1040,14 +1031,6 @@ theorem triangular_value_eq_sum (N : ℕ) (a b a' c c' d : ℂ)
     (pochhammer (c - a) k * pochhammer (c - b) k * pochhammer (c + d - a - b + k) (N - k) /
       (pochhammer c k * k !)) / pochhammer d N) * h
 
-/-- Reflection of a Pochhammer symbol of complementary length:
-`(1 - x - N)_{N-k} = (-1)^{N-k} (x + k)_{N-k}` for `k ≤ N`. -/
-theorem pochhammer_one_sub_sub_natCast (x : ℂ) {N k : ℕ} (hk : k ≤ N) :
-    pochhammer (1 - x - N) (N - k) = (-1) ^ (N - k) * pochhammer (x + k) (N - k) := by
-  have h := DLMF.Gamma.pochhammer_neg_eq (x + N - 1) (N - k)
-  rwa [show -(x + N - 1) = 1 - x - N by ring,
-    show x + N - 1 - ((N - k : ℕ) : ℂ) + 1 = x + k by push_cast [hk]; ring] at h
-
 /-- Triangular terminating transformation, labelled Proposition,
 Rao–Lakshminarayanan (7.134). -/
 theorem triangular_transformation (N : ℕ) (a b a' c c' d : ℂ)
@@ -1337,8 +1320,13 @@ theorem carlitz_triangular_sum (N : ℕ) (a b c d : ℂ)
       rw [hsplit, h0, mul_zero])
     have hfac : (k ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
     have hsign : ((-1 : ℂ) ^ (N - k)) ≠ 0 := pow_ne_zero _ (by norm_num)
-    rw [show (1 - c - N - -a : ℂ) = 1 - (c - a) - N by ring,
-      pochhammer_one_sub_sub_natCast _ hk', pochhammer_one_sub_sub_natCast _ hk',
+    have hrefl (x : ℂ) :
+        pochhammer (1 - x - N) (N - k) = (-1) ^ (N - k) * pochhammer (x + k) (N - k) := by
+      rw [← pochhammer_reflect]
+      congr 1
+      push_cast [hk']
+      ring
+    rw [show (1 - c - N - -a : ℂ) = 1 - (c - a) - N by ring, hrefl, hrefl,
       hsplit (c - a), hsplit c,
       (div_eq_iff hfac).mp (pochhammer_neg_nat_div_factorial N k hk')]
     field_simp

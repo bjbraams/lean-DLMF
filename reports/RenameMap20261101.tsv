@@ -15419,3 +15419,945 @@ module	DLMF.Coulomb.RhoEtaSeries	DLMF.Coulomb.RhoEtaSeries.PowerSeries	Separate 
 declaration	DLMF.Elementary.lambertW_hasDerivAt	DLMF.Elementary.hasDerivAt_lambertW_of_mem	Conclusion first
 declaration	DLMF.Elementary.lambertW_deriv_quotient	DLMF.Elementary.deriv_lambertW_eq_div	Conclusion first
 declaration	DLMF.Elementary.exp_mul_hasDerivAt	DLMF.Elementary.hasDerivAt_exp_mul	Conclusion first
+declaration	DLMF.Airy.airy_product_antiderivative_5	DLMF.Airy.airy_product_antiderivative_val_val	Spelled-out or content name
+declaration	DLMF.Airy.airy_product_antiderivative_6	DLMF.Airy.airy_product_antiderivative_val_deriv	Spelled-out or content name
+declaration	DLMF.Airy.airy_product_antiderivative_7	DLMF.Airy.airy_product_antiderivative_deriv_deriv	Spelled-out or content name
+declaration	DLMF.Airy.airy_product_antiderivative_8	DLMF.Airy.airy_product_antiderivative_id_mul_val_val	Spelled-out or content name
+declaration	DLMF.Airy.airy_product_antiderivative_9	DLMF.Airy.airy_product_antiderivative_id_mul_val_deriv	Spelled-out or content name
+declaration	DLMF.Airy.airy_product_antiderivative_10	DLMF.Airy.airy_product_antiderivative_id_mul_deriv_deriv	Spelled-out or content name
+declaration	DLMF.Airy.reidAiry_connection_35	DLMF.Airy.reidAiryB_one_sub_reidAiryB_two_eq_reidAiryA_zero	Spelled-out or content name
+declaration	DLMF.Airy.reidAiry_connection_37	DLMF.Airy.reidAiryB_zero_sub_reidAiryB_one_eq_reidAiryA_two	Spelled-out or content name
+declaration	DLMF.Airy.reidAiry_connection_36	DLMF.Airy.reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_add	Spelled-out or content name
+declaration	DLMF.Hypergeometric.gaussHypergeometricCoeff_AAR_2_5_5	DLMF.Hypergeometric.gaussHypergeometricCoeff_contiguous_a_add_one	Spelled-out or content name
+declaration	DLMF.Hypergeometric.gaussHypergeometricCoeff_AAR_2_5_8	DLMF.Hypergeometric.gaussHypergeometricCoeff_contiguous_a_sub_one	Spelled-out or content name
+declaration	DLMF.EllipticIntegrals.SymmetricReduction.gradshteynRyzhik_3_142	DLMF.EllipticIntegrals.SymmetricReduction.integral_sqrt_div_cube_eq_symmetricEllipticRD	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_integer_hypergeometric_4	DLMF.Legendre.ferrersP_nat_order_eq_hypergeometric_shifted	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_integer_hypergeometric_5	DLMF.Legendre.ferrersP_nat_order_eq_hypergeometric_ratio	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_integer_hypergeometric_8	DLMF.Legendre.associatedP_nat_order_eq_hypergeometric_shifted	Spelled-out or content name
+declaration	DLMF.Legendre.associated_hypergeometric_9	DLMF.Legendre.associatedP_neg_order_eq_hypergeometric	Spelled-out or content name
+declaration	DLMF.Legendre.associated_hypergeometric_15	DLMF.Legendre.associatedP_neg_order_eq_hypergeometric_shifted	Spelled-out or content name
+declaration	DLMF.Legendre.associated_hypergeometric_16	DLMF.Legendre.cos_mul_associatedP_neg_order_eq_hypergeometric_inv_sq	Spelled-out or content name
+declaration	DLMF.Legendre.associated_hypergeometric_18	DLMF.Legendre.associatedP_neg_order_eq_hypergeometric_one_sub_inv_sq	Spelled-out or content name
+declaration	DLMF.Legendre.associated_hypergeometric_20	DLMF.Legendre.two_sin_mul_olverQ_eq_sub_div_gamma	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_1	DLMF.Legendre.ferrersP_isEquivalent_nhdsLT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_2	DLMF.Legendre.ferrersP_nat_order_isEquivalent_nhdsLT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_4	DLMF.Legendre.ferrersQ_isEquivalent_nhdsLT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_5	DLMF.Legendre.ferrersQ_half_odd_order_isEquivalent_nhdsLT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_6	DLMF.Legendre.ferrersQ_neg_order_isEquivalent_nhdsLT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_7	DLMF.Legendre.associatedP_isEquivalent_nhdsGT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_8	DLMF.Legendre.associatedP_nat_order_isEquivalent_nhdsGT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_11	DLMF.Legendre.olverQ_isEquivalent_nhdsGT_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_12	DLMF.Legendre.associatedP_isEquivalent_atTop_of_neg_half_lt_re	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_13	DLMF.Legendre.associatedP_isEquivalent_atTop_of_re_lt_neg_half	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_14	DLMF.Legendre.associatedP_neg_half_degree_isEquivalent_atTop	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_15	DLMF.Legendre.olverQ_isEquivalent_atTop	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_singular_16	DLMF.Legendre.olverQ_neg_half_odd_degree_isEquivalent_atTop	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_christoffel_6	DLMF.Legendre.sub_mul_sum_associatedP_mul_associatedP	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_christoffel_7	DLMF.Legendre.sub_mul_sum_associatedP_mul_associatedQ	Spelled-out or content name
+declaration	DLMF.Legendre.conical_singular_7	DLMF.Legendre.conicalQHat_neg_order_isEquivalent_nhdsLT_one	Spelled-out or content name
+declaration	DLMF.Legendre.conical_singular_8	DLMF.Legendre.conicalQHat_isEquivalent_nhdsLT_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersSolution_recurrence_1	DLMF.Legendre.ferrersSolution_order_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_primitive_1	DLMF.Legendre.hasDerivAt_ferrersSolution_order_sub_one_primitive	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_primitive_2	DLMF.Legendre.hasDerivAt_ferrersSolution_order_add_one_primitive	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_product_primitive_3	DLMF.Legendre.hasDerivAt_ferrersProductPrimitive_x_mul	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_product_primitive_4	DLMF.Legendre.hasDerivAt_ferrersProductPrimitive_x_div_pow_three_halves	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_recurrence_6	DLMF.Legendre.associatedP_order_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_recurrence_7	DLMF.Legendre.associatedP_order_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_recurrence_3	DLMF.Legendre.associatedP_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_recurrence_5	DLMF.Legendre.deriv_associatedP_recurrence_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_recurrence_4	DLMF.Legendre.deriv_associatedP_recurrence_degree_add_one	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_3	DLMF.Legendre.olverQ_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.associatedQ_recurrence_3	DLMF.Legendre.associatedQ_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_6	DLMF.Legendre.olverQ_order_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.associatedQ_recurrence_6	DLMF.Legendre.associatedQ_order_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_7	DLMF.Legendre.olverQ_order_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.associatedQ_recurrence_7	DLMF.Legendre.associatedQ_order_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_4	DLMF.Legendre.deriv_olverQ_recurrence_degree_add_one	Spelled-out or content name
+declaration	DLMF.Legendre.associatedQ_recurrence_4	DLMF.Legendre.deriv_associatedQ_recurrence_degree_add_one	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_5	DLMF.Legendre.deriv_olverQ_recurrence_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.associatedQ_recurrence_5	DLMF.Legendre.deriv_associatedQ_recurrence_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.associated_wronskian_11	DLMF.Legendre.associatedP_associatedQ_degree_cross_product	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_nat_reflection_1	DLMF.Legendre.ferrersQ_nat_reflection_nat_order	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_nat_reflection_2	DLMF.Legendre.ferrersQ_nat_reflection_neg_nat_order	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_1	DLMF.Legendre.ferrersP_neg_order_eq_ferrersQ_combination	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_2	DLMF.Legendre.ferrersQ_neg_order_eq_ferrersP_combination	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_5	DLMF.Legendre.ferrersP_neg_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_6	DLMF.Legendre.ferrersP_eq_ferrersQ_sub_ferrersQ_neg_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_7	DLMF.Legendre.ferrersP_eq_ferrersP_neg_order_reflection	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_8	DLMF.Legendre.ferrersP_neg_order_eq_ferrersQ_neg_order_reflection	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_9	DLMF.Legendre.ferrersQ_eq_ferrersP_neg_order_reflection	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_connection_10	DLMF.Legendre.ferrersQ_neg_order_eq_ferrersP_neg_order_reflection	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_11	DLMF.Legendre.associatedP_neg_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_14	DLMF.Legendre.olverQ_neg_order	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_12	DLMF.Legendre.cos_mul_associatedP_neg_order_eq_olverQ_combination	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_15	DLMF.Legendre.sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_16	DLMF.Legendre.olverQ_eq_associatedP_whipple	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_17	DLMF.Legendre.associatedP_eq_olverQ_whipple	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_finite_singular_exponents_1	DLMF.Legendre.legendre_singular_exponents_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_finite_singular_exponents_2	DLMF.Legendre.legendre_singular_exponents_neg_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_recurrence_1	DLMF.Legendre.ferrersP_order_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_recurrence_2	DLMF.Legendre.ferrersP_order_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_recurrence_3	DLMF.Legendre.ferrersP_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_recurrence_5	DLMF.Legendre.deriv_ferrersP_recurrence_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_recurrence_4	DLMF.Legendre.deriv_ferrersP_recurrence_degree_add_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_recurrence_1	DLMF.Legendre.ferrersQ_order_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_recurrence_2	DLMF.Legendre.ferrersQ_order_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_recurrence_3	DLMF.Legendre.ferrersQ_degree_recurrence	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_recurrence_4	DLMF.Legendre.deriv_ferrersQ_recurrence_degree_add_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_recurrence_5	DLMF.Legendre.deriv_ferrersQ_recurrence_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_wronskian_5	DLMF.Legendre.ferrersP_ferrersQ_degree_cross_product	Spelled-out or content name
+declaration	DLMF.Legendre.associated_wronskian_7	DLMF.Legendre.wronskian_associatedP_neg_order_associatedP	Spelled-out or content name
+declaration	DLMF.Legendre.associated_wronskian_8	DLMF.Legendre.wronskian_associatedP_neg_order_olverQ	Spelled-out or content name
+declaration	DLMF.Legendre.associated_wronskian_10	DLMF.Legendre.wronskian_associatedP_associatedQ	Spelled-out or content name
+declaration	DLMF.Legendre.associated_wronskian_9	DLMF.Legendre.wronskian_olverQ_olverQ_neg_degree_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_wronskian_3	DLMF.Legendre.wronskian_ferrersP_neg_order_reflection	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_wronskian_4	DLMF.Legendre.wronskian_ferrersP_ferrersQ	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_wronskian_6	DLMF.Legendre.wronskian_ferrersP_neg_order_ferrersQ	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_wronskian_7	DLMF.Legendre.wronskian_ferrersP_neg_order_ferrersP	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_zero_1	DLMF.Legendre.ferrersP_apply_zero	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersP_zero_2	DLMF.Legendre.hasDerivAt_ferrersP_zero	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_zero_3	DLMF.Legendre.ferrersQ_apply_zero	Spelled-out or content name
+declaration	DLMF.Legendre.ferrersQ_zero_4	DLMF.Legendre.hasDerivAt_ferrersQ_zero	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_20	DLMF.Legendre.ferrersP_half_cos_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_21	DLMF.Legendre.ferrersP_neg_half_cos_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_22	DLMF.Legendre.ferrersQ_half_cos_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_23	DLMF.Legendre.ferrersQ_neg_half_cos_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_24	DLMF.Legendre.associatedP_half_cosh_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_25	DLMF.Legendre.associatedP_neg_half_cosh_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_26	DLMF.Legendre.olverQ_half_cosh_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_elliptic_27	DLMF.Legendre.olverQ_neg_half_cosh_eq_completeElliptic	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_product_integral_18	DLMF.Legendre.hasIntegralAtTop_associatedP_mul_associatedQ	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_product_integral_19	DLMF.Legendre.hasIntegralAtTop_associatedQ_mul_associatedQ	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_product_integral_20	DLMF.Legendre.hasIntegralAtTop_associatedQ_sq	Spelled-out or content name
+declaration	`FerrersGreen`..DLMF.Legendre.ferrers_product_integral_11	`FerrersGreen`..DLMF.Legendre.integral_ferrersP_sq	Spelled-out or content name
+declaration	`FerrersGreen`..DLMF.Legendre.ferrers_product_integral_12	`FerrersGreen`..DLMF.Legendre.integral_ferrersQ_mul_ferrersQ	Spelled-out or content name
+declaration	`FerrersGreen`..DLMF.Legendre.ferrers_product_integral_13	`FerrersGreen`..DLMF.Legendre.integral_ferrersQ_sq	Spelled-out or content name
+declaration	`FerrersGreen`..DLMF.Legendre.ferrers_product_integral_14	`FerrersGreen`..DLMF.Legendre.integral_ferrersP_mul_ferrersQ_of_ne	Spelled-out or content name
+declaration	`FerrersGreen`..DLMF.Legendre.ferrers_product_integral_15	`FerrersGreen`..DLMF.Legendre.integral_ferrersP_mul_ferrersQ_self	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_product_integral_10	DLMF.Legendre.integral_ferrersP_mul_ferrersP	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_orthogonality_6	DLMF.Legendre.ferrers_orthogonality_degree	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_orthogonality_7	DLMF.Legendre.ferrers_orthogonality_degree_neg_order	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_orthogonality_8	DLMF.Legendre.ferrers_orthogonality_order	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_orthogonality_9	DLMF.Legendre.ferrers_orthogonality_order_neg_order	Spelled-out or content name
+declaration	DLMF.WignerSymbols.wigner6j_sum_17	DLMF.WignerSymbols.wigner6j_sum_mul_dimension	Spelled-out or content name
+declaration	DLMF.WignerSymbols.wigner6j_sum_19	DLMF.WignerSymbols.wigner6j_sum_swap_eq_zero_of_odd	Spelled-out or content name
+declaration	DLMF.WignerSymbols.wigner6j_sum_20	DLMF.WignerSymbols.wigner6j_sum_signed	Spelled-out or content name
+declaration	DLMF.WignerSymbols.wigner6j_sum_21	DLMF.WignerSymbols.wigner6j_sum_signed_swap	Spelled-out or content name
+declaration	DLMF.WignerSymbols.wigner6j_sum_22	DLMF.WignerSymbols.wigner6j_sum_signed_div_casimir_swap	Spelled-out or content name
+declaration	DLMF.WignerSymbols.wigner6j_sum_18	DLMF.WignerSymbols.wigner6j_sum_signed_mul_dimension_swap	Spelled-out or content name
+declaration	DLMF.BernoulliEuler.eulerNumber_eq_explicit₁₀	DLMF.BernoulliEuler.eulerNumber_eq_sum_choose_sum_alternating_odd_pow	Spelled-out or content name
+declaration	DLMF.BernoulliEuler.bernoulli_eq_explicit₁₁	DLMF.BernoulliEuler.bernoulli_eq_sum_choose_sum_alternating_pow	Spelled-out or content name
+declaration	DLMF.BernoulliEuler.eulerNumber_two_mul_eq_explicit₁₂	DLMF.BernoulliEuler.eulerNumber_two_mul_eq_sum_inv_two_pow_sum_choose	Spelled-out or content name
+declaration	DLMF.BernoulliEuler.table_24_2_1	DLMF.BernoulliEuler.bernoulli_eulerNumber_values_le_six	Spelled-out or content name
+declaration	DLMF.BernoulliEuler.table_24_2_2	DLMF.BernoulliEuler.bernoulliPoly_eulerPoly_small_degree_values	Spelled-out or content name
+declaration	DLMF.Confluent.Real.millsRatio_bound_2	DLMF.Confluent.Real.millsRatio_mem_sqrt_bounds	Spelled-out or content name
+declaration	DLMF.Confluent.Real.millsRatio_bound_3	DLMF.Confluent.Real.millsRatio_mem_linear_bounds	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_17	DLMF.QHypergeometric.heine_contiguous_c_div_q_sub	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_18	DLMF.QHypergeometric.heine_contiguous_a_mul_q_sub	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_19	DLMF.QHypergeometric.heine_contiguous_a_mul_q_c_mul_q_sub	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_20	DLMF.QHypergeometric.heine_contiguous_a_mul_q_b_div_q_sub	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_21	DLMF.QHypergeometric.heine_contiguous_a_mul_q_b_mul_q	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_22	DLMF.QHypergeometric.heine_contiguous_a_div_q_b_div_q	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_23	DLMF.QHypergeometric.heine_contiguous_three_term_a	Spelled-out or content name
+declaration	DLMF.QHypergeometric.heine_contiguous_24	DLMF.QHypergeometric.heine_contiguous_three_term_c	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_12	DLMF.Statistical.regularizedIncompleteBeta_contiguous_a_sub_one_b_sub_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_13	DLMF.Statistical.regularizedIncompleteBeta_contiguous_a_add_one_b_add_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_14	DLMF.Statistical.regularizedIncompleteBeta_contiguous_a_sub_one_b_add_one_a_add_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_15	DLMF.Statistical.regularizedIncompleteBeta_contiguous_a_add_one_b_sub_one_b_add_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_16	DLMF.Statistical.regularizedIncompleteBeta_contiguous_a_add_one_a_sub_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_17	DLMF.Statistical.regularizedIncompleteBeta_contiguous_b_add_one_b_sub_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_18	DLMF.Statistical.regularizedIncompleteBeta_eq_a_add_one_b_sub_one_add	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_19	DLMF.Statistical.regularizedIncompleteBeta_eq_a_sub_one_b_add_one_sub	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_limit_12	DLMF.Statistical.regularizedIncompleteBeta_contiguous_limit_a_sub_one_b_sub_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_limit_16	DLMF.Statistical.regularizedIncompleteBeta_contiguous_limit_a_add_one_a_sub_one	Spelled-out or content name
+declaration	DLMF.Statistical.regularizedIncompleteBeta_contiguous_limit_17	DLMF.Statistical.regularizedIncompleteBeta_contiguous_limit_b_add_one_b_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_15_nonint	DLMF.Legendre.sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order_of_not_int	Spelled-out or content name
+declaration	DLMF.Legendre.associated_wronskian_8_nonint	DLMF.Legendre.wronskian_associatedP_neg_order_olverQ_of_not_int	Spelled-out or content name
+declaration	DLMF.Legendre.associated_wronskian_9_nonint	DLMF.Legendre.wronskian_olverQ_olverQ_neg_degree_sub_one_of_not_int	Spelled-out or content name
+declaration	DLMF.Legendre.ferrers_wronskian_5_generic	DLMF.Legendre.ferrersP_ferrersQ_degree_cross_product_of_ne_zero	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_3_nonint	DLMF.Legendre.olverQ_degree_recurrence_of_not_int	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_4_nonint	DLMF.Legendre.deriv_olverQ_recurrence_degree_add_one_of_not_int	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_5_nonint	DLMF.Legendre.deriv_olverQ_recurrence_degree_sub_one_of_not_int	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_6_nonint	DLMF.Legendre.olverQ_order_recurrence_of_not_int	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_recurrence_7_nonint	DLMF.Legendre.olverQ_order_degree_recurrence_of_not_int	Spelled-out or content name
+declaration	DLMF.Airy.reidAiry_connection_36_ne_one	DLMF.Airy.reidAiryB_two_sub_reidAiryB_zero_ne_reidAiryA_one_at_one	Spelled-out or content name
+declaration	DLMF.Airy.reidAiry_connection_36_of_nonpos	DLMF.Airy.reidAiryB_two_sub_reidAiryB_zero_eq_reidAiryA_one_of_nonpos	Spelled-out or content name
+declaration	DLMF.Legendre.associated_connection_15_real	DLMF.Legendre.sin_mul_olverQ_ofReal_eq_associatedP_sub_associatedP_neg_order_of_not_int	Spelled-out or content name
+declaration	DLMF.AsymptoticApproximations.pcfIntegralTerm	DLMF.AsymptoticApproximations.parabolicCylinderIntegralTerm	Spelled-out or content name; private
+declaration	DLMF.AsymptoticApproximations.integral_pcfIntegralTerm	DLMF.AsymptoticApproximations.integral_parabolicCylinderIntegralTerm	Spelled-out or content name; private
+declaration	DLMF.Confluent.pcf_negative_parameter_uniform_U	DLMF.Confluent.parabolicCylinder_negative_parameter_uniform_U	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_exponent_le	DLMF.Confluent.parabolicCylinder_exponent_le	Spelled-out or content name
+declaration	DLMF.Confluent.norm_pcfIntegrand	DLMF.Confluent.norm_parabolicCylinderIntegrand	Spelled-out or content name
+declaration	DLMF.Confluent.norm_pcfIntegrand_le	DLMF.Confluent.norm_parabolicCylinderIntegrand_le	Spelled-out or content name
+declaration	DLMF.Confluent.continuousOn_pcfIntegrand	DLMF.Confluent.continuousOn_parabolicCylinderIntegrand	Spelled-out or content name
+declaration	DLMF.Confluent.integrableOn_pcfIntegrand	DLMF.Confluent.integrableOn_parabolicCylinderIntegrand	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_parameter_scaling	DLMF.Confluent.parabolicCylinder_parameter_scaling	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryEnvelope	DLMF.Confluent.parabolicCylinderAiryEnvelope	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_airy_uniform	DLMF.Confluent.parabolicCylinder_airy_uniform	Spelled-out or content name
+declaration	DLMF.Confluent.pcfDescendingZero	DLMF.Confluent.parabolicCylinderDescendingZero	Spelled-out or content name
+declaration	DLMF.Confluent.pcfDescendingZero_eventually	DLMF.Confluent.parabolicCylinderDescendingZero_eventually	Spelled-out or content name
+declaration	DLMF.Confluent.pcfZeroP1	DLMF.Confluent.parabolicCylinderZeroP1	Spelled-out or content name
+declaration	DLMF.Confluent.pcfZeroP1_limit	DLMF.Confluent.parabolicCylinderZeroP1_limit	Spelled-out or content name
+declaration	DLMF.Confluent.pcfFirstZeroCoeff	DLMF.Confluent.parabolicCylinderFirstZeroCoeff	Spelled-out or content name
+declaration	DLMF.Confluent.pcfFirstZero_expansion	DLMF.Confluent.parabolicCylinderFirstZero_expansion	Spelled-out or content name
+declaration	DLMF.Confluent.tendsto_pcfInverseZeta_zero	DLMF.Confluent.tendsto_parabolicCylinderInverseZeta_zero	Spelled-out or content name; private
+declaration	DLMF.Confluent.pcfFirstZero_coefficients	DLMF.Confluent.parabolicCylinderFirstZero_coefficients	Spelled-out or content name
+declaration	DLMF.Confluent.pcfUTerm	DLMF.Confluent.parabolicCylinderUTerm	Spelled-out or content name
+declaration	DLMF.Confluent.pcfVTerm	DLMF.Confluent.parabolicCylinderVTerm	Spelled-out or content name
+declaration	DLMF.Confluent.abs_pcfXiBar_sub_le_cube	DLMF.Confluent.abs_parabolicCylinderXiBar_sub_le_cube	Spelled-out or content name; private
+declaration	DLMF.Confluent.pcfW_parameter_scaling	DLMF.Confluent.parabolicCylinderW_parameter_scaling	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWSigma	DLMF.Confluent.parabolicCylinderWSigma	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWSigmaBar	DLMF.Confluent.parabolicCylinderWSigmaBar	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOlverL	DLMF.Confluent.parabolicCylinderWOlverL	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_elementary_uniform	DLMF.Confluent.parabolicCylinderW_elementary_uniform	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_airy_uniform	DLMF.Confluent.parabolicCylinderW_airy_uniform	Spelled-out or content name
+declaration	DLMF.Confluent.pcfBarnesResidue	DLMF.Confluent.parabolicCylinderBarnesResidue	Spelled-out or content name
+declaration	DLMF.Confluent.pcfBarnesResidueSum	DLMF.Confluent.parabolicCylinderBarnesResidueSum	Spelled-out or content name
+declaration	DLMF.Confluent.pcfZeroTau	DLMF.Confluent.parabolicCylinderZeroTau	Spelled-out or content name
+declaration	DLMF.Confluent.pcfZeroLambda	DLMF.Confluent.parabolicCylinderZeroLambda	Spelled-out or content name
+declaration	DLMF.Confluent.pcfLogWedge	DLMF.Confluent.parabolicCylinderLogWedge	Spelled-out or content name
+declaration	DLMF.Confluent.integrable_pcf_integral_4	DLMF.Confluent.integrableOn_parabolicCylinderSquareIntegrand	Spelled-out or content name
+declaration	DLMF.Confluent.pcfIntegral4Kernel	DLMF.Confluent.parabolicCylinderSquareKernel	Spelled-out or content name
+declaration	DLMF.Confluent.pcfIntegral4Moment	DLMF.Confluent.parabolicCylinderSquareMoment	Spelled-out or content name
+declaration	DLMF.Confluent.pcfProduct_zero_pair_v	DLMF.Confluent.parabolicCylinderProduct_zero_pair_v	Spelled-out or content name
+declaration	DLMF.Confluent.pcfProduct_zero_beta_v	DLMF.Confluent.parabolicCylinderProduct_zero_beta_v	Spelled-out or content name
+declaration	DLMF.Confluent.pcfProduct_eq_of_initial	DLMF.Confluent.parabolicCylinderProduct_eq_of_initial	Spelled-out or content name
+declaration	DLMF.Confluent.pcfNegativeLoop	DLMF.Confluent.parabolicCylinderNegativeLoop	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWZero	DLMF.Confluent.parabolicCylinderWZero	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWDerivZero	DLMF.Confluent.parabolicCylinderWDerivZero	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWEven	DLMF.Confluent.parabolicCylinderWEven	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_initial	DLMF.Confluent.parabolicCylinderW_initial	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWEven_kummer	DLMF.Confluent.parabolicCylinderWEven_kummer	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOdd_kummer	DLMF.Confluent.parabolicCylinderWOdd_kummer	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWDeriv	DLMF.Confluent.parabolicCylinderWDeriv	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_pcfW	DLMF.Confluent.hasDerivAt_parabolicCylinderW	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_pcfWDeriv	DLMF.Confluent.hasDerivAt_parabolicCylinderWDeriv	Spelled-out or content name
+declaration	DLMF.Confluent.deriv_pcfW	DLMF.Confluent.deriv_parabolicCylinderW	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_ode	DLMF.Confluent.parabolicCylinderW_ode	Spelled-out or content name
+declaration	DLMF.Confluent.conj_pcfW_conj	DLMF.Confluent.conj_parabolicCylinderW_conj	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_real	DLMF.Confluent.parabolicCylinderW_real	Spelled-out or content name
+declaration	DLMF.Confluent.conj_pcfWDeriv_ofReal	DLMF.Confluent.conj_parabolicCylinderWDeriv_ofReal	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_wronskian_aux	DLMF.Confluent.parabolicCylinderW_wronskian_eq_initial	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWZero_mul_pcfWDerivZero	DLMF.Confluent.parabolicCylinderWZero_mul_parabolicCylinderWDerivZero	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_wronskian	DLMF.Confluent.parabolicCylinderW_wronskian	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWK_recip	DLMF.Confluent.parabolicCylinderWK_recip	Spelled-out or content name
+declaration	DLMF.Confluent.pcfGammaPhase	DLMF.Confluent.parabolicCylinderGammaPhase	Spelled-out or content name
+declaration	DLMF.Confluent.pcfGammaPhase_spec	DLMF.Confluent.parabolicCylinderGammaPhase_spec	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_T	DLMF.Confluent.WeberConnection.exp_mul_conj_sin_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_alg	DLMF.Confluent.WeberConnection.value_sq_algebra	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_V_sq	DLMF.Confluent.WeberConnection.value_sq_mul_sin	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_alg'	DLMF.Confluent.WeberConnection.derivative_sq_algebra	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_V'_sq	DLMF.Confluent.WeberConnection.derivative_sq_mul_conj_sin	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_V_sq_pos	DLMF.Confluent.WeberConnection.exists_pos_value_sq_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_V'_sq_pos	DLMF.Confluent.WeberConnection.exists_pos_derivative_sq_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_pos_of_continuous	DLMF.Confluent.WeberConnection.pos_of_continuous_of_ne_zero	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_continuous_Gamma	DLMF.Confluent.WeberConnection.continuous_Gamma_add_I_mul	Spelled-out or content name
+declaration	DLMF.Confluent.continuous_pcfGammaPhase	DLMF.Confluent.continuous_parabolicCylinderGammaPhase	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_signs	DLMF.Confluent.WeberConnection.value_derivative_signs	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_norms	DLMF.Confluent.WeberConnection.value_derivative_norms	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_K	DLMF.Confluent.WeberConnection.parabolicCylinderWK_identities	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_sq_re_im	DLMF.Confluent.WeberConnection.re_sq_im_sq_of_sq_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_aux_scalar	DLMF.Confluent.WeberConnection.connection_scalar_identities	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_connection	DLMF.Confluent.parabolicCylinderW_connection	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_connection_neg	DLMF.Confluent.parabolicCylinderW_connection_neg	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWAlpha	DLMF.Confluent.parabolicCylinderWAlpha	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWBeta	DLMF.Confluent.parabolicCylinderWBeta	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWEven_hasDerivAt_two	DLMF.Confluent.parabolicCylinderWEven_hasDerivAt_two	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOdd_hasDerivAt_two	DLMF.Confluent.parabolicCylinderWOdd_hasDerivAt_two	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWEven_iteratedDeriv	DLMF.Confluent.parabolicCylinderWEven_iteratedDeriv	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOdd_iteratedDeriv	DLMF.Confluent.parabolicCylinderWOdd_iteratedDeriv	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWEven_series	DLMF.Confluent.parabolicCylinderWEven_series	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOdd_series	DLMF.Confluent.parabolicCylinderWOdd_series	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWZero_zero	DLMF.Confluent.parabolicCylinderWZero_zero	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWDerivZero_zero	DLMF.Confluent.parabolicCylinderWDerivZero_zero	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_zero_coeffA	DLMF.Confluent.parabolicCylinderW_zero_coeffA	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_zero_coeffB	DLMF.Confluent.parabolicCylinderW_zero_coeffB	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWEven_zero_besselJ	DLMF.Confluent.parabolicCylinderWEven_zero_besselJ	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOdd_zero_besselJ	DLMF.Confluent.parabolicCylinderWOdd_zero_besselJ	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWEven_neg	DLMF.Confluent.parabolicCylinderWEven_neg	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOdd_neg	DLMF.Confluent.parabolicCylinderWOdd_neg	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_zero_coeffA'	DLMF.Confluent.parabolicCylinderW_zero_coeffA'	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_zero_coeffB'	DLMF.Confluent.parabolicCylinderW_zero_coeffB'	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_zero_bessel_hasDerivAt_aux	DLMF.Confluent.hasDerivAt_parabolicCylinderW_zero_besselForm	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_zero_eq_besselJ	DLMF.Confluent.parabolicCylinderW_zero_eq_besselJ	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_pcfW_zero_besselJ	DLMF.Confluent.hasDerivAt_parabolicCylinderW_zero_besselJ	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_zero_neg_eq_besselJ	DLMF.Confluent.parabolicCylinderW_zero_neg_eq_besselJ	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_pcfW_zero_neg_besselJ	DLMF.Confluent.hasDerivAt_parabolicCylinderW_zero_neg_besselJ	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOmega	DLMF.Confluent.parabolicCylinderWOmega	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_ofReal_im	DLMF.Confluent.parabolicCylinderW_ofReal_im	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_one_ne	DLMF.Confluent.parabolicCylinderW_one_ne	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWDeriv_one_ne	DLMF.Confluent.parabolicCylinderWDeriv_one_ne	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW_amplitude	DLMF.Confluent.parabolicCylinderW_amplitude	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWCoeff	DLMF.Confluent.parabolicCylinderWCoeff	Spelled-out or content name
+declaration	DLMF.Confluent.CylinderSectorAsymptotics.pcfWS_eq	DLMF.Confluent.CylinderSectorAsymptotics.parabolicCylinderWS_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWS_asymptotic	DLMF.Confluent.parabolicCylinderWS_asymptotic	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWTheta	DLMF.Confluent.parabolicCylinderWTheta	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWF_phase	DLMF.Confluent.parabolicCylinderWF_phase	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWG_phase	DLMF.Confluent.parabolicCylinderWG_phase	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_negative_parameter_uniform_U_UDeriv	DLMF.Confluent.parabolicCylinder_negative_parameter_uniform_U_UDeriv	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_negative_parameter_uniform_U_normalizer	DLMF.Confluent.parabolicCylinder_negative_parameter_uniform_U_normalizer	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_positive_parameter_uniform	DLMF.Confluent.parabolicCylinder_positive_parameter_uniform	Spelled-out or content name
+declaration	DLMF.Confluent.pcfZeta_analytic_at_one	DLMF.Confluent.parabolicCylinderZeta_analytic_at_one	Spelled-out or content name
+declaration	DLMF.Confluent.pcfInverseZeta_taylor	DLMF.Confluent.parabolicCylinderInverseZeta_taylor	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryChi	DLMF.Confluent.parabolicCylinderAiryChi	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryChi_formula	DLMF.Confluent.parabolicCylinderAiryChi_formula	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryAlpha	DLMF.Confluent.parabolicCylinderAiryAlpha	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryBeta	DLMF.Confluent.parabolicCylinderAiryBeta	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryA	DLMF.Confluent.parabolicCylinderAiryA	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryB	DLMF.Confluent.parabolicCylinderAiryB	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryC	DLMF.Confluent.parabolicCylinderAiryC	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryD	DLMF.Confluent.parabolicCylinderAiryD	Spelled-out or content name
+declaration	DLMF.Confluent.CylinderTurningPoint.pcfPhi_pos	DLMF.Confluent.CylinderTurningPoint.parabolicCylinderPhi_pos	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.pcfPhi_deriv_eq_chi_mul	DLMF.Confluent.CylinderTurningPoint.parabolicCylinderPhi_deriv_eq_chi_mul	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.pcfAiryAlpha_zero	DLMF.Confluent.CylinderTurningPoint.parabolicCylinderAiryAlpha_zero	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.pcfAiryBeta_zero	DLMF.Confluent.CylinderTurningPoint.parabolicCylinderAiryBeta_zero	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.pcfAiryAlpha_succ	DLMF.Confluent.CylinderTurningPoint.parabolicCylinderAiryAlpha_succ	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.analyticAt_pcfAiryA_zero	DLMF.Confluent.CylinderTurningPoint.analyticAt_parabolicCylinderAiryA_zero	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.analyticAt_pcfAiryB_zero	DLMF.Confluent.CylinderTurningPoint.analyticAt_parabolicCylinderAiryB_zero	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.differentiableAt_pcfAiryA	DLMF.Confluent.CylinderTurningPoint.differentiableAt_parabolicCylinderAiryA	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderTurningPoint.differentiableAt_pcfAiryB	DLMF.Confluent.CylinderTurningPoint.differentiableAt_parabolicCylinderAiryB	Spelled-out or content name; private
+declaration	DLMF.Confluent.pcfAiryA_limit	DLMF.Confluent.parabolicCylinderAiryA_limit	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryB_limit	DLMF.Confluent.parabolicCylinderAiryB_limit	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryC_limit	DLMF.Confluent.parabolicCylinderAiryC_limit	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryD_limit	DLMF.Confluent.parabolicCylinderAiryD_limit	Spelled-out or content name
+declaration	DLMF.Confluent.pcfAiryCD_derivative	DLMF.Confluent.parabolicCylinderAiryCD_derivative	Spelled-out or content name
+declaration	DLMF.Confluent.pcfXiBar	DLMF.Confluent.parabolicCylinderXiBar	Spelled-out or content name
+declaration	DLMF.Confluent.pcfGammaCoeff	DLMF.Confluent.parabolicCylinderGammaCoeff	Spelled-out or content name
+declaration	DLMF.Confluent.pcfGammaCoeff_expansion	DLMF.Confluent.parabolicCylinderGammaCoeff_expansion	Spelled-out or content name
+declaration	DLMF.Confluent.pcfGammaCoeff_initial	DLMF.Confluent.parabolicCylinderGammaCoeff_initial	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverPair	DLMF.Confluent.parabolicCylinderOlverPair	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverU	DLMF.Confluent.parabolicCylinderOlverU	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverR	DLMF.Confluent.parabolicCylinderOlverR	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverV	DLMF.Confluent.parabolicCylinderOlverV	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverU_spec	DLMF.Confluent.parabolicCylinderOlverU_spec	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverPair_one	DLMF.Confluent.parabolicCylinderOlverPair_one	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverU_two	DLMF.Confluent.parabolicCylinderOlverU_two	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverUV_initial	DLMF.Confluent.parabolicCylinderOlverUV_initial	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverA	DLMF.Confluent.parabolicCylinderOlverA	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverATilde	DLMF.Confluent.parabolicCylinderOlverATilde	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverUBar	DLMF.Confluent.parabolicCylinderOlverUBar	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverB	DLMF.Confluent.parabolicCylinderOlverB	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverBTilde	DLMF.Confluent.parabolicCylinderOlverBTilde	Spelled-out or content name
+declaration	DLMF.Confluent.pcfOlverVBar	DLMF.Confluent.parabolicCylinderOlverVBar	Spelled-out or content name
+declaration	DLMF.Confluent.pcfUniformFilter	DLMF.Confluent.parabolicCylinderUniformFilter	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_negative_parameter_uniform	DLMF.Confluent.parabolicCylinder_negative_parameter_uniform	Spelled-out or content name
+declaration	DLMF.Confluent.pcfKappa	DLMF.Confluent.parabolicCylinderKappa	Spelled-out or content name
+declaration	DLMF.Confluent.pcf_oscillatory_parameter_uniform	DLMF.Confluent.parabolicCylinder_oscillatory_parameter_uniform	Spelled-out or content name
+declaration	DLMF.Confluent.pcfPolyPrimitive	DLMF.Confluent.polynomialPrimitive	Spelled-out or content name
+declaration	DLMF.Confluent.pcfTemmePoly	DLMF.Confluent.parabolicCylinderTemmePolynomial	Spelled-out or content name
+declaration	DLMF.Confluent.pcfPoly_eq_of_derivative_eq	DLMF.Confluent.polynomial_eq_of_derivative_eq_of_eval_zero_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfPolyPrimitive_add	DLMF.Confluent.polynomialPrimitive_add	Spelled-out or content name
+declaration	DLMF.Confluent.pcfPolyPrimitive_monomial	DLMF.Confluent.polynomialPrimitive_monomial	Spelled-out or content name
+declaration	DLMF.Confluent.derivative_pcfPolyPrimitive	DLMF.Confluent.derivative_polynomialPrimitive	Spelled-out or content name
+declaration	DLMF.Confluent.eval_zero_pcfPolyPrimitive	DLMF.Confluent.eval_zero_polynomialPrimitive	Spelled-out or content name
+declaration	DLMF.Confluent.pcfPolyPrimitive_eq	DLMF.Confluent.polynomialPrimitive_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfTemmePoly_initial	DLMF.Confluent.parabolicCylinderTemmePolynomial_initial	Spelled-out or content name
+declaration	DLMF.Confluent.pcfTemmePoly_recurrence	DLMF.Confluent.parabolicCylinderTemmePolynomial_recurrence	Spelled-out or content name
+declaration	DLMF.Confluent.pcfInverseZeta	DLMF.Confluent.parabolicCylinderInverseZeta	Spelled-out or content name
+declaration	DLMF.Confluent.pcfInverseZeta_spec	DLMF.Confluent.parabolicCylinderInverseZeta_spec	Spelled-out or content name
+declaration	DLMF.Painleve.painleveIV_decaying_pcf	DLMF.Painleve.painleveIV_decaying_parabolicCylinder	Spelled-out or content name
+declaration	DLMF.Painleve.painleveIV_existsUnique_pcf	DLMF.Painleve.painleveIV_existsUnique_parabolicCylinder	Spelled-out or content name
+declaration	DLMF.Painleve.painleveIV_pcf_riccati	DLMF.Painleve.painleveIV_parabolicCylinder_riccati	Spelled-out or content name
+declaration	DLMF.Gamma.ratioThree_isBigO_aux	DLMF.Gamma.ratioThree_isBigO_of_re_add_nat_pos	Spelled-out or content name
+declaration	DLMF.AlgebraicAnalytic.contFrac_contsAux_succ	DLMF.AlgebraicAnalytic.continuedFraction_contsAux_succ	Spelled-out or content name
+declaration	DLMF.AlgebraicAnalytic.contFrac_contsAux_rec	DLMF.AlgebraicAnalytic.continuedFraction_contsAux_rec	Spelled-out or content name
+declaration	DLMF.Hypergeometric.analyticOnNhd_regularizedGaussHypergeometricAux	DLMF.Hypergeometric.analyticOnNhd_regularizedGaussHypergeometricByShifts	Spelled-out or content name
+declaration	DLMF.EllipticIntegrals.WeierstrassSigmaInverse.eq_weierstrassSigma_mul_symmetricEllipticRF_aux	DLMF.EllipticIntegrals.WeierstrassSigmaInverse.eq_weierstrassSigma_mul_symmetricEllipticRF_explicit	Spelled-out or content name
+declaration	DLMF.EllipticIntegrals.symmetricEllipticRJ_self_right_of_neg_aux	DLMF.EllipticIntegrals.symmetricEllipticRJ_self_right_of_neg_real	Spelled-out or content name; private
+declaration	DLMF.EllipticIntegrals.SymmetricReduction.QuadraticSecond.quadratic_second_aux	DLMF.EllipticIntegrals.SymmetricReduction.QuadraticSecond.quadratic_second_reduction	Spelled-out or content name
+declaration	DLMF.EllipticIntegrals.integral_neg_self_aux	DLMF.EllipticIntegrals.integral_one_sub_mul_sin_sq_div_one_add_mul_sin_sq	Spelled-out or content name; private
+declaration	DLMF.Legendre.OrderRatio.tendsto_associatedQ_order_ratio_div_aux	DLMF.Legendre.OrderRatio.tendsto_associatedQ_order_ratio_div_of_one_lt	Spelled-out or content name; private
+declaration	DLMF.Legendre.OrderRatio.tendsto_associatedP_order_ratio_div_aux	DLMF.Legendre.OrderRatio.tendsto_associatedP_order_ratio_div_of_one_lt	Spelled-out or content name; private
+declaration	DLMF.Legendre.OrderRatio.tendsto_associatedP_div_associatedQ_order_aux	DLMF.Legendre.OrderRatio.tendsto_associatedP_div_associatedQ_order_of_one_lt	Spelled-out or content name; private
+declaration	DLMF.Confluent.expIntAuxFOnLog	DLMF.Confluent.sinIntegralAuxiliaryFOnLog	Spelled-out or content name
+declaration	DLMF.Confluent.expIntAuxGOnLog	DLMF.Confluent.sinIntegralAuxiliaryGOnLog	Spelled-out or content name
+declaration	DLMF.Confluent.expIntAuxFOnLog_halfTurn	DLMF.Confluent.sinIntegralAuxiliaryFOnLog_halfTurn	Spelled-out or content name
+declaration	DLMF.Confluent.expIntAuxGOnLog_halfTurn	DLMF.Confluent.sinIntegralAuxiliaryGOnLog_halfTurn	Spelled-out or content name
+declaration	DLMF.Confluent.differentiableOn_expIntAux	DLMF.Confluent.differentiableOn_sinIntegralAuxiliary	Spelled-out or content name
+declaration	DLMF.Confluent.expIntAuxCoeff	DLMF.Confluent.powDivSqAddOneCoeff	Spelled-out or content name
+declaration	DLMF.Confluent.sum_expIntAuxCoeff	DLMF.Confluent.sum_powDivSqAddOneCoeff	Spelled-out or content name
+declaration	DLMF.Confluent.exists_sum_expIntAuxCoeff	DLMF.Confluent.exists_sum_powDivSqAddOneCoeff	Spelled-out or content name
+declaration	DLMF.Confluent.norm_expIntAux_kernel_le	DLMF.Confluent.norm_pow_div_sq_add_one_le	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralZeros.auxF_pos	DLMF.Confluent.ExpIntegralZeros.sinIntegralAuxiliaryF_ofReal_pos	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.norm_auxFG_le	DLMF.Confluent.ExpIntegralTransforms.norm_sinIntegralAuxiliary_le	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.realAuxG	DLMF.Confluent.ExpIntegralTransforms.realSinIntegralAuxiliaryG	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.auxG_ofReal	DLMF.Confluent.ExpIntegralTransforms.sinIntegralAuxiliaryG_ofReal	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.realAuxG_nonneg_le	DLMF.Confluent.ExpIntegralTransforms.realSinIntegralAuxiliaryG_nonneg_le	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.hasSum_realAuxG	DLMF.Confluent.ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryG	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.realAuxF	DLMF.Confluent.ExpIntegralTransforms.realSinIntegralAuxiliaryF	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.integrableOn_realAuxF_kernel	DLMF.Confluent.ExpIntegralTransforms.integrableOn_realSinIntegralAuxiliaryF_kernel	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.realAuxF_nonneg_le	DLMF.Confluent.ExpIntegralTransforms.realSinIntegralAuxiliaryF_nonneg_le	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.hasSum_realAuxF	DLMF.Confluent.ExpIntegralTransforms.hasSum_realSinIntegralAuxiliaryF	Spelled-out or content name
+declaration	DLMF.WignerSymbols.wigner3j_mul_wigner9j_aux	DLMF.WignerSymbols.wigner3j_mul_wigner9j_eq_sum	Spelled-out or content name; private
+declaration	DLMF.Struve.struveL_zero_laplace_aux	DLMF.Struve.hasIntegralAtTop_exp_mul_struveL_zero_intervalIntegral	Spelled-out or content name; private
+declaration	DLMF.Struve.hasDerivAt_struveHPrimitive_aux	DLMF.Struve.hasDerivAt_struveHPrimitive_antiderivative	Spelled-out or content name; private
+declaration	DLMF.JacobiElliptic.abs_comodulusAux_sub_le	DLMF.JacobiElliptic.abs_comodulusCorrection_sub_le	Spelled-out or content name; private
+declaration	DLMF.JacobiElliptic.comodulusAux_gudermannian	DLMF.JacobiElliptic.comodulusCorrection_gudermannian	Spelled-out or content name; private
+declaration	DLMF.Spheroidal.spheroidal_eigenvalue_of_cf_aux	DLMF.Spheroidal.spheroidal_eigenvalue_of_continuedFraction_root	Spelled-out or content name
+declaration	DLMF.Hypergeometric.baileyBinomial_inverseCoeff_aux	DLMF.Hypergeometric.coeff_baileyBinomial_subst_baileyQuadraticInverse	Spelled-out or content name; private
+declaration	DLMF.Confluent.ZeroClassification.fresnelAux_norm_le	DLMF.Confluent.ZeroClassification.norm_fresnelAuxiliary_le	Spelled-out or content name
+declaration	DLMF.Confluent.ZeroClassification.fresnelAux_sum_lt	DLMF.Confluent.ZeroClassification.norm_fresnelAuxiliaryF_add_norm_fresnelAuxiliaryG_lt	Spelled-out or content name
+declaration	DLMF.Confluent.ErrorFunctionIntegrals.fresnelAux_laplace	DLMF.Confluent.ErrorFunctionIntegrals.fresnelAuxiliary_laplace	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelC_aux	DLMF.Confluent.fresnelC_eq_auxiliary	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelS_aux	DLMF.Confluent.fresnelS_eq_auxiliary	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelTail_aux	DLMF.Confluent.exp_mul_fresnelTail_eq_auxiliary	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_fresnelAux	DLMF.Confluent.hasDerivAt_fresnelAuxiliary	Spelled-out or content name
+declaration	DLMF.Confluent.FresnelMellinBarnes.auxFunction	DLMF.Confluent.FresnelMellinBarnes.auxiliaryFunction	Spelled-out or content name
+declaration	DLMF.Confluent.FresnelMellinBarnes.mellin_auxFunction	DLMF.Confluent.FresnelMellinBarnes.mellin_auxiliaryFunction	Spelled-out or content name
+declaration	DLMF.Confluent.FresnelMellinBarnes.auxMellin	DLMF.Confluent.FresnelMellinBarnes.rescaledAuxiliaryFunction	Spelled-out or content name
+declaration	DLMF.Confluent.FresnelMellinBarnes.mellin_auxMellin	DLMF.Confluent.FresnelMellinBarnes.mellin_rescaledAuxiliaryFunction	Spelled-out or content name
+declaration	DLMF.Confluent.FresnelMellinBarnes.differentiable_auxFunction	DLMF.Confluent.FresnelMellinBarnes.differentiable_auxiliaryFunction	Spelled-out or content name
+declaration	DLMF.Confluent.gaussian_quadratic_tail_aux	DLMF.Confluent.integral_Ioi_exp_neg_quadratic_eq_erfc	Spelled-out or content name
+declaration	DLMF.Confluent.kummerM_contiguous_up_aux	DLMF.Confluent.kummerM_contiguous_up	Spelled-out or content name
+declaration	DLMF.Confluent.kummerM_contiguous_up_shift_aux	DLMF.Confluent.kummerM_contiguous_up_shift	Spelled-out or content name
+declaration	DLMF.Confluent.ofReal_cpow_eq_exp_log_aux	DLMF.Confluent.ofReal_cpow_eq_exp_mul_real_log	Spelled-out or content name; private
+declaration	DLMF.Confluent.ofReal_mul_cpow_aux	DLMF.Confluent.ofReal_mul_cpow_of_pos_of_ne_zero	Spelled-out or content name; private
+declaration	DLMF.Confluent.kummerU_gauss_aux	DLMF.Confluent.integrableOn_kummerUGaussKernel_and_kummerU_eq	Spelled-out or content name
+declaration	DLMF.Confluent.kummerU_shift_nat_aux	DLMF.Confluent.kummerU_shift_nat_kummer_transform	Spelled-out or content name
+declaration	DLMF.Statistical.norm_betaAuxF_le_pochhammer	DLMF.Statistical.norm_betaEndpointAuxiliaryF_le_pochhammer	Spelled-out or content name
+declaration	DLMF.Confluent.BetaUniformEndpoint.norm_betaAuxF_zero_le	DLMF.Confluent.BetaUniformEndpoint.norm_betaEndpointAuxiliaryF_zero_le	Spelled-out or content name
+declaration	DLMF.Statistical.betaAuxF	DLMF.Statistical.betaEndpointAuxiliaryF	Spelled-out or content name
+declaration	DLMF.Statistical.integrableOn_betaAux_integrand	DLMF.Statistical.integrableOn_betaEndpointAuxiliary_integrand	Spelled-out or content name
+declaration	DLMF.Statistical.betaAux_integral_parts	DLMF.Statistical.betaEndpointAuxiliary_integral_parts	Spelled-out or content name
+declaration	DLMF.Statistical.betaAuxF_recurrence	DLMF.Statistical.betaEndpointAuxiliaryF_recurrence	Spelled-out or content name
+declaration	DLMF.Statistical.betaAux_integral_zero	DLMF.Statistical.betaEndpointAuxiliary_integral_zero	Spelled-out or content name
+declaration	DLMF.Statistical.betaAuxF_initial	DLMF.Statistical.betaEndpointAuxiliaryF_initial	Spelled-out or content name
+declaration	DLMF.Confluent.IncompleteBetaUniform.betaAuxF_eq_shiftedMoment	DLMF.Confluent.IncompleteBetaUniform.betaEndpointAuxiliaryF_eq_shiftedMoment	Spelled-out or content name
+declaration	DLMF.Confluent.IncompleteBetaUniform.norm_betaAuxF	DLMF.Confluent.IncompleteBetaUniform.norm_betaEndpointAuxiliaryF	Spelled-out or content name
+declaration	DLMF.Confluent.IncompleteBetaUniform.norm_betaAuxF_le	DLMF.Confluent.IncompleteBetaUniform.norm_betaEndpointAuxiliaryF_le	Spelled-out or content name
+declaration	DLMF.Confluent.GeneralizedTrigSphericalSeries.genTrigAux_laplace	DLMF.Confluent.GeneralizedTrigSphericalSeries.generalizedSinIntegralAuxiliary_laplace	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxF_laplace_integral	DLMF.Confluent.generalizedSinIntegralAuxiliaryF_laplace_integral	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxG_laplace_integral	DLMF.Confluent.generalizedSinIntegralAuxiliaryG_laplace_integral	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAux_eq_pieces	DLMF.Confluent.generalizedSinIntegralAuxiliary_eq_pieces	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxF_sector_asymptotic	DLMF.Confluent.generalizedSinIntegralAuxiliaryF_sector_asymptotic	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxG_sector_asymptotic	DLMF.Confluent.generalizedSinIntegralAuxiliaryG_sector_asymptotic	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxF	DLMF.Confluent.generalizedSinIntegralAuxiliaryF	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxG	DLMF.Confluent.generalizedSinIntegralAuxiliaryG	Spelled-out or content name
+declaration	DLMF.Confluent.genSinIntTail_aux	DLMF.Confluent.genSinIntTail_eq_auxiliary	Spelled-out or content name
+declaration	DLMF.Confluent.genCosIntTail_aux	DLMF.Confluent.genCosIntTail_eq_auxiliary	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxF_oscillatory_integral	DLMF.Confluent.generalizedSinIntegralAuxiliaryF_oscillatory_integral	Spelled-out or content name
+declaration	DLMF.Confluent.genTrigAuxG_oscillatory_integral	DLMF.Confluent.generalizedSinIntegralAuxiliaryG_oscillatory_integral	Spelled-out or content name
+declaration	DLMF.Confluent.exists_auxiliary_exponents_for_product_integral	DLMF.Confluent.exists_exponents_lt_one_of_one_lt_add	Spelled-out or content name; private
+declaration	DLMF.CoalescingSaddles.cuspoidIntegral_three_z_atBot_aux	DLMF.CoalescingSaddles.cuspoidIntegral_three_zAxis_atBot_isLittleO	Spelled-out or content name
+declaration	DLMF.CoalescingSaddles.cuspoidIntegral_three_x_atBot_aux	DLMF.CoalescingSaddles.cuspoidIntegral_three_xAxis_atBot_isLittleO	Spelled-out or content name
+declaration	DLMF.CoalescingSaddles.cuspoidIntegral_three_y_atTop_aux	DLMF.CoalescingSaddles.cuspoidIntegral_three_yAxis_atTop_isLittleO	Spelled-out or content name
+declaration	DLMF.Mathieu.inceC_spec_aux	DLMF.Mathieu.inceC_characterization	Spelled-out or content name
+declaration	DLMF.Mathieu.inceS_spec_aux	DLMF.Mathieu.inceS_characterization	Spelled-out or content name
+declaration	DLMF.Painleve.bilinear_step_aux₁	DLMF.Painleve.bilinear_step_first_identity	Spelled-out or content name
+declaration	DLMF.Painleve.bilinear_step_aux₂	DLMF.Painleve.bilinear_step_second_identity	Spelled-out or content name
+declaration	DLMF.Painleve.bilinear_nonvanish_aux	DLMF.Painleve.two_mul_add_one_eq_zero_of_bilinear	Spelled-out or content name
+declaration	DLMF.Coulomb.tricomi_limit_aux	DLMF.Coulomb.tendsto_zero_and_digamma_sub_log_of_tendsto_mul	Spelled-out or content name; private
+declaration	DLMF.Coulomb.tendsto_coulombC_zero_atBot_aux	DLMF.Coulomb.tendsto_inv_coulombC_zero_atBot	Spelled-out or content name; private
+declaration	DLMF.Confluent.coulomb_wronskian_aux	DLMF.Confluent.exists_hasDerivAt_coulombHPlus_wronskian	Spelled-out or content name
+declaration	DLMF.Confluent.coulomb_wronskian_real_aux	DLMF.Confluent.exists_hasDerivAt_coulomb_wronskian_real	Spelled-out or content name
+declaration	DLMF.Coulomb.hasSum_log_aux	DLMF.Coulomb.hasSum_kummerU_log_series_scaled	Spelled-out or content name; private
+declaration	DLMF.Coulomb.hasSum_log_recipGamma_aux	DLMF.Coulomb.hasSum_kummerU_log_recipGamma_series_scaled	Spelled-out or content name; private
+declaration	DLMF.Coulomb.besselShiftConv_aux	DLMF.Coulomb.besselShiftConv_mul_index_eq	Spelled-out or content name; private
+declaration	DLMF.Coulomb.alphaConv_aux	DLMF.Coulomb.alphaConv_index_cancel	Spelled-out or content name; private
+declaration	DLMF.OrthogonalPolynomials.qHahn_difference_equation_aux	DLMF.OrthogonalPolynomials.qHahn_difference_equation_terminating	Spelled-out or content name; private
+declaration	Complex.hasSum_laurent_of_hasAsymptoticPowerSeries_aux	Complex.hasSum_laurent_of_hasAsymptoticPowerSeries_of_lt_norm	Spelled-out or content name
+declaration	Complex.iteratedDeriv_succ_lagrange_aux	Complex.iteratedDeriv_succ_lagrange_coefficient_identity	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderLiouvilleGreen.pcfH_eq	DLMF.Confluent.CylinderLiouvilleGreen.parabolicCylinderH_eq	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWOdd	DLMF.Confluent.parabolicCylinderWOdd	Spelled-out or content name
+declaration	DLMF.Confluent.pcfW	DLMF.Confluent.parabolicCylinderW	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWK	DLMF.Confluent.parabolicCylinderWK	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWRho	DLMF.Confluent.parabolicCylinderWRho	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWS	DLMF.Confluent.parabolicCylinderWS	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWF	DLMF.Confluent.parabolicCylinderWF	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWG	DLMF.Confluent.parabolicCylinderWG	Spelled-out or content name
+declaration	DLMF.Confluent.pcfWPsi	DLMF.Confluent.parabolicCylinderWPsi	Spelled-out or content name
+declaration	DLMF.Confluent.pcfPhi	DLMF.Confluent.parabolicCylinderPhi	Spelled-out or content name
+declaration	DLMF.Confluent.pcfXi	DLMF.Confluent.parabolicCylinderXi	Spelled-out or content name
+declaration	DLMF.Confluent.pcfEta	DLMF.Confluent.parabolicCylinderEta	Spelled-out or content name
+declaration	DLMF.Confluent.pcfH	DLMF.Confluent.parabolicCylinderH	Spelled-out or content name
+declaration	DLMF.Confluent.pcfChi	DLMF.Confluent.parabolicCylinderChi	Spelled-out or content name
+declaration	DLMF.Confluent.pcfTau	DLMF.Confluent.parabolicCylinderTau	Spelled-out or content name
+declaration	DLMF.Confluent.pcfZeta	DLMF.Confluent.parabolicCylinderZeta	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralZeros.auxF_ofReal	DLMF.Confluent.ExpIntegralZeros.sinIntegralAuxiliaryF_ofReal	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralTransforms.auxF_ofReal	DLMF.Confluent.ExpIntegralTransforms.sinIntegralAuxiliaryF_ofReal	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_two_mul_add_one	DLMF.SphericalHarmonics.two_mul_add_one_mul_legendrePolynomialP	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_kernel_hasSum	DLMF.SphericalHarmonics.hasSum_two_mul_add_one_mul_legendrePolynomialP_mul_pow	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_coeff_eq_zero	DLMF.SphericalHarmonics.eq_zero_of_forall_hasSum_pow_mul_eq_zero	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_contDiff	DLMF.SphericalHarmonics.contDiff_mvPolynomial_eval_euclidean	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_hasFDerivAt	DLMF.SphericalHarmonics.hasFDerivAt_mvPolynomial_eval_euclidean	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_fderiv_single	DLMF.SphericalHarmonics.fderiv_mvPolynomial_eval_euclidean_single	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_laplacian_eval	DLMF.SphericalHarmonics.laplacian_mvPolynomial_eval_euclidean	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_harmonicOnNhd	DLMF.SphericalHarmonics.harmonicOnNhd_mvPolynomial_eval_euclidean	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_poisson	DLMF.SphericalHarmonics.ballPoissonIntegral_eq_of_harmonicOnNhd	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_inner	DLMF.SphericalHarmonics.sum_mul_eq_inner	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_area	DLMF.SphericalHarmonics.toSphere_real_univ_fin_three	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_abs_dot_le	DLMF.SphericalHarmonics.abs_sum_mul_le_one_of_mem_sphere	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_kernel_eq	DLMF.SphericalHarmonics.one_sub_sq_div_rpow_eq_mul_ballPoissonKernel	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_coeff_eq_ite	DLMF.SphericalHarmonics.eq_ite_of_forall_hasSum_pow_mul	Spelled-out or content name; private
+declaration	DLMF.SphericalHarmonics.zonal_reproduce	DLMF.SphericalHarmonics.two_mul_add_one_mul_integral_legendrePolynomialP_mul_eval	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_natDegree_legendre	DLMF.SphericalHarmonics.natDegree_map_legendrePolynomial	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_legendre_induction	DLMF.SphericalHarmonics.induction_on_legendrePolynomial	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_exists_poly_near	DLMF.SphericalHarmonics.exists_polynomial_norm_sub_le	Spelled-out or content name; private
+declaration	DLMF.SphericalHarmonics.zonal_eq_zero_of_norm_le	DLMF.SphericalHarmonics.eq_zero_of_forall_norm_le_mul	Spelled-out or content name; private
+declaration	DLMF.SphericalHarmonics.zonal_funk_hecke	DLMF.SphericalHarmonics.integral_comp_dot_mul_eval_harmonic	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_eq_zero_of_integral	DLMF.SphericalHarmonics.eq_zero_of_integral_toSphere_eq_zero	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_legendre_real	DLMF.SphericalHarmonics.legendrePolynomialP_ofReal_eq_eval_legendrePolynomial	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_legendre_sq	DLMF.SphericalHarmonics.integral_eval_legendrePolynomial_mul_self	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_funk_hecke_real	DLMF.SphericalHarmonics.integral_comp_dot_mul_eval_harmonic_real	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_legendreR_zero	DLMF.SphericalHarmonics.eval_legendrePolynomial_zero	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_addition_sphere	DLMF.SphericalHarmonics.addition_theorem_of_mem_sphere	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_mem_sphere	DLMF.SphericalHarmonics.toLp_mem_sphere_of_sum_sq_eq_one	Spelled-out or content name
+declaration	DLMF.SphericalHarmonics.zonal_spherical_addition	DLMF.SphericalHarmonics.addition_theorem	Spelled-out or content name
+declaration	DLMF.Legendre.legendrePolyR	DLMF.Legendre.legendrePolynomial	Spelled-out or content name
+declaration	DLMF.Legendre.legendrePolyR_def	DLMF.Legendre.legendrePolynomial_def	Spelled-out or content name
+declaration	DLMF.Legendre.FerrersTriple.natDegree_legendrePolyR_le	DLMF.Legendre.FerrersTriple.natDegree_legendrePolynomial_le	Spelled-out or content name
+declaration	DLMF.WignerSymbols.Gaunt.natDegree_legendrePolyR_le'	DLMF.WignerSymbols.Gaunt.natDegree_legendrePolynomial_le'	Spelled-out or content name; private
+declaration	DLMF.WignerSymbols.Gaunt.legendrePolyR_coeff_ne_zero	DLMF.WignerSymbols.Gaunt.coeff_legendrePolynomial_self_ne_zero	Spelled-out or content name; private
+declaration	DLMF.BernoulliEuler.bernBasic_exp_ne_one_of_norm_lt	DLMF.BernoulliEuler.exp_ne_one_of_norm_lt_two_mul_pi	Spelled-out or content name; private
+declaration	DLMF.BernoulliEuler.bernBasic_bernoulli_values_zero_to_nine	DLMF.BernoulliEuler.bernoulli_values_zero_to_nine	Spelled-out or content name; private
+declaration	DLMF.Elementary.trigBasic_tendsto_norm_mul_inv_atTop_iff	DLMF.Elementary.tendsto_norm_mul_inv_nhdsNE_atTop_iff	Spelled-out or content name; private
+declaration	DLMF.Elementary.hyperBasic_add_sqrt_mul_sqrt_mem_slitPlane	DLMF.Elementary.add_sqrt_sub_one_mul_sqrt_add_one_mem_slitPlane	Spelled-out or content name; private
+declaration	DLMF.Elementary.hyperBasic_not_analyticAt_of_rightInverse_deriv_zero	DLMF.Elementary.not_analyticAt_of_leftInverse_of_deriv_eq_zero	Spelled-out or content name; private
+declaration	DLMF.Elementary.arcsinh_analytic	DLMF.Elementary.analyticOnNhd_arcsinh	Spelled-out or content name
+declaration	DLMF.Elementary.arccosh_analytic	DLMF.Elementary.analyticOnNhd_arccosh	Spelled-out or content name
+declaration	DLMF.Elementary.arctanh_analytic	DLMF.Elementary.analyticOnNhd_arctanh	Spelled-out or content name
+declaration	DLMF.Elementary.arccsch_analytic	DLMF.Elementary.analyticOnNhd_arccsch	Spelled-out or content name
+declaration	DLMF.Elementary.arcsech_analytic	DLMF.Elementary.analyticOnNhd_arcsech	Spelled-out or content name
+declaration	DLMF.Elementary.arccoth_analytic	DLMF.Elementary.analyticOnNhd_arccoth	Spelled-out or content name
+declaration	DLMF.QHypergeometric.qShiftBasic_zpow_natCast_sub_mul_pow	DLMF.QHypergeometric.zpow_natCast_sub_natCast_mul_pow	Spelled-out or content name; private
+declaration	DLMF.QHypergeometric.qShiftBasic_root_product	DLMF.QHypergeometric.prod_range_one_sub_pow_mul_of_isPrimitiveRoot	Spelled-out or content name; private
+declaration	DLMF.QHypergeometric.qShiftBasic_prod_roots	DLMF.QHypergeometric.prod_range_qPochhammer_pow_mul_of_isPrimitiveRoot	Spelled-out or content name; private
+declaration	DLMF.QHypergeometric.qPochhammer_order_hasProd	DLMF.QHypergeometric.hasProd_qPochhammerOrder	Spelled-out or content name
+declaration	DLMF.QHypergeometric.qPochhammer_vwp_ratio	DLMF.QHypergeometric.qPochhammerList_veryWellPoised_ratio	Spelled-out or content name
+declaration	DLMF.Bailey.watson_alg8	DLMF.Bailey.watsonR8_field_identity	Spelled-out or content name; private
+declaration	DLMF.Bailey.watson_alg4	DLMF.Bailey.watsonR4_field_identity	Spelled-out or content name; private
+declaration	DLMF.Airy.hasDerivAt_reg0F1_cube	DLMF.Airy.hasDerivAt_regularizedHGFun_empty_singleton_cube_div_nine	Spelled-out or content name
+declaration	DLMF.Airy.reg0F1_contiguous_of_eq	DLMF.Airy.regularizedHGFun_empty_singleton_eq_mul_add_mul	Spelled-out or content name
+declaration	DLMF.Airy.reg0F1_zero	DLMF.Airy.regularizedHGFun_empty_singleton_zero	Spelled-out or content name
+declaration	DLMF.Airy.reg0F1_root_unity_mul_cube	DLMF.Airy.regularizedHGFun_empty_singleton_mul_cube_of_pow_three_eq_one	Spelled-out or content name; private
+declaration	DLMF.Airy.reg0F1_conj_cube_div_nine	DLMF.Airy.regularizedHGFun_empty_singleton_conj_cube_div_nine	Spelled-out or content name; private
+declaration	DLMF.Spheroidal.cf_equation_of_minimal	DLMF.Spheroidal.exists_continuedFraction_equation_of_minimal	Spelled-out or content name
+declaration	DLMF.Spheroidal.spheroidal_cf_of_eigenvalue_legendre	DLMF.Spheroidal.exists_continuedFraction_equation_of_eigenvalue_legendre	Spelled-out or content name
+declaration	DLMF.Spheroidal.spheroidal_cf_of_eigenvalue_power	DLMF.Spheroidal.exists_continuedFraction_equation_of_eigenvalue_power	Spelled-out or content name
+declaration	DLMF.Spheroidal.spheroidal_cf_of_eigenvalue	DLMF.Spheroidal.exists_continuedFraction_equation_of_eigenvalue	Spelled-out or content name
+declaration	DLMF.Spheroidal.spheroidal_eigenvalue_of_cf	DLMF.Spheroidal.exists_eq_spheroidalEigenvalue_of_continuedFraction_equation	Spelled-out or content name
+declaration	DLMF.NumberTheory.divisorCountK	DLMF.NumberTheory.piltzDivisorCount	Spelled-out or content name
+declaration	DLMF.NumberTheory.divisorCountK_two	DLMF.NumberTheory.piltzDivisorCount_two	Spelled-out or content name
+declaration	DLMF.NumberTheory.LSeriesHasSum_divisorCountK	DLMF.NumberTheory.LSeriesHasSum_piltzDivisorCount	Spelled-out or content name
+declaration	DLMF.NumberTheory.divisorCountK_eq_zeta_pow	DLMF.NumberTheory.piltzDivisorCount_eq_zeta_pow	Spelled-out or content name
+declaration	DLMF.NumberTheory.isMultiplicativeFn_divisorCountK	DLMF.NumberTheory.isMultiplicativeFn_piltzDivisorCount	Spelled-out or content name
+declaration	DLMF.Combinatorics.residueSetPM	DLMF.Combinatorics.plusMinusResidueSet	Spelled-out or content name
+declaration	DLMF.Combinatorics.mem_residueSetPM	DLMF.Combinatorics.mem_plusMinusResidueSet	Spelled-out or content name
+declaration	DLMF.Combinatorics.mem_residueSetPM_five	DLMF.Combinatorics.mem_plusMinusResidueSet_five	Spelled-out or content name; private
+declaration	DLMF.Combinatorics.mem_residueSetPM_one_six	DLMF.Combinatorics.mem_plusMinusResidueSet_one_six	Spelled-out or content name; private
+declaration	DLMF.Combinatorics.hasProd_residueSetPM_one_six	DLMF.Combinatorics.hasProd_plusMinusResidueSet_one_six	Spelled-out or content name; private
+declaration	DLMF.Combinatorics.setGeTwo	DLMF.Combinatorics.atLeastTwoSet	Spelled-out or content name
+declaration	DLMF.Combinatorics.mem_setGeTwo	DLMF.Combinatorics.mem_atLeastTwoSet	Spelled-out or content name
+declaration	DLMF.Heun.rootsIn_def	DLMF.Heun.rootCountIoo_def	Spelled-out or content name
+declaration	DLMF.Heun.rootsIn_prod_stieltjes	DLMF.Heun.rootCountIoo_prod_stieltjes	Spelled-out or content name; private
+declaration	DLMF.Airy.AiSquare.aiDeriv_le	DLMF.Airy.AiSquare.abs_airyAiDeriv_le_mul_exp	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.decay_of_le	DLMF.Airy.AiSquare.expDecay_of_abs_le	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.decay_ai	DLMF.Airy.AiSquare.expDecay_airyAi	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.decay_aiDeriv	DLMF.Airy.AiSquare.expDecay_airyAiDeriv	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.decay_mul_ai	DLMF.Airy.AiSquare.expDecay_mul_airyAi	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.decay_ai_add	DLMF.Airy.AiSquare.expDecay_airyAi_add_mul_airyAiDeriv	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.hasDerivAt_integral	DLMF.Airy.AiSquare.hasDerivAt_integral_comp_mul_add_sq	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.continuous_ai	DLMF.Airy.AiSquare.continuous_airyAi	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.continuous_aiDeriv	DLMF.Airy.AiSquare.continuous_airyAiDeriv	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.integrable_ibp	DLMF.Airy.AiSquare.integrableOn_integrationByParts_integrand	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.hasDerivAt_F2'	DLMF.Airy.AiSquare.hasDerivAt_sq_scale_mul_tailIntegralMul	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.decomp_gen	DLMF.Airy.AiSquare.eq_wronskian3_combination_of_isAiryProductSolution	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.mellin_half	DLMF.Airy.AiSquare.integral_rpow_neg_half_mul_airyAi	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.tailIntegral_zero_eq	DLMF.Airy.AiSquare.tailIntegral_zero_eq_integral	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.tendsto_ai_sq	DLMF.Airy.AiSquare.tendsto_rpow_half_mul_airyAi_sq	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.tendsto_ai_bi	DLMF.Airy.AiSquare.tendsto_rpow_half_mul_airyAi_mul_airyBi	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.tailIntegral_eq_half	DLMF.Airy.AiSquare.tailIntegral_eq_integral_rpow_neg_half	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.ai_bounded	DLMF.Airy.AiSquare.exists_abs_airyAi_le_of_nonneg	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.integrableOn_mellin	DLMF.Airy.AiSquare.integrableOn_cpow_mul_airyAi_sq	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.integrableOn_half	DLMF.Airy.AiSquare.integrableOn_rpow_neg_half_mul_airyAi	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.mellin_pt	DLMF.Airy.AiSquare.cpow_mul_airyAi_sq_eq_integral_mellinKernel	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.realKernel_shift	DLMF.Airy.AiSquare.realKernel_eq_indicator	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.realKernel_integral	DLMF.Airy.AiSquare.integral_realKernel	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.mellinKernel_measurable	DLMF.Airy.AiSquare.measurable_mellinKernel	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.scaled_mellin	DLMF.Airy.AiSquare.integral_cpow_mul_airyAi_scale_mul	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_nonint_add_one	DLMF.Legendre.add_one_ne_intCast_of_forall_ne_intCast	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_exp_add_one_mul_pi_I	DLMF.Legendre.exp_add_one_mul_pi_mul_I	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_Gamma_three_halves	DLMF.Legendre.Gamma_three_halves_eq_sqrt_pi_div_two	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_reflection_even	DLMF.Legendre.pi_mul_inv_Gamma_mul_inv_Gamma_eq_cos	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_reflection_odd	DLMF.Legendre.pi_mul_inv_Gamma_mul_inv_Gamma_eq_neg_sin	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_duplication	DLMF.Legendre.Gamma_add_one_eq_duplication	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_recip_duplication	DLMF.Legendre.inv_Gamma_add_one_eq_duplication	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_Gamma_ratio	DLMF.Legendre.Gamma_div_Gamma_eq_duplication	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_Gamma_plus	DLMF.Legendre.Gamma_add_add_one_eq_duplication	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_Gamma_minus	DLMF.Legendre.Gamma_sub_add_one_eq_duplication	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_recip_Gamma_sub	DLMF.Legendre.inv_Gamma_sub_eq_duplication	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_reflections	DLMF.Legendre.pi_mul_inv_Gamma_mul_inv_Gamma_reflections	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_sin_two_mul_half	DLMF.Legendre.sin_mul_pi_eq_two_mul_sin_mul_cos_half	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_cos_two_mul_half	DLMF.Legendre.cos_mul_pi_eq_two_mul_cos_half_sq_sub_one	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_sin_sub_nat_mul_pi	DLMF.Legendre.sin_sub_nat_mul_pi	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_cos_sub_nat_mul_pi	DLMF.Legendre.cos_sub_nat_mul_pi	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_near_one_bounds	DLMF.Legendre.norm_one_sub_div_two_lt_one_and_bounds	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_two_cpow_exp	DLMF.Legendre.two_cpow_eq_exp_log_two_mul	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_two_eq_exp	DLMF.Legendre.two_eq_exp_log_two	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_eq_of_continuous_off_countable	DLMF.Legendre.apply_eq_of_continuous_of_eq_off_countable	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_eq_of_continuous_nonint	DLMF.Legendre.apply_eq_of_continuous_of_eq_off_intCast	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_sq_sub_one_ne_zero	DLMF.Legendre.sq_sub_one_ne_zero_of_sub_one_mem_slitPlane	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_eq_of_continuousAt_off_countable	DLMF.Legendre.apply_eq_of_continuousAt_of_eventually_eq_off_countable	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_disk_facts	DLMF.Legendre.mem_slitPlane_and_cutPlane_of_mem_ball	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_log_sub_one_side	DLMF.Legendre.log_sub_one_eq_log_one_sub_add_mul_pi_I	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_cos_sub_sin_side	DLMF.Legendre.exp_mul_cos_mul_pi_sub_mul_I_mul_sin_mul_pi	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_cos_sub_sin_exp	DLMF.Legendre.cos_sub_mul_I_mul_sin_eq_exp	Spelled-out or content name
+declaration	DLMF.Legendre.legendre_pi_three_halves	DLMF.Legendre.pi_cpow_three_halves	Spelled-out or content name
+declaration	DLMF.Confluent.faddeevaW_entire	DLMF.Confluent.differentiable_faddeevaW	Spelled-out or content name
+declaration	DLMF.Confluent.dawsonF_entire	DLMF.Confluent.differentiable_dawsonF	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelC_entire	DLMF.Confluent.differentiable_fresnelC	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelS_entire	DLMF.Confluent.differentiable_fresnelS	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelTail_entire	DLMF.Confluent.differentiable_fresnelTail	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelAuxiliaryFComplex_entire	DLMF.Confluent.differentiable_fresnelAuxiliaryFComplex	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelAuxiliaryGComplex_entire	DLMF.Confluent.differentiable_fresnelAuxiliaryGComplex	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelC_hasSum	DLMF.Confluent.hasSum_fresnelC	Spelled-out or content name
+declaration	DLMF.Confluent.fresnelS_hasSum	DLMF.Confluent.hasSum_fresnelS	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_erf_complex	DLMF.Confluent.hasDerivAt_erf	Spelled-out or content name
+declaration	DLMF.Confluent.differentiable_erf_complex	DLMF.Confluent.differentiable_erf	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_fresnelC_complex	DLMF.Confluent.hasDerivAt_fresnelC	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_fresnelS_complex	DLMF.Confluent.hasDerivAt_fresnelS	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_dawsonF_complex	DLMF.Confluent.hasDerivAt_dawsonF	Spelled-out or content name
+declaration	DLMF.Confluent.hasSum_erf_complex	DLMF.Confluent.hasSum_erf	Spelled-out or content name
+declaration	DLMF.Confluent.voigt_fourier_laplace_complex	DLMF.Confluent.voigtU_add_I_mul_voigtV_eq_integral	Spelled-out or content name
+declaration	DLMF.Confluent.hasSum_Ein_complex	DLMF.Confluent.hasSum_expIntegralEin	Spelled-out or content name
+declaration	DLMF.Confluent.hasSum_Si_complex	DLMF.Confluent.hasSum_sinIntegral	Spelled-out or content name
+declaration	DLMF.Confluent.hasSum_Cin_complex	DLMF.Confluent.hasSum_cosIntegralCin	Spelled-out or content name
+declaration	DLMF.Confluent.sinIntegral_odd	DLMF.Confluent.sinIntegral_neg	Spelled-out or content name
+declaration	DLMF.Confluent.cosIntegralCin_even	DLMF.Confluent.cosIntegralCin_neg	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_sinIntegral_complex	DLMF.Confluent.hasDerivAt_sinIntegral	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_cosIntegralCin_complex	DLMF.Confluent.hasDerivAt_cosIntegralCin	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_cosIntegral_complex	DLMF.Confluent.hasDerivAt_cosIntegral	Spelled-out or content name
+declaration	DLMF.Confluent.hasDerivAt_expIntegralEin_complex	DLMF.Confluent.hasDerivAt_expIntegralEin	Spelled-out or content name
+declaration	DLMF.Confluent.hasSum_Ci_complex	DLMF.Confluent.hasSum_cosIntegral_sub_log	Spelled-out or content name
+declaration	DLMF.Confluent.expIntE1_eq_Ein_complex	DLMF.Confluent.expIntegralE_one_eq_expIntegralEin_sub_log	Spelled-out or content name
+declaration	DLMF.Struve.angerJ_hasDerivAt_arg	DLMF.Struve.hasDerivAt_angerJ	Spelled-out or content name
+declaration	DLMF.Struve.angerJ_hasDerivAt_order	DLMF.Struve.hasDerivAt_angerJ_order	Spelled-out or content name
+declaration	DLMF.Struve.angerJ_entire	DLMF.Struve.differentiable_angerJ	Spelled-out or content name
+declaration	DLMF.Struve.angerJ_entire_order	DLMF.Struve.differentiable_angerJ_order	Spelled-out or content name
+declaration	DLMF.Struve.weberE_entire	DLMF.Struve.differentiable_weberE	Spelled-out or content name
+declaration	DLMF.Struve.weberE_entire_order	DLMF.Struve.differentiable_weberE_order	Spelled-out or content name
+declaration	DLMF.Elementary.lambertW_principal_analytic	DLMF.Elementary.analyticOnNhd_lambertW_zero	Spelled-out or content name
+declaration	DLMF.Elementary.Trigonometric.inverse_gudermannian_integral	DLMF.Elementary.Trigonometric.inverseGudermannian_eq_of_hasDerivAt	Spelled-out or content name; private
+declaration	DLMF.Elementary.Trigonometric.inverse_gudermannian_arsinh	DLMF.Elementary.Trigonometric.inverseGudermannian_eq_arsinh_tan	Spelled-out or content name; private
+declaration	DLMF.Elementary.inverse_gudermannian_elementary	DLMF.Elementary.inverseGudermannian_elementary	Spelled-out or content name
+declaration	DLMF.Elementary.inverse_gudermannian_reciprocal	DLMF.Elementary.inverseGudermannian_reciprocal	Spelled-out or content name
+declaration	DLMF.Elementary.inverse_gudermannian_nonneg_cosh	DLMF.Elementary.inverseGudermannian_eq_arcosh_inv_cos	Spelled-out or content name
+declaration	DLMF.Elementary.hasDerivAt_inverse_gudermannian	DLMF.Elementary.hasDerivAt_inverseGudermannian	Spelled-out or content name
+declaration	DLMF.Hypergeometric.generalizedHypergeometric_hasSum_disk	DLMF.Hypergeometric.hasSum_generalizedHypergeometric_of_norm_lt_one	Spelled-out or content name
+declaration	DLMF.Hypergeometric.regularizedGeneralizedHypergeometric_terminating_analytic	DLMF.Hypergeometric.analyticOnNhd_regularizedHGFun_of_isTerminating	Spelled-out or content name
+declaration	DLMF.Hypergeometric.generalizedHypergeometric_entire	DLMF.Hypergeometric.analyticOnNhd_generalizedHypergeometric	Spelled-out or content name
+declaration	DLMF.Hypergeometric.generalizedHypergeometric_hasSum_entire	DLMF.Hypergeometric.hasSum_generalizedHypergeometric	Spelled-out or content name
+declaration	DLMF.Hypergeometric.generalizedHypergeometric_terminating_entire	DLMF.Hypergeometric.exists_polynomial_generalizedHypergeometric_eq_eval	Spelled-out or content name
+declaration	DLMF.Hypergeometric.regularizedGeneralizedHypergeometric_parameter_entire	DLMF.Hypergeometric.differentiable_regularizedGeneralizedHypergeometric_parameter	Spelled-out or content name
+declaration	DLMF.Hypergeometric.generalizedContinued_parameter_entire	DLMF.Hypergeometric.differentiable_generalizedContinued_parameter	Spelled-out or content name
+declaration	DLMF.QHypergeometric.qPhi_analytic_entire	DLMF.QHypergeometric.analyticOnNhd_qPhi	Spelled-out or content name
+declaration	DLMF.BernoulliEuler.EulerNumberSeries.moments_identity	DLMF.BernoulliEuler.EulerNumberSeries.eulerNumber_add_four_mul_tsum_eq_tsum_div_cosh	Spelled-out or content name; private
+declaration	DLMF.Polylog.polylogSeries_one_eq_zeta	DLMF.Polylog.polylogSeries_apply_one	Spelled-out or content name
+declaration	DLMF.Hypergeometric.re_c_pos_of	DLMF.Hypergeometric.re_pos_of_re_pos_of_re_sub_pos	Spelled-out or content name
+declaration	DLMF.Hypergeometric.shiftC_eq_zero_of	DLMF.Hypergeometric.shiftC_eq_zero_of_one_add_shiftB_le_re_sub	Spelled-out or content name
+declaration	DLMF.Hypergeometric.shiftMeasure_b_step	DLMF.Hypergeometric.shiftMeasure_add_one_lt_of_shiftB_pos	Spelled-out or content name
+declaration	DLMF.Hypergeometric.ordinaryHypergeometricSeries_radius_ge_one	DLMF.Hypergeometric.one_le_radius_ordinaryHypergeometricSeries	Spelled-out or content name
+declaration	DLMF.Hypergeometric.ordinaryHypergeometric_summable_of_mem_sphere	DLMF.Hypergeometric.summable_gaussHypergeometricCoeff_mul_pow_of_norm_eq_one	Spelled-out or content name
+declaration	DLMF.Airy.generalizedAiryA_entire	DLMF.Airy.differentiable_generalizedAiryA	Spelled-out or content name
+declaration	DLMF.Airy.generalizedAiryB_entire	DLMF.Airy.differentiable_generalizedAiryB	Spelled-out or content name
+declaration	DLMF.Airy.scorerGi_entire	DLMF.Airy.differentiable_scorerGi	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_entire_degree	DLMF.Legendre.differentiable_associatedP_degree	Spelled-out or content name
+declaration	DLMF.Legendre.associatedP_entire_order	DLMF.Legendre.differentiable_associatedP_order	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_entire_degree	DLMF.Legendre.differentiable_olverQ_degree	Spelled-out or content name
+declaration	DLMF.Legendre.olverQ_entire_order	DLMF.Legendre.differentiable_olverQ_order	Spelled-out or content name
+declaration	DLMF.Bessel.TransitionScale.scaledAiryAi_entire	DLMF.Bessel.TransitionScale.analyticOnNhd_scaledAiryAi	Spelled-out or content name
+declaration	DLMF.Struve.struveH_nat_entire	DLMF.Struve.differentiable_struveH_natCast	Spelled-out or content name
+declaration	DLMF.Struve.struveL_nat_entire	DLMF.Struve.differentiable_struveL_natCast	Spelled-out or content name
+declaration	DLMF.Confluent.parabolicCylinderU_entire	DLMF.Confluent.differentiable_parabolicCylinderU	Spelled-out or content name
+declaration	DLMF.Confluent.parabolicCylinderU_entire_order	DLMF.Confluent.differentiable_parabolicCylinderU_order	Spelled-out or content name
+declaration	DLMF.Confluent.parabolicCylinderV_entire	DLMF.Confluent.differentiable_parabolicCylinderV	Spelled-out or content name
+declaration	DLMF.Confluent.parabolicCylinderV_entire_order	DLMF.Confluent.differentiable_parabolicCylinderV_order	Spelled-out or content name
+declaration	DLMF.Confluent.genExpIntEOnLog_parameter_entire	DLMF.Confluent.differentiable_genExpIntEOnLog_parameter	Spelled-out or content name
+declaration	DLMF.Confluent.genSinIntTail_parameter_entire	DLMF.Confluent.differentiable_genSinIntTailOnLog_parameter	Spelled-out or content name
+declaration	DLMF.Confluent.genCosIntTail_parameter_entire	DLMF.Confluent.differentiable_genCosIntTailOnLog_parameter	Spelled-out or content name
+declaration	DLMF.Confluent.tricomiIncompleteGamma_joint_entire	DLMF.Confluent.differentiable_tricomiIncompleteGamma_uncurry	Spelled-out or content name
+declaration	DLMF.Confluent.upperIncompleteGamma_parameter_entire	DLMF.Confluent.differentiable_upperIncompleteGamma_parameter	Spelled-out or content name
+declaration	DLMF.Confluent.upperIncompleteGammaOnLog_parameter_entire	DLMF.Confluent.differentiable_upperIncompleteGammaOnLog_parameter	Spelled-out or content name
+declaration	DLMF.Hypergeometric.bailey_continuous_pochhammer	DLMF.Hypergeometric.continuous_pochhammer_left	Spelled-out or content name; private
+declaration	DLMF.Gamma.betaDensity_continuousOn	DLMF.Gamma.continuousOn_betaDensity	Spelled-out or content name; private
+declaration	DLMF.Confluent.chebyshevInfinite_continuousAt_second	DLMF.Confluent.continuousAt_chebyshevInfinite_second	Spelled-out or content name; private
+declaration	DLMF.Confluent.chebyshevInfinite_continuousOn	DLMF.Confluent.continuousOn_chebyshevInfinite	Spelled-out or content name; private
+declaration	DLMF.Confluent.ExponentialConvergingFactor.coefficient_degree_and_continuousOn	DLMF.Confluent.ExponentialConvergingFactor.natDegree_coefficient_le_and_continuousOn_coeff	Spelled-out or content name; private
+declaration	DLMF.Heun.continuation_value_continuousOn	DLMF.Heun.continuousOn_apply_of_isAnalyticContinuationAlong	Spelled-out or content name; private
+declaration	DLMF.Confluent.CylinderContour.laplaceIntegrand_continuousOn	DLMF.Confluent.CylinderContour.continuousOn_laplaceIntegrand	Spelled-out or content name
+declaration	DLMF.Legendre.CylinderCoordinate.lhsOuter_continuousOn	DLMF.Legendre.CylinderCoordinate.continuousOn_lhsOuter	Spelled-out or content name
+declaration	DLMF.Confluent.CylinderSquareIntegral.kernel_continuousOn	DLMF.Confluent.CylinderSquareIntegral.continuousOn_kernel	Spelled-out or content name
+declaration	DLMF.Confluent.CylinderSquareIntegral.tanh_kernel_continuous_zero	DLMF.Confluent.CylinderSquareIntegral.continuousWithinAt_tanh_mul_kernel_zero	Spelled-out or content name
+declaration	DLMF.Legendre.DegreeCoordinate.lhsRight_continuousOn	DLMF.Legendre.DegreeCoordinate.continuousOn_lhsRight	Spelled-out or content name
+declaration	DLMF.Legendre.DegreeCoordinate.rhsRight_continuousAt	DLMF.Legendre.DegreeCoordinate.continuousAt_rhsRight	Spelled-out or content name
+declaration	DLMF.Confluent.ExpIntegralZeros.ci_continuousOn	DLMF.Confluent.ExpIntegralZeros.continuousOn_cosIntegral	Spelled-out or content name
+declaration	DLMF.Hypergeometric.generalizedAsymptoticCRaw_continuousAt	DLMF.Hypergeometric.continuousAt_generalizedAsymptoticCRaw	Spelled-out or content name
+declaration	DLMF.Hypergeometric.generalizedAsymptoticEkm_continuousAt	DLMF.Hypergeometric.continuousAt_generalizedAsymptoticEkm	Spelled-out or content name
+declaration	DLMF.Confluent.GeneralizedExpIntegral.paramIntegrand_continuousOn	DLMF.Confluent.GeneralizedExpIntegral.continuousOn_paramIntegrand	Spelled-out or content name
+declaration	DLMF.Statistical.IncompleteBetaUniform.betaEta_sqrt_continuousOn	DLMF.Statistical.IncompleteBetaUniform.continuousOn_betaEta_sqrt	Spelled-out or content name
+declaration	DLMF.Statistical.IncompleteBetaUniform.betaR_continuousAt	DLMF.Statistical.IncompleteBetaUniform.continuousAt_betaR	Spelled-out or content name
+declaration	DLMF.Confluent.IncompleteGammaBounds.alzerLog_continuousOn	DLMF.Confluent.IncompleteGammaBounds.continuousOn_alzerLog	Spelled-out or content name
+declaration	DLMF.Confluent.IncompleteGammaBounds.derivGautschiSign_continuousOn	DLMF.Confluent.IncompleteGammaBounds.continuousOn_derivGautschiSign	Spelled-out or content name
+declaration	DLMF.Confluent.IncompleteGammaBounds.gautschiSign_continuousOn	DLMF.Confluent.IncompleteGammaBounds.continuousOn_gautschiSign	Spelled-out or content name
+declaration	DLMF.Confluent.IncompleteGammaFractions.stieltjesBound_continuousOn	DLMF.Confluent.IncompleteGammaFractions.continuousOn_stieltjesBound	Spelled-out or content name
+declaration	DLMF.Heun.JacobiExpansion.jacobiBasis_continuous_real	DLMF.Heun.JacobiExpansion.continuous_jacobiBasis_ofReal	Spelled-out or content name; private
+declaration	DLMF.Confluent.KummerUZeroCount.cpow_continuousWithinAt	DLMF.Confluent.KummerUZeroCount.continuousWithinAt_cpow_of_neg	Spelled-out or content name
+declaration	DLMF.Confluent.KummerUZeroCount.realU_continuousWithinAt	DLMF.Confluent.KummerUZeroCount.continuousWithinAt_kummerU_of_neg	Spelled-out or content name
+declaration	DLMF.Airy.ModulusPhase.nicholsonLaplace_continuousWithinAt_zero	DLMF.Airy.ModulusPhase.continuousWithinAt_nicholsonLaplace_zero	Spelled-out or content name; private
+declaration	DLMF.Airy.ModulusPhase.wG_continuousWithinAt_zero	DLMF.Airy.ModulusPhase.continuousWithinAt_wG_zero	Spelled-out or content name; private
+declaration	DLMF.Airy.ModulusPhase.wGFromDensity_continuousWithinAt_zero	DLMF.Airy.ModulusPhase.continuousWithinAt_wGFromDensity_zero	Spelled-out or content name; private
+declaration	DLMF.Airy.CubicProducts.productLaplaceKernel_continuousAt	DLMF.Airy.CubicProducts.continuousAt_productLaplaceKernel	Spelled-out or content name; private
+declaration	DLMF.WaveEquation.radialFlux_continuousAt	DLMF.WaveEquation.continuousAt_radialFlux	Spelled-out or content name; private
+declaration	DLMF.Confluent.whittakerBesselGenerating_joint_continuousAt	DLMF.Confluent.continuousAt_whittakerBesselGenerating_uncurry	Spelled-out or content name
+declaration	DLMF.AsymptoticApproximations.stokesC_continuous_tendsto	DLMF.AsymptoticApproximations.continuousOn_stokesC_and_tendsto_div	Spelled-out or content name
+declaration	Complex.halfPlanePoisson_continuous	Complex.continuous_halfPlanePoisson	Spelled-out or content name
+declaration	Real.conjugatePoissonIntegral_continuous	Real.continuous_conjugatePoissonIntegral	Spelled-out or content name; private
+declaration	DLMF.Airy.hasDerivAt_reg0F1_pow	DLMF.Airy.hasDerivAt_regularizedHGFun_empty_singleton_mul_pow	Spelled-out or content name
+declaration	DLMF.Airy.reg0F1_one_third_contiguous	DLMF.Airy.regularizedHGFun_empty_singleton_one_third_contiguous	Spelled-out or content name
+declaration	DLMF.Heun.rootsIn	DLMF.Heun.rootCountIoo	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.zeta_ge	DLMF.Airy.AiSquare.two_div_three_mul_le_airyZeta	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.ai_le	DLMF.Airy.AiSquare.abs_airyAi_le_exp	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.ExpDecay.ext	DLMF.Airy.AiSquare.ExpDecay.exists_nonneg_abs_le_of_continuous	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.bound	DLMF.Airy.AiSquare.exists_abs_comp_mul_add_sq_le	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.integrable	DLMF.Airy.AiSquare.integrable_comp_mul_add_sq	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.ibp	DLMF.Airy.AiSquare.integral_mul_airyAiDeriv_eq_neg_tailIntegral	Spelled-out or content name
+declaration	DLMF.Airy.AiSquare.decomp	DLMF.Airy.AiSquare.exists_eq_airyAi_airyBi_combination_of_isAiryProductSolution	Spelled-out or content name
+declaration	DLMF.Confluent.KummerUZeroCount.weightedWronskian_continuousOn	DLMF.Confluent.KummerUZeroCount.continuousOn_weightedWronskian	Conclusion first
+declaration	DLMF.Legendre.LegendreSturm.weightedWronskian_continuousOn	DLMF.Legendre.LegendreSturm.continuousOn_weightedWronskian	Conclusion first
+module	DLMF.Hypergeometric.BarnesAux	DLMF.Hypergeometric.BarnesIntegral	No Aux in file names
+module	DLMF.SphericalHarmonics.FourierBesselAux	DLMF.SphericalHarmonics.PolarAndGaussianSubordination	No Aux in file names
+declaration	DLMF.Partitions.partitionFunction	DLMF.NumberTheory.partitionFunction	Area namespace; moved to NumberTheory Basic
+declaration	DLMF.Partitions.partitionFunction_zero	DLMF.NumberTheory.partitionFunction_zero	Area namespace; moved to NumberTheory Basic
+module	DLMF.Partitions	DLMF.NumberTheory.Basic.Partitions	Top-level file without directory
+module	DLMF.Bailey	DLMF.QSeries.BaileyIdentities	Top-level re-export removed
+module	DLMF.BaileyLemma	DLMF.QSeries.BaileyLemma	Top-level re-export removed
+declaration	DLMF.Legendre.legendre_sin_add_one_mul_pi	Complex.sin_add_one_mul_pi	duplicate of Complex.sin_add_one_mul_pi
+declaration	DLMF.Legendre.legendre_recip_Gamma_reflection	Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub	duplicate of Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub
+declaration	DLMF.Legendre.legendre_sin_ne_zero	Complex.sin_mul_pi_ne_zero	duplicate of Complex.sin_mul_pi_ne_zero
+declaration	DLMF.Legendre.legendre_Gamma_one_half	Complex.Gamma_one_half_eq_sqrt	duplicate of Complex.Gamma_one_half_eq_sqrt
+declaration	DLMF.Confluent.two_mul_nat_add_two_ne_neg_nat	DLMF.Coulomb.two_mul_nat_add_two_ne_neg_nat	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasDerivAt_kummerM_two_I_mul	DLMF.Coulomb.hasDerivAt_kummerM_two_I_mul	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasDerivAt_coulombWave	DLMF.Coulomb.hasDerivAt_coulombWave	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasDerivAt_coulombWaveDeriv	DLMF.Coulomb.hasDerivAt_coulombWaveDeriv	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.deriv_deriv_coulombWave	DLMF.Coulomb.deriv_deriv_coulombWave	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombWave_eq_conj_form	DLMF.Coulomb.coulombWave_eq_conj_form	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.conj_coulombWave	DLMF.Coulomb.conj_coulombWave	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.ofReal_coulombF	DLMF.Coulomb.ofReal_coulombF	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasAsymptoticExpansion_cpow_mul_kummerU_rotSector	DLMF.Coulomb.hasAsymptoticExpansion_cpow_mul_kummerU_rotSector	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.tendsto_ofReal_mul_rotSectorAtTop	DLMF.Coulomb.tendsto_ofReal_mul_rotSectorAtTop	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasAsymptoticExpansion_ray_cpow_mul_kummerU	DLMF.Coulomb.hasAsymptoticExpansion_ray_cpow_mul_kummerU	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.two_I_ne_zero	DLMF.Coulomb.two_I_ne_zero	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasAsymptoticExpansion_coulombHPlus	DLMF.Coulomb.hasAsymptoticExpansion_coulombHPlus	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasAsymptoticExpansion_coulombHMinus	DLMF.Coulomb.hasAsymptoticExpansion_coulombHMinus	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.exp_neg_I_mul_pi_div_two	DLMF.Coulomb.exp_neg_I_mul_pi_div_two	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.log_neg_two_I_mul	DLMF.Coulomb.log_neg_two_I_mul	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.neg_two_I_mul_mem_slitPlane	DLMF.Coulomb.neg_two_I_mul_mem_slitPlane	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.two_I_mul_mem_slitPlane	DLMF.Coulomb.two_I_mul_mem_slitPlane	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombHPlus_eq	DLMF.Coulomb.coulombHPlus_eq	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombHMinus_eq_conj	DLMF.Coulomb.coulombHMinus_eq_conj	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.arg_two_I_mul	DLMF.Coulomb.arg_two_I_mul	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombHMinus_eq	DLMF.Coulomb.coulombHMinus_eq	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombF_eq_sub_div	DLMF.Coulomb.coulombF_eq_sub_div	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombF_eq_im	DLMF.Coulomb.coulombF_eq_im	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombH_eq_G_add_I_mul_F	DLMF.Coulomb.coulombH_eq_G_add_I_mul_F	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.ofReal_coulombF_eq_regularized	DLMF.Coulomb.ofReal_coulombF_eq_regularized	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasDerivAt_re_comp	DLMF.Coulomb.hasDerivAt_re_comp	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.hasDerivAt_im_comp	DLMF.Coulomb.hasDerivAt_im_comp	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulomb_wronskian_const	DLMF.Coulomb.coulomb_wronskian_const	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.exists_hasDerivAt_coulombHPlus_wronskian	DLMF.Coulomb.exists_hasDerivAt_coulombHPlus_wronskian	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.exists_hasDerivAt_coulomb_wronskian_real	DLMF.Coulomb.exists_hasDerivAt_coulomb_wronskian_real	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulomb_wronskian	DLMF.Coulomb.coulomb_wronskian	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulomb_wronskian_HPlus	DLMF.Coulomb.coulomb_wronskian_HPlus	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulomb_wronskian_HMinus	DLMF.Coulomb.coulomb_wronskian_HMinus	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.tendsto_coulombHPlus_sub_exp	DLMF.Coulomb.tendsto_coulombHPlus_sub_exp	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.tendsto_coulombF_sub_sin_and_coulombG_sub_cos	DLMF.Coulomb.tendsto_coulombF_sub_sin_and_coulombG_sub_cos	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombWave	DLMF.Coulomb.coulombWave	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombWave_def	DLMF.Coulomb.coulombWave_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombWaveDeriv	DLMF.Coulomb.coulombWaveDeriv	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombWaveDeriv_def	DLMF.Coulomb.coulombWaveDeriv_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombC	DLMF.Coulomb.coulombC	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombC_def	DLMF.Coulomb.coulombC_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombF	DLMF.Coulomb.coulombF	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombF_def	DLMF.Coulomb.coulombF_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombSigma	DLMF.Coulomb.coulombSigma	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombSigma_def	DLMF.Coulomb.coulombSigma_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombTheta	DLMF.Coulomb.coulombTheta	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombTheta_def	DLMF.Coulomb.coulombTheta_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombHPlus	DLMF.Coulomb.coulombHPlus	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombHPlus_def	DLMF.Coulomb.coulombHPlus_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombHMinus	DLMF.Coulomb.coulombHMinus	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombHMinus_def	DLMF.Coulomb.coulombHMinus_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombAPlus	DLMF.Coulomb.coulombAPlus	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombAPlus_def	DLMF.Coulomb.coulombAPlus_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombG	DLMF.Coulomb.coulombG	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Confluent.coulombG_def	DLMF.Coulomb.coulombG_def	Area namespace: Coulomb functions of DLMF §33.2 in DLMF.Coulomb
+declaration	DLMF.Hypergeometric.regularizedGaussHypergeometric_zero_of_regular	DLMF.Hypergeometric.regularizedGaussHypergeometric_zero	duplicate of DLMF.Hypergeometric.regularizedGaussHypergeometric_zero
+declaration	DLMF.Hypergeometric.regularizedGaussHypergeometricFun_zero_of_regular	DLMF.Hypergeometric.regularizedGaussHypergeometricFun_zero	Regularity hypothesis unnecessary; dropped
+declaration	DLMF.Hypergeometric.KampeDeFeriet.pochhammer_one_sub_sub_natCast	DLMF.Hypergeometric.pochhammer_reflect	duplicate of DLMF.Hypergeometric.pochhammer_reflect
+declaration	DLMF.Bessel.Gamma_add_nat_eq_mul_pochhammer	DLMF.Hypergeometric.Gamma_add_nat_eq_pochhammer_mul_Gamma'	duplicate of DLMF.Hypergeometric.Gamma_add_nat_eq_pochhammer_mul_Gamma'
+declaration	DLMF.Hypergeometric.Gamma_add_nat_eq_mul_pochhammer	DLMF.Hypergeometric.Gamma_add_nat_eq_pochhammer_mul_Gamma'	duplicate of DLMF.Hypergeometric.Gamma_add_nat_eq_pochhammer_mul_Gamma'
+declaration	DLMF.QSeries.norm_pow_lt_one	TauCeti.norm_pow_lt_one	duplicate of TauCeti.norm_pow_lt_one
+declaration	DLMF.Legendre.SimplePole.sqrt_sq_eq	Complex.sq_sqrt	duplicate of TauCeti Complex.sq_sqrt
+declaration	DLMF.Legendre.recip_mem_slitPlane'	Complex.inv_mem_slitPlane	duplicate of Complex.inv_mem_slitPlane
+declaration	DLMF.Legendre.eval_ofReal_map_ofRealHom	Polynomial.eval_ofReal_map_ofRealHom	General polynomial lemma moved to DLMFMathlib
+declaration	DLMF.Confluent.ZeroClassification.fresnelC_neg	DLMF.Confluent.fresnelC_neg	duplicate of DLMF.Confluent.fresnelC_neg (DLMF 7.4.5)
+declaration	DLMF.Confluent.ZeroClassification.fresnelS_neg	DLMF.Confluent.fresnelS_neg	duplicate of DLMF.Confluent.fresnelS_neg (DLMF 7.4.5)
+declaration	DLMF.Confluent.ZeroClassification.fresnelC_I_mul	DLMF.Confluent.fresnelC_mul_I	duplicate of DLMF.Confluent.fresnelC_mul_I (DLMF 7.4.6)
+declaration	DLMF.Confluent.ZeroClassification.fresnelS_I_mul	DLMF.Confluent.fresnelS_mul_I	duplicate of DLMF.Confluent.fresnelS_mul_I (DLMF 7.4.6)
+declaration	DLMF.QHypergeometric.SearsTransformation.eq_of_eventually_punctured	ContinuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE	duplicate of Mathlib (with Filter.EventuallyEq.eq_of_nhds)
+declaration	DLMF.QHypergeometric.choose_two_mul_two_add_self	Nat.choose_two_mul_two_add_self	General lemma moved to DLMFMathlib
+declaration	DLMF.Bailey.two_choose_add	Nat.choose_two_add_choose_two_add_self	duplicate; private; general lemma in DLMFMathlib
+declaration	DLMF.Bailey.eventually_ne_punctured	eventually_ne_nhdsNE	duplicate; private; general lemma in DLMFMathlib
+declaration	DLMF.QHypergeometric.SearsTransformation.eventually_ne	eventually_ne_nhdsNE	duplicate; private; general lemma in DLMFMathlib
+declaration	DLMF.Hypergeometric.pochhammer_eval_nonneg	ascPochhammer_eval_nonneg	General lemma moved to DLMFMathlib
+declaration	DLMF.Hypergeometric.pochhammer_eval_mono	ascPochhammer_eval_mono	General lemma moved to DLMFMathlib
+declaration	DLMF.Hypergeometric.ascPochhammer_eval_nonneg	ascPochhammer_eval_nonneg	General lemma moved to DLMFMathlib
+declaration	DLMF.Hypergeometric.ascPochhammer_eval_mono	ascPochhammer_eval_mono	General lemma moved to DLMFMathlib
+declaration	DLMF.Confluent.hasDerivAt_primitive_div_self	DLMF.Core.hasDerivAt_primitive_div_self	General segment-primitive lemma moved to DLMF.Core.Basic
+declaration	DLMF.Confluent.pi_mul_recip_Gamma_mul_recip_Gamma	Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub	duplicate of Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub
+declaration	DLMF.SphericalHarmonics.laplacianEuclidean_def	MvPolynomial.laplacian_apply	Adopt TauCeti MvPolynomial.laplacian
+declaration	DLMF.SphericalHarmonics.isHarmonicHomogeneous_iff	MvPolynomial.mem_harmonicSubmodule_iff	Adopt TauCeti MvPolynomial.harmonicSubmodule
+declaration	DLMF.SphericalHarmonics.laplacianEuclidean_eq_laplacian	MvPolynomial.laplacian	Adopt TauCeti MvPolynomial.laplacian; bridge removed
+declaration	DLMF.SphericalHarmonics.isHarmonicHomogeneous_iff_mem_harmonicSubmodule	MvPolynomial.harmonicSubmodule	Adopt TauCeti MvPolynomial.harmonicSubmodule; bridge removed
+declaration	DLMF.SphericalHarmonics.laplacianEuclidean_C	MvPolynomial.laplacian_C	duplicate of TauCeti MvPolynomial.laplacian_C
+declaration	DLMF.SphericalHarmonics.isHarmonicHomogeneous_C	DLMF.SphericalHarmonics.C_mem_harmonicSubmodule_zero	Adopt TauCeti MvPolynomial.harmonicSubmodule
+declaration	DLMF.SphericalHarmonics.isHarmonicHomogeneous_reCoeffPolynomial	DLMF.SphericalHarmonics.reCoeffPolynomial_mem_harmonicSubmodule	Adopt TauCeti MvPolynomial.harmonicSubmodule
+declaration	DLMF.SphericalHarmonics.integral_sphere_eval_of_isHarmonicHomogeneous	DLMF.SphericalHarmonics.integral_sphere_eval_of_mem_harmonicSubmodule	Adopt TauCeti MvPolynomial.harmonicSubmodule
+declaration	DLMF.EllipticIntegrals.jacobiComodulus_sq_eq_one_sub_sq	DLMF.JacobiElliptic.jacobiComodulus_sq	duplicate of DLMF.JacobiElliptic.jacobiComodulus_sq (moved to JacobiElliptic Basic)
+declaration	DLMF.Legendre.sin_sub_nat_mul_pi	Complex.sin_sub_nat_mul_pi	General lemma moved to DLMFMathlib
+declaration	DLMF.Legendre.cos_sub_nat_mul_pi	Complex.cos_sub_nat_mul_pi	General lemma moved to DLMFMathlib
+declaration	DLMF.Legendre.cos_sin_nat_half_pi	Complex.cos_nat_mul_pi_div_two_mul_one_sub_neg_one_pow	General lemma moved to DLMFMathlib; split with Complex.sin_nat_mul_pi_div_two_mul_one_add_neg_one_pow
+declaration	DLMF.Legendre.sin_mul_pi_ne_zero_of_im_ne_zero	Complex.sin_mul_pi_ne_zero_of_im_ne_zero	General lemma moved to DLMFMathlib
+module	DLMF.EllipticIntegrals.LegendreDefinitions	DLMF.EllipticIntegrals.LegendreRelations	File holds relations; parity and holomorphy moved to Basic.Legendre
+declaration	DLMF.Confluent.polynomialPrimitive	Polynomial.antiderivative	General polynomial lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Confluent.polynomialPrimitive_add	Polynomial.antiderivative_add	General polynomial lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Confluent.polynomialPrimitive_monomial	Polynomial.antiderivative_monomial	General polynomial lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Confluent.derivative_polynomialPrimitive	Polynomial.derivative_antiderivative	General polynomial lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Confluent.eval_zero_polynomialPrimitive	Polynomial.eval_zero_antiderivative	General polynomial lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Confluent.polynomialPrimitive_eq	Polynomial.antiderivative_eq	General polynomial lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Confluent.polynomial_eq_of_derivative_eq_of_eval_zero_eq	Polynomial.eq_of_derivative_eq_of_eval_zero_eq	General polynomial lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Airy.AiSquare.continuous_airyAi	DLMF.Airy.Real.continuous_airyAi	duplicate of DLMF.Airy.Real.continuous_airyAi (foundational)
+declaration	DLMF.Airy.AiSquare.continuous_airyAiDeriv	DLMF.Airy.Real.continuous_airyAiDeriv	duplicate of DLMF.Airy.Real.continuous_airyAiDeriv (foundational)
+declaration	DLMF.Airy.airySector	DLMF.Core.sector	duplicate of DLMF.Core.sector
+declaration	DLMF.Airy.airyBesselIOnLog	DLMF.Bessel.besselIOnLog	duplicate of DLMF.Bessel.besselIOnLog
+declaration	DLMF.Airy.airyBesselJOnLog	DLMF.Bessel.besselJOnLog	duplicate of DLMF.Bessel.besselJOnLog
+declaration	DLMF.Airy.airyBesselKOnLog	DLMF.Bessel.besselKOnLog	duplicate of DLMF.Bessel.besselKOnLog (agrees at nonintegral order)
+declaration	DLMF.Airy.airyBesselYOnLog	DLMF.Bessel.besselYOnLog	duplicate of DLMF.Bessel.besselYOnLog (agrees at nonintegral order)
+declaration	DLMF.Airy.airyHankel1OnLog	DLMF.Bessel.hankelH1OnLog	duplicate of DLMF.Bessel.hankelH1OnLog (agrees at nonintegral order)
+declaration	DLMF.Airy.airyHankel2OnLog	DLMF.Bessel.hankelH2OnLog	duplicate of DLMF.Bessel.hankelH2OnLog (agrees at nonintegral order)
+declaration	DLMF.Airy.airyBesselJOnLog_def	DLMF.Bessel.besselJOnLog_eq_exp_mul_regularizedHGFun	duplicate definition removed
+declaration	DLMF.Airy.airyBesselKOnLog_def	DLMF.Bessel.besselKOnLog_of_sin_pi_mul_ne_zero	duplicate definition removed
+declaration	DLMF.Airy.airyBesselYOnLog_def	DLMF.Bessel.besselYOnLog_of_sin_pi_mul_ne_zero	duplicate definition removed
+declaration	DLMF.Airy.airyHankel1OnLog_def	DLMF.Bessel.hankelH1OnLog_of_sin_pi_mul_ne_zero	duplicate definition removed
+declaration	DLMF.Airy.airyHankel2OnLog_def	DLMF.Bessel.hankelH2OnLog_of_sin_pi_mul_ne_zero	duplicate definition removed
+declaration	DLMF.Airy.airyBesselJOnLog_eq_besselJOnLog	DLMF.Bessel.besselJOnLog_eq_exp_mul_regularizedHGFun	bridge obsolete after removing duplicate
+declaration	DLMF.Airy.airyBesselYOnLog_eq_besselYOnLog	DLMF.Bessel.besselYOnLog_of_sin_pi_mul_ne_zero	bridge obsolete after removing duplicate
+declaration	DLMF.Airy.airyBesselKOnLog_eq_besselKOnLog	DLMF.Bessel.besselKOnLog_of_sin_pi_mul_ne_zero	bridge obsolete after removing duplicate
+declaration	DLMF.Airy.airyHankel1OnLog_eq_hankelH1OnLog	DLMF.Bessel.hankelH1OnLog_of_sin_pi_mul_ne_zero	bridge obsolete after removing duplicate
+declaration	DLMF.Airy.airyHankel2OnLog_eq_hankelH2OnLog	DLMF.Bessel.hankelH2OnLog_of_sin_pi_mul_ne_zero	bridge obsolete after removing duplicate
+declaration	DLMF.Airy.airyBesselKOnLog_neg	DLMF.Bessel.besselKOnLog_neg_of_sin_pi_mul_ne_zero	duplicate definition removed; canonical K needs nonintegral order
+declaration	DLMF.Airy.airyBesselIOnLog_airyLogZeta	DLMF.Airy.besselIOnLog_airyLogZeta	follows canonical Bessel name
+declaration	DLMF.Airy.airyBesselJOnLog_airyLogZeta	DLMF.Airy.besselJOnLog_airyLogZeta	follows canonical Bessel name
+declaration	DLMF.Airy.airyBesselJOnLog_airyLogZeta_ofReal	DLMF.Airy.besselJOnLog_airyLogZeta_ofReal	follows canonical Bessel name
+declaration	DLMF.Airy.airyBesselJOnLog_add_half_pi_I	DLMF.Airy.besselJOnLog_add_half_pi_I	follows canonical Bessel name
+declaration	DLMF.Airy.airyBesselJOnLog_sub_half_pi_I	DLMF.Airy.besselJOnLog_sub_half_pi_I	follows canonical Bessel name
+declaration	DLMF.Airy.airyHankel1OnLog_neg_order	DLMF.Airy.hankelH1OnLog_neg_order	follows canonical Bessel name
+declaration	DLMF.Airy.airyHankel2OnLog_neg_order	DLMF.Airy.hankelH2OnLog_neg_order	follows canonical Bessel name
+declaration	DLMF.Airy.tendsto_ofReal_mul_airySector	DLMF.Airy.tendsto_ofReal_mul_sector	follows DLMF.Core.sector
+declaration	DLMF.Airy.improperAtBot	DLMF.Core.improperAtBot	moved to shared conventions
+declaration	DLMF.Airy.improperAtBot_def	DLMF.Core.improperAtBot_def	moved to shared conventions
+declaration	DLMF.Airy.principalValueIoi	DLMF.Core.principalValueIoi	duplicate; Airy value is DLMF.Core.principalValueIoi f 0 a
+declaration	DLMF.Airy.principalValueIoi_def	DLMF.Core.principalValueIoi_def	duplicate; base point now explicit
+declaration	DLMF.Airy.HasPrincipalValueIoi	DLMF.Core.HasPrincipalValueIoi	alias removed; Airy predicate is DLMF.Core.HasPrincipalValueIoi f 0 a v
+declaration	DLMF.OrthogonalPolynomials.IsUnitCircleOP.norm_sq_eq_mul_star	Complex.mul_conj'	duplicate of Complex.mul_conj' (Mathlib, reversed)
+declaration	DLMF.Lame.SineSeries.mul_le_one_of_le_one	mul_le_one₀	duplicate of mul_le_one₀ (Mathlib)
+declaration	DLMF.Lame.SineSeries.abs_jacobiSnOfParameter_le_one	DLMF.JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one	duplicate of DLMF.JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+declaration	DLMF.Lame.SineSeries.abs_jacobiCnOfParameter_le_one	DLMF.JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one	duplicate of DLMF.JacobiElliptic.abs_jacobiSnOfParameter_le_one_and_abs_jacobiCnOfParameter_le_one
+declaration	DLMF.Lame.SineSeries.abs_quadratic_le	abs_mul_sq_add_mul_add_le	Generic lemma moved to DLMFMathlib
+declaration	DLMF.OrthogonalPolynomials.pochhammer_half	DLMF.Hypergeometric.pochhammer_half	Pochhammer fact moved to Hypergeometric Basic
+declaration	DLMF.Confluent.pochhammer_half_mul_four_pow_mul_factorial	DLMF.Hypergeometric.pochhammer_half	duplicate of DLMF.Hypergeometric.pochhammer_half
+declaration	DLMF.OrthogonalPolynomials.pochhammer_nat_succ_eq_choose_mul_factorial	DLMF.Hypergeometric.pochhammer_nat_succ_eq_choose_mul_factorial	Pochhammer fact moved to Hypergeometric Basic
+declaration	DLMF.OrthogonalPolynomials.pochhammer_three_halves_factorial	DLMF.Hypergeometric.pochhammer_three_halves_factorial	Pochhammer fact moved to Hypergeometric Basic
+declaration	DLMF.Spheroidal.hasDerivAt_re_comp_ofReal	HasDerivAt.real_of_complex	thin wrapper of Mathlib HasDerivAt.real_of_complex; inlined
+declaration	DLMF.Spheroidal.eq_zero_of_eqOn_Ioo_neg_one_one	Differentiable.eq_zero_of_forall_mem_Ioo_ofReal_eq_zero	Generic lemma moved to DLMFMathlib (general interval)
+declaration	DLMF.Mathieu.deriv_const_mul_add_const_mul	deriv_const_mul_add_const_mul	Generic lemma moved to DLMFMathlib
+declaration	DLMF.Heun.hasDerivAt_cpow_comp	HasDerivAt.cpow_const_logDeriv	Generic lemma moved to DLMFMathlib
+declaration	DLMF.Heun.hasDerivAt_const_div_sub	hasDerivAt_const_div_sub	Generic lemma moved to DLMFMathlib
+declaration	DLMF.Heun.linearODEAtMostRegularAt_two	Complex.linearODEAtMostRegularAt_two	Generic lemma moved to DLMFMathlib
+declaration	DLMF.Heun.linearODEOrdinaryAt_two	Complex.linearODEOrdinaryAt_two	Generic lemma moved to DLMFMathlib
+declaration	DLMF.Heun.rootCountIoo	Polynomial.rootCountIoo	Generic definition moved to DLMFMathlib
+declaration	DLMF.Heun.rootCountIoo_def	Polynomial.rootCountIoo_def	Generic definition moved to DLMFMathlib
+declaration	DLMF.Lame.IsZeroModulusSolution	DLMF.Lame.Real.IsZeroModulusSolution	Real-variable form in Real sub-namespace
+declaration	DLMF.Lame.isZeroModulusSolution_iff	DLMF.Lame.Real.isZeroModulusSolution_iff	Real-variable form in Real sub-namespace
+declaration	DLMF.Spheroidal.tendsto_affine_div_natCast_add_two'	DLMF.Spheroidal.tendsto_affine_div_natCast_add_two	duplicate unprimed copy deleted; prime dropped
+declaration	DLMF.Confluent.two_cpow_half	Complex.two_cpow_half	General lemma moved to DLMFMathlib
+declaration	DLMF.Confluent.two_cpow_int_half	Complex.two_cpow_intCast_div_two	General lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Confluent.ofReal_mul_exp_mem_slitPlane	Complex.ofReal_mul_exp_mem_slitPlane	General lemma moved to DLMFMathlib
+declaration	DLMF.Confluent.norm_pow_div_sq_add_one_le	Complex.norm_pow_div_sq_add_one_le	General lemma moved to DLMFMathlib
+declaration	DLMF.Bessel.SphericalSeries.sphericalJ_neg	DLMF.Bessel.sphericalJ_neg	Public parity API belongs to the area namespace
+declaration	DLMF.Legendre.mem_slitPlane_of_sub_one	Complex.mem_slitPlane_of_sub_one_mem_slitPlane	General lemma moved to DLMFMathlib
+declaration	DLMF.Legendre.isOpen_sub_one_mem_slitPlane	Complex.isOpen_setOf_sub_one_mem_slitPlane	General lemma moved to DLMFMathlib
+declaration	DLMF.Legendre.div_mem_slitPlane	Complex.add_one_div_sub_one_mem_slitPlane	General lemma moved to DLMFMathlib
+declaration	DLMF.Legendre.isPreconnected_sub_one_mem_slitPlane	Complex.isPreconnected_setOf_sub_one_mem_slitPlane	General lemma moved to DLMFMathlib
+declaration	DLMF.Legendre.log_add_one_sub_log_sub_one	Complex.log_add_one_sub_log_sub_one	General lemma moved to DLMFMathlib
+declaration	DLMF.Legendre.log_I_mul	Complex.log_I_mul_sub_one_add_log_I_mul_add_one	General lemma moved to DLMFMathlib
+declaration	DLMF.Confluent.ZeroClassification.eq_of_hasDerivAt	eq_of_forall_hasDerivAt	General lemma moved to DLMFMathlib, stated over RCLike
+declaration	DLMF.Confluent.pos_of_continuous_of_ne_zero	Continuous.pos_of_forall_ne_zero	General lemma moved to DLMFMathlib (Mathlib-style name)
+declaration	DLMF.Struve.hasDerivAt_intervalIntegral_of_continuous	intervalIntegral.hasDerivAt_integral_of_continuous_uncurry	General lemma moved to DLMFMathlib, stated over RCLike
+declaration	DLMF.Struve.intervalIntegrable_zero_pi	Continuous.intervalIntegrable	Trivial wrapper inlined
+declaration	DLMF.Struve.pi_complex_ne_zero	Complex.ofReal_ne_zero	Trivial wrapper inlined
+declaration	DLMF.Elliptic.pi_ne_zero'	Complex.ofReal_pi_ne_zero	duplicate of DLMFMathlib Complex.ofReal_pi_ne_zero
+declaration	DLMF.Confluent.re_pos_of_abs_arg_lt	Complex.abs_arg_lt_pi_div_two_iff	duplicate of one direction of Complex.abs_arg_lt_pi_div_two_iff
+declaration	DLMF.Confluent.ZeroClassification.re_sq	Complex.re_sq_eq_norm_sq_mul_cos	General lemma moved to DLMFMathlib
+declaration	DLMF.SphericalHarmonics.contDiff_mvPolynomial_eval_euclidean	MvPolynomial.contDiff_eval_euclidean	General lemma moved to DLMFMathlib
+declaration	DLMF.SphericalHarmonics.hasFDerivAt_mvPolynomial_eval_euclidean	MvPolynomial.hasFDerivAt_eval_euclidean	General lemma moved to DLMFMathlib
+declaration	DLMF.SphericalHarmonics.fderiv_mvPolynomial_eval_euclidean_single	MvPolynomial.fderiv_eval_euclidean_single	General lemma moved to DLMFMathlib
+declaration	DLMF.SphericalHarmonics.laplacian_mvPolynomial_eval_euclidean	MvPolynomial.laplacian_eval_euclidean	General lemma moved to DLMFMathlib
+declaration	DLMF.SphericalHarmonics.harmonicOnNhd_mvPolynomial_eval_euclidean	MvPolynomial.harmonicOnNhd_eval_euclidean	General lemma moved to DLMFMathlib
+declaration	DLMF.RiemannTheta.exists_pos_mul_sum_sq_le_dotProduct_mulVec	Matrix.exists_pos_mul_sum_sq_le_dotProduct_mulVec	Generic linear algebra moved to DLMFMathlib
+module	DLMF.Legendre.IntegerTheory (legendrePolynomial, legendrePolynomial_def, legendrePolynomialP_eq_eval)	DLMF.Legendre.Basic.LegendrePolynomial	Moved to the foundational layer; names unchanged
+declaration	DLMF.EllipticIntegrals.SymmetricParameterChange.continuousAt_logarithmicPrimitive_zero	DLMF.EllipticIntegrals.SymmetricParameterChange.continuousAt_logarithmicPrimitive_zero'	duplicate of the primed lemma with unused hypotheses
+declaration	DLMF.Weierstrass.weierstrassZeta	PeriodPair.weierstrassZeta	adopt upstream (TauCeti); local name kept as deprecated alias for one round
+declaration	DLMF.Weierstrass.weierstrassZeta_eq_periodPair_weierstrassZeta	PeriodPair.weierstrassZeta	bridge trivial after adopting upstream
+declaration	DLMF.Gamma.Real.digamma	Real.digamma	Upstream TauCeti definition; deprecated alias kept
+declaration	DLMF.Gamma.Real.digamma_def	DLMF.Gamma.Real.digamma_eq_deriv_div	Avoid clash with Real.digamma_def
+declaration	DLMF.Gamma.Real.digamma_eq_deriv_log	Real.digamma_eq_deriv_log_Gamma	duplicate of TauCeti Real.digamma_eq_deriv_log_Gamma
+declaration	DLMF.Gamma.Real.digamma_eq_re_digamma	Complex.digamma_ofReal	duplicate of TauCeti Complex.digamma_ofReal
+declaration	DLMF.Gamma.Real.digamma_one	Real.digamma_one	duplicate of TauCeti Real.digamma_one
+declaration	DLMF.Gamma.Real.digamma_add_one	Real.digamma_apply_add_one	duplicate of TauCeti Real.digamma_apply_add_one
+declaration	DLMF.Gamma.Real.digamma_add_nat	Real.digamma_apply_add_nat	duplicate of TauCeti Real.digamma_apply_add_nat
+declaration	DLMF.Gamma.Real.hasDerivAt_log_Gamma	Real.hasDerivAt_log_Gamma	duplicate of TauCeti Real.hasDerivAt_log_Gamma
+declaration	DLMF.Gamma.Real.digamma_eq_realDigamma	Real.digamma	Bridge obsolete after adopting TauCeti Real.digamma
+declaration	DLMF.Gamma.digamma_ofReal_of_not_neg_nat	Complex.digamma_ofReal	duplicate of TauCeti Complex.digamma_ofReal
+declaration	DLMF.Gamma.Real.hasDerivAt_log_abs_Gamma	Real.hasDerivAt_log_Gamma	duplicate of TauCeti (via Real.log_abs); unused
+declaration	DLMF.Gamma.Real.digamma_add_one_of_not_neg_nat	Real.digamma_apply_add_one	duplicate of TauCeti Real.digamma_apply_add_one
+declaration	DLMF.Gamma.digamma_ofReal	Complex.digamma_ofReal	duplicate of TauCeti Complex.digamma_ofReal
+declaration	DLMF.Hypergeometric.digamma_ofReal_eq	Complex.digamma_ofReal	duplicate of TauCeti Complex.digamma_ofReal
+module	DLMF.Gamma.Basic.RealDigamma	DLMF.Gamma.Basic.Digamma	Restated TauCeti lemmas; deleted
+module	DLMF.Gamma.Basic.DigammaBridge	DLMF.Gamma.Basic.Digamma	Bridge obsolete after adopting TauCeti Real.digamma
+declaration	DLMF.BernoulliEuler.aeval_ofReal_eq_eval_map	Polynomial.aeval_ofReal_eq_eval_map	Generic polynomial lemma moved to DLMFMathlib
+declaration	DLMF.BernoulliEuler.iterate_derivative_appell	Polynomial.iterate_derivative_appell	Generic Appell lemma moved to DLMFMathlib; was private
+declaration	DLMF.BernoulliEuler.hasseDeriv_appell	Polynomial.hasseDeriv_appell	Generic Appell lemma moved to DLMFMathlib; was private
+declaration	DLMF.BernoulliEuler.hasseDeriv_appell_eq_zero_of_lt	Polynomial.hasseDeriv_appell_eq_zero_of_lt	Generic Appell lemma moved to DLMFMathlib; was private
+declaration	DLMF.BernoulliEuler.aeval_add_appell	Polynomial.aeval_add_appell	Generic Appell lemma moved to DLMFMathlib (generalized to ℚ-algebras); was private
+declaration	DLMF.BernoulliEuler.derivative_polynomial_euler_succ	Polynomial.derivative_euler_succ	duplicate of Polynomial.derivative_euler_succ; was private
+declaration	DLMF.Elementary.Hyperbolic.sqrt_ofReal	Complex.sqrt_of_nonneg	duplicate of Complex.sqrt_of_nonneg
+declaration	DLMF.NumberTheory.eleven_dvd_card_partition	DLMF.NumberTheory.ramanujan_mod_eleven	duplicate of DLMF.NumberTheory.ramanujan_mod_eleven
+module	DLMF.Gamma.Basic.Definitions	DLMF.Gamma.Basic.WeierstrassProduct	File holds only the Weierstrass product
+declaration	DLMF.NumberTheory.Dissection.sect	PowerSeries.multisection	Generic power-series multisection moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.coeff_sect	PowerSeries.coeff_multisection	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.sect_add	PowerSeries.multisection_add	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.sect_sum	PowerSeries.multisection_sum	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.coeff_X_pow_mul_expand	PowerSeries.coeff_X_pow_mul_expand	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.sect_X_pow_mul_expand	PowerSeries.multisection_X_pow_mul_expand	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.eq_sum_sect	PowerSeries.eq_sum_multisection	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.sect_mul_expand	PowerSeries.multisection_mul_expand	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.injective_expand	PowerSeries.expand_injective	Moved to DLMFMathlib; was private
+declaration	DLMF.NumberTheory.Dissection.rescale_expand	PowerSeries.rescale_expand_of_pow_eq_one	Moved to DLMFMathlib (generalized from ℂ); was private
+declaration	DLMF.NumberTheory.Dissection.hasProd_map_of_coeff	PowerSeries.WithPiTopology.hasProd_map_of_coeff	Moved to DLMFMathlib (generalized from ℂ); was private
+declaration	DLMF.NumberTheory.Dissection.hasProd_rescale	PowerSeries.WithPiTopology.hasProd_rescale	Moved to DLMFMathlib (generalized from ℂ); was private
+declaration	DLMF.NumberTheory.Dissection.hasProd_expand	PowerSeries.WithPiTopology.hasProd_expand	Moved to DLMFMathlib (generalized from ℂ); was private
+declaration	DLMF.Elementary.tendsto_norm_mul_inv_nhdsNE_atTop_iff	tendsto_norm_mul_inv_nhdsNE_atTop_iff	Generic lemma moved to DLMFMathlib (generalized); was private
+declaration	DLMF.SphericalHarmonics.integral_sphere_eval_of_isHarmonicHomogeneous	DLMF.SphericalHarmonics.integral_sphere_eval_ofReal_of_mem_harmonicSubmodule	Correction of the entry above: the real-polynomial form gets the ofReal name
+declaration	DLMF.Legendre.div_mem_slitPlane	Complex.add_one_div_sub_one_mem_slitPlane_of_sub_one	Correction of the entry above (name clash with RealSegmentComplement)
+namespace	DLMF.Bailey	DLMF.QSeries.Bailey	Area namespace (all declarations of the Bailey files)

@@ -7,6 +7,7 @@ module
 
 import DLMFMathlib.Analysis.Complex.SegmentPrimitive
 public import Mathlib.Algebra.ContinuedFractions.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -25,15 +26,17 @@ namespace `DLMF.Core`; files that use them `open DLMF.Core`.
 
 * `HasIntegralAtTop`, `HasIntegralAtBot`, `HasIntegralWholeLine`: improper integrals on
   half-lines and on the whole line, including convergence.
-* `improperAtTop`: the value of a convergent tail.
-* `HasPrincipalValueIoi`: a symmetric principal value at an interior point of a half-line.
+* `improperAtTop`, `improperAtBot`: the values of convergent tails.
+* `HasPrincipalValueIoi`, `principalValueIoi`: a symmetric principal value at an interior point
+  of a half-line, and its value.
 * `segmentIntegral`, `primitive`: integrals along straight complex segments and the primitive
   based at zero of an entire integrand.
 * `sector`, `logSector`, `logSectorFilter`: uniform approach to infinity in a closed sector, on
   the principal sheet and on the logarithmic plane.
 * `continuedFractionContinuants`, `continuedFractionTail`, `HasContinuedFraction`: finite continued
   fractions and their convergence.
-* `oddProduct`: the odd product `1·3···(2n+1)`.
+* `oddProduct`: the odd product `1·3···(2n+1)`, equal to `Nat.doubleFactorial (2n+1)`
+  (`oddProduct_eq_doubleFactorial`).
 * `orderedZero`: a zero selected by the number of strictly closer zeros.
 * `asymptoticCoeff`: coefficients extracted successively by limits at positive infinity.
 
@@ -43,6 +46,8 @@ namespace `DLMF.Core`; files that use them `open DLMF.Core`.
   integrals.
 * `hasDerivAt_primitive`, `differentiable_primitive`: primitives of entire functions are
   entire, with the expected derivative.
+* `primitive_dslope_zero`, `hasDerivAt_primitive_div_self`: primitives of `F t / t` with `F`
+  entire and `F 0 = 0`.
 * `hasSum_primitive_monomials`: a globally convergent monomial series may be integrated term by
   term along a straight segment.
 * `primitive_ofReal`: the segment convention agrees with interval integration on the real axis.
@@ -155,6 +160,22 @@ theorem HasIntegralAtTop.limUnder_eq {f : ℝ → ℂ} {a : ℝ} {v : ℂ}
     (h : HasIntegralAtTop f a v) : improperAtTop f a = v :=
   h.tendsto.limUnder_eq
 
+/-- The value `lim_{R → -∞} ∫_R^b f(t) dt` of a left tail, as `limUnder`; it is a junk value
+unless the limit exists, so convergence is always asserted separately
+(`HasIntegralAtBot.limUnder_eq`). -/
+@[expose]
+def improperAtBot (f : ℝ → ℂ) (b : ℝ) : ℂ :=
+  limUnder atBot (fun R : ℝ => ∫ t in R..b, f t)
+
+/-- `improperAtBot f b` is the limit of the truncated integrals `∫_R^b f`. -/
+theorem improperAtBot_def (f : ℝ → ℂ) (b : ℝ) :
+    improperAtBot f b = limUnder atBot (fun R : ℝ => ∫ t in R..b, f t) := rfl
+
+/-- A convergent left tail evaluates to its improper integral. -/
+theorem HasIntegralAtBot.limUnder_eq {f : ℝ → ℂ} {b : ℝ} {v : ℂ}
+    (h : HasIntegralAtBot f b v) : improperAtBot f b = v :=
+  h.tendsto.limUnder_eq
+
 /-- `HasPrincipalValueIoi f a c v`: for `a < c`, the Cauchy principal value
 `PV ∫_a^∞ f(t) dt = lim_{ε → 0+} (∫_a^{c-ε} f + ∫_{c+ε}^∞ f)` of an integrand singular at `c`
 equals `v`; the left truncations are interval integrable and every right tail converges. -/
@@ -173,6 +194,24 @@ theorem hasPrincipalValueIoi_iff {f : ℝ → ℂ} {a c : ℝ} {v : ℂ} :
       (∀ ε > 0, HasIntegralAtTop f (c + ε) (improperAtTop f (c + ε))) ∧
       Tendsto (fun ε : ℝ => (∫ t in a..c - ε, f t) + improperAtTop f (c + ε))
         (𝓝[>] (0 : ℝ)) (𝓝 v) := Iff.rfl
+
+/-- The value `lim_{ε → 0+} (∫_a^{c-ε} f + ∫_{c+ε}^∞ f)` of a symmetric principal value on
+`[a, ∞)` at `c`, as `limUnder`, with the right tails taken as improper integrals
+(`improperAtTop`). It is a junk value unless the limit exists; convergence is asserted by
+`HasPrincipalValueIoi` (`HasPrincipalValueIoi.principalValueIoi_eq`). -/
+@[expose]
+def principalValueIoi (f : ℝ → ℂ) (a c : ℝ) : ℂ :=
+  limUnder (𝓝[>] (0 : ℝ)) (fun ε => (∫ t in a..c - ε, f t) + improperAtTop f (c + ε))
+
+/-- The defining formula of `principalValueIoi`. -/
+theorem principalValueIoi_def (f : ℝ → ℂ) (a c : ℝ) :
+    principalValueIoi f a c = limUnder (𝓝[>] (0 : ℝ))
+      (fun ε => (∫ t in a..c - ε, f t) + improperAtTop f (c + ε)) := rfl
+
+/-- A convergent principal value evaluates to its value. -/
+theorem HasPrincipalValueIoi.principalValueIoi_eq {f : ℝ → ℂ} {a c : ℝ} {v : ℂ}
+    (h : HasPrincipalValueIoi f a c v) : principalValueIoi f a c = v :=
+  h.2.2.2.limUnder_eq
 
 /-- The integral `∫_{[a, b]} f(z) dz = (b - a) ∫_0^1 f(a + t(b - a)) dt` along the straight
 segment from `a` to `b`. -/
@@ -271,6 +310,17 @@ theorem primitive_dslope_zero {f : ℂ → ℂ} (hf0 : f 0 = 0) (z : ℂ) :
   filter_upwards [hne] with t ht _
   rw [dslope_of_ne _ (mul_ne_zero (Complex.ofReal_ne_zero.mpr ht) hz), slope_def_field, hf0]
   simp
+
+/-- A segment primitive of `F t / t`, with `F` entire and `F 0 = 0`, differentiates to
+`F z / z` away from the origin. -/
+theorem hasDerivAt_primitive_div_self {F : ℂ → ℂ} (hF : Differentiable ℂ F) (hF0 : F 0 = 0)
+    {z : ℂ} (hz : z ≠ 0) :
+    HasDerivAt (primitive (fun t => F t/t)) (F z/z) z := by
+  have he : primitive (fun t => F t/t) = primitive (dslope F 0) :=
+    funext fun w => (primitive_dslope_zero hF0 w).symm
+  rw [he]
+  have h := hasDerivAt_primitive (differentiable_dslope_entire hF 0) z
+  rwa [dslope_of_ne _ hz, slope_def_field, hF0, sub_zero, sub_zero] at h
 
 /-- The straight-segment convention agrees with interval integration on the real axis. -/
 theorem primitive_ofReal (f : ℂ → ℂ) (x : ℝ) :
@@ -386,6 +436,17 @@ def oddProduct (n : ℕ) : ℂ := ∏ j ∈ Finset.range (n + 1), (2 * j + 1 : �
 /-- The odd product as a finite product. -/
 theorem oddProduct_def (n : ℕ) : oddProduct n = ∏ j ∈ Finset.range (n + 1), (2 * j + 1 : ℂ) :=
   rfl
+
+/-- The odd product is the double factorial `(2n + 1)!!` (Mathlib's `Nat.doubleFactorial`). -/
+theorem oddProduct_eq_doubleFactorial (n : ℕ) :
+    oddProduct n = (Nat.doubleFactorial (2 * n + 1) : ℂ) := by
+  induction n with
+  | zero => simp [oddProduct]
+  | succ n ih =>
+    rw [oddProduct, Finset.prod_range_succ, ← oddProduct, ih,
+      show 2 * (n + 1) + 1 = 2 * n + 1 + 2 by ring, Nat.doubleFactorial_add_two]
+    push_cast
+    ring
 
 /-- `orderedZero f S k`: a zero `z ∈ S` of `f` with exactly `k - 1` zeros of `f` in `S` of
 strictly smaller modulus, chosen by `Classical.epsilon` (so `k = 0` and `k = 1` both ask for no

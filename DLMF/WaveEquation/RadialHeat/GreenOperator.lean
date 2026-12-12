@@ -151,7 +151,7 @@ private theorem radialFlux_intervalIntegrable (f : RadialL2) :
       radialFlux_norm_le f (Ioc_subset_Icc_self hx))
 
 /-- The flux is continuous at positive interior radii. -/
-private theorem radialFlux_continuousAt (f : RadialL2) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
+private theorem continuousAt_radialFlux (f : RadialL2) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (radialFlux f) r := by
   have h := (radialPrimitive_absoluteContinuous f).continuousOn
   rw [uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1)] at h
@@ -179,10 +179,10 @@ private theorem hasDerivAt_radialGreenFun (f : RadialL2) {r : ℝ} (hr : r ∈ I
   have hI : IntervalIntegrable (radialFlux f) volume r 1 :=
     (radialFlux_intervalIntegrable f).mono_set (uIcc_subset_uIcc
       (uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ Ioo_subset_Icc_self hr) right_mem_uIcc)
-  have hC := radialFlux_continuousAt f hr
+  have hC := continuousAt_radialFlux f hr
   rw [radialGreenFun_eq_neg_integral]
   have hm := ContinuousAt.stronglyMeasurableAtFilter (μ := volume) isOpen_Ioo
-    (fun s hs => radialFlux_continuousAt f hs) r hr
+    (fun s hs => continuousAt_radialFlux f hs) r hr
   exact (intervalIntegral.integral_hasDerivAt_right hI.symm hm hC).neg
 
 /-- Differences of Green values are bounded by radial distance times the input norm. -/

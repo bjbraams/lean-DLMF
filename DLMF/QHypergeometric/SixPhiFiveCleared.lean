@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.Bailey
+public import DLMF.QSeries.BaileyIdentities
 public import DLMF.QHypergeometric.Basic.Series
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Analytic.Basic
@@ -48,14 +48,14 @@ theorem coefficient_def (b c d q : ℂ) (n : ℕ) :
 /-- A six-phi-five term after clearing every nontrivial lower shifted factorial. -/
 @[expose]
 def term (b c d q a : ℂ) (n : ℕ) : ℂ :=
-  DLMF.Bailey.unitD a q n * coefficient b c d q n *
+  DLMF.QSeries.Bailey.unitD a q n * coefficient b c d q n *
     qPochhammerInf (a * q / b * q ^ n) q *
     qPochhammerInf (a * q / c * q ^ n) q *
     qPochhammerInf (a * q / d * q ^ n) q * (a * q / (b * c * d)) ^ n
 
 /-- The defining formula of `term`. -/
 theorem term_def (b c d q a : ℂ) (n : ℕ) :
-    term b c d q a n = DLMF.Bailey.unitD a q n * coefficient b c d q n *
+    term b c d q a n = DLMF.QSeries.Bailey.unitD a q n * coefficient b c d q n *
         qPochhammerInf (a * q / b * q ^ n) q *
         qPochhammerInf (a * q / c * q ^ n) q *
         qPochhammerInf (a * q / d * q ^ n) q * (a * q / (b * c * d)) ^ n := rfl
@@ -90,11 +90,11 @@ lemma exists_norm_coefficient_le {q : ℂ} (hq : ‖q‖ < 1) (b c d : ℂ) :
 
 /-- The unit Bailey numerator is polynomial in its central parameter. -/
 lemma differentiable_unitD (q : ℂ) (n : ℕ) :
-    Differentiable ℂ (fun a : ℂ => DLMF.Bailey.unitD a q n) := by
+    Differentiable ℂ (fun a : ℂ => DLMF.QSeries.Bailey.unitD a q n) := by
   cases n with
-  | zero => simp only [DLMF.Bailey.unitD]; exact differentiable_const _
+  | zero => simp only [DLMF.QSeries.Bailey.unitD]; exact differentiable_const _
   | succ n =>
-    simp only [DLMF.Bailey.unitD, qPochhammer_eq_prod]
+    simp only [DLMF.QSeries.Bailey.unitD, qPochhammer_eq_prod]
     fun_prop
 
 /-- Each fully cleared term is entire in the central parameter. -/
@@ -108,12 +108,12 @@ lemma differentiable_term {q : ℂ} (hq : ‖q‖ < 1) (b c d : ℂ) (n : ℕ) :
 /-- A uniform bound for the unit Bailey numerator on a central-parameter disk. -/
 lemma norm_unitD_le {a q : ℂ} {r : ℝ} (hq : ‖q‖ < 1) (hr : 0 ≤ r)
     (ha : ‖a‖ ≤ r) (n : ℕ) :
-    ‖DLMF.Bailey.unitD a q n‖ ≤ (1 + r) * Real.exp (r * ‖q‖ / (1 - ‖q‖)) := by
+    ‖DLMF.QSeries.Bailey.unitD a q n‖ ≤ (1 + r) * Real.exp (r * ‖q‖ / (1 - ‖q‖)) := by
   have hE : 1 ≤ Real.exp (r * ‖q‖ / (1 - ‖q‖)) := Real.one_le_exp (by positivity)
   cases n with
-  | zero => simp only [DLMF.Bailey.unitD, norm_one]; nlinarith
+  | zero => simp only [DLMF.QSeries.Bailey.unitD, norm_one]; nlinarith
   | succ n =>
-    simp only [DLMF.Bailey.unitD, norm_mul]
+    simp only [DLMF.QSeries.Bailey.unitD, norm_mul]
     have hP : ‖qPochhammer (a * q) q n‖ ≤ Real.exp (r * ‖q‖ / (1 - ‖q‖)) := by
       refine (norm_qPochhammer_le_exp hq n).trans (Real.exp_le_exp.mpr ?_)
       rw [norm_mul]
@@ -234,7 +234,7 @@ lemma tsum_term_eq_of_regular {a b c d q : ℂ} (hq : ‖q‖ < 1)
     have hseries : qPhiTerm [a, q * Complex.sqrt a, -q * Complex.sqrt a, b, c, d]
         [Complex.sqrt a, -Complex.sqrt a, a * q / b, a * q / c, a * q / d]
         q (a * q / (b * c * d)) n =
-        DLMF.Bailey.unitD a q n * coefficient b c d q n /
+        DLMF.QSeries.Bailey.unitD a q n * coefficient b c d q n /
           (qPochhammer (a * q / b) q n * qPochhammer (a * q / c) q n *
             qPochhammer (a * q / d) q n) * (a * q / (b * c * d)) ^ n := by
       rw [← hunit]

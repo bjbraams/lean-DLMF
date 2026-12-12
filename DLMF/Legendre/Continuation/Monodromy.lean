@@ -158,7 +158,8 @@ theorem Transport.ferrersPCont_ode (ν μ : ℂ) {w : ℂ} (hw : w ∈ Metric.ba
   set F := ferrersPCont ν μ
   set B := Metric.ball (0:ℂ) 1
   have hF := ferrersPCont_analytic ν μ
-  have hne : ∀ w ∈ B, 1 - w^2 ≠ 0 := fun w hw => slitPlane_ne_zero (legendre_disk_facts hw).2.2.2.1
+  have hne : ∀ w ∈ B, 1 - w^2 ≠ 0 := fun w hw => slitPlane_ne_zero
+      (mem_slitPlane_and_cutPlane_of_mem_ball hw).2.2.2.1
   have hE : AnalyticOnNhd ℂ (fun w => (1-w^2)*iteratedDeriv 2 F w-2*w*deriv F w+
       (ν*(ν+1)-μ^2/(1-w^2))*F w) B := by
     intro w hw
@@ -286,7 +287,7 @@ theorem Transport.isTransport_branch (ν μ : ℂ) {γ : ℝ → ℂ} (hγ : Dif
       simpa [add_comm] using one_add_mem_slitPlane_of_sub_one hw
     refine Transport.local_branch ν μ hγ hℓ hexp ht₀ (L := fun w => log (w-1))
         (F := associatedP ν (-μ))
-      (U := {w | w-1 ∈ slitPlane}) (κ := 1) isOpen_sub_one_mem_slitPlane hs
+      (U := {w | w-1 ∈ slitPlane}) (κ := 1) Complex.isOpen_setOf_sub_one_mem_slitPlane hs
       (fun w hw => Transport.hasDerivAt_log_sub_one hw)
       (fun w hw => by simp [exp_log (slitPlane_ne_zero hw)]) one_ne_zero
           (Transport.associatedP_eq ν μ)
@@ -300,15 +301,16 @@ theorem Transport.isTransport_branch (ν μ : ℂ) {γ : ℝ → ℂ} (hγ : Dif
   · refine Transport.local_branch ν μ hγ hℓ hexp ht₀ (L := fun w => log (1-w))
         (F := ferrersPCont ν (-μ))
       (U := Metric.ball (0:ℂ) 1) (κ := -1) Metric.isOpen_ball hb
-      (fun w hw => Transport.hasDerivAt_log_one_sub (legendre_disk_facts hw).2.1)
-      (fun w hw => by rw [exp_log (slitPlane_ne_zero (legendre_disk_facts hw).2.1)]; ring)
+      (fun w hw => Transport.hasDerivAt_log_one_sub (mem_slitPlane_and_cutPlane_of_mem_ball hw).2.1)
+      (fun w hw =>
+          by rw [exp_log (slitPlane_ne_zero (mem_slitPlane_and_cutPlane_of_mem_ball hw).2.1)]; ring)
       (by norm_num) (Transport.ferrersPCont_eq ν μ)
       (fun w hw => (Transport.regularFactor_analyticAt ν μ
-          (by simpa [add_comm] using (legendre_disk_facts hw).1)
-        (legendre_disk_facts hw).2.2.1).differentiableAt)
+          (by simpa [add_comm] using (mem_slitPlane_and_cutPlane_of_mem_ball hw).1)
+        (mem_slitPlane_and_cutPlane_of_mem_ball hw).2.2.1).differentiableAt)
       (ferrersPCont_analytic ν (-μ)) (fun w hw => by
         have := Transport.ferrersPCont_ode ν (-μ) hw; rwa [neg_sq] at this)
-      (fun w hw => slitPlane_ne_zero (legendre_disk_facts hw).2.2.2.1)
+      (fun w hw => slitPlane_ne_zero (mem_slitPlane_and_cutPlane_of_mem_ball hw).2.2.2.1)
 
 /-- Gluing two everywhere-differentiable functions that agree to first order at `a`. -/
 theorem Transport.hasDerivAt_piecewise {f g f' g' : ℝ → ℂ} {a : ℝ} (hf : ∀ t, HasDerivAt f (f' t) t)

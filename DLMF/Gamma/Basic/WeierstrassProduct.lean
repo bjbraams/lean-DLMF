@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 import TauCeti.Analysis.Complex.CanonicalProduct.ElementaryFactor
-import Mathlib.Analysis.PSeries
+import DLMFMathlib.Analysis.PSeriesShifted
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
@@ -93,10 +93,9 @@ theorem harmonic_coe_eq_sum (n : ℕ) :
 /-- The Weierstrass factors `(1 + s/(n+1)) e^(-s/(n+1))` differ from `1` by a summable sequence. -/
 theorem summable_weierstrassGammaTerm_sub_one (s : ℂ) :
     Summable fun n : ℕ => weierstrassGammaTerm s n - 1 := by
-  have hbase : Summable fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2 :=
-    (Real.summable_one_div_nat_pow (p := 2)).mpr one_lt_two
-  have hshift : Summable fun n : ℕ => (1 : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2 :=
-    (summable_nat_add_iff (G := ℝ) (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2) 1).mpr hbase
+  have hshift : Summable fun n : ℕ => (1 : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2 := by
+    simpa only [Nat.cast_add, Nat.cast_one] using
+      Real.summable_one_div_nat_add_one_pow.mpr one_lt_two
   have hsum : Summable fun n : ℕ => (3 * ‖s‖ ^ 2) * ((1 : ℝ) / ((n + 1 : ℕ) : ℝ) ^ 2) :=
     hshift.mul_left (3 * ‖s‖ ^ 2)
   refine Summable.of_norm_bounded_eventually_nat hsum ?_

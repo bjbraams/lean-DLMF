@@ -140,7 +140,7 @@ theorem ScorerZeros.gi'_zero_pos : 0 < ScorerZeros.gi' 0 := by
 
 /-- Real form of a sector bound: `‖F x‖ ≤ C x^{-p}` eventually along the positive axis. -/
 theorem ScorerZeros.real_bound {F : ℂ → ℂ} {p : ℂ}
-    (h : IsBigO (comap (fun z : ℂ => z) (airySector (π / 3 - π / 6))) F (fun z => z ^ p)) :
+    (h : IsBigO (comap (fun z : ℂ => z) (DLMF.Core.sector (π / 3 - π / 6))) F (fun z => z ^ p)) :
     ∃ C, ∀ᶠ x : ℝ in atTop, ‖F x‖ ≤ C * x ^ p.re := by
   rw [comap_id'] at h
   obtain ⟨C, hC⟩ := (h.comp_tendsto (IntegralRepresentation.tendsto_ofReal_sector (by

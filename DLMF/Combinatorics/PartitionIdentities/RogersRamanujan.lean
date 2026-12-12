@@ -11,7 +11,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Combinatorics.PartitionIdentities.StaircaseAndPentagonal
 import DLMF.Combinatorics.PartitionIdentities.RestrictedProducts
 import DLMF.Combinatorics.Staircase
-import DLMF.Bailey
+import DLMF.QSeries.BaileyIdentities
 import DLMF.QSeries.Basic.PochhammerProperties
 import DLMF.Combinatorics.PartitionIdentities.Schur
 
@@ -65,6 +65,7 @@ noncomputable section
 open Finset Filter Asymptotics
 
 open DLMF.QSeries
+open TauCeti (norm_pow_lt_one)
 
 namespace DLMF.Combinatorics
 
@@ -144,9 +145,9 @@ private lemma hasProd_two_residues_mod_five {q : ℂ} (hq : ‖q‖ < 1) {a b : 
 
 /-- For `j < 5`, `n ∈ A_{j,5}` iff `n ≥ 1` and `n ≡ ±j (mod 5)`, written with natural-number
 residues. -/
-private lemma mem_residueSetPM_five (j n : ℕ) (hj : j < 5) :
-    n ∈ residueSetPM j 5 ↔ 1 ≤ n ∧ (n % 5 = j % 5 ∨ n % 5 = (5 - j) % 5) := by
-  simp only [residueSetPM, Set.mem_ofPred_eq, Int.ModEq]
+private lemma mem_plusMinusResidueSet_five (j n : ℕ) (hj : j < 5) :
+    n ∈ plusMinusResidueSet j 5 ↔ 1 ≤ n ∧ (n % 5 = j % 5 ∨ n % 5 = (5 - j) % 5) := by
+  simp only [plusMinusResidueSet, Set.mem_ofPred_eq, Int.ModEq]
   omega
 
 /-- `2 C(m, 2) + m = m²`. -/
@@ -173,26 +174,26 @@ private lemma hasSum_partitionCountIn_two_residues_mod_five {q : ℂ} (hq : ‖q
 /-- (26.10.13), first Rogers–Ramanujan identity: `p(𝒟2, n) = p(∈ A_{1,5}, n)`. -/
 @[dlmf 26.10.E13]
 theorem partitionCountDiff_two_eq (n : ℕ) :
-    partitionCountDiff 2 n = partitionCountIn (residueSetPM 1 5) n := by
+    partitionCountDiff 2 n = partitionCountIn (plusMinusResidueSet 1 5) n := by
   refine congrFun (coeff_eq_of_hasSum_nat_mul_pow (F := fun q =>
     1 / (qPochhammerInf (q ^ 1) (q ^ 5) * qPochhammerInf (q ^ 4) (q ^ 5))) (fun q hq => ?_)
     (fun q hq => hasSum_partitionCountIn_two_residues_mod_five hq le_rfl (by norm_num)
         (by norm_num) _
-      fun n => mem_residueSetPM_five 1 n (by norm_num))) n
+      fun n => mem_plusMinusResidueSet_five 1 n (by norm_num))) n
   have h := (hasSum_partitionCountDiff hq 2).1
   simp_rw [two_mul_choose_two_add] at h
-  rw [DLMF.Bailey.rogers_ramanujan_first hq] at h
+  rw [DLMF.QSeries.Bailey.rogers_ramanujan_first hq] at h
   simpa using h
 
 /-- (26.10.14), second Rogers–Ramanujan identity: `p(𝒟2, ∈ T, n) = p(∈ A_{2,5}, n)`. -/
 @[dlmf 26.10.E14]
 theorem partitionCountDiffTwoNoOne_eq (n : ℕ) :
-    partitionCountDiffTwoNoOne n = partitionCountIn (residueSetPM 2 5) n := by
+    partitionCountDiffTwoNoOne n = partitionCountIn (plusMinusResidueSet 2 5) n := by
   refine congrFun (coeff_eq_of_hasSum_nat_mul_pow (F := fun q =>
     1 / (qPochhammerInf (q ^ 2) (q ^ 5) * qPochhammerInf (q ^ 3) (q ^ 5))) (fun q hq => ?_)
     (fun q hq => hasSum_partitionCountIn_two_residues_mod_five hq (by norm_num)
         (by norm_num) (by norm_num)
-      _ fun n => mem_residueSetPM_five 2 n (by norm_num))) n
+      _ fun n => mem_plusMinusResidueSet_five 2 n (by norm_num))) n
   have hc : ∀ n, partitionCountDiffTwoNoOne n = ∑ m ∈ range (n + 1) with m * (m + 1) ≤ n,
       partitionCountAtMostParts m (n - m * (m + 1)) := by
     intro n
@@ -207,20 +208,20 @@ theorem partitionCountDiffTwoNoOne_eq (n : ℕ) :
   have he : (∑' m : ℕ, q ^ (m * (m + 1)) * ∏ j ∈ Icc 1 m, (1 - q ^ j)⁻¹) =
       ∑' m : ℕ, q ^ (m * (m + 1) : ℕ) / qPochhammer q q m := by
     congr 1; ext m; rw [qPochhammer_self_eq_prod, div_eq_mul_inv, prod_inv_distrib]
-  rw [he, DLMF.Bailey.rogers_ramanujan_second hq] at h
+  rw [he, DLMF.QSeries.Bailey.rogers_ramanujan_second hq] at h
   exact h
 
 /-! ### Schur's theorem -/
 
 /-- For `n` a natural number, `n ∈ A_{1,6}` iff `n ≥ 1` and `n ≡ 1, 5 (mod 6)`. -/
-private lemma mem_residueSetPM_one_six (n : ℕ) :
-    n ∈ residueSetPM 1 6 ↔ 1 ≤ n ∧ (n % 6 = 1 ∨ n % 6 = 5) := by
-  simp only [residueSetPM, Set.mem_ofPred_eq, Int.ModEq]
+private lemma mem_plusMinusResidueSet_one_six (n : ℕ) :
+    n ∈ plusMinusResidueSet 1 6 ↔ 1 ≤ n ∧ (n % 6 = 1 ∨ n % 6 = 5) := by
+  simp only [plusMinusResidueSet, Set.mem_ofPred_eq, Int.ModEq]
   omega
 
 /-- The product `∏_{j ∈ A_{1,6}} (1 - q^j)⁻¹ = 1/((q;q⁶)_∞ (q⁵;q⁶)_∞)`. -/
-private lemma hasProd_residueSetPM_one_six {q : ℂ} (hq : ‖q‖ < 1) :
-    HasProd (fun j : ℕ => if j + 1 ∈ residueSetPM 1 6 then (1 - q ^ (j + 1))⁻¹ else 1)
+private lemma hasProd_plusMinusResidueSet_one_six {q : ℂ} (hq : ‖q‖ < 1) :
+    HasProd (fun j : ℕ => if j + 1 ∈ plusMinusResidueSet 1 6 then (1 - q ^ (j + 1))⁻¹ else 1)
       ((qPochhammerInf (q ^ 1) (q ^ 6))⁻¹ * (qPochhammerInf (q ^ 5) (q ^ 6))⁻¹) := by
   have hpos : ∀ r : ℕ, 0 < r → ‖q ^ r‖ < 1 := fun r hr => norm_pow_lt_one hq hr.ne'
   set ι : ℕ ⊕ ℕ → ℕ := Sum.elim (fun i => 6 * i) (fun i => 6 * i + 4) with hι
@@ -234,18 +235,18 @@ private lemma hasProd_residueSetPM_one_six {q : ℂ} (hq : ‖q‖ < 1) :
         using 1
       ext i
       simp only [Function.comp, hι, Sum.elim_inl]
-      rw [ite_eq_left ((mem_residueSetPM_one_six _).mpr ⟨by omega, Or.inl (by omega)⟩),
+      rw [ite_eq_left ((mem_plusMinusResidueSet_one_six _).mpr ⟨by omega, Or.inl (by omega)⟩),
         ← pow_mul, ← pow_add, show 6 * i + 1 = 1 + 6 * i by omega]
     · convert (hasProd_one_sub_mul_pow (w := q ^ 5) (hpos 6 (by norm_num))).inv₀
         (qPochhammerInf_ne_zero_of_norm_lt_one (hpos 5 (by norm_num)) (hpos 6 (by norm_num)))
         using 1
       ext i
       simp only [Function.comp, hι, Sum.elim_inr]
-      rw [ite_eq_left ((mem_residueSetPM_one_six _).mpr ⟨by omega, Or.inr (by omega)⟩),
+      rw [ite_eq_left ((mem_plusMinusResidueSet_one_six _).mpr ⟨by omega, Or.inr (by omega)⟩),
         ← pow_mul, ← pow_add, show 6 * i + 4 + 1 = 5 + 6 * i by omega]
   · intro j hj
     refine ite_eq_right fun hS' => ?_
-    obtain ⟨-, h2⟩ := (mem_residueSetPM_one_six _).mp hS'
+    obtain ⟨-, h2⟩ := (mem_plusMinusResidueSet_one_six _).mp hS'
     rcases h2 with h2 | h2
     · exact hj ⟨Sum.inl ((j + 1) / 6), by simp only [hι, Sum.elim_inl]; omega⟩
     · exact hj ⟨Sum.inr ((j + 1) / 6), by simp only [hι, Sum.elim_inr]; omega⟩
@@ -253,14 +254,14 @@ private lemma hasProd_residueSetPM_one_six {q : ℂ} (hq : ‖q‖ < 1) :
 /-- (26.10.15), Schur's theorem: `p(𝒟'3, n) = p(∈ A_{1,6}, n)`. -/
 @[dlmf 26.10.E15]
 theorem partitionCountSchur_eq (n : ℕ) :
-    partitionCountSchur n = partitionCountIn (residueSetPM 1 6) n := by
+    partitionCountSchur n = partitionCountIn (plusMinusResidueSet 1 6) n := by
   refine congrFun (coeff_eq_of_hasSum_nat_mul_pow (F := fun q =>
     1 / (qPochhammerInf (q ^ 1) (q ^ 6) * qPochhammerInf (q ^ 5) (q ^ 6))) (fun q hq => ?_)
     (fun q hq => ?_)) n
   · rw [← SchurSeries.qPochhammerInf_neg_mul_neg_eq hq]
     exact hasSum_partitionCountSchur hq
-  · obtain ⟨h1, h2⟩ := hasSum_partitionCountIn hq (residueSetPM 1 6)
-    rw [h2.unique (hasProd_residueSetPM_one_six hq), ← mul_inv, ← one_div] at h1
+  · obtain ⟨h1, h2⟩ := hasSum_partitionCountIn hq (plusMinusResidueSet 1 6)
+    rw [h2.unique (hasProd_plusMinusResidueSet_one_six hq), ← mul_inv, ← one_div] at h1
     exact h1
 
 /-- §26.10(iv): `p(𝒟'3, n) ≤ p(𝒟3, n)`. -/
@@ -387,7 +388,7 @@ theorem partitionCountSchur_lt_iff (n : ℕ) :
 `p(𝒟k, n) ≥ p(∈ A_{1,k+3}, n)`. -/
 @[dlmf 26.10.iv]
 theorem partitionCountIn_le_partitionCountDiff {k : ℕ} (hk : 3 < k) (n : ℕ) :
-    partitionCountIn (residueSetPM 1 (k + 3)) n ≤ partitionCountDiff k n := by
+    partitionCountIn (plusMinusResidueSet 1 (k + 3)) n ≤ partitionCountDiff k n := by
   sorry
 
 /-- §26.10(iv): the inequality is strict for all sufficiently large `n` when `k = 2^m - 1`,
@@ -395,7 +396,7 @@ theorem partitionCountIn_le_partitionCountDiff {k : ℕ} (hk : 3 < k) (n : ℕ) 
 @[dlmf 26.10.iv]
 theorem eventually_partitionCountIn_lt_partitionCountDiff {k : ℕ}
     (hk : k = 7 ∨ k = 15 ∨ k = 31 ∨ 32 ≤ k) :
-    ∀ᶠ n in atTop, partitionCountIn (residueSetPM 1 (k + 3)) n < partitionCountDiff k n := by
+    ∀ᶠ n in atTop, partitionCountIn (plusMinusResidueSet 1 (k + 3)) n < partitionCountDiff k n := by
   sorry
 
 /-- (26.10.16): `p(𝒟, n) ∼ e^{π √(n/3)}/(768 n³)^{1/4}` as `n → ∞`. -/

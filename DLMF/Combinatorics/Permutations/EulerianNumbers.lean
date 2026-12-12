@@ -561,7 +561,7 @@ theorem bernoulli_eq_sum_eulerianNumber {m : ℕ} (hm : 2 ≤ m) :
       ∑ k ∈ range (m - 1), (-1 : ℚ) ^ k * eulerianNumber (m - 1) k := by
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
   rw [Nat.add_sub_cancel, alternating_sum_eulerianNumber_eq n (by omega),
-    DLMF.BernoulliEuler.bernoulli_eq_explicit₁₁ (by omega), Nat.add_sub_cancel]
+    DLMF.BernoulliEuler.bernoulli_eq_sum_choose_sum_alternating_pow (by omega), Nat.add_sub_cancel]
 
 /-- (26.14.12): `S(n, m) = (1/m!) ∑_{k=0}^{n-1} ⟨n k⟩ C(k, n-m)` for `n ≥ m`, `n ≥ 1`. -/
 @[dlmf 26.14.E12]

@@ -33,10 +33,10 @@ namespace DLMF.Airy
 
 /-- The generalized Airy argument tends uniformly to infinity with its original variable. -/
 theorem tendsto_norm_generalizedAiryZeta (n : ℕ) (α : ℝ) :
-    Tendsto (fun z : ℂ => ‖generalizedAiryZeta n z‖) (airySector α) atTop := by
+    Tendsto (fun z : ℂ => ‖generalizedAiryZeta n z‖) (DLMF.Core.sector α) atTop := by
   have hn : 0 < (n : ℝ) + 2 := by positivity
   have ht := ((tendsto_rpow_atTop (y := ((n : ℝ) + 2) / 2) (by positivity)).comp
-    (tendsto_comap.mono_left (show airySector α ≤ comap (fun z : ℂ => ‖z‖) atTop from
+    (tendsto_comap.mono_left (show DLMF.Core.sector α ≤ comap (fun z : ℂ => ‖z‖) atTop from
       inf_le_left))).const_mul_atTop (show (0 : ℝ) < 2 / ((n : ℝ) + 2) by positivity)
   refine ht.congr fun z => ?_
   have he : generalizedAiryZeta n z = ((2 / ((n : ℝ) + 2) : ℝ) : ℂ) *
@@ -49,7 +49,7 @@ theorem tendsto_norm_generalizedAiryZeta (n : ℕ) (α : ℝ) :
 right-half-plane sector. -/
 theorem tendsto_generalizedAiryZeta_sector (n : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < generalizedAiryOrder n * π) :
-    Tendsto (generalizedAiryZeta n) (airySector (generalizedAiryOrder n * π - δ))
+    Tendsto (generalizedAiryZeta n) (DLMF.Core.sector (generalizedAiryOrder n * π - δ))
       (sectorAtTop (Real.cos (((n : ℝ) + 2) / 2 * (generalizedAiryOrder n * π - δ)))) := by
   set α := generalizedAiryOrder n * π - δ
   set q := ((n : ℝ) + 2) / 2
@@ -64,7 +64,7 @@ theorem tendsto_generalizedAiryZeta_sector (n : ℕ) {δ : ℝ} (hδ : 0 < δ)
     nlinarith
   refine tendsto_inf.mpr ⟨tendsto_comap_iff.mpr (tendsto_norm_generalizedAiryZeta n α), ?_⟩
   apply tendsto_principal.mpr
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)
   filter_upwards [hmem] with z hz
   set L : ℂ := (q : ℂ) * log z
@@ -129,7 +129,7 @@ theorem generalizedAiry_besselI_sector (n : ℕ) {z : ℂ} (hz : z ≠ 0)
 subsector of `|arg z| < π/(n+2)`. -/
 theorem generalizedAiryA_isLittleO_generalizedAiryB {n : ℕ} (hn : 1 ≤ n)
     {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < generalizedAiryOrder n * π) :
-    (generalizedAiryA n) =o[airySector (generalizedAiryOrder n * π - δ)]
+    (generalizedAiryA n) =o[DLMF.Core.sector (generalizedAiryOrder n * π - δ)]
       (generalizedAiryB n) := by
   set α := generalizedAiryOrder n * π - δ
   set β := ((n : ℝ) + 2) / 2 * α
@@ -155,7 +155,7 @@ theorem generalizedAiryA_isLittleO_generalizedAiryB {n : ℕ} (hn : 1 ≤ n)
   have hP := (DLMF.Bessel.besselI_isEquivalent_sector (ν := p) (by
     change -1 / 2 < generalizedAiryOrder n
     linarith [generalizedAiryOrder_pos n]) hc).comp_tendsto hζ
-  have he : ∀ᶠ z in airySector α, H z ≠ 0 := by
+  have he : ∀ᶠ z in DLMF.Core.sector α, H z ≠ 0 := by
     have hnorm := (tendsto_norm_generalizedAiryZeta n α).eventually (eventually_gt_atTop 0)
     filter_upwards [hnorm] with z hz
     have hz0 : ζ z ≠ 0 := norm_pos_iff.mp hz
@@ -163,16 +163,16 @@ theorem generalizedAiryA_isLittleO_generalizedAiryB {n : ℕ} (hn : 1 ≤ n)
       (Or.inl (mul_ne_zero two_ne_zero hz0))))
       (ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne')
   have hMt : Tendsto (fun z => DLMF.Bessel.besselI (-p) (ζ z) / H z)
-      (airySector α) (𝓝 1) := (isEquivalent_iff_tendsto_one he).mp hM
+      (DLMF.Core.sector α) (𝓝 1) := (isEquivalent_iff_tendsto_one he).mp hM
   have hPt : Tendsto (fun z => DLMF.Bessel.besselI p (ζ z) / H z)
-      (airySector α) (𝓝 1) := (isEquivalent_iff_tendsto_one he).mp hP
+      (DLMF.Core.sector α) (𝓝 1) := (isEquivalent_iff_tendsto_one he).mp hP
   have hS := hMt.add hPt
   have hRatio := (hMt.sub hPt).div hS (by norm_num : (1 : ℂ) + 1 ≠ 0)
   simp only [sub_self, zero_div] at hRatio
   have hSne := hS.eventually (eventually_ne_nhds (by norm_num : (1 : ℂ) + 1 ≠ 0))
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)
-  have hAB : ∀ᶠ z in airySector α,
+  have hAB : ∀ᶠ z in DLMF.Core.sector α,
       generalizedAiryA n z / generalizedAiryB n z = p ^ (1 / 2 : ℂ) *
         ((DLMF.Bessel.besselI (-p) (ζ z) / H z - DLMF.Bessel.besselI p (ζ z) / H z) /
           (DLMF.Bessel.besselI (-p) (ζ z) / H z + DLMF.Bessel.besselI p (ζ z) / H z)) ∧
@@ -211,14 +211,14 @@ theorem generalizedAiryA_isLittleO_generalizedAiryB {n : ℕ} (hn : 1 ≤ n)
   exact ht.congr' (hAB.mono fun z hz => hz.1.symm)
 
 /-- Multiplication by a positive real number preserves an Airy sector filter. -/
-theorem tendsto_ofReal_mul_airySector {c : ℝ} (hc : 0 < c) (α : ℝ) :
-    Tendsto (fun z : ℂ => (c : ℂ) * z) (airySector α) (airySector α) := by
+theorem tendsto_ofReal_mul_sector {c : ℝ} (hc : 0 < c) (α : ℝ) :
+    Tendsto (fun z : ℂ => (c : ℂ) * z) (DLMF.Core.sector α) (DLMF.Core.sector α) := by
   refine tendsto_inf.mpr ⟨tendsto_comap_iff.mpr ?_, tendsto_principal.mpr ?_⟩
-  · have ht := (tendsto_comap.mono_left (show airySector α ≤
+  · have ht := (tendsto_comap.mono_left (show DLMF.Core.sector α ≤
         comap (fun z : ℂ => ‖z‖) atTop from inf_le_left)).const_mul_atTop hc
     refine ht.congr fun z => ?_
     simp [Real.norm_of_nonneg hc.le]
-  · have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  · have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
       mem_inf_of_right (mem_principal_self _)
     filter_upwards [hmem] with z hz
     exact ⟨mul_ne_zero (ofReal_ne_zero.mpr hc.ne') hz.1, by
@@ -274,12 +274,12 @@ theorem generalizedAiry_dominant_factor (n : ℕ) {z : ℂ} (hz : z ≠ 0)
 logarithmic modified-Bessel sector. -/
 theorem tendsto_generalizedAiryLogZeta_logSector (n : ℕ) (δ : ℝ) :
     Tendsto (generalizedAiryLogZeta n)
-      (airySector (3 * generalizedAiryOrder n * π - δ))
+      (DLMF.Core.sector (3 * generalizedAiryOrder n * π - δ))
       (DLMF.Core.logSector (3 * π / 2 - ((n : ℝ) + 2) / 2 * δ)) := by
   let α := 3 * generalizedAiryOrder n * π - δ
   let q := ((n : ℝ) + 2) / 2
   have hq : 0 < q := by positivity
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)
   rw [DLMF.Core.tendsto_logSector_iff]
   constructor
@@ -301,7 +301,7 @@ theorem isBigO_besselJOnLog_generalizedAiry_remainder (n : ℕ) (ν : ℂ) {δ :
     (fun z => DLMF.Bessel.besselJOnLog ν (generalizedAiryLogZeta n z) -
       (Real.sqrt (2 / π) : ℂ) * exp (-generalizedAiryLogZeta n z / 2) *
         cos (generalizedAiryZeta n z - ν * π / 2 - π / 4))
-      =O[airySector (2 * generalizedAiryOrder n * π - δ)]
+      =O[DLMF.Core.sector (2 * generalizedAiryOrder n * π - δ)]
         (fun z => Real.exp (|(generalizedAiryZeta n z).im| -
           3 / 2 * (generalizedAiryLogZeta n z).re)) := by
   let p := generalizedAiryOrder n
@@ -313,10 +313,10 @@ theorem isBigO_besselJOnLog_generalizedAiry_remainder (n : ℕ) (ν : ℂ) {δ :
     field_simp
   have hqd : 0 < q * δ := mul_pos hq hδ
   have hqdπ : q * δ < π := by nlinarith [mul_lt_mul_of_pos_left hδ' hq]
-  have hL : Tendsto (generalizedAiryLogZeta n) (airySector α)
+  have hL : Tendsto (generalizedAiryLogZeta n) (DLMF.Core.sector α)
       (DLMF.Core.logSector (π - q * δ)) := by
     have h := tendsto_generalizedAiryLogZeta_logSector n (p * π + δ)
-    change Tendsto (generalizedAiryLogZeta n) (airySector (3 * p * π - (p * π + δ)))
+    change Tendsto (generalizedAiryLogZeta n) (DLMF.Core.sector (3 * p * π - (p * π + δ)))
       (DLMF.Core.logSector (3 * π / 2 - q * (p * π + δ))) at h
     rwa [show 3 * p * π - (p * π + δ) = α by dsimp only [α]; ring,
       show 3 * π / 2 - q * (p * π + δ) = π - q * δ by nlinarith [hqp]] at h
@@ -327,8 +327,8 @@ theorem isBigO_besselJOnLog_generalizedAiry_remainder (n : ℕ) (ν : ℂ) {δ :
     have h := DLMF.Bessel.isBigO_besselJOnLog_remainder ν hqd hqdπ 1
     norm_num [Finset.sum_range_succ, smul_eq_mul] at h ⊢
     exact h
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 := by
-    have hfull : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 := by
+    have hfull : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
       mem_inf_of_right (mem_principal_self _)
     exact hfull.mono fun _ hz => hz.1
   refine (hJ.comp_tendsto hL).congr' ?_ ?_
@@ -342,7 +342,7 @@ theorem isBigO_besselJOnLog_generalizedAiry_remainder (n : ℕ) (ν : ℂ) {δ :
 @[dlmf 9.13.E9]
 theorem generalizedAiryA_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < 3 * generalizedAiryOrder n * π) :
-    IsBigO (airySector (3 * generalizedAiryOrder n * π - δ))
+    IsBigO (DLMF.Core.sector (3 * generalizedAiryOrder n * π - δ))
       (fun z => generalizedAiryA n z -
           ((((generalizedAiryOrder n : ℂ) / π) ^ (1 / 2 : ℂ) *
           sin ((generalizedAiryOrder n : ℂ) * π)) * z ^ (-(n : ℂ) / 4) *
@@ -371,8 +371,8 @@ theorem generalizedAiryA_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
       DLMF.Bessel.besselKOnLog (p : ℂ) w - 1) =O[DLMF.Core.logSector (3 * π / 2 - q * δ)]
       (fun w => exp (-w)) := by
     simpa [Finset.sum_range_succ, smul_eq_mul] using hK.isBigO 1
-  have hO := (isBigO_refl P (airySector α)).mul (hK1.comp_tendsto hL)
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hO := (isBigO_refl P (DLMF.Core.sector α)).mul (hK1.comp_tendsto hL)
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)
   have hp : 0 < p := generalizedAiryOrder_pos n
   have hp3 : 3 * p ≤ 1 := by
@@ -390,7 +390,7 @@ theorem generalizedAiryA_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
     dsimp only [P, C]
     linear_combination sin ((p : ℂ) * π) * h
   refine IsBigO.norm_right ?_
-  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (airySector α))
+  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (DLMF.Core.sector α))
   · filter_upwards [hmem] with z hz
     have hslit : z ∈ slitPlane :=
       mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
@@ -414,7 +414,7 @@ theorem generalizedAiryA_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
 @[dlmf 9.13.E10]
 theorem generalizedAiryA_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd : Odd n) {δ : ℝ}
     (hδ : 0 < δ) (hδ' : δ < 2 * generalizedAiryOrder n * π) :
-    IsBigO (airySector (2 * generalizedAiryOrder n * π - δ))
+    IsBigO (DLMF.Core.sector (2 * generalizedAiryOrder n * π - δ))
       (fun z => generalizedAiryA n (-z) -
           (2 * ((generalizedAiryOrder n : ℂ) / π) ^ (1 / 2 : ℂ) *
           cos ((generalizedAiryOrder n : ℂ) * π / 2) * z ^ (-(n : ℂ) / 4) *
@@ -431,8 +431,8 @@ theorem generalizedAiryA_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
   let C := ‖(p / π) ^ (1 / 2 : ℂ)‖ / Real.sqrt (2 / π)
   have hM := isBigO_besselJOnLog_generalizedAiry_remainder n (-p) hδ hδ'
   have hP := isBigO_besselJOnLog_generalizedAiry_remainder n p hδ hδ'
-  have hO := (IsBigO.norm_right (isBigO_refl P (airySector α))).mul (hM.add hP)
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hO := (IsBigO.norm_right (isBigO_refl P (DLMF.Core.sector α))).mul (hM.add hP)
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)
   have hp3 : 3 * generalizedAiryOrder n ≤ 1 := by
     have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
@@ -440,7 +440,7 @@ theorem generalizedAiryA_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
     rw [mul_one_div, div_le_one (by positivity : (0 : ℝ) < n + 2)]
     linarith
   have hαπ : α < π := by dsimp only [α]; nlinarith [Real.pi_pos]
-  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (airySector α))
+  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (DLMF.Core.sector α))
   · filter_upwards [hmem] with z hz
     have hslit : z ∈ slitPlane :=
       mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
@@ -474,7 +474,7 @@ theorem generalizedAiryA_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
 @[dlmf 9.13.E11]
 theorem generalizedAiryB_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < 1 * generalizedAiryOrder n * π) :
-    IsBigO (airySector (1 * generalizedAiryOrder n * π - δ))
+    IsBigO (DLMF.Core.sector (1 * generalizedAiryOrder n * π - δ))
       (fun z => generalizedAiryB n z -
           ((1 / (π : ℂ) ^ (1 / 2 : ℂ)) * z ^ (-(n : ℂ) / 4) * exp (generalizedAiryZeta n z)))
           (fun z => ‖z ^ (-(n : ℂ) / 4) * exp (generalizedAiryZeta n z) /
@@ -505,9 +505,9 @@ theorem generalizedAiryB_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
   have hP := (DLMF.Bessel.besselI_sub_main_isBigO_sector (ν := p) (by
     change -1 / 2 < generalizedAiryOrder n
     linarith [generalizedAiryOrder_pos n]) hc).comp_tendsto hζ
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)
-  have hmain : ∀ᶠ z in airySector α, 2 * P z * H z =
+  have hmain : ∀ᶠ z in DLMF.Core.sector α, 2 * P z * H z =
       1 / (π : ℂ) ^ (1 / 2 : ℂ) * z ^ (-(n : ℂ) / 4) * exp (ζ z) := by
     filter_upwards [hmem] with z hz
     have harg : |arg z| < π / ((n : ℝ) + 2) := by
@@ -525,7 +525,7 @@ theorem generalizedAiryB_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
     calc _ = (2 * p ^ (1 / 2 : ℂ) * z ^ (1 / 2 : ℂ) *
           (2 * ζ z) ^ (-1 / 2 : ℂ)) * exp (ζ z) / (Real.sqrt π : ℂ) := by ring
       _ = _ := by rw [hf]; ring
-  have hO := (isBigO_refl P (airySector α)).mul (hM.add hP)
+  have hO := (isBigO_refl P (DLMF.Core.sector α)).mul (hM.add hP)
   refine IsBigO.norm_right ?_
   refine (hO.congr' ?_ EventuallyEq.rfl).trans ?_
   · filter_upwards [hmem, hmain] with z hz hm
@@ -542,7 +542,7 @@ theorem generalizedAiryB_asymptotic {n : ℕ} (hn : 1 ≤ n)  {δ : ℝ} (hδ : 
       (DLMF.Bessel.besselI p (ζ z) - H z)) = _
     dsimp only [P]
     ring
-  · have h := isBigO_const_mul_self (1 / (2 * (π : ℂ) ^ (1 / 2 : ℂ))) Q (airySector α)
+  · have h := isBigO_const_mul_self (1 / (2 * (π : ℂ) ^ (1 / 2 : ℂ))) Q (DLMF.Core.sector α)
     refine h.congr' ?_ EventuallyEq.rfl
     filter_upwards [hmain] with z hm
     dsimp only [Function.comp_apply]
@@ -555,7 +555,7 @@ as `z → ∞` in `|ph z| ≤ pπ - δ` (DLMF 9.13.10). -/
 @[dlmf 9.13.E10]
 theorem generalizedAiryA_negative_even_asymptotic {n : ℕ} (hn : 1 ≤ n)  (heven : Even n) {δ : ℝ}
     (hδ : 0 < δ) (hδ' : δ < 1 * generalizedAiryOrder n * π) :
-    IsBigO (airySector (1 * generalizedAiryOrder n * π - δ))
+    IsBigO (DLMF.Core.sector (1 * generalizedAiryOrder n * π - δ))
       (fun z => generalizedAiryA n (-z) -
           ((((generalizedAiryOrder n : ℂ) / π) ^ (1 / 2 : ℂ)) * z ^ (-(n : ℂ) / 4) *
           exp (generalizedAiryZeta n z)))
@@ -577,7 +577,7 @@ in `|ph z| ≤ 2pπ - δ`, error `O(|z^{-n/4}/ζ| e^{|ℑζ|})` (DLMF 9.13.12). 
 @[dlmf 9.13.E12]
 theorem generalizedAiryB_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd : Odd n) {δ : ℝ}
     (hδ : 0 < δ) (hδ' : δ < 2 * generalizedAiryOrder n * π) :
-    IsBigO (airySector (2 * generalizedAiryOrder n * π - δ))
+    IsBigO (DLMF.Core.sector (2 * generalizedAiryOrder n * π - δ))
       (fun z => generalizedAiryB n (-z) -
           (-2 / (π : ℂ) ^ (1 / 2 : ℂ) * sin ((generalizedAiryOrder n : ℂ) * π / 2) *
           z ^ (-(n : ℂ) / 4) *
@@ -594,8 +594,8 @@ theorem generalizedAiryB_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
   let C := ‖1 / (π : ℂ) ^ (1 / 2 : ℂ)‖ / Real.sqrt (2 / π)
   have hM := isBigO_besselJOnLog_generalizedAiry_remainder n (-p) hδ hδ'
   have hP := isBigO_besselJOnLog_generalizedAiry_remainder n p hδ hδ'
-  have hO := (IsBigO.norm_right (isBigO_refl P (airySector α))).mul (hM.sub hP)
-  have hmem : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+  have hO := (IsBigO.norm_right (isBigO_refl P (DLMF.Core.sector α))).mul (hM.sub hP)
+  have hmem : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
     mem_inf_of_right (mem_principal_self _)
   have hp3 : 3 * generalizedAiryOrder n ≤ 1 := by
     have hnr : (1 : ℝ) ≤ n := by exact_mod_cast hn
@@ -603,7 +603,7 @@ theorem generalizedAiryB_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
     rw [mul_one_div, div_le_one (by positivity : (0 : ℝ) < n + 2)]
     linarith
   have hαπ : α < π := by dsimp only [α]; nlinarith [Real.pi_pos]
-  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (airySector α))
+  refine (hO.congr' ?_ ?_).trans (isBigO_const_mul_self C Q (DLMF.Core.sector α))
   · filter_upwards [hmem] with z hz
     have hslit : z ∈ slitPlane :=
       mem_slitPlane_iff_arg.mpr ⟨(lt_of_le_of_lt (le_abs_self _) (hz.2.trans_lt hαπ)).ne, hz.1⟩
@@ -637,7 +637,7 @@ theorem generalizedAiryB_negative_odd_asymptotic {n : ℕ} (hn : 1 ≤ n)  (hodd
 @[dlmf 9.13.E12]
 theorem generalizedAiryB_negative_even_asymptotic {n : ℕ} (hn : 1 ≤ n)  (heven : Even n) {δ : ℝ}
     (hδ : 0 < δ) (hδ' : δ < 3 * generalizedAiryOrder n * π) :
-    IsBigO (airySector (3 * generalizedAiryOrder n * π - δ))
+    IsBigO (DLMF.Core.sector (3 * generalizedAiryOrder n * π - δ))
       (fun z => generalizedAiryB n (-z) -
           ((1 / (π : ℂ) ^ (1 / 2 : ℂ) * sin ((generalizedAiryOrder n : ℂ) * π)) *
           z ^ (-(n : ℂ) / 4) *
@@ -666,10 +666,10 @@ closed subsector of its stated recessive sector, DLMF §9.13(i). -/
 @[dlmf 9.13.E18]
 theorem olverAiry_rotated_recessive {m : ℕ} (hm : 3 ≤ m) (j : ℤ)
     {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / m) :
-    IsLittleO (comap (fun z : ℂ => z * exp (-2 * j * π * I / m)) (airySector (π / m - δ)))
+    IsLittleO (comap (fun z : ℂ => z * exp (-2 * j * π * I / m)) (DLMF.Core.sector (π / m - δ)))
       (fun z => olverAiryU m (z * exp (-2 * j * π * I / m)))
       (fun z => olverAiryVBar m (z * exp (-2 * j * π * I / m))) := by
-  suffices h : IsLittleO (airySector (π / m - δ)) (olverAiryU m) (olverAiryVBar m) from
+  suffices h : IsLittleO (DLMF.Core.sector (π / m - δ)) (olverAiryU m) (olverAiryVBar m) from
     h.comp_tendsto tendsto_comap
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 2 := ⟨m - 2, by omega⟩
   have hn : 1 ≤ n := by omega
@@ -686,7 +686,7 @@ theorem olverAiry_rotated_recessive {m : ℕ} (hm : 3 ≤ m) (j : ℤ)
     simp [generalizedAiryOrder, div_eq_mul_inv, mul_comm]
   rw [hα]
   have h := (generalizedAiryA_isLittleO_generalizedAiryB hn hδ hδp).comp_tendsto
-    (tendsto_ofReal_mul_airySector hc (generalizedAiryOrder n * π - δ))
+    (tendsto_ofReal_mul_sector hc (generalizedAiryOrder n * π - δ))
   set C₁ : ℂ := (2 * π : ℂ) ^ (1 / 2 : ℂ) *
     ((((n + 2 : ℕ) : ℂ)) / 2) ^ (((((n + 2 : ℕ) : ℂ)) - 1) / ((n + 2 : ℕ) : ℂ)) /
       sin (π / ((n + 2 : ℕ) : ℂ))
@@ -704,7 +704,7 @@ theorem olverAiry_rotated_recessive {m : ℕ} (hm : 3 ≤ m) (j : ℤ)
     exact div_ne_zero (mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl hπ))
       (cpow_ne_zero_iff.mpr (Or.inl hbase))) hs
   have h' := (h.const_mul_left C₁).const_mul_right hC₂
-  change IsLittleO (airySector (generalizedAiryOrder n * π - δ))
+  change IsLittleO (DLMF.Core.sector (generalizedAiryOrder n * π - δ))
     (fun z => olverAiryU (n + 2) z) (fun z => olverAiryVBar (n + 2) z)
   simpa only [Function.comp_apply, he, olverAiryU, olverAiryVBar,
     Nat.add_sub_cancel, C₁, C₂] using h'

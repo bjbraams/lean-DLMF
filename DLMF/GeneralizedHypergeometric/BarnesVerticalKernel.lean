@@ -548,8 +548,8 @@ private theorem eq_generalizedHypergeometric_of_right_region (a b : Multiset ℂ
   have hs : HasSum (fun k : ℕ => generalizedHypergeometricCoeff a b k * (-exp w) ^ k)
       (generalizedHypergeometric a b (-exp w)) := by
     rcases h with h | ⟨h, hw⟩
-    · exact generalizedHypergeometric_hasSum_entire h hb _
-    · exact generalizedHypergeometric_hasSum_disk h.le hb (by
+    · exact hasSum_generalizedHypergeometric h hb _
+    · exact hasSum_generalizedHypergeometric_of_norm_lt_one h.le hb (by
         rw [norm_neg, norm_exp, Real.exp_lt_one_iff]
         exact hw)
   have ht := (hs.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)).add
@@ -743,7 +743,6 @@ theorem generalizedHypergeometric_barnes_vertical (a b : Multiset ℂ) (ha : Low
     exact eq_generalizedHypergeometric_of_right_region a b ha hb L hL w (Or.inl hEq.le) harg
   · exact eq_generalizedHypergeometric_of_balanced a b ha hb L hL w (by omega) harg
 
-set_option linter.unusedVariables false in
 set_option maxHeartbeats 600000 in
 /-- For p>q+1 the divergent formal series is the Barnes value asymptotic on every closed proper
 logarithmic sector. -/
@@ -751,7 +750,7 @@ logarithmic sector. -/
 theorem generalizedHypergeometric_barnes_formal_asymptotic (a b : Multiset ℂ)
     (ha : LowerParametersRegular a)
     (hb : LowerParametersRegular b)
-    (hpq : b.card + 1 < a.card) (L : ℝ → ℂ) (hL : GeneralizedVerticalBarnesContour a L)
+    (_hpq : b.card + 1 < a.card) (L : ℝ → ℂ) (hL : GeneralizedVerticalBarnesContour a L)
     (N : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδpq : δ < a.card + 1 - b.card) :
     Asymptotics.IsBigO (generalizedZeroLogSector ((a.card + 1 - b.card - δ) * Real.pi / 2))
       (fun w => barnesHypergeometricLog a b L w -

@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Elliptic.Basic.Theta
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Jacobi's theta functions: series, periodicity and parity
@@ -50,7 +51,7 @@ theorem jacobiThetaFourTau_eq_tsum (z τ : ℂ) :
 @[dlmf 20.2.E8 "special case m = 1, n = 0"]
 theorem jacobiThetaThreeTau_add_pi (z τ : ℂ) :
     jacobiThetaThreeTau (z + π) τ = jacobiThetaThreeTau z τ := by
-  rw [jacobiThetaThreeTau, jacobiThetaThreeTau, add_div, div_self pi_ne_zero',
+  rw [jacobiThetaThreeTau, jacobiThetaThreeTau, add_div, div_self Complex.ofReal_pi_ne_zero,
       jacobiTheta₂_add_left]
 
 /-- `θ₃` is even. -/
@@ -64,10 +65,11 @@ theorem jacobiThetaThreeTau_neg (z τ : ℂ) :
 theorem jacobiThetaThreeTau_add_pi_mul (z τ : ℂ) :
     jacobiThetaThreeTau (z + π * τ) τ =
       cexp (-(π * I * τ) - 2 * I * z) * jacobiThetaThreeTau z τ := by
-  rw [jacobiThetaThreeTau, jacobiThetaThreeTau, add_div, mul_div_cancel_left₀ _ pi_ne_zero',
+  rw [jacobiThetaThreeTau, jacobiThetaThreeTau, add_div,
+    mul_div_cancel_left₀ _ Complex.ofReal_pi_ne_zero,
     jacobiTheta₂_add_left']
   congr 2
-  field_simp [pi_ne_zero']
+  field_simp [Complex.ofReal_pi_ne_zero]
   ring
 
 /-- `θ₃(z - πτ|τ) = q⁻¹ e^{2iz} θ₃(z|τ)`. -/

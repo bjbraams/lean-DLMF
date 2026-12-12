@@ -138,7 +138,7 @@ private lemma continuous_generalizedAsymptoticNu {p q : ℕ} (a : Fin p → ℂ)
   fun_prop
 
 /-- The finite coefficient sum is continuous where the augmented lower parameters are distinct. -/
-lemma generalizedAsymptoticEkm_continuousAt {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
+lemma continuousAt_generalizedAsymptoticEkm {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (hb : Function.Injective (generalizedAsymptoticAugment b)) (k m : ℕ) :
     ContinuousAt (fun c : Fin q → ℂ => generalizedAsymptoticEkm a c k m) b := by
   classical
@@ -162,7 +162,7 @@ lemma generalizedAsymptoticEkm_continuousAt {p q : ℕ} (a : Fin p → ℂ) (b :
       sub_ne_zero.mpr (fun he => (Finset.mem_erase.mp hi).1 (hb he))
 
 /-- The raw finite recurrence is continuous at distinct augmented lower parameters. -/
-lemma generalizedAsymptoticCRaw_continuousAt {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
+lemma continuousAt_generalizedAsymptoticCRaw {p q : ℕ} (a : Fin p → ℂ) (b : Fin q → ℂ)
     (hb : Function.Injective (generalizedAsymptoticAugment b)) (k : ℕ) :
     ContinuousAt (fun c : Fin q → ℂ => generalizedAsymptoticCRaw a c k) b := by
   induction k using Nat.strong_induction_on with
@@ -176,7 +176,7 @@ lemma generalizedAsymptoticCRaw_continuousAt {p q : ℕ} (a : Fin p → ℂ) (b 
       apply ContinuousAt.neg
       apply tendsto_finsetSum
       intro m hm
-      exact (ih m m.isLt).mul (generalizedAsymptoticEkm_continuousAt a b hb (k + 1) m)
+      exact (ih m m.isLt).mul (continuousAt_generalizedAsymptoticEkm a b hb (k + 1) m)
 
 /-- At distinct augmented lower parameters, the selected limiting coefficient equals
 the ordinary finite recurrence coefficient. -/
@@ -184,7 +184,7 @@ lemma generalizedAsymptoticC_eq_raw {p q : ℕ} (a : Fin p → ℂ) (b : Fin q �
     (hb : Function.Injective (generalizedAsymptoticAugment b)) (k : ℕ) :
     generalizedAsymptoticC a b k = generalizedAsymptoticCRaw a b k := by
   have he : generalizedAsymptoticPerturb b 0 = b := by ext j; simp [generalizedAsymptoticPerturb]
-  have hc := (generalizedAsymptoticCRaw_continuousAt a b hb k).comp_of_eq (show ContinuousAt
+  have hc := (continuousAt_generalizedAsymptoticCRaw a b hb k).comp_of_eq (show ContinuousAt
     (fun ε : ℂ => generalizedAsymptoticPerturb b ε) 0 by
       unfold generalizedAsymptoticPerturb
       fun_prop) he

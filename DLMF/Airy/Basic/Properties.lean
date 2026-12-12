@@ -58,7 +58,8 @@ open DLMF.Bessel
 /-! ### The two even/odd series -/
 
 /-- The chain rule for `z ↦ ₀F̃₁(;c;z³/9)`: its derivative is `(z²/3) ₀F̃₁(;c+1;z³/9)`. -/
-theorem hasDerivAt_reg0F1_cube {c c' : ℂ} (hc : c + 1 = c') (z : ℂ) :
+theorem hasDerivAt_regularizedHGFun_empty_singleton_cube_div_nine {c c' : ℂ} (hc : c + 1 = c') (z :
+    ℂ) :
     HasDerivAt (fun z : ℂ => regularizedHGFun (∅ : Multiset ℂ) {c} (z ^ 3 / 9))
       (z ^ 2 / 3 * regularizedHGFun (∅ : Multiset ℂ) {c'} (z ^ 3 / 9)) z := by
   subst hc
@@ -69,22 +70,26 @@ theorem hasDerivAt_reg0F1_cube {c c' : ℂ} (hc : c + 1 = c') (z : ℂ) :
 
 /-- The contiguous relation `₀F̃₁(;c;w) = c ₀F̃₁(;c+1;w) + w ₀F̃₁(;c+2;w)`, with the shifted
 parameters given as equations. -/
-theorem reg0F1_contiguous_of_eq {c c₁ c₂ : ℂ} (h₁ : c + 1 = c₁) (h₂ : c + 1 + 1 = c₂) (w : ℂ) :
+theorem regularizedHGFun_empty_singleton_eq_mul_add_mul {c c₁ c₂ : ℂ} (h₁ : c + 1 = c₁) (h₂ : c + 1
+    + 1 = c₂) (w : ℂ) :
     regularizedHGFun (∅ : Multiset ℂ) {c} w =
       c * regularizedHGFun ∅ {c₁} w + w * regularizedHGFun ∅ {c₂} w := by
   subst h₁ h₂
-  exact regularized0F1_contiguous c w
+  rw [add_assoc, one_add_one_eq_two]
+  exact Complex.regularizedHGFun_zero_singleton_eq_mul_add_mul c w
 
 /-- `airyF` has derivative `airyFDeriv`. -/
 theorem hasDerivAt_airyF (z : ℂ) : HasDerivAt airyF (airyFDeriv z) z :=
-  hasDerivAt_reg0F1_cube (by norm_num) z
+  hasDerivAt_regularizedHGFun_empty_singleton_cube_div_nine (by norm_num) z
 
 /-- `airyFDeriv` has derivative `z · airyF z`, so `f'' = z f`. -/
 theorem hasDerivAt_airyFDeriv (z : ℂ) : HasDerivAt airyFDeriv (z * airyF z) z := by
-  have h := ((hasDerivAt_pow 2 z).div_const 3).mul (hasDerivAt_reg0F1_cube
+  have h := ((hasDerivAt_pow 2 z).div_const 3).mul
+      (hasDerivAt_regularizedHGFun_empty_singleton_cube_div_nine
     (c := 5 / 3) (c' := 8 / 3) (by norm_num) z)
   have e : z * airyF z = z * regularizedHGFun (∅ : Multiset ℂ) {2 / 3} (z ^ 3 / 9) := rfl
-  rw [e, reg0F1_contiguous_of_eq (c := 2 / 3) (c₁ := 5 / 3) (c₂ := 8 / 3) (by norm_num)
+  rw [e, regularizedHGFun_empty_singleton_eq_mul_add_mul (c := 2 / 3) (c₁ := 5 / 3) (c₂ := 8 / 3)
+      (by norm_num)
     (by norm_num)]
   refine h.congr_deriv ?_
   norm_num
@@ -92,7 +97,8 @@ theorem hasDerivAt_airyFDeriv (z : ℂ) : HasDerivAt airyFDeriv (z * airyF z) z 
 
 /-- `airyG` has derivative `airyGDeriv`. -/
 theorem hasDerivAt_airyG (z : ℂ) : HasDerivAt airyG (airyGDeriv z) z := by
-  have h := (hasDerivAt_id z).mul (hasDerivAt_reg0F1_cube (c := 4 / 3) (c' := 7 / 3)
+  have h := (hasDerivAt_id z).mul (hasDerivAt_regularizedHGFun_empty_singleton_cube_div_nine (c := 4
+      / 3) (c' := 7 / 3)
     (by norm_num) z)
   refine h.congr_deriv ?_
   simp only [airyGDeriv, id]
@@ -100,24 +106,28 @@ theorem hasDerivAt_airyG (z : ℂ) : HasDerivAt airyG (airyGDeriv z) z := by
 
 /-- `airyGDeriv` has derivative `z · airyG z`, so `g'' = z g`. -/
 theorem hasDerivAt_airyGDeriv (z : ℂ) : HasDerivAt airyGDeriv (z * airyG z) z := by
-  have h := (hasDerivAt_reg0F1_cube (c := 4 / 3) (c' := 7 / 3) (by norm_num) z).add
-    (((hasDerivAt_pow 3 z).div_const 3).mul (hasDerivAt_reg0F1_cube
+  have h := (hasDerivAt_regularizedHGFun_empty_singleton_cube_div_nine (c := 4 / 3) (c' := 7 / 3)
+      (by norm_num) z).add
+    (((hasDerivAt_pow 3 z).div_const 3).mul
+        (hasDerivAt_regularizedHGFun_empty_singleton_cube_div_nine
       (c := 7 / 3) (c' := 10 / 3) (by norm_num) z))
   have e : z * airyG z = z * (z * regularizedHGFun (∅ : Multiset ℂ) {4 / 3} (z ^ 3 / 9)) := rfl
-  rw [e, reg0F1_contiguous_of_eq (c := 4 / 3) (c₁ := 7 / 3) (c₂ := 10 / 3) (by norm_num)
+  rw [e, regularizedHGFun_empty_singleton_eq_mul_add_mul (c := 4 / 3) (c₁ := 7 / 3) (c₂ := 10 / 3)
+      (by norm_num)
     (by norm_num)]
   refine h.congr_deriv ?_
   norm_num
   ring
 
 /-- The regularized `₀F̃₁(;c;·)` takes the value `1/Γ(c)` at the origin. -/
-theorem reg0F1_zero (c : ℂ) : regularizedHGFun (∅ : Multiset ℂ) {c} 0 = (Gamma c)⁻¹ := by
+theorem regularizedHGFun_empty_singleton_zero (c : ℂ) : regularizedHGFun (∅ : Multiset ℂ) {c} 0 =
+    (Gamma c)⁻¹ := by
   rw [Complex.regularizedHGFun_zero]
   exact (regularizedHGFunCoeff_empty c 0).trans (by simp)
 
 /-- `f(0) = 1/Γ(2/3)`. -/
 theorem airyF_zero : airyF 0 = (Gamma (2 / 3))⁻¹ := by
-  rw [airyF, show (0 : ℂ) ^ 3 / 9 = 0 by norm_num, reg0F1_zero]
+  rw [airyF, show (0 : ℂ) ^ 3 / 9 = 0 by norm_num, regularizedHGFun_empty_singleton_zero]
 
 /-- `g(0) = 0`. -/
 theorem airyG_zero : airyG 0 = 0 := by simp [airyG]
@@ -129,7 +139,8 @@ theorem airyFDeriv_zero : airyFDeriv 0 = 0 := by simp [airyFDeriv]
 theorem airyGDeriv_zero : airyGDeriv 0 = 3 * (Gamma (1 / 3))⁻¹ := by
   have h : Gamma (4 / 3) = 1 / 3 * Gamma (1 / 3) := by
     rw [show (4 / 3 : ℂ) = 1 / 3 + 1 by norm_num, Complex.Gamma_add_one _ (by norm_num)]
-  rw [airyGDeriv, show (0 : ℂ) ^ 3 / 9 = 0 by norm_num, reg0F1_zero, reg0F1_zero, h]
+  rw [airyGDeriv, show (0 : ℂ) ^ 3 / 9 = 0
+      by norm_num, regularizedHGFun_empty_singleton_zero, regularizedHGFun_empty_singleton_zero, h]
   ring
 
 /-! ### Definitions of `Ai`, `Bi` and their derivatives -/
@@ -362,18 +373,19 @@ theorem omega_cube : exp (2 * π * I / 3) ^ 3 = 1 := by
     exp_two_pi_mul_I]
 
 /-- `₀F̃₁(;c;(ωz)³/9) = ₀F̃₁(;c;z³/9)` when `ω³ = 1`. -/
-private lemma reg0F1_root_unity_mul_cube {c ω : ℂ} (hω : ω ^ 3 = 1) (z : ℂ) :
+private lemma regularizedHGFun_empty_singleton_mul_cube_of_pow_three_eq_one {c ω : ℂ} (hω : ω ^ 3 =
+    1) (z : ℂ) :
     regularizedHGFun (∅ : Multiset ℂ) {c} ((ω * z) ^ 3 / 9) =
       regularizedHGFun (∅ : Multiset ℂ) {c} (z ^ 3 / 9) := by
   rw [mul_pow, hω, one_mul]
 
 /-- `f(ωz) = f(z)` when `ω³ = 1`. -/
 theorem airyF_mul {ω : ℂ} (hω : ω ^ 3 = 1) (z : ℂ) : airyF (ω * z) = airyF z :=
-  reg0F1_root_unity_mul_cube hω z
+  regularizedHGFun_empty_singleton_mul_cube_of_pow_three_eq_one hω z
 
 /-- `g(ωz) = ω g(z)` when `ω³ = 1`. -/
 theorem airyG_mul {ω : ℂ} (hω : ω ^ 3 = 1) (z : ℂ) : airyG (ω * z) = ω * airyG z := by
-  simp only [airyG, reg0F1_root_unity_mul_cube hω z]; ring
+  simp only [airyG, regularizedHGFun_empty_singleton_mul_cube_of_pow_three_eq_one hω z]; ring
 
 /-- `(√3)² = 3` in `ℂ`. -/
 theorem sqrt_three_sq : ((Real.sqrt 3 : ℝ) : ℂ) ^ 2 = 3 := by
@@ -494,20 +506,20 @@ theorem airyBi_add_omega (z : ℂ) :
 /-! ### Real values on the real line -/
 
 /-- For real `c`, `₀F̃₁(;c;(z̄)³/9)` is the conjugate of `₀F̃₁(;c;z³/9)`. -/
-private lemma reg0F1_conj_cube_div_nine (c : ℝ) (z : ℂ) :
+private lemma regularizedHGFun_empty_singleton_conj_cube_div_nine (c : ℝ) (z : ℂ) :
     regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (conj z ^ 3 / 9) =
       conj (regularizedHGFun (∅ : Multiset ℂ) {(c : ℂ)} (z ^ 3 / 9)) := by
   rw [← regularized0F1_conj, map_div₀, map_pow, map_ofNat]
 
 /-- `f(z̄) = conj (f z)`. -/
 theorem airyF_conj (z : ℂ) : airyF (conj z) = conj (airyF z) := by
-  have h := reg0F1_conj_cube_div_nine (2 / 3) z
+  have h := regularizedHGFun_empty_singleton_conj_cube_div_nine (2 / 3) z
   push_cast at h
   exact h
 
 /-- `g(z̄) = conj (g z)`. -/
 theorem airyG_conj (z : ℂ) : airyG (conj z) = conj (airyG z) := by
-  have h := reg0F1_conj_cube_div_nine (4 / 3) z
+  have h := regularizedHGFun_empty_singleton_conj_cube_div_nine (4 / 3) z
   push_cast at h
   simp only [airyG, map_mul, h]
 

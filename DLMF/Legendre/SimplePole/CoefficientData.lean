@@ -8,6 +8,7 @@ module
 public import DLMFMathlib.Analysis.ODE.SimplePoleCoefficients
 public import Mathlib.Analysis.RCLike.Sqrt
 import Mathlib.Analysis.Complex.SqrtDeriv
+import TauCeti.Analysis.Complex.Sqrt
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
@@ -55,10 +56,6 @@ theorem isCoefficientSequence_iff (m : ℂ) (A B : ℕ → ℂ → ℂ) (D : Set
       IsSimplePoleCoefficientSequence (perturbation m) m A B D ∧
         ∀ s, A (s + 1) 0 = 2 * m * B s 0 := Iff.rfl
 
-/-- The principal square root squares back. -/
-theorem sqrt_sq_eq (z : ℂ) : sqrt z ^ 2 = z := by
-  simp [Complex.sqrt]
-
 /-- Fifth-order Taylor bound for `sinh` on the unit disc. -/
 theorem norm_sinh_sub_le {w : ℂ} (hw : ‖w‖ ≤ 1) : ‖sinh w - w - w ^ 3 / 6‖ ≤ ‖w‖ ^ 5 := by
   have h1 := Complex.exp_bound hw (n := 5) (by norm_num)
@@ -90,7 +87,7 @@ theorem differentiableAt_sinh_sqrt_sq {ζ : ℂ} (hζ : ζ ≠ 0) :
       left; simp only [neg_re]; exact neg_pos.mpr (lt_of_le_of_ne hs.1 this)
     have heq : (fun z => sinh (sqrt z) ^ 2) = fun z => sinh (I * sqrt (-z)) ^ 2 := by
       funext z
-      exact sinh_sq_eq_of_sq_eq (by rw [sqrt_sq_eq, mul_pow, sqrt_sq_eq, I_sq]; ring)
+      exact sinh_sq_eq_of_sq_eq (by rw [Complex.sq_sqrt, mul_pow, Complex.sq_sqrt, I_sq]; ring)
     rw [heq]
     exact (((differentiableAt_sqrt hs').comp ζ differentiableAt_id.neg).const_mul I).csinh.pow 2
 
@@ -102,7 +99,7 @@ theorem sinh_sqrt_ne_zero {ζ : ℂ} (hζ : ζ ≠ 0)
   obtain ⟨k, hk⟩ := sin_eq_zero_iff.mp this
   have hsq : ζ = -((k : ℂ) * Real.pi) ^ 2 := by
     have := congrArg (· ^ 2) hk
-    simp only [mul_pow, sqrt_sq_eq, I_sq] at this
+    simp only [mul_pow, Complex.sq_sqrt, I_sq] at this
     linear_combination -this
   have hk0 : k ≠ 0 := by rintro rfl; simp at hsq; exact hζ hsq
   refine hpoles k.natAbs (Int.natAbs_pos.mpr hk0) ?_
@@ -115,7 +112,7 @@ theorem sinh_sqrt_ne_zero {ζ : ℂ} (hζ : ζ ≠ 0)
 theorem tendsto_perturbation (m : ℂ) :
     Tendsto (perturbation m) (𝓝[≠] 0) (𝓝 (perturbation m 0)) := by
   set b : ℂ → ℂ := fun ζ => (sinh (sqrt ζ) - sqrt ζ - sqrt ζ ^ 3 / 6) / (sqrt ζ * ζ)
-  have hnorm (ζ : ℂ) : ‖sqrt ζ‖ ^ 2 = ‖ζ‖ := by rw [← norm_pow, sqrt_sq_eq]
+  have hnorm (ζ : ℂ) : ‖sqrt ζ‖ ^ 2 = ‖ζ‖ := by rw [← norm_pow, Complex.sq_sqrt]
   have hb : Tendsto b (𝓝[≠] 0) (𝓝 0) := by
     have hle : ∀ᶠ ζ in 𝓝[≠] (0 : ℂ), ‖b ζ‖ ≤ ‖ζ‖ := by
       filter_upwards [self_mem_nhdsWithin,
@@ -154,20 +151,20 @@ theorem tendsto_perturbation (m : ℂ) :
     have : (1 : ℝ) ≤ k := by exact_mod_cast hk
     have h2 : Real.pi ≤ k * Real.pi := le_mul_of_one_le_left Real.pi_pos.le this
     nlinarith [Real.pi_pos]
-  have hw : sqrt ζ ≠ 0 := fun h => hζ (by rw [← sqrt_sq_eq ζ, h]; ring)
+  have hw : sqrt ζ ≠ 0 := fun h => hζ (by rw [← Complex.sq_sqrt ζ, h]; ring)
   have hsinh : sinh (sqrt ζ) = sqrt ζ * (1 + ζ * (1 / 6 + b ζ)) := by
     have key : ∀ w : ℂ, w ≠ 0 →
         sinh w = w * (1 + w ^ 2 * (1 / 6 + (sinh w - w - w ^ 3 / 6) / (w * w ^ 2))) := by
       intro w hw; field_simp; ring
     have := key (sqrt ζ) hw
-    rwa [sqrt_sq_eq] at this
+    rwa [Complex.sq_sqrt] at this
   have h1 : (1 + ζ * (1 / 6 + b ζ)) ≠ 0 := by
     intro h; rw [h, mul_zero] at hsinh; exact hsh hsinh
   simp only [perturbation, hζ, ↓reduceIte]
   rw [hsinh]
   generalize b ζ = β at h1 ⊢
   generalize hwdef : sqrt ζ = w at hw ⊢
-  have hζw : ζ = w ^ 2 := by rw [← hwdef, sqrt_sq_eq]
+  have hζw : ζ = w ^ 2 := by rw [← hwdef, Complex.sq_sqrt]
   subst hζw
   congr 1
   generalize 1 / 6 + β = a at h1 ⊢

@@ -67,7 +67,7 @@ theorem q_chu_vandermonde_first {a c q : ℂ} (ha : a≠0) (hq0 : q≠0) (hq : �
   rw [hy']
   have hq1 : (q^(n.choose 2))^2*(q^(1-(n:ℤ)))^n=1 := by
     rw [← zpow_natCast (q^(1-(n:ℤ))),← zpow_mul,← pow_mul,← zpow_natCast q,← zpow_add₀ hq0]
-    have h2 := choose_two_mul_two_add_self n
+    have h2 := Nat.choose_two_mul_two_add_self n
     rw [show (((n.choose 2*2:ℕ)):ℤ)+(1-(n:ℤ))*(n:ℤ)=0 by
       have : ((n.choose 2*2:ℕ):ℤ)=(n:ℤ)*n-n := by
         rw [show n.choose 2*2=n*n-n by omega]; push_cast [Nat.le_mul_self n]; ring

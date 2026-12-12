@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Combinatorics.Basic.Partitions
-public import DLMF.Partitions
+public import DLMF.NumberTheory.Basic.Partitions
 public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 public import DLMF.QSeries.Basic.Calculus
 public import Mathlib.RingTheory.PowerSeries.Basic
@@ -55,7 +55,7 @@ public section
 noncomputable section
 
 open Finset Filter Asymptotics
-open DLMF.QSeries DLMF.Partitions
+open DLMF.QSeries DLMF.NumberTheory
 
 namespace DLMF.Combinatorics
 
@@ -225,7 +225,7 @@ lemma partitionCountAtMostParts_zero_left (n : ℕ) :
     partitionCountAtMostParts 0 n = if n = 0 then 1 else 0 := by
   split_ifs with h
   · subst h
-    rw [partitionCountAtMostParts_of_le le_rfl, DLMF.Partitions.partitionFunction_zero]
+    rw [partitionCountAtMostParts_of_le le_rfl, DLMF.NumberTheory.partitionFunction_zero]
   · exact partitionCountAtMostParts_zero (Nat.pos_of_ne_zero h)
 
 /-- Boxed partitions by conjugation: `p_k(≤ m, n)` counts the partitions with parts `≤ k` and at

@@ -18,7 +18,7 @@ points expresses sigma as `z` times the exponential of a series of even lattice 
 
 public section
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 4000000
 
 open Complex PeriodPair Filter
 open scoped Topology

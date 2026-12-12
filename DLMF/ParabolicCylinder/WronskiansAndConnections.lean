@@ -10,6 +10,7 @@ public import DLMF.ParabolicCylinder.Basic.Functions
 import DLMF.ParabolicCylinder.Basic.Wronskians
 import DLMF.ParabolicCylinder.Basic.WeberEquation
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Parabolic cylinder functions: Wronskians and connection formulas
@@ -77,7 +78,7 @@ theorem parabolicCylinderU_neg_eq (a z : ℂ) :
     rw [parabolicCylinderU_zero', parabolicCylinderV_zero', parabolicCylinderVZero,
         div_eq_mul_inv (π : ℂ) (Gamma (1 / 2 + a)),
       recip_Gamma_half_add, sin_pi_mul_eq_sq]
-    have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
+    have q2 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 + a / 2)
     rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring] at q2
     have htr := Complex.sin_sq_add_cos_sq (π * (1 / 4 + a / 2))
     have pw : (2 : ℂ) ^ (1 / 2 - a) * 2 ^ (a / 2 + 1 / 4) = 2 * 2 ^ (-(a / 2 + 1 / 4)) := by
@@ -97,7 +98,7 @@ theorem parabolicCylinderU_neg_eq (a z : ℂ) :
   · simp only [neg_zero]
     rw [parabolicCylinderUDeriv_zero', parabolicCylinderVDeriv_zero', parabolicCylinderVDerivZero,
       div_eq_mul_inv (π : ℂ) (Gamma (1 / 2 + a)), recip_Gamma_half_add, sin_pi_mul_eq_sq]
-    have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
+    have q1 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 - a / 2)
     rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring, sin_pi_quarter_sub] at q1
     have htr := Complex.sin_sq_add_cos_sq (π * (1 / 4 + a / 2))
     have pw : (2 : ℂ) ^ (1 / 2 - a) * 2 ^ (a / 2 + 3 / 4) = 2 * 2 ^ (-(a / 2 - 1 / 4)) := by
@@ -123,9 +124,9 @@ theorem parabolicCylinderV_neg_eq (a z : ℂ) :
       Complex.sin (π * a) * parabolicCylinderV a z := by
   have hg := (isWeberSolution_parabolicCylinderU a).lincomb (isWeberSolution_parabolicCylinderV a)
     (Complex.cos (π * a) / Gamma (1 / 2 - a)) (Complex.sin (π * a))
-  have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
+  have q1 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 - a / 2)
   rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring, sin_pi_quarter_sub] at q1
-  have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
+  have q2 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 + a / 2)
   rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring] at q2
   have htr := Complex.sin_sq_add_cos_sq (π * (1 / 4 + a / 2))
   have hππ : (Real.sqrt π : ℂ) * (Real.sqrt π : ℂ) = π := by
@@ -237,9 +238,9 @@ theorem parabolicCylinderV_eq_mul_I (a z : ℂ) :
   have hg := (isWeberSolution_parabolicCylinderU a).lincomb
       (isWeberSolution_parabolicCylinderU_mul_I a) (-I / Gamma (1 / 2 - a))
     ((Real.sqrt (2 / π) : ℂ) * exp (-I * π * (a / 2 - 1 / 4)))
-  have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
+  have q1 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 - a / 2)
   rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring, sin_pi_quarter_sub] at q1
-  have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
+  have q2 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 + a / 2)
   rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring] at q2
   have hππ : (Real.sqrt π : ℂ) * (Real.sqrt π : ℂ) = π := by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt Real.pi_pos.le]
@@ -303,9 +304,9 @@ theorem parabolicCylinderV_eq_mul_neg_I (a z : ℂ) :
   have hg := (isWeberSolution_parabolicCylinderU a).lincomb
       (isWeberSolution_parabolicCylinderU_mul_neg_I a) (I / Gamma (1 / 2 - a))
     ((Real.sqrt (2 / π) : ℂ) * exp (I * π * (a / 2 - 1 / 4)))
-  have q1 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 - a / 2)
+  have q1 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 - a / 2)
   rw [show 1 - (1 / 4 - a / 2) = 3 / 4 + a / 2 by ring, sin_pi_quarter_sub] at q1
-  have q2 := pi_mul_recip_Gamma_mul_recip_Gamma (1 / 4 + a / 2)
+  have q2 := pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (1 / 4 + a / 2)
   rw [show 1 - (1 / 4 + a / 2) = 3 / 4 - a / 2 by ring] at q2
   have hππ : (Real.sqrt π : ℂ) * (Real.sqrt π : ℂ) = π := by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt Real.pi_pos.le]

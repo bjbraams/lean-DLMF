@@ -321,7 +321,8 @@ theorem ScorerExpansions.sub_sum_isBigO (m : ℕ) (θ : ℝ) (N : ℕ) :
 /-- Watson's expansion of `L_m(w) = ∫₀^∞ e^{-wt} t^m e^{-t³/3} dt` in the sector
 `|arg w| ≤ α < 2π/3`, obtained from two rotated rays. -/
 theorem ScorerExpansions.laplace_expansion (m : ℕ) {α : ℝ} (hα0 : 0 ≤ α) (hα : α < 2 * π / 3) :
-    HasAsymptoticExpansion (airySector α) (fun (n : ℕ) (w : ℂ) => w ^ (-((n : ℂ) + ((m : ℂ) + 1))))
+    HasAsymptoticExpansion (DLMF.Core.sector α)
+      (fun (n : ℕ) (w : ℂ) => w ^ (-((n : ℂ) + ((m : ℂ) + 1))))
       (fun n => Gamma ((n : ℂ) + ((m : ℂ) + 1)) • ScorerExpansions.coeff n)
           (ScorerExpansions.laplace m) := by
   have hπ := Real.pi_pos
@@ -363,14 +364,14 @@ theorem ScorerExpansions.sum_three {g : ℕ → ℂ} (h1 : ∀ k, g (3 * k + 1) 
 `-z` in the sector `|arg(-z)| ≤ α < 2π/3`. -/
 theorem ScorerExpansions.laplace_neg_isBigO (m : ℕ) {α : ℝ} (hα0 : 0 ≤ α)
     (hα : α < 2 * π / 3) (N : ℕ) :
-    IsBigO (comap (fun z : ℂ => -z) (airySector α))
+    IsBigO (comap (fun z : ℂ => -z) (DLMF.Core.sector α))
       (fun z => ScorerExpansions.laplace m (-z) - ∑ k ∈ Finset.range N,
         ((3 * k + m).factorial : ℂ) * ((-1 / 3 : ℂ) ^ k / (k.factorial : ℂ)) *
           ((-z) ^ (3 * k + m + 1))⁻¹)
       (fun z => ((z ^ (3 * N + m + 1))⁻¹)) := by
   have hE := (ScorerExpansions.laplace_expansion m hα0 hα (3 * N)).comp_tendsto
-    (tendsto_comap : Tendsto (fun z : ℂ => -z) (comap (fun z : ℂ => -z) (airySector α))
-      (airySector α))
+    (tendsto_comap : Tendsto (fun z : ℂ => -z) (comap (fun z : ℂ => -z) (DLMF.Core.sector α))
+      (DLMF.Core.sector α))
   have hpow : ∀ (j : ℕ) (w : ℂ), w ^ (-((j : ℂ) + ((m : ℂ) + 1))) = (w ^ (j + m + 1))⁻¹ := by
     intro j w
     rw [show ((j : ℂ) + ((m : ℂ) + 1)) = ((j + m + 1 : ℕ) : ℂ) by push_cast; ring, cpow_neg,
@@ -399,8 +400,9 @@ theorem ScorerExpansions.laplace_neg_isBigO (m : ℕ) {α : ℝ} (hα0 : 0 ≤ �
 
 /-- Eventually in the reflected sector `|arg(-z)| ≤ α`, `z ≠ 0`. -/
 theorem ScorerExpansions.eventually_ne_zero (α : ℝ) :
-    ∀ᶠ z in comap (fun z : ℂ => -z) (airySector α), z ≠ 0 := by
-  have h : ∀ᶠ w in airySector α, w ≠ 0 ∧ |arg w| ≤ α := mem_inf_of_right (mem_principal_self _)
+    ∀ᶠ z in comap (fun z : ℂ => -z) (DLMF.Core.sector α), z ≠ 0 := by
+  have h : ∀ᶠ w in DLMF.Core.sector α, w ≠ 0 ∧ |arg w| ≤ α :=
+    mem_inf_of_right (mem_principal_self _)
   exact (tendsto_comap.eventually h).mono fun z hz => neg_ne_zero.mp hz.1
 
 /-- `(-1)^{3k+j} = (-1)^k (-1)^j`. -/
@@ -409,7 +411,7 @@ theorem ScorerExpansions.neg_one_pow (k j : ℕ) : (-1 : ℂ) ^ (3 * k + j) = (-
 
 /-- `Hi(z) = -(πz)⁻¹ ∑_{k<N} (3k)!/(k!(3z³)^k) + O(z^{-3N-1})` for `|arg(-z)| ≤ α < 2π/3`. -/
 theorem ScorerExpansions.scorerHi_isBigO {α : ℝ} (hα0 : 0 ≤ α) (hα : α < 2 * π / 3) (N : ℕ) :
-    IsBigO (comap (fun z : ℂ => -z) (airySector α))
+    IsBigO (comap (fun z : ℂ => -z) (DLMF.Core.sector α))
       (fun z : ℂ => scorerHi z - -1 / (π * z ^ 1) *
         ∑ k ∈ Finset.range N, (((3 * k + 0).factorial : ℂ) / k.factorial) / (3 * z ^ 3) ^ k)
       (fun z : ℂ => (z ^ (3 * N + 0 + 1))⁻¹) := by
@@ -428,7 +430,7 @@ theorem ScorerExpansions.scorerHi_isBigO {α : ℝ} (hα0 : 0 ≤ α) (hα : α 
 
 /-- `Hi'(z) = (πz²)⁻¹ ∑_{k<N} (3k+1)!/(k!(3z³)^k) + O(z^{-3N-2})` for `|arg(-z)| ≤ α < 2π/3`. -/
 theorem ScorerExpansions.scorerHiDeriv_isBigO {α : ℝ} (hα0 : 0 ≤ α) (hα : α < 2 * π / 3) (N : ℕ) :
-    IsBigO (comap (fun z : ℂ => -z) (airySector α))
+    IsBigO (comap (fun z : ℂ => -z) (DLMF.Core.sector α))
       (fun z : ℂ => scorerHiDeriv z - 1 / (π * z ^ 2) *
         ∑ k ∈ Finset.range N, (((3 * k + 1).factorial : ℂ) / k.factorial) / (3 * z ^ 3) ^ k)
       (fun z : ℂ => (z ^ (3 * N + 1 + 1))⁻¹) := by
@@ -448,10 +450,10 @@ theorem ScorerExpansions.scorerHiDeriv_isBigO {α : ℝ} (hα0 : 0 ≤ α) (hα 
 /-- Rotation by `e^{∓2πi/3}` maps the sector `|arg z| ≤ π/3 - δ` into the reflected sector
 `|arg(-z)| ≤ 2π/3 - δ`. -/
 theorem ScorerExpansions.tendsto_omega {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) :
-    Tendsto (fun z : ℂ => z * exp (-2 * π * I / 3)) (airySector (π / 3 - δ))
-        (comap (fun z : ℂ => -z) (airySector (2 * π / 3 - δ))) ∧
-      Tendsto (fun z : ℂ => z * exp (2 * π * I / 3)) (airySector (π / 3 - δ))
-        (comap (fun z : ℂ => -z) (airySector (2 * π / 3 - δ))) := by
+    Tendsto (fun z : ℂ => z * exp (-2 * π * I / 3)) (DLMF.Core.sector (π / 3 - δ))
+        (comap (fun z : ℂ => -z) (DLMF.Core.sector (2 * π / 3 - δ))) ∧
+      Tendsto (fun z : ℂ => z * exp (2 * π * I / 3)) (DLMF.Core.sector (π / 3 - δ))
+        (comap (fun z : ℂ => -z) (DLMF.Core.sector (2 * π / 3 - δ))) := by
   have hπ := Real.pi_pos
   have e1 : ∀ z : ℂ, -(z * exp (-2 * π * I / 3)) = z * exp (((π / 3 : ℝ) : ℂ) * I) := fun z => by
     rw [show (-2 * π * I / 3 : ℂ) = ((π / 3 : ℝ) : ℂ) * I - π * I by push_cast; ring,
@@ -520,7 +522,7 @@ theorem ScorerExpansions.rotation_coeffs :
 `O(z^{-3N-1})` (DLMF 9.12.25). -/
 @[dlmf 9.12.E25]
 theorem scorerGi_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : ℕ) :
-    IsBigO (comap (fun z : ℂ => z) (airySector (π / 3 - δ)))
+    IsBigO (comap (fun z : ℂ => z) (DLMF.Core.sector (π / 3 - δ)))
       (fun z : ℂ => scorerGi z - 1 / (π * z ^ 1) *
         ∑ k ∈ Finset.range N, (((3 * k + 0).factorial : ℂ) / k.factorial) / (3 * z ^ 3) ^ k)
       (fun z : ℂ => z ^ (-(3 * (N : ℂ) + 1))) := by
@@ -535,7 +537,7 @@ theorem scorerGi_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : 
     (exp (π * I / 3) / 2)
   have h2 := ((H.comp_tendsto T2).trans (ScorerExpansions.isBigO_inv_pow_mul n2 _)).const_mul_left
     (exp (-π * I / 3) / 2)
-  have hev : ∀ᶠ z in airySector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
+  have hev : ∀ᶠ z in DLMF.Core.sector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
     mem_inf_of_right (mem_principal_self _)
   refine (h1.add h2).congr' ?_ (Eventually.of_forall fun z => ?_)
   · filter_upwards [hev] with z hz
@@ -564,7 +566,7 @@ theorem scorerGi_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : 
 remainder `O(z^{-3N-2})` (DLMF 9.12.26). -/
 @[dlmf 9.12.E26]
 theorem scorerGiDeriv_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) (N : ℕ) :
-    IsBigO (comap (fun z : ℂ => z) (airySector (π / 3 - δ)))
+    IsBigO (comap (fun z : ℂ => z) (DLMF.Core.sector (π / 3 - δ)))
       (fun z : ℂ => scorerGiDeriv z - -1 / (π * z ^ 2) *
         ∑ k ∈ Finset.range N, (((3 * k + 1).factorial : ℂ) / k.factorial) / (3 * z ^ 3) ^ k)
       (fun z : ℂ => z ^ (-(3 * (N : ℂ) + 2))) := by
@@ -579,7 +581,7 @@ theorem scorerGiDeriv_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) 
     (exp (π * I / 3) / 2 * exp (-2 * π * I / 3))
   have h2 := ((H.comp_tendsto T2).trans (ScorerExpansions.isBigO_inv_pow_mul n2 _)).const_mul_left
     (exp (-π * I / 3) / 2 * exp (2 * π * I / 3))
-  have hev : ∀ᶠ z in airySector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
+  have hev : ∀ᶠ z in DLMF.Core.sector (π / 3 - δ), z ≠ 0 ∧ |arg z| ≤ π / 3 - δ :=
     mem_inf_of_right (mem_principal_self _)
   refine (h1.add h2).congr' ?_ (Eventually.of_forall fun z => ?_)
   · filter_upwards [hev] with z hz
@@ -608,7 +610,7 @@ theorem scorerGiDeriv_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π / 3) 
 remainder `O(z^{-3N-1})` (DLMF 9.12.27). -/
 @[dlmf 9.12.E27]
 theorem scorerHi_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N : ℕ) :
-    IsBigO (comap (fun z : ℂ => -z) (airySector (2 * π / 3 - δ)))
+    IsBigO (comap (fun z : ℂ => -z) (DLMF.Core.sector (2 * π / 3 - δ)))
       (fun z : ℂ => scorerHi z - -1 / (π * z ^ 1) *
         ∑ k ∈ Finset.range N, (((3 * k + 0).factorial : ℂ) / k.factorial) / (3 * z ^ 3) ^ k)
       (fun z : ℂ => z ^ (-(3 * (N : ℂ) + 1))) := by
@@ -622,7 +624,7 @@ theorem scorerHi_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (
 remainder `O(z^{-3N-2})` (DLMF 9.12.28). -/
 @[dlmf 9.12.E28]
 theorem scorerHiDeriv_asymptotic {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 2 * π / 3) (N : ℕ) :
-    IsBigO (comap (fun z : ℂ => -z) (airySector (2 * π / 3 - δ)))
+    IsBigO (comap (fun z : ℂ => -z) (DLMF.Core.sector (2 * π / 3 - δ)))
       (fun z : ℂ => scorerHiDeriv z - 1 / (π * z ^ 2) *
         ∑ k ∈ Finset.range N, (((3 * k + 1).factorial : ℂ) / k.factorial) / (3 * z ^ 3) ^ k)
       (fun z : ℂ => z ^ (-(3 * (N : ℂ) + 2))) := by

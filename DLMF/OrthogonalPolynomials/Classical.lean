@@ -79,8 +79,8 @@ theorem deriv_gaussian_eq_hermitePolynomialH (n : ℕ) (x : ℝ) :
     · apply Polynomial.differentiable_aeval
     · fun_prop
 
-/-- Complex Rodrigues formula for physicists' Hermite polynomials. Helper lemma for
-`hermitePolynomialH_generating_function`. -/
+/-- Complex Rodrigues formula for the physicists' Hermite polynomials: the `n`-th derivative of
+`y ↦ exp(-y²)` at `x` is `(-1)ⁿ Hₙ(x) exp(-x²)`. -/
 theorem iteratedDeriv_cexp_neg_sq (n : ℕ) (x : ℂ) :
     iteratedDeriv n (fun y : ℂ => exp (-(y ^ 2))) x =
       (-1 : ℂ) ^ n * (aeval x (hermitePolynomialH n) : ℂ) * exp (-(x ^ 2)) := by
@@ -288,7 +288,7 @@ theorem summable_laguerrePolynomialL_double (α x : ℂ) {t : ℂ} (ht : ‖t‖
     ring
   have hB : Summable B := summable_prod_of_nonneg
     (fun km => mul_nonneg
-      (mul_nonneg (div_nonneg (pochhammer_eval_nonneg (by positivity) _) (by positivity))
+      (mul_nonneg (div_nonneg (ascPochhammer_eval_nonneg (by positivity) _) (by positivity))
         (pow_nonneg (norm_nonneg t) _))
       (div_nonneg (pow_nonneg (by dsimp [s, r]; positivity) _) (by positivity))) |>.mpr
     ⟨fun k => (hrow k).summable, by
@@ -302,7 +302,7 @@ theorem summable_laguerrePolynomialL_double (α x : ℂ) {t : ℂ} (ht : ‖t‖
   intro km
   rcases km with ⟨k, m⟩
   have hp : ‖pochhammer (α + 1 + k) m‖ ≤ (ascPochhammer ℝ m).eval (A + k) :=
-    (norm_pochhammer_le _ _).trans (pochhammer_eval_mono (norm_nonneg _) (by
+    (norm_pochhammer_le _ _).trans (ascPochhammer_eval_mono (norm_nonneg _) (by
       simpa [A] using norm_add_le (α + 1) (k : ℂ)) m)
   simp only [norm_mul, norm_div, norm_pow, norm_neg, Complex.norm_natCast]
   dsimp [B, s, r]

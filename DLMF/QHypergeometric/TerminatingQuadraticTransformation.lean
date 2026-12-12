@@ -294,7 +294,7 @@ lemma coefficient_power_balance {q : ℂ} (hq0 : q ≠ 0) (N j k : ℕ)
       q ^ ((j.choose 2 : ℤ) - (N : ℤ) * j) * q ^ ((k.choose 2 : ℤ) - (j : ℤ) * k) *
         q ^ ((k.choose 2 : ℤ) - ((N - j : ℕ) : ℤ) * k) * q ^ k := by
   have hchoose (x : ℕ) : (x.choose 2 : ℤ) * 2 + x = (x : ℤ) * x := by
-    exact_mod_cast choose_two_mul_two_add_self x
+    exact_mod_cast Nat.choose_two_mul_two_add_self x
   have h0 := hchoose (2 * k)
   have h1 := hchoose k
   have h2 := hchoose (j - k)

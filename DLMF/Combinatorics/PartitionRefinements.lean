@@ -40,7 +40,7 @@ by exact length, least part or bounded multiplicity.
 public section
 
 open Filter Finset
-open DLMF.Partitions DLMF.QHypergeometric DLMF.QSeries
+open DLMF.NumberTheory DLMF.QHypergeometric DLMF.QSeries
 open scoped Classical PowerSeries.WithPiTopology Topology
 
 noncomputable section

@@ -24,7 +24,7 @@ compositions (DLMF §26.11), on Mathlib's `Nat.Partition` and `Composition`.
 * `partitionCountDiff`: `p(𝒟k, n)`, any two parts differ by at least `k`
   (`PartsDifferAtLeast`).
 * `partitionCountSchur`: `p(𝒟'3, n)` (`SchurCondition`).
-* `partitionCountIn`: `p(∈ S, n)`; `residueSetPM j k` is `A_{j,k}` and `setGeTwo` is
+* `partitionCountIn`: `p(∈ S, n)`; `plusMinusResidueSet j k` is `A_{j,k}` and `atLeastTwoSet` is
   `T = {2, 3, …}`.
 * `partitionCountDiffTwoNoOne`: `p(𝒟2, ∈ T, n)`.
 * `compositionCount`, `compositionCountLength`, `compositionCountNoOne`: `c(n)`, `c_m(n)` and
@@ -40,7 +40,7 @@ compositions (DLMF §26.11), on Mathlib's `Nat.Partition` and `Composition`.
 
 ## Implementation notes
 
-The partition function `p(n)` is `DLMF.Partitions.partitionFunction`. The generating functions
+The partition function `p(n)` is `DLMF.NumberTheory.partitionFunction`. The generating functions
 and further identities are in `DLMF.Combinatorics.RestrictedPartitions`,
 `DLMF.Combinatorics.PartitionIdentities.RestrictedProducts` and
 `DLMF.Combinatorics.Compositions`.
@@ -231,39 +231,39 @@ theorem partitionCountIn_def (S : Set ℕ) [DecidablePred (· ∈ S)] (n : ℕ) 
 /-- `A_{j,k} = {n ≥ 1 | n ≡ ±j (mod k)}` (DLMF §26.10(i)). -/
 @[expose,
   dlmf 26.10.i]
-def residueSetPM (j k : ℕ) : Set ℕ :=
+def plusMinusResidueSet (j k : ℕ) : Set ℕ :=
   {n | 1 ≤ n ∧ ((n : ℤ) ≡ j [ZMOD k] ∨ (n : ℤ) ≡ -j [ZMOD k])}
 
-/-- Membership in `A_{j,k}`: `n ∈ residueSetPM j k` iff `n ≥ 1` and `n ≡ ±j (mod k)`. -/
-theorem mem_residueSetPM {j k n : ℕ} :
-    n ∈ residueSetPM j k ↔ 1 ≤ n ∧ ((n : ℤ) ≡ j [ZMOD k] ∨ (n : ℤ) ≡ -j [ZMOD k]) := Iff.rfl
+/-- Membership in `A_{j,k}`: `n ∈ plusMinusResidueSet j k` iff `n ≥ 1` and `n ≡ ±j (mod k)`. -/
+theorem mem_plusMinusResidueSet {j k n : ℕ} :
+    n ∈ plusMinusResidueSet j k ↔ 1 ≤ n ∧ ((n : ℤ) ≡ j [ZMOD k] ∨ (n : ℤ) ≡ -j [ZMOD k]) := Iff.rfl
 
 /-- Membership in the two prescribed residue classes is decidable. -/
-instance (j k : ℕ) : DecidablePred (· ∈ residueSetPM j k) := fun n => by
-  unfold residueSetPM; simp only [Set.mem_ofPred_eq]; infer_instance
+instance (j k : ℕ) : DecidablePred (· ∈ plusMinusResidueSet j k) := fun n => by
+  unfold plusMinusResidueSet; simp only [Set.mem_ofPred_eq]; infer_instance
 
 /-- `T = {2, 3, 4, …}` (DLMF §26.10(i)). -/
 @[expose,
   dlmf 26.10.i]
-def setGeTwo : Set ℕ := {n | 2 ≤ n}
+def atLeastTwoSet : Set ℕ := {n | 2 ≤ n}
 
 /-- Membership in `T = {2, 3, …}`. -/
-theorem mem_setGeTwo {n : ℕ} : n ∈ setGeTwo ↔ 2 ≤ n := Iff.rfl
+theorem mem_atLeastTwoSet {n : ℕ} : n ∈ atLeastTwoSet ↔ 2 ≤ n := Iff.rfl
 
 /-- Membership in the set of natural parts at least two is decidable. -/
-instance : DecidablePred (· ∈ setGeTwo) := fun n => by
-  unfold setGeTwo; simp only [Set.mem_ofPred_eq]; infer_instance
+instance : DecidablePred (· ∈ atLeastTwoSet) := fun n => by
+  unfold atLeastTwoSet; simp only [Set.mem_ofPred_eq]; infer_instance
 
 /-- `p(𝒟2, ∈ T, n)`: difference at least 2 and no part 1. -/
 @[expose,
   dlmf 26.10.i]
 def partitionCountDiffTwoNoOne (n : ℕ) : ℕ :=
-  #{p : n.Partition | PartsDifferAtLeast 2 p ∧ ∀ i ∈ p.parts, i ∈ setGeTwo}
+  #{p : n.Partition | PartsDifferAtLeast 2 p ∧ ∀ i ∈ p.parts, i ∈ atLeastTwoSet}
 
 /-- Unfolds `partitionCountDiffTwoNoOne` to its defining expression. -/
 theorem partitionCountDiffTwoNoOne_def (n : ℕ) :
     partitionCountDiffTwoNoOne n =
-      #{p : n.Partition | PartsDifferAtLeast 2 p ∧ ∀ i ∈ p.parts, i ∈ setGeTwo} := rfl
+      #{p : n.Partition | PartsDifferAtLeast 2 p ∧ ∀ i ∈ p.parts, i ∈ atLeastTwoSet} := rfl
 
 /-- A predicate that holds at the empty partition holds at exactly one partition of `0`. -/
 private lemma card_filter_partition_zero (P : (0 : ℕ).Partition → Prop) [DecidablePred P]

@@ -74,7 +74,7 @@ namespace SecondKindPolynomial
 open DLMF.OrthogonalPolynomials Polynomial
 
 /-- Legendre polynomial with coefficients extended to the complex numbers. -/
-private abbrev firstKind (n : ℕ) : Polynomial ℂ := (legendrePolyR n).map ofRealHom
+private abbrev firstKind (n : ℕ) : Polynomial ℂ := (legendrePolynomial n).map ofRealHom
 
 /-- Evaluate the complexified Legendre polynomial. -/
 private lemma firstKind_eval (n : ℕ) (z : ℂ) :
@@ -195,7 +195,7 @@ private lemma eq_zero_of_operator_eq_zero {n : ℕ} {p : Polynomial ℂ}
 
 /-- Degree bound for the complex first-kind polynomial. -/
 private lemma firstKind_natDegree_le (n : ℕ) : (firstKind n).natDegree ≤ n := by
-  unfold firstKind legendrePolyR
+  unfold firstKind legendrePolynomial
   apply natDegree_map_le.trans
   have hm : (((shiftedLegendre n).map (Int.castRingHom ℝ))).natDegree ≤ n :=
     natDegree_map_le.trans (by simp)
@@ -228,7 +228,7 @@ private lemma secondKind_natDegree_le (n : ℕ) : (legendreQPoly n).natDegree �
 private def exterior : Set ℂ := {z | z - 1 ∈ slitPlane}
 
 /-- The exterior domain is open. -/
-private lemma isOpen_exterior : IsOpen exterior := isOpen_sub_one_mem_slitPlane
+private lemma isOpen_exterior : IsOpen exterior := Complex.isOpen_setOf_sub_one_mem_slitPlane
 
 /-- The exterior domain contains infinitely many points. -/
 private lemma exterior_infinite : exterior.Infinite := by

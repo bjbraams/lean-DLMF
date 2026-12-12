@@ -102,7 +102,7 @@ theorem CylinderContour.laplaceIntegrand_integrableOn (a z : ℂ) {r : ℝ} (hr 
     (CylinderContour.laplaceIntegrand a z) (Ioi r) := by
   refine Integrable.mono' (((integrable_exp_neg_mul_sq (by norm_num : (0:ℝ) < 1/4)).const_mul
     (Real.exp (‖a-1/2‖*|Real.log r| + (‖a-1/2‖+‖z‖)^2))).integrableOn)
-    (((CylinderContour.laplaceIntegrand_continuousOn a z).mono
+    (((CylinderContour.continuousOn_laplaceIntegrand a z).mono
         (Ioi_subset_Ioi hr.le)).aestronglyMeasurable
         measurableSet_Ioi) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -112,7 +112,7 @@ theorem CylinderContour.laplaceIntegrand_integrableOn (a z : ℂ) {r : ℝ} (hr 
 theorem CylinderContour.differentiable_tail (z : ℂ) {r : ℝ} (hr : 0 < r) :
     Differentiable ℂ (fun a => ∫ t in Ioi r, CylinderContour.laplaceIntegrand a z t) := by
   refine differentiableOn_univ.mp (differentiableOn_integral_of_locally_dominated isOpen_univ
-    (fun a _ => ((CylinderContour.laplaceIntegrand_continuousOn a z).mono
+    (fun a _ => ((CylinderContour.continuousOn_laplaceIntegrand a z).mono
         (Ioi_subset_Ioi hr.le)).aestronglyMeasurable
       measurableSet_Ioi) ?_ ?_)
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht a _
@@ -208,7 +208,7 @@ theorem CylinderContour.loop_value (a z : ℂ) {r : ℝ} (hr : 0 < r) :
           (CylinderContour.differentiable_circleIntegral z hr)
   have hg : Differentiable ℂ
       (fun a => 2*π*I * exp (z^2/4) * parabolicCylinderU a z * (Gamma (1/2-a))⁻¹) :=
-    ((parabolicCylinderU_entire_order z).const_mul _).mul
+    ((differentiable_parabolicCylinderU_order z).const_mul _).mul
         (differentiable_one_div_Gamma.comp (by fun_prop))
   have hopen : IsOpen {b : ℂ | -1/2 < b.re ∧ b.re < 1/2} :=
     (isOpen_lt continuous_const continuous_re).inter (isOpen_lt continuous_re continuous_const)

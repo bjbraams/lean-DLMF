@@ -72,11 +72,10 @@ theorem value_def (l : ℕ) (m : ℤ) (x : Fin 3 → ℝ) :
         (x 2 / radius x) := rfl
 
 -- The trigonometric identity also holds outside the open polar-angle interval.
-set_option linter.unusedVariables false in
 /-- The Cartesian formula agrees with the raw spherical derivative convention,
 Rao–Lakshminarayanan (5.26)–(5.35). -/
 theorem value_spherical (l : ℕ) (m : ℤ) {r θ : ℝ} (hr : 0 < r)
-    (hθ : θ ∈ Set.Ioo (0 : ℝ) Real.pi) (φ : ℝ) :
+    (_hθ : θ ∈ Set.Ioo (0 : ℝ) Real.pi) (φ : ℝ) :
     value l m ![r * Real.sin θ * Real.cos φ, r * Real.sin θ * Real.sin φ, r * Real.cos θ] =
       (Real.sin θ : ℂ) ^ m.natAbs *
         iteratedDeriv m.natAbs (DLMF.OrthogonalPolynomials.legendrePolynomialP l) (Real.cos θ) *
@@ -522,10 +521,9 @@ private theorem angularMomentum_twice_normalizedJet (i : Fin 3) (l k d : ℕ)
   rw [rotationDeriv_const_mul _ _ hg, ← mul_assoc, neg_mul_neg, I_mul_I, neg_one_mul]
 
 -- The differentiated Legendre equation holds at every derivative order.
-set_option linter.unusedVariables false in
 /-- The orbital Casimir has eigenvalue `l(l+1)`, Rao–Lakshminarayanan
 (5.26)–(5.35). -/
-theorem casimir_value (l : ℕ) (m : ℤ) (hm : m.natAbs ≤ l) {x : Fin 3 → ℝ}
+theorem casimir_value (l : ℕ) (m : ℤ) (_hm : m.natAbs ≤ l) {x : Fin 3 → ℝ}
     (hx : x ≠ 0) :
     Complex.CanonicalOperators.casimir (value l m) x = l * (l + 1) * value l m x := by
   let ε := orderSign m

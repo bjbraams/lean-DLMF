@@ -500,12 +500,12 @@ theorem RotatedExpansions.airyAiDeriv_expansion_piece {θ : ℝ} (hθ : |θ| < �
 
 /-- Five closed rotated sectors cover the sector `|arg z| ≤ π - δ`. -/
 theorem RotatedExpansions.sector_le {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) :
-    airySector (π - δ) ≤ RotatedExpansions.filter 0 (π / 2 - δ / 4) ⊔
+    DLMF.Core.sector (π - δ) ≤ RotatedExpansions.filter 0 (π / 2 - δ / 4) ⊔
       RotatedExpansions.filter (-(π / 2)) (π / 2 - δ / 4) ⊔ RotatedExpansions.filter (π / 2)
           (π / 2 - δ / 4) ⊔
       RotatedExpansions.filter (-(π - δ / 4)) (π / 2 - δ / 4) ⊔
       RotatedExpansions.filter (π - δ / 4) (π / 2 - δ / 4) := by
-  simp only [RotatedExpansions.filter, airySector, DLMF.Core.sector, ← inf_sup_left, sup_principal]
+  simp only [RotatedExpansions.filter, DLMF.Core.sector, ← inf_sup_left, sup_principal]
   refine inf_le_inf_left _ (principal_mono.mpr ?_)
   rintro z ⟨hz, harg⟩
   have ha := abs_le.mp harg
@@ -528,7 +528,7 @@ theorem RotatedExpansions.glue {φ : ℕ → ℂ → ℂ} {c : ℕ → ℂ} {f :
     (h : ∀ θ : ℝ, |θ| < π → ∀ γ : ℝ, 0 ≤ γ → γ < π / 2 →
       HasAsymptoticExpansion (RotatedExpansions.filter θ γ) φ c f)
     {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) :
-    HasAsymptoticExpansion (airySector (π - δ)) φ c f := by
+    HasAsymptoticExpansion (DLMF.Core.sector (π - δ)) φ c f := by
   have hπ := Real.pi_pos
   have hγ0 : 0 ≤ π / 2 - δ / 4 := by linarith
   have hγ : π / 2 - δ / 4 < π / 2 := by linarith
@@ -541,26 +541,27 @@ theorem RotatedExpansions.glue {φ : ℕ → ℂ → ℂ} {c : ℕ → ℂ} {f :
 
 /-- **Poincaré expansion of the normalized `Ai`** in `|arg z| ≤ π - δ` (DLMF 9.7.5). -/
 theorem RotatedExpansions.airyAi_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) :
-    HasAsymptoticExpansion (airySector (π - δ)) (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
+    HasAsymptoticExpansion (DLMF.Core.sector (π - δ)) (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
       (airyExpansionCoeff .ai) (fun z => airyAi z / airyPrefactor .ai z) :=
   RotatedExpansions.glue
       (fun _ hθ _ hγ0 hγ => RotatedExpansions.airyAi_expansion_piece hθ hγ0 hγ) hδ hδ'
 
 /-- **Poincaré expansion of the normalized `Ai'`** in `|arg z| ≤ π - δ` (DLMF 9.7.6). -/
 theorem RotatedExpansions.airyAiDeriv_expansion {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < π) :
-    HasAsymptoticExpansion (airySector (π - δ)) (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
+    HasAsymptoticExpansion (DLMF.Core.sector (π - δ)) (fun (n : ℕ) z => ((airyZetaComplex z) ^ n)⁻¹)
       (airyExpansionCoeff .aiDeriv) (fun z => airyAiDeriv z / airyPrefactor .aiDeriv z) :=
   RotatedExpansions.glue
       (fun _ hθ _ hγ0 hγ => RotatedExpansions.airyAiDeriv_expansion_piece hθ hγ0 hγ) hδ hδ'
 
 /-! ### From normalized expansions to the Poincaré statements -/
 
-/-- Eventually in the sector filter `airySector α`, `z ≠ 0`. -/
-theorem RotatedExpansions.eventually_ne_zero (α : ℝ) : ∀ᶠ z in airySector α, z ≠ 0 :=
+/-- Eventually in the sector filter `DLMF.Core.sector α`, `z ≠ 0`. -/
+theorem RotatedExpansions.eventually_ne_zero (α : ℝ) : ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 :=
   mem_inf_of_right (mem_principal.mpr fun _ hz => hz.1)
 
-/-- Eventually in `airySector α`, `z ≠ 0` and `|arg z| ≤ α`. -/
-theorem RotatedExpansions.eventually_arg (α : ℝ) : ∀ᶠ z in airySector α, z ≠ 0 ∧ |arg z| ≤ α :=
+/-- Eventually in `DLMF.Core.sector α`, `z ≠ 0` and `|arg z| ≤ α`. -/
+theorem RotatedExpansions.eventually_arg (α : ℝ) :
+    ∀ᶠ z in DLMF.Core.sector α, z ≠ 0 ∧ |arg z| ≤ α :=
   mem_inf_of_right (mem_principal_self _)
 
 /-- Each Airy prefactor is nonzero at `z ≠ 0`. -/

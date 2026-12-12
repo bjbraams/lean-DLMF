@@ -7,6 +7,7 @@ module
 
 public import DLMF.RiemannTheta.Modular.Action
 import DLMF.RiemannTheta.Basic.Convergence
+import DLMFMathlib.LinearAlgebra.Matrix.PositiveDefiniteBound
 import DLMFMathlib.Analysis.Fourier.PositiveDefiniteGaussian
 import TauCeti.Analysis.Fourier.PoissonSummation
 import Mathlib.Analysis.Complex.CauchyIntegral

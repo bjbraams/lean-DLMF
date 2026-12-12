@@ -7,6 +7,7 @@ module
 
 public import DLMF.Spheroidal.Basic.Ferrers
 public import DLMF.Spheroidal.Spectrum.GreenDerivative
+public import DLMF.Spheroidal.EigenvalueExpansionCoefficients
 import DLMF.Spheroidal.Angular.FirstKind
 import DLMF.Spheroidal.Existence
 import DLMF.OrthogonalPolynomials.Topics

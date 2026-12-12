@@ -218,7 +218,7 @@ lemma jacobianKernel_eq {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :
 /-- The finite part of the self-Stieltjes kernel equals the Airy symmetric principal value. -/
 lemma finitePart_relation {x : ℝ} (hx : 0 < x) :
     normalization * finitePart (x ^ (3 / 2 : ℝ)) =
-      -conversion * principalValueIoi (principalKernel x) x := by
+      -conversion * DLMF.Core.principalValueIoi (principalKernel x) 0 x := by
   have hgen := (pv_tendsto_rpow_div_sub (p := 3 / 2) (by norm_num) hx
     integrableOn_scaledDensity
     (differentiableAt_scaledDensity (Real.rpow_pos_of_pos hx _))).const_mul normalization
@@ -408,20 +408,20 @@ lemma stieltjesPrefactor_normalization {x : ℝ} (hx : 0 < x) :
 /-- The Airy Bi function equals its symmetry-line principal-value Stieltjes integral. -/
 lemma airyBi_eq_principalValue {x : ℝ} (hx : 0 < x) :
     airyBi x = 3 * (x : ℂ) ^ (5 / 4 : ℂ) * exp (airyZeta x) / (2 * π) *
-      principalValueIoi (principalKernel x) x := by
+      DLMF.Core.principalValueIoi (principalKernel x) 0 x := by
   rw [airyBi_eq_finitePart hx]
   calc _ = -(exp (airyZeta x) *
         ((4 / 3 : ℂ) * (x ^ (3 / 2 : ℝ) : ℝ)) ^ (5 / 6 : ℂ) / π) *
         (normalization * finitePart (x ^ (3 / 2 : ℝ))) := by ring
     _ = exp (airyZeta x) *
         ((4 / 3 : ℂ) * (x ^ (3 / 2 : ℝ) : ℝ)) ^ (5 / 6 : ℂ) / π *
-        conversion * principalValueIoi (principalKernel x) x := by
+        conversion * DLMF.Core.principalValueIoi (principalKernel x) 0 x := by
       rw [finitePart_relation hx]
       ring
     _ = _ := by
       have h := stieltjesPrefactor_normalization hx
       linear_combination (3 / (2 * π) * exp (airyZeta x) *
-        principalValueIoi (principalKernel x) x) * h
+        DLMF.Core.principalValueIoi (principalKernel x) 0 x) * h
 
 end DLMF.Airy.BiStieltjes
 
@@ -433,8 +433,8 @@ Cauchy principal value at `t = x` (DLMF 9.10.19). -/
 @[dlmf 9.10.E19]
 theorem airyBi_stieltjes_principalValue {x : ℝ} (hx : 0 < x) :
     airyBi x = 3 * (x : ℂ) ^ (5 / 4 : ℂ) * exp (airyZeta x) / (2 * π) *
-      principalValueIoi (fun t : ℝ => (t : ℂ) ^ (-3 / 4 : ℂ) * exp (-(airyZeta t : ℂ)) *
-        airyAi t / ((x : ℂ) ^ (3 / 2 : ℂ) - (t : ℂ) ^ (3 / 2 : ℂ))) x := by
+      DLMF.Core.principalValueIoi (fun t : ℝ => (t : ℂ) ^ (-3 / 4 : ℂ) * exp (-(airyZeta t : ℂ)) *
+        airyAi t / ((x : ℂ) ^ (3 / 2 : ℂ) - (t : ℂ) ^ (3 / 2 : ℂ))) 0 x := by
   exact BiStieltjes.airyBi_eq_principalValue hx
 
 end DLMF.Airy

@@ -399,12 +399,12 @@ theorem toroidalP_hypergeometric (ν μ : ℂ) (hμ : ∀ n : ℕ, μ ≠ n+1/2)
   have hpi : (Real.sqrt π:ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hD : ∀ μ : ℂ, (Real.sqrt π:ℂ)*(1-Real.exp (-2*ξ):ℂ)^μ*exp ((ν+1/2)*ξ) ≠ 0 := fun μ =>
     mul_ne_zero (mul_ne_zero hpi (cpow_ne_zero_iff.mpr (Or.inl hb))) (exp_ne_zero _)
-  have key := legendre_eq_of_continuous_off_countable
+  have key := apply_eq_of_continuous_of_eq_off_countable
     (f := fun μ : ℂ => (Gamma (1/2-μ))⁻¹ * associatedP (ν-1/2) μ (Real.cosh ξ))
     (g := fun μ : ℂ => ((Real.sqrt π:ℂ)*(1-Real.exp (-2*ξ):ℂ)^μ*exp ((ν+1/2)*ξ))⁻¹ *
       regularizedGaussHypergeometric (1/2-μ) (1/2+ν-μ) (1-2*μ) (1-Real.exp (-2*ξ)))
     ((differentiable_one_div_Gamma.continuous.comp (continuous_const.sub continuous_id)).mul
-      (associatedP_entire_order (ν-1/2) _ hz).continuous)
+      (differentiable_associatedP_order (ν-1/2) _ hz).continuous)
     (((continuous_const.mul (continuous_const_cpow' hb)).mul
         (Continuous.cexp (by fun_prop))).inv₀ hD
       |>.mul (differentiable_regularizedGaussHypergeometric_comp (A := fun μ : ℂ => 1/2-μ)
@@ -441,11 +441,12 @@ theorem toroidalQ_hypergeometric (ν μ : ℂ) {ξ : ℝ} (hξ : 0 < ξ) :
     refine mem_cutPlane_of_norm_lt_one ?_
     rw [norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
     exact Real.exp_lt_one_iff.mpr (by linarith)
-  refine legendre_eq_of_continuous_off_countable (f := fun ν : ℂ => olverQ (ν-1/2) μ (Real.cosh ξ))
+  refine apply_eq_of_continuous_of_eq_off_countable (f := fun ν : ℂ => olverQ (ν-1/2) μ (Real.cosh
+      ξ))
     (g := fun ν : ℂ => Real.sqrt π*(1-Real.exp (-2*ξ):ℂ)^μ/exp
         ((ν+1/2)*ξ)*regularizedGaussHypergeometric (μ+1/2)
       (ν+μ+1/2) (ν+1) (Real.exp (-2*ξ)))
-    ((olverQ_entire_degree μ _ hz).continuous.comp (continuous_id.sub continuous_const)) ?_
+    ((differentiable_olverQ_degree μ _ hz).continuous.comp (continuous_id.sub continuous_const)) ?_
     (countable_range (fun n : ℤ => (n:ℂ)/2)) (fun ν hν => ?_) ν
   · refine (continuous_const.div (Continuous.cexp (by fun_prop)) (fun _ => exp_ne_zero _)).mul ?_
     exact (differentiable_regularizedGaussHypergeometric_comp (A := fun _ : ℂ => μ+1/2)

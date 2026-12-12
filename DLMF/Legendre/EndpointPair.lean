@@ -204,7 +204,7 @@ theorem tendsto_olverQ_zero_order_div_log_one (ν : ℂ) :
         norm_num
       apply ht.congr'
       filter_upwards [self_mem_nhdsWithin] with z hz
-      have hz0 := slitPlane_ne_zero (mem_slitPlane_of_sub_one hz)
+      have hz0 := slitPlane_ne_zero (Complex.mem_slitPlane_of_sub_one_mem_slitPlane hz)
       have hz1 := slitPlane_ne_zero hz
       dsimp only [w]
       field_simp [hz0, hz1]
@@ -264,7 +264,7 @@ theorem tendsto_olverQ_zero_order_div_log_one (ν : ℂ) :
     rw [hc] at hh
     apply hh.congr'
     filter_upwards [self_mem_nhdsWithin] with z hz
-    have hr := olverQ_recurrence_3 v 0 hz
+    have hr := olverQ_degree_recurrence v 0 hz
     simp only [add_zero, sub_zero] at hr
     calc
       _ = ((2 * v + 3) * z * olverQ (v + 1) 0 z -
@@ -296,7 +296,8 @@ private def domain : Set ℂ := {z : ℂ | z - 1 ∈ slitPlane ∧ 0 < z.re}
 
 /-- The common exterior domain is open. -/
 private theorem isOpen_domain : IsOpen domain :=
-  isOpen_sub_one_mem_slitPlane.inter (isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_re)
+  Complex.isOpen_setOf_sub_one_mem_slitPlane.inter
+    (isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_re)
 
 /-- The real point two lies in the common domain. -/
 private theorem two_mem_domain : (2 : ℂ) ∈ domain := by
@@ -357,7 +358,7 @@ private theorem Gamma_sum_ne {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤
 private theorem wronskian_ne_zero {ν μ : ℂ} (hν : -1 / 2 ≤ ν.re) (hμ : 0 ≤ μ.re)
     {z : ℂ} (hz : z - 1 ∈ slitPlane) :
     ODE.wronskian (associatedP ν (-μ)) (olverQ ν μ) z ≠ 0 := by
-  rw [associated_wronskian_8 ν μ hz]
+  rw [wronskian_associatedP_neg_order_olverQ ν μ hz]
   exact div_ne_zero (by norm_num) (mul_ne_zero (Gamma_sum_ne hν hμ) (sub_ne_zero.mpr
     (fun h => one_sub_sq_ne_zero hz (sub_eq_zero.mpr h.symm))))
 
@@ -524,7 +525,8 @@ private theorem eventually_hasDerivAt_principalRatio {ν μ : ℂ} (hμ : 0 ≤ 
   rw [show deriv (olverQ ν μ) (1 + z) * associatedP ν (-μ) (1 + z) -
       olverQ ν μ (1 + z) * deriv (associatedP ν (-μ)) (1 + z) =
       ODE.wronskian (associatedP ν (-μ)) (olverQ ν μ) (1 + z) by unfold ODE.wronskian; ring,
-    associated_wronskian_8 ν μ hDom, associatedP_one_add_eq ν μ hz, principalDensity,
+    wronskian_associatedP_neg_order_olverQ ν μ hDom, associatedP_one_add_eq ν μ hz,
+        principalDensity,
     show (1 + z) ^ 2 - 1 = z * (z + 2) by ring, mul_pow, sq,
     ← cpow_add _ _ (slitPlane_ne_zero hz), add_halves, div_div]
   have hpow : z * z ^ μ = z ^ (μ + 1) := by
@@ -667,7 +669,7 @@ private theorem eventually_hasDerivAt_infinityRatio {ν μ : ℂ} (hν : -1 / 2 
   rw [show deriv (associatedP ν (-μ)) z⁻¹ * olverQ ν μ z⁻¹ -
       associatedP ν (-μ) z⁻¹ * deriv (olverQ ν μ) z⁻¹ =
       -ODE.wronskian (associatedP ν (-μ)) (olverQ ν μ) z⁻¹ by unfold ODE.wronskian; ring,
-    associated_wronskian_8 ν μ hDom, olverQ_inv_eq ν μ hz hn, infinityDensity,
+    wronskian_associatedP_neg_order_olverQ ν μ hDom, olverQ_inv_eq ν μ hz hn, infinityDensity,
     mul_pow, sq (z ^ (ν + 1)), ← cpow_add _ _ hz0,
     show -(2 * ν + 1) - 1 = -((ν + 1) + (ν + 1)) by ring, cpow_neg]
   have hh : (z⁻¹) ^ 2 - 1 = (1 - z ^ 2) / z ^ 2 := by field_simp [hz0]

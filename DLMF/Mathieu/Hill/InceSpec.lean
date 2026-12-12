@@ -28,8 +28,8 @@ and real-coefficient eigenfunctions are obtained by `u ↦ u + conj ∘ u ∘ co
 
 ## Main results
 
-* `inceC_spec_aux`, `inceS_spec_aux`: the statements of `inceC_spec`, `inceS_spec`
-  (DLMF 28.31.10–12).
+* `inceC_characterization`, `inceS_characterization`: the characterizations `IsInceCosSpec`,
+  `IsInceSinSpec` of the Ince polynomials (DLMF 28.31.10–12).
 -/
 
 public noncomputable section
@@ -689,31 +689,15 @@ theorem sin_eigen (p : ℕ) (ξ : ℝ) :
   exact ⟨fun k => μ (σ k), hμ.comp σ.injective, F, hF⟩
 
 /-- **Ince polynomials `C_p^m` and eigenvalues `a_p^m`** (DLMF §28.31(ii), 28.31.10, 28.31.12):
-the statement of `inceC_spec`. -/
-theorem inceC_spec_aux {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) (ξ : ℝ) :
-    IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-      IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-      zerosIco (fun z => inceC p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-      0 < (inceC p m 0 ξ).re ∧
-      (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ) :=
+the characterization `IsInceCosSpec`. -/
+theorem inceC_characterization {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) (ξ : ℝ) :
+    IsInceCosSpec p m ξ :=
   inceC_spec_of_eigen (cos_eigen p ξ) hm hpm
 
 /-- **Ince polynomials `S_p^m` and eigenvalues `b_p^m`** (DLMF §28.31(ii), 28.31.11, 28.31.12):
-the statement of `inceS_spec`. -/
-theorem inceS_spec_aux {p m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ p) (hpm : m % 2 = p % 2) (ξ : ℝ) :
-    IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-      IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-      zerosIco (fun z => inceS p m z ξ) = m ∧
-      (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-      (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-      0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-      (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-      (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-        ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ) :=
+the characterization `IsInceSinSpec`. -/
+theorem inceS_characterization {p m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ p) (hpm : m % 2 = p % 2) (ξ : ℝ) :
+    IsInceSinSpec p m ξ :=
   inceS_spec_of_eigen (sin_eigen p ξ) hm1 hm hpm
 
 end DLMF.Mathieu

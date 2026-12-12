@@ -33,8 +33,10 @@ This file treats the large-argument expansions of `U(a,z)` and `V(a,z)` in secto
 
 ## Main definitions
 
-* `pcfUTerm`, `pcfVTerm`: the terms of the large-argument expansions of `U` and `V`.
-* `pcfZeroTau`, `pcfZeroLambda`: the phase coordinate and logarithmic correction in the
+* `parabolicCylinderUTerm`, `parabolicCylinderVTerm`: the terms of the large-argument expansions of
+  `U` and `V`.
+* `parabolicCylinderZeroTau`, `parabolicCylinderZeroLambda`: the phase coordinate and logarithmic
+  correction in the
   expansion of the large complex zeros (DLMF 12.11.2–12.11.3).
 
 ## Main results
@@ -64,20 +66,21 @@ namespace DLMF.Confluent
 /-- The order-`s` term `(-1)^s (a+1/2)_{2s}/(s! (2z²)^s)` in the large-argument expansion of the
 cylinder function U. -/
 @[expose]
-def pcfUTerm (a z : ℂ) (s : ℕ) : ℂ :=
+def parabolicCylinderUTerm (a z : ℂ) (s : ℕ) : ℂ :=
   (-1)^s*pochhammer (1/2+a) (2*s)/((s.factorial:ℂ)*(2*z^2)^s)
 
 /-- The order-`s` term `(1/2-a)_{2s}/(s! (2z²)^s)` in the large-argument expansion of the cylinder
 function V. -/
 @[expose]
-def pcfVTerm (a z : ℂ) (s : ℕ) : ℂ :=
+def parabolicCylinderVTerm (a z : ℂ) (s : ℕ) : ℂ :=
   pochhammer (1/2-a) (2*s)/((s.factorial:ℂ)*(2*z^2)^s)
 
 /-- DLMF 12.9.1: for `δ > 0`, `U(a, z) ~ e^{-z²/4} z^{-a-1/2} ∑ₛ (-1)ˢ (1/2 + a)_{2s}/(s! (2z²)ˢ)`
 as `z → ∞` in `|ph z| ≤ 3π/4 - δ`, with remainder `O(z^{-2N})` after `N` terms. -/
 @[dlmf 12.9.E1]
 theorem parabolicCylinderU_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (N : ℕ) :
-    (fun z : ℂ => exp (z^2/4)*z^(a+1/2)*parabolicCylinderU a z-∑ s ∈ Finset.range N, pcfUTerm a z s)
+    (fun z : ℂ => exp (z^2/4)*z^(a+1/2)*parabolicCylinderU a z-∑ s ∈ Finset.range N,
+        parabolicCylinderUTerm a z s)
         =O[sector (3*π/4-δ)] (fun z : ℂ => z^(-(2*N:ℤ))) := by
   exact CylinderSectorAsymptotics.U_sector a hδ N
 
@@ -87,7 +90,7 @@ theorem parabolicCylinderU_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ)
 theorem parabolicCylinderV_sector_asymptotic (a : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < π/4) (N : ℕ) :
     (fun z : ℂ => (Real.sqrt (π/2):ℂ)*exp (-z^2/4)*z^(-a+1/2)*parabolicCylinderV a z-∑ s ∈
         Finset.range N,
-        pcfVTerm a z s) =O[sector (π/4-δ)] (fun z : ℂ => z^(-(2*N:ℤ))) := by
+        parabolicCylinderVTerm a z s) =O[sector (π/4-δ)] (fun z : ℂ => z^(-(2*N:ℤ))) := by
   exact CylinderSectorAsymptotics.V_sector a hδ hδπ N
 
 /-- Two-exponential expansion with an absolute sum-of-envelopes remainder and inherited powers. -/
@@ -96,9 +99,10 @@ theorem parabolicCylinderU_adjacent_asymptotic_pos (a : ℂ) {δ : ℝ} (hδ : 0
     (hδπ : δ < π/2) (N : ℕ) :
     (fun w : ℂ => parabolicCylinderU a
         (exp w)-(exp (-exp (2*w)/4-(a+1/2)*w)*(∑ j ∈ Finset.range N,
-        pcfUTerm a (exp w) j)+(1:ℂ)*I*Real.sqrt (2*π)/Gamma (1/2+a)*exp (-(1:ℂ)*I*π*a)*exp
-        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, pcfVTerm a (exp w) j)))
-        =O[pcfLogWedge (π/4+δ) (5*π/4-δ)]
+        parabolicCylinderUTerm a (exp w) j)+(1:ℂ)*I*Real.sqrt (2*π)/Gamma (1/2+a)*exp
+            (-(1:ℂ)*I*π*a)*exp
+        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j)))
+        =O[parabolicCylinderLogWedge (π/4+δ) (5*π/4-δ)]
         (fun w : ℂ => ((‖exp (-exp (2*w)/4-(a+1/2)*w)‖+‖exp (exp (2*w)/4+(a-1/2)*w)‖)*Real.exp
         (-2*N*w.re):ℝ)) := by
   have h1 := CylinderSectorAsymptotics.U_logWedge a hδ (-π) (lo := π/4+δ)
@@ -163,18 +167,18 @@ theorem parabolicCylinderU_adjacent_asymptotic_pos (a : ℂ) {δ : ℝ} (hδ : 0
     rw [Complex.exp_add, show ((-(π/2):ℝ):ℂ)*I = -(π/2*I) by push_cast; ring, Complex.exp_neg,
       Complex.exp_pi_div_two_mul_I, Complex.inv_I]; ring
   have s1 : ∑ s ∈ Finset.range N, CylinderSectorAsymptotics.uTerm a (exp (w + ((-π:ℝ):ℂ)*I)) s =
-      ∑ j ∈ Finset.range N, pcfUTerm a (exp w) j :=
+      ∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w) j :=
     Finset.sum_congr rfl fun s _ => by rw [z1];
                                        exact CylinderSectorAsymptotics.uTerm_congr_sq a (by ring) s
   have s2 : ∑ s ∈ Finset.range N,
       CylinderSectorAsymptotics.uTerm (-a) (exp (w + ((-(π/2):ℝ):ℂ)*I)) s =
-      ∑ j ∈ Finset.range N, pcfVTerm a (exp w) j :=
+      ∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j :=
     Finset.sum_congr rfl fun s _ => by
       rw [z2]; exact CylinderSectorAsymptotics.uTerm_neg_eq_vTerm a (by ring_nf; rw [I_sq]; ring) s
   dsimp only
   rw [s1, s2, parabolicCylinderU_rotated_connection_entire_neg a (exp w), ← z1, ← z2]
-  linear_combination (-(∑ j ∈ Finset.range N, pcfUTerm a (exp w) j)) * hA w -
-    (∑ j ∈ Finset.range N, pcfVTerm a (exp w) j) * hB w
+  linear_combination (-(∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w) j)) * hA w -
+    (∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j) * hB w
 
 /-- Two-exponential expansion with an absolute sum-of-envelopes remainder and inherited powers. -/
 @[dlmf 12.9.E3]
@@ -182,9 +186,10 @@ theorem parabolicCylinderU_adjacent_asymptotic_neg (a : ℂ) {δ : ℝ} (hδ : 0
     (hδπ : δ < π/2) (N : ℕ) :
     (fun w : ℂ => parabolicCylinderU a
         (exp w)-(exp (-exp (2*w)/4-(a+1/2)*w)*(∑ j ∈ Finset.range N,
-        pcfUTerm a (exp w) j)+(-1:ℂ)*I*Real.sqrt (2*π)/Gamma (1/2+a)*exp (-(-1:ℂ)*I*π*a)*exp
-        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, pcfVTerm a (exp w) j)))
-        =O[pcfLogWedge (-(5*π/4-δ)) (-(π/4+δ))]
+        parabolicCylinderUTerm a (exp w) j)+(-1:ℂ)*I*Real.sqrt (2*π)/Gamma (1/2+a)*exp
+            (-(-1:ℂ)*I*π*a)*exp
+        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j)))
+        =O[parabolicCylinderLogWedge (-(5*π/4-δ)) (-(π/4+δ))]
         (fun w : ℂ => ((‖exp (-exp (2*w)/4-(a+1/2)*w)‖+‖exp (exp (2*w)/4+(a-1/2)*w)‖)*Real.exp
         (-2*N*w.re):ℝ)) := by
   have h1 := CylinderSectorAsymptotics.U_logWedge a hδ π (lo := -(5*π/4-δ))
@@ -249,17 +254,17 @@ theorem parabolicCylinderU_adjacent_asymptotic_neg (a : ℂ) {δ : ℝ} (hδ : 0
     rw [Complex.exp_add, show ((π/2:ℝ):ℂ)*I = π/2*I by push_cast; ring,
       Complex.exp_pi_div_two_mul_I]; ring
   have s1 : ∑ s ∈ Finset.range N, CylinderSectorAsymptotics.uTerm a (exp (w + ((π:ℝ):ℂ)*I)) s =
-      ∑ j ∈ Finset.range N, pcfUTerm a (exp w) j :=
+      ∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w) j :=
     Finset.sum_congr rfl fun s _ => by rw [z1];
                                        exact CylinderSectorAsymptotics.uTerm_congr_sq a (by ring) s
   have s2 : ∑ s ∈ Finset.range N, CylinderSectorAsymptotics.uTerm (-a) (exp (w + ((π/2:ℝ):ℂ)*I)) s =
-      ∑ j ∈ Finset.range N, pcfVTerm a (exp w) j :=
+      ∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j :=
     Finset.sum_congr rfl fun s _ => by
       rw [z2]; exact CylinderSectorAsymptotics.uTerm_neg_eq_vTerm a (by ring_nf; rw [I_sq]; ring) s
   dsimp only
   rw [s1, s2, parabolicCylinderU_rotated_connection_entire_pos a (exp w), ← z1, ← z2]
-  linear_combination (-(∑ j ∈ Finset.range N, pcfUTerm a (exp w) j)) * hA w -
-    (∑ j ∈ Finset.range N, pcfVTerm a (exp w) j) * hB w
+  linear_combination (-(∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w) j)) * hA w -
+    (∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j) * hB w
 
 /-- Two-exponential expansion with an absolute sum-of-envelopes remainder and inherited powers. -/
 @[dlmf 12.9.E4]
@@ -267,9 +272,11 @@ theorem parabolicCylinderV_adjacent_asymptotic_pos (a : ℂ) {δ : ℝ} (hδ : 0
     (hδπ : δ < π/2) (N : ℕ) :
     (fun w : ℂ => parabolicCylinderV a
         (exp w)-((Real.sqrt (2/π):ℂ)*exp
-        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, pcfVTerm a (exp w) j)+(1:ℂ)*I/Gamma
-        (1/2-a)*exp (-exp (2*w)/4-(a+1/2)*w)*(∑ j ∈ Finset.range N, pcfUTerm a (exp w) j)))
-        =O[pcfLogWedge (-π/4+δ) (3*π/4-δ)]
+        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w)
+            j)+(1:ℂ)*I/Gamma
+        (1/2-a)*exp (-exp (2*w)/4-(a+1/2)*w)*(∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w)
+            j)))
+        =O[parabolicCylinderLogWedge (-π/4+δ) (3*π/4-δ)]
         (fun w : ℂ => ((‖exp (-exp (2*w)/4-(a+1/2)*w)‖+‖exp (exp (2*w)/4+(a-1/2)*w)‖)*Real.exp
         (-2*N*w.re):ℝ)) := by
   have h1 := CylinderSectorAsymptotics.U_logWedge a hδ 0 (lo := -π/4+δ) (hi := 3*π/4-δ)
@@ -316,16 +323,16 @@ theorem parabolicCylinderV_adjacent_asymptotic_pos (a : ℂ) {δ : ℝ} (hδ : 0
       Complex.exp_pi_div_two_mul_I, Complex.inv_I]; ring
   have s2 : ∑ s ∈ Finset.range N,
       CylinderSectorAsymptotics.uTerm (-a) (exp (w + ((-(π/2):ℝ):ℂ)*I)) s =
-      ∑ j ∈ Finset.range N, pcfVTerm a (exp w) j :=
+      ∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j :=
     Finset.sum_congr rfl fun s _ => by
       rw [z2]; exact CylinderSectorAsymptotics.uTerm_neg_eq_vTerm a (by ring_nf; rw [I_sq]; ring) s
   dsimp only
   rw [z1, s2, parabolicCylinderV_eq_mul_neg_I a (exp w), ← z2]
   simp only [C1, C2]
   have hu : ∑ s ∈ Finset.range N, CylinderSectorAsymptotics.uTerm a (exp w) s =
-      ∑ j ∈ Finset.range N, pcfUTerm a (exp w) j := rfl
+      ∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w) j := rfl
   rw [hu]
-  linear_combination (-(∑ j ∈ Finset.range N, pcfVTerm a (exp w) j)) * hB w
+  linear_combination (-(∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j)) * hB w
 
 /-- Two-exponential expansion with an absolute sum-of-envelopes remainder and inherited powers. -/
 @[dlmf 12.9.E4]
@@ -333,9 +340,11 @@ theorem parabolicCylinderV_adjacent_asymptotic_neg (a : ℂ) {δ : ℝ} (hδ : 0
     (hδπ : δ < π/2) (N : ℕ) :
     (fun w : ℂ => parabolicCylinderV a
         (exp w)-((Real.sqrt (2/π):ℂ)*exp
-        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, pcfVTerm a (exp w) j)+(-1:ℂ)*I/Gamma
-        (1/2-a)*exp (-exp (2*w)/4-(a+1/2)*w)*(∑ j ∈ Finset.range N, pcfUTerm a (exp w) j)))
-        =O[pcfLogWedge (-(3*π/4-δ)) (-(-π/4+δ))]
+        (exp (2*w)/4+(a-1/2)*w)*(∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w)
+            j)+(-1:ℂ)*I/Gamma
+        (1/2-a)*exp (-exp (2*w)/4-(a+1/2)*w)*(∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w)
+            j)))
+        =O[parabolicCylinderLogWedge (-(3*π/4-δ)) (-(-π/4+δ))]
         (fun w : ℂ => ((‖exp (-exp (2*w)/4-(a+1/2)*w)‖+‖exp (exp (2*w)/4+(a-1/2)*w)‖)*Real.exp
         (-2*N*w.re):ℝ)) := by
   have h1 := CylinderSectorAsymptotics.U_logWedge a hδ 0 (lo := -(3*π/4-δ))
@@ -382,16 +391,16 @@ theorem parabolicCylinderV_adjacent_asymptotic_neg (a : ℂ) {δ : ℝ} (hδ : 0
     rw [Complex.exp_add, show ((π/2:ℝ):ℂ)*I = π/2*I by push_cast; ring,
       Complex.exp_pi_div_two_mul_I]; ring
   have s2 : ∑ s ∈ Finset.range N, CylinderSectorAsymptotics.uTerm (-a) (exp (w + ((π/2:ℝ):ℂ)*I)) s =
-      ∑ j ∈ Finset.range N, pcfVTerm a (exp w) j :=
+      ∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j :=
     Finset.sum_congr rfl fun s _ => by
       rw [z2]; exact CylinderSectorAsymptotics.uTerm_neg_eq_vTerm a (by ring_nf; rw [I_sq]; ring) s
   dsimp only
   rw [z1, s2, parabolicCylinderV_eq_mul_I a (exp w), ← z2]
   simp only [C1, C2]
   have hu : ∑ s ∈ Finset.range N, CylinderSectorAsymptotics.uTerm a (exp w) s =
-      ∑ j ∈ Finset.range N, pcfUTerm a (exp w) j := rfl
+      ∑ j ∈ Finset.range N, parabolicCylinderUTerm a (exp w) j := rfl
   rw [hu]
-  linear_combination (-(∑ j ∈ Finset.range N, pcfVTerm a (exp w) j)) * hB w
+  linear_combination (-(∑ j ∈ Finset.range N, parabolicCylinderVTerm a (exp w) j)) * hB w
 
 /-- The integral over `(0,∞)` of a positive real function, viewed in `ℂ`, is nonzero. -/
 theorem integral_Ioi_ofReal_ne_zero {g : ℝ → ℝ} (hpos : ∀ t ∈ Ioi (0:ℝ), 0 < g t)
@@ -420,7 +429,7 @@ theorem parabolicCylinderU_no_real_zero {a : ℝ} (ha : -1/2 ≤ a) (x : ℝ) :
     rw [setIntegral_congr_fun measurableSet_Ioi heq]
     refine integral_Ioi_ofReal_ne_zero
         (fun t ht => mul_pos (Real.rpow_pos_of_pos ht _) (Real.exp_pos _)) ?_
-    exact (integrableOn_pcfIntegrand hc x).congr_fun heq measurableSet_Ioi
+    exact (integrableOn_parabolicCylinderIntegrand hc x).congr_fun heq measurableSet_Ioi
 
 /-- DLMF 12.11(i): the first real zero lies on the negative axis. -/
 theorem parabolicCylinderU_no_positive_zero {a : ℝ} (h0 : -3/2 < a) {x : ℝ} (hx : 0 < x) :
@@ -846,8 +855,8 @@ theorem parabolicCylinderV_no_positive_zero {a : ℝ} (ha : -1/2 < a) {x : ℝ} 
   set E := exp (-(x : ℂ) ^ 2 / 4)
   set f1 := fun t : ℝ => (t : ℂ) ^ ((a : ℂ) - 1 / 2) * exp (-(t : ℂ) ^ 2 / 2 - (x : ℂ) * t)
   set f2 := fun t : ℝ => (t : ℂ) ^ ((a : ℂ) - 1 / 2) * exp (-(t : ℂ) ^ 2 / 2 - (-(x : ℂ)) * t)
-  have h1 : IntegrableOn f1 (Ioi 0) := integrableOn_pcfIntegrand hc _
-  have h2 : IntegrableOn f2 (Ioi 0) := integrableOn_pcfIntegrand hc _
+  have h1 : IntegrableOn f1 (Ioi 0) := integrableOn_parabolicCylinderIntegrand hc _
+  have h2 : IntegrableOn f2 (Ioi 0) := integrableOn_parabolicCylinderIntegrand hc _
   have key : Gamma (1 / 2 + (a : ℂ)) / π * (Complex.sin (π * a) * (E / Gamma (1 / 2 + (a : ℂ)) *
       ∫ t in Ioi (0 : ℝ), f1 t) + E / Gamma (1 / 2 + (a : ℂ)) * ∫ t in Ioi (0 : ℝ), f2 t) =
       E / π * ∫ t in Ioi (0 : ℝ), (Complex.sin (π * a) * f1 t + f2 t) := by

@@ -17,6 +17,7 @@ import DLMF.Theta.Basic.Analytic
 import DLMF.Theta.Basic.Periodicity
 import DLMF.Theta.Basic.Series
 import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Theta derivatives and transformations of the lattice parameter
@@ -259,7 +260,7 @@ theorem jacobiThetaFourTau_neg_inv {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) :
     (jacobiThetaTwoTau_half_periods (z * (-1 / τ)) (-1 / τ)).2.1, thetaMultiplierM,
     show (z + π / 2) * (-1 / τ) = z * (-1 / τ) + π * (-1 / τ) / 2 by ring, ← mul_assoc, ← exp_add]
   congr 2
-  field_simp [pi_ne_zero']
+  field_simp [Complex.ofReal_pi_ne_zero]
   ring
 
 /-- DLMF 20.7.31: `(-iτ)^{1/2} θ₂(z|τ) = exp(iτ'z²/π) θ₄(zτ'|τ')`, `τ' = -1/τ`, `Im τ > 0`. -/
@@ -273,7 +274,7 @@ theorem jacobiThetaTwoTau_neg_inv {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) :
     jacobiThetaFourTau, ← jacobiThetaThreeTau_add_pi (z * (-1 / τ) - π / 2),
     show z * (-1 / τ) - π / 2 + π = z * (-1 / τ) + π / 2 by ring, ← mul_assoc, ← exp_add]
   congr 2
-  field_simp [pi_ne_zero']
+  field_simp [Complex.ofReal_pi_ne_zero]
   ring
 
 /-- DLMF 20.7.30: `(-iτ)^{1/2} θ₁(z|τ) = -i exp(iτ'z²/π) θ₁(zτ'|τ')`, `τ' = -1/τ`, `Im τ > 0`. -/
@@ -287,7 +288,7 @@ theorem jacobiThetaOneTau_neg_inv {τ : ℂ} (hτ : 0 < τ.im) (z : ℂ) :
     show (z + π / 2) * (-1 / τ) = z * (-1 / τ) + π * (-1 / τ) / 2 by ring]
   have h : cexp (I * (-1 / τ) * (z + π / 2) ^ 2 / π) =
       cexp (I * (-1 / τ) * z ^ 2 / π) * cexp (I * (z * (-1 / τ)) + π * I * (-1 / τ) / 4) := by
-    rw [← exp_add]; congr 1; field_simp [pi_ne_zero']; ring
+    rw [← exp_add]; congr 1; field_simp [Complex.ofReal_pi_ne_zero]; ring
   rw [h]
   ring_nf
   rw [I_sq]

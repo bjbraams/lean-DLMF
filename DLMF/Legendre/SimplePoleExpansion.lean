@@ -372,7 +372,6 @@ private lemma cosh_normal_equation {f : ℂ → ℂ} {u m t : ℂ}
     -sinhWeight t * hode
 
 -- The transformed equation also holds when the Gamma multiplier vanishes.
-set_option linter.unusedVariables false in
 /-- The actual principal Legendre functions pull back to the normal action
 ODE, on the principal `cosh` chart. Analytic continuation of this identity along
 paths avoiding the nonzero `pi*i` poles gives the comparison equation used in
@@ -380,7 +379,7 @@ paths avoiding the nonzero `pi*i` poles gives the comparison equation used in
 Olver, Chapter12 (13.01)–(13.04), pp. 469–470. -/
 theorem principal_cosh_normal_equation {u m ξ : ℂ}
     (hξ : 0 < ξ.re) (hξim : |ξ.im| < Real.pi)
-    (hregular : DLMF.Legendre.LegendreQRegular (u - 1 / 2) m) :
+    (_hregular : DLMF.Legendre.LegendreQRegular (u - 1 / 2) m) :
     let P := fun t : ℂ => (sinh t) ^ (1 / 2 : ℂ) * associatedP (u - 1 / 2) (-m) (cosh t)
     let Q := fun t : ℂ => (sinh t) ^ (1 / 2 : ℂ) * associatedQ (u - 1 / 2) m (cosh t)
     deriv (deriv P) ξ = (u ^ 2 + (m ^ 2 - 1 / 4) / sinh ξ ^ 2) * P ξ ∧

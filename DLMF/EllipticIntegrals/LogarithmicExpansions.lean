@@ -9,7 +9,7 @@ public import DLMF.EllipticIntegrals.Basic.Legendre
 public import DLMF.EllipticIntegrals.Basic.Symmetric
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMFMathlib.Analysis.Analytic.ScalarSeries
 import DLMF.EllipticIntegrals.SymmetricConnection
 import DLMF.Hypergeometric.ConnectionFormulas
@@ -263,13 +263,13 @@ public theorem completeEllipticK_hasSum_log {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPl
           (Complex.log (1 / jacobiComodulus k) + completeEllipticLogCoefficient m))
       (completeEllipticK k) := by
   have hn : ‖1 - k ^ 2‖ < 1 := by
-    rw [← jacobiComodulus_sq_eq_one_sub_sq, norm_pow]
+    rw [← jacobiComodulus_sq, norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) h1 (by decide : (2 : ℕ) ≠ 0)
   have hs := symmetricEllipticRF_zero_hasSum_log hk hn
   have hl := log_one_div_jacobiComodulus hk
   rw [← completeEllipticK_eq_symmetricEllipticRF hk] at hs
   exact hs.congr_fun fun m => by
-    rw [hl, pow_mul, jacobiComodulus_sq_eq_one_sub_sq]
+    rw [hl, pow_mul, jacobiComodulus_sq]
 end DLMF.EllipticIntegrals
 
 namespace DLMF.EllipticIntegrals
@@ -542,7 +542,7 @@ public theorem completeEllipticE_hasSum_log {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPl
       (completeEllipticE k - 1) := by
   rcases hk with hk | hk
   · have hn : ‖1 - k ^ 2‖ < 1 := by
-      rw [← jacobiComodulus_sq_eq_one_sub_sq, norm_pow]
+      rw [← jacobiComodulus_sq, norm_pow]
       exact pow_lt_one₀ (norm_nonneg _) h1 (by decide : (2 : ℕ) ≠ 0)
     have hs := symmetricEllipticRF_sub_RD_hasSum_log hk hn
     have HEfull := completeEllipticE_eq_symmetricElliptic hk
@@ -555,7 +555,7 @@ public theorem completeEllipticE_hasSum_log {k : ℂ} (hk : 1 - k ^ 2 ∈ slitPl
     exact hs.congr_fun fun m => by
       rw [ellipticSecondLogSeriesCoeff_eq, log_one_div_jacobiComodulus hk,
         show 2 * m + 2 = 2 * (m + 1) by omega, pow_mul,
-        jacobiComodulus_sq_eq_one_sub_sq]
+        jacobiComodulus_sq]
       dsimp only [ellipticSecondLogCorrection]
       ring
   · have HE := completeEllipticE_eq_ofReal (m := 1) hk (by norm_num)

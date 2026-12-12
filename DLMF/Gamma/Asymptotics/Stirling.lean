@@ -431,7 +431,7 @@ open Set in
 /-- The remainder in the digamma expansion is the negative Laplace integral of
 Binet's Bernoulli remainder; this identity holds at every positive real argument. -/
 theorem digamma_sub_stirling_eq_integral (n : ℕ) {z : ℝ} (hz0 : 0 < z) :
-    Gamma.Real.digamma z - (Real.log z - 1 / (2 * z) -
+    _root_.Real.digamma z - (Real.log z - 1 / (2 * z) -
       ∑ k ∈ Finset.Icc 1 n, (bernoulli (2 * k) : ℝ) / ((2 * k) * z ^ (2 * k))) =
       -∫ s in Ioi (0 : ℝ), Real.exp (-z * s) *
         (s ^ 1 * (binetBeta s / s - binetPoly n s)) := by
@@ -445,7 +445,7 @@ theorem digamma_sub_stirling_eq_integral (n : ℕ) {z : ℝ} (hz0 : 0 < z) :
     have : ((2 * k - 1).factorial : ℝ) ≠ 0 := by positivity
     have hk0 : (k : ℝ) ≠ 0 := by positivity
     field_simp
-  have hdiff : Gamma.Real.digamma z - (Real.log z - 1 / (2 * z) -
+  have hdiff : _root_.Real.digamma z - (Real.log z - 1 / (2 * z) -
       ∑ k ∈ Finset.Icc 1 n, (bernoulli (2 * k) : ℝ) / ((2 * k) * z ^ (2 * k))) =
       -∫ s in Ioi (0 : ℝ), Real.exp (-z * s) * (s ^ 1 * (binetBeta s / s - binetPoly n s)) := by
     have hI : ∫ s in Ioi (0 : ℝ), Real.exp (-z * s) * (s ^ 1 * (binetBeta s / s -
@@ -465,7 +465,7 @@ x`, `t → ∞`. -/
 @[dlmf 5.11.E2]
 theorem digamma_stirling (n : ℕ) {x : ℝ} (hx : 1 < x) :
     Asymptotics.IsBigO atTop
-      (fun t : ℝ => Gamma.Real.digamma (t + x) -
+      (fun t : ℝ => _root_.Real.digamma (t + x) -
         (Real.log (t + x) - 1 / (2 * (t + x)) -
           ∑ k ∈ Finset.Icc 1 n, bernoulli (2 * k) / ((2 * k) * (t + x) ^ (2 * k))))
       (fun t : ℝ => (t : ℝ) ^ (-(2 * n : ℝ) - 2)) := by

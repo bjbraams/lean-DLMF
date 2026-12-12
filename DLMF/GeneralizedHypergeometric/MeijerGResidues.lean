@@ -311,12 +311,6 @@ theorem inv_Gamma_sub_nat (z : ℂ) (k : ℕ) :
     push_cast
     ring
 
-/-- At a regular parameter, the Gamma shift multiplies by the rising factorial. -/
-theorem Gamma_add_nat_eq_mul_pochhammer {z : ℂ} (hz : ∀ k : ℕ, z ≠ -(k : ℂ))
-    (k : ℕ) : Gamma (z + k) = Gamma z * pochhammer z k := by
-  exact ((div_eq_iff (Gamma_ne_zero hz)).mp (Gamma_add_nat_div_Gamma_eq (n := k) z hz)).trans
-    (mul_comm _ _)
-
 /-- Reflection converts the remaining lower numerator factors into reciprocal Gamma products. -/
 private theorem prod_bottom_numerator_Gamma {P : MeijerGParameters} (hP : P.Valid)
     (hs : P.SimpleBottom) (j : Fin P.m) (k : ℕ) :
@@ -349,7 +343,7 @@ private theorem prod_upper_numerator_Gamma {P : MeijerGParameters} (hP : P.Valid
   apply congrArg List.prod
   refine List.map_congr_left fun a ha => ?_
   rw [show 1 - a + (P.b[j.val]! + k) = 1 + P.b[j.val]! - a + (k : ℂ) by ring]
-  refine Gamma_add_nat_eq_mul_pochhammer (fun n he => ?_) k
+  refine (Gamma_add_nat_eq_pochhammer_mul_Gamma' (fun n he => ?_) k).trans (mul_comm _ _)
   exact hP.2.2 a ha _ ((P.mem_take_bottom_iff hP).mpr ⟨j, rfl⟩) n (by linear_combination -he)
 
 /-- The shifted upper reciprocal factors contribute rising factorials after reflection. -/

@@ -21,7 +21,7 @@ import DLMF.Bessel.Basic.RegularizedSeries
 # Hankel representation and normal convergence of Bessel series
 
 Olver, *Asymptotics and Special Functions*, Chapter 2, §§9–10,
-pp. 55–61, synopses O-2.22–O-2.24. Hankel banks and the finite circle
+pp. 55–61. Hankel banks and the finite circle
 are written explicitly, with a logarithmic-coordinate argument for `J`.
 Factorial majorants for integer orders prove the normal convergence of the generating
 and addition series by Mathlib's Weierstrass uniform convergence criterion.

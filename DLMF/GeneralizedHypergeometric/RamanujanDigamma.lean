@@ -104,7 +104,7 @@ theorem hasSum_zeroF2_mul_neg (z : ℂ) :
       (generalizedHypergeometric ∅ {1, 1} z * generalizedHypergeometric ∅ {1, 1} (-z)) := by
   let coeff (u : ℂ) (n : ℕ) := u^n / (n.factorial : ℂ)^3
   have hcoeff (u : ℂ) : HasSum (coeff u) (generalizedHypergeometric ∅ {1, 1} u) := by
-    refine (generalizedHypergeometric_hasSum_entire (by simp) one_pair_lower_regular u).congr_fun
+    refine (hasSum_generalizedHypergeometric (by simp) one_pair_lower_regular u).congr_fun
       fun n => ?_
     simp only [coeff, generalizedHypergeometricCoeff, pochhammerProduct, Multiset.empty_eq_zero,
       Multiset.map_zero, Multiset.prod_zero, Multiset.insert_eq_cons, Multiset.map_cons,

@@ -34,7 +34,8 @@ obtained from a comparison principle: a candidate `g` with `g' - 2yg + 1` of one
 ## Main results
 
 * `Real.millsRatio_integral`: the integral form of the Mills ratio (DLMF 7.8.1).
-* `Real.millsRatio_bound_2`, `Real.millsRatio_bound_3`, `Real.millsRatio_bound_four`,
+* `Real.millsRatio_mem_sqrt_bounds`, `Real.millsRatio_mem_linear_bounds`,
+  `Real.millsRatio_bound_four`,
   `Real.millsRatio_rational_bounds`: bounds for the Mills ratio (DLMF 7.8.2–7.8.5).
 * `Real.exp_sq_integral_bound`, `Real.dawsonF_integral_bounds`: DLMF 7.8.6, 7.8.7.
 * `Real.erf_exponential_bound`: `erf x < √(1 - e^{-4x²/π})` (DLMF 7.8.8).
@@ -279,7 +280,7 @@ theorem MillsRatioBounds.hasDerivAt_integral_exp (a x : ℝ) :
 
 /-- For `x ≥ 0`: `1/(x + √(x² + 2)) < M(x) ≤ 1/(x + √(x² + 4/π))` (DLMF 7.8.2). -/
 @[dlmf 7.8.E2]
-theorem Real.millsRatio_bound_2 {x : ℝ} (hx : 0 ≤ x) :
+theorem Real.millsRatio_mem_sqrt_bounds {x : ℝ} (hx : 0 ≤ x) :
     1/(x+Real.sqrt (x^2+2)) < Real.millsRatio x ∧ Real.millsRatio x ≤
         1/(x+Real.sqrt (x^2+4/π)) := by
   have hsq : ∀ c y : ℝ, 0 < c → Real.sqrt (y^2+c)^2 = y^2+c := fun c y hc =>
@@ -366,7 +367,7 @@ theorem Real.millsRatio_bound_2 {x : ℝ} (hx : 0 ≤ x) :
 
 /-- For `x ≥ 0`: `√π/(2√π x + 2) ≤ M(x) < 1/(x + 1)` (DLMF 7.8.3). -/
 @[dlmf 7.8.E3]
-theorem Real.millsRatio_bound_3 {x : ℝ} (hx : 0 ≤ x) :
+theorem Real.millsRatio_mem_linear_bounds {x : ℝ} (hx : 0 ≤ x) :
     Real.sqrt π/(2*Real.sqrt π*x+2) ≤ Real.millsRatio x ∧ Real.millsRatio x < 1/(x+1) := by
   constructor
   · set k := Real.sqrt π with hk

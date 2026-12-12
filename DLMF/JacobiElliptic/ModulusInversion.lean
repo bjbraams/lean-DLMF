@@ -14,6 +14,7 @@ import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import DLMF.Theta.Identities.Transformations
 import DLMF.JacobiElliptic.Basic.ThetaShifts
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Inversion between the elliptic modulus and lattice parameter
@@ -548,7 +549,7 @@ theorem jacobiModulusImag_spec {t : ℝ} (ht : 0 < t) :
   refine ⟨hk0, hk1, ?_, ?_, ?_, ?_, hKmk, hKmk'⟩
   · rw [jacobiTau, hKpk, hKk]
     have : (jacobiThetaThreeImag t : ℂ) ≠ 0 := ofReal_ne_zero.mpr hB0.ne'
-    have := pi_ne_zero'
+    have := Complex.ofReal_pi_ne_zero
     field_simp
   · rw [jacobiModulusOfTau, hA', jacobiThetaThreeTau_zero_I_mul_eq_imag, ← hρ, jacobiModulusImag]
     push_cast; ring

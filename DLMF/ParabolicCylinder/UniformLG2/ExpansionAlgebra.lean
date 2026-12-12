@@ -30,7 +30,8 @@ expansion DLMF 12.10.3 of `U(a,z)` for negative parameter.
   `HasInversePowerExpansion.recip`: uniqueness, products and reciprocals of expansions.
 * `CylinderUniformExpansion.exists_hasInversePowerExpansion`: Borel's lemma for real coefficients.
 * `CylinderUniformExpansion.gamma_identity`: the normalizer identity in formal form.
-* `pcf_negative_parameter_uniform_U_normalizer`: DLMF 12.10.3 with a normalizer satisfying
+* `parabolicCylinder_negative_parameter_uniform_U_normalizer`: DLMF 12.10.3 with a normalizer
+  satisfying
   DLMF 12.10.14.
 
 ## Implementation notes
@@ -274,10 +275,10 @@ lemma CylinderUniformExpansion.cauchyProduct_smul (a b : ℕ → ℂ) (k : ℂ) 
 lemma CylinderUniformExpansion.hasInversePowerExpansion_gamma : HasInversePowerExpansion
     (fun u : ℝ => Gamma (1/2+((u/2:ℝ):ℂ))/((Real.sqrt (2*π):ℂ)*exp (-((u/2:ℝ):ℂ))*
       (((u/2:ℝ):ℂ))^(((u/2:ℝ):ℂ))))
-    (fun j => pcfGammaCoeff j * 2^j) := by
+    (fun j => parabolicCylinderGammaCoeff j * 2^j) := by
   intro N
   have h2 : Tendsto (fun u : ℝ => u/2) atTop atTop := tendsto_id.atTop_div_const (by norm_num)
-  have h := (pcfGammaCoeff_expansion N).comp_tendsto h2
+  have h := (parabolicCylinderGammaCoeff_expansion N).comp_tendsto h2
   have hb : (fun u : ℝ => ((u/2:ℝ):ℂ)^(-(N:ℤ))) =O[atTop] (fun u : ℝ => (u:ℂ)^(-(N:ℤ))) := by
     refine IsBigO.of_bound (2^N) (Eventually.of_forall fun u => ?_)
     rw [norm_zpow, norm_zpow, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
@@ -386,21 +387,24 @@ lemma CylinderUniformExpansion.connection_relation {N : ℕ} (hN : 1 ≤ N) : �
     simp only [Hp]; exact_mod_cast
         (by positivity : (0:ℝ) < (μ * Real.sqrt 2 * CylinderLiouvilleGreen.normalizer μ)⁻¹).ne'
   set F : ℝ → ℂ := fun t => parabolicCylinderU (μ^2/2) (μ*t*Real.sqrt 2) /
-    ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ) * L / Hp -
+    ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar t)) : ℝ) :
+        ℂ) * L / Hp -
       (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.posCoeff N (μ^2)
           t : ℂ) with hFdef
   have hF : ∀ t, ‖F t‖ ≤ C/(μ^2)^N := by
     intro t
     obtain ⟨-, e, e', he, -, hU, -⟩ := hct t
     have hA : ((CylinderUniformExpansion.posAmplitude t *
-        Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ) ≠ 0 := by
+        Real.exp (-(μ^2 * parabolicCylinderXiBar t)) : ℝ) : ℂ) ≠ 0 := by
       exact_mod_cast (mul_pos (CylinderUniformExpansion.posAmplitude_pos t) (Real.exp_pos _)).ne'
     have : F t = (e : ℂ) := by
       simp only [F]; rw [hU]
-      rw [show (((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) *
+      rw [show (((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar
+          t)) *
         (CylinderUniformExpansion.truncSeries CylinderUniformExpansion.posCoeff N (μ^2) t +
             e) : ℝ)) : ℂ) =
-        ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * pcfXiBar t)) : ℝ) : ℂ) *
+        ((CylinderUniformExpansion.posAmplitude t * Real.exp (-(μ^2 * parabolicCylinderXiBar t)) :
+            ℝ) : ℂ) *
         ((CylinderUniformExpansion.truncSeries CylinderUniformExpansion.posCoeff N (μ^2) t : ℂ) +
             e) by push_cast; ring]
       field_simp
@@ -436,7 +440,7 @@ lemma CylinderUniformExpansion.isBigO_zpow_succ (N : ℕ) :
 and `γ_s` the coefficients of DLMF 12.10.16,
 `(∑ γ_j (u/2)^{-j}) (∑ c_s u^{-s}) = ∑ (-1)^s c_s u^{-s}` as formal series. -/
 lemma CylinderUniformExpansion.gamma_identity :
-    CylinderUniformExpansion.cauchyProduct (fun j => pcfGammaCoeff j * 2^j)
+    CylinderUniformExpansion.cauchyProduct (fun j => parabolicCylinderGammaCoeff j * 2^j)
         (fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ)) =
       CylinderUniformExpansion.signTwist (fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ)) := by
   obtain ⟨Φ, hΦ⟩ := CylinderUniformExpansion.exists_hasInversePowerExpansion
@@ -444,7 +448,7 @@ lemma CylinderUniformExpansion.gamma_identity :
   obtain ⟨Ψ, hΨ⟩ := CylinderUniformExpansion.exists_hasInversePowerExpansion
       CylinderUniformExpansion.barLimitCoeff
   have hR : HasInversePowerExpansion CylinderUniformExpansion.gammaRatio
-      (fun j => pcfGammaCoeff j * 2^j) :=
+      (fun j => parabolicCylinderGammaCoeff j * 2^j) :=
       CylinderUniformExpansion.hasInversePowerExpansion_gamma
   have hcb : (fun s => (CylinderUniformExpansion.barLimitCoeff s : ℂ)) =
       CylinderUniformExpansion.signTwist (fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ)) := by
@@ -540,7 +544,7 @@ lemma CylinderUniformExpansion.limitCoeff_add_signTwist :
   · simp only [CylinderUniformExpansion.signTwist, CylinderUniformExpansion.unitSeq,
         Nat.succ_ne_zero, ite_false, mul_zero]
     rcases Nat.even_or_odd (m+1) with he | ho
-    · have hd := (pcfOlverU_spec m).2
+    · have hd := (parabolicCylinderOlverU_spec m).2
       simp only [he, ↓reduceIte] at hd
       have : CylinderLiouvilleGreen.limitCoeff (m+1) = 0 := by
         rw [CylinderLiouvilleGreen.limitCoeff]; exact coeff_eq_zero_of_natDegree_lt (by omega)
@@ -550,11 +554,11 @@ lemma CylinderUniformExpansion.limitCoeff_add_signTwist :
 /-- `c · (δ + γ̃)/2 = δ`. -/
 lemma CylinderUniformExpansion.limitCoeff_mul_halfGammaSum : CylinderUniformExpansion.cauchyProduct
     (fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ))
-    (fun n => 1/2 * (CylinderUniformExpansion.unitSeq n + pcfGammaCoeff n * 2^n)) =
+    (fun n => 1/2 * (CylinderUniformExpansion.unitSeq n + parabolicCylinderGammaCoeff n * 2^n)) =
         CylinderUniformExpansion.unitSeq := by
   rw [CylinderUniformExpansion.cauchyProduct_smul, CylinderUniformExpansion.cauchyProduct_add,
       CylinderUniformExpansion.cauchyProduct_unitSeq, CylinderUniformExpansion.cauchyProduct_comm _
-    (fun j => pcfGammaCoeff j * 2^j), CylinderUniformExpansion.gamma_identity]
+    (fun j => parabolicCylinderGammaCoeff j * 2^j), CylinderUniformExpansion.gamma_identity]
   funext n
   have := congrFun CylinderUniformExpansion.limitCoeff_add_signTwist n
   beta_reduce
@@ -564,7 +568,8 @@ lemma CylinderUniformExpansion.limitCoeff_mul_halfGammaSum : CylinderUniformExpa
 lemma CylinderUniformExpansion.signTwistLimitCoeff_mul_halfGammaSum :
     CylinderUniformExpansion.cauchyProduct
     (CylinderUniformExpansion.signTwist (fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ)))
-    (fun n => 1/2 * (CylinderUniformExpansion.unitSeq n + (-1)^n * (pcfGammaCoeff n * 2^n))) =
+    (fun n => 1/2 * (CylinderUniformExpansion.unitSeq n + (-1)^n * (parabolicCylinderGammaCoeff n *
+        2^n))) =
         CylinderUniformExpansion.unitSeq := by
   have h := congrArg CylinderUniformExpansion.signTwist CylinderUniformExpansion.gamma_identity
   rw [← CylinderUniformExpansion.cauchyProduct_signTwist,
@@ -573,7 +578,7 @@ lemma CylinderUniformExpansion.signTwistLimitCoeff_mul_halfGammaSum :
       CylinderUniformExpansion.cauchyProduct_unitSeq]
   have h2 : CylinderUniformExpansion.cauchyProduct
       (CylinderUniformExpansion.signTwist fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ))
-      (fun n => (-1)^n * (pcfGammaCoeff n * 2^n)) = fun s =>
+      (fun n => (-1)^n * (parabolicCylinderGammaCoeff n * 2^n)) = fun s =>
           (CylinderLiouvilleGreen.limitCoeff s : ℂ) := by
     rw [CylinderUniformExpansion.cauchyProduct_comm]; exact h
   rw [h2]
@@ -665,22 +670,23 @@ lemma CylinderUniformExpansion.recip_sq {G : ℝ → ℂ} {a d : ℕ → ℂ}
 /-- **DLMF 12.10.3 with the normalizer of DLMF 12.10.14**: the normalizer `g` of Olver's
 expansion of `U(-½μ², μt√2)` for `t ≥ 1+δ` satisfies
 `g(μ)/h(μ) ∼ 1 + ½ ∑ γ_s (½μ²)^{-s}` (`IsCylinderGNormalizer`). The proof combines
-`pcf_negative_parameter_uniform_U` (`g/h · ∑ c_s μ^{-2s} ∼ 1`) with the formal identity
+`parabolicCylinder_negative_parameter_uniform_U` (`g/h · ∑ c_s μ^{-2s} ∼ 1`) with the formal
+identity
 `(∑ c_s u^{-s})(1 + ∑ γ_s (u/2)^{-s}) = 2` (`CylinderUniformExpansion.limitCoeff_mul_halfGammaSum`),
 obtained from the whole-line expansion for positive parameter. This is the `U`-part of
-`pcf_negative_parameter_uniform`. -/
+`parabolicCylinder_negative_parameter_uniform`. -/
 @[dlmf 12.10.E3, dlmf 12.10.E14]
-theorem pcf_negative_parameter_uniform_U_normalizer :
+theorem parabolicCylinder_negative_parameter_uniform_U_normalizer :
     ∃ g : ℝ → ℂ, IsCylinderGNormalizer g ∧ ∀ δ : ℝ, 0 < δ → HasCylinderUniformExpansion
       (fun μ t => parabolicCylinderU (-μ^2/2)
-          (μ*t*Real.sqrt 2)/(g μ*exp (-μ^2*pcfXi t)/(t^2-1:ℂ)^(1/4:ℂ)))
-      (fun s t => pcfOlverA s t) (Ici (1+δ)) := by
-  obtain ⟨g, hg, hexp⟩ := pcf_negative_parameter_uniform_U
+          (μ*t*Real.sqrt 2)/(g μ*exp (-μ^2*parabolicCylinderXi t)/(t^2-1:ℂ)^(1/4:ℂ)))
+      (fun s t => parabolicCylinderOlverA s t) (Ici (1+δ)) := by
+  obtain ⟨g, hg, hexp⟩ := parabolicCylinder_negative_parameter_uniform_U
   refine ⟨g, fun N => ?_, hexp⟩
-  have h := CylinderUniformExpansion.recip_sq (G := fun μ => g μ / pcfH μ)
+  have h := CylinderUniformExpansion.recip_sq (G := fun μ => g μ / parabolicCylinderH μ)
       (a := fun s => (CylinderLiouvilleGreen.limitCoeff s : ℂ))
     CylinderUniformExpansion.limitCoeff_mul_halfGammaSum (fun M => hg M) (N+1)
-  have hγ0 : pcfGammaCoeff 0 = 1 := pcfGammaCoeff_initial.1
+  have hγ0 : parabolicCylinderGammaCoeff 0 = 1 := parabolicCylinderGammaCoeff_initial.1
   refine h.congr' ?_ (Eventually.of_forall fun μ => by push_cast; ring_nf)
   filter_upwards [eventually_ne_atTop 0] with μ hμ
   have hμ' : (μ:ℂ) ≠ 0 := by exact_mod_cast hμ
@@ -688,8 +694,8 @@ theorem pcf_negative_parameter_uniform_U_normalizer :
   simp only [CylinderUniformExpansion.unitSeq, hγ0, ite_true, Nat.succ_ne_zero, ite_false,
       pow_zero, mul_zero,
     zero_add, div_one, Finset.mul_sum]
-  have : ∀ j : ℕ, 1/2 * (pcfGammaCoeff (j+1) * 2^(j+1)) / (μ:ℂ)^(2*(j+1)) =
-      1/2 * (pcfGammaCoeff (j+1) / ((μ:ℂ)^2/2)^(j+1)) := fun j => by
+  have : ∀ j : ℕ, 1/2 * (parabolicCylinderGammaCoeff (j+1) * 2^(j+1)) / (μ:ℂ)^(2*(j+1)) =
+      1/2 * (parabolicCylinderGammaCoeff (j+1) / ((μ:ℂ)^2/2)^(j+1)) := fun j => by
     rw [div_pow, pow_mul]; field_simp
   simp only [this]
   ring

@@ -226,8 +226,8 @@ theorem upperIncompleteGamma_neg_nat_hasSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     rw [← hasSum_nat_add_iff' 1]
     simp only [Finset.sum_range_one, ↓reduceIte, sub_zero, Nat.cast_zero, zpow_zero, one_mul,
       pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, zero_add, neg_zero,
-      upperIncompleteGamma_zero_E1, expIntE1_eq_Ein_complex hz, digamma_one]
-    have h := (hasSum_Ein_complex z).neg
+      upperIncompleteGamma_zero_E1, expIntegralE_one_eq_expIntegralEin_sub_log hz, digamma_one]
+    have h := (hasSum_expIntegralEin z).neg
     convert h using 1
     · funext k
       simp only [Nat.add_one_ne_zero, ↓reduceIte]
@@ -364,7 +364,7 @@ theorem upperIncompleteGammaOnLog_half (w : ℂ) :
   have hp0 : (Real.sqrt π:ℂ)≠0 := by exact_mod_cast (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hd (u : ℂ) : HasDerivAt (fun v => (Real.sqrt π:ℂ)*erf (exp (v/2)))
       (exp ((1/2:ℂ)*u-exp u)) u := by
-    have he := ((hasDerivAt_erf_complex (exp (u/2))).comp u
+    have he := ((hasDerivAt_erf (exp (u/2))).comp u
       (((hasDerivAt_id u).div_const 2).cexp)).const_mul (Real.sqrt π:ℂ)
     refine he.congr_deriv ?_
     have hs : exp (u/2)^2=exp u := by rw [← Complex.exp_nat_mul]; congr 1; ring

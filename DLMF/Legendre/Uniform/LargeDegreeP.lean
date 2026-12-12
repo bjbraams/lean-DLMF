@@ -237,7 +237,7 @@ private theorem associatedP_eq_exteriorKernel {ν μ ξ : ℝ} (hμ : 0 ≤ μ) 
     ring
   have hGauss := affineEuler_factor (a := a) (b := b) (by unfold b; linarith) hs hxs
   have hz : (x : ℂ) - 1 ∈ Complex.slitPlane := Or.inl (by simp; linarith)
-  have h := associated_hypergeometric_18 (ν : ℂ) (μ : ℂ) (z := (x : ℂ))
+  have h := associatedP_neg_order_eq_hypergeometric_one_sub_inv_sq (ν : ℂ) (μ : ℂ) (z := (x : ℂ))
     hz (by simpa only [Complex.ofReal_re] using hx0)
   change associatedP (ν : ℂ) (-(μ : ℂ)) (x : ℂ) = _
   rw [h, hp, hv,

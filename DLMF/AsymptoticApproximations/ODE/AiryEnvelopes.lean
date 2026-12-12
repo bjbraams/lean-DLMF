@@ -637,10 +637,10 @@ theorem exists_continuous_kernel_input_factor : ∃ f : ℝ → ℝ,
     (div_pos (mul_pos Real.pi_pos (sq_pos_of_pos (modulus_properties.2.2 x).1)) hlam)
     (le_max_left _ _)
   refine ⟨fun x => (d x)⁻¹, ?_, fun x => inv_pos.mpr (hp x), ?_, ?_⟩
-  · have hcA : Continuous Airy.Real.airyAi := continuous_iff_continuousAt.2
-      fun x => (Airy.Real.hasDerivAt_airyAi x).continuousAt
-    have hcB : Continuous Airy.Real.airyBi := continuous_iff_continuousAt.2
-      fun x => (Airy.Real.hasDerivAt_airyBi x).continuousAt
+  · have hcA : Continuous Airy.Real.airyAi :=
+      Airy.Real.continuous_airyAi
+    have hcB : Continuous Airy.Real.airyBi :=
+      Airy.Real.continuous_airyBi
     have hc₀ : Continuous d₀ := (continuous_const.mul (modulus_properties.1.pow _)).div_const _
     have hc₁ : Continuous d₁ :=
       ((continuous_const.mul weight_properties.1).mul modulus_properties.1).mul hcA.abs

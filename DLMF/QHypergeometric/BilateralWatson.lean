@@ -7,7 +7,7 @@ module
 
 public import DLMF.QHypergeometric.FiniteBilateralTransformations
 public import DLMF.QHypergeometric.Transformations
-public import DLMF.Bailey
+public import DLMF.QSeries.BaileyIdentities
 import DLMF.QHypergeometric.SearsTransformation
 import DLMF.QHypergeometric.Convergence
 import DLMF.QSeries.Saalschutz
@@ -49,9 +49,9 @@ namespace DLMF.QHypergeometric.BilateralWatson
 lemma root_factor_eq_unitD {a q r : ℂ} (hr : r ^ 2 = a) (ha : a ≠ 1) (k : ℕ)
     (hroot : qPochhammer r q k * qPochhammer (-r) q k ≠ 0) :
     qPochhammer a q k * qPochhammer (q * r) q k * qPochhammer (-q * r) q k /
-        (qPochhammer r q k * qPochhammer (-r) q k) = DLMF.Bailey.unitD a q k := by
-  have h1 := DLMF.Bailey.qPochhammer_sqrt_factor (q := q) hr k
-  have h2 := DLMF.Bailey.qPochhammer_mul_one_sub_pow a q k
+        (qPochhammer r q k * qPochhammer (-r) q k) = DLMF.QSeries.Bailey.unitD a q k := by
+  have h1 := DLMF.QSeries.Bailey.qPochhammer_sqrt_factor (q := q) hr k
+  have h2 := DLMF.QSeries.Bailey.qPochhammer_mul_one_sub_pow a q k
   have hA : 1 - a ≠ 0 := sub_ne_zero.mpr (Ne.symm ha)
   rw [div_eq_iff hroot]
   apply mul_left_cancel₀ hA
@@ -65,12 +65,12 @@ lemma qPhiTerm_eq_watsonR8 {a q r : ℂ} (hr : r ^ 2 = a) (ha : a ≠ 1)
     qPhiTerm [q⁻¹ ^ n, q * r, -q * r, b, c, d, e, a]
       [r, -r, a * q / b, a * q / c, a * q / d, a * q / e, a * q * q ^ n]
       q (a ^ 2 * q ^ 2 * q ^ n / (b * c * d * e)) k =
-      DLMF.Bailey.watsonR8 a b c d e q n k := by
+      DLMF.QSeries.Bailey.watsonR8 a b c d e q n k := by
   have H := root_factor_eq_unitD hr ha k hroot
   simp only [qPhiTerm, qPhiExponent, List.length_cons, List.length_nil]
   norm_num only
   simp only [zpow_zero, mul_one, qPochhammerList, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, DLMF.Bailey.watsonR8]
+    List.prod_cons, List.prod_nil, DLMF.QSeries.Bailey.watsonR8]
   rw [← H]
   ring
 
@@ -78,11 +78,11 @@ lemma qPhiTerm_eq_watsonR8 {a q r : ℂ} (hr : r ^ 2 = a) (ha : a ≠ 1)
 lemma qPhiTerm_eq_watsonR4 (a b c d e q : ℂ) (n k : ℕ) :
     qPhiTerm [q⁻¹ ^ n, d, e, a * q / (b * c)]
       [a * q / b, a * q / c, d * e * q⁻¹ ^ n / a] q q k =
-      DLMF.Bailey.watsonR4 a b c d e q n k := by
+      DLMF.QSeries.Bailey.watsonR4 a b c d e q n k := by
   simp only [qPhiTerm, qPhiExponent, List.length_cons, List.length_nil]
   norm_num only
   simp only [zpow_zero, mul_one, qPochhammerList, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, DLMF.Bailey.watsonR4]
+    List.prod_cons, List.prod_nil, DLMF.QSeries.Bailey.watsonR4]
   ring
 
 /-- The shifted root factors and Watson's upper prefactor cancel to one finite factorial. -/
@@ -95,7 +95,7 @@ lemma root_products_mul_prefactor {a r q : ℂ} (hr : r ^ 2 = a) (hq0 : q ≠ 0)
   have ht : q ^ n ≠ 0 := pow_ne_zero n hq0
   have ht2 : (q ^ n) ^ 2 = q ^ (2 * n) := by rw [← pow_mul, Nat.mul_comm n 2]
   have hr' : (r / q ^ n) ^ 2 = a / (q ^ n) ^ 2 := by rw [div_pow, hr]
-  have hR := DLMF.Bailey.qPochhammer_sqrt_factor (q := q) hr' n
+  have hR := DLMF.QSeries.Bailey.qPochhammer_sqrt_factor (q := q) hr' n
   have he : a / (q ^ n) ^ 2 * q ^ (2 * n) = a := by rw [← ht2]; field_simp
   simp only [show q * (r / q ^ n) = q * r / q ^ n by ring,
     show -q * (r / q ^ n) = -q * r / q ^ n by ring,
@@ -306,7 +306,7 @@ lemma shifted_qPhiTerm_eq_watsonR8 {a r q : ℂ} (hr : r ^ 2 = a) (hq0 : q ≠ 0
       [r / q ^ n, -r / q ^ n, a * q / (c * q ^ n), a * q / (d * q ^ n),
         a * q / (e * q ^ n), a * q / (f * q ^ n), a * q]
       q (argument a c d e f q n) k =
-      DLMF.Bailey.watsonR8 (a / (q ^ n) ^ 2) (c / q ^ n) (d / q ^ n)
+      DLMF.QSeries.Bailey.watsonR8 (a / (q ^ n) ^ 2) (c / q ^ n) (d / q ^ n)
         (e / q ^ n) (f / q ^ n) q (2 * n) k := by
   have ht := pow_ne_zero n hq0
   have hr' : (r / q ^ n) ^ 2 = a / (q ^ n) ^ 2 := by rw [div_pow, hr]
@@ -331,7 +331,7 @@ lemma shifted_qPhiTerm_eq_watsonR4 {a q : ℂ} (ha0 : a ≠ 0) (hq0 : q ≠ 0)
     (c d e f : ℂ) (hc0 : c ≠ 0) (hd0 : d ≠ 0) (n k : ℕ) :
     qPhiTerm [1 / (q ^ n) ^ 2, e / q ^ n, f / q ^ n, a * q / (c * d)]
       [a * q / (c * q ^ n), a * q / (d * q ^ n), e * f / (a * (q ^ n) ^ 2)] q q k =
-      DLMF.Bailey.watsonR4 (a / (q ^ n) ^ 2) (c / q ^ n) (d / q ^ n)
+      DLMF.QSeries.Bailey.watsonR4 (a / (q ^ n) ^ 2) (c / q ^ n) (d / q ^ n)
         (e / q ^ n) (f / q ^ n) q (2 * n) k := by
   have ht := pow_ne_zero n hq0
   have H := qPhiTerm_eq_watsonR4 (a / (q ^ n) ^ 2) (c / q ^ n) (d / q ^ n)
@@ -412,7 +412,7 @@ lemma eightSeries_eq_sum {a r c d e f q : ℂ} (hr : r ^ 2 = a)
     (hup : ShiftedUpperRegular a r c d e f q n)
     (hlo : ShiftedLowerRegular a r c d e f q n) :
     eightSeries a r c d e f q n = eightScale a r c d e f q n *
-      ∑ k ∈ range (2 * n + 1), DLMF.Bailey.watsonR8 (a / (q ^ n) ^ 2)
+      ∑ k ∈ range (2 * n + 1), DLMF.QSeries.Bailey.watsonR8 (a / (q ^ n) ^ 2)
         (c / q ^ n) (d / q ^ n) (e / q ^ n) (f / q ^ n) q (2 * n) k := by
   have ht := pow_ne_zero n hq0
   let upper := [q ^ (-(n : ℤ)), q * r, -q * r, c, d, e, f, a / q ^ n]
@@ -483,7 +483,7 @@ lemma fourSeries_eq_sum {a r c d e f q : ℂ} (ha0 : a ≠ 0) (hc0 : c ≠ 0) (h
     (hup : ShiftedUpperRegular a r c d e f q n)
     (hlo : ShiftedLowerRegular a r c d e f q n) :
     fourSeries a c d e f q n = fourScale a c d e f q n *
-      ∑ k ∈ range (2 * n + 1), DLMF.Bailey.watsonR4 (a / (q ^ n) ^ 2)
+      ∑ k ∈ range (2 * n + 1), DLMF.QSeries.Bailey.watsonR4 (a / (q ^ n) ^ 2)
         (c / q ^ n) (d / q ^ n) (e / q ^ n) (f / q ^ n) q (2 * n) k := by
   have ht := pow_ne_zero n hq0
   let upper := [q ^ (-(n : ℤ)), e, f, a * q * q ^ n / (c * d)]
@@ -542,10 +542,10 @@ lemma shifted_watson_sum {a r c d e f q : ℂ} (ha0 : a ≠ 0)
     (hc0 : c ≠ 0) (hd0 : d ≠ 0) (he0 : e ≠ 0) (hf0 : f ≠ 0)
     (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (n : ℕ)
     (hlo : ShiftedLowerRegular a r c d e f q n) :
-    (∑ k ∈ range (2 * n + 1), DLMF.Bailey.watsonR8 (a / (q ^ n) ^ 2)
+    (∑ k ∈ range (2 * n + 1), DLMF.QSeries.Bailey.watsonR8 (a / (q ^ n) ^ 2)
       (c / q ^ n) (d / q ^ n) (e / q ^ n) (f / q ^ n) q (2 * n) k) =
       watsonPrefactor a e f q n *
-        ∑ k ∈ range (2 * n + 1), DLMF.Bailey.watsonR4 (a / (q ^ n) ^ 2)
+        ∑ k ∈ range (2 * n + 1), DLMF.QSeries.Bailey.watsonR4 (a / (q ^ n) ^ 2)
           (c / q ^ n) (d / q ^ n) (e / q ^ n) (f / q ^ n) q (2 * n) k := by
   have ht := pow_ne_zero n hq0
   have hquotient (x : ℂ) (hx : x ≠ 0) :
@@ -569,7 +569,7 @@ lemma shifted_watson_sum {a r c d e f q : ℂ} (ha0 : a ≠ 0)
   have hN : a / (q ^ n) ^ 2 * q * q ^ (2 * n) = a * q := by
     rw [show q ^ (2 * n) = (q ^ n) ^ 2 by rw [← pow_mul, Nat.mul_comm n 2]]
     field_simp
-  have H := DLMF.Bailey.watson_transformation_rational (2 * n)
+  have H := DLMF.QSeries.Bailey.watson_transformation_rational (2 * n)
     (div_ne_zero ha0 (pow_ne_zero 2 ht)) (div_ne_zero hc0 ht) (div_ne_zero hd0 ht)
     (div_ne_zero he0 ht) (div_ne_zero hf0 ht) hq0
     (fun k _ => qPochhammer_self_ne_zero hq k) hB hC hD hE

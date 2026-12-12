@@ -7,7 +7,6 @@ module
 
 public import DLMF.Gamma.Basic.Digamma
 public import Mathlib.Algebra.Polynomial.Derivative
-import DLMF.Gamma.Basic.DigammaBridge
 import Mathlib.LinearAlgebra.Lagrange
 import TauCeti.Analysis.SpecialFunctions.Gamma.GaussSeries
 
@@ -28,7 +27,7 @@ namespace DLMF.Gamma
 /-- Real Gauss series with the reciprocal terms paired before summation. -/
 private theorem hasSum_gauss_reciprocal {x : ℝ} (hx : ∀ n : ℕ, x ≠ -(n : ℝ)) :
     HasSum (fun n : ℕ => 1 / ((n : ℝ) + 1) - 1 / (x + n))
-      (Real.digamma x + _root_.Real.eulerMascheroniConstant) := by
+      (_root_.Real.digamma x + _root_.Real.eulerMascheroniConstant) := by
   have hxC : ∀ n : ℕ, (x : ℂ) ≠ -(n : ℂ) := by
     intro n h
     apply hx n
@@ -41,7 +40,6 @@ private theorem hasSum_gauss_reciprocal {x : ℝ} (hx : ∀ n : ℕ, x ≠ -(n :
     push_cast
     linear_combination -hv
   rw [heq] at h
-  rw [Real.digamma_eq_realDigamma]
   apply Complex.hasSum_ofReal.mp
   push_cast
   simpa only [Complex.ofReal_add] using h
@@ -57,7 +55,7 @@ theorem hasSum_polynomial_div_of_distinct_real_roots (P Q : ℝ[X]) (hQ : Q ≠ 
     (∑ i : Fin m, P.eval (a i) / Q.derivative.eval (a i)) = 0 ∧
       HasSum (fun n : ℕ => P.eval (n : ℝ) / Q.eval (n : ℝ))
         (-(∑ i : Fin m, P.eval (a i) / Q.derivative.eval (a i) *
-          Real.digamma (-a i))) := by
+          _root_.Real.digamma (-a i))) := by
   classical
   by_cases hP : P = 0
   · subst P
@@ -128,8 +126,9 @@ theorem hasSum_polynomial_div_of_distinct_real_roots (P Q : ℝ[X]) (hQ : Q ≠ 
         rw [neg_add_eq_sub]
         ring
       _ = _ := by rw [sum_sub_distrib, ← sum_mul, hrsum, zero_mul, sub_zero, hpartial]
-  have hvalue : ∑ i : Fin m, -r i * (Real.digamma (-a i) + _root_.Real.eulerMascheroniConstant) =
-      -(∑ i : Fin m, r i * Real.digamma (-a i)) := by
+  have hvalue : ∑ i : Fin m,
+      -r i * (_root_.Real.digamma (-a i) + _root_.Real.eulerMascheroniConstant) =
+      -(∑ i : Fin m, r i * _root_.Real.digamma (-a i)) := by
     simp_rw [neg_mul]
     rw [sum_neg_distrib, neg_inj]
     simp_rw [mul_add]

@@ -6,6 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import DLMFMathlib.RingTheory.Polynomial.PochhammerEval
 
 /-!
 # Pochhammer symbols and elementary finite-product identities
@@ -24,6 +26,8 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 * `sum_pochhammer_neg_nat_div_factorial_mul_pow`: `∑ₖ (-n)ₖ yᵏ / k! = (1 - y)ⁿ`.
 * `pochhammer_reflect`, `pochhammer_one_sub_sub_mul`: reflection identities.
 * `pochhammer_ne_zero_of_not_neg_nat`, `pochhammer_ne_zero_of_le`: nonvanishing.
+* `pochhammer_nat_succ_eq_choose_mul_factorial`, `pochhammer_half`,
+  `pochhammer_three_halves_factorial`: values at `n + 1`, `1/2` and `3/2` in factorials.
 -/
 
 public noncomputable section
@@ -87,56 +91,29 @@ theorem pochhammer_ne_zero_of_re_pos {z : ℂ} (hz : 0 < z.re) (k : ℕ) : pochh
   pochhammer_ne_zero_of_not_neg_nat (fun j h => by
     have := congrArg re h; simp at this; linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]) k
 
+/-- `Γ(α + k) = (α)ₖ Γ(α)` whenever `α` is not a nonpositive integer. This is stronger than
+`Gamma_add_nat_eq_pochhammer_mul_Gamma`, which assumes `Re α > 0`; some hypothesis is needed,
+since for `α = -n` with `n < k` the left side is `Γ(k - n) ≠ 0` while `(α)ₖ = 0`. -/
+theorem Gamma_add_nat_eq_pochhammer_mul_Gamma' {α : ℂ} (hα : ∀ m : ℕ, α ≠ -m) (k : ℕ) :
+    Complex.Gamma (α + k) = pochhammer α k * Complex.Gamma α :=
+  (div_eq_iff (Complex.Gamma_ne_zero hα)).mp (Complex.Gamma_add_nat_div_Gamma_eq α hα)
+
 /-- `Γ(α + k) = (α)ₖ Γ(α)` for `Re α > 0`. -/
 theorem Gamma_add_nat_eq_pochhammer_mul_Gamma {α : ℂ} (hα : 0 < α.re) (k : ℕ) :
-    Complex.Gamma (α + k) = pochhammer α k * Complex.Gamma α := by
-  induction k with
-  | zero => simp [pochhammer_zero]
-  | succ k ih =>
-    have hne : α + k ≠ 0 := by
-      intro h
-      have := congrArg Complex.re h
-      simp at this
-      linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    rw [Nat.cast_succ, ← add_assoc, Complex.Gamma_add_one _ hne, ih, pochhammer_succ]
-    ring
+    Complex.Gamma (α + k) = pochhammer α k * Complex.Gamma α :=
+  Gamma_add_nat_eq_pochhammer_mul_Gamma' (fun m h => by
+    have := congrArg Complex.re h; simp at this; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]) k
 
 /-- Concatenation of Pochhammer symbols: `(a)_{n+m} = (a)_n (a+n)_m`. -/
 theorem pochhammer_add (a : ℂ) (n m : ℕ) : pochhammer a (n + m) = pochhammer a n *
     pochhammer (a + n) m := by
-  induction m with
-  | zero => simp [pochhammer_zero]
-  | succ m ih =>
-    rw [Nat.add_succ, pochhammer_succ, ih, pochhammer_succ]
-    push_cast
-    ring
+  simp [pochhammer, ← ascPochhammer_mul, eval_comp]
 
 /-- Binomial theorem for rising factorials: `(a + b)_N = ∑ C(N,m) (a)_m (b)_{N-m}`. -/
 theorem pochhammer_add_eq_sum (a b : ℂ) (N : ℕ) :
     pochhammer (a + b) N = ∑ m ∈ Finset.range (N + 1), (N.choose m : ℂ) * pochhammer a m *
-        pochhammer b (N - m) := by
-  induction N with
-  | zero => simp [pochhammer_zero]
-  | succ N ih =>
-    rw [pochhammer_succ, ih, Finset.sum_mul]
-    rw [Finset.sum_range_succ' _ (N + 1)]
-    simp only [Nat.choose_succ_succ, Nat.cast_add, add_mul, Finset.sum_add_distrib,
-      Nat.choose_zero_right, Nat.cast_one, one_mul, pochhammer_zero, Nat.sub_zero,
-          Nat.succ_eq_add_one]
-    have hB : ∑ m ∈ Finset.range (N + 1), (N.choose (m + 1) : ℂ) * pochhammer a (m + 1) *
-        pochhammer b (N + 1 - (m + 1)) + pochhammer b (N + 1) =
-        ∑ m ∈ Finset.range (N + 1), (N.choose m : ℂ) * pochhammer a m *
-            pochhammer b (N + 1 - m) := by
-      rw [Finset.sum_range_succ'
-          (fun m => (N.choose m : ℂ) * pochhammer a m * pochhammer b (N + 1 - m)),
-        Finset.sum_range_succ]
-      simp [Nat.choose_succ_self, pochhammer_zero]
-    conv_rhs => rw [add_assoc, hB, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun m hm => ?_
-    have hmN : m ≤ N := by simp at hm; omega
-    rw [show N + 1 - (m + 1) = N - m by omega, show N + 1 - m = (N - m) + 1 by omega,
-      pochhammer_succ a m, pochhammer_succ b (N - m), Nat.cast_sub hmN]
-    ring
+        pochhammer b (N - m) :=
+  ascPochhammer_eval_add_eq_sum_range a b N
 
 /-- Distributing a power over the factors of a Pochhammer symbol. -/
 theorem pochhammer_mul_pow (c t : ℂ) (k : ℕ) :
@@ -163,9 +140,8 @@ theorem sum_pochhammer_neg_nat_div_factorial_mul_pow (n : ℕ) (y : ℂ) :
 
 /-- `(-n)ₖ = 0` for `k > n`, DLMF 5.2.7. -/
 @[dlmf 5.2.E7]
-theorem pochhammer_neg_nat_eq_zero {n k : ℕ} (h : n < k) : pochhammer (-(n : ℂ)) k = 0 := by
-  rw [pochhammer, ascPochhammer_eval_eq_zero_iff]
-  exact ⟨n, h, by simp⟩
+theorem pochhammer_neg_nat_eq_zero {n k : ℕ} (h : n < k) : pochhammer (-(n : ℂ)) k = 0 :=
+  ascPochhammer_eval_neg_natCast_of_lt h
 
 /-- `(3/2)ₙ = (2n + 1) (1/2)ₙ`. -/
 theorem pochhammer_three_halves_eq (n : ℕ) :
@@ -183,14 +159,8 @@ theorem pochhammer_succ_left (a : ℂ) (n : ℕ) : pochhammer a (n + 1) = a * po
 
 /-- Reflection of a Pochhammer symbol: `(1 - y - m)_m = (-1)^m (y)_m`. -/
 theorem pochhammer_reflect (y : ℂ) (m : ℕ) : pochhammer (1 - y - m) m = (-1 : ℂ) ^ m *
-    pochhammer y m := by
-  induction m with
-  | zero => simp [pochhammer_zero]
-  | succ m ih =>
-    rw [pochhammer_succ_left, show 1 - y - ((m + 1 : ℕ) : ℂ) + 1 = 1 - y - m by push_cast; ring, ih,
-      pochhammer_succ]
-    push_cast
-    ring
+    pochhammer y m :=
+  ascPochhammer_eval_one_sub_sub y m
 
 /-- `(1-x-m)_{m-j} = (-1)^{m-j} (x)_m / (x)_j` in multiplied-out form. -/
 theorem pochhammer_one_sub_sub_mul {x : ℂ} {m j : ℕ} (hj : j ≤ m) :
@@ -220,5 +190,44 @@ theorem pochhammer_add_nat_div_eq_polynomial_eval (b : ℂ)
     ← div_eq_mul_inv, div_eq_div_iff (pochhammer_ne_zero_of_not_neg_nat hb n)
       (pochhammer_ne_zero_of_not_neg_nat hb m), mul_comm _ (pochhammer b m),
     ← pochhammer_add, add_comm m n, pochhammer_add, mul_comm]
+
+/-- `(n + 1)_k = C(n + k, n) k!` for natural numbers `n` and `k`. -/
+theorem pochhammer_nat_succ_eq_choose_mul_factorial (n k : ℕ) :
+    pochhammer ((n : ℂ) + 1) k = (n + k).choose n * k ! := by
+  have hn : (n ! : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+  have hpoch : (n ! : ℂ) * pochhammer ((n : ℂ) + 1) k = (n + k)! := by
+    simpa [pochhammer] using factorial_mul_ascPochhammer ℂ n k
+  have hch : ((n + k).choose n : ℂ) * n ! * k ! = (n + k)! := by
+    have h := congrArg (Nat.cast : ℕ → ℂ)
+      (Nat.choose_mul_factorial_mul_factorial (show n ≤ n + k by omega))
+    simpa [Nat.add_sub_cancel_left] using h
+  apply mul_left_cancel₀ hn
+  calc
+    (n ! : ℂ) * pochhammer ((n : ℂ) + 1) k = (n + k)! := hpoch
+    _ = ((n + k).choose n : ℂ) * n ! * k ! := hch.symm
+    _ = n ! * ((n + k).choose n * k !) := by ring
+
+/-- `(1/2)_k = (2k)! / (4^k k!)`. -/
+theorem pochhammer_half (k : ℕ) :
+    pochhammer (1 / 2 : ℂ) k = (2 * k).factorial / (4 ^ k * k.factorial : ℂ) := by
+  have hmul : pochhammer (1 / 2 : ℂ) k * (4 ^ k * (k.factorial : ℂ)) =
+      ((2 * k).factorial : ℂ) := by
+    induction k with
+    | zero => simp [pochhammer]
+    | succ k ih =>
+      rw [pochhammer_succ, show 2 * (k + 1) = 2 * k + 1 + 1 by ring,
+        Nat.factorial_succ (2 * k + 1), Nat.factorial_succ (2 * k), Nat.factorial_succ k]
+      push_cast
+      rw [← ih]
+      ring
+  rw [eq_div_iff (mul_ne_zero (pow_ne_zero _ (by norm_num))
+    (Nat.cast_ne_zero.mpr k.factorial_ne_zero)), hmul]
+
+/-- `(3/2)_k = (2k + 1)! / (4^k k!)`. -/
+theorem pochhammer_three_halves_factorial (k : ℕ) :
+    pochhammer (3 / 2 : ℂ) k = (2 * k + 1).factorial / (4 ^ k * k.factorial : ℂ) := by
+  rw [pochhammer_three_halves_eq, pochhammer_half, Nat.factorial_succ]
+  push_cast
+  ring
 
 end DLMF.Hypergeometric

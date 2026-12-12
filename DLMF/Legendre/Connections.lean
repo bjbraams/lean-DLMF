@@ -18,6 +18,9 @@ import DLMF.Hypergeometric.Basic.CutPlane
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexNatMulPi
 
 /-!
 # Ferrers and associated Legendre connection formulas
@@ -27,13 +30,18 @@ Legendre functions, including the negative-integer-order formulas and Whipple's 
 
 ## Main results
 
-* `ferrers_connection_1`, `ferrers_connection_2`: DLMF 14.9.1–14.9.2.
+* `ferrersP_neg_order_eq_ferrersQ_combination`, `ferrersQ_neg_order_eq_ferrersP_combination`: DLMF
+  14.9.1–14.9.2.
 * `ferrersP_negative_integer_order`, `ferrersQ_negative_integer_order`: DLMF 14.9.3–14.9.4.
-* `ferrers_connection_5`, …, `ferrers_connection_10`: DLMF 14.9.5–14.9.10.
-* `associated_connection_11`, `associated_connection_12`, `associated_connection_14`,
-  `associated_connection_15`: DLMF 14.9.11, 14.9.12, 14.9.14 and 14.9.15.
+* `ferrersP_neg_degree_sub_one`, …, `ferrersQ_neg_order_eq_ferrersP_neg_order_reflection`: DLMF
+  14.9.5–14.9.10.
+* `associatedP_neg_degree_sub_one`, `cos_mul_associatedP_neg_order_eq_olverQ_combination`,
+  `olverQ_neg_order`,
+  `sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order`: DLMF 14.9.11, 14.9.12, 14.9.14 and
+  14.9.15.
 * `associatedP_negative_integer_order`: DLMF 14.9.13.
-* `associated_connection_16`, `associated_connection_17`: Whipple's formulas DLMF 14.9.16–14.9.17.
+* `olverQ_eq_associatedP_whipple`, `associatedP_eq_olverQ_whipple`: Whipple's formulas DLMF
+  14.9.16–14.9.17.
 * `associatedP_neg_euler`, `associatedP_neg_eq_quadratic`: the hypergeometric forms DLMF 14.3.15
   and 14.3.18 (for `Re z > 0`).
 * `regularizedGaussHypergeometric_quadratic_half_sum`: the regularized quadratic transformation
@@ -54,7 +62,7 @@ namespace DLMF.Legendre
 /-- DLMF 14.9.1: for `-1 < x < 1` and `ν ± μ ∉ {−1, −2, …}`, `π sin(μπ)/(2Γ(ν−μ+1)) 𝖯^{−μ}_ν(x) =
 −𝖰^μ_ν(x)/Γ(ν+μ+1) + cos(μπ)/Γ(ν−μ+1) 𝖰^{−μ}_ν(x)`. -/
 @[dlmf 14.9.E1]
-theorem ferrers_connection_1 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
+theorem ferrersP_neg_order_eq_ferrersQ_combination (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
     (hminus : LegendreQRegular ν (-μ)) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     π*sin (μ*π)/(2*Gamma (ν-μ+1))*ferrersP ν (-μ) x=-ferrersQ ν μ x/Gamma (ν+μ+1)+cos (μ*π)/Gamma
         (ν-μ+1)*ferrersQ ν (-μ) x := by
@@ -67,7 +75,7 @@ theorem ferrers_connection_1 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
   have hN : (2:ℂ)^ν ≠ 0 := by simp
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [ferrersP_neg_regular hminus hx, ferrersQ_even_odd, ferrersQ_neg_even_odd ν μ hx,
-    legendre_Gamma_plus, legendre_Gamma_minus, cpow_neg]
+    Gamma_add_add_one_eq_duplication, Gamma_sub_add_one_eq_duplication, cpow_neg]
   have hμπ : μ*π = (ν+μ)*π/2 - (ν-μ)*π/2 := by ring
   rw [hμπ, sin_sub, cos_sub]
   generalize ferrersEven ν μ x = E
@@ -90,7 +98,7 @@ theorem ferrers_connection_1 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
 /-- DLMF 14.9.2: for `-1 < x < 1` and `ν ± μ ∉ {−1, −2, …}`, `2 sin(μπ)/(π Γ(ν−μ+1)) 𝖰^{−μ}_ν(x) =
 𝖯^μ_ν(x)/Γ(ν+μ+1) − cos(μπ)/Γ(ν−μ+1) 𝖯^{−μ}_ν(x)`. -/
 @[dlmf 14.9.E2]
-theorem ferrers_connection_2 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
+theorem ferrersQ_neg_order_eq_ferrersP_combination (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
     (hminus : LegendreQRegular ν (-μ)) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     2*sin (μ*π)/(π*Gamma (ν-μ+1))*ferrersQ ν (-μ) x=ferrersP ν μ x/Gamma (ν+μ+1)-cos (μ*π)/Gamma
         (ν-μ+1)*ferrersP ν (-μ) x := by
@@ -103,7 +111,7 @@ theorem ferrers_connection_2 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
   have hN : (2:ℂ)^ν ≠ 0 := by simp
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [ferrersP_neg_regular hminus hx, ferrersP_regular hplus hx, ferrersQ_neg_even_odd ν μ hx,
-    legendre_Gamma_plus, legendre_Gamma_minus, cpow_neg]
+    Gamma_add_add_one_eq_duplication, Gamma_sub_add_one_eq_duplication, cpow_neg]
   rw [show μ*π = (ν+μ)*π/2 - (ν-μ)*π/2 by ring, sin_sub, cos_sub]
   generalize ferrersEven ν μ x = E
   generalize ferrersOdd ν μ x = O
@@ -125,7 +133,7 @@ theorem ferrers_connection_2 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
 /-- DLMF 14.9.5: the Ferrers function of the first kind is invariant under `ν ↦ −ν−1`:
 `𝖯^μ_{−ν−1}(x) = 𝖯^μ_ν(x)` for `-1 < x < 1`. -/
 @[dlmf 14.9.E5]
-theorem ferrers_connection_5 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersP_neg_degree_sub_one (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ferrersP (-ν-1) μ x=ferrersP ν μ x := by
   have hp : 1+(x:ℂ) ∈ slitPlane := Or.inl (by simp; linarith [hx.1])
   unfold ferrersP
@@ -135,7 +143,8 @@ theorem ferrers_connection_5 (ν μ : ℂ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1)
 /-- DLMF 14.9.6: for `-1 < x < 1`, with `ν ± μ ∉ {−1, −2, …}` and `−ν−1+μ ∉ {−1, −2, …}`, `π cos(νπ)
 cos(μπ) 𝖯^μ_ν(x) = sin((ν+μ)π) 𝖰^μ_ν(x) − sin((ν−μ)π) 𝖰^μ_{−ν−1}(x)`. -/
 @[dlmf 14.9.E6]
-theorem ferrers_connection_6 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
+theorem ferrersP_eq_ferrersQ_sub_ferrersQ_neg_degree_sub_one (ν μ : ℂ) (hplus : LegendreQRegular ν
+    μ)
     (hminus : LegendreQRegular ν (-μ)) (hother : LegendreQRegular (-ν-1) μ) {x : ℝ}
     (hx : x ∈ Ioo (-1:ℝ) 1) :
     π*cos (ν*π)*cos (μ*π)*ferrersP ν μ x=sin ((ν+μ)*π)*ferrersQ ν μ x-sin ((ν-μ)*π)*ferrersQ
@@ -146,14 +155,15 @@ theorem ferrers_connection_6 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
   rw [show (-ν-1+μ+1)/2 = (μ-ν)/2 by ring] at hk1
   rw [show (-ν-1+μ+2)/2 = (1-ν+μ)/2 by ring] at hk2
   obtain ⟨hA, hB⟩ := legendre_reflection_recip hplus
-  obtain ⟨-, -, e2, o2⟩ := legendre_reflections ν μ
+  obtain ⟨-, -, e2, o2⟩ := pi_mul_inv_Gamma_mul_inv_Gamma_reflections ν μ
   have pyth := sin_sq_add_cos_sq ((ν+μ)*π/2)
   have pytha := sin_sq_add_cos_sq ((ν-μ)*π/2)
   have hT : (2:ℂ)^μ ≠ 0 := by simp
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [ferrersP_regular hplus hx, ferrersQ_even_odd, ferrersQ_neg_degree_even_odd ν μ hx, hA, hB]
   rw [show μ*π = (ν+μ)*π/2 - (ν-μ)*π/2 by ring, show ν*π = (ν+μ)*π/2 + (ν-μ)*π/2 by ring,
-    cos_sub, cos_add, legendre_sin_two_mul_half, legendre_sin_two_mul_half]
+    cos_sub, cos_add, sin_mul_pi_eq_two_mul_sin_mul_cos_half,
+        sin_mul_pi_eq_two_mul_sin_mul_cos_half]
   generalize sin ((ν+μ)*π/2) = sb at pyth
   generalize cos ((ν+μ)*π/2) = cb at pyth
   generalize sin ((ν-μ)*π/2) = sa at pytha o2
@@ -177,7 +187,7 @@ theorem ferrers_connection_6 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
 /-- DLMF 14.9.7: for `-1 < x < 1` and `ν ± μ ∉ {−1, −2, …}`, `sin((ν−μ)π)/Γ(ν+μ+1) 𝖯^μ_ν(x) =
 sin(νπ)/Γ(ν−μ+1) 𝖯^{−μ}_ν(x) − sin(μπ)/Γ(ν−μ+1) 𝖯^{−μ}_ν(−x)`. -/
 @[dlmf 14.9.E7]
-theorem ferrers_connection_7 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
+theorem ferrersP_eq_ferrersP_neg_order_reflection (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
     (hminus : LegendreQRegular ν (-μ)) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     sin ((ν-μ)*π)/Gamma (ν+μ+1)*ferrersP ν μ x=sin (ν*π)/Gamma (ν-μ+1)*ferrersP ν (-μ) x-sin
         (μ*π)/Gamma (ν-μ+1)*ferrersP ν (-μ) (-x) := by
@@ -191,9 +201,10 @@ theorem ferrers_connection_7 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [ferrersP_neg_regular hminus hx, ferrersP_neg_regular hminus (ferrers_neg_mem_Ioo hx),
       ferrersEven_neg,
-    ferrersOdd_neg, ferrersP_regular hplus hx, legendre_Gamma_plus, legendre_Gamma_minus, cpow_neg]
+    ferrersOdd_neg, ferrersP_regular hplus hx, Gamma_add_add_one_eq_duplication,
+        Gamma_sub_add_one_eq_duplication, cpow_neg]
   rw [show μ*π = (ν+μ)*π/2 - (ν-μ)*π/2 by ring, show ν*π = (ν+μ)*π/2 + (ν-μ)*π/2 by ring,
-    sin_sub, sin_add, legendre_sin_two_mul_half]
+    sin_sub, sin_add, sin_mul_pi_eq_two_mul_sin_mul_cos_half]
   generalize ferrersEven ν μ x = E
   generalize ferrersOdd ν μ x = O
   generalize Gamma ((ν+μ+1)/2) = g1 at hg1
@@ -214,7 +225,7 @@ theorem ferrers_connection_7 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
 /-- DLMF 14.9.8: for `-1 < x < 1` and `ν ± μ ∉ {−1, −2, …}`, `(π/2) sin((ν−μ)π) 𝖯^{−μ}_ν(x) =
 −cos((ν−μ)π) 𝖰^{−μ}_ν(x) − 𝖰^{−μ}_ν(−x)`. -/
 @[dlmf 14.9.E8]
-theorem ferrers_connection_8 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
+theorem ferrersP_neg_order_eq_ferrersQ_neg_order_reflection (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
     (hminus : LegendreQRegular ν (-μ)) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     π/2*sin ((ν-μ)*π)*ferrersP ν (-μ) x=-cos ((ν-μ)*π)*ferrersQ ν (-μ) x-ferrersQ ν (-μ) (-x) := by
   obtain ⟨hh1, hh2⟩ := legendre_Gamma_half_ne_zero_neg hminus
@@ -225,7 +236,7 @@ theorem ferrers_connection_8 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
   rw [ferrersP_neg_regular hminus hx, ferrersQ_neg_even_odd ν μ hx,
       ferrersQ_neg_even_odd ν μ (ferrers_neg_mem_Ioo hx),
     ferrersEven_neg, ferrersOdd_neg, cpow_neg]
-  rw [legendre_sin_two_mul_half, legendre_cos_two_mul_half]
+  rw [sin_mul_pi_eq_two_mul_sin_mul_cos_half, cos_mul_pi_eq_two_mul_cos_half_sq_sub_one]
   generalize ferrersEven ν μ x = E
   generalize ferrersOdd ν μ x = O
   generalize Gamma ((ν+μ+1)/2) = g1 at hg1
@@ -242,7 +253,7 @@ theorem ferrers_connection_8 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
 /-- DLMF 14.9.9: for `-1 < x < 1` and `ν ± μ ∉ {−1, −2, …}`, `2/(Γ(ν+μ+1) Γ(μ−ν)) 𝖰^μ_ν(x) =
 −cos(νπ) 𝖯^{−μ}_ν(x) + cos(μπ) 𝖯^{−μ}_ν(−x)`. -/
 @[dlmf 14.9.E9]
-theorem ferrers_connection_9 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
+theorem ferrersQ_eq_ferrersP_neg_order_reflection (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
     (hminus : LegendreQRegular ν (-μ)) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     2/(Gamma (ν+μ+1)*Gamma (μ-ν))*ferrersQ ν μ x=-cos (ν*π)*ferrersP ν (-μ) x+cos (μ*π)*ferrersP ν
         (-μ) (-x) := by
@@ -258,8 +269,9 @@ theorem ferrers_connection_9 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
   have hP : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   rw [ferrersP_neg_regular hminus hx, ferrersP_neg_regular hminus (ferrers_neg_mem_Ioo hx),
       ferrersEven_neg,
-    ferrersOdd_neg, ferrersQ_even_odd, div_eq_mul_inv, mul_inv, legendre_recip_Gamma_sub, hA, hB,
-    legendre_Gamma_plus, cpow_neg]
+    ferrersOdd_neg, ferrersQ_even_odd, div_eq_mul_inv, mul_inv, inv_Gamma_sub_eq_duplication, hA,
+        hB,
+    Gamma_add_add_one_eq_duplication, cpow_neg]
   rw [show μ*π = (ν+μ)*π/2 - (ν-μ)*π/2 by ring, show ν*π = (ν+μ)*π/2 + (ν-μ)*π/2 by ring,
     cos_sub, cos_add]
   generalize sin ((ν+μ)*π/2) = sb at pyth
@@ -282,7 +294,7 @@ theorem ferrers_connection_9 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
 /-- DLMF 14.9.10: for `-1 < x < 1` and `ν ± μ ∉ {−1, −2, …}`, `(2/π) sin((ν−μ)π) 𝖰^{−μ}_ν(x) =
 cos((ν−μ)π) 𝖯^{−μ}_ν(x) − 𝖯^{−μ}_ν(−x)`. -/
 @[dlmf 14.9.E10]
-theorem ferrers_connection_10 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
+theorem ferrersQ_neg_order_eq_ferrersP_neg_order_reflection (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
     (hminus : LegendreQRegular ν (-μ)) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     2/π*sin ((ν-μ)*π)*ferrersQ ν (-μ) x=cos ((ν-μ)*π)*ferrersP ν (-μ) x-ferrersP ν (-μ) (-x) := by
   obtain ⟨hh1, hh2⟩ := legendre_Gamma_half_ne_zero_neg hminus
@@ -293,7 +305,7 @@ theorem ferrers_connection_10 (ν μ : ℂ) (hplus : LegendreQRegular ν μ)
   rw [ferrersP_neg_regular hminus hx, ferrersP_neg_regular hminus (ferrers_neg_mem_Ioo hx),
       ferrersQ_neg_even_odd ν μ hx,
     ferrersEven_neg, ferrersOdd_neg, cpow_neg]
-  rw [legendre_sin_two_mul_half, legendre_cos_two_mul_half]
+  rw [sin_mul_pi_eq_two_mul_sin_mul_cos_half, cos_mul_pi_eq_two_mul_cos_half_sq_sub_one]
   generalize ferrersEven ν μ x = E
   generalize ferrersOdd ν μ x = O
   generalize Gamma ((ν+μ+1)/2) = g1 at hg1
@@ -349,10 +361,10 @@ theorem ferrersQ_negative_integer_order (ν : ℂ) (m : ℕ) (h : ∀ n : ℕ, �
   have hT : (2:ℂ)^(m:ℂ) ≠ 0 := by simp
   have hN : (2:ℂ)^ν ≠ 0 := by simp
   have hσ : ((-1:ℂ)^m)^2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  rw [ferrersQ_neg_even_odd ν m hx, ferrersQ_even_odd, legendre_Gamma_plus,
-      legendre_Gamma_minus, cpow_neg,
-    show (ν-m)*π/2 = (ν+m)*π/2 - m*π by ring, legendre_sin_sub_nat_mul_pi,
-                                          legendre_cos_sub_nat_mul_pi]
+  rw [ferrersQ_neg_even_odd ν m hx, ferrersQ_even_odd, Gamma_add_add_one_eq_duplication,
+      Gamma_sub_add_one_eq_duplication, cpow_neg,
+    show (ν-m)*π/2 = (ν+m)*π/2 - m*π by ring, Complex.sin_sub_nat_mul_pi,
+                                          Complex.cos_sub_nat_mul_pi]
   generalize ferrersEven ν m x = E
   generalize ferrersOdd ν m x = O
   generalize Gamma ((ν+m+1)/2) = g1 at hg1
@@ -368,7 +380,7 @@ theorem ferrersQ_negative_integer_order (ν : ℂ) (m : ℕ) (h : ∀ n : ℕ, �
 /-- DLMF 14.9.11: the associated Legendre function of the first kind is invariant under `ν ↦ −ν−1`:
 `P^μ_{−ν−1}(z) = P^μ_ν(z)` for `z ∉ (−∞, 1]`. -/
 @[dlmf 14.9.E11]
-theorem associated_connection_11 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem associatedP_neg_degree_sub_one (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     associatedP (-ν-1) μ z=associatedP ν μ z := by
   unfold associatedP
   rw [show -(-ν-1)=ν+1 by ring, show -ν-1+1 = -ν by ring,
@@ -378,18 +390,18 @@ theorem associated_connection_11 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane
 /-- DLMF 14.9.14: Olver's function is even in the order: `𝑸^{−μ}_ν(z) = 𝑸^μ_ν(z)` for `z ∉ (−∞,
 1]`. -/
 @[dlmf 14.9.E14]
-theorem associated_connection_14 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem olverQ_neg_order (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     olverQ ν (-μ) z=olverQ ν μ z := by
-  refine legendre_eq_of_continuous_nonint (f := fun μ => olverQ ν (-μ) z)
+  refine apply_eq_of_continuous_of_eq_off_intCast (f := fun μ => olverQ ν (-μ) z)
       (g := fun μ => olverQ ν μ z)
-    ((olverQ_entire_order ν z hz).continuous.comp continuous_neg)
-        (olverQ_entire_order ν z hz).continuous
+    ((differentiable_olverQ_order ν z hz).continuous.comp continuous_neg)
+        (differentiable_olverQ_order ν z hz).continuous
     (fun μ hμ => ?_) μ
   have hμ' : ∀ n : ℤ, -μ ≠ n := fun n hn => hμ (-n) (by push_cast; linear_combination -hn)
   have h1 := olverQ_connection ν μ hz
   have h2 := olverQ_connection ν (-μ) hz
   rw [neg_neg, show ν+-μ+1 = ν-μ+1 by ring, show ν- -μ+1 = ν+μ+1 by ring, neg_mul, sin_neg] at h2
-  have hs := legendre_sin_ne_zero hμ
+  have hs := Complex.sin_mul_pi_ne_zero hμ
   have hs' : sin (π*μ) ≠ 0 := by rwa [mul_comm]
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have : 2*sin (μ*π)/π*(olverQ ν μ z - olverQ ν (-μ) z) = 0 := by linear_combination h1 + h2
@@ -400,21 +412,22 @@ theorem associated_connection_14 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane
 /-- DLMF 14.9.12: for `z ∉ (−∞, 1]`, `cos(νπ) P^{−μ}_ν(z) = −𝑸^μ_ν(z)/Γ(μ−ν) +
 𝑸^μ_{−ν−1}(z)/Γ(ν+μ+1)`. -/
 @[dlmf 14.9.E12]
-theorem associated_connection_12 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem cos_mul_associatedP_neg_order_eq_olverQ_combination (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane)
+    :
     cos (ν*π)*associatedP ν (-μ) z=-olverQ ν μ z/Gamma (μ-ν)+olverQ (-ν-1) μ z/Gamma (ν+μ+1) := by
-  refine legendre_eq_of_continuous_nonint
+  refine apply_eq_of_continuous_of_eq_off_intCast
     (f := fun μ => cos (ν*π)*associatedP ν (-μ) z)
     (g := fun μ => -olverQ ν μ z*(Gamma (μ-ν))⁻¹+olverQ (-ν-1) μ z*(Gamma (ν+μ+1))⁻¹)
     (continuous_const.mul (continuous_associatedP_neg_order ν hz))
-    ((((olverQ_entire_order ν z hz).continuous.neg.mul
+    ((((differentiable_olverQ_order ν z hz).continuous.neg.mul
         (continuous_recip_Gamma.comp (by fun_prop)))).add
-      ((olverQ_entire_order (-ν-1) z hz).continuous.mul
+      ((differentiable_olverQ_order (-ν-1) z hz).continuous.mul
           (continuous_recip_Gamma.comp (by fun_prop))))
     (fun μ hμ => ?_) μ |>.trans (by simp only [div_eq_mul_inv])
   rw [(olverQ_eventuallyEq_nonint ν μ hμ hz).eq_of_nhds,
       (olverQ_reflect_eventuallyEq_nonint ν μ hμ hz).eq_of_nhds]
-  have r1 := legendre_recip_Gamma_reflection (ν+μ+1)
-  have r2 := legendre_recip_Gamma_reflection (ν-μ+1)
+  have r1 := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (ν+μ+1)
+  have r2 := Complex.pi_mul_inv_Gamma_mul_inv_Gamma_one_sub (ν-μ+1)
   rw [show 1-(ν+μ+1) = -ν-1-μ+1 by ring] at r1
   rw [show 1-(ν-μ+1) = μ-ν by ring] at r2
   rw [show -ν-1+μ+1 = μ-ν by ring]
@@ -426,7 +439,7 @@ theorem associated_connection_12 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane
   generalize (Gamma (ν-μ+1))⁻¹ = g2 at r2 ⊢
   generalize (Gamma (μ-ν))⁻¹ = h1 at r2 ⊢
   generalize (Gamma (-ν-1-μ+1))⁻¹ = h2 at r1 ⊢
-  have hs := legendre_sin_ne_zero hμ
+  have hs := Complex.sin_mul_pi_ne_zero hμ
   have hs' : sin (π*μ) ≠ 0 := by rwa [mul_comm]
   have hpi : (π:ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have hE : g1*h2-g2*h1 = -2*cos (ν*π)*sin (μ*π)/π := by
@@ -440,7 +453,8 @@ theorem associated_connection_12 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane
 /-- DLMF 14.9.15: for `z ∉ (−∞, 1]`, `(2/π) sin(μπ) 𝑸^μ_ν(z) = P^μ_ν(z)/Γ(ν+μ+1) −
 P^{−μ}_ν(z)/Γ(ν−μ+1)`. -/
 @[dlmf 14.9.E15]
-theorem associated_connection_15 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem sin_mul_olverQ_eq_associatedP_sub_associatedP_neg_order (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈
+    slitPlane) :
     2*sin (μ*π)/π*olverQ ν μ z=associatedP ν μ z/Gamma (ν+μ+1)-associatedP ν (-μ)
         z/Gamma (ν-μ+1) := by
   exact olverQ_connection ν μ hz
@@ -553,7 +567,7 @@ theorem associatedP_neg_eq_quadratic (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
       mem_cutPlane_of_one_add (Or.inl (by simp; linarith)), ?_⟩
     show 1 - (1 - 1/w^2) ∈ slitPlane
     rw [sub_sub_cancel, one_div]
-    exact recip_mem_slitPlane' (Complex.sq_mem_slitPlane_of_re_pos h1)
+    exact Complex.inv_mem_slitPlane (Complex.sq_mem_slitPlane_of_re_pos h1)
   have hf : AnalyticOnNhd ℂ (associatedP ν (-μ)) D := by
     refine DifferentiableOn.analyticOnNhd (fun w hw => ?_) hDo
     obtain ⟨h1, h2, -, h4, -⟩ := hmem w hw
@@ -892,7 +906,7 @@ theorem whipple_domain {w : ℂ} (hw : w ∈ {z : ℂ | 0 < z.re ∧ z-1 ∈ sli
 /-- Principal-sheet formula; Whipple transformation is stated in the right half-plane to fix its
 inherited branch. -/
 @[dlmf 14.9.E16]
-theorem associated_connection_16 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) (hre : 0 < z.re) :
+theorem olverQ_eq_associatedP_whipple (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) (hre : 0 < z.re) :
     olverQ ν μ z=(π/2:ℂ)^(1/2:ℂ)*legendreBranchPower (-1/2) z*associatedP (-μ-1/2) (-ν-1/2)
         (z/exp ((log (z-1)+log (z+1))/2)) := by
   refine eq_of_eqOn_Ioo_re_pos (f := olverQ ν μ)
@@ -921,7 +935,7 @@ theorem associated_connection_16 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane
 /-- Principal-sheet formula; Whipple transformation is stated in the right half-plane to fix its
 inherited branch. -/
 @[dlmf 14.9.E17]
-theorem associated_connection_17 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) (hre : 0 < z.re) :
+theorem associatedP_eq_olverQ_whipple (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) (hre : 0 < z.re) :
     associatedP ν μ z=(2/π:ℂ)^(1/2:ℂ)*legendreBranchPower (-1/2) z*olverQ (-μ-1/2) (ν+1/2)
         (z/exp ((log (z-1)+log (z+1))/2)) := by
   refine eq_of_eqOn_Ioo_re_pos (f := associatedP ν μ)

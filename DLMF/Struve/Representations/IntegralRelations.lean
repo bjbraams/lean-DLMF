@@ -465,7 +465,7 @@ theorem exists_bound_struveL_zero :
     exact mul_le_mul_of_nonneg_left this (norm_nonneg _)
 
 /-- Laplace transform of `L₀` in terms of `∫₀¹ du/((a²-1)+u²)`. -/
-private lemma struveL_zero_laplace_aux {a : ℂ} (ha : 1 < a.re) :
+private lemma hasIntegralAtTop_exp_mul_struveL_zero_intervalIntegral {a : ℂ} (ha : 1 < a.re) :
     HasIntegralAtTop (fun t : ℝ => exp (-a * t) * struveL 0 t) 0
       (2 / π * ∫ u : ℝ in 0..1, 1 / ((a ^ 2 - 1) + (u:ℂ) ^ 2)) := by
   set w : ℝ → ℂ := fun s => (1 - (s:ℂ) ^ 2) ^ (-1 / 2:ℂ)
@@ -583,8 +583,8 @@ theorem hasIntegralAtTop_exp_mul_struveH_one {a : ℂ} (ha : 0 < a.re) :
     filter_upwards [eventually_ge_atTop 0] with R hR
     rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (hC R hR) (norm_nonneg _)
-  have hH0 : Differentiable ℂ (struveH 0) := by simpa using struveH_nat_entire 0
-  have hH1 : Differentiable ℂ (struveH 1) := by simpa using struveH_nat_entire 1
+  have hH0 : Differentiable ℂ (struveH 0) := by simpa using differentiable_struveH_natCast 0
+  have hH1 : Differentiable ℂ (struveH 1) := by simpa using differentiable_struveH_natCast 1
   have hc0 : Continuous fun t : ℝ => struveH 0 t := hH0.continuous.comp continuous_ofReal
   have hc1 : Continuous fun t : ℝ => struveH 1 t := hH1.continuous.comp continuous_ofReal
   have hval : ∀ R : ℝ, (∫ t in (0:ℝ)..R, exp (-a * t) * struveH 1 t) =
@@ -634,7 +634,7 @@ integral at `∞` (principal branches). -/
 theorem hasIntegralAtTop_exp_mul_struveL_zero {a : ℂ} (ha : 1 < a.re) :
     HasIntegralAtTop (fun t : ℝ => exp (-a * t) * struveL 0 t) 0
         (2/(π*((a^2-1)^(1/2:ℂ)))*(-I*log (I/a+(1-1/a^2)^(1/2:ℂ)))) := by
-  have h := struveL_zero_laplace_aux ha
+  have h := hasIntegralAtTop_exp_mul_struveL_zero_intervalIntegral ha
   rw [integral_recip_sq_sub_one_add_sq_log ha] at h
   convert h using 1
   ring
@@ -648,7 +648,7 @@ theorem hasIntegralAtTop_exp_mul_struveL_one {a : ℂ} (ha : 1 < a.re) :
         (2*a/(π*((a^2-1)^(1/2:ℂ)))*arctan (1/((a^2-1)^(1/2:ℂ)))-2/(π*a)) := by
   set L : ℂ := 2 / π * (arctan (1 / ((a ^ 2 - 1) ^ (1 / 2:ℂ))) / (a ^ 2 - 1) ^ (1 / 2:ℂ))
   have h15 : Tendsto (fun R : ℝ => ∫ t in (0:ℝ)..R, exp (-a * t) * struveL 0 t) atTop (𝓝 L) := by
-    have h := struveL_zero_laplace_aux ha
+    have h := hasIntegralAtTop_exp_mul_struveL_zero_intervalIntegral ha
     rw [integral_recip_sq_sub_one_add_sq_arctan ha] at h
     exact h.tendsto
   have ha0' : 0 < a.re := by linarith
@@ -677,8 +677,8 @@ theorem hasIntegralAtTop_exp_mul_struveL_one {a : ℂ} (ha : 1 < a.re) :
           mul_le_mul_of_nonneg_left (hC R hR) (Real.exp_pos _).le
       _ = Real.exp ((1 - a.re) * R) * C := by
           rw [show (1 - a.re) * R = -a.re * R + R by ring, Real.exp_add]; ring
-  have hL0 : Differentiable ℂ (struveL 0) := by simpa using struveL_nat_entire 0
-  have hL1 : Differentiable ℂ (struveL 1) := by simpa using struveL_nat_entire 1
+  have hL0 : Differentiable ℂ (struveL 0) := by simpa using differentiable_struveL_natCast 0
+  have hL1 : Differentiable ℂ (struveL 1) := by simpa using differentiable_struveL_natCast 1
   have hc1 : Continuous fun t : ℝ => struveL 1 t := hL1.continuous.comp continuous_ofReal
   have hval : ∀ R : ℝ, (∫ t in (0:ℝ)..R, exp (-a * t) * struveL 1 t) =
       (exp (-a * R) * struveL 0 R + a * ∫ t in (0:ℝ)..R, exp (-a * t) * struveL 0 t) -

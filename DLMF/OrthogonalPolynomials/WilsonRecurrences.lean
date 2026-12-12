@@ -493,7 +493,7 @@ private lemma restore_degree_coeff_factors {N j s p q pb qf scale ρ M A C : ℂ
 
 /-- The Wilson three-term recurrence with its coefficient denominators cleared.
 Andrews–Askey–Roy, *Special Functions*, §3.8, pp. 155–160
-(synopses AAR-3.6.1–3.8.2 and AAR-6.10–6.11). The normalized `R` is the
+(–3.8.2.10–6.11). The normalized `R` is the
 terminating hypergeometric polynomial, and no restriction on the coefficient sum is added. -/
 theorem wilson_normalized_recurrence (a b c d x : ℂ) (n : ℕ)
     (hregular : ∀ k ≤ n + 2,

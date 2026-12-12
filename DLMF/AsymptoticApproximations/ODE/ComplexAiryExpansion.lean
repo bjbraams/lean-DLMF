@@ -1235,16 +1235,15 @@ open ComplexAiry
 
 -- Analytic initial values hold throughout the simply connected domain.
 -- The progressive path supplies the nonvanishing initial argument used in the estimate.
-set_option linter.unusedVariables false in
 /-- The complex compound Airy expansion normalized at a finite recessive reference
 point. Both the error and its derivative satisfy the source envelope bound
 on every admissible continued progressive path. Olver, Chapter 11,
 Theorem 9.1, pp. 417–418. -/
 theorem exists_complex_airy_expansion_finite_reference {D : Set ℂ}
-    (hD : IsOpen D) (hsc : IsSimplyConnected D) (hzero : 0 ∈ D)
+    (hD : IsOpen D) (hsc : IsSimplyConnected D) (_hzero : 0 ∈ D)
     {ψ : ℂ → ℂ} {A B : ℕ → ℂ → ℂ}
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
-    {u v b : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2) (hb : b ∈ D) (hbzero : b ≠ 0)
+    {u v b : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2) (hb : b ∈ D) (_hbzero : b ≠ 0)
     (j : ℤ) (hsector : |arg (rotation j * (v * b))| < Real.pi / 3) (n : ℕ) :
     ∃ ε : ℂ → ℂ, AnalyticOnNhd ℂ ε D ∧ ε b = 0 ∧ deriv ε b = 0 ∧
       (∀ z ∈ D,
@@ -1287,26 +1286,25 @@ theorem exists_complex_airy_expansion_finite_reference {D : Set ℂ}
 -- The local tail bounds and convergence follow from the finite variations and the
 -- progressive phase along the prescribed tail.
 set_option maxHeartbeats 600000 in
-set_option linter.unusedVariables false in
 /-- A prescribed boundary or infinite recessive tail gives the corresponding
 complex Airy expansion. Every later path keeps that same initial tail, its square-
 root branch and both coefficient variations. Olver, Chapter 11,
 Theorem 9.1, pp. 417–418. -/
 theorem exists_complex_airy_expansion_endpoint_reference {D : Set ℂ}
-    (hD : IsOpen D) (hsc : IsSimplyConnected D) (hzero : 0 ∈ D)
+    (hD : IsOpen D) (hsc : IsSimplyConnected D) (_hzero : 0 ∈ D)
     {ψ : ℂ → ℂ} {A B : ℕ → ℂ → ℂ}
     (hcoeff : IsTurningPointCoefficientSequence ψ A B D)
     {u v : ℂ} (hu : u ≠ 0) (hscale : v ^ 3 = u ^ 2) (j : ℤ) (n : ℕ)
-    {γ₀ p₀ : ℝ → ℂ} (hγ₀ : ContinuousOn γ₀ (Ioc 0 1))
+    {γ₀ p₀ : ℝ → ℂ} (_hγ₀ : ContinuousOn γ₀ (Ioc 0 1))
     (hregular : ∀ s : ℝ, 0 < s → s < 1 → TauCeti.IsPiecewiseC1On γ₀ s 1)
     (himage : ∀ t ∈ Ioc (0 : ℝ) 1, γ₀ t ∈ D ∧ γ₀ t ≠ 0)
-    (hp₀ : ContinuousOn p₀ (Ioc 0 1))
+    (_hp₀ : ContinuousOn p₀ (Ioc 0 1))
     (hroot : ∀ t ∈ Ioc (0 : ℝ) 1, p₀ t ^ 2 = γ₀ t)
     (hsector : ∀ t ∈ Ioc (0 : ℝ) 1, |arg (rotation j * (v * γ₀ t))| < Real.pi / 3)
     (hphase : ∀ t ∈ Ioc (0 : ℝ) 1,
       u * γ₀ t * p₀ t = (rotation j * (v * γ₀ t)) ^ (3 / 2 : ℂ))
     (hprogressive : AntitoneOn (fun t => (u * γ₀ t * p₀ t).re) (Ioc 0 1))
-    (hend : (∃ b : ℂ, b ∉ D ∧ Tendsto γ₀ (𝓝[>] 0) (𝓝 b)) ∨
+    (_hend : (∃ b : ℂ, b ∉ D ∧ Tendsto γ₀ (𝓝[>] 0) (𝓝 b)) ∨
       Tendsto (fun t => ‖γ₀ t‖) (𝓝[>] 0) atTop)
     (hVzero : BoundedVariationOn (fun t => p₀ t * B 0 (γ₀ t)) (Ioc 0 1))
     (hVn : BoundedVariationOn (fun t => p₀ t * B n (γ₀ t)) (Ioc 0 1)) :

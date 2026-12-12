@@ -25,9 +25,9 @@ explicitly, including polynomial prefactors and powers of `1-t`.
 
 ## Main results
 
-* `value_def`: The defining normalized integral of RL-8.06
+* `value_def`: The defining normalized integral of Rao–Lakshminarayanan §8
 * `value_monomial_mul_one_sub`: Beta moments of two monomials, Rao–Lakshminarayanan (8.11)–(8.13),
-  RL-8.06
+  Rao–Lakshminarayanan §8
 * `value_polynomial`: Finite polynomial evaluation under the beta transform, Rao–Lakshminarayanan
   (8.11)–(8.13)
 * `value_finite_hypergeometric`
@@ -50,12 +50,12 @@ def value (d e : ℂ) (f : ℝ → ℂ) : ℂ :=
   Gamma e / (Gamma d * Gamma (e - d)) *
     ∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) ^ (d - 1) * (1 - t : ℂ) ^ (e - d - 1) * f t
 
-/-- The defining normalized integral of RL-8.06. -/
+/-- The defining normalized integral of Rao–Lakshminarayanan §8. -/
 theorem value_def (d e : ℂ) (f : ℝ → ℂ) :
     value d e f = Gamma e / (Gamma d * Gamma (e - d)) *
       ∫ t : ℝ in (0 : ℝ)..1, (t : ℂ) ^ (d - 1) * (1 - t : ℂ) ^ (e - d - 1) * f t := rfl
 
-/-- Beta moments of two monomials, Rao–Lakshminarayanan (8.11)–(8.13), RL-8.06. -/
+/-- Beta moments of two monomials, Rao–Lakshminarayanan (8.11)–(8.13). -/
 theorem value_monomial_mul_one_sub {d e : ℂ} (hd : 0 < d.re)
     (hed : 0 < (e - d).re) (k l : ℕ) :
     value d e (fun t => (t : ℂ) ^ k * (1 - t : ℂ) ^ l) =
@@ -419,7 +419,7 @@ private theorem summable_norm_coeff {A B : Multiset ℂ} (h : A.card = B.card + 
 private theorem summable_norm_coeff_mul_pow {A B : Multiset ℂ}
     (h : A.card ≤ B.card + 1) (hB : LowerParametersRegular B) {w : ℂ} (hw : ‖w‖ < 1) :
     Summable (fun n : ℕ => ‖generalizedHypergeometricCoeff A B n * w ^ n‖) :=
-  (generalizedHypergeometric_hasSum_disk h hB
+  (hasSum_generalizedHypergeometric_of_norm_lt_one h hB
     (z := ((‖w‖ : ℝ) : ℂ)) (by simpa using hw)).summable.norm.congr fun n => by
       simp [norm_pow]
 
@@ -473,7 +473,7 @@ private theorem erdelyi_integrand_eq_tsum (a b c m l n : ℂ) {z : ℂ} (hz : �
     nlinarith [ht.1, ht.2, norm_nonneg z]
   have hF := (hasFPowerSeriesOnBall_ordinaryHypergeometric (m - l) (c - l)
     (c + m - l - n)).hasSum_mul_pow (mem_eball_one_of_norm_lt_one h1t)
-  have hGs := generalizedHypergeometric_hasSum_disk (a := {a, b, m}) (by simp) hln hzt
+  have hGs := hasSum_generalizedHypergeometric_of_norm_lt_one (a := {a, b, m}) (by simp) hln hzt
   have hFn : Summable fun j => ‖gaussHypergeometricCoeff (m - l) (c - l) (c + m - l - n) j *
       (1 - (t : ℂ)) ^ j‖ :=
     (summable_norm_coeff_mul_pow (A := {m - l, c - l}) (by simp) hsreg h1t).congr fun j => by

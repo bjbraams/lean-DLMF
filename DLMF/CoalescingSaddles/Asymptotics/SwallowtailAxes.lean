@@ -33,8 +33,8 @@ near each saddle, so dominated convergence gives the two leading contributions.
 ## Main results
 
 * `cuspoidIntegral_three_x_atTop_shifted_contour`: DLMF 36.11.4 for `x → +∞`.
-* `cuspoidIntegral_three_x_atBot_aux`: DLMF 36.11.4 for `x → -∞`.
-* `cuspoidIntegral_three_y_atTop_aux`: DLMF 36.11.5 for `y → +∞`.
+* `cuspoidIntegral_three_xAxis_atBot_isLittleO`: DLMF 36.11.4 for `x → -∞`.
+* `cuspoidIntegral_three_yAxis_atTop_isLittleO`: DLMF 36.11.5 for `y → +∞`.
 -/
 
 public noncomputable section
@@ -335,7 +335,7 @@ private theorem isLittleO_inv_pow_four_swallowtailXAxis :
 
 /-- The swallowtail integral on the `x`-axis, `x → -∞` (DLMF 36.11.4):
 `Ψ₃(x, 0, 0) = (√(2π)/(5|x|³)^{1/8})(cos(4(|x|/5)^{5/4} - π/4) + o(1))`. -/
-theorem cuspoidIntegral_three_x_atBot_aux :
+theorem cuspoidIntegral_three_xAxis_atBot_isLittleO :
     (fun x : ℝ => cuspoidIntegral 3 ![x, 0, 0] -
         ((Real.sqrt (2 * π) / (5 * |x| ^ 3) ^ (1 / 8 : ℝ) *
           Real.cos (4 * (|x| / 5) ^ (5 / 4 : ℝ) - π / 4) : ℝ) : ℂ)) =o[atBot]
@@ -640,7 +640,7 @@ private theorem swallowtailYAxis_amplitude {q : ℝ} (hq : 0 < q) :
 
 /-- The swallowtail integral on the `y`-axis, `y → +∞` (DLMF 36.11.5):
 `Ψ₃(0, y, 0) = exp(iπ/4)√(π/y)(1 - (i/√3) exp(3i(2y/5)^{5/3}/2) + o(1))`. -/
-theorem cuspoidIntegral_three_y_atTop_aux :
+theorem cuspoidIntegral_three_yAxis_atTop_isLittleO :
     (fun y : ℝ => cuspoidIntegral 3 ![0, y, 0] -
         exp (I * π / 4) * (Real.sqrt (π / y) : ℂ) *
           (1 - I / Real.sqrt 3 * exp (3 / 2 * I * ((2 * y / 5) ^ (5 / 3 : ℝ) : ℝ)))) =o[atTop]

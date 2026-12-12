@@ -30,6 +30,7 @@ import DLMF.Hypergeometric.Basic.CutPlane
 import DLMF.Hypergeometric.Basic.ParameterAnalyticity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.PSeries
+import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 
 /-!
 # Fourier series and generating functions of Ferrers functions
@@ -310,7 +311,8 @@ theorem FerrersFourier.nat_coeff (n k : ℕ) :
   have hG1 : Gamma ((n:ℂ)+1) = n.factorial := by
     rw [show ((n:ℂ)+1) = ((n:ℕ):ℂ)+1 by rfl, Gamma_nat_eq_factorial]
   have hG2 := DLMF.Bessel.Gamma_nat_add_half (n+1)
-  rw [show (1/2:ℂ) + ((n+1:ℕ):ℂ) = (n:ℂ)+3/2 by push_cast; ring, legendre_Gamma_one_half] at hG2
+  rw [show (1/2:ℂ) + ((n+1:ℕ):ℂ) = (n:ℂ)+3/2 by push_cast; ring,
+    Complex.Gamma_one_half_eq_sqrt] at hG2
   have hb0 : Gamma ((n:ℂ)+3/2) ≠ 0 := Gamma_ne_zero hb
   have hn0 : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have hp0 : pochhammer ((n:ℂ)+3/2) k ≠ 0 := by
@@ -598,8 +600,8 @@ theorem ferrersQ_nat_logarithm (n : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
       have hreg : LegendreQRegular (n:ℂ) 0 := fun k hk => by
         have : ((n:ℝ) : ℂ).re = (-((k:ℂ)+1)).re := by rw [← hk]; simp
         simp at this; linarith [(n.cast_nonneg : (0:ℝ) ≤ n), (k.cast_nonneg : (0:ℝ) ≤ k)]
-      have hQ := ferrersQ_recurrence_3 (n:ℂ) 0 hreg hx
-      have hP := ferrersP_recurrence_3 (n:ℂ) 0 hx
+      have hQ := ferrersQ_degree_recurrence (n:ℂ) 0 hreg hx
+      have hP := ferrersP_degree_recurrence (n:ℂ) 0 hx
       have h1 := ih (n + 1) (by omega)
       have h0 := ih n (by omega)
       push_cast at h1 h0 ⊢
@@ -626,7 +628,7 @@ W_{n−1}(z)`, with principal logarithms. -/
 theorem associatedQ_nat_logarithm (n : ℕ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     associatedQ n 0 z=1/2*associatedP n 0 z*(log (z+1)-log (z-1))-(legendreQPoly n).eval z := by
   rw [associatedQ_zero_order _, associatedP_zero_order _ hz, legendreQ_nat n hz, legendreQ_zero hz,
-    log_add_one_sub_log_sub_one hz]
+    Complex.log_add_one_sub_log_sub_one hz]
   ring
 
 /-- DLMF 14.7.19 (real case): for `-1 < x < 1` and `|h| < 1`, `Σ_{n≥0} 𝖯_n(x) hⁿ = (1 − 2xh +

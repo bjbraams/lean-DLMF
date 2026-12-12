@@ -9,6 +9,7 @@ public import DLMF.Theta.Basic.Definitions
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import DLMF.Theta.Basic.Series
 import DLMF.Elliptic.Basic.ThetaPeriodicity
+import DLMFMathlib.Analysis.SpecialFunctions.Trigonometric.ComplexValues
 
 /-!
 # Theta functions: analyticity (DLMF §20.2(i)–(ii))
@@ -322,12 +323,12 @@ private lemma hasDerivAt_jacobiThetaThreeTau_and_hasSum (u : ℂ) {τ : ℂ} (h�
     push_cast
     have e1 : cexp (2 * π * I * ((k : ℂ) + 1) * (u / π) + π * I * ((k : ℂ) + 1) ^ 2 * τ) =
         cexp (π * I * τ * ((k : ℂ) + 1) ^ 2) * cexp (2 * ((k : ℂ) + 1) * u * I) := by
-      rw [← exp_add]; congr 1; field_simp [pi_ne_zero']; ring
+      rw [← exp_add]; congr 1; field_simp [Complex.ofReal_pi_ne_zero]; ring
     have e2 : cexp (2 * π * I * -((k : ℂ) + 1) * (u / π) + π * I * (-((k : ℂ) + 1)) ^ 2 * τ) =
         cexp (π * I * τ * ((k : ℂ) + 1) ^ 2) * cexp (-(2 * ((k : ℂ) + 1) * u) * I) := by
-      rw [← exp_add]; congr 1; field_simp [pi_ne_zero']; ring
+      rw [← exp_add]; congr 1; field_simp [Complex.ofReal_pi_ne_zero]; ring
     rw [e1, e2]
-    field_simp [pi_ne_zero']
+    field_simp [Complex.ofReal_pi_ne_zero]
     ring
 
 /-- The derivative of `θ₂(·|τ)` and its sine series (helper). -/
@@ -352,7 +353,7 @@ private lemma exists_hasDerivAt_jacobiThetaTwoTau_and_hasSum (u : ℂ) {τ : ℂ
   · funext n
     have hm : ∀ m : ℤ, I * c * jacobiTheta₂_term m v τ + c * (1 / π) * jacobiTheta₂'_term m v τ =
         I * (2 * m + 1) * (c * jacobiTheta₂_term m v τ) := fun m => by
-      simp only [jacobiTheta₂'_term]; field_simp [pi_ne_zero']; ring
+      simp only [jacobiTheta₂'_term]; field_simp [Complex.ofReal_pi_ne_zero]; ring
     rw [hm, hm]
     simp only [jacobiTheta₂_term, sin, hc, hv]
     push_cast
@@ -360,12 +361,12 @@ private lemma exists_hasDerivAt_jacobiThetaTwoTau_and_hasSum (u : ℂ) {τ : ℂ
     have e1 : cexp (π * I * τ / 4 + I * u) *
         cexp (2 * π * I * n * ((u + π * τ / 2) / π) + π * I * n ^ 2 * τ) =
         A * cexp ((2 * n + 1) * u * I) := by
-      simp only [A, ← exp_add]; congr 1; field_simp [pi_ne_zero']; ring
+      simp only [A, ← exp_add]; congr 1; field_simp [Complex.ofReal_pi_ne_zero]; ring
     have e2 : cexp (π * I * τ / 4 + I * u) *
         cexp (2 * π * I * -((n : ℂ) + 1) * ((u + π * τ / 2) / π) +
           π * I * (-((n : ℂ) + 1)) ^ 2 * τ) =
         A * cexp (-((2 * n + 1) * u) * I) := by
-      simp only [A, ← exp_add]; congr 1; field_simp [pi_ne_zero']; ring
+      simp only [A, ← exp_add]; congr 1; field_simp [Complex.ofReal_pi_ne_zero]; ring
     linear_combination (-(I * (2 * n + 1))) * e1 + (I * (2 * n + 1)) * e2
   · ring
 

@@ -61,7 +61,7 @@ def genocchiNumber (n : ℕ) : ℚ := 2 * (1 - 2 ^ n) * bernoulli n
 theorem genocchiNumber_eq (n : ℕ) : genocchiNumber n = 2 * (1 - 2 ^ n) * bernoulli n := rfl
 
 /-- Nonvanishing under the stated hypotheses: `Complex.exp w ≠ 1`. -/
-private lemma bernBasic_exp_ne_one_of_norm_lt {w : ℂ} (hw : ‖w‖ < 2 * π) (hw0 : w ≠ 0) :
+private lemma exp_ne_one_of_norm_lt_two_mul_pi {w : ℂ} (hw : ‖w‖ < 2 * π) (hw0 : w ≠ 0) :
     Complex.exp w ≠ 1 := by
   intro h
   obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.mp h
@@ -88,9 +88,9 @@ theorem hasSum_genocchiNumber {t : ℂ} (ht : ‖t‖ < π) :
   have h1 := Complex.hasSum_bernoulli_mul_pow_div (z := t) (by linarith) ht0
   have h2 := Complex.hasSum_bernoulli_mul_pow_div h2t h2t0
   have he1 : Complex.exp t - 1 ≠ 0 :=
-    sub_ne_zero.mpr (bernBasic_exp_ne_one_of_norm_lt (by linarith) ht0)
+    sub_ne_zero.mpr (exp_ne_one_of_norm_lt_two_mul_pi (by linarith) ht0)
   have he2 : Complex.exp (2 * t) - 1 ≠ 0 :=
-    sub_ne_zero.mpr (bernBasic_exp_ne_one_of_norm_lt h2t h2t0)
+    sub_ne_zero.mpr (exp_ne_one_of_norm_lt_two_mul_pi h2t h2t0)
   have he3 : Complex.exp t + 1 ≠ 0 := by
     intro h; apply he2
     rw [show 2 * t = t + t by ring, Complex.exp_add,
@@ -220,7 +220,7 @@ theorem tangentNumber_succ (n : ℕ) :
 /-! ### Table 24.15.1 -/
 
 /-- The Bernoulli numbers `B₀, …, B₉`: `1, -1/2, 1/6, 0, -1/30, 0, 1/42, 0, -1/30, 0`. -/
-private lemma bernBasic_bernoulli_values_zero_to_nine :
+private lemma bernoulli_values_zero_to_nine :
     bernoulli 0 = 1 ∧ bernoulli 1 = -1 / 2 ∧ bernoulli 2 = 1 / 6 ∧ bernoulli 3 = 0 ∧
       bernoulli 4 = -1 / 30 ∧ bernoulli 5 = 0 ∧ bernoulli 6 = 1 / 42 ∧ bernoulli 7 = 0 ∧
       bernoulli 8 = -1 / 30 ∧ bernoulli 9 = 0 := by
@@ -253,7 +253,7 @@ theorem genocchiNumber_table :
     genocchiNumber 0 = 0 ∧ genocchiNumber 1 = 1 ∧ genocchiNumber 2 = -1 ∧
       genocchiNumber 3 = 0 ∧ genocchiNumber 4 = 1 ∧ genocchiNumber 5 = 0 ∧
       genocchiNumber 6 = -3 ∧ genocchiNumber 7 = 0 ∧ genocchiNumber 8 = 17 := by
-  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, -⟩ := bernBasic_bernoulli_values_zero_to_nine
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, -⟩ := bernoulli_values_zero_to_nine
   simp only [genocchiNumber, b0, b1, b2, b3, b4, b5, b6, b7, b8]
   norm_num
 
@@ -263,7 +263,7 @@ theorem tangentNumber_table :
     tangentNumber 0 = 0 ∧ tangentNumber 1 = 1 ∧ tangentNumber 2 = 0 ∧
       tangentNumber 3 = 2 ∧ tangentNumber 4 = 0 ∧ tangentNumber 5 = 16 ∧
       tangentNumber 6 = 0 ∧ tangentNumber 7 = 272 ∧ tangentNumber 8 = 0 := by
-  obtain ⟨-, -, b2, -, b4, -, b6, -, b8, -⟩ := bernBasic_bernoulli_values_zero_to_nine
+  obtain ⟨-, -, b2, -, b4, -, b6, -, b8, -⟩ := bernoulli_values_zero_to_nine
   simp only [tangentNumber]
   norm_num [b2, b4, b6, b8, Nat.even_iff]
 

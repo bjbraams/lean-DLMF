@@ -89,7 +89,7 @@ theorem weierstrassP_laurent (L : PeriodPair) {z : ℂ}
 theorem weierstrassZeta_laurent (L : PeriodPair) {z : ℂ}
     (hz : ∀ w ∈ L.lattice, w ≠ 0 → ‖z‖ < ‖w‖) :
     HasSum (fun n : ℕ ↦ -(laurentCoeff L (n + 2) / (2 * (n + 2) - 1) * z ^ (2 * (n + 2) - 1)))
-      (weierstrassZeta L z - 1 / z) := by
+      (L.weierstrassZeta z - 1 / z) := by
   set T : ℕ → L.lattice → ℂ := fun k l => -z ^ (k + 2) * ((l : ℂ) ^ (k + 3))⁻¹ with hTdef
   -- summability of the double series, from Mathlib's bound for `℘`
   have hW := L.summable_weierstrassPExceptSummand 0 z 0 (fun l hl => by simpa using hz l l.2 hl)
@@ -139,7 +139,7 @@ theorem weierstrassZeta_laurent (L : PeriodPair) {z : ℂ}
         have h2 : (z : ℂ) - l ≠ 0 := sub_ne_zero.mpr hlz
         field_simp
         ring
-  have hS : HasSum (fun l : L.lattice => 1 / (z - l) + 1 / l + z / l ^ 2) (weierstrassZeta L z) :=
+  have hS : HasSum (fun l : L.lattice => 1 / (z - l) + 1 / l + z / l ^ 2) (L.weierstrassZeta z) :=
     (hasSumLocallyUniformly_weierstrassZeta L).hasSum
   have hite : HasSum (fun l : L.lattice => if (l : ℂ) = 0 then 1 / z else 0) (1 / z) := by
     convert hasSum_ite_eq (⟨0, zero_mem _⟩ : L.lattice) (1 / z) using 1
@@ -147,7 +147,7 @@ theorem weierstrassZeta_laurent (L : PeriodPair) {z : ℂ}
     simp only [Subtype.ext_iff]
   have htot := hS.sub hite
   have hswap : ∑' p : ℕ × L.lattice, Function.uncurry T p =
-      weierstrassZeta L z - 1 / z := by
+      L.weierstrassZeta z - 1 / z := by
     rw [← (Equiv.prodComm L.lattice ℕ).tsum_eq]
     have hsw : Summable (fun q : L.lattice × ℕ =>
         Function.uncurry T ((Equiv.prodComm L.lattice ℕ) q)) :=
@@ -158,7 +158,7 @@ theorem weierstrassZeta_laurent (L : PeriodPair) {z : ℂ}
     exact htot.tsum_eq
   have hk := hT.hasSum.prod_fiberwise (fun k => (hT.prod_factor k).hasSum)
   rw [hswap] at hk
-  have hk' : HasSum (fun k : ℕ => -z ^ (k + 2) * L.G (k + 3)) (weierstrassZeta L z - 1 / z) := by
+  have hk' : HasSum (fun k : ℕ => -z ^ (k + 2) * L.G (k + 3)) (L.weierstrassZeta z - 1 / z) := by
     convert hk using 1
     funext k
     simp only [Function.uncurry_apply_pair, hTdef, PeriodPair.G]

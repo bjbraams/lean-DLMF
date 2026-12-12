@@ -128,16 +128,10 @@ lemma tendsto_exp_mul_value (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
     have hc := continuous_ofReal.tendsto 1 |>.comp Real.tendsto_cosh_div_sinh_atTop
     have h := (tendsto_const_nhds (x := (1 : ℂ)) (f := (atTop : Filter ℝ))).sub hc
     simpa using h.div_const (2 : ℂ)
-  have hr : ∀ k : ℕ, (1+(μ : ℂ)) ≠ -(k : ℂ) := by
-    intro k hk
-    have he := congrArg re hk
-    simp only [add_re, one_re, ofReal_re, neg_re, natCast_re] at he
-    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    linarith
   have ht := (analyticAt_regularizedGaussHypergeometric
     (ν+1) (-ν) (1+μ) zero_mem_cutPlane).continuousAt.tendsto
       |>.comp hw
-  rw [regularizedGaussHypergeometric_zero_of_regular hr] at ht
+  rw [regularizedGaussHypergeometric_zero, ← one_div] at ht
   apply ht.congr'
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with u hu
   rw [value_eq_exp_mul ν μ hu, ← mul_assoc, ← exp_add]
@@ -152,16 +146,10 @@ lemma tendsto_exp_mul_firstDerivative (ν : ℂ) {μ : ℝ} (hμ : 0 < μ) :
     have hc := continuous_ofReal.tendsto 1 |>.comp Real.tendsto_cosh_div_sinh_atTop
     have h := (tendsto_const_nhds (x := (1 : ℂ)) (f := (atTop : Filter ℝ))).sub hc
     simpa using h.div_const (2 : ℂ)
-  have hr : ∀ k : ℕ, (1+(μ : ℂ)) ≠ -(k : ℂ) := by
-    intro k hk
-    have he := congrArg re hk
-    simp only [add_re, one_re, ofReal_re, neg_re, natCast_re] at he
-    have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    linarith
   have hF := (analyticAt_regularizedGaussHypergeometric
     (ν+1) (-ν) (1+μ) zero_mem_cutPlane).continuousAt.tendsto
       |>.comp hw
-  rw [regularizedGaussHypergeometric_zero_of_regular hr] at hF
+  rw [regularizedGaussHypergeometric_zero, ← one_div] at hF
   have hG := (analyticAt_regularizedGaussHypergeometric
     (ν+2) (-ν+1) (2+μ) zero_mem_cutPlane).continuousAt.tendsto
       |>.comp hw

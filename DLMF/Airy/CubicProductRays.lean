@@ -220,7 +220,7 @@ private theorem lowerRayDirection_cube : lowerRayDirection ^ 3 = -1 := by
   exact IntegralRepresentation.exp_three_mul (-(π / 3)) (-1) (by push_cast; ring)
 
 /-- Continuity of the product Laplace kernel at admissible points. -/
-private theorem productLaplaceKernel_continuousAt {δ : ℝ} {s : ℂ}
+private theorem continuousAt_productLaplaceKernel {δ : ℝ} {s : ℂ}
     (hs : (δ : ℂ) - s ∈ slitPlane) :
     ContinuousAt (fun p : ℝ × ℂ => productLaplaceKernel p.1 p.2) (δ, s) := by
   unfold productLaplaceKernel
@@ -324,7 +324,7 @@ private theorem tendsto_productLaplaceKernel_point {d : ℂ} {t : ℝ} (hS : -(t
   have he : g 0 = ((0 : ℝ), (t : ℂ) * d) := by simp [g]
   have hT : ((0 : ℝ) : ℂ) - t * d ∈ slitPlane := by simpa only [ofReal_zero, zero_sub] using hS
   have H : Tendsto k (𝓝 ((0 : ℝ), (t : ℂ) * d)) (𝓝 (k (0, (t : ℂ) * d))) :=
-    (productLaplaceKernel_continuousAt hT).tendsto
+    (continuousAt_productLaplaceKernel hT).tendsto
   have hGc : Tendsto g (𝓝 (0 : ℝ)) (𝓝 ((0 : ℝ), (t : ℂ) * d)) := by
     rw [← he]
     exact hc.tendsto 0

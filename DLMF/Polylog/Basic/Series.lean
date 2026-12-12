@@ -8,6 +8,7 @@ module
 public import DLMF.Zeta.Basic.Polylog
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import Mathlib.Analysis.Calculus.SmoothSeries
+import DLMFMathlib.Analysis.PSeriesShifted
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 /-!
@@ -25,7 +26,8 @@ identifies the two on the closed disk for `n ≥ 2`.
   the closed disk for `n ≥ 2` and on the open disk for every `n`.
 * `polylogSeries_one`: `Li₁(z) = -log(1 - z)`.
 * `hasDerivAt_polylogSeries_div`: `Li_{n+1}'(z) = Li_n(z)/z` (Duverney (8.2)).
-* `polylogSeries_one_eq_zeta`: `Li_n(1) = ζ(n)` for `n ≥ 2` (DLMF §25.12(ii)).
+* `polylogSeries_apply_one`: `Li_n(1) = ζ(n)` at the argument `z = 1`, for `n ≥ 2`
+  (DLMF §25.12(ii)).
 * `polylogSeries_add_polylogSeries_neg`, `polylogSeries_add_polylogSeries_neg_of_norm_le`: the
   duplication formula `Li_n(z) + Li_n(-z) = 2^{1-n} Li_n(z²)` (Duverney (8.11)).
 * `polylogSeries_neg_one`: `Li_n(-1) = -(1 - 2^{1-n})ζ(n)` (Duverney (8.9)).
@@ -55,9 +57,8 @@ theorem norm_term_le (n : ℕ) {z : ℂ} (hz : ‖z‖ ≤ 1) (k : ℕ) :
 
 /-- `∑ 1/(k+1)^n` converges for `n ≥ 2`. -/
 theorem summable_one_div_succ_pow {n : ℕ} (hn : 2 ≤ n) :
-    Summable fun k : ℕ => 1 / ((k : ℝ) + 1) ^ n := by
-  have h := (Real.summable_one_div_nat_pow (p := n)).mpr (by omega)
-  exact (summable_nat_add_iff 1).mpr h |>.congr fun k => by push_cast; ring_nf
+    Summable fun k : ℕ => 1 / ((k : ℝ) + 1) ^ n :=
+  Real.summable_one_div_nat_add_one_pow.mpr (by omega)
 
 /-- For `n ≥ 2` the series converges absolutely on the closed unit disk. -/
 theorem summable_polylogSeries {n : ℕ} (hn : 2 ≤ n) {z : ℂ} (hz : ‖z‖ ≤ 1) :
@@ -94,9 +95,10 @@ theorem hasSum_polylogSeries_zero_index {n : ℕ} (hn : 1 ≤ n) {z : ℂ}
   rw [← hasSum_nat_add_iff' 1, Finset.sum_range_one, h0, sub_zero]
   simpa only [polylogSeries_natCast, Nat.cast_add, Nat.cast_one] using h
 
-/-- `Li_n(1) = ζ(n)` for `n ≥ 2` (DLMF 25.12.12 generalized). -/
+/-- The polylogarithm series at the argument `z = 1` is the zeta value: `Li_n(1) = ζ(n)` for
+`n ≥ 2` (DLMF §25.12(ii)). -/
 @[dlmf 25.12.ii]
-theorem polylogSeries_one_eq_zeta {n : ℕ} (hn : 2 ≤ n) : polylogSeries n 1 = riemannZeta n := by
+theorem polylogSeries_apply_one {n : ℕ} (hn : 2 ≤ n) : polylogSeries n 1 = riemannZeta n := by
   rw [zeta_nat_eq_tsum_of_gt_one (by omega)]
   have h := hasSum_polylogSeries_zero_index (by omega)
       (summable_polylogSeries hn (z := 1) (by simp))
@@ -145,7 +147,7 @@ theorem polylogSeries_add_polylogSeries_neg_of_norm_le {n : ℕ} (hn : 2 ≤ n) 
 theorem polylogSeries_neg_one {n : ℕ} (hn : 2 ≤ n) :
     polylogSeries n (-1) = -(1 - 2 / 2 ^ n) * riemannZeta n := by
   have h := polylogSeries_add_polylogSeries_neg_of_norm_le hn (z := 1) (by simp)
-  rw [one_pow, polylogSeries_one_eq_zeta hn] at h
+  rw [one_pow, polylogSeries_apply_one hn] at h
   linear_combination h
 
 
@@ -206,7 +208,7 @@ theorem polylogSeries_exp_eq_expZeta {n : ℕ} (hn : 2 ≤ n) (a : ℝ) :
 
 /-- `Li₂(1) = π²/6` (Duverney (8.17)). -/
 theorem polylogSeries_two_one : polylogSeries 2 1 = (π : ℂ) ^ 2 / 6 := by
-  have h := polylogSeries_one_eq_zeta (n := 2) le_rfl
+  have h := polylogSeries_apply_one (n := 2) le_rfl
   rw [Nat.cast_ofNat] at h
   rw [h]; exact_mod_cast riemannZeta_two
 
@@ -221,7 +223,7 @@ theorem polylogSeries_two_neg_one : polylogSeries 2 (-1) = -(π : ℂ) ^ 2 / 12 
 /-- `Li₃(1) = ζ(3)` and `Li₃(-1) = -¾ ζ(3)` (Duverney (8.31)). -/
 theorem polylogSeries_three_one_neg_one :
     polylogSeries 3 1 = riemannZeta 3 ∧ polylogSeries 3 (-1) = -(3 / 4) * riemannZeta 3 := by
-  refine ⟨by exact_mod_cast polylogSeries_one_eq_zeta (n := 3) (by norm_num), ?_⟩
+  refine ⟨by exact_mod_cast polylogSeries_apply_one (n := 3) (by norm_num), ?_⟩
   have h := polylogSeries_neg_one (n := 3) (by norm_num)
   push_cast at h
   rw [h]; ring

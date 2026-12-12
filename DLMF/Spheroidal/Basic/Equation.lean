@@ -6,7 +6,8 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Spheroidal.Basic.EquationAndSpectralData
-import DLMFMathlib.Analysis.Complex.OfRealNhdsNE
+import DLMFMathlib.Analysis.Complex.EntireVanishingOnInterval
+import DLMFMathlib.Analysis.Complex.RealDeriv
 
 /-!
 # The spheroidal differential equation: basic properties (DLMF §30.2, §30.3(i), §30.12)
@@ -75,37 +76,6 @@ theorem hasDerivAt_one_sub_sq_rpow_half (m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1 
   refine (hb.rpow_const (p := (m : ℝ) / 2) (Or.inl hpos.ne')).congr_deriv ?_
   rw [Real.rpow_sub hpos, Real.rpow_one]
   field_simp
-
-/-- For entire `g`, the real part along `ℝ` has derivative `(g' x).re`. -/
-theorem hasDerivAt_re_comp_ofReal {g : ℂ → ℂ} (hg : Differentiable ℂ g) (x : ℝ) :
-    HasDerivAt (fun t : ℝ => (g t).re) (deriv g x).re x :=
-  (hg x).hasDerivAt.real_of_complex
-
-/-- An entire function real on `ℝ` has real derivative on `ℝ`. -/
-private lemma im_deriv_ofReal_eq_zero {g : ℂ → ℂ} (hg : Differentiable ℂ g)
-    (hreal : ∀ x : ℝ, (g x).im = 0) (x : ℝ) : (deriv g x).im = 0 := by
-  have h1 : HasDerivAt (fun t : ℝ => (g t).im) (deriv g x).im x := by
-    have := (hg x).hasDerivAt
-    have h := Complex.imCLM.hasFDerivAt.comp_hasDerivAt x (this.comp_ofReal)
-    simpa only [Function.comp_def, Complex.imCLM_apply] using h
-  have h0 : HasDerivAt (fun t : ℝ => (g t).im) 0 x := by
-    simp only [hreal]; exact hasDerivAt_const x 0
-  exact h1.unique h0
-
-/-- An entire function vanishing on `(-1, 1)` vanishes identically. -/
-theorem eq_zero_of_eqOn_Ioo_neg_one_one {F : ℂ → ℂ} (hF : Differentiable ℂ F)
-    (h0 : ∀ x ∈ Ioo (-1 : ℝ) 1, F x = 0) : ∀ z, F z = 0 := by
-  have hA : AnalyticOnNhd ℂ F univ := fun z _ => hF.analyticAt z
-  have hfr : ∃ᶠ z in 𝓝[≠] (0 : ℂ), F z = 0 := by
-    have ht : Tendsto (fun x : ℝ => (x : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) := by
-      simpa using Complex.tendsto_ofReal_nhdsNE 0
-    refine ht.frequently (Filter.Eventually.frequently ?_)
-    filter_upwards [nhdsWithin_le_nhds (Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num)
-      (show (0 : ℝ) < 1 by norm_num))] with x hx
-    exact h0 x hx
-  intro z
-  exact hA.eqOn_zero_of_preconnected_of_frequently_eq_zero isPreconnected_univ (mem_univ 0) hfr
-    (mem_univ z)
 
 /-- If `g` solves the transformed equation of DLMF §30.3(i) and `h` satisfies
 `h' = -m z h/(1 - z²)` on an open set `U` avoiding `±1` (so `h` is a multiple of `(1 - z²)^{m/2}`
@@ -305,8 +275,8 @@ theorem Real.isSpheroidalSolution_iff_isSpheroidalFactor {m : ℕ} {γ2 lam : �
   set G : ℝ → ℝ := fun x => (g x).re
   set G1 : ℝ → ℝ := fun x => (deriv g x).re
   set G2 : ℝ → ℝ := fun x => (deriv (deriv g) x).re
-  have hG : ∀ x, HasDerivAt G (G1 x) x := hasDerivAt_re_comp_ofReal hg
-  have hG1 : ∀ x, HasDerivAt G1 (G2 x) x := hasDerivAt_re_comp_ofReal hg1
+  have hG : ∀ x, HasDerivAt G (G1 x) x := fun x => (hg x).hasDerivAt.real_of_complex
+  have hG1 : ∀ x, HasDerivAt G1 (G2 x) x := fun x => (hg1 x).hasDerivAt.real_of_complex
   have hf : ∀ x ∈ Ioo (-1 : ℝ) 1, HasDerivAt (fun x => h x * G x)
       (-((m : ℝ) * x) / (1 - x ^ 2) * h x * G x + h x * G1 x) x :=
     fun x hx => (hasDerivAt_one_sub_sq_rpow_half m hx).mul (hG x)
@@ -341,11 +311,14 @@ theorem Real.isSpheroidalSolution_iff_isSpheroidalFactor {m : ℕ} {γ2 lam : �
       (lam - m * ((m : ℝ) + 1) + γ2 * (1 - x ^ 2)) * G x : ℝ) : ℂ) := by
     intro x
     have e0 : g x = (G x : ℂ) := Complex.ext (by simp [G]) (by simp [hreal])
-    have e1 : deriv g x = (G1 x : ℂ) :=
-      Complex.ext (by simp [G1]) (by simp [im_deriv_ofReal_eq_zero hg hreal])
+    have hreal1 : ∀ y : ℝ, (deriv g y).im = 0 := fun y =>
+      (hg y).hasDerivAt.im_eq_zero_of_eventually_im_eq_zero
+        (Eventually.of_forall fun t => hreal t)
+    have e1 : deriv g x = (G1 x : ℂ) := Complex.ext (by simp [G1]) (by simp [hreal1])
     have e2 : deriv (deriv g) x = (G2 x : ℂ) :=
-      Complex.ext (by simp [G2]) (by simp [im_deriv_ofReal_eq_zero hg1
-        (im_deriv_ofReal_eq_zero hg hreal)])
+      Complex.ext (by simp [G2]) (by
+        simp [(hg1 x).hasDerivAt.im_eq_zero_of_eventually_im_eq_zero
+          (Eventually.of_forall fun t => hreal1 t)])
     simp only [Φ, e0, e1, e2]
     push_cast; ring
   have key : ∀ x ∈ Ioo (-1 : ℝ) 1,
@@ -360,7 +333,8 @@ theorem Real.isSpheroidalSolution_iff_isSpheroidalFactor {m : ℕ} {γ2 lam : �
     ring
   constructor
   · intro hs
-    refine ⟨hg, eq_zero_of_eqOn_Ioo_neg_one_one ?_ fun x hx => ?_⟩
+    refine ⟨hg, Differentiable.eq_zero_of_forall_mem_Ioo_ofReal_eq_zero ?_
+      (by norm_num : (-1 : ℝ) < 1) fun x hx => ?_⟩
     · exact ((((differentiable_const _).sub (differentiable_id.pow 2)).mul hg1.deriv) |>.sub
         (((differentiable_const _).mul differentiable_id).mul hg1)).add
         (((differentiable_const _).add ((differentiable_const _).mul

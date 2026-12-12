@@ -5,40 +5,32 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import DLMF.ParabolicCylinder.Basic.EquationAndPhaseData
+public import DLMF.ParabolicCylinder.Basic.Weber
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import DLMF.ParabolicCylinder.ElementaryProperties
 import DLMF.ParabolicCylinder.Basic.WeberEquation
 import DLMF.Confluent.Basic.KummerContiguous
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 import Mathlib.Analysis.Calculus.Deriv.Star
+import DLMFMathlib.Analysis.Calculus.Deriv.EqOfSameDeriv
 
 /-!
-# The Weber function `W(a,x)` and its connection data
+# The connection data of the Weber function `W(a,x)` (DLMF 12.14.5–12.14.7)
 
-This file defines the real Weber function `W(a,x)` of DLMF §12.14 from the even and odd
-solutions of the oscillatory Weber equation `w'' = (a - z²/4)w`, and proves its initial
-values, Kummer representations, reality and Wronskian, together with the connection factor
-and phase of DLMF 12.14.5–12.14.7.
+The Weber function `W(a,x)` and its basic properties are in
+`DLMF.ParabolicCylinder.Basic.Weber`. This file treats the continuous phase of `Γ(1/2 + ia)`
+and the connection phase of DLMF 12.14.6–12.14.7, together with the identities relating
+`W(a, ±x)` to the connection data.
 
 ## Main definitions
 
-* `pcfWZero`, `pcfWDerivZero`: the initial values `W(a,0)`, `W'(a,0)` (DLMF 12.14.1–12.14.2).
-* `pcfWEven`, `pcfWOdd`: the even and odd entire solutions (DLMF 12.14.15–12.14.16).
-* `pcfW`, `pcfWDeriv`: the Weber function (DLMF 12.14.8) and its derivative.
-* `pcfWK`: the connection factor `√(1 + e^{2πa}) - e^{πa}` (DLMF 12.14.5).
-* `pcfGammaPhase`: the continuous argument of `Γ(1/2 + ia)`, zero at `a = 0` (DLMF 12.14.7).
-* `pcfWRho`: the connection phase `π/8` plus half the Gamma phase (DLMF 12.14.6).
+* `parabolicCylinderGammaPhase`: the continuous argument of `Γ(1/2 + ia)`, zero at `a = 0` (DLMF
+  12.14.7).
+* `parabolicCylinderWRho`: the connection phase `π/8` plus half the Gamma phase (DLMF 12.14.6).
 
 ## Main results
 
-* `pcfW_initial`: the initial values DLMF 12.14.1–12.14.2.
-* `pcfWEven_kummer`, `pcfWOdd_kummer`: DLMF 12.14.15–12.14.16.
-* `pcfW_ode`: `W(a,x)` satisfies the oscillatory equation DLMF 12.2.3.
-* `pcfW_real`, `conj_pcfW_conj`: reality on the real axis and conjugation symmetry.
-* `pcfW_wronskian`: the Wronskian DLMF 12.14.3.
-* `pcfWK_recip`: the reciprocal of the connection factor (DLMF 12.14.5).
-* `pcfGammaPhase_spec`: the polar form of `Γ(1/2 + ia)` (DLMF 12.14.7).
+* `parabolicCylinderGammaPhase_spec`: the polar form of `Γ(1/2 + ia)` (DLMF 12.14.7).
 -/
 
 public noncomputable section
@@ -49,255 +41,10 @@ open scoped Real Topology Nat ComplexConjugate
 
 namespace DLMF.Confluent
 
-
-/-- The value at zero of the normalized real Weber function W, given by the modulus of a
-quarter-shifted Gamma ratio. -/
-@[expose,
-  dlmf 12.14.E1]
-def pcfWZero (a : ℝ) : ℝ :=
-  2^(-3/4:ℝ)*Real.sqrt ‖Gamma (1/4+I*a/2)/Gamma (3/4+I*a/2)‖
-
-/-- The derivative at zero of the normalized real Weber function W, with its negative Gamma-ratio
-normalization. -/
-@[expose,
-  dlmf 12.14.E2]
-def pcfWDerivZero (a : ℝ) : ℝ :=
-  -2^(-1/4:ℝ)*Real.sqrt ‖Gamma (3/4+I*a/2)/Gamma (1/4+I*a/2)‖
-
-/-- The even entire solution of the oscillatory Weber equation, obtained by rotating the even
-cylinder solution. -/
-@[expose,
-  dlmf 12.14.E15]
-def pcfWEven (a z : ℂ) : ℂ :=
-  parabolicCylinderEven (-I*a) (exp (π*I/4)*z)
-
-/-- The odd entire solution of the oscillatory Weber equation, with the phase factor chosen to
-preserve its initial derivative. -/
-@[expose,
-  dlmf 12.14.E16]
-def pcfWOdd (a z : ℂ) : ℂ :=
-  exp (-π*I/4)*parabolicCylinderOdd (-I*a) (exp (π*I/4)*z)
-
-/-- The real-normalized Weber function W, formed from its even and odd entire solutions with the
-prescribed initial values. -/
-@[expose,
-  dlmf 12.14.E8]
-def pcfW (a : ℝ) (z : ℂ) : ℂ :=
-  pcfWZero a*pcfWEven a z+pcfWDerivZero a*pcfWOdd a z
-
-/-- DLMF 12.14.1–12.14.2: the initial values `W(a, 0)` and `W'(a, 0)` of Weber's function. -/
-@[dlmf 12.14.E1, dlmf 12.14.E2]
-theorem pcfW_initial (a : ℝ) :
-    pcfW a 0=pcfWZero a ∧ HasDerivAt (pcfW a) (pcfWDerivZero a) 0 := by
-  constructor
-  · simp [pcfW, pcfWEven, pcfWOdd, parabolicCylinderEven, parabolicCylinderOdd]
-  · have he : HasDerivAt (pcfWEven (a:ℂ)) 0 0 := by
-      have h := (hasDerivAt_parabolicCylinderEven (-I*a) (exp (π*I/4)*0)).comp 0
-        ((hasDerivAt_id (0:ℂ)).const_mul (exp (π*I/4)))
-      have h' : HasDerivAt (pcfWEven (a:ℂ)) _ 0 :=
-        h.congr_of_eventuallyEq (Eventually.of_forall fun w => rfl)
-      simpa [parabolicCylinderEvenDeriv] using h'
-    have ho : HasDerivAt (pcfWOdd (a:ℂ)) 1 0 := by
-      have h := ((hasDerivAt_parabolicCylinderOdd (-I*a) (exp (π*I/4)*0)).comp 0
-        ((hasDerivAt_id (0:ℂ)).const_mul (exp (π*I/4)))).const_mul (exp (-π*I/4))
-      have h' : HasDerivAt (pcfWOdd (a:ℂ)) _ 0 :=
-        h.congr_of_eventuallyEq (Eventually.of_forall fun w => rfl)
-      simpa [parabolicCylinderOddDeriv, ← Complex.exp_add, neg_div] using h'
-    have h : HasDerivAt (pcfW a) _ 0 :=
-      ((he.const_mul (pcfWZero a:ℂ)).add (ho.const_mul (pcfWDerivZero a:ℂ))).congr_of_eventuallyEq
-        (Eventually.of_forall fun w => rfl)
-    simpa only [mul_zero, mul_one, zero_add] using h
-
-/-- `(e^{iπ/4})² = i`. -/
-theorem exp_pi_I_quarter_sq : exp (π*I/4)^2 = I := by
-  rw [← Complex.exp_nat_mul, show ((2:ℕ):ℂ)*(π*I/4) = (π/2:ℝ)*I by push_cast; ring,
-    Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_two,
-    Real.sin_pi_div_two]
-  simp
-
-/-- `e^{-iπ/4} e^{iπ/4} = 1`. -/
-theorem exp_neg_pi_I_quarter_mul : exp (-π*I/4) * exp (π*I/4) = 1 := by
-  rw [← Complex.exp_add]; ring_nf; simp
-
-/-- DLMF 12.14.15: the even solution is `e^{-iz²/4} M(1/4 - ia/2, 1/2, iz²/2) = e^{iz²/4} M(1/4 +
-ia/2, 1/2, -iz²/2)`. -/
-@[dlmf 12.14.E15]
-theorem pcfWEven_kummer (a z : ℂ) :
-    pcfWEven a z = exp (-I*z^2/4)*kummerM (1/4-I*a/2) (1/2) (I*z^2/2) ∧ pcfWEven a z =
-        exp (I*z^2/4)*kummerM (1/4+I*a/2) (1/2) (-I*z^2/2) := by
-  constructor
-  · rw [pcfWEven, parabolicCylinderEven, mul_pow, exp_pi_I_quarter_sq, show -I*a/2 + 1/4 =
-        1/4-I*a/2 by ring,
-      show -(I*z^2)/4 = -I*z^2/4 by ring]
-  · rw [pcfWEven, parabolicCylinderEven_kummer_alternative, mul_pow, exp_pi_I_quarter_sq,
-      show -(-I*a)/2 + 1/4 = 1/4+I*a/2 by ring, show -(I*z^2)/2 = -I*z^2/2 by ring]
-
-/-- DLMF 12.14.16: the odd solution is `z e^{-iz²/4} M(3/4 - ia/2, 3/2, iz²/2) = z e^{iz²/4} M(3/4 +
-ia/2, 3/2, -iz²/2)`. -/
-@[dlmf 12.14.E16]
-theorem pcfWOdd_kummer (a z : ℂ) :
-    pcfWOdd a z = z*exp (-I*z^2/4)*kummerM (3/4-I*a/2) (3/2) (I*z^2/2) ∧ pcfWOdd a z =
-        z*exp (I*z^2/4)*kummerM (3/4+I*a/2) (3/2) (-I*z^2/2) := by
-  have h1 := exp_neg_pi_I_quarter_mul
-  constructor
-  · rw [pcfWOdd, parabolicCylinderOdd, mul_pow, exp_pi_I_quarter_sq, show -I*a/2 + 3/4 =
-        3/4-I*a/2 by ring,
-      show -(I*z^2)/4 = -I*z^2/4 by ring]
-    linear_combination (z * exp (-I*z^2/4)*kummerM (3/4-I*a/2) (3/2) (I*z^2/2)) * h1
-  · rw [pcfWOdd, parabolicCylinderOdd_kummer_alternative, mul_pow, exp_pi_I_quarter_sq,
-      show -(-I*a)/2 + 3/4 = 3/4+I*a/2 by ring, show -(I*z^2)/2 = -I*z^2/2 by ring]
-    linear_combination (z * exp (I*z^2/4)*kummerM (3/4+I*a/2) (3/2) (-I*z^2/2)) * h1
-
-/-- Derivative of `W(a,z)`. -/
-@[expose]
-def pcfWDeriv (a : ℝ) (z : ℂ) : ℂ :=
-  pcfWZero a * (exp (π*I/4) * parabolicCylinderEvenDeriv (-I*a) (exp (π*I/4)*z)) +
-    pcfWDerivZero a * parabolicCylinderOddDeriv (-I*a) (exp (π*I/4)*z)
-
-/-- A rotated solution of Weber's equation. -/
-theorem IsWeberSolution.hasDerivAt_rot {b : ℂ} {f f' : ℂ → ℂ}
-    (hf : IsWeberSolution b f f') (c z : ℂ) :
-    HasDerivAt (fun w => f (c*w)) (c * f' (c*z)) z ∧
-      HasDerivAt (fun w => c * f' (c*w)) (c^2*((c*z)^2/4+b) * f (c*z)) z := by
-  have hl : ∀ w : ℂ, HasDerivAt (fun w : ℂ => c*w) c w := fun w =>
-    ((hasDerivAt_id w).const_mul c).congr_deriv (mul_one c)
-  constructor
-  · exact ((hf (c*z)).1.comp z (hl z)).congr_deriv (mul_comm _ _)
-  · exact (((hf (c*z)).2.comp z (hl z)).const_mul c).congr_deriv (by ring)
-
-/-- `W` has derivative `pcfWDeriv`. -/
-theorem hasDerivAt_pcfW (a : ℝ) (z : ℂ) : HasDerivAt (pcfW a) (pcfWDeriv a z) z := by
-  have he := ((isWeberSolution_parabolicCylinderEven (-I*a)).hasDerivAt_rot (exp (π*I/4)) z).1
-  have ho := ((isWeberSolution_parabolicCylinderOdd (-I*a)).hasDerivAt_rot (exp (π*I/4)) z).1
-  have h := (he.const_mul (pcfWZero a : ℂ)).add
-      ((ho.const_mul (exp (-π*I/4))).const_mul (pcfWDerivZero a : ℂ))
-  convert h using 1
-  · funext w; simp [pcfW, pcfWEven, pcfWOdd]
-  · rw [pcfWDeriv, ← mul_assoc (exp (-π*I/4)), exp_neg_pi_I_quarter_mul, one_mul]
-
-/-- Weber's oscillatory equation `W'' = (a - z²/4) W`. -/
-theorem hasDerivAt_pcfWDeriv (a : ℝ) (z : ℂ) :
-    HasDerivAt (pcfWDeriv a) ((a - z^2/4) * pcfW a z) z := by
-  have he := ((isWeberSolution_parabolicCylinderEven (-I*a)).hasDerivAt_rot (exp (π*I/4)) z).2
-  have ho := ((isWeberSolution_parabolicCylinderOdd (-I*a)).hasDerivAt_rot (exp (π*I/4)) z).2
-  have h := (he.const_mul (pcfWZero a : ℂ)).add
-      ((ho.const_mul (exp (-π*I/4))).const_mul (pcfWDerivZero a : ℂ))
-  have h1 := exp_neg_pi_I_quarter_mul
-  have h2 := exp_pi_I_quarter_sq
-  convert h using 1
-  · funext w; simp only [Pi.add_apply, pcfWDeriv]
-    linear_combination (-(pcfWDerivZero a : ℂ) *
-        parabolicCylinderOddDeriv (-I*a) (exp (π*I/4)*w)) * h1
-  · rw [pcfW, pcfWEven, pcfWOdd, mul_pow, h2]
-    linear_combination ((a:ℂ) - z^2/4) *
-        ((pcfWZero a : ℂ) * parabolicCylinderEven (-I*a) (exp (π*I/4)*z) +
-      (pcfWDerivZero a : ℂ) * (exp (-π*I/4) * parabolicCylinderOdd (-I*a) (exp (π*I/4)*z))) * I_sq
-
-/-- The derivative of `W`. -/
-theorem deriv_pcfW (a : ℝ) : deriv (pcfW a) = pcfWDeriv a :=
-  funext fun z => (hasDerivAt_pcfW a z).deriv
-
-/-- DLMF 12.2.3: `W(a, ·)` satisfies `w'' + (z²/4 - a) w = 0`. -/
-@[dlmf 12.2.E3]
-theorem pcfW_ode (a : ℝ) :
-    IsOscillatoryCylinderSolution a (pcfW a) := by
-  intro z
-  rw [show (2:ℕ) = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, deriv_pcfW,
-    (hasDerivAt_pcfWDeriv a z).deriv]
-  ring
-
-/-- `W(a, z̄) = conj W(a, z)`. -/
-theorem conj_pcfW_conj (a : ℝ) (z : ℂ) : conj (pcfW a (conj z)) = pcfW a z := by
-  have hE : conj (pcfWEven a (conj z)) = pcfWEven a z := by
-    rw [(pcfWEven_kummer _ _).1, (pcfWEven_kummer _ _).2]
-    simp [conj_kummerM, ← Complex.exp_conj, map_div₀, map_ofNat]
-    ring_nf
-  have hO : conj (pcfWOdd a (conj z)) = pcfWOdd a z := by
-    rw [(pcfWOdd_kummer _ _).1, (pcfWOdd_kummer _ _).2]
-    simp [conj_kummerM, ← Complex.exp_conj, map_div₀, map_ofNat]
-    left; ring_nf
-  simp only [pcfW, map_add, map_mul, Complex.conj_ofReal, hE, hO]
-
-/-- W is real on the real axis. -/
-theorem pcfW_real (a x : ℝ) :
-    (pcfW a x).im=0 := by
-  rw [← Complex.conj_eq_iff_im]
-  simpa using conj_pcfW_conj a x
-
-/-- `W'(a,x)` is real for real `x`. -/
-theorem conj_pcfWDeriv_ofReal (a x : ℝ) : conj (pcfWDeriv a x) = pcfWDeriv a x := by
-  have h := (hasDerivAt_pcfW a (conj (x:ℂ))).conj_conj
-  have he : (conj ∘ pcfW a ∘ conj) = pcfW a := funext fun z => conj_pcfW_conj a z
-  rw [he, Complex.conj_conj, Complex.conj_ofReal] at h
-  exact h.unique (hasDerivAt_pcfW a x)
-
-/-- The Wronskian of `W(a,z)` and `W(a,-z)`. -/
-lemma pcfW_wronskian_aux (a : ℝ) (z : ℂ) :
-    pcfW a z*(-pcfWDeriv a (-z))-pcfW a (-z)*pcfWDeriv a z = -2 * pcfWZero a * pcfWDerivZero a := by
-  have hn : ∀ w : ℂ, HasDerivAt (fun w => pcfW a (-w)) (-pcfWDeriv a (-w)) w := fun w => by
-    exact ((hasDerivAt_pcfW a (-w)).comp w (hasDerivAt_neg w)).congr_deriv (by ring)
-  have hn' : ∀ w : ℂ, HasDerivAt (fun w => -pcfWDeriv a (-w)) ((a - (-w)^2/4) * pcfW a (-w))
-      w := fun w => by
-    exact ((hasDerivAt_pcfWDeriv a (-w)).comp w (hasDerivAt_neg w)).neg.congr_deriv (by ring)
-  have hd : ∀ w, HasDerivAt (fun w => pcfW a w*(-pcfWDeriv a (-w))-pcfW a (-w)*pcfWDeriv a w) 0 w :=
-    fun w => (((hasDerivAt_pcfW a w).mul (hn' w)).sub
-        ((hn w).mul (hasDerivAt_pcfWDeriv a w))).congr_deriv
-      (by ring)
-  have := is_const_of_deriv_eq_zero (fun w => (hd w).differentiableAt) (fun w => (hd w).deriv) z 0
-  rw [this, neg_zero]
-  have h0 : pcfW a 0 = pcfWZero a := by
-      simp [pcfW, pcfWEven, pcfWOdd, parabolicCylinderEven, parabolicCylinderOdd]
-  have h1 : pcfWDeriv a 0 = pcfWDerivZero a := by
-    simp [pcfWDeriv, parabolicCylinderEvenDeriv_zero, parabolicCylinderOddDeriv_zero]
-  rw [h0, h1]; ring
-
-/-- `W(a,0) W'(a,0) = -1/2`. -/
-theorem pcfWZero_mul_pcfWDerivZero (a : ℝ) : pcfWZero a * pcfWDerivZero a = -1/2 := by
-  have hpos : 0 < ‖Gamma (1/4+I*a/2)/Gamma (3/4+I*a/2)‖ := by
-    refine norm_pos_iff.mpr (div_ne_zero ?_ ?_) <;> apply Complex.Gamma_ne_zero_of_re_pos <;> simp
-  have hinv : ‖Gamma (3/4+I*a/2)/Gamma (1/4+I*a/2)‖ = ‖Gamma (1/4+I*a/2)/Gamma (3/4+I*a/2)‖⁻¹ := by
-    rw [← norm_inv, inv_div]
-  rw [pcfWZero, pcfWDerivZero, hinv]
-  have hs : Real.sqrt ‖Gamma (1/4+I*a/2)/Gamma (3/4+I*a/2)‖ *
-      Real.sqrt ‖Gamma (1/4+I*a/2)/Gamma (3/4+I*a/2)‖⁻¹ = 1 := by
-    rw [← Real.sqrt_mul hpos.le, mul_inv_cancel₀ hpos.ne', Real.sqrt_one]
-  have h2 : (2:ℝ)^(-3/4:ℝ) * 2^(-1/4:ℝ) = 1/2 := by
-    rw [← Real.rpow_add (by norm_num)]; norm_num
-  linear_combination (-(2:ℝ)^(-3/4:ℝ) * 2^(-1/4:ℝ)) * hs - h2
-
-/-- DLMF 12.14.3: the Wronskian `𝒲{W(a, z), W(a, -z)} = 1`. -/
-@[dlmf 12.14.E3]
-theorem pcfW_wronskian (a : ℝ) (z : ℂ) :
-    pcfW a z*(-deriv (pcfW a) (-z))-pcfW a (-z)*deriv (pcfW a) z=1 := by
-  rw [deriv_pcfW, pcfW_wronskian_aux]
-  have := pcfWZero_mul_pcfWDerivZero a
-  have : (pcfWZero a : ℂ) * pcfWDerivZero a = -1/2 := by exact_mod_cast this
-  linear_combination (-2) * this
-
-/-- The positive connection factor `√(1+exp(2πa)) - exp(πa)` for the real Weber function. -/
-@[expose,
-  dlmf 12.14.E5]
-def pcfWK (a : ℝ) : ℝ :=
-  Real.sqrt (1+Real.exp (2*π*a))-Real.exp (π*a)
-
-/-- pcfWK reciprocal. -/
-@[dlmf 12.14.E5]
-theorem pcfWK_recip (a : ℝ) :
-    0 < pcfWK a ∧ (pcfWK a)⁻¹=Real.sqrt (1+Real.exp (2*π*a))+Real.exp (π*a) := by
-  unfold pcfWK
-  have hE : Real.exp (2*π*a)=(Real.exp (π*a))^2 := by
-    rw [show 2*π*a=π*a+π*a by ring, Real.exp_add, pow_two]
-  have hs:=Real.sq_sqrt (by positivity : 0 ≤ 1+Real.exp (2*π*a))
-  have hp : 0 < Real.sqrt (1+Real.exp (2*π*a))-Real.exp (π*a) := by
-    nlinarith [hE, Real.sqrt_nonneg (1+Real.exp (2*π*a)),Real.exp_pos (π*a)]
-  refine ⟨hp, ?_⟩
-  apply (mul_eq_one_iff_inv_eq₀ hp.ne').mp
-  nlinarith [hE]
-
 /-- Continuous argument of Gamma along the vertical line, normalized to zero at a=0. -/
 @[expose,
   dlmf 12.14.E7]
-def pcfGammaPhase (a : ℝ) : ℝ :=
+def parabolicCylinderGammaPhase (a : ℝ) : ℝ :=
   ∫ t : ℝ in 0..a, (Complex.digamma (1/2+I*t)).re
 
 /-- The digamma function is continuous on the line `Re s = 1/2`. -/
@@ -318,10 +65,10 @@ theorem continuous_digamma_half_line : Continuous fun t : ℝ => Complex.digamma
   simp
 
 /-- DLMF 12.14.7: `Γ(1/2 + ia) = |Γ(1/2 + ia)| e^{iφ₂}` with the continuous phase `φ₂ =
-pcfGammaPhase a`. -/
+parabolicCylinderGammaPhase a`. -/
 @[dlmf 12.14.E7]
-theorem pcfGammaPhase_spec (a : ℝ) :
-    Gamma (1/2+I*a) = ‖Gamma (1/2+I*a)‖*exp (I*pcfGammaPhase a) := by
+theorem parabolicCylinderGammaPhase_spec (a : ℝ) :
+    Gamma (1/2+I*a) = ‖Gamma (1/2+I*a)‖*exp (I*parabolicCylinderGammaPhase a) := by
   have hψc := continuous_digamma_half_line
   set Ph : ℝ → ℝ := fun a => ∫ t : ℝ in 0..a, (Complex.digamma (1/2+I*t)).re with hPh
   set Th : ℝ → ℝ := fun a => ∫ t : ℝ in 0..a, (Complex.digamma (1/2+I*t)).im with hTh
@@ -379,18 +126,18 @@ theorem pcfGammaPhase_spec (a : ℝ) :
     simp
   rw [hn]
   conv_lhs => rw [hE]
-  rw [show pcfGammaPhase a = Ph a from rfl]
+  rw [show parabolicCylinderGammaPhase a = Ph a from rfl]
   push_cast
   ring
 
 /-- The Weber connection phase `π/8` plus half the chosen Gamma phase. -/
 @[expose,
   dlmf 12.14.E6]
-def pcfWRho (a : ℝ) : ℝ :=
-  π/8+pcfGammaPhase a/2
+def parabolicCylinderWRho (a : ℝ) : ℝ :=
+  π/8+parabolicCylinderGammaPhase a/2
 
 /-- `e^{iπ/4} · conj (sin (π (1/4 + i a/2))) = (e^{πa/2} + i e^{-πa/2}) / 2`. -/
-lemma pcfW_aux_T (a : ℝ) :
+lemma exp_mul_conj_sin_eq (a : ℝ) :
     exp (π*I/4) * conj (sin (π*(1/4+I*a/2))) =
       ((Real.exp (π*a/2) : ℝ) + I * (Real.exp (-π*a/2) : ℝ)) / 2 := by
   have hc : conj (sin (π*(1/4+I*a/2))) = sin (π*(1/4-I*a/2)) := by
@@ -408,8 +155,8 @@ lemma pcfW_aux_T (a : ℝ) :
   linear_combination (I * exp (-π*a/2) / 2) * h1 - (I * exp (π*a/2) / 2) * h2 -
       (exp (π*a/2) / 2) * I_sq
 
-/-- Algebraic core of `pcfW_aux_V_sq`. -/
-lemma pcfW_aux_alg {e4 eφ s S g g1 g3 c3 W2 W' p : ℂ} {ng n3 : ℝ} (P : g = ng * eφ)
+/-- Algebraic core of `value_sq_mul_sin`. -/
+lemma value_sq_algebra {e4 eφ s S g g1 g3 c3 W2 W' p : ℂ} {ng n3 : ℝ} (P : g = ng * eφ)
     (D : g1 * g3 = g * W' * s) (Rf : g1 * c3 = p / S) (N3 : g3 * c3 = (n3:ℂ)^2)
     (h2 : W2 * W' = 2) (hS : S ≠ 0) (hg3 : g3 ≠ 0) (hW2 : W2 ≠ 0) (hs0 : s ≠ 0) (hW' : W' ≠ 0) :
     e4 * eφ * (s^2 / (W2 * g3^2)) * S * (2 * ng * n3^2) = e4 * p * s := by
@@ -424,16 +171,17 @@ lemma pcfW_aux_alg {e4 eφ s S g g1 g3 c3 W2 W' p : ℂ} {ng n3 : ℝ} (P : g = 
 
 /-- `V(a)² sin(π(1/4+ia/2)) (2 |Γ(1/2+ia)| |Γ(3/4+ia/2)|²) = e^{iπ/4} π √π` for
 `V(a) = e^{iρ} U(ia, 0)`, from the duplication and reflection formulas. -/
-lemma pcfW_aux_V_sq (a : ℝ) :
-    (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0)^2 * sin (π*(1/4+I*a/2)) *
+lemma value_sq_mul_sin (a : ℝ) :
+    (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0)^2 * sin (π*(1/4+I*a/2)) *
       (2 * ‖Gamma (1/2+I*a)‖ * ‖Gamma (3/4+I*a/2)‖^2) = exp (π*I/4) * π * Real.sqrt π := by
-  have hρ : exp (I*pcfWRho a)^2 = exp (π*I/4) * exp (I*pcfGammaPhase a) := by
-    rw [← Complex.exp_nat_mul, ← Complex.exp_add, pcfWRho]; congr 1; push_cast; ring
+  have hρ : exp (I*parabolicCylinderWRho a)^2 = exp (π*I/4) * exp (I*parabolicCylinderGammaPhase a)
+      := by
+    rw [← Complex.exp_nat_mul, ← Complex.exp_add, parabolicCylinderWRho]; congr 1; push_cast; ring
   have hw : ((2:ℂ)^(I*a/2+1/4))^2 = (2:ℂ)^(I*a+1/2) := by
     rw [← cpow_nat_mul]; congr 1; push_cast; ring
   have h2 : (2:ℂ)^(I*a+1/2) * (2:ℂ)^(1/2-I*a) = 2 := by
     rw [← cpow_add _ _ two_ne_zero, show I*a+1/2+(1/2-I*a) = (1:ℂ) by ring, cpow_one]
-  have P := pcfGammaPhase_spec a
+  have P := parabolicCylinderGammaPhase_spec a
   have D := Complex.Gamma_mul_Gamma_add_half (1/4+I*a/2)
   rw [show 1/4+I*(a:ℂ)/2+1/2 = 3/4+I*a/2 by ring, show 2*(1/4+I*(a:ℂ)/2) = 1/2+I*a by ring,
     show (1:ℂ)-(1/2+I*a) = 1/2-I*a by ring] at D
@@ -454,11 +202,11 @@ lemma pcfW_aux_V_sq (a : ℝ) :
   rw [parabolicCylinderU_zero, show I*(a:ℂ)/2+1/4 = I*a/2+1/4 by ring, show 3/4+I*(a:ℂ)/2 =
                                                                    3/4+I*a/2 by ring,
     mul_pow, div_pow, mul_pow, hρ, hw]
-  exact pcfW_aux_alg P D Rf N3 h2 hS hg3 (by rw [← hw]; exact pow_ne_zero 2 hW)
+  exact value_sq_algebra P D Rf N3 h2 hS hg3 (by rw [← hw]; exact pow_ne_zero 2 hW)
       (by simp [Real.sqrt_ne_zero', Real.pi_pos]) (by simp)
 
-/-- Algebraic core of `pcfW_aux_V'_sq`. -/
-lemma pcfW_aux_alg' {e4 eφ s cS g g1 g3 c1 W2 W' p : ℂ} {ng n1 : ℝ} (P : g = ng * eφ)
+/-- Algebraic core of `derivative_sq_mul_conj_sin`. -/
+lemma derivative_sq_algebra {e4 eφ s cS g g1 g3 c1 W2 W' p : ℂ} {ng n1 : ℝ} (P : g = ng * eφ)
     (D : g1 * g3 = g * W' * s) (Rf : g3 * c1 = p / cS) (N1 : g1 * c1 = (n1:ℂ)^2)
     (h2 : W2 * W' = 1) (hS : cS ≠ 0) (hg1 : g1 ≠ 0) (hW2 : W2 ≠ 0) (hs0 : s ≠ 0) (hW' : W' ≠ 0) :
     e4 * eφ * (-I * (s^2 / (W2 * g1^2))) * cS * (ng * n1^2) = -I * e4 * p * s := by
@@ -471,13 +219,14 @@ lemma pcfW_aux_alg' {e4 eφ s cS g g1 g3 c1 W2 W' p : ℂ} {ng n1 : ℝ} (P : g 
     -I * e4 * eφ * s^2 * cS * ng * n1^2 / (W2 * g1^2) by ring, div_eq_iff (by simp [hW2, hg1])]
   exact mul_right_cancel₀ (mul_ne_zero hW' hs0) key
 
-/-- The analogue of `pcfW_aux_V_sq` for `V'(a) = e^{iρ} e^{-iπ/4} U'(ia, 0)`. -/
-lemma pcfW_aux_V'_sq (a : ℝ) :
-    (exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0))^2 *
+/-- The analogue of `value_sq_mul_sin` for `V'(a) = e^{iρ} e^{-iπ/4} U'(ia, 0)`. -/
+lemma derivative_sq_mul_conj_sin (a : ℝ) :
+    (exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0))^2 *
         conj (sin (π*(1/4+I*a/2))) *
       (‖Gamma (1/2+I*a)‖ * ‖Gamma (1/4+I*a/2)‖^2) = -I * exp (π*I/4) * π * Real.sqrt π := by
-  have hρ : exp (I*pcfWRho a)^2 = exp (π*I/4) * exp (I*pcfGammaPhase a) := by
-    rw [← Complex.exp_nat_mul, ← Complex.exp_add, pcfWRho]; congr 1; push_cast; ring
+  have hρ : exp (I*parabolicCylinderWRho a)^2 = exp (π*I/4) * exp (I*parabolicCylinderGammaPhase a)
+      := by
+    rw [← Complex.exp_nat_mul, ← Complex.exp_add, parabolicCylinderWRho]; congr 1; push_cast; ring
   have hq : exp (-π*I/4)^2 = -I := by
     have h1 := exp_neg_pi_I_quarter_mul
     have h2 := exp_pi_I_quarter_sq
@@ -487,7 +236,7 @@ lemma pcfW_aux_V'_sq (a : ℝ) :
     rw [← cpow_nat_mul]; congr 1; push_cast; ring
   have h2 : (2:ℂ)^(I*a-1/2) * (2:ℂ)^(1/2-I*a) = 1 := by
     rw [← cpow_add _ _ two_ne_zero, show I*a-1/2+(1/2-I*a) = (0:ℂ) by ring, cpow_zero]
-  have P := pcfGammaPhase_spec a
+  have P := parabolicCylinderGammaPhase_spec a
   have D := Complex.Gamma_mul_Gamma_add_half (1/4+I*a/2)
   rw [show 1/4+I*(a:ℂ)/2+1/2 = 3/4+I*a/2 by ring, show 2*(1/4+I*(a:ℂ)/2) = 1/2+I*a by ring,
     show (1:ℂ)-(1/2+I*a) = 1/2-I*a by ring] at D
@@ -510,17 +259,17 @@ lemma pcfW_aux_V'_sq (a : ℝ) :
   rw [parabolicCylinderUDeriv_zero, show I*(a:ℂ)/2-1/4 = I*a/2-1/4 by ring, show 1/4+I*(a:ℂ)/2 =
                                                           1/4+I*a/2 by ring,
     mul_pow, mul_pow, div_pow, neg_pow, mul_pow, hρ, hq, hw]
-  have := pcfW_aux_alg' (e4 := exp (π*I/4)) P D Rfc N1 h2 hS hg1
+  have := derivative_sq_algebra (e4 := exp (π*I/4)) P D Rfc N1 h2 hS hg1
       (by rw [← hw]; exact pow_ne_zero 2 hW)
     (by simp [Real.sqrt_ne_zero', Real.pi_pos]) (by simp)
   rw [← this]; ring
 
 /-- `V(a)² = r (e^{πa/2} + i e^{-πa/2}) / 2` with `r > 0`, for `V(a) = e^{iρ} U(ia, 0)`. -/
-lemma pcfW_aux_V_sq_pos (a : ℝ) : ∃ r : ℝ, 0 < r ∧
-    (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0)^2 =
+lemma exists_pos_value_sq_eq (a : ℝ) : ∃ r : ℝ, 0 < r ∧
+    (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0)^2 =
       r * (((Real.exp (π*a/2) : ℝ) + I * (Real.exp (-π*a/2) : ℝ)) / 2) := by
-  have h := pcfW_aux_V_sq a
-  have hT := pcfW_aux_T a
+  have h := value_sq_mul_sin a
+  have hT := exp_mul_conj_sin_eq a
   have hng : 0 < ‖Gamma (1/2+I*a)‖ :=
       norm_pos_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by norm_num))
   have hn3 : 0 < ‖Gamma (3/4+I*a/2)‖ :=
@@ -529,7 +278,7 @@ lemma pcfW_aux_V_sq_pos (a : ℝ) : ∃ r : ℝ, 0 < r ∧
   generalize sin (π*(1/4+I*a/2)) = S at h ⊢
   generalize ‖Gamma (1/2+I*a)‖ = ng at h hng ⊢
   generalize ‖Gamma (3/4+I*a/2)‖ = n3 at h hn3 ⊢
-  generalize exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0 = V at h ⊢
+  generalize exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0 = V at h ⊢
   have hS : S ≠ 0 := by
     have hne : exp (π*I/4) * π * Real.sqrt π ≠ 0 := by
       simp [Real.pi_pos.ne', Real.sqrt_ne_zero', Real.pi_pos, Complex.exp_ne_zero]
@@ -553,11 +302,11 @@ theorem exp_neg_pi_I_quarter_eq : exp (-π*I/4) = -I * exp (π*I/4) := by
 
 /-- `V'(a)² = r (e^{πa/2} - i e^{-πa/2}) / 2` with `r > 0`, for
 `V'(a) = e^{iρ} e^{-iπ/4} U'(ia, 0)`. -/
-lemma pcfW_aux_V'_sq_pos (a : ℝ) : ∃ r : ℝ, 0 < r ∧
-    (exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0))^2 =
+lemma exists_pos_derivative_sq_eq (a : ℝ) : ∃ r : ℝ, 0 < r ∧
+    (exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0))^2 =
       r * conj (((Real.exp (π*a/2) : ℝ) + I * (Real.exp (-π*a/2) : ℝ)) / 2) := by
-  have h := pcfW_aux_V'_sq a
-  have hT := pcfW_aux_T a
+  have h := derivative_sq_mul_conj_sin a
+  have hT := exp_mul_conj_sin_eq a
   have hng : 0 < ‖Gamma (1/2+I*a)‖ :=
       norm_pos_iff.mpr (Complex.Gamma_ne_zero_of_re_pos (by norm_num))
   have hn1 : 0 < ‖Gamma (1/4+I*a/2)‖ :=
@@ -569,7 +318,8 @@ lemma pcfW_aux_V'_sq_pos (a : ℝ) : ∃ r : ℝ, 0 < r ∧
   generalize sin (π*(1/4+I*a/2)) = S at h ⊢
   generalize ‖Gamma (1/2+I*a)‖ = ng at h hng ⊢
   generalize ‖Gamma (1/4+I*a/2)‖ = n1 at h hn1 ⊢
-  generalize exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0) = V at h ⊢
+  generalize exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0) = V
+      at h ⊢
   have hS : S ≠ 0 := by
     have hne : -I * exp (π*I/4) * π * Real.sqrt π ≠ 0 := by
       simp [Real.pi_pos.ne', Real.sqrt_ne_zero', Real.pi_pos, Complex.exp_ne_zero]
@@ -584,17 +334,8 @@ lemma pcfW_aux_V'_sq_pos (a : ℝ) : ∃ r : ℝ, 0 < r ∧
   field_simp
   linear_combination S * h - V^2 * (ng * n1^2) * hSS
 
-/-- A continuous real function without zeros that is positive at `0` is positive. -/
-lemma pcfW_aux_pos_of_continuous {f : ℝ → ℝ} (hf : Continuous f) (h : ∀ x, f x ≠ 0)
-    (h0 : 0 < f 0) (x : ℝ) : 0 < f x := by
-  by_contra hx
-  push Not at hx
-  obtain ⟨c, -, hc⟩ := intermediate_value_uIcc (a := 0) (b := x) hf.continuousOn
-    (show (0:ℝ) ∈ uIcc (f 0) (f x) from Set.mem_uIcc.mpr (Or.inr ⟨hx, h0.le⟩))
-  exact h c hc
-
 /-- `Γ(s + i t/2)` is continuous in `t` for `s > 0`. -/
-lemma pcfW_aux_continuous_Gamma {s : ℝ} (hs : 0 < s) :
+lemma continuous_Gamma_add_I_mul {s : ℝ} (hs : 0 < s) :
     Continuous fun t : ℝ => Gamma (s + I*t/2) := by
   refine continuous_iff_continuousAt.mpr fun t => ?_
   have hd := Complex.differentiableAt_Gamma (s + I*t/2) (fun m hm => by
@@ -603,36 +344,39 @@ lemma pcfW_aux_continuous_Gamma {s : ℝ} (hs : 0 < s) :
   exact ContinuousAt.comp (g := Gamma) hd.continuousAt
     (by fun_prop : ContinuousAt (fun t : ℝ => (s:ℂ) + I*t/2) t)
 
-/-- `pcfGammaPhase` is continuous. -/
-theorem continuous_pcfGammaPhase : Continuous pcfGammaPhase :=
+/-- `parabolicCylinderGammaPhase` is continuous. -/
+theorem continuous_parabolicCylinderGammaPhase : Continuous parabolicCylinderGammaPhase :=
   continuous_iff_continuousAt.mpr fun x =>
     ((Complex.continuous_re.comp continuous_digamma_half_line).integral_hasStrictDerivAt 0
       x).hasDerivAt.continuousAt
 
 /-- Signs of `V = e^{iρ} U(ia,0)` and `V' = e^{iρ} e^{-iπ/4} U'(ia,0)`. -/
-lemma pcfW_aux_signs (a : ℝ) :
-    (0 < (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0).re ∧ 0 <
-        (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0).im) ∧
-    ((exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).re < 0 ∧
-      0 < (exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).im) := by
-  have hρc : Continuous fun a : ℝ => exp (I*pcfWRho a) := by
-    unfold pcfWRho; have := continuous_pcfGammaPhase; fun_prop
-  have hVc : Continuous fun a : ℝ => exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0 := by
-    have hG := pcfW_aux_continuous_Gamma (s := 3/4) (by norm_num)
-    have : (fun a : ℝ => exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0) = fun a : ℝ =>
-        exp (I*pcfWRho a) * ((Real.sqrt π : ℂ) /
+lemma value_derivative_signs (a : ℝ) :
+    (0 < (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0).re ∧ 0 <
+        (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0).im) ∧
+    ((exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).re < 0 ∧
+      0 < (exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).im)
+          := by
+  have hρc : Continuous fun a : ℝ => exp (I*parabolicCylinderWRho a) := by
+    unfold parabolicCylinderWRho; have := continuous_parabolicCylinderGammaPhase; fun_prop
+  have hVc : Continuous fun a : ℝ => exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0 :=
+      by
+    have hG := continuous_Gamma_add_I_mul (s := 3/4) (by norm_num)
+    have : (fun a : ℝ => exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0) = fun a : ℝ
+        =>
+        exp (I*parabolicCylinderWRho a) * ((Real.sqrt π : ℂ) /
             ((2:ℂ)^(I*a/2+1/4) * Gamma ((3/4:ℝ) + I*a/2))) := by
       funext a; rw [parabolicCylinderU_zero]; push_cast; ring_nf
     rw [this]
     refine hρc.mul (continuous_const.div (Continuous.mul ?_ hG) fun a => mul_ne_zero (by simp)
       (Complex.Gamma_ne_zero_of_re_pos (by norm_num)))
     exact continuous_const.cpow (by fun_prop) (fun _ => Or.inl (by norm_num))
-  have hV'c : Continuous fun a : ℝ => exp (I*pcfWRho a) *
+  have hV'c : Continuous fun a : ℝ => exp (I*parabolicCylinderWRho a) *
       (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0) := by
-    have hG := pcfW_aux_continuous_Gamma (s := 1/4) (by norm_num)
-    have : (fun a : ℝ => exp (I*pcfWRho a) *
+    have hG := continuous_Gamma_add_I_mul (s := 1/4) (by norm_num)
+    have : (fun a : ℝ => exp (I*parabolicCylinderWRho a) *
         (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)) = fun a : ℝ =>
-        exp (I*pcfWRho a) * (exp (-π*I/4) *
+        exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) *
           (-(Real.sqrt π : ℂ) / ((2:ℂ)^(I*a/2-1/4) * Gamma ((1/4:ℝ) + I*a/2)))) := by
       funext a; rw [parabolicCylinderUDeriv_zero]; push_cast; ring_nf
     rw [this]
@@ -640,10 +384,10 @@ lemma pcfW_aux_signs (a : ℝ) :
       mul_ne_zero (by simp) (Complex.Gamma_ne_zero_of_re_pos (by norm_num))))
     exact continuous_const.cpow (by fun_prop) (fun _ => Or.inl (by norm_num))
   -- products of real and imaginary parts
-  have hprod : ∀ a : ℝ, 0 < (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0).re *
-      (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0).im := fun a => by
-    obtain ⟨r, hr, h⟩ := pcfW_aux_V_sq_pos a
-    generalize exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0 = V at h ⊢
+  have hprod : ∀ a : ℝ, 0 < (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0).re *
+      (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0).im := fun a => by
+    obtain ⟨r, hr, h⟩ := exists_pos_value_sq_eq a
+    generalize exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0 = V at h ⊢
     have hB := Real.exp_pos (-π*a/2)
     generalize Real.exp (π*a/2) = A at h
     generalize Real.exp (-π*a/2) = B at h hB
@@ -652,10 +396,13 @@ lemma pcfW_aux_signs (a : ℝ) :
     have hR : (↑r * ((↑A + I * ↑B) / 2 : ℂ)).im = r * B / 2 := by simp; ring
     rw [hR] at this
     nlinarith
-  have hprod' : ∀ a : ℝ, (exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).re *
-      (exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).im < 0 := fun a => by
-    obtain ⟨r, hr, h⟩ := pcfW_aux_V'_sq_pos a
-    generalize exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0) = V at h ⊢
+  have hprod' : ∀ a : ℝ, (exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv
+      (I*a) 0)).re *
+      (exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).im < 0 :=
+          fun a => by
+    obtain ⟨r, hr, h⟩ := exists_pos_derivative_sq_eq a
+    generalize exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0) =
+        V at h ⊢
     have hB := Real.exp_pos (-π*a/2)
     generalize Real.exp (π*a/2) = A at h
     generalize Real.exp (-π*a/2) = B at h hB
@@ -665,7 +412,8 @@ lemma pcfW_aux_signs (a : ℝ) :
       simp [map_div₀, map_ofNat]; ring
     rw [hR] at this
     nlinarith
-  have hρ0 : pcfWRho 0 = π/8 := by simp [pcfWRho, pcfGammaPhase]
+  have hρ0 : parabolicCylinderWRho 0 = π/8 :=
+      by simp [parabolicCylinderWRho, parabolicCylinderGammaPhase]
   have hc8 : 0 < Real.cos (π/8) :=
       Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
   have hG3 : Gamma (3/4:ℂ) = (Real.Gamma (3/4) : ℂ) := by
@@ -678,14 +426,14 @@ lemma pcfW_aux_signs (a : ℝ) :
     rw [Complex.ofReal_cpow (by norm_num)]; push_cast; rfl
   have g3p := Real.Gamma_pos_of_pos (show (0:ℝ) < 3/4 by norm_num)
   have g1p := Real.Gamma_pos_of_pos (show (0:ℝ) < 1/4 by norm_num)
-  have hV0 : 0 < (exp (I*pcfWRho 0) * parabolicCylinderU (I*(0:ℝ)) 0).re := by
+  have hV0 : 0 < (exp (I*parabolicCylinderWRho 0) * parabolicCylinderU (I*(0:ℝ)) 0).re := by
     rw [hρ0, show I*((0:ℝ):ℂ) = 0 by simp, parabolicCylinderU_zero,
       show (0:ℂ)/2+1/4 = 1/4 by ring, show (3/4:ℂ)+0/2 = 3/4 by ring, hG3, hp1,
       show (Real.sqrt π : ℂ) / ((((2:ℝ)^(1/4:ℝ) : ℝ) : ℂ) * (Real.Gamma (3/4) : ℂ)) =
         ((Real.sqrt π / ((2:ℝ)^(1/4:ℝ) * Real.Gamma (3/4)) : ℝ) : ℂ) by push_cast; ring,
       Complex.re_mul_ofReal, mul_comm I, Complex.exp_ofReal_mul_I_re]
     positivity
-  have hV'0 : (exp (I*pcfWRho 0) *
+  have hV'0 : (exp (I*parabolicCylinderWRho 0) *
       (exp (-π*I/4) * parabolicCylinderUDeriv (I*(0:ℝ)) 0)).re < 0 := by
     rw [hρ0, show I*((0:ℝ):ℂ) = 0 by simp, parabolicCylinderUDeriv_zero,
       show (0:ℂ)/2-1/4 = -1/4 by ring, show (1/4:ℂ)+0/2 = 1/4 by ring, hG1, hp2,
@@ -696,17 +444,19 @@ lemma pcfW_aux_signs (a : ℝ) :
       Complex.re_mul_ofReal, Complex.exp_ofReal_mul_I_re, Real.cos_neg]
     have : 0 < Real.sqrt π / ((2:ℝ)^(-1/4:ℝ) * Real.Gamma (1/4)) := by positivity
     nlinarith
-  have hre : ∀ a : ℝ, 0 < (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0).re :=
-    pcfW_aux_pos_of_continuous
-        (f := fun a : ℝ => (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0).re)
+  have hre : ∀ a : ℝ, 0 < (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0).re :=
+    Continuous.pos_of_forall_ne_zero
+        (f := fun a : ℝ => (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0).re)
       (Complex.continuous_re.comp hVc) (fun a h => by
-        have := hprod a; rw [show (exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0).re = 0 from h,
+        have := hprod a; rw [show (exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0).re
+            = 0 from h,
             zero_mul] at this
         exact lt_irrefl _ this) hV0
   have hre' : ∀ a : ℝ, 0 <
-      -(exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).re :=
-    pcfW_aux_pos_of_continuous
-      (f := fun a : ℝ => -(exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).re)
+      -(exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)).re :=
+    Continuous.pos_of_forall_ne_zero
+      (f := fun a : ℝ => -(exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv
+          (I*a) 0)).re)
       (Complex.continuous_re.comp hV'c).neg (fun a h => by
         have := hprod' a; rw [neg_eq_zero.mp h, zero_mul] at this; exact lt_irrefl _ this)
       (neg_pos.mpr hV'0)
@@ -717,10 +467,10 @@ lemma pcfW_aux_signs (a : ℝ) :
     nlinarith
 
 /-- Norm facts for the connection formula. -/
-lemma pcfW_aux_norms (a : ℝ) :
-    ‖exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0‖ = Real.sqrt π /
+lemma value_derivative_norms (a : ℝ) :
+    ‖exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0‖ = Real.sqrt π /
         ((2:ℝ)^(1/4:ℝ) * ‖Gamma (3/4+I*a/2)‖) ∧
-    ‖exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)‖ =
+    ‖exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)‖ =
       Real.sqrt π * (2:ℝ)^(1/4:ℝ) / ‖Gamma (1/4+I*a/2)‖ ∧
     ‖Gamma (1/4+I*a/2)‖ * ‖Gamma (3/4+I*a/2)‖ *
       ‖((Real.exp (π*a/2) : ℝ) + I * (Real.exp (-π*a/2) : ℝ)) / 2‖ = π := by
@@ -745,7 +495,7 @@ lemma pcfW_aux_norms (a : ℝ) :
     have : (I * (a:ℂ) / 2 - 1/4).re = -(1/4) := by simp
     rw [this, Real.rpow_neg (by norm_num), show I*(a:ℂ)/2 = I*a/2 by ring]
     field_simp
-  · rw [← pcfW_aux_T, norm_mul, he4', one_mul, Complex.norm_conj]
+  · rw [← exp_mul_conj_sin_eq, norm_mul, he4', one_mul, Complex.norm_conj]
     have Rf := Complex.Gamma_mul_Gamma_one_sub (1/4+I*a/2)
     rw [show 1-(1/4+I*(a:ℂ)/2) = conj (3/4+I*a/2) by
                                                     simp [map_add, map_mul, map_div₀,
@@ -761,9 +511,10 @@ lemma pcfW_aux_norms (a : ℝ) :
     rw [this, div_mul_cancel₀ _ (norm_ne_zero_iff.mpr hS)]
 
 /-- Real identities linking `K = √(1+e^{2πa}) - e^{πa}` and `N = ‖(e^{πa/2} + i e^{-πa/2})/2‖`. -/
-lemma pcfW_aux_K (a : ℝ) {A B N : ℝ} (hA : A = Real.exp (π*a/2)) (hB : B = Real.exp (-π*a/2))
+lemma parabolicCylinderWK_identities (a : ℝ) {A B N : ℝ} (hA : A = Real.exp (π*a/2)) (hB : B =
+    Real.exp (-π*a/2))
     (hN : N = ‖((A : ℂ) + I * B) / 2‖) :
-    pcfWK a * A * (2*N + A) = 1 ∧ 2*A*N - A^2 = pcfWK a ∧ A*B = 1 := by
+    parabolicCylinderWK a * A * (2*N + A) = 1 ∧ 2*A*N - A^2 = parabolicCylinderWK a ∧ A*B = 1 := by
   have hA0 : 0 < A := hA ▸ Real.exp_pos _
   have hAB : A * B = 1 := by rw [hA, hB, ← Real.exp_add]; ring_nf; simp
   have hN2 : N^2 = (A^2 + B^2)/4 := by
@@ -782,17 +533,17 @@ lemma pcfW_aux_K (a : ℝ) {A B N : ℝ} (hA : A = Real.exp (π*a/2)) (hB : B = 
       have : B = A⁻¹ := eq_inv_of_mul_eq_one_right hAB
       rw [this]; field_simp; ring
     exact (pow_left_inj₀ (by positivity) hQ0 two_ne_zero).mp hsq
-  have hK := (pcfWK_recip a).2
-  have hKpos := (pcfWK_recip a).1
+  have hK := (parabolicCylinderWK_recip a).2
+  have hKpos := (parabolicCylinderWK_recip a).1
   refine ⟨?_, ?_, hAB⟩
-  · have : pcfWK a * A * (2*N + A) =
-        pcfWK a * (Real.sqrt (1 + Real.exp (2*π*a)) + Real.exp (π*a)) := by
+  · have : parabolicCylinderWK a * A * (2*N + A) =
+        parabolicCylinderWK a * (Real.sqrt (1 + Real.exp (2*π*a)) + Real.exp (π*a)) := by
       rw [← h2NA, ← hE2]; ring
     rw [this, ← hK, mul_inv_cancel₀ hKpos.ne']
-  · rw [show 2*A*N = 2*N*A by ring, h2NA, hE2, pcfWK]
+  · rw [show 2*A*N = 2*N*A by ring, h2NA, hE2, parabolicCylinderWK]
 
 /-- Real and imaginary parts of `V` from `V² = r T` (or `r T̄`). -/
-lemma pcfW_aux_sq_re_im {V T : ℂ} {r : ℝ} (hr : 0 ≤ r) (h : V^2 = r * T ∨ V^2 = r * conj T) :
+lemma re_sq_im_sq_of_sq_eq {V T : ℂ} {r : ℝ} (hr : 0 ≤ r) (h : V^2 = r * T ∨ V^2 = r * conj T) :
     V.re^2 = (r * ‖T‖ + r * T.re)/2 ∧ V.im^2 = (r * ‖T‖ - r * T.re)/2 := by
   have hn : V.re^2 + V.im^2 = r * ‖T‖ := by
     have : ‖V‖^2 = ‖V^2‖ := (norm_pow V 2).symm
@@ -804,26 +555,28 @@ lemma pcfW_aux_sq_re_im {V T : ℂ} {r : ℝ} (hr : 0 ≤ r) (h : V^2 = r * T �
   constructor <;> linarith
 
 /-- The four scalar identities behind the connection formulas of DLMF 12.14(iv). -/
-lemma pcfW_aux_scalar (a : ℝ) :
-    let V := exp (I*pcfWRho a) * parabolicCylinderU (I*a) 0
-    let V' := exp (I*pcfWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)
-    pcfWZero a = Real.sqrt (pcfWK a/2) * Real.exp (π*a/4) * (2 * V.re) ∧
-    -pcfWDerivZero a = Real.sqrt (pcfWK a/2) * Real.exp (π*a/4) * (2 * -V'.re) ∧
-    pcfWZero a = 2 * V.im * Real.exp (π*a/4) / Real.sqrt (2*pcfWK a) ∧
-    -pcfWDerivZero a = 2 * V'.im * Real.exp (π*a/4) / Real.sqrt (2*pcfWK a) := by
+lemma connection_scalar_identities (a : ℝ) :
+    let V := exp (I*parabolicCylinderWRho a) * parabolicCylinderU (I*a) 0
+    let V' := exp (I*parabolicCylinderWRho a) * (exp (-π*I/4) * parabolicCylinderUDeriv (I*a) 0)
+    parabolicCylinderWZero a = Real.sqrt (parabolicCylinderWK a/2) * Real.exp (π*a/4) * (2 * V.re) ∧
+    -parabolicCylinderWDerivZero a = Real.sqrt (parabolicCylinderWK a/2) * Real.exp (π*a/4) * (2 *
+        -V'.re) ∧
+    parabolicCylinderWZero a = 2 * V.im * Real.exp (π*a/4) / Real.sqrt (2*parabolicCylinderWK a) ∧
+    -parabolicCylinderWDerivZero a = 2 * V'.im * Real.exp (π*a/4) / Real.sqrt (2*parabolicCylinderWK
+        a) := by
   intro V V'
-  obtain ⟨⟨hx, hy⟩, ⟨hx', hy'⟩⟩ := pcfW_aux_signs a
-  obtain ⟨r, hr, hV⟩ := pcfW_aux_V_sq_pos a
-  obtain ⟨r', hr', hV'⟩ := pcfW_aux_V'_sq_pos a
-  obtain ⟨nV, nV', nP⟩ := pcfW_aux_norms a
+  obtain ⟨⟨hx, hy⟩, ⟨hx', hy'⟩⟩ := value_derivative_signs a
+  obtain ⟨r, hr, hV⟩ := exists_pos_value_sq_eq a
+  obtain ⟨r', hr', hV'⟩ := exists_pos_derivative_sq_eq a
+  obtain ⟨nV, nV', nP⟩ := value_derivative_norms a
   set A := Real.exp (π*a/2) with hA
   set B := Real.exp (-π*a/2) with hB
   set T : ℂ := ((A:ℂ) + I * B) / 2 with hT
   set N := ‖T‖ with hN
-  obtain ⟨K1, K2, hAB⟩ := pcfW_aux_K a hA hB hN
+  obtain ⟨K1, K2, hAB⟩ := parabolicCylinderWK_identities a hA hB hN
   have hTre : T.re = A/2 := by simp [hT]
-  obtain ⟨hx2, hy2⟩ := pcfW_aux_sq_re_im hr.le (Or.inl hV)
-  obtain ⟨hx2', hy2'⟩ := pcfW_aux_sq_re_im hr'.le (Or.inr hV')
+  obtain ⟨hx2, hy2⟩ := re_sq_im_sq_of_sq_eq hr.le (Or.inl hV)
+  obtain ⟨hx2', hy2'⟩ := re_sq_im_sq_of_sq_eq hr'.le (Or.inr hV')
   rw [hTre, ← hN] at hx2 hy2 hx2' hy2'
   set n1 := ‖Gamma (1/4+I*a/2)‖ with hn1
   set n3 := ‖Gamma (3/4+I*a/2)‖ with hn3
@@ -838,10 +591,10 @@ lemma pcfW_aux_scalar (a : ℝ) :
     rw [hTre] at this; simp at this; linarith [Real.exp_pos (π*a/2)]
   have hA0 : 0 < A := Real.exp_pos _
   have hE : Real.exp (π*a/4)^2 = A := by rw [hA, ← Real.exp_nat_mul]; congr 1; push_cast; ring
-  have hK0 := (pcfWK_recip a).1
-  have hs := Real.sq_sqrt (show 0 ≤ pcfWK a / 2 by positivity)
-  have hs' := Real.sq_sqrt (show 0 ≤ 2 * pcfWK a by positivity)
-  have hs'p : 0 < Real.sqrt (2 * pcfWK a) := Real.sqrt_pos.mpr (by positivity)
+  have hK0 := (parabolicCylinderWK_recip a).1
+  have hs := Real.sq_sqrt (show 0 ≤ parabolicCylinderWK a / 2 by positivity)
+  have hs' := Real.sq_sqrt (show 0 ≤ 2 * parabolicCylinderWK a by positivity)
+  have hs'p : 0 < Real.sqrt (2 * parabolicCylinderWK a) := Real.sqrt_pos.mpr (by positivity)
   -- `‖V‖² = r N`, `‖V'‖² = r' N`
   have hVn : V.re^2 + V.im^2 = r * N := by linarith
   have hVn' : V'.re^2 + V'.im^2 = r' * N := by linarith
@@ -857,10 +610,10 @@ lemma pcfW_aux_scalar (a : ℝ) :
     norm_num
   have ht1 : (2:ℝ)^(-1/4:ℝ) = c⁻¹ := by
     rw [hc, ← Real.rpow_neg (by norm_num)]; norm_num
-  have hW0 : pcfWZero a = (c^3)⁻¹ * Real.sqrt (n1/n3) := by
-    rw [pcfWZero, ht3, norm_div]
-  have hW1 : -pcfWDerivZero a = c⁻¹ * Real.sqrt (n3/n1) := by
-    rw [pcfWDerivZero, ht1, norm_div]; ring
+  have hW0 : parabolicCylinderWZero a = (c^3)⁻¹ * Real.sqrt (n1/n3) := by
+    rw [parabolicCylinderWZero, ht3, norm_div]
+  have hW1 : -parabolicCylinderWDerivZero a = c⁻¹ * Real.sqrt (n3/n1) := by
+    rw [parabolicCylinderWDerivZero, ht1, norm_div]; ring
   have hq1 : n1 / n3 = r * c^2 := by
     have e : r * N * (c^2 * n3^2) = π := (eq_div_iff (by positivity)).mp (hVn.symm.trans nV2)
     have : n1 * (n3 * N) = (r * c^2 * n3) * (n3 * N) := by
@@ -872,12 +625,12 @@ lemma pcfW_aux_scalar (a : ℝ) :
       linear_combination c^2 * nP - e
     rw [div_eq_div_iff hn1p.ne' (by positivity), mul_right_cancel₀ (by positivity) this]
   have hEp := Real.exp_pos (π*a/4)
-  have hW0p : 0 ≤ pcfWZero a := by rw [hW0]; positivity
-  have hW1p : 0 ≤ -pcfWDerivZero a := by rw [hW1]; positivity
-  have L0 : pcfWZero a ^ 2 = r / 2 := by
+  have hW0p : 0 ≤ parabolicCylinderWZero a := by rw [hW0]; positivity
+  have hW1p : 0 ≤ -parabolicCylinderWDerivZero a := by rw [hW1]; positivity
+  have L0 : parabolicCylinderWZero a ^ 2 = r / 2 := by
     rw [hW0, mul_pow, Real.sq_sqrt (by positivity), hq1,
       show ((c^3)⁻¹)^2 * (r*c^2) = r / c^4 by field_simp, hc4]
-  have L1 : (-pcfWDerivZero a) ^ 2 = r' / 2 := by
+  have L1 : (-parabolicCylinderWDerivZero a) ^ 2 = r' / 2 := by
     rw [hW1, mul_pow, Real.sq_sqrt (by positivity), hq3,
       show (c⁻¹)^2 * (r'/c^2) = r' / c^4 by field_simp, hc4]
   refine ⟨?_, ?_, ?_, ?_⟩

@@ -441,7 +441,7 @@ private theorem analyticAt_incompleteGammaCoeff (a z : ℂ) (n : ℤ) :
   simp only [incompleteGammaCoeff, hn, ite_false]
   exact analyticAt_id.fun_mul
     ((analyticAt_const.fun_div hD (cpow_ne_zero_iff.mpr (Or.inl hq))).fun_mul
-      ((upperIncompleteGammaOnLog_parameter_entire _).analyticAt a))
+      ((differentiable_upperIncompleteGammaOnLog_parameter _).analyticAt a))
 
 /-- Identify the Fourier coefficients in the initial parameter range. -/
 private theorem correctedFourierCoeff_eq_base {a z : ℂ} (ha : a.re < -1) (hz : 0 < z.re) (n : ℤ) :

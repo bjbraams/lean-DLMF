@@ -10,6 +10,7 @@ public import DLMF.Confluent.Basic.TricomiLogarithmic
 public import DLMF.Confluent.Basic.KummerM
 public import DLMF.Confluent.Basic.Tricomi
 public import DLMF.Confluent.Basic.IncompleteGamma
+public import DLMF.Confluent.Basic.IncompleteGammaTauCeti
 public import DLMF.Confluent.Basic.ExponentialIntegrals
 public import DLMF.Confluent.Basic.ExponentialIntegralSeries
 public import DLMF.Confluent.Basic.ErrorFunctions
@@ -24,7 +25,8 @@ public import DLMF.Confluent.Basic.WhittakerLogarithmic
 # Confluent hypergeometric functions: foundational definitions
 
 Canonical definitions and normalizations for the confluent area: Kummer's `M`, Tricomi's `U`,
-the incomplete gamma functions, exponential integrals, error, Fresnel and Dawson functions,
+the incomplete gamma functions (with the bridge to TauCeti's lower incomplete gamma
+function), exponential integrals, error, Fresnel and Dawson functions,
 expansion coefficients, and the coefficients of the Whittaker–Buchholz expansion; Whittaker's
 functions; and the basic properties of Kummer's function (series, Kummer's equation, Kummer's
 transformation, derivative, contiguous relations), the series of the real exponential, sine and

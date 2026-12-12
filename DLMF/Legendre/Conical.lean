@@ -50,11 +50,11 @@ Mehler's integral, power series, positivity and the generalized Mehler–Fock tr
 
 ## Main results
 
-* `conical_ode`: the conical differential equation DLMF 14.20.1.
 * `conicalQHat_connection`: DLMF 14.20.3.
 * `conical_wronskian`, `conicalQHat_wronskian`: the Wronskians DLMF 14.20.4–14.20.5.
 * `conical_associated_connection`: DLMF 14.20.6 for `x > 1`.
-* `conical_singular_7`, `conical_singular_8`: the behaviour at `x = 1`, DLMF 14.20.7–14.20.8.
+* `conicalQHat_neg_order_isEquivalent_nhdsLT_one`, `conicalQHat_isEquivalent_nhdsLT_one`: the
+  behaviour at `x = 1`, DLMF 14.20.7–14.20.8.
 * `conical_mehler_integral`: Mehler's integral DLMF 14.20.9.
 * `conical_power_series`: the power series DLMF 14.20.10.
 * `conical_positive`: positivity (DLMF §14.20(v)).
@@ -76,17 +76,6 @@ open DLMF.Core
 
 namespace DLMF.Legendre
 
-/-- DLMF 14.20.1: for `μ, τ ≥ 0`, the conical function `w = 𝖯^{-μ}_{-1/2+iτ}(x)` satisfies `(1-x²)
-w'' - 2x w' - (τ² + 1/4 + μ²/(1-x²)) w = 0` on `-1 < x < 1`. -/
-@[dlmf 14.20.E1]
-theorem conical_ode (τ μ : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
-    (1-x^2:ℂ)*iteratedDeriv 2 (conicalP τ μ) x-2*x*deriv (conicalP τ μ)
-        x-(τ^2+1/4+μ^2/(1-x^2):ℂ)*conicalP τ μ x=0 := by
-  have h := ferrersP_ode (-1/2+I*τ) (-(μ:ℂ)) hx
-  have e : conicalP τ μ = ferrersP (-1/2+I*τ) (-(μ:ℂ)) := rfl
-  rw [e]
-  linear_combination h + (-(τ:ℂ)^2 * ferrersP (-1/2+I*τ) (-(μ:ℂ)) x) * I_sq
-
 /-- The conical Ferrers function is real-valued on `(-1,1)`. -/
 theorem conicalP_ofReal_re (τ μ : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ((conicalP τ μ x).re : ℂ) = conicalP τ μ x := by
@@ -98,7 +87,7 @@ theorem conicalP_ofReal_re (τ μ : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     · simp [map_ofNat]; norm_num
     · simp [map_ofNat]
   have e2 : (starRingEnd ℂ) (-(μ:ℂ)) = -(μ:ℂ) := by simp
-  rw [e1, e2, ferrers_connection_5 _ _ hx]
+  rw [e1, e2, ferrersP_neg_degree_sub_one _ _ hx]
 
 /-- Differentiability of the conical function on `(-1,1)`. -/
 theorem conicalP_differentiableAt (τ μ : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
@@ -133,7 +122,7 @@ theorem conicalQHat_connection {τ μ : ℝ} (hμ : 0 ≤ μ) (hex : τ ≠ 0 �
     rcases hex with h | h
     · exact h hi
     · exact h n (by linarith)
-  have h10 := ferrers_connection_10 ν (μ:ℂ) hreg1 hreg2 hx
+  have h10 := ferrersQ_neg_order_eq_ferrersP_neg_order_reflection ν (μ:ℂ) hreg1 hreg2 hx
   have hw : (ν-μ)*π = ((-(μ*π) - π/2 : ℝ):ℂ) + ((τ*π:ℝ):ℂ)*I := by rw [hν]; push_cast; ring
   have hsw : sin ((ν-μ)*π) = ((-(Real.cos (μ*π)*Real.cosh (τ*π))):ℝ) +
       (-(Real.sin (μ*π)*Real.sinh (τ*π)):ℝ)*I := by
@@ -225,7 +214,7 @@ theorem conical_wronskian (τ μ : ℝ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
         x=2/((‖Gamma (μ+1/2+I*τ)‖^2:ℂ)*(1-x^2)) := by
   show ODE.wronskian (fun x => ferrersP (-1/2+I*τ) (-(μ:ℂ)) x)
     (fun x => ferrersP (-1/2+I*τ) (-(μ:ℂ)) (-x)) x = _
-  rw [ferrers_wronskian_3 _ _ hx]
+  rw [wronskian_ferrersP_neg_order_reflection _ _ hx]
   congr 2
   rw [show (μ:ℂ)-(-1/2+I*τ) = (starRingEnd ℂ) ((μ:ℂ)+1/2+I*τ) by simp [map_ofNat]; ring,
     show -1/2+I*(τ:ℂ)+μ+1 = (μ:ℂ)+1/2+I*τ by ring, Gamma_conj, mul_comm, mul_conj,
@@ -282,7 +271,7 @@ theorem conical_associated_connection {τ μ : ℝ} (hτ : 0 < τ) {x : ℝ} (hx
         (-1/2-I*τ) μ x) := by
   have hz : (x:ℂ)-1 ∈ slitPlane := by
     rw [show (x:ℂ)-1 = ((x-1:ℝ):ℂ) by push_cast; ring]; exact Or.inl (by simp; linarith)
-  have h12 := associated_connection_12 (-1/2+I*τ) μ hz
+  have h12 := cos_mul_associatedP_neg_order_eq_olverQ_combination (-1/2+I*τ) μ hz
   rw [show -(-1/2+I*(τ:ℂ))-1 = -1/2-I*τ by ring, show (μ:ℂ)-(-1/2+I*τ) = μ+1/2-I*τ by ring,
     show -1/2+I*(τ:ℂ)+μ+1 = μ+1/2+I*τ by ring] at h12
   have hr1 : LegendreQRegular (-1/2+I*τ) μ := legendreQRegular_of_im_ne_zero (by simp; exact hτ.ne')
@@ -401,7 +390,7 @@ theorem ConicalBoundary.tendsto_ferrersP_neg (ν : ℂ) {μ : ℝ} (hμ : 0 < μ
 /-- DLMF 14.20.7: for `τ ≥ 0` and `μ > 0` (excluding `τ = 0` with `μ` a positive half-odd integer),
 `𝖰̂^{μ}_{-1/2+iτ}(x) ~ (Γ(μ)/2) (2/(1-x))^{μ/2}` as `x → 1⁻`. -/
 @[dlmf 14.20.E7]
-theorem conical_singular_7 {τ μ : ℝ} (hμ : 0 < μ) :
+theorem conicalQHat_neg_order_isEquivalent_nhdsLT_one {τ μ : ℝ} (hμ : 0 < μ) :
     (fun x : ℝ => conicalQHat τ (-1*μ) x) ~[𝓝[<] (1:ℝ)]
         (fun x : ℝ => Gamma (μ:ℂ)/2*(2/(1-x):ℂ)^((μ:ℂ)/2)) := by
   set ν : ℂ := -1/2+I*τ with hνdef
@@ -474,7 +463,8 @@ theorem conical_singular_7 {τ μ : ℝ} (hμ : 0 < μ) :
 `𝖰̂^{-μ}_{-1/2+iτ}(x) ~ π Γ(μ) (e^{-τπ} cos²(μπ) + sinh(τπ))/(2(cosh²(τπ) - sin²(μπ))
 |Γ(μ+1/2+iτ)|²) (2/(1-x))^{μ/2}` as `x → 1⁻`. -/
 @[dlmf 14.20.E8]
-theorem conical_singular_8 {τ μ : ℝ} (hτ : 0 ≤ τ) (hμ : 0 < μ) (hex : τ ≠ 0 ∨ ∀ n : ℕ, μ ≠ n+1/2) :
+theorem conicalQHat_isEquivalent_nhdsLT_one {τ μ : ℝ} (hτ : 0 ≤ τ) (hμ : 0 < μ) (hex : τ ≠ 0 ∨ ∀ n :
+    ℕ, μ ≠ n+1/2) :
     (fun x : ℝ => conicalQHat τ (1*μ) x) ~[𝓝[<] (1:ℝ)]
         (fun x : ℝ => π*Gamma
         (μ:ℂ)*(Real.exp (-τ*π)*(Real.cos (μ*π))^2+Real.sinh

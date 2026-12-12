@@ -11,6 +11,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Core.Upstream
 import DLMF.Hypergeometric.Clausen
 import Mathlib.Analysis.PSeries
+import DLMFMathlib.Analysis.PSeriesShifted
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 import DLMF.Zeta.IntegralReps.ExponentialKernels
 import DLMF.Polylog.Basic.Dilog
@@ -799,13 +800,6 @@ private lemma zetaFour_recurrence (n k : ℕ) :
   unfold zetaFourF zetaFourG
   linear_combination 6 * leshchiner_recurrence n k - baileyBorweinBradley_recurrence n k
 
-/-- A finite sum of consecutive differences reduces to the endpoint difference. -/
-private lemma range_sum_consecutive_difference (f : ℕ → ℝ) (N : ℕ) :
-    (∑ k ∈ range N, (f (k+1) - f k)) = f N - f 0 := by
-  induction N with
-  | zero => simp
-  | succ N hN => rw [sum_range_succ, hN]; ring
-
 /-- Sum the fourth zeta recurrence over a finite rectangle. -/
 private lemma zetaFour_rectangle (N : ℕ) :
     (∑ k ∈ range N, zetaFourF 0 k) =
@@ -819,25 +813,19 @@ private lemma zetaFour_rectangle (N : ℕ) :
   have hl :
       (∑ k ∈ range N, ∑ n ∈ range N, (zetaFourF (n+1) k - zetaFourF n k)) =
         ∑ k ∈ range N, (zetaFourF N k - zetaFourF 0 k) :=
-    sum_congr rfl fun k _ => range_sum_consecutive_difference (fun n => zetaFourF n k) N
+    sum_congr rfl fun k _ => sum_range_sub (fun n => zetaFourF n k) N
   have hr :
       (∑ n ∈ range N, ∑ k ∈ range N, (zetaFourG n (k+1) - zetaFourG n k)) =
         ∑ n ∈ range N, (zetaFourG n N - zetaFourG n 0) :=
-    sum_congr rfl fun n _ => range_sum_consecutive_difference (zetaFourG n) N
+    sum_congr rfl fun n _ => sum_range_sub (zetaFourG n) N
   rw [hl, hr, sum_sub_distrib, sum_sub_distrib] at H
   linarith
 
 /-- The product of two factorials is bounded by the factorial of the sum. -/
 private lemma factorial_mul_le_factorial_add (n k : ℕ) :
     (n ! : ℝ) * (k ! : ℝ) ≤ ((n+k)! : ℝ) := by
-  have he := Nat.choose_mul_factorial_mul_factorial (n := n+k) (k := n) (by omega)
-  rw [Nat.add_sub_cancel_left] at he
-  have hc : 1 ≤ (n+k).choose n := Nat.choose_pos (by omega)
-  exact_mod_cast (show n ! * k ! ≤ (n+k)! by
-    calc n ! * k ! = 1 * n ! * k ! := by simp
-      _ ≤ (n+k).choose n * n ! * k ! :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hc)
-      _ = (n+k)! := he)
+  exact_mod_cast Nat.le_of_dvd (Nat.factorial_pos _)
+    (Nat.factorial_mul_factorial_dvd_factorial_add n k)
 
 /-- The square of n factorial is bounded by the factorial of 2n. -/
 private lemma factorial_sq_le_factorial_two_mul (n : ℕ) :
@@ -915,15 +903,11 @@ private lemma exists_harmonicSquare_bound : ∃ C ≥ (1:ℝ), ∀ n, harmonicSq
   refine ⟨max 1 (∑' m : ℕ, 1 / ((m:ℝ)+1)^2), le_max_left _ _, fun n => ?_⟩
   exact (hs.sum_le_tsum (range n) (fun _ _ => by positivity)).trans (le_max_right _ _)
 
-/-- The absolute difference is at most the sum of absolute values. -/
-private lemma abs_sub_le_abs_add (a b : ℝ) : |a - b| ≤ |a| + |b| := by
-  simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
-
 /-- Control the harmonic factor of the Leshchiner summand. -/
 private lemma abs_leshchiner_factor_le {C : ℝ} (hH : ∀ n, harmonicSquare n ≤ C)
     (n k : ℕ) : |1 / ((n:ℝ)+k+1)^2 - harmonicSquare n| ≤ 1+C := by
   calc |1 / ((n:ℝ)+k+1)^2 - harmonicSquare n| ≤
-      |1 / ((n:ℝ)+k+1)^2| + |harmonicSquare n| := abs_sub_le_abs_add _ _
+      |1 / ((n:ℝ)+k+1)^2| + |harmonicSquare n| := abs_sub _ _
     _ ≤ 1+C := by
       rw [abs_of_nonneg (by positivity : 0 ≤ 1 / ((n:ℝ)+k+1)^2),
         abs_of_nonneg (harmonicSquare_nonneg n)]
@@ -935,9 +919,9 @@ private lemma abs_leshchiner_factor_le {C : ℝ} (hH : ∀ n, harmonicSquare n �
 private lemma abs_baileyBorweinBradley_factor_le {C : ℝ}
     (hH : ∀ n, harmonicSquare n ≤ C) (n k : ℕ) :
     |harmonicSquare (n+k+1) - 4*harmonicSquare n - harmonicSquare k| ≤ 6*C := by
-  have h := abs_sub_le_abs_add (harmonicSquare (n+k+1) - 4*harmonicSquare n)
+  have h := abs_sub (harmonicSquare (n+k+1) - 4*harmonicSquare n)
     (harmonicSquare k)
-  have h' := abs_sub_le_abs_add (harmonicSquare (n+k+1)) (4*harmonicSquare n)
+  have h' := abs_sub (harmonicSquare (n+k+1)) (4*harmonicSquare n)
   refine h.trans ((add_le_add h' (le_refl |harmonicSquare k|)).trans ?_)
   rw [abs_of_nonneg (harmonicSquare_nonneg (n+k+1)), abs_of_nonneg (harmonicSquare_nonneg k),
     abs_of_nonneg (mul_nonneg (by norm_num) (harmonicSquare_nonneg n))]
@@ -1041,12 +1025,6 @@ private lemma abs_baileyBorweinBradleyG_le {C : ℝ} (hC : 0 ≤ C)
       field_simp [ha.ne', hs.ne']
       ring
 
-/-- Summability of the shifted real p-series for p greater than one. -/
-private lemma summable_real_pSeries_succ {p : ℕ} (hp : 1 < p) :
-    Summable (fun n : ℕ => 1/((n:ℝ)+1)^p) := by
-  have h := (Real.summable_one_div_nat_pow (p := p)).mpr hp
-  exact (summable_nat_add_iff 1).mpr h |>.congr fun n => by simp
-
 /-- A reciprocal square bound forces the boundary sum to vanish in the limit. -/
 private lemma tendsto_zero_boundary_of_square_bound {f : ℕ → ℕ → ℝ} {M : ℝ}
     (hM : 0 ≤ M) (h : ∀ N k, |f N k| ≤ M / ((N:ℝ)+1)^2) :
@@ -1083,7 +1061,7 @@ private lemma tendsto_zero_zetaFour_row :
     |6*leshchinerF N k - baileyBorweinBradleyF N k| ≤
         6*|leshchinerF N k| + |baileyBorweinBradleyF N k| := by
       simpa only [abs_mul, abs_of_nonneg (by norm_num : 0 ≤ (6:ℝ))] using
-        abs_sub_le_abs_add (6*leshchinerF N k) (baileyBorweinBradleyF N k)
+        abs_sub (6*leshchinerF N k) (baileyBorweinBradleyF N k)
     _ ≤ 6*((1+C)/a^2)+(6*C)/a^2 := by
       exact add_le_add (mul_le_mul_of_nonneg_left ((abs_leshchinerF_le hC hH N k).trans
         (div_le_div_of_nonneg_left (by positivity) (by positivity) hs2)) (by norm_num))
@@ -1107,7 +1085,7 @@ private lemma tendsto_zero_baileyBorweinBradley_column {C : ℝ} (hC : 0 ≤ C)
     (hH : ∀ n, harmonicSquare n ≤ C) :
     Tendsto (fun N => ∑ n ∈ range N, baileyBorweinBradleyG n N) atTop (𝓝 0) := by
   let h (n : ℕ) := 1/((n:ℝ)+1)^2
-  have hh : Summable h := summable_real_pSeries_succ (p := 2) (by norm_num)
+  have hh : Summable h := Real.summable_one_div_nat_add_one_pow.mpr (by norm_num)
   let M := (18*C)*(∑' n, h n)
   have ht := (tendsto_one_div_add_atTop_nhds_zero_nat).const_mul M
   rw [mul_zero] at ht
@@ -1246,7 +1224,7 @@ private lemma sum_range_two_mul_pair (f : ℕ → ℝ) (N : ℕ) :
 
 /-- Summability of the reciprocal binomial fourth power series. -/
 private lemma summable_binomialFourthTerm : Summable binomialFourthTerm := by
-  have ha := summable_real_pSeries_succ (p := 4) (by norm_num)
+  have ha := Real.summable_one_div_nat_add_one_pow (p := 4) |>.mpr (by norm_num)
   refine Summable.of_norm_bounded ha fun n => ?_
   have hc : (1 : ℝ) ≤ ((2*n+2).choose (n+1) : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega)
@@ -1259,7 +1237,7 @@ private lemma tendsto_zetaFour_initial_row :
       (𝓝 ((17/4)*(∑' n : ℕ, 1/((n:ℝ)+1)^4))) := by
   let a (n : ℕ) : ℝ := 1/((n:ℝ)+1)^4
   let K := ∑' n, a n
-  have ha : Summable a := summable_real_pSeries_succ (by norm_num)
+  have ha : Summable a := Real.summable_one_div_nat_add_one_pow.mpr (by norm_num)
   have hindex : Tendsto (fun N : ℕ => 2*N) atTop atTop := by
     exact tendsto_atTop_mono (fun N => show N ≤ 2*N by omega) tendsto_id
   have hpair := ha.hasSum.tendsto_sum_nat.comp hindex

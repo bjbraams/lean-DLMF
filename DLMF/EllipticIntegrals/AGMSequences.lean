@@ -18,7 +18,7 @@ import DLMF.EllipticIntegrals.SymmetricConnection
 import DLMF.EllipticIntegrals.SymmetricRelations.LegendreAndBulirsch
 import DLMF.EllipticIntegrals.Connection.CompleteIntegrals
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.EllipticIntegrals.LegendreSymmetricForms
 import DLMF.Elliptic.AGM
 import DLMF.EllipticIntegrals.Basic.SymmetricProperties

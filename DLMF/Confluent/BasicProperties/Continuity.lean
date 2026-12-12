@@ -633,7 +633,7 @@ theorem kummerU_neg_nat (m : ℕ) (b z : ℂ) (hb : ∀ k : ℕ, b ≠ -k) :
   rw [kummerU_neg_nat_sum, neg_nat_sum_eq m hb]
 
 /-- Kummer's transformation at `b = a + n + 1`. -/
-lemma kummerU_shift_nat_aux (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
+lemma kummerU_shift_nat_kummer_transform (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane) :
     kummerU a (a + n + 1) z = z ^ (-a - n) * kummerU (-(n : ℂ)) (1 - a - n) z := by
   rw [kummerU_kummer_transform_all a _ (slitPlane_ne_zero hz)]
   congr 2 <;> ring
@@ -645,7 +645,7 @@ theorem kummerU_shift_nat (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlane)
     kummerU a (a + n + 1) z =
       (-1 : ℂ) ^ n * pochhammer (1 - a - n) n / z ^ (a + n) *
         kummerM (-(n : ℂ)) (1 - a - n) z := by
-  rw [kummerU_shift_nat_aux a n hz, kummerU_neg_nat n _ z ha,
+  rw [kummerU_shift_nat_kummer_transform a n hz, kummerU_neg_nat n _ z ha,
     show -a - (n : ℂ) = -(a + n) by ring, cpow_neg]
   ring
 
@@ -657,7 +657,8 @@ theorem kummerU_shift_nat_sum (a : ℂ) (n : ℕ) {z : ℂ} (hz : z ∈ slitPlan
       z ^ (-a) * ∑ s ∈ Finset.range (n + 1),
         (n.choose s : ℂ) * pochhammer a s * z ^ (-(s : ℂ)) := by
   have hz0 := slitPlane_ne_zero hz
-  rw [kummerU_shift_nat_aux a n hz, kummerU_neg_nat_sum, Finset.mul_sum, Finset.mul_sum,
+  rw [kummerU_shift_nat_kummer_transform a n hz, kummerU_neg_nat_sum, Finset.mul_sum,
+      Finset.mul_sum,
     Finset.mul_sum]
   rw [← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun s hs => ?_

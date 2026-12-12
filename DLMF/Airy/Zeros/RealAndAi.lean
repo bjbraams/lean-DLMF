@@ -422,8 +422,7 @@ theorem airyAiDeriv_real_zeros_negative {x : ℝ} (hx : DLMF.Airy.Real.airyAiDer
     linarith
   have hAi : MonotoneOn DLMF.Airy.Real.airyAi (Ici x) := by
     refine monotoneOn_of_deriv_nonneg (convex_Ici x)
-      (continuous_iff_continuousAt.mpr fun t =>
-        (DLMF.Airy.Real.hasDerivAt_airyAi t).continuousAt).continuousOn
+      DLMF.Airy.Real.continuous_airyAi.continuousOn
       (fun t _ => (DLMF.Airy.Real.hasDerivAt_airyAi t).differentiableAt.differentiableWithinAt)
       fun t ht => ?_
     rw [interior_Ici, mem_Ioi] at ht
@@ -619,7 +618,7 @@ theorem NonrealZeros.tendsto_norm (z0 : ℂ) :
 /-- The horizontal ray `z₀ + T`, `T → +∞`, eventually lies in the sector `|arg z| ≤ π/2`
 and tends to infinity there. -/
 theorem NonrealZeros.tendsto_sector (z0 : ℂ) :
-    Tendsto (fun T : ℝ => z0 + T) atTop (airySector (π / 2)) := by
+    Tendsto (fun T : ℝ => z0 + T) atTop (DLMF.Core.sector (π / 2)) := by
   refine tendsto_inf.mpr ⟨tendsto_comap_iff.mpr (NonrealZeros.tendsto_norm z0), ?_⟩
   refine tendsto_principal.mpr ?_
   filter_upwards [eventually_gt_atTop (-z0.re)] with T hT

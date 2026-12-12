@@ -19,8 +19,8 @@ Tricomi's functions.
   `ρ^{ℓ+1} e^{-iρ} M(ℓ+1-iη, 2ℓ+2, 2iρ)`, entire in `ρ`, and its derivative.
 * `coulombC`: the normalizing constant `C_ℓ(η)` (DLMF 33.2.5).
 * `coulombF`: the regular Coulomb function `F_ℓ(η,ρ)` (DLMF 33.2.4).
-* `coulombSigma`, `coulombTheta`: the phase shift `σ_ℓ(η)`, on the principal branch of the
-  phase, and the phase `θ_ℓ(η,ρ)` (DLMF 33.2.9–33.2.10).
+* `coulombSigma`, `coulombTheta`: the principal argument of `Γ(ℓ+1+iη)`, a variant of the
+  phase shift `σ_ℓ(η)` of DLMF 33.2.10, and the phase `θ_ℓ(η,ρ)` (DLMF 33.2.9).
 * `coulombHPlus`, `coulombHMinus`: the irregular functions `H^±_ℓ(η,ρ)` (DLMF 33.2.8).
 * `coulombAPlus`: the constant in `H^+_ℓ = A^+ ρ^{ℓ+1} e^{iρ} U(ℓ+1+iη, 2ℓ+2, -2iρ)`.
 * `coulombG`: the irregular function `G_ℓ(η,ρ) = Re H^+_ℓ(η,ρ)` (DLMF 33.2.11).
@@ -28,10 +28,9 @@ Tricomi's functions.
 
 ## Implementation notes
 
-The functions of DLMF §33.2 keep the namespace `DLMF.Confluent`, where their properties are
-developed (`DLMF.Coulomb.KummerRepresentation`, `DLMF.Coulomb.HankelAsymptotics`,
-`DLMF.Coulomb.Irregular`); other Chapter 33 definitions are in the namespace
-`DLMF.Coulomb`.
+The phase shift with the continuous branch of DLMF 33.2.10 is `DLMF.Coulomb.phaseShift`
+(`DLMF.Coulomb.Basic.AuxiliaryData`); `coulombSigma` is its principal-argument variant, and
+both give the same `e^{iσ_ℓ(η)}`.
 -/
 
 public section
@@ -41,7 +40,9 @@ open scoped Real Nat
 
 noncomputable section
 
-namespace DLMF.Confluent
+namespace DLMF.Coulomb
+
+open DLMF.Confluent
 
 /-- The unnormalized regular Coulomb wave function
 `ρ^{ℓ+1} e^{-iρ} M(ℓ + 1 - iη, 2ℓ + 2, 2iρ)` (DLMF 33.2.4 without `C_ℓ(η)`), entire in `ρ`. -/
@@ -93,9 +94,11 @@ def coulombF (ℓ : ℕ) (η ρ : ℝ) : ℝ :=
 theorem coulombF_def (ℓ : ℕ) (η ρ : ℝ) :
     coulombF ℓ η ρ = (coulombC ℓ η * coulombWave ℓ η ρ).re := rfl
 
-/-- The Coulomb phase shift `σ_ℓ(η) = ph Γ(ℓ+1+iη)` (DLMF 33.2.10), principal branch. -/
-@[expose,
-  dlmf 33.2.E10]
+/-- The principal argument `arg Γ(ℓ+1+iη) ∈ (-π, π]`, the principal-argument variant of the
+Coulomb phase shift `σ_ℓ(η) = ph Γ(ℓ+1+iη)` of DLMF 33.2.10. It differs from DLMF's continuous
+branch `DLMF.Coulomb.phaseShift` by a multiple of `2π`, so `e^{iσ_ℓ(η)}`, `H^±_ℓ`, `F_ℓ` and
+`G_ℓ` do not depend on the choice. -/
+@[expose]
 def coulombSigma (ℓ : ℕ) (η : ℝ) : ℝ := arg (Gamma (ℓ + 1 + I * η))
 
 /-- The defining formula of `coulombSigma`. -/
@@ -155,10 +158,6 @@ def coulombG (ℓ : ℕ) (η ρ : ℝ) : ℝ := (coulombHPlus ℓ η ρ).re
 /-- The defining formula of `coulombG`. -/
 theorem coulombG_def (ℓ : ℕ) (η ρ : ℝ) :
     coulombG ℓ η ρ = (coulombHPlus ℓ η ρ).re := rfl
-
-end DLMF.Confluent
-
-namespace DLMF.Coulomb
 
 /-- The outer turning point `ρ_tp(η,ℓ) = η + (η² + ℓ(ℓ+1))^{1/2}` of the Coulomb wave equation
 (DLMF 33.2.2). -/

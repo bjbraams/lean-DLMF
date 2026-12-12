@@ -70,8 +70,8 @@ theorem generalizedHypergeometricLower_eq_of_mem_cutPlane
   have hNear : G =ᶠ[𝓝 0] F := by
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) zero_lt_one] with w hw
     have hnorm : ‖w‖ < 1 := mem_ball_zero_iff.mp hw
-    have h1 := generalizedHypergeometric_hasSum_disk h hb hnorm
-    have h2 := Complex.hasSum_conj'.mpr (generalizedHypergeometric_hasSum_disk hcount
+    have h1 := hasSum_generalizedHypergeometric_of_norm_lt_one h hb hnorm
+    have h2 := Complex.hasSum_conj'.mpr (hasSum_generalizedHypergeometric_of_norm_lt_one hcount
       hb.map_conj (show ‖conj w‖ < 1 by simpa only [norm_conj] using hnorm))
     have H : HasSum (fun k : ℕ => generalizedHypergeometricCoeff a b k * w ^ k) (G w) :=
       h2.congr_fun (fun k => by simp only [map_mul, map_pow, conj_conj,

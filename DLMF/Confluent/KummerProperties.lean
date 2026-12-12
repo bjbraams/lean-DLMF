@@ -76,8 +76,8 @@ theorem one_le_re_kummerM_of_nonneg {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (h
       ← ofReal_div, ← ofReal_pow]
   simp only [ht] at hr
   have hnonneg : ∀ n, 0 ≤ t n := fun n => mul_nonneg
-    (div_nonneg (pochhammer_eval_nonneg ha n)
-      (mul_nonneg (pochhammer_eval_nonneg hb.le n) (Nat.cast_nonneg _)))
+    (div_nonneg (ascPochhammer_eval_nonneg ha n)
+      (mul_nonneg (ascPochhammer_eval_nonneg hb.le n) (Nat.cast_nonneg _)))
     (pow_nonneg hx n)
   have hle := hr.summable.sum_le_tsum ({0} : Finset ℕ) (fun n _ => hnonneg n)
   have h0 : t 0 = 1 := by simp [t]

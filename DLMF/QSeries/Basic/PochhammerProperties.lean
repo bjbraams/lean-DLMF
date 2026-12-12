@@ -7,6 +7,7 @@ module
 
 public import DLMF.QSeries.Basic.Pochhammer
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
+public import TauCeti.Analysis.Normed.Ring.Basic
 
 /-!
 # Basic properties of the `q`-Pochhammer symbols and of `q`-gamma
@@ -90,29 +91,32 @@ theorem qPochhammer_zero_param (q : ℂ) (n : ℕ) : qPochhammer 0 q n = 1 := by
   | zero => rfl
   | succ n ih => simp [qPochhammer_succ, ih]
 
+/-- For `|q| < 1` the perturbations `w qⁿ` of the factors of `(w;q)_∞` are absolutely
+summable. -/
+theorem summable_norm_mul_pow (w : ℂ) {q : ℂ} (hq : ‖q‖ < 1) :
+    Summable fun n : ℕ => ‖w * q ^ n‖ := by
+  simpa only [norm_mul, norm_pow] using
+    (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left ‖w‖
+
+/-- For `|q| < 1` the product `∏ (1 - w qⁿ)` is multipliable. -/
+theorem multipliable_one_sub_mul_pow {w q : ℂ} (hq : ‖q‖ < 1) :
+    Multipliable fun n : ℕ => (1 - w * q ^ n) :=
+  multipliable_one_sub_of_summable (summable_norm_mul_pow w hq)
+
 /-- The infinite product is nonzero inside the unit disk if none of its factors vanish. -/
 theorem qPochhammerInf_ne_zero {a q : ℂ} (hq : ‖q‖ < 1)
     (ha : ∀ n : ℕ, 1 - a * q ^ n ≠ 0) : qPochhammerInf a q ≠ 0 := by
-  -- Already follows from Mathlib's `tprod_one_add_ne_zero_of_summable`.
-  have hs : Summable (fun n : ℕ => ‖-(a * q ^ n)‖) := by
-    simpa only [norm_neg, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left ‖a‖
   simpa only [qPochhammerInf, sub_eq_add_neg] using
-    tprod_one_add_ne_zero_of_summable
-      (f := fun n : ℕ => -(a * q ^ n)) (by simpa only [← sub_eq_add_neg] using ha) hs
+    tprod_one_add_ne_zero_of_summable (f := fun n : ℕ => -(a * q ^ n))
+      (by simpa only [← sub_eq_add_neg] using ha)
+      (by simpa only [norm_neg] using summable_norm_mul_pow a hq)
 
 /-- Splitting off the first factor of `(a;q)_∞`, for `|q| < 1`. -/
 theorem qPochhammerInf_shift {a q : ℂ} (hq : ‖q‖ < 1) :
     qPochhammerInf a q = (1 - a) * qPochhammerInf (a * q) q := by
-  -- This is Mathlib's `tprod_eq_zero_mul'` for a geometric perturbation of one.
-  have hs : Multipliable (fun n : ℕ => 1 - (a * q) * q ^ n) := by
-    simpa only [sub_eq_add_neg] using
-      multipliable_one_add_of_summable (f := fun n : ℕ => -((a * q) * q ^ n))
-        (by simpa only [norm_neg, norm_mul, norm_pow] using
-          (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left ‖a * q‖)
   simpa only [qPochhammerInf, pow_zero, mul_one, pow_succ', mul_assoc] using
     (tprod_eq_zero_mul' (f := fun n : ℕ => 1 - a * q ^ n)
-      (by simpa only [pow_succ', mul_assoc] using hs))
+      (by simpa only [pow_succ', mul_assoc] using multipliable_one_sub_mul_pow (w := a * q) hq))
 
 /-- `∫_0^1 1\,d_q t = 1` for `|q| < 1`. -/
 theorem jacksonIntegral_one {q : ℂ} (hq : ‖q‖ < 1) :
@@ -138,32 +142,24 @@ theorem qPochhammerInf_mul_qPochhammer {a q : ℂ} (hq : ‖q‖ < 1) (n : ℕ) 
     congr 1
     ring_nf
 
-/-- For `|q| < 1`, `(q;q)_n ≠ 0`. -/
-theorem qPochhammer_self_ne_zero {q : ℂ} (hq : ‖q‖ < 1) (n : ℕ) :
-    qPochhammer q q n ≠ 0 := by
-  have ha : ∀ k : ℕ, 1 - q * q ^ k ≠ 0 := by
-    intro k h
-    have hn : ‖q ^ (k + 1)‖ < 1 := by
-      rw [norm_pow]
-      exact pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero k)
-    have hq1 : (1 : ℂ) = q * q ^ k := sub_eq_zero.mp h
-    have : ‖q ^ (k + 1)‖ = 1 := by
-      rw [pow_succ', ← hq1, norm_one]
-    exact (lt_irrefl (1 : ℝ)) (this ▸ hn)
-  have hinf := qPochhammerInf_ne_zero (a := q) hq ha
-  rw [qPochhammerInf_mul_qPochhammer hq n] at hinf
-  exact left_ne_zero_of_mul hinf
+/-- `1 - w ≠ 0` when `|w| < 1`. -/
+theorem one_sub_ne_zero_of_norm_lt_one {w : ℂ} (hw : ‖w‖ < 1) : 1 - w ≠ 0 := by
+  intro h
+  have : ‖w‖ = 1 := by rw [← sub_eq_zero.mp h, norm_one]
+  linarith
 
 /-- For `|q| < 1`, `1 - q^{n+1} ≠ 0`. -/
 theorem qPochhammerInf_pow_succ_ne_zero {q : ℂ} (hq : ‖q‖ < 1) (n : ℕ) :
-    1 - q ^ (n + 1) ≠ 0 := by
-  intro h
-  have hn : ‖q ^ (n + 1)‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero n)
-  have : ‖q ^ (n + 1)‖ = 1 := by
-    rw [← sub_eq_zero.mp h, norm_one]
-  exact (lt_irrefl (1 : ℝ)) (this ▸ hn)
+    1 - q ^ (n + 1) ≠ 0 :=
+  one_sub_ne_zero_of_norm_lt_one (TauCeti.norm_pow_lt_one hq n.succ_ne_zero)
+
+/-- For `|q| < 1`, `(q;q)_n ≠ 0`. -/
+theorem qPochhammer_self_ne_zero {q : ℂ} (hq : ‖q‖ < 1) (n : ℕ) :
+    qPochhammer q q n ≠ 0 := by
+  have hinf := qPochhammerInf_ne_zero (a := q) hq fun k => by
+    simpa only [pow_succ'] using qPochhammerInf_pow_succ_ne_zero hq k
+  rw [qPochhammerInf_mul_qPochhammer hq n] at hinf
+  exact left_ne_zero_of_mul hinf
 
 /-- Helper lemma for the `q`-binomial theorem. -/
 theorem q_binomial_coeff_succ (a q : ℂ) (n : ℕ)
@@ -183,31 +179,15 @@ theorem norm_mul_pow_lt_one {w q : ℂ} (hw : ‖w‖ < 1) (hq : ‖q‖ < 1) (n
   exact (mul_le_of_le_one_right (norm_nonneg w)
     (pow_le_one₀ (norm_nonneg q) hq.le)).trans_lt hw
 
-/-- `|qᵏ| < 1` when `|q| < 1` and `k ≠ 0`. -/
-theorem norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
-  rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq hk
-
-/-- `1 - w ≠ 0` when `|w| < 1`. -/
-theorem one_sub_ne_zero_of_norm_lt_one {w : ℂ} (hw : ‖w‖ < 1) : 1 - w ≠ 0 := by
-  intro h
-  have : ‖w‖ = 1 := by rw [← sub_eq_zero.mp h, norm_one]
-  linarith
+/-- `1 - w qⁿ ≠ 0` when `|w| < 1` and `|q| < 1`. -/
+theorem one_sub_mul_pow_ne_zero_of_norm {w q : ℂ} (hw : ‖w‖ < 1) (hq : ‖q‖ < 1)
+    (n : ℕ) : 1 - w * q ^ n ≠ 0 :=
+  one_sub_ne_zero_of_norm_lt_one (norm_mul_pow_lt_one hw hq n)
 
 /-- `(w;q)_∞ ≠ 0` when `|w| < 1` and `|q| < 1`. -/
 theorem qPochhammerInf_ne_zero_of_norm_lt_one {w q : ℂ} (hw : ‖w‖ < 1) (hq : ‖q‖ < 1) :
     qPochhammerInf w q ≠ 0 :=
-  qPochhammerInf_ne_zero hq fun n h =>
-    (lt_irrefl (1 : ℝ)) <|
-      (show ‖w * q ^ n‖ = 1 by rw [← sub_eq_zero.mp h, norm_one]) ▸
-        norm_mul_pow_lt_one hw hq n
-
-/-- For `|q| < 1` the product `∏ (1 - w qⁿ)` is multipliable. -/
-theorem multipliable_one_sub_mul_pow {w q : ℂ} (hq : ‖q‖ < 1) :
-    Multipliable fun n : ℕ => (1 - w * q ^ n) := by
-  simpa only [sub_eq_add_neg] using
-    multipliable_one_add_of_summable (f := fun n : ℕ => -(w * q ^ n))
-      (by simpa only [norm_neg, norm_mul, norm_pow] using
-        (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_left ‖w‖)
+  qPochhammerInf_ne_zero hq (one_sub_mul_pow_ne_zero_of_norm hw hq)
 
 /-- For `|q| < 1`, `(w;q)_n → (w;q)_∞` as `n → ∞`. -/
 @[dlmf 17.2.iii "exact: finite shifted factorials tend to the infinite product, |q|<1"]
@@ -215,14 +195,6 @@ theorem tendsto_qPochhammer {w q : ℂ} (hq : ‖q‖ < 1) :
     Tendsto (fun n : ℕ => qPochhammer w q n) atTop (𝓝 (qPochhammerInf w q)) := by
   simpa only [qPochhammer_eq_prod, qPochhammerInf] using
     (multipliable_one_sub_mul_pow (w := w) hq).tendsto_prod_tprod_nat
-
-/-- `1 - w qⁿ ≠ 0` when `|w| < 1` and `|q| < 1`. -/
-theorem one_sub_mul_pow_ne_zero_of_norm {w q : ℂ} (hw : ‖w‖ < 1) (hq : ‖q‖ < 1)
-    (n : ℕ) : 1 - w * q ^ n ≠ 0 := by
-  intro h
-  exact (lt_irrefl (1 : ℝ)) <|
-    (show ‖w * q ^ n‖ = 1 by rw [← sub_eq_zero.mp h, norm_one]) ▸
-      norm_mul_pow_lt_one hw hq n
 
 /-- If no factor `1 - w qⁿ` vanishes, then `(w;q)_n ≠ 0`. -/
 theorem qPochhammer_ne_zero_of_factors {w q : ℂ} (hq : ‖q‖ < 1)

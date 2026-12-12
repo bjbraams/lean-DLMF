@@ -147,7 +147,7 @@ theorem toLp_mem_sphere {n : ℕ} {v : Fin n → ℝ} (hv : ∑ i, v i ^ 2 = 1) 
 `λ = (n-2)/2`, `p = C_k^{(λ)}` on the real line and `A = |S^{n-1}|`:
 `∫ p(ξ·y) S(y) dσ(y) = (A/ν) S(ξ)` and `∫ p(ξ·y)² dσ(y) = (A/ν) p(1)`. -/
 theorem addition_inputs {n : ℕ} (hn : 3 ≤ n) (k : ℕ) (ξ : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
-    (∀ S : MvPolynomial (Fin n) ℝ, IsHarmonicHomogeneous k S →
+    (∀ S : MvPolynomial (Fin n) ℝ, S ∈ harmonicSubmodule _ ℝ k →
       ∫ y : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
         (ultrasphericalPolynomial (((n : ℂ) - 2) / 2) k (∑ i, ξ.val i * y.val i : ℝ)).re *
           eval (fun i => y.val i) S ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere =
@@ -202,7 +202,7 @@ theorem addition_inputs {n : ℕ} (hn : 3 ≤ n) (k : ℕ) (ξ : sphere (0 : Euc
     rw [hfh]
   · have hfh := funk_hecke_dimension hn 0 (f := fun s => ultrasphericalPolynomial lam k s *
       ultrasphericalPolynomial lam k s) (hpc.mul hpc).continuousOn (C 1)
-      (isHarmonicHomogeneous_C n 1) ξ
+      (C_mem_harmonicSubmodule_zero n 1) ξ
     simp only [eval_C, Complex.ofReal_one, mul_one, ultrasphericalPolynomial_zero] at hfh
     rw [horth] at hfh
     have hK0 : 2 * (Real.pi : ℂ) ^ (((n : ℂ) - 1) / 2) / Complex.Gamma (((n : ℂ) - 1) / 2) =
@@ -223,7 +223,7 @@ theorem addition_inputs {n : ℕ} (hn : 3 ≤ n) (k : ℕ) (ξ : sphere (0 : Euc
 integral over `ξ` vanishes by the dimension formula. -/
 theorem addition_sphere {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     (S : Fin (harmonicHomogeneousDim n k) → MvPolynomial (Fin n) ℝ)
-    (hS : ∀ m, IsHarmonicHomogeneous k (S m))
+    (hS : ∀ m, S m ∈ harmonicSubmodule _ ℝ k)
     (horth : ∀ i j, sphericalHarmonicInner (S i) (S j) = if i = j then 1 else 0)
     (ξ η : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
     (k + ((n : ℝ) - 2) / 2) / (((n : ℝ) - 2) / 2) /
@@ -255,7 +255,7 @@ theorem addition_sphere {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     exact Complex.continuous_re.comp (by
       rw [this]; exact (Polynomial.continuous _).comp continuous_ofReal)
   have ha_cont : ∀ m, Continuous (a m) := fun m =>
-    (zonal_contDiff (S m)).continuous.comp continuous_subtype_val
+    (MvPolynomial.contDiff_eval_euclidean (S m)).continuous.comp continuous_subtype_val
   have ht_cont : ∀ ξ, Continuous (t ξ) := fun ξ => by simp only [ht]; fun_prop
   have hcinv : c * (A / ν) = 1 := by rw [hc]; field_simp
   have hN : (harmonicHomogeneousDim n k : ℝ) = ν * p 1 := by
@@ -362,7 +362,7 @@ three. Andrews–Askey–Roy, *Special Functions*, Theorem 9.6.3, p. 456.
 The coefficient uses unnormalized surface area. -/
 theorem spherical_addition_dimension {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
     (S : Fin (harmonicHomogeneousDim n k) → MvPolynomial (Fin n) ℝ)
-    (hS : ∀ j, IsHarmonicHomogeneous k (S j))
+    (hS : ∀ j, S j ∈ harmonicSubmodule _ ℝ k)
     (horth : ∀ i j, sphericalHarmonicInner (S i) (S j) = if i = j then 1 else 0)
     (x y : Fin n → ℝ) (hx : ∑ i, x i ^ 2 = 1) (hy : ∑ i, y i ^ 2 = 1) :
     (∑ j, (eval x (S j) : ℂ) * (eval y (S j) : ℂ)) =

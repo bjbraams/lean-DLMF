@@ -41,10 +41,13 @@ The hypergeometric representations of the Ferrers and associated Legendre functi
 
 ## Main results
 
-* `ferrersP_integer_hypergeometric_4`, `ferrersP_integer_hypergeometric_5`,
-  `associatedP_integer_hypergeometric_8`: integer-order forms (DLMF 14.3.4, 14.3.5, 14.3.8).
-* `associated_hypergeometric_9`, `associated_hypergeometric_15`, `associated_hypergeometric_16`,
-  `associated_hypergeometric_18`, `associated_hypergeometric_20`: DLMF 14.3.9, 14.3.15, 14.3.16,
+* `ferrersP_nat_order_eq_hypergeometric_shifted`, `ferrersP_nat_order_eq_hypergeometric_ratio`,
+  `associatedP_nat_order_eq_hypergeometric_shifted`: integer-order forms (DLMF 14.3.4, 14.3.5,
+  14.3.8).
+* `associatedP_neg_order_eq_hypergeometric`, `associatedP_neg_order_eq_hypergeometric_shifted`,
+  `cos_mul_associatedP_neg_order_eq_hypergeometric_inv_sq`,
+  `associatedP_neg_order_eq_hypergeometric_one_sub_inv_sq`, `two_sin_mul_olverQ_eq_sub_div_gamma`:
+  DLMF 14.3.9, 14.3.15, 14.3.16,
   14.3.18, 14.3.20.
 * `olverQ_linear_hypergeometric`: the limit form of DLMF 14.3.19 (the boundary-value form of
   DLMF 14.3.17 is `associatedP_square_hypergeometric` in
@@ -53,7 +56,8 @@ The hypergeometric representations of the Ferrers and associated Legendre functi
 ## Implementation notes
 
 `legendreGaussF` is the analytic continuation on the cut plane, not the totalized power series
-outside its disk of convergence. With Lean's principal branches, `associated_hypergeometric_9`
+outside its disk of convergence. With Lean's principal branches,
+`associatedP_neg_order_eq_hypergeometric`
 holds for all `z`, extending DLMF 14.3.9 beyond `z ∉ (-∞, 1]`. DLMF 14.3.17 is stated as a
 boundary-value limit onto the cut of the hypergeometric function, and DLMF 14.3.19 as a limit
 in the degree that covers the removable singularities of the gamma prefactor.
@@ -85,7 +89,8 @@ theorem legendreGaussF_normalization {a b c z : ℂ} (hc : ∀ n : ℕ, c ≠ -n
 
 /-- Pochhammer products supply the limiting gamma quotient at exceptional degrees. -/
 @[dlmf 14.3.E4]
-theorem ferrersP_integer_hypergeometric_4 (ν : ℂ) (m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersP_nat_order_eq_hypergeometric_shifted (ν : ℂ) (m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1)
+    :
     ferrersP ν m x=(-1)^m*pochhammer (ν-m+1)
         (2*m)/2^m*(1-x^2:ℂ)^((m:ℂ)/2)*regularizedGaussHypergeometric (ν+m+1)
         (m-ν) (m+1) ((1-x)/2) := by
@@ -105,7 +110,7 @@ theorem ferrersP_integer_hypergeometric_4 (ν : ℂ) (m : ℕ) {x : ℝ} (hx : x
 
 /-- Pochhammer products supply the limiting gamma quotient at exceptional degrees. -/
 @[dlmf 14.3.E5]
-theorem ferrersP_integer_hypergeometric_5 (ν : ℂ) (m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
+theorem ferrersP_nat_order_eq_hypergeometric_ratio (ν : ℂ) (m : ℕ) {x : ℝ} (hx : x ∈ Ioo (-1:ℝ) 1) :
     ferrersP ν m x=(-1)^m*pochhammer (ν-m+1)
         (2*m)*((1-x)/(1+x):ℂ)^((m:ℂ)/2)*regularizedGaussHypergeometric (ν+1) (-ν)
         (m+1) ((1-x)/2) := by
@@ -123,7 +128,8 @@ theorem ferrersP_integer_hypergeometric_5 (ν : ℂ) (m : ℕ) {x : ℝ} (hx : x
 
 /-- Pochhammer products supply the limiting gamma quotient at exceptional degrees. -/
 @[dlmf 14.3.E8]
-theorem associatedP_integer_hypergeometric_8 (ν : ℂ) (m : ℕ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem associatedP_nat_order_eq_hypergeometric_shifted (ν : ℂ) (m : ℕ) {z : ℂ} (hz : z-1 ∈
+    slitPlane) :
     associatedP ν m z=pochhammer (ν-m+1) (2*m)/2^m*legendreBranchPower m
         z*regularizedGaussHypergeometric (ν+m+1)
         (m-ν) (m+1) ((1-z)/2) := by
@@ -144,7 +150,7 @@ theorem associatedP_integer_hypergeometric_8 (ν : ℂ) (m : ℕ) {z : ℂ} (hz 
 branches. DLMF assumes `z ∉ (-∞, 1]`; with Lean's principal branches the identity holds for all
 `z`, which extends DLMF via Lean's conventions. -/
 @[dlmf 14.3.E9]
-theorem associated_hypergeometric_9 (ν μ : ℂ) {z : ℂ} :
+theorem associatedP_neg_order_eq_hypergeometric (ν μ : ℂ) {z : ℂ} :
     associatedP ν (-μ) z=exp (μ/2*(log (z-1)-log (z+1)))*regularizedGaussHypergeometric
         (ν+1) (-ν) (μ+1)
         ((1-z)/2) := by
@@ -155,7 +161,7 @@ theorem associated_hypergeometric_9 (ν μ : ℂ) {z : ℂ} :
 /-- DLMF 14.3.15: for `z ∉ (-∞, 1]`, `P^{-μ}_ν(z) = 2^{-μ} (z²-1)^{μ/2} 𝐅(μ-ν, ν+μ+1; μ+1;
 (1-z)/2)`. -/
 @[dlmf 14.3.E15]
-theorem associated_hypergeometric_15 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem associatedP_neg_order_eq_hypergeometric_shifted (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     associatedP ν (-μ) z=2^(-μ)*legendreBranchPower μ z*regularizedGaussHypergeometric
         (μ-ν) (ν+μ+1) (μ+1)
         ((1-z)/2) := by
@@ -165,7 +171,8 @@ theorem associated_hypergeometric_15 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
 (z²-1)^{μ/2}/Γ(ν+μ+1) 𝐅((μ-ν)/2, (μ-ν+1)/2; 1/2-ν; 1/z²) - π^{1/2} (z²-1)^{μ/2}/(2^{ν+1} Γ(μ-ν)
 z^{ν+μ+1}) 𝐅((ν+μ+2)/2, (ν+μ+1)/2; ν+3/2; 1/z²)`. -/
 @[dlmf 14.3.E16]
-theorem associated_hypergeometric_16 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem cos_mul_associatedP_neg_order_eq_hypergeometric_inv_sq (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈
+    slitPlane) :
     cos (ν*π)*associatedP ν (-μ) z=2^ν*Real.sqrt π*z^(ν-μ)*legendreBranchPower μ z/Gamma
         (ν+μ+1)*regularizedGaussHypergeometric ((μ-ν)/2) ((μ-ν+1)/2) (1/2-ν) (1/z^2)-Real.sqrt
         π*legendreBranchPower μ
@@ -316,7 +323,8 @@ theorem associated_hypergeometric_16 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
 /-- DLMF 14.3.18: for `Re z > 0` off the cut, `P^{-μ}_ν(z) = 2^{-μ} z^{ν-μ} (z²-1)^{μ/2} 𝐅((μ-ν)/2,
 (μ-ν+1)/2; μ+1; 1-1/z²)`. -/
 @[dlmf 14.3.E18]
-theorem associated_hypergeometric_18 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) (hre : 0 < z.re) :
+theorem associatedP_neg_order_eq_hypergeometric_one_sub_inv_sq (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈
+    slitPlane) (hre : 0 < z.re) :
     associatedP ν (-μ) z=2^(-μ)*z^(ν-μ)*legendreBranchPower μ
         z*regularizedGaussHypergeometric ((μ-ν)/2)
         ((μ-ν+1)/2) (μ+1) (1-1/z^2) := by
@@ -325,7 +333,7 @@ theorem associated_hypergeometric_18 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitP
 /-- DLMF 14.3.20: for `z ∉ (-∞, 1]`, `(2 sin(μπ)/π) 𝑸^μ_ν(z) = P^μ_ν(z)/Γ(ν+μ+1) -
 P^{-μ}_ν(z)/Γ(ν-μ+1)`. -/
 @[dlmf 14.3.E20]
-theorem associated_hypergeometric_20 (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
+theorem two_sin_mul_olverQ_eq_sub_div_gamma (ν μ : ℂ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     2*sin (μ*π)/π*olverQ ν μ z=associatedP ν μ z/Gamma (ν+μ+1)-associatedP ν (-μ)
         z/Gamma (ν-μ+1) := by
   exact olverQ_connection ν μ hz

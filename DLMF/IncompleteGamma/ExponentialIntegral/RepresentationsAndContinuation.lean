@@ -286,10 +286,10 @@ theorem GeneralizedExpIntegral.sum_choose_harmonic (n : ℕ) :
 theorem GeneralizedExpIntegral.hasSum_E1_add_log {z : ℂ} (hz : z ≠ 0) :
     HasSum (fun k : ℕ => if k = 0 then -(Real.eulerMascheroniConstant : ℂ)
       else -(-z)^k/((k.factorial : ℂ)*k)) (expIntegralE 1 z + log z) := by
-  have h := hasSum_Ein_complex z
+  have h := hasSum_expIntegralEin z
   rw [← hasSum_nat_add_iff' 1]
   simp only [Finset.range_one, Finset.sum_singleton, ↓reduceIte, Nat.add_one_ne_zero]
-  rw [expIntE1_eq_Ein_complex hz]
+  rw [expIntegralE_one_eq_expIntegralEin_sub_log hz]
   convert h using 1
   · funext k; push_cast; rw [neg_pow z, pow_succ (-1:ℂ)]; ring
   · ring
@@ -453,7 +453,7 @@ theorem expIntegralE_series_integer_limits {n : ℕ} (hn : 1 ≤ n) {z : ℂ} (h
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n-1, by omega⟩
   have hcont : Continuous fun p : ℂ => expIntegralE p z :=
     ((continuous_const_cpow' hz).comp (continuous_id.sub continuous_const)).mul
-      ((upperIncompleteGamma_parameter_entire hz).continuous.comp
+      ((differentiable_upperIncompleteGamma_parameter hz).continuous.comp
           (continuous_const.sub continuous_id))
   have hmap : Tendsto (fun p : ℂ => 1-p) (𝓝[≠] ((m+1:ℕ) : ℂ)) (𝓝[≠] (-(m:ℂ))) := by
     rw [tendsto_nhdsWithin_iff]
@@ -520,7 +520,7 @@ theorem GeneralizedExpIntegral.norm_paramIntegrand_le (j : ℕ) (q z : ℂ) {t :
 
 /-- The function `(fun t : ℝ => (Real.log t : ℂ)^j*(t : ℂ)^(-q)*exp (-z*t))` is continuous on
 `(Ioi 0)`. -/
-theorem GeneralizedExpIntegral.paramIntegrand_continuousOn (j : ℕ) (q z : ℂ) :
+theorem GeneralizedExpIntegral.continuousOn_paramIntegrand (j : ℕ) (q z : ℂ) :
     ContinuousOn (fun t : ℝ => (Real.log t : ℂ)^j*(t : ℂ)^(-q)*exp (-z*t)) (Ioi 0) := by
   intro t ht
   have ht0 : (0:ℝ) < t := ht
@@ -536,7 +536,7 @@ theorem GeneralizedExpIntegral.paramIntegrand_integrableOn (j : ℕ) (q : ℂ) {
     IntegrableOn (fun t : ℝ => (Real.log t : ℂ)^j*(t : ℂ)^(-q)*exp (-z*t)) (Ioi 1) := by
   refine Integrable.mono'
       (GeneralizedExpIntegral.integrableOn_rpow_mul_exp_neg (s := (j:ℝ) - q.re) hz) ?_ ?_
-  · exact ((GeneralizedExpIntegral.paramIntegrand_continuousOn j q z).mono
+  · exact ((GeneralizedExpIntegral.continuousOn_paramIntegrand j q z).mono
         (Ioi_subset_Ioi zero_le_one)).aestronglyMeasurable
       measurableSet_Ioi
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -791,10 +791,10 @@ theorem genExpIntEOnLog_nonpos_nat_monodromy (n : ℕ) (w : ℂ) (m : ℤ) :
   ring
 
 /-- Each nonzero-argument branch is entire in p. -/
-theorem genExpIntEOnLog_parameter_entire (w : ℂ) :
+theorem differentiable_genExpIntEOnLog_parameter (w : ℂ) :
     Differentiable ℂ (fun p => genExpIntEOnLog p w) := by
   unfold genExpIntEOnLog
-  have h := (upperIncompleteGammaOnLog_parameter_entire w).comp
+  have h := (differentiable_upperIncompleteGammaOnLog_parameter w).comp
       (differentiable_const (1:ℂ) |>.sub differentiable_id)
   exact (by fun_prop : Differentiable ℂ fun p : ℂ => exp ((p-1)*w)).mul
       (by simpa [Function.comp_def] using h)

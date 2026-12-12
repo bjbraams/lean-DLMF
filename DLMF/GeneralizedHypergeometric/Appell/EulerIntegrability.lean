@@ -265,7 +265,8 @@ private lemma Gamma_div_mul_betaIntegral_eq_pochhammer_div_pochhammer {b c : ℂ
         pochhammer c m := by
   have hE := euler_term_eq_gaussHypergeometricCoeff (a := 1) (b := b) (c := c) m hb hcb
   have hf : (m ! : ℂ) ≠ 0 := by exact_mod_cast m.factorial_ne_zero
-  have hc : ∀ k : ℕ, c ≠ -k := Complex.ne_neg_natCast_of_re_pos (re_c_pos_of hb hcb)
+  have hc : ∀ k : ℕ, c ≠ -k := Complex.ne_neg_natCast_of_re_pos (re_pos_of_re_pos_of_re_sub_pos hb
+      hcb)
   rw [pochhammer_nat_one, div_self hf, one_mul] at hE
   rw [hE, gaussHypergeometricCoeff, pochhammer_nat_one]
   have hpc := pochhammer_ne_zero_of_not_neg_nat hc m
@@ -395,7 +396,7 @@ with its Euler integral near `(0, 0)`. -/
 theorem appellF1_euler_germ (a b b' c : ℂ) (ha : 0<a.re) (hca : 0<(c-a).re) :
     (fun p : ℂ × ℂ => appellF1 a b b' c p.1 p.2)=ᶠ[𝓝 (0, 0)]
         (fun p => appellF1Euler a b b' c p.1 p.2) := by
-  have hcre := re_c_pos_of ha hca
+  have hcre := re_pos_of_re_pos_of_re_sub_pos ha hca
   have hc : AppellRegular c := Complex.ne_neg_natCast_of_re_pos hcre
   have hU : {p : ℂ × ℂ | ‖p.1‖ < 1 ∧ ‖p.2‖ < 1} ∈ 𝓝 ((0:ℂ), (0:ℂ)) :=
     ((isOpen_lt (continuous_norm.comp continuous_fst) continuous_const).inter
@@ -566,8 +567,10 @@ theorem appellF2_euler_germ (a b b' c c' : ℂ) (hb : 0<b.re) (hb' : 0<b'.re) (h
         (fun p => appellF2Euler a b b' c c' p.1 p.2) := by
   have hcb1 : 0 < (c - b).re := by simp; linarith
   have hcb2 : 0 < (c' - b').re := by simp; linarith
-  have hc : AppellRegular c := Complex.ne_neg_natCast_of_re_pos (re_c_pos_of hb hcb1)
-  have hc' : AppellRegular c' := Complex.ne_neg_natCast_of_re_pos (re_c_pos_of hb' hcb2)
+  have hc : AppellRegular c := Complex.ne_neg_natCast_of_re_pos (re_pos_of_re_pos_of_re_sub_pos hb
+      hcb1)
+  have hc' : AppellRegular c' := Complex.ne_neg_natCast_of_re_pos (re_pos_of_re_pos_of_re_sub_pos
+      hb' hcb2)
   have hU : {p : ℂ × ℂ | ‖p.1‖ + ‖p.2‖ < 1} ∈ 𝓝 ((0:ℂ), (0:ℂ)) :=
     (isOpen_lt ((continuous_norm.comp continuous_fst).add (continuous_norm.comp continuous_snd))
       continuous_const).mem_nhds (by simp)

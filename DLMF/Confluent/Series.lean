@@ -75,7 +75,8 @@ theorem kummerBesselISeriesCoeff_sum {a b : ℂ} (hν : ∀ j : ℕ, a - 1 / 2 +
   have hGN : ∀ n : ℕ, Gamma (ν + n + 1) = Gamma ν * pochhammer ν (n + 1) := by
     intro n
     rw [add_assoc, show ((n : ℂ) + 1) = ((n + 1 : ℕ) : ℂ) by push_cast; ring]
-    exact Gamma_add_nat_eq_mul_pochhammer hν _
+    exact (Gamma_add_nat_eq_pochhammer_mul_Gamma' (α := ν) (fun i h => hν i (by rw [h]; ring))
+      _).trans (mul_comm _ _)
   have hpν : ∀ n, pochhammer ν n ≠ 0 := pochhammer_ne_zero_of_not_neg_nat
     (fun k h => hν k (by rw [h]; ring))
   have hΓν : Gamma ν ≠ 0 := by
@@ -122,7 +123,6 @@ theorem kummerBesselISeriesCoeff_sum {a b : ℂ} (hν : ∀ j : ℕ, a - 1 / 2 +
 theorem exists_norm_kummerBesselISeriesCoeff_le (a : ℂ) {b : ℂ} (hb : ∀ k : ℕ, b ≠ -k) :
     ∃ C X : ℝ, 0 ≤ C ∧ 1 ≤ X ∧ ∀ k, ‖kummerBesselISeriesCoeff a b k‖ ≤ C * X ^ k := by
   obtain ⟨C, hC0, hC⟩ := exists_norm_recip_Gamma_add_nat_le b
-  have hbi : ∀ i : ℕ, b + i ≠ 0 := fun i h => hb i (by rw [← sub_eq_zero, sub_neg_eq_add, h])
   refine ⟨‖Gamma b‖ * C * Real.exp (‖2 * a - 1‖ + ‖2 * a - b‖ + ‖a - 1 / 2‖),
     2 * Real.exp 1 ^ 3, by positivity, ?_, fun k => ?_⟩
   · have := Real.add_one_le_exp 1
@@ -130,7 +130,7 @@ theorem exists_norm_kummerBesselISeriesCoeff_le (a : ℂ) {b : ℂ} (hb : ∀ k 
   have hk : (0 : ℝ) < k ! := by exact_mod_cast Nat.factorial_pos k
   have h1 := norm_pochhammer_le_factorial_mul_exp (2 * a - 1) k
   have h2 := norm_pochhammer_le_factorial_mul_exp (2 * a - b) k
-  have hG := Gamma_add_nat_eq_mul_pochhammer hbi k
+  have hG := (Gamma_add_nat_eq_pochhammer_mul_Gamma' hb k).trans (mul_comm _ _)
   have hpb : pochhammer b k ≠ 0 := pochhammer_ne_zero_of_not_neg_nat hb k
   have h3 : ‖(pochhammer b k)⁻¹‖ ≤ ‖Gamma b‖ * (C * (2 ^ k / k !)) := by
     have hΓb : Gamma b ≠ 0 := by simpa using Gamma_add_nat_ne_zero_of_ne (l := b) hb 0

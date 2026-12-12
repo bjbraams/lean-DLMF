@@ -10,6 +10,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 import DLMF.Mathieu.Basic.InceEquation
 import DLMF.Mathieu.Basic.InceParity
 import DLMF.Mathieu.Hill.IncePolynomials
+import DLMF.Mathieu.Hill.InceSpec
 import DLMF.Mathieu.Hill.ParaboloidalOrthogonality
 import DLMF.Mathieu.Hill.ParaboloidalDominantAsymptotics
 import DLMF.Mathieu.Hill.ParaboloidalPolynomialAsymptotics
@@ -77,7 +78,7 @@ theorem paraboloidalHc_neg_xi {n m : ℕ} (hm : m ≤ n) (z : ℂ) (ξ : ℝ) :
         (-1) ^ m * paraboloidalHc (2 * n) (2 * m) (Real.pi / 2 - z) ξ ∧
       paraboloidalHc (2 * n + 1) (2 * m + 1) z (-ξ) =
         (-1) ^ m * paraboloidalHs (2 * n + 1) (2 * m + 1) (Real.pi / 2 - z) ξ :=
-  paraboloidalHc_neg_xi_of_spec @inceC_spec @inceS_spec hm z ξ
+  paraboloidalHc_neg_xi_of_spec @inceC_characterization @inceS_characterization hm z ξ
 
 /-- **Change of sign of `ξ`** (DLMF 28.31.20):
 `hs_{2n+1}^{2m+1}(z, -ξ) = (-1)^m hc_{2n+1}^{2m+1}(½π - z, ξ)` and
@@ -88,7 +89,7 @@ theorem paraboloidalHs_neg_xi {n m : ℕ} (hm : m ≤ n) (z : ℂ) (ξ : ℝ) :
         (-1) ^ m * paraboloidalHc (2 * n + 1) (2 * m + 1) (Real.pi / 2 - z) ξ ∧
       paraboloidalHs (2 * n + 2) (2 * m + 2) z (-ξ) =
         (-1) ^ m * paraboloidalHs (2 * n + 2) (2 * m + 2) (Real.pi / 2 - z) ξ :=
-  paraboloidalHs_neg_xi_of_spec @inceC_spec @inceS_spec hm z ξ
+  paraboloidalHs_neg_xi_of_spec @inceC_characterization @inceS_characterization hm z ξ
 
 /-- Angular Wronskian identity for two `2π`-periodic Whittaker–Hill solutions with the same
 `k c`: `(A₁ - A₂) ∫₀^{2π} W₁W₂ + (B₁ - B₂) ∫₀^{2π} cos(2x) W₁W₂ = 0`. -/
@@ -812,7 +813,7 @@ theorem paraboloidal_asymptotic_neg {ξ : ℝ} (hξ : 0 < ξ) {p m : ℕ} (hm : 
         Tendsto (fun y : ℝ => W (Real.pi / 2 + I * y) /
           (Complex.exp (-(ξ * Complex.cos (2 * (Real.pi / 2 + I * y))) / 4) *
             Complex.sin (Real.pi / 2 + I * y) ^ (-(p : ℤ) - 2))) atBot (𝓝 C₂) :=
-  paraboloidal_asymptotic_neg_of_spec @inceC_spec @inceS_spec hm hpm
+  paraboloidal_asymptotic_neg_of_spec @inceC_characterization @inceS_characterization hm hpm
     (paraboloidal_asymptotic_pos hξ hm hpm)
 
 end DLMF.Mathieu

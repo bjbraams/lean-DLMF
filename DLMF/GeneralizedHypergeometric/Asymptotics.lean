@@ -230,7 +230,7 @@ theorem generalizedHypergeometric_all_large_parameter_asymptotic {p q : ℕ} (a 
     have h3 := neg_abs_le y.re
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
-  have hsum := generalizedHypergeometric_hasSum_entire (a := shiftParameters (parametersOfFin a) r)
+  have hsum := hasSum_generalizedHypergeometric (a := shiftParameters (parametersOfFin a) r)
       (b := shiftParameters (parametersOfFin b) r)
     (by simp [shiftParameters, hca, hcb]; omega) hreg z
   set c := fun n => generalizedHypergeometricCoeff (shiftParameters (parametersOfFin a) r)

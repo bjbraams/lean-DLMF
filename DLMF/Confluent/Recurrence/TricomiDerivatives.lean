@@ -442,7 +442,7 @@ theorem whittakerM_contiguous_up {κ μ z : ℂ}
       (κ - μ - 1 / 2) * z ^ (1 / 2 : ℂ) * whittakerM (κ - 1 / 2) (μ + 1 / 2) z = 0 := by
   have hz0 : z ≠ 0 := slitPlane_ne_zero hz
   have hb1 : ∀ k : ℕ, 1 + 2 * μ - 1 ≠ -k := by simpa using hμ
-  have hM := kummerM_contiguous_up_aux (a := μ - κ + 1 / 2) hb1 (z := z)
+  have hM := kummerM_contiguous_up (a := μ - κ + 1 / 2) hb1 (z := z)
   have hP : z ^ (μ + 1 / 2 + 1 / 2) = z ^ (μ + 1 / 2) * z ^ (1 / 2 : ℂ) := cpow_add _ _ hz0
   have hQ : z ^ (μ + 1 / 2) = z ^ (μ - 1 / 2 + 1 / 2) * z ^ (1 / 2 : ℂ) := by
     rw [← cpow_add _ _ hz0]; congr 1; ring
@@ -468,7 +468,7 @@ theorem whittakerM_contiguous_up_shift {κ μ z : ℂ}
       (κ + μ + 1 / 2) * z ^ (1 / 2 : ℂ) * whittakerM (κ + 1 / 2) (μ + 1 / 2) z = 0 := by
   have hz0 : z ≠ 0 := slitPlane_ne_zero hz
   have hb1 : ∀ k : ℕ, 1 + 2 * μ - 1 ≠ -k := by simpa using hμ
-  have hM := kummerM_contiguous_up_shift_aux (a := μ - κ + 1 / 2) hb1 (z := z)
+  have hM := kummerM_contiguous_up_shift (a := μ - κ + 1 / 2) hb1 (z := z)
   have hP : z ^ (μ + 1 / 2 + 1 / 2) = z ^ (μ + 1 / 2) * z ^ (1 / 2 : ℂ) := cpow_add _ _ hz0
   have hQ : z ^ (μ + 1 / 2) = z ^ (μ - 1 / 2 + 1 / 2) * z ^ (1 / 2 : ℂ) := by
     rw [← cpow_add _ _ hz0]; congr 1; ring

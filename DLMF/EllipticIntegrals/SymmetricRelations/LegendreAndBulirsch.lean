@@ -13,7 +13,7 @@ import DLMF.EllipticIntegrals.LegendrePrincipalValue
 import DLMF.EllipticIntegrals.LegendreSymmetricForms
 import DLMF.EllipticIntegrals.SymmetricLegendreConnection
 import DLMF.EllipticIntegrals.LegendreIdentities
-import DLMF.EllipticIntegrals.LegendreDefinitions
+import DLMF.EllipticIntegrals.LegendreRelations
 import DLMF.EllipticIntegrals.Derivatives
 import DLMF.EllipticIntegrals.Connection.ParameterChanges
 import DLMF.EllipticIntegrals.SymmetricAddition.FirstAndSecondKinds
@@ -562,7 +562,7 @@ theorem bulirschCel_eq_symmetricElliptic {kc : ℂ} {p a b : ℝ}
   let k : ℂ := jacobiComodulus kc
   have hksq : 1 - k ^ 2 = kc ^ 2 := by
     dsimp only [k]
-    rw [jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel]
+    rw [jacobiComodulus_sq, sub_sub_cancel]
   have hk : 1 - k ^ 2 ∈ slitPlane := by rw [hksq]; exact hkc
   have hpi : (0 : ℝ) < π / 2 := by positivity
   have hpiC : ((π : ℂ) / 2) = ((π / 2 : ℝ) : ℂ) := by push_cast; ring
@@ -736,7 +736,7 @@ theorem bulirschEl3_eq_symmetricElliptic {x : ℝ} {kc : ℂ} {p : ℝ} (hx : 0 
     apply hpr
     linarith
   have hk : 1 - jacobiComodulus kc ^ 2 ∈ slitPlane := by
-    rw [jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel]
+    rw [jacobiComodulus_sq, sub_sub_cancel]
     exact hkc
   have hks : 1 - jacobiComodulus kc ^ 2 * (Real.sin (Real.arctan x) : ℂ) ^ 2 ∈ slitPlane := by
     have H := one_sub_mul_ofReal_mem_slitPlane hk (sq_nonneg (Real.sin (Real.arctan x)))
@@ -744,7 +744,7 @@ theorem bulirschEl3_eq_symmetricElliptic {x : ℝ} {kc : ℂ} {p : ℝ} (hx : 0 
     simpa only [ofReal_pow] using H
   have H := incompleteEllipticPi_eq_symmetricEllipticRF_add_RJ h0 h1.le hks hα
   have hdouble : jacobiComodulus (jacobiComodulus kc) ^ 2 = kc ^ 2 := by
-    rw [jacobiComodulus_sq_eq_one_sub_sq, jacobiComodulus_sq_eq_one_sub_sq, sub_sub_cancel]
+    rw [jacobiComodulus_sq, jacobiComodulus_sq, sub_sub_cancel]
   have hPi := bulirschEl3_eq_incompleteEllipticPi (x : ℂ) (jacobiComodulus kc) p
   conv_lhs at hPi => rw [bulirschEl3, hdouble, ← bulirschEl3]
   rw [← ofReal_arctan] at hPi
@@ -752,7 +752,7 @@ theorem bulirschEl3_eq_symmetricElliptic {x : ℝ} {kc : ℂ} {p : ℝ} (hx : 0 
   rw [hc] at H
   have hr0 : (((1 / x ^ 2 : ℝ) : ℂ) + 1) - 1 = r := by dsimp [r]; ring
   have hrk : (((1 / x ^ 2 : ℝ) : ℂ) + 1) - jacobiComodulus kc ^ 2 = r + kc ^ 2 := by
-    rw [jacobiComodulus_sq_eq_one_sub_sq]
+    rw [jacobiComodulus_sq]
     dsimp [r]
     ring
   have hrp : ((1 / x ^ 2 + 1 - (1 - p) : ℝ) : ℂ) = r + p := by

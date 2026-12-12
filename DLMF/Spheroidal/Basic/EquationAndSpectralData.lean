@@ -34,15 +34,13 @@ need the Ferrers functions are in `DLMF.Spheroidal.Basic.Ferrers`.
 * `spheroidalPs`, `spheroidalPsC`: the angular functions of the first kind `𝖯s^m_n(x, γ²)`
   (§30.4) and `𝑃s^m_n(z, γ²)` (§30.6).
 * `spheroidalExpansionCoeff`: the expansion coefficients `c_n` of DLMF 30.4.8.
-* `spheroidalPowerAlpha`, `spheroidalPowerBeta`, `spheroidalPowerGamma` and their `Alt` variants:
+* `spheroidalPowerAlpha`, `spheroidalPowerBeta`, `spheroidalPowerGamma` and
+  `spheroidalLegendreAlpha`, `spheroidalLegendreBeta`, `spheroidalLegendreGamma`:
   the continued-fraction coefficients of DLMF 30.3.6 and 30.3.7.
 * `spheroidalRecurrenceA`, `spheroidalRecurrenceB`, `spheroidalRecurrenceC`, `spheroidalFwd`,
   `spheroidalCPrime`: the recurrence coefficients of 30.8.3, the forward solution of 30.8.4 and the
   constant `C'` of 30.8.11.
-* `spheroidalEigenvalueCoeff`: the Taylor coefficients `ℓ_{2k}` of 30.3.8, with
-  `spheroidalEigenvalueCoeffFourA`– `spheroidalEigenvalueCoeffFourD` of 30.3.12.
-* `spheroidalProlateBeta`, `spheroidalOblateQ`, `spheroidalOblateC`: the coefficients of the
-  large-`γ` expansions 30.9.1–30.9.6.
+* `spheroidalEigenvalueCoeff`: the Taylor coefficients `ℓ_{2k}` of 30.3.8.
 * `spheroidalCylinder`, `spheroidalPsi`: the functions
   `ψ_k^{(j)}(z) = (π/(2z))^{1/2} 𝒞^{(j)}_{k+1/2}(z)` of 30.11.1–30.11.2.
 
@@ -267,7 +265,9 @@ theorem spheroidalExpansionCoeff_def (m : ℕ) (γ2 : ℝ) (f : ℝ → ℝ) (n 
 
 /-! ### Coefficients of the continued fractions and recurrences (§§30.3, 30.8) -/
 
-/-- `α_k = -(k+1)(k+2)` (DLMF 30.3.6), the coefficients of the power-series recurrence 30.4.5. -/
+/-- `α_k = -(k+1)(k+2)` (DLMF 30.3.6), the coefficients of the power-series recurrence 30.4.5.
+The order `m` and the parameter `γ²` do not enter; they are arguments so that the three
+coefficient families of 30.3.6 share one signature. -/
 @[expose,
   dlmf 30.3.E6]
 def spheroidalPowerAlpha (_m : ℕ) (_γ2 : ℝ) (k : ℕ) : ℝ := -((k : ℝ) + 1) * ((k : ℝ) + 2)
@@ -285,7 +285,8 @@ def spheroidalPowerBeta (m : ℕ) (γ2 : ℝ) (k : ℕ) : ℝ := ((m : ℝ) + k)
 theorem spheroidalPowerBeta_def (m : ℕ) (γ2 : ℝ) (k : ℕ) :
     spheroidalPowerBeta m γ2 k = ((m : ℝ) + k) * ((m : ℝ) + k + 1) - γ2 := rfl
 
-/-- `γ_k = γ²` (DLMF 30.3.6). -/
+/-- `γ_k = γ²` (DLMF 30.3.6). The order `m` and the index `k` do not enter; they are arguments
+so that the three coefficient families of 30.3.6 share one signature. -/
 @[expose,
   dlmf 30.3.E6]
 def spheroidalPowerGamma (_m : ℕ) (γ2 : ℝ) (_k : ℕ) : ℝ := γ2
@@ -402,7 +403,7 @@ theorem spheroidalCPrime_def (n m : ℕ) (γ2 : ℝ) :
         :=
   rfl
 
-/-! ### Power-series and asymptotic coefficients of the eigenvalues (§§30.3(iv), 30.9) -/
+/-! ### Power-series coefficients of the eigenvalues (§30.3(iv)) -/
 
 /-- The coefficient `ℓ_{2k}` of `γ^{2k}` in the expansion 30.3.8 of `λ^m_n(γ²)`: the `k`-th
 Taylor coefficient at `0` of `γ² ↦ λ^m_n(γ²)`. -/
@@ -415,142 +416,6 @@ def spheroidalEigenvalueCoeff (n m k : ℕ) : ℝ :=
 theorem spheroidalEigenvalueCoeff_def (n m k : ℕ) :
     spheroidalEigenvalueCoeff n m k =
       iteratedDeriv k (fun t => spheroidalEigenvalue n m t) 0 / k.factorial := rfl
-
-/-- The auxiliary quantity `A` of DLMF 30.3.12 (entering `ℓ_8`, 30.3.11). -/
-@[expose,
-  dlmf 30.3.E12]
-def spheroidalEigenvalueCoeffFourA (n m : ℕ) : ℝ :=
-  let a : ℝ := n
-  let b : ℝ := m
-  (a - b - 1) * (a - b) * (a + b - 1) * (a + b) /
-      ((2 * a - 5) ^ 2 * (2 * a - 3) * (2 * a - 1) ^ 7 * (2 * a + 1) * (2 * a + 3) ^ 2) -
-    (a - b + 1) * (a - b + 2) * (a + b + 1) * (a + b + 2) /
-      ((2 * a - 1) ^ 2 * (2 * a + 1) * (2 * a + 3) ^ 7 * (2 * a + 5) * (2 * a + 7) ^ 2)
-
-/-- The defining equation of `spheroidalEigenvalueCoeffFourA`. -/
-theorem spheroidalEigenvalueCoeffFourA_def (n m : ℕ) :
-    spheroidalEigenvalueCoeffFourA n m =
-      let a : ℝ := n
-      let b : ℝ := m
-      (a - b - 1) * (a - b) * (a + b - 1) * (a + b) /
-          ((2 * a - 5) ^ 2 * (2 * a - 3) * (2 * a - 1) ^ 7 * (2 * a + 1) * (2 * a + 3) ^ 2) -
-        (a - b + 1) * (a - b + 2) * (a + b + 1) * (a + b + 2) /
-          ((2 * a - 1) ^ 2 * (2 * a + 1) * (2 * a + 3) ^ 7 * (2 * a + 5) * (2 * a + 7) ^ 2) := rfl
-
-/-- The auxiliary quantity `B` of DLMF 30.3.12. -/
-@[expose,
-  dlmf 30.3.E12]
-def spheroidalEigenvalueCoeffFourB (n m : ℕ) : ℝ :=
-  let a : ℝ := n
-  let b : ℝ := m
-  (a - b - 3) * (a - b - 2) * (a - b - 1) * (a - b) * (a + b - 3) * (a + b - 2) * (a + b - 1) *
-        (a + b) /
-      ((2 * a - 7) * (2 * a - 5) ^ 2 * (2 * a - 3) ^ 3 * (2 * a - 1) ^ 4 * (2 * a + 1)) -
-    (a - b + 1) * (a - b + 2) * (a - b + 3) * (a - b + 4) * (a + b + 1) * (a + b + 2) *
-        (a + b + 3) * (a + b + 4) /
-      ((2 * a + 1) * (2 * a + 3) ^ 4 * (2 * a + 5) ^ 3 * (2 * a + 7) ^ 2 * (2 * a + 9))
-
-/-- The defining equation of `spheroidalEigenvalueCoeffFourB`. -/
-theorem spheroidalEigenvalueCoeffFourB_def (n m : ℕ) :
-    spheroidalEigenvalueCoeffFourB n m =
-      let a : ℝ := n
-      let b : ℝ := m
-      (a - b - 3) * (a - b - 2) * (a - b - 1) * (a - b) * (a + b - 3) * (a + b - 2) * (a + b - 1) *
-            (a + b) /
-          ((2 * a - 7) * (2 * a - 5) ^ 2 * (2 * a - 3) ^ 3 * (2 * a - 1) ^ 4 * (2 * a + 1)) -
-        (a - b + 1) * (a - b + 2) * (a - b + 3) * (a - b + 4) * (a + b + 1) * (a + b + 2) *
-            (a + b + 3) * (a + b + 4) /
-          ((2 * a + 1) * (2 * a + 3) ^ 4 * (2 * a + 5) ^ 3 * (2 * a + 7) ^ 2 * (2 * a + 9)) := rfl
-
-/-- The auxiliary quantity `C` of DLMF 30.3.12. -/
-@[expose,
-  dlmf 30.3.E12]
-def spheroidalEigenvalueCoeffFourC (n m : ℕ) : ℝ :=
-  let a : ℝ := n
-  let b : ℝ := m
-  (a - b + 1) ^ 2 * (a - b + 2) ^ 2 * (a + b + 1) ^ 2 * (a + b + 2) ^ 2 /
-      ((2 * a + 1) ^ 2 * (2 * a + 3) ^ 7 * (2 * a + 5) ^ 2) -
-    (a - b - 1) ^ 2 * (a - b) ^ 2 * (a + b - 1) ^ 2 * (a + b) ^ 2 /
-      ((2 * a - 3) ^ 2 * (2 * a - 1) ^ 7 * (2 * a + 1) ^ 2)
-
-/-- The defining equation of `spheroidalEigenvalueCoeffFourC`. -/
-theorem spheroidalEigenvalueCoeffFourC_def (n m : ℕ) :
-    spheroidalEigenvalueCoeffFourC n m =
-      let a : ℝ := n
-      let b : ℝ := m
-      (a - b + 1) ^ 2 * (a - b + 2) ^ 2 * (a + b + 1) ^ 2 * (a + b + 2) ^ 2 /
-          ((2 * a + 1) ^ 2 * (2 * a + 3) ^ 7 * (2 * a + 5) ^ 2) -
-        (a - b - 1) ^ 2 * (a - b) ^ 2 * (a + b - 1) ^ 2 * (a + b) ^ 2 /
-          ((2 * a - 3) ^ 2 * (2 * a - 1) ^ 7 * (2 * a + 1) ^ 2) := rfl
-
-/-- The auxiliary quantity `D` of DLMF 30.3.12. -/
-@[expose,
-  dlmf 30.3.E12]
-def spheroidalEigenvalueCoeffFourD (n m : ℕ) : ℝ :=
-  let a : ℝ := n
-  let b : ℝ := m
-  (a - b - 1) * (a - b) * (a - b + 1) * (a - b + 2) * (a + b - 1) * (a + b) * (a + b + 1) *
-      (a + b + 2) /
-    ((2 * a - 3) * (2 * a - 1) ^ 4 * (2 * a + 1) ^ 2 * (2 * a + 3) ^ 4 * (2 * a + 5))
-
-/-- The defining equation of `spheroidalEigenvalueCoeffFourD`. -/
-theorem spheroidalEigenvalueCoeffFourD_def (n m : ℕ) :
-    spheroidalEigenvalueCoeffFourD n m =
-      let a : ℝ := n
-      let b : ℝ := m
-      (a - b - 1) * (a - b) * (a - b + 1) * (a - b + 2) * (a + b - 1) * (a + b) * (a + b + 1) *
-          (a + b + 2) /
-        ((2 * a - 3) * (2 * a - 1) ^ 4 * (2 * a + 1) ^ 2 * (2 * a + 3) ^ 4 * (2 * a + 5)) := rfl
-
-/-- The coefficients `β_0, …, β_5` of the prolate expansion 30.9.1 (DLMF 30.9.2, 30.9.3), with
-`q = 2(n-m)+1`; `0` for `j ≥ 6` (not given by DLMF). -/
-@[expose,
-  dlmf 30.9.E2]
-def spheroidalProlateBeta (n m : ℕ) (j : ℕ) : ℝ :=
-  let q : ℝ := 2 * ((n : ℝ) - m) + 1
-  let m2 : ℝ := (m : ℝ) ^ 2
-  match j with
-  | 0 => (8 * m2 - q ^ 2 - 5) / 8
-  | 1 => (-q ^ 3 - 11 * q + 32 * m2 * q) / 2 ^ 6
-  | 2 => (-5 * (q ^ 4 + 26 * q ^ 2 + 21) + 384 * m2 * (q ^ 2 + 1)) / 2 ^ 10
-  | 3 => (-33 * q ^ 5 - 1594 * q ^ 3 - 5621 * q + 128 * m2 * (37 * q ^ 3 + 167 * q) -
-      2048 * m2 ^ 2 * q) / 2 ^ 14
-  | 4 => (-63 * q ^ 6 - 4940 * q ^ 4 - 43327 * q ^ 2 - 22470 +
-      128 * m2 * (115 * q ^ 4 + 1310 * q ^ 2 + 735) - 24576 * m2 ^ 2 * (q ^ 2 + 1)) / 2 ^ 16
-  | 5 => (-527 * q ^ 7 - 61529 * q ^ 5 - 1043961 * q ^ 3 - 2241599 * q +
-      32 * m2 * (5739 * q ^ 5 + 127550 * q ^ 3 + 298951 * q) -
-      2048 * m2 ^ 2 * (355 * q ^ 3 + 1505 * q) + 65536 * m2 ^ 3 * q) / 2 ^ 20
-  | _ => 0
-
-/-- The parameter `q` of the oblate expansion 30.9.4: `n + 1` for `n - m` even, `n` for `n - m`
-odd. -/
-@[expose,
-  dlmf 30.9.ii]
-def spheroidalOblateQ (n m : ℕ) : ℝ := if Even (n - m) then (n : ℝ) + 1 else n
-
-/-- The defining equation of `spheroidalOblateQ`. -/
-theorem spheroidalOblateQ_def (n m : ℕ) :
-    spheroidalOblateQ n m = if Even (n - m) then (n : ℝ) + 1 else n := rfl
-
-/-- The coefficients `c_0, …, c_5` of the oblate expansion 30.9.4 (DLMF 30.9.5, 30.9.6); `0` for
-`j ≥ 6` (not given by DLMF). -/
-@[expose,
-  dlmf 30.9.E5]
-def spheroidalOblateC (n m : ℕ) (j : ℕ) : ℝ :=
-  let q : ℝ := spheroidalOblateQ n m
-  let m2 : ℝ := (m : ℝ) ^ 2
-  match j with
-  | 0 => (-q ^ 2 - 1 + m2) / 2
-  | 1 => (-q ^ 3 - q + m2 * q) / 8
-  | 2 => (-5 * q ^ 4 - 10 * q ^ 2 - 1 + 2 * m2 * (3 * q ^ 2 + 1) - m2 ^ 2) / 2 ^ 6
-  | 3 => (-33 * q ^ 5 - 114 * q ^ 3 - 37 * q + 2 * m2 * (23 * q ^ 3 + 25 * q) -
-      13 * m2 ^ 2 * q) / 2 ^ 9
-  | 4 => (-63 * q ^ 6 - 340 * q ^ 4 - 239 * q ^ 2 - 14 + 10 * m2 * (10 * q ^ 4 + 23 * q ^ 2 + 3) -
-      3 * m2 ^ 2 * (13 * q ^ 2 + 6) + 2 * m2 ^ 3) / 2 ^ 10
-  | 5 => (-527 * q ^ 7 - 4139 * q ^ 5 - 5221 * q ^ 3 - 1009 * q +
-      m2 * (939 * q ^ 5 + 3750 * q ^ 3 + 1591 * q) - m2 ^ 2 * (465 * q ^ 3 + 635 * q) +
-      53 * m2 ^ 3 * q) / 2 ^ 13
-  | _ => 0
 
 /-! ### Radial building blocks (§30.11(i)) -/
 

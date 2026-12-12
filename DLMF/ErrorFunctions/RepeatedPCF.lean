@@ -25,6 +25,7 @@ import Mathlib.Order.Interval.Finset.Box
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 import Mathlib.Analysis.Convex.Contractible
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Repeated `erfc` integrals through parabolic cylinder functions
@@ -528,10 +529,6 @@ theorem iteratedErfc_general_solution (n : ℕ) {W : ℂ → ℂ} (hW : Differen
   dsimp only [D]
   linear_combination f z*h1-g z*h2-W z*h3
 
-/-- Positive real Gaussian scale as a principal complex half-power, at every integer exponent. -/
-theorem two_cpow_int_half (k : ℤ) : (2:ℂ)^((k:ℂ)/2)=(Real.sqrt 2:ℂ)^k := by
-  rw [show (k:ℂ)/2=(k:ℂ)*(1/2) by ring, cpow_int_mul, two_cpow_half]
-
 /-- Every Taylor coefficient follows from the weighted cylinder derivative ladder, including
 reciprocal-Gamma zeros after the repeated-integral index has been exhausted. -/
 theorem iteratedDeriv_iteratedErfc_zero (n k : ℕ) :
@@ -560,7 +557,7 @@ theorem iteratedDeriv_iteratedErfc_zero (n k : ℕ) :
       Complex.exp_zero,
     mul_one,parabolicCylinderU_zero]
   rw [show ((n:ℂ)+1/2-k)/2+1/4=(((n:ℤ)-k+1:ℤ):ℂ)/2 by push_cast; ring,
-    show 3/4+((n:ℂ)+1/2-k)/2=1+((n:ℂ)-k)/2 by ring,two_cpow_int_half]
+    show 3/4+((n:ℂ)+1/2-k)/2=1+((n:ℂ)-k)/2 by ring,two_cpow_intCast_div_two]
   change 2/((Real.sqrt π:ℂ)*s^(n+1)) *
     (s^k*((-1:ℂ)^k*((Real.sqrt π:ℂ)/(s^((n:ℤ)-k+1)*Gamma (1+((n:ℂ)-k)/2))))) = _
   have hc : 2/((Real.sqrt π:ℂ)*s^(n+1))*s^k*(Real.sqrt π:ℂ)/s^((n:ℤ)-k+1)=

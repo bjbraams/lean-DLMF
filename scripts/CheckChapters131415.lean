@@ -62,7 +62,7 @@ without `sorryAx`. The chapter umbrellas retain other explicitly admitted result
 #print axioms DLMF.Legendre.FerrersTriple.integral_legendrePolynomialP_mul_pow_eq_zero
 #print axioms DLMF.Legendre.FerrersTriple.integral_legendrePolynomialP_mul_polynomial_eq_zero
 #print axioms DLMF.Legendre.FerrersTriple.integral_polynomial_moments_eq_neg_swap
-#print axioms DLMF.Legendre.FerrersTriple.natDegree_legendrePolyR_le
+#print axioms DLMF.Legendre.FerrersTriple.natDegree_legendrePolynomial_le
 #print axioms DLMF.Legendre.FerrersTriple.integral
 #print axioms DLMF.Legendre.FerrersTriple.intervalIntegrable_triple
 #print axioms DLMF.Legendre.FerrersTriple.integral_eq_neg_swap

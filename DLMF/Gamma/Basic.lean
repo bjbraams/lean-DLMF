@@ -6,12 +6,10 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import DLMF.Gamma.Basic.BarnesG
-public import DLMF.Gamma.Basic.Definitions
 public import DLMF.Gamma.Basic.Digamma
-public import DLMF.Gamma.Basic.DigammaBridge
 public import DLMF.Gamma.Basic.PadicGamma
-public import DLMF.Gamma.Basic.RealDigamma
 public import DLMF.Gamma.Basic.ScaledGamma
+public import DLMF.Gamma.Basic.WeierstrassProduct
 
 /-!
 # Gamma functions: foundational definitions and basic identities

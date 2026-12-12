@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import DLMF.Mathieu.Hill.Basic
+public import DLMF.Mathieu.Hill.InceSpecPredicates
 import DLMF.Mathieu.Basic.InceParity
 import DLMF.Mathieu.Basic.InceEquation
 import Mathlib.Analysis.Calculus.Deriv.Shift
@@ -37,7 +38,7 @@ hypothesis.
 
 * `inceA_neg_of_even`, `inceB_neg_of_even`, `inceA_inceB_neg_of_odd`: the eigenvalues at `-ξ`.
 * `paraboloidalHc_neg_xi_of_spec`, `paraboloidalHs_neg_xi_of_spec`: DLMF 28.31.19–28.31.20,
-  given the statements of `inceC_spec` and `inceS_spec`.
+  given the characterizations `IsInceCosSpec`, `IsInceSinSpec`.
 * `paraboloidal_asymptotic_neg_of_spec`: the asymptotic behaviour at `-ξ` (§28.31(iii), second
   paragraph, corrected form) from the behaviour at `ξ` (first paragraph) and the reflection
   formulas. For the other periodic solutions this uses that a nonzero even or odd `2π`-periodic
@@ -813,28 +814,10 @@ private lemma exp_neg_xi_cos_two_mul (ξ : ℝ) (z : ℂ) :
 /-- **Change of sign of `ξ`** (DLMF 28.31.19), from the characterization of the Ince
 polynomials (DLMF §28.31(ii)): `hc_{2n}^{2m}(z, -ξ) = (-1)^m hc_{2n}^{2m}(½π - z, ξ)` and
 `hc_{2n+1}^{2m+1}(z, -ξ) = (-1)^m hs_{2n+1}^{2m+1}(½π - z, ξ)`, `m ≤ n`. The hypotheses `hC`,
-`hS` are the statements of `inceC_spec` and `inceS_spec`. -/
+`hS` are the characterizations `IsInceCosSpec`, `IsInceSinSpec`. -/
 theorem paraboloidalHc_neg_xi_of_spec
-    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-          IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-          zerosIco (fun z => inceC p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-          0 < (inceC p m 0 ξ).re ∧
-          (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ))
-    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-          IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-          zerosIco (fun z => inceS p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-          0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-          (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ))
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     {n m : ℕ} (hm : m ≤ n) (z : ℂ) (ξ : ℝ) :
     paraboloidalHc (2 * n) (2 * m) z (-ξ) =
         (-1) ^ m * paraboloidalHc (2 * n) (2 * m) (Real.pi / 2 - z) ξ ∧
@@ -845,38 +828,20 @@ theorem paraboloidalHc_neg_xi_of_spec
   have h₂ := hS (p := 2 * n + 1) (m := 2 * m + 1) (by omega) (by omega) (by omega) ξ
   have h₂' := hC (p := 2 * n + 1) (m := 2 * m + 1) (by omega) (by omega) (-ξ)
   constructor
-  · rw [paraboloidalHc_def, paraboloidalHc_def, inceC_neg_of_even (by omega) h₁.2.2.1
-      h₁.2.2.2.1 h₁.2.2.2.2.2.1 h₁.2.2.2.2.1 h₁'.2.2.2.2.1, exp_neg_xi_cos_two_mul]
+  · rw [paraboloidalHc_def, paraboloidalHc_def, inceC_neg_of_even (by omega) h₁.zerosIco_eq
+      h₁.deriv_ne_zero h₁.pos h₁.normalized h₁'.normalized, exp_neg_xi_cos_two_mul]
     ring
-  · rw [paraboloidalHc_def, paraboloidalHs_def, inceC_neg_of_odd (by omega) h₂.2.2.1
-      h₂.2.2.2.1 h₂.2.2.2.2.2.1 h₂.2.2.2.2.1 h₂'.2.2.2.2.1, exp_neg_xi_cos_two_mul]
+  · rw [paraboloidalHc_def, paraboloidalHs_def, inceC_neg_of_odd (by omega) h₂.zerosIco_eq
+      h₂.deriv_ne_zero h₂.pos h₂.normalized h₂'.normalized, exp_neg_xi_cos_two_mul]
     ring
 
 /-- **Change of sign of `ξ`** (DLMF 28.31.20), from the characterization of the Ince
 polynomials (DLMF §28.31(ii)): `hs_{2n+1}^{2m+1}(z, -ξ) = (-1)^m hc_{2n+1}^{2m+1}(½π - z, ξ)` and
 `hs_{2n+2}^{2m+2}(z, -ξ) = (-1)^m hs_{2n+2}^{2m+2}(½π - z, ξ)`, `m ≤ n`. The hypotheses `hC`,
-`hS` are the statements of `inceC_spec` and `inceS_spec`. -/
+`hS` are the characterizations `IsInceCosSpec`, `IsInceSinSpec`. -/
 theorem paraboloidalHs_neg_xi_of_spec
-    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-          IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-          zerosIco (fun z => inceC p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-          0 < (inceC p m 0 ξ).re ∧
-          (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ))
-    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-          IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-          zerosIco (fun z => inceS p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-          0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-          (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ))
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     {n m : ℕ} (hm : m ≤ n) (z : ℂ) (ξ : ℝ) :
     paraboloidalHs (2 * n + 1) (2 * m + 1) z (-ξ) =
         (-1) ^ m * paraboloidalHc (2 * n + 1) (2 * m + 1) (Real.pi / 2 - z) ξ ∧
@@ -887,11 +852,11 @@ theorem paraboloidalHs_neg_xi_of_spec
   have h₂ := hS (p := 2 * n + 2) (m := 2 * m + 2) (by omega) (by omega) (by omega) ξ
   have h₂' := hS (p := 2 * n + 2) (m := 2 * m + 2) (by omega) (by omega) (by omega) (-ξ)
   constructor
-  · rw [paraboloidalHs_def, paraboloidalHc_def, inceS_neg_of_odd (by omega) h₁.2.2.1
-      h₁.2.2.2.1 h₁.2.2.2.2.2.1 h₁.2.2.2.2.1 h₁'.2.2.2.2.1, exp_neg_xi_cos_two_mul]
+  · rw [paraboloidalHs_def, paraboloidalHc_def, inceS_neg_of_odd (by omega) h₁.zerosIco_eq
+      h₁.deriv_ne_zero h₁.pos h₁.normalized h₁'.normalized, exp_neg_xi_cos_two_mul]
     ring
-  · rw [paraboloidalHs_def, paraboloidalHs_def, inceS_neg_of_even (by omega) h₂.2.2.1
-      h₂.2.2.2.1 h₂.2.2.2.2.2.1 h₂.2.2.2.2.1 h₂'.2.2.2.2.1, exp_neg_xi_cos_two_mul]
+  · rw [paraboloidalHs_def, paraboloidalHs_def, inceS_neg_of_even (by omega) h₂.zerosIco_eq
+      h₂.deriv_ne_zero h₂.pos h₂.normalized h₂'.normalized, exp_neg_xi_cos_two_mul]
     ring
 
 
@@ -1032,16 +997,7 @@ private lemma IsWhittakerHillSolution.add_pi_eq {A B k c : ℂ} {W : ℂ → ℂ
 /-- Outside the admissible indices, `C_p^{m'}(·, ξ)` is either `0` or equal to an admissible
 `C_p^{m''}(·, ξ)`. -/
 private lemma inceC_eq_zero_or_admissible
-    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-          IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-          zerosIco (fun z => inceC p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-          0 < (inceC p m 0 ξ).re ∧
-          (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ))
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
     (p m' : ℕ) (ξ : ℝ) :
     (∀ z, inceC p m' z ξ = 0) ∨
       ∃ m'' : ℕ, m'' ≤ p ∧ m'' % 2 = p % 2 ∧ ∀ z, inceC p m' z ξ = inceC p m'' z ξ := by
@@ -1050,9 +1006,10 @@ private lemma inceC_eq_zero_or_admissible
   · right
     obtain ⟨hf1, hf2, hf3, hf4⟩ := h.choose_spec.1
     have hf0 : h.choose 0 ≠ 0 := fun h0 => by simp [h0] at hf4
-    obtain ⟨m'', hm'', hpm'', hη⟩ := (hC le_rfl rfl ξ).2.2.2.2.2.2.2 _ ⟨_, hf1, ⟨0, hf0⟩, hf2⟩
+    obtain ⟨m'', hm'', hpm'', hη⟩ :=
+      (hC le_rfl rfl ξ).exists_eq_eigenvalue _ ⟨_, hf1, ⟨0, hf0⟩, hf2⟩
     refine ⟨m'', hm'', hpm'', fun z => ?_⟩
-    rw [inceC_eq_of (hC hm'' hpm'' ξ).2.2.2.2.1 ⟨hf1, hη ▸ hf2, hf3, hf4⟩ z, inceC_def]
+    rw [inceC_eq_of (hC hm'' hpm'' ξ).normalized ⟨hf1, hη ▸ hf2, hf3, hf4⟩ z, inceC_def]
     split_ifs
     rfl
   · left
@@ -1064,16 +1021,7 @@ private lemma inceC_eq_zero_or_admissible
 /-- Outside the admissible indices, `S_p^{m'}(·, ξ)` is either `0` or equal to an admissible
 `S_p^{m''}(·, ξ)`. -/
 private lemma inceS_eq_zero_or_admissible
-    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-          IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-          zerosIco (fun z => inceS p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-          0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-          (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ))
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     (p m' : ℕ) (ξ : ℝ) :
     (∀ z, inceS p m' z ξ = 0) ∨
       ∃ m'' : ℕ, 1 ≤ m'' ∧ m'' ≤ p ∧ m'' % 2 = p % 2 ∧
@@ -1094,9 +1042,9 @@ private lemma inceS_eq_zero_or_admissible
       rw [show h.choose = fun _ => 0 from funext h0, deriv_const] at hf4
       simp at hf4
     obtain ⟨m'', hm1, hm'', hpm'', hη⟩ :=
-      (hS hp le_rfl rfl ξ).2.2.2.2.2.2.2 _ ⟨_, hf1, ⟨z₀, hz₀⟩, hf2⟩
+      (hS hp le_rfl rfl ξ).exists_eq_eigenvalue _ ⟨_, hf1, ⟨z₀, hz₀⟩, hf2⟩
     refine ⟨m'', hm1, hm'', hpm'', fun z => ?_⟩
-    rw [inceS_eq_of (hS hm1 hm'' hpm'' ξ).2.2.2.2.1 ⟨hf1, hη ▸ hf2, hf3, hf4⟩ z, inceS_def]
+    rw [inceS_eq_of (hS hm1 hm'' hpm'' ξ).normalized ⟨hf1, hη ▸ hf2, hf3, hf4⟩ z, inceS_def]
     split_ifs
     rfl
   · left
@@ -1110,26 +1058,8 @@ private lemma inceS_eq_zero_or_admissible
 /-- `hc_p^m(w, -ξ)` is a nonzero multiple of `hc_p^m(½π - w, ξ)` or of `hs_p^m(½π - w, ξ)`
 (DLMF 28.31.19), for admissible `p, m`. -/
 private lemma paraboloidalHc_neg_xi_eq
-    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-          IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-          zerosIco (fun z => inceC p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-          0 < (inceC p m 0 ξ).re ∧
-          (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ))
-    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-          IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-          zerosIco (fun z => inceS p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-          0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-          (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ))
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2) (ξ : ℝ) :
     ∃ σ : ℂ, σ ≠ 0 ∧
       ((∀ w, paraboloidalHc p m w (-ξ) = σ * paraboloidalHc p m (Real.pi / 2 - w) ξ) ∨
@@ -1147,26 +1077,8 @@ private lemma paraboloidalHc_neg_xi_eq
 /-- `hs_p^m(w, -ξ)` is a nonzero multiple of `hc_p^m(½π - w, ξ)` or of `hs_p^m(½π - w, ξ)`
 (DLMF 28.31.20), for admissible `p, m`, `m ≥ 1`. -/
 private lemma paraboloidalHs_neg_xi_eq
-    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-          IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-          zerosIco (fun z => inceC p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-          0 < (inceC p m 0 ξ).re ∧
-          (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ))
-    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-          IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-          zerosIco (fun z => inceS p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-          0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-          (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ))
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     {p m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ p) (hpm : m % 2 = p % 2) (ξ : ℝ) :
     ∃ σ : ℂ, σ ≠ 0 ∧
       ((∀ w, paraboloidalHs p m w (-ξ) = σ * paraboloidalHc p m (Real.pi / 2 - w) ξ) ∨
@@ -1210,28 +1122,10 @@ private lemma tendsto_ratio_transfer {F G D D' : ℝ → ℂ} {l : Filter ℝ} {
 /-- **Asymptotic behaviour, `-ξ < 0`** (DLMF §28.31(iii), second paragraph, corrected form of
 `paraboloidal_asymptotic_neg`), from the first paragraph (`hpos`, the statement of
 `paraboloidal_asymptotic_pos`) and the reflection formulas 28.31.19–28.31.20. The hypotheses
-`hC`, `hS` are the statements of `inceC_spec` and `inceS_spec`. -/
+`hC`, `hS` are the characterizations `IsInceCosSpec`, `IsInceSinSpec`. -/
 theorem paraboloidal_asymptotic_neg_of_spec
-    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceCosPoly p (fun z => inceC p m z ξ) ∧
-          IsInceSolution ξ (inceA p m ξ) p (fun z => inceC p m z ξ) ∧
-          zerosIco (fun z => inceC p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceC p m x ξ = 0 → deriv (fun z => inceC p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceC p m x ξ ^ 2 = 1 ∧
-          0 < (inceC p m 0 ξ).re ∧
-          (∀ m' : ℕ, m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceA p m' ξ ≠ inceA p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceCosPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceA p m' ξ))
-    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ,
-        IsInceSinPoly p (fun z => inceS p m z ξ) ∧
-          IsInceSolution ξ (inceB p m ξ) p (fun z => inceS p m z ξ) ∧
-          zerosIco (fun z => inceS p m z ξ) = m ∧
-          (∀ x : ℝ, x ∈ Ico 0 Real.pi → inceS p m x ξ = 0 → deriv (fun z => inceS p m z ξ) x ≠ 0) ∧
-          (1 / Real.pi : ℂ) * ∫ x in (0 : ℝ)..2 * Real.pi, inceS p m x ξ ^ 2 = 1 ∧
-          0 < (deriv (fun z => inceS p m z ξ) 0).re ∧
-          (∀ m' : ℕ, 1 ≤ m' → m' ≤ p → m' % 2 = p % 2 → m' ≠ m → inceB p m' ξ ≠ inceB p m ξ) ∧
-          (∀ η : ℂ, (∃ f, IsInceSinPoly p f ∧ (∃ z, f z ≠ 0) ∧ IsInceSolution ξ η p f) →
-            ∃ m' : ℕ, 1 ≤ m' ∧ m' ≤ p ∧ m' % 2 = p % 2 ∧ η = inceB p m' ξ))
+    (hC : ∀ {p m : ℕ}, m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceCosSpec p m ξ)
+    (hS : ∀ {p m : ℕ}, 1 ≤ m → m ≤ p → m % 2 = p % 2 → ∀ ξ : ℝ, IsInceSinSpec p m ξ)
     {ξ : ℝ} {p m : ℕ} (hm : m ≤ p) (hpm : m % 2 = p % 2)
     (hpos :
         (∀ F : ℂ → ℂ, (F = fun z => paraboloidalHc p m z ξ) ∨

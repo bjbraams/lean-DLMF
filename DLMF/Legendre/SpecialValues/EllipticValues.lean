@@ -33,8 +33,8 @@ parameter `m = k²`; complex logarithms retain the principal branch.
 
 * `ferrersP_negative_degree_order`.
 * `associatedP_negative_degree_order`.
-* `legendre_elliptic_20`.
-* `legendre_elliptic_27`.
+* `ferrersP_half_cos_eq_completeElliptic`.
+* `olverQ_neg_half_cosh_eq_completeElliptic`.
 -/
 
 public noncomputable section
@@ -164,7 +164,7 @@ theorem ferrersP_zero_order_sin_sq (ν : ℂ) {θ : ℝ} (h0 : 0 < θ) (hπ : θ
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E20]
-theorem legendre_elliptic_20 {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
+theorem ferrersP_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
     ferrersP (1/2) 0 (Real.cos
         θ)=2/π*(2*(DLMF.Elliptic.Real.completeEllipticEOfParameter
         ((Real.sin (θ/2))^2):ℂ)-(DLMF.Elliptic.Real.completeEllipticKOfParameter
@@ -186,7 +186,7 @@ theorem legendre_elliptic_20 {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E21]
-theorem legendre_elliptic_21 {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
+theorem ferrersP_neg_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
     ferrersP (-1/2) 0 (Real.cos θ)=2/π*(DLMF.Elliptic.Real.completeEllipticKOfParameter
         ((Real.sin (θ/2))^2):ℂ) := by
   obtain ⟨h, hm⟩ := ferrersP_zero_order_sin_sq (-1/2) h0 hπ
@@ -207,7 +207,8 @@ private lemma ferrersQ_zero_order_connection {ν : ℂ} (hν : LegendreQRegular 
     (h0 : 0 < θ) (hπ : θ < π) :
     2/π*sin (ν*π)*ferrersQ ν 0 (Real.cos θ) =
       cos (ν*π)*ferrersP ν 0 (Real.cos θ) - ferrersP ν 0 (Real.cos (π-θ)) := by
-  have h := ferrers_connection_10 ν 0 hν (by simpa using hν) (cos_mem_Ioo_of_pos_of_lt_pi h0 hπ)
+  have h := ferrersQ_neg_order_eq_ferrersP_neg_order_reflection ν 0 hν (by simpa using hν)
+      (cos_mem_Ioo_of_pos_of_lt_pi h0 hπ)
   simp only [sub_zero, neg_zero] at h
   rw [Real.cos_pi_sub]; exact h
 
@@ -217,14 +218,15 @@ private lemma sin_half_pi_sub (θ : ℝ) : Real.sin ((π-θ)/2) = Real.cos (θ/2
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E22]
-theorem legendre_elliptic_22 {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
+theorem ferrersQ_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
     ferrersQ (1/2) 0 (Real.cos θ)=(DLMF.Elliptic.Real.completeEllipticKOfParameter
         ((Real.cos (θ/2))^2):ℂ)-2*(DLMF.Elliptic.Real.completeEllipticEOfParameter
             ((Real.cos (θ/2))^2):ℂ) := by
   have hr : LegendreQRegular (1/2) 0 := by
     intro n h; have := congrArg Complex.re h; simp at this; linarith [(n.cast_nonneg : (0:ℝ) ≤ n)]
   have h := ferrersQ_zero_order_connection hr h0 hπ
-  rw [legendre_elliptic_20 (θ := π-θ) (by linarith) (by linarith), sin_half_pi_sub] at h
+  rw [ferrersP_half_cos_eq_completeElliptic (θ := π-θ) (by linarith) (by linarith), sin_half_pi_sub]
+      at h
   have hs : sin ((1/2:ℂ)*π) = 1 := by
     rw [show (1/2:ℂ)*π = π/2 by ring, Complex.sin_pi_div_two]
   have hc : cos ((1/2:ℂ)*π) = 0 := by
@@ -238,13 +240,14 @@ theorem legendre_elliptic_22 {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E23]
-theorem legendre_elliptic_23 {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
+theorem ferrersQ_neg_half_cos_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
     ferrersQ (-1/2) 0 (Real.cos θ)=(DLMF.Elliptic.Real.completeEllipticKOfParameter
         ((Real.cos (θ/2))^2):ℂ) := by
   have hr : LegendreQRegular (-1/2) 0 := by
     intro n h; have := congrArg Complex.re h; simp at this; linarith [(n.cast_nonneg : (0:ℝ) ≤ n)]
   have h := ferrersQ_zero_order_connection hr h0 hπ
-  rw [legendre_elliptic_21 (θ := π-θ) (by linarith) (by linarith), sin_half_pi_sub] at h
+  rw [ferrersP_neg_half_cos_eq_completeElliptic (θ := π-θ) (by linarith) (by linarith),
+      sin_half_pi_sub] at h
   have hs : sin ((-1/2:ℂ)*π) = -1 := by
     rw [show (-1/2:ℂ)*π = -(π/2) by ring, Complex.sin_neg, Complex.sin_pi_div_two]
   have hc : cos ((-1/2:ℂ)*π) = 0 := by
@@ -258,7 +261,7 @@ theorem legendre_elliptic_23 {θ : ℝ} (h0 : 0 < θ) (hπ : θ < π) :
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E24]
-theorem legendre_elliptic_24 {θ : ℝ} (h0 : 0 < θ) :
+theorem associatedP_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     associatedP (1/2) 0 (Real.cosh θ)=2/π*Real.exp
         (θ/2)*(DLMF.Elliptic.Real.completeEllipticEOfParameter
             ((Real.sqrt (1-Real.exp (-2*θ)))^2):ℂ) := by
@@ -298,7 +301,7 @@ theorem legendre_elliptic_24 {θ : ℝ} (h0 : 0 < θ) :
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E25]
-theorem legendre_elliptic_25 {θ : ℝ} (h0 : 0 < θ) :
+theorem associatedP_neg_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     associatedP (-1/2) 0
         (Real.cosh θ)=2/(π*Real.cosh (θ/2))*(DLMF.Elliptic.Real.completeEllipticKOfParameter
         ((Real.tanh (θ/2))^2):ℂ) := by
@@ -369,7 +372,7 @@ private lemma hyp_half_three_halves_two {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E26]
-theorem legendre_elliptic_26 {θ : ℝ} (h0 : 0 < θ) :
+theorem olverQ_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     olverQ (1/2) 0 (Real.cosh θ)=2/Real.sqrt π*Real.cosh θ/Real.cosh
         (θ/2)*(DLMF.Elliptic.Real.completeEllipticKOfParameter
             ((1/Real.cosh (θ/2))^2):ℂ)-4/Real.sqrt π*Real.cosh
@@ -462,7 +465,7 @@ theorem legendre_elliptic_26 {θ : ℝ} (h0 : 0 < θ) :
 
 /-- Complete elliptic integrals use parameter equal to the square of DLMF modulus. -/
 @[dlmf 14.5.E27]
-theorem legendre_elliptic_27 {θ : ℝ} (h0 : 0 < θ) :
+theorem olverQ_neg_half_cosh_eq_completeElliptic {θ : ℝ} (h0 : 0 < θ) :
     olverQ (-1/2) 0 (Real.cosh θ)=2/Real.sqrt π*Real.exp
         (-θ/2)*(DLMF.Elliptic.Real.completeEllipticKOfParameter ((Real.exp (-θ))^2):ℂ) := by
   set Z := Real.cosh θ

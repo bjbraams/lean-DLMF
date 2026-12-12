@@ -55,14 +55,10 @@ noncomputable section
 
 namespace DLMF.WaveEquation
 
-/-- The regularized hypergeometric function `₀F̃₁(; c; w) = ₀F₁(; c; w) / Γ(c)` (DLMF 16.2.5 with
-`p = 0`, `q = 1`), entire in `c` and `w`; it is `regularizedHGFun ∅ {c} w` of `DLMF.Bessel`. -/
-abbrev regularizedHypergeometric0F1 (c w : ℂ) : ℂ := regularizedHGFun (∅ : Multiset ℂ) {c} w
-
 /-- Chain rule for `t ↦ ₀F̃₁(c; a t² + b)`. -/
 theorem hasDerivAt_regularizedHypergeometric0F1_quadratic (c a b : ℂ) (t : ℝ) :
-    HasDerivAt (fun t : ℝ => regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + b))
-      (regularizedHypergeometric0F1 (c + 1) (a * (t : ℂ) ^ 2 + b) * (2 * a * t)) t := by
+    HasDerivAt (fun t : ℝ => regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + b))
+      (regularizedHGFun ∅ {c + 1} (a * (t : ℂ) ^ 2 + b) * (2 * a * t)) t := by
   have hq : HasDerivAt (fun t : ℝ => a * (t : ℂ) ^ 2 + b) (2 * a * t) t := by
     have := (((hasDerivAt_id (t : ℂ)).pow 2).const_mul a).add_const b
     have h := this.comp_ofReal
@@ -74,15 +70,15 @@ theorem hasDerivAt_regularizedHypergeometric0F1_quadratic (c a b : ℂ) (t : ℝ
 theorem iteratedDeriv_two_mul_regularizedHypergeometric0F1 {h h1 h2 : ℝ → ℂ}
     (hh : ∀ t, HasDerivAt h (h1 t) t)
     (hh1 : ∀ t, HasDerivAt h1 (h2 t) t) (c a b : ℂ) (t : ℝ) :
-    iteratedDeriv 2 (fun t : ℝ => h t * regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + b)) t =
-      h2 t * regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + b) +
-        2 * h1 t * (2 * a * t) * regularizedHypergeometric0F1 (c + 1) (a * (t : ℂ) ^ 2 + b) +
-        h t * ((2 * a * t) ^ 2 * regularizedHypergeometric0F1 (c + 1 + 1) (a * (t : ℂ) ^ 2 + b) +
-          2 * a * regularizedHypergeometric0F1 (c + 1) (a * (t : ℂ) ^ 2 + b)) := by
-  have hd : deriv (fun t : ℝ => h t * regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + b)) =
+    iteratedDeriv 2 (fun t : ℝ => h t * regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + b)) t =
+      h2 t * regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + b) +
+        2 * h1 t * (2 * a * t) * regularizedHGFun ∅ {c + 1} (a * (t : ℂ) ^ 2 + b) +
+        h t * ((2 * a * t) ^ 2 * regularizedHGFun ∅ {c + 1 + 1} (a * (t : ℂ) ^ 2 + b) +
+          2 * a * regularizedHGFun ∅ {c + 1} (a * (t : ℂ) ^ 2 + b)) := by
+  have hd : deriv (fun t : ℝ => h t * regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + b)) =
       fun t =>
-      h1 t * regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + b) +
-        h t * (regularizedHypergeometric0F1 (c + 1) (a * (t : ℂ) ^ 2 + b) * (2 * a * t)) := by
+      h1 t * regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + b) +
+        h t * (regularizedHGFun ∅ {c + 1} (a * (t : ℂ) ^ 2 + b) * (2 * a * t)) := by
     funext s
     exact ((hh s).mul (hasDerivAt_regularizedHypergeometric0F1_quadratic c a b s)).deriv
   rw [iteratedDeriv_succ, iteratedDeriv_one, hd]
@@ -90,8 +86,8 @@ theorem iteratedDeriv_two_mul_regularizedHypergeometric0F1 {h h1 h2 : ℝ → �
     simpa using ((hasDerivAt_id (t : ℂ)).const_mul (2 * a)).comp_ofReal
   have h' := ((hh1 t).mul (hasDerivAt_regularizedHypergeometric0F1_quadratic c a b t)).add
     ((hh t).mul ((hasDerivAt_regularizedHypergeometric0F1_quadratic (c + 1) a b t).mul hlin))
-  have h'' : HasDerivAt (fun t : ℝ => h1 t * regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + b) +
-      h t * (regularizedHypergeometric0F1 (c + 1) (a * (t : ℂ) ^ 2 + b) * (2 * a * t))) _ t := h'
+  have h'' : HasDerivAt (fun t : ℝ => h1 t * regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + b) +
+      h t * (regularizedHGFun ∅ {c + 1} (a * (t : ℂ) ^ 2 + b) * (2 * a * t))) _ t := h'
   rw [h''.deriv]
   simp only [Pi.mul_apply]
   ring
@@ -125,13 +121,13 @@ in polar coordinates. -/
 @[expose]
 def cylinderWave (n : ℕ) (k : ℂ) (x y : ℝ) : ℂ :=
   ((x : ℂ) + I * y) ^ n *
-    regularizedHypergeometric0F1 (n + 1) (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) / 4)
+    regularizedHGFun ∅ {(n + 1 : ℂ)} (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) / 4)
 
 /-- The defining formula of `cylinderWave`. -/
 theorem cylinderWave_def (n : ℕ) (k : ℂ) (x y : ℝ) :
     cylinderWave n k x y =
       ((x : ℂ) + I * y) ^ n *
-        regularizedHypergeometric0F1 (n + 1) (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) / 4) := rfl
+        regularizedHGFun ∅ {(n + 1 : ℂ)} (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) / 4) := rfl
 
 /-- `n Z^{n-1} Z = n Zⁿ`, including `n = 0`. -/
 theorem natCast_mul_pow_pred_mul (n : ℕ) (Z : ℂ) : (n : ℂ) * (Z ^ (n - 1) * Z) = n * Z ^ n := by
@@ -146,20 +142,20 @@ theorem helmholtz_cylinderWave (n : ℕ) (k : ℂ) (x y : ℝ) :
   set c : ℂ := n + 1
   set a : ℂ := -(k ^ 2) / 4
   have hx : (fun t => cylinderWave n k t y) = fun t : ℝ =>
-      (I * y + 1 * t) ^ n * regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + a * (y : ℂ) ^ 2) := by
+      (I * y + 1 * t) ^ n * regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + a * (y : ℂ) ^ 2) := by
     funext t; simp only [cylinderWave, c, a]; ring_nf
   have hy : (fun t => cylinderWave n k x t) = fun t : ℝ =>
       ((x : ℂ) + I * t) ^ n *
-        regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + a * (x : ℂ) ^ 2) := by
+        regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + a * (x : ℂ) ^ 2) := by
     funext t; simp only [cylinderWave, c, a]; ring_nf
   have Dx := iteratedDeriv_two_mul_regularizedHypergeometric0F1 (hasDerivAt_pow_affine (I * y) 1 n)
     (hasDerivAt_pow_affine' (I * y) 1 n) c a (a * (y : ℂ) ^ 2) x
   have Dy := iteratedDeriv_two_mul_regularizedHypergeometric0F1 (hasDerivAt_pow_affine (x : ℂ) I n)
     (hasDerivAt_pow_affine' (x : ℂ) I n) c a (a * (x : ℂ) ^ 2) y
-  have hcont : regularizedHypergeometric0F1 c (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) =
-      c * regularizedHypergeometric0F1 (c + 1) (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) + a *
+  have hcont : regularizedHGFun ∅ {c} (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) =
+      c * regularizedHGFun ∅ {c + 1} (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) + a *
           ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) *
-        regularizedHypergeometric0F1 (c + 1 + 1) (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) :=
+        regularizedHGFun ∅ {c + 1 + 1} (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) :=
             regularized0F1_contiguous _ _
   have hk : k ^ 2 = -4 * a := by simp only [a]; ring
   have hZ := natCast_mul_pow_pred_mul n ((x : ℂ) + I * y)
@@ -169,9 +165,9 @@ theorem helmholtz_cylinderWave (n : ℕ) (k : ℂ) (x y : ℝ) :
     show a * (x : ℂ) ^ 2 + a * (y : ℂ) ^ 2 = a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) by ring,
     show a * (y : ℂ) ^ 2 + a * (x : ℂ) ^ 2 = a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) by ring,
     show I * (y : ℂ) + 1 * x = x + I * y by ring]
-  generalize regularizedHypergeometric0F1 c (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) = G0 at *
-  generalize regularizedHypergeometric0F1 (c + 1) (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) = G1 at *
-  generalize regularizedHypergeometric0F1 (c + 1 + 1) (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) = G2 at *
+  generalize regularizedHGFun ∅ {c} (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) = G0 at *
+  generalize regularizedHGFun ∅ {c + 1} (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) = G1 at *
+  generalize regularizedHGFun ∅ {c + 1 + 1} (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) = G2 at *
   linear_combination (k ^ 2 * ((x : ℂ) + I * y) ^ n) * hcont +
     (((x : ℂ) + I * y) ^ n * (c * G1 + a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) * G2)) * hk +
     (4 * a * G1) * hZ +
@@ -195,14 +191,14 @@ theorem cartesianLaplacianSpace_def (u : ℝ → ℝ → ℝ → ℂ) (x y z : �
 @[expose]
 def sphericalWave (n : ℕ) (k : ℂ) (x y z : ℝ) : ℂ :=
   ((x : ℂ) + I * y) ^ n *
-    regularizedHypergeometric0F1 (n + 3 / 2)
+    regularizedHGFun ∅ {(n + 3 / 2 : ℂ)}
       (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2 + (z : ℂ) ^ 2) / 4)
 
 /-- The defining formula of `sphericalWave`. -/
 theorem sphericalWave_def (n : ℕ) (k : ℂ) (x y z : ℝ) :
     sphericalWave n k x y z =
       ((x : ℂ) + I * y) ^ n *
-        regularizedHypergeometric0F1 (n + 3 / 2)
+        regularizedHGFun ∅ {(n + 3 / 2 : ℂ)}
           (-(k ^ 2) * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2 + (z : ℂ) ^ 2) / 4) := rfl
 
 /-- **Separation in spherical coordinates** (Temme §10.2.2): the spherical wave solves the
@@ -214,15 +210,15 @@ theorem helmholtz_sphericalWave (n : ℕ) (k : ℂ) (x y z : ℝ) :
   set R : ℂ := (x : ℂ) ^ 2 + (y : ℂ) ^ 2 + (z : ℂ) ^ 2
   have hx : (fun t => sphericalWave n k t y z) = fun t : ℝ =>
       (I * y + 1 * t) ^ n *
-          regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + a * ((y : ℂ) ^ 2 + (z : ℂ) ^ 2)) := by
+          regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + a * ((y : ℂ) ^ 2 + (z : ℂ) ^ 2)) := by
     funext t; simp only [sphericalWave, c, a]; ring_nf
   have hy : (fun t => sphericalWave n k x t z) = fun t : ℝ =>
       ((x : ℂ) + I * t) ^ n *
-          regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + a * ((x : ℂ) ^ 2 + (z : ℂ) ^ 2)) := by
+          regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + a * ((x : ℂ) ^ 2 + (z : ℂ) ^ 2)) := by
     funext t; simp only [sphericalWave, c, a]; ring_nf
   have hz : (fun t => sphericalWave n k x y t) = fun t : ℝ =>
       (fun _ : ℝ => ((x : ℂ) + I * y) ^ n) t *
-        regularizedHypergeometric0F1 c (a * (t : ℂ) ^ 2 + a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) := by
+        regularizedHGFun ∅ {c} (a * (t : ℂ) ^ 2 + a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) := by
     funext t; simp only [sphericalWave, c, a]; ring_nf
   have Dx := iteratedDeriv_two_mul_regularizedHypergeometric0F1 (hasDerivAt_pow_affine (I * y) 1 n)
     (hasDerivAt_pow_affine' (I * y) 1 n) c a (a * ((y : ℂ) ^ 2 + (z : ℂ) ^ 2)) x
@@ -232,9 +228,9 @@ theorem helmholtz_sphericalWave (n : ℕ) (k : ℂ) (x y z : ℝ) :
     (h := fun _ : ℝ => ((x : ℂ) + I * y) ^ n)
     (h1 := fun _ => 0) (h2 := fun _ => 0) (fun t => hasDerivAt_const t _)
     (fun t => hasDerivAt_const t _) c a (a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2)) z
-  have hcont : regularizedHypergeometric0F1 c (a * R) =
-      c * regularizedHypergeometric0F1 (c + 1) (a * R) + a * R *
-      regularizedHypergeometric0F1 (c + 1 + 1) (a * R) :=
+  have hcont : regularizedHGFun ∅ {c} (a * R) =
+      c * regularizedHGFun ∅ {c + 1} (a * R) + a * R *
+      regularizedHGFun ∅ {c + 1 + 1} (a * R) :=
     regularized0F1_contiguous _ _
   have hk : k ^ 2 = -4 * a := by simp only [a]; ring
   have hZ := natCast_mul_pow_pred_mul n ((x : ℂ) + I * y)
@@ -246,9 +242,9 @@ theorem helmholtz_sphericalWave (n : ℕ) (k : ℂ) (x y z : ℝ) :
     show a * (y : ℂ) ^ 2 + a * ((x : ℂ) ^ 2 + (z : ℂ) ^ 2) = a * R by simp only [R]; ring,
     show a * (z : ℂ) ^ 2 + a * ((x : ℂ) ^ 2 + (y : ℂ) ^ 2) = a * R by simp only [R]; ring,
     show I * (y : ℂ) + 1 * x = x + I * y by ring]
-  generalize regularizedHypergeometric0F1 c (a * R) = G0 at *
-  generalize regularizedHypergeometric0F1 (c + 1) (a * R) = G1 at *
-  generalize regularizedHypergeometric0F1 (c + 1 + 1) (a * R) = G2 at *
+  generalize regularizedHGFun ∅ {c} (a * R) = G0 at *
+  generalize regularizedHGFun ∅ {c + 1} (a * R) = G1 at *
+  generalize regularizedHGFun ∅ {c + 1 + 1} (a * R) = G2 at *
   simp only [R, c] at hcont ⊢
   linear_combination (k ^ 2 * ((x : ℂ) + I * y) ^ n) * hcont +
     (((x : ℂ) + I * y) ^ n * (((n : ℂ) + 3 / 2) * G1 +
@@ -304,7 +300,7 @@ theorem cylinderWave_polar (n : ℕ) {k : ℂ} (hk : k ≠ 0) (r φ : ℝ) :
   have h2 : (2 / k) ^ n * ((k * r) / 2) ^ n = (r : ℂ) ^ n := by
     rw [← mul_pow]; congr 1; field_simp
   linear_combination
-    (-(exp (φ * I) ^ n * regularizedHypergeometric0F1 (n + 1) (-((k * r) ^ 2 / 4)))) * h2
+    (-(exp (φ * I) ^ n * regularizedHGFun ∅ {(n + 1 : ℂ)} (-((k * r) ^ 2 / 4)))) * h2
 
 /-- In spherical coordinates the spherical wave is
 `(r sin θ)ⁿ e^{inφ} (kr/2)^{-(n+1/2)} J_{n+1/2}(kr)`, a multiple of `j_n(kr) Pⁿₙ(cos θ) e^{inφ}`. -/
@@ -334,7 +330,7 @@ theorem sphericalWave_spherical (n : ℕ) {k : ℂ} {r : ℝ} (hkr : k * r ≠ 0
     show -(k ^ 2) * (r : ℂ) ^ 2 / 4 = -((k * r) ^ 2 / 4) by ring]
   rw [mul_pow]
   linear_combination (-((r * Real.sin θ : ℂ) ^ n * exp (φ * I) ^ n *
-    regularizedHypergeometric0F1 (n + 3 / 2) (-((k * r) ^ 2 / 4)))) * hinv
+    regularizedHGFun ∅ {(n + 3 / 2 : ℂ)} (-((k * r) ^ 2 / 4)))) * hinv
 
 /-- Temme's heat-conduction mode in a cylinder (§10.3.1): `J₀(jr) e^{-j²t}`. -/
 @[expose]
@@ -352,16 +348,16 @@ theorem heatMode_pde (j t : ℝ) {r : ℝ} (hr : r ≠ 0) :
   set a : ℂ := -((j : ℂ) ^ 2) / 4
   have hJ : (fun r : ℝ => heatMode j r t) = fun r : ℝ =>
       (fun _ : ℝ => exp (-(j ^ 2 : ℂ) * t)) r *
-        regularizedHypergeometric0F1 1 (a * (r : ℂ) ^ 2 + 0) := by
+        regularizedHGFun ∅ {(1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) := by
     funext s; simp only [heatMode, besselJ_eq_regularized, a]; rw [cpow_zero]; ring_nf
   have D2 := iteratedDeriv_two_mul_regularizedHypergeometric0F1
     (h := fun _ : ℝ => exp (-(j ^ 2 : ℂ) * t))
     (h1 := fun _ => 0) (h2 := fun _ => 0) (fun s => hasDerivAt_const s _)
     (fun s => hasDerivAt_const s _) 1 a 0 r
   have D1 : deriv (fun r : ℝ => (fun _ : ℝ => exp (-(j ^ 2 : ℂ) * t)) r *
-      regularizedHypergeometric0F1 1 (a * (r : ℂ) ^ 2 + 0)) r =
+      regularizedHGFun ∅ {(1 : ℂ)} (a * (r : ℂ) ^ 2 + 0)) r =
       exp (-(j ^ 2 : ℂ) * t) *
-        (regularizedHypergeometric0F1 (1 + 1) (a * (r : ℂ) ^ 2 + 0) * (2 * a * r)) :=
+        (regularizedHGFun ∅ {(1 + 1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) * (2 * a * r)) :=
     ((hasDerivAt_regularizedHypergeometric0F1_quadratic 1 a 0 r).const_mul _).deriv
   have Dt : deriv (fun t : ℝ => heatMode j r t) t =
       besselJ 0 (j * r) * (-(j ^ 2 : ℂ) * exp (-(j ^ 2 : ℂ) * t)) := by
@@ -371,18 +367,18 @@ theorem heatMode_pde (j t : ℝ) {r : ℝ} (hr : r ≠ 0) :
       exact this.congr_deriv (by simp; ring)
     simp only [heatMode]
     exact (he.const_mul _).deriv
-  have hcont : regularizedHypergeometric0F1 1 (a * (r : ℂ) ^ 2 + 0) = 1 *
-      regularizedHypergeometric0F1 (1 + 1) (a * (r : ℂ) ^ 2 + 0) +
-      (a * (r : ℂ) ^ 2 + 0) * regularizedHypergeometric0F1 (1 + 1 + 1) (a * (r : ℂ) ^ 2 + 0) :=
+  have hcont : regularizedHGFun ∅ {(1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) = 1 *
+      regularizedHGFun ∅ {(1 + 1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) +
+      (a * (r : ℂ) ^ 2 + 0) * regularizedHGFun ∅ {(1 + 1 + 1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) :=
     regularized0F1_contiguous _ _
-  have hJ0 : besselJ 0 (j * r) = regularizedHypergeometric0F1 1 (a * (r : ℂ) ^ 2 + 0) := by
+  have hJ0 : besselJ 0 (j * r) = regularizedHGFun ∅ {(1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) := by
     simp only [besselJ_eq_regularized, a]; rw [cpow_zero]; ring_nf
   rw [hJ, D2, D1, Dt, hJ0]
   have hr' : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr
   generalize exp (-(j ^ 2 : ℂ) * t) = E
-  generalize regularizedHypergeometric0F1 1 (a * (r : ℂ) ^ 2 + 0) = G0 at *
-  generalize regularizedHypergeometric0F1 (1 + 1) (a * (r : ℂ) ^ 2 + 0) = G1 at *
-  generalize regularizedHypergeometric0F1 (1 + 1 + 1) (a * (r : ℂ) ^ 2 + 0) = G2 at *
+  generalize regularizedHGFun ∅ {(1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) = G0 at *
+  generalize regularizedHGFun ∅ {(1 + 1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) = G1 at *
+  generalize regularizedHGFun ∅ {(1 + 1 + 1 : ℂ)} (a * (r : ℂ) ^ 2 + 0) = G2 at *
   field_simp
   simp only [a] at hcont ⊢
   linear_combination ((j : ℂ) ^ 2 * E) * hcont

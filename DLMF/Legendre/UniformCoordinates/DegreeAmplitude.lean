@@ -460,7 +460,7 @@ theorem CylinderCoordinate.hasDerivAt_lhsOuter {α ζ : ℝ} (hα : 0 < α) (hζ
     linear_combination hs2
 
 /-- For `α > 0`, `lhsOuter α` is continuous on `[α, ∞)`. -/
-theorem CylinderCoordinate.lhsOuter_continuousOn {α : ℝ} (hα : 0 < α) : ContinuousOn
+theorem CylinderCoordinate.continuousOn_lhsOuter {α : ℝ} (hα : 0 < α) : ContinuousOn
     (CylinderCoordinate.lhsOuter α) (Ici α) := by
   have h1 : ContinuousOn (fun ζ : ℝ => Real.arcosh (ζ/α)) (Ici α) :=
     Real.continuousOn_arcosh.comp (continuous_id.div_const α).continuousOn fun ζ hζ => by
@@ -473,7 +473,7 @@ theorem CylinderCoordinate.lhsOuter_continuousOn {α : ℝ} (hα : 0 < α) : Con
 theorem CylinderCoordinate.lhsOuter_strictMonoOn {α : ℝ} (hα : 0 < α) : StrictMonoOn
     (CylinderCoordinate.lhsOuter α) (Ici α) := by
   refine strictMonoOn_of_deriv_pos (convex_Ici α)
-      (CylinderCoordinate.lhsOuter_continuousOn hα) fun ζ hζ => ?_
+      (CylinderCoordinate.continuousOn_lhsOuter hα) fun ζ hζ => ?_
   rw [interior_Ici] at hζ
   have hζ : α < ζ := hζ
   rw [(CylinderCoordinate.hasDerivAt_lhsOuter hα hζ).deriv]
@@ -515,7 +515,7 @@ theorem CylinderCoordinate.lhsOuter_surj {α c : ℝ} (hα : 0 < α) (hc : 0 ≤
     have : c ≤ T^2/4 - α*T := by rw [hT]; nlinarith
     linarith
   obtain ⟨ζ, hζ, h⟩ := intermediate_value_Icc (show α ≤ T by linarith)
-    ((CylinderCoordinate.lhsOuter_continuousOn hα).mono Icc_subset_Ici_self)
+    ((CylinderCoordinate.continuousOn_lhsOuter hα).mono Icc_subset_Ici_self)
     (show c ∈ Icc (CylinderCoordinate.lhsOuter α α) (CylinderCoordinate.lhsOuter α T)
         from ⟨by rw [CylinderCoordinate.lhsOuter_self hα]; exact hc, hcT⟩)
   exact ⟨ζ, hζ.1, h⟩

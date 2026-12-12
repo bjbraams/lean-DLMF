@@ -26,6 +26,7 @@ import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import DLMFMathlib.Analysis.SpecialFunctions.Gamma.Values
 import Mathlib.Analysis.Convex.Contractible
 public import DLMF.ErrorFunctions.RepeatedPCF
+import DLMFMathlib.Analysis.SpecialFunctions.Pow.HalfPowersAndRays
 
 /-!
 # Repeated integrals of the complementary error function (DLMF §7.18)
@@ -149,7 +150,7 @@ theorem iteratedErfc_kummerM (n : ℕ) (z : ℂ) :
       (s*z*exp (-(s*z)^2/4)*kummerM (((n:ℂ)+1/2)/2+3/4) (3/2) ((s*z)^2/2))) = _
   rw [show -(((n:ℂ)+1/2)/2+1/4)=((-(n:ℤ)-1:ℤ):ℂ)/2 by push_cast; ring,
     show -(((n:ℂ)+1/2)/2-1/4)=((-(n:ℤ):ℤ):ℂ)/2 by push_cast; ring,
-    two_cpow_int_half,two_cpow_int_half,mul_pow,hs]
+    two_cpow_intCast_div_two,two_cpow_intCast_div_two,mul_pow,hs]
   rw [show 3/4+((n:ℂ)+1/2)/2=n/2+1 by ring,
     show 1/4+((n:ℂ)+1/2)/2=n/2+1/2 by ring,
     show ((n:ℂ)+1/2)/2+1/4=n/2+1/2 by ring,
@@ -180,7 +181,7 @@ theorem iteratedErfc_kummerU (n : ℕ) {z : ℂ} (hz : 0 < z.re) :
       ((2:ℂ)^(-(1/4)-((n:ℂ)+1/2)/2)*exp (-(s*z)^2/4)*
         kummerU (((n:ℂ)+1/2)/2+1/4) (1/2) ((s*z)^2/2)) = _
   rw [show (-(1/4)-((n:ℂ)+1/2)/2)=((-(n:ℤ)-1:ℤ):ℂ)/2 by push_cast; ring,
-    two_cpow_int_half, mul_pow, hs,
+    two_cpow_intCast_div_two, mul_pow, hs,
     show (((n:ℂ)+1/2)/2+1/4)=(n:ℂ)/2+1/2 by ring,
     show (2*z^2)/2=z^2 by ring]
   have hscale : (2:ℂ)/s^(n+1)*s^(-(n:ℤ)-1)=1/(2:ℂ)^n := by

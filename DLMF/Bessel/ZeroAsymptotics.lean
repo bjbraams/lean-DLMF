@@ -16,7 +16,7 @@ import all TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 # Consecutive-zero gaps and McMahon expansions
 
 Temme, *Special Functions* (1996), Theorem 9.3, (9.57)–(9.59), and Exercise 9.5,
-pp. 242–243, 250, synopses TEM-09-12/14. Enumerations are complete and increasing,
+pp. 242–243, 250. Enumerations are complete and increasing,
 so their indexing cannot be shifted by omitting finitely many zeros.
 -/
 

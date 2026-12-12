@@ -330,7 +330,7 @@ private lemma pichoridesMinorant_le_halfPlanePoisson_of_radius {F : ℂ → ℂ}
   have hH : HarmonicOnNhd H U := ((halfPlanePoisson_harmonic hvi).mono inter_subset_right).add
     (harmonicOnNhd_const _)
   have hHc : ContinuousOn H (closure U) :=
-    ((halfPlanePoisson_continuous hvcont hB).add continuous_const).continuousOn
+    ((continuous_halfPlanePoisson hvcont hB).add continuous_const).continuousOn
   have hboundary (w : ℂ) (hw : w ∈ frontier U) : u w ≤ H w := by
     have hc : w ∈ closure U := frontier_subset_closure hw
     have hi : 0 ≤ w.im := hhalf hc

@@ -47,7 +47,7 @@ DLMF 26.1.1 introduces the rising and falling factorials `x^{(n)} = x(x+1)⋯(x+
 `Equiv.Perm`, its cycles are `Equiv.Perm.cycleFactorsFinset` (with the cycle type, fixed points
 included, in `Equiv.Perm.partition`), a partition of a finite set `S` is a `Finpartition S`,
 and a partition of an integer `n` is a `Nat.Partition n` (the partition function `p(n)` is
-`DLMF.Partitions.partitionFunction`).
+`DLMF.NumberTheory.partitionFunction`).
 
 Lattice paths have no Mathlib counterpart. A lattice path from `(0, 0)` to `(m, n)` with steps
 in a finite set `steps ⊆ ℕ × ℕ` is the list of its steps, a list of elements of `steps` whose sum

@@ -403,7 +403,7 @@ theorem CylinderBarnesContinuation.U_integral {a z : ℂ} (ha : ∀ n : ℕ, a �
     refine DifferentiableAt.differentiableWithinAt ?_
     exact (differentiableAt_const _).mul ((((differentiableAt_Gamma _ hG).comp a
       (by fun_prop)).mul ((differentiableAt_const _).mul (DifferentiableAt.const_cpow
-        (by fun_prop) (Or.inl hz0)))).mul (parabolicCylinderU_entire_order z a))
+        (by fun_prop) (Or.inl hz0)))).mul (differentiable_parabolicCylinderU_order z a))
   have hpos : ∀ a : ℂ, 0 < (1/2+1*a).re → CylinderBarnesContinuation.canonicalValue z a = W a := by
     intro a hA
     have := CylinderBarnesContinuation.U_pos (a := a) hz0 hz
@@ -429,20 +429,23 @@ theorem CylinderBarnesContinuation.U_integral {a z : ℂ} (ha : ∀ n : ℕ, a �
 
 /-- The residue sum of the continued Barnes integral for `U` is the sum of the residues at the poles
 to the left of the line. -/
-theorem CylinderBarnesContinuation.sum_false (a z : ℂ) (c : ℝ) : pcfBarnesResidueSum false a z c =
+theorem CylinderBarnesContinuation.sum_false (a z : ℂ) (c : ℝ) : parabolicCylinderBarnesResidueSum
+    false a z c =
     ∑ n ∈ Finset.range (CylinderBarnesContinuation.poleCount (1/2+1*a) c),
         CylinderBarnesContinuation.residue (1/2+1*a) z n := by
-  simp only [pcfBarnesResidueSum, pcfBarnesResidue, CylinderBarnesContinuation.poleCount,
+  simp only [parabolicCylinderBarnesResidueSum, parabolicCylinderBarnesResidue,
+      CylinderBarnesContinuation.poleCount,
       CylinderBarnesContinuation.residue, Bool.false_eq_true,
     ite_false, mul_one]
   rw [show (1/2:ℂ)+1*a = a+1/2 by ring]
 
 /-- The residue sum of the continued Barnes integral for `V` is the sum of the residues at the poles
 to the left of the line. -/
-theorem CylinderBarnesContinuation.sum_true (a z : ℂ) (c : ℝ) : pcfBarnesResidueSum true a z c =
+theorem CylinderBarnesContinuation.sum_true (a z : ℂ) (c : ℝ) : parabolicCylinderBarnesResidueSum
+    true a z c =
     ∑ n ∈ Finset.range (CylinderBarnesContinuation.poleCount (1/2+1*(-a)) c),
-        pcfBarnesResidue true a z n := by
-  simp only [pcfBarnesResidueSum, CylinderBarnesContinuation.poleCount, ite_true]
+        parabolicCylinderBarnesResidue true a z n := by
+  simp only [parabolicCylinderBarnesResidueSum, CylinderBarnesContinuation.poleCount, ite_true]
   rw [show (1/2:ℂ)+1*(-a) = 1/2-a by ring]
 
 /-- For `z ≠ 0` with `|ph z| < π/2`, the residues at `iz` and `-iz` with `A = 1/2 - a` add up to
@@ -451,10 +454,10 @@ theorem CylinderBarnesContinuation.residue_true {a z : ℂ} (hz0 : z ≠ 0)
     (hz : |arg z| < π/2) (n : ℕ) :
     CylinderBarnesContinuation.residue (1/2+1*(-a)) (I*z) n +
         CylinderBarnesContinuation.residue (1/2+1*(-a)) (-I*z) n =
-      2 * pcfBarnesResidue true a z n := by
+      2 * parabolicCylinderBarnesResidue true a z n := by
   obtain ⟨e1, e2⟩ := CylinderContour.I_mul_cpow
       ((Complex.abs_arg_lt_pi_div_two_iff.mp hz).resolve_right hz0) ((1/2+1*(-a)) + n)
-  simp only [CylinderBarnesContinuation.residue, pcfBarnesResidue, ite_true]
+  simp only [CylinderBarnesContinuation.residue, parabolicCylinderBarnesResidue, ite_true]
   rw [e1, e2, show (1/2:ℂ)+1*(-a) = 1/2-a by ring, Complex.cos]
   have q1 : exp (π/2*I*((1/2-a)+n)) = exp (π*((1/2-a+n)/2)*I) := by congr 1; ring
   have q2 : exp (-(π/2)*I*((1/2-a)+n)) = exp (-(π*((1/2-a+n)/2))*I) := by congr 1; ring
@@ -467,7 +470,8 @@ theorem parabolicCylinderU_barnes_continued {a z : ℂ} (ha : ∀ n : ℕ, 1*a �
     (hz : |arg z| < 3*π/4) {c : ℝ} (hc : 0 < c) (havoid : ∀ n : ℕ, 2*c ≠ 1/2+1*a.re+n) :
     HasIntegralWholeLine
         (fun y : ℝ => let t : ℂ := c+y*I; Gamma t*Gamma (1/2+1*a-2*t)*2^t*z^(2*t)*1)
-        (2*π*(Gamma (1/2+1*a)*(exp (z^2/4)*z^(a+1/2))*parabolicCylinderU a z+pcfBarnesResidueSum
+        (2*π*(Gamma (1/2+1*a)*(exp (z^2/4)*z^(a+1/2))*parabolicCylinderU a
+            z+parabolicCylinderBarnesResidueSum
         false a z c)) := by
   have ha' : ∀ n : ℕ, a ≠ -1/2 - n := fun n h => ha n (by rw [h]; ring)
   have hav : ∀ n : ℕ, 2*c ≠ (1/2+1*a).re + n := fun n h => havoid n (by simp at h ⊢; linarith)
@@ -487,7 +491,7 @@ theorem parabolicCylinderV_barnes_continued {a z : ℂ} (ha : ∀ n : ℕ, -1*a 
     HasIntegralWholeLine
         (fun y : ℝ => let t : ℂ := c+y*I; Gamma t*Gamma (1/2+-1*a-2*t)*2^t*z^(2*t)*cos (π*t))
         (2*π*(Gamma (1/2+-1*a)*((Real.sqrt (π/2):ℂ)*exp (-z^2/4)*z^(-a+1/2))*parabolicCylinderV a
-        z+pcfBarnesResidueSum true a z c)) := by
+        z+parabolicCylinderBarnesResidueSum true a z c)) := by
   have ha' : ∀ n : ℕ, -a ≠ -1/2 - n := fun n h => ha n (by rw [neg_one_mul, h]; ring)
   have hav : ∀ n : ℕ, 2*c ≠ (1/2+1*(-a)).re + n := fun n h => havoid n (by simp at h ⊢; linarith)
   have hz2 : |arg z| < π/2 := by linarith [Real.pi_pos]
@@ -519,7 +523,7 @@ theorem parabolicCylinderV_barnes_continued {a z : ℂ} (ha : ∀ n : ℕ, -1*a 
       (CylinderBarnesContinuation.integrand (1/2+1*(-a)) (I*z) (c + y*I) +
           CylinderBarnesContinuation.integrand (1/2+1*(-a)) (-I*z) (c + y*I))/2 =
       2*π*(Gamma (1/2+-1*a)*((Real.sqrt (π/2):ℂ)*exp (-z^2/4)*z^(-a+1/2))*parabolicCylinderV a
-          z+pcfBarnesResidueSum true a z c) by
+          z+parabolicCylinderBarnesResidueSum true a z c) by
     rw [← hI]; exact CylinderIntegrals.hasIntegralWholeLine ((i1.add i2).div_const 2)
   rw [integral_div, integral_add i1 i2, CylinderBarnesContinuation.U_integral ha' hp0 hpa hc hav,
     CylinderBarnesContinuation.U_integral ha' hm0 hma hc hav, CylinderBarnesContinuation.sum_true]
@@ -528,7 +532,7 @@ theorem parabolicCylinderV_barnes_continued {a z : ℂ} (ha : ∀ n : ℕ, -1*a 
       ∑ n ∈ Finset.range (CylinderBarnesContinuation.poleCount (1/2+1*(-a)) c),
           CylinderBarnesContinuation.residue (1/2+1*(-a)) (-I*z) n =
       2 * ∑ n ∈ Finset.range (CylinderBarnesContinuation.poleCount (1/2+1*(-a)) c),
-          pcfBarnesResidue true a z n := by
+          parabolicCylinderBarnesResidue true a z n := by
     rw [← Finset.sum_add_distrib, Finset.mul_sum]
     exact Finset.sum_congr rfl fun n _ => CylinderBarnesContinuation.residue_true hz0 hz2 n
   have hM : Gamma (1/2+1*(-a))*(exp ((I*z)^2/4)*(I*z)^(-a+1/2))*parabolicCylinderU (-a) (I*z) +

@@ -166,7 +166,7 @@ private theorem isBigO_besselJ_fixed_zero_in_cube_root
   have hu : Tendsto u atTop (𝓝 z) := TransitionScale.tendsto_besselJ_fixed_zero_scaled j hj n
   have hb : Tendsto b atTop (𝓝 (z : ℂ)) := continuous_ofReal.continuousAt.tendsto.comp hu
   have hF : AnalyticAt ℂ F (z : ℂ) :=
-    TransitionScale.scaledAiryAi_entire _ (mem_univ _)
+    TransitionScale.analyticOnNhd_scaledAiryAi _ (mem_univ _)
   have hG : AnalyticAt ℂ G (z : ℂ) := by
     have hd : Differentiable ℂ DLMF.Airy.airyAiDeriv :=
       fun x => (DLMF.Airy.hasDerivAt_airyAiDeriv x).differentiableAt

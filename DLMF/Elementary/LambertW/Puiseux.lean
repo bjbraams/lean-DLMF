@@ -576,7 +576,7 @@ private theorem analyticAt_branchPointPrincipal {p : ℂ} (hp : p.re ≠ 0) :
   have hz : branchPointArgument p ∈ lambertPrincipalDomain := branchPointArgument_off_cut hp
   have ha : AnalyticAt ℂ branchPointArgument p := by unfold branchPointArgument; fun_prop
   exact AnalyticAt.comp (f := branchPointArgument) (x := p)
-    (lambertW_principal_analytic _ hz) ha
+    (analyticOnNhd_lambertW_zero _ hz) ha
 
 /-- The lower determination composed with the quadratic argument is analytic off the cut. -/
 private theorem analyticAt_branchPointLower {p : ℂ} (hp : ‖p‖ < 1) (hRe : p.re ≠ 0) :

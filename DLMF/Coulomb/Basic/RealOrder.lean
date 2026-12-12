@@ -17,7 +17,7 @@ complex-order unnormalized wave `DLMF.Coulomb.coulombWaveComplex`; all powers at
 are taken on the principal branch, which is the positive real power there.
 
 The declarations live in `DLMF.Coulomb.RealOrder`, so that they do not clash with the
-natural-order functions `DLMF.Confluent.coulombF` etc. of DLMF §33.2.
+natural-order functions `DLMF.Coulomb.coulombF` etc. of DLMF §33.2.
 
 ## Main definitions
 
@@ -127,29 +127,29 @@ theorem coulombNormalization_pos {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (η : ℝ) :
 
 /-- At natural `ℓ = n` the phase shift is the phase shift `σ_n(η)` of DLMF 33.2.10. -/
 theorem coulombSigma_natCast (n : ℕ) (η : ℝ) :
-    coulombSigma n η = DLMF.Confluent.coulombSigma n η := by
-  simp only [coulombSigma, DLMF.Confluent.coulombSigma, ofReal_natCast]
+    coulombSigma n η = DLMF.Coulomb.coulombSigma n η := by
+  simp only [coulombSigma, DLMF.Coulomb.coulombSigma, ofReal_natCast]
 
 /-- At natural `ℓ = n` the normalization is the constant `C_n(η)` of DLMF 33.2.5, since
 `Γ(2n + 2) = (2n + 1)!`. -/
 theorem coulombNormalization_natCast (n : ℕ) (η : ℝ) :
-    coulombNormalization n η = DLMF.Confluent.coulombC n η := by
-  rw [coulombNormalization, DLMF.Confluent.coulombC, Real.rpow_natCast,
+    coulombNormalization n η = DLMF.Coulomb.coulombC n η := by
+  rw [coulombNormalization, DLMF.Coulomb.coulombC, Real.rpow_natCast,
     show (2 : ℝ) * n + 2 = ((2 * n + 1 : ℕ) : ℝ) + 1 by push_cast; ring,
     Real.Gamma_nat_eq_factorial, ofReal_natCast]
 
 /-- At natural `ℓ = n` the complex-order wave is the natural-order wave `coulombWave`; the
 principal power `ρ^{(n : ℂ) + 1}` is the ordinary power `ρ^{n+1}` for every `ρ`. -/
 theorem coulombWaveComplex_natCast (n : ℕ) (η : ℝ) (ρ : ℂ) :
-    DLMF.Coulomb.coulombWaveComplex n η ρ = DLMF.Confluent.coulombWave n η ρ := by
-  rw [DLMF.Coulomb.coulombWaveComplex, DLMF.Confluent.coulombWave,
+    DLMF.Coulomb.coulombWaveComplex n η ρ = DLMF.Coulomb.coulombWave n η ρ := by
+  rw [DLMF.Coulomb.coulombWaveComplex, DLMF.Coulomb.coulombWave,
     show (n : ℂ) + 1 = ((n + 1 : ℕ) : ℂ) by push_cast; ring, cpow_natCast]
 
 /-- At natural `ℓ = n` the real-order regular wave is the regular Coulomb function `F_n(η, ρ)`
 of DLMF 33.2.4, for every real `ρ`. -/
 theorem coulombF_natCast (n : ℕ) (η ρ : ℝ) :
-    coulombF n η ρ = DLMF.Confluent.coulombF n η ρ := by
-  rw [coulombF, DLMF.Confluent.coulombF, coulombNormalization_natCast, ofReal_natCast,
+    coulombF n η ρ = DLMF.Coulomb.coulombF n η ρ := by
+  rw [coulombF, DLMF.Coulomb.coulombF, coulombNormalization_natCast, ofReal_natCast,
     coulombWaveComplex_natCast]
 
 end DLMF.Coulomb.RealOrder

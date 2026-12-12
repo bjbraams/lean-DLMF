@@ -264,7 +264,7 @@ theorem LaplaceIntegrals.finiteMoment_one (x : ℝ) (n : ℕ) :
 theorem LaplaceIntegrals.legendreQ_nat_recurrence (k : ℕ) {z : ℂ} (hz : z-1 ∈ slitPlane) :
     ((k:ℂ)+2) * legendreQ ((k+2:ℕ):ℂ) z =
       (2*k+3)*z*legendreQ ((k+1:ℕ):ℂ) z - ((k:ℂ)+1) * legendreQ k z := by
-  have hrec := olverQ_recurrence_3 (k:ℂ) 0 hz
+  have hrec := olverQ_degree_recurrence (k:ℂ) 0 hz
   rw [show (k:ℂ)+2 = ((k+1+1:ℕ):ℂ) by push_cast; ring,
     show (k:ℂ)+1 = ((k+1:ℕ):ℂ) by push_cast; ring, olverQ_nat_zero_order _,
     olverQ_nat_zero_order _, olverQ_nat_zero_order _] at hrec
@@ -707,7 +707,7 @@ theorem LaplaceIntegrals.associatedP_sineMoment {x : ℝ} (hx : 1 < x) (m p : �
     induction m with
     | zero =>
       refine ⟨fun p => by rw [Nat.cast_zero, zero_add, h0, hc0]; simp; ring, fun p => ?_⟩
-      have h7 := associatedP_recurrence_7 ((p+1:ℕ):ℂ) 0 hx1
+      have h7 := associatedP_order_degree_recurrence ((p+1:ℕ):ℂ) 0 hx1
       have hK := LaplaceIntegrals.sineMoment_one x p
       rw [hb1, zero_add, show ((p+1:ℕ):ℂ)+1 = ((p+2:ℕ):ℂ) by push_cast; ring, h0, h0] at h7
       apply mul_left_cancel₀ hs
@@ -728,7 +728,7 @@ theorem LaplaceIntegrals.associatedP_sineMoment {x : ℝ} (hx : 1 < x) (m p : �
       linear_combination h7 + ((p:ℂ)+2)/π * hK
     | succ k ih =>
       refine ⟨ih.2, fun p => ?_⟩
-      have h6 := associatedP_recurrence_6 ((k+1+1+p:ℕ):ℂ) (k:ℂ) hx1
+      have h6 := associatedP_order_recurrence ((k+1+1+p:ℕ):ℂ) (k:ℂ) hx1
       have e1 := ih.1 (p+2)
       have e2 := ih.2 (p+1)
       rw [show k+(p+2) = k+1+1+p by ring] at e1

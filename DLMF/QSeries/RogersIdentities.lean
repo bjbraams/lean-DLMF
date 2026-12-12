@@ -429,18 +429,18 @@ private theorem hasSum_weightedBeta {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) :
 
 /-- Iterating the finite limiting Bailey step from the unit pair produces the nested sums. -/
 private theorem beta_pair {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) :
-    DLMF.Bailey.IsBaileyPair 1 q
-      (fun n => q ^ (k * (n * n)) * DLMF.Bailey.unitAlpha 1 q n) (beta q k) := by
+    DLMF.QSeries.Bailey.IsBaileyPair 1 q
+      (fun n => q ^ (k * (n * n)) * DLMF.QSeries.Bailey.unitAlpha 1 q n) (beta q k) := by
   have hQ (n : ℕ) := qPochhammer_self_ne_zero hq n
   induction k with
   | zero =>
     intro n
-    simpa [beta] using (DLMF.Bailey.unit_pair 1 q n (fun m _ => hQ m)
+    simpa [beta] using (DLMF.QSeries.Bailey.unit_pair 1 q n (fun m _ => hQ m)
       (by simpa using hQ (n + n)))
   | succ k ih =>
     intro n
-    have H := DLMF.Bailey.bailey_limit_relation (n := n) (α := fun j =>
-        q ^ (k * (j * j)) * DLMF.Bailey.unitAlpha 1 q j) (β := beta q k)
+    have H := DLMF.QSeries.Bailey.bailey_limit_relation (n := n) (α := fun j =>
+        q ^ (k * (j * j)) * DLMF.QSeries.Bailey.unitAlpha 1 q j) (β := beta q k)
       (fun j _ => ih j) (fun m _ => hQ m) (by simpa using hQ (n + n))
     rw [beta]
     simp only [one_pow, one_mul] at H
@@ -524,9 +524,9 @@ theorem hasSum_andrewsGordon (k : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
     cases k with
     | zero => exact hasSum_weightedBeta_zero_degree q
     | succ k => exact hasSum_weightedBeta hq k
-  have hα := DLMF.Bailey.hasSum_unitAlpha_pow hq hq0 k
+  have hα := DLMF.QSeries.Bailey.hasSum_unitAlpha_pow hq hq0 k
   have ha := hα.congr_fun (g := fun n => q ^ (n * n) *
-        (q ^ (k * (n * n)) * DLMF.Bailey.unitAlpha 1 q n)) fun n => by
+        (q ^ (k * (n * n)) * DLMF.QSeries.Bailey.unitAlpha 1 q n)) fun n => by
     rw [Nat.add_mul, one_mul, pow_add]
     ring
   have hB := DLMF.QHypergeometric.limiting_bailey_transform hq (beta_pair hq k)

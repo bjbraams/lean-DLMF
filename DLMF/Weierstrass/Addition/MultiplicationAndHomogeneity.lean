@@ -805,8 +805,8 @@ theorem weierstrassP_scale (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) (z : ℂ) :
 /-- DLMF 23.10.18: `ζ(cz|c𝕃) = c⁻¹ζ(z|𝕃)`. -/
 @[dlmf 23.10.E18]
 theorem weierstrassZeta_scale (c : ℂ) (hc : c ≠ 0) (L : PeriodPair) (z : ℂ) :
-    weierstrassZeta (scalePeriodPair c hc L) (c * z) = c⁻¹ * weierstrassZeta L z := by
-  simp only [weierstrassZeta]
+    PeriodPair.weierstrassZeta (scalePeriodPair c hc L) (c * z) = c⁻¹ * L.weierstrassZeta z := by
+  simp only [weierstrassZeta_def]
   rw [← (scalePeriodPairLatticeEquiv c hc L).tsum_eq, ← tsum_mul_left]
   refine tsum_congr fun l => ?_
   simp only [scalePeriodPairLatticeEquiv, Equiv.coe_fn_mk]

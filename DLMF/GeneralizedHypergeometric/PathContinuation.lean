@@ -591,7 +591,8 @@ theorem generalizedHypergeometric_continuation_along {a b : Multiset ℂ} (h : a
 
 /-- Every fixed analytically continued regularized branch is jointly entire in its parameters. -/
 @[dlmf 16.2.E5]
-theorem generalizedContinued_parameter_entire {q : ℕ} (γ : ℝ → ℂ) (hc : ContinuousOn γ (Icc 0 1))
+theorem differentiable_generalizedContinued_parameter {q : ℕ} (γ : ℝ → ℂ) (hc : ContinuousOn γ (Icc
+    0 1))
     (hs : ∀ t ∈ Icc (0 : ℝ) 1, γ t ≠ 0 ∧ γ t ≠ 1) (h0 : ‖γ 0‖ < 1)
     (F : ((Fin (q + 1) → ℂ) × (Fin q → ℂ)) → ℝ → ℂ → ℂ)
     (hF : ∀ P, TauCeti.IsAnalyticContinuationAlong (F P) γ (Icc 0 1) ∧

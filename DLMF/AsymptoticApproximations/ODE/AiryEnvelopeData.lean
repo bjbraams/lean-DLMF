@@ -252,10 +252,10 @@ theorem weight_properties : Continuous weight ∧ Monotone weight ∧ ∀ x, 1 �
   have hsqrt (x : ℝ) (hx : airyEnvCrit ≤ x) : 1 ≤ Real.sqrt (R x) := by
     simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt (hRone x hx)
   have hRc : ContinuousOn R (Ici airyEnvCrit) := by
-    have hAc : Continuous Airy.Real.airyAi := continuous_iff_continuousAt.mpr fun x =>
-      (Airy.Real.hasDerivAt_airyAi x).continuousAt
-    have hBc : Continuous Airy.Real.airyBi := continuous_iff_continuousAt.mpr fun x =>
-      (Airy.Real.hasDerivAt_airyBi x).continuousAt
+    have hAc : Continuous Airy.Real.airyAi :=
+      Airy.Real.continuous_airyAi
+    have hBc : Continuous Airy.Real.airyBi :=
+      Airy.Real.continuous_airyBi
     exact hBc.continuousOn.div hAc.continuousOn (fun x hx => (hpos x hx).1.ne')
   have hwc : Continuous weight := by
     apply continuous_if (p := fun x : ℝ => x ≤ airyEnvCrit)
@@ -295,10 +295,10 @@ theorem modulus_properties : Continuous modulus ∧ Continuous derivativeModulus
     ∀ x, 0 < modulus x ∧ 0 < derivativeModulus x := by
   have hw := weight_properties
   have hwpos (x : ℝ) : 0 < weight x := lt_of_lt_of_le zero_lt_one (hw.2.2 x)
-  have hAc : Continuous Airy.Real.airyAi := continuous_iff_continuousAt.mpr fun x =>
-    (Airy.Real.hasDerivAt_airyAi x).continuousAt
-  have hBc : Continuous Airy.Real.airyBi := continuous_iff_continuousAt.mpr fun x =>
-    (Airy.Real.hasDerivAt_airyBi x).continuousAt
+  have hAc : Continuous Airy.Real.airyAi :=
+      Airy.Real.continuous_airyAi
+  have hBc : Continuous Airy.Real.airyBi :=
+      Airy.Real.continuous_airyBi
   have hAdc : Continuous Airy.Real.airyAiDeriv := continuous_iff_continuousAt.mpr fun x =>
     (Airy.Real.hasDerivAt_airyAiDeriv x).continuousAt
   have hBdc : Continuous Airy.Real.airyBiDeriv := continuous_iff_continuousAt.mpr fun x =>

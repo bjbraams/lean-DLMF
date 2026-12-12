@@ -349,7 +349,7 @@ theorem ErrorFunctionIntegrals.continuousOn_plus (s : ℂ) {a c : ℂ} (ha : 0 �
   have ht' : (t:ℂ) ≠ 0 := by exact_mod_cast ht.ne'
   refine ContinuousAt.continuousWithinAt ?_
   have hE : Continuous erfc := by
-    unfold erfc; have := differentiable_erf_complex.continuous; fun_prop
+    unfold erfc; have := differentiable_erf.continuous; fun_prop
   have h1 : ContinuousAt (fun t : ℝ => (a*t)^(1/2 : ℂ)) t := by
     refine (continuousAt_cpow_const_of_re_pos (Or.inl ?_) (by norm_num)).comp
       (by fun_prop : Continuous fun t : ℝ => a*(t:ℂ)).continuousAt
@@ -489,7 +489,7 @@ theorem ErrorFunctionIntegrals.laplace_plus {a b c : ℂ} (ha : 0 < a.re) (hb : 
     · refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun t ht => ?_)
       have ht : (0:ℝ) < t := ht
       have hE : Continuous erfc := by
-        unfold erfc; have := differentiable_erf_complex.continuous; fun_prop
+        unfold erfc; have := differentiable_erf.continuous; fun_prop
       have h1 : Tendsto (fun ε : ℝ => exp ((a-(b+ε))*t)) (𝓝[>] 0) (𝓝 (exp ((a-(b+((0:ℝ):ℂ)))*t))) :=
         ((by fun_prop : Continuous fun ε : ℝ => exp ((a-(b+ε))*t)).tendsto 0).mono_left
           nhdsWithin_le_nhds
@@ -553,7 +553,7 @@ theorem ErrorFunctionIntegrals.norm_erf_le_exp_mul_norm (w : ℂ) :
   have h := hs.norm_image_sub_le_of_norm_hasDerivWithin_le (f := erf)
     (f' := fun z => 2/Real.sqrt π*exp (-z^2))
     (C := 2/Real.sqrt π * Real.exp (max 0 (-(w^2).re)))
-    (fun z _ => (hasDerivAt_erf_complex z).hasDerivWithinAt) (fun z hz => ?_)
+    (fun z _ => (hasDerivAt_erf z).hasDerivWithinAt) (fun z hz => ?_)
     (left_mem_segment ℝ 0 w) (right_mem_segment ℝ 0 w)
   · have he : erf 0 = 0 := by simp [erf]
     simpa [he] using h

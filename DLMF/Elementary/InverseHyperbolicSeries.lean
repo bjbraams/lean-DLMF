@@ -130,7 +130,7 @@ theorem arsinh_sq_eq_generalizedHypergeometric {x : ℝ} (hx : |x| < 1) :
       norm_num at he
       linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
     · exact Complex.three_div_two_ne_neg_natCast n hn
-  have hg := generalizedHypergeometric_hasSum_disk
+  have hg := hasSum_generalizedHypergeometric_of_norm_lt_one
     (a := {(1 : ℂ), 1, 1}) (b := {2, 3 / 2}) (by simp) hb hz
   have he : ordinaryHypergeometric (1 / 2 : ℂ) (1 / 2) (3 / 2) (-(x : ℂ) ^ 2) ^ 2 =
       generalizedHypergeometric {1, 1, 1} {2, 3 / 2} (-(x : ℂ) ^ 2) := by

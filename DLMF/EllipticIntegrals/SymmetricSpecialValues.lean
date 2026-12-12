@@ -561,7 +561,7 @@ theorem symmetricEllipticRJ_zero_self_self {y : ℂ} (hy : y ∈ slitPlane) {p :
 
 /-- DLMF 19.20.8 (third), principal-value case, by partial fractions in the truncated
 integrals. -/
-private lemma symmetricEllipticRJ_self_right_of_neg_aux {x y p : ℝ} (hx : 0 ≤ x)
+private lemma symmetricEllipticRJ_self_right_of_neg_real {x y p : ℝ} (hx : 0 ≤ x)
     (hy : 0 < y) (hp : p < 0) :
     symmetricEllipticRJ x y y p = 3 / ((p : ℂ) - y) *
         (symmetricEllipticRC x y - symmetricEllipticRC x p) := by
@@ -653,7 +653,7 @@ value), `y > 0`. -/
 @[dlmf 19.20.E8]
 theorem symmetricEllipticRJ_zero_self_self_neg {y q : ℝ} (hy : 0 < y) (hq : 0 < q) :
     symmetricEllipticRJ 0 y y (-q : ℝ) = -3 * π / (2 * (y : ℂ) ^ (1 / 2 : ℂ) * (y + q)) := by
-  have H := symmetricEllipticRJ_self_right_of_neg_aux le_rfl hy (by linarith : -q < 0)
+  have H := symmetricEllipticRJ_self_right_of_neg_real le_rfl hy (by linarith : -q < 0)
   have hys : (y : ℂ) ∈ slitPlane := ofReal_mem_slitPlane.mpr hy
   have hRC : symmetricEllipticRC 0 (y : ℂ) = (π / 2) * ((y : ℂ) ^ (1 / 2 : ℂ))⁻¹ := by
     rw [← symmetricEllipticRF_self_right 0 (not_isNegReal_of_mem_slitPlane hys),
@@ -687,6 +687,6 @@ theorem symmetricEllipticRJ_self_right_eq_of_neg {x y p : ℝ} (hx : 0 ≤ x)
     (hy : 0 < y) (hp : p < 0) :
     symmetricEllipticRJ x y y p = 3 / ((p : ℂ) - y) *
         (symmetricEllipticRC x y - symmetricEllipticRC x p) :=
-  symmetricEllipticRJ_self_right_of_neg_aux hx hy hp
+  symmetricEllipticRJ_self_right_of_neg_real hx hy hp
 
 end DLMF.EllipticIntegrals

@@ -25,16 +25,19 @@ auxiliary functions with their oscillatory integrals (DLMF 8.21.16–8.21.23).
 
 ## Main definitions
 
-* `genTrigAuxF`, `genTrigAuxG`: the generalized auxiliary functions of DLMF 8.21.18 and
+* `generalizedSinIntegralAuxiliaryF`, `generalizedSinIntegralAuxiliaryG`: the generalized auxiliary
+  functions of DLMF 8.21.18 and
   8.21.19.
 
 ## Main results
 
 * `genSinInt_spherical_series`, `genCosInt_spherical_series`: the spherical Bessel series
   DLMF 8.21.16 and 8.21.17.
-* `genSinIntTail_aux`, `genCosIntTail_aux`: the upper integrals through the auxiliary
+* `genSinIntTail_eq_auxiliary`, `genCosIntTail_eq_auxiliary`: the upper integrals through the
+  auxiliary
   functions, DLMF 8.21.20 and 8.21.21.
-* `genTrigAuxF_oscillatory_integral`, `genTrigAuxG_oscillatory_integral`: DLMF 8.21.22 and
+* `generalizedSinIntegralAuxiliaryF_oscillatory_integral`,
+  `generalizedSinIntegralAuxiliaryG_oscillatory_integral`: DLMF 8.21.22 and
   8.21.23.
 
 -/
@@ -256,7 +259,7 @@ theorem genSinInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n+1)) 
       have h1 : ∑' n, c n * Bessel.sphericalJ (2*n+1) (-w) = -∑' n, c n *
           Bessel.sphericalJ (2*n+1) w := by
         rw [← tsum_neg]; congr 1; funext n
-        rw [Bessel.SphericalSeries.sphericalJ_neg, pow_succ, pow_mul]; simp
+        rw [Bessel.sphericalJ_neg, pow_succ, pow_mul]; simp
       have h2 : H (-w) = -H w := by
         simp only [hH]; rw [← tsum_neg]; congr 1; funext k
         rw [neg_pow w, pow_succ (-1:ℂ) (2*k), pow_mul]; simp; ring
@@ -422,7 +425,7 @@ theorem genCosInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : �
       have h1 : ∑' n, c n * Bessel.sphericalJ (2*n) (-w) = ∑' n, c n *
           Bessel.sphericalJ (2*n) w := by
         congr 1; funext n
-        rw [Bessel.SphericalSeries.sphericalJ_neg, pow_mul]; simp
+        rw [Bessel.sphericalJ_neg, pow_mul]; simp
       have h2 : H (-w) = H w := by
         simp only [hH]; congr 1; funext k
         rw [neg_pow w, pow_mul (-1:ℂ)]; simp
@@ -466,38 +469,42 @@ theorem genCosInt_spherical_series {a : ℂ} (ha : ∀ n : ℕ, a ≠ -(2*n : �
 complex `a` and `z`. -/
 @[expose,
   dlmf 8.21.E18]
-def genTrigAuxF (a z : ℂ) : ℂ :=
+def generalizedSinIntegralAuxiliaryF (a z : ℂ) : ℂ :=
   genSinIntTail a z*cos z-genCosIntTail a z*sin z
 
 /-- The auxiliary function `g(a, z) = Si(a, z) sin z + Ci(a, z) cos z` of DLMF 8.21.19, for all
 complex `a` and `z`. -/
 @[expose,
   dlmf 8.21.E19]
-def genTrigAuxG (a z : ℂ) : ℂ :=
+def generalizedSinIntegralAuxiliaryG (a z : ℂ) : ℂ :=
   genSinIntTail a z*sin z+genCosIntTail a z*cos z
 
 /-- DLMF 8.21.20: `Si(a, z) = f(a, z) cos z + g(a, z) sin z` for all complex `a` and `z`, with the
-auxiliary functions `f = genTrigAuxF` and `g = genTrigAuxG`. -/
+auxiliary functions `f = generalizedSinIntegralAuxiliaryF` and
+`g = generalizedSinIntegralAuxiliaryG`. -/
 @[dlmf 8.21.E20]
-theorem genSinIntTail_aux (a z : ℂ) :
-    genSinIntTail a z=genTrigAuxF a z*cos z+genTrigAuxG a z*sin z := by
-  unfold genTrigAuxF genTrigAuxG
+theorem genSinIntTail_eq_auxiliary (a z : ℂ) :
+    genSinIntTail a z=generalizedSinIntegralAuxiliaryF a z*cos z+generalizedSinIntegralAuxiliaryG a
+        z*sin z := by
+  unfold generalizedSinIntegralAuxiliaryF generalizedSinIntegralAuxiliaryG
   have h := Complex.sin_sq_add_cos_sq z
   linear_combination -genSinIntTail a z*h
 
 /-- DLMF 8.21.21: `Ci(a, z) = -f(a, z) sin z + g(a, z) cos z` for all complex `a` and `z`. -/
 @[dlmf 8.21.E21]
-theorem genCosIntTail_aux (a z : ℂ) :
-    genCosIntTail a z = -genTrigAuxF a z*sin z+genTrigAuxG a z*cos z := by
-  unfold genTrigAuxF genTrigAuxG
+theorem genCosIntTail_eq_auxiliary (a z : ℂ) :
+    genCosIntTail a z = -generalizedSinIntegralAuxiliaryF a z*sin z+generalizedSinIntegralAuxiliaryG
+        a z*cos z := by
+  unfold generalizedSinIntegralAuxiliaryF generalizedSinIntegralAuxiliaryG
   have h := Complex.sin_sq_add_cos_sq z
   linear_combination -genCosIntTail a z*h
 
 /-- Horizontal-ray integral representation: `HasIntegralAtTop (fun t : ℝ => sin t*(t+z)^(a-1)) 0
-(genTrigAuxF a z)`. -/
+(generalizedSinIntegralAuxiliaryF a z)`. -/
 @[dlmf 8.21.E22]
-theorem genTrigAuxF_oscillatory_integral {a : ℂ} (ha : a.re < 1) {z : ℂ} (hz : z ∈ slitPlane) :
-    HasIntegralAtTop (fun t : ℝ => sin t*(t+z)^(a-1)) 0 (genTrigAuxF a z) := by
+theorem generalizedSinIntegralAuxiliaryF_oscillatory_integral {a : ℂ} (ha : a.re < 1) {z : ℂ} (hz :
+    z ∈ slitPlane) :
+    HasIntegralAtTop (fun t : ℝ => sin t*(t+z)^(a-1)) 0 (generalizedSinIntegralAuxiliaryF a z) := by
   have hd : ∀ t : ℝ, 0 ≤ t →
       HasDerivAt (fun t : ℝ => -cos z*genSinIntTail a (z+t)+sin z*genCosIntTail a (z+t))
       (sin t*(t+z)^(a-1)) t := by
@@ -521,13 +528,14 @@ theorem genTrigAuxF_oscillatory_integral {a : ℂ} (ha : a.re < 1) {z : ℂ} (hz
     simpa using (h1.const_mul (-cos z)).add (h2.const_mul (sin z))
   have h := hasIntegralAtTop_of_hasDerivAt_of_tendsto hd hc hl
   convert h using 1
-  simp [genTrigAuxF]; ring
+  simp [generalizedSinIntegralAuxiliaryF]; ring
 
 /-- Horizontal-ray integral representation: `HasIntegralAtTop (fun t : ℝ => cos t*(t+z)^(a-1)) 0
-(genTrigAuxG a z)`. -/
+(generalizedSinIntegralAuxiliaryG a z)`. -/
 @[dlmf 8.21.E23]
-theorem genTrigAuxG_oscillatory_integral {a : ℂ} (ha : a.re < 1) {z : ℂ} (hz : z ∈ slitPlane) :
-    HasIntegralAtTop (fun t : ℝ => cos t*(t+z)^(a-1)) 0 (genTrigAuxG a z) := by
+theorem generalizedSinIntegralAuxiliaryG_oscillatory_integral {a : ℂ} (ha : a.re < 1) {z : ℂ} (hz :
+    z ∈ slitPlane) :
+    HasIntegralAtTop (fun t : ℝ => cos t*(t+z)^(a-1)) 0 (generalizedSinIntegralAuxiliaryG a z) := by
   have hd : ∀ t : ℝ, 0 ≤ t →
       HasDerivAt (fun t : ℝ => -sin z*genSinIntTail a (z+t)-cos z*genCosIntTail a (z+t))
       (cos t*(t+z)^(a-1)) t := by
@@ -551,7 +559,7 @@ theorem genTrigAuxG_oscillatory_integral {a : ℂ} (ha : a.re < 1) {z : ℂ} (hz
     simpa using (h1.const_mul (-sin z)).sub (h2.const_mul (cos z))
   have h := hasIntegralAtTop_of_hasDerivAt_of_tendsto hd hc hl
   convert h using 1
-  simp [genTrigAuxG]; ring
+  simp [generalizedSinIntegralAuxiliaryG]; ring
 
 end DLMF.Confluent
 

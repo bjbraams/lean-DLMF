@@ -341,7 +341,7 @@ private lemma one_add_mul_sin_sq_pos {k : ℝ} (hk : k ^ 2 < 1) (θ : ℝ) :
 
 /-- `∫₀^{π/2} (1 - k sin²θ)/((1 + k sin²θ)√(1 - k² sin²θ)) dθ = π/(2(1 + k))` for `k² < 1`,
 from the primitive `arctan((1 + k) tan θ/Δ)/(1 + k)`. -/
-private lemma integral_neg_self_aux {k : ℝ} (hk : k ^ 2 < 1) :
+private lemma integral_one_sub_mul_sin_sq_div_one_add_mul_sin_sq {k : ℝ} (hk : k ^ 2 < 1) :
     ∫ θ in (0 : ℝ)..(π / 2), (1 - k * Real.sin θ ^ 2) /
       ((1 + k * Real.sin θ ^ 2) * √(1 - k ^ 2 * Real.sin θ ^ 2)) = π / (2 * (1 + k)) := by
   have hk1 : 0 < 1 + k := by nlinarith
@@ -435,7 +435,7 @@ theorem completeEllipticPi_neg_self {k : ℝ} (hk : k ^ 2 < 1) :
     ring
   rw [e, intervalIntegral.integral_add ((hc1.const_mul _).intervalIntegrable _ _)
     ((hc2.const_mul _).intervalIntegrable _ _), intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, integral_neg_self_aux hk,
+    intervalIntegral.integral_const_mul, integral_one_sub_mul_sin_sq_div_one_add_mul_sin_sq hk,
     ← DLMF.Elliptic.Real.completeEllipticKOfParameter]
   have h1k : (1 + (k : ℂ)) ≠ 0 := by
     rw [← ofReal_one, ← ofReal_add]; exact ofReal_ne_zero.mpr (by nlinarith)

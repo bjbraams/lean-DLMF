@@ -339,7 +339,7 @@ private lemma abs_incompleteEllipticFOfParameter_comodulus_sub_le {m' φ₀ φ :
 
 open DLMF.Elementary in
 /-- `h(φ) = sin φ/cos² φ - gd⁻¹φ` is `2/cos³ φ₀`-Lipschitz on `[-φ₀, φ₀]`, `φ₀ < π/2`. -/
-private lemma abs_comodulusAux_sub_le {φ₀ a b : ℝ} (hφ₀ : φ₀ < π / 2) (ha : |a| ≤ φ₀)
+private lemma abs_comodulusCorrection_sub_le {φ₀ a b : ℝ} (hφ₀ : φ₀ < π / 2) (ha : |a| ≤ φ₀)
     (hb : |b| ≤ φ₀) :
     |(sin a / cos a ^ 2 - inverseGudermannian a) - (sin b / cos b ^ 2 - inverseGudermannian b)|
       ≤ 2 / cos φ₀ ^ 3 * |a - b| := by
@@ -352,7 +352,7 @@ private lemma abs_comodulusAux_sub_le {φ₀ a b : ℝ} (hφ₀ : φ₀ < π / 2
     have hy' : |y| < π / 2 := (hmem y hy).trans_lt hφ₀
     have hc : cos y ≠ 0 := (cos_pos_of_mem_Ioo (abs_lt.mp hy')).ne'
     have h1 := (hasDerivAt_sin y).div ((hasDerivAt_cos y).pow 2) (pow_ne_zero 2 hc)
-    have h2 := hasDerivAt_inverse_gudermannian hy'
+    have h2 := hasDerivAt_inverseGudermannian hy'
     refine (HasDerivAt.hasDerivWithinAt ?_)
     convert h1.sub h2 using 1
     simp only [Pi.pow_apply]
@@ -373,7 +373,7 @@ private lemma abs_comodulusAux_sub_le {φ₀ a b : ℝ} (hφ₀ : φ₀ < π / 2
 
 open DLMF.Elementary in
 /-- `h(gd x) = sinh x cosh x - x`. -/
-private lemma comodulusAux_gudermannian (x : ℝ) :
+private lemma comodulusCorrection_gudermannian (x : ℝ) :
     sin (gudermannian x) / cos (gudermannian x) ^ 2 -
         inverseGudermannian (gudermannian x) = sinh x * cosh x - x := by
   have hg := (gudermannian_elementary x).2.2
@@ -434,7 +434,7 @@ theorem Real.exists_abs_jacobiAmOfParameter_sub_le_comodulus (x : ℝ) :
   have hφgd : φ = gudermannian (x + δ) := by
     rw [← hGφ]; exact ((gudermannian_inverse hφ' 0).1).symm
   have hhφ : |h φ| ≤ L * φ₀ := by
-    have := abs_comodulusAux_sub_le (b := 0) hφ₀ hφ
+    have := abs_comodulusCorrection_sub_le (b := 0) hφ₀ hφ
       (by rw [abs_zero]; exact (abs_nonneg ψ).trans hψφ₀.le)
     simp only [sub_zero] at this
     have e : h φ = (sin φ / cos φ ^ 2 - inverseGudermannian φ) -
@@ -453,8 +453,8 @@ theorem Real.exists_abs_jacobiAmOfParameter_sub_le_comodulus (x : ℝ) :
   rw [← hφgd] at hT hLip
   have hφψ : |φ - ψ| ≤ m' * D := hLip.trans hδ
   have hhd : |h φ - h ψ| ≤ L * (m' * D) :=
-    (abs_comodulusAux_sub_le hφ₀ hφ hψφ₀.le).trans (by gcongr)
-  have hhψ : h ψ = sinh x * cosh x - x := comodulusAux_gudermannian x
+    (abs_comodulusCorrection_sub_le hφ₀ hφ hψφ₀.le).trans (by gcongr)
+  have hhψ : h ψ = sinh x * cosh x - x := comodulusCorrection_gudermannian x
   have hcx : 0 < cosh x := cosh_pos x
   have hsech : |(cosh x)⁻¹| ≤ 1 := by
     rw [abs_of_pos (inv_pos.mpr hcx)]; exact inv_le_one_of_one_le₀ (one_le_cosh x)

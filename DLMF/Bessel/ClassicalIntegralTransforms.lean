@@ -28,7 +28,7 @@ import DLMF.Hypergeometric.FurtherTransformations.LinearAndTerminating
 # Classical closed forms for Bessel transforms
 
 Temme, *Special Functions* (1996), Chapter 9, (9.2)–(9.4), (9.11),
-pp. 220–226, synopses TEM-09-04 and TEM-09-17. The Poisson formula uses
+pp. 220–226. The Poisson formula uses
 the principal branch on the entire slit plane; the Laplace parameter is positive real.
 The Poisson integrals use TauCeti's compact-parameter holomorphy theorem
 and analytic continuation from the right half-plane. The normalized cosine integral

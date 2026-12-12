@@ -19,8 +19,8 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 # Classical polynomial normalization and positive connection coefficients
 
 Andrews, Askey and Roy, *Special Functions*, §3.1, Theorem 6.4.3 and
-Theorems 7.1.4–7.1.4′ (synopses AAR-3.1.1–3.1.3, AAR-6.3.1–6.4.3,
-AAR-7.1.1–7.1.4′). Removable Jacobi factors are canceled before specialization.
+Theorems 7.1.4–7.1.4′ (–3.1.3.1–6.4.3,
+AAR §7–7.1.4′). Removable Jacobi factors are canceled before specialization.
 The regular quadratic transformation `jacobi_quadratic_even` (DLMF 18.7.13) extends through
 polynomial parameter continuation. Jacobi-weight orthogonality and endpoint normalization
 identify the resulting finite polynomial in its orthogonal basis.
@@ -171,9 +171,9 @@ theorem gegenbauer_connectionCoefficient_nonneg {lam mu : ℝ}
     linarith
   exact mul_nonneg
     (div_nonneg (mul_nonneg (div_nonneg hnum hmu.le)
-      (DLMF.Hypergeometric.pochhammer_eval_nonneg (hmu.le.trans hlam) _))
-      (DLMF.Hypergeometric.pochhammer_eval_nonneg (by linarith) _))
-    (div_nonneg (DLMF.Hypergeometric.pochhammer_eval_nonneg (sub_nonneg.mpr hlam) _)
+      (ascPochhammer_eval_nonneg (hmu.le.trans hlam) _))
+      (ascPochhammer_eval_nonneg (by linarith) _))
+    (div_nonneg (ascPochhammer_eval_nonneg (sub_nonneg.mpr hlam) _)
       (Nat.cast_nonneg _))
 
 end DLMF.OrthogonalPolynomials

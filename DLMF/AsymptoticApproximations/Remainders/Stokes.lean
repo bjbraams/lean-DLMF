@@ -37,7 +37,8 @@ exponential integral `E_p(z)` (`DLMF.Confluent.expIntegralE`, on the logarithmic
   the expansion with terminant remainder and the integral forms of the terminant
   (DLMF 2.11.8–2.11.12).
 * `terminant_reexpansions`: re-expansion of the terminant (DLMF 2.11.13–2.11.15, 2.11.17).
-* `stokesC_sq`, `stokesC_continuous_tendsto`, `stokesH_zero`, `stokesC_re_sign`: properties of
+* `stokesC_sq`, `continuousOn_stokesC_and_tendsto_div`, `stokesH_zero`, `stokesC_re_sign`:
+  properties of
   `c(θ)` and `h₀` (DLMF 2.11.16, 2.11.18, §2.11(iv)).
 * `rankOne_terminant_reexpansion`: re-expansion of the remainders of the rank-one formal
   solutions 2.7.14 in terminants, on the logarithmic plane `z = e^ζ` with `λ₂ - λ₁ = 1`
@@ -495,7 +496,7 @@ lemma stokesQuotient_tendsto :
 
 /-- DLMF 2.11.16 (branch): `c` is continuous on `(-π, 3π)` and `c(θ) ∼ π - θ` as `θ → π`. -/
 @[dlmf 2.11.E16]
-theorem stokesC_continuous_tendsto :
+theorem continuousOn_stokesC_and_tendsto_div :
     ContinuousOn stokesC (Ioo (-π) (3 * π)) ∧
       Tendsto (fun θ : ℝ => stokesC θ / ((π - θ : ℝ) : ℂ)) (𝓝[≠] π) (𝓝 1) := by
   let q : ℝ → ℂ := fun θ => 2 * (1 + exp (I * θ) + I * (θ - π)) /

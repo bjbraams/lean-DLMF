@@ -45,7 +45,7 @@ namespace DLMF.Hypergeometric
 /-- Coefficient form of the contiguous relation AAR (2.5.5): for `c` not a non-positive integer,
 `n F_n(a, b; c) = a (F_n(a + 1, b; c) - F_n(a, b; c))`, where `F_n` is the `n`-th Gauss
 coefficient. -/
-theorem gaussHypergeometricCoeff_AAR_2_5_5 {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
+theorem gaussHypergeometricCoeff_contiguous_a_add_one {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
     (n : ℂ) * gaussHypergeometricCoeff a b c n =
       a * (gaussHypergeometricCoeff (a + 1) b c n - gaussHypergeometricCoeff a b c n) := by
   cases n with
@@ -74,7 +74,7 @@ theorem ordinaryHypergeometric_mul_deriv_eq_shift_a {a b c z : ℂ}
       fun n => a * (gaussHypergeometricCoeff (a + 1) b c n * z ^ n -
           gaussHypergeometricCoeff a b c n * z ^ n) := by
     funext n
-    have hcoeff := gaussHypergeometricCoeff_AAR_2_5_5 (a := a) (b := b) (c := c) hc n
+    have hcoeff := gaussHypergeometricCoeff_contiguous_a_add_one (a := a) (b := b) (c := c) hc n
     linear_combination hcoeff * z ^ n
   have hL' : HasSum (fun n =>
       a * (gaussHypergeometricCoeff (a + 1) b c n * z ^ n -
@@ -91,7 +91,7 @@ theorem ordinaryHypergeometric_mul_deriv_eq_shift_a {a b c z : ℂ}
 /-- Coefficient form of the contiguous relation AAR (2.5.8): for `c` not a non-positive integer,
 `(n + 1) F_{n+1}(a, b; c) - n F_n(a, b; c) - (c - a) F_{n+1}(a - 1, b; c)
 - (a - c) F_{n+1}(a, b; c) - b F_n(a, b; c) = 0`, where `F_n` is the `n`-th Gauss coefficient. -/
-theorem gaussHypergeometricCoeff_AAR_2_5_8 {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
+theorem gaussHypergeometricCoeff_contiguous_a_sub_one {a b c : ℂ} (hc : ∀ k : ℕ, c ≠ -k) (n : ℕ) :
     (n + 1 : ℂ) * gaussHypergeometricCoeff a b c (n + 1) - (n : ℂ) *
         gaussHypergeometricCoeff a b c n -
       (c - a) * gaussHypergeometricCoeff (a - 1) b c (n + 1) -
@@ -181,7 +181,7 @@ theorem ordinaryHypergeometric_mul_one_sub_mul_deriv_eq {a b c z : ℂ}
     cases n with
     | zero => simp [d, gaussHypergeometricCoeff, pochhammer_zero]
     | succ n =>
-      have hcoeff := gaussHypergeometricCoeff_AAR_2_5_8 (a := a) (b := b) (c := c) hc n
+      have hcoeff := gaussHypergeometricCoeff_contiguous_a_sub_one (a := a) (b := b) (c := c) hc n
       simp [d]
       have hzpow := congrArg (fun t : ℂ => t * z ^ (n + 1)) hcoeff
       convert hzpow using 1

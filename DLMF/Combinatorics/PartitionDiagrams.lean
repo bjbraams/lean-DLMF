@@ -14,7 +14,7 @@ import DLMF.Combinatorics.BoxedPartitions
 import DLMF.Combinatorics.PartitionIdentities.RestrictedProducts
 import DLMF.Combinatorics.PartitionIdentities.StaircaseAndPentagonal
 import DLMF.Combinatorics.PartitionRefinements
-import DLMF.Partitions
+import DLMF.NumberTheory.Basic.Partitions
 import DLMF.QSeries.Basic.PochhammerProperties
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Analytic.Uniqueness
@@ -32,7 +32,7 @@ The diagonal-hook bijection is in `DLMF.Combinatorics.DiagonalHooks`.
 
 public noncomputable section
 
-open Finset Filter Complex PowerSeries DLMF.Partitions DLMF.QSeries
+open Finset Filter Complex PowerSeries DLMF.NumberTheory DLMF.QSeries
 open scoped Classical Topology NNReal ENNReal PowerSeries.WithPiTopology
 
 namespace DLMF.Combinatorics

@@ -657,7 +657,7 @@ theorem cuspoidIntegral_three_x_atBot :
         ((Real.sqrt (2 * π) / (5 * |x| ^ 3) ^ (1 / 8 : ℝ) *
           Real.cos (4 * (|x| / 5) ^ (5 / 4 : ℝ) - π / 4) : ℝ) : ℂ)) =o[atBot]
       (fun x : ℝ => Real.sqrt (2 * π) / (5 * |x| ^ 3) ^ (1 / 8 : ℝ)) :=
-  cuspoidIntegral_three_x_atBot_aux
+  cuspoidIntegral_three_xAxis_atBot_isLittleO
 
 /-- The symmetry `Ψ₃(0, y, 0) = conj Ψ₃(0, -y, 0)` of 36.11.5, a case of 36.2.23. -/
 @[dlmf 36.11.E5]
@@ -677,7 +677,7 @@ theorem cuspoidIntegral_three_y_atTop :
         exp (I * π / 4) * (Real.sqrt (π / y) : ℂ) *
           (1 - I / Real.sqrt 3 * exp (3 / 2 * I * ((2 * y / 5) ^ (5 / 3 : ℝ) : ℝ)))) =o[atTop]
       (fun y : ℝ => Real.sqrt (π / y)) :=
-  cuspoidIntegral_three_y_atTop_aux
+  cuspoidIntegral_three_yAxis_atTop_isLittleO
 
 /-- The swallowtail integral on the `z`-axis, `z → +∞` (DLMF 36.11.6):
 `Ψ₃(0, 0, z) = Γ(1/3)/(|z|^{1/3}√3) + o(|z|^{-1/3})`. Stronger than DLMF, which gives the
@@ -745,7 +745,7 @@ theorem cuspoidIntegral_three_z_atBot :
           2 * Real.sqrt π * (5 : ℝ) ^ (1 / 4 : ℝ) / (3 * |z|) ^ (3 / 4 : ℝ) *
             Real.cos (2 / 3 * (3 * |z| / 5) ^ (5 / 2 : ℝ) - π / 4) : ℝ) : ℂ)) =o[atBot]
       (fun z : ℝ => 2 * Real.sqrt π * (5 : ℝ) ^ (1 / 4 : ℝ) / (3 * |z|) ^ (3 / 4 : ℝ)) :=
-  cuspoidIntegral_three_z_atBot_aux
+  cuspoidIntegral_three_zAxis_atBot_isLittleO
 
 /-- The leading terms of the Bessel form of `Ψ^{(E)}(0, 0, z)`. -/
 private lemma ellipticUmbilicAxis_leading_eq {z : ℝ} (hz : 0 < z) :

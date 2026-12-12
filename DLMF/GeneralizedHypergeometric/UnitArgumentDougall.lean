@@ -47,7 +47,7 @@ open DLMF.QSeries DLMF.QHypergeometric
 /-- The normalized polynomial unit-Bailey factor has the expected classical limit. Bailey’s
 cleared identity avoids square-root choices in the very-well-poised pair. -/
 private lemma dougall_unitD_classical_limit (a : ℂ) (ha : a ≠ 0) (k : ℕ) :
-    Tendsto (fun q : ℝ => DLMF.Bailey.unitD ((q : ℂ) ^ a) q k / (1 - (q : ℂ)) ^ k)
+    Tendsto (fun q : ℝ => DLMF.QSeries.Bailey.unitD ((q : ℂ) ^ a) q k / (1 - (q : ℂ)) ^ k)
       (𝓝[<] 1) (𝓝 (pochhammer a k * (a + 2 * k) / a)) := by
   have h := (tendsto_qPochhammer_normalized a k).mul
     ((tendsto_cpow_increment (a + 2 * k)).div (tendsto_cpow_increment a) ha)
@@ -63,7 +63,7 @@ private lemma dougall_unitD_classical_limit (a : ℂ) (ha : a ≠ 0) (k : ℕ) :
   have hA : 1 - (q : ℂ) ^ a ≠ 0 := by
     intro h0
     exact hqa (by rw [h0, zero_div])
-  have hunit := DLMF.Bailey.qPochhammer_mul_one_sub_pow ((q : ℂ) ^ a) q k
+  have hunit := DLMF.QSeries.Bailey.qPochhammer_mul_one_sub_pow ((q : ℂ) ^ a) q k
   simp only [Pi.div_apply]
   rw [show (q : ℂ) ^ (a + 2 * k) = (q : ℂ) ^ a * (q : ℂ) ^ (2 * k : ℕ) by
     rw [Complex.cpow_add _ _ hq0]
@@ -74,7 +74,7 @@ private lemma dougall_unitD_classical_limit (a : ℂ) (ha : a ≠ 0) (k : ℕ) :
 /-- Dividing the unit-Bailey factor by the factorial q-Pochhammer gives its classical
 coefficient normalization. -/
 private lemma dougall_unitD_factorial_classical_limit (a : ℂ) (ha : a ≠ 0) (k : ℕ) :
-    Tendsto (fun q : ℝ => DLMF.Bailey.unitD ((q : ℂ) ^ a) q k / qPochhammer q q k)
+    Tendsto (fun q : ℝ => DLMF.QSeries.Bailey.unitD ((q : ℂ) ^ a) q k / qPochhammer q q k)
       (𝓝[<] 1) (𝓝 (pochhammer a k * (a + 2 * k) / (a * (k.factorial : ℂ)))) := by
   have h := (dougall_unitD_classical_limit a ha k).div (tendsto_qPochhammer_normalized 1 k)
     (by simpa only [pochhammer_nat_one] using
@@ -88,7 +88,7 @@ private lemma dougall_unitD_factorial_classical_limit (a : ℂ) (ha : a ≠ 0) (
     have : q = 1 := by exact_mod_cast (sub_eq_zero.mp h0).symm
     exact hq.2.ne this
   simpa only [Pi.div_apply] using div_div_div_cancel_right₀ (pow_ne_zero k hD)
-    (DLMF.Bailey.unitD ((q : ℂ) ^ a) q k) (qPochhammer q q k)
+    (DLMF.QSeries.Bailey.unitD ((q : ℂ) ^ a) q k) (qPochhammer q q k)
 
 /-- The classical unit factor equals the usual half-parameter Pochhammer quotient whenever
 the lower half-parameter is regular. -/

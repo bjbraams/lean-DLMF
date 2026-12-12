@@ -22,9 +22,9 @@ Entire and unit-disk cases of `ₚF_q` and analyticity of the principal branch.
 
 ## Main results
 
-* `generalizedHypergeometric_entire`, `generalizedHypergeometric_hasSum_entire`: for `p ≤ q` the
+* `analyticOnNhd_generalizedHypergeometric`, `hasSum_generalizedHypergeometric`: for `p ≤ q` the
   series converges everywhere and defines an entire function.
-* `generalizedHypergeometric_terminating_entire`: terminating series are polynomials.
+* `exists_polynomial_generalizedHypergeometric_eq_eval`: terminating series are polynomials.
 * `generalizedHypergeometric_radius_one`: the radius is `1` for `p = q + 1`.
 * `generalizedHypergeometric_unit_absolute_iff`, `generalizedHypergeometric_unit_diverges`:
   absolute convergence and divergence on the unit circle.
@@ -41,7 +41,7 @@ namespace DLMF.Hypergeometric
 
 /-- For `p ≤ q` the full ordinary principal function is entire, for all lower parameters (at
 non-regular ones Lean's division by zero applies). -/
-theorem generalizedHypergeometric_entire {a b : Multiset ℂ} (h : a.card ≤ b.card) :
+theorem analyticOnNhd_generalizedHypergeometric {a b : Multiset ℂ} (h : a.card ≤ b.card) :
     AnalyticOnNhd ℂ (generalizedHypergeometric a b) univ := by
   have hne : a.card ≠ b.card + 1 := by omega
   unfold generalizedHypergeometric regularizedGeneralizedHypergeometric
@@ -49,7 +49,7 @@ theorem generalizedHypergeometric_entire {a b : Multiset ℂ} (h : a.card ≤ b.
   exact analyticOnNhd_const.mul (Complex.analyticOnNhd_regularizedHGFun_of_card_le h)
 
 /-- The entire case has an absolutely convergent series for every finite z. -/
-theorem generalizedHypergeometric_hasSum_entire {a b : Multiset ℂ} (h : a.card ≤ b.card)
+theorem hasSum_generalizedHypergeometric {a b : Multiset ℂ} (h : a.card ≤ b.card)
     (hb : LowerParametersRegular b) (z : ℂ) :
     HasSum (fun n : ℕ => generalizedHypergeometricCoeff a b n * z ^ n)
         (generalizedHypergeometric a b z) := by
@@ -67,7 +67,7 @@ theorem generalizedHypergeometric_hasSum_entire {a b : Multiset ℂ} (h : a.card
   ring
 
 /-- Any nonpositive integer upper parameter gives a polynomial for every p,q. -/
-theorem generalizedHypergeometric_terminating_entire {a b : Multiset ℂ}
+theorem exists_polynomial_generalizedHypergeometric_eq_eval {a b : Multiset ℂ}
     (hb : LowerParametersRegular b) (ha : IsTerminating a) :
     ∃ P : Polynomial ℂ, ∀ z : ℂ, generalizedHypergeometric a b z = P.eval z := by
   obtain ⟨x, hx, m, rfl⟩ := ha
