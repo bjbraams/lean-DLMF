@@ -212,12 +212,6 @@ theorem infinite_setOf_deriv_besselJ_eq_zero_of_pos {ν : ℝ} (hν : 0 < ν) :
     (diniNormalized_zero_eq_zero_iff_deriv_besselJ_eq_zero ν ((hjzero n).1.trans hx.1)).mp hzero⟩,
     hn.trans hx.1⟩
 
-/-- The positive derivative zeros of `J` of positive order form an infinite set. -/
-@[deprecated infinite_setOf_deriv_besselJ_eq_zero_of_pos (since := "2026-11-16")]
-theorem infinite_setOf_deriv_besselJ_eq_zero_of_pos_le {ν : ℝ} (hν : 0 < ν) :
-    Set.Infinite {x : ℝ | 0 < x ∧ deriv (besselJ ν) x = 0} :=
-  infinite_setOf_deriv_besselJ_eq_zero_of_pos hν
-
 /-- Every positive derivative zero of `J` of positive order exceeds the order. -/
 theorem order_lt_of_deriv_besselJ_eq_zero {ν x : ℝ} (hν : 0 < ν) (hx : 0 < x)
     (hzero : deriv (besselJ ν) x = 0) : ν < x := by
@@ -263,7 +257,6 @@ theorem exists_strictMono_deriv_besselJ_positive_zeros {ν : ℝ} (hν : 0 < ν)
     exact ⟨n, congrArg Subtype.val hn⟩
   · rintro ⟨n, rfl⟩
     exact (e n).property
-
 
 /-- Two distinct positive zeros of `J_ν` enclose a zero of `Y_ν`, for every real order. -/
 theorem exists_besselY_zero_between_besselJ_zeros (ν : ℝ) {a b : ℝ} (ha : 0 < a) (hab : a < b)

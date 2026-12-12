@@ -103,8 +103,4 @@ theorem kummerU_of_int (a z : ℂ) (k : ℤ) :
     kummerU a k z = limUnder (𝓝[integerComplement] (k : ℂ)) (fun c => kummerUConnection a c z) := by
   simp [kummerU]
 
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated kummerUConnectionOnLog (since := "2026-11-14")]
-noncomputable abbrev kummerUOnLog (a b w : ℂ) : ℂ := kummerUConnectionOnLog a b w
-
 end DLMF.Confluent

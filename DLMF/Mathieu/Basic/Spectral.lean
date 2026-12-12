@@ -43,10 +43,6 @@ open scoped Topology Real Classical
 
 namespace DLMF.Mathieu
 
-/-- The real finite-rank order statistic used to enumerate Mathieu spectra. -/
-@[deprecated Set.nthLeast +typeChanged (since := "2026-11-15")]
-abbrev nthLeast (S : Set ℝ) (n : ℕ) : ℝ := Set.nthLeast S n
-
 /-! ### Eigenvalues `a_n(q)`, `b_n(q)` (§28.2(v)) -/
 
 /-- The spectrum containing `a_n(q)` (Table 28.2.1, DLMF 28.2.21), for real `q`: for even `n` the

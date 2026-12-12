@@ -280,7 +280,7 @@ without `sorryAx`. The chapter umbrellas retain other explicitly admitted result
 #print axioms DLMF.Confluent.KummerTransition.isBigO_euler_integral_of_re_pos
 #print axioms DLMF.Confluent.KummerTransition.eulerApproximation
 #print axioms DLMF.Confluent.KummerTransition.isBigO_eulerApproximation
-#print axioms DLMF.Confluent.KummerTransition.isBigO_kummerM_sub_one
+#print axioms DLMF.Confluent.KummerTransition.isBigO_kummerM_diagonal_sub_one_param
 #print axioms DLMF.Confluent.KummerTransition.reflected_approximation_eq
 #print axioms DLMF.Confluent.KummerTransition.isBigO_kummerM_of_re_pos
 #print axioms DLMF.Confluent.KummerTransition.isBigO_kummerM_all

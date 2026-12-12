@@ -579,8 +579,4 @@ theorem iteratedErfc_asymptotic (n : ℕ) {δ : ℝ} (hδ : 0 < δ) :
   have h2 := IteratedErfcLaplace.iteratedErfc_rotatedSector n (θ := π / 4 - d / 2) hβ hcos
   exact (h1.sup h2).mono hcov
 
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated iteratedErfc_kummerUConnectionOnLog (since := "2026-11-14")]
-alias iteratedErfc_kummerUOnLog := iteratedErfc_kummerUConnectionOnLog
-
 end DLMF.Confluent

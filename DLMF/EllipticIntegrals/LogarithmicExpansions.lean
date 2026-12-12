@@ -99,10 +99,6 @@ public theorem norm_completeEllipticLogCoefficient_le (n : ℕ) :
     push_cast
     linarith only [H, ih, hb]
 
-/-- Deprecated name of `norm_completeEllipticLogCoefficient_le`. -/
-@[deprecated (since := "2026-11-28")]
-public alias norm_compEllIntLogCoeff_le := norm_completeEllipticLogCoefficient_le
-
 /-- The coefficient `((1/2)_n/n!)²` of the complete elliptic logarithmic series. -/
 private noncomputable def ellipticLogSeriesCoeff (n : ℕ) : ℂ :=
   ((ascPochhammer ℂ n).eval (1 / 2 : ℂ)) ^ 2 / (n.factorial : ℂ) ^ 2

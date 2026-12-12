@@ -109,9 +109,6 @@ lemma isBigO_kummerM_diagonal_sub_one_param {a : ℂ}
     rw [←cpow_add _ _ (ofReal_ne_zero.mpr hb.ne')]
     congr 1
 
-@[deprecated (since := "2026-11-28")]
-alias isBigO_kummerM_sub_one := isBigO_kummerM_diagonal_sub_one_param
-
 /-- The reflected coefficient form equals the normalization in DLMF 13.8.6. -/
 lemma reflected_approximation_eq {b : ℝ} (hb : 0 < b) (a : ℂ) :
     leadingCoefficient a*(b:ℂ)^(a/2)-firstCorrection a*(b:ℂ)^((a-1)/2) =

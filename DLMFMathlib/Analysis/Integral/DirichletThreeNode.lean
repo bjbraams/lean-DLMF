@@ -138,7 +138,3 @@ public theorem regDirichletIntegral_fin_three_ofReal {b : Fin 3 → ℝ}
 
 end MeasureTheory.DirichletThreeNode
 
-@[deprecated MeasureTheory.DirichletThreeNode.regDirichletIntegral_fin_three_ofReal
-  (since := "2026-11-28")]
-public alias Dirichlet.regDirichletIntegral_fin_three_ofReal :=
-  MeasureTheory.DirichletThreeNode.regDirichletIntegral_fin_three_ofReal

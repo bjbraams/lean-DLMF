@@ -924,18 +924,6 @@ theorem airyBiDeriv_eq_whittakerM {z : ℂ} (hz0 : z ≠ 0) (hz : |arg z| < 2 * 
     whittakerM_exp_eq_onLog _ _ h1 h2]
   exact airyBiDeriv_eq_whittakerM_onLog hz0
 
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated airyWhittakerWConnectionOnLog (since := "2026-11-14")]
-noncomputable abbrev airyWhittakerWOnLog (κ μ w : ℂ) : ℂ := airyWhittakerWConnectionOnLog κ μ w
-
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated kummerUConnectionOnLog_five_sixths (since := "2026-11-14")]
-alias kummerUOnLog_five_sixths := kummerUConnectionOnLog_five_sixths
-
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated kummerUConnectionOnLog_seven_sixths (since := "2026-11-14")]
-alias kummerUOnLog_seven_sixths := kummerUConnectionOnLog_seven_sixths
-
 end DLMF.Airy
 
 end

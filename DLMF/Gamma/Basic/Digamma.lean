@@ -46,10 +46,6 @@ namespace DLMF.Gamma.Real
 
 open _root_.Real
 
-/-- The real digamma function; use TauCeti's `Real.digamma`. -/
-@[deprecated _root_.Real.digamma (since := "2026-12-12")]
-protected noncomputable alias digamma := _root_.Real.digamma
-
 /-- A positive real is not a pole `0, -1, -2, …` of `Γ`; this is the regularity hypothesis of
 TauCeti's digamma lemmas. -/
 theorem ne_neg_natCast_of_pos {x : ℝ} (hx : 0 < x) (m : ℕ) : x ≠ -(m : ℝ) :=

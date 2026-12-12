@@ -22,7 +22,6 @@ in the imaginary part times `exp (-π |Im z| / 2)`. On a strip in the right half
 separation condition is unnecessary. The proof uses the Gamma product and recurrence,
 so no asymptotic Stirling formula is needed. These bounds support DLMF §2.5 contour shifts.
 
-
 ## Upstream results
 
 The vertical integrability of `Γ` off its poles is `Complex.verticalIntegrable_Gamma` from
@@ -239,10 +238,6 @@ theorem integrable_Gamma_vertical_mul_exp {x θ : ℝ} (hx : ∀ n : ℕ, x ≠ 
       calc _ = C * (1 + |y|) ^ K *
           (Real.exp (-(π * |y|) / 2) * Real.exp (θ * |y|)) := by ring
         _ = _ := by rw [he]; ring
-
-@[deprecated Complex.verticalIntegrable_Gamma (since := "2026-11-29")]
-alias verticalIntegrable_Gamma_of_ne_neg_nat := Complex.verticalIntegrable_Gamma
-
 
 /-- Multiplication by a function uniformly bounded at large height preserves uniform vertical
 decay of `Γ(1-z)` on a bounded strip; the bound `B` may have any sign. -/

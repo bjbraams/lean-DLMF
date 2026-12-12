@@ -550,12 +550,4 @@ theorem whittakerW_jump {κ μ z : ℂ} (hz : z ∈ slitPlane) (hμi : ∀ n : �
         (exp (z / 2) * z ^ (μ + 1 / 2) *
           kummerUConnectionOnLog (1 / 2 + μ - κ) (1 + 2 * μ) (log z - π * I)) * he2
 
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated whittakerWConnectionOnLog_eq_kummerUConnectionOnLog (since := "2026-11-14")]
-alias whittakerWOnLog_eq_kummerUOnLog := whittakerWConnectionOnLog_eq_kummerUConnectionOnLog
-
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated whittakerWConnectionOnLog_half_turn (since := "2026-11-14")]
-alias whittakerWOnLog_half_turn := whittakerWConnectionOnLog_half_turn
-
 end DLMF.Confluent

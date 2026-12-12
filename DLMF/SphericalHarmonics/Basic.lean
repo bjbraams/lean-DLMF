@@ -59,18 +59,6 @@ noncomputable section
 
 namespace DLMF.SphericalHarmonics
 
-/-- Deprecated: the Laplacian on real multivariate polynomials is TauCeti's
-`MvPolynomial.laplacian`. -/
-@[deprecated MvPolynomial.laplacian +typeChanged (since := "2026-12-12")]
-abbrev laplacianEuclidean {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin n) ℝ :=
-  laplacian p
-
-/-- Deprecated: homogeneous harmonic polynomials of degree `k` in `n` variables are the
-elements of TauCeti's `MvPolynomial.harmonicSubmodule (Fin n) ℝ k`. -/
-@[deprecated MvPolynomial.harmonicSubmodule +typeChanged (since := "2026-12-12")]
-abbrev IsHarmonicHomogeneous {n : ℕ} (k : ℕ) (p : MvPolynomial (Fin n) ℝ) : Prop :=
-  p ∈ harmonicSubmodule (Fin n) ℝ k
-
 /-- The real surface inner product of polynomial restrictions to the Euclidean unit sphere,
 AAR (9.4.4), p. 452. Mathlib's `Measure.toSphere` supplies surface measure from Lebesgue
 measure. -/

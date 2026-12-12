@@ -118,7 +118,6 @@ def whittakerWConnectionOnLog (κ μ w : ℂ) : ℂ :=
   Gamma (-2 * μ) / Gamma (1 / 2 - μ - κ) * whittakerMOnLog κ μ w +
     Gamma (2 * μ) / Gamma (1 / 2 + μ - κ) * whittakerMOnLog κ (-μ) w
 
-
 /-- The logarithmic connection expression in terms of the two Kummer solutions.
 DLMF 13.14.33 applies to noninteger twice-order. -/
 theorem whittakerWConnectionOnLog_def (κ μ w : ℂ) :
@@ -279,9 +278,5 @@ theorem whittakerW_eq_kummerU {κ μ z : ℂ} :
     whittakerW κ μ z =
       exp (-z / 2) * z ^ (1 / 2 + μ) * kummerU (1 / 2 + μ - κ) (1 + 2 * μ) z := by
   rfl
-
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated whittakerWConnectionOnLog (since := "2026-11-14")]
-noncomputable abbrev whittakerWOnLog (κ μ w : ℂ) : ℂ := whittakerWConnectionOnLog κ μ w
 
 end DLMF.Confluent

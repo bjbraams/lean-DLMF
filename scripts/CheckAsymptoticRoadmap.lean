@@ -263,7 +263,7 @@ example {R : ℝ} (hR : 0 < R) :
 #print axioms Asymptotics.HasAsymptoticExpansion.eq_zero_of_smul_isLittleO
 #print axioms Asymptotics.HasAsymptoticExpansion.integral_Ioi_inv_pow
 #print axioms Asymptotics.HasAsymptoticExpansion.isLittleO
-#print axioms Asymptotics.HasAsymptoticExpansion.mul_left
+#print axioms Asymptotics.HasAsymptoticExpansion.smul_left
 #print axioms Asymptotics.HasAsymptoticExpansion.neg
 #print axioms Asymptotics.HasAsymptoticExpansion.smul_scale
 #print axioms Asymptotics.HasAsymptoticExpansion.sub
@@ -307,7 +307,7 @@ example {R : ℝ} (hR : 0 < R) :
 #print axioms Asymptotics.hasAsymptoticPowerSeries_iff
 #print axioms Asymptotics.hasAsymptoticPowerSeries_mcMahon_atTop
 #print axioms Asymptotics.hasAsymptoticPowerSeries_of_hasFPowerSeriesAt
-#print axioms Asymptotics.hasAsymptoticPowerSeries_recip_iff
+#print axioms Asymptotics.hasAsymptoticPowerSeries_inv_iff
 #print axioms Asymptotics.hasAsymptoticPowerSeries_var
 #print axioms Asymptotics.integrableOn_exp_neg_mul_log_smul
 #print axioms Asymptotics.integrableOn_kernel_mul_cpow
@@ -595,7 +595,7 @@ example {R : ℝ} (hR : 0 < R) :
 #print axioms DLMF.Gamma.integral_Gamma_mul_cpow_neg
 #print axioms DLMF.Gamma.integral_Gamma_mul_exp
 #print axioms DLMF.Gamma.tendsto_iSup_norm_Gamma_one_sub_mul
-#print axioms DLMF.Gamma.verticalIntegrable_Gamma_of_ne_neg_nat
+#print axioms Complex.verticalIntegrable_Gamma
 #print axioms DLMF.Gamma.verticalIntegrable_Gamma_one_sub_mul
 #print axioms MeasureTheory.IntegrableOn.cexp_neg_mul_of_nonneg
 #print axioms MeasureTheory.integrableOn_Ioc_of_isBigO_rpow

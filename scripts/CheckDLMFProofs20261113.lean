@@ -186,7 +186,7 @@ Completed proofs and their supporting APIs must use only Lean's standard axioms.
 #print axioms DLMF.BernoulliEuler.eulerNumber_eq_integral_moment
 #print axioms DLMF.BernoulliEuler.linearMap_eq_integral_euler_moment
 #print axioms DLMF.BernoulliEuler.linearMap_polynomial_mul
-#print axioms DLMF.EllipticIntegrals.incEllInt_landen_descending
+#print axioms DLMF.EllipticIntegrals.incompleteElliptic_landen_descending
 #print axioms DLMF.Theta.jacobiThetaFourTau_second_deriv_eq_tsum
 #print axioms DLMF.Theta.jacobiThetaFourTau_second_deriv_zero_hasSum
 #print axioms DLMF.Theta.differentiableOn_jacobiThetaFourTau_second_deriv_zero
@@ -344,7 +344,7 @@ Completed proofs and their supporting APIs must use only Lean's standard axioms.
 #print axioms DLMF.QHypergeometric.FourPsiFour.qPsi_six_eq_product_of_square
 #print axioms DLMF.QHypergeometric.FourPsiFour.rootValue
 #print axioms DLMF.QHypergeometric.FourPsiFour.rootValue_def
-#print axioms Dirichlet.regDirichletIntegral_fin_three_ofReal
+#print axioms MeasureTheory.DirichletThreeNode.regDirichletIntegral_fin_three_ofReal
 #print axioms Int.prime_pow_dvd_pow_sub_pow
 #print axioms Int.prime_pow_dvd_sum_range_pow
 #print axioms Int.sq_dvd_mul_sum_range_pow_sub_mul_sum_div
@@ -435,7 +435,7 @@ Completed proofs and their supporting APIs must use only Lean's standard axioms.
 #print axioms DLMF.BernoulliEuler.padicNorm_bernoulli_sub_stirlingSecond
 #print axioms DLMF.BernoulliEuler.padicNorm_bernoulli_sub_stirlingSecond_cube
 #print axioms DLMF.EllipticIntegrals.completeEllipticK_hasSum_log
-#print axioms DLMF.EllipticIntegrals.norm_compEllIntLogCoeff_le
+#print axioms DLMF.EllipticIntegrals.norm_completeEllipticLogCoefficient_le
 #print axioms DLMF.EllipticIntegrals.pi_mul_complementaryEllipticK_div_bounds
 #print axioms DLMF.EllipticIntegrals.symmetricEllipticRF_zero_hasSum_log
 #print axioms DLMF.Hypergeometric.generalizedHypergeometric_watson_sum

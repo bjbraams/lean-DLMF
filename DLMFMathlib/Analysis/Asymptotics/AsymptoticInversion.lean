@@ -316,9 +316,6 @@ theorem inv (hw : Tendsto w l (𝓝 0)) (hf : HasAsymptoticPowerSeries l w P f)
     field_simp
     ring
 
-@[deprecated inv (since := "2026-11-28")]
-alias recip := inv
-
 /-- Multiplying by the variable shifts the series. -/
 theorem mul_var (hw : Tendsto w l (𝓝 0)) (hf : HasAsymptoticPowerSeries l w P f) :
     HasAsymptoticPowerSeries l w (X * P) (fun x => w x * f x) :=
@@ -582,9 +579,6 @@ theorem hasAsymptoticPowerSeries_inv_iff {ξ : α → 𝕜} {P : 𝕜⟦X⟧} {f
   have : (fun (n : ℕ) x => (ξ x)⁻¹ ^ n) = fun (n : ℕ) x => ξ x ^ (-(n : ℤ)) := by
     funext n x; simp [zpow_neg, inv_pow]
   rw [HasAsymptoticPowerSeries, this]
-
-@[deprecated hasAsymptoticPowerSeries_inv_iff (since := "2026-11-28")]
-alias hasAsymptoticPowerSeries_recip_iff := hasAsymptoticPowerSeries_inv_iff
 
 /-- **McMahon-type inversion on the real line**, for sequences or any other index filter:
 if `G(x) ~ ∑ cₙ x⁻ⁿ` as `x → +∞`, `y → +∞` along `l` and `y + G(y) = T` eventually, then

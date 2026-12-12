@@ -139,11 +139,6 @@ theorem ordinaryHypergeometric_ode {a b c z : ℂ}
 def gaussOperator (a b c : ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   z * (1 - z) * iteratedDeriv 2 f z + (c - (a + b + 1) * z) * deriv f z - a * b * f z
 
-/-- The common scalar Wronskian in the DLMF normalization. -/
-@[deprecated ODE.wronskian +typeChanged (since := "2026-11-15")]
-abbrev solutionWronskian (f g : ℂ → ℂ) (z : ℂ) : ℂ := ODE.wronskian f g z
-
-
 /-- The second solution at zero. The first is Mathlib's `ordinaryHypergeometric`. -/
 @[expose,
   dlmf 15.10.E2]

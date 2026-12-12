@@ -39,9 +39,6 @@ namespace Asymptotics
 variable {α 𝕜 E : Type*} [NormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {l : Filter α} {φ : ℕ → α → 𝕜}
 
-@[deprecated HasAsymptoticExpansion.smul_left (since := "2026-11-28")]
-alias HasAsymptoticExpansion.mul_left := HasAsymptoticExpansion.smul_left
-
 /-- Coefficients in powers of `z - c` are unique on the punctured relative neighbourhood
 `𝓝[X \ {c}] c`, provided that filter is nontrivial (`c` is an accumulation point of `X`). No
 value of the function at `c` is prescribed. -/

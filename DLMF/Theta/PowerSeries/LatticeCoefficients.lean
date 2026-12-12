@@ -148,8 +148,6 @@ lemma periodPair_G_eq_thetaDelta {τ : ℂ} (H : HalfPeriods) (h1 : H.ω₁ = 1 
     simp [show k ≠ 0 by omega]
   · simp only [h0, ite_false, zpow_neg, zpow_natCast]
 
-@[deprecated (since := "2026-11-28")] alias G_eq_thetaDelta := periodPair_G_eq_thetaDelta
-
 /-- Shifted absolutely convergent lattice sums give the Weierstrass Taylor coefficients. -/
 lemma sumInvPow_eq_shifted_lattice {τ : ℂ} (H : HalfPeriods) (h1 : H.ω₁ = 1 / 2)
     (h3 : H.ω₃ = τ / 2) (a b : ℝ) {k : ℕ} (hk : 2 < k) :

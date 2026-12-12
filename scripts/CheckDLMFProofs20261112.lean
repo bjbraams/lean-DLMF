@@ -352,7 +352,7 @@ Other declarations in the library retain their explicit admissions.
 #print axioms DLMF.Weierstrass.weierstrassSigma_eq_exp_sum
 #print axioms DLMF.Weierstrass.summable_logarithmicLatticeSeries
 #print axioms DLMF.Theta.thetaDelta_two_eq_two_eta_one
-#print axioms DLMF.Theta.G_eq_thetaDelta
+#print axioms DLMF.Theta.periodPair_G_eq_thetaDelta
 #print axioms DLMF.Theta.sumInvPow_eq_shifted_lattice
 #print axioms DLMF.Theta.LogarithmicTheta.thetaLatticeMinNorm_pos
 #print axioms DLMF.Theta.LogarithmicTheta.summable_norm_shiftedLatticeLogSeries

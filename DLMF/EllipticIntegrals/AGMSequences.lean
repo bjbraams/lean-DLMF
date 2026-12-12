@@ -751,10 +751,6 @@ theorem incompleteElliptic_landen_descending {k φ : ℝ} (hk0 : 0 < k) (hk1 : k
       exact hh.2
     exact_mod_cast hEr
 
-/-- Deprecated name of `incompleteElliptic_landen_descending`. -/
-@[deprecated (since := "2026-11-28")]
-alias incEllInt_landen_descending := incompleteElliptic_landen_descending
-
 /-- DLMF 19.8.14–19.8.15: for real `0 < k < 1`, `0 < φ < π/2` and real `α²` with
 `α² ≠ 1`, `α² ≠ k²`, with `ω² = (k² - α²)/(1 - α²)`, `α₁² = α²ω²/(1 + k')²`, `c₁ = csc²φ₁`
 (Cauchy principal values where needed):

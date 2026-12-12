@@ -46,8 +46,8 @@ branch question arises. The boundary case for the square-root sphere integral us
 `Complex.continuousAt_cpow_const_of_re_pos`, continuity of compact interval integrals, and
 `lean-codes`’ `Carlson.tendsto_carlsonRG_zero`. The three-node formula uses the
 stick-breaking identity
-`Dirichlet.regDirichletIntegral_fin_three_ofReal` and the quarter-period sine and cosine
-substitutions. The Euler
+`MeasureTheory.DirichletThreeNode.regDirichletIntegral_fin_three_ofReal` and the
+quarter-period sine and cosine substitutions. The Euler
 integral (19.23.10) comes from `lean-codes`' unit-interval representation
 `Carlson.regCarlsonR_eq_unitIntervalIntegral` (Carlson 1977, (6.8-6)).
 

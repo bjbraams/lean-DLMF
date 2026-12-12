@@ -47,13 +47,6 @@ open scoped Real
 
 namespace DLMF.Weierstrass
 
-/-- The Weierstrass zeta function (DLMF 23.2.5) is TauCeti's `PeriodPair.weierstrassZeta`
-`ζ(z) = 1/z + ∑_{w ∈ 𝕃∖{0}} (1/(z-w) + 1/w + z/w²)`, summed over all of `𝕃`: by Lean's
-`1/0 = 0` the `w = 0` summand is `1/z`. At a lattice point `z = w₀` the summand `1/(z - w₀)`
-is `0`, so the value there is the regular part of `ζ` at its pole. -/
-@[deprecated PeriodPair.weierstrassZeta (since := "2026-12-12")]
-abbrev weierstrassZeta (L : PeriodPair) (z : ℂ) : ℂ := L.weierstrassZeta z
-
 /-- The lattice series of `PeriodPair.weierstrassZeta` (DLMF 23.2.5). -/
 theorem weierstrassZeta_def (L : PeriodPair) (z : ℂ) :
     L.weierstrassZeta z = ∑' l : L.lattice, (1 / (z - l) + 1 / l + z / l ^ 2) :=

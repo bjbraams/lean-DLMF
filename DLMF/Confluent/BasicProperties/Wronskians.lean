@@ -769,10 +769,6 @@ theorem kummerU_jump (a b : ℂ) {z : ℂ} (hz : z ∈ slitPlane) (hbi : ∀ k :
         exp (-a * π * I) * kummerUConnectionOnLog a b (log z - π * I) := by
   exact kummerU_jump_all a b hz hbi
 
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated kummerUConnectionOnLog_half_turn (since := "2026-11-14")]
-alias kummerUOnLog_half_turn := kummerUConnectionOnLog_half_turn
-
 end DLMF.Confluent
 
 end

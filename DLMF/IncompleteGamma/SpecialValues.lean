@@ -453,8 +453,4 @@ theorem erfc_kummerUConnectionOnLog_square {z : ℂ} (hz : z ≠ 0) :
     field_simp
     linear_combination -erfc z*hexp
 
-/-- Compatibility spelling for the noninteger logarithmic connection expression. -/
-@[deprecated erfc_kummerUConnectionOnLog_square (since := "2026-11-14")]
-alias erfc_kummerUOnLog_square := erfc_kummerUConnectionOnLog_square
-
 end DLMF.Confluent

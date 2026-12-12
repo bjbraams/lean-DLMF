@@ -1012,15 +1012,6 @@ theorem jacobiDn_four_point {k : ℂ} (hk : k ∈ jacobiModulusDomain) {z₁ z�
   have e₂ : z₂ = z₄ + completeEllipticK k := by linear_combination h₂ + h₃
   exact ⟨e₁ ▸ jacobiDn_add_K_mul hk hn₃ hd₃, e₂ ▸ jacobiDn_add_K_mul hk hn₄ hd₄⟩
 
-@[deprecated (since := "2026-11-28")] alias jacobi_det_sum_zero :=
-  det_jacobiSn_jacobiCn_jacobiDn_one_eq_zero_of_sum_eq_zero
-@[deprecated (since := "2026-11-28")] alias jacobi_prod_sum_zero :=
-  prod_jacobiSn_jacobiCn_jacobiDn_relation_of_sum_eq_zero
-@[deprecated (since := "2026-11-28")] alias jacobi_det_sum_two_K :=
-  det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK
-@[deprecated (since := "2026-11-28")] alias jacobi_det_sum_two_K' :=
-  det_jacobiSn_mul_jacobiCn_eq_zero_of_sum_eq_two_mul_completeEllipticK'
-
 end DLMF.JacobiElliptic
 
 end
